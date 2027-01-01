@@ -205,6 +205,18 @@ theorem eq_zero_of_supportOfSheaf_eq_empty
 
 /-! ### The abelian geometric stalk through the set-valued stalk -/
 
+/-- An object of `AddCommGrpCat` whose underlying type is a subsingleton is a zero object, and
+conversely a zero object has a subsingleton underlying type. -/
+theorem isZero_addCommGrpCat_iff_subsingleton (M : AddCommGrpCat.{w}) :
+    IsZero M ↔ Subsingleton M := by
+  refine ⟨fun hM ↦ ⟨fun a b ↦ ?_⟩, fun hM ↦ ?_⟩
+  · have hid : (𝟙 M) = 0 := hM.eq_of_src _ _
+    have ha : a = 0 := by simpa [AddCommGrpCat.hom_zero] using ConcreteCategory.congr_hom hid a
+    have hb : b = 0 := by simpa [AddCommGrpCat.hom_zero] using ConcreteCategory.congr_hom hid b
+    rw [ha, hb]
+  · have := hM
+    exact AddCommGrpCat.isZero_of_subsingleton M
+
 /-- **Forgetting the group structure commutes with the abelian geometric stalk.** Both the
 stalk of an abelian presheaf at a geometric point and the stalk of the underlying presheaf of
 sets are the fibre at the point of the small étale site determined by that geometric point, and
@@ -230,7 +242,7 @@ theorem isZero_stalkFunctor_iff_subsingleton_stalkSet
     IsZero ((stalkFunctor AddCommGrpCat.{u + 1} x).obj P) ↔
       Subsingleton (stalkSet x (P ⋙ forget AddCommGrpCat.{u + 1})) := by
   have e := (forgetStalkFunctorIso B S hS hF x).app P
-  rw [AddCommGrpCat.isZero_iff_subsingleton]
+  rw [isZero_addCommGrpCat_iff_subsingleton]
   exact ⟨fun h ↦ ⟨fun a b ↦ e.symm.toEquiv.injective (h.elim _ _)⟩,
     fun h ↦ ⟨fun a b ↦ e.toEquiv.injective (h.elim _ _)⟩⟩
 
@@ -305,28 +317,28 @@ variable {Z X : AlgebraicSpaces B S hS}
 
 /-- The preimage in the point set of an étale chart of `X` of the point set of a morphism
 `i : Z ⟶ X`. -/
-noncomputable abbrev chartPreimage (i : Z ⟶ X) (V : SmallEtale B S hS X.obj) :
-    Set (points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))) :=
-  pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) V.obj.hom ⁻¹'
-    Set.range (pointsMap B S hS Z.obj i.hom)
+abbrev chartPreimage (i : Z ⟶ X) (V : SmallEtale B S hS X.1) :
+    Set (points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))) :=
+  pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.obj.hom ⁻¹'
+    Set.range (pointsMap B S hS Z.1 i.hom)
 
 /-- The preimage of the point set of a closed immersion in the point set of an étale chart is
 closed, by Stacks 04CD and continuity of the map induced on point sets. -/
 theorem isClosed_chartPreimage (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (V : SmallEtale B S hS X.obj) : IsClosed (chartPreimage B S hS i V) :=
+    (V : SmallEtale B S hS X.1) : IsClosed (chartPreimage B S hS i V) :=
   (isClosed_range_pointsMap_of_isClosedImmersion B S hS X.property i.hom hi).preimage
     (continuous_pointsMap B S hS V.obj.hom)
 
 /-- The base change along a morphism of étale charts does not enlarge the preimage of the
 point set: a point of a chart over `V` lying over the point set of `i` has image in the
 preimage of that point set in `V`. -/
-theorem chartPreimage_subset_preimage (i : Z ⟶ X) {V W : SmallEtale B S hS X.obj} (f : W ⟶ V) :
+theorem chartPreimage_subset_preimage (i : Z ⟶ X) {V W : SmallEtale B S hS X.1} (f : W ⟶ V) :
     chartPreimage B S hS i W ⊆
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W))
-          (yoneda.map ((SmallEtale.toOver B S hS X.obj).map f)) ⁻¹'
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W))
+          (yoneda.map ((SmallEtale.toOver B S hS X.1).map f)) ⁻¹'
         chartPreimage B S hS i V := by
   intro y hy
-  have hw : yoneda.map ((SmallEtale.toOver B S hS X.obj).map f) ≫ V.obj.hom = W.obj.hom :=
+  have hw : yoneda.map ((SmallEtale.toOver B S hS X.1).map f) ≫ V.obj.hom = W.obj.hom :=
     CostructuredArrow.w f.hom
   simp only [Set.mem_preimage, chartPreimage] at hy ⊢
   rw [← hw, pointsMap_comp] at hy
@@ -336,10 +348,10 @@ theorem chartPreimage_subset_preimage (i : Z ⟶ X) {V W : SmallEtale B S hS X.o
 has empty base change along `i`: by Stacks 03H4 the point set of the base-changed chart is the
 preimage of the point set of `i`, and a scheme with no points is empty. -/
 theorem isEmpty_smallBaseChange_of_disjoint_range (i : Z ⟶ X)
-    (hi : yoneda.relativelyRepresentable i.hom) (V : SmallEtale B S hS X.obj)
+    (hi : yoneda.relativelyRepresentable i.hom) (V : SmallEtale B S hS X.1)
     (hV : chartPreimage B S hS i V = ∅) :
     IsEmpty ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Z.obj).obj ((smallBaseChange B S hS i hi).obj V))) := by
+      ((SmallEtale.toOver B S hS Z.1).obj ((smallBaseChange B S hS i hi).obj V))) := by
   have hrange : Set.range (pointsMap B S hS
       (yoneda.obj (hi.pullback V.obj.hom)) (yoneda.map (hi.snd V.obj.hom))) = ∅ := by
     rw [← preimage_range_pointsMap_eq_range_pointsMap_snd B S hS hi V.obj.hom]
@@ -354,13 +366,13 @@ theorem isEmpty_smallBaseChange_of_disjoint_range (i : Z ⟶ X)
 
 /-- Abelian sheaves on the small étale site of an algebraic space. -/
 abbrev abelianSheaves (Y : AlgebraicSpaces B S hS) :=
-  Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{w}
+  Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{w}
 
 /-- A section of the direct image of an abelian sheaf along a closed immersion `i : Z ⟶ X`
 restricts to zero on every étale chart of `X` whose points avoid the point set of `i`. -/
 theorem smallEtaleAbelianPushforward_restrict_eq_zero (i : Z ⟶ X)
     (hi : yoneda.relativelyRepresentable i.hom) (G : abelianSheaves.{w} B S hS Z)
-    {V W : SmallEtale B S hS X.obj} (f : W ⟶ V)
+    {V W : SmallEtale B S hS X.1} (f : W ⟶ V)
     (hW : chartPreimage B S hS i W = ∅)
     (σ : ((smallEtaleAbelianPushforward B S hS i hi).obj G).obj.obj (op V)) :
     ((smallEtaleAbelianPushforward B S hS i hi).obj G).obj.map f.op σ = 0 :=
@@ -371,13 +383,13 @@ theorem smallEtaleAbelianPushforward_restrict_eq_zero (i : Z ⟶ X)
 largest open zero locus of every section of a direct image along it. -/
 theorem compl_chartPreimage_le_largestOpenZeroLocus (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (G : abelianSheaves.{w} B S hS Z)
-    (V : SmallEtale B S hS X.obj)
+    (V : SmallEtale B S hS X.1)
     (σ : ((smallEtaleAbelianPushforward B S hS i hi.rep).obj G).obj.obj (op V)) :
     (⟨(chartPreimage B S hS i V)ᶜ, (isClosed_chartPreimage B S hS i hi V).isOpen_compl⟩ :
         TopologicalSpace.Opens _) ≤
-      largestOpenZeroLocus B S hS X.obj
+      largestOpenZeroLocus B S hS X.1
         ((smallEtaleAbelianPushforward B S hS i hi.rep).obj G) V σ := by
-  refine largestOpenZeroLocus_maximal B S hS X.obj _ V σ _ fun W f hf => ?_
+  refine largestOpenZeroLocus_maximal B S hS X.1 _ V σ _ fun W f hf => ?_
   refine smallEtaleAbelianPushforward_restrict_eq_zero B S hS i hi.rep G f ?_ σ
   refine Set.eq_empty_iff_forall_notMem.2 fun y hy => ?_
   exact hf y (chartPreimage_subset_preimage B S hS i f hy)
@@ -394,9 +406,9 @@ of the point set of `i`, because charts over `V` avoiding that preimage have emp
 along `i` and so carry only the zero section. -/
 theorem supportOfSheaf_smallEtaleAbelianPushforward_subset (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (G : abelianSheaves.{w} B S hS Z) :
-    supportOfSheaf B S hS X.obj ((smallEtaleAbelianPushforward B S hS i hi.rep).obj G) ⊆
-      Set.range (pointsMap B S hS Z.obj i.hom) := by
-  rw [supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.obj X.property]
+    supportOfSheaf B S hS X.1 ((smallEtaleAbelianPushforward B S hS i hi.rep).obj G) ⊆
+      Set.range (pointsMap B S hS Z.1 i.hom) := by
+  rw [supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.1 X.property]
   simp only [Set.iUnion_subset_iff]
   intro V σ y hy
   obtain ⟨v, hv, rfl⟩ := hy
@@ -417,11 +429,11 @@ Cohomology 04CA for algebraic spaces, which this tree does not carry. -/
 theorem supportOfSheaf_subset_of_essImage (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
     (F : abelianSheaves.{w} B S hS X)
     (hF : (smallEtaleAbelianPushforward B S hS i hi.rep).essImage F) :
-    supportOfSheaf B S hS X.obj F ⊆ Set.range (pointsMap B S hS Z.obj i.hom) := by
+    supportOfSheaf B S hS X.1 F ⊆ Set.range (pointsMap B S hS Z.1 i.hom) := by
   obtain ⟨G, ⟨e⟩⟩ := hF
   intro x hx
   exact supportOfSheaf_smallEtaleAbelianPushforward_subset B S hS i hi G
-    (supportOfSheaf_subset_of_isLocallySurjective B S hS X.obj X.property e.hom hx)
+    (supportOfSheaf_subset_of_isLocallySurjective B S hS X.1 X.property e.hom hx)
 
 /-! ### Geometric points lying on a closed subspace -/
 
@@ -437,25 +449,25 @@ is the whole spectrum, because the spectrum of a field is a single reduced point
 change of `i` along `x` is an isomorphism; composing its inverse with the projection to `Z`
 gives a section of `Z` over `T`, which is the required geometric point. -/
 theorem exists_geometricPoint_map_eq_of_mem_range (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (x : GeometricPoint B S hS X.obj)
-    (hx : x.image ∈ Set.range (pointsMap B S hS Z.obj i.hom)) :
-    ∃ z : GeometricPoint B S hS Z.obj, geometricPointMap i.hom z = x := by
+    (hi : IsClosedImmersion B S hS i.hom) (x : GeometricPoint B S hS X.1)
+    (hx : x.image ∈ Set.range (pointsMap B S hS Z.1 i.hom)) :
+    ∃ z : GeometricPoint B S hS Z.1, geometricPointMap i.hom z = x := by
   obtain ⟨p₀, hp₀⟩ := hx
   obtain ⟨p, rfl⟩ := Quot.exists_rep p₀
   obtain ⟨r, ⟨f, hf⟩, ⟨h, hh⟩⟩ :=
-    (FieldValuedPoint.class_eq_class_iff B S hS X.obj
-      (FieldValuedPoint.map B S hS Z.obj i.hom p) x.val).1 hp₀
-  set g : yoneda.obj x.val.siteObject ⟶ X.obj := yonedaEquiv.symm x.val.value with hgdef
+    (FieldValuedPoint.class_eq_class_iff B S hS X.1
+      (FieldValuedPoint.map B S hS Z.1 i.hom p) x.val).1 hp₀
+  set g : yoneda.obj x.val.siteObject ⟶ X.1 := yonedaEquiv.symm x.val.value with hgdef
   have hgval : yonedaEquiv g = x.val.value := by
     rw [hgdef]
     exact yonedaEquiv.apply_symm_apply _
   have hsq : (yoneda.map f ≫ (yonedaEquiv.symm p.value :
-        yoneda.obj (FieldValuedPoint.siteObject B S hS X.obj
-          (FieldValuedPoint.map B S hS Z.obj i.hom p)) ⟶ Z.obj)) ≫ i.hom
+        yoneda.obj (FieldValuedPoint.siteObject B S hS X.1
+          (FieldValuedPoint.map B S hS Z.1 i.hom p)) ⟶ Z.1)) ≫ i.hom
       = yoneda.map h ≫ g := by
     have hps : yonedaEquiv (yonedaEquiv.symm p.value :
-        yoneda.obj (FieldValuedPoint.siteObject B S hS X.obj
-          (FieldValuedPoint.map B S hS Z.obj i.hom p)) ⟶ Z.obj) = p.value :=
+        yoneda.obj (FieldValuedPoint.siteObject B S hS X.1
+          (FieldValuedPoint.map B S hS Z.1 i.hom p)) ⟶ Z.1) = p.value :=
       yonedaEquiv.apply_symm_apply _
     refine yonedaEquiv.injective ?_
     rw [Category.assoc, ← yonedaEquiv_naturality, ← yonedaEquiv_naturality, yonedaEquiv_comp,
@@ -465,8 +477,8 @@ theorem exists_geometricPoint_map_eq_of_mem_range (i : Z ⟶ X)
     have hlift : yoneda.obj r.siteObject ⟶ yoneda.obj (hi.rep.pullback g) :=
       (hi.rep.isPullback g).lift
         (yoneda.map f ≫ (yonedaEquiv.symm p.value :
-          yoneda.obj (FieldValuedPoint.siteObject B S hS X.obj
-            (FieldValuedPoint.map B S hS Z.obj i.hom p)) ⟶ Z.obj)) (yoneda.map h) hsq
+          yoneda.obj (FieldValuedPoint.siteObject B S hS X.1
+            (FieldValuedPoint.map B S hS Z.1 i.hom p)) ⟶ Z.1)) (yoneda.map h) hsq
     have hsrc : Nonempty ((BigFppfOver.toScheme B S hS).obj r.siteObject) :=
       ⟨(default : Spec (CommRingCat.of r.carrier))⟩
     exact ⟨(BigFppfOver.toScheme B S hS).map (yoneda.preimage hlift) hsrc.some⟩
@@ -491,7 +503,7 @@ theorem exists_geometricPoint_map_eq_of_mem_range (i : Z ⟶ X)
              value := yonedaEquiv (yoneda.map (inv (hi.rep.snd g)) ≫ hi.rep.fst g) },
     x.property⟩, ?_⟩
   refine Subtype.ext ?_
-  change FieldValuedPoint.map B S hS Z.obj i.hom _ = x.val
+  show FieldValuedPoint.map B S hS Z.1 i.hom _ = x.val
   have hval : i.hom.app (op x.val.siteObject)
       (yonedaEquiv (yoneda.map (inv (hi.rep.snd g)) ≫ hi.rep.fst g)) = x.val.value := by
     rw [← yonedaEquiv_comp, hzhom, hgval]
@@ -509,13 +521,13 @@ point of `Z`, where the stalk is assumed trivial. This is the geometric content 
 image. -/
 theorem supportOfSheaf_eq_empty_of_subset_range (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (A : abelianSheaves.{w} B S hS X)
-    (hsupp : supportOfSheaf B S hS X.obj A ⊆ Set.range (pointsMap B S hS Z.obj i.hom))
-    (hst : ∀ z : GeometricPoint B S hS Z.obj,
+    (hsupp : supportOfSheaf B S hS X.1 A ⊆ Set.range (pointsMap B S hS Z.1 i.hom))
+    (hst : ∀ z : GeometricPoint B S hS Z.1,
       Subsingleton (stalkSet (geometricPointMap i.hom z)
         (A.obj ⋙ forget AddCommGrpCat.{w}))) :
-    supportOfSheaf B S hS X.obj A = ∅ := by
+    supportOfSheaf B S hS X.1 A = ∅ := by
   refine Set.eq_empty_iff_forall_notMem.2 fun y hy ↦ ?_
-  have hyZ : y ∈ Set.range (pointsMap B S hS Z.obj i.hom) := hsupp hy
+  have hyZ : y ∈ Set.range (pointsMap B S hS Z.1 i.hom) := hsupp hy
   obtain ⟨x, hxy, hxs⟩ := hy
   obtain ⟨z, hz⟩ := exists_geometricPoint_map_eq_of_mem_range B S hS i hi x (hxy ▸ hyZ)
   exact hxs (hz ▸ hst z)
@@ -530,11 +542,11 @@ the stalk of `A` at the image of `z` -- Stacks 04K2, part (4) -- it says that `i
 faithful on the abelian sheaves supported on `|Z|`. -/
 theorem eq_zero_of_subset_range_of_stalk (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (A : abelianSheaves.{w} B S hS X)
-    (hsupp : supportOfSheaf B S hS X.obj A ⊆ Set.range (pointsMap B S hS Z.obj i.hom))
-    (hst : ∀ z : GeometricPoint B S hS Z.obj,
+    (hsupp : supportOfSheaf B S hS X.1 A ⊆ Set.range (pointsMap B S hS Z.1 i.hom))
+    (hst : ∀ z : GeometricPoint B S hS Z.1,
       Subsingleton (stalkSet (geometricPointMap i.hom z)
         (A.obj ⋙ forget AddCommGrpCat.{w})))
-    (U : SmallEtale B S hS X.obj) (σ : A.obj.obj (op U)) : σ = 0 :=
+    (U : SmallEtale B S hS X.1) (σ : A.obj.obj (op U)) : σ = 0 :=
   eq_zero_of_supportOfSheaf_eq_empty B S hS X.property A
     (supportOfSheaf_eq_empty_of_subset_range B S hS i hi A hsupp hst) U σ
 
@@ -545,9 +557,9 @@ stalk of a direct image along a closed immersion `i : Z ⟶ X` vanishes at every
 of `X` whose image misses the point set of `Z`. -/
 theorem isZero_stalkFunctor_smallEtaleAbelianPushforward_of_notMem (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u + 1})
-    (x : GeometricPoint B S hS X.obj)
-    (hx : x.image ∉ Set.range (pointsMap B S hS Z.obj i.hom)) :
+    (G : Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u + 1})
+    (x : GeometricPoint B S hS X.1)
+    (hx : x.image ∉ Set.range (pointsMap B S hS Z.1 i.hom)) :
     IsZero ((stalkFunctor AddCommGrpCat.{u + 1} x).obj
       ((smallEtaleAbelianPushforward.{u + 1} B S hS i hi.rep).obj G).obj) := by
   exact isZero_stalkFunctor_of_supportOfSheaf_subset B S hS X.property _
@@ -567,8 +579,8 @@ whose image misses the point set the stalk of the sheaf vanishes by hypothesis a
 the direct image vanishes by Stacks 04FX, so any map between them is invertible. -/
 theorem isIso_unit_app_of_supportOfSheaf_subset (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1})
-    (hsupp : supportOfSheaf B S hS X.obj F ⊆ Set.range (pointsMap B S hS Z.obj i.hom)) :
+    (F : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1})
+    (hsupp : supportOfSheaf B S hS X.1 F ⊆ Set.range (pointsMap B S hS Z.1 i.hom)) :
     IsIso ((smallEtaleAbelianInverseImageAdjunction B S hS i hi.rep).unit.app F) := by
   have hff := fullyFaithfulSmallEtaleAbelianPushforwardOfIsClosedImmersion.{u + 1} B S hS i hi
   have := hff.full
@@ -576,7 +588,7 @@ theorem isIso_unit_app_of_supportOfSheaf_subset (i : Z ⟶ X)
   set pb := smallEtaleAbelianInverseImage B S hS i hi.rep with hpb
   set adj := smallEtaleAbelianInverseImageAdjunction B S hS i hi.rep with hadj
   refine isIso_of_isIso_stalkFunctor_map B S hS X.property (adj.unit.app F) fun x ↦ ?_
-  by_cases hx : x.image ∈ Set.range (pointsMap B S hS Z.obj i.hom)
+  by_cases hx : x.image ∈ Set.range (pointsMap B S hS Z.1 i.hom)
   · obtain ⟨z, rfl⟩ := exists_geometricPoint_map_eq_of_mem_range B S hS i hi x hx
     have hcounit : IsIso (adj.counit.app (pb.obj F)) := by
       rw [hadj]
@@ -588,7 +600,7 @@ theorem isIso_unit_app_of_supportOfSheaf_subset (i : Z ⟶ X)
       infer_instance
     have hpull : IsIso (pb.map (adj.unit.app F)) :=
       IsIso.of_isIso_comp_right _ (adj.counit.app (pb.obj F))
-    have hwhisk : IsIso ((pb ⋙ sheafToPresheaf (SmallEtale.topology B S hS Z.obj)
+    have hwhisk : IsIso ((pb ⋙ sheafToPresheaf (SmallEtale.topology B S hS Z.1)
         AddCommGrpCat.{u + 1} ⋙ stalkFunctor AddCommGrpCat.{u + 1} z).map
           (adj.unit.app F)) := by
       have := hpull
@@ -620,9 +632,9 @@ right adjoint by invertibility of the unit. -/
 @[stacks 04E5 "part (2): the essential image"]
 theorem smallEtalePushforward_essImage_iff_abelian_of_isClosedImmersion (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}) :
     (smallEtaleAbelianPushforward.{u + 1} B S hS i hi.rep).essImage F ↔
-      supportOfSheaf B S hS X.obj F ⊆ Set.range (pointsMap B S hS Z.obj i.hom) := by
+      supportOfSheaf B S hS X.1 F ⊆ Set.range (pointsMap B S hS Z.1 i.hom) := by
   refine ⟨supportOfSheaf_subset_of_essImage B S hS i hi F, fun h ↦ ?_⟩
   have := isIso_unit_app_of_supportOfSheaf_subset B S hS i hi F h
   exact (smallEtaleAbelianInverseImageAdjunction B S hS i hi.rep).mem_essImage_of_unit_isIso F
@@ -639,7 +651,7 @@ theorem unitIsoOnSupportedSheaves_of_isClosedImmersion (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) : UnitIsoOnSupportedSheaves B S hS i hi := by
   intro F hF
   refine isIso_unit_app_of_supportOfSheaf_subset B S hS i hi F ?_
-  rw [supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.obj X.property]
+  rw [supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.1 X.property]
   simp only [Set.iUnion_subset_iff]
   rintro U σ y ⟨v, hv, rfl⟩
   exact hF U σ hv
@@ -672,8 +684,8 @@ in the adjunction with the sections with support in `|Z|`, whose existence rests
 essential-image clause proved above. -/
 theorem smallEtaleAbelianPushforward_exact_of_isClosedImmersion (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
-    exactFunctor (Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u + 1})
-      (Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1})
+    exactFunctor (Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u + 1})
+      (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1})
       (smallEtaleAbelianPushforward.{u + 1} B S hS i hi.rep) := by
   rw [exactFunctor_iff]
   exact ⟨inferInstance,
@@ -703,7 +715,7 @@ algebraic space `Y` over `S`. The abelian structure of the sheaves is the one ev
 of sheaves with sheafification carries, and the derived category is the standard localization
 of the category of cochain complexes at the quasi-isomorphisms. -/
 noncomputable abbrev smallEtaleDerivedCategory
-    [HasSheafify (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{w}] :=
+    [HasSheafify (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{w}] :=
   DerivedCategory (abelianSheaves.{w} B S hS Y)
 
 /-- **Stacks 08GF, for abelian sheaves on the small étale site.** An object of
@@ -715,17 +727,17 @@ As for the `𝒪_Y`-module version `AlgebraicGeometry.Space.CohomologySupportedO
 arbitrary rather than closed: that is the source's notion when `T` is closed, and it applies
 directly to the point set of a closed immersion. -/
 noncomputable abbrev cohomologySupportedOn
-    [HasSheafify (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{w}]
-    (T : Set (points B S hS Y.obj)) :
+    [HasSheafify (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{w}]
+    (T : Set (points B S hS Y.1)) :
     ObjectProperty (smallEtaleDerivedCategory.{w} B S hS Y) :=
   fun K ↦ ∀ n : ℤ,
-    supportOfSheaf B S hS Y.obj
+    supportOfSheaf B S hS Y.1
       ((DerivedCategory.homologyFunctor (abelianSheaves.{w} B S hS Y) n).obj K) ⊆ T
 
 /-- An object supported on a subset is supported on any larger subset. -/
 theorem cohomologySupportedOn.mono
-    [HasSheafify (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{w}]
-    {T T' : Set (points B S hS Y.obj)} {K : smallEtaleDerivedCategory.{w} B S hS Y}
+    [HasSheafify (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{w}]
+    {T T' : Set (points B S hS Y.1)} {K : smallEtaleDerivedCategory.{w} B S hS Y}
     (hK : cohomologySupportedOn.{w} B S hS Y T K) (hT : T ⊆ T') :
     cohomologySupportedOn.{w} B S hS Y T' K :=
   fun n ↦ (hK n).trans hT
@@ -733,8 +745,8 @@ theorem cohomologySupportedOn.mono
 /-- **The subcategory `D_T(Y_étale)`** of complexes of abelian sheaves on the small étale site
 of `Y` whose cohomology sheaves are all supported on a subset `T` of `|Y|`. -/
 noncomputable abbrev smallEtaleDerivedCategoryWithSupport
-    [HasSheafify (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{w}]
-    (T : Set (points B S hS Y.obj)) :=
+    [HasSheafify (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{w}]
+    (T : Set (points B S hS Y.1)) :=
   (cohomologySupportedOn.{w} B S hS Y T).FullSubcategory
 
 variable {Y}
@@ -743,19 +755,19 @@ variable {Y}
 algebraic spaces over `S`: the complexes of abelian sheaves on the small étale site of `X`
 whose cohomology sheaves are all supported on the point set of `Z`. -/
 noncomputable abbrev smallEtaleDerivedCategoryOnClosedSubspace (i : Z ⟶ X)
-    [HasSheafify (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{w}] :=
+    [HasSheafify (SmallEtale.topology B S hS X.1) AddCommGrpCat.{w}] :=
   smallEtaleDerivedCategoryWithSupport.{w} B S hS X
-    (Set.range (pointsMap B S hS Z.obj i.hom))
+    (Set.range (pointsMap B S hS Z.1 i.hom))
 
 /-- A complex of abelian sheaves on `X_étale` all of whose cohomology sheaves are direct
 images along a closed immersion `i : Z ⟶ X` lies in `D_{|Z|}(X_étale)`. -/
 theorem cohomologySupportedOn_of_essImage_homology (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    [HasSheafify (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{w}]
+    [HasSheafify (SmallEtale.topology B S hS X.1) AddCommGrpCat.{w}]
     (K : smallEtaleDerivedCategory.{w} B S hS X)
     (hK : ∀ n : ℤ, (smallEtaleAbelianPushforward B S hS i hi.rep).essImage
       ((DerivedCategory.homologyFunctor (abelianSheaves.{w} B S hS X) n).obj K)) :
-    cohomologySupportedOn.{w} B S hS X (Set.range (pointsMap B S hS Z.obj i.hom)) K :=
+    cohomologySupportedOn.{w} B S hS X (Set.range (pointsMap B S hS Z.1 i.hom)) K :=
   fun n ↦ supportOfSheaf_subset_of_essImage B S hS i hi _ (hK n)
 
 end AlgebraicGeometry.Space

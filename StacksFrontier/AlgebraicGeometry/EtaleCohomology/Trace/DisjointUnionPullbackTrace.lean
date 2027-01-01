@@ -24,10 +24,6 @@ the `φ_k^*` over the components sent into themselves.
 * `Stacks.EtaleCohomology.modelTrace_rootsOfUnityPullbackMap_eq_sum`: the block formula.
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry Stacks.Kummer

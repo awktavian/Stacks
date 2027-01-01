@@ -210,7 +210,7 @@ private theorem spacePoint_class_eq_of_hom
 private theorem associatedMap_spaceFieldValuedPoint
     {F H : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ H)
     (p : Space.FieldValuedPoint C S hS F) :
-    (associatedMap C S hS a).val.hom.obj (spaceFieldValuedPoint C S hS F p).obj =
+    (associatedMap C S hS a).1.hom.obj (spaceFieldValuedPoint C S hS F p).obj =
       (spaceFieldValuedPoint C S hS H (Space.FieldValuedPoint.map C S hS F a p)).obj :=
   associatedMap_obj C S hS a _
 
@@ -225,19 +225,12 @@ private theorem pointsMap_class_eq_of_hom
     Space.pointsMap C S hS F a (p.class C S hS F) = q.class C S hS H := by
   rw [Space.pointsMap_class]
   apply spacePoint_class_eq_of_hom
-  have h : (associatedMap C S hS a).val.hom.obj ⟨base, Discrete.mk x⟩ =
+  have h : (associatedMap C S hS a).1.hom.obj ⟨base, Discrete.mk x⟩ =
       (⟨base, Discrete.mk y⟩ : (fibredCategory C S hS H).val.obj) :=
     (associatedMap_obj C S hS a _).trans
       (congrArg (fun v => (⟨base, Discrete.mk v⟩ : (fibredCategory C S hS H).val.obj)) hxy)
   exact eqToHom (associatedMap_spaceFieldValuedPoint a p).symm ≫
-    (associatedMap C S hS a).val.hom.map f ≫ eqToHom h ≫ g
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, supplied directly: instance search
-for them now times out. -/
-local instance (priority := high) hasLimit_cospan_presheaf_QuotientStackPoints
-    {Z₁ Z₂ Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (g : Z₁ ⟶ Z) (f : Z₂ ⟶ Z) :
-    Limits.HasLimit (Limits.cospan g f) :=
-  @Limits.HasLimitsOfShape.has_limit _ _ _ _ Limits.functorCategoryHasLimitsOfShape _
+    (associatedMap C S hS a).1.hom.map f ≫ eqToHom h ≫ g
 
 private theorem exists_arrow_of_vertical_iso
     (G : GroupoidInAlgebraicSpaces C S hS B)
@@ -266,7 +259,7 @@ private theorem exists_arrow_of_vertical_iso
   let lift := (comparison.inv.app (Opposite.op (Over.mk (𝟙 base))) isoSection).down
   let arrow := arrowFiberOverSectionArrow G base first second (Over.mk (𝟙 base)) lift
   refine ⟨arrow, ?_⟩
-  have condition := congrArg (fun map => map.app (Opposite.op base) lift.val)
+  have condition := congrArg (fun map => map.app (Opposite.op base) lift.1)
     (CategoryTheory.Limits.pullback.condition
       (f := CategoryTheory.Limits.prod.lift (yonedaEquiv.symm second)
         (yonedaEquiv.symm first))
@@ -280,7 +273,7 @@ private theorem exists_arrow_of_vertical_iso
   have lift_map : (CategoryTheory.Limits.pullback.fst
       (CategoryTheory.Limits.prod.lift (yonedaEquiv.symm second) (yonedaEquiv.symm first))
       (CategoryTheory.Limits.prod.lift G.target.hom G.source.hom)).app
-        (Opposite.op base) lift.val = 𝟙 base := lift.property
+        (Opposite.op base) lift.1 = 𝟙 base := lift.2
   constructor
   · simp only [← NatTrans.comp_app_apply, Category.assoc,
       CategoryTheory.Limits.prod.lift_snd] at source

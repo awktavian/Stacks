@@ -33,10 +33,6 @@ that is read off the base change isomorphism of Stacks 0CTM, part (1), at the fi
 No declaration here carries a `stacks` attribute: it is a step of the proof of Stacks 0E1J.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -45,6 +41,11 @@ open Stacks.Cohomology.SiteModules
 universe u
 
 namespace AlgebraicGeometry
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -90,7 +91,7 @@ theorem noetherianSpace_and_dim_le_chartScheme_smallBaseChange_idEtaleChart
     (fun A' m => ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _
       (yoneda.map_injective (by
         have hw := CostructuredArrow.w m.hom
-        change _ = yoneda.map (yoneda.preimage (A'.obj.hom ≫ inv W.obj.hom))
+        show _ = yoneda.map (yoneda.preimage (A'.obj.hom ≫ inv W.obj.hom))
         rw [Functor.map_preimage, ← hw]
         simp))))
   let i : W ≅ A := hWt.uniqueUpToIso hA
@@ -110,7 +111,7 @@ theorem hasDerivedStructureSheafPushforwardIsLEOne_of_subsingleton :
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (Space.ringedToposStructureRingSheaf B integerBase hZ
       (schemeSpace Y.base)))
-  have := Space.hasInjectiveResolutions_modules B integerBase hZ Y.total.obj Y.total.property
+  have := Space.hasInjectiveResolutions_modules B integerBase hZ Y.total.1 Y.total.2
   have hp := Y.relativelyRepresentable_toBase_of_subsingleton
   rw [HasDerivedStructureSheafPushforwardIsLEOne, DerivedCategory.isLE_iff]
   intro n hn

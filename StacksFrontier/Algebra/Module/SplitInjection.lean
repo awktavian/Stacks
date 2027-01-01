@@ -8,6 +8,8 @@ public import Mathlib.RingTheory.Finiteness.Projective
 
 @[expose] public section
 
+set_option backward.isDefEq.respectTransparency false
+
 /-
 # Problem Description
 

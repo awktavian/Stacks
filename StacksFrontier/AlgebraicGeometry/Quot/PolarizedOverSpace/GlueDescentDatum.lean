@@ -143,7 +143,7 @@ abbrev chartHom {a' a : (Points T).obj} (u : a' ⟶ a) : chart G a' ⟶ chart G 
 
 /-- The module of `G` at a point. -/
 abbrev chartModule (a : (Points T).obj) :
-    Space.Modules.{u, u} B integerBase (hZ B) (chart G a).obj (chart G a).property :=
+    Space.Modules.{u, u} B integerBase (hZ B) (chart G a).1 (chart G a).2 :=
   (G.obj a).obj.obj.fiber
 
 /-- The map of charts along a morphism of points commutes with the maps to the glued space. -/
@@ -335,8 +335,7 @@ theorem isEffective_glueDescentDatum :
     (isEtaleCovering_famToGlue_atlasPoint (glueFamilies G)) _
 
 /-- **The descended module `L` on the glued space.** -/
-def glueModule : Space.Modules.{u, u} B integerBase (hZ B) (glueTotal G).obj (glueTotal
-    G).property :=
+def glueModule : Space.Modules.{u, u} B integerBase (hZ B) (glueTotal G).1 (glueTotal G).2 :=
   (isEffective_glueDescentDatum G).choose
 
 /-- The descended module `L` on the glued space is quasi-coherent. -/

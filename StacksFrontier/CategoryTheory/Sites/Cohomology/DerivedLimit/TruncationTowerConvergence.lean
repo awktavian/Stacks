@@ -142,7 +142,7 @@ private def rightDerivedFunctorPlusSingleIso
       (F.rightDerivedFunctorPlus.obj ((DerivedCategory.Plus.singleFunctor A 0).obj M)) ≅
         DerivedCategory.Q.obj ((F.mapHomologicalComplex (.up ℤ)).obj I.cochainComplex) :=
     DerivedCategory.Plus.ι.mapIso (F.rightDerivedFunctorPlus.mapIso e) ≪≫
-      (DerivedCategory.Plus.ι.mapIso (asIso (F.rightDerivedFunctorPlusUnith.app K))).symm ≪≫
+      (DerivedCategory.Plus.ι.mapIso (asIso (F.rightDerivedFunctorPlusUnit.app K))).symm ≪≫
       DerivedCategory.Qh.mapIso ((F.mapHomotopyCategoryFactors (.up ℤ)).app I.cochainComplex) ≪≫
       (DerivedCategory.quotientCompQhIso B).app _
   exact (DerivedCategory.homologyFunctor B (n : ℤ)).mapIso e' ≪≫
@@ -192,7 +192,7 @@ private def rightDerivedFunctorPlusSingleShiftIso
       (F.rightDerivedFunctorPlus.obj ((DerivedCategory.Plus.singleFunctor A a).obj M)) ≅
       (F.rightDerived n).obj M := by
   let R := F.rightDerivedFunctorPlus
-  letI := Functor.IsRightDerivedFunctor.commShift R F.rightDerivedFunctorPlusUnith
+  letI := Functor.IsRightDerivedFunctor.commShift R F.rightDerivedFunctorPlusUnit
     (HomotopyCategory.Plus.quasiIso A) ℤ
   let e : (DerivedCategory.Plus.singleFunctor A a).obj M ≅
       ((DerivedCategory.Plus.singleFunctor A 0).obj M)⟦-a⟧ :=
@@ -772,10 +772,10 @@ private lemma exists_successive_truncation_triangle
     ((t.truncGEδLT (a + 1)).app K)
   have hT : T ∈ distTriang _ := t.triangleLTGE_distinguished (a + 1) K
   have : T.obj₁.IsGE a := by
-    change t.IsGE ((t.truncLTGE a (a + 1)).obj E) a
+    show t.IsGE ((t.truncLTGE a (a + 1)).obj E) a
     exact t.isGE_of_iso ((t.truncGELTIsoLTGE a (a + 1)).app E) a
   have : T.obj₁.IsLE a := by
-    change t.IsLE ((t.truncLT (a + 1)).obj K) a
+    show t.IsLE ((t.truncLT (a + 1)).obj K) a
     exact t.isLE_truncLT_obj K (a + 1) a (by omega)
   obtain ⟨M, ⟨eM⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE T.obj₁ a
   let H := DerivedCategory.homologyFunctor A a
@@ -795,7 +795,7 @@ private lemma exists_successive_truncation_triangle
     have : t.IsGE ((t.truncGE (a + 1)).obj E) a :=
       t.isGE_of_ge _ a (a + 1) (by omega)
     apply t.from_truncGE_obj_ext
-    change (t.truncGEπ a).app E ≫ (t.truncGEπ (a + 1)).app K ≫
+    show (t.truncGEπ a).app E ≫ (t.truncGEπ (a + 1)).app K ≫
       inv ((t.truncGE (a + 1)).map ((t.truncGEπ a).app E)) = _
     rw [← Category.assoc, ← t.truncGEπ_naturality, Category.assoc,
       IsIso.hom_inv_id, Category.comp_id, t.π_natTransTruncGEOfLE_app]
@@ -1013,7 +1013,7 @@ private lemma isIso_homotopy_homology_of_rightDerived
     IsIso ((F.mapHomotopyCategory (.up ℤ) ⋙
       HomotopyCategory.homologyFunctor D (.up ℤ) m).map f.hom) := by
   let H := DerivedCategory.Plus.homologyFunctor D m
-  let α := Functor.whiskerRight F.rightDerivedFunctorPlusUnith H
+  let α := Functor.whiskerRight F.rightDerivedFunctorPlusUnit H
   have : IsIso (((DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus) ⋙ H).map f) := h
   have : IsIso (α.app K) := by dsimp [α]; infer_instance
   have : IsIso (α.app L) := by dsimp [α]; infer_instance
@@ -1121,10 +1121,10 @@ private lemma exists_homotopy_derivedLimit_triangle
     apply Pi.hom_ext
     intro n
     rw [Category.assoc, heP, ← Category.assoc, ← F.map_comp]
-    simp only [s, Pi.lift_comp_π, F.map_sub, F.map_comp, Preadditive.sub_comp]
+    simp only [s, Pi.lift_π, F.map_sub, F.map_comp, Preadditive.sub_comp]
     dsimp [T]
     conv_rhs =>
-      rw [Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub, heP n]
+      rw [Category.assoc, Pi.lift_π, Preadditive.comp_sub, heP n]
       rw [← Category.assoc, heP (n + 1)]
     simp only [Category.assoc]
     have hn := e.hom.naturality (homOfLE (Nat.le_succ n)).op
@@ -1142,7 +1142,7 @@ private lemma exists_homotopy_derivedLimit_triangle
   have h := congrArg (fun f => f ≫ Pi.π (fun n : ℕ => K.obj ⟨n⟩) n) ha
   change (F.map p ≫ eP.hom) ≫ Pi.π _ n = (a ≫ q) ≫ Pi.π _ n at h
   rw [Category.assoc, heP, ← Category.assoc, ← F.map_comp] at h
-  change DerivedCategory.Qh.map (p ≫ Pi.π _ n) ≫ e.hom.app ⟨n⟩ = a ≫ q ≫ Pi.π _ n
+  show DerivedCategory.Qh.map (p ≫ Pi.π _ n) ≫ e.hom.app ⟨n⟩ = a ≫ q ≫ Pi.π _ n
   simpa only [F, Category.assoc] using h
 
 /-- The truncation `τ_{≥ a} E`, regarded as an object of the bounded-below derived category. -/
@@ -1195,7 +1195,7 @@ private lemma isIso_rightDerived_truncGEPlusMap
       (truncGEPlusMap E a b (by omega))) := by
   subst b
   let R := F.rightDerivedFunctorPlus
-  let α := F.rightDerivedFunctorPlusUnith
+  let α := F.rightDerivedFunctorPlusUnit
   let := Functor.IsRightDerivedFunctor.commShift R α (HomotopyCategory.Plus.quasiIso A) ℤ
   let : R.IsTriangulated :=
     Functor.isTriangulated_of_isRightDerivedFunctor_mapHomotopyCategoryPlus F R α
@@ -1233,12 +1233,12 @@ private lemma isIso_of_basis_evaluation
     [HasSheafify J AddCommGrpCat.{wModule}] [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
     {M N : SheafOfModules.{wModule} O} (f : M ⟶ N) (B : Set C)
     (basisCover : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
-      𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
-    (hf : ∀ V, V ∈ B → IsIso ((SheafOfModules.evaluation O (.op V)).map f)) :
+      𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
+    (hf : ∀ V, B V → IsIso ((SheafOfModules.evaluation O (.op V)).map f)) :
     IsIso f := by
   let F := SheafOfModules.toSheaf O
   let g := F.map f
-  have hbij (V : C) (hV : V ∈ B) : Function.Bijective (g.hom.app (.op V)) := by
+  have hbij (V : C) (hV : B V) : Function.Bijective (g.hom.app (.op V)) := by
     have := hf V hV
     exact (ConcreteCategory.bijective_of_isIso ((SheafOfModules.evaluation O (.op V)).map f))
   have : Presheaf.IsLocallyInjective J g.hom := by
@@ -1274,10 +1274,10 @@ private lemma isIso_of_mono_truncation_projections
     [HasSheafify J AddCommGrpCat.{wModule}] [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
     {E L : DerivedCategory (SheafOfModules.{wModule} O)} (c : E ⟶ L) (B : Set C)
     (basisCover : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
-      𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
+      𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
     (p : ∀ n : ℕ, L ⟶ (DerivedCategory.TStructure.t.truncGE (-(n : ℤ))).obj E)
     (hc : ∀ n, c ≫ p n = (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E)
-    (hp : ∀ (m : ℤ) (V : C), V ∈ B → ∃ n : ℕ, -(n : ℤ) ≤ m ∧
+    (hp : ∀ (m : ℤ) (V : C), B V → ∃ n : ℕ, -(n : ℤ) ≤ m ∧
       Mono ((SheafOfModules.evaluation O (.op V)).map
         ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) m).map (p n)))) :
     IsIso c := by
@@ -1311,16 +1311,16 @@ theorem isIso_to_isDerivedLimit_truncationGETower
     (E : DerivedCategory (SheafOfModules.{wModule} O))
     (B : Set C)
     (basisCover : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
-      𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
-    (degreeBound : ∀ V : C, V ∈ B → ℤ → ℤ)
-    (Cov : ∀ V : C, V ∈ B → Set (PreZeroHypercover.{max u v} V))
-    (Cov_isCover : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{max u v} V),
-      𝒰 ∈ Cov V hV → 𝒰.sieve₀ ∈ J V)
-    (Cov_cofinal : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{max u v} V),
+      𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
+    (degreeBound : ∀ V : C, B V → ℤ → ℤ)
+    (Cov : ∀ V : C, B V → Set (PreZeroHypercover.{max u v} V))
+    (Cov_isCover : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
+      Cov V hV 𝒰 → 𝒰.sieve₀ ∈ J V)
+    (Cov_cofinal : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
       𝒰.sieve₀ ∈ J V →
-        ∃ 𝒱 : PreZeroHypercover.{max u v} V, 𝒱 ∈ Cov V hV ∧ Nonempty (𝒱.Hom 𝒰))
-    (vanishing : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{max u v} V),
-      𝒰 ∈ Cov V hV → ∀ (i : 𝒰.I₀) (p : ℕ) (m : ℤ),
+        ∃ 𝒱 : PreZeroHypercover.{max u v} V, Cov V hV 𝒱 ∧ Nonempty (𝒱.Hom 𝒰))
+    (vanishing : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
+      Cov V hV 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ) (m : ℤ),
         degreeBound V hV m < (p : ℤ) →
           IsZero (moduleCohomology O (𝒰.X i) p
             ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O)
@@ -1354,7 +1354,7 @@ theorem isIso_to_isDerivedLimit_truncationGETower
     (max (b m - m) (b (m + 1) - m)))).toNat + 1
   have hN : -(N : ℤ) ≤ m := by dsimp [N]; omega
   refine ⟨N, hN, ?_⟩
-  have hv : ∀ (𝒰 : PreZeroHypercover.{max u v} V), 𝒰 ∈ Cov V hV →
+  have hv : ∀ (𝒰 : PreZeroHypercover.{max u v} V), Cov V hV 𝒰 →
       ∀ (i : 𝒰.I₀) (n : ℕ), N ≤ n → ∀ k : ℤ, 0 ≤ k → k ≤ 2 →
         IsZero (moduleCohomology O (𝒰.X i) (m + n + k).toNat
           ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O)
@@ -1375,8 +1375,8 @@ theorem isIso_to_isDerivedLimit_truncationGETower
       (by simpa only [Int.toNat_of_nonneg hp] using hb)
     convert h using 2
     congr 2
-    omega
-  have hhyper : ∀ (𝒰 : PreZeroHypercover.{max u v} V), 𝒰 ∈ Cov V hV →
+    all_goals omega
+  have hhyper : ∀ (𝒰 : PreZeroHypercover.{max u v} V), Cov V hV 𝒰 →
       ∀ (i : 𝒰.I₀) (n : ℕ), N ≤ n → ∀ k : ℤ, 0 ≤ k → k ≤ 2 →
         IsZero ((DerivedCategory.Plus.homologyFunctor
           (ModuleCat.{wModule} (O.obj.obj (.op (𝒰.X i)))) (m + k - 1)).obj
@@ -1389,7 +1389,7 @@ theorem isIso_to_isDerivedLimit_truncationGETower
     exact (hv 𝒰 h𝒰 i n hn k hk₀ hk₂).of_iso
       (rightDerivedFunctorPlusSingleShiftIso (moduleEvaluation O (𝒰.X i)) _
         (-(n : ℤ) - 1) (m + k - 1) (m + n + k).toNat (by omega))
-  have hstep : ∀ (𝒰 : PreZeroHypercover.{max u v} V), 𝒰 ∈ Cov V hV →
+  have hstep : ∀ (𝒰 : PreZeroHypercover.{max u v} V), Cov V hV 𝒰 →
       ∀ (i : 𝒰.I₀) (n : ℕ), N ≤ n → ∀ r : ℤ, m - 1 ≤ r → r ≤ m →
         IsIso (((moduleEvaluation O (𝒰.X i)).rightDerivedFunctorPlus ⋙
           DerivedCategory.Plus.homologyFunctor _ r).map
@@ -1425,7 +1425,7 @@ theorem isIso_to_isDerivedLimit_truncationGETower
   let R := moduleHomotopySectionsPresheaf O
   let H (r : ℤ) := DerivedCategory.homologyFunctor P r
   let ev (U : C) := PresheafOfModules.evaluation O.obj (.op U)
-  have hloc : ∀ (𝒰 : PreZeroHypercover.{max u v} V), 𝒰 ∈ Cov V hV →
+  have hloc : ∀ (𝒰 : PreZeroHypercover.{max u v} V), Cov V hV 𝒰 →
       ∀ i : 𝒰.I₀, Mono (((R ⋙ H m).map (p ≫ Pi.π _ N)).app (.op (𝒰.X i))) := by
     intro 𝒰 h𝒰 i
     let U := 𝒰.X i
@@ -1443,7 +1443,7 @@ theorem isIso_to_isDerivedLimit_truncationGETower
         let G := (moduleEvaluation O U).rightDerivedFunctorPlus ⋙
           DerivedCategory.Plus.homologyFunctor _ r
         have hk : IsIso ((Kplus ⋙ G).map (homOfLE (Nat.le_succ n)).op) := by
-          change IsIso (G.map ((Functor.ofOpSequence _).map _))
+          show IsIso (G.map ((Functor.ofOpSequence _).map _))
           rw [Functor.ofOpSequence_map_homOfLE_succ]
           exact hstep 𝒰 h𝒰 i n hn r hr₀ hr₁
         have hi : IsIso (G.map (DerivedCategory.Plus.Qh.map

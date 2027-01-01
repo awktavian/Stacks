@@ -55,7 +55,7 @@ theorem CommRingCat.eq_top_of_isPushout {R B C P : CommRingCat.{u}} {f : R ⟶ B
   let jr : C ⟶ CommRingCat.of J := CommRingCat.ofHom (inr.hom.codRestrict J hr)
   have w : f ≫ jl = g ≫ jr := by
     ext x
-    change inl (f x) = inr (g x)
+    show inl (f x) = inr (g x)
     exact congrArg (fun φ : R ⟶ P ↦ φ x) h.w
   let d := h.desc jl jr w
   have hd : d ≫ CommRingCat.ofHom J.subtype = 𝟙 P := by
@@ -69,7 +69,7 @@ theorem CommRingCat.eq_top_of_isPushout {R B C P : CommRingCat.{u}} {f : R ⟶ B
     rw [hd]
     rfl
   rw [← this]
-  exact (d x).property
+  exact (d x).2
 
 namespace AlgebraicGeometry.ModuliEllipticCurves.Weierstrass
 
@@ -123,7 +123,7 @@ theorem mem_integralClosure_variableChange {R A : Type*} [CommRing R] [CommRing 
     have hW : WJ.map (algebraMap J A) = W := rfl
     rw [← hW, WeierstrassCurve.map_b₂, WeierstrassCurve.map_b₄, WeierstrassCurve.map_b₆,
       WeierstrassCurve.map_b₈, WeierstrassCurve.map_Δ]
-    exact ⟨WJ.b₂.property, WJ.b₄.property, WJ.b₆.property, WJ.b₈.property, WJ.Δ.property⟩
+    exact ⟨WJ.b₂.2, WJ.b₄.2, WJ.b₆.2, WJ.b₈.2, WJ.Δ.2⟩
   obtain ⟨hb₂, hb₄, hb₆, hb₈, hΔ⟩ := hb C ha₁ ha₂ ha₃ ha₄ ha₆
   obtain ⟨-, -, hb₆', hb₈', hΔ'⟩ := hb (γ • C) ha₁' ha₂' ha₃' ha₄' ha₆'
   set u : A := (γ.u : A)
@@ -169,7 +169,7 @@ private theorem coordinateChangeRing_map_mem {A : Type u} [CommRing A]
     | C a =>
       rw [← MvPolynomial.algebraMap_eq, ← IsScalarTower.algebraMap_apply]
       have : (algebraMap (ULift.{u} ℤ) coordinateChangeRing.{u} a) = ((a.down : ℤ) : _) := by
-        rw [show a = ((a.down : ℤ) : ULift.{u} ℤ) from ULift.ext (by simp), map_intCast]
+        rw [show a = ((a.down : ℤ) : ULift.{u} ℤ) from ULift.ext _ _ (by simp), map_intCast]
         simp
       rw [this, map_intCast]
       exact intCast_mem J _
@@ -182,14 +182,14 @@ private theorem coordinateChangeRing_map_mem {A : Type u} [CommRing A]
   obtain ⟨⟨p, d⟩, rfl⟩ :=
     IsLocalization.mk'_surjective (Submonoid.powers (MvPolynomial.X 0 :
       MvPolynomial (Fin 4) (ULift.{u} ℤ))) h
-  obtain ⟨n, hn⟩ := d.property
+  obtain ⟨n, hn⟩ := d.2
   have hu : (algebraMap (MvPolynomial (Fin 4) (ULift.{u} ℤ)) coordinateChangeRing.{u}
       (MvPolynomial.X 0)) * ↑universalChange.{u}.u⁻¹ = 1 := universalChange.{u}.u.mul_inv
   have key : IsLocalization.mk' coordinateChangeRing.{u} p d =
       algebraMap _ _ p * (↑universalChange.{u}.u⁻¹) ^ n := by
     rw [IsLocalization.mk'_eq_iff_eq_mul, ← hn, map_pow, mul_assoc, ← mul_pow,
       mul_comm _ (algebraMap _ _ (MvPolynomial.X 0)), hu, one_pow, mul_one]
-  change ψ (IsLocalization.mk' coordinateChangeRing.{u} p d) ∈ J
+  show ψ (IsLocalization.mk' coordinateChangeRing.{u} p d) ∈ J
   rw [key, map_mul, map_pow]
   exact J.mul_mem (hpoly p) (J.pow_mem hinv n)
 
@@ -204,7 +204,7 @@ private theorem isIntegralHom_prodLift_actionMap_productToBase_comp :
   have hpb : productToBase.{u} = g ≫ (e.inv ≫ prod.snd) := by simp [g]
   rw [@HasAffineProperty.iff_of_isAffine _ _ IsIntegralHom.hasAffineProperty]
   refine ⟨inferInstance, ?_⟩
-  change RingHom.IsIntegral g.appTop.hom
+  show RingHom.IsIntegral g.appTop.hom
   let := g.appTop.hom.toAlgebra
   set J := integralClosure Γ(pullback (terminal.from base.{u}) (terminal.from base.{u}), ⊤)
     Γ(coordinateChangeProduct.{u}, ⊤)

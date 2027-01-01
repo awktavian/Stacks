@@ -159,13 +159,13 @@ an isomorphism there by Stacks 085T, part (1). -/
 theorem isIso_pullback_snd_of_isBlowupAlong {X X' : AlgebraicSpaces B S hS}
     {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
     (V : Subfunctor X.obj)
-    (hV : subspacePointSet B S hS X.obj V ⊆ (subspacePointSet B S hS X.obj Z.val)ᶜ) :
+    (hV : subspacePointSet B S hS X.obj V ⊆ (subspacePointSet B S hS X.obj Z.1)ᶜ) :
     IsIso (pullback.snd b.hom V.ι) := by
-  have hle : V ≤ (openComplementOfClosedSubspace B S hS X Z).val := by
+  have hle : V ≤ (openComplementOfClosedSubspace B S hS X Z).1 := by
     refine le_of_range_pointsMap_ι_subset B S hS
-      (openComplementOfClosedSubspace B S hS X Z).property ?_
-    change subspacePointSet B S hS X.obj V ⊆
-      subspacePointSet B S hS X.obj (openComplementOfClosedSubspace B S hS X Z).val
+      (openComplementOfClosedSubspace B S hS X Z).2 ?_
+    show subspacePointSet B S hS X.obj V ⊆
+      subspacePointSet B S hS X.obj (openComplementOfClosedSubspace B S hS X Z).1
     rw [subspacePointSet_openComplement]
     exact hV
   exact isIso_pullback_snd_of_factor _ (Subfunctor.homOfLe hle) (Subfunctor.homOfLe_ι hle)
@@ -187,8 +187,8 @@ theorem isIso_pullback_snd_of_isBlowupAtClosedPoint {X X' : AlgebraicSpaces B S 
     IsIso (pullback.snd b.hom V.ι) := by
   obtain ⟨W, b₀, hb₀, e, he⟩ := hb
   have hsub : subspacePointSet B S hS X.obj V ⊆
-      (subspacePointSet B S hS X.obj (closedPointSubspace B S hS z hz).val)ᶜ := by
-    rw [show subspacePointSet B S hS X.obj (closedPointSubspace B S hS z hz).val = {z} from
+      (subspacePointSet B S hS X.obj (closedPointSubspace B S hS z hz).1)ᶜ := by
+    rw [show subspacePointSet B S hS X.obj (closedPointSubspace B S hS z hz).1 = {z} from
       range_pointsMap_ι_reducedClosedSubspace B S hS X.obj X.property {z} hz]
     rintro y hy (rfl : y = z)
     exact hzV hy
@@ -439,7 +439,7 @@ theorem isModification_of_blowupFactorization {Y : AlgebraicSpaces B S hS} {f : 
   refine ⟨Y.property, ?_⟩
   have hf : F.iso.hom.hom ≫ F.tower.proj.hom = f.hom := by
     rw [← ObjectProperty.FullSubcategory.comp_hom, F.iso_proj]
-  change IsIso (pullback.snd f.hom D.openAwayFromPoints.ι)
+  show IsIso (pullback.snd f.hom D.openAwayFromPoints.ι)
   rw [← hf]
   exact isIso_pullback_snd_comp_of_isIso_left _ _ _
     (F.tower.isIso_pullback_snd_proj D.disjoint_subspacePointSet_openAwayFromPoints

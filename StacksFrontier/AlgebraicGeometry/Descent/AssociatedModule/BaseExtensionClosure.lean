@@ -122,9 +122,8 @@ it along that covering is the vanishing of `H^1` of `C.X₁` on it.
 
 The vanishing itself **is** proved at `τ = fppf`, over an arbitrary affine object of this very
 site: `AlgebraicGeometry.isZero_sheafCohomology_baseAssociatedSheaf_affine`
-(`QuasiCoherentPushforward.lean:364`, in
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/FppfEtaleComparison/`) gives
-`IsZero (Sheaf.H' ((SheafOfModules.toSheaf _).obj (baseAssociatedSheaf B S hS 𝓖
+(`StacksFrontier/AlgebraicGeometry/EtaleCohomology/FppfEtaleComparison/QuasiCoherentPushforward.lean`
+`:364`) gives `IsZero (Sheaf.H' ((SheafOfModules.toSheaf _).obj (baseAssociatedSheaf B S hS 𝓖
 .fppf)) p W)` for every `W : BigFppfOver B S hS` with `IsAffineOver B S hS W` and every `p > 0`.
 The `@[stacks 03DW]`/`@[stacks 03P2]` carrier
 `AlgebraicGeometry.bigOverQuasiCoherentGlobalCohomologyIso` is *not* the useful form here: it
@@ -193,7 +192,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 coproducts, hence binary biproducts. -/
 public instance additive_baseAssociatedModule (τ : SiteKind) :
     (baseAssociatedModule B S hS τ).Additive := by
-  have := preservesBinaryBiproducts_of_preservesBinaryCoproducts
+  haveI := preservesBinaryBiproducts_of_preservesBinaryCoproducts
     (baseAssociatedModule B S hS τ)
   exact Functor.additive_of_preservesBinaryBiproducts _
 
@@ -224,7 +223,7 @@ public theorem isIso_baseCounit_app_baseAssociatedModule (τ : SiteKind) (𝓖 :
   have : IsIso ((baseAssociatedModuleAdjunction B S hS τ).unit.app 𝓖) :=
     isIso_baseUnit_app B S hS τ 𝓖
   have : IsIso ((baseAssociatedModule B S hS τ).map
-      ((baseAssociatedModuleAdjunction B S hS τ).unit.app 𝓖)) := Functor.map_isIso _ _
+      ((baseAssociatedModuleAdjunction B S hS τ).unit.app 𝓖)) := inferInstance
   exact IsIso.of_isIso_fac_left
     ((baseAssociatedModuleAdjunction B S hS τ).left_triangle_components 𝓖)
 
@@ -324,8 +323,7 @@ public theorem mono_baseAssociatedModule_map_baseRestrictModule_map_f (hC : C.Sh
   have := isIso_baseCounit_app_of_essImage B S hS τ h₁
   have : Mono ((baseAssociatedModuleAdjunction B S hS τ).counit.app C.X₁ ≫
       (𝟭 (SheafOfModules.{u}
-        (FibredSite.baseRingStructureSheaf B S hS τ))).map C.f) :=
-    @mono_comp _ _ _ _ _ _ (IsIso.mono_of_iso _) _ hC.mono_f
+        (FibredSite.baseRingStructureSheaf B S hS τ))).map C.f) := mono_comp _ _
   exact mono_of_mono_fac
     ((baseAssociatedModuleAdjunction B S hS τ).counit.naturality C.f)
 

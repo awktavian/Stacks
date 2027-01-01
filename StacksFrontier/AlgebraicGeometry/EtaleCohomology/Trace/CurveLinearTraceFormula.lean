@@ -46,7 +46,7 @@ attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
 public theorem LinearMap.trace_eq_zero_of_not_finite' {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] (h : ¬ Module.Finite R M) (φ : M →ₗ[R] M) : LinearMap.trace R M φ = 0 := by
   classical
-  rw [LinearMap.trace, dite_eq_right]
+  rw [LinearMap.trace, dif_neg]
   · rfl
   rintro ⟨s, ⟨b⟩⟩
   exact h (Module.Finite.of_basis b)
@@ -56,14 +56,14 @@ public theorem map_finsum_residueDegree_dvd {k : Type u} [Field k] [Finite k] {X
     (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] {M M' : Type*}
     [AddCommMonoid M] [AddCommMonoid M'] (L : M →+ M') (g : closedPoints X → M) (N : ℕ)
     (hN : 0 < N) :
-    L (∑ᶠ (y : closedPoints X) (_ : residueDegree f y.val ∣ N), g y) =
-      ∑ᶠ (y : closedPoints X) (_ : residueDegree f y.val ∣ N), L (g y) := by
+    L (∑ᶠ (y : closedPoints X) (_ : residueDegree f y.1 ∣ N), g y) =
+      ∑ᶠ (y : closedPoints X) (_ : residueDegree f y.1 ∣ N), L (g y) := by
   classical
-  set S := (closedPointsDegreeLE f N).filter (fun y => residueDegree f y.val ∣ N)
-  have hS : ∀ {y : closedPoints X}, y ∈ S ↔ residueDegree f y.val ∣ N := by
+  set S := (closedPointsDegreeLE f N).filter (fun y => residueDegree f y.1 ∣ N)
+  have hS : ∀ {y : closedPoints X}, y ∈ S ↔ residueDegree f y.1 ∣ N := by
     intro y
     rw [Finset.mem_filter]
-    simp only [closedPointsDegreeLE, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+    simp only [closedPointsDegreeLE, Set.Finite.mem_toFinset, Set.mem_setOf_eq]
     exact ⟨And.right, fun hy => ⟨Nat.le_of_dvd hN hy, hy⟩⟩
   rw [finsum_cond_eq_sum_of_cond_iff (t := S) _ fun _ => hS.symm,
     finsum_cond_eq_sum_of_cond_iff (t := S) _ fun _ => hS.symm, map_sum]
@@ -79,14 +79,13 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
     HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Finite k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
   [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [Algebra k kbar] [IsAlgClosure k kbar]
-  [IsNoetherian X.obj]
+  [IsNoetherian X.1]
 
-omit [IsSeparated f] in
 /-- **On a smooth curve the alternating sum of traces of any family of endomorphisms of
 `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` runs over `i ∈ {0, 1, 2}`.** -/
 public theorem LAdicSheaf.finsum_sign_trace_eq_sum_range_three [SmoothOfRelativeDimension 1 f]
@@ -130,22 +129,21 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  [IsNoetherian X.1] [Fact ℓ.Prime]
   {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] (F : LAdicSheaf.CoefficientSheaf B X ℓ O)
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar] (i : ℤ)
   (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E] [Algebra O E]
   [IsLocalization (Submonoid.powers (ℓ : O)) E]
 
-omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The `E`-trace of `(π_X^*)^N`, twisted by `o ∈ O` and traced down to `ℚ_ℓ`, is the
 `ℚ_ℓ`-trace of `o ∘ (π_X^*)^N`.** -/
 public theorem trace_mul_trace_rationalGeometricCompactlySupportedFrobenius_pow
@@ -166,7 +164,7 @@ public theorem trace_mul_trace_rationalGeometricCompactlySupportedFrobenius_pow
     | zero => exact fun v => rfl
     | succ N ih =>
         intro v
-        rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih]
+        rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih]
         rfl
   have hφ : ((algebraMap O E o • (F.rationalGeometricCompactlySupportedFrobenius f j kbar i E p q
       hcard) ^ N).restrictScalars ℚ_[ℓ]) =
@@ -174,7 +172,7 @@ public theorem trace_mul_trace_rationalGeometricCompactlySupportedFrobenius_pow
         (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p q hcard
           F.toLAdicSheaf i).hom ^ N := by
     refine LinearMap.ext fun v => ?_
-    change F.rationalRingHom f j kbar i E (algebraMap O E o)
+    show F.rationalRingHom f j kbar i E (algebraMap O E o)
       (((F.rationalGeometricCompactlySupportedFrobenius f j kbar i E p q hcard) ^ N) v) = _
     rw [hpow, F.rationalRingHom_algebraMap_apply]
     rfl
@@ -196,12 +194,12 @@ public theorem curveLinearTraceFormulaInput : CurveLinearTraceFormulaInput.{u} :
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed k
   have : CharP kbar p := (Algebra.charP_iff k kbar p).1 inferInstance
   have : Algebra.IsAlgebraic k kbar := IsAlgClosure.isAlgebraic
-  have := compactSpace_etaleFundamentalGroup U.obj x
+  have := compactSpace_etaleFundamentalGroup U.1 x
   let := padicIntAlgebraOfRat ℓ E
   have hgc : GeometricallyConnected f :=
     (geometricallyConnected_iff_connectedSpace_baseChange k kbar f).2 ‹_›
-  have hdim : topologicalKrullDim U.obj ≤ ((1 : ℕ) : WithBot ℕ∞) := by
-    rcases isEmpty_or_nonempty U.obj with hX | hX
+  have hdim : topologicalKrullDim U.1 ≤ ((1 : ℕ) : WithBot ℕ∞) := by
+    rcases isEmpty_or_nonempty U.1 with hX | hX
     · rw [(topologicalKrullDim_eq_bot_iff_isEmpty _).2 hX]
       exact bot_le
     · exact (topologicalKrullDim_eq_of_smoothOfRelativeDimension_over_field 1 f).le
@@ -217,24 +215,23 @@ public theorem curveLinearTraceFormulaInput : CurveLinearTraceFormulaInput.{u} :
     (modelRep b σ hσ) (continuous_modelRestrictScalarsRep b σ hσ) f j kbar p n hcard hℓp hdim hgc
     c' N hN.ne'
   have hL : Algebra.trace ℚ_[ℓ] E ((c0 : E) *
-      ∑ᶠ (y : closedPoints U.obj) (_ : residueDegree f y.val ∣ N), (residueDegree f y.val : E) *
-        (((σ (geometricFrobeniusFamily f x y)).val) ^ (N / residueDegree f y.val)).trace) =
-      ∑ᶠ (y : closedPoints U.obj) (_ : residueDegree f y.val ∣ N), (residueDegree f y.val : ℚ_[ℓ]) *
+      ∑ᶠ (y : closedPoints U.1) (_ : residueDegree f y.1 ∣ N), (residueDegree f y.1 : E) *
+        (((σ (geometricFrobeniusFamily f x y)).val) ^ (N / residueDegree f y.1)).trace) =
+      ∑ᶠ (y : closedPoints U.1) (_ : residueDegree f y.1 ∣ N), (residueDegree f y.1 : ℚ_[ℓ]) *
         algebraMap ℤ_[ℓ] ℚ_[ℓ] (Algebra.trace ℤ_[ℓ] (integralClosure ℤ_[ℓ] E) (c' *
           ((modelRep b σ hσ (geometricFrobeniusFamily f x y)).val ^
-            (N / residueDegree f y.val)).trace)) := by
+            (N / residueDegree f y.1)).trace)) := by
     refine (map_finsum_residueDegree_dvd f ((Algebra.trace ℚ_[ℓ] E).toAddMonoidHom.comp
       (AddMonoidHom.mulLeft (c0 : E))) _ N hN).trans
       (finsum_congr fun y => finsum_congr fun _ => ?_)
-    change Algebra.trace ℚ_[ℓ] E ((c0 : E) * ((residueDegree f y.val : E) * _)) = _
+    show Algebra.trace ℚ_[ℓ] E ((c0 : E) * ((residueDegree f y.1 : E) * _)) = _
     rw [algebraMap_trace_padicIntegerRing b, MulMemClass.coe_mul, hc']
     have htr : ((((modelRep b σ hσ (geometricFrobeniusFamily f x y)).val ^
-        (N / residueDegree f y.val)).trace : integralClosure ℤ_[ℓ] E) : E) =
-        (((σ (geometricFrobeniusFamily f x y)).val) ^ (N / residueDegree f y.val)).trace := by
+        (N / residueDegree f y.1)).trace : integralClosure ℤ_[ℓ] E) : E) =
+        (((σ (geometricFrobeniusFamily f x y)).val) ^ (N / residueDegree f y.1)).trace := by
       rw [← trace_map_modelRep_pow b σ hσ]
       exact AddMonoidHom.map_trace (algebraMap (integralClosure ℤ_[ℓ] E) E) _
-    rw [htr,
-        show (residueDegree f y.val : E) = algebraMap ℚ_[ℓ] E (residueDegree f y.val : ℚ_[ℓ]) from
+    rw [htr, show (residueDegree f y.1 : E) = algebraMap ℚ_[ℓ] E (residueDegree f y.1 : ℚ_[ℓ]) from
       (map_natCast _ _).symm, mul_left_comm, ← Algebra.smul_def, map_smul, smul_eq_mul]
   refine hL.trans (hT.trans ?_)
   rw [Finset.mul_sum, map_sum]

@@ -53,8 +53,7 @@ are representability by algebraic spaces and the monomorphy clause of Stacks 04X
 
 The equivalent conditions of **Stacks 06MP** are read in the shape of its condition (2), the
 existence of a surjective flat 1-morphism locally of finite presentation from the spectrum of a
-field: that condition is the one **Stacks 06MQ** consumes. Since the conditions of Stacks 06MP are
-equivalent,
+field: that condition is the one **Stacks 06MQ** consumes. Since the conditions of Stacks 06MP are equivalent,
 the class of object properties quantified over is the same one the source quantifies over. The
 hypothesis on `𝒵` is condition (1) of **Stacks 06MN**, the source's hypothesis; only its
 singleton clause is used, through
@@ -226,11 +225,11 @@ reduced with a singleton space of points, that is, which satisfies condition (1)
 **Stacks 06MN**. Then at most one strictly full subcategory of `𝒵` is an algebraic stack
 satisfying condition (2) of **Stacks 06MP**.
 
-Existence is
-`exists_isReducedLocallyNoetherianUniquePointSubstack_of_isReducedWithUniquePoint`, and the full
-statement of Stacks 06MR is
-`AlgebraicGeometry.Stack.existsUnique_reducedLocallyNoetherianUniquePointSubstack_isMonomorphism`,
-both in `StacksFrontier.AlgebraicGeometry.Stacks.ReducedUniquePointSubstackLocalImage`. -/
+Existence is not proved; see the module docstring. -/
+@[stacks 06MR "the uniqueness of the substack, with the equivalent conditions of Stacks 06MP \
+read as its condition (2), and granting the implication (2) ⟹ (3) of Stacks 04Y5 for the \
+inclusion of a strictly full algebraic subcategory, which is the hypothesis hrep and which the \
+library leaves open"]
 theorem eq_of_isReducedLocallyNoetherianUniquePointSubstack
     (𝒵 : AlgebraicStacks.{u, w} B S hS) (h𝒵 : IsReducedWithUniquePoint B S hS 𝒵)
     {P Q : ObjectProperty 𝒵.val.val.obj}

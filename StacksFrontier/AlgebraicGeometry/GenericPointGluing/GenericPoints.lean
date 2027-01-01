@@ -67,7 +67,7 @@ theorem mem_genericPoints_subtype (U : Opens Y) (y : U) (hy : (y : Y) ∈ generi
   rw [U.isOpen.isOpenEmbedding_subtypeVal.isEmbedding.isInducing.closure_eq_preimage_closure_image,
     Set.image_singleton]
   exact preimage_mem_irreducibleComponents hy U.isOpen.isOpenEmbedding_subtypeVal
-    ⟨y.val, subset_closure (Set.mem_singleton y.val), ⟨y, rfl⟩⟩
+    ⟨y.1, subset_closure (Set.mem_singleton y.1), ⟨y, rfl⟩⟩
 
 /-- If an open set has finitely many irreducible components then it contains only finitely
 many generic points of the ambient space. -/

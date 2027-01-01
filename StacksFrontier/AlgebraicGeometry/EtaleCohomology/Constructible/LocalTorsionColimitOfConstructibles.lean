@@ -72,9 +72,9 @@ Every input above is a theorem of the library.
 ## Implementation notes
 
 The coefficient universe is `AddCommGrpCat.{u + 1}`, as for the abelian sheaves of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ColimitOfConstructibles`. Division
-by `n` is `moduloFunctor`, the cokernel of multiplication by `n`, with `moduloCoconeIsColimit` for
-the statement that it leaves a colimit already annihilated by `n` alone; both are stated for an
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ColimitOfConstructibles`. Division by
+`n` is `moduloFunctor`, the cokernel of multiplication by `n`, with `moduloCoconeIsColimit` for the
+statement that it leaves a colimit already annihilated by `n` alone; both are stated for an
 arbitrary preadditive category with cokernels.
 
 ## References
@@ -86,10 +86,6 @@ arbitrary preadditive category with cokernels.
 * [Stacks Project, Tag 0DD7](https://stacks.math.columbia.edu/tag/0DD7)
 * [Stacks Project, Tag 0DDC](https://stacks.math.columbia.edu/tag/0DDC)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -435,7 +431,7 @@ public theorem ind_isConstructibleAbelianSheaf_of_torsionSheafProperty
             (SmallEtale.topology B X.obj X.property) F) :=
           Stacks.Torsion.isIso_torsionFiltrationDesc _ F hF
         exact IsColimit.ofIsoColimit (colimit.isColimit _)
-          (Cocone.ext (asIso (Stacks.Torsion.torsionFiltrationDesc
+          (Cocones.ext (asIso (Stacks.Torsion.torsionFiltrationDesc
             (SmallEtale.topology B X.obj X.property) F))
             (fun j => Stacks.Torsion.ι_torsionFiltrationDesc _ F j))⟩ :
       ColimitPresentation (ULift.{u + 1, 0} ℕ) F) hstage

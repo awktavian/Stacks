@@ -148,7 +148,7 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 /-- **The global section `ψ(f)` of `L`**, for `f` homogeneous of degree `d`: the degree-`1` value
 `ψ(f) ∈ Γ(L ^⊗ 1, ⊤)` read in `Γ(L, ⊤)` through the left unitor. -/
 def psiSection (ψ : VeroneseSections 𝒜 d L) (f : 𝒜 d) : Γ(L, ⊤) :=
-  (unitorPow L).hom.app ⊤ (ψ.pow f.property 1)
+  (unitorPow L).hom.app ⊤ (ψ.pow f.2 1)
 
 /-- **The nonvanishing open of `ψ(f)` does not depend on which of `L ^⊗ 1` and `L` it is read
 in.** This is the first transport applied to the nonvanishing opens, by
@@ -156,7 +156,7 @@ in.** This is the first transport applied to the nonvanishing opens, by
 be stated for `L` while the charts are built over `L ^⊗ 1`. -/
 theorem nonvanishingOpen_psiSection (ψ : VeroneseSections 𝒜 d L) (f : 𝒜 d) :
     nonvanishingOpen Y L (psiSection 𝒜 ψ f)
-      = nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.property 1) :=
+      = nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.2 1) :=
   Opens.ext (Stacks.Ample.nonvanishingLocus_congr (unitorPow L) _)
 
 /-! ### The second transport: the twist degrees `1 * d` and `d` -/
@@ -221,7 +221,7 @@ theorem pullbackDegreeSection_eq_pullbackGlobalSection
     pullbackDegreeSection 𝒜 φ f
       = Stacks.NonvanishingPullback.pullbackGlobalSection (toProj 𝒜 φ)
           (twistingSheaf 𝒜 (d : ℤ)) (degreeSection 𝒜 d f) := by
-  change ((Scheme.Modules.pullback (toProj 𝒜 φ)).obj (twistingSheaf 𝒜 (d : ℤ))).presheaf.map
+  show ((Scheme.Modules.pullback (toProj 𝒜 φ)).obj (twistingSheaf 𝒜 (d : ℤ))).presheaf.map
       (eqToHom (show toProj 𝒜 φ ⁻¹ᵁ (⊤ : (AlgebraicGeometry.Proj 𝒜).Opens) = ⊤ from rfl)).op
       (Stacks.NonvanishingPullback.pullbackGlobalSection (toProj 𝒜 φ)
         (twistingSheaf 𝒜 (d : ℤ)) (degreeSection 𝒜 d f)) = _
@@ -285,8 +285,8 @@ def IsCompatible (ψ : VeroneseSections 𝒜 d L) (p : Pair 𝒜 L d) : Prop :=
       (n : ℕ) (x : A) (hx : x ∈ 𝒜 (n • d)) (a : 𝒜 (n * d)), (a : A) = x →
       resTop (natTensorPow L n) (ψ.toFun n a) V
         = (toProj 𝒜 p.1).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) V hV
-            (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n x hx))
-          • resTop (natTensorPow L n) (ψ.pow f.property n) V)
+            (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n x hx))
+          • resTop (natTensorPow L n) (ψ.pow f.2 n) V)
 
 omit [Stacks.Ample.IsInvertibleModule Y L] in
 /-- **A compatible `α` carries the pulled-back degree-`d` section of `f` to `ψ(f)`.** This is the
@@ -297,9 +297,9 @@ theorem app_top_pullbackDegreeSection {ψ : VeroneseSections 𝒜 d L} {p : Pair
     p.2.hom.app ⊤ (pullbackDegreeSection 𝒜 p.1 f) = psiSection 𝒜 ψ f := by
   have hx : (f : A) ∈ 𝒜 (1 * d) := by simp
   have hcompat := h.1 ⟨(f : A), hx⟩
-  rw [twistCast_hom_app_psiPullbackHom 𝒜 p.1 ⟨(f : A), hx⟩ f.property] at hcompat
+  rw [twistCast_hom_app_psiPullbackHom 𝒜 p.1 ⟨(f : A), hx⟩ f.2] at hcompat
   rw [hcompat, psiSection]
-  exact congrArg _ (ψ.toFun_eq_pow f.property 1 ⟨(f : A), hx⟩ (pow_one _).symm)
+  exact congrArg _ (ψ.toFun_eq_pow f.2 1 ⟨(f : A), hx⟩ (pow_one _).symm)
 
 /-- **Clause (a) of [Stacks, Tag 01N8]: the preimage of `D₊(f)` under a compatible `φ` is
 `Y_{ψ(f)}`.** The source establishes this before comparing two pairs; here it is a consequence of
@@ -329,13 +329,13 @@ theorem appLE_eq {ψ : VeroneseSections 𝒜 d L} {p q : Pair 𝒜 L d}
     (hx : x ∈ 𝒜 (n • d)) :
     (toProj 𝒜 p.1).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
         (nonvanishingOpen Y L (psiSection 𝒜 ψ f)) (preimage_basicOpen_eq 𝒜 hp f).ge
-        (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n x hx))
+        (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n x hx))
       = (toProj 𝒜 q.1).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
         (nonvanishingOpen Y L (psiSection 𝒜 ψ f)) (preimage_basicOpen_eq 𝒜 hq f).ge
-        (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n x hx)) := by
+        (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n x hx)) := by
   have hmem : x ∈ 𝒜 (n * d) := by simpa [smul_eq_mul] using hx
-  refine eq_of_smul_restrict_eq (natTensorPow L n) (ψ.pow f.property n)
-    ((nonvanishingOpen_psiSection 𝒜 ψ f).le.trans (ψ.le_nonvanishingOpen_pow f.property n))
+  refine eq_of_smul_restrict_eq (natTensorPow L n) (ψ.pow f.2 n)
+    ((nonvanishingOpen_psiSection 𝒜 ψ f).le.trans (ψ.le_nonvanishingOpen_pow f.2 n))
     (hp.2 f _ (preimage_basicOpen_eq 𝒜 hp f).ge n x hx ⟨x, hmem⟩ rfl)
     (hq.2 f _ (preimage_basicOpen_eq 𝒜 hq f).ge n x hx ⟨x, hmem⟩ rfl)
 
@@ -372,26 +372,26 @@ theorem existsUnique_pair (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     ∃! p : Pair 𝒜 L d, IsCompatible 𝒜 ψ p := by
   have hWle : ∀ g : 𝒜 d,
       nonvanishingOpen Y L (psiSection 𝒜 ψ g)
-        ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1) :=
+        ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1) :=
     fun g => (nonvanishingOpen_psiSection 𝒜 ψ g).le
   have hpair : IsCompatible 𝒜 ψ
       ⟨glued 𝒜 ψ hd hWle hgen, alphaGlued 𝒜 ψ hd hWle hgen ≪≫ unitorPow L⟩ := by
     refine ⟨fun x => ?_, fun f V hV n y hy a hay => ?_⟩
-    · rw [twistCast_hom_app_psiPullbackHom 𝒜 _ x (by simpa using x.property), Iso.trans_hom,
+    · rw [twistCast_hom_app_psiPullbackHom 𝒜 _ x (by simpa using x.2), Iso.trans_hom,
         Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply,
-        alphaGlued_hom_app_top 𝒜 ψ hd hWle hgen ⟨(x : A), by simpa using x.property⟩]
-      exact congrArg _ (ψ.toFun_eq_pow (by simpa using x.property) 1 x (pow_one _).symm).symm
-    · have hVle : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.property 1) :=
+        alphaGlued_hom_app_top 𝒜 ψ hd hWle hgen ⟨(x : A), by simpa using x.2⟩]
+      exact congrArg _ (ψ.toFun_eq_pow (by simpa using x.2) 1 x (pow_one _).symm).symm
+    · have hVle : V ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.2 1) :=
         hV.trans (preimage_basicOpen_glued 𝒜 ψ hd hWle hgen f).le
       have hVW : V ≤ nonvanishingOpen Y L (psiSection 𝒜 ψ f) :=
         hVle.trans (nonvanishingOpen_psiSection 𝒜 ψ f).ge
       have hPhi : V.ι ≫ toProj 𝒜 (glued 𝒜 ψ hd hWle hgen)
-          = (ψ.homogeneousRatios f.property hVle).chartToProj hd := by
+          = (ψ.homogeneousRatios f.2 hVle).chartToProj hd := by
         rw [← Y.homOfLE_ι hVW, Category.assoc,
           ι_comp_toProj 𝒜 ψ hd hWle (ι_glued 𝒜 ψ hd hWle hgen) f,
-          homOfLE_chartToProj 𝒜 ψ f.property hd (hWle f) hVW]
-      rw [ProjChartGluing.appLE_awayToSection (ψ.homogeneousRatios f.property hVle) hd hPhi hV]
-      exact ψ.resTop_eq_lift_smul f.property hVle hd n y hy a hay
+          homOfLE_chartToProj 𝒜 ψ f.2 hd (hWle f) hVW]
+      rw [ProjChartGluing.appLE_awayToSection (ψ.homogeneousRatios f.2 hVle) hd hPhi hV]
+      exact ψ.resTop_eq_lift_smul f.2 hVle hd n y hy a hay
   refine ⟨_, hpair, fun q hq => ?_⟩
   exact pair_eq 𝒜 hd q _ (preimage_basicOpen_eq 𝒜 hq) (preimage_basicOpen_eq 𝒜 hpair)
     (fun f n x hx => appLE_eq 𝒜 hq hpair f n x hx) hgen

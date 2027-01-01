@@ -40,13 +40,11 @@ row).
 * [Stacks Project, Lemma 21.14.5 (Tag 0734)](https://stacks.math.columbia.edu/tag/0734)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] AlgebraicGeometry.Space.enoughInjectives_sheaf_smallEtale
   AlgebraicGeometry.Space.hasExt_sheaf_smallEtale
@@ -89,11 +87,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **An injective `𝒪_X`-module has totally acyclic underlying abelian sheaf.** -/
 theorem isTotallyAcyclic_toSheaf_of_injective_of_modulePushforwardId (X : AlgebraicSpaces B S hS)
-    (I : Modules.{u, u} B S hS X.obj X.property) (hI : Injective I) :
-    Stacks.Cohomology.IsTotallyAcyclic.{u + 1} (smallEtaleRingedSite B S hS X.obj X.property).J
+    (I : Modules.{u, u} B S hS X.1 X.2) (hI : Injective I) :
+    Stacks.Cohomology.IsTotallyAcyclic.{u + 1} (smallEtaleRingedSite B S hS X.1 X.2).J
       ((SheafOfModules.toSheaf
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O))).obj
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).obj
           I) := fun K p hp =>
   subsingleton_ext_of_iso_right
     ((SheafOfModules.toSheaf _).mapIso ((modulePushforwardIdIso B S hS X).app I).symm) p
@@ -104,19 +101,17 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- **The direct image keeps a short exact sequence with totally acyclic kernel epimorphic on
 the right.** -/
 theorem epi_modulePushforward_map_of_isTotallyAcyclic (f : X ⟶ Y)
-    {T : ShortComplex (Modules.{u, u} B S hS X.obj X.property)} (hT : T.ShortExact)
-    (h₁ : Stacks.Cohomology.IsTotallyAcyclic.{u + 1}
-        (smallEtaleRingedSite B S hS X.obj X.property).J
+    {T : ShortComplex (Modules.{u, u} B S hS X.1 X.2)} (hT : T.ShortExact)
+    (h₁ : Stacks.Cohomology.IsTotallyAcyclic.{u + 1} (smallEtaleRingedSite B S hS X.1 X.2).J
       ((SheafOfModules.toSheaf
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O))).obj
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).obj
           T.X₁)) :
     Epi ((modulePushforward B S hS f).map T.g) := by
-  let J := (smallEtaleRingedSite B S hS X.obj X.property).J
+  let J := (smallEtaleRingedSite B S hS X.1 X.2).J
   let Ab := SheafOfModules.toSheaf
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
   have := Stacks.SheafOfModules.toSheaf_preservesFiniteColimits
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
   have hAb : (T.map Ab).ShortExact := hT.map_of_exact Ab
   let K : Sheaf J (Type u) := (sheafCompose J (forget AddCommGrpCat.{u})).obj (Ab.obj T.X₃)
   let adj := Presheaf.freeAbelianSheafAdj.{u} J
@@ -135,50 +130,45 @@ theorem epi_modulePushforward_map_of_isTotallyAcyclic (f : X ⟶ Y)
     rw [hb]
     exact (adj.homEquiv K.obj (Ab.obj T.X₃)).apply_symm_apply (𝟙 K.obj)
   let P : Sheaf J AddCommGrpCat.{u} ⥤
-      Sheaf (smallEtaleRingedSite B S hS Y.obj Y.property).J AddCommGrpCat.{u} :=
+      Sheaf (smallEtaleRingedSite B S hS Y.1 Y.2).J AddCommGrpCat.{u} :=
     Stacks.Topos.AbelianPushforward.abelianPushforward J (smallToposMorphismTypeU B S hS f)
   have h2 : Epi (P.map (Ab.map T.g)) :=
-    (sheafCompose (smallEtaleRingedSite B S hS Y.obj Y.property).J
-        (forget AddCommGrpCat.{u})).epi_of_epi_map
+    (sheafCompose (smallEtaleRingedSite B S hS Y.1 Y.2).J (forget AddCommGrpCat.{u})).epi_of_epi_map
       (s.map (smallToposMorphismTypeU B S hS f).pushforward).epi
   let e := toSheafModulePushforwardIso B S hS f
   have h3 : Epi ((SheafOfModules.toSheaf
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).map
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).map
         ((modulePushforward B S hS f).map T.g)) := by
     rw [show (SheafOfModules.toSheaf
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).map
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).map
           ((modulePushforward B S hS f).map T.g) =
         (e.app T.X₂).hom ≫ P.map (Ab.map T.g) ≫ (e.app T.X₃).inv from
       (NatIso.naturality_2 e T.g).symm]
     exact epi_comp' (IsIso.epi_of_iso _) (epi_comp' h2 (IsIso.epi_of_iso _))
   have hfaith : (SheafOfModules.toSheaf.{u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Faithful :=
+        (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Faithful :=
     inferInstance
   have := @Functor.reflectsEpimorphisms_of_faithful _ _ _ _ _ hfaith
   exact Functor.epi_of_epi_map (SheafOfModules.toSheaf.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O))) h3
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) h3
 
 /-- **Stacks 0731, part (4), on the small étale sites of algebraic spaces.**  Let `f : X ⟶ Y` be
 a morphism of algebraic spaces and let `𝓜` be an `𝒪_X`-module whose underlying abelian sheaf is
 totally acyclic.  Then `R^{n+1} f_* 𝓜 = 0` for every `n`. -/
 theorem isZero_rightDerived_modulePushforward_of_isTotallyAcyclic (f : X ⟶ Y) (n : ℕ) :
-    ∀ (M : Modules.{u, u} B S hS X.obj X.property),
-      Stacks.Cohomology.IsTotallyAcyclic.{u + 1} (smallEtaleRingedSite B S hS X.obj X.property).J
+    ∀ (M : Modules.{u, u} B S hS X.1 X.2),
+      Stacks.Cohomology.IsTotallyAcyclic.{u + 1} (smallEtaleRingedSite B S hS X.1 X.2).J
         ((SheafOfModules.toSheaf
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.obj X.property).O))).obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).obj
             M) →
-      have := hasInjectiveResolutions_modules B S hS X.obj X.property
+      have := hasInjectiveResolutions_modules B S hS X.1 X.2
       IsZero (((modulePushforward B S hS f).rightDerived (n + 1)).obj M) := by
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := enoughInjectives_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := enoughInjectives_modules B S hS X.1 X.2
   have := modulePushforward_additive B S hS f
   have := Stacks.SheafOfModules.toSheaf_preservesFiniteColimits
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
   induction n with
   | zero =>
     intro M hM
@@ -192,11 +182,9 @@ theorem isZero_rightDerived_modulePushforward_of_isTotallyAcyclic (f : X ⟶ Y) 
   | succ n ih =>
     intro M hM
     obtain ⟨T, hT, hI, rfl⟩ := exists_shortExact_of_injective M
-    have hQ : Stacks.Cohomology.IsTotallyAcyclic.{u + 1}
-        (smallEtaleRingedSite B S hS X.obj X.property).J
+    have hQ : Stacks.Cohomology.IsTotallyAcyclic.{u + 1} (smallEtaleRingedSite B S hS X.1 X.2).J
         ((SheafOfModules.toSheaf
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.obj X.property).O))).obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).obj
             T.X₃) := fun K p hp =>
       subsingleton_ext_X₃_of_shortExact _ (hT.map_of_exact (SheafOfModules.toSheaf _)) p
         (hM K (p + 1) (by omega))
@@ -209,10 +197,9 @@ theorem isZero_rightDerived_modulePushforward_of_isTotallyAcyclic (f : X ⟶ Y) 
 (Stacks 072Z with Stacks 0731 (4)): for `g : W ⟶ X`, `f : X ⟶ Y` and an injective
 `𝒪_W`-module `𝓘`, `R^n f_* (g_* 𝓘) = 0` for `n > 0`. -/
 theorem isZero_rightDerived_modulePushforward_modulePushforward_of_injective
-    {W : AlgebraicSpaces B S hS} (g : W ⟶ X) (f : X ⟶
-        Y) (I : Modules.{u, u} B S hS W.obj W.property)
+    {W : AlgebraicSpaces B S hS} (g : W ⟶ X) (f : X ⟶ Y) (I : Modules.{u, u} B S hS W.1 W.2)
     (hI : Injective I) (n : ℕ) (hn : 0 < n) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     IsZero (((modulePushforward B S hS f).rightDerived n).obj
       ((modulePushforward B S hS g).obj I)) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
@@ -225,16 +212,16 @@ an `𝒪_U`-module `𝓗` with `R^q g_* 𝓗 = 0` for every `q > 0`,
 
 `R^n (g ≫ f)_* 𝓗 ≅ R^n f_* (g_* 𝓗)` for every `n`. -/
 def rightDerivedModulePushforwardCompIsoOfAcyclic {U : AlgebraicSpaces B S hS} (g : U ⟶ X)
-    (f : X ⟶ Y) (H : Modules.{u, u} B S hS U.obj U.property)
-    (hH : have := hasInjectiveResolutions_modules B S hS U.obj U.property
+    (f : X ⟶ Y) (H : Modules.{u, u} B S hS U.1 U.2)
+    (hH : have := hasInjectiveResolutions_modules B S hS U.1 U.2
       ∀ q, 0 < q → IsZero (((modulePushforward B S hS g).rightDerived q).obj H)) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS U.obj U.property
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    have := hasInjectiveResolutions_modules B S hS U.1 U.2
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     ((modulePushforward B S hS (g ≫ f)).rightDerived n).obj H ≅
       ((modulePushforward B S hS f).rightDerived n).obj ((modulePushforward B S hS g).obj H) :=
-  have := hasInjectiveResolutions_modules B S hS U.obj U.property
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := enoughInjectives_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS U.1 U.2
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := enoughInjectives_modules B S hS X.1 X.2
   have := modulePushforward_additive B S hS g
   have := modulePushforward_additive B S hS f
   have := modulePushforward_additive B S hS (g ≫ f)

@@ -13,7 +13,6 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Limits
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 public import Mathlib.CategoryTheory.Sites.GlobalSections
 public import Mathlib.CategoryTheory.Sites.PreservesSheafification
-public import Mathlib.CategoryTheory.Sites.Limits
 public import StacksFrontier.AlgebraicGeometry.Spaces.ModulesGlobalSections
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleCohomologyFilteredColimits
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleEquiUniverseModel
@@ -138,26 +137,20 @@ section EssentiallySmallSite
 variable {C : Type u₁} [Category.{v₁} C] (J : GrothendieckTopology C) [EssentiallySmall.{z} C]
   [HasSheafify J Ab.{z}]
 
-omit [HasSheafify J Ab.{z}] in
 /-- Abelian sheaves with sections at a universe at which the site is essentially small have
 enough injectives, being a Grothendieck abelian category.
 
 Stated for an essentially small site rather than a small one because the small étale site of an
 algebraic space has its objects one universe above its morphisms, and this is needed there at
 the universe of the morphisms. -/
-theorem enoughInjectives_sheaf_essentiallySmall : EnoughInjectives (Sheaf J Ab.{z}) := by
-  have : HasSheafify J Ab.{z} := hasSheafifyEssentiallySmallSite J Ab.{z}
-  exact (Sheaf.isGrothendieckAbelian_of_essentiallySmall.{z} J Ab.{z}).enoughInjectives
+theorem enoughInjectives_sheaf_essentiallySmall : EnoughInjectives (Sheaf J Ab.{z}) :=
+  (Sheaf.isGrothendieckAbelian_of_essentiallySmall.{z} J Ab.{z}).enoughInjectives
 
 omit [EssentiallySmall.{z} C] in
 /-- Global sections of those sheaves is an additive functor, being a right adjoint. -/
 theorem additive_globalSections_essentiallySmall [HasGlobalSectionsFunctor J Ab.{z}] :
-    (Sheaf.Γ J Ab.{z}).Additive := by
-  have : HasLimitsOfShape (Discrete WalkingPair) (Cᵒᵖ ⥤ Ab.{z}) :=
-    functorCategoryHasLimitsOfShape
-  have : HasLimitsOfShape (Discrete WalkingPair) (Sheaf J Ab.{z}) :=
-    hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape (sheafToPresheaf J Ab.{z})
-  exact Functor.additive_of_preserves_binary_products _
+    (Sheaf.Γ J Ab.{z}).Additive :=
+  Functor.additive_of_preserves_binary_products _
 
 end EssentiallySmallSite
 

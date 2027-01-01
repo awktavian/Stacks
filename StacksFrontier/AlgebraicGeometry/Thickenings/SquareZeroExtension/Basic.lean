@@ -97,8 +97,10 @@ public def thickenedSpace (X : Scheme.{u}) (A : TopCat.Sheaf CommRingCat.{u} X) 
     SheafedSpace CommRingCat.{u} where
   carrier := X.carrier
   presheaf := A.presheaf
-  IsSheaf := A.property
+  IsSheaf := A.2
 
+attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
+  Stacks.SheafOfModules.coefficientLocallyBijective in
 /-- A relative square-zero extension of `𝒪_X`, including its quasi-coherent kernel. -/
 public structure SquareZeroExtension {X S : Scheme.{u}} (f : X ⟶ S) where
   /-- The extension sheaf. -/
@@ -126,7 +128,7 @@ public structure SquareZeroExtension {X S : Scheme.{u}} (f : X ⟶ S) where
   exact_kernel (U : (Opens X)ᵒᵖ) (a : A.presheaf.obj U)
       (ha : π.hom.app U a = 0) : ∃! x, ι U x = a
   smul_lift (U : (Opens X)ᵒᵖ) (a : A.presheaf.obj U) (x : I.val.obj U) :
-    ι U (((I.val.obj U).smul (π.hom.app U a)).asHom.hom x) = a * ι U x
+    ι U (((I.val.obj U).smul (π.hom.app U a)).hom x) = a * ι U x
   square_zero (U : (Opens X)ᵒᵖ) (x y : I.val.obj U) :
     ι U x * ι U y = 0
 
@@ -268,7 +270,7 @@ private theorem squareZero_kernelFactor_fac
   apply (TopCat.Sheaf.forget AddCommGrpCat X).map_injective
   ext U x
   let U' : (Opens X)ᵒᵖ := Opposite.op U
-  change E.ι U' (squareZero_kernelFactorElement E q hq U' x) = q.hom.app U' x
+  show E.ι U' (squareZero_kernelFactorElement E q hq U' x) = q.hom.app U' x
   exact squareZero_kernelFactorElement_spec E q hq U' x
 
 private theorem squareZero_kernelFactor_unique
@@ -312,7 +314,7 @@ private theorem squareZero_quotientSheafMap_epi
   have htype : TopCat.Presheaf.IsLocallySurjective
       (Functor.whiskerRight (squareZero_quotientSheafMap E).hom
         (forget AddCommGrpCat.{u})) := by
-    change TopCat.Presheaf.IsLocallySurjective
+    show TopCat.Presheaf.IsLocallySurjective
       (Functor.whiskerRight E.π.hom (forget CommRingCat.{u}))
     exact (CategoryTheory.Presheaf.isLocallySurjective_iff_whisker_forget
       (Opens.grothendieckTopology (X : TopCat)) E.π.hom).mp E.locallySurjective_π
@@ -441,7 +443,7 @@ theorem squareZero_stalk_kernel_eq_range
     exact TopCat.Presheaf.germ_res_apply E.A.presheaf iVU x hxV b
   · rintro ⟨U, hxU, z, hza⟩
     rw [← hza, TopCat.Presheaf.stalkFunctor_map_germ_apply]
-    change TopCat.Presheaf.germ X.sheaf.obj U x hxU
+    show TopCat.Presheaf.germ X.sheaf.obj U x hxU
       ((E.π.hom.app (Opposite.op U)).hom (E.ι (Opposite.op U) z)) = 0
     rw [E.mem_kernel]
     simp
@@ -575,11 +577,11 @@ private theorem canonicalInclusionSheafedSpace_stalkMap
     {X S : Scheme.{u}} {f : X ⟶ S} (E : SquareZeroExtension f) (x : X) :
     (canonicalInclusionSheafedSpace E).hom.stalkMap x =
       (TopCat.Presheaf.stalkFunctor CommRingCat x).map E.π.hom := by
-  change (TopCat.Presheaf.stalkFunctor CommRingCat x).map E.π.hom ≫
+  show (TopCat.Presheaf.stalkFunctor CommRingCat x).map E.π.hom ≫
       TopCat.Presheaf.stalkPushforward CommRingCat (𝟙 (X : TopCat)) X.presheaf x =
     (TopCat.Presheaf.stalkFunctor CommRingCat x).map E.π.hom
   rw [TopCat.Presheaf.stalkPushforward.id]
-  change (TopCat.Presheaf.stalkFunctor CommRingCat x).map E.π.hom ≫
+  show (TopCat.Presheaf.stalkFunctor CommRingCat x).map E.π.hom ≫
       (TopCat.Presheaf.stalkFunctor CommRingCat x).map
       (TopCat.Presheaf.Pushforward.id X.presheaf).hom =
     (TopCat.Presheaf.stalkFunctor CommRingCat x).map E.π.hom
@@ -618,7 +620,7 @@ theorem canonicalInclusionLocallyRingedSpace_stalkMap
     {X S : Scheme.{u}} {f : X ⟶ S} (E : SquareZeroExtension f) (x : X) :
     (canonicalInclusionLocallyRingedSpace E).stalkMap x =
       (TopCat.Presheaf.stalkFunctor CommRingCat x).map E.π.hom := by
-  change (canonicalInclusionSheafedSpace E).hom.stalkMap x = _
+  show (canonicalInclusionSheafedSpace E).hom.stalkMap x = _
   exact canonicalInclusionSheafedSpace_stalkMap E x
 
 end Stacks.Thickenings

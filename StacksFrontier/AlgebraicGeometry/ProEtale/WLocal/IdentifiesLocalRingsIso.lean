@@ -39,9 +39,9 @@ namespace AlgebraicGeometry.ProEtale
 closed points. -/
 private theorem existsUnique_closedPoint_specializes_subtype
     {X : Type*} [TopologicalSpace X] [WLocalSpace X] (x : X) :
-    ∃! c : closedPoints X, Specializes x c.val := by
+    ∃! c : closedPoints X, Specializes x c.1 := by
   obtain ⟨c, ⟨hc, hxc⟩, hcu⟩ := WLocalSpace.existsUnique_closedPoint_specializes x
-  exact ⟨⟨c, hc⟩, hxc, fun c' hc' => Subtype.ext (hcu c'.val ⟨c'.property, hc'⟩)⟩
+  exact ⟨⟨c, hc⟩, hxc, fun c' hc' => Subtype.ext (hcu c'.1 ⟨c'.2, hc'⟩)⟩
 
 /-- A w-local map of w-local spaces that bijects connected components bijects closed points. -/
 private theorem closedPoints_map_bijective
@@ -50,15 +50,15 @@ private theorem closedPoints_map_bijective
     {f : X → Y} (hf : IsWLocalMap f)
     (hcomp : Function.Bijective hf.toIsSpectralMap.continuous.connectedComponentsMap) :
     Function.Bijective (fun x : closedPoints X =>
-      (⟨f x.val, hf.closedPoints_subset_preimage_closedPoints x.property⟩ : closedPoints Y)) := by
+      (⟨f x.1, hf.closedPoints_subset_preimage_closedPoints x.2⟩ : closedPoints Y)) := by
   let fc : closedPoints X → closedPoints Y := fun x =>
-    ⟨f x.val, hf.closedPoints_subset_preimage_closedPoints x.property⟩
+    ⟨f x.1, hf.closedPoints_subset_preimage_closedPoints x.2⟩
   have hx := closedPoints_to_connectedComponents_bijective_of_unique_specialization
     (WLocalSpace.isClosed_closedPoints (X := X)) (existsUnique_closedPoint_specializes_subtype)
   have hy := closedPoints_to_connectedComponents_bijective_of_unique_specialization
     (WLocalSpace.isClosed_closedPoints (X := Y)) (existsUnique_closedPoint_specializes_subtype)
-  let cx : closedPoints X → ConnectedComponents X := fun x => ConnectedComponents.mk x.val
-  let cy : closedPoints Y → ConnectedComponents Y := fun y => ConnectedComponents.mk y.val
+  let cx : closedPoints X → ConnectedComponents X := fun x => ConnectedComponents.mk x.1
+  let cy : closedPoints Y → ConnectedComponents Y := fun y => ConnectedComponents.mk y.1
   have hcompat : ∀ x : closedPoints X,
       cy (fc x) = hf.toIsSpectralMap.continuous.connectedComponentsMap (cx x) := by
     intro x
@@ -166,27 +166,27 @@ private theorem primeSpectrum_comap_bijective
     have hq₂map := hmap q₂ hq₂le hq.symm
     have hloc : q₁loc = q₂loc := (PrimeSpectrum.comapEquiv e.symm).injective
       (hq₁map.trans hq₂map.symm)
-    simpa [q₁loc, q₂loc] using congrArg (fun x => (eB x).val) hloc
+    simpa [q₁loc, q₂loc] using congrArg (fun x => (eB x).1) hloc
   · intro p
     obtain ⟨c, ⟨hc, hpc⟩, _⟩ :=
       WLocalSpace.existsUnique_closedPoint_specializes p
     obtain ⟨d, hd⟩ := hclosed.surjective ⟨c, hc⟩
-    have hdc : f d.val = c := congrArg Subtype.val hd
+    have hdc : f d.1 = c := congrArg Subtype.val hd
     let r : PrimeSpectrum A :=
-      ⟨d.val.asIdeal.comap (algebraMap A B), inferInstance⟩
+      ⟨d.1.asIdeal.comap (algebraMap A B), inferInstance⟩
     have hrc : r = c := by
       apply PrimeSpectrum.ext
       simpa [r, f] using congrArg PrimeSpectrum.asIdeal hdc
-    let g := Localization.localRingHom (d.val.asIdeal.comap (algebraMap A B)) d.val.asIdeal
+    let g := Localization.localRingHom (d.1.asIdeal.comap (algebraMap A B)) d.1.asIdeal
       (algebraMap A B) rfl
-    let e : Localization.AtPrime r.asIdeal ≃+* Localization.AtPrime d.val.asIdeal :=
-      RingEquiv.ofBijective g (hlocal d.val.asIdeal)
+    let e : Localization.AtPrime r.asIdeal ≃+* Localization.AtPrime d.1.asIdeal :=
+      RingEquiv.ofBijective g (hlocal d.1.asIdeal)
     let eA := IsLocalization.AtPrime.primeSpectrumOrderIso
       (Localization.AtPrime r.asIdeal) r.asIdeal
     have hpr : p ≤ r := hrc ▸ (PrimeSpectrum.le_iff_specializes p c).2 hpc
     let ploc := eA.symm ⟨p, hpr⟩
     let qloc := (PrimeSpectrum.comapEquiv e.symm).symm ploc
-    let q := PrimeSpectrum.comap (algebraMap B (Localization.AtPrime d.val.asIdeal)) qloc
+    let q := PrimeSpectrum.comap (algebraMap B (Localization.AtPrime d.1.asIdeal)) qloc
     have hploc :
         PrimeSpectrum.comap (algebraMap A (Localization.AtPrime r.asIdeal)) ploc = p :=
       congrArg Subtype.val (eA.apply_symm_apply ⟨p, hpr⟩)
@@ -194,12 +194,12 @@ private theorem primeSpectrum_comap_bijective
       have heq : PrimeSpectrum.comap g qloc = ploc :=
         (PrimeSpectrum.comapEquiv e.symm).apply_symm_apply ploc
       calc
-        f q = PrimeSpectrum.comap (algebraMap A (Localization.AtPrime d.val.asIdeal)) qloc :=
-          primeSpectrum_comap_localization (A := A) (B := B) d.val.asIdeal qloc
+        f q = PrimeSpectrum.comap (algebraMap A (Localization.AtPrime d.1.asIdeal)) qloc :=
+          primeSpectrum_comap_localization (A := A) (B := B) d.1.asIdeal qloc
         _ = PrimeSpectrum.comap (algebraMap A (Localization.AtPrime r.asIdeal))
             (PrimeSpectrum.comap g qloc) :=
               by simpa [r, g] using
-                (localRingHom_comap_comm (A := A) (B := B) d.val.asIdeal qloc)
+                (localRingHom_comap_comm (A := A) (B := B) d.1.asIdeal qloc)
         _ = p := by rw [heq, hploc]
     exact ⟨q, hqmap⟩
 
@@ -248,7 +248,7 @@ private theorem localized_algebraMap_bijective
   have heq : eB.toRingHom.comp l = g := by
     apply IsLocalization.ringHom_ext (q.comap (algebraMap A B)).primeCompl
     ext x
-    change eB.toRingHom
+    show eB.toRingHom
         ((algebraMap (Localization.AtPrime (q.comap (algebraMap A B))) Bp)
           (algebraMap A (Localization.AtPrime (q.comap (algebraMap A B))) x)) =
       g (algebraMap A (Localization.AtPrime (q.comap (algebraMap A B))) x)

@@ -61,10 +61,6 @@ default transparency, rather than with `rw` or `simp`.
 * [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory Category Limits Opposite TopologicalSpace
@@ -210,9 +206,7 @@ theorem derivedSectionsPullback_comp_derivedSectionsPullback
         (derivedSectionsPushforwardIso f).inv.app
           (DerivedCategory.Plus.Q.obj
             ((abelianPushforward.{u, u} f'.base).mapCochainComplexPlus.obj K'')) := by
-    simp only [← hc]
-    simp only [← Functor.map_comp_assoc]
-    simp only [← hu]
+    rw [← hc, ← Functor.map_comp_assoc, ← hu, Functor.map_comp_assoc]
   simp only [derivedSectionsPullback_eq]
   refine Eq.trans ?_ (whisker_eq _
     (sections_map_derivedUnit_comp_derivedSectionsPushforwardIso_inv f' f K'').symm)

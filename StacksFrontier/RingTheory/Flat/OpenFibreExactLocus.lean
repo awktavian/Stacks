@@ -262,7 +262,7 @@ lemma mulVecLin_comp_equivFun {a b : ℕ} (φ : (Fin a → S) →ₗ[S] (Fin b �
   have hmat : LinearMap.toMatrix (Pi.basisFun S (Fin a)) (Pi.basisFun S (Fin b)) φ =
       LinearMap.toMatrix' φ := by
     ext i j
-    simp [LinearMap.toMatrix'_apply]
+    simp [LinearMap.toMatrix_apply, LinearMap.toMatrix'_apply]
   rwa [LinearMap.toMatrix_baseChange, hmat] at this
 
 /-- The base change to `T` of the complex `φ` has injective top map and is exact at each spot if
@@ -368,7 +368,7 @@ lemma exists_eq_unit_mul_of_mem_map (q : PrimeSpectrum S) (I : Ideal S) {r : Fib
   obtain ⟨z, hz, rfl⟩ := hr
   obtain ⟨⟨y, s⟩, hys⟩ :=
     (IsLocalization.mem_map_algebraMap_iff q.asIdeal.primeCompl _).mp hz
-  refine ⟨y, y.property, ((isUnit_algebraMap_fib_iff (R := R) q s).mpr s.property).unit, ?_⟩
+  refine ⟨y, y.2, ((isUnit_algebraMap_fib_iff (R := R) q s).mpr s.2).unit, ?_⟩
   rw [IsUnit.unit_spec, algebraMap_fib_apply, algebraMap_fib_apply, ← hys, map_mul, mul_comm]
 
 /-- A finite sequence of elements of the extension of an ideal `I` of `S` to `S_𝔮/𝔭S_𝔮` agrees,
@@ -629,7 +629,7 @@ public theorem Algebra.isOpen_setOf_injective_and_exact_baseChange_fiber
     simp only [Filter.eventually_all]
     intro k j ρ γ hj
     have hzero : algebraMap S (Localization.AtPrime q.asIdeal) ((M k).submatrix ρ γ).det = 0 := by
-      have hle := (hqS k (Nat.lt_succ_iff.mp k.isLt)).2.1.2
+      have hle := (hqS k (Nat.lt_succ_iff.mp k.2)).2.1.2
       have hmap : exteriorPower.map j
           ((M k).map (algebraMap S (Localization.AtPrime q.asIdeal))).mulVecLin = 0 := by
         by_contra hne
@@ -644,7 +644,7 @@ public theorem Algebra.isOpen_setOf_injective_and_exact_baseChange_fiber
         ((Ideal.span (Stacks.DeterminantalRank.minorSet (M k) (s k).toNat)).map
           (algebraMap S (Fib R q'))) (Fib R q') :=
     Filter.eventually_all.mpr fun k =>
-      eventually_le_depth_map d hfib q _ k (hq k (Nat.lt_succ_iff.mp k.isLt)).2.2
+      eventually_le_depth_map d hfib q _ k (hq k (Nat.lt_succ_iff.mp k.2)).2.2
   filter_upwards [hE1, hE2] with q' h1 h2
   have := nontrivial_fib (R := R) q'
   intro k hk

@@ -61,15 +61,6 @@ positive degrees (`Stacks.Cohomology.Cech.exactAt_cechComplex_of_isLocalizedModu
 * [Stacks Project, Tag 03F9](https://stacks.math.columbia.edu/tag/03F9)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -150,9 +141,9 @@ theorem bijective_tauToSheaf_app_of_isAffineOpen07Q9 {V : B.thickening.target.sc
   refine bijective_app_of_isLocallyBijective hZ₁ hZ₂
     (Functor.whiskerRight (toSheafify (Opens.grothendieckTopology B.thickening.target.scheme)
       (tauPresheaf F τ).presheaf) AddCommGrpCat.uliftFunctor.{u + 1, u}) (tauToSheaf F τ) _ ?_
-  refine ⟨fun x y hxy ↦ ULift.ext (hb.1 (congrArg ULift.down hxy)), fun y ↦ ?_⟩
+  refine ⟨fun x y hxy ↦ ULift.ext _ _ (hb.1 (congrArg ULift.down hxy)), fun y ↦ ?_⟩
   obtain ⟨x, hx⟩ := hb.2 y.down
-  exact ⟨ULift.up x, ULift.ext hx⟩
+  exact ⟨ULift.up x, ULift.ext _ _ hx⟩
 
 end TauAffine
 
@@ -306,8 +297,8 @@ def crisInverseImageCoverings07Q9 (A' : CrystallineThickening S) :
 /-- The iterated fibre products of the coverings `crisInverseImageCoverings07Q9` exist. -/
 theorem hasProduct_of_mem_crisInverseImageCoverings07Q9 {A' : CrystallineThickening S}
     (E : { E : PreZeroHypercover.{u + 1} A' // E.sieve₀ ∈ smallTopology S A' })
-    (hE : E ∈ crisInverseImageCoverings07Q9 f g h A') (p : ℕ) (i : Fin (p + 1) → E.val.I₀) :
-    HasProduct fun a ↦ Over.mk (E.val.f (i a)) :=
+    (hE : E ∈ crisInverseImageCoverings07Q9 f g h A') (p : ℕ) (i : Fin (p + 1) → E.1.I₀) :
+    HasProduct fun a ↦ Over.mk (E.1.f (i a)) :=
   hasProduct_of_mem_standardRestrictCoverings E hE.2 p i
 
 /-- **The hypothesis `hCovObjects` of [Stacks, Tag 03F9]** for `crisInverseImageCoverings07Q9`
@@ -317,19 +308,19 @@ theorem crisInverseImageCoverings07Q9_covObjects {A' : CrystallineThickening S}
     (E : { E : PreZeroHypercover.{u + 1} A' // E.sieve₀ ∈ smallTopology S A' })
     (hE : E ∈ crisInverseImageCoverings07Q9 f g h A') :
     A' ∈ crisInverseImageAffineObjects07Q9 f g h ∧
-      (∀ i, E.val.X i ∈ crisInverseImageAffineObjects07Q9 f g h) ∧
-      ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
-          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) :=
+      (∀ i, E.1.X i ∈ crisInverseImageAffineObjects07Q9 f g h) ∧
+      ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
+          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) :=
           hasProduct_of_mem_crisInverseImageCoverings07Q9 f g h E hE
-        (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ crisInverseImageAffineObjects07Q9 f g h := by
+        (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ crisInverseImageAffineObjects07Q9 f g h := by
   obtain ⟨_, hX, hprod⟩ := standardRestrictCoverings_covObjects E hE.2
-  refine ⟨hE.1, fun i ↦ mem_crisInverseImageAffineObjects07Q9_of_hom f g h (E.val.f i) (hX i) hE.1,
+  refine ⟨hE.1, fun i ↦ mem_crisInverseImageAffineObjects07Q9_of_hom f g h (E.1.f i) (hX i) hE.1,
     fun p i ↦ ?_⟩
-  let : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀), HasProduct (fun a ↦ Over.mk (E.val.f (j a))) :=
+  let : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀), HasProduct (fun a ↦ Over.mk (E.1.f (j a))) :=
     hasProduct_of_mem_crisInverseImageCoverings07Q9 f g h E hE
   exact mem_crisInverseImageAffineObjects07Q9_of_hom f g h
-    (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).hom (hprod p i) hE.1
+    (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).hom (hprod p i) hE.1
 
 /-- **The hypothesis `hCovCofinal` of [Stacks, Tag 03F9]** for `crisInverseImageCoverings07Q9`:
 every covering sieve of a member of `crisInverseImageAffineObjects07Q9` is refined by a standard
@@ -337,7 +328,7 @@ restriction cover, `standardRestrictCoverings_cofinal`. -/
 theorem crisInverseImageCoverings07Q9_cofinal :
     ∀ A' ∈ crisInverseImageAffineObjects07Q9 f g h, ∀ R ∈ smallTopology S A',
       ∃ E : { E : PreZeroHypercover.{u + 1} A' // E.sieve₀ ∈ smallTopology S A' },
-        E ∈ crisInverseImageCoverings07Q9 f g h A' ∧ E.val.sieve₀ ≤ R := by
+        E ∈ crisInverseImageCoverings07Q9 f g h A' ∧ E.1.sieve₀ ≤ R := by
   intro A' hA' R hR
   obtain ⟨E, hE, hle⟩ := standardRestrictCoverings_cofinal S A' hA'.1 R hR
   exact ⟨E, ⟨hA', hE⟩, hle⟩
@@ -356,10 +347,10 @@ scheme by basic opens, which vanishes in positive degrees by
 theorem isZero_cechCohomology_crisInverseImage07Q9 {A' : CrystallineThickening S}
     (E : { E : PreZeroHypercover.{u + 1} A' // E.sieve₀ ∈ smallTopology S A' })
     (hE : E ∈ crisInverseImageCoverings07Q9 f g h A') (p : ℕ) (hp : 0 < p) :
-    letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
-      HasProduct (fun a ↦ Over.mk (E.val.f (i a))) :=
+    letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
+      HasProduct (fun a ↦ Over.mk (E.1.f (i a))) :=
       hasProduct_of_mem_crisInverseImageCoverings07Q9 f g h E hE
-    IsZero (Stacks.CechSite.cechCohomology E.val
+    IsZero (Stacks.CechSite.cechCohomology E.1
       ((toAbelianSheaf S).obj ((crisModuleInverseImage f g h).obj
         ((moduleULift S').obj F))).obj p) := by
   obtain ⟨E, hEcov⟩ := E

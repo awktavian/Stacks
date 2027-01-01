@@ -111,7 +111,7 @@ lemma fiberAfterElementaryEtaleIso_fiberι {X S : Scheme.{u}} (f : X ⟶ S)
             pullback.fst f (eSpec.hom ≫ S.fromSpecResidueField s) := by rw [← h₂fst]
       _ = eCongr.hom ≫ pullback.fst f (eSpec.hom ≫ S.fromSpecResidueField s) := by simp
       _ = pullback.fst f (U.scheme.fromSpecResidueField U.point ≫ U.toBase) := hCongrfst
-  change (e₁ ≪≫ eCongr ≪≫ (asIso h₂).symm).hom ≫
+  show (e₁ ≪≫ eCongr ≪≫ (asIso h₂).symm).hom ≫
       pullback.fst f (S.fromSpecResidueField s) = _
   rw [Iso.trans_hom, Iso.trans_hom]
   calc
@@ -201,7 +201,7 @@ lemma existsUnique_point_pullback_elementary {X Y : Scheme.{u}}
   let z₀ : (pullback m U.toBase : Scheme).carrier :=
     (pullback.snd m U.toBase).fiberι U.point q
   have hz₀ : pullback.snd m U.toBase z₀ = U.point := by
-    simpa [z₀] using ((pullback.snd m U.toBase).fiberHomeo U.point q).property
+    simpa [z₀] using ((pullback.snd m U.toBase).fiberHomeo U.point q).2
   refine ⟨z₀, hz₀, ?_⟩
   intro z hz
   let qz : (pullback.snd m U.toBase).fiber U.point :=
@@ -214,15 +214,15 @@ lemma existsUnique_point_pullback_elementary {X Y : Scheme.{u}}
       (fiberAfterElementaryEtaleIso_fiberι m y U hU)
     simpa only [Scheme.Hom.comp_apply, hqz] using h
   have hmap_to_base : m (m.fiberι y (e.hom qz)) = y := by
-    simpa using (m.fiberHomeo y (e.hom qz)).property
+    simpa using (m.fiberHomeo y (e.hom qz)).2
   have hpoint : m.fiberι y (e.hom qz) = x₀ := hxuniq _ hmap_to_base
   have hEq : m.fiberHomeo y (e.hom qz) = m.fiberHomeo y p := by
     apply Subtype.ext
     calc
-      (m.fiberHomeo y (e.hom qz)).val = m.fiberι y (e.hom qz) := rfl
+      (m.fiberHomeo y (e.hom qz)).1 = m.fiberι y (e.hom qz) := rfl
       _ = x₀ := hpoint
       _ = m.fiberι y p := (fiberι_cast_asFiber m x₀ hx₀).symm
-      _ = (m.fiberHomeo y p).val := rfl
+      _ = (m.fiberHomeo y p).1 := rfl
   have hq : qz = q := by simpa [q] using congrArg e.inv ((m.fiberHomeo y).injective hEq)
   rw [← hqz, hq]
 
@@ -283,7 +283,7 @@ lemma isIso_residueFieldMap_specMap_of_bijective
         (Algebra.ofId A B) rfl)) :
     IsIso ((Spec.map (CommRingCat.ofHom (algebraMap A B))).residueFieldMap q) := by
   let p : ↥(Spec (.of A)) := Spec.map (CommRingCat.ofHom (algebraMap A B)) q
-  have : p.asIdeal.IsPrime := p.isPrime
+  have : p.asIdeal.IsPrime := p.2
   have : q.asIdeal.IsPrime := q.isPrime
   let eA := Scheme.Spec.residueFieldIso (.of A) p
   let eB := Scheme.Spec.residueFieldIso (.of B) q
@@ -342,7 +342,7 @@ lemma isIso_residueFieldMap_specMap_of_bijective
     rw [heA, heB, hmEq]
     apply CommRingCat.hom_ext
     ext z
-    change IsLocalRing.ResidueField.map ell.hom
+    show IsLocalRing.ResidueField.map ell.hom
         (IsLocalRing.ResidueField.map a.hom.hom z) =
       IsLocalRing.ResidueField.map b.hom.hom (IsLocalRing.ResidueField.map
         ((Spec.map (CommRingCat.ofHom (algebraMap A B))).stalkMap q).hom z)
@@ -397,13 +397,13 @@ theorem exists_etaleNeighborhood_finiteAt {X S : Scheme.{u}} (f : X ⟶ S)
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open
     (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hUV : V ≤ f ⁻¹ᵁ U⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (f ⁻¹ᵁ U).is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (f ⁻¹ᵁ U).2
   have hfiniteType : (f.appLE U V hUV).hom.FiniteType := f.finiteType_appLE hU hV hUV
   algebraize [(f.appLE U V hUV).hom]
   have hpq : (hV.primeIdealOf ⟨x, hxV⟩).asIdeal.LiesOver
       (hU.primeIdealOf ⟨f x, hxU⟩).asIdeal := by
     have hEq := (IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hUV hxV).symm
-    exact ⟨congr(($hEq).asIdeal)⟩
+    exact ⟨congr(($hEq).1)⟩
   have hquasi : Algebra.QuasiFiniteAt Γ(S, U) (hV.primeIdealOf ⟨x, hxV⟩).asIdeal :=
     hq.quasiFiniteAt hV hU hUV hxV
   obtain ⟨R, _, _, _, P, hP, hPp, e, he, P', hP', hP'P, hP'q, heP', hbij, hfinite, hunique⟩ :=
@@ -436,7 +436,7 @@ theorem exists_etaleNeighborhood_finiteAt {X S : Scheme.{u}} (f : X ⟶ S)
   let W₁ := g ''ᵁ PrimeSpectrum.basicOpen e
   have hsndSpec : e₁.hom ≫ pullback.snd (Spec.map (f.appLE U V hUV)) (Spec.map φ) =
       Spec.map (CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom) := by
-    change ((pullbackSpecIso _ R _).inv ≫
+    show ((pullbackSpecIso _ R _).inv ≫
       (pullbackSymmetry (Spec.map φ) (Spec.map (f.appLE U V hUV))).hom) ≫
       pullback.snd (Spec.map (f.appLE U V hUV)) (Spec.map φ) = _
     calc
@@ -486,9 +486,9 @@ theorem exists_etaleNeighborhood_finiteAt {X S : Scheme.{u}} (f : X ⟶ S)
         have hp : (Spec.map φ) (⟨P, hP⟩ : PrimeSpectrum R) =
             hU.primeIdealOf ⟨f x, hxU⟩ := by
           apply PrimeSpectrum.ext
-          change Ideal.under Γ(S, U) P = (hU.primeIdealOf ⟨f x, hxU⟩).asIdeal
+          show Ideal.under Γ(S, U) P = (hU.primeIdealOf ⟨f x, hxU⟩).asIdeal
           exact (Ideal.over_def P _).symm
-        change hU.fromSpec ((Spec.map φ) (⟨P, hP⟩ : PrimeSpectrum R)) = f x
+        show hU.fromSpec ((Spec.map φ) (⟨P, hP⟩ : PrimeSpectrum R)) = f x
         rw [hp]
         exact hU.fromSpec_primeIdealOf ⟨f x, hxU⟩ }
   have hpResidue : P.comap (algebraMap Γ(S, U) R) = (hU.primeIdealOf ⟨f x, hxU⟩).asIdeal := by
@@ -513,10 +513,10 @@ theorem exists_etaleNeighborhood_finiteAt {X S : Scheme.{u}} (f : X ⟶ S)
   have hq₀open : q₀ ∈ PrimeSpectrum.basicOpen e := heP'
   have hq₀base : Spec.map ψ q₀ = U'.point := by
     apply PrimeSpectrum.ext
-    change P'.comap Algebra.TensorProduct.includeLeftRingHom = P
+    show P'.comap Algebra.TensorProduct.includeLeftRingHom = P
     exact (P'.over_def P).symm
   let v₀ : W₁ := ⟨g q₀, by
-    change g q₀ ∈ g ''ᵁ PrimeSpectrum.basicOpen e
+    show g q₀ ∈ g ''ᵁ PrimeSpectrum.basicOpen e
     exact ⟨q₀, hq₀open, rfl⟩⟩
   have hv₀base : (W₁.ι ≫ pullback.snd f U'.toBase) v₀ = U'.point :=
     (Scheme.Hom.comp_apply W₁.ι (pullback.snd f U'.toBase) v₀).trans
@@ -541,10 +541,10 @@ theorem exists_etaleNeighborhood_finiteAt {X S : Scheme.{u}} (f : X ⟶ S)
   have hιres : IsIso (W₁.ι.residueFieldMap v₀) := isIso_residueFieldMap_ι W₁ v₀
   have hv₀res : IsIso ((W₁.ι ≫ pullback.fst f U'.toBase).residueFieldMap v₀) :=
     isIso_residueFieldMap_comp W₁.ι (pullback.fst f U'.toBase) v₀ hιres
-      (pullback_fst_residueFieldMap_isIso_of_elementary f (f x) U' hU'elem v₀.val hv₀base)
+      (pullback_fst_residueFieldMap_isIso_of_elementary f (f x) U' hU'elem v₀.1 hv₀base)
   have huniq (z : W₁) (hz : (W₁.ι ≫ pullback.snd f U'.toBase) z = U'.point) : z = v₀ := by
-    have hmem := z.property
-    change z.val ∈ g ''ᵁ PrimeSpectrum.basicOpen e at hmem
+    have hmem := z.2
+    change z.1 ∈ g ''ᵁ PrimeSpectrum.basicOpen e at hmem
     obtain ⟨q, hqe, hqz⟩ := hmem
     have hqbase : Spec.map ψ q = U'.point := by
       calc
@@ -555,7 +555,7 @@ theorem exists_etaleNeighborhood_finiteAt {X S : Scheme.{u}} (f : X ⟶ S)
     have hqlies : q.asIdeal.LiesOver P := by
       refine ⟨?_⟩
       have heq := congrArg (fun y : PrimeSpectrum R => y.asIdeal) hqbase
-      change P = q.asIdeal.comap Algebra.TensorProduct.includeLeftRingHom
+      show P = q.asIdeal.comap Algebra.TensorProduct.includeLeftRingHom
       exact heq.symm
     have hnot : e ∉ q.asIdeal := hqe
     have hqP : q.asIdeal = P' := hunique q.asIdeal q.isPrime hqlies hnot

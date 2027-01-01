@@ -1,7 +1,8 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Chow.ChangeBaseScheme.AlgebraicFieldExtensionTorsion
-public import StacksFrontier.AlgebraicGeometry.Chow.ChangeBaseScheme.AlgebraicFieldExtensionFiniteStageDivisibility
+public import
+  StacksFrontier.AlgebraicGeometry.Chow.ChangeBaseScheme.AlgebraicFieldExtensionFiniteStageDivisibility
 public import StacksFrontier.AlgebraicGeometry.Chow.ProperPushforwardChow.Functoriality
 
 /-!
@@ -74,11 +75,11 @@ theorem mem_cyclesOfDimension_pullbackFst_comp_fieldExtension
     [LocallyOfFiniteType (pullback.fst f (fieldExtensionBaseChangeSituation k E).g)] (i : ℤ)
     (c : CycleGroup (fieldChowSituation E)
       (pullback.snd f (fieldExtensionBaseChangeSituation k E).g) i) :
-    c.val ∈ cyclesOfDimension (fieldChowSituation k)
+    c.1 ∈ cyclesOfDimension (fieldChowSituation k)
       (pullback.fst f (fieldExtensionBaseChangeSituation k E).g ≫ f) i := fun Z hZ ↦ by
   have h := relativeDimension_comp_pullbackSnd_fieldExtension k E f _ (𝟙 _)
   simp only [Category.id_comp] at h
-  simpa [deltaDimension, h] using c.property Z hZ
+  simpa [deltaDimension, h] using c.2 Z hZ
 
 /-- For a finite field extension `E/k`, the base change of a cycle along the canonical pullback
 square agrees with its flat pullback along the projection `X_E ⟶ X`. -/
@@ -91,10 +92,10 @@ theorem val_baseChangeCyclePullbackOfIsPullback_eq_val_flatPullback
       (pullback.fst f (fieldExtensionBaseChangeSituation k E).g) 0)
     (i : ℤ) (z : CycleGroup (fieldChowSituation k) f i) :
     (baseChangeCyclePullbackOfIsPullback (fieldExtensionBaseChangeSituation k E) rfl f
-        (IsPullback.of_hasPullback f (fieldExtensionBaseChangeSituation k E).g) i z).val =
+        (IsPullback.of_hasPullback f (fieldExtensionBaseChangeSituation k E).g) i z).1 =
       (flatPullback (fieldChowSituation k)
         (pullback.fst f (fieldExtensionBaseChangeSituation k E).g ≫ f) f
-        (pullback.fst f (fieldExtensionBaseChangeSituation k E).g) rfl 0 hrd i z).val := by
+        (pullback.fst f (fieldExtensionBaseChangeSituation k E).g) rfl 0 hrd i z).1 := by
   ext y
   have hiso :
       (IsPullback.of_hasPullback f (fieldExtensionBaseChangeSituation k E).g).isoPullback.hom =
@@ -136,7 +137,7 @@ theorem exists_finrank_zsmul_eq_zsmul_of_baseChangeChowPullbackOfIsPullback_eq_z
   let P : CycleGroup (fieldChowSituation k) (π ≫ f) i :=
     hcast ▸ flatPullback (fieldChowSituation k) (π ≫ f) f π rfl 0 hrd i z
   let W : CycleGroup (fieldChowSituation k) (π ≫ f) i :=
-    ⟨w.val, mem_cyclesOfDimension_pullbackFst_comp_fieldExtension k E f i w⟩
+    ⟨w.1, mem_cyclesOfDimension_pullbackFst_comp_fieldExtension k E f i w⟩
   have hre : P - n • W ∈ rationalEquivalences (fieldChowSituation k) (π ≫ f) i := by
     have hr' : baseChangeCyclePullbackOfIsPullback B rfl f (IsPullback.of_hasPullback f B.g) i z
         - n • w ∈ rationalEquivalences (fieldChowSituation E) q i := by
@@ -158,7 +159,7 @@ theorem exists_finrank_zsmul_eq_zsmul_of_baseChangeChowPullbackOfIsPullback_eq_z
       (π ≫ f) f π d rfl i hcast z]
     apply Subtype.ext
     rw [val_cycleGroup_cast]
-    change AlgebraicCycle.map π _ _ P.val = AlgebraicCycle.map π _ _ _
+    show AlgebraicCycle.map π _ _ P.1 = AlgebraicCycle.map π _ _ _
     rw [val_cycleGroup_cast]
   refine ⟨QuotientAddGroup.mk' _ (properPushforward (fieldChowSituation k) (π ≫ f) f π rfl i W),
     ?_⟩

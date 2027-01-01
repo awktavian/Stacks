@@ -98,7 +98,7 @@ def IsCompletionLift
     {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (v : Z ⟶ Y) (c : Z ⟶ X') : Prop :=
   c ≫ f = v ≫ g ∧ ∀ (W : (BigFppfOver B S hS)ᵒᵖ) (z : Z.obj W)
     (hz : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop (v.app W z)),
-    (α.app W ⟨ULift.up (v.app W z), hz⟩).val.down = c.app W z
+    (α.app W ⟨ULift.up (v.app W z), hz⟩).1.down = c.app W z
 
 /-- The morphism out of a representable presheaf determined by the image of a section. -/
 theorem yonedaEquiv_symm_app_eq_comp {Z Z' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (v : Z ⟶ Z')
@@ -115,7 +115,7 @@ variable {α : (completionSubfunctor B S hS Y (pointsMap B S hS Y g ⁻¹' T)).t
 theorem completionHom_app_congr (W : (BigFppfOver B S hS)ᵒᵖ) {y₁ y₂ : Y.obj W}
     (h₁ : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y₁)
     (h₂ : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y₂) (h : y₁ = y₂) :
-    (α.app W ⟨ULift.up y₁, h₁⟩).val.down = (α.app W ⟨ULift.up y₂, h₂⟩).val.down := by
+    (α.app W ⟨ULift.up y₁, h₁⟩).1.down = (α.app W ⟨ULift.up y₂, h₂⟩).1.down := by
   subst h
   rfl
 
@@ -123,8 +123,8 @@ theorem completionHom_app_congr (W : (BigFppfOver B S hS)ᵒᵖ) {y₁ y₂ : Y.
 theorem completionHom_app_map {W W' : (BigFppfOver B S hS)ᵒᵖ} (w : W ⟶ W') (y : Y.obj W)
     (h : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y)
     (h' : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W'.unop (Y.map w y)) :
-    (α.app W' ⟨ULift.up (Y.map w y), h'⟩).val.down = X'.map w (α.app W ⟨ULift.up y, h⟩).val.down :=
-  congrArg (fun s => s.val.down) (NatTrans.naturality_apply α w ⟨ULift.up y, h⟩)
+    (α.app W' ⟨ULift.up (Y.map w y), h'⟩).1.down = X'.map w (α.app W ⟨ULift.up y, h⟩).1.down :=
+  congrArg (fun s => s.1.down) (NatTrans.naturality_apply α w ⟨ULift.up y, h⟩)
 
 /-- A lift along `v` restricts to a lift along `w ≫ v`. -/
 theorem IsCompletionLift.comp {Z Z' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {v : Z ⟶ Y}
@@ -140,7 +140,7 @@ theorem completionSubfunctorMap_eq_of_isCompletionLift {a : Y ⟶ X'} (hag : a �
   ext W x
   apply Subtype.ext
   apply ULift.ext
-  exact (h.2 W x.val.down x.property).symm
+  exact (h.2 W x.1.down x.2).symm
 
 /-- A morphism over `X` lifts its own completion along `𝟙 Y`. -/
 theorem isCompletionLift_of_completionSubfunctorMap_eq {a : Y ⟶ X'} (hag : a ≫ f = g)
@@ -169,11 +169,11 @@ theorem IsCompletionLift.eq {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   ext W x
   apply Subtype.ext
   apply ULift.ext
-  have hx : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop (v.app W x.val.down) :=
+  have hx : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop (v.app W x.1.down) :=
     ((completionSubfunctorMap B S hS v (pointsMap B S hS Z (v ≫ g) ⁻¹' T)
       (pointsMap B S hS Y g ⁻¹' T)
-      (image_preimage_subset_preimage_of_comp_eq B S hS (rfl : v ≫ g = v ≫ g) T)).app W x).property
-  exact (h₁.2 W x.val.down hx).symm.trans (h₂.2 W x.val.down hx)
+      (image_preimage_subset_preimage_of_comp_eq B S hS (rfl : v ≫ g = v ≫ g) T)).app W x).2
+  exact (h₁.2 W x.1.down hx).symm.trans (h₂.2 W x.1.down hx)
 
 /-- A morphism over `X` out of something lying over the complement of `T` is a lift: the
 sections of the completion along `T` live over objects covered by the empty sieve, over which
@@ -257,15 +257,15 @@ theorem isCompletionLift_id_of_forall {a : Y ⟶ X'} (hag : a ≫ f = g)
     IsCompletionLift α (𝟙 Y) a := by
   refine ⟨by rw [hag, Category.id_comp], fun W y hy => ?_⟩
   have e : ((yonedaEquiv (X := W.unop) (F := Y)).symm y).app W (𝟙 W.unop) = y := by
-    change Y.map (𝟙 W.unop).op y = y
-    rw [op_id, Functor.map_id_apply]
+    show Y.map (𝟙 W.unop).op y = y
+    rw [op_id, FunctorToTypes.map_id_apply]
   have hy' : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop
       (((yonedaEquiv (X := W.unop) (F := Y)).symm y).app W (𝟙 W.unop)) := by
     rw [e]
     exact hy
   have key := (h W.unop (yonedaEquiv.symm y)).2 W (𝟙 W.unop) hy'
   refine (completionHom_app_congr W hy hy' e.symm).trans (key.trans ?_)
-  change a.app W (((yonedaEquiv (X := W.unop) (F := Y)).symm y).app W (𝟙 W.unop)) = a.app W y
+  show a.app W (((yonedaEquiv (X := W.unop) (F := Y)).symm y).app W (𝟙 W.unop)) = a.app W y
   rw [e]
 
 /-- **Gluing lifts over a covering family of a representable presheaf.** Lifts along the members
@@ -377,7 +377,7 @@ private theorem toSheafify_comp_eqToHom_completionSheafMap {M N : (BigFppfOver B
       completionSubfunctorMap B S hS a T₁ T' ha ≫ (BigFppfOver.topology B S hS).toSheafify _ := by
   subst h
   simp only [eqToHom_refl, Category.id_comp]
-  change (BigFppfOver.topology B S hS).toSheafify _ ≫
+  show (BigFppfOver.topology B S hS).toSheafify _ ≫
       (BigFppfOver.topology B S hS).sheafifyMap (completionMap B S hS a T') = _
   rw [GrothendieckTopology.toSheafify_naturality]
   rfl
@@ -406,9 +406,9 @@ theorem completionOverFunctor_map_eq_of_isCompletionLift
   apply ObjectProperty.hom_ext
   refine (BigFppfOver.topology B S hS).sheafify_hom_ext _ _
     ((BigFppfOver.topology B S hS).sheafify_isSheaf _) ?_
-  change (BigFppfOver.topology B S hS).toSheafify _ ≫ (completionOverMap B S hS T a).hom = _
+  show (BigFppfOver.topology B S hS).toSheafify _ ≫ (completionOverMap B S hS T a).hom = _
   rw [toSheafify_comp_completionOverMap]
-  change _ ≫ (completionSheafIsoSubfunctor B S hS hX' (pointsMap B S hS X' f ⁻¹' T)).inv =
+  show _ ≫ (completionSheafIsoSubfunctor B S hS hX' (pointsMap B S hS X' f ⁻¹' T)).inv =
     (completionSheafIsoSubfunctor B S hS hY (pointsMap B S hS Y g ⁻¹' T)).inv ≫ α.left.hom
   rw [hsub]
   exact completionSubfunctorHom_comp_inv hY hX' α.left
@@ -543,7 +543,7 @@ theorem exists_etale_isCompletionLift_of_hasLocalCompletionLifts
     rintro _ ⟨r, rfl⟩ hr
     have hmem : pointsToScheme B S hS Y₀ (pointsMap B S hS _ (yoneda.map j) r) ∈ O := by
       rw [pointsToScheme_pointsMap_yoneda, toScheme_map_openIncl]
-      exact (pointsToScheme B S hS _ r).property
+      exact (pointsToScheme B S hS _ r).2
     refine hmem ⟨_, ?_, rfl⟩
     rw [Set.mem_preimage, ← pointsMap_comp_apply]
     simpa only [Category.assoc] using hr
@@ -751,17 +751,17 @@ theorem hasLocalCompletionLifts_of_hasAffineChartCompletionLifts
     exact inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion O₁.ι)
   obtain ⟨h₀, hh₀⟩ := exists_factorization_of_isOpenImmersion jU hjUo (jP ≫ fst) (by
     rintro _ ⟨w, rfl⟩
-    have hw : (BigFppfOver.toScheme B S hS).map fst w.val ∈ O₁ := hO₀sub w.property
+    have hw : (BigFppfOver.toScheme B S hS).map fst w.1 ∈ O₁ := hO₀sub w.2
     refine ⟨⟨_, hw⟩, ?_⟩
     rw [Functor.map_comp]
-    change O₁.ι ⟨_, hw⟩ = (BigFppfOver.toScheme B S hS).map fst (O₀.ι w)
+    show O₁.ι ⟨_, hw⟩ = (BigFppfOver.toScheme B S hS).map fst (O₀.ι w)
     rfl)
   let e : yoneda.obj X₁ ⟶ X := yoneda.map jU ≫ p
   have he : Pe.presheaf e := MorphismProperty.comp_mem Pe.presheaf _ _
     (MorphismProperty.relative_map (etale_toScheme_map_openIncl O₁)) hpe
   let v₀ : yoneda.obj Y₀ ⟶ Y := yoneda.map (jP ≫ snd) ≫ v₁
   have hv₀ : v₀ ≫ g = yoneda.map h₀ ≫ e := by
-    change yoneda.map (jP ≫ snd) ≫ v₁ ≫ g = yoneda.map h₀ ≫ yoneda.map jU ≫ p
+    show yoneda.map (jP ≫ snd) ≫ v₁ ≫ g = yoneda.map h₀ ≫ yoneda.map jU ≫ p
     rw [← Category.assoc (yoneda.map h₀), ← Functor.map_comp, hh₀, Functor.map_comp,
       Functor.map_comp, Category.assoc, Category.assoc, hsq]
   obtain ⟨q₀, hq₀⟩ := surjective_pointsToScheme B S hS Y₀ ⟨z, hzO₀⟩
@@ -771,7 +771,7 @@ theorem hasLocalCompletionLifts_of_hasAffineChartCompletionLifts
     exact hz
   obtain ⟨V, π, hπ, ⟨r, hr⟩, c, hc⟩ := h X₁ hX₁a (isNoetherian_toScheme_openObj ‹_› hO₁) e he Y₀
     hY₀a (isNoetherian_toScheme_openObj ‹_› hO₀) h₀ v₀ hv₀ q₀ (by
-    change pointsMap B S hS _ (yoneda.map (jP ≫ snd) ≫ v₁ ≫ g) q₀ ∈ T
+    show pointsMap B S hS _ (yoneda.map (jP ≫ snd) ≫ v₁ ≫ g) q₀ ∈ T
     rw [pointsMap_comp_apply, hq₀q]
     exact hq)
   refine ⟨V, π ≫ jP ≫ snd, ?_, ⟨r, ?_⟩, c, ?_⟩
@@ -821,7 +821,7 @@ def AffineCompletionLiftProperty (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.
       (completionSubfunctor B S hS X'₁ (pointsMap B S hS X'₁ f₁ ⁻¹' T₁)).toFunctor),
     (∀ (W : (BigFppfOver B S hS)ᵒᵖ) (y : (yoneda.obj Y₁).obj W)
       (hy : HasImageIn B S hS (yoneda.obj Y₁) (pointsMap B S hS _ (yoneda.map h) ⁻¹' T₁)
-        W.unop y), f₁.app W (α₁.app W ⟨ULift.up y, hy⟩).val.down = (yoneda.map h).app W y) →
+        W.unop y), f₁.app W (α₁.app W ⟨ULift.up y, hy⟩).1.down = (yoneda.map h).app W y) →
   ∀ q : points B S hS (yoneda.obj Y₁), pointsMap B S hS _ (yoneda.map h) q ∈ T₁ →
     ∃ (V : BigFppfOver B S hS) (π : V ⟶ Y₁), Etale ((BigFppfOver.toScheme B S hS).map π) ∧
       q ∈ Set.range (pointsMap B S hS _ (yoneda.map π)) ∧
@@ -835,7 +835,7 @@ variable {α : (completionSubfunctor B S hS Y (pointsMap B S hS Y g ⁻¹' T)).t
 noncomputable def baseChangeCompletionLift
     (hα : ∀ (W : (BigFppfOver B S hS)ᵒᵖ) (y : Y.obj W)
       (hy : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y),
-      f.app W (α.app W ⟨ULift.up y, hy⟩).val.down = g.app W y)
+      f.app W (α.app W ⟨ULift.up y, hy⟩).1.down = g.app W y)
     {X₁ Y₁ : BigFppfOver B S hS} (e : yoneda.obj X₁ ⟶ X) (h : Y₁ ⟶ X₁) (v₁ : yoneda.obj Y₁ ⟶ Y)
     (hv : v₁ ≫ g = yoneda.map h ≫ e) (W : (BigFppfOver B S hS)ᵒᵖ) (s : W.unop ⟶ Y₁)
     (hs : HasImageIn B S hS (yoneda.obj Y₁)
@@ -843,7 +843,7 @@ noncomputable def baseChangeCompletionLift
     yoneda.obj W.unop ⟶ pullback f e :=
   pullback.lift
     ((yonedaEquiv (X := W.unop) (F := X')).symm (α.app W ⟨ULift.up (v₁.app W s),
-      hasImageIn_of_comp_eq (a := yoneda.map h) (g := e) hv.symm W s hs⟩).val.down)
+      hasImageIn_of_comp_eq (a := yoneda.map h) (g := e) hv.symm W s hs⟩).1.down)
     (yoneda.map (s ≫ h)) (by
       apply yonedaEquiv.injective
       rw [yonedaEquiv_comp, yonedaEquiv_comp, Equiv.apply_symm_apply, yonedaEquiv_yoneda_map]
@@ -855,19 +855,19 @@ to `v₁.app W s`. -/
 theorem baseChangeCompletionLift_fst
     (hα : ∀ (W : (BigFppfOver B S hS)ᵒᵖ) (y : Y.obj W)
       (hy : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y),
-      f.app W (α.app W ⟨ULift.up y, hy⟩).val.down = g.app W y)
+      f.app W (α.app W ⟨ULift.up y, hy⟩).1.down = g.app W y)
     {X₁ Y₁ : BigFppfOver B S hS} (e : yoneda.obj X₁ ⟶ X) (h : Y₁ ⟶ X₁) (v₁ : yoneda.obj Y₁ ⟶ Y)
     (hv : v₁ ≫ g = yoneda.map h ≫ e) (W : (BigFppfOver B S hS)ᵒᵖ) (s : W.unop ⟶ Y₁) (hs) :
     baseChangeCompletionLift hα e h v₁ hv W s hs ≫ pullback.fst f e =
       (yonedaEquiv (X := W.unop) (F := X')).symm (α.app W ⟨ULift.up (v₁.app W s),
-        hasImageIn_of_comp_eq (a := yoneda.map h) (g := e) hv.symm W s hs⟩).val.down :=
+        hasImageIn_of_comp_eq (a := yoneda.map h) (g := e) hv.symm W s hs⟩).1.down :=
   pullback.lift_fst _ _ _
 
 /-- The second projection of `baseChangeCompletionLift` to `X₁` is `s ≫ h`. -/
 theorem baseChangeCompletionLift_snd
     (hα : ∀ (W : (BigFppfOver B S hS)ᵒᵖ) (y : Y.obj W)
       (hy : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y),
-      f.app W (α.app W ⟨ULift.up y, hy⟩).val.down = g.app W y)
+      f.app W (α.app W ⟨ULift.up y, hy⟩).1.down = g.app W y)
     {X₁ Y₁ : BigFppfOver B S hS} (e : yoneda.obj X₁ ⟶ X) (h : Y₁ ⟶ X₁) (v₁ : yoneda.obj Y₁ ⟶ Y)
     (hv : v₁ ≫ g = yoneda.map h ≫ e) (W : (BigFppfOver B S hS)ᵒᵖ) (s : W.unop ⟶ Y₁) (hs) :
     baseChangeCompletionLift hα e h v₁ hv W s hs ≫ pullback.snd f e = yoneda.map (s ≫ h) :=
@@ -877,7 +877,7 @@ theorem baseChangeCompletionLift_snd
 theorem baseChangeCompletionLift_naturality
     (hα : ∀ (W : (BigFppfOver B S hS)ᵒᵖ) (y : Y.obj W)
       (hy : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y),
-      f.app W (α.app W ⟨ULift.up y, hy⟩).val.down = g.app W y)
+      f.app W (α.app W ⟨ULift.up y, hy⟩).1.down = g.app W y)
     {X₁ Y₁ : BigFppfOver B S hS} (e : yoneda.obj X₁ ⟶ X) (h : Y₁ ⟶ X₁) (v₁ : yoneda.obj Y₁ ⟶ Y)
     (hv : v₁ ≫ g = yoneda.map h ≫ e) {W W' : (BigFppfOver B S hS)ᵒᵖ} (k : W ⟶ W')
     (s : W.unop ⟶ Y₁) (hs) (hs') :
@@ -900,7 +900,7 @@ in `X₁`. -/
 theorem hasImageIn_baseChangeCompletionLift
     (hα : ∀ (W : (BigFppfOver B S hS)ᵒᵖ) (y : Y.obj W)
       (hy : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y),
-      f.app W (α.app W ⟨ULift.up y, hy⟩).val.down = g.app W y)
+      f.app W (α.app W ⟨ULift.up y, hy⟩).1.down = g.app W y)
     {X₁ Y₁ : BigFppfOver B S hS} (e : yoneda.obj X₁ ⟶ X) (h : Y₁ ⟶ X₁) (v₁ : yoneda.obj Y₁ ⟶ Y)
     (hv : v₁ ≫ g = yoneda.map h ≫ e) (W : (BigFppfOver B S hS)ᵒᵖ) (s : W.unop ⟶ Y₁) (hs) :
     HasImageIn B S hS (pullback f e)
@@ -921,22 +921,20 @@ the source. -/
 noncomputable def baseChangeCompletionHom
     (hα : ∀ (W : (BigFppfOver B S hS)ᵒᵖ) (y : Y.obj W)
       (hy : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y),
-      f.app W (α.app W ⟨ULift.up y, hy⟩).val.down = g.app W y)
+      f.app W (α.app W ⟨ULift.up y, hy⟩).1.down = g.app W y)
     {X₁ Y₁ : BigFppfOver B S hS} (e : yoneda.obj X₁ ⟶ X) (h : Y₁ ⟶ X₁) (v₁ : yoneda.obj Y₁ ⟶ Y)
     (hv : v₁ ≫ g = yoneda.map h ≫ e) :
     (completionSubfunctor B S hS (yoneda.obj Y₁)
         (pointsMap B S hS _ (yoneda.map h) ⁻¹' (pointsMap B S hS _ e ⁻¹' T))).toFunctor ⟶
       (completionSubfunctor B S hS (pullback f e)
         (pointsMap B S hS _ (pullback.snd f e) ⁻¹' (pointsMap B S hS _ e ⁻¹' T))).toFunctor where
-  app W := ↾fun s => ⟨ULift.up
-      (yonedaEquiv (baseChangeCompletionLift hα e h v₁ hv W s.val.down s.property)),
-    hasImageIn_baseChangeCompletionLift hα e h v₁ hv W s.val.down s.property⟩
+  app W := ↾fun s => ⟨ULift.up (yonedaEquiv (baseChangeCompletionLift hα e h v₁ hv W s.1.down s.2)),
+    hasImageIn_baseChangeCompletionLift hα e h v₁ hv W s.1.down s.2⟩
   naturality W W' k := by
     ext s
     apply Subtype.ext
     apply ULift.ext
-    exact (congrArg yonedaEquiv
-        (baseChangeCompletionLift_naturality hα e h v₁ hv k s.val.down s.property
+    exact (congrArg yonedaEquiv (baseChangeCompletionLift_naturality hα e h v₁ hv k s.1.down s.2
       _)).symm.trans (yonedaEquiv_naturality' _ k).symm
 
 /-- **Base change to an affine étale chart** (the source's replacement of `X, T, X', α` by
@@ -952,7 +950,7 @@ theorem hasAffineChartCompletionLifts_of_affineCompletionLiftProperty
     (hfU : IsIso (pullback.snd f (openSubspaceOfPoints B S hS X Tᶜ).ι))
     (hα : ∀ (W : (BigFppfOver B S hS)ᵒᵖ) (y : Y.obj W)
       (hy : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y),
-      f.app W (α.app W ⟨ULift.up y, hy⟩).val.down = g.app W y) :
+      f.app W (α.app W ⟨ULift.up y, hy⟩).1.down = g.app W y) :
     HasAffineChartCompletionLifts α := by
   intro X₁ hX₁a hX₁n e he Y₁ hY₁a hY₁n h v₁ hv q hq
   have hX'₁ : IsAlgebraicSpace B S hS (pullback f e) :=
@@ -976,10 +974,10 @@ theorem hasAffineChartCompletionLifts_of_affineCompletionLiftProperty
   obtain ⟨V, π, hπ, hqπ, c₁, hc₁⟩ := hcore X₁ hX₁a hX₁n _
     (hT.preimage (continuous_pointsMap B S hS e)) _ hX'₁ _ hf₁ hfU₁ Y₁ hY₁a hY₁n h
     (baseChangeCompletionHom hα e h v₁ hv) (fun W y hy => by
-      change (pullback.snd f e).app W (yonedaEquiv
+      show (pullback.snd f e).app W (yonedaEquiv
         (baseChangeCompletionLift hα e h v₁ hv W y hy)) = y ≫ h
       rw [← yonedaEquiv_comp, baseChangeCompletionLift_snd, yonedaEquiv_yoneda_map]) q (by
-      change pointsMap B S hS _ e (pointsMap B S hS _ (yoneda.map h) q) ∈ T
+      show pointsMap B S hS _ e (pointsMap B S hS _ (yoneda.map h) q) ∈ T
       rw [← pointsMap_comp_apply, ← hv]
       exact hq)
   refine ⟨V, π, hπ, hqπ, c₁ ≫ pullback.fst f e, ?_, fun W z hz => ?_⟩
@@ -996,9 +994,9 @@ theorem hasAffineChartCompletionLifts_of_affineCompletionLiftProperty
       exact hasImageIn_of_comp_eq (a := yoneda.map π ≫ v₁) (b := yoneda.map π)
         (by rw [Category.assoc, hv]) W z hz
     have key := hc₁.2 W z hz₁
-    change _ = (pullback.fst f e).app W (c₁.app W z)
+    show _ = (pullback.fst f e).app W (c₁.app W z)
     rw [← key]
-    change _ = (pullback.fst f e).app W
+    show _ = (pullback.fst f e).app W
       (yonedaEquiv (baseChangeCompletionLift hα e h v₁ hv W _ hz₁))
     rw [← yonedaEquiv_comp, baseChangeCompletionLift_fst, Equiv.apply_symm_apply]
     rfl
@@ -1021,11 +1019,9 @@ theorem completionSubfunctorHom_comp_completionMap
     completionSubfunctorHom hY hX' α ≫ completionMap B S hS f T = completionMap B S hS g T := by
   have hiso := GrothendieckTopology.isIso_toSheafify (BigFppfOver.topology B S hS)
     (isSheaf_completionSubfunctor B S hS hX T)
-  have : Mono ((BigFppfOver.topology B S hS).toSheafify
-      (completionSubfunctor B S hS X T).toFunctor) := IsIso.mono_of_iso _
   rw [← cancel_mono ((BigFppfOver.topology B S hS).toSheafify _), Category.assoc,
     GrothendieckTopology.toSheafify_naturality, GrothendieckTopology.toSheafify_naturality]
-  change completionSubfunctorHom hY hX' α ≫
+  show completionSubfunctorHom hY hX' α ≫
       (completionSheafIsoSubfunctor B S hS hX' (pointsMap B S hS X' f ⁻¹' T)).inv ≫
       (completionSheafMap B S hS f T).hom =
     (completionSheafIsoSubfunctor B S hS hY (pointsMap B S hS Y g ⁻¹' T)).inv ≫
@@ -1042,10 +1038,10 @@ theorem completionSubfunctorHom_over (hX : Presheaf.IsSheaf (BigFppfOver.topolog
       (completionOverFunctor B S hS T).obj (Over.mk f))
     (W : (BigFppfOver B S hS)ᵒᵖ) (y : Y.obj W)
     (hy : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y) :
-    f.app W ((completionSubfunctorHom hY hX' α.left).app W ⟨ULift.up y, hy⟩).val.down =
+    f.app W ((completionSubfunctorHom hY hX' α.left).app W ⟨ULift.up y, hy⟩).1.down =
       g.app W y := by
   have key := completionSubfunctorHom_comp_completionMap hX hY hX' α.left (Over.w α)
-  exact congrArg (fun s => s.val.down) (congrFun (congrArg (fun φ => (φ.app W : _ → _)) key)
+  exact congrArg (fun s => s.1.down) (congrFun (congrArg (fun φ => (φ.app W : _ → _)) key)
     ⟨ULift.up y, hy⟩)
 
 /-- **Stacks 0GDR, fullness, from its affine case.** Let `X` be a locally Noetherian algebraic
@@ -1116,7 +1112,7 @@ theorem completionSheafHomOfSubfunctor_comp
       (completionSubfunctor B S hS X' (pointsMap B S hS X' f ⁻¹' T)).toFunctor)
     (hα : ∀ (W : (BigFppfOver B S hS)ᵒᵖ) (y : Y.obj W)
       (hy : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y),
-      f.app W (α.app W ⟨ULift.up y, hy⟩).val.down = g.app W y) :
+      f.app W (α.app W ⟨ULift.up y, hy⟩).1.down = g.app W y) :
     completionSheafHomOfSubfunctor hY hX' α ≫ completionSheafMap B S hS f T =
       completionSheafMap B S hS g T := by
   have _ := hX
@@ -1124,13 +1120,13 @@ theorem completionSheafHomOfSubfunctor_comp
     ext W x
     apply Subtype.ext
     apply ULift.ext
-    exact hα W x.val.down x.property
+    exact hα W x.1.down x.2
   apply ObjectProperty.hom_ext
   refine (BigFppfOver.topology B S hS).sheafify_hom_ext _ _
     ((BigFppfOver.topology B S hS).sheafify_isSheaf _) ?_
   have hYs := isSheaf_completionSubfunctor B S hS hY (pointsMap B S hS Y g ⁻¹' T)
   have hX's := isSheaf_completionSubfunctor B S hS hX' (pointsMap B S hS X' f ⁻¹' T)
-  change (BigFppfOver.topology B S hS).toSheafify _ ≫
+  show (BigFppfOver.topology B S hS).toSheafify _ ≫
       (((BigFppfOver.topology B S hS).isoSheafify hYs).inv ≫ α ≫
         ((BigFppfOver.topology B S hS).isoSheafify hX's).hom) ≫
       (BigFppfOver.topology B S hS).sheafifyMap (completionMap B S hS f T) =
@@ -1161,7 +1157,7 @@ noncomputable def completionOverHomOfSubfunctor
       (completionSubfunctor B S hS X' (pointsMap B S hS X' f ⁻¹' T)).toFunctor)
     (hα : ∀ (W : (BigFppfOver B S hS)ᵒᵖ) (y : Y.obj W)
       (hy : HasImageIn B S hS Y (pointsMap B S hS Y g ⁻¹' T) W.unop y),
-      f.app W (α.app W ⟨ULift.up y, hy⟩).val.down = g.app W y) :
+      f.app W (α.app W ⟨ULift.up y, hy⟩).1.down = g.app W y) :
     (completionOverFunctor B S hS T).obj (Over.mk g) ⟶
       (completionOverFunctor B S hS T).obj (Over.mk f) :=
   Over.homMk (completionSheafHomOfSubfunctor hY hX' α)
@@ -1199,9 +1195,6 @@ theorem isCompletionLift_of_completionOverFunctor_map_eq
           (pointsMap B S hS Y g ⁻¹' T)
           (image_preimage_subset_preimage_of_comp_eq B S hS (rfl : v ≫ g = v ≫ g) T) ≫
         completionSubfunctorHom hY hX' α.left := by
-    have : Mono ((BigFppfOver.topology B S hS).toSheafify
-        (completionSubfunctor B S hS X' (pointsMap B S hS X' f ⁻¹' T)).toFunctor) :=
-      IsIso.mono_of_iso _
     rw [← cancel_mono ((BigFppfOver.topology B S hS).toSheafify _)]
     exact h1.symm.trans
       ((congrArg (fun φ => (BigFppfOver.topology B S hS).toSheafify _ ≫ φ) hl).trans
@@ -1215,7 +1208,7 @@ theorem isCompletionLift_of_completionOverFunctor_map_eq
   refine ⟨hc, fun W z hz => ?_⟩
   have hz' : HasImageIn B S hS Z (pointsMap B S hS Z (v ≫ g) ⁻¹' T) W.unop z :=
     hasImageIn_of_comp_eq (a := v) (b := 𝟙 Z) (g' := v ≫ g) (by simp) W z hz
-  have := congrArg (fun s => s.val.down)
+  have := congrArg (fun s => s.1.down)
     (congrFun (congrArg (fun φ => (φ.app W : _ → _)) key) ⟨ULift.up z, hz'⟩)
   exact this.symm
 
@@ -1234,7 +1227,7 @@ theorem completionSheafHomOfSubfunctor_app
       ((completionSheafIsoSubfunctor B S hS hY _).inv.app W x) = x :=
     congrFun (congrArg (fun φ => (φ.app W : _ → _))
       (completionSheafIsoSubfunctor B S hS hY (pointsMap B S hS Y g ⁻¹' T)).inv_hom_id) x
-  change (completionSheafIsoSubfunctor B S hS hX' _).inv.app W (α.app W
+  show (completionSheafIsoSubfunctor B S hS hX' _).inv.app W (α.app W
     ((completionSheafIsoSubfunctor B S hS hY _).hom.app W
       ((completionSheafIsoSubfunctor B S hS hY _).inv.app W x))) = _
   rw [hid]

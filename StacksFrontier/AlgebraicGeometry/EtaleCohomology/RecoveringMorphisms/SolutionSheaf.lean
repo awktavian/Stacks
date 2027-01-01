@@ -65,8 +65,8 @@ The fork is given in coordinates only: the product `(𝒪_S)^n`, the two maps
 `CategoryTheory.Limits.Fork` are **not** constructed here, so nothing here lets the
 `preservesFiniteLimits` field of a morphism of topoi act on `h_V`.  See the "What is missing"
 section of
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/RecoveringMorphisms/AffineCase.lean` for where
-that sits in the proof of Stacks 04I6.
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/RecoveringMorphisms/AffineCase.lean` for where that
+sits in the proof of Stacks 04I6.
 
 ## References
 
@@ -107,8 +107,8 @@ def homEquivOver (U V : SmallEtale B S hS) :
     (U ⟶ V) ≃ {p : (SmallEtale.toScheme B S hS).obj U ⟶ (SmallEtale.toScheme B S hS).obj V //
       p ≫ schemeStructureHom B S hS V = schemeStructureHom B S hS U} where
   toFun f := ⟨(SmallEtale.toScheme B S hS).map f, toScheme_map_comp_hom B S hS f⟩
-  invFun p := ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk p.val)
-    (by apply ObjectProperty.hom_ext; exact p.property))
+  invFun p := ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk p.1)
+    (by apply ObjectProperty.hom_ext; exact p.2))
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -116,7 +116,7 @@ def homEquivOver (U V : SmallEtale B S hS) :
 `AlgebraicGeometry.SmallEtale.toScheme`. -/
 @[simp]
 theorem homEquivOver_apply_coe {U V : SmallEtale B S hS} (f : U ⟶ V) :
-    (homEquivOver B S hS U V f).val = (SmallEtale.toScheme B S hS).map f :=
+    (homEquivOver B S hS U V f).1 = (SmallEtale.toScheme B S hS).map f :=
   rfl
 
 /-- The ring map on global functions induced by the structure morphism of a chart factors, along
@@ -159,10 +159,10 @@ because the coefficient maps are compatible
 (`AlgebraicGeometry.SmallEtale.appTop_schemeStructureHom_comp`). -/
 def solutionsMap {U V : SmallEtale B S hS} (f : V ⟶ U) :
     Solutions B S hS P U → Solutions B S hS P V :=
-  fun a => ⟨fun i => ((SmallEtale.toScheme B S hS).map f).appTop.hom (a.val i), by
+  fun a => ⟨fun i => ((SmallEtale.toScheme B S hS).map f).appTop.hom (a.1 i), by
     have h := MvPolynomial.isSolution_comp (P := P)
       (schemeStructureHom B S hS U).appTop.hom
-      ((SmallEtale.toScheme B S hS).map f).appTop.hom a.property
+      ((SmallEtale.toScheme B S hS).map f).appTop.hom a.2
     rwa [appTop_schemeStructureHom_comp B S hS f] at h⟩
 
 /-- The `i`-th coordinate of the image of a solution `a` under `solutionsMap f` is the image of the
@@ -170,8 +170,8 @@ def solutionsMap {U V : SmallEtale B S hS} (f : V ⟶ U) :
 @[simp]
 theorem solutionsMap_coe {U V : SmallEtale B S hS} (f : V ⟶ U)
     (a : Solutions B S hS P U) (i : Fin n) :
-    (solutionsMap B S hS P f a).val i =
-      ((SmallEtale.toScheme B S hS).map f).appTop.hom (a.val i) :=
+    (solutionsMap B S hS P f a).1 i =
+      ((SmallEtale.toScheme B S hS).map f).appTop.hom (a.1 i) :=
   rfl
 
 /-- **The presheaf of solutions of a system of polynomial equations on the small étale site.**
@@ -209,8 +209,8 @@ the image of the `i`-th coordinate of `a` under the ring map on global functions
 @[simp]
 theorem solutionPresheaf_map_coe {U V : (SmallEtale B S hS)ᵒᵖ} (f : U ⟶ V)
     (a : Solutions B S hS P U.unop) (i : Fin n) :
-    (((solutionPresheaf B S hS P).map f) a).val i =
-      ((SmallEtale.toScheme B S hS).map f.unop).appTop.hom (a.val i) :=
+    (((solutionPresheaf B S hS P).map f) a).1 i =
+      ((SmallEtale.toScheme B S hS).map f.unop).appTop.hom (a.1 i) :=
   rfl
 
 /-- The structure sheaf of the small étale site of `S` with its ring operations forgotten: the
@@ -227,14 +227,14 @@ be formed.  Naturality is `Stacks.EtaleCohomology.solutionsMap_coe`: a morphism 
 solution coordinatewise, which is exactly the assertion that each coordinate is natural. -/
 def solutionCoord (i : Fin n) :
     solutionPresheaf B S hS P ⟶ (structureTypeSheaf B S hS).obj where
-  app _ := TypeCat.ofHom fun a => a.val i
+  app U := TypeCat.ofHom fun a => a.1 i
   naturality _ _ _ := rfl
 
 /-- The component at `U` of `solutionCoord P i` sends a solution `a` to its `i`-th coordinate. -/
 @[simp]
 theorem solutionCoord_app_apply (i : Fin n) (U : (SmallEtale B S hS)ᵒᵖ)
     (a : Solutions B S hS P U.unop) :
-    (solutionCoord B S hS P i).app U a = a.val i :=
+    (solutionCoord B S hS P i).app U a = a.1 i :=
   rfl
 
 /-- **The coordinates of a solution solve the system.**  Together with
@@ -246,7 +246,7 @@ theorem isSolution_solutionCoord (U : (SmallEtale B S hS)ᵒᵖ)
     (a : Solutions B S hS P U.unop) :
     MvPolynomial.IsSolution P (schemeStructureHom B S hS U.unop).appTop.hom
       (fun i => (solutionCoord B S hS P i).app U a) :=
-  a.property
+  a.2
 
 end Presheaf
 

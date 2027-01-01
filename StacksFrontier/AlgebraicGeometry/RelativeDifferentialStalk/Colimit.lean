@@ -64,7 +64,7 @@ the index-raising lemmas instead.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
-open AlgebraicGeometry.SheafOfModules PresheafOfModules PresheafOfModulesOfCommRing
+open AlgebraicGeometry.SheafOfModules PresheafOfModules
 
 universe u
 
@@ -163,7 +163,7 @@ public theorem omegaColimStalkAddEquiv_smul (s : Stacks.KaehlerDifferential.Coli
           hjm y) :=
     (Stacks.KaehlerDifferential.Colimit.ofΩ_omegaTrans (trans O₁) (trans O₂) (isCompatible φ x) hjm
       y).symm
-  change omegaColimStalkAddEquiv φ x
+  show omegaColimStalkAddEquiv φ x
         ((Ring.DirectLimit.of _ _ i c : Stacks.KaehlerDifferential.Colimit.Sinf (trans O₂ (x := x)))
           •
           Stacks.KaehlerDifferential.Colimit.ofΩ (trans O₁) (trans O₂) (isCompatible φ x) j y) =

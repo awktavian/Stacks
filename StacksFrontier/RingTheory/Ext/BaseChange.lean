@@ -62,7 +62,12 @@ noncomputable def extFlatBaseChangeComparison {R R' : Type} [CommRing R] [CommRi
       ((ModuleCat.restrictScalars f).obj N') (zero_add i)).comp
     ((ModuleCat.restrictScalars f).mapExtAddHom ((ModuleCat.extendScalars f).obj M) N' i)
 
-add_to_sga "3 VIIB 3.3.3" "Clause" ModuleCat.preservesFiniteLimits_extendScalars_of_flat
+/-- **Extension of scalars along a flat ring map preserves finite limits.** -/
+@[sga "3 VIIB 3.3.3" "Clause"]
+theorem extendScalars_preservesFiniteLimits_of_flat {R R' : Type} [CommRing R] [CommRing R']
+    {f : R →+* R'} (hf : f.Flat) :
+    Limits.PreservesFiniteLimits (ModuleCat.extendScalars.{0,0,0} f) :=
+  ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
 
 /-- **`extendScalars f` preserves finite colimits**, being a left adjoint to
 `restrictScalars f`. -/
@@ -79,7 +84,7 @@ theorem extendScalars_additive_of_flat {R R' : Type} [CommRing R] [CommRing R']
     {f : R →+* R'} (hf : f.Flat) :
     (ModuleCat.extendScalars.{0,0,0} f).Additive := by
   have h1 : Limits.PreservesFiniteLimits (ModuleCat.extendScalars.{0,0,0} f) :=
-    ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
+    extendScalars_preservesFiniteLimits_of_flat hf
   have hbp : Limits.PreservesLimitsOfShape (Discrete Limits.WalkingPair)
       (ModuleCat.extendScalars.{0,0,0} f) := h1.preservesFiniteLimits _
   have h2 : Limits.PreservesColimitsOfSize.{0,0} (ModuleCat.extendScalars.{0,0,0} f) :=

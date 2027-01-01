@@ -41,6 +41,7 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] CategoryTheory.BasedCategory.ofFunctor
+attribute [local implicit_reducible] CategoryTheory.Functor.Elements
 attribute [local implicit_reducible] Deformation.Artin.baseOver
 attribute [local implicit_reducible] Deformation.Artin.truncationOver
 
@@ -54,9 +55,8 @@ public noncomputable def approximationLevelToOriginal
     (xR : Deformation.Artin.CompleteLocalObjects B S hS p)
     (ξ : Deformation.Artin.FormalObject B S hS p)
     (hξ : ξ = (Deformation.Artin.approximationFunctor B S hS p hp).obj xR)
-    {x : F} (r : xR.obj.obj ⟶ x) (n : ℕ) : ξ.level n ⟶ x := by
-  let restriction := Classical.choose (Deformation.Artin.approximationFunctorData B S hS p
-      hp).property
+    {x : F} (r : xR.obj.1 ⟶ x) (n : ℕ) : ξ.level n ⟶ x := by
+  let restriction := Classical.choose (Deformation.Artin.approximationFunctorData B S hS p hp).2
   exact eqToHom (congrArg (fun ζ : Deformation.Artin.FormalObject B S hS p => ζ.level n) hξ) ≫
     restriction xR n ≫ r
 
@@ -69,7 +69,7 @@ private theorem approximationLevelToOriginal_cartesian
     (xR : Deformation.Artin.CompleteLocalObjects B S hS p)
     (ξ : Deformation.Artin.FormalObject B S hS p)
     (hξ : ξ = (Deformation.Artin.approximationFunctor B S hS p hp).obj xR)
-    {x : F} (r : xR.obj.obj ⟶ x) (n : ℕ) :
+    {x : F} (r : xR.obj.1 ⟶ x) (n : ℕ) :
     p.IsCartesian (p.map (approximationLevelToOriginal B S hS p hp xR ξ hξ r n))
       (approximationLevelToOriginal B S hS p hp xR ξ hξ r n) := by
   let f := approximationLevelToOriginal B S hS p hp xR ξ hξ r n
@@ -85,13 +85,11 @@ public theorem approximationLevelToOriginal_transition
     (xR : Deformation.Artin.CompleteLocalObjects B S hS p)
     (ξ : Deformation.Artin.FormalObject B S hS p)
     (hξ : ξ = (Deformation.Artin.approximationFunctor B S hS p hp).obj xR)
-    {x : F} (r : xR.obj.obj ⟶ x) (n : ℕ) :
+    {x : F} (r : xR.obj.1 ⟶ x) (n : ℕ) :
     ξ.transition n ≫ approximationLevelToOriginal B S hS p hp xR ξ hξ r (n + 1) =
       approximationLevelToOriginal B S hS p hp xR ξ hξ r n := by
-  let restriction := Classical.choose (Deformation.Artin.approximationFunctorData B S hS p
-      hp).property
-  let hrest := Classical.choose_spec (Deformation.Artin.approximationFunctorData B S hS p
-      hp).property
+  let restriction := Classical.choose (Deformation.Artin.approximationFunctorData B S hS p hp).2
+  let hrest := Classical.choose_spec (Deformation.Artin.approximationFunctorData B S hS p hp).2
   let hbase := Classical.choose hrest
   have htrans := (Classical.choose_spec hrest).2.1 xR n
   cases hξ
@@ -124,7 +122,7 @@ public theorem approximation_base_eq
     ξ.base = Deformation.Artin.chosenBase B S hS p xR.obj :=
   (congrArg Deformation.Artin.FormalObject.base hξ).trans
     (Classical.choose (Classical.choose_spec
-      (Deformation.Artin.approximationFunctorData B S hS p hp).property) xR)
+      (Deformation.Artin.approximationFunctorData B S hS p hp).2) xR)
 
 /-- On underlying schemes the map out of level `n` is the `n`-th adic thickening
 inclusion followed by the map of the complete local object. -/
@@ -136,7 +134,7 @@ private theorem approximationLevelToOriginal_base
     (xR : Deformation.Artin.CompleteLocalObjects B S hS p)
     (ξ : Deformation.Artin.FormalObject B S hS p)
     (hξ : ξ = (Deformation.Artin.approximationFunctor B S hS p hp).obj xR)
-    {x : F} (r : xR.obj.obj ⟶ x) (n : ℕ) :
+    {x : F} (r : xR.obj.1 ⟶ x) (n : ℕ) :
     (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
       (eqToHom (ξ.level_eq n).symm ≫
         p.map (approximationLevelToOriginal B S hS p hp xR ξ hξ r n)) =
@@ -146,7 +144,7 @@ private theorem approximationLevelToOriginal_base
       (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
         (eqToHom (Deformation.Artin.chosenBase_eq B S hS p xR.obj).symm ≫ p.map r) := by
   have hb := (Classical.choose_spec (Classical.choose_spec
-    (Deformation.Artin.approximationFunctorData B S hS p hp).property)).2.2.2 xR n
+    (Deformation.Artin.approximationFunctorData B S hS p hp).2)).2.2.2 xR n
   cases hξ
   simp only [approximationLevelToOriginal, eqToHom_refl, Category.id_comp,
     Functor.map_comp]
@@ -166,7 +164,7 @@ public theorem approximationLevelToOriginal_schemeMap
     (xR : Deformation.Artin.CompleteLocalObjects B S hS p)
     (ξ : Deformation.Artin.FormalObject B S hS p)
     (hξ : ξ = (Deformation.Artin.approximationFunctor B S hS p hp).obj xR)
-    {x : F} (r : xR.obj.obj ⟶ x) (U : Over S)
+    {x : F} (r : xR.obj.1 ⟶ x) (U : Over S)
     (hx : (p ⋙ Over.post B.inclusion).obj x = U)
     (g : Spec (.of ξ.base.R) ⟶ U.left)
     (hrbase : HEq

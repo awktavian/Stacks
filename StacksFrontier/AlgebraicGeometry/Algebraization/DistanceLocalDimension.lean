@@ -56,17 +56,17 @@ private def closurePointOrderIso (Y : Scheme.{u}) (y : Y) :
   classical
   let e := irreducibleSetEquivPoints (α := Y)
   refine
-    { toFun := fun x => ⟨e.symm x.val, ?_⟩
-      invFun := fun C => ⟨e C.val, ?_⟩
-      left_inv := fun x => Subtype.ext (e.apply_symm_apply x.val)
-      right_inv := fun C => Subtype.ext (e.symm_apply_apply C.val)
+    { toFun := fun x => ⟨e.symm x.1, ?_⟩
+      invFun := fun C => ⟨e C.1, ?_⟩
+      left_inv := fun x => Subtype.ext (e.apply_symm_apply x.1)
+      right_inv := fun C => Subtype.ext (e.symm_apply_apply C.1)
       map_rel_iff' := ?_ }
-  · exact isClosed_closure.mem_iff_closure_subset.1 x.property
-  · have hm : e C.val ∈ (C.val : Set Y) :=
-      (C.val.isIrreducible.isGenericPoint_genericPoint C.val.isClosed).mem
-    exact C.property hm
+  · exact isClosed_closure.mem_iff_closure_subset.1 x.2
+  · have hm : e C.1 ∈ (C.1 : Set Y) :=
+      (C.1.isIrreducible.isGenericPoint_genericPoint C.1.isClosed).mem
+    exact C.2 hm
   · intro x x'
-    change e.symm x.val ≤ e.symm x'.val ↔ x.val ≤ x'.val
+    change e.symm x.1 ≤ e.symm x'.1 ↔ x.1 ≤ x'.1
     exact e.symm.map_rel_iff
 
 /-- **Stacks Project, Tag 0EIY.** The distance to `Z` is at most the local dimension of the
@@ -90,7 +90,7 @@ public theorem distanceFunction_le_closureLocalDimension
       V_next_le_W := fun i => Fin.elim0 i
       V_zero_subset := by
         intro x hx
-        exact (Z.isClosed'.mem_iff_closure_subset.1 hzZ) hx
+        exact (Z.2.mem_iff_closure_subset.1 hzZ) hx
       W_last_eq_closure := by
         simp [W] }
   have hcomponent : (connectedComponent y ∩ (Z : Set Y)).Nonempty :=
@@ -106,7 +106,7 @@ public theorem distanceFunction_le_closureLocalDimension
     _ ≤ IrreducibleClosedsCodim.topCodim V W := ENat.natCast_toNat_le_self _
     _ ≤ Order.coheight (⟨V, hVW⟩ : Set.Iic W) := topCodim_le_coheight_Iic V W hVW
     _ = Order.coheight (⟨z, hzy⟩ : (closure {y} : Set Y)) := by
-      change Order.coheight ((closurePointOrderIso Y y) ⟨z, hzy⟩) = _
+      show Order.coheight ((closurePointOrderIso Y y) ⟨z, hzy⟩) = _
       exact Order.coheight_orderIso (closurePointOrderIso Y y) ⟨z, hzy⟩
 
 end Stacks.Algebraization

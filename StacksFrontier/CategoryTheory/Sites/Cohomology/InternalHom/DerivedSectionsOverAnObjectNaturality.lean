@@ -102,6 +102,11 @@ namespace AlgebraicGeometry.RingedSite
 
 attribute [local instance] HasDerivedCategory.standard
 
+/- The abelian structure on sheaves of modules is Mathlib's `SheafOfModules.instAbelian`, the one
+the derived sections functors and their comparisons used here are stated with; the alternative
+instance of `SiteModules` would produce a different model of the derived category. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 variable (X : RingedSite.{u, u, u}) (U : X.C)
 
 /-! ### Stacks 08JA over an object, at a model, naturally in morphisms of complexes -/
@@ -313,16 +318,16 @@ variable [PreservesFiniteLimits
 complex in the second. -/
 def modelSectionsOverObjectEquiv (a : homModels X) :
     ((derivedSheafHomSectionsFunctor X U).obj (modelPair X a) : Type u) ≃+
-      (DerivedCategory.Q.obj (restrictComplex X a.1.val U) ⟶
-        DerivedCategory.Q.obj (restrictComplex X a.2.val U)) :=
-  haveI := a.2.property
-  derivedSheafHomSectionsEquivOfKFlat X U a.1.val a.2.val a.1.property
+      (DerivedCategory.Q.obj (restrictComplex X a.1.1 U) ⟶
+        DerivedCategory.Q.obj (restrictComplex X a.2.1 U)) :=
+  haveI := a.2.2
+  derivedSheafHomSectionsEquivOfKFlat X U a.1.1 a.2.1 a.1.2
 
 /-- **The identification at models is natural for morphisms of complexes.** This is
 `derivedSheafHomSectionsEquivOfKInjectiveHom_naturality` read at the bifunctor
 `derivedSheafHomSectionsFunctor`. -/
 theorem modelSectionsOverObjectEquiv_complexMap (a b : homModels X)
-    (k : b.1.val ⟶ a.1.val) (m : a.2.val ⟶ b.2.val)
+    (k : b.1.1 ⟶ a.1.1) (m : a.2.1 ⟶ b.2.1)
     (z : ((derivedSheafHomSectionsFunctor X U).obj (modelPair X a) : Type u)) :
     modelSectionsOverObjectEquiv X U b
         ((derivedSheafHomSectionsFunctor X U).map
@@ -331,12 +336,12 @@ theorem modelSectionsOverObjectEquiv_complexMap (a b : homModels X)
       restrictComplexDerivedMap X U (DerivedCategory.Q.map k) ≫
         modelSectionsOverObjectEquiv X U a z ≫
           restrictComplexDerivedMap X U (DerivedCategory.Q.map m) := by
-  have := a.2.property
-  have := b.2.property
-  have := isKInjective_sheafHomComplex_of_isKFlat X a.1.val a.2.val a.1.property
-  have := isKInjective_sheafHomComplex_of_isKFlat X b.1.val b.2.val b.1.property
+  have := a.2.2
+  have := b.2.2
+  have := isKInjective_sheafHomComplex_of_isKFlat X a.1.1 a.2.1 a.1.2
+  have := isKInjective_sheafHomComplex_of_isKFlat X b.1.1 b.2.1 b.1.2
   rw [restrictComplexDerivedMap_Q_map, restrictComplexDerivedMap_Q_map]
-  exact derivedSheafHomSectionsEquivOfKInjectiveHom_naturality X U a.1.val b.1.val a.2.val b.2.val
+  exact derivedSheafHomSectionsEquivOfKInjectiveHom_naturality X U a.1.1 b.1.1 a.2.1 b.2.1
     k m z
 
 /-- The cancellation of a fraction, stated about abstract morphisms of an abstract category.
@@ -360,8 +365,8 @@ private theorem eq_of_fraction {E : Type*} [Category E]
 fractions with a common apex model `c`. -/
 private theorem modelSectionsOverObjectEquiv_naturality_of_legs (a b c : homModels X)
     (φ : modelPair X a ⟶ modelPair X b)
-    (sA : c.1.val ⟶ b.1.val) (tA : c.1.val ⟶ a.1.val)
-    (sI : b.2.val ⟶ c.2.val) (tI : a.2.val ⟶ c.2.val)
+    (sA : c.1.1 ⟶ b.1.1) (tA : c.1.1 ⟶ a.1.1)
+    (sI : b.2.1 ⟶ c.2.1) (tI : a.2.1 ⟶ c.2.1)
     [IsIso (DerivedCategory.Q.map sA)] [IsIso (DerivedCategory.Q.map sI)]
     (h1 : DerivedCategory.Q.map sA ≫ φ.1.unop = DerivedCategory.Q.map tA)
     (h2 : φ.2 ≫ DerivedCategory.Q.map sI = DerivedCategory.Q.map tI)
@@ -552,18 +557,18 @@ degreewise restrictions. They are compared by
 `CategoryTheory.Functor.mapDerivedCategoryFactors`. -/
 theorem derivedSheafHomSectionsEquiv_eq_modelSectionsOverObjectEquiv (a : homModels X)
     (z : ((derivedSheafHomSectionsFunctor X U).obj (modelPair X a) : Type u)) :
-    derivedSheafHomSectionsEquiv X U (DerivedCategory.Q.obj a.1.val)
-          (DerivedCategory.Q.obj a.2.val) z =
+    derivedSheafHomSectionsEquiv X U (DerivedCategory.Q.obj a.1.1)
+          (DerivedCategory.Q.obj a.2.1) z =
       ((SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-        U).mapDerivedCategoryFactors.app a.1.val).hom ≫
+        U).mapDerivedCategoryFactors.app a.1.1).hom ≫
         modelSectionsOverObjectEquiv X U a z ≫
           ((SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-            U).mapDerivedCategoryFactors.app a.2.val).inv := by
+            U).mapDerivedCategoryFactors.app a.2.1).inv := by
   have hnat := modelSectionsOverObjectEquiv_naturality X U a
-    (chosenHomModel X (DerivedCategory.Q.obj a.1.val) (DerivedCategory.Q.obj a.2.val))
-    (chosenHomModelMap X (DerivedCategory.Q.obj a.1.val) (DerivedCategory.Q.obj a.2.val)) z
-  have hL := derivedSheafHomSectionsEquiv_apply X U (DerivedCategory.Q.obj a.1.val)
-    (DerivedCategory.Q.obj a.2.val) z
+    (chosenHomModel X (DerivedCategory.Q.obj a.1.1) (DerivedCategory.Q.obj a.2.1))
+    (chosenHomModelMap X (DerivedCategory.Q.obj a.1.1) (DerivedCategory.Q.obj a.2.1)) z
+  have hL := derivedSheafHomSectionsEquiv_apply X U (DerivedCategory.Q.obj a.1.1)
+    (DerivedCategory.Q.obj a.2.1) z
   rw [hL]
   conv_lhs => rw [hnat]
   dsimp only [restrictComplexDerivedMap, restrictModelIso, Iso.trans_hom, Iso.trans_inv,

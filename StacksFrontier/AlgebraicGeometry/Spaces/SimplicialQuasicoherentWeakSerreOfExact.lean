@@ -35,6 +35,9 @@ open CategoryTheory CategoryTheory.Limits Opposite Stacks.CategoryTheory.Hyperco
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace CategoryTheory.Adjunction
 
 /-- **The counit at the middle term of an extension.** Let `L ⊣ R` with `L` exact, and let

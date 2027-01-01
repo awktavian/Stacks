@@ -215,11 +215,11 @@ private lemma quotientMap_finiteType_iff_of_closure_eq
   have he (x : A ⧸ I) : e (algebraMap (A ⧸ I) (B ⧸ I.map φ) x) =
       algebraMap (A ⧸ I) (B ⧸ Ideal.closure (I.map φ)) x := by
     refine Quotient.inductionOn x fun a => ?_
-    change e (q₁ (Ideal.Quotient.mk I a)) = q₂ (Ideal.Quotient.mk I a)
+    show e (q₁ (Ideal.Quotient.mk I a)) = q₂ (Ideal.Quotient.mk I a)
     simp [e, q₁, q₂, Ideal.quotientMap_mk]
   let eAlg : (B ⧸ I.map φ) ≃ₐ[A ⧸ I] (B ⧸ Ideal.closure (I.map φ)) :=
     AlgEquiv.ofRingEquiv he
-  change Algebra.FiniteType (A ⧸ I) (B ⧸ I.map φ) ↔
+  show Algebra.FiniteType (A ⧸ I) (B ⧸ I.map φ) ↔
     Algebra.FiniteType (A ⧸ I) (B ⧸ Ideal.closure (I.map φ))
   exact ⟨fun h => h.equiv eAlg, fun h => h.equiv eAlg.symm⟩
 
@@ -292,7 +292,7 @@ private theorem restrictedPolynomialTopology_eq_adic
     TopologicalRing.restrictedPolynomialTopology R σ = J.adicTopology := by
   let P := MvPolynomial σ R
   let J := I.map (MvPolynomial.C : R →+* P)
-  change (TopologicalRing.restrictedPolynomialTopology R σ :
+  show (TopologicalRing.restrictedPolynomialTopology R σ :
       TopologicalSpace P) = (J.adicTopology : TopologicalSpace P)
   have hpowopen (n : ℕ) : IsOpen ((I ^ n : Ideal R) : Set R) := (isAdic_iff.mp hIadic).1 n
   have hmap (n : ℕ) : (I ^ n).map (MvPolynomial.C : R →+* P) = J ^ n := by
@@ -309,17 +309,17 @@ private theorem restrictedPolynomialTopology_eq_adic
   have hnhds : @nhds P t₁ 0 = @nhds P t₂ 0 := by
     let b : RingSubgroupsBasis
         (fun U : {U : Ideal R // IsOpen (U : Set R)} ↦
-          (U.val.map (MvPolynomial.C : R →+* P)).toAddSubgroup) := by
+          (U.1.map (MvPolynomial.C : R →+* P)).toAddSubgroup) := by
       apply RingSubgroupsBasis.of_comm
       · intro U V
-        exact ⟨⟨U.val ⊓ V.val, U.property.inter V.property⟩,
+        exact ⟨⟨U.1 ⊓ V.1, U.2.inter V.2⟩,
           le_inf (Ideal.map_mono inf_le_left) (Ideal.map_mono inf_le_right)⟩
       · intro U
         refine ⟨U, ?_⟩
         rintro _ ⟨x, hx, y, hy, rfl⟩
         exact Ideal.mul_mem_left _ _ hy
       · intro x U
-        exact ⟨U, fun y hy => (U.val.map (MvPolynomial.C : R →+* P)).mul_mem_left x hy⟩
+        exact ⟨U, fun y hy => (U.1.map (MvPolynomial.C : R →+* P)).mul_mem_left x hy⟩
     let : Nonempty {U : Ideal R // IsOpen (U : Set R)} := ⟨⟨⊤, isOpen_univ⟩⟩
     have hb := b.hasBasis_nhds_zero
     have hc := J.hasBasis_nhds_zero_adic
@@ -328,7 +328,7 @@ private theorem restrictedPolynomialTopology_eq_adic
     constructor
     · rintro ⟨U, -, hUs⟩
       obtain ⟨n, -, hn⟩ := hIadic.hasBasis_nhds_zero.mem_iff.mp
-        (U.property.mem_nhds U.val.zero_mem)
+        (U.2.mem_nhds U.1.zero_mem)
       refine ⟨n, trivial, ?_⟩
       exact Set.Subset.trans (by rw [← hmap n]; exact Ideal.map_mono hn) hUs
     · rintro ⟨n, -, hns⟩
@@ -529,18 +529,18 @@ private theorem polynomialCompletionPkgTopology_eq
     continuous_toFun := by
       apply continuous_pi
       intro n
-      change Continuous (fun x : Q₁ => eQ n (x n))
+      show Continuous (fun x : Q₁ => eQ n (x n))
       exact (continuous_of_discreteTopology).comp (continuous_apply n)
     continuous_invFun := by
       apply continuous_pi
       intro n
-      change Continuous (fun x : Q₂ => (eQ n).symm (x n))
+      show Continuous (fun x : Q₂ => (eQ n).symm (x n))
       exact (continuous_of_discreteTopology).comp (continuous_apply n) }
   have hval : @Topology.IsInducing C Q₁ tPkg Pi.topologicalSpace Subtype.val := ⟨rfl⟩
   let f : C → Q₂ := fun x n => AdicCompletion.evalₐ J n x
   have hf : (F ∘ (Subtype.val : C → Q₁)) = f := by
     funext x n
-    change eQ n (x.val n) = AdicCompletion.evalₐ J n x
+    show eQ n (x.val n) = AdicCompletion.evalₐ J n x
     rfl
   have hcomp : @Topology.IsInducing C Q₂ tPkg Pi.topologicalSpace
       (F ∘ (Subtype.val : C → Q₁)) := FH.isInducing.comp hval
@@ -582,7 +582,7 @@ private theorem transport_closed_quotient_presentation_forward
   let L : Ideal Y := Ideal.map E.toRingHom K
   have hLset : (L : Set Y) = H '' (K : Set X) := by
     ext y
-    change y ∈ Ideal.map E.toRingHom K ↔ y ∈ H '' (K : Set X)
+    show y ∈ Ideal.map E.toRingHom K ↔ y ∈ H '' (K : Set X)
     rw [Ideal.mem_map_iff_of_surjective E.toRingHom E.surjective]
     constructor
     · rintro ⟨x, hx, rfl⟩
@@ -596,7 +596,7 @@ private theorem transport_closed_quotient_presentation_forward
     Homeomorph.Quotient.congr H (fun x y => by
       rw [Submodule.quotientRel_def, Submodule.quotientRel_def]
       rw [hHE x, hHE y]
-      change x - y ∈ K ↔ E x - E y ∈ L
+      show x - y ∈ K ↔ E x - E y ∈ L
       rw [← map_sub, Ideal.mem_map_iff_of_surjective E.toRingHom E.surjective]
       constructor
       · exact fun hx => ⟨x - y, hx, rfl⟩
@@ -606,7 +606,7 @@ private theorem transport_closed_quotient_presentation_forward
   let q : (X ⧸ K) ≃+* (Y ⧸ L) := Ideal.quotientEquiv K L E rfl
   have hHq : Hq.toEquiv = q.toEquiv := by
     refine Equiv.ext fun x => Quotient.inductionOn x fun x => ?_
-    change Ideal.Quotient.mk L (H x) = Ideal.Quotient.mk L (E x)
+    show Ideal.Quotient.mk L (H x) = Ideal.Quotient.mk L (E x)
     exact congrArg (Ideal.Quotient.mk L) (hHE x)
   let e' : (Y ⧸ L) ≃+* B := q.symm.trans e
   have hqInv : (q.symm : Y ⧸ L → X ⧸ K) = Hq.symm := by
@@ -615,21 +615,21 @@ private theorem transport_closed_quotient_presentation_forward
   have hqFun : (q : X ⧸ K → Y ⧸ L) = Hq :=
     congrArg Equiv.toFun hHq.symm
   refine ⟨L, hL, e', ?_, ?_, ?_⟩
-  · change Continuous ((e : X ⧸ K → B) ∘ (q.symm : Y ⧸ L → X ⧸ K))
+  · show Continuous ((e : X ⧸ K → B) ∘ (q.symm : Y ⧸ L → X ⧸ K))
     rw [hqInv]
     exact he.comp Hq.symm.continuous
-  · change Continuous ((q : X ⧸ K → Y ⧸ L) ∘ (e.symm : B → X ⧸ K))
+  · show Continuous ((q : X ⧸ K → Y ⧸ L) ∘ (e.symm : B → X ⧸ K))
     rw [hqFun]
     exact Hq.continuous.comp hes
   · ext a
     have hfa : E.toRingHom (f a) = g a := RingHom.congr_fun hfg a
     have hqmk : q.symm (Ideal.Quotient.mk L (E.toRingHom (f a))) =
         Ideal.Quotient.mk K (f a) := by
-      change (K.quotientEquiv L E rfl).symm
+      show (K.quotientEquiv L E rfl).symm
         (Ideal.Quotient.mk L (E.toRingHom (f a))) = _
       rw [Ideal.quotientEquiv_symm_mk K L E rfl]
       simp
-    change e (q.symm (Ideal.Quotient.mk L (g a))) = φ a
+    show e (q.symm (Ideal.Quotient.mk L (g a))) = φ a
     rw [← hfa, hqmk]
     exact congrArg (fun k : A →+* B => k a) hcomp
 
@@ -691,9 +691,9 @@ private theorem restrictedPresentation_iff_completed_of_ideal
     let : UniformSpace C := pkg.uniformStruct
     let d := restrictedPolynomialCompletionData I hI.1 hIadic (Fin n)
     let E := d.1
-    let U := d.2.val.val
-    let hEU := d.2.val.property
-    let hpoly := d.2.property
+    let U := d.2.1.1
+    let hEU := d.2.1.2
+    let hpoly := d.2.2
     let H := uniformEquivHomeomorph U
       (RestrictedPowerSeries.polynomialCompletionLimitTopology I (Fin n))
       (polynomialCompletionPkgTopology_eq I (Fin n))
@@ -716,7 +716,7 @@ private theorem restrictedPresentation_iff_completed_of_ideal
   ega "I 10.13.4",
   ega "I 10.13.1" "affine case",
   ega "0 7.5.5" "(a) <=> (c)"]
-public theorem adicFiniteType_tfae (φ : A →+* B)
+public theorem adicFiniteType_tfae (φ : A →+* B) (hφ : Continuous φ)
     (hA : TopologicalRing.IsAdic A) (hB : TopologicalRing.IsAdic B)
     (hAfg : ∃ I : Ideal A, TopologicalRing.IsIdealOfDefinition I ∧ I.FG)
     (hBfg : ∃ J : Ideal B, TopologicalRing.IsIdealOfDefinition J ∧ J.FG) :
@@ -742,8 +742,8 @@ public theorem adicFiniteType_tfae (φ : A →+* B)
   have hBweak := weaklyAdmissible_of_isAdicRing hB
   have hAcount := countablyGenerated_nhds_of_isAdicRing hA
   have hANU := TopologicalRing.finiteType_tfae'
-    (B := A) (A := B) φ hAweak hBweak hAcount
-  tfae_have 1 ↔ 2 := and_congr (RingHom.isAdic_iff_isTaut φ hAfgadic) Iff.rfl
+    (B := A) (A := B) φ hφ hAweak hBweak hAcount
+  tfae_have 1 ↔ 2 := and_congr (RingHom.isAdic_iff_isTaut φ hφ hAfgadic) Iff.rfl
   tfae_have 2 ↔ 7 := hANU.out 3 4
   tfae_have 7 ↔ 8 :=
     restrictedPresentation_iff_completed_of_ideal φ IA hIA hIAadic hA
@@ -756,11 +756,11 @@ public theorem adicFiniteType_tfae (φ : A →+* B)
     exact (hANU.out 1 3).mp
       ((TopologicalRing.finiteTypeModuloEveryWeakIdeal_iff_exists_idealOfDefinition
         φ ⟨IA, hIA⟩).mpr
-        ⟨RingHom.isTaut_of_isAdic φ hadic, J, hJ,
+        ⟨RingHom.isTaut_of_isAdic φ hφ hadic, J, hJ,
           (quotientMap_finiteType_iff_of_closure_eq φ J hJclosure).mp hJft⟩)
   tfae_have 2 → 6 := by
     intro htautFT I hI
-    have hadic := (RingHom.isAdic_iff_isTaut φ hAfgadic).mpr htautFT.1
+    have hadic := (RingHom.isAdic_iff_isTaut φ hφ hAfgadic).mpr htautFT.1
     have hmap := mappedIdealOfDefinition_isAdic hA φ hadic I hI
     have hweak := (hANU.out 1 3).mpr htautFT
     refine ⟨hmap, isAdicComplete_of_isAdic_and_complete (I.map φ) hmap hB.2.2 hB.2.1, ?_⟩

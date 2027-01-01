@@ -105,7 +105,7 @@ theorem eq_top_of_disjoint_support_of_isFiniteType {Z : Scheme.{u}} [IsAffine Z]
     (hdisj : Disjoint (U : Set Z) (I.support : Set Z))
     (hU : ∀ W : Z.Opens, IsCompact (W : Set Z) → U ≤ W → W = ⊤) :
     I = ⊤ := by
-  have hopen : IsOpen ((I.support : Set Z)ᶜ) := I.support.isClosed'.isOpen_compl
+  have hopen : IsOpen ((I.support : Set Z)ᶜ) := I.support.2.isOpen_compl
   have hW := hU ⟨(I.support : Set Z)ᶜ, hopen⟩ (isCompact_compl_support_of_isFiniteType hI)
     fun x hx ↦ Set.disjoint_left.mp hdisj hx
   rw [← Scheme.IdealSheafData.support_eq_bot_iff]
@@ -131,7 +131,7 @@ theorem isFlatOver_of_affineChartFlatteningCentre_of_isAffine
   have hU' : ∀ W : (⊤ : S.Opens).toScheme.Opens, IsCompact (W : Set (⊤ : S.Opens).toScheme) →
       ((⊤ : S.Opens).ι ⁻¹ᵁ U) ≤ W → W = ⊤ := by
     intro W hWc hUW
-    have himg : IsOpen (h '' (W : Set (⊤ : S.Opens).toScheme)) := h.isOpenMap _ W.is_open'
+    have himg : IsOpen (h '' (W : Set (⊤ : S.Opens).toScheme)) := h.isOpenMap _ W.2
     have hcpt : IsCompact (h '' (W : Set (⊤ : S.Opens).toScheme)) := hWc.image h.continuous
     have hle : U ≤ (⟨_, himg⟩ : S.Opens) := by
       intro s hs
@@ -174,7 +174,7 @@ theorem eq_top_of_isCompact_of_compl_singleton_le {A : CommRingCat.{u}}
     (hW : ∀ p : PrimeSpectrum A, p ≠ z → p ∈ (W : Set (Spec A))) :
     W = ⊤ := by
   obtain ⟨J, hJfg, hJW⟩ :=
-    PrimeSpectrum.isCompact_isOpen_iff_ideal.mp ⟨hWc, W.is_open'⟩
+    PrimeSpectrum.isCompact_isOpen_iff_ideal.mp ⟨hWc, W.2⟩
   have hsub : PrimeSpectrum.zeroLocus (J : Set A) ⊆ {z} := by
     intro p hp
     by_contra hne
@@ -318,9 +318,9 @@ instance modu_isFiniteType : modu.{u}.IsFiniteType :=
 theorem clo_base_eq (z : Spec quotRing.{u}) : clo.{u}.base z = augPt.{u} := by
   refine PrimeSpectrum.ext ?_
   refine ((augIdeal_isMaximal.{u}).eq_of_le ?_ ?_).symm
-  · exact (clo.{u}.base z).isPrime.ne_top
+  · exact (clo.{u}.base z).2.ne_top
   · intro x hx
-    change (Ideal.Quotient.mk augIdeal.{u}) x ∈ z.asIdeal
+    show (Ideal.Quotient.mk augIdeal.{u}) x ∈ z.asIdeal
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr hx]
     exact Submodule.zero_mem _
 
@@ -328,7 +328,7 @@ theorem clo_base_eq (z : Spec quotRing.{u}) : clo.{u}.base z = augPt.{u} := by
 theorem isEmpty_clo_preimage (V : (Spec baseRing.{u}).Opens) (hV : V ≤ punctured.{u}) :
     IsEmpty ↥(clo.{u} ⁻¹ᵁ V) := by
   refine ⟨fun y ↦ ?_⟩
-  have h2 : clo.{u}.base y.val ∈ punctured.{u} := hV y.property
+  have h2 : clo.{u}.base y.1 ∈ punctured.{u} := hV y.2
   rw [clo_base_eq] at h2
   exact h2 rfl
 
@@ -349,7 +349,7 @@ theorem punctured_eq_top_of_isCompact (W : (Spec baseRing.{u}).Opens)
   refine eq_top_of_isCompact_of_compl_singleton_le augPt.{u} eq_top_of_fg_of_zeroLocus_subset
     W hWc fun p hp ↦ ?_
   have hmem : p ∈ punctured.{u} := by
-    change p ∈ ({augPt.{u}}ᶜ : Set (PrimeSpectrum P.{u}))
+    show p ∈ ({augPt.{u}}ᶜ : Set (PrimeSpectrum P.{u}))
     exact hp
   exact hW hmem
 

@@ -527,7 +527,8 @@ lemma freeRepresentableHom_app_apply_of {G : Cᵒᵖ ⥤ AddCommGrpCat.{u}} (W :
 /-- The augmentation sends every generator to the generator of `ℤ`. -/
 lemma freeAugmentation_apply_of (W : C) (Y : Cᵒᵖ) (g : Y.unop ⟶ W) :
     (AddCommGrpCat.free.map ((yonedaPointCocone W).ι.app Y)) (FreeAbelianGroup.of g) =
-      FreeAbelianGroup.of PUnit.unit :=
+      FreeAbelianGroup.of PUnit.unit := by
+  rw [AddCommGrpCat.free_map_coe, FreeAbelianGroup.map_of]
   rfl
 
 /-- **Any two morphisms `U_0 ⟶ W` restrict identically into a map killing the degree-one

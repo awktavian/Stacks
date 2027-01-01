@@ -88,7 +88,7 @@ private theorem genericPoints_subset_of_dense_open {T : Type*} [TopologicalSpace
   have hzZ : z ∈ Z := by
     rw [← closure_sUnion_irreducibleComponents_sdiff_singleton hfin Z hZ]
     exact subset_closure hzO
-  exact (specializes_iff_forall_open.mp (specializes_iff_mem_closure.mpr hzZ)) U U.is_open' hzU
+  exact (specializes_iff_forall_open.mp (specializes_iff_mem_closure.mpr hzZ)) U U.2 hzU
 
 /-- An isomorphism between dense opens restricts to an isomorphism over any open of the target
 contained in the target open whose preimage is contained in the source open. -/
@@ -103,14 +103,14 @@ private theorem isIso_morphismRestrict_of_isIso_resLE {X Y : Scheme.{u}} (f : X 
   refine (isIso_iff_isOpenImmersion_and_surjective _).mpr
     ⟨IsOpenImmersion.of_comp (f ∣_ W) (Y.homOfLE hWV), ⟨fun y ↦ ?_⟩⟩
   obtain ⟨x, hx⟩ := (ConcreteCategory.bijective_of_isIso (f.resLE V U hUV).base).2
-    ⟨y.val, hWV y.property⟩
-  have hxy : f x.val = y.val := by
+    ⟨y.1, hWV y.2⟩
+  have hxy : f x.1 = y.1 := by
     rw [← f.coe_resLE_apply hUV x]
     exact congrArg Subtype.val hx
-  refine ⟨⟨x.val, ?_⟩, ?_⟩
-  · change f x.val ∈ W
+  refine ⟨⟨x.1, ?_⟩, ?_⟩
+  · show f x.1 ∈ W
     rw [hxy]
-    exact y.property
+    exact y.2
   · exact Subtype.ext ((morphismRestrict_base_coe f W _).trans hxy)
 
 /-- **Stacks Project, Tag 0BAC**, as an isomorphism over a dense open of the target. A
@@ -123,7 +123,7 @@ theorem exists_dense_open_isIso_morphismRestrict_of_isClosedMap {X Y : Scheme.{u
     ∃ W : Y.Opens, Dense (W : Set Y) ∧ IsIso (f ∣_ W) := by
   obtain ⟨U, V, hUV, hU, hV, hiso⟩ := exists_dense_opens_isIso_resLE_of_isBirational f hf hfin
   let W : Y.Opens := ⟨(V : Set Y) ∩ (f '' (U : Set X)ᶜ)ᶜ,
-    V.is_open'.inter (hclosed _ U.is_open'.isClosed_compl).isOpen_compl⟩
+    V.2.inter (hclosed _ U.2.isClosed_compl).isOpen_compl⟩
   have hgenW : genericPoints Y ⊆ W := by
     intro y hy
     refine ⟨genericPoints_subset_of_dense_open (Set.toFinite _) V hV hy, ?_⟩

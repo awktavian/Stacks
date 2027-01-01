@@ -43,14 +43,14 @@ forgetful functor to sets (instance search reaches this only slowly through
 `AlgebraicGeometry.Space.smallEtaleRingedTopos`). -/
 theorem smallEtaleRingedTopos_hasSheafCompose_forget_ringCat (X : AlgebraicSpaces B S hS) :
     (smallEtaleRingedTopos B S hS X).J.HasSheafCompose (forget RingCat.{u}) :=
-  inferInstanceAs ((SmallEtale.topology B S hS X.obj).HasSheafCompose (forget RingCat.{u}))
+  inferInstanceAs ((SmallEtale.topology B S hS X.1).HasSheafCompose (forget RingCat.{u}))
 
 /-- The sheaves of commutative rings of the small étale ringed topos of an algebraic space are
 sheaves of rings (instance search reaches this only slowly through
 `AlgebraicGeometry.Space.smallEtaleRingedTopos`). -/
 theorem smallEtaleRingedTopos_hasSheafCompose_forget₂_commRingCat (X : AlgebraicSpaces B S hS) :
     (smallEtaleRingedTopos B S hS X).J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u}) :=
-  inferInstanceAs ((SmallEtale.topology B S hS X.obj).HasSheafCompose
+  inferInstanceAs ((SmallEtale.topology B S hS X.1).HasSheafCompose
     (forget₂ CommRingCat.{u} RingCat.{u}))
 
 -- Below priority 10000, the instance search for
@@ -64,7 +64,7 @@ the direct images of modules**, read through the identifications
 a morphism `k` equal to the composite. -/
 theorem pushforwardModulesCompAt_hom_app_comp_eqToHom {X₀ X₂ X₁ : AlgebraicSpaces B S hS}
     (a : X₀ ⟶ X₂) (b : X₂ ⟶ X₁) {k : X₀ ⟶ X₁} (e : a ≫ b = k)
-    (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
+    (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
     (pushforwardModulesCompAt B S hS a b).hom.app M ≫
         eqToHom (congrArg (fun x : X₀ ⟶ X₁ =>
           (smallEtaleRingedToposHom B S hS x).pushforwardModules.obj M) e) ≫
@@ -89,14 +89,13 @@ theorem pushforwardModulesCompAt_hom_app_comp_eqToHom {X₀ X₂ X₁ : Algebrai
   rw [h₁]
   exact (congrArg (_ ≫ ·) (Category.id_comp _)).trans
     ((Iso.hom_inv_id_assoc ((pushforwardModulesIsoModulePushforward B S hS b).app _) _).symm.trans
-      (congrArg (_ ≫ ·) (Iso.hom_inv_id_map_assoc
+      (congrArg (_ ≫ ·) (Iso.map_hom_inv_id_assoc
         ((pushforwardModulesIsoModulePushforward B S hS a).app M) _ _).symm))
 
 /-- **The map adjoint to `φ : f^*M ⟶ N`, on small étale ringed topoi, read through the
 identification of the two direct images**, is the map adjoint to `φ` for `f^* ⊣ f_*`. -/
 theorem unit_comp_map_comp_pushforwardModulesIsoModulePushforward {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶
-        Y) {M : Modules.{u, u} B S hS Y.obj Y.property} {N : Modules.{u, u} B S hS X.obj X.property}
+    (f : X ⟶ Y) {M : Modules.{u, u} B S hS Y.1 Y.2} {N : Modules.{u, u} B S hS X.1 X.2}
     (φ : (modulePullback B S hS f).obj M ⟶ N) :
     ((smallEtaleRingedToposHom B S hS f).pullbackAdjPushforwardModulesViaComparison.unit.app M ≫
       (smallEtaleRingedToposHom B S hS f).pushforwardModules.map φ) ≫
@@ -108,8 +107,8 @@ theorem unit_comp_map_comp_pushforwardModulesIsoModulePushforward {X Y : Algebra
 /-- The unit of the small étale ringed topoi followed by a direct image and by the
 identification of the two direct images, through the unit of `f^* ⊣ f_*`. -/
 theorem unit_comp_map_comp_pushforwardModulesIsoModulePushforward_assoc
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {M : Modules.{u, u} B S hS Y.obj Y.property}
-    {N : Modules.{u, u} B S hS X.obj X.property} {W : Modules.{u, u} B S hS Y.obj Y.property}
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {M : Modules.{u, u} B S hS Y.1 Y.2}
+    {N : Modules.{u, u} B S hS X.1 X.2} {W : Modules.{u, u} B S hS Y.1 Y.2}
     (φ : (modulePullback B S hS f).obj M ⟶ N) (ψ : (modulePushforward B S hS f).obj N ⟶ W) :
     (smallEtaleRingedToposHom B S hS f).pullbackAdjPushforwardModulesViaComparison.unit.app M ≫
       (smallEtaleRingedToposHom B S hS f).pushforwardModules.map φ ≫
@@ -124,7 +123,7 @@ the topos-side composite, read through the identification along `k`, in terms of
 `f^* ⊣ f_*`. -/
 theorem unit_comp_map_comp_pushforwardModulesCompAt_comp {X₀ X₂ X₁ : AlgebraicSpaces B S hS}
     (a : X₀ ⟶ X₂) (b : X₂ ⟶ X₁) {k : X₀ ⟶ X₁} (e : a ≫ b = k)
-    {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property} {F₀ : Modules.{u, u} B S hS X₀.obj X₀.property}
+    {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2} {F₀ : Modules.{u, u} B S hS X₀.1 X₀.2}
     (Y : (modulePullback B S hS b).obj F₁ ⟶
       (smallEtaleRingedToposHom B S hS a).pushforwardModules.obj F₀) :
     (smallEtaleRingedToposHom B S hS b).pullbackAdjPushforwardModulesViaComparison.unit.app F₁ ≫

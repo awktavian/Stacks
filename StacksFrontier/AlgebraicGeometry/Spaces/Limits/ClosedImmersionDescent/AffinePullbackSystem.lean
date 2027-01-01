@@ -72,20 +72,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullback_presheaf_affinePullbackSystem
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-/-- Discrete limits of presheaves of types (instance search times out without this shortcut). -/
-private instance (priority := high) hasLimitsOfShape_discrete_presheaf_affinePullbackSystem
-    {C : Type*} [Category C] {J : Type} :
-    HasLimitsOfShape (Discrete J) (C ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
 lemma exists_over_limit_of_affine
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {J : Type u} [Category.{u} J] [IsConnected J]
@@ -227,7 +213,7 @@ private lemma affinePullbackStage_transition
   let lift := Pi.isPullback.lift (Pj.p ≫ a) (yoneda.map Pj.q) hsq
   let g := yoneda.preimage lift
   refine ⟨g, ?_, ?_⟩
-  · change yoneda.map g ≫ Pi.p = Pj.p ≫ a
+  · show yoneda.map g ≫ Pi.p = Pj.p ≫ a
     rw [show yoneda.map g = lift from yoneda.map_preimage lift]
     exact Pi.isPullback.lift_fst _ _ _
   · rw [show yoneda.map g = lift from yoneda.map_preimage lift]
@@ -244,8 +230,8 @@ private lemma affinePullbackTail_isDirected
     {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (i₀ : I) :
   IsDirected (AffinePullbackTail I i₀) (· ≤ ·) := by
   refine ⟨fun a b => ?_⟩
-  obtain ⟨k, hak, hbk⟩ := IsDirected.directed (r := (· ≤ ·)) a.val b.val
-  exact ⟨⟨k, a.property.trans hak⟩, hak, hbk⟩
+  obtain ⟨k, hak, hbk⟩ := IsDirected.directed (r := (· ≤ ·)) a.1 b.1
+  exact ⟨⟨k, a.2.trans hak⟩, hak, hbk⟩
 
 attribute [local instance] affinePullbackTail_nonempty affinePullbackTail_isDirected
 
@@ -258,8 +244,8 @@ private noncomputable def affinePullbackStage
     (i₀ : I) (U₀ : BigFppfOver B S hS)
     (hU₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀))
     (p₀ : yoneda.obj U₀ ⟶ D.obj (op i₀)) (i : AffinePullbackTail I i₀) :
-    AffinePullbackStage B S hS D i₀ U₀ p₀ i.val i.property :=
-  chooseAffinePullbackStage B S hS D hAffine i₀ i.val i.property U₀ hU₀ p₀
+    AffinePullbackStage B S hS D i₀ U₀ p₀ i.1 i.2 :=
+  chooseAffinePullbackStage B S hS D hAffine i₀ i.1 i.2 U₀ hU₀ p₀
 
 private noncomputable def affinePullbackStageMap
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -268,13 +254,13 @@ private noncomputable def affinePullbackStageMap
     (i₀ : I) (U₀ : BigFppfOver B S hS)
     (p₀ : yoneda.obj U₀ ⟶ D.obj (op i₀))
     {i j : AffinePullbackTail I i₀} (g : op i ⟶ op j)
-    (Pi : AffinePullbackStage B S hS D i₀ U₀ p₀ j.val j.property)
-    (Pj : AffinePullbackStage B S hS D i₀ U₀ p₀ i.val i.property) :
+    (Pi : AffinePullbackStage B S hS D i₀ U₀ p₀ j.1 j.2)
+    (Pj : AffinePullbackStage B S hS D i₀ U₀ p₀ i.1 i.2) :
     (BigAffineFppf.inclusion B S hS).obj Pj.W ⟶
       (BigAffineFppf.inclusion B S hS).obj Pi.W := by
-  let hij : j.val ≤ i.val := leOfHom g.unop
+  let hij : j.1 ≤ i.1 := leOfHom g.unop
   exact Classical.choose (affinePullbackStage_transition B S hS D i₀ U₀ p₀
-    j.property i.property hij Pi Pj)
+    j.2 i.2 hij Pi Pj)
 
 private lemma affinePullbackStageMap_fst
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -283,12 +269,12 @@ private lemma affinePullbackStageMap_fst
     (i₀ : I) (U₀ : BigFppfOver B S hS)
     (p₀ : yoneda.obj U₀ ⟶ D.obj (op i₀))
     {i j : AffinePullbackTail I i₀} (g : op i ⟶ op j)
-    (Pi : AffinePullbackStage B S hS D i₀ U₀ p₀ j.val j.property)
-    (Pj : AffinePullbackStage B S hS D i₀ U₀ p₀ i.val i.property) :
+    (Pi : AffinePullbackStage B S hS D i₀ U₀ p₀ j.1 j.2)
+    (Pj : AffinePullbackStage B S hS D i₀ U₀ p₀ i.1 i.2) :
     yoneda.map (affinePullbackStageMap B S hS D i₀ U₀ p₀ g Pi Pj) ≫ Pi.p =
       Pj.p ≫ D.map (homOfLE (leOfHom g.unop)).op :=
   (Classical.choose_spec (affinePullbackStage_transition B S hS D i₀ U₀ p₀
-    j.property i.property (leOfHom g.unop) Pi Pj)).1
+    j.2 i.2 (leOfHom g.unop) Pi Pj)).1
 
 private lemma affinePullbackStageMap_snd
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -297,12 +283,12 @@ private lemma affinePullbackStageMap_snd
     (i₀ : I) (U₀ : BigFppfOver B S hS)
     (p₀ : yoneda.obj U₀ ⟶ D.obj (op i₀))
     {i j : AffinePullbackTail I i₀} (g : op i ⟶ op j)
-    (Pi : AffinePullbackStage B S hS D i₀ U₀ p₀ j.val j.property)
-    (Pj : AffinePullbackStage B S hS D i₀ U₀ p₀ i.val i.property) :
+    (Pi : AffinePullbackStage B S hS D i₀ U₀ p₀ j.1 j.2)
+    (Pj : AffinePullbackStage B S hS D i₀ U₀ p₀ i.1 i.2) :
     yoneda.map (affinePullbackStageMap B S hS D i₀ U₀ p₀ g Pi Pj) ≫ yoneda.map Pi.q =
       yoneda.map Pj.q :=
   (Classical.choose_spec (affinePullbackStage_transition B S hS D i₀ U₀ p₀
-    j.property i.property (leOfHom g.unop) Pi Pj)).2
+    j.2 i.2 (leOfHom g.unop) Pi Pj)).2
 
 private lemma affinePullbackStageMap_compatibility
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -311,11 +297,11 @@ private lemma affinePullbackStageMap_compatibility
     (i₀ : I) (U₀ : BigFppfOver B S hS)
     (p₀ : yoneda.obj U₀ ⟶ D.obj (op i₀))
     {i j : AffinePullbackTail I i₀} (g : op i ⟶ op j) :
-    (pullback.fst (D.map (homOfLE i.property).op) p₀ ≫
-        D.map (homOfLE (leOfHom g.unop)).op) ≫ D.map (homOfLE j.property).op =
-      pullback.snd (D.map (homOfLE i.property).op) p₀ ≫ p₀ := by
+    (pullback.fst (D.map (homOfLE i.2).op) p₀ ≫
+        D.map (homOfLE (leOfHom g.unop)).op) ≫ D.map (homOfLE j.2).op =
+      pullback.snd (D.map (homOfLE i.2).op) p₀ ≫ p₀ := by
   rw [Category.assoc]
-  exact (congrArg _ (map_homOfLE_op_comp D j.property (leOfHom g.unop) i.property).symm).trans
+  exact (congrArg _ (map_homOfLE_op_comp D j.2 (leOfHom g.unop) i.2).symm).trans
     pullback.condition
 
 private lemma affinePullbackStageIso_naturality
@@ -325,15 +311,15 @@ private lemma affinePullbackStageIso_naturality
     (i₀ : I) (U₀ : BigFppfOver B S hS)
     (p₀ : yoneda.obj U₀ ⟶ D.obj (op i₀))
     {i j : AffinePullbackTail I i₀} (g : op i ⟶ op j)
-    (Pi : AffinePullbackStage B S hS D i₀ U₀ p₀ j.val j.property)
-    (Pj : AffinePullbackStage B S hS D i₀ U₀ p₀ i.val i.property) :
+    (Pi : AffinePullbackStage B S hS D i₀ U₀ p₀ j.1 j.2)
+    (Pj : AffinePullbackStage B S hS D i₀ U₀ p₀ i.1 i.2) :
     yoneda.map (affinePullbackStageMap B S hS D i₀ U₀ p₀ g Pi Pj) ≫
-        (affinePullbackStageIso B S hS D i₀ U₀ p₀ j.property Pi).hom =
-      (affinePullbackStageIso B S hS D i₀ U₀ p₀ i.property Pj).hom ≫
+        (affinePullbackStageIso B S hS D i₀ U₀ p₀ j.2 Pi).hom =
+      (affinePullbackStageIso B S hS D i₀ U₀ p₀ i.2 Pj).hom ≫
         pullback.lift
-          (pullback.fst (D.map (homOfLE i.property).op) p₀ ≫
+          (pullback.fst (D.map (homOfLE i.2).op) p₀ ≫
             D.map (homOfLE (leOfHom g.unop)).op)
-          (pullback.snd (D.map (homOfLE i.property).op) p₀)
+          (pullback.snd (D.map (homOfLE i.2).op) p₀)
           (affinePullbackStageMap_compatibility B S hS D i₀ U₀ p₀ g) := by
   apply pullback.hom_ext
   · rw [Category.assoc, affinePullbackStageIso_hom_fst,
@@ -349,7 +335,7 @@ private abbrev AffinePullbackTailOver
 private noncomputable def affinePullbackTailToOver
     {I : Type u} [Preorder I] (i₀ : I) :
     AffinePullbackTailOver I i₀ ⥤ Over (op i₀) where
-  obj i := Over.mk (homOfLE i.unop.property).op
+  obj i := Over.mk (homOfLE i.unop.2).op
   map {i j} g := Over.homMk (homOfLE (leOfHom g.unop)).op
   map_id := by
     intro i
@@ -490,7 +476,7 @@ private noncomputable def affinePullbackChosenPresheafDiagramIsoCanonical
     affinePullbackChosenPresheafDiagram B S hS D hAffine i₀ U₀ hU₀ p₀ ≅
       affinePullbackCanonicalDiagram B S hS D i₀ U₀ p₀ := by
   refine NatIso.ofComponents (fun i => ?_) ?_
-  · exact affinePullbackStageIso B S hS D i₀ U₀ p₀ i.unop.property
+  · exact affinePullbackStageIso B S hS D i₀ U₀ p₀ i.unop.2
       (affinePullbackStage B S hS D hAffine i₀ U₀ hU₀ p₀ i.unop)
   · intro i j g
     exact affinePullbackStageIso_naturality B S hS D i₀ U₀ p₀ g
@@ -521,7 +507,7 @@ private lemma affinePullbackSchemeDiagram_obj_isAffine
     (p₀ : yoneda.obj U₀ ⟶ D.obj (op i₀))
     (i : (AffinePullbackTail I i₀)ᵒᵖ) :
     IsAffine ((affinePullbackSchemeDiagram B S hS D hAffine i₀ U₀ hU₀ p₀).obj i) := by
-  change IsAffine ((BigFppfOver.toScheme B S hS).obj
+  show IsAffine ((BigFppfOver.toScheme B S hS).obj
     ((BigAffineFppf.inclusion B S hS).obj
       (affinePullbackStage B S hS D hAffine i₀ U₀ hU₀ p₀ i.unop).W))
   exact BigAffineFppf.isAffine_toScheme_obj B S hS
@@ -634,11 +620,7 @@ private lemma eventually_isClosedImmersion_of_affine_atlas
   let shA : Jᵒᵖ ⥤ Sheaf (BigFppfOver.topology B S hS) (Type u) := {
     obj j := ⟨yoneda.obj (A.obj j),
       (isAlgebraicSpace_yoneda B S hS (A.obj j)).isSheaf⟩
-    map g := ObjectProperty.homMk (yoneda.map (A.map g))
-    map_id j := Sheaf.hom_ext <|
-      (congrArg yoneda.map (A.map_id j)).trans (yoneda.map_id _)
-    map_comp g g' := Sheaf.hom_ext <|
-      (congrArg yoneda.map (A.map_comp g g')).trans (yoneda.map_comp _ _) }
+    map g := ⟨yoneda.map (A.map g)⟩ }
   have hps : Presheaf.IsSheaf _ pc.pt := Sheaf.isSheaf_of_isLimit shA pc hpc
   have hls : Presheaf.IsSheaf _ (R.obj lc.pt) :=
     (Presheaf.isSheaf_of_iso_iff e).mpr hps
@@ -692,17 +674,17 @@ private lemma eventually_isClosedImmersion_of_affine_atlas
         simp only [Category.assoc]
       _ = eV.hom ≫ d ≫ pc.π.app j := hv'.symm
   have hpcP (j : Jᵒᵖ) : pc.π.app j ≫ (P j.unop).p =
-      pullback.fst (limit.π D (op i₀)) p₀ ≫ limit.π D (op j.unop.val) := by
+      pullback.fst (limit.π D (op i₀)) p₀ ≫ limit.π D (op j.unop.1) := by
     have h2 : (P j.unop).isPullback.isoPullback.inv ≫ (P j.unop).p =
-        pullback.fst (D.map (homOfLE j.unop.property).op) p₀ := IsPullback.isoPullback_inv_fst _
+        pullback.fst (D.map (homOfLE j.unop.2).op) p₀ := IsPullback.isoPullback_inv_fst _
     exact (congrArg (fun x => cc.π.app j ≫ x) h2).trans (pullback.lift_fst _ _ _)
   have hpcQ (j : Jᵒᵖ) : pc.π.app j ≫ yoneda.map (P j.unop).q =
       pullback.snd (limit.π D (op i₀)) p₀ := by
     have h2 : (P j.unop).isPullback.isoPullback.inv ≫ yoneda.map (P j.unop).q =
-        pullback.snd (D.map (homOfLE j.unop.property).op) p₀ := IsPullback.isoPullback_inv_snd _
+        pullback.snd (D.map (homOfLE j.unop.2).op) p₀ := IsPullback.isoPullback_inv_snd _
     exact (congrArg (fun x => cc.π.app j ≫ x) h2).trans (pullback.lift_snd _ _ _)
   have hkP (j : Jᵒᵖ) : yoneda.map (k j) ≫ (P j.unop).p =
-      eV.hom ≫ a ≫ f ≫ limit.π D (op j.unop.val) := by
+      eV.hom ≫ a ≫ f ≫ limit.π D (op j.unop.1) := by
     rw [hk]
     refine (Category.assoc _ _ _).trans <|
       (congrArg _ ((Category.assoc _ _ _).trans (congrArg _ (hpcP j)))).trans ?_
@@ -725,7 +707,7 @@ private lemma eventually_isClosedImmersion_of_affine_atlas
   let sc := (Over.forget S).mapCone lc
   have hsc : IsLimit sc := isLimitOfPreserves (Over.forget S) hlc
   let τ : A ⋙ T ⟶ (Functor.const Jᵒᵖ).obj (T.obj (A.obj (op j₀))) := {
-    app j := (A ⋙ T).map (homOfLE (show j₀ ≤ j.unop from j.unop.property)).op
+    app j := (A ⋙ T).map (homOfLE (show j₀ ≤ j.unop from j.unop.2)).op
     naturality := by
       intro j l g
       dsimp
@@ -733,7 +715,7 @@ private lemma eventually_isClosedImmersion_of_affine_atlas
       congr 2 }
   have hτ : sc.π ≫ τ = (Functor.const Jᵒᵖ).map (sc.π.app (op j₀)) := by
     ext j
-    exact sc.w (homOfLE (show j₀ ≤ j.unop from j.unop.property)).op
+    exact sc.w (homOfLE (show j₀ ≤ j.unop from j.unop.2)).op
   have hks (j : Jᵒᵖ) : T.map (k j) = v.left ≫ sc.π.app j :=
     congrArg (fun z => z.left) (F.map_preimage (v ≫ lc.π.app j))
   let vl : T.obj V ⟶ sc.pt := v.left
@@ -755,8 +737,8 @@ private lemma eventually_isClosedImmersion_of_affine_atlas
     _root_.AlgebraicGeometry.EventualLimit.eventually_isClosedImmersion_comp_π_app
       (A ⋙ T) τ sc hsc s₀ vl hτ
   obtain ⟨j, hj⟩ := eventually_atTop.1 hEventually
-  refine eventually_atTop.2 ⟨j.val, fun i hi => ?_⟩
-  let l : J := ⟨i, j.property.trans hi⟩
+  refine eventually_atTop.2 ⟨j.1, fun i hi => ?_⟩
+  let l : J := ⟨i, j.2.trans hi⟩
   have : _root_.AlgebraicGeometry.IsClosedImmersion (T.map (k (op l))) := by
     rw [hks]
     exact hj l hi
@@ -768,7 +750,7 @@ private lemma eventually_isClosedImmersion_of_affine_atlas
         _root_.AlgebraicGeometry.IsClosedImmersion.isStableUnderBaseChange.of_isPullback
           (h.map T) hf }
     apply MorphismProperty.relative_map
-    change _root_.AlgebraicGeometry.IsClosedImmersion (T.map (k (op l)))
+    show _root_.AlgebraicGeometry.IsClosedImmersion (T.map (k (op l)))
     infer_instance
   have hOuter : IsPullback (eV.hom ≫ b) (eV.hom ≫ a) p₀
       (f ≫ limit.π D (op i₀)) :=
@@ -777,7 +759,7 @@ private lemma eventually_isClosedImmersion_of_affine_atlas
       (by simp [b]) (by simp [a]) (by simp) (by simp)
   have hOuter' : IsPullback (yoneda.map (k (op l)) ≫ yoneda.map (P l).q)
       (eV.hom ≫ a) p₀
-      ((f ≫ limit.π D (op i)) ≫ D.map (homOfLE l.property).op) := by
+      ((f ≫ limit.π D (op i)) ≫ D.map (homOfLE l.2).op) := by
     rw [hkQ]
     simpa only [Category.assoc, limit.w] using hOuter
   have hSquare := hOuter'.of_right (hkP (op l)) (P l).isPullback.flip
@@ -790,7 +772,7 @@ private lemma eventually_isClosedImmersion_of_affine_atlas
   refine ⟨A.obj (op l), (P l).p, hpS', hPE (op l), ?_⟩
   have heq : hSquare.flip.isoPullback.inv ≫ yoneda.map (k (op l)) =
       pullback.snd (f ≫ limit.π D (op i)) (P l).p := IsPullback.isoPullback_inv_snd _
-  change C (pullback.snd (f ≫ limit.π D (op i)) (P l).p)
+  show C (pullback.snd (f ≫ limit.π D (op i)) (P l).p)
   rw [← heq]
   exact MorphismProperty.RespectsIso.precomp C hSquare.flip.isoPullback.inv
     (yoneda.map (k (op l))) hKC

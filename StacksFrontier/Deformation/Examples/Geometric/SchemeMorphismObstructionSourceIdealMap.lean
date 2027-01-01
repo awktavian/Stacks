@@ -61,25 +61,25 @@ def sourceIdealTheta :
 induced by a section `incl q` of the ideal of `Y` in `Y'` goes to the image of `q` under
 `𝒪_Y ⊗_k M ⟶ f_*(𝒪_X ⊗_k M)`. -/
 def schemeMorphismSourceIdeal :
-    IdealRestriction.{u, u, u, u} (Scheme.liftSourceReduction yε.val.specialMap f)
+    IdealRestriction.{u, u, u, u} (Scheme.liftSourceReduction yε.1.specialMap f)
       (schemeMorphismPushCoefficients f pY M) :=
   sourceIdealRestrictionOf f pY yε (sourceIdealTheta f pY M)
 
 /-- **The generators `ũ(m)` of the ideal of the source thickening**: the global section of
 `f⁻¹𝒪_{Y'}` induced by the image in `Γ(Y', 𝒪_{Y'})` of the function `(0, m)` of `Spec k[M]`. -/
-def sourceIdealGenerator (m : M) : (Scheme.liftSource yε.val.specialMap f).obj.obj (op ⊤) :=
-  ambientSection (f ≫ yε.val.specialMap).toLRSHom.toShHom.hom.base yε.val.scheme.sheaf
+def sourceIdealGenerator (m : M) : (Scheme.liftSource yε.1.specialMap f).obj.obj (op ⊤) :=
+  ambientSection (f ≫ yε.1.specialMap).toLRSHom.toShHom.hom.base yε.1.scheme.sheaf
     (U := ⊤) (fun _ _ => trivial)
-    (((yε.val.rebase yε.property).toBase.appTop).hom (squareZeroSpecFunction (Λ := Λ) M m))
+    (((yε.1.rebase yε.2).toBase.appTop).hom (squareZeroSpecFunction (Λ := Λ) M m))
 
 /-- The section `ũ(m)` is the image of the global function `(0, m)` of `Y'` under the unit of the
 pullback–pushforward adjunction along `f ≫ j`. -/
 theorem sourceIdealGenerator_eq_unit (m : M) :
     sourceIdealGenerator f pY yε m =
       (((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
-          (f ≫ yε.val.specialMap).toLRSHom.toShHom.hom.base).unit.app
-            yε.val.scheme.toRingedSpace.sheaf).hom.app (op ⊤)).hom
-        ((yε.val.rebase yε.property).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m)) :=
+          (f ≫ yε.1.specialMap).toLRSHom.toShHom.hom.base).unit.app
+            yε.1.scheme.toRingedSpace.sheaf).hom.app (op ⊤)).hom
+        ((yε.1.rebase yε.2).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m)) :=
   ConcreteCategory.congr_hom (ambientSection_eq_unit _ _ ⊤) _
 
 /-! ### The canonical map on the generators -/
@@ -121,45 +121,45 @@ theorem incl_sourceIdealBaseSection (m : M) :
 /-- The pullback of the function `(0, m)` along the structure morphism of the rebased deformation
 agrees with its pullback along the morphism `f'` of the solution attached to `Y'`. -/
 theorem rebase_toBase_appTop (m : M) :
-    (yε.val.rebase yε.property).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m) =
+    (yε.1.rebase yε.2).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m) =
       ((sourceSolution pY yε).f'.hom.c.app (op ⊤)).hom (squareZeroSpecFunction (Λ := Λ) M m) := by
   rfl
 
 /-- The pullback of the function `(0, m)` to `Y'` is the image of `sourceIdealBaseSection m`. -/
 private theorem rebase_toBase_appTop_eq_incl (m : M) :
-    (yε.val.rebase yε.property).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m) =
+    (yε.1.rebase yε.2).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m) =
       (sourceSolution pY yε).incl (sourceIdealBaseSection pY yε m) :=
   (rebase_toBase_appTop pY yε m).trans (incl_sourceIdealBaseSection pY yε m).symm
 
 /-- The pullback to `Y'` of the function `(0, m)` of `Spec k[M]` restricts to zero on the special
 fibre `Y`. -/
 theorem specialMap_c_rebase_toBase_appTop (m : M) :
-    (yε.val.specialMap.toLRSHom.toShHom.hom.c.app (op ⊤)).hom
-      ((yε.val.rebase yε.property).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m)) = 0 :=
+    (yε.1.specialMap.toLRSHom.toShHom.hom.c.app (op ⊤)).hom
+      ((yε.1.rebase yε.2).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m)) = 0 :=
   (congrArg _ (rebase_toBase_appTop_eq_incl pY yε m)).trans
     ((sourceSolution pY yε).reduction_incl _)
 
 /-- **The generators `ũ(m)` lie in the ideal of the source thickening.** -/
 theorem sourceIdealGenerator_mem (m : M) :
     sourceIdealGenerator f pY yε m ∈
-      kernelIdeal (Scheme.liftSourceReduction yε.val.specialMap f).hom (op ⊤) := by
-  change ((Scheme.liftSourceReduction yε.val.specialMap f).hom.app (op ⊤)).hom
+      kernelIdeal (Scheme.liftSourceReduction yε.1.specialMap f).hom (op ⊤) := by
+  show ((Scheme.liftSourceReduction yε.1.specialMap f).hom.app (op ⊤)).hom
     (sourceIdealGenerator f pY yε m) = 0
-  refine (Scheme.liftSourceReduction_ambientSection yε.val.specialMap f
+  refine (Scheme.liftSourceReduction_ambientSection yε.1.specialMap f
     (W := ⊤) (V := ⊤) _ _).trans ?_
   rw [specialMap_c_rebase_toBase_appTop pY yε m]
   exact map_zero (ambientSection f.toLRSHom.toShHom.hom.base Y.sheaf
-    (U := (Opens.map yε.val.specialMap.toLRSHom.toShHom.hom.base).obj ⊤) (V := ⊤)
+    (U := (Opens.map yε.1.specialMap.toLRSHom.toShHom.hom.base).obj ⊤) (V := ⊤)
     (fun _ _ => trivial)).hom
 
 /-- The section `ũ(m)` is induced by the image of `sourceIdealBaseSection m` in
 `Γ(Y', 𝒪_{Y'})`. -/
 theorem sourceIdealGenerator_eq (m : M) :
     sourceIdealGenerator f pY yε m =
-      ambientSection (f ≫ yε.val.specialMap).toLRSHom.toShHom.hom.base yε.val.scheme.sheaf
+      ambientSection (f ≫ yε.1.specialMap).toLRSHom.toShHom.hom.base yε.1.scheme.sheaf
         (U := ⊤) (V := ⊤) (fun _ _ => trivial)
         ((sourceSolution pY yε).incl (sourceIdealBaseSection pY yε m)) :=
-  congrArg (ambientSection (f ≫ yε.val.specialMap).toLRSHom.toShHom.hom.base yε.val.scheme.sheaf
+  congrArg (ambientSection (f ≫ yε.1.specialMap).toLRSHom.toShHom.hom.base yε.1.scheme.sheaf
       (U := ⊤) (V := ⊤) (fun _ _ => trivial)).hom
     (rebase_toBase_appTop_eq_incl pY yε m)
 
@@ -203,7 +203,7 @@ theorem schemeMorphismSourceIdeal_app_generator (m : M) :
       coefficientSheafSection (f ≫ pY) M m :=
     (congrArg ((coefficientTransfer f pY M).val.app _).hom e₂).trans e₃
   have e₆ := ((congrArg ((sourceIdealTheta f pY M).val.app
-    (op ((Opens.map yε.val.specialMap.toLRSHom.toShHom.hom.base).obj ⊤))).hom e₁).trans e₄).trans
+    (op ((Opens.map yε.1.specialMap.toLRSHom.toShHom.hom.base).obj ⊤))).hom e₁).trans e₄).trans
     (congrArg _ e₅)
   exact ((congrArg ((schemeMorphismCoefficientSheaf f pY M).val.map _).hom e₆).trans
     ((map_map_eq_map (schemeMorphismCoefficientSheaf f pY M) _ _ (𝟙 _) _).trans

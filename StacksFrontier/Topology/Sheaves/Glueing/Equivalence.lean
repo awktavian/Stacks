@@ -83,15 +83,15 @@ instance : Category.{u} (GlueData X U) where
 The comparison isomorphisms of the resulting glueing datum are the identity. -/
 def glueDataFunctor (U : ι → Opens X) : X.Sheaf (Type u) ⥤ GlueData X U where
   obj F :=
-    { sheaf := fun i => TopCat.Presheaf.toLocalPresheaf F.obj (U i)
-      isSheaf := fun i => TopCat.Presheaf.isSheaf_toLocalPresheaf F.property (U i)
+    { sheaf := fun i => TopCat.Presheaf.toLocalPresheaf F.1 (U i)
+      isSheaf := fun i => TopCat.Presheaf.isSheaf_toLocalPresheaf F.2 (U i)
       trans := fun _ _ _ _ _ => Equiv.refl _
       trans_map := by intros; rfl
       trans_trans := by intros; rfl }
   map ψ :=
     { hom := fun _ =>
-        { app := fun V _ s => ψ.hom.app (op V) s
-          naturality := fun hWV s => NatTrans.naturality_apply ψ.hom (homOfLE hWV).op s }
+        { app := fun V _ s => ψ.1.app (op V) s
+          naturality := fun hWV s => NatTrans.naturality_apply ψ.1 (homOfLE hWV).op s }
       trans_app := by intros; rfl }
   map_id _ := GlueData.Hom.ext (funext fun _ => LocalPresheaf.Hom.ext rfl)
   map_comp _ _ := GlueData.Hom.ext (funext fun _ => LocalPresheaf.Hom.ext rfl)

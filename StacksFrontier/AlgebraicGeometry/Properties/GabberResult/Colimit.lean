@@ -99,9 +99,9 @@ assertion of Tag 077N, and the second is what the closure construction
 `Stacks.AlgebraicGeometry.GabberColimit.exists_bounded_compatible_family` is for. -/
 def isColimit_cocone_of_exists_mem (F : X.Modules) (κ : Cardinal.{u})
     [IsFiltered (CardinalGeneratedQuasicoherentSubobject F κ)]
-    (hgen : ∀ (U : X.affineOpens) (s : Γ(F, U.val)),
+    (hgen : ∀ (U : X.affineOpens) (s : Γ(F, U.1)),
       ∃ G : CardinalGeneratedQuasicoherentSubobject F κ,
-        s ∈ Set.range (G.obj.arrow.app U.val)) :
+        s ∈ Set.range (G.obj.arrow.app U.1)) :
     IsColimit (cardinalGeneratedQuasicoherentSubobjectCocone F κ) := by
   classical
   have hcol : HasColimitsOfShape (CardinalGeneratedQuasicoherentSubobject F κ) X.Modules :=

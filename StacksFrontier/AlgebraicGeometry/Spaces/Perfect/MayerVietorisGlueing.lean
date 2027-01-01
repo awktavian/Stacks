@@ -131,9 +131,6 @@ So no attribute is placed for the first assertion.
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -266,8 +263,8 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- Restriction of modules from the ambient space of an elementary distinguished square to its
 open subspace. -/
@@ -336,14 +333,14 @@ def edsDerivedRestrictCompEtale :
       (edsRestrictSnd B S hS hsq)).symm ≪≫
     asIso (NatTrans.mapDerivedCategory (edsRestrictCompEtale B S hS hsq).hom)
 
-variable [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
+variable [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
   [shriekU.Additive] [PreservesFiniteLimits shriekU] [PreservesFiniteColimits shriekU]
   [shriekV.Additive] [PreservesFiniteLimits shriekV] [PreservesFiniteColimits shriekV]
   [shriekP.Additive] [PreservesFiniteLimits shriekP] [PreservesFiniteColimits shriekP]
@@ -375,7 +372,7 @@ theorem exists_hom_of_glueData
     (adjU : shriekU ⊣ edsRestrictOpen B S hS hsq)
     (adjV : shriekV ⊣ edsRestrictEtale B S hS hsq)
     (adjP : shriekP ⊣ edsRestrictInter B S hS hsq)
-    (F E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (F E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (δ : F ⟶ (shriekP.mapDerivedCategory.obj
       ((edsRestrictInter B S hS hsq).mapDerivedCategory.obj F))⟦(1 : ℤ)⟧)
     (hT : Triangle.mk
@@ -386,11 +383,11 @@ theorem exists_hom_of_glueData
             (edsDerivedRestrictCompEtale B S hS hsq) F)))
         (biprod.desc (adjU.mapDerivedCategory.counit.app F)
           (adjV.mapDerivedCategory.counit.app F)) δ ∈
-      distTriang (DerivedCategory (Modules.{u, u} B S hS W.obj W.property)))
+      distTriang (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)))
     {A : DerivedCategory
-      (Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property)}
+      (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2)}
     {Bo : DerivedCategory
-      (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)}
+      (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)}
     (f : (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj F ≅ A)
     (g : (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj F ≅ Bo)
     (c : (edsRestrictFst B S hS hsq).mapDerivedCategory.obj A ≅

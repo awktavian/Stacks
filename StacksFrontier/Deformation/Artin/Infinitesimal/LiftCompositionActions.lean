@@ -84,12 +84,12 @@ public theorem liftFiberIsoOfHom_hom_val
 
 /-- An isomorphism of fibre objects cancels its inverse on underlying arrows. -/
 private theorem iso_hom_val_comp_inv_val {u v : p.Fiber A'} (e : u ≅ v) :
-    e.hom.val ≫ e.inv.val = 𝟙 u.val :=
+    e.hom.val ≫ e.inv.val = 𝟙 u.1 :=
   congrArg (fun k : u ⟶ u => k.val) e.hom_inv_id
 
 /-- An isomorphism of fibre objects is cancelled by its inverse on underlying arrows. -/
 private theorem iso_inv_val_comp_hom_val {u v : p.Fiber A'} (e : u ≅ v) :
-    e.inv.val ≫ e.hom.val = 𝟙 v.val :=
+    e.inv.val ≫ e.hom.val = 𝟙 v.1 :=
   congrArg (fun k : v ⟶ v => k.val) e.inv_hom_id
 
 /-- The morphism of lifts cancels `liftFiberIsoOfHom` on the left. -/
@@ -117,7 +117,7 @@ public theorem liftFiberIsoOfHom_inv_fac
 /-- Conjugating a fibre automorphism by an isomorphism of fibre objects, read on underlying
 arrows. -/
 public theorem conjAut_hom_val {u v : p.Fiber A'} (e : u ≅ v) (a : Aut u) :
-    (e.conjAut a).asIso.hom.val = e.inv.val ≫ a.asIso.hom.val ≫ e.hom.val :=
+    (e.conjAut a).hom.val = e.inv.val ≫ a.hom.val ≫ e.hom.val :=
   (congrArg (fun k : v ⟶ v => k.val) (Iso.conjAut_hom e a)).trans rfl
 
 /-- Conjugation by an isomorphism of fibre objects which is compatible with the two lifting
@@ -144,52 +144,50 @@ public noncomputable def infinitesimalAutTransport
     (hp : Deformation.IsCofiberedInGroupoids p)
     (t₁ t₂ : Deformation.Lift p g x) (f : t₁ ⟶ t₂) :
     infinitesimalAutomorphisms hp t₁ ≃* infinitesimalAutomorphisms hp t₂ where
-  toFun a := ⟨(liftFiberIsoOfHom hp t₁ t₂ f).conjAut a.val,
+  toFun a := ⟨(liftFiberIsoOfHom hp t₁ t₂ f).conjAut a.1,
     conjAut_mem_infinitesimalAutomorphisms hp t₁ t₂ (liftFiberIsoOfHom hp t₁ t₂ f)
-      f.fac a.val a.property⟩
-  invFun b := ⟨(liftFiberIsoOfHom hp t₁ t₂ f).symm.conjAut b.val,
+      f.fac a.1 a.2⟩
+  invFun b := ⟨(liftFiberIsoOfHom hp t₁ t₂ f).symm.conjAut b.1,
     conjAut_mem_infinitesimalAutomorphisms hp t₂ t₁ (liftFiberIsoOfHom hp t₁ t₂ f).symm
-      (liftFiberIsoOfHom_inv_fac hp t₁ t₂ f) b.val b.property⟩
+      (liftFiberIsoOfHom_inv_fac hp t₁ t₂ f) b.1 b.2⟩
   left_inv a := by
     apply Subtype.ext
     apply CategoryTheory.Aut.ext
-    apply Iso.ext
     apply CategoryTheory.Functor.Fiber.hom_ext
     change ((liftFiberIsoOfHom hp t₁ t₂ f).symm.conjAut
-      ((liftFiberIsoOfHom hp t₁ t₂ f).conjAut a.val)).asIso.hom.val = a.val.asIso.hom.val
+      ((liftFiberIsoOfHom hp t₁ t₂ f).conjAut a.1)).hom.val = a.1.hom.val
     rw [conjAut_hom_val, conjAut_hom_val, Iso.symm_hom, Iso.symm_inv,
       liftFiberIsoOfHom_hom_val]
-    calc f.hom ≫ ((liftFiberIsoOfHom hp t₁ t₂ f).inv.val ≫ a.val.asIso.hom.val ≫ f.hom) ≫
+    calc f.hom ≫ ((liftFiberIsoOfHom hp t₁ t₂ f).inv.val ≫ a.1.hom.val ≫ f.hom) ≫
             (liftFiberIsoOfHom hp t₁ t₂ f).inv.val
-        = (f.hom ≫ (liftFiberIsoOfHom hp t₁ t₂ f).inv.val) ≫ a.val.asIso.hom.val ≫
+        = (f.hom ≫ (liftFiberIsoOfHom hp t₁ t₂ f).inv.val) ≫ a.1.hom.val ≫
             (f.hom ≫ (liftFiberIsoOfHom hp t₁ t₂ f).inv.val) := by
           simp only [Category.assoc]
-      _ = a.val.asIso.hom.val := by rw [liftFiberIsoOfHom_hom_comp_inv]; simp
+      _ = a.1.hom.val := by rw [liftFiberIsoOfHom_hom_comp_inv]; simp
   right_inv b := by
     apply Subtype.ext
     apply CategoryTheory.Aut.ext
-    apply Iso.ext
     apply CategoryTheory.Functor.Fiber.hom_ext
     change ((liftFiberIsoOfHom hp t₁ t₂ f).conjAut
-      ((liftFiberIsoOfHom hp t₁ t₂ f).symm.conjAut b.val)).asIso.hom.val = b.val.asIso.hom.val
+      ((liftFiberIsoOfHom hp t₁ t₂ f).symm.conjAut b.1)).hom.val = b.1.hom.val
     rw [conjAut_hom_val, conjAut_hom_val, Iso.symm_hom, Iso.symm_inv,
       liftFiberIsoOfHom_hom_val]
     calc (liftFiberIsoOfHom hp t₁ t₂ f).inv.val ≫
-            (f.hom ≫ b.val.asIso.hom.val ≫ (liftFiberIsoOfHom hp t₁ t₂ f).inv.val) ≫ f.hom
-        = ((liftFiberIsoOfHom hp t₁ t₂ f).inv.val ≫ f.hom) ≫ b.val.asIso.hom.val ≫
+            (f.hom ≫ b.1.hom.val ≫ (liftFiberIsoOfHom hp t₁ t₂ f).inv.val) ≫ f.hom
+        = ((liftFiberIsoOfHom hp t₁ t₂ f).inv.val ≫ f.hom) ≫ b.1.hom.val ≫
             ((liftFiberIsoOfHom hp t₁ t₂ f).inv.val ≫ f.hom) := by
           simp only [Category.assoc]
-      _ = b.val.asIso.hom.val := by rw [liftFiberIsoOfHom_inv_comp_hom]; simp
-  map_mul' a b := Subtype.ext ((liftFiberIsoOfHom hp t₁ t₂ f).conjAut.map_mul a.val b.val)
+      _ = b.1.hom.val := by rw [liftFiberIsoOfHom_inv_comp_hom]; simp
+  map_mul' a b := Subtype.ext ((liftFiberIsoOfHom hp t₁ t₂ f).conjAut.map_mul a.1 b.1)
 
 private theorem infinitesimalAutTransport_hom_val
     (hp : Deformation.IsCofiberedInGroupoids p)
     (t₁ t₂ : Deformation.Lift p g x) (f : t₁ ⟶ t₂)
     (a : infinitesimalAutomorphisms hp t₁) :
-    (infinitesimalAutTransport hp t₁ t₂ f a).val.asIso.hom.val =
-      (liftFiberIsoOfHom hp t₁ t₂ f).inv.val ≫ a.val.asIso.hom.val ≫ f.hom := by
-  rw [show (infinitesimalAutTransport hp t₁ t₂ f a).val =
-    (liftFiberIsoOfHom hp t₁ t₂ f).conjAut a.val from rfl, conjAut_hom_val,
+    (infinitesimalAutTransport hp t₁ t₂ f a).1.hom.val =
+      (liftFiberIsoOfHom hp t₁ t₂ f).inv.val ≫ a.1.hom.val ≫ f.hom := by
+  rw [show (infinitesimalAutTransport hp t₁ t₂ f a).1 =
+    (liftFiberIsoOfHom hp t₁ t₂ f).conjAut a.1 from rfl, conjAut_hom_val,
     liftFiberIsoOfHom_hom_val]
 
 /-- **The two actions agree.** The left action of a relative infinitesimal automorphism of the

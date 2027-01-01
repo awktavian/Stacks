@@ -123,7 +123,7 @@ objects. -/
 theorem isoClassComparisonOfEquiv_obj_eq
     (ha : IsoClassCompatible B S hS f F G eX eY a) (x : 𝒳.val.obj) :
     (BasedFunctor.comp (isoClassBasedFunctorOfEquiv B S hS 𝒳 F eX hnatX)
-        (associatedMap B S hS a).val.hom).obj x =
+        (associatedMap B S hS a).1.hom).obj x =
       (BasedFunctor.comp (CatFiberedInSetoids.inclusion.map f).hom
         (isoClassBasedFunctorOfEquiv B S hS 𝒴 G eY hnatY)).obj x := by
   let pX := 𝒳.val.p
@@ -131,7 +131,7 @@ theorem isoClassComparisonOfEquiv_obj_eq
   let eqX := equivalenceOver_elements_of_setoids pX F eX hnatX
   let eqY := equivalenceOver_elements_of_setoids pY G eY hnatY
   let f' := CatFiberedInSetoids.inclusion.map f
-  let f'' := (AlgebraicGeometry.Stack.associatedMap B S hS a).val
+  let f'' := (AlgebraicGeometry.Stack.associatedMap B S hS a).1
   let XF := fibredCategory B S hS F
   let YG := fibredCategory B S hS G
   let ax : 𝒳.val ⥤ᵇ XF.val := ⟨eqX.hom.functor, eqX.hom.w⟩
@@ -145,7 +145,7 @@ theorem isoClassComparisonOfEquiv_obj_eq
   · exact hlbase.trans hrbase.symm
   · let z := eqX.hom.functor.obj x
     have hzbase : z.base = pX.obj x := by
-      change (presheafOfCategories (F ⋙ typeToCat)).p.obj
+      show (presheafOfCategories (F ⋙ typeToCat)).p.obj
           (eqX.hom.functor.obj x) = pX.obj x
       exact BasedFunctor.w_obj ax x
     have hzclass : Discrete.as
@@ -189,7 +189,7 @@ theorem isoClassComparisonOfEquiv_obj_eq
         have htype' := congrArg
           (fun U => Discrete (G.obj (Opposite.op U))) (hxU.symm.trans hxV)
         rw [hrhsfiber]
-        change cast htype (Discrete.mk (eY (Opposite.op (rhs.obj x).base)
+        show cast htype (Discrete.mk (eY (Opposite.op (rhs.obj x).base)
             (Functor.isoClassMk pY
               (⟨f'.hom.obj x, hxU⟩ : pY.Fiber ((rhs.obj x).base))))) = _
         calc
@@ -210,11 +210,11 @@ theorem isoClassComparisonOfEquiv_obj_eq
 noncomputable def isoClassComparisonIsoOfEquiv
     (ha : IsoClassCompatible B S hS f F G eX eY a) :
     BasedFunctor.comp (isoClassBasedFunctorOfEquiv B S hS 𝒳 F eX hnatX)
-        (associatedMap B S hS a).val.hom ≅
+        (associatedMap B S hS a).1.hom ≅
       BasedFunctor.comp (CatFiberedInSetoids.inclusion.map f).hom
         (isoClassBasedFunctorOfEquiv B S hS 𝒴 G eY hnatY) := by
   let lhs := BasedFunctor.comp (isoClassBasedFunctorOfEquiv B S hS 𝒳 F eX hnatX)
-    (associatedMap B S hS a).val.hom
+    (associatedMap B S hS a).1.hom
   let rhs := BasedFunctor.comp (CatFiberedInSetoids.inclusion.map f).hom
     (isoClassBasedFunctorOfEquiv B S hS 𝒴 G eY hnatY)
   let q := (fibredCategory B S hS G).val.p
@@ -248,7 +248,7 @@ public theorem isoClassMap_isRepresentableByAlgebraicSpaces_iff_of_equiv
     (fibredCategory B S hS F)
     (CatFiberedInSetoids.inclusion.obj 𝒴)
     (fibredCategory B S hS G)
-    (CatFiberedInSetoids.inclusion.map f).hom (associatedMap B S hS a).val.hom
+    (CatFiberedInSetoids.inclusion.map f).hom (associatedMap B S hS a).1.hom
     (isoClassBasedFunctorOfEquiv B S hS 𝒳 F eX hnatX)
     (isoClassBasedFunctorOfEquiv B S hS 𝒴 G eY hnatY)
     (isoClassComparisonIsoOfEquiv B S hS f F G eX hnatX eY hnatY a ha)
@@ -280,7 +280,7 @@ public theorem isoClassMap_holdsOnEverySchemePoint_iff_of_equiv
     (@hasRelativeProperty_iff_of_equivalences' B S hS
       (CatFiberedInSetoids.inclusion.obj 𝒳) (CatFiberedInSetoids.inclusion.obj 𝒴)
       (fibredCategory B S hS F) (fibredCategory B S hS G) P _ _
-      (CatFiberedInSetoids.inclusion.map f) (associatedMap B S hS a).val
+      (CatFiberedInSetoids.inclusion.map f) (associatedMap B S hS a).1
       (isoClassBasedFunctorOfEquiv B S hS 𝒳 F eX hnatX)
       (isoClassBasedFunctorOfEquiv B S hS 𝒴 G eY hnatY)
       (isoClassComparisonIsoOfEquiv B S hS f F G eX hnatX eY hnatY a ha)
@@ -391,7 +391,7 @@ theorem isFiberedInSetoids_emptyBasedCategory (𝒞 : Type (u + 1)) [Category.{u
   isFiberedInGroupoids :=
     { exists_lift := fun _ x _ => PEmpty.elim x
       unique_lift := fun {x} => PEmpty.elim x }
-  fiber_isThin _ z _ := PEmpty.elim z.val
+  fiber_isThin _ z _ := PEmpty.elim z.1
 
 /-- The empty category fibred in setoids over the big fppf site of `S`, with total objects in
 `Type u`. -/
@@ -406,9 +406,9 @@ theorem small_sieve_of_isFiberedInGroupoids {C : Type u} [Category.{v} C] {D : T
     [Category.{v} D] (p : D ⥤ C) (hp : p.IsFiberedInGroupoids) (x : D) :
     Small.{w} {V : C // Nonempty (V ⟶ p.obj x)} := by
   classical
-  have key : ∀ V : {V : C // Nonempty (V ⟶ p.obj x)}, ∃ z : D, p.obj z = V.val := by
+  have key : ∀ V : {V : C // Nonempty (V ⟶ p.obj x)}, ∃ z : D, p.obj z = V.1 := by
     intro V
-    obtain ⟨g⟩ := V.property
+    obtain ⟨g⟩ := V.2
     obtain ⟨z, φ, hlift⟩ := hp.exists_lift g x rfl
     have := hlift
     exact ⟨z, CategoryTheory.IsHomLift.domain_eq p g φ⟩

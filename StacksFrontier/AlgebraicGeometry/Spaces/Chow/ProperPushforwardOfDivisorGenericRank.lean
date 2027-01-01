@@ -142,24 +142,22 @@ variable (D : BaseSpaceDimensionSituation.{u})
 `κ(w)` is the localization of the ring of the chart at the prime of `w`, for the algebra
 structure of the canonical point `Spec κ(w) ⟶ V`. -/
 theorem isLocalization_residueField_chartPrimeAt (Z : AlgebraicSpaces D.site D.base D.base_mem)
-    (hZint : IsIntegralSpace D.site D.base D.base_mem Z.obj)
-    (V : SmallEtale D.site D.base D.base_mem Z.obj) (hV : IsAffine (chartScheme V))
+    (hZint : IsIntegralSpace D.site D.base D.base_mem Z.1)
+    (V : SmallEtale D.site D.base D.base_mem Z.1) (hV : IsAffine (chartScheme V))
     (w : chartScheme V) (hw : w ∈ genericPoints (chartScheme V)) :
-    letI : Algebra (chartRing D.site D.base D.base_mem Z.obj Z.property V)
+    letI : Algebra (chartRing D.site D.base D.base_mem Z.1 Z.2 V)
         ((chartScheme V).residueField w) :=
       (((chartScheme V).presheaf.germ ⊤ w trivial) ≫ (chartScheme V).residue w).hom.toAlgebra
     IsLocalization.AtPrime ((chartScheme V).residueField w)
-      (chartPrimeAt D.site D.base D.base_mem Z.property V w) := by
-  let : Algebra (chartRing D.site D.base D.base_mem Z.obj Z.property V)
+      (chartPrimeAt D.site D.base D.base_mem Z.2 V w) := by
+  let : Algebra (chartRing D.site D.base D.base_mem Z.1 Z.2 V)
       ((chartScheme V).residueField w) :=
     (((chartScheme V).presheaf.germ ⊤ w trivial) ≫ (chartScheme V).residue w).hom.toAlgebra
-  let := (chartGermHom D.site D.base D.base_mem Z.property V w).toAlgebra
-  have := isLocalization_stalk_chartPrimeAt D.site D.base D.base_mem Z.property V hV w
+  let := (chartGermHom D.site D.base D.base_mem Z.2 V w).toAlgebra
+  have := isLocalization_stalk_chartPrimeAt D.site D.base D.base_mem Z.2 V hV w
   have hred : IsReduced (chartScheme V) :=
-    (exists_atlas_iff_forall_etale D.site D.base D.base_mem Z.obj
-        (fun T : Scheme.{u} => IsReduced T)
-      Z.property).mp (IsIntegralSpace.hasEtaleLocalProperty_isReduced D.site D.base D.base_mem
-          Z.obj hZint)
+    (exists_atlas_iff_forall_etale D.site D.base D.base_mem Z.1 (fun T : Scheme.{u} => IsReduced T)
+      Z.2).mp (IsIntegralSpace.hasEtaleLocalProperty_isReduced D.site D.base D.base_mem Z.1 hZint)
       V.obj.left V.obj.hom V.property
   have : Ring.KrullDimLE 0 ((chartScheme V).presheaf.stalk w) :=
     Ring.krullDimLE_iff.mpr (le_of_eq
@@ -169,19 +167,19 @@ theorem isLocalization_residueField_chartPrimeAt (Z : AlgebraicSpaces D.site D.b
     refine ⟨fun a b hab => ?_, Ideal.Quotient.mk_surjective⟩
     have h0 : a - b ∈ IsLocalRing.maximalIdeal ((chartScheme V).presheaf.stalk w) := by
       rw [← IsLocalRing.residue_eq_zero_iff]
-      change ((chartScheme V).residue w).hom (a - b) = 0
+      show ((chartScheme V).residue w).hom (a - b) = 0
       rw [map_sub, hab, sub_self]
     have hmax : IsLocalRing.maximalIdeal ((chartScheme V).presheaf.stalk w) = ⊥ := by
       let := hfield.toField
       exact IsLocalRing.maximalIdeal_eq_bot
     rw [hmax, Ideal.mem_bot, sub_eq_zero] at h0
     exact h0
-  let e : (chartScheme V).presheaf.stalk w ≃ₐ[chartRing D.site D.base D.base_mem Z.obj Z.property V]
+  let e : (chartScheme V).presheaf.stalk w ≃ₐ[chartRing D.site D.base D.base_mem Z.1 Z.2 V]
       (chartScheme V).residueField w :=
     { RingEquiv.ofBijective ((chartScheme V).residue w).hom hbij with
       commutes' := fun _ => rfl }
   exact IsLocalization.isLocalization_of_algEquiv
-    (chartPrimeAt D.site D.base D.base_mem Z.property V w).primeCompl e
+    (chartPrimeAt D.site D.base D.base_mem Z.2 V w).primeCompl e
 
 
 include hintX hintY in
@@ -197,7 +195,7 @@ theorem length_localizedModule_chartRing_eq_functionFieldDegree_mul {f : X ⟶ Y
     (hdim : deltaDimensionClosed D sX hX Set.univ isClosed_univ =
       deltaDimensionClosed D sY hY Set.univ isClosed_univ)
     (d : ChartDiagram D.site D.base D.base_mem X Y f)
-    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) f d.V.obj.hom)
+    (hd : IsPullback d.U.1.hom (yoneda.map d.g) f d.V.1.hom)
     (hU : IsAffine (chartScheme d.U)) (hV : IsAffine (chartScheme d.V))
     (P : PrimeSpectrum (chartRing D.site D.base D.base_mem Y hY.1 d.V))
     (hP : P.asIdeal ∈ minimalPrimes (chartRing D.site D.base D.base_mem Y hY.1 d.V)) :
@@ -294,7 +292,7 @@ theorem length_localizedModule_chartRing_eq_functionFieldDegree_mul {f : X ⟶ Y
       (Algebra.linearMap (chartRing D.site D.base D.base_mem Y hY.1 d.V)
         (fibreChartFieldPoint D d w).carrier), Module.length_eq_finrank, Module.finrank_self]
     rfl
-  change _ = _ *
+  show _ = _ *
     Module.length (Localization.AtPrime (chartPrimeAt D.site D.base D.base_mem hY.1 d.V w))
       (LocalizedModule (chartPrimeAt D.site D.base D.base_mem hY.1 d.V w).primeCompl
         (chartRing D.site D.base D.base_mem Y hY.1 d.V))

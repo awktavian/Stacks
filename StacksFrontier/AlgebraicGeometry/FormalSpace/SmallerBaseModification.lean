@@ -85,7 +85,7 @@ theorem smallerBaseSheafifiedYonedaIso_hom_app_comp (T : BigFppfOver B V hV) :
         (Over.homMk T.hom rfl : (Over.map g).obj T ⟶ Over.mk g) =
       smallerBaseStr B V S hV hS g ((BigFppfOver.topology B V hV).uliftYoneda.{u + 1}.obj T) := by
     ext W p
-    exact ULift.ext (Over.OverMorphism.ext (Over.w p.2.down))
+    exact ULift.ext _ _ (Over.OverMorphism.ext (Over.w p.2.down))
   have h2 := (Sheaf.uliftYonedaIsoSheafifiedYoneda (BigFppfOver.topology B S hS)).hom.naturality
     (Over.homMk T.hom rfl : (Over.map g).obj T ⟶ Over.mk g)
   have h3 := smallerBaseSheafFunctor_map_comp_str B V S hV hS g
@@ -154,7 +154,7 @@ theorem smallerBaseFormalSpectrumIsoOfCompatible_ι (D : QuotientSystem B V hV A
             (smallerBaseStageIso B V S hV hS g D D' hD (OrderDual.ofDual J)).hom) ≫
         formalSpectrumInclusion D' J :=
   (ι_preservesColimitIso_hom_assoc _ _ J _).trans
-    ((HasColimit.ι_isoOfNatIso_hom _ J).trans (Category.assoc _ _ _))
+    ((HasColimit.isoOfNatIso_ι_hom _ J).trans (Category.assoc _ _ _))
 
 /-- The comparisons of formal spectra are compatible with the maps of formal spectra. -/
 theorem smallerBaseFormalSpectrumIsoOfCompatible_naturality [IsTopologicalRing A]
@@ -173,10 +173,10 @@ theorem smallerBaseFormalSpectrumIsoOfCompatible_naturality [IsTopologicalRing A
   obtain ⟨I, hI⟩ := hA.1
   let K' := OrderDual.ofDual K
   let J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } :=
-    ⟨I ⊓ Ideal.comap fV.toRingHom K'.val, hI.1.inter (K'.property.1.preimage fV.continuous),
+    ⟨I ⊓ Ideal.comap fV.toRingHom K'.1, hI.1.inter (K'.2.1.preimage fV.continuous),
       fun x hx => hI.2 x (Ideal.mem_inf.mp hx).1⟩
-  have hJK : J.val ≤ Ideal.comap fV.toRingHom K'.val := inf_le_right
-  have hJK' : J.val ≤ Ideal.comap f.toRingHom K'.val := by rwa [hf]
+  have hJK : J.1 ≤ Ideal.comap fV.toRingHom K'.1 := inf_le_right
+  have hJK' : J.1 ≤ Ideal.comap f.toRingHom K'.1 := by rwa [hf]
   let m := (BigAffineFppf.inclusion B V hV).map (fV.stageMap J K' hJK)
   let Ψ := smallerBaseSheafFunctor B V S hV hS g
   let N := (smallerBaseSheafifiedYonedaIso B V S hV hS g).hom
@@ -187,9 +187,9 @@ theorem smallerBaseFormalSpectrumIsoOfCompatible_naturality [IsTopologicalRing A
   have h2 := formalSpectrumMap_spec hA f J K' hJK'
   have hD := smallerBaseFormalSpectrumIso_ι B V S hV hS g D (OrderDual.toDual J)
   have hE' := smallerBaseFormalSpectrumIsoOfCompatible_ι B V S hV hS g E E' hE K
-  have hq : ∀ (φ₁ φ₂ : A →+* C) (_ : φ₁ = φ₂) (h₁ : J.val ≤ Ideal.comap φ₁ K'.val)
-      (h₂ : J.val ≤ Ideal.comap φ₂ K'.val),
-      Ideal.quotientMap K'.val φ₁ h₁ = Ideal.quotientMap K'.val φ₂ h₂ := by
+  have hq : ∀ (φ₁ φ₂ : A →+* C) (_ : φ₁ = φ₂) (h₁ : J.1 ≤ Ideal.comap φ₁ K'.1)
+      (h₂ : J.1 ≤ Ideal.comap φ₂ K'.1),
+      Ideal.quotientMap K'.1 φ₁ h₁ = Ideal.quotientMap K'.1 φ₂ h₂ := by
     rintro _ _ rfl _ _
     rfl
   have hm : (Over.map g).map m = (BigAffineFppf.inclusion B S hS).map
@@ -197,7 +197,7 @@ theorem smallerBaseFormalSpectrumIsoOfCompatible_naturality [IsTopologicalRing A
         (BigAffineFppf.inclusion B S hS).map (f.stageMap J K' hJK') := by
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change Spec.map _ = 𝟙 _ ≫ Spec.map _
+    show Spec.map _ = 𝟙 _ ≫ Spec.map _
     rw [Category.id_comp, hq _ _ hf.symm]
   have h3 : sY.map ((Over.map g).map m) = sY.map ((BigAffineFppf.inclusion B S hS).map
       (smallerBaseStageIso B V S hV hS g E E' hE K').hom) ≫
@@ -326,7 +326,7 @@ theorem exists_quotientSystem_of_hom_smallerBaseTarget (D' : QuotientSystem B S 
     intro K
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change (ψ K).left.hom = 𝟙 _ ≫ (ψ K).left.hom
+    show (ψ K).left.hom = 𝟙 _ ≫ (ψ K).left.hom
     rw [Category.id_comp]
   exact ⟨D'V, hD'V, colimit.hom_ext fun K => (hψc K).trans <| (congrArg (fun k =>
     (Sheaf.sheafifiedYoneda _).map k ≫
@@ -347,8 +347,8 @@ theorem quotientMap_overS_eq_of_smallerBaseStr [IsTopologicalRing A] [IsLinearTo
         smallerBaseStr B V S hV hS g (formalSpectrum D))
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
     (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I })
-    (hJK : J.val ≤ Ideal.comap e.toRingHom K.val) :
-    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val e.toRingHom hJK)) ≫ D.overS J =
+    (hJK : J.1 ≤ Ideal.comap e.toRingHom K.1) :
+    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 e.toRingHom hJK)) ≫ D.overS J =
       D'V.overS K := by
   let sY := Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)
   let σ := (Sheaf.uliftYonedaIsoSheafifiedYoneda (BigFppfOver.topology B S hS)).app (Over.mk g)

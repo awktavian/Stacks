@@ -72,9 +72,9 @@ public lemma projectiveModuleTrace_shortExact
         Stacks.Trace.projectiveModuleTrace R C γ := by
   obtain ⟨l, hl⟩ := Module.projective_lifting_property g LinearMap.id hg
   let E := Function.Exact.splitSurjectiveEquiv h hf ⟨l, hl⟩
-  set e : B ≃ₗ[R] A × C := E.val
-  have he₁ : f = e.symm.toLinearMap.comp (LinearMap.inl R A C) := E.property.1
-  have he₂ (x : B) : g x = (e x).2 := LinearMap.congr_fun E.property.2 x
+  set e : B ≃ₗ[R] A × C := E.1
+  have he₁ : f = e.symm.toLinearMap.comp (LinearMap.inl R A C) := E.2.1
+  have he₂ (x : B) : g x = (e x).2 := LinearMap.congr_fun E.2.2 x
   refine projectiveModuleTrace_splitExact R e.symm f g α β γ he₁.symm ?_ hα hγ
   ext x <;> simp [he₂]
 
@@ -109,8 +109,8 @@ lemma finite_projective_of_shortExact
     Module.Finite R A ∧ Module.Projective R A := by
   obtain ⟨l, hl⟩ := Module.projective_lifting_property b LinearMap.id hb
   let E := Function.Exact.splitSurjectiveEquiv hab ha ⟨l, hl⟩
-  have he₁ : a = E.val.symm.toLinearMap.comp (LinearMap.inl R A I) := E.property.1
-  let s : B →ₗ[R] A := (LinearMap.fst R A I).comp E.val.toLinearMap
+  have he₁ : a = E.1.symm.toLinearMap.comp (LinearMap.inl R A I) := E.2.1
+  let s : B →ₗ[R] A := (LinearMap.fst R A I).comp E.1.toLinearMap
   have hs : s.comp a = LinearMap.id := by
     rw [he₁]
     ext x
@@ -472,7 +472,8 @@ public theorem perfectDerivedTrace_eq_homologyTrace (K : PerfectDerivedCategory.
     rw [Iso.eq_inv_comp, hE]
     refine (Category.assoc _ _ _).trans (hn'.symm.trans ?_)
     rw [← Functor.map_comp_assoc, Iso.inv_hom_id_assoc, Functor.map_comp_assoc]
-  change Stacks.Trace.projectiveModuleTrace R (P.homology i)
+    rfl
+  show Stacks.Trace.projectiveModuleTrace R (P.homology i)
       (HomologicalComplex.homologyMap g i).hom = _
   rw [hmap]
   exact projectiveModuleTrace_conj R (E i).toLinearEquiv _

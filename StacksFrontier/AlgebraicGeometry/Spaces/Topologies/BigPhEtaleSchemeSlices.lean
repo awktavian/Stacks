@@ -145,7 +145,7 @@ instance schemeSliceToSpaceSlice_sheafPushforward_isEquivalence (U : P.Schemes)
 
 /-- The inclusion of schemes into the algebraic spaces of the big étale site `E`. -/
 abbrev schemeToEtaleSpace : P.Schemes ⥤ E.Spaces :=
-  P.schemeToSpace ⋙ (canonicalSpaceEquivalence P E h).val.functor
+  P.schemeToSpace ⋙ (canonicalSpaceEquivalence P E h).1.functor
 
 /-- The big étale site of algebraic spaces `E`, with its chosen big étale site of schemes
 replaced by the one associated to the big ph site of schemes of `P`. Its algebraic spaces and
@@ -181,11 +181,11 @@ theorem schemeToEtaleSpace_isDenseSubsite :
 
 /-- The inclusion of schemes into the algebraic spaces of `E` is full. -/
 instance schemeToEtaleSpace_full : (schemeToEtaleSpace P E h).Full :=
-  inferInstanceAs (P.schemeToSpace ⋙ (canonicalSpaceEquivalence P E h).val.functor).Full
+  inferInstanceAs (P.schemeToSpace ⋙ (canonicalSpaceEquivalence P E h).1.functor).Full
 
 /-- The inclusion of schemes into the algebraic spaces of `E` is faithful. -/
 instance schemeToEtaleSpace_faithful : (schemeToEtaleSpace P E h).Faithful :=
-  inferInstanceAs (P.schemeToSpace ⋙ (canonicalSpaceEquivalence P E h).val.functor).Faithful
+  inferInstanceAs (P.schemeToSpace ⋙ (canonicalSpaceEquivalence P E h).1.functor).Faithful
 
 /-- Every algebraic space of `E` is covered, for the étale topology, by schemes of the big ph
 site of schemes of `P`. -/
@@ -254,16 +254,16 @@ instance schemeSliceToEtaleSpaceSlice_sheafPushforward_isEquivalence (U : P.Sche
 functor is the ph slice functor. -/
 def schemeSliceToEtaleSpaceSliceCompIso (U : P.Schemes) :
     schemeSliceToEtaleSpaceSlice P E h U ⋙
-        (Over.postEquiv (canonicalSpaceEquivalence P E h).val
+        (Over.postEquiv (canonicalSpaceEquivalence P E h).1
           (X := P.schemeToSpace.obj U)).inverse ≅
       schemeSliceToSpaceSlice P U :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (Over.iteratedSliceEquiv U).inverse
       (Functor.isoWhiskerRight
-          (Over.postComp P.schemeToSpace (canonicalSpaceEquivalence P E h).val.functor) _ ≪≫
+          (Over.postComp P.schemeToSpace (canonicalSpaceEquivalence P E h).1.functor) _ ≪≫
         Functor.associator _ _ _ ≪≫
         Functor.isoWhiskerLeft (Over.post P.schemeToSpace)
-          (Over.postEquiv (canonicalSpaceEquivalence P E h).val
+          (Over.postEquiv (canonicalSpaceEquivalence P E h).1
             (X := P.schemeToSpace.obj U)).unitIso.symm ≪≫
         Functor.rightUnitor _)
 
@@ -335,7 +335,7 @@ theorem exists_smallEtaleSchemeChart (U : P.Schemes) :
           (etaleSpace P E h (P.schemeToSpace.obj U)))).IsEquivalence ∧
       Nonempty (σ ⋙ Space.SpacesEtale.inclusion E.fppfSite S E.fppf_mem
           (etaleSpace P E h (P.schemeToSpace.obj U)) ⋙
-          (Over.postEquiv (canonicalSpaceEquivalence P E h).val
+          (Over.postEquiv (canonicalSpaceEquivalence P E h).1
             (X := P.schemeToSpace.obj U)).inverse ≅
         SmallEtale.inclusion (phAssociatedBigEtaleSite P.schemeSite) U.left.obj U.left.property ⋙
           schemeSliceToSpaceSlice P U) := by

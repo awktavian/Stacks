@@ -1,7 +1,6 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Descent.SpacesOverSpaces.CoproductAlgebraicityEquivalence
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Descent data for a family and for the coproduct of its members

@@ -4,7 +4,6 @@ public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupActions
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Stabilizer.Composition
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The stabilizer is a group algebraic space
@@ -350,7 +349,7 @@ noncomputable def stabilizerGroupStructure (G : GroupoidInAlgebraicSpaces C S hS
 /-- The canonical group-object structure on the stabilizer of a groupoid in algebraic
 spaces. -/
 noncomputable instance (G : GroupoidInAlgebraicSpaces C S hS B) : GrpObj (stabilizer G) :=
-  (stabilizerGroupStructure G).val
+  (stabilizerGroupStructure G).1
 
 /-- Multiplication in the stabilizer is groupoid composition on generalized arrows. -/
 theorem stabilizer_mul_comp_arrow (G : GroupoidInAlgebraicSpaces C S hS B)
@@ -360,7 +359,7 @@ theorem stabilizer_mul_comp_arrow (G : GroupoidInAlgebraicSpaces C S hS B)
       (lift f g ≫ μ[stabilizer G]).left ≫ stabilizerArrow G =
         pullback.lift (f.left ≫ stabilizerArrow G) (g.left ≫ stabilizerArrow G) w ≫
           G.comp.hom :=
-  (stabilizerGroupStructure G).property T f g
+  (stabilizerGroupStructure G).2 T f g
 
 /-- The stabilizer group algebraic space over the object space of a groupoid in algebraic
 spaces. -/

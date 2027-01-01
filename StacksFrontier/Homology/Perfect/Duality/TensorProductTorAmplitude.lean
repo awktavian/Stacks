@@ -46,6 +46,9 @@ open StacksDraft.DerivedHom Stacks.HomComplex.MonoidalClosed
 variable {R : Type u} [CommRing R]
   [HasDerivedCategory.{w} (ModuleCat.{max u v} (ULift.{v} R))]
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
 /-! ## Derived tensor products of perfect complexes -/
 
 section TensorProduct
@@ -59,13 +62,13 @@ private lemma finite_directSum_of_support {S : Type u} [CommRing S] {J : Type*}
   classical
   have hsurj : Function.Surjective
       (DirectSum.toModule S ↥s (DirectSum J F)
-        (fun j : ↥s => DirectSum.lof S J F j.val)) := by
+        (fun j : ↥s => DirectSum.lof S J F j.1)) := by
     intro x
     induction x using DirectSum.induction_on with
     | zero => exact ⟨0, map_zero _⟩
     | of j y =>
         by_cases hj : j ∈ s
-        · refine ⟨DirectSum.lof S ↥s (fun k : ↥s => F k.val) ⟨j, hj⟩ y, ?_⟩
+        · refine ⟨DirectSum.lof S ↥s (fun k : ↥s => F k.1) ⟨j, hj⟩ y, ?_⟩
           rw [DirectSum.toModule_lof, DirectSum.lof_eq_of]
         · refine ⟨0, ?_⟩
           have hy : y = 0 := (hzero j hj).elim y 0
@@ -75,10 +78,10 @@ private lemma finite_directSum_of_support {S : Type u} [CommRing S] {J : Type*}
         obtain ⟨b, hb⟩ := hy
         exact ⟨a + b, by rw [map_add, ha, hb]⟩
   let : ∀ j, Module.Finite S (F j) := hfin
-  let : Module.Finite S (∀ j : ↥s, F j.val) := Module.Finite.pi
-  let : Module.Finite S (DirectSum ↥s (fun j : ↥s => F j.val)) :=
+  let : Module.Finite S (∀ j : ↥s, F j.1) := Module.Finite.pi
+  let : Module.Finite S (DirectSum ↥s (fun j : ↥s => F j.1)) :=
     Module.Finite.equiv
-      (DirectSum.linearEquivFunOnFintype S ↥s (fun j : ↥s => F j.val)).symm
+      (DirectSum.linearEquivFunOnFintype S ↥s (fun j : ↥s => F j.1)).symm
   exact Module.Finite.of_surjective _ hsurj
 
 /-- The tensor product of two modules is zero if one of them is. -/
@@ -117,12 +120,12 @@ private lemma tensor_X_finite_projective {S : Type u} [CommRing S]
   let (j : ℤ) : Module.Finite S (Q.X j) := hQfin j
   let (j : ℤ) : Module.Projective S (Q.X j) := hQproj j
   let J := {pq : ℤ × ℤ // pq.1 + pq.2 = i}
-  let F : J → ModuleCat.{u} S := fun pq ↦ P.X pq.val.1 ⊗ Q.X pq.val.2
+  let F : J → ModuleCat.{u} S := fun pq ↦ P.X pq.1.1 ⊗ Q.X pq.1.2
   have hFfin : ∀ j, Module.Finite S (F j) := fun j ↦ by
-    change Module.Finite S (TensorProduct S (P.X j.val.1) (Q.X j.val.2))
+    show Module.Finite S (TensorProduct S (P.X j.1.1) (Q.X j.1.2))
     infer_instance
   have hFproj : ∀ j, Module.Projective S (F j) := fun j ↦ by
-    change Module.Projective S (TensorProduct S (P.X j.val.1) (Q.X j.val.2))
+    show Module.Projective S (TensorProduct S (P.X j.1.1) (Q.X j.1.2))
     exact Module.Projective.tensorProduct
   have hsupport : ∀ j ∉ (((Finset.Icc a b) ×ˢ (Finset.Icc c d)).subtype
       (fun pq : ℤ × ℤ ↦ pq.1 + pq.2 = i)), Subsingleton (F j) := by

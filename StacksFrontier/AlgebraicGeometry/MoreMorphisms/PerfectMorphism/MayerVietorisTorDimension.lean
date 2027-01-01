@@ -147,6 +147,8 @@ def restrictedDerivedPushforwardIso {Z X W : Scheme.{u}} (G : X ⟶ W) (i : Z �
     [IsOpenImmersion i] :
     canonicalRightDerived (restrictedPushforwardAlong (hom G) (hom i)) ≅
       (Scheme.Modules.pullback i).mapDerivedCategory ⋙ schemeDerivedPushforward (i ≫ G) :=
+  have hli : PreservesFiniteLimits (Scheme.Modules.pullback i) :=
+    pullback_preservesFiniteLimits_of_isOpenImmersion i
   have hiR : (Scheme.Modules.pullback i).mapDerivedCategory.IsRightDerivedFunctor
       (Scheme.Modules.pullback i).mapDerivedCategoryFactorsh.inv
       (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)) :=
@@ -206,9 +208,9 @@ theorem hasFiniteTorDimension_restrictFunctor {Z : Scheme.{u}} (O : Z.Opens)
     HasFiniteTorDimension (O.toScheme).toRingedSpace
       ((Scheme.Modules.restrictFunctor O.ι).mapDerivedCategory.obj B) := by
   obtain ⟨a, b, hab⟩ := hB
-  open Stacks.AlgebraicGeometry.PerfectProperDirectImage in
   refine ⟨min a b, max a b,
-    (hasTorAmplitude_restrictModules_iff_restrictFunctor Z O B _ _).1 ?_⟩
+    (Stacks.AlgebraicGeometry.PerfectProperDirectImage.hasTorAmplitude_restrictModules_iff_restrictFunctor
+      Z O B _ _).1 ?_⟩
   exact hasTorAmplitude_restrictModules.{u, u + 1} (X := Z.toRingedSpace) O B (min a b) (max a b)
     min_le_max
     (FlatOpcycles.hasTorAmplitude_mono.{u, u + 1} hab (min_le_left a b) (le_max_right a b))
@@ -349,12 +351,12 @@ theorem hasFiniteTorDimension_derivedPushforward_affineOpen
       ((schemeDerivedPushforward (f ∣_ (V : S.Opens))).obj
         ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ (V : S.Opens)).ι).mapDerivedCategory.obj E)) := by
   have hX : IsNoetherian X := isNoetherian_of_locallyOfFiniteType f
-  have : IsAffine (V : S.Opens).toScheme := V.property
+  have : IsAffine (V : S.Opens).toScheme := V.2
   have : Perfect (f ∣_ (V : S.Opens)) :=
     IsZariskiLocalAtTarget.restrict (P := @Perfect) inferInstance _
   have : CompactSpace (f ⁻¹ᵁ (V : S.Opens)).toScheme :=
     isCompact_iff_compactSpace.mp
-      (QuasiCompact.isCompact_preimage (f := f) _ (V : S.Opens).isOpen V.property.isCompact)
+      (QuasiCompact.isCompact_preimage (f := f) _ (V : S.Opens).isOpen V.2.isCompact)
   have : QuasiSeparatedSpace (f ⁻¹ᵁ (V : S.Opens)).toScheme :=
     quasiSeparatedSpace_of_quasiSeparated (f ⁻¹ᵁ (V : S.Opens)).ι
   have hqcE : ∀ i : ℤ,

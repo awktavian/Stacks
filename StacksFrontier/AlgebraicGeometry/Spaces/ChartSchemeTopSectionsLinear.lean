@@ -119,8 +119,6 @@ tag.
 * [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -179,7 +177,7 @@ instance moduleSchemeModulesSections (T : Scheme.{u}) (N : T.Modules) (W : T.Ope
   (N.val.obj (op W)).isModule
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-  (M : Modules.{u, u} B S hS X.obj X.property)
+  (M : Modules.{u, u} B S hS X.1 X.2)
 
 /-! ### The composite scalar map at the whole chart -/
 
@@ -195,7 +193,7 @@ comparison of structure sheaves of the small étale site of the chart's scheme s
 `AlgebraicGeometry.Space.chartSectionsRingHom`; and the chart isomorphism at `⊤` is
 `AlgebraicGeometry.Space.chartOpensTopHom`, along which that comparison is the change of scalars
 of the chart restriction on the nose. -/
-theorem chartSectionsRingHom_top (A : SmallEtale B S hS X.obj) :
+theorem chartSectionsRingHom_top (A : SmallEtale B S hS X.1) :
     chartSectionsRingHom B S hS X A ⊤ =
       ((structureRingSheaf B S hS X).obj.map
         (openChartOfComparisonTopIso B S hS X A).hom.op).hom := by
@@ -206,7 +204,7 @@ theorem chartSectionsRingHom_top (A : SmallEtale B S hS X.obj) :
 sections of `M` over the chart which `⊤` cuts out, with scalars restricted along the composite
 scalar map of the chart, are those sections with scalars restricted along the structure sheaf of
 `X` at the chart isomorphism. -/
-theorem restrictScalars_chartSectionsRingHom_top (A : SmallEtale B S hS X.obj) :
+theorem restrictScalars_chartSectionsRingHom_top (A : SmallEtale B S hS X.1) :
     (ModuleCat.restrictScalars (chartSectionsRingHom B S hS X A ⊤)).obj
         (M.val.obj (op (openChartOfComparison B S hS X A ⊤))) =
       (ModuleCat.restrictScalars ((structureRingSheaf B S hS X).obj.map
@@ -220,14 +218,14 @@ theorem restrictScalars_chartSectionsRingHom_top (A : SmallEtale B S hS X.obj) :
 
 /-- The chart cut out by the whole of the chart's scheme is the chart itself:
 `AlgebraicGeometry.Space.chartOpensTopHom` as an isomorphism. -/
-noncomputable def chartOpensTopIso (A : SmallEtale B S hS X.obj) :
+noncomputable def chartOpensTopIso (A : SmallEtale B S hS X.1) :
     (chartOpens B S hS A).obj ⊤ ≅ A :=
   asIso (chartOpensTopHom B S hS X A)
 
 /-- The restriction map of `M` along `AlgebraicGeometry.Space.chartOpensTopIso` as a linear
 equivalence onto the global sections of the unsheafified chart restriction, with the universe of
 the sections raised as that construction raises it. -/
-noncomputable def chartRestrictionSheafTopLinearEquivULift (A : SmallEtale B S hS X.obj) :
+noncomputable def chartRestrictionSheafTopLinearEquivULift (A : SmallEtale B S hS X.1) :
     ULift.{u} (M.val.obj (op A)) ≃ₗ[Γ(chartScheme A, ⊤)]
       (chartRestrictionSheaf B S hS X M A).val.obj (op (⊤ : (chartScheme A).Opens)) :=
   Stacks.PresheafOfModules.mapLinearEquiv
@@ -243,7 +241,7 @@ chart which `⊤` cuts out with scalars restricted along the structure sheaf of 
 `AlgebraicGeometry.Space.structureRingSheaf_map_chartOpensTopHom`; and that morphism of charts is
 an isomorphism, so the restriction map of `M` along it is a linear equivalence.  No hypothesis on
 `M` is needed. -/
-noncomputable def chartRestrictionSheafTopLinearEquiv (A : SmallEtale B S hS X.obj) :
+noncomputable def chartRestrictionSheafTopLinearEquiv (A : SmallEtale B S hS X.1) :
     M.val.obj (op A) ≃ₗ[Γ(chartScheme A, ⊤)]
       (chartRestrictionSheaf B S hS X M A).val.obj (op (⊤ : (chartScheme A).Opens)) :=
   (show M.val.obj (op A) ≃ₗ[Γ(chartScheme A, ⊤)] ULift.{u} (M.val.obj (op A)) from
@@ -253,7 +251,7 @@ noncomputable def chartRestrictionSheafTopLinearEquiv (A : SmallEtale B S hS X.o
 /-- The equivalence of `AlgebraicGeometry.Space.chartRestrictionSheafTopLinearEquiv` is the
 restriction map of `M` along `AlgebraicGeometry.Space.chartOpensTopHom`, with the universe of the
 sections raised as `AlgebraicGeometry.Space.chartRestrictionSheaf` raises it. -/
-theorem chartRestrictionSheafTopLinearEquiv_apply (A : SmallEtale B S hS X.obj)
+theorem chartRestrictionSheafTopLinearEquiv_apply (A : SmallEtale B S hS X.1)
     (x : M.val.obj (op A)) :
     chartRestrictionSheafTopLinearEquiv B S hS X M A x =
       ULift.up (M.val.map (chartOpensTopHom B S hS X A).op x) :=
@@ -263,13 +261,13 @@ theorem chartRestrictionSheafTopLinearEquiv_apply (A : SmallEtale B S hS X.obj)
 module over the chart, linearly.**  The chart restriction needs no sheafification
 (`AlgebraicGeometry.Space.restrictToChartIsoChartRestrictionSheaf`), and an isomorphism of sheaves
 of modules is a linear equivalence on sections. -/
-noncomputable def restrictToChartTopLinearEquiv (A : SmallEtale B S hS X.obj) :
+noncomputable def restrictToChartTopLinearEquiv (A : SmallEtale B S hS X.1) :
     M.val.obj (op A) ≃ₗ[Γ(chartScheme A, ⊤)]
-      (restrictToChart B S hS X.property M A).val.obj (op (⊤ : (chartScheme A).Opens)) :=
+      (restrictToChart B S hS X.2 M A).val.obj (op (⊤ : (chartScheme A).Opens)) :=
   (chartRestrictionSheafTopLinearEquiv B S hS X M A).trans
     (show (chartRestrictionSheaf B S hS X M A).val.obj (op (⊤ : (chartScheme A).Opens))
         ≃ₗ[Γ(chartScheme A, ⊤)]
-          (restrictToChart B S hS X.property M A).val.obj (op (⊤ : (chartScheme A).Opens)) from
+          (restrictToChart B S hS X.2 M A).val.obj (op (⊤ : (chartScheme A).Opens)) from
       Stacks.SheafOfModules.sectionsLinearEquivOfIso
         (restrictToChartIsoChartRestrictionSheaf B S hS X M A).symm ⊤)
 
@@ -285,7 +283,7 @@ obstruction they record being discharged by
 the chart restriction with the chart-scheme transport,
 `AlgebraicGeometry.Space.restrictToChartIsoChartSchemeModule`, which is linear on sections. -/
 noncomputable def chartSchemeModuleTopLinearEquiv (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.obj) :
+    (A : SmallEtale B S hS X.1) :
     M.val.obj (op A) ≃ₗ[Γ(chartScheme A, ⊤)]
       (chartSchemeModule B S hS X M hM A).val.obj (op (⊤ : (chartScheme A).Opens)) :=
   (chartRestrictionSheafTopLinearEquiv B S hS X M A).trans

@@ -82,7 +82,7 @@ private theorem isReduced_tensorProduct_of_isSeparablyGenerated (F : Type u) (K 
     [Field K] [Algebra F K] [Algebra.IsSeparablyGenerated F K] (T : Type w) [CommRing T]
     [Algebra F T] [IsReduced T] : IsReduced (K ⊗[F] T) := by
   obtain ⟨s, hs, hsep⟩ :=
-    Algebra.IsSeparablyGenerated.isSeparable (k := F) (K := K)
+    Algebra.IsSeparablyGenerated.exists_isTranscendenceBasis_and_isSeparable (k := F) (K := K)
   have e : FractionRing (MvPolynomial (s : Type v) F) ≃ₐ[F] IntermediateField.adjoin F s :=
     hs.1.aevalEquivField.trans (IntermediateField.equivOfEq (by rw [Subtype.range_coe]))
   have : IsReduced (↥(IntermediateField.adjoin F s) ⊗[F] T) :=
@@ -135,7 +135,7 @@ private theorem isGeometricallyReduced_of_isReduced_tensorProduct_adjoinPthRoots
       ((isReduced_congr (Algebra.TensorProduct.comm k S (AdjoinPthRoots k)).toRingEquiv).2 h)
   let _ : Field (Localization.AtPrime q) :=
     (minimal_prime_reduced_localization_isField S q hqmin).toField
-  exact ((Algebra.isTranscendentalSeparable_of_charZero_and_tfae k
+  exact ((Algebra.isSeparableExtension_of_charZero_and_tfae k
     (Localization.AtPrime q)).2.out 2 3).mp hred
 
 /-- For a field `k` of exponential characteristic `p`, a commutative `k`-algebra `S`, a perfect
@@ -217,8 +217,8 @@ namespace Stacks.LocalHom
 public lemma isLocalHom_of_isIntegral
     (R S : Type*) [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
     [Algebra R S] [Algebra.IsIntegral R S] : IsLocalHom (algebraMap R S) := by
-  exact ((IsLocalRing.local_hom_tfae (algebraMap R S)).out 5 1).mp <|
-    IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) _)
+  exact ((IsLocalRing.local_hom_TFAE (algebraMap R S)).out 5 1).mp <|
+    IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal _)
 
 end Stacks.LocalHom
 

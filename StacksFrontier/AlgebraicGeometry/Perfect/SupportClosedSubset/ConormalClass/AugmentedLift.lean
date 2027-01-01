@@ -101,6 +101,7 @@ theorem augComplex_natural :
   refine hg.trans ?_
   simp [CochainComplex.single₀, HomologicalComplex.single_map_f_self,
     HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq, eqToIso]
+  rfl
 
 /-- The extension of a single complex in degree `0` is natural. -/
 theorem extendSingleIso_natural :
@@ -120,11 +121,8 @@ theorem extendSingleIso_natural :
       HomologicalComplex.extendSingleIso_hom_f e G 0 0 hzero, HomologicalComplex.comp_f,
       HomologicalComplex.extendSingleIso_hom_f e F 0 0 hzero]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    simp only [CochainComplex.single₀, CochainComplex.single₀_obj_zero,
-      HomologicalComplex.single_map_f_self, HomologicalComplex.singleObjXSelf,
-      HomologicalComplex.singleObjXIsoOfEq, eqToIso_refl, Iso.refl_hom, Iso.refl_inv,
-      Category.comp_id, Category.id_comp, Iso.cancel_iso_hom_left]
-    exact (Category.id_comp _).symm
+    simp [CochainComplex.single₀, HomologicalComplex.singleObjXSelf,
+      HomologicalComplex.singleObjXIsoOfEq, HomologicalComplex.single_map_f_self]
   · exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 G n hn).eq_of_tgt _ _
 
 include hg in
@@ -132,7 +130,7 @@ include hg in
 theorem Q_map_comp_augQ_natural :
     DerivedCategory.Q.map (HomologicalComplex.extendMap g ComplexShape.embeddingUpNat) ≫
         augQ L' a' = augQ L a ≫ (DerivedCategory.singleFunctor X.Modules 0).map φ := by
-  change DerivedCategory.Q.map _ ≫ DerivedCategory.Q.map _ =
+  show DerivedCategory.Q.map _ ≫ DerivedCategory.Q.map _ =
     DerivedCategory.Q.map _ ≫ DerivedCategory.Q.map
       ((HomologicalComplex.single X.Modules (ComplexShape.up ℤ) 0).map φ)
   rw [← DerivedCategory.Q.map_comp, ← DerivedCategory.Q.map_comp, ← Category.assoc,
@@ -351,7 +349,7 @@ theorem augClass_app_eq (p : ℕ) {M : X.Modules} (u u' : M ⟶ L.X p)
     have e2 := congrArg (fun ψ => ψ.app U s')
       (L.liftCycles_i u (p + 1) (CochainComplex.next ℕ p) hu)
     exact e1.trans (h.trans e2.symm)
-  change (augHomology L a hT hL p).app U ((L.homologyπ p).app U
+  show (augHomology L a hT hL p).app U ((L.homologyπ p).app U
       ((L.liftCycles u' (p + 1) (CochainComplex.next ℕ p) hu').app U s)) =
     (augHomology L a hT hL p).app U ((L.homologyπ p).app U
       ((L.liftCycles u (p + 1) (CochainComplex.next ℕ p) hu).app U s'))

@@ -241,8 +241,7 @@ def projectiveBundleTwistDataOfQuasicoherent :
 theorem isInvertible_projectiveBundleTwistOfQuasicoherent (n : ℤ) :
     AlgebraicGeometry.SheafOfModules.IsInvertible
       (schemeProjectiveBundle E (isQuasicoherentPieces_of_isQuasicoherent E)).scheme.presheaf
-      (schemeProjectiveBundle E
-          (isQuasicoherentPieces_of_isQuasicoherent E)).scheme.ringCatSheaf.property
+      (schemeProjectiveBundle E (isQuasicoherentPieces_of_isQuasicoherent E)).scheme.ringCatSheaf.2
       (projectiveBundleTwist E (isQuasicoherentPieces_of_isQuasicoherent E) n) :=
   isInvertible_projectiveBundleTwist E (isQuasicoherentPieces_of_isQuasicoherent E) n
 
@@ -254,44 +253,6 @@ def projectiveBundleTwistUnivOfQuasicoherent :
   projectiveBundleTwistUniv E (isQuasicoherentPieces_of_isQuasicoherent E)
 
 end Canonical
-
-/-! ### Tag 01OB: the projective bundle, its projection and its twists -/
-
-section Definition01OB
-
-variable {X : Scheme.{u}} (E : X.Modules) [E.IsQuasicoherent]
-
-/-- **The projective bundle `𝐏(E) = Proj_X(Sym(E))` of a quasi-coherent `𝒪_X`-module `E`**
-(Stacks Tag 01OB), the relative homogeneous spectrum of the symmetric algebra of `E`. No
-finiteness of `E` is assumed, as in the source and EGA II 4.1.1. -/
-@[stacks 01OB "P(E) = Proj_S(Sym(E)) for a quasi-coherent O_S-module E"]
-abbrev projectiveBundleOfQuasicoherent : Scheme.{u} :=
-  (schemeProjectiveBundle E (isQuasicoherentPieces_of_isQuasicoherent E)).scheme
-
-/-- **The projection `π : 𝐏(E) ⟶ X`** of the projective bundle (Stacks Tag 01OB), the structure
-morphism of the relative `Proj`. -/
-@[stacks 01OB "the projection pi : P(E) -> S"]
-abbrev projectiveBundleProjection : projectiveBundleOfQuasicoherent E ⟶ X :=
-  (schemeProjectiveBundle E (isQuasicoherentPieces_of_isQuasicoherent E)).toBase
-
-/-- **The `n`th twist `𝒪_{𝐏(E)}(n)` of the structure sheaf** of the projective bundle (Stacks
-Tag 01OB), for every integer `n`: the module `𝒪_X(n)` of Tag 01O4 on `X = Proj_S(Sym(E))`, i.e.
-the degree-`n` piece of the glued algebra of twists of Tag 01NR's canonical twist datum. -/
-@[stacks 01OB "the nth twist O_{P(E)}(n) of the structure sheaf, the module O_X(n) of Tag 01O4"]
-abbrev twistOfQuasicoherent (n : ℤ) : (projectiveBundleOfQuasicoherent E).Modules :=
-  projectiveBundleTwist E (isQuasicoherentPieces_of_isQuasicoherent E) n
-
-/-- **Each twist `𝒪_{𝐏(E)}(n)` is an invertible `𝒪_{𝐏(E)}`-module** (Stacks Tag 01OB, by Tag
-01O4), for every integer `n` and every quasi-coherent `E`: `Sym(E)` is generated in degree one
-over its degree-zero part on every affine open. -/
-@[stacks 01OB "O_{P(E)}(n) is an invertible O_{P(E)}-module for every integer n"]
-theorem isInvertible_twistOfQuasicoherent (n : ℤ) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible
-      (projectiveBundleOfQuasicoherent E).presheaf
-      (projectiveBundleOfQuasicoherent E).ringCatSheaf.property (twistOfQuasicoherent E n) :=
-  isInvertible_projectiveBundleTwistOfQuasicoherent E n
-
-end Definition01OB
 
 /-! ### The twists on the other presentation of the bundle -/
 
@@ -331,7 +292,7 @@ def bundleTwist (n : ℤ) : (Stacks.RelativeProj.projectiveBundle X E).Modules :
 theorem isInvertible_bundleTwist (n : ℤ) :
     AlgebraicGeometry.SheafOfModules.IsInvertible
       (Stacks.RelativeProj.projectiveBundle X E).presheaf
-      (Stacks.RelativeProj.projectiveBundle X E).ringCatSheaf.property (bundleTwist E hqc n) :=
+      (Stacks.RelativeProj.projectiveBundle X E).ringCatSheaf.2 (bundleTwist E hqc n) :=
   (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
     (@Stacks.Modules.isInvertible_pullback _ _ (bundleComparison E hqc).inv
       (projectiveBundleTwist E hqc n) (stacksIsInvertible_projectiveBundleTwist E hqc n))

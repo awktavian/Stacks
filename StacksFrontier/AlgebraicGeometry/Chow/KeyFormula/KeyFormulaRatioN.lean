@@ -63,14 +63,14 @@ theorem ratioN_eq_one_iff (i : ℱ.Index) :
   · simpa only [h, one_smul] using ℱ.ratioN_smul_localGeneratorN i
   · refine ((ℱ.isStalkBasis_localGeneratorN i).toGenericStalk
       (isTrivializedNear_of_isInvertible N (ℱ.componentPoint i))).injective ?_
-    change ℱ.ratioN i • _ = (1 : X.functionField) • _
+    show ℱ.ratioN i • _ = (1 : X.functionField) • _
     rw [one_smul, ℱ.ratioN_smul_localGeneratorN i, h]
 
 /-- `∂_{B_i}(f_i, 1) = 1`: the tame symbol is trivial in its second argument (Stacks 0EAI). -/
 theorem tameSymbol_eq_one_of_ratioN_eq_one {i : ℱ.Index} (h : ℱ.ratioN i = 1) :
     ℱ.tameSymbol i = 1 := by
   have h1 : Units.mk0 (ℱ.ratioN i) (ℱ.ratioN_ne_zero i) = 1 := Units.val_eq_one.mp h
-  change tameSymbolAtCoheightOne (ℱ.coheight_componentPoint i)
+  show tameSymbolAtCoheightOne (ℱ.coheight_componentPoint i)
       (Units.mk0 (ℱ.ratioL i) (ℱ.ratioL_ne_zero i))
       (Units.mk0 (ℱ.ratioN i) (ℱ.ratioN_ne_zero i)) = 1
   rw [h1]
@@ -103,9 +103,9 @@ theorem tameSymbolCoeff_eq_finsum_subtype_of_ratio_eq_one (P : ℱ.Index → Pro
     (hP : ∀ i, ¬ P i → ℱ.ratioL i = 1 ∨ ℱ.ratioN i = 1) (x : X) :
     (ℱ.toKeyFormulaData C p).tameSymbolCoeff C p x =
       ∑ᶠ j : {i : ℱ.Index // P i},
-        principalDivisorPushforward C p ((ℱ.toKeyFormulaData C p).component j.val)
-          ((ℱ.toKeyFormulaData C p).isIntegral_component j.val)
-          ((ℱ.toKeyFormulaData C p).tameSymbol j.val) x := by
+        principalDivisorPushforward C p ((ℱ.toKeyFormulaData C p).component j.1)
+          ((ℱ.toKeyFormulaData C p).isIntegral_component j.1)
+          ((ℱ.toKeyFormulaData C p).tameSymbol j.1) x := by
   refine finsum_eq_finsum_subtype _ fun i hi ↦ ?_
   rw [(hP i hi).elim (ℱ.principalDivisorPushforward_tameSymbol_eq_zero_of_ratioL_eq_one C p)
     (ℱ.principalDivisorPushforward_tameSymbol_eq_zero_of_ratioN_eq_one C p)]
@@ -121,18 +121,18 @@ theorem isRationallyEquivalentToZeroWithin_leftCoeff_of_ratio_eq_one {k : ℤ}
       schemeDeltaDimension C (((ℱ.toKeyFormulaData C p).component i).subschemeι ≫ p) =
         ((k + 1 : ℤ) : EInt))
     (α : CycleGroup C p k)
-    (hα : ∀ x : X, α.val x = (ℱ.toKeyFormulaData C p).leftCoeff C p x) :
+    (hα : ∀ x : X, α.1 x = (ℱ.toKeyFormulaData C p).leftCoeff C p x) :
     IsRationallyEquivalentToZeroWithin C p k α
       (⋃ j : {i : ℱ.Index // P i},
-        (((ℱ.toKeyFormulaData C p).component j.val).support : Set X)) := by
+        (((ℱ.toKeyFormulaData C p).component j.1).support : Set X)) := by
   have hlocal : LocallyFinite fun j : {i : ℱ.Index // P i} ↦
-      (((ℱ.toKeyFormulaData C p).component j.val).support : Set X) :=
+      (((ℱ.toKeyFormulaData C p).component j.1).support : Set X) :=
     (ℱ.toKeyFormulaData C p).locallyFinite_support_component.comp_injective
       Subtype.val_injective
-  refine ⟨{i : ℱ.Index // P i}, fun j ↦ (ℱ.toKeyFormulaData C p).component j.val,
-    fun j ↦ (ℱ.toKeyFormulaData C p).isIntegral_component j.val, fun j ↦ hdim j.val, hlocal,
+  refine ⟨{i : ℱ.Index // P i}, fun j ↦ (ℱ.toKeyFormulaData C p).component j.1,
+    fun j ↦ (ℱ.toKeyFormulaData C p).isIntegral_component j.1, fun j ↦ hdim j.1, hlocal,
     fun j ↦ Set.subset_iUnion_of_subset j subset_rfl,
-    fun j ↦ (ℱ.toKeyFormulaData C p).tameSymbol j.val, fun x ↦ ?_⟩
+    fun j ↦ (ℱ.toKeyFormulaData C p).tameSymbol j.1, fun x ↦ ?_⟩
   rw [hα x, ((ℱ.toKeyFormulaData C p).keyFormula_iff_forall C p).1
     (ℱ.keyFormula_toKeyFormulaData C p) x]
   exact ℱ.tameSymbolCoeff_eq_finsum_subtype_of_ratio_eq_one C p P hP x

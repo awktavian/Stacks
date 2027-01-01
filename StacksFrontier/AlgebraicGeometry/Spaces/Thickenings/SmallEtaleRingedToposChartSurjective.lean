@@ -46,14 +46,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 locally surjective as soon as the structure map is. -/
 theorem isLocallySurjective_cartesianProjectionSharp {Z Z' : AlgebraicSpaces B S hS}
     (i : Z ⟶ Z') (hrep : yoneda.relativelyRepresentable i.hom)
-    (hsurj : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.obj)
+    (hsurj : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.1)
       (smallEtaleRingedToposHom B S hS i).fSharp.hom) :
     letI := isContinuous_smallBaseChange B S hS i hrep
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.obj)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.1)
       (cartesianProjectionSharp B S hS i hrep).hom := by
   let := isContinuous_smallBaseChange B S hS i hrep
-  have h1 : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.obj)
-      ((sheafCompose (SmallEtale.topology B S hS Z'.obj)
+  have h1 : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.1)
+      ((sheafCompose (SmallEtale.topology B S hS Z'.1)
         (forget₂ CommRingCat.{u} RingCat.{u})).map
           (smallEtaleRingedToposHom B S hS i).fSharp).hom := by
     rw [Presheaf.isLocallySurjective_iff_whisker_forget] at hsurj ⊢
@@ -61,11 +61,11 @@ theorem isLocallySurjective_cartesianProjectionSharp {Z Z' : AlgebraicSpaces B S
   rw [← fSharp_comp_chartProjectionSharpDirectImage B S hS i hrep]
   have := h1
   have : IsIso (chartProjectionSharpDirectImage B S hS i hrep).hom := inferInstance
-  have h2 : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.obj)
+  have h2 : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.1)
       (chartProjectionSharpDirectImage B S hS i hrep).hom :=
     Presheaf.isLocallySurjective_of_iso _ _
-  change Presheaf.IsLocallySurjective _
-    (((sheafCompose (SmallEtale.topology B S hS Z'.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
+  show Presheaf.IsLocallySurjective _
+    (((sheafCompose (SmallEtale.topology B S hS Z'.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
       (smallEtaleRingedToposHom B S hS i).fSharp).hom ≫
         (chartProjectionSharpDirectImage B S hS i hrep).hom)
   exact @Presheaf.isLocallySurjective_comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ h1 h2
@@ -76,21 +76,20 @@ of `Z'` such that the base change of `i` over every affine étale chart of `Z'` 
 pullback of functions `Γ(V) ⟶ Γ(Z ×_{Z'} V)` is surjective. -/
 theorem surjective_appTop_snd_of_isLocallySurjective_fSharp {Z Z' : AlgebraicSpaces B S hS}
     (i : Z ⟶ Z') (hrep : yoneda.relativelyRepresentable i.hom)
-    (hsurj : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.obj)
+    (hsurj : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z'.1)
       (smallEtaleRingedToposHom B S hS i).fSharp.hom)
-    (haff : ∀ W : SmallEtale B S hS Z'.obj, IsAffine
+    (haff : ∀ W : SmallEtale B S hS Z'.1, IsAffine
         (((BigFppfOver.toScheme B S hS).obj W.obj.left)) →
       IsAffine ((BigFppfOver.toScheme B S hS).obj (hrep.pullback W.obj.hom)))
-    (V : SmallEtale B S hS Z'.obj) (hV : IsAffine
-        (((BigFppfOver.toScheme B S hS).obj V.obj.left))) :
+    (V : SmallEtale B S hS Z'.1) (hV : IsAffine (((BigFppfOver.toScheme B S hS).obj V.obj.left))) :
     Function.Surjective ((BigFppfOver.toScheme B S hS).map (hrep.snd V.obj.hom)).appTop := by
   classical
   let := isContinuous_smallBaseChange B S hS i hrep
   have hcps := isLocallySurjective_cartesianProjectionSharp i hrep hsurj
   intro b
   obtain ⟨n, z, φ, hzaff, hzS, -, hcov⟩ :=
-    SmallEtale.exists_finite_affine_etale_ofArrows_le B S hS Z'.obj hV
-      (Presheaf.imageSieve_mem (SmallEtale.topology B S hS Z'.obj)
+    SmallEtale.exists_finite_affine_etale_ofArrows_le B S hS Z'.1 hV
+      (Presheaf.imageSieve_mem (SmallEtale.topology B S hS Z'.1)
         (cartesianProjectionSharp B S hS i hrep).hom b)
   obtain ⟨hjs, het⟩ := (Scheme.ofArrows_mem_precoverage_iff (P := @Etale)).1 hcov
   have := hV
@@ -155,7 +154,7 @@ theorem surjective_appTop_snd_of_isLocallySurjective_fSharp {Z Z' : AlgebraicSpa
     simp only [Scheme.Hom.comp_base, TopCat.comp_app] at h
     change ((BigFppfOver.toScheme B S hS).map (φ k).hom.left) w = _ at hw
     rw [hw] at h
-    change (Spec.map (gφ k)).base _ = p
+    show (Spec.map (gφ k)).base _ = p
     rw [← h]
     have hi := congrArg (fun f => f.base p)
       ((BigFppfOver.toScheme B S hS).obj V.obj.left).isoSpec.inv_hom_id

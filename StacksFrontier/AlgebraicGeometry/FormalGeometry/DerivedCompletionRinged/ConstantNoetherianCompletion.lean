@@ -72,14 +72,6 @@ are available, and the source's sites are sets.
 * [Stacks Project, Tag 0H9L](https://stacks.math.columbia.edu/tag/0H9L)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_constantModuleFunctor
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.preservesFiniteColimits_constantModuleFunctor
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -192,8 +184,8 @@ noncomputable def koszulQuotientIndex (I : Ideal Λ) (hg : Ideal.span (Set.range
 
 /-- `koszulQuotientIndex g I hg` is monotone. -/
 theorem monotone_koszulQuotientIndex (I : Ideal Λ) (hg : Ideal.span (Set.range g) = I) :
-    Monotone (koszulQuotientIndex g I hg) :=
-  monotone_id.add ((Finset.sum_mono_set _).comp (Finset.range_mono.comp (monotone_id.add_const 1)))
+    Monotone (koszulQuotientIndex g I hg) := fun a b h =>
+  Nat.add_le_add h (Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.succ_le_succ h)))
 
 /-- `I^N ⊂ (g_1^{m+1}, …, g_r^{m+1})` for `N = koszulQuotientIndex g I hg m`. -/
 theorem pow_koszulQuotientIndex_le (I : Ideal Λ) (hg : Ideal.span (Set.range g) = I) (m : ℕ) :
@@ -373,15 +365,12 @@ theorem isFiniteType_constantIdealSheaf {I : Ideal Λ} (hI : I.FG) :
     (constantIdealSheaf J Λ I).toSheafOfModules.IsFiniteType := by
   obtain ⟨n, g, hg⟩ := Submodule.fg_iff_exists_fin_generating_family.1 hI
   rw [constantIdealSheaf_eq_idealOfGlobalSections J Λ I g hg]
-  exact isFiniteType_idealOfGlobalSections (constant J Λ) _
+  exact isFiniteType_idealOfGlobalSections _ _
 
 /-- Over a Noetherian ring `Λ`, the sheaf of ideals `IΛ̲` is of finite type. -/
-theorem isFiniteType_constantIdealSheaf_toSheafOfModules [IsNoetherianRing Λ] (I : Ideal Λ) :
+instance [IsNoetherianRing Λ] (I : Ideal Λ) :
     (constantIdealSheaf J Λ I).toSheafOfModules.IsFiniteType :=
   isFiniteType_constantIdealSheaf J Λ (IsNoetherian.noetherian I)
-
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.isFiniteType_constantIdealSheaf_toSheafOfModules
 
 /-- **The tower `n ↦ K ⊗^𝐋_Λ (Λ/Iⁿ)̲`** in `D(𝒞, Λ)`, with the maps induced by the reductions
 `Λ/I^{n+1} ⟶ Λ/Iⁿ` as transition maps; the derived tensor product is the canonical one of
@@ -429,13 +418,9 @@ variable [IsNoetherianRing Λ] (I : Ideal Λ)
 
 /-- Over a Noetherian ring `Λ`, the inclusion of the objects derived complete along `IΛ̲` has a
 left adjoint. -/
-theorem isRightAdjoint_objectProperty_isDerivedComplete :
-    (ObjectProperty.ι (IsDerivedComplete.{u, u, u, u} (constant J Λ)
+instance : (ObjectProperty.ι (IsDerivedComplete.{u, u, u, u} (constant J Λ)
     (constantIdealSheaf J Λ I))).IsRightAdjoint :=
   isRightAdjoint_ι_isDerivedComplete (constant J Λ) (constantIdealSheaf J Λ I)
-
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.isRightAdjoint_objectProperty_isDerivedComplete
 
 /-- **The completion formula of [Stacks, Tag 099M].** -/
 theorem isDerivedLimit_constantAdicTower_derivedCompletion

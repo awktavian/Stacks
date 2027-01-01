@@ -310,7 +310,7 @@ theorem Topology.holdsOnEveryEtaleChart_comp_of_isCovering (τ : Topology)
   refine (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS P hP (Zi j).property
     Y.property _).2 ⟨W j, V, c j, b, d ⟨j, PUnit.unit⟩ ≫ alpha, hc j, hbEtale,
       hcSurj htSurj j, ?_, ?_⟩
-  · change _ = c j ≫ (gi j).hom ≫ f.hom
+  · show _ = c j ≫ (gi j).hom ≫ f.hom
     rw [Functor.map_comp, Category.assoc, ← hα, reassoc_of% hsq j]
   · rw [Functor.map_comp]
     exact (‹P.IsLocalAtSource τ.schemePrecoverage›).comp hcov

@@ -3,10 +3,6 @@ module
 public import Mathlib.AlgebraicGeometry.Sites.EtalePoint
 public import StacksFrontier.CategoryTheory.Sites.LocallyBijectiveUniverse
 public import StacksFrontier.CategoryTheory.Sites.Point.UniverseChange
--- Imported for the `HasSheafify` instance
--- `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`; see
--- `StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianPairRestriction`.
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sheafification.SmallEtaleAbelian
 
 /-!
 # Points of the small étale site in a larger universe
@@ -84,7 +80,10 @@ theorem isConservative_pointSmallEtale_ulift {ι : Type*} [Small.{u} ι] {S : Sc
     (s : ∀ i, Spec (.of (Ω i)) ⟶ S) (hs : ⋃ i, Set.range (s i) = .univ) :
     (ObjectProperty.ofObj
         (fun i ↦ (pointSmallEtale (s i)).ulift.{max (u + 1) v})).IsConservativeFamilyOfPoints := by
-  exact (isConservative_pointSmallEtale s hs).ofObj_ulift.{max (u + 1) v}
+  rw [← GrothendieckTopology.isConservativeFamily_iff_ofObj]
+  exact GrothendieckTopology.IsConservativeFamily.ulift.{max (u + 1) v}
+    ((GrothendieckTopology.isConservativeFamily_iff_ofObj _).2
+      (isConservative_pointSmallEtale s hs))
 
 /-- The small étale site of `S : Scheme.{u}` has enough points relative to `max (u + 1) v`: there
 is a `max (u + 1) v`-small family of points relative to that universe which jointly reflects

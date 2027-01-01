@@ -208,7 +208,7 @@ public theorem openObjectHomOfLE_comp_openObjectι (W : SmallEtale B S hS)
   apply (SmallEtale.inclusion B S hS).map_injective
   apply Over.OverMorphism.ext
   apply B.inclusion.map_injective
-  change (SmallEtale.toScheme B S hS).map
+  show (SmallEtale.toScheme B S hS).map
       (openObjectHomOfLE B S hS W h ≫ openObjectι B S hS W U) =
     (SmallEtale.toScheme B S hS).map (openObjectι B S hS W U')
   rw [Functor.map_comp, openObjectHomOfLE_map, openObjectι_map, openObjectι_map,
@@ -402,7 +402,7 @@ public lemma finiteSupportTensorSectionsHom_ι (F : ModuleSheaf.{u, v, max (u + 
       AddCommGrpCat.ofHom
           (tensorSupportedSectionsHom B Λ F
             ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G) (baseChange B f V)
-            (modPullbackUnitSection B Λ f G V t) E.val
+            (modPullbackUnitSection B Λ f G V t) E.1
             (finiteSupport_isLocallyClosed B f V E)) ≫
         colimit.ι (finiteSupportDiagram B f ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj
           (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G)) V) E :=
@@ -428,11 +428,11 @@ public lemma OpenSectionMap.finiteSupportSectionsHom_add [Small.{v} (FiniteSuppo
     θ''.finiteSupportSectionsHom B f =
       θ.finiteSupportSectionsHom B f + θ'.finiteSupportSectionsHom B f := by
   refine colimit.hom_ext fun E => ?_
-  have h : AddCommGrpCat.ofHom (θ''.supportedSectionsHom E.val
+  have h : AddCommGrpCat.ofHom (θ''.supportedSectionsHom E.1
         (finiteSupport_isLocallyClosed B f V E)) =
-      AddCommGrpCat.ofHom (θ.supportedSectionsHom E.val
+      AddCommGrpCat.ofHom (θ.supportedSectionsHom E.1
           (finiteSupport_isLocallyClosed B f V E)) +
-        AddCommGrpCat.ofHom (θ'.supportedSectionsHom E.val
+        AddCommGrpCat.ofHom (θ'.supportedSectionsHom E.1
           (finiteSupport_isLocallyClosed B f V E)) :=
     AddCommGrpCat.hom_ext (AddMonoidHom.ext fun s => Subtype.ext (hadd _ s.val))
   rw [θ''.finiteSupportSectionsHom_ι B f E, Preadditive.comp_add,
@@ -460,7 +460,7 @@ public lemma finiteSupportTensorSectionsHom_add (F : ModuleSheaf.{u, v, max (u +
       finiteSupportTensorSectionsHom B Λ f F G V t +
         finiteSupportTensorSectionsHom B Λ f F G V t' := by
   refine OpenSectionMap.finiteSupportSectionsHom_add.{u, max (u + 1) v} B f _ _ _ fun U s => ?_
-  change tensorSectionHom B Λ F ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)
+  show tensorSectionHom B Λ F ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)
       (baseChange B f V) (modPullbackUnitSection B Λ f G V (t + t')) U s = _
   rw [map_add]
   exact tensorSectionHom_add B Λ F ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)

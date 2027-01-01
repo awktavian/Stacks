@@ -8,7 +8,6 @@ public import Mathlib.Algebra.Homology.ShortComplex.Limits
 public import Mathlib.CategoryTheory.Presentable.Directed
 public import StacksFrontier.Cotangent.DirectedColimit
 import StacksCore.Tactic.EgaSgaAttribute
-public import Mathlib.CategoryTheory.Abelian.Exact
 
 /-!
 # Vanishing of the cotangent complex passes to a filtered colimit

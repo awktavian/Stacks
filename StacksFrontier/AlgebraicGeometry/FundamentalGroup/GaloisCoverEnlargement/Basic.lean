@@ -59,7 +59,7 @@ theorem nonempty_fullyFaithful_finiteEtaleBaseChange_of_isNormal {X : Scheme.{u}
   intro p hp
   have : IsIntegrallyClosed (X.presheaf.stalk p) := IsNormal.stalk_normal p
   refine isConnectedPuncturedStrictHenselization_of_isIntegrallyClosed _ fun hfield ↦ hp ?_
-  exact scheme_genericPoints_mem_dense_open X U.is_open' hdense
+  exact scheme_genericPoints_mem_dense_open X U.2 hdense
     ((ringKrullDim_stalk_eq_zero_iff_mem_genericPoints X p).mp
       (ringKrullDim_eq_zero_of_isField hfield))
 
@@ -100,10 +100,10 @@ lemma genericFiberToPreimage_homOfLE {U U' : S.Opens} (hUU' : U ≤ U') (hη : g
 lemma exists_specializes_mem_preimage [Flat f] {U U' : S.Opens} (hUU' : U ≤ U')
     (hη : genericPoint S ∈ U) (x : (f ⁻¹ᵁ U').toScheme) :
     ∃ y ∈ Set.range (X.homOfLE (f.preimage_mono hUU')), y ⤳ x := by
-  obtain ⟨x', hx'x, hfx'⟩ := Flat.generalizingMap f (genericPoint_specializes (f x.val))
-  have hx'U' : x' ∈ f ⁻¹ᵁ U' := hx'x.mem_open (f ⁻¹ᵁ U').isOpen x.property
+  obtain ⟨x', hx'x, hfx'⟩ := Flat.generalizingMap f (genericPoint_specializes (f x.1))
+  have hx'U' : x' ∈ f ⁻¹ᵁ U' := hx'x.mem_open (f ⁻¹ᵁ U').isOpen x.2
   have hx'U : x' ∈ f ⁻¹ᵁ U := by
-    change f x' ∈ U
+    show f x' ∈ U
     rwa [hfx']
   exact ⟨⟨x', hx'U'⟩, ⟨⟨x', hx'U⟩, Scheme.homOfLE_apply' _ _ _⟩,
     Topology.IsInducing.subtypeVal.specializes_iff.mp hx'x⟩
@@ -131,7 +131,7 @@ theorem galoisExtendsOver_of_extension [Flat f] [IsLocallyNoetherian X] [IsNorma
     (Y : FiniteEtaleGaloisCover (f ⁻¹ᵁ U).toScheme G)
     (e : (finiteEtaleBaseChange (genericFiberToPreimage f U hη)).obj Y.obj ≅ Z.obj)
     (he : ∀ g : Gᵐᵒᵖ, (finiteEtaleBaseChange (genericFiberToPreimage f U hη)).map
-      (Y.action g).asIso.hom ≫ e.hom = e.hom ≫ (Z.action g).asIso.hom)
+      (Y.action g).hom ≫ e.hom = e.hom ≫ (Z.action g).hom)
     (F : FiniteEtaleOver (f ⁻¹ᵁ U').toScheme)
     (eF : (finiteEtaleBaseChange (X.homOfLE (f.preimage_mono hUU'))).obj F ≅ Y.obj) :
     GaloisExtendsOver f Z U' := by

@@ -59,7 +59,7 @@ public lemma formallyUnramified_stalkMap_iff
   let p := (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal
   let q := (hV.primeIdealOf ⟨x, hx⟩).asIdeal
   have : q.LiesOver p :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).asIdeal).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).1).symm⟩
   let := Localization.AtPrime.algebraOfLiesOver p q
   trans Algebra.FormallyUnramified (Localization.AtPrime p) (Localization.AtPrime q)
   · rw [← RingHom.formallyUnramified_algebraMap]
@@ -89,9 +89,9 @@ private theorem etaleAt_of_smooth_appLE_of_formallyUnramified_stalkMap {X S : Sc
   let W : X.Opens := X.basicOpen r
   let hW : W ≤ f ⁻¹ᵁ V := (X.basicOpen_le r).trans e
   refine ⟨W, hU.basicOpen r, ?_, V, hV, hW, ?_⟩
-  · change (⟨x, hx⟩ : U).val ∈ X.basicOpen r
+  · show (⟨x, hx⟩ : U).1 ∈ X.basicOpen r
     rw [← hU.fromSpec_primeIdealOf ⟨x, hx⟩]
-    change hU.primeIdealOf ⟨x, hx⟩ ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen r
+    show hU.primeIdealOf ⟨x, hx⟩ ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen r
     rw [hU.fromSpec_preimage_basicOpen]
     exact hr
   · have := hU.isLocalization_basicOpen r

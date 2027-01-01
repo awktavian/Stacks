@@ -131,12 +131,12 @@ theorem mem_inheritedTopology_functorPullback (r : X ⥤ C) [r.IsFibered]
   let I : Type (max v₁ w) :=
     Σ c : X, {h : c ⟶ a // r.IsStronglyCartesian (r.map h) h ∧ R.arrows (r.map h)}
   let Z : I → X := fun i => i.1
-  let g : ∀ i, Z i ⟶ a := fun i => i.2.val
+  let g : ∀ i, Z i ⟶ a := fun i => i.2.1
   have himg : Sieve.ofArrows (fun i => r.obj (Z i)) (fun i => r.map (g i)) = R := by
     apply le_antisymm
     · rw [Sieve.generate_le_iff]
       rintro W u ⟨i⟩
-      exact i.2.property.2
+      exact i.2.2.2
     · intro V k hk
       obtain ⟨c, h, hc⟩ := CategoryTheory.Functor.IsPreFibered.exists_isCartesian' k
       have : r.IsCartesian k h := hc
@@ -145,10 +145,10 @@ theorem mem_inheritedTopology_functorPullback (r : X ⥤ C) [r.IsFibered]
       obtain rfl : k = r.map h := IsHomLift.eq_of_isHomLift r k h
       exact Sieve.ofArrows_mk _ _ (⟨c, h, inferInstance, hk⟩ : I)
   refine (r.inheritedTopology J).superset_covering ?_
-    (generate_ofArrows_mem_inheritedTopology r J g (fun i => i.2.property.1) (himg ▸ hR))
+    (generate_ofArrows_mem_inheritedTopology r J g (fun i => i.2.2.1) (himg ▸ hR))
   rw [Sieve.generate_le_iff]
   rintro V k ⟨i⟩
-  exact i.2.property.2
+  exact i.2.2.2
 
 namespace IsFibredOneMorphism
 
@@ -276,14 +276,14 @@ theorem equalizerSieve_mem_inheritedTopology (hp : p.IsFiberedInGroupoids)
   intro Z g hg
   change R.arrows (p.map g) at hg
   obtain ⟨v, -, hv⟩ := exists_comp_pullbackMap_eq hp g g
-  have hkey : Functor.IsPreFibered.pullbackMap x.property (p.map g) ≫
+  have hkey : Functor.IsPreFibered.pullbackMap x.2 (p.map g) ≫
         Functor.Fiber.fiberInclusion.map α =
-      Functor.IsPreFibered.pullbackMap x.property (p.map g) ≫ Functor.Fiber.fiberInclusion.map β :=
+      Functor.IsPreFibered.pullbackMap x.2 (p.map g) ≫ Functor.Fiber.fiberInclusion.map β :=
     (Functor.pullbackFiberHom_fac α (p.map g)).symm.trans
       ((congrArg (fun m => Functor.Fiber.fiberInclusion.map m ≫
-          Functor.IsPreFibered.pullbackMap y.property (p.map g)) (hloc (p.map g) hg)).trans
+          Functor.IsPreFibered.pullbackMap y.2 (p.map g)) (hloc (p.map g) hg)).trans
         (Functor.pullbackFiberHom_fac β (p.map g)))
-  change g ≫ a = g ≫ b
+  show g ≫ a = g ≫ b
   exact CategoryTheory.comp_eq_comp_of_fac v _ hv cart hkey hαfac hβfac
 
 /-- **Cover-dense.** A 1-morphism inducing an equivalence of stackifications is cover-dense for
@@ -300,39 +300,39 @@ theorem isCoverDense_of_isStackificationEquivalence (hq : q.IsFiberedInGroupoids
   refine ⟨fun y => ?_⟩
   obtain ⟨R, hR, hloc⟩ := heq.2 (q.obj y) (Functor.Fiber.mk rfl)
   let I := Σ V : C, {k : V ⟶ q.obj y // R.arrows k}
-  let xx : ∀ z : I, p.Fiber z.1 := fun z => (hloc z.2.property).choose
+  let xx : ∀ z : I, p.Fiber z.1 := fun z => (hloc z.2.2).choose
   let ee : ∀ z : I,
       (Functor.fiberFunctorOfCompEq hF.comp_eq z.1).obj (xx z) ≅
-        Functor.pullbackFiber q (Functor.Fiber.mk rfl) z.2.val := fun z =>
-    (hloc z.2.property).choose_spec.some
-  let g : ∀ z : I, F.obj (xx z).val ⟶ y := fun z =>
+        Functor.pullbackFiber q (Functor.Fiber.mk rfl) z.2.1 := fun z =>
+    (hloc z.2.2).choose_spec.some
+  let g : ∀ z : I, F.obj (xx z).1 ⟶ y := fun z =>
     Functor.Fiber.fiberInclusion.map (ee z).hom ≫
-      Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk rfl).property z.2.val
-  have hbaseObj (z : I) : q.obj (F.obj (xx z).val) = z.1 := by
+      Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk rfl).2 z.2.1
+  have hbaseObj (z : I) : q.obj (F.obj (xx z).1) = z.1 := by
     rw [← Functor.comp_obj, hF.comp_eq]
-    exact (xx z).property
+    exact (xx z).2
   have h₁lift (z : I) : q.IsHomLift (𝟙 z.1)
-      (Functor.Fiber.fiberInclusion.map (ee z).hom) := (ee z).hom.property
-  have hmap (z : I) : q.map (g z) = eqToHom (hbaseObj z) ≫ z.2.val :=
+      (Functor.Fiber.fiberInclusion.map (ee z).hom) := (ee z).hom.2
+  have hmap (z : I) : q.map (g z) = eqToHom (hbaseObj z) ≫ z.2.1 :=
     Functor.map_comp_eq_eqToHom_comp q (Functor.Fiber.fiberInclusion.map (ee z).hom)
       (Functor.IsPreFibered.pullbackMap
-        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).property z.2.val) (h₁lift z)
-      (inferInstanceAs (q.IsHomLift z.2.val (Functor.IsPreFibered.pullbackMap
-        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).property z.2.val))) (hbaseObj z)
-  have hbase : Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).val))
+        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).2 z.2.1) (h₁lift z)
+      (inferInstanceAs (q.IsHomLift z.2.1 (Functor.IsPreFibered.pullbackMap
+        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).2 z.2.1))) (hbaseObj z)
+  have hbase : Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).1))
       (fun z => q.map (g z)) = R := by
     apply le_antisymm
     · rw [Sieve.generate_le_iff]
       rintro V k ⟨z⟩
       rw [hmap z]
-      exact R.downward_closed z.2.property (eqToHom (hbaseObj z))
+      exact R.downward_closed z.2.2 (eqToHom (hbaseObj z))
     · intro V k hk
       let z : I := ⟨V, ⟨k, hk⟩⟩
-      have hz : (Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).val))
+      have hz : (Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).1))
           (fun z => q.map (g z))).arrows (q.map (g z)) :=
         Sieve.ofArrows_mk _ _ z
       rw [hmap z] at hz
-      simpa [z] using (Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).val))
+      simpa [z] using (Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).1))
         (fun z => q.map (g z))).downward_closed hz (eqToHom (hbaseObj z).symm)
   have hgen := generate_ofArrows_mem_inheritedTopology q J g (fun z => hq.isStronglyCartesian (g z))
     (by rwa [hbase])

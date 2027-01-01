@@ -44,16 +44,6 @@ for a morphism `f : X' ⟶ X` over the situation `X'/S` whose structure morphism
 * [Stacks Project, Lemma 60.26.3, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -100,22 +90,19 @@ end Objects
 out of `S₁` read through `e` give the bounds for `(fS, fX)`.  The proof is `subst e`. -/
 theorem crisModuleCohomologyMap_bound_congr {S' : GlobalCrystallineSituation.{u}}
     [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-    [haveI := instHasSheafifyOpensAddCommGrpCat S';
-      HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+    [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
     [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
     (F : ModuleSheaf S') (n : ℤ) (i : ℕ) {S₁ S₂ : GlobalCrystallineSituation.{u}} (e : S₁ = S₂)
     (fS : S₂.S ⟶ S'.S) (fX : S₂.X ⟶ S'.X)
     (hf : S₂.toClosedFiber ≫ DividedPowerScheme.closedFiberMap fS = fX ≫ S'.toClosedFiber)
     [HasDerivedCategory.{w} (Sheaf (smallTopology S₂) AddCommGrpCat.{u + 1})]
-    [haveI := instHasSheafifyOpensAddCommGrpCat S₂;
-      HasDerivedCategory.{w'} (Sheaf (opensTopology S₂) AddCommGrpCat.{u + 1})]
+    [HasDerivedCategory.{w'} (Sheaf (opensTopology S₂) AddCommGrpCat.{u + 1})]
     (hf₁ : S₁.toClosedFiber ≫ DividedPowerScheme.closedFiberMap
         (cast (congrArg (fun S : GlobalCrystallineSituation.{u} => S.S ⟶ S'.S) e.symm) fS) =
       cast (congrArg (fun S : GlobalCrystallineSituation.{u} => S.X ⟶ S'.X) e.symm) fX ≫
         S'.toClosedFiber)
     (h : ∀ [HasDerivedCategory.{w} (Sheaf (smallTopology S₁) AddCommGrpCat.{u + 1})]
-      [haveI := instHasSheafifyOpensAddCommGrpCat S₁;
-        HasDerivedCategory.{w'} (Sheaf (opensTopology S₁) AddCommGrpCat.{u + 1})],
+      [HasDerivedCategory.{w'} (Sheaf (opensTopology S₁) AddCommGrpCat.{u + 1})],
       (∀ x, crisModuleCohomologyMap S₁ S'
           (cast (congrArg (fun S : GlobalCrystallineSituation.{u} => S.S ⟶ S'.S) e.symm) fS)
           (cast (congrArg (fun S : GlobalCrystallineSituation.{u} => S.X ⟶ S'.X) e.symm) fX)
@@ -154,11 +141,9 @@ theorem natCast_pow_pow_succ (d i : ℕ) :
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology T) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w}
     (Sheaf (smallTopology (T.frobeniusTwistSituation hp)) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat T;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology T) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat (T.frobeniusTwistSituation hp);
-    HasDerivedCategory.{w'}
-      (Sheaf (opensTopology (T.frobeniusTwistSituation hp)) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology T) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'}
+    (Sheaf (opensTopology (T.frobeniusTwistSituation hp)) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
 
 /-- **The bound of [Stacks, Tag 07QA] for `F_{X/S₀}` at `q = p ^ d`, read on `X/S`.**  The bound
@@ -167,9 +152,7 @@ of `X` through `X^{(1)}`, with exponent `(p ^ d)^{i + 1}`, gives the annihilatio
 of the cokernel of the same map over `X/S` by `p^{d(i + 1)}`. -/
 theorem zsmul_id_kernel_cokernel_crisModuleCohomologyMap_relativeFrobeniusToTwist_of (d i : ℕ)
     (G : ModuleSheaf (T.frobeniusTwistSituation hp))
-    (h : haveI := instHasSheafifyOpensAddCommGrpCat
-             (overSituation (T.frobeniusTwistSituation hp) (T.relativeFrobeniusToTwist hp));
-      ∀ [HasDerivedCategory.{w} (Sheaf (smallTopology (overSituation
+    (h : ∀ [HasDerivedCategory.{w} (Sheaf (smallTopology (overSituation
         (T.frobeniusTwistSituation hp) (T.relativeFrobeniusToTwist hp))) AddCommGrpCat.{u + 1})]
       [HasDerivedCategory.{w'} (Sheaf (opensTopology (overSituation
         (T.frobeniusTwistSituation hp) (T.relativeFrobeniusToTwist hp))) AddCommGrpCat.{u + 1})],
@@ -236,7 +219,7 @@ theorem relativeFrobeniusToTwist_isIteratedAlphaPCover_cohomologyBound (d : ℕ)
   refine ⟨hcov, fun G hG i => ?_⟩
   exact zsmul_id_kernel_cokernel_crisModuleCohomologyMap_relativeFrobeniusToTwist_of T hp d i _
     (annihilated_ker_coker_crisModuleCohomologyMap_of_isIteratedAlphaPCover
-      (T.frobeniusTwistSituation hp) (T.relativeFrobeniusToTwist hp) (T.p ^ d) hcov.1 hcov.2
+      (T.frobeniusTwistSituation hp) (T.relativeFrobeniusToTwist hp) hp (T.p ^ d) hcov.1 hcov.2
       G hG i)
 
 end Crystalline.GlobalCrystallineSituation.SmallSite

@@ -97,23 +97,23 @@ variable {X' Y : Scheme.{u}}
 base over an affine open lies in the direct image of an ideal sheaf as soon as its pullback to
 each member of a cover of the preimage lies in that ideal sheaf. -/
 theorem mem_ideal_map_of_forall_le (f : X' ⟶ Y) [QuasiCompact f] (𝒜 : X'.IdealSheafData)
-    (W : Y.affineOpens) (y : Γ(Y, W.val)) {ι : Type*} (V : ι → X'.affineOpens)
-    (hV : ∀ i, (V i).val ≤ f ⁻¹ᵁ W.val) (hcov : f ⁻¹ᵁ W.val ≤ ⨆ i, (V i).val)
-    (hy : ∀ i, (f.appLE W.val (V i).val (hV i)).hom y ∈ 𝒜.ideal (V i)) :
+    (W : Y.affineOpens) (y : Γ(Y, W.1)) {ι : Type*} (V : ι → X'.affineOpens)
+    (hV : ∀ i, (V i).1 ≤ f ⁻¹ᵁ W.1) (hcov : f ⁻¹ᵁ W.1 ≤ ⨆ i, (V i).1)
+    (hy : ∀ i, (f.appLE W.1 (V i).1 (hV i)).hom y ∈ 𝒜.ideal (V i)) :
     y ∈ (𝒜.map f).ideal W := by
-  change y ∈ (𝒜.subschemeι ≫ f).ker.ideal W
+  show y ∈ (𝒜.subschemeι ≫ f).ker.ideal W
   rw [Scheme.Hom.ker_apply, RingHom.mem_ker]
-  refine 𝒜.subscheme.IsSheaf.section_ext (U := Opposite.op ((𝒜.subschemeι ≫ f) ⁻¹ᵁ W.val)) ?_
+  refine 𝒜.subscheme.IsSheaf.section_ext (U := Opposite.op ((𝒜.subschemeι ≫ f) ⁻¹ᵁ W.1)) ?_
   intro x hx
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp
-    (hcov (show 𝒜.subschemeι x ∈ f ⁻¹ᵁ W.val from hx))
-  have hle : (𝒜.subschemeι ⁻¹ᵁ (V i).val) ≤ (𝒜.subschemeι ≫ f) ⁻¹ᵁ W.val := by
+    (hcov (show 𝒜.subschemeι x ∈ f ⁻¹ᵁ W.1 from hx))
+  have hle : (𝒜.subschemeι ⁻¹ᵁ (V i).1) ≤ (𝒜.subschemeι ≫ f) ⁻¹ᵁ W.1 := by
     rw [Scheme.Hom.comp_preimage]
     exact ((TopologicalSpace.Opens.map 𝒜.subschemeι.base).map (homOfLE (hV i))).le
   refine ⟨_, hle, hi, ?_⟩
-  have h2 : (𝒜.subschemeι ≫ f).appLE W.val (𝒜.subschemeι ⁻¹ᵁ (V i).val) hle
-      = f.appLE W.val (V i).val (hV i) ≫ 𝒜.subschemeι.app (V i).val := by
-    rw [← Scheme.Hom.appLE_eq_app 𝒜.subschemeι (U := (V i).val), Scheme.Hom.appLE_comp_appLE]
+  have h2 : (𝒜.subschemeι ≫ f).appLE W.1 (𝒜.subschemeι ⁻¹ᵁ (V i).1) hle
+      = f.appLE W.1 (V i).1 (hV i) ≫ 𝒜.subschemeι.app (V i).1 := by
+    rw [← Scheme.Hom.appLE_eq_app 𝒜.subschemeι (U := (V i).1), Scheme.Hom.appLE_comp_appLE]
   rw [map_zero, ← CommRingCat.comp_apply, ← Scheme.Hom.appLE, h2, CommRingCat.comp_apply]
   exact RingHom.mem_ker.mp ((Scheme.IdealSheafData.ker_subschemeι_app 𝒜 (V i)).ge (hy i))
 
@@ -124,7 +124,7 @@ theorem compl_support_subset_range (ℐ : S.IdealSheafData) :
     ((ℐ.support.compl : S.Opens) : Set S) ⊆ Set.range (blowUpToBase ℐ).base := by
   intro x hx
   obtain ⟨y, hy⟩ := (blowUpToBase ℐ ∣_ ℐ.support.compl).homeomorph.surjective ⟨x, hx⟩
-  refine ⟨y.val, ?_⟩
+  refine ⟨y.1, ?_⟩
   simpa using congrArg Subtype.val hy
 
 /-- **The support of a second centre.** If the inverse image of `J` on the blowup is
@@ -156,11 +156,11 @@ theorem supportSet_subset_of_comap_eq {ℐ : S.IdealSheafData}
 
 /-- The ideal of `E ^ D · 𝒦` on a chart of the blowup. -/
 theorem ideal_exceptionalIdeal_pow_mul_chartOpens (ℐ : S.IdealSheafData) (W : S.affineOpens)
-    {a : Γ(S, W.val)} (ha : a ∈ ℐ.ideal W) (𝒦 : (blowUp ℐ).IdealSheafData) (D : ℕ) :
+    {a : Γ(S, W.1)} (ha : a ∈ ℐ.ideal W) (𝒦 : (blowUp ℐ).IdealSheafData) (D : ℕ) :
     (exceptionalIdeal ℐ ^ D * 𝒦).ideal (chartOpens ℐ W ha)
       = Ideal.map (chartStructureMap ℐ W ha).hom (ℐ.ideal W) ^ D
         * 𝒦.ideal (chartOpens ℐ W ha) := by
-  change ((exceptionalIdeal ℐ).ideal (chartOpens ℐ W ha)) ^ D * _ = _
+  show ((exceptionalIdeal ℐ).ideal (chartOpens ℐ W ha)) ^ D * _ = _
   rw [show exceptionalIdeal ℐ = ℐ.comap (blowUpToBase ℐ) from rfl,
     ideal_comap_blowUpToBase_chartOpens]
 
@@ -179,55 +179,55 @@ theorem exists_factorization [CompactSpace S] [QuasiSeparatedSpace S]
   have : QuasiCompact (blowUpToBase ℐ) := by
     rw [← blowUpIso_hom_comp ℐ]
     infer_instance
-  have hcovuniv : (Set.univ : Set S) ⊆ ⋃ W : S.affineOpens, ((W.val : S.Opens) : Set S) := by
+  have hcovuniv : (Set.univ : Set S) ⊆ ⋃ W : S.affineOpens, ((W.1 : S.Opens) : Set S) := by
     intro x _
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact Set.mem_iUnion.mpr ⟨⟨W, hW⟩, hxW⟩
   obtain ⟨t, ht⟩ := (isCompact_univ (X := (S : TopCat))).elim_finite_subcover
-    (fun W : S.affineOpens ↦ ((W.val : S.Opens) : Set S)) (fun W ↦ W.val.is_open') hcovuniv
+    (fun W : S.affineOpens ↦ ((W.1 : S.Opens) : Set S)) (fun W ↦ W.1.2) hcovuniv
   choose g hg using fun W : S.affineOpens ↦ hℐ W
   have hgspan : ∀ W : S.affineOpens,
-      Ideal.span (Set.range fun i : {y // y ∈ g W} ↦ (i : Γ(S, W.val))) = ℐ.ideal W := by
+      Ideal.span (Set.range fun i : {y // y ∈ g W} ↦ (i : Γ(S, W.1))) = ℐ.ideal W := by
     intro W
     rw [← hg W]
     congr 1
-    exact Subtype.range_coe (s := (g W : Set Γ(S, W.val)))
-  have hga : ∀ (W : S.affineOpens) (i : {y // y ∈ g W}), (i : Γ(S, W.val)) ∈ ℐ.ideal W :=
+    exact Subtype.range_coe (s := (g W : Set Γ(S, W.1)))
+  have hga : ∀ (W : S.affineOpens) (i : {y // y ∈ g W}), (i : Γ(S, W.1)) ∈ ℐ.ideal W :=
     fun W i ↦ (hgspan W).le (Ideal.subset_span ⟨i, rfl⟩)
   choose dW hdW hJW using fun W : S.affineOpens ↦
     exists_pos_forall_ge_fg_le_pow_and_map_chartStructureMap_eq ℐ W
-      (fun i : {y // y ∈ g W} ↦ (i : Γ(S, W.val))) (hga W) (hℐ W) 𝒦 h𝒦
+      (fun i : {y // y ∈ g W} ↦ (i : Γ(S, W.1))) (hga W) (hℐ W) 𝒦 h𝒦
   set D : ℕ := t.sup dW + 1 with hD
   have hDge : ∀ W ∈ t, dW W ≤ D := fun W hW ↦ (Finset.le_sup hW).trans (Nat.le_succ _)
   have hDpos : 0 < D := Nat.succ_pos _
   choose JW hJWfg hJWle hJWchart using fun W : {W : S.affineOpens // W ∈ t} ↦
-    hJW W.val D (hDge W.val W.property)
+    hJW W.1 D (hDge W.1 W.2)
   choose gJ hgJ using fun W : {W : S.affineOpens // W ∈ t} ↦ hJWfg W
   have hcov : ∀ W : S.affineOpens,
-      ⨆ i : {z // z ∈ g W}, (chartOpens ℐ W (hga W i)).val = blowUpToBase ℐ ⁻¹ᵁ W.val := fun W ↦ by
+      ⨆ i : {z // z ∈ g W}, (chartOpens ℐ W (hga W i)).1 = blowUpToBase ℐ ⁻¹ᵁ W.1 := fun W ↦ by
     simpa only [← Scheme.Hom.image_top_eq_opensRange] using
       iSup_opensRange_blowUpAffineChart_of_span ℐ W _ (hga W) (hgspan W)
   have hchart := fun (W : {W : S.affineOpens // W ∈ t}) i ↦
-    (ideal_exceptionalIdeal_pow_mul_chartOpens ℐ W.val (hga W.val i) 𝒦 D).trans (hJWchart W i).symm
+    (ideal_exceptionalIdeal_pow_mul_chartOpens ℐ W.1 (hga W.1 i) 𝒦 D).trans (hJWchart W i).symm
   set 𝒢 : S.IdealSheafData :=
     (exceptionalIdeal ℐ ^ D * 𝒦).map (blowUpToBase ℐ) ⊓ ℐ ^ D with h𝒢
   have hmemG : ∀ (W : {W : S.affineOpens // W ∈ t}) (y : {z // z ∈ gJ W}),
-      (y : Γ(S, (W : S.affineOpens).val)) ∈ 𝒢.ideal W.val := by
+      (y : Γ(S, (W : S.affineOpens).1)) ∈ 𝒢.ideal W.1 := by
     intro W y
-    have hyJ : (y : Γ(S, (W : S.affineOpens).val)) ∈ JW W := by
+    have hyJ : (y : Γ(S, (W : S.affineOpens).1)) ∈ JW W := by
       rw [← hgJ W]
-      exact Ideal.subset_span y.property
+      exact Ideal.subset_span y.2
     refine ⟨?_, hJWle W hyJ⟩
-    refine mem_ideal_map_of_forall_le (blowUpToBase ℐ) _ W.val _
-      (fun i : {z // z ∈ g W.val} ↦ chartOpens ℐ W.val (hga W.val i))
-      (fun i ↦ chartOpens_le ℐ W.val (hga W.val i)) ?_ fun i ↦ ?_
-    · exact (hcov W.val).ge
+    refine mem_ideal_map_of_forall_le (blowUpToBase ℐ) _ W.1 _
+      (fun i : {z // z ∈ g W.1} ↦ chartOpens ℐ W.1 (hga W.1 i))
+      (fun i ↦ chartOpens_le ℐ W.1 (hga W.1 i)) ?_ fun i ↦ ?_
+    · exact (hcov W.1).ge
     · rw [hchart W i]
       exact Ideal.mem_map_of_mem _ hyJ
   choose Jsh hJshle hJshfg hJshmem using fun (W : {W : S.affineOpens // W ∈ t})
     (y : {z // z ∈ gJ W}) ↦
-      Stacks.IdealSheaf.exists_fg_le_of_mem 𝒢 (W : S.affineOpens).property (hmemG W y)
+      Stacks.IdealSheaf.exists_fg_le_of_mem 𝒢 (W : S.affineOpens).2 (hmemG W y)
   have hcomap : (⨆ p : Σ W : {W : S.affineOpens // W ∈ t}, {z // z ∈ gJ W},
         Jsh p.fst p.snd).comap (blowUpToBase ℐ) = exceptionalIdeal ℐ ^ D * 𝒦 := by
     refine le_antisymm ?_ ?_
@@ -235,11 +235,11 @@ theorem exists_factorization [CompactSpace S] [QuasiSeparatedSpace S]
       exact iSup_le fun p ↦ (hJshle p.fst p.snd).trans inf_le_left
     · refine Scheme.IdealSheafData.le_of_iSup_eq_top
         (fun q : Σ W : {W : S.affineOpens // W ∈ t}, {z // z ∈ g (W : S.affineOpens)} ↦
-          chartOpens ℐ q.fst.val (hga q.fst.val q.snd)) ?_ fun q ↦ ?_
+          chartOpens ℐ q.fst.1 (hga q.fst.1 q.snd)) ?_ fun q ↦ ?_
       · refine top_le_iff.mp fun x _ ↦ ?_
         obtain ⟨W, hW, hxW⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ ((blowUpToBase ℐ).base x)))
         obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp
-          (show x ∈ ⨆ i : {z // z ∈ g W}, (chartOpens ℐ W (hga W i)).val by
+          (show x ∈ ⨆ i : {z // z ∈ g W}, (chartOpens ℐ W (hga W i)).1 by
             rw [hcov W]
             exact hxW)
         exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨W, hW⟩, i⟩, hi⟩
@@ -248,7 +248,7 @@ theorem exists_factorization [CompactSpace S] [QuasiSeparatedSpace S]
         rw [← hgJ q.fst]
         exact Ideal.span_le.mpr fun y hy ↦
           le_iSup (fun p : Σ W : {W : S.affineOpens // W ∈ t}, {z // z ∈ gJ W} ↦
-            Jsh p.fst p.snd) ⟨q.fst, ⟨y, hy⟩⟩ q.fst.val (hJshmem q.fst ⟨y, hy⟩)
+            Jsh p.fst p.snd) ⟨q.fst, ⟨y, hy⟩⟩ q.fst.1 (hJshmem q.fst ⟨y, hy⟩)
   refine ⟨D, ⨆ p : Σ W : {W : S.affineOpens // W ∈ t}, {z // z ∈ gJ W}, Jsh p.fst p.snd,
     hDpos, ?_, ?_, supportSet_subset_of_comap_eq hDpos hcomap, hcomap⟩
   · intro V
@@ -292,7 +292,7 @@ theorem exists_factorization_blowUp [CompactSpace S] [QuasiSeparatedSpace S]
     rw [hsc, hb, Set.image_comp, Set.image_preimage_eq _ hsurj]
   have hexceptional : exceptionalIdeal I
       = (AlgebraicGeometry.exceptionalIdeal I).comap (blowUpIso I).hom := by
-    change I.comap (blowUpToBase I) = (I.comap (AlgebraicGeometry.blowUpToBase I)).comap _
+    show I.comap (blowUpToBase I) = (I.comap (AlgebraicGeometry.blowUpToBase I)).comap _
     rw [← Scheme.IdealSheafData.comap_comp, blowUpIso_hom_comp]
   refine ⟨d, J, hd, hJft, hJle, ?_, ?_⟩
   · intro x hx

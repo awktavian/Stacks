@@ -41,8 +41,8 @@ base change, so a covering sieve contains such a family. -/
 theorem exists_point_of_ofArrows_mem_topology {U : SpacesEtale B S hS X} {I : Type*}
     {V : I → SpacesEtale B S hS X} {f : ∀ i, V i ⟶ U}
     (hf : Sieve.ofArrows V f ∈ topology B S hS X U)
-    (p : points B S hS ((toSpaces B S hS X).obj U).obj) :
-    ∃ (i : I) (q : points B S hS ((toSpaces B S hS X).obj (V i)).obj),
+    (p : points B S hS ((toSpaces B S hS X).obj U).1) :
+    ∃ (i : I) (q : points B S hS ((toSpaces B S hS X).obj (V i)).1),
       pointsMap B S hS _ ((toSpaces B S hS X).map (f i)).hom q = p := by
   rw [Precoverage.mem_toGrothendieck_iff_of_isStableUnderComposition] at hf
   obtain ⟨R, hR, hle⟩ := hf
@@ -246,9 +246,9 @@ theorem isPullback_ambient {ξ ζ₁ ζ₂ ω : EtaleSmoothLift B S hS ι hι W 
         exact q₂.lift_fst _ _ _
   refine IsPullback.of_iso hP ⟨d, c, hdc, hcd⟩ (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_
     (by simp) (by simp)
-  · change fst ≫ 𝟙 _ = d ≫ Hom.ambient a
+  · show fst ≫ 𝟙 _ = d ≫ Hom.ambient a
     rw [Category.comp_id, ← hc₁, ← Category.assoc, hdc, Category.id_comp]
-  · change snd ≫ 𝟙 _ = d ≫ Hom.ambient b
+  · show snd ≫ 𝟙 _ = d ≫ Hom.ambient b
     rw [Category.comp_id, ← hc₂, ← Category.assoc, hdc, Category.id_comp]
 
 /-- **The ambient components of a covering family form an étale covering.** If the base
@@ -332,10 +332,10 @@ theorem exists_overlap {ξ ζ₁ ζ₂ : EtaleSmoothLift B S hS ι hι W x hx} (
       (congrArg (eqToHom _ ≫ ·) (Category.comp_id _))
   let hb : ω.base ⟶ ζ₂.base := eqToHom hdom ≫ pullback.snd (Hom.base m₁) (Hom.base m₂)
   have hhb : hb ≫ Hom.base m₂ = Hom.base (a ≫ m₁) := by
-    change _ = Hom.base a ≫ Hom.base m₁
+    show _ = Hom.base a ≫ Hom.base m₁
     rw [hfac, Category.assoc, Category.assoc, pullback.condition]
   refine ⟨ω, a, fillIn m₂ (a ≫ m₁) hb hhb, ?_, (fillIn_comp _ _ _ _).symm⟩
-  change IsPullback (Hom.base a) hb _ _
+  show IsPullback (Hom.base a) hb _ _
   rw [hfac]
   exact IsPullback.of_iso (IsPullback.of_hasPullback _ _) (eqToIso hdom).symm (Iso.refl _)
     (Iso.refl _) (Iso.refl _) (by simp) (by simp [hb]) (by simp) (by simp)
@@ -497,7 +497,7 @@ theorem isomIsSheafFor_proj {U : Space.SpacesEtale B S hS W}
       t.hom.left.hom q') (hbr (ξr i))).trans hq'⟩
   have hn : ∀ i, Hom.base (ξr i).hom ≫ eqToHom hη.symm = Hom.base (φ i ≫ (ηr i).hom) := by
     intro i
-    change proj.map (ξr i).hom ≫ eqToHom hη.symm = proj.map (φ i) ≫ proj.map (ηr i).hom
+    show proj.map (ξr i).hom ≫ eqToHom hη.symm = proj.map (φ i) ≫ proj.map (ηr i).hom
     rw [hbr (ξr i), hbφ, hbr (ηr i)]
     simp
   have hcompat : ∀ k l (ω : EtaleSmoothLift B S hS ι hι W x hx) (a : ω ⟶ (ξr k).pt)
@@ -549,7 +549,7 @@ theorem isomIsSheafFor_proj {U : Space.SpacesEtale B S hS W}
   have hgf : ∀ g' : ξ ⟶ η, Hom.base g' = eqToHom hη.symm →
       Functor.FibreHom proj ξ η rfl hη g' := fun g' hb => by
     have h : proj.IsHomLift (eqToHom hη.symm) g' := hb ▸ IsHomLift.map _ g'
-    change proj.IsHomLift (eqToHom rfl ≫ eqToHom hη.symm) g'
+    show proj.IsHomLift (eqToHom rfl ≫ eqToHom hη.symm) g'
     rw [eqToHom_trans]
     exact h
   have := hgf g hgb

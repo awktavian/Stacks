@@ -46,11 +46,6 @@ its cohomology is the cohomology on `h_V`, finite by the scheme-level [Stacks, T
 * `AlgebraicGeometry.Space.hasCoherentWitnessOnIntegralSubspaces_hasFiniteGlobalCohomologyOver`
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -58,6 +53,7 @@ open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
 open Stacks.Ample
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.Space.pointTopology
 
 universe u
@@ -78,23 +74,22 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasFiniteGlobalCohomologyOver
   let Zs := closedSubfunctorSpace B S hS hZ
   let i : Zs ⟶ X := closedSubfunctorι B S hS hZ
   have hi : IsClosedImmersion B S hS i.hom := hZ.2
-  have hq : IsProper B S hS (i ≫ f).hom := isProper_comp' B S hS i.hom f.hom X.property
-    (schemeSpace T).property (isProper_of_isClosedImmersion B S hS Zs.property X.property _ hi) hf
+  have hq : IsProper B S hS (i ≫ f).hom := isProper_comp' B S hS i.hom f.hom X.2
+    (schemeSpace T).2 (isProper_of_isClosedImmersion B S hS Zs.2 X.2 _ hi) hf
   have hrep : ∀ W : BigFppfOver B S hS,
       _root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W) →
         HasEtaleLocalProperty B S hS (yoneda.obj W)
           (fun V : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian V) :=
     fun W hW => hasEtaleLocalProperty_of_representable B S hS _ _ W (Iso.refl _) hW
-  have hXN := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property (schemeSpace
-      T).property f.hom
+  have hXN := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (schemeSpace T).2 f.hom
     hf.2.1.1 (hrep T hTn)
   have hZN := hasEtaleLocalProperty_isLocallyNoetherian_closedSubfunctor B S hS X hXN hZ
   obtain ⟨V, ρ, hρp, hρs, L, hL, hamp⟩ :=
-    exists_properSurjective_schemeCover_isAmple_of_isProper_toAffine B S hS T hTa Zs.property
+    exists_properSurjective_schemeCover_isAmple_of_isProper_toAffine B S hS T hTa Zs.2
       (i ≫ f).hom hq
   let p : schemeSpace V ⟶ Zs := ObjectProperty.homMk ρ
   have hpT : IsProper B S hS (p ≫ i ≫ f).hom :=
-    isProper_comp' B S hS ρ (i ≫ f).hom Zs.property (schemeSpace T).property hρp hq
+    isProper_comp' B S hS ρ (i ≫ f).hom Zs.2 (schemeSpace T).2 hρp hq
   let g : V ⟶ T := Yoneda.fullyFaithful.preimage (p ≫ i ≫ f).hom
   have hyg : yoneda.map g = (p ≫ i ≫ f).hom := Yoneda.fullyFaithful.map_preimage _
   have hg : schemeSpaceMap g = p ≫ i ≫ f := ObjectProperty.hom_ext _ hyg
@@ -103,13 +98,12 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasFiniteGlobalCohomologyOver
   have hVln : _root_.AlgebraicGeometry.IsLocallyNoetherian
       ((BigFppfOver.toScheme B S hS).obj V) :=
     LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map g)
-  have hZsep : IsAbsolutelySeparated B S hS hZtop Zs.obj :=
+  have hZsep : IsAbsolutelySeparated B S hS hZtop Zs.1 :=
     isAbsolutelySeparated_of_isSeparated_to_affine B S hS hZtop T hTa (i ≫ f).hom hq.1
-  have hZqc : IsQuasiCompactSpace B S hS Zs.obj :=
+  have hZqc : IsQuasiCompactSpace B S hS Zs.1 :=
     isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS (i ≫ f).hom
       (isAffineSpace_yoneda B S hS T hTa) hq.2.1.2
-  obtain ⟨U, hUaff, hUcov⟩ :=
-    SmallEtale.exists_affineObject_coversTop B S hS Zs.obj Zs.property hZqc
+  obtain ⟨U, hUaff, hUcov⟩ := SmallEtale.exists_affineObject_coversTop B S hS Zs.1 Zs.2 hZqc
   have hUln := isLocallyNoetherian_chart B S hS hZN U
   obtain ⟨d₀, hd₀⟩ := exists_isZero_rightDerived_modulePushforward_representedModuleOf B S hS
     hZtop hZsep p hρp U hUaff (GrothendieckTopology.coversTop_punit hUcov) L hamp
@@ -128,21 +122,21 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasFiniteGlobalCohomologyOver
   have hMc : IsCoherent B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V) M :=
     isCoherent_representedModuleOf B S hS V (hrep V hVln) _ hMqc
       (Stacks.AmpleGlobalGeneration.isFiniteType_biproduct_const_of_isInvertibleModule Ld)
-  have hpM : IsCoherent B S hS Zs.obj Zs.property ((modulePushforward B S hS p).obj M) :=
+  have hpM : IsCoherent B S hS Zs.1 Zs.2 ((modulePushforward B S hS p).obj M) :=
     isCoherent_modulePushforward_of_isProper B S hS p
-      (relativelyRepresentable_of_isAlgebraicSpace B S hS Zs.property ρ) hρp hZN M hMc
+      (relativelyRepresentable_of_isAlgebraicSpace B S hS Zs.2 ρ) hρp hZN M hMc
   have hiF : IsFinite B S hS i.hom := isFinite_of_isClosedImmersion B S hS i.hom hi
-  have hGc : IsCoherent B S hS X.obj X.property
+  have hGc : IsCoherent B S hS X.1 X.2
       ((modulePushforward B S hS i).obj ((modulePushforward B S hS p).obj M)) :=
     isCoherent_modulePushforward_of_isFinite' B S hS i hiF hXN _ hpM
   refine ⟨(modulePushforward B S hS i).obj ((modulePushforward B S hS p).obj M), hGc, ?_, ?_⟩
   · have hT : IsClosed (Set.range (pointsMap B S hS Z.toFunctor Z.ι)) :=
-      isClosed_range_pointsMap_of_isClosedImmersion B S hS X.property Z.ι hi
-    have hZeq : Z = reducedClosedSubspace B S hS X.obj X.property _ hT :=
-      (existsUnique_reducedClosedSubspace' B S hS X.property _ hT).unique ⟨hZ, rfl, hred.1⟩
-        ⟨isClosedSubspace_reducedClosedSubspace' B S hS X.property _ hT,
-          range_pointsMap_ι_reducedClosedSubspace B S hS X.obj X.property _ hT,
-          hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.obj X.property _ hT⟩
+      isClosed_range_pointsMap_of_isClosedImmersion B S hS X.2 Z.ι hi
+    have hZeq : Z = reducedClosedSubspace B S hS X.1 X.2 _ hT :=
+      (existsUnique_reducedClosedSubspace' B S hS X.2 _ hT).unique ⟨hZ, rfl, hred.1⟩
+        ⟨isClosedSubspace_reducedClosedSubspace' B S hS X.2 _ hT,
+          range_pointsMap_ι_reducedClosedSubspace B S hS X.1 X.2 _ hT,
+          hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.1 X.2 _ hT⟩
     have hann : reducedIdealSheaf B S hS X _ hT ≤ annihilatorIdealSheaf B S hS X
         ((modulePushforward B S hS i).obj ((modulePushforward B S hS p).obj M)) := by
       have hsub : reducedClosedSubspaces B S hS X _ hT = ⟨Z, hZ⟩ := Subtype.ext hZeq.symm
@@ -161,9 +155,9 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasFiniteGlobalCohomologyOver
         ((modulePushforward B S hS p).obj M)
       have h2 := moduleSupportSet_modulePushforward_representedModuleOf_eq_univ B S hS V p hρs
         Ld σ
-      change supportOfSheaf B S hS X.obj _ = _
+      show supportOfSheaf B S hS X.1 _ = _
       rw [h1]
-      change pointsMap B S hS Z.toFunctor Z.ι '' (moduleSupportSet B S hS Zs
+      show pointsMap B S hS Z.toFunctor Z.ι '' (moduleSupportSet B S hS Zs
         ((modulePushforward B S hS p).obj M)) = _
       rw [h2, Set.image_univ]
     rw [schemeTheoreticSupport_eq_reducedClosedSubspace B S hS X _ hGc _ hT hann hsupp, ← hZeq]
@@ -184,9 +178,7 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasFiniteGlobalCohomologyOver
         (globalSectionsRingHomSite B S hS i).comp (globalSectionsRingHomSite B S hS f) :=
       globalSectionsRingHomSite_comp B S hS i f
     let H := ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf
-          (smallEtaleRingedSite B S hS (schemeSpace V).obj
-          (schemeSpace V).property).O)).rightDerived
+      (ringSheaf (smallEtaleRingedSite B S hS (schemeSpace V).1 (schemeSpace V).2).O)).rightDerived
         k).obj M
     have iso := ModuleCat.restrictScalarsComp'App _ _ _ hc1 H ≪≫
       ModuleCat.restrictScalarsComp'App _ _ _ hc2 _ ≪≫

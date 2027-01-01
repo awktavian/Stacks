@@ -51,7 +51,7 @@ general restricted power series ring. -/
 public noncomputable def idealSystemInverseLimitSubring {ι : Type w} [Preorder ι]
     (J : ι → Ideal A) (hJ : Antitone J) (σ : Type v) :
     Subring (∀ i : ι, MvPolynomial σ (A ⧸ J i)) where
-  carrier := {f | ∀ ⦃i j : ι⦄ (hij : i ≤ j), idealSystemTransition J hJ σ hij (f j) = f i}
+  carrier f := ∀ ⦃i j : ι⦄ (hij : i ≤ j), idealSystemTransition J hJ σ hij (f j) = f i
   zero_mem' := fun _ _ _ ↦ map_zero _
   one_mem' := fun _ _ _ ↦ map_one _
   add_mem' hf hg := by

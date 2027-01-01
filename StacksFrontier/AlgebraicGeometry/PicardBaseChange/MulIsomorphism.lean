@@ -19,8 +19,7 @@ faithfully flat, and let `L` be an invertible `𝒪_X`-module whose pullback to 
 
 is an isomorphism.  The two invertibility clauses are proved in
 `StacksFrontier/AlgebraicGeometry/PicardBaseChange/Sections.lean` and
-`StacksFrontier/AlgebraicGeometry/PicardBaseChange/InverseSections.lean`.  This file proves the
-multiplication clause.
+`StacksFrontier/AlgebraicGeometry/PicardBaseChange/InverseSections.lean`.  This file proves the multiplication clause.
 
 The proof is the source's: the multiplication is surjective after pulling back to `X_B`,
 because there `L` is trivial, and surjectivity descends along the faithfully flat ring map
@@ -63,17 +62,15 @@ below:
 
 **Where the tag sits.** The multiplication below is
 `Stacks.SheafOfModules.Invertible.globalSectionsMulNegOne`
-(`StacksFrontier/AlgebraicGeometry/PicardBaseChange/InversePairing.lean`), built from the braiding,
-`tensorPowerOneIso` and
+(`StacksFrontier/AlgebraicGeometry/PicardBaseChange/InversePairing.lean`), built from the braiding, `tensorPowerOneIso` and
 one step of the defining integer iteration of Tag 01CU.  That composite **is** Tag 01CU's
 coherent multiplication `mulIso 1 (-1)`:
 `Stacks.SheafOfModules.Invertible.tensorPowerCoherence_mulIso_one_negOne`
-(`StacksFrontier/AlgebraicGeometry/TensorPowerCoherence/NegOne.lean`) proves the equality, the
-`TensorPowerCoherence`
+(`StacksFrontier/AlgebraicGeometry/TensorPowerCoherence/NegOne.lean`) proves the equality, the `TensorPowerCoherence`
 structure of Tag 01CU now being part of the development.  The `@[stacks 0CDX]` attribute for
 this clause is therefore carried by the transcription written with the coherent multiplication,
-`StacksFrontier/AlgebraicGeometry/PicardBaseChange/CoherentMul.lean`, which follows from the theorem
-below by that equality; no attribute is attached here only so that the clause has one site.
+`StacksFrontier/AlgebraicGeometry/PicardBaseChange/CoherentMul.lean`, which follows from the theorem below by that
+equality; no attribute is attached here only so that the clause has one site.
 
 **The pairing is bundled as a linear map, not as a bilinear function.** The scalars of the
 tensor product of two modules of sections are spelled
@@ -81,8 +78,8 @@ tensor product of two modules of sections are spelled
 pattern wants a bare `CommSemiring`, so `rw [TensorProduct.add_tmul]` does not fire on a goal
 about the product of two sections.  Assembling the product as a composition of two linear maps
 ascribed at the `Γ(Y, ⊤)` spelling — the discipline of
-`StacksFrontier/AlgebraicGeometry/PicardBaseChange/InversePairingLinear.lean` — makes bilinearity a
-consequence of the construction, and the transfer lemma then takes the bundled map.
+`StacksFrontier/AlgebraicGeometry/PicardBaseChange/InversePairingLinear.lean` — makes bilinearity a consequence of the
+construction, and the transfer lemma then takes the bundled map.
 
 **Equations between morphisms of sheaves are read on sections in term mode.** The ringed-space
 spellings of the pullback functor, of the tensor product and of the structure sheaf are
@@ -145,11 +142,11 @@ theorem Module.surjective_lTensor_of_pairing
     rw [hcompat]
     exact Submodule.subset_span ⟨(s, t), rfl⟩
   have hright : ∀ (s : M) (n : N'), ν (ρM s ⊗ₜ[S] n) ∈ I := fun s n =>
-    hN.inductionOn (motive := fun n => ν (ρM s ⊗ₜ[S] n) ∈ I) n (fun t => hgen s t)
+    hN.inductionOn n _ (by simp) (fun t => hgen s t)
       (fun a n h => by rw [TensorProduct.tmul_smul, map_smul]; exact I.smul_mem _ h)
       (fun n₁ n₂ h₁ h₂ => by rw [TensorProduct.tmul_add, map_add]; exact I.add_mem h₁ h₂)
   have hall : ∀ (m : M') (n : N'), ν (m ⊗ₜ[S] n) ∈ I := fun m n =>
-    hM.inductionOn (motive := fun m => ν (m ⊗ₜ[S] n) ∈ I) m (fun s => hright s n)
+    hM.inductionOn m _ (by simp) (fun s => hright s n)
       (fun a m h => by rw [← TensorProduct.smul_tmul', map_smul]; exact I.smul_mem _ h)
       (fun m₁ m₂ h₁ h₂ => by rw [TensorProduct.add_tmul, map_add]; exact I.add_mem h₁ h₂)
   have hone' : (1 : S) ∈ I := hone ▸ hall m₀ n₀
@@ -207,22 +204,21 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 attribute [local instance] Stacks.SheafOfModules.monoidalCategoryPresheafOfModules
 
-/-- The sheafification unit of the tensor presheaf (the unit of
-`structureSheafificationAdjunction`, the sealed sheafification that is the last factor of the
-sheaf tensor product) is natural in both arguments: the product of two sections is carried to
-the product of their images. -/
+/-- The sheafification unit of the tensor presheaf is natural in both arguments: the product of
+two sections is carried to the product of their images. -/
 theorem toSheafify_tensorProductIso
     {A A' B B' : SheafOfModules.{w} (Stacks.SheafOfModules.TensorSheafification.structureSheaf O
       hO)}
     (e : A ≅ A') (f : B ≅ B') (U : Cᵒᵖ) (x : A.val.obj U) (y : B.val.obj U) :
     Hom.app (tensorProductIso O hO e f).hom.val U
-        (Hom.app ((structureSheafificationAdjunction O hO).unit.app
+        (Hom.app (Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
           ((PresheafOfModules.tensorObj (O := O) (A.val) (B.val)))) U
           (x ⊗ₜ y)) =
-      Hom.app ((structureSheafificationAdjunction O hO).unit.app
+      Hom.app (Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
         ((PresheafOfModules.tensorObj (O := O) (A'.val) (B'.val)))) U
         (Hom.app e.hom.val U x ⊗ₜ Hom.app f.hom.val U y) :=
-  (PresheafOfModules.hom_congr_apply ((structureSheafificationAdjunction O hO).unit.naturality
+  (PresheafOfModules.hom_congr_apply ((Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction
+    O hO).unit.naturality
     (e.hom.val ⊗ₘ f.hom.val)) U (x ⊗ₜ y)).symm
 
 /-- **The left unit constraint of the sheaf tensor product, on sections**: it sends the product
@@ -231,7 +227,7 @@ theorem toSheafify_tensorProductLeftUnitor
     (M : SheafOfModules.{w} (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)) (U :
       Cᵒᵖ) (m : M.val.obj U) :
     Hom.app (tensorProductLeftUnitor O hO M).hom.val U
-        (Hom.app ((structureSheafificationAdjunction O hO).unit.app
+        (Hom.app (Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
           ((PresheafOfModules.tensorObj (O := O)
             ((SheafOfModules.unit
               (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)).val)
@@ -240,13 +236,13 @@ theorem toSheafify_tensorProductLeftUnitor
   have leftUnitorApp : ∀ {R : CommRingCat.{w}} (N : ModuleCat.{w} R) (z : N),
       ConcreteCategory.hom (MonoidalCategory.leftUnitor N).hom ((1 : R) ⊗ₜ[R] z) = z :=
     fun N z => (ModuleCat.MonoidalCategory.leftUnitor_hom_apply 1 z).trans (one_smul _ z)
-  have key : (structureSheafificationAdjunction O hO).unit.app
+  have key : Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
         ((PresheafOfModules.tensorObj (O := O)
           ((SheafOfModules.unit
             (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)).val)
           (M.val))) ≫
         (tensorProductLeftUnitor O hO M).hom.val = (λ_ M.val).hom :=
-    ((structureSheafificationAdjunction O hO).unit_comp_map_eq_iff
+    ((Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction O hO).unit_comp_map_eq_iff
       (tensorProductLeftUnitor O hO M).hom (λ_ M.val).hom).mpr rfl
   exact (PresheafOfModules.hom_congr_apply key U (unitOne U ⊗ₜ m)).trans (leftUnitorApp _ m)
 
@@ -261,7 +257,7 @@ theorem exists_toSheafify_tmul_eq
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ (O) (forget₂ CommRingCat RingCat) (hO)⟩).obj
         (A)).obj (B))).val.obj U) :
     ∃ (m : A.val.obj U) (n : B.val.obj U),
-      Hom.app ((structureSheafificationAdjunction O hO).unit.app
+      Hom.app (Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
         ((PresheafOfModules.tensorObj (O := O) (A.val) (B.val)))) U
         (m ⊗ₜ n) = z := by
   set ψ : (((Stacks.SheafOfModules.Tensor.sheafTensor
@@ -270,9 +266,9 @@ theorem exists_toSheafify_tmul_eq
     tensorProductIso O hO eA (Iso.refl B) ≪≫ tensorProductLeftUnitor O hO B with hψ
   refine ⟨Hom.app eA.inv.val U (unitOne U), Hom.app ψ.hom.val U z,
     Stacks.SheafOfModules.isoValApp_injective ψ U ?_⟩
-  change Hom.app ψ.hom.val U _ = Hom.app ψ.hom.val U z
+  show Hom.app ψ.hom.val U _ = Hom.app ψ.hom.val U z
   rw [hψ]
-  change Hom.app (tensorProductLeftUnitor O hO B).hom.val U
+  show Hom.app (tensorProductLeftUnitor O hO B).hom.val U
       (Hom.app (tensorProductIso O hO eA (Iso.refl B)).hom.val U _) = _
   rw [toSheafify_tensorProductIso O hO eA (Iso.refl B) U (Hom.app eA.inv.val U (unitOne U))]
   have h1 : Hom.app eA.hom.val U (Hom.app eA.inv.val U (unitOne U)) = unitOne U :=
@@ -301,7 +297,7 @@ theorem mulNegOneIso_toSheafify (L : SheafOfModules.{w}
     [_root_.AlgebraicGeometry.SheafOfModules.IsInvertible O hO L] (U : Cᵒᵖ) (s : L.val.obj U)
     (t : (tensorPower O hO L (-1)).val.obj U) :
     Hom.app (mulNegOneIso O hO L).hom.val U
-        (Hom.app ((structureSheafificationAdjunction O hO).unit.app
+        (Hom.app (Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
           ((PresheafOfModules.tensorObj (O := O) (L.val) ((tensorPower O hO L
             (-1)).val)))) U (s ⊗ₜ t)) =
       sectionMulNegOne O hO L U s t :=
@@ -324,7 +320,7 @@ theorem pullbackUnitIso_hom_pullbackUnitSections (r : Γ(X, ⊤)) :
         (pullbackUnitSections p (SheafOfModules.unit X.ringCatSheaf) ⊤ r) =
       (p.app ⊤).hom r := by
   have : (SheafOfModules.pushforward.{u} p.toRingCatSheafHom).IsRightAdjoint := by
-    change (Scheme.Modules.pushforward p).IsRightAdjoint
+    show (Scheme.Modules.pushforward p).IsRightAdjoint
     infer_instance
   have h := SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit
     (φ := p.toRingCatSheafHom)
@@ -354,8 +350,8 @@ def pullbackMulNegOneIso :
 theorem pullbackMulNegOneIso_pullbackUnitSections (s : Γ(L, ⊤))
     (t : Γ(tensorPowerModule L (-1), ⊤)) :
     Hom.app (pullbackMulNegOneIso p L).hom.val (op ⊤)
-        (Hom.app ((structureSheafificationAdjunction Y.presheaf
-          Y.ringCatSheaf.property).unit.app
+        (Hom.app (Stacks.SheafOfModules.TensorSheafification.toSheafify Y.presheaf
+          Y.ringCatSheaf.property
           ((PresheafOfModules.tensorObj (O := Y.presheaf)
             (((Scheme.Modules.pullback p).obj L).val)
             (((Scheme.Modules.pullback p).obj (tensorPowerModule L (-1))).val)))) (op ⊤)
@@ -364,8 +360,6 @@ theorem pullbackMulNegOneIso_pullbackUnitSections (s : Γ(L, ⊤))
       (p.app ⊤).hom (globalSectionsMulNegOne L s t) := by
   have h1 := (Stacks.RingedSpace.comparison_pullbackUnit_tmul p.toLRSHom.toShHom L
     (tensorPowerModule L (-1)) (op ⊤) s t).symm
-  refine Eq.trans (congrArg (fun z => Hom.app (pullbackMulNegOneIso p L).hom.val (op ⊤) z)
-    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply _ _ _ _)) ?_
   refine Eq.trans (congrArg (fun z => Hom.app (pullbackMulNegOneIso p L).hom.val (op ⊤) z) h1) ?_
   refine Eq.trans (congrArg (fun z => Hom.app (pullbackUnitIso p).hom.val (op ⊤)
       (Hom.app ((Scheme.Modules.pullback p).map
@@ -375,15 +369,11 @@ theorem pullbackMulNegOneIso_pullbackUnitSections (s : Γ(L, ⊤))
   refine Eq.trans (congrArg (fun z => Hom.app (pullbackUnitIso p).hom.val (op ⊤) z)
     (pullbackUnitSections_naturality_module p
       (mulNegOneIso X.presheaf X.ringCatSheaf.property L).hom ⊤
-      (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
+      (Hom.app (Stacks.SheafOfModules.TensorSheafification.toSheafify X.presheaf
+        X.ringCatSheaf.property
         ((PresheafOfModules.tensorObj (O := X.presheaf) (L.val)
           ((tensorPowerModule L (-1)).val)))) (op ⊤)
         (s ⊗ₜ t)))) ?_
-  refine Eq.trans (congrArg (fun z => Hom.app (pullbackUnitIso p).hom.val (op ⊤)
-    (pullbackUnitSections p (SheafOfModules.unit X.ringCatSheaf) ⊤
-      (Hom.app (mulNegOneIso X.presheaf X.ringCatSheaf.property L).hom.val (op ⊤) z)))
-    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply
-      _ _ _ _).symm) ?_
   refine Eq.trans (congrArg (fun z => Hom.app (pullbackUnitIso p).hom.val (op ⊤)
     (pullbackUnitSections p (SheafOfModules.unit X.ringCatSheaf) ⊤ z))
     (mulNegOneIso_toSheafify X.presheaf X.ringCatSheaf.property L (op ⊤) s t)) ?_
@@ -393,8 +383,8 @@ theorem pullbackMulNegOneIso_pullbackUnitSections (s : Γ(L, ⊤))
 def pullbackMulNegOne (m : Γ((Scheme.Modules.pullback p).obj L, ⊤))
     (n : Γ((Scheme.Modules.pullback p).obj (tensorPowerModule L (-1)), ⊤)) : Γ(Y, ⊤) :=
   Hom.app (pullbackMulNegOneIso p L).hom.val (op ⊤)
-    (Hom.app ((structureSheafificationAdjunction Y.presheaf
-      Y.ringCatSheaf.property).unit.app
+    (Hom.app (Stacks.SheafOfModules.TensorSheafification.toSheafify Y.presheaf
+      Y.ringCatSheaf.property
       ((PresheafOfModules.tensorObj (O := Y.presheaf)
         (((Scheme.Modules.pullback p).obj L).val)
         (((Scheme.Modules.pullback p).obj (tensorPowerModule L (-1))).val)))) (op ⊤) (m ⊗ₜ n))
@@ -413,7 +403,7 @@ def pullbackMulNegOneLinear :
     ((pullbackMulNegOneIso p L).hom.val.app (op ⊤)).hom
   let B : Γ((Scheme.Modules.pullback p).obj L, ⊤) ⊗[Γ(Y, ⊤)]
       Γ((Scheme.Modules.pullback p).obj (tensorPowerModule L (-1)), ⊤) →ₗ[Γ(Y, ⊤)] Γ(T, ⊤) :=
-    (((structureSheafificationAdjunction Y.presheaf Y.ringCatSheaf.property).unit.app
+    ((Stacks.SheafOfModules.TensorSheafification.toSheafify Y.presheaf Y.ringCatSheaf.property
       ((PresheafOfModules.tensorObj (O := Y.presheaf)
         (((Scheme.Modules.pullback p).obj L).val)
         (((Scheme.Modules.pullback p).obj (tensorPowerModule L (-1))).val)))).app (op ⊤)).hom

@@ -42,6 +42,10 @@ functions on `W` to the corresponding quotients (`AlgebraicGeometry.Space.siteCh
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -53,7 +57,7 @@ variable (B : BigFppfSite.{u}) (W S : Scheme.{u}) (hW : B.Contains W) (hS : B.Co
 `W`, as a morphism of algebraic spaces over `S`. -/
 abbrev relocalizeStructure (Y : AlgebraicSpaces B W hW) :
     relocalizeSpace B hW hS h Y ⟶ schemeSpace (Over.mk h) :=
-  ObjectProperty.homMk (OverShriek.relocalizeToYoneda h Y.obj)
+  ObjectProperty.homMk (OverShriek.relocalizeToYoneda h Y.1)
 
 variable {S W hS hW h}
 variable (X : AlgebraicSpaces B S hS) (π : X ⟶ schemeSpace (Over.mk h))
@@ -61,15 +65,14 @@ variable (X : AlgebraicSpaces B S hS) (π : X ⟶ schemeSpace (Over.mk h))
 /-- **The algebraic space over `W` underlying an algebraic space over `S` with a morphism to `W`**
 (Stacks 04SG, the quasi-inverse). -/
 abbrev siteChangeSpace : AlgebraicSpaces B W hW :=
-  (spacesOverSmallerBaseEquivalence B W S hW hS h).inverse.obj ⟨Over.mk π.hom, X.property⟩
+  (spacesOverSmallerBaseEquivalence B W S hW hS h).inverse.obj ⟨Over.mk π.hom, X.2⟩
 
 /-- The identification `Λ_h X' ≅ X` of the lower-shriek extension of the space over `W` with `X`,
 read off the counit of Stacks 04SG. -/
 def siteChangeIso :
     relocalizeSpace B hW hS h (siteChangeSpace B X π) ≅ X :=
-  let e := (spacesOverSmallerBaseEquivalence B W S hW hS h).counitIso.app ⟨Over.mk π.hom,
-      X.property⟩
-  let c := (smallerBasePresheafForgetIso B W S hW hS h).app (siteChangeSpace B X π).obj
+  let e := (spacesOverSmallerBaseEquivalence B W S hW hS h).counitIso.app ⟨Over.mk π.hom, X.2⟩
+  let c := (smallerBasePresheafForgetIso B W S hW hS h).app (siteChangeSpace B X π).1
   ObjectProperty.isoMk _ (c.symm ≪≫ (Over.forget _).mapIso
     ((ObjectProperty.ι _).mapIso e))
 
@@ -77,13 +80,12 @@ def siteChangeIso :
 @[reassoc (attr := simp)]
 theorem siteChangeIso_hom_comp :
     (siteChangeIso B X π).hom ≫ π = relocalizeStructure B W S hW hS h (siteChangeSpace B X π) := by
-  let e := (spacesOverSmallerBaseEquivalence B W S hW hS h).counitIso.app ⟨Over.mk π.hom,
-      X.property⟩
+  let e := (spacesOverSmallerBaseEquivalence B W S hW hS h).counitIso.app ⟨Over.mk π.hom, X.2⟩
   refine ObjectProperty.hom_ext _ ?_
   have hw := Over.w ((ObjectProperty.ι _).map e.hom)
   ext V s
   have h₁ := congrArg Over.Hom.left (ConcreteCategory.congr_hom (congrArg (fun q => q.app V) hw)
-    (((smallerBasePresheafForgetIso B W S hW hS h).inv.app (siteChangeSpace B X π).obj).app V s))
+    (((smallerBasePresheafForgetIso B W S hW hS h).inv.app (siteChangeSpace B X π).1).app V s))
   exact Over.OverMorphism.ext (h₁.trans (congrArg Over.Hom.left
     (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B W S hW hS h
       (siteChangeSpace B X π) V s)))
@@ -104,7 +106,7 @@ theorem targetScalars_apply_eq (π' : X' ⟶ schemeSpace T)
 /-- **The direct image commutes with multiplication by pulled-back functions**, in the spelling of
 `AlgebraicGeometry.Space.targetScalars`. -/
 theorem modulePushforward_map_globalSmul_targetScalars (f : X' ⟶ Y) (ρ : Y ⟶ schemeSpace T)
-    (F : Modules.{u, u} B S hS X'.obj X'.property) (x : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
+    (F : Modules.{u, u} B S hS X'.1 X'.2) (x : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
     (modulePushforward B S hS f).map
         (Stacks.Cohomology.SiteModules.globalSmul _ (targetScalars B S hS (f ≫ ρ) x) F) =
       Stacks.Cohomology.SiteModules.globalSmul _ (targetScalars B S hS ρ x)
@@ -120,85 +122,81 @@ of `Y ⟶ W`.**  The two pulled-back functions on a chart of `Y` and on the corr
 theorem relocalizeModulesEquivalence_inverse_map_globalSmul (Y : AlgebraicSpaces B W hW)
     (f' : Y ⟶ schemeSpace (baseTerminal B W hW))
     (x : Γ((BigFppfOver.toScheme B S hS).obj (Over.mk h), ⊤))
-    (M : Modules.{u, u} B S hS (relocalizeSpace B hW hS h Y).obj
-      (relocalizeSpace B hW hS h Y).property) :
-    (relocalizeModulesEquivalence B hW hS h Y.obj Y.property).inverse.map
+    (M : Modules.{u, u} B S hS (relocalizeSpace B hW hS h Y).1
+      (relocalizeSpace B hW hS h Y).2) :
+    (relocalizeModulesEquivalence B hW hS h Y.1 Y.2).inverse.map
         (Stacks.Cohomology.SiteModules.globalSmul _
           (targetScalars B S hS (relocalizeStructure B W S hW hS h Y) x) M) =
       Stacks.Cohomology.SiteModules.globalSmul _ (targetScalars B W hW f' x)
-        ((relocalizeModulesEquivalence B hW hS h Y.obj Y.property).inverse.obj M) := by
-  have hcoef : ∀ V : (SmallEtale B W hW Y.obj)ᵒᵖ,
-      (targetScalars B S hS (relocalizeStructure B W S hW hS h Y) x).val
-        (op ((SmallEtale.relocalize B hW hS h Y.obj Y.property).functor.obj V.unop) :
-          (smallEtaleRingedSite B S hS _ (relocalizeSpace B hW hS h Y).property).Cᵒᵖ) =
-      (targetScalars B W hW f' x).val V := by
+        ((relocalizeModulesEquivalence B hW hS h Y.1 Y.2).inverse.obj M) := by
+  have hcoef : ∀ V : (SmallEtale B W hW Y.1)ᵒᵖ,
+      (targetScalars B S hS (relocalizeStructure B W S hW hS h Y) x).1
+        (op ((SmallEtale.relocalize B hW hS h Y.1 Y.2).functor.obj V.unop) :
+          (smallEtaleRingedSite B S hS _ (relocalizeSpace B hW hS h Y).2).Cᵒᵖ) =
+      (targetScalars B W hW f' x).1 V := by
     intro V
     have h1 : chartToTarget B S hS (relocalizeStructure B W S hW hS h Y)
-        ((SmallEtale.relocalize B hW hS h Y.obj Y.property).functor.obj V.unop) =
-        relocalizeOverHom B W S hW hS h V.unop.obj.left := by
+        ((SmallEtale.relocalize B hW hS h Y.1 Y.2).functor.obj V.unop) =
+        relocalizeOverHom B W S hW hS h V.unop.1.left := by
       apply yoneda.map_injective
       rw [yoneda.map_preimage]
       ext V' k
       exact Over.OverMorphism.ext rfl
-    have h2 : (chartToTarget B W hW f' V.unop).left = V.unop.obj.left.hom := by
+    have h2 : (chartToTarget B W hW f' V.unop).left = V.unop.1.left.hom := by
       simpa using Over.w (chartToTarget B W hW f' V.unop)
-    change ((BigFppfOver.toScheme B S hS).map (chartToTarget B S hS
+    show ((BigFppfOver.toScheme B S hS).map (chartToTarget B S hS
         (relocalizeStructure B W S hW hS h Y)
-        ((SmallEtale.relocalize B hW hS h Y.obj Y.property).functor.obj V.unop))).appTop.hom x =
+        ((SmallEtale.relocalize B hW hS h Y.1 Y.2).functor.obj V.unop))).appTop.hom x =
       ((BigFppfOver.toScheme B W hW).map (chartToTarget B W hW f' V.unop)).appTop.hom x
     rw [h1]
-    change ((B.inclusion.map V.unop.obj.left.hom).appTop).hom x =
+    show ((B.inclusion.map V.unop.1.left.hom).appTop).hom x =
       ((B.inclusion.map (chartToTarget B W hW f' V.unop).left).appTop).hom x
     rw [h2]
   ext V m
   exact congrArg (fun c : (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS _ (relocalizeSpace B hW hS h Y).property).O).obj.obj
-        (op ((SmallEtale.relocalize B hW hS h Y.obj Y.property).functor.obj V.unop) :
-          (smallEtaleRingedSite B S hS _ (relocalizeSpace B hW hS h Y).property).Cᵒᵖ) =>
-      c • (show M.val.obj (op ((SmallEtale.relocalize B hW hS h Y.obj Y.property).functor.obj
-        V.unop) : (smallEtaleRingedSite B S hS _ (relocalizeSpace B hW hS h Y).property).Cᵒᵖ)
+      (smallEtaleRingedSite B S hS _ (relocalizeSpace B hW hS h Y).2).O).obj.obj
+        (op ((SmallEtale.relocalize B hW hS h Y.1 Y.2).functor.obj V.unop) :
+          (smallEtaleRingedSite B S hS _ (relocalizeSpace B hW hS h Y).2).Cᵒᵖ) =>
+      c • (show M.val.obj (op ((SmallEtale.relocalize B hW hS h Y.1 Y.2).functor.obj
+        V.unop) : (smallEtaleRingedSite B S hS _ (relocalizeSpace B hW hS h Y).2).Cᵒᵖ)
           from m)) (hcoef V)
 
 /-! ### The equivalence of module categories -/
 
 /-- The direct image of modules along the inverse of an isomorphism of algebraic spaces is an
 equivalence of categories. -/
-theorem isEquivalence_modulePushforward_inv {X' Y : AlgebraicSpaces B S hS} (e : X' ≅ Y) :
+instance isEquivalence_modulePushforward_inv {X' Y : AlgebraicSpaces B S hS} (e : X' ≅ Y) :
     (modulePushforward B S hS e.inv).IsEquivalence :=
   haveI : (modulePullback B S hS e.inv).IsEquivalence :=
     ((modulePushforwardCoherence B S hS).modulePullbackEquivalence e.symm).isEquivalence_functor
   (modulePullbackAdjunction B S hS e.inv).isEquivalence_right_of_isEquivalence_left
 
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_modulePushforward_inv
-
 /-- **The `𝒪_X`-modules are the `𝒪_{X'}`-modules**: the direct image along the identification
 `X ≅ Λ_h X'` followed by restriction to the small étale site of `X'`. -/
 def siteChangeModules :
-    Modules.{u, u} B S hS X.obj X.property ⥤
-      Modules.{u, u} B W hW (siteChangeSpace B X π).obj (siteChangeSpace B X π).property :=
+    Modules.{u, u} B S hS X.1 X.2 ⥤
+      Modules.{u, u} B W hW (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 :=
   modulePushforward B S hS (siteChangeIso B X π).inv ⋙
-    (relocalizeModulesEquivalence B hW hS h (siteChangeSpace B X π).obj
-      (siteChangeSpace B X π).property).inverse
+    (relocalizeModulesEquivalence B hW hS h (siteChangeSpace B X π).1
+      (siteChangeSpace B X π).2).inverse
 
 /-- The functor `siteChangeModules` from `𝒪_X`-modules to `𝒪_{X'}`-modules is an equivalence of
 categories. -/
-theorem isEquivalence_siteChangeModules : (siteChangeModules B X π).IsEquivalence :=
+instance isEquivalence_siteChangeModules : (siteChangeModules B X π).IsEquivalence :=
   haveI := isEquivalence_modulePushforward_inv B (siteChangeIso B X π)
   Functor.isEquivalence_trans _ _
-
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_siteChangeModules
 
 /-- **The equivalence of module categories carries the scalars from `W` on `X` to those on
 `X'`.** -/
 theorem siteChangeModules_map_globalSmul
     (f' : siteChangeSpace B X π ⟶ schemeSpace (baseTerminal B W hW))
     (x : Γ((BigFppfOver.toScheme B S hS).obj (Over.mk h), ⊤))
-    (N : Modules.{u, u} B S hS X.obj X.property) :
+    (N : Modules.{u, u} B S hS X.1 X.2) :
     (siteChangeModules B X π).map
         (Stacks.Cohomology.SiteModules.globalSmul _ (targetScalars B S hS π x) N) =
       Stacks.Cohomology.SiteModules.globalSmul _ (targetScalars B W hW f' x)
         ((siteChangeModules B X π).obj N) := by
-  change (relocalizeModulesEquivalence B hW hS h _ _).inverse.map
+  show (relocalizeModulesEquivalence B hW hS h _ _).inverse.map
       ((modulePushforward B S hS (siteChangeIso B X π).inv).map
         (Stacks.Cohomology.SiteModules.globalSmul _ (targetScalars B S hS π x) N)) = _
   conv_lhs => rw [show targetScalars B S hS π x = targetScalars B S hS ((siteChangeIso B X π).inv ≫
@@ -212,7 +210,7 @@ theorem siteChangeModules_map_globalSmul
 functions on `W`, compatibly with the projections. -/
 def siteChangeQuotientIso
     (f' : siteChangeSpace B X π ⟶ schemeSpace (baseTerminal B W hW))
-    (N : Modules.{u, u} B S hS X.obj X.property)
+    (N : Modules.{u, u} B S hS X.1 X.2)
     (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj (Over.mk h), ⊤)) :
     (siteChangeModules B X π).obj (idealQuotient (targetScalars B S hS π) N J) ≅
       idealQuotient (targetScalars B W hW f') ((siteChangeModules B X π).obj N) J :=
@@ -224,7 +222,7 @@ def siteChangeQuotientIso
 @[reassoc (attr := simp)]
 theorem map_idealQuotientπ_siteChangeQuotientIso_hom
     (f' : siteChangeSpace B X π ⟶ schemeSpace (baseTerminal B W hW))
-    (N : Modules.{u, u} B S hS X.obj X.property)
+    (N : Modules.{u, u} B S hS X.1 X.2)
     (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj (Over.mk h), ⊤)) :
     (siteChangeModules B X π).map (idealQuotientπ (targetScalars B S hS π) N J) ≫
         (siteChangeQuotientIso B X π f' N J).hom =

@@ -135,16 +135,16 @@ public theorem IsBaseChange.of_bijective_of_surjective_algebraMap
             map_smul' := ?_ }, ?_, ?_⟩
   · intro s n
     obtain ⟨r, rfl⟩ := hRS s
-    change g (e.symm (algebraMap R S r • n)) = algebraMap R S r • g (e.symm n)
+    show g (e.symm (algebraMap R S r • n)) = algebraMap R S r • g (e.symm n)
     rw [algebraMap_smul, algebraMap_smul, map_smul, map_smul]
   · refine LinearMap.ext fun m ↦ ?_
-    change g (e.symm (f m)) = g m
+    show g (e.symm (f m)) = g m
     rw [hef m]
   · intro h hh
     refine LinearMap.ext fun n ↦ ?_
     have key : h (f (e.symm n)) = g (e.symm n) :=
       congrArg (fun F : M →ₗ[R] Q ↦ F (e.symm n)) hh
-    change h n = g (e.symm n)
+    show h n = g (e.symm n)
     rw [← key, hfe' n]
 
 namespace Deformation.Examples
@@ -162,10 +162,10 @@ public theorem decompose_apply_gradedMap
   | @homogeneous i s =>
       by_cases hid : i = d
       · subst hid
-        rw [DirectSum.decompose_of_mem_same 𝒮 s.property,
-          DirectSum.decompose_of_mem_same 𝒬 (hf i s.val s.property)]
-      · rw [DirectSum.decompose_of_mem_ne 𝒮 s.property hid,
-          DirectSum.decompose_of_mem_ne 𝒬 (hf i s.val s.property) hid]
+        rw [DirectSum.decompose_of_mem_same 𝒮 s.2,
+          DirectSum.decompose_of_mem_same 𝒬 (hf i s.1 s.2)]
+      · rw [DirectSum.decompose_of_mem_ne 𝒮 s.2 hid,
+          DirectSum.decompose_of_mem_ne 𝒬 (hf i s.1 s.2) hid]
         simp
   | add x y hx hy =>
       rw [map_add, DirectSum.decompose_add, DirectSum.decompose_add]
@@ -179,7 +179,7 @@ public theorem bijective_of_bijective_gradedPieces
     (𝒮 : ℕ → Submodule R S) (𝒬 : ℕ → Submodule R' Q)
     [DirectSum.Decomposition 𝒮] [DirectSum.Decomposition 𝒬]
     (f : S →+ Q) (hf : ∀ (d : ℕ) (x : S), x ∈ 𝒮 d → f x ∈ 𝒬 d)
-    (hbij : ∀ d : ℕ, Function.Bijective fun s : 𝒮 d ↦ (⟨f s, hf d s.val s.property⟩ : 𝒬 d)) :
+    (hbij : ∀ d : ℕ, Function.Bijective fun s : 𝒮 d ↦ (⟨f s, hf d s.1 s.2⟩ : 𝒬 d)) :
     Function.Bijective f := by
   constructor
   · intro x y hxy
@@ -200,7 +200,7 @@ public theorem bijective_of_bijective_gradedPieces
     | zero => exact ⟨0, map_zero f⟩
     | @homogeneous i t =>
         obtain ⟨s, hs⟩ := (hbij i).surjective t
-        exact ⟨s.val, congrArg Subtype.val hs⟩
+        exact ⟨s.1, congrArg Subtype.val hs⟩
     | add q q' hq hq' =>
         obtain ⟨s, hs⟩ := hq
         obtain ⟨s', hs'⟩ := hq'
@@ -233,7 +233,7 @@ public theorem mem_gradedPiece_of_injective
     rw [Equiv.symm_apply_apply, DirectSum.decompose_symm_of] at h
     exact h
   rw [hxeq]
-  exact (DirectSum.decompose 𝒮 x d).property
+  exact (DirectSum.decompose 𝒮 x d).2
 
 /-- The inverse of a graded additive equivalence sends the `d`-th piece of the target into the
 `d`-th piece of the source. -/
@@ -334,12 +334,12 @@ public theorem exists_gradedRingEquiv_of_bijective_presentations
     rw [eφ.apply_symm_apply, hφe, hφsmul, hinv]
   refine ⟨eφ.symm.trans (RingEquiv.ofBijective ψ hψ), ?_, ?_, ?_⟩
   · intro r x
-    change ψ (eφ.symm (r • x)) = (eqToHom hb).hom r • ψ (eφ.symm x)
+    show ψ (eφ.symm (r • x)) = (eqToHom hb).hom r • ψ (eφ.symm x)
     rw [hinvsmul, hψsmul]
   · intro d x hx
     exact hψmem d (eφ.symm x) (symm_mem_gradedPiece_of_addEquiv 𝒮 X.grading eφ.toAddEquiv hφmem hx)
   · intro s
-    change ψ (eφ.symm (φ s)) = ψ s
+    show ψ (eφ.symm (φ s)) = ψ s
     rw [← hφe, eφ.symm_apply_apply]
 
 /-- Two graded algebras whose bases are identified by an equality and which are related by a
@@ -365,12 +365,12 @@ public theorem exists_iso_of_gradedRingEquiv
             hom_inv_id := ?_
             inv_hom_id := ?_ }, rfl, rfl, fun _ ↦ rfl, fun _ ↦ rfl⟩
   · refine ProjectiveGradedAlgebra.Hom.ext ?_ ?_
-    · change eqToHom hb ≫ eqToHom hb.symm = 𝟙 X.base
+    · show eqToHom hb ≫ eqToHom hb.symm = 𝟙 X.base
       rw [eqToHom_trans, eqToHom_refl]
     · refine RingHom.ext fun x ↦ ?_
       exact e.symm_apply_apply x
   · refine ProjectiveGradedAlgebra.Hom.ext ?_ ?_
-    · change eqToHom hb.symm ≫ eqToHom hb = 𝟙 Y.base
+    · show eqToHom hb.symm ≫ eqToHom hb = 𝟙 Y.base
       rw [eqToHom_trans, eqToHom_refl]
     · refine RingHom.ext fun y ↦ ?_
       exact e.apply_symm_apply y
@@ -476,25 +476,25 @@ public theorem bijective_of_gradedPresentation
     (hsurj : ∀ (d : ℕ) (p : P), p ∈ grading d → ∃ s ∈ 𝒮 d, H.map (φ s) = p)
     (hker : ∀ (d : ℕ) (s : S), s ∈ 𝒮 d → H.map (φ s) = 0 →
       s ∈ IsLocalRing.maximalIdeal (↑X.base) • 𝒮 d) :
-    (∀ d : ℕ, Function.Bijective fun s : 𝒮 d ↦ (⟨φ s, hmem d s.val s.property⟩ : X.grading d)) ∧
+    (∀ d : ℕ, Function.Bijective fun s : 𝒮 d ↦ (⟨φ s, hmem d s.1 s.2⟩ : X.grading d)) ∧
       Function.Bijective φ := by
   have hnil : IsNilpotent (IsLocalRing.maximalIdeal (↑X.base)) :=
     (isArtinianRing_iff_isNilpotent_maximalIdeal (↑X.base)).mp inferInstance
   have hpiece : ∀ d : ℕ,
-      Function.Bijective fun s : 𝒮 d ↦ (⟨φ s, hmem d s.val s.property⟩ : X.grading d) := by
+      Function.Bijective fun s : 𝒮 d ↦ (⟨φ s, hmem d s.1 s.2⟩ : X.grading d) := by
     intro d
     let fd : (𝒮 d) →ₗ[↑X.base] (X.grading d) :=
-      { toFun := fun s ↦ ⟨φ s, hmem d s.val s.property⟩
-        map_add' := fun a b ↦ Subtype.ext (map_add φ a.val b.val)
-        map_smul' := fun r a ↦ Subtype.ext (map_smul φ r a.val) }
+      { toFun := fun s ↦ ⟨φ s, hmem d s.1 s.2⟩
+        map_add' := fun a b ↦ Subtype.ext (map_add φ a.1 b.1)
+        map_smul' := fun r a ↦ Subtype.ext (map_smul φ r a.1) }
     have hbij : Function.Bijective fd := by
       refine LinearMap.bijective_of_isNilpotent_of_comp_bijective hnil fd (homPieceMap H d)
         (ker_homPieceMap H d) ?_ ?_
       · intro y
-        obtain ⟨s, hs, hsy⟩ := hsurj d y.val y.property
+        obtain ⟨s, hs, hsy⟩ := hsurj d y.1 y.2
         exact ⟨⟨s, hs⟩, Subtype.ext hsy⟩
       · intro x hx
-        refine (Submodule.mem_smul_top_iff _ _ x).mpr (hker d x.val x.property ?_)
+        refine (Submodule.mem_smul_top_iff _ _ x).mpr (hker d x.1 x.2 ?_)
         exact congrArg Subtype.val (LinearMap.mem_ker.mp hx)
     exact hbij
   exact ⟨hpiece, bijective_of_bijective_gradedPieces 𝒮 X.grading φ hmem hpiece⟩
@@ -507,7 +507,7 @@ public theorem eqToHom_comp_specialFiber_base
     (HX : X ⟶ specialFiber (Λ := Λ) P grading) (HY : Y ⟶ specialFiber (Λ := Λ) P grading)
     (hb : X.base = Y.base) : eqToHom hb ≫ HY.base = HX.base := by
   refine ArtinianLocalAlgCat.hom_ext (AlgHom.ext fun r ↦ ?_)
-  change HY.base.hom ((eqToHom hb).hom r) = HX.base.hom r
+  show HY.base.hom ((eqToHom hb).hom r) = HX.base.hom r
   rw [specialFiber_base_hom_eq_residue HY, specialFiber_base_hom_eq_residue HX]
   exact (eqToHom hb).residue_comm r
 
@@ -532,18 +532,18 @@ public theorem exists_iso_over_of_gradedRingEquiv
   obtain ⟨i, hibase, hibase', himap, himap'⟩ := exists_iso_of_gradedRingEquiv hb e hsmul hmem
   have hcommF : i.hom ≫ Y.hom = X.hom := by
     refine ProjectiveGradedAlgebra.Hom.ext ?_ (RingHom.ext fun x ↦ ?_)
-    · change i.hom.base ≫ Y.hom.base = X.hom.base
+    · show i.hom.base ≫ Y.hom.base = X.hom.base
       rw [hibase]
       exact eqToHom_comp_specialFiber_base X.hom Y.hom hb
-    · change Y.hom.map (i.hom.map x) = X.hom.map x
+    · show Y.hom.map (i.hom.map x) = X.hom.map x
       rw [himap x]
       exact hcompat x
   have hcommG : i.inv ≫ X.hom = Y.hom := by
     refine ProjectiveGradedAlgebra.Hom.ext ?_ (RingHom.ext fun y ↦ ?_)
-    · change i.inv.base ≫ X.hom.base = Y.hom.base
+    · show i.inv.base ≫ X.hom.base = Y.hom.base
       rw [hibase']
       exact eqToHom_comp_specialFiber_base Y.hom X.hom hb.symm
-    · change X.hom.map (i.inv.map y) = Y.hom.map y
+    · show X.hom.map (i.inv.map y) = Y.hom.map y
       rw [himap' y]
       have h := hcompat (e.symm y)
       rw [e.apply_symm_apply] at h

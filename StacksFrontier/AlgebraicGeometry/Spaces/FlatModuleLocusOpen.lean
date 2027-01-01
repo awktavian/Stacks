@@ -127,7 +127,7 @@ theorem chartPoint_iff_pointOfEtaleChart_eq (U : SmallEtale B S hS X)
       refine (Equiv.symm_apply_eq _).mpr ?_
       rw [← hpu]
       exact (pointsToScheme_class B S hS U.obj.left p).symm
-    change pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
+    show pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
       ((pointsEquivScheme B S hS U.obj.left).symm u) = x
     rw [hsymm]
     exact hpx
@@ -145,9 +145,9 @@ variable {Xs Ys : AlgebraicSpaces B S hS}
 /-- The image point of a geometric point lies in the flat locus exactly when the geometric stalk
 of the module there is flat over the étale local ring of the target. -/
 theorem mem_flatLocus_iff_isFlatOverAtGeometricPoint (f : Xs ⟶ Ys)
-    (F : Modules.{u, u} B S hS Xs.obj Xs.property) [F.IsQuasicoherentOnSite]
-    (xbar : GeometricPoint B S hS Xs.obj) :
-    xbar.image ∈ flatLocus B S hS Xs.property f.hom F ↔
+    (F : Modules.{u, u} B S hS Xs.1 Xs.2) [F.IsQuasicoherentOnSite]
+    (xbar : GeometricPoint B S hS Xs.1) :
+    xbar.image ∈ flatLocus B S hS Xs.2 f.hom F ↔
       IsFlatOverAtGeometricPoint B S hS f F xbar := by
   rw [mem_flatLocus_iff,
     ← isFlatOverAt_exists_chartDiagram_iff_isFlatOverAtGeometricPoint B S hS f F xbar]
@@ -157,15 +157,15 @@ theorem mem_flatLocus_iff_isFlatOverAtGeometricPoint (f : Xs ⟶ Ys)
 /-- The flat locus is the set of points of the source over which every geometric point has flat
 geometric stalk. -/
 theorem flatLocus_eq_setOf_forall_isFlatOverAtGeometricPoint (f : Xs ⟶ Ys)
-    (F : Modules.{u, u} B S hS Xs.obj Xs.property) [F.IsQuasicoherentOnSite] :
-    flatLocus B S hS Xs.property f.hom F =
-      {x : points B S hS Xs.obj | ∀ xbar : GeometricPoint B S hS Xs.obj,
+    (F : Modules.{u, u} B S hS Xs.1 Xs.2) [F.IsQuasicoherentOnSite] :
+    flatLocus B S hS Xs.2 f.hom F =
+      {x : points B S hS Xs.1 | ∀ xbar : GeometricPoint B S hS Xs.1,
         xbar.image = x → IsFlatOverAtGeometricPoint B S hS f F xbar} := by
   refine Set.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩
   · intro xbar hxbar
     subst hxbar
     exact (mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS f F xbar).1 hx
-  · obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS Xs.obj x
+  · obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS Xs.1 x
     exact (mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS f F xbar).2 (hx xbar rfl)
 
 /-- For a morphism of algebraic spaces locally of finite presentation and a quasi-coherent module
@@ -174,13 +174,13 @@ geometric stalks of the module are flat over the étale local rings of the targe
 @[stacks 05WV "openness of the flat locus, read through condition (2) of Stacks 05VU; \
 finite presentation of the module is read on the Zariski site of every etale scheme chart"]
 theorem isOpen_setOf_forall_isFlatOverAtGeometricPoint (f : Xs ⟶ Ys)
-    (F : Modules.{u, u} B S hS Xs.obj Xs.property) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS Xs.1 Xs.2) [F.IsQuasicoherentOnSite]
     (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hfp : IsFinitePresentationOnCharts B S hS Xs.property F) :
-    IsOpen {x : points B S hS Xs.obj | ∀ xbar : GeometricPoint B S hS Xs.obj,
+    (hfp : IsFinitePresentationOnCharts B S hS Xs.2 F) :
+    IsOpen {x : points B S hS Xs.1 | ∀ xbar : GeometricPoint B S hS Xs.1,
       xbar.image = x → IsFlatOverAtGeometricPoint B S hS f F xbar} := by
   rw [← flatLocus_eq_setOf_forall_isFlatOverAtGeometricPoint B S hS f F]
-  exact isOpen_flatLocus_of_isFinitePresentationOnCharts B S hS Xs.property f.hom F hf
+  exact isOpen_flatLocus_of_isFinitePresentationOnCharts B S hS Xs.2 f.hom F hf
     (fun U => isQuasicoherent_restrictToChart B S hS Xs F ‹_› U) hfp
 
 end AlgebraicGeometry.Space

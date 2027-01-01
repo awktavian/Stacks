@@ -96,7 +96,7 @@ theorem isIso_sliceTransitionPullback_app_iff (M : SheafOfModules.{u} R) :
   have := f.isIso_localizedPullbackMate V
   have : IsIso ((f.localizedPullbackMate V).app
       ((SheafOfModules.pushforward.{u} (F := G') ψ').obj M)) :=
-    inferInstanceAs (IsIso (NatTrans.app (f.localizedPullbackMate V) _))
+    inferInstanceAs (IsIso ((f.localizedPullbackMate V).natTrans.app _))
   rw [e₁, ← isIso_comp_right_iff _ (eqToHom (f.sliceRight_obj_restriction R τ V ψ M)), ← h,
     isIso_comp_left_iff, isIso_comp_left_iff]
 
@@ -205,7 +205,7 @@ theorem isIso_siteTransitionPullback_app_of_locally
   exact f.isIso_siteTransitionPullback_app_of_coversTop R τ ψ ψ' hτ hunit M
     (GrothendieckTopology.coversTop_obj_subtype f.u Y.J X.J
       (Stacks.Sites.coversTop_obj_of_preservesFiniteLimits f.u Y.J X.J) _ hM)
-    (fun i ↦ i.property)
+    (fun i ↦ i.2)
 
 end AlgebraicGeometry.RingedSite.Hom
 

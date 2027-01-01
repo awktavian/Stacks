@@ -57,14 +57,14 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  [IsNoetherian X.1] [Fact ℓ.Prime]
 
 /-- The tower map of the morphism of ℓ-adic sheaves of a map of towers is that map of towers. -/
 theorem LAdicSheaf.padicTowerMap_homOfPadicTower {F G : LAdicSheaf.{u, u + 1} B X ℓ}
@@ -78,7 +78,7 @@ theorem LAdicSheaf.padicTowerMap_homOfPadicTower {F G : LAdicSheaf.{u, u + 1} B 
 theorem LAdicSheaf.padicTowerMap_injective {F G : LAdicSheaf.{u, u + 1} B X ℓ} {φ ψ : F ⟶ G}
     (h : LAdicSheaf.padicTowerMap φ = LAdicSheaf.padicTowerMap ψ) : φ = ψ :=
   LAdicSheaf.hom_ext_of_padicLevelMap fun n =>
-    (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map_injective
+    (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map_injective
       (congrArg (fun t => NatTrans.app t (op n)) h)
 
 /-- The map of towers of levels of the zero morphism of ℓ-adic sheaves is zero. -/
@@ -239,15 +239,15 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {U W U' V : B.Scheme} [IsNoetherian U.obj] [IsNoetherian W.obj] [IsNoetherian U'.obj]
-  [IsNoetherian V.obj] (g : U ⟶ W)
+  {U W U' V : B.Scheme} [IsNoetherian U.1] [IsNoetherian W.1] [IsNoetherian U'.1]
+  [IsNoetherian V.1] (g : U ⟶ W)
   [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
   [IsSeparated (B.inclusion.map g)] (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
   (g' : U' ⟶ V) [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
@@ -260,7 +260,7 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
 /-- `f⁻¹ (k • φ) = k • f⁻¹ φ` for ℓ-adic sheaves. -/
 theorem LAdicSheaf.inverseImageMap_nsmul {F G : LAdicSheaf.{u, u + 1} B U ℓ} (k : ℕ) (φ : F ⟶ G) :
     LAdicSheaf.inverseImageMap jU (k • φ) = k • LAdicSheaf.inverseImageMap jU φ := by
-  change (LAdicSheaf.inverseImageFunctor jU).map (k • φ) = k • (LAdicSheaf.inverseImageFunctor
+  show (LAdicSheaf.inverseImageFunctor jU).map (k • φ) = k • (LAdicSheaf.inverseImageFunctor
       jU).map φ
   exact (LAdicSheaf.inverseImageFunctor jU).map_nsmul
 
@@ -456,7 +456,7 @@ theorem LAdicSheaf.lowerShriekTowerBaseChange_naturality (φ : K ⟶ K) (r : ℤ
         (LAdicSheaf.torsionFreeModelMap φ (LAdicSheaf.torsionBound K)))
         (etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map jU)))
         (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g') jg' r) :=
-    ObjectProperty.liftWhiskerIso_inv_naturality (IsLPowerTorsion ℓ U.obj)
+    ObjectProperty.liftWhiskerIso_inv_naturality (IsLPowerTorsion ℓ U.1)
       (LAdicSheaf.padicTower B U ℓ (LAdicSheaf.flatModel B ℓ K))
       (fun m => ⟨m.unop + 1, LAdicSheaf.padicTower_annihilated B U ℓ _ m.unop⟩)
       (LAdicSheaf.padicTowerMap (LAdicSheaf.torsionFreeModelMap φ (LAdicSheaf.torsionBound K)))
@@ -482,7 +482,7 @@ theorem LAdicSheaf.lowerShriekTowerBaseChange_naturality (φ : K ⟶ K) (r : ℤ
       Functor.whiskerRight (LAdicSheaf.padicTowerMap (LAdicSheaf.torsionFreeModelMap
         (LAdicSheaf.inverseImageMap jU φ) (LAdicSheaf.torsionBound (LAdicSheaf.inverseImage jU K))))
         (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g') jg' r) :=
-    have w3 : ∀ {F₀ F₁ F₂ F₃ : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] U'.obj} (a : F₀ ⟶ F₁) (b : F₁ ⟶ F₂)
+    have w3 : ∀ {F₀ F₁ F₂ F₃ : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] U'.1} (a : F₀ ⟶ F₁) (b : F₁ ⟶ F₂)
         (c : F₂ ⟶ F₃),
         Functor.whiskerRight a (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g') jg' r) ≫
           Functor.whiskerRight b (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g') jg' r) ≫
@@ -491,7 +491,7 @@ theorem LAdicSheaf.lowerShriekTowerBaseChange_naturality (φ : K ⟶ K) (r : ℤ
       fun a b c => by simp only [Functor.whiskerRight_comp]
     (w3 _ _ _).trans ((congrArg (fun t => Functor.whiskerRight t
       (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g') jg' r)) htower).trans (w3 _ _ _).symm)
-  have shape : ∀ {P Q R S : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] V.obj} (a : P ⟶ P) (einv : P ⟶ Q)
+  have shape : ∀ {P Q R S : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] V.1} (a : P ⟶ P) (einv : P ⟶ Q)
       (b : Q ⟶ Q) (x : Q ⟶ R) (y : R ⟶ S) (c : S ⟶ S), a ≫ einv = einv ≫ b →
         b ≫ x ≫ y = x ≫ y ≫ c → a ≫ einv ≫ x ≫ y = (einv ≫ x ≫ y) ≫ c := by
     intro P Q R S a einv b x y c h₁ h₂
@@ -530,8 +530,8 @@ theorem LAdicSheaf.mono_whiskerRight_padicTowerHigherDirectImageShriekIso_stable
   exact NatTrans.mono_of_mono_app _
 
 include hcond' in
-omit [AlgebraicGeometry.IsNoetherian V.obj] [LocallyOfFiniteType (B.inclusion.map g')]
-  [QuasiCompact (B.inclusion.map g')] [IsSeparated (B.inclusion.map g')] in
+omit [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
+  [IsSeparated (B.inclusion.map g')] in
 /-- The inclusion `stableImageι` of the stable image of the tower `lowerShriekTowerLES` for
 `g'` and the restriction of `K` along `jU` is a monomorphism of towers. -/
 theorem LAdicSheaf.mono_lowerShriekTowerLES_stableImageι :

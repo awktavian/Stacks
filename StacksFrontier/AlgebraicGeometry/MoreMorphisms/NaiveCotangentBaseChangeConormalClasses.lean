@@ -122,7 +122,7 @@ theorem map_conormalClassX_of_restrictScalars {K : CochainComplex (_root_.SheafO
     (m.val.app U (conormalClassX a φ eK U s) : (L.X (-1)).val.obj U) =
       conormalClassX a' φ' eL U t := by
   subst hm
-  change ((_root_.SheafOfModules.restrictScalars.{u} (underlyingRingHomOfSite (J :=
+  show ((_root_.SheafOfModules.restrictScalars.{u} (underlyingRingHomOfSite (J :=
       Opens.grothendieckTopology T) β)).map
     (eqToHom eL.symm)).val.app U (c.val.app U ((eqToHom eK).val.app U _)) = _
   rw [eqToHom_val_app_conormalClassX, hc, restrictScalars_map_eqToHom_val_app]
@@ -152,8 +152,7 @@ theorem naiveCotangentComplexMapOfSquare_f_negOne_conormalClassX (U : (Opens T)�
         (naiveCotangentComplex_X_negOne.{u, u, u, u} _ A' B' a') U
         ⟨(canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology T) A A' B B' f β).hom.app U
           t, kernelIdeal_le_comap_square _ _ _ _ (hom_of_square
-            (freeAlgebraMapOfSquare_comp_canonicalPresentation _ A A' B B' a a' f β hsq)) U
-                t.property⟩ :=
+            (freeAlgebraMapOfSquare_comp_canonicalPresentation _ A A' B B' a a' f β hsq)) U t.2⟩ :=
                 by
   have hm := naiveCotangentComplexMapOfSquare_f_negOne.{u, u, u, u} (Opens.grothendieckTopology T)
     A B a A' B' a' f β hsq
@@ -269,7 +268,7 @@ theorem naiveCotangentComplexInverseImageMap_f_negOne_unit_conormalClassX (U : (
           ((TopCat.Sheaf.pullback CommRingCat.{u} f).map a))
         (naiveCotangentComplex_X_negOne.{u, u, u, u} _ _ _ _) ((Opens.map f).op.obj U)
         ⟨(sectionsMapAlong f (inverseImagePresentationHom f A B) U).hom t,
-          kernelIdeal_le_comap_inverseImagePresentationHom f A B a U t.property⟩ := by
+          kernelIdeal_le_comap_inverseImagePresentationHom f A B a U t.2⟩ := by
   refine map_unit_conormalClassX f _ _ _ _ _ _ _ _
     (naiveCotangentComplexInverseImageMap_f_negOne f A B a) U t _ ?_
   refine (Stacks.SheafOfModules.inverseImageAdjunction_homEquiv_symm_val_app_unit f B
@@ -404,7 +403,7 @@ theorem spaceBaseChange_comp_square_f_negOne_towerUnitVal (U : (Opens T)ᵒᵖ)
     (hsq : (a ≫ b) ≫ 𝟙 C = bc ≫ s')
     (t : kernelIdeal (canonicalPresentation (Opens.grothendieckTopology T) A B a).hom U)
     (t' : kernelIdeal (canonicalPresentation (Opens.grothendieckTopology T) B'' C s').hom U)
-    (ht' : t'.val = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology T) A B'' C C bc
+    (ht' : t'.1 = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology T) A B'' C C bc
         (𝟙 C)).hom.app U
       ((canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology T) A A B C (𝟙 A) b).hom.app U
         t)) :
@@ -429,7 +428,7 @@ theorem spaceBaseChange_comp_square_f_negOne_towerUnitVal (U : (Opens T)ᵒᵖ)
         ⟨(canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology T) A A B C (𝟙 A) b).hom.app U
           t, kernelIdeal_le_comap_square _ _ _ _ (hom_of_square
             (freeAlgebraMapOfSquare_comp_canonicalPresentation _ A A B C a (a ≫ b) (𝟙 A) b
-              (Category.id_comp (a ≫ b)).symm)) U t.property⟩ := by
+              (Category.id_comp (a ≫ b)).symm)) U t.2⟩ := by
     unfold spaceBaseChangeNaiveCotangentMap baseChangeNaiveCotangentMap
     refine (extendScalars_comp_counit_f_towerUnitVal B C b _ (-1) U _).trans ?_
     exact naiveCotangentComplexMapOfSquare_f_negOne_conormalClassX _ _ _ _ _ _ _ _ _ _ _
@@ -467,7 +466,7 @@ theorem baseChangeComposite_f_negOne_unit_conormalClassX (U : (Opens X.carrier)�
       (Stacks.Sheaves.RingedSpaceDifferentials.inverseImageSheaf f'.toLRSHom.toShHom) X'.sheaf
       (ringedSpaceStructureMap f'.toLRSHom.toShHom)).hom
         ((Opens.map g'.toLRSHom.toShHom.hom.base).op.obj U))
-    (ht' : t'.val = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
+    (ht' : t'.1 = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
         (inverseImageBaseRing g'.toLRSHom.toShHom f.toLRSHom.toShHom)
         (Stacks.Sheaves.RingedSpaceDifferentials.inverseImageSheaf f'.toLRSHom.toShHom)
         X'.sheaf X'.sheaf bc (𝟙 _)).hom.app _
@@ -535,7 +534,7 @@ theorem baseChangeMapOfComparison_f_negOne_unit_conormalClassX (U : (Opens X.car
       (Stacks.Sheaves.RingedSpaceDifferentials.inverseImageSheaf f'.toLRSHom.toShHom) X'.sheaf
       (ringedSpaceStructureMap f'.toLRSHom.toShHom)).hom
         ((Opens.map g'.toLRSHom.toShHom.hom.base).op.obj U))
-    (ht' : t'.val = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
+    (ht' : t'.1 = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
         (inverseImageBaseRing g'.toLRSHom.toShHom f.toLRSHom.toShHom)
         (Stacks.Sheaves.RingedSpaceDifferentials.inverseImageSheaf f'.toLRSHom.toShHom)
         X'.sheaf X'.sheaf bc (𝟙 _)).hom.app _
@@ -712,7 +711,7 @@ theorem schemePresentationIso_hom_f_negOne_conormalClassX (U : (Opens X.carrier)
             (freeAlgebraMapOfSquare_comp_canonicalPresentation _ _ _ _ _ _ _ _ _
               ((Category.comp_id _).trans
                 (inverseImageCompIso_hom_comp (ringedSpaceHom i) (ringedSpaceHom h)).symm))) U
-            t.property⟩ := by
+            t.2⟩ := by
   unfold Stacks.NaiveCotangentTower.schemePresentationIso naiveCotangentComplexCompIsoOfEq
     naiveCotangentComplexCompIso
   simp only [Iso.trans_hom, eqToIso.hom]
@@ -1149,11 +1148,11 @@ theorem schemePresentationIso_inv_f_negOne_conormalClassX (U : (Opens X.carrier)
           (inverseImageCompIso (ringedSpaceHom i) (ringedSpaceHom h)).inv (𝟙 _)).hom.app U t,
           kernelIdeal_le_comap_square _ _ _ _ (hom_of_square
             (freeAlgebraMapOfSquare_comp_canonicalPresentation _ _ _ _ _ _ _ _ _
-              (inverseImageCompIso_inv_square i h))) U t.property⟩ := by
+              (inverseImageCompIso_inv_square i h))) U t.2⟩ := by
   refine iso_inv_f_val_app_of_hom _ _ _ _ _ ?_
   refine (schemePresentationIso_hom_f_negOne_conormalClassX i h U _).trans ?_
   exact congrArg (conormalClassX _ _ _ U) (Subtype.ext
-    (canonicalFreeAlgebraMapOfSquare_inv_hom_apply _ U t.val))
+    (canonicalFreeAlgebraMapOfSquare_inv_hom_apply _ U t.1))
 
 end SchemePresentationInv
 
@@ -1182,11 +1181,11 @@ theorem pulledPresentationNegOne_unit_conormalClassX (hip : i' ≫ p = g' ≫ i)
         ⟨(presentationRingComparison i h i' h' g' p g hip w).hom.app _
             ((sectionsMapAlong g'.toLRSHom.toShHom.hom.base
               ((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
-                g'.toLRSHom.toShHom.hom.base).unit.app _) U).hom s.val),
+                g'.toLRSHom.toShHom.hom.base).unit.app _) U).hom s.1),
           kernelIdeal_le_comap_square _ _ _ _
             (hom_of_square (presentationRingComparison_comp i h i' h' g' p g hip w)) _
             (kernelIdeal_le_comap_sectionsMapAlong g'.toLRSHom.toShHom.hom.base X.sheaf _ _ _
-              (unit_comp_pushforward_pullback_map g'.toLRSHom.toShHom _) U s.property)⟩ :=
+              (unit_comp_pushforward_pullback_map g'.toLRSHom.toShHom _) U s.2)⟩ :=
   map_unitC_conormalClassX g'.toLRSHom.toShHom _ _ _ _ _ _ _ _ rfl U s _
     (pulledConormalSheafMap_unit_conormalClass g'.toLRSHom.toShHom (towerPresentation i h)
       (towerPresentation i' h') (presentationRingComparison i h i' h' g' p g hip w)
@@ -1214,7 +1213,6 @@ section PresentationToNaiveCotangent
 
 variable {X P Y : Scheme.{u}} (i : X ⟶ P) (h : P ⟶ Y) [IsImmersion i]
 
-omit [IsImmersion i] in
 /-- The evaluation of a polynomial relation `s`, read over `(i ≫ h)⁻¹𝒪_Y`, lies in the kernel
 ideal of the canonical presentation of `𝒪_X` over `(i ≫ h)⁻¹𝒪_Y`. -/
 theorem evaluation_comp_inv_mem_kernelIdeal (U : (Opens X.carrier)ᵒᵖ)
@@ -1337,11 +1335,11 @@ def pulledRelation (hip : i' ≫ p = g' ≫ i) (w : g' ≫ (i ≫ h) = (i' ≫ h
   ⟨(presentationRingComparison i h i' h' g' p g hip w).hom.app _
             ((sectionsMapAlong g'.toLRSHom.toShHom.hom.base
               ((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
-                g'.toLRSHom.toShHom.hom.base).unit.app _) U).hom s.val),
+                g'.toLRSHom.toShHom.hom.base).unit.app _) U).hom s.1),
           kernelIdeal_le_comap_square _ _ _ _
             (hom_of_square (presentationRingComparison_comp i h i' h' g' p g hip w)) _
             (kernelIdeal_le_comap_sectionsMapAlong g'.toLRSHom.toShHom.hom.base X.sheaf _ _ _
-              (unit_comp_pushforward_pullback_map g'.toLRSHom.toShHom _) U s.property)⟩
+              (unit_comp_pushforward_pullback_map g'.toLRSHom.toShHom _) U s.2)⟩
 
 end PulledRelation
 

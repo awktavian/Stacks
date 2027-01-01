@@ -120,10 +120,6 @@ private theorem cechEvalFamily_exact
     exactFunctor (Cᵒᵖ ⥤ ModuleCat.{max w uM} R)
       (Discrete E.I ⥤ ModuleCat.{max w uM} R)
       (cechEvalFamily.{u, v, w, uR, max w uM} R E) :=
-  -- Instance search for `HasLimits (ModuleCat.{max w uM} R)` can go through Mathlib's helper
-  -- instance `HasLimitsOfSize.{v, v} (ModuleCat.{max v w} R)` and leave its second universe
-  -- unassigned, which the kernel then rejects; name the instance at the right universe.
-  have : HasLimits (ModuleCat.{max w uM} R) := ModuleCat.hasLimits
   exactFunctor_of_evaluation _ fun i =>
     ⟨inferInstanceAs (PreservesFiniteLimits
         ((evaluation Cᵒᵖ (ModuleCat.{max w uM} R)).obj (op (E.obj i.as)))),
@@ -188,14 +184,14 @@ private theorem alternatingCofaceMapComplex_exact.{uR', uX}
     apply HomologicalComplex.preservesLimitsOfShape_of_eval; intro n
     dsimp [AlgebraicTopology.alternatingCofaceMapComplex,
       AlgebraicTopology.AlternatingCofaceMapComplex.obj]
-    change PreservesLimitsOfShape J
+    show PreservesLimitsOfShape J
       ((evaluation SimplexCategory (ModuleCat.{uX} R)).obj ⦋n⦌)
     infer_instance
   · refine ⟨fun J _ _ => ?_⟩
     apply HomologicalComplex.preservesColimitsOfShape_of_eval; intro n
     dsimp [AlgebraicTopology.alternatingCofaceMapComplex,
       AlgebraicTopology.AlternatingCofaceMapComplex.obj]
-    change PreservesColimitsOfShape J
+    show PreservesColimitsOfShape J
       ((evaluation SimplexCategory (ModuleCat.{uX} R)).obj ⦋n⦌)
     infer_instance
 
@@ -210,7 +206,7 @@ public theorem fixedRingCechComplex_exact
       (CategoryTheory.cechComplexFunctor.{w, v, max w uM, u, max uR (max w uM + 1)}
         (A := ModuleCat.{max w uM} R) U) := by
   let E : SimplicialObject (FormalCoproduct.{w} C) := (FormalCoproduct.mk _ U).cech
-  change exactFunctor _ _ (FormalCoproduct.cochainComplexFunctor E)
+  show exactFunctor _ _ (FormalCoproduct.cochainComplexFunctor E)
   have h := (exactFunctor_iff _).mp (cechCosimplicial_exact.{u, v, w, uR, uM} R E)
   have h' := (exactFunctor_iff _).mp (alternatingCofaceMapComplex_exact.{uR, max w uM} R)
   have : PreservesFiniteLimits (FormalCoproduct.cosimplicialObjectFunctor E) := h.1
@@ -264,10 +260,11 @@ public noncomputable def cechCohomologyDeltaFunctor
     {C : Type u} [Category.{v} C] [HasFiniteProducts C]
     (R : Type uR) [Ring R] {ι : Type w} (U : ι → C) :
     { F : DeltaFunctor (Cᵒᵖ ⥤ ModuleCat R) (ModuleCat R) //
-      ∀ n : ℕ, F.functor n = CategoryTheory.cechComplexFunctor (A := ModuleCat.{max w u_1} R) U ⋙
+      ∀ n : ℕ, F.functor n = CategoryTheory.cechComplexFunctor U ⋙
         HomologicalComplex.homologyFunctor (ModuleCat R) (ComplexShape.up ℕ) n } :=
   deltaFunctorOfExactCochainComplex
-    (CategoryTheory.cechComplexFunctor (A := ModuleCat.{max w u_1} R) U)
+    (CategoryTheory.cechComplexFunctor.{w, v, max w u_1, u,
+      max uR (max w u_1 + 1)} U)
     (fixedRingCechComplex_exact.{u, v, w, uR, u_1} R U)
 
 attribute [instance] ModuleCat.hasLimits' ModuleCat.hasLimits

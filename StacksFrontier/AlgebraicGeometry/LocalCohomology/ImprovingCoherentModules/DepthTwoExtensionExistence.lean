@@ -118,8 +118,8 @@ cover have dualizing complexes, since the passage between the two forms is not a
 library.  See the implementation notes of this module. -/
 public def LocallyHasDualizingComplex (X : Scheme.{u}) [IsLocallyNoetherian X] : Prop :=
   ∀ U : X.affineOpens,
-    letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-    ∃ ω : DerivedCategory (ModuleCat.{u} Γ(X, U.val)), Dualizing.IsDualizingComplex ω
+    letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+    ∃ ω : DerivedCategory (ModuleCat.{u} Γ(X, U.1)), Dualizing.IsDualizingComplex ω
 
 /-! ### The stabilized extension across the subset -/
 

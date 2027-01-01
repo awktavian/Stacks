@@ -130,8 +130,8 @@ private theorem hasBasis_tensorProductTopology_system :
   refine (TopologicalRing.hasBasis_tensorProductTopology
     (R := B) (M := A) (N := C)).to_hasBasis ?_ ?_
   · intro p _
-    obtain ⟨i, _, hI⟩ := bI.mem_iff.mp (p.1.property.mem_nhds p.1.val.zero_mem)
-    obtain ⟨j, _, hJ⟩ := bJ.mem_iff.mp (p.2.property.mem_nhds p.2.val.zero_mem)
+    obtain ⟨i, _, hI⟩ := bI.mem_iff.mp (p.1.2.mem_nhds p.1.1.zero_mem)
+    obtain ⟨j, _, hJ⟩ := bJ.mem_iff.mp (p.2.2.mem_nhds p.2.1.zero_mem)
     exact ⟨(i, j), trivial,
       TopologicalRing.tensorProductSubmodule_mono hI hJ⟩
   · exact fun p _ => (TopologicalRing.hasBasis_tensorProductTopology
@@ -160,7 +160,7 @@ private noncomputable def quotientTensorProductExtension (i : ι) (j : κ) :
   haveI : DiscreteUniformity ((A ⧸ I i) ⊗[B] (C ⧸ J j)) := inferInstance
   haveI : IsUniformAddGroup ((A ⧸ I i) ⊗[B] (C ⧸ J j)) :=
     ⟨by
-      have : DiscreteUniformity
+      haveI : DiscreteUniformity
           (((A ⧸ I i) ⊗[B] (C ⧸ J j)) × ((A ⧸ I i) ⊗[B] (C ⧸ J j))) := inferInstance
       exact @DiscreteUniformity.uniformContinuous
         (((A ⧸ I i) ⊗[B] (C ⧸ J j)) × ((A ⧸ I i) ⊗[B] (C ⧸ J j))) _ _
@@ -219,7 +219,7 @@ private theorem selectedCommonRefinement (s : Finset (ι × κ)) :
 omit [ContinuousAdd A] [ContinuousAdd C] [IsLinearTopology A A] [IsLinearTopology C C] in
 private theorem source_finiteApprox
     (x : quotientLimit (B := B) I J) (s : Finset (ι × κ)) :
-    ∃ z : A ⊗[B] C, ∀ p ∈ s, sourceProjection I J p.1 p.2 z = x.val p := by
+    ∃ z : A ⊗[B] C, ∀ p ∈ s, sourceProjection I J p.1 p.2 z = x.1 p := by
   obtain ⟨k, l, hk⟩ := selectedCommonRefinement I J bI bJ s
   have hs' : Function.Surjective
       (Algebra.TensorProduct.map (Ideal.Quotient.mkₐ B (I k))
@@ -231,12 +231,12 @@ private theorem source_finiteApprox
   have hs : Function.Surjective
       (Algebra.TensorProduct.map (Ideal.Quotient.mkₐ B (I k))
         (Ideal.Quotient.mkₐ B (J l))).toLinearMap := hs'
-  obtain ⟨z, hz⟩ := hs (x.val (k, l))
+  obtain ⟨z, hz⟩ := hs (x.1 (k, l))
   refine ⟨z, ?_⟩
   intro p hp
   obtain ⟨hI, hJ⟩ := hk p hp
-  have hz' : sourceProjection I J k l z = x.val (k, l) := by
-    change (Algebra.TensorProduct.map (Ideal.Quotient.mkₐ B (I k))
+  have hz' : sourceProjection I J k l z = x.1 (k, l) := by
+    show (Algebra.TensorProduct.map (Ideal.Quotient.mkₐ B (I k))
       (Ideal.Quotient.mkₐ B (J l))) z = _
     exact hz
   calc
@@ -244,10 +244,9 @@ private theorem source_finiteApprox
         Algebra.TensorProduct.map (Ideal.Quotient.factorₐ B hI)
           (Ideal.Quotient.factorₐ B hJ) (sourceProjection I J k l z) :=
       (RingHom.congr_fun (factor_comp_map_mkₐ hI hJ) z).symm
-    _ = x.val p := by rw [hz']; exact x.property (k, l) p hI hJ
+    _ = x.1 p := by rw [hz']; exact x.2 (k, l) p hI hJ
 
-omit [TopologicalSpace A] [TopologicalSpace C] [ContinuousAdd A] [ContinuousAdd C]
-  [IsLinearTopology A A] [IsLinearTopology C C] bI bJ in
+omit [ContinuousAdd A] [ContinuousAdd C] [IsLinearTopology A A] [IsLinearTopology C C] in
 private theorem sourceProjection_ker (i : ι) (j : κ) (z : A ⊗[B] C) :
     sourceProjection I J i j z = 0 ↔
       z ∈ TopologicalRing.tensorProductSubmodule
@@ -264,13 +263,13 @@ private theorem continuous_sourceProjection (i : ι) (j : κ) :
   let : TopologicalSpace ((A ⧸ I i) ⊗[B] (C ⧸ J j)) := ⊥
   have : DiscreteTopology ((A ⧸ I i) ⊗[B] (C ⧸ J j)) := ⟨rfl⟩
   apply continuous_of_continuousAt_zero (sourceProjection I J i j).toAddMonoidHom
-  change Tendsto (sourceProjection I J i j) (𝓝 0)
+  show Tendsto (sourceProjection I J i j) (𝓝 0)
     (𝓝 (0 : (A ⧸ I i) ⊗[B] (C ⧸ J j)))
   rw [show 𝓝 (0 : (A ⧸ I i) ⊗[B] (C ⧸ J j)) = pure 0 from
     congrFun (nhds_discrete ((A ⧸ I i) ⊗[B] (C ⧸ J j))) 0]
   rw [tendsto_pure]
   exact Filter.mem_of_superset (tensorProductSubmodule_mem_nhds bI bJ i j) fun z hz =>
-    (sourceProjection_ker I J i j z).2 hz
+    (sourceProjection_ker I J bI bJ i j z).2 hz
 
 /-- The canonical comparison with the inverse limit is a topological ring equivalence,
 whose components restrict to the evident algebraic quotient maps. -/
@@ -280,7 +279,7 @@ public theorem exists_completedTensorProductRingEquivQuotientLimit :
         quotientLimit (B := B) I J,
       Continuous e ∧ Continuous e.symm ∧
       (∀ z : A ⊗[B] C, ∀ i j,
-        (e (↑z : TopologicalRing.CompletedTensorProduct (R := B) (M := A) (N := C))).val
+        (e (↑z : TopologicalRing.CompletedTensorProduct (R := B) (M := A) (N := C))).1
           (i, j) = Algebra.TensorProduct.map
             (Ideal.Quotient.mkₐ B (I i)) (Ideal.Quotient.mkₐ B (J j)) z) := by
   classical
@@ -300,21 +299,21 @@ public theorem exists_completedTensorProductRingEquivQuotientLimit :
     let T := {t : (ι × κ) × (ι × κ) //
       I t.1.1 ≤ I t.2.1 ∧ J t.1.2 ≤ J t.2.2}
     let F : (∀ p : ι × κ, (A ⧸ I p.1) ⊗[B] (C ⧸ J p.2)) →
-        (∀ t : T, (A ⧸ I t.val.2.1) ⊗[B] (C ⧸ J t.val.2.2)) := fun x t =>
-      Algebra.TensorProduct.map (Ideal.Quotient.factorₐ B t.property.1)
-        (Ideal.Quotient.factorₐ B t.property.2) (x t.val.1)
+        (∀ t : T, (A ⧸ I t.1.2.1) ⊗[B] (C ⧸ J t.1.2.2)) := fun x t =>
+      Algebra.TensorProduct.map (Ideal.Quotient.factorₐ B t.2.1)
+        (Ideal.Quotient.factorₐ B t.2.2) (x t.1.1)
     let G : (∀ p : ι × κ, (A ⧸ I p.1) ⊗[B] (C ⧸ J p.2)) →
-        (∀ t : T, (A ⧸ I t.val.2.1) ⊗[B] (C ⧸ J t.val.2.2)) := fun x t => x t.val.2
+        (∀ t : T, (A ⧸ I t.1.2.1) ⊗[B] (C ⧸ J t.1.2.2)) := fun x t => x t.1.2
     have hset : (quotientLimitSubring (B := B) I J :
         Set (∀ p : ι × κ, (A ⧸ I p.1) ⊗[B] (C ⧸ J p.2))) = {x | F x = G x} := by
       ext x
       simp only [Set.mem_ofPred_eq]
-      exact ⟨fun hx => funext fun t => hx t.val.1 t.val.2 t.property.1 t.property.2,
+      exact ⟨fun hx => funext fun t => hx t.1.1 t.1.2 t.2.1 t.2.2,
         fun hx p q hp hq => congrFun hx ⟨(p, q), hp, hq⟩⟩
     rw [hset]
     exact isClosed_eq
-      (continuous_pi fun t => continuous_of_discreteTopology.comp (continuous_apply t.val.1))
-      (continuous_pi fun t => continuous_apply t.val.2)
+      (continuous_pi fun t => continuous_of_discreteTopology.comp (continuous_apply t.1.1))
+      (continuous_pi fun t => continuous_apply t.1.2)
   have : CompleteSpace (quotientLimit (B := B) I J) := by
     have : ∀ p : ι × κ, CompleteSpace ((A ⧸ I p.1) ⊗[B] (C ⧸ J p.2)) :=
       fun _ => inferInstance
@@ -332,39 +331,37 @@ public theorem exists_completedTensorProductRingEquivQuotientLimit :
     TopologicalRing.tensorProductUniformSpace (R := B) (M := A) (N := C)
   have hcont : Continuous (sourceToQuotientLimit (B := B) (A := A) (C := C) I J) := by
     rw [continuous_induced_rng]
-    change Continuous (fun z : A ⊗[B] C =>
+    show Continuous (fun z : A ⊗[B] C =>
       fun p : ι × κ => sourceProjection I J p.1 p.2 z)
     exact continuous_pi fun p => continuous_sourceProjection I J bI bJ p.1 p.2
   have hind : Topology.IsInducing
       (sourceToQuotientLimit (B := B) (A := A) (C := C) I J) := by
-    apply (IsTopologicalAddGroup.isInducing_iff_nhds_zero (G := A ⊗[B] C)
-      (H := quotientLimit (B := B) I J)
-      (f := sourceToQuotientLimit (B := B) (A := A) (C := C) I J)).mpr
+    apply IsTopologicalAddGroup.isInducing_iff_nhds_zero.mpr
     apply le_antisymm
     · apply Filter.tendsto_iff_comap.mp
       simpa using hcont.continuousAt (x := (0 : A ⊗[B] C)) |>.tendsto
     · intro U hU
       obtain ⟨p, _, hp⟩ :=
         (hasBasis_tensorProductTopology_system I J bI bJ).mem_iff.mp hU
-      let V : Set (quotientLimit (B := B) I J) := {x | x.val p = 0}
+      let V : Set (quotientLimit (B := B) I J) := {x | x.1 p = 0}
       have hopenV : IsOpen V := by
-        change IsOpen ((fun x : quotientLimit (B := B) I J => x.val p) ⁻¹'
+        show IsOpen ((fun x : quotientLimit (B := B) I J => x.1 p) ⁻¹'
           ({0} : Set ((A ⧸ I p.1) ⊗[B] (C ⧸ J p.2))))
         exact IsOpen.preimage ((continuous_apply p).comp continuous_subtype_val)
           (isOpen_discrete ({0} : Set ((A ⧸ I p.1) ⊗[B] (C ⧸ J p.2))))
       refine Filter.mem_of_superset
         (Filter.mem_comap.mpr ⟨V, hopenV.mem_nhds (by simp [V]), ?_⟩) hp
-      exact fun z hz => (sourceProjection_ker I J p.1 p.2 z).1 hz
+      exact fun z hz => (sourceProjection_ker I J bI bJ p.1 p.2 z).1 hz
   have hdense : DenseRange (sourceToQuotientLimit (B := B) (A := A) (C := C) I J) := by
     refine fun x => mem_closure_iff.mpr fun o ho hxo => ?_
     obtain ⟨u, hu, rfl⟩ := isOpen_induced_iff.mp ho
-    obtain ⟨s, v, hv, hsub⟩ := isOpen_pi_iff.mp hu x.val hxo
+    obtain ⟨s, v, hv, hsub⟩ := isOpen_pi_iff.mp hu x.1 hxo
     obtain ⟨z, hz⟩ := source_finiteApprox I J bI bJ x s
     refine ⟨sourceToQuotientLimit (B := B) (A := A) (C := C) I J z, ?_, ⟨z, rfl⟩⟩
     apply hsub
     intro p hp
     have hp' : p ∈ s := Finset.mem_coe.mp hp
-    change sourceProjection I J p.1 p.2 z ∈ v p
+    show sourceProjection I J p.1 p.2 z ∈ v p
     rw [hz p hp']
     exact (hv p hp').2
   have : ∀ p : ι × κ, IsUniformAddGroup ((A ⧸ I p.1) ⊗[B] (C ⧸ J p.2)) :=
@@ -406,7 +403,7 @@ public theorem exists_completedTensorProductRingEquivQuotientLimit :
   let e : TopologicalRing.CompletedTensorProduct (R := B) (M := A) (N := C) ≃+*
       quotientLimit (B := B) I J := { eu.toEquiv with map_mul' := hmul, map_add' := hadd }
   exact ⟨e, eu.continuous, eu.symm.continuous, fun z i j =>
-    congrArg (fun x : quotientLimit (B := B) I J => x.val (i, j)) (heU z)⟩
+    congrArg (fun x : quotientLimit (B := B) I J => x.1 (i, j)) (heU z)⟩
 
 /-- The canonical ring equivalence furnished by the inverse-limit identification. -/
 public noncomputable def completedTensorProductRingEquivQuotientLimit :
@@ -453,11 +450,11 @@ public theorem isOpen_projectionKernel (i : ι) (j : κ) :
     (continuous_completedTensorProductRingEquivQuotientLimit (B := B) I J bI bJ).1
   have hcont : Continuous (projectionRingHom
       (B := B) (A := A) (C := C) I J bI bJ i j) := by
-    change Continuous (((Pi.evalRingHom
+    show Continuous (((Pi.evalRingHom
       (fun p : ι × κ => (A ⧸ I p.1) ⊗[B] (C ⧸ J p.2)) (i, j)).comp
         (Subring.subtype (quotientLimitSubring (B := B) I J))).comp e.toRingHom)
     exact (continuous_apply (i, j)).comp continuous_subtype_val |>.comp he
-  change IsOpen (↑(RingHom.ker (projectionRingHom
+  show IsOpen (↑(RingHom.ker (projectionRingHom
     (B := B) (A := A) (C := C) I J bI bJ i j)) :
       Set (TopologicalRing.CompletedTensorProduct (R := B) (M := A) (N := C)))
   exact (isOpen_discrete ({0} : Set ((A ⧸ I i) ⊗[B] (C ⧸ J j)))).preimage hcont
@@ -474,26 +471,26 @@ public theorem hasBasis_projectionKernel :
   let : ∀ p : ι × κ, DiscreteTopology ((A ⧸ I p.1) ⊗[B] (C ⧸ J p.2)) :=
     fun _ => ⟨rfl⟩
   have hlim : (nhds (0 : quotientLimit (B := B) I J)).HasBasis
-      (fun _ : ι × κ => True) (fun p => {x : quotientLimit (B := B) I J | x.val p = 0}) := by
+      (fun _ : ι × κ => True) (fun p => {x : quotientLimit (B := B) I J | x.1 p = 0}) := by
     let bPi : (nhds (0 : ∀ p : ι × κ, (A ⧸ I p.1) ⊗[B] (C ⧸ J p.2))).HasBasis
         Set.Finite (fun s => {x | ∀ p ∈ s, x p = 0}) := by
       simpa only [nhds_pi, Pi.zero_apply, nhds_discrete, pure_zero, Prod.forall] using
         (Filter.hasBasis_pi_pure
           (fun p : ι × κ => (0 : (A ⧸ I p.1) ⊗[B] (C ⧸ J p.2))))
     have hsub : (nhds (0 : quotientLimit (B := B) I J)).HasBasis
-        Set.Finite (fun s => {x : quotientLimit (B := B) I J | ∀ p ∈ s, x.val p = 0}) := by
+        Set.Finite (fun s => {x : quotientLimit (B := B) I J | ∀ p ∈ s, x.1 p = 0}) := by
       simpa only [nhds_induced, ZeroMemClass.coe_zero, Prod.forall,
         preimage_ofPred_eq] using bPi.comap
         (Subtype.val : quotientLimit (B := B) I J →
           ∀ p : ι × κ, (A ⧸ I p.1) ⊗[B] (C ⧸ J p.2))
     refine hsub.to_hasBasis (p' := fun _ : ι × κ => True)
-      (s' := fun p : ι × κ => {x : quotientLimit (B := B) I J | x.val p = 0}) ?_ ?_
+      (s' := fun p : ι × κ => {x : quotientLimit (B := B) I J | x.1 p = 0}) ?_ ?_
     · intro s hs
       obtain ⟨k, l, hkl⟩ := selectedCommonRefinement I J bI bJ hs.toFinset
       refine ⟨(k, l), trivial, ?_⟩
       intro x hx q hq
       have hq' : q ∈ hs.toFinset := hs.mem_toFinset.mpr hq
-      have hcompat := x.property (k, l) q (hkl q hq').1 (hkl q hq').2
+      have hcompat := x.2 (k, l) q (hkl q hq').1 (hkl q hq').2
       rw [hx] at hcompat
       simpa using hcompat.symm
     · intro p _
@@ -555,7 +552,7 @@ public theorem projectionKernel_eq_closure (i : ι) (j : κ) :
     let Q : Submodule B C := (J j).restrictScalars B
     let T := TopologicalRing.tensorProductSubmodule P Q
     have hT : T = ((I i).map il + (J j).map ir).restrictScalars B := by
-      change LinearMap.range (LinearMap.rTensor C P.subtype) ⊔
+      show LinearMap.range (LinearMap.rTensor C P.subtype) ⊔
           LinearMap.range (LinearMap.lTensor A Q.subtype) =
         Submodule.restrictScalars B
           (Ideal.map il (I i) + Ideal.map ir (J j))
@@ -566,9 +563,9 @@ public theorem projectionKernel_eq_closure (i : ι) (j : κ) :
       rfl
     apply Ideal.ext
     intro z
-    have hs := sourceProjection_ker (B := B) (A := A) (C := C) I J i j z
+    have hs := sourceProjection_ker (B := B) (A := A) (C := C) I J bI bJ i j z
     change sourceProjection I J i j z = 0 ↔ z ∈ T at hs
-    change sourceProjection I J i j z = 0 ↔ z ∈ (I i).map il + (J j).map ir
+    show sourceProjection I J i j z = 0 ↔ z ∈ (I i).map il + (J j).map ir
     exact hs.trans (by rw [hT]; rfl)
   have hcomp (z : A ⊗[B] C) :
       projectionRingHom I J bI bJ i j (c z) = sourceProjection I J i j z :=
@@ -597,7 +594,7 @@ public theorem projectionKernel_eq_closure (i : ι) (j : κ) :
     rw [Ideal.add_eq_sup, Ideal.map_sup, Ideal.map_map, Ideal.map_map,
       ← Ideal.add_eq_sup]
   ext x
-  change x ∈ L ↔ x ∈ Ideal.closure
+  show x ∈ L ↔ x ∈ Ideal.closure
     (Ideal.map (c.comp il) (I i) + Ideal.map (c.comp ir) (J j))
   rw [hEq, hK, hfinal]
 

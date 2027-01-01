@@ -47,13 +47,11 @@ to affine schemes
 * [Stacks Project, Tag 0DPC](https://stacks.math.columbia.edu/tag/0DPC)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -68,27 +66,27 @@ of `X` and `Y` compatible with `e`, and a quasi-coherent `𝒪_Y`-module `M`,
 theorem eulerCharacteristicAlong_modulePullback_of_iso {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y)
     (k : Type u) [Field k]
     (ψX : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
     (ψY : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
     (h : GlobalSectionRingHomsCompatible B S hS e.inv
       (relativelyRepresentable_of_isAffineHom B S hS e.inv (isAffineHom_of_isIso e.inv.hom))
       ψX ψY)
-    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite) :
-    eulerCharacteristicAlong B S hS X.obj X.property k ψX ((modulePullback B S hS e.hom).obj M) =
-      eulerCharacteristicAlong B S hS Y.obj Y.property k ψY M :=
+    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite) :
+    eulerCharacteristicAlong B S hS X.1 X.2 k ψX ((modulePullback B S hS e.hom).obj M) =
+      eulerCharacteristicAlong B S hS Y.1 Y.2 k ψY M :=
   ((eulerCharacteristicAlong_modulePushforward_of_isAffineHom B S hS e.inv _ k ψX ψY
     (isAffineHom_of_isIso e.inv.hom) h M hM).trans
-    (eulerCharacteristicAlong_congr B S hS X.obj X.property k ψX
+    (eulerCharacteristicAlong_congr B S hS X.1 X.2 k ψX
       ((modulePushforwardInvIsoModulePullback B S hS e).app M))).symm
 
 namespace QuotSituation
 
 variable (D : QuotSituation B S hS) {Y' : AlgebraicSpaces B S hS} (p : Y' ⟶ D.Y)
-  (L : Modules.{u, u} B S hS D.X.obj D.X.property)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
+  (L : Modules.{u, u} B S hS D.X.1 D.X.2)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
+      (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
 
 /-- **The twisted Euler characteristics are unchanged by base change** (Stacks 08IT).  A quotient
 of `F'_T` in the Quot presheaf of the base-changed situation `F'/X'/B'` has, at every point `t`
@@ -136,20 +134,17 @@ theorem twistedEuler_ofCanonicalBaseChanged {T : BigFppfOver B S hS}
   -- `(L'^{⊗ n})_t` is the inverse image of `(L^{⊗ n})_t`
   let i2 := (modulePullback B S hS (D'.sourceProjection Tt')).mapIso
       (modulePullbackInvertibleTensorPowerIso B S hS (D.baseChangedSourceProjection p) L n).symm ≪≫
-    (modulePullbackSquare B S hS rfl sqX).app (invertibleTensorPower B S hS D.X.obj
-        D.X.property L n)
+    (modulePullbackSquare B S hS rfl sqX).app (invertibleTensorPower B S hS D.X.1 D.X.2 L n)
   let Ft := (modulePullback B S hS (D.toCoherentSituation.relativeMap (A.pointTestHom t))).obj Qo
   let Lt := (modulePullback B S hS
     (baseChangeProjection D.toCoherentSituation.f (A.pointTest t))).obj
-      (invertibleTensorPower B S hS D.X.obj D.X.property L n)
+      (invertibleTensorPower B S hS D.X.1 D.X.2 L n)
   let N := ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj Ft).obj Lt
+      (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj Ft).obj Lt
   let i3 := ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (D'.space Tt').obj (D'.space Tt').property).O).mapIso
-          i1).app _ ≪≫
+      (smallEtaleRingedSite B S hS (D'.space Tt').1 (D'.space Tt').2).O).mapIso i1).app _ ≪≫
     ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (D'.space Tt').obj (D'.space Tt').property).O).obj
-          _).mapIso i2 ≪≫
+      (smallEtaleRingedSite B S hS (D'.space Tt').1 (D'.space Tt').2).O).obj _).mapIso i2 ≪≫
     (modulePullbackSheafTensorIso B S hS e.hom Ft Lt).symm
   -- the ring maps from `κ(t)` are compatible with `e`
   let α := (Scheme.ΓSpecIso (.of (A'.testScheme.residueField t))).inv.hom
@@ -164,7 +159,7 @@ theorem twistedEuler_ofCanonicalBaseChanged {T : BigFppfOver B S hS}
   exact (eulerCharacteristicAlong_congr _ _ _ _ _ _ _ i3).trans
     (eulerCharacteristicAlong_modulePullback_of_iso e _ _ _ hc N
       (@CoherentObject.isQuasicoherentOnSite_fibreTwistedModule _ _ _ _ A t _
-        (isInvertible_invertibleTensorPower B S hS D.X.obj D.X.property L n)))
+        (isInvertible_invertibleTensorPower B S hS D.X.1 D.X.2 L n)))
 
 /-- **`Quot^P` commutes with base change** (Stacks 08IT, at the Hilbert polynomial condition of
 Stacks 0DP6): the subfunctor `Quot^{P, L}_{F/X/B} ×_B B'` of the Quot presheaf of the
@@ -176,7 +171,7 @@ theorem baseChangeSubfunctor_hilbertPolynomialQuot (P : ℤ → ℤ) :
         ((modulePullback B S hS (D.baseChangedSourceProjection p)).obj L)
         (isInvertible_modulePullback B S hS (D.baseChangedSourceProjection p) L) P := by
   refine Subfunctor.ext (funext fun T => Set.ext fun y => ?_)
-  change (∀ t n, P n = @CoherentObject.twistedEuler B S hS D.toCoherentSituation L hL
+  show (∀ t n, P n = @CoherentObject.twistedEuler B S hS D.toCoherentSituation L hL
       y.ofCanonicalBaseChanged.cohObject t n) ↔
     ∀ t n, P n = @CoherentObject.twistedEuler B S hS (D.canonicalBaseChanged p).toCoherentSituation
       ((modulePullback B S hS (D.baseChangedSourceProjection p)).obj L)

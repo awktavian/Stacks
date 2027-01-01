@@ -45,8 +45,8 @@ theorem unit_hom_ext {Z : Scheme.{u}} {M : Z.Modules}
     (h : φ.val.app (op ⊤) (1 : Γ(Z, ⊤)) = ψ.val.app (op ⊤) (1 : Γ(Z, ⊤))) : φ = ψ := by
   apply M.unitHomEquiv.injective
   refine Subtype.ext (funext fun U => ?_)
-  rw [← (M.unitHomEquiv φ).property (homOfLE (le_top : U.unop ≤ ⊤)).op,
-    ← (M.unitHomEquiv ψ).property (homOfLE (le_top : U.unop ≤ ⊤)).op]
+  rw [← (M.unitHomEquiv φ).2 (homOfLE (le_top : U.unop ≤ ⊤)).op,
+    ← (M.unitHomEquiv ψ).2 (homOfLE (le_top : U.unop ≤ ⊤)).op]
   exact congrArg _ h
 
 /-- **The canonical section of `𝒪(D)`, as a morphism, is compatible with pullback.** -/
@@ -71,14 +71,14 @@ theorem pullback_canonicalSectionHom :
       (SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit _))
   refine h1.trans (Eq.trans ?_ h2.symm)
   refine unit_hom_ext ?_
-  change Scheme.Modules.Hom.app (invertibleSheafPullbackIso f D).hom ⊤
+  show Scheme.Modules.Hom.app (invertibleSheafPullbackIso f D).hom ⊤
       ((adj.unit.app (invertibleSheaf' D)).app ⊤
         ((canonicalSectionHom D).val.app (op ⊤) (1 : Γ(Y, ⊤)))) =
     (canonicalSectionHom (D.comap f)).val.app (op ⊤) (f.appTop.hom (1 : Γ(Y, ⊤)))
   rw [canonicalSectionHom_app_one, map_one, canonicalSectionHom_app_one,
     ← invertibleSheafPullbackIso_canonicalSection]
   congr 1
-  change _ = ((Scheme.Modules.pullback f).obj (invertibleSheaf' D)).presheaf.map
+  show _ = ((Scheme.Modules.pullback f).obj (invertibleSheaf' D)).presheaf.map
     (𝟙 (op (⊤ : X.Opens))) (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app
       (invertibleSheaf' D)).app ⊤ ((canonicalSection' D).eval (op ⊤)))
   exact (Functor.map_id_apply _ _ _).symm

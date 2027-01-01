@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
 public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
-public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import Mathlib.CategoryTheory.ExtremalEpi
@@ -10,7 +9,6 @@ public import Mathlib.CategoryTheory.Localization.Adjunction
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Data.Int.ConditionallyCompleteOrder
 import StacksCore.Tactic.EgaSgaAttribute
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 @[expose] public section
 

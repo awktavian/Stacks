@@ -258,7 +258,7 @@ theorem exists_mem_and_sectionOf_ne_zero [Infinite D.k] (h : D.Generates) (x : D
   -- the basic open of a nonzero polynomial is nonempty
   have hWne : ((D.parameterBase.basicOpen (D.parameterBaseΓEquiv G) :
       D.parameterBase.Opens) : Set D.parameterBase).Nonempty := by
-    rw [← Set.ne_empty_iff_nonempty]
+    rw [Set.nonempty_iff_ne_empty]
     intro hempty
     have hbot : D.parameterBase.basicOpen (D.parameterBaseΓEquiv G) = ⊥ := by
       ext y
@@ -272,8 +272,8 @@ theorem exists_mem_and_sectionOf_ne_zero [Infinite D.k] (h : D.Generates) (x : D
   have hinter : ((U ⊓ D.parameterBase.basicOpen (D.parameterBaseΓEquiv G) :
       D.parameterBase.Opens) : Set D.parameterBase).Nonempty := by
     have hirr := (IrreducibleSpace.isIrreducible_univ D.parameterBase).2 U
-      (D.parameterBase.basicOpen (D.parameterBaseΓEquiv G)) U.is_open'
-      (D.parameterBase.basicOpen (D.parameterBaseΓEquiv G)).is_open' (by simpa using hU)
+      (D.parameterBase.basicOpen (D.parameterBaseΓEquiv G)) U.2
+      (D.parameterBase.basicOpen (D.parameterBaseΓEquiv G)).2 (by simpa using hU)
       (by simpa using hWne)
     simpa using hirr
   obtain ⟨c, -, hc⟩ := D.exists_parameterPoint_mem (D.finrank_pos_of_generates h x) _ hinter
@@ -319,7 +319,7 @@ theorem connectedSpace_divisor [Smooth D.toBase] [IsProper D.toBase] [ConnectedS
     AlgebraicGeometry.isRegularSection_of_eval_top_ne_zero D.L _ fun hz => hv (heq ▸ hz)
   have hcon := Stacks.AmpleSectionConnected.connectedSpace_zeroScheme_of_isAmple D.k D.toBase
     D.L hample (Stacks.SheafOfModules.sectionsOfTop D.L (D.sectionOf v)) hreg' hdepth
-  change ConnectedSpace (zeroScheme D.X D.L (D.sectionOf v)).subscheme
+  show ConnectedSpace (zeroScheme D.X D.L (D.sectionOf v)).subscheme
   exact heq ▸ hcon
 
 /-- The projection of `X_k ×_X I` to `I` is an isomorphism, as `X_k → X` is. -/
@@ -535,7 +535,7 @@ theorem family_generates : (family i).Generates := by
     (Stacks.ProjectiveSpaceModuli.taut_generates
       (i ≫ projectiveSpaceOver.toIntegralAtUniverse n (Spec (.of k)))) x
   refine ⟨Pi.single j 1, ?_⟩
-  change x ∈ nvOpen _ ((family i).sectionOf (Pi.single j 1))
+  show x ∈ nvOpen _ ((family i).sectionOf (Pi.single j 1))
   rw [family_sectionOf_single]
   exact hj
 
@@ -635,7 +635,7 @@ theorem exists_hyperplane_smooth_irreducibleSpace [IsAlgClosed k] [IsClosedImmer
     have : IsProper (pullback.fst (terminal.from (Spec (.of k)))
         (terminal.from (projectiveSpaceAtUniverse.{u} n))) :=
       isProper_projectiveSpaceOver n (Spec (.of k))
-    change IsProper (i ≫ _)
+    show IsProper (i ≫ _)
     infer_instance
   obtain ⟨c, hc, hsm, hirr⟩ := (family i).exists_smooth_irreducibleSpace_divisor
     (family_generates i) (family_isImmersive i) hdim

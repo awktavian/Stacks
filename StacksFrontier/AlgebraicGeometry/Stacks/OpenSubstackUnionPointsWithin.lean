@@ -85,24 +85,23 @@ algebraic space over `T` exactly when that space has a section over the morphism
 site of `T`. -/
 private theorem range_algebraicSpaceMap_iff_nonempty
     (T : BigFppfOver B S hS)
-    (F : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B T.left.obj T.left.property F)
+    (F : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B T.left.1 T.left.2 F)
     {V : BigFppfOver B S hS} (f : V ⟶ T) :
     f ∈ (Subfunctor.range (algebraicSpaceMap B S hS T
-        ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj
+        ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj
           ⟨F, hF⟩)).hom).obj (Opposite.op V) ↔
       Nonempty (F.obj (Opposite.op (Over.mk f.left))) := by
-  set e := (spacesOverSmallerBaseFunctorForgetIso B T.left.obj S T.left.property hS
-      T.hom).app ⟨F, hF⟩
+  set e := (spacesOverSmallerBaseFunctorForgetIso B T.left.1 S T.left.2 hS T.hom).app ⟨F, hF⟩
     with he
   constructor
   · rintro ⟨s, hs⟩
     set t := e.hom.app (Opposite.op V) s with ht
     have ht' : Over.homMk t.val.fst t.property = f := by
-      rw [← spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B T.left.obj S T.left.property hS
+      rw [← spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B T.left.1 S T.left.2 hS
         T.hom ⟨F, hF⟩ (Opposite.op V) t, ht, he]
-      change (((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj
-        ⟨F, hF⟩).obj.hom).app (Opposite.op V)
+      show (((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj
+        ⟨F, hF⟩).1.hom).app (Opposite.op V)
         ((e.inv.app (Opposite.op V)) ((e.hom.app (Opposite.op V)) s)) = f
       rw [Iso.hom_inv_id_app_apply]
       exact hs
@@ -110,7 +109,7 @@ private theorem range_algebraicSpaceMap_iff_nonempty
     exact ⟨F.map (eqToHom (congrArg (fun g => Over.mk g) ht2).symm).op t.val.snd⟩
   · rintro ⟨s⟩
     refine ⟨e.inv.app (Opposite.op V) ⟨⟨f.left, s⟩, Over.w f⟩, ?_⟩
-    refine (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B T.left.obj S T.left.property hS
+    refine (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B T.left.1 S T.left.2 hS
       T.hom ⟨F, hF⟩ (Opposite.op V) ⟨⟨f.left, s⟩, Over.w f⟩).trans ?_
     exact Over.OverMorphism.ext rfl
 
@@ -119,15 +118,15 @@ an open substack `U` of `𝒳` and a scheme-valued point `y` of `𝒳` with valu
 subfunctor of `yoneda T` cut out by `U` is an open subspace of `T`. -/
 private noncomputable def basePullbackOpen {𝒳 : AlgebraicStacks.{u, w} B S hS}
     (U : OpenSubstack 𝒳) (T : BigFppfOver B S hS)
-    (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map T.hom) :
     {V : Subfunctor (yoneda.obj T) // Space.IsOpenSubspace B S hS V} :=
   ⟨Subfunctor.range (algebraicSpaceMap B S hS T
-      ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj
+      ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj
         ⟨(U.isOpenImmersion.1 T y hy).choose,
           (U.isOpenImmersion.1 T y hy).choose_spec.1⟩)).hom,
     Space.isOpenSubspace_subfunctorRange B S hS
-      ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj
+      ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj
         ⟨(U.isOpenImmersion.1 T y hy).choose,
           (U.isOpenImmersion.1 T y hy).choose_spec.1⟩).property
       (U.isOpenImmersion.2 T y hy _ _ (U.isOpenImmersion.1 T y hy).choose_spec.2)⟩
@@ -136,7 +135,7 @@ private noncomputable def basePullbackOpen {𝒳 : AlgebraicStacks.{u, w} B S hS
 restriction of the point along it lands in the open substack. -/
 private theorem mem_basePullbackOpen_iff {𝒳 : AlgebraicStacks.{u, w} B S hS}
     (U : OpenSubstack 𝒳) (T : BigFppfOver B S hS)
-    (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map T.hom)
     {V : BigFppfOver B S hS} (f : V ⟶ T) :
     f ∈ (basePullbackOpen U T y hy).val.obj (Opposite.op V) ↔
@@ -217,7 +216,7 @@ private theorem exists_openImmersion_representation {T : BigFppfOver B S hS}
   let v := h.snd (𝟙 (yoneda.obj T))
   let α := h.fst (𝟙 (yoneda.obj T))
   have : IsIso α := (h.isPullback (𝟙 (yoneda.obj T))).isIso_fst_of_isIso
-  have hv : α ≫ U.ι = yoneda.map v := (h.w (𝟙 (yoneda.obj T))).trans (Category.comp_id _)
+  have hv : α ≫ U.ι = yoneda.map v := by simpa using h.w (𝟙 (yoneda.obj T))
   refine ⟨V, v, hU.2.property_snd (𝟙 (yoneda.obj T)), fun Y g => ?_⟩
   constructor
   · intro hg
@@ -226,7 +225,7 @@ private theorem exists_openImmersion_representation {T : BigFppfOver B S hS}
     have heq := congrArg (fun t => t.app (Opposite.op Y) a) hv
     change (α.app (Opposite.op Y) a).val = a ≫ v at heq
     rw [← heq]
-    change (α.app (Opposite.op Y) ((inv α).app (Opposite.op Y) ⟨g, hg⟩)).val = g
+    show (α.app (Opposite.op Y) ((inv α).app (Opposite.op Y) ⟨g, hg⟩)).val = g
     have hcancel := congrArg (fun t => t.app (Opposite.op Y) ⟨g, hg⟩)
       (IsIso.inv_hom_id α)
     exact congrArg Subtype.val hcancel
@@ -308,7 +307,7 @@ private theorem exists_fieldValuedPoint_over_point {𝒳 : AlgebraicStacks.{u, w
   have hmap : 𝒳.val.val.p.map g = eqToHom h ≫ a := by
     simpa using IsHomLift.fac' 𝒳.val.val.p a g
   rw [hmap, D.map_comp]
-  change f (e.hom (e.inv _)) = t
+  show f (e.hom (e.inv _)) = t
   simp [f, Scheme.fromSpecResidueField_apply]
 
 /-! ### The union -/

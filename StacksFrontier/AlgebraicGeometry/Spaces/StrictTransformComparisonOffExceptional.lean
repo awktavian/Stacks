@@ -190,8 +190,6 @@ unconditionally.  The other two are not.
 * [Stacks Project, Tag 080E](https://stacks.math.columbia.edu/tag/080E)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -205,21 +203,21 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {A X A' X'' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A)
-  (Z : ClosedSubspaces B S hS A.obj) (b'' : X'' ⟶ X)
+  (Z : ClosedSubspaces B S hS A.1) (b'' : X'' ⟶ X)
 
 /-- The underlying subfunctor of an inverse image of a closed subspace is the inverse image of
 its underlying subfunctor. -/
 private theorem coe_preimageClosedSubspace {Y W : AlgebraicSpaces B S hS} (g : Y ⟶ W)
-    (D : ClosedSubspaces B S hS W.obj) :
-    (preimageClosedSubspace g D).val = D.val.preimage g.hom :=
+    (D : ClosedSubspaces B S hS W.1) :
+    (preimageClosedSubspace g D).1 = D.1.preimage g.hom :=
   rfl
 
 /-- A closed subspace whose underlying subfunctor has no points is an effective Cartier divisor:
 `AlgebraicGeometry.Space.isEffectiveCartierDivisor_of_isEmpty_points` with the subfunctor
 presented in another shape. -/
 private theorem isEffectiveCartierDivisor_of_subfunctor_eq_of_isEmpty
-    {Y : AlgebraicSpaces B S hS} (D : ClosedSubspaces B S hS Y.obj) (G : Subfunctor Y.obj)
-    (h : D.val = G) (hG : IsEmpty (points B S hS G.toFunctor)) :
+    {Y : AlgebraicSpaces B S hS} (D : ClosedSubspaces B S hS Y.1) (G : Subfunctor Y.1)
+    (h : D.1 = G) (hG : IsEmpty (points B S hS G.toFunctor)) :
     IsEffectiveCartierDivisor B S hS Y D :=
   isEffectiveCartierDivisor_of_isEmpty_points B S hS Y D (by rw [h]; exact hG)
 
@@ -228,26 +226,26 @@ private theorem isEffectiveCartierDivisor_of_subfunctor_eq_of_isEmpty
 /-- The exceptional preimage `pr_{A'}^{-1}(b⁻¹Z) ⊆ X ×_A A'` as a closed subspace, by
 Stacks 083Q in the form `AlgebraicGeometry.Space.exceptionalPreimage_isClosedSubspace`. -/
 abbrev exceptionalPreimageClosedSubspace :
-    ClosedSubspaces B S hS (strictTransformPullback B S hS f b).obj :=
-  ⟨exceptionalPreimage B S hS f b (preimageClosedSubspace b Z).val,
-    exceptionalPreimage_isClosedSubspace B S hS f b (preimageClosedSubspace b Z).val
-      (preimageClosedSubspace b Z).property⟩
+    ClosedSubspaces B S hS (strictTransformPullback B S hS f b).1 :=
+  ⟨exceptionalPreimage B S hS f b (preimageClosedSubspace b Z).1,
+    exceptionalPreimage_isClosedSubspace B S hS f b (preimageClosedSubspace b Z).1
+      (preimageClosedSubspace b Z).2⟩
 
 /-- The open complement of the exceptional preimage in `X ×_A A'`. -/
 abbrev exceptionalPreimageComplement :
-    OpenSubspaces B S hS (strictTransformPullback B S hS f b).obj :=
+    OpenSubspaces B S hS (strictTransformPullback B S hS f b).1 :=
   openComplementOfClosedSubspace B S hS (strictTransformPullback B S hS f b)
     (exceptionalPreimageClosedSubspace B S hS f b Z)
 
 /-- The complement of the exceptional preimage as an algebraic space over `S`. -/
 abbrev exceptionalPreimageComplementSpace : AlgebraicSpaces B S hS :=
-  ⟨(exceptionalPreimageComplement B S hS f b Z).val.toFunctor,
-    (exceptionalPreimageComplement B S hS f b Z).property.1⟩
+  ⟨(exceptionalPreimageComplement B S hS f b Z).1.toFunctor,
+    (exceptionalPreimageComplement B S hS f b Z).2.1⟩
 
 /-- The inclusion of the complement of the exceptional preimage into `X ×_A A'`. -/
 abbrev exceptionalPreimageComplementι :
     exceptionalPreimageComplementSpace B S hS f b Z ⟶ strictTransformPullback B S hS f b :=
-  ObjectProperty.homMk (exceptionalPreimageComplement B S hS f b Z).val.ι
+  ObjectProperty.homMk (exceptionalPreimageComplement B S hS f b Z).1.ι
 
 /-! ### The inverse image of the centre along a morphism to the base change -/
 
@@ -257,24 +255,24 @@ the centre `Z` along the composite `Y ⟶ X ×_A A' ⟶ X ⟶ A`.
 
 This is the cartesian square `pr_X ≫ f = pr_{A'} ≫ b` read on subfunctors. -/
 theorem preimage_exceptionalPreimage_eq_preimage_centre {Y : AlgebraicSpaces B S hS}
-    (g : Y.obj ⟶ (strictTransformPullback B S hS f b).obj) :
-    (exceptionalPreimageClosedSubspace B S hS f b Z).val.preimage g =
-      Z.val.preimage (g ≫ (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom) := by
+    (g : Y.1 ⟶ (strictTransformPullback B S hS f b).1) :
+    (exceptionalPreimageClosedSubspace B S hS f b Z).1.preimage g =
+      Z.1.preimage (g ≫ (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom) := by
   have hsq : (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom =
       (strictTransformPullbackToBlowUp B S hS f b).hom ≫ b.hom :=
     congrArg (·.hom) (AlgebraicSpaces.isPullback_fiberProduct B S hS f b).w
   rw [hsq]
-  change ((Z.val.preimage b.hom).preimage
+  show ((Z.1.preimage b.hom).preimage
     (strictTransformPullbackToBlowUp B S hS f b).hom).preimage g = _
   rw [← Subfunctor.preimage_comp, ← Subfunctor.preimage_comp, Category.assoc]
 
 /-- The inverse image of `f⁻¹Z` along `Y ⟶ X ×_A A' ⟶ X` is the inverse image of `Z` along the
 composite to `A`. -/
 theorem preimage_preimageClosedSubspace_comp_toSource {Y : AlgebraicSpaces B S hS}
-    (g : Y.obj ⟶ (strictTransformPullback B S hS f b).obj) :
-    (preimageClosedSubspace f Z).val.preimage
+    (g : Y.1 ⟶ (strictTransformPullback B S hS f b).1) :
+    (preimageClosedSubspace f Z).1.preimage
         (g ≫ (strictTransformPullbackToSource B S hS f b).hom) =
-      Z.val.preimage (g ≫ (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom) := by
+      Z.1.preimage (g ≫ (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom) := by
   rw [coe_preimageClosedSubspace, ← Subfunctor.preimage_comp, Category.assoc]
 
 /-- **The centre has no points over the complement of the exceptional preimage.**  For a morphism
@@ -285,14 +283,14 @@ The inverse image in question is the inverse image of the exceptional preimage a
 `AlgebraicGeometry.Space.preimage_exceptionalPreimage_eq_preimage_centre`, and the exceptional
 preimage is disjoint from its own complement. -/
 theorem isEmpty_points_preimage_centre_of_factorsThrough {Y : AlgebraicSpaces B S hS}
-    (g : Y.obj ⟶ (strictTransformPullback B S hS f b).obj)
-    (k : Y.obj ⟶ (exceptionalPreimageComplement B S hS f b Z).val.toFunctor)
-    (hk : k ≫ (exceptionalPreimageComplement B S hS f b Z).val.ι = g) :
-    IsEmpty (points B S hS (Z.val.preimage
+    (g : Y.1 ⟶ (strictTransformPullback B S hS f b).1)
+    (k : Y.1 ⟶ (exceptionalPreimageComplement B S hS f b Z).1.toFunctor)
+    (hk : k ≫ (exceptionalPreimageComplement B S hS f b Z).1.ι = g) :
+    IsEmpty (points B S hS (Z.1.preimage
       (g ≫ (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom)).toFunctor) := by
   have h0 := isEmpty_points_preimage_of_disjoint B S hS
-    (exceptionalPreimageClosedSubspace B S hS f b Z).val
-    (exceptionalPreimageComplement B S hS f b Z).val
+    (exceptionalPreimageClosedSubspace B S hS f b Z).1
+    (exceptionalPreimageComplement B S hS f b Z).1
     (disjoint_subspacePointSet_openComplement B S hS (strictTransformPullback B S hS f b)
       (exceptionalPreimageClosedSubspace B S hS f b Z))
     g k hk
@@ -304,13 +302,13 @@ the centre `f⁻¹Z`.**  For a morphism `y : Y ⟶ X` which is the composite of 
 projection `pr_X`, the inverse image of `f⁻¹Z` along `y` is an effective Cartier divisor on `Y`:
 it has no points. -/
 theorem isPullbackDefined_preimageClosedSubspace_of_factorsThrough {Y : AlgebraicSpaces B S hS}
-    (y : Y ⟶ X) (g : Y.obj ⟶ (strictTransformPullback B S hS f b).obj)
+    (y : Y ⟶ X) (g : Y.1 ⟶ (strictTransformPullback B S hS f b).1)
     (hy : y.hom = g ≫ (strictTransformPullbackToSource B S hS f b).hom)
-    (k : Y.obj ⟶ (exceptionalPreimageComplement B S hS f b Z).val.toFunctor)
-    (hk : k ≫ (exceptionalPreimageComplement B S hS f b Z).val.ι = g) :
+    (k : Y.1 ⟶ (exceptionalPreimageComplement B S hS f b Z).1.toFunctor)
+    (hk : k ≫ (exceptionalPreimageComplement B S hS f b Z).1.ι = g) :
     IsPullbackDefined B S hS y (preimageClosedSubspace f Z) :=
-  have heq : (preimageClosedSubspace f Z).val.preimage y.hom =
-      Z.val.preimage (g ≫ (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom) :=
+  have heq : (preimageClosedSubspace f Z).1.preimage y.hom =
+      Z.1.preimage (g ≫ (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom) :=
     hy ▸ preimage_preimageClosedSubspace_comp_toSource B S hS f b Z g
   isEffectiveCartierDivisor_of_subfunctor_eq_of_isEmpty B S hS _ _ heq
     (isEmpty_points_preimage_centre_of_factorsThrough B S hS f b Z g k hk)
@@ -319,13 +317,13 @@ theorem isPullbackDefined_preimageClosedSubspace_of_factorsThrough {Y : Algebrai
 the centre `Z`.**  The same statement for the composite to `A` and the centre `Z` itself, which
 is what the uniqueness of the classifying morphism of `b` is applied to. -/
 theorem isPullbackDefined_centre_of_factorsThrough {Y : AlgebraicSpaces B S hS}
-    (y : Y ⟶ A) (g : Y.obj ⟶ (strictTransformPullback B S hS f b).obj)
+    (y : Y ⟶ A) (g : Y.1 ⟶ (strictTransformPullback B S hS f b).1)
     (hy : y.hom = g ≫ (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom)
-    (k : Y.obj ⟶ (exceptionalPreimageComplement B S hS f b Z).val.toFunctor)
-    (hk : k ≫ (exceptionalPreimageComplement B S hS f b Z).val.ι = g) :
+    (k : Y.1 ⟶ (exceptionalPreimageComplement B S hS f b Z).1.toFunctor)
+    (hk : k ≫ (exceptionalPreimageComplement B S hS f b Z).1.ι = g) :
     IsPullbackDefined B S hS y Z :=
-  have heq : Z.val.preimage y.hom =
-      Z.val.preimage (g ≫ (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom) := by
+  have heq : Z.1.preimage y.hom =
+      Z.1.preimage (g ≫ (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom) := by
     rw [hy]
   isEffectiveCartierDivisor_of_subfunctor_eq_of_isEmpty B S hS _ _ heq
     (isEmpty_points_preimage_centre_of_factorsThrough B S hS f b Z g k hk)
@@ -393,57 +391,57 @@ anything is a blowup, which is the one the tag is attached to, is
 theorem isIso_fromPreimage_exceptionalPreimageComplement_of_isBlowupAlong
     (hb : IsBlowupAlong B S hS Z b)
     (hb'' : IsBlowupAlong B S hS (preimageClosedSubspace f Z) b'') :
-    IsIso ((exceptionalPreimageComplement B S hS f b Z).val.fromPreimage
+    IsIso ((exceptionalPreimageComplement B S hS f b Z).1.fromPreimage
       (strictTransformBlowUpComparison B S hS f b Z b'' hb hb'').hom) := by
   obtain ⟨k, hki⟩ :=
     exists_section_strictTransformBlowUpComparison_of_isBlowupAlong B S hS f b Z b'' hb hb''
   set i := strictTransformBlowUpComparison B S hS f b Z b'' hb hb'' with hi
   set U := exceptionalPreimageComplement B S hS f b Z with hU
-  have hkhom : k.hom ≫ i.hom = U.val.ι :=
+  have hkhom : k.hom ≫ i.hom = U.1.ι :=
     congrArg (·.hom) hki
-  have hPalg : IsAlgebraicSpace B S hS (U.val.preimage i.hom).toFunctor :=
+  have hPalg : IsAlgebraicSpace B S hS (U.1.preimage i.hom).toFunctor :=
     isAlgebraicSpace_of_iso B S hS
-      (Subfunctor.isPullback_preimage i.hom U.val).isoPullback.symm
-      (isAlgebraicSpace_pullback B S hS U.val.ι i.hom U.property.1 X''.property
-        (strictTransformPullback B S hS f b).property)
-  set P : AlgebraicSpaces B S hS := ⟨(U.val.preimage i.hom).toFunctor, hPalg⟩ with hP
-  set p : P.obj ⟶ (exceptionalPreimageComplementSpace B S hS f b Z).obj :=
-    U.val.fromPreimage i.hom with hp
+      (Subfunctor.isPullback_preimage i.hom U.1).isoPullback.symm
+      (isAlgebraicSpace_pullback B S hS U.1.ι i.hom U.2.1 X''.2
+        (strictTransformPullback B S hS f b).2)
+  set P : AlgebraicSpaces B S hS := ⟨(U.1.preimage i.hom).toFunctor, hPalg⟩ with hP
+  set p : P.1 ⟶ (exceptionalPreimageComplementSpace B S hS f b Z).1 :=
+    U.1.fromPreimage i.hom with hp
   -- The section lands in the inverse image of the complement.
-  have hrange : Subfunctor.range k.hom ≤ U.val.preimage i.hom := by
+  have hrange : Subfunctor.range k.hom ≤ U.1.preimage i.hom := by
     rintro T x ⟨v, rfl⟩
-    change i.hom.app T (k.hom.app T v) ∈ U.val.obj T
-    exact (congrArg (fun φ => φ.app T v) hkhom) ▸ v.property
-  set inv : (exceptionalPreimageComplementSpace B S hS f b Z).obj ⟶ P.obj :=
+    show i.hom.app T (k.hom.app T v) ∈ U.1.obj T
+    exact (congrArg (fun φ => φ.app T v) hkhom) ▸ v.2
+  set inv : (exceptionalPreimageComplementSpace B S hS f b Z).1 ⟶ P.1 :=
     Subfunctor.lift k.hom hrange with hinv
-  have hinvι : inv ≫ (U.val.preimage i.hom).ι = k.hom := Subfunctor.lift_ι _ _
-  have hright : inv ≫ p = 𝟙 (exceptionalPreimageComplementSpace B S hS f b Z).obj := by
-    refine (cancel_mono U.val.ι).1 ?_
+  have hinvι : inv ≫ (U.1.preimage i.hom).ι = k.hom := Subfunctor.lift_ι _ _
+  have hright : inv ≫ p = 𝟙 (exceptionalPreimageComplementSpace B S hS f b Z).1 := by
+    refine (cancel_mono U.1.ι).1 ?_
     rw [Category.assoc, hp, Subfunctor.fromPreimage_ι, ← Category.assoc, hinvι, hkhom,
       Category.id_comp]
   -- The inverse image of the complement is likewise an object of the category of Stacks 085U.
-  have hfac : p ≫ U.val.ι = (U.val.preimage i.hom).ι ≫ i.hom := Subfunctor.fromPreimage_ι _ _
+  have hfac : p ≫ U.1.ι = (U.1.preimage i.hom).ι ≫ i.hom := Subfunctor.fromPreimage_ι _ _
   have hb''hom : i.hom ≫ (strictTransformPullbackToSource B S hS f b).hom = b''.hom :=
     congrArg (·.hom) (strictTransformBlowUpComparison_comp_toSource B S hS f b Z b'' hb hb'')
-  have hyP : ((ObjectProperty.homMk (U.val.preimage i.hom).ι : P ⟶ X'') ≫ b'').hom =
-      ((U.val.preimage i.hom).ι ≫ i.hom) ≫
+  have hyP : ((ObjectProperty.homMk (U.1.preimage i.hom).ι : P ⟶ X'') ≫ b'').hom =
+      ((U.1.preimage i.hom).ι ≫ i.hom) ≫
         (strictTransformPullbackToSource B S hS f b).hom := by
-    change (U.val.preimage i.hom).ι ≫ b''.hom = _
+    show (U.1.preimage i.hom).ι ≫ b''.hom = _
     rw [Category.assoc, hb''hom]
   have hPcart : IsPullbackDefined B S hS
-      ((ObjectProperty.homMk (U.val.preimage i.hom).ι : P ⟶ X'') ≫ b'')
+      ((ObjectProperty.homMk (U.1.preimage i.hom).ι : P ⟶ X'') ≫ b'')
       (preimageClosedSubspace f Z) :=
     isPullbackDefined_preimageClosedSubspace_of_factorsThrough B S hS f b Z _
-      ((U.val.preimage i.hom).ι ≫ i.hom) hyP p hfac
+      ((U.1.preimage i.hom).ι ≫ i.hom) hyP p hfac
   obtain ⟨c, -, huniq⟩ := hb''.existsUnique_lift
-    ((ObjectProperty.homMk (U.val.preimage i.hom).ι : P ⟶ X'') ≫ b'') hPcart
-  have hleft : p ≫ inv = 𝟙 P.obj := by
-    refine (cancel_mono (U.val.preimage i.hom).ι).1 ?_
+    ((ObjectProperty.homMk (U.1.preimage i.hom).ι : P ⟶ X'') ≫ b'') hPcart
+  have hleft : p ≫ inv = 𝟙 P.1 := by
+    refine (cancel_mono (U.1.preimage i.hom).ι).1 ?_
     rw [Category.assoc, hinvι, Category.id_comp]
     have h₁ : (ObjectProperty.homMk (p ≫ k.hom) : P ⟶ X'') ≫ b'' =
-        (ObjectProperty.homMk (U.val.preimage i.hom).ι : P ⟶ X'') ≫ b'' := by
+        (ObjectProperty.homMk (U.1.preimage i.hom).ι : P ⟶ X'') ≫ b'' := by
       refine ObjectProperty.hom_ext _ ?_
-      change (p ≫ k.hom) ≫ b''.hom = (U.val.preimage i.hom).ι ≫ b''.hom
+      show (p ≫ k.hom) ≫ b''.hom = (U.1.preimage i.hom).ι ≫ b''.hom
       rw [← hb''hom, Category.assoc, ← Category.assoc k.hom, hkhom, ← Category.assoc p, hfac,
         Category.assoc]
     exact congrArg (·.hom) ((huniq _ h₁).trans (huniq _ rfl).symm)
@@ -468,13 +466,13 @@ subspace with that defining ideal, and
 infimum with it. -/
 theorem definingIdealSheaf_strictTransform_of_isBlowupAlong (hb : IsBlowupAlong B S hS Z b) :
     definingIdealSheaf B S hS (strictTransformPullback B S hS f b)
-        (strictTransform B S hS f b (preimageClosedSubspace b Z).val) =
-      strictTransformIdealSubmodule B S hS f b (preimageClosedSubspace b Z).val := by
+        (strictTransform B S hS f b (preimageClosedSubspace b Z).1) =
+      strictTransformIdealSubmodule B S hS f b (preimageClosedSubspace b Z).1 := by
   obtain ⟨Z₀, hZ₀⟩ := strictTransform_exists_of_isEffectiveCartierDivisor B S hS f b
     (preimageClosedSubspace b Z) hb.isPullbackDefined
-  have h : strictTransform B S hS f b (preimageClosedSubspace b Z).val = Z₀ :=
+  have h : strictTransform B S hS f b (preimageClosedSubspace b Z).1 = Z₀ :=
     Subtype.ext (strictTransformSubfunctor_eq_of_definingIdealSheaf_eq B S hS f b
-      (preimageClosedSubspace b Z).val Z₀ hZ₀)
+      (preimageClosedSubspace b Z).1 Z₀ hZ₀)
   rw [h]
   exact hZ₀
 
@@ -492,14 +490,14 @@ Stacks 03H4 in the form `AlgebraicGeometry.Space.range_pointsMap_preimage_ι`. -
 theorem preimage_exceptionalPreimageSet_strictTransformBlowUpComparison
     (hb : IsBlowupAlong B S hS Z b)
     (hb'' : IsBlowupAlong B S hS (preimageClosedSubspace f Z) b'') :
-    pointsMap B S hS X''.obj (strictTransformBlowUpComparison B S hS f b Z b'' hb hb'').hom ⁻¹'
-        exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val =
-      subspacePointSet B S hS X''.obj
-        (preimageClosedSubspace b'' (preimageClosedSubspace f Z)).val := by
+    pointsMap B S hS X''.1 (strictTransformBlowUpComparison B S hS f b Z b'' hb hb'').hom ⁻¹'
+        exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1 =
+      subspacePointSet B S hS X''.1
+        (preimageClosedSubspace b'' (preimageClosedSubspace f Z)).1 := by
   rw [← range_pointsMap_preimage_ι B S hS
     (strictTransformBlowUpComparison B S hS f b Z b'' hb hb'').hom
-    (exceptionalPreimage B S hS f b (preimageClosedSubspace b Z).val)]
-  exact congrArg (fun D : Subfunctor X''.obj => Set.range (pointsMap B S hS D.toFunctor D.ι))
+    (exceptionalPreimage B S hS f b (preimageClosedSubspace b Z).1)]
+  exact congrArg (fun D : Subfunctor X''.1 => Set.range (pointsMap B S hS D.toFunctor D.ι))
     (preimage_exceptionalPreimage_strictTransformBlowUpComparison_of_isBlowupAlong
       B S hS f b Z b'' hb hb'')
 
@@ -523,23 +521,23 @@ documentation. -/
 theorem hasNoSectionsSupportedIn_modulePushforward_cokernel_supportedSections
     (hb : IsBlowupAlong B S hS Z b)
     (hb'' : IsBlowupAlong B S hS (preimageClosedSubspace f Z) b'')
-    (G : Modules.{u, u} B S hS X''.obj X''.property) :
+    (G : Modules.{u, u} B S hS X''.1 X''.2) :
     HasNoSectionsSupportedIn B S hS (strictTransformPullback B S hS f b)
-      (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val)
+      (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1)
       ((modulePushforward B S hS
           (strictTransformBlowUpComparison B S hS f b Z b'' hb hb'')).obj
-        (cokernel (supportedSectionsSubmodule B S hS X''.obj X''.property
-          (subspacePointSet B S hS X''.obj
-            (preimageClosedSubspace b'' (preimageClosedSubspace f Z)).val) G).ι)) := by
-  have hTclosed : IsClosed (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val) :=
+        (cokernel (supportedSectionsSubmodule B S hS X''.1 X''.2
+          (subspacePointSet B S hS X''.1
+            (preimageClosedSubspace b'' (preimageClosedSubspace f Z)).1) G).ι)) := by
+  have hTclosed : IsClosed (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1) :=
     isClosed_range_pointsMap_of_isClosedImmersion B S hS
-      (strictTransformPullback B S hS f b).property _
-      (exceptionalPreimage_isClosedSubspace B S hS f b (preimageClosedSubspace b Z).val
-        (preimageClosedSubspace b Z).property).2
-  have hT''closed : IsClosed (subspacePointSet B S hS X''.obj
-      (preimageClosedSubspace b'' (preimageClosedSubspace f Z)).val) :=
-    isClosed_range_pointsMap_of_isClosedImmersion B S hS X''.property _
-      (preimageClosedSubspace b'' (preimageClosedSubspace f Z)).property.2
+      (strictTransformPullback B S hS f b).2 _
+      (exceptionalPreimage_isClosedSubspace B S hS f b (preimageClosedSubspace b Z).1
+        (preimageClosedSubspace b Z).2).2
+  have hT''closed : IsClosed (subspacePointSet B S hS X''.1
+      (preimageClosedSubspace b'' (preimageClosedSubspace f Z)).1) :=
+    isClosed_range_pointsMap_of_isClosedImmersion B S hS X''.2 _
+      (preimageClosedSubspace b'' (preimageClosedSubspace f Z)).2.2
   refine hasNoSectionsSupportedIn_modulePushforward_of_preimage B S hS _ _ hTclosed _ ?_
   rw [preimage_exceptionalPreimageSet_strictTransformBlowUpComparison B S hS f b Z b'' hb hb'']
   exact hasNoSectionsSupportedIn_cokernel_supportedSectionsSubmodule B S hS X'' _ hT''closed G
@@ -583,7 +581,7 @@ That `i` is a closed immersion with image the strict transform of `X` is **not**
 module documentation. -/
 theorem isIso_fromPreimage_exceptionalPreimageComplement :
     IsIso (Subfunctor.fromPreimage
-      (exceptionalPreimageComplement B S hS f (blowUpAlongHom' Z P hcU hcR hcRR) Z).val
+      (exceptionalPreimageComplement B S hS f (blowUpAlongHom' Z P hcU hcR hcRR) Z).1
       (strictTransformBlowUpComparison' B S hS f Z P hcU hcR hcRR P''
         hcU'' hcR'' hcRR'').hom) :=
   isIso_fromPreimage_exceptionalPreimageComplement_of_isBlowupAlong B S hS f

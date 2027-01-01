@@ -164,8 +164,8 @@ that object. -/
 abbrev QuotientStackIsomSheavesAlgebraic {A : AlgebraicSpaces C S hS}
     (G : GroupoidInAlgebraicSpaces C S hS A) : Prop :=
   ∀ (T : BigFppfOver C S hS) (x y : (quotientStack G).p.Fiber T),
-    ∃ F : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace C T.left.obj T.left.property F ∧
+    ∃ F : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace C T.left.1 T.left.2 F ∧
         ∃ e : ∀ V, ((Over.iteratedSliceBackward T).op ⋙
             (quotientStack G).p.isomPresheaf x y).obj V ≃ F.obj V,
           ∀ ⦃V₁ V₂⦄ (f : V₁ ⟶ V₂) (z : ((Over.iteratedSliceBackward T).op ⋙
@@ -183,17 +183,16 @@ abbrev QuotientStackHasSmoothPresentation {A : AlgebraicSpaces C S hS}
     (f : (schemeFibredCategory C S hS U).val ⥤ᵇ quotientStack G),
     Stack.IsRepresentableByAlgebraicSpaces C S hS f ∧
       ∀ (V : BigFppfOver C S hS)
-        (y : BigFppfOver C V.left.obj V.left.property ⥤ (quotientStack G).obj)
+        (y : BigFppfOver C V.left.1 V.left.2 ⥤ (quotientStack G).obj)
         (_hy : y ⋙ (quotientStack G).p = Over.map V.hom)
-        (F : (BigFppfOver C V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace C V.left.obj V.left.property F),
+        (F : (BigFppfOver C V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace C V.left.1 V.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map V.hom)
             (schemeFibredCategory C S hS U).val.p (quotientStack G).p y f.toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
           (let g := (algebraicSpaceMap C S hS V
-            ((spacesOverSmallerBaseFunctor C V.left.obj S V.left.property hS V.hom).obj
-                ⟨F, hF⟩)).hom
+            ((spacesOverSmallerBaseFunctor C V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
            Space.IsSurjective C S hS g ∧ Space.IsSmooth C S hS g)
 
 /-- **Stacks 04TB as a hypothesis**, for every quotient stack of a groupoid in algebraic spaces

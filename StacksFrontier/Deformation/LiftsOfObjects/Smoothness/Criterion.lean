@@ -43,7 +43,7 @@ private theorem schlessingerConditionS2_isomorphismClasses
     {𝓒 : BasedCategory.{_, _} (ArtinianLocalAlgCat.{u, w, w} Λ k)}
     (h𝓒 : IsDeformationCategory 𝓒.p) :
     SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓒 h𝓒.predeformation.cofibered)) :=
+      (CategoryOfElements.π (isomorphismClasses 𝓒 h𝓒.predeformation.cofibered)) :=
   schlessingerConditionS2_of_isIsomorphismClasses 𝓒 h𝓒.predeformation.cofibered
     (schlessingerConditionS2_of_satisfiesRS h𝓒.satisfiesRS) (.inl h𝓒.predeformation)
 
@@ -59,14 +59,14 @@ private theorem mapLiftClasses_surjective_of_differential_surjective
     (hlifts : ∀ ⦃B A : ArtinianLocalAlgCat.{u, w, w} Λ k⦄
       (f : B ⟶ A), InfinitesimalLifting.IsSmallExtension
         (CommRingCat.ofHom f.hom.toRingHom) → ∀ (x : 𝓕.p.Fiber A),
-          (∃ (y' : 𝓖.obj) (g : y' ⟶ φ.obj x.val), 𝓖.p.IsHomLift f g) →
-            ∃ (x' : 𝓕.obj) (h : x' ⟶ x.val), 𝓕.p.IsHomLift f h)
+          (∃ (y' : 𝓖.obj) (g : y' ⟶ φ.obj x.1), 𝓖.p.IsHomLift f g) →
+            ∃ (x' : 𝓕.obj) (h : x' ⟶ x.1), 𝓕.p.IsHomLift f h)
     {A' A : ArtinianLocalAlgCat.{u, w, w} Λ k} (f : A' ⟶ A)
     (hsmall : InfinitesimalLifting.IsSmallExtension
       (CommRingCat.ofHom f.hom.toRingHom))
-    (x : 𝓕.p.Fiber A) (y' : 𝓖.obj) (g : y' ⟶ φ.obj x.val)
+    (x : 𝓕.p.Fiber A) (y' : 𝓖.obj) (g : y' ⟶ φ.obj x.1)
     (hg : 𝓖.p.IsHomLift f g) :
-    ∃ (x' : 𝓕.obj) (h : x' ⟶ x.val) (a : φ.obj x' ⟶ y'),
+    ∃ (x' : 𝓕.obj) (h : x' ⟶ x.1) (a : φ.obj x' ⟶ y'),
       𝓕.p.IsHomLift f h ∧ 𝓖.p.IsHomLift (𝟙 A') a ∧ φ.map h = a ≫ g := by
   let hf : Function.Surjective f.hom := hsmall.2.2.2.2.1
   let hann := smallExtension_kernel_annihilated f hsmall
@@ -76,9 +76,9 @@ private theorem mapLiftClasses_surjective_of_differential_surjective
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨h𝓕.predeformation⟩
   let : Fact (IsPredeformationCategory 𝓖.p) := ⟨h𝓖.predeformation⟩
   let : Fact (SchlessingerConditionS2
-    (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered))) := ⟨hS2𝓕⟩
+    (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered))) := ⟨hS2𝓕⟩
   let : Fact (SchlessingerConditionS2
-    (Functor.Elements.π (isomorphismClasses 𝓖 h𝓖.predeformation.cofibered))) := ⟨hS2𝓖⟩
+    (CategoryOfElements.π (isomorphismClasses 𝓖 h𝓖.predeformation.cofibered))) := ⟨hS2𝓖⟩
   let xG := (fiberFunctor φ A).obj x
   let := liftAction 𝓕 h𝓕 f hf hann x
   let := liftAction 𝓖 h𝓖 f hf hann xG
@@ -125,9 +125,9 @@ public theorem isSmooth_iff_differential_surjective_and_lifts
          InfinitesimalLifting.IsSmallExtension
            (CommRingCat.ofHom f.hom.toRingHom) →
          ∀ (x : 𝓕.p.Fiber A),
-           (∃ (y' : 𝓖.obj) (g : y' ⟶ φ.obj x.val),
+           (∃ (y' : 𝓖.obj) (g : y' ⟶ φ.obj x.1),
              𝓖.p.IsHomLift f g) →
-           (∃ (x' : 𝓕.obj) (h : x' ⟶ x.val),
+           (∃ (x' : 𝓕.obj) (h : x' ⟶ x.1),
              𝓕.p.IsHomLift f h)) := by
   refine ⟨fun hsmooth ↦ ⟨?_, fun B A f hsmall x ⟨y', g, hg⟩ ↦ ?_⟩, fun ⟨hd, hlifts⟩ ↦ ?_⟩
   · let D := augmentedDualNumbers (Λ := Λ) (k := k)
@@ -135,20 +135,20 @@ public theorem isSmooth_iff_differential_surjective_and_lifts
     let f : D ⟶ K := residueFieldMorphism
     have hf : Function.Surjective f.hom := residueFieldMorphism_surjective
     let x₀ := specialFiberObject 𝓕.p h𝓕.predeformation
-    let x₀G : 𝓖.p.Fiber K := ⟨φ.obj x₀.val, (φ.w_obj x₀.val).trans x₀.property⟩
+    let x₀G : 𝓖.p.Fiber K := ⟨φ.obj x₀.1, (φ.w_obj x₀.1).trans x₀.2⟩
     intro z
     change (isomorphismClasses 𝓖 h𝓖.predeformation.cofibered).obj D at z
     obtain ⟨yD, hyD⟩ := classOf_surjective 𝓖 h𝓖.predeformation.cofibered D z
     obtain ⟨yK, c, hc⟩ :=
-      exists_pushforward h𝓖.predeformation.cofibered f yD.val yD.property
+      exists_pushforward h𝓖.predeformation.cofibered f yD.1 yD.2
     let yKfiber : 𝓖.p.Fiber K := ⟨yK, IsHomLift.codomain_eq 𝓖.p f c⟩
     obtain ⟨iK⟩ := specialFiberObjects_isomorphic 𝓖.p h𝓖.predeformation yKfiber x₀G
-    let g : yD.val ⟶ φ.obj x₀.val := c ≫ iK.hom.val
+    let g : yD.1 ⟶ φ.obj x₀.1 := c ≫ iK.hom.1
     have hg : 𝓖.p.IsHomLift f g := by
       let := hc
-      let := iK.hom.property
-      exact IsHomLift.comp_lift_id_right' 𝓖.p f c K iK.hom.val
-    obtain ⟨xD, h, a, hh, ha, -⟩ := hsmooth f hf yD.val x₀.val g hg
+      let := iK.hom.2
+      exact IsHomLift.comp_lift_id_right' 𝓖.p f c K iK.hom.1
+    obtain ⟨xD, h, a, hh, ha, -⟩ := hsmooth f hf yD.1 x₀.1 g hg
     let xDfiber : 𝓕.p.Fiber D := ⟨xD, IsHomLift.domain_eq 𝓕.p f h⟩
     let xGDfiber : 𝓖.p.Fiber D := (fiberFunctor φ D).obj xDfiber
     let aFiber : xGDfiber ⟶ yD := ⟨a, ha⟩
@@ -158,7 +158,7 @@ public theorem isSmooth_iff_differential_surjective_and_lifts
       (mapIsomorphismClasses_classOf h𝓕.predeformation.cofibered h𝓖.predeformation.cofibered φ
         xDfiber).trans ((classOf_eq_of_isIsomorphic 𝓖 h𝓖.predeformation.cofibered xGDfiber yD
           ⟨asIso aFiber⟩).trans hyD)⟩
-  · obtain ⟨x', h, -, hh, -, -⟩ := hsmooth f hsmall.2.2.2.2.1 y' x.val g hg
+  · obtain ⟨x', h, -, hh, -, -⟩ := hsmooth f hsmall.2.2.2.2.1 y' x.1 g hg
     exact ⟨x', h, hh⟩
   · apply isSmooth_of_lifts_smallExtensions
       h𝓕.predeformation.cofibered h𝓖.predeformation.cofibered φ

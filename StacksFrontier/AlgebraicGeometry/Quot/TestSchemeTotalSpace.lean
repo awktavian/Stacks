@@ -75,7 +75,7 @@ variable (Y : AlgebraicSpaces B S hS)
 underlying presheaf of `Y`. -/
 @[simps]
 def schemesOverToYoneda :
-    SchemesOver Y ⥤ CostructuredArrow (yoneda : BigFppfOver B S hS ⥤ _) Y.obj where
+    SchemesOver Y ⥤ CostructuredArrow (yoneda : BigFppfOver B S hS ⥤ _) Y.1 where
   obj T := CostructuredArrow.mk T.hom.hom
   map g := CostructuredArrow.homMk g.left
     (congrArg InducedCategory.Hom.hom (CostructuredArrow.w g))
@@ -84,7 +84,7 @@ def schemesOverToYoneda :
 test scheme over `Y`. -/
 @[simps]
 def yonedaToSchemesOver :
-    CostructuredArrow (yoneda : BigFppfOver B S hS ⥤ _) Y.obj ⥤ SchemesOver Y where
+    CostructuredArrow (yoneda : BigFppfOver B S hS ⥤ _) Y.1 ⥤ SchemesOver Y where
   obj s := CostructuredArrow.mk (Y := s.left) (ObjectProperty.homMk s.hom :
     (schemeSpaceFunctor B S hS).obj s.left ⟶ Y)
   map g := CostructuredArrow.homMk g.left (ObjectProperty.hom_ext _ (CostructuredArrow.w g))
@@ -92,7 +92,7 @@ def yonedaToSchemesOver :
 /-- The test schemes over `Y` are the costructured arrows of the Yoneda embedding into the
 underlying presheaf of `Y`. -/
 def schemesOverEquivYoneda :
-    SchemesOver Y ≌ CostructuredArrow (yoneda : BigFppfOver B S hS ⥤ _) Y.obj where
+    SchemesOver Y ≌ CostructuredArrow (yoneda : BigFppfOver B S hS ⥤ _) Y.1 where
   functor := schemesOverToYoneda Y
   inverse := yonedaToSchemesOver Y
   unitIso := NatIso.ofComponents (fun T => CostructuredArrow.isoMk (Iso.refl _))
@@ -108,7 +108,7 @@ variable {Y : AlgebraicSpaces B S hS}
 over `Y`, the sections of `H` over the underlying scheme of `T` lying over the section of `Y`
 that `T` is.  This is `AlgebraicGeometry.Space.spacePointsOver` for a presheaf which is not yet
 known to be an algebraic space, read through the costructured arrows of the Yoneda embedding. -/
-def presheafPointsOver {H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (p : H ⟶ Y.obj) :
+def presheafPointsOver {H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (p : H ⟶ Y.1) :
     (SchemesOver Y)ᵒᵖ ⥤ Type u :=
   (schemesOverToYoneda Y).op ⋙ OverPresheafAux.restrictedYonedaObj p
 
@@ -118,8 +118,8 @@ def spacePointsOverIsoPresheafPointsOver {H : AlgebraicSpaces B S hS} (p : H ⟶
     spacePointsOver p ≅ presheafPointsOver p.hom :=
   NatIso.ofComponents
     (fun _ => Equiv.toIso
-      { toFun := fun x => ⟨x.val, ⟨x.property⟩⟩
-        invFun := fun x => ⟨x.val, x.property.app⟩
+      { toFun := fun x => ⟨x.1, ⟨x.2⟩⟩
+        invFun := fun x => ⟨x.1, x.2.app⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl })
     (fun _ => rfl)
@@ -131,17 +131,17 @@ section TotalSpace
 variable {Y : AlgebraicSpaces B S hS} (R : (SchemesOver Y)ᵒᵖ ⥤ Type u)
 
 /-- `R` transported to the costructured arrows of the Yoneda embedding. -/
-abbrev yonedaPresheaf : (CostructuredArrow (yoneda : BigFppfOver B S hS ⥤ _) Y.obj)ᵒᵖ ⥤ Type u :=
+abbrev yonedaPresheaf : (CostructuredArrow (yoneda : BigFppfOver B S hS ⥤ _) Y.1)ᵒᵖ ⥤ Type u :=
   (yonedaToSchemesOver Y).op ⋙ R
 
 /-- **The total space of a presheaf on the test schemes over `Y`**: the presheaf on the big fppf
 site of `S` whose sections over `V` are the pairs of a section `y` of `Y` over `V` and an element
 of `R` at the test scheme `(V, y)`. -/
 def totalSpace : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u :=
-  OverPresheafAux.yonedaCollectionPresheaf Y.obj (yonedaPresheaf R)
+  OverPresheafAux.yonedaCollectionPresheaf Y.1 (yonedaPresheaf R)
 
 /-- The projection of the total space to `Y`. -/
-def totalSpaceProj : totalSpace R ⟶ Y.obj :=
+def totalSpaceProj : totalSpace R ⟶ Y.1 :=
   OverPresheafAux.yonedaCollectionPresheafToA (yonedaPresheaf R)
 
 /-- **The points over `Y` of the total space of `R` are `R`.** -/
@@ -155,7 +155,7 @@ end TotalSpace
 
 section Pullback
 
-variable {Y : AlgebraicSpaces B S hS} {H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (p : H ⟶ Y.obj)
+variable {Y : AlgebraicSpaces B S hS} {H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (p : H ⟶ Y.1)
   (T : SchemesOver Y) {W : BigFppfOver B S hS} (w : W ⟶ T.left)
 
 /-- The test scheme over `T.left` given by a morphism `t : V ⟶ W` followed by `w`. -/
@@ -175,7 +175,7 @@ variable (φ : spacePointsOver ((schemeSpaceFunctor B S hS).map w) ≅
 /-- The morphism `yoneda.obj W ⟶ H` attached to an identification of the points of `W` over
 `T.left` with the points of `H` over `Y` on the test schemes over `T.left`. -/
 def pointsIsoToHom : yoneda.obj W ⟶ H where
-  app V := ↾fun t => (φ.hom.app (op (composedTest T w t)) (composedTestPoint T w t)).val
+  app V := ↾fun t => (φ.hom.app (op (composedTest T w t)) (composedTestPoint T w t)).1
   naturality V V' a := by
     ext t
     let g : composedTest T w (a.unop ≫ t) ⟶ composedTest T w t :=
@@ -188,7 +188,7 @@ def pointsIsoToHom : yoneda.obj W ⟶ H where
 `composedTestPoint T w t`. -/
 theorem pointsIsoToHom_app (V : BigFppfOver B S hS) (t : V ⟶ W) :
     (pointsIsoToHom φ).app (op V) t =
-      (φ.hom.app (op (composedTest T w t)) (composedTestPoint T w t)).val := rfl
+      (φ.hom.app (op (composedTest T w t)) (composedTestPoint T w t)).1 := rfl
 
 /-- The test scheme over `T.left` given by a morphism `s : V ⟶ T.left`. -/
 abbrev mapTest {V : BigFppfOver B S hS} (s : V ⟶ T.left) :
@@ -205,12 +205,12 @@ include φ in
 is `t ≫ w`. -/
 theorem pointsIsoToHom_app_eq {V : BigFppfOver B S hS} (s : V ⟶ T.left) (t : V ⟶ W)
     (ht : (yoneda.map w).app (op V) t = testPoint (mapTest s)) :
-    (pointsIsoToHom φ).app (op V) t = (φ.hom.app (op (mapTest s)) ⟨t, ht⟩).val := by
+    (pointsIsoToHom φ).app (op V) t = (φ.hom.app (op (mapTest s)) ⟨t, ht⟩).1 := by
   have hs : t ≫ w = s := ht.trans (yonedaEquiv_yoneda_map s)
   have h := congrArg Subtype.val (NatTrans.naturality_apply φ.hom (mapTestEqHom hs).op ⟨t, ht⟩)
   refine Eq.trans ?_ (h.trans ?_)
   · rfl
-  · exact H.map_id_apply _ _
+  · exact FunctorToTypes.map_id_apply H _
 
 /-- **A representing object of the points over `Y` restricted to a test scheme gives a pullback
 square.**  If the points of `H` over `Y`, on the test schemes over `T.left`, are identified with
@@ -223,7 +223,7 @@ theorem isPullback_pointsIsoToHom :
     rw [Category.id_comp]
   refine ⟨?_, ?_, ?_⟩
   · ext (t : V ⟶ W)
-    exact (φ.hom.app (op (composedTest T w t)) (composedTestPoint T w t)).property.app.trans (hid _)
+    exact (φ.hom.app (op (composedTest T w t)) (composedTestPoint T w t)).2.app.trans (hid _)
   · rintro (t₁ : V ⟶ W) (t₂ : V ⟶ W) ⟨h₁, h₂⟩
     have ht₂ : (yoneda.map w).app (op V) t₂ = testPoint (mapTest (t₂ ≫ w)) :=
       (yonedaEquiv_yoneda_map (t₂ ≫ w)).symm
@@ -235,10 +235,10 @@ theorem isPullback_pointsIsoToHom :
     have hx' : p.app (op V) x = yonedaEquiv (yoneda.map s ≫ T.hom.hom) := hx.trans (hid s).symm
     let y : ((CostructuredArrow.map T.hom).op ⋙ presheafPointsOver p).obj (op (mapTest s)) :=
       ⟨x, ⟨hx'⟩⟩
-    refine ⟨((φ.app (op (mapTest s))).toEquiv.symm y).val, ?_, ?_⟩
-    · rw [pointsIsoToHom_app_eq φ s _ ((φ.app (op (mapTest s))).toEquiv.symm y).property]
+    refine ⟨((φ.app (op (mapTest s))).toEquiv.symm y).1, ?_, ?_⟩
+    · rw [pointsIsoToHom_app_eq φ s _ ((φ.app (op (mapTest s))).toEquiv.symm y).2]
       exact congrArg Subtype.val ((φ.app (op (mapTest s))).toEquiv.apply_symm_apply y)
-    · exact ((φ.app (op (mapTest s))).toEquiv.symm y).property.trans (yonedaEquiv_yoneda_map s)
+    · exact ((φ.app (op (mapTest s))).toEquiv.symm y).2.trans (yonedaEquiv_yoneda_map s)
 
 end Pullback
 
@@ -247,12 +247,12 @@ section Sheaf
 variable {Y : AlgebraicSpaces B S hS}
 
 /-- The test scheme over `Y` given by a section `y` of `Y` over `V`. -/
-def testOf (V : BigFppfOver B S hS) (y : Y.obj.obj (op V)) : SchemesOver Y :=
+def testOf (V : BigFppfOver B S hS) (y : Y.1.obj (op V)) : SchemesOver Y :=
   CostructuredArrow.mk (Y := V)
     (ObjectProperty.homMk (yonedaEquiv.symm y) : (schemeSpaceFunctor B S hS).obj V ⟶ Y)
 
 /-- The point of `Y` at the test scheme `testOf V y` is `y`. -/
-theorem testPoint_testOf (V : BigFppfOver B S hS) (y : Y.obj.obj (op V)) :
+theorem testPoint_testOf (V : BigFppfOver B S hS) (y : Y.1.obj (op V)) :
     testPoint (testOf V y) = y :=
   yonedaEquiv.apply_symm_apply y
 
@@ -344,12 +344,12 @@ theorem functorPullback_testProj_mem_fpqcTopology {T : SchemesOver Y} {S' : Siev
 /-- **A presheaf over `Y` whose points over `Y` form an fpqc sheaf on the test schemes over `Y`
 is an fppf sheaf.** -/
 theorem isSheaf_of_isSheaf_presheafPointsOver {H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (p : H ⟶ Y.obj) (hR : Presheaf.IsSheaf (fpqcTopology Y) (presheafPointsOver p)) :
+    (p : H ⟶ Y.1) (hR : Presheaf.IsSheaf (fpqcTopology Y) (presheafPointsOver p)) :
     Presheaf.IsSheaf (BigFppfOver.topology B S hS) H := by
   rw [isSheaf_iff_isSheaf_of_type] at hR ⊢
-  have hY := (isSheaf_iff_isSheaf_of_type _ _).1 Y.property.isSheaf
+  have hY := (isSheaf_iff_isSheaf_of_type _ _).1 Y.2.isSheaf
   intro T R0 hR0 x hx
-  let yfam : Presieve.FamilyOfElements Y.obj R0.arrows := fun V f hf => p.app (op V) (x f hf)
+  let yfam : Presieve.FamilyOfElements Y.1 R0.arrows := fun V f hf => p.app (op V) (x f hf)
   have hyc : yfam.Compatible := by
     intro V₁ V₂ Z g₁ g₂ f₁ f₂ h₁ h₂ hc
     simp only [yfam]
@@ -369,7 +369,7 @@ theorem isSheaf_of_isSheaf_presheafPointsOver {H : (BigFppfOver B S hS)ᵒᵖ �
   have hz : z.Compatible := fun Z₁ Z₂ W g₁ g₂ h₁ h₂ hh₁ hh₂ hc =>
     OverPresheafAux.OverArrows.ext (hx g₁.left g₂.left hh₁ hh₂ (congrArg CommaMorphism.left hc))
   obtain ⟨t, ht, htu⟩ := hR _ (functorPullback_testProj_mem_fpqcTopology (T := T') hR0) z hz
-  refine ⟨t.val, fun V f hf => congrArg Subtype.val (ht (liftTestAlong T' f) hf), fun t' ht' => ?_⟩
+  refine ⟨t.1, fun V f hf => congrArg Subtype.val (ht (liftTestAlong T' f) hf), fun t' ht' => ?_⟩
   have hpt' : p.app (op T) t' = y := by
     refine hyu (p.app (op T) t') fun V f hf => ?_
     rw [← NatTrans.naturality_apply p f.op, ht' f hf]

@@ -40,14 +40,6 @@ spaces and an affine algebraic space is only isomorphic to a represented one.
 * [Stacks Project, Tag 0CSG](https://stacks.math.columbia.edu/tag/0CSG)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.isIso_affineChartTildeAdjunction_unit
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_affineChartTilde
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -55,6 +47,9 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-- Restriction of scalars along a ring isomorphism `θ : R' ≃ R` carries the free module of rank
 one over `R` to the free module of rank one over `R'`, as a linear equivalence. -/
@@ -74,6 +69,8 @@ def restrictScalarsSelfIso {R R' : Type u} [Ring R] [Ring R'] (θ : R' ≃+* R) 
     (ModuleCat.restrictScalars.{u} θ.toRingHom).obj (ModuleCat.of R R) ≅ ModuleCat.of R' R' :=
   (restrictScalarsSelfLinearEquiv θ).toModuleIso
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
@@ -82,15 +79,15 @@ attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
 section Chart
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (Y : AlgebraicSpaces B S hS) {A : SmallEtale B S hS Y.obj}
+  (Y : AlgebraicSpaces B S hS) {A : SmallEtale B S hS Y.1}
   (hA : IsTerminal A) [IsAffine (chartScheme A)]
 
 /-- The ring `R = 𝒪_Y(A)` of sections over the terminal chart. -/
 abbrev affineChartRing : RingCat.{u} := (structureRingSheaf B S hS Y).obj.obj (op A)
 
 /-- The sections `Γ(A, -) : Mod(𝒪_Y) ⥤ Mod(R)` over the terminal chart. -/
-abbrev affineChartSections (A : SmallEtale B S hS Y.obj) :
-    Modules.{u, u} B S hS Y.obj Y.property ⥤ ModuleCat.{u} (affineChartRing B S hS Y (A := A)) :=
+abbrev affineChartSections (A : SmallEtale B S hS Y.1) :
+    Modules.{u, u} B S hS Y.1 Y.2 ⥤ ModuleCat.{u} (affineChartRing B S hS Y (A := A)) :=
   SheafOfModules.evaluation (structureRingSheaf B S hS Y) (op A)
 
 /-- `Φ(R) ≅ 𝒪_Y`. -/
@@ -102,47 +99,43 @@ def affineChartTildeObjUnitIso :
     chartTildeFunctorUnitIso B S hS Y hA
 
 /-- The sections functor `Γ(A, -)` is additive. -/
-theorem additive_affineChartSections (A : SmallEtale B S hS Y.obj) :
+instance additive_affineChartSections (A : SmallEtale B S hS Y.1) :
     (affineChartSections B S hS Y A).Additive :=
   inferInstanceAs ((SheafOfModules.forget _ ⋙ PresheafOfModules.evaluation _ (op A)).Additive)
-
-attribute [local instance] AlgebraicGeometry.Space.additive_affineChartSections
 
 /-- The sections functor `Γ(A, -)` has a total right derived functor with respect to
 quasi-isomorphisms. -/
 instance hasRightDerivedFunctor_affineChartSections :
     ((affineChartSections B S hS Y A).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasRightDerivedFunctor
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) :=
   have := Stacks.DerivedFunctor.hasPointwiseRightDerivedFunctor_of_exists_isKInjective
     ((affineChartSections B S hS Y A).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh)
-    (exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property)
+    (exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2)
   Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor _ _
 
 
 /-- **`RΓ(A, -) : D(𝒪_Y) ⥤ D(R)`**, the total right derived functor of the sections over the
 terminal chart. -/
-abbrev affineChartDerivedSections (A : SmallEtale B S hS Y.obj) :
-    DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+abbrev affineChartDerivedSections (A : SmallEtale B S hS Y.1) :
+    DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
       DerivedCategory (ModuleCat.{u} (affineChartRing B S hS Y (A := A))) :=
   ((affineChartSections B S hS Y A).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
 
 /-- `RΓ(A, -) : D(𝒪_Y) ⥤ D(R)` is a triangulated functor. -/
-theorem isTriangulated_affineChartDerivedSections (A : SmallEtale B S hS Y.obj) :
+instance isTriangulated_affineChartDerivedSections (A : SmallEtale B S hS Y.1) :
     (affineChartDerivedSections B S hS Y A).IsTriangulated :=
   Stacks.DerivedFunctor.isTriangulated_of_isRightDerivedFunctor
-    (exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property)
+    (exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2)
     _ (affineChartDerivedSections B S hS Y A) (Functor.totalRightDerivedUnit _ _ _)
-
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_affineChartDerivedSections
 
 /-- **`T : D(R) ⥤ D(𝒪_Y)`**, induced on derived categories by the exact functor `Φ`. -/
 abbrev affineChartDerivedTilde :
     DerivedCategory (ModuleCat.{u} (affineChartRing B S hS Y (A := A))) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) :=
+      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) :=
   (affineChartTilde B S hS Y hA).mapDerivedCategory
 
 /-- **`T ⊣ RΓ(A, -)`**, Stacks 09T5 for the exact functor `Φ`. -/
@@ -150,7 +143,7 @@ def affineChartDerivedAdjunction :
     affineChartDerivedTilde B S hS Y hA ⊣ affineChartDerivedSections B S hS Y A :=
   Stacks.DerivedFunctor.derivedAdjunction (affineChartTildeAdjunction B S hS Y hA)
     (affineChartDerivedSections B S hS Y A) (Functor.totalRightDerivedUnit _ _ _)
-    (exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property)
+    (exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2)
 
 /-- `T(R[q]) ≅ 𝒪_Y[q]`. -/
 def affineChartDerivedTildeSingleUnitIso (q : ℤ) :
@@ -201,11 +194,11 @@ theorem bijective_affineChartDerivedTilde_map_single (q : ℤ)
     have hab' : (DerivedCategory.homologyFunctor _ q).map a =
         (DerivedCategory.homologyFunctor _ q).map b := hab
     set i := affineChartDerivedTildeSingleUnitIso B S hS Y hA q
-    have := homologyFunctor_map_injective_fromUnit (X := Y.obj) (hX := Y.property) A hA
+    have := homologyFunctor_map_injective_fromUnit (X := Y.1) (hX := Y.2) A hA
       (inferInstanceAs (IsAffine (chartScheme A))) q
       _ (spaceQuasicoherentProp_affineChartDerivedTilde_obj B S hS Y hA M)
       (a₁ := i.inv ≫ a) (a₂ := i.inv ≫ b) (by
-        change (DerivedCategory.homologyFunctor _ q).map (i.inv ≫ a) =
+        show (DerivedCategory.homologyFunctor _ q).map (i.inv ≫ a) =
           (DerivedCategory.homologyFunctor _ q).map (i.inv ≫ b)
         rw [Functor.map_comp, Functor.map_comp, hab'])
     exact (cancel_epi i.inv).mp this
@@ -254,22 +247,17 @@ def affineChartDerivedTildeQcoh :
     (spaceQuasicoherentProp_affineChartDerivedTilde_obj B S hS Y hA)
 
 /-- `T : D(R) ⥤ D_QCoh(𝒪_Y)` commutes with shifts. -/
-@[instance_reducible]
-def commShift_affineChartDerivedTildeQcoh :
+instance commShift_affineChartDerivedTildeQcoh :
     (affineChartDerivedTildeQcoh B S hS Y hA).CommShift ℤ :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).CommShift ℤ)
 
-attribute [local instance] AlgebraicGeometry.Space.commShift_affineChartDerivedTildeQcoh
-
 /-- `T : D(R) ⥤ D_QCoh(𝒪_Y)` is a triangulated functor. -/
-theorem isTriangulated_affineChartDerivedTildeQcoh :
+instance isTriangulated_affineChartDerivedTildeQcoh :
     (affineChartDerivedTildeQcoh B S hS Y hA).IsTriangulated :=
   inferInstanceAs (ObjectProperty.lift _ _ _).IsTriangulated
 
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_affineChartDerivedTildeQcoh
-
 /-- `RΓ(A, -)`, restricted to `D_QCoh(𝒪_Y)`. -/
-abbrev affineChartDerivedSectionsQcoh (A : SmallEtale B S hS Y.obj) :
+abbrev affineChartDerivedSectionsQcoh (A : SmallEtale B S hS Y.1) :
     (spaceQuasicoherentProp B S hS Y).FullSubcategory ⥤
       DerivedCategory (ModuleCat.{u} (affineChartRing B S hS Y (A := A))) :=
   ObjectProperty.ι _ ⋙ affineChartDerivedSections B S hS Y A
@@ -287,24 +275,20 @@ def affineChartDerivedTildeFullyFaithful : (affineChartDerivedTilde B S hS Y hA)
   Adjunction.fullyFaithfulLOfIsIsoUnit (affineChartDerivedAdjunction B S hS Y hA)
 
 /-- `T : D(R) ⥤ D_QCoh(𝒪_Y)` is faithful. -/
-theorem faithful_affineChartDerivedTildeQcoh :
+instance faithful_affineChartDerivedTildeQcoh :
     (affineChartDerivedTildeQcoh B S hS Y hA).Faithful :=
   have := (affineChartDerivedTildeFullyFaithful B S hS Y hA).faithful
   have : (affineChartDerivedTildeQcoh B S hS Y hA ⋙ ObjectProperty.ι _).Faithful :=
     inferInstanceAs (affineChartDerivedTilde B S hS Y hA).Faithful
   Functor.Faithful.of_comp _ (ObjectProperty.ι _)
 
-attribute [local instance] AlgebraicGeometry.Space.faithful_affineChartDerivedTildeQcoh
-
 /-- `T : D(R) ⥤ D_QCoh(𝒪_Y)` is full. -/
-theorem full_affineChartDerivedTildeQcoh :
+instance full_affineChartDerivedTildeQcoh :
     (affineChartDerivedTildeQcoh B S hS Y hA).Full :=
   have := (affineChartDerivedTildeFullyFaithful B S hS Y hA).full
   have : (affineChartDerivedTildeQcoh B S hS Y hA ⋙ ObjectProperty.ι _).Full :=
     inferInstanceAs (affineChartDerivedTilde B S hS Y hA).Full
   Functor.Full.of_comp_faithful _ (ObjectProperty.ι _)
-
-attribute [local instance] AlgebraicGeometry.Space.full_affineChartDerivedTildeQcoh
 
 include hA in
 /-- **`RΓ(A, -)` has zero kernel on `D_QCoh(𝒪_Y)`.** -/
@@ -312,7 +296,7 @@ theorem isZero_of_isZero_affineChartDerivedSectionsQcoh_obj
     (E : (spaceQuasicoherentProp B S hS Y).FullSubcategory)
     (hE : IsZero ((affineChartDerivedSectionsQcoh B S hS Y A).obj E)) : IsZero E := by
   refine ObjectProperty.isZero_fullSubcategory_of_isZero_obj ?_
-  refine isZero_of_forall_homFromUnit_eq_zero (X := Y.obj) (hX := Y.property) A hA
+  refine isZero_of_forall_homFromUnit_eq_zero (X := Y.1) (hX := Y.2) A hA
     (inferInstanceAs (IsAffine (chartScheme A))) E.obj E.property fun q g => ?_
   set adj := affineChartDerivedAdjunction B S hS Y hA
   set i := affineChartDerivedTildeSingleUnitIso B S hS Y hA 0
@@ -326,18 +310,15 @@ theorem isZero_of_isZero_affineChartDerivedSectionsQcoh_obj
   simpa using congrArg (i.inv ≫ ·) h1
 
 /-- `T : D(R) ⥤ D_QCoh(𝒪_Y)` is an equivalence of categories. -/
-theorem isEquivalence_affineChartDerivedTildeQcoh :
+instance isEquivalence_affineChartDerivedTildeQcoh :
     (affineChartDerivedTildeQcoh B S hS Y hA).IsEquivalence :=
   isEquivalence_of_fullyFaithful_of_adjunction_of_ker_eq_zero _ _
     (affineChartDerivedQcohAdjunction B S hS Y hA)
     (isZero_of_isZero_affineChartDerivedSectionsQcoh_obj B S hS Y hA)
 
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_affineChartDerivedTildeQcoh
-
 /-- **The counit `T RΓ(A, E) ⟶ E` is invertible** for `E` in `D_QCoh(𝒪_Y)`. -/
 theorem isIso_affineChartDerivedAdjunction_counit_app
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) (hE : spaceQuasicoherentProp B S
-        hS Y E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) (hE : spaceQuasicoherentProp B S hS Y E) :
     IsIso ((affineChartDerivedAdjunction B S hS Y hA).counit.app E) := by
   obtain ⟨M, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage
     (F := affineChartDerivedTildeQcoh B S hS Y hA)
@@ -352,7 +333,7 @@ theorem isIso_affineChartDerivedAdjunction_counit_app
 /-- `T M` is represented by a complex of quasi-coherent modules. -/
 theorem exists_quasicoherent_iso_affineChartDerivedTilde_obj
     (M : DerivedCategory (ModuleCat.{u} (affineChartRing B S hS Y (A := A)))) :
-    ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
+    ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
       (_ : ∀ n, (C.X n).IsQuasicoherentOnSite),
       Nonempty ((spaceDerivedQ B S hS Y).obj C ≅ (affineChartDerivedTilde B S hS Y hA).obj M) :=
   ⟨((affineChartTilde B S hS Y hA).mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -373,18 +354,18 @@ theorem spaceCohomologyVanishesAbove_affineChartDerivedTilde_obj
 
 /-- **`RΓ(A, -)` of a K-injective complex of affine amplitude `≤ b` lies in degrees `≤ b`.** -/
 theorem isLE_affineChartDerivedSections_obj (b : ℤ)
-    (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) (hI : I.IsKInjective)
+    (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) (hI : I.IsKInjective)
     (hamp : SectionsAmplitudeLE B S hS Y b I) :
     ((affineChartDerivedSections B S hS Y A).obj ((spaceDerivedQ B S hS Y).obj I)).IsLE b := by
   let G := affineChartSections B S hS Y A
   obtain ⟨-, h₂⟩ :=
     Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
       (G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
-      (exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property)
+      (exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2)
   let qI := (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I
   let α := (G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit
     DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
   have : IsIso (α.app qI) := h₂ DerivedCategory.Qh _ _ I hI
   let e : (affineChartDerivedSections B S hS Y A).obj ((spaceDerivedQ B S hS Y).obj I) ≅
       DerivedCategory.Q.obj ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
@@ -409,9 +390,9 @@ quasi-coherent modules, and the coreflection of a K-injective complex of affine 
 theorem affineCoreflection_of_isTerminal_chart :
     (∀ K, spaceCoreflective B S hS Y K) ∧
     (∀ E, spaceQuasicoherentProp B S hS Y E →
-      ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
+      ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
         (_ : ∀ n, (C.X n).IsQuasicoherentOnSite), Nonempty ((spaceDerivedQ B S hS Y).obj C ≅ E)) ∧
-    ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ), I.IsKInjective →
+    ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ), I.IsKInjective →
       SectionsAmplitudeLE B S hS Y b I →
         ∃ (E Q' : spaceDerivedCategory B S hS Y) (a : E ⟶ (spaceDerivedQ B S hS Y).obj I)
           (b' : (spaceDerivedQ B S hS Y).obj I ⟶ Q') (c : Q' ⟶ E⟦(1 : ℤ)⟧),
@@ -428,20 +409,6 @@ theorem affineCoreflection_of_isTerminal_chart :
     (fun b I hI hamp => isLE_affineChartDerivedSections_obj B S hS Y b I hI hamp)
 
 end Chart
-
-attribute [local instance] AlgebraicGeometry.Space.additive_affineChartSections
-
-attribute [local instance] AlgebraicGeometry.Space.commShift_affineChartDerivedTildeQcoh
-
-attribute [local instance] AlgebraicGeometry.Space.faithful_affineChartDerivedTildeQcoh
-
-attribute [local instance] AlgebraicGeometry.Space.full_affineChartDerivedTildeQcoh
-
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_affineChartDerivedTildeQcoh
-
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_affineChartDerivedSections
-
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_affineChartDerivedTildeQcoh
 
 /-- **[Stacks, Tag 08H0, 09T5] The affine case of the coherator**: on an affine algebraic space
 every object of `D(𝒪_Y)` is coreflective, every object of `D_QCoh(𝒪_Y)` is represented by a

@@ -107,7 +107,7 @@ public theorem finite_degreeZeroLocalization [Algebra.FiniteType (𝒜 0) A] [Mo
     Module.Finite (HomogeneousLocalization.Away 𝒜 f)
       (GradedModuleDegreeZeroLocalization 𝒜 𝒨 f) := by
   classical
-  let h0 : ∀ r : 𝒜 0, algebraMap (𝒜 0) A r ∈ 𝒜 0 := fun r => r.property
+  let h0 : ∀ r : 𝒜 0, algebraMap (𝒜 0) A r ∈ 𝒜 0 := fun r => r.2
   let : Module (𝒜 0) M := Module.compHom (R := A) M (algebraMap (𝒜 0) A)
   have : IsScalarTower (𝒜 0) A M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   -- the action on the ambient localized module, as `GradedModuleDegreeZeroLocalization` takes it
@@ -134,14 +134,14 @@ public theorem finite_degreeZeroLocalization [Algebra.FiniteType (𝒜 0) A] [Mo
     simpa [ε] using (HomogeneousLocalization.Away.val_toSubmodulesEquiv 𝒜 h0 f (ε r)).symm
   have hsmul : ∀ (r : SLoc 𝒜' f) (z : MLocAll f (M := M)), r • z = (ε r) • z := by
     intro r z
-    change r.val • z = (ε r).val • z
+    show r.val • z = (ε r).val • z
     rw [hval]
   exact Module.Finite.of_addEquiv ε.toRingHom
-    { toFun := fun x => ⟨x.val, (hmem x.val).mp x.property⟩
-      invFun := fun x => ⟨x.val, (hmem x.val).mpr x.property⟩
+    { toFun := fun x => ⟨x.1, (hmem x.1).mp x.2⟩
+      invFun := fun x => ⟨x.1, (hmem x.1).mpr x.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl } (fun r x => Subtype.ext (hsmul r x.val)) key
+      map_add' := fun _ _ => rfl } (fun r x => Subtype.ext (hsmul r x.1)) key
 
 /-- **The sections of the associated sheaf of a finite graded module over a standard open at a
 homogeneous element of positive degree are a finite module over the degree-zero localization
@@ -183,18 +183,18 @@ public theorem isFiniteType_associatedModuleSheaf [Algebra.FiniteType (𝒜 0) A
   refine Stacks.AlgebraicGeometry.CoherentTFAE.isFiniteType_of_cover_isFiniteTildeOn F
     (fun i : Σ m : ℕ+, 𝒜 (m : ℕ) => Proj.basicOpen 𝒜 (i.2 : A))
     (IsOpenCover.mk (Proj.iSup_basicOpen_homogeneous_eq_top 𝒜))
-    (fun i => Proj.isAffineOpen_basicOpen 𝒜 _ i.2.property i.1.property) fun i => ?_
+    (fun i => Proj.isAffineOpen_basicOpen 𝒜 _ i.2.2 i.1.2) fun i => ?_
   let _ : Module (HomogeneousLocalization.Away 𝒜 (i.2 : A))
       Γ(F, Proj.basicOpen 𝒜 (i.2 : A)) :=
     associatedModuleSheafStandardOpenModule 𝒜 𝒨 (i.2 : A)
   let ε : HomogeneousLocalization.Away 𝒜 (i.2 : A) ≃+*
       Γ(AlgebraicGeometry.Proj 𝒜, Proj.basicOpen 𝒜 (i.2 : A)) :=
-    (Proj.basicOpenIsoAway 𝒜 (i.2 : A) i.2.property i.1.property).commRingCatIsoToRingEquiv
+    (Proj.basicOpenIsoAway 𝒜 (i.2 : A) i.2.2 i.1.2).commRingCatIsoToRingEquiv
   have hfin : Module.Finite Γ(AlgebraicGeometry.Proj 𝒜, Proj.basicOpen 𝒜 (i.2 : A))
       Γ(F, Proj.basicOpen 𝒜 (i.2 : A)) :=
     Module.Finite.of_addEquiv ε.toRingHom (AddEquiv.refl _) (fun _ _ => rfl)
-      (finite_associatedModuleSheafSections 𝒜 𝒨 i.1.property i.2.property)
-  have haff := Proj.isAffineOpen_basicOpen 𝒜 _ i.2.property i.1.property
+      (finite_associatedModuleSheafSections 𝒜 𝒨 i.1.2 i.2.2)
+  have haff := Proj.isAffineOpen_basicOpen 𝒜 _ i.2.2 i.1.2
   exact Stacks.AlgebraicGeometry.CoherentTFAE.isFiniteTildeOn_of_finite_specModule F _ haff
     (Module.Finite.equiv (Stacks.AlgebraicGeometry.CoherentFinite.specSectionsEquiv F haff).symm)
 

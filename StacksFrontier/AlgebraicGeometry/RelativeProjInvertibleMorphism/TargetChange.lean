@@ -186,9 +186,6 @@ theorem baseChangeUp_congrDegree (χ : Twisting f' (baseAlgebra g A) d L) {e : �
 /-- A degree of the base change of `χ` is surjective exactly when the same degree of `χ` is. -/
 theorem epi_baseChangeUp_app_iff (χ : Twisting f' (baseAlgebra g A) d L) (i : ℤ) :
     Epi ((χ.baseChangeUp g f' A d).app i) ↔ Epi (χ.app i) := by
-  change Epi (baseChangeUpApp g f' A d χ i) ↔ _
-  unfold baseChangeUpApp
-  have : Epi (compComparison f' g (A.piece (i * d))) := IsIso.epi_of_iso _
   exact epi_comp_iff_of_epi (compComparison f' g (A.piece (i * d))) (χ.app i)
 
 end BaseChange
@@ -255,7 +252,7 @@ theorem lift_hom_ext (ψ : Twisting f (situationAlgebra A) 1 L) {W Y : Scheme.{u
   have : Epi ((ψ.pullback ((O p).ι ≫ q)).app ((p.deg + 1 : ℕ) : ℤ)) := by
     refine epi_pullback_app_of_preimage_eq_top ψ _ p ?_
     rw [Scheme.Hom.comp_preimage]
-    exact top_unique fun y _ => y.property
+    exact top_unique fun y _ => y.2
   exact h (O p) (p.deg + 1) (Nat.succ_pos p.deg)
 
 end General

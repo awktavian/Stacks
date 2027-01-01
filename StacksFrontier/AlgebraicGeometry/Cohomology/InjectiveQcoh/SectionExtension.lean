@@ -110,7 +110,7 @@ public lemma Scheme.Modules.exists_val_map_eq_of_opens_eq {M : X.Modules} {A B :
 private lemma exists_affineOpens_le_of_mem {x : X} {U : X.Opens} (hx : x ∈ U) :
     ∃ W : X.affineOpens, x ∈ (W : X.Opens) ∧ (W : X.Opens) ≤ U := by
   obtain ⟨V', ⟨W, hWaff, hWV'⟩, hxV', hV'U⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
   exact ⟨⟨W, hWaff⟩, show x ∈ (W : Set X) from hWV' ▸ hxV',
     show (W : Set X) ⊆ U from hWV' ▸ hV'U⟩
 
@@ -119,14 +119,14 @@ zero over every affine open is zero. -/
 public lemma Scheme.Modules.eq_zero_of_mem_inf_of_affineOpens {M : X.Modules}
     (A B : M.Submodule)
     (h : ∀ V : X.affineOpens,
-      A.toSubmodule.obj (op V.val) ⊓ B.toSubmodule.obj (op V.val) = ⊥)
+      A.toSubmodule.obj (op V.1) ⊓ B.toSubmodule.obj (op V.1) = ⊥)
     (V : X.Opens) (y : Γ(M, V)) (hA : y ∈ A.toSubmodule.obj (op V))
     (hB : y ∈ B.toSubmodule.obj (op V)) : y = 0 := by
   refine Stacks.Cohomology.InjectiveRestriction.eq_zero_of_locally_zero M y fun x hx => ?_
   obtain ⟨Wa, hxW, hWV⟩ := exists_affineOpens_le_of_mem hx
-  refine ⟨Wa.val, hWV, hxW, ?_⟩
+  refine ⟨Wa.1, hWV, hxW, ?_⟩
   have hmem : M.val.map (homOfLE hWV).op y ∈
-      A.toSubmodule.obj (op Wa.val) ⊓ B.toSubmodule.obj (op Wa.val) :=
+      A.toSubmodule.obj (op Wa.1) ⊓ B.toSubmodule.obj (op Wa.1) :=
     ⟨A.toSubmodule.map_mem (homOfLE hWV).op hA, B.toSubmodule.map_mem (homOfLE hWV).op hB⟩
   rw [h Wa] at hmem
   exact (Submodule.mem_bot _).1 hmem
@@ -137,13 +137,13 @@ public lemma Scheme.Modules.smul_eq_zero_of_isZero_idealPowSmul {M : X.Modules}
     (S : M.Submodule) [S.toSheafOfModules.IsQuasicoherent] (I : X.IdealSheafData) (N : ℕ)
     (hz : IsZero (Stacks.AlgebraicGeometry.IdealPowerSmul.idealPowSmul I N
       S.toSheafOfModules).toSheafOfModules)
-    (V : X.affineOpens) (a : Γ(X, V.val)) (ha : a ∈ I.ideal V ^ N)
-    (m : Γ(M, V.val)) (hm : m ∈ S.toSubmodule.obj (op V.val)) : a • m = 0 := by
-  have hbot : I.ideal V ^ N • (⊤ : Submodule Γ(X, V.val) Γ(S.toSheafOfModules, V.val)) = ⊥ := by
+    (V : X.affineOpens) (a : Γ(X, V.1)) (ha : a ∈ I.ideal V ^ N)
+    (m : Γ(M, V.1)) (hm : m ∈ S.toSubmodule.obj (op V.1)) : a • m = 0 := by
+  have hbot : I.ideal V ^ N • (⊤ : Submodule Γ(X, V.1) Γ(S.toSheafOfModules, V.1)) = ⊥ := by
     rw [← Stacks.AlgebraicGeometry.IdealPowerSmul.obj_idealPowSmul]
-    exact Stacks.Algebraization.submodule_obj_eq_bot_of_isZero _ hz V.val
-  have hmem : ∀ y : Γ(S.toSheafOfModules, V.val),
-      a • y ∈ I.ideal V ^ N • (⊤ : Submodule Γ(X, V.val) Γ(S.toSheafOfModules, V.val)) :=
+    exact Stacks.Algebraization.submodule_obj_eq_bot_of_isZero _ hz V.1
+  have hmem : ∀ y : Γ(S.toSheafOfModules, V.1),
+      a • y ∈ I.ideal V ^ N • (⊤ : Submodule Γ(X, V.1) Γ(S.toSheafOfModules, V.1)) :=
     fun _ => Submodule.smul_mem_smul ha Submodule.mem_top
   rw [hbot] at hmem
   have h0 := hmem ⟨m, hm⟩
@@ -227,7 +227,7 @@ public lemma supp_vanishingOnOpen_subset [IsNoetherian X] (U : X.Opens) (M : X.M
   obtain ⟨Wa, hxW, hWU⟩ := exists_affineOpens_le_of_mem (show x ∈ U from hxU)
   refine Stacks.AlgebraicGeometry.IdealPowerSmul.notMem_supp_of_smul_eq_zero M (vanishingOnOpen U M)
     (isQuasicoherent_vanishingOnOpen U M) Wa x hxW 1 ?_ ?_ hx
-  · exact fun h => (Wa.property.primeIdealOf ⟨x, hxW⟩).isPrime.ne_top ((Ideal.eq_top_iff_one _).2 h)
+  · exact fun h => (Wa.2.primeIdealOf ⟨x, hxW⟩).2.ne_top ((Ideal.eq_top_iff_one _).2 h)
   · intro m hm
     rw [show m = 0 from eq_zero_of_pushforwardRestrictUnit_val_app_eq_zero hWU m hm, smul_zero]
 
@@ -247,11 +247,11 @@ public theorem exists_coherentSubsheaf_of_section [IsNoetherian X] (F : X.Module
     intro G _ _
     exact exists_finiteTypeQuasicoherentSubobject_extension F U (NoetherianSpace.isCompact _) G
   obtain ⟨G, z, hz⟩ := exists_finiteTypeQuasicoherentSubobject_section_of_extension F U s hext
-  have hqc : ((G.obj : X.Modules)).IsQuasicoherent := G.property.1
-  have hft : ((G.obj : X.Modules)).IsFiniteType := G.property.2
-  exact ⟨(G.obj : X.Modules), hqc,
+  have hqc : ((G.1 : X.Modules)).IsQuasicoherent := G.2.1
+  have hft : ((G.1 : X.Modules)).IsFiniteType := G.2.2
+  exact ⟨(G.1 : X.Modules), hqc,
     Stacks.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isQuasicoherent_of_isFiniteType _,
-    G.obj.arrow, z, hz⟩
+    G.1.arrow, z, hz⟩
 
 /-- On a Noetherian scheme, a section of a quasi-coherent module over an open `U` comes from a
 quasi-coherent submodule `ℋ` for which the adjunction unit `ℋ ⟶ j_* (ℋ|_U)` is a
@@ -269,10 +269,10 @@ public theorem exists_separatedSubsheaf_of_section [IsNoetherian X] (F : X.Modul
   have hTco : T.toSheafOfModules.IsCoherent :=
     Stacks.AlgebraicGeometry.IdealPowerSmul.isCoherent_of_isQuasicoherent_submodule G T hTqc
   obtain ⟨N, hN⟩ := Stacks.AlgebraicGeometry.IrreducibleDevissage.exists_isZero_idealPowSmul
-    T.toSheafOfModules ⟨(U : Set X)ᶜ, U.is_open'.isClosed_compl⟩
+    T.toSheafOfModules ⟨(U : Set X)ᶜ, U.2.isClosed_compl⟩
     (by simpa using supp_vanishingOnOpen_subset U G)
-  have hkill : ∀ (V : X.affineOpens) (a : Γ(X, V.val)), a ∈ I.ideal V ^ N →
-      ∀ m ∈ (show Submodule Γ(X, V.val) Γ(G, V.val) from T.toSubmodule.obj (op V.val)),
+  have hkill : ∀ (V : X.affineOpens) (a : Γ(X, V.1)), a ∈ I.ideal V ^ N →
+      ∀ m ∈ (show Submodule Γ(X, V.1) Γ(G, V.1) from T.toSubmodule.obj (op V.1)),
         a • m = 0 :=
     fun V a ha m hm =>
       Scheme.Modules.smul_eq_zero_of_isZero_idealPowSmul T I N hN V a ha m hm
@@ -281,13 +281,13 @@ public theorem exists_separatedSubsheaf_of_section [IsNoetherian X] (F : X.Modul
   have hIpqc : Ip.toSheafOfModules.IsQuasicoherent :=
     idealPowerMultiple_unit_isQuasicoherent I 1
   have hIpV : ∀ V : X.affineOpens,
-      (show Ideal Γ(X, V.val) from Ip.toSubmodule.obj (op V.val)) = I.ideal V := by
+      (show Ideal Γ(X, V.1) from Ip.toSubmodule.obj (op V.1)) = I.ideal V := by
     intro V
-    rw [show (show Ideal Γ(X, V.val) from Ip.toSubmodule.obj (op V.val)) = I.ideal V ^ 1 from
+    rw [show (show Ideal Γ(X, V.1) from Ip.toSubmodule.obj (op V.1)) = I.ideal V ^ 1 from
       idealPowerMultiple_unit_obj_affineOpens I 1 V, pow_one]
   have hAR : ∀ V : X.affineOpens,
-      (show Ideal Γ(X, V.val) from Ip.toSubmodule.obj (op V.val)) ^ N •
-          (show Submodule Γ(X, V.val) Γ(G, V.val) from T.toSubmodule.obj (op V.val)) = ⊥ := by
+      (show Ideal Γ(X, V.1) from Ip.toSubmodule.obj (op V.1)) ^ N •
+          (show Submodule Γ(X, V.1) Γ(G, V.1) from T.toSubmodule.obj (op V.1)) = ⊥ := by
     intro V
     rw [hIpV V]
     refine le_antisymm (Submodule.smul_le.2 fun a ha m hm => ?_) bot_le
@@ -295,12 +295,12 @@ public theorem exists_separatedSubsheaf_of_section [IsNoetherian X] (F : X.Modul
     exact Submodule.zero_mem _
   obtain ⟨m, hm⟩ := exists_idealPow_smul_inf_eq_bot G T Ip N hAR
   have hinf : ∀ V : X.affineOpens,
-      (idealPowSmul I m G).toSubmodule.obj (op V.val) ⊓ T.toSubmodule.obj (op V.val) = ⊥ := by
+      (idealPowSmul I m G).toSubmodule.obj (op V.1) ⊓ T.toSubmodule.obj (op V.1) = ⊥ := by
     intro V
     rw [Stacks.AlgebraicGeometry.IdealPowerSmul.obj_idealPowSmul]
     have h1 := hm V
     rwa [hIpV V] at h1
-  have hIunit : ∀ W : X.affineOpens, W.val ≤ U → I.ideal W = ⊤ := fun W hW =>
+  have hIunit : ∀ W : X.affineOpens, W.1 ≤ U → I.ideal W = ⊤ := fun W hW =>
     ideal_eq_top_of_le_compl_support I W (by rwa [hIdef, coe_support_openComplementIdeal,
       compl_compl])
   have htop : (idealPowSmul I m G).toSubmodule.obj (op U) = ⊤ :=
@@ -309,11 +309,11 @@ public theorem exists_separatedSubsheaf_of_section [IsNoetherian X] (F : X.Modul
     Stacks.AlgebraicGeometry.IdealPowerSmul.isQuasicoherent_idealPowSmul I m G,
     (idealPowSmul I m G).ι ≫ jG, ⟨t₀, by rw [htop]; exact Submodule.mem_top⟩, ?_, ht₀⟩
   refine Scheme.Modules.mono_of_app_eq_zero _ fun V y hy => ?_
-  have hv : (show Γ(G, V) from y.val) ∈ T.toSubmodule.obj (op V) :=
-    show (pushforwardRestrictUnit U G).val.app (op V) (show Γ(G, V) from y.val) = 0 from
+  have hv : (show Γ(G, V) from y.1) ∈ T.toSubmodule.obj (op V) :=
+    show (pushforwardRestrictUnit U G).val.app (op V) (show Γ(G, V) from y.1) = 0 from
       congrArg Subtype.val hy
   exact Subtype.ext (Scheme.Modules.eq_zero_of_mem_inf_of_affineOpens (idealPowSmul I m G) T
-    hinf V (show Γ(G, V) from y.val) y.property hv)
+    hinf V (show Γ(G, V) from y.1) y.2 hv)
 
 /-! ### Flasqueness -/
 
@@ -330,7 +330,7 @@ public theorem isFlasque_of_forall_exists_sectionOverTop (M : X.Modules)
     refine ⟨(M.val.map (homOfLE (le_top : V.unop ≤ ⊤)).op).hom t, ?_⟩
     have hcomp : (homOfLE (le_top : W.unop ≤ ⊤)).op =
         (homOfLE (le_top : V.unop ≤ ⊤)).op ≫ i.unop.op := Subsingleton.elim _ _
-    change (M.val.map i.unop.op).hom
+    show (M.val.map i.unop.op).hom
       ((M.val.map (homOfLE (le_top : V.unop ≤ ⊤)).op).hom t) = s
     rw [← PresheafOfModules.map_comp_apply M.val
       (homOfLE (le_top : V.unop ≤ ⊤)).op i.unop.op t, ← hcomp, ht]

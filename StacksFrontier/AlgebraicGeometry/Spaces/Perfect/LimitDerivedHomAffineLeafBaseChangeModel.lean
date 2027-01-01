@@ -61,7 +61,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
   {D : DescentSituation B S hS hZ I} {V : AlgebraicSpaces B S hS} (g : V ⟶ D.stage D.base)
   {T : BigFppfOver B S hS} (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-  (e : V.obj ≅ yoneda.obj T) (u : yoneda.obj T ⟶ (stagesSystem D).obj (op (baseStage D)))
+  (e : V.1 ≅ yoneda.obj T) (u : yoneda.obj T ⟶ (stagesSystem D).obj (op (baseStage D)))
   (hu : e.inv ≫ g.hom = u)
 
 /-! ### The base-changed stages and limit of the affine point -/
@@ -71,10 +71,9 @@ include hu in
 a fibre product of the cospan `X_i ⟶ X₀ ⟵ V` defining the stage of the base-changed system.** -/
 theorem isPullback_affinePointStage_baseChange (i : D.Stages) :
     IsPullback (affinePointStageFst hT u i) (affinePointStageSnd hT u i ≫ e.inv)
-      (D.transition i.property).hom g.hom :=
+      (D.transition i.2).hom g.hom :=
   (isPullback_affinePointStage hT u i).of_iso (Iso.refl _) (Iso.refl _) e.symm
-    (Iso.refl _) (by simp) (by simp)
-    (by simp only [Iso.refl_hom, stagesToBase]; rfl)
+    (Iso.refl _) (by simp) (by simp) (by simp [stagesToBase]; rfl)
     ((Category.comp_id u).trans hu.symm)
 
 include hu in
@@ -84,14 +83,12 @@ theorem isPullback_affinePointLimit_baseChange :
     IsPullback (affinePointLimitFst hT u) (affinePointLimitSnd hT u ≫ e.inv)
       (D.projection D.base).hom g.hom :=
   (isPullback_affinePointLimit hT u).of_iso (Iso.refl _) (Iso.refl _) e.symm
-    (Iso.refl _) (by simp) (by simp)
-    (by simp only [Iso.refl_hom]; rfl)
-    ((Category.comp_id u).trans hu.symm)
+    (Iso.refl _) (by simp) (by simp) (by simp; rfl) ((Category.comp_id u).trans hu.symm)
 
 /-- **The base-changed stage `X_i ×_{X₀} h_T` of the affine point is the stage `X_i ×_{X₀} V` of
 the base-changed system.** -/
 def affinePointBaseChangeStageIso (i : D.Stages) :
-    (affinePointSituation D hT u).system.obj (op i) ≅ (baseChangeStage g i).obj :=
+    (affinePointSituation D hT u).system.obj (op i) ≅ (baseChangeStage g i).1 :=
   (isPullback_affinePointStage_baseChange g hT e u hu i).isoIsPullback _ _
     (IsPullback.of_hasPullback _ _)
 
@@ -114,7 +111,7 @@ theorem affinePointBaseChangeStageIso_hom_toBase (i : D.Stages) :
 /-- **The base-changed limit `X ×_{X₀} h_T` of the affine point is the vertex `X ×_{X₀} V` of the
 base-changed system.** -/
 def affinePointBaseChangeLimitIso :
-    (affinePointSituation D hT u).limitCone.pt ≅ (baseChangeLimit g).obj :=
+    (affinePointSituation D hT u).limitCone.pt ≅ (baseChangeLimit g).1 :=
   (isPullback_affinePointLimit_baseChange g hT e u hu).isoIsPullback _ _
     (IsPullback.of_hasPullback _ _)
 
@@ -136,7 +133,7 @@ theorem affinePointBaseChangeLimitIso_hom_toBase :
 
 /-- A morphism of presheaves into a base-changed stage is determined by its two projections. -/
 theorem baseChangeStage_obj_hom_ext {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (i : D.Stages)
-    {a b : W ⟶ (baseChangeStage g i).obj}
+    {a b : W ⟶ (baseChangeStage g i).1}
     (h₁ : a ≫ (baseChangeToStage g i).hom = b ≫ (baseChangeToStage g i).hom)
     (h₂ : a ≫ (baseChangeToBase g i).hom = b ≫ (baseChangeToBase g i).hom) : a = b :=
   pullback.hom_ext h₁ h₂

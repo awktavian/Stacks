@@ -59,9 +59,9 @@ No new definitions are introduced; the four conditions are those of
 * `HasFiniteRelationFiberAtEveryEtaleChart.hasEtaleQuasiCompactFieldRepresentative`, in the
   namespace `AlgebraicGeometry.Space`: **Stacks 03JU, part (2) implies part (3).**
 * `HasFiniteRelationFiberAtEveryEtaleChart.hasMonomorphicFieldRepresentative`, in the same
-  namespace: the composite of that implication with the tagged implication part (3) implies part
-  (4). It carries no attribute of its own, being a composite of two tagged implications rather than
-  a part of the lemma; it is the form the conditional statements of
+  namespace: the composite of that implication with the tagged implication part (3) implies part (4). It
+  carries no attribute of its own, being a composite of two tagged implications rather than a
+  part of the lemma; it is the form the conditional statements of
   `StacksFrontier.AlgebraicGeometry.Spaces.FiniteFibresOneChart` carry as their hypothesis
   `h03JU`.
 
@@ -137,11 +137,11 @@ theorem etale_comp_of_mono_of_etale_to_spec_field
   have _ : Mono (h ≫ eV.hom) := mono_comp _ _
   obtain ⟨J, eZ, heZ⟩ := exists_iso_coproduct_spec_of_mono K (h ≫ eV.hom)
   refine (etale_iff_iso_coproduct_spectra_finite_separable k (h ≫ e)).mpr
-    ⟨↥J, fun j ↦ K j.val, fun j ↦ hK j.val, fun j ↦ hAlg j.val, fun j ↦ hFin j.val,
-      fun j ↦ hSep j.val, eZ, ?_⟩
-  have hdesc : Sigma.desc (fun j : J ↦ Sigma.ι (fun i ↦ Spec (.of (K i))) j.val) ≫
+    ⟨↥J, fun j ↦ K j.1, fun j ↦ hK j.1, fun j ↦ hAlg j.1, fun j ↦ hFin j.1,
+      fun j ↦ hSep j.1, eZ, ?_⟩
+  have hdesc : Sigma.desc (fun j : J ↦ Sigma.ι (fun i ↦ Spec (.of (K i))) j.1) ≫
       Sigma.desc (fun i ↦ Spec.map (CommRingCat.ofHom (algebraMap k (K i)))) =
-      Sigma.desc (fun j : J ↦ Spec.map (CommRingCat.ofHom (algebraMap k (K j.val)))) := by
+      Sigma.desc (fun j : J ↦ Spec.map (CommRingCat.ofHom (algebraMap k (K j.1)))) := by
     ext j
     simp
   rw [← hdesc, ← Category.assoc, heZ, Category.assoc, heV]
@@ -156,18 +156,6 @@ theorem quasiCompact_of_finite_source {Z Y : Scheme.{u}} (hZ : Finite Z) (f : Z 
   exact (Set.toFinite (f ⁻¹' (V : Set Y))).isCompact
 
 namespace Space
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-private instance hasPullbacks_presheaf_relationFibreFieldRepresentative
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf_relationFibreFieldRepresentative
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-! ### Stacks 03JU, part (2) implies part (3) -/
 
@@ -199,7 +187,7 @@ theorem HasFiniteRelationFiberAtEveryEtaleChart.hasEtaleQuasiCompactFieldReprese
   -- The residue-field point of the chart at the image of `a`.
   set u : (BigFppfOver.toScheme B S hS).obj U := pointsToScheme B S hS U a with hudef
   have hu : B.Contains (Spec (.of (((BigFppfOver.toScheme B S hS).obj U).residueField u))) :=
-    B.residueField_spec_contains U.left.property u
+    B.residueField_spec_contains U.left.2 u
   have hmonoRes : Mono (((BigFppfOver.toScheme B S hS).obj U).fromSpecResidueField u) :=
     inferInstance
   set P : BigFppfOver B S hS := residueFieldObject B S hS U u hu with hPdef
@@ -207,14 +195,14 @@ theorem HasFiniteRelationFiberAtEveryEtaleChart.hasEtaleQuasiCompactFieldReprese
   set q : FieldValuedPoint B S hS (yoneda.obj U) :=
     { carrier := ((BigFppfOver.toScheme B S hS).obj U).residueField u
       contained := hu
-      toBase := ((BigFppfOver.toScheme B S hS).obj U).fromSpecResidueField u ≫ U.hom.hom
+      toBase := ((BigFppfOver.toScheme B S hS).obj U).fromSpecResidueField u ≫ U.hom.1
       value := ν } with hqdef
   have hschemeν : (BigFppfOver.toScheme B S hS).map ν =
       ((BigFppfOver.toScheme B S hS).obj U).fromSpecResidueField u := rfl
   have hqa : q.class B S hS (yoneda.obj U) = a := by
     refine injective_pointsToScheme B S hS U ?_
     rw [pointsToScheme_class]
-    change (BigFppfOver.toScheme B S hS).map ν _ = u
+    show (BigFppfOver.toScheme B S hS).map ν _ = u
     rw [hschemeν]
     exact Scheme.fromSpecResidueField_apply _ _
   set p : FieldValuedPoint B S hS F :=

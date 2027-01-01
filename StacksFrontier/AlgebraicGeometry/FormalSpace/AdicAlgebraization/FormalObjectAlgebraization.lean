@@ -71,14 +71,14 @@ theorem isReductionIdeal_restrict_quotientTruncation (L : Ideal A.R) (n : ℕ) :
   rw [Ideal.map_map] at h
   convert h using 2
   ext a
-  change _ = chartRing (quotientTruncationToTruncation hS A hA L n ≫ truncationToChart hS A hA n) a
+  show _ = chartRing (quotientTruncationToTruncation hS A hA L n ≫ truncationToChart hS A hA n) a
   rw [quotientTruncationToTruncation_comp]
 
 /-- The truncation `Spec((R/L)/𝔪ⁿ⁺¹)` is an affine scheme. -/
 instance isAffine_toScheme_quotientTruncation (L : Ideal A.R) (n : ℕ) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj (quotientTruncation hS A hA L n)) :=
   (quotientOver B S hS (quotientBaseStr A L) (contains_spec_quotientBase A hA L)
-    (quotientBaseStage A L n)).property
+    (quotientBaseStage A L n)).2
 
 /-- The powers `Iᵏ⁺¹` of the ideal of the formal object lie in the maximal ideal of `R`. -/
 theorem formalObjectIdeal_pow_le (k : ℕ) :
@@ -109,9 +109,9 @@ theorem restrictFamily_succ (k n : ℕ) :
     (reductionNeighbourhood i k).toFunctor.map (quotientTruncationSucc hS A hA _ n).op
       (restrictFamily hred A hA w hw k (n + 1)) = restrictFamily hred A hA w hw k n := by
   apply Subtype.ext
-  change W.obj.map _ (W.obj.map _ (w (n + 1))) = W.obj.map _ (w n)
-  rw [← Functor.map_comp_apply, ← op_comp, quotientTruncationSucc_comp_toTruncation,
-    op_comp, Functor.map_comp_apply, hw]
+  show W.obj.map _ (W.obj.map _ (w (n + 1))) = W.obj.map _ (w n)
+  rw [← FunctorToTypes.map_comp_apply, ← op_comp, quotientTruncationSucc_comp_toTruncation,
+    op_comp, FunctorToTypes.map_comp_apply, hw]
 
 /-- **The morphism `ξ'_k : Spec(R/Iᵏ⁺¹) ⟶ W`**, as a section of `W_k`: the section whose
 restriction to each truncation of `R/Iᵏ⁺¹` is the restriction of the formal object. -/
@@ -124,7 +124,7 @@ def formalObjectAlgebraization (k : ℕ) : (reductionNeighbourhood i k).toFuncto
 /-- `ξ'_k` restricts to the formal object on the truncations of `R/Iᵏ⁺¹`. -/
 theorem formalObjectAlgebraization_restrict (k n : ℕ) :
     W.obj.map (quotientTruncationι hS A hA _ n).op
-        (formalObjectAlgebraization hW hred A hA w hw k).val =
+        (formalObjectAlgebraization hW hred A hA w hw k).1 =
       W.obj.map (quotientTruncationToTruncation hS A hA
         (formalObjectIdeal hred A hA w ^ (k + 1)) n).op (w n) :=
   congrArg Subtype.val ((existsUnique_reductionNeighbourhood_quotientTruncations hW hred A hA
@@ -135,33 +135,33 @@ theorem formalObjectAlgebraization_restrict (k n : ℕ) :
 theorem formalObjectAlgebraization_compatible {k m : ℕ} (h : k ≤ m) :
     W.obj.map (idealNeighbourhoodTransition (hS := hS)
         (hA := A.contains_spec_of_contains_truncation hA) (f := A.toS)
-        (formalObjectIdeal hred A hA w) h).op (formalObjectAlgebraization hW hred A hA w hw m).val =
-      (formalObjectAlgebraization hW hred A hA w hw k).val := by
+        (formalObjectIdeal hred A hA w) h).op (formalObjectAlgebraization hW hred A hA w hw m).1 =
+      (formalObjectAlgebraization hW hred A hA w hw k).1 := by
   have hle : formalObjectIdeal hred A hA w ^ (m + 1) ≤ formalObjectIdeal hred A hA w ^ (k + 1) :=
     Ideal.pow_le_pow_right (Nat.succ_le_succ h)
   have hmono := reductionNeighbourhood_mono i h
   have key := existsUnique_reductionNeighbourhood_quotientTruncations hW hred A hA
     (formalObjectIdeal_pow_le hred A hA w k) m
     (fun n => ⟨_, hmono _ (restrict_mem_reductionNeighbourhood hred A hA w hw k n)⟩)
-    (fun n => Subtype.ext (congrArg (fun x : (reductionNeighbourhood i k).toFunctor.obj _ => x.val)
+    (fun n => Subtype.ext (congrArg (fun x : (reductionNeighbourhood i k).toFunctor.obj _ => x.1)
       (restrictFamily_succ hred A hA w hw k n)))
   have hy₂ : W.obj.map (idealNeighbourhoodTransition (hS := hS)
         (hA := A.contains_spec_of_contains_truncation hA) (f := A.toS)
-        (formalObjectIdeal hred A hA w) h).op (formalObjectAlgebraization hW hred A hA w hw m).val ∈
+        (formalObjectIdeal hred A hA w) h).op (formalObjectAlgebraization hW hred A hA w hw m).1 ∈
       (reductionNeighbourhood i m).obj _ :=
-    (reductionNeighbourhood i m).map _ (formalObjectAlgebraization hW hred A hA w hw m).property
-  have h1 := key.unique (y₁ := ⟨(formalObjectAlgebraization hW hred A hA w hw k).val,
-      hmono _ (formalObjectAlgebraization hW hred A hA w hw k).property⟩)
+    (reductionNeighbourhood i m).map _ (formalObjectAlgebraization hW hred A hA w hw m).2
+  have h1 := key.unique (y₁ := ⟨(formalObjectAlgebraization hW hred A hA w hw k).1,
+      hmono _ (formalObjectAlgebraization hW hred A hA w hw k).2⟩)
     (y₂ := ⟨_, hy₂⟩)
     (fun n => Subtype.ext (formalObjectAlgebraization_restrict hW hred A hA w hw k n))
     (fun n => Subtype.ext (by
-      change W.obj.map _ (W.obj.map _ _) = _
-      rw [← Functor.map_comp_apply, ← op_comp]
+      show W.obj.map _ (W.obj.map _ _) = _
+      rw [← FunctorToTypes.map_comp_apply, ← op_comp]
       have e := quotientTruncationMap_comp_ι hS A hA hle n
-      change W.obj.map (quotientTruncationι hS A hA _ n ≫ _).op _ = _
-      rw [← e, op_comp, Functor.map_comp_apply,
+      show W.obj.map (quotientTruncationι hS A hA _ n ≫ _).op _ = _
+      rw [← e, op_comp, FunctorToTypes.map_comp_apply,
         formalObjectAlgebraization_restrict hW hred A hA w hw m n,
-        ← Functor.map_comp_apply, ← op_comp, quotientTruncationMap_comp_toTruncation]))
+        ← FunctorToTypes.map_comp_apply, ← op_comp, quotientTruncationMap_comp_toTruncation]))
   exact (congrArg Subtype.val h1).symm
 
 /-- The kernel of the ring map of `Spec((R/L)/𝔪ⁿ⁺¹) ⟶ Spec R` is `L + 𝔪ⁿ⁺¹`. -/
@@ -187,13 +187,13 @@ theorem surjective_chartRing_quotientTruncationι_comp (L : Ideal A.R) (n : ℕ)
 
 /-- **The ideal of `Spec(R/Iᵏ⁺¹) ×_W W_red` is generated by the image of `I`.** -/
 theorem isReductionIdeal_formalObjectAlgebraization (k : ℕ) :
-    IsReductionIdeal i (formalObjectAlgebraization hW hred A hA w hw k).val
+    IsReductionIdeal i (formalObjectAlgebraization hW hred A hA w hw k).1
       (Ideal.map (chartRing (quotientBaseToChart hS A hA (formalObjectIdeal hred A hA w ^ (k + 1))))
         (formalObjectIdeal hred A hA w)) := by
   have := A.noetherian
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
       (quotientBase hS A hA (formalObjectIdeal hred A hA w ^ (k + 1)))) :=
-    (quotientOver B S hS A.toS (A.contains_spec_of_contains_truncation hA) _).property
+    (quotientOver B S hS A.toS (A.contains_spec_of_contains_truncation hA) _).2
   set I := formalObjectIdeal hred A hA w with hI
   set L := I ^ (k + 1) with hL
   set θ := chartRing (quotientBaseToChart hS A hA L) with hθ
@@ -202,7 +202,7 @@ theorem isReductionIdeal_formalObjectAlgebraization (k : ℕ) :
   have hθk : RingHom.ker θ = L := Artin.ContractionSituation.ker_chartRing_quotientToAffineOver L
   have hLI : L ≤ I := Ideal.pow_le_self (Nat.succ_ne_zero k)
   obtain ⟨K', hK'⟩ :=
-    hred.exists_isReductionIdeal (formalObjectAlgebraization hW hred A hA w hw k).val
+    hred.exists_isReductionIdeal (formalObjectAlgebraization hW hred A hA w hw k).1
   suffices e : K' = Ideal.map θ I by rwa [← e]
   have hn : ∀ n, Ideal.map (chartRing (quotientTruncationι hS A hA L n ≫
       quotientBaseToChart hS A hA L)) (Ideal.comap θ K') =

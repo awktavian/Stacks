@@ -52,8 +52,8 @@ on the stalk, which also makes the statement apply to modules that are not quasi
 
 The fibre condition is the geometric-stalk condition of Stacks 05WY part (1) rather than
 flatness of a pullback of `F` to a genuine fibre product; the identification of the two is
-conditions (1) and (2) of Stacks 05WY, which is, in the namespace `AlgebraicGeometry`,
-`Space.isFlatOverAtGeometricPoint_fieldFibreSpace_iff_isFibreFlatOverAtGeometricPoint`
+conditions (1) and (2) of Stacks 05WY, which is
+`AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_fieldFibreSpace_iff_isFibreFlatOverAtGeometricPoint`
 of `StacksFrontier/AlgebraicGeometry/Spaces/FibreFlatnessFieldFibre.lean`.  The condition is
 written with `𝔪_{z̄}F_{x̄}` computed over `𝒪_{Y, ȳ}`, the spelling that Stacks 00MP consumes.
 
@@ -87,24 +87,24 @@ The ideal `𝔪_{z̄}𝒪_{Y, ȳ}` is the image of the maximal ideal of `𝒪_{Z
 homomorphism of étale local rings of Stacks 04NG, and `𝔪_{z̄}F_{x̄}` is its action on the
 geometric stalk of Stacks 05VQ, read over `𝒪_{Y, ȳ}`. -/
 def IsFlatOnFibreAtGeometricPoint {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj) : Prop :=
-  letI : IsLocalRing (etaleLocalRing B S hS Z.obj
+    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1) : Prop :=
+  letI : IsLocalRing (etaleLocalRing B S hS Z.1
       (geometricPointMap g.hom (geometricPointMap f.hom xbar))) :=
-    isLocalRing_etaleLocalRing B S hS Z.obj Z.property (geometricPointMap g.hom
+    isLocalRing_etaleLocalRing B S hS Z.1 Z.2 (geometricPointMap g.hom
       (geometricPointMap f.hom xbar))
-  letI : Module (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
+  letI : Module (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
       (geometricModuleStalk B S hS X xbar F) :=
-    Module.compHom _ (etaleLocalRingMap X.property f.hom xbar)
+    Module.compHom _ (etaleLocalRingMap X.2 f.hom xbar)
   Module.Flat
-    (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar) ⧸
-      Ideal.map (etaleLocalRingMap Y.property g.hom (geometricPointMap f.hom xbar))
-        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS Z.obj
+    (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar) ⧸
+      Ideal.map (etaleLocalRingMap Y.2 g.hom (geometricPointMap f.hom xbar))
+        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS Z.1
           (geometricPointMap g.hom (geometricPointMap f.hom xbar)))))
     (geometricModuleStalk B S hS X xbar F ⧸
-      (Ideal.map (etaleLocalRingMap Y.property g.hom (geometricPointMap f.hom xbar))
-        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS Z.obj
+      (Ideal.map (etaleLocalRingMap Y.2 g.hom (geometricPointMap f.hom xbar))
+        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS Z.1
           (geometricPointMap g.hom (geometricPointMap f.hom xbar)))) •
-          (⊤ : Submodule (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
+          (⊤ : Submodule (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
             (geometricModuleStalk B S hS X xbar F))))
 
 /-- **Stacks 0APR.** Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of algebraic spaces over `S`
@@ -126,12 +126,12 @@ direction, and transitivity of flatness together with base change along
   condition with flatness of a pullback of `F` to a genuine fibre product over a field-valued
   representative of `z̄`, which is Stacks 05WY."]
 theorem isFlatOverAtGeometricPoint_and_isFlatOnFibre_iff {X Y Z : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (g : Y ⟶ Z) (F : Modules.{u, m} B S hS X.obj X.property)
-    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hZ : HasEtaleLocalProperty B S hS Z.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (xbar : GeometricPoint B S hS X.obj)
-    (hfin : Module.Finite (etaleLocalRing B S hS X.obj xbar)
+    (f : X ⟶ Y) (g : Y ⟶ Z) (F : Modules.{u, m} B S hS X.1 X.2)
+    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hZ : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (xbar : GeometricPoint B S hS X.1)
+    (hfin : Module.Finite (etaleLocalRing B S hS X.1 xbar)
       (geometricModuleStalk B S hS X xbar F))
     (hne : Nontrivial (geometricModuleStalk B S hS X xbar F)) :
     (IsFlatOverAtGeometricPoint B S hS (f ≫ g) F xbar ∧
@@ -140,29 +140,27 @@ theorem isFlatOverAtGeometricPoint_and_isFlatOnFibre_iff {X Y Z : AlgebraicSpace
         IsFlatOverAtGeometricPoint B S hS f F xbar) := by
   let ybar := geometricPointMap f.hom xbar
   let zbar := geometricPointMap g.hom ybar
-  let A := etaleLocalRing B S hS Y.obj ybar
-  let A' := etaleLocalRing B S hS X.obj xbar
-  let C := etaleLocalRing B S hS Z.obj zbar
+  let A := etaleLocalRing B S hS Y.1 ybar
+  let A' := etaleLocalRing B S hS X.1 xbar
+  let C := etaleLocalRing B S hS Z.1 zbar
   let M := geometricModuleStalk B S hS X xbar F
-  let α : A →+* A' := etaleLocalRingMap X.property f.hom xbar
-  let β : C →+* A := etaleLocalRingMap Y.property g.hom ybar
-  let γ : C →+* A' := etaleLocalRingMap X.property (f ≫ g).hom xbar
-  have hαγ : γ = α.comp β := (etaleLocalRingMap_comp X.property Y.property f.hom g.hom xbar).symm
-  have : IsLocalRing A := isLocalRing_etaleLocalRing B S hS Y.obj Y.property ybar
-  have : IsLocalRing A' := isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-  have : IsLocalRing C := isLocalRing_etaleLocalRing B S hS Z.obj Z.property zbar
+  let α : A →+* A' := etaleLocalRingMap X.2 f.hom xbar
+  let β : C →+* A := etaleLocalRingMap Y.2 g.hom ybar
+  let γ : C →+* A' := etaleLocalRingMap X.2 (f ≫ g).hom xbar
+  have hαγ : γ = α.comp β := (etaleLocalRingMap_comp X.2 Y.2 f.hom g.hom xbar).symm
+  have : IsLocalRing A := isLocalRing_etaleLocalRing B S hS Y.1 Y.2 ybar
+  have : IsLocalRing A' := isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  have : IsLocalRing C := isLocalRing_etaleLocalRing B S hS Z.1 Z.2 zbar
   have : IsNoetherianRing A :=
-    isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS Y.obj Y.property hY ybar
+    isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS Y.1 Y.2 hY ybar
   have : IsNoetherianRing A' :=
-    isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS X.obj X.property hX xbar
+    isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS X.1 X.2 hX xbar
   have : IsNoetherianRing C :=
-    isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS Z.obj Z.property hZ zbar
+    isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS Z.1 Z.2 hZ zbar
   let : Algebra C A := β.toAlgebra
   let : Algebra A A' := α.toAlgebra
-  have : IsLocalHom (algebraMap C
-      A) := isLocalHom_etaleLocalRingMap B S hS Y.property Z.property g.hom ybar
-  have : IsLocalHom (algebraMap A
-      A') := isLocalHom_etaleLocalRingMap B S hS X.property Y.property f.hom xbar
+  have : IsLocalHom (algebraMap C A) := isLocalHom_etaleLocalRingMap B S hS Y.2 Z.2 g.hom ybar
+  have : IsLocalHom (algebraMap A A') := isLocalHom_etaleLocalRingMap B S hS X.2 Y.2 f.hom xbar
   let : Module A M := Module.compHom M α
   let : Module C M := Module.compHom M γ
   have : IsScalarTower A A' M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
@@ -180,7 +178,7 @@ theorem isFlatOverAtGeometricPoint_and_isFlatOnFibre_iff {X Y Z : AlgebraicSpace
     obtain ⟨hCA, hAM⟩ :=
       Module.flat_and_flat_of_flat_quotient_maximalIdeal_of_flat (R := C) (S := A) (S' := A')
         (M := M)
-    exact ⟨(isFlatAt_iff_etaleLocalRingMap_flat Y.property Z.property g.hom ybar).mpr hCA, hAM⟩
+    exact ⟨(isFlatAt_iff_etaleLocalRingMap_flat Y.2 Z.2 g.hom ybar).mpr hCA, hAM⟩
   · rintro ⟨hgflat, hFflat⟩
     refine ⟨isFlatOverAtGeometricPoint_comp B S hS f g F xbar hFflat hgflat, ?_⟩
     have hAM : Module.Flat A M := hFflat

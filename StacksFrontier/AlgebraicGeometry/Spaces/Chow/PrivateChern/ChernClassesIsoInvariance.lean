@@ -54,23 +54,22 @@ which is surjective on affine sections and an isomorphism in every large degree 
 isomorphism. -/
 theorem isIso_projBundleSurjectionMap (hψ : SurjectiveOnAffineSections ψ)
     (hiso : ∀ᶠ d : ℕ in Filter.atTop, IsIso (ψ.app (d : ℤ))) : IsIso (map hψ) := by
-  change MorphismProperty.isomorphisms Scheme (map hψ)
+  show MorphismProperty.isomorphisms Scheme (map hψ)
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
-    (fun U : AffineOpen S => ((relativeProj A).chart U.val U.property).opensRange)
+    (fun U : AffineOpen S => ((relativeProj A).chart U.1 U.2).opensRange)
     (iSup_opensRange_chart_eq_top (relativeProj A)) fun U => ?_
-  have e₁ : Arrow.mk (ProjBundleSurjection.chartMap hψ U.val U.property) ≅
-      Arrow.mk (pullback.snd (map hψ) ((relativeProj A).chart U.val U.property)) :=
-    Arrow.isoMk ((isPullback_chart hψ U.val U.property).isoIsPullback _ _
+  have e₁ : Arrow.mk (ProjBundleSurjection.chartMap hψ U.1 U.2) ≅
+      Arrow.mk (pullback.snd (map hψ) ((relativeProj A).chart U.1 U.2)) :=
+    Arrow.isoMk ((isPullback_chart hψ U.1 U.2).isoIsPullback _ _
       (IsPullback.of_hasPullback _ _)) (Iso.refl _)
-  have hc : IsIso (ProjBundleSurjection.chartMap hψ U.val U.property) := by
+  have hc : IsIso (ProjBundleSurjection.chartMap hψ U.1 U.2) := by
     have := Stacks.AlgebraicGeometry.RelativeProjChain.isIso_mapHom_of_eventually_bijective
-      (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)
-      (eventually_bijective_gradedAddHom ψ hiso U.val)
+      (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)
+      (eventually_bijective_gradedAddHom ψ hiso U.1)
     rw [ProjBundleSurjection.chartMap, mapHomOfTop]
     infer_instance
   exact (MorphismProperty.arrow_mk_iso_iff (P := MorphismProperty.isomorphisms Scheme)
-    (e₁.trans
-        (morphismRestrictOpensRange (map hψ) ((relativeProj A).chart U.val U.property)).symm)).mp hc
+    (e₁.trans (morphismRestrictOpensRange (map hψ) ((relativeProj A).chart U.1 U.2)).symm)).mp hc
 
 variable {X : Scheme.{u}} {E₁ E₂ : X.Modules}
 
@@ -88,7 +87,7 @@ algebras. -/
 theorem isIso_schemeSymAlgebraHom_app [E₁.IsQuasicoherent] [E₂.IsQuasicoherent] (g : E₁ ⟶ E₂)
     [IsIso g] (n : ℤ) :
     IsIso ((Stacks.SymGraded.schemeSymAlgebraHom g).app n) := by
-  change IsIso ((symUnitalHom g).app n)
+  show IsIso ((symUnitalHom g).app n)
   rw [symUnitalHom_eq_symmetricAlgebraUnitalHom]
   exact Stacks.SymGraded.isIso_symSheafGradedAlgebraHom_app (E₁ := E₁) (E₂ := E₂)
     (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent E₁)
@@ -108,20 +107,20 @@ end Scheme
 section Chart
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  {E F : Modules.{u, u} B S hS X.obj X.property} [hE : E.IsQuasicoherentOnSite]
+  {E F : Modules.{u, u} B S hS X.1 X.2} [hE : E.IsQuasicoherentOnSite]
   [hF : F.IsQuasicoherentOnSite] (hfreeE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfreeF : SheafOfModules.IsFiniteLocallyFreeOnSite F) (q : E ⟶ F)
-  (hq : ∀ V : SmallEtale B S hS X.obj, Epi (chartModuleMap q V))
+  (hq : ∀ V : SmallEtale B S hS X.1, Epi (chartModuleMap q V))
 
 omit hE hF in
 /-- The reading over an étale chart of an isomorphism of modules is an isomorphism. -/
-theorem isIso_chartModuleMap [IsIso q] (V : SmallEtale B S hS X.obj) :
+theorem isIso_chartModuleMap [IsIso q] (V : SmallEtale B S hS X.1) :
     IsIso (chartModuleMap q V) :=
   show IsIso ((readingFunctor _).map ((modulePullback B S hS _).map q)) from inferInstance
 
 /-- Over an étale chart, the closed immersion of chart projective bundles induced by an
 isomorphism of modules is an isomorphism. -/
-theorem isIso_chartBundleEmbedding [IsIso q] (V : SmallEtale B S hS X.obj) :
+theorem isIso_chartBundleEmbedding [IsIso q] (V : SmallEtale B S hS X.1) :
     IsIso (chartBundleEmbedding hfreeE hfreeF q hq V) := by
   have := isFiniteLocallyFree_chartBundleModule E hfreeE V
   have := isFiniteLocallyFree_chartBundleModule F hfreeF V
@@ -150,9 +149,9 @@ theorem isPullback_siteApp_projectiveBundleFamilyEmbedding [IsIso q] :
 its square over the identity of `X` is cartesian. -/
 theorem isPullback_projectiveBundleEmbedding_id [IsIso q] :
     IsPullback (projectiveBundleEmbedding hfreeE hfreeF q hq).hom
-      (projectiveBundleProj F hfreeF).hom (projectiveBundleProj E hfreeE).hom (𝟙 X.obj) := by
+      (projectiveBundleProj F hfreeF).hom (projectiveBundleProj E hfreeE).hom (𝟙 X.1) := by
   have hproj : (projectiveBundleEmbedding hfreeE hfreeF q hq).hom ≫
-      (projectiveBundleProj E hfreeE).hom = (projectiveBundleProj F hfreeF).hom ≫ 𝟙 X.obj :=
+      (projectiveBundleProj E hfreeE).hom = (projectiveBundleProj F hfreeF).hom ≫ 𝟙 X.1 :=
     (congrArg (fun f => f.hom) (projectiveBundleEmbedding_comp_proj hfreeE hfreeF q hq)).trans
       (Category.comp_id _).symm
   have hsq : projectiveBundleChart F hfreeF ≫ (projectiveBundleEmbedding hfreeE hfreeF q hq).hom =
@@ -163,7 +162,7 @@ theorem isPullback_projectiveBundleEmbedding_id [IsIso q] :
   have hbig : IsPullback (projectiveBundleChart F hfreeF ≫
         (projectiveBundleEmbedding hfreeE hfreeF q hq).hom)
       (yoneda.map ((projectiveBundleChartFamily F hfreeF).siteToChart (bundleBaseChart X)))
-      (projectiveBundleProj E hfreeE).hom ((bundleBaseChart X).obj.hom ≫ 𝟙 X.obj) := by
+      (projectiveBundleProj E hfreeE).hom ((bundleBaseChart X).obj.hom ≫ 𝟙 X.1) := by
     rw [hsq, Category.comp_id]
     have h := ((isPullback_siteApp_projectiveBundleFamilyEmbedding hfreeE hfreeF q hq).map
       yoneda).paste_horiz (isPullback_projectiveBundleProj E hfreeE)

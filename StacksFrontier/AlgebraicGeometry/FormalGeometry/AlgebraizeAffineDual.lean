@@ -132,12 +132,12 @@ public theorem isIPowerTorsion_ker_comp_linearEquiv {R : Type*} [CommRing R] {M 
     (hg : IsIPowerTorsion R (LinearMap.ker g) J) :
     IsIPowerTorsion R (LinearMap.ker (g.comp e.toLinearMap)) J := by
   intro x
-  have hx : e x.val ∈ LinearMap.ker g := x.property
-  obtain ⟨n, hn, hkill⟩ := hg ⟨e x.val, hx⟩
+  have hx : e x.1 ∈ LinearMap.ker g := x.2
+  obtain ⟨n, hn, hkill⟩ := hg ⟨e x.1, hx⟩
   refine ⟨n, hn, fun a ha => ?_⟩
   apply Subtype.ext
   apply e.injective
-  have h0 : a • e x.val = 0 := congrArg Subtype.val (hkill a ha)
+  have h0 : a • e x.1 = 0 := congrArg Subtype.val (hkill a ha)
   simpa using h0
 
 /-! ### Codescending the map of completed modules -/
@@ -368,7 +368,7 @@ public theorem codescentCompletedModuleEquiv_apply
     codescentCompletedModuleEquiv X I Fsys F M₀ δ e
         (e ((1 : AdicCompletion I Γ(X, ⊤)) ⊗ₜ[Γ(X, ⊤)] m)) =
       completionModuleEquiv X I F (AdicCompletion.of I Γ(F.obj, ⊤) (δ m)) := by
-  change completionModuleEquivₛ X I F (AdicCompletion.congr I δ
+  show completionModuleEquivₛ X I F (AdicCompletion.congr I δ
     (AdicCompletion.ofTensorProductEquivOfFiniteNoetherian I M₀
       (e.symm (e ((1 : AdicCompletion I Γ(X, ⊤)) ⊗ₜ[Γ(X, ⊤)] m))))) = _
   rw [e.symm_apply_apply, AdicCompletion.ofTensorProductEquivOfFiniteNoetherian_apply,

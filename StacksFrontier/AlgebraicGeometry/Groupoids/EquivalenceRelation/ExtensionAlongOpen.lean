@@ -78,11 +78,11 @@ theorem exists_lift_of_locally {Y Z V : Scheme.{u}} (t s : Z ⟶ V) [JointlyMono
     intro x y
     apply JointlyMono₂.right_cancellation (p₁ := t) (p₂ := s)
     · simp only [Category.assoc, hτt]
-      change pullback.fst (U x).ι (U y).ι ≫ (U x).ι ≫ a =
+      show pullback.fst (U x).ι (U y).ι ≫ (U x).ι ≫ a =
         pullback.snd (U x).ι (U y).ι ≫ (U y).ι ≫ a
       rw [pullback.condition_assoc]
     · simp only [Category.assoc, hτs]
-      change pullback.fst (U x).ι (U y).ι ≫ (U x).ι ≫ b =
+      show pullback.fst (U x).ι (U y).ι ≫ (U x).ι ≫ b =
         pullback.snd (U x).ι (U y).ι ≫ (U y).ι ≫ b
       rw [pullback.condition_assoc]
   refine ⟨𝒰.glueMorphisms τ hcompat, ?_, ?_⟩
@@ -188,7 +188,7 @@ theorem exists_factor {T : Scheme.{u}} (f : T ⟶ pushout j δ) (y : T) :
     rintro X g _ ⟨v, hv⟩
     have H : Set.range ((f ⁻¹ᵁ g.opensRange).ι ≫ f) ⊆ Set.range g := by
       rintro _ ⟨z, rfl⟩
-      exact z.property
+      exact z.2
     exact ⟨f ⁻¹ᵁ g.opensRange, ⟨v, hv⟩, IsOpenImmersion.lift _ _ H,
       (IsOpenImmersion.lift_fac _ _ H).symm⟩
   rcases exists_eq_of_isPushout_of_isOpenImmersion (IsPushout.of_hasPushout j δ) (f y) with

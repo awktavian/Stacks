@@ -169,12 +169,12 @@ public lemma shiftExtend_succ {t : ℕ} (m : Fin t → ℤ) (r : Fin t) :
     shiftExtend m (r.val + 1) = m r := by
   have hr := r.isLt
   simp only [shiftExtend, Nat.add_sub_cancel]
-  rw [dite_eq_left ⟨by omega, hr⟩]
+  rw [dif_pos ⟨by omega, hr⟩]
 
 public lemma shiftExtend_of_le {t : ℕ} (m : Fin t → ℤ) {j : ℕ} (hj : t + 1 ≤ j) :
     shiftExtend m j = 0 := by
   simp only [shiftExtend]
-  rw [dite_eq_right (by omega)]
+  rw [dif_neg (by omega)]
 
 /-- A sequence satisfying the three-term recurrence `2 Mⱼ₊₁ = Mⱼ + Mⱼ₊₂` on `[a, b]` is an
 arithmetic progression on `[a, b + 2]`; the paired form carrying two consecutive values, which
@@ -332,11 +332,11 @@ public lemma intersection_ne_zero_iff_of_erase_leaf {t : ℕ} (T : NumericalType
   · by_cases hrs : r = s
     · subst hrs
       exact ⟨fun _ => Or.inr rfl, fun _ => hself _⟩
-    · rw [hcfg.2.2.2.1 r s, ite_eq_right hrs]
+    · rw [hcfg.2.2.2.1 r s, if_neg hrs]
       by_cases hE : d.Edge r s
-      · rw [ite_eq_left hE]
+      · rw [if_pos hE]
         exact ⟨fun _ => Or.inl hE, fun _ => (mul_pos (lt_max_of_lt_left (hwfpos r)) hwpos).ne'⟩
-      · rw [ite_eq_right hE]
+      · rw [if_neg hE]
         exact ⟨fun h => absurd rfl h, fun h => h.elim (absurd · hE) (absurd · hrs)⟩
   · refine ⟨fun h => hvinj ((hleaf (v r) (hvl r) h).trans hr₀.symm), fun h => ?_⟩
     subst h

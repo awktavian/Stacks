@@ -51,13 +51,13 @@ theorem pushout_inr_isThickening_of_schemeChartLift (hlift : C1573.SchemeChartLi
 theorem pushout_isPullback_appTop_of_schemeChartLift (hlift : C1573.SchemeChartLiftProperty B S hS)
     {X X' Y : AlgebraicSpaces B S hS} (i : X ⟶ X') (f : X ⟶ Y)
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom) [HasPushout i f]
-    {W W₁ W₂ W₀ : BigFppfOver B S hS} (w : yoneda.obj W ⟶ (pushout i f).obj)
+    {W W₁ W₂ W₀ : BigFppfOver B S hS} (w : yoneda.obj W ⟶ (pushout i f).1)
     (hwE : IsEtale B S hS w)
-    {u₁ : W₁ ⟶ W} {p₁ : yoneda.obj W₁ ⟶ X'.obj}
+    {u₁ : W₁ ⟶ W} {p₁ : yoneda.obj W₁ ⟶ X'.1}
     (h₁ : IsPullback (yoneda.map u₁) p₁ w (pushout.inl i f).hom)
-    {u₂ : W₂ ⟶ W} {p₂ : yoneda.obj W₂ ⟶ Y.obj}
+    {u₂ : W₂ ⟶ W} {p₂ : yoneda.obj W₂ ⟶ Y.1}
     (h₂ : IsPullback (yoneda.map u₂) p₂ w (pushout.inr i f).hom)
-    {iW : W₀ ⟶ W₁} {fW : W₀ ⟶ W₂} {p₀ : yoneda.obj W₀ ⟶ X.obj}
+    {iW : W₀ ⟶ W₁} {fW : W₀ ⟶ W₂} {p₀ : yoneda.obj W₀ ⟶ X.1}
     (h₀₁ : IsPullback (yoneda.map iW) p₀ p₁ i.hom) (h₀₂ : IsPullback (yoneda.map fW) p₀ p₂ f.hom)
     (hw₀ : iW ≫ u₁ = fW ≫ u₂) :
     let Φ := BigFppfOver.toScheme B S hS
@@ -85,12 +85,12 @@ theorem pushout_isPullback_appTop_of_schemeChartLift (hlift : C1573.SchemeChartL
   have hca' : IsPullback (yoneda.map A.a) A.p' (qm ≫ e.hom.hom) (pushout.inl i f).hom :=
     IsPullback.of_iso hca (Iso.refl _) (Iso.refl _) (Iso.refl _) ((ObjectProperty.ι _).mapIso e)
       (by simp) (by simp) (by simp) (by
-        change a.hom ≫ e.hom.hom = 𝟙 _ ≫ (pushout.inl i f).hom
+        show a.hom ≫ e.hom.hom = 𝟙 _ ≫ (pushout.inl i f).hom
         rw [Category.id_comp, ← hea]; rfl)
   have hcb' : IsPullback (yoneda.map A.b) A.q (qm ≫ e.hom.hom) (pushout.inr i f).hom :=
     IsPullback.of_iso hcb (Iso.refl _) (Iso.refl _) (Iso.refl _) ((ObjectProperty.ι _).mapIso e)
       (by simp) (by simp) (by simp) (by
-        change b.hom ≫ e.hom.hom = 𝟙 _ ≫ (pushout.inr i f).hom
+        show b.hom ≫ e.hom.hom = 𝟙 _ ≫ (pushout.inr i f).hom
         rw [Category.id_comp, ← heb]; rfl)
   have hqmS' : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
@@ -142,13 +142,13 @@ sheaves of the source. -/
 theorem pushout_isPullback_appTop
     {X X' Y : AlgebraicSpaces B S hS} (i : X ⟶ X') (f : X ⟶ Y)
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom) [HasPushout i f]
-    {W W₁ W₂ W₀ : BigFppfOver B S hS} (w : yoneda.obj W ⟶ (pushout i f).obj)
+    {W W₁ W₂ W₀ : BigFppfOver B S hS} (w : yoneda.obj W ⟶ (pushout i f).1)
     (hwE : IsEtale B S hS w)
-    {u₁ : W₁ ⟶ W} {p₁ : yoneda.obj W₁ ⟶ X'.obj}
+    {u₁ : W₁ ⟶ W} {p₁ : yoneda.obj W₁ ⟶ X'.1}
     (h₁ : IsPullback (yoneda.map u₁) p₁ w (pushout.inl i f).hom)
-    {u₂ : W₂ ⟶ W} {p₂ : yoneda.obj W₂ ⟶ Y.obj}
+    {u₂ : W₂ ⟶ W} {p₂ : yoneda.obj W₂ ⟶ Y.1}
     (h₂ : IsPullback (yoneda.map u₂) p₂ w (pushout.inr i f).hom)
-    {iW : W₀ ⟶ W₁} {fW : W₀ ⟶ W₂} {p₀ : yoneda.obj W₀ ⟶ X.obj}
+    {iW : W₀ ⟶ W₁} {fW : W₀ ⟶ W₂} {p₀ : yoneda.obj W₀ ⟶ X.1}
     (h₀₁ : IsPullback (yoneda.map iW) p₀ p₁ i.hom) (h₀₂ : IsPullback (yoneda.map fW) p₀ p₂ f.hom)
     (hw₀ : iW ≫ u₁ = fW ≫ u₂) :
     let Φ := BigFppfOver.toScheme B S hS

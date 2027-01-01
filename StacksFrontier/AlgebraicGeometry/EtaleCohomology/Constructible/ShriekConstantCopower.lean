@@ -67,8 +67,8 @@ analogues of the `ModuleCat.free` ones, and are already universe polymorphic.
 
 The constructibility statements built on this file are the ones that carry the tag:
 `AlgebraicGeometry.isConstructibleModuleSheaf_moduleShriekConstant` in
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ShriekGeneratorConstructible` and
-its flat refinement in
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ShriekGeneratorConstructible` and its
+flat refinement in
 `StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.ConstructibleFlatShriek`.
 
 Universes are supplied explicitly at several applications. They have to be: the module universe
@@ -243,20 +243,20 @@ module universe removed: the copower by the free rank-one module replaces `Modul
 the sheaf of sets it is applied to is the sheafified representable of the module universe. The
 image of the terminal object of the small étale site of `U` under composition with `U ⟶ X` is
 `AlgebraicGeometry.smallEtalePostcomposeFinalIso`-isomorphic to `U`, not equal to it. -/
-public def moduleShriekConstantIsoCopower (U : SmallEtale B X.obj X.property) :
+public def moduleShriekConstantIsoCopower (U : SmallEtale B X.1 X.property) :
     moduleShriekConstant.{u, r, r} B X Λ U ≅
-      (Sheaf.composeAndSheafify (SmallEtale.topology B X.obj X.property)
+      (Sheaf.composeAndSheafify (SmallEtale.topology B X.1 X.property)
           (ModuleCat.copower (ModuleCat.of Λ (ULift.{max (u + 1) r} Λ)))).obj
-        ((Sheaf.sheafifiedUliftYoneda.{r} (SmallEtale.topology B X.obj X.property)).obj U) := by
+        ((Sheaf.sheafifiedUliftYoneda.{r} (SmallEtale.topology B X.1 X.property)).obj U) := by
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, r} B X Λ
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, r} B U.obj.left Λ
   exact (Sheaf.sheafPullbackConstantSheafIsoComposeAndSheafifyCopowerUlift.{r, u, u + 1, u, u + 1}
-      (smallEtalePostcompose B X.obj X.property U) _ _ Λ
+      (smallEtalePostcompose B X.1 X.property U) _ _ Λ
       (ModuleCat.of Λ (ULift.{max (u + 1) r} Λ))
-      (SmallEtale.finalIsTerminal B U.obj.left.obj U.obj.left.property)).trans
-    ((Sheaf.composeAndSheafify (SmallEtale.topology B X.obj X.property)
+      (SmallEtale.finalIsTerminal B U.obj.left.1 U.obj.left.property)).trans
+    ((Sheaf.composeAndSheafify (SmallEtale.topology B X.1 X.property)
       (ModuleCat.copower (ModuleCat.of Λ (ULift.{max (u + 1) r} Λ)))).mapIso
-        ((Sheaf.sheafifiedUliftYoneda.{r} (SmallEtale.topology B X.obj X.property)).mapIso
+        ((Sheaf.sheafifiedUliftYoneda.{r} (SmallEtale.topology B X.1 X.property)).mapIso
           (smallEtalePostcomposeFinalIso B X U)))
 
 end AlgebraicGeometry

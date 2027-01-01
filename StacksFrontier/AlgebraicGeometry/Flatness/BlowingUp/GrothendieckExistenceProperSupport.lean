@@ -154,7 +154,7 @@ theorem range_spec_map_quotientMk_eq :
         (RingHom.ker (limit.π S.system (op 0)).hom)))) =
       Set.range (baseProjection S.system 0) := by
   rw [range_spec_map_quotient_mk]
-  change _ = Set.range (PrimeSpectrum.comap (limit.π S.system (op 0)).hom)
+  show _ = Set.range (PrimeSpectrum.comap (limit.π S.system (op 0)).hom)
   rw [_root_.range_comap_of_surjective _ _ S.surjective_limit_π_zero]
 
 /-- All the closed subschemes `Xₙ` have the same underlying set in `X`: the points of `X` lying
@@ -282,7 +282,7 @@ theorem exists_le_forall_range_closedImmersion_subset (W₁ : S.X.left.Opens)
   rw [S.range_spec_map_quotientMk_eq, ← S.range_baseProjection_eq n]
   refine ⟨pullback.snd S.X.hom (baseProjection S.system n) p, ?_⟩
   rw [← Scheme.Hom.comp_apply, ← pullback.condition, Scheme.Hom.comp_apply]
-  change S.X.hom (S.closedImmersion n p) = S.X.hom (W₁.ι (z t))
+  show S.X.hom (S.closedImmersion n p) = S.X.hom (W₁.ι (z t))
   rw [hzt, ← hln, Scheme.Hom.comp_apply]
 
 /-- On the open `W'` left after removing the non-proper part of the support, the support of `G`
@@ -316,7 +316,7 @@ theorem exists_lift_range_eq_supp_restrict (W₁ : S.X.left.Opens) (G : S.X.left
     rintro ⟨t, ht⟩
     have hyW' : z t ∉ z '' (Set.range w)ᶜ := by
       rw [ht, ← hmemW', ← Scheme.Hom.comp_apply, hj]
-      exact y.property
+      exact y.2
     obtain ⟨a, rfl⟩ : t ∈ Set.range w := not_not.1 fun htw => hyW' ⟨t, htw, rfl⟩
     refine ⟨a, W'.ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, hkf, ← hj, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, ht]
@@ -353,7 +353,7 @@ theorem exists_isOpenImmersion_isProper_forall_mem_range (W₁ : S.X.left.Opens)
   refine ⟨Pc, w, hwo, hwp, fun t ht => ?_⟩
   obtain ⟨s, rfl⟩ : t ∈ Set.range (pullback.fst f q) := by
     rwa [Scheme.Pullback.range_fst]
-  change s ∈ pullback.fst f q ⁻¹' Set.range w
+  show s ∈ pullback.fst f q ⁻¹' Set.range w
   rw [hwr]
   exact ⟨s, rfl⟩
 
@@ -376,7 +376,7 @@ theorem exists_le_isProperOver_supp (W : S.X.left.Opens)
   have : IsSeparated S.X.hom := S.separated
   have : IsClosedImmersion (S.closedImmersion 0) := S.closedSchemeProjection 0
   obtain ⟨V, hVc, hVo, hKV, hVW⟩ := PrespectralSpace.exists_isCompact_and_isOpen_between
-    (S.closedImmersion 0).isClosedEmbedding.isClosed_range.isCompact W.is_open' (hW 0)
+    (S.closedImmersion 0).isClosedEmbedding.isClosed_range.isCompact W.2 (hW 0)
   let W₁ : S.X.left.Opens := ⟨V, hVo⟩
   have hW₁W : W₁ ≤ W := hVW
   have hW₁ : ∀ n, Set.range (S.closedImmersion n) ⊆ W₁ := fun n =>
@@ -413,7 +413,7 @@ theorem exists_le_isProperOver_supp (W : S.X.left.Opens)
     rw [← Category.assoc, hkf, Category.assoc]
   refine ⟨⟨k.base '' Set.univ, isClosed_image_of_isProperOver _ (W'.ι ≫ S.X.hom) k hfg ⊤ hp⟩,
     ?_, isProperOver_image _ (W'.ι ≫ S.X.hom) k hfg ⊤ hp⟩
-  change k.base '' Set.univ = _
+  show k.base '' Set.univ = _
   rw [Set.image_univ, ← hrk]
 
 end ExistenceSituation

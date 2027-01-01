@@ -104,7 +104,7 @@ private theorem isPullback_subtype_fiber {A B : Type v} (φ : A ⟶ B) (b : B) :
   apply (Types.isPullback_iff _ _ _ _).2
   refine ⟨?_, fun x x' hx => Subtype.ext hx.1, fun x z hx => ⟨⟨x, hx⟩, rfl, rfl⟩⟩
   ext x
-  exact x.property
+  exact x.2
 
 /-- If the affine-limit comparison square of a transformation is cartesian for a given
 cofiltered system over an object, then the section fibre over any target section sends that
@@ -131,7 +131,7 @@ private theorem sectionFiber_colimit_isColimit_of_isPullback
   let R := (D ⋙ Over.forget X).op ⋙ G
   let U := (Functor.const Iᵒᵖ).obj PUnit
   let f : P ⟶ Q :=
-    { app := fun i => TypeCat.ofHom fun x : P.obj i => x.val
+    { app := fun i => TypeCat.ofHom fun x : P.obj i => x.1
       naturality := by intro i j g; ext x; rfl }
   let g : P ⟶ U :=
     { app := fun i => TypeCat.ofHom fun _ : P.obj i => PUnit.unit
@@ -197,7 +197,7 @@ private theorem sectionFiber_colimit_isColimit_of_isPullback
     hOuter.paste_vert hUnit
   have hFiber : IsPullback
       (TypeCat.ofHom (fun x : (sectionFiber B S hS a X y).obj
-        (Opposite.op c.pt) => x.val))
+        (Opposite.op c.pt) => x.1))
       (TypeCat.ofHom (fun _ : (sectionFiber B S hS a X y).obj
         (Opposite.op c.pt) => PUnit.unit))
       (a.app (Opposite.op c.pt.left)) t := by
@@ -213,7 +213,7 @@ private theorem sectionFiber_colimit_isColimit_of_isPullback
           f.app i ≫ cF.ι.app i := by
         rw [ι_colimMap_assoc, colimit.ι_desc]
       have hR : (colimit.ι P i ≫ colimit.desc P cP) ≫
-          TypeCat.ofHom (fun z : cP.pt => z.val) = f.app i ≫ cF.ι.app i := by
+          TypeCat.ofHom (fun z : cP.pt => z.1) = f.app i ≫ cF.ι.app i := by
         rw [colimit.ι_desc]
         ext z
         rfl
@@ -242,12 +242,12 @@ private def sectionFiberUliftEquiv
       (sectionFiber B S hS
         (Functor.whiskerRight a (CategoryTheory.uliftFunctor.{wm, v}))
         X (ULift.up y)).obj Y := by
-  refine Equiv.mk (fun z => ⟨ULift.up z.down.val, ?_⟩)
-    (fun z => ⟨⟨z.val.down, ?_⟩⟩) ?_ ?_
-  · change ULift.up (a.app (Opposite.op Y.unop.left) z.down.val) =
+  refine Equiv.mk (fun z => ⟨ULift.up z.down.1, ?_⟩)
+    (fun z => ⟨⟨z.1.down, ?_⟩⟩) ?_ ?_
+  · change ULift.up (a.app (Opposite.op Y.unop.left) z.down.1) =
       ULift.up (G.map Y.unop.hom.op y)
-    exact congrArg ULift.up z.down.property
-  · exact ULift.ext_iff.mp z.property
+    exact congrArg ULift.up z.down.2
+  · exact ULift.ext_iff.mp z.2
   · intro z
     cases z
     rfl
@@ -422,7 +422,7 @@ private theorem relativelyLimitPreserving_iff_affineLimit_isPullback_ordinary
       rfl
     have hdF (i : Iᵒᵖ) (x : F.obj (Opposite.op (D.obj i.unop))) :
         dF (colimit.ι Q i x) = F.map (c.π.app i.unop).op x := by simp [dF, cF, Q]
-    change IsPullback dF (colimMap h) (a.app (Opposite.op c.pt)) dG
+    show IsPullback dF (colimMap h) (a.app (Opposite.op c.pt)) dG
     apply (Types.isPullback_iff dF (a.app (Opposite.op c.pt))
       (colimMap h) dG).2
     refine ⟨hComm, ?_, ?_⟩
@@ -481,7 +481,7 @@ private theorem relativelyLimitPreserving_iff_affineLimit_isPullback_ordinary
       have hPapex : cP.ι.app (Opposite.op t₀) p₁ =
           cP.ι.app (Opposite.op t₀) p₂ := by
         apply Subtype.ext
-        change F.map (c.π.app k₀).op x₁ = F.map (c.π.app k₀).op x₂
+        show F.map (c.π.app k₀).op x₁ = F.map (c.π.app k₀).op x₂
         exact hFapex
       let : HasColimit P := HasColimit.mk ⟨cP, hP⟩
       let eP := (colimit.isColimit P).coconePointUniqueUpToIso hP
@@ -504,15 +504,15 @@ private theorem relativelyLimitPreserving_iff_affineLimit_isPullback_ordinary
         { pt := colimit Q₀
           ι :=
             { app := fun t => TypeCat.ofHom fun q : P.obj t =>
-                colimit.ι Q₀ (Opposite.op t.unop.left) q.val
+                colimit.ι Q₀ (Opposite.op t.unop.left) q.1
               naturality := by
                 intro t t' f
                 ext q
-                exact colimit.w_apply Q₀ (f.unop.left.op) q.val } }
+                exact colimit.w_apply Q₀ (f.unop.left.op) q.1 } }
       have hglobal := congrArg (colimit.desc P sP) hpEq
       have hz (p : P.obj (Opposite.op t₀)) :
           colimit.desc P sP (colimit.ι P (Opposite.op t₀) p) =
-            colimit.ι Q₀ (Opposite.op k₀) p.val := by simp [sP, t₀]
+            colimit.ι Q₀ (Opposite.op k₀) p.1 := by simp [sP, t₀]
       have hq (i : Iᵒᵖ) (m : k₀ ⟶ i.unop) (x : F.obj (Opposite.op (D.obj i.unop))) :
           colimit.ι Q₀ (Opposite.op k₀) (F.map (D.map m).op x) = colimit.ι Q i x := by
         simpa [Q₀, Q] using colimit.w_apply Q (Quiver.Hom.op m) x
@@ -532,17 +532,17 @@ private theorem relativelyLimitPreserving_iff_affineLimit_isPullback_ordinary
       let cP := (sectionFiber B S hS a (D.obj i.unop) yi).mapCocone ct.op
       let pA : (sectionFiber B S hS a (D.obj i.unop) yi).obj
           (Opposite.op ct.pt) := ⟨x, by
-            change a.app (Opposite.op c.pt) x = G.map (c.π.app i.unop).op yi
+            show a.app (Opposite.op c.pt) x = G.map (c.π.app i.unop).op yi
             exact hTarget⟩
       obtain ⟨t, p, hp⟩ := Types.jointly_surjective_of_isColimit hP pA
       let t₀ := t.unop
-      refine ⟨colimit.ι Q (Opposite.op t₀.left) p.val, ?_, ?_⟩
-      · exact (hdF (Opposite.op t₀.left) p.val).trans (congrArg Subtype.val hp)
-      · have hstage : a.app (Opposite.op (D.obj t₀.left)) p.val =
-          G.map (D.map t₀.hom).op yi := p.property
+      refine ⟨colimit.ι Q (Opposite.op t₀.left) p.1, ?_, ?_⟩
+      · exact (hdF (Opposite.op t₀.left) p.1).trans (congrArg Subtype.val hp)
+      · have hstage : a.app (Opposite.op (D.obj t₀.left)) p.1 =
+          G.map (D.map t₀.hom).op yi := p.2
         calc
           _ = colimit.ι R (Opposite.op t₀.left)
-                (a.app (Opposite.op (D.obj t₀.left)) p.val) := (hι (Opposite.op t₀.left) p.val).symm
+                (a.app (Opposite.op (D.obj t₀.left)) p.1) := (hι (Opposite.op t₀.left) p.1).symm
           _ = colimit.ι R (Opposite.op t₀.left)
                 (G.map (D.map t₀.hom).op yi) := by simp [hstage]
           _ = colimit.ι R i yi := by

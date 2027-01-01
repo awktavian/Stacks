@@ -60,6 +60,7 @@ open scoped Stacks.GradedLocalization
 
 universe u
 
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjModuleComparison
 
@@ -83,11 +84,10 @@ public theorem pow_smul_mem_grading (hg : g ∈ 𝒜 0) (j : ℕ) {x : M} {i : �
   have hgj : g ^ j ∈ 𝒜 0 := by simpa using SetLike.pow_mem_graded j hg
   have hmem : g ^ j • x ∈ 𝒨 ((0 : ℕ) +ᵥ i) := SetLike.GradedSMul.smul_mem hgj hx
   have hvadd : ((0 : ℕ) +ᵥ i) = i := by
-    change ((0 : ℕ) : ℤ) + i = i
+    show ((0 : ℕ) : ℤ) + i = i
     simp
   rwa [hvadd] at hmem
 
-omit [AddSubgroupClass σ A] [AddSubgroupClass τ B] [GradedRing 𝒜] [GradedRing ℬ] in
 /-- **Clearing denominators.** A fraction over `𝒜` whose numerator and denominator become
 `φ g ^ i` times `m` and `s` is carried by the comparison of localized modules to the fraction
 `m / s`. -/
@@ -111,27 +111,27 @@ private theorem asHomogeneousIdeal_eq_comap_of_comapFun_eq {x : ProjectiveSpectr
     x.asHomogeneousIdeal.toIdeal = y.asHomogeneousIdeal.toIdeal.comap φ.toRingHom := by
   rw [← hxy]; rfl
 
-omit [AddSubgroupClass μ M] [DirectSum.Decomposition 𝒨] [SetLike.GradedSMul 𝒜 𝒨] in
+omit [SetLike.GradedSMul 𝒜 𝒨] in
 /-- **The pointwise preimage of a fraction family.** Over an open on which `g` does not vanish,
 every point `x` carries a unique element of the module fibre whose image under the comparison of
 localized modules at *any* point of the preimage open above `x` is the given family `b`. -/
 public theorem exists_fibre_localizedModuleMap_eq (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 0)
     (hmod : IsAwayDegreewiseModule φ 𝒨 𝒩 f g) (W : Opens (ProjectiveSpectrum.top 𝒜))
-    (hW : ∀ x : W, g ∉ x.val.asHomogeneousIdeal)
+    (hW : ∀ x : W, g ∉ x.1.asHomogeneousIdeal)
     (b : moduleSections ℬ 𝒩 (W.comap (ProjectiveSpectrum.comap φ hφ)))
     (x : W) :
-    ∃ z : ModuleFiber (M := M) 𝒜 x.val,
+    ∃ z : ModuleFiber (M := M) 𝒜 x.1,
       ∀ (y : W.comap (ProjectiveSpectrum.comap φ hφ))
-        (_ : ProjectiveSpectrum.comapFun φ hφ y.val = x.val)
-        (hIJ : x.val.asHomogeneousIdeal.toIdeal
-          = y.val.asHomogeneousIdeal.toIdeal.comap φ.toRingHom),
-        localizedModuleMap φ f x.val.asHomogeneousIdeal.toIdeal
-          y.val.asHomogeneousIdeal.toIdeal hIJ z = b.val y := by
+        (_ : ProjectiveSpectrum.comapFun φ hφ y.1 = x.1)
+        (hIJ : x.1.asHomogeneousIdeal.toIdeal
+          = y.1.asHomogeneousIdeal.toIdeal.comap φ.toRingHom),
+        localizedModuleMap φ f x.1.asHomogeneousIdeal.toIdeal
+          y.1.asHomogeneousIdeal.toIdeal hIJ z = b.1 y := by
   obtain ⟨y₀, hy₀⟩ := Stacks.ProjTwistComparison.exists_comapFun_eq φ h hg hφ (hW x)
-  have hy₀W : ProjectiveSpectrum.comapFun φ hφ y₀ ∈ W := by rw [hy₀]; exact x.property
-  obtain ⟨z, hz⟩ := surjective_localizedModuleMap φ f x.val.asHomogeneousIdeal.toIdeal
+  have hy₀W : ProjectiveSpectrum.comapFun φ hφ y₀ ∈ W := by rw [hy₀]; exact x.2
+  obtain ⟨z, hz⟩ := surjective_localizedModuleMap φ f x.1.asHomogeneousIdeal.toIdeal
     y₀.asHomogeneousIdeal.toIdeal h hmod (asHomogeneousIdeal_eq_comap_of_comapFun_eq φ hφ hy₀)
-    (b.val ⟨y₀, hy₀W⟩)
+    (b.1 ⟨y₀, hy₀W⟩)
   refine ⟨z, fun y hxy hIJ => ?_⟩
   obtain rfl : y = ⟨y₀, hy₀W⟩ :=
     Subtype.ext (Stacks.ProjTwistComparison.injective_comapFun φ h hg hφ (hxy.trans hy₀.symm))
@@ -142,42 +142,42 @@ of the right degree. -/
 public theorem locallyModuleFraction_of_localizedModuleMap_eq (h : IsAwayDegreewise φ g)
     (hg : g ∈ 𝒜 0) (hmod : IsAwayDegreewiseModule φ 𝒨 𝒩 f g)
     (W : Opens (ProjectiveSpectrum.top 𝒜))
-    (hW : ∀ x : W, g ∉ x.val.asHomogeneousIdeal)
+    (hW : ∀ x : W, g ∉ x.1.asHomogeneousIdeal)
     (b : moduleSections ℬ 𝒩 (W.comap (ProjectiveSpectrum.comap φ hφ)))
-    (a : ∀ x : W, ModuleFiber (M := M) 𝒜 x.val)
+    (a : ∀ x : W, ModuleFiber (M := M) 𝒜 x.1)
     (ha : ∀ (x : W) (y : W.comap (ProjectiveSpectrum.comap φ hφ)),
-      ProjectiveSpectrum.comapFun φ hφ y.val = x.val →
-      ∀ hIJ : x.val.asHomogeneousIdeal.toIdeal
-          = y.val.asHomogeneousIdeal.toIdeal.comap φ.toRingHom,
-        localizedModuleMap φ f x.val.asHomogeneousIdeal.toIdeal
-          y.val.asHomogeneousIdeal.toIdeal hIJ (a x) = b.val y) :
+      ProjectiveSpectrum.comapFun φ hφ y.1 = x.1 →
+      ∀ hIJ : x.1.asHomogeneousIdeal.toIdeal
+          = y.1.asHomogeneousIdeal.toIdeal.comap φ.toRingHom,
+        localizedModuleMap φ f x.1.asHomogeneousIdeal.toIdeal
+          y.1.asHomogeneousIdeal.toIdeal hIJ (a x) = b.1 y) :
     (locallyModuleFraction 𝒜 𝒨).pred a := by
   intro x
   obtain ⟨y₀, hy₀⟩ := Stacks.ProjTwistComparison.exists_comapFun_eq φ h hg hφ (hW x)
-  have hy₀W : ProjectiveSpectrum.comapFun φ hφ y₀ ∈ W := by rw [hy₀]; exact x.property
-  obtain ⟨V, hy₀V, iV, k, m, s, hm, hs, hns, hfrac⟩ := b.property ⟨y₀, hy₀W⟩
+  have hy₀W : ProjectiveSpectrum.comapFun φ hφ y₀ ∈ W := by rw [hy₀]; exact x.2
+  obtain ⟨V, hy₀V, iV, k, m, s, hm, hs, hns, hfrac⟩ := b.2 ⟨y₀, hy₀W⟩
   obtain ⟨m', s', i, hm', hs', hmeq, hseq⟩ :=
     hmod.exists_common_pow_smul_eq_map h hg (pow_smul_mem_grading hg) hm hs
   have hle : Stacks.ProjTwistComparison.imageOpens φ h hg hφ V ≤ W := by
     intro p hp
     obtain ⟨z, hzV, hz⟩ := (Stacks.ProjTwistComparison.mem_imageOpens φ h hg hφ V).mp hp
     rw [← hz]
-    exact (iV ⟨z, hzV⟩).property
+    exact (iV ⟨z, hzV⟩).2
   have hns' : ∀ p : Stacks.ProjTwistComparison.imageOpens φ h hg hφ V,
-      s' ∉ p.val.asHomogeneousIdeal := by
+      s' ∉ p.1.asHomogeneousIdeal := by
     intro p
-    obtain ⟨z, hzV, hz⟩ := (Stacks.ProjTwistComparison.mem_imageOpens φ h hg hφ V).mp p.property
-    exact h.mem_primeCompl_of_map_eq p.val.asHomogeneousIdeal.toIdeal
+    obtain ⟨z, hzV, hz⟩ := (Stacks.ProjTwistComparison.mem_imageOpens φ h hg hφ V).mp p.2
+    exact h.mem_primeCompl_of_map_eq p.1.asHomogeneousIdeal.toIdeal
       z.asHomogeneousIdeal.toIdeal (asHomogeneousIdeal_eq_comap_of_comapFun_eq φ hφ hz)
       (hns ⟨z, hzV⟩) hseq
   refine ⟨Stacks.ProjTwistComparison.imageOpens φ h hg hφ V,
     (Stacks.ProjTwistComparison.mem_imageOpens φ h hg hφ V).mpr ⟨y₀, hy₀V, hy₀⟩, homOfLE hle,
     k, m', s', hm', hs', hns', fun p => ?_⟩
-  obtain ⟨z, hzV, hz⟩ := (Stacks.ProjTwistComparison.mem_imageOpens φ h hg hφ V).mp p.property
+  obtain ⟨z, hzV, hz⟩ := (Stacks.ProjTwistComparison.mem_imageOpens φ h hg hφ V).mp p.2
   have hIJ := asHomogeneousIdeal_eq_comap_of_comapFun_eq φ hφ hz
-  refine injective_localizedModuleMap φ f p.val.asHomogeneousIdeal.toIdeal
+  refine injective_localizedModuleMap φ f p.1.asHomogeneousIdeal.toIdeal
     z.asHomogeneousIdeal.toIdeal h hmod hIJ ?_
-  refine Eq.trans (ha (homOfLE hle p) ⟨z, (iV ⟨z, hzV⟩).property⟩ hz hIJ) ?_
+  refine Eq.trans (ha (homOfLE hle p) ⟨z, (iV ⟨z, hzV⟩).2⟩ hz hIJ) ?_
   exact Eq.trans (hfrac ⟨z, hzV⟩)
     (localizedModuleMap_mk_eq φ f hIJ (hns' p) (hns ⟨z, hzV⟩) hmeq hseq).symm
 
@@ -188,28 +188,28 @@ include hf in
 on which `g` does not vanish. -/
 public theorem injective_sectionsMap (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 0)
     (hmod : IsAwayDegreewiseModule φ 𝒨 𝒩 f g) (W : Opens (ProjectiveSpectrum.top 𝒜))
-    (hW : ∀ x : W, g ∉ x.val.asHomogeneousIdeal) :
+    (hW : ∀ x : W, g ∉ x.1.asHomogeneousIdeal) :
     Function.Injective (sectionsMap φ hφ f hf W) := by
   intro a a' hyp
   refine Subtype.ext (funext ?_)
   refine (Stacks.ProjTwistComparison.surjective_comapRestrict φ h hg hφ W hW).forall.mpr
     fun y => ?_
   exact injective_localizedModuleMap φ f
-    (ProjectiveSpectrum.comapFun φ hφ y.val).asHomogeneousIdeal.toIdeal
-    y.val.asHomogeneousIdeal.toIdeal h hmod rfl (congrFun (congrArg Subtype.val hyp) y)
+    (ProjectiveSpectrum.comapFun φ hφ y.1).asHomogeneousIdeal.toIdeal
+    y.1.asHomogeneousIdeal.toIdeal h hmod rfl (congrFun (congrArg Subtype.val hyp) y)
 
 include hf in
 /-- The comparison of homogeneous fraction families of a graded module is surjective over an open
 on which `g` does not vanish. -/
 public theorem surjective_sectionsMap (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 0)
     (hmod : IsAwayDegreewiseModule φ 𝒨 𝒩 f g) (W : Opens (ProjectiveSpectrum.top 𝒜))
-    (hW : ∀ x : W, g ∉ x.val.asHomogeneousIdeal) :
+    (hW : ∀ x : W, g ∉ x.1.asHomogeneousIdeal) :
     Function.Surjective (sectionsMap φ hφ f hf W) := by
   intro b
   choose a ha using exists_fibre_localizedModuleMap_eq φ hφ f h hg hmod W hW b
   exact ⟨⟨a, locallyModuleFraction_of_localizedModuleMap_eq φ hφ f h hg hmod W hW b a ha⟩,
     Subtype.ext (funext fun y =>
-      ha ⟨ProjectiveSpectrum.comapFun φ hφ y.val, y.property⟩ y rfl rfl)⟩
+      ha ⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩ y rfl rfl)⟩
 
 include hf in
 /-- **The sheaf attached to a degreewise localization is the degreewise localization of the
@@ -217,7 +217,7 @@ sheaf.** Over an open of `Proj 𝒜` on which `g` does not vanish, the compariso
 fraction families of a graded module is a bijection. -/
 public theorem bijective_sectionsMap (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 0)
     (hmod : IsAwayDegreewiseModule φ 𝒨 𝒩 f g) (W : Opens (ProjectiveSpectrum.top 𝒜))
-    (hW : ∀ x : W, g ∉ x.val.asHomogeneousIdeal) :
+    (hW : ∀ x : W, g ∉ x.1.asHomogeneousIdeal) :
     Function.Bijective (sectionsMap φ hφ f hf W) :=
   ⟨injective_sectionsMap φ hφ f hf h hg hmod W hW,
     surjective_sectionsMap φ hφ f hf h hg hmod W hW⟩

@@ -29,12 +29,6 @@ unbounded derived direct image `Rg_*`, and it commutes with the derived tensor p
 * `Stacks.EtaleCohomology.etaleDerivedInverseImageTensorIso`: `g^{-1}` commutes with `⊗^L_Λ`.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance] Stacks.EtaleCohomology.additive_etaleModulesEquivalence
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -96,26 +90,20 @@ def etaleRingedPullbackIso :
 
 /-- The pullback of sheaves of `Λ̲`-modules along the morphism of constant ringed topoi preserves
 finite limits. -/
-theorem etaleRingedPullback_preservesFiniteLimits :
+instance etaleRingedPullback_preservesFiniteLimits :
     PreservesFiniteLimits (etaleRingedPullback.{u, r} Λ g) :=
   preservesFiniteLimits_of_natIso (etaleRingedPullbackIso.{u, r} Λ g).symm
 
-attribute [local instance] Stacks.EtaleCohomology.etaleRingedPullback_preservesFiniteLimits
-
 /-- The pullback of sheaves of `Λ̲`-modules along the morphism of constant ringed topoi preserves
 finite colimits. -/
-theorem etaleRingedPullback_preservesFiniteColimits :
+instance etaleRingedPullback_preservesFiniteColimits :
     PreservesFiniteColimits (etaleRingedPullback.{u, r} Λ g) :=
   preservesFiniteColimits_of_natIso (etaleRingedPullbackIso.{u, r} Λ g).symm
 
-attribute [local instance] Stacks.EtaleCohomology.etaleRingedPullback_preservesFiniteColimits
-
 /-- The pullback of sheaves of `Λ̲`-modules along the morphism of constant ringed topoi is
 additive. -/
-theorem etaleRingedPullback_additive : (etaleRingedPullback.{u, r} Λ g).Additive :=
+instance etaleRingedPullback_additive : (etaleRingedPullback.{u, r} Λ g).Additive :=
   Functor.additive_of_preserves_binary_products _
-
-attribute [local instance] Stacks.EtaleCohomology.etaleRingedPullback_additive
 
 /-- The derived pullback along the morphism of constant ringed topoi exists. -/
 local instance etaleRingedPullbackOnHomotopy_hasLeftDerivedFunctor :

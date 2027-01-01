@@ -46,10 +46,6 @@ intersection numbers on `C^m` of the restrictions along `s_y`:
   permutations of the coordinates.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -86,7 +82,7 @@ omit [IsAlgClosed k] [IsVariety k C.hom] [IsProper C.hom] [SmoothOfRelativeDimen
 /-- The graph section is a morphism over `k`. -/
 theorem graphSection_comp_hom (m : ℕ) (y : power C m ⟶ C) :
     graphSection C m y ≫ (power C (m + 1)).hom = (power C m).hom := by
-  change Stacks.Hilbert.pointGraph C (power C m) y ≫
+  show Stacks.Hilbert.pointGraph C (power C m) y ≫
     (pullback.fst C.hom (power C m).hom ≫ C.hom) = _
   rw [pullback.condition, ← Category.assoc, Stacks.Hilbert.pointGraph_comp_snd, Category.id_comp]
 
@@ -102,7 +98,7 @@ theorem topologicalKrullDim_power (hC : topologicalKrullDim C.left = 1) (m : ℕ
 theorem intersectionNumber_graph (hC : topologicalKrullDim C.left = 1) (m : ℕ)
     (y : power C m ⟶ C) (L : Fin (m + 1) → (power C (m + 1)).left.Modules)
     [∀ q, SheafOfModules.IsInvertible (power C (m + 1)).left.presheaf
-      (power C (m + 1)).left.ringCatSheaf.property (L q)]
+      (power C (m + 1)).left.ringCatSheaf.2 (L q)]
     (hL0 : L 0 ≅ (Stacks.Divisors.invertibleSheaf (Stacks.Hilbert.pointIdeal C (power C m) y) :
       (power C (m + 1)).left.Modules)) :
     intersectionNumber k (power C (m + 1)).hom (𝟙 _) (m + 1)
@@ -127,8 +123,9 @@ theorem intersectionNumber_graph (hC : topologicalKrullDim C.left = 1) (m : ℕ)
 
 /-- The intersection form of `C^m` on Picard classes. -/
 abbrev powerForm (hC : topologicalKrullDim C.left = 1) (m : ℕ) :
-    (Fin m → Stacks.SheafOfModules.PicardGroup (power C m).left.presheaf
-      (power C m).left.ringCatIsSheaf) →ₘₗ[ℤ] ℤ :=
+    MultilinearMap ℤ (fun _ : Fin m =>
+      Stacks.SheafOfModules.PicardGroup (power C m).left.presheaf
+        (power C m).left.ringCatIsSheaf) ℤ :=
   picardIntersection k (power C m).hom (𝟙 _) m (topologicalKrullDim_power hC m).le
 
 /-- The pullback along `f` of the representative of a Picard class is isomorphic to the
@@ -137,7 +134,7 @@ theorem nonempty_pullback_picardRep_iso {X Y : Scheme.{u}} (f : X ⟶ Y)
     (x : Stacks.SheafOfModules.PicardGroup Y.presheaf Y.ringCatIsSheaf) :
     Nonempty ((Scheme.Modules.pullback f).obj (picardRep x) ≅
       picardRep (Stacks.Picard.schemePullbackClass f x)) := by
-  have hinv : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+  have hinv : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       ((Scheme.Modules.pullback f).obj (picardRep x)) :=
     RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme _ _
   have h := nonempty_picardRep_picardClass_iso ((Scheme.Modules.pullback f).obj (picardRep x)) hinv

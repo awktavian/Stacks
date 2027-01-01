@@ -67,12 +67,12 @@ namespace SheafOfModules.DifferentialGradedModule
 
 section Universal
 
-variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
+variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify Y.J AddCommGrpCat.{w}]
-  {X : AlgebraicGeometry.RingedSite.{u₁, v₁, w}}
+  {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
@@ -84,7 +84,6 @@ variable (f : RingedToposHom X Y)
 
 /-- **The pullback of sheaves of modules along a morphism of ringed topoi**, at the `toRingCat`
 spelling of the two sheaves of rings; it is `Stacks.Sheaves.RingedToposModules.pullbackModules`. -/
-@[elab_without_expected_type]
 noncomputable def toposInverseImageModules :
     SheafOfModules.{w} (toRingCat Y.J Y.O) ⥤ SheafOfModules.{w} (toRingCat X.J X.O) :=
   f.pullbackModules
@@ -114,7 +113,6 @@ variable (A : DifferentialGradedAlgebra.{w, w} (toRingCat Y.J Y.O))
 
 /-- **The pullback `f^*A` of a sheaf of differential graded algebras**, the transport of `A` along
 the monoidal pullback of sheaves of modules. -/
-@[elab_without_expected_type]
 noncomputable abbrev toposPullbackAlgebra : DifferentialGradedAlgebra.{w, w} (toRingCat X.J X.O) :=
   DifferentialGradedAlgebra.transport (toposInverseImageModules f)
     (Stacks.SheafOfModules.TensorEncodings.isSheaf_structureRingPresheaf Y.O)
@@ -222,20 +220,20 @@ theorem isUnital_of_isUnital_transportHomForward
     (adj.homEquiv _ _).injective (e1.symm.trans (h'.trans (eG.trans e2)))
   apply DifferentialGradedAlgebra.Hom.isUnital_of_oneHom_comp
   rw [eL]
-  change Functor.LaxMonoidal.ε L ≫ L.map oneB ≫ φ.toHomologicalComplex.f 0 = oneA
+  show Functor.LaxMonoidal.ε L ≫ L.map oneB ≫ φ.toHomologicalComplex.f 0 = oneA
   rw [e3, Functor.Monoidal.ε_η_assoc]
 
 end TransposeUnital
 
 section BaseChange
 
-variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, max u₁ v₁}}
+variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, max u₁ v₁}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{max u₁ v₁} RingCat.{max u₁ v₁})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{max u₁ v₁})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{max u₁ v₁})]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{max u₁ v₁}]
   [HasSheafify Y.J AddCommGrpCat.{max u₁ v₁}]
-  {X : AlgebraicGeometry.RingedSite.{u₁, v₁, max u₁ v₁}}
+  {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, max u₁ v₁}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u₁ v₁} RingCat.{max u₁ v₁})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{max u₁ v₁})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{max u₁ v₁})]

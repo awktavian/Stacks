@@ -47,10 +47,6 @@ sequence of that triangle is the short exact sequence `0 → H(A) → H(B) → H
 * [Stacks Project, Tag 0FZV](https://stacks.math.columbia.edu/tag/0FZV)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -224,7 +220,8 @@ instance linear_coherentRestrictionOfBoundedCoherent :
             F.map ((boundedCoherentSingleFunctor X).map f) ≫
               (coherentRestrictionOfBoundedCoherentIso F hF).inv.app B := fun f =>
       (NatIso.naturality_2 (coherentRestrictionOfBoundedCoherentIso F hF) f).symm
-    simp only [e, Functor.map_smul, Linear.smul_comp, Linear.comp_smul]
+    rw [e, Functor.map_smul (boundedCoherentSingleFunctor X), Functor.map_smul F,
+      Functor.map_smul (boundedCoherentSingleFunctor Y), e, Linear.smul_comp, Linear.comp_smul]
 
 end Linear
 

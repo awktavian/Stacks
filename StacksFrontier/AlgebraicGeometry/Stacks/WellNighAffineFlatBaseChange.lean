@@ -61,13 +61,13 @@ theorem exists_flatBaseChange {C' : Type u} [CommRing C']
   have : IsFiniteLocallyFree G'.groupoid.source.left := G'.source_isFiniteLocallyFree
   have : IsFiniteLocallyFree G'.groupoid.target.left := G'.target_isFiniteLocallyFree
   -- the base-changed object and arrow schemes lie in the site
-  have hC' : B.Contains (Spec (.of C')) := BigFppfSite.contains_of_mono B eT.inv T.left.property
+  have hC' : B.Contains (Spec (.of C')) := BigFppfSite.contains_of_mono B eT.inv T.left.2
   have hU'c : B.Contains G'.groupoid.objects.left :=
     BigFppfSite.contains_of_mono B G'.objects_isPullback.isoPullback.hom
-      (Scheme.size_pullback_lt _ _ K.U.left.property hC')
+      (Scheme.size_pullback_lt _ _ K.U.left.2 hC')
   have hV'c : B.Contains G'.groupoid.arrows.left :=
     BigFppfSite.contains_of_mono B G'.arrows_isPullback.isoPullback.hom
-      (Scheme.size_pullback_lt _ _ K.V.left.property hC')
+      (Scheme.size_pullback_lt _ _ K.V.left.2 hC')
   let XU : Over S := Over.mk (G'.objectsProjection ≫ K.groupoidScheme.objects.hom)
   let XV : Over S := Over.mk (G'.arrowsProjection ≫ K.groupoidScheme.arrows.hom)
   let U' : BigFppfOver B S hS := Space.schemeSiteObject B hS (X := XU) hU'c
@@ -231,7 +231,7 @@ theorem flat_of_isFlat {Y' : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
       Space.presheaf_etale_of_isEtale B S hS (Space.isEtale_of_isIso B S hS (𝟙 K.moduliSpace.obj))⟩
   have h := Space.isFlat_yoneda_map_of_comp_eq B S hS a ha (V := V) (W := W) a₀
     (by
-      change yoneda.map a₀ ≫ 𝟙 _ = e.inv ≫ a.hom
+      show yoneda.map a₀ ≫ 𝟙 _ = e.inv ≫ a.hom
       rw [Category.comp_id, ha₀])
   exact (Space.holdsOnEveryEtaleChart_yoneda_map_iff B S hS Flat.isEtaleLocalOnSourceAndTarget
     a₀).1 h

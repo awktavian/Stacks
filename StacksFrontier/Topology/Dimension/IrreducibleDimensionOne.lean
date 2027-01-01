@@ -66,7 +66,7 @@ theorem denseRange_of_nontrivial_of_topologicalKrullDim_eq_one
     [IrreducibleSpace X] [IrreducibleSpace Y] [JacobsonSpace Y] [T0Space Y]
     (f : X → Y) (hf : Continuous f) (hn : (Set.range f).Nontrivial)
     (hdim : topologicalKrullDim Y = 1) : DenseRange f := by
-  change Dense (Set.range f)
+  show Dense (Set.range f)
   rw [dense_iff_closure_eq]
   by_contra h
   let Z : IrreducibleCloseds Y := ⟨closure (Set.range f), by
@@ -89,16 +89,16 @@ theorem closed_irreducible_subset_eq_of_dim_one
   obtain ⟨l, hl⟩ : ∃ l : LTSeries (IrreducibleCloseds A), l.length = 1 := by
     apply (Order.le_krullDim_iff (α := IrreducibleCloseds A) (n := 1)).mp
     rw [← topologicalKrullDim, hAdim, Nat.cast_one]
-  let e : A → B := fun x => x.val
+  let e : A → B := fun x => x.1
   let j := IrreducibleCloseds.map e continuous_subtype_val
   have hj : StrictMono j := IrreducibleCloseds.map_strictMono_of_isInducing
     (f := e) Topology.IsInducing.subtypeVal
   let q := l.map j hj
   have hqA : (q.last : Set B) ⊆ A := by
-    change closure (e '' (l.last : Set A)) ⊆ A
+    show closure (e '' (l.last : Set A)) ⊆ A
     refine closure_minimal ?_ hAclosed
     rintro b ⟨a, _, rfl⟩
-    exact a.property
+    exact a.2
   obtain ⟨b, hb⟩ := (Set.ne_univ_iff_exists_notMem A).mp hne
   have hqtop := irreducibleCloseds_lt_univ hBirr (Z := q.last)
     fun h => hb (hqA (h ▸ Set.mem_univ b))

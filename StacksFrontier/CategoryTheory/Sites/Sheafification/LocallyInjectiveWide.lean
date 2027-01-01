@@ -50,7 +50,7 @@ public theorem isLocallyInjective_toPlus_type
     rw [toPlus_eq_mk, toPlus_eq_mk, eq_mk_iff_exists] at h
     obtain ⟨W, _, _, eq⟩ := h
     exact J.superset_covering
-      (fun Y f hf ↦ congr_fun (congr_arg Subtype.val eq) ⟨Y, f, hf⟩) W.property
+      (fun Y f hf ↦ congr_fun (congr_arg Subtype.val eq) ⟨Y, f, hf⟩) W.2
 
 /-- **The sheafification map of a presheaf of sets is locally injective**, with no relation
 assumed between the coefficient universe and the site.

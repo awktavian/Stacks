@@ -132,8 +132,8 @@ theorem chowGroupRestrict_cap_smoothGysinClass_eq_zero (d e : ℕ) {q : ℤ} (hq
     (isClopenDecomposition_dimPart sX).isClopen d
   have hYec : IsClopen ((dimPart sY e : Y.Opens) : Set Y) :=
     (isClopenDecomposition_dimPart sY).isClopen e
-  have hxd : π x ∈ dimPart sX d := ((dimPartPiece sX sY f d e).ι x).property
-  have hxe : π x ∈ f ⁻¹ᵁ dimPart sY e := x.property
+  have hxd : π x ∈ dimPart sX d := ((dimPartPiece sX sY f d e).ι x).2
+  have hxe : π x ∈ f ⁻¹ᵁ dimPart sY e := x.2
   have hdw : dd w = (e : ℤ) - d := by
     obtain ⟨ξ, hξ, hξw⟩ := exists_mem_genericPoints_mk_eq w
     have hξd : ξ ∈ dimPart sX d := hsub _ hXdc hxd ξ hξw
@@ -262,7 +262,7 @@ theorem sum_partGysinTerm_eq_codimensionGysin [CompactSpace Y] (i : ℤ)
     rw [BivariantClass.capTargetHom_apply]
     exact (dimPartPieceGysinClass_capTarget_heq sX sY hf d e' _ _).symm
   · have : IsEmpty (dimPartPiece sX sY f d e').toScheme := ⟨fun x => he'
-      ((mem_nonemptyDimParts k sY).2 ⟨_, (x.property : _ ∈ f ⁻¹ᵁ dimPart sY e')⟩)⟩
+      ((mem_nonemptyDimParts k sY).2 ⟨_, (x.2 : _ ∈ f ⁻¹ᵁ dimPart sY e')⟩)⟩
     have := subsingleton_chowGroup_of_isEmpty (fieldChowSituation k)
       (dimPartPieceBase sX sY f d e') (d - i)
     exact Subsingleton.elim _ _
@@ -302,7 +302,7 @@ theorem codimensionToRationalChow_codimensionGysin [CompactSpace X] [CompactSpac
     rw [← DirectSum.lof_eq_of ℚ, rationalIncludePart_lof, includePart, LinearMap.baseChange_tmul,
       AddMonoidHom.coe_toIntLinearMap, DirectSum.lof_eq_of, lciGysinRational_of_tmul, map_sum]
     simp only [rationalChowMap_of_tmul]
-    change ∑ q ∈ S, DirectSum.of (fun j : ℤ => ℚ ⊗[ℤ] chowGroup (fieldChowSituation k)
+    show ∑ q ∈ S, DirectSum.of (fun j : ℤ => ℚ ⊗[ℤ] chowGroup (fieldChowSituation k)
         (partBase sX d) j) ((e : ℤ) - i - q)
         ((1 : ℚ) ⊗ₜ[ℤ] partGysinTerm sX sY hf d e q ((e : ℤ) - i) (b e)) = _
     rw [directSum_of_one_tmul_chowGroupDegreeEquiv]

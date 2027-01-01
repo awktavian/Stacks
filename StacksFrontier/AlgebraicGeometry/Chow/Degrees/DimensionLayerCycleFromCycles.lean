@@ -242,10 +242,10 @@ private def coproductSumIso {D : Type*} [Category D] {J K : Type*} (F : J ⊕ K 
   hom_inv_id := by
     refine Sigma.hom_ext _ _ fun s ↦ ?_
     rcases s with j | k
-    · simp only [Sigma.ι_comp_desc_assoc, Category.assoc, Category.comp_id, coprod.inl_desc,
-        Sigma.ι_comp_desc]
-    · simp only [Sigma.ι_comp_desc_assoc, Category.assoc, Category.comp_id, coprod.inr_desc,
-        Sigma.ι_comp_desc]
+    · simp only [Sigma.ι_desc_assoc, Category.assoc, Category.comp_id, coprod.inl_desc,
+        Sigma.ι_desc]
+    · simp only [Sigma.ι_desc_assoc, Category.assoc, Category.comp_id, coprod.inr_desc,
+        Sigma.ι_desc]
   inv_hom_id := by
     refine coprod.hom_ext ?_ ?_
     · rw [← Category.assoc, coprod.inl_desc]
@@ -269,7 +269,7 @@ private def coproductSubtypeIso {D : Type*} [Category D] [HasZeroMorphisms D]
   · refine Sigma.hom_ext _ _ fun j ↦ ?_
     by_cases hj : j ∈ T
     · simp [hj]
-    · simp only [Sigma.ι_comp_desc_assoc, hj, ↓reduceDIte, zero_comp, Category.comp_id]
+    · simp only [Sigma.ι_desc_assoc, hj, ↓reduceDIte, zero_comp, Category.comp_id]
       exact (h j hj).eq_of_src _ _
 
 /-! ### Coherence of a locally finite direct sum -/
@@ -291,11 +291,11 @@ private theorem isZero_restrict_of_disjoint_supp {X : Scheme.{u}} (M : X.Modules
   refine (IsZero.iff_id_eq_zero _).2 ?_
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun V ↦ ?_)
   refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
-  change s = 0
+  show s = 0
   refine TopCat.Presheaf.section_ext ⟨M.presheaf, M.isSheaf⟩ (U.ι ''ᵁ V.unop) s 0 fun x hx ↦ ?_
   have hxU : (x : X) ∈ (U : Set X) := by
     obtain ⟨y, -, rfl⟩ := hx
-    exact y.property
+    exact y.2
   have hn : (x : X) ∉ SheafOfModules.supp M := Set.disjoint_left.mp h hxU
   have hz : ∀ a : M.presheaf.stalk x, a = 0 := fun a ↦ by
     by_contra ha
@@ -507,30 +507,30 @@ namespace DimensionCoefficients
 variable (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ)
 
 /-- Two such coefficient functions are equal as soon as the underlying functions are. -/
-theorem ext {p q : DimensionCoefficients C f k} (h : p.val = q.val) : p = q :=
+theorem ext {p q : DimensionCoefficients C f k} (h : p.1 = q.1) : p = q :=
   Subtype.ext h
 
 /-- Pointwise addition of coefficient functions: the sum again has locally finite support and
 again vanishes off the points of relative dimension `k`. -/
 instance : Add (DimensionCoefficients C f k) where
   add p q :=
-    ⟨p.val + q.val, fun x ↦ by
-        obtain ⟨t, ht, hft⟩ := p.property.1 x
-        obtain ⟨s, hs, hfs⟩ := q.property.1 x
+    ⟨p.1 + q.1, fun x ↦ by
+        obtain ⟨t, ht, hft⟩ := p.2.1 x
+        obtain ⟨s, hs, hfs⟩ := q.2.1 x
         refine ⟨t ∩ s, Filter.inter_mem ht hs, (hft.union hfs).subset fun y hy ↦ ?_⟩
-        have hy2 : p.val y + q.val y ≠ 0 := hy.2
-        rcases Nat.eq_zero_or_pos (p.val y) with h | h
+        have hy2 : p.1 y + q.1 y ≠ 0 := hy.2
+        rcases Nat.eq_zero_or_pos (p.1 y) with h | h
         · exact Or.inr ⟨hy.1.2, by simp only [Function.mem_support]; omega⟩
         · exact Or.inl ⟨hy.1.1, h.ne'⟩,
       fun x hx ↦ by
-        have hx2 : p.val x + q.val x ≠ 0 := hx
-        rcases Nat.eq_zero_or_pos (p.val x) with h | h
-        · exact q.property.2 x (by omega)
-        · exact p.property.2 x h.ne'⟩
+        have hx2 : p.1 x + q.1 x ≠ 0 := hx
+        rcases Nat.eq_zero_or_pos (p.1 x) with h | h
+        · exact q.2.2 x (by omega)
+        · exact p.2.2 x h.ne'⟩
 
 /-- The underlying function of a sum of coefficient functions is the pointwise sum. -/
 @[simp]
-theorem coe_add (p q : DimensionCoefficients C f k) : (p + q).val = p.val + q.val :=
+theorem coe_add (p q : DimensionCoefficients C f k) : (p + q).1 = p.1 + q.1 :=
   rfl
 
 end DimensionCoefficients
@@ -541,18 +541,17 @@ def cycleStructureSheafDimLE (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶
     [LocallyOfFiniteType f] (k : ℤ) (p : DimensionCoefficients C f k) :
     CoherentModulesDimLE C f k :=
   letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  letI : (cycleStructureSheaf p.val).IsCoherent := isCoherent_cycleStructureSheaf p.val p.property.1
-  ⟨⟨cycleStructureSheaf p.val,
+  letI : (cycleStructureSheaf p.1).IsCoherent := isCoherent_cycleStructureSheaf p.1 p.2.1
+  ⟨⟨cycleStructureSheaf p.1,
       AlgebraicGeometry.CoherentAbelian.stacksIsCoherent_of_isCoherent inferInstance⟩,
-    schemeDeltaDimension_reducedSupport_cycleStructureSheaf_le C f k p.val p.property.1
-        p.property.2⟩
+    schemeDeltaDimension_reducedSupport_cycleStructureSheaf_le C f k p.1 p.2.1 p.2.2⟩
 
 /-- The underlying `𝒪_X`-module of the object of `Coh_{≤k}(X)` attached to a coefficient function
 is the locally finite direct sum. -/
 @[simp]
 theorem cycleStructureSheafDimLE_obj_obj (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (k : ℤ) (p : DimensionCoefficients C f k) :
-    (cycleStructureSheafDimLE C f k p).obj.obj = cycleStructureSheaf p.val :=
+    (cycleStructureSheafDimLE C f k p).obj.obj = cycleStructureSheaf p.1 :=
   rfl
 
 /-- An isomorphism exhibiting a coherent `𝒪_X`-module as the direct sum of two coherent modules
@@ -616,7 +615,7 @@ theorem cycleStructureSheafClass_add (C : ChowSituation.{u}) {X : Scheme.{u}} (f
       cycleStructureSheafClass C f k p + cycleStructureSheafClass C f k q :=
   of_eq_add_of_coprodIso C f k (cycleStructureSheafDimLE C f k p)
     (cycleStructureSheafDimLE C f k q) (cycleStructureSheafDimLE C f k (p + q))
-    (cycleStructureSheafAddIso p.val q.val)
+    (cycleStructureSheafAddIso p.1 q.1)
 
 /-! ### The homomorphism from the group of cycles -/
 
@@ -624,25 +623,25 @@ theorem cycleStructureSheafClass_add (C : ChowSituation.{u}) {X : Scheme.{u}} (f
 has locally finite support and vanishes off the points of relative dimension `k`. -/
 theorem dimensionCoefficients_of_cycle (C : ChowSituation.{u}) {X : Scheme.{u}}
     (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ) (c : CycleGroup C f k) (n : X → ℕ)
-    (hn : ∀ x : X, n x ≠ 0 → c.val x ≠ 0) :
+    (hn : ∀ x : X, n x ≠ 0 → c.1 x ≠ 0) :
     LocallyFiniteSupport n ∧
       ∀ x : X, n x ≠ 0 → relativeDimension C.dimensionFunction f x = k := by
   refine ⟨fun x ↦ ?_, fun x hx ↦
-    (mem_cyclesOfDimension_iff_forall_point C f k c.val).1 c.property x (hn x hx)⟩
-  obtain ⟨t, ht, hfin⟩ := c.val.locallyFiniteSupport x
+    (mem_cyclesOfDimension_iff_forall_point C f k c.1).1 c.2 x (hn x hx)⟩
+  obtain ⟨t, ht, hfin⟩ := c.1.locallyFiniteSupport x
   exact ⟨t, ht, hfin.subset fun y hy ↦ ⟨hy.1, hn y hy.2⟩⟩
 
 /-- The positive part of the coefficient function of a `k`-cycle. -/
 def cyclePositivePart (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (k : ℤ) (c : CycleGroup C f k) : DimensionCoefficients C f k :=
-  ⟨fun x ↦ (c.val x).toNat, dimensionCoefficients_of_cycle C f k c _ fun x hx ↦ by
+  ⟨fun x ↦ (c.1 x).toNat, dimensionCoefficients_of_cycle C f k c _ fun x hx ↦ by
     simp only [ne_eq, Int.toNat_eq_zero, not_le] at hx
     omega⟩
 
 /-- The negative part of the coefficient function of a `k`-cycle. -/
 def cycleNegativePart (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (k : ℤ) (c : CycleGroup C f k) : DimensionCoefficients C f k :=
-  ⟨fun x ↦ (-(c.val x)).toNat, dimensionCoefficients_of_cycle C f k c _ fun x hx ↦ by
+  ⟨fun x ↦ (-(c.1 x)).toNat, dimensionCoefficients_of_cycle C f k c _ fun x hx ↦ by
     simp only [ne_eq, Int.toNat_eq_zero, not_le] at hx
     omega⟩
 
@@ -655,8 +654,8 @@ theorem cyclePositivePart_add_cycleNegativePart (C : ChowSituation.{u}) {X : Sch
         cycleNegativePart C f k (c + c') := by
   refine DimensionCoefficients.ext C f k ?_
   funext x
-  change (c.val x + c'.val x).toNat + (-(c.val x)).toNat + (-(c'.val x)).toNat =
-    (c.val x).toNat + (c'.val x).toNat + (-(c.val x + c'.val x)).toNat
+  show (c.1 x + c'.1 x).toNat + (-(c.1 x)).toNat + (-(c'.1 x)).toNat =
+    (c.1 x).toNat + (c'.1 x).toNat + (-(c.1 x + c'.1 x)).toNat
   omega
 
 /-- The element `[⨁_{n_Z > 0} 𝒪_Z^{⊕n_Z}] - [⨁_{n_Z < 0} 𝒪_Z^{⊕-n_Z}]` of
@@ -752,7 +751,7 @@ private theorem dimensionLayerCycle_apply_of_relativeDimension_ne (C : ChowSitua
     {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ)
     (M : CoherentModulesDimLE C f k) {y : X}
     (hd : relativeDimension C.dimensionFunction f y ≠ k) :
-    (dimensionLayerCycle C f k M).val y = 0 :=
+    (dimensionLayerCycle C f k M).1 y = 0 :=
   have : _root_.SheafOfModules.IsCoherent M.obj.obj :=
     AlgebraicGeometry.CoherentAbelian.isCoherent_of_stacksIsCoherent M.obj.property
   cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_ne C f M.obj.obj k M.property hd
@@ -763,7 +762,7 @@ private theorem dimensionLayerCycle_apply_of_relativeDimension_eq (C : ChowSitua
     {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ)
     (M : CoherentModulesDimLE C f k) {y : X}
     (hd : relativeDimension C.dimensionFunction f y = k) :
-    (dimensionLayerCycle C f k M).val y = sheafMultiplicity M.obj.obj y :=
+    (dimensionLayerCycle C f k M).1 y = sheafMultiplicity M.obj.obj y :=
   have : _root_.SheafOfModules.IsCoherent M.obj.obj :=
     AlgebraicGeometry.CoherentAbelian.isCoherent_of_stacksIsCoherent M.obj.property
   cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_eq C f M.obj.obj k M.property hd
@@ -773,7 +772,7 @@ underlying module. -/
 private theorem dimensionLayerCycle_apply_eq_zero_of_notMem_supp (C : ChowSituation.{u})
     {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ)
     (M : CoherentModulesDimLE C f k) (y : X) (hy : y ∉ SheafOfModules.supp M.obj.obj) :
-    (dimensionLayerCycle C f k M).val y = 0 := by
+    (dimensionLayerCycle C f k M).1 y = 0 := by
   by_cases hd : relativeDimension C.dimensionFunction f y = k
   · exact (dimensionLayerCycle_apply_of_relativeDimension_eq C f k M hd).trans
       (sheafMultiplicity_eq_zero_of_notMem_supp _ hy)
@@ -889,7 +888,7 @@ attached to `y` has coefficient one at `y`. -/
 private theorem dimensionLayerCycle_integralComponentDimLE_apply_self (C : ChowSituation.{u})
     {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ) (y : X)
     (hy : relativeDimension C.dimensionFunction f y = k) :
-    (dimensionLayerCycle C f k (integralComponentDimLE C f k y hy)).val y = 1 := by
+    (dimensionLayerCycle C f k (integralComponentDimLE C f k y hy)).1 y = 1 := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have hDim := schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f y hy
   have h := cycleAssociatedToClosedSubscheme_integralComponentAt_self C f y hDim
@@ -902,7 +901,7 @@ subscheme attached to `y` has coefficient `N` at `y`. -/
 private theorem dimensionLayerCycle_singlePart_apply (C : ChowSituation.{u}) {X : Scheme.{u}}
     (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ) (y : X)
     (hy : relativeDimension C.dimensionFunction f y = k) (N : ℕ) :
-    (dimensionLayerCycle C f k (cycleStructureSheafDimLE C f k (singlePart C f k y hy N))).val y =
+    (dimensionLayerCycle C f k (cycleStructureSheafDimLE C f k (singlePart C f k y hy N))).1 y =
       (N : ℤ) := by
   induction N with
   | zero =>
@@ -912,7 +911,7 @@ private theorem dimensionLayerCycle_singlePart_apply (C : ChowSituation.{u}) {X 
     exact hx (singleCoeff_zero_apply y x)
   | succ N ih =>
     have h1 : (dimensionLayerCycle C f k
-        (cycleStructureSheafDimLE C f k (singlePart C f k y hy 1))).val y = 1 := by
+        (cycleStructureSheafDimLE C f k (singlePart C f k y hy 1))).1 y = 1 := by
       rw [dimensionLayerCycle_congr C f k _ (integralComponentDimLE C f k y hy)
         (cycleStructureSheafSingleIso y)]
       exact dimensionLayerCycle_integralComponentDimLE_apply_self C f k y hy
@@ -924,14 +923,14 @@ private theorem dimensionLayerCycle_singlePart_apply (C : ChowSituation.{u}) {X 
 private def offPart (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (k : ℤ) (p : DimensionCoefficients C f k) (y : X) :
     DimensionCoefficients C f k :=
-  ⟨fun x ↦ p.val x - singleCoeff y (p.val y) x, by
-    refine ⟨fun x ↦ ?_, fun x hx ↦ p.property.2 x ?_⟩
-    · obtain ⟨t, ht, hfin⟩ := p.property.1 x
+  ⟨fun x ↦ p.1 x - singleCoeff y (p.1 y) x, by
+    refine ⟨fun x ↦ ?_, fun x hx ↦ p.2.2 x ?_⟩
+    · obtain ⟨t, ht, hfin⟩ := p.2.1 x
       refine ⟨t, ht, hfin.subset fun z hz ↦ ⟨hz.1, ?_⟩⟩
-      have hz2 : p.val z - singleCoeff y (p.val y) z ≠ 0 := hz.2
+      have hz2 : p.1 z - singleCoeff y (p.1 y) z ≠ 0 := hz.2
       simp only [Function.mem_support]
       omega
-    · have hx2 : p.val x - singleCoeff y (p.val y) x ≠ 0 := hx
+    · have hx2 : p.1 x - singleCoeff y (p.1 y) x ≠ 0 := hx
       omega⟩
 
 /-- Removing the value of a coefficient function at `y` and adding back the prime cycle it
@@ -939,10 +938,10 @@ carries there recovers the function. -/
 private theorem offPart_add_singlePart (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (k : ℤ) (p : DimensionCoefficients C f k) (y : X)
     (hy : relativeDimension C.dimensionFunction f y = k) :
-    offPart C f k p y + singlePart C f k y hy (p.val y) = p := by
+    offPart C f k p y + singlePart C f k y hy (p.1 y) = p := by
   refine DimensionCoefficients.ext C f k ?_
   funext x
-  change p.val x - singleCoeff y (p.val y) x + singleCoeff y (p.val y) x = p.val x
+  show p.1 x - singleCoeff y (p.1 y) x + singleCoeff y (p.1 y) x = p.1 x
   by_cases hx : x = y
   · subst hx
     rw [singleCoeff_self]
@@ -957,30 +956,30 @@ no other point of relative dimension `k`, and each of them contributes one. -/
 theorem dimensionLayerCycle_cycleStructureSheafDimLE_apply (C : ChowSituation.{u})
     {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ)
     (p : DimensionCoefficients C f k) (y : X) :
-    (dimensionLayerCycle C f k (cycleStructureSheafDimLE C f k p)).val y = (p.val y : ℤ) := by
+    (dimensionLayerCycle C f k (cycleStructureSheafDimLE C f k p)).1 y = (p.1 y : ℤ) := by
   by_cases hd : relativeDimension C.dimensionFunction f y = k
   · have hoff : (dimensionLayerCycle C f k
-        (cycleStructureSheafDimLE C f k (offPart C f k p y))).val y = 0 := by
+        (cycleStructureSheafDimLE C f k (offPart C f k p y))).1 y = 0 := by
       refine dimensionLayerCycle_apply_eq_zero_of_notMem_supp C f k _ y fun hmem ↦ ?_
       obtain ⟨x, hx, hmc⟩ := exists_mem_closure_of_mem_supp_cycleStructureSheaf _ hmem
-      have hx2 : p.val x - singleCoeff y (p.val y) x ≠ 0 := hx
+      have hx2 : p.1 x - singleCoeff y (p.1 y) x ≠ 0 := hx
       have hxy : x ≠ y := by
         intro h
         subst h
         rw [singleCoeff_self] at hx2
         omega
       exact hxy (eq_of_mem_closure_of_relativeDimension_eq C f k
-        ((offPart C f k p y).property.2 x hx) hd hmc)
-    calc (dimensionLayerCycle C f k (cycleStructureSheafDimLE C f k p)).val y
+        ((offPart C f k p y).2.2 x hx) hd hmc)
+    calc (dimensionLayerCycle C f k (cycleStructureSheafDimLE C f k p)).1 y
         = (dimensionLayerCycle C f k (cycleStructureSheafDimLE C f k
-            (offPart C f k p y + singlePart C f k y hd (p.val y)))).val y := by
+            (offPart C f k p y + singlePart C f k y hd (p.1 y)))).1 y := by
           rw [offPart_add_singlePart]
-      _ = (p.val y : ℤ) := by
+      _ = (p.1 y : ℤ) := by
           rw [dimensionLayerCycle_cycleStructureSheafDimLE_add, cycleGroup_add_apply, hoff,
             dimensionLayerCycle_singlePart_apply, zero_add]
-  · have hp : p.val y = 0 := by
+  · have hp : p.1 y = 0 := by
       by_contra h
-      exact hd (p.property.2 y h)
+      exact hd (p.2.2 y h)
     rw [hp, Nat.cast_zero]
     exact dimensionLayerCycle_apply_of_relativeDimension_ne C f k _ hd
 
@@ -997,13 +996,13 @@ theorem dimensionLayerCycleHom_comp_cycleDimensionLayerHom (C : ChowSituation.{u
   rw [AddMonoidHom.comp_apply, cycleDimensionLayerHom_apply, map_sub, dimensionLayerCycleHom_of,
     dimensionLayerCycleHom_of, AddMonoidHom.id_apply]
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-  change (dimensionLayerCycle C f k
-      (cycleStructureSheafDimLE C f k (cyclePositivePart C f k c))).val y -
+  show (dimensionLayerCycle C f k
+      (cycleStructureSheafDimLE C f k (cyclePositivePart C f k c))).1 y -
     (dimensionLayerCycle C f k
-      (cycleStructureSheafDimLE C f k (cycleNegativePart C f k c))).val y = c.val y
+      (cycleStructureSheafDimLE C f k (cycleNegativePart C f k c))).1 y = c.1 y
   rw [dimensionLayerCycle_cycleStructureSheafDimLE_apply,
     dimensionLayerCycle_cycleStructureSheafDimLE_apply]
-  change ((c.val y).toNat : ℤ) - ((-(c.val y)).toNat : ℤ) = c.val y
+  show ((c.1 y).toNat : ℤ) - ((-(c.1 y)).toNat : ℤ) = c.1 y
   omega
 
 /-- **Stacks 02S9.** The cycle class of the element of `K₀(Coh_{≤k}(X)/Coh_{≤k-1}(X))` attached
@@ -1049,7 +1048,7 @@ relative dimension `k` the coefficient is the length of the stalk there, and at 
 it vanishes. -/
 theorem dimensionLayerCycle_nonneg (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (k : ℤ) (F : CoherentModulesDimLE C f k) (y : X) :
-    0 ≤ (dimensionLayerCycle C f k F).val y := by
+    0 ≤ (dimensionLayerCycle C f k F).1 y := by
   by_cases hd : relativeDimension C.dimensionFunction f y = k
   · rw [dimensionLayerCycle_apply_of_relativeDimension_eq C f k F hd]
     simp [sheafMultiplicity]
@@ -1069,23 +1068,23 @@ cycle. -/
 @[simp]
 theorem coe_multiplicityCoefficients (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (k : ℤ) (F : CoherentModulesDimLE C f k) (x : X) :
-    ((multiplicityCoefficients C f k F).val x : ℤ) = (dimensionLayerCycle C f k F).val x :=
+    ((multiplicityCoefficients C f k F).1 x : ℤ) = (dimensionLayerCycle C f k F).1 x :=
   Int.toNat_of_nonneg (dimensionLayerCycle_nonneg C f k F x)
 
 /-- The negative part of the cycle of a coherent `𝒪_X`-module vanishes, its coefficients being
 lengths of stalks. -/
 theorem cycleNegativePart_dimensionLayerCycle (C : ChowSituation.{u}) {X : Scheme.{u}}
     (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ) (F : CoherentModulesDimLE C f k) :
-    (cycleNegativePart C f k (dimensionLayerCycle C f k F)).val = 0 := by
+    (cycleNegativePart C f k (dimensionLayerCycle C f k F)).1 = 0 := by
   funext x
   have h := dimensionLayerCycle_nonneg C f k F x
-  change (-(dimensionLayerCycle C f k F).val x).toNat = 0
+  show (-(dimensionLayerCycle C f k F).1 x).toNat = 0
   omega
 
 /-- A coefficient function which vanishes identically contributes the zero class: it is the sum
 of two copies of itself, and the class is additive in the coefficient function. -/
 theorem cycleStructureSheafClass_eq_zero (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
-    [LocallyOfFiniteType f] (k : ℤ) (p : DimensionCoefficients C f k) (hp : p.val = 0) :
+    [LocallyOfFiniteType f] (k : ℤ) (p : DimensionCoefficients C f k) (hp : p.1 = 0) :
     cycleStructureSheafClass C f k p = 0 := by
   have hpp : p + p = p :=
     DimensionCoefficients.ext C f k (by rw [DimensionCoefficients.coe_add, hp, add_zero])
@@ -1120,8 +1119,8 @@ theorem multiplicityCoefficients_cycleStructureSheafDimLE (C : ChowSituation.{u}
     multiplicityCoefficients C f k (cycleStructureSheafDimLE C f k p) = p := by
   refine DimensionCoefficients.ext C f k ?_
   funext x
-  have h : ((multiplicityCoefficients C f k (cycleStructureSheafDimLE C f k p)).val x : ℤ) =
-      (p.val x : ℤ) := by
+  have h : ((multiplicityCoefficients C f k (cycleStructureSheafDimLE C f k p)).1 x : ℤ) =
+      (p.1 x : ℤ) := by
     rw [coe_multiplicityCoefficients, dimensionLayerCycle_cycleStructureSheafDimLE_apply]
   exact Nat.cast_injective h
 

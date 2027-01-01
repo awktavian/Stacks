@@ -59,7 +59,9 @@ namespace Stacks.ProjectiveFromSections
 
 attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
   AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.pullback
-  AlgebraicGeometry.Scheme.Modules.pushforward SheafOfModules.unit PresheafOfModules.unit
+  AlgebraicGeometry.Scheme.Modules.pushforward
+  CategoryTheory.Subfunctor.toFunctor TopCat.Sheaf CategoryTheory.sheafCompose
+  SheafOfModules.unit PresheafOfModules.unit
 
 /-! ### Invertibility and rank one -/
 
@@ -288,7 +290,7 @@ private theorem pullbackGlobalSections_apply {X Y : Scheme.{u}} (h : Y ⟶ X) (M
     AlgebraicGeometry.pullbackGlobalSections h M s =
       ((Scheme.Modules.pullbackPushforwardAdjunction h).unit.app M).val.app
         (op (⊤ : X.Opens)) s := by
-  change ((Scheme.Modules.pullback h).obj M).presheaf.map (𝟙 (op (⊤ : Y.Opens)))
+  show ((Scheme.Modules.pullback h).obj M).presheaf.map (𝟙 (op (⊤ : Y.Opens)))
       (((Scheme.Modules.pullbackPushforwardAdjunction h).unit.app M).val.app
         (op (⊤ : X.Opens)) s) = _
   exact Functor.map_id_apply _ _ _
@@ -321,7 +323,7 @@ theorem freeHomEquiv_pullbackFreeIso_inv {X Y : Scheme.{u}} (h : Y ⟶ X) (M : X
               (AlgebraicGeometry.Grassmannian.pullbackFreeIso h N).inv ≫
                 (Scheme.Modules.pullback h).map q)).val.app (op (⊤ : X.Opens))
         (1 : X.ringCatSheaf.obj.obj (op ⊤)) := by
-    change _ = ((Scheme.Modules.pushforward h).map
+    show _ = ((Scheme.Modules.pushforward h).map
         (SheafOfModules.ιFree i ≫
           (AlgebraicGeometry.Grassmannian.pullbackFreeIso h N).inv ≫
             (Scheme.Modules.pullback h).map q)).val.app (op (⊤ : X.Opens))

@@ -128,7 +128,7 @@ second copy. -/
 private lemma mem_range_sec_or (z : (opens Y V W).toScheme) :
     z ∈ Set.range (sec Y V W) ∨
       ∃ w ∈ W, (doubleSectionCover Y V).chart true w = (opens Y V W).ι z := by
-  rcases Opens.mem_sup.1 z.property with h0 | h1
+  rcases Opens.mem_sup.1 z.2 with h0 | h1
   · exact Or.inl ((mem_range_sec_iff Y V W z).2 (Scheme.Hom.mem_opensRange.1 h0))
   · rw [← SetLike.mem_coe, Scheme.Hom.coe_image] at h1
     obtain ⟨w, hw, hwz⟩ := h1
@@ -181,7 +181,7 @@ public lemma proj_image_compl_range_sec :
     refine ⟨z, fun hz => hyV ?_, ?_⟩
     · obtain ⟨y', hy'⟩ := (mem_range_sec_iff Y V W z).1 hz
       exact mem_of_chart_true_eq_chart_false Y V hy'.symm
-    · change (doubleSectionCover Y V).proj ((doubleSectionCover Y V).chart true y) = y
+    · show (doubleSectionCover Y V).proj ((doubleSectionCover Y V).chart true y) = y
       rw [← Scheme.Hom.comp_apply, (doubleSectionCover Y V).chart_comp_proj]
       rfl
 
@@ -269,8 +269,8 @@ public noncomputable def planeBasicOpenY : (Spec (.of (MvPolynomial (Fin 2) k)))
 /-- `D(xy)` is dense in the affine plane. -/
 public theorem dense_planeBasicOpenXY :
     Dense (planeBasicOpenXY k : Set (Spec (.of (MvPolynomial (Fin 2) k)))) := by
-  refine (planeBasicOpenXY k).is_open'.dense ⟨⟨⊥, Ideal.isPrime_bot⟩, ?_⟩
-  change MvPolynomial.X 0 * MvPolynomial.X 1 ∉ (⊥ : Ideal (MvPolynomial (Fin 2) k))
+  refine (planeBasicOpenXY k).2.dense ⟨⟨⊥, Ideal.isPrime_bot⟩, ?_⟩
+  show MvPolynomial.X 0 * MvPolynomial.X 1 ∉ (⊥ : Ideal (MvPolynomial (Fin 2) k))
   rw [Ideal.mem_bot]
   exact mul_ne_zero (MvPolynomial.X_ne_zero 0) (MvPolynomial.X_ne_zero 1)
 
@@ -291,19 +291,19 @@ public theorem not_isClosed_planeBasicOpenY_sdiff :
   let m : PrimeSpectrum (↑(CommRingCat.of (MvPolynomial (Fin 2) k))) :=
     ⟨RingHom.ker ε, RingHom.ker_isPrime ε⟩
   have hpY : p ∈ (planeBasicOpenY k : Set (Spec (.of (MvPolynomial (Fin 2) k)))) := by
-    change MvPolynomial.X 1 ∉ RingHom.ker φ
+    show MvPolynomial.X 1 ∉ RingHom.ker φ
     simp [φ]
   have hpXY : p ∉ (planeBasicOpenXY k : Set (Spec (.of (MvPolynomial (Fin 2) k)))) := by
-    change ¬ (MvPolynomial.X 0 * MvPolynomial.X 1 ∉ RingHom.ker φ)
+    show ¬ (MvPolynomial.X 0 * MvPolynomial.X 1 ∉ RingHom.ker φ)
     simp [φ]
   have hmY : m ∉ (planeBasicOpenY k : Set (Spec (.of (MvPolynomial (Fin 2) k)))) := by
-    change ¬ (MvPolynomial.X 1 ∉ RingHom.ker ε)
+    show ¬ (MvPolynomial.X 1 ∉ RingHom.ker ε)
     simp [ε]
   have hpm : m ∈ closure ({p} : Set (Spec (.of (MvPolynomial (Fin 2) k)))) := by
-    change m ∈ closure ({p} : Set (PrimeSpectrum (↑(CommRingCat.of (MvPolynomial (Fin 2) k)))))
+    show m ∈ closure ({p} : Set (PrimeSpectrum (↑(CommRingCat.of (MvPolynomial (Fin 2) k)))))
     rw [← PrimeSpectrum.le_iff_mem_closure]
     intro q hq
-    change ε q = 0
+    show ε q = 0
     rw [← hcomp, RingHom.comp_apply, RingHom.mem_ker.1 hq, map_zero]
   intro hcl
   have hp : p ∈ (planeBasicOpenY k : Set (Spec (.of (MvPolynomial (Fin 2) k)))) \

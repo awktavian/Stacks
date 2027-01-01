@@ -101,7 +101,7 @@ theorem hasSectionsPresentation_cokernel_of_data {X₁ X₂ X₃ : SheafOfModule
           ∑ i, (∑ j, b j * R.obj.map (k ≫ g ≫ hV).op (c j i)) •
             X₂.val.restrictₛₗ (k ≫ g ≫ hV).op (s₂ i) := by
         rw [← restrict_restrict g k]
-        change X₂.val.restrictₛₗ k.op (X₂.val.map g.op _) = _
+        show X₂.val.restrictₛₗ k.op (X₂.val.map g.op _) = _
         rw [← hy, ← hom_app_restrictₛₗ φ.val k y, ← hb, hom_app_sum_smul φ.val (op B')]
         have hj : ∀ j, Hom.app φ.val (op B') (X₁.val.restrictₛₗ (k ≫ g ≫ hV).op (s₁ j)) =
             ∑ i, R.obj.map (k ≫ g ≫ hV).op (c j i) •
@@ -138,9 +138,9 @@ theorem isFinitePresentationOnSite_cokernel_of_isColimit {X₁ X₂ X₃ : Sheaf
     X₃.IsFinitePresentationOnSite := by
   constructor
   intro U
-  refine ⟨{ V : Over U // HasSectionsPresentation J X₃ V.left }, fun i => i.val.left,
-    fun i => i.val.hom, ?_,
-    fun i => hasFiniteGlobalPresentation_over_of_hasSectionsPresentation i.property⟩
+  refine ⟨{ V : Over U // HasSectionsPresentation J X₃ V.left }, fun i => i.1.left,
+    fun i => i.1.hom, ?_,
+    fun i => hasFiniteGlobalPresentation_over_of_hasSectionsPresentation i.2⟩
   obtain ⟨I₁, V₁, f₁, hc₁, hpr₁⟩ := h₁.locally_hasFiniteGlobalPresentation U
   obtain ⟨I₂, V₂, f₂, hc₂, hpr₂⟩ := h₂.locally_hasFiniteGlobalPresentation U
   refine J.transitive (J.intersection_covering hc₁ hc₂) _ fun Y g hg => ?_

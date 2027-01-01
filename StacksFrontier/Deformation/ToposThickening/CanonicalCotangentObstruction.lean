@@ -48,9 +48,9 @@ universe t u v' u' w'
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 
-variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -130,16 +130,16 @@ def solutionNaiveClass (P : S.CompatibleFirstOrderThickening) :
     S.squareZeroProblem.f.naiveCotangentExt S.squareZeroProblem.G 1 :=
   CompatibleFirstOrderThickening.pairObstruction
     (S.squareZeroProblem.trivialSolution S.isIso_squareZeroProblem_baseReduction)
-    (S.solutionEquivSquareZero P).val
+    (S.solutionEquivSquareZero P).1
 
 /-- The class of a solution restricts to the prescribed map `c` on the base ideal. -/
 theorem idealRestrictionOfExt_solutionNaiveClass (P : S.CompatibleFirstOrderThickening)
     (U : X.Cᵒᵖ) (a : S.I.val.obj U) :
     CompatibleFirstOrderThickening.idealRestrictionOfExt (S := S) (S.solutionNaiveClass P) U a =
       (show S.G.val.obj U from S.c.val.app U a) := by
-  let Q := (S.solutionEquivSquareZero P).val
+  let Q := (S.solutionEquivSquareZero P).1
   have hQ : S.idealObstruction Q = 0 := (S.isCompatibleWithIdeal_iff_idealObstruction_eq_zero
-    Q).1 (S.solutionEquivSquareZero P).property
+    Q).1 (S.solutionEquivSquareZero P).2
   obtain ⟨e⟩ := CompatibleFirstOrderThickening.isomorphic_twist_trivialSolution (S := S) Q
   have h := (congrFun (congrFun (S.idealObstruction_of_iso e) U) a).trans
     (congrFun (congrFun hQ U) a)

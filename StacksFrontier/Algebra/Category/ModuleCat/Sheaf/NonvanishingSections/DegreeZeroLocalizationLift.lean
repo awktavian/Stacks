@@ -26,6 +26,11 @@ of an invertible sheaf.
 
 namespace Stacks.SheafOfModules
 
+attribute [local implicit_reducible] _root_.SheafOfModules.forget PresheafOfModules.restrictScalars
+  TopCat.Presheaf.IsSheaf TopCat.Sheaf AlgebraicGeometry.SheafedSpace.sheaf
+
+attribute [local instance_reducible] TensorSheafification.structureSheaf
+
 open CategoryTheory Limits Opposite AlgebraicGeometry TopologicalSpace DirectSum
 open scoped _root_.Stacks.SheafOfModules.TensorProduct
 
@@ -199,10 +204,10 @@ theorem degreeZeroLocalizationLift_smul
       GradedModuleDegreeZeroLocalization A B f) : LocalizedModule.Away f M) =
       LocalizedModule.mk (S := Submonoid.powers f) (r • x)
         ⟨f ^ (m + n), by exact ⟨m + n, rfl⟩⟩ := by
-    change HomogeneousLocalization.val (HomogeneousLocalization.Away.mk A hf m r hr) •
+    show HomogeneousLocalization.val (HomogeneousLocalization.Away.mk A hf m r hr) •
       (z : LocalizedModule.Away f M) = _
     rw [hz, val_mk_smul_mk_pow A hf hr]
-  change fractionValue A B hf e _ = _ • fractionValue A B hf e z
+  show fractionValue A B hf e _ = _ • fractionValue A B hf e z
   rw [fractionValue_eq A B hf e he _ (m + n) (r • x) hrx haz,
     fractionValue_eq A B hf e he z n x hx hz]
   exact hφ m n r x hr hx

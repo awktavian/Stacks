@@ -89,9 +89,9 @@ subspace being a monomorphism. -/
 theorem denseOpenLift_unique (hm : FactorsThroughDenseOpens B S hS hX W m)
     {U : Subfunctor X} (hU : IsDenseOpenSubspace B S hS hX U)
     (j : yoneda.obj W ⟶ U.toFunctor) (hj : j ≫ U.ι = m) :
-    j = (denseOpenLift B S hS hX hm hU).val := by
+    j = (denseOpenLift B S hS hX hm hU).1 := by
   have : Mono U.ι := mono_of_isOpenImmersion B S hS U.ι hU.1.2
-  exact (cancel_mono U.ι).1 (hj.trans (denseOpenLift B S hS hX hm hU).property.symm)
+  exact (cancel_mono U.ι).1 (hj.trans (denseOpenLift B S hS hX hm hU).2.symm)
 
 /-! ### The value of a representative -/
 
@@ -102,7 +102,7 @@ noncomputable def evalSitePartial (hm : FactorsThroughDenseOpens B S hS hX W m)
     (f : PartialMap B S hS hX (affineLineFunctor B S hS)) :
     Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) :=
   affineLineCoordinate B S hS (Opposite.op W)
-    (yonedaEquiv ((denseOpenLift B S hS hX hm f.dense_open_domain).val ≫ f.hom))
+    (yonedaEquiv ((denseOpenLift B S hS hX hm f.dense_open_domain).1 ≫ f.hom))
 
 /-- The value on the chart is computed by any factorization of `m` through the domain of the
 representative. -/
@@ -120,12 +120,12 @@ theorem evalSitePartial_congr (hm : FactorsThroughDenseOpens B S hS hX W m)
     (h : PartialMap.Equivalent B S hS f g) :
     evalSitePartial B S hS hX hm f = evalSitePartial B S hS hX hm g := by
   obtain ⟨V, hV, hVf, hVg, hcomp⟩ := h
-  have hjV := (denseOpenLift B S hS hX hm hV).property
+  have hjV := (denseOpenLift B S hS hX hm hV).2
   rw [evalSitePartial_eq B S hS hX hm f
-      ((denseOpenLift B S hS hX hm hV).val ≫ Subfunctor.homOfLe hVf)
+      ((denseOpenLift B S hS hX hm hV).1 ≫ Subfunctor.homOfLe hVf)
       (by rw [Category.assoc, Subfunctor.homOfLe_ι]; exact hjV),
     evalSitePartial_eq B S hS hX hm g
-      ((denseOpenLift B S hS hX hm hV).val ≫ Subfunctor.homOfLe hVg)
+      ((denseOpenLift B S hS hX hm hV).1 ≫ Subfunctor.homOfLe hVg)
       (by rw [Category.assoc, Subfunctor.homOfLe_ι]; exact hjV),
     Category.assoc, Category.assoc, hcomp]
 
@@ -210,10 +210,9 @@ private theorem evalSitePartial_app (hm : FactorsThroughDenseOpens B S hS hX W m
     evalSitePartial B S hS hX hm
         (⟨V, hV, ν⟩ : PartialMap B S hS hX (affineLineFunctor B S hS)) =
       affineLineCoordinate B S hS (Opposite.op W)
-        (ν.app (Opposite.op W) (yonedaEquiv (denseOpenLift B S hS hX hm hV).val)) := by
+        (ν.app (Opposite.op W) (yonedaEquiv (denseOpenLift B S hS hX hm hV).1)) := by
   rw [evalSitePartial_eq B S hS hX hm (⟨V, hV, ν⟩ : PartialMap B S hS hX _)
-      (denseOpenLift B S hS hX hm hV).val (denseOpenLift B S hS hX hm hV).property,
-          yonedaEquiv_comp]
+      (denseOpenLift B S hS hX hm hV).1 (denseOpenLift B S hS hX hm hV).2, yonedaEquiv_comp]
 
 /-- Two rational functions are represented by dense-open representatives with a common domain. -/
 private theorem exists_common_rep (x y : rationalFunctions B S hS hX) :

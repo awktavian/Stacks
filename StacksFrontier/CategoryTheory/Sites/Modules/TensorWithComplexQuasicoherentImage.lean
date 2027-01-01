@@ -147,9 +147,6 @@ over itself, which is how the endomorphism algebra enters Tag 09LX. The two are 
   properties of quasi-coherence that are assumed.
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
-attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

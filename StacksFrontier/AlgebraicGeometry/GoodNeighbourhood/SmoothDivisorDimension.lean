@@ -154,7 +154,7 @@ theorem smoothOfRelativeDimension_zeroScheme {k : Type u} [Field k] {G : Scheme.
     have hy : j y = Z.subschemeι w := rfl
     have hysupp : y ∈ ((Z.comap j).support : Set V.toScheme) := by
       rw [Scheme.IdealSheafData.support_comap]
-      change j y ∈ (Z.support : Set G)
+      show j y ∈ (Z.support : Set G)
       rw [hy, ← Scheme.IdealSheafData.range_subschemeι]
       exact ⟨w, rfl⟩
     rw [← Scheme.IdealSheafData.range_subschemeι] at hysupp
@@ -162,7 +162,7 @@ theorem smoothOfRelativeDimension_zeroScheme {k : Type u} [Field k] {G : Scheme.
     exact ⟨w', Z.subschemeι.isClosedEmbedding.injective (by rw [hcomp, hw', hy])⟩
   have hrangeO : Set.range e.base ⊆ (O : Set Z.subscheme) := by
     rintro _ ⟨q, rfl⟩
-    exact (hmem _).1 (by rw [Set.mem_preimage, hcomp]; exact ((Z.comap j).subschemeι q).property)
+    exact (hmem _).1 (by rw [Set.mem_preimage, hcomp]; exact ((Z.comap j).subschemeι q).2)
   -- `Z(t) ∩ N` is irreducible
   have hOirr : IsPreirreducible (O : Set Z.subscheme) :=
     @IsPreirreducible.of_subtype _ _ _ (inferInstanceAs (PreirreducibleSpace O.toScheme))

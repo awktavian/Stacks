@@ -81,6 +81,8 @@ namespace Stacks.AlgebraicGeometry.ProjSheafFunctoriality
 universe u w t t'
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S M N : Type u} {σ : Type w} {τ : Type t} {υ : Type t'}
   [CommRing S] [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
@@ -127,7 +129,7 @@ theorem tensorLocalizationEquiv_mk (P : Submonoid S)
     simp
   have hnum : e (LocalizedModule.mk m 1 ⊗ₜ[S] LocalizedModule.mk n 1) =
       LocalizedModule.mk (m ⊗ₜ[S] n) 1 := by
-    change IsLocalizedModule.linearEquiv P
+    show IsLocalizedModule.linearEquiv P
       (TensorProduct.map (LocalizedModule.mkLinearMap P M)
         (LocalizedModule.mkLinearMap P N))
       (LocalizedModule.mkLinearMap P (M ⊗[S] N))
@@ -223,22 +225,15 @@ def tensorGradingPairBilin : M →+ N →+
     (⨁ k : ℤ, tensorGrading (S := S) 𝒨 𝒩 k) where
   toFun m := {
     toFun := tensorGradingPairValue (S := S) 𝒨 𝒩 m
-    map_zero' := by
-      simp only [tensorGradingPairValue, LinearEquiv.map_zero, TensorProduct.tmul_zero,
-        AddMonoidHom.map_zero]
+    map_zero' := by simp [tensorGradingPairValue]
     map_add' := by
       intro n n'
-      simp only [tensorGradingPairValue, LinearEquiv.map_add, TensorProduct.tmul_add,
-        AddMonoidHom.map_add] }
-  map_zero' := by
-    ext n
-    simp only [tensorGradingPairValue, LinearEquiv.map_zero, TensorProduct.zero_tmul,
-      AddMonoidHom.map_zero, AddMonoidHom.coe_mk, ZeroHom.coe_mk, AddMonoidHom.zero_apply]
+      simp [tensorGradingPairValue, TensorProduct.tmul_add] }
+  map_zero' := by ext n; simp [tensorGradingPairValue]
   map_add' := by
     intro m m'
     ext n
-    simp only [tensorGradingPairValue, LinearEquiv.map_add, TensorProduct.add_tmul,
-      AddMonoidHom.map_add, AddMonoidHom.coe_mk, ZeroHom.coe_mk, AddMonoidHom.add_apply]
+    simp [tensorGradingPairValue, TensorProduct.add_tmul]
 
 /-- On a pure tensor of homogeneous elements the candidate decomposition is concentrated in
 the degree given by the sum. -/
@@ -257,15 +252,15 @@ theorem tensorGradingPairValue_homogeneous (i j : ℤ) (m : 𝒨 i) (n : 𝒩 j)
       DirectSum.of (fun j : ℤ => 𝒩 j) j n :=
     DirectSum.decompose_coe 𝒩 n
   rw [hm, hn]
-  change tensorGradingPairCollapse (S := S) 𝒨 𝒩
+  show tensorGradingPairCollapse (S := S) 𝒨 𝒩
     (TensorProduct.directSum ℤ ℤ (fun i => 𝒨 i) (fun j => 𝒩 j)
       (DirectSum.lof ℤ ℤ (fun i => 𝒨 i) i m ⊗ₜ[ℤ]
         DirectSum.lof ℤ ℤ (fun j => 𝒩 j) j n)) = _
   rw [TensorProduct.directSum_lof_tmul_lof]
-  change tensorGradingPairCollapse (S := S) 𝒨 𝒩
+  show tensorGradingPairCollapse (S := S) 𝒨 𝒩
     (DirectSum.of (fun p : ℤ × ℤ => (𝒨 p.1) ⊗[ℤ] (𝒩 p.2)) (i, j) (m ⊗ₜ[ℤ] n)) = _
   simp only [tensorGradingPairCollapse, DirectSum.toAddMonoid_of, AddMonoidHom.comp_apply]
-  change (DirectSum.of (fun k : ℤ => tensorGrading (S := S) 𝒨 𝒩 k) (i + j))
+  show (DirectSum.of (fun k : ℤ => tensorGrading (S := S) 𝒨 𝒩 k) (i + j))
       (tensorGradingPairMap 𝒨 𝒩 i j (m ⊗ₜ[ℤ] n)) = _
   rw [tensorGradingPairMap, TensorProduct.liftAddHom_tmul]
   rfl
@@ -294,7 +289,7 @@ theorem tensorGradingPairValue_balanced_homogeneous
     intro z
     rw [hdeg]
   apply (Subtype.heq_iff_coe_eq hp).2
-  change ((s : S) • (m : M)) ⊗ₜ[S] (n : N) = (m : M) ⊗ₜ[S] ((s : S) • (n : N))
+  show ((s : S) • (m : M)) ⊗ₜ[S] (n : N) = (m : M) ⊗ₜ[S] ((s : S) • (n : N))
   rw [TensorProduct.smul_tmul]
 
 /-- The candidate decomposition is `S`-balanced. -/
@@ -327,7 +322,7 @@ theorem tensorGradingPairValue_balanced (𝒮 : ℕ → σ) [GradedRing 𝒮]
 theorem tensorGradingPairValue_coe (m : M) (n : N) :
     DirectSum.coeAddMonoidHom (tensorGrading (S := S) 𝒨 𝒩)
         (tensorGradingPairValue (S := S) 𝒨 𝒩 m n) = m ⊗ₜ[S] n := by
-  change DirectSum.coeAddMonoidHom (tensorGrading (S := S) 𝒨 𝒩)
+  show DirectSum.coeAddMonoidHom (tensorGrading (S := S) 𝒨 𝒩)
       (tensorGradingPairBilin (S := S) 𝒨 𝒩 m n) = _
   induction m using DirectSum.Decomposition.inductionOn (ℳ := 𝒨) with
   | zero => simp
@@ -335,7 +330,7 @@ theorem tensorGradingPairValue_coe (m : M) (n : N) :
     induction n using DirectSum.Decomposition.inductionOn (ℳ := 𝒩) with
     | zero => simp
     | homogeneous n =>
-      change DirectSum.coeAddMonoidHom (tensorGrading (S := S) 𝒨 𝒩)
+      show DirectSum.coeAddMonoidHom (tensorGrading (S := S) 𝒨 𝒩)
         (tensorGradingPairValue (S := S) 𝒨 𝒩 (m : M) (n : N)) = _
       rw [tensorGradingPairValue_homogeneous (S := S) 𝒨 𝒩 _ _ m n]
       simp
@@ -371,7 +366,7 @@ theorem tensorGradingDecomposeAddHom_of_mem (𝒮' : ℕ → σ) [GradedRing �
     obtain ⟨i, j, hij, m, hm, n, hn, rfl⟩ := hz
     subst k
     rw [tensorGradingDecomposeAddHom_tmul (S := S) 𝒨 𝒩 𝒮' m n]
-    change tensorGradingPairValue (S := S) 𝒨 𝒩 m n = _
+    show tensorGradingPairValue (S := S) 𝒨 𝒩 m n = _
     rw [tensorGradingPairValue_homogeneous (S := S) 𝒨 𝒩 i j ⟨m, hm⟩ ⟨n, hn⟩]
   | zero =>
     have hz : (⟨0, (tensorGrading (S := S) 𝒨 𝒩 k).zero_mem⟩ :
@@ -409,7 +404,8 @@ def tensorGrading_decomposition
   let d := tensorGradingDecomposeAddHom (S := S) 𝒨 𝒩 𝒮
   refine DirectSum.Decomposition.ofAddHom _ d ?_ ?_
   · refine AddMonoidHom.ext fun z ↦ ?_
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp [d]
     | add x y hx hy =>
       have hx' : DirectSum.coeAddMonoidHom (tensorGrading (S := S) 𝒨 𝒩) (d x) = x := by
         simpa only [AddMonoidHom.comp_apply, AddMonoidHom.id_apply] using hx
@@ -460,30 +456,30 @@ def tensorModuleSectionsPair
     (letI := tensorGrading_gradedSMul (S := S) 𝒮 𝒨 𝒩
      ProjectiveSpectrum.Proj.moduleSections 𝒮 (tensorGrading (S := S) 𝒨 𝒩) U) := by
   refine ⟨fun x => tensorLocalizationEquivOverLocalization
-      (S := S) (M := M) (N := N) x.val.asHomogeneousIdeal.toIdeal.primeCompl
-      (a.val x ⊗ₜ[S] b.val x), ?_⟩
+      (S := S) (M := M) (N := N) x.1.asHomogeneousIdeal.toIdeal.primeCompl
+      (a.1 x ⊗ₜ[S] b.1 x), ?_⟩
   intro x
-  obtain ⟨V, hxV, iV, n, m, s, hm, hs, hn, ha⟩ := a.property x
-  obtain ⟨W, hxW, iW, k, l, t, hl, ht, hp, hb⟩ := b.property x
+  obtain ⟨V, hxV, iV, n, m, s, hm, hs, hn, ha⟩ := a.2 x
+  obtain ⟨W, hxW, iW, k, l, t, hl, ht, hp, hb⟩ := b.2 x
   refine ⟨V ⊓ W, ⟨hxV, hxW⟩, Opens.infLELeft _ _ ≫ iV, n + k,
     m ⊗ₜ[S] l, s * t, ?_, SetLike.mul_mem_graded hs ht,
-    fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem
-      (hn ⟨y.val, y.property.1⟩) (hp ⟨y.val, y.property.2⟩), ?_⟩
+    fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem
+      (hn ⟨y.1, y.2.1⟩) (hp ⟨y.1, y.2.2⟩), ?_⟩
   · apply AddSubgroup.subset_closure
     refine ⟨(n : ℤ), (k : ℤ), ?_, m, hm, l, hl, rfl⟩
     simp
   · intro y
     change tensorLocalizationEquivOverLocalization
         (S := S) (M := M) (N := N)
-        y.val.asHomogeneousIdeal.toIdeal.primeCompl
-        (a.val (iV ⟨y.val, y.property.1⟩) ⊗ₜ[S] b.val (iW ⟨y.val, y.property.2⟩)) = _
-    have h1 := ha ⟨y.val, y.property.1⟩
-    have h2 := hb ⟨y.val, y.property.2⟩
-    change a.val (iV ⟨y.val, y.property.1⟩) = _ at h1
-    change b.val (iW ⟨y.val, y.property.2⟩) = _ at h2
+        y.1.asHomogeneousIdeal.toIdeal.primeCompl
+        (a.1 (iV ⟨y.1, y.2.1⟩) ⊗ₜ[S] b.1 (iW ⟨y.1, y.2.2⟩)) = _
+    have h1 := ha ⟨y.1, y.2.1⟩
+    have h2 := hb ⟨y.1, y.2.2⟩
+    change a.1 (iV ⟨y.1, y.2.1⟩) = _ at h1
+    change b.1 (iW ⟨y.1, y.2.2⟩) = _ at h2
     rw [h1, h2]
     exact tensorLocalizationEquivOverLocalization_mk
-      (S := S) (M := M) (N := N) _ m ⟨s, hn ⟨y.val, y.property.1⟩⟩ l ⟨t, hp ⟨y.val, y.property.2⟩⟩
+      (S := S) (M := M) (N := N) _ m ⟨s, hn ⟨y.1, y.2.1⟩⟩ l ⟨t, hp ⟨y.1, y.2.2⟩⟩
 
 /-- The pointwise tensor of sections, as a bilinear map over the structure sheaf. -/
 def tensorModuleSectionsBilinear (U : Opens (ProjectiveSpectrum.top 𝒮)) :
@@ -502,12 +498,12 @@ def tensorModuleSectionsBilinear (U : Opens (ProjectiveSpectrum.top 𝒮)) :
       apply Subtype.ext
       funext x
       change tensorLocalizationEquivOverLocalization
-          (S := S) (M := M) (N := N) x.val.asHomogeneousIdeal.toIdeal.primeCompl
-          ((HomogeneousLocalization.val (r.val x) • a.val x) ⊗ₜ[S] b.val x) =
-        HomogeneousLocalization.val (r.val x) •
+          (S := S) (M := M) (N := N) x.1.asHomogeneousIdeal.toIdeal.primeCompl
+          ((HomogeneousLocalization.val (r.1 x) • a.1 x) ⊗ₜ[S] b.1 x) =
+        HomogeneousLocalization.val (r.1 x) •
           tensorLocalizationEquivOverLocalization
-            (S := S) (M := M) (N := N) x.val.asHomogeneousIdeal.toIdeal.primeCompl
-            (a.val x ⊗ₜ[S] b.val x)
+            (S := S) (M := M) (N := N) x.1.asHomogeneousIdeal.toIdeal.primeCompl
+            (a.1 x ⊗ₜ[S] b.1 x)
       rw [TensorProduct.smul_tmul, TensorProduct.tmul_smul, map_smul])
     (by intro a b b'; apply Subtype.ext; funext x; simp [tensorModuleSectionsPair,
       TensorProduct.tmul_add])
@@ -516,12 +512,12 @@ def tensorModuleSectionsBilinear (U : Opens (ProjectiveSpectrum.top 𝒮)) :
       apply Subtype.ext
       funext x
       change tensorLocalizationEquivOverLocalization
-          (S := S) (M := M) (N := N) x.val.asHomogeneousIdeal.toIdeal.primeCompl
-          (a.val x ⊗ₜ[S] (HomogeneousLocalization.val (r.val x) • b.val x)) =
-        HomogeneousLocalization.val (r.val x) •
+          (S := S) (M := M) (N := N) x.1.asHomogeneousIdeal.toIdeal.primeCompl
+          (a.1 x ⊗ₜ[S] (HomogeneousLocalization.val (r.1 x) • b.1 x)) =
+        HomogeneousLocalization.val (r.1 x) •
           tensorLocalizationEquivOverLocalization
-            (S := S) (M := M) (N := N) x.val.asHomogeneousIdeal.toIdeal.primeCompl
-            (a.val x ⊗ₜ[S] b.val x)
+            (S := S) (M := M) (N := N) x.1.asHomogeneousIdeal.toIdeal.primeCompl
+            (a.1 x ⊗ₜ[S] b.1 x)
       rw [TensorProduct.tmul_smul, map_smul])
 
 /-- The pointwise tensor of sections, as an additive map out of the tensor product of the
@@ -587,7 +583,8 @@ def tensorModuleSectionsNat :
   naturality U V f := by
     apply AddCommGrpCat.hom_ext
     ext z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => exact (map_zero _).trans (map_zero _).symm
     | add x y hx hy =>
       refine (map_add _ x y).trans (Eq.trans ?_ (map_add _ x y).symm)
       exact congrArg₂ (· + ·) hx hy
@@ -665,7 +662,9 @@ def associatedModuleSheafTensorMap :
   let P := (PresheafOfModules.tensorObj (O := (X).presheaf)
     ((ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val)
     ((ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒩).val))
-  let adj := Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf
+  let adj := PresheafOfModules.sheafificationAdjunction
+    (R := structureSheafRing X) (𝟙
+      (structureSheafRing X).obj)
   (adj.homEquiv P (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮
     (tensorGrading (S := S) 𝒨 𝒩))).symm
     (tensorModuleSectionsPresheafMap (S := S) (𝒮 := 𝒮) (𝒨 := 𝒨) (𝒩 := 𝒩))
@@ -691,10 +690,17 @@ theorem associatedModuleSheafTensorMap_app_toTensorSheafSection
     ((ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val)
     ((ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒩).val))
   let T := ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 (tensorGrading (S := S) 𝒨 𝒩)
-  exact congrArg (fun ψ => (ψ.app U).hom z)
-    (Stacks.SheafOfModules.Tensor.sheafificationAdjunction_unit_comp_homEquiv_symm
-      (R := X.sheaf) (M := P) (N := T)
-      (tensorModuleSectionsPresheafMap (S := S) (𝒮 := 𝒮) (𝒨 := 𝒨) (𝒩 := 𝒩)))
+  let adj := PresheafOfModules.sheafificationAdjunction
+    (R := structureSheafRing X) (𝟙
+      (structureSheafRing X).obj)
+  let G := SheafOfModules.forget (structureSheafRing X)
+    ⋙
+    PresheafOfModules.restrictScalars (𝟙
+      (structureSheafRing X).obj)
+  let φ := tensorModuleSectionsPresheafMap (S := S) (𝒮 := 𝒮) (𝒨 := 𝒨) (𝒩 := 𝒩)
+  have hcomp : adj.unit.app P ≫ G.map ((adj.homEquiv P T).symm φ) = φ :=
+    (adj.homEquiv P T).apply_symm_apply φ
+  exact congrArg (fun ψ => (ψ.app U).hom z) hcomp
 
 /-- The inverse standard-open identification sends a homogeneous fraction to the section
 with that same fraction in every fiber. -/
@@ -705,11 +711,11 @@ theorem associatedModuleSheafStandardOpenEquiv_symm_fraction_apply
     (ProjectiveSpectrum.Proj.associatedModuleSheafSectionsEquiv 𝒮 𝒨
       (ProjectiveSpectrum.basicOpen 𝒮 f)
       ((ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv 𝒮 𝒨 hf hd).symm
-        (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf n m hm))).val x =
-      LocalizedModule.mk m ⟨f ^ n, x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem
-        ((ProjectiveSpectrum.mem_basicOpen 𝒮 f x.val).mp x.property) n⟩ := by
-  change (ProjectiveSpectrum.Proj.degreeZeroToSection 𝒮 𝒨 f
-    (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf n m hm)).val x = _
+        (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf n m hm))).1 x =
+      LocalizedModule.mk m ⟨f ^ n, x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem
+        ((ProjectiveSpectrum.mem_basicOpen 𝒮 f x.1).mp x.2) n⟩ := by
+  show (ProjectiveSpectrum.Proj.degreeZeroToSection 𝒮 𝒨 f
+    (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf n m hm)).1 x = _
   exact ProjectiveSpectrum.Proj.degreeZeroToSection_fraction 𝒮 𝒨 hf n m hm x
 
 /-- On a positive-degree standard open, the canonical morphism sends the tensor of two
@@ -743,7 +749,7 @@ theorem associatedModuleSheafTensorMap_standardOpen
   let _ := tensorGrading_gradedSMul (S := S) 𝒮 𝒨 𝒩
   dsimp
   refine .trans (associatedModuleSheafTensorMap_app_toTensorSheafSection 𝒮 𝒨 𝒩 _ _) ?_
-  change tensorModuleSectionsAddHom (S := S) (𝒮 := 𝒮) (𝒨 := 𝒨) (𝒩 := 𝒩)
+  show tensorModuleSectionsAddHom (S := S) (𝒮 := 𝒮) (𝒨 := 𝒨) (𝒩 := 𝒩)
       (ProjectiveSpectrum.basicOpen 𝒮 f)
       (((ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv 𝒮 𝒨 hf hd).symm
         (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf p m hm)) ⊗ₜ[
@@ -754,16 +760,16 @@ theorem associatedModuleSheafTensorMap_standardOpen
   refine .trans (tensorModuleSectionsAddHom_tmul 𝒮 𝒨 𝒩 _ _ _) ?_
   apply Subtype.ext
   funext x
-  change tensorLocalizationEquivOverLocalization
-      (S := S) (M := M) (N := N) x.val.asHomogeneousIdeal.toIdeal.primeCompl
+  show tensorLocalizationEquivOverLocalization
+      (S := S) (M := M) (N := N) x.1.asHomogeneousIdeal.toIdeal.primeCompl
       ((ProjectiveSpectrum.Proj.associatedModuleSheafSectionsEquiv 𝒮 𝒨
           (ProjectiveSpectrum.basicOpen 𝒮 f)
           ((ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv 𝒮 𝒨 hf hd).symm
-            (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf p m hm))).val x ⊗ₜ[S]
+            (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf p m hm))).1 x ⊗ₜ[S]
        (ProjectiveSpectrum.Proj.associatedModuleSheafSectionsEquiv 𝒮 𝒩
           (ProjectiveSpectrum.basicOpen 𝒮 f)
           ((ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv 𝒮 𝒩 hf hd).symm
-            (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒩 hf q n hn))).val x) =
+            (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒩 hf q n hn))).1 x) =
     _
   rw [associatedModuleSheafStandardOpenEquiv_symm_fraction_apply,
     associatedModuleSheafStandardOpenEquiv_symm_fraction_apply,
@@ -845,7 +851,7 @@ theorem associatedModuleSheafTensorMap_stalk
           tN)) :=
     (Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X x F G).symm_apply_eq.mpr
       (Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso_germ X x F G U hx tM tN).symm
-  change Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X
+  show Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL X
     ((((Stacks.SheafOfModules.Tensor.sheafTensor (X).sheaf).obj (F)).obj (G))).val T.val
       (associatedModuleSheafTensorMap 𝒮 𝒨 𝒩).val x
       ((Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X x F G).symm

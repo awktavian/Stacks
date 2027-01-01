@@ -138,7 +138,7 @@ theorem IsDedekindChowBase.isEffectiveCartierDivisor_vanishingIdeal (hC : IsDede
   have hx := hC.isClosed_singleton hs
   have key : ∃ (U : C.S.affineOpens) (hxU : s ∈ (U : Set C.S)),
       ∃ ξ ∈ nonZeroDivisors (C.S.presheaf.stalk s),
-        Ideal.map (C.S.presheaf.germ U.val s hxU).hom
+        Ideal.map (C.S.presheaf.germ U.1 s hxU).hom
             ((Scheme.IdealSheafData.vanishingIdeal (⟨{s}, hx⟩ : Closeds C.S)).ideal U)
           = Ideal.span {ξ} := by
     obtain ⟨-, ⟨V, hV, rfl⟩, hxV, -⟩ :=
@@ -302,9 +302,9 @@ theorem relativeDimension_of_irreducibleSpace {P T : Scheme.{u}} (q : P ⟶ T)
   subst hηgen
   set W : irreducibleComponents P := ⟨Set.univ, by
     rw [irreducibleComponents_eq_singleton]; rfl⟩
-  have hWgen : W.property.1.genericPoint = genericPoint P :=
-    (W.property.1.isGenericPoint_genericPoint isClosed_univ).eq (by
-      change closure _ = _
+  have hWgen : W.2.1.genericPoint = genericPoint P :=
+    (W.2.1.isGenericPoint_genericPoint isClosed_univ).eq (by
+      show closure _ = _
       exact genericPoint_spec P)
   have hzero := ringKrullDim_stalk_fiber_genericPoint q W
   rw [hWgen] at hzero
@@ -312,7 +312,7 @@ theorem relativeDimension_of_irreducibleSpace {P T : Scheme.{u}} (q : P ⟶ T)
   rw [hzero, zero_add] at hfx
   rw [hfx]
   have hlt := residueTrdeg_lt_aleph0 q (genericPoint P)
-  change ((Cardinal.toENat (residueTrdeg q (genericPoint P)) : ℕ∞) : WithBot ℕ∞) = _
+  show ((Cardinal.toENat (residueTrdeg q (genericPoint P)) : ℕ∞) : WithBot ℕ∞) = _
   rw [Cardinal.toENat_eq_natCast.mpr (Cardinal.cast_toNat_of_lt_aleph0 hlt).symm]
   norm_cast
 

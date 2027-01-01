@@ -120,7 +120,7 @@ public noncomputable def homologyIsoOfQuasiIso {R : Type u} [CommRing R]
 
 private lemma projResComplexProjective {R : Type u} [CommRing R]
     (M : ModuleCat.{u} R) (i : ℤ) : Projective ((FaithfullyFlat.projResComplex M).X i) := by
-  change Projective
+  show Projective
     (((CategoryTheory.ProjectiveResolution.of M).complex.extend
       ComplexShape.embeddingDownNat).X i)
   infer_instance
@@ -136,7 +136,7 @@ public theorem projResComplex_kFlat (R : Type u) [CommRing R] (M : ModuleCat.{u}
 private lemma projResComplexQuasiIso {R : Type u} [CommRing R]
     (M : ModuleCat.{u} R) :
     QuasiIso ((CategoryTheory.ProjectiveResolution.of M).π') := by
-  change QuasiIso
+  show QuasiIso
     (HomologicalComplex.extendMap (CategoryTheory.ProjectiveResolution.of M).π
       ComplexShape.embeddingDownNat ≫ _)
   have hπ : QuasiIso (CategoryTheory.ProjectiveResolution.of M).π :=
@@ -188,7 +188,7 @@ private theorem hasTorAmplitudeCanonical_extendScalars_of_flat
     {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B) (hf : f.Flat)
     (K : DerivedCategory (ModuleCat.{u} A)) (a b : ℤ)
     (h : HasTorAmplitudeCanonical A K a b) :
-    have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
+    have := preservesFiniteLimits_extendScalars hf
     have := additive_extendScalars hf
     HasTorAmplitudeCanonical B
       ((ModuleCat.extendScalars.{u, u, u} f).mapDerivedCategory.obj K) a b := by
@@ -311,7 +311,7 @@ private theorem finiteTorDimensionRingHom_localizationAway
     (hasTorAmplitudeCanonical_Q_single_iff R _ a b).1 hab
   have hflat : (algebraMap R R').Flat :=
     RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat R' (Submonoid.powers r))
-  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hflat
+  have := preservesFiniteLimits_extendScalars hflat
   have := additive_extendScalars hflat
   have hExt := hasTorAmplitudeCanonical_extendScalars_of_flat
     (algebraMap R R') hflat
@@ -344,7 +344,7 @@ private theorem hasTorAmplitudeCanonical_single_of_0DJF
       (DerivedCategory.Q.obj ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M)) a b := by
   let P := FaithfullyFlat.projResComplex M
   have hPle : P.IsStrictlyLE 0 := by
-    change CochainComplex.IsStrictlyLE
+    show CochainComplex.IsStrictlyLE
       ((CategoryTheory.ProjectiveResolution.of M).complex.extend
         ComplexShape.embeddingDownNat) 0
     infer_instance
@@ -613,14 +613,14 @@ theorem exists_affine_openCover_perfect_iff_forall
       (hasFiniteTorDimensionRingHom_iff_forall _).mp (htorAll U hU V hV hUV) D⟩
   · intro hAll
     have hU (W : X.Opens) :
-        (⨆ A : {A : X.affineOpens // (A : X.Opens) ≤ W}, (A.val : X.Opens)) = W := by
-      refine le_antisymm (iSup_le fun A => A.property) fun x hx => ?_
+        (⨆ A : {A : X.affineOpens // (A : X.Opens) ≤ W}, (A.1 : X.Opens)) = W := by
+      refine le_antisymm (iSup_le fun A => A.2) fun x hx => ?_
       obtain ⟨_, ⟨A₀, hA₀, rfl⟩, hxA, hAsub⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
+        X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
       exact Opens.mem_iSup.mpr ⟨⟨⟨A₀, hA₀⟩, hAsub⟩, hxA⟩
-    refine ⟨S.affineOpens, fun j => j.val, ?_, fun j => j.property, fun j => ?_⟩
+    refine ⟨S.affineOpens, fun j => j.1, ?_, fun j => j.2, fun j => ?_⟩
     · exact IsOpenCover.mk (iSup_affineOpens_eq_top S)
-    · exact ⟨_, _, hU _, fun i => i.val.property, fun i => hAll _ i.val.property _ j.property _⟩
+    · exact ⟨_, _, hU _, fun i => i.1.2, fun i => hAll _ i.1.2 _ j.2 _⟩
 
 /-- **Stacks 0686, read against `AlgebraicGeometry.Perfect`.** A morphism of schemes locally of
 finite type is perfect exactly when there are an affine open cover of the target and, over each

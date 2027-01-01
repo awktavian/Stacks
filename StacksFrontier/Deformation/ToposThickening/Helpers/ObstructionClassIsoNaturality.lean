@@ -25,14 +25,14 @@ This module is a helper and carries no `@[stacks]` attribute.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -42,20 +42,24 @@ variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
 
 omit [HasSheafify Y.J AddCommGrpCat.{w'}] in
 /-- Tensoring a morphism on the left with the square-zero ideal acts on the image of a pure
-tensor under the unit of the sealed sheafification by applying the morphism to the second
-factor. -/
+tensor by applying the morphism to the second factor. -/
 theorem idealTensor_map_unit_tmul
     {M N : SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))} (f : M ⟶ N)
     (U : Y.Cᵒᵖ) (a : hi.I.val.obj U) (y : M.val.obj U) :
     (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).obj hi.I).map f).val.app U
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
+        (((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
+          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
           (PresheafOfModules.tensorObj hi.I.val M.val)).app U (a ⊗ₜ[(baseRing i).obj.obj U] y)) =
-      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
+      ((PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
         (PresheafOfModules.tensorObj hi.I.val N.val)).app U
           (a ⊗ₜ[(baseRing i).obj.obj U] f.val.app U y) :=
   (congrArg (fun φ => φ.app U (a ⊗ₜ[(baseRing i).obj.obj U] y))
-    ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.naturality
-      (PresheafOfModules.tensorHom (𝟙 hi.I.val) f.val))).symm
+    ((PresheafOfModules.sheafificationAdjunction
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.naturality
+        (PresheafOfModules.tensorHom (𝟙 hi.I.val) f.val))).symm
 
 variable [HasExt.{e} (SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)))]
   [HasExt.{e} (SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))]
@@ -87,20 +91,22 @@ theorem existenceObstructionClass_of_iso
   have hSE := yonedaExtension_shortExact_comp_iso E' ((structureRestrict i).mapIso α.symm)
   let E := Abelian.shortExactYonedaExtension hSE
   let ι := ((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).obj hi.I).mapIso α
-  have hdE : (extensionActionMap hi E).val = ι.hom ≫ (extensionActionMap hi E').val := by
+  have hdE : (extensionActionMap hi E).1 = ι.hom ≫ (extensionActionMap hi E').1 := by
     refine extensionActionMap_unique hi E _ ?_
     intro U a x
-    refine (congrArg (fun t => E'.f.val.app U ((extensionActionMap hi E').val.val.app U t))
+    refine (congrArg (fun t => E'.f.val.app U ((extensionActionMap hi E').1.val.app U t))
       (idealTensor_map_unit_tmul hi α.hom U a _)).trans ?_
-    refine Eq.trans ?_ ((extensionActionMap hi E').property U a x)
-    exact congrArg (fun t => E'.f.val.app U ((extensionActionMap hi E').val.val.app U
-      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
+    refine Eq.trans ?_ ((extensionActionMap hi E').2 U a x)
+    exact congrArg (fun t => E'.f.val.app U ((extensionActionMap hi E').1.val.app U
+      (((PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
         (PresheafOfModules.tensorObj hi.I.val F'.val)).app U
           (a ⊗ₜ[(baseRing i).obj.obj U] t))))
       (congrArg (fun φ => φ.val.app U (E'.g.val.app U x))
         ((structureRestrict i).mapIso α).inv_hom_id)
   -- the presentation of `E`
-  have hz : (extensionActionMap hi E).val ≫ P'.proj = 0 := by
+  have hz : (extensionActionMap hi E).1 ≫ P'.proj = 0 := by
     rw [hdE, Category.assoc, P'.zero, comp_zero]
   have hSP : (ShortComplex.mk _ _ hz).ShortExact := by
     refine ShortComplex.shortExact_of_iso ?_ P'.shortExact
@@ -118,7 +124,7 @@ theorem existenceObstructionClass_of_iso
       comparison := P'.comparison
       comparison_left := P'.comparison_left
       comparison_right := by
-        change P'.comparison ≫ (structureRestrict i).map (P'.descent.g ≫ α.inv) =
+        show P'.comparison ≫ (structureRestrict i).map (P'.descent.g ≫ α.inv) =
           E'.g ≫ (structureRestrict i).map α.inv
         rw [Functor.map_comp, ← Category.assoc, P'.comparison_right] }
   rw [existenceObstructionClass_eq_obstruction hi F K _ P,

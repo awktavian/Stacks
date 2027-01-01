@@ -240,25 +240,25 @@ theorem isConstructibleEtaleModule_etaleModuleExtensionByZero [IsNoetherianRing 
   · intro b
     cases b
     · exact B.isImmersion_map_locallyClosedHom Xb hCl
-    · change IsImmersion (B.inclusion.map ιb)
+    · show IsImmersion (B.inclusion.map ιb)
       rw [hιb]
       infer_instance
   · intro b
     cases b
-    · change Topology.IsConstructible (Set.range (B.inclusion.map cb).base)
+    · show Topology.IsConstructible (Set.range (B.inclusion.map cb).base)
       rw [hcr]
       exact hcons.compl
-    · change Topology.IsConstructible (Set.range (B.inclusion.map ιb).base)
+    · show Topology.IsConstructible (Set.range (B.inclusion.map ιb).base)
       rw [hιb]
       exact hcons
   · refine (Set.eq_univ_of_forall fun x ↦ ?_).symm
     by_cases hx : x ∈ Set.range ι.base
     · refine Set.mem_iUnion.2 ⟨true, ?_⟩
-      change x ∈ Set.range (B.inclusion.map ιb).base
+      show x ∈ Set.range (B.inclusion.map ιb).base
       rw [hιb]
       exact hx
     · refine Set.mem_iUnion.2 ⟨false, ?_⟩
-      change x ∈ Set.range (B.inclusion.map cb).base
+      show x ∈ Set.range (B.inclusion.map cb).base
       rw [hcr]
       exact hx
   · intro b

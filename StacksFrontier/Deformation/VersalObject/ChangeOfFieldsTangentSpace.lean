@@ -620,75 +620,72 @@ private theorem dualNumberExtensionComparisonEquiv_coordinates
 private def changePullbackToElements
     {C : Type u} [Category.{v} C] {D : Type z} [Category.{w} D]
     (F : C ⥤ Type y) (G : D ⥤ C) :
-    CategoricalPullback (Functor.Elements.π F) G ⥤ (G ⋙ F).Elements where
-  obj x := (G ⋙ F).elementsMk x.snd (F.map x.iso.hom x.fst.val)
-  map {x x'} f := Functor.Elements.homMk f.snd (by
-    change F.map (G.map f.snd) (F.map x.iso.hom x.fst.val) =
-      F.map x'.iso.hom x'.fst.val
-    calc F.map (G.map f.snd) (F.map x.iso.hom x.fst.val)
-        = F.map (x.iso.hom ≫ G.map f.snd) x.fst.val := by rw [F.map_comp]; rfl
-      _ = F.map ((Functor.Elements.π F).map f.fst ≫ x'.iso.hom) x.fst.val :=
-          congrArg (fun φ => F.map φ x.fst.val) f.w.symm
-      _ = F.map x'.iso.hom x'.fst.val := by
-          rw [F.map_comp]
-          exact congrArg (F.map x'.iso.hom) f.fst.map_val)
-  map_id x := by apply Functor.Elements.hom_ext; rfl
-  map_comp f g := by apply Functor.Elements.hom_ext; rfl
+    CategoricalPullback (CategoryOfElements.π F) G ⥤ (G ⋙ F).Elements where
+  obj x := ⟨x.snd, F.map x.iso.hom x.fst.2⟩
+  map {x x'} f := ⟨f.snd, by
+    change F.map (G.map f.snd) (F.map x.iso.hom x.fst.2) =
+      F.map x'.iso.hom x'.fst.2
+    rw [← Functor.map_comp_apply, ← f.w, Functor.map_comp_apply]
+    change F.map x'.iso.hom (F.map f.fst.val x.fst.2) = _
+    rw [f.fst.property]
+  ⟩
+  map_id x := by apply CategoryOfElements.ext; rfl
+  map_comp f g := by apply CategoryOfElements.ext; rfl
 
 private def elementsToChangePullback
     {C : Type u} [Category.{v} C] {D : Type z} [Category.{w} D]
     (F : C ⥤ Type y) (G : D ⥤ C) :
-    (G ⋙ F).Elements ⥤ CategoricalPullback (Functor.Elements.π F) G where
-  obj x := ⟨F.elementsMk (G.obj x.obj) x.val, x.obj, Iso.refl _⟩
+    (G ⋙ F).Elements ⥤ CategoricalPullback (CategoryOfElements.π F) G where
+  obj x := ⟨⟨G.obj x.1, x.2⟩, x.1, Iso.refl _⟩
   map {x x'} f :=
-    { fst := Functor.Elements.homMk (G.map f.hom) (by simpa using f.map_val)
-      snd := f.hom
+    { fst := CategoryOfElements.homMk _ _ (G.map f.val) (by simpa using f.property)
+      snd := f.val
       w := by
-        change G.map f.hom ≫ 𝟙 _ = 𝟙 _ ≫ G.map f.hom
+        change G.map f.val ≫ 𝟙 _ = 𝟙 _ ≫ G.map f.val
         simp }
   map_id x := by
     apply CategoricalPullback.hom_ext
-    · apply Functor.Elements.hom_ext
+    · apply CategoryOfElements.ext
       change G.map (𝟙 _) = 𝟙 _
       simp
     · rfl
   map_comp f g := by
     apply CategoricalPullback.hom_ext
-    · apply Functor.Elements.hom_ext
-      change G.map (f.hom ≫ g.hom) = G.map f.hom ≫ G.map g.hom
+    · apply CategoryOfElements.ext
+      change G.map (f.val ≫ g.val) = G.map f.val ≫ G.map g.val
       simp
     · rfl
 
 private def changePullbackElementsEquivalence
     {C : Type u} [Category.{v} C] {D : Type z} [Category.{w} D]
     (F : C ⥤ Type y) (G : D ⥤ C) :
-    CategoricalPullback (Functor.Elements.π F) G ≌ (G ⋙ F).Elements where
+    CategoricalPullback (CategoryOfElements.π F) G ≌ (G ⋙ F).Elements where
   functor := changePullbackToElements F G
   inverse := elementsToChangePullback F G
   unitIso := NatIso.ofComponents (fun x =>
     CategoricalPullback.mkIso
-      (Functor.Elements.isoMk x.iso (by rfl)) (Iso.refl _)
+      (CategoryOfElements.isoMk _ _ x.iso (by rfl)) (Iso.refl _)
       (by
         change x.iso.hom ≫ 𝟙 _ = x.iso.hom ≫ G.map (𝟙 _)
         simp)) (by
     intro x y f
     apply CategoricalPullback.hom_ext
-    · apply Functor.Elements.hom_ext
-      change f.fst.hom ≫ y.iso.hom = x.iso.hom ≫ G.map f.snd
+    · apply CategoryOfElements.ext
+      change f.fst.val ≫ y.iso.hom = x.iso.hom ≫ G.map f.snd
       exact f.w
     · change f.snd ≫ 𝟙 _ = 𝟙 _ ≫ f.snd
       simp)
   counitIso := NatIso.ofComponents (fun x =>
-    Functor.Elements.isoMk (Iso.refl _)
+    CategoryOfElements.isoMk _ _ (Iso.refl _)
       (by
-        change F.map (G.map (𝟙 x.obj)) (F.map (𝟙 (G.obj x.obj)) x.val) = x.val
+        change F.map (G.map (𝟙 x.1)) (F.map (𝟙 (G.obj x.1)) x.2) = x.2
         simp)) (by
     intro x y f
-    apply Functor.Elements.hom_ext
-    change f.hom ≫ 𝟙 _ = 𝟙 _ ≫ f.hom
+    apply CategoryOfElements.ext
+    change f.val ≫ 𝟙 _ = 𝟙 _ ≫ f.val
     simp)
   functor_unitIso_comp x := by
-    apply Functor.Elements.hom_ext
+    apply CategoryOfElements.ext
     change 𝟙 x.snd ≫ 𝟙 _ = 𝟙 _
     simp
 
@@ -734,14 +731,14 @@ private theorem schlessingerS2_changePullbackElements
     (S : ChangeOfFieldsSituation.{u, v, v})
     (F : ArtinianLocalAlgCat.{u, v, v} S.Λ S.k ⥤ Type y)
     (h : SchlessingerConditionS2
-      (CategoricalPullback.π₂ (Functor.Elements.π F)
+      (CategoricalPullback.π₂ (CategoryOfElements.π F)
         (comparisonFunctor S).functor)) :
     SchlessingerConditionS2
-      (Functor.Elements.π ((comparisonFunctor S).functor ⋙ F)) := by
+      (CategoryOfElements.π ((comparisonFunctor S).functor ⋙ F)) := by
   let e := changePullbackElementsEquivalence F (comparisonFunctor S).functor
-  let p := CategoricalPullback.π₂ (Functor.Elements.π F)
+  let p := CategoricalPullback.π₂ (CategoryOfElements.π F)
     (comparisonFunctor S).functor
-  let q := Functor.Elements.π ((comparisonFunctor S).functor ⋙ F)
+  let q := CategoryOfElements.π ((comparisonFunctor S).functor ⋙ F)
   constructor
   · intro x xε x₀ d e' hdual Aε g gε hpull
     obtain ⟨P⟩ := h.completion (e.inverse.map d) (e.inverse.map e') hdual g gε hpull
@@ -773,37 +770,37 @@ private def elementsEquivalenceOfPointwiseEquiv
       e B (F.map f x) = G.map f (e A x)) :
     F.Elements ≌ G.Elements where
   functor := {
-    obj := fun x => G.elementsMk x.obj (e x.obj x.val)
-    map := fun {x x'} f => Functor.Elements.homMk f.hom (by
+    obj := fun x => ⟨x.1, e x.1 x.2⟩
+    map := fun {x x'} f => ⟨f.val, by
       calc
-        G.map f.hom (e x.obj x.val) = e x'.obj (F.map f.hom x.val) := (hnat f.hom x.val).symm
-        _ = e x'.obj x'.val := congrArg (e x'.obj) f.map_val)
-    map_id := by intros; apply Functor.Elements.hom_ext; rfl
-    map_comp := by intros; apply Functor.Elements.hom_ext; rfl }
+        G.map f.val (e x.1 x.2) = e x'.1 (F.map f.val x.2) := (hnat f.val x.2).symm
+        _ = e x'.1 x'.2 := congrArg (e x'.1) f.property⟩
+    map_id := by intros; apply CategoryOfElements.ext; rfl
+    map_comp := by intros; apply CategoryOfElements.ext; rfl }
   inverse := {
-    obj := fun x => F.elementsMk x.obj ((e x.obj).symm x.val)
-    map := fun {x x'} f => Functor.Elements.homMk f.hom (by
-      apply (e x'.obj).injective
+    obj := fun x => ⟨x.1, (e x.1).symm x.2⟩
+    map := fun {x x'} f => ⟨f.val, by
+      apply (e x'.1).injective
       calc
-        e x'.obj (F.map f.hom ((e x.obj).symm x.val)) =
-            G.map f.hom (e x.obj ((e x.obj).symm x.val)) := hnat f.hom _
-        _ = G.map f.hom x.val := by simp
-        _ = x'.val := f.map_val
-        _ = e x'.obj ((e x'.obj).symm x'.val) := by simp)
-    map_id := by intros; apply Functor.Elements.hom_ext; rfl
-    map_comp := by intros; apply Functor.Elements.hom_ext; rfl }
+        e x'.1 (F.map f.val ((e x.1).symm x.2)) =
+            G.map f.val (e x.1 ((e x.1).symm x.2)) := hnat f.val _
+        _ = G.map f.val x.2 := by simp
+        _ = x'.2 := f.property
+        _ = e x'.1 ((e x'.1).symm x'.2) := by simp⟩
+    map_id := by intros; apply CategoryOfElements.ext; rfl
+    map_comp := by intros; apply CategoryOfElements.ext; rfl }
   unitIso := NatIso.ofComponents (fun x =>
-    Functor.Elements.isoMk (Iso.refl _) (by simp)) (by
+    CategoryOfElements.isoMk _ _ (Iso.refl _) (by simp)) (by
     intro x x' f
-    apply Functor.Elements.hom_ext
+    apply CategoryOfElements.ext
     rfl)
   counitIso := NatIso.ofComponents (fun x =>
-    Functor.Elements.isoMk (Iso.refl _) (by simp)) (by
+    CategoryOfElements.isoMk _ _ (Iso.refl _) (by simp)) (by
     intro x x' f
-    apply Functor.Elements.hom_ext
+    apply CategoryOfElements.ext
     rfl)
   functor_unitIso_comp x := by
-    apply Functor.Elements.hom_ext
+    apply CategoryOfElements.ext
     rfl
 
 private theorem schlessingerS2_of_pointwiseEquiv
@@ -813,11 +810,11 @@ private theorem schlessingerS2_of_pointwiseEquiv
     (e : ∀ A, F.obj A ≃ G.obj A)
     (hnat : ∀ {A B} (f : A ⟶ B) (x : F.obj A),
       e B (F.map f x) = G.map f (e A x))
-    (h : SchlessingerConditionS2 (Functor.Elements.π F)) :
-    SchlessingerConditionS2 (Functor.Elements.π G) := by
+    (h : SchlessingerConditionS2 (CategoryOfElements.π F)) :
+    SchlessingerConditionS2 (CategoryOfElements.π G) := by
   let E := elementsEquivalenceOfPointwiseEquiv S F G e hnat
-  let p := Functor.Elements.π F
-  let q := Functor.Elements.π G
+  let p := CategoryOfElements.π F
+  let q := CategoryOfElements.π G
   constructor
   · intro x xε x₀ d e' hdual Aε g gε hpull
     obtain ⟨P⟩ := h.completion (E.inverse.map d) (E.inverse.map e') hdual g gε hpull
@@ -904,18 +901,18 @@ private theorem associatedClassesChangeOfFields_naturality
   let : 𝓕.p.op.IsFibered := hp.cofibered.isFibered
   let incB := (changeOfFieldsFiberInclusion S 𝓕.p B).obj a
   let oldFiberOp : 𝓕.p.op.Fiber (Opposite.op (comp.obj B)) :=
-    ⟨Opposite.op a.val, congrArg Opposite.op a.property⟩
+    ⟨Opposite.op a.1, congrArg Opposite.op a.2⟩
   let oldPBop := 𝓕.p.op.pullbackFiber oldFiberOp (comp.map f).op
   let a' : 𝓕.p.Fiber (comp.obj C) :=
-    ⟨Opposite.unop oldPBop.val, congrArg Opposite.unop oldPBop.property⟩
-  let oldArrow := (Functor.IsPreFibered.pullbackMap oldFiberOp.property
+    ⟨Opposite.unop oldPBop.1, congrArg Opposite.unop oldPBop.2⟩
+  let oldArrow := (Functor.IsPreFibered.pullbackMap oldFiberOp.2
     (comp.map f).op).unop
   have hOldLift : 𝓕.p.IsHomLift (comp.map f) oldArrow := by
-    refine IsHomLift.of_fac 𝓕.p (comp.map f) oldArrow a.property a'.property ?_
+    refine IsHomLift.of_fac 𝓕.p (comp.map f) oldArrow a.2 a'.2 ?_
     simpa [oldArrow, oldPBop, oldFiberOp, Functor.op, op_comp] using
       congrArg Quiver.Hom.unop
         (IsHomLift.fac 𝓕.p.op (comp.map f).op
-          (Functor.IsPreFibered.pullbackMap oldFiberOp.property (comp.map f).op))
+          (Functor.IsPreFibered.pullbackMap oldFiberOp.2 (comp.map f).op))
   have hOldMap : oldClasses.map (comp.map f)
       (classOf 𝓕 hp.cofibered a) =
       classOf 𝓕 hp.cofibered a' := by
@@ -958,17 +955,17 @@ private theorem associatedClassesChangeOfFields_naturality
       _ = _ := e.symm_apply_apply _
   let : q.op.IsFibered := hq.cofibered.isFibered
   let newFiberOp : q.op.Fiber (Opposite.op B) :=
-    ⟨Opposite.op incB.val, congrArg Opposite.op incB.property⟩
+    ⟨Opposite.op incB.1, congrArg Opposite.op incB.2⟩
   let newPBop := q.op.pullbackFiber newFiberOp f.op
   let b : q.Fiber C :=
-    ⟨Opposite.unop newPBop.val, congrArg Opposite.unop newPBop.property⟩
-  let newArrow := (Functor.IsPreFibered.pullbackMap newFiberOp.property f.op).unop
+    ⟨Opposite.unop newPBop.1, congrArg Opposite.unop newPBop.2⟩
+  let newArrow := (Functor.IsPreFibered.pullbackMap newFiberOp.2 f.op).unop
   have hNewLift : q.IsHomLift f newArrow := by
-    refine IsHomLift.of_fac q f newArrow incB.property b.property ?_
+    refine IsHomLift.of_fac q f newArrow incB.2 b.2 ?_
     simpa [newArrow, newPBop, newFiberOp, Functor.op, op_comp] using
       congrArg Quiver.Hom.unop
         (IsHomLift.fac q.op f.op
-          (Functor.IsPreFibered.pullbackMap newFiberOp.property f.op))
+          (Functor.IsPreFibered.pullbackMap newFiberOp.2 f.op))
   have hNewMap : newClasses.map f
       (classOf 𝓖 hq.cofibered incB) =
       classOf 𝓖 hq.cofibered b := by
@@ -989,13 +986,13 @@ private theorem associatedClassesChangeOfFields_naturality
         q.op.isoClassMk newPBop :=
       Functor.isoClassPresheaf_map_isoClassMk (p := q.op) f.op newFiberOp
     have hWA' : q.op.isoClassMk newPBop = q.op.isoClassMk
-        (⟨Opposite.op incC.val, congrArg Opposite.op incC.property⟩ :
+        (⟨Opposite.op incC.1, congrArg Opposite.op incC.2⟩ :
           q.op.Fiber (Opposite.op C)) := by
       exact hPB.symm.trans hWA
     have hClassRep : Quotient.mk (isIsomorphicSetoid (q.Fiber C)) b =
         Quotient.mk (isIsomorphicSetoid (q.Fiber C)) incC := by
       obtain ⟨i⟩ := Quotient.exact hWA'
-      let i' : b.val ≅ incC.val := {
+      let i' : b.1 ≅ incC.1 := {
         hom := by simpa [b, incC] using i.inv.val.unop
         inv := by simpa [b, incC] using i.hom.val.unop
         hom_inv_id := by
@@ -1041,7 +1038,7 @@ public theorem associatedSchlessingerConditionS2_changeOfFields
     (𝓕 : BasedCategory.{z, y} (ArtinianLocalAlgCat.{u, v, v} S.Λ S.k))
     (hp : IsPredeformationCategory 𝓕.p)
     (hS2 : SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered))) :
+      (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered))) :
     let q := changeOfFieldsProjection.{u, v, v, v, y, z} S 𝓕.p
     let hq := changeOfFieldsProjection_isPredeformationCategory
       S 𝓕.p hp
@@ -1049,7 +1046,7 @@ public theorem associatedSchlessingerConditionS2_changeOfFields
         (ArtinianLocalAlgCat.{u, v, v} S.Λ S.l) :=
       ⟨ChangeOfFieldsCategory S 𝓕.p, inferInstance, q⟩
     SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓖 hq.cofibered)) := by
+      (CategoryOfElements.π (isomorphismClasses 𝓖 hq.cofibered)) := by
   let q := changeOfFieldsProjection.{u, v, v, v, y, z} S 𝓕.p
   let hq := changeOfFieldsProjection_isPredeformationCategory
     S 𝓕.p hp
@@ -1057,12 +1054,12 @@ public theorem associatedSchlessingerConditionS2_changeOfFields
       (ArtinianLocalAlgCat.{u, v, v} S.Λ S.l) :=
     ⟨ChangeOfFieldsCategory S 𝓕.p, inferInstance, q⟩
   change SchlessingerConditionS2
-    (Functor.Elements.π (isomorphismClasses 𝓖 hq.cofibered))
+    (CategoryOfElements.π (isomorphismClasses 𝓖 hq.cofibered))
   let oldClasses := isomorphismClasses 𝓕 hp.cofibered
   let newClasses := isomorphismClasses 𝓖 hq.cofibered
   let comp := (comparisonFunctor S).functor
   have hChanged := schlessingerConditionS2_changeOfFields
-    S (Functor.Elements.π oldClasses)
+    S (CategoryOfElements.π oldClasses)
     (categoryOfElements_π_isCofibered oldClasses) hS2
   have hPulled := schlessingerS2_changePullbackElements S oldClasses hChanged
   let classEquiv (B : ArtinianLocalAlgCat.{u, v, v} S.Λ S.l) :
@@ -1206,7 +1203,7 @@ private noncomputable def tangentTensorToChangedAt
     (𝓕 : BasedCategory.{z, y} (ArtinianLocalAlgCat.{u, v, v} S.Λ S.k))
     (hp : IsPredeformationCategory 𝓕.p)
     (hS2 : SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered)))
+      (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered)))
     (V : FGModuleCat S.l) :
     let q := changeOfFieldsProjection.{u, v, v, v, y, z} S 𝓕.p
     let hq := changeOfFieldsProjection_isPredeformationCategory
@@ -1216,7 +1213,7 @@ private noncomputable def tangentTensorToChangedAt
       ⟨ChangeOfFieldsCategory S 𝓕.p, inferInstance, q⟩
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hp⟩
     letI : Fact (SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses
+      (CategoryOfElements.π (isomorphismClasses
         𝓕 hp.cofibered))) := ⟨hS2⟩
     let T := artinianTangentSpace S.Λ S.k
       (isomorphismClasses 𝓕 hp.cofibered)
@@ -1231,7 +1228,7 @@ private noncomputable def tangentTensorToChangedAt
     ⟨ChangeOfFieldsCategory S 𝓕.p, inferInstance, q⟩
   letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hp⟩
   letI : Fact (SchlessingerConditionS2
-    (Functor.Elements.π (isomorphismClasses
+    (CategoryOfElements.π (isomorphismClasses
       𝓕 hp.cofibered))) := ⟨hS2⟩
   let T := artinianTangentSpace S.Λ S.k
     (isomorphismClasses 𝓕 hp.cofibered)
@@ -1264,7 +1261,8 @@ private def tangentTensorMap
       (LinearMap.id : (T : Type y) →ₗ[S.k] (T : Type y))).map_add x y
   map_smul' := by
     intro a x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul v t => simp [TensorProduct.smul_tmul']
     | add x y hx hy => simp [hx, hy] }
 
@@ -1278,7 +1276,7 @@ private def tangentTensorFunctor
     change tangentTensorMap S T (𝟙 V) = LinearMap.id
     apply LinearMap.ext
     intro x
-    exact TensorProduct.inductionOn x
+    exact TensorProduct.induction_on x (by simp [tangentTensorMap])
       (fun a t => by simp [tangentTensorMap])
       (fun x y _ _ => by simp [tangentTensorMap])
   map_comp f g := by
@@ -1287,7 +1285,7 @@ private def tangentTensorFunctor
       (tangentTensorMap S T g).comp (tangentTensorMap S T f)
     apply LinearMap.ext
     intro x
-    exact TensorProduct.inductionOn x
+    exact TensorProduct.induction_on x (by simp [tangentTensorMap])
       (fun a t => by simp [tangentTensorMap])
       (fun x y hx hy => by
         rw [LinearMap.map_add, LinearMap.map_add, hx, hy])
@@ -1302,7 +1300,7 @@ private instance tangentTensorFunctor_additive
       tangentTensorMap S T f + tangentTensorMap S T g
     apply LinearMap.ext
     intro x
-    exact TensorProduct.inductionOn x
+    exact TensorProduct.induction_on x (by simp [tangentTensorMap])
       (fun a t => by
         change (f.hom.hom a + g.hom.hom a) ⊗ₜ[S.k] t = _
         rw [TensorProduct.add_tmul]
@@ -1319,7 +1317,7 @@ private instance tangentTensorFunctor_linear
   ext x
   simp only [ModuleCat.hom_smul, ModuleCat.hom_id]
   change tangentTensorMap S T (a • (𝟙 X)) x = a • x
-  exact TensorProduct.inductionOn x
+  exact TensorProduct.induction_on x (by exact (smul_zero a).symm)
     (fun v t => by
       change (a • v) ⊗ₜ[S.k] t = a • (v ⊗ₜ[S.k] t)
       simp [TensorProduct.smul_tmul'])
@@ -1369,7 +1367,8 @@ private def tangentTensorUnitEquiv
     map_smul' := by
       intro a x
       change E (a • x) = a • E x
-      induction x using TensorProduct.inductionOn with
+      induction x using TensorProduct.induction_on with
+      | zero => simp
       | tmul b t =>
           simp only [E, TensorProduct.congr_tmul]
           rfl
@@ -1487,10 +1486,10 @@ private theorem tangentTensorToChangedAt_naturality
     (𝓕 : BasedCategory.{z, y} (ArtinianLocalAlgCat.{u, v, v} S.Λ S.k))
     (hp : IsPredeformationCategory 𝓕.p)
     (hS2 : SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered))) :
+      (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered))) :
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hp⟩
     letI : Fact (SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
+      (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
     let T := artinianTangentSpace S.Λ S.k
       (isomorphismClasses 𝓕 hp.cofibered)
     ∀ {V W : FGModuleCat S.l} (f : V ⟶ W) (x : TensorProduct S.k (V : Type v) T),
@@ -1505,7 +1504,7 @@ private theorem tangentTensorToChangedAt_naturality
         (tangentTensorToChangedAt S 𝓕 hp hS2 V x) := by
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨hp⟩
   let : Fact (SchlessingerConditionS2
-    (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
+    (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
   let T := artinianTangentSpace S.Λ S.k
     (isomorphismClasses 𝓕 hp.cofibered)
   dsimp only
@@ -1519,7 +1518,8 @@ private theorem tangentTensorToChangedAt_naturality
       (TensorProduct.map (f.hom.hom.restrictScalars S.k) (LinearMap.id : T →ₗ[S.k] T) x) =
       TensorProduct.map (LinearMap.id : T →ₗ[S.k] T) fk.hom.hom
         ((TensorProduct.comm S.k T Vk).symm x) := by
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul a t => rfl
     | add x y hx hy => simp only [map_add, hx, hy]
   change associatedTangentChangeOfFieldsAt S 𝓕 hp W
@@ -1535,10 +1535,10 @@ private theorem tangentTensorToChangedAt_tmul
     (𝓕 : BasedCategory.{z, y} (ArtinianLocalAlgCat.{u, v, v} S.Λ S.k))
     (hp : IsPredeformationCategory 𝓕.p)
     (hS2 : SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered))) :
+      (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered))) :
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hp⟩
     letI : Fact (SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
+      (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
     let T := artinianTangentSpace S.Λ S.k
       (isomorphismClasses 𝓕 hp.cofibered)
     ∀ (V : FGModuleCat S.l) (a : V) (t : T),
@@ -1549,7 +1549,7 @@ private theorem tangentTensorToChangedAt_tmul
               (squareZeroVectorMap S V a)) t) := by
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨hp⟩
   let : Fact (SchlessingerConditionS2
-    (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
+    (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
   dsimp only
   intro V a t
   let L := associatedTangentSpaceModuleStructureUnlifted 𝓕 hp hS2
@@ -1569,7 +1569,7 @@ public noncomputable def tangentSpaceChangeOfFields
     (𝓕 : BasedCategory.{z, y} (ArtinianLocalAlgCat.{u, v, v} S.Λ S.k))
     (hp : IsPredeformationCategory 𝓕.p)
     (hS2 : SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered))) :
+      (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered))) :
     let q := changeOfFieldsProjection.{u, v, v, v, y, z} S 𝓕.p
     let hq := changeOfFieldsProjection_isPredeformationCategory
       S 𝓕.p hp
@@ -1578,11 +1578,11 @@ public noncomputable def tangentSpaceChangeOfFields
       ⟨ChangeOfFieldsCategory S 𝓕.p, inferInstance, q⟩
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hp⟩
     letI : Fact (SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses
+      (CategoryOfElements.π (isomorphismClasses
         𝓕 hp.cofibered))) := ⟨hS2⟩
     letI : Fact (IsPredeformationCategory 𝓖.p) := ⟨hq⟩
     letI : Fact (SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses
+      (CategoryOfElements.π (isomorphismClasses
         𝓖 hq.cofibered))) :=
       ⟨associatedSchlessingerConditionS2_changeOfFields S 𝓕 hp hS2⟩
     letI : AddCommGroup (artinianTangentSpace S.Λ S.k
@@ -1610,11 +1610,11 @@ public noncomputable def tangentSpaceChangeOfFields
     ⟨ChangeOfFieldsCategory S 𝓕.p, inferInstance, q⟩
   letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hp⟩
   letI : Fact (SchlessingerConditionS2
-    (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
+    (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
   letI : Fact (IsPredeformationCategory 𝓖.p) := ⟨hq⟩
   let hS2' := associatedSchlessingerConditionS2_changeOfFields S 𝓕 hp hS2
   letI : Fact (SchlessingerConditionS2
-    (Functor.Elements.π (isomorphismClasses 𝓖 hq.cofibered))) := ⟨hS2'⟩
+    (CategoryOfElements.π (isomorphismClasses 𝓖 hq.cofibered))) := ⟨hS2'⟩
   let T := artinianTangentSpace S.Λ S.k
     (isomorphismClasses 𝓕 hp.cofibered)
   let F := tangentTensorFunctor S (ModuleCat.of S.k T)
@@ -1861,7 +1861,7 @@ public theorem tangentSpaceChangeOfFields_tmul_one
     (𝓕 : BasedCategory.{z, y} (ArtinianLocalAlgCat.{u, v, v} S.Λ S.k))
     (hp : IsPredeformationCategory 𝓕.p)
     (hS2 : SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered))) :
+      (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered))) :
     let q := changeOfFieldsProjection.{u, v, v, v, y, z} S 𝓕.p
     let hq := changeOfFieldsProjection_isPredeformationCategory
       S 𝓕.p hp
@@ -1876,7 +1876,7 @@ public theorem tangentSpaceChangeOfFields_tmul_one
     let j : A ⟶ C := (canonicalDualNumberInclusion S).val
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hp⟩
     letI : Fact (SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses
+      (CategoryOfElements.π (isomorphismClasses
         𝓕 hp.cofibered))) := ⟨hS2⟩
     letI : AddCommGroup (artinianTangentSpace S.Λ S.k
       (isomorphismClasses 𝓕 hp.cofibered)) :=
@@ -1899,7 +1899,7 @@ public theorem tangentSpaceChangeOfFields_tmul_one
     ⟨ChangeOfFieldsCategory S 𝓕.p, inferInstance, q⟩
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨hp⟩
   let : Fact (SchlessingerConditionS2
-    (Functor.Elements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
+    (CategoryOfElements.π (isomorphismClasses 𝓕 hp.cofibered))) := ⟨hS2⟩
   dsimp only
   intro t
   have he : tangentSpaceChangeOfFields S 𝓕 hp hS2 (1 ⊗ₜ[S.k] t) =

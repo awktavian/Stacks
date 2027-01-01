@@ -34,6 +34,7 @@ namespace Stacks.AlgebraicGeometry.ProjEulerSequence
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 open Stacks.AlgebraicGeometry.ProjPolyChart
 

@@ -63,7 +63,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-  (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
+  (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
 
 /-- For a representable morphism `f : X ⟶ Y` of algebraic spaces and an étale scheme chart `V`
 of `Y` whose cartesian projection `ψ : V ×_Y X ⟶ V` is affine, the restriction to the slice at
@@ -71,41 +71,39 @@ of `Y` whose cartesian projection `ψ : V ×_Y X ⟶ V` is affine, the restricti
 `ψ_*𝒪_{V ×_Y X}`. -/
 def overPushforwardStructureModuleIsoSliceAssociatedModule
     [haff : _root_.AlgebraicGeometry.IsAffineHom
-      ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom))] :
+      ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom))] :
     (pushforwardStructureModule B S hS f).over V ≅
-      SmallEtale.sliceAssociatedModule B S hS Y.obj Y.property V
+      SmallEtale.sliceAssociatedModule B S hS Y.1 Y.2 V
         (Stacks.Morphisms.pushforwardStructureSheaf
-          ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)))
-        (SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent B S hS Y.obj V
+          ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)))
+        (SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent B S hS Y.1 V
           (Stacks.Morphisms.pushforwardStructureSheaf
-            ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)))) := by
+            ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)))) := by
   have h12 : (pushforwardStructureModule B S hS f).over V ≅
       (@SheafOfModules.pushforward.{u}
-        ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).C _
-        ((smallEtaleRingedSite B S hS X.obj X.property).over
+        ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).C _
+        ((smallEtaleRingedSite B S hS X.1 X.2).over
           (baseChangeChart B S hS f hf V)).C _
-        ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).J
-        ((smallEtaleRingedSite B S hS X.obj X.property).over
+        ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).J
+        ((smallEtaleRingedSite B S hS X.1 X.2).over
           (baseChangeChart B S hS f hf V)).J
         (Over.post (X := V) (smallBaseChange B S hS f hf))
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).O)
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.obj X.property).over
+        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over
           (baseChangeChart B S hS f hf V)).O)
         (isContinuous_overPost_smallBaseChange B S hS f hf V)
         (chartLocalizedSharp B S hS f hf V)).obj
         (SheafOfModules.unit
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-              ((smallEtaleRingedSite B S hS X.obj X.property).over
+          ((Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over
             (baseChangeChart B S hS f hf V)).O))) :=
     (SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS Y) V).mapIso
         (pushforwardStructureModuleIsoSmallBaseChange B S hS f hf) ≪≫
       eqToIso (over_smallBaseChangeModulePushforward_obj B S hS f hf V
-        (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)))
+        (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)))
   have hunit :
       (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
           (chartScheme (baseChangeChart B S hS f hf V))
-          ((SmallEtale.toOver B S hS X.obj).obj
+          ((SmallEtale.toOver B S hS X.1).obj
             (baseChangeChart B S hS f hf V)).left.property).obj
           (SheafOfModules.unit
             (chartScheme (baseChangeChart B S hS f hf V)).ringCatSheaf) ≅
@@ -113,7 +111,7 @@ def overPushforwardStructureModuleIsoSliceAssociatedModule
           (chartSchemeSiteStructureSheaf B S hS X (baseChangeChart B S hS f hf V)) :=
     @asIso _ _ _ _ _ (_root_.AlgebraicGeometry.SmallEtale.isIso_pullbackObjUnitToUnit
       (associatedBigEtaleSite B) (chartScheme (baseChangeChart B S hS f hf V))
-      ((SmallEtale.toOver B S hS X.obj).obj (baseChangeChart B S hS f hf V)).left.property)
+      ((SmallEtale.toOver B S hS X.1).obj (baseChangeChart B S hS f hf V)).left.property)
   have h4 :
       (@SheafOfModules.pushforward.{u}
           (chartSchemeSite B S hS Y V) _
@@ -128,9 +126,9 @@ def overPushforwardStructureModuleIsoSliceAssociatedModule
           (SheafOfModules.unit
             (chartSchemeSiteStructureSheaf B S hS X (baseChangeChart B S hS f hf V))) ≅
         (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
-            (chartScheme V) ((SmallEtale.toOver B S hS Y.obj).obj V).left.property).obj
+            (chartScheme V) ((SmallEtale.toOver B S hS Y.1).obj V).left.property).obj
           (Stacks.Morphisms.pushforwardStructureSheaf
-            ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom))) :=
+            ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom))) :=
     (@SheafOfModules.pushforward.{u}
         (chartSchemeSite B S hS Y V) _
         (chartSchemeSite B S hS X (baseChangeChart B S hS f hf V)) _
@@ -154,15 +152,14 @@ def overPushforwardStructureModuleIsoSliceAssociatedModule
   refine eqToIso (chartSchemeSiteModule_eq_inverse_chartModuleReindex B S hS Y V _).symm ≪≫ ?_
   refine chartSchemeSiteModulePushforwardIso B S hS f hf V
       (SheafOfModules.unit
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            ((smallEtaleRingedSite B S hS X.obj X.property).over
+        ((Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over
           (baseChangeChart B S hS f hf V)).O))) ≪≫ ?_
   refine h4 ≪≫ ?_
   refine _root_.AlgebraicGeometry.SmallEtale.associatedModuleIsoSectionsSheafOfModules
       (associatedBigEtaleSite B) (chartScheme V)
-      ((SmallEtale.toOver B S hS Y.obj).obj V).left.property
+      ((SmallEtale.toOver B S hS Y.1).obj V).left.property
       (Stacks.Morphisms.pushforwardStructureSheaf
-        ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom))) ≪≫ ?_
+        ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom))) ≪≫ ?_
   refine (representedSmallEtaleModuleEquivalence B S hS
       (chartOverObject B S hS Y V)).unitIso.app _ ≪≫ ?_
   exact eqToIso (congrArg
@@ -170,7 +167,7 @@ def overPushforwardStructureModuleIsoSliceAssociatedModule
       (chartOverObject B S hS Y V)).inverse.obj P)
     (chartModuleReindex_sliceAssociatedModule B S hS Y V
       (Stacks.Morphisms.pushforwardStructureSheaf
-        ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)))).symm)
+        ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)))).symm)
 
 end AlgebraicGeometry.Space
 

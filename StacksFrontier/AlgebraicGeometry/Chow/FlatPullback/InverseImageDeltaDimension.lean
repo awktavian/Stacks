@@ -59,8 +59,8 @@ closed subscheme depends only on its underlying closed set.
 
 The inverse image of the closed subscheme `i : Z ⟶ Y` is taken as the categorical pullback, with
 `pullback.fst f i : X ×_Y Z ⟶ X` the closed immersion into `X`; this is the same representation
-as in `StacksFrontier.AlgebraicGeometry.Chow.FlatPullback.Cycles`. The support of a coherent sheaf
-is represented by the reduced closed subscheme `Stacks.Chow.reducedSupport` carried by it, so that
+as in `StacksFrontier.AlgebraicGeometry.Chow.FlatPullback.Cycles`. The support of a coherent sheaf is
+represented by the reduced closed subscheme `Stacks.Chow.reducedSupport` carried by it, so that
 `Stacks.Chow.schemeDeltaDimension` applies; the delta-dimension of a whole scheme is valued in
 `EInt`, hence the coercions.
 
@@ -153,15 +153,14 @@ private theorem dimensionAt_eq_of_equidimensional {k : Type u} [Field k]
 /-- A point specializing to the generic point of an irreducible component of a scheme is that
 generic point: its closure is an irreducible set containing the component, hence equal to it. -/
 private theorem eq_genericPoint_of_specializes {P : Scheme.{u}} (W : irreducibleComponents P)
-    {x : P} (h : x ⤳ W.property.1.genericPoint) : x = W.property.1.genericPoint := by
-  have hξW : IsGenericPoint W.property.1.genericPoint (W : Set P) :=
-    W.property.1.isGenericPoint_genericPoint
-        (isClosed_of_mem_irreducibleComponents (W : Set P) W.property)
+    {x : P} (h : x ⤳ W.2.1.genericPoint) : x = W.2.1.genericPoint := by
+  have hξW : IsGenericPoint W.2.1.genericPoint (W : Set P) :=
+    W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents (W : Set P) W.2)
   have hWsub : (W : Set P) ⊆ closure ({x} : Set P) := by
     rw [← hξW]
     exact closure_minimal (Set.singleton_subset_iff.mpr h.mem_closure) isClosed_closure
   have hx : IsGenericPoint x (W : Set P) :=
-    Set.Subset.antisymm (W.property.2 isIrreducible_singleton.closure hWsub) hWsub
+    Set.Subset.antisymm (W.2.2 isIrreducible_singleton.closure hWsub) hWsub
   exact hx.eq hξW
 
 /-- A flat morphism carries the generic point of an irreducible component of its source to the
@@ -173,8 +172,8 @@ public theorem component_genericPoint_maps_to_component_genericPoint
     {P Z : Scheme.{u}} (p : P ⟶ Z) [Flat p]
     (W : irreducibleComponents P) :
     ∃ V : irreducibleComponents Z,
-      p W.property.1.genericPoint = genericPoints.ofComponent V := by
-  let ξ : P := W.property.1.genericPoint
+      p W.2.1.genericPoint = genericPoints.ofComponent V := by
+  let ξ : P := W.2.1.genericPoint
   let V : irreducibleComponents Z :=
     ⟨irreducibleComponent (p ξ), irreducibleComponent_mem_irreducibleComponents (p ξ)⟩
   let η : Z := genericPoints.ofComponent V
@@ -189,9 +188,9 @@ through that point has Krull dimension zero: the point is maximal in its fibre, 
 specialization to it inside the fibre is already a generic point of the same component. -/
 private theorem fiber_stalk_krullDim_eq_zero_of_generic_component
     {P Z : Scheme.{u}} (p : P ⟶ Z) (W : irreducibleComponents P) :
-    ringKrullDim ((p.fiber (p W.property.1.genericPoint)).presheaf.stalk
-      (p.asFiber W.property.1.genericPoint)) = 0 := by
-  let ξ : P := W.property.1.genericPoint
+    ringKrullDim ((p.fiber (p W.2.1.genericPoint)).presheaf.stalk
+      (p.asFiber W.2.1.genericPoint)) = 0 := by
+  let ξ : P := W.2.1.genericPoint
   let y : p.fiber (p ξ) := p.asFiber ξ
   have hmax : IsMax y := by
     intro y' hy'
@@ -217,13 +216,13 @@ private theorem toNat_trdeg_generic_component
     {P Z : Scheme.{u}} (p : P ⟶ Z) [LocallyOfFiniteType p]
     (W : irreducibleComponents P) (r : ℕ)
     (hrel : AlgebraicGeometry.RelativeDimension p r) :
-    letI : Algebra (Z.residueField (p W.property.1.genericPoint))
-      (P.residueField W.property.1.genericPoint) :=
-        (p.residueFieldMap W.property.1.genericPoint).hom.toAlgebra
+    letI : Algebra (Z.residueField (p W.2.1.genericPoint))
+      (P.residueField W.2.1.genericPoint) :=
+        (p.residueFieldMap W.2.1.genericPoint).hom.toAlgebra
     Cardinal.toNat
-      (Algebra.trdeg (Z.residueField (p W.property.1.genericPoint))
-        (P.residueField W.property.1.genericPoint)) = r := by
-  let ξ : P := W.property.1.genericPoint
+      (Algebra.trdeg (Z.residueField (p W.2.1.genericPoint))
+        (P.residueField W.2.1.genericPoint)) = r := by
+  let ξ : P := W.2.1.genericPoint
   let η : Z := p ξ
   let F := p.fiber η
   let x : F := p.asFiber ξ
@@ -251,17 +250,16 @@ private theorem deltaDimension_component_eq_of_genericPoint_map
     (p : P ⟶ Z) [LocallyOfFiniteType p] (q : Z ⟶ C.S) [LocallyOfFiniteType q]
     (r : ℕ) (hrel : AlgebraicGeometry.RelativeDimension p r)
     (W : irreducibleComponents P) (V : irreducibleComponents Z)
-    (hη : p W.property.1.genericPoint = genericPoints.ofComponent V) :
+    (hη : p W.2.1.genericPoint = genericPoints.ofComponent V) :
     deltaDimension C (p ≫ q)
-      ⟨(W : Set P), W.property.1, isClosed_of_mem_irreducibleComponents (W : Set P) W.property⟩ =
+      ⟨(W : Set P), W.2.1, isClosed_of_mem_irreducibleComponents (W : Set P) W.2⟩ =
     deltaDimension C q
-      ⟨(V : Set Z), V.property.1, isClosed_of_mem_irreducibleComponents (V : Set Z) V.property⟩ +
-          (r : ℤ) := by
-  let ξ : P := W.property.1.genericPoint
+      ⟨(V : Set Z), V.2.1, isClosed_of_mem_irreducibleComponents (V : Set Z) V.2⟩ + (r : ℤ) := by
+  let ξ : P := W.2.1.genericPoint
   let η : Z := genericPoints.ofComponent V
   have hξW : IsGenericPoint ξ (W : Set P) :=
-    W.property.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents (W : Set P) W.property)
+    W.2.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents (W : Set P) W.2)
   have hηV : IsGenericPoint η (V : Set Z) := genericPoints.isGenericPoint_ofComponent V
   have htrdeg := toNat_trdeg_generic_component p W r hrel
   have hδ := relativeDimension_comp_add_of_trdeg C.dimensionFunction p q ξ r htrdeg
@@ -303,27 +301,27 @@ theorem schemeDeltaDimension_eq_of_equal_ranges
   have hV : (V : Set Z) = e '' (W : Set Y) := rfl
   have hVclosed : IsClosed (e '' (W : Set Y)) := by
     rw [← hV]
-    exact isClosed_of_mem_irreducibleComponents (V : Set Z) V.property
-  have hgen : e (genericPoints.ofComponent W).val = (genericPoints.ofComponent V).val := by
+    exact isClosed_of_mem_irreducibleComponents (V : Set Z) V.2
+  have hgen : e (genericPoints.ofComponent W).1 = (genericPoints.ofComponent V).1 := by
     have himg := (genericPoints.isGenericPoint_ofComponent W).image e.continuous
-    have himg' : IsGenericPoint (e (genericPoints.ofComponent W).val) (V : Set Z) := by
+    have himg' : IsGenericPoint (e (genericPoints.ofComponent W).1) (V : Set Z) := by
       simpa [hV, hVclosed] using himg
     exact himg'.eq (genericPoints.isGenericPoint_ofComponent V)
   let TV : IrreducibleCloseds Z :=
-    ⟨(V : Set Z), V.property.1, isClosed_of_mem_irreducibleComponents (V : Set Z) V.property⟩
+    ⟨(V : Set Z), V.2.1, isClosed_of_mem_irreducibleComponents (V : Set Z) V.2⟩
   let TW : IrreducibleCloseds Y :=
-    ⟨(W : Set Y), W.property.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.property⟩
+    ⟨(W : Set Y), W.2.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.2⟩
   have hdimV := deltaDimension_eq_of_isGenericPoint C (j ≫ p) TV
-    (genericPoints.ofComponent V).val (genericPoints.isGenericPoint_ofComponent V)
+    (genericPoints.ofComponent V).1 (genericPoints.isGenericPoint_ofComponent V)
   have hdimW := deltaDimension_eq_of_isGenericPoint C (i ≫ p) TW
-    (genericPoints.ofComponent W).val (genericPoints.isGenericPoint_ofComponent W)
+    (genericPoints.ofComponent W).1 (genericPoints.isGenericPoint_ofComponent W)
   change (deltaDimension C (j ≫ p) TV : EInt) = (deltaDimension C (i ≫ p) TW : EInt)
   rw [hdimV, hdimW]
   apply congrArg (fun n : ℤ => (n : EInt))
   rw [relativeDimension_comp_closedImmersion C.dimensionFunction j p
-      (genericPoints.ofComponent V).val,
+      (genericPoints.ofComponent V).1,
     relativeDimension_comp_closedImmersion C.dimensionFunction i p
-      (genericPoints.ofComponent W).val]
+      (genericPoints.ofComponent W).1]
   rw [← hgen, ← he]
 
 
@@ -361,19 +359,17 @@ theorem schemeDeltaDimension_pullback_le
       _ = pullback.fst f i ≫ sX := by rw [Category.assoc, hbase]
   let α : irreducibleComponents P → EInt := fun W =>
     (deltaDimension C (p ≫ q)
-      ⟨(W : Set P), W.property.1,
-          isClosed_of_mem_irreducibleComponents (W : Set P) W.property⟩ : EInt)
+      ⟨(W : Set P), W.2.1, isClosed_of_mem_irreducibleComponents (W : Set P) W.2⟩ : EInt)
   let β : irreducibleComponents Z → EInt := fun V =>
     (deltaDimension C q
-      ⟨(V : Set Z), V.property.1,
-          isClosed_of_mem_irreducibleComponents (V : Set Z) V.property⟩ : EInt)
+      ⟨(V : Set Z), V.2.1, isClosed_of_mem_irreducibleComponents (V : Set Z) V.2⟩ : EInt)
   have hbound (V : irreducibleComponents Z) : β V ≤ (k : EInt) := by
     have hz := hZ
     rw [schemeDeltaDimension_eq_iSup] at hz
     exact le_trans (le_iSup (fun V : irreducibleComponents Z =>
       (deltaDimension C q
-        ⟨(V : Set Z), V.property.1,
-          isClosed_of_mem_irreducibleComponents (V : Set Z) V.property⟩ : EInt)) V) hz
+        ⟨(V : Set Z), V.2.1,
+          isClosed_of_mem_irreducibleComponents (V : Set Z) V.2⟩ : EInt)) V) hz
   have hdimMap :
       schemeDeltaDimension C (pullback.fst f i ≫ sX) = schemeDeltaDimension C (p ≫ q) := by
     rw [schemeDeltaDimension_eq_iSup, schemeDeltaDimension_eq_iSup]

@@ -181,7 +181,7 @@ theorem exists_sieve_mem_pow_chartSectionIdeal_smul_top_of_mem_idealPowSubmodule
     exists_sieve_mem_pow_chartIdeal_smul_top B S hS F hF I M n _ (hS₀' g hg)
   refine (SmallEtale.topology B S hS F).superset_covering ?_ hS₁
   intro Y' k hk
-  change chartRestrictLinear M (k ≫ g) t ∈ _
+  show chartRestrictLinear M (k ≫ g) t ∈ _
   rw [chartRestrictLinear_comp M g k t]
   exact hS₁' k hk
 
@@ -253,7 +253,7 @@ theorem isCartesianOnAffineCharts_idealPowSubmodule (I : IdealSheaves B S hS F h
       Submodule.subset_span ⟨⟨x, hx⟩, rfl⟩, ?_⟩
     exact PresheafOfModules.naturality_apply (idealPowModuleι I n M).val φ.op ⟨x, hx⟩
   obtain ⟨w, hw, hwy⟩ : ((idealPowModuleι I n M).val.app (op V)).hom y ∈ Z :=
-    Submodule.span_le.2 hsub (hle y.property)
+    Submodule.span_le.2 hsub (hle y.2)
   exact (Subtype.ext hwy : w = y) ▸ hw
 
 /-- **`𝓘 ^ n M` is quasi-coherent** for `𝓘` a quasi-coherent sheaf of ideals and `M` a

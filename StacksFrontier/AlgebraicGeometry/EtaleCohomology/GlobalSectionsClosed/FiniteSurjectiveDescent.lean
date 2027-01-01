@@ -140,12 +140,11 @@ private theorem toPlus_locally_surjective_general
   refine ⟨?_⟩
   intro X x
   obtain ⟨S, y, rfl⟩ := exists_rep x
-  refine J.superset_covering (fun Y f hf => ⟨y.val ⟨Y, f, hf⟩, ?_⟩) S.property
+  refine J.superset_covering (fun Y f hf => ⟨y.1 ⟨Y, f, hf⟩, ?_⟩) S.2
   rw [toPlus_eq_mk, res_mk_eq_mk_pullback, eq_mk_iff_exists]
   refine ⟨S.pullback f, homOfLE le_top, 𝟙 _, ?_⟩
   ext ⟨Z, g, hg⟩
-  simpa using! y.property
-    { fst.hf := hf, snd.hf := S.val.downward_closed hf g, r.g₁ := g, r.g₂ := 𝟙 Z, .. }
+  simpa using! y.2 { fst.hf := hf, snd.hf := S.1.downward_closed hf g, r.g₁ := g, r.g₂ := 𝟙 Z, .. }
 
 private theorem toSheafify_locally_surjective_general
     {C : Type u₁} [Category.{u₂} C] (J : GrothendieckTopology C)
@@ -196,7 +195,7 @@ private theorem toSheafify_locally_injective_general
     rw [toPlus_eq_mk, toPlus_eq_mk, eq_mk_iff_exists] at h
     obtain ⟨W, h₁, h₂, e⟩ := h
     exact J.superset_covering
-      (fun Y f hf => congr_fun (congr_arg Subtype.val e) ⟨Y, f, hf⟩) W.property
+      (fun Y f hf => congr_fun (congr_arg Subtype.val e) ⟨Y, f, hf⟩) W.2
   have := hplus P
   have := hplus (J.plusObj P)
   have : Presheaf.IsLocallyInjective J (J.toSheafify P) := by
@@ -1587,7 +1586,7 @@ private theorem smallEtaleLiftFamily_surjective
       _ = (U j).hom (a y) := by
         change (Sigma.ι (fun j => (U j).left) j ≫ p) (a y) = (U j).hom (a y)
         exact congrArg (fun k : (U j).left ⟶ X => k (a y))
-          (Sigma.ι_comp_desc (fun j => (U j).hom) j)
+          (Sigma.ι_desc (fun j => (U j).hom) j)
       _ = i ((V j).hom y) := by
         simpa [Scheme.Hom.comp_apply] using congrArg (fun k => k y) ha
       _ = i z := congrArg i hy)
@@ -2433,7 +2432,7 @@ private def smallSheafModel_section
   let : Small.{max u₁ u₂, w} (Q.toFunctor.obj X) :=
     small_lift.{w, max u₁ u₂, max u₁ u₂} (Q.toFunctor.obj X)
   exact fun s => ((equivShrink.{max u₁ u₂, w}
-    (Q.toFunctor.obj X)).symm s).val
+    (Q.toFunctor.obj X)).symm s).1
 
 private theorem smallSheafModel_section_map
     {C : Type u₁} [Category.{u₂} C] (J : GrothendieckTopology C)
@@ -2476,7 +2475,7 @@ private theorem smallSheafModel_section_surjective_on_subsheaf
     small_lift.{w, max u₁ u₂, max u₁ u₂} (Q.toFunctor.obj X)
   refine ⟨equivShrink (Q.toFunctor.obj X) ⟨s, hs⟩, ?_⟩
   change ((equivShrink (Q.toFunctor.obj X)).symm
-    ((equivShrink (Q.toFunctor.obj X)) ⟨s, hs⟩)).val = s
+    ((equivShrink (Q.toFunctor.obj X)) ⟨s, hs⟩)).1 = s
   exact congrArg Subtype.val
     ((equivShrink (Q.toFunctor.obj X)).symm_apply_apply ⟨s, hs⟩)
 
@@ -2509,7 +2508,7 @@ private theorem zariskiSheaf_eq_of_locally_eq
     (h : ∀ (x : X) (_hx : x ∈ U), ∃ (V : Opens X) (i : V ⟶ U),
       x ∈ V ∧ F.obj.map i.op a = F.obj.map i.op b) : a = b := by
   classical
-  choose V i hV heq using fun x : U => h x.val x.property
+  choose V i hV heq using fun x : U => h x.1 x.2
   have hc : U ≤ iSup V := by
     intro x hx
     exact (le_iSup V ⟨x, hx⟩) (hV ⟨x, hx⟩)

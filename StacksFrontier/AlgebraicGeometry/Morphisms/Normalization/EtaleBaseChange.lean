@@ -126,15 +126,15 @@ theorem isPullback_normalizationSchemeMap_of_etale :
     pullback.lift (normalizationSchemeMap φ hX hY) (X.normalization hX) hsq with hliftdef
   obtain ⟨u, hu, -⟩ := Scheme.existsUnique_lift_normalization hX
     (pullback.snd (Y.normalization hY) φ)
-    (fun η ↦ mem_genericPoints_pullback_snd φ hY η.property)
+    (fun η ↦ mem_genericPoints_pullback_snd φ hY η.2)
   have hunique := Scheme.existsUnique_lift_normalization hX (X.normalization hX)
-    (fun η ↦ Scheme.normalization_mem_genericPoints X hX η.property)
+    (fun η ↦ Scheme.normalization_mem_genericPoints X hX η.2)
   have hliftu : lift ≫ u = 𝟙 (X.normalizationScheme hX) :=
     hunique.unique (by rw [Category.assoc, hu, hliftdef, pullback.lift_snd])
       (Category.id_comp _)
   have huniqueY := Scheme.existsUnique_lift_normalization hY
     (pullback.fst (Y.normalization hY) φ ≫ Y.normalization hY)
-    (fun η ↦ mem_genericPoints_pullback_fst_normalization φ hY η.property)
+    (fun η ↦ mem_genericPoints_pullback_fst_normalization φ hY η.2)
   have hfst : u ≫ normalizationSchemeMap φ hX hY = pullback.fst (Y.normalization hY) φ :=
     huniqueY.unique
       (by rw [Category.assoc, hsq, ← Category.assoc, hu, pullback.condition]) rfl

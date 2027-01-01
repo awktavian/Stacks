@@ -51,9 +51,13 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -100,9 +104,8 @@ def associatedRestrictToChartSchemeIso (V : BigFppfOver B integerBase hZ)
 site.** If `p : V ⟶ X` and the reading `baseChangeModule ω V p` of `ω` on the Zariski site of `V`
 is `𝒪_V`, then so is the pullback of `ω` to the small étale site of `V` (Stacks 03DX). -/
 theorem nonempty_modulePullback_iso_unit_of_zariski_iso_unit
-    {X : AlgebraicSpaces B integerBase hZ} (ω : Space.Modules.{u, u} B integerBase hZ X.obj
-        X.property)
-    (V : BigFppfOver B integerBase hZ) (p : yoneda.obj V ⟶ X.obj)
+    {X : AlgebraicSpaces B integerBase hZ} (ω : Space.Modules.{u, u} B integerBase hZ X.1 X.2)
+    (V : BigFppfOver B integerBase hZ) (p : yoneda.obj V ⟶ X.1)
     (hω : ((Space.modulePullback B integerBase hZ
       (ObjectProperty.homMk p : schemeSpace V ⟶ X)).obj ω).IsQuasicoherentOnSite)
     (e : Space.baseChangeModule B integerBase hZ ω V p ≅
@@ -121,18 +124,17 @@ theorem nonempty_modulePullback_iso_unit_of_zariski_iso_unit
 /-- **A nonzero map between trivial modules on a space whose global functions form a field is an
 isomorphism**: through the trivializations it is a nonzero endomorphism of `𝒪`. -/
 theorem isIso_of_ne_zero_between_trivial {Z : AlgebraicSpaces B integerBase hZ}
-    (hfield : IsField (Space.globalFunctions B integerBase hZ Z.obj))
-    {M L : Space.Modules.{u, u} B integerBase hZ Z.obj Z.property}
+    (hfield : IsField (Space.globalFunctions B integerBase hZ Z.1))
+    {M L : Space.Modules.{u, u} B integerBase hZ Z.1 Z.2}
     (a : M ≅ SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B integerBase hZ Z.obj Z.property).O)))
+      (Space.smallEtaleRingedSite B integerBase hZ Z.1 Z.2).O)))
     (b : L ≅ SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B integerBase hZ Z.obj Z.property).O)))
+      (Space.smallEtaleRingedSite B integerBase hZ Z.1 Z.2).O)))
     (σ : M ⟶ L) (hσ : σ ≠ 0) : IsIso σ := by
   have h' : σ = a.hom ≫ (a.inv ≫ σ ≫ b.hom) ≫ b.inv := by simp
   have hψ : a.inv ≫ σ ≫ b.hom ≠ 0 := fun h => hσ (by rw [h', h, zero_comp, comp_zero])
   have : IsIso (a.inv ≫ σ ≫ b.hom) :=
-    Space.isIso_of_ne_zero B integerBase hZ Z.obj Z.property hfield (End.of (a.inv ≫ σ ≫ b.hom))
-      fun h => hψ congr(($h).asHom)
+    Space.isIso_of_ne_zero B integerBase hZ Z.1 Z.2 hfield _ hψ
   rw [h']
   infer_instance
 
@@ -151,11 +153,10 @@ theorem isField_globalFunctions_yoneda_of_isIso_appTop {R : CommRingCat.{u}} (hR
 on the small étale site of a presentation `V` of the fibre `X_s` (Stacks 0E3K). -/
 private theorem nonempty_modulePullback_fibre_iso_unit_of_genus_eq_one {X : CurveFamily B hZ}
     (hX : IsPrestableCurveFamily B hZ X)
-    (ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
-    (hωinv : Stacks.SheafOfModules.IsInvertible
-        (Space.structurePresheaf B integerBase hZ X.total.obj)
+    (ω : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property ω)
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property ω)
     (hω : CurveFamily.IsDualizingOnFibres B hZ X ω)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) {V : BigFppfOver B integerBase hZ}
     {v : V ⟶ CurveFamily.residuePoint B hZ X s} {q : yoneda.obj V ⟶ X.total.obj}
@@ -252,11 +253,10 @@ their dualizing sheaves, `c : T ⟶ S` and `t ∈ T` over `s`, and `V'` a presen
 (Stacks 0E3K), and `H⁰(V', 𝒪) = κ(t)` is a field. -/
 theorem isIso_modulePullback_map_fibre_of_ne_zero {X : CurveFamily B hZ}
     (hX : IsPrestableCurveFamily B hZ X)
-    (ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
-    (hωinv : Stacks.SheafOfModules.IsInvertible
-        (Space.structurePresheaf B integerBase hZ X.total.obj)
+    (ω : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property ω)
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property ω)
     (hω : CurveFamily.IsDualizingOnFibres B hZ X ω)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) {V : BigFppfOver B integerBase hZ}
     {v : V ⟶ CurveFamily.residuePoint B hZ X s} {q : yoneda.obj V ⟶ X.total.obj}
@@ -276,8 +276,8 @@ theorem isIso_modulePullback_map_fibre_of_ne_zero {X : CurveFamily B hZ}
     {q' : yoneda.obj V' ⟶ (X.baseChange c).total.obj}
     (hq' : CurveFamily.IsFibrePresentation B hZ (X.baseChange c) t v' q')
     (σ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ (X.baseChange c).total.obj
-          (X.baseChange c).total.property).O)) ⟶
+        (Space.smallEtaleRingedSite B integerBase hZ (X.baseChange c).total.1
+          (X.baseChange c).total.2).O)) ⟶
         (Space.modulePullback B integerBase hZ (X.baseChangeHom c).totalMap).obj ω)
     (hσ : (Space.modulePullback B integerBase hZ
       (ObjectProperty.homMk q' : schemeSpace V' ⟶ (X.baseChange c).total)).map σ ≠ 0) :

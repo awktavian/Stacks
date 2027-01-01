@@ -93,7 +93,7 @@ theorem toSpecΓ_specMap_eq {X : Scheme.{u}} (Z : X.Opens) {R : CommRingCat.{u}}
 subscheme `π⁻¹(U)`. -/
 theorem GluedSpectrum.chartAppLE_eq {s : RelativeSpecSituation.{u}} (X : GluedSpectrum s)
     (U : s.base.affineOpens) :
-    X.chartAppLE U = (X.toBase ⁻¹ᵁ U.val).topIso.inv ≫ (X.chartIsoPreimage U).hom.appTop := by
+    X.chartAppLE U = (X.toBase ⁻¹ᵁ U.1).topIso.inv ≫ (X.chartIsoPreimage U).hom.appTop := by
   have h := appLE_congr_hom (X.chartIsoPreimage_hom_ι U) (le_preimage_of_comp_ι _)
     (X.chart_preimage U).ge
   rw [show X.chartAppLE U = _ from h.symm, appLE_comp_ι, ιTopIso_eq_topIso_inv]
@@ -115,10 +115,10 @@ noncomputable def universalAlgebraMap :
 /-- Over an affine open `U` of the base, the universal map is inverse to the identification of
 the sections of the structure sheaf of the relative spectrum over `π⁻¹(U)` with `A(U)`. -/
 theorem universalAlgebraMap_app_chartAppLE (U : s.base.affineOpens) :
-    (universalAlgebraMap s).right.app (.op U.val) ≫ (gluedSpectrum s).chartAppLE U =
-      (Scheme.ΓSpecIso (s.algebra.sections U.val)).inv := by
-  have h1 : (gluedSpectrum s).chartAppLE U ≫ (Scheme.ΓSpecIso (s.algebra.sections U.val)).hom
-      = (pushforwardSheafIso s.algebra).hom.hom.app (.op (U.val : s.base.Opens)) :=
+    (universalAlgebraMap s).right.app (.op U.1) ≫ (gluedSpectrum s).chartAppLE U =
+      (Scheme.ΓSpecIso (s.algebra.sections U.1)).inv := by
+  have h1 : (gluedSpectrum s).chartAppLE U ≫ (Scheme.ΓSpecIso (s.algebra.sections U.1)).hom
+      = (pushforwardSheafIso s.algebra).hom.hom.app (.op (U.1 : s.base.Opens)) :=
     (pushforwardSheafIso_hom_app s.algebra U).symm
   have h2 : (TopCat.Sheaf.forget CommRingCat.{u} s.base).map
           (pushforwardSheafIso s.algebra).inv ≫
@@ -126,11 +126,11 @@ theorem universalAlgebraMap_app_chartAppLE (U : s.base.affineOpens) :
       = 𝟙 _ := by
     rw [← Functor.map_comp, Iso.inv_hom_id]
     exact (TopCat.Sheaf.forget CommRingCat.{u} s.base).map_id _
-  have h3 : (pushforwardSheafIso s.algebra).inv.hom.app (.op (U.val : s.base.Opens)) ≫
-      (pushforwardSheafIso s.algebra).hom.hom.app (.op (U.val : s.base.Opens)) =
-      𝟙 (s.algebra.sections U.val) :=
-    congrArg (fun k => NatTrans.app k (.op (U.val : s.base.Opens))) h2
-  refine (Iso.comp_hom_eq_id (Scheme.ΓSpecIso (s.algebra.sections U.val))).mp ?_
+  have h3 : (pushforwardSheafIso s.algebra).inv.hom.app (.op (U.1 : s.base.Opens)) ≫
+      (pushforwardSheafIso s.algebra).hom.hom.app (.op (U.1 : s.base.Opens)) =
+      𝟙 (s.algebra.sections U.1) :=
+    congrArg (fun k => NatTrans.app k (.op (U.1 : s.base.Opens))) h2
+  refine (Iso.comp_hom_eq_id (Scheme.ΓSpecIso (s.algebra.sections U.1))).mp ?_
   rw [Category.assoc, h1]
   exact h3
 
@@ -158,17 +158,17 @@ instance isIso_chartAppLE (U : s.base.affineOpens) :
 /-- The universal map over an affine open `U` of the base, written through the identification of
 the chart of `U` with the open subscheme `π⁻¹(U)`. -/
 theorem universalAlgebraMap_app (U : s.base.affineOpens) :
-    (universalAlgebraMap s).right.app (.op U.val) =
-      (Scheme.ΓSpecIso (s.algebra.sections U.val)).inv ≫
+    (universalAlgebraMap s).right.app (.op U.1) =
+      (Scheme.ΓSpecIso (s.algebra.sections U.1)).inv ≫
         ((gluedSpectrum s).chartIsoPreimage U).inv.appTop ≫
-          ((gluedSpectrum s).toBase ⁻¹ᵁ U.val).topIso.hom := by
+          ((gluedSpectrum s).toBase ⁻¹ᵁ U.1).topIso.hom := by
   have hinv : ((gluedSpectrum s).chartIsoPreimage U).inv.appTop ≫
       ((gluedSpectrum s).chartIsoPreimage U).hom.appTop = 𝟙 _ := by
     rw [← Scheme.Hom.comp_appTop, Iso.hom_inv_id, Scheme.Hom.id_appTop]
-  have key : ((Scheme.ΓSpecIso (s.algebra.sections U.val)).inv ≫
+  have key : ((Scheme.ΓSpecIso (s.algebra.sections U.1)).inv ≫
         ((gluedSpectrum s).chartIsoPreimage U).inv.appTop ≫
-        ((gluedSpectrum s).toBase ⁻¹ᵁ U.val).topIso.hom) ≫ (gluedSpectrum s).chartAppLE U =
-      (Scheme.ΓSpecIso (s.algebra.sections U.val)).inv := by
+        ((gluedSpectrum s).toBase ⁻¹ᵁ U.1).topIso.hom) ≫ (gluedSpectrum s).chartAppLE U =
+      (Scheme.ΓSpecIso (s.algebra.sections U.1)).inv := by
     rw [GluedSpectrum.chartAppLE_eq, Category.assoc, Category.assoc, Iso.hom_inv_id_assoc,
       hinv, Category.comp_id]
   exact (cancel_mono ((gluedSpectrum s).chartAppLE U)).mp
@@ -178,9 +178,9 @@ theorem universalAlgebraMap_app (U : s.base.affineOpens) :
 /-- The universal map over an affine open `U` of the base, transported to the global sections of
 the open subscheme `π⁻¹(U)`. -/
 theorem universalAlgebraMap_app_comp_topIso_inv (U : s.base.affineOpens) :
-    (universalAlgebraMap s).right.app (.op U.val) ≫
-        ((gluedSpectrum s).toBase ⁻¹ᵁ U.val).topIso.inv =
-      (Scheme.ΓSpecIso (s.algebra.sections U.val)).inv ≫
+    (universalAlgebraMap s).right.app (.op U.1) ≫
+        ((gluedSpectrum s).toBase ⁻¹ᵁ U.1).topIso.inv =
+      (Scheme.ΓSpecIso (s.algebra.sections U.1)).inv ≫
         ((gluedSpectrum s).chartIsoPreimage U).inv.appTop := by
   rw [universalAlgebraMap_app, Category.assoc, Category.assoc, Iso.hom_inv_id,
     Category.comp_id]
@@ -189,8 +189,8 @@ theorem universalAlgebraMap_app_comp_topIso_inv (U : s.base.affineOpens) :
 sections: it is inverse to the identification of the sections of the structure sheaf of the
 relative spectrum over `π⁻¹(U)` with `A(U)`. -/
 instance isIso_universalAlgebraMap_app (U : s.base.affineOpens) :
-    IsIso ((universalAlgebraMap s).right.app (.op U.val)) := by
-  have h : IsIso ((universalAlgebraMap s).right.app (.op U.val) ≫
+    IsIso ((universalAlgebraMap s).right.app (.op U.1)) := by
+  have h : IsIso ((universalAlgebraMap s).right.app (.op U.1) ≫
       (gluedSpectrum s).chartAppLE U) := by
     rw [universalAlgebraMap_app_chartAppLE]
     infer_instance
@@ -205,15 +205,15 @@ variable {T : Scheme.{u}} (p : RelativeSpecPair s T)
 attached to a pair: the canonical morphism to the spectrum of its sections, followed by the
 chart of `U`. -/
 noncomputable def pairLocal (U : s.base.affineOpens) :
-    (p.1 ⁻¹ᵁ U.val).toScheme ⟶ (gluedSpectrum s).scheme :=
-  (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.val)) ≫ (gluedSpectrum s).chart U
+    (p.1 ⁻¹ᵁ U.1).toScheme ⟶ (gluedSpectrum s).scheme :=
+  (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.1)) ≫ (gluedSpectrum s).chart U
 
 /-- The local morphisms attached to a pair are compatible with the inclusion of the inverse image
 of a smaller affine open into that of a larger one. -/
-theorem pairLocal_naturality (U V : s.base.affineOpens) (h : U.val ≤ V.val) :
+theorem pairLocal_naturality (U V : s.base.affineOpens) (h : U.1 ≤ V.1) :
     T.homOfLE (p.1.preimage_mono h) ≫ pairLocal p V = pairLocal p U := by
-  have hn : s.algebra.right.obj.map (homOfLE h).op ≫ p.2.right.app (.op U.val) =
-      p.2.right.app (.op V.val) ≫ T.presheaf.map (homOfLE (p.1.preimage_mono h)).op :=
+  have hn : s.algebra.right.obj.map (homOfLE h).op ≫ p.2.right.app (.op U.1) =
+      p.2.right.app (.op V.1) ≫ T.presheaf.map (homOfLE (p.1.preimage_mono h)).op :=
     p.2.right.naturality (homOfLE h).op
   dsimp only [pairLocal]
   rw [← Scheme.Opens.toSpecΓ_SpecMap_presheaf_map_assoc, ← Spec.map_comp_assoc, ← hn,
@@ -224,26 +224,27 @@ theorem pairLocal_naturality (U V : s.base.affineOpens) (h : U.val ≤ V.val) :
 morphism of the relative spectrum, is the restriction of the first component of the pair to
 the inverse image of `U`. -/
 theorem pairLocal_toBase (U : s.base.affineOpens) :
-    pairLocal p U ≫ (gluedSpectrum s).toBase = (p.1 ⁻¹ᵁ U.val).ι ≫ p.1 := by
-  have hw : s.algebra.hom.hom.app (.op U.val) ≫ p.2.right.app (.op U.val) = p.1.app U.val :=
-    congrArg (fun k => k.app (.op U.val)) (Under.w p.2)
+    pairLocal p U ≫ (gluedSpectrum s).toBase = (p.1 ⁻¹ᵁ U.1).ι ≫ p.1 := by
+  have hw : s.algebra.hom.hom.app (.op U.1) ≫ p.2.right.app (.op U.1) = p.1.app U.1 :=
+    congrArg (fun k => k.app (.op U.1)) (Under.w p.2)
   calc pairLocal p U ≫ (gluedSpectrum s).toBase
-      = (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫
-          (Spec.map (p.2.right.app (.op U.val)) ≫ (gluedSpectrum s).chart U) ≫
+      = (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫
+          (Spec.map (p.2.right.app (.op U.1)) ≫ (gluedSpectrum s).chart U) ≫
             (gluedSpectrum s).toBase := Category.assoc _ _ _
-    _ = (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.val)) ≫
+    _ = (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.1)) ≫
           ((gluedSpectrum s).chart U ≫ (gluedSpectrum s).toBase) :=
-        congrArg (fun k => (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫ k) (Category.assoc _ _ _)
-    _ = (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.val)) ≫
-          (Spec.map (s.algebra.hom.hom.app (.op U.val)) ≫ U.property.isoSpec.inv ≫ U.val.ι) :=
-        congrArg (fun k => (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫
-          Spec.map (p.2.right.app (.op U.val)) ≫ k) ((gluedSpectrum s).chart_comp_toBase U)
-    _ = (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫ Spec.map (p.1.app U.val) ≫ U.property.isoSpec.inv ≫ U.val.ι := by
+        congrArg (fun k => (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫ k) (Category.assoc _ _ _)
+    _ = (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.1)) ≫
+          (Spec.map (s.algebra.hom.hom.app (.op U.1)) ≫ U.2.isoSpec.inv ≫ U.1.ι) :=
+        congrArg (fun k => (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫
+          Spec.map (p.2.right.app (.op U.1)) ≫ k) ((gluedSpectrum s).chart_comp_toBase U)
+    _ = (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫ Spec.map (p.1.app U.1) ≫ U.2.isoSpec.inv ≫ U.1.ι := by
         rw [← Spec.map_comp_assoc, hw]
-    _ = p.1 ∣_ U.val ≫ U.val.toSpecΓ ≫ U.property.fromSpec :=
-        Scheme.Opens.toSpecΓ_naturality_assoc p.1 U.val U.property.fromSpec
-    _ = p.1 ∣_ U.val ≫ U.val.ι := congrArg (fun k => p.1 ∣_ U.val ≫ k) U.property.toSpecΓ_fromSpec
-    _ = (p.1 ⁻¹ᵁ U.val).ι ≫ p.1 := morphismRestrict_ι p.1 U.val
+        rfl
+    _ = p.1 ∣_ U.1 ≫ U.1.toSpecΓ ≫ U.2.fromSpec :=
+        Scheme.Opens.toSpecΓ_naturality_assoc p.1 U.1 U.2.fromSpec
+    _ = p.1 ∣_ U.1 ≫ U.1.ι := congrArg (fun k => p.1 ∣_ U.1 ≫ k) U.2.toSpecΓ_fromSpec
+    _ = (p.1 ⁻¹ᵁ U.1).ι ≫ p.1 := morphismRestrict_ι p.1 U.1
 
 /-- The morphism to the relative spectrum attached to a pair `(f, φ)`. -/
 noncomputable def pairToHom : T ⟶ (gluedSpectrum s).scheme :=
@@ -253,7 +254,7 @@ noncomputable def pairToHom : T ⟶ (gluedSpectrum s).scheme :=
 base, to the local morphism attached to the pair over `U`. -/
 @[reassoc]
 theorem ι_pairToHom (U : s.base.affineOpens) :
-    (p.1 ⁻¹ᵁ U.val).ι ≫ pairToHom p = pairLocal p U :=
+    (p.1 ⁻¹ᵁ U.1).ι ≫ pairToHom p = pairLocal p U :=
   Scheme.ι_glueOverAffinePreimages p.1 (pairLocal p) (pairLocal_naturality p) U
 
 /-- The morphism attached to a pair `(f, φ)`, followed by the structure morphism of the relative
@@ -267,13 +268,13 @@ theorem pairToHom_toBase : pairToHom p ≫ (gluedSpectrum s).toBase = p.1 := by
 /-- Over an affine open `U` of the base, the universal map followed by the sections of the
 morphism attached to a pair `(f, φ)` is the component of `φ` over `U`. -/
 theorem pairToHom_appLE (U : s.base.affineOpens)
-    (h : p.1 ⁻¹ᵁ U.val ≤ pairToHom p ⁻¹ᵁ ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)) :
-    (universalAlgebraMap s).right.app (.op U.val) ≫
-        (pairToHom p).appLE ((gluedSpectrum s).toBase ⁻¹ᵁ U.val) (p.1 ⁻¹ᵁ U.val) h =
-      p.2.right.app (.op U.val) := by
-  set W := p.1 ⁻¹ᵁ U.val
-  set Z := (gluedSpectrum s).toBase ⁻¹ᵁ U.val
-  set χ := p.2.right.app (.op U.val) with hχ
+    (h : p.1 ⁻¹ᵁ U.1 ≤ pairToHom p ⁻¹ᵁ ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)) :
+    (universalAlgebraMap s).right.app (.op U.1) ≫
+        (pairToHom p).appLE ((gluedSpectrum s).toBase ⁻¹ᵁ U.1) (p.1 ⁻¹ᵁ U.1) h =
+      p.2.right.app (.op U.1) := by
+  set W := p.1 ⁻¹ᵁ U.1
+  set Z := (gluedSpectrum s).toBase ⁻¹ᵁ U.1
+  set χ := p.2.right.app (.op U.1) with hχ
   set l := W.toSpecΓ ≫ Spec.map χ with hl
   have hi : (⊤ : W.toScheme.Opens) ≤ (W.ι ≫ pairToHom p) ⁻¹ᵁ Z := by
     rw [Scheme.Hom.comp_preimage]
@@ -299,33 +300,33 @@ along `f` is the restriction of `f` to the inverse image of `U`. -/
 theorem pairLocal_pullback_universalRelativeSpecPair (f : T ⟶ (gluedSpectrum s).scheme)
     (U : s.base.affineOpens) :
     pairLocal (RelativeSpecPair.pullback f (universalRelativeSpecPair s)) U =
-      ((f ≫ (gluedSpectrum s).toBase) ⁻¹ᵁ U.val).ι ≫ f := by
+      ((f ≫ (gluedSpectrum s).toBase) ⁻¹ᵁ U.1).ι ≫ f := by
   have hecomp : ((gluedSpectrum s).chartIsoPreimage U).inv ≫ (gluedSpectrum s).chart U =
-      ((gluedSpectrum s).toBase ⁻¹ᵁ U.val).ι := by
+      ((gluedSpectrum s).toBase ⁻¹ᵁ U.1).ι := by
     rw [← (gluedSpectrum s).chartIsoPreimage_hom_ι U, Iso.inv_hom_id_assoc]
-  have hinv : ((gluedSpectrum s).toBase ⁻¹ᵁ U.val).toSpecΓ ≫
-        Spec.map ((universalAlgebraMap s).right.app (.op U.val)) =
+  have hinv : ((gluedSpectrum s).toBase ⁻¹ᵁ U.1).toSpecΓ ≫
+        Spec.map ((universalAlgebraMap s).right.app (.op U.1)) =
       ((gluedSpectrum s).chartIsoPreimage U).inv :=
     toSpecΓ_specMap_eq _ _ _ (universalAlgebraMap_app_comp_topIso_inv s U)
   have h0 : pairLocal (RelativeSpecPair.pullback f (universalRelativeSpecPair s)) U =
-      ((f ≫ (gluedSpectrum s).toBase) ⁻¹ᵁ U.val).toSpecΓ ≫
-        Spec.map (f.app ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)) ≫
-          Spec.map ((universalAlgebraMap s).right.app (.op U.val)) ≫
+      ((f ≫ (gluedSpectrum s).toBase) ⁻¹ᵁ U.1).toSpecΓ ≫
+        Spec.map (f.app ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)) ≫
+          Spec.map ((universalAlgebraMap s).right.app (.op U.1)) ≫
             (gluedSpectrum s).chart U :=
-    congrArg (fun k => ((f ≫ (gluedSpectrum s).toBase) ⁻¹ᵁ U.val).toSpecΓ ≫ k)
-      (Spec.map_comp_assoc ((universalAlgebraMap s).right.app (.op U.val))
-        (f.app ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)) ((gluedSpectrum s).chart U))
-  have h1 := Scheme.Opens.toSpecΓ_naturality_assoc f ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)
-    (Spec.map ((universalAlgebraMap s).right.app (.op U.val)) ≫ (gluedSpectrum s).chart U)
-  have h2 : ((gluedSpectrum s).toBase ⁻¹ᵁ U.val).toSpecΓ ≫
-        Spec.map ((universalAlgebraMap s).right.app (.op U.val)) ≫
+    congrArg (fun k => ((f ≫ (gluedSpectrum s).toBase) ⁻¹ᵁ U.1).toSpecΓ ≫ k)
+      (Spec.map_comp_assoc ((universalAlgebraMap s).right.app (.op U.1))
+        (f.app ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)) ((gluedSpectrum s).chart U))
+  have h1 := Scheme.Opens.toSpecΓ_naturality_assoc f ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)
+    (Spec.map ((universalAlgebraMap s).right.app (.op U.1)) ≫ (gluedSpectrum s).chart U)
+  have h2 : ((gluedSpectrum s).toBase ⁻¹ᵁ U.1).toSpecΓ ≫
+        Spec.map ((universalAlgebraMap s).right.app (.op U.1)) ≫
           (gluedSpectrum s).chart U =
-      ((gluedSpectrum s).toBase ⁻¹ᵁ U.val).ι :=
+      ((gluedSpectrum s).toBase ⁻¹ᵁ U.1).ι :=
     (Category.assoc _ _ _).symm.trans
       ((congrArg (fun k => k ≫ (gluedSpectrum s).chart U) hinv).trans hecomp)
   exact h0.trans (h1.trans ((congrArg
-    (fun k => f ∣_ ((gluedSpectrum s).toBase ⁻¹ᵁ U.val) ≫ k) h2).trans
-      (morphismRestrict_ι f ((gluedSpectrum s).toBase ⁻¹ᵁ U.val))))
+    (fun k => f ∣_ ((gluedSpectrum s).toBase ⁻¹ᵁ U.1) ≫ k) h2).trans
+      (morphismRestrict_ι f ((gluedSpectrum s).toBase ⁻¹ᵁ U.1))))
 
 /-- The morphism attached to the pullback of the universal element along `f` is `f`. -/
 theorem pairToHom_pullback_universalRelativeSpecPair (f : T ⟶ (gluedSpectrum s).scheme) :
@@ -340,10 +341,10 @@ followed by the sections of `m` is the component of `φ` over `U`. -/
 theorem pullback_universalRelativeSpecPair_eq (m : T ⟶ (gluedSpectrum s).scheme)
     (hb : m ≫ (gluedSpectrum s).toBase = p.1)
     (hm : ∀ (U : s.base.affineOpens)
-      (h : p.1 ⁻¹ᵁ U.val ≤ m ⁻¹ᵁ ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)),
-      (universalAlgebraMap s).right.app (.op U.val) ≫
-          m.appLE ((gluedSpectrum s).toBase ⁻¹ᵁ U.val) (p.1 ⁻¹ᵁ U.val) h =
-        p.2.right.app (.op U.val)) :
+      (h : p.1 ⁻¹ᵁ U.1 ≤ m ⁻¹ᵁ ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)),
+      (universalAlgebraMap s).right.app (.op U.1) ≫
+          m.appLE ((gluedSpectrum s).toBase ⁻¹ᵁ U.1) (p.1 ⁻¹ᵁ U.1) h =
+        p.2.right.app (.op U.1)) :
     RelativeSpecPair.pullback m (universalRelativeSpecPair s) = p := by
   obtain ⟨g, φ⟩ := p
   dsimp only at hb
@@ -352,10 +353,10 @@ theorem pullback_universalRelativeSpecPair_eq (m : T ⟶ (gluedSpectrum s).schem
   refine TopCat.Sheaf.hom_ext s.algebra.right.obj
     ((TopCat.Sheaf.pushforward CommRingCat (m ≫ (gluedSpectrum s).toBase).base).obj T.sheaf)
     (by rw [Subtype.range_coe]; exact s.base.isBasis_affineOpens) fun U => ?_
-  have happ : m.appLE ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)
-      (m ⁻¹ᵁ ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)) le_rfl =
-      m.app ((gluedSpectrum s).toBase ⁻¹ᵁ U.val) := m.appLE_eq_app
-  exact (congrArg (fun k => (universalAlgebraMap s).right.app (.op U.val) ≫ k) happ).symm.trans
+  have happ : m.appLE ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)
+      (m ⁻¹ᵁ ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)) le_rfl =
+      m.app ((gluedSpectrum s).toBase ⁻¹ᵁ U.1) := m.appLE_eq_app
+  exact (congrArg (fun k => (universalAlgebraMap s).right.app (.op U.1) ≫ k) happ).symm.trans
     (hm U le_rfl)
 
 /-- The pullback of the universal element along the morphism attached to a pair is that pair. -/
@@ -419,7 +420,7 @@ universal element of the glued relative spectrum. -/
 theorem gluedSpectrumIso_homEquiv {X : Scheme.{u}}
     (h : (relativeSpecFunctor s).RepresentableBy X) :
     h.homEquiv (gluedSpectrumIso s h).hom = universalRelativeSpecPair s := by
-  change h.homEquiv (h.homEquiv.symm
+  show h.homEquiv (h.homEquiv.symm
     ((relativeSpecRepresentableBy s).homEquiv (𝟙 _))) = universalRelativeSpecPair s
   rw [Equiv.apply_symm_apply]
   exact congrArg (Sigma.mk _) rfl

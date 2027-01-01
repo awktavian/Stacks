@@ -45,7 +45,7 @@ def coordRingEquiv : Γ(space 𝒞, openW 𝒞 hV) ≃+* SymmetricAlgebra Γ(X, 
   ((chart 𝒞 V hV).appIso (chartD 𝒞 (V := V))).commRingCatIsoToRingEquiv.trans
     ((AlgebraicGeometry.Proj.basicOpenIsoAway ((symAlg 𝒞).grading V)
         ((chartT 𝒞 V : (symAlg 𝒞).grading V 1) : (symAlg 𝒞).sectionRing V)
-        (chartT 𝒞 V).property one_pos).commRingCatIsoToRingEquiv.symm.trans
+        (chartT 𝒞 V).2 one_pos).commRingCatIsoToRingEquiv.symm.trans
       (chartAwayEquiv 𝒞 hV))
 
 /-- The function `y_m = m / T` goes to `m`. -/
@@ -53,17 +53,17 @@ theorem coordRingEquiv_coordY (m : Γ(𝒞, V)) :
     coordRingEquiv 𝒞 hV (coordY 𝒞 hV m) = SymmetricAlgebra.ι Γ(X, V) Γ(𝒞, V) m := by
   rw [← (chartAwayEquiv 𝒞 hV).apply_symm_apply (SymmetricAlgebra.ι Γ(X, V) Γ(𝒞, V) m),
     chartAwayEquiv_symm_ι]
-  change chartAwayEquiv 𝒞 hV ((AlgebraicGeometry.Proj.basicOpenIsoAway _ _ (chartT 𝒞 V).property
+  show chartAwayEquiv 𝒞 hV ((AlgebraicGeometry.Proj.basicOpenIsoAway _ _ (chartT 𝒞 V).2
     one_pos).inv (((chart 𝒞 V hV).appIso (chartD 𝒞 (V := V))).hom
       (((chart 𝒞 V hV).appIso (chartD 𝒞 (V := V))).inv (chartY 𝒞 m)))) = _
   rw [Iso.inv_hom_id_apply]
   congr 1
-  exact Iso.hom_inv_id_apply (AlgebraicGeometry.Proj.basicOpenIsoAway _ _ (chartT 𝒞 V).property
+  exact Iso.hom_inv_id_apply (AlgebraicGeometry.Proj.basicOpenIsoAway _ _ (chartT 𝒞 V).2
     one_pos) _
 
 /-- The open `W = D₊(T)` is affine. -/
 theorem isAffineOpen_openW : IsAffineOpen (openW 𝒞 hV) :=
-  (AlgebraicGeometry.Proj.isAffineOpen_basicOpen _ _ (chartT 𝒞 V).property
+  (AlgebraicGeometry.Proj.isAffineOpen_basicOpen _ _ (chartT 𝒞 V).2
     one_pos).image_of_isOpenImmersion (chart 𝒞 V hV)
 
 /-- **The coordinates of `W` form a weakly regular sequence** of `Γ(E, W)`, for a basis of `M`. -/
@@ -81,7 +81,7 @@ theorem isWeaklyRegular_coordY {r : ℕ} (b : Module.Basis (Fin r) Γ(X, V) Γ(�
   convert Stacks.AlgebraicGeometry.isWeaklyRegular_ofFn_map_of_flat e.symm.toRingHom
     (RingHom.Flat.of_bijective e.symm.bijective) _ hX using 2
   funext j
-  change coordY 𝒞 hV (b j) = e.symm (MvPolynomial.X j)
+  show coordY 𝒞 hV (b j) = e.symm (MvPolynomial.X j)
   rw [RingEquiv.eq_symm_apply, he, RingEquiv.trans_apply, coordRingEquiv_coordY]
   exact SymmetricAlgebra.equivMvPolynomial_ι_apply b j
 

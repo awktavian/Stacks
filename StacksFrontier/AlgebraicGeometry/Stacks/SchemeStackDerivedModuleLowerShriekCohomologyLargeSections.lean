@@ -50,6 +50,11 @@ In the namespace `AlgebraicGeometry.Stack.FlatFppf`:
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
+-- the abelian structure of the library on sheaves of modules whose sections contain the site
+-- would be met first by instance search here, with a universe constraint it cannot solve
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace Stacks.Cohomology.DerivedLowerShriek.ULift
 
 universe w r v₁ u₁ v₂ u₂
@@ -80,8 +85,8 @@ def targetModulesEquivalenceInverseUnitIso :
             (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf O)))).presheaf)
         (fun X r m => by
           apply ULift.ext
-          change @HMul.hMul (O.obj.obj X) (O.obj.obj X) (O.obj.obj X) _ r m.down =
-            @HMul.hMul (O.obj.obj X) (O.obj.obj X) (O.obj.obj X) _ _ m.down
+          change @HMul.hMul (O.val.obj X) (O.val.obj X) (O.val.obj X) _ r m.down =
+            @HMul.hMul (O.val.obj X) (O.val.obj X) (O.val.obj X) _ _ m.down
           congr 1
           exact (((targetRingTransport.{w} K O).iso_symm_iso X r).trans
             (ConcreteCategory.congr_hom

@@ -134,19 +134,20 @@ Membership of the affine bases in the chosen big fppf site is recorded as the fi
 a size condition that no geometric hypothesis supplies; it is not a restriction on the inverse
 system.
 
-`ringedSiteAt` is the small étale ringed *topos* itself, a ringed topos being the ringed site
-presenting it, and not `AlgebraicGeometry.Space.smallEtaleRingedSite`, although
+`ringedSiteAt` is phrased as `AlgebraicGeometry.RingedTopos.toRingedSite` of the small étale
+ringed *topos*, and not directly as `AlgebraicGeometry.Space.smallEtaleRingedSite`, although
 `ringedSiteAt_eq_smallEtaleRingedSite` says the two are the same site. Both spellings are
 needed and only this one makes the sheafification instances of the slices of the small étale
 site available: `smallEtaleRingedSite` is a `def`, so instance search does not unfold its
-projections, whereas `AlgebraicGeometry.Space.smallEtaleRingedTopos` is an abbreviation. The
-ringed *topos* is what the derived pullback of the comparison maps is taken along, so the
-reducible spelling is also the one that keeps the two sides of `φ` on the same site.
+projections, whereas the two abbreviations composed here are reducible. The ringed *topos* is
+what the derived pullback of the comparison maps is taken along, so the reducible spelling is
+also the one that keeps the two sides of `φ` on the same site.
 
 The derived objects live over the structure sheaf of the ringed site, since
 `AlgebraicGeometry.RingedSite.IsPseudoCoherent` is stated for a ringed site, while the derived
 pullback along the transition morphism is taken for the corresponding morphism of ringed topoi;
-the two are the same, a ringed topos being the ringed site presenting it.
+the two carry the same data and `AlgebraicGeometry.RingedTopos.toRingedSite` is the
+reassociation between them.
 
 The comparison `φₙ` is stated in its adjoint form, as for Tag 0DIB: the source gives a map
 `Kₙ₊₁ ⟶ Riₙ,* Kₙ` and asks that the adjoint `Liₙ^* Kₙ₊₁ ⟶ Kₙ` be an isomorphism, so recording
@@ -441,13 +442,13 @@ theorem isClosedImmersion_transitionSpace
 
 /-- The small étale ringed site of the base change at level `n`. -/
 abbrev ringedSiteAt (n : ℕ) : RingedSite.{u + 1, u, u} :=
-  (smallEtaleRingedTopos B (limitBase F) hS (spaceAt F B hS hSn X n))
+  RingedTopos.toRingedSite (smallEtaleRingedTopos B (limitBase F) hS (spaceAt F B hS hSn X n))
 
 /-- The ringed site of the base change at level `n` is its small étale ringed site. -/
 lemma ringedSiteAt_eq_smallEtaleRingedSite (n : ℕ) :
     ringedSiteAt F B hS hSn X n =
-      smallEtaleRingedSite B (limitBase F) hS (spaceAt F B hS hSn X n).obj
-        (spaceAt F B hS hSn X n).property :=
+      smallEtaleRingedSite B (limitBase F) hS (spaceAt F B hS hSn X n).1
+        (spaceAt F B hS hSn X n).2 :=
   rfl
 
 /-- The derived category of `𝒪`-modules on the base change at level `n`. -/

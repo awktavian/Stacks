@@ -20,7 +20,7 @@ The transpose along `(f')^* ⊣ (f')_*` of the reduction `(f')^*𝒥 ⟶ i_*f^*�
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
@@ -28,8 +28,8 @@ universe v u w v' u' vS uS wS vS' uS' wS'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -66,18 +66,13 @@ theorem basePullbackIdealIsoPullback_inv :
       eqToHom (congrArg (fun φ => (pullbackModules φ).obj
           ((pullbackModules f'.toModulesHom).obj ht.idealOfThickening.I))
           i.toModulesHom_eq_toRingedToposModulesHom).symm ≫
-      (eqToIso (basePullbackIdeal_eq_pullbackModules_toModulesHom t f ht) ≪≫
+      (eqToIso (basePullbackIdealIsoPullback._proof_3 t f ht) ≪≫
         ((MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).pullbackComparison.app
-          ht.idealOfThickening.I).symm).inv :=
-  iso_mpr_inv (fun φ => (pullbackModules φ).obj
+          ht.idealOfThickening.I).symm).inv := by
+  unfold basePullbackIdealIsoPullback
+  exact iso_mpr_inv (fun φ => (pullbackModules φ).obj
     ((pullbackModules f'.toModulesHom).obj ht.idealOfThickening.I))
-    i.toModulesHom_eq_toRingedToposModulesHom
-    (eqToIso (basePullbackIdeal_eq_pullbackModules_toModulesHom t f ht) ≪≫
-        ((MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).pullbackComparison.app
-          ht.idealOfThickening.I).symm)
-    (congrArg (fun φ => basePullbackIdeal t f ht ≅ (pullbackModules φ).obj
-      ((pullbackModules f'.toModulesHom).obj ht.idealOfThickening.I))
-      i.toModulesHom_eq_toRingedToposModulesHom.symm)
+    i.toModulesHom_eq_toRingedToposModulesHom _ _
 
 omit [X.J.HasSheafCompose (forget RingCat.{w})] in
 /-- Two mutually inverse transports, followed by a morphism. -/
@@ -99,7 +94,7 @@ theorem eqToHom_comp_basePullbackIdealIsoPullback_inv_eq :
       eqToHom (congrArg (fun φ => (pullbackModules φ).obj
           ((pullbackModules f'.toModulesHom).obj ht.idealOfThickening.I))
           i.toModulesHom_eq_toRingedToposModulesHom).symm ≫
-      (eqToIso (basePullbackIdeal_eq_pullbackModules_toModulesHom t f ht) ≪≫
+      (eqToIso (basePullbackIdealIsoPullback._proof_3 t f ht) ≪≫
         ((MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).pullbackComparison.app
           ht.idealOfThickening.I).symm).inv :=
   congrArg (fun x => eqToHom (congrArg (fun g => (pullbackModules g).obj
@@ -115,7 +110,7 @@ theorem eqToHom_comp_basePullbackIdealIsoPullback_inv :
           ((pullbackModules f'.toModulesHom).obj ht.idealOfThickening.I))
           i.toModulesHom_eq_toRingedToposModulesHom.symm).symm ≫
       (basePullbackIdealIsoPullback i t f f' hi ht comm).inv =
-      (eqToIso (basePullbackIdeal_eq_pullbackModules_toModulesHom t f ht) ≪≫
+      (eqToIso (basePullbackIdealIsoPullback._proof_3 t f ht) ≪≫
         ((MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).pullbackComparison.app
           ht.idealOfThickening.I).symm).inv :=
   (eqToHom_comp_basePullbackIdealIsoPullback_inv_eq i t f f' hi ht comm).trans

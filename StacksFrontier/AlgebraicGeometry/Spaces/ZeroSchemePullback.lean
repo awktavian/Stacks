@@ -65,7 +65,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Two global sections that agree on `V` agree on every `Z ⟶ V`. -/
 private theorem sections_val_eq_of_restrict_eq {X : AlgebraicSpaces B S hS}
-    {N : Modules.{u, u} B S hS X.obj X.property} (ρ τ : N.sections) {Z V : SmallEtale B S hS X.obj}
+    {N : Modules.{u, u} B S hS X.1 X.2} (ρ τ : N.sections) {Z V : SmallEtale B S hS X.1}
     (h : Z ⟶ V) (hV : ρ.val (op V) = τ.val (op V)) : ρ.val (op Z) = τ.val (op Z) := by
   exact (PresheafOfModules.sections_property (M := N.val) ρ h.op).symm.trans
     ((congrArg _ hV).trans (PresheafOfModules.sections_property (M := N.val) τ h.op))
@@ -73,8 +73,7 @@ private theorem sections_val_eq_of_restrict_eq {X : AlgebraicSpaces B S hS}
 /-- Two global sections that agree on `V` have equal restrictions to `Z ⟶ V ⟶ U` of their values
 on `U`. -/
 private theorem map_comp_val_eq_of_val_eq {X : AlgebraicSpaces B S hS}
-    {N : Modules.{u, u} B S hS X.obj X.property} (ρ
-        τ : N.sections) {Z V U : SmallEtale B S hS X.obj}
+    {N : Modules.{u, u} B S hS X.1 X.2} (ρ τ : N.sections) {Z V U : SmallEtale B S hS X.1}
     (h : Z ⟶ V) (g : V ⟶ U) (hV : ρ.val (op V) = τ.val (op V)) :
     N.val.map (h ≫ g).op (ρ.val (op U)) = N.val.map (h ≫ g).op (τ.val (op U)) := by
   exact (PresheafOfModules.sections_property (M := N.val) ρ (h ≫ g).op).trans
@@ -84,18 +83,17 @@ private theorem map_comp_val_eq_of_val_eq {X : AlgebraicSpaces B S hS}
 /-- If the inverse image of a section vanishes over the chart of an affine chart diagram, then
 pullback of regular functions along the diagram kills the evaluation ideal of the section. -/
 theorem sectionEvaluationIdealAt_le_ker_of_modulePullbackSections_val_eq_zero
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (L : Modules.{u, u} B S hS X.obj X.property)
-    (hL : L.IsQuasicoherentOnSite) (s : L.sections) (d : ChartDiagram B S hS Y.obj X.obj f.hom)
-    (haU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (L : Modules.{u, u} B S hS X.1 X.2)
+    (hL : L.IsQuasicoherentOnSite) (s : L.sections) (d : ChartDiagram B S hS Y.1 X.1 f.hom)
+    (haU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (h0 : (modulePullbackSections B S hS f L s).val (op d.U) = 0) :
     sectionEvaluationIdealAt B S hS X L s d.V ≤ RingHom.ker (chartDiagramRestrict B S hS f d) := by
   let := chartDiagramAlgebra B S hS f d
   rw [modulePullbackSections_val] at h0
   have hinj := (bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS f L hL d
     haU haV).1
-  have h1 : TensorProduct.tmul (chartRing B S hS X.obj X.property d.V)
-      (1 : chartRing B S hS Y.obj Y.property d.U)
+  have h1 : TensorProduct.tmul (chartRing B S hS X.1 X.2 d.V) (1 : chartRing B S hS Y.1 Y.2 d.U)
       (s.eval (op d.V)) = 0 := by
     refine hinj ?_
     rw [map_zero, modulePullbackChartBaseChange_tmul, one_smul]
@@ -103,12 +101,11 @@ theorem sectionEvaluationIdealAt_le_ker_of_modulePullbackSections_val_eq_zero
   refine Ideal.span_le.mpr ?_
   rintro _ ⟨l, rfl⟩
   have h2 := congrArg (fun z => TensorProduct.AlgebraTensorModule.rid
-    (chartRing B S hS X.obj X.property d.V) (chartRing B S hS Y.obj Y.property d.U)
-      (chartRing B S hS Y.obj Y.property d.U)
-      (LinearMap.baseChange (chartRing B S hS Y.obj Y.property d.U) l z)) h1
+    (chartRing B S hS X.1 X.2 d.V) (chartRing B S hS Y.1 Y.2 d.U)
+      (chartRing B S hS Y.1 Y.2 d.U) (LinearMap.baseChange (chartRing B S hS Y.1 Y.2 d.U) l z)) h1
   simp only [LinearMap.baseChange_tmul, map_zero, TensorProduct.AlgebraTensorModule.rid_tmul]
     at h2
-  change chartDiagramRestrict B S hS f d (l (s.eval (op d.V))) = 0
+  show chartDiagramRestrict B S hS f d (l (s.eval (op d.V))) = 0
   rw [← chartDiagramAlgebra_algebraMap B S hS f d, Algebra.algebraMap_eq_smul_one]
   exact h2
 
@@ -117,21 +114,20 @@ of a section vanishes on the chart of `Y` as soon as pullback of regular functio
 diagram kills the evaluation ideal of the section: the section is `c • t` with `c` in that ideal,
 and the inverse image is `ψ^*(c) • f^*t`. -/
 theorem modulePullbackSections_val_eq_zero_of_le_ker {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
-    (d : ChartDiagram B S hS Y.obj X.obj f.hom) (t : L.val.obj (op d.V))
-    (ht : Function.Bijective fun r : chartRing B S hS X.obj X.property d.V ↦ r • t)
+    (f : Y ⟶ X) (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (d : ChartDiagram B S hS Y.1 X.1 f.hom) (t : L.val.obj (op d.V))
+    (ht : Function.Bijective fun r : chartRing B S hS X.1 X.2 d.V ↦ r • t)
     (hle : sectionEvaluationIdealAt B S hS X L s d.V ≤
       RingHom.ker (chartDiagramRestrict B S hS f d)) :
     (modulePullbackSections B S hS f L s).val (op d.U) = 0 := by
-  let e : chartRing B S hS X.obj X.property d.V ≃ₗ[chartRing B S hS X.obj X.property d.V] L.val.obj
-      (op d.V) :=
+  let e : chartRing B S hS X.1 X.2 d.V ≃ₗ[chartRing B S hS X.1 X.2 d.V] L.val.obj (op d.V) :=
     LinearEquiv.ofBijective (LinearMap.toSpanSingleton _ _ t) ht
   have hc : e.symm (s.eval (op d.V)) • t = s.eval (op d.V) :=
     e.apply_symm_apply (s.eval (op d.V))
   have hker : chartDiagramRestrict B S hS f d (e.symm (s.eval (op d.V))) = 0 :=
     hle (Ideal.subset_span ⟨e.symm.toLinearMap, rfl⟩)
   rw [modulePullbackSections_val]
-  change modulePullbackChartSection B S hS f L d (s.eval (op d.V)) = 0
+  show modulePullbackChartSection B S hS f L d (s.eval (op d.V)) = 0
   rw [← hc, modulePullbackChartSection_smul, hker, zero_smul]
 
 /-- Over every affine chart diagram the inverse image of a section of an invertible module
@@ -140,17 +136,17 @@ evaluation ideal: the chart diagram is refined to ones whose chart of `X` carrie
 of `L` (Stacks 0B8Q), on which
 `AlgebraicGeometry.Space.modulePullbackSections_val_eq_zero_of_le_ker` applies. -/
 theorem modulePullbackSections_val_eq_zero_of_forall_le_ker {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (L : Modules.{u, u} B S hS X.obj X.property)
+    (f : Y ⟶ X) (L : Modules.{u, u} B S hS X.1 X.2)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L) (s : L.sections)
-    (hle : ∀ d : ChartDiagram B S hS Y.obj X.obj f.hom,
-      IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
-      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
+    (hle : ∀ d : ChartDiagram B S hS Y.1 X.1 f.hom,
+      IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
+      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
         sectionEvaluationIdealAt B S hS X L s d.V ≤
           RingHom.ker (chartDiagramRestrict B S hS f d))
-    (d : ChartDiagram B S hS Y.obj X.obj f.hom)
-    (haU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS Y.1 X.1 f.hom)
+    (haU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     (modulePullbackSections B S hS f L s).val (op d.U) = 0 := by
   obtain ⟨I, V, a, hcov, hfree⟩ := exists_generator_cover_smul_of_isInvertible B S hS X L hinv d.V
   obtain ⟨n, d', a', k, hU', hV', hT, -, hcov'⟩ :=
@@ -168,12 +164,12 @@ theorem modulePullbackSections_val_eq_zero_of_forall_le_ker {X Y : AlgebraicSpac
 invertible module, then the inverse image of the section is zero: it vanishes over the affine
 chart diagrams, which cover every étale chart of `Y` by Stacks 03G2. -/
 theorem modulePullbackSections_eq_zero_of_forall_le_ker {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (L : Modules.{u, u} B S hS X.obj X.property)
+    (f : Y ⟶ X) (L : Modules.{u, u} B S hS X.1 X.2)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L) (s : L.sections)
-    (hle : ∀ d : ChartDiagram B S hS Y.obj X.obj f.hom,
-      IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
-      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
+    (hle : ∀ d : ChartDiagram B S hS Y.1 X.1 f.hom,
+      IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
+      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
         sectionEvaluationIdealAt B S hS X L s d.V ≤
           RingHom.ker (chartDiagramRestrict B S hS f d)) :
     modulePullbackSections B S hS f L s = 0 := by
@@ -194,14 +190,14 @@ Here `f^*s` is the inverse image of the global section along `f`,
 `AlgebraicGeometry.Space.modulePullbackSections`, a global section of the inverse image `f^*L`
 of Stacks 03LU. -/
 theorem modulePullbackSections_eq_zero_iff_exists_comp_eq_zeroScheme
-    (X Y : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.obj X.property)
+    (X Y : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.1 X.2)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
     (s : L.sections) (f : Y ⟶ X) :
     modulePullbackSections B S hS f L s = 0 ↔
-      ∃ g : Y ⟶ (⟨(zeroScheme B S hS X L s).val.toFunctor,
-          (zeroScheme B S hS X L s).property.1⟩ : AlgebraicSpaces B S hS),
-        g ≫ ObjectProperty.homMk (zeroScheme B S hS X L s).val.ι = f := by
+      ∃ g : Y ⟶ (⟨(zeroScheme B S hS X L s).1.toFunctor,
+          (zeroScheme B S hS X L s).2.1⟩ : AlgebraicSpaces B S hS),
+        g ≫ ObjectProperty.homMk (zeroScheme B S hS X L s).1.ι = f := by
   obtain ⟨Z, hZ⟩ := exists_definingIdealAt_eq_sectionEvaluationIdealAt_of_isInvertible B S hS X L
     s hinv
   have hqc : L.IsQuasicoherentOnSite := isQuasicoherentOnSite_of_isInvertible B S hS X L hinv
@@ -224,12 +220,12 @@ comparison `a^*(b^*M) ⟶ (a ≫ b)^*M` of Stacks 03LU carries the value of `a^*
 the value of `(a ≫ b)^*σ` at `U`. -/
 theorem modulePullbackCompIso_hom_val_app_modulePullbackSections
     {X' X Y : AlgebraicSpaces B S hS} (a : X' ⟶ Y) (b : Y ⟶ X)
-    (M : Modules.{u, u} B S hS X.obj X.property) (σ : M.sections)
-    {U : SmallEtale B S hS X'.obj} {V : SmallEtale B S hS Y.obj} {W : SmallEtale B S hS X.obj}
-    (p : (SmallEtale.toOver B S hS X'.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
-    (q : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj W)
-    (hp : U.obj.hom ≫ a.hom = yoneda.map p ≫ V.obj.hom)
-    (hq : V.obj.hom ≫ b.hom = yoneda.map q ≫ W.obj.hom) :
+    (M : Modules.{u, u} B S hS X.1 X.2) (σ : M.sections)
+    {U : SmallEtale B S hS X'.1} {V : SmallEtale B S hS Y.1} {W : SmallEtale B S hS X.1}
+    (p : (SmallEtale.toOver B S hS X'.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
+    (q : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj W)
+    (hp : U.1.hom ≫ a.hom = yoneda.map p ≫ V.1.hom)
+    (hq : V.1.hom ≫ b.hom = yoneda.map q ≫ W.1.hom) :
     ((modulePullbackCompIso B S hS a b).hom.app M).val.app (op U)
         ((modulePullbackSections B S hS a ((modulePullback B S hS b).obj M)
           (modulePullbackSections B S hS b M σ)).val (op U)) =
@@ -252,11 +248,10 @@ theorem modulePullbackCompIso_hom_val_app_modulePullbackSections
 
 /-- Two global sections of a sheaf of modules on the small étale site agree as soon as, on every
 étale chart, they agree after restriction along the members of a covering sieve. -/
-theorem sections_eq_of_locally_eq {X : AlgebraicSpaces B S hS}
-    {N : Modules.{u, u} B S hS X.obj X.property}
+theorem sections_eq_of_locally_eq {X : AlgebraicSpaces B S hS} {N : Modules.{u, u} B S hS X.1 X.2}
     (ρ τ : N.sections)
-    (h : ∀ U : SmallEtale B S hS X.obj, ∃ R : Sieve U, R ∈ SmallEtale.topology B S hS X.obj U ∧
-      ∀ ⦃Z : SmallEtale B S hS X.obj⦄ (g : Z ⟶ U), R g → ρ.val (op Z) = τ.val (op Z)) :
+    (h : ∀ U : SmallEtale B S hS X.1, ∃ R : Sieve U, R ∈ SmallEtale.topology B S hS X.1 U ∧
+      ∀ ⦃Z : SmallEtale B S hS X.1⦄ (g : Z ⟶ U), R g → ρ.val (op Z) = τ.val (op Z)) :
     ρ = τ := by
   refine PresheafOfModules.sections_ext _ _ fun U => ?_
   obtain ⟨R, hR, hRe⟩ := h U.unop
@@ -277,15 +272,15 @@ composite chart diagrams cover every chart, the affine chart diagrams being cofi
 03G2). -/
 theorem sectionsMap_modulePullbackCompIso_modulePullbackSections
     {X' X Y : AlgebraicSpaces B S hS} (a : X' ⟶ Y) (b : Y ⟶ X)
-    (M : Modules.{u, u} B S hS X.obj X.property) (σ : M.sections) :
+    (M : Modules.{u, u} B S hS X.1 X.2) (σ : M.sections) :
     SheafOfModules.sectionsMap ((modulePullbackCompIso B S hS a b).hom.app M)
         (modulePullbackSections B S hS a ((modulePullback B S hS b).obj M)
           (modulePullbackSections B S hS b M σ)) =
       modulePullbackSections B S hS (a ≫ b) M σ := by
   -- agreement over the chart of an affine chart diagram over `a`
-  have hd : ∀ d : ChartDiagram B S hS X'.obj Y.obj a.hom,
-      IsAffine ((SmallEtale.toOver B S hS X'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
-      IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
+  have hd : ∀ d : ChartDiagram B S hS X'.1 Y.1 a.hom,
+      IsAffine ((SmallEtale.toOver B S hS X'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
+      IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
       (SheafOfModules.sectionsMap ((modulePullbackCompIso B S hS a b).hom.app M)
           (modulePullbackSections B S hS a ((modulePullback B S hS b).obj M)
             (modulePullbackSections B S hS b M σ))).val (op d.U) =
@@ -300,13 +295,13 @@ theorem sectionsMap_modulePullbackCompIso_modulePullbackSections
         (modulePullbackSections B S hS (a ≫ b) M σ).val (op (d' i).U) := by
       intro i
       obtain ⟨Z'', h', g'', ⟨-, e, rfl, -, -⟩, -⟩ := hT i
-      have hq : (d' i).V.obj.hom ≫ b.hom =
-          yoneda.map ((SmallEtale.toOver B S hS Y.obj).map h' ≫ e.g) ≫ e.V.obj.hom := by
+      have hq : (d' i).V.1.hom ≫ b.hom =
+          yoneda.map ((SmallEtale.toOver B S hS Y.1).map h' ≫ e.g) ≫ e.V.1.hom := by
         rw [Functor.map_comp, Category.assoc, ← e.comm, ← Category.assoc]
         exact congrArg (· ≫ b.hom) (CostructuredArrow.w h'.hom).symm
       exact (PresheafOfModules.sectionsMap_coe _ _ _).trans
         (modulePullbackCompIso_hom_val_app_modulePullbackSections B S hS a b M σ (d' i).g
-          ((SmallEtale.toOver B S hS Y.obj).map h' ≫ e.g) (d' i).comm hq)
+          ((SmallEtale.toOver B S hS Y.1).map h' ≫ e.g) (d' i).comm hq)
     have hz : (SheafOfModules.sectionsMap ((modulePullbackCompIso B S hS a b).hom.app M)
           (modulePullbackSections B S hS a ((modulePullback B S hS b).obj M)
             (modulePullbackSections B S hS b M σ))).val (op d.U) -
@@ -322,14 +317,13 @@ theorem sectionsMap_modulePullbackCompIso_modulePullbackSections
   exact sections_val_eq_of_restrict_eq B S hS _ _ h (hd d hU hV)
 
 /-- A morphism of sheaves of modules carries the zero global section to zero. -/
-theorem sectionsMap_zero {X : AlgebraicSpaces B S hS}
-    {N N' : Modules.{u, u} B S hS X.obj X.property}
+theorem sectionsMap_zero {X : AlgebraicSpaces B S hS} {N N' : Modules.{u, u} B S hS X.1 X.2}
     (φ : N ⟶ N') : SheafOfModules.sectionsMap φ 0 = 0 :=
   PresheafOfModules.sections_ext _ _ fun _ => map_zero _
 
 /-- An isomorphism of sheaves of modules carries a global section to zero only if it is zero. -/
 theorem sectionsMap_eq_zero_iff_of_iso {X : AlgebraicSpaces B S hS}
-    {N N' : Modules.{u, u} B S hS X.obj X.property} (e : N ≅ N') (x : N.sections) :
+    {N N' : Modules.{u, u} B S hS X.1 X.2} (e : N ≅ N') (x : N.sections) :
     SheafOfModules.sectionsMap e.hom x = 0 ↔ x = 0 := by
   constructor
   · intro h
@@ -342,41 +336,39 @@ theorem sectionsMap_eq_zero_iff_of_iso {X : AlgebraicSpaces B S hS}
 /-- A morphism `g : T ⟶ Y` factors through the inverse image `f^{-1}(Z)` of a closed subspace
 `Z ⊆ X` along `f : Y ⟶ X` exactly when `g ≫ f` factors through `Z`. -/
 theorem exists_comp_eq_preimage_iff {X Y T : AlgebraicSpaces B S hS} (f : Y ⟶ X) (g : T ⟶ Y)
-    (Z : ClosedSubspaces B S hS X.obj) :
-    (∃ g' : T ⟶ (⟨(Z.val.preimage f.hom).toFunctor,
-        (isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property
-            Z.property).1⟩ : AlgebraicSpaces B S hS),
-      g' ≫ ObjectProperty.homMk (Z.val.preimage f.hom).ι = g) ↔
-      ∃ g' : T ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS),
-        g' ≫ ObjectProperty.homMk Z.val.ι = g ≫ f := by
-  rw [exists_comp_eq_iff_range_le B S hS ⟨Z.val.preimage f.hom,
-      isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩ g,
+    (Z : ClosedSubspaces B S hS X.1) :
+    (∃ g' : T ⟶ (⟨(Z.1.preimage f.hom).toFunctor,
+        (isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2).1⟩ : AlgebraicSpaces B S hS),
+      g' ≫ ObjectProperty.homMk (Z.1.preimage f.hom).ι = g) ↔
+      ∃ g' : T ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS),
+        g' ≫ ObjectProperty.homMk Z.1.ι = g ≫ f := by
+  rw [exists_comp_eq_iff_range_le B S hS ⟨Z.1.preimage f.hom,
+      isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩ g,
     exists_comp_eq_iff_range_le B S hS Z (g ≫ f)]
-  change _ ↔ Subfunctor.range (g.hom ≫ f.hom) ≤ Z.val
+  show _ ↔ Subfunctor.range (g.hom ≫ f.hom) ≤ Z.1
   rw [Subfunctor.range_comp, Subfunctor.image_le_iff]
 
 /-- Two closed subspaces of an algebraic space through which the same morphisms factor are
 equal. -/
 theorem closedSubspaces_eq_of_forall_exists_comp_eq_iff {Y : AlgebraicSpaces B S hS}
-    (Z₁ Z₂ : ClosedSubspaces B S hS Y.obj)
+    (Z₁ Z₂ : ClosedSubspaces B S hS Y.1)
     (h : ∀ (T : AlgebraicSpaces B S hS) (g : T ⟶ Y),
-      (∃ g' : T ⟶ (⟨Z₁.val.toFunctor, Z₁.property.1⟩ : AlgebraicSpaces B S hS),
-          g' ≫ ObjectProperty.homMk Z₁.val.ι = g) ↔
-        ∃ g' : T ⟶ (⟨Z₂.val.toFunctor, Z₂.property.1⟩ : AlgebraicSpaces B S hS),
-          g' ≫ ObjectProperty.homMk Z₂.val.ι = g) :
+      (∃ g' : T ⟶ (⟨Z₁.1.toFunctor, Z₁.2.1⟩ : AlgebraicSpaces B S hS),
+          g' ≫ ObjectProperty.homMk Z₁.1.ι = g) ↔
+        ∃ g' : T ⟶ (⟨Z₂.1.toFunctor, Z₂.2.1⟩ : AlgebraicSpaces B S hS),
+          g' ≫ ObjectProperty.homMk Z₂.1.ι = g) :
     Z₁ = Z₂ := by
-  have key : ∀ Z Z' : ClosedSubspaces B S hS Y.obj,
+  have key : ∀ Z Z' : ClosedSubspaces B S hS Y.1,
       (∀ (T : AlgebraicSpaces B S hS) (g : T ⟶ Y),
-        (∃ g' : T ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS),
-            g' ≫ ObjectProperty.homMk Z.val.ι = g) →
-          ∃ g' : T ⟶ (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS),
-            g' ≫ ObjectProperty.homMk Z'.val.ι = g) → Z.val ≤ Z'.val := by
+        (∃ g' : T ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS),
+            g' ≫ ObjectProperty.homMk Z.1.ι = g) →
+          ∃ g' : T ⟶ (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS),
+            g' ≫ ObjectProperty.homMk Z'.1.ι = g) → Z.1 ≤ Z'.1 := by
     intro Z Z' hZ
-    have h' := (exists_comp_eq_iff_range_le B S hS Z' (ObjectProperty.homMk Z.val.ι)).1
+    have h' := (exists_comp_eq_iff_range_le B S hS Z' (ObjectProperty.homMk Z.1.ι)).1
       (hZ _ _ ⟨𝟙 _, Category.id_comp _⟩)
-    rwa [show (ObjectProperty.homMk Z.val.ι :
-        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Y).hom = Z.val.ι from rfl,
-      Subfunctor.range_ι] at h'
+    rwa [show (ObjectProperty.homMk Z.1.ι : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+        Y).hom = Z.1.ι from rfl, Subfunctor.range_ι] at h'
   exact Subtype.ext (le_antisymm (key Z₁ Z₂ fun T g => (h T g).1)
     (key Z₂ Z₁ fun T g => (h T g).2))
 
@@ -389,14 +381,14 @@ Both sides are characterized by the morphisms factoring through them: by Stacks 
 (`f^*L` is invertible, Stacks 0B8P) and on `X`, a morphism `g` factors through `Z(f^*s)` exactly
 when `g^*(f^*s) = (g ≫ f)^*s` vanishes, exactly when `g ≫ f` factors through `Z(s)`. -/
 theorem zeroScheme_modulePullbackSections (X Y : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.obj X.property)
+    (L : Modules.{u, u} B S hS X.1 X.2)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
     (s : L.sections) (f : Y ⟶ X) :
     zeroScheme B S hS Y ((modulePullback B S hS f).obj L) (modulePullbackSections B S hS f L s) =
-      ⟨(zeroScheme B S hS X L s).val.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom (zeroScheme B S hS X L s).val X.property Y.property
-          (zeroScheme B S hS X L s).property⟩ := by
+      ⟨(zeroScheme B S hS X L s).1.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom (zeroScheme B S hS X L s).1 X.2 Y.2
+          (zeroScheme B S hS X L s).2⟩ := by
   refine closedSubspaces_eq_of_forall_exists_comp_eq_iff B S hS _ _ fun T g => ?_
   rw [exists_comp_eq_preimage_iff B S hS f g (zeroScheme B S hS X L s),
     ← modulePullbackSections_eq_zero_iff_exists_comp_eq_zeroScheme B S hS Y T _

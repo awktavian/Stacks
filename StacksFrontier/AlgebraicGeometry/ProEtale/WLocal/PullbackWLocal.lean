@@ -64,11 +64,11 @@ of it. -/
 private def fiberProductRestrictHomeomorph {X T Z : Type u}
     [TopologicalSpace X] [TopologicalSpace T] [TopologicalSpace Z]
     (f : X → Z) (g : T → Z) (U : Set X) :
-    {p : {p : X × T // f p.1 = g p.2} // p.val.1 ∈ U} ≃ₜ
-      {p : U × T // f p.1.val = g p.2} where
+    {p : {p : X × T // f p.1 = g p.2} // p.1.1 ∈ U} ≃ₜ
+      {p : U × T // f p.1.1 = g p.2} where
   toEquiv :=
-    { toFun := fun p => ⟨⟨⟨p.val.val.1, p.property⟩, p.val.val.2⟩, p.val.property⟩
-      invFun := fun p => ⟨⟨⟨p.val.1.val, p.val.2⟩, p.property⟩, p.val.1.property⟩
+    { toFun := fun p => ⟨⟨⟨p.1.1.1, p.2⟩, p.1.1.2⟩, p.1.2⟩
+      invFun := fun p => ⟨⟨⟨p.1.1.1, p.1.2⟩, p.2⟩, p.1.1.2⟩
       left_inv _ := rfl
       right_inv _ := rfl }
   continuous_toFun := by fun_prop
@@ -83,21 +83,21 @@ private theorem projection_preimage_isCompact (S : ProfiniteBaseChangeOfComponen
   let g : S.T → ConnectedComponents S.X := fun t => S.toConnectedComponents t
   have hpi : T2Space (ConnectedComponents S.X) :=
     (connectedComponents_isProfinite S.X).1
-  have hclosed : IsClosed ({p : U × S.T | f p.1.val = g p.2} : Set (U × S.T)) := by
-    change IsClosed (fibreProduct (fun x : U => f x.val) g)
+  have hclosed : IsClosed ({p : U × S.T | f p.1.1 = g p.2} : Set (U × S.T)) := by
+    show IsClosed (fibreProduct (fun x : U => f x.1) g)
     exact fibreProduct_isClosed
       (ConnectedComponents.continuous_coe.comp continuous_subtype_val)
       S.toConnectedComponents.hom.continuous
-  have hQ : CompactSpace {p : U × S.T // f p.1.val = g p.2} :=
+  have hQ : CompactSpace {p : U × S.T // f p.1.1 = g p.2} :=
     isCompact_iff_compactSpace.mp hclosed.isCompact
   let e : S.Y ≃ₜ {p : S.X × S.T // f p.1 = g p.2} :=
     TopCat.homeoOfIso (TopCat.pullbackIsoProdSubtype S.componentMap S.toConnectedComponents)
-  have heq (y : S.Y) : S.toX y ∈ U ↔ (e y).val.1 ∈ U := by
-    change (pullback.fst S.componentMap S.toConnectedComponents) y ∈ U ↔
-      ((TopCat.pullbackIsoProdSubtype S.componentMap S.toConnectedComponents).hom y).val.1 ∈ U
+  have heq (y : S.Y) : S.toX y ∈ U ↔ (e y).1.1 ∈ U := by
+    show (pullback.fst S.componentMap S.toConnectedComponents) y ∈ U ↔
+      ((TopCat.pullbackIsoProdSubtype S.componentMap S.toConnectedComponents).hom y).1.1 ∈ U
     rw [TopCat.pullbackIsoProdSubtype_hom_apply]
   let eU := e.subtype (p := fun y => S.toX y ∈ U)
-    (q := fun y : {p : S.X × S.T // f p.1 = g p.2} => y.val.1 ∈ U) heq
+    (q := fun y : {p : S.X × S.T // f p.1 = g p.2} => y.1.1 ∈ U) heq
   exact isCompact_iff_compactSpace.2
     (eU.trans (fiberProductRestrictHomeomorph f g U)).symm.compactSpace
 

@@ -18,9 +18,6 @@ object `V' := e⁻¹(V)`, this file gives the equivalence of the categories of m
 to the unit (`AlgebraicGeometry.Space.modelSliceUnitIso`).
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleModelRingedSite_functor_isContinuous
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleModelRingedSite_inverse_isContinuous
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -44,20 +41,16 @@ abbrev modelObj (V : (smallEtaleRingedSite B S hS F hF).C) :
   (modelEqv B S hS F hF).functor.obj V
 
 /-- The functor of the reversed model equivalence is continuous for the étale topologies. -/
-theorem modelEqv_functor_isContinuous :
+instance modelEqv_functor_isContinuous :
     (modelEqv B S hS F hF).functor.IsContinuous
       (smallEtaleRingedSite B S hS F hF).J (smallEtaleModelRingedSite B S hS F hF).J :=
   smallEtaleModelRingedSite_inverse_isContinuous B S hS F hF
 
-attribute [local instance] AlgebraicGeometry.Space.modelEqv_functor_isContinuous
-
 /-- The inverse of the reversed model equivalence is continuous for the étale topologies. -/
-theorem modelEqv_inverse_isContinuous :
+instance modelEqv_inverse_isContinuous :
     (modelEqv B S hS F hF).inverse.IsContinuous
       (smallEtaleModelRingedSite B S hS F hF).J (smallEtaleRingedSite B S hS F hF).J :=
   smallEtaleModelRingedSite_functor_isContinuous B S hS F hF
-
-attribute [local instance] AlgebraicGeometry.Space.modelEqv_inverse_isContinuous
 
 /-- The structure map of the reversed model equivalence: the counit identifies `𝒪_X` with the
 direct image of the model ring. -/
@@ -79,9 +72,7 @@ abbrev modelSharpInv :
   𝟙 _
 
 /-- The structure map `modelSharpInv` is an isomorphism. -/
-theorem isIso_modelSharpInv : IsIso (modelSharpInv B S hS F hF) := inferInstanceAs (IsIso (𝟙 _))
-
-attribute [local instance] AlgebraicGeometry.Space.isIso_modelSharpInv
+instance : IsIso (modelSharpInv B S hS F hF) := inferInstanceAs (IsIso (𝟙 _))
 
 private theorem map_counit_comp_map_counitInv {C C' : Type*} [Category C] [Category C']
     (e : C' ≌ C) (R : Cᵒᵖ ⥤ RingCat.{u}) (V : C) :
@@ -102,7 +93,7 @@ theorem modelSharp_compat₁ :
       (modelSharpInv B S hS F hF).hom ≫
         (modelEqv B S hS F hF).inverse.op.whiskerLeft (modelSharp B S hS F hF).hom := by
   ext Z : 2
-  change (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).obj.map
+  show (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).obj.map
       ((smallEtaleModelEquivalence B S hS F).functor.map
         ((smallEtaleModelEquivalence B S hS F).unitInv.app Z.unop)).op =
     𝟙 _ ≫ (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).obj.map
@@ -121,7 +112,7 @@ theorem modelSharp_compat₂ :
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).obj =
       𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).obj := by
   ext V : 2
-  change (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).obj.map
+  show (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).obj.map
       ((smallEtaleModelEquivalence B S hS F).counit.app V.unop).op ≫ 𝟙 _ ≫
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).obj.map
       ((smallEtaleModelEquivalence B S hS F).counitInv.app V.unop).op = 𝟙 _

@@ -100,7 +100,7 @@ private lemma homotopy_exists_comp_eq_and_Q_map {K L I : CochainComplex A ℤ}
   let c := Homotopy.nullHomotopicMap lift
   let β := β₀ - c
   have hfac : α ≫ β = γ := by
-    change α ≫ (β₀ - Homotopy.nullHomotopicMap lift) = γ
+    show α ≫ (β₀ - Homotopy.nullHomotopicMap lift) = γ
     rw [Preadditive.comp_sub, Homotopy.comp_nullHomotopicMap]
     have hlift : (fun i j => α.f i ≫ lift i j) = h.hom := by
       funext i j
@@ -301,7 +301,7 @@ private lemma negativeDelta_spec (F : ℤᵒᵖ ⥤ DerivedCategory A) (n : ℕ)
   let D := negativeTower F n
   let T := negativeFactorization n D
   let : QuasiIso T.right := monoFactorization_right_quasiIso T
-  change DerivedCategory.Q.map T.left = _
+  show DerivedCategory.Q.map T.left = _
   apply (cancel_mono (DerivedCategory.Q.map T.right)).1
   rw [← DerivedCategory.Q.map_comp, T.fac, negativeTransition_spec]
   simp [D, negativeTower, T, Category.assoc]
@@ -338,11 +338,11 @@ private noncomputable def extendNegativeMapToEData (E : DerivedCategory A)
       DerivedCategory.Q.map f =
         (negativeTower F (n + 1)).iso.hom ≫
           φ.app (Opposite.op (-((n + 1 : ℤ)))) ≫ e.inv ∧
-      negativeDelta F n ≫ f = prev.val} := by
+      negativeDelta F n ≫ f = prev.1} := by
   let δ := negativeDelta F n
   let raw := towerMapToE E F φ e (n + 1)
-  have hQ : DerivedCategory.Q.map (δ ≫ raw) = DerivedCategory.Q.map prev.val := by
-    rw [Functor.map_comp, negativeDelta_spec, towerMapToE_spec, prev.property]
+  have hQ : DerivedCategory.Q.map (δ ≫ raw) = DerivedCategory.Q.map prev.1 := by
+    rw [Functor.map_comp, negativeDelta_spec, towerMapToE_spec, prev.2]
     simp [Category.assoc]
   let H := Classical.choice (exists_homotopy_of_Q_map_eq hQ)
   letI : ∀ k, Mono ((negativeDelta F n).f k) := negativeDelta_mono F n
@@ -363,7 +363,7 @@ private noncomputable def negativeMapToEData (E : DerivedCategory A)
   | 0 => ⟨towerMapToE E F φ e 0, towerMapToE_spec E F φ e 0⟩
   | n + 1 => by
       let step := extendNegativeMapToEData E F φ e n (negativeMapToEData E F φ e n)
-      exact ⟨step.val, step.property.1⟩
+      exact ⟨step.1, step.2.1⟩
 
 /-- The maps of `negativeMapToEData` are compatible with the structural maps of the negative
 tower. -/
@@ -371,9 +371,9 @@ private lemma negativeMapToEData_transition (E : DerivedCategory A)
     (F : ℤᵒᵖ ⥤ DerivedCategory A) (φ : F ⟶ (Functor.const ℤᵒᵖ).obj E)
     {I : CochainComplex A ℤ} (e : DerivedCategory.Q.obj I ≅ E) [I.IsKInjective]
     [∀ n, Injective (I.X n)] (n : ℕ) :
-    negativeDelta F n ≫ (negativeMapToEData E F φ e (n + 1)).val =
-      (negativeMapToEData E F φ e n).val :=
-  (extendNegativeMapToEData E F φ e n (negativeMapToEData E F φ e n)).property.2
+    negativeDelta F n ≫ (negativeMapToEData E F φ e (n + 1)).1 =
+      (negativeMapToEData E F φ e n).1 :=
+  (extendNegativeMapToEData E F φ e n (negativeMapToEData E F φ e n)).2.2
 
 /-- The maps from the chosen representatives of `F(n)`, `n ≥ 0`, to a K-injective
 representative of `E`, obtained by composing with the lifted transition maps. -/
@@ -388,8 +388,8 @@ private noncomputable def positiveMapToEData (E : DerivedCategory A)
   | n + 1 => by
       let prev := positiveMapToEData E F φ e n
       let δ := rawTransition F n
-      exact ⟨δ ≫ prev.val, by
-        rw [Functor.map_comp, rawTransition_spec, prev.property]
+      exact ⟨δ ≫ prev.1, by
+        rw [Functor.map_comp, rawTransition_spec, prev.2]
         simp [Category.assoc]⟩
 
 omit [IsGrothendieckAbelian.{w, v, u} A] [HasDerivedCategory.{w'} A] in
@@ -500,8 +500,8 @@ private noncomputable def modelMapToEAt (E : DerivedCategory A)
     [∀ n, Injective (I.X n)]
     (i : ℤ) : modelAt F i ⟶ I := by
   cases i with
-  | ofNat n => exact (positiveMapToEData E F φ e n).val
-  | negSucc n => exact (negativeMapToEData E F φ e (n + 1)).val
+  | ofNat n => exact (positiveMapToEData E F φ e n).1
+  | negSucc n => exact (negativeMapToEData E F φ e (n + 1)).1
 
 /-- The map `modelMapToEAt` induces the given map `F(i) ⟶ E`. -/
 private lemma modelMapToEAt_spec (E : DerivedCategory A)
@@ -512,8 +512,8 @@ private lemma modelMapToEAt_spec (E : DerivedCategory A)
     DerivedCategory.Q.map (modelMapToEAt E F φ e i) =
       (modelIsoAt F i).hom ≫ φ.app (Opposite.op i) ≫ e.inv := by
   cases i with
-  | ofNat n => exact (positiveMapToEData E F φ e n).property
-  | negSucc n => exact (negativeMapToEData E F φ e (n + 1)).property
+  | ofNat n => exact (positiveMapToEData E F φ e n).2
+  | negSucc n => exact (negativeMapToEData E F φ e (n + 1)).2
 
 /-- The structural map from the `(i+1)`-st to the `i`-th stage of the tower. -/
 private noncomputable def modelTransition (F : ℤᵒᵖ ⥤ DerivedCategory A) (i : ℤ) :
@@ -536,7 +536,7 @@ private lemma modelTransition_spec (F : ℤᵒᵖ ⥤ DerivedCategory A) (i : �
         F.map (opHomOfLE (show i ≤ i + 1 by omega)) ≫ (modelIsoAt F i).inv := by
   cases i with
   | ofNat n =>
-      change DerivedCategory.Q.map (rawTransition F n) =
+      show DerivedCategory.Q.map (rawTransition F n) =
         (modelIsoAt F ((n : ℤ) + 1)).hom ≫
           F.map (opHomOfLE (show (n : ℤ) ≤ (n : ℤ) + 1 by omega)) ≫
             (modelIsoAt F (n : ℤ)).inv
@@ -545,18 +545,18 @@ private lemma modelTransition_spec (F : ℤᵒᵖ ⥤ DerivedCategory A) (i : �
   | negSucc n =>
       cases n with
       | zero =>
-          change DerivedCategory.Q.map (negativeDelta F 0) = _
+          show DerivedCategory.Q.map (negativeDelta F 0) = _
           let T := negativeFactorization 0 (negativeTower F 0)
           let : QuasiIso T.right := monoFactorization_right_quasiIso T
           let : IsIso (DerivedCategory.Q.map T.right) :=
             (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 inferInstance
-          change DerivedCategory.Q.map (negativeDelta F 0) =
+          show DerivedCategory.Q.map (negativeDelta F 0) =
             (negativeTower F 0).iso.hom ≫
               F.map (opHomOfLE (show -1 ≤ 0 by omega)) ≫
                 (negativeTower F 1).iso.inv
           simpa only [negativeTower] using negativeDelta_spec F 0
       | succ n =>
-          change DerivedCategory.Q.map (negativeDelta F (n + 1)) =
+          show DerivedCategory.Q.map (negativeDelta F (n + 1)) =
             (negativeTower F (n + 1)).iso.hom ≫
               F.map (opHomOfLE (show Int.negSucc (n + 1) ≤ Int.negSucc (n + 1) + 1 by omega)) ≫
                 (negativeTower F (n + 2)).iso.inv
@@ -572,20 +572,20 @@ private lemma modelMapToEAt_transition (E : DerivedCategory A)
     modelTransition F i ≫ modelMapToEAt E F φ e i = modelMapToEAt E F φ e (i + 1) := by
   cases i with
   | ofNat n =>
-      change rawTransition F n ≫ (positiveMapToEData E F φ e n).val =
-        (positiveMapToEData E F φ e (n + 1)).val
+      show rawTransition F n ≫ (positiveMapToEData E F φ e n).1 =
+        (positiveMapToEData E F φ e (n + 1)).1
       rfl
   | negSucc n =>
       cases n with
       | zero =>
-          change negativeDelta F 0 ≫ (negativeMapToEData E F φ e 1).val =
-            (positiveMapToEData E F φ e 0).val
+          show negativeDelta F 0 ≫ (negativeMapToEData E F φ e 1).1 =
+            (positiveMapToEData E F φ e 0).1
           rw [negativeMapToEData_transition]
           rfl
       | succ n =>
-          change negativeDelta F (n + 1) ≫
-            (negativeMapToEData E F φ e (n + 2)).val =
-            (negativeMapToEData E F φ e (n + 1)).val
+          show negativeDelta F (n + 1) ≫
+            (negativeMapToEData E F φ e (n + 2)).1 =
+            (negativeMapToEData E F φ e (n + 1)).1
           exact negativeMapToEData_transition E F φ e (n + 1)
 
 /-- The composite structural map from the `j`-th down to the `i`-th stage of the tower,
@@ -832,7 +832,7 @@ private lemma transitionStep_comp_stepEmbedding (E : DerivedCategory A)
    | none =>
       rw [Category.assoc, stepEmbedding_component E F φ e i ambientNone,
         stepEmbedding_component E F φ e j ambientNone]
-      change transitionStep F i j hij ≫
+      show transitionStep F i j hij ≫
           (Pi.π (stepFactor F i) (stepNone i) ≫ modelMapToEAt E F φ e i) =
         Pi.π (stepFactor F j) (stepNone j) ≫ modelMapToEAt E F φ e j
       rw [← Category.assoc, transitionStep_component, Category.assoc]
@@ -969,7 +969,7 @@ private lemma stepProductIso_naturality (F : ℤᵒᵖ ⥤ DerivedCategory A)
       (stepProductIso F i.unop).hom ≫ F.map f := by
   let h := leOfHom f.unop
   have hf : opHomOfLE h = f := Subsingleton.elim _ _
-  change DerivedCategory.Q.map (transitionStep F j.unop i.unop h) ≫
+  show DerivedCategory.Q.map (transitionStep F j.unop i.unop h) ≫
       (DerivedCategory.Q.map (Pi.π (stepFactor F j.unop) (stepNone j.unop)) ≫
         (modelIsoAt F j.unop).hom) =
     (DerivedCategory.Q.map (Pi.π (stepFactor F i.unop) (stepNone i.unop)) ≫
@@ -1006,7 +1006,7 @@ theorem exists_filteredComplex_representation
       intro i j f
       exact stepProductIso_naturality F f)
   refine ⟨K, eK, η, fun i => ?_⟩
-  change DerivedCategory.Q.map (stepEmbedding E F φ e i.unop) ≫
+  show DerivedCategory.Q.map (stepEmbedding E F φ e i.unop) ≫
       (DerivedCategory.Q.map (Pi.π (ambientFactor F I) ambientNone) ≫ e.hom) =
     (DerivedCategory.Q.map (Pi.π (stepFactor F i.unop) (stepNone i.unop)) ≫
       (modelIsoAt F i.unop).hom) ≫ φ.app i

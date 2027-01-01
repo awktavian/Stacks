@@ -91,8 +91,8 @@ namespace TopCommRingCat
 `CommRingCat.isLocalHom_comp` for topological rings. -/
 @[ega "0 1.0.7" "continuous homomorphisms"]
 theorem isLocalHom_comp {R S T : TopCommRingCat.{u}} (f : R ⟶ S) (g : S ⟶ T)
-    [IsLocalHom f.val] [IsLocalHom g.val] : IsLocalHom (f ≫ g).val :=
-  RingHom.isLocalHom_comp g.val f.val
+    [IsLocalHom f.1] [IsLocalHom g.1] : IsLocalHom (f ≫ g).1 :=
+  RingHom.isLocalHom_comp g.1 f.1
 
 end TopCommRingCat
 
@@ -147,22 +147,22 @@ theorem presheafedSpace_hom_ext_of_cover {X Y : PresheafedSpace TopCommRingCat.{
 /-- A composite of morphisms of presheafed spaces of topological rings whose stalk maps are
 local homomorphisms has local stalk maps. -/
 theorem isLocalHom_stalkMap_comp {X Y Z : PresheafedSpace TopCommRingCat.{u}}
-    (α : X ⟶ Y) (β : Y ⟶ Z) (x : X) (hα : IsLocalHom (α.stalkMap x).val)
-    (hβ : IsLocalHom (β.stalkMap (α.base x)).val) : IsLocalHom ((α ≫ β).stalkMap x).val := by
+    (α : X ⟶ Y) (β : Y ⟶ Z) (x : X) (hα : IsLocalHom (α.stalkMap x).1)
+    (hβ : IsLocalHom (β.stalkMap (α.base x)).1) : IsLocalHom ((α ≫ β).stalkMap x).1 := by
   rw [PresheafedSpace.stalkMap.comp]
   exact @TopCommRingCat.isLocalHom_comp _ _ _ _ _ hβ hα
 
 /-- The stalk maps of an isomorphism of presheafed spaces of topological rings are local
 homomorphisms. -/
 theorem isLocalHom_stalkMap_of_isIso {X Y : PresheafedSpace TopCommRingCat.{u}} (α : X ⟶ Y)
-    [IsIso α] (x : X) : IsLocalHom (α.stalkMap x).val :=
+    [IsIso α] (x : X) : IsLocalHom (α.stalkMap x).1 :=
   TopCommRingCat.isLocalHom_val_of_isIso _
 
 /-- The stalk maps of the inclusion of an open subspace are local homomorphisms, being
 isomorphisms. -/
 theorem isLocalHom_stalkMap_ofRestrict {X : PresheafedSpace TopCommRingCat.{u}}
     {U : TopCat.{u}} {f : U ⟶ X.carrier} (h : Topology.IsOpenEmbedding f) (x : U) :
-    IsLocalHom ((X.ofRestrict h).stalkMap x).val :=
+    IsLocalHom ((X.ofRestrict h).stalkMap x).1 :=
   TopCommRingCat.isLocalHom_val_of_isIso _
 
 /-- The comparison map of an isomorphism of presheafed spaces of topological rings is a
@@ -177,8 +177,8 @@ theorem mono_c_app_of_iso {X Y : PresheafedSpace TopCommRingCat.{u}} (e : X ≅ 
 of presheafed spaces whose comparison map is a composite is seen to be local. -/
 theorem isLocalHom_map_comp_comp {C : Type*} [Category C] (F : C ⥤ TopCommRingCat.{u})
     {c₁ c₂ c₃ : C} (g₁ : c₁ ⟶ c₂) (g₂ : c₂ ⟶ c₃) {T : TopCommRingCat.{u}} (s : F.obj c₃ ⟶ T)
-    (h₁ : IsLocalHom (F.map g₁).val) (h₂ : IsLocalHom (F.map g₂ ≫ s).val) :
-    IsLocalHom (F.map (g₁ ≫ g₂) ≫ s).val := by
+    (h₁ : IsLocalHom (F.map g₁).1) (h₂ : IsLocalHom (F.map g₂ ≫ s).1) :
+    IsLocalHom (F.map (g₁ ≫ g₂) ≫ s).1 := by
   rw [F.map_comp, Category.assoc]
   exact @TopCommRingCat.isLocalHom_comp _ _ _ _ _ h₁ h₂
 
@@ -262,7 +262,7 @@ theorem forgetPseudoDiscreteHom_spfComponentPD (I : IdealsOfDefinition A) :
 does not change stalks, and the underlying morphism of presheafed spaces of rings is the
 identification of `Spec (A/I)` with `(Spf A, 𝒪_I)`. -/
 theorem isLocalHom_stalkMap_spfComponentPDOn (I : SpfIndex A P)
-    (q : Spec (spfQuotientOn A I)) : IsLocalHom ((spfComponentPDOn A I).stalkMap q).val :=
+    (q : Spec (spfQuotientOn A I)) : IsLocalHom ((spfComponentPDOn A I).stalkMap q).1 :=
   (isLocalHom_stalkMap_iff (spfComponentPDOn A I) q).2 (by
     rw [forgetPseudoDiscreteHom_spfComponentPDOn]
     exact isLocalHom_stalkMap_spfComponentHomOn A I q)
@@ -273,7 +273,7 @@ identification of `Spec (A/I)` with `(Spf A, 𝒪_I)`.
 
 The ideals-of-definition case of `isLocalHom_stalkMap_spfComponentPDOn`. -/
 theorem isLocalHom_stalkMap_spfComponentPD (I : IdealsOfDefinition A)
-    (q : Spec (spfQuotient A I)) : IsLocalHom ((spfComponentPD A I).stalkMap q).val :=
+    (q : Spec (spfQuotient A I)) : IsLocalHom ((spfComponentPD A I).stalkMap q).1 :=
   isLocalHom_stalkMap_spfComponentPDOn (A := A) (P := IsIdealOfDefinition) (I := I) (q := q)
 
 /-- The comparison morphism is the identity on sections, so it is a monomorphism. -/
@@ -308,7 +308,7 @@ The ideals-of-definition case of `spfPointOn`. -/
 /-- The stalk maps of `Spec (A/I) → Spf A` are local homomorphisms: a germ of `𝒪_{Spf A}` is
 invertible as soon as its image in one term of the inverse system is. -/
 theorem isLocalHom_stalkMap_spfPointOn (I : SpfIndex A P)
-    (q : Spec (spfQuotientOn A I)) : IsLocalHom ((spfPointOn A I).stalkMap q).val :=
+    (q : Spec (spfQuotientOn A I)) : IsLocalHom ((spfPointOn A I).stalkMap q).1 :=
   isLocalHom_map_comp_comp
     (TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} (spfOfQuotientOn A I q))
     (spfProjectionOn A I) ((spfComponentPDOn A I).c)
@@ -321,7 +321,7 @@ invertible as soon as its image in one term of the inverse system is.
 
 The ideals-of-definition case of `isLocalHom_stalkMap_spfPointOn`. -/
 theorem isLocalHom_stalkMap_spfPoint (I : IdealsOfDefinition A)
-    (q : Spec (spfQuotient A I)) : IsLocalHom ((spfPoint A I).stalkMap q).val :=
+    (q : Spec (spfQuotient A I)) : IsLocalHom ((spfPoint A I).stalkMap q).1 :=
   isLocalHom_stalkMap_spfPointOn (A := A) (P := IsIdealOfDefinition) (I := I) (q := q)
 
 /-- Two morphisms into the sections of `𝒪_{Spf A}` over an open set agree as soon as they agree
@@ -411,7 +411,7 @@ theorem exists_formalChartPointOn_base_eq {X : LTRS.{u}} (U : Opens X) (A : Type
   refine ⟨y, ?_⟩
   have key : e.inv.base (e.hom.base ⟨x, hx⟩) = ⟨x, hx⟩ :=
     ((PresheafedSpace.forget TopCommRingCat.{u}).mapIso e).hom_inv_id_apply ⟨x, hx⟩
-  change (e.inv.base (spfOfQuotientOn A I y)).val = x
+  show (e.inv.base (spfOfQuotientOn A I y)).1 = x
   rw [hy, key]
 
 /-- Every point of the open subspace `𝔘` of an affine formal chart `𝔛|_𝔘 ≅ Spf A` is in the

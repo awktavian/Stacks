@@ -68,9 +68,6 @@ an assumption; it is not carried here.
 * [Stacks Project, Tag 05X3](https://stacks.math.columbia.edu/tag/05X3)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -96,17 +93,17 @@ to the small étale site of the chart scheme, the first to the restriction of th
 of the sections and the second to the restriction of the module itself, so the comparison is
 the universe-lift isomorphism carried along the two functors. -/
 theorem nonempty_restrictToChart_iso_restrictToChartScheme (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.obj) :
-    Nonempty (restrictToChart B S hS X.property M A ≅
-      restrictToChartScheme B S hS X.obj X.property M A) := by
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
+    (A : SmallEtale B S hS X.1) :
+    Nonempty (restrictToChart B S hS X.2 M A ≅
+      restrictToChartScheme B S hS X.1 X.2 M A) := by
   have e : chartSmallEtaleRestriction B S hS X
         (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u} M) A ≅
       chartSmallEtaleRestriction B S hS X M A :=
     (@SheafOfModules.pushforward _ _ _ _
-      (SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
-      ((SmallEtale.topology B S hS X.obj).over A)
-      (SmallEtale.chartLocalizationEquivalence B S hS X.obj A).functor
+      (SmallEtale.topology B S hS (chartSpace B S hS X A).1)
+      ((SmallEtale.topology B S hS X.1).over A)
+      (SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor
       (chartStructureRingSheaf B S hS X A)
       ((structureRingSheaf B S hS X).over A)
       (isContinuous_chartLocalization_chartSpace B S hS X A)
@@ -116,9 +113,9 @@ theorem nonempty_restrictToChart_iso_restrictToChartScheme (X : AlgebraicSpaces 
   refine ⟨restrictToChartIsoChartRestrictionSheaf B S hS X M A ≪≫ ?_ ≪≫
     (restrictToChartSchemeIsoRestrictModule B S hS X M hM A).symm⟩
   exact (_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
-      (chartScheme A) ((SmallEtale.toOver B S hS X.obj).obj A).left.property).mapIso
+      (chartScheme A) ((SmallEtale.toOver B S hS X.1).obj A).left.property).mapIso
     ((representedSmallEtaleModuleEquivalence B S hS
-      ((SmallEtale.toOver B S hS X.obj).obj A)).inverse.mapIso e)
+      ((SmallEtale.toOver B S hS X.1).obj A)).inverse.mapIso e)
 
 /-! ### The base-change assertion of Stacks 05X2 -/
 
@@ -143,28 +140,28 @@ theorem flatLocus_modulePullback_eq_preimage_of_isFlatOverBase
     {f : X ⟶ Y} {q : Y ⟶ Z} {h : Z' ⟶ Z} {g : Y' ⟶ Y} {q' : Y' ⟶ Z'}
     {g' : X' ⟶ X} {f' : X' ⟶ Y'}
     (sqY : IsPullback g q' q h) (sqX : IsPullback g' f' f g)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
     (hFfp : F.IsFinitePresentation)
     (hp : IsLocallyOfFinitePresentation B S hS (f ≫ q).hom)
     (hq : IsLocallyOfFiniteType B S hS q.hom)
-    (hFZ : IsFlatOver B S hS X.property (f ≫ q).hom F) :
-    flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) =
-      pointsMap B S hS X'.obj g'.hom ⁻¹' flatLocus B S hS X.property f.hom F := by
+    (hFZ : IsFlatOver B S hS X.2 (f ≫ q).hom F) :
+    flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) =
+      pointsMap B S hS X'.1 g'.hom ⁻¹' flatLocus B S hS X.2 f.hom F := by
   -- the chartwise readings of the two hypotheses on the module, from their readings on the site
-  have hqc : IsQuasicoherentOnCharts B S hS X.property F :=
+  have hqc : IsQuasicoherentOnCharts B S hS X.2 F :=
     isQuasicoherentOnCharts_of_isQuasicoherentOnSite B S hS X F inferInstance
-  have hfp : IsFinitePresentationOnCharts B S hS X.property F :=
+  have hfp : IsFinitePresentationOnCharts B S hS X.2 F :=
     isFinitePresentationOnCharts_of_isFinitePresentationOnSite B S hS X F inferInstance
       (SheafOfModules.isFinitePresentationOnSite_of_isFinitePresentation F (h := hFfp))
   let T := BigFppfOver.toScheme B S hS
   have := isQuasicoherentOnSite_modulePullback_of_isFinitePresentation B S hS g' F hFfp
-  obtain ⟨C⟩ := exists_baseChangeChartTower B S hS X.property Y.property Z.property Z'.property
+  obtain ⟨C⟩ := exists_baseChangeChartTower B S hS X.2 Y.2 Z.2 Z'.2
     (AlgebraicSpaces.isPullback_hom B S hS sqY) (AlgebraicSpaces.isPullback_hom B S hS sqX)
-  let AX : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk C.u, C.uEtale⟩
-  let AY : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk C.v, C.vEtale⟩
-  let AZ : SmallEtale B S hS Z.obj := ⟨CostructuredArrow.mk C.w, C.wEtale⟩
-  let AX' : SmallEtale B S hS X'.obj := ⟨CostructuredArrow.mk C.cU, C.cUEtale⟩
-  let AY' : SmallEtale B S hS Y'.obj := ⟨CostructuredArrow.mk C.cV, C.cVEtale⟩
+  let AX : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk C.u, C.uEtale⟩
+  let AY : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk C.v, C.vEtale⟩
+  let AZ : SmallEtale B S hS Z.1 := ⟨CostructuredArrow.mk C.w, C.wEtale⟩
+  let AX' : SmallEtale B S hS X'.1 := ⟨CostructuredArrow.mk C.cU, C.cUEtale⟩
+  let AY' : SmallEtale B S hS Y'.1 := ⟨CostructuredArrow.mk C.cV, C.cVEtale⟩
   -- the finiteness hypotheses, read on the charts
   have : LocallyOfFinitePresentation (T.map C.α ≫ T.map C.β) := by
     rw [← Functor.map_comp]
@@ -173,13 +170,13 @@ theorem flatLocus_modulePullback_eq_preimage_of_isFlatOverBase
     hq C.V C.W C.v C.w C.β C.vEtale C.wEtale C.commQ
   -- flatness over the base, read on the charts
   have hFlat' : AlgebraicGeometry.IsFlatOver
-      (T.map C.α ≫ T.map C.β).toLRSHom.toShHom (restrictToChart B S hS X.property F AX) := by
+      (T.map C.α ≫ T.map C.β).toLRSHom.toShHom (restrictToChart B S hS X.2 F AX) := by
     rw [← Functor.map_comp]
     exact hFZ { U := AX, V := AZ, g := C.α ≫ C.β, comm := C.commP.symm }
   -- the scheme-level statement, Stacks 05VJ, at the two cartesian squares of the tower
   have hbc := @_root_.AlgebraicGeometry.setOf_isFlatOverAt_modulePullback_of_isFlatOver
     _ _ _ _ _ _ _ _ _ _ _ _ _ C.isPullbackY C.isPullbackX
-    (restrictToChart B S hS X.property F AX) (hqc AX) (hfp AX) inferInstance inferInstance hFlat'
+    (restrictToChart B S hS X.2 F AX) (hqc AX) (hfp AX) inferInstance inferInstance hFlat'
   -- the chart restriction of the pullback is the pullback of the chart restriction
   obtain ⟨e₁⟩ := nonempty_restrictToChart_iso_restrictToChartScheme B S hS X'
     ((modulePullback B S hS g').obj F) inferInstance AX'
@@ -187,20 +184,20 @@ theorem flatLocus_modulePullback_eq_preimage_of_isFlatOverBase
     inferInstance AX' AX C.qU C.cUfst
   obtain ⟨e₃⟩ := nonempty_restrictToChart_iso_restrictToChartScheme B S hS X F
     inferInstance AX
-  have eF : restrictToChart B S hS X'.property ((modulePullback B S hS g').obj F) AX' ≅
+  have eF : restrictToChart B S hS X'.2 ((modulePullback B S hS g').obj F) AX' ≅
       (AlgebraicGeometry.Scheme.Modules.pullback (T.map C.qU)).obj
-        (restrictToChart B S hS X.property F AX) :=
+        (restrictToChart B S hS X.2 F AX) :=
     e₁ ≪≫ e₂ ≪≫ (AlgebraicGeometry.Scheme.Modules.pullback (T.map C.qU)).mapIso e₃.symm
   -- pointwise, at a geometric representative
   refine Set.ext fun x' => ?_
-  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X'.obj x'
+  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X'.1 x'
   rw [Set.mem_preimage,
     mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS f'
       ((modulePullback B S hS g').obj F) xbar,
     ← geometricPointMap_image g'.hom xbar,
     mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS f F (geometricPointMap g'.hom xbar)]
   -- lift the geometric point to the chart of `X'`, and push it to the chart of `X`
-  obtain ⟨l, hl⟩ := exists_chartLift_of_isSurjective B S hS X'.obj X'.property AX'
+  obtain ⟨l, hl⟩ := exists_chartLift_of_isSurjective B S hS X'.1 X'.2 AX'
     (isSurjective_of_presheafSurjective B S hS C.cU C.cUSurjective) xbar
   have hl₀ : C.cU.app (Opposite.op xbar.val.siteObject) l = xbar.val.value := hl
   have hlU : C.u.app (Opposite.op xbar.val.siteObject)
@@ -214,14 +211,14 @@ theorem flatLocus_modulePullback_eq_preimage_of_isFlatOverBase
       ((modulePullback B S hS g').obj F) N' AY' C.fU C.cUsnd,
     ← isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint B S hS f F N AY C.α
       C.commF.symm]
-  have hcp : chartPoint B S hS X.obj N = T.map C.qU (chartPoint B S hS X'.obj N') := by
-    change T.map (l ≫ C.qU) (IsLocalRing.closedPoint xbar.val.carrier) =
+  have hcp : chartPoint B S hS X.1 N = T.map C.qU (chartPoint B S hS X'.1 N') := by
+    show T.map (l ≫ C.qU) (IsLocalRing.closedPoint xbar.val.carrier) =
       T.map C.qU ((T.map l) (IsLocalRing.closedPoint xbar.val.carrier))
     rw [Functor.map_comp]
     exact Scheme.Hom.comp_apply _ _ _
   rw [hcp]
   exact (AlgebraicGeometry.isFlatOverAt_iff_of_moduleIso _ eF _).trans
-    (Set.ext_iff.mp hbc (chartPoint B S hS X'.obj N'))
+    (Set.ext_iff.mp hbc (chartPoint B S hS X'.1 N'))
 
 end BaseChange
 

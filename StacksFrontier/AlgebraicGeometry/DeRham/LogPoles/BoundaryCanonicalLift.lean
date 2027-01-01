@@ -40,10 +40,6 @@ The derived categories are the standard models, which is where the maps of Tag 0
 * [Stacks Project, Tag 0FUW](https://stacks.math.columbia.edu/tag/0FUW)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Stacks.DeRhamDirectImage
@@ -54,7 +50,8 @@ universe u
 
 -- The statements mix the `Modules` and `ModuleSheaves` spellings of the categories of modules,
 -- which agree only at default transparency; these make them agree for unification.
-attribute [local implicit_reducible] AlgebraicGeometry.RingedSpace.inverseImage
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose SheafedSpace.sheaf
+  AlgebraicGeometry.RingedSpace.inverseImage
 
 namespace Stacks.LineBundle
 

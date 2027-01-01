@@ -87,7 +87,7 @@ theorem conj_transpose_gram {n R : Type*} [Fintype n] [DecidableEq n] [CommRing 
   have hT : (GL.transpose P₁)⁻¹.val = (P₁⁻¹).valᵀ := rfl
   rw [hY]
   simp only [_root_.mul_inv_rev, Units.val_mul, hT]
-  change (P₂⁻¹).val * ((G⁻¹).val * (P₁⁻¹).valᵀ) * (P₁.valᵀ * X * (P₁⁻¹).valᵀ) *
+  show (P₂⁻¹).val * ((G⁻¹).val * (P₁⁻¹).valᵀ) * (P₁.valᵀ * X * (P₁⁻¹).valᵀ) *
       (P₁.valᵀ * G.val * P₂.val) = _
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc (P₁⁻¹).valᵀ P₁.valᵀ, hP, Matrix.one_mul,
@@ -101,35 +101,35 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime] [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+  [IsNoetherian X.1] [Fact ℓ.Prime] [ConnectedSpace X.1] (x : GeometricPoint X.1)
   (E : Type) [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ} (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ}
-  (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) E) (hσ : Continuous (restrictScalarsRep b σ))
+  (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) E) (hσ : Continuous (restrictScalarsRep b σ))
 
 omit [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] in
+  [AlgebraicGeometry.IsNoetherian X.1] in
 /-- The restriction of scalars of the contragredient is conjugate, by the trace Gram matrix, to
 the contragredient of the restriction of scalars. -/
 theorem restrictScalarsTraceGram_mul_restrictScalarsRep_contragredient
-    (g : EtaleFundamentalGroup X.obj x) :
+    (g : EtaleFundamentalGroup X.1 x) :
     restrictScalarsTraceGram b m * (restrictScalarsRep b (contragredient σ) g).val =
       ((restrictScalarsRep b σ g⁻¹).val)ᵀ * restrictScalarsTraceGram b m := by
-  change restrictScalarsTraceGram b m * restrictScalarsMatrix b ((σ g)⁻¹).valᵀ =
+  show restrictScalarsTraceGram b m * restrictScalarsMatrix b ((σ g)⁻¹).valᵀ =
     (restrictScalarsMatrix b (σ g⁻¹).val)ᵀ * restrictScalarsTraceGram b m
   rw [restrictScalarsTraceGram_mul_transpose, map_inv]
 
@@ -137,7 +137,7 @@ theorem restrictScalarsTraceGram_mul_restrictScalarsRep_contragredient
 theorem restrictScalarsTraceGram_mul_restrictScalarsScalarAlgHom (e : E) :
     restrictScalarsTraceGram b m * restrictScalarsScalarAlgHom b m e =
       (restrictScalarsScalarAlgHom b m e)ᵀ * restrictScalarsTraceGram b m := by
-  change restrictScalarsTraceGram b m * restrictScalarsMatrix b (Matrix.scalar (Fin m) e) =
+  show restrictScalarsTraceGram b m * restrictScalarsMatrix b (Matrix.scalar (Fin m) e) =
     (restrictScalarsMatrix b (Matrix.scalar (Fin m) e))ᵀ * restrictScalarsTraceGram b m
   have h : (Matrix.scalar (Fin m) e)ᵀ = Matrix.scalar (Fin m) e := by
     rw [Matrix.scalar_apply, Matrix.diagonal_transpose]
@@ -151,7 +151,7 @@ public def restrictScalarsRepDualCoefficientSheaf :
     LAdicSheaf.CoefficientSheaf B X ℓ (conjIntegralSubring
       (representationSheafConj B X x (restrictScalarsRep b σ) hσ)
       (restrictScalarsScalarAlgHom b m)) :=
-  haveI := compactSpace_etaleFundamentalGroup X.obj x
+  haveI := compactSpace_etaleFundamentalGroup X.1 x
   representationCoefficientSheaf B X x (contragredient (integralModel _ hσ))
     (continuous_contragredient (continuous_integralModel _ hσ))
     (transposeRingHom (conjIntegralLift _ (restrictScalarsScalarAlgHom b m)))
@@ -178,12 +178,12 @@ theorem exists_restrictScalarsRepDualCoefficientSheaf_isogeny :
           (restrictScalarsRep b (contragredient σ))
           (continuous_restrictScalarsRep_contragredient b hσ)) (restrictScalarsScalarAlgHom b m)),
         algebraMap _ E o₁ = algebraMap _ E o₂ →
-        φ ≫ ((restrictScalarsRepCoefficientSheaf B X x b (contragredient σ)
-          (continuous_restrictScalarsRep_contragredient b hσ)).act o₂).asHom =
-          ((restrictScalarsRepDualCoefficientSheaf B X ℓ x E b σ hσ).act o₁).asHom ≫ φ := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+        φ ≫ (restrictScalarsRepCoefficientSheaf B X x b (contragredient σ)
+          (continuous_restrictScalarsRep_contragredient b hσ)).act o₂ =
+          (restrictScalarsRepDualCoefficientSheaf B X ℓ x E b σ hσ).act o₁ ≫ φ := by
+  have := compactSpace_etaleFundamentalGroup X.1 x
   have hσ' := continuous_restrictScalarsRep_contragredient b hσ
-  have hP : ∀ (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin (m * d)) ℚ_[ℓ]) (hρ : Continuous ρ) g,
+  have hP : ∀ (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin (m * d)) ℚ_[ℓ]) (hρ : Continuous ρ) g,
       (PadicInt.Coe.ringHom (p := ℓ)).mapMatrix (integralModel ρ hρ g).val =
         (representationSheafConj B X x ρ hρ)⁻¹.val * (ρ g).val *
           (representationSheafConj B X x ρ hρ).val := fun ρ hρ g => by
@@ -204,7 +204,7 @@ theorem exists_restrictScalarsRepDualCoefficientSheaf_isogeny :
       ← RingHom.mapMatrix_apply, hP _ hσ, hT, conj_transpose_gram]
     exact restrictScalarsTraceGram_mul_restrictScalarsRep_contragredient B X ℓ x E b σ g
   · have he : (o₁ : E) = (o₂ : E) := ho
-    change (GL.transpose P₁ * G * P₂)⁻¹.val *
+    show (GL.transpose P₁ * G * P₂)⁻¹.val *
         (PadicInt.Coe.ringHom (p := ℓ)).mapMatrix (conjIntegralLift P₁ _ o₁)ᵀ *
         (GL.transpose P₁ * G * P₂).val = _
     rw [RingHom.mapMatrix_apply, Matrix.transpose_map, ← RingHom.mapMatrix_apply,
@@ -221,19 +221,20 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj]
+  [IsNoetherian X.1]
   {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O]
   (F F' : LAdicSheaf.CoefficientSheaf B X ℓ O)
-  {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar] (i i' : ℤ)
-  (E : Type) [Field E] [Algebra O E]
+  (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [Algebra O E]
   [IsLocalization (Submonoid.powers (ℓ : O)) E]
 
 /-- **A pairing balanced for the actions of `O` is balanced for the actions of `E = O[1/ℓ]`.** -/
@@ -252,8 +253,8 @@ theorem LAdicSheaf.CoefficientSheaf.rationalRingHom_balanced
       G.rationalRingHom f j kbar n E (algebraMap O E o) y =
         ((ℓ ^ a : ℕ) : ℚ_[ℓ]) • G.rationalRingHom f j kbar n E e y := by
     intro G n y
-    rw [← ho, map_mul, mul_apply_eq_comp, map_pow, map_natCast, ← Nat.cast_pow,
-      natCast_apply_eq_smul, map_nsmul, Nat.cast_smul_eq_nsmul]
+    rw [← ho, map_mul, Module.End.mul_apply, map_pow, map_natCast, ← Nat.cast_pow,
+      Module.End.natCast_apply, map_nsmul, Nat.cast_smul_eq_nsmul]
   have hne : ((ℓ ^ a : ℕ) : ℚ_[ℓ]) ≠ 0 :=
     Nat.cast_ne_zero.2 (pow_ne_zero _ (Fact.out : ℓ.Prime).ne_zero)
   have hmain := h o v w
@@ -272,18 +273,18 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime] [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+  [IsNoetherian X.1] [Fact ℓ.Prime] [ConnectedSpace X.1] (x : GeometricPoint X.1)
   (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E] {d : ℕ}
   (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ}
-  (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) E) (hσ : Continuous (restrictScalarsRep b σ))
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+  (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) E) (hσ : Continuous (restrictScalarsRep b σ))
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [IsAlgClosed kbar]
   [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP kbar p]
@@ -299,7 +300,7 @@ theorem LAdicSheaf.isRoot_div_charpoly_restrictScalarsRep_contragredient
     [Algebra.IsAlgebraic k kbar]
     [IsCurve kbar (pullback.snd (Over.mk j.toBase).hom (specAlgebraMap k kbar))]
     [Smooth (pullback.snd (Over.mk j.toBase).hom (specAlgebraMap k kbar))]
-    [Nonempty X.obj] (hℓp : ℓ ≠ p) {K : ℕ}
+    [Nonempty X.1] (hℓp : ℓ ≠ p) {K : ℕ}
     (hF : LAdicSheaf.LocalTermsKilledBy B X ℓ f j kbar
       (LAdicSheaf.representationSheaf B X x (restrictScalarsRep b σ) hσ) K)
     [hV : FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f
@@ -336,7 +337,7 @@ theorem LAdicSheaf.isRoot_div_charpoly_restrictScalarsRep_contragredient
           (continuous_restrictScalarsRep_contragredient b
             hσ)).rationalGeometricCompactlySupportedFrobenius
             f j kbar 1 E p q hcard)).map ι).IsRoot (((p ^ q : ℕ) : ℂ) / z) := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   obtain ⟨Bp, hperf, hfrob, hbal⟩ := LAdicSheaf.exists_isPerfPair_representationCurve B X ℓ x
     (integralModel _ hσ) (continuous_integralModel _ hσ) f j kbar p q hcard hℓp hF
     (conjIntegralLift (representationSheafConj B X x (restrictScalarsRep b σ) hσ)
@@ -380,7 +381,7 @@ theorem LAdicSheaf.isRoot_div_charpoly_restrictScalarsRep_contragredient
   have := hperf
   have hB₁p : B₁.IsPerfPair := LinearMap.IsPerfPair.congr (p := Bp) (LinearEquiv.refl ℚ_[ℓ] _)
     c.symm B₁ (LinearMap.ext₂ fun v w => by
-      change B₁ ((LinearEquiv.refl ℚ_[ℓ] _).symm v) (c.symm.symm w) = Bp v w
+      show B₁ ((LinearEquiv.refl ℚ_[ℓ] _).symm v) (c.symm.symm w) = Bp v w
       rw [hB₁]
       exact congrArg (Bp v) (c.symm_apply_apply w))
   have : FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f

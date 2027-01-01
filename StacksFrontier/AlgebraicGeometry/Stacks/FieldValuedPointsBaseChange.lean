@@ -79,7 +79,7 @@ attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
 /-- The comparison isomorphism of an object of the fibre of the 2-fibre product over `U` is
 vertical over `U`. -/
 private lemma isHomLift_iso_fiber {U : 𝒞}
-    (A : (structureFunctor p𝒳 p𝒴 p𝒮 F G).Fiber U) : p𝒮.IsHomLift (𝟙 U) A.val.iso.hom := by
+    (A : (structureFunctor p𝒳 p𝒴 p𝒮 F G).Fiber U) : p𝒮.IsHomLift (𝟙 U) A.1.iso.hom := by
   obtain ⟨A, hA⟩ := A
   subst hA
   exact A.vertical
@@ -89,37 +89,37 @@ private lemma isHomLift_iso_fiber {U : 𝒞}
 vertical. -/
 theorem isHomLift_discrepancy_hom (hF : F ⋙ p𝒮 = p𝒳) (hG : G ⋙ p𝒮 = p𝒴) {U : 𝒞}
     {A B : (structureFunctor p𝒳 p𝒴 p𝒮 F G).Fiber U}
-    (a : A.val.x ≅ B.val.x) (b : A.val.y ≅ B.val.y)
+    (a : A.1.x ≅ B.1.x) (b : A.1.y ≅ B.1.y)
     (ha : p𝒳.IsHomLift (𝟙 U) a.inv) (hb : p𝒴.IsHomLift (𝟙 U) b.hom) :
-    p𝒮.IsHomLift (𝟙 U) ((F.mapIso a ≪≫ B.val.iso).symm ≪≫ (A.val.iso ≪≫ G.mapIso b)).hom := by
-  have h₁ : p𝒮.IsHomLift (𝟙 U) B.val.iso.hom := isHomLift_iso_fiber B
-  have h₂ : p𝒮.IsHomLift (𝟙 U) A.val.iso.hom := isHomLift_iso_fiber A
+    p𝒮.IsHomLift (𝟙 U) ((F.mapIso a ≪≫ B.1.iso).symm ≪≫ (A.1.iso ≪≫ G.mapIso b)).hom := by
+  have h₁ : p𝒮.IsHomLift (𝟙 U) B.1.iso.hom := isHomLift_iso_fiber B
+  have h₂ : p𝒮.IsHomLift (𝟙 U) A.1.iso.hom := isHomLift_iso_fiber A
   have h₃ : p𝒮.IsHomLift (𝟙 U) (F.map a.inv) :=
     Functor.isHomLift_map_of_comp p𝒮 F a.inv (by rw [hF]; exact ha)
   have h₄ : p𝒮.IsHomLift (𝟙 U) (G.map b.hom) :=
     Functor.isHomLift_map_of_comp p𝒮 G b.hom (by rw [hG]; exact hb)
-  change p𝒮.IsHomLift (𝟙 U) ((B.val.iso.inv ≫ F.map a.inv) ≫ A.val.iso.hom ≫ G.map b.hom)
+  show p𝒮.IsHomLift (𝟙 U) ((B.1.iso.inv ≫ F.map a.inv) ≫ A.1.iso.hom ≫ G.map b.hom)
   infer_instance
 
 /-- Two objects of a fibre of the 2-fibre product are isomorphic as soon as there are vertical
 isomorphisms between their components making the comparison square commute. -/
 theorem nonempty_iso_of_isHomLift_of_comm {U : 𝒞}
     {A B : (structureFunctor p𝒳 p𝒴 p𝒮 F G).Fiber U}
-    (a : A.val.x ≅ B.val.x) (b : A.val.y ≅ B.val.y)
+    (a : A.1.x ≅ B.1.x) (b : A.1.y ≅ B.1.y)
     (ha : p𝒳.IsHomLift (𝟙 U) a.hom) (hb : p𝒴.IsHomLift (𝟙 U) b.hom)
-    (hw : F.map a.hom ≫ B.val.iso.hom = A.val.iso.hom ≫ G.map b.hom) :
+    (hw : F.map a.hom ≫ B.1.iso.hom = A.1.iso.hom ≫ G.map b.hom) :
     Nonempty (A ≅ B) := by
-  have hAB : A.val.base = B.val.base :=
-    (show A.val.base = U from A.property).trans (show B.val.base = U from B.property).symm
-  have hx := Functor.eqToHom_comp_map_comp_eqToHom p𝒳 a.hom ha A.val.hx B.val.hx hAB
-  have hbase : eqToHom A.val.hy.symm ≫ p𝒴.map b.hom ≫ eqToHom B.val.hy
-      = eqToHom A.val.hx.symm ≫ p𝒳.map a.hom ≫ eqToHom B.val.hx :=
-    (Functor.eqToHom_comp_map_comp_eqToHom p𝒴 b.hom hb A.val.hy B.val.hy hAB).trans hx.symm
-  let φ : A.val ⟶ B.val := Hom.mk' a.hom b.hom hbase hw
+  have hAB : A.1.base = B.1.base :=
+    (show A.1.base = U from A.2).trans (show B.1.base = U from B.2).symm
+  have hx := Functor.eqToHom_comp_map_comp_eqToHom p𝒳 a.hom ha A.1.hx B.1.hx hAB
+  have hbase : eqToHom A.1.hy.symm ≫ p𝒴.map b.hom ≫ eqToHom B.1.hy
+      = eqToHom A.1.hx.symm ≫ p𝒳.map a.hom ≫ eqToHom B.1.hx :=
+    (Functor.eqToHom_comp_map_comp_eqToHom p𝒴 b.hom hb A.1.hy B.1.hy hAB).trans hx.symm
+  let φ : A.1 ⟶ B.1 := Hom.mk' a.hom b.hom hbase hw
   have hφlift : (structureFunctor p𝒳 p𝒴 p𝒮 F G).IsHomLift (𝟙 U) φ := by
-    refine IsHomLift.of_fac' (structureFunctor p𝒳 p𝒴 p𝒮 F G) (𝟙 U) φ A.property B.property ?_
-    change eqToHom A.val.hx.symm ≫ p𝒳.map a.hom ≫ eqToHom B.val.hx
-      = eqToHom A.property ≫ 𝟙 U ≫ eqToHom B.property.symm
+    refine IsHomLift.of_fac' (structureFunctor p𝒳 p𝒴 p𝒮 F G) (𝟙 U) φ A.2 B.2 ?_
+    show eqToHom A.1.hx.symm ≫ p𝒳.map a.hom ≫ eqToHom B.1.hx
+      = eqToHom A.2 ≫ 𝟙 U ≫ eqToHom B.2.symm
     refine hx.trans ?_
     simp only [Category.id_comp, eqToHom_trans]
     rfl
@@ -141,7 +141,7 @@ fibres of `p𝒮` the square commutes for free and no correction is needed, whic
 `CategoryTheory.Functor.exists_iso_of_twoFibreProduct_components`. -/
 theorem nonempty_iso_of_iso_components (hF : F ⋙ p𝒮 = p𝒳) (hG : G ⋙ p𝒮 = p𝒴) {U : 𝒞}
     {A B : (structureFunctor p𝒳 p𝒴 p𝒮 F G).Fiber U}
-    (hsurj : Function.Surjective (Functor.verticalAutMap G hG B.val.y))
+    (hsurj : Function.Surjective (Functor.verticalAutMap G hG B.1.y))
     (α : (Functor.fiberMap (structureFunctor p𝒳 p𝒴 p𝒮 F G) p𝒳
         (fst p𝒳 p𝒴 p𝒮 F G) fst_comp_eq U).obj A ≅
       (Functor.fiberMap (structureFunctor p𝒳 p𝒴 p𝒮 F G) p𝒳
@@ -151,34 +151,34 @@ theorem nonempty_iso_of_iso_components (hF : F ⋙ p𝒮 = p𝒳) (hG : G ⋙ p�
       (Functor.fiberMap (structureFunctor p𝒳 p𝒴 p𝒮 F G) p𝒴
         (snd p𝒳 p𝒴 p𝒮 F G) snd_comp_eq U).obj B) :
     Nonempty (A ≅ B) := by
-  let a : A.val.x ≅ B.val.x := Functor.Fiber.fiberInclusion.mapIso α
-  let b : A.val.y ≅ B.val.y := Functor.Fiber.fiberInclusion.mapIso β
-  have hahom : p𝒳.IsHomLift (𝟙 U) a.hom := α.hom.property
-  have hbhom : p𝒴.IsHomLift (𝟙 U) b.hom := β.hom.property
-  have hBy : p𝒴.obj B.val.y = U := B.val.hy.trans B.property
+  let a : A.1.x ≅ B.1.x := Functor.Fiber.fiberInclusion.mapIso α
+  let b : A.1.y ≅ B.1.y := Functor.Fiber.fiberInclusion.mapIso β
+  have hahom : p𝒳.IsHomLift (𝟙 U) a.hom := α.hom.2
+  have hbhom : p𝒴.IsHomLift (𝟙 U) b.hom := β.hom.2
+  have hBy : p𝒴.obj B.1.y = U := B.1.hy.trans B.2
   -- The discrepancy between the two sides of the comparison square.
-  set ε : G.obj B.val.y ≅ G.obj B.val.y :=
-    (F.mapIso a ≪≫ B.val.iso).symm ≪≫ (A.val.iso ≪≫ G.mapIso b) with hεdef
-  have hεlift : p𝒮.IsHomLift (𝟙 U) ε.hom := isHomLift_discrepancy_hom hF hG a b α.inv.property hbhom
-  have hεmem : Aut.of ε ∈ p𝒮.verticalAut (G.obj B.val.y) := by
-    refine (Functor.mem_verticalAut_iff p𝒮 (Aut.of ε)).mpr ?_
+  set ε : G.obj B.1.y ≅ G.obj B.1.y :=
+    (F.mapIso a ≪≫ B.1.iso).symm ≪≫ (A.1.iso ≪≫ G.mapIso b) with hεdef
+  have hεlift : p𝒮.IsHomLift (𝟙 U) ε.hom := isHomLift_discrepancy_hom hF hG a b α.inv.2 hbhom
+  have hεmem : ε ∈ p𝒮.verticalAut (G.obj B.1.y) := by
+    refine (Functor.mem_verticalAut_iff p𝒮 ε).mpr ?_
     rw [IsHomLift.fac' p𝒮 (𝟙 U) ε.hom]
     simp
-  obtain ⟨γ, hγ⟩ := hsurj ⟨Aut.of ε, hεmem⟩
+  obtain ⟨γ, hγ⟩ := hsurj ⟨ε, hεmem⟩
   -- The lifted automorphism, read as an isomorphism, and the corrected `𝒴`-component.
-  let γ' : B.val.y ≅ B.val.y := γ.val.asIso
-  let b' : A.val.y ≅ B.val.y := b ≪≫ γ'.symm
+  let γ' : B.1.y ≅ B.1.y := γ.1
+  let b' : A.1.y ≅ B.1.y := b ≪≫ γ'.symm
   have hγhom : G.map γ'.hom = ε.hom := by
     simpa using congrArg
-      (fun z : p𝒮.verticalAut (G.obj B.val.y) => (z : Aut (G.obj B.val.y)).asIso.hom) hγ
+      (fun z : p𝒮.verticalAut (G.obj B.1.y) => (z : Aut (G.obj B.1.y)).hom) hγ
   have hγinv : G.map γ'.inv = ε.inv := (Iso.inv_eq_inv (G.mapIso γ') ε).2 hγhom
   have hγlift : p𝒴.IsHomLift (𝟙 U) γ'.hom := by
     refine IsHomLift.of_fac' p𝒴 (𝟙 U) γ'.hom hBy hBy ?_
-    rw [show p𝒴.map γ'.hom = 𝟙 (p𝒴.obj B.val.y) from Functor.verticalAut.cond γ]
+    rw [show p𝒴.map γ'.hom = 𝟙 (p𝒴.obj B.1.y) from Functor.verticalAut.cond γ]
     simp
   have hγinvlift : p𝒴.IsHomLift (𝟙 U) γ'.inv := IsHomLift.lift_id_inv p𝒴 U γ'
   have hb'lift : p𝒴.IsHomLift (𝟙 U) b'.hom := IsHomLift.comp_of_lift_id p𝒴 U b.hom γ'.inv
-  have hw : F.map a.hom ≫ B.val.iso.hom = A.val.iso.hom ≫ G.map b'.hom := by
+  have hw : F.map a.hom ≫ B.1.iso.hom = A.1.iso.hom ≫ G.map b'.hom := by
     rw [show b'.hom = b.hom ≫ γ'.inv from rfl, G.map_comp, hγinv, hεdef]
     simp
   exact nonempty_iso_of_isHomLift_of_comm a b' hahom hb'lift hw
@@ -236,9 +236,9 @@ theorem isoClassMk_eq_of_isoClassMk_eq_components (f : 𝒳 ⟶ 𝒴) (g : 𝒴'
     { carrier := k
       base := U
       isSpec := hU
-      obj := (CatFiberedInGroupoids.homFunctor P.snd.hom).obj b.val
+      obj := (CatFiberedInGroupoids.homFunctor P.snd.hom).obj b.1
       «over» := (Functor.congr_obj
-        (CatFiberedInGroupoids.homFunctor_comp_p P.snd.hom) b.val).trans b.property }
+        (CatFiberedInGroupoids.homFunctor_comp_p P.snd.hom) b.1).trans b.2 }
   have hbij : Function.Bijective (automorphismGroupMap B S hS f q.obj) :=
     (inducesIsomorphismAt_iff_forall_representatives B S hS f
       (pointClass B S hS 𝒳.val.val 𝒳.val.isFiberedInGroupoids q)).1
@@ -258,16 +258,16 @@ theorem isoClassMk_eq_of_isoClassMk_eq_components (f : 𝒳 ⟶ 𝒴) (g : 𝒴'
   obtain ⟨e⟩ := TwoFibreProductOver.nonempty_iso_of_iso_components
     (CatFiberedInGroupoids.homFunctor_comp_p g.hom)
     (CatFiberedInGroupoids.homFunctor_comp_p f.hom)
-    (A := ⟨L.obj a.val, a.property⟩) (B := ⟨L.obj b.val, b.property⟩) hbij.2 α β
+    (A := ⟨L.obj a.1, a.2⟩) (B := ⟨L.obj b.1, b.2⟩) hbij.2 α β
   -- Transport the isomorphism back along the equivalence.
-  let e₀ : L.obj a.val ≅ L.obj b.val := Functor.Fiber.fiberInclusion.mapIso e
-  let e₁ : a.val ≅ b.val := L.preimageIso e₀
+  let e₀ : L.obj a.1 ≅ L.obj b.1 := Functor.Fiber.fiberInclusion.mapIso e
+  let e₁ : a.1 ≅ b.1 := L.preimageIso e₀
   have hlift : P.pt.val.val.p.IsHomLift (𝟙 U) e₁.hom := by
     have h : (TwoFibreProductOver.structureFunctor 𝒴'.val.val.p 𝒳.val.val.p 𝒴.val.val.p
         (CatFiberedInGroupoids.homFunctor g.hom)
         (CatFiberedInGroupoids.homFunctor f.hom)).IsHomLift (𝟙 U) (L.map e₁.hom) := by
       rw [show e₁.hom = L.preimage e₀.hom from rfl, L.map_preimage]
-      exact e.hom.property
+      exact e.hom.2
     exact Functor.isHomLift_of_isHomLift_map hLp (𝟙 U) e₁.hom
   exact Functor.isoClassMk_eq_of_iso
     (Functor.fiberIsoOfLift P.pt.val.val.p e₁ hlift)

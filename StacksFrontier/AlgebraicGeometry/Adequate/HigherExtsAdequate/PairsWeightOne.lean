@@ -56,7 +56,8 @@ noncomputable def pairTensorMap {X Y : AlgebraModulePair.{max u v} A} (g : X ⟶
   toFun := TensorProduct.map (pairLinearA g) LinearMap.id
   map_add' := map_add _
   map_smul' c t := by
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp
     | tmul x n =>
       rw [TensorProduct.smul_tmul', TensorProduct.map_tmul, TensorProduct.map_tmul,
         TensorProduct.smul_tmul']
@@ -83,7 +84,8 @@ lemma symPairMap_algebraMap {X Y : AlgebraModulePair.{max u v} A} (g : X ⟶ Y) 
 /-- `ψ_N` on a morphism of pairs sends the generator `ι t` to `ι (g ⊗ N) t`. -/
 lemma symPairMap_ι {X Y : AlgebraModulePair.{max u v} A} (g : X ⟶ Y) (t : X.module ⊗[A] N) :
     symPairMap N g (SymmetricAlgebra.ι _ _ t) = SymmetricAlgebra.ι _ _ (pairTensorMap N g t) := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | tmul x n => exact symLift_ι (D := symPairObj N Y) _ _ _
   | add s t hs ht => rw [map_add, map_add, hs, ht, map_add, map_add]
 
@@ -104,7 +106,7 @@ variable {A : Type u} [CommRing A]
 /-- The module-valued functor `(C, V) ↦ Sym_C(V ⊗_A N) ⊗_A M` on pairs, i.e. `ψ_N^* M̲`. -/
 noncomputable abbrev symPairExtension (N : Type (max u v)) [AddCommGroup N] [Module A N]
     (M : ModuleCat.{max (u + 1) (v + 1) w} A) :
-    PresheafOfModules.{max (u + 1) (v + 1) w} (pairRingDiagram.{v} A) :=
+    PairModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A :=
   (PresheafOfModules.pushforward.{max (u + 1) (v + 1) w} (symPairRingHom.{v, u} (A := A) N)).obj
     (moduleExtension.{max (u + 1) (v + 1) w, v} A M)
 
@@ -230,7 +232,8 @@ private theorem tensor_smul_left_induction {A S S' P M Q : Type*} [CommSemiring 
     [Module A M] [AddCommMonoid Q] [Module A Q] [DistribSMul S' Q] (F : P ⊗[A] M →ₗ[A] Q) (a : S)
     (a' : S') (h : ∀ (p : P) (m : M), F ((a • p) ⊗ₜ[A] m) = a' • F (p ⊗ₜ[A] m))
     (t : P ⊗[A] M) : F (a • t) = a' • F t := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp only [smul_zero, map_zero]
   | tmul p m => rw [TensorProduct.smul_tmul']; exact h p m
   | add t t' ht ht' => rw [smul_add, map_add, map_add, ht, ht', smul_add]
 
@@ -253,7 +256,8 @@ lemma symPairWeightOne_rTensor_naturality {M' : Type*} [AddCommGroup M'] [Module
         (TensorProduct.map (symPairMap N g).toLinearMap (LinearMap.id (M := M')) t) =
       TensorProduct.map (symPairMap N g).toLinearMap LinearMap.id
         ((symPairWeightOne N X).rTensor M' t) := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | tmul s m =>
     simp only [TensorProduct.map_tmul, LinearMap.rTensor_tmul, AlgHom.toLinearMap_apply,
       LinearMap.id_apply, symPairWeightOne_naturality]
@@ -355,7 +359,8 @@ lemma pairsWeightOneInMap_outMap (X : AlgebraModulePair.{max u v} A)
           A).rTensor (N ⊗[A] M) (pairReassoc N M X.module (y ⊗ₜ m))) =
         SymmetricAlgebra.ι X.algebra (X.module ⊗[A] N) y ⊗ₜ m := by
     intro y m
-    induction y using TensorProduct.inductionOn with
+    induction y using TensorProduct.induction_on with
+    | zero => simp only [TensorProduct.zero_tmul, map_zero]
     | tmul x n =>
       rw [pairReassoc_tmul, LinearMap.rTensor_tmul, pairsWeightOneInMap_tmul,
         LinearMap.restrictScalars_apply, symmetricLinearPart_ι, pairReassoc_symm_tmul,
@@ -363,7 +368,8 @@ lemma pairsWeightOneInMap_outMap (X : AlgebraModulePair.{max u v} A)
       simp
     | add y y' hy hy' => rw [TensorProduct.add_tmul, map_add, map_add, map_add, hy, hy',
         map_add, TensorProduct.add_tmul]
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | tmul s m =>
     rw [pairsWeightOneOutMap_tmul, key, LinearMap.rTensor_tmul]
     rfl
@@ -381,7 +387,8 @@ lemma pairsOutAux_smul (X : AlgebraModulePair.{max u v} A) (c : X.algebra) (y : 
     pairsOutAux N M X (c • y) m =
       algebraMap X.algebra (SymmetricAlgebra X.algebra (X.module ⊗[A] unitPairModule.{v} A)) c •
         pairsOutAux N M X y m := by
-  induction y using TensorProduct.inductionOn with
+  induction y using TensorProduct.induction_on with
+  | zero => simp [pairsOutAux]
   | tmul x n =>
     simp only [pairsOutAux, TensorProduct.smul_tmul', pairReassoc_tmul, LinearMap.rTensor_tmul,
       LinearMap.restrictScalars_apply, smul_eq_mul]
@@ -398,7 +405,8 @@ lemma pairsOutAux_naturality {X Y : AlgebraModulePair.{max u v} A} (g : X ⟶ Y)
     pairsOutAux N M Y (pairTensorMap N g y) m =
       TensorProduct.map (symPairMap (unitPairModule.{v} A) g).toLinearMap LinearMap.id
         (pairsOutAux N M X y m) := by
-  induction y using TensorProduct.inductionOn with
+  induction y using TensorProduct.induction_on with
+  | zero => simp only [pairsOutAux, map_zero, TensorProduct.zero_tmul]
   | tmul x n =>
     simp only [pairsOutAux, pairTensorMap_tmul, pairReassoc_tmul, LinearMap.rTensor_tmul,
       LinearMap.restrictScalars_apply, TensorProduct.map_tmul, AlgHom.toLinearMap_apply,
@@ -425,7 +433,8 @@ lemma pairsWeightOneOutMap_naturality {X Y : AlgebraModulePair.{max u v} A} (g :
     pairsWeightOneOutMap N M Y (TensorProduct.map (symPairMap N g).toLinearMap LinearMap.id t) =
       TensorProduct.map (symPairMap (unitPairModule.{v} A) g).toLinearMap LinearMap.id
         (pairsWeightOneOutMap N M X t) := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | tmul s m =>
     rw [TensorProduct.map_tmul, pairsWeightOneOutMap_tmul, pairsWeightOneOutMap_tmul]
     simp only [AlgHom.toLinearMap_apply, LinearMap.id_apply, symmetricLinearPart_symPairMap]
@@ -480,9 +489,11 @@ lemma pairsInAux_smul (X : AlgebraModulePair.{max u v} A) (c : X.algebra) (z) (y
     pairsInAux N M X (c • z) y =
       algebraMap X.algebra (SymmetricAlgebra X.algebra (X.module ⊗[A] N)) c •
         pairsInAux N M X z y := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => rw [smul_zero, pairsInAux_zero_left, smul_zero]
   | tmul x a =>
-    induction y using TensorProduct.inductionOn with
+    induction y using TensorProduct.induction_on with
+    | zero => rw [pairsInAux_zero_right, pairsInAux_zero_right, smul_zero]
     | tmul n m =>
       rw [TensorProduct.smul_tmul', pairsInAux_tmul_tmul, pairsInAux_tmul_tmul,
         TensorProduct.smul_tmul', smul_comm, ← TensorProduct.smul_tmul', LinearMap.map_smul]
@@ -495,9 +506,11 @@ lemma pairsInAux_naturality {X Y : AlgebraModulePair.{max u v} A} (g : X ⟶ Y)
     (z : X.module ⊗[A] unitPairModule.{v} A) (y : N ⊗[A] M) :
     pairsInAux N M Y (pairTensorMap (unitPairModule.{v} A) g z) y =
       TensorProduct.map (symPairMap N g).toLinearMap LinearMap.id (pairsInAux N M X z y) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => rw [map_zero, pairsInAux_zero_left, pairsInAux_zero_left, map_zero]
   | tmul x a =>
-    induction y using TensorProduct.inductionOn with
+    induction y using TensorProduct.induction_on with
+    | zero => rw [pairsInAux_zero_right, pairsInAux_zero_right, map_zero]
     | tmul n m =>
       rw [pairTensorMap_tmul, pairsInAux_tmul_tmul, pairsInAux_tmul_tmul, TensorProduct.map_tmul,
         AlgHom.toLinearMap_apply, symPairMap_ι, pairTensorMap_tmul, LinearMap.id_apply]
@@ -527,7 +540,8 @@ lemma pairsWeightOneInMap_naturality {X Y : AlgebraModulePair.{max u v} A} (g : 
         (TensorProduct.map (symPairMap (unitPairModule.{v} A) g).toLinearMap LinearMap.id t) =
       TensorProduct.map (symPairMap N g).toLinearMap LinearMap.id
         (pairsWeightOneInMap N M X t) := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | tmul s y =>
     rw [TensorProduct.map_tmul, pairsWeightOneInMap_tmul, pairsWeightOneInMap_tmul]
     simp only [AlgHom.toLinearMap_apply, LinearMap.id_apply, symmetricLinearPart_symPairMap]

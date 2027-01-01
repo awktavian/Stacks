@@ -68,10 +68,10 @@ quotient homomorphism is the sectionwise quotient followed by the sheafification
 locally injective, and membership in `ℐ_n` is local. -/
 theorem mem_of_quotientMkApp_eq_zero (t : RelativeProjSituation.{u, u})
     (ℐ : t.MulStableGradedSubmodule)
-    (n : ℤ) (U : (SmallEtale t.site t.base t.containsBase t.space.obj)ᵒᵖ)
+    (n : ℤ) (U : (SmallEtale t.site t.base t.containsBase t.space.1)ᵒᵖ)
     (x : (t.algebra.piece n).val.obj U) (h : (t.quotientMkApp ℐ n).val.app U x = 0) :
     x ∈ (ℐ.piece n).obj U := by
-  let J := SmallEtale.topology t.site t.base t.containsBase t.space.obj
+  let J := SmallEtale.topology t.site t.base t.containsBase t.space.1
   let φ := Stacks.SheafOfModules.UliftTensor.sheafifyUnit (J := J)
     (R := structureRingSheaf t.site t.base t.containsBase t.space) (t.preQuotPiece ℐ n)
   have : Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf _).map φ) :=
@@ -90,7 +90,7 @@ theorem mem_of_quotientMkApp_eq_zero (t : RelativeProjSituation.{u, u})
 /-- The quotient homomorphism `𝒜 ⟶ 𝒜/ℐ` kills the sections of `ℐ`. -/
 theorem ι_app_mem_quotientMkApp_eq_zero (t : RelativeProjSituation.{u, u})
     (ℐ : t.MulStableGradedSubmodule)
-    (n : ℤ) (U : (SmallEtale t.site t.base t.containsBase t.space.obj)ᵒᵖ)
+    (n : ℤ) (U : (SmallEtale t.site t.base t.containsBase t.space.1)ᵒᵖ)
     (x : (t.algebra.piece n).val.obj U) (hx : x ∈ (ℐ.piece n).obj U) :
     (t.quotientMkApp ℐ n).val.app U x = 0 :=
   congrArg (fun φ : (ℐ.piece n).toSheafOfModules ⟶ (t.quotientAlgebra ℐ).piece n =>
@@ -110,7 +110,7 @@ theorem shrinkMap_quotientHom_app (ℐ : s.MulStableGradedSubmodule)
         ((s.quotient ℐ hℐ).smallAlgebraPieceIso n).inv :=
   rfl
 
-variable {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.obj)
+variable {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.1)
 
 /-- The pullback of modules along a scheme point. -/
 local notation "𝒫" => modulePullback s.site s.base s.containsBase (pointHom f)
@@ -169,8 +169,7 @@ theorem pointQuotientAdjunct_app_ι {d : ℤ} (ℱ : (s.algebra.piece d).Submodu
 /-- **The adjunct kills the image of `ℱ𝒜`**: it is a homomorphism of graded algebras killing `ℱ`,
 so the sections of `𝒜` it kills form a submodule containing the generators of `ℱ𝒜`. -/
 theorem pointQuotientAdjunct_app_eq_zero {d : ℤ} (ℱ : (s.algebra.piece d).Submodule) (n : ℤ)
-    (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ) (x : (s.algebra.piece
-        n).val.obj V)
+    (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ) (x : (s.algebra.piece n).val.obj V)
     (hx : x ∈ ((s.degreeIdeal ℱ).piece n).obj V) :
     ((s.pointQuotientAdjunct f ℱ).app n).val.app V ((s.smallAlgebraPieceIso n).inv.val.app V x) =
       0 := by
@@ -179,7 +178,7 @@ theorem pointQuotientAdjunct_app_eq_zero {d : ℤ} (ℱ : (s.algebra.piece d).Su
     refine s.generatedByDegree_le ?_
     rintro m rfl U a ha b y hy
     rw [eq_of_heq hy, Stacks.SheafOfModules.mem_kerSubmodule_obj]
-    change ((s.pointQuotientAdjunct f ℱ).app (d + m)).val.app U
+    show ((s.pointQuotientAdjunct f ℱ).app (d + m)).val.app U
       ((s.smallAlgebraEquiv.equiv (d + m) U).symm ((s.algebra.mul d m).app U a b)) = 0
     have hmul : (s.smallAlgebraEquiv.equiv (d + m) U).symm ((s.algebra.mul d m).app U a b) =
         (s.smallAlgebra.mul d m).app U ((s.smallAlgebraEquiv.equiv d U).symm a)

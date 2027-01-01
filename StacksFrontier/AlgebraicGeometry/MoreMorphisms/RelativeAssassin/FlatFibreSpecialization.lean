@@ -70,7 +70,7 @@ the spelling `Scheme.Modules.pullback` rather than the ringed-space `modulePullb
 theorem isQuasicoherent_pullbackObj {X Z : Scheme.{u}} (p : Z ⟶ X) (F : X.Modules)
     [F.IsQuasicoherent] : ((Scheme.Modules.pullback p).obj F).IsQuasicoherent := by
   have hF : F.IsQuasicoherent := inferInstance
-  change ((modulePullback p.toLRSHom.toShHom).obj F).IsQuasicoherent
+  show ((modulePullback p.toLRSHom.toShHom).obj F).IsQuasicoherent
   exact @SheafOfModules.modulePullback_isQuasicoherent _ _ p.toLRSHom.toShHom F hF
 
 /-- If `η` is a generic point of an irreducible component of the fibre over `t` of the pullback
@@ -100,14 +100,14 @@ theorem exists_isGenericPoint_specOfPoint_of_fibre_comap
   let P : Spec T.tensor := Scheme.Pullback.SpecOfPoint y'
   have hxSupport (r : Spec T.tensor) : T.SpecTensorTo r ∈ Z.support := by
     rw [Scheme.IdealSheafData.support_comap]
-    change p (T.SpecTensorTo r) ∈ Y.support
+    show p (T.SpecTensorTo r) ∈ Y.support
     rw [T.fst_SpecTensorTo_apply]
     exact hy
   have hηNoGen {w : (j ≫ q).fiber t} (hw : w ⤳ η) : w = η :=
     (hw.antisymm (specializes_iff_closure_subset.2
       (hη.2 isIrreducible_singleton.closure hw.closure_subset))).eq
   have hmin : P.asIdeal ∈ minimalPrimes T.tensor := by
-    refine ⟨⟨P.isPrime, bot_le⟩, fun Q hQ hQP => ?_⟩
+    refine ⟨⟨P.2, bot_le⟩, fun Q hQ hQP => ?_⟩
     let r : Spec T.tensor := ⟨Q, hQ.1⟩
     have hrP : r ⤳ P := (PrimeSpectrum.le_iff_specializes r P).mp hQP
     let xr := T.SpecTensorTo r
@@ -136,11 +136,11 @@ theorem exists_isGenericPoint_specOfPoint_of_fibre_comap
     exact (congrArg PrimeSpectrum.asIdeal hrEq).ge
   have hcomp : closure ({P} : Set (Spec T.tensor)) ∈ irreducibleComponents (Spec T.tensor) := by
     let P' : PrimeSpectrum T.tensor := P
-    change closure ({P'} : Set (PrimeSpectrum T.tensor)) ∈
+    show closure ({P'} : Set (PrimeSpectrum T.tensor)) ∈
       irreducibleComponents (PrimeSpectrum T.tensor)
     rw [PrimeSpectrum.closure_singleton]
     refine PrimeSpectrum.zeroLocus_ideal_mem_irreducibleComponents.mpr ?_
-    rw [P'.isPrime.radical]
+    rw [P'.2.radical]
     exact hmin
   exact ⟨closure ({P} : Set (Spec T.tensor)), hcomp, isGenericPoint_closure⟩
 
@@ -204,10 +204,10 @@ theorem exists_valuation_base_change_associated_flat
       ((Scheme.Modules.pullback p).obj F) := by
     rw [AlgebraicGeometry.mem_relativeAssassin_pullback_iff]
     refine ⟨?_, exists_isGenericPoint_specOfPoint_of_fibre_comap f g Y _ η hη ?_⟩
-    · change p y' ∈ Stacks.Divisors.relativeAssassin f F
+    · show p y' ∈ Stacks.Divisors.relativeAssassin f F
       rw [hpy]
       exact hy
-    · change p y' ∈ Y.support
+    · show p y' ∈ Y.support
       rw [hpy, hY]
       exact Stacks.ClosedFibreGenericPoint.mem_support_vanishingIdeal_closure y
   have hflat'' := @AlgebraicGeometry.modulePullback_isFlatOverAt

@@ -71,10 +71,6 @@ hypothesis `hN` as the `Fact` instance those statements are phrased with, and qu
 * [Stacks Project, Tag 08B4](https://stacks.math.columbia.edu/tag/08B4)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -252,9 +248,7 @@ theorem stableKernelImageLimit_isCoherentAdicSystem (α : E ⟶ E') :
       (stableKernelImageLimitSystem B S hS F hF 𝓘 hZ hN hIcart α) := by
   refine ⟨stableKernelImageLimit_isCoherent B S hS F hF 𝓘 hZ hN hIcart α, fun n => ?_,
     fun n => ?_⟩
-  · obtain ⟨m, hiso, -⟩ := exists_isIso_limitπ_succ B S hS F hF 𝓘 hZ hN hIcart α n
-    have : Mono (stableKernelImageLimitπ B S hS F hF 𝓘 hZ hN hIcart α n m) :=
-      @IsIso.mono_of_iso _ _ _ _ _ hiso
+  · obtain ⟨m, _, -⟩ := exists_isIso_limitπ_succ B S hS F hF 𝓘 hZ hN hIcart α n
     exact idealPowerMultiple_eq_bot_of_mono B S hS F hF 𝓘
       (stableKernelImageLimitπ B S hS F hF 𝓘 hZ hN hIcart α n m) (n + 1)
       (idealPowerMultiple_idealPowerQuotient_eq_bot B S hS F hF 𝓘 (n + 1) _)

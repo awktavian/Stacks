@@ -111,21 +111,21 @@ scheme and transported back across the localization equivalence of Stacks 06W0.
 `AlgebraicGeometry.Stack.smallEtaleFinalObject` is this object at the final object of the small
 étale site. -/
 noncomputable abbrev smallEtaleLiftObject (x : 𝒳)
-    (W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) : 𝒳 :=
+    (W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) : 𝒳 :=
   letI := isEquivalence_overPost B S hS p hp x
   ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.obj
-    ((smallEtaleInclusion B E h (p.obj x).left.obj
+    ((smallEtaleInclusion B E h (p.obj x).left.1
       (contains_base B E h S hS p x)).obj W)).left
 
 /-- The canonical arrow of `𝒳` from `AlgebraicGeometry.Stack.smallEtaleLiftObject` down to `x`:
 the structure morphism of the object of the slice `𝒳/x` which the localization equivalence of
 Stacks 06W0 produces. -/
 noncomputable abbrev smallEtaleLiftHom (x : 𝒳)
-    (W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
+    (W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
     smallEtaleLiftObject B E h S hS p hp x W ⟶ x :=
   letI := isEquivalence_overPost B S hS p hp x
   ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.obj
-    ((smallEtaleInclusion B E h (p.obj x).left.obj
+    ((smallEtaleInclusion B E h (p.obj x).left.1
       (contains_base B E h S hS p x)).obj W)).hom
 
 /-- **The evaluation map of the restriction of Stacks 06W1.** Restriction of `F` along the
@@ -135,7 +135,7 @@ canonical arrow `AlgebraicGeometry.Stack.smallEtaleLiftHom`, read as a map from 
 At the final object of the small étale site this is the inverse of
 `AlgebraicGeometry.Stack.restrictToSmallEtaleFinalIso`. -/
 noncomputable abbrev restrictToSmallEtaleEval (x : 𝒳) {A : Type t} [Category.{s} A]
-    (F : 𝒳ᵒᵖ ⥤ A) (W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
+    (F : 𝒳ᵒᵖ ⥤ A) (W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
     F.obj (op x) ⟶ (restrictToSmallEtale B E h S hS p hp x F).obj (op W) :=
   F.map (smallEtaleLiftHom B E h S hS p hp x W).op
 
@@ -145,16 +145,16 @@ from a small étale object `W'` to `W` after evaluating at `W'` is evaluating at
 The canonical arrows of `AlgebraicGeometry.Stack.smallEtaleLiftHom` form a cone under the lifted
 objects, that being the triangle `CategoryTheory.Over.w` of the slice `𝒳/x`. -/
 theorem restrictToSmallEtaleEval_comp_map (x : 𝒳) {A : Type t} [Category.{s} A] (F : 𝒳ᵒᵖ ⥤ A)
-    {W W' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)} (r : W ⟶ W') :
+    {W W' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)} (r : W ⟶ W') :
     restrictToSmallEtaleEval B E h S hS p hp x F W' ≫
         (restrictToSmallEtale B E h S hS p hp x F).map r.op =
       restrictToSmallEtaleEval B E h S hS p hp x F W := by
   have := isEquivalence_overPost B S hS p hp x
-  change F.map _ ≫ F.map _ = F.map _
+  show F.map _ ≫ F.map _ = F.map _
   rw [← F.map_comp]
   refine congrArg F.map (Quiver.Hom.unop_inj ?_)
   exact Over.w ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.map
-    ((smallEtaleInclusion B E h (p.obj x).left.obj
+    ((smallEtaleInclusion B E h (p.obj x).left.1
       (contains_base B E h S hS p x)).map r))
 
 variable {x y z : 𝒳}
@@ -169,7 +169,7 @@ characterization: the arrow of `𝒳` computing `c_φ(W)` is one making the squa
 `AlgebraicGeometry.Stack.exists_restrictionComparisonLift` commute, and that square *is* this
 equality after applying `F`. -/
 theorem restrictionPushforwardComparison_app_eval {A : Type t} [Category.{s} A] (F : 𝒳ᵒᵖ ⥤ A)
-    (φ : x ⟶ y) (W : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)) :
+    (φ : x ⟶ y) (W : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)) :
     restrictToSmallEtaleEval B E h S hS p hp y F W ≫
         (restrictionPushforwardComparison B E h S hS p hp φ F).app (op W) =
       F.map φ.op ≫ restrictToSmallEtaleEval B E h S hS p hp x F
@@ -178,7 +178,7 @@ theorem restrictionPushforwardComparison_app_eval {A : Type t} [Category.{s} A] 
   have := isEquivalence_overPost B S hS p hp y
   obtain ⟨φ', hfac, hproj⟩ := exists_restrictionComparisonLift B E h S hS p hp φ W
   rw [restrictionPushforwardComparison_app B E h S hS p hp φ F W φ' hfac hproj]
-  change F.map _ ≫ F.map _ = F.map _ ≫ F.map _
+  show F.map _ ≫ F.map _ = F.map _ ≫ F.map _
   rw [← F.map_comp, ← F.map_comp, ← op_comp, ← op_comp]
   exact congrArg (fun k => F.map (op k)) hfac
 
@@ -195,7 +195,7 @@ over: both the composite `c_φ ∘ c_ψ` and the single `c_{ψ ∘ φ}` become r
 restriction of Stacks 06W1, so that no comparison of base changes is left over"]
 theorem restrictionPushforwardComparison_app_eval_comp {A : Type t} [Category.{s} A]
     (F : 𝒳ᵒᵖ ⥤ A) (φ : x ⟶ y) (ψ : y ⟶ z)
-    (W : SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z)) :
+    (W : SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z)) :
     restrictToSmallEtaleEval B E h S hS p hp z F W ≫
         (restrictionPushforwardComparison B E h S hS p hp ψ F).app (op W) ≫
           (restrictionPushforwardComparison B E h S hS p hp φ F).app (op
@@ -214,7 +214,7 @@ restriction map along the comparison of base changes being absorbed by
 `AlgebraicGeometry.Stack.restrictToSmallEtaleEval_comp_map`. -/
 theorem restrictionPushforwardComparison_app_eval_comp_eq_app_comp {A : Type t} [Category.{s} A]
     (F : 𝒳ᵒᵖ ⥤ A) (φ : x ⟶ y) (ψ : y ⟶ z)
-    (W : SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z)) :
+    (W : SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z)) :
     restrictToSmallEtaleEval B E h S hS p hp z F W ≫
         (restrictionPushforwardComparison B E h S hS p hp (φ ≫ ψ) F).app (op W) ≫
           (restrictToSmallEtale B E h S hS p hp x F).map
@@ -244,7 +244,7 @@ the object inverts the evaluation map at the final object. -/
 theorem restrictToSmallEtaleFinalIso_inv (x : 𝒳) {A : Type t} [Category.{s} A] (F : 𝒳ᵒᵖ ⥤ A) :
     (restrictToSmallEtaleFinalIso B E h S hS p hp x F).inv =
       restrictToSmallEtaleEval B E h S hS p hp x F (smallEtaleFinal B E h S hS p x) := by
-  change F.map (smallEtaleFinalObjectIso B E h S hS p hp x).hom.op = _
+  show F.map (smallEtaleFinalObjectIso B E h S hS p hp x).hom.op = _
   rw [smallEtaleFinalObjectIso_hom]
 
 /-- **The comparison map of Stacks 06W2 at the final object is restriction along the arrow.**
@@ -262,7 +262,7 @@ theorem restrictToSmallEtaleFinalIso_inv_comp_comparison {A : Type t} [Category.
           (op (smallEtaleFinal B E h S hS p y)) =
       F.map φ.op ≫ (restrictToSmallEtaleFinalIso B E h S hS p hp x F).inv ≫
         (restrictToSmallEtale B E h S hS p hp x F).map
-          ((SmallEtale.finalIsTerminal E (p.obj x).left.obj
+          ((SmallEtale.finalIsTerminal E (p.obj x).left.1
             (contains_base B E h S hS p x)).from
               ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj
                 (smallEtaleFinal B E h S hS p y))).op := by
@@ -277,7 +277,7 @@ the comparison of a presheaf of modules is the comparison of Stacks 06W2 for the
 abelian presheaf, by `AlgebraicGeometry.Stack.restrictModulePushforwardComparison_app`. -/
 theorem restrictModulePushforwardComparison_app_eval
     (F : PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp τ hτ).obj) (φ : x ⟶ y)
-    (W : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
+    (W : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
     (n : F.presheaf.obj (op y)) :
     (restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F).app (op W)
         (restrictToSmallEtaleEval B E h S hS p hp y F.presheaf W n) =
@@ -294,7 +294,7 @@ the evaluation maps of the restriction of Stacks 06W1"]
 theorem restrictModulePushforwardComparison_app_eval_comp
     (F : PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp τ hτ).obj)
     (φ : x ⟶ y) (ψ : y ⟶ z)
-    (W : SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z))
+    (W : SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z))
     (n : F.presheaf.obj (op z)) :
     (restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F).app
         (op ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p ψ)).obj W))

@@ -361,13 +361,13 @@ structure LocalRepData {F' G' : (Over S)ᵒᵖ ⥤ Type (max w (u + 1))} (a' : F
   /-- The representing object over a member of the basis. -/
   obj : GluingOpens T → Over S
   /-- Its projection to the member of the basis. -/
-  proj (V : GluingOpens T) : obj V ⟶ overOpen T V.val
+  proj (V : GluingOpens T) : obj V ⟶ overOpen T V.1
   /-- Its section of `F'`. -/
   sectionF (V : GluingOpens T) : F'.obj (op (obj V))
   /-- The square it forms is Cartesian. -/
   isPullback (V : GluingOpens T) :
     IsPullback ((uliftYonedaEquiv.{max w (u + 1)} (X := obj V) (F := F')).symm (sectionF V))
-      ((uliftYoneda.{max w (u + 1)}).map (proj V)) a' (baseHom.{w} ξ V.val)
+      ((uliftYoneda.{max w (u + 1)}).map (proj V)) a' (baseHom.{w} ξ V.1)
 
 namespace LocalRepData
 
@@ -382,12 +382,12 @@ noncomputable def sectionHom (V : GluingOpens T) :
 /-- The square of a local representing object is Cartesian, stated with `sectionHom`. -/
 lemma isPullback' (V : GluingOpens T) :
     IsPullback (L.sectionHom V) ((uliftYoneda.{max w (u + 1)}).map (L.proj V)) a'
-      (baseHom.{w} ξ V.val) :=
+      (baseHom.{w} ξ V.1) :=
   L.isPullback V
 
 /-- The transformation out of the functor of points of the local representing object over `V`
 into that of the one over `U`, for `V ≤ U`, produced by the universal property over `U`. -/
-noncomputable def resHom {V U : GluingOpens T} (h : V.val ≤ U.val) :
+noncomputable def resHom {V U : GluingOpens T} (h : V.1 ≤ U.1) :
     (uliftYoneda.{max w (u + 1)}).obj (L.obj V) ⟶ (uliftYoneda.{max w (u + 1)}).obj (L.obj U) :=
   (L.isPullback' U).lift (L.sectionHom V)
     ((uliftYoneda.{max w (u + 1)}).map (L.proj V) ≫
@@ -396,37 +396,37 @@ noncomputable def resHom {V U : GluingOpens T} (h : V.val ≤ U.val) :
 
 /-- The restriction morphism of the gluing datum: the local representing object over `V` is the
 part of the one over `U` lying over `V`, for `V ≤ U` in the basis. -/
-noncomputable def res {V U : GluingOpens T} (h : V.val ≤ U.val) : L.obj V ⟶ L.obj U :=
+noncomputable def res {V U : GluingOpens T} (h : V.1 ≤ U.1) : L.obj V ⟶ L.obj U :=
   (uliftYoneda.{max w (u + 1)}).preimage (L.resHom h)
 
 /-- On functors of points, the restriction morphism `res h` is `resHom h`. -/
 @[simp]
-lemma map_res {V U : GluingOpens T} (h : V.val ≤ U.val) :
+lemma map_res {V U : GluingOpens T} (h : V.1 ≤ U.1) :
     (uliftYoneda.{max w (u + 1)}).map (L.res h) = L.resHom h :=
   Functor.map_preimage _ _
 
 /-- The transformation `resHom h` is compatible with the sections of `F'`. -/
-lemma resHom_comp_sectionHom {V U : GluingOpens T} (h : V.val ≤ U.val) :
+lemma resHom_comp_sectionHom {V U : GluingOpens T} (h : V.1 ≤ U.1) :
     L.resHom h ≫ L.sectionHom U = L.sectionHom V :=
   (L.isPullback' U).lift_fst _ _ _
 
 /-- The transformation `resHom h` is compatible with the projections to the members of the basis
 and the inclusion of `V` into `U`. -/
-lemma resHom_comp_map_proj {V U : GluingOpens T} (h : V.val ≤ U.val) :
+lemma resHom_comp_map_proj {V U : GluingOpens T} (h : V.1 ≤ U.1) :
     L.resHom h ≫ (uliftYoneda.{max w (u + 1)}).map (L.proj U) =
       (uliftYoneda.{max w (u + 1)}).map (L.proj V) ≫
         (uliftYoneda.{max w (u + 1)}).map (overOpenLE T h) :=
   (L.isPullback' U).lift_snd _ _ _
 
 /-- The restriction morphism `res h` lies over the inclusion of `V` into `U`. -/
-lemma res_comp_proj {V U : GluingOpens T} (h : V.val ≤ U.val) :
+lemma res_comp_proj {V U : GluingOpens T} (h : V.1 ≤ U.1) :
     L.res h ≫ L.proj U = L.proj V ≫ overOpenLE T h := by
   refine (uliftYoneda.{max w (u + 1)}).map_injective ?_
   rw [Functor.map_comp, Functor.map_comp, map_res]
   exact L.resHom_comp_map_proj h
 
 /-- The section of `F'` over `U` pulls back along `res h` to the section of `F'` over `V`. -/
-lemma map_res_sectionF {V U : GluingOpens T} (h : V.val ≤ U.val) :
+lemma map_res_sectionF {V U : GluingOpens T} (h : V.1 ≤ U.1) :
     F'.map (L.res h).op (L.sectionF U) = L.sectionF V := by
   refine (uliftYonedaEquiv.{max w (u + 1)} (X := L.obj V) (F := F')).symm.injective ?_
   rw [← map_comp_uliftYonedaEquiv_symm, ← sectionHom, ← sectionHom, map_res,
@@ -434,7 +434,7 @@ lemma map_res_sectionF {V U : GluingOpens T} (h : V.val ≤ U.val) :
 
 /-- The local representing object over `V` is the pullback of the one over `U` along the inclusion
 of `V` into `U`, with `res h` as the comparison morphism. -/
-lemma isPullback_res {V U : GluingOpens T} (h : V.val ≤ U.val) :
+lemma isPullback_res {V U : GluingOpens T} (h : V.1 ≤ U.1) :
     IsPullback (L.res h) (L.proj V) (L.proj U) (overOpenLE T h) := by
   refine IsPullback.of_map_of_faithful (uliftYoneda.{max w (u + 1)}) ?_
   rw [map_res]
@@ -444,7 +444,7 @@ lemma isPullback_res {V U : GluingOpens T} (h : V.val ≤ U.val) :
 
 /-- The restriction morphisms are transitive: for `W ≤ V ≤ U`, restricting from `W` to `U` is
 restricting from `W` to `V` and then from `V` to `U`. -/
-lemma res_trans {W V U : GluingOpens T} (hWV : W.val ≤ V.val) (hVU : V.val ≤ U.val) :
+lemma res_trans {W V U : GluingOpens T} (hWV : W.1 ≤ V.1) (hVU : V.1 ≤ U.1) :
     L.res (hWV.trans hVU) = L.res hWV ≫ L.res hVU := by
   refine (uliftYoneda.{max w (u + 1)}).map_injective ?_
   rw [Functor.map_comp, map_res, map_res, map_res]
@@ -497,7 +497,7 @@ lemma toOver_left : L.toOver.left = L.toT := rfl
 @[implicit_reducible]
 noncomputable def chartOver (V : GluingOpens T) : L.obj V ⟶ L.gluedOver :=
   Over.homMk (L.gluingData.chart (isBasis_gluingOpens T) V) (by
-    have hw : (L.proj V).left ≫ V.val.ι
+    have hw : (L.proj V).left ≫ V.1.ι
         = L.gluingData.chart (isBasis_gluingOpens T) V ≫ L.toT :=
       (L.gluingData.isPullback_proj_chart (isBasis_gluingOpens T) V).w
     rw [gluedOver_hom, ← Category.assoc, ← hw, Category.assoc]
@@ -511,32 +511,32 @@ lemma chartOver_left (V : GluingOpens T) :
 /-- **The chart identifies the local representing object with the part of the glued object lying
 over the corresponding member of the basis.** -/
 lemma isPullback_chartOver (V : GluingOpens T) :
-    IsPullback (L.proj V) (L.chartOver V) (overOpenι T V.val) L.toOver :=
+    IsPullback (L.proj V) (L.chartOver V) (overOpenι T V.1) L.toOver :=
   IsPullback.of_map_of_faithful (Over.forget S)
     (L.gluingData.isPullback_proj_chart (isBasis_gluingOpens T) V)
 
 /-- The Cartesian square `isPullback_chartOver` on underlying schemes. -/
 lemma isPullback_chartOver_left (V : GluingOpens T) :
-    IsPullback (L.proj V).left (L.chartOver V).left (overOpenι T V.val).left L.toOver.left :=
+    IsPullback (L.proj V).left (L.chartOver V).left (overOpenι T V.1).left L.toOver.left :=
   (L.isPullback_chartOver V).map (Over.forget S)
 
 /-- The chart over `V` followed by the morphism to `T` is the projection to `V` followed by the
 inclusion of `V` into `T`. -/
 lemma chartOver_comp_toOver (V : GluingOpens T) :
-    L.chartOver V ≫ L.toOver = L.proj V ≫ overOpenι T V.val :=
+    L.chartOver V ≫ L.toOver = L.proj V ≫ overOpenι T V.1 :=
   ((L.isPullback_chartOver V).w).symm
 
 /-- Each chart of the glued object is an open immersion. -/
 instance isOpenImmersion_chartOver (V : GluingOpens T) :
     IsOpenImmersion (L.chartOver V).left := by
-  have hι : IsOpenImmersion (overOpenι T V.val).left := by
+  have hι : IsOpenImmersion (overOpenι T V.1).left := by
     rw [overOpenι_left]
     infer_instance
   exact MorphismProperty.of_isPullback (L.isPullback_chartOver_left V) hι
 
 /-- The charts are compatible with the restriction morphisms: for `V ≤ U`, `res h` followed by
 the chart over `U` is the chart over `V`. -/
-lemma res_comp_chartOver {V U : GluingOpens T} (h : V.val ≤ U.val) :
+lemma res_comp_chartOver {V U : GluingOpens T} (h : V.1 ≤ U.1) :
     L.res h ≫ L.chartOver U = L.chartOver V := by
   refine Over.OverMorphism.ext ?_
   rw [Over.comp_left]
@@ -557,17 +557,17 @@ lemma mem_chartRange_apply {V : GluingOpens T} {A : Over S} (k : A ⟶ L.obj V) 
 
 /-- A point of `chartRange V` maps into `V` under the morphism to `T`. -/
 lemma toOver_mem_of_mem_chartRange {V : GluingOpens T} {z : L.gluedOver.left}
-    (hz : z ∈ L.chartRange V) : L.toOver.left z ∈ V.val := by
+    (hz : z ∈ L.chartRange V) : L.toOver.left z ∈ V.1 := by
   obtain ⟨y, rfl⟩ := hz
   have h := congrArg Over.Hom.left (L.chartOver_comp_toOver V)
   rw [Over.comp_left, Over.comp_left] at h
   rw [← Scheme.Hom.comp_apply, h, Scheme.Hom.comp_apply]
-  exact ((L.proj V).left y).property
+  exact ((L.proj V).left y).2
 
 /-- A point of the glued object which maps into `V` under the morphism to `T` lies in
 `chartRange V`. -/
 lemma mem_chartRange_of_toOver_mem (V : GluingOpens T) (z : L.gluedOver.left)
-    (hz : L.toOver.left z ∈ V.val) : z ∈ L.chartRange V := by
+    (hz : L.toOver.left z ∈ V.1) : z ∈ L.chartRange V := by
   obtain ⟨y, -, hy⟩ := Scheme.exists_preimage_of_isPullback
     (L.isPullback_chartOver_left V) ⟨L.toOver.left z, hz⟩ z rfl
   exact ⟨y, hy⟩
@@ -602,8 +602,8 @@ the local representing object over `W`, so the two sections of `F'` pull back to
 section. -/
 private lemma sectionF_compat_aux {A : Over S} {V U W : GluingOpens T}
     (α : A ⟶ L.obj V) (β : A ⟶ L.obj U) (hαβ : α ≫ L.chartOver V = β ≫ L.chartOver U)
-    (hWV : W.val ≤ V.val) (hWU : W.val ≤ U.val) (O : A.left.Opens)
-    (hO : ∀ y : O, (α ≫ L.chartOver V).left y.val ∈ L.chartRange W) :
+    (hWV : W.1 ≤ V.1) (hWU : W.1 ≤ U.1) (O : A.left.Opens)
+    (hO : ∀ y : O, (α ≫ L.chartOver V).left y.1 ∈ L.chartRange W) :
     F'.map (overOpenι A O).op (F'.map α.op (L.sectionF V))
       = F'.map (overOpenι A O).op (F'.map β.op (L.sectionF U)) := by
   have hr : Set.range (⇑(overOpenι A O ≫ α ≫ L.chartOver V).left)
@@ -635,16 +635,16 @@ lemma sectionF_compat (haF' : IsZariskiSheaf F') {A : Over S} {V U : GluingOpens
     (hαβ : α ≫ L.chartOver V = β ≫ L.chartOver U) :
     F'.map α.op (L.sectionF V) = F'.map β.op (L.sectionF U) := by
   classical
-  have hpt : ∀ z : A.left, ∃ W : GluingOpens T, W.val ≤ V.val ⊓ U.val ∧
+  have hpt : ∀ z : A.left, ∃ W : GluingOpens T, W.1 ≤ V.1 ⊓ U.1 ∧
       (α ≫ L.chartOver V).left z ∈ L.chartRange W := by
     intro z
-    have hV : L.toOver.left ((α ≫ L.chartOver V).left z) ∈ V.val :=
+    have hV : L.toOver.left ((α ≫ L.chartOver V).left z) ∈ V.1 :=
       L.toOver_mem_of_mem_chartRange (L.mem_chartRange_apply α z)
-    have hU : L.toOver.left ((α ≫ L.chartOver V).left z) ∈ U.val := by
+    have hU : L.toOver.left ((α ≫ L.chartOver V).left z) ∈ U.1 := by
       rw [hαβ]
       exact L.toOver_mem_of_mem_chartRange (L.mem_chartRange_apply β z)
     obtain ⟨W, hW, hmem, hle⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
-      (isBasis_gluingOpens T) (show L.toOver.left ((α ≫ L.chartOver V).left z) ∈ V.val ⊓ U.val
+      (isBasis_gluingOpens T) (show L.toOver.left ((α ≫ L.chartOver V).left z) ∈ V.1 ⊓ U.1
         from ⟨hV, hU⟩)
     exact ⟨⟨W, hW⟩, hle, L.mem_chartRange_of_toOver_mem ⟨W, hW⟩ _ hmem⟩
   choose Wz hWz hmemz using hpt
@@ -653,7 +653,7 @@ lemma sectionF_compat (haF' : IsZariskiSheaf F') {A : Over S} {V U : GluingOpens
     (le_antisymm le_top fun z _ => TopologicalSpace.Opens.mem_iSup.mpr ⟨z, hmemz z⟩) _ _
     fun z => ?_
   exact L.sectionF_compat_aux α β hαβ ((hWz z).trans inf_le_left)
-    ((hWz z).trans inf_le_right) _ fun y => y.property
+    ((hWz z).trans inf_le_right) _ fun y => y.2
 
 /-! ### The glued section of `F'` -/
 
@@ -687,14 +687,14 @@ lemma exists_sectionGlued (haF' : IsZariskiSheaf F') :
       Category.id_comp]
   have h := congrArg (F'.map ((overOpenIso (L.chartOver V)).hom).op) (hx V)
   rw [← Functor.map_comp_apply, ← op_comp, ← Functor.map_comp_apply, ← op_comp, hmor,
-    Iso.hom_inv_id, op_id, Functor.map_id_apply] at h
+    Iso.hom_inv_id, op_id, FunctorToTypes.map_id_apply] at h
   exact h
 
 /-- The image under `a'` of the section of `F'` over the local representing object over `V` is
 the pullback along its projection of the restriction of `ξ` to `V`. -/
 lemma app_sectionF (V : GluingOpens T) :
     a'.app (op (L.obj V)) (L.sectionF V)
-      = G'.map (L.proj V).op (G'.map (overOpenι T V.val).op ξ) := by
+      = G'.map (L.proj V).op (G'.map (overOpenι T V.1).op ξ) := by
   simpa [sectionHom, baseHom] using
     app_apply_comm (L.isPullback' V) (op (L.obj V)) (ULift.up (𝟙 (L.obj V)))
 
@@ -720,9 +720,9 @@ over an object lying over a member of the basis which lifts the given section of
 morphism to the glued object. -/
 lemma exists_hom_over_basis
     (hxF : ∀ V : GluingOpens T, F'.map (L.chartOver V).op xF = L.sectionF V)
-    {A' : Over S} (V : GluingOpens T) (k : A' ⟶ overOpen T V.val) (xb : F'.obj (op A'))
-    (hb : a'.app (op A') xb = G'.map k.op (G'.map (overOpenι T V.val).op ξ)) :
-    ∃ n : A' ⟶ L.gluedOver, F'.map n.op xF = xb ∧ n ≫ L.toOver = k ≫ overOpenι T V.val := by
+    {A' : Over S} (V : GluingOpens T) (k : A' ⟶ overOpen T V.1) (xb : F'.obj (op A'))
+    (hb : a'.app (op A') xb = G'.map k.op (G'.map (overOpenι T V.1).op ξ)) :
+    ∃ n : A' ⟶ L.gluedOver, F'.map n.op xF = xb ∧ n ≫ L.toOver = k ≫ overOpenι T V.1 := by
   obtain ⟨t₀, ht₁, ht₂⟩ := Types.exists_of_isPullback
     (isPullback_app (L.isPullback' V) (op A')) xb (ULift.up k) (by simpa [baseHom] using hb)
   have hk : t₀.down ≫ L.proj V = k := by simpa using congrArg ULift.down ht₂
@@ -734,12 +734,12 @@ lemma exists_hom_over_basis
 /-- **Uniqueness of a morphism to the glued object, over a member of the basis.** -/
 lemma eq_of_hom_over_basis
     (hxF : ∀ V : GluingOpens T, F'.map (L.chartOver V).op xF = L.sectionF V)
-    {A' : Over S} (V : GluingOpens T) (k : A' ⟶ overOpen T V.val) (xb : F'.obj (op A'))
+    {A' : Over S} (V : GluingOpens T) (k : A' ⟶ overOpen T V.1) (xb : F'.obj (op A'))
     {n n' : A' ⟶ L.gluedOver}
-    (hn₁ : F'.map n.op xF = xb) (hn₂ : n ≫ L.toOver = k ≫ overOpenι T V.val)
-    (hn₁' : F'.map n'.op xF = xb) (hn₂' : n' ≫ L.toOver = k ≫ overOpenι T V.val) :
+    (hn₁ : F'.map n.op xF = xb) (hn₂ : n ≫ L.toOver = k ≫ overOpenι T V.1)
+    (hn₁' : F'.map n'.op xF = xb) (hn₂' : n' ≫ L.toOver = k ≫ overOpenι T V.1) :
     n = n' := by
-  have hfactor : ∀ p : A' ⟶ L.gluedOver, p ≫ L.toOver = k ≫ overOpenι T V.val →
+  have hfactor : ∀ p : A' ⟶ L.gluedOver, p ≫ L.toOver = k ≫ overOpenι T V.1 →
       ∃ q : A' ⟶ L.obj V, q ≫ L.chartOver V = p := by
     intro p hp
     have hrange : Set.range (⇑p.left) ⊆ Set.range (⇑(L.chartOver V).left) := by
@@ -748,17 +748,17 @@ lemma eq_of_hom_over_basis
       have h := congrArg Over.Hom.left hp
       rw [Over.comp_left, Over.comp_left, overOpenι_left] at h
       rw [← Scheme.Hom.comp_apply, h, Scheme.Hom.comp_apply]
-      exact (k.left y).property
+      exact (k.left y).2
     exact L.exists_comp_chartOver_eq V p hrange
-  have hmono : ∀ {c c' : A' ⟶ overOpen T V.val},
-      c ≫ overOpenι T V.val = c' ≫ overOpenι T V.val → c = c' := by
+  have hmono : ∀ {c c' : A' ⟶ overOpen T V.1},
+      c ≫ overOpenι T V.1 = c' ≫ overOpenι T V.1 → c = c' := by
     intro c c' hcc'
     refine Over.OverMorphism.ext ?_
     have h := congrArg Over.Hom.left hcc'
     rw [Over.comp_left, Over.comp_left, overOpenι_left] at h
-    exact (cancel_mono V.val.ι).mp h
+    exact (cancel_mono V.1.ι).mp h
   have hqk : ∀ {p : A' ⟶ L.gluedOver} {q : A' ⟶ L.obj V}, q ≫ L.chartOver V = p →
-      p ≫ L.toOver = k ≫ overOpenι T V.val → q ≫ L.proj V = k := by
+      p ≫ L.toOver = k ≫ overOpenι T V.1 → q ≫ L.proj V = k := by
     intro p q hqp hp
     refine hmono ?_
     rw [Category.assoc, ← L.chartOver_comp_toOver, ← Category.assoc, hqp, hp]
@@ -784,7 +784,7 @@ lemma eq_of_hom_over_basis
 /-! ### The implication (3) ⇒ (1) once the local data is given -/
 
 /-- The opens `AlgebraicGeometry.ExtendingFunctors.GluingOpens T` cover `T`. -/
-lemma iSup_gluingOpens : ⨆ V : GluingOpens T, (V.val : T.left.Opens) = ⊤ :=
+lemma iSup_gluingOpens : ⨆ V : GluingOpens T, (V.1 : T.left.Opens) = ⊤ :=
   le_antisymm le_top fun z _ => by
     obtain ⟨V, hV, hmem, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
       (isBasis_gluingOpens T) (U := ⊤) (TopologicalSpace.Opens.mem_top z)
@@ -800,29 +800,29 @@ lemma existsUnique_hom_gluedOver (haF' : IsZariskiSheaf F')
     (hb : a'.app (op A') xb = G'.map m.op ξ) :
     ∃! n : A' ⟶ L.gluedOver, F'.map n.op xF = xb ∧ n ≫ L.toOver = m := by
   classical
-  have hcov : ⨆ V : GluingOpens T, m.left ⁻¹ᵁ (V.val : T.left.Opens) = ⊤ := by
+  have hcov : ⨆ V : GluingOpens T, m.left ⁻¹ᵁ (V.1 : T.left.Opens) = ⊤ := by
     rw [← Scheme.Hom.preimage_iSup, iSup_gluingOpens, Scheme.Hom.preimage_top]
   have hlocb : ∀ V : GluingOpens T,
-      a'.app (op (overOpen A' (m.left ⁻¹ᵁ V.val)))
-          (F'.map (overOpenι A' (m.left ⁻¹ᵁ V.val)).op xb)
-        = G'.map (overOpenRestrict m V.val).op (G'.map (overOpenι T V.val).op ξ) := by
+      a'.app (op (overOpen A' (m.left ⁻¹ᵁ V.1)))
+          (F'.map (overOpenι A' (m.left ⁻¹ᵁ V.1)).op xb)
+        = G'.map (overOpenRestrict m V.1).op (G'.map (overOpenι T V.1).op ξ) := by
     intro V
     rw [← Functor.map_comp_apply, ← op_comp, overOpenRestrict_comp_overOpenι, op_comp,
       Functor.map_comp_apply, ← hb,
-      ← NatTrans.naturality_apply a' (overOpenι A' (m.left ⁻¹ᵁ V.val)).op]
+      ← NatTrans.naturality_apply a' (overOpenι A' (m.left ⁻¹ᵁ V.1)).op]
   choose n hn₁ hn₂ using fun V : GluingOpens T =>
-    L.exists_hom_over_basis hxF V (overOpenRestrict m V.val)
-      (F'.map (overOpenι A' (m.left ⁻¹ᵁ V.val)).op xb) (hlocb V)
+    L.exists_hom_over_basis hxF V (overOpenRestrict m V.1)
+      (F'.map (overOpenι A' (m.left ⁻¹ᵁ V.1)).op xb) (hlocb V)
   -- the local morphisms agree on the overlaps
   have hagree : ∀ V U : GluingOpens T,
-      overOpenLE A' (inf_le_left : m.left ⁻¹ᵁ V.val ⊓ m.left ⁻¹ᵁ U.val ≤ m.left ⁻¹ᵁ V.val) ≫ n V
-        = overOpenLE A' (inf_le_right : m.left ⁻¹ᵁ V.val ⊓ m.left ⁻¹ᵁ U.val ≤ m.left ⁻¹ᵁ U.val)
+      overOpenLE A' (inf_le_left : m.left ⁻¹ᵁ V.1 ⊓ m.left ⁻¹ᵁ U.1 ≤ m.left ⁻¹ᵁ V.1) ≫ n V
+        = overOpenLE A' (inf_le_right : m.left ⁻¹ᵁ V.1 ⊓ m.left ⁻¹ᵁ U.1 ≤ m.left ⁻¹ᵁ U.1)
             ≫ n U := by
     intro V U
     refine L.eq_of_hom_over_basis hxF V
-      (overOpenLE A' (inf_le_left : m.left ⁻¹ᵁ V.val ⊓ m.left ⁻¹ᵁ U.val ≤ m.left ⁻¹ᵁ V.val)
-        ≫ overOpenRestrict m V.val)
-      (F'.map (overOpenι A' (m.left ⁻¹ᵁ V.val ⊓ m.left ⁻¹ᵁ U.val)).op xb) ?_ ?_ ?_ ?_
+      (overOpenLE A' (inf_le_left : m.left ⁻¹ᵁ V.1 ⊓ m.left ⁻¹ᵁ U.1 ≤ m.left ⁻¹ᵁ V.1)
+        ≫ overOpenRestrict m V.1)
+      (F'.map (overOpenι A' (m.left ⁻¹ᵁ V.1 ⊓ m.left ⁻¹ᵁ U.1)).op xb) ?_ ?_ ?_ ?_
     · rw [op_comp, Functor.map_comp_apply, hn₁ V, ← Functor.map_comp_apply, ← op_comp,
         overOpenLE_comp_overOpenι]
     · rw [Category.assoc, hn₂ V, Category.assoc]
@@ -832,39 +832,39 @@ lemma existsUnique_hom_gluedOver (haF' : IsZariskiSheaf F')
         overOpenRestrict_comp_overOpenι, ← Category.assoc, ← Category.assoc,
         overOpenLE_comp_overOpenι, overOpenLE_comp_overOpenι]
   obtain ⟨nn, hnn, -⟩ := isZariskiSheaf_uliftYoneda.{w} L.gluedOver A' (GluingOpens T)
-    (fun V => m.left ⁻¹ᵁ (V.val : T.left.Opens)) hcov (fun V => ULift.up (n V)) (by
+    (fun V => m.left ⁻¹ᵁ (V.1 : T.left.Opens)) hcov (fun V => ULift.up (n V)) (by
       intro V U
       exact congrArg ULift.up (hagree V U))
-  have hnnV : ∀ V : GluingOpens T, overOpenι A' (m.left ⁻¹ᵁ V.val) ≫ nn.down = n V :=
+  have hnnV : ∀ V : GluingOpens T, overOpenι A' (m.left ⁻¹ᵁ V.1) ≫ nn.down = n V :=
     fun V => congrArg ULift.down (hnn V)
   refine ⟨nn.down, ⟨?_, ?_⟩, ?_⟩
-  · refine zariskiSheaf_ext haF' (fun V : GluingOpens T => m.left ⁻¹ᵁ (V.val : T.left.Opens))
+  · refine zariskiSheaf_ext haF' (fun V : GluingOpens T => m.left ⁻¹ᵁ (V.1 : T.left.Opens))
       hcov _ _ fun V => ?_
     rw [← Functor.map_comp_apply, ← op_comp, hnnV V, hn₁ V]
   · have hstep : ∀ V : GluingOpens T,
-        ((uliftYoneda.{max w (u + 1)}).obj T).map (overOpenι A' (m.left ⁻¹ᵁ V.val)).op
+        ((uliftYoneda.{max w (u + 1)}).obj T).map (overOpenι A' (m.left ⁻¹ᵁ V.1)).op
             (ULift.up (nn.down ≫ L.toOver))
-          = ((uliftYoneda.{max w (u + 1)}).obj T).map (overOpenι A' (m.left ⁻¹ᵁ V.val)).op
+          = ((uliftYoneda.{max w (u + 1)}).obj T).map (overOpenι A' (m.left ⁻¹ᵁ V.1)).op
             (ULift.up m) := by
       intro V
-      have h : overOpenι A' (m.left ⁻¹ᵁ V.val) ≫ nn.down ≫ L.toOver
-          = overOpenι A' (m.left ⁻¹ᵁ V.val) ≫ m := by
+      have h : overOpenι A' (m.left ⁻¹ᵁ V.1) ≫ nn.down ≫ L.toOver
+          = overOpenι A' (m.left ⁻¹ᵁ V.1) ≫ m := by
         rw [← Category.assoc, hnnV V, hn₂ V, overOpenRestrict_comp_overOpenι]
       exact congrArg ULift.up h
     exact congrArg ULift.down (zariskiSheaf_ext (isZariskiSheaf_uliftYoneda.{w} T)
-      (X := A') (fun V : GluingOpens T => m.left ⁻¹ᵁ (V.val : T.left.Opens)) hcov
+      (X := A') (fun V : GluingOpens T => m.left ⁻¹ᵁ (V.1 : T.left.Opens)) hcov
       (ULift.up (nn.down ≫ L.toOver)) (ULift.up m) hstep)
   · intro p hp
     have hstep : ∀ V : GluingOpens T,
         ((uliftYoneda.{max w (u + 1)}).obj L.gluedOver).map
-            (overOpenι A' (m.left ⁻¹ᵁ V.val)).op (ULift.up p)
+            (overOpenι A' (m.left ⁻¹ᵁ V.1)).op (ULift.up p)
           = ((uliftYoneda.{max w (u + 1)}).obj L.gluedOver).map
-            (overOpenι A' (m.left ⁻¹ᵁ V.val)).op (ULift.up nn.down) := by
+            (overOpenι A' (m.left ⁻¹ᵁ V.1)).op (ULift.up nn.down) := by
       intro V
-      have h : overOpenι A' (m.left ⁻¹ᵁ V.val) ≫ p
-          = overOpenι A' (m.left ⁻¹ᵁ V.val) ≫ nn.down := by
-        refine L.eq_of_hom_over_basis hxF V (overOpenRestrict m V.val)
-          (F'.map (overOpenι A' (m.left ⁻¹ᵁ V.val)).op xb) ?_ ?_ ?_ ?_
+      have h : overOpenι A' (m.left ⁻¹ᵁ V.1) ≫ p
+          = overOpenι A' (m.left ⁻¹ᵁ V.1) ≫ nn.down := by
+        refine L.eq_of_hom_over_basis hxF V (overOpenRestrict m V.1)
+          (F'.map (overOpenι A' (m.left ⁻¹ᵁ V.1)).op xb) ?_ ?_ ?_ ?_
         · rw [op_comp, Functor.map_comp_apply, hp.1]
         · rw [Category.assoc, hp.2, overOpenRestrict_comp_overOpenι]
         · rw [hnnV V]
@@ -874,7 +874,7 @@ lemma existsUnique_hom_gluedOver (haF' : IsZariskiSheaf F')
       exact congrArg ULift.up h
     exact congrArg ULift.down (zariskiSheaf_ext
       (isZariskiSheaf_uliftYoneda.{w} L.gluedOver)
-      (X := A') (fun V : GluingOpens T => m.left ⁻¹ᵁ (V.val : T.left.Opens)) hcov
+      (X := A') (fun V : GluingOpens T => m.left ⁻¹ᵁ (V.1 : T.left.Opens)) hcov
       (ULift.up p) (ULift.up nn.down) hstep)
 
 end OverBasis
@@ -925,8 +925,8 @@ theorem nonempty_localRepData [IsLocallyNoetherian S]
     (T : Over S) (ξ : G'.obj (op T)) : Nonempty (LocalRepData.{w} a' T ξ) := by
   classical
   choose X s fst hpb using fun V : GluingOpens T =>
-    exists_isPullback_of_isAffineOverAffineOpen haF' haG' hbF' hbG' h3 (overOpen T V.val) V.property
-      (G'.map (overOpenι T V.val).op ξ)
+    exists_isPullback_of_isAffineOverAffineOpen haF' haG' hbF' hbG' h3 (overOpen T V.1) V.2
+      (G'.map (overOpenι T V.1).op ξ)
   refine ⟨{ obj := X
             proj := s
             sectionF := fun V => uliftYonedaEquiv (fst V)

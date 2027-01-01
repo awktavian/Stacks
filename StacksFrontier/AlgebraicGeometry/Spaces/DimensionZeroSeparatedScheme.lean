@@ -101,13 +101,6 @@ def IsSeparatedSchemeWithAffineQuasiCompactOpens
 
 variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance (priority := high) hasPullback_presheaf_DimensionZeroSeparatedScheme
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Dimension zero at every point -/
 
 /-- **Stacks 0BAN.** An algebraic space of dimension zero has local rings of dimension zero at
@@ -139,7 +132,7 @@ theorem isRepresentable_of_isAbsolutelyQuasiSeparated_of_dimension_eq_zero
   have hLE : openSubspacesOrderIso B S hS X hX ⟨schematicLocus B S hS X, hLopen⟩ =
       openSubspacesOrderIso B S hS X hX ⟨⊤, isOpenSubspace_top hX⟩ := by
     apply TopologicalSpace.Opens.ext
-    change Set.range (pointsMap B S hS (schematicLocus B S hS X).toFunctor
+    show Set.range (pointsMap B S hS (schematicLocus B S hS X).toFunctor
         (schematicLocus B S hS X).ι) =
       Set.range (pointsMap B S hS (⊤ : Subfunctor X).toFunctor
         (Subfunctor.ι (⊤ : Subfunctor X)))

@@ -65,27 +65,25 @@ theorem hasProperSupport_of_isPullback_of_mem_fppf {X' X Y' Y : AlgebraicSpaces 
     (sq : IsPullback g' f' f g) (hf : IsLocallyOfFiniteType B S hS f.hom)
     (hcov : Presieve.singleton g ∈ (Topology.fppf.precoverage.{u, v} B S hS).coverings Y)
     (hg : IsFlat B S hS g.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite F)
-    (hF' : HasProperSupport B S hS X'.property Y'.property f'.hom
+    (hF' : HasProperSupport B S hS X'.2 Y'.2 f'.hom
       ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback sq hf)
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g').obj F))) :
-    HasProperSupport B S hS X.property Y.property f.hom hf ((SheafOfModules.toSheaf _).obj F) := by
+    HasProperSupport B S hS X.2 Y.2 f.hom hf ((SheafOfModules.toSheaf _).obj F) := by
   have hg' : IsFlat B S hS g'.hom :=
     (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip hg
   have hftp := Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite F hft
   obtain ⟨hZ, -⟩ := exists_isClosedSubspace_schemeTheoreticSupport B S hS X F hqc hftp
   set Z := schemeTheoreticSupport B S hS X F
   have hsupp := supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B S hS X F hqc hft
-  have hcl : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)) :=
+  have hcl : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)) :=
     have := hft
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property F
-  refine ⟨hcl,
-      (isProper_reducedClosedSubspace_iff_exists B S hS X.property Y.property f.hom hf _ hcl).2
+    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 F
+  refine ⟨hcl, (isProper_reducedClosedSubspace_iff_exists B S hS X.2 Y.2 f.hom hf _ hcl).2
     ⟨Z, hZ, hsupp.symm, ?_⟩⟩
   set Z' := Z.preimage g'.hom
-  have hZ' : IsClosedSubspace B S hS Z' :=
-    isClosedSubspace_preimage B S hS g'.hom Z X.property X'.property hZ
+  have hZ' : IsClosedSubspace B S hS Z' := isClosedSubspace_preimage B S hS g'.hom Z X.2 X'.2 hZ
   have hqc' := isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS g' F hqc
   have hft' := isFiniteTypeOnSite_modulePullback B S hS g' F hft
   have h089C : schemeTheoreticSupport B S hS X' ((modulePullback B S hS g').obj F) = Z' :=
@@ -94,8 +92,7 @@ theorem hasProperSupport_of_isPullback_of_mem_fppf {X' X Y' Y : AlgebraicSpaces 
     ((modulePullback B S hS g').obj F) hqc' hft'
   rw [h089C] at hsupp'
   have hZ'proper : IsProper B S hS (Z'.ι ≫ f'.hom) :=
-    isProper_comp_of_hasProperSupport_of_range_subset B S hS X'.property Y'.property f'.hom _ hF'
-      hZ'.1 Z'.ι
+    isProper_comp_of_hasProperSupport_of_range_subset B S hS X'.2 Y'.2 f'.hom _ hF' hZ'.1 Z'.ι
       hZ'.2 hsupp'.symm.subset
   let ZA : AlgebraicSpaces B S hS := ⟨Z.toFunctor, hZ.1⟩
   let ZA' : AlgebraicSpaces B S hS := ⟨Z'.toFunctor, hZ'.1⟩
@@ -105,7 +102,7 @@ theorem hasProperSupport_of_isPullback_of_mem_fppf {X' X Y' Y : AlgebraicSpaces 
     IsPullback.of_map_of_faithful (ObjectProperty.ι _)
       ((Subfunctor.isPullback_preimage g'.hom Z).paste_vert
         (AlgebraicSpaces.isPullback_hom B S hS sq))
-  change properProperty B S hS (ObjectProperty.homMk (Z.ι ≫ f.hom) : ZA ⟶ Y)
+  show properProperty B S hS (ObjectProperty.homMk (Z.ι ≫ f.hom) : ZA ⟶ Y)
   refine MorphismProperty.IsLocalAtTarget.of_forall_pullbackSnd
     (P := properProperty B S hS) (K := Topology.fppf.precoverage.{u, v} B S hS) hcov ?_
   rintro U _ _ ⟨⟩

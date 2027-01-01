@@ -97,34 +97,31 @@ to an isomorphism of the source. -/
 theorem exists_isAlgebraicSpace_qcqs_of_isFinitePresentation (U : BigFppfOver B S hS)
     {R : (SchemesOver ((schemeSpaceFunctor B S hS).obj U))ᵒᵖ ⥤ Type (u + 1)}
     (hR : IsFinitePresentationAlgebraicSpaceOver ((schemeSpaceFunctor B S hS).obj U) R) :
-    ∃ (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
+    ∃ (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
       Nonempty (G ⋙ uliftFunctor.{u + 1, u} ≅
         ((Over.iteratedSliceBackward U).op ⋙ (overSchemeTest U).op ⋙ R) ⋙
           uliftFunctor.{u, u + 1}) ∧
       quasiCompactQuasiSeparated B S hS (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨G, hG⟩)) := by
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)) := by
   obtain ⟨H, p, hp, ⟨e⟩⟩ := hR
-  let Y := spaceOverSmallerBase B U.left.obj S U.left.property hS U.hom H p.hom
-  refine ⟨Y.obj, Y.property, ⟨?_⟩, ?_⟩
-  · let e₁ : Y.obj ≅ (Over.iteratedSliceBackward U).op ⋙
+  let Y := spaceOverSmallerBase B U.left.1 S U.left.2 hS U.hom H p.hom
+  refine ⟨Y.1, Y.2, ⟨?_⟩, ?_⟩
+  · let e₁ : Y.1 ≅ (Over.iteratedSliceBackward U).op ⋙
         OverShriek.fiber (𝟙 (yoneda.obj U)) p.hom := Iso.refl _
     exact Functor.isoWhiskerRight e₁ _ ≪≫ Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft _
         (Functor.isoWhiskerRight (ComplexesSituation.overToSchemesOverPointsIso p).symm _ ≪≫
           Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ e) ≪≫
       ComplexesSituation.uliftIsoSelf _
-  · refine (Stack.prop_algebraicSpaceMap_iff B S hS _ U Y.obj Y.property).2 ?_
-    have hw :=
-      relocalizeSpaceOverSmallerBaseIso_hom_comp B U.left.obj S U.left.property hS U.hom H p.hom
+  · refine (Stack.prop_algebraicSpaceMap_iff B S hS _ U Y.1 Y.2).2 ?_
+    have hw := relocalizeSpaceOverSmallerBaseIso_hom_comp B U.left.1 S U.left.2 hS U.hom H p.hom
     have hqc := (isQuasiCompact_isIso_comp_iff B S hS
-      (relocalizeSpaceOverSmallerBaseIso B U.left.obj S U.left.property hS U.hom H p.hom).hom
-          p.hom).2 hp.2.1
+      (relocalizeSpaceOverSmallerBaseIso B U.left.1 S U.left.2 hS U.hom H p.hom).hom p.hom).2 hp.2.1
     have hqs := (isQuasiSeparated_isIso_comp_iff B S hS
-      (relocalizeSpaceOverSmallerBaseIso B U.left.obj S U.left.property hS U.hom H p.hom).hom
-          p.hom).2 hp.2.2
-    change IsQuasiCompact B S hS (OverShriek.relocalizeToYoneda U.hom Y.obj) ∧
-      IsQuasiSeparated B S hS (OverShriek.relocalizeToYoneda U.hom Y.obj)
+      (relocalizeSpaceOverSmallerBaseIso B U.left.1 S U.left.2 hS U.hom H p.hom).hom p.hom).2 hp.2.2
+    show IsQuasiCompact B S hS (OverShriek.relocalizeToYoneda U.hom Y.1) ∧
+      IsQuasiSeparated B S hS (OverShriek.relocalizeToYoneda U.hom Y.1)
     rw [← hw]
     exact ⟨hqc, hqs⟩
 
@@ -144,16 +141,15 @@ theorem exists_isomPresheaf_qcqs_of_isom (D : ComplexesSituation B S hS)
         (relativeDerivedIsomFunctor (D.projection A.T) A.E E')) :
     letI : (complexesCFG D).val.p.IsFibered := (complexesCFG D).isFiberedInGroupoids.isFibered
     ∀ (U : BigFppfOver B S hS) (x x' : (complexesCFG D).val.p.Fiber U),
-      (∃ φ : (complexesToBase D).obj x.val ⟶ (complexesToBase D).obj x'.val,
+      (∃ φ : (complexesToBase D).obj x.1 ⟶ (complexesToBase D).obj x'.1,
         (baseCFG D.Y).val.p.IsHomLift (𝟙 U) φ) →
-      ∃ (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-        (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
+      ∃ (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+        (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
         Nonempty (G ⋙ uliftFunctor.{u + 1, u} ≅
           ((Over.iteratedSliceBackward U).op ⋙ (complexesCFG D).val.p.isomPresheaf x x') ⋙
             uliftFunctor.{u, u + 1}) ∧
         quasiCompactQuasiSeparated B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-              ⟨G, hG⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)) := by
   let : (complexesCFG D).val.p.IsFibered := (complexesCFG D).isFiberedInGroupoids.isFibered
   rintro U ⟨⟨⟨Tl, Tr, Th⟩, E, hE₁, hE₂⟩, hx⟩ ⟨⟨⟨Tl', Tr', Th'⟩, E', hE₁', hE₂'⟩, hx'⟩ ⟨φ, hφ⟩
   change Tl = U at hx
@@ -197,13 +193,13 @@ theorem exists_isRepresentable_and_qcqs_relativeDiagonal_complexesToBase
         (Stack.relativeDiagonalBasedFunctor B S hS (complexesCFG D) (baseCFG D.Y)
           (complexesToBase D)),
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.obj U.left.property ⥤
+        (y : BigFppfOver B U.left.1 U.left.2 ⥤
           (Stack.twoFibreProduct B S hS (baseCFG D.Y) (complexesCFG D) (complexesCFG D)
             (complexesToBase D) (complexesToBase D)).val.obj)
         (_hy : y ⋙ (Stack.twoFibreProduct B S hS (baseCFG D.Y) (complexesCFG D) (complexesCFG D)
             (complexesToBase D) (complexesToBase D)).val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) (complexesCFG D).val.p
             (Stack.twoFibreProduct B S hS (baseCFG D.Y) (complexesCFG D) (complexesCFG D)
@@ -212,11 +208,9 @@ theorem exists_isRepresentable_and_qcqs_relativeDiagonal_complexesToBase
               (complexesToBase D)).toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         IsQuasiCompact B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-                ⟨F, hF⟩)).hom ∧
+            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom ∧
           IsQuasiSeparated B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-                ⟨F, hF⟩)).hom := by
+            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
   have : (baseCFG D.Y).val.p.Faithful := baseBasedCategory_faithful D.Y
   exact Stack.exists_isRepresentable_and_prop_relativeDiagonal_of_faithful B S hS (complexesCFG D)
     (baseCFG D.Y) (complexesToBase D) (quasiCompactQuasiSeparated B S hS)

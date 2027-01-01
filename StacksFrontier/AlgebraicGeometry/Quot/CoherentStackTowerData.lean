@@ -95,11 +95,11 @@ def specLimitIso : limitBase τ.ringSystem ≅ (BigFppfOver.toScheme B S hS).obj
 
 /-- The inverse-limit base `Spec (lim Aₙ)` lies in the site. -/
 theorem contains_limitBase : B.Contains (limitBase τ.ringSystem) :=
-  lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact τ.specLimitIso.hom) τ.T.left.left.property
+  lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact τ.specLimitIso.hom) τ.T.left.left.2
 
 /-- The affine base `Spec Aₙ` at level `n` lies in the site. -/
 theorem contains_baseAt (n : ℕ) : B.Contains (baseAt τ.ringSystem n) :=
-  lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact (τ.e n).inv) (τ.ξ.obj n).T.left.left.property
+  lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact (τ.e n).inv) (τ.ξ.obj n).T.left.left.2
 
 /-- The morphism of the site from the inverse-limit base to `S`. -/
 def baseMor : B.obj τ.contains_limitBase ⟶ B.obj hS :=
@@ -132,8 +132,8 @@ theorem isSeparated_toBase (hsep : IsSeparated B S hS D.f.hom) :
 
 /-- The morphism `X_T ⟶ Spec (lim Aₙ)` is of finite presentation. -/
 theorem isFinitePresentation_toBase : IsFinitePresentation B S hS τ.toBase.hom :=
-  IsFinitePresentation.of_isPullback B S hS (D.space τ.T).property D.X.property
-    (schemeSpace (Over.mk τ.baseMor)).property D.Y.property
+  IsFinitePresentation.of_isPullback B S hS (D.space τ.T).2 D.X.2
+    (schemeSpace (Over.mk τ.baseMor)).2 D.Y.2
     (AlgebraicSpaces.isPullback_hom B S hS τ.isPullback_toBase) D.finitePresentation
 
 /-! ### The affine bases -/
@@ -156,7 +156,7 @@ theorem baseProjection_specLimitIso_hom (n : ℕ) :
     rw [Iso.inv_comp_eq, ← Category.assoc, ← τ.hbT n, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
   rw [h1]
-  change Spec.map (limit.π τ.ringSystem (op n)) ≫ inv (Spec.map τ.limitIso.hom) ≫ τ.eT.inv = _
+  show Spec.map (limit.π τ.ringSystem (op n)) ≫ inv (Spec.map τ.limitIso.hom) ≫ τ.eT.inv = _
   rw [← τ.limitIso_hom_π n, Spec.map_comp, Category.assoc, IsIso.hom_inv_id_assoc]
 
 /-- The transitions of the affine bases are the transitions of the test schemes. -/
@@ -195,10 +195,10 @@ theorem baseObjectIso_hom_testMap (n : ℕ) :
             Over.mk τ.baseMor) := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change (τ.e n).inv ≫ (τ.b n).left.left.hom ≫ τ.specLimitIso.inv =
+  show (τ.e n).inv ≫ (τ.b n).left.left.hom ≫ τ.specLimitIso.inv =
     GrothendieckExistence.baseProjection τ.ringSystem n
   rw [← Category.assoc]
-  change (τ.e n).inv ≫ (BigFppfOver.toScheme B S hS).map (τ.b n).left ≫ τ.specLimitIso.inv = _
+  show (τ.e n).inv ≫ (BigFppfOver.toScheme B S hS).map (τ.b n).left ≫ τ.specLimitIso.inv = _
   rw [← Category.assoc, ← τ.baseProjection_specLimitIso_hom, Category.assoc, Iso.hom_inv_id,
     Category.comp_id]
 
@@ -231,10 +231,10 @@ abbrev siteOver : Over (schemeSpace (limitBaseObject τ.ringSystem B τ.contains
 /-- The structure morphism `Λ (Spec A) ⟶ Spec A`, read over `S`. -/
 abbrev limitTargetMap :
     (OverShriek.relocalizePresheafFunctor τ.baseMor).obj
-        (schemeSpace (limitBaseObject τ.ringSystem B τ.contains_limitBase)).obj ⟶
+        (schemeSpace (limitBaseObject τ.ringSystem B τ.contains_limitBase)).1 ⟶
       yoneda.obj (Over.mk τ.baseMor) :=
   OverShriek.relocalizeToYoneda τ.baseMor
-    (schemeSpace (limitBaseObject τ.ringSystem B τ.contains_limitBase)).obj
+    (schemeSpace (limitBaseObject τ.ringSystem B τ.contains_limitBase)).1
 
 /-- The structure morphism `limitTargetMap` is an isomorphism. -/
 theorem isIso_limitTargetMap : IsIso τ.limitTargetMap :=
@@ -250,7 +250,7 @@ theorem relocalize_siteStructure_comp :
 
 /-- If `f` is separated, then `X_T` is separated over the inverse-limit base. -/
 theorem isSeparatedOver_siteSpace (hsep : IsSeparated B S hS D.f.hom) :
-    IsSeparatedOver B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteOver.left.obj := by
+    IsSeparatedOver B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteOver.left.1 := by
   have := τ.isIso_limitTargetMap
   have h2 : IsSeparated B S hS
       ((OverShriek.relocalizePresheafFunctor τ.baseMor).map τ.siteStructure.hom ≫
@@ -277,10 +277,10 @@ theorem isFinitePresentation_siteStructure :
     IsFinitePresentation B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteStructure.hom := by
   have h := IsFinitePresentation.of_isPullback B S hS
     (relocalizeSpaceSE B (limitBase τ.ringSystem) S τ.contains_limitBase hS τ.baseMor
-      τ.siteSpace).property (D.space τ.T).property
+      τ.siteSpace).2 (D.space τ.T).2
     (relocalizeSpaceSE B (limitBase τ.ringSystem) S τ.contains_limitBase hS τ.baseMor
-      (schemeSpace (limitBaseObject τ.ringSystem B τ.contains_limitBase))).property
-    (schemeSpace (Over.mk τ.baseMor)).property τ.isPullback_relocalize_siteStructure
+      (schemeSpace (limitBaseObject τ.ringSystem B τ.contains_limitBase))).2
+    (schemeSpace (Over.mk τ.baseMor)).2 τ.isPullback_relocalize_siteStructure
     τ.isFinitePresentation_toBase
   exact ⟨(Space.holdsOnEveryEtaleChart_relocalizeMap_iff B (limitBase τ.ringSystem) S
       τ.contains_limitBase hS τ.baseMor _ τ.siteStructure.hom).1 h.1,
@@ -323,7 +323,7 @@ theorem relocalize_baseSpaceTransition_comp (n : ℕ) :
     (baseObjectTransition τ.ringSystem B τ.contains_limitBase τ.contains_baseAt n)
   simp only [Functor.comp_map, Functor.comp_obj] at hn
   simp only [basePresheafIso, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom]
-  change (OverShriek.relocalizePresheafFunctor τ.baseMor).map (yoneda.map
+  show (OverShriek.relocalizePresheafFunctor τ.baseMor).map (yoneda.map
       (baseObjectTransition τ.ringSystem B τ.contains_limitBase τ.contains_baseAt n)) ≫ _ ≫ _ = _
   rw [reassoc_of% hn, ← Functor.map_comp, ← baseObjectIso_hom_transition, Functor.map_comp,
     Category.assoc]

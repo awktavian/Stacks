@@ -76,7 +76,7 @@ private lemma localCohomologyModule_torsion
         (IsLocalRing.maximalIdeal A) (IsLocalRing.maximalIdeal A).fg_of_isNoetherianRing
         M i)
       (IsLocalRing.maximalIdeal A) := by
-  change IsIPowerTorsion A
+  show IsIPowerTorsion A
     ((DerivedCategory.homologyFunctor (ModuleCat.{w} A) i).obj
       ((Dualizing.derivedPowerTorsionProperty A (IsLocalRing.maximalIdeal A)
         (IsLocalRing.maximalIdeal A).fg_of_isNoetherianRing).ι.obj
@@ -140,7 +140,7 @@ private lemma maximalIdeal_notMem_associatedPrimes_quotient_primaryComponent
     refine ⟨1, ?_⟩
     rw [Submodule.mem_torsionBySet_iff]
     intro a
-    have ha : (a : A) ∈ IsLocalRing.maximalIdeal A := by simpa using a.property
+    have ha : (a : A) ∈ IsLocalRing.maximalIdeal A := by simpa using a.2
     have ha' : (a : A) ∈ Submodule.colon (⊥ : Submodule A Q) ({x} : Set Q) := by
       rw [← hxann]
       exact ha
@@ -217,7 +217,7 @@ public lemma localCohomologyModuleMap_lsmul
   have hf : ModuleCat.ofHom (LinearMap.lsmul A M x) = x • 𝟙 M := by
     ext m
     rfl
-  change F.map (ModuleCat.ofHom (LinearMap.lsmul A M x)) = _
+  show F.map (ModuleCat.ofHom (LinearMap.lsmul A M x)) = _
   rw [hf, Functor.map_smul]
   exact congrArg (fun z => x • z) (F.map_id M)
 
@@ -310,7 +310,7 @@ private lemma primaryComponent_torsion
     [AddCommGroup M] [Module A M] :
     IsIPowerTorsion A (Ideal.primaryComponent M I) I := by
   intro x
-  obtain ⟨n, hn⟩ := (Ideal.primaryComponent_mem M I x.val).mp x.property
+  obtain ⟨n, hn⟩ := (Ideal.primaryComponent_mem M I x.1).mp x.2
   refine ⟨n + 1, Nat.succ_pos _, ?_⟩
   intro a ha
   apply Subtype.ext
@@ -341,7 +341,7 @@ private lemma isZero_localCohomology_of_torsion
   let e : (Dualizing.derivedPowerTorsionProperty A I hI).ι.obj (G.1.obj X) ≅ X :=
     asIso (adj.counit.app X)
   have hsingle := isZero_homology_single_obj (ModuleCat.{w} A) M i (by omega)
-  change IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{w} A) i).obj
+  show IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{w} A) i).obj
     ((Dualizing.derivedPowerTorsionProperty A I hI).ι.obj
       ((Dualizing.localCohomologyFunctor A I hI).obj X)))
   exact IsZero.of_iso hsingle
@@ -393,9 +393,9 @@ private lemma finiteSocle_of_artinian_smulKernel
   let f : S →ₗ[A] K := LinearMap.codRestrict K S.subtype (by
     intro z
     apply LinearMap.mem_ker.mpr
-    change x • z.val = 0
-    exact (Submodule.mem_torsionBySet_iff _ _).mp z.property ⟨x, hx⟩)
-  have hf : Function.Injective f := fun _ _ h => Subtype.ext (congrArg (fun y : K => (y.val : N)) h)
+    show x • z.1 = 0
+    exact (Submodule.mem_torsionBySet_iff _ _).mp z.2 ⟨x, hx⟩)
+  have hf : Function.Injective f := fun _ _ h => Subtype.ext (congrArg (fun y : K => (y.1 : N)) h)
   have : IsArtinian A K := hK
   exact ((IsArtinianRing.tfae (R := IsLocalRing.ResidueField A) (M := S)).out 3 1).mp
     (isArtinian_of_tower A (isArtinian_of_injective f hf))
@@ -422,12 +422,12 @@ private lemma isZero_localCohomology_of_subsingleton
   let : G.IsTriangulated := adj.isTriangulated_rightAdjoint
   let L := Dualizing.localCohomologyFunctor.{u, w} A I hI
   let : L.Additive := by
-    change G.Additive
+    show G.Additive
     infer_instance
   have hM : IsZero M := ModuleCat.isZero_iff_subsingleton.mpr inferInstance
   let s := DerivedCategory.singleFunctor (ModuleCat.{w} A) 0
   let H := DerivedCategory.homologyFunctor (ModuleCat.{w} A) i
-  change IsZero (H.obj (P.ι.obj (L.obj (s.obj M))))
+  show IsZero (H.obj (P.ι.obj (L.obj (s.obj M))))
   exact H.map_isZero (P.ι.map_isZero (L.map_isZero (s.map_isZero hM)))
 
 /-- Artinianness transfers along an isomorphism of modules. -/
@@ -448,7 +448,7 @@ private theorem isArtinian_localCohomology_of_supportDim
           (IsLocalRing.maximalIdeal A) (IsLocalRing.maximalIdeal A).fg_of_isNoetherianRing
           M i) := by
   induction e using Nat.strong_induction_on with
-  | ind e ih =>
+  | h e ih =>
     intro M hM hdim i
     let : Module.Finite A M := hM
     by_cases hiNeg : i < 0
@@ -527,7 +527,7 @@ public theorem isArtinian_localCohomology_maximalIdeal
           ((Dualizing.localCohomologyFunctor A (IsLocalRing.maximalIdeal A)
             (IsLocalRing.maximalIdeal A).fg_of_isNoetherianRing).obj
             ((DerivedCategory.singleFunctor (ModuleCat.{w} A) 0).obj M)))) := by
-  change IsArtinian A
+  show IsArtinian A
     (localCohomologyModule A
       (IsLocalRing.maximalIdeal A) (IsLocalRing.maximalIdeal A).fg_of_isNoetherianRing M i)
   by_cases hM : Subsingleton (M : Type w)

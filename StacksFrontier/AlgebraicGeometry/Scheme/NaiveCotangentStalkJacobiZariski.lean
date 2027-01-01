@@ -120,7 +120,10 @@ end Stacks.SheafOfModules
 
 namespace Stacks.NaiveCotangentStalkJacobiZariski
 
-attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
+attribute [local instance 1]
+  Sheaf.hasWeakSheafifyCommRingCat
+  Sheaf.hasSheafifyAddCommGrpCat
+  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 variable {T : TopCat.{u}}
   (A B C : CategoryTheory.Sheaf (Opens.grothendieckTopology T) CommRingCat.{u})

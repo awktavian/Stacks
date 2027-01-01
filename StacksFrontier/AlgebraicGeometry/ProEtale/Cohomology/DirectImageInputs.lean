@@ -99,12 +99,12 @@ theorem locallyOfFinitePresentation_relativeSpecToBase
   intro U
   have : IsAffine (relativeSpecToBase A ⁻¹ᵁ (U : S.Opens)).toScheme :=
     isAffineOpen_preimage_relativeSpecToBase A U
-  have : IsAffine (U : S.Opens).toScheme := U.property
+  have : IsAffine (U : S.Opens).toScheme := U.2
   have key : RingHom.FinitePresentation
       ((relativeSpecToBase A).app ((U : S.Opens).ι ''ᵁ ⊤)).hom := by
     rw [Scheme.Opens.ι_image_top, relativeSpecToBase_app_eq A U]
     exact (RingHom.finitePresentation_respectsIso.cancel_right_isIso _ _).mpr
-      (hA (U : S.Opens) U.property)
+      (hA (U : S.Opens) U.2)
   rw [HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFinitePresentation)
     (Q := RingHom.FinitePresentation), morphismRestrict_appTop]
   exact (RingHom.finitePresentation_respectsIso.cancel_right_isIso _ _).mpr key

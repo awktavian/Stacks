@@ -25,7 +25,7 @@ that the family of integral closed subspaces presenting the rational equivalence
   from one on `V` with the same pushforward to `X`.
 * `isRationallyEquivalentToZeroWithinCanonical_cycleGroupClosedPushforward`: if `β ∼_rat 0` at
   the canonical embeddings, then `i_*β ∼_rat 0` within `|Y|` at the canonical embeddings.
-* `isRationallyEquivalentToZeroCanonical_of_withinCanonical_cycleGroupClosedPushforward`:
+* `isRationallyEquivalentToZeroCanonical_of_isRationallyEquivalentToZeroWithinCanonical_closedPushforward`:
   if `i_*β ∼_rat 0` within `|Y|` at the canonical embeddings, then `β ∼_rat 0` at the canonical
   embeddings.
 
@@ -78,10 +78,10 @@ theorem exists_isPrincipalDivisorCycleOfGood_cycleClosedPushforward_pushforward 
             (isGood_ι_of_isClosedSubspace D sX hX Y hY) V) V.isIntegralSpace k c' ∧
         cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
             (integralClosedSubspacePushforward D (Y.ι ≫ sX)
-              (isGood_ι_of_isClosedSubspace D sX hX Y hY) V k c').val =
+              (isGood_ι_of_isClosedSubspace D sX hX Y hY) V k c').1 =
           (integralClosedSubspacePushforward D sX hX
             (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
-              (D.isDecentSpace_of_isGood sX hX) hY.2 V) k c).val := by
+              (D.isDecentSpace_of_isGood sX hX) hY.2 V) k c).1 := by
   have hYgood := isGood_ι_of_isClosedSubspace D sX hX Y hY
   have hVg : D.IsGood (V.subspace.ι ≫ Y.ι ≫ sX) :=
     isGood_integralClosedSubspace D (Y.ι ≫ sX) hYgood V
@@ -112,13 +112,13 @@ theorem exists_isPrincipalDivisorCycleOfGood_cycleClosedPushforward_pushforward 
       (D.isDecentSpace_of_isGood sX hX) hY.2 V).isClosedSubspace.1
     (D.isDecentSpace_of_isGood sX hX) (isDecentSpace_of_isGood D _ hVg) hiso
     (isClosedImmersion_comp D.site D.base D.base_mem V.subspace.ι Y.ι
-      V.isClosedSubspace.2 hY.2) c.val).symm ?_
+      V.isClosedSubspace.2 hY.2) c.1).symm ?_
   exact cycleClosedPushforward_congr D hX.1
     (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
       (D.isDecentSpace_of_isGood sX hX) hY.2 V).isClosedSubspace.1
     (D.isDecentSpace_of_isGood sX hX) _ _
     (IntegralClosedSubspace.pushforwardIso_inv_comp_ι_comp D.site D.base D.base_mem hX.1 hY.1
-      (D.isDecentSpace_of_isGood sX hX) hY.2 V) c.val
+      (D.isDecentSpace_of_isGood sX hX) hY.2 V) c.1
 
 include hY in
 /-- For `Y ⊆ X` a closed subspace of a good algebraic space and `β ∈ Z_k(Y)` rationally
@@ -141,7 +141,7 @@ and let `β ∈ Z_k(Y)`. If the pushforward `i_*β` is rationally equivalent to 
 canonical embeddings of Stacks 0ENK within `|Y|`, that is, with a presenting family of integral
 closed subspaces inside `|Y|`, then `β` is rationally equivalent to zero on `Y` at the canonical
 embeddings. -/
-theorem isRationallyEquivalentToZeroCanonical_of_withinCanonical_cycleGroupClosedPushforward
+theorem isRationallyEquivalentToZeroCanonical_of_isRationallyEquivalentToZeroWithinCanonical_closedPushforward
     (k : ℤ) {β : CycleGroup D (Y.ι ≫ sX) k}
     (hβ : IsRationallyEquivalentToZeroWithinCanonical.{v} D sX hX k
       (cycleGroupClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2 sX hX.2.2
@@ -188,13 +188,13 @@ theorem isRationallyEquivalentToZeroCanonical_of_withinCanonical_cycleGroupClose
   rw [cycleFamilySum_apply]
   have hterm : ∀ j : J, (integralClosedSubspacePushforward D sX hX
         (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
-          (D.isDecentSpace_of_isGood sX hX) hY.2 (V j)) k (c j)).val T =
+          (D.isDecentSpace_of_isGood sX hX) hY.2 (V j)) k (c j)).1 T =
       cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
-        (integralClosedSubspacePushforward D (Y.ι ≫ sX) hYgood (V j) k (c' j)).val T := fun j =>
+        (integralClosedSubspacePushforward D (Y.ι ≫ sX) hYgood (V j) k (c' j)).1 T := fun j =>
     (congrFun (hpush j) T).symm
   rw [finsum_congr hterm]
-  change _ = cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
-    (cycleFamilySum D (Y.ι ≫ sX) hYgood V hVfin k c').val T
+  show _ = cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
+    (cycleFamilySum D (Y.ι ≫ sX) hYgood V hVfin k c').1 T
   by_cases hT : ∃ T0, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
       (D.isDecentSpace_of_isGood sX hX) hY.2 T0 = T
   · obtain ⟨T0, rfl⟩ := hT

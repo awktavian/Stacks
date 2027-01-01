@@ -12,11 +12,9 @@ The pseudo-coherent case of Stacks 09RI is proved in
 hypothesis in the spelling Stacks 0DKV carries: `K₀`, read through restriction of scalars along
 `𝟙⁻¹𝒪_{X₀} ⟶ 𝒪_{X₀}`, locally has finite Tor dimension.  Clause (2) of the tag asks instead
 that `K₀` have finite Tor dimension on the small étale ringed site of `X₀`, which is the
-spelling of the second disjunct of the hypothesis `hcase` of Stacks 09RI as it is stated in
-`isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_of_mk_lt_cof_ord`
-(in the namespace `AlgebraicGeometry.Space.DescentSituation`) of
-`StacksFrontier/AlgebraicGeometry/Spaces/Perfect/LimitDerivedHomPerfectQcohLeaf.lean`, which
-proves both clauses of the tag.
+spelling of the second disjunct of the hypothesis `hcase` of
+`AlgebraicGeometry.Space.DescentSituation.isHomColimit_of_ringModel`, the statement that carries
+the `@[stacks 09RI]` registration.
 
 This file restates the theorem with that hypothesis, the bridge being
 `AlgebraicGeometry.Space.hasLocallyFiniteTorDimensionAlong_id_of_hasFiniteTorDimension`.  Finite
@@ -78,16 +76,6 @@ proved here and is not a consequence of Stacks 0DKV.
 * [Stacks Project, Tag 08FZ](https://stacks.math.columbia.edu/tag/08FZ)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -135,12 +123,20 @@ theorem isColim_limitSystem_of_isPseudoCoherent_of_hasFiniteTorDimension
 /-- **The pseudo-coherent case of Stacks 09RI at the spelling of the tag, in the `IsHomColimit`
 form of the tag's conclusion**: `Hom_{D(𝒪_X)}(E, K)` is the filtered colimit of the
 `Hom_{D(𝒪_{X_i})}(E_i, K_i)` for the system of derived pullbacks of Situation 09RH with the
-canonical comparisons, when `E₀` is pseudo-coherent, every cohomology sheaf of `K₀` is
-quasi-coherent and `K₀` has finite Tor dimension.
+canonical comparisons.
 
-`T` is the derived tensor product the Tor condition is predicated on.  Both clauses of the tag
-together are
-`isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_of_mk_lt_cof_ord`. -/
+This carries `@[stacks 09RI]` for **clause (2) of the tag** — `E₀` pseudo-coherent, every
+cohomology sheaf of `K₀` quasi-coherent, `K₀` of finite Tor dimension — at exactly those
+hypotheses, which is one half of the tag's covering set.  Clause (1), `E₀` perfect with `K₀` only
+in `D_QCoh`, is **not** included here and is not a consequence of Stacks 0DKV.
+
+The two restrictions beyond the tag are counterexample-forced for this formalization, not
+conveniences: `I : Type u` is refuted beyond it by
+`StacksFrontier/AlgebraicGeometry/Perfect/LimitHomDescent/Counterexample.lean`, and
+`#I < B.cutoff.ord.cof` by
+`StacksFrontier/AlgebraicGeometry/Spaces/Limits/SectionsColimitLargeIndexCounterexample.lean`.  `T`
+is the derived tensor product the Tor condition is predicated on, not an added assumption. -/
+@[stacks 09RI "clause (2); clause (1) not included"]
 theorem isHomColimit_canonicalDerivedPullbackSystem_of_isPseudoCoherent_of_hasFiniteTorDimension
     (hI : Cardinal.mk I < B.cutoff.ord.cof)
     (T : Stacks.SheafOfModules.DerivedTensorProduct

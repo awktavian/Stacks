@@ -104,15 +104,6 @@ universe u
 
 namespace AlgebraicGeometry.Space.FormalGlueingSituation
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullback_presheaf_FormalGlueingSituationBaseChange
-    {B : BigFppfSite.{u}} {S : Scheme.{u}}
-    {hS : B.Contains S} {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (Limits.functorCategoryHasLimitsOfShape :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).has_limit _
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (D : FormalGlueingSituation B S hS) {X' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX' : IsAlgebraicSpace B S hS X') (g : X' ⟶ D.X)
@@ -121,8 +112,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 space.** For `g : X' ⟶ X` the situation over `X'` has `Y' = Y ×_X X'`, closed part `g⁻¹(Z)` and
 `f'` the projection `Y' ⟶ X'`.
 
-Each of the six conditions of Stacks 0AEV is a base-change stability that is already proved; the
-module docstring says which discharges which.  Flatness of `g` is not used. -/
+Each of the six conditions of Stacks 0AEV is a base-change stability that is already proved; the module
+docstring says which discharges which.  Flatness of `g` is not used. -/
 def baseChangeAlong : FormalGlueingSituation B S hS where
   X := X'
   Y := pullback D.f g
@@ -169,7 +160,7 @@ theorem baseChangeAlong_U_eq : (D.baseChangeAlong hX' g).U = D.U.preimage g :=
 inverse image of the open complement of the inverse image of the closed part: both are the
 inverse image of `U` along the composite `Y' ⟶ X`. -/
 theorem baseChangeAlong_V_eq : (D.baseChangeAlong hX' g).V = D.V.preimage (pullback.fst D.f g) := by
-  change ((D.baseChangeAlong hX' g).U).preimage (pullback.snd D.f g) =
+  show ((D.baseChangeAlong hX' g).U).preimage (pullback.snd D.f g) =
     (D.U.preimage D.f).preimage (pullback.fst D.f g)
   rw [baseChangeAlong_U_eq]
   exact Subfunctor.preimage_preimage_of_isPullback D.U (IsPullback.of_hasPullback D.f g)

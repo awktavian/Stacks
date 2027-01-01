@@ -112,14 +112,14 @@ theorem isCoherent_homology_of_isDualizingComplex {K : DerivedCategory X.Modules
     (hK : IsDualizingComplex K) (i : ℤ) :
     _root_.SheafOfModules.IsCoherent ((DerivedCategory.homologyFunctor X.Modules i).obj K) := by
   set F := (DerivedCategory.homologyFunctor X.Modules i).obj K with hF
-  have hcov : TopologicalSpace.IsOpenCover (fun V : X.affineOpens => V.val) :=
+  have hcov : TopologicalSpace.IsOpenCover (fun V : X.affineOpens => V.1) :=
     iSup_affineOpens_eq_top X
-  have hfin : ∀ V : X.affineOpens, IsFiniteTildeOn F V.val V.property := fun V =>
-    isFiniteTildeOn_homology_of_hasDualizingModelOn (hK V.val V.property) i
+  have hfin : ∀ V : X.affineOpens, IsFiniteTildeOn F V.1 V.2 := fun V =>
+    isFiniteTildeOn_homology_of_hasDualizingModelOn (hK V.1 V.2) i
   have _ : F.IsQuasicoherent :=
-    isQuasicoherent_of_cover_isFiniteTildeOn F _ hcov (fun V => V.property) hfin
+    isQuasicoherent_of_cover_isFiniteTildeOn F _ hcov (fun V => V.2) hfin
   have _ : F.IsFiniteType :=
-    isFiniteType_of_cover_isFiniteTildeOn F _ hcov (fun V => V.property) hfin
+    isFiniteType_of_cover_isFiniteTildeOn F _ hcov (fun V => V.2) hfin
   exact isCoherent_of_isQuasicoherent_of_isFiniteType F
 
 /-- `Stacks.Duality.isCoherent_homology_of_isDualizingComplex` for the second coherence predicate

@@ -65,7 +65,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The morphism `A₁ ×_X V ⟶ A₂ ×_X V` induced by a morphism `a : A₁ ⟶ A₂` over `X`. -/
 def chartBaseChangeSpaceMap {p₁ : A₁ ⟶ X} {p₂ : A₂ ⟶ X} (a : A₁ ⟶ A₂) (ha : a ≫ p₂ = p₁)
-    (V : SmallEtale B S hS X.obj) :
+    (V : SmallEtale B S hS X.1) :
     chartBaseChangeSpace B S hS p₁ V ⟶ chartBaseChangeSpace B S hS p₂ V :=
   (isPullback_chartBaseChangeInclusion B S hS p₂ V).lift
     (chartBaseChangeInclusion B S hS p₁ V ≫ a) (chartBaseChangeProjection B S hS p₁ V)
@@ -74,7 +74,7 @@ def chartBaseChangeSpaceMap {p₁ : A₁ ⟶ X} {p₂ : A₂ ⟶ X} (a : A₁ �
 /-- The induced morphism of fibres commutes with the projections to `A₁` and `A₂`. -/
 @[reassoc (attr := simp)]
 theorem chartBaseChangeSpaceMap_inclusion {p₁ : A₁ ⟶ X} {p₂ : A₂ ⟶ X} (a : A₁ ⟶ A₂)
-    (ha : a ≫ p₂ = p₁) (V : SmallEtale B S hS X.obj) :
+    (ha : a ≫ p₂ = p₁) (V : SmallEtale B S hS X.1) :
     chartBaseChangeSpaceMap B S hS a ha V ≫ chartBaseChangeInclusion B S hS p₂ V =
       chartBaseChangeInclusion B S hS p₁ V ≫ a :=
   IsPullback.lift_fst _ _ _ _
@@ -83,7 +83,7 @@ theorem chartBaseChangeSpaceMap_inclusion {p₁ : A₁ ⟶ X} {p₂ : A₂ ⟶ X
 `A₂ ×_X V ⟶ V`. -/
 @[reassoc (attr := simp)]
 theorem chartBaseChangeSpaceMap_projection {p₁ : A₁ ⟶ X} {p₂ : A₂ ⟶ X} (a : A₁ ⟶ A₂)
-    (ha : a ≫ p₂ = p₁) (V : SmallEtale B S hS X.obj) :
+    (ha : a ≫ p₂ = p₁) (V : SmallEtale B S hS X.1) :
     chartBaseChangeSpaceMap B S hS a ha V ≫ chartBaseChangeProjection B S hS p₂ V =
       chartBaseChangeProjection B S hS p₁ V :=
   IsPullback.lift_snd _ _ _ _
@@ -91,7 +91,7 @@ theorem chartBaseChangeSpaceMap_projection {p₁ : A₁ ⟶ X} {p₂ : A₂ ⟶ 
 /-- The induced morphism of fibres is functorial: a composite over `X` induces the composite. -/
 theorem chartBaseChangeSpaceMap_comp {A₃ : AlgebraicSpaces B S hS} {p₁ : A₁ ⟶ X} {p₂ : A₂ ⟶ X}
     {p₃ : A₃ ⟶ X} (a : A₁ ⟶ A₂) (b : A₂ ⟶ A₃) (c : A₁ ⟶ A₃) (ha : a ≫ p₂ = p₁)
-    (hb : b ≫ p₃ = p₂) (hc : c ≫ p₃ = p₁) (habc : a ≫ b = c) (V : SmallEtale B S hS X.obj) :
+    (hb : b ≫ p₃ = p₂) (hc : c ≫ p₃ = p₁) (habc : a ≫ b = c) (V : SmallEtale B S hS X.1) :
     chartBaseChangeSpaceMap B S hS c hc V =
       chartBaseChangeSpaceMap B S hS a ha V ≫ chartBaseChangeSpaceMap B S hS b hb V :=
   (isPullback_chartBaseChangeInclusion B S hS p₃ V).hom_ext
@@ -101,7 +101,7 @@ theorem chartBaseChangeSpaceMap_comp {A₃ : AlgebraicSpaces B S hS} {p₁ : A�
 
 /-- The identity over `X` induces the identity of fibres. -/
 theorem chartBaseChangeSpaceMap_id {p₁ : A₁ ⟶ X} (h : 𝟙 A₁ ≫ p₁ = p₁)
-    (V : SmallEtale B S hS X.obj) :
+    (V : SmallEtale B S hS X.1) :
     chartBaseChangeSpaceMap B S hS (𝟙 A₁) h V = 𝟙 _ :=
   (isPullback_chartBaseChangeInclusion B S hS p₁ V).hom_ext
     (by simp only [chartBaseChangeSpaceMap_inclusion, Category.comp_id, Category.id_comp])
@@ -110,7 +110,7 @@ theorem chartBaseChangeSpaceMap_id {p₁ : A₁ ⟶ X} (h : 𝟙 A₁ ≫ p₁ =
 /-- The isomorphism of fibres `A₁ ×_X V ≅ A₂ ×_X V` induced by an isomorphism over `X`. -/
 @[simps]
 def chartBaseChangeSpaceIso {p₁ : A₁ ⟶ X} {p₂ : A₂ ⟶ X} (e : A₁ ≅ A₂) (he : e.hom ≫ p₂ = p₁)
-    (V : SmallEtale B S hS X.obj) :
+    (V : SmallEtale B S hS X.1) :
     chartBaseChangeSpace B S hS p₁ V ≅ chartBaseChangeSpace B S hS p₂ V where
   hom := chartBaseChangeSpaceMap B S hS e.hom he V
   inv := chartBaseChangeSpaceMap B S hS e.inv (by rw [← he, e.inv_hom_id_assoc]) V
@@ -127,9 +127,9 @@ chart `j'` of `A₂` above `A₂ ×_X V` and a chart `U` of `A₁` carrying an i
 `V`, reading the direct-image map of a section `s` of `p₂_* 𝒪_{A₂}` at `φ₁` is pulling back the
 reading of `s` at `j'` along the chartwise morphism of `φ₂`. -/
 theorem directImageChartProjectionRingHom_pushforwardAlgebraMap {p₁ : A₁ ⟶ X} {p₂ : A₂ ⟶ X}
-    (a : A₁ ⟶ A₂) (ha : a ≫ p₂ = p₁) (V : SmallEtale B S hS X.obj)
+    (a : A₁ ⟶ A₂) (ha : a ≫ p₂ = p₁) (V : SmallEtale B S hS X.1)
     (j' : StructuredArrow (op (chartBaseChange B S hS p₂ V)) (comparisonFunctor B S hS A₂).op)
-    (U : SmallEtale B S hS A₁.obj)
+    (U : SmallEtale B S hS A₁.1)
     (φ₁ : op (chartBaseChange B S hS p₁ V) ⟶ (comparisonFunctor B S hS A₁).op.obj (op U))
     (φ₂ : op (chartBaseChange B S hS a j'.right.unop) ⟶
       (comparisonFunctor B S hS A₁).op.obj (op U))
@@ -179,7 +179,7 @@ fibre is natural.**  For a morphism `f : A₁ ⟶ A₂` over `X` and an étale c
 direct-image map `p₂_* 𝒪_{A₂} ⟶ p₁_* 𝒪_{A₁}` on sections over `V` is pullback of global
 functions along `A₁ ×_X V ⟶ A₂ ×_X V`. -/
 theorem directImageSectionsToGlobalFunctions_pushforwardAlgebraMap {p₁ : A₁ ⟶ X} {p₂ : A₂ ⟶ X}
-    (f : Over.mk p₁ ⟶ Over.mk p₂) (V : SmallEtale B S hS X.obj)
+    (f : Over.mk p₁ ⟶ Over.mk p₂) (V : SmallEtale B S hS X.1)
     (s : (pushforwardAlgebra B S hS (Over.mk p₂)).right.obj.obj (op V)) :
     directImageSectionsToGlobalFunctions B S hS p₁ V
         (((pushforwardAlgebraMap B S hS f).right.hom.app (op V)).hom s) =
@@ -191,40 +191,40 @@ theorem directImageSectionsToGlobalFunctions_pushforwardAlgebraMap {p₁ : A₁ 
   let P₂ := chartBaseChangeSpace B S hS p₂ V
   let m : P₁ ⟶ P₂ := chartBaseChangeSpaceMap B S hS a ha V
   obtain ⟨T₂, a₂, hs₂, he₂⟩ := P₂.property.exists_atlas
-  let c₂ : SmallEtale B S hS P₂.obj := ⟨CostructuredArrow.mk a₂, he₂⟩
+  let c₂ : SmallEtale B S hS P₂.1 := ⟨CostructuredArrow.mk a₂, he₂⟩
   let j' := baseChangeSpaceChartIndex B S hS p₂ V c₂
   let i₂ : chartSpace B S hS P₂ c₂ ⟶ P₂ := chartToSpace B S hS P₂ c₂
   have hpb : IsPullback (pullback.fst m i₂) (pullback.snd m i₂) m i₂ :=
     IsPullback.of_hasPullback m i₂
   obtain ⟨T₁, a₁, hs₁, he₁⟩ := (pullback m i₂).property.exists_atlas
-  let a₁' : yoneda.obj T₁ ⟶ P₁.obj := a₁ ≫ (pullback.fst m i₂).hom
+  let a₁' : yoneda.obj T₁ ⟶ P₁.1 := a₁ ≫ (pullback.fst m i₂).hom
   have he₁' : IsEtale B S hS a₁' :=
     isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS he₁)
       (isEtale_of_isPullback B S hS _ _ _ _ hpb.flip (isEtale_chartToSpace B S hS P₂ c₂))
-  let c₁ : SmallEtale B S hS P₁.obj :=
+  let c₁ : SmallEtale B S hS P₁.1 :=
     ⟨CostructuredArrow.mk a₁', presheaf_etale_of_isEtale B S hS he₁'⟩
   have hsurj₁ : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) c₁.obj.hom := by
-    refine (surjective_iff_surjective_pointsMap B S hS P₁.obj P₁.property T₁ a₁').2 ?_
+      (BigFppfOver.toScheme B S hS))) c₁.1.hom := by
+    refine (surjective_iff_surjective_pointsMap B S hS P₁.1 P₁.property T₁ a₁').2 ?_
     refine isSurjective_comp B S hS
       ((surjective_iff_surjective_pointsMap B S hS _ (pullback m i₂).property T₁ a₁).1 hs₁) ?_
     refine isSurjective_of_isPullback B S hS hpb.flip ?_
-    exact (surjective_iff_surjective_pointsMap B S hS P₂.obj P₂.property T₂ a₂).1 hs₂
+    exact (surjective_iff_surjective_pointsMap B S hS P₂.1 P₂.property T₂ a₂).1 hs₂
   refine globalFunctions_ext_of_surjective B S hS P₁ c₁ hsurj₁ ?_
   have h1 : (pullback.snd m i₂).hom ≫ i₂.hom = (pullback.fst m i₂).hom ≫ m.hom :=
     congrArg (fun k : pullback m i₂ ⟶ P₂ => k.hom) (pullback.condition (f := m) (g := i₂)).symm
-  have hℓ : (a₁ ≫ (pullback.snd m i₂).hom) ≫ j'.right.unop.obj.hom =
+  have hℓ : (a₁ ≫ (pullback.snd m i₂).hom) ≫ j'.right.unop.1.hom =
       (a₁' ≫ (chartBaseChangeInclusion B S hS p₁ V).hom) ≫ a.hom := by
     have h2 : m.hom ≫ (chartBaseChangeInclusion B S hS p₂ V).hom =
         (chartBaseChangeInclusion B S hS p₁ V).hom ≫ a.hom :=
       congrArg (fun k => k.hom) (chartBaseChangeSpaceMap_inclusion B S hS a ha V)
-    change (a₁ ≫ (pullback.snd m i₂).hom) ≫ i₂.hom ≫
+    show (a₁ ≫ (pullback.snd m i₂).hom) ≫ i₂.hom ≫
         (chartBaseChangeInclusion B S hS p₂ V).hom = _
     simp only [Category.assoc]
     rw [reassoc_of% h1, h2]
     rfl
-  let ℓ : yoneda.obj T₁ ⟶ (chartBaseChangeSpace B S hS a j'.right.unop).obj :=
+  let ℓ : yoneda.obj T₁ ⟶ (chartBaseChangeSpace B S hS a j'.right.unop).1 :=
     (isPullback_chartBaseChangeProjection B S hS a j'.right.unop).lift _ _ hℓ
   have hℓ₂ : ℓ ≫ (chartBaseChangeProjection B S hS a j'.right.unop).hom =
       a₁ ≫ (pullback.snd m i₂).hom :=
@@ -240,19 +240,19 @@ theorem directImageSectionsToGlobalFunctions_pushforwardAlgebraMap {p₁ : A₁ 
       (comparisonFunctor B S hS A₁).op :=
     StructuredArrow.mk (Y := op (baseChangeSpaceChart B S hS p₁ V c₁)) kHom.op
   let ψ := chartBaseChangeMap B S hS a j'.right.unop k
-  have hψ : c₁.obj.hom ≫ m.hom = yoneda.map ψ ≫ c₂.obj.hom := by
+  have hψ : c₁.1.hom ≫ m.hom = yoneda.map ψ ≫ c₂.1.hom := by
     have hy : yoneda.map ψ = ℓ ≫ (chartBaseChangeProjection B S hS a j'.right.unop).hom :=
       yoneda_map_chartBaseChangeMap B S hS a j'.right.unop k
     have e : yoneda.map ψ = a₁ ≫ (pullback.snd m i₂).hom := hy.trans hℓ₂
     exact (Category.assoc _ _ _).trans ((congrArg (a₁ ≫ ·) h1.symm).trans
-      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ c₂.obj.hom) e.symm)))
+      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ c₂.1.hom) e.symm)))
   have hm : chartBaseChangeMap B S hS a j'.right.unop k ≫ chartBaseChangeMap B S hS p₂ V j' =
       chartBaseChangeMap B S hS p₁ V (baseChangeSpaceChartIndex B S hS p₁ V c₁) := by
     apply yoneda.map_injective
     have e : ∀ {A : AlgebraicSpaces B S hS} (p : A ⟶ X) (c : SmallEtale B S hS
-        (chartBaseChangeSpace B S hS p V).obj),
+        (chartBaseChangeSpace B S hS p V).1),
         yoneda.map (chartBaseChangeMap B S hS p V (baseChangeSpaceChartIndex B S hS p V c)) =
-          c.obj.hom ≫ (chartBaseChangeProjection B S hS p V).hom := fun p c =>
+          c.1.hom ≫ (chartBaseChangeProjection B S hS p V).hom := fun p c =>
       (congrArg yoneda.map (chartBaseChangeMap_baseChangeSpaceChartIndex B S hS p V c)).trans
         (yoneda_map_smallEtaleChartMapToBase B S hS _ c)
     have e4 : m.hom ≫ (chartBaseChangeProjection B S hS p₂ V).hom =
@@ -261,7 +261,7 @@ theorem directImageSectionsToGlobalFunctions_pushforwardAlgebraMap {p₁ : A₁ 
     refine (yoneda.map_comp _ _).trans (Eq.trans ?_ (e p₁ c₁).symm)
     refine (congrArg (yoneda.map ψ ≫ ·) (e p₂ c₂)).trans ?_
     exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hψ.symm).trans
-      ((Category.assoc _ _ _).trans (congrArg (c₁.obj.hom ≫ ·) e4)))
+      ((Category.assoc _ _ _).trans (congrArg (c₁.1.hom ≫ ·) e4)))
   rw [globalFunctionsMap_apply_chart B S hS m _ c₁ c₂ ψ hψ,
     directImageSectionsToGlobalFunctions_val]
   exact directImageChartProjectionRingHom_pushforwardAlgebraMap B S hS a ha V j'
@@ -272,7 +272,7 @@ pullback along the projection.**  For `p : A ⟶ X` and an étale chart `V` of `
 regular function `r` on `V` in the sections of `p_* 𝒪_A` over `V` is, as a global function on
 `A ×_X V`, the pullback of `r` along `A ×_X V ⟶ V`. -/
 theorem directImageSectionsToGlobalFunctions_algebraMap_eq {p : A₁ ⟶ X}
-    (V : SmallEtale B S hS X.obj) (r : (structureSheaf B S hS X.obj X.property).obj.obj (op V)) :
+    (V : SmallEtale B S hS X.1) (r : (structureSheaf B S hS X.1 X.2).obj.obj (op V)) :
     directImageSectionsToGlobalFunctions B S hS p V
         ((pushforwardAlgebra B S hS (Over.mk p)).algebraMap (op V) r) =
       globalFunctionsMap B S hS (chartBaseChangeProjection B S hS p V)

@@ -198,8 +198,6 @@ private theorem derivative_eq_constant_of_snd_eq_zero
     {R : Type u} [CommRing R] [IsAddTorsionFree R]
     {α : Type v} (x : derivativeSubring R α) (hx : x.val.snd = 0) :
     x = derivativeConstants R α (x.val.fst.coeff 0) := by
-  have : HasUniqueDiv R :=
-    ⟨fun _ hn a b h => eq_of_nsmul_eq_nsmul_of_addCommute hn (AddCommute.all a b) h⟩
   have hd : derivative x.val.fst = 0 := by
     rw [← x.property, hx, map_zero]
   exact Subtype.ext (TrivSqZeroExt.ext (eq_C_of_derivative_eq_zero hd) hx)
@@ -358,7 +356,7 @@ private def ringSectionsEquiv {J : Type v} [Category J]
 private def derivativeGlobalSectionsIso (K : Type u) [CommRing K] (α : Type u) :
     (derivativeSchemeDiagram K α).op ⋙ Scheme.Γ ≅
       derivativeFunctor K (sparseEmbeddingSystem α) :=
-  NatIso.ofComponents (fun _ => Scheme.ΓSpecIso _) fun f =>
+  NatIso.ofComponents (fun s => Scheme.ΓSpecIso _) fun f =>
     Scheme.ΓSpecIso_naturality ((derivativeFunctor K (sparseEmbeddingSystem α)).map f)
 
 private theorem derivativeGlobalSections_isField (K : Type u) [Field K] [CharZero K]
@@ -387,10 +385,10 @@ private def ringSectionsUliftEquiv {I : Type u} [Preorder I]
   invFun x := ⟨fun j => x.val (op j.unop.down), fun {i j} f =>
     x.property (homOfLE (show j.unop.down ≤ i.unop.down
       from (leOfHom f.unop : j.unop ≤ i.unop))).op⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_mul' _ _ := rfl
-  map_add' _ _ := rfl
+  left_inv x := rfl
+  right_inv x := rfl
+  map_mul' x y := rfl
+  map_add' x y := rfl
 
 private theorem liftedDerivativeGlobalSections_isField
     (K : Type u) [Field K] [CharZero K] (α : Type u) [Uncountable α] :
@@ -478,8 +476,8 @@ private theorem derivativeBigAffineDiagram_isThickening (K : Type u) [CommRing K
 private theorem mk_polynomial_le_power (R : Type u) [Semiring R] :
     Cardinal.mk R[X] ≤ Cardinal.mk R ^ Cardinal.aleph0 := by
   simpa only [Cardinal.mk_arrow, Cardinal.mk_nat, Cardinal.lift_uzero, Cardinal.lift_aleph0] using
-    Cardinal.mk_le_of_injective (f := fun p : R[X] => (⇑p.coeff : ℕ → R))
-      (fun _ _ h => AddMonoidAlgebra.ext (DFunLike.coe_injective h))
+    Cardinal.mk_le_of_injective (f := fun p : R[X] => p.coeff)
+      (fun p q h => Polynomial.ext fun n => congrFun h n)
 
 private theorem mk_sparseEmbedding_le_power {α : Type u} (s : CountableSubset α) :
     Cardinal.mk (SparseEmbedding s) ≤ Cardinal.aleph0 ^ Cardinal.mk s.val := by

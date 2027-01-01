@@ -99,16 +99,16 @@ public theorem quasiFiniteAt_tfae {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFin
       IsClosed ({f.asFiber x} : Set (f.fiber (f x))) ∧
         (¬ ∃ x' : f.fiber (f x),
           x' ≠ f.asFiber x ∧ x' ⤳ f.asFiber x),
-      ∀ (U : S.affineOpens) (V : X.affineOpens) (hxV : x ∈ V.val)
-        (hVU : V.val ≤ f ⁻¹ᵁ U.val),
+      ∀ (U : S.affineOpens) (V : X.affineOpens) (hxV : x ∈ V.1)
+        (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
         (f.appLE U V hVU).hom.QuasiFiniteAt
-          (V.property.primeIdealOf ⟨x, hxV⟩).asIdeal] := by
+          (V.2.primeIdealOf ⟨x, hxV⟩).asIdeal] := by
   have hfinite : AlgebraicGeometry.finiteTypeAt f x := by
     obtain ⟨_, ⟨U : S.Opens, hU, rfl⟩, hfx, -⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open
         (Set.mem_univ (f x)) isOpen_univ
     obtain ⟨_, ⟨V : X.Opens, hV, rfl⟩, hxV, hVU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hfx (f ⁻¹ᵁ U).is_open'
+      X.isBasis_affineOpens.exists_subset_of_mem_open hfx (f ⁻¹ᵁ U).2
     exact ⟨⟨U, hU⟩, ⟨V, hV⟩, hxV, hVU, f.finiteType_appLE hU hV hVU⟩
   tfae_have 1 ↔ 2 :=
     ⟨fun h ↦ Scheme.Hom.quasiFiniteAt_iff_isOpen_singleton_asFiber.mp h.2,
@@ -122,14 +122,14 @@ public theorem quasiFiniteAt_tfae {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFin
     intro h
     apply isOpen_singleton_of_isClosed_of_no_specialization _ h
     have : LocallyOfFiniteType (f.fiberToSpecResidueField (f x)) := by
-      change LocallyOfFiniteType (Limits.pullback.snd f (S.fromSpecResidueField (f x)))
+      show LocallyOfFiniteType (Limits.pullback.snd f (S.fromSpecResidueField (f x)))
       infer_instance
     exact (isLocallyNoetherian_iff_of_affine_openCover (f.fiber (f x)).affineCover).mp
       (LocallyOfFiniteType.isLocallyNoetherian (f.fiberToSpecResidueField (f x)))
   tfae_have 1 ↔ 4 := by
     constructor
     · rintro ⟨_, hx⟩ U V hxV hVU
-      exact hx.quasiFiniteAt V.property U.property hVU hxV
+      exact hx.quasiFiniteAt V.2 U.2 hVU hxV
     · intro h
       obtain ⟨U, V, hxV, hVU, hft⟩ := hfinite
       exact (quasiFiniteAt_iff_exists_affineOpens f x).mpr ⟨U, V, hxV, hVU, hft, h U V hxV hVU⟩

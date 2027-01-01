@@ -160,7 +160,7 @@ private theorem exists_flatPullbackWeight_eq {X : Scheme.{u}} (f : X ⟶ B.base.
       closure ({y} : Set (pullback f B.g : Scheme.{u})) := by
     rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.support_comap,
       Closeds.coe_preimage, hI, Scheme.IdealSheafData.coe_support_vanishingIdeal]
-    change q.base ⁻¹' closure ({x} : Set X) = _
+    show q.base ⁻¹' closure ({x} : Set X) = _
     rw [hx, ← Set.image_singleton, ← (hhom f).image_closure,
       Set.preimage_image_eq _ (hhom f).injective]
   have hrangej : Set.range j.base = closure ({y} : Set (pullback f B.g : Scheme.{u})) := by
@@ -173,20 +173,20 @@ private theorem exists_flatPullbackWeight_eq {X : Scheme.{u}} (f : X ⟶ B.base.
   set ξ : genericPoints Z := ⟨genericPoint Z, by
     simp [genericPoints, genericPoint_closure, irreducibleComponents_eq_singleton]⟩ with hξ
   set η : genericPoints (I.comap q).subscheme := genericPointsIso e.symm ξ with hη
-  have hηy : (I.comap q).subschemeι.base η.val = y := hiy
+  have hηy : (I.comap q).subschemeι.base η.1 = y := hiy
   set d : ℤ := relativeDimension B.base.dimensionFunction f x with hd
   have hdX : schemeDeltaDimension B.base (I.subschemeι ≫ f) = (d : EInt) := by
     rw [schemeDeltaDimension_eq_genericPoint, relativeDimension_comp_closedImmersion, hix, hd]
   have hdZ := deltaDimension_component_baseChange B (I.subschemeι ≫ f) d hdX
     (genericPoints.component ξ)
-  rw [deltaDimension_eq_of_isGenericPoint _ _ _ ξ.val (genericPoints.isGenericPoint ξ)] at hdZ
+  rw [deltaDimension_eq_of_isGenericPoint _ _ _ ξ.1 (genericPoints.isGenericPoint ξ)] at hdZ
   have hdim : relativeDimension B.baseChange.dimensionFunction (pullback.snd f B.g) y = d := by
     rw [← hiy, ← relativeDimension_comp_closedImmersion, hjsnd,
       show genericPoint Z = (ξ : Z) from rfl, hdZ, hc, add_zero]
   obtain ⟨hne, hpow⟩ := hmul (I.subschemeι ≫ f) hXint inferInstance ξ
   refine ⟨hdim, componentMultiplicity (𝟙 Z) ξ, hne, hpow, fun r ↦ ?_⟩
   have hiff : (∃ ζ : genericPoints (I.comap q).subscheme,
-      (I.comap q).subschemeι.base ζ.val = y ∧
+      (I.comap q).subschemeι.base ζ.1 = y ∧
       relativeDimension B.baseChange.dimensionFunction (pullback.snd f B.g) y = r) ↔ d = r :=
     ⟨fun h ↦ hdim.symm.trans h.choose_spec.2, fun hr ↦ ⟨η, hηy, hdim.trans hr⟩⟩
   rw [flatPullbackWeight, closedSubschemeCycleCoeff]
@@ -207,15 +207,15 @@ private theorem injective_baseChangeCyclePullback {X : Scheme.{u}} (f : X ⟶ B.
     Function.Injective (baseChangeCyclePullback B f r) := by
   refine (injective_iff_map_eq_zero _).mpr fun z hz ↦
     Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-  change z.val x = 0
+  show z.1 x = 0
   by_contra hx
   obtain ⟨y, hy⟩ := (hhom f).surjective x
   obtain ⟨-, m, hm, -, hweight⟩ := exists_flatPullbackWeight_eq B p hc hhom hmul f y
   have hdy : relativeDimension B.base.dimensionFunction f ((pullback.fst f B.g).base y) =
       r + B.c := by
     rw [hy, hc, add_zero]
-    exact (mem_cyclesOfDimension_iff_forall_point B.base f r z.val).mp z.property x hx
-  have heval := congrArg (fun w ↦ w.val y) hz
+    exact (mem_cyclesOfDimension_iff_forall_point B.base f r z.1).mp z.2 x hx
+  have heval := congrArg (fun w ↦ w.1 y) hz
   rw [baseChangeCyclePullback_apply, hweight (r + B.c), ite_eq_left hdy, hy] at heval
   exact mul_ne_zero hx hm (by simpa using heval)
 
@@ -241,15 +241,15 @@ private theorem exists_pow_smul_mem_range [CompactSpace B.baseChange.S] {X : Sch
     obtain ⟨-, m, -, ⟨n, hn⟩, hm⟩ := exists_flatPullbackWeight_eq B p hc hhom hmul f y
     exact ⟨n, by rw [hm (r + B.c), hn]⟩
   choose n hn using hweight
-  have hzfin : Set.Finite (Function.support z.val) :=
-    finite_support_of_quasiCompact (pullback.snd f B.g) z.val
+  have hzfin : Set.Finite (Function.support z.1) :=
+    finite_support_of_quasiCompact (pullback.snd f B.g) z.1
   obtain ⟨N, hN⟩ := (hzfin.image n).bddAbove
-  set aFun : X → ℤ := fun w ↦ z.val (eh.symm w) * (p : ℤ) ^ (N + 1 - n (eh.symm w)) with haFun
-  have haz (w : X) (hw : aFun w ≠ 0) : z.val (eh.symm w) ≠ 0 := left_ne_zero_of_mul hw
-  have hzdim (y : (pullback f B.g : Scheme.{u})) (hy : z.val y ≠ 0) :
+  set aFun : X → ℤ := fun w ↦ z.1 (eh.symm w) * (p : ℤ) ^ (N + 1 - n (eh.symm w)) with haFun
+  have haz (w : X) (hw : aFun w ≠ 0) : z.1 (eh.symm w) ≠ 0 := left_ne_zero_of_mul hw
+  have hzdim (y : (pullback f B.g : Scheme.{u})) (hy : z.1 y ≠ 0) :
       relativeDimension B.base.dimensionFunction f ((pullback.fst f B.g).base y) = r := by
     have := (mem_cyclesOfDimension_iff_forall_point B.baseChange (pullback.snd f B.g)
-      (r + B.c) z.val).mp z.property y hy
+      (r + B.c) z.1).mp z.2 y hy
     rwa [hdim y, hc, add_zero] at this
   have haFinite : Set.Finite (Function.support aFun) := (hzfin.image eh).subset
     fun w hw ↦ ⟨eh.symm w, haz w hw, eh.apply_symm_apply w⟩
@@ -265,9 +265,9 @@ private theorem exists_pow_smul_mem_range [CompactSpace B.baseChange.S] {X : Sch
     Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)⟩
   have hey : eh.symm ((pullback.fst f B.g).base y) = y := eh.symm_apply_apply y
   rw [baseChangeCyclePullback_apply, hn y]
-  change aFun _ * _ = (p : ℤ) ^ (N + 1) * z.val y
+  change aFun _ * _ = (p : ℤ) ^ (N + 1) * z.1 y
   simp only [haFun, hey]
-  by_cases hy : z.val y = 0
+  by_cases hy : z.1 y = 0
   · simp [hy]
   · rw [ite_eq_left (by rw [hc, add_zero]; exact hzdim y hy), mul_assoc, ← pow_add,
       Nat.sub_add_cancel (le_trans (hN ⟨y, hy, rfl⟩) (Nat.le_succ N)), mul_comm]

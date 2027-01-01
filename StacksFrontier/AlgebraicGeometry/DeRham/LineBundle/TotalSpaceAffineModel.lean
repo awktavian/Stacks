@@ -155,7 +155,7 @@ that to a basis of the sections needs the evaluation of a slice-level isomorphis
 object of the slice, which the development does not have in a reusable form.
 
 `PUnit` is the index type because `SymmetricAlgebra.equivMvPolynomial` produces
-`MvPolynomial κ R` for the index type `κ` of the basis, and `MvPolynomial.uniqueAlgEquiv` is
+`MvPolynomial κ R` for the index type `κ` of the basis, and `MvPolynomial.pUnitAlgEquiv` is
 Mathlib's identification of the one-variable case with `Polynomial`.
 
 ## References
@@ -183,14 +183,14 @@ variable (D : Situation.{u})
 sections of the algebra sheaf. This is the chart of the relative spectrum of
 [Stacks, Tag 01LP]. -/
 def Situation.chartIso (U : D.X.affineOpens) :
-    Spec (Stacks.RelativeSpec.AlgebraSheaf.sections D.algebraSheaf U.val) ≅
-      (D.totalSpaceToBase ⁻¹ᵁ U.val).toScheme :=
+    Spec (Stacks.RelativeSpec.AlgebraSheaf.sections D.algebraSheaf U.1) ≅
+      (D.totalSpaceToBase ⁻¹ᵁ U.1).toScheme :=
   (Stacks.RelativeSpec.gluedSpectrum D.relativeSpecSituation).chartIsoPreimage U
 
 /-- The global sections of the two sides of the affine local model of the total space. -/
 def Situation.topIso (U : D.X.affineOpens) :
-    Γ(Spec (Stacks.RelativeSpec.AlgebraSheaf.sections D.algebraSheaf U.val), ⊤) ≅
-      Γ((D.totalSpaceToBase ⁻¹ᵁ U.val).toScheme, ⊤) where
+    Γ(Spec (Stacks.RelativeSpec.AlgebraSheaf.sections D.algebraSheaf U.1), ⊤) ≅
+      Γ((D.totalSpaceToBase ⁻¹ᵁ U.1).toScheme, ⊤) where
   hom := (D.chartIso U).inv.appTop
   inv := (D.chartIso U).hom.appTop
   hom_inv_id := by
@@ -202,28 +202,28 @@ def Situation.topIso (U : D.X.affineOpens) :
 `Γ(U, Sym(L))`.** This is the local computation identifying `π_*𝒪_𝕃` with the symmetric algebra
 of the line bundle, read on sections over an affine open. -/
 def Situation.sectionsIso (U : D.X.affineOpens) :
-    Stacks.RelativeSpec.AlgebraSheaf.sections D.algebraSheaf U.val ≅
-      Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ U.val) :=
-  (Scheme.ΓSpecIso _).symm ≪≫ D.topIso U ≪≫ (D.totalSpaceToBase ⁻¹ᵁ U.val).topIso
+    Stacks.RelativeSpec.AlgebraSheaf.sections D.algebraSheaf U.1 ≅
+      Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ U.1) :=
+  (Scheme.ΓSpecIso _).symm ≪≫ D.topIso U ≪≫ (D.totalSpaceToBase ⁻¹ᵁ U.1).topIso
 
 /-! ### The symmetric algebra and the polynomial ring -/
 
 /-- **The functions on the inverse image of an affine open `U` of `X` in the total space are the
 symmetric algebra `Sym_{Γ(X, U)}(Γ(L, U))` of the sections of the line bundle.** -/
 def Situation.symSectionsRingEquiv (U : D.X.affineOpens) :
-    SymmetricAlgebra Γ(D.X, U.val) Γ(D.L, U.val) ≃+*
-      Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ U.val) :=
-  (Stacks.SymAlgSections.ungradedSymSectionsRingEquiv D.L U.property).trans
+    SymmetricAlgebra Γ(D.X, U.1) Γ(D.L, U.1) ≃+*
+      Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ U.1) :=
+  (Stacks.SymAlgSections.ungradedSymSectionsRingEquiv D.L U.2).trans
     (D.sectionsIso U).commRingCatIsoToRingEquiv
 
 /-- **The symmetric algebra of a module free of rank one is the polynomial ring in one
 variable.** For the sections of a line bundle over a trivializing open this is the passage from
 the intrinsic description of the total space to the fibre coordinate. -/
 def Situation.polynomialAlgEquiv (U : D.X.affineOpens)
-    (b : Module.Basis PUnit Γ(D.X, U.val) Γ(D.L, U.val)) :
-    SymmetricAlgebra Γ(D.X, U.val) Γ(D.L, U.val) ≃ₐ[Γ(D.X, U.val)]
-      Polynomial Γ(D.X, U.val) :=
-  (SymmetricAlgebra.equivMvPolynomial b).trans (MvPolynomial.uniqueAlgEquiv _ PUnit)
+    (b : Module.Basis PUnit Γ(D.X, U.1) Γ(D.L, U.1)) :
+    SymmetricAlgebra Γ(D.X, U.1) Γ(D.L, U.1) ≃ₐ[Γ(D.X, U.1)]
+      Polynomial Γ(D.X, U.1) :=
+  (SymmetricAlgebra.equivMvPolynomial b).trans (MvPolynomial.pUnitAlgEquiv _)
 
 /-- **The affine local model `π^{-1}U = Spec Γ(X, U)[T]` of the total space over a trivializing
 affine open**: if the sections of the line bundle over an affine open `U` of `X` are free of rank
@@ -235,8 +235,8 @@ This is the identification under which adjoining one variable, the subject of th
 Poincaré lemma `PolynomialDeRham.quasiIso_incl`, is the local form of passing from `X` to the
 total space of a line bundle on it. -/
 def Situation.polynomialSectionsRingEquiv (U : D.X.affineOpens)
-    (b : Module.Basis PUnit Γ(D.X, U.val) Γ(D.L, U.val)) :
-    Polynomial Γ(D.X, U.val) ≃+* Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ U.val) :=
+    (b : Module.Basis PUnit Γ(D.X, U.1) Γ(D.L, U.1)) :
+    Polynomial Γ(D.X, U.1) ≃+* Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ U.1) :=
   ((D.polynomialAlgEquiv U b).symm.toRingEquiv).trans (D.symSectionsRingEquiv U)
 
 /-! ### The fibre coordinate and the structure morphism -/
@@ -247,7 +247,7 @@ comparison of the affine local model.** Both sides are
 is the map `Sym(L) ⟶ π_*𝒪_𝕃` of the relative spectrum, defined over every open, the right the
 isomorphism `Situation.sectionsIso` of the affine local model. -/
 theorem Situation.universalAlgebraMap_app_eq_sectionsIso (U : D.X.affineOpens) :
-    (Stacks.RelativeSpec.universalAlgebraMap D.relativeSpecSituation).right.app (op U.val) =
+    (Stacks.RelativeSpec.universalAlgebraMap D.relativeSpecSituation).right.app (op U.1) =
       (D.sectionsIso U).hom :=
   Stacks.RelativeSpec.universalAlgebraMap_app D.relativeSpecSituation U
 
@@ -256,24 +256,24 @@ is the structure map of the algebra sheaf followed by the comparison of the affi
 model.** This is `Stacks.RelativeSpec.toBase_app` with its second factor identified by
 `Situation.universalAlgebraMap_app_eq_sectionsIso`. -/
 theorem Situation.totalSpaceToBase_app_affine (U : D.X.affineOpens) :
-    D.totalSpaceToBase.app U.val =
-      D.algebraSheaf.hom.hom.app (op U.val) ≫ (D.sectionsIso U).hom :=
-  (Stacks.RelativeSpec.toBase_app D.relativeSpecSituation U.val).trans
-    (congrArg (fun k => D.algebraSheaf.hom.hom.app (op U.val) ≫ k)
+    D.totalSpaceToBase.app U.1 =
+      D.algebraSheaf.hom.hom.app (op U.1) ≫ (D.sectionsIso U).hom :=
+  (Stacks.RelativeSpec.toBase_app D.relativeSpecSituation U.1).trans
+    (congrArg (fun k => D.algebraSheaf.hom.hom.app (op U.1) ≫ k)
       (D.universalAlgebraMap_app_eq_sectionsIso U))
 
 /-- **The identification of the functions on `π^{-1}U` with `Sym_{Γ(X, U)}(Γ(L, U))` carries the
 structure map of the symmetric algebra to `π^♯`.** So the identification is one of
 `Γ(X, U)`-algebras and not merely of rings: a function pulled back from the base is a constant
 of the symmetric algebra. -/
-theorem Situation.symSectionsRingEquiv_algebraMap (U : D.X.affineOpens) (r : Γ(D.X, U.val)) :
+theorem Situation.symSectionsRingEquiv_algebraMap (U : D.X.affineOpens) (r : Γ(D.X, U.1)) :
     D.symSectionsRingEquiv U
-        (algebraMap Γ(D.X, U.val) (SymmetricAlgebra Γ(D.X, U.val) Γ(D.L, U.val)) r) =
-      (D.totalSpaceToBase.app U.val).hom r :=
+        (algebraMap Γ(D.X, U.1) (SymmetricAlgebra Γ(D.X, U.1) Γ(D.L, U.1)) r) =
+      (D.totalSpaceToBase.app U.1).hom r :=
   (congrArg (D.sectionsIso U).hom.hom
-      (Stacks.SymAlgSections.ungradedSymSectionsRingEquiv_algebraMap D.L U.property r)).trans
+      (Stacks.SymAlgSections.ungradedSymSectionsRingEquiv_algebraMap D.L U.2 r)).trans
     (congrArg
-      (fun k : Γ(D.X, U.val) ⟶ Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ U.val) => k.hom r)
+      (fun k : Γ(D.X, U.1) ⟶ Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ U.1) => k.hom r)
       (D.totalSpaceToBase_app_affine U)).symm
 
 /-- **The affine local model `π^{-1}U = Spec Γ(X, U)[T]` carries the constants of the
@@ -285,13 +285,13 @@ This is the fact that makes the fibre coordinate a *coordinate*: the identificat
 `π` itself puts on the functions of the total space, so the affine Poincaré lemma
 `PolynomialDeRham.quasiIso_incl` for `Γ(X, U) → Γ(X, U)[T]` is a statement about `π`. -/
 theorem Situation.polynomialSectionsRingEquiv_C (U : D.X.affineOpens)
-    (b : Module.Basis PUnit Γ(D.X, U.val) Γ(D.L, U.val)) (r : Γ(D.X, U.val)) :
+    (b : Module.Basis PUnit Γ(D.X, U.1) Γ(D.L, U.1)) (r : Γ(D.X, U.1)) :
     D.polynomialSectionsRingEquiv U b (Polynomial.C r) =
-      (D.totalSpaceToBase.app U.val).hom r :=
+      (D.totalSpaceToBase.app U.1).hom r :=
   (congrArg (D.symSectionsRingEquiv U)
       (((D.polynomialAlgEquiv U b).symm.commutes r :
         (D.polynomialAlgEquiv U b).symm (Polynomial.C r) =
-          algebraMap Γ(D.X, U.val) (SymmetricAlgebra Γ(D.X, U.val) Γ(D.L, U.val)) r))).trans
+          algebraMap Γ(D.X, U.1) (SymmetricAlgebra Γ(D.X, U.1) Γ(D.L, U.1)) r))).trans
     (D.symSectionsRingEquiv_algebraMap U r)
 
 end Stacks.LineBundle

@@ -48,6 +48,8 @@ attribute [local instance] HasDerivedCategory.standard
 -- `structureSheafRing` is `@[instance_reducible]` already, so it is unfolded both by instance
 -- search and at `implicit` transparency, and it is deliberately absent from the list below: a
 -- local `implicit_reducible` on it would only remove the former.
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Sheaf TopCat.Presheaf.IsSheaf
 
 -- `Tensor.ringSheaf` is seated at `instance_reducible` and *not* at `implicit_reducible`:
 -- `implicitReducible` unfolds at `TransparencyMode.implicit`, which is strictly *above*
@@ -211,7 +213,7 @@ theorem curryHomEquivPair_naturalLeft :
         (Stacks.SheafOfModules.ringedSite Z.sheaf)) := by
   intro A A' B C φ ψ
   rw [CategoryTheory.uncurry_map_mkHom_id
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf).map₂HomologicalComplex
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf).map₂HomologicalComplexReg
       (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)) φ B]
   exact AlgebraicGeometry.RingedSite.curryHomEquiv_naturality_source
     (Stacks.SheafOfModules.ringedSite Z.sheaf) φ B C ψ
@@ -225,8 +227,7 @@ theorem internalHomToTensor_naturality_left
     (internalHomTensorUncurried Z).map (DerivedCategory.Q.map g ×ₘ 𝟙 (DerivedCategory.Q.obj B)) ≫
         internalHomToTensor Z A' B =
       internalHomToTensor Z A B ≫ DerivedCategory.Q.map
-        ((totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).map
-          (g ×ₘ 𝟙 B)) := by
+        ((totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).map (g ×ₘ 𝟙 B)) := by
   have h := internalHomToTensor_naturality Z g (𝟙 B)
   rw [CategoryTheory.Functor.map_id] at h
   exact h
@@ -279,13 +280,13 @@ theorem isIso_derivedPullbackSheafHomMap_of_models (h : X ⟶ Y)
     [IsIso (homComplexComparison X ((pullbackComplex h).obj E) ((pullbackComplex h).obj F))]
     [QuasiIso (pullbackHomComplexMapSite h E F)] :
     IsIso (derivedPullbackSheafHomMap h (DerivedCategory.Q.obj E) (DerivedCategory.Q.obj F)) := by
-  have := isIso_derivedPullbackNatTrans_app h F hF
-  have : IsIso ((derivedPullbackNatTrans h).app
+  haveI := isIso_derivedPullbackNatTrans_app h F hF
+  haveI : IsIso ((derivedPullbackNatTrans h).app
       (((AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
         (Stacks.SheafOfModules.ringedSite Y.sheaf)).obj (op E)).obj F)) :=
     isIso_derivedPullbackNatTrans_app h _ hH
-  have := isIso_derivedPullbackNatTrans_app h E hE
-  have : IsIso (DerivedCategory.Q.map (pullbackHomComplexMapSite h E F)) :=
+  haveI := isIso_derivedPullbackNatTrans_app h E hE
+  haveI : IsIso (DerivedCategory.Q.map (pullbackHomComplexMapSite h E F)) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 inferInstance
   refine Transpose.isIso_homComparison_of_models (P := derivedPullbackFunctor h)
     (H₁ := Stacks.SheafOfModules.derivedSheafHom Y.sheaf)

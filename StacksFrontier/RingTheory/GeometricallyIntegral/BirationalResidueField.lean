@@ -92,7 +92,7 @@ theorem birationalOver_iff_generic_residueField_iso
     let d : C.GenericPointLocalMap i := by
       simpa [C, i, genericPointContext] using genericPointLocalMapOfResidueFieldIso sX sY h e he
     have hdIso : IsIso d.stalkMap := by
-      change IsIso eStalk.inv
+      show IsIso eStalk.inv
       infer_instance
     let data : ∀ j, C.GenericPointLocalMap j := fun j => by
       have hj : j = i := by
@@ -105,9 +105,11 @@ theorem birationalOver_iff_generic_residueField_iso
     obtain ⟨f, hfdata⟩ :=
       (GenericPointMapContext.bijective_genericPointMapForRationalMaps_of_isReduced C).surjective
         data
-    have : f.val.IsOver sX sY := Scheme.RationalMap.isOver_iff.mpr f.property
-    obtain ⟨g, hgOver, hg⟩ := f.val.exists_partialMap_over sX sY
-    have hOver : g.hom ≫ sY = g.domain.ι ≫ sX := hgOver.over
+    let : C.X.Over S := ⟨C.toBaseSource⟩
+    let : C.Y.Over S := ⟨C.toBaseTarget⟩
+    have : f.1.IsOver S := Scheme.RationalMap.isOver_iff.mpr f.2
+    obtain ⟨g, hgOver, hg⟩ := f.1.exists_partialMap_over S
+    have hOver : g.hom ≫ sY = g.domain.ι ≫ sX := Scheme.PartialMap.isOver_iff.mp hgOver
     let z : g.domain := ⟨genericPoint X, genericPoint_mem_dense_open g.domain g.dense_domain⟩
     have : Nonempty g.domain.toScheme := ⟨z⟩
     have : IsIntegral g.domain.toScheme := isIntegral_of_isOpenImmersion g.domain.ι

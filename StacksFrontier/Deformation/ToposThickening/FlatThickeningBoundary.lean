@@ -174,7 +174,7 @@ statement once 08MQ is available.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u v₂ u₂ w vB uB wB vB' uB' wB' v' u' vS' uS' wS' e
@@ -192,8 +192,8 @@ This is the "if" half of the characterization of 08MQ, read per module: the idea
 flat, so the canonical map `f^*𝒥 ⊗_O ℱ ⟶ I·ℱ'` is an isomorphism and 08MQ applies. It is the
 step the source's proof of Stacks 08VY writes as "the kernels of `π^*ℱ ⟶ ℱ` and `h^*ℱ'₂ ⟶ ℱ`
 are given by `f^*𝒥₁ ⊗_O ℱ`; hence flatness by Lemma 91.11.2", Lemma 91.11.2 being 08MQ. -/
-def IsFlatOfFixedActionIdentity {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-    {S : RingedSite.{uB, vB, wB}} {S' : RingedSite.{uS', vS', wS'}}
+def IsFlatOfFixedActionIdentity {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+    {S : RingedTopos.{vB, uB, wB}} {S' : RingedTopos.{vS', uS', wS'}}
     [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
     [S.J.HasSheafCompose (forget RingCat.{wB})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -213,15 +213,15 @@ def IsFlatOfFixedActionIdentity {X : RingedSite.{u, v, w}} {X' : RingedSite.{u',
       ∀ E : Abelian.YonedaExtension ((structureRestrict j).obj F)
           ((structureRestrict j).obj (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
               j)).flip.obj F).obj hj.I)) 0,
-        (extensionActionMap hj E).val = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
+        (extensionActionMap hj E).1 = 𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing
             j)).flip.obj F).obj hj.I) →
           AlgebraicGeometry.SheafOfModules.IsFlat
             ((SheafOfModules.restrictScalars
               ((sheafCompose X'.J (forget₂ CommRingCat.{w} RingCat.{w})).map
                 f'.fSharpInverseImage)).obj E.Z.left)
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, w}}
-  {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, w}}
+  {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -240,8 +240,6 @@ namespace FirstOrderThickeningComplex
 
 variable (S : FirstOrderThickeningComplex i)
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [Y.J.HasSheafCompose (forget AddCommGrpCat.{w})] [HasSheafify Y.J AddCommGrpCat.{w}] in
 /-- The two maps `I₃ ⊗_O ℱ ⟶ I₂ ⊗_O ℱ ⟶ I₁ ⊗_O ℱ` of a complex of first order thickenings
 compose to zero: the two maps of defining ideals do, and `· ⊗_O ℱ` preserves zero morphisms. -/
 theorem idealTensor_comp_eq_zero (hS : S.IsComplex)
@@ -377,7 +375,7 @@ theorem boundary_underlyingExtensionClass_eq_obstruction
       ((structureRestrict (reshapeHom i S.lower.O₂ S.lower.fSharp₂)).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
             S.lower.second.I)) 0)
-    (hE₂ : (extensionActionMap S.lower.second E₂).val =
+    (hE₂ : (extensionActionMap S.lower.second E₂).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj S.lower.second.I))
     (E₁ : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj
@@ -390,13 +388,13 @@ theorem boundary_underlyingExtensionClass_eq_obstruction
     (hug : u ≫ (S.lower.restrictedExtension E₁).g = E₂.g)
     (hMQ₁ : IsFlatOfFixedActionIdentity i t f f₁ S.lower.first T.lower.first commf₁ F)
     (hMQ₃ : IsFlatLiftCorrespondence S.thirdHom T.thirdHom f f₃ S.third T.third commf₃ F) :
-    (extensionActionMap S.lower.first E₁).val =
+    (extensionActionMap S.lower.first E₁).1 =
         𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
             S.lower.first.I) ∧
       (extensionActionMap S.lower.first (trivialExtension S.lower.first π F
           (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj S.lower.first.I)
           (𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
-              S.lower.first.I)))).val =
+              S.lower.first.I)))).1 =
         𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
             S.lower.first.I) ∧
       AlgebraicGeometry.SheafOfModules.IsFlat
@@ -447,7 +445,7 @@ theorem boundary_underlyingExtensionClass_eq_obstruction
           (𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
             S.third.I)) := by
   have hK := hMQ hT hTSE hF hstrict₁ hstrict₂ hstrict₃ hf₁ hf₂ hf₃ commh commh₃₂
-  have hc₁ : (extensionActionMap S.lower.first E₁).val =
+  have hc₁ : (extensionActionMap S.lower.first E₁).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj F).obj
         S.lower.first.I) := by
     have hnat := (extensionActionMap_comp_of_hom S.lower.second E₂

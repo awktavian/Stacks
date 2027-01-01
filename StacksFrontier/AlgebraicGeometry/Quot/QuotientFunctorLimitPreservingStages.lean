@@ -41,17 +41,13 @@ changes to affine test schemes.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_preservesEpimorphisms
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
 
@@ -95,7 +91,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Restriction of a quotient along an identity is the identity.** -/
 theorem quotientRestrictOver_eq_id {X W : AlgebraicSpaces B S hS} {a : W ⟶ X}
-    (h : 𝟙 W ≫ a = a) (F : Modules.{u, u} B S hS X.obj X.property)
+    (h : 𝟙 W ≫ a = a) (F : Modules.{u, u} B S hS X.1 X.2)
     (K : Subobject ((modulePullback B S hS a).obj F)) :
     quotientRestrictOver (𝟙 W) h F K = K :=
   Functor.conjSubobject_id _ _
@@ -105,7 +101,7 @@ theorem quotientRestrictOver_eq_id {X W : AlgebraicSpaces B S hS} {a : W ⟶ X}
 spelling. -/
 theorem quotientRestrictOver_congr {X W W' : AlgebraicSpaces B S hS} {a : W ⟶ X}
     {a' : W' ⟶ X} {g g' : W' ⟶ W} (hg : g = g') (h : g ≫ a = a') (h' : g' ≫ a = a')
-    (F : Modules.{u, u} B S hS X.obj X.property) (K : Subobject ((modulePullback B S hS a).obj F)) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (K : Subobject ((modulePullback B S hS a).obj F)) :
     quotientRestrictOver g h F K = quotientRestrictOver g' h' F K := by
   subst hg
   rfl
@@ -125,7 +121,7 @@ morphism over `V`.  For a quotient `K` of `b^* a^* F`, reading its restriction a
 theorem quotientTransport_quotientRestrictOver_modulePullback
     {X V W W' : AlgebraicSpaces B S hS} {a : V ⟶ X} {b : W ⟶ V} {b' : W' ⟶ V}
     {k : W ⟶ X} {k' : W' ⟶ X} (g : W' ⟶ W) (h : g ≫ b = b') (hk : b ≫ a = k)
-    (hk' : b' ≫ a = k') (hg : g ≫ k = k') (F : Modules.{u, u} B S hS X.obj X.property)
+    (hk' : b' ≫ a = k') (hg : g ≫ k = k') (F : Modules.{u, u} B S hS X.1 X.2)
     (K : Subobject ((modulePullback B S hS b).obj ((modulePullback B S hS a).obj F))) :
     quotientTransport ((modulePullbackTriangle B S hS hk').app F)
         (quotientRestrictOver g h ((modulePullback B S hS a).obj F) K) =
@@ -152,7 +148,7 @@ theorem quotientTransport_quotientRestrictOver_modulePullback
     refine kernelSubobject_eq_of_comp_mono _ _
       ((modulePullback B S hS g).map
         (quotientTransportCokernelIso ((modulePullbackTriangle B S hS hk).app F) K).inv) ?_
-    change _ = (modulePullbackTriangle B S hS hg).hom.app F ≫ (modulePullback B S hS g).map
+    show _ = (modulePullbackTriangle B S hS hg).hom.app F ≫ (modulePullback B S hS g).map
       (cokernel.π (quotientTransport ((modulePullbackTriangle B S hS hk).app F) K).arrow)
     rw [← comp_quotientTransportCokernelIso_inv]
     simp only [Functor.map_comp, Category.assoc]
@@ -166,7 +162,7 @@ to `b^* a^* F` across the equivalence of module categories induced by `φ`, and 
 on the single inverse image `(b ≫ a)^* F`, is restricting it along `φ`. -/
 theorem quotientTransport_transportEquiv_modulePullbackSquare
     {X V Z A : AlgebraicSpaces B S hS} {a : V ⟶ X} {b : Z ⟶ V} {s : A ⟶ X} (φ : Z ≅ A)
-    (hφ : φ.hom ≫ s = b ≫ a) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hφ : φ.hom ≫ s = b ≫ a) (F : Modules.{u, u} B S hS X.1 X.2)
     (K : Subobject ((modulePullback B S hS s).obj F)) :
     quotientTransport ((modulePullbackTriangle B S hS (rfl : b ≫ a = b ≫ a)).app F)
         (Subobject.transportEquiv
@@ -179,7 +175,7 @@ theorem quotientTransport_transportEquiv_modulePullbackSquare
   refine (quotientTransport_eq_kernelSubobject_comp _ _ _ _ hπ).trans ?_
   unfold quotientRestrictOver Functor.conjSubobject Functor.conjQuotientProjection
   congr 1
-  change (modulePullbackTriangle B S hS (rfl : b ≫ a = b ≫ a)).hom.app F ≫
+  show (modulePullbackTriangle B S hS (rfl : b ≫ a = b ≫ a)).hom.app F ≫
       ((modulePullbackTriangle B S hS (rfl : b ≫ a = b ≫ a)).inv.app F ≫
         (modulePullbackTriangle B S hS hφ).hom.app F) ≫
         (modulePullback B S hS φ.hom).map (cokernel.π K.arrow) =
@@ -198,7 +194,7 @@ theorem eq_quotientRestrictOver_of_quotientTransport_eq
     {s : A ⟶ X} {s' : A' ⟶ X} {k : Z ⟶ X} {k' : Z' ⟶ X} (r : Z' ⟶ Z) (hr : r ≫ b = b')
     (ρ : A' ⟶ A) (hρ : ρ ≫ s = s') {φ : Z ⟶ A} {φ' : Z' ⟶ A'} (hk : b ≫ a = k)
     (hk' : b' ≫ a = k') (hφ : φ ≫ s = k) (hφ' : φ' ≫ s' = k') (hm : r ≫ φ = φ' ≫ ρ)
-    (F : Modules.{u, u} B S hS X.obj X.property) (K : Subobject ((modulePullback B S hS s).obj F))
+    (F : Modules.{u, u} B S hS X.1 X.2) (K : Subobject ((modulePullback B S hS s).obj F))
     {K₁ : Subobject ((modulePullback B S hS b).obj ((modulePullback B S hS a).obj F))}
     {K₂ : Subobject ((modulePullback B S hS b').obj ((modulePullback B S hS a).obj F))}
     (h₁ : quotientTransport ((modulePullbackTriangle B S hS hk).app F) K₁ =
@@ -269,7 +265,7 @@ def finitePresentationQuotientsFunctorBaseChangeIso :
     (fun T ↦ (D.finitePresentationQuotientsCanonicalBaseChangeEquiv p T.unop).toIso)
     (fun {T T'} m ↦ by
       ext x
-      exact Subtype.ext (D.baseChangeSubobjectEquiv_quotientPullback p m.unop x.val))).symm
+      exact Subtype.ext (D.baseChangeSubobjectEquiv_quotientPullback p m.unop x.1))).symm
 
 /-! ### The change of base to a stage -/
 
@@ -290,7 +286,7 @@ theorem limitPreserving_finitePresentationQuotientsFunctor_of_stages
         { app := fun A => Over.homMk (c.π.app A.left) (c.w A.hom)
           naturality := fun A A' k => by
             apply Over.OverMorphism.ext
-            change 𝟙 c.pt ≫ c.π.app A'.left = c.π.app A.left ≫ E.map k.left
+            show 𝟙 c.pt ≫ c.π.app A'.left = c.π.app A.left ≫ E.map k.left
             rw [Category.id_comp, c.w k.left] } }
   let Φ : Over T₀ ⥤ SchemesOver (D.canonicalBaseChangedSituation T₀.hom).Y :=
     D.toHomSituation.overStageSection T₀
@@ -304,13 +300,13 @@ theorem limitPreserving_finitePresentationQuotientsFunctor_of_stages
     (Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft (Over.post E) (D.toHomSituation.overStageSectionIso T₀))
     (CostructuredArrow.isoMk (Iso.refl _) ?_) ?_ hcol
-  · change (schemeSpaceFunctor B S hS).map (𝟙 _) ≫ c.pt.hom =
+  · show (schemeSpaceFunctor B S hS).map (𝟙 _) ≫ c.pt.hom =
       (schemeSpaceFunctor B S hS).map (c.π.app i₀).left ≫ T₀.hom
     rw [CategoryTheory.Functor.map_id, Category.id_comp]
     exact (CostructuredArrow.w (c.π.app i₀)).symm
   · intro A
     refine CostructuredArrow.hom_ext _ _ ?_
-    change (c.π.app A.left).left ≫ 𝟙 _ = 𝟙 _ ≫ (c.π.app A.left).left
+    show (c.π.app A.left).left ≫ 𝟙 _ = 𝟙 _ ≫ (c.π.app A.left).left
     rw [Category.comp_id, Category.id_comp]
 
 end QuotientSituation

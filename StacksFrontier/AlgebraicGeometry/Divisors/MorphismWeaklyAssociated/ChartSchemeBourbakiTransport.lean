@@ -73,7 +73,7 @@ theorem isWeaklyAssociatedPoint_iff_of_iso {X : AlgebraicGeometry.Scheme.{u}}
     let g : (G : OXModule X.toRingedSpace) ⟶ (F : OXModule X.toRingedSpace) := e.inv
     have hf : Mono f := mono_of_mono_fac (show f ≫ g = 𝟙 _ from e.hom_inv_id)
     change IsWeaklyAssociatedPrime _ (OXModule.stalk F x) _ at hx
-    change IsWeaklyAssociatedPrime _ (OXModule.stalk G x) _
+    show IsWeaklyAssociatedPrime _ (OXModule.stalk G x) _
     exact Module.weaklyAssociatedPrimes_subset_of_injective
       (f := OXModule.stalkLinearMap F G f x)
       (@OXModule.stalkMapAdd_injective_of_mono _ F G f hf x) hx
@@ -92,44 +92,43 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 vertical morphism of chart schemes is the image under `|f|` of the point of `X` determined by `w`.
 -/
 theorem chartSchemeToPoints_chartDiagram (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (w : chartScheme d.U) :
-    chartSchemeToPoints B S hS Y.obj d.V ((BigFppfOver.toScheme B S hS).map d.g w) =
-      pointsMap B S hS X.obj f.hom (chartSchemeToPoints B S hS X.obj d.U w) := by
-  set p := (canonicalSiteFieldPoint B S hS ((SmallEtale.toOver B S hS X.obj).obj d.U)
-      w).class B S hS
-    (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj d.U))
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (w : chartScheme d.U) :
+    chartSchemeToPoints B S hS Y.1 d.V ((BigFppfOver.toScheme B S hS).map d.g w) =
+      pointsMap B S hS X.1 f.hom (chartSchemeToPoints B S hS X.1 d.U w) := by
+  set p := (canonicalSiteFieldPoint B S hS ((SmallEtale.toOver B S hS X.1).obj d.U) w).class B S hS
+    (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj d.U))
   have h := congrFun (pointsMap_comp B S hS
-    (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj d.U)) d.U.obj.hom f.hom) p
+    (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj d.U)) d.U.obj.hom f.hom) p
   rw [d.comm] at h
   rw [chartSchemeToPoints_eq_pointsMap, chartSchemeToPoints_eq_pointsMap,
     ← pointsMap_yoneda_map_class_canonicalSiteFieldPoint B S hS d.g w]
-  exact (congrFun (pointsMap_comp B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj d.U))
+  exact (congrFun (pointsMap_comp B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj d.U))
     (yoneda.map d.g) d.V.obj.hom) p).symm.trans h
 
 /-- The vertical morphism of chart schemes of a chart diagram. -/
 noncomputable abbrev chartDiagramSchemeMap (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) : chartScheme d.U ⟶ chartScheme d.V :=
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) : chartScheme d.U ⟶ chartScheme d.V :=
   (BigFppfOver.toScheme B S hS).map d.g
 
 /-- The restriction of an `𝒪_X`-module to the source chart of a chart diagram, read as a
 module on the chart scheme. -/
 noncomputable abbrev chartDiagramRestrictSource (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     (chartScheme d.U).Modules :=
-  restrictToChart B S hS X.property F d.U
+  restrictToChart B S hS X.2 F d.U
 
 /-- The restriction of an `𝒪_Y`-module to the target chart of a chart diagram, read as a
 module on the chart scheme. -/
 noncomputable abbrev chartDiagramRestrictTarget (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.obj Y.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    (G : Modules.{u, u} B S hS Y.1 Y.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     (chartScheme d.V).Modules :=
-  restrictToChart B S hS Y.property G d.V
+  restrictToChart B S hS Y.2 G d.V
 
 /-- The Zariski `𝒪_U`-module `𝓕|_U ⊗_{𝒪_U} q^*(𝓖|_V)` attached to a chart diagram `d` for
 `f : X ⟶ Y`, where `q` is the vertical morphism of chart schemes. -/
 noncomputable abbrev chartDiagramTensorPullback (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) : (chartScheme d.U).Modules :=
+    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) : (chartScheme d.U).Modules :=
   (((Stacks.SheafOfModules.Tensor.sheafTensor
     ⟨(((chartScheme d.U).toRingedSpace)).presheaf,
       (((chartScheme d.U).toRingedSpace)).IsSheaf⟩).obj
@@ -143,10 +142,10 @@ and the comparison `cmp` of `(𝓕 ⊗_{𝒪_X} f^*𝓖)|_U` with `𝓕|_U ⊗_{
 determined by `w` is weakly associated to `𝓕 ⊗_{𝒪_X} f^*𝓖` exactly when its image is weakly
 associated to `𝓖` and it lies in the relative weak assassin `WeakAss_{X/Y}(𝓕)` of Stacks 0CV0. -/
 theorem isWeaklyAssociatedPoint_tensor_modulePullback_iff_of_chartDiagram (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
     [(F ⊗ (modulePullback B S hS f).obj G).IsQuasicoherentOnSite] [G.IsQuasicoherentOnSite]
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (w : chartScheme d.U)
-    (cmp : restrictToChart B S hS X.property (F ⊗ (modulePullback B S hS f).obj G) d.U ≅
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (w : chartScheme d.U)
+    (cmp : restrictToChart B S hS X.2 (F ⊗ (modulePullback B S hS f).obj G) d.U ≅
       chartDiagramTensorPullback B S hS f F G d)
     (hchart : Stacks.Divisors.IsWeaklyAssociatedPoint
           (chartDiagramTensorPullback B S hS f F G d) w ↔
@@ -156,12 +155,12 @@ theorem isWeaklyAssociatedPoint_tensor_modulePullback_iff_of_chartDiagram (f : X
             (chartDiagramRestrictSource B S hS f F d)))
     (hrel : w ∈ Stacks.Divisors.relativeAssassin (chartDiagramSchemeMap B S hS f d)
           (chartDiagramRestrictSource B S hS f F d) ↔
-        IsRelativeWeaklyAssociatedPoint B S hS f F (chartSchemeToPoints B S hS X.obj d.U w)) :
+        IsRelativeWeaklyAssociatedPoint B S hS f F (chartSchemeToPoints B S hS X.1 d.U w)) :
     IsWeaklyAssociatedPoint B S hS X (F ⊗ (modulePullback B S hS f).obj G)
-        (chartSchemeToPoints B S hS X.obj d.U w) ↔
+        (chartSchemeToPoints B S hS X.1 d.U w) ↔
       (IsWeaklyAssociatedPoint B S hS Y G
-          (pointsMap B S hS X.obj f.hom (chartSchemeToPoints B S hS X.obj d.U w)) ∧
-        IsRelativeWeaklyAssociatedPoint B S hS f F (chartSchemeToPoints B S hS X.obj d.U w)) := by
+          (pointsMap B S hS X.1 f.hom (chartSchemeToPoints B S hS X.1 d.U w)) ∧
+        IsRelativeWeaklyAssociatedPoint B S hS f F (chartSchemeToPoints B S hS X.1 d.U w)) := by
   have hV := isWeaklyAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPoint B S hS Y G d.V
       (chartDiagramSchemeMap B S hS f d w)
   rw [chartSchemeToPoints_chartDiagram B S hS f d w] at hV

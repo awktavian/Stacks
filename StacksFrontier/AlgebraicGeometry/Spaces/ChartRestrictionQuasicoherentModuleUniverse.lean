@@ -66,12 +66,12 @@ the module sections independent of the universe of the schemes.
 
 This is `AlgebraicGeometry.Space.chartSmallEtaleRestriction` with that universe left free. -/
 noncomputable def chartSmallEtaleRestriction'
-    (M : SheafOfModules.{m} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.obj) :
-    Modules.{u, m} B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property :=
+    (M : SheafOfModules.{m} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.1) :
+    Modules.{u, m} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2 :=
   (@SheafOfModules.pushforward _ _ _ _
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
-    ((SmallEtale.topology B S hS X.obj).over U)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
+    ((SmallEtale.topology B S hS X.1).over U)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor
     (chartStructureRingSheaf B S hS X U)
     ((structureRingSheaf B S hS X).over U)
     (isContinuous_chartLocalization_chartSpace B S hS X U)
@@ -80,11 +80,11 @@ noncomputable def chartSmallEtaleRestriction'
 /-- **Quasi-coherence on the small étale site of an étale scheme chart gives quasi-coherence on
 the slice at that chart**, at a free module universe. -/
 theorem isQuasicoherentOnSite_over_of_chartSmallEtaleRestriction'
-    (M : SheafOfModules.{m} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.obj)
+    (M : SheafOfModules.{m} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.1)
     (h : (chartSmallEtaleRestriction' B S hS X M U).IsQuasicoherentOnSite) :
     (M.over U).IsQuasicoherentOnSite :=
   @Stacks.SheafOfModules.isQuasicoherentOnSite_of_reindex' _ _ _ _ _ _
-    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
     (isContinuous_chartLocalization_chartSpace B S hS X U)
     ((structureRingSheaf B S hS X).over U)
     (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X U) (M.over U) h

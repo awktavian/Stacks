@@ -88,7 +88,7 @@ def standardAffineChart {m : ℕ} (f : S) (hf : f ∈ 𝒮 m) (hm : 0 < m) :
 /-- The underlying open of `standardAffineChart 𝒮 f hf hm` is `D₊(f)`. -/
 @[simp]
 theorem standardAffineChart_coe {m : ℕ} (f : S) (hf : f ∈ 𝒮 m) (hm : 0 < m) :
-    (standardAffineChart 𝒮 f hf hm).val = AlgebraicGeometry.Proj.basicOpen 𝒮 f := rfl
+    (standardAffineChart 𝒮 f hf hm).1 = AlgebraicGeometry.Proj.basicOpen 𝒮 f := rfl
 
 /-- **Comparing two kernel ideal sheaves on the standard charts, at a graded ring.** For
 quasi-compact morphisms `p, q` to `Proj 𝒮` and homogeneous `f k` of positive degrees whose
@@ -153,7 +153,7 @@ numerator has such a multiple in `I`
 right-hand sides agree by hypothesis. -/
 theorem ker_eq_ker_projMap_quotientMk_of_cover
     (hgen : Algebra.adjoin (𝒮 0) ((𝒮 1 : Set S)) = ⊤)
-    {ι : Type*} [Finite ι] (g : ι → S) (hg : ∀ j, g j ∈ 𝒮 1)
+    {ι : Type*} [Fintype ι] (g : ι → S) (hg : ∀ j, g j ∈ 𝒮 1)
     (hcov : ⨆ j, Proj.basicOpen 𝒮 (g j) = ⊤)
     {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮) [IsClosedImmersion i]
     (I : HomogeneousIdeal 𝒮) (hI : I.toIdeal = idealOfClosedSubscheme 𝒮 i)

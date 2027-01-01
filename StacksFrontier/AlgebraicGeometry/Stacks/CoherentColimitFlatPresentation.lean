@@ -49,8 +49,7 @@ instance isClosedUnderIsomorphisms_coherentModules {A : AlgebraicSpaces B S hS}
     (G : GroupoidInAlgebraicSpaces B S hS A) :
     (Space.QuasicoherentModule.coherentModules B S hS G).IsClosedUnderIsomorphisms where
   of_iso e h :=
-    Space.isCoherent_of_iso B S hS G.objects.property ((Space.QuasicoherentModule.forget
-        G).mapIso e) h
+    Space.isCoherent_of_iso B S hS G.objects.2 ((Space.QuasicoherentModule.forget G).mapIso e) h
 
 /-- **A coherent module on the groupoid of a flat presentation comes from a coherent
 `𝒪_𝒳`-module** (the "vice versa" of Stacks 0GRC): the inverse of the equivalence
@@ -65,7 +64,7 @@ theorem coherentQuasicoherent_inverse_obj
       ((quasicoherentFlatPresentationEquivalence B S hS 𝒳 F hF f hlfp hflat hsurj).inverse.obj
         N) := by
   let E := quasicoherentFlatPresentationEquivalence B S hS 𝒳 F hF f hlfp hflat hsurj
-  change quasicoherentCoherentModules B S hS 𝒳 (E.inverse.obj N)
+  show quasicoherentCoherentModules B S hS 𝒳 (E.inverse.obj N)
   rw [← inverseImage_coherentModules_eq_quasicoherentCoherentModules B S hS 𝒳
     (flatPresentationGroupoid B S hS 𝒳 F hF f) h𝒳 f hlfp hflat hsurj E
     (fun ℱ => Classical.choice
@@ -87,9 +86,9 @@ theorem exists_colimitPresentation_mono_coherent_of_flatPresentation
     (hflat : AlgebraicStacks.IsFlat B S hS f) (hsurj : IsSurjective B S hS f)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (objects_noetherian :
-      Space.IsNoetherian B S hS hZ (flatPresentationGroupoid B S hS 𝒳 F hF f).objects.obj)
+      Space.IsNoetherian B S hS hZ (flatPresentationGroupoid B S hS 𝒳 F hF f).objects.1)
     (arrows_noetherian :
-      Space.IsNoetherian B S hS hZ (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.obj)
+      Space.IsNoetherian B S hS hZ (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.1)
     (source_flat : Space.IsFlat B S hS (flatPresentationGroupoid B S hS 𝒳 F hF f).source.hom)
     (source_quasiCompact :
       Space.IsQuasiCompact B S hS (flatPresentationGroupoid B S hS 𝒳 F hF f).source.hom)
@@ -108,7 +107,7 @@ theorem exists_colimitPresentation_mono_coherent_of_flatPresentation
   refine ⟨I, inferInstance, inferInstance, (pres.map E.inverse).ofIso (E.unitIso.app M).symm,
     fun i => ?_, fun i => ?_⟩
   · have := hmono i
-    change Mono ((E.inverse.map (pres.ι.app i) ≫
+    show Mono ((E.inverse.map (pres.ι.app i) ≫
       (E.inverse.constComp I (E.functor.obj M)).hom.app i) ≫ (E.unitIso.app M).symm.hom)
     infer_instance
   · exact coherentQuasicoherent_inverse_obj B S hS 𝒳 F hF f h𝒳 hlfp hflat hsurj _ (hcoh i)
@@ -122,9 +121,9 @@ theorem ind_coherentQuasicoherent_of_flatPresentation
     (hflat : AlgebraicStacks.IsFlat B S hS f) (hsurj : IsSurjective B S hS f)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (objects_noetherian :
-      Space.IsNoetherian B S hS hZ (flatPresentationGroupoid B S hS 𝒳 F hF f).objects.obj)
+      Space.IsNoetherian B S hS hZ (flatPresentationGroupoid B S hS 𝒳 F hF f).objects.1)
     (arrows_noetherian :
-      Space.IsNoetherian B S hS hZ (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.obj)
+      Space.IsNoetherian B S hS hZ (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.1)
     (source_flat : Space.IsFlat B S hS (flatPresentationGroupoid B S hS 𝒳 F hF f).source.hom)
     (source_quasiCompact :
       Space.IsQuasiCompact B S hS (flatPresentationGroupoid B S hS 𝒳 F hF f).source.hom)

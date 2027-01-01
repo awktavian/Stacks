@@ -10,8 +10,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Deformations.DerivedExiste
 
 Stacks 0DIQ, the derived Grothendieck existence theorem, is
 `AlgebraicGeometry.Space.DerivedExistenceSystem.exists_isPseudoCoherent_stageDerivedPullback_iso`
-(`StacksFrontier/AlgebraicGeometry/Spaces/Deformations/DerivedExistenceGrothendieck.lean`), stated
-for the systems of Situation 0DIK. The change of base of
+(`StacksFrontier/AlgebraicGeometry/Spaces/Deformations/DerivedExistenceGrothendieck.lean`), stated for
+the systems of Situation 0DIK. The change of base of
 `StacksFrontier/AlgebraicGeometry/Quot/ComplexesStackDerivedExistenceBridge.lean`
 (`ComplexesSituation.SpecLimitTower.exists_restriction_of_derivedExistence`,
 with the comparison over a smaller base
@@ -38,19 +38,14 @@ The Čech case of Stacks 0DLA is
 * [Stacks Project, Tag 0DLA](https://stacks.math.columbia.edu/tag/0DLA)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Deformation.Artin
 
 universe u z
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space.ComplexesSituation
 
@@ -73,12 +68,12 @@ theorem SpecLimitTower.exists_restriction_proved {S : Scheme.{u}} {hS : B.Contai
     {D : ComplexesSituation B S hS} {level : ℕ → SchemesOver D.Y}
     {transition : ∀ n, level n ⟶ level (n + 1)} (L : D.SpecLimitTower level transition)
     (K : ∀ n, derivedModules B S hS (D.space (level n)))
-    (hK : ∀ n, (smallEtaleRingedSite B S hS (D.space (level n)).obj
-      (D.space (level n)).property).IsPseudoCoherent (K n))
+    (hK : ∀ n, (smallEtaleRingedSite B S hS (D.space (level n)).1
+      (D.space (level n)).2).IsPseudoCoherent (K n))
     (φ : ∀ n, ((smallEtaleDerivedPullbackData B S hS).pull
       (D.relativeMap (transition n))).obj (K (n + 1)) ⟶ K n) (hφ : ∀ n, IsIso (φ n)) :
     ∃ (E : derivedModules B S hS (D.space L.T)),
-      (smallEtaleRingedSite B S hS (D.space L.T).obj (D.space L.T).property).IsPseudoCoherent E ∧
+      (smallEtaleRingedSite B S hS (D.space L.T).1 (D.space L.T).2).IsPseudoCoherent E ∧
       ∃ ψ : ∀ n, ((smallEtaleDerivedPullbackData B S hS).pull
         (D.relativeMap (L.toLimit n))).obj E ⟶ K n, (∀ n, IsIso (ψ n)) ∧
         ∀ n, Functor.fibreComp (D.compComparison (transition n) (L.toLimit (n + 1))) (φ n)

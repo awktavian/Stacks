@@ -171,7 +171,7 @@ space**: the covering families of an *affine* chart, indexed by a type of the un
 schemes, which are finite and all of whose members are affine charts. -/
 def affineChartCov (U : SmallEtale B S hS F) :
     Set { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ SmallEtale.topology B S hS F U } :=
-  {E | IsAffine (chartScheme U) ∧ Finite E.val.I₀ ∧ ∀ i, IsAffine (chartScheme (E.val.X i))}
+  {E | IsAffine (chartScheme U) ∧ Finite E.1.I₀ ∧ ∀ i, IsAffine (chartScheme (E.1.X i))}
 
 /-- **The third clause of the hypothesis `hCovObjects` of [Stacks, Tag 03F9].**  An iterated
 fibre product, in the small étale site, of affine charts over an affine chart is again an affine
@@ -207,12 +207,12 @@ theorem affineChartCov_covObjects {U : SmallEtale B S hS F}
     (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ SmallEtale.topology B S hS F U })
     (hE : E ∈ affineChartCov B S hS F U) :
     U ∈ SmallEtale.affineObjects B S hS F ∧
-      (∀ i, E.val.X i ∈ SmallEtale.affineObjects B S hS F) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
-            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := fun _ _ ↦ inferInstance
-          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ SmallEtale.affineObjects B S hS F :=
-  ⟨hE.1, hE.2.2, fun p i ↦ isAffine_chartScheme_piObj B S hS F hE.1 E.val hE.2.2 p i⟩
+      (∀ i, E.1.X i ∈ SmallEtale.affineObjects B S hS F) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
+            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := fun _ _ ↦ inferInstance
+          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ SmallEtale.affineObjects B S hS F :=
+  ⟨hE.1, hE.2.2, fun p i ↦ isAffine_chartScheme_piObj B S hS F hE.1 E.1 hE.2.2 p i⟩
 
 /-- **The hypothesis `hCovCofinal` of [Stacks, Tag 03F9]**, verbatim: the finite affine covering
 families are cofinal among the covering sieves of an affine chart.
@@ -224,7 +224,7 @@ theorem affineChartCov_cofinal (U : SmallEtale B S hS F)
     (hU : U ∈ SmallEtale.affineObjects B S hS F) (R : Sieve U)
     (hR : R ∈ SmallEtale.topology B S hS F U) :
     ∃ E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ SmallEtale.topology B S hS F U },
-      E ∈ affineChartCov B S hS F U ∧ E.val.sieve₀ ≤ R := by
+      E ∈ affineChartCov B S hS F U ∧ E.1.sieve₀ ≤ R := by
   obtain ⟨ι, hfin, V, f, hVaff, hle, hcov⟩ :=
     SmallEtale.exists_finite_affine_refinement B S hS F U hU R hR
   have hpre : Presieve.ofArrows (fun j : ULift.{u} ι ↦ V j.down) (fun j ↦ f j.down) =
@@ -240,10 +240,10 @@ theorem affineChartCov_cofinal (U : SmallEtale B S hS F)
     rw [Sieve.ofArrows, hpre]
   refine ⟨⟨{ I₀ := ULift.{u} ι, X := fun j ↦ V j.down, f := fun j ↦ f j.down }, ?_⟩,
     ⟨hU, inferInstance, fun j ↦ hVaff j.down⟩, ?_⟩
-  · change Sieve.generate (Presieve.ofArrows _ _) ∈ _
+  · show Sieve.generate (Presieve.ofArrows _ _) ∈ _
     rw [hsieve]
     exact hcov
-  · change Sieve.generate (Presieve.ofArrows _ _) ≤ R
+  · show Sieve.generate (Presieve.ofArrows _ _) ≤ R
     rw [hsieve]
     exact hle
 
@@ -261,9 +261,9 @@ theorem isZero_sheafH'_of_isZero_cechCohomology
     (hCech : ∀ {V : SmallEtale B S hS F}
       (E : { E : PreZeroHypercover.{u} V // E.sieve₀ ∈ SmallEtale.topology B S hS F V })
       (_ : E ∈ affineChartCov B S hS F V) (q : ℕ), 0 < q →
-      letI : ∀ (r : ℕ) (i : Fin (r + 1) → E.val.I₀),
-        HasProduct (fun a ↦ Over.mk (E.val.f (i a))) := fun _ _ ↦ inferInstance
-      IsZero (Stacks.CechSite.cechCohomology E.val G.obj q))
+      letI : ∀ (r : ℕ) (i : Fin (r + 1) → E.1.I₀),
+        HasProduct (fun a ↦ Over.mk (E.1.f (i a))) := fun _ _ ↦ inferInstance
+      IsZero (Stacks.CechSite.cechCohomology E.1 G.obj q))
     (U : SmallEtale B S hS F) (hU : IsAffine (chartScheme U)) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H'.{u + 1} G p U) :=
   Stacks.CechSite.sheafCohomology_isZero_of_cechCohomology_isZero_of_enoughInjectives.{u + 1, u, u}
@@ -303,10 +303,10 @@ theorem isZero_sheafH'_of_isQuasicoherentOnSite (K : Modules.{u, u} B S hS F hF)
       (ringSheaf (smallEtaleRingedSite B S hS F hF).O)).obj K)
     (fun {V} E hE q hq ↦
       have : IsAffine (chartScheme V) := hE.1
-      have : ∀ (r : ℕ) (i : Fin (r + 1) → E.val.I₀),
-          HasProduct (fun a ↦ Over.mk (E.val.f (i a))) := fun _ _ ↦ inferInstance
-      isZero_cechCohomology_of_isQuasicoherentOnSite K hK V E.val hE.2.1
-        (fun i ↦ hE.2.2 i) E.property q hq)
+      have : ∀ (r : ℕ) (i : Fin (r + 1) → E.1.I₀),
+          HasProduct (fun a ↦ Over.mk (E.1.f (i a))) := fun _ _ ↦ inferInstance
+      isZero_cechCohomology_of_isQuasicoherentOnSite K hK V E.1 hE.2.1
+        (fun i ↦ hE.2.2 i) E.2 q hq)
     U hU p hp
 
 end AlgebraicGeometry.Space

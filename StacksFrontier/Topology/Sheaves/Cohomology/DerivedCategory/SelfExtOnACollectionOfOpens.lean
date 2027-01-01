@@ -360,7 +360,7 @@ images *are* a basis of `Z`. -/
 theorem exists_coarsening_opens {T : TopCat.{u}} (ℬ : Set (Opens T)) (hcover : sSup ℬ = ⊤)
     (hinter : ∀ U ∈ ℬ, ∀ V ∈ ℬ, U ⊓ V = sSup {W | W ∈ ℬ ∧ W ≤ U ⊓ V}) :
     ∃ (Z : TopCat.{u}) (f : T ⟶ Z) (g : ℬ → Opens Z),
-      (∀ W : ℬ, (Opens.map f).obj (g W) = W.val) ∧ Opens.IsBasis (Set.range g) := by
+      (∀ W : ℬ, (Opens.map f).obj (g W) = W.1) ∧ Opens.IsBasis (Set.range g) := by
   classical
   set B : Set (Set T) := (fun U : Opens T => (U : Set T)) '' ℬ with hBdef
   have hB_open : ∀ s ∈ B, IsOpen s := by
@@ -381,15 +381,14 @@ theorem exists_coarsening_opens {T : TopCat.{u}} (ℬ : Set (Opens T)) (hcover :
     create_map_from_subcollection B hB_open hB_cover hB_inter
   let _ : TopologicalSpace Z := τ
   refine ⟨TopCat.of Z, TopCat.ofHom ⟨c, hcc⟩,
-    fun W => ⟨c '' (W.val : Set T), hcopen _ ⟨W.val, W.property, rfl⟩⟩,
-    fun W => Opens.ext (hcpre _ ⟨W.val, W.property, rfl⟩), ?_⟩
+    fun W => ⟨c '' (W.1 : Set T), hcopen _ ⟨W.1, W.2, rfl⟩⟩,
+    fun W => Opens.ext (hcpre _ ⟨W.1, W.2, rfl⟩), ?_⟩
   have hcoe : (fun U : Opens (TopCat.of Z) => (U : Set Z)) ''
-      Set.range
-        (fun W : ℬ => (⟨c '' (W.val : Set T), hcopen _ ⟨W.val, W.property, rfl⟩⟩ : Opens _)) =
+      Set.range (fun W : ℬ => (⟨c '' (W.1 : Set T), hcopen _ ⟨W.1, W.2, rfl⟩⟩ : Opens _)) =
       (fun s => c '' s) '' B := by
     refine Set.ext fun s => ⟨?_, ?_⟩
     · rintro ⟨-, ⟨W, rfl⟩, rfl⟩
-      exact ⟨(W.val : Set T), ⟨W.val, W.property, rfl⟩, rfl⟩
+      exact ⟨(W.1 : Set T), ⟨W.1, W.2, rfl⟩, rfl⟩
     · rintro ⟨-, ⟨U, hU, rfl⟩, rfl⟩
       exact ⟨_, ⟨⟨U, hU⟩, rfl⟩, rfl⟩
   rwa [Opens.IsBasis, hcoe]
@@ -403,11 +402,11 @@ This is what relativizes an argument run through the coarsening of [Stacks, Tag 
 whole space to an arbitrary open: a statement proved for every open of the coarse space is thereby
 available at every open of the source that `ℬ` covers, with no second coarsening. -/
 theorem exists_preimage_eq_of_sSup_covered {T Z : TopCat.{u}} (f : T ⟶ Z) (ℬ : Set (Opens T))
-    (g : ℬ → Opens Z) (himage : ∀ W : ℬ, (Opens.map f).obj (g W) = W.val)
+    (g : ℬ → Opens Z) (himage : ∀ W : ℬ, (Opens.map f).obj (g W) = W.1)
     (O : Opens T) (hO : O = sSup {W | W ∈ ℬ ∧ W ≤ O}) :
     ∃ V : Opens Z, (Opens.map f).obj V = O := by
   classical
-  refine ⟨sSup {V | ∃ W : ℬ, W.val ≤ O ∧ g W = V},
+  refine ⟨sSup {V | ∃ W : ℬ, W.1 ≤ O ∧ g W = V},
     Opens.ext (Set.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩)⟩
   · obtain ⟨V, ⟨W, hWO, rfl⟩, hxV⟩ := Opens.mem_sSup.mp hx
     have : x ∈ ((Opens.map f).obj (g W) : Set T) := hxV
@@ -416,7 +415,7 @@ theorem exists_preimage_eq_of_sSup_covered {T Z : TopCat.{u}} (f : T ⟶ Z) (ℬ
   · rw [hO] at hx
     obtain ⟨W, hW, hxW⟩ := Opens.mem_sSup.mp hx
     refine Opens.mem_sSup.mpr ⟨g ⟨W, hW.1⟩, ⟨⟨W, hW.1⟩, hW.2, rfl⟩, ?_⟩
-    change x ∈ ((Opens.map f).obj (g ⟨W, hW.1⟩) : Set T)
+    show x ∈ ((Opens.map f).obj (g ⟨W, hW.1⟩) : Set T)
     rwa [himage ⟨W, hW.1⟩]
 
 end Coarsening
@@ -432,8 +431,8 @@ space on the target. -/
 abbrev pushforwardRingedSpace {X : RingedSpace.{u, u}} {T : TopCat.{u}} (g : X.carrier ⟶ T) :
     RingedSpace.{u, u} where
   carrier := T
-  presheaf := ((TopCat.Sheaf.pushforward CommRingCat.{u} g).obj X.sheaf).obj
-  IsSheaf := ((TopCat.Sheaf.pushforward CommRingCat.{u} g).obj X.sheaf).property
+  presheaf := ((TopCat.Sheaf.pushforward CommRingCat.{u} g).obj X.sheaf).1
+  IsSheaf := ((TopCat.Sheaf.pushforward CommRingCat.{u} g).obj X.sheaf).2
 
 /-- A continuous map, as a morphism of ringed spaces into the pushforward of the source along
 it; the map of structure sheaves is the identity. -/
@@ -456,7 +455,7 @@ theorem exists_coarsening {X : RingedSpace.{u, u}} (ℬ : Set (Opens X.carrier))
     (hcover : sSup ℬ = ⊤)
     (hinter : ∀ U ∈ ℬ, ∀ V ∈ ℬ, U ⊓ V = sSup {W | W ∈ ℬ ∧ W ≤ U ⊓ V}) :
     ∃ (T : TopCat.{u}) (base : X.carrier ⟶ T) (imageOpen : ℬ → Opens T),
-      (∀ W : ℬ, (opensMap (pushforwardRingedMap base)).obj (imageOpen W) = W.val) ∧
+      (∀ W : ℬ, (opensMap (pushforwardRingedMap base)).obj (imageOpen W) = W.1) ∧
         Opens.IsBasis (Set.range imageOpen) :=
   exists_coarsening_opens ℬ hcover hinter
 
@@ -464,7 +463,7 @@ theorem exists_coarsening {X : RingedSpace.{u, u}} (ℬ : Set (Opens X.carrier))
 their restrictions along the coarsening to the images of the members. -/
 private theorem subsingleton_shiftedHom_preimageRestrict_imageOpen {X : RingedSpace.{u, u}}
     {ℬ : Set (Opens X.carrier)} {T : TopCat.{u}} (base : X.carrier ⟶ T) (imageOpen : ℬ → Opens T)
-    (himage : ∀ W : ℬ, (opensMap (pushforwardRingedMap base)).obj (imageOpen W) = W.val)
+    (himage : ∀ W : ℬ, (opensMap (pushforwardRingedMap base)).obj (imageOpen W) = W.1)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
     (hExt : ∀ U ∈ ℬ, ∀ i : ℤ, i < 0 → Subsingleton (ShiftedHom
       ((SheafOfModules.overFunctor.{u} (structureSheafRing X) U).mapDerivedCategory.obj K)
@@ -473,7 +472,7 @@ private theorem subsingleton_shiftedHom_preimageRestrict_imageOpen {X : RingedSp
       (ShiftedHom ((preimageRestrict (pushforwardRingedMap base) V).obj K)
         ((preimageRestrict (pushforwardRingedMap base) V).obj L) j) := by
   rintro - ⟨U, rfl⟩ j hj
-  have h := hExt U.val U.property j hj
+  have h := hExt U.1 U.2 j hj
   rwa [← himage U] at h
 
 /-- **Stacks 0D68, the vanishing of negative self-Ext.** Let `(X, 𝒪_X)` be a ringed space and

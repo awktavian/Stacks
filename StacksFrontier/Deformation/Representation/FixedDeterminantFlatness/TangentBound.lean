@@ -193,21 +193,21 @@ lemma isCocycle₁_apply_one {z : π → AD} (hz : IsCocycle₁ z) : z 1 = 0 := 
 
 /-- **The first order deformation `(1 + ε z) ρ₀` of a `1`-cocycle `z : π → ad⁰`.** -/
 def dualRep (z : lcCocycles₁ (ZMod ℓ) π AD) : π →ₜ* Matrix.GeneralLinearGroup (Fin n) D where
-  toFun g := dunit (ρ₀ g) ((ρ₀ g)⁻¹ : Matrix.GeneralLinearGroup _ _) ((z.val g).val * ρ₀ g)
+  toFun g := dunit (ρ₀ g) ((ρ₀ g)⁻¹ : Matrix.GeneralLinearGroup _ _) ((z.1 g).val * ρ₀ g)
     (Units.mul_inv _)
   map_one' := by
     refine Units.ext ?_
-    rw [coe_dunit, isCocycle₁_apply_one z.property.2, map_one, AdZero.val_zero, Matrix.zero_mul]
+    rw [coe_dunit, isCocycle₁_apply_one z.2.2, map_one, AdZero.val_zero, Matrix.zero_mul]
     exact dmat_one
   map_mul' g h := by
     refine Units.ext ?_
     rw [Units.val_mul, coe_dunit, coe_dunit, coe_dunit, dmat_mul]
     have e1 : ((ρ₀ (g * h) : Matrix.GeneralLinearGroup _ _) : Matrix (Fin n) (Fin n) (ZMod ℓ)) =
         ρ₀ g * ρ₀ h := by rw [map_mul, Units.val_mul]
-    have e2 : (z.val (g * h)).val = (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ)) * (z.val h).val *
+    have e2 : (z.1 (g * h)).val = (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ)) * (z.1 h).val *
         (((ρ₀ g)⁻¹ : Matrix.GeneralLinearGroup _ _) : Matrix (Fin n) (Fin n) (ZMod ℓ)) +
-        (z.val g).val := by
-      rw [z.property.2 g h]
+        (z.1 g).val := by
+      rw [z.2.2 g h]
       rfl
     have hinv : (((ρ₀ g)⁻¹ : Matrix.GeneralLinearGroup _ _) : Matrix (Fin n) (Fin n) (ZMod ℓ)) *
         (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ)) = 1 :=
@@ -219,7 +219,7 @@ def dualRep (z : lcCocycles₁ (ZMod ℓ) π AD) : π →ₜ* Matrix.GeneralLine
       Matrix (Fin n) (Fin n) (ZMod ℓ)), hinv, Matrix.one_mul]
   continuous_toFun := by
     refine IsLocallyConstant.continuous ?_
-    exact (z.property.1.comp₂ isLocallyConstant_ρ₀ Prod.mk).comp
+    exact (z.2.1.comp₂ isLocallyConstant_ρ₀ Prod.mk).comp
       (fun p : AD × Matrix.GeneralLinearGroup (Fin n) (ZMod ℓ) =>
       dunit (p.2 : Matrix (Fin n) (Fin n) (ZMod ℓ)) ((p.2⁻¹ : Matrix.GeneralLinearGroup _ _) :
         Matrix (Fin n) (Fin n) (ZMod ℓ))
@@ -230,7 +230,7 @@ omit [IsTopologicalGroup π] in
 /-- The matrix `dualRep z g` is `ρ₀(g) + ε z(g) ρ₀(g)`. -/
 @[simp] lemma coe_dualRep (z : lcCocycles₁ (ZMod ℓ) π AD) (g : π) :
     ((dualRep z g : Matrix.GeneralLinearGroup (Fin n) D) : Matrix (Fin n) (Fin n) D) =
-      dmat (ρ₀ g) ((z.val g).val * (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ))) := rfl
+      dmat (ρ₀ g) ((z.1 g).val * (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ))) := rfl
 
 /-- The reduction of the dual numbers to `𝐅_ℓ`. -/
 abbrev dualReduce : D →+* ZMod ℓ := (TrivSqZeroExt.fstHom (ZMod ℓ) (ZMod ℓ) (ZMod ℓ)).toRingHom
@@ -253,13 +253,13 @@ lemma det_dualRep (h : IsUniversalFixedDeterminantDeformation ℓ n π ρ₀ δ 
   refine Units.ext ?_
   rw [Matrix.GeneralLinearGroup.val_det_apply, coe_dualRep,
     det_dmat (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ))
-      ((z.val g).val * (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ)))
+      ((z.1 g).val * (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ)))
       (((ρ₀ g)⁻¹ : Matrix.GeneralLinearGroup _ _) : Matrix (Fin n) (Fin n) (ZMod ℓ))
       (Units.mul_inv _)
       (by rw [Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one, AdZero.trace_val])]
   have := congrArg Units.val (h.delta_reduce g)
   rw [Matrix.GeneralLinearGroup.val_det_apply] at this
-  rw [Units.coe_map, MonoidHom.coe_ofClass, ← this]
+  rw [Units.coe_map, MonoidHom.coe_coe, ← this]
   rfl
 
 /-- If `a + ε b = a' + ε b'`, then `a = a'` and `b = b'`. -/
@@ -315,7 +315,7 @@ lemma algHom_ext_of_le (h : IsUniversalFixedDeterminantDeformation ℓ n π ρ�
     rw [TrivSqZeroExt.fst_sub, fst_comp_eq h, fst_comp_eq h, sub_self]
   have hℓ : ∀ φ : R →ₐ[ℤ_[ℓ]] D, φ (algebraMap ℤ_[ℓ] R ℓ) = 0 := fun φ => by
     rw [AlgHom.commutes]
-    change TrivSqZeroExt.inl (PadicInt.toZMod (ℓ : ℤ_[ℓ])) = 0
+    show TrivSqZeroExt.inl (PadicInt.toZMod (ℓ : ℤ_[ℓ])) = 0
     simp
   have hsq : ∀ φ : R →ₐ[ℤ_[ℓ]] D, ∀ a ∈ maximalIdeal R ^ 2, φ a = 0 := by
     intro φ a ha
@@ -357,8 +357,8 @@ private lemma dualRep_conj_dmat {z z' : lcCocycles₁ (ZMod ℓ) π AD}
     (hPeq : (P : Matrix (Fin n) (Fin n) D) = dmat p q) (g : π) :
     (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ)) * p = p * ρ₀ g ∧
       (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ)) * q +
-        (z'.val g).val * (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ)) * p =
-      p * ((z.val g).val * (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ))) +
+        (z'.1 g).val * (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ)) * p =
+      p * ((z.1 g).val * (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ))) +
         q * (ρ₀ g : Matrix (Fin n) (Fin n) (ZMod ℓ)) := by
   have h₁ : dualRep z' g * P = P * dualRep z g := by
     rw [hP g, mul_assoc, inv_mul_cancel, mul_one]
@@ -372,7 +372,7 @@ omit [IsTopologicalGroup π] in
 lemma exists_dZero_eq_of_isConjugate (hirr : IsAbsolutelyIrreducible fun g => ρ₀ g)
     (hn : ¬ ℓ ∣ n) (z z' : lcCocycles₁ (ZMod ℓ) π AD)
     (hc : IsConjugate (fun g => dualRep z g) (fun g => dualRep z' g)) :
-    ∃ m : AD, dZero m = z.val - z'.val := by
+    ∃ m : AD, dZero m = z.1 - z'.1 := by
   classical
   obtain ⟨P, hP⟩ := hc
   set fstM : Matrix (Fin n) (Fin n) D →+* Matrix (Fin n) (Fin n) (ZMod ℓ) :=
@@ -401,7 +401,7 @@ lemma exists_dZero_eq_of_isConjugate (hirr : IsAbsolutelyIrreducible fun g => ρ
       ext1
       rw [← Matrix.one_mul X.val, h01, Matrix.zero_mul, AdZero.val_zero]
     exact ⟨0, funext fun g => by
-      rw [Pi.sub_apply, hsub (z.val g), hsub (z'.val g), sub_zero, dZero_apply, smul_zero,
+      rw [Pi.sub_apply, hsub (z.1 g), hsub (z'.1 g), sub_zero, dZero_apply, smul_zero,
         sub_zero]⟩
   set t : ZMod ℓ := q.trace / n
   have hq0 : (q - t • (1 : Matrix (Fin n) (Fin n) (ZMod ℓ))).trace = 0 := by
@@ -417,7 +417,7 @@ lemma exists_dZero_eq_of_isConjugate (hirr : IsAbsolutelyIrreducible fun g => ρ
   have hAAi : A * Ai = 1 := Units.mul_inv _
   rw [hpc] at h2
   simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul] at h2
-  change A * (c⁻¹ • (q - t • 1)) * Ai - c⁻¹ • (q - t • 1) = ((z.val g).val - (z'.val g).val)
+  show A * (c⁻¹ • (q - t • 1)) * Ai - c⁻¹ • (q - t • 1) = ((z.1 g).val - (z'.1 g).val)
   exact conj_sub_eq_of_mul_add_smul hAAi hc0 h2
 
 omit [IsTopologicalGroup π] in
@@ -441,14 +441,14 @@ theorem finiteDimensional_lcH1_and_finrank_le
     h.exists_of_small D rfl hcD dualReduce hred continuous_of_discreteTopology
       (fun a => rfl) (dualRep z) (dualRep_isConjugate z) (det_dualRep h z)
   let Φ : lcCocycles₁ (ZMod ℓ) π AD → Fin d → ZMod ℓ := fun z i => (ψ z (y i)).snd
-  have key : ∀ z z', Φ z = Φ z' → ∃ m : AD, dZero m = z.val - z'.val := by
+  have key : ∀ z z', Φ z = Φ z' → ∃ m : AD, dZero m = z.1 - z'.1 := by
     intro z z' hΦ
     have hψeq : ψ z = ψ z' := algHom_ext_of_le h y hym hy _ _ fun i =>
       TrivSqZeroExt.ext (by rw [fst_comp_eq h, fst_comp_eq h]) (congrFun hΦ i)
     obtain ⟨P, hP⟩ := hψ z
     obtain ⟨Q, hQ⟩ := hψ z'
     refine exists_dZero_eq_of_isConjugate hirr hn z z' ⟨Q * P⁻¹, fun g => ?_⟩
-    change dualRep z' g = Q * P⁻¹ * dualRep z g * (Q * P⁻¹)⁻¹
+    show dualRep z' g = Q * P⁻¹ * dualRep z g * (Q * P⁻¹)⁻¹
     rw [show dualRep z' g = _ from hQ g, show dualRep z g = _ from hP g, hψeq]
     group
   let out := Function.surjInv (LcH1.mk_surjective (ZMod ℓ) (K := π) (M := AD))

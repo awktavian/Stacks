@@ -38,6 +38,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
 /-- **`ε^*` of an endomorphism `t` of `𝒪_T`, read on `𝒪` through

@@ -104,16 +104,16 @@ end Stalk
 `x`, then the two components have the same multiplicity. -/
 theorem componentMultiplicity_eq_of_idealStalk_eq {X : Scheme.{u}} {I J : X.IdealSheafData}
     {x : X} (ξ : genericPoints I.subscheme) (η : genericPoints J.subscheme)
-    (hξ : I.subschemeι.base ξ.val = x) (hη : J.subschemeι.base η.val = x)
+    (hξ : I.subschemeι.base ξ.1 = x) (hη : J.subschemeι.base η.1 = x)
     (h : IdealSheafData.stalk I x = IdealSheafData.stalk J x) :
     componentMultiplicity I.subschemeι ξ = componentMultiplicity J.subschemeι η := by
   have hlen : ∀ {K : X.IdealSheafData} (ζ : genericPoints K.subscheme),
       componentMultiplicity K.subschemeι ζ =
-      ((Module.length (X.presheaf.stalk (K.subschemeι.base ζ.val))
-        (X.presheaf.stalk (K.subschemeι.base ζ.val) ⧸
-          IdealSheafData.stalk K (K.subschemeι.base ζ.val))).toNat : ℤ) := fun {K} ζ ↦ by
+      ((Module.length (X.presheaf.stalk (K.subschemeι.base ζ.1))
+        (X.presheaf.stalk (K.subschemeι.base ζ.1) ⧸
+          IdealSheafData.stalk K (K.subschemeι.base ζ.1))).toNat : ℤ) := fun {K} ζ ↦ by
     rw [componentMultiplicity_eq_length_stalk,
-      ← Stacks.Blowup.Colength.length_idealStalk_quotient_eq_subschemeStalk K ζ.val]
+      ← Stacks.Blowup.Colength.length_idealStalk_quotient_eq_subschemeStalk K ζ.1]
   rw [hlen ξ, hlen η, hξ, hη, h]
 
 /-! ### Generic points of a closed subscheme, read in the ambient scheme -/
@@ -121,32 +121,22 @@ theorem componentMultiplicity_eq_of_idealStalk_eq {X : Scheme.{u}} {I J : X.Idea
 /-- A point of `X` is the image of a generic point of the closed subscheme cut out by `I` exactly
 when it lies in the support of `I` and has no proper generalisation there. -/
 theorem exists_genericPoints_subschemeι_eq_iff {X : Scheme.{u}} (I : X.IdealSheafData) (x : X) :
-    (∃ ξ : genericPoints I.subscheme, I.subschemeι.base ξ.val = x) ↔
+    (∃ ξ : genericPoints I.subscheme, I.subschemeι.base ξ.1 = x) ↔
       x ∈ (I.support : Set X) ∧
         ∀ y : X, y ∈ (I.support : Set X) → x ∈ closure ({y} : Set X) → y = x := by
-  have hgen : ∀ y : I.subscheme,
-      y ∈ genericPoints I.subscheme ↔ ∀ y' : I.subscheme, y' ⤳ y → y' = y :=
-    fun y ↦ ⟨fun hy y' hy'y ↦ (hy'y.antisymm (specializes_iff_closure_subset.mpr
-      ((genericPoints.component ⟨y, hy⟩).property.2 isIrreducible_singleton.closure
-        hy'y.closure_subset))).eq, fun h ↦ by
-      let Z : irreducibleComponents I.subscheme :=
-        ⟨irreducibleComponent y, irreducibleComponent_mem_irreducibleComponents y⟩
-      let ξ := genericPoints.ofComponent Z
-      exact h ξ.val ((genericPoints.isGenericPoint_ofComponent Z).specializes
-        mem_irreducibleComponent) ▸ ξ.property⟩
   have hrange : Set.range I.subschemeι.base = (I.support : Set X) := I.range_subschemeι
   have hind : Topology.IsInducing I.subschemeι.base :=
     I.subschemeι.isClosedEmbedding.isEmbedding.isInducing
   constructor
   · rintro ⟨ξ, hξ⟩
-    refine ⟨by rw [← hrange]; exact ⟨ξ.val, hξ⟩, fun y hy hxy ↦ ?_⟩
+    refine ⟨by rw [← hrange]; exact ⟨ξ.1, hξ⟩, fun y hy hxy ↦ ?_⟩
     rw [← hrange] at hy
     obtain ⟨ζ, hζ⟩ := hy
-    have hspec : I.subschemeι.base ζ ⤳ I.subschemeι.base ξ.val := by
+    have hspec : I.subschemeι.base ζ ⤳ I.subschemeι.base ξ.1 := by
       rw [hζ, hξ]
       exact specializes_iff_mem_closure.mpr hxy
-    have hzeta : ζ = ξ.val :=
-      (hgen ξ.val).mp ξ.property ζ
+    have hzeta : ζ = ξ.1 :=
+      (mem_genericPoints_iff_no_strict_generalization ξ.1).mp ξ.2 ζ
         (hind.specializes_iff.mp hspec)
     rw [← hζ, hzeta, hξ]
   · rintro ⟨hxI, hmax⟩
@@ -164,8 +154,8 @@ theorem exists_genericPoints_subschemeι_eq_iff {X : Scheme.{u}} (I : X.IdealShe
 the image of a generic point of the closed subscheme cut out by `I`. -/
 theorem exists_genericPoints_inf_iff_of_notMem_support {X : Scheme.{u}} (I J : X.IdealSheafData)
     {x : X} (hx : x ∉ (J.support : Set X)) :
-    (∃ ξ : genericPoints (I ⊓ J).subscheme, (I ⊓ J).subschemeι.base ξ.val = x) ↔
-      ∃ ξ : genericPoints I.subscheme, I.subschemeι.base ξ.val = x := by
+    (∃ ξ : genericPoints (I ⊓ J).subscheme, (I ⊓ J).subschemeι.base ξ.1 = x) ↔
+      ∃ ξ : genericPoints I.subscheme, I.subschemeι.base ξ.1 = x := by
   have hsupp : ((I ⊓ J).support : Set X) = (I.support : Set X) ∪ (J.support : Set X) := by
     rw [Stacks.IdealSheafData.support_inf]; rfl
   rw [exists_genericPoints_subschemeι_eq_iff, exists_genericPoints_subschemeι_eq_iff, hsupp]
@@ -189,10 +179,10 @@ variable (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFini
 coefficient of the cycle of the closed subscheme cut out by `I`. -/
 theorem cycleAssociatedToClosedSubscheme_inf_apply_of_notMem_support (I J : X.IdealSheafData)
     (k : ℤ) {x : X} (hx : x ∉ (J.support : Set X)) :
-    (cycleAssociatedToClosedSubscheme C f (I ⊓ J).subschemeι k).val x =
-      (cycleAssociatedToClosedSubscheme C f I.subschemeι k).val x := by
+    (cycleAssociatedToClosedSubscheme C f (I ⊓ J).subschemeι k).1 x =
+      (cycleAssociatedToClosedSubscheme C f I.subschemeι k).1 x := by
   by_cases hdim : relativeDimension C.dimensionFunction f x = k
-  · by_cases hex : ∃ ξ : genericPoints I.subscheme, I.subschemeι.base ξ.val = x
+  · by_cases hex : ∃ ξ : genericPoints I.subscheme, I.subschemeι.base ξ.1 = x
     · obtain ⟨η, hη⟩ := hex
       obtain ⟨ξ, hξ⟩ := (exists_genericPoints_inf_iff_of_notMem_support I J hx).mpr ⟨η, hη⟩
       have hl := cycleAssociatedToClosedSubscheme_apply C f (I ⊓ J).subschemeι k ξ
@@ -205,7 +195,7 @@ theorem cycleAssociatedToClosedSubscheme_inf_apply_of_notMem_support (I J : X.Id
       exact componentMultiplicity_eq_of_idealStalk_eq ξ η hξ hη
         (idealStalk_inf_eq_of_notMem_support I J hx)
     · have hl : ¬ ∃ ξ : genericPoints (I ⊓ J).subscheme,
-          (I ⊓ J).subschemeι.base ξ.val = x := fun h ↦
+          (I ⊓ J).subschemeι.base ξ.1 = x := fun h ↦
         hex ((exists_genericPoints_inf_iff_of_notMem_support I J hx).mp h)
       rw [cycleAssociatedToClosedSubscheme_apply_eq_zero C f (I ⊓ J).subschemeι k x
           (fun ⟨ξ, hξ, _⟩ ↦ hl ⟨ξ, hξ⟩),
@@ -220,8 +210,8 @@ theorem cycleAssociatedToClosedSubscheme_inf_apply_of_notMem_support (I J : X.Id
 coefficient of the cycle of the closed subscheme cut out by `J`. -/
 theorem cycleAssociatedToClosedSubscheme_inf_apply_of_notMem_support' (I J : X.IdealSheafData)
     (k : ℤ) {x : X} (hx : x ∉ (I.support : Set X)) :
-    (cycleAssociatedToClosedSubscheme C f (I ⊓ J).subschemeι k).val x =
-      (cycleAssociatedToClosedSubscheme C f J.subschemeι k).val x := by
+    (cycleAssociatedToClosedSubscheme C f (I ⊓ J).subschemeι k).1 x =
+      (cycleAssociatedToClosedSubscheme C f J.subschemeι k).1 x := by
   rw [inf_comm]
   exact cycleAssociatedToClosedSubscheme_inf_apply_of_notMem_support C f J I k hx
 
@@ -237,9 +227,9 @@ theorem cycleAssociatedToClosedSubscheme_inf (I J : X.IdealSheafData) (k : ℤ)
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro x
-  change (cycleAssociatedToClosedSubscheme C f (I ⊓ J).subschemeι k).val x =
-    (cycleAssociatedToClosedSubscheme C f I.subschemeι k).val x +
-      (cycleAssociatedToClosedSubscheme C f J.subschemeι k).val x
+  show (cycleAssociatedToClosedSubscheme C f (I ⊓ J).subschemeι k).1 x =
+    (cycleAssociatedToClosedSubscheme C f I.subschemeι k).1 x +
+      (cycleAssociatedToClosedSubscheme C f J.subschemeι k).1 x
   by_cases hdim : relativeDimension C.dimensionFunction f x = k
   · have hnot : x ∉ (I.support : Set X) ∨ x ∉ (J.support : Set X) := by
       by_contra! hcon

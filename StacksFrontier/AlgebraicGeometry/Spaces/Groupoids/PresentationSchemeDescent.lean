@@ -112,7 +112,7 @@ private theorem map_comp_eq_map_comp_of_readings {E C C' : Type*} [Category E] [
   rw [ρ.map_comp, ρ.map_comp, e1, e2, hA, hx]
   simp only [Functor.mapIso_hom, Functor.map_comp, Category.assoc, Iso.hom_inv_id_assoc,
     ← n3]
-  rw [Iso.inv_hom_id_map_assoc]
+  rw [Iso.map_inv_hom_id_assoc]
 
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
@@ -166,7 +166,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 modules on `U` and transition morphisms `α : a^*ℱ ⟶ b^*ℱ`, `β : a^*𝒢 ⟶ b^*𝒢` along two morphisms
 `a, b : V ⟶ U`, the square `α ≫ b^*f = a^*f ≫ β`. -/
 def TransitionCommutes {U V : AlgebraicSpaces B S hS} {a b : V ⟶ U}
-    {F G : Modules.{u, u} B S hS U.obj U.property}
+    {F G : Modules.{u, u} B S hS U.1 U.2}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
     (β : (modulePullback B S hS a).obj G ⟶ (modulePullback B S hS b).obj G) (f : F ⟶ G) :
     Prop :=
@@ -212,14 +212,14 @@ def schemeTransitionReindex {V : BigFppfOver B S hS} (h : V ⟶ R) :
 /-- The transport along an equality of morphisms, inside the contraction isomorphism of two
 inverse images of represented morphisms, is `AlgebraicGeometry.Space.pullbackTransport`. -/
 private theorem eqToIso_congrArg_modulePullback_app_hom {T Y : AlgebraicSpaces B S hS}
-    {a b : T ⟶ Y} (h : a = b) (F : Modules.{u, u} B S hS Y.obj Y.property) :
+    {a b : T ⟶ Y} (h : a = b) (F : Modules.{u, u} B S hS Y.1 Y.2) :
     ((eqToIso (congrArg (modulePullback B S hS) h)).app F).hom = pullbackTransport F h := by
   subst h
   rfl
 
 /-- Transporting along an equality of morphisms and back is the identity. -/
 private theorem pullbackTransport_comp_symm {T Y : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS Y.obj Y.property) {a b : T ⟶ Y} (h : a = b) :
+    (F : Modules.{u, u} B S hS Y.1 Y.2) {a b : T ⟶ Y} (h : a = b) :
     pullbackTransport F h ≫ pullbackTransport F h.symm = 𝟙 _ := by
   subst h
   simp [pullbackTransport]
@@ -228,8 +228,8 @@ private theorem pullbackTransport_comp_symm {T Y : AlgebraicSpaces B S hS}
 contraction of Stacks 03LU followed by the transport to the represented composite. -/
 private theorem representedModulePullbackCompIso_app_hom {W V U : BigFppfOver B S hS}
     (h : W ⟶ V) (g : V ⟶ U)
-    (F : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS U).obj
-      (representedAlgebraicSpace B S hS U).property) :
+    (F : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS U).1
+      (representedAlgebraicSpace B S hS U).2) :
     ((representedModulePullbackCompIso B S hS h g).app F).hom =
       ((modulePullbackCompIso B S hS (X := ⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩)
         (Y := ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩)
@@ -279,9 +279,8 @@ private theorem reindex_reading {D Dr : Type*} [Category D] [Category Dr] (Pg : 
 /-- `reindex_reading` for a reindexing `AlgebraicGeometry.Space.transitionReindex`, the two
 contractions of inverse images being those of the reindexing itself. -/
 private theorem transitionReindex_eq_of_readings {W V Y : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS Y.obj Y.property) {a b : V ⟶ Y} (f : W ⟶ V)
-    {Kt Ks : Modules.{u, u} B S hS V.obj V.property}
-    {Bt Bs Ct Cs Et Es : Modules.{u, u} B S hS W.obj W.property}
+    (F : Modules.{u, u} B S hS Y.1 Y.2) {a b : V ⟶ Y} (f : W ⟶ V)
+    {Kt Ks : Modules.{u, u} B S hS V.1 V.2} {Bt Bs Ct Cs Et Es : Modules.{u, u} B S hS W.1 W.2}
     (trT : (modulePullback B S hS (f ≫ a)).obj F ⟶ Bt)
     (trS : (modulePullback B S hS (f ≫ b)).obj F ⟶ Bs)
     (trS' : Bs ⟶ (modulePullback B S hS (f ≫ b)).obj F) (htrS : trS ≫ trS' = 𝟙 _)
@@ -536,17 +535,6 @@ open GroupoidInAlgebraicSpaces
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   (P : Presentation B S hS X.obj X.property)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_PresentationSchemeDescent :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, as a high-priority shortcut. -/
-local instance (priority := high) hasPullback_presheaf_PresentationSchemeDescent
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **The space of composable pairs of the groupoid of a presentation maps to the represented
 scheme of composable pairs `R ×_U R`.** -/
 def composableToPresentationDouble :
@@ -587,14 +575,14 @@ theorem composableToPresentationDouble_comp_comp :
   refine presentationGroupoid_hom_ext P ?_ ?_
   · rw [comp_comp_target, ← composableToPresentationDouble_comp_fst, Category.assoc,
       Category.assoc]
-    change _ ≫ representedSpaceMap B S hS (presentationComp P) ≫
+    show _ ≫ representedSpaceMap B S hS (presentationComp P) ≫
         representedSpaceMap B S hS P.target =
       _ ≫ representedSpaceMap B S hS (presentationDoubleFst P) ≫
         representedSpaceMap B S hS P.target
     rw [representedSpaceMap_comp, representedSpaceMap_comp, presentationComp_comp_target]
   · rw [comp_comp_source, ← composableToPresentationDouble_comp_snd, Category.assoc,
       Category.assoc]
-    change _ ≫ representedSpaceMap B S hS (presentationComp P) ≫
+    show _ ≫ representedSpaceMap B S hS (presentationComp P) ≫
         representedSpaceMap B S hS P.source =
       _ ≫ representedSpaceMap B S hS (presentationDoubleSnd P) ≫
         representedSpaceMap B S hS P.source
@@ -605,12 +593,12 @@ theorem identityArrow_presentationGroupoid :
     identityArrow (presentationGroupoid P) = representedSpaceMap B S hS (presentationDiag P) := by
   refine presentationGroupoid_hom_ext P ?_ ?_
   · rw [identityArrow_comp_target]
-    change 𝟙 _ = representedSpaceMap B S hS (presentationDiag P) ≫
+    show 𝟙 _ = representedSpaceMap B S hS (presentationDiag P) ≫
       representedSpaceMap B S hS P.target
     rw [representedSpaceMap_comp, presentationDiag_comp_target]
     exact ObjectProperty.hom_ext _ (yoneda.map_id _).symm
   · rw [identityArrow_comp_source]
-    change 𝟙 _ = representedSpaceMap B S hS (presentationDiag P) ≫
+    show 𝟙 _ = representedSpaceMap B S hS (presentationDiag P) ≫
       representedSpaceMap B S hS P.source
     rw [representedSpaceMap_comp, presentationDiag_comp_source]
     exact ObjectProperty.hom_ext _ (yoneda.map_id _).symm

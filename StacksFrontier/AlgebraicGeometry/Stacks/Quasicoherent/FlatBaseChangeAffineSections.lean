@@ -86,20 +86,22 @@ private def tensorAddEquivOfRingEquiv {A B A' B' N N' : Type*} [CommRing A] [Com
   { toFun := E
     invFun := E'
     left_inv := fun z => by
-      induction z using TensorProduct.inductionOn with
+      induction z using TensorProduct.induction_on with
+      | zero => simp
       | add z w hz hw => rw [map_add, map_add, hz, hw]
       | tmul c m =>
         change ρB.symm (ρB c) ⊗ₜ[A] θ.symm (θ m) = c ⊗ₜ m
         rw [ρB.symm_apply_apply, θ.symm_apply_apply]
     right_inv := fun z => by
-      induction z using TensorProduct.inductionOn with
+      induction z using TensorProduct.induction_on with
+      | zero => simp
       | add z w hz hw => rw [map_add, map_add, hz, hw]
       | tmul c m =>
         change ρB (ρB.symm c) ⊗ₜ[A'] θ (θ.symm m) = c ⊗ₜ m
         rw [ρB.apply_symm_apply, θ.apply_symm_apply]
     map_add' := map_add E }
 
-open scoped _root_.Stacks.PresheafOfModules.ChangeOfRings in
+open scoped ChangeOfRings in
 /-- **Cartesianness transported along semilinear identifications.**  Let `M` and `P` be presheaves
 of modules over presheaves of commutative rings `R` and `R'` on two categories, `f : X ⟶ Y` and
 `g : X' ⟶ Y'`, and identify the rings `R X ≅ R' X'`, `R Y ≅ R' Y'` compatibly with the restriction
@@ -125,7 +127,11 @@ theorem bijective_restrictionBaseChange_of_addEquiv
   let E := tensorAddEquivOfRingEquiv ρX ρY hρ θX hX
   have key : ∀ z, θY (restrictionBaseChange M f z) = restrictionBaseChange P g (E z) := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero =>
+      exact ((congrArg θY (map_zero (restrictionBaseChange M f).hom)).trans
+        (map_zero θY)).trans ((congrArg (restrictionBaseChange P g) (map_zero E)).trans
+          (map_zero (restrictionBaseChange P g).hom)).symm
     | add z w hz hw =>
       exact ((congrArg θY (map_add (restrictionBaseChange M f).hom z w)).trans
         (map_add θY _ _)).trans ((congrArg₂ (· + ·) hz hw).trans
@@ -234,13 +240,13 @@ theorem restrictModuleToSmallEtaleFinalIso_inv_smul_etale (z : 𝒳)
       (etaleTopology_le_topology B)).obj.obj (op z) : Type u)) (s : F.obj (op z)) :
     (restrictModuleToSmallEtaleFinalIso B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).inv (c • s) =
-      (show ((SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj.obj
+      (show ((SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj.obj
         (op (smallEtaleFinal B E h S hS p z)) : Type u) from c) •
       (show (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).obj (op (smallEtaleFinal B E h S hS p z)) from
         (restrictModuleToSmallEtaleFinalIso B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).inv s) := by
-  change F.map _ (c • s) = _
+  show F.map _ (c • s) = _
   rw [PresheafOfModules.map_smul]
   have hc : ((ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj.map
@@ -251,26 +257,26 @@ theorem restrictModuleToSmallEtaleFinalIso_inv_smul_etale (z : 𝒳)
     let := isEquivalence_overPost B S hS p hp z
     have hl : (p.map (smallEtaleFinalObjectIso B E h S hS p hp z).hom).left =
         ((Over.post (X := z) (p ⋙ Over.forget (B.obj hS))).asEquivalence.counit.app
-          ((smallEtaleInclusion B E h (p.obj z).left.obj
+          ((smallEtaleInclusion B E h (p.obj z).left.1
             (contains_base B E h S hS p z)).obj (smallEtaleFinal B E h S hS p z))).left := by
       have h1 := Over.w ((Over.post (X := z) (p ⋙ Over.forget (B.obj hS))).asEquivalence.counit.app
-          ((smallEtaleInclusion B E h (p.obj z).left.obj
+          ((smallEtaleInclusion B E h (p.obj z).left.1
             (contains_base B E h S hS p z)).obj (smallEtaleFinal B E h S hS p z)))
       have h2 := Over.w ((IsTerminal.isTerminalObj (Over.post (X := z)
         (p ⋙ Over.forget (B.obj hS))).inv _
         (isTerminal_smallEtaleInclusion_obj_final B E h S hS p z)).uniqueUpToIso
           Over.mkIdTerminal).hom
-      change (p.map ((IsTerminal.isTerminalObj (Over.post (X := z)
+      show (p.map ((IsTerminal.isTerminalObj (Over.post (X := z)
         (p ⋙ Over.forget (B.obj hS))).inv _
         (isTerminal_smallEtaleInclusion_obj_final B E h S hS p z)).uniqueUpToIso
           Over.mkIdTerminal).hom.left).left = _
       rw [(Category.comp_id _).symm.trans h2]
       exact h1.symm.trans (Category.comp_id _)
-    change (Scheme.Γ.map (B.inclusion.map (p.map
+    show (Scheme.Γ.map (B.inclusion.map (p.map
       (smallEtaleFinalObjectIso B E h S hS p hp z).hom).left).op).hom c =
       (Scheme.Γ.map (B.inclusion.map
         ((Over.post (X := z) (p ⋙ Over.forget (B.obj hS))).asEquivalence.counit.app
-          ((smallEtaleInclusion B E h (p.obj z).left.obj
+          ((smallEtaleInclusion B E h (p.obj z).left.1
             (contains_base B E h S hS p z)).obj (smallEtaleFinal B E h S hS p z))).left).op).hom c
     rw [hl]
     rfl
@@ -285,37 +291,37 @@ functions on the final object. -/
 theorem liftedSmallEtaleIsoOfInv_associatedModulePresheafIso_smul {x z : 𝒳} (φ : z ⟶ x)
     (F : PresheafOfModules.{u} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj)
-    (𝓕 : (p.obj x).left.obj.Modules) [h𝓕 : 𝓕.IsQuasicoherent]
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
+    (𝓕 : (p.obj x).left.1.Modules) [h𝓕 : 𝓕.IsQuasicoherent]
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.obj
+    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.1
         (contains_base B E h S hS p z))
       (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
         (contains_base B E h S hS p x)).obj 𝓕 ⟶
       restrictModuleToSmallEtaleSheaf B E h S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B) F x hMx)
     [IsIso (liftedSmallEtaleSheafInv B E h S hS p hp F φ 𝓕 hMx hMz eU)]
-    (c : ((SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj.obj
+    (c : ((SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj.obj
         (op (smallEtaleFinal B E h S hS p z)) : Type u))
     (m : (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).obj (op (smallEtaleFinal B E h S hS p z))) :
-    (show (SmallEtale.sectionsPresheafOfModules E (p.obj z).left.obj (contains_base B E h S hS p z)
+    (show (SmallEtale.sectionsPresheafOfModules E (p.obj z).left.1 (contains_base B E h S hS p z)
         ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕)).obj
           (op (smallEtaleFinal B E h S hS p z)) from
-      (SmallEtale.associatedModulePresheafIso E (p.obj z).left.obj (contains_base B E h S hS p z)
+      (SmallEtale.associatedModulePresheafIso E (p.obj z).left.1 (contains_base B E h S hS p z)
         ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕)).hom.app
           (op (smallEtaleFinal B E h S hS p z))
         ((liftedSmallEtaleIsoOfInv B E h S hS p hp F φ 𝓕 hMx hMz eU).hom.app
           (op (smallEtaleFinal B E h S hS p z)) (c • m))) =
-      c • (show (SmallEtale.sectionsPresheafOfModules E (p.obj z).left.obj
+      c • (show (SmallEtale.sectionsPresheafOfModules E (p.obj z).left.1
           (contains_base B E h S hS p z)
           ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕)).obj
             (op (smallEtaleFinal B E h S hS p z)) from
-        (SmallEtale.associatedModulePresheafIso E (p.obj z).left.obj (contains_base B E h S hS p z)
+        (SmallEtale.associatedModulePresheafIso E (p.obj z).left.1 (contains_base B E h S hS p z)
           ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕)).hom.app
             (op (smallEtaleFinal B E h S hS p z))
           ((liftedSmallEtaleIsoOfInv B E h S hS p hp F φ 𝓕 hMx hMz eU).hom.app
@@ -323,11 +329,11 @@ theorem liftedSmallEtaleIsoOfInv_associatedModulePresheafIso_smul {x z : 𝒳} (
   have h2 := ((((SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars (𝟙 _)).map
       (inv (liftedSmallEtaleSheafInv B E h S hS p hp F φ 𝓕 hMx hMz eU))).app
         (op (smallEtaleFinal B E h S hS p z))).hom.map_smul c m)
-  have h3 := (((SmallEtale.associatedModuleIsoSectionsPresheaf E (p.obj z).left.obj
+  have h3 := (((SmallEtale.associatedModuleIsoSectionsPresheaf E (p.obj z).left.1
       (contains_base B E h S hS p z)
       ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕)).hom.app
         (op (smallEtaleFinal B E h S hS p z))).hom.map_smul c)
-  exact (congrArg (fun y => ((SmallEtale.associatedModuleIsoSectionsPresheaf E (p.obj z).left.obj
+  exact (congrArg (fun y => ((SmallEtale.associatedModuleIsoSectionsPresheaf E (p.obj z).left.1
       (contains_base B E h S hS p z)
       ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕)).hom.app
         (op (smallEtaleFinal B E h S hS p z))).hom y) h2).trans (h3 _)
@@ -341,46 +347,44 @@ factors, each semilinear: the passage to the final object of the small étale si
 base change of sections followed by a restriction along an arrow with identity left component
 (`Stacks.Sites.quasiCoherentPresheafBaseChangeIso_inv_map_smul`). -/
 theorem liftedSectionsIsoOfInv_hom_smul {x z : 𝒳} (φ : z ⟶ x)
-    (𝓕 : (p.obj x).left.obj.Modules) [h𝓕 : 𝓕.IsQuasicoherent]
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
+    (𝓕 : (p.obj x).left.1.Modules) [h𝓕 : 𝓕.IsQuasicoherent]
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.obj
+    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.1
         (contains_base B E h S hS p z))
       (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F, hMx⟩)
     [IsIso (liftedSmallEtaleSheafInv B E h S hS p hp F φ 𝓕 hMx hMz eU.hom)]
     (c : ((ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj.obj (op z) : Type u)) (s : F.obj (op z)) :
-    (show ((BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj
-            (p.obj x).left.property 𝓕).obj
+    (show ((BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1 (p.obj x).left.2 𝓕).obj
           (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) : Type u) from
         (liftedSectionsIsoOfInv B E h S hS p hp F φ 𝓕 h𝓕 hMx hMz eU).hom (c • s)) =
-      (show ((BigFppfOver.structureSheaf B (p.obj x).left.obj (p.obj x).left.property).obj.obj
+      (show ((BigFppfOver.structureSheaf B (p.obj x).left.1 (p.obj x).left.2).obj.obj
           (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) : Type u) from c) •
-        (show ((BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj
-            (p.obj x).left.property 𝓕).obj
+        (show ((BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1 (p.obj x).left.2 𝓕).obj
           (op (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ))) : Type u) from
           (liftedSectionsIsoOfInv B E h S hS p hp F φ 𝓕 h𝓕 hMx hMz eU).hom s) := by
   have e1 := restrictModuleToSmallEtaleFinalIso_inv_smul_etale B E h S hS p hp z F c s
   have e23 := liftedSmallEtaleIsoOfInv_associatedModulePresheafIso_smul B E h S hS p hp φ F 𝓕
     hMx hMz eU.hom
-    (show ((SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj.obj
+    (show ((SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj.obj
         (op (smallEtaleFinal B E h S hS p z)) : Type u) from c)
     ((restrictModuleToSmallEtaleFinalIso B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).inv s)
-  let A := (SmallEtale.toOver E (p.obj z).left.obj (contains_base B E h S hS p z)).obj
+  let A := (SmallEtale.toOver E (p.obj z).left.1 (contains_base B E h S hS p z)).obj
     (smallEtaleFinal B E h S hS p z)
-  let X : Over (p.obj x).left.obj := Over.mk (B.inclusion.map (p.map φ).left)
+  let X : Over (p.obj x).left.1 := Over.mk (B.inclusion.map (p.map φ).left)
   let eo : (Over.post B.inclusion).obj (Over.mk ((p ⋙ Over.forget (B.obj hS)).map φ)) ≅
       (Over.map X.hom).obj A :=
     Over.isoMk (Iso.refl _) (by simp [A, X, smallEtaleFinal, SmallEtale.final, Over.post])
-  let F23 := fun m => (SmallEtale.associatedModulePresheafIso E (p.obj z).left.obj
+  let F23 := fun m => (SmallEtale.associatedModulePresheafIso E (p.obj z).left.1
       (contains_base B E h S hS p z)
       ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕)).hom.app
         (op (smallEtaleFinal B E h S hS p z))
@@ -406,16 +410,16 @@ condition). -/
 theorem bijective_restrictionBaseChange_of_liftedSectionsIsoOfInv
     (F : PresheafOfModules.{u}
       (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
-    {x y : 𝒳} (n : y ⟶ x) (𝓕 : (p.obj x).left.obj.Modules) [h𝓕 : 𝓕.IsQuasicoherent]
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
+    {x y : 𝒳} (n : y ⟶ x) (𝓕 : (p.obj x).left.1.Modules) [h𝓕 : 𝓕.IsQuasicoherent]
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMy : Presheaf.IsSheaf (SmallEtale.topology E (p.obj y).left.obj
+    (hMy : Presheaf.IsSheaf (SmallEtale.topology E (p.obj y).left.1
         (contains_base B E h S hS p y))
       (restrictModuleToSmallEtale B E h S hS p hp y (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F, hMx⟩)
@@ -427,16 +431,16 @@ theorem bijective_restrictionBaseChange_of_liftedSectionsIsoOfInv
         (overPostSectionsPresheaf B S hS p x 𝓕 h𝓕).map
           (belowArrowSite B S hS p n (𝟙 x) n (Category.comp_id n).symm).op)
     (hP : Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange
-      (R := BigFppfOver.commStructurePresheaf B (p.obj x).left.obj (p.obj x).left.property)
-      (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj (p.obj x).left.property 𝓕)
+      (R := BigFppfOver.commStructurePresheaf B (p.obj x).left.1 (p.obj x).left.2)
+      (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1 (p.obj x).left.2 𝓕)
       (belowArrowSite B S hS p n (𝟙 x) n (Category.comp_id n).symm).op)) :
     Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{v, w, u, u}
       (R := (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
       F n.op) :=
   Stacks.PresheafOfModules.bijective_restrictionBaseChange_of_addEquiv
     (R := (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
-    (R' := BigFppfOver.commStructurePresheaf B (p.obj x).left.obj (p.obj x).left.property)
-    F (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj (p.obj x).left.property 𝓕)
+    (R' := BigFppfOver.commStructurePresheaf B (p.obj x).left.1 (p.obj x).left.2)
+    F (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1 (p.obj x).left.2 𝓕)
     n.op (belowArrowSite B S hS p n (𝟙 x) n (Category.comp_id n).symm).op
     (RingEquiv.refl _) (RingEquiv.refl _) (fun _ => rfl)
     (liftedSectionsIsoOfInv B E h S hS p hp F (𝟙 x) 𝓕 h𝓕 hMx hMx eU).addCommGroupIsoToAddEquiv
@@ -445,8 +449,8 @@ theorem bijective_restrictionBaseChange_of_liftedSectionsIsoOfInv
     (liftedSectionsIsoOfInv_hom_smul B E h S hS p hp F n 𝓕 hMx hMy eU)
     (Stacks.PresheafOfModules.addCommGroupIsoToAddEquiv_map_apply_of_comm
       (R := (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
-      (R' := BigFppfOver.commStructurePresheaf B (p.obj x).left.obj (p.obj x).left.property) F
-      (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj (p.obj x).left.property 𝓕) n.op
+      (R' := BigFppfOver.commStructurePresheaf B (p.obj x).left.1 (p.obj x).left.2) F
+      (BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1 (p.obj x).left.2 𝓕) n.op
       (belowArrowSite B S hS p n (𝟙 x) n (Category.comp_id n).symm).op
       (liftedSectionsIsoOfInv B E h S hS p hp F (𝟙 x) 𝓕 h𝓕 hMx hMx eU)
       (liftedSectionsIsoOfInv B E h S hS p hp F n 𝓕 h𝓕 hMx hMy eU) hcoc)
@@ -484,7 +488,7 @@ theorem bijective_restrictionBaseChange_of_locallyQuasicoherentFlatBaseChangeShe
   have hcoc := liftedSectionsIsoOfInv_cocycle B E h S hS p hp ℱ.val d.val d.isQuasicoherent
     d.isSheaf d.iso n (𝟙 x) n (Category.comp_id n).symm d.isSheaf hMy
   have hP := BigFppfOver.bijective_restrictionBaseChange_sectionsPresheafOfModules B
-    (p.obj x).left.obj (p.obj x).left.property d.val
+    (p.obj x).left.1 (p.obj x).left.2 d.val
     (belowArrowSite B S hS p n (𝟙 x) n (Category.comp_id n).symm) hy hx
   exact bijective_restrictionBaseChange_of_liftedSectionsIsoOfInv B E h S hS p hp ℱ.val n d.val
     d.isSheaf hMy d.iso hcoc hP

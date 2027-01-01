@@ -45,7 +45,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}} {Z : RingedSite.{c'', u, u}}
+variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}} {Z : RingedTopos.{u, c'', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [Z.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -99,7 +99,7 @@ theorem pullbackComplex_map_pullbackSingleUnitMap
     HomologicalComplex.single_map_f_self, NatTrans.mapHomologicalComplex_app_f,
     Functor.mapHomologicalComplex_map_f, Functor.map_comp, Category.assoc,
     Functor.mapHomologicalComplexCompIso_hom_app_f, Iso.symm_hom, Iso.inv_hom_id_assoc,
-    Iso.inv_hom_id_map_assoc]
+    Iso.map_inv_hom_id_assoc]
   rw [← reassoc_of% n₂, ← reassoc_of% n₁, reassoc_of% key]
 
 omit [Z.J.HasSheafCompose (forget RingCat.{u})]

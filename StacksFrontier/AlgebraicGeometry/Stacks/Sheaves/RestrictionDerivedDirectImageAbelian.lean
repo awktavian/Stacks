@@ -640,8 +640,7 @@ theorem preservesFiniteColimits_abelianRestrictionFunctor :
   (abelianPushforward_exact_of_preservesEpimorphisms _ _
     (preservesEpimorphisms_abelianRestrictionFunctor B S hS F p hp hF e)).2
 
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_abelianRestrictionFunctor
-
+attribute [instance] preservesFiniteColimits_abelianRestrictionFunctor
 
 /-- **The restriction of abelian sheaves to the small étale site of `F` is exact.** This is the
 source's closing step in the proof of Stacks 075N, "because the restriction functors `π_{F,*}`
@@ -655,8 +654,6 @@ theorem exactFunctor_abelianRestrictionFunctor :
     (preservesEpimorphisms_abelianRestrictionFunctor B S hS F p hp hF e)
 
 end Restriction
-
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_abelianRestrictionFunctor
 
 /-! #### Clause (1) of Stacks 075N -/
 

@@ -36,26 +36,27 @@ namespace Stacks.EtaleCohomology
 
 variable {ℓ : ℕ} [Fact ℓ.Prime]
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [IsNoetherian X.obj]
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [IsNoetherian X.1]
 
-omit [ConnectedSpace X.obj] in
+omit [ConnectedSpace X.1] in
 /-- The level components of the zero morphism are zero. -/
 public theorem LAdicSheaf.padicLevelMap_zero (F G : LAdicSheaf B X ℓ) (n : ℕ) :
     LAdicSheaf.padicLevelMap (0 : F ⟶ G) n = 0 := by
   simpa using LAdicSheaf.padicLevelMap_add (0 : F ⟶ G) 0 n
 
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n)
 
@@ -68,9 +69,9 @@ public theorem isCharpolyNormMixedOfWeightLE_representationSheaf_of_isSplitting 
     {J : Matrix (Fin r) (Fin a) ℤ_[ℓ]} {J' : Matrix (Fin a) (Fin r) ℤ_[ℓ]}
     {K : Matrix (Fin c) (Fin r) ℤ_[ℓ]} {K' : Matrix (Fin r) (Fin c) ℤ_[ℓ]}
     (hs : IsSplitting J J' K K')
-    {T : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ]} (hT : Continuous T)
-    {α : EtaleFundamentalGroup X.obj x →* GL (Fin a) ℚ_[ℓ]} (hα : Continuous α)
-    {γ : EtaleFundamentalGroup X.obj x →* GL (Fin c) ℚ_[ℓ]} (hγ : Continuous γ)
+    {T : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ]} (hT : Continuous T)
+    {α : EtaleFundamentalGroup X.1 x →* GL (Fin a) ℚ_[ℓ]} (hα : Continuous α)
+    {γ : EtaleFundamentalGroup X.1 x →* GL (Fin c) ℚ_[ℓ]} (hγ : Continuous γ)
     (hJ : ∀ g, (T g).val * J.map (PadicInt.Coe.ringHom (p := ℓ)) =
       J.map (PadicInt.Coe.ringHom (p := ℓ)) * (α g).val)
     (hK : ∀ g, K.map (PadicInt.Coe.ringHom (p := ℓ)) * (T g).val =
@@ -93,7 +94,7 @@ public theorem isCharpolyNormMixedOfWeightLE_representationSheaf_of_isSplitting 
     IsCharpolyNormMixedOfWeightLE q ι b
       (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p n hcard
         (LAdicSheaf.representationSheaf B X x T hT) i).hom := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   obtain ⟨P, T₁, hT₁, hT₁map, hT₁J, hT₁K⟩ := hs.exists_integral_conj T hT α hα γ hγ hJ hK
   set e := canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x
   have hmodel : ∀ g, (integralModel T hT g).val.map (PadicInt.Coe.ringHom (p := ℓ)) =

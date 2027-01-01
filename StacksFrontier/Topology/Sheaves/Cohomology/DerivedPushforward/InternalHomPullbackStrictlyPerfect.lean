@@ -37,6 +37,8 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
+attribute [local implicit_reducible] AlgebraicGeometry.SheafedSpace.sheaf TopCat.Sheaf
+  TopCat.Presheaf.IsSheaf
 
 attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
   Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive

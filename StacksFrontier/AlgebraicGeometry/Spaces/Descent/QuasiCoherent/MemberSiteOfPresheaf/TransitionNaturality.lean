@@ -83,7 +83,7 @@ transport *inside* `.val.app`, which is the very thing being avoided, and it tim
 variables, `subst` and `cases` make the two sides literally one term. -/
 theorem transitionLegsForm_congr (D : DescentDatum B S hS Yi f) {T : AlgebraicSpaces B S hS}
     (i j : I) (L L' : TransitionLegs B S hS Yi f T i j) (h : L = L')
-    (U : SmallEtale B S hS T.obj)
+    (U : SmallEtale B S hS T.1)
     (s : ((etaleModulePullback.{u, u} B S hS L.vi L.hvi).obj (D.F i)).val.obj (Opposite.op U))
     (s' : ((etaleModulePullback.{u, u} B S hS L'.vi L'.hvi).obj (D.F i)).val.obj (Opposite.op U))
     (hs : HEq s s') :
@@ -101,10 +101,9 @@ test space, the legs, their étaleness and the two compatibilities as one `.Tran
 For a literal bundle the projections reduce, so this is the written-out reading
 `etaleSect … (transitionHom … ).val.app … (etaleSectInv … )` on the nose, and the laws of
 `StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/DatumChartLaws.lean` and
-`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/DatumChartBaseChange.lean` may be
-read as statements about it. -/
+`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/DatumChartBaseChange.lean` may be read as statements about it. -/
 def transitionLegsSect (D : DescentDatum B S hS Yi f) {T : AlgebraicSpaces B S hS} (i j : I)
-    (L : TransitionLegs B S hS Yi f T i j) (U : SmallEtale B S hS T.obj)
+    (L : TransitionLegs B S hS Yi f T i j) (U : SmallEtale B S hS T.1)
     (s : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS L.vi L.hvi).obj U))) :
     (D.F j).val.obj (Opposite.op ((smallEtalePostcomp B S hS L.vj L.hvj).obj U)) :=
   etaleSect B S hS L.vj L.hvj (D.F j) U
@@ -118,7 +117,7 @@ where it is `rfl`, so `.app (.op U)` is never asked for a defeq.  The two sectio
 variables related by `HEq`, for the reason in the implementation notes. -/
 theorem transitionLegsSect_congr (D : DescentDatum B S hS Yi f) {T : AlgebraicSpaces B S hS}
     (i j : I) (L L' : TransitionLegs B S hS Yi f T i j) (h : L = L')
-    (U : SmallEtale B S hS T.obj)
+    (U : SmallEtale B S hS T.1)
     (s : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS L.vi L.hvi).obj U)))
     (s' : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS L'.vi L'.hvi).obj U)))
     (hs : HEq s s') :
@@ -141,7 +140,7 @@ so passing a `HEq` stated in the consumer's own spelling asks for **two** crossi
 unification and times out. -/
 theorem transitionLegsSect_congr_transport (D : DescentDatum B S hS Yi f)
     {T : AlgebraicSpaces B S hS} (i j : I) (L L' : TransitionLegs B S hS Yi f T i j)
-    (h : L = L') (U : SmallEtale B S hS T.obj)
+    (h : L = L') (U : SmallEtale B S hS T.1)
     (s : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS L.vi L.hvi).obj U))) :
     HEq (transitionLegsSect B S hS Yi f D i j L U s)
       (transitionLegsSect B S hS Yi f D i j L' U (h ▸ s)) := by
@@ -151,9 +150,8 @@ theorem transitionLegsSect_congr_transport (D : DescentDatum B S hS Yi f)
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
 
-omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- **The restriction factor of the restriction map of the presheaf, at an identity morphism of
 the site of the charts of the members, acts as the identity on a section** — with its two charts
 spelled explicitly, as the restriction map of the presheaf of abelian groups below carries them.
@@ -183,7 +181,6 @@ theorem memberDatumRestrict_id_apply' (D : DescentDatum B S hS Yi f) (p : (Membe
       p.unop.1) p.unop.2)))) (memberTransitionHom B S hS Yi f hf p.unop.2 p.unop.2 (memberHom B S hS
       Yi f hf (𝟙 p).unop))) rfl m
 
-omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- **The identity law of the restriction map of the presheaf attached to a descent datum, with
 no restriction of scalars in sight**: the transition attached to an identity morphism of the site
 of the charts of the members, applied to the restriction of a section along that morphism, is
@@ -243,8 +240,8 @@ triangle over the chart space is the one that morphism commutes.
 It is written out rather than taken from the terminality
 `AlgebraicGeometry.Space.isTerminalIdEtaleChart` of the identity chart, which would give the same
 morphism: see the implementation notes. -/
-def memberChartSpaceHom {j k : I} (V' : SmallEtale B S hS (Yi j).obj)
-    (V'' : SmallEtale B S hS (Yi k).obj)
+def memberChartSpaceHom {j k : I} (V' : SmallEtale B S hS (Yi j).1)
+    (V'' : SmallEtale B S hS (Yi k).1)
     (b : (smallEtalePostcomp B S hS (f k) (hf k)).obj V'' ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
     (smallEtalePostcomp B S hS (chartMap B S hS X b)
@@ -252,12 +249,11 @@ def memberChartSpaceHom {j k : I} (V' : SmallEtale B S hS (Yi j).obj)
       chartSpaceIdChart B S hS (Yi j) V' :=
   ObjectProperty.homMk (CostructuredArrow.homMk b.hom.left (by rfl))
 
-omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- **The morphism of charts of the target member induced by a morphism of the site is
 `.memberChartSpaceHom` pushed forward along the self leg.**  On the nose; this is what lets the
 naturality of the transition in the chart be used at the restriction map of the presheaf. -/
-theorem memberChartSpaceHom_postcomp {j k : I} (V' : SmallEtale B S hS (Yi j).obj)
-    (V'' : SmallEtale B S hS (Yi k).obj)
+theorem memberChartSpaceHom_postcomp {j k : I} (V' : SmallEtale B S hS (Yi j).1)
+    (V'' : SmallEtale B S hS (Yi k).1)
     (b : (smallEtalePostcomp B S hS (f k) (hf k)).obj V'' ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V') :
     (smallEtalePostcomp B S hS
@@ -268,12 +264,11 @@ theorem memberChartSpaceHom_postcomp {j k : I} (V' : SmallEtale B S hS (Yi j).ob
         (memberChartSpaceHom B S hS Yi f hf V' V'' b) =
       memberTransitionHom B S hS Yi f hf V' V'' b := rfl
 
-omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- **The morphism of charts of a member induced by a composite morphism of the site is the one
 induced by the second factor, restricted along `.memberChartSpaceHom` of the first.**  On the
 nose, like `.memberChartSpaceHom_postcomp`. -/
-theorem memberChartSpaceHom_postcomp_comp {i j k : I} (V : SmallEtale B S hS (Yi i).obj)
-    (V' : SmallEtale B S hS (Yi j).obj) (V'' : SmallEtale B S hS (Yi k).obj)
+theorem memberChartSpaceHom_postcomp_comp {i j k : I} (V : SmallEtale B S hS (Yi i).1)
+    (V' : SmallEtale B S hS (Yi j).1) (V'' : SmallEtale B S hS (Yi k).1)
     (a : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V)
     (b : (smallEtalePostcomp B S hS (f k) (hf k)).obj V'' ⟶
@@ -301,7 +296,7 @@ theorem memberTransitionSect_restrict (D : DescentDatum B S hS Yi f)
     {T : AlgebraicSpaces B S hS} (i j : I) (v : T ⟶ pair B S hS Yi f i j) (vi : T ⟶ Yi i)
     (vj : T ⟶ Yi j) (hvi : IsEtale B S hS vi.hom) (hvj : IsEtale B S hS vj.hom)
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
-    {U U' : SmallEtale B S hS T.obj} (c : U' ⟶ U)
+    {U U' : SmallEtale B S hS T.1} (c : U' ⟶ U)
     (s : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS vi hvi).obj U)))
     (t : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS vi hvi).obj U')))
     (ht : t = (D.F i).val.map ((smallEtalePostcomp B S hS vi hvi).map c).op s)
@@ -342,7 +337,7 @@ theorem transitionSect_base_restrict (D : DescentDatum B S hS Yi f)
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
     (hi' : (wv ≫ v) ≫ pairFst B S hS Yi f i j = wv ≫ vi)
     (hj' : (wv ≫ v) ≫ pairSnd B S hS Yi f i j = wv ≫ vj)
-    (U : SmallEtale B S hS T'.obj) (U₁ : SmallEtale B S hS T.obj)
+    (U : SmallEtale B S hS T'.1) (U₁ : SmallEtale B S hS T.1)
     (c : (smallEtalePostcomp B S hS wv hwv).obj U ⟶ U₁)
     (s : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS vi hvi).obj U₁)))
     (t : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS vi hvi).obj
@@ -395,7 +390,7 @@ theorem transitionSect_base_restrict_of_legs (D : DescentDatum B S hS Yi f)
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
     (hi' : (wv ≫ v) ≫ pairFst B S hS Yi f i j = wvi)
     (hj' : (wv ≫ v) ≫ pairSnd B S hS Yi f i j = wvj)
-    (U : SmallEtale B S hS T'.obj) (U₁ : SmallEtale B S hS T.obj)
+    (U : SmallEtale B S hS T'.1) (U₁ : SmallEtale B S hS T.1)
     (c : (smallEtalePostcomp B S hS wv hwv).obj U ⟶ U₁)
     (s : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS vi hvi).obj U₁)))
     (t : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS wvi hwvi).obj U)))
@@ -450,7 +445,7 @@ theorem transitionEtaleForm_base_comp (D : DescentDatum B S hS Yi f)
     (hjk₁ : vjk ≫ pairSnd B S hS Yi f j k = vk)
     (hik₀ : vik ≫ pairFst B S hS Yi f i k = wvi)
     (hik₁ : vik ≫ pairSnd B S hS Yi f i k = vk)
-    (U : SmallEtale B S hS T'.obj) (U₁ : SmallEtale B S hS T.obj)
+    (U : SmallEtale B S hS T'.1) (U₁ : SmallEtale B S hS T.1)
     (c : (smallEtalePostcomp B S hS wv hwv).obj U ⟶ U₁)
     (s : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS vi hvi).obj U₁)))
     (t : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS wvi hwvi).obj U)))

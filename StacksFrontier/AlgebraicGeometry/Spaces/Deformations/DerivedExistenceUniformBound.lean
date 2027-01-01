@@ -38,13 +38,6 @@ In Situation [Stacks, Tag 0DIK] the objects `Kₙ` of `D(𝒪_{Xₙ})` are pseud
 * [Stacks Project, Tag 07TZ](https://stacks.math.columbia.edu/tag/07TZ)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -87,7 +80,10 @@ theorem CategoryTheory.Adjunction.isZero_obj_of_forall_eq_zero {A A' : Type*} [C
 
 namespace AlgebraicGeometry.Space
 
-namespace SeparatedDerivedExistenceSystem
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
+namespace DerivedExistenceSystem
 
 variable (D : DerivedExistenceSystem.{u})
 
@@ -99,15 +95,15 @@ theorem isAffine_limitBaseObject :
 
 /-- `X` is quasi-compact. -/
 theorem isQuasiCompactSpace_X :
-    IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase D.X.left.obj :=
+    IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase D.X.left.1 :=
   isQuasiCompactSpace_source_of_isQuasiCompact D.B (limitBase D.system) D.containsLimitBase
-    (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property
+    (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2
     (isQuasiCompactSpace_yoneda_of_isAffine D.B (limitBase D.system) D.containsLimitBase _
       D.isAffine_limitBaseObject) D.finitePresentation.2.1
 
 /-- Each `Xₙ` is quasi-compact. -/
 theorem isQuasiCompactSpace_stage (n : ℕ) :
-    IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase (D.stage n).obj :=
+    IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase (D.stage n).1 :=
   isQuasiCompactSpace_of_isClosedImmersion _ _ _ D.isQuasiCompactSpace_X
     (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n).hom
     (D.toDerivedExistenceSituation.closedSpaceProjection n)
@@ -120,8 +116,7 @@ theorem exists_isZero_homology_K_gt (n : ℕ) :
       IsZero ((DerivedCategory.homologyFunctor (D.toposModules (D.stage n)) j).obj (D.K n)) := by
   obtain ⟨E, hE, e⟩ := D.pseudoCoherent n
   exact exists_isZero_homology_gt_of_isPseudoCoherentFrom D.B (limitBase D.system)
-    D.containsLimitBase _ (D.stage n).property (D.isQuasiCompactSpace_stage n) (D.K
-        n) 0 ⟨E, hE 0, e⟩
+    D.containsLimitBase _ (D.stage n).2 (D.isQuasiCompactSpace_stage n) (D.K n) 0 ⟨E, hE 0, e⟩
 
 /-- **The top cohomology of `Kₙ` is of finite type**: if `Hⁱ(Kₙ) = 0` for `i > m` then `Hᵐ(Kₙ)`
 is an `𝒪_{Xₙ}`-module of finite type. -/

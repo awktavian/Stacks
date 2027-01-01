@@ -50,8 +50,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- **The length off the support is zero.**  At a geometric point over a point outside the
 support of a quasi-coherent module the geometric stalk is trivial, by Stacks 07TZ, so its length
 vanishes. -/
-theorem geometricLength_eq_zero_of_image_notMem (H : Modules.{u, u} B S hS X.obj X.property)
-    [H.IsQuasicoherentOnSite] (x : GeometricPoint B S hS X.obj)
+theorem geometricLength_eq_zero_of_image_notMem (H : Modules.{u, u} B S hS X.1 X.2)
+    [H.IsQuasicoherentOnSite] (x : GeometricPoint B S hS X.1)
     (hx : x.image ∉ moduleSupportSet B S hS X H) : geometricLength B S hS X x H = 0 := by
   rw [geometricLength, Module.length_eq_zero_iff, ← not_nontrivial_iff_subsingleton]
   exact fun h => hx ((mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver
@@ -60,8 +60,8 @@ theorem geometricLength_eq_zero_of_image_notMem (H : Modules.{u, u} B S hS X.obj
 /-- **The length is positive exactly on the support.**  For a quasi-coherent module, a geometric
 point lies over a point of the support exactly when the geometric stalk there is nontrivial, by
 Stacks 07TZ, which is exactly when its length is positive. -/
-theorem geometricLength_pos_iff_image_mem (H : Modules.{u, u} B S hS X.obj X.property)
-    [H.IsQuasicoherentOnSite] (x : GeometricPoint B S hS X.obj) :
+theorem geometricLength_pos_iff_image_mem (H : Modules.{u, u} B S hS X.1 X.2)
+    [H.IsQuasicoherentOnSite] (x : GeometricPoint B S hS X.1) :
     0 < geometricLength B S hS X x H ↔ x.image ∈ moduleSupportSet B S hS X H := by
   rw [geometricLength, Module.length_pos_iff]
   exact (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver B S hS X H x x.image
@@ -76,11 +76,11 @@ component is a component of the support, which is a closed subset of `T`
 (`AlgebraicGeometry.Space.geometricLength_ne_top_and_pos_of_isGenericPoint_supportOfSheaf`)
 gives finiteness. -/
 theorem geometricLength_ne_top_of_isGenericPoint_component
-    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hdec : IsDecentSpace B S hS X.obj) {T : Set (points B S hS X.obj)}
-    {C : Set T} (hC : C ∈ irreducibleComponents T) (x : GeometricPoint B S hS X.obj)
+    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hdec : IsDecentSpace B S hS X.1) {T : Set (points B S hS X.1)}
+    {C : Set T} (hC : C ∈ irreducibleComponents T) (x : GeometricPoint B S hS X.1)
     (hx : IsGenericPoint x.image (Subtype.val '' C))
-    (H : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property H]
+    (H : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 H]
     (hHT : moduleSupportSet B S hS X H ⊆ T) : geometricLength B S hS X x H ≠ ⊤ := by
   by_cases hmem : x.image ∈ moduleSupportSet B S hS X H
   · have hScl : IsClosed (moduleSupportSet B S hS X H) :=
@@ -100,13 +100,13 @@ outer terms are supported in the support of the middle one, so all three lengths
 (`AlgebraicGeometry.Space.geometricLength_ne_top_of_isGenericPoint_component`), and on finite
 values `ENat.toNat` is additive. -/
 theorem toNat_geometricLength_add_of_shortExact
-    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hdec : IsDecentSpace B S hS X.obj) {T : Set (points B S hS X.obj)}
-    {C : Set T} (hC : C ∈ irreducibleComponents T) (x : GeometricPoint B S hS X.obj)
+    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hdec : IsDecentSpace B S hS X.1) {T : Set (points B S hS X.1)}
+    {C : Set T} (hC : C ∈ irreducibleComponents T) (x : GeometricPoint B S hS X.1)
     (hx : IsGenericPoint x.image (Subtype.val '' C))
-    (σ : ShortComplex (Modules.{u, u} B S hS X.obj X.property)) (hσ : σ.ShortExact)
-    [IsCoherent B S hS X.obj X.property σ.X₁] [IsCoherent B S hS X.obj X.property σ.X₂]
-    [IsCoherent B S hS X.obj X.property σ.X₃] (hT : moduleSupportSet B S hS X σ.X₂ ⊆ T) :
+    (σ : ShortComplex (Modules.{u, u} B S hS X.1 X.2)) (hσ : σ.ShortExact)
+    [IsCoherent B S hS X.1 X.2 σ.X₁] [IsCoherent B S hS X.1 X.2 σ.X₂]
+    [IsCoherent B S hS X.1 X.2 σ.X₃] (hT : moduleSupportSet B S hS X σ.X₂ ⊆ T) :
     (geometricLength B S hS X x σ.X₂).toNat =
       (geometricLength B S hS X x σ.X₁).toNat + (geometricLength B S hS X x σ.X₃).toNat := by
   have h₁ : moduleSupportSet B S hS X σ.X₁ ⊆ T :=
@@ -127,8 +127,8 @@ same point as `x̄`, at which the length is the same by Stacks 0EE1
 (`AlgebraicGeometry.Space.geometricLength_eq_of_image_eq`); there it is the length of `𝒪_Z` at
 `z̄`, by Stacks 0EE3, and that is one because the étale local ring of an integral space at a
 geometric generic point is a field. -/
-theorem geometricLength_modulePushforward_unit_eq_one (Z : IntegralClosedSubspace B S hS X.obj)
-    (x : GeometricPoint B S hS X.obj) (hx : x.image = Z.ambientGenericPoint B S hS) :
+theorem geometricLength_modulePushforward_unit_eq_one (Z : IntegralClosedSubspace B S hS X.1)
+    (x : GeometricPoint B S hS X.1) (hx : x.image = Z.ambientGenericPoint B S hS) :
     geometricLength B S hS X x ((modulePushforward B S hS
       (closedSubfunctorι B S hS Z.isClosedSubspace)).obj (SheafOfModules.unit _)) = 1 := by
   obtain ⟨z, hz⟩ := exists_geometricRepresentative B S hS Z.subspace.toFunctor
@@ -136,19 +136,19 @@ theorem geometricLength_modulePushforward_unit_eq_one (Z : IntegralClosedSubspac
   have : SheafOfModules.IsQuasicoherentOnSite (chartDirectImage B S hS
       (closedSubfunctorι B S hS Z.isClosedSubspace) Z.isClosedSubspace.2
       (SheafOfModules.unit _)) :=
-    isQuasicoherentOnSite_closedSubspacePushforwardStructureSheaf B S hS X.property Z.subspace
+    isQuasicoherentOnSite_closedSubspacePushforwardStructureSheaf B S hS X.2 Z.subspace
       Z.isClosedSubspace
   rw [geometricLength_eq_of_iso B S hS X x (modulePushforwardIsoChartDirectImage B S hS
       (closedSubfunctorι B S hS Z.isClosedSubspace) Z.isClosedSubspace.2 _),
-    geometricLength_eq_of_image_eq B S hS X.property x (geometricPointMap Z.subspace.ι z)
+    geometricLength_eq_of_image_eq B S hS X.2 x (geometricPointMap Z.subspace.ι z)
       (by rw [geometricPointMap_image, hz, hx]; rfl)]
-  refine (geometricLength_closedSubspacePushforwardStructureSheaf B S hS X.property Z.subspace
+  refine (geometricLength_closedSubspacePushforwardStructureSheaf B S hS X.2 Z.subspace
     Z.isClosedSubspace z).trans ?_
   refine geometricLength_structureSheafModule_eq_one_of_isIntegralSpace B S hS
     ⟨Z.subspace.toFunctor, Z.isClosedSubspace.1⟩ Z.isIntegralSpace z ?_
   rw [hz]
   let := Z.irreducibleSpace_points B S hS
-  change closure {Z.genericPoint B S hS} ∈ irreducibleComponents _
+  show closure {Z.genericPoint B S hS} ∈ irreducibleComponents _
   rw [Z.closure_singleton_genericPoint B S hS]
   exact ⟨IrreducibleSpace.isIrreducible_univ _, fun _ _ _ => Set.subset_univ _⟩
 

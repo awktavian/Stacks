@@ -123,7 +123,7 @@ theorem isSMulRegular_quotient_span_prev_pow_of_isRegular
     {R : Type*} [CommRing R] {d : ℕ} (a : Fin d → R) (hreg : IsRegular R (List.ofFn a))
     {e : ℕ} (he : 0 < e) (i : Fin d) :
     IsSMulRegular (R ⧸ Ideal.span
-      (Set.range fun j : Fin i.val => a (j.castLE (Nat.le_of_lt i.isLt)) ^ e)) (a i) := by
+      (Set.range fun j : Fin i.1 => a (j.castLE (Nat.le_of_lt i.2)) ^ e)) (a i) := by
   have hzip : (List.ofFn a).zipWith (· ^ ·) (List.ofFn fun _ : Fin d => e) =
       List.ofFn fun j => a j ^ e := by
     apply List.ext_getElem <;> simp
@@ -131,8 +131,8 @@ theorem isSMulRegular_quotient_span_prev_pow_of_isRegular
     (es := List.ofFn fun _ : Fin d => e) (by simp)
     (by intro k hk; simpa using (List.mem_ofFn.mp hk).choose_spec ▸ he)).mpr hreg
   rw [hzip] at hpow
-  have hi := hpow.regular_mod_prev i.val (by simp)
-  rw [← Fin.ofFn_take_eq_take_ofFn (Nat.le_of_lt i.isLt) fun j => a j ^ e,
+  have hi := hpow.regular_mod_prev i.1 (by simp)
+  rw [← Fin.ofFn_take_eq_take_ofFn (Nat.le_of_lt i.2) fun j => a j ^ e,
     Ideal.ofList_ofFn] at hi
   rw [Ideal.smul_eq_mul, Ideal.mul_top] at hi
   simp only [List.getElem_ofFn] at hi
@@ -190,13 +190,13 @@ theorem isRegular_ofFn_scaledVariable {B : Type u} [CommRing B] [IsRegularLocalR
   have hcongr : IsRegular (MvPolynomial (Fin d) B) ((polySeq fs).map φ) := by
     refine (AddEquiv.isRegular_congr (e := φ.toAddEquiv)
       (List.forall₂_map_right_iff.mpr (List.forall₂_same.mpr fun r _ x => ?_))).mp h3
-    change φ (r * x) = φ r * φ x
+    show φ (r * x) = φ r * φ x
     exact map_mul φ r x
   have himage : (polySeq fs).map φ = List.ofFn (scaledVariable a) := by
     refine List.ext_getElem (by simp [polySeq, hlen]) fun k h1 h2 => ?_
     simp only [List.getElem_map, polySeq, List.getElem_ofFn] at *
     simp only [hφ, scaledVariable, List.get_eq_getElem, MvPolynomial.renameEquiv_apply,
-      AlgEquiv.coe_toRingEquiv, map_mul, MvPolynomial.rename_C, MvPolynomial.rename_X,
+      AlgEquiv.coe_ringEquiv, map_mul, MvPolynomial.rename_C, MvPolynomial.rename_X,
       finCongr_apply, Fin.cast_mk]
     simp [hfs]
   rwa [himage] at hcongr
@@ -205,8 +205,8 @@ theorem isRegular_ofFn_scaledVariable {B : Type u} [CommRing B] [IsRegularLocalR
 
 /-- Updating a tuple at `t` does not change its entries before position `t`. -/
 private theorem update_castLE_of_le {X : Type*} {d : ℕ} (f : Fin d → X) (t : Fin d) (v : X)
-    (l : Fin d) (hl : l.val ≤ t.val) (j : Fin l.val) :
-    Function.update f t v (j.castLE (Nat.le_of_lt l.isLt)) = f (j.castLE (Nat.le_of_lt l.isLt)) :=
+    (l : Fin d) (hl : l.1 ≤ t.1) (j : Fin l.1) :
+    Function.update f t v (j.castLE (Nat.le_of_lt l.2)) = f (j.castLE (Nat.le_of_lt l.2)) :=
   Function.update_of_ne (fun h => by have := congrArg Fin.val h; simp at this; omega) _ _
 
 /-- Ogoma's lemma for a tuple `ρ` in `Λ` whose image in a localization `B` of `Λ` at `S` is a
@@ -218,16 +218,16 @@ private theorem exists_mem_annihilator_sq_eq_of_isRegular_map {Λ : Type*} [Comm
     (hreg : IsRegular B (List.ofFn fun l => algebraMap Λ B (ρ l))) {e : ℕ} (he : 0 < e)
     (i : Fin d) :
     ∃ s ∈ S, ∀ m : ℕ, 0 < m →
-      ∀ x : Λ ⧸ Ideal.span (Set.range fun j : Fin i.val =>
-          ρ (j.castLE (Nat.le_of_lt i.isLt)) ^ e),
+      ∀ x : Λ ⧸ Ideal.span (Set.range fun j : Fin i.1 =>
+          ρ (j.castLE (Nat.le_of_lt i.2)) ^ e),
         x * Ideal.Quotient.mk _ (s ^ m * ρ i) = 0 ↔
           x * Ideal.Quotient.mk _ ((s ^ m * ρ i) ^ 2) = 0 := by
   refine exists_mem_annihilator_sq_eq_of_isSMulRegular_localizedModule S _ _ ?_
   refine isSMulRegular_localizedModule_quotient_of_isSMulRegular_map S B _ _ ?_
   have hJ : Ideal.map (algebraMap Λ B) (Ideal.span
-        (Set.range fun j : Fin i.val => ρ (j.castLE (Nat.le_of_lt i.isLt)) ^ e)) =
-      Ideal.span (Set.range fun j : Fin i.val =>
-        algebraMap Λ B (ρ (j.castLE (Nat.le_of_lt i.isLt))) ^ e) := by
+        (Set.range fun j : Fin i.1 => ρ (j.castLE (Nat.le_of_lt i.2)) ^ e)) =
+      Ideal.span (Set.range fun j : Fin i.1 =>
+        algebraMap Λ B (ρ (j.castLE (Nat.le_of_lt i.2))) ^ e) := by
     simp only [Ideal.map_span, ← Set.range_comp, Function.comp_def, map_pow]
   rw [hJ]
   exact isSMulRegular_quotient_span_prev_pow_of_isRegular _ hreg he i
@@ -250,8 +250,8 @@ theorem exists_annihilator_scaledVariable_sq_eq {P : Type u} [CommRing P] [IsNoe
     ∃ π' : Fin d → P, (∀ i, ∃ s ∈ p.primeCompl, π' i = s * π i) ∧
       Ideal.span (Set.range fun i => algebraMap P (Localization.AtPrime p) (π' i)) =
         IsLocalRing.maximalIdeal (Localization.AtPrime p) ∧
-      ∀ i : Fin d, ∀ x : MvPolynomial (Fin d) P ⧸ Ideal.span (Set.range fun j : Fin i.val =>
-          scaledVariable π' (j.castLE (Nat.le_of_lt i.isLt)) ^ e),
+      ∀ i : Fin d, ∀ x : MvPolynomial (Fin d) P ⧸ Ideal.span (Set.range fun j : Fin i.1 =>
+          scaledVariable π' (j.castLE (Nat.le_of_lt i.2)) ^ e),
         x * Ideal.Quotient.mk _ (scaledVariable π' i) = 0 ↔
           x * Ideal.Quotient.mk _ (scaledVariable π' i ^ 2) = 0 := by
   classical
@@ -265,11 +265,11 @@ theorem exists_annihilator_scaledVariable_sq_eq {P : Type u} [CommRing P] [IsNoe
   -- The structure map `R → B[t]` sends `γ_i` built from `π` to `γ_i` built from `f ∘ π`.
   have hmapC (x : P) : algebraMap R (MvPolynomial (Fin d) B) (MvPolynomial.C x) =
       MvPolynomial.C (f x) := by
-    change MvPolynomial.map (algebraMap P B) (MvPolynomial.C x) = _
+    show MvPolynomial.map (algebraMap P B) (MvPolynomial.C x) = _
     simp [hf]
   have hmapX (i : Fin d) : algebraMap R (MvPolynomial (Fin d) B) (MvPolynomial.X i) =
       MvPolynomial.X i := by
-    change MvPolynomial.map (algebraMap P B) (MvPolynomial.X i) = _
+    show MvPolynomial.map (algebraMap P B) (MvPolynomial.X i) = _
     simp
   have hmapγ (ρ : Fin d → P) (i : Fin d) :
       algebraMap R (MvPolynomial (Fin d) B) (scaledVariable ρ i) =
@@ -278,8 +278,8 @@ theorem exists_annihilator_scaledVariable_sq_eq {P : Type u} [CommRing P] [IsNoe
   -- Install the annihilator condition for the first `k` indices, by induction on `k`.
   have H : ∀ k ≤ d, ∃ π' : Fin d → P, (∀ i, ∃ s ∈ p.primeCompl, π' i = s * π i) ∧
       Ideal.span (Set.range fun i => f (π' i)) = IsLocalRing.maximalIdeal B ∧
-      (∀ i : Fin d, i.val < k → ∀ x : R ⧸ Ideal.span (Set.range fun j : Fin i.val =>
-          scaledVariable π' (j.castLE (Nat.le_of_lt i.isLt)) ^ e),
+      (∀ i : Fin d, i.1 < k → ∀ x : R ⧸ Ideal.span (Set.range fun j : Fin i.1 =>
+          scaledVariable π' (j.castLE (Nat.le_of_lt i.2)) ^ e),
         x * Ideal.Quotient.mk _ (scaledVariable π' i) = 0 ↔
           x * Ideal.Quotient.mk _ (scaledVariable π' i ^ 2) = 0) := by
     intro k
@@ -306,9 +306,9 @@ theorem exists_annihilator_scaledVariable_sq_eq {P : Type u} [CommRing P] [IsNoe
       have hγt : scaledVariable π'' t = s ^ 1 * scaledVariable π' t := by
         simp only [hπ'', Function.update_self, scaledVariable_apply, ← hs₀eq, map_mul, pow_one]
         ring
-      have hprefix (i : Fin d) (hi : i.val ≤ k) :
-          (fun j : Fin i.val => scaledVariable π'' (j.castLE (Nat.le_of_lt i.isLt)) ^ e) =
-          (fun j : Fin i.val => scaledVariable π' (j.castLE (Nat.le_of_lt i.isLt)) ^ e) := by
+      have hprefix (i : Fin d) (hi : i.1 ≤ k) :
+          (fun j : Fin i.1 => scaledVariable π'' (j.castLE (Nat.le_of_lt i.2)) ^ e) =
+          (fun j : Fin i.1 => scaledVariable π' (j.castLE (Nat.le_of_lt i.2)) ^ e) := by
         funext j
         simp only [scaledVariable_apply, hπ'', update_castLE_of_le π' t _ i hi j]
       refine ⟨π'', ?_, ?_, ?_⟩
@@ -332,7 +332,7 @@ theorem exists_annihilator_scaledVariable_sq_eq {P : Type u} [CommRing P] [IsNoe
             · rw [hpres j hj]
           _ = IsLocalRing.maximalIdeal B := hspan'
       · intro i hi
-        by_cases hik : i.val < k
+        by_cases hik : i.1 < k
         · have hit : i ≠ t := fun hcon => by
             have h1 : (i : ℕ) = (t : ℕ) := congrArg Fin.val hcon
             omega
@@ -346,7 +346,7 @@ theorem exists_annihilator_scaledVariable_sq_eq {P : Type u} [CommRing P] [IsNoe
           intro x
           simpa only [hγt, mul_pow, pow_one] using hsa 1 Nat.one_pos x
   obtain ⟨π', hrescale, hspan', hann⟩ := H d le_rfl
-  exact ⟨π', hrescale, hspan', fun i => hann i i.isLt⟩
+  exact ⟨π', hrescale, hspan', fun i => hann i i.2⟩
 
 /-! ### Ingredients for the enlargement induction -/
 
@@ -415,7 +415,7 @@ theorem exists_mem_pow_mul_eq_sum_of_localization_rel {Λ : Type*} [CommRing Λ]
     rw [map_mul, map_pow, hrel, map_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by rw [map_mul, hw j]; ring
   obtain ⟨v', hv'⟩ := IsLocalization.exists_of_eq (M := S) himg
-  refine ⟨(v' : Λ) * (v : Λ), S.mul_mem v'.property v.property,
+  refine ⟨(v' : Λ) * (v : Λ), S.mul_mem v'.2 v.2,
     fun j => (v' : Λ) ^ (M' + 1) * (v : Λ) ^ M' * w j, fun j => ?_, ?_⟩
   · rw [map_mul, map_mul, map_pow, map_pow, hw j, map_mul]
     ring
@@ -624,8 +624,8 @@ theorem exists_essentiallySmooth_enlargement_annihilator_sq_eq
       (∀ i, (δ i * π i) ^ (2 * N) = ∑ j, a j * lam i j) ∧
       (∀ i j, ∃ w : D', b' w = algebraMap Λ (truncatedLocalization Λ q n) (lam i j)) ∧
       (∀ i, ∃ w : D', b' w = algebraMap Λ (truncatedLocalization Λ q n) (δ i)) ∧
-      (∀ i : Fin d, ∀ x : Λ ⧸ Ideal.span (Set.range fun j : Fin i.val =>
-          (δ (j.castLE (Nat.le_of_lt i.isLt)) * π (j.castLE (Nat.le_of_lt i.isLt))) ^ e),
+      (∀ i : Fin d, ∀ x : Λ ⧸ Ideal.span (Set.range fun j : Fin i.1 =>
+          (δ (j.castLE (Nat.le_of_lt i.2)) * π (j.castLE (Nat.le_of_lt i.2))) ^ e),
         x * Ideal.Quotient.mk _ (δ i * π i) = 0 ↔
           x * Ideal.Quotient.mk _ ((δ i * π i) ^ 2) = 0) := by
   classical
@@ -636,11 +636,11 @@ theorem exists_essentiallySmooth_enlargement_annihilator_sq_eq
       (b' : D' →+* truncatedLocalization Λ q n) (_ : IsLocalHom c) (_ : IsLocalHom b'),
       c.IsEssentiallySmooth ∧ RingHom.Flat b' ∧ b'.comp c = b ∧
       (∀ i, δ i ∈ q.primeCompl) ∧
-      (∀ i : Fin d, i.val < kk → (δ i * π i) ^ (2 * N) = ∑ j, a j * lam i j) ∧
+      (∀ i : Fin d, i.1 < kk → (δ i * π i) ^ (2 * N) = ∑ j, a j * lam i j) ∧
       (∀ i j, ∃ w : D', b' w = algebraMap Λ (truncatedLocalization Λ q n) (lam i j)) ∧
       (∀ i, ∃ w : D', b' w = algebraMap Λ (truncatedLocalization Λ q n) (δ i)) ∧
-      (∀ i : Fin d, i.val < kk → ∀ x : Λ ⧸ Ideal.span (Set.range fun j : Fin i.val =>
-          (δ (j.castLE (Nat.le_of_lt i.isLt)) * π (j.castLE (Nat.le_of_lt i.isLt))) ^ e),
+      (∀ i : Fin d, i.1 < kk → ∀ x : Λ ⧸ Ideal.span (Set.range fun j : Fin i.1 =>
+          (δ (j.castLE (Nat.le_of_lt i.2)) * π (j.castLE (Nat.le_of_lt i.2))) ^ e),
         x * Ideal.Quotient.mk _ (δ i * π i) = 0 ↔
           x * Ideal.Quotient.mk _ ((δ i * π i) ^ 2) = 0) := by
     intro kk
@@ -657,8 +657,8 @@ theorem exists_essentiallySmooth_enlargement_annihilator_sq_eq
         hlamD, hδD, hB⟩ := ih (by omega)
       set t : Fin d := ⟨kk, by omega⟩
       have htval : (t : ℕ) = kk := rfl
-      have hlt (i : Fin d) (hi : i.val < kk + 1) (hit : i ≠ t) : i.val < kk := by
-        have : i.val ≠ kk := fun hcon => hit (Fin.ext (by omega))
+      have hlt (i : Fin d) (hi : i.1 < kk + 1) (hit : i ≠ t) : i.1 < kk := by
+        have : i.1 ≠ kk := fun hcon => hit (Fin.ext (by omega))
         omega
       -- The relation `π_t ^ (2N) = Σ_j a_j bb_j` over `Λ_q`, with the `bb_j` visible in `D'`.
       obtain ⟨bb, hbbrel, hbbD⟩ := exists_pow_eq_sum_coeff_mem_range q hn a hqN b' hflat
@@ -760,11 +760,11 @@ theorem exists_essentiallySmooth_enlargement_annihilator_sq_eq
           exact exists_eq_of_comp_eq hcomp₂ (exists_eq_of_comp_eq hcomp₁ (hδD i))
       · -- clause (b)
         intro i hi
-        have hprefix (v : Λ) (l : Fin d) (hl : l.val ≤ kk) :
-            (fun j : Fin l.val => (Function.update δ t v
-                (j.castLE (Nat.le_of_lt l.isLt)) * π (j.castLE (Nat.le_of_lt l.isLt))) ^ e) =
-            (fun j : Fin l.val => (δ (j.castLE (Nat.le_of_lt l.isLt)) *
-                π (j.castLE (Nat.le_of_lt l.isLt))) ^ e) := by
+        have hprefix (v : Λ) (l : Fin d) (hl : l.1 ≤ kk) :
+            (fun j : Fin l.1 => (Function.update δ t v
+                (j.castLE (Nat.le_of_lt l.2)) * π (j.castLE (Nat.le_of_lt l.2))) ^ e) =
+            (fun j : Fin l.1 => (δ (j.castLE (Nat.le_of_lt l.2)) *
+                π (j.castLE (Nat.le_of_lt l.2))) ^ e) := by
           funext j
           rw [update_castLE_of_le δ t v l hl j]
         by_cases hit : i = t
@@ -782,7 +782,7 @@ theorem exists_essentiallySmooth_enlargement_annihilator_sq_eq
   obtain ⟨δ, lam, D', hcr, hlr, har, c, b', hlc, hlb, hess, hflat, hcomp, hδq, hA, hlamD,
     hδD, hB⟩ := H d le_rfl
   exact ⟨δ, lam, D', hcr, hlr, har, c, b', hlc, hlb, hess, hflat, hcomp, hδq,
-    fun i => hA i i.isLt, hlamD, hδD, fun i => hB i i.isLt⟩
+    fun i => hA i i.2, hlamD, hδD, fun i => hB i i.2⟩
 
 end Stacks.Smoothing
 

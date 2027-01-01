@@ -130,7 +130,7 @@ public theorem succ_le_topologicalKrullDim_of_ssubset {T : Type*} [TopologicalSp
     have hsub : (F p.last : Set (↥C)) ⊆ {x : ↥C | (x : T) ∈ V} := by
       refine (IsClosed.closure_subset_iff hVset).mpr ?_
       rintro _ ⟨w, -, rfl⟩
-      exact w.property
+      exact w.2
     exact hcV (hsub hc)
   have hq := Order.LTSeries.length_le_krullDim ((p.map F hF).snoc top hlt)
   have hlen : ((p.map F hF).snoc top hlt).length = p.length + 1 := by
@@ -168,35 +168,33 @@ public theorem ringKrullDim_stalk_le_one_of_isLocallyPrincipal {X : Scheme.{u}}
     (hmin : ∀ y ∈ (I.support : Set X), y ⤳ ξ → y = ξ) :
     ringKrullDim (X.presheaf.stalk ξ) ≤ 1 := by
   obtain ⟨V, hξV, hprin⟩ := hI ξ
-  have hNoeth : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
-  have hzl : ξ ∈ X.zeroLocus (U := V.val) (I.ideal V) := I.supportSet_subset_zeroLocus V hξ
-  have hfs : V.property.fromSpec (V.property.primeIdealOf
-      ⟨ξ, hξV⟩) = ξ := V.property.fromSpec_primeIdealOf ⟨ξ, hξV⟩
-  have hzq : ∀ q : PrimeSpectrum Γ(X, V.val), (I.ideal V : Set Γ(X, V.val)) ⊆ q.asIdeal ↔
-      V.property.fromSpec q ∈ X.zeroLocus (U := V.val) (I.ideal V) := fun q => by
-    rw [← PrimeSpectrum.mem_zeroLocus, ← V.property.fromSpec_preimage_zeroLocus]
+  have hNoeth : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  have hzl : ξ ∈ X.zeroLocus (U := V.1) (I.ideal V) := I.supportSet_subset_zeroLocus V hξ
+  have hfs : V.2.fromSpec (V.2.primeIdealOf ⟨ξ, hξV⟩) = ξ := V.2.fromSpec_primeIdealOf ⟨ξ, hξV⟩
+  have hzq : ∀ q : PrimeSpectrum Γ(X, V.1), (I.ideal V : Set Γ(X, V.1)) ⊆ q.asIdeal ↔
+      V.2.fromSpec q ∈ X.zeroLocus (U := V.1) (I.ideal V) := fun q => by
+    rw [← PrimeSpectrum.mem_zeroLocus, ← V.2.fromSpec_preimage_zeroLocus]
     exact Iff.rfl
-  have hle : (I.ideal V : Set Γ(X, V.val)) ⊆ (V.property.primeIdealOf ⟨ξ, hξV⟩).asIdeal :=
+  have hle : (I.ideal V : Set Γ(X, V.1)) ⊆ (V.2.primeIdealOf ⟨ξ, hξV⟩).asIdeal :=
     (hzq _).mpr (by rw [hfs]; exact hzl)
-  have key : ∀ q : PrimeSpectrum Γ(X, V.val),
-      (I.ideal V : Set Γ(X, V.val)) ⊆ q.asIdeal →
-      q.asIdeal ≤ (V.property.primeIdealOf ⟨ξ, hξV⟩).asIdeal → q = V.property.primeIdealOf ⟨ξ,
-          hξV⟩ := by
+  have key : ∀ q : PrimeSpectrum Γ(X, V.1),
+      (I.ideal V : Set Γ(X, V.1)) ⊆ q.asIdeal →
+      q.asIdeal ≤ (V.2.primeIdealOf ⟨ξ, hξV⟩).asIdeal → q = V.2.primeIdealOf ⟨ξ, hξV⟩ := by
     intro q hq hqle
-    have hy : V.property.fromSpec q ∈ (I.support : Set X) := by
+    have hy : V.2.fromSpec q ∈ (I.support : Set X) := by
       refine I.zeroLocus_inter_subset_supportSet V ⟨?_, ?_⟩
       · exact (hzq q).mp hq
-      · exact V.property.range_fromSpec.le ⟨q, rfl⟩
-    have hsp : V.property.fromSpec q ⤳ ξ := by
+      · exact V.2.range_fromSpec.le ⟨q, rfl⟩
+    have hsp : V.2.fromSpec q ⤳ ξ := by
       rw [← hfs]
-      exact ((PrimeSpectrum.le_iff_specializes _ _).mp hqle).map V.property.fromSpec.continuous
+      exact ((PrimeSpectrum.le_iff_specializes _ _).mp hqle).map V.2.fromSpec.continuous
     have heq := hmin _ hy hsp
-    have := V.property.isOpenImmersion_fromSpec
-    exact V.property.fromSpec.isOpenEmbedding.injective (heq.trans hfs.symm)
-  have hminp : (V.property.primeIdealOf ⟨ξ, hξV⟩).asIdeal ∈ (I.ideal V).minimalPrimes := by
-    refine ⟨⟨(V.property.primeIdealOf ⟨ξ, hξV⟩).isPrime, hle⟩, ?_⟩
+    have := V.2.isOpenImmersion_fromSpec
+    exact V.2.fromSpec.isOpenEmbedding.injective (heq.trans hfs.symm)
+  have hminp : (V.2.primeIdealOf ⟨ξ, hξV⟩).asIdeal ∈ (I.ideal V).minimalPrimes := by
+    refine ⟨⟨(V.2.primeIdealOf ⟨ξ, hξV⟩).isPrime, hle⟩, ?_⟩
     exact fun q hq hqle => (congrArg PrimeSpectrum.asIdeal (key ⟨q, hq.1⟩ hq.2 hqle)).ge
-  rw [V.property.ringKrullDim_stalk_eq_height ξ hξV]
+  rw [V.2.ringKrullDim_stalk_eq_height ξ hξV]
   exact_mod_cast Ideal.height_le_one_of_isPrincipal_of_mem_minimalPrimes (I.ideal V) _ hminp
 
 /-- **Stacks 053R, Noetherian case, the specialization step.** Let `f : X ⟶ S` be a dominant

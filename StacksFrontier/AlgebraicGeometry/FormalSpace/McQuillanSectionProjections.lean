@@ -114,7 +114,7 @@ theorem surjective_sections_eval_of_surjective_family {F : K ⥤ Type w} {X : Ty
     (π : ∀ k : K, X → F.obj k)
     (hπ : ∀ ⦃k l : K⦄ (f : k ⟶ l) (x : X), F.map f (π k x) = π l x)
     (hsurj : ∀ k : K, Function.Surjective (π k)) (k₀ : K) :
-    Function.Surjective fun s : F.sections ↦ s.val k₀ := by
+    Function.Surjective fun s : F.sections ↦ s.1 k₀ := by
   intro y
   obtain ⟨x, hx⟩ := hsurj k₀ y
   exact ⟨⟨fun k ↦ π k x, fun {_ _} f ↦ hπ f x⟩, hx⟩
@@ -124,20 +124,20 @@ whose components are surjective: the image of a section is a section, and a prei
 given element under the component at the chosen stage is lifted to a section of the source. -/
 theorem surjective_sections_eval_of_natTrans {F G : K ⥤ Type w} (α : F ⟶ G)
     (hα : ∀ k : K, Function.Surjective (α.app k)) {k₀ : K}
-    (hF : Function.Surjective fun s : F.sections ↦ s.val k₀) :
-    Function.Surjective fun s : G.sections ↦ s.val k₀ := by
+    (hF : Function.Surjective fun s : F.sections ↦ s.1 k₀) :
+    Function.Surjective fun s : G.sections ↦ s.1 k₀ := by
   intro y
   obtain ⟨x, hx⟩ := hα k₀ y
   obtain ⟨s, hs⟩ := hF x
-  refine ⟨⟨fun k ↦ α.app k (s.val k), fun {k l} f ↦ ?_⟩, (congrArg (α.app k₀) hs).trans hx⟩
-  rw [← NatTrans.naturality_apply α f (s.val k), s.property f]
+  refine ⟨⟨fun k ↦ α.app k (s.1 k), fun {k l} f ↦ ?_⟩, (congrArg (α.app k₀) hs).trans hx⟩
+  rw [← NatTrans.naturality_apply α f (s.1 k), s.2 f]
 
 /-- Non-surjectivity of an evaluation map on sections passes back along a natural
 transformation all of whose components are surjective. -/
 theorem not_surjective_sections_eval_of_natTrans {F G : K ⥤ Type w} (α : F ⟶ G)
     (hα : ∀ k : K, Function.Surjective (α.app k)) {k₀ : K}
-    (hG : ¬ Function.Surjective fun s : G.sections ↦ s.val k₀) :
-    ¬ Function.Surjective fun s : F.sections ↦ s.val k₀ :=
+    (hG : ¬ Function.Surjective fun s : G.sections ↦ s.1 k₀) :
+    ¬ Function.Surjective fun s : F.sections ↦ s.1 k₀ :=
   fun hF ↦ hG (surjective_sections_eval_of_natTrans α hα hF)
 
 /-- A functor to `Type` with at most one section cannot evaluate onto a stage with more than
@@ -145,7 +145,7 @@ one element. This is how a vanishing inverse limit obstructs surjectivity of its
 -/
 theorem not_surjective_sections_eval_of_subsingleton_sections {F : K ⥤ Type w} {k₀ : K}
     (hF : Subsingleton F.sections) (hk : ¬ Subsingleton (F.obj k₀)) :
-    ¬ Function.Surjective fun s : F.sections ↦ s.val k₀ := by
+    ¬ Function.Surjective fun s : F.sections ↦ s.1 k₀ := by
   intro h
   refine hk ⟨fun a b ↦ ?_⟩
   obtain ⟨s, hs⟩ := h a
@@ -201,7 +201,7 @@ theorem surjective_restrict {s t : FiniteSubset α} (h : s ≤ t) :
     · simp only [dite_eq_right ha, dite_eq_right hb] at hab
       exact congrArg Subtype.val (hc (by omega : c ⟨a, ha⟩ = c ⟨b, hb⟩))
   · refine Function.Embedding.ext fun a ↦ ?_
-    change (if ha : (a.val : α) ∈ s.val then _ else _) = e a
+    show (if ha : (a.val : α) ∈ s.val then _ else _) = e a
     rw [dite_eq_left a.property]
 
 /-- There is no compatible family of injections of all finite subsets of an uncountable set
@@ -247,15 +247,14 @@ theorem surjective_map_system {j k : (FiniteSubset α)ᵒᵖ} (g : j ⟶ k) :
 /-- Waterhouse's system has no sections. -/
 theorem isEmpty_sections_system (α : Type u) [Uncountable α] :
     IsEmpty (system α).sections :=
-  ⟨fun q ↦ not_exists_compatible_restrict α (fun s ↦ q.val (op s)) fun _ _ h ↦
-      q.property (homOfLE h).op⟩
+  ⟨fun q ↦ not_exists_compatible_restrict α (fun s ↦ q.1 (op s)) fun _ _ h ↦ q.2 (homOfLE h).op⟩
 
 /-- **The hypothesis of `not_hasSurjectiveSectionProjections_of_natTrans` is satisfiable.**
 Waterhouse's system has surjective transition maps and nonempty stages, yet no sections at
 all, so none of its evaluation maps on sections is surjective. -/
 theorem not_surjective_sections_eval_system (α : Type u) [Uncountable α]
     (j : (FiniteSubset α)ᵒᵖ) :
-    ¬ Function.Surjective fun s : (system α).sections ↦ s.val j := by
+    ¬ Function.Surjective fun s : (system α).sections ↦ s.1 j := by
   intro h
   obtain ⟨e⟩ := nonempty_obj_system j
   obtain ⟨s, -⟩ := h e
@@ -293,7 +292,7 @@ theorem not_hasSurjectiveSectionProjections_of_natTrans {I : Type (u + 1)} [Cate
     {D : I ⥤ BigAffineFppf B S hS} {G : Iᵒᵖ ⥤ Type u}
     (α : sectionDiagram B S hS D ⋙ forget CommRingCat.{u} ⟶ G)
     (hα : ∀ j : Iᵒᵖ, Function.Surjective (α.app j)) {i₀ : I}
-    (hG : ¬ Function.Surjective fun s : G.sections ↦ s.val (op i₀)) :
+    (hG : ¬ Function.Surjective fun s : G.sections ↦ s.1 (op i₀)) :
     ¬ HasSurjectiveSectionProjections B S hS D :=
   fun h ↦ Functor.not_surjective_sections_eval_of_natTrans α hα hG (h i₀)
 

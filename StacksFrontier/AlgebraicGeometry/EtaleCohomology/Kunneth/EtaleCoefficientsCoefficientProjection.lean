@@ -68,27 +68,6 @@ Not registered: derived base change over `X` and over the finite schemes over it
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
-attribute [local instance]
-  Stacks.Cohomology.CoefficientChange.additive_pullbackTopos_coefficientChange
-attribute [local instance]
-  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.additive_coefficientHom_pushforwardTopos
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.hasMapBifunctor_sheafTensor
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteColimits_coefficientHom_pushforwardTopos
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteLimits_coefficientHom_pushforwardTopos
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullbackCommShift
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullback_isTriangulated
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pushforwardCommShift
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_additive
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_obj_additive
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -307,7 +286,7 @@ theorem isIso_coefficientProjectionMap_of_isIso_unit
           DerivedCategory.Q.map εF = (derivedPullbackComparison c).app
               ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj ρF) ≫
             qΛ'.hom.app ((pullbackComplex c).obj ρF) ≫ DerivedCategory.Q.map εF := by
-        change (derivedPullback c).map (qΛ.hom.app ρF) ≫ ((derivedPullback c).map (qΛ.inv.app ρF) ≫
+        show (derivedPullback c).map (qΛ.hom.app ρF) ≫ ((derivedPullback c).map (qΛ.inv.app ρF) ≫
           ((derivedPullbackComparison c).app _ ≫ qΛ'.hom.app _)) ≫ DerivedCategory.Q.map εF = _
         exact map_hom_comp_map_inv_comp_assoc (derivedPullback c) (qΛ.app ρF) _ _ _
       have h₂ : (derivedPullbackComparison c).app
@@ -339,7 +318,7 @@ theorem isIso_coefficientProjectionMap_of_isIso_unit
     have hx' : (coefficientPullback φ Z).map (qΛ.hom.app Tot) ≫ x =
         (derivedPullbackComparison c).app
           ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj Tot) ≫ rest := by
-      change (derivedPullback c).map (qΛ.hom.app Tot) ≫ ((derivedPullback c).map (qΛ.inv.app Tot) ≫
+      show (derivedPullback c).map (qΛ.hom.app Tot) ≫ ((derivedPullback c).map (qΛ.inv.app Tot) ≫
         ((derivedPullbackComparison c).app _ ≫ qΛ'.hom.app _)) ≫ _ = _
       exact map_hom_comp_map_inv_comp_assoc (derivedPullback c) (qΛ.app Tot) _ _ _
     have hu : (coefficientAdjunction φ Z).unit.app (DerivedCategory.Qh.obj

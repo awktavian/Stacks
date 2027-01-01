@@ -45,8 +45,7 @@ variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Co
 /-- The lower-shriek extension of an algebraic space over `T` to `S`. -/
 noncomputable abbrev relocalizeSpaceLowerShriek (Y : AlgebraicSpaces B T hT) :
     AlgebraicSpaces B S hS :=
-  ⟨(OverShriek.relocalizePresheafFunctor g).obj Y.obj,
-      isAlgebraicSpace_relocalize' B hT hS g Y.obj Y.property⟩
+  ⟨(OverShriek.relocalizePresheafFunctor g).obj Y.1, isAlgebraicSpace_relocalize' B hT hS g Y.1 Y.2⟩
 
 variable {Y Z : AlgebraicSpaces B T hT} (φ : Y ⟶ Z) (hφ : yoneda.relativelyRepresentable φ.hom)
 

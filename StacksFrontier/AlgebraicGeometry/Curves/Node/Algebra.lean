@@ -97,7 +97,7 @@ private theorem exists_surjective_mvPowerSeries_of_residueSection
   let ha : MvPowerSeries.HasEval y :=
     { hpow := fun i => WithIdeal.isTopologicallyNilpotent_of_mem
         (by
-          change y i ∈ maximalIdeal R
+          show y i ∈ maximalIdeal R
           rw [← hy]
           exact Ideal.subset_span ⟨i, rfl⟩)
       tendsto_zero := by simp [Filter.cofinite_eq_bot] }
@@ -256,8 +256,7 @@ private theorem span_pair_eq_maximal_of_cotangent_span {R : Type*} [CommRing R]
     rw [Submodule.span_le, Set.image_pair, Set.pair_subset_iff]
     exact ⟨Submodule.mem_map_of_mem hxN, Submodule.mem_map_of_mem hyN⟩
   have hN : N = ⊤ := (CotangentSpace.map_eq_top_iff (M := N)).mp (top_unique (hspanR ▸ hle))
-  refine le_antisymm (Ideal.span_le.mpr
-      (Set.pair_subset_iff.2 ⟨x.property, y.property⟩)) fun z hz => ?_
+  refine le_antisymm (Ideal.span_le.mpr (Set.pair_subset_iff.2 ⟨x.2, y.2⟩)) fun z hz => ?_
   exact (hN.symm ▸ Submodule.mem_top : (⟨z, hz⟩ : maximalIdeal R) ∈ N)
 
 private theorem span_pair_subtype_eq_top_of_ideal_span_eq_maximal {R : Type*}
@@ -266,10 +265,10 @@ private theorem span_pair_subtype_eq_top_of_ideal_span_eq_maximal {R : Type*}
     Submodule.span R ({g₁, g₂} : Set (maximalIdeal R)) = ⊤ := by
   refine eq_top_iff.mpr fun z _ => ?_
   obtain ⟨a, b, hab⟩ := exists_linear_combination_of_mem_span_pair
-    (g₁ : R) (g₂ : R) (z : R) (hgrad.symm ▸ z.property)
+    (g₁ : R) (g₂ : R) (z : R) (hgrad.symm ▸ z.2)
   have heq : z = a • g₁ + b • g₂ := by
     apply Subtype.ext
-    change (z : R) = a * (g₁ : R) + b * (g₂ : R)
+    show (z : R) = a * (g₁ : R) + b * (g₂ : R)
     rw [hab]
     ring
   rw [heq]
@@ -377,16 +376,16 @@ private theorem nodal_gradient_generates_maximalIdeal {A : Type v} [CommRing A]
     (hy : e ⟨1⟩ = (maximalIdeal A).toCotangent y)
     (hdet : residue A (4 * a * c - b ^ 2) ≠ 0) :
     Ideal.span
-      ({2 * a * x.val + b * y.val, b * x.val + 2 * c * y.val} : Set A) =
+      ({2 * a * x.1 + b * y.1, b * x.1 + 2 * c * y.1} : Set A) =
       maximalIdeal A := by
   let e₀ : CotangentSpace A := e ⟨0⟩
   let e₁ : CotangentSpace A := e ⟨1⟩
   let d : A := 4 * a * c - b ^ 2
   have hd : IsUnit d := (residue_ne_zero_iff_isUnit d).mp hdet
-  let g₁ : maximalIdeal A := ⟨2 * a * x.val + b * y.val,
-    Ideal.add_mem _ (Ideal.mul_mem_left _ _ x.property) (Ideal.mul_mem_left _ _ y.property)⟩
-  let g₂ : maximalIdeal A := ⟨b * x.val + 2 * c * y.val,
-    Ideal.add_mem _ (Ideal.mul_mem_left _ _ x.property) (Ideal.mul_mem_left _ _ y.property)⟩
+  let g₁ : maximalIdeal A := ⟨2 * a * x.1 + b * y.1,
+    Ideal.add_mem _ (Ideal.mul_mem_left _ _ x.2) (Ideal.mul_mem_left _ _ y.2)⟩
+  let g₂ : maximalIdeal A := ⟨b * x.1 + 2 * c * y.1,
+    Ideal.add_mem _ (Ideal.mul_mem_left _ _ x.2) (Ideal.mul_mem_left _ _ y.2)⟩
   have harg₁ : g₁ = (2 * a) • x + b • y := rfl
   have harg₂ : g₂ = b • x + (2 * c) • y := rfl
   have hq₁ : (maximalIdeal A).toCotangent g₁ =
@@ -437,12 +436,12 @@ private theorem span_pair_eq_maximal_of_nodal_gradient_span {A : Type v} [CommRi
     [IsLocalRing A] (x y : maximalIdeal A) (a b c : A)
     (hdet : residue A (4 * a * c - b ^ 2) ≠ 0)
     (hgrad : Ideal.span
-      ({2 * a * x.val + b * y.val, b * x.val + 2 * c * y.val} : Set A) = maximalIdeal A) :
+      ({2 * a * x.1 + b * y.1, b * x.1 + 2 * c * y.1} : Set A) = maximalIdeal A) :
     Ideal.span ({(x : A), (y : A)} : Set A) = maximalIdeal A := by
   have hd : IsUnit (4 * a * c - b ^ 2) := (residue_ne_zero_iff_isUnit _).mp hdet
-  let J : Ideal A := Ideal.span {2 * a * x.val + b * y.val, b * x.val + 2 * c * y.val}
+  let J : Ideal A := Ideal.span {2 * a * x.1 + b * y.1, b * x.1 + 2 * c * y.1}
   let L : Ideal A := Ideal.span {(x : A), (y : A)}
-  obtain ⟨hxJ, hyJ⟩ := mem_of_nodal_gradient_mem J a b c x.val y.val hd
+  obtain ⟨hxJ, hyJ⟩ := mem_of_nodal_gradient_mem J a b c x.1 y.1 hd
     (Ideal.subset_span (by simp)) (Ideal.subset_span (by simp))
   have hLJ : L ≤ J := Ideal.span_le.mpr (Set.pair_subset_iff.2 ⟨hxJ, hyJ⟩)
   have hJL : J ≤ L := by
@@ -456,8 +455,7 @@ private theorem span_pair_eq_maximal_of_nodal_gradient_span {A : Type v} [CommRi
       exact Ideal.add_mem _
         (Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp)))
         (Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp)))
-  exact le_antisymm (Ideal.span_le.mpr
-      (Set.pair_subset_iff.2 ⟨x.property, y.property⟩)) (hgrad.symm.le.trans hJL)
+  exact le_antisymm (Ideal.span_le.mpr (Set.pair_subset_iff.2 ⟨x.2, y.2⟩)) (hgrad.symm.le.trans hJL)
 
 private def NodalCorrectionState (R : Type*) [CommRing R]
     (m : Ideal R) (a b c : R) (n : ℕ) :=
@@ -468,31 +466,31 @@ private def NodalCorrectionState (R : Type*) [CommRing R]
 private def NodalCorrectionNext (R : Type*) [CommRing R]
     (m : Ideal R) (a b c : R) (n : ℕ) (s : NodalCorrectionState R m a b c n) :=
   {t : NodalCorrectionState R m a b c (n + 1) //
-    t.val.1 - s.val.1 ∈ m ^ (n + 2) ∧ t.val.2 - s.val.2 ∈ m ^ (n + 2)}
+    t.1.1 - s.1.1 ∈ m ^ (n + 2) ∧ t.1.2 - s.1.2 ∈ m ^ (n + 2)}
 
 private theorem nodalCorrectionNext_nonempty {R : Type*} [CommRing R]
     [IsLocalRing R] [IsNoetherianRing R] (m : Ideal R) (hm : m = maximalIdeal R)
     (a b c : R) (n : ℕ) (s : NodalCorrectionState R m a b c n) :
     Nonempty (NodalCorrectionNext R m a b c n s) := by
   subst hm
-  rcases s.property with ⟨hsx, hsy, hsq, hsgrad⟩
+  rcases s.2 with ⟨hsx, hsy, hsq, hsgrad⟩
   obtain ⟨u, v, hu, hv, hq⟩ := nodalQuadratic_correction_step (maximalIdeal R)
-    (n + 1) (by omega) a b c s.val.1 s.val.2 hsgrad hsq
+    (n + 1) (by omega) a b c s.1.1 s.1.2 hsgrad hsq
   have hpow : 2 ≤ n + 2 := by omega
   have hu₂ : u ∈ (maximalIdeal R) ^ 2 := Ideal.pow_le_pow_right hpow hu
   have hv₂ : v ∈ (maximalIdeal R) ^ 2 := Ideal.pow_le_pow_right hpow hv
-  have hx : s.val.1 + u ∈ maximalIdeal R :=
+  have hx : s.1.1 + u ∈ maximalIdeal R :=
     Ideal.add_mem _ hsx (Ideal.pow_le_self two_ne_zero hu₂)
-  have hy : s.val.2 + v ∈ maximalIdeal R :=
+  have hy : s.1.2 + v ∈ maximalIdeal R :=
     Ideal.add_mem _ hsy (Ideal.pow_le_self two_ne_zero hv₂)
-  have hgrad := nodal_gradient_span_stable a b c s.val.1 s.val.2 u v
+  have hgrad := nodal_gradient_span_stable a b c s.1.1 s.1.2 u v
     hsx hsy hu₂ hv₂ hsgrad
   let t : NodalCorrectionState R (maximalIdeal R) a b c (n + 1) :=
-    ⟨(s.val.1 + u, s.val.2 + v), hx, hy, by simpa using hq, hgrad⟩
+    ⟨(s.1.1 + u, s.1.2 + v), hx, hy, by simpa using hq, hgrad⟩
   refine ⟨⟨t, ⟨?_, ?_⟩⟩⟩
-  · change (s.val.1 + u) - s.val.1 ∈ (maximalIdeal R) ^ (n + 2)
+  · show (s.1.1 + u) - s.1.1 ∈ (maximalIdeal R) ^ (n + 2)
     simpa using hu
-  · change (s.val.2 + v) - s.val.2 ∈ (maximalIdeal R) ^ (n + 2)
+  · show (s.1.2 + v) - s.1.2 ∈ (maximalIdeal R) ^ (n + 2)
     simpa using hv
 
 private noncomputable def nodalCorrectionNext {R : Type*} [CommRing R]
@@ -507,25 +505,25 @@ private noncomputable def nodalCorrectionSequence {R : Type*} [CommRing R]
       (n : ℕ) → NodalCorrectionState R (maximalIdeal R) a b c n
   | s₀, 0 => s₀
   | s₀, n + 1 =>
-      (nodalCorrectionNext a b c n (nodalCorrectionSequence a b c s₀ n)).val
+      (nodalCorrectionNext a b c n (nodalCorrectionSequence a b c s₀ n)).1
 
 private theorem nodalCorrectionSequence_step_x {R : Type*} [CommRing R]
     [IsLocalRing R] [IsNoetherianRing R] (a b c : R)
     (s₀ : NodalCorrectionState R (maximalIdeal R) a b c 0) (n : ℕ) :
-    (nodalCorrectionSequence a b c s₀ (n + 1)).val.1 -
-      (nodalCorrectionSequence a b c s₀ n).val.1 ∈ (maximalIdeal R) ^ (n + 2) := by
-  change (nodalCorrectionNext a b c n (nodalCorrectionSequence a b c s₀ n)).val.val.1 -
-      (nodalCorrectionSequence a b c s₀ n).val.1 ∈ (maximalIdeal R) ^ (n + 2)
-  exact (nodalCorrectionNext a b c n (nodalCorrectionSequence a b c s₀ n)).property.1
+    (nodalCorrectionSequence a b c s₀ (n + 1)).1.1 -
+      (nodalCorrectionSequence a b c s₀ n).1.1 ∈ (maximalIdeal R) ^ (n + 2) := by
+  show (nodalCorrectionNext a b c n (nodalCorrectionSequence a b c s₀ n)).1.1.1 -
+      (nodalCorrectionSequence a b c s₀ n).1.1 ∈ (maximalIdeal R) ^ (n + 2)
+  exact (nodalCorrectionNext a b c n (nodalCorrectionSequence a b c s₀ n)).2.1
 
 private theorem nodalCorrectionSequence_step_y {R : Type*} [CommRing R]
     [IsLocalRing R] [IsNoetherianRing R] (a b c : R)
     (s₀ : NodalCorrectionState R (maximalIdeal R) a b c 0) (n : ℕ) :
-    (nodalCorrectionSequence a b c s₀ (n + 1)).val.2 -
-      (nodalCorrectionSequence a b c s₀ n).val.2 ∈ (maximalIdeal R) ^ (n + 2) := by
-  change (nodalCorrectionNext a b c n (nodalCorrectionSequence a b c s₀ n)).val.val.2 -
-      (nodalCorrectionSequence a b c s₀ n).val.2 ∈ (maximalIdeal R) ^ (n + 2)
-  exact (nodalCorrectionNext a b c n (nodalCorrectionSequence a b c s₀ n)).property.2
+    (nodalCorrectionSequence a b c s₀ (n + 1)).1.2 -
+      (nodalCorrectionSequence a b c s₀ n).1.2 ∈ (maximalIdeal R) ^ (n + 2) := by
+  show (nodalCorrectionNext a b c n (nodalCorrectionSequence a b c s₀ n)).1.1.2 -
+      (nodalCorrectionSequence a b c s₀ n).1.2 ∈ (maximalIdeal R) ^ (n + 2)
+  exact (nodalCorrectionNext a b c n (nodalCorrectionSequence a b c s₀ n)).2.2
 
 private theorem nodalQuadratic_sub_mem_of_coord_sub_mem {R : Type*} [CommRing R]
     (I : Ideal R) (n : ℕ) (a b c x y x' y' : R)
@@ -586,8 +584,8 @@ private theorem exists_exact_nodal_quadratic_root {R : Type*} [CommRing R]
   let s₀ : NodalCorrectionState R (maximalIdeal R) a b c 0 :=
     ⟨(x₀, y₀), hx₀, hy₀, by simpa using hq₀, hgrad₀⟩
   let S := nodalCorrectionSequence a b c s₀
-  let f : ℕ → R := fun n => (S n).val.1
-  let g : ℕ → R := fun n => (S n).val.2
+  let f : ℕ → R := fun n => (S n).1.1
+  let g : ℕ → R := fun n => (S n).1.2
   have htel (z : ℕ → R) : ∀ p q, p ≤ q →
       z p - z q = ∑ k ∈ Finset.Ico p q, (z k - z (k + 1)) := by
     intro p q hpq
@@ -638,25 +636,25 @@ private theorem exists_exact_nodal_quadratic_root {R : Type*} [CommRing R]
   have hQall (n : ℕ) : a * xlim ^ 2 + b * xlim * ylim + c * ylim ^ 2 ∈
       (maximalIdeal R) ^ n := by
     have hq : a * f n ^ 2 + b * f n * g n + c * g n ^ 2 ∈ (maximalIdeal R) ^ n :=
-      Ideal.pow_le_pow_right (by omega) (S n).property.2.2.1
+      Ideal.pow_le_pow_right (by omega) (S n).2.2.2.1
     simpa using Ideal.add_mem _ (hQlim n) hq
   have hQzero : a * xlim ^ 2 + b * xlim * ylim + c * ylim ^ 2 = 0 := by
     apply (IsAdicComplete.toIsHausdorff (I := maximalIdeal R) (M := R)).haus
     intro n
-    change a * xlim ^ 2 + b * xlim * ylim + c * ylim ^ 2 ≡
+    show a * xlim ^ 2 + b * xlim * ylim + c * ylim ^ 2 ≡
       0 [SMOD (maximalIdeal R) ^ n • ⊤]
     rw [SModEq.sub_mem]
     simpa [smul_eq_mul, Ideal.mul_top] using hQall n
   let s₂ := S 2
-  have hfx₂ : f 2 ∈ maximalIdeal R := s₂.property.1
-  have hgy₂ : g 2 ∈ maximalIdeal R := s₂.property.2.1
+  have hfx₂ : f 2 ∈ maximalIdeal R := s₂.2.1
+  have hgy₂ : g 2 ∈ maximalIdeal R := s₂.2.2.1
   have hpow2 : (maximalIdeal R) ^ 2 ≤ maximalIdeal R := Ideal.pow_le_self two_ne_zero
   have hxlim_local : xlim ∈ maximalIdeal R := by
     simpa [sub_add_cancel] using Ideal.add_mem _ (hpow2 (hxlim_mem 2)) hfx₂
   have hylim_local : ylim ∈ maximalIdeal R := by
     simpa [sub_add_cancel] using Ideal.add_mem _ (hpow2 (hylim_mem 2)) hgy₂
   have hgrad₂ : Ideal.span ({2 * a * f 2 + b * g 2, b * f 2 + 2 * c * g 2} : Set R) =
-      maximalIdeal R := s₂.property.2.2.2
+      maximalIdeal R := s₂.2.2.2.2
   have hgrad' := nodal_gradient_span_stable a b c (f 2) (g 2)
     (xlim - f 2) (ylim - g 2) hfx₂ hgy₂ (hxlim_mem 2) (hylim_mem 2) hgrad₂
   have hgradlim : Ideal.span ({2 * a * xlim + b * ylim, b * xlim + 2 * c * ylim} : Set R) =
@@ -711,7 +709,7 @@ private theorem not_isRegularLocalRing_of_hasNodalQuadraticRelation
       Module.finrank_eq_card_basis e]
     simp [BinaryIndex]
   obtain ⟨ha, hb, hc⟩ :=
-    coefficients_mem_maximalIdeal_of_quadratic_relation x.val y.val a b c hspan hrank hrel
+    coefficients_mem_maximalIdeal_of_quadratic_relation x.1 y.1 a b c hspan hrank hrel
   apply hdet
   simp [(residue_eq_zero_iff a).2 ha, (residue_eq_zero_iff b).2 hb, (residue_eq_zero_iff c).2 hc]
 
@@ -828,7 +826,7 @@ private theorem maximalIdeal_mvPowerSeries_eq_span_X
         simpa [this] using hzero)
     simpa using hmem
   · rintro _ ⟨i, rfl⟩
-    change MvPowerSeries.X i ∈ maximalIdeal (MvPowerSeries (Fin n) K)
+    show MvPowerSeries.X i ∈ maximalIdeal (MvPowerSeries (Fin n) K)
     rw [mem_maximalIdeal, mem_nonunits_iff, MvPowerSeries.isUnit_iff_constantCoeff]
     simp
 
@@ -937,8 +935,8 @@ private theorem kernel_le_square_of_cotangent_basis
     (x y : maximalIdeal R)
     (e : Module.Basis (BinaryIndex (ResidueField R))
       (ResidueField R) (CotangentSpace R))
-    (hx : F (MvPowerSeries.X 0) = x.val)
-    (hy : F (MvPowerSeries.X 1) = y.val)
+    (hx : F (MvPowerSeries.X 0) = x.1)
+    (hy : F (MvPowerSeries.X 1) = y.1)
     (he₀ : e ⟨0⟩ = (maximalIdeal R).toCotangent x)
     (he₁ : e ⟨1⟩ = (maximalIdeal R).toCotangent y) :
     RingHom.ker F ≤ (maximalIdeal (MvPowerSeries (Fin 2) K)) ^ 2 := by
@@ -955,16 +953,16 @@ private theorem kernel_le_square_of_cotangent_basis
   obtain ⟨g, _, hdecomp⟩ :=
     Stacks.MvPowerSeries.RegularParameters.exists_sum_X_mul_of_constantCoeff_eq_zero p hpcc
   have hFp : F p = 0 := RingHom.mem_ker.mp hp
-  have hEq : x.val * F (g 0) + y.val * F (g 1) = 0 := by
+  have hEq : x.1 * F (g 0) + y.1 * F (g 1) = 0 := by
     rw [hdecomp] at hFp
     simpa [Fin.sum_univ_two, hx, hy] using hFp
   let z : maximalIdeal R :=
-    ⟨x.val * F (g 0) + y.val * F (g 1),
-      Ideal.add_mem _ (Ideal.mul_mem_right _ _ x.property) (Ideal.mul_mem_right _ _ y.property)⟩
+    ⟨x.1 * F (g 0) + y.1 * F (g 1),
+      Ideal.add_mem _ (Ideal.mul_mem_right _ _ x.2) (Ideal.mul_mem_right _ _ y.2)⟩
   have hz : z = F (g 0) • x + F (g 1) • y := by
     apply Subtype.ext
-    change x.val * F (g 0) + y.val * F (g 1) =
-      F (g 0) * x.val + F (g 1) * y.val
+    show x.1 * F (g 0) + y.1 * F (g 1) =
+      F (g 0) * x.1 + F (g 1) * y.1
     ring
   have hz0 : (maximalIdeal R).toCotangent z = 0 := by simp [show z = 0 from Subtype.ext hEq]
   rw [hz, map_add, map_smul, map_smul, ← he₀, ← he₁] at hz0
@@ -1020,7 +1018,7 @@ private theorem exists_nodal_series_map_of_complete_depth_one
     (k : Type u) (R : Type v) [Field k] [CommRing R]
     [IsLocalRing R] [IsNoetherianRing R] [Algebra k R]
     [IsAdicComplete (maximalIdeal R) R]
-    (hsep : Algebra.IsTranscendentalSeparable k (ResidueField R))
+    (hsep : Algebra.IsSeparableExtension k (ResidueField R))
     (hdepth : Module.depth R (maximalIdeal R) R = 1)
     (hnodal : HasNodalQuadraticRelation R) :
     ∃ a b c : ResidueField R,
@@ -1047,10 +1045,10 @@ private theorem exists_nodal_series_map_of_complete_depth_one
   have hc : c₀ - σ c ∈ maximalIdeal R := by
     apply (residue_eq_zero_iff _).mp
     simp [c, map_sub, hσres]
-  have hrelσ : σ a * x.val ^ 2 + σ b * x.val * y.val + σ c * y.val ^ 2 ∈
+  have hrelσ : σ a * x.1 ^ 2 + σ b * x.1 * y.1 + σ c * y.1 ^ 2 ∈
       (maximalIdeal R) ^ 3 :=
-    nodalQuadratic_coeff_change_mod_cube (maximalIdeal R) x.val y.val
-      a₀ b₀ c₀ (σ a) (σ b) (σ c) x.property y.property ha hb hc hrel
+    nodalQuadratic_coeff_change_mod_cube (maximalIdeal R) x.1 y.1
+      a₀ b₀ c₀ (σ a) (σ b) (σ c) x.2 y.2 ha hb hc hrel
   have hdetR : residue R (4 * σ a * σ c - (σ b) ^ 2) ≠ 0 := fun hz =>
     hdetK (by simpa [map_sub, map_mul, map_pow, map_ofNat, hσres] using hz)
   have hgrad := nodal_gradient_generates_maximalIdeal x y e
@@ -1058,11 +1056,11 @@ private theorem exists_nodal_series_map_of_complete_depth_one
   have hσring : (residue R).comp σ.toRingHom = RingHom.id (ResidueField R) := RingHom.ext hσres
   obtain ⟨F, hF, hQ, hclose₀, hclose₁, hC⟩ :=
     exists_surjective_nodal_series_map_of_complete_relation R σ.toRingHom hσring
-      a b c hdetK x.val y.val x.property y.property hrelσ hgrad
+      a b c hdetK x.1 y.1 x.2 y.2 hrelσ hgrad
   have hFx₀ : F (MvPowerSeries.X 0) ∈ maximalIdeal R := by
-    simpa using Ideal.add_mem _ (Ideal.pow_le_self two_ne_zero hclose₀) x.property
+    simpa using Ideal.add_mem _ (Ideal.pow_le_self two_ne_zero hclose₀) x.2
   have hFx₁ : F (MvPowerSeries.X 1) ∈ maximalIdeal R := by
-    simpa using Ideal.add_mem _ (Ideal.pow_le_self two_ne_zero hclose₁) y.property
+    simpa using Ideal.add_mem _ (Ideal.pow_le_self two_ne_zero hclose₁) y.2
   let xF : maximalIdeal R := ⟨F (MvPowerSeries.X 0), hFx₀⟩
   let yF : maximalIdeal R := ⟨F (MvPowerSeries.X 1), hFx₁⟩
   have heF₀ : e ⟨0⟩ = (maximalIdeal R).toCotangent xF := by
@@ -1080,7 +1078,7 @@ private theorem exists_nodal_algEquiv_of_complete_depth_one
     (k : Type u) (R : Type v) [Field k] [CommRing R]
     [IsLocalRing R] [IsNoetherianRing R] [Algebra k R]
     [IsAdicComplete (maximalIdeal R) R]
-    (hsep : Algebra.IsTranscendentalSeparable k (ResidueField R))
+    (hsep : Algebra.IsSeparableExtension k (ResidueField R))
     (hdepth : Module.depth R (maximalIdeal R) R = 1)
     (hnodal : HasNodalQuadraticRelation R) :
     ∃ a b c : ResidueField R,
@@ -1096,7 +1094,7 @@ private theorem exists_nodal_algEquiv_of_complete_depth_one
   let e : (P ⧸ I) ≃+* R :=
     (Ideal.quotEquivOfEq hker.symm).trans (RingHom.quotientKerEquivOfSurjective hF)
   have he (p : P) : e (Ideal.Quotient.mk I p) = F p := by
-    change (RingHom.quotientKerEquivOfSurjective hF)
+    show (RingHom.quotientKerEquivOfSurjective hF)
       ((Ideal.quotEquivOfEq hker.symm) (Ideal.Quotient.mk I p)) = F p
     rw [Ideal.quotEquivOfEq_mk]
     exact RingHom.quotientKerEquivOfSurjective_apply_mk hF p
@@ -1121,14 +1119,14 @@ private theorem hasNodalQuadraticRelation_adicCompletion
   have hspanA : Ideal.span ({(x : A), (y : A)} : Set A) = maximalIdeal A :=
     span_pair_eq_maximal_of_nodal_gradient_span x y a b c hdet
       (nodal_gradient_generates_maximalIdeal x y e a b c hx hy hdet)
-  have hxB : η x.val ∈ maximalIdeal B := by
+  have hxB : η x.1 ∈ maximalIdeal B := by
     rw [AdicCompletion.maximalIdeal_eq_map]
-    exact Ideal.mem_map_of_mem η x.property
-  have hyB : η y.val ∈ maximalIdeal B := by
+    exact Ideal.mem_map_of_mem η x.2
+  have hyB : η y.1 ∈ maximalIdeal B := by
     rw [AdicCompletion.maximalIdeal_eq_map]
-    exact Ideal.mem_map_of_mem η y.property
-  let xB : maximalIdeal B := ⟨η x.val, hxB⟩
-  let yB : maximalIdeal B := ⟨η y.val, hyB⟩
+    exact Ideal.mem_map_of_mem η y.2
+  let xB : maximalIdeal B := ⟨η x.1, hxB⟩
+  let yB : maximalIdeal B := ⟨η y.1, hyB⟩
   have hspanB : Ideal.span ({(xB : B), (yB : B)} : Set B) = maximalIdeal B := by
     calc
       Ideal.span ({(xB : B), (yB : B)} : Set B) =
@@ -1155,7 +1153,7 @@ private theorem hasNodalQuadraticRelation_adicCompletion
     have hzero : (ResidueField.map η) (residue A (4 * a * c - b ^ 2)) = 0 := by
       simpa [map_sub, map_mul, map_pow, map_ofNat] using hmap.symm.trans hz
     exact hdet (RingHom.injective (ResidueField.map η) hzero)
-  have hrelB : η a * xB.val ^ 2 + η b * xB.val * yB.val + η c * yB.val ^ 2 ∈
+  have hrelB : η a * xB.1 ^ 2 + η b * xB.1 * yB.1 + η c * yB.1 ^ 2 ∈
       (maximalIdeal B) ^ 3 := by
     have h := Ideal.mem_map_of_mem η hrel
     rw [Ideal.map_pow, ← AdicCompletion.maximalIdeal_eq_map] at h
@@ -1176,7 +1174,7 @@ private theorem exists_approx_adicCompletion
   rw [AdicCompletion.maximalIdeal_eq_map, ← Ideal.map_pow]
   rw [← Submodule.restrictScalars_mem A, ← Ideal.smul_top_eq_map,
     AdicCompletion.pow_smul_top_eq_ker_eval m.fg_of_isNoetherianRing]
-  change AdicCompletion.eval m A n (z - AdicCompletion.of m A x) = 0
+  show AdicCompletion.eval m A n (z - AdicCompletion.of m A x) = 0
   rw [map_sub, AdicCompletion.eval_of]
   exact sub_eq_zero.mpr hx.symm
 
@@ -1228,7 +1226,7 @@ private theorem finrank_cotangentSpace_eq_of_surjective_square_kernel
       F (r • x) = (ResidueField.map f r) • F x := by
     intro r x
     obtain ⟨s, rfl⟩ := residue_surjective r
-    change F (s • x) = (f s) • F x
+    show F (s • x) = (f s) • F x
     exact (map_smul F s x).trans (IsScalarTower.algebraMap_smul (A := S) s (F x)).symm
   let E : CotangentSpace R ≃+ CotangentSpace S :=
     (LinearEquiv.ofBijective F ⟨hFinj, hFsurj⟩).toAddEquiv
@@ -1253,7 +1251,7 @@ private theorem hasNodalQuadraticRelation_iff_exists_generating_pair
     have hfin : Module.finrank (ResidueField A) (CotangentSpace A) = 2 := by
       rw [Module.finrank_eq_card_basis e]
       simp [BinaryIndex]
-    exact ⟨x.val, y.val, a, b, c, x.property, y.property, hspan, hfin, hdet, hrel⟩
+    exact ⟨x.1, y.1, a, b, c, x.2, y.2, hspan, hfin, hdet, hrel⟩
   · rintro ⟨x, y, a, b, c, hx, hy, hspan, hfin, hdet, hrel⟩
     let x' : maximalIdeal A := ⟨x, hx⟩
     let y' : maximalIdeal A := ⟨y, hy⟩
@@ -1460,25 +1458,25 @@ private theorem hasNodalQuadraticRelation_of_adicCompletion
   exact (hasNodalQuadraticRelation_iff_exists_generating_pair A).mpr
     ⟨xa, ya, aa, ba, ca, hxA, hyA, hspanA, hfinA, hdetA, hrelA⟩
 
-private theorem isTranscendentalSeparable_of_algEquiv
+private theorem isSeparableExtension_of_algEquiv
     {k K K' : Type*} [Field k] [Field K] [Field K']
     [Algebra k K] [Algebra k K'] (e : K ≃ₐ[k] K')
-    (hsep : Algebra.IsTranscendentalSeparable k K) :
-    Algebra.IsTranscendentalSeparable k K' := by
+    (hsep : Algebra.IsSeparableExtension k K) :
+    Algebra.IsSeparableExtension k K' := by
   let p := ringExpChar k
-  have hpow := ((Algebra.isTranscendentalSeparable_tfae k K p).out 1 2).mp hsep
-  apply ((Algebra.isTranscendentalSeparable_tfae k K' p).out 2 1).mp
+  have hpow := ((Algebra.isSeparableExtension_tfae k K p).out 1 2).mp hsep
+  apply ((Algebra.isSeparableExtension_tfae k K' p).out 2 1).mp
   intro s hs
-  have hs' : LinearIndependent k (fun x : s => e.symm x.val) :=
+  have hs' : LinearIndependent k (fun x : s => e.symm x.1) :=
     hs.map_of_surjective_injectiveₛ (RingEquiv.refl k) e.symm.toAddMonoidHom
       (RingEquiv.refl k).surjective e.symm.injective (by simp)
-  have hp' : LinearIndependent k (fun x : s => (e.symm x.val) ^ p) :=
+  have hp' : LinearIndependent k (fun x : s => (e.symm x.1) ^ p) :=
     (linearIndepOn_range_iff hs'.injective (· ^ p)).mp
       (hpow _ hs'.linearIndepOn_id)
   have hh := hp'.map_of_surjective_injectiveₛ (RingEquiv.refl k)
     e.toAddMonoidHom (RingEquiv.refl k).surjective e.injective (by simp)
-  change LinearIndependent k (fun x : s => e (e.symm x.val ^ p)) at hh
-  change LinearIndependent k (fun x : s => (x.val : K') ^ p)
+  change LinearIndependent k (fun x : s => e (e.symm x.1 ^ p)) at hh
+  show LinearIndependent k (fun x : s => (x.1 : K') ^ p)
   simpa only [map_pow, e.apply_symm_apply] using hh
 
 private noncomputable def residueFieldAlgEquiv_adicCompletion
@@ -1548,7 +1546,7 @@ private theorem isUnit_of_dvd_binary_series_variables
     exact ⟨Ideal.mem_span_singleton.mpr h₀, Ideal.mem_span_singleton.mpr h₁⟩
   have hfin : Module.finrank (ResidueField P) (CotangentSpace P) ≤ 1 := by
     apply (IsLocalRing.finrank_cotangentSpace_le_one_iff).mpr
-    change m.IsPrincipal
+    show m.IsPrincipal
     exact hprincipal ▸ inferInstance
   rw [Stacks.MvPowerSeries.RegularParameters.finrank_cotangentSpace_field] at hfin
   omega
@@ -1566,7 +1564,7 @@ private theorem dvd_pair_of_dvd_nodal_gradient
 
 private theorem pderiv_zero_nodalBinaryQuadratic
     {K : Type*} [Field K] (a b c : K) :
-    MvPowerSeries.pderiv (R := K) (0 : Fin 2) (nodalBinaryQuadratic a b c) =
+    MvPowerSeries.pderiv K (0 : Fin 2) (nodalBinaryQuadratic a b c) =
       MvPowerSeries.C (2 * a) * MvPowerSeries.X 0 +
         MvPowerSeries.C b * MvPowerSeries.X 1 := by
   simp [nodalBinaryQuadratic, Derivation.leibniz,
@@ -1576,7 +1574,7 @@ private theorem pderiv_zero_nodalBinaryQuadratic
 
 private theorem pderiv_one_nodalBinaryQuadratic
     {K : Type*} [Field K] (a b c : K) :
-    MvPowerSeries.pderiv (R := K) (1 : Fin 2) (nodalBinaryQuadratic a b c) =
+    MvPowerSeries.pderiv K (1 : Fin 2) (nodalBinaryQuadratic a b c) =
       MvPowerSeries.C b * MvPowerSeries.X 0 +
         MvPowerSeries.C (2 * c) * MvPowerSeries.X 1 := by
   simp [nodalBinaryQuadratic, Derivation.leibniz,
@@ -1586,10 +1584,10 @@ private theorem pderiv_one_nodalBinaryQuadratic
 
 private theorem dvd_pderiv_of_square_dvd
     {K : Type*} [Field K] (f q : MvPowerSeries (Fin 2) K) (i : Fin 2)
-    (h : f * f ∣ q) : f ∣ MvPowerSeries.pderiv (R := K) i q := by
+    (h : f * f ∣ q) : f ∣ MvPowerSeries.pderiv K i q := by
   obtain ⟨g, rfl⟩ := h
-  refine ⟨f * MvPowerSeries.pderiv (R := K) i g +
-    2 * MvPowerSeries.pderiv (R := K) i f * g, ?_⟩
+  refine ⟨f * MvPowerSeries.pderiv K i g +
+    2 * MvPowerSeries.pderiv K i f * g, ?_⟩
   simp only [Derivation.leibniz]
   ring
 
@@ -1646,11 +1644,11 @@ private theorem hasNodalQuadraticRelation_nodalBinaryQuadratic_quotient
   let mP := maximalIdeal P
   let mQ := maximalIdeal Q
   have hxP : MvPowerSeries.X (0 : Fin 2) ∈ mP := by
-    change MvPowerSeries.X (0 : Fin 2) ∈ maximalIdeal P
+    show MvPowerSeries.X (0 : Fin 2) ∈ maximalIdeal P
     rw [maximalIdeal_mvPowerSeries_eq_span_X K 2]
     exact Ideal.subset_span ⟨0, rfl⟩
   have hyP : MvPowerSeries.X (1 : Fin 2) ∈ mP := by
-    change MvPowerSeries.X (1 : Fin 2) ∈ maximalIdeal P
+    show MvPowerSeries.X (1 : Fin 2) ∈ maximalIdeal P
     rw [maximalIdeal_mvPowerSeries_eq_span_X K 2]
     exact Ideal.subset_span ⟨1, rfl⟩
   have hq2 : nodalBinaryQuadratic a b c ∈ mP ^ 2 := by
@@ -1671,11 +1669,11 @@ private theorem hasNodalQuadraticRelation_nodalBinaryQuadratic_quotient
   let β : Q := f (MvPowerSeries.C b)
   let γ : Q := f (MvPowerSeries.C c)
   have hx : x ∈ mQ := by
-    change x ∈ maximalIdeal Q
+    show x ∈ maximalIdeal Q
     rw [← IsLocalRing.map_maximalIdeal_of_surjective f Ideal.Quotient.mk_surjective]
     exact Ideal.mem_map_of_mem f hxP
   have hy : y ∈ mQ := by
-    change y ∈ maximalIdeal Q
+    show y ∈ maximalIdeal Q
     rw [← IsLocalRing.map_maximalIdeal_of_surjective f Ideal.Quotient.mk_surjective]
     exact Ideal.mem_map_of_mem f hyP
   have hmP : mP = Ideal.span ({MvPowerSeries.X 0, MvPowerSeries.X 1} : Set P) :=
@@ -1722,21 +1720,21 @@ public def HasNodalCompletion (k : Type u) (A : Type v) [Field k] [CommRing A]
 /-- The reduced characterization of a nodal Noetherian local algebra over a field. -/
 public def IsNodalAlgebra (k : Type u) (A : Type v) [Field k] [CommRing A]
     [IsLocalRing A] [Algebra k A] : Prop :=
-  Algebra.IsTranscendentalSeparable k (ResidueField A) ∧
+  Algebra.IsSeparableExtension k (ResidueField A) ∧
     IsReduced A ∧ HasNodalQuadraticRelation A
 
 private theorem hasNodalCompletion_of_depth_eq_one
     (k : Type u) (A : Type v) [Field k] [CommRing A]
     [IsLocalRing A] [IsNoetherianRing A] [Algebra k A]
-    (hsep : Algebra.IsTranscendentalSeparable k (ResidueField A))
+    (hsep : Algebra.IsSeparableExtension k (ResidueField A))
     (hdepth : Module.depth A (maximalIdeal A) A = 1)
     (hnodal : HasNodalQuadraticRelation A) :
     HasNodalCompletion k A := by
   let B := AdicCompletion (maximalIdeal A) A
   let : IsNoetherianRing B := AdicCompletion.isNoetherianRing (maximalIdeal A)
   let e := residueFieldAlgEquiv_adicCompletion k A
-  have hsepB : Algebra.IsTranscendentalSeparable k (ResidueField B) :=
-    isTranscendentalSeparable_of_algEquiv e hsep
+  have hsepB : Algebra.IsSeparableExtension k (ResidueField B) :=
+    isSeparableExtension_of_algEquiv e hsep
   have hdepthB : Module.depth B (maximalIdeal B) B = 1 :=
     (depth_adicCompletion_maximalIdeal (A := A)).symm ▸ hdepth
   have hnodalB : HasNodalQuadraticRelation B :=
@@ -1765,13 +1763,13 @@ public theorem isNodalAlgebra_tfae (k : Type u) (A : Type v) [Field k] [CommRing
     [IsLocalRing A] [IsNoetherianRing A] [Algebra k A] :
     List.TFAE [
       IsNodalAlgebra k A,
-      Algebra.IsTranscendentalSeparable k (ResidueField A) ∧
+      Algebra.IsSeparableExtension k (ResidueField A) ∧
         Module.depth A (maximalIdeal A) A = 1 ∧ HasNodalQuadraticRelation A,
-      Algebra.IsTranscendentalSeparable k (ResidueField A) ∧ HasNodalCompletion k A] := by
+      Algebra.IsSeparableExtension k (ResidueField A) ∧ HasNodalCompletion k A] := by
   let P₁ := IsNodalAlgebra k A
-  let P₂ := Algebra.IsTranscendentalSeparable k (ResidueField A) ∧
+  let P₂ := Algebra.IsSeparableExtension k (ResidueField A) ∧
     Module.depth A (maximalIdeal A) A = 1 ∧ HasNodalQuadraticRelation A
-  let P₃ := Algebra.IsTranscendentalSeparable k (ResidueField A) ∧ HasNodalCompletion k A
+  let P₃ := Algebra.IsSeparableExtension k (ResidueField A) ∧ HasNodalCompletion k A
   have h12 : P₁ → P₂ := by
     rintro ⟨hsep, hred, hnodal⟩
     exact ⟨hsep, depth_eq_one_of_isReduced_and_hasNodalQuadraticRelation A hred hnodal,
@@ -1798,7 +1796,7 @@ public theorem isNodalAlgebra_tfae (k : Type u) (A : Type v) [Field k] [CommRing
     have hAnodal : HasNodalQuadraticRelation A :=
       hasNodalQuadraticRelation_of_adicCompletion A hBnodal
     exact ⟨hsep, hAred, hAnodal⟩
-  change List.TFAE [P₁, P₂, P₃]
+  show List.TFAE [P₁, P₂, P₃]
   exact List.tfae_of_cycle
     (by simpa [List.isChain_cons_cons] using
       (⟨h12, h23⟩ : (P₁ → P₂) ∧ (P₂ → P₃))) h31

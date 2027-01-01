@@ -58,6 +58,8 @@ namespace Stacks.AlgebraicGeometry.ProjectiveGenerator
 
 universe u w
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### Fractions in a graded ring -/
 
@@ -159,7 +161,7 @@ for `f` homogeneous of positive degree. This is the injectivity of the compariso
 public theorem exists_pow_mul_eq_zero {f : S} {k : ℕ} (hf : f ∈ 𝒮 k) (hk : 0 < k) {D : S}
     {δ : ℤ} (hD : D ∈ integerGrading 𝒮 δ)
     (h : ∀ x : ProjectiveSpectrum.basicOpen 𝒮 f,
-      (LocalizedModule.mk D 1 : LocalizedModule x.val.asHomogeneousIdeal.toIdeal.primeCompl S) =
+      (LocalizedModule.mk D 1 : LocalizedModule x.1.asHomogeneousIdeal.toIdeal.primeCompl S) =
         0) :
     ∃ r : ℕ, f ^ r * D = 0 := by
   have hD0 : D ∈ twistGrading (S := S) 𝒮 δ ((0 : ℕ) • (k : ℤ)) := by
@@ -229,34 +231,34 @@ public def powSection (m : ℤ)
     (twistingSheaf 𝒮 m).val.obj (op W) :=
   ⟨fun x => LocalizedModule.mk (f ^ m.toNat)
       ⟨f ^ (-m).toNat,
-        x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.property) _⟩, fun x =>
-    ⟨W, x.property, 𝟙 _, (-m).toNat, f ^ m.toNat, f ^ (-m).toNat,
+        x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.2) _⟩, fun x =>
+    ⟨W, x.2, 𝟙 _, (-m).toNat, f ^ m.toNat, f ^ (-m).toNat,
       mem_integerGrading_congr _ (by push_cast; omega)
         (pow_mem_integerGrading _ hf m.toNat),
       by simpa using SetLike.pow_mem_graded (-m).toNat hf,
-      fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW y.property) _, fun _ => rfl⟩⟩
+      fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW y.2) _, fun _ => rfl⟩⟩
 
 /-- The value of `powSection` at a point is the fraction `f^{max m 0} / f^{max (-m) 0}`. -/
 @[simp] public theorem powSection_apply (m : ℤ)
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) (x : W) :
-    (powSection 𝒮 hf m hW).val x = LocalizedModule.mk (f ^ m.toNat)
+    (powSection 𝒮 hf m hW).1 x = LocalizedModule.mk (f ^ m.toNat)
       ⟨f ^ (-m).toNat,
-        x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.property) _⟩ :=
+        x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.2) _⟩ :=
   rfl
 
 /-- Restriction of sections of a twist is restriction of functions. -/
 public theorem twistingSheaf_map_apply {m : ℤ} {U V : Opens (ProjectiveSpectrum.top 𝒮)}
     (i : V ⟶ U) (a : (twistingSheaf 𝒮 m).val.obj (op U)) (y : V) :
-    ((twistingSheaf 𝒮 m).val.map i.op a).val y = a.val (i y) :=
+    ((twistingSheaf 𝒮 m).val.map i.op a).1 y = a.1 (i y) :=
   rfl
 
 /-- Functions act on sections of a twist pointwise. -/
 public theorem twistingSheaf_smul_apply {m : ℤ} {U : Opens (ProjectiveSpectrum.top 𝒮)}
     (r : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op U))
     (a : (twistingSheaf 𝒮 m).val.obj (op U)) (y : U) :
-    ((show (ProjTrivialization.projRingSheaf 𝒮).obj.obj (op U) from r) • a).val y =
-      HomogeneousLocalization.val (r.val y) • a.val y :=
+    ((show (ProjTrivialization.projRingSheaf 𝒮).obj.obj (op U) from r) • a).1 y =
+      HomogeneousLocalization.val (r.1 y) • a.1 y :=
   rfl
 
 /-- **A morphism of twists is determined on `D₊(f)` by its value on `f^d`.** If `φ` sends `f^d`
@@ -268,19 +270,19 @@ public theorem pow_smul_app_apply {d e : ℤ}
     {N : ℕ} {g : S}
     (hv : ∀ y : ProjectiveSpectrum.basicOpen 𝒮 f,
       (φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒮 f))
-        (powSection 𝒮 hf d le_rfl)).val y = LocalizedModule.mk g
-          ⟨f ^ N, y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.property N⟩)
+        (powSection 𝒮 hf d le_rfl)).1 y = LocalizedModule.mk g
+          ⟨f ^ N, y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.2 N⟩)
     (V : Opens (ProjectiveSpectrum.top 𝒮))
     (t : (twistingSheaf 𝒮 d).val.obj (op V)) (x : V)
-    (hx : x.val ∈ ProjectiveSpectrum.basicOpen 𝒮 f) :
-    (f ^ (d.toNat + N) : S) • (φ.val.app (op V) t).val x =
-      (f ^ (-d).toNat * g) • t.val x := by
-  obtain ⟨V', hxV', i', K, m, s, hm, hs, hsn, hval⟩ := t.property x
+    (hx : x.1 ∈ ProjectiveSpectrum.basicOpen 𝒮 f) :
+    (f ^ (d.toNat + N) : S) • (φ.val.app (op V) t).1 x =
+      (f ^ (-d).toNat * g) • t.1 x := by
+  obtain ⟨V', hxV', i', K, m, s, hm, hs, hsn, hval⟩ := t.2 x
   let D := ProjectiveSpectrum.basicOpen 𝒮 f
   let W : Opens (ProjectiveSpectrum.top 𝒮) := V' ⊓ D
   let i : W ⟶ V := homOfLE inf_le_left ≫ i'
   let j : W ⟶ D := homOfLE inf_le_right
-  let y : W := ⟨x.val, hxV', hx⟩
+  let y : W := ⟨x.1, hxV', hx⟩
   have hnum : m * f ^ (-d).toNat ∈ 𝒮 (K + d.toNat) := by
     have h := mem_integerGrading_congr 𝒮 (j := ((K + d.toNat : ℕ) : ℤ)) (by push_cast; omega)
       (mul_mem_integerGrading' _ hm (pow_mem_integerGrading _ hf (-d).toNat))
@@ -288,38 +290,38 @@ public theorem pow_smul_app_apply {d e : ℤ}
   have hden : s * f ^ d.toNat ∈ 𝒮 (K + d.toNat) := by
     simpa using SetLike.mul_mem_graded hs (SetLike.pow_mem_graded d.toNat hf)
   have hz (z : W) : s * f ^ d.toNat ∈
-      z.val.asHomogeneousIdeal.toIdeal.primeCompl :=
-    Submonoid.mul_mem _ (hsn ⟨z.val, z.property.1⟩) (Submonoid.pow_mem _ z.property.2 _)
+      z.1.asHomogeneousIdeal.toIdeal.primeCompl :=
+    Submonoid.mul_mem _ (hsn ⟨z.1, z.2.1⟩) (Submonoid.pow_mem _ z.2.2 _)
   let ρ : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W) :=
     ⟨fun z => HomogeneousLocalization.mk ⟨K + d.toNat, ⟨_, hnum⟩, ⟨_, hden⟩, hz z⟩,
-      fun z => ⟨W, z.property, 𝟙 _, K + d.toNat, ⟨_, hnum⟩, ⟨_, hden⟩, hz, fun _ => rfl⟩⟩
+      fun z => ⟨W, z.2, 𝟙 _, K + d.toNat, ⟨_, hnum⟩, ⟨_, hden⟩, hz, fun _ => rfl⟩⟩
   have ht : (twistingSheaf 𝒮 d).val.map i.op t =
       (show (ProjTrivialization.projRingSheaf 𝒮).obj.obj (op W) from ρ) •
         (twistingSheaf 𝒮 d).val.map j.op (powSection 𝒮 hf d le_rfl) := by
     refine Subtype.ext (funext fun z => ?_)
-    refine (hval ⟨z.val, z.property.1⟩).trans (Eq.trans ?_ (twistingSheaf_smul_apply 𝒮 ρ _ z).symm)
+    refine (hval ⟨z.1, z.2.1⟩).trans (Eq.trans ?_ (twistingSheaf_smul_apply 𝒮 ρ _ z).symm)
     rw [twistingSheaf_map_apply, powSection_apply, HomogeneousLocalization.val_mk,
       LocalizedModule.mk_smul_mk, LocalizedModule.mk_eq]
     exact ⟨1, by simp only [Submonoid.smul_def, smul_eq_mul, Submonoid.coe_mul]; ring⟩
-  have h1 : (φ.val.app (op V) t).val x = (φ.val.app (op W)
-      ((twistingSheaf 𝒮 d).val.map i.op t)).val y := by
+  have h1 : (φ.val.app (op V) t).1 x = (φ.val.app (op W)
+      ((twistingSheaf 𝒮 d).val.map i.op t)).1 y := by
     rw [PresheafOfModules.naturality_apply]
     rfl
-  have h2 : (φ.val.app (op W) ((twistingSheaf 𝒮 d).val.map i.op t)).val y =
-      HomogeneousLocalization.val (ρ.val y) • LocalizedModule.mk g
+  have h2 : (φ.val.app (op W) ((twistingSheaf 𝒮 d).val.map i.op t)).1 y =
+      HomogeneousLocalization.val (ρ.1 y) • LocalizedModule.mk g
         ⟨f ^ N, Submonoid.pow_mem _ hx N⟩ := by
     have hsm := (φ.val.app (op W)).hom.map_smul
       (show (ProjTrivialization.projRingSheaf 𝒮).obj.obj (op W) from ρ)
       ((twistingSheaf 𝒮 d).val.map j.op (powSection 𝒮 hf d le_rfl))
     have h3 : (φ.val.app (op W) ((twistingSheaf 𝒮 d).val.map j.op
-        (powSection 𝒮 hf d le_rfl))).val y = LocalizedModule.mk g
+        (powSection 𝒮 hf d le_rfl))).1 y = LocalizedModule.mk g
           ⟨f ^ N, Submonoid.pow_mem _ hx N⟩ := by
       rw [PresheafOfModules.naturality_apply]
-      exact hv ⟨x.val, hx⟩
+      exact hv ⟨x.1, hx⟩
     rw [ht]
-    exact (congrArg (fun a => a.val y) hsm).trans
+    exact (congrArg (fun a => a.1 y) hsm).trans
       ((twistingSheaf_smul_apply 𝒮 ρ _ y).trans (congrArg _ h3))
-  have hx' : t.val x = LocalizedModule.mk m ⟨s, hsn ⟨x.val, hxV'⟩⟩ := hval ⟨x.val, hxV'⟩
+  have hx' : t.1 x = LocalizedModule.mk m ⟨s, hsn ⟨x.1, hxV'⟩⟩ := hval ⟨x.1, hxV'⟩
   rw [h1, h2, hx', HomogeneousLocalization.val_mk, LocalizedModule.mk_smul_mk,
     LocalizedModule.smul'_mk, LocalizedModule.smul'_mk, LocalizedModule.mk_eq]
   exact ⟨1, by simp only [Submonoid.smul_def, smul_eq_mul, Submonoid.coe_mul]; ring⟩
@@ -328,9 +330,9 @@ public theorem pow_smul_app_apply {d e : ℤ}
 public theorem twistMul_app_apply (p : S) (c d e : ℤ) (hp : p ∈ integerGrading 𝒮 c)
     (he : c + d = e) (U : Opens (ProjectiveSpectrum.top 𝒮))
     (t : (twistingSheaf 𝒮 d).val.obj (op U)) (x : U) :
-    ((twistMul 𝒮 p c d e hp he).val.app (op U) t).val x = p • t.val x := by
+    ((twistMul 𝒮 p c d e hp he).val.app (op U) t).1 x = p • t.1 x := by
   rw [twistMul_apply]
-  induction t.val x using LocalizedModule.induction_on with
+  induction t.1 x using LocalizedModule.induction_on with
   | h m s => rw [LocalizedModule.map_mk, LocalizedModule.smul'_mk, LinearMap.mulLeft_apply,
       smul_eq_mul]
 
@@ -342,13 +344,13 @@ public theorem mk_sub_eq_zero_of_twistMul_eq {p q : S} {c d e : ℤ} (hp : p ∈
     (h : twistMul 𝒮 p c d e hp he = twistMul 𝒮 q c d e hq he)
     (x : ProjectiveSpectrum.basicOpen 𝒮 f) :
     (LocalizedModule.mk (p - q) 1 :
-      LocalizedModule x.val.asHomogeneousIdeal.toIdeal.primeCompl S) = 0 := by
+      LocalizedModule x.1.asHomogeneousIdeal.toIdeal.primeCompl S) = 0 := by
   let t := powSection 𝒮 hf d (le_refl (ProjectiveSpectrum.basicOpen 𝒮 f))
   have h1 := twistMul_app_apply 𝒮 p c d e hp he _ t x
   have h2 := twistMul_app_apply 𝒮 q c d e hq he _ t x
   rw [h] at h1
-  exact mk_one_eq_zero_of_smul_mk (Submonoid.pow_mem _ x.property _)
-    (show (p - q) • t.val x = 0 by rw [sub_smul, ← h1, ← h2, sub_self])
+  exact mk_one_eq_zero_of_smul_mk (Submonoid.pow_mem _ x.2 _)
+    (show (p - q) • t.1 x = 0 by rw [sub_smul, ← h1, ← h2, sub_self])
 
 /-- **Two charts agree on their overlap.** If `φ` sends `f^d` to `g / f^N` on `D₊(f)` and
 `f'^d` to `g' / f'^{N'}` on `D₊(f')`, then `f'^{d⁺ + N'} f^{d⁻} g` and `f^{d⁺ + N} f'^{d⁻} g'`
@@ -357,26 +359,26 @@ public theorem mk_chart_sub_eq_zero {f' : S} (hf' : f' ∈ 𝒮 1) {d e : ℤ}
     (φ : twistingSheaf 𝒮 d ⟶ twistingSheaf 𝒮 e) {N N' : ℕ} {g g' : S}
     (hv : ∀ y : ProjectiveSpectrum.basicOpen 𝒮 f,
       (φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒮 f))
-        (powSection 𝒮 hf d le_rfl)).val y = LocalizedModule.mk g
-          ⟨f ^ N, y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.property N⟩)
+        (powSection 𝒮 hf d le_rfl)).1 y = LocalizedModule.mk g
+          ⟨f ^ N, y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.2 N⟩)
     (hv' : ∀ y : ProjectiveSpectrum.basicOpen 𝒮 f',
       (φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒮 f'))
-        (powSection 𝒮 hf' d le_rfl)).val y = LocalizedModule.mk g'
-          ⟨f' ^ N', y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.property N'⟩)
+        (powSection 𝒮 hf' d le_rfl)).1 y = LocalizedModule.mk g'
+          ⟨f' ^ N', y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.2 N'⟩)
     (x : ProjectiveSpectrum.basicOpen 𝒮 (f * f')) :
     (LocalizedModule.mk (f' ^ (d.toNat + N') * (f ^ (-d).toNat * g) -
         f ^ (d.toNat + N) * (f' ^ (-d).toNat * g')) 1 :
-      LocalizedModule x.val.asHomogeneousIdeal.toIdeal.primeCompl S) = 0 := by
-  have hx : x.val ∈ ProjectiveSpectrum.basicOpen 𝒮 f ⊓ ProjectiveSpectrum.basicOpen 𝒮 f' := by
+      LocalizedModule x.1.asHomogeneousIdeal.toIdeal.primeCompl S) = 0 := by
+  have hx : x.1 ∈ ProjectiveSpectrum.basicOpen 𝒮 f ⊓ ProjectiveSpectrum.basicOpen 𝒮 f' := by
     rw [← ProjectiveSpectrum.basicOpen_mul]
-    exact x.property
+    exact x.2
   let U := ProjectiveSpectrum.basicOpen 𝒮 f
   let t := powSection 𝒮 hf d (le_refl U)
-  let x' : U := ⟨x.val, hx.1⟩
+  let x' : U := ⟨x.1, hx.1⟩
   have e1 := pow_smul_app_apply 𝒮 hf φ hv U t x' hx.1
   have e2 := pow_smul_app_apply 𝒮 hf' φ hv' U t x' hx.2
   have h0 : (f' ^ (d.toNat + N') * (f ^ (-d).toNat * g) -
-      f ^ (d.toNat + N) * (f' ^ (-d).toNat * g')) • t.val x' = 0 := by
+      f ^ (d.toNat + N) * (f' ^ (-d).toNat * g')) • t.1 x' = 0 := by
     rw [sub_smul, mul_smul (f' ^ (d.toNat + N')) (f ^ (-d).toNat * g),
       mul_smul (f ^ (d.toNat + N)) (f' ^ (-d).toNat * g'), ← e1, ← e2,
       smul_comm (f' ^ (d.toNat + N')), sub_self]
@@ -388,13 +390,13 @@ public theorem twistMul_app_apply_eq_of_chart {d e c : ℤ}
     (φ : twistingSheaf 𝒮 d ⟶ twistingSheaf 𝒮 e) {N : ℕ} {g p : S}
     (hv : ∀ y : ProjectiveSpectrum.basicOpen 𝒮 f,
       (φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒮 f))
-        (powSection 𝒮 hf d le_rfl)).val y = LocalizedModule.mk g
-          ⟨f ^ N, y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.property N⟩)
+        (powSection 𝒮 hf d le_rfl)).1 y = LocalizedModule.mk g
+          ⟨f ^ N, y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.2 N⟩)
     (hp : p ∈ integerGrading 𝒮 c) (he : c + d = e)
     (hgp : f ^ (-d).toNat * g = f ^ (d.toNat + N) * p)
     (V : Opens (ProjectiveSpectrum.top 𝒮)) (t : (twistingSheaf 𝒮 d).val.obj (op V)) (x : V)
-    (hx : x.val ∈ ProjectiveSpectrum.basicOpen 𝒮 f) :
-    ((twistMul 𝒮 p c d e hp he).val.app (op V) t).val x = (φ.val.app (op V) t).val x := by
+    (hx : x.1 ∈ ProjectiveSpectrum.basicOpen 𝒮 f) :
+    ((twistMul 𝒮 p c d e hp he).val.app (op V) t).1 x = (φ.val.app (op V) t).1 x := by
   refine smul_cancel_of_mem (Submonoid.pow_mem _ hx (d.toNat + N)) ?_
   rw [pow_smul_app_apply 𝒮 hf φ hv V t x hx, twistMul_app_apply, hgp, mul_smul]
 
@@ -403,15 +405,15 @@ public theorem twistMul_app_apply_eq_of_chart {d e c : ℤ}
 public theorem exists_chart {d e : ℤ} (φ : twistingSheaf 𝒮 d ⟶ twistingSheaf 𝒮 e) :
     ∃ (N : ℕ) (g : S), g ∈ integerGrading 𝒮 ((N : ℤ) + e) ∧
       ∀ y : ProjectiveSpectrum.basicOpen 𝒮 f,
-        (φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒮 f)) (powSection 𝒮 hf d le_rfl)).val y =
+        (φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒮 f)) (powSection 𝒮 hf d le_rfl)).1 y =
           LocalizedModule.mk g
-            ⟨f ^ N, y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.property N⟩ := by
+            ⟨f ^ N, y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.2 N⟩ := by
   obtain ⟨b, hb⟩ := degreeZeroToSection_surjective 𝒮 (twistGrading 𝒮 e) hf one_pos
     (φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒮 f)) (powSection 𝒮 hf d le_rfl))
-  obtain ⟨N, g, hg, hbg⟩ := exists_eq_mk_of_mem_degreeZero 𝒮 hf e b.property
+  obtain ⟨N, g, hg, hbg⟩ := exists_eq_mk_of_mem_degreeZero 𝒮 hf e b.2
   refine ⟨N, g, mem_integerGrading_congr _ (by push_cast; ring) hg, fun y => ?_⟩
-  have hy : ((degreeZeroToSection 𝒮 (twistGrading 𝒮 e) f) b).val y =
-      ((φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒮 f))) (powSection 𝒮 hf d le_rfl)).val y := by
+  have hy : ((degreeZeroToSection 𝒮 (twistGrading 𝒮 e) f) b).1 y =
+      ((φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒮 f))) (powSection 𝒮 hf d le_rfl)).1 y := by
     rw [hb]
   refine hy.symm.trans ?_
   refine (congrArg (moduleToFiber 𝒮 f y) hbg).trans ?_
@@ -421,7 +423,7 @@ public theorem exists_chart {d e : ℤ} (φ : twistingSheaf 𝒮 d ⟶ twistingS
 point. -/
 public theorem twistingSheaf_hom_ext {d e : ℤ} (φ ψ : twistingSheaf 𝒮 d ⟶ twistingSheaf 𝒮 e)
     (h : ∀ (U : Opens (ProjectiveSpectrum.top 𝒮)) (t : (twistingSheaf 𝒮 d).val.obj (op U))
-      (x : U), (φ.val.app (op U) t).val x = (ψ.val.app (op U) t).val x) : φ = ψ :=
+      (x : U), (φ.val.app (op U) t).1 x = (ψ.val.app (op U) t).1 x) : φ = ψ :=
   SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U =>
     ModuleCat.hom_ext (LinearMap.ext fun t => Subtype.ext (funext fun x => h U.unop t x)))
 
@@ -434,13 +436,13 @@ public theorem twistMul_eq_of_charts {ι : Type*} {F : ι → S} (hF : ∀ i, F 
     {c d e : ℤ} (φ : twistingSheaf 𝒮 d ⟶ twistingSheaf 𝒮 e) {N : ι → ℕ} {g : ι → S}
     (hv : ∀ i, ∀ y : ProjectiveSpectrum.basicOpen 𝒮 (F i),
       (φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒮 (F i)))
-        (powSection 𝒮 (hF i) d le_rfl)).val y = LocalizedModule.mk (g i)
-          ⟨F i ^ N i, y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.property (N i)⟩)
+        (powSection 𝒮 (hF i) d le_rfl)).1 y = LocalizedModule.mk (g i)
+          ⟨F i ^ N i, y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem y.2 (N i)⟩)
     {p : S} (hp : p ∈ integerGrading 𝒮 c) (he : c + d = e)
     (hgp : ∀ i, F i ^ (-d).toNat * g i = F i ^ (d.toNat + N i) * p) :
     twistMul 𝒮 p c d e hp he = φ :=
   twistingSheaf_hom_ext 𝒮 _ _ fun U t x =>
-    let ⟨i, hi⟩ := hcov x.val
+    let ⟨i, hi⟩ := hcov x.1
     twistMul_app_apply_eq_of_chart 𝒮 (hF i) φ (hv i) hp he (hgp i) U t x hi
 
 end Twists
@@ -457,12 +459,12 @@ variable {A : Type u} [CommRing A] {n : ℕ}
 /-- A polynomial all of whose monomials have exponent at least `M` in `Xₖ` is divisible by
 `Xₖ^M`. -/
 public theorem X_pow_dvd_of_forall_coeff {k : Fin (n + 1)} {M : ℕ}
-    {q : MvPolynomial (Fin (n + 1)) A} (h : ∀ m, q.coeff m ≠ 0 → M ≤ m k) :
+    {q : MvPolynomial (Fin (n + 1)) A} (h : ∀ m, coeff m q ≠ 0 → M ≤ m k) :
     X k ^ M ∣ q := by
   classical
   rw [X_pow_eq_monomial, monomial_one_dvd_iff_modMonomial_eq_zero]
   ext m
-  rw [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+  rw [coeff_zero]
   by_cases hle : Finsupp.single k M ≤ m
   · exact coeff_modMonomial_of_le _ hle
   · rw [coeff_modMonomial_of_not_le _ hle]
@@ -472,7 +474,7 @@ public theorem X_pow_dvd_of_forall_coeff {k : Fin (n + 1)} {M : ℕ}
 /-- Multiplication by `Xₖ^M` shifts the coefficients by `M` in the `k`-th exponent. -/
 public theorem coeff_single_add_X_pow_mul (k : Fin (n + 1)) (M : ℕ) (m : Fin (n + 1) →₀ ℕ)
     (q : MvPolynomial (Fin (n + 1)) A) :
-    (X k ^ M * q).coeff (Finsupp.single k M + m) = q.coeff m := by
+    coeff (Finsupp.single k M + m) (X k ^ M * q) = coeff m q := by
   rw [X_pow_eq_monomial, coeff_monomial_mul, one_mul]
 
 /-- If `X_l^{M'} q = Xₖ^M q'` for two distinct variables, then `Xₖ^M` divides `q`. -/
@@ -480,7 +482,7 @@ public theorem X_pow_dvd_of_mul_eq {k l : Fin (n + 1)} (hkl : k ≠ l) {M M' : �
     {q q' : MvPolynomial (Fin (n + 1)) A} (h : X l ^ M' * q = X k ^ M * q') : X k ^ M ∣ q := by
   classical
   refine X_pow_dvd_of_forall_coeff fun m hm => ?_
-  have hc := congrArg (fun r => r.coeff (Finsupp.single l M' + m)) h
+  have hc := congrArg (coeff (Finsupp.single l M' + m)) h
   rw [coeff_single_add_X_pow_mul, X_pow_eq_monomial, coeff_monomial_mul'] at hc
   split_ifs at hc with hle
   · have h' := Finsupp.single_le_iff.mp hle
@@ -491,7 +493,7 @@ public theorem X_pow_dvd_of_mul_eq {k l : Fin (n + 1)} (hkl : k ≠ l) {M M' : �
 of the weights of the monomials. -/
 private theorem mem_integerGrading_natCast_iff {c : ℕ} {p : MvPolynomial (Fin (n + 1)) A} :
     p ∈ integerGrading (polyGrading A n) (c : ℤ) ↔
-      ∀ m, p.coeff m ≠ 0 → Finsupp.weight (1 : Fin (n + 1) → ℕ) m = c := by
+      ∀ m, coeff m p ≠ 0 → Finsupp.weight (1 : Fin (n + 1) → ℕ) m = c := by
   rw [integerGrading_natCast, AlgebraicGeometry.ProjectiveSpectrum.Proj.mem_homogeneousSubmodule]
   exact Iff.rfl
 
@@ -499,14 +501,14 @@ private theorem mem_integerGrading_natCast_iff {c : ℕ} {p : MvPolynomial (Fin 
 public theorem weight_eq_of_X_pow_mul_mem {k : Fin (n + 1)} {M : ℕ} {c : ℤ}
     {p : MvPolynomial (Fin (n + 1)) A}
     (hp : X k ^ M * p ∈ integerGrading (polyGrading A n) ((M : ℤ) + c)) {m : Fin (n + 1) →₀ ℕ}
-    (hm : p.coeff m ≠ 0) : (Finsupp.weight (1 : Fin (n + 1) → ℕ) m : ℤ) = c := by
+    (hm : coeff m p ≠ 0) : (Finsupp.weight (1 : Fin (n + 1) → ℕ) m : ℤ) = c := by
   classical
-  have hc0 : (X k ^ M * p).coeff (Finsupp.single k M + m) ≠ 0 := by
+  have hc0 : coeff (Finsupp.single k M + m) (X k ^ M * p) ≠ 0 := by
     rwa [coeff_single_add_X_pow_mul]
   have hnn : 0 ≤ (M : ℤ) + c := by
     by_contra hneg
     rw [integerGrading_neg _ _ (not_le.mp hneg), Submodule.mem_bot] at hp
-    exact hc0 (by rw [hp, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply])
+    exact hc0 (by rw [hp, coeff_zero])
   rw [show (M : ℤ) + c = (((M : ℤ) + c).toNat : ℕ) by omega, mem_integerGrading_natCast_iff] at hp
   have hw := hp _ hc0
   rw [map_add, Finsupp.weight_single, Pi.one_apply, smul_eq_mul, mul_one] at hw
@@ -544,7 +546,7 @@ public theorem exists_eq_X_pow_mul (c : ℤ) (h : Fin (n + 1) → MvPolynomial (
     rw [hq k, hq 0, ← mul_assoc, ← mul_assoc, mul_comm (X 0 ^ M 0)] at h1
     exact ((isRegular_X_pow (M k)).mul (isRegular_X_pow (M 0))).left h1
   refine ⟨q 0, ?_, fun k => by rw [hq k, hqe k]⟩
-  have hwt : ∀ m, (q 0).coeff m ≠ 0 →
+  have hwt : ∀ m, coeff m (q 0) ≠ 0 →
       (Finsupp.weight (1 : Fin (n + 1) → ℕ) m : ℤ) = c := fun m hm =>
     weight_eq_of_X_pow_mul_mem (k := 0) (by rw [← hq 0]; exact hh 0) hm
   by_cases hp : q 0 = 0
@@ -631,8 +633,8 @@ multiplication is a bijection from the homogeneous polynomials of degree `e - d`
 morphisms of twists. -/
 public theorem bijective_twistMul {c d e : ℤ} (he : c + d = e) (hnc : 0 ≤ c ∨ 0 < n) :
     Function.Bijective fun p : integerGrading (polyGrading A n) c =>
-      twistMul (polyGrading A n) p.val c d e p.property he := by
-  refine ⟨fun p q h => Subtype.ext (twistMul_injective A n he p.property q.property h), fun φ => ?_⟩
+      twistMul (polyGrading A n) p.1 c d e p.2 he := by
+  refine ⟨fun p q h => Subtype.ext (twistMul_injective A n he p.2 q.2 h), fun φ => ?_⟩
   obtain ⟨p, hp, h⟩ := exists_twistMul_eq A n he hnc φ
   exact ⟨⟨p, hp⟩, h⟩
 
@@ -664,10 +666,10 @@ public theorem bijective_matrixToEnd : Function.Bijective (matrixToEnd A n) := b
     rw [matrixEntryHom, matrixEntryHom, twistMulHom_apply, twistMulHom_apply] at hcomp
     exact congrArg Subtype.val ((h i j).1 hcomp)
   · choose q hq using fun i j : Fin (n + 1) =>
-      (h i j).2 (biproduct.ι (twistFamily A n) j ≫ φ.asHom ≫ biproduct.π (twistFamily A n) i)
-    refine ⟨⟨fun i j => (q i j).val, fun i j =>
-      mem_homogeneousPiece_of_mem_integerGrading A n (q i j).property⟩, ?_⟩
-    refine End.ext (biproduct.hom_ext' _ _ fun j => biproduct.hom_ext _ _ fun i => ?_)
+      (h i j).2 (biproduct.ι (twistFamily A n) j ≫ φ ≫ biproduct.π (twistFamily A n) i)
+    refine ⟨⟨fun i j => (q i j).1, fun i j =>
+      mem_homogeneousPiece_of_mem_integerGrading A n (q i j).2⟩, ?_⟩
+    refine biproduct.hom_ext' _ _ fun j => biproduct.hom_ext _ _ fun i => ?_
     rw [Category.assoc, Category.assoc, components_matrixToEnd, matrixEntryHom,
       twistMulHom_apply]
     exact hq i j
@@ -676,22 +678,16 @@ public theorem bijective_matrixToEnd : Function.Bijective (matrixToEnd A n) := b
 of upper triangular `(n + 1) × (n + 1)` matrices whose `(i, j)` entry is homogeneous of degree
 `j - i` — `S₀` on the diagonal, `S₁` above it, and so on — is the endomorphism ring of
 `P = 𝒪_X ⊕ 𝒪_X(-1) ⊕ ⋯ ⊕ 𝒪_X(-n)`, the `(i, j)` entry acting as the component
-`𝒪_X(-j) ⟶ 𝒪_X(-i)` by multiplication.
-
-It is `RingEquiv.ofBijective (matrixToEnd A n) (bijective_matrixToEnd A n)`, written out field
-by field: through `RingEquiv.ofBijective` the kernel does not finish comparing the semiring
-structures on the two sides. -/
+`𝒪_X(-j) ⟶ 𝒪_X(-i)` by multiplication. -/
 @[stacks 0CS9]
-public def matrixRingEquivEnd : endomorphismMatrices A n ≃+* End (projTwistSum A n) where
-  __ := Equiv.ofBijective (matrixToEnd A n) (bijective_matrixToEnd A n)
-  map_mul' := (matrixToEnd A n).map_mul
-  map_add' := (matrixToEnd A n).map_add
+public def matrixRingEquivEnd : endomorphismMatrices A n ≃+* End (projTwistSum A n) :=
+  RingEquiv.ofBijective (matrixToEnd A n) (bijective_matrixToEnd A n)
 
 /-- The `(i, j)` component of the endomorphism attached to a matrix is multiplication by its
 `(i, j)` entry. -/
 public theorem components_matrixRingEquivEnd (M : endomorphismMatrices A n)
     (j i : Fin (n + 1)) :
-    biproduct.ι (twistFamily A n) j ≫ (matrixRingEquivEnd A n M).asHom ≫
+    biproduct.ι (twistFamily A n) j ≫ matrixRingEquivEnd A n M ≫
         biproduct.π (twistFamily A n) i = matrixEntryHom A n M i j :=
   components_matrixToEnd A n M j i
 

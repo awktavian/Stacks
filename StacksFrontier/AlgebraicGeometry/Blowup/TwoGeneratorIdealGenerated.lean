@@ -134,7 +134,7 @@ public theorem span_germTop_eq_top_of_affineLocal (M : X.Modules) {ι : Type u}
     induction hy using Submodule.span_induction with
     | mem y hy =>
         obtain ⟨i, rfl⟩ := hy
-        change TopCat.Presheaf.germ M.val.presheaf W x hxW
+        show TopCat.Presheaf.germ M.val.presheaf W x hxW
           (M.val.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op (s i)) ∈ _
         rw [TopCat.Presheaf.germ_res_apply M.val.presheaf (homOfLE (le_top : W ≤ ⊤)) x hxW (s i)]
         exact Submodule.subset_span ⟨i, rfl⟩
@@ -191,8 +191,8 @@ public theorem mem_idealPowOne_comap_top
         (op (⊤ : X.Opens)) := by
   refine mem_of_forall_affineOpens _ _ fun V hV => ?_
   have hy : X.presheaf.map (homOfLE hV).op (b.appTop.hom (v i))
-      ∈ ((J.comap b).ideal V ^ 1 : Ideal Γ(X, V.val)) := by
-    rw [pow_one, ideal_comap_isAffineOpen_eq_span b J v hv V.val V.property]
+      ∈ ((J.comap b).ideal V ^ 1 : Ideal Γ(X, V.1)) := by
+    rw [pow_one, ideal_comap_isAffineOpen_eq_span b J v hv V.1 V.2]
     exact Ideal.subset_span ⟨i, rfl⟩
   exact (obj_idealPow_affineOpen (J.comap b) 1 V).ge hy
 
@@ -214,7 +214,7 @@ public theorem span_restrict_idealPowOne_comap_eq_top
           Γ(idealPow (J.comap b) 1, (⊤ : X.Opens)))) with hSd
   have key : ∀ y ∈ Ideal.span (Set.range fun i =>
         X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op (b.appTop.hom (v i))),
-      ∃ z : Γ(idealPow (J.comap b) 1, V), z ∈ S ∧ z.val = y := by
+      ∃ z : Γ(idealPow (J.comap b) 1, V), z ∈ S ∧ z.1 = y := by
     intro y hy
     induction hy using Submodule.span_induction with
     | mem y hy =>
@@ -228,11 +228,11 @@ public theorem span_restrict_idealPowOne_comap_eq_top
     | smul r y₁ _ ha =>
         obtain ⟨za, hza, hzav⟩ := ha
         exact ⟨r • za, Submodule.smul_mem _ _ hza, by rw [← hzav]; rfl⟩
-  have hgval : (g.val : Γ(X, V)) ∈ Ideal.span (Set.range fun i =>
+  have hgval : (g.1 : Γ(X, V)) ∈ Ideal.span (Set.range fun i =>
       X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op (b.appTop.hom (v i))) := by
     rw [← ideal_comap_isAffineOpen_eq_span b J v hv V hV,
       ← pow_one ((J.comap b).ideal ⟨V, hV⟩)]
-    exact (obj_idealPow_affineOpen (J.comap b) 1 ⟨V, hV⟩).le g.property
+    exact (obj_idealPow_affineOpen (J.comap b) 1 ⟨V, hV⟩).le g.2
   obtain ⟨z, hz, hzv⟩ := key _ hgval
   exact (show z = g from Subtype.ext hzv) ▸ hz
 

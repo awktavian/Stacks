@@ -42,21 +42,20 @@ namespace AlgebraicGeometry
 variable (B : BigEtaleSite.{u}) (X : B.Scheme)
 
 /-- The objects of the small étale site of `X` whose structure morphism is finite. -/
-abbrev finiteSmallEtaleObjects : ObjectProperty (SmallEtale B X.obj X.property) :=
+abbrev finiteSmallEtaleObjects : ObjectProperty (SmallEtale B X.1 X.2) :=
   fun U ↦ IsFinite (B.inclusion.map U.obj.hom)
 
 /-- The canonical functor from the small étale site of `X` to schemes over `X`. -/
-abbrev smallEtaleToOver : SmallEtale B X.obj X.property ⥤ Over X.obj :=
-  SmallEtale.inclusion B X.obj X.property ⋙ Over.post B.inclusion
+abbrev smallEtaleToOver : SmallEtale B X.1 X.2 ⥤ Over X.1 :=
+  SmallEtale.inclusion B X.1 X.2 ⋙ Over.post B.inclusion
 
 /-- The comparison functor from the finite objects of the small étale site of `X` to the
 category of schemes finite étale over `X`. -/
 def finiteEtaleFromSmallEtale :
-    (finiteSmallEtaleObjects B X).FullSubcategory ⥤ FiniteEtaleOver X.obj where
-  obj U := MorphismProperty.Over.mk ⊤ ((smallEtaleToOver B X).obj U.obj).hom ⟨U.property,
-      U.obj.property⟩
+    (finiteSmallEtaleObjects B X).FullSubcategory ⥤ FiniteEtaleOver X.1 where
+  obj U := MorphismProperty.Over.mk ⊤ ((smallEtaleToOver B X).obj U.1).hom ⟨U.2, U.1.property⟩
   map f := MorphismProperty.Over.Hom.mk (P := finiteEtale) (Q := ⊤)
-    (X := X.obj) ((smallEtaleToOver B X).map f.hom) trivial
+    (X := X.1) ((smallEtaleToOver B X).map f.1) trivial
   map_id _ := by ext; rfl
   map_comp _ _ := by ext; rfl
 
@@ -64,16 +63,16 @@ variable {B X}
 
 /-- A scheme finite étale over `X` is small enough to be an object of the big étale site: the
 structure morphism is of finite type and quasi-compact. -/
-theorem finiteEtale_size_lt (Y : FiniteEtaleOver X.obj) : Y.left.size < B.cutoff := by
+theorem finiteEtale_size_lt (Y : FiniteEtaleOver X.1) : Y.left.size < B.cutoff := by
   have : IsFinite Y.hom := Y.prop.1
   exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact Y.hom X.property
 
 /-- A scheme finite étale over `X`, read as an object of the small étale site of `X`. -/
-def smallEtaleOfFiniteEtale (Y : FiniteEtaleOver X.obj) : SmallEtale B X.obj X.property := by
+def smallEtaleOfFiniteEtale (Y : FiniteEtaleOver X.1) : SmallEtale B X.1 X.2 := by
   have : IsFinite Y.hom := Y.prop.1
   let U := B.obj Y.left (finiteEtale_size_lt Y)
-  let hf : B.inclusion.obj U ⟶ B.inclusion.obj (B.obj X.obj X.property) := Y.hom
-  let f : U ⟶ B.obj X.obj X.property := B.inclusion.preimage hf
+  let hf : B.inclusion.obj U ⟶ B.inclusion.obj (B.obj X.1 X.2) := Y.hom
+  let f : U ⟶ B.obj X.1 X.2 := B.inclusion.preimage hf
   refine ⟨Over.mk f, ?_⟩
   change Etale (B.inclusion.map f)
   rw [B.inclusion.map_preimage hf]
@@ -82,16 +81,16 @@ def smallEtaleOfFiniteEtale (Y : FiniteEtaleOver X.obj) : SmallEtale B X.obj X.p
 
 /-- The structure morphism of `AlgebraicGeometry.smallEtaleOfFiniteEtale` is the given finite
 étale morphism. -/
-theorem smallEtaleOfFiniteEtale_hom (Y : FiniteEtaleOver X.obj) :
+theorem smallEtaleOfFiniteEtale_hom (Y : FiniteEtaleOver X.1) :
     B.inclusion.map (smallEtaleOfFiniteEtale (B := B) Y).obj.hom = Y.hom := by
   dsimp [smallEtaleOfFiniteEtale]
   let U := B.obj Y.left (finiteEtale_size_lt (B := B) Y)
-  let hf : B.inclusion.obj U ⟶ B.inclusion.obj (B.obj X.obj X.property) := Y.hom
-  change B.inclusion.map (B.inclusion.preimage hf) = hf
+  let hf : B.inclusion.obj U ⟶ B.inclusion.obj (B.obj X.1 X.2) := Y.hom
+  show B.inclusion.map (B.inclusion.preimage hf) = hf
   exact B.inclusion.map_preimage hf
 
 /-- A scheme finite étale over `X`, read as a finite object of the small étale site of `X`. -/
-def finiteEtaleSiteObject (Y : FiniteEtaleOver X.obj) :
+def finiteEtaleSiteObject (Y : FiniteEtaleOver X.1) :
     (finiteSmallEtaleObjects B X).FullSubcategory :=
   ⟨smallEtaleOfFiniteEtale Y, by
     change IsFinite (B.inclusion.map (smallEtaleOfFiniteEtale (B := B) Y).obj.hom)
@@ -99,7 +98,7 @@ def finiteEtaleSiteObject (Y : FiniteEtaleOver X.obj) :
     exact Y.prop.1⟩
 
 /-- `AlgebraicGeometry.finiteEtaleSiteObject` is a section of the comparison functor. -/
-def finiteEtaleFromSmallEtaleObjIso (Y : FiniteEtaleOver X.obj) :
+def finiteEtaleFromSmallEtaleObjIso (Y : FiniteEtaleOver X.1) :
     (finiteEtaleFromSmallEtale B X).obj (finiteEtaleSiteObject Y) ≅ Y := by
   refine MorphismProperty.Over.isoMk (P := finiteEtale) (Iso.refl Y.left) ?_
   change 𝟙 Y.left ≫ Y.hom = B.inclusion.map (smallEtaleOfFiniteEtale (B := B) Y).obj.hom
@@ -115,15 +114,15 @@ def finiteEtaleFromSmallEtaleFullyFaithful :
   let hSite : (finiteSmallEtaleObjects B X).ι.FullyFaithful :=
     Functor.FullyFaithful.ofFullyFaithful _
   let hInclusion : B.inclusion.FullyFaithful := (schemeSizeBelow B.cutoff).fullyFaithfulι
-  let hSmall : (SmallEtale.inclusion B X.obj X.property).FullyFaithful :=
-    (BigEtaleOver.IsEtaleOver B X.obj X.property).fullyFaithfulι
-  let hPost : (Over.post (X := B.obj X.obj X.property) B.inclusion).FullyFaithful :=
-    Functor.FullyFaithful.over (B.obj X.obj X.property) B.inclusion hInclusion
+  let hSmall : (SmallEtale.inclusion B X.1 X.2).FullyFaithful :=
+    (BigEtaleOver.IsEtaleOver B X.1 X.2).fullyFaithfulι
+  let hPost : (Over.post (X := B.obj X.1 X.2) B.inclusion).FullyFaithful :=
+    Functor.FullyFaithful.over (B.obj X.1 X.2) B.inclusion hInclusion
   let hSmallToOver : (smallEtaleToOver B X).FullyFaithful := by
-    change ((SmallEtale.inclusion B X.obj X.property) ⋙
-      Over.post (X := B.obj X.obj X.property) B.inclusion).FullyFaithful
+    change ((SmallEtale.inclusion B X.1 X.2) ⋙
+      Over.post (X := B.obj X.1 X.2) B.inclusion).FullyFaithful
     exact hSmall.comp hPost
-  let G := MorphismProperty.Over.forget finiteEtale ⊤ X.obj
+  let G := MorphismProperty.Over.forget finiteEtale ⊤ X.1
   have hcomp : finiteEtaleFromSmallEtale B X ⋙ G ≅
       (finiteSmallEtaleObjects B X).ι ⋙ smallEtaleToOver B X := by
     refine NatIso.ofComponents (fun _ ↦ Iso.refl _) ?_
@@ -142,7 +141,7 @@ theorem finiteEtaleFromSmallEtaleEssSurj : (finiteEtaleFromSmallEtale B X).EssSu
 
 /-- **The finite objects of the small étale site of `X` are the finite étale covers of `X`.** -/
 def finiteEtaleSiteEquivalence :
-    (finiteSmallEtaleObjects B X).FullSubcategory ≌ FiniteEtaleOver X.obj := by
+    (finiteSmallEtaleObjects B X).FullSubcategory ≌ FiniteEtaleOver X.1 := by
   have : (finiteEtaleFromSmallEtale B X).IsEquivalence :=
     let h := finiteEtaleFromSmallEtaleFullyFaithful B X
     ⟨h.faithful, h.full, finiteEtaleFromSmallEtaleEssSurj B X⟩

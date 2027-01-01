@@ -73,13 +73,6 @@ of derived pullback with the derived tensor product (Stacks 07A4) is used.
 * [Stacks Project, Tag 0D74](https://stacks.math.columbia.edu/tag/0D74)
 -/
 
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor

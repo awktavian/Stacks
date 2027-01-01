@@ -226,7 +226,7 @@ theorem projectiveLineChart_comp_structureMorphism_algebraMap
     (i : (projectiveLineGluingData k).J) :
     (projectiveLineGluingData k).ι i ≫ (projectiveLine k ↘ Spec (.of k)) =
       Spec.map (CommRingCat.ofHom (algebraMap k (Polynomial k))) :=
-  (projectiveLineStructureMorphism k).property i
+  (projectiveLineStructureMorphism k).2 i
 
 /-! ### The intersections of the two charts -/
 

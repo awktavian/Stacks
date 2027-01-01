@@ -95,7 +95,7 @@ theorem Ideal.mem_of_map_mem_pi_faithfullyFlat {A : Type u} [CommRing A]
   let : Module.FaithfullyFlat A (∀ i, R i) := hff
   have hmap : I.map (RingHom.pi f) = Ideal.pi fun i => I.map (f i) := by
     refine Ideal.piOrderIso.injective (funext fun i => ?_)
-    change (I.map (RingHom.pi f)).map (Pi.evalRingHom R i) =
+    show (I.map (RingHom.pi f)).map (Pi.evalRingHom R i) =
       (Ideal.pi fun i => I.map (f i)).map (Pi.evalRingHom R i)
     rw [Ideal.map_map, Ideal.map_evalRingHom_pi]
     rfl
@@ -456,22 +456,21 @@ module-theoretic `k`-th Fitting ideal of the sections `G(U)` over the chart ring
 The finiteness of the sections over every affine chart is the étale-local reading of finite type
 used by the conventions of Stacks 0CZ3, under which the Fitting ideals are defined chartwise. -/
 @[stacks 0CZ3]
-theorem fittingIdealInt_chain (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.obj
-    X.property)
+theorem fittingIdealInt_chain (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.1 X.2)
     (hG : G.IsQuasicoherentOnSite)
-    (hfin : ∀ W : SmallEtale B S hS X.obj,
-      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W))) :
-    fittingIdealInt B S hS X.obj X.property G (-1) = ⊥ ∧
-      Monotone (fun k : ℤ => fittingIdealInt B S hS X.obj X.property G k) ∧
-      (∀ k : ℤ, fittingIdealInt B S hS X.obj X.property G k ≤ ⊤) ∧
-      ∀ (k : ℤ) (U : SmallEtale B S hS X.obj)
-        (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U)),
-        (fittingIdealInt B S hS X.obj X.property G k).toSubmodule.obj (op U) =
-          @_root_.fittingIdeal (chartRing B S hS X.obj X.property U) _ (G.val.obj (op U)) _ _
+    (hfin : ∀ W : SmallEtale B S hS X.1,
+      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W))) :
+    fittingIdealInt B S hS X.1 X.2 G (-1) = ⊥ ∧
+      Monotone (fun k : ℤ => fittingIdealInt B S hS X.1 X.2 G k) ∧
+      (∀ k : ℤ, fittingIdealInt B S hS X.1 X.2 G k ≤ ⊤) ∧
+      ∀ (k : ℤ) (U : SmallEtale B S hS X.1)
+        (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U)),
+        (fittingIdealInt B S hS X.1 X.2 G k).toSubmodule.obj (op U) =
+          @_root_.fittingIdeal (chartRing B S hS X.1 X.2 U) _ (G.val.obj (op U)) _ _
             (hfin U hU) k := by
   have hcart : IsCartesianOnAffineCharts G :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G hG
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G hG
   exact ⟨fittingIdealInt_neg_one G, monotone_fittingIdealInt G,
     fun k => fittingIdealInt_le_top G k,
     fun k U hU => fittingIdealInt_obj_eq G hcart hfin k hU⟩

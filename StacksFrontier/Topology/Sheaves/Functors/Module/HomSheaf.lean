@@ -96,7 +96,7 @@ private theorem coextUnderlying_restr
     (coextPresheafHom α F).map g.op (coextUnderlying α F U ψ) =
       coextUnderlying α F V (Stacks.PresheafOfModules.CoextendScalars.coextRestrFun α.hom F.val g.op
         ψ) := by
-  change Functor.whiskerLeft (Over.map g).op
+  show Functor.whiskerLeft (Over.map g).op
       ((PresheafOfModules.toPresheaf ((Over.forget U).op ⋙ 𝒪₁.obj)).map ψ) =
     (PresheafOfModules.toPresheaf ((Over.forget V).op ⋙ 𝒪₁.obj)).map
       ((Stacks.PresheafOfModules.CoextendScalars.overRestrictIso V U g
@@ -117,7 +117,7 @@ private theorem coextRestrFun_comp
       Stacks.PresheafOfModules.CoextendScalars.coextRestrFun α.hom F.val g.op
         (Stacks.PresheafOfModules.CoextendScalars.coextRestrFun α.hom F.val f.op ψ) := by
   apply (PresheafOfModules.toPresheaf ((Over.forget W).op ⋙ 𝒪₁.obj)).map_injective
-  change coextUnderlying α F W
+  show coextUnderlying α F W
       (Stacks.PresheafOfModules.CoextendScalars.coextRestrFun α.hom F.val (g ≫ f).op ψ) =
     coextUnderlying α F W
       (Stacks.PresheafOfModules.CoextendScalars.coextRestrFun α.hom F.val g.op
@@ -187,7 +187,7 @@ private noncomputable def coextGluedUnderlying
     (hφ : coextCompatible α F S φ) : (coextPresheafHom α F).obj (Opposite.op U) :=
   let fam : Presieve.FamilyOfElements (coextPresheafHom α F) (S : Sieve U).arrows :=
     fun V f hf => coextUnderlying α F V (φ ⟨V, f, hf⟩)
-  ((coextPresheafHom_isSheaf α F).isSheafFor _ S.property).amalgamate fam
+  ((coextPresheafHom_isSheaf α F).isSheafFor _ S.2).amalgamate fam
     (coextUnderlyingCompatible α F S φ hφ)
 
 private theorem coextGluedUnderlying_restr
@@ -200,7 +200,7 @@ private theorem coextGluedUnderlying_restr
     (hφ : coextCompatible α F S φ) (I : S.Arrow) :
     (coextPresheafHom α F).map I.f.op (coextGluedUnderlying α F S φ hφ) =
       coextUnderlying α F I.Y (φ I) := by
-  exact ((coextPresheafHom_isSheaf α F).isSheafFor _ S.property).valid_glue (x := fun V f hf =>
+  exact ((coextPresheafHom_isSheaf α F).isSheafFor _ S.2).valid_glue (x := fun V f hf =>
     coextUnderlying α F V (φ ⟨V, f, hf⟩)) (coextUnderlyingCompatible α F S φ hφ) I.f I.hf
 
 private noncomputable def coextGluedHom
@@ -229,8 +229,8 @@ private noncomputable def coextGluedHom
     let T : ((J).over U).Cover W₀ :=
       ⟨(Sieve.overEquiv W₀).symm ((S : Sieve U).pullback W₀.hom), by
         rw [GrothendieckTopology.mem_over_iff, OrderIso.apply_symm_apply]
-        exact (J).pullback_stable W₀.hom S.property⟩
-    refine hFslice.isSeparated W₀ T.val T.property _ _ ?_
+        exact (J).pullback_stable W₀.hom S.2⟩
+    refine hFslice.isSeparated W₀ T.1 T.2 _ _ ?_
     intro Z g hg
     have hZmem : (S : Sieve U).arrows Z.hom := by
       have hmem : ((Sieve.overEquiv W₀).symm
@@ -271,7 +271,7 @@ private theorem coextRestr_gGlued
     Stacks.PresheafOfModules.CoextendScalars.coextRestrFun α.hom F.val I.f.op (coextGluedHom α F S φ
       hφ) = φ I := by
   apply (PresheafOfModules.toPresheaf ((Over.forget I.Y).op ⋙ 𝒪₁.obj)).map_injective
-  change coextUnderlying α F I.Y
+  show coextUnderlying α F I.Y
       (Stacks.PresheafOfModules.CoextendScalars.coextRestrFun α.hom F.val I.f.op (coextGluedHom α F
         S φ hφ)) =
     coextUnderlying α F I.Y (φ I)
@@ -287,10 +287,10 @@ private theorem coextRestrictToCover_bijective
   constructor
   · intro ψ ψ' hψ
     apply (PresheafOfModules.toPresheaf ((Over.forget U).op ⋙ 𝒪₁.obj)).map_injective
-    apply ((coextPresheafHom_isSheaf α F).isSheafFor S.val S.property).isSeparatedFor.ext
+    apply ((coextPresheafHom_isSheaf α F).isSheafFor S.1 S.2).isSeparatedFor.ext
     intro V f hf
     have hloc := congrFun (congrArg Subtype.val hψ) ⟨V, f, hf⟩
-    change (coextPresheafHom α F).map f.op (coextUnderlying α F U ψ) =
+    show (coextPresheafHom α F).map f.op (coextUnderlying α F U ψ) =
       (coextPresheafHom α F).map f.op (coextUnderlying α F U ψ')
     rw [coextUnderlying_restr α F f ψ, coextUnderlying_restr α F f ψ']
     exact congrArg (coextUnderlying α F V) hloc
@@ -374,7 +374,7 @@ private theorem coextObj_isSheaf
   · apply AddCommGrpCat.hom_ext
     apply AddMonoidHom.ext
     intro e
-    change (ConcreteCategory.hom
+    show (ConcreteCategory.hom
         ((S.multifork (Stacks.PresheafOfModules.CoextendScalars.coextObj α.hom F.val).presheaf).ι
           i)) (L E e) =
       (ConcreteCategory.hom (E.ι i)) e
@@ -383,7 +383,7 @@ private theorem coextObj_isSheaf
   · apply AddCommGrpCat.hom_ext
     apply AddMonoidHom.ext
     intro e
-    change (ConcreteCategory.hom m) e = L E e
+    show (ConcreteCategory.hom m) e = L E e
     refine hext _ _ fun I => ?_
     rw [hLrestr]
     have h2 := ConcreteCategory.congr_hom (hm I) e

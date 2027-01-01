@@ -120,7 +120,7 @@ theorem notMem_of_algebraMap_mem_nonZeroDivisors [IsNoetherianRing R] {q : Ideal
     mem_nonZeroDivisors_iff_right.mp hc _ (by
       rw [mul_comm, ← map_mul, (hmem c).mp hcq, map_zero])
   obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff q.primeCompl S y).mp hy0
-  exact s.property ((hmem (s : R)).mpr hs)
+  exact s.2 ((hmem (s : R)).mpr hs)
 
 /-- An ideal of a Noetherian ring contained in no associated prime contains a nonzerodivisor. -/
 private lemma exists_mem_nonZeroDivisors_of_forall_notLe [IsNoetherianRing R] (I : Ideal R)
@@ -133,7 +133,7 @@ private lemma exists_mem_nonZeroDivisors_of_forall_notLe [IsNoetherianRing R] (I
     exact hcon
   obtain ⟨q, hq, hIq⟩ :=
     (I.subset_union_prime_finite (associatedPrimes.finite R R) (f := id) 0 0
-      fun _ h _ _ => h.toIsPrime).1 hsub
+      fun _ h _ _ => h.1).1 hsub
   exact h q hq hIq
 
 end Algebraic
@@ -174,7 +174,7 @@ private lemma denominators_notLe_of_mem_associatedPrimes (X : Scheme.{u})
   obtain ⟨x, hxU, hqx⟩ :
       ∃ (x : X) (hxU : x ∈ U), (hU.primeIdealOf ⟨x, hxU⟩).asIdeal = q := by
     have hmem : hU.fromSpec (⟨q, ‹q.IsPrime›⟩ : PrimeSpectrum Γ(X, U)) ∈ U := by
-      change _ ∈ (U : Set X)
+      show _ ∈ (U : Set X)
       rw [← hU.range_fromSpec]
       exact Set.mem_range_self _
     exact ⟨_, hmem, congrArg PrimeSpectrum.asIdeal
@@ -201,7 +201,7 @@ private lemma denominators_notLe_of_mem_associatedPrimes (X : Scheme.{u})
   obtain ⟨⟨a₁, e₁⟩, ha₁⟩ := IsLocalization.surj (M := q.primeCompl) a'
   have hγ : algebraMap Γ(X, U) (X.presheaf.stalk x) (c₁ * (e₁ : Γ(X, U))) ∈
       (X.presheaf.stalk x)⁰ :=
-    isFraction_denominator_mem_nonZeroDivisors _ b'.property hc₁
+    isFraction_denominator_mem_nonZeroDivisors _ b'.2 hc₁
       (IsLocalization.map_units (X.presheaf.stalk x) d₁)
       (IsLocalization.map_units (X.presheaf.stalk x) e₁)
   have hgzero : X.totalQuotientSheaf.presheaf.germ U x hxU

@@ -98,10 +98,10 @@ theorem Sieve.exists_eq_ofArrows_of_essentiallySmall.{w₀, u₀} {C : Type u₀
     ∃ (ι : Type w₀) (Y : ι → C) (f : ∀ i, Y i ⟶ X), S = Sieve.ofArrows Y f := by
   let e := equivSmallModel.{w₀} C
   refine ⟨Σ d : SmallModel.{w₀} C, {k : e.inverse.obj d ⟶ X // S k},
-    fun i => e.inverse.obj i.1, fun i => i.2.val, le_antisymm (fun Z g hg => ?_) ?_⟩
+    fun i => e.inverse.obj i.1, fun i => i.2.1, le_antisymm (fun Z g hg => ?_) ?_⟩
   · exact (Sieve.mem_ofArrows_iff _ _ _).mpr ⟨⟨e.functor.obj Z,
       ⟨(e.unitIso.app Z).inv ≫ g, S.downward_closed hg _⟩⟩, (e.unitIso.app Z).hom, by simp⟩
-  · exact Sieve.ofArrows_le_of_forall_arrows fun i => i.2.property
+  · exact ofArrows_le_of_forall_mem fun i => i.2.2
 
 namespace Functor.IsFibredOneMorphism
 
@@ -134,37 +134,36 @@ theorem exists_ofArrows_mem_inheritedTopology.{w₀, u₀, u₁, v₁, u₂, v�
   let ee : ∀ i : I, (Functor.fiberFunctorOfCompEq hF.comp_eq (V i)).obj (xx i) ≅
       Functor.pullbackFiber q (Functor.Fiber.mk rfl) (k i) := fun i =>
     (hess (hk i)).choose_spec.some
-  let g : ∀ i : I, F.obj (xx i).val ⟶ y := fun i =>
+  let g : ∀ i : I, F.obj (xx i).1 ⟶ y := fun i =>
     Functor.Fiber.fiberInclusion.map (ee i).hom ≫
-      Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk rfl).property (k i)
-  refine ⟨I, fun i => (xx i).val, g, ?_⟩
-  have hbaseObj (i : I) : q.obj (F.obj (xx i).val) = V i := by
+      Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk rfl).2 (k i)
+  refine ⟨I, fun i => (xx i).1, g, ?_⟩
+  have hbaseObj (i : I) : q.obj (F.obj (xx i).1) = V i := by
     rw [← Functor.comp_obj, hF.comp_eq]
-    exact (xx i).property
+    exact (xx i).2
   have hmap (i : I) : q.map (g i) = eqToHom (hbaseObj i) ≫ k i :=
     Functor.map_comp_eq_eqToHom_comp q (Functor.Fiber.fiberInclusion.map (ee i).hom)
       (Functor.IsPreFibered.pullbackMap
-        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).property (k i)) (ee i).hom.property
+        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).2 (k i)) (ee i).hom.2
       (inferInstanceAs (q.IsHomLift (k i) (Functor.IsPreFibered.pullbackMap
-        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).property (k i)))) (hbaseObj i)
-  have hbase : Sieve.ofArrows (fun i : I => q.obj (F.obj (xx i).val)) (fun i => q.map (g i)) =
+        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).2 (k i)))) (hbaseObj i)
+  have hbase : Sieve.ofArrows (fun i : I => q.obj (F.obj (xx i).1)) (fun i => q.map (g i)) =
       Sieve.ofArrows V k := by
     apply le_antisymm
-    · rw [Sieve.ofArrows, Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
-      intro i
+    · refine ofArrows_le_of_forall_mem fun i => ?_
       rw [hmap i]
       exact (Sieve.ofArrows V k).downward_closed (hk i) (eqToHom (hbaseObj i))
     · intro W a ha
       obtain ⟨i, b, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp ha
       refine (Sieve.mem_ofArrows_iff _ _ _).mpr ⟨i, b ≫ eqToHom (hbaseObj i).symm, ?_⟩
       rw [Category.assoc, hmap i, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  have hmem : Presieve.ofArrows (fun i : I => F.obj (xx i).val) g ∈
+  have hmem : Presieve.ofArrows (fun i : I => F.obj (xx i).1) g ∈
       q.inheritedPrecoverage J.toPrecoverage y := by
     refine ⟨fun _ _ hz => ?_, ?_⟩
     · obtain ⟨i⟩ := hz
       exact hq.isStronglyCartesian (g i)
     rw [Presieve.map_ofArrows, GrothendieckTopology.mem_toPrecoverage_iff]
-    change Sieve.ofArrows (fun i : I => q.obj (F.obj (xx i).val)) (fun i => q.map (g i)) ∈
+    show Sieve.ofArrows (fun i : I => q.obj (F.obj (xx i).1)) (fun i => q.map (g i)) ∈
       J (q.obj y)
     rwa [hbase]
   rw [Functor.inheritedTopology_eq]
@@ -323,7 +322,7 @@ theorem isQuasicoherentOnSite_of_modulePullback_ofUniv
   let K := associatedTopology B S hS q B.topology
   let : f.IsContinuous J K :=
     (isContinuous_and_isCocontinuous_associatedTopology B S hS p q f hp hq hf).1
-  let W : {y : 𝒴 // (M.over y).HasGlobalPresentation} → 𝒴 := fun i => i.val
+  let W : {y : 𝒴 // (M.over y).HasGlobalPresentation} → 𝒴 := fun i => i.1
   have key : ∀ x : 𝒳, Sieve.ofObjects W (f.obj x) ∈ K (f.obj x) := by
     intro x
     obtain ⟨I, V, g, hcov, hpres⟩ := h.locally_hasGlobalPresentation x
@@ -333,7 +332,7 @@ theorem isQuasicoherentOnSite_of_modulePullback_ofUniv
     exact ⟨⟨f.obj (V i), hasGlobalPresentation_over_of_modulePullback.{u, v, w, m, v', w'}
       B S hS p q hp hq f hf M (V i) (hpres i)⟩, ⟨c ≫ f.map d⟩⟩
   refine Stacks.SheafOfModules.isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation M
-    (W := W) (fun Y => ?_) (fun i => i.property)
+    (W := W) (fun Y => ?_) (fun i => i.2)
   refine K.transitive (Functor.is_cover_of_isCoverDense f K Y) _ ?_
   rintro Z g ⟨⟨x, a, b, rfl⟩⟩
   refine K.superset_covering ?_ (K.pullback_stable a (key x))
@@ -358,7 +357,7 @@ theorem isDenseSubsite_of_full_of_faithful [f.Full] [f.Faithful]
   refine Functor.isDenseSubsite_of_isCocontinuous f J K (CoverPreserving.of_isContinuous f J K)
     (fun U' U a b hab => ?_) (fun U' U c => ?_)
   · refine J.superset_covering (fun Z g _ => ?_) (J.top_mem U')
-    change g ≫ a = g ≫ b
+    show g ≫ a = g ≫ b
     rw [f.map_injective hab]
   · exact J.superset_covering (fun Z g _ => ⟨g ≫ f.preimage c, by simp⟩) (J.top_mem U')
 

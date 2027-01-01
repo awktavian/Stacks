@@ -32,8 +32,8 @@ cover of `X`. This is the first paragraph of the proof of [Stacks, Tag 0EYJ].
 ## Main results
 
 * `Abhyankar.exists_finiteEtaleGaloisCover_extending_genericFiber_of_isDiscreteValuationRing`:
-  the statement above, granted the tame half of [Stacks, Tag 0EYD] (`h0EYD`), through
-  [Stacks, Tag 0EYG]. Tameness of the generic cover is
+  the statement above, granted purity (`h0BMA`) and the tame half of [Stacks, Tag 0EYD]
+  (`h0EYD`), through [Stacks, Tag 0EYG]. Tameness of the generic cover is
   `AlgebraicGeometry.isTamelyRamifiedInCodimensionOne_of_finiteEtaleGaloisCover` and the Galois
   structure is extended by `AlgebraicGeometry.exists_finiteEtaleGaloisCover_of_fullyFaithful`.
 * `AlgebraicGeometry.Abhyankar.exists_isPullback_finiteEtale_of_genericFiber`: the underlying
@@ -136,7 +136,7 @@ theorem range_fiberι_genericPoint :
         (algebraMap R (ResidueField R))))).ker.support.compl : X.Opens)) := by
   rw [Scheme.Hom.range_fiberι, Scheme.Opens.range_ι]
   ext x
-  change f x = _ ↔ x ∉ ((pullback.fst f (Spec.map (CommRingCat.ofHom
+  show f x = _ ↔ x ∉ ((pullback.fst f (Spec.map (CommRingCat.ofHom
     (algebraMap R (ResidueField R))))).ker.support : Set X)
   rw [coe_support_closedFibre]
   exact eq_genericPoint_iff_ne_closedPoint (f x)
@@ -213,22 +213,22 @@ theorem irreducibleSpace_of_smooth_of_connectedSpace {k : Type u} [Field k] {Y :
     isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed k)
   have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian g
   refine Topology.irreducibleSpace_of_connectedSpace_of_forall_exists_isIrreducible fun z ↦ ?_
-  obtain ⟨V, hzV⟩ : ∃ V : Y.affineOpens, z ∈ V.val := by
+  obtain ⟨V, hzV⟩ : ∃ V : Y.affineOpens, z ∈ V.1 := by
     rw [← TopologicalSpace.Opens.mem_iSup, iSup_affineOpens_eq_top]
     trivial
-  have : IsAffine V.val.toScheme := V.property
-  have : IsNoetherian V.val.toScheme := ⟨⟩
-  have : IsNormal V.val.toScheme := isNormal_of_smooth (V.val.ι ≫ g)
+  have : IsAffine V.1.toScheme := V.2
+  have : IsNoetherian V.1.toScheme := ⟨⟩
+  have : IsNormal V.1.toScheme := isNormal_of_smooth (V.1.ι ≫ g)
   obtain ⟨ι, _, W, _, hint, ⟨e⟩⟩ :=
-    (isNormal_iff_exists_iso_finite_coproduct_integral_normal V.val.toScheme).mp inferInstance
+    (isNormal_iff_exists_iso_finite_coproduct_integral_normal V.1.toScheme).mp inferInstance
   obtain ⟨⟨i, w⟩, hw⟩ := (sigmaMk W).surjective (e.hom ⟨z, hzV⟩)
   rw [sigmaMk_mk] at hw
-  let j : W i ⟶ Y := Sigma.ι W i ≫ e.inv ≫ V.val.ι
+  let j : W i ⟶ Y := Sigma.ι W i ≫ e.inv ≫ V.1.ι
   have := hint i
   refine ⟨Set.range j, j.isOpenEmbedding.isOpen_range, ⟨w, ?_⟩, ?_⟩
-  · change V.val.ι (e.inv (Sigma.ι W i w)) = z
+  · show V.1.ι (e.inv (Sigma.ι W i w)) = z
     rw [hw]
-    change (e.hom ≫ e.inv ≫ V.val.ι) ⟨z, hzV⟩ = z
+    show (e.hom ≫ e.inv ≫ V.1.ι) ⟨z, hzV⟩ = z
     rw [e.hom_inv_id_assoc]
     rfl
   · rw [← Set.image_univ]
@@ -251,7 +251,7 @@ with geometrically connected fibres, every prime divisor of `X` whose generic po
 closed fibre has its generic point in every open meeting the closed fibre. -/
 theorem genericPoint_mem_of_mem_closedFibre [Smooth f] [GeometricallyConnected f] (V : X.Opens)
     (hV : ∃ x ∈ V, f x = closedPoint R)
-    (Z : AlgebraicGeometry.PrimeDivisor X)
+    (Z : StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor X)
     (hZ : f Z.genericPoint = closedPoint R) : Z.genericPoint ∈ V := by
   have hirr := isIrreducible_preimage_of_smooth f (closedPoint R : Spec (.of R))
   have hcl : IsClosed (f ⁻¹' {closedPoint R}) :=
@@ -275,7 +275,9 @@ theorem genericPoint_mem_of_mem_closedFibre [Smooth f] [GeometricallyConnected f
     fun h ↦ hne (hspec.antisymm (Scheme.le_iff_specializes.mp h)).eq.symm⟩
   have hlt2 : ξs < x' := lt_iff_le_not_ge.mpr ⟨Scheme.le_iff_specializes.mpr hx'ξs,
     fun h ↦ hne' (hx'ξs.antisymm (Scheme.le_iff_specializes.mp h)).eq⟩
-  have hco : Order.coheight ξ = 1 := Z.coheight_genericPoint
+  have hco : Order.coheight ξ = 1 :=
+    AlgebraicGeometry.PrimeDivisor.coheight_genericPoint
+      (⟨Z.idealSheaf, Z.integral, Z.codimension_one⟩ : AlgebraicGeometry.PrimeDivisor X)
   have h1 : Order.coheight ξs + 1 ≤ Order.coheight ξ := Order.coheight_add_one_le hlt1
   have h2 : Order.coheight x' + 1 ≤ Order.coheight ξs := Order.coheight_add_one_le hlt2
   have h3 : (2 : ℕ∞) ≤ 1 := by
@@ -335,7 +337,7 @@ theorem isTamelyRamifiedInCodimensionOne_of_galoisCover
   refine IsTamelyRamifiedInCodimensionOne.of_iso (Iso.refl _) (asIso (pullback.fst Z.obj.hom e.inv))
     (Category.id_comp _) ?_
     (isTamelyRamifiedInCodimensionOne_of_finiteEtaleGaloisCover U G hG (Z.baseChange e.inv hconn))
-  change pullback.fst Z.obj.hom e.inv ≫ Z.obj.hom ≫ e.hom = pullback.snd Z.obj.hom e.inv ≫ 𝟙 _
+  show pullback.fst Z.obj.hom e.inv ≫ Z.obj.hom ≫ e.hom = pullback.snd Z.obj.hom e.inv ≫ 𝟙 _
   rw [reassoc_of% pullback.condition, Iso.inv_hom_id, Category.comp_id]
 
 /-- `Spec K ⟶ Spec R` for the fraction field `K` factors through `Spec κ(η)`. -/
@@ -348,7 +350,7 @@ lemma exists_SpecMap_fractionRing_eq :
   have h : genericPoint (Spec (.of R)) = g (closedPoint (FractionRing R)) := by
     rw [genericPoint_eq_bot_of_affine (.of R)]
     apply PrimeSpectrum.ext
-    change ⊥ = Ideal.comap (algebraMap R (FractionRing R)) (closedPoint (FractionRing R)).asIdeal
+    show ⊥ = Ideal.comap (algebraMap R (FractionRing R)) (closedPoint (FractionRing R)).asIdeal
     rw [show (closedPoint (FractionRing R)).asIdeal = ⊥ from
       (IsLocalRing.maximalIdeal_eq_bot : maximalIdeal (FractionRing R) = ⊥)]
     exact (Ideal.comap_bot_of_injective _ (IsFractionRing.injective R (FractionRing R))).symm
@@ -391,10 +393,11 @@ theorem exists_iso_sigma_genericFiber (σ : Spec (.of R) ⟶ X) (hσ : σ ≫ f 
 open Stacks.FundamentalGroup in
 /-- **The generic Galois cover extends to a finite étale cover** (first paragraph of the proof of
 [Stacks, Tag 0EYJ], up to the Galois structure). Over a discrete valuation ring, the cover
-`Z ⟶ X_η = X ∖ X_s` is the restriction of a finite étale `p : Y' ⟶ X`. The argument is
-`h0EYD` (the tame half of [Stacks, Tag 0EYD]), through Tag 0EYG (via
-`AlgebraicGeometry.TameCovers.exists_opens_etale_fromNormalization`, i.e. [Stacks, Tag 0EYI]). -/
-theorem exists_isPullback_finiteEtale_of_genericFiber
+`Z ⟶ X_η = X ∖ X_s` is the restriction of a finite étale `p : Y' ⟶ X`. The arguments are purity
+`h0BMA` ([Stacks, Tag 0BMA] (1)) and `h0EYD` (the tame half of [Stacks, Tag 0EYD]), through
+Tag 0EYG (via `AlgebraicGeometry.TameCovers.exists_opens_etale_fromNormalization`, i.e.
+[Stacks, Tag 0EYI]). -/
+theorem exists_isPullback_finiteEtale_of_genericFiber (h0BMA : PurityAtRegularLocalRings.{u})
     (h0EYD : ∀ S : Stacks.FundamentalGroup.CodimensionOnePullbackSetup.{u},
       Stacks.FundamentalGroup.IsTamelyRamifiedInCodimensionOne S.U.ι S.f →
       Stacks.FundamentalGroup.IsTamelyRamifiedInCodimensionOne (pullback.fst S.g S.U.ι)
@@ -421,7 +424,7 @@ theorem exists_isPullback_finiteEtale_of_genericFiber
       (isUnit_natCast_residueField_of_hom f _ hG) Z
   obtain ⟨J, eJ, heJ⟩ := exists_iso_sigma_genericFiber f σ hσ Z z hz
   obtain ⟨V, hσV, hVfin, hVet⟩ :=
-    TameCovers.exists_opens_etale_fromNormalization h0EYD D hD hDreg fc htame R
+    TameCovers.exists_opens_etale_fromNormalization h0BMA h0EYD D hD hDreg fc htame R
       (FractionRing R) σ (comap_closedFibre_section f σ hσ) J eJ heJ
   let ν := (fc ≫ U.ι).fromNormalization
   have hpbU := TameCovers.isPullback_toNormalization_ι D fc
@@ -436,11 +439,9 @@ theorem exists_isPullback_finiteEtale_of_genericFiber
   let hle : IsZariskiLocalAtTarget (@Etale : MorphismProperty Scheme.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtTarget _ (Q := RingHom.Etale)
   have hUfin : IsFinite (ν ∣_ U) :=
-    (@MorphismProperty.arrow_mk_iso_iff _ _ @IsFinite hlf.toRespects _ _ _ _ _ _
-        eArr).mpr inferInstance
+    (@MorphismProperty.arrow_mk_iso_iff _ _ @IsFinite hlf.1 _ _ _ _ _ _ eArr).mpr inferInstance
   have hUet : Etale (ν ∣_ U) :=
-    (@MorphismProperty.arrow_mk_iso_iff _ _ @Etale hle.toRespects _ _ _ _ _ _
-        eArr).mpr inferInstance
+    (@MorphismProperty.arrow_mk_iso_iff _ _ @Etale hle.1 _ _ _ _ _ _ eArr).mpr inferInstance
   let W : X.Opens := U ⊔ V
   have hWfin : IsFinite (ν ∣_ W) := morphismRestrict_sup @IsFinite ν U V hUfin hVfin
   have hWet : Etale (ν ∣_ W) := morphismRestrict_sup @Etale ν U V hUet hVet
@@ -461,7 +462,7 @@ theorem exists_isPullback_finiteEtale_of_genericFiber
         have : Zd.genericPoint ∈ (D.support : Set X) := not_not.mp hU
         rwa [hsupp] at this
       refine genericPoint_mem_of_mem_closedFibre f V ⟨σ (closedPoint R), hσV _, ?_⟩ Zd hfx
-      change (σ ≫ f) (closedPoint R) = _
+      show (σ ≫ f) (closedPoint R) = _
       rw [hσ]
       rfl
   obtain ⟨Y', p, hpfin, hpet, e, he⟩ :=
@@ -538,12 +539,13 @@ theorem connectedSpace_of_isPullback_fiberι {Y W : Scheme.{u}} (p : Y ⟶ X) [F
 
 open Stacks.FundamentalGroup in
 /-- **Stacks Project, Tag 0EYJ, over a discrete valuation ring** (the first paragraph of the
-proof), granted `h0EYD` (the tame half of [Stacks, Tag 0EYD]), through Tag 0EYG.
-Let `R` be a discrete valuation ring, `f : X ⟶ Spec R`
+proof), granted purity `h0BMA` ([Stacks, Tag 0BMA] (1)) and `h0EYD` (the tame half of
+[Stacks, Tag 0EYD]), through Tag 0EYG. Let `R` be a discrete valuation ring, `f : X ⟶ Spec R`
 smooth with geometrically connected fibres and a section `σ`, and `Z ⟶ X_η` a finite étale Galois
 cover with group `G` of order invertible on `Spec R` having a `κ(η)`-point over `σ(η)`. Then `Z`
 extends to a finite étale Galois cover of `X` with group `G`. -/
 theorem exists_finiteEtaleGaloisCover_extending_genericFiber_of_isDiscreteValuationRing
+    (h0BMA : PurityAtRegularLocalRings.{u})
     (h0EYD : ∀ S : Stacks.FundamentalGroup.CodimensionOnePullbackSetup.{u},
       Stacks.FundamentalGroup.IsTamelyRamifiedInCodimensionOne S.U.ι S.f →
       Stacks.FundamentalGroup.IsTamelyRamifiedInCodimensionOne (pullback.fst S.g S.U.ι)
@@ -557,9 +559,9 @@ theorem exists_finiteEtaleGaloisCover_extending_genericFiber_of_isDiscreteValuat
     ∃ (Y : FiniteEtaleGaloisCover X G)
       (e : (finiteEtaleBaseChange (f.fiberι (genericPoint (Spec (.of R))))).obj Y.obj ≅ Z.obj),
       ∀ g : Gᵐᵒᵖ, (finiteEtaleBaseChange (f.fiberι (genericPoint (Spec (.of R))))).map
-        (Y.action g).asIso.hom ≫ e.hom = e.hom ≫ (Z.action g).asIso.hom := by
+        (Y.action g).hom ≫ e.hom = e.hom ≫ (Z.action g).hom := by
   obtain ⟨Y', p, hpf, hpe, a, H⟩ :=
-    exists_isPullback_finiteEtale_of_genericFiber f h0EYD σ hσ hG Z z hz
+    exists_isPullback_finiteEtale_of_genericFiber f h0BMA h0EYD σ hσ hG Z z hz
   have H' : IsPullback Z.obj.hom a (f.fiberι (genericPoint (Spec (.of R)))) p := by
     refine H.of_iso (Iso.refl _) (genericFiberIsoCompl f).symm (Iso.refl _) (Iso.refl _)
       ?_ ?_ ?_ ?_

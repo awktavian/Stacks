@@ -25,13 +25,6 @@ members away from `Z` lying entirely outside `Z`.
 * [Stacks Project, Tag 08JB](https://stacks.math.columbia.edu/tag/08JB)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance 10000] AlgebraicGeometry.Space.smallEtaleRingedSite_over_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -41,6 +34,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] smallEtaleRingedSite_essentiallySmall
   Stacks.hasSheafCompose_forget₂_commRingCat
@@ -53,27 +47,26 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- The derived category of the modules on a slice of the small étale site, built from the abelian
 structure named in `AlgebraicGeometry.Space.smallEtaleRingedSite_over_abelian`. -/
 local instance (priority := 20000) sliceHasDerivedCategoryHom
-    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
+    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     HasDerivedCategory.{u + 1}
-      (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS X.obj X.property).over U)) :=
-  @HasDerivedCategory.standard _ _ (smallEtaleRingedSite_over_abelian B S hS X.obj X.property U)
+      (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS X.1 X.2).over U)) :=
+  @HasDerivedCategory.standard _ _ (smallEtaleRingedSite_over_abelian B S hS X.1 X.2 U)
 
 /-- A slice of the small étale site is essentially small. -/
-local instance essentiallySmall_smallEtale_over (U : (smallEtaleRingedSite B S hS X.obj
-    X.property).C) :
-    EssentiallySmall.{u} ((smallEtaleRingedSite B S hS X.obj X.property).over U).C :=
+local instance essentiallySmall_smallEtale_over (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    EssentiallySmall.{u} ((smallEtaleRingedSite B S hS X.1 X.2).over U).C :=
   Stacks.essentiallySmall_over.{u} U
 
 /-- **A module vanishing on an étale chart has no point of the chart in its support.**  The
 restriction to the slice at the chart is, through Stacks 04M0, the étale restriction to the
 algebraic space the chart represents, whose support is the inverse image of the support of the
 module (Stacks 04KB). -/
-theorem notMem_supportOfSheaf_of_isZero_over (M : Modules.{u, u} B S hS X.obj X.property)
-    (W : SmallEtale B S hS X.obj)
+theorem notMem_supportOfSheaf_of_isZero_over (M : Modules.{u, u} B S hS X.1 X.2)
+    (W : SmallEtale B S hS X.1)
     (h : IsZero ((SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS X) W).obj M))
     (z : chartScheme W) :
-    chartSchemeToPoints B S hS X.obj W z ∉
-      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) := by
+    chartSchemeToPoints B S hS X.1 W z ∉
+      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) := by
   let Mp := (etaleModulePullback B S hS (chartToSpace B S hS X W)
     (isEtale_chartToSpace B S hS X W)).obj M
   have hz : IsZero ((chartModuleSliceEquiv B S hS X W).inverse.obj Mp) :=
@@ -84,18 +77,20 @@ theorem notMem_supportOfSheaf_of_isZero_over (M : Modules.{u, u} B S hS X.obj X.
   have hsupp := (supportOfSheaf_eq_empty_iff_isZero B S hS (chartSpace B S hS X W) Mp).2 hMp
   rw [supportOfSheaf_chartToSpace] at hsupp
   intro hx
-  let p := (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj W)).symm z
-  have hp : chartSchemeToPoints B S hS X.obj W z = pointsMap B S hS _ W.obj.hom p := by
+  let p := (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj W)).symm z
+  have hp : chartSchemeToPoints B S hS X.1 W z = pointsMap B S hS _ W.obj.hom p := by
     rw [← chartSchemeToPoints_eq B S hS X W p]
     exact congrArg _ ((pointsEquivScheme B S hS _).apply_symm_apply z).symm
-  have : p ∈ pointsMap B S hS (chartSpace B S hS X W).obj (chartToSpace B S hS X W).hom ⁻¹'
-      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) := by
-    change pointsMap B S hS _ W.obj.hom p ∈
-      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M)
+  have : p ∈ pointsMap B S hS (chartSpace B S hS X W).1 (chartToSpace B S hS X W).hom ⁻¹'
+      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) := by
+    show pointsMap B S hS _ W.obj.hom p ∈
+      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M)
     rw [← hp]
     exact hx
   exact hsupp.subset this
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck in
 /-- **Local models of `RSheafHom(E, 𝒢)` in a uniform range of degrees near a compact set.**  For
 `E` perfect and `Z ⊆ |X|` compact and closed there are an integer `N` and a family of objects
 covering the final object of the small étale site, each member `W` of which carries a strictly
@@ -103,31 +98,31 @@ perfect complex `P` with `RSheafHom(E, 𝒢)|_W ≅ Q(SheafHom^•(P, 𝒢|_W))`
 outside `[-N, N]` or all the points of `W` lie outside `Z`; and every point outside `Z` is a point
 of a member of the second kind. -/
 theorem exists_coversTop_uniform_hom_models
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
-    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (Z : Set (points B S hS X.obj))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
+    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (Z : Set (points B S hS X.1))
     (hZc : IsCompact Z) (hZcl : IsClosed Z) :
-    ∃ (N : ℕ) (I : Type (u + 1)) (W : I → (smallEtaleRingedSite B S hS X.obj X.property).C),
-      (smallEtaleRingedSite B S hS X.obj X.property).J.CoversTop W ∧
+    ∃ (N : ℕ) (I : Type (u + 1)) (W : I → (smallEtaleRingedSite B S hS X.1 X.2).C),
+      (smallEtaleRingedSite B S hS X.1 X.2).J.CoversTop W ∧
       (∀ i, ∃ P : CochainComplex (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O).over (W i))) ℤ,
+            (smallEtaleRingedSite B S hS X.1 X.2).O).over (W i))) ℤ,
           IsStrictlyPerfect ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O).over (W i)) P ∧
+            (smallEtaleRingedSite B S hS X.1 X.2).O).over (W i)) P ∧
           Nonempty ((RingedSite.derivedRestriction.{u + 1, u, u, u + 1}
-              (smallEtaleRingedSite B S hS X.obj X.property) (W i)).obj
+              (smallEtaleRingedSite B S hS X.1 X.2) (W i)).obj
                 (((RingedSite.derivedSheafHomSmallBifunctor
-                  (smallEtaleRingedSite B S hS X.obj X.property)).obj (op E)).obj
+                  (smallEtaleRingedSite B S hS X.1 X.2)).obj (op E)).obj
                     (DerivedCategory.Q.obj G)) ≅
             DerivedCategory.Q.obj (RingedSite.sheafHomComplexSmall
-              ((smallEtaleRingedSite B S hS X.obj X.property).over (W i)) P
-              ((smallEtaleRingedSite B S hS X.obj X.property).restrictComplex G (W i)))) ∧
+              ((smallEtaleRingedSite B S hS X.1 X.2).over (W i)) P
+              ((smallEtaleRingedSite B S hS X.1 X.2).restrictComplex G (W i)))) ∧
           ((∀ n : ℤ, n < -N ∨ (N : ℤ) < n → IsZero (P.X n)) ∨
-            ∀ z : chartScheme (W i), chartSchemeToPoints B S hS X.obj (W i) z ∉ Z)) ∧
-      ∀ x : points B S hS X.obj, x ∉ Z → ∃ (i : I) (z : chartScheme (W i)),
-        (∀ z' : chartScheme (W i), chartSchemeToPoints B S hS X.obj (W i) z' ∉ Z) ∧
-          chartSchemeToPoints B S hS X.obj (W i) z = x := by
+            ∀ z : chartScheme (W i), chartSchemeToPoints B S hS X.1 (W i) z ∉ Z)) ∧
+      ∀ x : points B S hS X.1, x ∉ Z → ∃ (i : I) (z : chartScheme (W i)),
+        (∀ z' : chartScheme (W i), chartSchemeToPoints B S hS X.1 (W i) z' ∉ Z) ∧
+          chartSchemeToPoints B S hS X.1 (W i) z = x := by
   classical
-  let Xs := smallEtaleRingedSite B S hS X.obj X.property
+  let Xs := smallEtaleRingedSite B S hS X.1 X.2
   obtain ⟨E', hE', ⟨eE⟩⟩ := hE
   obtain ⟨K, V, hV, hmod⟩ := Xs.exists_coversTop_isStrictlyPerfect_of_isPerfectComplex E' hE'
   choose P hP q hq using hmod

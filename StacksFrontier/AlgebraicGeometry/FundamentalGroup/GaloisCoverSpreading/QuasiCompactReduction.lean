@@ -61,7 +61,7 @@ private theorem genericFiberSection_mem_preimage {S X : Scheme.{u}} [IsIntegral 
     (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S) {O : X.Opens} (hO : Set.range σ ⊆ O)
     (y : Spec (S.residueField (genericPoint S))) :
     genericFiberSection f σ hσ y ∈ f.fiberι (genericPoint S) ⁻¹ᵁ O := by
-  change f.fiberι _ (genericFiberSection f σ hσ y) ∈ O
+  show f.fiberι _ (genericFiberSection f σ hσ y) ∈ O
   rw [← Scheme.Hom.comp_apply, genericFiberSection_fiberι, Scheme.Hom.comp_apply]
   exact hO ⟨_, rfl⟩
 
@@ -83,7 +83,7 @@ theorem geometricallyConnected_ι_comp {S X : Scheme.{u}} (f : X ⟶ S) [Smooth 
     pullback.lift (x ≫ σ) (𝟙 _) (by rw [Category.assoc, hσ, Category.comp_id, Category.id_comp])
   obtain ⟨pt⟩ : Nonempty (Spec (.of K)) := inferInstance
   have : Nonempty (p ⁻¹ᵁ O) := ⟨⟨t pt, by
-    change p (t pt) ∈ O
+    show p (t pt) ∈ O
     rw [← Scheme.Hom.comp_apply, pullback.lift_fst, Scheme.Hom.comp_apply]
     exact hO ⟨_, rfl⟩⟩⟩
   exact (pullbackSymmetry O.ι p ≪≫
@@ -152,7 +152,7 @@ theorem nonempty_iso_of_iso_finiteEtaleBaseChange_fiberι {S T : Scheme.{u}} [Is
   have : QuasiSeparatedSpace (Over.mk ((finiteEtaleBaseChange (D.map e₁)).obj B₀).hom).left :=
     quasiSeparatedSpace_of_quasiSeparated ((finiteEtaleBaseChange (D.map e₁)).obj B₀).hom
   have : LocallyOfFinitePresentation χ'.left := by
-    change LocallyOfFinitePresentation χ.left
+    show LocallyOfFinitePresentation χ.left
     have : Etale (χ.left ≫ ((finiteEtaleBaseChange (D.map e₁)).obj B₀).hom) := by
       rw [MorphismProperty.Over.w χ]
       exact hA₂
@@ -237,8 +237,8 @@ theorem exists_galoisCover_of_isCompact
       (_hz : z ≫ Z.obj.hom = genericFiberSection f σ hσ),
       ∃ (Y : FiniteEtaleGaloisCover X G)
         (e : (finiteEtaleBaseChange (f.fiberι (genericPoint S))).obj Y.obj ≅ Z.obj),
-        ∀ g : Gᵐᵒᵖ, (finiteEtaleBaseChange (f.fiberι (genericPoint S))).map (Y.action g).asIso.hom ≫
-          e.hom = e.hom ≫ (Z.action g).asIso.hom)
+        ∀ g : Gᵐᵒᵖ, (finiteEtaleBaseChange (f.fiberι (genericPoint S))).map (Y.action g).hom ≫
+          e.hom = e.hom ≫ (Z.action g).hom)
     {S X : Scheme.{u}} (f : X ⟶ S) [IsNoetherian S] [IsIntegral S] [IsNormal S]
     [Smooth f] [GeometricallyConnected f]
     (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
@@ -253,11 +253,9 @@ theorem exists_galoisCover_of_isCompact
     ∃ (Y : FiniteEtaleGaloisCover O.toScheme G)
       (e : (finiteEtaleBaseChange (f.fiberι (genericPoint S) ∣_ O)).obj Y.obj ≅
         (finiteEtaleBaseChange (f.fiberι (genericPoint S) ⁻¹ᵁ O).ι).obj Z.obj),
-      ∀ g : Gᵐᵒᵖ,
-        (finiteEtaleBaseChange (f.fiberι (genericPoint S) ∣_ O)).map (Y.action g).asIso.hom ≫
-          e.hom = e.hom ≫
-            (finiteEtaleBaseChange (f.fiberι (genericPoint S) ⁻¹ᵁ O).ι).map
-              (Z.action g).asIso.hom := by
+      ∀ g : Gᵐᵒᵖ, (finiteEtaleBaseChange (f.fiberι (genericPoint S) ∣_ O)).map (Y.action g).hom ≫
+        e.hom = e.hom ≫
+          (finiteEtaleBaseChange (f.fiberι (genericPoint S) ⁻¹ᵁ O).ι).map (Z.action g).hom := by
   let U := f.fiberι (genericPoint S) ⁻¹ᵁ O
   have : CompactSpace O.toScheme := isCompact_iff_compactSpace.mp hOc
   have : GeometricallyConnected (O.ι ≫ f) := geometricallyConnected_ι_comp f σ hσ O hO
@@ -305,8 +303,8 @@ theorem exists_galoisCover_of_isCompact
   obtain ⟨Y, e₁, he₁⟩ := hqc (O.ι ≫ f) σO hσO' G hG ZO' zO hzO
   -- transport the comparison to `U`
   obtain ⟨n, hn, hnact⟩ := GaloisCoverLimits.exists_equivariant_isPullback_of_iso
-    ((O.ι ≫ f).fiberι (genericPoint S)) Y.obj ZO'.obj e₁ (fun g : Gᵐᵒᵖ ↦ (Y.action g).asIso.hom)
-    (fun g : Gᵐᵒᵖ ↦ (ZO'.action g).asIso.hom) he₁
+    ((O.ι ≫ f).fiberι (genericPoint S)) Y.obj ZO'.obj e₁ (fun g : Gᵐᵒᵖ ↦ (Y.action g).hom)
+    (fun g : Gᵐᵒᵖ ↦ (ZO'.action g).hom) he₁
   let p₁ : ZO'.obj.left ⟶ ZO.obj.left := pullback.fst ZO.obj.hom kinv
   have : IsIso p₁ := inferInstanceAs (IsIso (pullback.fst ZO.obj.hom kinv))
   have hp₁ : p₁ ≫ ZO.obj.hom = ZO'.obj.hom ≫ kinv := pullback.condition
@@ -317,16 +315,16 @@ theorem exists_galoisCover_of_isCompact
     · exact hp₁.symm
     · simp
     · rw [Iso.refl_hom, Category.comp_id, asIso_hom, hk₁]
-  have hact (g : Gᵐᵒᵖ) : (ZO.action g).asIso.hom.left ≫ P = P ≫ (Y.action g).asIso.hom.left := by
+  have hact (g : Gᵐᵒᵖ) : (ZO.action g).hom.left ≫ P = P ≫ (Y.action g).hom.left := by
     rw [← cancel_epi p₁]
-    have h₁ : (ZO'.action g).asIso.hom.left ≫ p₁ = p₁ ≫ (ZO.action g).asIso.hom.left :=
+    have h₁ : (ZO'.action g).hom.left ≫ p₁ = p₁ ≫ (ZO.action g).hom.left :=
       FiniteEtaleGaloisCover.baseChange_action_fst kinv ZO hZO' g
     simp only [P, ← Category.assoc, ← h₁]
     simp only [Category.assoc, IsIso.hom_inv_id, Category.id_comp]
     exact hnact g
   obtain ⟨e, he⟩ := GaloisCoverLimits.exists_equivariant_iso_of_isPullback
-    (f.fiberι (genericPoint S) ∣_ O) Y.obj ZO.obj P hP (fun g : Gᵐᵒᵖ ↦ (Y.action g).asIso.hom)
-    (fun g : Gᵐᵒᵖ ↦ (ZO.action g).asIso.hom) hact
+    (f.fiberι (genericPoint S) ∣_ O) Y.obj ZO.obj P hP (fun g : Gᵐᵒᵖ ↦ (Y.action g).hom)
+    (fun g : Gᵐᵒᵖ ↦ (ZO.action g).hom) hact
   exact ⟨Y, e, he⟩
 
 /-- **An extension over an open containing `O₀`.** A finite étale cover `F` of an open `W ⊇ O₀`
@@ -367,7 +365,7 @@ theorem nonempty_iso_of_iso_finiteEtaleBaseChange_morphismRestrict {S X : Scheme
   have : CompactSpace O.toScheme := isCompact_iff_compactSpace.mp hOc
   have : IsNoetherian O.toScheme := {}
   have : QuasiSeparated (O.ι ≫ f) := QuasiSeparated.of_quasiSeparatedSpace _
-  have : Nonempty O := ⟨⟨f.fiberι (genericPoint S) hne.some.val, hne.some.property⟩⟩
+  have : Nonempty O := ⟨⟨f.fiberι (genericPoint S) hne.some.1, hne.some.2⟩⟩
   have := irreducibleSpace_opens_of_nonempty O
   have hFib := isPullback_fiberι_morphismRestrict f O
   let kinv : (O.ι ≫ f).fiber (genericPoint S) ⟶ (f.fiberι (genericPoint S) ⁻¹ᵁ O).toScheme :=
@@ -401,8 +399,8 @@ theorem exists_finiteEtaleGaloisCover_extending_genericFiber_of_quasiCompact_cas
       (_hz : z ≫ Z.obj.hom = genericFiberSection f σ hσ),
       ∃ (Y : FiniteEtaleGaloisCover X G)
         (e : (finiteEtaleBaseChange (f.fiberι (genericPoint S))).obj Y.obj ≅ Z.obj),
-        ∀ g : Gᵐᵒᵖ, (finiteEtaleBaseChange (f.fiberι (genericPoint S))).map (Y.action g).asIso.hom ≫
-          e.hom = e.hom ≫ (Z.action g).asIso.hom)) :
+        ∀ g : Gᵐᵒᵖ, (finiteEtaleBaseChange (f.fiberι (genericPoint S))).map (Y.action g).hom ≫
+          e.hom = e.hom ≫ (Z.action g).hom)) :
     ∀ {S X : Scheme.{u}} (f : X ⟶ S) [IsNoetherian S] [IsIntegral S] [IsNormal S]
       [Smooth f] [GeometricallyConnected f]
       (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
@@ -413,8 +411,8 @@ theorem exists_finiteEtaleGaloisCover_extending_genericFiber_of_quasiCompact_cas
       (_hz : z ≫ Z.obj.hom = genericFiberSection f σ hσ),
       ∃ (Y : FiniteEtaleGaloisCover X G)
         (e : (finiteEtaleBaseChange (f.fiberι (genericPoint S))).obj Y.obj ≅ Z.obj),
-        ∀ g : Gᵐᵒᵖ, (finiteEtaleBaseChange (f.fiberι (genericPoint S))).map (Y.action g).asIso.hom ≫
-          e.hom = e.hom ≫ (Z.action g).asIso.hom := by
+        ∀ g : Gᵐᵒᵖ, (finiteEtaleBaseChange (f.fiberι (genericPoint S))).map (Y.action g).hom ≫
+          e.hom = e.hom ≫ (Z.action g).hom := by
   intro S X f _ _ _ _ _ σ hσ G _ _ hG Z z hz
   -- the geometry of `X`
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
@@ -423,22 +421,22 @@ theorem exists_finiteEtaleGaloisCover_extending_genericFiber_of_quasiCompact_cas
   have : IrreducibleSpace X := by
     -- a connected locally Noetherian normal scheme is irreducible (Tag 033M on affine opens)
     refine Topology.irreducibleSpace_of_connectedSpace_of_forall_exists_isIrreducible fun x ↦ ?_
-    obtain ⟨V, hxV⟩ : ∃ V : X.affineOpens, x ∈ V.val := by
+    obtain ⟨V, hxV⟩ : ∃ V : X.affineOpens, x ∈ V.1 := by
       rw [← TopologicalSpace.Opens.mem_iSup, iSup_affineOpens_eq_top]
       trivial
-    have : IsAffine V.val.toScheme := V.property
-    have : IsNoetherian V.val.toScheme := ⟨⟩
-    have : IsNormal V.val.toScheme := inferInstance
+    have : IsAffine V.1.toScheme := V.2
+    have : IsNoetherian V.1.toScheme := ⟨⟩
+    have : IsNormal V.1.toScheme := inferInstance
     obtain ⟨ι, _, W, _, hint, ⟨e⟩⟩ :=
-      (isNormal_iff_exists_iso_finite_coproduct_integral_normal V.val.toScheme).mp inferInstance
+      (isNormal_iff_exists_iso_finite_coproduct_integral_normal V.1.toScheme).mp inferInstance
     obtain ⟨⟨i, w⟩, hw⟩ := (sigmaMk W).surjective (e.hom ⟨x, hxV⟩)
     rw [sigmaMk_mk] at hw
-    let j : W i ⟶ X := Sigma.ι W i ≫ e.inv ≫ V.val.ι
+    let j : W i ⟶ X := Sigma.ι W i ≫ e.inv ≫ V.1.ι
     have := hint i
     refine ⟨Set.range j, j.isOpenEmbedding.isOpen_range, ⟨w, ?_⟩, ?_⟩
-    · change V.val.ι (e.inv (Sigma.ι W i w)) = x
+    · show V.1.ι (e.inv (Sigma.ι W i w)) = x
       rw [hw]
-      change (e.hom ≫ e.inv ≫ V.val.ι) ⟨x, hxV⟩ = x
+      show (e.hom ≫ e.inv ≫ V.1.ι) ⟨x, hxV⟩ = x
       rw [e.hom_inv_id_assoc]
       rfl
     · rw [← Set.image_univ]
@@ -500,7 +498,7 @@ theorem exists_finiteEtaleGaloisCover_extending_genericFiber_of_quasiCompact_cas
       exact ⟨Functor.FullyFaithful.ofFullyFaithful _⟩
     · have := irreducibleSpace_opens_of_nonempty W
       obtain ⟨y, hy₀, hyW⟩ := (IrreducibleSpace.isIrreducible_univ X).2 O₀ W O₀.isOpen W.isOpen
-        ⟨_, trivial, hO₀ ⟨genericPoint S, rfl⟩⟩ ⟨hW.some.val, trivial, hW.some.property⟩
+        ⟨_, trivial, hO₀ ⟨genericPoint S, rfl⟩⟩ ⟨hW.some.1, trivial, hW.some.2⟩
       have : Nonempty (FiniteEtaleGluing.part O₀ W) := ⟨⟨⟨y, hyW.2⟩, hyW.1⟩⟩
       exact nonempty_fullyFaithful_finiteEtaleBaseChange_opensι W.toScheme
         isGeometricallyUnibranch_of_isNormal _
@@ -542,12 +540,11 @@ theorem exists_finiteEtaleGaloisCover_extending_genericFiber_of_quasiCompact_cas
   let β := (c₁.app Y'.obj).symm ≪≫ c₂.app Y'.obj ≪≫
     (finiteEtaleBaseChange (f.fiberι (genericPoint S) ∣_ O₀)).mapIso e' ≪≫ e₀
   have hβ (g : Gᵐᵒᵖ) : (finiteEtaleBaseChange (f.fiberι (genericPoint S) ⁻¹ᵁ O₀).ι).map
-      ((finiteEtaleBaseChange (f.fiberι (genericPoint S))).map (Y'.action g).asIso.hom) ≫ β.hom =
+      ((finiteEtaleBaseChange (f.fiberι (genericPoint S))).map (Y'.action g).hom) ≫ β.hom =
       β.hom ≫
-        (finiteEtaleBaseChange (f.fiberι (genericPoint S) ⁻¹ᵁ O₀).ι).map
-          (Z.action g).asIso.hom := by
-    have n₁ := c₁.inv.naturality (Y'.action g).asIso.hom
-    have n₂ := c₂.hom.naturality (Y'.action g).asIso.hom
+        (finiteEtaleBaseChange (f.fiberι (genericPoint S) ⁻¹ᵁ O₀).ι).map (Z.action g).hom := by
+    have n₁ := c₁.inv.naturality (Y'.action g).hom
+    have n₂ := c₂.hom.naturality (Y'.action g).hom
     simp only [Functor.comp_map] at n₁ n₂
     simp only [β, Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv, Functor.mapIso_hom,
       Category.assoc]

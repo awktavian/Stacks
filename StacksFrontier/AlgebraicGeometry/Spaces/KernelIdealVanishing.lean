@@ -70,8 +70,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 scheme atlas of `Z`: the projection to `a` is a base change of the atlas, hence étale and
 surjective. -/
 theorem exists_isPullback_etale_surjective_atlas (Z : AlgebraicSpaces B S hS)
-    {a : BigFppfOver B S hS} (y : yoneda.obj a ⟶ Z.obj) :
-    ∃ (T P : BigFppfOver B S hS) (t : yoneda.obj T ⟶ Z.obj) (p : P ⟶ a) (r : P ⟶ T),
+    {a : BigFppfOver B S hS} (y : yoneda.obj a ⟶ Z.1) :
+    ∃ (T P : BigFppfOver B S hS) (t : yoneda.obj T ⟶ Z.1) (p : P ⟶ a) (r : P ⟶ T),
       (MorphismProperty.inverseImage
           (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf t ∧
@@ -107,27 +107,26 @@ variable {X Y : AlgebraicSpaces B S hS}
 again a scheme, and it is an étale scheme chart of `X`: it is representable because `U ⟶ Y`
 is, it is étale over `T` because `U ⟶ Y` is étale, and `T` is étale over `X`. -/
 theorem exists_etaleChart_isPullback_of_presheafEtale (f : X ⟶ Y)
-    (U : SmallEtale B S hS Y.obj) {T : BigFppfOver B S hS} (t : yoneda.obj T ⟶ X.obj)
+    (U : SmallEtale B S hS Y.1) {T : BigFppfOver B S hS} (t : yoneda.obj T ⟶ X.1)
     (ht : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf t) :
-    ∃ (W : SmallEtale B S hS X.obj)
-      (c : (SmallEtale.toOver B S hS X.obj).obj W ⟶ T)
-      (g : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj U),
-      W.obj.hom ≫ f.hom = yoneda.map g ≫ U.obj.hom ∧
-        IsPullback (yoneda.map g) (yoneda.map c) U.obj.hom (t ≫ f.hom) := by
-  have hpb : IsPullback (yoneda.map (U.property.rep.fst' (t ≫ f.hom)))
-      (yoneda.map (U.property.rep.snd (t ≫ f.hom))) U.obj.hom (t ≫ f.hom) :=
-    U.property.rep.isPullback' (t ≫ f.hom)
-  have hcEtale : Etale ((BigFppfOver.toScheme B S hS).map (U.property.rep.snd (t ≫ f.hom))) :=
-    U.property.property (t ≫
-        f.hom) (U.property.rep.fst (t ≫ f.hom)) (U.property.rep.snd (t ≫ f.hom))
-      (U.property.rep.isPullback (t ≫ f.hom))
-  refine ⟨⟨CostructuredArrow.mk (yoneda.map (U.property.rep.snd (t ≫ f.hom)) ≫ t),
-      etale_comp_of_scheme B S hS (U.property.rep.snd (t ≫ f.hom)) t hcEtale ht⟩,
-    U.property.rep.snd (t ≫ f.hom), U.property.rep.fst' (t ≫ f.hom), ?_, hpb⟩
-  change (yoneda.map (U.property.rep.snd (t ≫ f.hom)) ≫ t) ≫ f.hom =
-    yoneda.map (U.property.rep.fst' (t ≫ f.hom)) ≫ U.obj.hom
+    ∃ (W : SmallEtale B S hS X.1)
+      (c : (SmallEtale.toOver B S hS X.1).obj W ⟶ T)
+      (g : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj U),
+      W.1.hom ≫ f.hom = yoneda.map g ≫ U.1.hom ∧
+        IsPullback (yoneda.map g) (yoneda.map c) U.1.hom (t ≫ f.hom) := by
+  have hpb : IsPullback (yoneda.map (U.2.rep.fst' (t ≫ f.hom)))
+      (yoneda.map (U.2.rep.snd (t ≫ f.hom))) U.1.hom (t ≫ f.hom) :=
+    U.2.rep.isPullback' (t ≫ f.hom)
+  have hcEtale : Etale ((BigFppfOver.toScheme B S hS).map (U.2.rep.snd (t ≫ f.hom))) :=
+    U.2.property (t ≫ f.hom) (U.2.rep.fst (t ≫ f.hom)) (U.2.rep.snd (t ≫ f.hom))
+      (U.2.rep.isPullback (t ≫ f.hom))
+  refine ⟨⟨CostructuredArrow.mk (yoneda.map (U.2.rep.snd (t ≫ f.hom)) ≫ t),
+      etale_comp_of_scheme B S hS (U.2.rep.snd (t ≫ f.hom)) t hcEtale ht⟩,
+    U.2.rep.snd (t ≫ f.hom), U.2.rep.fst' (t ≫ f.hom), ?_, hpb⟩
+  show (yoneda.map (U.2.rep.snd (t ≫ f.hom)) ≫ t) ≫ f.hom =
+    yoneda.map (U.2.rep.fst' (t ≫ f.hom)) ≫ U.1.hom
   rw [Category.assoc]
   exact hpb.w.symm
 
@@ -138,10 +137,10 @@ theorem exists_etaleChart_isPullback_of_presheafEtale (f : X ⟶ Y)
 a chart with such a morphism is a chart diagram of Stacks 03G3, hence names an étale scheme
 chart of `X` above `X ×_Y U`, and those are exactly the charts over which the kernel of the
 structure map is computed. -/
-theorem kernelIdealSheaf_le_ker_of_chart (f : X ⟶ Y) (U : SmallEtale B S hS Y.obj)
-    (W : SmallEtale B S hS X.obj)
-    (g : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj U)
-    (hg : W.obj.hom ≫ f.hom = yoneda.map g ≫ U.obj.hom) :
+theorem kernelIdealSheaf_le_ker_of_chart (f : X ⟶ Y) (U : SmallEtale B S hS Y.1)
+    (W : SmallEtale B S hS X.1)
+    (g : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj U)
+    (hg : W.1.hom ≫ f.hom = yoneda.map g ≫ U.1.hom) :
     (kernelIdealSheaf B S hS f).obj (op U) ≤
       RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map g).op).hom := by
   have e : chartBaseChangeMap B S hS f U (indexOfChartDiagram B S hS f ⟨W, U, g, hg⟩) = g :=
@@ -161,23 +160,23 @@ Both the fibre product `a ×_X T` with a scheme atlas `T` of `X` and the étale 
 of `X` are schemes; the first covers `a` flatly and surjectively and maps to the second, where
 the function already vanishes because that chart is one of those computing the kernel of the
 structure map. -/
-theorem kernelIdealSheaf_le_ker_of_lift (f : X ⟶ Y) (U : SmallEtale B S hS Y.obj)
-    {a : BigFppfOver B S hS} (k : a ⟶ U.obj.left) (y : yoneda.obj a ⟶ X.obj)
-    (hy : yoneda.map k ≫ U.obj.hom = y ≫ f.hom) :
+theorem kernelIdealSheaf_le_ker_of_lift (f : X ⟶ Y) (U : SmallEtale B S hS Y.1)
+    {a : BigFppfOver B S hS} (k : a ⟶ U.1.left) (y : yoneda.obj a ⟶ X.1)
+    (hy : yoneda.map k ≫ U.1.hom = y ≫ f.hom) :
     (kernelIdealSheaf B S hS f).obj (op U) ≤
       RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom := by
   obtain ⟨T, P, t, p, r, htEtale, hpbP, hpEtale, hpSurj⟩ :=
     exists_isPullback_etale_surjective_atlas B S hS X y
   obtain ⟨W, c, g, hcomm, hsqW⟩ :=
     exists_etaleChart_isPullback_of_presheafEtale B S hS f U t htEtale
-  have hcone : yoneda.map (p ≫ k) ≫ U.obj.hom = yoneda.map r ≫ t ≫ f.hom :=
-    calc yoneda.map (p ≫ k) ≫ U.obj.hom
-        = yoneda.map p ≫ yoneda.map k ≫ U.obj.hom := by
+  have hcone : yoneda.map (p ≫ k) ≫ U.1.hom = yoneda.map r ≫ t ≫ f.hom :=
+    calc yoneda.map (p ≫ k) ≫ U.1.hom
+        = yoneda.map p ≫ yoneda.map k ≫ U.1.hom := by
           rw [Functor.map_comp, Category.assoc]
       _ = (yoneda.map p ≫ y) ≫ f.hom := by rw [hy, Category.assoc]
       _ = (yoneda.map r ≫ t) ≫ f.hom := by rw [hpbP.w]
       _ = yoneda.map r ≫ t ≫ f.hom := Category.assoc _ _ _
-  obtain ⟨w, hw⟩ : ∃ w : P ⟶ (SmallEtale.toOver B S hS X.obj).obj W, w ≫ g = p ≫ k :=
+  obtain ⟨w, hw⟩ : ∃ w : P ⟶ (SmallEtale.toOver B S hS X.1).obj W, w ≫ g = p ≫ k :=
     ⟨yoneda.preimage (hsqW.lift (yoneda.map (p ≫ k)) (yoneda.map r) hcone),
       yoneda.map_injective (by
         rw [Functor.map_comp, Functor.map_preimage]

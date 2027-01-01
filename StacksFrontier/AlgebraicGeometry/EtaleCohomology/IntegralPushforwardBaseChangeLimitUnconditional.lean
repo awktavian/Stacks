@@ -62,7 +62,7 @@ private theorem comp_lift_eq_of_comp_eq {C : Type*} [Category C] {P X Y Z T W : 
 section StageRealization
 
 variable {XV Z V : B.Scheme} (pk : XV ⟶ Z) (zk : Z ⟶ V) [IsFinite (B.inclusion.map zk)]
-  (w : GeometricPoint V.obj) (FV : Sheaf (SmallEtale.topology B XV.obj XV.property)
+  (w : GeometricPoint V.1) (FV : Sheaf (SmallEtale.topology B XV.1 XV.property)
     (Type (max (u + 1) v)))
 
 /-- **Realization at a finite stage.** Let `zk : Z ⟶ V` be finite and `pk : X_V ⟶ Z` arbitrary,
@@ -71,43 +71,41 @@ point `w` of `V`. Then there is a section over the base change to `X_V` of an é
 of `w` whose germ at every lift `x` of `w` to `X_V` is the image of `t` at the lift `x ∘ pk`.
 This is the surjectivity in Stacks 03QP for the finite morphism `zk`. -/
 theorem exists_section_of_finite_stage_univ
-    (t : ∀ z : {a : w.source ⟶ Z.obj // a ≫ B.inclusion.map zk = w.hom},
-      etaleStalk B Z.obj Z.property ⟨w.residueField, z.val⟩
+    (t : ∀ z : {a : w.source ⟶ Z.1 // a ≫ B.inclusion.map zk = w.hom},
+      etaleStalk B Z.1 Z.property ⟨w.residueField, z.1⟩
         ((B.smallPushforward pk (Type (max (u + 1) v))).obj FV).obj) :
-    ∃ (W : (geometricPointFiber B V.obj V.property w).Elements)
-      (s : FV.obj.obj
-          (op ((smallEtaleBaseChange B pk).obj ((smallEtaleBaseChange B zk).obj W.obj)))),
-      ∀ (x : {a : w.source ⟶ XV.obj // a ≫ B.inclusion.map pk ≫ B.inclusion.map zk = w.hom}),
-        colimit.ι ((Functor.Elements.π (geometricPointFiber B XV.obj XV.property
-            ⟨w.residueField, x.val⟩)).op ⋙ FV.obj)
-          (op (Functor.elementsMk _
-            ((smallEtaleBaseChange B pk).obj ((smallEtaleBaseChange B zk).obj W.obj))
-            (baseChangeEtalePoint B pk (x := ⟨w.residueField, x.val⟩)
-              (y := ⟨w.residueField, x.val ≫ B.inclusion.map pk⟩) rfl
-              ((smallEtaleBaseChange B zk).obj W.obj)
-              (liftedEtaleNeighborhood B zk w ⟨x.val ≫ B.inclusion.map pk,
-                (Category.assoc _ _ _).trans x.property⟩ W).val))) s =
-          pushforwardEtaleStalkComponentUniv B pk ⟨w.residueField, x.val⟩
-            ⟨w.residueField, x.val ≫ B.inclusion.map pk⟩ rfl FV
-            (t ⟨x.val ≫ B.inclusion.map pk, (Category.assoc _ _ _).trans x.property⟩) := by
+    ∃ (W : (geometricPointFiber B V.1 V.property w).Elements)
+      (s : FV.obj.obj (op ((smallEtaleBaseChange B pk).obj ((smallEtaleBaseChange B zk).obj W.1)))),
+      ∀ (x : {a : w.source ⟶ XV.1 // a ≫ B.inclusion.map pk ≫ B.inclusion.map zk = w.hom}),
+        colimit.ι ((CategoryOfElements.π (geometricPointFiber B XV.1 XV.property
+            ⟨w.residueField, x.1⟩)).op ⋙ FV.obj)
+          (op ⟨(smallEtaleBaseChange B pk).obj ((smallEtaleBaseChange B zk).obj W.1),
+            baseChangeEtalePoint B pk (x := ⟨w.residueField, x.1⟩)
+              (y := ⟨w.residueField, x.1 ≫ B.inclusion.map pk⟩) rfl
+              ((smallEtaleBaseChange B zk).obj W.1)
+              (liftedEtaleNeighborhood B zk w ⟨x.1 ≫ B.inclusion.map pk,
+                (Category.assoc _ _ _).trans x.2⟩ W).2⟩) s =
+          pushforwardEtaleStalkComponentUniv B pk ⟨w.residueField, x.1⟩
+            ⟨w.residueField, x.1 ≫ B.inclusion.map pk⟩ rfl FV
+            (t ⟨x.1 ≫ B.inclusion.map pk, (Category.assoc _ _ _).trans x.2⟩) := by
   classical
   let H := (B.smallPushforward pk (Type (max (u + 1) v))).obj FV
   obtain ⟨ζ, hζ⟩ := (finitePushforwardStalkToProduct_bijective_univ B zk w H).2 t
   obtain ⟨W0, s, rfl⟩ := Types.jointly_surjective_of_isColimit (colimit.isColimit
-    ((Functor.Elements.π (geometricPointFiber B V.obj V.property w)).op ⋙
+    ((CategoryOfElements.π (geometricPointFiber B V.1 V.property w)).op ⋙
       ((B.smallPushforward zk (Type (max (u + 1) v))).obj H).obj)) ζ
   refine ⟨W0.unop, s, fun x => ?_⟩
-  let z : {a : w.source ⟶ Z.obj // a ≫ B.inclusion.map zk = w.hom} :=
-    ⟨x.val ≫ B.inclusion.map pk, (Category.assoc _ _ _).trans x.property⟩
+  let z : {a : w.source ⟶ Z.1 // a ≫ B.inclusion.map zk = w.hom} :=
+    ⟨x.1 ≫ B.inclusion.map pk, (Category.assoc _ _ _).trans x.2⟩
   have h1 : finitePushforwardStalkComponentUniv B zk w H z
-      (colimit.ι ((Functor.Elements.π (geometricPointFiber B V.obj V.property w)).op ⋙
+      (colimit.ι ((CategoryOfElements.π (geometricPointFiber B V.1 V.property w)).op ⋙
         ((B.smallPushforward zk (Type (max (u + 1) v))).obj H).obj) (op W0.unop) s) = t z :=
     congrFun hζ z
   rw [← (finitePushforwardStalkComponent_germ_univ B zk w H z W0.unop s).symm.trans h1]
   exact (pushforwardEtaleStalkComponent_germ_baseChange_univ B pk
-    (x := ⟨w.residueField, x.val⟩) (y := ⟨w.residueField, x.val ≫ B.inclusion.map pk⟩) rfl
-    ((smallEtaleBaseChange B zk).obj W0.unop.obj)
-    (liftedEtaleNeighborhood B zk w z W0.unop).val FV s).symm
+    (x := ⟨w.residueField, x.1⟩) (y := ⟨w.residueField, x.1 ≫ B.inclusion.map pk⟩) rfl
+    ((smallEtaleBaseChange B zk).obj W0.unop.1)
+    (liftedEtaleNeighborhood B zk w z W0.unop).2 FV s).symm
 
 end StageRealization
 
@@ -116,10 +114,10 @@ section Realization
 variable {X' X Y' Y : B.Scheme} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
   (sq : IsPullback (B.inclusion.map g') (B.inclusion.map f') (B.inclusion.map f)
     (B.inclusion.map g))
-  (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (max (u + 1) v)))
+  (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (max (u + 1) v)))
   {V XV : B.Scheme} (ιX : XV ⟶ X) [Etale (B.inclusion.map ιX)] {fV : XV ⟶ V} (ι : V ⟶ Y)
   (hV : ιX ≫ f = fV ≫ ι) (P : SmallEtaleIntegralStages B fV)
-  (y' : GeometricPoint Y'.obj)
+  (y' : GeometricPoint Y'.1)
 
 include hV in
 /-- **The family attached to an element of `f'_* (g')⁻¹ F` is locally given by stage sections.**
@@ -127,19 +125,19 @@ For a lift `p₀` of `y'` through `f'` and a lift `x₀` of `p₀ ∘ g'` to `X_
 is the germ of a section over the base change of a stage neighbourhood, and that section
 represents `c_p` for every `(p, x)` with `x` agreeing with `x₀` at some later stage. -/
 theorem exists_stage_section_cylinder_univ
-    (c : etaleStalk B Y'.obj Y'.property y' ((B.smallPushforward f' _).obj
+    (c : etaleStalk B Y'.1 Y'.property y' ((B.smallPushforward f' _).obj
       ((B.smallInverseImage g' (Type (max (u + 1) v))).obj F)).obj)
-    (p₀ : {a : y'.source ⟶ X'.obj // a ≫ B.inclusion.map f' = y'.hom})
+    (p₀ : {a : y'.source ⟶ X'.1 // a ≫ B.inclusion.map f' = y'.hom})
     (x₀ : y'.source ⟶ B.inclusion.obj XV)
-    (hx₀ : x₀ ≫ B.inclusion.map ιX = p₀.val ≫ B.inclusion.map g') :
+    (hx₀ : x₀ ≫ B.inclusion.map ιX = p₀.1 ≫ B.inclusion.map g') :
     ∃ (i : P.indexᵒᵖ)
-      (W : (geometricPointFiber B (P.diagram.obj i).obj (P.diagram.obj i).property
+      (W : (geometricPointFiber B (P.diagram.obj i).1 (P.diagram.obj i).property
         ⟨y'.residueField, x₀ ≫ B.inclusion.map (P.proj.app i)⟩).Elements)
       (τ : F.obj.obj (op (cylinderObjGeneral B ιX P y' i x₀ W)))
       (j : P.indexᵒᵖ) (a : j ⟶ i),
-      ∀ (p : {a : y'.source ⟶ X'.obj // a ≫ B.inclusion.map f' = y'.hom})
+      ∀ (p : {a : y'.source ⟶ X'.1 // a ≫ B.inclusion.map f' = y'.hom})
         (x : y'.source ⟶ B.inclusion.obj XV)
-        (hx : x ≫ B.inclusion.map ιX = p.val ≫ B.inclusion.map g')
+        (hx : x ≫ B.inclusion.map ιX = p.1 ≫ B.inclusion.map g')
         (hxj : x ≫ B.inclusion.map (P.proj.app j) = x₀ ≫ B.inclusion.map (P.proj.app j)),
         cylinderGermGeneral B sq F ιX P y' i x₀ W τ p x hx (by
             rw [← P.proj_comp_map a, Functor.map_comp, ← Category.assoc, hxj,
@@ -147,7 +145,7 @@ theorem exists_stage_section_cylinder_univ
           pullbackStalkComponentUniv B sq F y' c p := by
   let incl := B.inclusion
   obtain ⟨U0, τ0, hτ0⟩ := Types.jointly_surjective_of_isColimit (colimit.isColimit
-    ((Functor.Elements.π (geometricPointFiber B X.obj X.property
+    ((CategoryOfElements.π (geometricPointFiber B X.1 X.property
       (geometricPointLift (B.inclusion.map f) (y'.map (B.inclusion.map g))
         (cartesianLiftEquiv B g' f' f g sq y' p₀)))).op ⋙ F.obj))
     (pullbackStalkComponentUniv B sq F y' c p₀)
@@ -156,49 +154,46 @@ theorem exists_stage_section_cylinder_univ
       geometricPointLift (B.inclusion.map f) (y'.map (B.inclusion.map g))
         (cartesianLiftEquiv B g' f' f g sq y' p₀) :=
     congrArg (fun m => (⟨y'.residueField, m⟩ : GeometricPoint (B.inclusion.obj X))) hx₀
-  let UV : (geometricPointFiber B XV.obj XV.property ⟨y'.residueField, x₀⟩).Elements :=
-    Functor.elementsMk _ ((smallEtaleBaseChange B ιX).obj U.obj)
-      (baseChangeEtalePoint B ιX hz U.obj U.val)
+  let UV : (geometricPointFiber B XV.1 XV.property ⟨y'.residueField, x₀⟩).Elements :=
+    ⟨(smallEtaleBaseChange B ιX).obj U.1, baseChangeEtalePoint B ιX hz U.1 U.2⟩
   obtain ⟨i, W, φ, hφ⟩ := P.exists_stage_neighborhood ⟨y'.residueField, x₀⟩ UV
   let T := cylinderObjGeneral B ιX P y' i x₀ W
-  let TSV := SmallEtale.toScheme B XV.obj XV.property
-  let TS := SmallEtale.toScheme B X.obj X.property
-  let m : TS.obj T ⟶ TS.obj U.obj := TSV.map φ ≫ incl.map (pullback.fst U.obj.obj.hom ιX)
-  have hφs : TSV.map φ ≫ incl.map ((smallEtaleBaseChange B ιX).obj U.obj).obj.hom =
-      incl.map ((smallEtaleBaseChange B (P.proj.app i)).obj W.obj).obj.hom :=
+  let TSV := SmallEtale.toScheme B XV.1 XV.property
+  let TS := SmallEtale.toScheme B X.1 X.property
+  let m : TS.obj T ⟶ TS.obj U.1 := TSV.map φ ≫ incl.map (pullback.fst U.1.obj.hom ιX)
+  have hφs : TSV.map φ ≫ incl.map ((smallEtaleBaseChange B ιX).obj U.1).obj.hom =
+      incl.map ((smallEtaleBaseChange B (P.proj.app i)).obj W.1).obj.hom :=
     SmallEtale.toScheme_map_comp B _ _ φ
-  have hm : m ≫ incl.map U.obj.obj.hom = incl.map T.obj.hom := by
-    have e₁ : incl.map (pullback.fst U.obj.obj.hom ιX) ≫ incl.map U.obj.obj.hom =
-        incl.map (pullback.snd U.obj.obj.hom ιX) ≫ incl.map ιX :=
-      (isPullback_smallEtaleBaseChange_inclusion B ιX U.obj).w
+  have hm : m ≫ incl.map U.1.obj.hom = incl.map T.obj.hom := by
+    have e₁ : incl.map (pullback.fst U.1.obj.hom ιX) ≫ incl.map U.1.obj.hom =
+        incl.map (pullback.snd U.1.obj.hom ιX) ≫ incl.map ιX :=
+      (isPullback_smallEtaleBaseChange_inclusion B ιX U.1).w
     have e₂ : incl.map T.obj.hom =
-        incl.map (pullback.snd W.obj.obj.hom (P.proj.app i)) ≫ incl.map ιX :=
+        incl.map (pullback.snd W.1.obj.hom (P.proj.app i)) ≫ incl.map ιX :=
       B.inclusion.map_comp _ _
     rw [e₂]
     exact (Category.assoc _ _ _).trans ((congrArg (TSV.map φ ≫ ·) e₁).trans
       ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ incl.map ιX) hφs)))
-  let ψ : T ⟶ U.obj := ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk m) (by
+  let ψ : T ⟶ U.1 := ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk m) (by
     apply ObjectProperty.hom_ext
     exact hm))
   let τ := F.obj.map ψ.op τ0
-  have hcylφ : (cylinderPointGeneral B sq ιX P y' i x₀ W p₀ x₀ hx₀
-      rfl).val ≫ TSV.map φ = UV.val.val := by
+  have hcylφ : (cylinderPointGeneral B sq ιX P y' i x₀ W p₀ x₀ hx₀ rfl).1 ≫ TSV.map φ = UV.2.1 := by
     refine Eq.trans ?_ hφ
     congr 1
-  have hcylψ : (cylinderPointGeneral B sq ιX P y' i x₀ W p₀ x₀ hx₀
-      rfl).val ≫ TS.map ψ = U.val.val := by
-    change _ ≫ (TSV.map φ ≫ incl.map (pullback.fst U.obj.obj.hom ιX)) = U.val.val
+  have hcylψ : (cylinderPointGeneral B sq ιX P y' i x₀ W p₀ x₀ hx₀ rfl).1 ≫ TS.map ψ = U.2.1 := by
+    change _ ≫ (TSV.map φ ≫ incl.map (pullback.fst U.1.obj.hom ιX)) = U.2.1
     refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hcylφ).trans ?_)
-    refine (baseChangeEtalePointHom_fst B ιX hz U.obj U.val).trans ?_
+    refine (baseChangeEtalePointHom_fst B ιX hz U.1 U.2).trans ?_
     simp
   let pt := geometricPointLift (B.inclusion.map f) (y'.map (B.inclusion.map g))
     (cartesianLiftEquiv B g' f' f g sq y' p₀)
-  let Tel : (geometricPointFiber B X.obj X.property pt).Elements :=
-    Functor.elementsMk _ T (cylinderPointGeneral B sq ιX P y' i x₀ W p₀ x₀ hx₀ rfl)
+  let Tel : (geometricPointFiber B X.1 X.property pt).Elements :=
+    ⟨T, cylinderPointGeneral B sq ιX P y' i x₀ W p₀ x₀ hx₀ rfl⟩
   let ψe : Tel ⟶ U := ⟨ψ, Subtype.ext hcylψ⟩
   have H₀ : cylinderGermGeneral B sq F ιX P y' i x₀ W τ p₀ x₀ hx₀ rfl =
       pullbackStalkComponentUniv B sq F y' c p₀ :=
-    (ConcreteCategory.congr_hom (colimit.w ((Functor.Elements.π (geometricPointFiber B X.obj
+    (ConcreteCategory.congr_hom (colimit.w ((CategoryOfElements.π (geometricPointFiber B X.1
       X.property pt)).op ⋙ F.obj) ψe.op) τ0).trans hτ0
   exact ⟨i, W, τ, exists_stage_forall_cylinderGerm_eq_univ B sq F ιX ι hV P y' i x₀ W c τ p₀ hx₀ H₀⟩
 
@@ -207,18 +202,18 @@ the stalk of `F` through the restriction along `X_V ⟶ X`, is the germ at the c
 `cylinderPointGeneral`. -/
 theorem smallEtaleRestrictionStalkMap_stageComponent_general
     (i : P.indexᵒᵖ) (x₀ : y'.source ⟶ B.inclusion.obj XV)
-    (W : (geometricPointFiber B (P.diagram.obj i).obj (P.diagram.obj i).property
+    (W : (geometricPointFiber B (P.diagram.obj i).1 (P.diagram.obj i).property
       ⟨y'.residueField, x₀ ≫ B.inclusion.map (P.proj.app i)⟩).Elements)
     (τ : F.obj.obj (op (cylinderObjGeneral B ιX P y' i x₀ W)))
-    (p : {a : y'.source ⟶ X'.obj // a ≫ B.inclusion.map f' = y'.hom})
-    (x : y'.source ⟶ B.inclusion.obj XV) (hx : x ≫ B.inclusion.map ιX = p.val ≫ B.inclusion.map g')
+    (p : {a : y'.source ⟶ X'.1 // a ≫ B.inclusion.map f' = y'.hom})
+    (x : y'.source ⟶ B.inclusion.obj XV) (hx : x ≫ B.inclusion.map ιX = p.1 ≫ B.inclusion.map g')
     (hxi : x ≫ B.inclusion.map (P.proj.app i) = x₀ ≫ B.inclusion.map (P.proj.app i)) :
-    smallEtaleRestrictionStalkMapUniv B ιX x (p.val ≫ B.inclusion.map g') hx F
+    smallEtaleRestrictionStalkMapUniv B ιX x (p.1 ≫ B.inclusion.map g') hx F
         (pushforwardEtaleStalkComponentUniv B (P.proj.app i) ⟨y'.residueField, x⟩
           ⟨y'.residueField, x₀ ≫ B.inclusion.map (P.proj.app i)⟩
           (congrArg (fun m => (⟨y'.residueField, m⟩ : GeometricPoint _)) hxi)
           ((smallEtaleRestrictionAlong B ιX _).obj F)
-          (colimit.ι ((Functor.Elements.π (geometricPointFiber B (P.diagram.obj i).obj
+          (colimit.ι ((CategoryOfElements.π (geometricPointFiber B (P.diagram.obj i).1
             (P.diagram.obj i).property ⟨y'.residueField, x₀ ≫ B.inclusion.map (P.proj.app i)⟩)).op ⋙
             ((B.smallPushforward (P.proj.app i) _).obj
               ((smallEtaleRestrictionAlong B ιX _).obj F)).obj)
@@ -226,31 +221,30 @@ theorem smallEtaleRestrictionStalkMap_stageComponent_general
       cylinderGermGeneral B sq F ιX P y' i x₀ W τ p x hx hxi := by
   have e₁ := pushforwardEtaleStalkComponent_germ_baseChange_univ B (P.proj.app i)
     (x := ⟨y'.residueField, x⟩) (y := ⟨y'.residueField, x₀ ≫ B.inclusion.map (P.proj.app i)⟩)
-    (geometricPoint_mk_eq hxi) W.obj W.val
+    (geometricPoint_mk_eq hxi) W.1 W.2
     ((smallEtaleRestrictionAlong B ιX (Type (max (u + 1) v))).obj F) τ
-  refine (congrArg (smallEtaleRestrictionStalkMapUniv B ιX x (p.val ≫ B.inclusion.map g') hx F)
+  refine (congrArg (smallEtaleRestrictionStalkMapUniv B ιX x (p.1 ≫ B.inclusion.map g') hx F)
     e₁).trans ?_
-  exact smallEtaleRestrictionStalkMap_germ_univ B ιX x (p.val ≫ B.inclusion.map g') hx F
-    (Functor.elementsMk _ ((smallEtaleBaseChange B (P.proj.app i)).obj W.obj)
-      (baseChangeEtalePoint B (P.proj.app i)
+  exact smallEtaleRestrictionStalkMap_germ_univ B ιX x (p.1 ≫ B.inclusion.map g') hx F
+    ⟨(smallEtaleBaseChange B (P.proj.app i)).obj W.1, baseChangeEtalePoint B (P.proj.app i)
       (x := ⟨y'.residueField, x⟩) (y := ⟨y'.residueField, x₀ ≫ B.inclusion.map (P.proj.app i)⟩)
-      (geometricPoint_mk_eq hxi) W.obj W.val)) τ
+      (geometricPoint_mk_eq hxi) W.1 W.2⟩ τ
 
 /-- **Stage elements from a cylinder.** Let `τ` be a stage section on a cylinder around `x₀` whose
 germs represent `c_p` at every lift agreeing with `x₀` at stage `j`. For a later stage `k` and a
 point `z` of stage `k` lying over the image of `x₀` at stage `j`, one element of the stalk of the
 pushforward to stage `k` at `z` represents `c_p` at every lift of `z` to `X_V`. -/
 private theorem exists_stageStalk_eq_pullbackStalkComponent_univ
-    (c : etaleStalk B Y'.obj Y'.property y' ((B.smallPushforward f' _).obj
+    (c : etaleStalk B Y'.1 Y'.property y' ((B.smallPushforward f' _).obj
       ((B.smallInverseImage g' (Type (max (u + 1) v))).obj F)).obj)
     (i : P.indexᵒᵖ) (x₀ : y'.source ⟶ B.inclusion.obj XV)
-    (W : (geometricPointFiber B (P.diagram.obj i).obj (P.diagram.obj i).property
+    (W : (geometricPointFiber B (P.diagram.obj i).1 (P.diagram.obj i).property
       ⟨y'.residueField, x₀ ≫ B.inclusion.map (P.proj.app i)⟩).Elements)
     (τ : F.obj.obj (op (cylinderObjGeneral B ιX P y' i x₀ W)))
     {j : P.indexᵒᵖ} (a : j ⟶ i)
-    (hτ : ∀ (p : {a : y'.source ⟶ X'.obj // a ≫ B.inclusion.map f' = y'.hom})
+    (hτ : ∀ (p : {a : y'.source ⟶ X'.1 // a ≫ B.inclusion.map f' = y'.hom})
       (x : y'.source ⟶ B.inclusion.obj XV)
-      (hx : x ≫ B.inclusion.map ιX = p.val ≫ B.inclusion.map g')
+      (hx : x ≫ B.inclusion.map ιX = p.1 ≫ B.inclusion.map g')
       (hxj : x ≫ B.inclusion.map (P.proj.app j) = x₀ ≫ B.inclusion.map (P.proj.app j)),
       cylinderGermGeneral B sq F ιX P y' i x₀ W τ p x hx (by
           rw [← P.proj_comp_map a, Functor.map_comp, ← Category.assoc, hxj,
@@ -258,14 +252,14 @@ private theorem exists_stageStalk_eq_pullbackStalkComponent_univ
         pullbackStalkComponentUniv B sq F y' c p)
     {k : P.indexᵒᵖ} (b : k ⟶ j) (z : y'.source ⟶ B.inclusion.obj (P.diagram.obj k))
     (hz : z ≫ B.inclusion.map (P.diagram.map b) = x₀ ≫ B.inclusion.map (P.proj.app j)) :
-    ∃ t : etaleStalk B (P.diagram.obj k).obj (P.diagram.obj k).property ⟨y'.residueField, z⟩
+    ∃ t : etaleStalk B (P.diagram.obj k).1 (P.diagram.obj k).property ⟨y'.residueField, z⟩
         ((B.smallPushforward (P.proj.app k) (Type (max (u + 1) v))).obj
           ((smallEtaleRestrictionAlong B ιX (Type (max (u + 1) v))).obj F)).obj,
-      ∀ (p : {a : y'.source ⟶ X'.obj // a ≫ B.inclusion.map f' = y'.hom})
+      ∀ (p : {a : y'.source ⟶ X'.1 // a ≫ B.inclusion.map f' = y'.hom})
         (x : y'.source ⟶ B.inclusion.obj XV)
-        (hx : x ≫ B.inclusion.map ιX = p.val ≫ B.inclusion.map g')
+        (hx : x ≫ B.inclusion.map ιX = p.1 ≫ B.inclusion.map g')
         (hxk : x ≫ B.inclusion.map (P.proj.app k) = z),
-        smallEtaleRestrictionStalkMapUniv B ιX x (p.val ≫ B.inclusion.map g') hx F
+        smallEtaleRestrictionStalkMapUniv B ιX x (p.1 ≫ B.inclusion.map g') hx F
           (pushforwardEtaleStalkComponentUniv B (P.proj.app k) ⟨y'.residueField, x⟩
             ⟨y'.residueField, z⟩
             (congrArg (fun m => (⟨y'.residueField, m⟩ : GeometricPoint _)) hxk)
@@ -283,13 +277,13 @@ private theorem exists_stageStalk_eq_pullbackStalkComponent_univ
   let zp : GeometricPoint (B.inclusion.obj (P.diagram.obj k)) := ⟨y'.residueField, z⟩
   let sp : GeometricPoint (B.inclusion.obj (P.diagram.obj i)) :=
     ⟨y'.residueField, x₀ ≫ B.inclusion.map (P.proj.app i)⟩
-  let e0 := colimit.ι ((Functor.Elements.π (geometricPointFiber B (P.diagram.obj i).obj
+  let e0 := colimit.ι ((CategoryOfElements.π (geometricPointFiber B (P.diagram.obj i).1
       (P.diagram.obj i).property sp)).op ⋙
     ((B.smallPushforward (P.proj.app i) (Type (max (u + 1) v))).obj FV).obj) (op W) τ
-  let m2 := (etaleStalkFunctor.{u, max (u + 1) v} B (P.diagram.obj i).obj
+  let m2 := (etaleStalkFunctor.{u, max (u + 1) v} B (P.diagram.obj i).1
     (P.diagram.obj i).property sp).map ((eqToIso (congrArg
       (fun m => B.smallPushforward m (Type (max (u + 1) v))) hk)).hom.app FV) e0
-  let m1 := (etaleStalkFunctor.{u, max (u + 1) v} B (P.diagram.obj i).obj
+  let m1 := (etaleStalkFunctor.{u, max (u + 1) v} B (P.diagram.obj i).1
     (P.diagram.obj i).property sp).map ((smallEtaleSheafPushforwardCompIso B XV
       (P.diagram.obj k) (P.diagram.obj i) (P.proj.app k) (P.diagram.map (b ≫ a))
       (Type (max (u + 1) v))).inv.app FV) m2
@@ -313,7 +307,7 @@ private theorem exists_stageStalk_eq_pullbackStalkComponent_univ
     (P.proj.app k ≫ P.diagram.map (b ≫ a)) hk xp sp hc hm FV e0
   have e₃ := smallEtaleRestrictionStalkMap_stageComponent_general B sq F ιX P y' i x₀ W τ p x hx
     hxi
-  exact (congrArg (smallEtaleRestrictionStalkMapUniv B ιX x (p.val ≫ B.inclusion.map g') hx F)
+  exact (congrArg (smallEtaleRestrictionStalkMapUniv B ιX x (p.1 ≫ B.inclusion.map g') hx F)
     (e₁.trans e₂)).trans (e₃.trans (hτ p x hx hxj))
 
 /-- **The germ of `f_* F` from a section over a finite stage.** For an étale `ι : V ⟶ Y` through
@@ -326,33 +320,33 @@ private theorem exists_pushforwardEtaleStalk_eq_restriction_stageGerm_univ
     (sqV : IsPullback (B.inclusion.map ιX) (B.inclusion.map fV) (B.inclusion.map f)
       (B.inclusion.map ι))
     (yV : y'.source ⟶ B.inclusion.obj V) (hyV : yV ≫ B.inclusion.map ι = y'.hom ≫ B.inclusion.map g)
-    (k : P.indexᵒᵖ) (W : (geometricPointFiber B V.obj V.property ⟨y'.residueField, yV⟩).Elements)
+    (k : P.indexᵒᵖ) (W : (geometricPointFiber B V.1 V.property ⟨y'.residueField, yV⟩).Elements)
     (s : ((smallEtaleRestrictionAlong B ιX (Type (max (u + 1) v))).obj F).obj.obj
       (op ((smallEtaleBaseChange B (P.proj.app k)).obj
-        ((smallEtaleBaseChange B (P.str.app k)).obj W.obj)))) :
-    ∃ ζ : etaleStalk B Y.obj Y.property (y'.map (B.inclusion.map g))
+        ((smallEtaleBaseChange B (P.str.app k)).obj W.1)))) :
+    ∃ ζ : etaleStalk B Y.1 Y.property (y'.map (B.inclusion.map g))
         ((B.smallPushforward f (Type (max (u + 1) v))).obj F).obj,
-      ∀ (p : {a : y'.source ⟶ X'.obj // a ≫ B.inclusion.map f' = y'.hom})
+      ∀ (p : {a : y'.source ⟶ X'.1 // a ≫ B.inclusion.map f' = y'.hom})
         (x : y'.source ⟶ B.inclusion.obj XV)
-        (hx : x ≫ B.inclusion.map ιX = p.val ≫ B.inclusion.map g')
+        (hx : x ≫ B.inclusion.map ιX = p.1 ≫ B.inclusion.map g')
         (hxV : x ≫ B.inclusion.map fV = yV),
         pushforwardEtaleStalkComponentUniv B f (geometricPointLift (B.inclusion.map f)
             (y'.map (B.inclusion.map g)) (cartesianLiftEquiv B g' f' f g sq y' p))
           (y'.map (B.inclusion.map g))
           (geometricPointLift_map (B.inclusion.map f) (y'.map (B.inclusion.map g))
             (cartesianLiftEquiv B g' f' f g sq y' p)) F ζ =
-        smallEtaleRestrictionStalkMapUniv B ιX x (p.val ≫ B.inclusion.map g') hx F
-          (colimit.ι ((Functor.Elements.π (geometricPointFiber B XV.obj XV.property
+        smallEtaleRestrictionStalkMapUniv B ιX x (p.1 ≫ B.inclusion.map g') hx F
+          (colimit.ι ((CategoryOfElements.π (geometricPointFiber B XV.1 XV.property
               ⟨y'.residueField, x⟩)).op ⋙
               ((smallEtaleRestrictionAlong B ιX (Type (max (u + 1) v))).obj F).obj)
-            (op (Functor.elementsMk _ ((smallEtaleBaseChange B (P.proj.app k)).obj
-                ((smallEtaleBaseChange B (P.str.app k)).obj W.obj))
-              (baseChangeEtalePoint B (P.proj.app k) (x := ⟨y'.residueField, x⟩)
+            (op ⟨(smallEtaleBaseChange B (P.proj.app k)).obj
+                ((smallEtaleBaseChange B (P.str.app k)).obj W.1),
+              baseChangeEtalePoint B (P.proj.app k) (x := ⟨y'.residueField, x⟩)
                 (y := ⟨y'.residueField, x ≫ B.inclusion.map (P.proj.app k)⟩) rfl
-                ((smallEtaleBaseChange B (P.str.app k)).obj W.obj)
+                ((smallEtaleBaseChange B (P.str.app k)).obj W.1)
                 (liftedEtaleNeighborhood B (P.str.app k) ⟨y'.residueField, yV⟩
                   ⟨x ≫ B.inclusion.map (P.proj.app k), by
-                    rw [Category.assoc, ← Functor.map_comp, P.fac, hxV]⟩ W).val))) s) := by
+                    rw [Category.assoc, ← Functor.map_comp, P.fac, hxV]⟩ W).2⟩) s) := by
   let incl := B.inclusion
   let pJ := P.proj.app k
   let sJ := P.str.app k
@@ -360,103 +354,98 @@ private theorem exists_pushforwardEtaleStalk_eq_restriction_stageGerm_univ
     rw [← Functor.map_comp, P.fac k]
   let yVp : GeometricPoint (incl.obj V) := ⟨y'.residueField, yV⟩
   let NY := (smallEtaleRestrictionNeighborhoods B ι yV (y'.hom ≫ incl.map g) hyV).obj W
-  have hR : IsPullback (incl.map (pullback.fst NY.obj.obj.hom f))
-      (incl.map (pullback.snd NY.obj.obj.hom f)) (incl.map NY.obj.obj.hom) (incl.map f) :=
-    isPullback_smallEtaleBaseChange_inclusion B f NY.obj
-  have hNY : incl.map NY.obj.obj.hom = incl.map W.obj.obj.hom ≫ incl.map ι :=
-    B.inclusion.map_comp _ _
-  have hRw : incl.map (pullback.snd NY.obj.obj.hom f) ≫ incl.map f =
-      (incl.map (pullback.fst NY.obj.obj.hom f) ≫ incl.map W.obj.obj.hom) ≫ incl.map ι :=
-    hR.w.symm.trans ((congrArg (incl.map (pullback.fst NY.obj.obj.hom f) ≫ ·) hNY).trans
+  have hR : IsPullback (incl.map (pullback.fst NY.1.obj.hom f))
+      (incl.map (pullback.snd NY.1.obj.hom f)) (incl.map NY.1.obj.hom) (incl.map f) :=
+    isPullback_smallEtaleBaseChange_inclusion B f NY.1
+  have hNY : incl.map NY.1.obj.hom = incl.map W.1.obj.hom ≫ incl.map ι := B.inclusion.map_comp _ _
+  have hRw : incl.map (pullback.snd NY.1.obj.hom f) ≫ incl.map f =
+      (incl.map (pullback.fst NY.1.obj.hom f) ≫ incl.map W.1.obj.hom) ≫ incl.map ι :=
+    hR.w.symm.trans ((congrArg (incl.map (pullback.fst NY.1.obj.hom f) ≫ ·) hNY).trans
       (Category.assoc _ _ _).symm)
-  let ξ := sqV.lift (incl.map (pullback.snd NY.obj.obj.hom f))
-    (incl.map (pullback.fst NY.obj.obj.hom f) ≫ incl.map W.obj.obj.hom) hRw
-  have hM : IsPullback (incl.map (pullback.fst W.obj.obj.hom sJ))
-      (incl.map (pullback.snd W.obj.obj.hom sJ)) (incl.map W.obj.obj.hom) (incl.map sJ) :=
-    isPullback_smallEtaleBaseChange_inclusion B sJ W.obj
-  have hξ : incl.map (pullback.fst NY.obj.obj.hom f) ≫ incl.map W.obj.obj.hom =
+  let ξ := sqV.lift (incl.map (pullback.snd NY.1.obj.hom f))
+    (incl.map (pullback.fst NY.1.obj.hom f) ≫ incl.map W.1.obj.hom) hRw
+  have hM : IsPullback (incl.map (pullback.fst W.1.obj.hom sJ))
+      (incl.map (pullback.snd W.1.obj.hom sJ)) (incl.map W.1.obj.hom) (incl.map sJ) :=
+    isPullback_smallEtaleBaseChange_inclusion B sJ W.1
+  have hξ : incl.map (pullback.fst NY.1.obj.hom f) ≫ incl.map W.1.obj.hom =
       (ξ ≫ incl.map pJ) ≫ incl.map sJ :=
     (sqV.lift_snd _ _ _).symm.trans ((congrArg (ξ ≫ ·) hfac).symm.trans
       (Category.assoc _ _ _).symm)
-  let mid := hM.lift (incl.map (pullback.fst NY.obj.obj.hom f)) (ξ ≫ incl.map pJ) hξ
-  have hL : IsPullback (incl.map (pullback.fst ((smallEtaleBaseChange B sJ).obj W.obj).obj.hom pJ))
-      (incl.map (pullback.snd ((smallEtaleBaseChange B sJ).obj W.obj).obj.hom pJ))
-      (incl.map ((smallEtaleBaseChange B sJ).obj W.obj).obj.hom) (incl.map pJ) :=
-    isPullback_smallEtaleBaseChange_inclusion B pJ ((smallEtaleBaseChange B sJ).obj W.obj)
+  let mid := hM.lift (incl.map (pullback.fst NY.1.obj.hom f)) (ξ ≫ incl.map pJ) hξ
+  have hL : IsPullback (incl.map (pullback.fst ((smallEtaleBaseChange B sJ).obj W.1).obj.hom pJ))
+      (incl.map (pullback.snd ((smallEtaleBaseChange B sJ).obj W.1).obj.hom pJ))
+      (incl.map ((smallEtaleBaseChange B sJ).obj W.1).obj.hom) (incl.map pJ) :=
+    isPullback_smallEtaleBaseChange_inclusion B pJ ((smallEtaleBaseChange B sJ).obj W.1)
   let κs := hL.lift mid ξ (hM.lift_snd _ _ _)
-  let LT := (smallEtalePostcompose B X.obj X.property (SmallEtale.ofEtaleHom B ιX)).obj
-    ((smallEtaleBaseChange B pJ).obj ((smallEtaleBaseChange B sJ).obj W.obj))
-  have hκ : κs ≫ incl.map LT.obj.hom = incl.map ((smallEtaleBaseChange B f).obj
-      NY.obj).obj.hom := by
+  let LT := (smallEtalePostcompose B X.1 X.property (SmallEtale.ofEtaleHom B ιX)).obj
+    ((smallEtaleBaseChange B pJ).obj ((smallEtaleBaseChange B sJ).obj W.1))
+  have hκ : κs ≫ incl.map LT.obj.hom = incl.map ((smallEtaleBaseChange B f).obj NY.1).obj.hom := by
     have e : incl.map LT.obj.hom =
-        incl.map (pullback.snd ((smallEtaleBaseChange B sJ).obj W.obj).obj.hom pJ) ≫ incl.map ιX :=
+        incl.map (pullback.snd ((smallEtaleBaseChange B sJ).obj W.1).obj.hom pJ) ≫ incl.map ιX :=
       B.inclusion.map_comp _ _
     exact (congrArg (κs ≫ ·) e).trans ((Category.assoc _ _ _).symm.trans
       ((congrArg (· ≫ incl.map ιX) (hL.lift_snd _ _ _)).trans (sqV.lift_fst _ _ _)))
-  let κ : (smallEtaleBaseChange B f).obj NY.obj ⟶ LT :=
+  let κ : (smallEtaleBaseChange B f).obj NY.1 ⟶ LT :=
     ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk κs) (by
       apply ObjectProperty.hom_ext
       exact hκ))
-  refine ⟨colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property
+  refine ⟨colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.property
     (y'.map (B.inclusion.map g)))).op ⋙ ((B.smallPushforward f (Type (max (u + 1) v))).obj F).obj)
     (op NY) (F.obj.map κ.op s), fun p x hx hxV => ?_⟩
   let zx : {a : y'.source ⟶ incl.obj (P.diagram.obj k) // a ≫ incl.map sJ = yV} :=
     ⟨x ≫ incl.map pJ, (Category.assoc _ _ _).trans ((congrArg (x ≫ ·) hfac).trans hxV)⟩
   let lifted := liftedEtaleNeighborhood B sJ yVp zx W
   let pt := baseChangeEtalePoint B pJ (x := ⟨y'.residueField, x⟩)
-    (y := ⟨y'.residueField, x ≫ incl.map pJ⟩) rfl ((smallEtaleBaseChange B sJ).obj W.obj) lifted.val
+    (y := ⟨y'.residueField, x ≫ incl.map pJ⟩) rfl ((smallEtaleBaseChange B sJ).obj W.1) lifted.2
   let bcpY := baseChangeEtalePoint B f (geometricPointLift_map (B.inclusion.map f)
-    (y'.map (B.inclusion.map g)) (cartesianLiftEquiv B g' f' f g sq y' p)) NY.obj NY.val
-  have hbfst : bcpY.val ≫ incl.map (pullback.fst NY.obj.obj.hom f) = W.val.val := by
+    (y'.map (B.inclusion.map g)) (cartesianLiftEquiv B g' f' f g sq y' p)) NY.1 NY.2
+  have hbfst : bcpY.1 ≫ incl.map (pullback.fst NY.1.obj.hom f) = W.2.1 := by
     refine (baseChangeEtalePointHom_fst B f (geometricPointLift_map (B.inclusion.map f)
-      (y'.map (B.inclusion.map g)) (cartesianLiftEquiv B g' f' f g sq y' p)) NY.obj NY.val).trans ?_
+      (y'.map (B.inclusion.map g)) (cartesianLiftEquiv B g' f' f g sq y' p)) NY.1 NY.2).trans ?_
     simp only [eqToHom_refl, Category.id_comp]
     rfl
-  have hbsnd : bcpY.val ≫ incl.map (pullback.snd NY.obj.obj.hom f) = p.val ≫ incl.map g' :=
+  have hbsnd : bcpY.1 ≫ incl.map (pullback.snd NY.1.obj.hom f) = p.1 ≫ incl.map g' :=
     baseChangeEtalePointHom_snd B f (geometricPointLift_map (B.inclusion.map f)
-      (y'.map (B.inclusion.map g)) (cartesianLiftEquiv B g' f' f g sq y' p)) NY.obj NY.val
-  have hW2 : W.val.val ≫ incl.map W.obj.obj.hom = yV := W.val.property
-  have hbξ : bcpY.val ≫ ξ = x :=
+      (y'.map (B.inclusion.map g)) (cartesianLiftEquiv B g' f' f g sq y' p)) NY.1 NY.2
+  have hW2 : W.2.1 ≫ incl.map W.1.obj.hom = yV := W.2.2
+  have hbξ : bcpY.1 ≫ ξ = x :=
     comp_lift_eq_of_comp_eq sqV _ _ hRw _ _ (hbsnd.trans hx.symm)
       ((Category.assoc _ _ _).symm.trans
-        ((congrArg (· ≫ incl.map W.obj.obj.hom) hbfst).trans (hW2.trans hxV.symm)))
-  have hl1 : lifted.val.val ≫ incl.map (pullback.fst W.obj.obj.hom sJ) = W.val.val :=
+        ((congrArg (· ≫ incl.map W.1.obj.hom) hbfst).trans (hW2.trans hxV.symm)))
+  have hl1 : lifted.2.1 ≫ incl.map (pullback.fst W.1.obj.hom sJ) = W.2.1 :=
     liftedEtaleNeighborhood_point_fst B sJ yVp zx W
-  have hl2 : lifted.val.val ≫ incl.map (pullback.snd W.obj.obj.hom sJ) = x ≫ incl.map pJ :=
-    lifted.val.property
-  have hbmid : bcpY.val ≫ mid = lifted.val.val :=
+  have hl2 : lifted.2.1 ≫ incl.map (pullback.snd W.1.obj.hom sJ) = x ≫ incl.map pJ :=
+    lifted.2.2
+  have hbmid : bcpY.1 ≫ mid = lifted.2.1 :=
     comp_lift_eq_of_comp_eq hM _ _ _ _ _ (hbfst.trans hl1.symm)
       ((Category.assoc _ _ _).symm.trans
         ((congrArg (· ≫ incl.map pJ) hbξ).trans hl2.symm))
-  have hpt : bcpY.val ≫ κs = pt.val := by
+  have hpt : bcpY.1 ≫ κs = pt.1 := by
     refine comp_lift_eq_of_comp_eq hL _ _ _ _ _ (hbmid.trans ?_)
       (hbξ.trans (baseChangeEtalePointHom_snd B pJ (x := ⟨y'.residueField, x⟩)
-        (y := ⟨y'.residueField, x ≫ incl.map pJ⟩) rfl _ lifted.val).symm)
+        (y := ⟨y'.residueField, x ≫ incl.map pJ⟩) rfl _ lifted.2).symm)
     refine Eq.trans ?_ (baseChangeEtalePointHom_fst B pJ (x := ⟨y'.residueField, x⟩)
-      (y := ⟨y'.residueField, x ≫ incl.map pJ⟩) rfl _ lifted.val).symm
+      (y := ⟨y'.residueField, x ≫ incl.map pJ⟩) rfl _ lifted.2).symm
     simp only [eqToHom_refl, Category.id_comp]
     rfl
   let qpt := geometricPointLift (B.inclusion.map f) (y'.map (B.inclusion.map g))
     (cartesianLiftEquiv B g' f' f g sq y' p)
-  let DF := (Functor.Elements.π (geometricPointFiber B X.obj X.property qpt)).op ⋙ F.obj
-  have hκpt : (bcpY.val ≫ κs) ≫ incl.map LT.obj.hom = qpt.hom :=
-    (Category.assoc _ _ _).trans ((congrArg (bcpY.val ≫ ·) hκ).trans bcpY.property)
-  let BCel : (geometricPointFiber B X.obj X.property qpt).Elements :=
-    Functor.elementsMk _ ((smallEtaleBaseChange B f).obj NY.obj) bcpY
-  let LTel : (geometricPointFiber B X.obj X.property qpt).Elements :=
-    Functor.elementsMk _ LT ⟨bcpY.val ≫ κs, hκpt⟩
+  let DF := (CategoryOfElements.π (geometricPointFiber B X.1 X.property qpt)).op ⋙ F.obj
+  have hκpt : (bcpY.1 ≫ κs) ≫ incl.map LT.obj.hom = qpt.hom :=
+    (Category.assoc _ _ _).trans ((congrArg (bcpY.1 ≫ ·) hκ).trans bcpY.2)
+  let BCel : (geometricPointFiber B X.1 X.property qpt).Elements :=
+    ⟨(smallEtaleBaseChange B f).obj NY.1, bcpY⟩
+  let LTel : (geometricPointFiber B X.1 X.property qpt).Elements := ⟨LT, ⟨bcpY.1 ≫ κs, hκpt⟩⟩
   let κe : BCel ⟶ LTel := ⟨κ, Subtype.ext rfl⟩
   have step₁ := pushforwardEtaleStalkComponent_germ_baseChange_univ B f
     (geometricPointLift_map (B.inclusion.map f) (y'.map (B.inclusion.map g))
-      (cartesianLiftEquiv B g' f' f g sq y' p)) NY.obj NY.val F (F.obj.map κ.op s)
+      (cartesianLiftEquiv B g' f' f g sq y' p)) NY.1 NY.2 F (F.obj.map κ.op s)
   have step₂ := (ConcreteCategory.congr_hom (colimit.w DF κe.op) s)
-  have step₃ := smallEtaleRestrictionStalkMap_germ_univ B ιX x (p.val ≫ incl.map g') hx F
-    (Functor.elementsMk _
-      ((smallEtaleBaseChange B pJ).obj ((smallEtaleBaseChange B sJ).obj W.obj)) pt) s
-  let Eel := (smallEtaleRestrictionNeighborhoods B ιX x (p.val ≫ incl.map g') hx).obj
-    (Functor.elementsMk _
-      ((smallEtaleBaseChange B pJ).obj ((smallEtaleBaseChange B sJ).obj W.obj)) pt)
-  have hid : (SmallEtale.toScheme B X.obj X.property).map (𝟙 LT) = 𝟙 _ :=
+  have step₃ := smallEtaleRestrictionStalkMap_germ_univ B ιX x (p.1 ≫ incl.map g') hx F
+    ⟨(smallEtaleBaseChange B pJ).obj ((smallEtaleBaseChange B sJ).obj W.1), pt⟩ s
+  let Eel := (smallEtaleRestrictionNeighborhoods B ιX x (p.1 ≫ incl.map g') hx).obj
+    ⟨(smallEtaleBaseChange B pJ).obj ((smallEtaleBaseChange B sJ).obj W.1), pt⟩
+  have hid : (SmallEtale.toScheme B X.1 X.property).map (𝟙 LT) = 𝟙 _ :=
     CategoryTheory.Functor.map_id _ _
   let idE : LTel ⟶ Eel := ⟨𝟙 LT, Subtype.ext ((congrArg (_ ≫ ·) hid).trans
     ((Category.comp_id _).trans hpt))⟩
@@ -479,11 +468,11 @@ theorem exists_pushforwardEtaleStalk_eq_pullbackStalkComponent_univ
     (sqV : IsPullback (B.inclusion.map ιX) (B.inclusion.map fV) (B.inclusion.map f)
       (B.inclusion.map ι))
     (yV : y'.source ⟶ B.inclusion.obj V) (hyV : yV ≫ B.inclusion.map ι = y'.hom ≫ B.inclusion.map g)
-    (c : etaleStalk B Y'.obj Y'.property y' ((B.smallPushforward f' _).obj
+    (c : etaleStalk B Y'.1 Y'.property y' ((B.smallPushforward f' _).obj
       ((B.smallInverseImage g' (Type (max (u + 1) v))).obj F)).obj) :
-    ∃ ζ : etaleStalk B Y.obj Y.property (y'.map (B.inclusion.map g))
+    ∃ ζ : etaleStalk B Y.1 Y.property (y'.map (B.inclusion.map g))
         ((B.smallPushforward f (Type (max (u + 1) v))).obj F).obj,
-      ∀ p : {a : y'.source ⟶ X'.obj // a ≫ B.inclusion.map f' = y'.hom},
+      ∀ p : {a : y'.source ⟶ X'.1 // a ≫ B.inclusion.map f' = y'.hom},
         pushforwardEtaleStalkComponentUniv B f (geometricPointLift (B.inclusion.map f)
             (y'.map (B.inclusion.map g)) (cartesianLiftEquiv B g' f' f g sq y' p))
           (y'.map (B.inclusion.map g))
@@ -495,16 +484,15 @@ theorem exists_pushforwardEtaleStalk_eq_pullbackStalkComponent_univ
   have hfV : IsIntegralHom (incl.map fV) := MorphismProperty.of_isPullback sqV inferInstance
   let FV := (smallEtaleRestrictionAlong B ιX (Type (max (u + 1) v))).obj F
   let LV := {a : y'.source ⟶ incl.obj XV // a ≫ incl.map fV = yV}
-  have hq (xV : LV) : (xV.val ≫ incl.map ιX) ≫ incl.map f = y'.hom ≫ incl.map g := by
-    rw [Category.assoc, ← Functor.map_comp, hV, Functor.map_comp, ← Category.assoc,
-        xV.property, hyV]
-  let pOf (xV : LV) : {a : y'.source ⟶ X'.obj // a ≫ B.inclusion.map f' = y'.hom} :=
-    (cartesianLiftEquiv B g' f' f g sq y').symm ⟨xV.val ≫ incl.map ιX, hq xV⟩
-  have hpOf (xV : LV) : xV.val ≫ incl.map ιX = (pOf xV).val ≫ incl.map g' :=
+  have hq (xV : LV) : (xV.1 ≫ incl.map ιX) ≫ incl.map f = y'.hom ≫ incl.map g := by
+    rw [Category.assoc, ← Functor.map_comp, hV, Functor.map_comp, ← Category.assoc, xV.2, hyV]
+  let pOf (xV : LV) : {a : y'.source ⟶ X'.1 // a ≫ B.inclusion.map f' = y'.hom} :=
+    (cartesianLiftEquiv B g' f' f g sq y').symm ⟨xV.1 ≫ incl.map ιX, hq xV⟩
+  have hpOf (xV : LV) : xV.1 ≫ incl.map ιX = (pOf xV).1 ≫ incl.map g' :=
     (congrArg Subtype.val ((cartesianLiftEquiv B g' f' f g sq y').apply_symm_apply
-      ⟨xV.val ≫ incl.map ιX, hq xV⟩)).symm
+      ⟨xV.1 ≫ incl.map ιX, hq xV⟩)).symm
   choose iOf WOf τOf jOf aOf hOf using fun xV : LV =>
-    exists_stage_section_cylinder_univ B sq F ιX ι hV P y' c (pOf xV) xV.val (hpOf xV)
+    exists_stage_section_cylinder_univ B sq F ιX ι hV P y' c (pOf xV) xV.1 (hpOf xV)
   -- finitely many cylinders cover the lifts
   let tY : P.diagram ⋙ incl ⟶ (Functor.const P.indexᵒᵖ).obj (incl.obj V) :=
     { app := fun k => incl.map (P.str.app k)
@@ -527,35 +515,31 @@ theorem exists_pushforwardEtaleStalk_eq_pullbackStalkComponent_univ
   -- the stage elements
   have key : ∀ z : {a : y'.source ⟶ incl.obj (P.diagram.obj (Opposite.op J)) //
       a ≫ incl.map sJ = yV},
-      ∃ t : etaleStalk B (P.diagram.obj (Opposite.op J)).obj (P.diagram.obj
-          (Opposite.op J)).property
-          ⟨y'.residueField, z.val⟩ ((B.smallPushforward pJ (Type (max (u + 1) v))).obj FV).obj,
-        ∀ (x : LV) (hx : x.val ≫ incl.map pJ = z.val),
-          smallEtaleRestrictionStalkMapUniv B ιX x.val ((pOf x).val ≫ incl.map g') (hpOf x) F
-            (pushforwardEtaleStalkComponentUniv B pJ ⟨y'.residueField, x.val⟩
-                ⟨y'.residueField, z.val⟩
+      ∃ t : etaleStalk B (P.diagram.obj (Opposite.op J)).1 (P.diagram.obj (Opposite.op J)).property
+          ⟨y'.residueField, z.1⟩ ((B.smallPushforward pJ (Type (max (u + 1) v))).obj FV).obj,
+        ∀ (x : LV) (hx : x.1 ≫ incl.map pJ = z.1),
+          smallEtaleRestrictionStalkMapUniv B ιX x.1 ((pOf x).1 ≫ incl.map g') (hpOf x) F
+            (pushforwardEtaleStalkComponentUniv B pJ ⟨y'.residueField, x.1⟩ ⟨y'.residueField, z.1⟩
               (congrArg (fun m => (⟨y'.residueField, m⟩ : GeometricPoint _)) hx) FV t) =
           pullbackStalkComponentUniv B sq F y' c (pOf x) := by
     intro z
-    by_cases hz : ∃ x : LV, x.val ≫ incl.map pJ = z.val
+    by_cases hz : ∃ x : LV, x.1 ≫ incl.map pJ = z.1
     · obtain ⟨xt, hxt⟩ := hz
       obtain ⟨xS, hxS, hcov⟩ := hS xt
-      have hzJ : z.val ≫ incl.map (P.diagram.map (aJ xS hxS)) =
-          xS.val ≫ incl.map (P.proj.app (jOf xS)) := by
+      have hzJ : z.1 ≫ incl.map (P.diagram.map (aJ xS hxS)) =
+          xS.1 ≫ incl.map (P.proj.app (jOf xS)) := by
         rw [← hxt, Category.assoc, ← Functor.map_comp, P.proj_comp_map]
         exact hcov
       obtain ⟨t, ht⟩ := exists_stageStalk_eq_pullbackStalkComponent_univ B sq F ιX P y' c (iOf xS)
-        xS.val (WOf xS) (τOf xS) (aOf xS) (hOf xS) (aJ xS hxS) z.val hzJ
-      exact ⟨t, fun x hx => ht (pOf x) x.val (hpOf x) hx⟩
-    · have hE : IsEmpty {a : (⟨y'.residueField, z.val⟩ :
-          GeometricPoint (incl.obj (P.diagram.obj (Opposite.op J)))).source ⟶ XV.obj //
-          a ≫ incl.map pJ = (⟨y'.residueField, z.val⟩ :
+        xS.1 (WOf xS) (τOf xS) (aOf xS) (hOf xS) (aJ xS hxS) z.1 hzJ
+      exact ⟨t, fun x hx => ht (pOf x) x.1 (hpOf x) hx⟩
+    · have hE : IsEmpty {a : (⟨y'.residueField, z.1⟩ :
+          GeometricPoint (incl.obj (P.diagram.obj (Opposite.op J)))).source ⟶ XV.1 //
+          a ≫ incl.map pJ = (⟨y'.residueField, z.1⟩ :
             GeometricPoint (incl.obj (P.diagram.obj (Opposite.op J)))).hom} :=
-        ⟨fun a =>
-            hz ⟨⟨a.val, by rw [← hfac, ← Category.assoc, a.property]; exact z.property⟩,
-            a.property⟩⟩
+        ⟨fun a => hz ⟨⟨a.1, by rw [← hfac, ← Category.assoc, a.2]; exact z.2⟩, a.2⟩⟩
       obtain ⟨t⟩ := nonempty_etaleStalk_pushforward_of_isEmpty_lifts_univ B pJ
-        ⟨y'.residueField, z.val⟩ hE FV
+        ⟨y'.residueField, z.1⟩ hE FV
       exact ⟨t, fun x hx => (hz ⟨x, hx⟩).elim⟩
   choose t ht using key
   let yVp : GeometricPoint (incl.obj V) := ⟨y'.residueField, yV⟩
@@ -563,19 +547,18 @@ theorem exists_pushforwardEtaleStalk_eq_pullbackStalkComponent_univ
   obtain ⟨ζ, hζ⟩ := exists_pushforwardEtaleStalk_eq_restriction_stageGerm_univ B sq F ιX ι P y'
     sqV yV hyV (Opposite.op J) W s
   refine ⟨ζ, fun p => ?_⟩
-  have hcond : (p.val ≫ incl.map g') ≫ incl.map f = yV ≫ incl.map ι := by
-    rw [Category.assoc, sq.w, ← Category.assoc, p.property, hyV]
+  have hcond : (p.1 ≫ incl.map g') ≫ incl.map f = yV ≫ incl.map ι := by
+    rw [Category.assoc, sq.w, ← Category.assoc, p.2, hyV]
   obtain ⟨xV, rfl⟩ : ∃ xV : LV, pOf xV = p :=
-    ⟨⟨sqV.lift (p.val ≫ incl.map g') yV hcond, sqV.lift_snd _ _ _⟩,
+    ⟨⟨sqV.lift (p.1 ≫ incl.map g') yV hcond, sqV.lift_snd _ _ _⟩,
       (cartesianLiftEquiv B g' f' f g sq y').symm_apply_eq.mpr
         (Subtype.ext (sqV.lift_fst _ _ _))⟩
-  let xV' : {a : yVp.source ⟶ XV.obj // a ≫ incl.map pJ ≫ incl.map sJ = yVp.hom} :=
-    ⟨xV.val, by rw [hfac]; exact xV.property⟩
+  let xV' : {a : yVp.source ⟶ XV.1 // a ≫ incl.map pJ ≫ incl.map sJ = yVp.hom} :=
+    ⟨xV.1, by rw [hfac]; exact xV.2⟩
   let zx : {a : y'.source ⟶ incl.obj (P.diagram.obj (Opposite.op J)) // a ≫ incl.map sJ = yV} :=
-    ⟨xV.val ≫ incl.map pJ, (Category.assoc _ _ _).trans xV'.property⟩
-  exact (hζ (pOf xV) xV.val (hpOf xV) xV.property).trans
-    ((congrArg
-        (smallEtaleRestrictionStalkMapUniv B ιX xV.val ((pOf xV).val ≫ incl.map g') (hpOf xV) F)
+    ⟨xV.1 ≫ incl.map pJ, (Category.assoc _ _ _).trans xV'.2⟩
+  exact (hζ (pOf xV) xV.1 (hpOf xV) xV.2).trans
+    ((congrArg (smallEtaleRestrictionStalkMapUniv B ιX xV.1 ((pOf xV).1 ≫ incl.map g') (hpOf xV) F)
       (hs xV')).trans (ht zx xV rfl))
 
 end Realization
@@ -634,14 +617,14 @@ theorem isIso_smallEtaleBaseChangeNatTrans_of_isIntegralHom_univ
     (sq : IsPullback (B.inclusion.map g') (B.inclusion.map f') (B.inclusion.map f)
       (B.inclusion.map g))
     [IsIntegralHom (B.inclusion.map f)] (h : g' ≫ f = f' ≫ g)
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (max (u + 1) v))) :
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (max (u + 1) v))) :
     IsIso ((smallEtaleBaseChangeNatTransUniv B g' f' f g h).app F) := by
   classical
   let incl := B.inclusion
   let G := (B.smallInverseImage g' (Type (max (u + 1) v))).obj F
   have hf' : IsIntegralHom (incl.map f') := MorphismProperty.of_isPullback sq inferInstance
-  refine isIso_of_bijective_etaleStalkMap_univ B Y'.obj Y'.property _ fun y' => ?_
-  let M := (etaleStalkFunctor.{u, max (u + 1) v} B Y'.obj Y'.property y').map
+  refine isIso_of_bijective_etaleStalkMap_univ B Y'.1 Y'.property _ fun y' => ?_
+  let M := (etaleStalkFunctor.{u, max (u + 1) v} B Y'.1 Y'.property y').map
     ((smallEtaleBaseChangeNatTransUniv B g' f' f g h).app F)
   let ig := (smallEtalePullbackStalkIsoUniv B g y').app ((B.smallPushforward f _).obj F)
   have hcompat :=
@@ -686,8 +669,8 @@ theorem isIso_smallEtaleBaseChangeNatTrans_of_isIntegralHom_univ
 
 /-- At the coefficient universe `u + 1` of the size-bounded small étale sites,
 `AlgebraicGeometry.smallEtaleBaseChangeNatTransUniv` is
-`AlgebraicGeometry.smallEtaleBaseChangeNatTrans`: the two comparisons `g⁻¹ f_* ⟶ f'_* (g')⁻¹` have
-the same definition, `max (u + 1) 0` being `u + 1`. -/
+`AlgebraicGeometry.smallEtaleBaseChangeNatTrans`: the two comparisons `g⁻¹ f_* ⟶ f'_* (g')⁻¹` have the same definition, `max (u + 1) 0` being
+`u + 1`. -/
 theorem smallEtaleBaseChangeNatTransUniv_eq_smallEtaleBaseChangeNatTrans (h : g' ≫ f = f' ≫ g) :
     smallEtaleBaseChangeNatTransUniv.{u, 0} B g' f' f g h =
       smallEtaleBaseChangeNatTrans B g' f' f g h :=

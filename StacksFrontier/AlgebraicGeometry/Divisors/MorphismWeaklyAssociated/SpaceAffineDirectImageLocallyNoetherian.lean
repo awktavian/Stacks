@@ -40,31 +40,21 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_SpaceAffineDirectImageLocallyNoetherian :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_SpaceAffineDirectImageLocallyNoetherian
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- Let `f : X ⟶ Y` be an affine morphism of algebraic spaces over `S` and let `F` be a
 quasi-coherent `𝒪_X`-module. If `X` is locally Noetherian, then the weakly associated points of
 `f_*F` are exactly the images of the weakly associated points of `F`. -/
 @[stacks 0CU8]
 theorem weaklyAssociatedPoints_modulePushforward_eq_image_of_isAffineHom_locallyNoetherian
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (hX : HasEtaleLocalProperty B S hS X.obj
+    (hX : HasEtaleLocalProperty B S hS X.1
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
     weaklyAssociatedPoints B S hS Y ((modulePushforward B S hS f).obj F) =
-      pointsMap B S hS X.obj f.hom '' weaklyAssociatedPoints B S hS X F := by
+      pointsMap B S hS X.1 f.hom '' weaklyAssociatedPoints B S hS X F := by
   refine Set.Subset.antisymm
     (weaklyAssociatedPoints_modulePushforward_subset_image_of_isAffineHom B S hS f hf F hF) ?_
   rintro y ⟨x, hx, hxy⟩
-  obtain ⟨V, b, hV, hb, v, hv⟩ := exists_affine_etale_chart_at_point B S hS Y.obj Y.property y
+  obtain ⟨V, b, hV, hb, v, hv⟩ := exists_affine_etale_chart_at_point B S hS Y.1 Y.2 y
   let g : schemeSpace V ⟶ Y := ObjectProperty.homMk b
   have hg : IsEtale B S hS g.hom := (isEtale_iff_presheaf_of_yoneda B S hS b).2 hb
   let X' := AlgebraicSpaces.fiberProduct B S hS g f
@@ -74,15 +64,15 @@ theorem weaklyAssociatedPoints_modulePushforward_eq_image_of_isAffineHom_locally
   have hiEt : IsEtale B S hS i.hom := isEtale_of_isPullback B S hS f' i g f sq.flip hg
   have hf' : IsAffineHom B S hS f'.hom :=
     isAffineHom_of_isPullback ((IsPullback.of_hasPullback g.hom f.hom).flip) hf
-  have hX' : HasEtaleLocalProperty B S hS X'.obj
+  have hX' : HasEtaleLocalProperty B S hS X'.1
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian T) :=
-    hasEtaleLocalProperty_of_isEtale B S hS X'.property X.property hiEt hX
+    hasEtaleLocalProperty_of_isEtale B S hS X'.2 X.2 hiEt hX
   have hFi : ((etaleModulePullback B S hS i hiEt).obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_etaleModulePullback B S hS i hiEt F hF
   have hchart := weaklyAssociatedPoints_modulePushforward_schemeTargetAffine_eq_image B S hS V f'
     hV hf' hX' _ hFi
-  have hgv : pointsMap B S hS (schemeSpace V).obj g.hom v = y := hv
-  have hvx : pointsMap B S hS (schemeSpace V).obj g.hom v = pointsMap B S hS X.obj f.hom x := by
+  have hgv : pointsMap B S hS (schemeSpace V).1 g.hom v = y := hv
+  have hvx : pointsMap B S hS (schemeSpace V).1 g.hom v = pointsMap B S hS X.1 f.hom x := by
     rw [hgv, hxy]
   obtain ⟨w, hw₁, hw₂⟩ := exists_point_of_isPullback B S hS sq.flip v x hvx
   have hwF : w ∈ weaklyAssociatedPoints B S hS X'

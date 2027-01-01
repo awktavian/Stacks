@@ -188,7 +188,8 @@ private theorem isPushout_of_nilpotent_specialization
   have hcomp : (algebraMap D E).comp gD.toRingHom = algebraMap T E := by
     apply RingHom.ext
     intro t
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp
     | tmul b c =>
         change algebraMap D E (gD (TensorProduct.tmul A b c)) =
           gE (TensorProduct.tmul A b c)
@@ -624,7 +625,7 @@ private theorem fiberStrictMap_isPushout
     isPushout_of_nilpotent_specialization hC hD (deformationBaseMap_surjective Y) hnil
   convert ((CommRingCat.isPushout_iff_isPushout (R := A) (R' := B)
     (S := C) (S' := D)).mpr hpo).flip using 1
-  rfl
+  all_goals rfl
 
 /-- The value of the strict henselization functor on a morphism of deformations. -/
 private noncomputable def fiberStrictHom

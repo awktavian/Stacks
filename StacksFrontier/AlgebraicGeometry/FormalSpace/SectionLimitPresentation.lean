@@ -100,7 +100,7 @@ abbrev stageMap {m n : ℕ} (h : m ≤ n) : P.stage m ⟶ P.stage n :=
 
 /-- The structure morphism of the `n`-th stage to the base. -/
 abbrev stageOver (n : ℕ) : P.stage n ⟶ S :=
-  B.inclusion.map (Over.hom (P.diagram.obj n).obj)
+  B.inclusion.map (Over.hom (P.diagram.obj n).1)
 
 /-- The ideal cut out by the `n`-th stage. -/
 abbrev ideal (n : ℕ) : Ideal A := RingHom.ker (P.proj n)
@@ -108,10 +108,10 @@ abbrev ideal (n : ℕ) : Ideal A := RingHom.ker (P.proj n)
 /-- The transition morphisms of stages commute with the structure morphisms to `S`. -/
 theorem stageMap_comp_stageOver {m n : ℕ} (h : m ≤ n) :
     P.stageMap h ≫ P.stageOver n = P.stageOver m := by
-  change B.inclusion.map (Over.Hom.left ((P.diagram.map (homOfLE h)).hom)) ≫
-      B.inclusion.map (Over.hom (P.diagram.obj n).obj) = _
+  show B.inclusion.map (Over.Hom.left ((P.diagram.map (homOfLE h)).1)) ≫
+      B.inclusion.map (Over.hom (P.diagram.obj n).1) = _
   rw [← Functor.map_comp]
-  exact congrArg B.inclusion.map (Over.w ((P.diagram.map (homOfLE h)).hom))
+  exact congrArg B.inclusion.map (Over.w ((P.diagram.map (homOfLE h)).1))
 
 /-- The transition morphism for `m ≤ k` is the composite of those for `m ≤ n` and `n ≤ k`. -/
 theorem stageMap_trans {m n k : ℕ} (h : m ≤ n) (h' : n ≤ k) :
@@ -124,7 +124,7 @@ theorem stageMap_refl (n : ℕ) : P.stageMap (le_refl n) = 𝟙 _ := by
   have h : P.diagram.map (homOfLE (le_refl n)) = 𝟙 _ := by
     rw [show homOfLE (le_refl n) = 𝟙 n from Subsingleton.elim _ _,
       CategoryTheory.Functor.map_id]
-  change (BigAffineFppf.toScheme B S hS).map (P.diagram.map (homOfLE (le_refl n))) = _
+  show (BigAffineFppf.toScheme B S hS).map (P.diagram.map (homOfLE (le_refl n))) = _
   rw [h, CategoryTheory.Functor.map_id]
 
 /-- The surjections onto the stages are compatible with every transition morphism. -/
@@ -135,7 +135,7 @@ theorem proj_comp_le {m n : ℕ} (h : m ≤ n) :
   | succ n h ih =>
     rw [← P.stageMap_trans h (Nat.le_succ n), Scheme.Hom.comp_appTop, CommRingCat.hom_comp,
       RingHom.comp_assoc]
-    change ((P.stageMap h).appTop).hom.comp
+    show ((P.stageMap h).appTop).hom.comp
       ((((BigAffineFppf.toScheme B S hS).map
         (P.diagram.map (homOfLE (Nat.le_succ n)))).appTop).hom.comp (P.proj (n + 1))) = _
     rwa [P.proj_comp n]
@@ -151,9 +151,9 @@ theorem ideal_antitone : Antitone P.ideal := by
 /-- Every weak ideal of definition of `A` contains the ideal of some stage: it is open, hence a
 neighbourhood of `0`, and the stage ideals are a fundamental system of such. -/
 theorem exists_ideal_le (K : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    ∃ n : ℕ, P.ideal n ≤ K.val := by
+    ∃ n : ℕ, P.ideal n ≤ K.1 := by
   obtain ⟨n, -, hsub⟩ :=
-    P.hasBasis_nhds_zero.mem_iff.mp (K.property.1.mem_nhds (Ideal.zero_mem K.val))
+    P.hasBasis_nhds_zero.mem_iff.mp (K.2.1.mem_nhds (Ideal.zero_mem K.1))
   exact ⟨n, hsub⟩
 
 /-- The sections of the `n`-th stage are the quotient of `A` by the ideal of that stage. -/
@@ -199,7 +199,7 @@ theorem stageIso_naturality {m n : ℕ} (h : m ≤ n) :
 /-! ### The quotient system attached to the presentation -/
 
 /-- The underlying scheme of a stage is an object of the site. -/
-theorem stage_contains (n : ℕ) : B.Contains (P.stage n) := (P.diagram.obj n).obj.left.property
+theorem stage_contains (n : ℕ) : B.Contains (P.stage n) := (P.diagram.obj n).1.left.2
 
 /-- The structure morphism of the quotient spectrum of a stage, transported from the stage. -/
 def stageSpecOver (n : ℕ) : Spec (.of (A ⧸ P.ideal n)) ⟶ S :=
@@ -226,14 +226,14 @@ theorem ofHom_factor_trans {K : Ideal A} {i j : ℕ} (hij : i ≤ j) (hi : P.ide
 /-- The structure morphism attached to a weak ideal of definition, built from a stage whose
 ideal it contains. -/
 def weakOver (K : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    Spec (.of (A ⧸ K.val)) ⟶ S :=
+    Spec (.of (A ⧸ K.1)) ⟶ S :=
   Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (P.exists_ideal_le K).choose_spec)) ≫
     P.stageSpecOver (P.exists_ideal_le K).choose
 
 /-- Passing to a later stage does not change the morphism a stage induces on the spectrum of a
 quotient by a weak ideal of definition containing its ideal. -/
 theorem specOver_stage_le {K : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }}
-    {i j : ℕ} (hij : i ≤ j) (hi : P.ideal i ≤ K.val) :
+    {i j : ℕ} (hij : i ≤ j) (hi : P.ideal i ≤ K.1) :
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hi)) ≫ P.stageSpecOver i =
       Spec.map (CommRingCat.ofHom
         (Ideal.Quotient.factor ((P.ideal_antitone hij).trans hi))) ≫ P.stageSpecOver j := by
@@ -242,7 +242,7 @@ theorem specOver_stage_le {K : { I : Ideal A // TopologicalRing.IsWeakIdealOfDef
 /-- The structure morphism attached to a weak ideal of definition may be computed from any
 stage whose ideal it contains. -/
 theorem weakOver_eq (K : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-    {n : ℕ} (h : P.ideal n ≤ K.val) :
+    {n : ℕ} (h : P.ideal n ≤ K.1) :
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ P.stageSpecOver n =
       P.weakOver K :=
   (P.specOver_stage_le (le_max_left n (P.exists_ideal_le K).choose) h).trans
@@ -302,9 +302,9 @@ instance chain_final : P.chain.Final :=
 /-- The underlying scheme of a stage is isomorphic to that of the corresponding stage of the
 quotient system. -/
 def chainStageBaseIso (n : ℕ) :
-    (P.diagram.obj n).obj.left ≅ (P.quotientSystem.diagram.obj (P.chain.obj n)).obj.left :=
-  B.inclusion.preimageIso (show B.inclusion.obj ((P.diagram.obj n).obj.left) ≅
-    B.inclusion.obj ((P.quotientSystem.diagram.obj (P.chain.obj n)).obj.left) from P.stageIso n)
+    (P.diagram.obj n).1.left ≅ (P.quotientSystem.diagram.obj (P.chain.obj n)).1.left :=
+  B.inclusion.preimageIso (show B.inclusion.obj ((P.diagram.obj n).1.left) ≅
+    B.inclusion.obj ((P.quotientSystem.diagram.obj (P.chain.obj n)).1.left) from P.stageIso n)
 
 /-- The image of `chainStageBaseIso` in schemes is `stageIso`. -/
 theorem chainStageBaseIso_map (n : ℕ) :
@@ -314,11 +314,11 @@ theorem chainStageBaseIso_map (n : ℕ) :
 /-- `chainStageBaseIso` commutes with the structure morphisms to the base. -/
 theorem chainStageBaseIso_w (n : ℕ) :
     (P.chainStageBaseIso n).hom ≫
-        Over.hom ((P.quotientSystem.diagram.obj (P.chain.obj n)).obj) =
-      Over.hom ((P.diagram.obj n).obj) := by
+        Over.hom ((P.quotientSystem.diagram.obj (P.chain.obj n)).1) =
+      Over.hom ((P.diagram.obj n).1) := by
   apply B.inclusion.map_injective
   rw [Functor.map_comp, P.chainStageBaseIso_map]
-  change (P.stageIso n).hom ≫
+  show (P.stageIso n).hom ≫
     P.weakOver ⟨P.ideal n, P.isWeakIdealOfDefinition_ker n⟩ = P.stageOver n
   rw [P.weakOver_stage n, stageSpecOver, Iso.hom_inv_id_assoc]
 

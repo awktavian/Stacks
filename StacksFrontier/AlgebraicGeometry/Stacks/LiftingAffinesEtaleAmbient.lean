@@ -108,7 +108,7 @@ theorem isEtale_algebraicSpaceStackFunctor_map_iff {X Y : AlgebraicSpaces B S hS
       Space.IsEtale B S hS (representingMap B S hS (fibredCategory B S hS X.obj)
         (fibredCategory B S hS Y.obj) X.obj Y.obj
         (StacksRepresentableCFG.EquivalenceOver.refl _)
-        (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS f.hom).val) :=
+        (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS f.hom).1) :=
     isRelativelyEtale_iff_isEtale_representingMap B S hS
       ((algebraicSpaceStackFunctor.{u, w} B S hS).map f).hom hrep X.obj Y.obj X.property
       Y.property (StacksRepresentableCFG.EquivalenceOver.refl _)

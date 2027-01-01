@@ -149,7 +149,7 @@ theorem isFiniteLocallyFreeOfRank_comap_fiberι (t : T) (d : ℕ)
   have hdim : topologicalKrullDim (fT.fiber t) ≤ 1 :=
     (Stacks.AbelMap.topologicalKrullDim_eq_one_of_isPullback f _ fZ hZ).le
   set Lt := (Scheme.Modules.pullback (fT.fiberι t)).obj L
-  have : SheafOfModules.IsInvertible (fT.fiber t).presheaf (fT.fiber t).ringCatSheaf.property Lt :=
+  have : SheafOfModules.IsInvertible (fT.fiber t).presheaf (fT.fiber t).ringCatSheaf.2 Lt :=
     inferInstanceAs (SheafOfModules.IsInvertible (fT.fiber t).sheaf.obj
       (fT.fiber t).ringCatSheaf.property Lt)
   set D := (zeroScheme XT L s).comap (fT.fiberι t)
@@ -161,7 +161,7 @@ theorem isFiniteLocallyFreeOfRank_comap_fiberι (t : T) (d : ℕ)
       (isZero_cohomologyOverField_of_two_le' K fZ hdim _),
       finrank_cohomologyOverField_unit_zero_eq_one fZ,
       ← genus_eq_finrank_cohomologyOverField_unit_one' K fZ, genus_baseChange k K _ fZ f hZ]
-    change (Module.finrank (T.residueField t) (fibreCohomology fT L t 0) : ℤ) -
+    show (Module.finrank (T.residueField t) (fibreCohomology fT L t 0) : ℤ) -
       Module.finrank (T.residueField t) (fibreCohomology fT L t 1) - _ = _
     rw [hχ]
     ring

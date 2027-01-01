@@ -1,6 +1,7 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.RationalSingularities.LocalBirationalExtensions
+public import
+  StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.RationalSingularities.LocalBirationalExtensions
 public import StacksFrontier.AlgebraicGeometry.Pullback.StalkFromSpecStalk
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.Stability
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.GenericPoint
@@ -117,12 +118,12 @@ theorem isNormal_and_isModification_of_isPullback_fromSpecStalk
       exact ((genericPoint_spec Y).specializes (Set.mem_univ w)).map q.continuous
     · have hmem : x' ∈ g ⁻¹ᵁ U := hx'
       let e := (g ∣_ U).homeomorph
-      have h1 : ((g ∣_ U) ⟨ξ, hξU⟩).val = genericPoint X :=
+      have h1 : ((g ∣_ U) ⟨ξ, hξU⟩).1 = genericPoint X :=
         (morphismRestrict_base_coe g U _).trans hgξ
-      have h2 : ((g ∣_ U) ⟨x', hmem⟩).val = g x' := morphismRestrict_base_coe g U _
+      have h2 : ((g ∣_ U) ⟨x', hmem⟩).1 = g x' := morphismRestrict_base_coe g U _
       have hs : e ⟨ξ, hξU⟩ ⤳ e ⟨x', hmem⟩ := by
         refine (subtype_specializes_iff _ _).mpr ?_
-        change ((g ∣_ U) ⟨ξ, hξU⟩).val ⤳ ((g ∣_ U) ⟨x', hmem⟩).val
+        change ((g ∣_ U) ⟨ξ, hξU⟩).1 ⤳ ((g ∣_ U) ⟨x', hmem⟩).1
         rw [h1, h2]
         exact (genericPoint_spec X).specializes (Set.mem_univ _)
       exact (subtype_specializes_iff _ _).mp (e.isInducing.specializes_iff.mp hs)

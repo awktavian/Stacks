@@ -80,7 +80,7 @@ theorem relativeInvertibleDegreeHomAt_classOfZero {T : Over (Spec (.of k))}
     (x : (functorZero f hdim σ hσ ⋙ forget GrpCat).obj (op T)) (t : T.left) :
     relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
       (classOfZero f hdim σ hσ x) = 0 := by
-  have h := (mem_groupZero_iff f hdim σ hσ T _).1 (Multiplicative.toAdd x).property t
+  have h := (mem_groupZero_iff f hdim σ hσ T _).1 (Multiplicative.toAdd x).2 t
   rwa [degree_apply] at h
 
 omit [SmoothOfRelativeDimension 1 f] in
@@ -134,7 +134,7 @@ theorem exists_translate_mem_cohomologySubfunctorZero (θ : Stacks.Picard.ofSche
       (topologicalKrullDim_bc_fieldExtensionPoint_le f hdimX K)
         (classOfZero f hdim σ hσ x) = 0 := by
     have hpt : Nonempty (fieldExtensionPoint k K).left := by
-      change Nonempty (PrimeSpectrum K); infer_instance
+      show Nonempty (PrimeSpectrum K); infer_instance
     obtain ⟨pt⟩ := hpt
     rw [← relativeInvertibleDegreeHomAt_spec (bcProj f (fieldExtensionPoint k K))
       (topologicalKrullDim_bc_fieldExtensionPoint_le f hdimX K)

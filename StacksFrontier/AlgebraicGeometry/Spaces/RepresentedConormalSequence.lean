@@ -41,9 +41,6 @@ which transports short exactness.
 * [Stacks Project, Tag 06CC](https://stacks.math.columbia.edu/tag/06CC)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -68,24 +65,30 @@ instance preservesFiniteLimits_zariskiModel (T : BigFppfOver B S hS) :
     (@comp_preservesFiniteLimits _ _ _ _ _ _ _ _ ‹_› inferInstance) inferInstance
 
 /-- The Zariski model of modules on a representable algebraic space preserves finite colimits. -/
-theorem preservesFiniteColimits_zariskiModel (T : BigFppfOver B S hS) :
+instance preservesFiniteColimits_zariskiModel (T : BigFppfOver B S hS) :
     PreservesFiniteColimits (zariskiModel B S hS T) :=
   haveI := (zariskiModelAdjunction B S hS T).leftAdjoint_preservesColimits.{0, 0}
   PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} _
 
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_zariskiModel
+/-- The Zariski model of modules on a representable algebraic space preserves zero morphisms. -/
+instance preservesZeroMorphisms_zariskiModel (T : BigFppfOver B S hS) :
+    (zariskiModel B S hS T).PreservesZeroMorphisms :=
+  haveI := (zariskiModelAdjunction B S hS T).isLeftAdjoint
+  Functor.preservesZeroMorphisms_of_isLeftAdjoint _
 
 section Sequence
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
 
 variable {T₀ T₁ T₂ : BigFppfOver B S hS} (g₀ : T₀ ⟶ T₁) (g₁ : T₁ ⟶ T₂)
   (W : ClosedSubspaces B S hS (yoneda.obj T₀)) (Z : ClosedSubspaces B S hS (yoneda.obj T₁))
   (Y : ClosedSubspaces B S hS (yoneda.obj T₂))
-  (f₀ : (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
-  (f₁ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
+  (f₀ : (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+  (f₁ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
   (sq₀ : subspaceInclusion B S hS
       ⟨yoneda.obj T₀, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T₀⟩ W ≫
         representedSpaceMap B S hS g₀ =
@@ -96,14 +99,12 @@ variable {T₀ T₁ T₂ : BigFppfOver B S hS} (g₀ : T₀ ⟶ T₁) (g₁ : T�
         representedSpaceMap B S hS g₁ =
       f₁ ≫ subspaceInclusion B S hS
         ⟨yoneda.obj T₂, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T₂⟩ Y)
-  (f₀' : (BigFppfOver.toScheme B S hS).obj
-      (W.property.2.rep.pullback (idEtaleChart B S hS T₀).obj.hom) ⟶
-    (BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback (idEtaleChart B S hS T₁).obj.hom))
+  (f₀' : (BigFppfOver.toScheme B S hS).obj (W.2.2.rep.pullback (idEtaleChart B S hS T₀).1.hom) ⟶
+    (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback (idEtaleChart B S hS T₁).1.hom))
   (comm₀ : zariskiClosedImmersion B S hS T₀ W ≫ idChartSchemeHom B S hS g₀ =
     f₀' ≫ zariskiClosedImmersion B S hS T₁ Z)
-  (f₁' : (BigFppfOver.toScheme B S hS).obj
-      (Z.property.2.rep.pullback (idEtaleChart B S hS T₁).obj.hom) ⟶
-    (BigFppfOver.toScheme B S hS).obj (Y.property.2.rep.pullback (idEtaleChart B S hS T₂).obj.hom))
+  (f₁' : (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback (idEtaleChart B S hS T₁).1.hom) ⟶
+    (BigFppfOver.toScheme B S hS).obj (Y.2.2.rep.pullback (idEtaleChart B S hS T₂).1.hom))
   (comm₁ : zariskiClosedImmersion B S hS T₁ Z ≫ idChartSchemeHom B S hS g₁ =
     f₁' ≫ zariskiClosedImmersion B S hS T₂ Y)
 

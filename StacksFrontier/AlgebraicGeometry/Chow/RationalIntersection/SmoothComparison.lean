@@ -221,7 +221,8 @@ theorem canonicalRationalIntersectionProduct_rationalChowCap {W : Scheme.{u}}
           (rationalFundamentalClass (fieldChowSituation k) sW)) y =
       rationalChowCap (fieldChowSituation k) (fieldGysinSystem k) sW p c y := by
   rw [rationalFundamentalClass_eq_of_relativeDimension k sW hN]
-  induction c using TensorProduct.inductionOn with
+  induction c using TensorProduct.induction_on with
+  | zero => simp only [map_zero, LinearMap.zero_apply]
   | add c c' hc hc' => simp only [map_add, LinearMap.add_apply, hc, hc']
   | tmul r c =>
     rw [rationalChowCap_of_tmul, mul_one, chowCohomologyCap_fundamentalChowClass]
@@ -274,7 +275,7 @@ local notation "CHQ(" s ")" =>
 over `k` is nonempty: the parts are disjoint and open, hence a locally finite family. -/
 def nonemptyDimParts [CompactSpace X] : Finset ℕ :=
   Set.Finite.toFinset (s := {d | (dimPart sX d : Set X).Nonempty})
-    (Stacks.Topology.locallyFinite_of_disjoint_open_cover _ (fun d ↦ (dimPart sX d).is_open')
+    (Stacks.Topology.locallyFinite_of_disjoint_open_cover _ (fun d ↦ (dimPart sX d).2)
       (isClopenDecomposition_dimPart sX).exists_mem fun _ _ hij ↦
         TopologicalSpace.Opens.coe_disjoint.2
           ((isClopenDecomposition_dimPart sX).disjoint _ _ hij)).finite_nonempty_of_compact
@@ -299,7 +300,7 @@ theorem sum_properChowPushforward_chowGroupRestrict_dimPart [CompactSpace X] (m 
     ⟨fun i j hij ↦ by
       simpa only [Scheme.Opens.opensRange_ι] using
         (isClopenDecomposition_dimPart sX).disjoint i.down j.down
-          fun h ↦ hij (ULift.ext h), by
+          fun h ↦ hij (ULift.ext _ _ h), by
       simp only [Scheme.Opens.opensRange_ι]
       exact (ULift.down_surjective.iSup_comp (dimPart sX)).trans
         (isClopenDecomposition_dimPart sX).iSup_eq_top⟩ m _ fun i ↦ ?_
@@ -314,7 +315,7 @@ theorem sum_properChowPushforward_chowGroupRestrict_dimPart [CompactSpace X] (m 
         ((isClopenDecomposition_dimPart sX).disjoint d i.down hd) _ _ _
     · exact fun h ↦ (h hi).elim
   · have : IsEmpty (dimPart sX i.down).toScheme :=
-      ⟨fun y ↦ hi ((mem_nonemptyDimParts k sX).2 ⟨y.val, y.property⟩)⟩
+      ⟨fun y ↦ hi ((mem_nonemptyDimParts k sX).2 ⟨y.1, y.2⟩)⟩
     have := subsingleton_chowGroup_of_isEmpty (fieldChowSituation k) (partBase sX i.down) m
     exact Subsingleton.elim _ _
 

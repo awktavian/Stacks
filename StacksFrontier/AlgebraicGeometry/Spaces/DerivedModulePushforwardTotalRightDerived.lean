@@ -20,10 +20,6 @@ morphism of small étale ringed topoi); the two functors are equal.
   agree.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory
@@ -40,6 +36,8 @@ theorem CategoryTheory.Functor.totalRightDerived_eq_of_eq {C D H : Type*} [Categ
   rfl
 
 namespace AlgebraicGeometry.Space
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 

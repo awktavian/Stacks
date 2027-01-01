@@ -120,10 +120,6 @@ exceeds the elaboration budget.  Each piece below is elaborated on its own and i
 * [Stacks Project, Tag 0FP1](https://stacks.math.columbia.edu/tag/0FP1)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -267,11 +263,11 @@ attribute [local instance] HasDerivedCategory.standard
 
 -- `structureSheafRing` is `@[instance_reducible]`, so it unfolds at `implicit`
 -- transparency already, but its reduct stops at an explicit-constructor projection while
--- `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`; the Mathlib
--- definitions `sheafCompose` and `SheafedSpace.sheaf` are the gap between them.  Mathlib marks
--- both `@[implicit_reducible]` itself, so they are not listed.
-attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward
+-- `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`; these two Mathlib
+-- definitions are the gap between them.
+attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
@@ -907,8 +903,9 @@ namespace Stacks.Cohomology.ClosedEmbeddingProjectionFormulaComplexes
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward
+attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 

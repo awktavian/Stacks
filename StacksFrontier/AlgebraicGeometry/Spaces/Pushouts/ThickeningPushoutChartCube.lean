@@ -45,8 +45,7 @@ include hi hf in
 theorem rep_inl : yoneda.relativelyRepresentable (pushout.inl i f).hom :=
   relativelyRepresentable_of_isAffineHom B S hS _ (isAffineHom_pushout_inl i f hi hf)
 
-omit [HasPushout i f] in
-include hf in
+include hi hf in
 /-- The affine morphism `f : X ⟶ Y` is representable by schemes. -/
 theorem rep_f : yoneda.relativelyRepresentable f.hom :=
   relativelyRepresentable_of_isAffineHom B S hS _ hf
@@ -90,7 +89,7 @@ theorem isPullback_common :
 
 /-! ### The chart diagrams of the cube -/
 
-variable (d : ChartDiagram B S hS V'.obj (pushout i f).obj g.hom)
+variable (d : ChartDiagram B S hS V'.1 (pushout i f).1 g.hom)
 
 /-- The chart diagram `W_V ⟶ W'_Y` over `V ⟶ Y`. -/
 abbrev cubeTargetDiagram :=
@@ -143,24 +142,24 @@ theorem cube_pushC_raw (hW : IsAffine (chartScheme d.U)) (hWy : IsAffine (chartS
 
 /-! ### The ring maps of the cube -/
 
-variable (W : SmallEtale B S hS V'.obj)
+variable (W : SmallEtale B S hS V'.1)
 
 /-- The restriction from `W_V` to `W_U`. -/
 abbrev cubeED := cubeTargetRestrict (commonToTarget i f g) (targetRestriction i f g)
-  (rep_commonToTarget i f g hf) (rep_targetRestriction i f g hi hf)
+  (rep_commonToTarget i f g hi hf) (rep_targetRestriction i f g hi hf)
   (rep_commonTargetComp i f g hi hf) W
 
 /-- The restriction from `W_{U'}` to `W_U`. -/
 abbrev cubeEC' := cubeAmbientRestrict (commonToTarget i f g) (targetRestriction i f g)
   (commonToAmbient i f g) (ambientRestriction i f g) (commonToAmbient_comp_eq i f g)
-  (rep_commonToAmbient i f g hi) (rep_ambientRestriction i f g hi hf)
+  (rep_commonToAmbient i f g hi hf) (rep_ambientRestriction i f g hi hf)
   (rep_commonTargetComp i f g hi hf) (rep_commonAmbientComp i f g hi hf) W
 
-variable (Wy : SmallEtale B S hS (pushout i f).obj)
+variable (Wy : SmallEtale B S hS (pushout i f).1)
 
 /-- The restriction from `W'_Y` to `W'_X`. -/
 abbrev cubeTB := cubeAmbientRestrict i (pushout.inl i f) f (pushout.inr i f)
-  pushout.condition.symm (rep_f f hf) (rep_inr i f hi hf) (rep_i_inl i f hi hf)
+  pushout.condition.symm (rep_f i f hi hf) (rep_inr i f hi hf) (rep_i_inl i f hi hf)
   (rep_f_inr i f hi hf) Wy
 
 /-- The restriction from `W'_{X'}` to `W'_X`. -/
@@ -199,49 +198,49 @@ abbrev cubeIDiagram :=
 /-- The chart `W'_X ⟶ W'_Y` over `f`. -/
 abbrev cubeFDiagram :=
   ambientDiagram i (pushout.inl i f) f (pushout.inr i f) pushout.condition.symm
-    (rep_f f hf) (rep_inr i f hi hf) (rep_i_inl i f hi hf) (rep_f_inr i f hi hf) Wy
+    (rep_f i f hi hf) (rep_inr i f hi hf) (rep_i_inl i f hi hf) (rep_f_inr i f hi hf) Wy
 
 /-- The chart `W'_X` is the base change of `W'_{X'}` along `i`. -/
 theorem cube_isPullback_i :
-    IsPullback (yoneda.map (cubeIDiagram i f hi hf Wy).g) ((rep_i_inl i f hi hf).fst Wy.obj.hom)
-      ((rep_inl i f hi hf).fst Wy.obj.hom) i.hom := by
+    IsPullback (yoneda.map (cubeIDiagram i f hi hf Wy).g) ((rep_i_inl i f hi hf).fst Wy.1.hom)
+      ((rep_inl i f hi hf).fst Wy.1.hom) i.hom := by
   have e : yoneda.map (cubeIDiagram i f hi hf Wy).g ≫
-      yoneda.map ((rep_inl i f hi hf).snd Wy.obj.hom) =
-      yoneda.map ((rep_i_inl i f hi hf).snd Wy.obj.hom) :=
+      yoneda.map ((rep_inl i f hi hf).snd Wy.1.hom) =
+      yoneda.map ((rep_i_inl i f hi hf).snd Wy.1.hom) :=
     (yoneda.map_comp _ _).symm.trans (congrArg (fun k => yoneda.map k)
       (targetDiagram_g_comp _ _ _ _ _ Wy))
-  have hbig := ((rep_i_inl i f hi hf).isPullback Wy.obj.hom).flip
+  have hbig := ((rep_i_inl i f hi hf).isPullback Wy.1.hom).flip
   rw [← e] at hbig
   exact IsPullback.of_right hbig (cubeIDiagram i f hi hf Wy).comm.symm
-    ((rep_inl i f hi hf).isPullback Wy.obj.hom).flip
+    ((rep_inl i f hi hf).isPullback Wy.1.hom).flip
 
 /-- The chart `W'_X` is the base change of `W'_Y` along `f`. -/
 theorem cube_isPullback_f :
-    IsPullback (yoneda.map (cubeFDiagram i f hi hf Wy).g) ((rep_i_inl i f hi hf).fst Wy.obj.hom)
-      ((rep_inr i f hi hf).fst Wy.obj.hom) f.hom := by
+    IsPullback (yoneda.map (cubeFDiagram i f hi hf Wy).g) ((rep_i_inl i f hi hf).fst Wy.1.hom)
+      ((rep_inr i f hi hf).fst Wy.1.hom) f.hom := by
   have e : yoneda.map (cubeFDiagram i f hi hf Wy).g ≫
-      yoneda.map ((rep_inr i f hi hf).snd Wy.obj.hom) =
-      yoneda.map ((rep_i_inl i f hi hf).snd Wy.obj.hom) :=
+      yoneda.map ((rep_inr i f hi hf).snd Wy.1.hom) =
+      yoneda.map ((rep_i_inl i f hi hf).snd Wy.1.hom) :=
     (yoneda.map_comp _ _).symm.trans (congrArg (fun k => yoneda.map k)
       (ambientDiagram_g_comp _ _ _ _ _ _ _ _ _ Wy))
   have e' : (i ≫ pushout.inl i f).hom = f.hom ≫ (pushout.inr i f).hom :=
     congrArg (fun k : X ⟶ pushout i f => k.hom) (pushout.condition (f := i) (g := f))
-  have hbig₀ := ((rep_i_inl i f hi hf).isPullback Wy.obj.hom).flip
+  have hbig₀ := ((rep_i_inl i f hi hf).isPullback Wy.1.hom).flip
   rw [← e] at hbig₀
   have hbig : IsPullback (yoneda.map (cubeFDiagram i f hi hf Wy).g ≫
-      yoneda.map ((rep_inr i f hi hf).snd Wy.obj.hom)) ((rep_i_inl i f hi hf).fst Wy.obj.hom)
-      Wy.obj.hom (f.hom ≫ (pushout.inr i f).hom) :=
+      yoneda.map ((rep_inr i f hi hf).snd Wy.1.hom)) ((rep_i_inl i f hi hf).fst Wy.1.hom)
+      Wy.1.hom (f.hom ≫ (pushout.inr i f).hom) :=
     IsPullback.of_iso hbig₀ (Iso.refl _) (Iso.refl _) (Iso.refl _) (Iso.refl _)
       ((Category.comp_id _).trans (Category.id_comp _).symm)
       ((Category.comp_id _).trans (Category.id_comp _).symm)
       ((Category.comp_id _).trans (Category.id_comp _).symm)
       ((Category.comp_id _).trans (e'.trans (Category.id_comp _).symm))
   exact IsPullback.of_right hbig (cubeFDiagram i f hi hf Wy).comm.symm
-    ((rep_inr i f hi hf).isPullback Wy.obj.hom).flip
+    ((rep_inr i f hi hf).isPullback Wy.1.hom).flip
 
 /-- The two routes `W'_X ⟶ W'` through `W'_{X'}` and through `W'_Y` agree. -/
-theorem cube_hw₀ : (cubeIDiagram i f hi hf Wy).g ≫ (rep_inl i f hi hf).snd Wy.obj.hom =
-    (cubeFDiagram i f hi hf Wy).g ≫ (rep_inr i f hi hf).snd Wy.obj.hom :=
+theorem cube_hw₀ : (cubeIDiagram i f hi hf Wy).g ≫ (rep_inl i f hi hf).snd Wy.1.hom =
+    (cubeFDiagram i f hi hf Wy).g ≫ (rep_inr i f hi hf).snd Wy.1.hom :=
   (targetDiagram_g_comp _ _ _ _ _ Wy).trans (ambientDiagram_g_comp _ _ _ _ _ _ _ _ _ Wy).symm
 
 /-! ### The two side faces over `Γ(W_U)` -/
@@ -251,7 +250,7 @@ section Sides
 /-- The two routes `W_U ⟶ W'_Y`. -/
 theorem cube_sideD_g :
     (targetDiagram (commonToTarget i f g) (targetRestriction i f g)
-        (rep_commonToTarget i f g hf) (rep_targetRestriction i f g hi hf)
+        (rep_commonToTarget i f g hi hf) (rep_targetRestriction i f g hi hf)
         (rep_commonTargetComp i f g hi hf) d.U).g ≫ (cubeTargetDiagram i f g hi hf d).g =
       (cubeCommonDiagram i f g hi hf d).g ≫ (cubeFDiagram i f hi hf d.V).g := by
   refine (rep_inr i f hi hf).hom_ext ?_ ?_
@@ -261,7 +260,7 @@ theorem cube_sideD_g :
     have l1 := cartesianChartDiagram_g_fst B S hS (isPullback_target i f g)
       (rep_targetRestriction i f g hi hf) (rep_inr i f hi hf) d
     have l2 := (targetDiagram (commonToTarget i f g) (targetRestriction i f g)
-        (rep_commonToTarget i f g hf) (rep_targetRestriction i f g hi hf)
+        (rep_commonToTarget i f g hi hf) (rep_targetRestriction i f g hi hf)
         (rep_commonTargetComp i f g hi hf) d.U).comm
     have r1 := cartesianChartDiagram_g_fst B S hS (isPullback_common i f g)
       (rep_commonTargetComp i f g hi hf) (rep_i_inl i f hi hf) d
@@ -279,10 +278,10 @@ theorem cube_sideD_g :
     have r1 := cartesianChartDiagram_g_snd B S hS (isPullback_common i f g)
       (rep_commonTargetComp i f g hi hf) (rep_i_inl i f hi hf) d
     have l2 := targetDiagram_g_comp (commonToTarget i f g) (targetRestriction i f g)
-        (rep_commonToTarget i f g hf) (rep_targetRestriction i f g hi hf)
+        (rep_commonToTarget i f g hi hf) (rep_targetRestriction i f g hi hf)
         (rep_commonTargetComp i f g hi hf) d.U
     have r2 := ambientDiagram_g_comp i (pushout.inl i f) f (pushout.inr i f)
-      pushout.condition.symm (rep_f f hf) (rep_inr i f hi hf) (rep_i_inl i f hi hf)
+      pushout.condition.symm (rep_f i f hi hf) (rep_inr i f hi hf) (rep_i_inl i f hi hf)
       (rep_f_inr i f hi hf) d.V
     exact ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) l1).trans
       ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ d.g) l2)))).trans
@@ -292,7 +291,7 @@ theorem cube_sideD_g :
 theorem cube_sideC'_g :
     (ambientDiagram (commonToTarget i f g) (targetRestriction i f g)
         (commonToAmbient i f g) (ambientRestriction i f g) (commonToAmbient_comp_eq i f g)
-        (rep_commonToAmbient i f g hi) (rep_ambientRestriction i f g hi hf)
+        (rep_commonToAmbient i f g hi hf) (rep_ambientRestriction i f g hi hf)
         (rep_commonTargetComp i f g hi hf) (rep_commonAmbientComp i f g hi hf) d.U).g ≫
         (cubeAmbientDiagram i f g hi hf d).g =
       (cubeCommonDiagram i f g hi hf d).g ≫ (cubeIDiagram i f hi hf d.V).g := by
@@ -304,7 +303,7 @@ theorem cube_sideC'_g :
       (rep_ambientRestriction i f g hi hf) (rep_inl i f hi hf) d
     have l2 := (ambientDiagram (commonToTarget i f g) (targetRestriction i f g)
         (commonToAmbient i f g) (ambientRestriction i f g) (commonToAmbient_comp_eq i f g)
-        (rep_commonToAmbient i f g hi) (rep_ambientRestriction i f g hi hf)
+        (rep_commonToAmbient i f g hi hf) (rep_ambientRestriction i f g hi hf)
         (rep_commonTargetComp i f g hi hf) (rep_commonAmbientComp i f g hi hf) d.U).comm
     have r1 := cartesianChartDiagram_g_fst B S hS (isPullback_common i f g)
       (rep_commonTargetComp i f g hi hf) (rep_i_inl i f hi hf) d
@@ -323,7 +322,7 @@ theorem cube_sideC'_g :
       (rep_commonTargetComp i f g hi hf) (rep_i_inl i f hi hf) d
     have l2 := ambientDiagram_g_comp (commonToTarget i f g) (targetRestriction i f g)
         (commonToAmbient i f g) (ambientRestriction i f g) (commonToAmbient_comp_eq i f g)
-        (rep_commonToAmbient i f g hi) (rep_ambientRestriction i f g hi hf)
+        (rep_commonToAmbient i f g hi hf) (rep_ambientRestriction i f g hi hf)
         (rep_commonTargetComp i f g hi hf) (rep_commonAmbientComp i f g hi hf) d.U
     have r2 := targetDiagram_g_comp i (pushout.inl i f) hi.isClosedImmersion.rep
       (rep_inl i f hi hf) (rep_i_inl i f hi hf) d.V
@@ -337,8 +336,8 @@ theorem cube_sideD :
         (chartDiagramRestrict B S hS _ (cubeTargetDiagram i f g hi hf d)) =
       (chartDiagramRestrict B S hS _ (cubeCommonDiagram i f g hi hf d)).comp
         (cubeTB i f hi hf d.V) := by
-  change ((BigFppfOver.toScheme B S hS).map (targetDiagram (commonToTarget i f g)
-        (targetRestriction i f g) (rep_commonToTarget i f g hf)
+  show ((BigFppfOver.toScheme B S hS).map (targetDiagram (commonToTarget i f g)
+        (targetRestriction i f g) (rep_commonToTarget i f g hi hf)
         (rep_targetRestriction i f g hi hf) (rep_commonTargetComp i f g hi hf)
         d.U).g).appTop.hom.comp
       ((BigFppfOver.toScheme B S hS).map (cubeTargetDiagram i f g hi hf d).g).appTop.hom =
@@ -354,10 +353,10 @@ theorem cube_sideC' :
         (chartDiagramRestrict B S hS _ (cubeAmbientDiagram i f g hi hf d)) =
       (chartDiagramRestrict B S hS _ (cubeCommonDiagram i f g hi hf d)).comp
         (cubeTA' i f hi hf d.V) := by
-  change ((BigFppfOver.toScheme B S hS).map (ambientDiagram (commonToTarget i f g)
+  show ((BigFppfOver.toScheme B S hS).map (ambientDiagram (commonToTarget i f g)
         (targetRestriction i f g) (commonToAmbient i f g) (ambientRestriction i f g)
         (commonToAmbient_comp_eq i f g)
-        (rep_commonToAmbient i f g hi) (rep_ambientRestriction i f g hi hf)
+        (rep_commonToAmbient i f g hi hf) (rep_ambientRestriction i f g hi hf)
         (rep_commonTargetComp i f g hi hf) (rep_commonAmbientComp i f g hi hf)
         d.U).g).appTop.hom.comp
       ((BigFppfOver.toScheme B S hS).map (cubeAmbientDiagram i f g hi hf d).g).appTop.hom =
@@ -376,15 +375,15 @@ theorem cube_surj (hWy : IsAffine (chartScheme d.V)) :
     Function.Surjective (cubeTA' i f hi hf d.V) := by
   have hci : AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map (cubeIDiagram i f hi hf d.V).g) :=
-    hi.isClosedImmersion.property ((rep_inl i f hi hf).fst d.V.obj.hom)
-      ((rep_i_inl i f hi hf).fst d.V.obj.hom) (cubeIDiagram i f hi hf d.V).g
+    hi.isClosedImmersion.property ((rep_inl i f hi hf).fst d.V.1.hom)
+      ((rep_i_inl i f hi hf).fst d.V.1.hom) (cubeIDiagram i f hi hf d.V).g
       (cube_isPullback_i i f hi hf d.V).flip
   have haff : IsAffine (chartScheme ((smallBaseChange B S hS (pushout.inl i f)
       (rep_inl i f hi hf)).obj d.V)) :=
     isAffine_smallBaseChange_obj B S hS _ _ (isAffineHom_pushout_inl i f hi hf) d.V hWy
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS X'.obj).obj (cubeIDiagram i f hi hf d.V).V)) := haff
-  change Function.Surjective
+  show Function.Surjective
     ((BigFppfOver.toScheme B S hS).map (cubeIDiagram i f hi hf d.V).g).appTop.hom
   exact Scheme.Hom.app_surjective _ ⊤ (isAffineOpen_top _)
 
@@ -405,10 +404,10 @@ theorem isMilnorCube_chart (hW : IsAffine (chartScheme d.U)) (hWy : IsAffine (ch
         (rep_ambientRestriction i f g hi hf) d.U)
       (cubeED i f g hi hf d.U) (cubeEC' i f g hi hf d.U) where
   base := by
-    have hb := pushout_isPullback_appTop B S hS i f hi hf d.V.obj.hom
-      ((isEtale_iff_presheaf_of_yoneda B S hS d.V.obj.hom).2 d.V.property)
-      ((rep_inl i f hi hf).isPullback d.V.obj.hom).flip
-      ((rep_inr i f hi hf).isPullback d.V.obj.hom).flip
+    have hb := pushout_isPullback_appTop B S hS i f hi hf d.V.1.hom
+      ((isEtale_iff_presheaf_of_yoneda B S hS d.V.1.hom).2 d.V.property)
+      ((rep_inl i f hi hf).isPullback d.V.1.hom).flip
+      ((rep_inr i f hi hf).isPullback d.V.1.hom).flip
       (cube_isPullback_i i f hi hf d.V) (cube_isPullback_f i f hi hf d.V)
       (cube_hw₀ i f hi hf d.V)
     exact hb

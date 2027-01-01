@@ -336,10 +336,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Precomposing a morphism of modules into the direct image precomposes the linear map of
 sections it corresponds to.  This is definitional: the correspondence is composition with the
 counit. -/
-theorem modulePushforwardHomFMap_precomp (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
-    (G G' : Modules.{u, u} B S hS Y.obj Y.property) (a : G' ⟶ G)
+theorem modulePushforwardHomFMap_precomp (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+    (G G' : Modules.{u, u} B S hS Y.1 Y.2) (a : G' ⟶ G)
     (c : G ⟶ (modulePushforward B S hS f).obj F)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G'.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G'.val.obj (op d.V)) :
     (modulePushforwardHomFMap B S hS f F G' (a ≫ c)).app d s =
       (modulePushforwardHomFMap B S hS f F G c).app d (a.val.app (op d.V) s) := rfl
 
@@ -347,10 +347,10 @@ theorem modulePushforwardHomFMap_precomp (f : X ⟶ Y) (F : Modules.{u, u} B S h
 of modules postcomposes the linear map of sections it corresponds to.  This is naturality of the
 counit, `AlgebraicGeometry.Space.modulePushforwardCounitApp_map`. -/
 theorem modulePushforwardHomFMap_comp_map (f : X ⟶ Y)
-    {F F' : Modules.{u, u} B S hS X.obj X.property} (a : F ⟶ F')
-    (G : Modules.{u, u} B S hS Y.obj Y.property)
+    {F F' : Modules.{u, u} B S hS X.1 X.2} (a : F ⟶ F')
+    (G : Modules.{u, u} B S hS Y.1 Y.2)
     (c : G ⟶ (modulePushforward B S hS f).obj F)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op d.V)) :
     (modulePushforwardHomFMap B S hS f F' G
           (c ≫ (modulePushforward B S hS f).map a)).app d s =
       a.val.app (op d.U) ((modulePushforwardHomFMap B S hS f F G c).app d s) :=
@@ -359,17 +359,17 @@ theorem modulePushforwardHomFMap_comp_map (f : X ⟶ Y)
 /-- The two directions of the module chart correspondence are mutually inverse, in the direction
 that recovers a linear map of sections from its morphism of modules. -/
 theorem modulePushforwardHomFMap_moduleFMapHom (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
     (ξ : ModuleFMap B S hS f F G) :
     modulePushforwardHomFMap B S hS f F G (moduleFMapHom B S hS f F G ξ) = ξ :=
   (modulePushforwardHomEquiv B S hS f F G).apply_symm_apply ξ
 
 /-- A linear map of sections is attached to a morphism of modules as soon as the morphism of
 modules gives rise to it componentwise. -/
-private theorem moduleFMapHom_eq_of_app_eq (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
-    (G : Modules.{u, u} B S hS Y.obj Y.property) (ξ : ModuleFMap B S hS f F G)
+private theorem moduleFMapHom_eq_of_app_eq (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+    (G : Modules.{u, u} B S hS Y.1 Y.2) (ξ : ModuleFMap B S hS f F G)
     (c : G ⟶ (modulePushforward B S hS f).obj F)
-    (h : ∀ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op d.V)),
+    (h : ∀ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op d.V)),
       (modulePushforwardHomFMap B S hS f F G c).app d s = ξ.app d s) :
     moduleFMapHom B S hS f F G ξ = c :=
   (modulePushforwardHomEquiv B S hS f F G).symm_apply_eq.mpr
@@ -378,10 +378,10 @@ private theorem moduleFMapHom_eq_of_app_eq (f : X ⟶ Y) (F : Modules.{u, u} B S
 /-- The morphism of modules attached to a linear map of sections precomposed with a morphism of
 modules on the target is that morphism followed by the morphism of modules attached to the
 original. -/
-theorem moduleFMapHom_precomp (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
-    {G G' : Modules.{u, u} B S hS Y.obj Y.property} (a : G' ⟶ G)
+theorem moduleFMapHom_precomp (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+    {G G' : Modules.{u, u} B S hS Y.1 Y.2} (a : G' ⟶ G)
     (ξ : ModuleFMap B S hS f F G) (ξ' : ModuleFMap B S hS f F G')
-    (h : ∀ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G'.val.obj (op d.V)),
+    (h : ∀ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G'.val.obj (op d.V)),
       ξ'.app d s = ξ.app d (a.val.app (op d.V) s)) :
     moduleFMapHom B S hS f F G' ξ' = a ≫ moduleFMapHom B S hS f F G ξ :=
   moduleFMapHom_eq_of_app_eq B S hS f F G' ξ' _ fun d s ↦
@@ -393,10 +393,10 @@ theorem moduleFMapHom_precomp (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.p
 modules on the source is the morphism of modules attached to the original, followed by its direct
 image. -/
 theorem moduleFMapHom_postcomp (f : X ⟶ Y)
-    {F F' : Modules.{u, u} B S hS X.obj X.property} (a : F ⟶ F')
-    (G : Modules.{u, u} B S hS Y.obj Y.property)
+    {F F' : Modules.{u, u} B S hS X.1 X.2} (a : F ⟶ F')
+    (G : Modules.{u, u} B S hS Y.1 Y.2)
     (η : ModuleFMap B S hS f F G) (η' : ModuleFMap B S hS f F' G)
-    (h : ∀ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op d.V)),
+    (h : ∀ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op d.V)),
       η'.app d s = a.val.app (op d.U) (η.app d s)) :
     moduleFMapHom B S hS f F' G η' =
       moduleFMapHom B S hS f F G η ≫ (modulePushforward B S hS f).map a :=
@@ -412,8 +412,8 @@ linear map of sections along `g` from `G` to `H` and one along `f` from `F` to `
 of modules of the first, followed by the direct image along `g` of the morphism of modules of the
 second, followed by the composition comparison of the direct images. -/
 noncomputable def moduleFMapHomComp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
-    (H : Modules.{u, u} B S hS Z.obj Z.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (H : Modules.{u, u} B S hS Z.1 Z.2)
     (ξ : ModuleFMap B S hS g G H) (η : ModuleFMap B S hS f F G) :
     H ⟶ (modulePushforward B S hS (f ≫ g)).obj F :=
   moduleFMapHom B S hS g G H ξ ≫
@@ -445,8 +445,8 @@ what blocks both is recorded in the implementation notes of this file.
 
 The argument order is outer-first, matching `AlgebraicGeometry.Space.FMap.comp`. -/
 noncomputable def ModuleFMap.comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
-    (H : Modules.{u, u} B S hS Z.obj Z.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (H : Modules.{u, u} B S hS Z.1 Z.2)
     (ξ : ModuleFMap B S hS g G H) (η : ModuleFMap B S hS f F G) :
     ModuleFMap B S hS (f ≫ g) F H :=
   modulePushforwardHomFMap B S hS (f ≫ g) F H
@@ -458,8 +458,8 @@ the module chart correspondence is a bijection, so the composite is a characteri
 choice.  This is the module-level counterpart of
 `AlgebraicGeometry.Space.FMap.comp_unique`. -/
 theorem ModuleFMap.comp_unique (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
-    (H : Modules.{u, u} B S hS Z.obj Z.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (H : Modules.{u, u} B S hS Z.1 Z.2)
     (ξ : ModuleFMap B S hS g G H) (η : ModuleFMap B S hS f F G)
     (θ : ModuleFMap B S hS (f ≫ g) F H)
     (h : moduleFMapHom B S hS (f ≫ g) F H θ =
@@ -473,10 +473,10 @@ theorem ModuleFMap.comp_unique (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- Precomposing the outer linear map of sections with a morphism of modules on `Z` precomposes
 the morphism of modules of the composite. -/
 theorem moduleFMapHomComp_precomp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
-    {H H' : Modules.{u, u} B S hS Z.obj Z.property} (b : H' ⟶ H)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    {H H' : Modules.{u, u} B S hS Z.1 Z.2} (b : H' ⟶ H)
     (ξ : ModuleFMap B S hS g G H) (ξ' : ModuleFMap B S hS g G H')
-    (h : ∀ (e : ChartDiagram B S hS Y.obj Z.obj g.hom) (t : H'.val.obj (op e.V)),
+    (h : ∀ (e : ChartDiagram B S hS Y.1 Z.1 g.hom) (t : H'.val.obj (op e.V)),
       ξ'.app e t = ξ.app e (b.val.app (op e.V) t))
     (η : ModuleFMap B S hS f F G) :
     moduleFMapHomComp B S hS f g F G H' ξ' η =
@@ -487,13 +487,13 @@ theorem moduleFMapHomComp_precomp (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- Moving a morphism of modules on `Y` from the source of the outer linear map of sections to
 the target of the inner one does not change the morphism of modules of the composite. -/
 theorem moduleFMapHomComp_middle (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) {G G' : Modules.{u, u} B S hS Y.obj Y.property}
-    (A : G ⟶ G') (H : Modules.{u, u} B S hS Z.obj Z.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) {G G' : Modules.{u, u} B S hS Y.1 Y.2}
+    (A : G ⟶ G') (H : Modules.{u, u} B S hS Z.1 Z.2)
     (ξ : ModuleFMap B S hS g G H) (ξ' : ModuleFMap B S hS g G' H)
-    (hξ : ∀ (e : ChartDiagram B S hS Y.obj Z.obj g.hom) (t : H.val.obj (op e.V)),
+    (hξ : ∀ (e : ChartDiagram B S hS Y.1 Z.1 g.hom) (t : H.val.obj (op e.V)),
       ξ'.app e t = A.val.app (op e.U) (ξ.app e t))
     (η : ModuleFMap B S hS f F G') (η' : ModuleFMap B S hS f F G)
-    (hη : ∀ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op d.V)),
+    (hη : ∀ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op d.V)),
       η'.app d s = η.app d (A.val.app (op d.V) s)) :
     moduleFMapHomComp B S hS f g F G' H ξ' η =
       moduleFMapHomComp B S hS f g F G H ξ η' := by
@@ -506,11 +506,11 @@ theorem moduleFMapHomComp_middle (f : X ⟶ Y) (g : Y ⟶ Z)
 the morphism of modules of the composite with its direct image along `f ≫ g`: this is naturality
 of the composition comparison. -/
 theorem moduleFMapHomComp_postcomp (f : X ⟶ Y) (g : Y ⟶ Z)
-    {F F' : Modules.{u, u} B S hS X.obj X.property} (a : F ⟶ F')
-    (G : Modules.{u, u} B S hS Y.obj Y.property) (H : Modules.{u, u} B S hS Z.obj Z.property)
+    {F F' : Modules.{u, u} B S hS X.1 X.2} (a : F ⟶ F')
+    (G : Modules.{u, u} B S hS Y.1 Y.2) (H : Modules.{u, u} B S hS Z.1 Z.2)
     (ξ : ModuleFMap B S hS g G H)
     (η : ModuleFMap B S hS f F G) (η' : ModuleFMap B S hS f F' G)
-    (h : ∀ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op d.V)),
+    (h : ∀ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op d.V)),
       η'.app d s = a.val.app (op d.U) (η.app d s)) :
     moduleFMapHomComp B S hS f g F' G H ξ η' =
       moduleFMapHomComp B S hS f g F G H ξ η ≫
@@ -525,13 +525,13 @@ theorem moduleFMapHomComp_postcomp (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- **The composite is contravariantly functorial in the target module.**  Precomposing the outer
 linear map of sections with a morphism of modules on `Z` precomposes the composite. -/
 theorem ModuleFMap.comp_app_precomp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
-    {H H' : Modules.{u, u} B S hS Z.obj Z.property} (b : H' ⟶ H)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    {H H' : Modules.{u, u} B S hS Z.1 Z.2} (b : H' ⟶ H)
     (ξ : ModuleFMap B S hS g G H) (ξ' : ModuleFMap B S hS g G H')
-    (h : ∀ (e : ChartDiagram B S hS Y.obj Z.obj g.hom) (t : H'.val.obj (op e.V)),
+    (h : ∀ (e : ChartDiagram B S hS Y.1 Z.1 g.hom) (t : H'.val.obj (op e.V)),
       ξ'.app e t = ξ.app e (b.val.app (op e.V) t))
     (η : ModuleFMap B S hS f F G)
-    (d : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom) (s : H'.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom) (s : H'.val.obj (op d.V)) :
     (ModuleFMap.comp B S hS f g F G H' ξ' η).app d s =
       (ModuleFMap.comp B S hS f g F G H ξ η).app d (b.val.app (op d.V) s) := by
   unfold ModuleFMap.comp
@@ -543,13 +543,13 @@ modules on `Y` from the source of the outer linear map of sections to the target
 leaves the composite unchanged.  This is the step that compares the counit of a composite of
 direct images at two different modules. -/
 theorem ModuleFMap.comp_middle (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.obj X.property) {G G' : Modules.{u, u} B S hS Y.obj Y.property}
-    (A : G ⟶ G') (H : Modules.{u, u} B S hS Z.obj Z.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) {G G' : Modules.{u, u} B S hS Y.1 Y.2}
+    (A : G ⟶ G') (H : Modules.{u, u} B S hS Z.1 Z.2)
     (ξ : ModuleFMap B S hS g G H) (ξ' : ModuleFMap B S hS g G' H)
-    (hξ : ∀ (e : ChartDiagram B S hS Y.obj Z.obj g.hom) (t : H.val.obj (op e.V)),
+    (hξ : ∀ (e : ChartDiagram B S hS Y.1 Z.1 g.hom) (t : H.val.obj (op e.V)),
       ξ'.app e t = A.val.app (op e.U) (ξ.app e t))
     (η : ModuleFMap B S hS f F G') (η' : ModuleFMap B S hS f F G)
-    (hη : ∀ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op d.V)),
+    (hη : ∀ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op d.V)),
       η'.app d s = η.app d (A.val.app (op d.V) s)) :
     ModuleFMap.comp B S hS f g F G' H ξ' η = ModuleFMap.comp B S hS f g F G H ξ η' :=
   congrArg (modulePushforwardHomFMap B S hS (f ≫ g) F H)
@@ -558,13 +558,13 @@ theorem ModuleFMap.comp_middle (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- **The composite is covariantly functorial in the source module.**  Postcomposing the inner
 linear map of sections with a morphism of modules on `X` postcomposes the composite. -/
 theorem ModuleFMap.comp_app_postcomp (f : X ⟶ Y) (g : Y ⟶ Z)
-    {F F' : Modules.{u, u} B S hS X.obj X.property} (a : F ⟶ F')
-    (G : Modules.{u, u} B S hS Y.obj Y.property) (H : Modules.{u, u} B S hS Z.obj Z.property)
+    {F F' : Modules.{u, u} B S hS X.1 X.2} (a : F ⟶ F')
+    (G : Modules.{u, u} B S hS Y.1 Y.2) (H : Modules.{u, u} B S hS Z.1 Z.2)
     (ξ : ModuleFMap B S hS g G H)
     (η : ModuleFMap B S hS f F G) (η' : ModuleFMap B S hS f F' G)
-    (h : ∀ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op d.V)),
+    (h : ∀ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op d.V)),
       η'.app d s = a.val.app (op d.U) (η.app d s))
-    (d : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom) (s : H.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom) (s : H.val.obj (op d.V)) :
     (ModuleFMap.comp B S hS f g F' G H ξ η').app d s =
       a.val.app (op d.U) ((ModuleFMap.comp B S hS f g F G H ξ η).app d s) := by
   unfold ModuleFMap.comp
@@ -578,9 +578,9 @@ direct image along `f`, compared with the direct image along `f ≫ g`: the dire
 of the canonical isomorphism of `AlgebraicGeometry.Space.ModulePushforwardPresentation.objIso`,
 followed by the composition comparison. -/
 noncomputable def counitCompIso (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
     (hP : ModulePushforwardPresentation B S hS f P)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     (modulePushforward B S hS g).obj (P.obj F) ≅
       (modulePushforward B S hS (f ≫ g)).obj F :=
   (modulePushforward B S hS g).mapIso
@@ -591,9 +591,9 @@ noncomputable def counitCompIso (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The comparison of `AlgebraicGeometry.Space.counitCompIso` is the direct image along `g` of
 the morphism of modules attached to the counit, followed by the composition comparison. -/
 theorem counitCompIso_hom (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
     (hP : ModulePushforwardPresentation B S hS f P)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     (counitCompIso B S hS f g hP F).hom =
       (modulePushforward B S hS g).map
           (moduleFMapHom B S hS f F (P.obj F) (hP.counit F)) ≫
@@ -602,7 +602,7 @@ theorem counitCompIso_hom (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The two directions of the module chart correspondence are mutually inverse, in the direction
 that recovers a morphism of modules from its linear map of sections. -/
 theorem moduleFMapHom_modulePushforwardHomFMap (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
     (c : G ⟶ (modulePushforward B S hS f).obj F) :
     moduleFMapHom B S hS f F G (modulePushforwardHomFMap B S hS f F G c) = c :=
   (modulePushforwardHomEquiv B S hS f F G).symm_apply_apply c
@@ -610,9 +610,9 @@ theorem moduleFMapHom_modulePushforwardHomFMap (f : X ⟶ Y)
 /-- The morphism of modules of a composite whose inner factor is the counit is the morphism of
 modules of the outer factor, followed by `AlgebraicGeometry.Space.counitCompIso`. -/
 theorem moduleFMapHomComp_counit (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
     (hP : ModulePushforwardPresentation B S hS f P)
-    (F : Modules.{u, u} B S hS X.obj X.property) (H : Modules.{u, u} B S hS Z.obj Z.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (H : Modules.{u, u} B S hS Z.1 Z.2)
     (ξ : ModuleFMap B S hS g (P.obj F) H) :
     moduleFMapHomComp B S hS f g F (P.obj F) H ξ (hP.counit F) =
       moduleFMapHom B S hS g (P.obj F) H ξ ≫ (counitCompIso B S hS f g hP F).hom :=
@@ -629,9 +629,9 @@ That it is a bijection is the module chart correspondence at `g`, the isomorphis
 succession; the inverse is written out rather than assembled from those three so that the forward
 direction is composition with the counit on the nose. -/
 noncomputable def modulePushforwardCounitCompEquiv (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
     (hP : ModulePushforwardPresentation B S hS f P)
-    (F : Modules.{u, u} B S hS X.obj X.property) (H : Modules.{u, u} B S hS Z.obj Z.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (H : Modules.{u, u} B S hS Z.1 Z.2) :
     ModuleFMap B S hS g (P.obj F) H ≃ ModuleFMap B S hS (f ≫ g) F H where
   toFun ξ := ModuleFMap.comp B S hS f g F (P.obj F) H ξ (hP.counit F)
   invFun ζ := modulePushforwardHomFMap B S hS g (P.obj F) H
@@ -655,9 +655,9 @@ noncomputable def modulePushforwardCounitCompEquiv (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The bijection of `AlgebraicGeometry.Space.modulePushforwardCounitCompEquiv` *is* composition
 with the counit of the direct image along `f`. -/
 theorem modulePushforwardCounitCompEquiv_apply (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
     (hP : ModulePushforwardPresentation B S hS f P)
-    (F : Modules.{u, u} B S hS X.obj X.property) (H : Modules.{u, u} B S hS Z.obj Z.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (H : Modules.{u, u} B S hS Z.1 Z.2)
     (ξ : ModuleFMap B S hS g (P.obj F) H) :
     modulePushforwardCounitCompEquiv B S hS f g hP F H ξ =
       ModuleFMap.comp B S hS f g F (P.obj F) H ξ (hP.counit F) := by
@@ -684,16 +684,16 @@ out of the definition's value — and the route that follows from it.  So this c
 consumer in this file; it is kept because it is the shape in which the owed declaration is
 written. -/
 noncomputable def presentationOfEquiv {k : X ⟶ Z}
-    {R : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
-    (homEquiv : ∀ (F : Modules.{u, u} B S hS X.obj X.property)
-      (N : Modules.{u, u} B S hS Z.obj Z.property), (N ⟶ R.obj F) ≃ ModuleFMap B S hS k F N)
-    (homEquiv_comp : ∀ (F : Modules.{u, u} B S hS X.obj X.property)
-      (N N' : Modules.{u, u} B S hS Z.obj Z.property) (b : N' ⟶ N) (a : N ⟶ R.obj F)
-      (d : ChartDiagram B S hS X.obj Z.obj k.hom) (s : N'.val.obj (op d.V)),
+    {R : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
+    (homEquiv : ∀ (F : Modules.{u, u} B S hS X.1 X.2)
+      (N : Modules.{u, u} B S hS Z.1 Z.2), (N ⟶ R.obj F) ≃ ModuleFMap B S hS k F N)
+    (homEquiv_comp : ∀ (F : Modules.{u, u} B S hS X.1 X.2)
+      (N N' : Modules.{u, u} B S hS Z.1 Z.2) (b : N' ⟶ N) (a : N ⟶ R.obj F)
+      (d : ChartDiagram B S hS X.1 Z.1 k.hom) (s : N'.val.obj (op d.V)),
       (homEquiv F N' (b ≫ a)).app d s =
         (homEquiv F N a).app d (b.val.app (op d.V) s))
-    (homEquiv_map : ∀ {F F' : Modules.{u, u} B S hS X.obj X.property} (a : F ⟶ F')
-      (d : ChartDiagram B S hS X.obj Z.obj k.hom) (s : (R.obj F).val.obj (op d.V)),
+    (homEquiv_map : ∀ {F F' : Modules.{u, u} B S hS X.1 X.2} (a : F ⟶ F')
+      (d : ChartDiagram B S hS X.1 Z.1 k.hom) (s : (R.obj F).val.obj (op d.V)),
       (homEquiv F' (R.obj F) (R.map a)).app d s =
         a.val.app (op d.U) ((homEquiv F (R.obj F) (𝟙 (R.obj F))).app d s)) :
     ModulePushforwardPresentation B S hS k R where
@@ -714,11 +714,11 @@ noncomputable def presentationOfEquiv {k : X ⟶ Z}
 /-- The counit of a composite of direct images: the counit of the direct image along `g`, at the
 direct image of the module along `f`, composed with the counit along `f`. -/
 noncomputable def compCounit (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
-    {Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hPg : ModulePushforwardPresentation B S hS g Pg)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     ModuleFMap B S hS (f ≫ g) F ((P ⋙ Pg).obj F) :=
   ModuleFMap.comp B S hS f g F (P.obj F) ((P ⋙ Pg).obj F)
     (hPg.counit (P.obj F)) (hP.counit F)
@@ -726,11 +726,11 @@ noncomputable def compCounit (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The composite counit is the composite of the two counits.  This is the definition, named so
 that it can be rewritten with rather than unfolded. -/
 theorem compCounit_eq (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
-    {Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hPg : ModulePushforwardPresentation B S hS g Pg)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     compCounit B S hS f g hP hPg F =
       ModuleFMap.comp B S hS f g F (P.obj F) ((P ⋙ Pg).obj F)
         (hPg.counit (P.obj F)) (hP.counit F) := rfl
@@ -738,11 +738,11 @@ theorem compCounit_eq (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The universal correspondence of a composite of direct images: the correspondence of the
 direct image along `g`, followed by composition with the counit along `f`. -/
 noncomputable def compHomEquiv (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
-    {Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hPg : ModulePushforwardPresentation B S hS g Pg)
-    (F : Modules.{u, u} B S hS X.obj X.property) (N : Modules.{u, u} B S hS Z.obj Z.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (N : Modules.{u, u} B S hS Z.1 Z.2) :
     (N ⟶ (P ⋙ Pg).obj F) ≃ ModuleFMap B S hS (f ≫ g) F N :=
   (hPg.homEquiv (P.obj F) N).trans
     (modulePushforwardCounitCompEquiv B S hS f g hP F N)
@@ -750,11 +750,11 @@ noncomputable def compHomEquiv (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The composite correspondence is the correspondence along `g` followed by composition with the
 counit along `f`. -/
 theorem compHomEquiv_apply (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
-    {Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hPg : ModulePushforwardPresentation B S hS g Pg)
-    (F : Modules.{u, u} B S hS X.obj X.property) (N : Modules.{u, u} B S hS Z.obj Z.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (N : Modules.{u, u} B S hS Z.1 Z.2)
     (a : N ⟶ (P ⋙ Pg).obj F) :
     compHomEquiv B S hS f g hP hPg F N a =
       modulePushforwardCounitCompEquiv B S hS f g hP F N
@@ -767,13 +767,13 @@ theorem compHomEquiv_apply (f : X ⟶ Y) (g : Y ⟶ Z)
 `AlgebraicGeometry.Space.ModuleFMap.comp_app_precomp` — functoriality of the composite in its
 target module — applied to the correspondence along `g`. -/
 theorem compHomEquiv_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
-    {Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hPg : ModulePushforwardPresentation B S hS g Pg)
-    (F : Modules.{u, u} B S hS X.obj X.property) (N : Modules.{u, u} B S hS Z.obj Z.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (N : Modules.{u, u} B S hS Z.1 Z.2)
     (a : N ⟶ (P ⋙ Pg).obj F)
-    (d : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom) (s : N.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom) (s : N.val.obj (op d.V)) :
     (compHomEquiv B S hS f g hP hPg F N a).app d s =
       (compCounit B S hS f g hP hPg F).app d (a.val.app (op d.V) s) := by
   rw [compHomEquiv_apply, compCounit_eq, modulePushforwardCounitCompEquiv_apply]
@@ -786,12 +786,12 @@ theorem compHomEquiv_app (f : X ⟶ Y) (g : Y ⟶ Z)
 carried through the composite in three steps: out of the target slot by functoriality in the
 target, across the middle slot, and into the source slot. -/
 theorem ModuleFMap.comp_counit_naturality (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
-    {Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hPg : ModulePushforwardPresentation B S hS g Pg)
-    {F F' : Modules.{u, u} B S hS X.obj X.property} (a : F ⟶ F')
-    (d : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom)
+    {F F' : Modules.{u, u} B S hS X.1 X.2} (a : F ⟶ F')
+    (d : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom)
     (s : ((P ⋙ Pg).obj F).val.obj (op d.V)) :
     (ModuleFMap.comp B S hS f g F' (P.obj F') ((P ⋙ Pg).obj F')
           (hPg.counit (P.obj F')) (hP.counit F')).app d
@@ -822,12 +822,12 @@ theorem ModuleFMap.comp_counit_naturality (f : X ⟶ Y) (g : Y ⟶ Z)
 composite universal property, `AlgebraicGeometry.Space.ModuleFMap.comp_counit_naturality` read
 through `AlgebraicGeometry.Space.compCounit_eq`. -/
 theorem compCounit_naturality (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
-    {Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hPg : ModulePushforwardPresentation B S hS g Pg)
-    {F F' : Modules.{u, u} B S hS X.obj X.property} (a : F ⟶ F')
-    (d : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom)
+    {F F' : Modules.{u, u} B S hS X.1 X.2} (a : F ⟶ F')
+    (d : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom)
     (s : ((P ⋙ Pg).obj F).val.obj (op d.V)) :
     (compCounit B S hS f g hP hPg F').app d
           (((P ⋙ Pg).map a).val.app (op d.V) s) =
@@ -846,13 +846,13 @@ attaches to it.  This is functoriality of
 `AlgebraicGeometry.Space.ModuleFMap.comp` in its target module, read through the composite
 correspondence. -/
 theorem compHomEquiv_comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
-    {Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hPg : ModulePushforwardPresentation B S hS g Pg)
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    (N N' : Modules.{u, u} B S hS Z.obj Z.property) (b : N' ⟶ N) (a : N ⟶ (P ⋙ Pg).obj F)
-    (d : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom) (s : N'.val.obj (op d.V)) :
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    (N N' : Modules.{u, u} B S hS Z.1 Z.2) (b : N' ⟶ N) (a : N ⟶ (P ⋙ Pg).obj F)
+    (d : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom) (s : N'.val.obj (op d.V)) :
     (compHomEquiv B S hS f g hP hPg F N' (b ≫ a)).app d s =
       (compHomEquiv B S hS f g hP hPg F N a).app d (b.val.app (op d.V) s) := by
   rw [compHomEquiv_app, compHomEquiv_app]
@@ -866,12 +866,12 @@ which the composite correspondence attaches to the composite functor's action on
 `AlgebraicGeometry.Space.compCounit_naturality` in the form that
 `AlgebraicGeometry.Space.presentationOfEquiv` consumes. -/
 theorem compHomEquiv_map (f : X ⟶ Y) (g : Y ⟶ Z)
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
-    {Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hPg : ModulePushforwardPresentation B S hS g Pg)
-    {F F' : Modules.{u, u} B S hS X.obj X.property} (a : F ⟶ F')
-    (d : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom)
+    {F F' : Modules.{u, u} B S hS X.1 X.2} (a : F ⟶ F')
+    (d : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom)
     (s : ((P ⋙ Pg).obj F).val.obj (op d.V)) :
     (compHomEquiv B S hS f g hP hPg F' ((P ⋙ Pg).obj F)
           ((P ⋙ Pg).map a)).app d s =
@@ -891,10 +891,10 @@ it follows from the two `naturality` fields alone: both sides, read through the 
 correspondence at the target functor, compute to the counit of the source functor composed with
 the morphism of modules. -/
 theorem ModulePushforwardPresentation.objIso_naturality {f : X ⟶ Y}
-    {P Q : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
+    {P Q : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hQ : ModulePushforwardPresentation B S hS f Q)
-    {F F' : Modules.{u, u} B S hS X.obj X.property} (a : F ⟶ F') :
+    {F F' : Modules.{u, u} B S hS X.1 X.2} (a : F ⟶ F') :
     P.map a ≫ (ModulePushforwardPresentation.objIso B S hS hP hQ F').hom =
       (ModulePushforwardPresentation.objIso B S hS hP hQ F).hom ≫ Q.map a := by
   refine (hQ.homEquiv F' (P.obj F)).injective ?_
@@ -903,7 +903,7 @@ theorem ModulePushforwardPresentation.objIso_naturality {f : X ⟶ Y}
       (ModulePushforwardPresentation.objIso B S hS hP hQ F').hom)).app d s =
       a.val.app (op d.U) ((hP.counit F).app d s) := by
     rw [hQ.homEquiv_apply]
-    change (hQ.counit F').app d
+    show (hQ.counit F').app d
       (((hQ.homEquiv F' (P.obj F')).symm (hP.counit F')).val.app (op d.V)
         ((P.map a).val.app (op d.V) s)) = _
     rw [ModulePushforwardPresentation.homEquiv_symm_apply B S hS hQ F' (P.obj F')
@@ -913,7 +913,7 @@ theorem ModulePushforwardPresentation.objIso_naturality {f : X ⟶ Y}
       ((ModulePushforwardPresentation.objIso B S hS hP hQ F).hom ≫ Q.map a)).app d s =
       a.val.app (op d.U) ((hP.counit F).app d s) := by
     rw [hQ.homEquiv_apply]
-    change (hQ.counit F').app d ((Q.map a).val.app (op d.V)
+    show (hQ.counit F').app d ((Q.map a).val.app (op d.V)
       (((hQ.homEquiv F (P.obj F)).symm (hP.counit F)).val.app (op d.V) s)) = _
     rw [hQ.naturality a d]
     exact congrArg (fun z ↦ a.val.app (op d.U) z)
@@ -925,7 +925,7 @@ theorem ModulePushforwardPresentation.objIso_naturality {f : X ⟶ Y}
 Two functors satisfying the chartwise universal property of the direct image along `f` are
 canonically isomorphic as functors, by the isomorphism matching the two counits. -/
 noncomputable def ModulePushforwardPresentation.natIso {f : X ⟶ Y}
-    {P Q : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
+    {P Q : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
     (hP : ModulePushforwardPresentation B S hS f P)
     (hQ : ModulePushforwardPresentation B S hS f Q) : P ≅ Q :=
   NatIso.ofComponents (fun F ↦ ModulePushforwardPresentation.objIso B S hS hP hQ F)
@@ -948,13 +948,13 @@ giving the general fact that two functors satisfying the universal property are 
 compatibly with their counits.  It is stated in this specialized shape because that is the shape
 the `composition` field of `AlgebraicGeometry.Space.ModuleImageData` asks for. -/
 noncomputable def ModulePushforwardPresentation.compositionComparison {f : X ⟶ Y} {g : Y ⟶ Z}
-    {P : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property}
-    {Pg : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
-    {Pfg : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Z.obj Z.property}
+    {P : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {Pg : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
+    {Pfg : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2}
     (hPc : ModulePushforwardPresentation B S hS (f ≫ g) (P ⋙ Pg))
     (hPfg : ModulePushforwardPresentation B S hS (f ≫ g) Pfg) :
     { e : P ⋙ Pg ≅ Pfg //
-      ∀ F : Modules.{u, u} B S hS X.obj X.property,
+      ∀ F : Modules.{u, u} B S hS X.1 X.2,
         (hPfg.homEquiv F ((P ⋙ Pg).obj F)) (e.hom.app F) = hPc.counit F } :=
   ⟨ModulePushforwardPresentation.natIso B S hS hPc hPfg,
     fun F ↦ (hPfg.homEquiv F ((P ⋙ Pg).obj F)).apply_symm_apply _⟩

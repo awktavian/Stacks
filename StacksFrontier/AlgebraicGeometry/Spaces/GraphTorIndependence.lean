@@ -64,21 +64,11 @@ namespace Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_GraphTorIndependence :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_GraphTorIndependence
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **Tor independence is invariant under an isomorphism of the first factor.** -/
 theorem TorIndependent.of_isIso_comp {X' X Y Bs : AlgebraicSpaces B S hS} (e : X' ⟶ X)
     [IsIso e.hom] (f : X ⟶ Bs) (g : Y ⟶ Bs)
-    (h : TorIndependent X.property Y.property Bs.property f.hom g.hom) :
-    TorIndependent X'.property Y.property Bs.property (e.hom ≫ f.hom) g.hom :=
+    (h : TorIndependent X.2 Y.2 Bs.2 f.hom g.hom) :
+    TorIndependent X'.2 Y.2 Bs.2 (e.hom ≫ f.hom) g.hom :=
   torIndependent_comp_of_isPullback B S hS e f g
     (V' := AlgebraicSpaces.fiberProduct B S hS f g) (ObjectProperty.homMk (pullback.fst _ _))
     (ObjectProperty.homMk (pullback.snd _ _)) (IsPullback.of_hasPullback _ _) h
@@ -88,15 +78,15 @@ theorem TorIndependent.of_isIso_comp {X' X Y Bs : AlgebraicSpaces B S hS} (e : X
 `P = Z ×_S A` of schemes, the lift `P ⟶ X'` of `v : Z ⟶ X` makes `P` the base change of `X'` along
 `v`. -/
 theorem isPullback_yoneda_lift {X X' : AlgebraicSpaces B S hS} {P Z A : BigFppfOver B S hS}
-    (pX : X' ⟶ X) (pA : X'.obj ⟶ yoneda.obj A)
-    (hX' : IsPullback pX.hom pA ((isTerminal_yoneda_obj_base B S hS).from X.obj)
+    (pX : X' ⟶ X) (pA : X'.1 ⟶ yoneda.obj A)
+    (hX' : IsPullback pX.hom pA ((isTerminal_yoneda_obj_base B S hS).from X.1)
       (yoneda.map (Over.homMk A.hom : A ⟶ Over.mk (𝟙 (B.obj hS)))))
-    (v : yoneda.obj Z ⟶ X.obj) (f : P ⟶ Z) (g : P ⟶ A)
+    (v : yoneda.obj Z ⟶ X.1) (f : P ⟶ Z) (g : P ⟶ A)
     (hP : IsPullback f g (Over.homMk Z.hom : Z ⟶ Over.mk (𝟙 (B.obj hS))) (Over.homMk A.hom)) :
     IsPullback (hX'.lift (yoneda.map f ≫ v) (yoneda.map g)
       ((isTerminal_yoneda_obj_base B S hS).hom_ext _ _)) (yoneda.map f) pX.hom v := by
   refine IsPullback.of_right ?_ (hX'.lift_fst _ _ _) hX'.flip
-  rw [hX'.lift_snd, show v ≫ (isTerminal_yoneda_obj_base B S hS).from X.obj =
+  rw [hX'.lift_snd, show v ≫ (isTerminal_yoneda_obj_base B S hS).from X.1 =
       yoneda.map (Over.homMk Z.hom : Z ⟶ Over.mk (𝟙 (B.obj hS))) from
     (isTerminal_yoneda_obj_base B S hS).hom_ext _ _]
   exact (hP.map yoneda).flip
@@ -108,14 +98,14 @@ a section `gV` of its first projection, and `κ : Y' ⟶ X ×_S A` the base chan
 `κ`. -/
 theorem torIndependent_of_graph_factorization {Xs Bs Wsp Y' : AlgebraicSpaces B S hS}
     {Zs As Ys P' P : BigFppfOver B S hS}
-    (u : yoneda.obj Zs ⟶ Xs.obj) (hu : IsEtale B S hS u) (jA : Zs ⟶ As)
-    (pX : Bs ⟶ Xs) (pA : Bs.obj ⟶ yoneda.obj As)
-    (hBs : IsPullback pX.hom pA ((isTerminal_yoneda_obj_base B S hS).from Xs.obj)
+    (u : yoneda.obj Zs ⟶ Xs.1) (hu : IsEtale B S hS u) (jA : Zs ⟶ As)
+    (pX : Bs ⟶ Xs) (pA : Bs.1 ⟶ yoneda.obj As)
+    (hBs : IsPullback pX.hom pA ((isTerminal_yoneda_obj_base B S hS).from Xs.1)
       (yoneda.map (Over.homMk As.hom : As ⟶ Over.mk (𝟙 (B.obj hS)))))
-    (i : Wsp ⟶ Bs) (eW : yoneda.obj Zs ≅ Wsp.obj) (hiX : eW.hom ≫ i.hom ≫ pX.hom = u)
+    (i : Wsp ⟶ Bs) (eW : yoneda.obj Zs ≅ Wsp.1) (hiX : eW.hom ≫ i.hom ≫ pX.hom = u)
     (hiA : eW.hom ≫ i.hom ≫ pA = yoneda.map jA)
-    (κ : Y' ⟶ Bs) (πY : Y'.obj ⟶ yoneda.obj Ys)
-    (hY : IsPullback κ.hom πY ((isTerminal_yoneda_obj_base B S hS).from Bs.obj)
+    (κ : Y' ⟶ Bs) (πY : Y'.1 ⟶ yoneda.obj Ys)
+    (hY : IsPullback κ.hom πY ((isTerminal_yoneda_obj_base B S hS).from Bs.1)
       (yoneda.map (Over.homMk Ys.hom : Ys ⟶ Over.mk (𝟙 (B.obj hS)))))
     (fst : P' ⟶ Zs) (snd : P' ⟶ As) (gV : Zs ⟶ P') (gU : P ⟶ P') (prY : P ⟶ Ys)
     (hgVfst : gV ≫ fst = 𝟙 Zs) (hgVsnd : gV ≫ snd = jA)
@@ -125,16 +115,15 @@ theorem torIndependent_of_graph_factorization {Xs Bs Wsp Y' : AlgebraicSpaces B 
       (Over.homMk Ys.hom))
     (hT : TorIndependent (isAlgebraicSpace_yoneda B S hS Zs) (isAlgebraicSpace_yoneda B S hS P)
       (isAlgebraicSpace_yoneda B S hS P') (yoneda.map gV) (yoneda.map gU)) :
-    TorIndependent Wsp.property Y'.property Bs.property i.hom κ.hom := by
+    TorIndependent Wsp.2 Y'.2 Bs.2 i.hom κ.hom := by
   have hterm := isTerminal_yoneda_obj_base B S hS
-  let e : yoneda.obj P' ⟶ Bs.obj := hBs.lift (yoneda.map fst ≫ u) (yoneda.map snd)
+  let e : yoneda.obj P' ⟶ Bs.1 := hBs.lift (yoneda.map fst ≫ u) (yoneda.map snd)
     (hterm.hom_ext _ _)
   have heX : e ≫ pX.hom = yoneda.map fst ≫ u := hBs.lift_fst _ _ _
   have heA : e ≫ pA = yoneda.map snd := hBs.lift_snd _ _ _
   have heEt : IsEtale B S hS e :=
     isEtale_of_isPullback_of_isAlgebraicSpace B S hS (isPullback_yoneda_lift pX pA hBs u fst snd I1)
-      (isAlgebraicSpace_yoneda B S hS P') Bs.property (isAlgebraicSpace_yoneda B S hS
-          Zs) Xs.property hu
+      (isAlgebraicSpace_yoneda B S hS P') Bs.2 (isAlgebraicSpace_yoneda B S hS Zs) Xs.2 hu
   have hi : i.hom = eW.inv ≫ yoneda.map gV ≫ e := by
     refine hBs.hom_ext ?_ ?_
     · rw [Category.assoc, Category.assoc, heX, ← Category.assoc (yoneda.map gV),
@@ -142,7 +131,7 @@ theorem torIndependent_of_graph_factorization {Xs Bs Wsp Y' : AlgebraicSpaces B 
         ← hiX, Iso.inv_hom_id_assoc]
     · rw [Category.assoc, Category.assoc, heA, ← Functor.map_comp, hgVsnd, ← hiA,
         Iso.inv_hom_id_assoc]
-  let π₂ : yoneda.obj P ⟶ Y'.obj := hY.lift (yoneda.map gU ≫ e) (yoneda.map prY)
+  let π₂ : yoneda.obj P ⟶ Y'.1 := hY.lift (yoneda.map gU ≫ e) (yoneda.map prY)
     (hterm.hom_ext _ _)
   let Zsp : AlgebraicSpaces B S hS := ⟨yoneda.obj Zs, isAlgebraicSpace_yoneda B S hS Zs⟩
   let P'sp : AlgebraicSpaces B S hS := ⟨yoneda.obj P', isAlgebraicSpace_yoneda B S hS P'⟩
@@ -166,16 +155,16 @@ morphism from a scheme to an algebraic space over `S`, `A` a scheme flat over `S
 Then `W` and `Y'` are Tor independent over `X ×_S A`. -/
 theorem torIndependent_graph_baseChange {Xs Bs Wsp Y' : AlgebraicSpaces B S hS}
     (Zs As Ys : BigFppfOver B S hS) [hAflat : Flat As.hom.hom]
-    (u : yoneda.obj Zs ⟶ Xs.obj) (hu : IsEtale B S hS u) (jA : Zs ⟶ As)
-    (pX : Bs ⟶ Xs) (pA : Bs.obj ⟶ yoneda.obj As)
-    (hBs : IsPullback pX.hom pA ((isTerminal_yoneda_obj_base B S hS).from Xs.obj)
+    (u : yoneda.obj Zs ⟶ Xs.1) (hu : IsEtale B S hS u) (jA : Zs ⟶ As)
+    (pX : Bs ⟶ Xs) (pA : Bs.1 ⟶ yoneda.obj As)
+    (hBs : IsPullback pX.hom pA ((isTerminal_yoneda_obj_base B S hS).from Xs.1)
       (yoneda.map (Over.homMk As.hom : As ⟶ Over.mk (𝟙 (B.obj hS)))))
-    (i : Wsp ⟶ Bs) (eW : yoneda.obj Zs ≅ Wsp.obj) (hiX : eW.hom ≫ i.hom ≫ pX.hom = u)
+    (i : Wsp ⟶ Bs) (eW : yoneda.obj Zs ≅ Wsp.1) (hiX : eW.hom ≫ i.hom ≫ pX.hom = u)
     (hiA : eW.hom ≫ i.hom ≫ pA = yoneda.map jA)
-    (κ : Y' ⟶ Bs) (πY : Y'.obj ⟶ yoneda.obj Ys)
-    (hY : IsPullback κ.hom πY ((isTerminal_yoneda_obj_base B S hS).from Bs.obj)
+    (κ : Y' ⟶ Bs) (πY : Y'.1 ⟶ yoneda.obj Ys)
+    (hY : IsPullback κ.hom πY ((isTerminal_yoneda_obj_base B S hS).from Bs.1)
       (yoneda.map (Over.homMk Ys.hom : Ys ⟶ Over.mk (𝟙 (B.obj hS))))) :
-    TorIndependent Wsp.property Y'.property Bs.property i.hom κ.hom := by
+    TorIndependent Wsp.2 Y'.2 Bs.2 i.hom κ.hom := by
   let x : (BigFppfOver.toScheme B S hS).obj Zs ⟶ S := Zs.hom.hom
   let y : (BigFppfOver.toScheme B S hS).obj As ⟶ S := As.hom.hom
   let s : (BigFppfOver.toScheme B S hS).obj Ys ⟶ S := Ys.hom.hom

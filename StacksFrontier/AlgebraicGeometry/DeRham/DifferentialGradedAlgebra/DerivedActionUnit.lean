@@ -30,12 +30,10 @@ Graded Sheaves, Section 0FU3, reads an `𝒜`-linear map out of the regular modu
 * [Stacks Project, Tag 0FU7](https://stacks.math.columbia.edu/tag/0FU7)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory Opposite TopologicalSpace
 open Stacks.SheafOfModules.Tensor (ringSheaf sheafTensor)
@@ -80,7 +78,7 @@ K-flat and `Tot(u ⊗ 1)` followed by the action is an isomorphism of complexes,
 `(u ⊗ 1) ≫ μ : K ⊗^𝐋 𝒜 ⟶ 𝒜` is an isomorphism. -/
 theorem isIso_map_derivedAction_regular
     {K : CochainComplex (_root_.SheafOfModules.{u} (ringSheaf S.sheaf)) ℤ}
-    (hK : Stacks.SheafOfModules.IsKFlat S.sheaf K) (u : K ⟶ 𝒜.complex)
+    (hK : Stacks.SheafOfModules.KFlat.KFlat S.sheaf K) (u : K ⟶ 𝒜.complex)
     [IsIso (HomologicalComplex.mapBifunctorMap u (𝟙 𝒜.complex) (sheafTensor S.sheaf)
         (ComplexShape.up ℤ) ≫
         dgAction (_root_.SheafOfModules.DifferentialGradedModule.regularModule 𝒜))] :

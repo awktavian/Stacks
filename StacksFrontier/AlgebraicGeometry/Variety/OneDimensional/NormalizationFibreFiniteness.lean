@@ -57,25 +57,25 @@ private def integralClosureMinimalPrimesAlgEquivPi (A : Type u) [CommRing A]
     letI : Algebra A (minimalPrimeResidueFieldProduct A) :=
       (minimalPrimeResidueFieldProductHom A).toAlgebra
     letI (p : minimalPrimes A) :
-        Algebra A (integralClosure (A ⧸ p.val) (@Ideal.ResidueField A _ p.val p.property.1.1)) :=
-      ((algebraMap (A ⧸ p.val)
-        (integralClosure (A ⧸ p.val) (@Ideal.ResidueField A _ p.val p.property.1.1))).comp
-          (Ideal.Quotient.mk p.val)).toAlgebra
+        Algebra A (integralClosure (A ⧸ p.1) (@Ideal.ResidueField A _ p.1 p.2.1.1)) :=
+      ((algebraMap (A ⧸ p.1)
+        (integralClosure (A ⧸ p.1) (@Ideal.ResidueField A _ p.1 p.2.1.1))).comp
+          (Ideal.Quotient.mk p.1)).toAlgebra
     integralClosure A (minimalPrimeResidueFieldProduct A) ≃ₐ[A]
       ∀ p : minimalPrimes A,
-        integralClosure (A ⧸ p.val) (@Ideal.ResidueField A _ p.val p.property.1.1) := by
-  letI (p : minimalPrimes A) : p.val.IsPrime := p.property.1.1
+        integralClosure (A ⧸ p.1) (@Ideal.ResidueField A _ p.1 p.2.1.1) := by
+  letI (p : minimalPrimes A) : p.1.IsPrime := p.2.1.1
   letI : Algebra A (minimalPrimeResidueFieldProduct A) :=
     (minimalPrimeResidueFieldProductHom A).toAlgebra
   letI (p : minimalPrimes A) :
-      Algebra A (integralClosure (A ⧸ p.val) (@Ideal.ResidueField A _ p.val p.property.1.1)) :=
-    ((algebraMap (A ⧸ p.val)
-      (integralClosure (A ⧸ p.val) (@Ideal.ResidueField A _ p.val p.property.1.1))).comp
-        (Ideal.Quotient.mk p.val)).toAlgebra
+      Algebra A (integralClosure (A ⧸ p.1) (@Ideal.ResidueField A _ p.1 p.2.1.1)) :=
+    ((algebraMap (A ⧸ p.1)
+      (integralClosure (A ⧸ p.1) (@Ideal.ResidueField A _ p.1 p.2.1.1))).comp
+        (Ideal.Quotient.mk p.1)).toAlgebra
   refine AlgEquiv.ofRingEquiv
     (f := integralClosure_minimalPrimeResidueFieldProduct_ringEquiv_pi A) fun a => ?_
   funext p
-  exact Subtype.ext (IsScalarTower.algebraMap_apply A (A ⧸ p.val) p.val.ResidueField a).symm
+  exact Subtype.ext (IsScalarTower.algebraMap_apply A (A ⧸ p.1) p.1.ResidueField a).symm
 
 /-- **The integral closure of a Noetherian ring of dimension at most one in the product of the
 residue fields of its minimal primes is quasi-finite over it.** It is the product over those
@@ -87,21 +87,20 @@ theorem quasiFinite_integralClosure_minimalPrimeResidueFieldProduct (A : Type u)
       (minimalPrimeResidueFieldProductHom A).toAlgebra
     Algebra.QuasiFinite A (integralClosure A (minimalPrimeResidueFieldProduct A)) := by
   let : Finite (minimalPrimes A) := minimalPrimes.finite_of_isNoetherianRing _
-  let (p : minimalPrimes A) : p.val.IsPrime := p.property.1.1
+  let (p : minimalPrimes A) : p.1.IsPrime := p.2.1.1
   let : Algebra A (minimalPrimeResidueFieldProduct A) :=
     (minimalPrimeResidueFieldProductHom A).toAlgebra
   let (p : minimalPrimes A) :
-      Algebra A (integralClosure (A ⧸ p.val) (@Ideal.ResidueField A _ p.val p.property.1.1)) :=
-    ((algebraMap (A ⧸ p.val)
-      (integralClosure (A ⧸ p.val) (@Ideal.ResidueField A _ p.val p.property.1.1))).comp
-        (Ideal.Quotient.mk p.val)).toAlgebra
+      Algebra A (integralClosure (A ⧸ p.1) (@Ideal.ResidueField A _ p.1 p.2.1.1)) :=
+    ((algebraMap (A ⧸ p.1)
+      (integralClosure (A ⧸ p.1) (@Ideal.ResidueField A _ p.1 p.2.1.1))).comp
+        (Ideal.Quotient.mk p.1)).toAlgebra
   have (p : minimalPrimes A) :
-      Algebra.QuasiFinite A (integralClosure (A ⧸ p.val)
-          (@Ideal.ResidueField A _ p.val p.property.1.1)) :=
-    Stacks.quasiFinite_integralClosure_residueField_quotient A hdim p.val
+      Algebra.QuasiFinite A (integralClosure (A ⧸ p.1) (@Ideal.ResidueField A _ p.1 p.2.1.1)) :=
+    Stacks.quasiFinite_integralClosure_residueField_quotient A hdim p.1
   have : Algebra.QuasiFinite A
       (∀ p : minimalPrimes A,
-        integralClosure (A ⧸ p.val) (@Ideal.ResidueField A _ p.val p.property.1.1)) :=
+        integralClosure (A ⧸ p.1) (@Ideal.ResidueField A _ p.1 p.2.1.1)) :=
     Algebra.QuasiFinite.pi _
   exact (Algebra.QuasiFinite.iff_of_algEquiv
     (integralClosureMinimalPrimesAlgEquivPi A)).mpr inferInstance
@@ -157,7 +156,7 @@ private theorem liesOver_maximalIdeal_of_isMaximal {X : Scheme.{u}}
   have := isIntegral_normalizationPushforwardStalk hfin x
   have : M.asIdeal.IsMaximal := M.isMaximal
   exact ⟨(IsLocalRing.eq_maximalIdeal
-    (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := X.presheaf.stalk x) M.asIdeal)).symm⟩
+    (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal M.asIdeal)).symm⟩
 
 /-- **The fibres of the normalization of a one-dimensional locally Noetherian scheme are
 finite.** The fibre over `x` is the maximal spectrum of the pushforward stalk, whose maximal
@@ -198,16 +197,16 @@ private theorem finite_residueFieldMap_fibre {X : Scheme.{u}} [IsLocallyNoetheri
     (hdim : topologicalKrullDim X ≤ 1)
     (hfin : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite) (x : X)
     (y : {y : Scheme.normalizationScheme X hfin // Scheme.normalization X hfin y = x}) :
-    (((Scheme.normalization X hfin).residueFieldMap y.val).hom.comp
-      (X.residueFieldCongr y.property.symm).hom.hom).Finite := by
+    (((Scheme.normalization X hfin).residueFieldMap y.1).hom.comp
+      (X.residueFieldCongr y.2.symm).hom.hom).Finite := by
   classical
   let := normalizationPushforwardStalkAlgebra X hfin x
   have := quasiFinite_normalizationPushforwardStalk hdim hfin x
   obtain ⟨fe, hcomp⟩ := normalizationFiberEquivMaximalSpectrum X hfin x
   obtain ⟨e, -, hsq⟩ := hcomp y
   have : (fe y).asIdeal.IsMaximal := (fe y).isMaximal
-  let f := ((Scheme.normalization X hfin).residueFieldMap y.val).hom.comp
-    (X.residueFieldCongr y.property.symm).hom.hom
+  let f := ((Scheme.normalization X hfin).residueFieldMap y.1).hom.comp
+    (X.residueFieldCongr y.2.symm).hom.hom
   let : Algebra (IsLocalRing.ResidueField (X.presheaf.stalk x))
       (normalizationPushforwardStalk X hfin x ⧸ (fe y).asIdeal) := (e.toRingHom.comp f).toAlgebra
   have : IsScalarTower (X.presheaf.stalk x)

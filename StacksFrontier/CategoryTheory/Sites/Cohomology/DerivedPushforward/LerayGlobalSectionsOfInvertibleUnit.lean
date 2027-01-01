@@ -92,7 +92,10 @@ universe v v' u w t s r r'
 attribute [local instance] HasDerivedCategory.standard
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X : RingedSite.{max u t, v, max w t s}} {Y : RingedSite.{max u s, v', max w t s}}
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {X : RingedTopos.{v, max u t, max w t s}} {Y : RingedTopos.{v', max u s, max w t s}}
   [X.J.HasSheafCompose (forget RingCat.{max w t s})]
   [Y.J.HasSheafCompose (forget RingCat.{max w t s})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max w t s} RingCat.{max w t s})]
@@ -117,11 +120,6 @@ variable {X : RingedSite.{max u t, v, max w t s}} {Y : RingedSite.{max u s, v', 
     ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O).obj) (ρ : R' →+* R)
   (h : (toposGlobalSectionsRingHom f).comp ψ' = ψ.comp ρ)
 
--- `checkUnivs` is a false positive here: `u`, `t`, `s`, `w` occur only inside `max`, but in the
--- three combinations `max u t`, `max u s` and `max w t s` (the object universes of `X` and `Y`
--- and their common section universe), which make both module universes `max u w t s`. Merging
--- them into one universe would force the two ringed topoi to have equal object universes.
-set_option linter.checkUnivs false in
 /-- **The comparison `RΓ(D, -) ⟶ ρ_* RΓ(C, Lf^* -)` as a natural transformation**: `RΓ(D, -)`
 of the unit of the derived adjunction `Lf^* ⊣ Rf_*`, followed by the global-sections clause of
 Stacks 0D6H and the compatibility `h` of the ring maps. Its component at `K` is
@@ -158,11 +156,6 @@ theorem isIso_derivedGlobalSectionsSemilinearMap_of_isIso_unit
   unfold derivedGlobalSectionsSemilinearMap
   infer_instance
 
--- `checkUnivs` is a false positive here: `u`, `t`, `s`, `w` occur only inside `max`, but in the
--- three combinations `max u t`, `max u s` and `max w t s` (the object universes of `X` and `Y`
--- and their common section universe), which make both module universes `max u w t s`. Merging
--- them into one universe would force the two ringed topoi to have equal object universes.
-set_option linter.checkUnivs false in
 include h in
 /-- **`RΓ(D, -) ≅ ρ_* RΓ(C, Lf^* -)` on any class `P` of objects of `D(𝒪_D)` on which the
 derived unit `K ⟶ Rf_*Lf^*K` is invertible.** Its components are
@@ -197,11 +190,6 @@ theorem derivedGlobalSectionsIsoOfIsIsoUnit_hom_app
       derivedGlobalSectionsSemilinearMap.{v, v', u, w, t, s, r, r'} f ψ ψ' ρ h K.obj :=
   rfl
 
--- `checkUnivs` is a false positive here: `u`, `t`, `s`, `w` occur only inside `max`, but in the
--- three combinations `max u t`, `max u s` and `max w t s` (the object universes of `X` and `Y`
--- and their common section universe), which make both module universes `max u w t s`. Merging
--- them into one universe would force the two ringed topoi to have equal object universes.
-set_option linter.checkUnivs false in
 include h in
 /-- **`RΓ(D, -) ≅ ρ_* RΓ(C, Lf^* -)` on `P` whenever `Lf^*` corestricts to a fully faithful
 functor from `P` to a class `Q` of objects of `D(𝒪_C)` which `Rf_*` carries back into `P`** —

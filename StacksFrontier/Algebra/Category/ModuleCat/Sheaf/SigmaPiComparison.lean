@@ -66,11 +66,11 @@ theorem module_coproduct_injective {R : Type u} [Ring R] {ι : Type v} [Decidabl
     · subst j
       simp only [dite_true]
       ext a
-      change a = (DFinsupp.single (β := fun k => F k) i a) i
+      show a = (DFinsupp.single (β := fun k => F k) i a) i
       simp
     · simp only [dite_eq_right hij]
       ext a
-      change 0 = (DFinsupp.single (β := fun k => F k) i a) j
+      show 0 = (DFinsupp.single (β := fun k => F k) i a) j
       simp [hij]
   intro a b hab
   refine (ConcreteCategory.bijective_of_isIso e.hom).injective (DFinsupp.ext fun j => ?_)
@@ -78,29 +78,6 @@ theorem module_coproduct_injective {R : Type u} [Ring R] {ι : Type v} [Decidabl
   rwa [hp] at hh
 
 variable {C : Type u'} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
-
-/-- Coproducts of presheaves of modules, supplied directly: instance search for them times out. -/
-local instance hasColimitsOfShape_discrete_presheafOfModules (ι : Type u) :
-    HasColimitsOfShape (Discrete ι) (PresheafOfModules.{u} R.obj) :=
-  PresheafOfModules.hasColimitsOfShape _ _
-
-/-- Coproducts of sheaves of modules, supplied directly: instance search for them times out. -/
-local instance hasColimitsOfShape_discrete_sheafOfModules [HasWeakSheafify J AddCommGrpCat.{u}]
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}] (ι : Type u) :
-    HasColimitsOfShape (Discrete ι) (_root_.SheafOfModules.{u} R) :=
-  @_root_.SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf
-    _ _ _ R _ _ _ _ (hasColimitsOfShape_discrete_presheafOfModules ι)
-
-/-- Coproducts of families of presheaves of modules, supplied directly. -/
-local instance hasCoproduct_presheafOfModules {ι : Type u}
-    (F : ι → PresheafOfModules.{u} R.obj) : HasCoproduct F :=
-  (hasColimitsOfShape_discrete_presheafOfModules ι).has_colimit _
-
-/-- Coproducts of families of sheaves of modules, supplied directly. -/
-local instance hasCoproduct_sheafOfModules [HasWeakSheafify J AddCommGrpCat.{u}]
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}] {ι : Type u}
-    (F : ι → _root_.SheafOfModules.{u} R) : HasCoproduct F :=
-  (hasColimitsOfShape_discrete_sheafOfModules ι).has_colimit _
 
 /-- **The comparison from the sectionwise direct sum to the direct sum of sheaves of modules is
 locally surjective.**  Sheafification preserves coproducts, so it inverts the comparison, and the
@@ -165,7 +142,7 @@ theorem isLocallyInjective_of_comparison [HasWeakSheafify J AddCommGrpCat.{u}]
         (fun j => E.map (G.map (Pi.π F j))) fun i j => ?_
       simp only [Category.assoc]
       rw [ι_comp_sigmaComparison_assoc, ← E.map_comp, ← E.map_comp]
-      change E.map ((Sigma.ι Q i ≫ c ≫ G.map f) ≫ G.map (Pi.π F j)) = _
+      show E.map ((Sigma.ι Q i ≫ c ≫ G.map f) ≫ G.map (Pi.π F j)) = _
       rw [ι_comp_sigmaComparison_assoc, ← G.map_comp, ← G.map_comp, Category.assoc, h]
       by_cases hij : i = j
       · subst j
@@ -196,7 +173,7 @@ theorem exists_preimage_of_finite_support {ι : Type u} [DecidableEq ι]
   refine ⟨∑ i ∈ s, (Sigma.ι F i).val.app U ((Pi.π F i).val.app U b), ?_⟩
   apply Concrete.isLimit_ext _ (isLimitOfPreserves E (limit.isLimit (Discrete.functor F)))
   rintro ⟨j⟩
-  change (Pi.π F j).val.app U (f.val.app U
+  show (Pi.π F j).val.app U (f.val.app U
     (∑ i ∈ s, (Sigma.ι F i).val.app U ((Pi.π F i).val.app U b))) = (Pi.π F j).val.app U b
   simp only [map_sum]
   have he (i : ι) : (Pi.π F j).val.app U

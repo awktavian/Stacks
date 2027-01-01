@@ -66,8 +66,6 @@ The following enter as explicit arguments of
 * [Stacks Project, Tag 07YX](https://stacks.math.columbia.edu/tag/07YX)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -76,18 +74,17 @@ universe t u
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
 /-- `𝒪_X ⊗_R −` is a left adjoint, so it preserves zero morphisms. -/
-theorem baseRingTensorModule_preservesZeroMorphisms {B : BigFppfSite.{u}} {S : Scheme.{u}}
+instance baseRingTensorModule_preservesZeroMorphisms {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} (X : AlgebraicSpaces B S hS) {R : Type u} [CommRing R]
     (φ : R →+* modelGlobalFunctions B S hS X) :
     (baseRingTensorModule B S hS X φ).PreservesZeroMorphisms :=
   haveI := (baseRingTensorModuleAdjunction B S hS X φ).isLeftAdjoint
   Functor.preservesZeroMorphisms_of_isLeftAdjoint _
-
-attribute [local instance] AlgebraicGeometry.Space.baseRingTensorModule_preservesZeroMorphisms
 
 /-- **`M ↦ M~` on the small étale site of `Spec A`**: the module `𝒪_{Spec A} ⊗_A M` of Stacks
 0D3F, for the base-ring datum `A ≅ Γ(Spec A) → Γ(𝒪_{Spec A})` of the identity of `Spec A`. -/
@@ -150,13 +147,13 @@ theorem exists_isPerfect_derivedCohomology_iso_cotangentExt_of_comparison
     (hTop : B.Contains (⊤_ Scheme.{u}))
     (hf : IsLocallyOfFiniteType B S hS (chartStructureMap x hx).hom)
     (hfqs : IsQuasiSeparated B S hS (chartStructureMap x hx).hom)
-    (hY : IsNoetherian B S hS hTop (schemeSpace (algebraOver A B S hS toS hA)).obj)
+    (hY : IsNoetherian B S hS hTop (schemeSpace (algebraOver A B S hS toS hA)).1)
     (hqc : ∀ M : ModuleCat.{u} A,
       ((affineBaseTilde A B S hS toS hA).obj M).IsQuasicoherentOnSite)
     (hexact : ∀ {Sq : ShortComplex (ModuleCat.{u} A)}, Sq.ShortExact →
       (Sq.map (affineBaseTilde A B S hS toS hA)).ShortExact)
-    (E : DerivedCategory (Modules.{u, u} B S hS x.obj.obj.left.obj x.obj.obj.left.property))
-    (hEcoh : ∀ q : ℤ, IsCoherent B S hS x.obj.obj.left.obj x.obj.obj.left.property
+    (E : DerivedCategory (Modules.{u, u} B S hS x.obj.obj.left.1 x.obj.obj.left.2))
+    (hEcoh : ∀ q : ℤ, IsCoherent B S hS x.obj.obj.left.1 x.obj.obj.left.2
       ((DerivedCategory.homologyFunctor _ q).obj E))
     (hEb : DerivedCategoryB.IsBoundedAbove E)
     (hG : FlatProperSupportComplex B S hS (chartStructureMap x hx) hf
@@ -241,7 +238,7 @@ theorem exists_isPerfect_derivedCohomology_iso_cotangentExt_of_comparison
         (hαnat (hqc M) (hqc N) ((affineBaseTilde A B S hS toS hA).map g) i) ((a M i hi).symm w)
       simp only [ConcreteCategory.comp_apply] at h
       rw [h, ← ha M i hi, AddEquiv.apply_symm_apply]
-    change β N i ((a N i hi).symm ((γ N i).symm ((derivedCohomology A KA i).map g y))) =
+    show β N i ((a N i hi).symm ((γ N i).symm ((derivedCohomology A KA i).map g y))) =
       (cotangentExtFunctor (chartStructureMap x hx) (chartBaseRingHom x hx) i).map g
         (β M i ((a M i hi).symm ((γ M i).symm y)))
     rw [hγ, hα, hβnat]
@@ -256,7 +253,7 @@ theorem exists_isPerfect_derivedCohomology_iso_cotangentExt_of_comparison
   intro Sq hSq
   have h12 : (1 : ℤ) ≤ 2 := by norm_num
   ext y
-  change ε 2 le_rfl Sq.X₁ (boundaryMap A KA hSq y) =
+  show ε 2 le_rfl Sq.X₁ (boundaryMap A KA hSq y) =
     chartExtConnecting x hx hSq (ε 1 h12 Sq.X₃ y)
   obtain ⟨z, rfl⟩ := (γ Sq.X₃ 1).surjective y
   obtain ⟨w, rfl⟩ := (a Sq.X₃ 1 h12).surjective z
@@ -264,7 +261,7 @@ theorem exists_isPerfect_derivedCohomology_iso_cotangentExt_of_comparison
     (hαδ (Sq.map (affineBaseTilde A B S hS toS hA)) (hexact hSq) (hqc Sq.X₁) (hqc Sq.X₃) 1 2 rfl) w
   simp only [ConcreteCategory.comp_apply] at hδ
   rw [← hγδ hSq (hexact hSq)]
-  change β Sq.X₁ 2 ((a Sq.X₁ 2 le_rfl).symm ((γ Sq.X₁ 2).symm (γ Sq.X₁ 2 _))) =
+  show β Sq.X₁ 2 ((a Sq.X₁ 2 le_rfl).symm ((γ Sq.X₁ 2).symm (γ Sq.X₁ 2 _))) =
     chartExtConnecting x hx hSq
       (β Sq.X₃ 1 ((a Sq.X₃ 1 h12).symm ((γ Sq.X₃ 1).symm (γ Sq.X₃ 1 (a Sq.X₃ 1 h12 w)))))
   rw [AddEquiv.symm_apply_apply, AddEquiv.symm_apply_apply, AddEquiv.symm_apply_apply,
@@ -291,8 +288,8 @@ section TildeExact
 sheafification of `AlgebraicGeometry.Space.smallEtaleRingedSite`. -/
 local instance (priority := high) smallEtaleModules_abelian (Z : AlgebraicSpaces B S hS) :
     Abelian (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)) :=
-  @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS Z.obj Z.property)
-    (smallEtaleRingedSite_wEqualsLocallyBijective B S hS Z.obj Z.property)
+  @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS Z.1 Z.2)
+    (smallEtaleRingedSite_wEqualsLocallyBijective B S hS Z.1 Z.2)
 
 /-- **`M ↦ M~` is exact**: `M~` is the inverse of the model equivalence applied to
 `𝒪_{Spec A} ⊗_A M` on the model, which is exact because the identity of `Spec A` is flat. -/
@@ -300,7 +297,7 @@ theorem shortExact_map_affineBaseTilde {Sq : ShortComplex (ModuleCat.{u} A)}
     (hSq : Sq.ShortExact) : (Sq.map (affineBaseTilde A B S hS toS hA)).ShortExact := by
   have hQ := shortExact_map_modelTensorFunctor_of_isFlat_algebraOver
     (𝟙 (schemeSpace (algebraOver A B S hS toS hA)))
-    (isFlat_id B S hS (schemeSpace (algebraOver A B S hS toS hA)).property) hSq
+    (isFlat_id B S hS (schemeSpace (algebraOver A B S hS toS hA)).2) hSq
   exact hQ.map_comp_of_isEquivalence
     (Stacks.Cohomology.SiteModules.baseRingTensorAdjunction.{u, u, u, u, u} ((baseRingHomOfMap
       (𝟙 (schemeSpace (algebraOver A B S hS toS hA)))).comp

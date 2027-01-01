@@ -39,23 +39,6 @@ morphisms out of the shifts of the generator `L(g')^*M` of `D_QCoh(𝒪_{X'})` (
   case (3) of Stacks 0E5I, `K` bounded below, `g` of finite Tor dimension and `Y` Noetherian.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedModulePullback
-attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedPushforward
-attribute [local instance]
-  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedPushforward
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -64,6 +47,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
@@ -103,10 +88,10 @@ section Square
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
-  (hY'qc : IsQuasiCompactSpace B S hS Y'.obj) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.obj)
-  (hTor : TorIndependent X.property Y'.property Y.property f.hom g.hom)
+  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.1)
+  (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
 
 /-- **The base change map of Stacks 0E5D is an isomorphism once it is on a perfect generator**
 (the argument of Stacks 0E5I). For `g` affine and `M` a perfect generator of `D_QCoh(𝒪_X)`, if
@@ -115,10 +100,10 @@ the trace maps of Stacks 0E57 at `(M, K)` and at `(L(g')^*M, Lg^*K)` and the map
 `L(g')^* a(K) ⟶ a'(Lg^*K)`. -/
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isIso
     (hg : IsAffineHom B S hS g.hom)
-    (M : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
-    (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) M.obj)
+    (M : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) M.obj)
     (hMgen : (ObjectProperty.singleton M).IsWeakTriangulatedGenerator)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
     (hTr : IsIso (smallEtalePushforwardTrace hZ f hXqc hXqs hYqs M K))
     (hTr' : IsIso (smallEtalePushforwardTrace hZ f'
       (isQuasiCompactSpace_of_isPullback hZ sq hXqc hYqs hY'qc)
@@ -129,8 +114,8 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isIso
       ((derivedModulePushforward B S hS f).obj M.obj) K.obj)) :
     IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hXqc hXqs hYqs hY'qc hY'qs
       hTor).app K) := by
-  have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom
-  have hfqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom
+  have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom
+  have hfqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom
   have hg' : IsAffineHom B S hS g'.hom :=
     isAffineHom_of_isPullback (AlgebraicSpaces.isPullback_hom B S hS sq).flip hg
   have hg'qc := isQuasiCompact_of_isAffineHom_hom g' hg'
@@ -208,17 +193,16 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isIso
       (QcohDerived B S hS X').ι.mapIso e.symm
   let α :=
     (quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hXqc hXqs hYqs hY'qc hY'qs hTor).app K
-  let e (T : QuasicoherentDerivedCategory.{u, u} B S hS X'.obj X'.property) : (P ⟶ T) ≃ (_ ⟶
-      T.obj) :=
+  let e (T : QuasicoherentDerivedCategory.{u, u} B S hS X'.1 X'.2) : (P ⟶ T) ≃ (_ ⟶ T.obj) :=
     { toFun := fun φ => eD.hom ≫ φ.hom
       invFun := fun u => ObjectProperty.homMk (eD.inv ≫ u)
       left_inv := fun φ => by ext; exact eD.inv_hom_id_assoc _
       right_inv := fun u => eD.hom_inv_id_assoc u }
   have key : (fun map : P ⟶ _ => map ≫ α) = (e _).symm ∘ (fun u => u ≫ α.hom) ∘ e _ := by
     funext map
-    change map ≫ α = ObjectProperty.homMk (eD.inv ≫ ((eD.hom ≫ map.hom) ≫ α.hom))
+    show map ≫ α = ObjectProperty.homMk (eD.inv ≫ ((eD.hom ≫ map.hom) ≫ α.hom))
     ext
-    change map.hom ≫ α.hom = eD.inv ≫ (eD.hom ≫ map.hom) ≫ α.hom
+    show map.hom ≫ α.hom = eD.inv ≫ (eD.hom ≫ map.hom) ≫ α.hom
     exact comp_eq_inv_comp_hom_comp_comp eD map.hom α.hom
   rw [key]
   exact (e _).symm.bijective.comp (hD.comp (e _).bijective)
@@ -229,9 +213,9 @@ end Square
 `D_QCoh(𝒪_X)`. -/
 private theorem exists_isPerfect_isWeakTriangulatedGenerator_of_qcqs
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
-    ∃ G : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) G.obj ∧
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    ∃ G : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) G.obj ∧
         (ObjectProperty.singleton G).IsWeakTriangulatedGenerator := by
   obtain ⟨G, hGc, hG⟩ := exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS hZ X
     hXqc hXqs
@@ -245,21 +229,20 @@ independent over `Y`, if `Rf_*E` is perfect for every perfect `E`, then
 Stacks 0E5I (`f` proper and perfect, `Y` Noetherian) the input is Stacks 0E4U. -/
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isPerfect_pushforward
     {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
-    (sq : IsPullback g' f' f g) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) (hY : IsAffineSpace B S hS Y.obj)
-    (hY' : IsAffineSpace B S hS Y'.obj) (hTor : TorIndependent X.property Y'.property Y.property
-        f.hom g.hom)
-    (hperf : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E.obj →
-        RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
+    (sq : IsPullback g' f' f g) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hY : IsAffineSpace B S hS Y.1)
+    (hY' : IsAffineSpace B S hS Y'.1) (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
+    (hperf : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E.obj →
+        RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
           ((derivedModulePushforward B S hS f).obj E.obj))
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hXqc hXqs
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hY) hY'.isQuasiCompactSpace
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hY') hTor).app K) := by
   have hYqs := isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hY
-  have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom
-  have hfqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom
+  have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom
+  have hfqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom
   obtain ⟨G, hGp, hG⟩ := exists_isPerfect_isWeakTriangulatedGenerator_of_qcqs hZ X hXqc hXqs
   have hfG := hperf G hGp
   have hg := isAffineHom_of_isAffineSpace B S hS g.hom hY' hY
@@ -282,9 +265,8 @@ proper, flat and of finite presentation, `L(g')^* a(K) ⟶ a'(Lg^*K)` is an isom
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat
     {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
     (sq : IsPullback g' f' f g) (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.obj)
-    (hY' : IsAffineSpace B S hS Y'.obj) (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj
-        Y.property) :
+    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.1)
+    (hY' : IsAffineSpace B S hS Y'.1) (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq
       (isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace B S hS f hfp.2.1 hY)
       (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ f hfp.2.2 hY)
@@ -309,7 +291,7 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_hasFiniteTorD
     {f' : X' ⟶ ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩} {g' : X' ⟶ X}
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g₀)) (hf : IsProper B S hS f.hom)
     (hY : IsNoetherian B S hS hZ (yoneda.obj U))
-    (hTor : TorIndependent X.property (isAlgebraicSpace_yoneda B S hS U')
+    (hTor : TorIndependent X.2 (isAlgebraicSpace_yoneda B S hS U')
       (isAlgebraicSpace_yoneda B S hS U) f.hom (representedSpaceMap B S hS g₀).hom)
     (hR : HasFiniteTorDimensionRingHom (representedAffineCommRingCatHom B S hS g₀).hom)
     (K : QuasicoherentDerivedCategory.{u, u} B S hS (yoneda.obj U)
@@ -331,15 +313,13 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_hasFiniteTorD
   have hfqs := isQuasiSeparated_of_isSeparated B S hS hf.1
   have hXqs :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ f hfqs hYa
-  have hXN : IsNoetherian B S hS hZ X.obj := ⟨hXqc, hXqs,
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property
-        (isAlgebraicSpace_yoneda B S hS U)
+  have hXN : IsNoetherian B S hS hZ X.1 := ⟨hXqc, hXqs,
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (isAlgebraicSpace_yoneda B S hS U)
       f.hom hf.2.1.1 hY.2.2⟩
   have hfqc : IsQuasiCompact B S hS f.hom := hf.2.1.2
   obtain ⟨G, hGp, hG⟩ := exists_isPerfect_isWeakTriangulatedGenerator_of_qcqs hZ X hXqc hXqs
   have hGpc :=
-    RingedSite.isPseudoCoherent_of_isPerfect_general (smallEtaleRingedSite B S hS X.obj
-        X.property) hGp
+    RingedSite.isPseudoCoherent_of_isPerfect_general (smallEtaleRingedSite B S hS X.1 X.2) hGp
   have hL := (isPseudoCoherent_iff_isCoherent_homology hZ X hXN G).1 hGpc
   have hfL := derivedCategoryBMinus_derivedModulePushforward hZ f hf hY G.obj ⟨hL.1, hL.2⟩
   have hfGpc : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS (yoneda.obj U)

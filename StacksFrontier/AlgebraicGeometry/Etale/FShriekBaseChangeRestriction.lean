@@ -125,10 +125,10 @@ public theorem fiberBaseChangeSupport_restriction (sq : IsPullback p f' f g)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
     (E : FiniteSupport B f V) :
     (fiberBaseChangeSupport B p f' f g sq V₁
-        (finiteSupportBaseChange B f F i E).support).val =
+        (finiteSupportBaseChange B f F i E).support).1 =
       (finiteSupportBaseChange B f' ((abPullback.{u, v} B p).obj F)
         ((smallEtaleBaseChange B g).map i)
-        (fiberBaseChangeSupport B p f' f g sq V E)).support.val := by
+        (fiberBaseChangeSupport B p f' f g sq V E)).support.1 := by
   rw [fiberBaseChangeSupport_coe, (finiteSupportBaseChange B f F i E).support_eq,
     (finiteSupportBaseChange B f' ((abPullback.{u, v} B p).obj F)
       ((smallEtaleBaseChange B g).map i)
@@ -136,7 +136,7 @@ public theorem fiberBaseChangeSupport_restriction (sq : IsPullback p f' f g)
     fiberBaseChangeSupport_coe, ← Set.preimage_comp, ← Set.preimage_comp]
   exact congrArg (fun k : (SmallEtale.toScheme B X'.obj X'.property).obj
       (baseChange B f' (baseChange B g V₁)) ⟶
-      (SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V) => k.base ⁻¹' E.val)
+      (SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V) => k.base ⁻¹' E.1)
     (fiberBaseChangeScheme_naturality B p f' f g sq i)
 
 variable (sq : IsPullback p f' f g) {V V₁ : SmallEtale B Y.obj Y.property} (i : V₁ ⟶ V)
@@ -207,7 +207,7 @@ private theorem fiberBaseChangeSupportOpen_restriction_le :
       supportOpen B X'.obj X'.property (baseChange B f' (baseChange B g V₁))
         (finiteSupportBaseChange B f' ((abPullback.{u, v} B p).obj F)
           ((smallEtaleBaseChange B g).map i)
-          (fiberBaseChangeSupport B p f' f g sq V E)).support.val
+          (fiberBaseChangeSupport B p f' f g sq V E)).support.1
         (finiteSupport_isLocallyClosed B f' (baseChange B g V₁)
           (finiteSupportBaseChange B f' ((abPullback.{u, v} B p).obj F)
             ((smallEtaleBaseChange B g).map i)
@@ -236,7 +236,7 @@ private theorem fiberBaseChangeOpenRestrictionMap_comp :
   apply (SmallEtale.toScheme B X'.obj X'.property).map_injective
   rw [Functor.map_comp, Functor.map_comp]
   apply (cancel_mono (supportOpen B X'.obj X'.property (baseChange B f' (baseChange B g V))
-    (fiberBaseChangeSupport B p f' f g sq V E).val
+    (fiberBaseChangeSupport B p f' f g sq V E).1
     (finiteSupport_isLocallyClosed B f' (baseChange B g V)
       (fiberBaseChangeSupport B p f' f g sq V E))).ι).1
   rw [Category.assoc, Category.assoc, openObjectHomOfLE_map, Scheme.homOfLE_ι,
@@ -264,7 +264,7 @@ private theorem fiberBaseChangeOpenMap_restriction :
         (fiberBaseChangeOpenRestrictionMap.{u, v} B p f' f g sq i F E).hom.left =
       (SmallEtale.toScheme B X'.obj X'.property).map
         (fiberBaseChangeOpenRestrictionMap.{u, v} B p f' f g sq i F E) from rfl,
-    ← cancel_mono (supportOpen B X.obj X.property (baseChange B f V) E.val
+    ← cancel_mono (supportOpen B X.obj X.property (baseChange B f V) E.1
       (finiteSupport_isLocallyClosed B f V E)).ι,
     Category.assoc, Category.assoc,
     (finiteSupportBaseChange B f F i E).openMap_commutes, morphismRestrict_ι,
@@ -281,7 +281,7 @@ private theorem fiberBaseChangeSupportArrow_restriction :
       fiberBaseChangeOpenRestrictionMap.{u, v} B p f' f g sq i F E ≫
         fiberBaseChangeSupportArrow B p f' f g sq V E := by
   refine baseChangeObj_hom_ext B p ?_
-  change ((fiberBaseChangeSupportArrow B p f' f g sq V₁
+  show ((fiberBaseChangeSupportArrow B p f' f g sq V₁
         (finiteSupportBaseChange B f F i E).support).hom.left ≫
       ((smallEtaleBaseChange B p).map
         (finiteSupportBaseChange B f F i E).openMap).hom.left) ≫ _ =
@@ -298,10 +298,10 @@ private theorem fiberBaseChangeSectionsMap_restriction :
     (supportedSectionsMap B X'.obj X'.property ((abPullback.{u, v} B p).obj F)
           (baseChange B f' (baseChange B g V₁))
           (fiberBaseChangeSupport B p f' f g sq V₁
-            (finiteSupportBaseChange B f F i E).support).val
+            (finiteSupportBaseChange B f F i E).support).1
           (finiteSupportBaseChange B f' ((abPullback.{u, v} B p).obj F)
             ((smallEtaleBaseChange B g).map i)
-            (fiberBaseChangeSupport B p f' f g sq V E)).support.val
+            (fiberBaseChangeSupport B p f' f g sq V E)).support.1
           (finiteSupport_isLocallyClosed B f' (baseChange B g V₁)
             (fiberBaseChangeSupport B p f' f g sq V₁
               (finiteSupportBaseChange B f F i E).support))
@@ -324,7 +324,7 @@ private theorem fiberBaseChangeSectionsMap_restriction :
     (baseChange B f' (baseChange B g V₁))
     (finiteSupportBaseChange B f' ((abPullback.{u, v} B p).obj F)
       ((smallEtaleBaseChange B g).map i)
-      (fiberBaseChangeSupport B p f' f g sq V E)).support.val
+      (fiberBaseChangeSupport B p f' f g sq V E)).support.1
     (finiteSupport_isLocallyClosed B f' (baseChange B g V₁)
       (finiteSupportBaseChange B f' ((abPullback.{u, v} B p).obj F)
         ((smallEtaleBaseChange B g).map i)

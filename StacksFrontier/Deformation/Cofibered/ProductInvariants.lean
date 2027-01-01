@@ -96,17 +96,16 @@ def cofiberedProductFiberHom (W₁ W₂ : (cofiberedProduct 𝓕 𝓖).p.Fiber A
       (fiberFunctor (cofiberedProductFst 𝓕 𝓖) A).obj W₂)
     (b : (fiberFunctor (cofiberedProductSnd 𝓕 𝓖) A).obj W₁ ⟶
       (fiberFunctor (cofiberedProductSnd 𝓕 𝓖) A).obj W₂) : W₁ ⟶ W₂ :=
-  ⟨cofiberedProductHom (P := W₁.val) (Q := W₂.val)
-      (eqToHom W₁.property ≫ 𝟙 A ≫ eqToHom W₂.property.symm) a.val b.val
+  ⟨cofiberedProductHom (P := W₁.1) (Q := W₂.1) (eqToHom W₁.2 ≫ 𝟙 A ≫ eqToHom W₂.2.symm) a.1 b.1
       (by
-        have h : 𝓕.p.IsHomLift (𝟙 A) a.val := a.property
+        have h : 𝓕.p.IsHomLift (𝟙 A) a.1 := a.2
         exact (inferInstance :
-          𝓕.p.IsHomLift (eqToHom W₁.property ≫ 𝟙 A ≫ eqToHom W₂.property.symm) a.val))
+          𝓕.p.IsHomLift (eqToHom W₁.2 ≫ 𝟙 A ≫ eqToHom W₂.2.symm) a.1))
       (by
-        have h : 𝓖.p.IsHomLift (𝟙 A) b.val := b.property
+        have h : 𝓖.p.IsHomLift (𝟙 A) b.1 := b.2
         exact (inferInstance :
-          𝓖.p.IsHomLift (eqToHom W₁.property ≫ 𝟙 A ≫ eqToHom W₂.property.symm) b.val)),
-    IsHomLift.of_fac' _ (𝟙 A) _ W₁.property W₂.property rfl⟩
+          𝓖.p.IsHomLift (eqToHom W₁.2 ≫ 𝟙 A ≫ eqToHom W₂.2.symm) b.1)),
+    IsHomLift.of_fac' _ (𝟙 A) _ W₁.2 W₂.2 rfl⟩
 
 /-- The `𝓕`-component of `cofiberedProductFiberHom W₁ W₂ a b` is `a`. -/
 @[simp]
@@ -115,7 +114,7 @@ theorem cofiberedProductFiberHom_val_a (W₁ W₂ : (cofiberedProduct 𝓕 𝓖)
       (fiberFunctor (cofiberedProductFst 𝓕 𝓖) A).obj W₂)
     (b : (fiberFunctor (cofiberedProductSnd 𝓕 𝓖) A).obj W₁ ⟶
       (fiberFunctor (cofiberedProductSnd 𝓕 𝓖) A).obj W₂) :
-    (cofiberedProductFiberHom W₁ W₂ a b).val.a = a.val := rfl
+    (cofiberedProductFiberHom W₁ W₂ a b).1.a = a.1 := rfl
 
 /-- The `𝓖`-component of `cofiberedProductFiberHom W₁ W₂ a b` is `b`. -/
 @[simp]
@@ -124,7 +123,7 @@ theorem cofiberedProductFiberHom_val_b (W₁ W₂ : (cofiberedProduct 𝓕 𝓖)
       (fiberFunctor (cofiberedProductFst 𝓕 𝓖) A).obj W₂)
     (b : (fiberFunctor (cofiberedProductSnd 𝓕 𝓖) A).obj W₁ ⟶
       (fiberFunctor (cofiberedProductSnd 𝓕 𝓖) A).obj W₂) :
-    (cofiberedProductFiberHom W₁ W₂ a b).val.b = b.val := rfl
+    (cofiberedProductFiberHom W₁ W₂ a b).1.b = b.1 := rfl
 
 /-- An isomorphism of the fibre of `𝓕 × 𝓖` over `A` from a pair of isomorphisms of the fibres of
 `𝓕` and of `𝓖` over `A` between the two components. -/
@@ -202,7 +201,7 @@ theorem bijective_cofiberedProductTangentPair (M : FGModuleCat.{w} k) :
     obtain ⟨y, rfl⟩ := tangentClassAt_surjective.{u, w, w} 𝓖 h𝓖 M t
     refine ⟨tangentClassAt.{u, w, w} (cofiberedProduct 𝓕 𝓖)
       (isDeformationCategory_cofiberedProduct_of_isDeformationCategory_id h𝓕 h𝓖) M
-      ⟨cofiberedProductObj _ x.val y.val x.property y.property, rfl⟩, ?_⟩
+      ⟨cofiberedProductObj _ x.1 y.1 x.2 y.2, rfl⟩, ?_⟩
     refine Prod.ext ?_ ?_
     · exact tangentMapAt_tangentClassAt.{u, w, w}
         (isDeformationCategory_cofiberedProduct_of_isDeformationCategory_id h𝓕 h𝓖)
@@ -357,29 +356,27 @@ theorem bijective_cofiberedProductInfPair :
   -- components of an automorphism
   have key {A : ArtinianLocalAlgCat.{u, w, w} Λ k} (W : (cofiberedProduct 𝓕 𝓖).p.Fiber A)
       {B₁ B₂ : ArtinianLocalAlgCat.{u, w, w} Λ k} {X₁ : 𝓕.obj} {X₂ : 𝓖.obj}
-      (H₁ : X₁ ≅ (cofiberedProductFst 𝓕 𝓖).obj W.val) (a₁ : X₁ ≅ X₁)
+      (H₁ : X₁ ≅ (cofiberedProductFst 𝓕 𝓖).obj W.1) (a₁ : X₁ ≅ X₁)
       (hH₁ : 𝓕.p.IsHomLift (𝟙 B₁) H₁.hom) (ha₁ : 𝓕.p.IsHomLift (𝟙 B₁) a₁.hom)
-      (H₂ : X₂ ≅ (cofiberedProductSnd 𝓕 𝓖).obj W.val) (a₂ : X₂ ≅ X₂)
+      (H₂ : X₂ ≅ (cofiberedProductSnd 𝓕 𝓖).obj W.1) (a₂ : X₂ ≅ X₂)
       (hH₂ : 𝓖.p.IsHomLift (𝟙 B₂) H₂.hom) (ha₂ : 𝓖.p.IsHomLift (𝟙 B₂) a₂.hom) :
-      ∃ γ : Aut W, (cofiberedProductFst 𝓕 𝓖).map γ.asIso.hom.val = H₁.inv ≫ a₁.hom ≫ H₁.hom ∧
-        (cofiberedProductSnd 𝓕 𝓖).map γ.asIso.hom.val = H₂.inv ≫ a₂.hom ≫ H₂.hom := by
+      ∃ γ : Aut W, (cofiberedProductFst 𝓕 𝓖).map γ.hom.val = H₁.inv ≫ a₁.hom ≫ H₁.hom ∧
+        (cofiberedProductSnd 𝓕 𝓖).map γ.hom.val = H₂.inv ≫ a₂.hom ≫ H₂.hom := by
     have h₁ : 𝓕.p.IsHomLift (𝟙 B₁) (H₁.inv ≫ a₁.hom ≫ H₁.hom) := inferInstance
     have h₂ : 𝓖.p.IsHomLift (𝟙 B₂) (H₂.inv ≫ a₂.hom ≫ H₂.hom) := inferInstance
-    exact ⟨Aut.of (cofiberedProductFiberIso W W
+    exact ⟨cofiberedProductFiberIso W W
       (fiberIsoOfVertical _ _ (H₁.symm ≪≫ a₁ ≪≫ H₁) (isHomLift_id_of_base_eq
         ((IsHomLift.domain_eq 𝓕.p (𝟙 B₁) (H₁.inv ≫ a₁.hom ≫ H₁.hom)).symm.trans
-          ((fiberFunctor (cofiberedProductFst 𝓕 𝓖) A).obj W).property) _ h₁))
+          ((fiberFunctor (cofiberedProductFst 𝓕 𝓖) A).obj W).2) _ h₁))
       (fiberIsoOfVertical _ _ (H₂.symm ≪≫ a₂ ≪≫ H₂) (isHomLift_id_of_base_eq
         ((IsHomLift.domain_eq 𝓖.p (𝟙 B₂) (H₂.inv ≫ a₂.hom ≫ H₂.hom)).symm.trans
-          ((fiberFunctor (cofiberedProductSnd 𝓕 𝓖) A).obj W).property) _ h₂))), rfl, rfl⟩
+          ((fiberFunctor (cofiberedProductSnd 𝓕 𝓖) A).obj W).2) _ h₂)), rfl, rfl⟩
   obtain ⟨γ, hγ₁, hγ₂⟩ := key
     (PW.obj (dualNumbersUnder (p := (cofiberedProduct 𝓕 𝓖).p) (x := w₀)))
-    H₁ ((Functor.Fiber.fiberInclusion (p := 𝓕.p)).mapIso
-        (localizedTangentEquivKernel QF s).val.asIso)
-    hH₁ (localizedTangentEquivKernel QF s).val.asIso.hom.property
-    H₂ ((Functor.Fiber.fiberInclusion (p := 𝓖.p)).mapIso
-        (localizedTangentEquivKernel QG t).val.asIso)
-    hH₂ (localizedTangentEquivKernel QG t).val.asIso.hom.property
+    H₁ ((Functor.Fiber.fiberInclusion (p := 𝓕.p)).mapIso (localizedTangentEquivKernel QF s).1)
+    hH₁ (localizedTangentEquivKernel QF s).1.hom.2
+    H₂ ((Functor.Fiber.fiberInclusion (p := 𝓖.p)).mapIso (localizedTangentEquivKernel QG t).1)
+    hH₂ (localizedTangentEquivKernel QG t).1.hom.2
   have hmem : γ ∈ MonoidHom.ker (PW.transportAutHom
       (tangentReduction (p := (cofiberedProduct 𝓕 𝓖).p) (x := w₀))) := by
     rw [ker_transportAutHom_eq_top_of_isThin hP.predeformation.cofibered PW
@@ -392,16 +389,16 @@ theorem bijective_cofiberedProductInfPair :
       (cofiberedProductFst 𝓕 𝓖).w hP.satisfiesRS h𝓕.satisfiesRS PW QF
       ((localizedTangentEquivKernel PW).symm ⟨γ, hmem⟩) = s
     apply (localizedTangentEquivKernel QF).injective
-    refine Subtype.ext (Aut.ext (Iso.ext (Functor.Fiber.hom_ext
-      ((cancel_mono H₁.hom).1 ((hconj₁ _).trans ?_)))))
+    refine Subtype.ext (Aut.ext (Functor.Fiber.hom_ext
+      ((cancel_mono H₁.hom).1 ((hconj₁ _).trans ?_))))
     rw [hk]
     exact (congrArg (H₁.hom ≫ ·) hγ₁).trans (H₁.hom_inv_id_assoc _)
   · change inducedInfinitesimalLinearMapOfEq (cofiberedProductSnd 𝓕 𝓖).toFunctor
       (cofiberedProductSnd 𝓕 𝓖).w hP.satisfiesRS h𝓖.satisfiesRS PW QG
       ((localizedTangentEquivKernel PW).symm ⟨γ, hmem⟩) = t
     apply (localizedTangentEquivKernel QG).injective
-    refine Subtype.ext (Aut.ext (Iso.ext (Functor.Fiber.hom_ext
-      ((cancel_mono H₂.hom).1 ((hconj₂ _).trans ?_)))))
+    refine Subtype.ext (Aut.ext (Functor.Fiber.hom_ext
+      ((cancel_mono H₂.hom).1 ((hconj₂ _).trans ?_))))
     rw [hk]
     exact (congrArg (H₂.hom ≫ ·) hγ₂).trans (H₂.hom_inv_id_assoc _)
 

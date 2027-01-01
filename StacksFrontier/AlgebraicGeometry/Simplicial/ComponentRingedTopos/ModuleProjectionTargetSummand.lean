@@ -56,7 +56,7 @@ All in the namespace `CategoryTheory.SimplicialSiteSituation`.
 *Why the proofs are written in term mode.* The type of
 `…componentModuleLowerShriekUnitRestrictionSum` mixes the two spellings of a component's modules:
 its left-hand object is stated through `…componentModulesRestriction`, so the ambient category is
-`AlgebraicGeometry.RingedSite.Modules` of `…componentRingedTopos`, while the family summed over on
+`AlgebraicGeometry.RingedTopos.Modules` of `…componentRingedTopos`, while the family summed over on
 the right is spelled with `SheafOfModules` over `…componentRingSheaf`. The two agree by a delta
 step, which the elaborator takes, but not at `implicit` transparency, so the coproduct object in
 that type is not type-correct at the transparency `simp` and `rw` build their motives at: every
@@ -75,7 +75,7 @@ that factor under a `congrArg` — keeps every defeq check small.
 
 *Why the summand-inclusion lemmas carry their source and target functors explicitly.* Applied
 under a `congrArg`, the natural isomorphism argument of
-`CategoryTheory.Limits.HasColimit.ι_isoOfNatIso_inv` is a metavariable when its `HasColimit`
+`CategoryTheory.Limits.HasColimit.isoOfNatIso_ι_inv` is a metavariable when its `HasColimit`
 instances are synthesized, and synthesis then fails on an incomplete functor. Supplying the
 functors by name leaves nothing to synthesize against.
 
@@ -86,15 +86,6 @@ functors by name leaves nothing to synthesize against.
 * [Stacks Project, Tag 0D72](https://stacks.math.columbia.edu/tag/0D72)
 * [Stacks Project, Tag 0D9E](https://stacks.math.columbia.edu/tag/0D9E)
 -/
-
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.preservesFiniteLimits_componentModuleLowerShriekUnitTensor
 
 @[expose] public noncomputable section
 
@@ -130,7 +121,7 @@ theorem ι_componentModuleLowerShriekUnitRestrictionSum_inv_sigma (φ : n ⟶ m)
   refine Eq.trans (Category.assoc _ _ _).symm ?_
   refine Eq.trans (congrArg (fun g => g ≫ _) (Category.assoc _ _ _).symm) ?_
   refine Eq.trans (congrArg (fun g => (g ≫ _) ≫ _)
-    (HasColimit.ι_isoOfNatIso_inv_assoc
+    (HasColimit.isoOfNatIso_ι_inv_assoc
       (F := Discrete.functor (C := (S.componentRingedTopos O m).Modules)
         (((evaluation (SheafOfModules.{u}
                   (S.componentRingSheaf
@@ -142,7 +133,7 @@ theorem ι_componentModuleLowerShriekUnitRestrictionSum_inv_sigma (φ : n ⟶ m)
         fun _ : n ⟶ m => SheafOfModules.unit (S.componentRingSheaf (S.totalRingSheaf O) m))
       _ (Discrete.mk φ) _)) ?_
   refine Eq.trans (congrArg (fun g => ((_ ≫ g) ≫ _) ≫ _)
-    (HasColimit.ι_isoOfNatIso_inv
+    (HasColimit.isoOfNatIso_ι_inv
       (F := (Discrete.functor fun ψ : n ⟶ m => S.transitionPullbackModules' O ψ) ⋙
         (evaluation (SheafOfModules.{u}
               (S.componentRingSheaf
@@ -220,7 +211,7 @@ theorem biproduct_ι_componentModuleLowerShriekUnitTensorRestrictionSum_inv (φ 
   simp only [componentModuleLowerShriekUnitTensorRestrictionSum]
   simp only [Functor.comp_obj, Functor.whiskeringLeft_obj_obj, Iso.trans_inv, Iso.symm_inv,
     biproduct.isoCoproduct_hom, Category.assoc, Functor.mapIso_inv, Functor.comp_map,
-    Functor.whiskeringLeft_obj_map, biproduct.ι_desc_assoc, HasColimit.ι_isoOfNatIso_inv_assoc,
+    Functor.whiskeringLeft_obj_map, biproduct.ι_desc_assoc, HasColimit.isoOfNatIso_ι_inv_assoc,
     Discrete.functor_obj_eq_as, Discrete.natIso_inv_app, ι_preservesColimitIso_inv_assoc,
     Iso.cancel_iso_inv_left]
   simp only [Discrete.compNatIsoDiscrete, Functor.comp_obj, Functor.whiskeringLeft_obj_obj,

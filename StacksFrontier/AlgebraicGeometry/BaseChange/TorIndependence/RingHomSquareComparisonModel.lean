@@ -127,7 +127,7 @@ private theorem app_eq_of_left_resolutions (Q : C₀ ⥤ D) (W : MorphismPropert
   have e := Localization.natTrans_ext (τ := (⟨a, ha⟩ : F ⟶ G)) (τ' := ⟨b, hb⟩) Q W (fun X => by
     obtain ⟨Y, hY, p, hp⟩ := hP X
     have : IsIso (Q.map p) := Localization.inverts Q W p hp
-    change a (Q.obj X) = b (Q.obj X)
+    show a (Q.obj X) = b (Q.obj X)
     rw [← cancel_epi (F.map (Q.map p)), ha, hb, h Y hY])
   exact congrArg (fun t => NatTrans.app t M) e
 
@@ -239,7 +239,7 @@ theorem ringHomSquareComparison_app_comp_counit (P : CochainComplex (ModuleCat.{
           (((ModuleCat.restrictScalars.{u} f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≫
         DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
           (ringHomSquareComparisonData f g h i sq).1 (ComplexShape.up ℤ)).app P) := by
-  exact @derivedBaseChangeComparison_snd_app_comp_counit R A R' A' _ _ _ _ _ _ _ _ f g h i
+  exact @derivedBaseChangeComparison_snd_app_comp_counit R A R' A' _ _ _ _ _ _ _ _ f g h i _ _
     sq _ _ _ _
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
       g).isLeftDerived
@@ -286,7 +286,7 @@ abbrev ringHomSquareComparisonLS :
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u, u, u}
       g).isLeftDerived
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u, u, u}
-      h).isLeftDerived).2.val
+      h).isLeftDerived).2.1
 
 /-- The counit compatibility of Stacks 065Z at the locally small model. -/
 theorem ringHomSquareComparisonLS_app_comp_counit (P : CochainComplex (ModuleCat.{u} A) ℤ) :
@@ -305,7 +305,7 @@ theorem ringHomSquareComparisonLS_app_comp_counit (P : CochainComplex (ModuleCat
           (((ModuleCat.restrictScalars.{u} f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≫
         DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
           (ringHomSquareComparisonLSData f g h i sq).1 (ComplexShape.up ℤ)).app P) := by
-  exact @derivedBaseChangeComparison_snd_app_comp_counit R A R' A' _ _ _ _ _ _ _ _ f g h i
+  exact @derivedBaseChangeComparison_snd_app_comp_counit R A R' A' _ _ _ _ _ _ _ _ f g h i _ _
     sq _ _ _ _
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u, u, u}
       g).isLeftDerived
@@ -334,8 +334,8 @@ theorem totalDerivedExtensionScalarsModelIso_hom_app_comparison'
 theorem ringHomSquareComparisonData_fst :
     (ringHomSquareComparisonData f g h i sq).1 = (ringHomSquareComparisonLSData f g h i sq).1 :=
   NatTrans.ext (funext fun M => ModuleCat.ExtendScalars.hom_ext fun m =>
-    ((ringHomSquareComparisonData f g h i sq).2.property.1 M 1 m).trans
-      ((ringHomSquareComparisonLSData f g h i sq).2.property.1 M 1 m).symm)
+    ((ringHomSquareComparisonData f g h i sq).2.2.1 M 1 m).trans
+      ((ringHomSquareComparisonLSData f g h i sq).2.2.1 M 1 m).symm)
 
 /-- **Stacks 065Z at the two models.** -/
 theorem ringHomSquareComparison_model

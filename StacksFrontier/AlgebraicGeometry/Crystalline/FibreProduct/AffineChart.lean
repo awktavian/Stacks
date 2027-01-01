@@ -70,7 +70,7 @@ attribute [local implicit_reducible] dividedPowerIdealData
 private theorem dividedPowerIdealData_ideal (X : DividedPowerScheme.{u})
     (U : X.scheme.affineOpens) :
     (dividedPowerIdealData X).ideal U =
-      Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op U.val) :=
+      Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op U.1) :=
   rfl
 
 /-- On an affine open of the source, the induced ideal is the image of the ideal on the
@@ -78,15 +78,15 @@ image open under the chart identification. -/
 theorem sectionIdeal_map_appIso_comap
     (X : DividedPowerScheme.{u}) {Y : Scheme.{u}} (f : Y ⟶ X.scheme)
     [IsOpenImmersion f] (V : Y.affineOpens) :
-    (Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op (f ''ᵁ V.val))).map
-        (f.appIso V.val).hom.hom =
+    (Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op (f ''ᵁ V.1))).map
+        (f.appIso V.1).hom.hom =
       Crystalline.sectionIdeal Y.sheaf
-        (idealSheafAsSubmodule ((dividedPowerIdealData X).comap f)) (op V.val) := by
-  have hV : V.val ≤ f ⁻¹ᵁ (f ''ᵁ V.val) := fun x hx => ⟨x, hx, rfl⟩
-  have hU : IsAffineOpen (f ''ᵁ V.val) := V.property.image_of_isOpenImmersion f
-  have he : (f.appIso V.val).hom = f.appLE (f ''ᵁ V.val) V.val hV := Scheme.Hom.appIso_hom' f V.val
-  rw [he, ← dividedPowerIdealData_ideal X ⟨f ''ᵁ V.val, hU⟩]
-  exact idealSheafAsSubmodule_comap_open _ f ⟨f ''ᵁ V.val, hU⟩ V hV
+        (idealSheafAsSubmodule ((dividedPowerIdealData X).comap f)) (op V.1) := by
+  have hV : V.1 ≤ f ⁻¹ᵁ (f ''ᵁ V.1) := fun x hx => ⟨x, hx, rfl⟩
+  have hU : IsAffineOpen (f ''ᵁ V.1) := V.2.image_of_isOpenImmersion f
+  have he : (f.appIso V.1).hom = f.appLE (f ''ᵁ V.1) V.1 hV := Scheme.Hom.appIso_hom' f V.1
+  rw [he, ← dividedPowerIdealData_ideal X ⟨f ''ᵁ V.1, hU⟩]
+  exact idealSheafAsSubmodule_comap_open _ f ⟨f ''ᵁ V.1, hU⟩ V hV
 
 /-- Sections on an open of the source, identified with sections on its image, commute
 with restriction. -/
@@ -103,63 +103,63 @@ noncomputable def openBasisDividedPowers
     (X : DividedPowerScheme.{u}) {Y : Scheme.{u}} (f : Y ⟶ X.scheme)
     [IsOpenImmersion f] (V : Y.affineOpens) :
     DividedPowers (Crystalline.sectionIdeal Y.sheaf
-      (idealSheafAsSubmodule ((dividedPowerIdealData X).comap f)) (op V.val)) :=
-  DividedPowers.ofRingEquiv (e := (f.appIso V.val).commRingCatIsoToRingEquiv)
+      (idealSheafAsSubmodule ((dividedPowerIdealData X).comap f)) (op V.1)) :=
+  DividedPowers.ofRingEquiv (e := (f.appIso V.1).commRingCatIsoToRingEquiv)
     (sectionIdeal_map_appIso_comap X f V)
-    (X.dividedPowers.dividedPowers (op (f ''ᵁ V.val)))
+    (X.dividedPowers.dividedPowers (op (f ''ᵁ V.1)))
 
 private theorem openBasisDividedPowers_dpow
     (X : DividedPowerScheme.{u}) {Y : Scheme.{u}} (f : Y ⟶ X.scheme)
-    [IsOpenImmersion f] (V : Y.affineOpens) (n : ℕ) (x : Γ(Y, V.val)) :
+    [IsOpenImmersion f] (V : Y.affineOpens) (n : ℕ) (x : Γ(Y, V.1)) :
     (openBasisDividedPowers X f V).dpow n x =
-      (f.appIso V.val).hom.hom
-        ((X.dividedPowers.dividedPowers (op (f ''ᵁ V.val))).dpow n
-          ((f.appIso V.val).commRingCatIsoToRingEquiv.symm x)) :=
+      (f.appIso V.1).hom.hom
+        ((X.dividedPowers.dividedPowers (op (f ''ᵁ V.1))).dpow n
+          ((f.appIso V.1).commRingCatIsoToRingEquiv.symm x)) :=
   DividedPowers.ofRingEquiv_dpow _ _
 
 private theorem openBasisDividedPowers_isDPMorphism
     (X : DividedPowerScheme.{u}) {Y : Scheme.{u}} (f : Y ⟶ X.scheme)
     [IsOpenImmersion f] (V : Y.affineOpens) :
-    DividedPowers.IsDPMorphism (X.dividedPowers.dividedPowers (op (f ''ᵁ V.val)))
-      (openBasisDividedPowers X f V) (f.appIso V.val).hom.hom := by
+    DividedPowers.IsDPMorphism (X.dividedPowers.dividedPowers (op (f ''ᵁ V.1)))
+      (openBasisDividedPowers X f V) (f.appIso V.1).hom.hom := by
   refine ⟨(sectionIdeal_map_appIso_comap X f V).le, ?_⟩
   intro n x hx
   refine (openBasisDividedPowers_dpow X f V n _).trans ?_
-  exact congrArg (f.appIso V.val).hom.hom
-    (congrArg (fun z => (X.dividedPowers.dividedPowers (op (f ''ᵁ V.val))).dpow n z)
-      ((f.appIso V.val).commRingCatIsoToRingEquiv.symm_apply_apply x))
+  exact congrArg (f.appIso V.1).hom.hom
+    (congrArg (fun z => (X.dividedPowers.dividedPowers (op (f ''ᵁ V.1))).dpow n z)
+      ((f.appIso V.1).commRingCatIsoToRingEquiv.symm_apply_apply x))
 
 theorem openBasisDividedPowers_naturality
     (X : DividedPowerScheme.{u}) {Y : Scheme.{u}} (f : Y ⟶ X.scheme)
-    [IsOpenImmersion f] (a b : Y.affineOpens) (g : b.val ⟶ a.val) :
+    [IsOpenImmersion f] (a b : Y.affineOpens) (g : b.1 ⟶ a.1) :
     DividedPowers.IsDPMorphism (openBasisDividedPowers X f a)
       (openBasisDividedPowers X f b) (Y.presheaf.map g.op).hom := by
-  have hab : b.val ≤ a.val := leOfHom g
-  have himg : f ''ᵁ b.val ≤ f ''ᵁ a.val := by
+  have hab : b.1 ≤ a.1 := leOfHom g
+  have himg : f ''ᵁ b.1 ≤ f ''ᵁ a.1 := by
     rintro _ ⟨z, hz, rfl⟩
     exact ⟨z, hab hz, rfl⟩
-  have hsq : ∀ z, (Y.presheaf.map g.op).hom ((f.appIso a.val).hom.hom z) =
-      (f.appIso b.val).hom.hom ((X.scheme.presheaf.map (homOfLE himg).op).hom z) := by
+  have hsq : ∀ z, (Y.presheaf.map g.op).hom ((f.appIso a.1).hom.hom z) =
+      (f.appIso b.1).hom.hom ((X.scheme.presheaf.map (homOfLE himg).op).hom z) := by
     intro z
-    have hz := ConcreteCategory.congr_hom (appIso_hom_comp_map f a.val b.val hab himg) z
+    have hz := ConcreteCategory.congr_hom (appIso_hom_comp_map f a.1 b.1 hab himg) z
     simpa [show homOfLE hab = g from Subsingleton.elim _ _] using hz
   have hX := X.dividedPowers.naturality (homOfLE himg).op
   refine ⟨Ideal.map_le_iff_le_comap.mpr
     (fun z hz => (idealSheafAsSubmodule ((dividedPowerIdealData X).comap f)).map_mem g.op hz),
     ?_⟩
   intro n x hx
-  have hx' : x ∈ (Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op (f ''ᵁ a.val))).map
-      (f.appIso a.val).hom.hom := by
+  have hx' : x ∈ (Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op (f ''ᵁ a.1))).map
+      (f.appIso a.1).hom.hom := by
     rw [sectionIdeal_map_appIso_comap X f a]
     exact hx
   obtain ⟨y, hyI, rfl⟩ :=
-    (Ideal.mem_map_of_equiv (f.appIso a.val).commRingCatIsoToRingEquiv _).mp hx'
+    (Ideal.mem_map_of_equiv (f.appIso a.1).commRingCatIsoToRingEquiv _).mp hx'
   have hyb : (X.scheme.presheaf.map (homOfLE himg).op).hom y ∈
-      Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op (f ''ᵁ b.val)) :=
-    hX.ideal_comp (Ideal.mem_map_of_mem _ hyI)
+      Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op (f ''ᵁ b.1)) :=
+    hX.1 (Ideal.mem_map_of_mem _ hyI)
   refine (congrArg ((openBasisDividedPowers X f b).dpow n) (hsq y)).trans ?_
   refine ((openBasisDividedPowers_isDPMorphism X f b).map_dpow hyb).symm.trans ?_
-  refine (congrArg (f.appIso b.val).hom.hom (hX.map_dpow hyI).symm).trans ?_
+  refine (congrArg (f.appIso b.1).hom.hom (hX.map_dpow hyI).symm).trans ?_
   refine (hsq _).symm.trans ?_
   exact congrArg (Y.presheaf.map g.op).hom
     ((openBasisDividedPowers_isDPMorphism X f a).map_dpow hyI)
@@ -170,30 +170,30 @@ noncomputable def openDividedPowerStructure
     [IsOpenImmersion f] :
     Crystalline.DividedPowerStructure.{u, u, u} Y.sheaf
       (idealSheafAsSubmodule ((dividedPowerIdealData X).comap f)) :=
-  dividedPowerStructureOfBasis Y _ (fun V : Y.affineOpens => V.val)
+  dividedPowerStructureOfBasis Y _ (fun V : Y.affineOpens => V.1)
     (by simpa using Y.isBasis_affineOpens) (openBasisDividedPowers X f)
     (openBasisDividedPowers_naturality X f)
 
 private theorem openDividedPowerStructure_isDPMorphism
     (X : DividedPowerScheme.{u}) {Y : Scheme.{u}} (f : Y ⟶ X.scheme)
     [IsOpenImmersion f] (U : X.scheme.affineOpens) (V : Y.affineOpens)
-    (h : V.val ≤ f ⁻¹ᵁ U.val) :
-    DividedPowers.IsDPMorphism (X.dividedPowers.dividedPowers (op U.val))
-      ((openDividedPowerStructure X f).dividedPowers (op V.val))
-      (f.appLE U.val V.val h).hom := by
-  have himg : f ''ᵁ V.val ≤ U.val := by
+    (h : V.1 ≤ f ⁻¹ᵁ U.1) :
+    DividedPowers.IsDPMorphism (X.dividedPowers.dividedPowers (op U.1))
+      ((openDividedPowerStructure X f).dividedPowers (op V.1))
+      (f.appLE U.1 V.1 h).hom := by
+  have himg : f ''ᵁ V.1 ≤ U.1 := by
     rintro _ ⟨z, hz, rfl⟩
     exact h hz
-  have he : (openDividedPowerStructure X f).dividedPowers (op V.val) =
+  have he : (openDividedPowerStructure X f).dividedPowers (op V.1) =
       openBasisDividedPowers X f V :=
-    dividedPowerStructureOfBasis_dividedPowers Y _ (fun V : Y.affineOpens => V.val)
+    dividedPowerStructureOfBasis_dividedPowers Y _ (fun V : Y.affineOpens => V.1)
       (by simpa using Y.isBasis_affineOpens) (openBasisDividedPowers X f)
       (openBasisDividedPowers_naturality X f) V
   rw [he]
-  have hcomp : (f.appIso V.val).hom.hom.comp
-      (X.scheme.presheaf.map (homOfLE himg).op).hom = (f.appLE U.val V.val h).hom := by
+  have hcomp : (f.appIso V.1).hom.hom.comp
+      (X.scheme.presheaf.map (homOfLE himg).op).hom = (f.appLE U.1 V.1 h).hom := by
     rw [← CommRingCat.hom_comp,
-      map_comp_appIso_hom f V.val U.val himg h]
+      map_comp_appIso_hom f V.1 U.1 himg h]
   rw [← hcomp]
   exact DividedPowers.IsDPMorphism.comp _ (openBasisDividedPowers_isDPMorphism X f V)
     (X.dividedPowers.naturality (homOfLE himg).op)
@@ -224,10 +224,10 @@ attribute [local implicit_reducible] openDividedPowerInclusion
 private theorem openDividedPowerScheme_ideal
     (X : DividedPowerScheme.{u}) {Y : Scheme.{u}} (f : Y ⟶ X.scheme)
     [IsOpenImmersion f] (U : X.scheme.affineOpens) (V : Y.affineOpens)
-    (h : V.val ≤ f ⁻¹ᵁ U.val) :
-    (Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op U.val)).map
-        (f.appLE U.val V.val h).hom =
-      Crystalline.sectionIdeal Y.sheaf (openDividedPowerScheme X f).ideal (op V.val) := by
+    (h : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op U.1)).map
+        (f.appLE U.1 V.1 h).hom =
+      Crystalline.sectionIdeal Y.sheaf (openDividedPowerScheme X f).ideal (op V.1) := by
   rw [← dividedPowerIdealData_ideal X U]
   exact idealSheafAsSubmodule_comap_open _ f U V h
 
@@ -267,7 +267,7 @@ private theorem specDividedPowerHomEquiv_comp
     (f : X ⟶ specDividedPowerScheme B) (g : A ⟶ B) :
     specDividedPowerHomEquiv X A (f ≫ specDividedPowerMap g) =
       g ≫ specDividedPowerHomEquiv X B f := by
-  change specDividedPowerSchemeUnit A ≫ globalSectionsDPMorphism
+  show specDividedPowerSchemeUnit A ≫ globalSectionsDPMorphism
     (f ≫ specDividedPowerMap g) = _
   have hcomp : globalSectionsDPMorphism (f ≫ specDividedPowerMap g) =
       globalSectionsDPMorphism (specDividedPowerMap g) ≫ globalSectionsDPMorphism f :=
@@ -368,7 +368,7 @@ private theorem dividedPowerToSpec_hom (X : DividedPowerScheme.{u}) :
   apply ext_to_Spec
   have h := toSpecDividedPowerScheme_appTop X
     (X.dividedPowers.toDividedPowerRing (op ⊤)) (𝟙 _)
-  change (Scheme.ΓSpecIso Γ(X.scheme, ⊤)).inv ≫ (dividedPowerToSpec X).hom.appTop =
+  show (Scheme.ΓSpecIso Γ(X.scheme, ⊤)).inv ≫ (dividedPowerToSpec X).hom.appTop =
     (Scheme.ΓSpecIso Γ(X.scheme, ⊤)).inv ≫ X.scheme.toSpecΓ.appTop
   rw [Scheme.toSpecΓ_appTop, Iso.inv_hom_id]
   exact congrArg CommRingCat.ofHom h
@@ -387,15 +387,15 @@ private theorem dividedPowerToSpec_isInducedOpen (X : DividedPowerScheme.{u})
   have he := toSpecDividedPowerScheme_appTop X A (𝟙 _)
   change (dividedPowerToSpec X).hom.appTop.hom.comp
     (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom = RingHom.id _ at he
-  have key : (A.ideal.map (specSectionHom A U.val)).map
-        ((dividedPowerToSpec X).hom.appLE U.val V.val h).hom =
-      Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op V.val) := by
+  have key : (A.ideal.map (specSectionHom A U.1)).map
+        ((dividedPowerToSpec X).hom.appLE U.1 V.1 h).hom =
+      Crystalline.sectionIdeal X.scheme.sheaf X.ideal (op V.1) := by
     rw [Ideal.map_map, appLE_comp_specSectionHom, he]
     refine Eq.trans ?_ (sectionIdeal_map_of_isQuasicoherent X.scheme X.ideal
       ⟨⊤, isAffineOpen_top _⟩ V le_top)
     exact congrArg (fun φ => Ideal.map φ A.ideal) (RingHom.comp_id _)
-  change (Crystalline.sectionIdeal (Spec (CommRingCat.of A)).sheaf
-      (specDividedPowerIdeal A) (op U.val)).map _ = _
+  show (Crystalline.sectionIdeal (Spec (CommRingCat.of A)).sheaf
+      (specDividedPowerIdeal A) (op U.1)).map _ = _
   rw [← specDividedPowerIdeal_affine A U]
   exact key
 
@@ -443,6 +443,7 @@ structure DividedPowerPullbackData {X Y S : DividedPowerScheme.{u}}
 
 section
 
+attribute [local implicit_reducible] PullbackCone.mk
 
 /-- Fibre products of affine divided-power schemes are given by ring pushouts. -/
 theorem nonempty_affineDividedPowerPullbackData
@@ -578,8 +579,8 @@ structure DividedPowerPullbackChart
   base : S.scheme.affineOpens
   left : T.scheme.affineOpens
   right : T'.scheme.affineOpens
-  left_le : left.val ≤ f.hom ⁻¹ᵁ base.val
-  right_le : right.val ≤ g.hom ⁻¹ᵁ base.val
+  left_le : left.1 ≤ f.hom ⁻¹ᵁ base.1
+  right_le : right.1 ≤ g.hom ⁻¹ᵁ base.1
 
 instance {T T' S : DividedPowerScheme.{u}} (f : T ⟶ S) (g : T' ⟶ S) :
     PartialOrder (DividedPowerPullbackChart f g) where
@@ -597,8 +598,8 @@ instance {T T' S : DividedPowerScheme.{u}} (f : T ⟶ S) (g : T' ⟶ S) :
 abbrev DividedPowerPullbackChart.open
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (a : DividedPowerPullbackChart f g) : (pullback f.hom g.hom).Opens :=
-  (pullback.fst f.hom g.hom) ⁻¹ᵁ a.left.val ⊓
-    (pullback.snd f.hom g.hom) ⁻¹ᵁ a.right.val
+  (pullback.fst f.hom g.hom) ⁻¹ᵁ a.left.1 ⊓
+    (pullback.snd f.hom g.hom) ⁻¹ᵁ a.right.1
 
 private theorem DividedPowerPullbackChart.open_mono
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S} :
@@ -618,10 +619,10 @@ theorem DividedPowerPullbackChart.isPullback
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (a : DividedPowerPullbackChart f g) :
     IsPullback
-      ((pullback.fst f.hom g.hom).resLE a.left.val a.open inf_le_left)
-      ((pullback.snd f.hom g.hom).resLE a.right.val a.open inf_le_right)
-      (f.hom.resLE a.base.val a.left.val a.left_le)
-      (g.hom.resLE a.base.val a.right.val a.right_le) :=
+      ((pullback.fst f.hom g.hom).resLE a.left.1 a.open inf_le_left)
+      ((pullback.snd f.hom g.hom).resLE a.right.1 a.open inf_le_right)
+      (f.hom.resLE a.base.1 a.left.1 a.left_le)
+      (g.hom.resLE a.base.1 a.right.1 a.right_le) :=
   Scheme.Hom.isPullback_resLE (IsPullback.of_hasPullback f.hom g.hom)
     a.right_le a.left_le rfl
 
@@ -652,11 +653,11 @@ noncomputable def DividedPowerPullbackChart.data
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (a : DividedPowerPullbackChart f g) :
     DividedPowerPullbackData
-      (restrictDividedPowerHom f a.base.val a.left.val a.left_le)
-      (restrictDividedPowerHom g a.base.val a.right.val a.right_le) := by
-  have : IsAffine (openDividedPowerScheme T a.left.val.ι).scheme := a.left.property
-  have : IsAffine (openDividedPowerScheme T' a.right.val.ι).scheme := a.right.property
-  have : IsAffine (openDividedPowerScheme S a.base.val.ι).scheme := a.base.property
+      (restrictDividedPowerHom f a.base.1 a.left.1 a.left_le)
+      (restrictDividedPowerHom g a.base.1 a.right.1 a.right_le) := by
+  have : IsAffine (openDividedPowerScheme T a.left.1.ι).scheme := a.left.2
+  have : IsAffine (openDividedPowerScheme T' a.right.1.ι).scheme := a.right.2
+  have : IsAffine (openDividedPowerScheme S a.base.1.ι).scheme := a.base.2
   exact (nonempty_affineDividedPowerPullbackData _ _).some
 
 attribute [local implicit_reducible] DividedPowerPullbackChart.data
@@ -668,14 +669,14 @@ noncomputable abbrev DividedPowerPullbackChart.obj
 noncomputable def DividedPowerPullbackChart.fst
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (a : DividedPowerPullbackChart f g) : a.obj ⟶ T :=
-  a.data.cone.fst ≫ openDividedPowerInclusion T a.left.val.ι
+  a.data.cone.fst ≫ openDividedPowerInclusion T a.left.1.ι
 
 attribute [local implicit_reducible] DividedPowerPullbackChart.fst
 
 noncomputable def DividedPowerPullbackChart.snd
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (a : DividedPowerPullbackChart f g) : a.obj ⟶ T' :=
-  a.data.cone.snd ≫ openDividedPowerInclusion T' a.right.val.ι
+  a.data.cone.snd ≫ openDividedPowerInclusion T' a.right.1.ι
 
 attribute [local implicit_reducible] DividedPowerPullbackChart.snd
 
@@ -697,8 +698,8 @@ theorem DividedPowerPullbackChart.isPullbackDP
     {T T' S : DividedPowerScheme.{u}} {f : T ⟶ S} {g : T' ⟶ S}
     (a : DividedPowerPullbackChart f g) :
     IsPullback a.data.cone.fst a.data.cone.snd
-      (restrictDividedPowerHom f a.base.val a.left.val a.left_le)
-      (restrictDividedPowerHom g a.base.val a.right.val a.right_le) :=
+      (restrictDividedPowerHom f a.base.1 a.left.1 a.left_le)
+      (restrictDividedPowerHom g a.base.1 a.right.1 a.right_le) :=
   IsPullback.of_isLimit a.data.isLimit
 
 theorem DividedPowerPullbackChart.hom_ext
@@ -707,10 +708,10 @@ theorem DividedPowerPullbackChart.hom_ext
     (h₁ : p ≫ a.fst = q ≫ a.fst) (h₂ : p ≫ a.snd = q ≫ a.snd) : p = q := by
   apply a.isPullbackDP.hom_ext
   · apply DividedPowerScheme.Hom.ext
-    apply (cancel_mono a.left.val.ι).mp
+    apply (cancel_mono a.left.1.ι).mp
     exact congrArg DividedPowerScheme.Hom.hom h₁
   · apply DividedPowerScheme.Hom.ext
-    apply (cancel_mono a.right.val.ι).mp
+    apply (cancel_mono a.right.1.ι).mp
     exact congrArg DividedPowerScheme.Hom.hom h₂
 
 end Crystalline.DividedPowerScheme

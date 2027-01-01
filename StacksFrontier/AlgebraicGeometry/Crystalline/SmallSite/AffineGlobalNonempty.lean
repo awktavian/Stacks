@@ -96,13 +96,6 @@ depends on the choice.
 * [Stacks Project, Tag 07MF](https://stacks.math.columbia.edu/tag/07MF)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -288,7 +281,7 @@ theorem exists_crystalline_hom (s : AffineCrystallineSituation.{u, u})
     ⟨s.C, ⟨AlgEquiv.refl⟩⟩ (freePolynomialPresentation s)
     (surjective_freePolynomialPresentation s) B
   exact ⟨_, (((levelCrystallineThickening s (freePolynomialPresentation s)
-    (surjective_freePolynomialPresentation s)).2 e he).property).1, ⟨g⟩⟩
+    (surjective_freePolynomialPresentation s)).2 e he).2).1, ⟨g⟩⟩
 
 namespace GlobalCrystallineSituation
 

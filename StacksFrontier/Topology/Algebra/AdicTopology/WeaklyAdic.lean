@@ -189,7 +189,7 @@ public lemma weaklyPreAdic_tfae (A : Type u) [CommRing A] [TopologicalSpace A]
         · intro hU
           obtain ⟨n, -, hn⟩ := hbasis.mem_iff.mp hU
           refine ⟨J ^ n, hsourceOpenPowers n, ?_⟩
-          change ((Ideal.map e.toRingHom (J ^ n)).closure : Set A) ⊆ U
+          show ((Ideal.map e.toRingHom (J ^ n)).closure : Set A) ⊆ U
           rw [hmapPow n]
           simpa only [Ideal.coe_closure, Submodule.topologicalClosure_coe] using hn
         · rintro ⟨L, hL, hLU⟩
@@ -220,7 +220,7 @@ public lemma weaklyPreAdic_tfae (A : Type u) [CommRing A] [TopologicalSpace A]
         obtain ⟨n, -, hn⟩ := hIadic.hasBasis_nhds_zero.mem_iff.mp hU
         exact ⟨n, hn⟩
     obtain ⟨K, hK⟩ :=
-      RingHom.isPreAdmissible_of_isTaut φ htaut ⟨I, hIdef⟩
+      RingHom.isPreAdmissible_of_isTaut φ hcont htaut ⟨I, hIdef⟩
     refine ⟨⟨K, hK⟩, K, hK, ?_⟩
     intro m hm
     obtain ⟨L, hLopen, hLK⟩ := htaut.2.mem_iff.mp (hK.1.mem_nhds (zero_mem K))
@@ -232,7 +232,7 @@ public lemma weaklyPreAdic_tfae (A : Type u) [CommRing A] [TopologicalSpace A]
       intro x hx
       change x ∈ closure (Ideal.map φ (I ^ (n + 1)) : Set A) at hx
       apply hLK
-      change x ∈ closure (Ideal.map φ L : Set A)
+      show x ∈ closure (Ideal.map φ L : Set A)
       exact closure_mono (Ideal.map_mono hn') hx
     have hbase : Ideal.map φ (I ^ (n + 1)) ≤ E := by
       intro x hx
@@ -316,7 +316,7 @@ public instance isWeaklyAdic_completion (A : Type*) [CommRing A] [TopologicalSpa
     refine ⟨A', ringA', topologyA', topologicalRingA', linearTopologyA', hAdic,
       (UniformSpace.Completion.coeRingHom : A →+* C).comp φ,
       (UniformSpace.Completion.continuous_coe A).comp hφ, ?_⟩
-    exact RingHom.isTaut_comp φ _ (UniformSpace.Completion.continuous_coe A)
+    exact RingHom.isTaut_comp φ _ hφ (UniformSpace.Completion.continuous_coe A)
       hφ_taut (RingHom.isTaut_completion (A := A))
   let : TopologicalRing.IsWeaklyPreAdic C := hpre
   exact TopologicalRing.IsWeaklyAdic.mk
@@ -658,6 +658,7 @@ public lemma exists_fg_isAdic_of_fg_closure_powers_basis
     A A (inferInstance) I.adicTopology (adic_topological_ring I)
     (Ideal.isLinearTopology I) (inferInstance) (inferInstance)
     (inferInstance) (inferInstance) (RingHom.id A)
+    (continuous_id_adic_source I.topologicalClosure I hdef I.le_topologicalClosure)
     (taut_id_adic_source I.topologicalClosure I hdef I.le_topologicalClosure rfl)
     ⟨I, hIfg, rfl⟩ (inferInstance) (inferInstance)
 
@@ -673,14 +674,14 @@ public lemma _root_.Ideal.finite_quotient_comap_subtype {A : Type*} [CommRing A]
   let f : ↥I →ₗ[A] A ⧸ K := (Ideal.Quotient.mkₐ A K).toLinearMap.comp I.subtype
   have hker : LinearMap.ker f = Submodule.comap I.subtype K := by
     ext x
-    change Ideal.Quotient.mk K x.val = 0 ↔ x.val ∈ K
+    show Ideal.Quotient.mk K x.1 = 0 ↔ x.1 ∈ K
     exact Ideal.Quotient.eq_zero_iff_mem
   have hrange : LinearMap.range f = Submodule.restrictScalars A (I.map q) := by
     ext z
-    change z ∈ LinearMap.range f ↔ z ∈ I.map q
+    show z ∈ LinearMap.range f ↔ z ∈ I.map q
     refine ⟨?_, ?_⟩
     · rintro ⟨x, rfl⟩
-      exact Ideal.mem_map_of_mem q x.property
+      exact Ideal.mem_map_of_mem q x.2
     · intro hz
       obtain ⟨x, hx, hzx⟩ := (Ideal.mem_map_iff_of_surjective q
         (Ideal.Quotient.mk_surjective (I := K))).1 hz
@@ -709,6 +710,7 @@ public lemma exists_fg_isAdic_of_quotient_closure_sq_finite
     A A (inferInstance) J.adicTopology (adic_topological_ring J)
     (Ideal.isLinearTopology J) (inferInstance) (inferInstance)
     (inferInstance) (inferInstance) (RingHom.id A)
+    (continuous_id_adic_source I J hI hJI)
     (taut_id_adic_source I J hI hJI hcl)
     ⟨J, hJfg, rfl⟩ (inferInstance) (inferInstance)
 
@@ -769,8 +771,6 @@ private theorem map_closure_pow_le {R S : Type*} [CommRing R] [TopologicalSpace 
     _ = Ideal.closure (L.map φ ^ n) := by rw [Ideal.map_pow]
     _ ≤ Ideal.closure (K ^ n) := closure_mono (Ideal.pow_right_mono hLK n)
 
-set_option synthInstance.maxHeartbeats 80000 in
--- instance search for the topological and algebra structures on the completed tensor product
 /-- The completed tensor product of weakly pre-adic linearly topologized rings
 over a commutative ring is weakly adic. -/
 @[stacks 0GXJ]
@@ -795,26 +795,26 @@ public theorem completedTensorProduct_isWeaklyAdic
           (B := B) (A := A) (C := C) hApre hCpre
         let ιA := {I : Ideal A // IsOpen (I : Set A) ∧ I ≤ IA}
         let ιC := {J : Ideal C // IsOpen (J : Set C) ∧ J ≤ JC}
-        let I : ιA → Ideal A := fun i => i.val
-        let J : ιC → Ideal C := fun j => j.val
+        let I : ιA → Ideal A := fun i => i.1
+        let J : ιC → Ideal C := fun j => j.1
         have bI : (nhds (0 : A)).HasBasis (fun _ : ιA => True) (fun i => (I i : Set A)) := by
           refine (IsLinearTopology.hasBasis_open_ideal (R := A)).to_hasBasis
             (fun L hL => ⟨⟨L ⊓ IA, hL.inter hIAdef.1, inf_le_right⟩, trivial, inf_le_left⟩)
-            (fun i _ => ⟨i.val, i.property.1, le_rfl⟩)
+            (fun i _ => ⟨i.1, i.2.1, le_rfl⟩)
         have bJ : (nhds (0 : C)).HasBasis (fun _ : ιC => True) (fun j => (J j : Set C)) := by
           refine (IsLinearTopology.hasBasis_open_ideal (R := C)).to_hasBasis
             (fun L hL => ⟨⟨L ⊓ JC, hL.inter hJCdef.1, inf_le_right⟩, trivial, inf_le_left⟩)
-            (fun j _ => ⟨j.val, j.property.1, le_rfl⟩)
+            (fun j _ => ⟨j.1, j.2.1, le_rfl⟩)
         let φA : A →+* T := RingHom.comp UniformSpace.Completion.coeRingHom
           ((Algebra.TensorProduct.includeLeft : A →ₐ[B] A ⊗[B] C).toRingHom)
         let φC : C →+* T := RingHom.comp UniformSpace.Completion.coeRingHom
           ((Algebra.TensorProduct.includeRight : C →ₐ[B] A ⊗[B] C).toRingHom)
         have hφA : Continuous φA := by
-          change Continuous (fun a : A => ((a ⊗ₜ[B] (1 : C) : A ⊗[B] C) : T))
+          show Continuous (fun a : A => ((a ⊗ₜ[B] (1 : C) : A ⊗[B] C) : T))
           exact (UniformSpace.Completion.continuous_coe (A ⊗[B] C)).comp
             (TopologicalRing.continuous_tmul_const (R := B) (M := A) (N := C) (1 : C))
         have hφC : Continuous φC := by
-          change Continuous (fun c : C => (((1 : A) ⊗ₜ[B] c : A ⊗[B] C) : T))
+          show Continuous (fun c : C => (((1 : A) ⊗ₜ[B] c : A ⊗[B] C) : T))
           exact (UniformSpace.Completion.continuous_coe (A ⊗[B] C)).comp
             (TopologicalRing.continuous_const_tmul (R := B) (M := A) (N := C) (1 : A))
         let i₀ : ιA := ⟨IA, hIAdef.1, le_rfl⟩
@@ -858,8 +858,8 @@ public theorem completedTensorProduct_isWeaklyAdic
           obtain ⟨p, -, hp⟩ := (TopologicalRing.hasBasis_projectionKernel I J bI bJ).mem_iff.mp hU
           let i : ιA := p.1
           let j : ιC := p.2
-          have hIi : (I i : Set A) ∈ nhds (0 : A) := i.property.1.mem_nhds (by simp)
-          have hJj : (J j : Set C) ∈ nhds (0 : C) := j.property.1.mem_nhds (by simp)
+          have hIi : (I i : Set A) ∈ nhds (0 : A) := i.2.1.mem_nhds (by simp)
+          have hJj : (J j : Set C) ∈ nhds (0 : C) := j.2.1.mem_nhds (by simp)
           obtain ⟨n, hn⟩ := hIAdef.2 (I i : Set A) hIi
           obtain ⟨m, hm⟩ := hJCdef.2 (J j : Set C) hJj
           have hn' : IA ^ n ≤ I i := SetLike.coe_subset_coe.mp hn

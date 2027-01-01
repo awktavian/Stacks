@@ -90,9 +90,8 @@ abbrev FGSubalgebraAbove : Type u := {A : Subalgebra Λ R // A.FG ∧ A₀ ≤ A
 variable {Λ R A₀} in
 /-- The finitely generated subalgebras above a finitely generated one are directed. -/
 instance [Fact A₀.FG] : IsDirectedOrder (FGSubalgebraAbove Λ R A₀) where
-  directed A A' := ⟨⟨A.val ⊔ A'.val, A.property.1.sup A'.property.1,
-      A.property.2.trans le_sup_left⟩,
-    le_sup_left (a := A.val), le_sup_right (a := A.val)⟩
+  directed A A' := ⟨⟨A.1 ⊔ A'.1, A.2.1.sup A'.2.1, A.2.2.trans le_sup_left⟩,
+    le_sup_left (a := A.1), le_sup_right (a := A.1)⟩
 
 variable {Λ R A₀} in
 /-- The type of finitely generated subalgebras above a finitely generated `A₀` is nonempty: it
@@ -106,13 +105,13 @@ instance [Fact A₀.FG] : IsFiltered (FGSubalgebraAbove Λ R A₀) :=
 
 /-- The diagram of rings of the finitely generated subalgebras above `A₀`. -/
 def fgSubalgebraAboveRingDiagram : FGSubalgebraAbove Λ R A₀ ⥤ CommRingCat.{u} where
-  obj A := CommRingCat.of A.val
+  obj A := CommRingCat.of A.1
   map h := CommRingCat.ofHom (Subalgebra.inclusion (leOfHom h)).toRingHom
 
 /-- The cocone of inclusions of the finitely generated subalgebras above `A₀` into `R`. -/
 def fgSubalgebraAboveRingCocone : Cocone (fgSubalgebraAboveRingDiagram Λ R A₀) where
   pt := CommRingCat.of R
-  ι := { app A := CommRingCat.ofHom A.val.val.toRingHom }
+  ι := { app A := CommRingCat.ofHom A.1.val.toRingHom }
 
 /-- **`R` is the filtered colimit of its finitely generated subalgebras above `A₀`.** -/
 noncomputable def fgSubalgebraAboveRingCoconeIsColimit [Fact A₀.FG] :
@@ -151,7 +150,7 @@ theorem isFirstOrderThickening_iso_comp {X X' Y : Scheme.{u}} (e : X ⟶ X') [Is
 variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (AlgebraicGeometry.BigFppfOver B S hS))
   (V : AlgebraicGeometry.BigFppfOver B S hS)
-  (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤
+  (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤
     (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
   (hy : y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom)
 
@@ -161,7 +160,7 @@ preserving, the 2-fibre product `(Sch/V)_{fppf} ×_{y, 𝒳 × 𝒳, Δ} 𝒳` h
 first-order thickenings, in the sense of `Deformation.Artin.HasThickeningDescent`. -/
 theorem hasThickeningDescent_diagonalFibre
     (h3 : Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u} B S hS 𝒳) :
-    HasThickeningDescent B V.left.obj V.left.property
+    HasThickeningDescent B V.left.1 V.left.2
       (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p
         (CatFiberedInGroupoids.product 𝒳 𝒳).val.p y
         (AlgebraicGeometry.Stack.diagonalBasedFunctor B S hS 𝒳).toFunctor) := by
@@ -169,7 +168,7 @@ theorem hasThickeningDescent_diagonalFibre
   intro ξ U i hUaff hUlft hthick ⟨W, hWaff, hUW⟩
   have hp : 𝒳.val.p.IsFiberedInGroupoids := 𝒳.isFiberedInGroupoids
   have : 𝒳.val.p.IsFibered := hp.isFibered
-  let VV := AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property
+  let VV := AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2
   have hY₁ : Y₁' y ⋙ 𝒳.val.p = Over.map V.hom := h1' hy
   have hY₂ : Y₂' y ⋙ 𝒳.val.p = Over.map V.hom := h2' hy
   let T := (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p
@@ -180,8 +179,8 @@ theorem hasThickeningDescent_diagonalFibre
     Stacks.Thickenings.isAffine_of_isThickening hthick.isThickening
   have : IsAffine W := hWaff
   have : IsClosedImmersion (VV.map i) := hthick.1
-  let fU : VV.obj U ⟶ V.left.obj := B.inclusion.map U.hom
-  let fT : VV.obj T ⟶ V.left.obj := B.inclusion.map T.hom
+  let fU : VV.obj U ⟶ V.left.1 := B.inclusion.map U.hom
+  let fT : VV.obj T ⟶ V.left.1 := B.inclusion.map T.hom
   have hiT : VV.map i ≫ fT = fU := by
     have h := congrArg B.inclusion.map (Over.w i)
     rwa [B.inclusion.map_comp] at h
@@ -201,7 +200,7 @@ theorem hasThickeningDescent_diagonalFibre
   let q : R →ₐ[Λ] R₀ :=
     { (VV.map i).appTop.hom with
       commutes' := fun l => by
-        change (VV.map i).appTop.hom (τ.appTop.hom l) = (VV.map i ≫ τ).appTop.hom l
+        show (VV.map i).appTop.hom (τ.appTop.hom l) = (VV.map i ≫ τ).appTop.hom l
         rw [Scheme.Hom.comp_appTop]
         rfl }
   have hqsurj : Function.Surjective q :=
@@ -224,64 +223,64 @@ theorem hasThickeningDescent_diagonalFibre
     simpa [G, Set.image_image, hlift] using hs₀
   let J := FGSubalgebraAbove Λ R A₀
   have hWc : B.Contains W :=
-    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion W.ι) V.left.property
+    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion W.ι) V.left.2
   have hΛc : B.Contains (Spec Λ) :=
     lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion (W : Scheme.{u}).isoSpec.inv) hWc
-  have hAc (A : J) : B.Contains (Spec (CommRingCat.of A.val)) := by
-    have : Algebra.FiniteType Λ A.val := (Subalgebra.fg_iff_finiteType A.val).mp A.property.1
-    exact Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit Λ A.val
+  have hAc (A : J) : B.Contains (Spec (CommRingCat.of A.1)) := by
+    have : Algebra.FiniteType Λ A.1 := (Subalgebra.fg_iff_finiteType A.1).mp A.2.1
+    exact Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit Λ A.1
       hΛc
-  let toV : Spec Λ ⟶ V.left.obj := (W : Scheme.{u}).isoSpec.inv ≫ W.ι
-  let stage (A : J) : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property :=
-    Over.mk (ObjectProperty.homMk (X := B.obj (hAc A)) (Y := B.obj V.left.property)
-      (Spec.map (CommRingCat.ofHom (algebraMap Λ A.val)) ≫ toV))
+  let toV : Spec Λ ⟶ V.left.1 := (W : Scheme.{u}).isoSpec.inv ≫ W.ι
+  let stage (A : J) : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 :=
+    Over.mk (ObjectProperty.homMk (X := B.obj (hAc A)) (Y := B.obj V.left.2)
+      (Spec.map (CommRingCat.ofHom (algebraMap Λ A.1)) ≫ toV))
   let stageMap {A A' : J} (h : A ≤ A') : stage A' ⟶ stage A :=
     Over.homMk (ObjectProperty.homMk
       (Spec.map (CommRingCat.ofHom (Subalgebra.inclusion h).toRingHom))) (by
         apply ObjectProperty.hom_ext
-        change Spec.map _ ≫ Spec.map _ ≫ toV = Spec.map _ ≫ toV
+        show Spec.map _ ≫ Spec.map _ ≫ toV = Spec.map _ ≫ toV
         rw [← Category.assoc, ← Spec.map_comp]
         rfl)
-  let D : Jᵒᵖ ⥤ AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property :=
+  let D : Jᵒᵖ ⥤ AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 :=
     { obj := fun A => stage A.unop
       map := fun h => stageMap (leOfHom h.unop)
       map_id := fun A => by
         apply Over.OverMorphism.ext
         apply ObjectProperty.hom_ext
-        change Spec.map _ = 𝟙 _
-        rw [show CommRingCat.ofHom (Subalgebra.inclusion (le_refl A.unop.val)).toRingHom =
+        show Spec.map _ = 𝟙 _
+        rw [show CommRingCat.ofHom (Subalgebra.inclusion (le_refl A.unop.1)).toRingHom =
           𝟙 _ from rfl, Spec.map_id]
       map_comp := fun h h' => by
         apply Over.OverMorphism.ext
         apply ObjectProperty.hom_ext
-        change Spec.map _ = Spec.map _ ≫ Spec.map _
+        show Spec.map _ = Spec.map _ ≫ Spec.map _
         rw [← Spec.map_comp]
         rfl }
   have hRc : B.Contains (Spec R) :=
-    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion (VV.obj T).isoSpec.inv) T.left.property
-  let T₁ : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property :=
-    Over.mk (ObjectProperty.homMk (X := B.obj hRc) (Y := B.obj V.left.property)
+    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion (VV.obj T).isoSpec.inv) T.left.2
+  let T₁ : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 :=
+    Over.mk (ObjectProperty.homMk (X := B.obj hRc) (Y := B.obj V.left.2)
       (Spec.map τ.appTop ≫ toV))
   let c : Cone D :=
     { pt := T₁
       π :=
         { app := fun A => Over.homMk (ObjectProperty.homMk
-            (Spec.map (CommRingCat.ofHom A.unop.val.val.toRingHom))) (by
+            (Spec.map (CommRingCat.ofHom A.unop.1.val.toRingHom))) (by
               apply ObjectProperty.hom_ext
-              change Spec.map _ ≫ Spec.map _ ≫ toV = Spec.map _ ≫ toV
+              show Spec.map _ ≫ Spec.map _ ≫ toV = Spec.map _ ≫ toV
               rw [← Category.assoc, ← Spec.map_comp]
               rfl)
           naturality := fun A A' h => by
             apply Over.OverMorphism.ext
             apply ObjectProperty.hom_ext
-            change 𝟙 _ ≫ Spec.map _ = Spec.map _ ≫ Spec.map _
+            show 𝟙 _ ≫ Spec.map _ = Spec.map _ ≫ Spec.map _
             rw [Category.id_comp, ← Spec.map_comp]
             rfl } }
   have hc : IsLimit (VV.mapCone c) := by
     convert isLimitOfPreserves Scheme.Spec (fgSubalgebraAboveRingCoconeIsColimit Λ R A₀).op
       using 1 <;> rfl
   have haff : ∀ A, IsAffineOver B S hS ((D ⋙ Over.map V.hom).obj A) := fun A =>
-    (inferInstance : IsAffine (Spec (CommRingCat.of A.unop.val)))
+    (inferInstance : IsAffine (Spec (CommRingCat.of A.unop.1)))
   have hcaff' : IsAffineOver B S hS ((Over.map V.hom).obj c.pt) :=
     (inferInstance : IsAffine (Spec R))
   let D' : Jᵒᵖ ⥤ BigAffineFppf B S hS := (IsAffineOver B S hS).lift (D ⋙ Over.map V.hom) haff
@@ -291,7 +290,7 @@ theorem hasThickeningDescent_diagonalFibre
         { app := fun A => ObjectProperty.homMk ((Over.map V.hom).map (c.π.app A))
           naturality := fun A A' h => by
             apply ObjectProperty.hom_ext
-            change 𝟙 _ ≫ (Over.map V.hom).map (c.π.app A') =
+            show 𝟙 _ ≫ (Over.map V.hom).map (c.π.app A') =
               (Over.map V.hom).map (c.π.app A) ≫ (Over.map V.hom).map (D.map h)
             rw [Category.id_comp, ← Functor.map_comp, c.w h] } }
   have hc' : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c') := hc
@@ -308,7 +307,7 @@ theorem hasThickeningDescent_diagonalFibre
     exact hTT₁)
   let isoT' : T ⟶ T₁ := Over.homMk (ObjectProperty.homMk (VV.obj T).isoSpec.hom) (by
     apply ObjectProperty.hom_ext
-    change (VV.obj T).isoSpec.hom ≫ Spec.map τ.appTop ≫ toV = fT
+    show (VV.obj T).isoSpec.hom ≫ Spec.map τ.appTop ≫ toV = fT
     rw [← hTT₁, Iso.hom_inv_id_assoc])
   have hiso : isoT' ≫ isoT = 𝟙 T := by
     apply Over.OverMorphism.ext
@@ -324,33 +323,32 @@ theorem hasThickeningDescent_diagonalFibre
     have h := VertHom.restrict_fac hp hY₁ hY₂ (isoT' ≫ c.π.app k) χ
     rw [hres] at h
     exact h.trans (congrArg _ (sectOf_objOf hy (D.obj k) χ hp).symm))
-  have : Algebra.FiniteType Λ k.unop.val :=
-    (Subalgebra.fg_iff_finiteType k.unop.val).mp k.unop.property.1
+  have : Algebra.FiniteType Λ k.unop.1 := (Subalgebra.fg_iff_finiteType k.unop.1).mp k.unop.2.1
   refine ⟨ξ', e, ?_, ?_, ?_⟩
-  · exact (inferInstance : IsAffine (Spec (CommRingCat.of k.unop.val)))
-  · change LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap Λ k.unop.val)) ≫ toV)
-    have : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap Λ k.unop.val))) :=
+  · exact (inferInstance : IsAffine (Spec (CommRingCat.of k.unop.1)))
+  · show LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap Λ k.unop.1)) ≫ toV)
+    have : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap Λ k.unop.1))) :=
       HasRingHomProperty.Spec_iff.mpr (RingHom.finiteType_algebraMap.mpr inferInstance)
     have : LocallyOfFiniteType toV := by
       simp only [toV]
       infer_instance
     infer_instance
   · have hea : VV.map e.a = (VV.obj T).isoSpec.hom ≫
-        Spec.map (CommRingCat.ofHom k.unop.val.val.toRingHom) := by
+        Spec.map (CommRingCat.ofHom k.unop.1.val.toRingHom) := by
       rw [he]
       rfl
-    have hsq := surjective_ker_sq_of_le_subalgebra q hqker (G : Set R) hG k.unop.val
-      ((Algebra.subset_adjoin).trans k.unop.property.2)
+    have hsq := surjective_ker_sq_of_le_subalgebra q hqker (G : Set R) hG k.unop.1
+      ((Algebra.subset_adjoin).trans k.unop.2.2)
     have key : VV.map i ≫ (VV.obj T).isoSpec.hom ≫
-        Spec.map (CommRingCat.ofHom k.unop.val.val.toRingHom) = (VV.obj U).isoSpec.hom ≫
-        Spec.map (CommRingCat.ofHom k.unop.val.val.toRingHom ≫ (VV.map i).appTop) := by
+        Spec.map (CommRingCat.ofHom k.unop.1.val.toRingHom) = (VV.obj U).isoSpec.hom ≫
+        Spec.map (CommRingCat.ofHom k.unop.1.val.toRingHom ≫ (VV.map i).appTop) := by
       rw [Spec.map_comp]
       exact (Scheme.isoSpec_hom_naturality_assoc (VV.map i) _).symm
-    change Stacks.Thickenings.IsFirstOrderThickening (VV.map i ≫ VV.map e.a)
+    show Stacks.Thickenings.IsFirstOrderThickening (VV.map i ≫ VV.map e.a)
     rw [hea]
     have h := isFirstOrderThickening_iso_comp (VV.obj U).isoSpec.hom _
       (Stacks.Smooth.isFirstOrderThickening_specMap
-        (CommRingCat.ofHom k.unop.val.val.toRingHom ≫ (VV.map i).appTop) hsq.1 hsq.2)
+        (CommRingCat.ofHom k.unop.1.val.toRingHom ≫ (VV.map i).appTop) hsq.1 hsq.2)
     rwa [← key] at h
 
 end Deformation.Artin

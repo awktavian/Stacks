@@ -127,8 +127,8 @@ theorem isProper_toScheme_map_of_isPullback (X : CurveFamily B hZ)
     IsProper ((BigFppfOver.toScheme B integerBase hZ).map v) := by
   have h₁ : Space.IsProper B integerBase hZ (yoneda.map v) :=
     (Space.isProper_isStableUnderBaseChange B integerBase hZ).of_isPullback
-      (Space.isPullback_homMk B integerBase hZ X.total.property
-        (isAlgebraicSpace_yoneda B integerBase hZ W) (schemeSpace X.base).property
+      (Space.isPullback_homMk B integerBase hZ X.total.2
+        (isAlgebraicSpace_yoneda B integerBase hZ W) (schemeSpace X.base).2
         (isAlgebraicSpace_yoneda B integerBase hZ V) h) X.proper
   have h₂ := (Space.presheaf_isProper_iff B integerBase hZ (yoneda.map v)
     (isAlgebraicSpace_yoneda B integerBase hZ V) (isAlgebraicSpace_yoneda B integerBase hZ W)
@@ -337,9 +337,9 @@ base. -/
 noncomputable def residueFieldPoint (X : CurveFamily B hZ)
     (x : (BigFppfOver.toScheme B integerBase hZ).obj X.base) :
     Space.FieldValuedPoint B integerBase hZ (schemeSpace X.base).obj where
-  carrier := X.base.left.obj.residueField x
-  contained := B.residueField_spec_contains X.base.left.property x
-  toBase := X.base.left.obj.fromSpecResidueField x ≫ X.base.hom.hom
+  carrier := X.base.left.1.residueField x
+  contained := B.residueField_spec_contains X.base.left.2 x
+  toBase := X.base.left.1.fromSpecResidueField x ≫ X.base.hom.1
   value := Space.residueFieldMap B integerBase hZ X.base x _
 
 
@@ -413,7 +413,7 @@ theorem genusLocus_eq_preimage {X Y : CurveFamily B hZ} (φ : X ⟶ Y)
     X.genusLocus g =
       (BigFppfOver.toScheme B integerBase hZ).map φ.baseMap ⁻¹' Y.genusLocus g := by
   ext x
-  change X.HasGenusAt _ g ↔ Y.HasGenusAt _ g
+  show X.HasGenusAt _ g ↔ Y.HasGenusAt _ g
   rw [← hasGenusAt_map_iff φ]
   refine hasGenusAt_iff_of_schemePoint_eq hfib ?_ g
   rw [schemePoint_residueFieldPoint]

@@ -62,52 +62,52 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The residue-field point of a scheme in the big fppf site over `S`. -/
-def residueFieldObject (U : BigFppfOver B S hS) (u : U.left.obj)
-    (hu : B.Contains (Spec (.of (U.left.obj.residueField u)))) :
+def residueFieldObject (U : BigFppfOver B S hS) (u : U.left.1)
+    (hu : B.Contains (Spec (.of (U.left.1.residueField u)))) :
     BigFppfOver B S hS :=
-  Over.mk (⟨U.left.obj.fromSpecResidueField u ≫ U.hom.hom⟩ : B.obj hu ⟶ B.obj hS)
+  Over.mk (⟨U.left.1.fromSpecResidueField u ≫ U.hom.1⟩ : B.obj hu ⟶ B.obj hS)
 
 /-- The canonical morphism from the residue-field point to its scheme. -/
 def residueFieldMap (U : BigFppfOver B S hS)
-    (u : U.left.obj) (hu : B.Contains (Spec (.of (U.left.obj.residueField u)))) :
+    (u : U.left.1) (hu : B.Contains (Spec (.of (U.left.1.residueField u)))) :
     residueFieldObject B S hS U u hu ⟶ U :=
-  Over.homMk (⟨U.left.obj.fromSpecResidueField u⟩ : B.obj hu ⟶ U.left)
+  Over.homMk (⟨U.left.1.fromSpecResidueField u⟩ : B.obj hu ⟶ U.left)
 
 /-- The morphism of residue-field points of the site induced by a morphism of the site. -/
-def residueFieldObjectMap (T Q : BigFppfOver B S hS) (f : T ⟶ Q) (p : T.left.obj) :
+def residueFieldObjectMap (T Q : BigFppfOver B S hS) (f : T ⟶ Q) (p : T.left.1) :
     residueFieldObject B S hS T p (B.residueField_spec_contains T.left.property p) ⟶
-      residueFieldObject B S hS Q (f.left.hom p)
-        (B.residueField_spec_contains Q.left.property (f.left.hom p)) :=
-  Over.homMk ⟨Spec.map (f.left.hom.residueFieldMap p)⟩ (by
+      residueFieldObject B S hS Q (f.left.1 p)
+        (B.residueField_spec_contains Q.left.property (f.left.1 p)) :=
+  Over.homMk ⟨Spec.map (f.left.1.residueFieldMap p)⟩ (by
     apply ObjectProperty.hom_ext
-    change Spec.map (f.left.hom.residueFieldMap p) ≫
-      (Q.left.obj.fromSpecResidueField (f.left.hom p) ≫ Q.hom.hom) =
-      T.left.obj.fromSpecResidueField p ≫ T.hom.hom
+    change Spec.map (f.left.1.residueFieldMap p) ≫
+      (Q.left.1.fromSpecResidueField (f.left.1 p) ≫ Q.hom.1) =
+      T.left.1.fromSpecResidueField p ≫ T.hom.1
     rw [← Category.assoc, Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField,
       Category.assoc]
     congr 1
-    exact congrArg (fun k ↦ k.hom) f.w)
+    exact congrArg (fun k ↦ k.1) f.w)
 
 /-- The induced morphism of residue-field points is compatible with the canonical morphisms to
 the schemes. -/
 theorem residueFieldObjectMap_comp (T Q : BigFppfOver B S hS) (f : T ⟶ Q)
-    (p : T.left.obj) :
+    (p : T.left.1) :
     residueFieldObjectMap B S hS T Q f p ≫
-        residueFieldMap B S hS Q (f.left.hom p)
-          (B.residueField_spec_contains Q.left.property (f.left.hom p)) =
+        residueFieldMap B S hS Q (f.left.1 p)
+          (B.residueField_spec_contains Q.left.property (f.left.1 p)) =
       residueFieldMap B S hS T p (B.residueField_spec_contains T.left.property p) ≫ f := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField f.left.hom p
+  exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField f.left.1 p
 
 /-- The induced morphism of residue-field points is an isomorphism as soon as the morphism of
 schemes induces an isomorphism of residue fields. -/
 theorem isIso_residueFieldObjectMap (T Q : BigFppfOver B S hS) (f : T ⟶ Q)
-    (p : T.left.obj) [IsIso (f.left.hom.residueFieldMap p)] :
+    (p : T.left.1) [IsIso (f.left.1.residueFieldMap p)] :
     IsIso (residueFieldObjectMap B S hS T Q f p) := by
   have : IsIso (B.inclusion.map ((Over.forget (B.obj hS)).map
       (residueFieldObjectMap B S hS T Q f p))) := by
-    change IsIso (Spec.map (f.left.hom.residueFieldMap p))
+    show IsIso (Spec.map (f.left.1.residueFieldMap p))
     infer_instance
   have : IsIso ((Over.forget (B.obj hS)).map (residueFieldObjectMap B S hS T Q f p)) :=
     isIso_of_reflects_iso _ B.inclusion
@@ -117,10 +117,10 @@ theorem isIso_residueFieldObjectMap (T Q : BigFppfOver B S hS) (f : T ⟶ Q)
 
 This runs the other way from `AlgebraicGeometry.Space.schemePoint`, which sends a
 field-valued point of `yoneda.obj U` to a point of `U`. -/
-def presheafPoint (U : BigFppfOver B S hS) (u : U.left.obj)
-    (hu : B.Contains (Spec (.of (U.left.obj.residueField u)))) :
+def presheafPoint (U : BigFppfOver B S hS) (u : U.left.1)
+    (hu : B.Contains (Spec (.of (U.left.1.residueField u)))) :
     points B S hS (yoneda.obj U) :=
-  (⟨U.left.obj.residueField u, hu, U.left.obj.fromSpecResidueField u ≫ U.hom.hom,
+  (⟨U.left.1.residueField u, hu, U.left.1.fromSpecResidueField u ≫ U.hom.1,
       residueFieldMap B S hS U u hu⟩ :
       FieldValuedPoint B S hS (yoneda.obj U)).class B S hS (yoneda.obj U)
 
@@ -133,9 +133,9 @@ structure ElementaryEtaleNeighborhood (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   /-- The scheme over the base. -/
   scheme : BigFppfOver B S hS
   /-- The distinguished point of the scheme. -/
-  point : scheme.left.obj
+  point : scheme.left.1
   /-- Its residue-field spectrum belongs to the chosen big site. -/
-  residueField_contained : B.Contains (Spec (.of (scheme.left.obj.residueField point)))
+  residueField_contained : B.Contains (Spec (.of (scheme.left.1.residueField point)))
   /-- The morphism from the scheme to the algebraic space. -/
   toSpace : yoneda.obj scheme ⟶ F
   /-- The morphism is étale. -/
@@ -161,7 +161,7 @@ structure Hom (V W : ElementaryEtaleNeighborhood B S hS F hF x) where
   /-- The map is over the algebraic space. -/
   over : yoneda.map hom ≫ W.toSpace = V.toSpace
   /-- The chosen point is preserved. -/
-  map_point : hom.left.hom V.point = W.point
+  map_point : hom.left.1 V.point = W.point
 
 /-- The category of elementary étale neighborhoods of `x`, with the morphisms of
 `AlgebraicGeometry.Space.ElementaryEtaleNeighborhood.Hom`; identities and composition are those

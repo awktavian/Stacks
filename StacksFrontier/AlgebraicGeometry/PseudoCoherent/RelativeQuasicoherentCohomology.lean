@@ -103,17 +103,17 @@ public theorem isQuasicoherent_homology_of_isPseudoCoherentFrom {X S : Scheme.{u
   obtain ⟨ι, V, hVcov, hV⟩ := hE
   choose κ U hUcov hU using hV
   refine Stacks.Modules.isQuasicoherent_of_restrict _
-    (fun q : Σ a, κ a => ((U q.1 q.2).val : X.Opens)) ?_ fun q => ?_
+    (fun q : Σ a, κ a => ((U q.1 q.2).1 : X.Opens)) ?_ fun q => ?_
   · refine SetLike.ext fun x => ⟨fun _ => trivial, fun _ => ?_⟩
-    have hxS : f.base x ∈ (⨆ a, ((V a).val : S.Opens)) := hVcov ▸ Opens.mem_top _
+    have hxS : f.base x ∈ (⨆ a, ((V a).1 : S.Opens)) := hVcov ▸ Opens.mem_top _
     obtain ⟨a, ha⟩ := Opens.mem_iSup.mp hxS
-    have hxX : x ∈ (⨆ j, ((U a j).val : X.Opens)) := (hUcov a) ▸ ha
+    have hxX : x ∈ (⨆ j, ((U a j).1 : X.Opens)) := (hUcov a) ▸ ha
     obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hxX
     exact Opens.mem_iSup.mpr ⟨⟨a, j⟩, hj⟩
   · obtain ⟨hle, n, e, hce, hcomm, hAfter⟩ := hU q.1 q.2
     have := hce
     have hloc := isQuasicoherent_homology_of_isPseudoCoherentFromAfterPushforward e
-      ((Scheme.Modules.restrictFunctor (U q.1 q.2).val.ι).mapDerivedCategory.obj E) m i hi hAfter
+      ((Scheme.Modules.restrictFunctor (U q.1 q.2).1.ι).mapDerivedCategory.obj E) m i hi hAfter
     exact isQuasicoherent_obj_homology_of_isQuasicoherent_homology_mapDerivedCategory _ E i hloc
 
 /-- Let `f : X ⟶ S` be a morphism of schemes locally of finite type and let `E` be an object of
@@ -124,7 +124,7 @@ public theorem isQuasicoherentDerived_of_isPseudoCoherent {X S : Scheme.{u}} (f 
     [LocallyOfFiniteType f] (E : DerivedCategory X.Modules) (hE : f.IsPseudoCoherent E) :
     DerivedCategoryB.derivedCategoryB
       (_root_.SheafOfModules.isQuasicoherent X.ringCatSheaf) E := by
-  change ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj E).IsQuasicoherent
+  show ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj E).IsQuasicoherent
   intro i
   exact isQuasicoherent_homology_of_isPseudoCoherentFrom f E (i - 1) i (hE (i - 1)) (by omega)
 

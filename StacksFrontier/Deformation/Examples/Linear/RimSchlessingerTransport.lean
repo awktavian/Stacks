@@ -100,15 +100,15 @@ public theorem over_map_obj_surjective {C : Type u₁} [Category.{v₁} C]
   intro Y
   refine ⟨(Over.map e.inv).obj Y, ?_⟩
   rcases Y with ⟨a, ⟨⟨⟩⟩, f⟩
-  change Over.mk ((f ≫ e.inv) ≫ e.hom) = Over.mk f
+  show Over.mk ((f ≫ e.inv) ≫ e.hom) = Over.mk f
   simp
 
 /-- The comparison functor from the fibre of `F ⋙ p` over `b` to the fibre of `p` over `b`. -/
 public def compFiberFunctor {C : Type u₁} {D : Type u₂} {B : Type u₃}
     [Category.{v₁} C] [Category.{v₂} D] [Category.{v₃} B]
     (F : C ⥤ D) (p : D ⥤ B) (b : B) : (F ⋙ p).Fiber b ⥤ p.Fiber b where
-  obj X := ⟨F.obj X.val, X.property⟩
-  map f := ⟨F.map f.val, (isHomLift_comp_iff F p _ _).1 f.property⟩
+  obj X := ⟨F.obj X.1, X.2⟩
+  map f := ⟨F.map f.1, (isHomLift_comp_iff F p _ _).1 f.2⟩
   map_id _ := Subtype.ext (F.map_id _)
   map_comp _ _ := Subtype.ext (F.map_comp _ _)
 
@@ -120,15 +120,15 @@ public noncomputable def compFiberEquivalence {C : Type u₁} {D : Type u₂} {B
     (p : D ⥤ B) (b : B) : (F ⋙ p).Fiber b ≌ p.Fiber b := by
   let G := compFiberFunctor F p b
   have : G.Faithful := ⟨fun h => Subtype.ext (F.map_injective (congrArg Subtype.val h))⟩
-  have : G.Full := ⟨fun {X Y} f => ⟨⟨F.preimage f.val,
+  have : G.Full := ⟨fun {X Y} f => ⟨⟨F.preimage f.1,
     (isHomLift_comp_iff F p _ _).2 (by
-      have h : F.map (F.preimage f.val) = f.val := F.map_preimage f.val
+      have h : F.map (F.preimage f.1) = f.1 := F.map_preimage f.1
       rw [h]
-      exact f.property)⟩,
+      exact f.2)⟩,
     Subtype.ext (F.map_preimage _)⟩⟩
   have : G.EssSurj := ⟨fun Y => by
-    obtain ⟨X, hX⟩ := hF Y.val
-    have hXb : p.obj (F.obj X) = b := hX ▸ Y.property
+    obtain ⟨X, hX⟩ := hF Y.1
+    have hXb : p.obj (F.obj X) = b := hX ▸ Y.2
     exact ⟨⟨X, hXb⟩, ⟨eqToIso (Subtype.ext hX)⟩⟩⟩
   let : G.IsEquivalence := {}
   exact G.asEquivalence
@@ -230,11 +230,11 @@ public theorem objectsOverFunctor_fiber_equiv_punit_of_isTerminal
     let y : Over x := Over.mk (inv φ)
     exact ⟨⟨y, by simpa [q, y] using hb⟩⟩
   · intro y z
-    have hterm (w : q.Fiber S) : IsTerminal (p.obj (w.val : Over x).left) := by
-      have hw : p.obj (w.val : Over x).left = S := by simpa [q] using w.property
+    have hterm (w : q.Fiber S) : IsTerminal (p.obj (w.1 : Over x).left) := by
+      have hw : p.obj (w.1 : Over x).left = S := by simpa [q] using w.property
       simpa [hw] using hs
-    let y0 : Over x := y.val
-    let z0 : Over x := z.val
+    let y0 : Over x := y.1
+    let z0 : Over x := z.1
     have : IsIso y0.hom := isIso_of_isTerminal_obj p hp (hterm y) ht y0.hom
     have : IsIso z0.hom := isIso_of_isTerminal_obj p hp (hterm z) ht z0.hom
     let α : y0.left ⟶ z0.left := y0.hom ≫ inv z0.hom
@@ -247,8 +247,8 @@ public theorem objectsOverFunctor_fiber_equiv_punit_of_isTerminal
     intro f
     apply Functor.Fiber.hom_ext
     apply Over.OverMorphism.ext
-    change f.val.left = mF.val.left
-    exact (cancel_mono z0.hom).mp (by rw [Over.w f.val, Over.w mF.val])
+    show f.1.left = mF.1.left
+    exact (cancel_mono z0.hom).mp (by rw [Over.w f.1, Over.w mF.1])
 
 /-- A pullback cone of `f₁.left` and `f₂.left` lifts to a pullback cone of `f₁` and `f₂` in
 `Over x`, with apex `c.fst ≫ A.hom`. -/

@@ -108,7 +108,7 @@ space. -/
 theorem spaceMapOfMap_base : (spaceMapOfMap φ).hom.base = 𝟙 X.carrier := by
   have h : Q₂.baseIso.hom ≫ φ.hom.base = Q₁.baseIso.hom :=
     congrArg (fun k : X ⟶ Q₁.X' => k.hom.base) th
-  change Q₂.baseIso.hom ≫ φ.hom.base ≫ Q₁.baseIso.inv = 𝟙 X.carrier
+  show Q₂.baseIso.hom ≫ φ.hom.base ≫ Q₁.baseIso.inv = 𝟙 X.carrier
   rw [← Category.assoc, h, Iso.hom_inv_id]
 
 include th in
@@ -323,10 +323,10 @@ theorem extensionHomOfMap_ideal [IsIso c₁] (h' : S₂ ⟶ S₁) (comm : t₂ �
     (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal Q₁.toAlgebraExtension.reduction.hom V)) :
     Q₂.toAlgebraExtension.ideal.app V ⟨(extensionHomOfMap φ th).hom.app V y, kernelIdeal_le_comap
         Q₁.toAlgebraExtension.reduction.hom _ (extensionHomOfMap φ th).hom
-        (hom_of_comp_eq (extensionHomOfMap_comp_reduction φ th)) V y.property⟩ =
+        (hom_of_comp_eq (extensionHomOfMap_comp_reduction φ th)) V y.2⟩ =
       ν.val.app V (Q₁.toAlgebraExtension.ideal.app V y) := by
   set g := Q₁.kernelSection y
-  have hy := (extensionHomOfMap_app_apply φ th V y.val).trans
+  have hy := (extensionHomOfMap_app_apply φ th V y.1).trans
     ((congrArg (fun z => (Q₂.thickenedPresheaf.map
       (eqToHom (congrArg op (spaceMapOfMap_opens φ th V.unop)))).hom ((Q₂.X'.presheaf.map
         (eqToHom (congrArg op (Q₂.opens_roundTrip' ((Opens.map φ.hom.base).obj
@@ -367,10 +367,10 @@ theorem residueSpecMap_toShHom_comp_baseSpecMap {A B : ArtinianLocalAlgCat.{u, u
 theorem map_comp_toBase_of_isHomLift {A B : ArtinianLocalAlgCat.{u, u, u} Λ k} (e : A ⟶ B)
     (x : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber A)
     (y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber B)
-    (a : x.val ⟶ y.val) [(schemeDeformationCategoryProjection X).IsHomLift e a] :
-    a.map ≫ x.val.toBase ≫ eqToHom (congrArg baseSpec x.property) =
-      (y.val.toBase ≫ eqToHom (congrArg baseSpec y.property)) ≫ baseSpecMap e := by
-  have hb : a.base = eqToHom x.property ≫ e ≫ eqToHom y.property.symm :=
+    (a : x.1 ⟶ y.1) [(schemeDeformationCategoryProjection X).IsHomLift e a] :
+    a.map ≫ x.1.toBase ≫ eqToHom (congrArg baseSpec x.2) =
+      (y.1.toBase ≫ eqToHom (congrArg baseSpec y.2)) ≫ baseSpecMap e := by
+  have hb : a.base = eqToHom x.2 ≫ e ≫ eqToHom y.2.symm :=
     IsHomLift.fac' (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X) e a
   rw [← Category.assoc, a.cartesian.w, hb, baseSpecMap_comp, baseSpecMap_comp,
     baseSpecMap_eqToHom, baseSpecMap_eqToHom]
@@ -387,7 +387,7 @@ theorem isomorphic_fiberSolution_baseChange {V W : FGModuleCat.{u} k} (g : V ⟶
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj V))
     (y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj W))
-    (a : x.val ⟶ y.val)
+    (a : x.1 ⟶ y.1)
     [(schemeDeformationCategoryProjection X).IsHomLift
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) a] :
     Isomorphic (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two W) y)
@@ -398,7 +398,7 @@ theorem isomorphic_fiberSolution_baseChange {V W : FGModuleCat.{u} k} (g : V ⟶
         (residueSpecMap_toShHom_comp_baseSpecMap _)
         (baseChangeIdealMap X.hom.toLRSHom.toShHom _ (residueSpecMap_toShHom_comp_baseSpecMap _))
         ((Category.comp_id _).trans (Category.id_comp _).symm)) := by
-  have th := congrArg (fun p : X.left ⟶ x.val.scheme => p.toLRSHom.toShHom) a.special_compat
+  have th := congrArg (fun p : X.left ⟶ x.1.scheme => p.toLRSHom.toShHom) a.special_compat
   have bh := congrArg (fun p => p.toLRSHom.toShHom) (map_comp_toBase_of_isHomLift
     ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) x y a)
   exact DeformationSolution.isomorphic_baseChange_of_hom _ _ _ _ _ _ _ _

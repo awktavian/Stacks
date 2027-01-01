@@ -220,7 +220,7 @@ private theorem exists_approx_of_isAffineSpace_aux {Y : (BigFppfOver B S hS)ᵒ�
         MorphismProperty Scheme.{u}) F).presheaf g := fun g _ =>
     presheaf_of_isIso B S hS hRIe
       (fun V => by
-        change _root_.AlgebraicGeometry.Etale (F.map (𝟙 V))
+        show _root_.AlgebraicGeometry.Etale (F.map (𝟙 V))
         rw [F.map_id]
         infer_instance) g
   have isoS : ∀ {G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : G ⟶ H) [IsIso g],
@@ -228,7 +228,7 @@ private theorem exists_approx_of_isAffineSpace_aux {Y : (BigFppfOver B S hS)ᵒ�
         MorphismProperty Scheme.{u}) F).presheaf g := fun g _ =>
     presheaf_of_isIso B S hS hRIs
       (fun V => by
-        change _root_.AlgebraicGeometry.Surjective (F.map (𝟙 V))
+        show _root_.AlgebraicGeometry.Surjective (F.map (𝟙 V))
         rw [F.map_id]
         infer_instance) g
   -- the closed subscheme of `Y₀` underlying `C`
@@ -281,9 +281,8 @@ private theorem exists_approx_of_isAffineSpace_aux {Y : (BigFppfOver B S hS)ᵒ�
     have sqY : IsPullback (yoneda.map s') (yoneda.map r) (yoneda.map (s₀ i)) (yoneda.map q') := by
       rw [hs']
       exact hsr.isPullback _
-    have hw : s' ≫ s₀ i = r ≫ q' :=
-      yoneda.map_injective (by rw [Functor.map_comp, Functor.map_comp]; exact sqY.w)
-    have sqS := (IsPullback.of_map yoneda hw sqY).map F
+    have hw : s' ≫ s₀ i = r ≫ q' := yoneda.map_injective (by simpa using sqY.w)
+    have sqS := (IsPullback.of_map yoneda hw (by simpa using sqY)).map F
     have sqS' : IsPullback (F.map r) (F.map s') q (A i) := sqS.flip
     have key : J₀.comap (F.map r) ≤ (I i).comap (F.map s') := by
       rw [← idealPoints_le_iff]
@@ -293,10 +292,10 @@ private theorem exists_approx_of_isAffineSpace_aux {Y : (BigFppfOver B S hS)ᵒ�
       refine hT₀p i W.unop (k ≫ r) _ ?_ hk
       have h1 := congrArg (fun m => m.app W (k ≫ s')) (sq0 i).w
       have h2 := congrArg (fun m => m.app W (k ≫ r)) hq'φ
-      simp only [NatTrans.comp_app_apply, yoneda_map_app] at h1 h2
-      change (Ω i).ι.app W ((b i).app W (k ≫ s')) = _
+      simp only [FunctorToTypes.comp, yoneda_map_app] at h1 h2
+      show (Ω i).ι.app W ((b i).app W (k ≫ s')) = _
       rw [h1, ← h2]
-      change φ.app W ((k ≫ s') ≫ s₀ i) = φ.app W ((k ≫ r) ≫ q')
+      show φ.app W ((k ≫ s') ≫ s₀ i) = φ.app W ((k ≫ r) ≫ q')
       rw [Category.assoc, hw, Category.assoc]
     have hback : ∀ M : (pullback q (A i)).IdealSheafData,
         (M.comap sqS'.isoPullback.hom).comap sqS'.isoPullback.inv = M := fun M => by
@@ -329,7 +328,7 @@ private theorem exists_approx_of_isAffineSpace_aux {Y : (BigFppfOver B S hS)ᵒ�
     exact hJft A'
   refine ⟨T, hTc, hTf, ?_, fun i => ?_, ?_⟩
   · refine le_of_preimage_le_of_iso e.symm ?_
-    change C.preimage φ ≤ T.preimage φ
+    show C.preimage φ ≤ T.preimage φ
     rw [← hK, hTφ]
     exact idealPoints_le_iff.2 hJK
   · have hb : ∀ G G' : Subfunctor (Ω i).toFunctor, G.preimage (b i) = G'.preimage (b i) →
@@ -462,18 +461,18 @@ theorem hasFinitePresentationApproximation_of_isElementaryDistinguishedSquare
       U₀.ι.app (op Y) ω = p.app (op Y) k → ω ∈ T₀.obj (op Y) →
         k ∈ (idealPoints B S hS J₀).obj (op Y) := by
     intro Y k ω hω hωT
-    have hkU : p.app (op Y) k ∈ U₀.obj (op Y) := hω ▸ ω.property
+    have hkU : p.app (op Y) k ∈ U₀.obj (op Y) := hω ▸ ω.2
     obtain ⟨k', hk'⟩ := (mem_obj_iff_exists_comp B S hS U₀ sq (op Y) k).1 hkU
     have hp₀k : p₀.app (op Y) k' = ω := by
       have h1 := congrArg (fun m => m.app (op Y) k') sq.w
-      simp only [NatTrans.comp_app_apply, yoneda_map_app] at h1
+      simp only [FunctorToTypes.comp, yoneda_map_app] at h1
       apply Subtype.ext
-      change U₀.ι.app (op Y) (p₀.app (op Y) k') = U₀.ι.app (op Y) ω
+      show U₀.ι.app (op Y) (p₀.app (op Y) k') = U₀.ι.app (op Y) ω
       rw [h1]
-      change p.app (op Y) (k' ≫ i₀) = _
+      show p.app (op Y) (k' ≫ i₀) = _
       rw [hk', hω]
     have hk'm : k' ∈ (T₀.preimage p₀).obj (op Y) := by
-      change p₀.app (op Y) k' ∈ T₀.obj (op Y)
+      show p₀.app (op Y) k' ∈ T₀.obj (op Y)
       rwa [hp₀k]
     have := hT₀p₀ _ hk'm
     rwa [mem_idealPoints_comap, hk'] at this
@@ -528,7 +527,7 @@ theorem hasFinitePresentationApproximation_of_isElementaryDistinguishedSquare
     refine hT₀p Y (k ≫ prj) ((U₀.fromPreimage f).app (op Y) ω) ?_ hωT
     have h1 := congrArg (fun m => m.app (op Y) ω) (Subfunctor.fromPreimage_ι U₀ f)
     have h2 := congrArg (fun m => m.app (op Y) k) hpVf
-    simp only [NatTrans.comp_app_apply, yoneda_map_app] at h1 h2
+    simp only [FunctorToTypes.comp, yoneda_map_app] at h1 h2
     rw [h1, hω, h2]
     rfl
   obtain ⟨T₂, hT₂, hT₂f, hCT₂, hT₂Ω, hT₂p⟩ := exists_closedSubspace_approx_of_isAffineSpace hV
@@ -539,14 +538,14 @@ theorem hasFinitePresentationApproximation_of_isElementaryDistinguishedSquare
       U₀.ι.app (op Y) a = f.app (op Y) b → (a ∈ T₀.obj (op Y) ↔ b ∈ T₂.obj (op Y)) := by
     intro Y a b hab
     have hb : b ∈ Ω.obj (op Y) := by
-      change f.app (op Y) b ∈ U₀.obj (op Y)
+      show f.app (op Y) b ∈ U₀.obj (op Y)
       rw [← hab]
-      exact a.property
+      exact a.2
     have hfa : (U₀.fromPreimage f).app (op Y) ⟨b, hb⟩ = a := Subtype.ext hab.symm
     have h2 : b ∈ T₂.obj (op Y) ↔
         (⟨b, hb⟩ : Ω.toFunctor.obj (op Y)) ∈ (T₂.preimage Ω.ι).obj (op Y) := Iff.rfl
     rw [h2, hT₂Ω]
-    change a ∈ T₀.obj (op Y) ↔ (U₀.fromPreimage f).app (op Y) ⟨b, hb⟩ ∈ T₀.obj (op Y)
+    show a ∈ T₀.obj (op Y) ↔ (U₀.fromPreimage f).app (op Y) ⟨b, hb⟩ ∈ T₀.obj (op Y)
     rw [hfa]
   -- `T₂` vanishes compatibly with the chart
   have hT₂J : ∀ (Y : BigFppfOver B S hS) (k : Y ⟶ U) (v : V.obj (op Y)),
@@ -558,7 +557,7 @@ theorem hasFinitePresentationApproximation_of_isElementaryDistinguishedSquare
     have hi : yoneda.map k ≫ p = yoneda.map v' ≫ ψ := by
       apply yonedaEquiv.injective
       rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map, yonedaEquiv_yoneda_map, hψ]
-      change p.app (op Y) k = f.app (op Y) (e.inv.app (op Y) (e.hom.app (op Y) v))
+      show p.app (op Y) k = f.app (op Y) (e.inv.app (op Y) (e.hom.app (op Y) v))
       rw [← hv]
       exact congrArg _ hev.symm
     set k₂ := rp.lift (yoneda.map k) v' hi
@@ -566,7 +565,7 @@ theorem hasFinitePresentationApproximation_of_isElementaryDistinguishedSquare
       yoneda.map_injective (by rw [Functor.map_comp, hprj, rp.lift_fst])
     have hk₂s : k₂ ≫ s = v' := rp.lift_snd _ _ _
     have hk₂ : k₂ ∈ (T₂.preimage pV).obj (op Y) := by
-      change e.inv.app (op Y) (k₂ ≫ s) ∈ T₂.obj (op Y)
+      show e.inv.app (op Y) (k₂ ≫ s) ∈ T₂.obj (op Y)
       rwa [hk₂s, hev]
     have := hT₂p _ hk₂
     rwa [mem_idealPoints_comap, hk₂p] at this
@@ -585,7 +584,7 @@ theorem hasFinitePresentationApproximation_of_isElementaryDistinguishedSquare
       exact this
     · intro Y y v hy hv
       have hvC : v ∈ (C.preimage f).obj (op Y) := by
-        change f.app (op Y) v ∈ C.obj (op Y)
+        show f.app (op Y) v ∈ C.obj (op Y)
         rwa [hv]
       have : v ∈ (T.preimage f).obj (op Y) := by
         rw [hTdef, hpre₂]
@@ -600,7 +599,7 @@ theorem hasFinitePresentationApproximation_of_isElementaryDistinguishedSquare
       exact hT₀p Y k _ rfl this
     · intro Y k v hk hv
       have : v ∈ (T.preimage f).obj (op Y) := by
-        change f.app (op Y) v ∈ T.obj (op Y)
+        show f.app (op Y) v ∈ T.obj (op Y)
         rwa [hv]
       rw [hTdef, hpre₂] at this
       exact hT₂J Y k v hv this
@@ -611,11 +610,11 @@ end Induction
 
 /-- A sheaf of ideals on a chart vanishes on the base change of a closed subspace exactly when
 the closed subscheme it cuts out contains that base change. -/
-theorem le_chartKer_iff (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
-    {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ X.obj)
+theorem le_chartKer_iff (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
+    {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ X.1)
     (J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData) :
-    J ≤ chartKer B S hS X D φ ↔ D.val.preimage φ ≤ idealPoints B S hS J := by
-  rw [chartKer_eq, ← idealPoints_le_iff, idealPoints_ker_rep_snd D.property.2]
+    J ≤ chartKer B S hS X D φ ↔ D.1.preimage φ ≤ idealPoints B S hS J := by
+  rw [chartKer_eq, ← idealPoints_le_iff, idealPoints_ker_rep_snd D.2.2]
 
 /-- **A closed subspace of a quasi-compact quasi-separated algebraic space is approximated from
 above by closed subspaces of finite presentation, compatibly with a quasi-compact étale chart.**
@@ -631,25 +630,25 @@ by Noetherian approximation: the affine case is
 elementary distinguished square is
 `AlgebraicGeometry.Space.hasFinitePresentationApproximation_of_isElementaryDistinguishedSquare`. -/
 theorem exists_isFinitePresentation_le_chartKer (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) (C : ClosedSubspaces B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (C : ClosedSubspaces B S hS X.1)
     {U : BigFppfOver B S hS} [CompactSpace ((BigFppfOver.toScheme B S hS).obj U)]
-    (p : yoneda.obj U ⟶ X.obj)
+    (p : yoneda.obj U ⟶ X.1)
     (hp : MorphismProperty.presheaf (MorphismProperty.inverseImage @Etale
       (BigFppfOver.toScheme B S hS)) p)
     (J₀ : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData) (hJ₀ : J₀.IsFiniteType)
     (hJ₀C : J₀ ≤ chartKer B S hS X C p) :
-    ∃ T : ClosedSubspaces B S hS X.obj, IsFinitePresentation B S hS T.val.ι ∧ C.val ≤ T.val ∧
+    ∃ T : ClosedSubspaces B S hS X.1, IsFinitePresentation B S hS T.1.ι ∧ C.1 ≤ T.1 ∧
       J₀ ≤ chartKer B S hS X T p := by
-  have hP : HasFinitePresentationApproximation B S hS X.obj :=
+  have hP : HasFinitePresentationApproximation B S hS X.1 :=
     qcqs_induction_on_self B S hS hZ X hXqc hXqs
       (fun Y _ => HasFinitePresentationApproximation B S hS Y)
       (fun V hV => hasFinitePresentationApproximation_of_isAffineSpace hV)
       (fun W V U₀ f _ h _ hWqs hU₀qc hVa hU₀ _ _ =>
         hasFinitePresentationApproximation_of_isElementaryDistinguishedSquare hZ
-          W.obj.left.property hWqs h hU₀qc hVa
+          W.1.left.property hWqs h hU₀qc hVa
           hU₀)
-  obtain ⟨T, hTc, hTf, hCT, hTp⟩ := hP X.property C.val C.property U p hp J₀ hJ₀
+  obtain ⟨T, hTc, hTf, hCT, hTp⟩ := hP X.2 C.1 C.2 U p hp J₀ hJ₀
     ((le_chartKer_iff B S hS X C p J₀).1 hJ₀C)
   exact ⟨⟨T, hTc⟩, hTf, hCT, (le_chartKer_iff B S hS X ⟨T, hTc⟩ p J₀).2 hTp⟩
 

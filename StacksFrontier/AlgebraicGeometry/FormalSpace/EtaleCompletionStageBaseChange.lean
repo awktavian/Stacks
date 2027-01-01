@@ -84,13 +84,12 @@ private theorem etale_quotientMap_ker_projection (f : B →+* A) (hf : f.Etale)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex B)
     (K : Ideal (TopologicalRing.CompletionOver f))
     (hK : K = RingHom.ker (TopologicalRing.CompletionOver.projection f J))
-    (hJK : J.val ≤ Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f) K) :
+    (hJK : J.1 ≤ Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f) K) :
     RingHom.Etale
       (Ideal.quotientMap K (TopologicalRing.CompletionOver.canonicalMap f) hJK) := by
   subst hK
   exact TopologicalRing.CompletionOver.etale_quotientMap_canonicalMap hf J
 
-omit [IsTopologicalRing B] [IsLinearTopology B B] in
 /-- **Stacks 0AN8**, the first step of the proof read in the site. For an étale ring map
 `f : B →+* A` and a weak ideal of definition `J` of `B`, the morphism of quotient stages
 `Spec (A^∧ ⧸ K) ⟶ Spec (B ⧸ J)` induced by the canonical map `B → A^∧` is étale, where `K` is
@@ -110,20 +109,20 @@ theorem etale_stageMap_canonicalMap (f : B →+* A) (hf : f.Etale)
     (J : { J : Ideal B // TopologicalRing.IsWeakIdealOfDefinition J })
     (K : { K : Ideal (TopologicalRing.CompletionOver f) //
       TopologicalRing.IsWeakIdealOfDefinition K })
-    (hK : K.val = (J.val.map g.toRingHom).closure)
-    (hJK : J.val ≤ Ideal.comap g.toRingHom K.val) :
+    (hK : K.1 = (J.1.map g.toRingHom).closure)
+    (hJK : J.1 ≤ Ideal.comap g.toRingHom K.1) :
     AlgebraicGeometry.Etale ((BigFppfOver.toScheme 𝔅 S hS).map
       ((BigAffineFppf.inclusion 𝔅 S hS).map (g.stageMap J K hJK))) := by
-  have hker : K.val = RingHom.ker (TopologicalRing.CompletionOver.projection f J) := by
+  have hker : K.1 = RingHom.ker (TopologicalRing.CompletionOver.projection f J) := by
     rw [hK, hg, TopologicalRing.CompletionOver.ker_projection_eq_closure]
-  have hJK' : J.val ≤
-      Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f) K.val := hg ▸ hJK
-  change AlgebraicGeometry.Etale
-    (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val g.toRingHom hJK)))
+  have hJK' : J.1 ≤
+      Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f) K.1 := hg ▸ hJK
+  show AlgebraicGeometry.Etale
+    (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 g.toRingHom hJK)))
   refine (AlgebraicGeometry.HasRingHomProperty.Spec_iff
     (P := @AlgebraicGeometry.Etale.{u})).mpr ?_
-  change RingHom.Etale (Ideal.quotientMap K.val g.toRingHom hJK)
-  simpa only [hg] using etale_quotientMap_ker_projection f hf J K.val hker hJK'
+  show RingHom.Etale (Ideal.quotientMap K.1 g.toRingHom hJK)
+  simpa only [hg] using etale_quotientMap_ker_projection f hf J K.1 hker hJK'
 
 /-- **Stacks 0AN8**, the base change over a quotient stage. For an étale `f : B →+* A` and a
 point `U ⟶ Spec (B ⧸ J) ⟶ Spf B` of the formal spectrum, the base change of
@@ -149,7 +148,7 @@ theorem exists_isPullback_etale_formalSpectrumMap_completionOver_of_factorsThrou
   let F := Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)
   let _ : (BigFppfOver.topology 𝔅 S hS).Subcanonical := bigFppfOver_subcanonical 𝔅 S hS
   let _ : PreservesLimitsOfShape WalkingCospan F := by
-    change PreservesLimitsOfShape WalkingCospan
+    show PreservesLimitsOfShape WalkingCospan
       (uliftYoneda.{u + 1} (C := BigFppfOver 𝔅 S hS) ⋙
         presheafToSheaf (BigFppfOver.topology 𝔅 S hS) (Type (u + 1)))
     infer_instance
@@ -159,10 +158,10 @@ theorem exists_isPullback_etale_formalSpectrumMap_completionOver_of_factorsThrou
       TopologicalRing.IsWeakIdealOfDefinition K } :=
     ⟨RingHom.ker (TopologicalRing.CompletionOver.projection f J),
       TopologicalRing.projection_ker_isWeakIdealOfDefinition f J⟩ with hKdef
-  have hKeq : K.val = (J.val.map g.toRingHom).closure := by
+  have hKeq : K.1 = (J.1.map g.toRingHom).closure := by
     rw [hKdef, hg]
     exact TopologicalRing.CompletionOver.ker_projection_eq_closure f J
-  have hJK : J.val ≤ Ideal.comap g.toRingHom K.val := by
+  have hJK : J.1 ≤ Ideal.comap g.toRingHom K.1 := by
     rw [hKeq]
     exact Ideal.map_le_iff_le_comap.mp subset_closure
   have hsq := isPullback_formalSpectrumMap_stage 𝔅 S hS hB

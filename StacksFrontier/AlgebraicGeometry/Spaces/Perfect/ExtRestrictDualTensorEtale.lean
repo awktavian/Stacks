@@ -37,13 +37,6 @@ object `U` of the spaces-étale site of `X`** from the clause over `X`.
 * [Stacks Project, Tag 03LV](https://stacks.math.columbia.edu/tag/03LV)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -53,6 +46,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 attribute [local instance] etaleModulePullback_additive
@@ -67,8 +63,8 @@ algebraic spaces, a perfect `E ∈ D(𝒪_X)` and an arbitrary `K ∈ D(𝒪_X)`
 
 restriction being étale restriction of modules read on derived categories. -/
 def etaleRestrictDerivedDualTensorIso {X U : AlgebraicSpaces B S hS} (g : U ⟶ X)
-    (hg : IsEtale B S hS g.hom) (E K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
+    (hg : IsEtale B S hS g.hom) (E K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
     ((smallEtaleDerivedTensor B S hS U).obj
           (smallEtaleDerivedDual B S hS U
             ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj E))).obj
@@ -102,34 +98,35 @@ object of `D(𝒪_X)`, let `K` be an object of `D(𝒪_X)`, and suppose the coho
 quasi-separated object `U` of the spaces-étale site of `X`. -/
 theorem countable_ext_etaleRestrict_of_countable_sections_derivedDualTensor
     (X : AlgebraicSpaces B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
-    (hqcL : ∀ q : ℤ,
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) q).obj
+    (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hqcL : ∀ q : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) q).obj
       (((smallEtaleDerivedTensor B S hS X).obj
         (smallEtaleDerivedDual B S hS X E)).obj K)).IsQuasicoherentOnSite)
-    (hcount : ∀ v : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj v → ∀ q : ℤ,
-      Countable (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) q).obj
+    (hcount : ∀ v : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 v → ∀ q : ℤ,
+      Countable (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) q).obj
         (((smallEtaleDerivedTensor B S hS X).obj
           (smallEtaleDerivedDual B S hS X E)).obj K)).val.obj (op v)))
-    (U : SpacesEtale B S hS X) (hUqc : IsQuasiCompactSpace B S hS U.obj.left.obj)
-    (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.obj.left.obj) (i : ℤ) :
+    (U : SpacesEtale B S hS X) (hUqc : IsQuasiCompactSpace B S hS U.1.left.1)
+    (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.1.left.1) (i : ℤ) :
     Countable (DerivedCategory.Ext
-      ((etaleModulePullback.{u, u} B S hS U.obj.hom U.property).mapDerivedCategory.obj E)
-      ((etaleModulePullback.{u, u} B S hS U.obj.hom U.property).mapDerivedCategory.obj K) i) :=
-  have hEU : RingedSite.IsPerfect (smallEtaleRingedSite B S hS U.obj.left.obj U.obj.left.property)
-      ((etaleModulePullback.{u, u} B S hS U.obj.hom U.property).mapDerivedCategory.obj E) :=
-    RingedSite.IsPerfect.of_iso _ (isPerfect_smallEtaleDerivedModulePullback U.obj.hom E hE)
-      ((smallEtaleDerivedModulePullbackIsoEtale B S hS U.obj.hom U.property).app E)
-  have := (hasCountableCohomology_derivedGlobalSectionsAb_restrict B S hS hZ X
+      ((etaleModulePullback.{u, u} B S hS U.1.hom U.2).mapDerivedCategory.obj E)
+      ((etaleModulePullback.{u, u} B S hS U.1.hom U.2).mapDerivedCategory.obj K) i) :=
+  have hEU : RingedSite.IsPerfect (smallEtaleRingedSite B S hS U.1.left.1 U.1.left.2)
+      ((etaleModulePullback.{u, u} B S hS U.1.hom U.2).mapDerivedCategory.obj E) :=
+    RingedSite.IsPerfect.of_iso _ (isPerfect_smallEtaleDerivedModulePullback U.1.hom E hE)
+      ((smallEtaleDerivedModulePullbackIsoEtale B S hS U.1.hom U.2).app E)
+  have := (hasCountableCohomology_derivedGlobalSectionsAb_restrict B S hS hZ X hXqc hXqs
     (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X E)).obj K)
     hqcL hcount U hUqc hUqs).of_iso
-      ((derivedGlobalSectionsAb B S hS U.obj.left).mapIso
-        (etaleRestrictDerivedDualTensorIso B S hS U.obj.hom U.property E K hE).symm) i
-  (smallEtaleExtDerivedGlobalSectionsAbEquiv B S hS U.obj.left
-    ((etaleModulePullback.{u, u} B S hS U.obj.hom U.property).mapDerivedCategory.obj E) hEU
-    ((etaleModulePullback.{u, u} B S hS U.obj.hom U.property).mapDerivedCategory.obj K)
+      ((derivedGlobalSectionsAb B S hS U.1.left).mapIso
+        (etaleRestrictDerivedDualTensorIso B S hS U.1.hom U.2 E K hE).symm) i
+  (smallEtaleExtDerivedGlobalSectionsAbEquiv B S hS U.1.left
+    ((etaleModulePullback.{u, u} B S hS U.1.hom U.2).mapDerivedCategory.obj E) hEU
+    ((etaleModulePullback.{u, u} B S hS U.1.hom U.2).mapDerivedCategory.obj K)
     i).injective.countable
 
 end AlgebraicGeometry.Space

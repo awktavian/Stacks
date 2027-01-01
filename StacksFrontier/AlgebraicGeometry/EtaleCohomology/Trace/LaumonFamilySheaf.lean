@@ -68,7 +68,7 @@ public theorem continuous_restrictScalarsRep_characterTwist_artinSchreierCharact
         restrictScalarsMatrix b (Matrix.scalar (Fin m) (ψ (-Multiplicative.toAdd a))))
           ((Stacks.ArtinSchreier.torsorCover k A g).character x p₀ γ) := by
     funext γ
-    change restrictScalarsMatrix b ((σ γ).val * Matrix.scalar (Fin m)
+    show restrictScalarsMatrix b ((σ γ).val * Matrix.scalar (Fin m)
       ((Stacks.ArtinSchreier.artinSchreierCharacter k A g ψ x p₀ γ : Eˣ) : E)) = _
     rw [restrictScalarsMatrix_mul, Stacks.ArtinSchreier.artinSchreierCharacter_apply]
   rw [h]
@@ -160,12 +160,12 @@ public theorem continuous_restrictScalarsRep_laumonFamilyRep
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The family sheaf `pr₁^*ℱ_{σ₁} ⊗ L_ψ'(t (xⁿ⁰ + c x))` on `Spec k'[x][t]`**, with the action of

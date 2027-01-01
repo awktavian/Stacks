@@ -48,7 +48,7 @@ private theorem identityPoint_fixed_galoisAction
     (k K : Type u) [Field k] [Field K] [Algebra k K]
     (G : Grp (Over (Spec (.of k)))) (σ : K ≃ₐ[k] K) :
     Scheme.forget.map
-      ((galoisActionOnBaseChange k K G.X).ρ (MulOpposite.op σ)).asHom
+      ((galoisActionOnBaseChange k K G.X).ρ (MulOpposite.op σ))
       (identityPoint K ((Over.pullback
         (Spec.map (CommRingCat.ofHom (algebraMap k K)))).mapGrp.obj G)) =
     identityPoint K ((Over.pullback
@@ -61,7 +61,7 @@ private theorem identityPoint_fixed_galoisAction
     dsimp [unit]
     rw [CategoryTheory.Over.grpObjMkPullbackSnd_one, CategoryTheory.Over.comp_left,
       CategoryTheory.Over.ε_pullback_left]
-    change (inv (pullback.snd (𝟙 (Spec (.of k))) g) ≫
+    show (inv (pullback.snd (𝟙 (Spec (.of k))) g) ≫
         ((Over.pullback g).map (η[G.X])).left) ≫ pullback.fst G.X.hom g = _
     dsimp [CategoryTheory.Over.pullback]
     have hproj : inv (pullback.snd (𝟙 (Spec (.of k))) g) ≫
@@ -69,14 +69,14 @@ private theorem identityPoint_fixed_galoisAction
       rw [show pullback.fst (𝟙 (Spec (.of k))) g = pullback.snd (𝟙 (Spec (.of k))) g ≫ g by
         simpa using pullback.condition (f := 𝟙 (Spec (.of k))) (g := g)]
       simp
-    change (inv (pullback.snd (𝟙 (Spec (.of k))) g) ≫
+    show (inv (pullback.snd (𝟙 (Spec (.of k))) g) ≫
       pullback.lift (pullback.fst (𝟙 (Spec (.of k))) g ≫ η[G.X].left)
         (pullback.snd (𝟙 (Spec (.of k))) g) _ ≫ pullback.fst G.X.hom g) = _
     rw [pullback.lift_fst, ← Category.assoc, hproj]
   have hsnd : unit ≫ pullback.snd G.X.hom g = 𝟙 (Spec (.of K)) :=
     Over.Hom.w (η[Over.mk (pullback.snd G.X.hom g)])
   let s := Spec.map (CommRingCat.ofHom σ.toRingEquiv.toRingHom)
-  let a := (galoisActionOnBaseChange k K G.X).ρ (MulOpposite.op σ) |>.asHom
+  let a := (galoisActionOnBaseChange k K G.X).ρ (MulOpposite.op σ)
   have hfstA : a ≫ pullback.fst G.X.hom g = pullback.fst G.X.hom g := by
     dsimp [a, galoisActionOnBaseChange]
     rw [pullback.map, pullback.lift_fst]
@@ -94,7 +94,7 @@ private theorem identityPoint_fixed_galoisAction
   let e := (Over.tensorUnit_left (C := Scheme) (X := Spec (.of K))).symm ▸
     (default : Spec (.of K))
   have hpt := congrArg (fun q => (Scheme.forget.map q) e) hcomp
-  change (Scheme.forget.map a) ((Scheme.forget.map unit) e) =
+  show (Scheme.forget.map a) ((Scheme.forget.map unit) e) =
     (Scheme.forget.map unit) e
   have hpt' : (Scheme.forget.map a) ((Scheme.forget.map unit) e) =
       (Scheme.forget.map unit) ((Scheme.forget.map s) e) := by
@@ -125,10 +125,10 @@ which contains the identity is geometrically irreducible over that field. -/
 theorem geometricallyIrreducible_irreducibleComponent_of_identity
     (k : Type u) [Field k] (G : Scheme.{u}) (f : G ⟶ Spec (.of k))
     [GrpObj (Over.mk f)] (Z : irreducibleComponents G)
-    (he : Set.range (η[Over.mk f]).left ⊆ Z.val) :
+    (he : Set.range (η[Over.mk f]).left ⊆ Z.1) :
     GeometricallyIrreducible
       ((Scheme.IdealSheafData.vanishingIdeal
-        (⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩ :
+        (⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩ :
           TopologicalSpace.Closeds G)).subschemeι ≫ f) := by
   let G₀ : Grp (Over (Spec (.of k))) := Grp.mk (Over.mk f)
   let eₖ := (Over.tensorUnit_left (C := Scheme) (X := Spec (.of k))).symm ▸
@@ -140,13 +140,13 @@ theorem geometricallyIrreducible_irreducibleComponent_of_identity
   let Gₖ : Grp (Over (Spec (.of K))) := (Over.pullback g).mapGrp.obj G₀
   obtain ⟨Cₖ, hCₖ, hCₖunique⟩ := existsUnique_identityComponent K Gₖ
   let Act := galoisActionOnGeometricIrreducibleComponents k K G₀.X
-  let Cbar : Act.V := ⟨Cₖ.val, Cₖ.property⟩
+  let Cbar : Act.V := ⟨Cₖ.1, Cₖ.2⟩
   have hfixed : ∀ σ : MulOpposite (K ≃ₐ[k] K),
-      ConcreteCategory.hom (Act.ρ σ).asHom Cbar = Cbar := by
+      ConcreteCategory.hom (Act.ρ σ) Cbar = Cbar := by
     intro σ
-    let Y : irreducibleComponents Gₖ.X.left := ConcreteCategory.hom (Act.ρ σ).asHom Cbar
+    let Y : irreducibleComponents Gₖ.X.left := ConcreteCategory.hom (Act.ρ σ) Cbar
     have hY : identityPoint K Gₖ ∈ (Y : Set Gₖ.X.left) := by
-      change identityPoint K Gₖ ∈ (ConcreteCategory.hom (Act.ρ σ).asHom Cbar).val
+      show identityPoint K Gₖ ∈ (ConcreteCategory.hom (Act.ρ σ) Cbar).1
       rw [galoisActionOnGeometricIrreducibleComponents_ρ_apply_coe]
       exact ⟨identityPoint K Gₖ, hCₖ, by
         simpa [G₀, Gₖ, Act] using identityPoint_fixed_galoisAction k K G₀ σ.unop⟩

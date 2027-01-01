@@ -137,10 +137,10 @@ theorem isQuasicoherent_restrictScalars_extendScalars [IsAffineHom f] (F : S.Mod
     ((restrictScalarsPushforwardRing f).obj
       ((extendScalarsPushforwardRing f).obj F)).IsQuasicoherent := by
   have h₁ : Presheaf.IsSheaf (Opens.grothendieckTopology S.carrier)
-      (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf S.presheaf) := S.ringCatSheaf.property
+      (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf S.presheaf) := S.ringCatSheaf.2
   have h₂ : Presheaf.IsSheaf (Opens.grothendieckTopology S.carrier)
       (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf ((Opens.map f.base).op ⋙ X.presheaf)) :=
-    (pushforwardRing f.base X.ringCatSheaf).property
+    (pushforwardRing f.base X.ringCatSheaf).2
   have hA : ((restrictScalarsPushforwardRing f).obj
       (SheafOfModules.unit (pushforwardRing f.base X.ringCatSheaf))).IsQuasicoherent :=
     isQuasicoherent_restrictScalars_pushforwardRing f
@@ -157,7 +157,7 @@ theorem isQuasicoherent_restrictScalars_extendScalars [IsAffineHom f] (F : S.Mod
         h₁⟩).obj ((restrictScalarsPushforwardRing f).obj
           (SheafOfModules.unit (pushforwardRing f.base X.ringCatSheaf)))).obj
             F).IsQuasicoherent := by
-    change (((Stacks.SheafOfModules.Tensor.sheafTensor
+    show (((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨S.toRingedSpace.presheaf, S.toRingedSpace.IsSheaf⟩).obj _).obj F).IsQuasicoherent
     exact @AlgebraicGeometry.tensorSheaf_isQuasicoherent _ _ F hA hF
   exact (SheafOfModules.isQuasicoherent S.ringCatSheaf).prop_of_iso

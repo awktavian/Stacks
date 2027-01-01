@@ -72,8 +72,8 @@ theorem Scheme.IdealSheafData.exists_pow_succ_eq_bot_of_isArtinianRing {T : Sche
   let ρ : Γ(T, ⊤) ≃+* R :=
     (Scheme.Γ.mapIso e.op).symm.commRingCatIsoToRingEquiv.trans
       (Scheme.ΓSpecIso R).commRingCatIsoToRingEquiv
-  obtain ⟨N, hN⟩ := IsArtinianRing.isNilpotent_jacobson R
-  rw [IsLocalRing.ringJacobson_eq_maximalIdeal] at hN
+  obtain ⟨N, hN⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := R)
+  rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top] at hN
   set I₀ := I.ideal ⟨⊤, isAffineOpen_top T⟩ with hI₀
   have hI₀top : I₀ ≠ ⊤ := fun h =>
     hI (Scheme.IdealSheafData.ext_of_isAffine (by rw [← hI₀, h]; rfl))
@@ -83,7 +83,7 @@ theorem Scheme.IdealSheafData.exists_pow_succ_eq_bot_of_isArtinianRing {T : Sche
     have := congrArg (Ideal.comap ρ) h
     rwa [Ideal.comap_map_of_bijective ρ ρ.bijective, Ideal.comap_top] at this
   refine ⟨N, Scheme.IdealSheafData.ext_of_isAffine ?_⟩
-  change I₀ ^ (N + 1) = ⊥
+  show I₀ ^ (N + 1) = ⊥
   refine (Ideal.map_eq_bot_iff_of_injective ρ.injective).mp ?_
   rw [Ideal.map_pow, eq_bot_iff]
   calc I₀.map ρ ^ (N + 1) ≤ IsLocalRing.maximalIdeal R ^ (N + 1) :=
@@ -95,7 +95,7 @@ namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-variable {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.obj}
+variable {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.1}
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) φ)
@@ -112,15 +112,15 @@ private theorem isImmersion_arrow_mk_subschemeι {U : BigFppfOver B S hS}
 include hs in
 /-- **The invariant sheaf of ideals cutting out a closed subspace on a chart is unique**: it is
 the ideal sheaf of the base change of the closed subspace to the chart. -/
-theorem ker_rep_snd_eq_of_invariantSubspace_eq (Z : ClosedSubspaces B S hS X.obj)
+theorem ker_rep_snd_eq_of_invariantSubspace_eq (Z : ClosedSubspaces B S hS X.1)
     {J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData}
     (hJ : IsInvariantIdealSheaf B S hS hs J)
-    (hZJ : invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.val) :
-    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd φ)).ker = J := by
+    (hZJ : invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.1) :
+    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ)).ker = J := by
   refine Scheme.IdealSheafData.subobject_mk_subschemeι_inj.1
     (subschemePoints_injective B S hS (isImmersion_arrow_mk_subschemeι B S hS _)
       (isImmersion_arrow_mk_subschemeι B S hS _) ?_)
-  rw [subschemePoints_mk_ker_rep_snd B S hS Z.val Z.property.2 φ, ← hZJ,
+  rw [subschemePoints_mk_ker_rep_snd B S hS Z.1 Z.2.2 φ, ← hZJ,
     preimage_invariantSubspace B S hS hs _
       (isInvariantSubscheme_of_isInvariantIdealSheaf B S hS hs hJ)]
 
@@ -130,16 +130,16 @@ ideals.** For a closed subspace `Z ⊆ X` and a surjective étale chart `φ : U 
 of the base change `Z ×_X U ⊆ U` is invariant under the relation `U ×_X U` and cuts out `Z`, so
 the infinitesimal neighbourhoods `AlgebraicGeometry.Space.nthOrderInfinitesimalNeighbourhood` of
 Stacks 05ZV are available for every closed subspace. -/
-theorem exists_isInvariantIdealSheaf_invariantSubspace_eq (Z : ClosedSubspaces B S hS X.obj) :
+theorem exists_isInvariantIdealSheaf_invariantSubspace_eq (Z : ClosedSubspaces B S hS X.1) :
     ∃ J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData,
       IsInvariantIdealSheaf B S hS hs J ∧
-        invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.val := by
-  obtain ⟨W, ⟨hWim, hWinv⟩, hWZ⟩ := exists_invariantSubspace_eq B S hS hs he X.property Z.val
-    (isLocallyClosedSubspace_of_isClosedSubspace Z.val Z.property)
+        invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.1 := by
+  obtain ⟨W, ⟨hWim, hWinv⟩, hWZ⟩ := exists_invariantSubspace_eq B S hS hs he X.2 Z.1
+    (isLocallyClosedSubspace_of_isClosedSubspace Z.1 Z.2)
   have hW : W = Subobject.mk
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd φ)).ker.subschemeι := by
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ)).ker.subschemeι := by
     refine subschemePoints_injective B S hS hWim (isImmersion_arrow_mk_subschemeι B S hS _) ?_
-    rw [subschemePoints_mk_ker_rep_snd B S hS Z.val Z.property.2 φ, ← hWZ,
+    rw [subschemePoints_mk_ker_rep_snd B S hS Z.1 Z.2.2 φ, ← hWZ,
       preimage_invariantSubspace B S hS hs W hWinv]
   subst hW
   refine ⟨_, ?_, hWZ⟩
@@ -154,12 +154,12 @@ the invariant sheaf of ideals `J`, and let `β : T ⟶ X` be a morphism from an 
 If the `(n + 1)`st power of the ideal sheaf of the base change `Z ×_X T ⊆ T` vanishes, then `β`
 is a section of the `n`th order infinitesimal neighbourhood of `Z`. -/
 theorem mem_nthOrderInfinitesimalNeighbourhood_of_ker_pow_eq_bot
-    (Z : ClosedSubspaces B S hS X.obj)
+    (Z : ClosedSubspaces B S hS X.1)
     {J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData}
     (hJ : IsInvariantIdealSheaf B S hS hs J)
-    (hZJ : invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.val)
-    {T : BigFppfOver B S hS} (β : yoneda.obj T ⟶ X.obj) {n : ℕ}
-    (hker : ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd β)).ker ^ (n + 1) = ⊥) :
+    (hZJ : invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.1)
+    {T : BigFppfOver B S hS} (β : yoneda.obj T ⟶ X.1) {n : ℕ}
+    (hker : ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd β)).ker ^ (n + 1) = ⊥) :
     yonedaEquiv β ∈ (nthOrderInfinitesimalNeighbourhood B S hS φ J n).obj (op T) := by
   have hJker := ker_rep_snd_eq_of_invariantSubspace_eq B S hS hs Z hJ hZJ
   intro T' g k hk
@@ -183,20 +183,20 @@ spectrum of an Artinian local ring, and let `β : T ⟶ X` send some point of `T
 The base change `Z ×_X T ⊆ T` is a nonempty closed subscheme, because a point of `T` lies over a
 point of `Z`; its ideal sheaf is therefore proper, hence nilpotent. -/
 theorem exists_mem_nthOrderInfinitesimalNeighbourhood_of_isArtinianRing
-    (Z : ClosedSubspaces B S hS X.obj)
+    (Z : ClosedSubspaces B S hS X.1)
     {J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData}
     (hJ : IsInvariantIdealSheaf B S hS hs J)
-    (hZJ : invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.val)
+    (hZJ : invariantSubspace B S hS φ (Subobject.mk J.subschemeι) = Z.1)
     {R : CommRingCat.{u}} [IsLocalRing R] [IsArtinianRing R] {T : BigFppfOver B S hS}
-    (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec R) (β : yoneda.obj T ⟶ X.obj)
+    (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec R) (β : yoneda.obj T ⟶ X.1)
     (w : points B S hS (yoneda.obj T))
     (hw : pointsMap B S hS (yoneda.obj T) β w ∈
-      Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι)) :
+      Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) :
     ∃ n : ℕ, yonedaEquiv β ∈ (nthOrderInfinitesimalNeighbourhood B S hS φ J n).obj (op T) := by
   obtain ⟨z, hz⟩ := hw
-  obtain ⟨w', -, -⟩ := exists_points_of_isPullback B S hS (Z.property.2.rep.isPullback β) z w hz
+  obtain ⟨w', -, -⟩ := exists_points_of_isPullback B S hS (Z.2.2.rep.isPullback β) z w hz
   obtain ⟨p, -⟩ := Quot.exists_rep w'
-  have hne : ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd β)).ker ≠ ⊤ := fun h =>
+  have hne : ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd β)).ker ≠ ⊤ := fun h =>
     ((Scheme.Hom.ker_eq_top_iff_isEmpty _).mp h).false (schemePoint B S hS _ p)
   obtain ⟨n, hn⟩ := Scheme.IdealSheafData.exists_pow_succ_eq_bot_of_isArtinianRing e _ hne
   exact ⟨n, mem_nthOrderInfinitesimalNeighbourhood_of_ker_pow_eq_bot B S hS hs Z hJ hZJ β hn⟩

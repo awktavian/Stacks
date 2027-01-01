@@ -136,9 +136,9 @@ theorem cardinalMk_fibre_le {Z T : Scheme.{u}} (q : Z ⟶ T) (d : ℕ)
   obtain ⟨y⟩ : Nonempty (Spec (T.residueField t) : Type u) :=
     inferInstanceAs (Nonempty (PrimeSpectrum (T.residueField t)))
   have hw : ∀ z : {z : Z // q z = t}, ∃ w : (pullback (T.fromSpecResidueField t) q : Scheme.{u}),
-      pullback.snd (T.fromSpecResidueField t) q w = z.val := fun z => by
-    obtain ⟨w, -, hw⟩ := Scheme.Pullback.exists_preimage_pullback y z.val
-      ((Scheme.fromSpecResidueField_apply t y).trans z.property.symm)
+      pullback.snd (T.fromSpecResidueField t) q w = z.1 := fun z => by
+    obtain ⟨w, -, hw⟩ := Scheme.Pullback.exists_preimage_pullback y z.1
+      ((Scheme.fromSpecResidueField_apply t y).trans z.2.symm)
     exact ⟨w, hw⟩
   choose w hw using hw
   refine (Cardinal.mk_le_of_injective (f := w) fun z z' h => Subtype.ext ?_).trans key
@@ -167,23 +167,23 @@ private theorem mem_range_of_mem_closure_of_universallyClosed_resLE {Z Y : Schem
     [UniversallyClosed (c.resLE N Z₀ hZN)] {x : Y} (hxN : x ∈ N) (hx : x ∈ closure (Set.range c)) :
     x ∈ Set.range c := by
   set c₀ := c.resLE N Z₀ hZN
-  have hc₀ : ∀ z, N.ι (c₀ z) = c z.val := fun z => by
+  have hc₀ : ∀ z, N.ι (c₀ z) = c z.1 := fun z => by
     rw [← Scheme.Hom.comp_apply, Scheme.Hom.resLE_comp_ι]
     rfl
   have hrange : N.ι ⁻¹' Set.range c = Set.range c₀ := by
     ext y
     constructor
     · rintro ⟨z, hz⟩
-      exact ⟨⟨z, hNZ (show c z ∈ N by rw [hz]; exact y.property)⟩,
+      exact ⟨⟨z, hNZ (show c z ∈ N by rw [hz]; exact y.2)⟩,
         N.ι.isOpenEmbedding.injective ((hc₀ _).trans hz)⟩
     · rintro ⟨z, rfl⟩
-      exact ⟨z.val, (hc₀ z).symm⟩
+      exact ⟨z.1, (hc₀ z).symm⟩
   have hxN' : (⟨x, hxN⟩ : N) ∈ closure (N.ι ⁻¹' Set.range c) := by
     rw [← N.ι.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage N.ι.continuous]
     exact hx
   rw [hrange, c₀.isClosedMap.isClosed_range.closure_eq] at hxN'
   obtain ⟨z, hz⟩ := hxN'
-  exact ⟨z.val, (hc₀ z).symm.trans (congrArg N.ι hz)⟩
+  exact ⟨z.1, (hc₀ z).symm.trans (congrArg N.ι hz)⟩
 
 variable {S : Scheme.{u}} in
 /-- **The footnote to the proof of Stacks 0B9A.** Suppose any `d + 1` points of a fibre of
@@ -215,13 +215,13 @@ theorem isClosed_range_of_affineFibres_succ (X : Over S) (d : ℕ)
   obtain ⟨e⟩ := (Cardinal.lift_mk_le'.{u, 0} (α := {z : Z // q z = p x})
     (β := Fin d)).mp (by simpa using cardinalMk_fibre_le q d (p x))
   obtain ⟨W, hW, hxW, hFW⟩ := exists_isAffineOpen_mem_of_affineFibres_succ X d hX e
-    (T.hom (p x)) (π x) (hπ x) (fun z : {z : Z // q z = p x} => π (c z.val))
-    fun z => (hπ _).trans (congrArg T.hom z.property)
+    (T.hom (p x)) (π x) (hπ x) (fun z : {z : Z // q z = p x} => π (c z.1))
+    fun z => (hπ _).trans (congrArg T.hom z.2)
   -- the open of `T` over which the fibres of `Z` map into `W`
   have hB : IsClosed (q '' {z | π (c z) ∉ W}) := by
     refine q.isClosedMap _ ?_
-    have : IsOpen {z | π (c z) ∈ W} := W.is_open'.preimage (c ≫ π).continuous
-    simpa [Set.compl_ofPred] using this.isClosed_compl
+    have : IsOpen {z | π (c z) ∈ W} := W.2.preimage (c ≫ π).continuous
+    simpa [Set.compl_setOf] using this.isClosed_compl
   let T₀ : T.left.Opens := ⟨_, hB.isOpen_compl⟩
   let N : ((Over.pullback T.hom).obj X).left.Opens := π ⁻¹ᵁ W ⊓ p ⁻¹ᵁ T₀
   have hZN : q ⁻¹ᵁ T₀ ≤ c ⁻¹ᵁ N := fun z hz =>
@@ -231,7 +231,7 @@ theorem isClosed_range_of_affineFibres_succ (X : Over S) (d : ℕ)
   let jW := familyAmbientMap (restrictOverι X W) T
   have hNW : Set.range N.ι ⊆ Set.range jW := by
     rintro _ ⟨y, rfl⟩
-    exact exists_familyAmbientMap_restrictOverι_eq _ y.property.1
+    exact exists_familyAmbientMap_restrictOverι_eq _ y.2.1
   have : IsSeparated (W.ι ≫ X.hom) := by
     have : IsAffine W.toScheme := hW
     have : IsSeparated ((W.ι ≫ X.hom) ≫ terminal.from S) := IsSeparated.of_isAffineHom _

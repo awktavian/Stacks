@@ -31,15 +31,6 @@ generate the relations among them (again 03DX(2)), while the sections of `H` ove
 cokernel of the sections of the two free modules, which gives bijectivity.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -106,11 +97,11 @@ theorem bijective_app_cokernel_desc {Xs Rs : Type u} {Q : Modules.{u, u} B S hS 
     have hle : Submodule.span (chartRing B S hS X hX W) (Set.range v) ≤ LinearMap.ker Ψ := by
       rw [Submodule.span_le]
       rintro _ ⟨k, rfl⟩
-      change (cokernel.π ρ).val.app (op W) (Stacks.Sites.freeSectionsMap
+      show (cokernel.π ρ).val.app (op W) (Stacks.Sites.freeSectionsMap
         (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
           Xs (op W) _) = 0
       rw [← hρ]
-      change ((ρ ≫ cokernel.π ρ).val.app (op W)) _ = 0
+      show ((ρ ≫ cokernel.π ρ).val.app (op W)) _ = 0
       rw [cokernel.condition]
       rfl
     exact hle (hrel c₀ hc₀)
@@ -123,7 +114,7 @@ theorem bijective_app_cokernel_desc {Xs Rs : Type u} {Q : Modules.{u, u} B S hS 
       (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
         Xs (op W) c₀), ?_⟩
     rw [← hφS]
-    change ((cokernel.π ρ ≫ cokernel.desc ρ φS hcond).val.app (op W)) _ = _
+    show ((cokernel.π ρ ≫ cokernel.desc ρ φS hcond).val.app (op W)) _ = _
     rw [hπψ]
 
 /-- A presentation `ρ` of free modules is killed by `φS` once the relations it encodes vanish at a
@@ -213,7 +204,7 @@ theorem exists_finset_generators_relations_of_isTerminal
         ((fun i : Xs => Q.val.map (hT₀.from W).op (i : Q.val.obj (op T₀)) :
               Xs → Q.val.obj (op W))) := by
     funext i
-    change Q.val.map f.op (Q.val.map f₁.op _) = Q.val.map (hT₀.from W).op _
+    show Q.val.map f.op (Q.val.map f₁.op _) = Q.val.map (hT₀.from W).op _
     rw [hfrom, op_comp]
     exact (PresheafOfModules.map_comp_apply Q.val f₁.op f.op _).symm
   have hv : (fun k : Rs => finsuppAlgebraMap (chartRing B S hS X hX W₁)
@@ -289,12 +280,12 @@ theorem exists_isFinitePresentation_bijective_of_isTerminal
       rw [h00]
       exact PresheafOfModules.map_id_apply Q.val (op T₀) y
     rw [hmr, funext fun i : Xs => hres0 (i : Q.val.obj (op T₀))]
-    exact hR k k.property
+    exact hR k k.2
   refine ⟨cokernel ρ, Stacks.SheafOfModules.LocalCokernel.isFinitePresentation_cokernel
       (smallEtaleRingedSite B S hS X hX) ρ, cokernel.desc ρ φS hcond,
     SheafOfModules.sectionsMap (cokernel.π ρ)
       (SheafOfModules.freeSection (⟨q.val (op T₀), hqX⟩ : Xs)), ?_, fun W hW h => ?_⟩
-  · change SheafOfModules.sectionsMap (cokernel.π ρ ≫ cokernel.desc ρ φS hcond) _ = q
+  · show SheafOfModules.sectionsMap (cokernel.π ρ ≫ cokernel.desc ρ φS hcond) _ = q
     rw [cokernel.π_desc, SheafOfModules.sectionsMap_freeHomEquiv_symm_freeSection]
     exact sectionsOfTerminal_eval hT₀ Q.val q
   · exact bijective_app_cokernel_desc B S hS hX ρ φS hcond

@@ -49,12 +49,6 @@ Two devices keep everything on the whole of `S` and of `S_étale`, where Stacks 
 * [Stacks Project, Tag 05ND](https://stacks.math.columbia.edu/tag/05ND)
 -/
 
-attribute [local instance] AlgebraicGeometry.SmallEtale.hasSheafify_smallEtaleRingedSiteOver
-attribute [local instance]
-  AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_smallEtaleRingedSiteOver
-attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -132,7 +126,7 @@ theorem mono_over_of_mono_over {C : Type u₁} [Category.{v₁} C] {J : Grothend
   have hK : IsZero ((kernel f).over U) := by
     refine Stacks.SheafOfModules.isZero_of_coversTop
       (Stacks.SheafOfModules.coversTop_over_of_ofArrows_mem J U
-        (fun i : Σ Z : C, { g : Z ⟶ U // Sv g } => i.1) (fun i => i.2.val)
+        (fun i : Σ Z : C, { g : Z ⟶ U // Sv g } => i.1) (fun i => i.2.1)
         (J.superset_covering (fun Z g hg => by
           rw [Sieve.mem_ofArrows_iff]
           exact ⟨⟨Z, g, hg⟩, 𝟙 Z, by simp⟩) hSv))
@@ -140,7 +134,7 @@ theorem mono_over_of_mono_over {C : Type u₁} [Category.{v₁} C] {J : Grothend
     refine Stacks.SheafOfModules.isZero_over_over_of_isZero_over _ U _ ?_
     have : PreservesFiniteLimits (SheafOfModules.overFunctor.{u} R i.1) :=
       Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits.{u₁, v₁, u, u} i.1
-    have := h i.2.val i.2.property
+    have := h i.2.1 i.2.2
     exact ((Preadditive.mono_iff_isZero_kernel (f.over i.1)).1 inferInstance).of_iso
       (PreservesKernel.iso (SheafOfModules.overFunctor.{u} R i.1) f)
   have : PreservesFiniteLimits (SheafOfModules.overFunctor.{u} R U) :=
@@ -285,13 +279,13 @@ theorem isFlat_over_of_isFlat_over_associatedModule (N : S.Modules) (W : S.Opens
     have hHι : H.map ι = H.map (e.inv.app A) ≫ H.map (GW.map ι') ≫ H.map (e.hom.app A') := by
       conv_lhs => rw [hι]
       exact (H.map_comp _ _).trans (congrArg _ (H.map_comp _ _))
-    change Mono (H.map ι)
+    show Mono (H.map ι)
     rw [hHι]
     exact @mono_comp _ _ _ _ _ _
       (SplitMono.mono ⟨(H.mapIso (e.app A)).hom, (H.mapIso (e.app A)).inv_hom_id⟩)
       _ (@mono_comp _ _ _ _ _ _ h₂ _
         (SplitMono.mono ⟨(H.mapIso (e.app A')).inv, (H.mapIso (e.app A')).hom_inv_id⟩))
-  change exactFunctor _ _ (TW.flip.obj (N.over W))
+  show exactFunctor _ _ (TW.flip.obj (N.over W))
   exact Stacks.Sites.AbelianLowerShriek.exactFunctor_of_preservesMonomorphisms _
 
 end AlgebraicGeometry.SmallEtale

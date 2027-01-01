@@ -113,7 +113,7 @@ theorem Scheme.Hom.smoothLocus_eq_preimage_of_isPullback {f : X ⟶ S} {g : S' �
     (sq : IsPullback g' f' f g) (hflat : Flat f ∨ Flat g) :
     f'.smoothLocus = g' ⁻¹ᵁ f.smoothLocus := by
   ext x'
-  change x' ∈ f'.smoothLocus ↔ g' x' ∈ f.smoothLocus
+  show x' ∈ f'.smoothLocus ↔ g' x' ∈ f.smoothLocus
   have hbase : g (f' x') = f (g' x') := by
     simpa only [Scheme.Hom.comp_apply] using (congrArg (fun k : X' ⟶ S ↦ k x') sq.w).symm
   -- affine charts: `V ∋ f (g' x')` in `S`, `U ∋ g' x'` in `X` over `V`, `V' ∋ f' x'` in `S'`
@@ -121,10 +121,10 @@ theorem Scheme.Hom.smoothLocus_eq_preimage_of_isPullback {f : X ⟶ S} {g : S' �
   obtain ⟨_, ⟨V, hV, rfl⟩, hfxV, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f (g' x'))) isOpen_univ
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hfxV (V.is_open'.preimage f.continuous)
+    X.isBasis_affineOpens.exists_subset_of_mem_open hfxV (V.2.preimage f.continuous)
   have hfx'V : f' x' ∈ g ⁻¹' (V : Set S) := by rwa [Set.mem_preimage, hbase]
   obtain ⟨_, ⟨V', hV', rfl⟩, hfx'V', hV'V⟩ :=
-    S'.isBasis_affineOpens.exists_subset_of_mem_open hfx'V (V.is_open'.preimage g.continuous)
+    S'.isBasis_affineOpens.exists_subset_of_mem_open hfx'V (V.2.preimage g.continuous)
   obtain ⟨hU', hpo⟩ := isAffineOpen_and_isPushout_appLE_of_isPullback sq hV hU hV' hUV hV'V
   have hxU' : x' ∈ g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V' := ⟨hxU, hfx'V'⟩
   have e₁ : g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V' ≤ g' ⁻¹ᵁ U := inf_le_left
@@ -149,7 +149,7 @@ theorem Scheme.Hom.smoothLocus_eq_preimage_of_isPullback {f : X ⟶ S} {g : S' �
   -- the primes of the chart, and their correspondence
   have hlies : (hU'.primeIdealOf ⟨x', hxU'⟩).asIdeal.LiesOver
       (hU.primeIdealOf ⟨g' x', hxU⟩).asIdeal :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU _ hU' e₁ hxU').asIdeal).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU _ hU' e₁ hxU').1).symm⟩
   -- the flatness hypothesis, read on the chart
   have hflat' : Module.Flat Γ(S, V) Γ(X, U) ∨ Module.Flat Γ(S, V) Γ(S', V') := by
     rcases hflat with h | h

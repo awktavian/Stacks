@@ -139,7 +139,7 @@ theorem exists_small_cofinal_stages {X : FppfSheaf B S hS}
   rw [← hk] at hmem
   obtain ⟨c', hc'⟩ := hmem
   refine ⟨k, Tf.preimage (φ.hom ≫ c'), ?_⟩
-  change Fs.map (Tf.map (Tf.preimage (φ.hom ≫ c'))) ≫ ι (κ k) = ι i
+  show Fs.map (Tf.map (Tf.preimage (φ.hom ≫ c'))) ≫ ι (κ k) = ι i
   rw [Tf.map_preimage, Fs.map_comp, Category.assoc, hc', ← Category.assoc, ← Fs.map_comp,
     φ.hom_inv_id, Fs.map_id, Category.id_comp]
 
@@ -162,7 +162,7 @@ theorem exists_stage_section_eq_of_factor {X : FppfSheaf B S hS} {I : Type (u + 
     (y : Γ((BigAffineFppf.toScheme B S hS).obj (D.obj i), ⊤)) :
     ∃ z : Γ((BigAffineFppf.toScheme B S hS).obj (D.obj j), ⊤),
       ∀ s : (sectionDiagram B S hS D ⋙ forget CommRingCat.{u}).sections,
-        s.val (op j) = z → s.val (op i) = y := by
+        s.1 (op j) = z → s.1 (op i) = y := by
   have _ : IsClosedImmersion ((BigAffineFppf.toScheme B S hS).map c) :=
     (isThickening_of_factor_stage B S hS X I D hD e I D hD e i j c hc).1
   have _ : IsAffine ((BigAffineFppf.toScheme B S hS).obj (D.obj i)) := (D.obj i).property
@@ -172,7 +172,7 @@ theorem exists_stage_section_eq_of_factor {X : FppfSheaf B S hS} {I : Type (u + 
   refine ⟨z, fun s hs ↦ ?_⟩
   have hkey := stageΓ_apply_eq_of_over' B S hS X I D hD e (𝟙 (D.obj i)) c (by simp) hc s
   rw [stageΓ_id_apply'] at hkey
-  have h₁ : s.val (op i) = stageΓ' B S hS c (s.val (op j)) := hkey
+  have h₁ : s.1 (op i) = stageΓ' B S hS c (s.1 (op j)) := hkey
   rwa [h₁, hs]
 
 /-- **Stacks 0AIC, condition (4) implies condition (1).** An affine formal algebraic space with a
@@ -193,7 +193,7 @@ theorem exists_isPresentingRing_of_hasSomeSurjectivePresentation
   obtain ⟨K, κ, hfac⟩ := exists_small_cofinal_stages B S hS hAFAS D e
   let L := (sectionDiagram B S hS D ⋙ forget CommRingCat.{u}).sections
   let pr : ∀ i : I, L →+* (sectionDiagram B S hS D).obj (op i) := fun i ↦
-    { toFun := fun s ↦ s.val (op i)
+    { toFun := fun s ↦ s.1 (op i)
       map_one' := rfl
       map_mul' := fun _ _ ↦ rfl
       map_zero' := rfl
@@ -211,7 +211,7 @@ theorem exists_isPresentingRing_of_hasSomeSurjectivePresentation
     have _ : IsAffine ((BigAffineFppf.toScheme B S hS).obj (D.obj j)) := (D.obj j).property
     exact locallyNilpotent_ker_appTop_of_isThickening (hD (homOfLE h))
   have hρcompat : ∀ ⦃i j : I⦄ (h : i ≤ j) (x : Λ), τ h (ρ j x) = ρ i x :=
-    fun _ _ h x ↦ (θ x).property (homOfLE h).op
+    fun _ _ h x ↦ (θ x).2 (homOfLE h).op
   have hρsurj : ∀ i : I, Function.Surjective (ρ i) := by
     intro i y
     obtain ⟨k, c, hc⟩ := hfac i

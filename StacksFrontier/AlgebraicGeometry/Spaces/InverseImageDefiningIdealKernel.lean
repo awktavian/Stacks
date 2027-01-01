@@ -76,8 +76,8 @@ is the one step a consumer phrasing its hypothesis through the inverse-image for
 finite limits (Mathlib), so a limit kernel fork of sheaves of modules is one of modules over
 every object; that is
 `SheafOfModules.injective_val_app_of_isLimit_kernelFork` and
-`SheafOfModules.mem_range_val_app_of_isLimit_kernelFork`, both in the library.  Nothing here
-re-derives them.
+`SheafOfModules.mem_range_val_app_of_isLimit_kernelFork`, both in the library.  Nothing here re-derives
+them.
 
 **Two elaboration facts.**
 
@@ -135,7 +135,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
 
 /-- The inverse image of sheaves of modules along the inclusion of a closed subspace preserves
 zero morphisms.
@@ -192,7 +192,7 @@ It is a complex, and — by `AlgebraicGeometry.Space.isLimit_kernelFork_directIm
 — exact at the middle term with monomorphic first map.  It is *not* claimed to be short exact:
 the direct image is only left exact. -/
 noncomputable def directImageDefiningIdealComplex :
-    ShortComplex (Modules.{u, u} B S hS X.obj X.property) :=
+    ShortComplex (Modules.{u, u} B S hS X.1 X.2) :=
   @ShortComplex.map _ _ _ _ _ _ (inverseImageDefiningIdealComplex B S hS X Z)
     (directImageModules
       (smallEtaleRingedToposHom B S hS (subspaceInclusion B S hS X Z)).toToposHom
@@ -239,7 +239,7 @@ Evaluation at an object preserves finite limits, so the kernel fork of
 `AlgebraicGeometry.Space.isLimit_kernelFork_directImageDefiningIdeal` is a kernel fork of
 modules over `U`; this is
 `SheafOfModules.injective_val_app_of_isLimit_kernelFork`. -/
-theorem injective_directImageDefiningIdeal_f_val_app (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
+theorem injective_directImageDefiningIdeal_f_val_app (U : (SmallEtale B S hS X.1)ᵒᵖ) :
     Function.Injective ((directImageDefiningIdealComplex B S hS X Z).f.val.app U) :=
   _root_.SheafOfModules.injective_val_app_of_isLimit_kernelFork
     (isLimit_kernelFork_directImageDefiningIdeal B S hS X Z) U
@@ -247,7 +247,7 @@ theorem injective_directImageDefiningIdeal_f_val_app (U : (SmallEtale B S hS X.o
 /-- **A section of `i_*i⁻¹𝒪_X` killed by `i_*i⁻¹(i♯)` comes from `i_*i⁻¹𝓘`.**  Together with
 `AlgebraicGeometry.Space.injective_directImageDefiningIdeal_f_val_app` this says that the
 sections of `i_*i⁻¹𝓘` over `U` are *exactly* the kernel of the third map on sections. -/
-theorem mem_range_directImageDefiningIdeal_f_val_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem mem_range_directImageDefiningIdeal_f_val_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
     {x : (directImageDefiningIdealComplex B S hS X Z).X₂.val.obj U}
     (hx : (directImageDefiningIdealComplex B S hS X Z).g.val.app U x = 0) :
     x ∈ LinearMap.range
@@ -268,12 +268,12 @@ second factor of the adjunction of Stacks 03LU; its sections send `x` to `1 ⊗ 
 
 The type is left to be inferred, for the reason recorded in the implementation notes. -/
 noncomputable def conormalExtendScalarsUnit :=
-  (extendRestrictScalarsAdjunction (SmallEtale.topology B S hS Z.val.toFunctor)
+  (extendRestrictScalarsAdjunction (SmallEtale.topology B S hS Z.1.toFunctor)
       (fSharpCommRing (smallEtaleRingedToposModulesHom B S hS (subspaceInclusion B S hS X Z)))
       (inverseImageRingSheaf
         (smallEtaleRingedToposHom B S hS (subspaceInclusion B S hS X Z)).toToposHom
         (structureRingSheaf B S hS X)).property
-      (structureRingSheaf B S hS ⟨Z.val.toFunctor, Z.property.1⟩).property).unit.app
+      (structureRingSheaf B S hS ⟨Z.1.toFunctor, Z.2.1⟩).property).unit.app
     ((inverseImageModules
       (smallEtaleRingedToposHom B S hS (subspaceInclusion B S hS X Z)).toToposHom
       (structureRingSheaf B S hS X)).obj (definingIdealSheaf B S hS X Z).toSheafOfModules)
@@ -306,7 +306,7 @@ theorem pullbackAdjPushforwardModules_unit_app_definingIdealSheaf :
 The adjunction of Stacks 03LU is the modules-development one transported along that comparison
 with `CategoryTheory.Adjunction.ofNatIsoRight`, whose unit is postcomposition with the
 comparison; so this is `rfl`. -/
-theorem modulePullbackAdjunction_unit_app_eq (M : Modules.{u, u} B S hS X.obj X.property) :
+theorem modulePullbackAdjunction_unit_app_eq (M : Modules.{u, u} B S hS X.1 X.2) :
     (modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z)).unit.app M =
       (pullbackAdjPushforwardModules
           (smallEtaleRingedToposModulesHom B S hS
@@ -408,7 +408,7 @@ type* as its sections as a sheaf of commutative rings — definitionally, with n
 
 This is what lets a consumer of Stacks 05ZB hand a section of the presheaf of commutative rings
 `i_*i⁻¹𝒪_X` to `AlgebraicGeometry.Space.mem_range_directImageDefiningIdeal_f_val_app`. -/
-theorem directImageDefiningIdealComplex_X₂_val_obj_eq (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
+theorem directImageDefiningIdealComplex_X₂_val_obj_eq (U : (SmallEtale B S hS X.1)ᵒᵖ) :
     ((directImageDefiningIdealComplex B S hS X Z).X₂.val.obj U : Type u) =
       ToType (((pushforwardCommRingFunctor
           (smallEtaleRingedToposHom B S hS (subspaceInclusion B S hS X Z)).toToposHom).obj
@@ -430,7 +430,7 @@ structure map; see the implementation notes. -/
 theorem moduleSheafFunctor_map_structureProjection :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         (structureProjection B S hS X Z) =
-      (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
         (structureSharp B S hS (subspaceInclusion B S hS X Z)) :=
   Sheaf.hom_ext_sections fun _ _ ↦ rfl
 

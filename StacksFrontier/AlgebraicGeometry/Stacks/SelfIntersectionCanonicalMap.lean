@@ -199,7 +199,7 @@ theorem arrowOfFiberHom_id (hsetU : 𝒰.val.p.IsFiberedInSetoids)
       (op W) a' a').symm
       ⟨arrowOfFiberHom eU eR a a (𝟙 (Functor.Fiber.mk (fObj_over (f := f) eU a))), hs, ht⟩
   have hm : ((selfIntersectionGroupoid eU eR hsetU).toGroupoidInFunctors.evaluationArrowEquiv
-        (op W) a' a' m).val =
+        (op W) a' a' m).1 =
       arrowOfFiberHom eU eR a a (𝟙 (Functor.Fiber.mk (fObj_over (f := f) eU a))) :=
     congrArg Subtype.val (Equiv.apply_symm_apply _ _)
   have hmm : m ≫ m = m := by
@@ -212,7 +212,7 @@ theorem arrowOfFiberHom_id (hsetU : 𝒰.val.p.IsFiberedInSetoids)
       (congrArg (arrowOfFiberHom eU eR a a) (Category.id_comp _))
   exact hm.symm.trans (congrArg
     (fun k => ((selfIntersectionGroupoid eU eR hsetU).toGroupoidInFunctors.evaluationArrowEquiv
-      (op W) a' a' k).val) ((cancel_mono m).1 (hmm.trans (Category.id_comp m).symm)))
+      (op W) a' a' k).1) ((cancel_mono m).1 (hmm.trans (Category.id_comp m).symm)))
 
 /-- A fibre morphism coming from a vertical morphism of the source between the chosen
 representatives of one section attaches the identity arrow. -/
@@ -279,7 +279,7 @@ noncomputable def transportFactor {V W : BigFppfOver B S hS} (g : V ⟶ W)
     (isStronglyCartesian_fRestrict eU g a) g (Category.id_comp g).symm
     (fRestrict (f := f) eU g b ≫ Functor.Fiber.fiberInclusion.map α)
     (isHomLift_comp_of_isHomLift_id_right 𝒳.val.p (fRestrict (f := f) eU g b)
-      (Functor.Fiber.fiberInclusion.map α) g (isHomLift_fRestrict eU g b) α.property)
+      (Functor.Fiber.fiberInclusion.map α) g (isHomLift_fRestrict eU g b) α.2)
 
 /-- The transport of a fibre morphism of the target along a morphism of the site: the unique
 vertical morphism making the square with the two canonical morphisms of the target commute. -/
@@ -289,7 +289,7 @@ noncomputable def transportFiberHom {V W : BigFppfOver B S hS} (g : V ⟶ W)
       Functor.Fiber.mk (fObj_over (f := f) eU a)) :
     (Functor.Fiber.mk (fObj_over (f := f) eU (U.obj.map g.op b)) : 𝒳.val.p.Fiber V) ⟶
       Functor.Fiber.mk (fObj_over (f := f) eU (U.obj.map g.op a)) :=
-  ⟨(transportFactor eU g a b α).val, (transportFactor eU g a b α).property.1⟩
+  ⟨(transportFactor eU g a b α).1, (transportFactor eU g a b α).2.1⟩
 
 /-- The defining square of the transport of a fibre morphism. -/
 theorem fRestrict_comp_transportFiberHom {V W : BigFppfOver B S hS} (g : V ⟶ W)
@@ -298,7 +298,7 @@ theorem fRestrict_comp_transportFiberHom {V W : BigFppfOver B S hS} (g : V ⟶ W
       Functor.Fiber.mk (fObj_over (f := f) eU a)) :
     Functor.Fiber.fiberInclusion.map (transportFiberHom eU g a b α) ≫ fRestrict eU g a =
       fRestrict (f := f) eU g b ≫ Functor.Fiber.fiberInclusion.map α :=
-  (transportFactor eU g a b α).property.2
+  (transportFactor eU g a b α).2.2
 
 /-- The section attached to a fibre morphism restricts to the section attached to the
 transported fibre morphism. -/
@@ -340,7 +340,7 @@ arrow of an evaluated groupoid *is* a section of the arrow space with prescribed
 noncomputable def pointwiseSection (hsetU : 𝒰.val.p.IsFiberedInSetoids)
     {X Y : (pointwiseFibration eU eR hsetU).obj} (u : X ⟶ Y) : R.obj.obj (op X.base) :=
   ((selfIntersectionGroupoid eU eR hsetU).toGroupoidInFunctors.evaluationArrowEquiv
-    (op X.base) X.fiber (U.obj.map u.base.op Y.fiber) u.fiber).val
+    (op X.base) X.fiber (U.obj.map u.base.op Y.fiber) u.fiber).1
 
 /-- The source of the section named by a morphism of the pointwise groupoid fibration is the
 point the morphism starts at. -/
@@ -348,7 +348,7 @@ theorem relationSourceMap_pointwiseSection (hsetU : 𝒰.val.p.IsFiberedInSetoid
     {X Y : (pointwiseFibration eU eR hsetU).obj} (u : X ⟶ Y) :
     (relationSourceMap eU eR).app (op X.base) (pointwiseSection eU eR hsetU u) = X.fiber :=
   ((selfIntersectionGroupoid eU eR hsetU).toGroupoidInFunctors.evaluationArrowEquiv
-    (op X.base) X.fiber (U.obj.map u.base.op Y.fiber) u.fiber).property.1
+    (op X.base) X.fiber (U.obj.map u.base.op Y.fiber) u.fiber).2.1
 
 /-- The target of the section named by a morphism of the pointwise groupoid fibration is the
 restriction, along the morphism of the site, of the point the morphism ends at. -/
@@ -357,15 +357,15 @@ theorem relationTargetMap_pointwiseSection (hsetU : 𝒰.val.p.IsFiberedInSetoid
     (relationTargetMap eU eR).app (op X.base) (pointwiseSection eU eR hsetU u) =
       U.obj.map u.base.op Y.fiber :=
   ((selfIntersectionGroupoid eU eR hsetU).toGroupoidInFunctors.evaluationArrowEquiv
-    (op X.base) X.fiber (U.obj.map u.base.op Y.fiber) u.fiber).property.2
+    (op X.base) X.fiber (U.obj.map u.base.op Y.fiber) u.fiber).2.2
 
 /-- An arrow of an evaluated groupoid followed by an arrow coming from an equality of its target
 names the same section. -/
 theorem evaluationArrowEquiv_comp_eqToHom {D : Type (u + 1)} [Category.{u} D]
     (G : Deformation.GroupoidInFunctors.{u + 1, u, u} D) (T : D)
     {x y z : G.Evaluation T} (m : x ⟶ y) (e : y = z) :
-    (G.evaluationArrowEquiv T x z (m ≫ eqToHom e)).val =
-      (G.evaluationArrowEquiv T x y m).val := by
+    (G.evaluationArrowEquiv T x z (m ≫ eqToHom e)).1 =
+      (G.evaluationArrowEquiv T x y m).1 := by
   cases e
   rw [eqToHom_refl, Category.comp_id]
 
@@ -376,7 +376,7 @@ theorem pointwiseSection_id (hsetU : 𝒰.val.p.IsFiberedInSetoids)
       (selfIntersectionGroupoid eU eR hsetU).toGroupoidInFunctors.identity (op X.base) X.fiber :=
   (congrArg
       (fun m => ((selfIntersectionGroupoid eU eR hsetU).toGroupoidInFunctors.evaluationArrowEquiv
-        (op X.base) X.fiber (U.obj.map (𝟙 X.base).op X.fiber) m).val)
+        (op X.base) X.fiber (U.obj.map (𝟙 X.base).op X.fiber) m).1)
       (Cat.eqToHom_app _ _
         (((Stack.evaluationGroupoidFunctor
           (selfIntersectionGroupoid eU eR hsetU).toGroupoidInFunctors ⋙
@@ -414,11 +414,11 @@ theorem evaluationArrowEquiv_comp_catEqToHom {D : Type (u + 1)} [Category.{u} D]
     {F₁ F₂ : C ⟶ Cat.of (G.Evaluation T)} (h : F₁ = F₂) (x : C) {w : G.Evaluation T}
     (m : w ⟶ F₁.toFunctor.obj x) :
     (G.evaluationArrowEquiv T w (F₂.toFunctor.obj x)
-        (m ≫ (eqToHom h).toNatTrans.app x)).val =
-      (G.evaluationArrowEquiv T w (F₁.toFunctor.obj x) m).val := by
+        (m ≫ (eqToHom h).toNatTrans.app x)).1 =
+      (G.evaluationArrowEquiv T w (F₁.toFunctor.obj x) m).1 := by
   cases h
   rw [eqToHom_refl]
-  exact congrArg (fun k => (G.evaluationArrowEquiv T w (F₁.toFunctor.obj x) k).val)
+  exact congrArg (fun k => (G.evaluationArrowEquiv T w (F₁.toFunctor.obj x) k).1)
     (Category.comp_id m)
 
 /-- The section named by a composite is the composite of the two sections named, the second
@@ -519,7 +519,7 @@ theorem isHomLift_toStackOfPointwiseGroupoidMap (hsetU : 𝒰.val.p.IsFiberedInS
   CategoryTheory.Functor.isHomLift_comp_of_isHomLift_id 𝒳.val.p _ _ u.base
     (@CategoryTheory.IsHomLift.lift_id_inv _ _ _ _ 𝒳.val.p _ _ _
       (fiberHomIso eU X.fiber (U.obj.map u.base.op Y.fiber) (pointwiseFiberHom eU eR hsetU u))
-      (pointwiseFiberHom eU eR hsetU u).property)
+      (pointwiseFiberHom eU eR hsetU u).2)
     (isHomLift_fRestrict eU u.base Y.fiber)
 
 /-- The value on morphisms preserves identities. -/
@@ -701,7 +701,7 @@ theorem isHomLift_representingComparisonIso (z : 𝒰.val.obj) {W : BigFppfOver 
     (h : 𝒰.val.p.obj z = W) :
     𝒳.val.p.IsHomLift (𝟙 W) (representingComparisonIso (f := f) eU z h).hom :=
   CategoryTheory.Functor.isHomLift_map_of_comp_eq' f.w (𝟙 W) _
-    (representingObjIsoOfSection eU z h).hom.property
+    (representingObjIsoOfSection eU z h).hom.2
 
 /-- The hom of the comparison isomorphism. -/
 @[simp] theorem representingComparisonIso_hom (z : 𝒰.val.obj) {W : BigFppfOver B S hS}
@@ -761,11 +761,11 @@ noncomputable def extendsF (hsetU : 𝒰.val.p.IsFiberedInSetoids) :
     have hvz' : 𝒰.val.p.IsHomLift (𝟙 (eU.hom.functor.obj z').base)
         (Functor.Fiber.fiberInclusion.map
           (representingObjIsoOfSection eU z' (Functor.congr_obj eU.hom.w z').symm).hom) :=
-      (representingObjIsoOfSection eU z' (Functor.congr_obj eU.hom.w z').symm).hom.property
+      (representingObjIsoOfSection eU z' (Functor.congr_obj eU.hom.w z').symm).hom.2
     have hvz : 𝒰.val.p.IsHomLift (𝟙 (eU.hom.functor.obj z).base)
         (Functor.Fiber.fiberInclusion.map
           (representingObjIsoOfSection eU z (Functor.congr_obj eU.hom.w z).symm).hom) :=
-      (representingObjIsoOfSection eU z (Functor.congr_obj eU.hom.w z).symm).hom.property
+      (representingObjIsoOfSection eU z (Functor.congr_obj eU.hom.w z).symm).hom.2
     have hφ : 𝒰.val.p.IsHomLift (eU.hom.functor.map φ).base φ := by
       have : (presheafOfCategories (U.obj ⋙ typeToCat)).p.IsHomLift
           (eU.hom.functor.map φ).base (eU.hom.functor.map φ) :=
@@ -881,7 +881,7 @@ theorem descent_compatible (hsetU : 𝒰.val.p.IsFiberedInSetoids)
           (representingObjIsoOfSection eU r.x (relation_obj_x rfl)).hom) :=
     CategoryTheory.Functor.isHomLift_comp_of_isHomLift_id 𝒰.val.p _ _ (𝟙 r.base)
       (isHomLift_representingObjRestrict eU (𝟙 r.base) _)
-      (representingObjIsoOfSection eU r.x (relation_obj_x rfl)).hom.property
+      (representingObjIsoOfSection eU r.x (relation_obj_x rfl)).hom.2
   have hw :
       f.toFunctor.map (representingObjRestrict eU (𝟙 r.base)
             (PresheafOfCategories.sectionOfObj eU r.x (relation_obj_x rfl)) ≫
@@ -919,10 +919,10 @@ theorem descent_compatible (hsetU : 𝒰.val.p.IsFiberedInSetoids)
         b := Functor.Fiber.fiberInclusion.map
             (representingObjIsoOfSection eU r.y (relation_obj_y rfl)).hom
         ha := ha
-        hb := (representingObjIsoOfSection eU r.y (relation_obj_y rfl)).hom.property
+        hb := (representingObjIsoOfSection eU r.y (relation_obj_y rfl)).hom.2
         w := hw }
       (TwoFibreProductOver.structureFunctor_isHomLift _ (𝟙 r.base) ha)
-  change (representingComparisonIso eU r.y (relation_obj_y rfl)).inv ≫
+  show (representingComparisonIso eU r.y (relation_obj_y rfl)).inv ≫
       toStackOfPointwiseGroupoidMap eU eR hsetU (descentArrow eU eR hsetU r rfl) ≫
       (representingComparisonIso eU r.x (relation_obj_x rfl)).hom = r.iso.inv
   rw [toStackOfPointwiseGroupoidMap_eq eU eR hsetU (descentArrow eU eR hsetU r rfl)

@@ -37,9 +37,7 @@ those two hypotheses.
 
 The isomorphism `K_X(𝒪_X) ≅ K_X` is the unitor of a base change, available for any left adjoint
 of a restriction of scalars as `Stacks.SheafOfModules.ChangeOfRings.baseChangeUnitor`; the
-adjunction is `AlgebraicGeometry.meromorphicExtendRestrictAdjunction`, the extension-restriction
-adjunction of Tag 03CZ built with Mathlib's sheafification of presheaves of modules, the one
-`AlgebraicGeometry.meromorphicSectionSheaf` is built with.
+adjunction is the one of Tag 03CZ.
 
 Fullness of restriction of scalars along an epimorphism is Tag 0930, and the epimorphism is
 `AlgebraicGeometry.epi_toTotalQuotientRingCatSheaf`, which needs no hypothesis on `X` at all.
@@ -69,7 +67,10 @@ def meromorphicSectionSheafUnitIso (X : Scheme.{u}) :
     meromorphicSectionSheaf X.sheaf (SheafOfModules.unit X.ringCatSheaf) ≅
       SheafOfModules.unit X.totalQuotientRingCatSheaf :=
   Stacks.SheafOfModules.ChangeOfRings.baseChangeUnitor X.toTotalQuotientRingCatSheaf
-    (meromorphicExtendRestrictAdjunction X)
+    (Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction
+      (Opens.grothendieckTopology X) X.toTotalQuotientSheaf.hom
+      (Stacks.Sheaves.Differentials.ringSheaf X.sheaf).property
+      (Stacks.Sheaves.Differentials.ringSheaf (totalQuotientSheaf X.sheaf)).property)
 
 /-- An isomorphism of the sheaf of meromorphic functions with the sheaf of meromorphic sections
 of `L` exhibits a regular meromorphic section of `L`: the global section it corresponds to
@@ -78,7 +79,7 @@ theorem exists_isRegularMeromorphicSection_of_iso (X : Scheme.{u}) (L : X.Module
     (e : SheafOfModules.unit X.totalQuotientRingCatSheaf ≅ meromorphicSectionSheaf X.sheaf L) :
     ∃ s : MeromorphicSection X.sheaf L, IsRegularMeromorphicSection X.sheaf L s := by
   refine ⟨(meromorphicSectionSheaf X.sheaf L).unitHomEquiv e.hom, ?_⟩
-  change Mono ((meromorphicSectionSheaf X.sheaf L).unitHomEquiv.symm
+  show Mono ((meromorphicSectionSheaf X.sheaf L).unitHomEquiv.symm
     ((meromorphicSectionSheaf X.sheaf L).unitHomEquiv e.hom))
   simpa only [Equiv.symm_apply_apply] using (inferInstance : Mono e.hom)
 

@@ -442,7 +442,7 @@ theorem GarelMaps.isCompatible_of_isBasis (w : b ≫ f = f' ≫ a)
     refine Scheme.Modules.hom_ext g₁ g₂ fun O => ?_
     ext z
     have hc : ∀ x : O, ∃ V ∈ 𝔅, (x : Y) ∈ V ∧ V ≤ O := fun x =>
-      (Opens.isBasis_iff_nbhd.mp h𝔅) x.property
+      (Opens.isBasis_iff_nbhd.mp h𝔅) x.2
     choose V hV𝔅 hxV hVO using hc
     have key : ∀ (x : O) (g : absoluteDifferentialForms Y p ⟶ N),
         N.val.map (homOfLE (hVO x)).op (g.val.app (op O) z) =
@@ -491,7 +491,7 @@ theorem GarelMaps.isCompatible_id_iff (w : 𝟙 Y ≫ f = f ≫ 𝟙 X) (c c' : 
     rw [twistedPullbackFormsBaseChange_id L w, absoluteFormsMap_id Y] at hp
     have hn := (Scheme.Modules.pullbackId Y).hom.naturality (c p)
     rw [hn] at hp
-    exact (((Scheme.Modules.pullbackId Y).app _).cancel_iso_hom_left _ _).1 hp
+    exact (cancel_epi _).1 hp
   · subst h
     rw [twistedPullbackFormsBaseChange_id L w, absoluteFormsMap_id Y]
     exact (Scheme.Modules.pullbackId Y).hom.naturality (c p)

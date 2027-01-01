@@ -91,7 +91,8 @@ namespace AlgebraicGeometry.ProjectiveSpaceOfModule
 
 universe u
 
-attribute [local implicit_reducible] Scheme.Modules
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose Scheme.Modules
 attribute [local implicit_reducible] structureSheafRing
 
 variable (k V : Type u) [Field k] [AddCommGroup V] [Module k V]
@@ -101,14 +102,14 @@ variable (k V : Type u) [Field k] [AddCommGroup V] [Module k V]
 /-- The global function on `𝐏(V)` attached to a scalar through the degree-zero part of the
 symmetric algebra. -/
 private def gradedScalar (c : k) :
-    (ProjectiveSpectrum.Proj.structureSheaf (symmetricGrading k V)).obj.obj (op ⊤) :=
+    (ProjectiveSpectrum.Proj.structureSheaf (symmetricGrading k V)).1.obj (op ⊤) :=
   degreeZeroRingToGlobalSections (symmetricGrading k V)
     (algebraMap k (SymPow.symmetricPower 0 k V) c)
 
 /-- The value of that function at a point is the fraction `c / 1`. -/
 private theorem gradedScalar_val (c : k)
     (x : ProjectiveSpectrum.top (symmetricGrading k V)) :
-    HomogeneousLocalization.val ((gradedScalar k V c).val ⟨x, trivial⟩) =
+    HomogeneousLocalization.val ((gradedScalar k V c).1 ⟨x, trivial⟩) =
       algebraMap (SymmetricAlgebra k V)
         (Localization x.asHomogeneousIdeal.toIdeal.primeCompl)
         (algebraMap k (SymmetricAlgebra k V) c) := by
@@ -116,7 +117,7 @@ private theorem gradedScalar_val (c : k)
     show gradedScalar k V c = degreeZeroRingToGlobalSections (symmetricGrading k V)
       (algebraMap k (SymPow.symmetricPower 0 k V) c) from rfl,
     degreeZeroRingToGlobalSections_stalk]
-  change Localization.mk
+  show Localization.mk
       ((algebraMap k (SymPow.symmetricPower 0 k V) c : SymPow.symmetricPower 0 k V) :
         SymmetricAlgebra k V)
       (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) = _
@@ -139,14 +140,14 @@ private theorem toSpec_appTop_val (c : k)
     (x : ProjectiveSpectrum.top (symmetricGrading k V)) :
     HomogeneousLocalization.val
         (((projectiveSpaceOfModuleToSpec k V).appTop
-          ((Scheme.ΓSpecIso (CommRingCat.of k)).inv c)).val ⟨x, trivial⟩) =
+          ((Scheme.ΓSpecIso (CommRingCat.of k)).inv c)).1 ⟨x, trivial⟩) =
       algebraMap (SymmetricAlgebra k V)
         (Localization x.asHomogeneousIdeal.toIdeal.primeCompl)
         (algebraMap k (SymmetricAlgebra k V) c) := by
   have h := DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp (gamma_naturality k V)) c
   refine Eq.trans (congrArg
     (fun s : Γ(projectiveSpaceOfModule k V, ⊤) =>
-      HomogeneousLocalization.val (s.val ⟨x, trivial⟩)) h) ?_
+      HomogeneousLocalization.val (s.1 ⟨x, trivial⟩)) h) ?_
   refine Eq.trans (toSpecZero_appTop_val (symmetricGrading k V) _ x) ?_
   exact congrArg _ (SetLike.GradeZero.coe_algebraMap (symmetricGrading k V) c)
 
@@ -157,7 +158,7 @@ private theorem gradedScalar_eq_appTop (c : k) :
       (projectiveSpaceOfModuleToSpec k V).appTop
         ((Scheme.ΓSpecIso (CommRingCat.of k)).inv c) :=
   Subtype.ext (funext fun x => HomogeneousLocalization.val_injective _
-    ((gradedScalar_val k V c x.val).trans (toSpec_appTop_val k V c x.val).symm))
+    ((gradedScalar_val k V c x.1).trans (toSpec_appTop_val k V c x.1).symm))
 
 /-- **The function on an open of `𝐏(V)` attached to a scalar by the structure morphism over
 `Spec k`.** -/
@@ -206,7 +207,7 @@ private theorem degreeSection_ι_smul (c : k) (v : V) :
   refine congrArg (degreeZeroToGlobalSections (symmetricGrading k V)
     (ProjectiveSpectrum.Proj.twistGrading (symmetricGrading k V) ((1 : ℕ) : ℤ)))
     (Subtype.ext ?_)
-  change SymmetricAlgebra.ι k V (c • v) =
+  show SymmetricAlgebra.ι k V (c • v) =
     ((algebraMap k (SymPow.symmetricPower 0 k V) c : SymPow.symmetricPower 0 k V) :
       SymmetricAlgebra k V) * SymmetricAlgebra.ι k V v
   rw [SetLike.GradeZero.coe_algebraMap (symmetricGrading k V) c, map_smul, Algebra.smul_def]

@@ -218,7 +218,7 @@ public theorem topologicalKrullDim_secantDirections_le [IsAlgClosed k] [FiniteDi
     (x : projectiveSpaceOfModule k V)
     (hx : IsClosed ({x} : Set (projectiveSpaceOfModule k V)))
     (hV : 2 ≤ Module.finrank k V) {X : Set (projectiveSpaceOfModule k V)}
-    (hXc : IsClosed X) :
+    (hXc : IsClosed X) (hXirr : IsIrreducible X) :
     topologicalKrullDim (secantDirections k V x X) ≤ topologicalKrullDim X := by
   have hVnt : Nontrivial V := Module.nontrivial_of_finrank_pos (R := k) (by omega)
   have hWnt : Nontrivial ↥(pointSubmodule k V x) := by
@@ -247,7 +247,7 @@ public theorem topologicalKrullDim_secantDirections_le [IsAlgClosed k] [FiniteDi
     refine hmain.trans ?_
     refine Topology.IsInducing.topologicalKrullDim_le
       (f := fun z : ↥((projectionDomain k V (pointSubmodule k V x)).ι.base ⁻¹' X) =>
-        (⟨(projectionDomain k V (pointSubmodule k V x)).ι.base z.val, z.property⟩ : ↥X)) ?_
+        (⟨(projectionDomain k V (pointSubmodule k V x)).ι.base z.1, z.2⟩ : ↥X)) ?_
     refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
     exact (projectionDomain k V (pointSubmodule k V x)).ι.isOpenEmbedding.isInducing.comp
       Topology.IsInducing.subtypeVal
@@ -266,12 +266,12 @@ public theorem secantDirections_ne_univ_of_isIrreducible [IsAlgClosed k] [Finite
     {m : ℕ} (x : projectiveSpaceOfModule k V)
     (hx : IsClosed ({x} : Set (projectiveSpaceOfModule k V)))
     (hV : Module.finrank k V = m + 2) {X : Set (projectiveSpaceOfModule k V)}
-    (hXc : IsClosed X)
+    (hXc : IsClosed X) (hXirr : IsIrreducible X)
     (hdim : topologicalKrullDim X < (m : WithBot ℕ∞)) :
     secantDirections k V x X ≠ Set.univ :=
   secantDirections_ne_univ_of_topologicalKrullDim_lt k V x hx hV X
     (lt_of_le_of_lt
-      (topologicalKrullDim_secantDirections_le k V x hx (by omega) hXc) hdim)
+      (topologicalKrullDim_secantDirections_le k V x hx (by omega) hXc hXirr) hdim)
 
 /-- **A centre off the secant cone separates `x` from the rest of `X`.** Let `p` be a closed
 point outside the secant cone of `X` at a closed point `x`. A point of `X` lying, like `x`, in
@@ -325,7 +325,7 @@ public theorem eq_of_projection_eq_of_notMem_secantCone [IsAlgClosed k] [Module.
         (f ∘ₗ (pointSubmodule k V x).subtype) hg := by
     refine projection_eq_linearFunctionalPoint_of_mem k V (pointSubmodule k V x) _ _ hg
       (pointSubmodule k V p ⊓ pointSubmodule k V x) (fun w hw => ?_) hline
-    refine Submodule.mem_inf.mpr ⟨?_, w.property⟩
+    refine Submodule.mem_inf.mpr ⟨?_, w.2⟩
     rw [hker]
     exact LinearMap.mem_ker.mpr hw
   have h2 : projection k V (pointSubmodule k V x) ⟨p, hpd⟩ =
@@ -366,7 +366,7 @@ public theorem exists_isClosed_singleton_notMem_secantCone [IsAlgClosed k]
       rw [← h0, pointSubmodule_linearFunctionalPoint]
     have hw : (w : V) ∈ LinearMap.ker f := by
       rw [← hps]
-      exact w.property
+      exact w.2
     simpa using LinearMap.mem_ker.mp hw
   have hqD : linearFunctionalPoint k V f hf ∈
       ((projectionDomain k V (pointSubmodule k V x) :
@@ -414,7 +414,7 @@ public theorem exists_isOpen_nonempty_forall_eq_of_isIrreducible [IsAlgClosed k]
     [FiniteDimensional k V] {m : ℕ} (x : projectiveSpaceOfModule k V)
     (hx : IsClosed ({x} : Set (projectiveSpaceOfModule k V)))
     (hV : Module.finrank k V = m + 2) {X : Set (projectiveSpaceOfModule k V)}
-    (hXc : IsClosed X)
+    (hXc : IsClosed X) (hXirr : IsIrreducible X)
     (hdim : topologicalKrullDim X < (m : WithBot ℕ∞)) :
     ∃ U : Set (projectiveSpaceOfModule k V), IsOpen U ∧ U.Nonempty ∧
       ∀ p ∈ U, IsClosed ({p} : Set (projectiveSpaceOfModule k V)) → p ∉ X ∧
@@ -425,7 +425,7 @@ public theorem exists_isOpen_nonempty_forall_eq_of_isIrreducible [IsAlgClosed k]
             projection k V (pointSubmodule k V p) x' →
           (y.val : projectiveSpaceOfModule k V) = x :=
   exists_isOpen_nonempty_forall_eq_of_projection_eq k V x hx (by omega) X
-    (secantDirections_ne_univ_of_isIrreducible k V x hx hV hXc hdim)
+    (secantDirections_ne_univ_of_isIrreducible k V x hx hV hXc hXirr hdim)
 
 end AlgebraicGeometry.ProjectiveSpaceOfModule
 

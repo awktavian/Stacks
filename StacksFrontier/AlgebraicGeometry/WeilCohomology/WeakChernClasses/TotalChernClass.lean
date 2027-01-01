@@ -6,8 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.WeilCohomology.WeakChernClasses.S
 /-!
 # The total Chern class of a Weil cohomology theory, in the weak standing situation
 
-The results of `StacksFrontier.AlgebraicGeometry.WeilCohomology.ChernClasses.TotalChernClass`,
-stated
+The results of `StacksFrontier.AlgebraicGeometry.WeilCohomology.ChernClasses.TotalChernClass`, stated
 for `Stacks.WeilCohomology.Weak.ChernSetup`: the standing situation
 of Stacks Section 45.12 in which the projective bundle formula, condition (4), is only asked to be
 injective and to resolve the top power `c₁^A(𝒪_P(1))^{r+1}` of the twist class (see
@@ -94,7 +93,7 @@ structure IsTotalChernClass (𝔚 : ChernSetup.{u, v, v₁, w} C S)
   /-- **Property (3).** `c^A([ℒ]) = 1 + c₁^A(ℒ)` for an invertible module `ℒ`. -/
   invertible : ∀ (X : C) (L : (S.obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.property L) (n : ℕ),
+      (S.obj X).ringCatSheaf.2 L) (n : ℕ),
     c X (VectorBundleKZero.classOf (S.obj X) L) n =
       if n = 0 then 1 else if n = 1 then 𝔚.c₁ X (picardClassOf (S.obj X) L hL) else 0
 
@@ -105,7 +104,7 @@ private theorem eq_on_sum_classOf_invertible {𝔚 : ChernSetup.{u, v, v₁, w} 
     (hc : IsTotalChernClass 𝔚 c) (hc' : IsTotalChernClass 𝔚 c') (P : C) (k : ℕ) :
     ∀ (L : Fin k → (S.obj P).Modules)
       (_ : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-        (S.obj P).ringCatSheaf.property (L j)) (n : ℕ),
+        (S.obj P).ringCatSheaf.2 (L j)) (n : ℕ),
       c P (∑ j, VectorBundleKZero.classOf (S.obj P) (L j)) n =
         c' P (∑ j, VectorBundleKZero.classOf (S.obj P) (L j)) n := by
   induction k with
@@ -281,7 +280,7 @@ theorem chernClass_central (j : ℕ) (b : 𝔚.A X) :
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [map_mul, ← mul_assoc, hx (𝔚.pull (𝔚.bundleDatum X E r hE).proj b) (i : ℕ),
           mul_assoc]
-      change ∑ i : Fin (r + 1), _ * _ = ∑ i : Fin (r + 1), _ * _
+      show ∑ i : Fin (r + 1), _ * _ = ∑ i : Fin (r + 1), _ * _
       rw [hL, hR, topTerm, neg_mul, mul_neg, smul_mul_assoc, mul_smul_comm,
         hx (𝔚.pull (𝔚.bundleDatum X E r hE).proj b) (r + 1)]
     exact fun i => congrFun heq i
@@ -333,7 +332,7 @@ theorem chernClass_eq_of_relation (d : ℕ → 𝔚.A X) (hd0 : d 0 = 1)
   · rw [hd0, 𝔚.chernClass_zero X E r hE]
   rcases le_or_gt j (r + 1) with hle | hgt
   · rw [𝔚.chernClass_of_le X E r hE (by omega) hle, ← htuple]
-    change d j = ((-1 : ℤ) ^ (r + 1 - j)) • (((-1 : ℤ) ^ (r + 1 - j)) • d (r + 1 - (r + 1 - j)))
+    show d j = ((-1 : ℤ) ^ (r + 1 - j)) • (((-1 : ℤ) ^ (r + 1 - j)) • d (r + 1 - (r + 1 - j)))
     rw [show r + 1 - (r + 1 - j) = j from by omega, neg_one_pow_smul_neg_one_pow_smul]
   · rw [hdtop j hgt, 𝔚.chernClass_of_gt X E r hE hgt]
 

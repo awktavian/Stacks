@@ -222,7 +222,7 @@ theorem HilbertFamily.baseChangeMap_comp_subschemeι {S : Scheme.{u}} {X : Over 
     {T' T : Over S} {d : ℕ} (g : T' ⟶ T) (Z : HilbertFamily X T d) :
     (baseChange X g Z).ideal.subschemeι ≫ familyBaseChangeMap X g =
       Z.baseChangeMap g ≫ Z.ideal.subschemeι := by
-  change (Z.ideal.comap (familyBaseChangeMap X g)).subschemeι ≫ familyBaseChangeMap X g =
+  show (Z.ideal.comap (familyBaseChangeMap X g)).subschemeι ≫ familyBaseChangeMap X g =
     ((Z.ideal.comapIso (familyBaseChangeMap X g)).hom ≫
       pullback.snd (familyBaseChangeMap X g) Z.ideal.subschemeι) ≫ Z.ideal.subschemeι
   rw [← Scheme.IdealSheafData.comapIso_hom_fst Z.ideal (familyBaseChangeMap X g),
@@ -296,7 +296,7 @@ out by a degree-`d` Hilbert family is finite over `T`, hence maps closed sets to
 the part of it lying outside `U` is closed. -/
 theorem HilbertFamily.isClosed_notSupportedLocus {S : Scheme.{u}} {X T : Over S} {d : ℕ}
     (Z : HilbertFamily X T d) (U : X.left.Opens) : IsClosed (Z.notSupportedLocus U) :=
-  Z.structural.isClosedMap _ (U.is_open'.preimage Z.toAmbient.continuous).isClosed_compl
+  Z.structural.isClosedMap _ (U.2.preimage Z.toAmbient.continuous).isClosed_compl
 
 /-- A degree-`d` Hilbert family is supported in `U` exactly when its non-support locus in the
 base is empty. -/
@@ -469,19 +469,19 @@ degree-`d` Hilbert functor, taken along `Z`. -/
 def supportedInPullback {S : Scheme.{u}} {X T : Over S} {d : ℕ} (Z : HilbertFamily X T d)
     (U : X.left.Opens) : (Over S)ᵒᵖ ⥤ Type u where
   obj W := {g : W.unop ⟶ T // (baseChange X g Z).SupportedIn U}
-  map h := ↾fun g => ⟨h.unop ≫ g.val, by
+  map h := ↾fun g => ⟨h.unop ≫ g.1, by
     rw [baseChange_comp]
-    exact g.property.baseChange _⟩
-  map_id _ := ConcreteCategory.hom_ext _ _ fun g => Subtype.ext (Category.id_comp g.val)
+    exact g.2.baseChange _⟩
+  map_id _ := ConcreteCategory.hom_ext _ _ fun g => Subtype.ext (Category.id_comp g.1)
   map_comp _ _ := ConcreteCategory.hom_ext _ _ fun g => Subtype.ext (Category.assoc _ _ _)
 
 /-- An element of `Stacks.Hilbert.supportedInPullback` is exactly a morphism to the base whose
 restriction of the given family lies in the subfunctor `Stacks.Hilbert.supportedIn`. -/
 theorem mem_supportedInPullback_iff {S : Scheme.{u}} {X T : Over S} {d : ℕ}
     {Z : HilbertFamily X T d} {U : X.left.Opens} {W : (Over S)ᵒᵖ} (g : W.unop ⟶ T) :
-    (∃ h : (supportedInPullback Z U).obj W, h.val = g) ↔
+    (∃ h : (supportedInPullback Z U).obj W, h.1 = g) ↔
       (hilbertFunctorOfRank X d).map g.op Z ∈ (supportedIn X d U).obj W :=
-  ⟨fun ⟨h, hh⟩ => hh ▸ h.property, fun h => ⟨⟨g, h⟩, rfl⟩⟩
+  ⟨fun ⟨h, hh⟩ => hh ▸ h.2, fun h => ⟨⟨g, h⟩, rfl⟩⟩
 
 /-- **The inclusion of the subfunctor of families supported in an open `U ⊆ X` into the
 degree-`d` Hilbert functor is representable by open immersions.** Pulled back along a degree-`d`
@@ -502,9 +502,9 @@ def representableBy_supportedInPullback {S : Scheme.{u}} {X T : Over S} {d : ℕ
     { toFun := fun h => ⟨h ≫ Z.supportSchemeι U, by
         rw [baseChange_comp]
         exact (Z.supportedIn_baseChange_supportSchemeι U).baseChange h⟩
-      invFun := fun g => Z.supportLift g.property
+      invFun := fun g => Z.supportLift g.2
       left_inv := fun h => (Z.eq_supportLift _ rfl).symm
-      right_inv := fun g => Subtype.ext (Z.supportLift_comp g.property) }
+      right_inv := fun g => Subtype.ext (Z.supportLift_comp g.2) }
   homEquiv_comp f h := Subtype.ext (Category.assoc f h (Z.supportSchemeι U))
 
 /-! ### The affine opens support the field-valued points -/

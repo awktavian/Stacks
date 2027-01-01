@@ -449,7 +449,7 @@ theorem exists_pointBlowupChain_isRegular_of_isResolution {X Y : Scheme.{u}} [Is
   have hsupp : (J.support : Set a.obj.left) ≠ Set.univ := by
     intro he
     refine genericPoint_notMem_supportSet J hJ ?_
-    change genericPoint a.obj.left ∈ (J.support : Set a.obj.left)
+    show genericPoint a.obj.left ∈ (J.support : Set a.obj.left)
     rw [he]
     trivial
   obtain ⟨l, hl⟩ := exists_lift_blowUpToBase_of_isRegular hXdim hreg J a.lift.left hsupp
@@ -457,7 +457,7 @@ theorem exists_pointBlowupChain_isRegular_of_isResolution {X Y : Scheme.{u}} [Is
     { obj := Over.mk (blowUpToBase J ≫ a.obj.hom)
       chain := a.chain.step y hy (Set.mem_univ _)
       lift := Over.homMk l (by
-        change l ≫ (blowUpToBase J ≫ a.obj.hom) = f
+        show l ≫ (blowUpToBase J ≫ a.obj.hom) = f
         rw [← Category.assoc, hl]
         exact Over.w a.lift)
       birational := isBirational_of_comp_blowUpToBase J hJ l (by rw [hl]; exact a.birational) }
@@ -501,16 +501,16 @@ theorem isFinite_of_isAlteration_of_topologicalKrullDim_le_one {X Y : Scheme.{u}
   have hgen : f (genericPoint X) = genericPoint Y :=
     ((tfae_isDominant_of_isIntegral f).out 1 2).mp hf.2.1
   have hηY : genericPoint Y ∈ U :=
-    (genericPoint_spec Y).mem_open_set_iff U.is_open' |>.mpr (by simpa using hUne)
+    (genericPoint_spec Y).mem_open_set_iff U.2 |>.mpr (by simpa using hUne)
   have hηU : genericPoint X ∈ f ⁻¹ᵁ U := by
-    change f (genericPoint X) ∈ U
+    show f (genericPoint X) ∈ U
     rwa [hgen]
   have hqf : quasiFiniteAt f (genericPoint X) := by
     constructor
     · obtain ⟨-, ⟨W, hW, rfl⟩, hxW, -⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
         (Set.mem_univ (f (genericPoint X))) isOpen_univ
       obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-        hxW (f ⁻¹ᵁ W).is_open'
+        hxW (f ⁻¹ᵁ W).2
       exact ⟨⟨W, hW⟩, ⟨V, hV⟩, hxV, hVW, f.finiteType_appLE hW hV hVW⟩
     · have h2 : ((f ∣_ U) ≫ U.ι).QuasiFiniteAt (⟨genericPoint X, hηU⟩ : (f ⁻¹ᵁ U)) :=
         (Scheme.Hom.quasiFiniteAt_comp_iff (f := f ∣_ U) (g := U.ι)).mpr

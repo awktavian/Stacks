@@ -167,7 +167,7 @@ theorem eq_top_of_sup_sup_pow_smul_top_eq_top [IsDomain A] [IsLocalRing A] [Modu
     hST.ge.trans (sup_le (sup_le le_sup_left
       ((le_span_singleton_smul_top_of_pow_smul_le hπ T hT).trans le_sup_right))
       ((Submodule.smul_mono_left hpow).trans le_sup_right))
-  exact top_le_iff.1 (Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
-    (hspan.trans (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge) hsup)
+  exact top_le_iff.1 (Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top
+    (hspan.trans (IsLocalRing.maximalIdeal_le_jacobson ⊥)) hsup)
 
 end Stacks.AlgebraicGeometry.FreenessOverDVR

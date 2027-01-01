@@ -39,7 +39,7 @@ universe u
 if every chosen generator of `p` is congruent to a multiple of `x` modulo `p²`,
 then `x` generates `p`. -/
 private theorem ideal_eq_span_singleton_of_generators_mod_square
-    {S ι : Type u} [CommRing S] [IsLocalRing S]
+    {S ι : Type u} [CommRing S] [IsLocalRing S] [Fintype ι]
     (p : Ideal S) (y : ι → S) (k : ι)
     (hp : p = Ideal.span (Set.range y)) (hfg : p.FG)
     (hpm : p ≤ maximalIdeal S)
@@ -86,11 +86,11 @@ private theorem comap_maximalIdeal_eq_span
     simpa using (Ideal.span (insert a (Set.range x))).add_mem hmem hca
   · apply Ideal.span_le.mpr
     rintro b (rfl | ⟨i, rfl⟩)
-    · change f b ∈ maximalIdeal R
+    · show f b ∈ maximalIdeal R
       rw [hπ]
       exact Ideal.subset_span rfl
     · have hi : x i ∈ RingHom.ker f := hp ▸ Ideal.subset_span ⟨i, rfl⟩
-      change f (x i) ∈ maximalIdeal R
+      show f (x i) ∈ maximalIdeal R
       rw [show f (x i) = 0 from hi]
       exact Ideal.zero_mem _
 
@@ -146,7 +146,7 @@ private theorem ker_eq_map_of_isLocalization
   · intro z hz
     obtain ⟨a, s, hs⟩ := IsLocalization.exists_mk'_eq M z
     have ha : a ∈ RingHom.ker f := by
-      change f a = 0
+      show f a = 0
       have he := congrArg g (IsLocalization.mk'_spec L a s)
       rw [map_mul, hs, show g z = 0 from hz, zero_mul] at he
       exact (congrArg (fun h : A →+* R => h a) hcomp).symm.trans he.symm
@@ -155,7 +155,7 @@ private theorem ker_eq_map_of_isLocalization
     exact ⟨1, M.one_mem, by simpa using ha⟩
   · apply Ideal.map_le_iff_le_comap.mpr
     intro a ha
-    change g (algebraMap A L a) = 0
+    show g (algebraMap A L a) = 0
     rw [← RingHom.comp_apply, hcomp]
     exact ha
 
@@ -175,7 +175,7 @@ private theorem affineBlowupAlgebra_eq_adjoin_of_span
   apply le_antisymm
   · apply Algebra.adjoin_le
     rintro b ⟨c, hc, rfl⟩
-    change IsLocalization.mk' S c d ∈ T
+    show IsLocalization.mk' S c d ∈ T
     rw [hI] at hc
     induction hc using Submodule.span_induction with
     | mem c hc =>
@@ -237,7 +237,7 @@ private theorem ker_eq_span_of_adjoin_eq_top
     have hga := hle ha
     change g (b - algebraMap A B a) = 0 at hga
     rw [map_sub, show g b = 0 from hb, zero_sub, neg_eq_zero] at hga
-    change f a = 0
+    show f a = 0
     simpa only [← hcomp, RingHom.comp_apply] using hga
   simpa only [sub_add_cancel] using
     Ideal.add_mem (Ideal.span t) ha (hker (Ideal.mem_map_of_mem (algebraMap A B) hfa))
@@ -289,7 +289,7 @@ private theorem exists_hom_of_divided_generators
   have hker : RingHom.ker F.toRingHom ≤ RingHom.ker ε := by
     intro z hz
     have hz' : (j.comp F) z = 0 := by
-      change j (F z) = 0
+      show j (F z) = 0
       rw [show F z = 0 from hz, map_zero]
     obtain ⟨n, hn⟩ :=
       ((Ideal.range_eq_affineBlowup_and_ker_eq_saturation
@@ -331,7 +331,7 @@ private theorem exists_affineBlowup_arc_hom
   have hy : Algebra.adjoin A (Set.range y) = ⊤ := by
     apply Subalgebra.map_injective (f := B.val) Subtype.val_injective
     rw [AlgHom.map_adjoin, ← Set.range_comp]
-    change Algebra.adjoin A (Set.range fun i =>
+    show Algebra.adjoin A (Set.range fun i =>
       IsLocalization.mk' (Localization.Away a) (x i) ⟨a, Submonoid.mem_powers a⟩) =
         (⊤ : Subalgebra A B).map B.val
     rw [← affineBlowupAlgebra_eq_adjoin_of_span a x I hI]
@@ -377,27 +377,27 @@ corresponding standard blowup chart. -/
 private theorem mem_affineBlowup_chart_of_irreducible_image
     {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens)
     (a : I.ideal U) (x : (blowUp I))
-    (hx : (blowUpToBase I) x ∈ U.val)
+    (hx : (blowUpToBase I) x ∈ U.1)
     {R : Type*} [CommRing R] [IsLocalRing R]
     (g : (blowUp I).presheaf.stalk x →+* R) [IsLocalHom g]
     (hproper : IdealSheafData.stalk I ((blowUpToBase I) x) ≤
       maximalIdeal _)
     (ha : Irreducible (g (((blowUpToBase I).stalkMap x)
-      (X.presheaf.germ U.val ((blowUpToBase I) x) hx a)))) :
-    letI := (reesSituation I).sectionRingGradedRing U.val
-    letI := (reesSituation I).sectionRingGradingGradedRing U.val
+      (X.presheaf.germ U.1 ((blowUpToBase I) x) hx a)))) :
+    letI := (reesSituation I).sectionRingGradedRing U.1
+    letI := (reesSituation I).sectionRingGradingGradedRing U.1
     x ∈ Set.range
-      ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
-        (reesDegreeOne I U a).val).ι ≫
+      ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
+        (reesDegreeOne I U a).1).ι ≫
         ((reesSituation I).relativeProjChart U)) := by
-  let := (reesSituation I).sectionRingGradedRing U.val
-  let := (reesSituation I).sectionRingGradingGradedRing U.val
+  let := (reesSituation I).sectionRingGradedRing U.1
+  let := (reesSituation I).sectionRingGradingGradedRing U.1
   apply (mem_affineBlowupStandardOpen_iff_exceptionalIdeal_stalk_eq_span
     I U a x hx).mpr
   let J := IdealSheafData.stalk (exceptionalIdeal I) x
   have hcover : x ∈ ⋃ b : I.ideal U,
-      Set.range ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
-        (reesDegreeOne I U b).val).ι ≫
+      Set.range ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
+        (reesDegreeOne I U b).1).ι ≫
         ((reesSituation I).relativeProjChart U)) := by
     rw [blownUpAffine_chart_cover]
     exact hx
@@ -428,14 +428,14 @@ private theorem idealStalk_le_maximalIdeal_of_mem_support
   refine iSup_le fun U => iSup_le fun hxU => ?_
   apply Ideal.map_le_iff_le_comap.mpr
   intro a ha
-  change ¬ IsUnit ((X.presheaf.germ U.val x hxU) a)
+  show ¬ IsUnit ((X.presheaf.germ U.1 x hxU) a)
   have hzero := (Scheme.IdealSheafData.mem_support_iff.mp hx) U
   exact fun hunit => (X.mem_zeroLocus_iff _ x).mp hzero a ha
     ((X.mem_basicOpen a x hxU).mpr hunit)
 
 /-- On an affine open, the reduced ideal of a closed point in the image of a prime `q` is `q`. -/
 private theorem vanishingIdeal_ideal_eq_of_fromSpec_eq
-    {X : Scheme.{u}} (U : X.affineOpens) (q : Spec Γ(X, U.val)) (x : X)
+    {X : Scheme.{u}} (U : X.affineOpens) (q : Spec Γ(X, U.1)) (x : X)
     (hq : (isAffineOpen_coe U).fromSpec q = x) (hclosed : IsClosed ({x} : Set X)) :
     (Scheme.IdealSheafData.vanishingIdeal ⟨{x}, hclosed⟩).ideal U = q.asIdeal := by
   have hpre : (isAffineOpen_coe U).fromSpec ⁻¹' ({x} : Set X) = {q} := by
@@ -485,39 +485,39 @@ with its coordinate-ring map equal to the canonical algebra map. -/
 private theorem exists_affineBlowup_chart_over
     {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens)
     (a : I.ideal U) (x : (blowUp I))
-    (hx : letI := (reesSituation I).sectionRingGradedRing U.val
-      letI := (reesSituation I).sectionRingGradingGradedRing U.val
+    (hx : letI := (reesSituation I).sectionRingGradedRing U.1
+      letI := (reesSituation I).sectionRingGradingGradedRing U.1
       x ∈ Set.range
-        ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
-          (reesDegreeOne I U a).val).ι ≫
+        ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
+          (reesDegreeOne I U a).1).ι ≫
           ((reesSituation I).relativeProjChart U))) :
-    let B := affineBlowupAlgebra (I.ideal U) (a : Γ(X, U.val))
-      (Localization.Away (a : Γ(X, U.val)))
+    let B := affineBlowupAlgebra (I.ideal U) (a : Γ(X, U.1))
+      (Localization.Away (a : Γ(X, U.1)))
     ∃ j : Spec (.of B) ⟶ (blowUp I),
       IsOpenImmersion j ∧
       j ≫ (blowUpToBase I) =
-        Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.val) B)) ≫ (isAffineOpen_coe U).fromSpec ∧
+        Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.1) B)) ≫ (isAffineOpen_coe U).fromSpec ∧
       ∃ q : Spec (.of B), j q = x := by
-  let := (reesSituation I).sectionRingGradedRing U.val
-  let := (reesSituation I).sectionRingGradingGradedRing U.val
-  let V := Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
-    (reesDegreeOne I U a).val
+  let := (reesSituation I).sectionRingGradedRing U.1
+  let := (reesSituation I).sectionRingGradingGradedRing U.1
+  let V := Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
+    (reesDegreeOne I U a).1
   let e := affineBlowupStandardOpenIso I U a
   let j := e.hom ≫ V.ι ≫ ((reesSituation I).relativeProjChart U)
   have hchart : IsOpenImmersion (((reesSituation I).relativeProjChart U)) :=
     MorphismProperty.of_isPullback
       (((reesSituation I).relativeProjChart_isPullback U)).flip
-      (show IsOpenImmersion U.val.ι from inferInstance)
+      (show IsOpenImmersion U.1.ι from inferInstance)
   refine ⟨j, inferInstance, ?_, ?_⟩
   · dsimp [j]
     rw [Category.assoc, Category.assoc,
       (((reesSituation I).relativeProjChart_isPullback U)).w]
     simpa only [Category.assoc, IsAffineOpen.fromSpec] using
-      congrArg (fun k => k ≫ U.val.ι)
+      congrArg (fun k => k ≫ U.1.ι)
         (affineBlowupStandardOpenIso_over I U a)
   · obtain ⟨z, hz⟩ := hx
     refine ⟨e.inv z, ?_⟩
-    change ((V.ι ≫ ((reesSituation I).relativeProjChart U)) (e.hom (e.inv z))) = x
+    show ((V.ι ≫ ((reesSituation I).relativeProjChart U)) (e.hom (e.inv z))) = x
     simpa using hz
 
 /-- A point in an affine chart has the local ring of its corresponding prime. -/
@@ -538,14 +538,14 @@ of the affine blowup algebra at that parameter. -/
 private theorem exists_stalk_equiv_affineBlowup_localization
     {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens)
     (a : I.ideal U) (x : (blowUp I))
-    (hx : (blowUpToBase I) x ∈ U.val)
+    (hx : (blowUpToBase I) x ∈ U.1)
     {R : Type*} [CommRing R] [IsLocalRing R]
     (g : (blowUp I).presheaf.stalk x →+* R) [IsLocalHom g]
     (hcenter : (blowUpToBase I) x ∈ I.support)
     (ha : Irreducible (g (((blowUpToBase I).stalkMap x)
-      (X.presheaf.germ U.val ((blowUpToBase I) x) hx a)))) :
-    let B := affineBlowupAlgebra (I.ideal U) (a : Γ(X, U.val))
-      (Localization.Away (a : Γ(X, U.val)))
+      (X.presheaf.germ U.1 ((blowUpToBase I) x) hx a)))) :
+    let B := affineBlowupAlgebra (I.ideal U) (a : Γ(X, U.1))
+      (Localization.Away (a : Γ(X, U.1)))
     ∃ q : PrimeSpectrum B,
       (letI : q.asIdeal.IsPrime := q.isPrime;
         Nonempty ((blowUp I).presheaf.stalk x ≃+*
@@ -560,33 +560,32 @@ private theorem exists_stalk_equiv_affineBlowup_localization
 local ring recovers the defining ring homomorphism. -/
 private theorem germ_stalkClosedPointTo_affine
     {R : Type u} [CommRing R] [IsLocalRing R]
-    {X : Scheme.{u}} (U : X.affineOpens) (f : Γ(X, U.val) →+* R)
-    (hx : (Spec.map (CommRingCat.ofHom f) ≫ (isAffineOpen_coe U).fromSpec) (closedPoint R)
-        ∈ U.val) :
-    X.presheaf.germ U.val _ hx ≫
+    {X : Scheme.{u}} (U : X.affineOpens) (f : Γ(X, U.1) →+* R)
+    (hx : (Spec.map (CommRingCat.ofHom f) ≫ (isAffineOpen_coe U).fromSpec) (closedPoint R) ∈ U.1) :
+    X.presheaf.germ U.1 _ hx ≫
       Scheme.stalkClosedPointTo (Spec.map (CommRingCat.ofHom f) ≫ (isAffineOpen_coe U).fromSpec) =
       CommRingCat.ofHom f := by
   rw [Scheme.stalkClosedPointTo_comp]
-  let z : ↥(Spec Γ(X, U.val)) := Spec.map (CommRingCat.ofHom f) (closedPoint R)
-  have hz : (isAffineOpen_coe U).fromSpec z ∈ U.val := hx
-  change X.presheaf.germ U.val ((isAffineOpen_coe U).fromSpec z) hz ≫
+  let z : ↥(Spec Γ(X, U.1)) := Spec.map (CommRingCat.ofHom f) (closedPoint R)
+  have hz : (isAffineOpen_coe U).fromSpec z ∈ U.1 := hx
+  show X.presheaf.germ U.1 ((isAffineOpen_coe U).fromSpec z) hz ≫
       (isAffineOpen_coe U).fromSpec.stalkMap z ≫
       Scheme.stalkClosedPointTo (Spec.map (CommRingCat.ofHom f)) = _
-  rw [(isAffineOpen_coe U).fromSpec.germ_stalkMap_assoc U.val z hz,
+  rw [(isAffineOpen_coe U).fromSpec.germ_stalkMap_assoc U.1 z hz,
     (isAffineOpen_coe U).fromSpec_app_self]
-  have hres := TopCat.Presheaf.germ_res (Spec Γ(X, U.val)).presheaf
+  have hres := TopCat.Presheaf.germ_res (Spec Γ(X, U.1)).presheaf
     (eqToHom (isAffineOpen_coe U).fromSpec_preimage_self) z hz
   have he := Scheme.germ_stalkClosedPointTo_Spec (CommRingCat.ofHom f)
   exact ((Category.assoc _ _ _).trans
-    (congrArg (fun w => (Scheme.ΓSpecIso Γ(X, U.val)).inv ≫ w)
+    (congrArg (fun w => (Scheme.ΓSpecIso Γ(X, U.1)).inv ≫ w)
       (((Category.assoc _ _ _).symm.trans
         (congrArg (fun w => w ≫ Scheme.stalkClosedPointTo (Spec.map (CommRingCat.ofHom f)))
           hres)).trans he))).trans
-    ((Scheme.ΓSpecIso Γ(X, U.val)).inv_hom_id_assoc _)
+    ((Scheme.ΓSpecIso Γ(X, U.1)).inv_hom_id_assoc _)
 
 /-- Every point in the image of `fromSpec` of an affine open lies in that open. -/
-private theorem fromSpec_mem {X : Scheme.{u}} (U : X.affineOpens) (q : Spec Γ(X, U.val)) :
-    (isAffineOpen_coe U).fromSpec q ∈ U.val := by
+private theorem fromSpec_mem {X : Scheme.{u}} (U : X.affineOpens) (q : Spec Γ(X, U.1)) :
+    (isAffineOpen_coe U).fromSpec q ∈ U.1 := by
   rw [← SetLike.mem_coe, ← (isAffineOpen_coe U).range_fromSpec]
   exact Set.mem_range_self q
 
@@ -594,32 +593,32 @@ private theorem fromSpec_mem {X : Scheme.{u}} (U : X.affineOpens) (q : Spec Γ(X
 when they express every generator in terms of one generator. -/
 theorem regular_stalk_of_generators_mod_square
     {R ι : Type u} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
-    {X : Scheme.{u}} (U : X.affineOpens)
-    [IsDomain Γ(X, U.val)] [IsNoetherianRing Γ(X, U.val)]
-    (f : Γ(X, U.val) →+* R) (hf : Function.Surjective f)
-    (x : ι → Γ(X, U.val)) (k : ι)
+    [Fintype ι] {X : Scheme.{u}} (U : X.affineOpens)
+    [IsDomain Γ(X, U.1)] [IsNoetherianRing Γ(X, U.1)]
+    (f : Γ(X, U.1) →+* R) (hf : Function.Surjective f)
+    (x : ι → Γ(X, U.1)) (k : ι)
     (hp : RingHom.ker f = Ideal.span (Set.range x))
     (hrel : ∀ i, ∃ c, x i - c * x k ∈ (RingHom.ker f) ^ 2) :
     IsRegularLocalRing (X.presheaf.stalk
       ((Spec.map (CommRingCat.ofHom f) ≫ (isAffineOpen_coe U).fromSpec) (closedPoint R))) := by
   let a := Spec.map (CommRingCat.ofHom f) ≫ (isAffineOpen_coe U).fromSpec
   let z := a (closedPoint R)
-  have hz : z ∈ U.val := fromSpec_mem U _
+  have hz : z ∈ U.1 := fromSpec_mem U _
   let q := (isAffineOpen_coe U).primeIdealOf ⟨z, hz⟩
   let S := X.presheaf.stalk z
-  let : Algebra Γ(X, U.val) S := X.presheaf.algebra_section_stalk ⟨z, hz⟩
+  let : Algebra Γ(X, U.1) S := X.presheaf.algebra_section_stalk ⟨z, hz⟩
   let : IsLocalization.AtPrime S q.asIdeal := (isAffineOpen_coe U).isLocalization_stalk ⟨z, hz⟩
   have : IsDomain S := IsLocalization.isDomain_of_le_nonZeroDivisors S
     q.asIdeal.primeCompl_le_nonZeroDivisors
   have : IsNoetherianRing S := IsLocalization.isNoetherianRing q.asIdeal.primeCompl S
-    (inferInstance : IsNoetherianRing Γ(X, U.val))
+    (inferInstance : IsNoetherianRing Γ(X, U.1))
   let g : S →+* R := (Scheme.stalkClosedPointTo a).hom
-  have hg : g.comp (algebraMap Γ(X, U.val) S) = f :=
+  have hg : g.comp (algebraMap Γ(X, U.1) S) = f :=
     congrArg CommRingCat.Hom.hom (germ_stalkClosedPointTo_affine U f hz)
   have hgs : Function.Surjective g := surjective_of_comp_algebraMap_eq f g hg hf
-  have hgker : RingHom.ker g = (RingHom.ker f).map (algebraMap Γ(X, U.val) S) :=
+  have hgker : RingHom.ker g = (RingHom.ker f).map (algebraMap Γ(X, U.1) S) :=
     ker_eq_map_of_isLocalization q.asIdeal.primeCompl f g hg
-  let y : ι → S := fun i => algebraMap Γ(X, U.val) S (x i)
+  let y : ι → S := fun i => algebraMap Γ(X, U.1) S (x i)
   have hy : RingHom.ker g = Ideal.span (Set.range y) := by
     rw [hgker, hp, Ideal.map_span, ← Set.range_comp]
     rfl
@@ -634,8 +633,8 @@ theorem regular_stalk_of_generators_mod_square
       infer_instance
     · intro i
       obtain ⟨c, hc⟩ := hrel i
-      refine ⟨algebraMap Γ(X, U.val) S c, ?_⟩
-      have hm := Ideal.mem_map_of_mem (algebraMap Γ(X, U.val) S) hc
+      refine ⟨algebraMap Γ(X, U.1) S c, ?_⟩
+      have hm := Ideal.mem_map_of_mem (algebraMap Γ(X, U.1) S) hc
       rw [Ideal.map_pow, ← hgker] at hm
       simpa only [map_sub, map_mul] using hm
   exact regular_of_surjective_dvr_of_principal_kernel g hgs hprincipal
@@ -644,7 +643,7 @@ theorem regular_stalk_of_generators_mod_square
 inverse image of the maximal ideal of the arc ring. -/
 private theorem vanishingIdeal_arc_center_on_affine
     {R : Type u} [CommRing R] [IsLocalRing R] {X : Scheme.{u}}
-    (U : X.affineOpens) (f : Γ(X, U.val) →+* R)
+    (U : X.affineOpens) (f : Γ(X, U.1) →+* R)
     (α : Spec (.of R) ⟶ X)
     (hα : Spec.map (CommRingCat.ofHom f) ≫ (isAffineOpen_coe U).fromSpec = α)
     (hclosed : IsClosed ({α (closedPoint R)} : Set X)) :
@@ -658,11 +657,11 @@ its kernel is generated by the divided kernel generators. -/
 theorem exists_affineBlowup_chart_arc
     {R ι : Type u} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
     {X : Scheme.{u}} (U : X.affineOpens)
-    (f : Γ(X, U.val) →+* R) (hf : Function.Surjective f)
+    (f : Γ(X, U.1) →+* R) (hf : Function.Surjective f)
     (α : Spec (.of R) ⟶ X)
     (hα : Spec.map (CommRingCat.ofHom f) ≫ (isAffineOpen_coe U).fromSpec = α)
     (hclosed : IsClosed ({α (closedPoint R)} : Set X))
-    (a : Γ(X, U.val)) (x : ι → Γ(X, U.val))
+    (a : Γ(X, U.1)) (x : ι → Γ(X, U.1))
     (hp : RingHom.ker f = Ideal.span (Set.range x))
     (hπ : maximalIdeal R = Ideal.span {f a})
     (β : Spec (.of R) ⟶ (blowUp
@@ -674,16 +673,16 @@ theorem exists_affineBlowup_chart_arc
     ∃ (j : Spec (.of B) ⟶ (blowUp I)) (g : B →+* R) (y : ι → B),
       IsOpenImmersion j ∧ Spec.map (CommRingCat.ofHom g) ≫ j = β ∧
       Function.Surjective g ∧
-      g.comp (algebraMap Γ(X, U.val) B) = f ∧
+      g.comp (algebraMap Γ(X, U.1) B) = f ∧
       RingHom.ker g = Ideal.span (Set.range y) ∧
-      Algebra.adjoin Γ(X, U.val) (Set.range y) = ⊤ ∧
-      ∀ i, algebraMap Γ(X, U.val) B (x i) = algebraMap Γ(X, U.val) B a * y i := by
+      Algebra.adjoin Γ(X, U.1) (Set.range y) = ⊤ ∧
+      ∀ i, algebraMap Γ(X, U.1) B (x i) = algebraMap Γ(X, U.1) B a * y i := by
   let I := Scheme.IdealSheafData.vanishingIdeal ⟨{α (closedPoint R)}, hclosed⟩
   let π : (blowUp I) ⟶ X := (blowUpToBase I)
   let z := β (closedPoint R)
   have hz : π z = α (closedPoint R) :=
     congrArg (fun h : Spec (.of R) ⟶ X => h (closedPoint R)) hβ
-  have hx : π z ∈ U.val := by
+  have hx : π z ∈ U.1 := by
     rw [hz, ← hα]
     exact fromSpec_mem U _
   have hI : I.ideal U = Ideal.span (insert a (Set.range x)) := by
@@ -696,41 +695,41 @@ theorem exists_affineBlowup_chart_arc
   have hirr : Irreducible (f a) :=
     IsDiscreteValuationRing.irreducible_of_span_eq_maximalIdeal (f a) hπ0 hπ
   have hvalue : (Scheme.stalkClosedPointTo β)
-      ((π.stalkMap z) (X.presheaf.germ U.val (π z) hx a)) = f a := by
-    have he : X.presheaf.germ U.val (π z) hx ≫ π.stalkMap z ≫
+      ((π.stalkMap z) (X.presheaf.germ U.1 (π z) hx a)) = f a := by
+    have he : X.presheaf.germ U.1 (π z) hx ≫ π.stalkMap z ≫
         Scheme.stalkClosedPointTo β = CommRingCat.ofHom f := by
       rw [← Scheme.stalkClosedPointTo_comp β π]
       have aux (γ : Spec (.of R) ⟶ X)
           (hγ : γ = Spec.map (CommRingCat.ofHom f) ≫ (isAffineOpen_coe U).fromSpec)
-          (hh : γ (closedPoint R) ∈ U.val) :
-          X.presheaf.germ U.val (γ (closedPoint R)) hh ≫
+          (hh : γ (closedPoint R) ∈ U.1) :
+          X.presheaf.germ U.1 (γ (closedPoint R)) hh ≫
             Scheme.stalkClosedPointTo γ = CommRingCat.ofHom f := by
         subst γ
         exact germ_stalkClosedPointTo_affine U f hh
       exact aux (β ≫ π) (hβ.trans hα.symm) hx
-    exact congrArg (fun h : Γ(X, U.val) ⟶ CommRingCat.of R => h a) he
+    exact congrArg (fun h : Γ(X, U.1) ⟶ CommRingCat.of R => h a) he
   have hchart := mem_affineBlowup_chart_of_irreducible_image I U ⟨a, haI⟩ z hx
     (Scheme.stalkClosedPointTo β).hom hproper (hvalue ▸ hirr)
   obtain ⟨j, hj, hover, q, hq⟩ := exists_affineBlowup_chart_over I U ⟨a, haI⟩ z hchart
   have : IsOpenImmersion j := hj
   obtain ⟨g, hg⟩ := exists_factor_of_closedPoint_mem_range j β ⟨q, hq⟩
-  have hcomp : g.comp (algebraMap Γ(X, U.val) _) = f := by
-    suffices he : CommRingCat.ofHom (g.comp (algebraMap Γ(X, U.val) _)) =
+  have hcomp : g.comp (algebraMap Γ(X, U.1) _) = f := by
+    suffices he : CommRingCat.ofHom (g.comp (algebraMap Γ(X, U.1) _)) =
         CommRingCat.ofHom f by exact congrArg CommRingCat.Hom.hom he
     apply Spec.map_injective
     apply (cancel_mono (isAffineOpen_coe U).fromSpec).mp
-    change Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.val) _) ≫
+    show Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.1) _) ≫
       CommRingCat.ofHom g) ≫ (isAffineOpen_coe U).fromSpec = _
     rw [Spec.map_comp]
-    change Spec.map (CommRingCat.ofHom g) ≫ Spec.map
-      (CommRingCat.ofHom (algebraMap Γ(X, U.val) _)) ≫ (isAffineOpen_coe U).fromSpec = _
+    show Spec.map (CommRingCat.ofHom g) ≫ Spec.map
+      (CommRingCat.ofHom (algebraMap Γ(X, U.1) _)) ≫ (isAffineOpen_coe U).fromSpec = _
     rw [← hover, ← Category.assoc, hg, hβ, hα]
   obtain ⟨y, g₀, _, hy, hg₀, _, hdiv⟩ := exists_affineBlowup_arc_hom
     f a hπ0 x hp (I.ideal U) hI
   have hzero (i : ι) : g (y i) = 0 := by
     have h := congrArg g (hdiv i)
-    have hf' (b : Γ(X, U.val)) : g (algebraMap Γ(X, U.val) _ b) = f b :=
-      congrArg (fun h : Γ(X, U.val) →+* R => h b) hcomp
+    have hf' (b : Γ(X, U.1)) : g (algebraMap Γ(X, U.1) _ b) = f b :=
+      congrArg (fun h : Γ(X, U.1) →+* R => h b) hcomp
     have hxi : f (x i) = 0 := RingHom.mem_ker.mp (hp ▸ Ideal.subset_span ⟨i, rfl⟩)
     rw [map_mul, hf', hf', hxi] at h
     exact (mul_eq_zero.mp h.symm).resolve_left hπ0

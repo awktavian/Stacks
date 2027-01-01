@@ -189,7 +189,7 @@ theorem homPart_eq_zero_iff (i : ℕ) (c : TotalChowClass C sX) :
     TotalChowClass.homComponent i c = 0 ↔ c i = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ ext fun p ↦ ?_⟩
   · have := congrFun h i
-    rwa [TotalChowClass.homComponent_apply, ite_eq_left rfl] at this
+    rwa [TotalChowClass.homComponent_apply, if_pos rfl] at this
   · rw [TotalChowClass.homComponent_apply]
     split_ifs with hp
     · subst hp
@@ -209,7 +209,7 @@ theorem exists_forall_ge_eq_zero_of_res [CompactSpace X] {I : Type u} {U : I →
   rw [map_zero]
   by_cases hi : i ∈ t
   · exact hN i p (le_trans (Finset.le_sup hi) hp)
-  · have : IsEmpty (U i : Scheme.{u}) := ⟨fun x ↦ ht i hi _ x.property⟩
+  · have : IsEmpty (U i : Scheme.{u}) := ⟨fun x ↦ ht i hi _ x.2⟩
     exact (subsingleton_of_isEmpty _).elim _ _
 
 variable (C sX) in
@@ -355,7 +355,7 @@ theorem chernRingVanishingIdeal_pow_eq_bot {m : ℕ} (U : Fin m → X.Opens)
   change (chernRing C sX).subtype _ = _
   rw [hmap]
   exact prod_ofFn_eq_zero_of_res_eq_zero U hU _ fun a ↦
-    (mem_chernRingVanishingIdeal C sX U _).mp (f a).property a
+    (mem_chernRingVanishingIdeal C sX U _).mp (f a).2 a
 
 end ConstantRank
 

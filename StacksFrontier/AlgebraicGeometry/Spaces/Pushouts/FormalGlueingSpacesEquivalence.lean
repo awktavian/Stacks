@@ -146,56 +146,43 @@ namespace AlgebraicGeometry.Space.FormalGlueingSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_formalGlueingSpacesEquivalence
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- A pullback of presheaves on the big fppf site, found directly from `HasPullbacks`. -/
-local instance (priority := high) hasPullback_presheaf_formalGlueingSpacesEquivalence
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### The six subcategories named by the three clauses of Stacks 0AF4 -/
 
 /-- Algebraic spaces over `X` that are affine over `X`: the source category of clause (1) of
 **Stacks 0AF4**. -/
 abbrev affineOverX (D : FormalGlueingSituation B S hS) : ObjectProperty (spacesOverX D) :=
-  fun T ↦ IsAffineHom B S hS T.obj.hom
+  fun T ↦ IsAffineHom B S hS T.1.hom
 
 /-- Algebraic spaces over `X` whose structure map is a closed immersion: the source category of
 clause (2) of **Stacks 0AF4**. -/
 abbrev closedOverX (D : FormalGlueingSituation B S hS) : ObjectProperty (spacesOverX D) :=
-  fun T ↦ IsClosedImmersion B S hS T.obj.hom
+  fun T ↦ IsClosedImmersion B S hS T.1.hom
 
 /-- Algebraic spaces finite over `X`: the source category of clause (3) of
 **Stacks 0AF4**. -/
 abbrev finiteOverX (D : FormalGlueingSituation B S hS) : ObjectProperty (spacesOverX D) :=
-  fun T ↦ IsFinite B S hS T.obj.hom
+  fun T ↦ IsFinite B S hS T.1.hom
 
 /-- Glueing triples `(U' ⟵ V' ⟶ Y')` with `U' ⟶ U`, `V' ⟶ V` and `Y' ⟶ Y` all affine: the
 target category of clause (1) of **Stacks 0AF4**. -/
 abbrev affineLegs (D : FormalGlueingSituation B S hS) : ObjectProperty (glueingData D) :=
-  fun T ↦ IsAffineHom B S hS T.obj.left.hom ∧
-    IsAffineHom B S hS ((Over.pullback (D.U.fromPreimage D.f)).obj T.obj.left).hom ∧
-    IsAffineHom B S hS T.obj.right.hom
+  fun T ↦ IsAffineHom B S hS T.1.left.hom ∧
+    IsAffineHom B S hS ((Over.pullback (D.U.fromPreimage D.f)).obj T.1.left).hom ∧
+    IsAffineHom B S hS T.1.right.hom
 
 /-- Glueing triples `(U' ⟵ V' ⟶ Y')` with `U' ⟶ U`, `V' ⟶ V` and `Y' ⟶ Y` all closed
 immersions: the target category of clause (2) of **Stacks 0AF4**. -/
 abbrev closedLegs (D : FormalGlueingSituation B S hS) : ObjectProperty (glueingData D) :=
-  fun T ↦ IsClosedImmersion B S hS T.obj.left.hom ∧
-    IsClosedImmersion B S hS ((Over.pullback (D.U.fromPreimage D.f)).obj T.obj.left).hom ∧
-    IsClosedImmersion B S hS T.obj.right.hom
+  fun T ↦ IsClosedImmersion B S hS T.1.left.hom ∧
+    IsClosedImmersion B S hS ((Over.pullback (D.U.fromPreimage D.f)).obj T.1.left).hom ∧
+    IsClosedImmersion B S hS T.1.right.hom
 
 /-- Glueing triples `(U' ⟵ V' ⟶ Y')` with `U' ⟶ U`, `V' ⟶ V` and `Y' ⟶ Y` all finite: the
 target category of clause (3) of **Stacks 0AF4**. -/
 abbrev finiteLegs (D : FormalGlueingSituation B S hS) : ObjectProperty (glueingData D) :=
-  fun T ↦ IsFinite B S hS T.obj.left.hom ∧
-    IsFinite B S hS ((Over.pullback (D.U.fromPreimage D.f)).obj T.obj.left).hom ∧
-    IsFinite B S hS T.obj.right.hom
+  fun T ↦ IsFinite B S hS T.1.left.hom ∧
+    IsFinite B S hS ((Over.pullback (D.U.fromPreimage D.f)).obj T.1.left).hom ∧
+    IsFinite B S hS T.1.right.hom
 
 /-! ### Being a closed immersion is stable under base change, for morphisms of presheaves -/
 
@@ -218,11 +205,10 @@ satisfy `P` as soon as its structure map does. -/
 private theorem legs_obj_of_isPullback (D : FormalGlueingSituation B S hS) (T : spacesOverX D)
     {P : ∀ {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}, (F ⟶ G) → Prop}
     (H : ∀ {F G F' G' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G} {g : G' ⟶ G} {p : F' ⟶ F}
-      {q : F' ⟶ G'}, IsPullback p q f g → P f → P q) (hT : P T.obj.hom) :
-    P ((formalGlueingFunctor D).1.obj T).obj.left.hom ∧
-      P ((Over.pullback (D.U.fromPreimage D.f)).obj
-          ((formalGlueingFunctor D).1.obj T).obj.left).hom ∧
-      P ((formalGlueingFunctor D).1.obj T).obj.right.hom :=
+      {q : F' ⟶ G'}, IsPullback p q f g → P f → P q) (hT : P T.1.hom) :
+    P ((formalGlueingFunctor D).1.obj T).1.left.hom ∧
+      P ((Over.pullback (D.U.fromPreimage D.f)).obj ((formalGlueingFunctor D).1.obj T).1.left).hom ∧
+      P ((formalGlueingFunctor D).1.obj T).1.right.hom :=
   ⟨H (IsPullback.of_hasPullback _ _) hT,
     H (IsPullback.of_hasPullback _ _) (H (IsPullback.of_hasPullback _ _) hT),
     H (IsPullback.of_hasPullback _ _) hT⟩
@@ -252,21 +238,21 @@ algebraic spaces affine over `X` to glueing triples with affine legs. -/
 noncomputable def affineGlueingFunctor (D : FormalGlueingSituation B S hS) :
     (affineOverX D).FullSubcategory ⥤ (affineLegs D).FullSubcategory :=
   (affineLegs D).lift ((affineOverX D).ι ⋙ (formalGlueingFunctor D).1)
-    fun T ↦ affineLegs_obj D T.obj T.property
+    fun T ↦ affineLegs_obj D T.1 T.2
 
 /-- The restriction of the functor of Stacks 0AF3 to clause (2) of **Stacks 0AF4**: from closed
 subspaces of `X` to glueing triples whose legs are closed immersions. -/
 noncomputable def closedGlueingFunctor (D : FormalGlueingSituation B S hS) :
     (closedOverX D).FullSubcategory ⥤ (closedLegs D).FullSubcategory :=
   (closedLegs D).lift ((closedOverX D).ι ⋙ (formalGlueingFunctor D).1)
-    fun T ↦ closedLegs_obj D T.obj T.property
+    fun T ↦ closedLegs_obj D T.1 T.2
 
 /-- The restriction of the functor of Stacks 0AF3 to clause (3) of **Stacks 0AF4**: from
 algebraic spaces finite over `X` to glueing triples with finite legs. -/
 noncomputable def finiteGlueingFunctor (D : FormalGlueingSituation B S hS) :
     (finiteOverX D).FullSubcategory ⥤ (finiteLegs D).FullSubcategory :=
   (finiteLegs D).lift ((finiteOverX D).ι ⋙ (formalGlueingFunctor D).1)
-    fun T ↦ finiteLegs_obj D T.obj T.property
+    fun T ↦ finiteLegs_obj D T.1 T.2
 
 /-! ### Faithfulness of the three restrictions -/
 
@@ -296,7 +282,7 @@ theorem isAffineHom_of_isClosedImmersion {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ T
     (MorphismProperty.relative_monotone (F := yoneda)
       (fun _ _ p hp ↦ by
         change AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map p) at hp
-        change AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map p)
+        show AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map p)
         have := hp
         exact inferInstance) f hf)
 
@@ -411,18 +397,18 @@ whose two restrictions — the two legs of its glueing triple — are closed imm
 closed subspace of `X`. This is `isClosedImmersion_iff_restrictions` read in the category
 `Over X` rather than in the category of algebraic spaces over `S`. -/
 theorem closedOverX_of_legs (D : FormalGlueingSituation B S hS) (T : spacesOverX D)
-    (hU : IsClosedImmersion B S hS (pullback.snd T.obj.hom D.U.ι))
-    (hY : IsClosedImmersion B S hS (pullback.snd T.obj.hom D.f)) : closedOverX D T :=
-  (isClosedImmersion_iff_restrictions D (X' := ⟨T.obj.left, T.property⟩) ⟨T.obj.hom⟩).2
+    (hU : IsClosedImmersion B S hS (pullback.snd T.1.hom D.U.ι))
+    (hY : IsClosedImmersion B S hS (pullback.snd T.1.hom D.f)) : closedOverX D T :=
+  (isClosedImmersion_iff_restrictions D (X' := ⟨T.1.left, T.2⟩) ⟨T.1.hom⟩).2
     ⟨(property_pullback_snd_hom_iff (closedImmersionPresheaf B S hS) _ _).1 hU,
       (property_pullback_snd_hom_iff (closedImmersionPresheaf B S hS) _ _).1 hY⟩
 
 /-- The same for clause (3): a space over `X` whose two restrictions are finite is finite
 over `X`. -/
 theorem finiteOverX_of_legs (D : FormalGlueingSituation B S hS) (T : spacesOverX D)
-    (hU : IsFinite B S hS (pullback.snd T.obj.hom D.U.ι))
-    (hY : IsFinite B S hS (pullback.snd T.obj.hom D.f)) : finiteOverX D T :=
-  (isFinite_iff_restrictions D (X' := ⟨T.obj.left, T.property⟩) ⟨T.obj.hom⟩).2
+    (hU : IsFinite B S hS (pullback.snd T.1.hom D.U.ι))
+    (hY : IsFinite B S hS (pullback.snd T.1.hom D.f)) : finiteOverX D T :=
+  (isFinite_iff_restrictions D (X' := ⟨T.1.left, T.2⟩) ⟨T.1.hom⟩).2
     ⟨(property_pullback_snd_hom_iff (isFinitePresheaf B S hS) _ _).1 hU,
       (property_pullback_snd_hom_iff (isFinitePresheaf B S hS) _ _).1 hY⟩
 
@@ -441,7 +427,7 @@ under isomorphism, to the same property of the left leg of its source. -/
 theorem property_legLeft_of_iso
     (P : MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)) [P.RespectsIso]
     (D : FormalGlueingSituation B S hS) {A A' : glueingData D} (ε : A ≅ A')
-    (h : P A'.obj.left.hom) : P A.obj.left.hom :=
+    (h : P A'.1.left.hom) : P A.1.left.hom :=
   property_hom_of_iso_over P ((Comma.fst _ _).mapIso ((ObjectProperty.ι _).mapIso ε)) h
 
 /-- An isomorphism of glueing triples carries a property of the right leg of its target, stable
@@ -449,7 +435,7 @@ under isomorphism, to the same property of the right leg of its source. -/
 theorem property_legRight_of_iso
     (P : MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)) [P.RespectsIso]
     (D : FormalGlueingSituation B S hS) {A A' : glueingData D} (ε : A ≅ A')
-    (h : P A'.obj.right.hom) : P A.obj.right.hom :=
+    (h : P A'.1.right.hom) : P A.1.right.hom :=
   property_hom_of_iso_over P ((Comma.snd _ _).mapIso ((ObjectProperty.ι _).mapIso ε)) h
 
 /-! ### Essential surjectivity in clauses (2) and (3) follows from clause (1) -/

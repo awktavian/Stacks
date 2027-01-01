@@ -82,23 +82,22 @@ section InverseImage
 
 variable {X X' : AlgebraicSpaces B S hS} (f : X' ⟶ X)
     (𝓘 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
 
 /-- **The inverse image `f^* : Coh(X, 𝓘) ⥤ Coh(X', f⁻¹𝓘 · 𝒪_{X'})`** along a morphism of
 algebraic spaces whose source is locally Noetherian: termwise inverse image of modules, which
 carries coherent modules to coherent modules on the locally Noetherian source and is compatible
 with the ideal-power multiples of `𝓘` and of the inverse-image ideal. -/
 abbrev coherentAdicInverseImage
-    (hLN : HasEtaleLocalProperty B S hS X'.obj (fun V : Scheme.{u} => IsLocallyNoetherian V)) :
-    CoherentAdicSystems B S hS X.obj X.property 𝓘 ⥤
-      CoherentAdicSystems B S hS X'.obj X'.property (pullbackIdealImage B S hS f 𝓘) :=
+    (hLN : HasEtaleLocalProperty B S hS X'.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :
+    CoherentAdicSystems B S hS X.1 X.2 𝓘 ⥤
+      CoherentAdicSystems B S hS X'.1 X'.2 (pullbackIdealImage B S hS f 𝓘) :=
   coherentAdicPullback B S hS f 𝓘 (pullbackIdealImage B S hS f 𝓘)
     (idealPowerMultipleCompatible_pullbackIdealImage B S hS f 𝓘)
     (isCoherent_modulePullback_of_hasEtaleLocalProperty B S hS f hLN)
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZ X.obj) (hN' : IsNoetherian B S hS hZ X'.obj)
+    (hN : IsNoetherian B S hS hZ X.1) (hN' : IsNoetherian B S hS hZ X'.1)
     (hIcart : IsCartesianOnAffineCharts 𝓘.toSheafOfModules)
 
 include hN hIcart in
@@ -109,8 +108,8 @@ quasi-coherent sheaf of ideals `𝓘 ⊆ 𝒪_X`, the functor
 @[stacks 089P "part (3): the inverse image along a flat morphism of Noetherian algebraic spaces \
 is exact"]
 theorem coherentAdicInverseImage_exact (hf : IsFlat B S hS f.hom) :
-    exactFunctor (CoherentAdicSystems B S hS X.obj X.property 𝓘)
-      (CoherentAdicSystems B S hS X'.obj X'.property (pullbackIdealImage B S hS f 𝓘))
+    exactFunctor (CoherentAdicSystems B S hS X.1 X.2 𝓘)
+      (CoherentAdicSystems B S hS X'.1 X'.2 (pullbackIdealImage B S hS f 𝓘))
       (coherentAdicInverseImage B S hS f 𝓘 hN'.2.2) :=
   coherentAdicPullback_exact B S hS f 𝓘 (pullbackIdealImage B S hS f 𝓘) hZ hN hN' hIcart
     (isCartesianOnAffineCharts_pullbackIdealImage B S hS f 𝓘 hIcart)
@@ -124,15 +123,14 @@ section Charts
 
 variable (X : AlgebraicSpaces B S hS)
     (𝓘 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hZ X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hZ X.1)
     (hIcart : IsCartesianOnAffineCharts 𝓘.toSheafOfModules)
 
 /-- **The restriction `Coh(X, 𝓘) ⥤ Coh(U, 𝓘 · 𝒪_U)` to an affine étale chart `U` of a
 Noetherian algebraic space, at the inverse-image ideal `𝓘 · 𝒪_U`, is the inverse image along
 the chart morphism.** -/
-theorem coherentAdicRestrictToChart_pullbackIdealImage (V : SmallEtale B S hS X.obj)
+theorem coherentAdicRestrictToChart_pullbackIdealImage (V : SmallEtale B S hS X.1)
     (hV : IsAffine (chartScheme V)) :
     coherentAdicRestrictToChart B S hS X V 𝓘
         (pullbackIdealImage B S hS (chartToSpace B S hS X V) 𝓘) hZ hN hV
@@ -149,10 +147,10 @@ its restriction `E|_{U i} ⟶ G|_{U i} ⟶ H|_{U i}` to `Coh(U i, 𝓘 · 𝒪_{
 `i`. -/
 @[stacks 089P "part (2): exactness can be checked on an étale covering by affine charts"]
 theorem exact_iff_forall_exact_coherentAdicChartRestriction {I : Type v}
-    (U : I → SmallEtale B S hS X.obj) (hU : ∀ i, IsAffine (chartScheme (U i)))
-    (hcov : IsEtaleCovering B S hS (fun i => (chartSpace B S hS X (U i)).obj)
+    (U : I → SmallEtale B S hS X.1) (hU : ∀ i, IsAffine (chartScheme (U i)))
+    (hcov : IsEtaleCovering B S hS (fun i => (chartSpace B S hS X (U i)).1)
       (fun i => (chartToSpace B S hS X (U i)).hom))
-    (T : ShortComplex (CoherentAdicSystems B S hS X.obj X.property 𝓘)) :
+    (T : ShortComplex (CoherentAdicSystems B S hS X.1 X.2 𝓘)) :
     T.Exact ↔ ∀ i, (coherentAdicRestrictToChartShortComplex B S hS X 𝓘 hZ hN (U i)
       (pullbackIdealImage B S hS (chartToSpace B S hS X (U i)) 𝓘) (hU i)
       (idealPowerMultipleCompatible_pullbackIdealImage B S hS (chartToSpace B S hS X (U i)) 𝓘)
@@ -178,21 +176,21 @@ quasi-coherent sheaf of ideals.
    `f^* : Coh(X, 𝓘) ⥤ Coh(X', f⁻¹𝓘 · 𝒪_{X'})` is exact. -/
 @[stacks 089P]
 theorem coherentAdicSystems_abelian_and_exact :
-    Nonempty (Abelian (CoherentAdicSystems B S hS X.obj X.property 𝓘)) ∧
-    (∀ {I : Type v} (U : I → SmallEtale B S hS X.obj) (hU : ∀ i, IsAffine (chartScheme (U i))),
-      IsEtaleCovering B S hS (fun i => (chartSpace B S hS X (U i)).obj)
+    Nonempty (Abelian (CoherentAdicSystems B S hS X.1 X.2 𝓘)) ∧
+    (∀ {I : Type v} (U : I → SmallEtale B S hS X.1) (hU : ∀ i, IsAffine (chartScheme (U i))),
+      IsEtaleCovering B S hS (fun i => (chartSpace B S hS X (U i)).1)
           (fun i => (chartToSpace B S hS X (U i)).hom) →
-        ∀ T : ShortComplex (CoherentAdicSystems B S hS X.obj X.property 𝓘),
+        ∀ T : ShortComplex (CoherentAdicSystems B S hS X.1 X.2 𝓘),
           T.Exact ↔ ∀ i, (coherentAdicRestrictToChartShortComplex B S hS X 𝓘 hZ hN (U i)
             (pullbackIdealImage B S hS (chartToSpace B S hS X (U i)) 𝓘) (hU i)
             (idealPowerMultipleCompatible_pullbackIdealImage B S hS
               (chartToSpace B S hS X (U i)) 𝓘) T).Exact) ∧
-    (∀ {X' : AlgebraicSpaces B S hS} (f : X' ⟶ X) (hN' : IsNoetherian B S hS hZ X'.obj),
+    (∀ {X' : AlgebraicSpaces B S hS} (f : X' ⟶ X) (hN' : IsNoetherian B S hS hZ X'.1),
       IsFlat B S hS f.hom →
-        exactFunctor (CoherentAdicSystems B S hS X.obj X.property 𝓘)
-          (CoherentAdicSystems B S hS X'.obj X'.property (pullbackIdealImage B S hS f 𝓘))
+        exactFunctor (CoherentAdicSystems B S hS X.1 X.2 𝓘)
+          (CoherentAdicSystems B S hS X'.1 X'.2 (pullbackIdealImage B S hS f 𝓘))
           (coherentAdicInverseImage B S hS f 𝓘 hN'.2.2)) :=
-  ⟨⟨abelian_coherentAdicSystems B S hS X.obj X.property 𝓘 hZ hN hIcart⟩,
+  ⟨⟨abelian_coherentAdicSystems B S hS X.1 X.2 𝓘 hZ hN hIcart⟩,
     fun U hU hcov T =>
       exact_iff_forall_exact_coherentAdicChartRestriction B S hS X 𝓘 hZ hN hIcart U hU hcov T,
     fun f hN' hf => coherentAdicInverseImage_exact B S hS f 𝓘 hZ hN hN' hIcart hf⟩

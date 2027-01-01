@@ -100,7 +100,7 @@ theorem exists_comp_snd_eq_of_mem_preimage {P : (BigFppfOver B S hS)ᵒᵖ ⥤ T
   have hm : m ≫ D.ι = yoneda.map x ≫ φ := by
     apply yonedaEquiv.injective
     rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map]
-    change ((yonedaEquiv (yonedaEquiv.symm e)) : P.obj (op T)) = _
+    show ((yonedaEquiv (yonedaEquiv.symm e)) : P.obj (op T)) = _
     rw [Equiv.apply_symm_apply]
   let l := (hD.1.isPullback φ).lift m (yoneda.map x) hm
   refine ⟨Yoneda.fullyFaithful.preimage l, yoneda.map_injective ?_⟩
@@ -111,54 +111,52 @@ theorem exists_comp_snd_eq_of_mem_preimage {P : (BigFppfOver B S hS)ᵒᵖ ⥤ T
 `P` with `Y` of finite presentation inside `D` and an étale chart `φ : V ⟶ P` with `V` affine, some
 finitely generated ideal `J` of `Γ(V)` cuts out `Y` among the sections of `V` lying in `D`. -/
 private theorem exists_fg_forall_mem_preimage_iff (P : AlgebraicSpaces B S hS)
-    (D Y : ClosedSubspaces B S hS P.obj) (hfp : IsFinitePresentation B S hS
-        (Y.val.preimage D.val.ι).ι)
+    (D Y : ClosedSubspaces B S hS P.1) (hfp : IsFinitePresentation B S hS (Y.1.preimage D.1.ι).ι)
     {V : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
-    (φ : yoneda.obj V ⟶ P.obj) (hφe : IsEtale B S hS φ) :
+    (φ : yoneda.obj V ⟶ P.1) (hφe : IsEtale B S hS φ) :
     ∃ J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤), J.FG ∧
-      ∀ {T : BigFppfOver B S hS} (x : T ⟶ V), x ∈ (D.val.preimage φ).obj (op T) →
-        (x ∈ (Y.val.preimage φ).obj (op T) ↔
+      ∀ {T : BigFppfOver B S hS} (x : T ⟶ V), x ∈ (D.1.preimage φ).obj (op T) →
+        (x ∈ (Y.1.preimage φ).obj (op T) ↔
           J ≤ RingHom.ker ((BigFppfOver.toScheme B S hS).map x).appTop.hom) := by
-  have hDrep := D.property.2.1
+  have hDrep := D.2.2.1
   let d := hDrep.snd φ
   let δ := hDrep.fst φ
-  have sqD : IsPullback δ (yoneda.map d) D.val.ι φ := hDrep.isPullback φ
+  have sqD : IsPullback δ (yoneda.map d) D.1.ι φ := hDrep.isPullback φ
   have hdci : _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map d) :=
-    D.property.2.2 φ δ d sqD
+    D.2.2.2 φ δ d sqD
   obtain ⟨hDVaff, hdsurj⟩ :=
     _root_.AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine
       ((BigFppfOver.toScheme B S hS).map d)
-  have hYD' : IsClosedSubspace B S hS (Y.val.preimage D.val.ι) :=
-    isClosedSubspace_preimage B S hS D.val.ι Y.val P.property D.property.1 Y.property
+  have hYD' : IsClosedSubspace B S hS (Y.1.preimage D.1.ι) :=
+    isClosedSubspace_preimage B S hS D.1.ι Y.1 P.2 D.2.1 Y.2
   have hδe : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf δ :=
     (isEtale_iff_presheaf_of_yoneda B S hS δ).1
       (isEtale_of_isPullback_of_isAlgebraicSpace B S hS sqD (isAlgebraicSpace_yoneda B S hS _)
-        D.property.1 (isAlgebraicSpace_yoneda B S hS V) P.property hφe)
+        D.2.1 (isAlgebraicSpace_yoneda B S hS V) P.2 hφe)
   -- the ideal of `Y` in the chart of `D` is finitely generated
   let Lsh := ((BigFppfOver.toScheme B S hS).map (hYD'.2.1.snd δ)).ker
   let L := Lsh.ideal ⟨⊤, isAffineOpen_top _⟩
   have hLfg : L.FG :=
     fg_ideal_ker_rep_snd_of_isFinitePresentation B S hS (Z := ⟨_, hYD'.1⟩)
-      (X := ⟨D.val.toFunctor, D.property.1⟩) (ObjectProperty.homMk
-          (Y.val.preimage D.val.ι).ι) hYD'.2 hfp hδe
+      (X := ⟨D.1.toFunctor, D.2.1⟩) (ObjectProperty.homMk (Y.1.preimage D.1.ι).ι) hYD'.2 hfp hδe
       ⟨⊤, isAffineOpen_top _⟩
   have hLsh : Lsh = Scheme.IdealSheafData.ofIdealTop L :=
     (Scheme.IdealSheafData.equivOfIsAffine.symm_apply_apply Lsh).symm
-  have hLpts : (Y.val.preimage D.val.ι).preimage δ =
+  have hLpts : (Y.1.preimage D.1.ι).preimage δ =
       idealPoints B S hS (Scheme.IdealSheafData.ofIdealTop L) := by
     rw [← hLsh]
     exact (idealPoints_ker_rep_snd hYD'.2 δ).symm
   -- lift the generators
   obtain ⟨J, hJfg, hJL⟩ := Ideal.exists_fg_map_eq_of_surjective hdsurj hLfg
   refine ⟨J, hJfg, fun {T} x hx => ?_⟩
-  obtain ⟨x', rfl⟩ := exists_comp_snd_eq_of_mem_preimage D.property.2 φ x hx
+  obtain ⟨x', rfl⟩ := exists_comp_snd_eq_of_mem_preimage D.2.2 φ x hx
   -- a section of the chart of `D` lies over `Y` exactly when its image in `P` does
   have hw := congrArg (fun k => k.app (op T) x') sqD.w
   simp only [NatTrans.comp_app, types_comp_apply] at hw
   rw [Functor.map_comp, Scheme.Hom.comp_appTop, CommRingCat.hom_comp, ← RingHom.comap_ker,
     ← Ideal.map_le_iff_le_comap, hJL, ← mem_idealPoints_ofIdealTop_iff, ← hLpts]
-  change _ ↔ D.val.ι.app (op T) (δ.app (op T) x') ∈ Y.val.obj (op T)
+  show _ ↔ D.1.ι.app (op T) (δ.app (op T) x') ∈ Y.1.obj (op T)
   rw [hw]
   rfl
 
@@ -167,13 +165,13 @@ quasi-compact and quasi-separated and `Y ⊆ D ⊆ P` closed subspaces with `Y �
 presentation. Then some closed subspace `T ⊆ P` of finite presentation contains `Y` and meets `D`
 inside `Y`. -/
 theorem exists_isFinitePresentation_inf_le (hZ : B.Contains (⊤_ Scheme.{u}))
-    (P : AlgebraicSpaces B S hS) (hPqc : IsQuasiCompactSpace B S hS P.obj)
-    (hPqs : IsAbsolutelyQuasiSeparated B S hS hZ P.obj) (D Y : ClosedSubspaces B S hS P.obj)
-    (hYD : Y.val ≤ D.val) (hfp : IsFinitePresentation B S hS (Y.val.preimage D.val.ι).ι) :
-    ∃ T : ClosedSubspaces B S hS P.obj, IsFinitePresentation B S hS T.val.ι ∧ Y.val ≤ T.val ∧
-      T.val ⊓ D.val ≤ Y.val := by
+    (P : AlgebraicSpaces B S hS) (hPqc : IsQuasiCompactSpace B S hS P.1)
+    (hPqs : IsAbsolutelyQuasiSeparated B S hS hZ P.1) (D Y : ClosedSubspaces B S hS P.1)
+    (hYD : Y.1 ≤ D.1) (hfp : IsFinitePresentation B S hS (Y.1.preimage D.1.ι).ι) :
+    ∃ T : ClosedSubspaces B S hS P.1, IsFinitePresentation B S hS T.1.ι ∧ Y.1 ≤ T.1 ∧
+      T.1 ⊓ D.1 ≤ Y.1 := by
   obtain ⟨V, φ, hV, hφs, hφe⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS P.obj P.property).1 hPqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS P.1 P.2).1 hPqc
   obtain ⟨J, hJfg, hJ⟩ := exists_fg_forall_mem_preimage_iff P D Y hfp φ hφe
   have hφe' := (isEtale_iff_presheaf_of_yoneda B S hS φ).1 hφe
   -- the lifted ideal is contained in the ideal of `Y`
@@ -183,11 +181,10 @@ theorem exists_isFinitePresentation_inf_le (hZ : B.Contains (⊤_ Scheme.{u}))
     exact (mem_idealPoints_ofIdealTop_iff J x).2 ((hJ x (hYD _ hx)).1 hx)
   obtain ⟨T', hT'fp, hYT', hJT'⟩ := exists_isFinitePresentation_le_chartKer B S hS hZ P hPqc hPqs
     Y φ hφe' _ (Scheme.IdealSheafData.isFiniteType_ofIdealTop hJfg) hA
-  let TD : ClosedSubspaces B S hS P.obj := ⟨T'.val ⊓ D.val,
-      inf_isClosedSubspace B S hS P.obj P.property T' D⟩
+  let TD : ClosedSubspaces B S hS P.1 := ⟨T'.1 ⊓ D.1, inf_isClosedSubspace B S hS P.1 P.2 T' D⟩
   refine ⟨T', hT'fp, hYT', le_of_chartKer_le P TD Y hφs hφe' ?_⟩
-  have hYpts : idealPoints B S hS (chartKer B S hS P Y φ) = Y.val.preimage φ :=
-    idealPoints_ker_rep_snd Y.property.2 φ
+  have hYpts : idealPoints B S hS (chartKer B S hS P Y φ) = Y.1.preimage φ :=
+    idealPoints_ker_rep_snd Y.2.2 φ
   rw [le_chartKer_iff, hYpts]
   intro T x hx
   exact (hJ x hx.2).2 ((mem_idealPoints_ofIdealTop_iff J x).1

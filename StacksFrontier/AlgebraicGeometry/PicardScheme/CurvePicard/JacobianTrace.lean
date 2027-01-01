@@ -58,7 +58,7 @@ def picardDegreeZeroPullback [IsCurve k f] [IsProper f] (hdim : topologicalKrull
     fun x => by
       rw [AddMonoidHom.comp_apply, mem_picardDegreeZero_iff,
         picardDegree_schemePicardPullbackHom f hdim φ w, AddSubgroup.coe_subtype,
-        (mem_picardDegreeZero_iff k f hdim x.val).1 x.property, mul_zero]
+        (mem_picardDegreeZero_iff k f hdim x.1).1 x.2, mul_zero]
 
 /-- The underlying class of `picardDegreeZeroPullback f hdim φ w x` is the pullback of `x`. -/
 @[simp]
@@ -104,17 +104,17 @@ theorem module_free_finite_tateModule_picardDegreeZero (hdim : topologicalKrullD
 def picardDegreeZeroTorsionEquiv (hdim : topologicalKrullDim C ≤ 1) (ℓ n : ℕ) [NeZero ℓ] :
     AddSubgroup.torsionBy (picardDegreeZero k f hdim) ((ℓ ^ n : ℕ) : ℤ) ≃+
       Submodule.torsionBy ℤ (Stacks.Picard.ofScheme C) ((ℓ : ℤ) ^ n) where
-  toFun x := ⟨(Stacks.GluePicard.picardModelAddEquiv C.toRingedSpace).symm x.val.val, by
-    have hx : ((ℓ ^ n : ℕ) : ℤ) • x.val = 0 := x.property
+  toFun x := ⟨(Stacks.GluePicard.picardModelAddEquiv C.toRingedSpace).symm x.1.1, by
+    have hx : ((ℓ ^ n : ℕ) : ℤ) • x.1 = 0 := x.2
     rw [Submodule.mem_torsionBy_iff, ← map_zsmul, ← Nat.cast_pow,
       ← AddSubgroup.coe_zsmul, hx, ZeroMemClass.coe_zero, map_zero]⟩
-  invFun y := ⟨⟨Stacks.GluePicard.picardModelAddEquiv C.toRingedSpace y.val, by
+  invFun y := ⟨⟨Stacks.GluePicard.picardModelAddEquiv C.toRingedSpace y.1, by
       refine mem_picardDegreeZero_of_nsmul_eq_zero k f hdim (pow_ne_zero n (NeZero.ne ℓ)) _ ?_
-      have hy := (Submodule.mem_torsionBy_iff _ _).1 y.property
+      have hy := (Submodule.mem_torsionBy_iff _ _).1 y.2
       rw [← natCast_zsmul, Nat.cast_pow, ← map_zsmul, hy, map_zero]⟩, by
     apply Subtype.ext
-    have hy := (Submodule.mem_torsionBy_iff _ _).1 y.property
-    change ((ℓ ^ n : ℕ) : ℤ) • Stacks.GluePicard.picardModelAddEquiv C.toRingedSpace y.val = 0
+    have hy := (Submodule.mem_torsionBy_iff _ _).1 y.2
+    change ((ℓ ^ n : ℕ) : ℤ) • Stacks.GluePicard.picardModelAddEquiv C.toRingedSpace y.1 = 0
     rw [Nat.cast_pow, ← map_zsmul, hy, map_zero]⟩
   left_inv x := by ext; simp
   right_inv y := by ext; simp
@@ -137,10 +137,10 @@ theorem toZModPow_jacobianTateTrace (hdim : topologicalKrullDim C ≤ 1) (φ : C
     (picardDegreeZeroPullback f hdim φ w) (picardDegreeZeroTorsionEquiv f hdim ℓ n) g
     fun x => ?_
   apply Subtype.ext
-  change Stacks.Picard.schemePullbackClass φ
-      ((Stacks.GluePicard.picardModelAddEquiv C.toRingedSpace).symm x.val.val) =
+  show Stacks.Picard.schemePullbackClass φ
+      ((Stacks.GluePicard.picardModelAddEquiv C.toRingedSpace).symm x.1.1) =
     (Stacks.GluePicard.picardModelAddEquiv C.toRingedSpace).symm
-      (schemePicardPullbackHom φ x.val.val)
+      (schemePicardPullbackHom φ x.1.1)
   simp [schemePicardPullbackHom]
 
 end AlgClosed
@@ -180,7 +180,7 @@ theorem jacobianPointsAddEquiv_jacobianPullback (hdim : topologicalKrullDim X �
   rw [jacobianPointsAddEquiv_comp_jacobianPullback B hX hk f Ψ hΨ σ hσ hdim x]
   have h := schemePicardPullbackHom_picardModelAddEquiv Ψ
     ((Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace).symm
-      (jacobianPointsAddEquiv B hX hk f σ hσ hdim (Additive.ofMul x)).val)
+      (jacobianPointsAddEquiv B hX hk f σ hσ hdim (Additive.ofMul x)).1)
   rw [AddEquiv.apply_symm_apply] at h
   rw [h, AddEquiv.symm_apply_apply]
 
@@ -205,7 +205,7 @@ theorem trace_tateModuleMap_jacobianPullback (hdim : topologicalKrullDim X ≤ 1
       eT.symm.conj (Stacks.AbelianGroup.tateModuleMap ℓ p) := by
     refine LinearMap.ext fun x => Stacks.AbelianGroup.tateModule_ext fun n => ?_
     rw [LinearEquiv.conj_apply, Stacks.Groupoids.tateModuleMap_seq]
-    change _ = E.symm (p (E ((x : ℕ → _) n)))
+    show _ = E.symm (p (E ((x : ℕ → _) n)))
     rw [AddEquiv.eq_symm_apply, jacobianPointsAddEquiv_jacobianPullback B hX hk f Ψ hΨ σ hσ hdim]
     rfl
   rw [key, LinearMap.trace_conj']

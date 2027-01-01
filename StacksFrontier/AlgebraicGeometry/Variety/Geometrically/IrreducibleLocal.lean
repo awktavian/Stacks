@@ -71,7 +71,7 @@ private lemma isGeometricallyIrreducible_sections_iff (k : Type u) [Field k]
   let : MorphismProperty.RespectsIso (@GeometricallyIrreducible) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have heq : Spec.map (CommRingCat.ofHom (algebraMap k Γ(X, U))) = hU.fromSpec ≫ f := by
-    change Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫
+    show Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫
       f.appLE ⊤ U (by simp)) = hU.fromSpec ≫ f
     rw [← IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) hU (by simp), Spec.map_comp,
       IsAffineOpen.fromSpec_top]
@@ -101,7 +101,7 @@ private lemma geometricallyIrreducible_of_iSup_eq_top (k : Type u) [Field k] {X 
   have hVinter : Pairwise (Function.onFun (¬ Disjoint · ·) V) := by
     intro i j hij hd
     have hn : Set.Nonempty ((U i : Set X) ∩ (U j : Set X)) :=
-      Set.ne_empty_iff_nonempty.mp fun heq ↦
+      Set.nonempty_iff_ne_empty.mpr fun heq ↦
         hinter i j (SetLike.coe_injective (by simpa using heq))
     obtain ⟨x, hxi, hxj⟩ := hn
     obtain ⟨z, hz⟩ := hfst x
@@ -110,7 +110,7 @@ private lemma geometricallyIrreducible_of_iSup_eq_top (k : Type u) [Field k] {X 
     simpa [V, hz] using And.intro hxi hxj
   have := PreirreducibleSpace.of_isOpenCover hVinter hVcover
     fun i ↦ (hVirred i).toPreirreducibleSpace
-  exact IrreducibleSpace.mk ((hVirred (Classical.arbitrary I)).toNonempty.map fun x ↦ x.val)
+  exact IrreducibleSpace.mk ((hVirred (Classical.arbitrary I)).toNonempty.map fun x ↦ x.1)
 
 /-- **Stacks Project, Tag 038G.** For a scheme over a field, geometric irreducibility is
 equivalent to each of the three stated local criteria. -/
@@ -124,10 +124,10 @@ public theorem geometricallyIrreducible_tfae_local
     List.TFAE
       [ GeometricallyIrreducible f,
         Nonempty X ∧ ∀ U : X.affineOpens,
-          Nonempty (U : Set X) → geometricallyIrreducibleSections U.val,
+          Nonempty (U : Set X) → geometricallyIrreducibleSections U.1,
         IrreducibleSpace X ∧
           ∃ (I : Type u) (U : I → X.affineOpens),
-            (⨆ i, (U i).val) = ⊤ ∧ ∀ i, geometricallyIrreducibleSections (U i).val,
+            (⨆ i, (U i).1) = ⊤ ∧ ∀ i, geometricallyIrreducibleSections (U i).1,
         ∃ (I : Type u) (_ : Nonempty I) (U : I → X.Opens),
           (⨆ i, U i) = ⊤ ∧
             (∀ i, GeometricallyIrreducible ((U i).ι ≫ f)) ∧
@@ -136,8 +136,8 @@ public theorem geometricallyIrreducible_tfae_local
   tfae_have 1 → 2 := by
     intro hf
     refine ⟨nonempty_of_geometricallyIrreducible k f, fun U hU ↦ ?_⟩
-    have := surjective_open_comp k f U.val hU
-    exact (isGeometricallyIrreducible_sections_iff k f U.val U.property).mpr inferInstance
+    have := surjective_open_comp k f U.1 hU
+    exact (isGeometricallyIrreducible_sections_iff k f U.1 U.2).mpr inferInstance
   tfae_have 2 → 3 := by
     rintro ⟨hX, h⟩
     have hIrred : IrreducibleSpace X := by
@@ -147,34 +147,33 @@ public theorem geometricallyIrreducible_tfae_local
       exact GeometricallyIrreducible.irreducibleSpace_of_subsingleton (f := U.ι ≫ f)
     refine ⟨hIrred, ?_⟩
     let I := { U : X.affineOpens // Nonempty (U : Set X) }
-    refine ⟨I, fun i ↦ i.val, ?_, fun i ↦ h i.val i.property⟩
+    refine ⟨I, fun i ↦ i.1, ?_, fun i ↦ h i.1 i.2⟩
     apply le_antisymm le_top
     rw [← iSup_affineOpens_eq_top X]
     refine iSup_le fun U ↦ ?_
     by_cases hne : Nonempty (U : Set X)
-    · exact le_iSup (fun i : I ↦ (i.val : X.Opens)) ⟨U, hne⟩
+    · exact le_iSup (fun i : I ↦ (i.1 : X.Opens)) ⟨U, hne⟩
     · rw [show (U : X.Opens) = ⊥ from SetLike.coe_injective
         (Set.eq_empty_of_forall_notMem fun x hx ↦ hne ⟨⟨x, hx⟩⟩)]
       exact bot_le
   tfae_have 3 → 4 := by
     rintro ⟨hX, I, U, hcover, hU⟩
     have hI : Nonempty I := not_isEmpty_iff.mp fun _ ↦ by simp at hcover
-    have hg (i : I) := (isGeometricallyIrreducible_sections_iff k f (U i).val
-        (U i).property).mp (hU i)
-    refine ⟨I, hI, fun i ↦ (U i).val, hcover, hg, ?_⟩
+    have hg (i : I) := (isGeometricallyIrreducible_sections_iff k f (U i).1 (U i).2).mp (hU i)
+    refine ⟨I, hI, fun i ↦ (U i).1, hcover, hg, ?_⟩
     intro i j
-    have hne (i : I) : Nonempty ((U i).val : Set X) := by
+    have hne (i : I) : Nonempty ((U i).1 : Set X) := by
       have := hg i
-      exact nonempty_of_geometricallyIrreducible k ((U i).val.ι ≫ f)
-    have hn : Set.Nonempty (((U i).val : Set X) ∩ ((U j).val : Set X)) := by
+      exact nonempty_of_geometricallyIrreducible k ((U i).1.ι ≫ f)
+    have hn : Set.Nonempty (((U i).1 : Set X) ∩ ((U j).1 : Set X)) := by
       obtain ⟨⟨xi, hxi⟩⟩ := hne i
       obtain ⟨⟨xj, hxj⟩⟩ := hne j
       simpa using (PreirreducibleSpace.isPreirreducible_univ
-        ((U i).val : Set X) ((U j).val : Set X) (U i).val.is_open' (U j).val.is_open'
+        ((U i).1 : Set X) ((U j).1 : Set X) (U i).1.2 (U j).1.2
         ⟨xi, trivial, hxi⟩ ⟨xj, trivial, hxj⟩)
     intro heq
     obtain ⟨x, hxi, hxj⟩ := hn
-    have hx : x ∈ (U i).val ⊓ (U j).val := ⟨hxi, hxj⟩
+    have hx : x ∈ (U i).1 ⊓ (U j).1 := ⟨hxi, hxj⟩
     simp [heq] at hx
   tfae_have 4 → 1 := by
     rintro ⟨I, hI, U, hcover, hU, hinter⟩

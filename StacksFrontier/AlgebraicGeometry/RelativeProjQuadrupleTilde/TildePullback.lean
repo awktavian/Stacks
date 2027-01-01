@@ -256,6 +256,7 @@ end Pullback
 
 section Quadruple
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {s : Stacks.RelativeProj.Situation.{u}}
   (ℳ : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra)

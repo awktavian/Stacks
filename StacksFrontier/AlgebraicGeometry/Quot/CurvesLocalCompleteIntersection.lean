@@ -40,14 +40,10 @@ schemes — in particular, over a field, of the proper scheme over that field.
   `Curves^{lci}`.
 * `AlgebraicGeometry.isLciFamily_curveFamilyOfSchemeMorphism_iff`: **Stacks 0DZV**, part (2),
   condition (b) read on the family of curves attached to a morphism of schemes.
-* `AlgebraicGeometry.factorsThroughCurvesLci_iff`: the factorization criterion of Stacks 0507
-  for an open substack of an algebraic stack over families of curves cut out by the condition.
-* `AlgebraicGeometry.factorsThroughCurvesLci_over_field_iff`: its instance over a field.
-
-The open substack `Curves^{lci}` of the algebraic stack of curves and the two parts of Stacks
-0DZV on it are in
-`StacksFrontier.AlgebraicGeometry.Quot.CurvesLocalCompleteIntersectionOpenSubstack`
-(`AlgebraicGeometry.exists_openSubstack_curvesLci`).
+* `AlgebraicGeometry.factorsThroughCurvesLci_iff`: **Stacks 0DZV**, part (1), the equivalence of
+  (a) and (b), granted an algebraic stack of curves carrying the condition as an open substack.
+* `AlgebraicGeometry.factorsThroughCurvesLci_over_field_iff`: **Stacks 0DZV**, part (2), the
+  equivalence of (a) and (b), under the same grant.
 
 ## Implementation notes
 
@@ -225,7 +221,7 @@ theorem isLciFamily_curveFamilyOfSchemeMorphism_iff
         (curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim) ↔
       IsLocalCompleteIntersectionMorphism
         ((BigFppfOver.toScheme B integerBase hZ).map g) := by
-  change Space.IsLocalCompleteIntersection B integerBase hZ (schemeSpaceMap g).hom ↔ _
+  show Space.IsLocalCompleteIntersection B integerBase hZ (schemeSpaceMap g).hom ↔ _
   have hspace := Space.isSyntomic_iff_isFlat_and_isLocalCompleteIntersection B integerBase hZ
     (schemeSpaceMap g).hom
   have hchart : Space.IsSyntomic B integerBase hZ (schemeSpaceMap g).hom ↔

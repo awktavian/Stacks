@@ -81,23 +81,20 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The relative flat locus of a module flat over the target is the whole point space of the
 source: every point lies on a chart of a commuting square of étale scheme charts, on which the
 module is flat. -/
-theorem flatLocus_eq_univ_of_isFlatOver (f : Xs ⟶ Ys) (F : Modules.{u, u} B S hS Xs.obj Xs.property)
-    (h : IsFlatOver B S hS Xs.property f.hom F) : flatLocus B S hS Xs.property f.hom F = Set.univ :=
+theorem flatLocus_eq_univ_of_isFlatOver (f : Xs ⟶ Ys) (F : Modules.{u, u} B S hS Xs.1 Xs.2)
+    (h : IsFlatOver B S hS Xs.2 f.hom F) : flatLocus B S hS Xs.2 f.hom F = Set.univ :=
   Set.eq_univ_of_forall fun x => by
-    obtain ⟨d, u, hu⟩ :=
-      exists_chartDiagram_pointOfEtaleChart B S hS Xs.property Ys.property f.hom x
+    obtain ⟨d, u, hu⟩ := exists_chartDiagram_pointOfEtaleChart B S hS Xs.2 Ys.2 f.hom x
     exact ⟨d, u, hu, h d u⟩
 
 /-- A quasi-coherent module is flat over the target exactly when its relative flat locus is the
 whole point space of the source.  The converse direction is the chart independence of
 Stacks 05VU. -/
-theorem flatLocus_eq_univ_iff_isFlatOver (f : Xs ⟶
-    Ys) (F : Modules.{u, u} B S hS Xs.obj Xs.property)
+theorem flatLocus_eq_univ_iff_isFlatOver (f : Xs ⟶ Ys) (F : Modules.{u, u} B S hS Xs.1 Xs.2)
     (hF : F.IsQuasicoherentOnSite) :
-    flatLocus B S hS Xs.property f.hom F = Set.univ ↔ IsFlatOver B S hS Xs.property f.hom F := by
+    flatLocus B S hS Xs.2 f.hom F = Set.univ ↔ IsFlatOver B S hS Xs.2 f.hom F := by
   refine ⟨fun h d u => ?_, flatLocus_eq_univ_of_isFlatOver f F⟩
-  have hu : pointOfEtaleChart B S hS d.U u ∈ flatLocus B S hS Xs.property f.hom F :=
-    h ▸ Set.mem_univ _
+  have hu : pointOfEtaleChart B S hS d.U u ∈ flatLocus B S hS Xs.2 f.hom F := h ▸ Set.mem_univ _
   exact (isFlatOverAtOnChartDiagram_iff_mem_flatLocus B S hS f F d u).2 hu
 
 /-- **The open subspace cut out by the flat locus of a flat module is the whole source.**  When
@@ -105,9 +102,9 @@ the module is flat over the target, its relative flat locus is all of `|X|`, and
 immersion `U ⟶ X` of Stacks 0DLR is an isomorphism, so that the module `F|_U` of that tag is the
 inverse image of `F` along an isomorphism. -/
 theorem isIso_flatLocusSpaceι_hom_of_isFlatOver (f : Xs ⟶ Ys)
-    (F : Modules.{u, u} B S hS Xs.obj Xs.property)
-    (hopen : IsOpenSubspace B S hS (flatLocusOpenSubspace B S hS Xs.property f.hom F))
-    (h : IsFlatOver B S hS Xs.property f.hom F) :
+    (F : Modules.{u, u} B S hS Xs.1 Xs.2)
+    (hopen : IsOpenSubspace B S hS (flatLocusOpenSubspace B S hS Xs.2 f.hom F))
+    (h : IsFlatOver B S hS Xs.2 f.hom F) :
     IsIso (flatLocusSpaceι B S hS f F hopen).hom := by
   rw [NatTrans.isIso_iff_isIso_app]
   intro T
@@ -136,41 +133,39 @@ This is Stacks 0DLR at a module whose flat locus is all of `X`: the hypotheses a
 presentation assertion is read on the charts of `X`, where the preimage of the flat locus is
 the whole chart. -/
 theorem isFinitePresentationOnCharts_of_isFlatOver (f : Xs ⟶ Ys)
-    (F : Modules.{u, u} B S hS Xs.obj Xs.property) [hqc : F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS Xs.1 Xs.2) [hqc : F.IsQuasicoherentOnSite]
     (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hft : SheafOfModules.IsFiniteTypeOnSite F) (V₀ : SmallEtale B S hS Ys.obj)
+    (hft : SheafOfModules.IsFiniteTypeOnSite F) (V₀ : SmallEtale B S hS Ys.1)
     (hV₀ : IsSurjectiveChart B S hS V₀)
     (h₀ : ∀ v : etaleChartScheme B S hS V₀,
       ∃ W : (etaleChartScheme B S hS V₀).Opens, v ∈ W ∧
         (Stacks.Divisors.schemeWeaklyAssociatedPoints (etaleChartScheme B S hS V₀) ∩
           (W : Set (etaleChartScheme B S hS V₀))).Finite)
-    (hflat : IsFlatOver B S hS Xs.property f.hom F) :
-    IsFinitePresentationOnCharts B S hS Xs.property F := by
-  have hwa : HasLocallyFiniteWeaklyAssociatedPointsOnCharts B S hS Ys.obj :=
+    (hflat : IsFlatOver B S hS Xs.2 f.hom F) :
+    IsFinitePresentationOnCharts B S hS Xs.2 F := by
+  have hwa : HasLocallyFiniteWeaklyAssociatedPointsOnCharts B S hS Ys.1 :=
     hasLocallyFiniteWeaklyAssociatedPointsOnCharts_of_isSurjectiveChart B S hS V₀ hV₀ h₀
   -- Finite presentation on the source chart of every commuting square of charts.
-  have hfp : ∀ d : ChartDiagram B S hS Xs.obj Ys.obj f.hom,
-      (chartModule B S hS Xs.property F d.U).IsFinitePresentation := fun d => by
+  have hfp : ∀ d : ChartDiagram B S hS Xs.1 Ys.1 f.hom,
+      (chartModule B S hS Xs.2 F d.U).IsFinitePresentation := fun d => by
     have := isQuasicoherentOnCharts_of_isQuasicoherentOnSite B S hS Xs F hqc d.U
     refine isFinitePresentation_of_restrict_eq_top _ _
       (isFinitePresentation_restrict_preimage_flatLocus B S hS f F hf hft hwa d) ?_
     exact TopologicalSpace.Opens.ext (Set.eq_univ_of_forall fun u => ⟨d, u, rfl, hflat d u⟩)
   -- A chart of `X` surjective on points and lying over a chart of `Y`.
-  obtain ⟨V, hVsurj⟩ := exists_surjective_smallEtale_chart B S hS Ys.obj Ys.property
+  obtain ⟨V, hVsurj⟩ := exists_surjective_smallEtale_chart B S hS Ys.1 Ys.2
   obtain ⟨U₀, p, α, hsq, hpSurj, hpEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS Xs.property Ys.property f.hom V.obj.left
-      V.obj.hom
-      ((presheafSurjective_iff_isSurjective_yoneda B S hS Ys.obj Ys.property V.obj.left
-          V.obj.hom).2 hVsurj)
+    exists_surjective_etale_presentation_lift B S hS Xs.2 Ys.2 f.hom V.1.left V.1.hom
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS Ys.1 Ys.2 V.1.left V.1.hom).2 hVsurj)
       V.property
-  set A : SmallEtale B S hS Xs.obj := ⟨CostructuredArrow.mk p, hpEtale⟩ with hA
-  have hAsurj : IsSurjective B S hS A.obj.hom :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS Xs.obj Xs.property U₀ p).1 hpSurj
-  have hAfp : (chartModule B S hS Xs.property F A).IsFinitePresentation := hfp ⟨A, V, α, hsq⟩
+  set A : SmallEtale B S hS Xs.1 := ⟨CostructuredArrow.mk p, hpEtale⟩ with hA
+  have hAsurj : IsSurjective B S hS A.1.hom :=
+    (presheafSurjective_iff_isSurjective_yoneda B S hS Xs.1 Xs.2 U₀ p).1 hpSurj
+  have hAfp : (chartModule B S hS Xs.2 F A).IsFinitePresentation := hfp ⟨A, V, α, hsq⟩
   -- Étale locality of finite presentation spreads it to every chart.
   intro A'
   exact SheafOfModules.IsFinitePresentation.of_iso
-    (isFinitePresentation_restrictToChartScheme_of_isSurjective B S hS _ Xs.property F hqc A hAsurj
+    (isFinitePresentation_restrictToChartScheme_of_isSurjective B S hS _ Xs.2 F hqc A hAsurj
       (SheafOfModules.IsFinitePresentation.of_iso hAfp
         (restrictToChartIsoRestrictToChartScheme B S hS _ _ A)) A')
     (restrictToChartIsoRestrictToChartScheme B S hS _ _ A').symm
@@ -183,7 +178,7 @@ theorem isSurjectiveChart_selfChart (W : BigFppfOver B S hS) :
   presheaf_id_of_iso B S hS _ (fun {_ _} g hg => by
     have : IsIso ((BigFppfOver.toScheme B S hS).map g) := by
       let _ := hg; infer_instance
-    change Surjective ((BigFppfOver.toScheme B S hS).map g)
+    show Surjective ((BigFppfOver.toScheme B S hS).map g)
     infer_instance) W
 
 /-- **A quasi-coherent module of finite type flat over the spectrum of a domain is of finite
@@ -198,10 +193,10 @@ theorem isFinitePresentationOnCharts_of_isFlatOver_of_isDomain {R : Type u} [Com
     [IsDomain R] {W : BigFppfOver B S hS}
     (e : (BigFppfOver.toScheme B S hS).obj W ≅ Spec (CommRingCat.of R))
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace W)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
     (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hft : SheafOfModules.IsFiniteTypeOnSite F) (hflat : IsFlatOver B S hS X.property f.hom F) :
-    IsFinitePresentationOnCharts B S hS X.property F := by
+    (hft : SheafOfModules.IsFiniteTypeOnSite F) (hflat : IsFlatOver B S hS X.2 f.hom F) :
+    IsFinitePresentationOnCharts B S hS X.2 F := by
   have : Nonempty ((BigFppfOver.toScheme B S hS).obj W) :=
     ⟨e.inv.base (Nonempty.some inferInstance)⟩
   have : IsIntegral ((BigFppfOver.toScheme B S hS).obj W) := isIntegral_of_isOpenImmersion e.hom
@@ -224,27 +219,26 @@ theorem isFlatOver_and_isFinitePresentationOnCharts_of_isTorsionFreeOver {R : Ty
     [CommRing R] [IsDomain R] [ValuationRing R] {W : BigFppfOver B S hS}
     (e : (BigFppfOver.toScheme B S hS).obj W ≅ Spec (CommRingCat.of R))
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace W)
-    (F : Modules.{u, u} B S hS X.obj X.property) [hqc : F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.1 X.2) [hqc : F.IsQuasicoherentOnSite]
     (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hft : SheafOfModules.IsFiniteTypeOnSite F) (htf : IsTorsionFreeOver B S hS X.property
-        f.hom F) :
-    IsFlatOver B S hS X.property f.hom F ∧ IsFinitePresentationOnCharts B S hS X.property F := by
-  have hflat : IsFlatOver B S hS X.property f.hom F :=
+    (hft : SheafOfModules.IsFiniteTypeOnSite F) (htf : IsTorsionFreeOver B S hS X.2 f.hom F) :
+    IsFlatOver B S hS X.2 f.hom F ∧ IsFinitePresentationOnCharts B S hS X.2 F := by
+  have hflat : IsFlatOver B S hS X.2 f.hom F :=
     (isFlatOver_iff_isTorsionFreeOver_of_valuationRing e f F hqc).2 htf
   exact ⟨hflat, isFinitePresentationOnCharts_of_isFlatOver_of_isDomain e f F hf hft hflat⟩
 
 /-- **A quasi-coherent module of finite type flat over the target is of finite presentation on
 the small étale site.** -/
 theorem isFinitePresentationOnSite_of_isFlatOver (f : Xs ⟶ Ys)
-    (F : Modules.{u, u} B S hS Xs.obj Xs.property) [hqc : F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS Xs.1 Xs.2) [hqc : F.IsQuasicoherentOnSite]
     (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hft : SheafOfModules.IsFiniteTypeOnSite F) (V₀ : SmallEtale B S hS Ys.obj)
+    (hft : SheafOfModules.IsFiniteTypeOnSite F) (V₀ : SmallEtale B S hS Ys.1)
     (hV₀ : IsSurjectiveChart B S hS V₀)
     (h₀ : ∀ v : etaleChartScheme B S hS V₀,
       ∃ W : (etaleChartScheme B S hS V₀).Opens, v ∈ W ∧
         (Stacks.Divisors.schemeWeaklyAssociatedPoints (etaleChartScheme B S hS V₀) ∩
           (W : Set (etaleChartScheme B S hS V₀))).Finite)
-    (hflat : IsFlatOver B S hS Xs.property f.hom F) :
+    (hflat : IsFlatOver B S hS Xs.2 f.hom F) :
     SheafOfModules.IsFinitePresentationOnSite F :=
   isFinitePresentationOnSite_of_isFinitePresentationOnCharts Xs F hqc
     (isFinitePresentationOnCharts_of_isFlatOver f F hf hft V₀ hV₀ h₀ hflat)
@@ -263,11 +257,10 @@ theorem isFlatOver_and_isFinitePresentationOnSite_of_isTorsionFreeOver {R : Type
     [CommRing R] [IsDomain R] [ValuationRing R] {W : BigFppfOver B S hS}
     (e : (BigFppfOver.toScheme B S hS).obj W ≅ Spec (CommRingCat.of R))
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace W)
-    (F : Modules.{u, u} B S hS X.obj X.property) [hqc : F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.1 X.2) [hqc : F.IsQuasicoherentOnSite]
     (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hft : SheafOfModules.IsFiniteTypeOnSite F) (htf : IsTorsionFreeOver B S hS X.property
-        f.hom F) :
-    IsFlatOver B S hS X.property f.hom F ∧ SheafOfModules.IsFinitePresentationOnSite F := by
+    (hft : SheafOfModules.IsFiniteTypeOnSite F) (htf : IsTorsionFreeOver B S hS X.2 f.hom F) :
+    IsFlatOver B S hS X.2 f.hom F ∧ SheafOfModules.IsFinitePresentationOnSite F := by
   obtain ⟨hflat, hfp⟩ :=
     isFlatOver_and_isFinitePresentationOnCharts_of_isTorsionFreeOver e f F hf hft htf
   exact ⟨hflat, isFinitePresentationOnSite_of_isFinitePresentationOnCharts X F hqc hfp⟩

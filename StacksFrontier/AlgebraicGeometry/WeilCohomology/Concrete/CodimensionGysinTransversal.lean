@@ -106,7 +106,7 @@ theorem chowGroupRestrict_mk_cycleAssociatedToClosedSubscheme (k : ℤ) :
     chowGroupRestrict C sX sU j hj k
         (QuotientAddGroup.mk (cycleAssociatedToClosedSubscheme C sX i k)) =
       QuotientAddGroup.mk (cycleAssociatedToClosedSubscheme C sU (pullback.snd i j) k) := by
-  change chowGroupRestrict C sX sU j hj k (QuotientAddGroup.mk' _ _) = QuotientAddGroup.mk' _ _
+  show chowGroupRestrict C sX sU j hj k (QuotientAddGroup.mk' _ _) = QuotientAddGroup.mk' _ _
   rw [chowGroupRestrict_mk, cycleGroupRestrict_cycleAssociatedToClosedSubscheme]
 
 /-- `Stacks.Chow.chowGroupRestrict_mk_cycleAssociatedToClosedSubscheme` for any cartesian square
@@ -257,7 +257,7 @@ theorem smoothGysinClass_cap_mk_cycleAssociatedToClosedSubscheme {d e : ℕ}
     (deltaDimension_irreducibleComponent_of_relativeDimension k sY e hY)
     (deltaDimension_irreducibleComponent_of_relativeDimension_eq k _ hZ hn) hdim
     (fun ξ _ ↦ isCohenMacaulayLocalRing_stalk_of_smooth k ((i ≫ g) ≫ sY) _)
-  change (properChowPushforward _ _ _ _ _ _ _
+  show (properChowPushforward _ _ _ _ _ _ _
     ((smoothGysinClass (fieldChowSituation k) sX sY hf ((e : ℤ) - d)).cap (i ≫ g) m'
       (fundamentalChowClass _ ((i ≫ g) ≫ sY) m'))) = _
   rw [h0FF7, mk_cycleAssociatedToClosedSubscheme_eq_properChowPushforward (fieldChowSituation k)
@@ -293,7 +293,7 @@ theorem codimensionGysin_closedSubschemeClass_of_smooth {d e : ℕ}
   swap
   · have hemp := isEmpty_dimPart_of_ne sY hY he
     have : IsEmpty (dimPartPiece sX sY f d' e').toScheme :=
-      ⟨fun w ↦ hemp.false ⟨_, w.property⟩⟩
+      ⟨fun w ↦ hemp.false ⟨_, w.2⟩⟩
     have := subsingleton_chowGroup_of_isEmpty (fieldChowSituation k)
       (dimPartPieceBase sX sY f d' e') ((d' : ℤ) - c)
     exact Subsingleton.elim _ _

@@ -99,7 +99,7 @@ public def kernelSMul (π : Q →ₐ[k] P)
     have hm : (a - b) * (x : Q) = 0 := by
       have hmem : (a - b) * (x : Q) ∈ RingHom.ker π.toRingHom ^ 2 := by
         rw [pow_two]
-        exact Ideal.mul_mem_mul h x.property
+        exact Ideal.mul_mem_mul h x.2
       rw [hI2] at hmem
       simpa using hmem
     refine Subtype.val_injective ?_
@@ -236,6 +236,7 @@ public theorem firstOrderConormalHom_smul (hπ : Function.Surjective π)
     firstOrderConormalHom (V := V) π hπ (p' • x)
       = q' * firstOrderConormalHom (V := V) π hπ x := by
   induction x with
+  | zero => simp
   | tmul p v =>
     rw [TensorProduct.smul_tmul', smul_eq_mul,
       firstOrderConormalHom_tmul π hπ hker _ _ (q' * (reductionSection π hπ p))
@@ -266,6 +267,7 @@ public theorem reduction_firstOrderConormalHom (hπ : Function.Surjective π)
     (hπa : IsFirstOrderReduction V π) (x : P ⊗[k] V) :
     π (firstOrderConormalHom π hπ x) = 0 := by
   induction x with
+  | zero => simp
   | tmul p v =>
     change π ((inr v : TrivSqZeroExt k V) • reductionSection π hπ p) = 0
     rw [map_smul_apply π hπa, fst_inr, map_zero, zero_mul]
@@ -281,7 +283,7 @@ local instance : IsScalarTower k (TrivSqZeroExt k V) (P ⊗[k] V) :=
 
 private theorem coe_kerIdeal_fst (i : ↥(kerIdeal k V)) :
     (i : TrivSqZeroExt k V).fst = 0 := by
-  rw [(mem_kerIdeal_iff_inr k V (i : TrivSqZeroExt k V)).1 i.property, fst_inr]
+  rw [(mem_kerIdeal_iff_inr k V (i : TrivSqZeroExt k V)).1 i.2, fst_inr]
 
 private theorem coe_kerIdeal_smul_snd (a : TrivSqZeroExt k V) (i : ↥(kerIdeal k V)) :
     ((a • i : ↥(kerIdeal k V)) : TrivSqZeroExt k V).snd
@@ -323,6 +325,7 @@ private theorem conormalCompare_surjective (hπa : IsFirstOrderReduction V π)
     Function.Surjective (conormalCompare π hπa) := by
   intro x
   induction x with
+  | zero => exact ⟨0, map_zero _⟩
   | tmul p v =>
     obtain ⟨q, hq⟩ := hπ p
     refine ⟨(⟨inr v, (mem_kerIdeal_iff_inr k V _).2 rfl⟩ : ↥(kerIdeal k V)) ⊗ₜ q, ?_⟩
@@ -340,11 +343,12 @@ private theorem firstOrderConormalHom_conormalCompare (hπa : IsFirstOrderReduct
     firstOrderConormalHom π hπ (conormalCompare π hπa z)
       = (kerIdeal k V).tensorSMulHom Q z := by
   induction z with
+  | zero => simp
   | tmul i q =>
     change firstOrderConormalHom π hπ (π q ⊗ₜ[k] (i : TrivSqZeroExt k V).snd)
       = (i : TrivSqZeroExt k V) • q
     rw [firstOrderConormalHom_tmul π hπ hker _ _ q rfl,
-      ← (mem_kerIdeal_iff_inr k V (i : TrivSqZeroExt k V)).1 i.property]
+      ← (mem_kerIdeal_iff_inr k V (i : TrivSqZeroExt k V)).1 i.2]
   | add z w hz hw => simp only [map_add, hz, hw]
 
 /-- **The kernel of a first-order flat deformation is `P ⊗[k] V`: injectivity.** This is where

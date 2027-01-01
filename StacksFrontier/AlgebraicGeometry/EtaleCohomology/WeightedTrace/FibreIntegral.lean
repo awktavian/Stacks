@@ -266,11 +266,11 @@ public theorem isFinite_levelOpens_comp {π : U ⟶ V} [LocallyOfFiniteType π]
     rw [← Category.assoc, morphismRestrict_ι, Category.assoc]
   have hqsurj : Surjective (i ∣_ levelOpens hs n) := by
     refine ⟨fun y => ?_⟩
-    have hy2 : s ((levelOpens hs n).ι y) = n := y.property
+    have hy2 : s ((levelOpens hs n).ι y) = n := y.2
     obtain ⟨z, hz⟩ := hsupp _ (hy2 ▸ hn)
     have hzT : z ∈ Set.range (i ⁻¹ᵁ levelOpens hs n : Z.Opens).ι.base := by
       rw [Scheme.Opens.range_ι]
-      change i.base z ∈ (levelOpens hs n : Set U)
+      show i.base z ∈ (levelOpens hs n : Set U)
       rw [hz]
       exact hy2
     obtain ⟨z', hz'⟩ := hzT
@@ -334,7 +334,7 @@ private theorem fibreIntegral_eq_sum_of_forall {h : U ⟶ X} {π : U ⟶ V} {s :
   · exact fibreIntegralTerm_zero h π w hs v
   refine mul_eq_zero_of_right _ (separableDegreeWeightedFiberSum_eq_zero_of_notMem_range _ _ _
     fun y hy => ?_)
-  have hy' : s ((levelOpens hs n).ι y) = n := y.property
+  have hy' : s ((levelOpens hs n).ι y) = n := y.2
   exact hv n (by simpa using hnS) _ hy' (by rw [hy']; exact hn0) hy
 
 /-- The fibre integral is, near any point of the base, the finite sum of the summands indexed by
@@ -364,10 +364,10 @@ public theorem exists_isOpen_fibreIntegral_eq_finsetSum {h : U ⟶ X} {π : U �
     obtain ⟨z, hzv, hz⟩ := mem_image_fibre_of_ne_zero i hsupp hπx hsx
     refine hv ⟨z, ?_, hzv⟩
     have htz : t z = n := by
-      change s (i.base z) = n
+      show s (i.base z) = n
       rw [hz]
       exact hxn
-    change t z ∉ S
+    show t z ∉ S
     rw [htz]
     exact fun hmem => hnS (hSfin.mem_toFinset.2 hmem)
 
@@ -428,21 +428,21 @@ public theorem fibreIntegral_eq_separableDegreeWeightedFiberSum {h : U ⟶ X} {�
   obtain ⟨D, hDnone, hDsome⟩ :
       ∃ D : Option {n : ℤ // n ∈ N} → U.Opens,
         D none = ⟨(⋃ n ∈ (N : Set ℤ), (levelOpens hs n : Set U))ᶜ, hRopen⟩ ∧
-        ∀ n : {n : ℤ // n ∈ N}, D (some n) = levelOpens hs n.val :=
-    ⟨fun o => o.elim ⟨_, hRopen⟩ fun n => levelOpens hs n.val, rfl, fun _ => rfl⟩
+        ∀ n : {n : ℤ // n ∈ N}, D (some n) = levelOpens hs n.1 :=
+    ⟨fun o => o.elim ⟨_, hRopen⟩ fun n => levelOpens hs n.1, rfl, fun _ => rfl⟩
   have hdisj : ∀ a b : Option {n : ℤ // n ∈ N}, a ≠ b →
       Disjoint (D a : Set U) (D b : Set U) := by
     rintro (_ | n) (_ | m) hab <;> rw [Set.disjoint_left] <;> intro x hxa hxb
     · exact hab rfl
     · rw [hDnone] at hxa
       rw [hDsome] at hxb
-      exact (hRmem x).1 hxa ((show s x = m.val from hxb) ▸ m.property)
+      exact (hRmem x).1 hxa ((show s x = m.1 from hxb) ▸ m.2)
     · rw [hDsome] at hxa
       rw [hDnone] at hxb
-      exact (hRmem x).1 hxb ((show s x = n.val from hxa) ▸ n.property)
+      exact (hRmem x).1 hxb ((show s x = n.1 from hxa) ▸ n.2)
     · rw [hDsome] at hxa hxb
       exact hab (congrArg some
-        (Subtype.ext ((show s x = n.val from hxa).symm.trans (show s x = m.val from hxb))))
+        (Subtype.ext ((show s x = n.1 from hxa).symm.trans (show s x = m.1 from hxb))))
   have hcover : ∀ x : U, ∃ o, x ∈ D o := by
     intro x
     by_cases hx : s x ∈ N
@@ -463,7 +463,7 @@ public theorem fibreIntegral_eq_separableDegreeWeightedFiberSum {h : U ⟶ X} {�
       ((fun x => s x * w (h x)) ∘ ⇑(D none).ι) v = 0 := by
     rw [← finsum_mem_separableDegreeWeightedFiberTerm π (D none) (fun x => s x * w (h x)) v]
     refine finsum_mem_of_eqOn_zero fun x hx => ?_
-    change separableDegreeWeightedFiberTerm π (fun x => s x * w (h x)) v x = 0
+    show separableDegreeWeightedFiberTerm π (fun x => s x * w (h x)) v x = 0
     by_cases hπx : π.base x = v
     · have hsx : s x = 0 := by
         by_contra hsx0
@@ -477,10 +477,10 @@ public theorem fibreIntegral_eq_separableDegreeWeightedFiberSum {h : U ⟶ X} {�
     hsum_fin, ← Finset.sum_coe_sort N (fun n => fibreIntegralTerm h π w hs n v)]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [hDsome a]
-  have hfun : (fun x => s x * w (h x)) ∘ ⇑(levelOpens hs a.val).ι =
-      fun y => a.val * (w ∘ ⇑((levelOpens hs a.val).ι ≫ h)) y := by
+  have hfun : (fun x => s x * w (h x)) ∘ ⇑(levelOpens hs a.1).ι =
+      fun y => a.1 * (w ∘ ⇑((levelOpens hs a.1).ι ≫ h)) y := by
     funext y
-    have hy : s ((levelOpens hs a.val).ι y) = a.val := y.property
+    have hy : s ((levelOpens hs a.1).ι y) = a.1 := y.2
     simp only [Function.comp_apply, Scheme.Hom.comp_apply, hy]
   rw [hfun, separableDegreeWeightedFiberSum_const_mul]
   rfl

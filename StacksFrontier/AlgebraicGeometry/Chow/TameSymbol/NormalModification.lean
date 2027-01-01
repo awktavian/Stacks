@@ -206,7 +206,7 @@ theorem exists_nonZeroDivisor_smul_mem_range (A : Type u) [CommRing A] (B : Type
     rw [Algebra.linearMap_apply, hsm, ← IsScalarTower.algebraMap_apply A B K]
     exact had.symm
   choose dd hdd using key
-  refine ⟨∏ x ∈ s, (dd x : A), prod_mem fun x _ => (dd x).property, fun b => ?_⟩
+  refine ⟨∏ x ∈ s, (dd x : A), prod_mem fun x _ => (dd x).2, fun b => ?_⟩
   have hle : (⊤ : Submodule A B) ≤ (LinearMap.range (Algebra.linearMap A B)).comap
       (LinearMap.lsmul A B (∏ x ∈ s, (dd x : A))) := by
     rw [← hs, Submodule.span_le]
@@ -275,14 +275,14 @@ Noetherian domain at a height-one prime, when the integral closure of that local
 module finite. -/
 noncomputable def heightOneSymbolOfFiniteIntegralClosure [IsDomain A] [IsNoetherianRing A]
     (p : HeightOnePrime A)
-    [Module.Finite (Localization.AtPrime p.val.asIdeal)
-      (integralClosure (Localization.AtPrime p.val.asIdeal)
-        (FractionRing (Localization.AtPrime p.val.asIdeal)))] :
-    RegularTameSymbol (Localization.AtPrime p.val.asIdeal) :=
-  haveI := krullDimLE_one_localization_of_height_eq_one p.val.asIdeal p.property
-  normPushforwardOfFiniteIntegralClosure (Localization.AtPrime p.val.asIdeal)
-    (FractionRing (Localization.AtPrime p.val.asIdeal))
-    (not_isField_localization_of_height_eq_one p.val.asIdeal p.property)
+    [Module.Finite (Localization.AtPrime p.1.asIdeal)
+      (integralClosure (Localization.AtPrime p.1.asIdeal)
+        (FractionRing (Localization.AtPrime p.1.asIdeal)))] :
+    RegularTameSymbol (Localization.AtPrime p.1.asIdeal) :=
+  haveI := krullDimLE_one_localization_of_height_eq_one p.1.asIdeal p.2
+  normPushforwardOfFiniteIntegralClosure (Localization.AtPrime p.1.asIdeal)
+    (FractionRing (Localization.AtPrime p.1.asIdeal))
+    (not_isField_localization_of_height_eq_one p.1.asIdeal p.2)
 
 end HeightOne
 

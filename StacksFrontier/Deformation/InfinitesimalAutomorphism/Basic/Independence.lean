@@ -29,13 +29,13 @@ public theorem existsUnique_pushforwardIso
     {A₀ A : C} {x₀ y₀ : p.Fiber A₀} {x y : p.Fiber A}
     (hp : IsCofiberedInGroupoids p)
     (g : A₀ ⟶ A) (h₀ : x₀ ≅ y₀)
-    (i : x₀.val ⟶ x.val) (hi : p.IsHomLift g i)
-    (j : y₀.val ⟶ y.val) (hj : p.IsHomLift g j) :
+    (i : x₀.1 ⟶ x.1) (hi : p.IsHomLift g i)
+    (j : y₀.1 ⟶ y.1) (hj : p.IsHomLift g j) :
     ∃! h : x ≅ y, i ≫ h.hom.val = h₀.hom.val ≫ j := by
   classical
   let := isStronglyCocartesian_of_isCofiberedInGroupoids hp g i hi
   let := isStronglyCocartesian_of_isCofiberedInGroupoids hp g j hj
-  let : p.IsHomLift (𝟙 A₀) h₀.hom.val := h₀.hom.property
+  let : p.IsHomLift (𝟙 A₀) h₀.hom.val := h₀.hom.2
   let : p.IsHomLift g (h₀.hom.val ≫ j) := IsHomLift.comp_lift_id_left p g j h₀.hom.val
   let hom := Functor.IsStronglyCocartesian.map p g i (Category.comp_id g).symm
     (h₀.hom.val ≫ j)
@@ -44,7 +44,7 @@ public theorem existsUnique_pushforwardIso
       (h₀.hom.val ≫ j)
   have hfac : i ≫ hom = h₀.hom.val ≫ j :=
     Functor.IsStronglyCocartesian.fac p g i (Category.comp_id g).symm (h₀.hom.val ≫ j)
-  let : p.IsHomLift (𝟙 A₀) h₀.inv.val := h₀.inv.property
+  let : p.IsHomLift (𝟙 A₀) h₀.inv.val := h₀.inv.2
   let : p.IsHomLift g (h₀.inv.val ≫ i) := IsHomLift.comp_lift_id_left p g i h₀.inv.val
   let inv := Functor.IsStronglyCocartesian.map p g j (Category.comp_id g).symm
     (h₀.inv.val ≫ i)
@@ -53,17 +53,17 @@ public theorem existsUnique_pushforwardIso
       (h₀.inv.val ≫ i)
   have hifac : j ≫ inv = h₀.inv.val ≫ i :=
     Functor.IsStronglyCocartesian.fac p g j (Category.comp_id g).symm (h₀.inv.val ≫ i)
-  have h₀_hom_inv : h₀.hom.val ≫ h₀.inv.val = 𝟙 x₀.val :=
+  have h₀_hom_inv : h₀.hom.val ≫ h₀.inv.val = 𝟙 x₀.1 :=
     congrArg (fun f : x₀ ⟶ x₀ => f.val) h₀.hom_inv_id
-  have h₀_inv_hom : h₀.inv.val ≫ h₀.hom.val = 𝟙 y₀.val :=
+  have h₀_inv_hom : h₀.inv.val ≫ h₀.hom.val = 𝟙 y₀.1 :=
     congrArg (fun f : y₀ ⟶ y₀ => f.val) h₀.inv_hom_id
-  have hhom_inv : hom ≫ inv = 𝟙 x.val := by
-    let : p.IsHomLift (𝟙 A) (𝟙 x.val) := IsHomLift.id x.property
+  have hhom_inv : hom ≫ inv = 𝟙 x.1 := by
+    let : p.IsHomLift (𝟙 A) (𝟙 x.1) := IsHomLift.id x.2
     apply Functor.IsStronglyCocartesian.ext (p := p) (f := g) i (𝟙 A)
     rw [← Category.assoc, hfac, Category.assoc, hifac, ← Category.assoc, h₀_hom_inv]
     simp
-  have hinv_hom : inv ≫ hom = 𝟙 y.val := by
-    let : p.IsHomLift (𝟙 A) (𝟙 y.val) := IsHomLift.id y.property
+  have hinv_hom : inv ≫ hom = 𝟙 y.1 := by
+    let : p.IsHomLift (𝟙 A) (𝟙 y.1) := IsHomLift.id y.2
     apply Functor.IsStronglyCocartesian.ext (p := p) (f := g) j (𝟙 A)
     rw [← Category.assoc, hifac, Category.assoc, hfac, ← Category.assoc, h₀_inv_hom]
     simp
@@ -73,15 +73,15 @@ public theorem existsUnique_pushforwardIso
       hom_inv_id := Functor.Fiber.hom_ext hhom_inv
       inv_hom_id := Functor.Fiber.hom_ext hinv_hom }
   refine ⟨h, hfac, fun h' hh' => Iso.ext <| Functor.Fiber.hom_ext ?_⟩
-  change h'.hom.val = h.hom.val
-  let : p.IsHomLift (𝟙 A) h'.hom.val := h'.hom.property
-  let : p.IsHomLift (𝟙 A) h.hom.val := h.hom.property
+  show h'.hom.val = h.hom.val
+  let : p.IsHomLift (𝟙 A) h'.hom.val := h'.hom.2
+  let : p.IsHomLift (𝟙 A) h.hom.val := h.hom.2
   exact Functor.IsStronglyCocartesian.ext (p := p) (f := g) i (𝟙 A) (hh'.trans hfac.symm)
 
 private lemma conjAut_hom_val {C : Type u} [Category.{v₁} C] {D : Type w} [Category.{v} D]
     {p : C ⥤ D} {S : D} {u v : p.Fiber S} (h : u ≅ v) (a : Aut u) :
-    (h.conjAut a).asIso.hom.val = h.inv.val ≫ a.asIso.hom.val ≫ h.hom.val :=
-  congrArg (fun f : v ≅ v => f.hom.val) (Iso.conjAut_apply h a)
+    (h.conjAut a).hom.val = h.inv.val ≫ a.hom.val ≫ h.hom.val :=
+  congrArg (fun f : v ⟶ v => f.val) (Iso.conjAut_hom h a)
 
 private lemma comp_eq_self_iff_conj_comp_eq_self {F : Type u₁} [Category.{v₁} F]
     {X Y X₀ Y₀ : F} (u : X ≅ Y) (v : X₀ ≅ Y₀) (a : X ⟶ X) (ri : X ⟶ X₀) (rj : Y ⟶ Y₀)
@@ -104,22 +104,22 @@ private theorem conjugate_mem_infinitesimal_iff
     (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀)
     (hpair : IsCanonicalDualNumberPair g e)
     (h₀ : x₀ ≅ y₀)
-    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
-    (j : y₀.val ⟶ yε.val) (hj : p.IsHomLift g j)
+    (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i)
+    (j : y₀.1 ⟶ yε.1) (hj : p.IsHomLift g j)
     (h : xε ≅ yε)
     (hsquare : i ≫ h.hom.val = h₀.hom.val ≫ j)
     (a : Aut xε) :
     a ∈ infinitesimalAutomorphisms hp g e hpair i hi ↔
       h.conjAut a ∈ infinitesimalAutomorphisms hp g e hpair j hj := by
-  let ri := (canonicalRetraction hp g e hpair.split i hi).val
-  let rj := (canonicalRetraction hp g e hpair.split j hj).val
+  let ri := (canonicalRetraction hp g e hpair.split i hi).1
+  let rj := (canonicalRetraction hp g e hpair.split j hj).1
   let := isStronglyCocartesian_of_isCofiberedInGroupoids hp g i hi
-  let : p.IsHomLift (𝟙 Aε) h.hom.val := h.hom.property
+  let : p.IsHomLift (𝟙 Aε) h.hom.val := h.hom.2
   let : p.IsHomLift e rj :=
-    (canonicalRetraction hp g e hpair.split j hj).property.1
+    (canonicalRetraction hp g e hpair.split j hj).2.1
   let : p.IsHomLift e ri :=
-    (canonicalRetraction hp g e hpair.split i hi).property.1
-  let : p.IsHomLift (𝟙 A₀) h₀.hom.val := h₀.hom.property
+    (canonicalRetraction hp g e hpair.split i hi).2.1
+  let : p.IsHomLift (𝟙 A₀) h₀.hom.val := h₀.hom.2
   let : p.IsHomLift e (h.hom.val ≫ rj) :=
     IsHomLift.comp_lift_id_left p e rj h.hom.val
   let : p.IsHomLift e (ri ≫ h₀.hom.val) :=
@@ -129,16 +129,16 @@ private theorem conjugate_mem_infinitesimal_iff
     calc
       i ≫ (h.hom.val ≫ rj) = h₀.hom.val := by
         rw [← Category.assoc, hsquare, Category.assoc,
-          (canonicalRetraction hp g e hpair.split j hj).property.2]
+          (canonicalRetraction hp g e hpair.split j hj).2.2]
         simp
       _ = i ≫ (ri ≫ h₀.hom.val) := by
         rw [← Category.assoc,
-          (canonicalRetraction hp g e hpair.split i hi).property.2]
+          (canonicalRetraction hp g e hpair.split i hi).2.2]
         simp
   rw [mem_infinitesimalAutomorphisms_iff hp g e hpair i hi a,
     mem_infinitesimalAutomorphisms_iff hp g e hpair j hj (h.conjAut a), conjAut_hom_val]
   exact comp_eq_self_iff_conj_comp_eq_self (Functor.Fiber.fiberInclusion.mapIso h)
-    (Functor.Fiber.fiberInclusion.mapIso h₀) a.asIso.hom.val ri rj hri
+    (Functor.Fiber.fiberInclusion.mapIso h₀) a.hom.val ri rj hri
 
 private theorem map_conjAut_infinitesimalAutomorphisms
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
@@ -150,8 +150,8 @@ private theorem map_conjAut_infinitesimalAutomorphisms
     (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀)
     (hpair : IsCanonicalDualNumberPair g e)
     (h₀ : x₀ ≅ y₀)
-    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
-    (j : y₀.val ⟶ yε.val) (hj : p.IsHomLift g j)
+    (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i)
+    (j : y₀.1 ⟶ yε.1) (hj : p.IsHomLift g j)
     (h : xε ≅ yε)
     (hsquare : i ≫ h.hom.val = h₀.hom.val ≫ j) :
     (infinitesimalAutomorphisms hp g e hpair i hi).map (h.conjAut : Aut xε →* Aut yε) =
@@ -179,13 +179,13 @@ public theorem existsUnique_infinitesimalAutomorphismsEquiv
     (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀)
     (hpair : IsCanonicalDualNumberPair g e)
     (h₀ : x₀ ≅ y₀)
-    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
-    (j : y₀.val ⟶ yε.val) (hj : p.IsHomLift g j) :
+    (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i)
+    (j : y₀.1 ⟶ yε.1) (hj : p.IsHomLift g j) :
     ∃! φ : infinitesimalAutomorphisms hp g e hpair i hi ≃*
         infinitesimalAutomorphisms hp g e hpair j hj,
       ∃ h : xε ≅ yε,
         (i ≫ h.hom.val = h₀.hom.val ≫ j) ∧
-        (∀ a, (φ a).val = h.conjAut a.val) := by
+        (∀ a, (φ a).1 = h.conjAut a.1) := by
   classical
   rcases existsUnique_pushforwardIso hp g h₀ i hi j hj with ⟨h, hfac, huniq⟩
   let S := infinitesimalAutomorphisms hp g e hpair i hi
@@ -194,7 +194,7 @@ public theorem existsUnique_infinitesimalAutomorphismsEquiv
     map_conjAut_infinitesimalAutomorphisms hp g e hpair h₀ i hi j hj h hfac
   let φ : S ≃* T :=
     (h.conjAut.subgroupMap S).trans (MulEquiv.subgroupCongr hmap)
-  have hφ (a : S) : (φ a).val = h.conjAut a.val := by
+  have hφ (a : S) : (φ a).1 = h.conjAut a.1 := by
     simp [φ]
   refine ⟨φ, ⟨h, hfac, hφ⟩, ?_⟩
   rintro ψ ⟨h', hfac', hψ⟩
@@ -213,26 +213,26 @@ public theorem existsUnique_infinitesimalAutomorphismAction
     (hp : IsCofiberedInGroupoids p)
     (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀)
     (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i) :
+    (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i) :
     ∃! ρ : Aut x₀ →* MulAut
         (infinitesimalAutomorphisms hp g e hpair i hi),
       ∀ (a : Aut x₀)
         (b : infinitesimalAutomorphisms hp g e hpair i hi),
-        ((ρ a) b).val =
-          (pushforwardAutomorphism hp g i hi a).asIso.conjAut b.val := by
+        ((ρ a) b).1 =
+          (pushforwardAutomorphism hp g i hi a).conjAut b.1 := by
   classical
   let S := infinitesimalAutomorphisms hp g e hpair i hi
   let pushed (a : Aut x₀) := pushforwardAutomorphism hp g i hi a
   let pushedHom := pushforwardAutomorphismHom hp g i hi
-  have hsq (a : Aut x₀) : i ≫ (pushed a).asIso.hom.val = a.asIso.hom.val ≫ i := by
-    change i ≫ pushforwardEndomorphism hp g i hi a = a.asIso.hom.val ≫ i
+  have hsq (a : Aut x₀) : i ≫ (pushed a).hom.val = a.hom.val ≫ i := by
+    show i ≫ pushforwardEndomorphism hp g i hi a = a.hom.val ≫ i
     exact (hom_comp_eq_comp_pushforwardEndomorphism hp g i hi a).symm
-  have hmap (a : Aut x₀) : S.map ((pushed a).asIso.conjAut : Aut xε →* Aut xε) = S :=
-    map_conjAut_infinitesimalAutomorphisms hp g e hpair a.asIso i hi i hi (pushed a).asIso (hsq a)
+  have hmap (a : Aut x₀) : S.map ((pushed a).conjAut : Aut xε →* Aut xε) = S :=
+    map_conjAut_infinitesimalAutomorphisms hp g e hpair a i hi i hi (pushed a) (hsq a)
   let actionEquiv (a : Aut x₀) : S ≃* S :=
-    ((pushed a).asIso.conjAut.subgroupMap S).trans (MulEquiv.subgroupCongr (hmap a))
+    ((pushed a).conjAut.subgroupMap S).trans (MulEquiv.subgroupCongr (hmap a))
   have actionEquiv_apply (a : Aut x₀) (b : S) :
-      (actionEquiv a b).val = (pushed a).asIso.conjAut b.val := by
+      (actionEquiv a b).1 = (pushed a).conjAut b.1 := by
     simp [actionEquiv]
   let ρ : Aut x₀ →* MulAut S := {
     toFun := actionEquiv
@@ -241,22 +241,21 @@ public theorem existsUnique_infinitesimalAutomorphismAction
       intro b
       apply Subtype.ext
       rw [actionEquiv_apply]
-      change (pushed 1).asIso.conjAut b.val = b.val
+      show (pushed 1).conjAut b.1 = b.1
       rw [show pushed 1 = (1 : Aut xε) from map_one pushedHom]
-      change (Iso.refl xε).conjAut b.val = b.val
-      ext1
+      show (Iso.refl xε).conjAut b.1 = b.1
       rw [Iso.conjAut_apply, Iso.refl_symm, Iso.refl_trans]
-      exact Iso.trans_refl b.val.asIso
+      exact Iso.trans_refl b.1
     map_mul' a₁ a₂ := by
       apply MulEquiv.ext
       intro b
       apply Subtype.ext
       rw [MulAut.mul_apply, actionEquiv_apply a₁, actionEquiv_apply a₂]
-      change (pushed (a₁ * a₂)).asIso.conjAut b.val =
-        (pushed a₁).asIso.conjAut ((pushed a₂).asIso.conjAut b.val)
+      show (pushed (a₁ * a₂)).conjAut b.1 =
+        (pushed a₁).conjAut ((pushed a₂).conjAut b.1)
       rw [show pushed (a₁ * a₂) = pushed a₁ * pushed a₂ from map_mul pushedHom a₁ a₂,
-        Aut.mul_asIso]
-      exact Iso.trans_conjAut (pushed a₂).asIso (pushed a₁).asIso b.val }
+        Aut.Aut_mul_def]
+      exact Iso.trans_conjAut (pushed a₂) (pushed a₁) b.1 }
   exact ⟨ρ, actionEquiv_apply, fun ρ' hρ' => MonoidHom.ext fun a => MulEquiv.ext fun b =>
     Subtype.ext ((hρ' a b).trans (actionEquiv_apply a b).symm)⟩
 
@@ -278,8 +277,7 @@ public theorem subsingleton_aut_residueField
     (hp : IsPredeformationCategory p)
     (x₀ : p.Fiber (residueFieldObject Λ k)) :
     Subsingleton (Aut x₀) :=
-  let ⟨E⟩ := hp.specialFiber
-  ⟨fun _ _ => Aut.ext (Iso.ext (E.functor.map_injective (Subsingleton.elim _ _)))⟩
+  let ⟨E⟩ := hp.specialFiber; ⟨fun _ _ => Aut.ext (E.functor.map_injective (Subsingleton.elim _ _))⟩
 
 /-- Every automorphism of a pushforward to the dual numbers is infinitesimal. -/
 @[stacks 06JS "automorphisms_at_a_point"]
@@ -293,10 +291,10 @@ public theorem infinitesimalAutomorphisms_eq_top
     (g : residueFieldObject Λ k ⟶ Aε)
     (e : Aε ⟶ residueFieldObject Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i) :
+    (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i) :
     infinitesimalAutomorphisms hp.cofibered g e hpair i hi = ⊤ := by
   refine (Subgroup.eq_top_iff' _).2 fun a => ?_
-  change _ = 1
+  show _ = 1
   exact (subsingleton_aut_residueField hp x₀).elim _ _
 
 end
@@ -337,24 +335,24 @@ public theorem existsUnique_infinitesimalAutomorphismsEquiv_of_isPredeformationC
     (hpair : IsCanonicalDualNumberPair g e)
     (x₀ y₀ : p.Fiber (residueFieldObject.{u, v, w} Λ k))
     (xε yε : p.Fiber Aε)
-    (iₓ : x₀.val ⟶ xε.val) (hiₓ : p.IsHomLift g iₓ)
-    (iᵧ : y₀.val ⟶ yε.val) (hiᵧ : p.IsHomLift g iᵧ) :
+    (iₓ : x₀.1 ⟶ xε.1) (hiₓ : p.IsHomLift g iₓ)
+    (iᵧ : y₀.1 ⟶ yε.1) (hiᵧ : p.IsHomLift g iᵧ) :
     ∃! φ : ↥(infinitesimalAutomorphisms hp.cofibered g e hpair iₓ hiₓ) ≃*
         ↥(infinitesimalAutomorphisms hp.cofibered g e hpair iᵧ hiᵧ),
       ∀ (f : x₀ ≅ y₀) (j : xε ≅ yε),
         (iₓ ≫ j.hom.val = f.hom.val ≫ iᵧ) →
-          ∀ a, (φ a).val.asIso.hom.val = j.inv.val ≫ a.val.asIso.hom.val ≫ j.hom.val := by
+          ∀ a, (φ a).val.hom.val = j.inv.val ≫ a.val.hom.val ≫ j.hom.val := by
   obtain ⟨f₀, _, hf₀⟩ := existsUnique_pointIso hp x₀ y₀
   obtain ⟨j₀, hj₀, hj₀_unique⟩ :=
     existsUnique_pushforwardIso hp.cofibered g f₀ iₓ hiₓ iᵧ hiᵧ
   obtain ⟨φ₀, hφ₀, hφ₀_unique⟩ :=
     existsUnique_infinitesimalAutomorphismsEquiv
       hp.cofibered g e hpair f₀ iₓ hiₓ iᵧ hiᵧ
-  have hφ₀j₀ : ∀ a, (φ₀ a).val.asIso.hom.val = j₀.inv.val ≫ a.val.asIso.hom.val ≫ j₀.hom.val := by
+  have hφ₀j₀ : ∀ a, (φ₀ a).val.hom.val = j₀.inv.val ≫ a.val.hom.val ≫ j₀.hom.val := by
     rcases hφ₀ with ⟨jφ, hjφ, hact⟩
     have hjφ_eq : jφ = j₀ := hj₀_unique jφ hjφ
     subst jφ
-    exact fun a => (congrArg (fun x => x.asIso.hom.val) (hact a)).trans (conjAut_hom_val _ _)
+    exact fun a => (congrArg (fun x => x.hom.val) (hact a)).trans (conjAut_hom_val _ _)
   refine ⟨φ₀, ?_, ?_⟩
   · intro f j hcompat a
     obtain rfl := hf₀ f trivial
@@ -364,8 +362,7 @@ public theorem existsUnique_infinitesimalAutomorphismsEquiv_of_isPredeformationC
     apply hφ₀_unique φ
     refine ⟨j₀, hj₀, ?_⟩
     intro a
-    exact Aut.ext (Iso.ext (Functor.Fiber.hom_ext
-      ((hφ f₀ j₀ hj₀ a).trans (conjAut_hom_val _ _).symm)))
+    exact Iso.ext (Functor.Fiber.hom_ext ((hφ f₀ j₀ hj₀ a).trans (conjAut_hom_val _ _).symm))
 
 /-- The canonical identification of infinitesimal automorphism groups attached to
 two points, for chosen pushforwards into a common dual-number fibre. -/
@@ -380,8 +377,8 @@ public noncomputable def canonicalInfinitesimalAutomorphismsEquiv
     (hpair : IsCanonicalDualNumberPair g e)
     (x₀ y₀ : p.Fiber (residueFieldObject.{u, v, w} Λ k))
     (xε yε : p.Fiber Aε)
-    (iₓ : x₀.val ⟶ xε.val) (hiₓ : p.IsHomLift g iₓ)
-    (iᵧ : y₀.val ⟶ yε.val) (hiᵧ : p.IsHomLift g iᵧ) :
+    (iₓ : x₀.1 ⟶ xε.1) (hiₓ : p.IsHomLift g iₓ)
+    (iᵧ : y₀.1 ⟶ yε.1) (hiᵧ : p.IsHomLift g iᵧ) :
     ↥(infinitesimalAutomorphisms hp.cofibered g e hpair iₓ hiₓ) ≃*
       ↥(infinitesimalAutomorphisms hp.cofibered g e hpair iᵧ hiᵧ) :=
   Classical.choose
@@ -402,14 +399,14 @@ public theorem canonicalInfinitesimalAutomorphismsEquiv_apply
     (hpair : IsCanonicalDualNumberPair g e)
     (x₀ y₀ : p.Fiber (residueFieldObject.{u, v, w} Λ k))
     (xε yε : p.Fiber Aε)
-    (iₓ : x₀.val ⟶ xε.val) (hiₓ : p.IsHomLift g iₓ)
-    (iᵧ : y₀.val ⟶ yε.val) (hiᵧ : p.IsHomLift g iᵧ)
+    (iₓ : x₀.1 ⟶ xε.1) (hiₓ : p.IsHomLift g iₓ)
+    (iᵧ : y₀.1 ⟶ yε.1) (hiᵧ : p.IsHomLift g iᵧ)
     (f : x₀ ≅ y₀) (j : xε ≅ yε)
     (hcompat : iₓ ≫ j.hom.val = f.hom.val ≫ iᵧ)
     (a : ↥(infinitesimalAutomorphisms hp.cofibered g e hpair iₓ hiₓ)) :
     ((canonicalInfinitesimalAutomorphismsEquiv hp g e hpair x₀ y₀ xε yε
-      iₓ hiₓ iᵧ hiᵧ) a).val.asIso.hom.val =
-        j.inv.val ≫ a.val.asIso.hom.val ≫ j.hom.val :=
+      iₓ hiₓ iᵧ hiᵧ) a).val.hom.val =
+        j.inv.val ≫ a.val.hom.val ≫ j.hom.val :=
   (existsUnique_infinitesimalAutomorphismsEquiv_of_isPredeformationCategory
     hp g e hpair x₀ y₀ xε yε iₓ hiₓ iᵧ hiᵧ).choose_spec.1 f j hcompat a
 
@@ -434,7 +431,7 @@ public noncomputable abbrev infinitesimalAutomorphismGroup
     (g : residueFieldObject Λ k ⟶ Aε)
     (e : Aε ⟶ residueFieldObject Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i) : Type _ :=
+    (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i) : Type _ :=
   ↥(infinitesimalAutomorphisms hp.cofibered g e hpair i hi)
 
 /-- Changing the chosen object over the residue field, and its pushforward, gives a unique
@@ -452,8 +449,8 @@ public theorem infinitesimalAutomorphismGroup_uniqueEquiv
     (g : residueFieldObject Λ k ⟶ Aε)
     (e : Aε ⟶ residueFieldObject Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
-    (j : y₀.val ⟶ yε.val) (hj : p.IsHomLift g j) :
+    (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i)
+    (j : y₀.1 ⟶ yε.1) (hj : p.IsHomLift g j) :
     ∃! E : infinitesimalAutomorphismGroup hp g e hpair i hi ≃*
         infinitesimalAutomorphismGroup hp g e hpair j hj,
       ∃ (f₀ : x₀ ≅ y₀) (fε : xε ≅ yε),

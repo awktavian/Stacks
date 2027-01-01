@@ -93,7 +93,7 @@ private theorem sum_neg_one_pow_mul_ite_subset {d : ℕ} (T : Finset (Fin d)) :
     · subst hA; simp
     · rw [ite_eq_right hA]
       have h := Finset.sum_powerset_neg_one_pow_card_of_nonempty
-        (Finset.ne_empty_iff_nonempty.1 hA)
+        (Finset.nonempty_iff_ne_empty.2 hA)
       have h' := congrArg (fun z : ℤ => (z : ℚ)) h
       push_cast at h'
       exact h'
@@ -271,39 +271,38 @@ at the indicator tuples, and that a rational polynomial of total degree at most 
 Euler characteristics of the twists of `i_*𝒪_Z` as its values.  Then
 `(L₁ ⋯ L_{d+1} · Z) = (L₂ ⋯ L_{d+1} · D)`. -/
 theorem intersectionNumber_eq_of_sub_eulerCharacteristic_eq (D : AlgebraicSpaces B
-      (Spec (.of k)) hk) (d : ℕ) (f : X.obj ⟶ yoneda.obj (baseObject k B hk))
+      (Spec (.of k)) hk) (d : ℕ) (f : X.1 ⟶ yoneda.obj (baseObject k B hk))
     (hf : IsProper B (Spec (.of k)) hk f) (i : Z ⟶ X)
     (hi : IsClosedImmersion B (Spec (.of k)) hk i.hom)
-    (hd : dimension B (Spec (.of k)) hk Z.obj Z.property = d + 1) (iD : D ⟶ X)
+    (hd : dimension B (Spec (.of k)) hk Z.1 Z.2 = d + 1) (iD : D ⟶ X)
     (hiD : IsClosedImmersion B (Spec (.of k)) hk iD.hom)
-    (hdD : dimension B (Spec (.of k)) hk D.obj D.property = d)
-    (L : Fin (d + 1) → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of k)) hk X.obj
-        X.property).O)).property (L j)]
-    [∀ n : Fin (d + 1) → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property
+    (hdD : dimension B (Spec (.of k)) hk D.1 D.2 = d)
+    (L : Fin (d + 1) → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
+    [∀ n : Fin (d + 1) → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2
         (structureSheafPushforward B (Spec (.of k)) hk i) L n)]
-    [∀ n : Fin d → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property
+    [∀ n : Fin d → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2
         (structureSheafPushforward B (Spec (.of k)) hk iD) (fun j => L j.succ) n)]
     (P : MvPolynomial (Fin (d + 1)) ℚ)
     (hP : ∀ n : Fin (d + 1) → ℤ, MvPolynomial.eval (fun j => (n j : ℚ)) P =
-      ((eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
-        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property
+      ((eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
+        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2
           (structureSheafPushforward B (Spec (.of k)) hk i) L n) : ℤ) : ℚ))
     (hPdeg : P.totalDegree ≤ d + 1)
     (hdiff : ∀ S : Finset (Fin d),
-      eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
-          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property
+      eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
+          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2
             (structureSheafPushforward B (Spec (.of k)) hk i) L
             (Fin.cons 0 fun j => if j ∈ S then 1 else 0)) -
-        eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
-          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property
+        eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
+          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2
             (structureSheafPushforward B (Spec (.of k)) hk i) L
             (Fin.cons (-1) fun j => if j ∈ S then 1 else 0)) =
-      eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
-        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property
+      eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
+        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2
           (structureSheafPushforward B (Spec (.of k)) hk iD) (fun j => L j.succ)
           fun j => if j ∈ S then 1 else 0)) :
     intersectionNumber.{u, w} k B hk X Z (d + 1) f hf i hi hd L =
@@ -322,8 +321,8 @@ theorem intersectionNumber_eq_of_sub_eulerCharacteristic_eq (D : AlgebraicSpaces
   have hval : ∀ (m : ℤ) (S : Finset (Fin d)),
       MvPolynomial.eval
           (Fin.cons (m : ℚ) fun l => if l ∈ S then (1 : ℚ) else 0 : Fin (d + 1) → ℚ) P =
-        ((eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
-          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property
+        ((eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
+          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2
             (structureSheafPushforward B (Spec (.of k)) hk i) L
             (Fin.cons m fun l => if l ∈ S then (1 : ℤ) else 0)) : ℤ) : ℚ) := by
     intro m S

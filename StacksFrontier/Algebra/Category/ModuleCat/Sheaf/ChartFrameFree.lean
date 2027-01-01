@@ -169,7 +169,7 @@ theorem frameInj_frameDesc (a : Fin n) :
   apply (SheafOfModules.unitHomEquiv _).injective
   ext Y
   rw [SheafOfModules.unitHomEquiv_apply_coe, SheafOfModules.unitHomEquiv_apply_coe]
-  change frameDescApp N he t Y ((frameInj N (e := e) a).val.app Y _) = _
+  show frameDescApp N he t Y ((frameInj N (e := e) a).val.app Y _) = _
   rw [frameDescApp, sliceCoord_frameInj, Finset.sum_eq_single a]
   · rw [Pi.single_eq_same, one_smul]
   · intro b _ hb
@@ -214,7 +214,7 @@ theorem exists_isFrame_of_finsuppEquiv
   have key : ∀ {T : C} (g : T ⟶ V) (a : Fin n),
       bas g a = (show (N.over V).val.obj (op (Over.mk g)) from res (valP N) g (e a)) := by
     intro T g a
-    change (ψ (op (Over.mk g))).symm (Finsupp.single a 1) = _
+    show (ψ (op (Over.mk g))).symm (Finsupp.single a 1) = _
     rw [LinearEquiv.symm_apply_eq]
     ext i
     have := hψ (Over.homMk g : Over.mk g ⟶ Over.mk (𝟙 V)).op ((ψ Y₀).symm (Finsupp.single a 1)) i
@@ -224,7 +224,7 @@ theorem exists_isFrame_of_finsuppEquiv
     · subst hai
       simp only [Finsupp.single_eq_same]
       exact (map_one _).symm
-    · simp only [Finsupp.single_apply, ite_eq_right hai]
+    · simp only [Finsupp.single_apply, if_neg hai]
       exact (map_zero _).symm
   refine ⟨e, ⟨fun {T} g => ?_, fun {T} g => ?_⟩⟩
   · rw [Fintype.linearIndependent_iff]
@@ -276,7 +276,7 @@ include hW in
 /-- The objects over `U` which map to some member of a family covering the final object form a
 covering sieve of `U`. -/
 theorem ofArrows_overMembers_mem (U : C) :
-    Sieve.ofArrows (fun p : overMembers (W := W) U => p.val.1) (fun p => p.val.2) ∈ J U := by
+    Sieve.ofArrows (fun p : overMembers (W := W) U => p.1.1) (fun p => p.1.2) ∈ J U := by
   refine J.superset_covering ?_ (hW U)
   rintro T g ⟨k, ⟨h⟩⟩
   exact Sieve.ofArrows_mk _ _ (⟨⟨T, g⟩, ⟨k, ⟨h⟩⟩⟩ : overMembers (W := W) U)
@@ -286,19 +286,19 @@ include he in
 the structure sheaf for some `k`. -/
 theorem exists_isColimit_of_overMembers {U : C} (p : overMembers (W := W) U) :
     ∃ k, ∃ ι : Fin (n k) → (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf O).over
-        p.val.1) ⟶
-      N.over p.val.1), Nonempty (IsColimit (Cofan.mk (N.over p.val.1) ι)) := by
-  obtain ⟨k, ⟨h⟩⟩ := p.property
+        p.1.1) ⟶
+      N.over p.1.1), Nonempty (IsColimit (Cofan.mk (N.over p.1.1) ι)) := by
+  obtain ⟨k, ⟨h⟩⟩ := p.2
   exact ⟨k, _, ⟨isColimitCofanOfIsFrame N ((he k).restrict h)⟩⟩
 
 include hW he in
 /-- **Frames on a family covering the final object make a module finite locally free.** -/
 theorem isFiniteLocallyFreeOnSite_of_isFrame : SheafOfModules.IsFiniteLocallyFreeOnSite N := by
   intro U
-  refine ⟨overMembers (W := W) U, fun p => p.val.1, fun p => p.val.2, ofArrows_overMembers_mem hW U,
+  refine ⟨overMembers (W := W) U, fun p => p.1.1, fun p => p.1.2, ofArrows_overMembers_mem hW U,
     fun p => ?_⟩
   obtain ⟨k, ι, ⟨hι⟩⟩ := exists_isColimit_of_overMembers N he p
-  exact ⟨n k, N.over p.val.1, ι, ⟨hι⟩, fun _ => LinearEquiv.refl _ _, fun _ _ => rfl⟩
+  exact ⟨n k, N.over p.1.1, ι, ⟨hι⟩, fun _ => LinearEquiv.refl _ _, fun _ _ => rfl⟩
 
 include hW he in
 /-- **Frames of a common size `r` on a family covering the final object make a module finite
@@ -310,7 +310,7 @@ theorem isFiniteLocallyFreeOfRank_of_isFrame (r : ℕ) (hn : ∀ k, n k = r) :
             ((Stacks.SheafOfModules.Tensor.ringSheaf O).over (V i)) ⟶ N.over (V i)),
           Nonempty (IsColimit (Cofan.mk (N.over (V i)) ι)) := by
   intro U
-  refine ⟨overMembers (W := W) U, fun p => p.val.1, fun p => p.val.2, ofArrows_overMembers_mem hW U,
+  refine ⟨overMembers (W := W) U, fun p => p.1.1, fun p => p.1.2, ofArrows_overMembers_mem hW U,
     fun p => ?_⟩
   obtain ⟨k, ι, ⟨hι⟩⟩ := exists_isColimit_of_overMembers N he p
   have h := hn k

@@ -196,7 +196,7 @@ omit [IsTopologicalGroup G] in
 /-- The components of an element of `M[[G]]` are compatible. -/
 public theorem mapDomain_level {U V : OpenNormalSubgroup G} (h : U ≤ V)
     (f : CompletedInduced Λ G M) : Finsupp.mapDomain (levelMap h) (f.level U) = f.level V :=
-  f.property h
+  f.2 h
 
 omit [IsTopologicalGroup G] in
 /-- Two elements of `M[[G]]` with the same components are equal. -/

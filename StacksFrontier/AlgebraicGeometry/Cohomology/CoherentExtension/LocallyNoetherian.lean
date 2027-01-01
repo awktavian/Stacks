@@ -179,7 +179,7 @@ private theorem iInf_comapOpen_obj_eq {c : Set (SubmoduleExtension H F p U K₀)
     have hres := val_map_mem_submodule D.submodule
       (CategoryTheory.homOfLE (inf_le_left : W ⊓ (D' : SubmoduleExtension H F p U K₀).dom ≤ W)).op
       hs
-    rcases hc.total hD D'.property with h | h
+    rcases hc.total hD D'.2 with h | h
     · rwa [← h.2 (W ⊓ (D' : SubmoduleExtension H F p U K₀).dom) (inf_le_left.trans hW)]
     · rwa [h.2 (W ⊓ (D' : SubmoduleExtension H F p U K₀).dom) inf_le_right]
 
@@ -210,7 +210,7 @@ theorem bddAbove_of_isChain [IsLocallyNoetherian X] [H.IsCoherent]
       (fun D : c => ((D : SubmoduleExtension H F p U K₀).submodule).comapOpen
         (D : SubmoduleExtension H F p U K₀).dom) (fun D => iInf_le _ D) ?_ ?_
     · intro D W hW
-      rw [SheafOfModules.Submodule.comapOpen_obj_of_le _ hW, ← hLagree _ D.property W hW]
+      rw [SheafOfModules.Submodule.comapOpen_obj_of_le _ hW, ← hLagree _ D.2 W hW]
     · intro D
       have := (D : SubmoduleExtension H F p U K₀).isQuasicoherent
       exact isQuasicoherent_restrict_of_le_of_agree
@@ -228,7 +228,7 @@ theorem bddAbove_of_isChain [IsLocallyNoetherian X] [H.IsCoherent]
     refine ⟨W ⊓ (D : SubmoduleExtension H F p U K₀).dom, inf_le_left, ⟨hx, hD⟩,
       (kernelSubmodule_id_obj H _).ge ((_root_.Submodule.mem_bot _).2 ?_)⟩
     refine (D : SubmoduleExtension H F p U K₀).injective _ inf_le_right _ ?_ ?_
-    · rw [← hLagree _ D.property _ inf_le_right,
+    · rw [← hLagree _ D.2 _ inf_le_right,
         ← hKagree _ (inf_le_left.trans hW)]
       exact val_map_mem_submodule K (CategoryTheory.homOfLE inf_le_left).op hs
     · rw [PresheafOfModules.naturality_apply p.val (CategoryTheory.homOfLE inf_le_left).op s, hps]
@@ -325,16 +325,16 @@ private theorem restrictFunctor_map_fst_comp_eq_snd_of_obj_eq {F G : X.Modules} 
       (Scheme.Modules.restrictFunctor U.ι).map (K.ι ≫ (biprod.snd : F ⊞ G ⟶ G)) := by
   refine Scheme.Modules.hom_ext _ _ fun W' => ?_
   ext a
-  have hmem : a.val ∈ (imageSubmodule C.arrow).toSubmodule.obj (op (U.ι ''ᵁ W')) := by
+  have hmem : a.1 ∈ (imageSubmodule C.arrow).toSubmodule.obj (op (U.ι ''ᵁ W')) := by
     rw [← hK _ (U.ι_image_le W')]
-    exact a.property
+    exact a.2
   rw [imageSubmodule_obj C.arrow inferInstance (U.ι ''ᵁ W')] at hmem
   obtain ⟨x, hx⟩ := hmem
   have hkeyW := congrArg (fun m => m.app W' x) hkey
   change φ.app W' ((C.arrow ≫ (biprod.fst : F ⊞ G ⟶ F)).app (U.ι ''ᵁ W') x) =
     (C.arrow ≫ (biprod.snd : F ⊞ G ⟶ G)).app (U.ι ''ᵁ W') x at hkeyW
-  change φ.app W' ((biprod.fst : F ⊞ G ⟶ F).app (U.ι ''ᵁ W') a.val) =
-    (biprod.snd : F ⊞ G ⟶ G).app (U.ι ''ᵁ W') a.val
+  show φ.app W' ((biprod.fst : F ⊞ G ⟶ F).app (U.ι ''ᵁ W') a.1) =
+    (biprod.snd : F ⊞ G ⟶ G).app (U.ι ''ᵁ W') a.1
   rw [← hx]
   exact hkeyW
 
@@ -379,8 +379,8 @@ theorem exists_coherent_submodule_extension_of_isLocallyNoetherian [IsLocallyNoe
       (F ⊞ G) K hKqc
   have hKinj' : ∀ W : X.Opens, Function.Injective
       ((K.ι ≫ (biprod.fst : F ⊞ G ⟶ F)).val.app (op W)) := fun W a b hab =>
-    Subtype.ext (sub_eq_zero.1 (hKinj W (a.val - b.val)
-      (_root_.Submodule.sub_mem _ a.property b.property) (by rwa [map_sub, sub_eq_zero])))
+    Subtype.ext (sub_eq_zero.1 (hKinj W (a.1 - b.1)
+      (_root_.Submodule.sub_mem _ a.2 b.2) (by rwa [map_sub, sub_eq_zero])))
   have hKmono : Mono (K.ι ≫ (biprod.fst : F ⊞ G ⟶ F)) :=
     mono_of_val_app_injective _ fun W => hKinj' W.unop
   have hiso : IsIso ((Scheme.Modules.restrictFunctor U.ι).map

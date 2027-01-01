@@ -64,7 +64,6 @@ attribute [local instance] ProjectiveSpectrum.isPrime
 
 variable {X : Scheme.{u}} (L : X.Modules) [Stacks.Ample.IsInvertibleModule X L] (s : Γ(L, ⊤))
 
-omit [Stacks.Ample.IsInvertibleModule X L] in
 /-- The section `f` lies in the irrelevant ideal. -/
 theorem sectionElt_mem_irrelevant :
     sectionElt L s ∈ (HomogeneousIdeal.irrelevant (grading L)).toIdeal :=
@@ -165,7 +164,7 @@ theorem exists_pow_smul_mem_range_transition (T : ℕᵒᵖ ⥤ GradedModuleCat.
   refine Stacks.DegreeOneUnitAway.exists_pow_smul_mem_range (𝓜 := (T.obj (op (n + 1))).grade)
     (𝓝 := (T.obj (op n)).grade) ch.cR_mem ch.bR_mem ch.cR_mul_bR _ (fun z hz => ?_) y
   obtain ⟨z', hz'⟩ := exists_map_eq_of_epi (T.map (homOfLE (Nat.le_succ n)).op) ch ⟨z, hz⟩
-  exact ⟨z', z'.property, hz'⟩
+  exact ⟨z', z'.2, hz'⟩
 
 /-- **The kernel of a transition up to a power of `g`.** -/
 theorem exists_pow_smul_mem_of_transition_eq_zero
@@ -181,7 +180,7 @@ theorem exists_pow_smul_mem_of_transition_eq_zero
     ch.cR_mul_bR (sectionElt_mem L s) (n + 1) _
     (T.map (homOfLE (Nat.le_succ n)).op).map_grade (fun z hz hz0 => ?_) hx
   obtain ⟨z', hz'⟩ := exists_eq_chartRatio_pow_smul_of_map_eq_zero L hL s T hT n ch ⟨z, hz⟩ hz0
-  exact ⟨z', z'.property, congrArg Subtype.val hz'⟩
+  exact ⟨z', z'.2, congrArg Subtype.val hz'⟩
 
 /-- **`(Tₙ / fⁿ⁺¹ Tₙ)` is a finite module model** (Stacks 0DXT) on the punctured cone, for an
 inverse system `(Tₙ)` of finite graded modules whose sheaves on `X` form a coherent adic system

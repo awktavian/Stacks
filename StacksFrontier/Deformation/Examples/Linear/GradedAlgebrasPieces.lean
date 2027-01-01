@@ -54,7 +54,7 @@ public theorem isBaseChange_of_graded
     [GradedAlgebra 𝒜] [GradedAlgebra ℬ]
     (f : A →ₗ[R] B)
     (ε : ∀ d, 𝒜 d →ₗ[R] (ℬ d).restrictScalars R)
-    (hε : ∀ d (a : 𝒜 d), (ε d a).val = f a.val)
+    (hε : ∀ d (a : 𝒜 d), (ε d a).1 = f a.1)
     (hbc : ∀ d, IsBaseChange S (ε d)) : IsBaseChange S f := by
   let eA := (DirectSum.decomposeAlgEquiv 𝒜).toLinearEquiv.symm
   let eB := (DirectSum.decomposeAlgEquiv ℬ).toLinearEquiv.symm
@@ -62,16 +62,16 @@ public theorem isBaseChange_of_graded
   apply DirectSum.linearMap_ext
   intro d
   ext a
-  change f ((DirectSum.decomposeAlgEquiv 𝒜).symm (DirectSum.of _ d a)) =
+  show f ((DirectSum.decomposeAlgEquiv 𝒜).symm (DirectSum.of _ d a)) =
     (DirectSum.decomposeAlgEquiv ℬ).symm (DirectSum.lmap ε (DirectSum.of _ d a))
   rw [DirectSum.lmap_of]
-  change f ((DirectSum.decomposeAlgEquiv 𝒜).symm (DirectSum.of _ d a)) =
+  show f ((DirectSum.decomposeAlgEquiv 𝒜).symm (DirectSum.of _ d a)) =
     (DirectSum.decomposeAlgEquiv ℬ).symm
-      (DirectSum.of (fun i => ↥(ℬ i)) d ⟨(ε d a).val, (ε d a).property⟩)
+      (DirectSum.of (fun i => ↥(ℬ i)) d ⟨(ε d a).1, (ε d a).2⟩)
   rw [DirectSum.decomposeAlgEquiv_symm_apply, DirectSum.decompose_symm_of,
     DirectSum.decomposeAlgEquiv_symm_apply]
-  change f a.val = (DirectSum.decompose ℬ).symm
-    (DirectSum.of (fun i => ↥(ℬ i)) d ⟨(ε d a).val, (ε d a).property⟩)
+  show f a.1 = (DirectSum.decompose ℬ).symm
+    (DirectSum.of (fun i => ↥(ℬ i)) d ⟨(ε d a).1, (ε d a).2⟩)
   rw [DirectSum.decompose_symm_of ℬ]
   exact (hε d a).symm
 
@@ -95,21 +95,21 @@ public def homPieceMap
   letI : IsScalarTower (↑X.base) (↑Y.base) Y.carrier :=
     IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   exact {
-    toFun := fun x => ⟨g.map x.val, g.map_mem d x.val x.property⟩
+    toFun := fun x => ⟨g.map x.1, g.map_mem d x.1 x.2⟩
     map_add' := by
       intro x y
       ext
-      exact map_add g.map x.val y.val
+      exact map_add g.map x.1 y.1
     map_smul' := by
       intro r x
       ext
       calc
-        g.map (r • x.val) = g.base.hom r • g.map x.val := g.map_smul r x.val
-        _ = algebraMap (↑X.base) Y.carrier r • g.map x.val := by
+        g.map (r • x.1) = g.base.hom r • g.map x.1 := g.map_smul r x.1
+        _ = algebraMap (↑X.base) Y.carrier r • g.map x.1 := by
           have hscalar : algebraMap (↑Y.base) Y.carrier (g.base.hom r) =
               algebraMap (↑X.base) Y.carrier r := rfl
           simpa only [Algebra.smul_def, Algebra.algebraMap_self_apply, RingHom.id_apply] using
-            congrArg (fun s : Y.carrier => s * g.map x.val) hscalar }
+            congrArg (fun s : Y.carrier => s * g.map x.1) hscalar }
 
 /-- Each graded piece of a base-change morphism of graded algebras exhibits the piece of the
 target as the extension of scalars of the piece of the source. -/
@@ -131,14 +131,15 @@ public theorem homPiece_isBaseChange
   let inc := (X.grading d).subtype.baseChange (↑Y.base)
   have hmem (t : TensorProduct (↑X.base) (↑Y.base) (X.grading d)) :
       e (inc t) ∈ Y.grading d := by
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp
     | add a b ha hb =>
         rw [map_add, map_add]
         exact (Y.grading d).add_mem ha hb
     | tmul a x =>
-        change e (a ⊗ₜ[↑X.base] (x : X.carrier)) ∈ Y.grading d
+        show e (a ⊗ₜ[↑X.base] (x : X.carrier)) ∈ Y.grading d
         rw [morphismPushoutEquiv_tmul]
-        exact (Y.grading d).smul_mem a (g.map_mem d x.val x.property)
+        exact (Y.grading d).smul_mem a (g.map_mem d x.1 x.2)
   let e' : TensorProduct (↑X.base) (↑Y.base) (X.grading d) →ₗ[↑Y.base]
       (Y.grading d).restrictScalars X.base := {
     toFun := fun t => ⟨e (inc t), hmem t⟩
@@ -146,7 +147,7 @@ public theorem homPiece_isBaseChange
     map_smul' := by
       intro a x
       apply Subtype.ext
-      change e (inc (a • x)) = a • e (inc x)
+      show e (inc (a • x)) = a • e (inc x)
       exact (congrArg e (inc.map_smul a x)).trans (e.toLinearMap.map_smul a (inc x)) }
   let pr : X.carrier →ₗ[↑X.base] X.grading d :=
     (DFinsupp.lapply d).comp (DirectSum.decomposeAlgEquiv X.grading).toLinearMap
@@ -160,14 +161,14 @@ public theorem homPiece_isBaseChange
   have hbij : Function.Bijective e' := by
     refine ⟨fun x y h ↦ hinc (e.injective
       (congrArg (fun z : (Y.grading d).restrictScalars X.base => (z : Y.carrier)) h)), fun y ↦ ?_⟩
-    obtain ⟨t, ht⟩ := pushout_symm_mem_baseChange g d y.val y.property
-    exact ⟨t, Subtype.ext ((congrArg e ht).trans (e.apply_symm_apply y.val))⟩
+    obtain ⟨t, ht⟩ := pushout_symm_mem_baseChange g d y.1 y.2
+    exact ⟨t, Subtype.ext ((congrArg e ht).trans (e.apply_symm_apply y.1))⟩
   apply IsBaseChange.of_equiv (LinearEquiv.ofBijective e' hbij)
   intro x
   apply Subtype.ext
-  change e (inc (1 ⊗ₜ[↑X.base] x)) = g.map x.val
+  show e (inc (1 ⊗ₜ[↑X.base] x)) = g.map x.1
   rw [LinearMap.baseChange_tmul]
-  change e (1 ⊗ₜ[↑X.base] (x : X.carrier)) = _
+  show e (1 ⊗ₜ[↑X.base] (x : X.carrier)) = _
   rw [morphismPushoutEquiv_tmul]
   simp
 

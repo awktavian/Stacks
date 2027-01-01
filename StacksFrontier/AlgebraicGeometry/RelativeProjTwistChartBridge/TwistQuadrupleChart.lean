@@ -131,7 +131,10 @@ theorem chartPieceIso_pullbackSection (k : ℕ) (a : A.sectionPieces U k)
         (((Scheme.Modules.pullbackPushforwardAdjunction (relativeProj A).toBase).unit.app
           (A.piece ((k : ℕ) : ℤ))).val.app (op U) a)) := by
     rw [h2]
-    simp
+    first
+      | exact eqRec_heq _ _
+      | exact cast_heq _ _
+      | simp
   have h4 := eq_map_of_heq (D.algebra.piece ((k : ℕ) : ℤ)) (D.chartData.chart_range U hU) _ _ h3
   refine (congrArg (fun z => (D.chartData.chartIso U hU ((k : ℕ) : ℤ)).hom.val.app (op ⊤) z)
     (h1.trans h4.symm)).trans ?_
@@ -582,7 +585,7 @@ def chartLiftProj : ((r ≫ (relativeProj A).toBase) ⁻¹ᵁ U).toScheme ⟶
     (((r ≫ (relativeProj A).toBase) ⁻¹ᵁ U).ι ≫ r) (by
       rintro _ ⟨x, rfl⟩
       have hx : r.base (((r ≫ (relativeProj A).toBase) ⁻¹ᵁ U).ι.base x) ∈
-          (relativeProj A).toBase ⁻¹ᵁ U := x.property
+          (relativeProj A).toBase ⁻¹ᵁ U := x.2
       rw [← D.chartData.chart_range U hU] at hx
       obtain ⟨z, -, hz⟩ := hx
       exact ⟨z, hz⟩)
@@ -680,10 +683,10 @@ theorem chartFamily_toFun
   have hxU := component_eq_resPiece_of_heq U.ι_image_top x y hx
   have hW : (⊤ : Opens ((r ≫ (relativeProj A).toBase) ⁻¹ᵁ U).toScheme.carrier) ≤
       ((r ≫ (relativeProj A).toBase) ⁻¹ᵁ U).ι ⁻¹ᵁ ((r ≫ (relativeProj A).toBase) ⁻¹ᵁ U) :=
-    fun z _ => z.property
+    fun z _ => z.2
   have h : (⊤ : Opens ((r ≫ (relativeProj A).toBase) ⁻¹ᵁ U).toScheme.carrier) ≤
       (((r ≫ (relativeProj A).toBase) ⁻¹ᵁ U).ι ≫ r) ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U) :=
-    fun z _ => z.property
+    fun z _ => z.2
   have h3 : (⊤ : (AlgebraicGeometry.Proj (A.grading U)).Opens) ≤
       (relativeProj A).chart U hU ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ U) := by
     let := D.chartData.chart_isOpenImmersion U hU

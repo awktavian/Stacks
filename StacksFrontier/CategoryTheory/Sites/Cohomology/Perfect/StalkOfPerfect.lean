@@ -55,10 +55,6 @@ modules have their sections in the universe of `O`, which is the universe of the
 * [Stacks Project, Tag 04H2](https://stacks.math.columbia.edu/tag/04H2)
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.overStalkFunctor_additive
-attribute [local instance] AlgebraicGeometry.RingedSite.overStalkFunctor_preservesFiniteColimits
-attribute [local instance] AlgebraicGeometry.RingedSite.overStalkFunctor_preservesFiniteLimits
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -80,8 +76,8 @@ abbrev sitePointUnitOne (U : C) :
 /-- The germ of the unit section `1` of the structure sheaf, viewed as a module over itself, at
 a chosen neighbourhood of `Φ`. -/
 def moduleStalkUnitGenerator : moduleStalk Φ O (SheafOfModules.unit (commRingSheafToRingSheaf O)) :=
-  moduleStalkGerm Φ O _ (IsCofiltered.nonempty (C := Φ.fiber.Elements)).some.obj
-    (IsCofiltered.nonempty (C := Φ.fiber.Elements)).some.val (sitePointUnitOne O _)
+  moduleStalkGerm Φ O _ (IsCofiltered.nonempty (C := Φ.fiber.Elements)).some.1
+    (IsCofiltered.nonempty (C := Φ.fiber.Elements)).some.2 (sitePointUnitOne O _)
 
 /-- The germ of the unit section `1` at any neighbourhood `(U, ξ)` of `Φ` equals
 `moduleStalkUnitGenerator Φ O`. -/
@@ -90,7 +86,7 @@ lemma moduleStalkGerm_unitOne (U : C) (ξ : Φ.fiber.obj U) :
         (sitePointUnitOne O U) =
       moduleStalkUnitGenerator Φ O := by
   obtain ⟨W, z, a, b, ha, hb⟩ := exists_common_nbhd (Φ := Φ) ξ
-    (IsCofiltered.nonempty (C := Φ.fiber.Elements)).some.val
+    (IsCofiltered.nonempty (C := Φ.fiber.Elements)).some.2
   rw [moduleStalkUnitGenerator, ← ha, ← hb, ← moduleStalkGerm_restrict, ← moduleStalkGerm_restrict]
   congr 1
   exact (PresheafOfModules.unit_map_one (R := (commRingSheafToRingSheaf O).obj) a.op).trans
@@ -202,6 +198,7 @@ end Stacks
 
 namespace AlgebraicGeometry.RingedSite
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
 variable {Z : RingedSite.{u, v, w}} [LocallySmall.{w} Z.C]
@@ -254,8 +251,8 @@ theorem isPerfect_derivedModuleFiber_of_isPerfect (E : RingedSite.DerivedModules
       (SheafOfModules.{w} (Stacks.commRingSheafToRingSheaf.{v, u, w} Z.O)) := hd
   obtain ⟨K, hK, ⟨eK⟩⟩ := hE
   obtain ⟨ι, V, hV, hmod⟩ := Z.exists_coversTop_isStrictlyPerfect_of_isPerfectComplex K hK
-  obtain ⟨e₀⟩ := IsCofiltered.nonempty (C := Φ.fiber.Elements)
-  obtain ⟨Y, f, ⟨i, ⟨g⟩⟩, y, -⟩ := Φ.jointly_surjective _ (hV e₀.obj) e₀.val
+  obtain ⟨⟨W, w₀⟩⟩ := IsCofiltered.nonempty (C := Φ.fiber.Elements)
+  obtain ⟨Y, f, ⟨i, ⟨g⟩⟩, y, -⟩ := Φ.jointly_surjective _ (hV W) w₀
   let x : Φ.fiber.obj (V i) := Φ.fiber.map g y
   obtain ⟨P, hP, q, hq⟩ := hmod i
   let ρ := overRingFiberIso Φ x

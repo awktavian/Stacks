@@ -56,9 +56,6 @@ to `U` and over the charts mapping to `V` (`AlgebraicGeometry.Space.edsSieve_mem
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -104,9 +101,8 @@ theorem fpGen_val_app_zero {M N : Modules.{u, u} B S hS X hX} (f : M ⟶ N)
 /-- An isomorphism carries back the transported global section. -/
 theorem hom_app_sectionsMap_inv {M N : Modules.{u, u} B S hS X hX} (e : M ≅ N)
     (s : N.val.sections) (T : SmallEtale B S hS X) :
-    e.hom.val.app (op T) ((PresheafOfModules.sectionsMap e.inv.val s).val
-        (op T)) = s.val (op T) := by
-  change (e.inv ≫ e.hom).val.app (op T) (s.val (op T)) = s.val (op T)
+    e.hom.val.app (op T) ((PresheafOfModules.sectionsMap e.inv.val s).1 (op T)) = s.1 (op T) := by
+  show (e.inv ≫ e.hom).val.app (op T) (s.1 (op T)) = s.1 (op T)
   rw [Iso.inv_hom_id]
   rfl
 
@@ -174,8 +170,8 @@ end Generic
 /-- Restriction of a section of an étale pullback along a chart morphism is restriction along the
 postcomposed chart morphism. -/
 theorem sectRestr_etaleModulePullback {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS X.obj X.property)
-    {T T' : SmallEtale B S hS Y.obj} (k : T' ⟶ T)
+    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
+    {T T' : SmallEtale B S hS Y.1} (k : T' ⟶ T)
     (x : ((etaleModulePullback.{u, u} B S hS f hf).obj M).val.obj (op T)) :
     sectRestr B S hS ((etaleModulePullback.{u, u} B S hS f hf).obj M) k x =
       sectRestr B S hS M ((smallEtalePostcomp B S hS f hf).map k) x := rfl
@@ -183,8 +179,8 @@ theorem sectRestr_etaleModulePullback {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ 
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- Restriction to the open subspace of the square. -/
 abbrev rU := etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -202,7 +198,7 @@ abbrev rSnd := etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq) (isEtale_ed
 
 /-- The comparison `(F|_U)|_P ≅ (F|_V)|_P` of the two iterated restrictions to the
 intersection. -/
-abbrev edsInterIso (F : Modules.{u, u} B S hS W.obj W.property) :
+abbrev edsInterIso (F : Modules.{u, u} B S hS W.1 W.2) :
     (rFst B S hS hsq).obj ((rU B S hS hsq).obj F) ≅ (rSnd B S hS hsq).obj ((rV B S hS hsq).obj F) :=
   (edsFactorIsoOpen B S hS hsq).app F ≪≫ ((edsFactorIsoEtale B S hS hsq).app F).symm
 
@@ -220,26 +216,26 @@ theorem sectionsMap_zeroSections {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 /-- The value of the zero global section. -/
 theorem zeroSections_apply {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {hY : IsAlgebraicSpace B S hS Y} (M : Modules.{u, u} B S hS Y hY) (T : SmallEtale B S hS Y) :
-    (zeroSections B S hS M).val (op T) = 0 := rfl
+    (zeroSections B S hS M).1 (op T) = 0 := rfl
 
 variable (hV : IsAffineSpace B S hS V) (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
-  (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
+  (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
 
 include hV hUqc hWqs in
 /-- The extension, glueing and finite presentation part common to both cases: a module of finite
 presentation `G_U` on `U` mapping to `F|_U`, and a global section `m` of `F|_V` whose restriction
 to the intersection lifts to a global section `g` of `G_U|_P`, give a module of finite
 presentation on `W` mapping to `F`, receiving `G_U` over `U`, through which `m` lifts. -/
-theorem exists_glued_of_edsOpen_sections (F : Modules.{u, u} B S hS W.obj W.property)
+theorem exists_glued_of_edsOpen_sections (F : Modules.{u, u} B S hS W.1 W.2)
     (hF : F.IsQuasicoherentOnSite)
-    (GU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property)
+    (GU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2)
     (hGU : GU.IsFinitePresentation) (ψU : GU ⟶ (rU B S hS hsq).obj F)
     (m : ((rV B S hS hsq).obj F).val.sections)
     (g : ((rFst B S hS hsq).obj GU).val.sections)
     (hg : PresheafOfModules.sectionsMap
       ((rFst B S hS hsq).map ψU ≫ (edsInterIso B S hS hsq F).hom).val g =
         restrictSections B S hS (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq) m) :
-    ∃ (G : Modules.{u, u} B S hS W.obj W.property) (_ : G.IsFinitePresentation) (ψ : G ⟶ F)
+    ∃ (G : Modules.{u, u} B S hS W.1 W.2) (_ : G.IsFinitePresentation) (ψ : G ⟶ F)
       (αU : GU ⟶ (rU B S hS hsq).obj G) (h : ((rV B S hS hsq).obj G).val.sections),
       αU ≫ (rU B S hS hsq).map ψ = ψU ∧
         PresheafOfModules.sectionsMap ((rV B S hS hsq).map ψ).val h = m := by
@@ -271,11 +267,11 @@ include hV hUqc hWqs in
 /-- **Extension from the open subspace.**  A module of finite presentation on the open subspace
 of the square mapping to `F|_U` is the restriction of a module of finite presentation on `W`
 mapping to `F`. -/
-theorem exists_extension_of_edsOpen (F : Modules.{u, u} B S hS W.obj W.property)
+theorem exists_extension_of_edsOpen (F : Modules.{u, u} B S hS W.1 W.2)
     (hF : F.IsQuasicoherentOnSite)
-    (GU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property)
+    (GU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2)
     (hGU : GU.IsFinitePresentation) (ψU : GU ⟶ (rU B S hS hsq).obj F) :
-    ∃ (G : Modules.{u, u} B S hS W.obj W.property) (_ : G.IsFinitePresentation) (ψ : G ⟶ F)
+    ∃ (G : Modules.{u, u} B S hS W.1 W.2) (_ : G.IsFinitePresentation) (ψ : G ⟶ F)
       (αU : GU ⟶ (rU B S hS hsq).obj G), αU ≫ (rU B S hS hsq).map ψ = ψU := by
   obtain ⟨G, hG, ψ, αU, -, hU, -⟩ := exists_glued_of_edsOpen_sections B S hS hZ hsq hV hUqc hWqs
     F hF GU hGU ψU (zeroSections B S hS ((rV B S hS hsq).obj F))
@@ -288,11 +284,11 @@ locally generated by modules of finite presentation, then every global section o
 image of a global section of `G|_V` for a module `G` of finite presentation on `W` mapping to
 `F`. -/
 theorem exists_lift_of_edsEtale_sections
-    (hgen : ∀ K : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property,
-      K.IsQuasicoherentOnSite → IsLocallyFpGenerated B S hS (edsOpen B S hS hsq).property K)
-    (F : Modules.{u, u} B S hS W.obj W.property) (hF : F.IsQuasicoherentOnSite)
+    (hgen : ∀ K : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2,
+      K.IsQuasicoherentOnSite → IsLocallyFpGenerated B S hS (edsOpen B S hS hsq).2 K)
+    (F : Modules.{u, u} B S hS W.1 W.2) (hF : F.IsQuasicoherentOnSite)
     (m : ((rV B S hS hsq).obj F).val.sections) :
-    ∃ (G : Modules.{u, u} B S hS W.obj W.property) (_ : G.IsFinitePresentation) (ψ : G ⟶ F)
+    ∃ (G : Modules.{u, u} B S hS W.1 W.2) (_ : G.IsFinitePresentation) (ψ : G ⟶ F)
       (h : ((rV B S hS hsq).obj G).val.sections),
       PresheafOfModules.sectionsMap ((rV B S hS hsq).map ψ).val h = m := by
   obtain ⟨C⟩ := nonempty_finiteAffineChartCover_edsInter B S hS hZ hsq hV hUqc hWqs
@@ -315,33 +311,33 @@ elementary distinguished square with `V` affine, `U` quasi-compact and `W` quasi
 every quasi-coherent module on `U` is locally generated by modules of finite presentation, then
 so is every quasi-coherent module on `W`. -/
 theorem isLocallyFpGenerated_of_isElementaryDistinguishedSquare
-    (hgen : ∀ K : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property,
-      K.IsQuasicoherentOnSite → IsLocallyFpGenerated B S hS (edsOpen B S hS hsq).property K)
-    (F : Modules.{u, u} B S hS W.obj W.property) (hF : F.IsQuasicoherentOnSite) :
-    IsLocallyFpGenerated B S hS W.property F := by
+    (hgen : ∀ K : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2,
+      K.IsQuasicoherentOnSite → IsLocallyFpGenerated B S hS (edsOpen B S hS hsq).2 K)
+    (F : Modules.{u, u} B S hS W.1 W.2) (hF : F.IsQuasicoherentOnSite) :
+    IsLocallyFpGenerated B S hS W.2 F := by
   intro T s
   refine GrothendieckTopology.transitive _ (edsSieve_mem B S hS hsq T) _ ?_
   intro T' g hg
   rw [fpImageSieve_pullback]
   -- reduce to a chart postcomposed from `U` or from `V`
-  suffices key : ∀ (T₀ : SmallEtale B S hS W.obj) (s₀ : F.val.obj (op T₀)),
-      ((∃ T₁ : SmallEtale B S hS (edsOpen B S hS hsq).obj,
+  suffices key : ∀ (T₀ : SmallEtale B S hS W.1) (s₀ : F.val.obj (op T₀)),
+      ((∃ T₁ : SmallEtale B S hS (edsOpen B S hS hsq).1,
           Nonempty ((smallEtalePostcomp B S hS (edsOpenHom B S hS hsq)
             (isEtale_edsOpenHom B S hS hsq)).obj T₁ ≅ T₀)) ∨
-        (∃ T₁ : SmallEtale B S hS (edsEtale B S hS hsq).obj,
+        (∃ T₁ : SmallEtale B S hS (edsEtale B S hS hsq).1,
           Nonempty ((smallEtalePostcomp B S hS (edsEtaleHom B S hS hsq)
             (isEtale_edsEtaleHom B S hS hsq)).obj T₁ ≅ T₀))) →
-      fpImageSieve B S hS W.property F s₀ ∈ SmallEtale.topology B S hS W.obj T₀ by
+      fpImageSieve B S hS W.2 F s₀ ∈ SmallEtale.topology B S hS W.1 T₀ by
     apply key
     rcases hg with ⟨T₁, ⟨a⟩⟩ | ⟨T₁, ⟨a⟩⟩
     · exact Or.inl (exists_smallEtalePostcomp_iso B S hS _ _ a)
     · exact Or.inr (exists_smallEtalePostcomp_iso B S hS _ _ a)
   intro T₀ s₀ hT₀
   -- transport along an isomorphism of charts
-  have htransport : ∀ {T₂ : SmallEtale B S hS W.obj} (e : T₂ ≅ T₀),
-      fpImageSieve B S hS W.property F (sectRestr B S hS F e.hom s₀) ∈
-          SmallEtale.topology B S hS W.obj T₂ →
-        fpImageSieve B S hS W.property F s₀ ∈ SmallEtale.topology B S hS W.obj T₀ := by
+  have htransport : ∀ {T₂ : SmallEtale B S hS W.1} (e : T₂ ≅ T₀),
+      fpImageSieve B S hS W.2 F (sectRestr B S hS F e.hom s₀) ∈
+          SmallEtale.topology B S hS W.1 T₂ →
+        fpImageSieve B S hS W.2 F s₀ ∈ SmallEtale.topology B S hS W.1 T₀ := by
     intro T₂ e he
     have := GrothendieckTopology.pullback_stable _ e.inv he
     rwa [fpImageSieve_pullback, sectRestr_comp, e.inv_hom_id, sectRestr_id] at this
@@ -353,7 +349,7 @@ theorem isLocallyFpGenerated_of_isElementaryDistinguishedSquare
     refine GrothendieckTopology.superset_covering _ ?_
       (functorPushforward_smallEtalePostcomp_mem B S hS _ _ hR)
     rintro Y _ ⟨Z, k, l, ⟨GU, hGU, ψU, t, ht⟩, rfl⟩
-    refine (fpImageSieve B S hS W.property F s₂).downward_closed ?_ l
+    refine (fpImageSieve B S hS W.2 F s₂).downward_closed ?_ l
     obtain ⟨G, hG, ψ, αU, rfl⟩ :=
       exists_extension_of_edsOpen B S hS hZ hsq hV hUqc hWqs F hF GU hGU ψU
     exact ⟨G, hG, ψ, αU.val.app (op Z) t, ht⟩
@@ -364,7 +360,7 @@ theorem isLocallyFpGenerated_of_isElementaryDistinguishedSquare
     refine GrothendieckTopology.superset_covering _ ?_
       (functorPushforward_smallEtalePostcomp_mem B S hS _ _ hR)
     rintro Y _ ⟨Z, k, l, ⟨n, m, a, hs⟩, rfl⟩
-    refine (fpImageSieve B S hS W.property F s₂).downward_closed ?_ l
+    refine (fpImageSieve B S hS W.2 F s₂).downward_closed ?_ l
     refine mem_fpImageSieve_of_inFpImage B S hS F s₂ _ ?_
     have hs' : sectRestr B S hS F ((smallEtalePostcomp B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).map k) s₂ = _ :=
@@ -372,10 +368,10 @@ theorem isLocallyFpGenerated_of_isElementaryDistinguishedSquare
     rw [hs']
     have hfp : ∀ m' : ((rV B S hS hsq).obj F).val.sections, InFpImage B S hS F
         ((smallEtalePostcomp B S hS (edsEtaleHom B S hS hsq)
-          (isEtale_edsEtaleHom B S hS hsq)).obj Z) (m'.val (op Z)) := fun m' => by
+          (isEtale_edsEtaleHom B S hS hsq)).obj Z) (m'.1 (op Z)) := fun m' => by
       obtain ⟨G, hG, ψ, h, hh⟩ :=
         exists_lift_of_edsEtale_sections B S hS hZ hsq hV hUqc hWqs hgen F hF m'
-      exact ⟨G, hG, ψ, h.val (op Z), congrArg (fun x => x.val (op Z)) hh⟩
+      exact ⟨G, hG, ψ, h.1 (op Z), congrArg (fun x => x.1 (op Z)) hh⟩
     exact inFpImage_sum B S hS F _ _ (hfp (zeroSections B S hS _))
       fun i => inFpImage_smul B S hS F _ _ (hfp (m i))
 

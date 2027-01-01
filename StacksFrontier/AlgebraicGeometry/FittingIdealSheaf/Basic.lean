@@ -64,33 +64,32 @@ namespace Stacks.AlgebraicGeometry.FittingIdealSheaf
 variable {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
 
 /-- `Γ(F, U)` is a finite `Γ(X, U)`-module on every affine open `U`. -/
-theorem finite_affine (U : X.affineOpens) : Module.Finite Γ(X, U.val) Γ(F, U.val) :=
-  finite_sections F U.property
+theorem finite_affine (U : X.affineOpens) : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
+  finite_sections F U.2
 
 /-- The `k`-th Fitting ideal of the sections on an affine open. -/
-noncomputable def ideal (k : ℤ) (U : X.affineOpens) : Ideal Γ(X, U.val) :=
+noncomputable def ideal (k : ℤ) (U : X.affineOpens) : Ideal Γ(X, U.1) :=
   letI := finite_affine F U
-  fittingIdeal (R := Γ(X, U.val)) (M := Γ(F, U.val)) k
+  fittingIdeal (R := Γ(X, U.1)) (M := Γ(F, U.1)) k
 
 /-- The Fitting ideals of the sections are compatible with restriction to a basic open: the
 image of `ideal F k U` in `Γ(X, X.basicOpen f)` is `ideal F k (X.affineBasicOpen f)`. -/
-theorem ideal_basicOpen (k : ℤ) (U : X.affineOpens) (f : Γ(X, U.val)) :
+theorem ideal_basicOpen (k : ℤ) (U : X.affineOpens) (f : Γ(X, U.1)) :
     (ideal F k U).map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom =
       ideal F k (X.affineBasicOpen f) := by
   have hU := finite_affine F U
   have hf : Module.Finite Γ(X, X.basicOpen f) Γ(F, X.basicOpen f) :=
-    finite_sections F (U.property.basicOpen f)
-  change (fittingIdeal (R := Γ(X, U.val)) (M := Γ(F, U.val)) k).map
+    finite_sections F (U.2.basicOpen f)
+  show (fittingIdeal (R := Γ(X, U.1)) (M := Γ(F, U.1)) k).map
       (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom =
     fittingIdeal (R := Γ(X, X.basicOpen f)) (M := Γ(F, X.basicOpen f)) k
   rcases lt_or_ge k 0 with hk | hk
   · rw [fittingIdeal_eq_bot_of_lt_zero hk, fittingIdeal_eq_bot_of_lt_zero hk, Ideal.map_bot]
   · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hk
-    have hbc := (fittingIdeal_basic_properties.{u, u, u, u} (R := Γ(X, U.val))
-        (M := Γ(F, U.val))).2.2.1
+    have hbc := (fittingIdeal_basic_properties.{u, u, u, u} (R := Γ(X, U.1)) (M := Γ(F, U.1))).2.2.1
       Γ(X, X.basicOpen f) n
     have heq := fittingIdeal_eq_of_linearEquiv
-      (baseChangeEquiv F (U.property.basicOpen f) U.property (X.basicOpen_le f)) n
+      (baseChangeEquiv F (U.2.basicOpen f) U.2 (X.basicOpen_le f)) n
     rw [← heq, hbc]
     rfl
 
@@ -113,11 +112,11 @@ noncomputable def sheaf (k : ℤ) : X.IdealSheafData where
 
 /-- The family of ideals on affine opens given by the Fitting ideal of the sections where those
 are a finite module, and `⊥` elsewhere. -/
-noncomputable def cardFamily (G : X.Modules) (k : ℤ) (U : X.affineOpens) : Ideal Γ(X, U.val) := by
+noncomputable def cardFamily (G : X.Modules) (k : ℤ) (U : X.affineOpens) : Ideal Γ(X, U.1) := by
   classical
-  exact if h : Module.Finite Γ(X, U.val) Γ(G, U.val) then
+  exact if h : Module.Finite Γ(X, U.1) Γ(G, U.1) then
       letI := h
-      fittingIdeal (M := Γ(G, U.val)) k
+      fittingIdeal (M := Γ(G, U.1)) k
     else ⊥
 
 /-- The `k`-th Fitting ideal sheaf of an arbitrary module sheaf `G`: the largest ideal sheaf
@@ -142,8 +141,8 @@ theorem cardFittingIdeal_eq (k : ℤ) : cardFittingIdeal F k = sheaf F k := by
 module-theoretic Fitting ideal of its sections. -/
 @[sga "7 VI 5.5" "special case"]
 theorem cardFittingIdeal_ideal (k : ℤ) (U : X.affineOpens)
-    [Module.Finite Γ(X, U.val) Γ(F, U.val)] :
-    (cardFittingIdeal F k).ideal U = fittingIdeal (M := Γ(F, U.val)) k := by
+    [Module.Finite Γ(X, U.1) Γ(F, U.1)] :
+    (cardFittingIdeal F k).ideal U = fittingIdeal (M := Γ(F, U.1)) k := by
   rw [cardFittingIdeal_eq, sheaf_ideal]
   rfl
 

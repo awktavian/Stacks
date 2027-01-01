@@ -63,7 +63,7 @@ private def degreeZeroDerivationSubmodule {k : Type w} {P : Type (max w m)}
   add_mem' := (degreeZeroDerivations grading).add_mem
   smul_mem' := by
     intro r D hD d x hx
-    rw [smul_apply]
+    rw [Derivation.smul_apply]
     exact (grading d).smul_mem r (hD d x hx)
 
 /-- The degree-preserving derivations as an `AddSubgroup` and as a `Submodule` have the same
@@ -71,8 +71,8 @@ elements. -/
 private def degreeZeroDerivationsAddEquivSubmodule {k : Type w} {P : Type (max w m)}
     [Field k] [CommRing P] [Algebra k P] (grading : ℕ → Submodule k P) :
     degreeZeroDerivations grading ≃+ degreeZeroDerivationSubmodule grading where
-  toFun D := ⟨D.val, D.property⟩
-  invFun D := ⟨D.val, D.property⟩
+  toFun D := ⟨D.1, D.2⟩
+  invFun D := ⟨D.1, D.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -93,11 +93,11 @@ private theorem degreeZeroDerivations_finiteDimensional
   obtain ⟨n, v, d, v_mem, hgen⟩ :=
     GradedAlgebra.exists_fin_homogeneous_adjoin_eq_top grading
   let E : degreeZeroDerivationSubmodule grading →ₗ[k] ((i : Fin n) → grading (d i)) :=
-    { toFun D i := ⟨D.val (v i), D.property (d i) (v i) (v_mem i)⟩
+    { toFun D i := ⟨D.1 (v i), D.2 (d i) (v i) (v_mem i)⟩
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
   have Einj : Function.Injective E := fun D D' h =>
-    Subtype.ext <| Derivation.ext_of_adjoin_eq_top (D1 := D.val) (D2 := D'.val) (Set.range v)
+    Subtype.ext <| Derivation.ext_of_adjoin_eq_top (D1 := D.1) (D2 := D'.1) (Set.range v)
       hgen <| by
         rintro _ ⟨i, rfl⟩
         exact congrArg Subtype.val (congrFun h i)
@@ -127,7 +127,7 @@ public theorem gradedAlgebra_infinitesimalAutomorphisms_finiteDimensional
       (g : residueFieldObject.{u, w, w} Λ k ⟶ Aε)
       (e : Aε ⟶ residueFieldObject.{u, w, w} Λ k)
       (hpair : IsCanonicalDualNumberPair g e)
-      (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i),
+      (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i),
       let G := infinitesimalAutomorphismGroup hp g e hpair i hi
       ∃ hA : AddCommGroup G,
         letI := hA
@@ -156,102 +156,6 @@ public theorem gradedAlgebra_infinitesimalAutomorphisms_finiteDimensional
     degreeZeroDerivations_finiteDimensional (k := k) (P := P) grading
   exact ⟨hA, hM, fun _ _ => rfl,
     FiniteDimensional.of_injective (E.linearEquiv k).toLinearMap E.injective⟩
-
-/-- **Stacks 0DVZ, the infinitesimal automorphisms.** Let `P` be a graded algebra of finite type
-over the field `k`, finite-dimensional in each degree. Then `Inf(Def_P)` is a finite-dimensional
-`k`-vector space: at every lift `i : x₀ ⟶ xε` of the special fibre along a canonical dual-number
-pair `k → Aε → k`, the infinitesimal automorphism group carries a `k`-vector-space structure
-
-* whose addition is composition of infinitesimal automorphisms, and
-* in which a scalar `c` acts by pushforward along `ε ↦ cε`: for every endomorphism `s` of `Aε`
-  which is `ε ↦ cε` in a dual-number coordinate of `Aε` compatible with its residue field, and
-  every arrow `j : xε ⟶ xε` over `s` fixing `i`, `c • a` is the pushforward of `a` along `j`,
-
-which is the natural structure of Stacks 06JV / 06JX, and this vector space is finite
-dimensional. -/
-@[stacks 0DVZ "graded_inf_finite: for P of finite type over k, Inf(Def_P) with its natural \
-vector space structure (addition is composition; c acts by pushforward along eps -> c eps) is \
-finite dimensional over k, at every lift x0 -> x_eps along a canonical dual-number pair"]
-public theorem exists_module_finiteDimensional_infinitesimalAutomorphismGroup
-    {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
-    (P : Type (max w m)) [CommRing P] [Algebra k P]
-    (grading : ℕ → Submodule k P) [GradedAlgebra grading]
-    [∀ d, Module.Finite k (grading d)] [Algebra.FiniteType k P]
-    {Aε : ArtinianLocalAlgCat.{u, w, w} Λ k}
-    {x₀ : (objectsOverFunctor
-      (ProjectiveGradedAlgebra.projection.{u, w, w, max w m} (Λ := Λ) (k := k))
-      (specialFiber (Λ := Λ) P grading)).Fiber (residueFieldObject.{u, w, w} Λ k)}
-    {xε : (objectsOverFunctor
-      (ProjectiveGradedAlgebra.projection.{u, w, w, max w m} (Λ := Λ) (k := k))
-      (specialFiber (Λ := Λ) P grading)).Fiber Aε}
-    (g : residueFieldObject.{u, w, w} Λ k ⟶ Aε)
-    (e : Aε ⟶ residueFieldObject.{u, w, w} Λ k)
-    (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val)
-    (hi : (objectsOverFunctor
-      (ProjectiveGradedAlgebra.projection.{u, w, w, max w m} (Λ := Λ) (k := k))
-      (specialFiber (Λ := Λ) P grading)).IsHomLift g i) :
-    ∃ hA : AddCommGroup (infinitesimalAutomorphismGroup
-        (isDeformationCategory_deformationCategory (Λ := Λ) P grading).predeformation
-        g e hpair i hi),
-      letI := hA
-      ∃ hM : Module k (infinitesimalAutomorphismGroup
-          (isDeformationCategory_deformationCategory (Λ := Λ) P grading).predeformation
-          g e hpair i hi),
-        letI := hM
-        (∀ a b : infinitesimalAutomorphismGroup
-          (isDeformationCategory_deformationCategory (Λ := Λ) P grading).predeformation
-          g e hpair i hi, a + b = a * b) ∧
-        (∀ (c : k) (s : Aε ⟶ Aε),
-          (∃ φ : Aε ≃ₐ[Λ] DualNumber k,
-            (∀ t : Aε, (φ t).1 = Aε.residueEquiv (IsLocalRing.residue Aε t)) ∧
-            (∀ t : k, φ (s.hom (φ.symm (TrivSqZeroExt.inl t))) = TrivSqZeroExt.inl t) ∧
-            φ (s.hom (φ.symm DualNumber.eps)) = c • DualNumber.eps) →
-          ∀ (j : xε.val ⟶ xε.val) (hj : (objectsOverFunctor
-              (ProjectiveGradedAlgebra.projection.{u, w, w, max w m} (Λ := Λ) (k := k))
-              (specialFiber (Λ := Λ) P grading)).IsHomLift s j),
-            i ≫ j = i →
-            ∀ a : infinitesimalAutomorphismGroup
-                (isDeformationCategory_deformationCategory (Λ := Λ) P grading).predeformation
-                g e hpair i hi,
-              ∃ b : infinitesimalAutomorphismGroup
-                  (isDeformationCategory_deformationCategory (Λ := Λ) P grading).predeformation
-                  g e hpair i hi,
-                b.val = pushforwardAutomorphismHom
-                  (isDeformationCategory_deformationCategory (Λ := Λ) P
-                    grading).predeformation.cofibered s j hj a.val ∧ c • a = b) ∧
-        FiniteDimensional k (infinitesimalAutomorphismGroup
-          (isDeformationCategory_deformationCategory (Λ := Λ) P grading).predeformation
-          g e hpair i hi) := by
-  obtain ⟨Φ, hΦ⟩ := exists_infinitesimalAutomorphismGroupMulEquiv_pushforward_eq_smul
-    (Λ := Λ) P grading g e hpair i hi
-  let H := degreeZeroDerivations grading
-  let : Module k H := (degreeZeroDerivationsAddEquivSubmodule (k := k) (P := P) grading).module k
-  have : FiniteDimensional k H :=
-    degreeZeroDerivations_finiteDimensional (k := k) (P := P) grading
-  let eD : infinitesimalAutomorphismGroup
-      (isDeformationCategory_deformationCategory (Λ := Λ) P grading).predeformation
-      g e hpair i hi ≃ H :=
-    Φ.toEquiv.trans Multiplicative.toAdd
-  let hA : AddCommGroup (infinitesimalAutomorphismGroup
-      (isDeformationCategory_deformationCategory (Λ := Λ) P grading).predeformation
-      g e hpair i hi) := eD.addCommGroup
-  let hM : Module k (infinitesimalAutomorphismGroup
-      (isDeformationCategory_deformationCategory (Λ := Λ) P grading).predeformation
-      g e hpair i hi) := eD.addEquiv.module k
-  refine ⟨hA, hM, fun a b => ?_, fun c s hs j hj hij a => ?_, ?_⟩
-  · have h : eD (a * b) = eD a + eD b := by
-      change Multiplicative.toAdd (Φ (a * b)) =
-        Multiplicative.toAdd (Φ a) + Multiplicative.toAdd (Φ b)
-      rw [map_mul]
-      rfl
-    rw [Equiv.add_def, ← h, Equiv.symm_apply_apply]
-  · obtain ⟨b, hb, hΦb⟩ := hΦ c s hs j hj hij a
-    refine ⟨b, hb, ?_⟩
-    change eD.symm (c • eD a) = b
-    rw [Equiv.symm_apply_eq]
-    exact Subtype.ext hΦb.symm
-  · exact Module.Finite.equiv (eD.addEquiv.linearEquiv k).symm
 
 end ProjectiveGradedAlgebra
 

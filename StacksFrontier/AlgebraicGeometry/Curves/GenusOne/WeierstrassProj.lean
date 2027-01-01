@@ -70,7 +70,7 @@ theorem le_ker_weierstrass : (cubicIdealOf C).toIdeal ≤ RingHom.ker φ := by
 
 /-- **The ring map `k[x, y, z]/(F) → A` induced by `φ`.** -/
 def weierstrassRingHom : coordRingOf C →+* A :=
-  Ideal.Quotient.lift _ φ.toRingHom (le_ker_weierstrass C φ hker)
+  Ideal.Quotient.lift _ φ.toRingHom fun a ha => le_ker_weierstrass C φ hker ha
 
 /-- **The map `weierstrassRingHom` sends the class of a polynomial `a` to `φ a`.** -/
 @[simp] theorem weierstrassRingHom_mk (a : MvPolynomial (Fin 3) k) :
@@ -114,7 +114,7 @@ def weierstrassGradedInv (hk : ∀ c : k, algebraMap k A c ∈ ℬ 0)
     change (RingEquiv.ofBijective _ (bijective_weierstrassRingHom C φ hker hsurj)).symm
       ((RingEquiv.ofBijective _ (bijective_weierstrassRingHom C φ hker hsurj)) a) ∈ _
     rw [RingEquiv.symm_apply_apply]
-    exact a.property
+    exact a.2
 
 /-- **The induced morphism `Proj A ⟶ Proj (k[x, y, z]/(F))` is an isomorphism.** -/
 theorem isIso_map_weierstrassGradedHom (hk : ∀ c : k, algebraMap k A c ∈ ℬ 0)

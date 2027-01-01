@@ -97,11 +97,31 @@ namespace AlgebraicGeometry
 
 /-! ### The purity step -/
 
+/-- An open subset contains every generalization of any of its points. -/
+private theorem mem_of_specializes_mem_opens {X : Scheme.{u}} (U : X.Opens) {ζ x : X}
+    (h : ζ ⤳ x) (hx : x ∈ U) : ζ ∈ (U : Set X) := by
+  by_contra hζ
+  have hsub : closure ({ζ} : Set X) ⊆ (U : Set X)ᶜ :=
+    closure_minimal (Set.singleton_subset_iff.mpr hζ) U.isOpen.isClosed_compl
+  exact hsub (specializes_iff_mem_closure.mp h) hx
+
 /-- Evaluating a composite of morphisms of schemes at a point. -/
 private theorem apply_eq_of_comp_eq {X Y Z : Scheme.{u}} {a : X ⟶ Y} {b : Y ⟶ Z} {e : X ⟶ Z}
     (h : a ≫ b = e) (x : X) : b (a x) = e x := by
   rw [← h]
   rfl
+
+/-- A cartesian square whose base leg is composed with a monomorphism is again cartesian. -/
+private theorem isPullback_comp_mono' {C : Type*} [Category C]
+    {P X Y S T : C} {a : P ⟶ X} {b : P ⟶ Y} {q : X ⟶ S} {r : Y ⟶ S}
+    (hpb : IsPullback a b q r) (i : S ⟶ T) [Mono i] :
+    IsPullback a b (q ≫ i) (r ≫ i) := by
+  refine IsPullback.mk' (by simpa only [Category.assoc] using congrArg (· ≫ i) hpb.w)
+    (fun {_ _ _} h₁ h₂ => hpb.hom_ext h₁ h₂) ?_
+  intro W c d hcd
+  refine hpb.exists_lift c d ?_
+  refine (cancel_mono i).mp ?_
+  simpa only [Category.assoc] using hcd
 
 /-- A base change of an open of `X` is the pullback of that open along the projection from the
 base change of `X`, when the base legs are related by a monomorphism. -/
@@ -113,7 +133,7 @@ private theorem isPullback_pullback_lift' {Y X' X S' S T : Scheme.{u}} {a : Y �
   refine IsPullback.of_bot (t := IsPullback.of_hasPullback f (q ≫ c)) ?_
     (pullback.lift_fst _ _ _).symm
   rw [pullback.lift_snd, ← hc]
-  exact IsPullback.of_isLimit (PullbackCone.isLimitOfCompMono _ _ c _ hpb.isLimit)
+  exact isPullback_comp_mono' hpb c
 
 /-- **The purity step in the proof of Stacks Tag 05ME.** Let `f : X ⟶ S` be of finite type, let
 `F` be a finite type quasi-coherent `𝒪_X`-module, let `x ∈ X` lie over `s ∈ S`, and let
@@ -227,7 +247,7 @@ theorem isPureAlong_pullback_ι_of_isPureAlong_chart
     exact hξ₁
   -- the lifted point lies over `t'`
   have hσξ' : (m ≫ pullback.snd f D.g) ξ' = D.t' := by
-    change pullback.snd f D.g (m ξ') = D.t'
+    show pullback.snd f D.g (m ξ') = D.t'
     rw [hξ'm, apply_eq_of_comp_eq hjsnd]
     exact D.xi_liesOver
   -- purity of the chart's module: the closure of the lifted point meets the fibre
@@ -247,7 +267,7 @@ theorem isPureAlong_pullback_ι_of_isPureAlong_chart
   have hmeetne : closure ({ξ'} : Set ZZ) ∩
       Set.range ((m ≫ pullback.snd f D.g).fiberι D.t) ≠ ∅ := fun h =>
     hnotimp ⟨hξ'M, h⟩
-  obtain ⟨w, hwcl, hwr⟩ := Set.ne_empty_iff_nonempty.mp hmeetne
+  obtain ⟨w, hwcl, hwr⟩ := Set.nonempty_iff_ne_empty.mpr hmeetne
   obtain ⟨w₁, hw₁⟩ := hwr
   -- Tag 05L3 upgrades it to an associated point of the fibre
   have : M.IsQuasicoherent := by
@@ -311,7 +331,7 @@ theorem isPureAlong_pullback_ι_of_isPureAlong_chart
       Set.range g.base := by
     exact ⟨π ((m ≫ pullback.snd f D.g).fiberι D.t w₀), apply_eq_of_comp_eq hZZ.w _⟩
   have hζU₀ : pullback.fst f D.g (m ((m ≫ pullback.snd f D.g).fiberι D.t w₀)) ∈ (U₀ : Set X) :=
-    (hAss _ hζ hfζ hζg).mem_open U₀.isOpen hxU₀
+    mem_of_specializes_mem_opens U₀ (hAss _ hζ hfζ hζg) hxU₀
   -- so the meeting point comes from a point of `D.X_T`
   obtain ⟨u₀, hu₀⟩ : ∃ u₀ : U₀.toScheme,
       U₀.ι u₀ = pullback.fst f D.g (m ((m ≫ pullback.snd f D.g).fiberι D.t w₀)) := by
@@ -369,7 +389,7 @@ private theorem exists_opens_mem_avoiding_finite {Z : Type u} [TopologicalSpace 
     let V : TopologicalSpace.Opens Z :=
       ⟨{z | z ∉ closure ({a} : Set Z)}, isOpen_compl_iff.mpr isClosed_closure⟩
     have hxV : x ∈ V := by
-      change x ∉ closure ({a} : Set Z)
+      show x ∉ closure ({a} : Set Z)
       intro hxcl
       exact hbadt a (by simp) (specializes_iff_mem_closure.mpr hxcl)
     refine ⟨U ⊓ V, ⟨hxU, hxV⟩, ?_⟩
@@ -377,7 +397,7 @@ private theorem exists_opens_mem_avoiding_finite {Z : Type u} [TopologicalSpace 
     simp only [Set.mem_insert_iff] at hy
     rcases hy with hya | hy
     · subst y
-      change ¬ (a ∈ U ∧ a ∈ V)
+      show ¬ (a ∈ U ∧ a ∈ V)
       intro hmem
       exact hmem.2 (subset_closure (Set.mem_singleton a))
     · exact fun hmem => havoid y hy hmem.1
@@ -547,14 +567,14 @@ private theorem projective_sections_image_of_isOpenImmersion {Y X S : Scheme.{u}
     { (e₁.symm ≪≫ e₂).addCommGroupIsoToAddEquiv with
       map_smul' := by
         intro r m
-        change (E.hom.app ⊤) (e₁.inv ((q.appLE ⊤ (i ''ᵁ ⊤) (by simp)).hom r • m)) =
+        show (E.hom.app ⊤) (e₁.inv ((q.appLE ⊤ (i ''ᵁ ⊤) (by simp)).hom r • m)) =
           (i ≫ q).appTop.hom r • (E.hom.app ⊤) (e₁.inv m)
         rw [Scheme.Modules.smul_restrictAppIso_inv_apply, Scheme.Modules.Hom.app_smul]
         congr 1
         have hc := Scheme.Hom.appLE_comp_appLE i q ⊤ (i ''ᵁ ⊤) ⊤
           (by simp) (i.preimage_image_eq ⊤).ge
         rw [Scheme.Hom.appIso_hom']
-        change ((q.appLE ⊤ (i ''ᵁ ⊤) (by simp)) ≫
+        show ((q.appLE ⊤ (i ''ᵁ ⊤) (by simp)) ≫
           i.appLE (i ''ᵁ ⊤) ⊤ (i.preimage_image_eq ⊤).ge).hom r = _
         rw [hc]
         exact congrArg (fun α : Γ(S, ⊤) ⟶ Γ(Y, ⊤) => α.hom r)
@@ -622,7 +642,7 @@ private theorem exists_affineOpen_projective_sections_of_isPureAlong {U B : Sche
   have hpure3 : IsPureRelative q2 G3 := fun r =>
     isPureAlong_baseChange_of_isOpenImmersion P0
       ({ S := V.toScheme, X := (pullback q V.ι : Scheme.{u}), f := q2, F := G3, s := r } :
-        PrePureSituation.{u}) V.ι a2 (IsPullback.of_hasPullback q V.ι) (Iso.refl _) (hVL r.property)
+        PrePureSituation.{u}) V.ι a2 (IsPullback.of_hasPullback q V.ι) (Iso.refl _) (hVL r.2)
   exact projective_sections_of_isPureRelative q2 G3 inferInstance hflat3 hpure3
 
 /-! ### Tag 05ME over an affine base -/
@@ -810,12 +830,12 @@ private theorem exists_openImmersion_projective_sections_of_affine {X1 S1 : Sche
     (⟨xLift, hxU1⟩ : U1.toScheme) (⟨A.point, htV⟩ : V.toScheme) hxLiftSnd
   refine ⟨N, hN, inferInstance, (pullback f2 V.ι : Scheme.{u}), inferInstance, κ,
     inferInstance, w, ?_, ?_, ?_⟩
-  · change (κ ≫ pullback.fst f1 N.toBase) w = x1
+  · show (κ ≫ pullback.fst f1 N.toBase) w = x1
     rw [hκfst]
-    change fst1 (U1.ι (a2 w)) = x1
+    show fst1 (U1.ι (a2 w)) = x1
     rw [hwa]
     exact hxLiftFst
-  · change (κ ≫ pullback.snd f1 N.toBase) w = N.point
+  · show (κ ≫ pullback.snd f1 N.toBase) w = N.point
     rw [hκsnd]
     exact hwq
   · rw [hκsnd]
@@ -887,7 +907,7 @@ theorem exists_affineOpen_projective_sections_of_chart
     intro y
     refine (isFlatOverAt_comp_iff_of_etale f0 Sopen.ι G0 y).mp ?_
     rw [hf0ι]
-    exact (isFlatOverAt_pullback_ι_iff f Xopen F y).mpr (hflatOn (Xopen.ι y) (hXsub y.property).1)
+    exact (isFlatOverAt_pullback_ι_iff f Xopen F y).mpr (hflatOn (Xopen.ι y) (hXsub y.2).1)
   -- Tag 05AF: the associated points of the fibre are finitely many, so `X` can be shrunk again
   -- so that all of them generalize `x`.
   let Gs := (Scheme.Modules.pullback (f0.fiberι s0)).obj G0
@@ -904,8 +924,8 @@ theorem exists_affineOpen_projective_sections_of_chart
   obtain ⟨Otop, hxO, hOavoid⟩ :=
     exists_opens_mem_avoiding_finite x0
       (f0.fiberι s0 '' {z | z ∈ Stacks.Divisors.associatedPoints Gs ∧ ¬ f0.fiberι s0 z ⤳ x0})
-      ((hAssFin.sep _).image _) (by rintro y ⟨z, hz, rfl⟩; exact hz.2)
-  let O : Xopen.toScheme.Opens := ⟨Otop, Otop.isOpen⟩
+      ((hAssFin.subset fun z hz => hz.1).image _) (by rintro y ⟨z, hz, rfl⟩; exact hz.2)
+  let O : Xopen.toScheme.Opens := ⟨Otop, Otop.2⟩
   obtain ⟨X1, hX1aff, hxX1, hX1sub⟩ :=
     exists_isAffineOpen_mem_and_subset (U := O) (x := x0) hxO
   let i : X1.toScheme ⟶ Xopen.toScheme := X1.ι
@@ -940,7 +960,7 @@ theorem exists_affineOpen_projective_sections_of_chart
       apply_eq_of_comp_eq (fiberMapOfSource_fiberι i f0 s0) z
     have hInO : f0.fiberι s0 (fiberMapOfSource i f0 s0 z) ∈ O := by
       rw [hmPoint]
-      exact hX1sub (f1.fiberι s0 z).property
+      exact hX1sub (f1.fiberι s0 z).2
     have hspec0 : f0.fiberι s0 (fiberMapOfSource i f0 s0 z) ⤳ x0 := by
       by_contra hns
       exact hOavoid _ ⟨fiberMapOfSource i f0 s0 z, ⟨hm, hns⟩, rfl⟩ hInO
@@ -961,9 +981,9 @@ theorem exists_affineOpen_projective_sections_of_chart
     rw [Category.assoc, hf0ι]
     simp only [Category.assoc]
   have hn : (N0.toBase ≫ Sopen.ι) N0.point = f x := by
-    change Sopen.ι (N0.toBase N0.point) = f x
+    show Sopen.ι (N0.toBase N0.point) = f x
     rw [N0.map_point]
-    change (f1 ≫ Sopen.ι) x1 = f x
+    show (f1 ≫ Sopen.ι) x1 = f x
     rw [hj0]
     rfl
   let N : EtaleNeighborhood S (f x) :=
@@ -989,13 +1009,13 @@ theorem exists_affineOpen_projective_sections_of_chart
   have hksnd : k ≫ pullback.snd f N.toBase = κ ≫ bz := by
     simp only [show k = κ ≫ kz from rfl, Category.assoc, hkzs]
   have hkx : pullback.fst f N.toBase (k w) = x := by
-    change (k ≫ pullback.fst f N.toBase) w = x
+    show (k ≫ pullback.fst f N.toBase) w = x
     rw [← hkfst]
-    change Xopen.ι (i (az (κ w))) = x
+    show Xopen.ι (i (az (κ w))) = x
     rw [hκx]
     rfl
   have hkt : pullback.snd f N.toBase (k w) = N.point := by
-    change (k ≫ pullback.snd f N.toBase) w = N.point
+    show (k ≫ pullback.snd f N.toBase) w = N.point
     rw [hksnd]
     exact hκt
   refine ⟨N, hN, inferInstance, k w, hkx, hkt, k ''ᵁ (⊤ : W.Opens),

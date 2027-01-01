@@ -114,8 +114,8 @@ theorem IsDerivedCompleteAt.eq_zero_of_isIso_smul {N M : C} {b : R} [IsIso (b �
   have hΦ : Φ ≫ oneSubSmulShift M b = 0 := by
     refine Pi.hom_ext _ _ fun n ↦ ?_
     rw [Category.assoc, oneSubSmulShift_π, Preadditive.comp_sub, Linear.comp_smul,
-      Pi.lift_comp_π, Pi.lift_comp_π, zero_comp]
-    change p n ≫ g - b • ((v ≫ p n) ≫ g) = 0
+      Pi.lift_π, Pi.lift_π, zero_comp]
+    show p n ≫ g - b • ((v ≫ p n) ≫ g) = 0
     rw [Category.assoc, ← Linear.smul_comp, hv, Category.id_comp, sub_self]
   rw [isDerivedCompleteAt_iff_isIso] at hM
   have h0 : Φ = 0 := by
@@ -179,14 +179,14 @@ variable (X : RingedSite.{u, u, u}) [HasWeakSheafify X.J CommRingCat.{u}]
 def globalSectionOfSectionsSubring
     (s : RingCat.sectionsSubring (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj) :
     Presheaf.globalSections (X.O.obj ⋙ forget CommRingCat.{u}) :=
-  (Presheaf.globalSectionsEquivSections _).symm ⟨s.val, fun g ↦ s.property g⟩
+  (Presheaf.globalSectionsEquivSections _).symm ⟨s.1, fun g ↦ s.2 g⟩
 
 omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The value of `globalSectionOfSectionsSubring s` over `U` is `s` at `U`. -/
 @[simp]
 theorem globalSectionVal_globalSectionOfSectionsSubring
     (s : RingCat.sectionsSubring (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj) (U : X.Cᵒᵖ) :
-    globalSectionVal (globalSectionOfSectionsSubring X s) U = s.val U := by
+    globalSectionVal (globalSectionOfSectionsSubring X s) U = s.1 U := by
   unfold globalSectionVal globalSectionOfSectionsSubring
   rw [Equiv.apply_symm_apply]
 
@@ -211,16 +211,15 @@ theorem moduleGlobalSectionsOver_map_baseSmulCenter (c : A)
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  have hfam : awayFamily X (globalSectionOfSectionsSubring X (ρ c)) = ⟨(ρ c).val,
-      (ρ c).property⟩ := by
+  have hfam : awayFamily X (globalSectionOfSectionsSubring X (ρ c)) = ⟨(ρ c).1, (ρ c).2⟩ := by
     ext U
     exact globalSectionVal_globalSectionOfSectionsSubring X (ρ c) U
-  change x ≫ ((baseSmulCenter X A ρ c).app P ≫ 𝟙 P) =
-    CatCenter.app (Stacks.SheafOfModules.globalSectionToEnd
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⟨(ρ c).val, (ρ c).property⟩) _ ≫ x
+  show x ≫ ((baseSmulCenter X A ρ c).app P ≫ 𝟙 P) =
+    (Stacks.SheafOfModules.globalSectionToEnd (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
+      ⟨(ρ c).1, (ρ c).2⟩).app _ ≫ x
   rw [Category.comp_id, baseSmulCenter, hfam]
-  exact CatCenter.naturality (Stacks.SheafOfModules.globalSectionToEnd
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⟨(ρ c).val, (ρ c).property⟩) x
+  exact ((Stacks.SheafOfModules.globalSectionToEnd (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
+    ⟨(ρ c).1, (ρ c).2⟩).naturality x)
 
 omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **Derived global sections carry multiplication by `ρ c` to multiplication by `c`.** -/
@@ -369,7 +368,7 @@ private theorem singleFunctor_zero_map_smul_id
       (CochainComplex.singleFunctor
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) 0)).mp
       inferInstance M c
-  change DerivedCategory.Q.map ((CochainComplex.singleFunctor
+  show DerivedCategory.Q.map ((CochainComplex.singleFunctor
     (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) 0).map (c • 𝟙 M)) = _
   rw [h1, DerivedCategory.Q.map_smul, DerivedCategory.Q.map_id]
   rfl
@@ -398,7 +397,7 @@ theorem isCompletionAcyclicHom_singleFunctor_zero_awayModule (S : Finset (Fin r)
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) 0).obj M)) := by
     rw [← singleFunctor_zero_map_smul_id c M]
     have : IsIso (c • 𝟙 M) := by
-      change IsIso (c.app M ≫ 𝟙 M)
+      show IsIso (c.app M ≫ 𝟙 M)
       infer_instance
     infer_instance
   have h2 : IsIso (c • 𝟙 (((derivedSheafHomBifunctor X).flip.obj K).obj
@@ -408,7 +407,7 @@ theorem isCompletionAcyclicHom_singleFunctor_zero_awayModule (S : Finset (Fin r)
       (awayFamily X (globalSectionOfSectionsSubring X (ρ (a j))))
       ((DerivedCategory.singleFunctor
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) 0).obj M) K
-    change IsIso (c • 𝟙 (((derivedSheafHomBifunctor X).obj (op ((DerivedCategory.singleFunctor
+    show IsIso (c • 𝟙 (((derivedSheafHomBifunctor X).obj (op ((DerivedCategory.singleFunctor
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) 0).obj M))).obj K))
     rw [hc, ← e]
     infer_instance
@@ -474,11 +473,11 @@ theorem isCompletionAcyclicHom_stupidTruncGE_one :
       (DerivedCategory.singleFunctor
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) i)
       (fun S : AlternatingCech.Idx r i ↦
-        awayModule X (prodGlobalSection (baseGenerators X A ρ a) S.val))).symm ?_
+        awayModule X (prodGlobalSection (baseGenerators X A ρ a) S.1))).symm ?_
   refine IsCompletionAcyclicHom.pi _ fun S ↦ ?_
-  refine isCompletionAcyclicHom_singleFunctor_awayModule hG S.val
+  refine isCompletionAcyclicHom_singleFunctor_awayModule hG S.1
     (Finset.card_pos.1 ?_) (by omega)
-  have := S.property
+  have := S.2
   omega
 
 /-- Precomposition with `u` is bijective as soon as `u ≫ e₁ = e₂ ≫ v` for isomorphisms `e₁, e₂`
@@ -494,7 +493,7 @@ private theorem bijective_precomp_of_comp_eq {C : Type*} [Category C] {P Q P' Q'
     simpa using hv.1 hgg''
   · obtain ⟨g, hg⟩ := hv.2 (inv e₂ ≫ k)
     refine ⟨e₁ ≫ g, ?_⟩
-    change u ≫ e₁ ≫ g = k
+    show u ≫ e₁ ≫ g = k
     change v ≫ g = inv e₂ ≫ k at hg
     rw [← Category.assoc, h, Category.assoc, hg, IsIso.hom_inv_id_assoc]
 
@@ -584,7 +583,7 @@ def idealSheafOfIdeal (I : Ideal A) :
     SheafOfModules.Submodule (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
   SheafOfModules.Submodule.generatedBy
     (F := SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    (fun p : I × X.Cᵒᵖ ↦ p.2) (fun p ↦ (ρ p.1).val p.2)
+    (fun p : I × X.Cᵒᵖ ↦ p.2) (fun p ↦ (ρ p.1).1 p.2)
 
 omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- `idealSheafOfIdeal X A ρ I` is the ideal sheaf `I𝒪` in the sense of
@@ -593,10 +592,10 @@ theorem isIdealSheafGeneratedBy_idealSheafOfIdeal (I : Ideal A) :
     IsIdealSheafGeneratedBy A I X ρ (idealSheafOfIdeal X A ρ I) :=
   ⟨fun c U hc ↦ SheafOfModules.Submodule.mem_generatedBy
       (F := SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-      (fun p : I × X.Cᵒᵖ ↦ p.2) (fun p ↦ (ρ p.1).val p.2) (⟨c, hc⟩, U),
+      (fun p : I × X.Cᵒᵖ ↦ p.2) (fun p ↦ (ρ p.1).1 p.2) (⟨c, hc⟩, U),
     fun _ h𝓙 ↦ SheafOfModules.Submodule.generatedBy_le
       (F := SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-      (fun p : I × X.Cᵒᵖ ↦ p.2) (fun p ↦ (ρ p.1).val p.2) fun p ↦ h𝓙 p.1 p.2 p.1.property⟩
+      (fun p : I × X.Cᵒᵖ ↦ p.2) (fun p ↦ (ρ p.1).1 p.2) fun p ↦ h𝓙 p.1 p.2 p.1.2⟩
 
 end IdealSheaf
 
@@ -618,7 +617,6 @@ variable {X : RingedSite.{u, u, u}} [HasWeakSheafify X.J CommRingCat.{u}]
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O))),
     G.map (baseSmulCenter X A ρ c • 𝟙 L) = c • 𝟙 (G.obj L))
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] in
 include hI h𝓘 hG in
 /-- **`G` carries objects derived complete along `I𝒪` to objects derived complete along `I`.** -/
 theorem isDerivedComplete_map_of_isDerivedComplete [G.Additive]
@@ -747,7 +745,6 @@ variable {X A ρ} {I : Ideal A} (hI : I.FG)
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))}
   (h𝓘 : IsIdealSheafGeneratedBy A I X ρ 𝓘)
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] in
 include hI h𝓘 in
 /-- **`RΓ(𝒞, -)` carries objects derived complete along `I𝒪` to objects derived complete along
 `I`** ([Stacks, Tag 099J] at the morphism to the point). -/
@@ -777,7 +774,6 @@ def derivedGlobalSectionsCompletionComparison
         (isDerivedComplete_derivedCompletion_obj X 𝓘 K)⟩).symm
       ((derivedGlobalSectionsOverUnbounded X A ρ).map ((derivedCompletionUnit X 𝓘).app K)))
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The comparison map composed with the unit of derived completion on `D(A)` is
 `RΓ(𝒞, K ⟶ K^∧)`. -/
 @[reassoc]
@@ -792,7 +788,6 @@ theorem adicCompletionUnit_comp_derivedGlobalSectionsCompletionComparison
   exact ((Stacks.Algebraization.adicCompletionAdjunction A I hI).homEquiv_unit _ _ _).symm.trans
     (((Stacks.Algebraization.adicCompletionAdjunction A I hI).homEquiv _ _).apply_symm_apply _)
 
-omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- The comparison map is natural in `K`. -/
 @[reassoc]
 theorem derivedGlobalSectionsCompletionComparison_naturality
@@ -807,7 +802,7 @@ theorem derivedGlobalSectionsCompletionComparison_naturality
   refine (Stacks.Algebraization.completionUnit_comp_bijective I hI _ _
     (isDerivedComplete_derivedGlobalSectionsOverUnbounded_of_isDerivedComplete hI h𝓘
       (isDerivedComplete_derivedCompletion_obj X 𝓘 K'))).1 ?_
-  change (Stacks.Algebraization.adicCompletionUnit A I hI).app _ ≫ _ ≫ _ =
+  show (Stacks.Algebraization.adicCompletionUnit A I hI).app _ ≫ _ ≫ _ =
     (Stacks.Algebraization.adicCompletionUnit A I hI).app _ ≫ _ ≫ _
   rw [← Category.assoc, ← (Stacks.Algebraization.adicCompletionUnit A I hI).naturality,
     Category.assoc, adicCompletionUnit_comp_derivedGlobalSectionsCompletionComparison,

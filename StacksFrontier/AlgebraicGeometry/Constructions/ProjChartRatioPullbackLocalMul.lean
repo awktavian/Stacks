@@ -80,8 +80,10 @@ private theorem tensorSheafMapIso_tensorSectionsAt (Z : RingedSpace.{u, u})
         (tensorSectionsAt Z.presheaf (isSheafStructure Z) U M N s t) =
       tensorSectionsAt Z.presheaf (isSheafStructure Z) U M' N' (Hom.app i.hom.val U s)
         (Hom.app j.hom.val U t) := by
-  exact Stacks.SheafOfModules.tensorSections_tensorMapAt Z.presheaf (isSheafStructure Z) U M M' N N'
-    i.hom j.hom s t
+  refine (Stacks.SheafOfModules.toSheafify_app_map_obj (O := Z.presheaf) (hO := isSheafStructure Z)
+    (f := PresheafOfModules.tensorHom (O := Z.presheaf) i.hom.val j.hom.val) _ _).trans ?_
+  exact congrArg (ConcreteCategory.hom ((Stacks.SheafOfModules.TensorSheafification.toSheafify
+    Z.presheaf (isSheafStructure Z) _).app _)) (PresheafOfModules.tensorHom_tmul _ _ _ _ _)
 
 /-- The comparison of the integral tensor powers carries the pullback-unit image of a local
 product to the product of the pullback-unit images, over one arbitrary open and in every pair of
@@ -298,7 +300,7 @@ public theorem pullPowSection_localMulSections (n m : ℕ) (W : Z.Opens)
           (Stacks.AmpleProjectiveImmersion.tensorPowerModule Z M (a : ℤ)) (op W)
           ((powCompare M a).hom.app W x)) :=
     fun a x => hom_app_inv_app (powCompare ((Scheme.Modules.pullback k).obj M) a) (k ⁻¹ᵁ W) _
-  change (powCompare
+  show (powCompare
       ((Scheme.Modules.pullback k).obj M) (n + m)).inv.app (k ⁻¹ᵁ W)
       (Hom.app (pullbackIntPowIso k.toLRSHom.toShHom M ((n + m : ℕ) : ℤ)).hom.val
         ((RingedSpaceModuleAdjunction.opensMap k.toLRSHom.toShHom).op.obj (op W))
@@ -308,7 +310,7 @@ public theorem pullPowSection_localMulSections (n m : ℕ) (W : Z.Opens)
   rw [h1]
   refine Eq.trans (congrArg (fun t => (powCompare ((Scheme.Modules.pullback k).obj M)
       (n + m)).inv.app (k ⁻¹ᵁ W) t) h2) ?_
-  change _ = (powCompare ((Scheme.Modules.pullback k).obj M) (n + m)).inv.app (k ⁻¹ᵁ W)
+  show _ = (powCompare ((Scheme.Modules.pullback k).obj M) (n + m)).inv.app (k ⁻¹ᵁ W)
       (Stacks.TensorPowerDivision.localMul ((Scheme.Modules.pullback k).obj M)
         ((powCompare ((Scheme.Modules.pullback k).obj M) n).hom.app (k ⁻¹ᵁ W)
           (pullPowSection k M n W y))

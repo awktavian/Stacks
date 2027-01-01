@@ -198,13 +198,13 @@ theorem componentDegree_tensorSheaf_eq_add (k : Type u) [Field k] {X : Scheme.{u
         (((Scheme.Modules.pullback D.subschemeι).obj M))) :=
     AlgebraicGeometry.pullbackTensorObjIso D.subschemeι L M
   have hsL : Stacks.SheafOfModules.IsInvertible D.subscheme.presheaf
-      D.subscheme.ringCatSheaf.property ((Scheme.Modules.pullback D.subschemeι).obj L) :=
+      D.subscheme.ringCatSheaf.2 ((Scheme.Modules.pullback D.subschemeι).obj L) :=
     Stacks.Modules.isInvertible_pullback D.subschemeι L
   have hsM : Stacks.SheafOfModules.IsInvertible D.subscheme.presheaf
-      D.subscheme.ringCatSheaf.property ((Scheme.Modules.pullback D.subschemeι).obj M) :=
+      D.subscheme.ringCatSheaf.2 ((Scheme.Modules.pullback D.subschemeι).obj M) :=
     Stacks.Modules.isInvertible_pullback D.subschemeι M
   have hsT : Stacks.SheafOfModules.IsInvertible D.subscheme.presheaf
-      D.subscheme.ringCatSheaf.property
+      D.subscheme.ringCatSheaf.2
       ((((Stacks.SheafOfModules.Tensor.sheafTensor
                   ⟨(D.subscheme.toRingedSpace).presheaf,
                     (D.subscheme.toRingedSpace).IsSheaf⟩).obj
@@ -212,7 +212,7 @@ theorem componentDegree_tensorSheaf_eq_add (k : Type u) [Field k] {X : Scheme.{u
           (((Scheme.Modules.pullback D.subschemeι).obj M)))) :=
     Stacks.SheafOfModules.isInvertible_tensorSheaf _ _ _ _
   have hT : AlgebraicGeometry.SheafOfModules.IsInvertible D.subscheme.presheaf
-      D.subscheme.ringCatSheaf.property
+      D.subscheme.ringCatSheaf.2
       ((((Stacks.SheafOfModules.Tensor.sheafTensor
                   ⟨(D.subscheme.toRingedSpace).presheaf,
                     (D.subscheme.toRingedSpace).IsSheaf⟩).obj
@@ -220,12 +220,12 @@ theorem componentDegree_tensorSheaf_eq_add (k : Type u) [Field k] {X : Scheme.{u
           (((Scheme.Modules.pullback D.subschemeι).obj M)))) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1 hsT
   have hpL : AlgebraicGeometry.SheafOfModules.IsInvertible D.subscheme.presheaf
-      D.subscheme.ringCatSheaf.property ((Scheme.Modules.pullback D.subschemeι).obj L) :=
+      D.subscheme.ringCatSheaf.2 ((Scheme.Modules.pullback D.subschemeι).obj L) :=
     isInvertible_restrict D L hL
   have hpM : AlgebraicGeometry.SheafOfModules.IsInvertible D.subscheme.presheaf
-      D.subscheme.ringCatSheaf.property ((Scheme.Modules.pullback D.subschemeι).obj M) :=
+      D.subscheme.ringCatSheaf.2 ((Scheme.Modules.pullback D.subschemeι).obj M) :=
     isInvertible_restrict D M hM
-  change @invertibleCurveDegree k _ _ g hg hdim _ (isInvertible_restrict D _ hLM) = _
+  show @invertibleCurveDegree k _ _ g hg hdim _ (isInvertible_restrict D _ hLM) = _
   rw [@invertibleCurveDegree_eq_of_iso k _ _ g hg hdim _ _
       (isInvertible_restrict D _ hLM) hT e,
     AlgebraicGeometry.invertibleCurveDegree_tensorSheaf_eq_add k g hdim _ _]

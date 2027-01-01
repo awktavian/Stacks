@@ -77,60 +77,6 @@ theorem nonempty_cotangentComplex_retraction_iso_single_unconditional
 
 end Retraction
 
-section SourceCase
-
-/-- The kernel of a ring map `ℤ[x₁, …, xₙ] → ℤ` sending every `xᵢ` to `0` is the ideal
-`(x₁, …, xₙ)`. -/
-theorem ker_mvPolynomial_int_eq_span_X {n : ℕ} (f : MvPolynomial (Fin n) ℤ →+* ℤ)
-    (hf : ∀ i, f (MvPolynomial.X i) = 0) :
-    RingHom.ker f = Ideal.span (Set.range MvPolynomial.X) := by
-  have hf' : f = MvPolynomial.constantCoeff := by
-    refine MvPolynomial.ringHom_ext (fun r => ?_) (fun i => ?_)
-    · simp only [MvPolynomial.constantCoeff_C]
-      exact congrArg (· r) (RingHom.ext_int (f.comp MvPolynomial.C) (RingHom.id ℤ))
-    · simp [hf]
-  subst hf'
-  ext p
-  have h := MvPolynomial.mem_pow_idealOfVars_iff' 1 p
-  rw [pow_one] at h
-  rw [RingHom.mem_ker,
-    show Ideal.span (Set.range MvPolynomial.X) = MvPolynomial.idealOfVars (Fin n) ℤ from rfl, h]
-  constructor
-  · intro hp x hx
-    obtain rfl : x = 0 := by
-      rwa [Nat.lt_one_iff, Finsupp.degree_eq_zero_iff] at hx
-    exact (MvPolynomial.constantCoeff_eq p).symm.trans hp
-  · intro hp
-    exact (MvPolynomial.constantCoeff_eq p).trans (hp 0 (by simp))
-
-/-- **Stacks Project, Tag 08SI, in the source's own case.** Let `ℤ[x₁, …, xₙ] → ℤ` be the ring
-map sending every `xᵢ` to `0`, and let `I = (x₁, …, xₙ)`, which is its kernel
-(`CommAlgCat.ker_mvPolynomial_int_eq_span_X`). Then `L_{ℤ/ℤ[x₁, …, xₙ]}` is isomorphic in
-`D(ℤ)` to the conormal module of `ℤ[x₁, …, xₙ] → ℤ` placed in cohomological degree `-1`, and the
-kernel of that map is `I`.
-
-This is `CommAlgCat.nonempty_cotangentComplex_retraction_iso_single_unconditional` for
-`A = ℤ` and `B = ℤ[x₁, …, xₙ]`. -/
-theorem nonempty_cotangentComplex_mvPolynomial_int_iso_single (n : ℕ)
-    [Algebra (MvPolynomial (Fin n) ℤ) ℤ]
-    (hX : ∀ i, algebraMap (MvPolynomial (Fin n) ℤ) ℤ (MvPolynomial.X i) = 0) :
-    Nonempty (DerivedCategory.Q.obj
-        (cotangentComplex (MvPolynomial (Fin n) ℤ) (CommAlgCat.of (MvPolynomial (Fin n) ℤ) ℤ)) ≅
-      (DerivedCategory.singleFunctor
-          (ModuleCat.{0} ↥(CommAlgCat.of (MvPolynomial (Fin n) ℤ) ℤ)) (-1)).obj
-        (ModuleCat.of ↥(CommAlgCat.of (MvPolynomial (Fin n) ℤ) ℤ)
-          (surjectionExtension (MvPolynomial (Fin n) ℤ)
-            (CommAlgCat.of (MvPolynomial (Fin n) ℤ) ℤ)
-            (surjective_algebraMap_of_isScalarTower_self ℤ (MvPolynomial (Fin n) ℤ))).Cotangent)) ∧
-      RingHom.ker (algebraMap (MvPolynomial (Fin n) ℤ) ℤ) = Ideal.span (Set.range MvPolynomial.X) :=
-  ⟨by
-    convert (nonempty_cotangentComplex_retraction_iso_single_unconditional ℤ
-      (MvPolynomial (Fin n) ℤ) ⟨Fin n, ⟨AlgEquiv.refl⟩⟩)
-    exact Subsingleton.elim _ _,
-    ker_mvPolynomial_int_eq_span_X _ hX⟩
-
-end SourceCase
-
 end CommAlgCat
 
 end

@@ -244,8 +244,7 @@ theorem ker_reduceCoefficients :
   ext f
   rw [RingHom.mem_ker, MvPolynomial.ext_iff, Ideal.mem_span_singleton, hC,
     MvPolynomial.C_dvd_iff_dvd_coeff]
-  simp only [reduceCoefficients, MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_zero,
-    Finsupp.zero_apply, hdvd]
+  simp only [reduceCoefficients, MvPolynomial.coeff_map, MvPolynomial.coeff_zero, hdvd]
 
 /-- Coefficient reduction carries the three quadratic generators of `J` onto the three
 generators of `(x², xy, y²) ⊆ 𝐅_p[x, y]`. -/
@@ -336,12 +335,12 @@ theorem base_dividedPowers_unique (γ : DividedPowers (Ideal.span {(p : ℤ_[p])
 theorem baseIdeal_le_relations :
     (base p).ideal.map (algebraMap (base p) (polynomial p)) ≤ relations p := by
   rw [Ideal.map_le_iff_le_comap]
-  change Ideal.span {(p : ℤ_[p])} ≤ _
+  show Ideal.span {(p : ℤ_[p])} ≤ _
   rw [Ideal.span_le]
   intro z hz
   simp only [Set.mem_singleton_iff] at hz
   subst z
-  change algebraMap ℤ_[p] (polynomial p) (p : ℤ_[p]) ∈ relations p
+  show algebraMap ℤ_[p] (polynomial p) (p : ℤ_[p]) ∈ relations p
   exact Ideal.subset_span (by simp)
 
 /-! ### The divided power envelope and its `p`-adic completion -/
@@ -367,7 +366,7 @@ theorem prime_nilpotent_mod_envelope :
   refine ⟨1, ?_⟩
   have hp : (p : (envelope p).object) ∈ (envelope p).object.ideal := by
     have hpbase : (p : base p) ∈ (base p).ideal := by
-      change (p : ℤ_[p]) ∈ Ideal.span {(p : ℤ_[p])}
+      show (p : ℤ_[p]) ∈ Ideal.span {(p : ℤ_[p])}
       exact Ideal.subset_span (by simp)
     have hmap := Ideal.mem_map_of_mem (envelope p).structureMap.toRingHom hpbase
     have hle := (envelope p).structureMap.ideal_comp
@@ -385,7 +384,7 @@ noncomputable abbrev completedIdeal : Ideal (completedEnvelope p) :=
 /-- The divided powers `γ̄` on `J̄ ⊆ D`, [Stacks, Tag 07KD]. -/
 noncomputable def completedGamma : DividedPowers (completedIdeal p) :=
   (DividedPowers.completedDividedPowers (envelope p).object.ideal
-    (envelope p).object.dividedPowers p (prime_nilpotent_mod_envelope p)).val
+    (envelope p).object.dividedPowers p (prime_nilpotent_mod_envelope p)).1
 
 /-- The completed envelope is an algebra over the base `ℤ_[p]`, through the structure map of the
 envelope. -/
@@ -418,7 +417,7 @@ theorem completedGamma_dpow_algebraMap (n : ℕ) {w : (envelope p).object}
       algebraMap (envelope p).object (completedEnvelope p)
         ((envelope p).object.dividedPowers.dpow n w) :=
   (DividedPowers.completedDividedPowers (envelope p).object.ideal
-    (envelope p).object.dividedPowers p (prime_nilpotent_mod_envelope p)).property n w hw
+    (envelope p).object.dividedPowers p (prime_nilpotent_mod_envelope p)).2 n w hw
       ⟨algebraMap (envelope p).object (completedEnvelope p) w,
         algebraMap_mem_completedIdeal p hw⟩ rfl
 

@@ -109,7 +109,7 @@ invertible module.** The germ at the generic point of an integral scheme is inje
 sections of a torsion-free quasi-coherent module, and every nonempty open contains the generic
 point; so a module of this kind with zero stalk at the generic point is zero. -/
 theorem isZero_of_mono_of_genericPoint_notMem [IsIntegral X] [IsLocallyNoetherian X]
-    {K L : X.Modules} [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    {K L : X.Modules} [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     [K.IsQuasicoherent] (j : K ⟶ L) [Mono j] (h : genericPoint X ∉ SheafOfModules.supp K) :
     IsZero K := by
   have htf : Stacks.AlgebraicGeometry.ReflexiveModules.IsTorsionFree K :=
@@ -136,7 +136,7 @@ image of `𝒦_η` in it is nonzero it is all of `ℒ_η`, so `ℱ_η` is the im
 cokernel of `ψ` has zero stalk at `η`. -/
 theorem genericPoint_notMem_supp_cokernel_of_genericPoint_mem_supp [IsIntegral X]
     [IsLocallyNoetherian X] {K F L : X.Modules}
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (ψ : K ⟶ F) (ι : F ⟶ L)
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (ψ : K ⟶ F) (ι : F ⟶ L)
     [Mono ι] (hK : ∃ a : TopCat.Presheaf.stalk (C := Ab.{u}) K.presheaf (genericPoint X),
       mapFun (ψ ≫ ι) (genericPoint X) a ≠ 0) :
     genericPoint X ∉ SheafOfModules.supp (cokernel ψ) := by
@@ -144,7 +144,7 @@ theorem genericPoint_notMem_supp_cokernel_of_genericPoint_mem_supp [IsIntegral X
   obtain ⟨a, ha⟩ := hK
   have hrank :=
     Stacks.AlgebraicGeometry.ReflexiveModules.finrank_stalk_genericPoint_eq_one_of_isInvertible L
-  have hspan := (finrank_eq_one_iff_of_ne_zero' _ ha).mp hrank
+  have hspan := (finrank_eq_one_iff_of_nonzero' _ ha).mp hrank
   rintro ⟨c, hc⟩
   obtain ⟨b, rfl⟩ := @Stacks.SheafOfModules.StalkEpiMono.stalk_surjective_of_epi _
     X.ringCatSheaf _ _ (cokernel.π ψ)
@@ -154,7 +154,7 @@ theorem genericPoint_notMem_supp_cokernel_of_genericPoint_mem_supp [IsIntegral X
   have hb : b = mapFun ψ (genericPoint X) (r • a) :=
     injective_mapFun_of_mono ι _ (by rw [← hr, mapFun_smul, mapFun_smul, ← mapFun_comp])
   apply hc
-  change mapFun (cokernel.π ψ) (genericPoint X) b = 0
+  show mapFun (cokernel.π ψ) (genericPoint X) b = 0
   rw [hb, ← mapFun_comp, cokernel.condition]
   obtain ⟨U, hxU, t, ht⟩ := TopCat.Presheaf.exists_germ_eq _ (r • a)
   rw [← ht, mapFun_germ]
@@ -173,7 +173,7 @@ coimage is supported in dimension zero, so it has no first cohomology and, by cl
 [Stacks, Tag 0BS2], no nonzero map to `ω_X`, forcing `φ = 0`; in the second the kernel is a
 torsion-free module vanishing at the generic point, hence zero. -/
 theorem mono_of_ne_zero_of_mono [IsIntegral S.X] {F L : S.X.Modules}
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] (ι : F ⟶ L) [Mono ι]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] (ι : F ⟶ L) [Mono ι]
     (hFc : F.IsCoherent) (φ : F ⟶ Stacks.Duality.dualizingSheafOverField S.f) (hφ : φ ≠ 0) :
     Mono φ := by
   have : IsLocallyNoetherian S.X := LocallyOfFiniteType.isLocallyNoetherian S.f

@@ -141,7 +141,7 @@ private theorem smallerBasePresheafEquivalence_hom_app_forgetIso_inv_app
     (s : ((OverShriek.relocalizePresheafFunctor g).obj F).obj W) :
     (((smallerBasePresheafEquivalence B T S hT hS g).functor.obj F).hom.app W)
         (((smallerBasePresheafForgetIso B T S hT hS g).inv.app F).app W s) =
-      Over.homMk s.val.1 s.property :=
+      Over.homMk s.1.1 s.2 :=
   Over.OverMorphism.ext rfl
 
 /-- **The converse of Stacks 03I5 part (2).** If the lower-shriek extension of `F` along
@@ -375,7 +375,7 @@ theorem connectedSpace_geometricFiber_iff_forall_scheme_etaleNeighborhood
         (map_fieldExtensionMap B (Vsch.residueField v) y.val.carrier r.contained
           y.val.contained)
     let eR : R ≅ y.val.siteObject := Over.isoMk (Iso.refl _) (by
-      change (𝟙 _) ≫ y.val.siteObject.hom = h ≫ r.siteObject.hom
+      show (𝟙 _) ≫ y.val.siteObject.hom = h ≫ r.siteObject.hom
       have hrw : r.value.left ≫ V.hom = r.siteObject.hom := r.value.w
       have hqw : q.left ≫ V.hom = y.val.siteObject.hom := q.w
       rw [Category.id_comp, ← hrw, ← Category.assoc, hj, hqw])
@@ -383,7 +383,7 @@ theorem connectedSpace_geometricFiber_iff_forall_scheme_etaleNeighborhood
         yoneda.map j ≫ (yoneda.map r.value ≫ a) := by
       have hpj : j ≫ r.value = eR.hom ≫ q := by
         apply Over.OverMorphism.ext
-        change h ≫ r.value.left = (𝟙 _) ≫ q.left
+        show h ≫ r.value.left = (𝟙 _) ≫ q.left
         simpa only [Category.id_comp] using hj
       rw [← Functor.map_comp_assoc, hpj, Functor.map_comp, Category.assoc]
       congr 1

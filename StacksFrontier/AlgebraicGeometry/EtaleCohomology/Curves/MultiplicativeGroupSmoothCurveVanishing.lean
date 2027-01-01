@@ -17,11 +17,9 @@ Let `X` be a smooth curve over an algebraically closed field `k`, with generic p
 
 ## Main results
 
-All in the namespace `Stacks.EtaleCohomology`:
-
-* `subsingleton_sheafH_genericPointDirectImage_multiplicativeSheaf_smoothCurve`:
+* `Stacks.EtaleCohomology.subsingleton_sheafH_genericPointDirectImage_multiplicativeSheaf_smoothCurve`:
   **Stacks 03RK**.
-* `subsingleton_sheafH_multiplicativeSheaf_of_smoothCurve`:
+* `Stacks.EtaleCohomology.subsingleton_sheafH_multiplicativeSheaf_of_smoothCurve`:
   **Stacks 03RM**.
 
 ## Implementation notes
@@ -31,8 +29,7 @@ Both are the general statements of
 their inputs supplied:
 
 * Stacks 03RJ, `R^q j_* 𝐆_{m,η} = 0` for `q ≥ 1`, is
-  `Stacks.EtaleCohomology.`
-  `isZero_rightDerived_genericPointDirectImage_multiplicativeSheaf_of_trdeg_eq_one`,
+  `Stacks.EtaleCohomology.isZero_rightDerived_genericPointDirectImage_multiplicativeSheaf_of_trdeg_eq_one`,
   whose transcendence-degree premise at the function field of a curve is
   `AlgebraicGeometry.trdeg_functionField_eq_one`;
 * Stacks 03RG, `H^q_étale(η, 𝐆_m) = 0` for `q ≥ 1`, is
@@ -93,14 +90,13 @@ The long exact sequence of the fundamental exact sequence of Stacks 03RI,
 `Stacks.EtaleCohomology.shortExact_divisorSequenceOfCurve`, places `H^q(X, 𝐆_m)` between
 `H^{q-1}(X, ⨁_{x ∈ X_0} i_{x,*} 𝐙)`, zero by Stacks 03RL, and `H^q(X, j_* 𝐆_{m,η})`, zero by
 Stacks 03RK; the latter rests on Stacks 03RJ and Stacks 03RG, supplied here. -/
-@[stacks 03RM "the étale cohomology of the multiplicative group on a smooth curve over an \
-  algebraically closed field vanishes in degrees at least 2"]
+@[stacks 03RM]
 theorem subsingleton_sheafH_multiplicativeSheaf_of_smoothCurve {k : Type u} [Field k]
     [IsAlgClosed k] {X : Scheme.{u}} (g : X ⟶ Spec (.of k)) [IsCurve k g] [Smooth g]
     (q : ℕ) (hq : 2 ≤ q) :
     Subsingleton
       (Sheaf.H.{u + 1, u + 1} (Stacks.Kummer.multiplicativeSheaf.{u, u + 1} X) q) := by
-  let := functionFieldAlgebra k g
+  letI := functionFieldAlgebra k g
   exact subsingleton_sheafH_multiplicativeSheaf_smoothCurve g
     (divisorSequenceSecondMapOfCurve.{u, u + 1} g)
     (multiplicativeDirectImageComparison_comp_divisorSequenceSecondMapOfCurve.{u, u + 1} g)

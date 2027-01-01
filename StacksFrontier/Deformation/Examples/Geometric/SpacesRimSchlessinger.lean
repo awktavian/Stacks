@@ -87,7 +87,7 @@ theorem toScheme_map_spaceBaseOverMap {A A' : ArtinianLocalAlgCat.{u, u, u} Λ k
 /-- The spectrum of an object of `𝒞_Λ`, as an object of the big fppf site, is affine. -/
 theorem isAffine_toScheme_spaceBaseOver (A : ArtinianLocalAlgCat.{u, u, u} Λ k) :
     IsAffine ((BigFppfOver.toScheme B (Spec (.of Λ)) hΛ).obj (spaceBaseOver B hΛ hSpec A)) := by
-  change IsAffine (Spec (.of A))
+  show IsAffine (Spec (.of A))
   infer_instance
 
 /-- A surjection of `𝒞_Λ` induces a thickening of algebraic spaces on spectra. -/
@@ -191,7 +191,7 @@ theorem satisfiesRS_flatAlgebraicSpaceFamilyFunctor :
       (schemeSpace (spaceBaseOver B hΛ hSpec X₂.base)) (Subfunctor.range i.hom) := by
     have : IsNoetherian ((BigFppfOver.toScheme B (Spec (.of Λ)) hΛ).obj
         (spaceBaseOver B hΛ hSpec X₂.base)) := by
-      change IsNoetherian (Spec (.of X₂.base))
+      show IsNoetherian (Spec (.of X₂.base))
       infer_instance
     refine isFiniteOrderThickening_of_atlas B (Spec (.of Λ)) hΛ hi.2
       (spaceBaseOver B hΛ hSpec X₂.base) (yoneda.map (𝟙 _)) ?_ ?_
@@ -227,8 +227,8 @@ theorem satisfiesRS_flatAlgebraicSpaceFamilyFunctor :
   have hzflat : Space.IsFlat B (Spec (.of Λ)) hΛ g.hom := D.isFlat_iff.2 ⟨X₁.flat, X₂.flat⟩
   let ZF : FlatAlgebraicSpaceFamily B hΛ hSpec :=
     { base := P
-      space := (pushout j₂ j₁).obj
-      algebraic := (pushout j₂ j₁).property
+      space := (pushout j₂ j₁).1
+      algebraic := (pushout j₂ j₁).2
       toBase := g.hom
       flat := hzflat }
   let a₁ : ZF ⟶ X₁ := { base := q₁, map := c₁.hom, cartesian := hc₁ }
@@ -240,7 +240,7 @@ theorem satisfiesRS_flatAlgebraicSpaceFamilyFunctor :
     (exists_etaleChart_lift_of_isFiniteOrderThickening B (Spec (.of Λ)) hΛ i hi hin)
   obtain ⟨Epo, aY₀, bY₀, qm, hpush, hqm, hqmS, hqmE, haX', hbYc⟩ :=
     exists_pushout_chart_of_thickeningAffineAtlas B (Spec (.of Λ)) hΛ A hi
-  let eP : Epo.obj ≅ (schemeSpace (spaceBaseOver B hΛ hSpec P)).obj :=
+  let eP : Epo.1 ≅ (schemeSpace (spaceBaseOver B hΛ hSpec P)).1 :=
     (ObjectProperty.ι _).mapIso (hpush.isoIsPushout _ _ hE)
   have hinl : aY₀.hom ≫ eP.hom = aY.hom :=
     congrArg (fun φ => φ.hom) (hpush.inl_isoIsPushout_hom _ _ hE)
@@ -365,9 +365,9 @@ theorem satisfiesRS_flatAlgebraicSpaceFamilyFunctor :
     · intro t; exact (hlift' t).choose_spec.1.2
     · intro t m' h₁ h₂; exact (hlift' t).choose_spec.2 m' ⟨h₁, h₂⟩
   · refine ⟨IsLimit.ofIsoLimit hbp.isLimit (PullbackCone.ext (Iso.refl _) ?_ ?_)⟩
-    · change q₁ = 𝟙 _ ≫ q₁
+    · show q₁ = 𝟙 _ ≫ q₁
       simp
-    · change q₂ = 𝟙 _ ≫ q₂
+    · show q₂ = 𝟙 _ ≫ q₂
       simp
 
 /-- **Stacks Project, Tag 0E40**, the in-particular clause. The deformation category of an

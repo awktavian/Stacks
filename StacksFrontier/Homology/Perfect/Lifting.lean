@@ -193,7 +193,7 @@ private theorem reductionUnit_epi
   have h : (ModuleCat.extendRestrictScalarsAdj (Ideal.Quotient.mk I)).unit.app M ≫ e.hom =
       ModuleCat.ofHom (Submodule.mkQ (I • (⊤ : Submodule R M))) := by
     ext x
-    change TensorProduct.quotTensorEquivQuotSMul M I ((1 : R ⧸ I) ⊗ₜ[R] x) = _
+    show TensorProduct.quotTensorEquivQuotSMul M I ((1 : R ⧸ I) ⊗ₜ[R] x) = _
     simp
   have : Epi ((ModuleCat.extendRestrictScalarsAdj (Ideal.Quotient.mk I)).unit.app M ≫ e.hom) := by
     rw [h]
@@ -486,6 +486,7 @@ private noncomputable def reductionCone_homotopy
   simpa only [Category.assoc, hr, Preadditive.comp_neg, Category.id_comp] using
     H.symm.compLeft c
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Unshift the homotopy of `reductionCone_homotopy` into an equality in the derived category. -/
 private theorem map_unshift_homotopy
     {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
@@ -720,7 +721,7 @@ theorem exists_boundedAbove_lift_representing_iso
   let eLift := DerivedCategory.Q.mapIso ePC ≪≫ eB ≪≫ eK
   refine ⟨PC, hPC, ⟨bA + 1, CochainComplex.isStrictlyLE_of_iso ePC.symm _⟩,
     eRed, eLift, ?_⟩
-  change D.comparison.app PC ≫ DerivedCategory.Q.map eRed.hom ≫ eGiven.hom =
+  show D.comparison.app PC ≫ DerivedCategory.Q.map eRed.hom ≫ eGiven.hom =
     D.functor.map eLift.hom
   apply (cancel_mono (D.functor.map eK.inv ≫ D.comparison.app KC)).1
   have heq : eGiven.hom ≫ D.functor.map eK.inv ≫ D.comparison.app KC =

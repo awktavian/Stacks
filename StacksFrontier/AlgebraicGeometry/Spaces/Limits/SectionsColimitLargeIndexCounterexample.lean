@@ -104,9 +104,9 @@ the restriction `𝒪(Vᵢ) → 𝒪(Vⱼ)` tensored with `ℱ₀(V₀)` is inje
 theorem injective_rTensor_of_isField {i j : A.Stages} (h : i ≤ j)
     (hfield : IsField (chartRing B S hS (A.stage A.base).obj (A.stage A.base).property
       (A.stagesEtaleChart E he₀ A.baseStage)))
-    (hfieldi : IsField (chartRing B S hS (A.stage i.val).obj (A.stage i.val).property
+    (hfieldi : IsField (chartRing B S hS (A.stage i.1).obj (A.stage i.1).property
       (A.stagesEtaleChart E he₀ i)))
-    (hnt : Nontrivial (chartRing B S hS (A.stage j.val).obj (A.stage j.val).property
+    (hnt : Nontrivial (chartRing B S hS (A.stage j.1).obj (A.stage j.1).property
       (A.stagesEtaleChart E he₀ j))) :
     letI := A.chartStageAlgebra E he₀ i
     letI := A.chartStageAlgebra E he₀ j
@@ -128,7 +128,7 @@ theorem injective_rTensor_of_isField {i j : A.Stages} (h : i ≤ j)
 private theorem nonempty_ringEquiv_chartRing_of_iso {j : A.Stages} {R : CommRingCat.{u}}
     (e : (BigFppfOver.toScheme B S hS).obj
       (E.siteDiagram.obj ((LimitSituation.stagesOverEquivalence A).functor.obj (op j))) ≅ Spec R) :
-    Nonempty (chartRing B S hS (A.stage j.val).obj (A.stage j.val).property
+    Nonempty (chartRing B S hS (A.stage j.1).obj (A.stage j.1).property
       (A.stagesEtaleChart E he₀ j) ≃+* R) :=
   ⟨((Scheme.Γ.mapIso e.op).commRingCatIsoToRingEquiv.symm).trans
     (Scheme.ΓSpecIso R).commRingCatIsoToRingEquiv⟩
@@ -138,7 +138,7 @@ theorem isField_chartRing_of_iso {j : A.Stages} {R : CommRingCat.{u}}
     (e : (BigFppfOver.toScheme B S hS).obj
       (E.siteDiagram.obj ((LimitSituation.stagesOverEquivalence A).functor.obj (op j))) ≅ Spec R)
     (hR : IsField R) :
-    IsField (chartRing B S hS (A.stage j.val).obj (A.stage j.val).property
+    IsField (chartRing B S hS (A.stage j.1).obj (A.stage j.1).property
       (A.stagesEtaleChart E he₀ j)) :=
   (nonempty_ringEquiv_chartRing_of_iso A E he₀ e).elim fun f => MulEquiv.isField hR f.toMulEquiv
 
@@ -148,7 +148,7 @@ theorem nontrivial_chartRing_of_iso {j : A.Stages} {R : CommRingCat.{u}}
     (e : (BigFppfOver.toScheme B S hS).obj
       (E.siteDiagram.obj ((LimitSituation.stagesOverEquivalence A).functor.obj (op j))) ≅ Spec R)
     [Nontrivial R] :
-    Nontrivial (chartRing B S hS (A.stage j.val).obj (A.stage j.val).property
+    Nontrivial (chartRing B S hS (A.stage j.1).obj (A.stage j.1).property
       (A.stagesEtaleChart E he₀ j)) :=
   (nonempty_ringEquiv_chartRing_of_iso A E he₀ e).elim fun f => f.toEquiv.nontrivial
 
@@ -156,11 +156,11 @@ theorem nontrivial_chartRing_of_iso {j : A.Stages} {R : CommRingCat.{u}}
 an étale chart `U` of the limit is surjective on points and its ring is the zero ring, then every
 module on the limit has at most one global section. -/
 theorem subsingleton_limitSections (hX : IsAlgebraicSpace B S hS X)
-    (U : SmallEtale B S hS (A.limitSpace hX).obj) (hU : IsSurjective B S hS U.obj.hom)
-    (hsub : Subsingleton (chartRing B S hS (A.limitSpace hX).obj (A.limitSpace hX).property U)) :
+    (U : SmallEtale B S hS (A.limitSpace hX).1) (hU : IsSurjective B S hS U.1.hom)
+    (hsub : Subsingleton (chartRing B S hS (A.limitSpace hX).1 (A.limitSpace hX).2 U)) :
     Subsingleton (A.limitSections F₀ hX) := by
   have hM : Subsingleton ((A.limitModule F₀ hX).val.obj (op U)) :=
-    Module.subsingleton (chartRing B S hS (A.limitSpace hX).obj (A.limitSpace hX).property U) _
+    Module.subsingleton (chartRing B S hS (A.limitSpace hX).1 (A.limitSpace hX).2 U) _
   exact ⟨fun σ σ' => moduleSections_ext_of_isSurjective (A.limitModule F₀ hX) hU
     (@Subsingleton.elim _ hM _ _)⟩
 
@@ -188,7 +188,7 @@ variable (F : Type u) [Field F] (B : BigFppfSite.{u})
 open Refute07SQ in
 /-- The spectrum of `ℤ[T]` belongs to the site. -/
 theorem contains_spec_stage (T : Finset F) : B.Contains (Spec ((stageFunctor F).obj T)) := by
-  change (Spec _).size < B.cutoff
+  show (Spec _).size < B.cutoff
   rw [Scheme.size_Spec]
   exact (max_le le_rfl Cardinal.mk_le_aleph0).trans_lt B.aleph0_lt_cutoff
 
@@ -226,7 +226,7 @@ theorem isEmpty_toScheme_specCone_pt (hF : B.cutoff ≤ #F) (s : Cone (specSiteD
   isEmpty_of_cone F hF (G := specSiteDiagram F B ⋙ BigFppfOver.toScheme B _ _)
     { app := fun _ => 𝟙 _
       naturality := fun _ _ _ => (Category.comp_id _).trans (Category.id_comp _).symm }
-    ((BigFppfOver.toScheme B _ _).mapCone s) s.pt.left.property
+    ((BigFppfOver.toScheme B _ _).mapCone s) s.pt.left.2
 
 open Refute07SQ in
 /-- **The limit of the system in the site is the empty scheme**, as soon as `κ ≤ #F`. -/
@@ -279,7 +279,7 @@ theorem isField_stageFunctor_obj_empty (h2 : (2 : F) = 0) {T : Finset F} (hT : T
       push_cast
       rw [h2, zero_mul, zero_add]
   refine ⟨exists_pair_ne _, mul_comm, fun {a} ha => ⟨1, ?_⟩⟩
-  rcases hmem a.val a.property with h | h
+  rcases hmem a.1 a.2 with h | h
   · exact absurd (Subtype.ext h) ha
   · rw [show a = 1 from Subtype.ext h, mul_one]
 
@@ -344,8 +344,8 @@ theorem isField_chartRing_base (h2 : (2 : F) = 0) :
 
 /-- **The rings of the charts are not the zero ring.** -/
 theorem nontrivial_chartRing (j : (limitSituation F B hF).Stages) :
-    Nontrivial (chartRing B _ _ ((limitSituation F B hF).stage j.val).obj
-      ((limitSituation F B hF).stage j.val).property
+    Nontrivial (chartRing B _ _ ((limitSituation F B hF).stage j.1).obj
+      ((limitSituation F B hF).stage j.1).property
       ((limitSituation F B hF).stagesEtaleChart (chartSys F B hF)
         (isEtaleChart_baseChartMap F B hF) j)) :=
   nontrivial_chartRing_of_iso (limitSituation F B hF) (chartSys F B hF)
@@ -408,8 +408,8 @@ theorem isField_chartRing_baseTwo :
 
 /-- The rings of the charts of the counterexample are not the zero ring. -/
 theorem nontrivial_chartRingTwo (j : (limitSituationTwo B).Stages) :
-    Nontrivial (chartRing B _ _ ((limitSituationTwo B).stage j.val).obj
-      ((limitSituationTwo B).stage j.val).property
+    Nontrivial (chartRing B _ _ ((limitSituationTwo B).stage j.1).obj
+      ((limitSituationTwo B).stage j.1).property
       ((limitSituationTwo B).stagesEtaleChart (chartSys (bigFieldTwo B) B
         (cutoff_le_mk_bigFieldTwo B))
         (isEtaleChart_baseChartMap (bigFieldTwo B) B (cutoff_le_mk_bigFieldTwo B)) j)) :=

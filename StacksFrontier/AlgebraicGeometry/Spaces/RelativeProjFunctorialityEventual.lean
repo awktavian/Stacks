@@ -166,8 +166,8 @@ theorem exists_sectionOfPoint_eq (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ 
     (hg : g ≫ (relativeProj (dQ.algebra T f)).toBase = (BigFppfOver.toScheme B S hS).map r) :
     ∃ (u : yoneda.obj T' ⟶ Q) (hu : u ≫ πQ = yoneda.map r ≫ f),
       dQ.sectionOfPoint T f r u hu = g :=
-  ⟨((dQ.pointEquivProjOver T f r).symm ⟨g, hg⟩).val,
-   ((dQ.pointEquivProjOver T f r).symm ⟨g, hg⟩).property,
+  ⟨((dQ.pointEquivProjOver T f r).symm ⟨g, hg⟩).1,
+   ((dQ.pointEquivProjOver T f r).symm ⟨g, hg⟩).2,
    congrArg Subtype.val ((dQ.pointEquivProjOver T f r).apply_symm_apply ⟨g, hg⟩)⟩
 
 /-- The induced point of `P` is identified by its section: if the section of `u` factors as `t`

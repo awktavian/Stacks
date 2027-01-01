@@ -121,9 +121,9 @@ structure PointwiseGroupoid {U R : Type w} (source target : R → U)
   comp_eq : ∀ {x y z : U}
     (g : @Quiver.Hom U groupoid.toCategory.toQuiver x y)
     (f : @Quiver.Hom U groupoid.toCategory.toQuiver y z),
-    (arrowEquiv x z (@CategoryStruct.comp U groupoid.toCategory.toCategoryStruct x y z g f)).val =
-      comp ⟨((arrowEquiv y z f).val, (arrowEquiv x y g).val),
-        (arrowEquiv y z f).property.1.trans (arrowEquiv x y g).property.2.symm⟩
+    (arrowEquiv x z (@CategoryStruct.comp U groupoid.toCategory.toCategoryStruct x y z g f)).1 =
+      comp ⟨((arrowEquiv y z f).1, (arrowEquiv x y g).1),
+        (arrowEquiv y z f).2.1.trans (arrowEquiv x y g).2.2.symm⟩
 
 namespace PointwiseGroupoid
 
@@ -139,7 +139,7 @@ theorem comp_eq_arrowEquiv_comp (H : PointwiseGroupoid source target comp)
         (@CategoryStruct.comp U H.groupoid.toCategory.toCategoryStruct
           (source b) (target b) (target a)
           ((H.arrowEquiv (source b) (target b)).symm ⟨b, rfl, rfl⟩)
-          ((H.arrowEquiv (target b) (target a)).symm ⟨a, hab, rfl⟩))).val =
+          ((H.arrowEquiv (target b) (target a)).symm ⟨a, hab, rfl⟩))).1 =
       comp ⟨(a, b), hab⟩ := by
   simpa using H.comp_eq ((H.arrowEquiv (source b) (target b)).symm ⟨b, rfl, rfl⟩)
     ((H.arrowEquiv (target b) (target a)).symm ⟨a, hab, rfl⟩)
@@ -149,14 +149,14 @@ theorem source_comp (H : PointwiseGroupoid source target comp)
     (a b : R) (hab : source a = target b) :
     source (comp ⟨(a, b), hab⟩) = source b := by
   rw [← H.comp_eq_arrowEquiv_comp a b hab]
-  exact (H.arrowEquiv (source b) (target a) _).property.1
+  exact (H.arrowEquiv (source b) (target a) _).2.1
 
 /-- The composite of a composable pair has the target of its first arrow. -/
 theorem target_comp (H : PointwiseGroupoid source target comp)
     (a b : R) (hab : source a = target b) :
     target (comp ⟨(a, b), hab⟩) = target a := by
   rw [← H.comp_eq_arrowEquiv_comp a b hab]
-  exact (H.arrowEquiv (source b) (target a) _).property.2
+  exact (H.arrowEquiv (source b) (target a) _).2.2
 
 end PointwiseGroupoid
 
@@ -167,8 +167,8 @@ def composableArrows {C : Type u} [Category.{v} C]
     (U R : Functor.{v, w} C (Type w)) (source target : R ⟶ U) :
     Functor.{v, w} C (Type w) where
   obj T := { p : R.obj T × R.obj T // source.app T p.1 = target.app T p.2 }
-  map {X Y} f := ↾ fun p => ⟨(R.map f p.val.1, R.map f p.val.2), by
-    rw [NatTrans.naturality_apply, NatTrans.naturality_apply, p.property]⟩
+  map {X Y} f := ↾ fun p => ⟨(R.map f p.1.1, R.map f p.1.2), by
+    rw [NatTrans.naturality_apply, NatTrans.naturality_apply, p.2]⟩
   map_id X := by ext p <;> simp
   map_comp f g := by ext p <;> simp
 
@@ -226,25 +226,25 @@ def compose {C : Type u} [Category.{v} C] (G : GroupoidInFunctors C) (T : C)
 /-- The arrow representing an identity in an evaluated groupoid. -/
 noncomputable def identity {C : Type u} [Category.{v} C] (G : GroupoidInFunctors C)
     (T : C) (x : G.Evaluation T) : G.arrows.obj T :=
-  (G.evaluationArrowEquiv T x x (𝟙 x)).val
+  (G.evaluationArrowEquiv T x x (𝟙 x)).1
 
 /-- The identity of `x` in the evaluated groupoid corresponds to the arrow
 `GroupoidInFunctors.identity T x`. -/
 @[simp]
 theorem evaluationArrowEquiv_id {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors C) (T : C) (x : G.Evaluation T) :
-    (G.evaluationArrowEquiv T x x (𝟙 x)).val = G.identity T x := rfl
+    (G.evaluationArrowEquiv T x x (𝟙 x)).1 = G.identity T x := rfl
 
 /-- The specified composition map represents categorical composition in every evaluation. -/
 @[simp]
 theorem evaluationArrowEquiv_comp {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors C) (T : C) {x y z : G.Evaluation T}
     (g : x ⟶ y) (f : y ⟶ z) :
-    (G.evaluationArrowEquiv T x z (g ≫ f)).val =
-      G.compose T (G.evaluationArrowEquiv T y z f).val
-        (G.evaluationArrowEquiv T x y g).val
-        ((G.evaluationArrowEquiv T y z f).property.1.trans
-          (G.evaluationArrowEquiv T x y g).property.2.symm) :=
+    (G.evaluationArrowEquiv T x z (g ≫ f)).1 =
+      G.compose T (G.evaluationArrowEquiv T y z f).1
+        (G.evaluationArrowEquiv T x y g).1
+        ((G.evaluationArrowEquiv T y z f).2.1.trans
+          (G.evaluationArrowEquiv T x y g).2.2.symm) :=
   (G.pointwiseData T).comp_eq g f
 
 /-- A morphism of groupoids in functors. -/
@@ -274,11 +274,9 @@ noncomputable def Hom.evaluation {C : Type u} [Category.{v} C]
     {G H : GroupoidInFunctors C} (F : Hom G H) (T : C) : G.Evaluation T ⥤ H.Evaluation T where
   obj x := F.mapObjects.app T x
   map {x y} f := (H.evaluationArrowEquiv T _ _).symm
-    ⟨F.mapArrows.app T (G.evaluationArrowEquiv T x y f).val,
-      (F.map_source T _).trans
-          (congrArg (F.mapObjects.app T) (G.evaluationArrowEquiv T x y f).property.1),
-      (F.map_target T _).trans
-          (congrArg (F.mapObjects.app T) (G.evaluationArrowEquiv T x y f).property.2)⟩
+    ⟨F.mapArrows.app T (G.evaluationArrowEquiv T x y f).1,
+      (F.map_source T _).trans (congrArg (F.mapObjects.app T) (G.evaluationArrowEquiv T x y f).2.1),
+      (F.map_target T _).trans (congrArg (F.mapObjects.app T) (G.evaluationArrowEquiv T x y f).2.2)⟩
   map_id x := by
     apply (H.evaluationArrowEquiv T _ _).injective
     rw [Equiv.apply_symm_apply]
@@ -303,8 +301,8 @@ theorem Hom.evaluation_obj {C : Type u} [Category.{v} C]
 theorem Hom.evaluation_map_arrow {C : Type u} [Category.{v} C]
     {G H : GroupoidInFunctors C} (F : Hom G H) (T : C)
     {x y : G.Evaluation T} (f : x ⟶ y) :
-    (H.evaluationArrowEquiv T _ _ ((F.evaluation T).map f)).val =
-      F.mapArrows.app T (G.evaluationArrowEquiv T x y f).val :=
+    (H.evaluationArrowEquiv T _ _ ((F.evaluation T).map f)).1 =
+      F.mapArrows.app T (G.evaluationArrowEquiv T x y f).1 :=
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
 /-- The identity morphism of a groupoid in functors. -/
@@ -368,9 +366,9 @@ private noncomputable def evalMap {C : Type u} [Category.{v} C]
     EvalHom G T' (G.objects.map f x) (G.objects.map f y) := by
   let a := G.evaluationArrowEquiv T x y g
   exact (G.evaluationArrowEquiv T' (G.objects.map f x) (G.objects.map f y)).symm
-    ⟨G.arrows.map f a.val,
-      by simp [a.property.1],
-      by simp [a.property.2]⟩
+    ⟨G.arrows.map f a.1,
+      by simp [a.2.1],
+      by simp [a.2.2]⟩
 
 private theorem evalMap_comp {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C) {T T' : C} (f : T ⟶ T')
@@ -381,7 +379,7 @@ private theorem evalMap_comp {C : Type u} [Category.{v} C]
   let a := G.evaluationArrowEquiv T x y g
   let b := G.evaluationArrowEquiv T y z h
   let D := composableArrows G.objects G.arrows G.source G.target
-  let p : D.obj T := ⟨(b.val, a.val), b.property.1.trans a.property.2.symm⟩
+  let p : D.obj T := ⟨(b.1, a.1), b.2.1.trans a.2.2.symm⟩
   simp only [evalMap, Equiv.apply_symm_apply]
   rw [G.evaluationArrowEquiv_comp, G.evaluationArrowEquiv_comp]
   simp only [GroupoidInFunctors.compose]
@@ -417,7 +415,7 @@ public theorem evalMap_identity {C : Type u} [Category.{v} C]
   have h := (evalFunctor G f).map_id x
   have h' := congrArg
     (fun g : EvalHom G T' (G.objects.map f x) (G.objects.map f x) =>
-      (G.evaluationArrowEquiv T' (G.objects.map f x) (G.objects.map f x) g).val) h
+      (G.evaluationArrowEquiv T' (G.objects.map f x) (G.objects.map f x) g).1) h
   simp only [evalFunctor] at h'
   simpa only [evalMap, Equiv.apply_symm_apply, GroupoidInFunctors.identity] using h'
 
@@ -428,7 +426,7 @@ public noncomputable def inverseArrow {C : Type u} [Category.{v} C]
   letI := G.evaluationGroupoid T
   exact (G.evaluationArrowEquiv T (G.target.app T a) (G.source.app T a)
     (Groupoid.inv ((G.evaluationArrowEquiv T (G.source.app T a)
-      (G.target.app T a)).symm ⟨a, rfl, rfl⟩))).val
+      (G.target.app T a)).symm ⟨a, rfl, rfl⟩))).1
 
 /-- The inverse of an arrow has the target of the arrow as source and its source as target. -/
 private theorem inverseArrow_source_target {C : Type u} [Category.{v} C]
@@ -437,7 +435,7 @@ private theorem inverseArrow_source_target {C : Type u} [Category.{v} C]
       G.target.app T (inverseArrow G T a) = G.source.app T a := by
   let := G.evaluationGroupoid T
   unfold inverseArrow
-  exact (G.evaluationArrowEquiv T _ _ _).property
+  exact (G.evaluationArrowEquiv T _ _ _).2
 
 /-- The source of the inverse of an arrow is the target of that arrow. -/
 public theorem inverseArrow_source {C : Type u} [Category.{v} C]
@@ -505,9 +503,9 @@ public theorem evalMap_inverse {C : Type u} [Category.{v} C]
     let q := G.evaluationArrowEquiv T x y
     let f₀ := q.symm ⟨a, rfl, rfl⟩
     have h := congrArg
-      (fun g : EvalHom G T y y => (G.evaluationArrowEquiv T y y g).val)
+      (fun g : EvalHom G T y y => (G.evaluationArrowEquiv T y y g).1)
       (Groupoid.inv_comp f₀)
-    change G.compose T a (inverseArrow G T a) _ = G.identity T y
+    show G.compose T a (inverseArrow G T a) _ = G.identity T y
     simpa only [G.evaluationArrowEquiv_comp, G.evaluationArrowEquiv_id,
       GroupoidInFunctors.compose, inverseArrow, x, y, q, f₀,
       Equiv.apply_symm_apply] using h
@@ -532,7 +530,7 @@ public theorem evalMap_inverse {C : Type u} [Category.{v} C]
       _ = (fb ≫ fa) ≫ Groupoid.inv fa := by rw [← Category.assoc]
       _ = 𝟙 _ ≫ Groupoid.inv fa := by rw [hcat]
       _ = Groupoid.inv fa := by simp
-  have h := congrArg (fun g : EvalHom G T' y' x' => (qi g).val) hinv
+  have h := congrArg (fun g : EvalHom G T' y' x' => (qi g).1) hinv
   simpa only [Equiv.apply_symm_apply, inverseArrow, a', b', b, fa, fb, qa, qi,
     x', y'] using h
 
@@ -548,7 +546,7 @@ public theorem existsUnique_identity {C : Type u} [Category.{v} C]
     naturality := by
       intro T T' f
       ext x
-      change G.identity T' (G.objects.map f x) = G.arrows.map f (G.identity T x)
+      show G.identity T' (G.objects.map f x) = G.arrows.map f (G.identity T x)
       exact (evalMap_identity G f x).symm
   }, ?_, ?_⟩
   · intro T x; rfl
@@ -566,7 +564,7 @@ public theorem existsUnique_inverse {C : Type u} [Category.{v} C]
     naturality := by
       intro T T' f
       ext a
-      change inverseArrow G T' (G.arrows.map f a) =
+      show inverseArrow G T' (G.arrows.map f a) =
         G.arrows.map f (inverseArrow G T a)
       exact (evalMap_inverse G f a).symm
   }, ?_, ?_⟩
@@ -640,35 +638,35 @@ public noncomputable def evaluationMap {C : Type u} [Category.{v} C]
     G.Evaluation T ⥤ G.Evaluation S where
   obj x := G.objects.map f x
   map {x y} a := (G.evaluationArrowEquiv S _ _).symm
-    ⟨G.arrows.map f (G.evaluationArrowEquiv T x y a).val,
+    ⟨G.arrows.map f (G.evaluationArrowEquiv T x y a).1,
       (NatTrans.naturality_apply G.source f _).trans
-        (congrArg (G.objects.map f) (G.evaluationArrowEquiv T x y a).property.1),
+        (congrArg (G.objects.map f) (G.evaluationArrowEquiv T x y a).2.1),
       (NatTrans.naturality_apply G.target f _).trans
-        (congrArg (G.objects.map f) (G.evaluationArrowEquiv T x y a).property.2)⟩
+        (congrArg (G.objects.map f) (G.evaluationArrowEquiv T x y a).2.2)⟩
   map_id x := by
     let : Groupoid.{w} (G.objects.obj S) := G.evaluationGroupoid S
     let a : (G.objects.map f x) ⟶ (G.objects.map f x) :=
       (G.evaluationArrowEquiv S _ _).symm
         ⟨G.arrows.map f (G.identity T x),
           (NatTrans.naturality_apply G.source f _).trans
-            (congrArg (G.objects.map f) (G.evaluationArrowEquiv T x x (𝟙 x)).property.1),
+            (congrArg (G.objects.map f) (G.evaluationArrowEquiv T x x (𝟙 x)).2.1),
           (NatTrans.naturality_apply G.target f _).trans
-            (congrArg (G.objects.map f) (G.evaluationArrowEquiv T x x (𝟙 x)).property.2)⟩
+            (congrArg (G.objects.map f) (G.evaluationArrowEquiv T x x (𝟙 x)).2.2)⟩
     change a = 𝟙 _
     have h : a ≫ a = a := by
       apply (G.evaluationArrowEquiv S _ _).injective
       apply Subtype.ext
       simp only [G.evaluationArrowEquiv_comp, a, Equiv.apply_symm_apply]
       have ht : G.compose T (G.identity T x) (G.identity T x)
-          ((G.evaluationArrowEquiv T x x (𝟙 x)).property.1.trans
-            (G.evaluationArrowEquiv T x x (𝟙 x)).property.2.symm) = G.identity T x := by
+          ((G.evaluationArrowEquiv T x x (𝟙 x)).2.1.trans
+            (G.evaluationArrowEquiv T x x (𝟙 x)).2.2.symm) = G.identity T x := by
         simpa only [Category.id_comp, G.evaluationArrowEquiv_id] using
           (G.evaluationArrowEquiv_comp T (𝟙 x) (𝟙 x)).symm
       have hn := NatTrans.naturality_apply G.comp f
         (show (composableArrows G.objects G.arrows G.source G.target).obj T from
           ⟨(G.identity T x, G.identity T x),
-            (G.evaluationArrowEquiv T x x (𝟙 x)).property.1.trans
-              (G.evaluationArrowEquiv T x x (𝟙 x)).property.2.symm⟩)
+            (G.evaluationArrowEquiv T x x (𝟙 x)).2.1.trans
+              (G.evaluationArrowEquiv T x x (𝟙 x)).2.2.symm⟩)
       exact hn.trans (congrArg (G.arrows.map f) ht)
     have h' := congrArg (fun b : (G.objects.map f x) ⟶ (G.objects.map f x) =>
       b ≫ inv a) h
@@ -679,10 +677,10 @@ public noncomputable def evaluationMap {C : Type u} [Category.{v} C]
     simp only [G.evaluationArrowEquiv_comp, Equiv.apply_symm_apply]
     have hn := NatTrans.naturality_apply G.comp f
       (show (composableArrows G.objects G.arrows G.source G.target).obj T from
-        ⟨((G.evaluationArrowEquiv T y z b).val,
-          (G.evaluationArrowEquiv T x y a).val),
-          (G.evaluationArrowEquiv T y z b).property.1.trans
-            (G.evaluationArrowEquiv T x y a).property.2.symm⟩)
+        ⟨((G.evaluationArrowEquiv T y z b).1,
+          (G.evaluationArrowEquiv T x y a).1),
+          (G.evaluationArrowEquiv T y z b).2.1.trans
+            (G.evaluationArrowEquiv T x y a).2.2.symm⟩)
     exact hn.symm
 
 /-- A transport of the source does not change the arrow represented by a morphism of an
@@ -690,8 +688,8 @@ evaluated groupoid. -/
 public theorem evaluationArrowEquiv_eqToHom_comp {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C) (T : C)
     {x x' y : G.Evaluation T} (hx : x' = x) (a : x ⟶ y) :
-    (G.evaluationArrowEquiv T x' y (eqToHom hx ≫ a)).val =
-      (G.evaluationArrowEquiv T x y a).val := by
+    (G.evaluationArrowEquiv T x' y (eqToHom hx ≫ a)).1 =
+      (G.evaluationArrowEquiv T x y a).1 := by
   cases hx
   simp
 
@@ -701,8 +699,8 @@ public lemma hom_eq_transport {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C) (T : C)
     {x x' y y' : G.Evaluation T} (hx : x = x') (hy : y = y')
     (a : x ⟶ y) (b : x' ⟶ y')
-    (h : (G.evaluationArrowEquiv T x y a).val =
-      (G.evaluationArrowEquiv T x' y' b).val) :
+    (h : (G.evaluationArrowEquiv T x y a).1 =
+      (G.evaluationArrowEquiv T x' y' b).1) :
     a = eqToHom hx ≫ b ≫ eqToHom hy.symm := by
   cases hx; cases hy
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
@@ -760,8 +758,8 @@ underlying elements of the arrow functor. -/
 public theorem evaluationMap_map_arrow {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C) {T S : C} (f : T ⟶ S)
     {x y : G.Evaluation T} (a : x ⟶ y) :
-    (G.evaluationArrowEquiv S _ _ ((evaluationMap G f).map a)).val =
-      G.arrows.map f (G.evaluationArrowEquiv T x y a).val := by
+    (G.evaluationArrowEquiv S _ _ ((evaluationMap G f).map a)).1 =
+      G.arrows.map f (G.evaluationArrowEquiv T x y a).1 := by
   simp only [evaluationMap, Equiv.apply_symm_apply]
 
 /-- The value of the evaluation functor at `T` is the evaluated groupoid at `T`. -/
@@ -783,37 +781,37 @@ functor to the Grothendieck construction of the evaluated groupoids. -/
 public noncomputable def quotientMorphism {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C) :
     G.objects.Elements ⥤ Grothendieck (evaluationFunctor G) where
-  obj X := ⟨X.obj, X.val⟩
+  obj X := ⟨X.1, X.2⟩
   map {X Y} f :=
-    { base := f.hom
-      fiber := eqToHom f.map_val }
+    { base := f.1
+      fiber := eqToHom f.2 }
   map_id X := by
     apply Grothendieck.ext _ _ rfl
     simp
   map_comp f g := by
     apply Grothendieck.ext _ _ (by simp)
-    change _ = _ ≫ (evaluationMap G g.hom).map (eqToHom f.map_val) ≫ _
-    rw [eqToHom_map (evaluationMap G g.hom) f.map_val]
+    change _ = _ ≫ (evaluationMap G g.1).map (eqToHom f.2) ≫ _
+    rw [eqToHom_map (evaluationMap G g.1) f.2]
     simp only [eqToHom_trans]
 
 /-- The quotient morphism sends an element `(T, x)` to an object over `T`. -/
 @[simp]
 public theorem quotientMorphism_obj_base {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C) (X : G.objects.Elements) :
-    ((quotientMorphism G).obj X).base = X.obj := rfl
+    ((quotientMorphism G).obj X).base = X.1 := rfl
 
 /-- The quotient morphism sends an element `(T, x)` to an object with fiber `x`. -/
 @[simp]
 public theorem quotientMorphism_obj_fiber {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C) (X : G.objects.Elements) :
-    ((quotientMorphism G).obj X).fiber = X.val := rfl
+    ((quotientMorphism G).obj X).fiber = X.2 := rfl
 
 /-- The quotient morphism sends a morphism of elements over `f` to a morphism over `f`. -/
 @[simp]
 public theorem quotientMorphism_map_base {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C)
     {X Y : G.objects.Elements} (f : X ⟶ Y) :
-    ((quotientMorphism G).map f).base = f.hom := rfl
+    ((quotientMorphism G).map f).base = f.1 := rfl
 
 /-- The fiber component of the image of a morphism of elements under the quotient morphism is
 an identity arrow. -/
@@ -821,19 +819,19 @@ an identity arrow. -/
 public theorem quotientMorphism_map_arrow {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C)
     {X Y : G.objects.Elements} (f : X ⟶ Y) :
-    (G.evaluationArrowEquiv Y.obj _ _ ((quotientMorphism G).map f).fiber).val =
-      G.identity Y.obj Y.val := by
+    (G.evaluationArrowEquiv Y.1 _ _ ((quotientMorphism G).map f).fiber).1 =
+      G.identity Y.1 Y.2 := by
   have eval_eqToHom (T : C) {x y : G.Evaluation T} (h : x = y) :
-      (G.evaluationArrowEquiv T x y (eqToHom h)).val = G.identity T y := by
+      (G.evaluationArrowEquiv T x y (eqToHom h)).1 = G.identity T y := by
     cases h; rfl
-  change (G.evaluationArrowEquiv Y.obj _ _ (eqToHom f.map_val)).val = _
-  exact eval_eqToHom Y.obj f.map_val
+  show (G.evaluationArrowEquiv Y.1 _ _ (eqToHom f.2)).1 = _
+  exact eval_eqToHom Y.1 f.2
 
 /-- The quotient morphism lies over the identity of the base category. -/
 public theorem quotientMorphism_over {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C) :
     quotientMorphism G ⋙ Grothendieck.forget (evaluationFunctor G) =
-      Functor.Elements.π G.objects := rfl
+      CategoryOfElements.π G.objects := rfl
 
 open CategoryTheory.Functor
 
@@ -955,8 +953,8 @@ private lemma groth_op_fiber_groupoid3 {C : Type u} [Category.{v} C]
   refine ⟨?_⟩
   intro a b f
   let p := (Grothendieck.forget F).op
-  let φ0 : a.val ⟶ b.val := Fiber.fiberInclusion.map f
-  have hLift : p.IsHomLift (𝟙 S) φ0 := f.property
+  let φ0 : a.1 ⟶ b.1 := Fiber.fiberInclusion.map f
+  have hLift : p.IsHomLift (𝟙 S) φ0 := f.2
   have hfac := IsHomLift.fac' p (𝟙 S) φ0
   have hφmap : IsIso (p.map φ0) := by
     rw [hfac]
@@ -975,11 +973,11 @@ private lemma groth_op_fiber_groupoid3 {C : Type u} [Category.{v} C]
     simpa using IsHomLift.inv (p := p) (f := 𝟙 S) (φ := φ0)⟩
   refine ⟨⟨finv, ?_, ?_⟩⟩
   · apply Fiber.hom_ext
-    change φ0 ≫ inv φ0 = _
+    show φ0 ≫ inv φ0 = _
     simp only [op_obj, IsIso.hom_inv_id, map_id, φ0]
     rfl
   · apply Fiber.hom_ext
-    change inv φ0 ≫ φ0 = _
+    show inv φ0 ≫ φ0 = _
     simp only [op_obj, IsIso.inv_hom_id, map_id, φ0]
     rfl
 
@@ -990,7 +988,7 @@ public theorem quotientProjection_cofibered {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C) :
     IsCofiberedInGroupoids
       (Grothendieck.forget (evaluationFunctor G)) := by
-  change (Grothendieck.forget (evaluationFunctor G)).op.IsFiberedInGroupoids
+  show (Grothendieck.forget (evaluationFunctor G)).op.IsFiberedInGroupoids
   let : (Grothendieck.forget (evaluationFunctor G)).op.IsFibered :=
     grothendieck_forget_op_fibered2 (evaluationFunctor G)
   exact Functor.IsFiberedInGroupoids.mk' (fun S =>

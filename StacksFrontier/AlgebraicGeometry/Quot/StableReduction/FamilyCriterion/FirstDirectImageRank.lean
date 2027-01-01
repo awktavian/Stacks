@@ -33,7 +33,7 @@ All in the namespace `Stacks.AlgebraicGeometry.NodalFamilyCohomology`.
 
 The rank is computed on the Čech model of `isFiniteLocallyFree_cohomology_one_of_specTarget`:
 near a prime `p` of `A`, `H¹` of the model is free of rank `dim_{κ(p)} H¹(X_p, 𝒪)`, see
-`StacksFrontier.AlgebraicGeometry.Quot.StableReduction.FamilyCriterion.FirstDirectImageRankCech`.
+`StacksFrontier/AlgebraicGeometry/Quot/StableReduction/FamilyCriterion/FirstDirectImageRankCech.lean`.
 The genus of the fibre over the field-valued point `Spec κ(p) ⟶ Spec A` is the genus of the
 scheme-theoretic fibre at the image point, by invariance of the genus under extension of the
 ground field (`genus_eq_of_isPullback_of_forall_genus`).
@@ -151,28 +151,28 @@ theorem isFiniteLocallyFreeOfRank_rightDerived_one (f : X ⟶ S) [IsProper f]
     Scheme.Modules.IsFiniteLocallyFreeOfRank
       (((Scheme.Modules.pushforward f).rightDerived 1).obj
         (SheafOfModules.unit X.ringCatSheaf)) r := by
-  refine Scheme.Modules.isFiniteLocallyFreeOfRank_of_iSup_eq_top (fun V : S.affineOpens => V.val)
+  refine Scheme.Modules.isFiniteLocallyFreeOfRank_of_iSup_eq_top (fun V : S.affineOpens => V.1)
     (iSup_affineOpens_eq_top S) fun V => ?_
-  have : IsAffine V.val.toScheme := V.property
-  set g := f ∣_ V.val
-  set e := V.val.toScheme.isoSpec
-  set h : (f ⁻¹ᵁ V.val).toScheme ⟶ Spec (.of Γ(V.val.toScheme, ⊤)) := g ≫ e.hom
+  have : IsAffine V.1.toScheme := V.2
+  set g := f ∣_ V.1
+  set e := V.1.toScheme.isoSpec
+  set h : (f ⁻¹ᵁ V.1).toScheme ⟶ Spec (.of Γ(V.1.toScheme, ⊤)) := g ≫ e.hom
   have hg : IsAtWorstNodalOfRelativeDimensionOne g :=
-    hf.of_isPullback (isPullback_morphismRestrict f V.val).flip
+    hf.of_isPullback (isPullback_morphismRestrict f V.1).flip
   have hsq : IsPullback (𝟙 _) h g e.inv := IsPullback.of_horiz_isIso ⟨by simp [h]⟩
   have : IsProper h := MorphismProperty.of_isPullback (P := @IsProper) hsq
-    (inferInstanceAs (IsProper (f ∣_ V.val)))
+    (inferInstanceAs (IsProper (f ∣_ V.1)))
   have : GeometricallyConnected h :=
     MorphismProperty.of_isPullback (P := @GeometricallyConnected) hsq
-      (inferInstanceAs (GeometricallyConnected (f ∣_ V.val)))
-  have hbig : IsPullback (f ⁻¹ᵁ V.val).ι h f (e.inv ≫ V.val.ι) := by
-    simpa using hsq.paste_horiz (isPullback_morphismRestrict f V.val).flip
-  have hrh : ∀ t : Spec (.of Γ(V.val.toScheme, ⊤)), genus (h.fiberToSpecResidueField t) = r :=
+      (inferInstanceAs (GeometricallyConnected (f ∣_ V.1)))
+  have hbig : IsPullback (f ⁻¹ᵁ V.1).ι h f (e.inv ≫ V.1.ι) := by
+    simpa using hsq.paste_horiz (isPullback_morphismRestrict f V.1).flip
+  have hrh : ∀ t : Spec (.of Γ(V.1.toScheme, ⊤)), genus (h.fiberToSpecResidueField t) = r :=
     fun t => genus_eq_of_isPullback_of_forall_genus
       ((IsPullback.of_hasPullback h (Scheme.fromSpecResidueField _ t)).paste_horiz hbig) r hr
   have hR :=
     isFiniteLocallyFreeOfRank_rightDerived_one_of_specTarget h (hg.of_isPullback hsq) r hrh
-  set O' : (f ⁻¹ᵁ V.val).toScheme.Modules := SheafOfModules.unit (f ⁻¹ᵁ V.val).toScheme.ringCatSheaf
+  set O' : (f ⁻¹ᵁ V.1).toScheme.Modules := SheafOfModules.unit (f ⁻¹ᵁ V.1).toScheme.ringCatSheaf
   set N := ((Scheme.Modules.pushforward g).rightDerived 1).obj O'
   -- transport along `e`
   let eh : (Scheme.Modules.pushforward e.hom).obj N ≅
@@ -188,13 +188,13 @@ theorem isFiniteLocallyFreeOfRank_rightDerived_one (f : X ⟶ S) [IsProper f]
   -- restriction to `V`
   let := HasDerivedCategory.standard X.Modules
   let := HasDerivedCategory.standard S.Modules
-  let := HasDerivedCategory.standard (f ⁻¹ᵁ V.val).toScheme.Modules
-  let := HasDerivedCategory.standard V.val.toScheme.Modules
-  let eV : N ≅ (Scheme.Modules.restrictFunctor V.val.ι).obj
+  let := HasDerivedCategory.standard (f ⁻¹ᵁ V.1).toScheme.Modules
+  let := HasDerivedCategory.standard V.1.toScheme.Modules
+  let eV : N ≅ (Scheme.Modules.restrictFunctor V.1.ι).obj
       (((Scheme.Modules.pushforward f).rightDerived 1).obj (SheafOfModules.unit X.ringCatSheaf)) :=
     (Stacks.DerivedIndexing.rightDerivedIso (Scheme.Modules.pushforward g) 1).app O' ≪≫
-      Stacks.AlgebraicGeometry.TopDegreeBaseChange.firstDirectImageRestrictIso f V.val ≪≫
-      (Scheme.Modules.restrictFunctor V.val.ι).mapIso
+      Stacks.AlgebraicGeometry.TopDegreeBaseChange.firstDirectImageRestrictIso f V.1 ≪≫
+      (Scheme.Modules.restrictFunctor V.1.ι).mapIso
         ((Stacks.DerivedIndexing.rightDerivedIso (Scheme.Modules.pushforward f) 1).app
           (SheafOfModules.unit X.ringCatSheaf)).symm
   exact h2.of_iso eV

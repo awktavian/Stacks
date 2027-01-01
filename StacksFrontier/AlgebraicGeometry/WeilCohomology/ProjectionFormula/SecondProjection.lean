@@ -156,19 +156,19 @@ theorem PoincareDualityPushforwardSetup.externalProduct_eq_mul [HasBinaryProduct
 pair of degrees `(p, q)` with `p + q = m` it is `α ⊗ β ↦ pr₁^*α ∪ pr₂^*β`. -/
 noncomputable def PoincareDualityPushforwardSetup.kunnethMap [HasBinaryProduct X Y] (m : ℤ) :
     (⨁ pq : {pq : ℤ × ℤ // pq.1 + pq.2 = m},
-        (S.H X).piece pq.val.1 ⊗[F] (S.H Y).piece pq.val.2) →ₗ[F] (S.H (X ⨯ Y)).piece m :=
+        (S.H X).piece pq.1.1 ⊗[F] (S.H Y).piece pq.1.2) →ₗ[F] (S.H (X ⨯ Y)).piece m :=
   DirectSum.toModule F _ _ fun pq =>
-    (ExternallyGraded.degreeCast (R := F) (X := (S.H (X ⨯ Y)).piece) pq.property).comp
-      (TensorProduct.lift (S.externalProductMap pq.val.1 pq.val.2))
+    (ExternallyGraded.degreeCast (R := F) (X := (S.H (X ⨯ Y)).piece) pq.2).comp
+      (TensorProduct.lift (S.externalProductMap pq.1.1 pq.1.2))
 
 /-- The Künneth map on the generator of the summand indexed by `(p, q)` is the exterior
 product. -/
 theorem PoincareDualityPushforwardSetup.kunnethMap_lof [HasBinaryProduct X Y] {m : ℤ}
     (pq : {pq : ℤ × ℤ // pq.1 + pq.2 = m})
-    (t : (S.H X).piece pq.val.1 ⊗[F] (S.H Y).piece pq.val.2) :
+    (t : (S.H X).piece pq.1.1 ⊗[F] (S.H Y).piece pq.1.2) :
     S.kunnethMap m (DirectSum.lof F _ _ pq t) =
-      ExternallyGraded.degreeCast (R := F) (X := (S.H (X ⨯ Y)).piece) pq.property
-        (TensorProduct.lift (S.externalProductMap pq.val.1 pq.val.2) t) := by
+      ExternallyGraded.degreeCast (R := F) (X := (S.H (X ⨯ Y)).piece) pq.2
+        (TensorProduct.lift (S.externalProductMap pq.1.1 pq.1.2) t) := by
   simp only [PoincareDualityPushforwardSetup.kunnethMap, DirectSum.toModule_lof,
     LinearMap.comp_apply]
 
@@ -177,17 +177,17 @@ its two factors lies above the top degree of its own variety. -/
 theorem PoincareDualityPushforwardSetup.kunnethMap_eq_zero_of_lt [HasBinaryProduct X Y] {m : ℤ}
     (hm : 2 * (S.dimension X : ℤ) + 2 * (S.dimension Y : ℤ) < m)
     (x : ⨁ pq : {pq : ℤ × ℤ // pq.1 + pq.2 = m},
-      (S.H X).piece pq.val.1 ⊗[F] (S.H Y).piece pq.val.2) :
+      (S.H X).piece pq.1.1 ⊗[F] (S.H Y).piece pq.1.2) :
     S.kunnethMap m x = 0 := by
   refine DirectSum.induction_on x (by simp) (fun pq t ↦ ?_) (fun u u' hu hu' ↦ by simp [hu, hu'])
   rw [← DirectSum.lof_eq_of F, S.kunnethMap_lof]
-  have ht : TensorProduct.lift (S.externalProductMap pq.val.1 pq.val.2) t = 0 := by
-    refine TensorProduct.inductionOn t (fun a b ↦ ?_) (fun t t' h h' ↦ by simp [h, h'])
-    rcases lt_or_ge (2 * (S.dimension X : ℤ)) pq.val.1 with h | h
-    · rw [S.bounded X pq.val.1 (.inr h) a]
+  have ht : TensorProduct.lift (S.externalProductMap pq.1.1 pq.1.2) t = 0 := by
+    refine TensorProduct.induction_on t (by simp) (fun a b ↦ ?_) (fun t t' h h' ↦ by simp [h, h'])
+    rcases lt_or_ge (2 * (S.dimension X : ℤ)) pq.1.1 with h | h
+    · rw [S.bounded X pq.1.1 (.inr h) a]
       simp
-    · have hb : 2 * (S.dimension Y : ℤ) < pq.val.2 := by have := pq.property; omega
-      rw [S.bounded Y pq.val.2 (.inr hb) b]
+    · have hb : 2 * (S.dimension Y : ℤ) < pq.1.2 := by have := pq.2; omega
+      rw [S.bounded Y pq.1.2 (.inr hb) b]
       simp
   rw [ht, map_zero]
 
@@ -211,7 +211,7 @@ theorem PoincareDualityPushforwardSetup.externalProduct_top_ne_zero [HasBinaryPr
     simp at himg
   have hlof : DirectSum.lof F
       {pq : ℤ × ℤ // pq.1 + pq.2 = 2 * (S.dimension X : ℤ) + 2 * (S.dimension Y : ℤ)}
-      (fun pq => (S.H X).piece pq.val.1 ⊗[F] (S.H Y).piece pq.val.2)
+      (fun pq => (S.H X).piece pq.1.1 ⊗[F] (S.H Y).piece pq.1.2)
       ⟨(2 * (S.dimension X : ℤ), 2 * (S.dimension Y : ℤ)), rfl⟩ (a ⊗ₜ[F] c) = 0 := by
     refine (kunneth _).1 ?_
     rw [map_zero, S.kunnethMap_lof, TensorProduct.lift.tmul]
@@ -219,7 +219,7 @@ theorem PoincareDualityPushforwardSetup.externalProduct_top_ne_zero [HasBinaryPr
   refine htne ?_
   simpa using congrArg (DirectSum.component F
     {pq : ℤ × ℤ // pq.1 + pq.2 = 2 * (S.dimension X : ℤ) + 2 * (S.dimension Y : ℤ)}
-    (fun pq => (S.H X).piece pq.val.1 ⊗[F] (S.H Y).piece pq.val.2)
+    (fun pq => (S.H X).piece pq.1.1 ⊗[F] (S.H Y).piece pq.1.2)
     ⟨(2 * (S.dimension X : ℤ), 2 * (S.dimension Y : ℤ)), rfl⟩) hlof
 
 /-- **The product of `X` and `Y` is equidimensional of dimension `dim X + dim Y`**, derived from

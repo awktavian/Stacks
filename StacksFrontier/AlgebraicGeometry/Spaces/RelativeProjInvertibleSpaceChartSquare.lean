@@ -221,7 +221,7 @@ theorem inv_canHom_eq {W Z X : Scheme.{u}} (q : W ⟶ Z) (g : Z ⟶ X) (pi : W �
       (Scheme.Modules.pullbackCongr hpi).inv.app F ≫
         (Scheme.Modules.pullbackComp q g).inv.app F := by
   refine (IsIso.eq_inv_of_hom_inv_id ?_).symm
-  change ((Scheme.Modules.pullbackComp q g).hom.app F ≫
+  show ((Scheme.Modules.pullbackComp q g).hom.app F ≫
       (Scheme.Modules.pullbackCongr hpi).hom.app F) ≫
     (Scheme.Modules.pullbackCongr hpi).inv.app F ≫
       (Scheme.Modules.pullbackComp q g).inv.app F = 𝟙 _
@@ -235,7 +235,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O))
   [hL : Stacks.SheafOfModules.IsInvertible (smallEtaleRingedTopos B S hS X).O.obj
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property L]
-  {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.obj)
+  {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.1)
 
 /-- **The underlying morphism of the comparison `τ^*((x^*ℒ)^{⊗ d}) ⟶ ((x ∘ τ)^*ℒ)^{⊗ d}`**: the
 comparison of the integral tensor powers of [Stacks, Tag 01CU] under pullback, followed by the
@@ -275,7 +275,7 @@ variable (s : RelativeProjSituation.{u, m})
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedTopos s.shrink.site s.shrink.base s.shrink.containsBase X).O).property L))
   {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
-  (x : yoneda.obj T ⟶ X.obj)
+  (x : yoneda.obj T ⟶ X.1)
 
 /-- **The comparison `τ^*(x^*ℒ) ≅ (x ∘ τ)^*ℒ` of the restriction datum of a pair `(ℒ, ψ)` on the
 small étale site of `X` is `AlgebraicGeometry.Space.pointLineIso`**: the two are the same after one

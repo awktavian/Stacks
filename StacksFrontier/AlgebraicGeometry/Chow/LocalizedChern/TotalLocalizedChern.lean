@@ -85,10 +85,10 @@ variable {D} (hE : HasDefinedChernClasses D.E) (h : D.IsFiniteLocallyFreeOfRankL
 /-- **The localized Chern class `c_i(Z ⟶ X, E)` in an integer degree `i ≥ p`**: the class of
 Remark 0GUK for the data at the cutoff `i`. -/
 def localizedChernOfLe (i : {i : ℤ // (D.p : ℤ) ≤ i}) :
-    BivariantClass D.base (gysinSystemOfInvertible D.base) (D.i ≫ D.a) D.a D.i rfl i.val :=
+    BivariantClass D.base (gysinSystemOfInvertible D.base) (D.i ≫ D.a) D.a D.i rfl i.1 :=
   bivariantClassDegreeCongr D.base _ (D.i ≫ D.a) D.a D.i rfl
-    (Int.toNat_of_nonneg (le_trans (Int.natCast_nonneg D.p) i.property))
-    ((D.ofLe (q := i.val.toNat) (by have := i.property; omega)).localizedChern hE (h.ofLe _))
+    (Int.toNat_of_nonneg (le_trans (Int.natCast_nonneg D.p) i.2))
+    ((D.ofLe (q := i.1.toNat) (by have := i.2; omega)).localizedChern hE (h.ofLe _))
 
 /-- **Stacks 0FBC for a perfect object: the total localized Chern class**
 `c⁽ᵖ⁾(Z ⟶ X, E) ∈ A⁽ᵖ⁾(Z ⟶ X)`. Its component in a degree `0 ≤ i < p` is the Chern class
@@ -97,18 +97,18 @@ class `c_i(Z ⟶ X, E) ∈ Aⁱ(Z ⟶ X)` of Remark 0GUK (of Stacks 0FB2 in Situ
 def totalLocalizedChern :
     localizedBivariantGrading D.base (gysinSystemOfInvertible D.base) (D.i ≫ D.a) D.a D.i rfl D.p :=
   LocalizedChernData.totalLocalizedChernClass D (gysinSystemOfInvertible D.base)
-    (fun i => (perfectChernClass D.base D.a hE).intComponent D.base D.a i.val)
+    (fun i => (perfectChernClass D.base D.a hE).intComponent D.base D.a i.1)
     (localizedChernOfLe hE h)
 
 /-- The components of `c⁽ᵖ⁾(Z ⟶ X, E)` below the cutoff are the Chern classes of `E` (zero in the
 negative degrees). -/
 theorem totalLocalizedChern_fst (i : {i : ℤ // i < (D.p : ℤ)}) :
     (totalLocalizedChern hE h).1 i =
-      (perfectChernClass D.base D.a hE).intComponent D.base D.a i.val := by
-  by_cases h0 : 0 ≤ i.val
-  · exact LocalizedChernData.totalLocalizedChernClass_fst_of_nonneg D _ _ _ i.property h0
+      (perfectChernClass D.base D.a hE).intComponent D.base D.a i.1 := by
+  by_cases h0 : 0 ≤ i.1
+  · exact LocalizedChernData.totalLocalizedChernClass_fst_of_nonneg D _ _ _ i.2 h0
   · rw [TotalChowClass.intComponent_of_neg _ (not_le.mp h0)]
-    exact LocalizedChernData.totalLocalizedChernClass_fst_of_neg D _ _ _ i.property (not_le.mp h0)
+    exact LocalizedChernData.totalLocalizedChernClass_fst_of_neg D _ _ _ i.2 (not_le.mp h0)
 
 /-- The components of `c⁽ᵖ⁾(Z ⟶ X, E)` from the cutoff on are the localized Chern classes. -/
 theorem totalLocalizedChern_snd (i : {i : ℤ // (D.p : ℤ) ≤ i}) :
@@ -147,7 +147,7 @@ theorem localizedGradingRestriction_totalLocalizedChern {X' : Scheme.{u}} (f : X
   · rw [localizedGradingRestriction_fst, totalLocalizedChern_fst, totalLocalizedChern_fst,
       TotalChowClass.chowCohomologyRestriction_intComponent f,
       res_perfectChernClass_derivedPullback_of_comp_eq D.base D.a hE f rfl (hE.derivedPullback f)]
-  · have hq : D.p ≤ n.val.toNat := by have := n.property; omega
+  · have hq : D.p ≤ n.1.toNat := by have := n.2; omega
     have : LocallyOfFiniteType (X := X') (Y := (D.ofLe hq).X) f := ‹LocallyOfFiniteType f›
     have key : supportedRestriction D.base (D.i ≫ D.a) D.a D.i rfl f
         ((D.ofLe hq).localizedChern hE (h.ofLe hq)) =
@@ -247,7 +247,7 @@ theorem totalLocalizedChern_triangle_fst (a : E₁ ⟶ E₂) (b : E₂ ⟶ E₃)
         (totalLocalizedChern (D := D.withObject E₃ p₃ h₃ r₃) d₃
           (D.isFiniteLocallyFreeOfRankLTOnComplement_withObject r₃))).1 n := by
   rw [localizedGradingMul_fst, totalLocalizedChern_fst,
-    perfectChernClass_triangle D.base D.a (Triangle.mk a b c) hT h₁ h₂ hc d₁ d₂ d₃,
+    perfectChernClass_triangle D.base D.a (Triangle.mk a b c) hT h₁ h₂ h₃ hc d₁ d₂ d₃,
     TotalChowClass.intComponent_mul]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [localizedGradingPush_totalLocalizedChern (D := D.withObject E₁ p₁ h₁ r₁) d₁ _,

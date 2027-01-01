@@ -203,10 +203,10 @@ lemma etale_gluedRelationProj [Etale p] : Etale (gluedRelationProj ι d p hp) :=
       (Scheme.gluePairInr ι d).opensRange) ?_ fun b ↦ ?_
   · exact iSup_bool_eq.trans (Scheme.gluePair_opensRange_sup ι d)
   · cases b
-    · rw [Bool.cond_false, ← Scheme.Hom.isoOpensRange_inv_comp, Category.assoc,
+    · rw [cond_false, ← Scheme.Hom.isoOpensRange_inv_comp, Category.assoc,
         gluePairInr_gluedRelationProj]
       infer_instance
-    · rw [Bool.cond_true, ← Scheme.Hom.isoOpensRange_inv_comp, Category.assoc,
+    · rw [cond_true, ← Scheme.Hom.isoOpensRange_inv_comp, Category.assoc,
         gluePairInl_gluedRelationProj, Category.comp_id]
       infer_instance
 
@@ -217,7 +217,7 @@ lemma exists_gluePairInr_of_forall_mem {T : Scheme.{u}} (r : T ⟶ Scheme.gluePa
   refine ⟨IsOpenImmersion.lift (Scheme.gluePairInr ι d) (U.ι ≫ r) ?_,
     IsOpenImmersion.lift_fac _ _ _⟩
   rintro _ ⟨u, rfl⟩
-  have hu : r u.val ∈ gluedRelationProj ι d p hp ⁻¹ᵁ ι.opensRange := hU u.property
+  have hu : r u.1 ∈ gluedRelationProj ι d p hp ⁻¹ᵁ ι.opensRange := hU u.2
   rw [preimage_opensRange_gluedRelationProj] at hu
   exact hu
 
@@ -231,12 +231,12 @@ lemma exists_gluePairInl_of_not_mem {T : Scheme.{u}} (r : T ⟶ Scheme.gluePair 
   · obtain ⟨v, hv⟩ | ⟨q, hq⟩ := Scheme.gluePair_jointly_surjective ι d (r τ)
     · exact ⟨v, hv⟩
     · refine absurd ?_ hτ
-      change r τ ∈ gluedRelationProj ι d p hp ⁻¹ᵁ ι.opensRange
+      show r τ ∈ gluedRelationProj ι d p hp ⁻¹ᵁ ι.opensRange
       rw [preimage_opensRange_gluedRelationProj]
       exact ⟨q, hq⟩
   · exact ⟨IsOpenImmersion.lift (Scheme.gluePairInl ι d) (_ ≫ r) (by
       rintro _ ⟨u, rfl⟩
-      exact u.property), IsOpenImmersion.lift_fac _ _ _⟩
+      exact u.2), IsOpenImmersion.lift_fac _ _ _⟩
 
 /-- A point of the diagonal piece `V` of the glued relation projects to itself. -/
 private lemma comp_gluedRelationProj_of_comp_gluePairInl {T U : Scheme.{u}} {v : U ⟶ V}
@@ -429,7 +429,7 @@ lemma _root_.AlgebraicGeometry.Scheme.isPullback_of_openCover_of_isPullback
   · simp only [Iso.refl_hom, Category.comp_id]
     exact ((ha i).isoPullback_hom_snd).symm
   · simp only [Iso.refl_hom, Category.comp_id]
-    change a i ≫ fWY = (ha i).isoPullback.hom ≫ pullback.fst _ _ ≫ fWY
+    show a i ≫ fWY = (ha i).isoPullback.hom ≫ pullback.fst _ _ ≫ fWY
     rw [IsPullback.isoPullback_hom_fst_assoc]
   · simp
   · simp
@@ -470,12 +470,12 @@ theorem isPullback_gluedRelationProjNatTrans ⦃j k : J⦄ (u : j ⟶ k) :
     · exact (isPullback_gluePairFunctorInl_app ι d hβ u).flip
     · exact (isPullback_gluePairFunctorInr_app ι d hα u).flip
   · cases b
-    · change IsPullback (Dv.map u) (Scheme.gluePairInl (ι.app j) (d.app j) ≫ _)
+    · show IsPullback (Dv.map u) (Scheme.gluePairInl (ι.app j) (d.app j) ≫ _)
         (Scheme.gluePairInl (ι.app k) (d.app k) ≫ _) (Dv.map u)
       rw [gluedRelationProjNatTrans_app, gluedRelationProjNatTrans_app,
         gluePairInl_gluedRelationProj, gluePairInl_gluedRelationProj]
       exact IsPullback.of_id_snd
-    · change IsPullback (Dp.map u) (Scheme.gluePairInr (ι.app j) (d.app j) ≫ _)
+    · show IsPullback (Dp.map u) (Scheme.gluePairInr (ι.app j) (d.app j) ≫ _)
         (Scheme.gluePairInr (ι.app k) (d.app k) ≫ _) (Dv.map u)
       rw [gluedRelationProjNatTrans_app, gluedRelationProjNatTrans_app,
         gluePairInr_gluedRelationProj, gluePairInr_gluedRelationProj]

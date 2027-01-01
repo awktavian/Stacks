@@ -152,12 +152,12 @@ variable (C : ChowSituation.{u}) {X Z : Scheme.{u}} (sZ : Z ⟶ C.S) [LocallyOfF
 
 /-- **A cycle vanishing off a closed subscheme is the pushforward of its own inverse image.** -/
 theorem properPushforward_cyclePullbackAlongClosedImmersion_eq (c : CycleGroup C sX m)
-    (hc : ∀ y : X, y ∉ Set.range j.base → c.val y = 0) :
+    (hc : ∀ y : X, y ∉ Set.range j.base → c.1 y = 0) :
     properPushforward C sZ sX j hj m (cyclePullbackAlongClosedImmersion C sZ sX j hj m c) = c := by
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
   rw [properPushforward_cyclePullbackAlongClosedImmersion_apply]
   by_cases h : y ∈ Set.range j.base
-  · exact Set.indicator_of_mem h c.val
+  · exact Set.indicator_of_mem h c.1
   · rw [Set.indicator_of_notMem h, hc y h]
 
 end Descent
@@ -181,7 +181,7 @@ theorem properPushforward_chernCycleOfRestrictedStalk_apply_eq_zero_of_notMem (�
         (integralComponentAt ξ).subschemeι rfl k
         (chernCycleOfRestrictedStalk C p k L (integralComponentAt ξ)
           (isIntegral_integralComponentAt ξ) hDim
-          (genericPointOf_integralComponentAt ξ) m)).val y = 0 := by
+          (genericPointOf_integralComponentAt ξ) m)).1 y = 0 := by
   rw [Scheme.IdealSheafData.range_subschemeι] at hy
   by_cases hr : y ∈ Set.range (integralComponentAt ξ).subschemeι.base
   · obtain ⟨w, rfl⟩ := hr
@@ -199,7 +199,7 @@ theorem properPushforward_chernCycleOfRestrictedStalk_apply_eq_zero_of_notMem (�
         (weilDivisorAlgebraicCycle_restrictedWeilDivisorAt_germ_of_not_le C p L s ξ h k hDim)
       rw [show (chernCycleOfRestrictedStalk C p k L (integralComponentAt ξ)
             (isIntegral_integralComponentAt ξ) hDim (genericPointOf_integralComponentAt ξ)
-            (L.presheaf.germ ⊤ ξ trivial s)).val w = _ from congrFun (congrArg _ hcyc) w]
+            (L.presheaf.germ ⊤ ξ trivial s)).1 w = _ from congrFun (congrArg _ hcyc) w]
       by_contra hne
       have hmem := support_cycleAssociatedToClosedSubscheme_subset C
         ((integralComponentAt ξ).subschemeι ≫ p)
@@ -262,7 +262,7 @@ theorem support_zsmul_extendCycleGroup_cycle_subset
     (R₁ : IntegralComponentRule C p q g (k + 1)) (R₂ : IntegralComponentRule C q r h k)
     (W : X.IdealSheafData) (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 + 1 : ℤ) : EInt)) (n : ℤ) :
-    Function.support (n • R₂.extendCycleGroup (R₁.cycle W hW hDim)).val ⊆
+    Function.support (n • R₂.extendCycleGroup (R₁.cycle W hW hDim)).1 ⊆
       h.base ⁻¹' (g.base ⁻¹' (W.support : Set X)) := by
   have hcl : IsClosed (g.base ⁻¹' (W.support : Set X)) := W.support.isClosed.preimage g.continuous
   have hsub := GysinChernCap.support_extendCycleGroup_subset C q r h R₂ hcl
@@ -275,14 +275,14 @@ the composites applied to its integral components. -/
 private theorem extendCycleGroup_comp_apply_eq_finsum
     (R₁ : IntegralComponentRule C p q g (k + 1)) (R₂ : IntegralComponentRule C q r h k)
     (a : CycleGroup C p (k + 1 + 1)) (z : Z) :
-    (R₂.extendCycleGroup (R₁.extendCycleGroup a)).val z =
-      ∑ᶠ x : cycleSupportIndex a, (a.val x.val • R₂.extendCycleGroup (R₁.cycle
-        (integralComponentAt x.val) (isIntegral_integralComponentAt x.val)
-        (schemeDeltaDimension_cycleSupportIndex a x))).val z :=
+    (R₂.extendCycleGroup (R₁.extendCycleGroup a)).1 z =
+      ∑ᶠ x : cycleSupportIndex a, (a.1 x.1 • R₂.extendCycleGroup (R₁.cycle
+        (integralComponentAt x.1) (isIntegral_integralComponentAt x.1)
+        (schemeDeltaDimension_cycleSupportIndex a x))).1 z :=
   Eq.trans (R₁.extendCycleGroup_comp_of_presentation R₂
-    (fun x : cycleSupportIndex a ↦ integralComponentAt x.val)
-    (fun x ↦ isIntegral_integralComponentAt x.val) (schemeDeltaDimension_cycleSupportIndex a)
-    (locallyFinite_support_integralComponentAt a) (fun x ↦ a.val x.val) a
+    (fun x : cycleSupportIndex a ↦ integralComponentAt x.1)
+    (fun x ↦ isIntegral_integralComponentAt x.1) (schemeDeltaDimension_cycleSupportIndex a)
+    (locallyFinite_support_integralComponentAt a) (fun x ↦ a.1 x.1) a
     (cycle_eq_finsum_primeCycles a) z) (finsum_congr fun _ ↦ rfl)
 
 /-- **Two towers of Gysin-type rules agree as soon as they agree on integral components.** Let
@@ -306,82 +306,81 @@ theorem rationallyEquivalent_properPushforward_extendCycleGroup_comp_of_componen
     RationallyEquivalent C r' k
       (properPushforward C r r' w hw k (R₂.extendCycleGroup (R₁.extendCycleGroup a)))
       (R₂'.extendCycleGroup (R₁'.extendCycleGroup a)) := by
-  have hW : ∀ x : cycleSupportIndex a, IsIntegral (integralComponentAt x.val).subscheme :=
-    fun x ↦ isIntegral_integralComponentAt x.val
+  have hW : ∀ x : cycleSupportIndex a, IsIntegral (integralComponentAt x.1).subscheme :=
+    fun x ↦ isIntegral_integralComponentAt x.1
   have hDim : ∀ x : cycleSupportIndex a,
-      schemeDeltaDimension C ((integralComponentAt x.val).subschemeι ≫ p) =
+      schemeDeltaDimension C ((integralComponentAt x.1).subschemeι ≫ p) =
         ((k + 1 + 1 : ℤ) : EInt) := fun x ↦ schemeDeltaDimension_cycleSupportIndex a x
   have hLocal : LocallyFinite fun x : cycleSupportIndex a ↦
-      ((integralComponentAt x.val).support : Set X) :=
+      ((integralComponentAt x.1).support : Set X) :=
     locallyFinite_support_integralComponentAt a
   have hTlocal : LocallyFinite fun x : cycleSupportIndex a ↦
-      h'.base ⁻¹' (g'.base ⁻¹' ((integralComponentAt x.val).support : Set X)) :=
+      h'.base ⁻¹' (g'.base ⁻¹' ((integralComponentAt x.1).support : Set X)) :=
     GysinChernCap.locallyFinite_preimage
       (GysinChernCap.locallyFinite_preimage hLocal g'.continuous) h'.continuous
   have hv : ∀ x : cycleSupportIndex a, Function.support
-      ((a.val x.val •
-        R₂'.extendCycleGroup (R₁'.cycle (integralComponentAt x.val) (hW x) (hDim x)))).val ⊆
-      h'.base ⁻¹' (g'.base ⁻¹' ((integralComponentAt x.val).support : Set X)) := fun x ↦
+      ((a.1 x.1 •
+        R₂'.extendCycleGroup (R₁'.cycle (integralComponentAt x.1) (hW x) (hDim x)))).1 ⊆
+      h'.base ⁻¹' (g'.base ⁻¹' ((integralComponentAt x.1).support : Set X)) := fun x ↦
     support_zsmul_extendCycleGroup_cycle_subset C p k R₁' R₂'
-      (integralComponentAt x.val) (hW x) (hDim x) (a.val x.val)
+      (integralComponentAt x.1) (hW x) (hDim x) (a.1 x.1)
   have hu : ∀ x : cycleSupportIndex a, Function.support
-      (properPushforward C r r' w hw k (a.val x.val •
-        R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.val) (hW x) (hDim x)))).val ⊆
-      h'.base ⁻¹' (g'.base ⁻¹' ((integralComponentAt x.val).support : Set X)) := by
+      (properPushforward C r r' w hw k (a.1 x.1 •
+        R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.1) (hW x) (hDim x)))).1 ⊆
+      h'.base ⁻¹' (g'.base ⁻¹' ((integralComponentAt x.1).support : Set X)) := by
     intro x z' hz'
     by_cases hr : z' ∈ Set.range w.base
     · obtain ⟨z, rfl⟩ := hr
       rw [Function.mem_support, properPushforward_apply_image_of_isClosedImmersion] at hz'
       have hz := support_zsmul_extendCycleGroup_cycle_subset C p k R₁ R₂
-        (integralComponentAt x.val) (hW x) (hDim x) (a.val x.val) hz'
+        (integralComponentAt x.1) (hW x) (hDim x) (a.1 x.1) hz'
       simp only [Set.mem_preimage] at hz ⊢
       rw [hbase z]
       exact hz
     · exact absurd (properPushforward_apply_of_notMem_range C r r' w hw k _ hr) hz'
   have hA : ∀ z' : Z',
-      (properPushforward C r r' w hw k (R₂.extendCycleGroup (R₁.extendCycleGroup a))).val z' =
-        ∑ᶠ x : cycleSupportIndex a, (properPushforward C r r' w hw k (a.val x.val •
-          R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.val) (hW x) (hDim x)))).val z' := by
+      (properPushforward C r r' w hw k (R₂.extendCycleGroup (R₁.extendCycleGroup a))).1 z' =
+        ∑ᶠ x : cycleSupportIndex a, (properPushforward C r r' w hw k (a.1 x.1 •
+          R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.1) (hW x) (hDim x)))).1 z' := by
     have hγ := extendCycleGroup_comp_apply_eq_finsum C p k R₁ R₂ a
     intro z'
     exact properPushforward_apply_finsum_of_isClosedImmersion C r r' w hw k
       (R₂.extendCycleGroup (R₁.extendCycleGroup a))
-      (fun x : cycleSupportIndex a ↦ a.val x.val •
-        R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.val) (hW x) (hDim x))) hγ z'
+      (fun x : cycleSupportIndex a ↦ a.1 x.1 •
+        R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.1) (hW x) (hDim x))) hγ z'
   have hB := extendCycleGroup_comp_apply_eq_finsum C p k R₁' R₂' a
   have hD : ∀ x : cycleSupportIndex a, IsRationallyEquivalentToZeroWithin C r' k
-      (properPushforward C r r' w hw k (a.val x.val •
-          R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.val) (hW x) (hDim x))) -
-        a.val x.val • R₂'.extendCycleGroup (R₁'.cycle (integralComponentAt x.val) (hW x) (hDim x)))
-      (h'.base ⁻¹' (g'.base ⁻¹' ((integralComponentAt x.val).support : Set X))) := by
+      (properPushforward C r r' w hw k (a.1 x.1 •
+          R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.1) (hW x) (hDim x))) -
+        a.1 x.1 • R₂'.extendCycleGroup (R₁'.cycle (integralComponentAt x.1) (hW x) (hDim x)))
+      (h'.base ⁻¹' (g'.base ⁻¹' ((integralComponentAt x.1).support : Set X))) := by
     intro x
     refine isRationallyEquivalentToZeroWithin_zsmul C r' k
-      (hcomp (integralComponentAt x.val) (hW x) (hDim x)) (a.val x.val) fun z ↦ ?_
+      (hcomp (integralComponentAt x.1) (hW x) (hDim x)) (a.1 x.1) fun z ↦ ?_
     have hzs : properPushforward C r r' w hw k
-          (a.val x.val •
-              R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.val) (hW x) (hDim x))) =
-        a.val x.val • properPushforward C r r' w hw k
-          (R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.val) (hW x) (hDim x))) :=
+          (a.1 x.1 • R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.1) (hW x) (hDim x))) =
+        a.1 x.1 • properPushforward C r r' w hw k
+          (R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.1) (hW x) (hDim x))) :=
       map_zsmul (properPushforwardHom C r r' w hw k) _ _
-    change (properPushforward C r r' w hw k (a.val x.val •
-          R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.val) (hW x) (hDim x)))).val z -
-        (a.val x.val •
-          R₂'.extendCycleGroup (R₁'.cycle (integralComponentAt x.val) (hW x) (hDim x))).val z =
-      a.val x.val * _
+    show (properPushforward C r r' w hw k (a.1 x.1 •
+          R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.1) (hW x) (hDim x)))).1 z -
+        (a.1 x.1 •
+          R₂'.extendCycleGroup (R₁'.cycle (integralComponentAt x.1) (hW x) (hDim x))).1 z =
+      a.1 x.1 * _
     rw [hzs]
-    change a.val x.val * _ - a.val x.val * _ = a.val x.val * _
+    show a.1 x.1 * _ - a.1 x.1 * _ = a.1 x.1 * _
     rw [← mul_sub]
     rfl
   exact (mem_rationalEquivalences C r' k _).mpr
     (isRationallyEquivalentToZeroWithin_sub_of_finsum C r' k
       (fun x : cycleSupportIndex a ↦
-        h'.base ⁻¹' (g'.base ⁻¹' ((integralComponentAt x.val).support : Set X)))
+        h'.base ⁻¹' (g'.base ⁻¹' ((integralComponentAt x.1).support : Set X)))
       hTlocal (properPushforward C r r' w hw k (R₂.extendCycleGroup (R₁.extendCycleGroup a)))
       (R₂'.extendCycleGroup (R₁'.extendCycleGroup a))
-      (fun x : cycleSupportIndex a ↦ properPushforward C r r' w hw k (a.val x.val •
-        R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.val) (hW x) (hDim x))))
-      (fun x : cycleSupportIndex a ↦ a.val x.val •
-        R₂'.extendCycleGroup (R₁'.cycle (integralComponentAt x.val) (hW x) (hDim x)))
+      (fun x : cycleSupportIndex a ↦ properPushforward C r r' w hw k (a.1 x.1 •
+        R₂.extendCycleGroup (R₁.cycle (integralComponentAt x.1) (hW x) (hDim x))))
+      (fun x : cycleSupportIndex a ↦ a.1 x.1 •
+        R₂'.extendCycleGroup (R₁'.cycle (integralComponentAt x.1) (hW x) (hDim x)))
       hu hv hA hB hD).isRationallyEquivalentToZero
 
 end Assembly
@@ -495,7 +494,7 @@ theorem iso_zeroSchemeInter_base
         ((zeroSchemeInter L' L s' s).subschemeι.base (e.hom.base z)) =
       (Stacks.Divisors.zeroScheme X L s).subschemeι.base
         ((zeroSchemeInter L L' s s').subschemeι.base z) := by
-  change ((zeroSchemeInter L' L s' s).subschemeι ≫
+  show ((zeroSchemeInter L' L s' s).subschemeι ≫
         (Stacks.Divisors.zeroScheme X L' s').subschemeι).base (e.hom.base z) =
       ((zeroSchemeInter L L' s s').subschemeι ≫
         (Stacks.Divisors.zeroScheme X L s).subschemeι).base z

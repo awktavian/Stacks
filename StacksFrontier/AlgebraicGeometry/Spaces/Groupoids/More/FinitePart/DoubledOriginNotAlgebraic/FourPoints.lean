@@ -174,7 +174,7 @@ origin: the open subspace of the pair is the union of the chart neighbourhoods i
 is open and closed in the fibre `{0₁, 0₂}`, hence finite over `Spec k`. -/
 theorem exists_chartIndices_eq (T : Set (Fin 2)) :
     ∃ ξ : originPoints (B := B) (k := k) (hk := hk) (n := n),
-      chartIndices ((doubledOriginFinitePart B k hk n).sections _ ξ.val) = T := by
+      chartIndices ((doubledOriginFinitePart B k hk n).sections _ ξ.1) = T := by
   let F := doubledOriginFinitePart B k hk n
   let q := BigFppfOver.toScheme B (Spec (.of k)) hk
   let P := pullback (originHom B k hk n) (doubledCoordHom B k hk n)
@@ -209,24 +209,23 @@ subspace contains: the open subscheme of the fibre `{0₁, 0₂}` representing i
 which of the two points it contains, and it determines the open subspace. -/
 theorem chartIndices_injective :
     Function.Injective fun ξ : originPoints (B := B) (k := k) (hk := hk) (n := n) =>
-      chartIndices ((doubledOriginFinitePart B k hk n).sections _ ξ.val) := by
+      chartIndices ((doubledOriginFinitePart B k hk n).sections _ ξ.1) := by
   intro ξ ξ' h
   dsimp only at h
   let q := BigFppfOver.toScheme B (Spec (.of k)) hk
   let pt : q.obj (pointObj B k hk) := (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum k)
   obtain ⟨W, j, hj, hzj, -⟩ :=
-    ((doubledOriginFinitePart B k hk n).sections _ ξ.val).exists_eq_range _ _ ξ.property
+    ((doubledOriginFinitePart B k hk n).sections _ ξ.1).exists_eq_range _ _ ξ.2
   obtain ⟨W', j', hj', hzj', -⟩ :=
-    ((doubledOriginFinitePart B k hk n).sections _ ξ'.val).exists_eq_range _ _ ξ'.property
+    ((doubledOriginFinitePart B k hk n).sections _ ξ'.1).exists_eq_range _ _ ξ'.2
   have hrange : Set.range (q.map j) = Set.range (q.map j') := by
     ext x
     obtain ⟨i, rfl⟩ := eq_or_eq_of_originHom x pt
-    rw [← mem_chartIndices_iff _ ξ.property hzj pt i,
-        ← mem_chartIndices_iff _ ξ'.property hzj' pt i, h]
+    rw [← mem_chartIndices_iff _ ξ.2 hzj pt i, ← mem_chartIndices_iff _ ξ'.2 hzj' pt i, h]
   refine Subtype.ext (((doubledOriginFinitePart B k hk n).sections _).injective ?_)
-  refine FiniteOpenSubspace.ext_of_iff _ ξ.property ξ'.property (fun A y => ?_)
-  rw [FiniteOpenSubspace.exists_comp_ι_eq_iff_range_subset _ ξ.property hzj,
-    FiniteOpenSubspace.exists_comp_ι_eq_iff_range_subset _ ξ'.property hzj', hrange]
+  refine FiniteOpenSubspace.ext_of_iff _ ξ.2 ξ'.2 (fun A y => ?_)
+  rw [FiniteOpenSubspace.exists_comp_ι_eq_iff_range_subset _ ξ.2 hzj,
+    FiniteOpenSubspace.exists_comp_ι_eq_iff_range_subset _ ξ'.2 hzj', hrange]
 
 /-- **The four points of the finite part over the origin.** The points of `(X/Y)_fin` over the
 origin, i.e. its sections over `Spec k` lying over the origin of `Y`, correspond bijectively to
@@ -234,7 +233,7 @@ the subsets of the fibre `{0₁, 0₂}` of the coordinate morphism over the orig
 corresponding to the set of chart origins its open subspace contains. -/
 theorem exists_equiv_originPoints :
     ∃ e : originPoints (B := B) (k := k) (hk := hk) (n := n) ≃ Set (Fin 2),
-      ∀ ξ, e ξ = chartIndices ((doubledOriginFinitePart B k hk n).sections _ ξ.val) :=
+      ∀ ξ, e ξ = chartIndices ((doubledOriginFinitePart B k hk n).sections _ ξ.1) :=
   ⟨Equiv.ofBijective _ ⟨chartIndices_injective, exists_chartIndices_eq⟩, fun _ => rfl⟩
 
 /-- The finite part `(X/Y)_fin` has exactly four points over the origin. -/
@@ -302,7 +301,7 @@ theorem not_isEtaleLiftablePoint_univ (hn : 0 < n) :
   obtain ⟨O, huO, hO⟩ := exists_opens_forall_notMem h _ hτ x hmem pt hu
   have hbo : _root_.AlgebraicGeometry.UniversallyOpen (q.map h) := inferInstance
   obtain ⟨y, hyO, hy⟩ := mem_closure_iff.mp
-    (@mem_closure_preimage_puncturedAffineSpace k _ n hn _ (q.map h) hbo _) O O.is_open' huO
+    (@mem_closure_preimage_puncturedAffineSpace k _ n hn _ (q.map h) hbo _) O O.2 huO
   exact hO y hyO hy
 
 /-- A subset of `Fin 2` is empty, one of the two singletons, or everything. -/
@@ -363,7 +362,7 @@ theorem exists_opens_lift (T : Set (Fin 2)) (hT : T ≠ Set.univ)
       exact ⟨o, rfl⟩
   rcases set_fin_two_eq T with rfl | rfl | rfl | rfl
   · have : IsEmpty (⊥ : (q.obj (pullback (𝟙 Y) (doubledCoordHom B k hk n))).Opens).toScheme :=
-      ⟨fun x => by simpa using x.property⟩
+      ⟨fun x => by simpa using x.2⟩
     exact ⟨⊥, inferInstance, fun l => iff_of_false (fun h => h) (fun h => h)⟩
   · exact hsingle 0
   · exact hsingle 1
@@ -405,7 +404,7 @@ part `(X/Y)_fin` over the origin which lift to an étale neighbourhood of the or
 theorem setOf_isEtaleLiftablePoint (hn : 0 < n) :
     {T : Set (Fin 2) | IsEtaleLiftablePoint B k hk n T} = {∅, {0}, {1}} := by
   ext T
-  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+  simp only [Set.mem_setOf_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
   · intro hT
     rcases set_fin_two_eq T with h | h | h | rfl
@@ -462,7 +461,7 @@ theorem doubledOrigin_finitePart (hn : 0 < n) :
         {chartInclusion k n 0 (affineOrigin k n), chartInclusion k n 1 (affineOrigin k n)} ∧
       chartInclusion k n 0 (affineOrigin k n) ≠ chartInclusion k n 1 (affineOrigin k n)) ∧
     (∃ e : originPoints (B := B) (k := k) (hk := hk) (n := n) ≃ Set (Fin 2),
-      ∀ ξ, e ξ = chartIndices ((doubledOriginFinitePart B k hk n).sections _ ξ.val)) ∧
+      ∀ ξ, e ξ = chartIndices ((doubledOriginFinitePart B k hk n).sections _ ξ.1)) ∧
     Nat.card (originPoints (B := B) (k := k) (hk := hk) (n := n)) = 4 ∧
     {T : Set (Fin 2) | IsEtaleLiftablePoint B k hk n T} = {∅, {0}, {1}} ∧
     (IsAlgebraicSpace B (Spec (.of k)) hk (doubledOriginFinitePart B k hk n).toFunctor →

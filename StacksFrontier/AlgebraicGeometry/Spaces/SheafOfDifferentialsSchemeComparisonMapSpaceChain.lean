@@ -6,8 +6,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SheafOfDifferentialsScheme
 /-!
 # The naturality square of Stacks 04CS on sections, carried in the space-side spelling
 
-`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsSchemeComparisonMapSections.lean`
-carries the Zariski side of the sections identity of Stacks 04CS in the `Γ` of
+`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsSchemeComparisonMapSections.lean` carries
+the Zariski side of the sections identity of Stacks 04CS in the `Γ` of
 `AlgebraicGeometry.Space.representedRelativeDifferentialsZariski` over the preimage open
 `ψ^{-1}O`, and its implementation notes record that the chain does not reach its last two links
 there.  This module carries the same identity in the *other* spelling the chain needs — the
@@ -86,7 +86,7 @@ cuts out, so an equation of the latter is an equation of the former.
 The module is a variable, and that is what makes the crossing affordable; the implementation note
 says why. -/
 theorem eq_of_eq_representedOpensObj
-    (N : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property)
+    (N : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2)
     (P : ((BigFppfOver.toScheme B S hS).obj C).Opens)
     (x y : Γ(((representedModuleSiteEquivalence B S hS C).inverse ⋙
           _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -100,7 +100,7 @@ over `P`, followed by an equation read over
 This is `Eq.trans` with the one crossing between the two spellings performed here, on variables,
 instead of at the point of use, where it does not fit the heartbeat budget. -/
 theorem eq_trans_representedOpensObj
-    (N : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property)
+    (N : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2)
     (P : ((BigFppfOver.toScheme B S hS).obj C).Opens)
     (x y z : Γ(((representedModuleSiteEquivalence B S hS C).inverse ⋙
           _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -113,7 +113,7 @@ theorem eq_trans_representedOpensObj
 `AlgebraicGeometry.Space.representedOpensObj C P`.  This is the direction a chain needs when a
 step computed in the Zariski spelling has to be carried under a morphism of `N`. -/
 theorem eq_representedOpensObj_of_eq
-    (N : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property)
+    (N : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2)
     (P : ((BigFppfOver.toScheme B S hS).obj C).Opens)
     (x y : Γ(((representedModuleSiteEquivalence B S hS C).inverse ⋙
           _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -126,7 +126,7 @@ theorem eq_representedOpensObj_of_eq
 with the right-hand end taken in the space-side spelling rather than the Zariski one, which is
 what a chain needs when it continues in that spelling instead of coming back. -/
 theorem eq_representedOpensObj_trans
-    (N : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property)
+    (N : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2)
     (P : ((BigFppfOver.toScheme B S hS).obj C).Opens)
     (x y : Γ(((representedModuleSiteEquivalence B S hS C).inverse ⋙
           _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -144,7 +144,7 @@ square of Stacks 04CS is a `(deterministic) timeout at whnf`, because the morphi
 `abbrev` which the elaborator unfolds while matching the function's domain against the equation's
 type. -/
 theorem congrArg_val_app_representedOpensObj {C : BigFppfOver B S hS}
-    {N N' : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property} (h : N ⟶ N')
+    {N N' : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2} (h : N ⟶ N')
     (P : ((BigFppfOver.toScheme B S hS).obj C).Opens)
     {x y : (N.val.obj (op (representedOpensObj B S hS C P)))} (e : x = y) :
     (h.val.app (op (representedOpensObj B S hS C P))).hom x =
@@ -156,7 +156,7 @@ theorem congrArg_val_app_representedOpensObj {C : BigFppfOver B S hS}
 sections of the Zariski restriction of `N` over `P`, which is the spelling the links of the
 Zariski chain leave them in; the one crossing between the spellings is paid here, on variables. -/
 theorem congrArg_val_app_representedOpensObj_of_zariski {C : BigFppfOver B S hS}
-    {N N' : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property} (h : N ⟶ N')
+    {N N' : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2} (h : N ⟶ N')
     (P : ((BigFppfOver.toScheme B S hS).obj C).Opens)
     {x y : Γ(((representedModuleSiteEquivalence B S hS C).inverse ⋙
           _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)

@@ -149,7 +149,7 @@ theorem pullback.map_id_eq_mapFst {W W' X Y : C} (t : W' ⟶ W) (a : W ⟶ Y) (z
     [HasPullback a z] [HasPullback (t ≫ a) z] (eq₁ : (t ≫ a) ≫ 𝟙 Y = t ≫ a)
     (eq₂ : z ≫ 𝟙 Y = 𝟙 X ≫ z) :
     pullback.map (t ≫ a) z a z t (𝟙 X) (𝟙 Y) eq₁ eq₂ = pullback.mapFst t a z := by
-  apply pullback.hom_ext <;> simp
+  apply pullback.hom_ext <;> simp [pullback.map_fst, pullback.map_snd]
 
 /-- Precomposing the first factor of a fibre product with `t : W' ⟶ W` produces a base change:
 `W' ×_Y X` is the fibre product of `W ×_Y X` with `W'` over `W`. The square is cartesian because it
@@ -217,7 +217,7 @@ theorem locallySmall_presheaf_bigFppfOver (B : BigFppfSite.{u}) (S : Scheme.{u})
 /-- Morphisms between presheaves of `u`-types on the big fppf site of `S` form a `u`-small type. -/
 theorem small_hom_presheaf {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (P X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) : Small.{u} (P ⟶ X) :=
-  (locallySmall_presheaf_bigFppfOver B S hS).hom_small P X
+  (locallySmall_presheaf_bigFppfOver B S hS).1 P X
 
 namespace Space
 

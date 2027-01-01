@@ -603,7 +603,8 @@ the independent-universe projection formula at a K-flat `K` is the comparison of
 followed by the unit of the scalar lift over `A`, the restriction comparison
 `Stacks.DerivedHom.BaseChange.scalarRestrictionIso`, and the scalar-lift presentation of
 `A ⊗_R K` read back through the explicit comparison of [stacks 0E1W]. -/
-theorem liftTransportPrefix_eq (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ) :
+theorem liftTransportPrefix_eq (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ)
+    (hK : CochainComplex.KFlat.{uR, max v uA} K) :
     let E := Stacks.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{uR, max v uR uA} R
     let S := Stacks.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{uA, max v uR uA} A
     let f' : ULift.{max v uR uA} R →+* ULift.{max v uR uA} A :=
@@ -749,34 +750,34 @@ theorem transportValue_eq (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ) :
 /-- The summand inclusions of the total tensor complex over the lifted ring are those of the
 monoidal tensor product of complexes. -/
 theorem ιMapBifunctor_moduleTensor_lift_eq
-    (K L : CochainComplex (ModuleCat.{max v uR} (ULift.{max v uR} R)) ℤ) (p q n : ℤ)
+    (K L : CochainComplex (ModuleCat.{max v uR uA} (ULift.{max v uR uA} R)) ℤ) (p q n : ℤ)
     (h : p + q = n) :
-    HomologicalComplex.ιMapBifunctor K L (moduleTensor.{max v uR, uR} (ULift.{max v uR} R))
+    HomologicalComplex.ιMapBifunctor K L (moduleTensor.{max v uR uA, uR} (ULift.{max v uR uA} R))
         (ComplexShape.up ℤ) p q n h =
       HomologicalComplex.ιTensorObj K L p q n h :=
   rfl
 
 /-- A fourfold composite of chain maps over the lifted ring in degree `n`, computed on the
 summand of bidegree `(n, 0)` through four summand inclusions. -/
-theorem lifted_tail_f {X₀ X₁ : CochainComplex (ModuleCat.{max v uR} (ULift.{max v uR} R)) ℤ}
-    (Kt At Bt : CochainComplex (ModuleCat.{max v uR} (ULift.{max v uR} R)) ℤ)
-    (a : X₀ ⟶ X₁) (b : X₁ ⟶ tensorComplex.{max v uR, uR} Kt At) (c : Kt ⊗ At ⟶ At ⊗ Kt)
-    (d : At ⊗ Kt ⟶ Bt ⊗ Kt) (n : ℤ) {Y₁ Y₄ : ModuleCat.{max v uR} (ULift.{max v uR} R)}
+theorem lifted_tail_f {X₀ X₁ : CochainComplex (ModuleCat.{max v uR uA} (ULift.{max v uR uA} R)) ℤ}
+    (Kt At Bt : CochainComplex (ModuleCat.{max v uR uA} (ULift.{max v uR uA} R)) ℤ)
+    (a : X₀ ⟶ X₁) (b : X₁ ⟶ tensorComplex.{max v uR uA, uR} Kt At) (c : Kt ⊗ At ⟶ At ⊗ Kt)
+    (d : At ⊗ Kt ⟶ Bt ⊗ Kt) (n : ℤ) {Y₁ Y₄ : ModuleCat.{max v uR uA} (ULift.{max v uR uA} R)}
     (m : X₀.X n ⟶ Y₁) (ι₁ : Y₁ ⟶ X₁.X n)
-    (ri : Y₁ ⟶ ModuleCat.of (ULift.{max v uR} R) (TensorProduct (ULift.{max v uR} R)
+    (ri : Y₁ ⟶ ModuleCat.of (ULift.{max v uR uA} R) (TensorProduct (ULift.{max v uR uA} R)
       (Kt.X n) (At.X 0)))
     (β : Kt.X n ⊗ At.X 0 ⟶ At.X 0 ⊗ Kt.X n) (w : At.X 0 ⊗ Kt.X n ⟶ Y₄)
     (ι₄ : Y₄ ⟶ (Bt ⊗ Kt).X n)
     (ha : a.f n = m ≫ ι₁)
     (hb : ι₁ ≫ b.f n = ri ≫ HomologicalComplex.ιMapBifunctor Kt At
-      (moduleTensor.{max v uR, uR} (ULift.{max v uR} R)) (ComplexShape.up ℤ) n 0 n
+      (moduleTensor.{max v uR uA, uR} (ULift.{max v uR uA} R)) (ComplexShape.up ℤ) n 0 n
         (add_zero n))
     (hc : HomologicalComplex.ιTensorObj Kt At n 0 n (add_zero n) ≫ c.f n =
       β ≫ HomologicalComplex.ιTensorObj At Kt 0 n n (zero_add n))
     (hd : HomologicalComplex.ιTensorObj At Kt 0 n n (zero_add n) ≫ d.f n = w ≫ ι₄) :
     (a ≫ b ≫ c ≫ d).f n = m ≫ ri ≫ β ≫ w ≫ ι₄ := by
   have hc' : HomologicalComplex.ιMapBifunctor Kt At
-      (moduleTensor.{max v uR, uR} (ULift.{max v uR} R)) (ComplexShape.up ℤ) n 0 n
+      (moduleTensor.{max v uR uA, uR} (ULift.{max v uR uA} R)) (ComplexShape.up ℤ) n 0 n
         (add_zero n) ≫ c.f n =
       β ≫ HomologicalComplex.ιTensorObj At Kt 0 n n (zero_add n) := hc
   have hs : (a ≫ b ≫ c ≫ d).f n = a.f n ≫ b.f n ≫ c.f n ≫ d.f n := rfl
@@ -893,7 +894,7 @@ theorem resolvedChainTail_f (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ)
     Eq.trans rfl ((congrArg (ModuleCat.restrictScalars.{max v uR uA}
       (ULift.ringEquiv : ULift.{max v uR uA} R ≃+* R).toRingHom).map
         (Category.assoc _ _ _).symm).trans (Functor.map_comp _ _ _))
-  exact lifted_tail_f.{max v uA, uR} _ _ _ _ _ _ _ n _ _ _ _ _ _ h1 (tail_h2.{v} f K n)
+  exact lifted_tail_f.{v, uR, uA} _ _ _ _ _ _ _ n _ _ _ _ _ _ h1 (tail_h2.{v} f K n)
     (tail_h3.{v} f K n) (tail_h4.{v} f K n)
 
 /-- **The resolved tail on a pure tensor.** -/
@@ -1011,7 +1012,8 @@ theorem transportChainIdentity : TransportChainIdentity.{v} f := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => exact (_root_.map_zero _).trans (_root_.map_zero _).symm
   | add x y hx hy =>
     refine (LinearMap.map_add _ x y).trans ?_
     refine Eq.trans ?_ (LinearMap.map_add _ x y).symm
@@ -1037,7 +1039,7 @@ theorem derivedExtendRestrictScalarsTensorIso_hom_app_q_obj_eq_of_transportChain
         max v uR uA} R).inverse.mapIso (liftKFlatTensorIso.{v, uR, uA} f K hK))
   have hpair := derivedExtendRestrictScalarsTensorIso_hom_app_q_obj_chainPairing.{v, uR, uA}
     f F comparison K hK
-  have hL1 := liftTransportPrefix_eq.{v} f F comparison K
+  have hL1 := liftTransportPrefix_eq.{v} f F comparison K hK
   have htv := transportValue_eq.{v} f K
   let Ei := (Stacks.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{uR,
       max v uR uA} R).inverse

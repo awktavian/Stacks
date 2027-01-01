@@ -76,7 +76,7 @@ namespace AffineChart
 /-- The affine open `T ∩ U` of a closed subscheme `T ⊆ D` lying over the affine open of a chart. -/
 def subschemeAffineOpen (C : AffineChart S) (T : S.D.subscheme.IdealSheafData) :
     T.subscheme.affineOpens :=
-  ⟨T.subschemeι ⁻¹ᵁ C.divisorAffineOpen.val, T.isAffineOpen_preimage_subschemeι C.divisorAffineOpen⟩
+  ⟨T.subschemeι ⁻¹ᵁ C.divisorAffineOpen.1, T.isAffineOpen_preimage_subschemeι C.divisorAffineOpen⟩
 
 /-- The affine open `T ∩ U` is contained in the preimage of `U` under the composite closed
 immersion `T ⟶ D ⟶ X`. -/
@@ -96,12 +96,12 @@ coordinate ring `Γ(D, D ∩ U) ⧸ T(D ∩ U)` of `T ∩ U`, of its restriction
 theorem subschemeRingHom_apply (C : AffineChart S) (T : S.D.subscheme.IdealSheafData)
     (a : Γ(S.X, C.U)) :
     (C.subschemeRingHom T).hom a = (T.subschemeObjIso C.divisorAffineOpen).inv.hom
-      (Ideal.Quotient.mk _ ((S.D.subschemeι.app C.U.val).hom a)) := by
+      (Ideal.Quotient.mk _ ((S.D.subschemeι.app C.U.1).hom a)) := by
   rw [subschemeRingHom, Scheme.Hom.comp_appLE]
-  change (T.subscheme.presheaf.map (homOfLE _).op).hom ((T.subschemeι.app
-    (C.divisorAffineOpen : S.D.subscheme.Opens)).hom ((S.D.subschemeι.app C.U.val).hom a)) = _
+  show (T.subscheme.presheaf.map (homOfLE _).op).hom ((T.subschemeι.app
+    (C.divisorAffineOpen : S.D.subscheme.Opens)).hom ((S.D.subschemeι.app C.U.1).hom a)) = _
   rw [Scheme.IdealSheafData.subschemeι_app T C.divisorAffineOpen]
-  change (T.subscheme.presheaf.map (𝟙 (Opposite.op
+  show (T.subscheme.presheaf.map (𝟙 (Opposite.op
     ((C.subschemeAffineOpen T : T.subscheme.affineOpens) : T.subscheme.Opens)))).hom _ = _
   rw [CategoryTheory.Functor.map_id]
   rfl
@@ -126,7 +126,7 @@ theorem subschemeRingHom_eq (C : AffineChart S) (T : S.D.subscheme.IdealSheafDat
         (Ideal.Quotient.mk (Ideal.span {C.f}))) := by
   ext a
   rw [subschemeRingHom_apply]
-  change _ = (T.subschemeObjIso C.divisorAffineOpen).inv.hom
+  show _ = (T.subschemeObjIso C.divisorAffineOpen).inv.hom
     (Ideal.Quotient.mk _ (C.divisorQuotEquiv.symm (Ideal.Quotient.mk _ a)))
   rw [divisorQuotEquiv_symm_mk]
 
@@ -249,7 +249,7 @@ theorem isFiniteLocallyFree_etaPullbackHomology (hS : S.IsGoodTriple)
       (S.etaPullbackHomology (T.subschemeι ≫ S.D.subschemeι) n) := by
   refine Scheme.Modules.isFiniteLocallyFree_of_iSup_eq_top
     (fun C : {C : AffineChart S // ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal} =>
-      ((C.val.subschemeAffineOpen T : T.subscheme.affineOpens) : T.subscheme.Opens)) ?_ ?_
+      ((C.1.subschemeAffineOpen T : T.subscheme.affineOpens) : T.subscheme.Opens)) ?_ ?_
   · rw [eq_top_iff]
     intro t _
     obtain ⟨C, hI, hz⟩ := S.exists_good_chart_mem_preimage hS (T.subschemeι t)
@@ -324,20 +324,19 @@ theorem finrank_stalk_etaPullbackHomology (hS : S.IsGoodTriple)
     _ (C.chartHomologyIso n) x'
   -- the primes
   let φ := (C.subschemeRingHom T).hom
-  have hpq : (V.property.primeIdealOf t').asIdeal.comap φ = (C.U.property.primeIdealOf
-      x').asIdeal :=
+  have hpq : (V.2.primeIdealOf t').asIdeal.comap φ = (C.U.2.primeIdealOf x').asIdeal :=
     congrArg PrimeSpectrum.asIdeal (IsAffineOpen.comap_primeIdealOf_appLE (f := T.subschemeι ≫
-      S.D.subschemeι) (C.U : S.X.Opens) C.U.property _ V.property (C.subschemeAffineOpen_le T) htV)
+      S.D.subschemeι) (C.U : S.X.Opens) C.U.2 _ V.2 (C.subschemeAffineOpen_le T) htV)
   -- the cohomology of `M^•` is free at every prime of `A`
-  have hCW : (C.U.val : Set S.X) ⊆ RingedSpace.cohomologyFiniteFreeLocus S.M := fun y hy => hUW hy
-  have hfreeM : ∀ i, Module.Free (Localization.AtPrime (C.U.property.primeIdealOf x').asIdeal)
-      (LocalizedModule (C.U.property.primeIdealOf x').asIdeal.primeCompl
+  have hCW : (C.U.1 : Set S.X) ⊆ RingedSpace.cohomologyFiniteFreeLocus S.M := fun y hy => hUW hy
+  have hfreeM : ∀ i, Module.Free (Localization.AtPrime (C.U.2.primeIdealOf x').asIdeal)
+      (LocalizedModule (C.U.2.primeIdealOf x').asIdeal.primeCompl
         (C.complex.toCochainComplex.homology i)) := fun i =>
     C.free_localizedModule_homology_of_subset_cohomologyFiniteFreeLocus hCW x' i
-  have heta : ∀ i, Nonempty (LocalizedModule (C.U.property.primeIdealOf x').asIdeal.primeCompl
+  have heta : ∀ i, Nonempty (LocalizedModule (C.U.2.primeIdealOf x').asIdeal.primeCompl
       ((EtaComplex.etaObject C.f C.complex.toCochainComplex).homology i) ≃ₗ[
-        Localization.AtPrime (C.U.property.primeIdealOf x').asIdeal]
-      LocalizedModule (C.U.property.primeIdealOf x').asIdeal.primeCompl
+        Localization.AtPrime (C.U.2.primeIdealOf x').asIdeal]
+      LocalizedModule (C.U.2.primeIdealOf x').asIdeal.primeCompl
         (C.complex.toCochainComplex.homology i)) := fun i =>
     Stacks.Decalage.Cohomology.nonempty_localizedEtaHomologyEquiv C.complex C.regular _ i
       (hfreeM i)
@@ -345,15 +344,13 @@ theorem finrank_stalk_etaPullbackHomology (hS : S.IsGoodTriple)
   have hproj : ∀ i, Module.Projective Γ(S.X, C.U)
       ((EtaComplex.etaObject C.f C.complex.toCochainComplex).X i) := fun i =>
     (C.finite_projective_etaComplex_X hI i).2
-  have hfreeP : ∀ i, Module.Free (Localization.AtPrime
-      ((V.property.primeIdealOf t').asIdeal.comap φ))
-      (LocalizedModule ((V.property.primeIdealOf t').asIdeal.comap φ).primeCompl
+  have hfreeP : ∀ i, Module.Free (Localization.AtPrime ((V.2.primeIdealOf t').asIdeal.comap φ))
+      (LocalizedModule ((V.2.primeIdealOf t').asIdeal.comap φ).primeCompl
         ((EtaComplex.etaObject C.f C.complex.toCochainComplex).homology i)) := fun i =>
     have := hfreeM i
     free_localizedModule_congr _ hpq (Module.Free.of_equiv (heta i).some.symm)
   obtain ⟨-, hrank⟩ := StacksDraft.Perfect.free_finrank_localizedModule_homology_baseChange φ
-    (EtaComplex.etaObject C.f C.complex.toCochainComplex) b hproj (V.property.primeIdealOf
-        t').asIdeal
+    (EtaComplex.etaObject C.f C.complex.toCochainComplex) b hproj (V.2.primeIdealOf t').asIdeal
     hfreeP n
   exact hL.trans ((heta n).some.finrank_eq.symm.trans
     ((finrank_localizedModule_congr _ hpq).symm.trans (hrank.symm.trans hR.symm)))

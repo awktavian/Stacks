@@ -92,6 +92,9 @@ so here too.
 
 @[expose] public noncomputable section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
+
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
 open AlgebraicGeometry
 open Stacks.Cohomology.CechSheaf (coverObject sectionsTerminalFunctorIso)
@@ -145,8 +148,8 @@ total Čech complex the Čech cup product of [Stacks, Tag 07MB] and the generic 
 left-hand column where that crossing is paid; see the implementation notes of this file for why
 it has to be paid here and not inside the derived category. -/
 def cechToBaseSectionsA :
-    DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj T.obj) ⟶
-      (baseSections S).obj (DerivedCategory.Q.obj T.obj) :=
+    DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj T.1) ⟶
+      (baseSections S).obj (DerivedCategory.Q.obj T.1) :=
   (cechToBaseSections S Ui hU).app T
 
 /-- **The pinning of the comparison of [Stacks, Tag 08BN]** at the spelling of
@@ -156,7 +159,7 @@ is the unit `Γ(S, 𝒯^•) ⟶ RΓ(S, 𝒯^•)`.  This is
 `DerivedCategory.Q` of the component of `Stacks.Cech.Linear.sectionsToTotalCech` by `rfl`. -/
 theorem sectionsToTotalCech_comp_cechToBaseSectionsA :
     DerivedCategory.Q.map ((Stacks.Cech.Linear.sectionsToTotalCech S.carrier
-          (ringSheaf.{u, u, u} S.sheaf) ⊤ Ui hU).app T.obj) ≫ cechToBaseSectionsA S Ui hU T =
+          (ringSheaf.{u, u, u} S.sheaf) ⊤ Ui hU).app T.1) ≫ cechToBaseSectionsA S Ui hU T =
       (sectionsToBaseSections S).app T :=
   sectionsToTotalCechDerived_comp_cechToBaseSections S Ui hU T
 
@@ -172,14 +175,14 @@ column; the module-valued augmentation of the comparison of Tag 08BN is the same
 conjugating isomorphism comes from and the only content of this proof. -/
 theorem cechAugmentationTotal_comp_cechToBaseSectionsA :
     DerivedCategory.Q.map (cechAugmentationTotal (coverObject Ui hU) (CoeffRing.{u} S.sheaf ⊤)
-          Over.mkIdTerminal ((sectionsComplexFunctor S.sheaf ⊤).obj T.obj)) ≫
+          Over.mkIdTerminal ((sectionsComplexFunctor S.sheaf ⊤).obj T.1)) ≫
         cechToBaseSectionsA S Ui hU T =
       DerivedCategory.Q.map ((NatIso.mapHomologicalComplex
             (sectionsTerminalFunctorIso.{u, u, u} (R := ringSheaf.{u, u, u} S.sheaf) ⊤)
-            (up ℤ)).app T.obj).hom ≫
+            (up ℤ)).app T.1).hom ≫
         (sectionsToBaseSections S).app T :=
   comp_eq_of_map_eq DerivedCategory.Q
-    (cechAugmentationTotal_eq_sectionsToTotalCech S.sheaf ⊤ Ui hU T.obj) _ _
+    (cechAugmentationTotal_eq_sectionsToTotalCech S.sheaf ⊤ Ui hU T.1) _ _
     (sectionsToTotalCech_comp_cechToBaseSectionsA S Ui hU T)
 
 end Stacks.Cech.CupProductSquare

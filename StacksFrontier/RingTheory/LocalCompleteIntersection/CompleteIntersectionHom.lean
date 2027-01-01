@@ -96,9 +96,8 @@ private theorem ideal_eq_of_same_image_mod_intersection
       rw [← hinter]
       exact ⟨K.sub_mem hx (hL hy), hdiffI⟩
     simpa using Submodule.add_mem_sup hy hdiff
-  exact le_antisymm (Submodule.le_of_le_smul_of_le_jacobson (IsNoetherian.noetherian K)
-    (hI.trans (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge)
-    (by simpa [Ideal.smul_eq_mul] using hle)) hL
+  exact le_antisymm (Submodule.le_of_le_smul_of_le_jacobson_bot (IsNoetherian.noetherian K)
+    (hI.trans (IsLocalRing.maximalIdeal_le_jacobson ⊥)) (by simpa [Ideal.smul_eq_mul] using hle)) hL
 
 private theorem exists_list_lifting_generators
     {R : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
@@ -113,20 +112,20 @@ private theorem exists_list_lifting_generators
     rw [← hmap]
     exact Ideal.subset_span hr
   let lift (r : R ⧸ I) (hr : r ∈ rs) : R := (hlift_exists r hr).choose
-  let xs := rs.attach.map (fun r => lift r.val r.property)
+  let xs := rs.attach.map (fun r => lift r.1 r.2)
   have hlift (r : R ⧸ I) (hr : r ∈ rs) :
       lift r hr ∈ K ∧ q (lift r hr) = r := (hlift_exists r hr).choose_spec
   have hxsmap : xs.map q = rs := by
     have : xs.map q = rs.attach.map Subtype.val := by
       dsimp [xs]
       rw [List.map_map]
-      exact List.map_congr_left fun r _ => (hlift r.val r.property).2
+      exact List.map_congr_left fun r _ => (hlift r.1 r.2).2
     simpa using this
   have hxsle : Ideal.ofList xs ≤ K := by
     apply Submodule.span_le.mpr
     intro _ hx
     obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
-    exact (hlift r.val r.property).1
+    exact (hlift r.1 r.2).1
   refine ⟨xs, hxsmap, ?_⟩
   apply (ideal_eq_of_same_image_mod_intersection I K (Ideal.ofList xs) hxsle hI _ hinter).symm
   rw [Ideal.map_ofList, hxsmap, hmap]
@@ -341,7 +340,7 @@ private theorem exists_regular_kernel_comp_of_surjective_regular_kernels
     exact hysbar
   have hcomp : RingHom.ker (g.comp q) = K ⊔ L := by
     rw [RingHom.ker_eq_comap_bot, ← Ideal.comap_comap]
-    change Ideal.comap q (RingHom.ker g) = K ⊔ L
+    show Ideal.comap q (RingHom.ker g) = K ⊔ L
     rw [← hLmap, Ideal.comap_map_of_surjective q hq L]
     exact sup_comm L K
   have happend : Ideal.ofList (xs ++ zs) = K ⊔ L := by
@@ -484,7 +483,7 @@ private theorem regular_kernel_of_equiv
   obtain ⟨rs, hrs, hgen⟩ := h
   refine ⟨rs.map e.symm, ?_, ?_⟩
   · exact (isRegular_map_ringEquiv_iff e.symm rs).mpr hrs
-  · change Ideal.ofList (rs.map e.symm.toRingHom) = _
+  · show Ideal.ofList (rs.map e.symm.toRingHom) = _
     rw [← Ideal.map_ofList, hgen]
     ext x
     rw [Ideal.mem_map_iff_of_surjective e.symm.toRingHom e.symm.surjective]
@@ -541,9 +540,9 @@ private theorem exists_complete_goodFactorization
   let p : T →+* B := eC.toRingHom.comp (adicCompletionMapQuotient K)
   have hp : Function.Surjective p := eC.surjective.comp (adicCompletionMapQuotient_surjective K)
   have hpc (s : S) : p (algebraMap S T s) = g s := by
-    change eC (adicCompletionMapQuotient K (algebraMap S T s)) = g s
+    show eC (adicCompletionMapQuotient K (algebraMap S T s)) = g s
     rw [completionQuotientMap_algebraMap]
-    change e ((AdicCompletion.ofAlgEquiv (maximalIdeal (S ⧸ K))).symm
+    show e ((AdicCompletion.ofAlgEquiv (maximalIdeal (S ⧸ K))).symm
       (AdicCompletion.of (maximalIdeal (S ⧸ K)) (S ⧸ K) (Ideal.Quotient.mk K s))) = g s
     rw [AdicCompletion.ofAlgEquiv_symm_of]
     exact RingHom.quotientKerEquivOfSurjective_apply_mk hsurj s
@@ -591,7 +590,7 @@ private theorem exists_goodFactorization_of_presentation
   have hIK : I ≤ RingHom.ker qB := by
     rw [Ideal.map_le_iff_le_comap]
     intro x hx
-    change qB (g x) = 0
+    show qB (g x) = 0
     rw [← RingHom.comp_apply, ← hcomm, RingHom.comp_apply]
     exact (congrArg h hx).trans (map_zero h)
   let p : T →+* B := Ideal.Quotient.lift I qB hIK
@@ -609,13 +608,13 @@ private theorem exists_goodFactorization_of_presentation
   let f : A →+* T := f₀.comp e.symm.toRingHom
   have hfq : f.comp qA = (Ideal.Quotient.mk I).comp g := by
     ext x
-    change f₀ (e.symm (qA x)) = _
+    show f₀ (e.symm (qA x)) = _
     rw [RingHom.quotientKerEquivOfSurjective_symm_apply]
     rfl
   have hpf : p.comp f = h := by
     refine RingHom.ext fun a => ?_
     obtain ⟨r, rfl⟩ := hqA a
-    change p ((f.comp qA) r) = h (qA r)
+    show p ((f.comp qA) r) = h (qA r)
     rw [hfq]
     exact (RingHom.congr_fun hcomm r).symm
   have : IsLocalHom f := by
@@ -623,7 +622,7 @@ private theorem exists_goodFactorization_of_presentation
     exact isLocalHom_of_comp f p
   have : Module.Flat R S := hflat
   have hflat₀ : f₀.Flat := by
-    change (algebraMap (R ⧸ K) T).Flat
+    show (algebraMap (R ⧸ K) T).Flat
     rw [RingHom.flat_algebraMap_iff]
     exact Module.Flat.of_linearEquiv
       (Algebra.TensorProduct.quotIdealMapEquivQuotTensor S K).toLinearEquiv
@@ -696,9 +695,9 @@ private theorem exists_minimal_generators_append
     exact congrArg (Submodule.restrictScalars R) hb
   have hc := Submodule.comap_map_eq N.mkQ L
   rw [hmap, Submodule.comap_top, Submodule.ker_mkQ] at hc
-  have htop : L = ⊤ := top_le_iff.mp <| Submodule.le_of_le_smul_of_le_jacobson
+  have htop : L = ⊤ := top_le_iff.mp <| Submodule.le_of_le_smul_of_le_jacobson_bot
     ((Submodule.fg_top I).mpr (IsNoetherian.noetherian I))
-    (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge hc.le
+    (IsLocalRing.maximalIdeal_le_jacobson ⊥) hc.le
   let ys := List.ofFn (fun j => (y j : R))
   refine ⟨ys, ?_, ?_⟩
   · have hl := congrArg (Submodule.map I.subtype) htop
@@ -736,10 +735,10 @@ private theorem linearIndependent_mkQ_of_local_semilinear
     (maximalIdeal F)
   have hle : MR ≤ NF.comap f := by
     intro z hz
-    change f z ∈ NF
+    show f z ∈ NF
     refine Submodule.smul_induction_on hz ?_ ?_
     · intro r hr n hn
-      change f (r • n) ∈ NF
+      show f (r • n) ∈ NF
       rw [map_smulₛₗ]
       exact Submodule.smul_mem_smul
         ((map_maximalIdeal_le p) (Ideal.mem_map_of_mem p hr)) Submodule.mem_top
@@ -834,7 +833,7 @@ private theorem exists_minimal_generators_append_of_regular_fibre
   have hbound : xs.length ≤ bs.length := hlen ▸ hc
   have hfx (i : Fin xs.length) : f (x i) = b (Fin.castLE hbound i) := by
     apply Subtype.ext
-    change p (xs[i.val]) = bs[i.val]
+    show p (xs[i.val]) = bs[i.val]
     have he := congrArg (fun l : List (R ⧸ I) => l[i.val]?) hxsmap
     simpa only [List.getElem?_map, List.getElem?_eq_getElem i.isLt, Option.map_some,
       List.getElem?_take, show i.val < c from hlen ▸ i.isLt, ↓reduceIte,
@@ -888,7 +887,7 @@ private theorem regular_kernel_comp_iff_of_goodFactorization
       exact IsRegularLocalRing.of_ringEquiv (RingHom.quotientKerEquivOfSurjective hψsurj).symm
     have hKL : K ≤ RingHom.ker (g.comp q) := by
       intro x hx
-      change g (q x) = 0
+      show g (q x) = 0
       rw [show q x = 0 from hx, map_zero]
     obtain ⟨xs, ys, hx, hxy, hlen⟩ :=
       exists_minimal_generators_append_of_regular_fibre I K (RingHom.ker (g.comp q)) hquot
@@ -934,10 +933,10 @@ private theorem exists_common_goodFactorization
   have hqT : Function.Surjective qT :=
     (RingHom.surjective_pullbackSnd_of_surjective gS gT hS.2.2.2.1).comp hp.2.2.2.1
   have hqSf : qS.comp f = fS := by
-    change (gS.pullbackFst gT).comp (p.comp f) = fS
+    show (gS.pullbackFst gT).comp (p.comp f) = fS
     rw [hp.1, hHS]
   have hqTf : qT.comp f = fT := by
-    change (gS.pullbackSnd gT).comp (p.comp f) = fT
+    show (gS.pullbackSnd gT).comp (p.comp f) = fT
     rw [hp.1, hHT]
   have hc : gS.comp qS = gT.comp qT := by
     ext x
@@ -945,7 +944,7 @@ private theorem exists_common_goodFactorization
   refine ⟨P, inferInstance, inferInstance, inferInstance, f, qS, qT,
     ⟨?_, hp.2.1, IsLocalHom.of_surjective _ (hS.2.2.2.1.comp hqS),
       hS.2.2.2.1.comp hqS, hp.2.2.2.2⟩, hqS, hqT, hqSf, hqTf, hc⟩
-  change gS.comp (qS.comp f) = h
+  show gS.comp (qS.comp f) = h
   rw [hqSf, hS.1]
 
 /-- For a local homomorphism of Noetherian complete local rings, the kernel is generated by a

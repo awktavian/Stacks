@@ -87,15 +87,15 @@ section universes, and so do their structure sheaves.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 
 universe v u w v₂ u₂ w₂ vS uS wS vS₁ uS₁ wS₁ vS₂ uS₂ wS₂ e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, w₂}}
-  {S : RingedSite.{uS, vS, wS}} {S₁ : RingedSite.{uS₁, vS₁, wS₁}}
-  {S₂ : RingedSite.{uS₂, vS₂, wS₂}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, w₂}}
+  {S : RingedTopos.{vS, uS, wS}} {S₁ : RingedTopos.{vS₁, uS₁, wS₁}}
+  {S₂ : RingedTopos.{vS₂, uS₂, wS₂}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w₂})]
   [S.J.HasSheafCompose (forget RingCat.{wS})]

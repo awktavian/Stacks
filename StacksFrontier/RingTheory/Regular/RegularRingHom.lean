@@ -60,8 +60,8 @@ field extension is equivalent to separability.
   composite has Noetherian fibres.
 * `isRegularRingHom_of_filteredColimit_smooth`: a filtered colimit of smooth algebras with
   Noetherian fibres is regular over the base.
-* `isRegularRingHom_iff_isTranscendentalSeparable`: a field extension is regular if and only if it
-  is separable.
+* `isRegularRingHom_iff_isSeparableExtension`: a field extension is regular if and only if it is
+  separable.
 * `isRegularRingHom_of_comp_of_flat_of_surjectiveOnSpec`: regularity descends through a flat map
   that is surjective on prime spectra.
 * `Stacks.RegularRingHom.isRegularRingHom_of_ringEquiv`: regularity of a structure morphism
@@ -447,7 +447,7 @@ private theorem flat_of_flat_localRingHom_maximal
       (hm : m = m'.comap f),
       (Localization.localRingHom m m' f hm).Flat) : f.Flat := by
   let : Algebra R S := f.toAlgebra
-  change Module.Flat R S
+  show Module.Flat R S
   apply Module.flat_of_isLocalized_maximal S S
     (fun P _ ↦ Localization.AtPrime P)
     (fun P _ ↦ Algebra.linearMap S (Localization.AtPrime P))
@@ -532,7 +532,7 @@ private theorem isGeometricallyRegular_fiber_tensorProduct_right
   let e : P.Fiber (C ⊗[B] D) ≃ₐ[P.ResidueField]
       P.ResidueField ⊗[q.ResidueField] q.Fiber C :=
     AlgEquiv.ofRingEquiv (f := e₁.toRingEquiv.trans e₂.toRingEquiv) (fun x ↦ by
-      change e₂ (e₁ (algebraMap P.ResidueField _ x)) = algebraMap P.ResidueField _ x
+      show e₂ (e₁ (algebraMap P.ResidueField _ x)) = algebraMap P.ResidueField _ x
       rw [show e₁ (algebraMap P.ResidueField _ x) =
           algebraMap P.ResidueField _ x by
         simp [e₁, Algebra.TensorProduct.algebraMap_apply]]
@@ -548,6 +548,7 @@ private theorem isGeometricallyRegular_fiber_tensorProduct_right
       q.ResidueField P.ResidueField (q.Fiber C)
   exact Algebra.IsGeometricallyRegular.of_algEquiv e.symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- A finite-type base change of a regular ring homomorphism is regular. -/
 @[stacks 07C1]
 public theorem isRegularRingHom_baseChange
@@ -562,7 +563,7 @@ public theorem isRegularRingHom_baseChange
   rw [isRegularRingHom_iff_of_eq_algebraMap _ (by rfl)]
   constructor
   · have : Module.Flat R Λ := RingHom.flat_algebraMap_iff.mp h.1
-    change Module.Flat R' (Λ ⊗[R] R')
+    show Module.Flat R' (Λ ⊗[R] R')
     exact Module.Flat.of_linearEquiv
       (Algebra.TensorProduct.commRight R R' Λ).symm.toLinearEquiv
   · intro p' _
@@ -582,10 +583,13 @@ section
 
 section
 
+set_option maxRecDepth 4096
+
 open scoped TensorProduct
 
 universe u v w
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Regularity ascends along a flat map with regular fibres and Noetherian target. -/
 private theorem isRegularRing_of_flat_of_fibers
     (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
@@ -622,7 +626,7 @@ private theorem isRegularRing_of_flat_of_fibers
           (B := S)).toRingHom := by
       ext s
       simp [e]
-    change (P.asIdeal.comap e.toRingHom).comap _ = q
+    show (P.asIdeal.comap e.toRingHom).comap _ = q
     rwa [Ideal.comap_comap, hcomp]
   have : IsRegularRing (p.Fiber S) := hfib p
   have : IsRegularRing (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p)) :=
@@ -638,11 +642,12 @@ private theorem isRegularRing_of_flat_of_fibers
     (Localization.localRingHom p q (algebraMap R S) rfl).toAlgebra
   have hAM : algebraMap (Localization.AtPrime p) (Localization.AtPrime q) =
       Localization.localRingHom p q (algebraMap R S) rfl := rfl
+  have hLOA : Localization.AtPrime.IsLiesOverAlgebra p q := ⟨hAM⟩
   have hST : IsScalarTower R (Localization.AtPrime p) (Localization.AtPrime q) :=
     IsScalarTower.of_algebraMap_eq (fun _ ↦ by
       rw [hAM, Localization.localRingHom_to_map, ← IsScalarTower.algebraMap_apply])
   have hFlat : Module.Flat (Localization.AtPrime p) (Localization.AtPrime q) :=
-    inferInstance
+    instFlatAtPrimeOfIsLiesOverAlgebra p q
   have hLocalHom : IsLocalHom
       (algebraMap (Localization.AtPrime p) (Localization.AtPrime q)) := by
     rw [hAM]
@@ -693,6 +698,7 @@ private theorem isRegularRing_baseChange_of_essFiniteType
   exact isRegularRing_of_flat_of_fibers D (C ⊗[B] D)
     (isRegularRing_fiber_baseChange_of_essFiniteType hg)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The composite of two regular ring homomorphisms is regular if all its fibres are
 Noetherian. -/
 @[stacks 07QI]
@@ -744,7 +750,7 @@ public theorem isRegularRingHom_comp
     AlgEquiv.ofRingEquiv
       (f := (Algebra.TensorProduct.cancelBaseChange A p.ResidueField K K B).toRingEquiv.trans
         (Algebra.TensorProduct.comm A K B).toRingEquiv) (fun b ↦ by
-          change (Algebra.TensorProduct.comm A K B)
+          show (Algebra.TensorProduct.comm A K B)
             ((Algebra.TensorProduct.cancelBaseChange A p.ResidueField K K B)
               (1 ⊗ₜ[p.ResidueField] (1 ⊗ₜ[A] b))) = b ⊗ₜ[A] 1
           simp)
@@ -772,6 +778,8 @@ end
 section
 
 section
+
+set_option maxRecDepth 4096
 
 open CategoryTheory Limits
 open scoped TensorProduct
@@ -855,10 +863,10 @@ private theorem flat_of_isColimit
   have : DirectedSystem G (fun i j h ↦ f i j h) := by
     constructor
     · intro i x
-      change (F.map (homOfLE (le_refl i))).hom x = x
+      show (F.map (homOfLE (le_refl i))).hom x = x
       simp
     · intro i j k hij hjk x
-      change (F.map (homOfLE hjk)).hom ((F.map (homOfLE hij)).hom x) =
+      show (F.map (homOfLE hjk)).hom ((F.map (homOfLE hij)).hom x) =
         (F.map (homOfLE (hij.trans hjk))).hom x
       rw [← CommAlgCat.comp_apply, ← F.map_comp]
       rfl
@@ -888,7 +896,7 @@ private theorem flat_of_isColimit
           Module.DirectLimit.of R J G f j (f i j (leOfHom a) y) :=
         (Module.DirectLimit.of_f (R := R) (f := f) (hij := leOfHom a)).symm
       _ = 0 := by
-        change Module.DirectLimit.of R J G f j
+        show Module.DirectLimit.of R J G f j
           ((F.map (homOfLE (leOfHom a))).hom y) = 0
         rw [← ha, hz, map_zero]
   have : Module.Flat R (Module.DirectLimit G f) :=
@@ -985,7 +993,7 @@ omit [q.IsPrime] in
 private lemma prime_map {i j : J} (a : i ⟶ j) :
     prime c q i = (prime c q j).comap (F.map a).hom := by
   ext x
-  change (c.ι.app i).hom x ∈ q ↔ (c.ι.app j).hom ((F.map a).hom x) ∈ q
+  show (c.ι.app i).hom x ∈ q ↔ (c.ι.app j).hom ((F.map a).hom x) ∈ q
   rw [← CommRingCat.comp_apply, c.w a]
 
 private noncomputable abbrev localDiagram : J ⥤ CommRingCat.{v} where
@@ -1126,7 +1134,7 @@ private theorem isRegularRing_of_isColimit
     have := hreg j
     exact IsRegularRing.isRegularLocalRing_localization (prime c q j)
   · intro i j a
-    change IsLocalHom (Localization.localRingHom _ _ (F.map a).hom (prime_map c q a))
+    show IsLocalHom (Localization.localRingHom _ _ (F.map a).hom (prime_map c q a))
     infer_instance
   · exact isColimit_localCocone c q hc
 
@@ -1158,7 +1166,7 @@ private theorem geometricallyRegular_fibre_of_isColimit
   have : IsNoetherianRing ((forget₂ (CommAlgCat K) CommRingCat).mapCocone d).pt :=
     ‹IsNoetherianRing (K ⊗[R] c.pt)›
   have : IsRegularRing (K ⊗[R] c.pt) := isRegularRing_of_isColimit hd' (fun j ↦ by
-    change IsRegularRing (K ⊗[R] F.obj j)
+    show IsRegularRing (K ⊗[R] F.obj j)
     have := hsm j
     have : Algebra.Smooth K (K ⊗[R] F.obj j) := inferInstance
     have : IsNoetherianRing (K ⊗[R] F.obj j) :=
@@ -1208,13 +1216,13 @@ private theorem isRegularRing_of_isField (R : Type*) [CommRing R] (h : IsField R
   let := h.toField
   infer_instance
 
-private theorem isGeometricallyRegular_of_isTranscendentalSeparable
+private theorem isGeometricallyRegular_of_isSeparableExtension
     (k K : Type*) [Field k] [Field K] [Algebra k K]
-    [Algebra.IsTranscendentalSeparable k K] : Algebra.IsGeometricallyRegular k K := by
+    [Algebra.IsSeparableExtension k K] : Algebra.IsGeometricallyRegular k K := by
   exact ⟨fun L _ _ _ ↦
     (Algebra.forall_isRegularRing_tensorProduct_essFiniteType_iff_finite_isPurelyInseparable
       k K).2 (fun k' _ _ _ _ ↦ isRegularRing_of_isField _
-        (isField_tensorProduct_of_isTranscendentalSeparable_of_isPurelyInseparable k K k')) L⟩
+        (isField_tensorProduct_of_isSeparableExtension_of_isPurelyInseparable k K k')) L⟩
 
 private noncomputable def fiberAlgEquivOfField (k K : Type*) [Field k] [Field K] [Algebra k K]
     (p : Ideal k) [p.IsPrime] : p.Fiber K ≃ₐ[k] K :=
@@ -1225,9 +1233,9 @@ private theorem isField_fiberOfField (k K : Type*) [Field k] [Field K] [Algebra 
     (p : Ideal k) [p.IsPrime] : IsField (p.Fiber K) :=
   MulEquiv.isField (Field.toIsField K) (fiberAlgEquivOfField' K p).toRingEquiv.toMulEquiv
 
-private theorem isTranscendentalSeparable_of_isRegularRingHom (k K : Type*) [Field k] [Field K]
+private theorem isSeparableExtension_of_isRegularRingHom (k K : Type*) [Field k] [Field K]
     [Algebra k K] (h : IsRegularRingHom (algebraMap k K)) :
-    Algebra.IsTranscendentalSeparable k K := by
+    Algebra.IsSeparableExtension k K := by
   let oldAlg : Algebra k K := inferInstance
   let f : k →+* K := algebraMap k K
   let : AddCommGroup K := (Field.toCommRing : CommRing K).toAddCommGroup
@@ -1238,56 +1246,54 @@ private theorem isTranscendentalSeparable_of_isRegularRingHom (k K : Type*) [Fie
   let : Field (p.Fiber K) := (isField_fiberOfField k K p).toField
   have hgred : Algebra.IsGeometricallyReduced p.ResidueField (p.Fiber K) :=
     Algebra.isGeometricallyReduced_of_isGeometricallyRegular p.ResidueField (p.Fiber K)
-  have hsep : Algebra.IsTranscendentalSeparable p.ResidueField (p.Fiber K) :=
-    ((Algebra.isTranscendentalSeparable_of_charZero_and_tfae
+  have hsep : Algebra.IsSeparableExtension p.ResidueField (p.Fiber K) :=
+    ((Algebra.isSeparableExtension_of_charZero_and_tfae
       p.ResidueField (p.Fiber K)).2.out 3 1).mp hgred
   have hsmoothκ : Algebra.FormallySmooth p.ResidueField (p.Fiber K) :=
-    (Algebra.FormallySmooth.iff_isTranscendentalSeparable p.ResidueField (p.Fiber K)).2 hsep
+    (Algebra.FormallySmooth.iff_isSeparableExtension p.ResidueField (p.Fiber K)).2 hsep
   have hsmoothBase : Algebra.FormallySmooth k p.ResidueField :=
     Algebra.FormallySmooth.of_equiv p.algEquivResidueFieldOfField
   have hsmoothFib : Algebra.FormallySmooth k (p.Fiber K) :=
     Algebra.FormallySmooth.comp k p.ResidueField (p.Fiber K)
   have hsmoothK : Algebra.FormallySmooth k K :=
     Algebra.FormallySmooth.of_equiv (fiberAlgEquivOfField' K p)
-  have hsep' := (Algebra.FormallySmooth.iff_isTranscendentalSeparable k K).1 hsmoothK
+  have hsep' := (Algebra.FormallySmooth.iff_isSeparableExtension k K).1 hsmoothK
   have halg : f.toAlgebra = oldAlg := by
     let : Algebra k K := oldAlg
     exact toAlgebra_algebraMap (R := k) (S := K)
-  change @Algebra.IsTranscendentalSeparable k K _ _ f.toAlgebra at hsep'
+  change @Algebra.IsSeparableExtension k K _ _ f.toAlgebra at hsep'
   rwa [halg] at hsep'
 
-private theorem isRegularRingHom_of_isTranscendentalSeparable (k K : Type*) [Field k] [Field K]
-    [Algebra k K] (hsep : Algebra.IsTranscendentalSeparable k K) :
+private theorem isRegularRingHom_of_isSeparableExtension (k K : Type*) [Field k] [Field K]
+    [Algebra k K] (hsep : Algebra.IsSeparableExtension k K) :
     IsRegularRingHom (algebraMap k K) := by
   let oldAlg : Algebra k K := inferInstance
   let f : k →+* K := algebraMap k K
   have halg : f.toAlgebra = oldAlg := by
     let : Algebra k K := oldAlg
     exact toAlgebra_algebraMap (R := k) (S := K)
-  change @Algebra.IsTranscendentalSeparable k K _ _ oldAlg at hsep
+  change @Algebra.IsSeparableExtension k K _ _ oldAlg at hsep
   rw [← halg] at hsep
   let : AddCommGroup K := (Field.toCommRing : CommRing K).toAddCommGroup
   let : Algebra k K := f.toAlgebra
   have hsmooth : Algebra.FormallySmooth k K :=
-    (Algebra.FormallySmooth.iff_isTranscendentalSeparable k K).2 hsep
-  change f.Flat ∧ ∀ (p : Ideal k) [p.IsPrime],
+    (Algebra.FormallySmooth.iff_isSeparableExtension k K).2 hsep
+  show f.Flat ∧ ∀ (p : Ideal k) [p.IsPrime],
     IsNoetherianRing (p.Fiber K) ∧
       Algebra.IsGeometricallyRegular p.ResidueField (p.Fiber K)
   refine ⟨RingHom.Flat.of_isField (Field.toIsField k) f, fun p _ ↦ ?_⟩
   let : Field (p.Fiber K) := (isField_fiberOfField k K p).toField
   have hsm : Algebra.FormallySmooth p.ResidueField (p.Fiber K) := inferInstance
-  have : Algebra.IsTranscendentalSeparable p.ResidueField (p.Fiber K) :=
-    (Algebra.FormallySmooth.iff_isTranscendentalSeparable p.ResidueField (p.Fiber K)).1 hsm
-  exact ⟨inferInstance,
-    isGeometricallyRegular_of_isTranscendentalSeparable p.ResidueField (p.Fiber K)⟩
+  have : Algebra.IsSeparableExtension p.ResidueField (p.Fiber K) :=
+    (Algebra.FormallySmooth.iff_isSeparableExtension p.ResidueField (p.Fiber K)).1 hsm
+  exact ⟨inferInstance, isGeometricallyRegular_of_isSeparableExtension p.ResidueField (p.Fiber K)⟩
 
 /-- A field extension is a regular ring map if and only if it is separable. -/
 @[stacks 07EQ]
-public theorem isRegularRingHom_iff_isTranscendentalSeparable (k : Type u) (K : Type v)
+public theorem isRegularRingHom_iff_isSeparableExtension (k : Type u) (K : Type v)
     [Field k] [Field K] [Algebra k K] :
-    IsRegularRingHom (algebraMap k K) ↔ Algebra.IsTranscendentalSeparable k K :=
-  ⟨isTranscendentalSeparable_of_isRegularRingHom k K,
-    isRegularRingHom_of_isTranscendentalSeparable k K⟩
+    IsRegularRingHom (algebraMap k K) ↔ Algebra.IsSeparableExtension k K :=
+  ⟨isSeparableExtension_of_isRegularRingHom k K, isRegularRingHom_of_isSeparableExtension k K⟩
 
 end
 

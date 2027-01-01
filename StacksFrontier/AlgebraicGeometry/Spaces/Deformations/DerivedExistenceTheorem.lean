@@ -62,12 +62,13 @@ variable (D : DerivedExistenceSystem.{u})
 
 /-- **Pseudo-coherence on `X`**, in the sense of Stacks 08FT, of an object of `D(𝒪_X)`: the
 counterpart on `X` of `AlgebraicGeometry.Space.IsPseudoCoherentOn` on the `Xₙ`, at the same
-ringed site (the small étale ringed topos of `X`, a ringed topos being the ringed site presenting
-it) and the same model of the derived category. -/
+ringed site (the small étale ringed topos of `X` read as a ringed site) and the same model of the
+derived category. -/
 abbrev IsPseudoCoherentOnLimit (K : D.limitDerivedCategory) : Prop :=
   letI : HasDerivedCategory.{u + 1} (D.toposModules D.X.left) := HasDerivedCategory.standard _
   RingedSite.IsPseudoCoherent.{u + 1, u, u, u, u + 1}
-    ((smallEtaleRingedTopos D.B (limitBase D.system) D.containsLimitBase D.X.left)) K
+    (RingedTopos.toRingedSite
+      (smallEtaleRingedTopos D.B (limitBase D.system) D.containsLimitBase D.X.left)) K
 
 /-- **Compatibility with the `φₙ`** of a family of maps `ψₙ : Ljₙ^* K ⟶ Kₙ`:
 `ψₙ = (Ljₙ^* ≅ Liₙ^* Ljₙ₊₁^*) ≫ Liₙ^* ψₙ₊₁ ≫ φₙ` for every `n`, with the composition isomorphism

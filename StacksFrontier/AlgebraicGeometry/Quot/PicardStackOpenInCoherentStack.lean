@@ -208,9 +208,6 @@ inputs are needed, and all three are available:
 * [Stacks Project, Tag 03H5](https://stacks.math.columbia.edu/tag/03H5)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -282,9 +279,9 @@ Properness of the projection, which Stacks 04WP supplies, contains universal clo
 instance at the identity of the target identifies the base change with the projection itself. -/
 theorem isClosedMap_pointsMap_projection (D : CoherentSituation B S hS)
     (hf : IsProper B S hS D.f.hom) (T : SchemesOver D.Y) :
-    IsClosedMap (pointsMap B S hS (D.space T).obj (D.projection T).hom) :=
+    IsClosedMap (pointsMap B S hS (D.space T).1 (D.projection T).hom) :=
   isClosedMap_pointsMap_of_pullback_fst_id B S hS _
-    ((isProper_projection D hf T).2.2 _ ((schemeSpaceFunctor B S hS).obj T.left).property (𝟙 _))
+    ((isProper_projection D hf T).2.2 _ ((schemeSpaceFunctor B S hS).obj T.left).2 (𝟙 _))
 
 /-! ### Invertible modules are finitely presented -/
 
@@ -295,10 +292,10 @@ proof of Stacks 0D03.  It is
 `Stacks.SheafOfModules.isFinitePresentationOnSite_of_isInvertible`, Stacks 0B8N (b) read on an
 arbitrary site, at the structure sheaf of the algebraic space. -/
 theorem isFinitePresentationOnSite_of_isInvertibleModule {Z : AlgebraicSpaces B S hS}
-    (L : Modules.{u, u} B S hS Z.obj Z.property) (hL : IsInvertibleModule Z L) :
+    (L : Modules.{u, u} B S hS Z.1 Z.2) (hL : IsInvertibleModule Z L) :
     L.IsFinitePresentationOnSite :=
   Stacks.SheafOfModules.isFinitePresentationOnSite_of_isInvertible
-    (structureRingPresheaf_isSheaf B S hS Z.obj Z.property) L hL
+    (structureRingPresheaf_isSheaf B S hS Z.1 Z.2) L hL
 
 /-! ### Invertible modules are étale-locally free of rank one -/
 
@@ -325,20 +322,20 @@ equivalences, and
 which asks in addition for a small model of the site.  All three instances are available for the
 small étale site of an algebraic space. -/
 theorem isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one {Z : AlgebraicSpaces B S hS}
-    (L : Modules.{u, u} B S hS Z.obj Z.property) :
+    (L : Modules.{u, u} B S hS Z.1 Z.2) :
     IsInvertibleModule Z L ↔
-      RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.obj Z.property) L 1 := by
+      RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2) L 1 := by
   constructor
   · intro hL
-    have : Stacks.SheafOfModules.IsInvertible (smallEtaleRingedSite B S hS Z.obj Z.property).O.obj
+    have : Stacks.SheafOfModules.IsInvertible (smallEtaleRingedSite B S hS Z.1 Z.2).O.obj
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O)).property L := hL
+          (smallEtaleRingedSite B S hS Z.1 Z.2).O)).property L := hL
     exact RingedSite.isFiniteLocallyFreeOfRank_one_of_isInvertible'
-      (smallEtaleRingedSite B S hS Z.obj Z.property) L
-      (smallEtaleRingedSite_isLocallyRinged B S hS Z.obj Z.property)
-  · have := Space.smallEtaleRingedSite_essentiallySmall B S hS Z.obj Z.property
+      (smallEtaleRingedSite B S hS Z.1 Z.2) L
+      (smallEtaleRingedSite_isLocallyRinged B S hS Z.1 Z.2)
+  · have := Space.smallEtaleRingedSite_essentiallySmall B S hS Z.1 Z.2
     exact RingedSite.isInvertible_of_isFiniteLocallyFreeOfRank_one_of_essentiallySmall
-      (smallEtaleRingedSite B S hS Z.obj Z.property) L
+      (smallEtaleRingedSite B S hS Z.1 Z.2) L
 
 /-! ### From rank one on the site to the étale free locus -/
 
@@ -353,13 +350,13 @@ map of sheaves of rings it pushes forward along is the identity, the two structu
 Stacks 04M0 being equal by
 `AlgebraicGeometry.Space.reindexRing_chartLocalizationEquivalence`. -/
 def chartSmallEtaleRestrictionFunctor (Z : AlgebraicSpaces B S hS)
-    (W : SmallEtale B S hS Z.obj) :
+    (W : SmallEtale B S hS Z.1) :
     SheafOfModules.{u} ((structureRingSheaf B S hS Z).over W) ⥤
       SheafOfModules.{u} (chartStructureRingSheaf B S hS Z W) :=
   @SheafOfModules.pushforward _ _ _ _
-    (SmallEtale.topology B S hS (chartSpace B S hS Z W).obj)
-    ((SmallEtale.topology B S hS Z.obj).over W)
-    (SmallEtale.chartLocalizationEquivalence B S hS Z.obj W).functor
+    (SmallEtale.topology B S hS (chartSpace B S hS Z W).1)
+    ((SmallEtale.topology B S hS Z.1).over W)
+    (SmallEtale.chartLocalizationEquivalence B S hS Z.1 W).functor
     (chartStructureRingSheaf B S hS Z W)
     ((structureRingSheaf B S hS Z).over W)
     (isContinuous_chartLocalization_chartSpace B S hS Z W)
@@ -375,7 +372,7 @@ The identification is definitional, as the implementation notes of
 functor followed by the slice projection is postcomposition with the structure morphism of the
 chart, and no change of scalars occurs on either leg. -/
 def chartSmallEtaleRestrictionFunctorObjIso (Z : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS Z.obj Z.property) (W : SmallEtale B S hS Z.obj) :
+    (L : Modules.{u, u} B S hS Z.1 Z.2) (W : SmallEtale B S hS Z.1) :
     (chartSmallEtaleRestrictionFunctor Z W).obj (L.over W) ≅
       (etaleModulePullback B S hS (chartToSpace B S hS Z W)
         (isEtale_chartToSpace B S hS Z W)).obj L :=
@@ -388,12 +385,11 @@ of the chart space.  This is the unit module of
 reason: the two structure sheaves of Stacks 04M0 agree, so the restriction changes no
 sections. -/
 def chartSmallEtaleRestrictionFunctorUnitIso (Z : AlgebraicSpaces B S hS)
-    (W : SmallEtale B S hS Z.obj) :
+    (W : SmallEtale B S hS Z.1) :
     (chartSmallEtaleRestrictionFunctor Z W).obj
         (SheafOfModules.unit ((structureRingSheaf B S hS Z).over W)) ≅
       SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (chartSpace B S hS Z W).obj
-            (chartSpace B S hS Z W).property).O)) :=
+        (smallEtaleRingedSite B S hS (chartSpace B S hS Z W).1 (chartSpace B S hS Z W).2).O)) :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
     (PresheafOfModules.isoMk (fun _ => Iso.refl _) (by intro A A' a; ext; rfl))
 
@@ -427,9 +423,9 @@ an isomorphism is a coproduct diagram.  Freeness here is
 `AlgebraicGeometry.Space.IsFreeModule`, the universal-property reading of Stacks 0CZT's
 "free". -/
 theorem isFreeModule_of_iso_unit (V : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS V.obj V.property)
+    (M : Modules.{u, u} B S hS V.1 V.2)
     (e : M ≅ SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O))) :
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O))) :
     IsFreeModule B S hS V M := by
   refine ⟨PUnit.{u + 1}, fun _ => e.inv, ⟨Cofan.IsColimit.mk _
     (fun s => e.hom ≫ s.inj PUnit.unit) ?_ ?_⟩⟩
@@ -443,7 +439,7 @@ theorem isFreeModule_of_iso_unit (V : AlgebraicSpaces B S hS)
 /-- The rank-one free locus is contained in the free locus: a module isomorphic to the structure
 sheaf is free. -/
 theorem etaleRankOneFreeLocus_subset_etaleFreeLocus {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     etaleRankOneFreeLocus B S hS F ⊆ etaleFreeLocus B S hS F := by
   rintro x ⟨V, a, hae, hxr, ⟨e⟩⟩
   exact ⟨V, a, hae, hxr, isFreeModule_of_iso_unit V _ e⟩
@@ -461,10 +457,10 @@ restriction to the slice by Stacks 04M0 and Equation 03LW
 `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback`), so the trivialization
 transports to an isomorphism of that pullback with the structure sheaf of the chart space. -/
 theorem mem_etaleRankOneFreeLocus_of_over_iso_unit (Z : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS Z.obj Z.property) (W : SmallEtale B S hS Z.obj)
+    (L : Modules.{u, u} B S hS Z.1 Z.2) (W : SmallEtale B S hS Z.1)
     (e : L.over W ≅ SheafOfModules.unit ((structureRingSheaf B S hS Z).over W))
-    (x : points B S hS Z.obj)
-    (hx : x ∈ Set.range (pointsMap B S hS (chartSpace B S hS Z W).obj
+    (x : points B S hS Z.1)
+    (hx : x ∈ Set.range (pointsMap B S hS (chartSpace B S hS Z W).1
       (chartToSpace B S hS Z W).hom)) :
     x ∈ etaleRankOneFreeLocus B S hS L :=
   ⟨chartSpace B S hS Z W, chartToSpace B S hS Z W, isEtale_chartToSpace B S hS Z W, hx,
@@ -479,10 +475,10 @@ locus.**  This is
 `AlgebraicGeometry.Space.mem_etaleRankOneFreeLocus_of_over_iso_unit` followed by the inclusion
 of the rank-one locus in the locus of Stacks 0CZT. -/
 theorem mem_etaleFreeLocus_of_over_iso_unit (Z : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS Z.obj Z.property) (W : SmallEtale B S hS Z.obj)
+    (L : Modules.{u, u} B S hS Z.1 Z.2) (W : SmallEtale B S hS Z.1)
     (e : L.over W ≅ SheafOfModules.unit ((structureRingSheaf B S hS Z).over W))
-    (x : points B S hS Z.obj)
-    (hx : x ∈ Set.range (pointsMap B S hS (chartSpace B S hS Z W).obj
+    (x : points B S hS Z.1)
+    (hx : x ∈ Set.range (pointsMap B S hS (chartSpace B S hS Z W).1
       (chartToSpace B S hS Z W).hom)) :
     x ∈ etaleFreeLocus B S hS L :=
   etaleRankOneFreeLocus_subset_etaleFreeLocus L
@@ -505,19 +501,19 @@ The rank is one throughout, which is what the second part of the proof of Stacks
 locus of Stacks 0CZT records freeness of some rank, and the condition to be recognized there is
 invertibility. -/
 theorem mem_etaleRankOneFreeLocus_of_isInvertibleModule (Z : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS Z.obj Z.property) (hL : IsInvertibleModule Z L)
-    (x : points B S hS Z.obj) :
+    (L : Modules.{u, u} B S hS Z.1 Z.2) (hL : IsInvertibleModule Z L)
+    (x : points B S hS Z.1) :
     x ∈ etaleRankOneFreeLocus B S hS L := by
-  obtain ⟨U, p, hp⟩ := exists_chart_point B S hS Z.obj Z.property x
+  obtain ⟨U, p, hp⟩ := exists_chart_point B S hS Z.1 Z.2 x
   obtain ⟨I, V, f, hcov, hfree⟩ :=
     (isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one L).1 hL U
-  obtain ⟨W, g, hg, q, hq⟩ := SmallEtale.exists_mem_arrows_pointsMap_eq B S hS Z.obj hcov p
+  obtain ⟨W, g, hg, q, hq⟩ := SmallEtale.exists_mem_arrows_pointsMap_eq B S hS Z.1 hcov p
   obtain ⟨i, h, -⟩ := Sieve.ofArrows.exists hg
   obtain ⟨ι, ⟨hιc⟩⟩ := hfree i
   refine mem_etaleRankOneFreeLocus_of_over_iso_unit Z L (V i) (unitCofanIso _ ι hιc) x
     ⟨pointsMap B S hS
-    (yoneda.obj ((SmallEtale.toOver B S hS Z.obj).obj W)) (yoneda.map h.hom.left) q, ?_⟩
-  have hW : yoneda.map ((SmallEtale.toOver B S hS Z.obj).map g) ≫ U.obj.hom = W.obj.hom :=
+    (yoneda.obj ((SmallEtale.toOver B S hS Z.1).obj W)) (yoneda.map h.hom.left) q, ?_⟩
+  have hW : yoneda.map ((SmallEtale.toOver B S hS Z.1).map g) ≫ U.obj.hom = W.obj.hom :=
     CostructuredArrow.w g.hom
   have hVi : yoneda.map h.hom.left ≫ (V i).obj.hom = W.obj.hom :=
     CostructuredArrow.w h.hom
@@ -530,8 +526,8 @@ point**, that is, its étale free locus of Stacks 0CZT is all of `|Z|`.  This is
 `AlgebraicGeometry.Space.mem_etaleRankOneFreeLocus_of_isInvertibleModule` followed by the
 inclusion of the rank-one locus in the locus of Stacks 0CZT. -/
 theorem mem_etaleFreeLocus_of_isInvertibleModule (Z : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS Z.obj Z.property) (hL : IsInvertibleModule Z L)
-    (x : points B S hS Z.obj) :
+    (L : Modules.{u, u} B S hS Z.1 Z.2) (hL : IsInvertibleModule Z L)
+    (x : points B S hS Z.1) :
     x ∈ etaleFreeLocus B S hS L :=
   etaleRankOneFreeLocus_subset_etaleFreeLocus L
     (mem_etaleRankOneFreeLocus_of_isInvertibleModule Z L hL x)
@@ -548,9 +544,9 @@ there it factors through `Z` itself by Stacks 05VX (1): the geometric stalk of a
 module is free of rank one over the étale local ring, hence flat, and the étale local ring of
 `W` is flat under it because `p` is flat. -/
 theorem isFlatOver_of_isInvertibleModule {Z W : AlgebraicSpaces B S hS} (p : Z ⟶ W)
-    (L : Modules.{u, u} B S hS Z.obj Z.property) (hp : IsFlat B S hS p.hom)
+    (L : Modules.{u, u} B S hS Z.1 Z.2) (hp : IsFlat B S hS p.hom)
     (hL : IsInvertibleModule Z L) :
-    IsFlatOver B S hS Z.property p.hom L := by
+    IsFlatOver B S hS Z.2 p.hom L := by
   have : L.IsFinitePresentationOnSite := isFinitePresentationOnSite_of_isInvertibleModule L hL
   have : L.IsQuasicoherentOnSite :=
     SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentationOnSite L
@@ -569,10 +565,10 @@ theorem isFlatOver_of_isInvertibleModule {Z W : AlgebraicSpaces B S hS} (p : Z �
 presentation on the small étale site, hence of finite type, and the support of a module of
 finite type is closed (Stacks 07TZ). -/
 theorem isClosed_supportOfSheaf_of_isInvertibleModule {Z : AlgebraicSpaces B S hS}
-    (L : Modules.{u, u} B S hS Z.obj Z.property) (hL : IsInvertibleModule Z L) :
-    IsClosed (supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj L)) :=
+    (L : Modules.{u, u} B S hS Z.1 Z.2) (hL : IsInvertibleModule Z L) :
+    IsClosed (supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj L)) :=
   have : L.IsFinitePresentationOnSite := isFinitePresentationOnSite_of_isInvertibleModule L hL
-  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS Z.obj Z.property L
+  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS Z.1 Z.2 L
 
 /-- **The support of an invertible module is proper over the base along a proper morphism.**
 For a proper morphism `p : Z ⟶ W` of algebraic spaces and an invertible `𝒪_Z`-module `L`, the
@@ -585,13 +581,13 @@ the morphism — the inclusion of the reduced induced closed subspace is proper,
 of proper morphisms is proper (Stacks 04XY). -/
 theorem isProperOver_supportOfSheaf_of_isInvertibleModule {Z W : AlgebraicSpaces B S hS}
     (p : Z ⟶ W) (hp : IsLocallyOfFiniteType B S hS p.hom)
-    (L : Modules.{u, u} B S hS Z.obj Z.property) (hproper : IsProper B S hS p.hom)
+    (L : Modules.{u, u} B S hS Z.1 Z.2) (hproper : IsProper B S hS p.hom)
     (hL : IsInvertibleModule Z L) :
-    ∃ hU : IsClosed (supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj L)),
-      IsProperOver B S hS Z.property W.property p.hom hp
-        (supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj L)) hU :=
+    ∃ hU : IsClosed (supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj L)),
+      IsProperOver B S hS Z.2 W.2 p.hom hp
+        (supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj L)) hU :=
   ⟨isClosed_supportOfSheaf_of_isInvertibleModule L hL,
-    isProperOver_of_isProper B S hS Z.property W.property p.hom hp hproper _ _⟩
+    isProperOver_of_isProper B S hS Z.2 W.2 p.hom hp hproper _ _⟩
 
 /-! ### The superseded declared hypotheses
 
@@ -615,8 +611,8 @@ the latter a condition on the induced morphisms of charts, and no comparison of 
 proved anywhere.  The flat morphism this hypothesis is applied to below is the one Stacks 03MO
 produces, so what is assumed is only the module-theoretic half of the source's step. -/
 def InvertibleIsFlatOver (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) : Prop :=
-  ∀ {Z W : AlgebraicSpaces B S hS} (p : Z ⟶ W) (L : Modules.{u, u} B S hS Z.obj Z.property),
-    IsFlat B S hS p.hom → IsInvertibleModule Z L → IsFlatOver B S hS Z.property p.hom L
+  ∀ {Z W : AlgebraicSpaces B S hS} (p : Z ⟶ W) (L : Modules.{u, u} B S hS Z.1 Z.2),
+    IsFlat B S hS p.hom → IsInvertibleModule Z L → IsFlatOver B S hS Z.2 p.hom L
 
 /-- **The proper-support half of the first part of the proof of Stacks 0D03**, as a declared
 hypothesis: the support of an invertible module on an algebraic space `Z` is a closed subset of
@@ -635,10 +631,10 @@ so again only the module-theoretic half of the source's step is assumed. -/
 def InvertibleHasProperSupport (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
     Prop :=
   ∀ {Z W : AlgebraicSpaces B S hS} (p : Z ⟶ W) (hp : IsLocallyOfFiniteType B S hS p.hom)
-    (L : Modules.{u, u} B S hS Z.obj Z.property), IsProper B S hS p.hom → IsInvertibleModule Z L →
-      ∃ hU : IsClosed (supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj L)),
-        IsProperOver B S hS Z.property W.property p.hom hp
-          (supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj L)) hU
+    (L : Modules.{u, u} B S hS Z.1 Z.2), IsProper B S hS p.hom → IsInvertibleModule Z L →
+      ∃ hU : IsClosed (supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj L)),
+        IsProperOver B S hS Z.2 W.2 p.hom hp
+          (supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj L)) hU
 
 /-- **The base-change clause of Stacks 0CZT**, as a declared hypothesis, in the one inclusion
 that is not reachable: for a morphism `g : T' ⟶ T` of test schemes over `Y`, a point of
@@ -658,9 +654,9 @@ change by Stacks 05WY, and
 (1) ⟹ (4) needs.  Only the opposite inclusion is reachable without clause (4). -/
 def EtaleFreeLocusBaseChange (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {T' T : SchemesOver Y} (g : T' ⟶ T)
-    (F : Modules.{u, u} B S hS (baseChangeSpace f T).obj (baseChangeSpace f T).property),
+    (F : Modules.{u, u} B S hS (baseChangeSpace f T).1 (baseChangeSpace f T).2),
     etaleFreeLocus B S hS ((modulePullback B S hS (baseChangeMap f g)).obj F) ⊆
-      pointsMap B S hS (baseChangeSpace f T').obj (baseChangeMap f g).hom ⁻¹'
+      pointsMap B S hS (baseChangeSpace f T').1 (baseChangeMap f g).hom ⁻¹'
         etaleFreeLocus B S hS F
 
 /-! ### Part one: the natural map is well defined -/
@@ -781,7 +777,7 @@ image of `|a|` has `a` for such a neighbourhood, so the locus contains the image
 is open by Stacks 03IR.  The clause itself states the same conclusion under the hypotheses of the
 source, which it does not use. -/
 theorem isOpen_etaleFreeLocus_of_module {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.obj X.property) : IsOpen (etaleFreeLocus B S hS F) :=
+    (F : Modules.{u, u} B S hS X.1 X.2) : IsOpen (etaleFreeLocus B S hS F) :=
   isOpen_of_etale_witness B S hS _ (by
     rintro x ⟨V, a, hae, hxr, hfree⟩
     exact ⟨V, a, hae, hxr, fun _ hy => ⟨V, a, hae, hy, hfree⟩⟩)
@@ -795,19 +791,19 @@ Stacks 0D03, with the subset left free: the source's own `U` is this at the *ran
 (`AlgebraicGeometry.Space.fibrewiseEtaleRankOneFreeLocus`), and
 `AlgebraicGeometry.Space.fibrewiseEtaleFreeLocus` is this at the locus of Stacks 0CZT. -/
 def fibrewiseLocus (D : CoherentSituation B S hS) (T : SchemesOver D.Y)
-    (W : Set (points B S hS (D.space T).obj)) :
-    Set (points B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj) :=
-  (pointsMap B S hS (D.space T).obj (D.projection T).hom '' Wᶜ)ᶜ
+    (W : Set (points B S hS (D.space T).1)) :
+    Set (points B S hS ((schemeSpaceFunctor B S hS).obj T.left).1) :=
+  (pointsMap B S hS (D.space T).1 (D.projection T).hom '' Wᶜ)ᶜ
 
 /-- A point of the test scheme lies in `AlgebraicGeometry.Space.fibrewiseLocus` exactly when
 every point of `X_T` above it lies in the given subset.  This is what writing the locus as the
 complement of the image of a complement says. -/
 theorem mem_fibrewiseLocus_iff (D : CoherentSituation B S hS) (T : SchemesOver D.Y)
-    (W : Set (points B S hS (D.space T).obj))
-    (t : points B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj) :
+    (W : Set (points B S hS (D.space T).1))
+    (t : points B S hS ((schemeSpaceFunctor B S hS).obj T.left).1) :
     t ∈ fibrewiseLocus D T W ↔
-      ∀ x : points B S hS (D.space T).obj,
-        pointsMap B S hS (D.space T).obj (D.projection T).hom x = t → x ∈ W := by
+      ∀ x : points B S hS (D.space T).1,
+        pointsMap B S hS (D.space T).1 (D.projection T).hom x = t → x ∈ W := by
   simp only [fibrewiseLocus, Set.mem_compl_iff, Set.mem_image, not_exists, not_and]
   exact ⟨fun h x hx => by_contra fun hxw => h x hxw hx, fun h x hxw hx => hxw (h x hx)⟩
 
@@ -816,7 +812,7 @@ theorem mem_fibrewiseLocus_iff (D : CoherentSituation B S hS) (T : SchemesOver D
 Stacks 04WP, so the image of the closed complement is closed and the locus, its complement, is
 open. -/
 theorem isOpen_fibrewiseLocus (D : CoherentSituation B S hS) (hf : IsProper B S hS D.f.hom)
-    (T : SchemesOver D.Y) (W : Set (points B S hS (D.space T).obj)) (hW : IsOpen W) :
+    (T : SchemesOver D.Y) (W : Set (points B S hS (D.space T).1)) (hW : IsOpen W) :
     IsOpen (fibrewiseLocus D T W) :=
   (isClosedMap_pointsMap_projection D hf T _ hW.isClosed_compl).isOpen_compl
 
@@ -828,19 +824,19 @@ This is `T ∖ f_T(|X_T| ∖ W)` with `W ⊆ |X_T|` the set of points at which `
 neighbourhood, that is, the first of the source's two reductions.  The source's own `U` is
 `AlgebraicGeometry.Space.fibrewiseEtaleRankOneFreeLocus`, which performs both at once. -/
 def fibrewiseEtaleFreeLocus (D : CoherentSituation B S hS) (T : SchemesOver D.Y)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
-    Set (points B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj) :=
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
+    Set (points B S hS ((schemeSpaceFunctor B S hS).obj T.left).1) :=
   fibrewiseLocus D T (etaleFreeLocus B S hS F)
 
 /-- A point of the test scheme lies in the locus exactly when every point of `X_T` above it is
 one at which `F` is free in an étale neighbourhood.  This is what writing the locus as the
 complement of the image of a complement says. -/
 theorem mem_fibrewiseEtaleFreeLocus_iff (D : CoherentSituation B S hS) (T : SchemesOver D.Y)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
-    (t : points B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj) :
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (t : points B S hS ((schemeSpaceFunctor B S hS).obj T.left).1) :
     t ∈ fibrewiseEtaleFreeLocus D T F ↔
-      ∀ x : points B S hS (D.space T).obj,
-        pointsMap B S hS (D.space T).obj (D.projection T).hom x = t →
+      ∀ x : points B S hS (D.space T).1,
+        pointsMap B S hS (D.space T).1 (D.projection T).hom x = t →
           x ∈ etaleFreeLocus B S hS F :=
   mem_fibrewiseLocus_iff D T (etaleFreeLocus B S hS F) t
 
@@ -856,18 +852,18 @@ freeness delivers both removals at once, and no decomposition by rank is needed 
 makes this reachable here, the decomposition for algebraic spaces not being available
 (`Stacks.SheafOfModules.rankDecomposition`, Stacks 0B37, is for ringed *spaces*). -/
 def fibrewiseEtaleRankOneFreeLocus (D : CoherentSituation B S hS) (T : SchemesOver D.Y)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
-    Set (points B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj) :=
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
+    Set (points B S hS ((schemeSpaceFunctor B S hS).obj T.left).1) :=
   fibrewiseLocus D T (etaleRankOneFreeLocus B S hS F)
 
 /-- A point of the test scheme lies in the rank-one locus exactly when every point of `X_T`
 above it is one at which `F` is free of rank one in an étale neighbourhood. -/
 theorem mem_fibrewiseEtaleRankOneFreeLocus_iff (D : CoherentSituation B S hS)
-    (T : SchemesOver D.Y) (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
-    (t : points B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj) :
+    (T : SchemesOver D.Y) (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (t : points B S hS ((schemeSpaceFunctor B S hS).obj T.left).1) :
     t ∈ fibrewiseEtaleRankOneFreeLocus D T F ↔
-      ∀ x : points B S hS (D.space T).obj,
-        pointsMap B S hS (D.space T).obj (D.projection T).hom x = t →
+      ∀ x : points B S hS (D.space T).1,
+        pointsMap B S hS (D.space T).1 (D.projection T).hom x = t →
           x ∈ etaleRankOneFreeLocus B S hS F :=
   mem_fibrewiseLocus_iff D T (etaleRankOneFreeLocus B S hS F) t
 
@@ -890,7 +886,7 @@ for either: it belongs to the decomposition X_T = X_0 + X_1 + ... by rank, which
 locus makes unnecessary."]
 theorem isOpen_fibrewiseEtaleFreeLocus (D : CoherentSituation B S hS)
     (hf : IsProper B S hS D.f.hom) (T : SchemesOver D.Y)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
     IsOpen (fibrewiseEtaleFreeLocus D T F) :=
   isOpen_fibrewiseLocus D hf T _ (isOpen_etaleFreeLocus_of_module F)
 
@@ -914,7 +910,7 @@ openness clause of 0CZT (isOpen_of_etale_witness) and the projection X_T -> T is
 04WP, hence closed on points."]
 theorem isOpen_fibrewiseEtaleRankOneFreeLocus (D : CoherentSituation B S hS)
     (hf : IsProper B S hS D.f.hom) (T : SchemesOver D.Y)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
     IsOpen (fibrewiseEtaleRankOneFreeLocus D T F) :=
   isOpen_fibrewiseLocus D hf T _ (isOpen_etaleRankOneFreeLocus B S hS F)
 
@@ -930,20 +926,20 @@ point of `|T'|` below `x'`, because `X_g` commutes with the two projections to t
 that image lies in the locus, so `x` lies in `W`.  Nothing about `W` is used. -/
 theorem range_pointsMap_relativeMap_subset_of_subset_fibrewiseLocus
     (D : CoherentSituation B S hS) {T' T : SchemesOver D.Y} (g : T' ⟶ T)
-    (W : Set (points B S hS (D.space T).obj))
-    (hg : Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).obj
+    (W : Set (points B S hS (D.space T).1))
+    (hg : Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).1
         ((schemeSpaceFunctor B S hS).map g.left).hom) ⊆ fibrewiseLocus D T W) :
-    Set.range (pointsMap B S hS (D.space T').obj (D.relativeMap g).hom) ⊆ W := by
+    Set.range (pointsMap B S hS (D.space T').1 (D.relativeMap g).hom) ⊆ W := by
   rintro x ⟨x', rfl⟩
   have hsq : (D.relativeMap g).hom ≫ (D.projection T).hom =
       (D.projection T').hom ≫ ((schemeSpaceFunctor B S hS).map g.left).hom := by
     rw [← ObjectProperty.FullSubcategory.comp_hom, ← ObjectProperty.FullSubcategory.comp_hom,
       baseChangeMap_comp_inclusion D.f g]
-  have hx : pointsMap B S hS (D.space T).obj (D.projection T).hom
-      (pointsMap B S hS (D.space T').obj (D.relativeMap g).hom x') =
-      pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).obj
+  have hx : pointsMap B S hS (D.space T).1 (D.projection T).hom
+      (pointsMap B S hS (D.space T').1 (D.relativeMap g).hom x') =
+      pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).1
         ((schemeSpaceFunctor B S hS).map g.left).hom
-        (pointsMap B S hS (D.space T').obj (D.projection T').hom x') := by
+        (pointsMap B S hS (D.space T').1 (D.projection T').hom x') := by
     exact pointsMap_apply_comm B S hS hsq x'
   exact (mem_fibrewiseLocus_iff D T W _).1 (hg ⟨_, rfl⟩) _ hx
 
@@ -970,10 +966,10 @@ would use is the UNCONDITIONAL one, which holds at this site. What the step does
 recorded on that rank-one statement."]
 theorem range_pointsMap_relativeMap_subset_etaleFreeLocus (D : CoherentSituation B S hS)
     {T' T : SchemesOver D.Y} (g : T' ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
-    (hg : Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).obj
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (hg : Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).1
         ((schemeSpaceFunctor B S hS).map g.left).hom) ⊆ fibrewiseEtaleFreeLocus D T F) :
-    Set.range (pointsMap B S hS (D.space T').obj (D.relativeMap g).hom) ⊆
+    Set.range (pointsMap B S hS (D.space T').1 (D.relativeMap g).hom) ⊆
       etaleFreeLocus B S hS F :=
   range_pointsMap_relativeMap_subset_of_subset_fibrewiseLocus D g _ hg
 
@@ -1005,11 +1001,11 @@ isFiniteLocallyFreeOfRank_one_of_forall_mem_etaleRankOneFreeLocus), and the comp
 isInvertibleModule_modulePullback_relativeMap_of_subset_fibrewiseEtaleRankOneFreeLocus below."]
 theorem range_pointsMap_relativeMap_subset_etaleRankOneFreeLocus (D : CoherentSituation B S hS)
     {T' T : SchemesOver D.Y} (g : T' ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
-    (hg : Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).obj
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (hg : Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).1
         ((schemeSpaceFunctor B S hS).map g.left).hom) ⊆
       fibrewiseEtaleRankOneFreeLocus D T F) :
-    Set.range (pointsMap B S hS (D.space T').obj (D.relativeMap g).hom) ⊆
+    Set.range (pointsMap B S hS (D.space T').1 (D.relativeMap g).hom) ⊆
       etaleRankOneFreeLocus B S hS F :=
   range_pointsMap_relativeMap_subset_of_subset_fibrewiseLocus D g _ hg
 
@@ -1024,10 +1020,10 @@ is exactly where the base-change clause of Stacks 0CZT enters; the clause is car
 theorem range_pointsMap_relativeMap_subset_etaleFreeLocus_of_free
     (hbc : EtaleFreeLocusBaseChange B S hS) (D : CoherentSituation B S hS)
     {T' T : SchemesOver D.Y} (g : T' ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
-    (hF : ∀ x' : points B S hS (D.space T').obj,
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (hF : ∀ x' : points B S hS (D.space T').1,
       x' ∈ etaleFreeLocus B S hS ((modulePullback B S hS (D.relativeMap g)).obj F)) :
-    Set.range (pointsMap B S hS (D.space T').obj (D.relativeMap g).hom) ⊆
+    Set.range (pointsMap B S hS (D.space T').1 (D.relativeMap g).hom) ⊆
       etaleFreeLocus B S hS F := by
   rintro x ⟨x', rfl⟩
   exact hbc D.f g F (hF x')
@@ -1049,10 +1045,10 @@ carried as `AlgebraicGeometry.Space.EtaleFreeLocusBaseChange`. -/
 theorem range_pointsMap_relativeMap_subset_etaleFreeLocus_of_isInvertible
     (hbc : EtaleFreeLocusBaseChange B S hS) (D : CoherentSituation B S hS)
     {T' T : SchemesOver D.Y} (g : T' ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (hF : IsInvertibleModule (D.space T')
       ((modulePullback B S hS (D.relativeMap g)).obj F)) :
-    Set.range (pointsMap B S hS (D.space T').obj (D.relativeMap g).hom) ⊆
+    Set.range (pointsMap B S hS (D.space T').1 (D.relativeMap g).hom) ⊆
       etaleFreeLocus B S hS F :=
   range_pointsMap_relativeMap_subset_etaleFreeLocus_of_free hbc D g F
     (mem_etaleFreeLocus_of_isInvertibleModule (D.space T') _ hF)
@@ -1094,12 +1090,12 @@ consumer pays for them."]
 theorem range_pointsMap_relativeMap_subset_etaleFreeLocus_of_forall_mem
     (D : CoherentSituation B S hS)
     {T' T : SchemesOver D.Y} (g : T' ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (hqc : F.IsQuasicoherentOnSite) (hfp : F.IsFinitePresentationOnSite)
-    (hflat : IsFlatOver B S hS (D.space T).property (D.projection T).hom F)
-    (hF : ∀ x' : points B S hS (D.space T').obj,
+    (hflat : IsFlatOver B S hS (D.space T).2 (D.projection T).hom F)
+    (hF : ∀ x' : points B S hS (D.space T').1,
       x' ∈ etaleFreeLocus B S hS ((modulePullback B S hS (D.relativeMap g)).obj F)) :
-    Set.range (pointsMap B S hS (D.space T').obj (D.relativeMap g).hom) ⊆
+    Set.range (pointsMap B S hS (D.space T').1 (D.relativeMap g).hom) ⊆
       etaleFreeLocus B S hS F := by
   rintro x ⟨x', rfl⟩
   exact (Set.ext_iff.1 (etaleFreeLocus_modulePullback_eq B S hS
@@ -1138,8 +1134,8 @@ are D, g, F, 0CZT's own three conditions on F, and the antecedent (b). The \
 base-change invariance of clause (1) of Tag 0CZS \
 (flat_geometricFibreModuleStalk_modulePullback_iff) does NOT need condition (2) of Tag 05WY. \
 The converse implication, \
-from |T'| mapping into U to invertibility of F_T', does not need the source's rank \
-decomposition of X_T. The decomposition is replaced by pinning the rank to one at the level of the \
+from |T'| mapping into U to invertibility of F_T', does not need the source's rank decomposition of \
+X_T. The decomposition is replaced by pinning the rank to one at the level of the \
 locus (etaleRankOneFreeLocus), and that converse is complete in \
 isInvertibleModule_modulePullback_relativeMap_of_subset_fibrewiseEtaleRankOneFreeLocus. F \
 carries 0CZT's own three hypotheses, quasi-coherent, of finite presentation and flat over T, \
@@ -1147,12 +1143,12 @@ which is exactly what an object of Coh_{X/Y} is (CoherentObject)."]
 theorem range_pointsMap_relativeMap_subset_etaleFreeLocus_of_isInvertibleModule
     (D : CoherentSituation B S hS)
     {T' T : SchemesOver D.Y} (g : T' ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (hqc : F.IsQuasicoherentOnSite) (hfp : F.IsFinitePresentationOnSite)
-    (hflat : IsFlatOver B S hS (D.space T).property (D.projection T).hom F)
+    (hflat : IsFlatOver B S hS (D.space T).2 (D.projection T).hom F)
     (hF : IsInvertibleModule (D.space T')
       ((modulePullback B S hS (D.relativeMap g)).obj F)) :
-    Set.range (pointsMap B S hS (D.space T').obj (D.relativeMap g).hom) ⊆
+    Set.range (pointsMap B S hS (D.space T').1 (D.relativeMap g).hom) ⊆
       etaleFreeLocus B S hS F :=
   range_pointsMap_relativeMap_subset_etaleFreeLocus_of_forall_mem D g F hqc hfp hflat
     (mem_etaleFreeLocus_of_isInvertibleModule (D.space T') _ hF)
@@ -1195,8 +1191,8 @@ clause is what the CONVERSE implication (b) => (a) needs, and it is proved in \
 etaleFreeLocus_modulePullback_eq of Spaces/EtaleFreeLocusBaseChange.lean."]
 theorem isInvertibleModule_modulePullback_relativeMap_of_subset_fibrewiseEtaleRankOneFreeLocus
     (D : CoherentSituation B S hS) {T' T : SchemesOver D.Y} (g : T' ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
-    (hg : Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).obj
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (hg : Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).1
         ((schemeSpaceFunctor B S hS).map g.left).hom) ⊆
       fibrewiseEtaleRankOneFreeLocus D T F) :
     IsInvertibleModule (D.space T') ((modulePullback B S hS (D.relativeMap g)).obj F) :=

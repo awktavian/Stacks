@@ -35,6 +35,8 @@ Everything lives in the namespace `StacksDraft.StupidFiltration`.
 
 ## Main results
 
+* `isIso_ιStupidTruncGE` — a complex concentrated in degrees `≥ a` equals its own stupid
+  truncation `σ^{≥ a}`.
 * `stupidTruncGEIso` — `σ^{≥ b}(σ^{≥ a}K) ≅ σ^{≥ b}K` for `a ≤ b`.
 * `exists_distinguished_filtration` — the image in `D(ℬ)` of the `q`-th step of the stupid
   filtration is a distinguished triangle
@@ -66,6 +68,19 @@ section Truncations
 
 variable {A : Type*} [Category* A] [Abelian A]
 
+/-- **A complex concentrated in degrees `≥ a` is its own stupid truncation `σ^{≥ a}`**: the
+inclusion `σ^{≥ a}K ⟶ K` is an isomorphism, being an isomorphism in every degree `≥ a` and a map
+of zero objects below `a`. -/
+lemma isIso_ιStupidTruncGE (K : CochainComplex A ℤ) (a : ℤ) [K.IsStrictlyGE a] :
+    IsIso (K.ιStupidTrunc (embeddingUpIntGE a)) := by
+  have h (i : ℤ) : IsIso ((K.ιStupidTrunc (embeddingUpIntGE a)).f i) := by
+    by_cases hi : a ≤ i
+    · exact K.isIso_ιStupidTrunc_f (embeddingUpIntGE a)
+        (i := (i - a).toNat) (by rw [CategoryTheory.Functor.embeddingUpIntGE_f']; omega)
+    · exact IsZero.isIso (CategoryTheory.Functor.isZero_stupidTruncGE_X_of_lt K a i (by omega))
+        (K.isZero_of_isStrictlyGE a i (by omega)) _
+  exact HomologicalComplex.Hom.isIso_of_components _
+
 /-- **Truncating twice on the left does nothing new**: for `a ≤ b` the stupid truncation
 `σ^{≥ b}(σ^{≥ a}K)` is `σ^{≥ b}K`, the isomorphism being `σ^{≥ b}` applied to the inclusion
 `σ^{≥ a}K ⟶ K`.  In degrees `≥ b` both sides are `K^i` and the map is the identity on it; below
@@ -77,10 +92,10 @@ def stupidTruncGEIso (K : CochainComplex A ℤ) (a b : ℤ) (hab : a ≤ b) :
       (embeddingUpIntGE b)).f i) := by
     by_cases hi : b ≤ i
     · have hb : (embeddingUpIntGE b).f (i - b).toNat = i := by
-        rw [ComplexShape.embeddingUpIntGE_f]; omega
+        rw [CategoryTheory.Functor.embeddingUpIntGE_f']; omega
       have ha : IsIso ((K.ιStupidTrunc (embeddingUpIntGE a)).f i) :=
         K.isIso_ιStupidTrunc_f (embeddingUpIntGE a)
-          (i := (i - a).toNat) (by rw [ComplexShape.embeddingUpIntGE_f]; omega)
+          (i := (i - a).toNat) (by rw [CategoryTheory.Functor.embeddingUpIntGE_f']; omega)
       have key := stupidTruncMap_stupidTruncXIso_hom
         (K.ιStupidTrunc (embeddingUpIntGE a)) (embeddingUpIntGE b) hb
       have h2 : IsIso ((stupidTruncMap (K.ιStupidTrunc (embeddingUpIntGE a))
@@ -168,7 +183,7 @@ lemma exists_distinguished_filtration (K : CochainComplex A ℤ) (q : ℤ) :
     (Triangle.isoMk _ _ e₁.symm (Iso.refl _) (Iso.refl _) ?_ ?_ ?_)
   · exact Category.comp_id _
   · exact (Category.comp_id _).trans (Category.id_comp _).symm
-  · change (T.mor₃ ≫ (shiftFunctor (DerivedCategory B) (1 : ℤ)).map e₁.hom) ≫
+  · show (T.mor₃ ≫ (shiftFunctor (DerivedCategory B) (1 : ℤ)).map e₁.hom) ≫
       (shiftFunctor (DerivedCategory B) (1 : ℤ)).map e₁.inv = 𝟙 T.obj₃ ≫ T.mor₃
     rw [Category.assoc, ← CategoryTheory.Functor.map_comp, e₁.hom_inv_id,
       CategoryTheory.Functor.map_id, Category.comp_id, Category.id_comp]
@@ -177,6 +192,7 @@ lemma exists_distinguished_filtration (K : CochainComplex A ℤ) (q : ℤ) :
 there `σ^{≥ a}K ⟶ K` is an isomorphism of complexes. -/
 def filtrationObjIsoDerivedObj (K : CochainComplex A ℤ) (hK : CochainComplex.plus A K) (a : ℤ)
     [K.IsStrictlyGE a] : filtrationObj F K a ≅ derivedObj F K hK := by
+  haveI := isIso_ιStupidTruncGE K a
   exact (derivedUnbounded F).mapIso
     (plusObjIso _ hK (asIso (K.ιStupidTrunc (embeddingUpIntGE a))))
 
@@ -186,7 +202,7 @@ lemma isZero_filtrationObj (K : CochainComplex A ℤ) (n : ℤ)
     (hn : ∀ i : ℤ, n ≤ i → IsZero (K.X i)) : IsZero (filtrationObj F K n) := by
   have h0 : IsZero (K.stupidTrunc (embeddingUpIntGE n)) := by
     rw [HomologicalComplex.isZero_stupidTrunc_iff]
-    exact ⟨fun i => hn _ (by rw [ComplexShape.embeddingUpIntGE_f]; omega)⟩
+    exact ⟨fun i => hn _ (by rw [CategoryTheory.Functor.embeddingUpIntGE_f']; omega)⟩
   have h1 : IsZero ((⟨K.stupidTrunc (embeddingUpIntGE n),
       CategoryTheory.Functor.plus_stupidTruncGE K n⟩ : CochainComplex.Plus A)) :=
     IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι (CochainComplex.plus A)) _ h0
@@ -198,15 +214,15 @@ degree `q` and nothing elsewhere, so it is the single complex on `K^q` placed th
 def gradedObjIsoDerivedSingle (K : CochainComplex A ℤ) (q : ℤ) :
     gradedObj F K q ≅ derivedSingle F q (K.X q) := by
   have hq1 : (embeddingUpIntLE q).f 0 = q := by
-    rw [ComplexShape.embeddingUpIntLE_f]; omega
+    rw [CategoryTheory.Functor.embeddingUpIntLE_f']; omega
   have hq2 : (embeddingUpIntGE q).f 0 = q := by
-    rw [ComplexShape.embeddingUpIntGE_f]; omega
+    rw [CategoryTheory.Functor.embeddingUpIntGE_f']; omega
   have hzero : ∀ i : ℤ, i ≠ q →
       IsZero (((K.stupidTrunc (embeddingUpIntGE q)).stupidTrunc (embeddingUpIntLE q)).X i) := by
     intro i hi
     rcases lt_or_gt_of_ne hi with h | h
     · exact CategoryTheory.Functor.isZero_stupidTrunc_X_of_isZero _ (embeddingUpIntLE q) i
-        (CochainComplex.isZero_of_isStrictlyGE (K.stupidTrunc (embeddingUpIntGE q)) q i h)
+        (CategoryTheory.Functor.isZero_stupidTruncGE_X_of_lt K q i h)
     · exact CategoryTheory.Functor.isZero_stupidTruncLE_X_of_lt _ q i h
   exact (derivedUnbounded F).mapIso
     (CategoryTheory.Functor.isoSingleFunctorObjPlus _ _ q hzero ≪≫

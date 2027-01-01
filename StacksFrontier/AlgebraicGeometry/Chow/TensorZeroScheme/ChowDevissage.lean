@@ -62,9 +62,9 @@ theorem flatPullback_finsum (C : ChowSituation.{u}) {X' X : Scheme.{u}} (sX' : X
     [LocallyOfFiniteType f] [Flat f] (hbase : f ≫ sX = sX') (r : ℕ)
     (hf : AlgebraicGeometry.RelativeDimension f r) (k : ℤ) {J : Type*}
     (A : J → CycleGroup C sX k) (α : CycleGroup C sX k)
-    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, (A j).val x) (x' : X') :
-    (flatPullback C sX' sX f hbase r hf k α).val x' =
-      ∑ᶠ j : J, (flatPullback C sX' sX f hbase r hf k (A j)).val x' := by
+    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, (A j).1 x) (x' : X') :
+    (flatPullback C sX' sX f hbase r hf k α).1 x' =
+      ∑ᶠ j : J, (flatPullback C sX' sX f hbase r hf k (A j)).1 x' := by
   rw [flatPullback_apply, hα (f.base x'), finsum_mul]
   exact finsum_congr fun _ ↦ rfl
 
@@ -73,8 +73,8 @@ theorem support_flatPullback_subset (C : ChowSituation.{u}) {X' X : Scheme.{u}} 
     [LocallyOfFiniteType sX'] (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (f : X' ⟶ X)
     [LocallyOfFiniteType f] [Flat f] (hbase : f ≫ sX = sX') (r : ℕ)
     (hf : AlgebraicGeometry.RelativeDimension f r) (k : ℤ) (α : CycleGroup C sX k) :
-    Function.support (flatPullback C sX' sX f hbase r hf k α).val ⊆
-      f.base ⁻¹' Function.support α.val := by
+    Function.support (flatPullback C sX' sX f hbase r hf k α).1 ⊆
+      f.base ⁻¹' Function.support α.1 := by
   intro x' hx'
   rw [Function.mem_support, flatPullback_apply] at hx'
   exact left_ne_zero_of_mul hx'
@@ -83,7 +83,7 @@ theorem support_flatPullback_subset (C : ChowSituation.{u}) {X' X : Scheme.{u}} 
 cutting it out.** -/
 theorem support_cycleAssociatedToClosedSubscheme_subset_support (C : ChowSituation.{u})
     {X : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFiniteType p] (W : X.IdealSheafData) (d : ℤ) :
-    Function.support (cycleAssociatedToClosedSubscheme C p W.subschemeι d).val ⊆
+    Function.support (cycleAssociatedToClosedSubscheme C p W.subschemeι d).1 ⊆
       (W.support : Set X) := by
   refine (support_cycleAssociatedToClosedSubscheme_subset C p W.subschemeι d).trans ?_
   rw [Scheme.IdealSheafData.range_subschemeι]
@@ -214,10 +214,10 @@ theorem leftRule_extendCycleGroup (α : Stacks.Chow.CycleGroup C sY (k + 1)) :
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
   have hE : LocallyFinite fun i : Stacks.Chow.cycleSupportIndex α ↦
       R.normalize.p.base ⁻¹'
-        ((Stacks.Chow.integralComponentAt i.val).support : Set Y) :=
+        ((Stacks.Chow.integralComponentAt i.1).support : Set Y) :=
     Stacks.Chow.GysinChernCap.locallyFinite_preimage
       (Stacks.Chow.locallyFinite_support_integralComponentAt α) R.normalize.p.continuous
-  change ((leftRule C Y L₁ L₂ s R sY k).extendCycleGroup α).val y = _
+  show ((leftRule C Y L₁ L₂ s R sY k).extendCycleGroup α).1 y = _
   rw [Stacks.Chow.GradedIntegralComponentRule.extendCycleGroup_eq_finsum_cycle C sY
       (R.normalize.D₁.subschemeι ≫ R.normalize.p ≫ sY)
       (R.normalize.D₁.subschemeι ≫ R.normalize.p) (k + 1) (k + 1)
@@ -227,10 +227,10 @@ theorem leftRule_extendCycleGroup (α : Stacks.Chow.CycleGroup C sY (k + 1)) :
       (fun i : Stacks.Chow.cycleSupportIndex α ↦
         Stacks.Chow.flatPullback C (R.normalize.p ≫ sY) sY R.normalize.p rfl 1
           R.normalize.p_relativeDimension (k + 1)
-          (α.val i.val • Stacks.Chow.cycleAssociatedToClosedSubscheme C sY
-            (Stacks.Chow.integralComponentAt i.val).subschemeι (k + 1)))
+          (α.1 i.1 • Stacks.Chow.cycleAssociatedToClosedSubscheme C sY
+            (Stacks.Chow.integralComponentAt i.1).subschemeι (k + 1)))
       (fun i ↦ R.normalize.p.base ⁻¹'
-        ((Stacks.Chow.integralComponentAt i.val).support : Set Y)) hE
+        ((Stacks.Chow.integralComponentAt i.1).support : Set Y)) hE
       (fun i ↦ (Stacks.Chow.support_flatPullback_subset C (R.normalize.p ≫ sY) sY
           R.normalize.p rfl 1 R.normalize.p_relativeDimension (k + 1) _).trans
         (Set.preimage_mono (Stacks.Chow.support_zsmul_primeCycle_subset C sY α i)))
@@ -238,8 +238,8 @@ theorem leftRule_extendCycleGroup (α : Stacks.Chow.CycleGroup C sY (k + 1)) :
       (fun x ↦ Stacks.Chow.flatPullback_finsum C (R.normalize.p ≫ sY) sY R.normalize.p rfl 1
         R.normalize.p_relativeDimension (k + 1)
         (fun i : Stacks.Chow.cycleSupportIndex α ↦
-          α.val i.val • Stacks.Chow.cycleAssociatedToClosedSubscheme C sY
-            (Stacks.Chow.integralComponentAt i.val).subschemeι (k + 1))
+          α.1 i.1 • Stacks.Chow.cycleAssociatedToClosedSubscheme C sY
+            (Stacks.Chow.integralComponentAt i.1).subschemeι (k + 1))
         α (fun z ↦ Stacks.Chow.cycle_eq_finsum_primeCycles α z) x) y]
   refine finsum_congr fun i ↦ ?_
   rw [map_zsmul, map_zsmul]
@@ -257,11 +257,11 @@ theorem rightRule_extendCycleGroup (α : Stacks.Chow.CycleGroup C sY (k + 1)) :
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
   have hE : LocallyFinite fun i : Stacks.Chow.cycleSupportIndex α ↦
       (zeroIdeal Y L₁ L₂ s).subschemeι.base ⁻¹'
-        ((Stacks.Chow.integralComponentAt i.val).support : Set Y) :=
+        ((Stacks.Chow.integralComponentAt i.1).support : Set Y) :=
     Stacks.Chow.GysinChernCap.locallyFinite_preimage
       (Stacks.Chow.locallyFinite_support_integralComponentAt α)
       (zeroIdeal Y L₁ L₂ s).subschemeι.continuous
-  change ((rightRule C Y L₁ L₂ s R sY k).extendCycleGroup α).val y = _
+  show ((rightRule C Y L₁ L₂ s R sY k).extendCycleGroup α).1 y = _
   rw [Stacks.Chow.GradedIntegralComponentRule.extendCycleGroup_eq_finsum_cycle C sY
       (R.normalize.D₁.subschemeι ≫ R.normalize.p ≫ sY)
       (R.normalize.D₁.subschemeι ≫ R.normalize.p) (k + 1) (k + 1)
@@ -272,15 +272,15 @@ theorem rightRule_extendCycleGroup (α : Stacks.Chow.CycleGroup C sY (k + 1)) :
       ((Decomposition.relativeDimension_p₁ Y L₁ L₂ s R.normalize)) k
       (fun i : Stacks.Chow.cycleSupportIndex α ↦
         (gysinRuleZeroIdeal C Y L₁ L₂ s sY k).extendCycleGroup
-          (α.val i.val • Stacks.Chow.cycleAssociatedToClosedSubscheme C sY
-            (Stacks.Chow.integralComponentAt i.val).subschemeι (k + 1)))
+          (α.1 i.1 • Stacks.Chow.cycleAssociatedToClosedSubscheme C sY
+            (Stacks.Chow.integralComponentAt i.1).subschemeι (k + 1)))
       _
       (fun x ↦ Stacks.Chow.IntegralComponentRule.extendCycleGroup_finsum
         (gysinRuleZeroIdeal C Y L₁ L₂ s sY k)
         (fun i : Stacks.Chow.cycleSupportIndex α ↦
-          α.val i.val • Stacks.Chow.cycleAssociatedToClosedSubscheme C sY
-            (Stacks.Chow.integralComponentAt i.val).subschemeι (k + 1))
-        (fun i ↦ ((Stacks.Chow.integralComponentAt i.val).support : Set Y))
+          α.1 i.1 • Stacks.Chow.cycleAssociatedToClosedSubscheme C sY
+            (Stacks.Chow.integralComponentAt i.1).subschemeι (k + 1))
+        (fun i ↦ ((Stacks.Chow.integralComponentAt i.1).support : Set Y))
         (Stacks.Chow.locallyFinite_support_integralComponentAt α)
         (fun i ↦ Stacks.Chow.support_zsmul_primeCycle_subset C sY α i) α
         (fun z ↦ Stacks.Chow.cycle_eq_finsum_primeCycles α z) x) y]
@@ -316,13 +316,13 @@ theorem gysinChowBranch₁_flatPullbackChowProj_of_primeCycle
     have hL : (leftRule C Y L₁ L₂ s R sY k).extendChow a =
         gysinChowBranch₁ C Y L₁ L₂ s R sY (k + 1)
           (flatPullbackChowProj C Y L₁ L₂ s R sY (k + 1) (QuotientAddGroup.mk a)) := by
-      change QuotientAddGroup.mk' _ ((leftRule C Y L₁ L₂ s R sY k).extendCycleGroup a) = _
+      show QuotientAddGroup.mk' _ ((leftRule C Y L₁ L₂ s R sY k).extendCycleGroup a) = _
       rw [leftRule_extendCycleGroup]
       rfl
     have hR : (rightRule C Y L₁ L₂ s R sY k).extendChow a =
         flatPullbackChowProj₁ C Y L₁ L₂ s R sY k
           (gysinChowZeroIdeal C Y L₁ L₂ s sY k (QuotientAddGroup.mk a)) := by
-      change QuotientAddGroup.mk' _ ((rightRule C Y L₁ L₂ s R sY k).extendCycleGroup a) = _
+      show QuotientAddGroup.mk' _ ((rightRule C Y L₁ L₂ s R sY k).extendCycleGroup a) = _
       rw [rightRule_extendCycleGroup]
       rfl
     rw [← hL, ← hR]

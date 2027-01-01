@@ -41,11 +41,11 @@ represented by `X_{P(·+d)} ×_ℤ W`, which is proper over `W ≅ B`.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
@@ -103,7 +103,7 @@ theorem framedBase_comp {T T' : BigFppfOver B integerBase B.contains_integerBase
 /-! ### Quotients of `F_T` read as quotients of `𝒪^{⊕ r}` on `ℙⁿ_T` -/
 
 variable (F₀ : Space.Modules.{u, u} B integerBase B.contains_integerBase
-  (repSpace (projectiveSite B n W)).obj (repSpace (projectiveSite B n W)).property)
+  (repSpace (projectiveSite B n W)).1 (repSpace (projectiveSite B n W)).2)
   (hF₀ : F₀.IsQuasicoherentOnSite) (κ : D.F ≅ framedModule E φ F₀)
   {d r : ℕ}
 
@@ -250,10 +250,10 @@ theorem exists_framedSubobject_eq (T : Space.SchemesOver D.Y)
   have hqc : SheafOfModules.IsQuasicoherent (cokernel K'.arrow) :=
     (SheafOfModules.isQuasicoherent _).prop_of_iso i hK₁
   let K := (qcohQuotientEquiv E T).symm ⟨K', hqc⟩
-  have hK : readingSubobject E T K.val = K' :=
+  have hK : readingSubobject E T K.1 = K' :=
     (qcohQuotientEquiv_apply_coe E T K).symm.trans
       (congrArg Subtype.val ((qcohQuotientEquiv E T).apply_symm_apply ⟨K', hqc⟩))
-  refine ⟨K.val, K.property, ?_⟩
+  refine ⟨K.1, K.2, ?_⟩
   rwa [framedSubobject_eq_subobjectIsoEquiv, ← readingSubobject_eq_kernelSubobject, hK]
 
 /-- The framed reading along equal morphisms `ℙⁿ_T ⟶ ℙⁿ_W`, compared through the identification
@@ -287,14 +287,10 @@ theorem pullbackComp_inv_eq_pullbackCompIso
           (projectiveSpaceOverMap n ((𝒯).map a''))).app G).inv =
       (pullbackCompIso ((𝒯).map g) ((𝒯).map a'') h𝒯 G).hom := by
   unfold pullbackCompIso
-  have hepi := IsIso.epi_of_iso (pullbackCompCongrApp
+  rw [Iso.symm_hom, asIso_inv, ← cancel_epi (pullbackCompCongrApp
     (projectiveSpaceOverMap n ((𝒯).map g)) (projectiveSpaceOverMap n ((𝒯).map a''))
     ((projectiveSpaceOverMap_comp n ((𝒯).map g) ((𝒯).map a'')).trans
-      (congrArg (projectiveSpaceOverMap n) h𝒯)) G)
-  rw [Iso.symm_hom, asIso_inv, ← @cancel_epi _ _ _ _ _ (pullbackCompCongrApp
-    (projectiveSpaceOverMap n ((𝒯).map g)) (projectiveSpaceOverMap n ((𝒯).map a''))
-    ((projectiveSpaceOverMap_comp n ((𝒯).map g) ((𝒯).map a'')).trans
-      (congrArg (projectiveSpaceOverMap n) h𝒯)) G) hepi, IsIso.hom_inv_id]
+      (congrArg (projectiveSpaceOverMap n) h𝒯)) G), IsIso.hom_inv_id]
   unfold pullbackCompCongrApp
   rw [Category.assoc, Iso.app_inv, Iso.app_inv, Iso.hom_inv_id_app_assoc, Iso.hom_inv_id_app]
   rfl
@@ -442,36 +438,36 @@ theorem isRepresentedProper_hilbertSubfunctor_framed {d r : ℕ} (hr : 1 ≤ r)
   have ha₀ : T₀.hom = schemeSpaceMap aZ ≫ φ.hom := rfl
   let tfse := twistedFreeSubobjectEquiv (n := n) (r := r) (d := d) (W := (𝒯).obj W)
     (G := framedBaseReading F₀) c ((𝒯).map aZ)
-  let K₁ := tfse.symm ξ.val
+  let K₁ := tfse.symm ξ.1
   have hK₁ := (mem_hilbertFamilies_twistedFreeSubobjectEquiv_iff (n := n) (r := r) (d := d)
     (W := (𝒯).obj W) (G := framedBaseReading F₀) c ((𝒯).map aZ) p K₁).2
     (by
-      change tfse (tfse.symm ξ.val) ∈ _
-      exact (tfse.apply_symm_apply ξ.val).symm ▸ ξ.property)
+      change tfse (tfse.symm ξ.1) ∈ _
+      exact (tfse.apply_symm_apply ξ.1).symm ▸ ξ.2)
   obtain ⟨K, hKqc, hK⟩ := exists_framedSubobject_eq E φ F₀ hF₀ κ T₀ (projectiveSiteMap B n aZ)
     (spaceIsoY_hom_framedProjection E φ T₀ aZ ha₀) K₁ (isQuasicoherent_of_isFlatFamily T₀ hK₁.1)
   have hKmem : K ∈ hilbertQuotients E p T₀ :=
     (mem_hilbertQuotients_iff_framedSubobject E φ F₀ hF₀ κ p T₀ _ _ K hKqc).2
       (by rwa [hK])
   let x₀ : Space.QuotFamilyOver D Z := ⟨schemeSpaceMap aZ ≫ φ.hom, K, hKmem.1⟩
-  have hread₀ : framedRead E φ F₀ hF₀ κ c x₀ = (aZ, ξ.val) := by
+  have hread₀ : framedRead E φ F₀ hF₀ κ c x₀ = (aZ, ξ.1) := by
     refine Prod.ext (framedBase_schemeSpaceMap φ aZ) ?_
     refine (framedFreeSubobject_congr E φ F₀ hF₀ κ c T₀ (framedBase_schemeSpaceMap φ aZ)
       (framedBase_spec φ _) ha₀ K).trans ?_
-    change tfse (framedSubobject E φ F₀ hF₀ κ T₀ (projectiveSiteMap B n aZ) _ K) = ξ.val
+    change tfse (framedSubobject E φ F₀ hF₀ κ T₀ (projectiveSiteMap B n aZ) _ K) = ξ.1
     rw [hK]
-    exact tfse.apply_symm_apply ξ.val
+    exact tfse.apply_symm_apply ξ.1
   let Q := hilbertSubfunctor E p
   let u : Q.toFunctor.obj (Opposite.op Z) := ⟨x₀, hKmem⟩
   have hreadψ : ∀ {T : BigFppfOver B integerBase B.contains_integerBase} (g : T ⟶ Z),
-      framedRead E φ F₀ hF₀ κ c (Q.toFunctor.map g.op u).val =
-        (g ≫ aZ, baseChange ((𝒯).map g) ξ.val) := by
+      framedRead E φ F₀ hF₀ κ c (Q.toFunctor.map g.op u).1 =
+        (g ≫ aZ, baseChange ((𝒯).map g) ξ.1) := by
     intro T g
     change framedRead E φ F₀ hF₀ κ c (x₀.baseChange g) = _
     rw [framedRead_baseChange, hread₀]
   have hξ : ∀ {S : Scheme.{u}} (h : S ⟶ Zs),
-      baseChange h ξ.val = (hX.inv.app (Opposite.op S)
-        ⟨h ≫ pullback.fst (terminal.from X) (terminal.from ((𝒯).obj W))⟩).val := fun h =>
+      baseChange h ξ.1 = (hX.inv.app (Opposite.op S)
+        ⟨h ≫ pullback.fst (terminal.from X) (terminal.from ((𝒯).obj W))⟩).1 := fun h =>
     (congrArg Subtype.val (types_congr_hom (hX.inv.naturality h.op)
       ⟨pullback.fst (terminal.from X) (terminal.from ((𝒯).obj W))⟩)).symm
   have hbij : ∀ T : (BigFppfOver B integerBase B.contains_integerBase)ᵒᵖ,
@@ -479,7 +475,7 @@ theorem isRepresentedProper_hilbertSubfunctor_framed {d r : ℕ} (hr : 1 ≤ r)
         Q.toFunctor.map g.down.op u) := by
     refine fun T => ⟨?_, ?_⟩
     · rintro ⟨g⟩ ⟨g'⟩ hgg
-      have h1 := congrArg (fun w => framedRead E φ F₀ hF₀ κ c w.val) hgg
+      have h1 := congrArg (fun w => framedRead E φ F₀ hF₀ κ c w.1) hgg
       simp only at h1
       rw [hreadψ, hreadψ] at h1
       have h3' := (hξ ((𝒯).map g)).symm.trans ((congrArg Prod.snd h1).trans (hξ ((𝒯).map g')))
@@ -501,7 +497,7 @@ theorem isRepresentedProper_hilbertSubfunctor_framed {d r : ℕ} (hr : 1 ≤ r)
         (terminal.hom_ext _ _)
       let g : T.unop ⟶ Z := CurveFamily.homOfScheme g₀
       refine ⟨⟨g⟩, Subtype.ext (framedRead_injective E φ F₀ hF₀ κ c ?_)⟩
-      change framedRead E φ F₀ hF₀ κ c (Q.toFunctor.map g.op u).val = _
+      change framedRead E φ F₀ hF₀ κ c (Q.toFunctor.map g.op u).1 = _
       rw [hreadψ]
       refine Prod.ext ?_ ?_
       · apply (𝒯).map_injective
@@ -521,7 +517,7 @@ theorem isRepresentedProper_hilbertSubfunctor_framed {d r : ℕ} (hr : 1 ≤ r)
   have hiso : IsIso φ.hom.hom := inferInstanceAs (IsIso ((ObjectProperty.ι _).mapIso φ).hom)
   refine ⟨Z, e, yoneda.map aZ ≫ φ.hom.hom, ?_,
     Space.isProper_comp' B integerBase B.contains_integerBase
-    _ _ (isAlgebraicSpace_yoneda B integerBase B.contains_integerBase W) D.Y.property
+    _ _ (isAlgebraicSpace_yoneda B integerBase B.contains_integerBase W) D.Y.2
     ((Space.isProper_yoneda_map_iff B integerBase B.contains_integerBase aZ).2
       (inferInstanceAs (IsProper (pullback.snd (terminal.from X) (terminal.from ((𝒯).obj W))))))
     (@Space.isProper_of_isIso B integerBase B.contains_integerBase _ _ φ.hom.hom hiso)⟩

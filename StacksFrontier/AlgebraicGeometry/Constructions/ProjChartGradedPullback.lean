@@ -147,7 +147,7 @@ theorem lift_eq :
     rw [nonvanishingOpen_pullSection]
     exact fun z hz => ψ.le_nonvanishingOpen_pow hf hV n (hVV' hz)
   rw [ψ'.lift_mk hf hV' he n x hx ⟨x, hxm⟩ rfl]
-  change _ = j.appLE V V' hVV' ((ψ.homogeneousRatios hf hV).lift he _)
+  show _ = j.appLE V V' hVV' ((ψ.homogeneousRatios hf hV).lift he _)
   rw [ψ.lift_mk hf hV he n x hx ⟨x, hxm⟩ rfl,
     ← ratioOf_pullback j L (ψ.toFun (n * e) ⟨f ^ n, hfn⟩)
       (ψ.le_nonvanishingOpen_pow hf hV n) (ψ.toFun (n * e) ⟨x, hxm⟩) hVV' hden,
@@ -192,7 +192,7 @@ theorem resLE_glued :
         ≫ T.homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen e g) := by
     rw [Scheme.Hom.map_resLE, Scheme.Hom.resLE_map]
   rw [← Category.assoc, key, Category.assoc, ψ.homOfLE_glued ⟨e, g⟩, ψ'.homOfLE_glued ⟨e, g⟩]
-  exact resLE_chartToProj j L ψ ψ' hψ g.property (Nat.succ_pos e) le_rfl hle le_rfl
+  exact resLE_chartToProj j L ψ ψ' hψ g.2 (Nat.succ_pos e) le_rfl hle le_rfl
 
 end Glued
 

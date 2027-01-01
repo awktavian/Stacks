@@ -51,9 +51,6 @@ sides, which is much cheaper for the kernel than comparing components of differe
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry.RingedToposHom
@@ -68,6 +65,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 section Abstract
@@ -114,9 +113,9 @@ theorem conjugateEquiv_stageDerivedPullbackCompIso_hom (n : ℕ) :
         (D.stageDerivedPullbackCompIso n).hom =
       (D.stagePushforwardCompIso n).inv := by
   have := isGrothendieckAbelian_modules D.B (limitBase D.system) D.containsLimitBase _
-    (D.stage n).property
+    (D.stage n).2
   have := isGrothendieckAbelian_modules D.B (limitBase D.system) D.containsLimitBase _
-    (D.stage (n + 1)).property
+    (D.stage (n + 1)).2
   have := D.preservesFiniteLimits_toposPushforward
     (transitionSpace D.system D.B D.containsLimitBase D.containsBaseAt D.X n)
   have := D.preservesFiniteColimits_toposPushforward

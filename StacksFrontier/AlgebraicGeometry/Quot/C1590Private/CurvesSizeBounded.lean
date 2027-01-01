@@ -69,19 +69,19 @@ theorem countable_sections_integerBase : Countable Γ(integerBase.{u}, ⊤) :=
 /-- **A field of finite type over `Spec(ℤ)` is countable**: it is a finitely generated algebra
 over the integers (`AlgebraicGeometry.countable_sections_of_locallyOfFiniteType`). -/
 theorem countable_of_isFiniteTypeOver (U : BigFppfOver B integerBase hZ) {k : Type u} [Field k]
-    (hU : U.left.obj = Spec (.of k)) (hft : Deformation.Artin.IsFiniteTypeOver B integerBase hZ U) :
+    (hU : U.left.1 = Spec (.of k)) (hft : Deformation.Artin.IsFiniteTypeOver B integerBase hZ U) :
     Countable k := by
   have : LocallyOfFiniteType (B.inclusion.map U.hom) := hft.1
   have : IsAffine (B.inclusion.obj (B.obj hZ)) := inferInstanceAs (IsAffine integerBase.{u})
   have : IsAffine (B.inclusion.obj U.left) := by
-    change IsAffine U.left.obj
+    show IsAffine U.left.1
     rw [hU]
     infer_instance
   have hZc : Countable Γ(B.inclusion.obj (B.obj hZ), ⊤) := countable_sections_integerBase
   have h := countable_sections_of_locallyOfFiniteType (B.inclusion.map U.hom) hZc ⊤
     (isAffineOpen_top _)
   have h' : Countable Γ(Spec (.of k), ⊤) := by
-    change Countable Γ(U.left.obj, ⊤) at h
+    change Countable Γ(U.left.1, ⊤) at h
     rwa [hU] at h
   exact countable_of_iso (Scheme.ΓSpecIso (CommRingCat.of k)).symm
 
@@ -173,7 +173,7 @@ theorem nonempty_fiber_iso_of_finiteTypeScheme_iso (U : BigFppfOver B integerBas
         (congrArg (· ≫ yoneda.map (eqToHom hbase)) (Iso.inv_hom_id_assoc _ _)))
   have : IsIso (schemeSpaceMap (eqToHom hbase)) := by
     have : IsIso ((ObjectProperty.ι _).map (schemeSpaceMap (eqToHom hbase))) := by
-      change IsIso (yoneda.map _)
+      show IsIso (yoneda.map _)
       infer_instance
     exact isIso_of_fully_faithful (ObjectProperty.ι _) _
   let c : y ⟶ y' :=
@@ -197,16 +197,15 @@ theorem isSizeBounded_curvesFiberedCategory :
   refine ⟨Over.mk (𝟙 (B.obj hZ)), fun U k _ hU hft => ?_⟩
   have : Countable k := countable_of_isFiniteTypeOver U hU hft
   have hK : ∀ a : (curvesFiberedCategory B hZ).val.p.Fiber U,
-      (BigFppfOver.toScheme B integerBase hZ).obj a.val.base = Spec (.of k) := fun a =>
-    (congrArg (BigFppfOver.toScheme B integerBase hZ).obj a.property).trans hU
+      (BigFppfOver.toScheme B integerBase hZ).obj a.1.base = Spec (.of k) := fun a =>
+    (congrArg (BigFppfOver.toScheme B integerBase hZ).obj a.2).trans hU
   let F : Quotient (isIsomorphicSetoid ((curvesFiberedCategory B hZ).val.p.Fiber U)) →
       Quotient (isIsomorphicSetoid (FiniteTypeOver k)) := fun q =>
-    ⟦finiteTypeScheme q.out.val (hK q.out)⟧
+    ⟦finiteTypeScheme q.out.1 (hK q.out)⟧
   have hF : Function.Injective F := by
     intro q q' h
     obtain ⟨φ⟩ := Quotient.exact h
-    obtain ⟨ψ⟩ := nonempty_fiber_iso_of_finiteTypeScheme_iso U q.out.val q'.out.val q.out.property
-      q'.out.property
+    obtain ⟨ψ⟩ := nonempty_fiber_iso_of_finiteTypeScheme_iso U q.out.1 q'.out.1 q.out.2 q'.out.2
       (hK q.out) (hK q'.out) φ
     rw [← Quotient.out_eq q, ← Quotient.out_eq q']
     exact Quotient.sound ⟨ψ⟩
@@ -214,7 +213,7 @@ theorem isSizeBounded_curvesFiberedCategory :
       ((curvesFiberedCategory B hZ).val.p.Fiber U))) ≤ Cardinal.aleph0 :=
     (Cardinal.mk_le_of_injective hF).trans
       (have := countable_isomorphismClasses_of_finiteType k; Cardinal.mk_le_aleph0)
-  have h2 : Cardinal.aleph0 ≤ (Over.mk (𝟙 (B.obj hZ))).left.obj.size := by
+  have h2 : Cardinal.aleph0 ≤ (Over.mk (𝟙 (B.obj hZ))).left.1.size := by
     have hc : Cardinal.mk Γ(integerBase.{u}, ⊤) = Cardinal.aleph0 := by
       have : Infinite Γ(integerBase.{u}, ⊤) := Infinite.of_injective
         (fun n : ℕ => (Scheme.ΓSpecIso (CommRingCat.of (ULift.{u} ℤ))).inv.hom (ULift.up n))

@@ -105,7 +105,7 @@ private theorem exists_smul_X_eq_of_pow_smul_eq_zero
     (M : Type v) [AddCommGroup M] [Module (MvPowerSeries (Fin d) k) M]
     (D : Fin d → M →+ M)
     (hD : ∀ (j : Fin d) (f : MvPowerSeries (Fin d) k) (z : M),
-      D j (f • z) = MvPowerSeries.pderiv (R := k) j f • z + f • D j z)
+      D j (f • z) = MvPowerSeries.pderiv k j f • z + f • D j z)
     (j : Fin d) (z : M) (n : ℕ)
     (hn : (MvPowerSeries.X j : MvPowerSeries (Fin d) k) ^ n • z = 0) :
     ∃ y : M, (MvPowerSeries.X j : MvPowerSeries (Fin d) k) • y = z := by
@@ -115,7 +115,7 @@ private theorem exists_smul_X_eq_of_pow_smul_eq_zero
       exact ⟨0, by simp [hn]⟩
   | succ n ih =>
       let x : MvPowerSeries (Fin d) k := MvPowerSeries.X j
-      have hderiv : MvPowerSeries.pderiv (R := k) j (x ^ (n + 1)) =
+      have hderiv : MvPowerSeries.pderiv k j (x ^ (n + 1)) =
           ((n + 1 : ℕ) : MvPowerSeries (Fin d) k) * x ^ n := by
         rw [MvPowerSeries.pderiv_pow, MvPowerSeries.pderiv_X_self]
         simp [Nat.cast_succ, mul_comm, mul_left_comm]
@@ -140,7 +140,7 @@ private theorem smul_X_zero_D_of_ne_zero
     (M : Type v) [AddCommGroup M] [Module (MvPowerSeries (Fin (d + 1)) k) M]
     (D : Fin (d + 1) → M →+ M)
     (hD : ∀ (j : Fin (d + 1)) (f : MvPowerSeries (Fin (d + 1)) k) (z : M),
-      D j (f • z) = MvPowerSeries.pderiv (R := k) j f • z + f • D j z)
+      D j (f • z) = MvPowerSeries.pderiv k j f • z + f • D j z)
     (j : Fin (d + 1)) (hj : j ≠ 0) (z : M)
     (hz : (MvPowerSeries.X (0 : Fin (d + 1)) : MvPowerSeries (Fin (d + 1)) k) • z = 0) :
     (MvPowerSeries.X (0 : Fin (d + 1)) : MvPowerSeries (Fin (d + 1)) k) • D j z = 0 := by
@@ -154,7 +154,7 @@ private theorem mem_torsionBySet_span_singleton_of_smul_eq_zero {R M : Type*} [C
     y ∈ Submodule.torsionBySet R M (Ideal.span {x}) := by
   rw [Submodule.mem_torsionBySet_iff]
   intro a
-  obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp a.property
+  obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp a.2
   rw [← hc, mul_smul, h, smul_zero]
 
 /-- The operators in the variables after the first preserve the submodule annihilated by the
@@ -164,14 +164,14 @@ private theorem deriv_preserves_torsionBy_firstVariable
     (M : Type v) [AddCommGroup M] [Module (MvPowerSeries (Fin (d + 1)) k) M]
     (D : Fin (d + 1) → M →+ M)
     (hD : ∀ (j : Fin (d + 1)) (f : MvPowerSeries (Fin (d + 1)) k) (z : M),
-      D j (f • z) = MvPowerSeries.pderiv (R := k) j f • z + f • D j z)
+      D j (f • z) = MvPowerSeries.pderiv k j f • z + f • D j z)
     (j : Fin (d + 1)) (hj : j ≠ 0)
     (z : Submodule.torsionBySet (MvPowerSeries (Fin (d + 1)) k) M
       (Ideal.span ({MvPowerSeries.X (0 : Fin (d + 1))} : Set (MvPowerSeries (Fin (d + 1)) k)))) :
-    D j z.val ∈ Submodule.torsionBySet (MvPowerSeries (Fin (d + 1)) k) M
+    D j z.1 ∈ Submodule.torsionBySet (MvPowerSeries (Fin (d + 1)) k) M
       (Ideal.span ({MvPowerSeries.X (0 : Fin (d + 1))} : Set (MvPowerSeries (Fin (d + 1)) k))) :=
   mem_torsionBySet_span_singleton_of_smul_eq_zero
-    (smul_X_zero_D_of_ne_zero k d M D hD j hj z.val (by simpa using z.property))
+    (smul_X_zero_D_of_ne_zero k d M D hD j hj z.1 (by simpa using z.2))
 
 /-- An injective hull of the residue field of a formal power series ring is maximal-ideal-power
 torsion. -/
@@ -228,7 +228,7 @@ public theorem isIPowerTorsion_directSum
       have := Finset.le_sup (s := x.support) (f := n) hi
       omega) ha)
   · have hx : x i = 0 := by simpa using hi
-    change a • x i = 0
+    show a • x i = 0
     simp [hx]
 
 /-- A universe lift of an `I`-power torsion module is `I`-power torsion. -/
@@ -237,7 +237,7 @@ private theorem isIPowerTorsion_ulift {R : Type*} [CommRing R] {E : Type u} [Add
     IsIPowerTorsion R (ULift.{v} E) I := by
   intro z
   obtain ⟨n, hnpos, hn⟩ := hE z.down
-  exact ⟨n, hnpos, fun a ha => ULift.ext (hn a ha)⟩
+  exact ⟨n, hnpos, fun a ha => ULift.ext _ _ (hn a ha)⟩
 
 /-- In a maximal-ideal-power torsion module every element is killed by a power of each
 variable. -/
@@ -273,7 +273,7 @@ private theorem smul_eq_zero_of_forall_X_smul_eq_zero
       rw [add_smul, ha, hb, zero_add])
     (smul := by
       intro r a _ ha
-      change (r * a) • z = 0
+      show (r * a) • z = 0
       rw [← smul_smul, ha, smul_zero]) ha
 
 /-- An element annihilated by the maximal ideal of a formal power series ring over a field is
@@ -339,11 +339,11 @@ private theorem exists_nonzero_multiple_in_socle
   refine ⟨a, ?_, hax⟩
   rw [Submodule.mem_torsionBySet_iff]
   intro r
-  have hra : r.val * a ∈ I ^ n := by
+  have hra : r.1 * a ∈ I ^ n := by
     rw [← Nat.sub_add_cancel hnpos, pow_succ]
-    simpa [mul_comm] using Ideal.mul_mem_mul ha r.property
+    simpa [mul_comm] using Ideal.mul_mem_mul ha r.2
   rw [← mul_smul]
-  exact hn (r.val * a) hra
+  exact hn (r.1 * a) hra
 
 /-- A linear map out of an `I`-power torsion module is injective as soon as it is injective on
 the submodule annihilated by `I`. -/
@@ -363,8 +363,8 @@ derivative in the variable `e i` of a renamed series is the renaming of the deri
 theorem pderiv_rename
     {σ τ k : Type*} [CommRing k] (e : σ ↪ τ) [Filter.TendstoCofinite e]
     (i : σ) (g : MvPowerSeries σ k) :
-    MvPowerSeries.pderiv (R := k) (e i) (MvPowerSeries.rename e g) =
-      MvPowerSeries.rename e (MvPowerSeries.pderiv (R := k) i g) := by
+    MvPowerSeries.pderiv k (e i) (MvPowerSeries.rename e g) =
+      MvPowerSeries.rename e (MvPowerSeries.pderiv k i g) := by
   classical
   ext β
   rw [MvPowerSeries.coeff_pderiv]
@@ -372,18 +372,18 @@ theorem pderiv_rename
   · obtain ⟨α, rfl⟩ := hβ
     rw [← Finsupp.mapDomain_single (f := e) (a := i) (b := 1),
       ← Finsupp.mapDomain_add]
-    change MvPowerSeries.coeff (Finsupp.mapDomain e (α + Finsupp.single i 1))
+    show MvPowerSeries.coeff (Finsupp.mapDomain e (α + Finsupp.single i 1))
       (MvPowerSeries.rename e g) *
       ((Finsupp.mapDomain e α) (e i) + 1) =
       MvPowerSeries.coeff (Finsupp.mapDomain e α)
-        (MvPowerSeries.rename e (MvPowerSeries.pderiv (R := k) i g))
+        (MvPowerSeries.rename e (MvPowerSeries.pderiv k i g))
     rw [← Finsupp.embDomain_eq_mapDomain e (α + Finsupp.single i 1),
       ← Finsupp.embDomain_eq_mapDomain e α]
     simp only [MvPowerSeries.coeff_embDomain_rename, MvPowerSeries.coeff_pderiv]
     rw [Finsupp.embDomain_eq_mapDomain]
-    change MvPowerSeries.coeff (α + Finsupp.single i 1) g *
+    show MvPowerSeries.coeff (α + Finsupp.single i 1) g *
       ((Finsupp.mapDomain e α) (e i) + 1) = _
-    rw [Finsupp.mapDomain_apply_of_injective e.injective]
+    rw [Finsupp.mapDomain_apply e.injective]
   · have hβ' : β + Finsupp.single (e i) 1 ∉
         Set.range (Finsupp.mapDomain e) := by
       intro h
@@ -463,14 +463,14 @@ private theorem linearMap_surjective_of_coordinateTorsion
     (hTN : ∀ j : Fin d, ∀ z : N,
       ∃ n : ℕ, (MvPowerSeries.X j : MvPowerSeries (Fin d) k) ^ n • z = 0)
     (hD : ∀ (j : Fin d) (f : MvPowerSeries (Fin d) k) (z : M),
-      D j (f • z) = MvPowerSeries.pderiv (R := k) j f • z + f • D j z)
+      D j (f • z) = MvPowerSeries.pderiv k j f • z + f • D j z)
     (f : M →ₗ[MvPowerSeries (Fin d) k] N)
     (hSoc : ∀ z : N,
       (∀ j : Fin d, (MvPowerSeries.X j : MvPowerSeries (Fin d) k) • z = 0) →
       ∃ y : M, (∀ j : Fin d, (MvPowerSeries.X j : MvPowerSeries (Fin d) k) • y = 0) ∧
         f y = z) : Function.Surjective f := by
   induction d using Nat.strong_induction_on generalizing M N with
-  | ind d ih =>
+  | h d ih =>
       cases d with
       | zero => exact fun z => (hSoc z fun j => j.elim0).imp fun _ h => h.2
       | succ d =>
@@ -483,29 +483,28 @@ private theorem linearMap_surjective_of_coordinateTorsion
           let : Module B M0 := Module.compHom M0 ρ
           let : Module B N0 := Module.compHom N0 ρ
           let D0 : Fin d → M0 →+ M0 := fun j =>
-            { toFun := fun z => ⟨D (Fin.succ j) z.val,
+            { toFun := fun z => ⟨D (Fin.succ j) z.1,
                 deriv_preserves_torsionBy_firstVariable k d M D hD (Fin.succ j)
                   (Fin.succ_ne_zero j) z⟩
               map_zero' := Subtype.ext (D (Fin.succ j)).map_zero
               map_add' := fun x y => Subtype.ext ((D (Fin.succ j)).map_add x y) }
           have hD0 : ∀ (j : Fin d) (g : B) (z : M0),
-              D0 j (g • z) = MvPowerSeries.pderiv (R := k) j g • z + g • D0 j z := by
+              D0 j (g • z) = MvPowerSeries.pderiv k j g • z + g • D0 j z := by
             intro j g z
             apply Subtype.ext
-            change D (Fin.succ j) ((MvPowerSeries.rename Fin.succ g) • z.val) = _
-            have hren :
-                MvPowerSeries.pderiv (R := k) (Fin.succ j) (MvPowerSeries.rename Fin.succ g) =
-                MvPowerSeries.rename Fin.succ (MvPowerSeries.pderiv (R := k) j g) :=
+            show D (Fin.succ j) ((MvPowerSeries.rename Fin.succ g) • z.1) = _
+            have hren : MvPowerSeries.pderiv k (Fin.succ j) (MvPowerSeries.rename Fin.succ g) =
+                MvPowerSeries.rename Fin.succ (MvPowerSeries.pderiv k j g) :=
               pderiv_rename ⟨Fin.succ, Fin.succ_injective _⟩ j g
             rw [hD, hren]
             rfl
           let f0 : M0 →ₗ[B] N0 :=
-            { toFun := fun z => ⟨f z.val, (Submodule.mem_torsionBySet_iff _ _).2 fun a => by
-                rw [← f.map_smul, (Submodule.mem_torsionBySet_iff _ _).1 z.property a, map_zero]⟩
-              map_add' := fun x y => Subtype.ext (map_add f x.val y.val)
-              map_smul' := fun b z => Subtype.ext (f.map_smul (ρ b) z.val) }
+            { toFun := fun z => ⟨f z.1, (Submodule.mem_torsionBySet_iff _ _).2 fun a => by
+                rw [← f.map_smul, (Submodule.mem_torsionBySet_iff _ _).1 z.2 a, map_zero]⟩
+              map_add' := fun x y => Subtype.ext (map_add f x.1 y.1)
+              map_smul' := fun b z => Subtype.ext (f.map_smul (ρ b) z.1) }
           have hN0 (z : N0) : (MvPowerSeries.X 0 : A) • (z : N) = 0 :=
-            (Submodule.mem_torsionBySet_iff _ _).1 z.property
+            (Submodule.mem_torsionBySet_iff _ _).1 z.2
               ⟨MvPowerSeries.X 0, Ideal.subset_span (Set.mem_singleton _)⟩
           refine linearMap_surjective_of_smul_divisible_and_torsion (MvPowerSeries.X 0 : A) f
             (fun z => ?_) (hTN 0) fun z hz => ?_
@@ -518,7 +517,7 @@ private theorem linearMap_surjective_of_coordinateTorsion
                 (fun _ hy => mem_torsionBySet_span_singleton_of_smul_eq_zero hy) hN0 f0
                 (fun _ => rfl))
               ⟨z, mem_torsionBySet_span_singleton_of_smul_eq_zero hz⟩
-            exact ⟨y.val, congrArg Subtype.val hy⟩
+            exact ⟨y.1, congrArg Subtype.val hy⟩
 
 /-- Every nonzero element of the target of an essential monomorphism has a nonzero multiple
 in the image. -/
@@ -530,7 +529,7 @@ private theorem essentialMono_nonzero_multiple
     ∃ r : R, r • x ∈ LinearMap.range i.hom ∧ r • x ≠ 0 := by
   let e := ModuleCat.subobjectModule N
   have hImage : e (Subobject.mk i) = LinearMap.range i.hom := by
-    change LinearMap.range (Subobject.mk i).arrow.hom = LinearMap.range i.hom
+    show LinearMap.range (Subobject.mk i).arrow.hom = LinearMap.range i.hom
     rw [← ModuleCat.hom_ext_iff.mp (Subobject.underlyingIso_hom_comp_eq_mk i),
       ModuleCat.hom_comp]
     exact LinearEquiv.range_comp (Subobject.underlyingIso i).toLinearEquiv i.hom
@@ -544,9 +543,9 @@ private theorem essentialMono_nonzero_multiple
     apply e.injective
     rwa [OrderIso.map_inf, e.apply_symm_apply, hImage, OrderIso.map_bot]
   obtain ⟨y, hy⟩ := Submodule.nonzero_mem_of_bot_lt ((bot_lt_iff_ne_bot).2 hmeet')
-  obtain ⟨hyP, hyI⟩ := Submodule.mem_inf.mp y.property
+  obtain ⟨hyP, hyI⟩ := Submodule.mem_inf.mp y.2
   obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp hyP
-  have hy0 : y.val ≠ 0 := fun hz => hy (Subtype.ext hz)
+  have hy0 : y.1 ≠ 0 := fun hz => hy (Subtype.ext hz)
   exact ⟨r, by simpa [hr] using hyI, by simpa [hr] using hy0⟩
 
 /-- An injective hull of the residue field identifies the residue field with the submodule
@@ -575,8 +574,8 @@ private theorem injectiveHull_socle_equiv
       rw [Submodule.mem_torsionBySet_iff]
       intro r
       rw [← i.hom.map_smul, ModuleCat.restrictScalars.smul_def,
-        (mem_maximalIdeal_iff_constantCoeff_eq_zero_field _).mp r.property, zero_smul]
-      change i.hom (0 : K) = 0
+        (mem_maximalIdeal_iff_constantCoeff_eq_zero_field _).mp r.2, zero_smul]
+      show i.hom (0 : K) = 0
       exact i.hom.map_zero⟩
     map_add' := fun a b => Subtype.ext (map_add i.hom a b)
     map_smul' := fun r a => Subtype.ext (i.hom.map_smul r a) }
@@ -586,10 +585,10 @@ private theorem injectiveHull_socle_equiv
     intro y
     by_cases hy : (y : E) = 0
     · refine ⟨0, Subtype.ext ?_⟩
-      change i.hom (0 : K) = (y : E)
+      show i.hom (0 : K) = (y : E)
       rw [hy, map_zero]
-    obtain ⟨r, ⟨a, ha⟩, hr0⟩ := essentialMono_nonzero_multiple i hi.2 y.val hy
-    have hscale := smul_eq_C_constantCoeff_smul y.property r
+    obtain ⟨r, ⟨a, ha⟩, hr0⟩ := essentialMono_nonzero_multiple i hi.2 y.1 hy
+    have hscale := smul_eq_C_constantCoeff_smul y.2 r
     have hcr : MvPowerSeries.constantCoeff r ≠ 0 := fun h0 =>
       hr0 (by simpa [h0] using hscale)
     obtain ⟨v, hv⟩ := exists_linearMap_smul_eq_of_constantCoeff_ne_zero i.hom
@@ -629,8 +628,8 @@ private theorem exists_linearEquiv_torsionBySet_directSum
     { toFun := h0
       map_add' := h0.map_add
       map_smul' := fun a x => by
-        rw [show a • x = C (c a) • x from Subtype.ext (smul_eq_C_constantCoeff_smul x.property a)]
-        change h0 (c a • x) = c a • h0 x
+        rw [show a • x = C (c a) • x from Subtype.ext (smul_eq_C_constantCoeff_smul x.2 a)]
+        show h0 (c a • x) = c a • h0 x
         exact h0.map_smul _ _ }
   exact ⟨J, ⟨(LinearEquiv.ofBijective h0A h0.bijective).trans
     (DFinsupp.mapRange.linearEquiv fun _ => u)⟩⟩
@@ -643,7 +642,7 @@ private theorem exists_lmap_eq_of_forall_exists_eq {R : Type*} [Semiring R] {J P
   classical
   let r : J → Q → P := fun _ x => if hx : x ≠ 0 ∧ ∃ p, g p = x then hx.2.choose else 0
   refine ⟨DFinsupp.mapRange r (fun _ => dite_eq_right fun h => h.1 rfl) z, DFinsupp.ext fun j => ?_⟩
-  change g (r j (z j)) = z j
+  show g (r j (z j)) = z j
   by_cases h : z j = 0
   · simp [r, h]
   · have hx : z j ≠ 0 ∧ ∃ p, g p = z j := ⟨h, hz j⟩
@@ -663,7 +662,7 @@ private theorem nonempty_linearEquiv_of_socle
       (IsLocalRing.maximalIdeal (MvPowerSeries (Fin d) k)))
     (D : Fin d → M →+ M)
     (hD : ∀ (j : Fin d) (f : MvPowerSeries (Fin d) k) (z : M),
-      D j (f • z) = MvPowerSeries.pderiv (R := k) j f • z + f • D j z)
+      D j (f • z) = MvPowerSeries.pderiv k j f • z + f • D j z)
     (g : Submodule.torsionBySet (MvPowerSeries (Fin d) k) M
       (IsLocalRing.maximalIdeal (MvPowerSeries (Fin d) k)) →ₗ[MvPowerSeries (Fin d) k] N)
     (hg : Function.Injective g)
@@ -679,16 +678,16 @@ private theorem nonempty_linearEquiv_of_socle
       (Subtype.val_injective.comp ULift.moduleEquiv.injective)
   obtain ⟨φ', hφ'⟩ := Module.Injective.out inc' hinc' (g.comp ULift.moduleEquiv.toLinearMap)
   let φ : M →ₗ[A] N := φ'.comp ULift.moduleEquiv.symm.toLinearMap
-  have hφ (x : S) : φ x.val = g x := by
-    change φ' (ULift.up x.val) = g x
+  have hφ (x : S) : φ x.1 = g x := by
+    show φ' (ULift.up x.1) = g x
     simpa [inc'] using hφ' (ULift.up x)
   have hsurj : Function.Surjective φ := by
     refine linearMap_surjective_of_coordinateTorsion k d M N D
       (coordinateTorsion_of_isIPowerTorsion k d M hM)
       (coordinateTorsion_of_isIPowerTorsion k d N hN) hD φ fun z hz => ?_
     obtain ⟨s, hs⟩ := hgs z hz
-    refine ⟨s.val, fun j => ?_, (hφ s).trans hs⟩
-    have h := s.property
+    refine ⟨s.1, fun j => ?_, (hφ s).trans hs⟩
+    have h := s.2
     rw [Submodule.mem_torsionBySet_iff] at h
     simpa using h ⟨MvPowerSeries.X j,
       (mem_maximalIdeal_iff_constantCoeff_eq_zero_field _).2 (MvPowerSeries.constantCoeff_X j)⟩
@@ -715,7 +714,7 @@ theorem exists_linearEquiv_directSum_injectiveHull_of_leibniz
       (IsLocalRing.maximalIdeal (MvPowerSeries (Fin d) k)))
     (D : Fin d → M →+ M)
     (_hD : ∀ (j : Fin d) (f : MvPowerSeries (Fin d) k) (z : M),
-      D j (f • z) = MvPowerSeries.pderiv (R := k) j f • z + f • D j z) :
+      D j (f • z) = MvPowerSeries.pderiv k j f • z + f • D j z) :
     ∃ J : Type v, Nonempty (M ≃ₗ[MvPowerSeries (Fin d) k] ⨁ _ : J, E) := by
   classical
   let A := MvPowerSeries (Fin d) k
@@ -731,7 +730,7 @@ theorem exists_linearEquiv_directSum_injectiveHull_of_leibniz
   have hjE : Function.Injective jE := fun x y hxy =>
     (ModuleCat.mono_iff_injective i).mp inferInstance (congrArg ULift.down hxy)
   have hgS : Function.Injective gS := by
-    change Function.Injective (DirectSum.lmap (fun _ : J => jE) ∘ e)
+    show Function.Injective (DirectSum.lmap (fun _ : J => jE) ∘ e)
     exact ((DirectSum.lmap_injective _).mpr fun _ => hjE).comp e.injective
   have : IsNoetherianRing A := mvPowerSeries_fin_isNoetherianRing k d
   have : Module.Injective A (ULift.{v} E) :=
@@ -742,17 +741,17 @@ theorem exists_linearEquiv_directSum_injectiveHull_of_leibniz
       have hc : (z j).down ∈ Submodule.torsionBySet A E I := by
         rw [Submodule.mem_torsionBySet_iff]
         intro a
-        have h : (a.val • z) j = 0 := congrArg (fun w : N => w j)
-          (smul_eq_zero_of_forall_X_smul_eq_zero k d hz (a := a.val) a.property)
+        have h : (a.1 • z) j = 0 := congrArg (fun w : N => w j)
+          (smul_eq_zero_of_forall_X_smul_eq_zero k d hz (a := a.1) a.2)
         have h' := congrArg ULift.down h
         rw [DirectSum.smul_apply] at h'
         simpa using h'
-      refine ⟨eE.symm ⟨(z j).down, hc⟩, ULift.ext ?_⟩
-      change i.hom (eE.symm _) = _
+      refine ⟨eE.symm ⟨(z j).down, hc⟩, ULift.ext _ _ ?_⟩
+      show i.hom (eE.symm _) = _
       rw [← heE, eE.apply_symm_apply]
     obtain ⟨p, hp⟩ := exists_lmap_eq_of_forall_exists_eq jE z hrange
     refine ⟨e.symm p, ?_⟩
-    change DirectSum.lmap (fun _ : J => jE) (e (e.symm p)) = z
+    show DirectSum.lmap (fun _ : J => jE) (e (e.symm p)) = z
     rw [e.apply_symm_apply, hp]
   obtain ⟨eφ⟩ := nonempty_linearEquiv_of_socle k d M N _hM
     (isIPowerTorsion_directSum A J _ I fun _ => isIPowerTorsion_ulift

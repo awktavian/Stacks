@@ -167,14 +167,14 @@ theorem exists_compactCover_refines {X : Type u} [TopologicalSpace X]
         exact Set.mem_iUnion.mpr ⟨i, hi⟩)
   refine ⟨{ ι := ULift.{u, 0} { j // j ∈ Jf }
             carrier := U
-            obj := fun j => ⟨W j.down.val, hWopen _ j.down.property⟩
+            obj := fun j => ⟨W j.down.1, hWopen _ j.down.2⟩
             iSup_eq := ?_ },
-    ⟨Finite.of_equiv _ Equiv.ulift.symm, hU, fun j => hWcomp _ j.down.property⟩, rfl, hV.symm, ?_⟩
+    ⟨Finite.of_equiv _ Equiv.ulift.symm, hU, fun j => hWcomp _ j.down.2⟩, rfl, hV.symm, ?_⟩
   · apply Opens.ext
     rw [Opens.coe_iSup, hWeq]
     ext x
     simp
-  · exact fun j => hWref _ j.down.property
+  · exact fun j => hWref _ j.down.2
 
 /-! ### The Čech complex of a quasi-compact cover commutes with filtered colimits -/
 
@@ -257,7 +257,7 @@ theorem cechCohomologyIsZero_colimit
     CechCohomologyIsZero R (colimit E) W n := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, (Nat.succ_pred_eq_of_pos hn).symm⟩
   have hpres := preservesColimitsOfShape_cechComplexFunctor_comp R hBasis hInter W hW (I := I)
-  change IsZero (((cechComplexFunctor W.obj).obj
+  show IsZero (((cechComplexFunctor W.obj).obj
     ((SheafOfModules.toSheaf R).obj (colimit E)).obj).homology (m + 1))
   rw [← HomologicalComplex.exactAt_iff_isZero_homology]
   refine CechColimit.exactAt_succ_of_isColimit

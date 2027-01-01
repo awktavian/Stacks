@@ -161,7 +161,7 @@ public theorem mvPowerSeriesEval_mem_maximalIdeal
       have hxpow : x i ^ d i ∈ maximalIdeal R :=
         (Ideal.pow_le_self (by omega)) (Ideal.pow_mem_pow (hx i) (d i))
       have hprod : d.prod (fun j n => x j ^ n) ∈ maximalIdeal R := by
-        change (∏ j ∈ d.support, x j ^ d j) ∈ maximalIdeal R
+        show (∏ j ∈ d.support, x j ^ d j) ∈ maximalIdeal R
         exact Ideal.prod_mem _ (Finsupp.mem_support_iff.mpr hdi) hxpow
       exact Ideal.mul_mem_left _ _ hprod
   rw [show mvPowerSeriesEval f x hx s = MvPowerSeries.eval₂ f.hom.toRingHom x s by
@@ -181,9 +181,9 @@ basis of the finite-dimensional residue-field vector space `I / 𝔪 I`: they sp
 private theorem exists_fin_basis_mod_maximalIdeal_mul
     {R : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R] (I : Ideal R) :
     ∃ (r : ℕ) (x : Fin r → I),
-      (∀ y : I, ∃ a : Fin r → R, y.val - ∑ i, a i * (x i).val ∈ maximalIdeal R * I) ∧
+      (∀ y : I, ∃ a : Fin r → R, y.1 - ∑ i, a i * (x i).1 ∈ maximalIdeal R * I) ∧
       (∀ a : Fin r → R,
-        (∑ i, a i * (x i).val ∈ maximalIdeal R * I) → ∀ i, a i ∈ maximalIdeal R) := by
+        (∑ i, a i * (x i).1 ∈ maximalIdeal R * I) → ∀ i, a i ∈ maximalIdeal R) := by
   classical
   let m : Ideal R := maximalIdeal R
   let κ := ResidueField R
@@ -192,10 +192,10 @@ private theorem exists_fin_basis_mod_maximalIdeal_mul
   have hfinQ : Module.Finite R (I ⧸ (m • (⊤ : Submodule R I))) :=
     Module.Finite.of_surjective π (Submodule.mkQ_surjective _)
   let _ : Module κ Q := by
-    change Module (R ⧸ maximalIdeal R) Q
+    show Module (R ⧸ maximalIdeal R) Q
     infer_instance
   have : IsScalarTower R κ Q := by
-    change IsScalarTower R (R ⧸ maximalIdeal R) Q
+    show IsScalarTower R (R ⧸ maximalIdeal R) Q
     infer_instance
   have : Module.Finite κ Q := Module.Finite.of_restrictScalars_finite R κ Q
   have : Module.Free κ Q := Module.Free.of_basis (Module.Basis.ofVectorSpace κ Q)
@@ -203,7 +203,7 @@ private theorem exists_fin_basis_mod_maximalIdeal_mul
   choose x hx using
     (fun i => Submodule.mkQ_surjective _ (b i) : ∀ i, ∃ y : I, π y = b i)
   have hsmul (a : R) (z : I) : residue R a • π z = π (a • z) := by
-    change (algebraMap R κ a) • π z = a • π z
+    show (algebraMap R κ a) • π z = a • π z
     exact IsScalarTower.algebraMap_smul κ a (π z)
   have hπsum (a : Fin (Module.finrank κ Q) → R) :
       π (∑ i, a i • x i) = ∑ i, residue R (a i) • b i := by
@@ -247,13 +247,13 @@ constant coefficient zero by uniqueness of the additive decomposition, and its l
 coefficients are then forced into the maximal ideal by the independence. -/
 private theorem ker_mvPowerSeriesEval_le_maximalIdeal_sq
     {R' R : CompleteLocalAlgCat.{u, v, w} Λ k} (f : R' ⟶ R) (I : Ideal R)
-    (hdecomp : ∀ z : R, ∃! q : R' × I, z = f.hom q.1 + q.2.val)
+    (hdecomp : ∀ z : R, ∃! q : R' × I, z = f.hom q.1 + q.2.1)
     {r : ℕ} (x : Fin r → I)
     (hindep : ∀ a : Fin r → R,
-      (∑ i, a i * (x i).val ∈ maximalIdeal R * I) → ∀ i, a i ∈ maximalIdeal R)
+      (∑ i, a i * (x i).1 ∈ maximalIdeal R * I) → ∀ i, a i ∈ maximalIdeal R)
     (F : MvPowerSeries (Fin r) R' →+* R) [IsLocalHom F]
     (hC : ∀ a, F (MvPowerSeries.C a) = f.hom a)
-    (hX : ∀ i, F (MvPowerSeries.X i) = (x i).val) :
+    (hX : ∀ i, F (MvPowerSeries.X i) = (x i).1) :
     RingHom.ker F ≤ maximalIdeal (MvPowerSeries (Fin r) R') ^ 2 := by
   classical
   intro s hs
@@ -263,9 +263,9 @@ private theorem ker_mvPowerSeriesEval_le_maximalIdeal_sq
       (s - MvPowerSeries.C (MvPowerSeries.constantCoeff s)) (by simp)
   have heq : s = MvPowerSeries.C (MvPowerSeries.constantCoeff s) +
       ∑ i, MvPowerSeries.X i * g i := by rw [← hg]; ring
-  have hsumI : ∑ i, (x i).val * F (g i) ∈ I :=
-    Ideal.sum_mem _ (fun i _ => Ideal.mul_mem_right _ _ (x i).property)
-  have hrel : f.hom (MvPowerSeries.constantCoeff s) + ∑ i, (x i).val * F (g i) = 0 := by
+  have hsumI : ∑ i, (x i).1 * F (g i) ∈ I :=
+    Ideal.sum_mem _ (fun i _ => Ideal.mul_mem_right _ _ (x i).2)
+  have hrel : f.hom (MvPowerSeries.constantCoeff s) + ∑ i, (x i).1 * F (g i) = 0 := by
     have he := congrArg F heq
     simpa only [hFs, map_add, map_sum, map_mul, hC, hX] using he.symm
   obtain ⟨_, _, hu⟩ := hdecomp 0
@@ -273,7 +273,7 @@ private theorem ker_mvPowerSeriesEval_le_maximalIdeal_sq
     congrArg Prod.fst
       ((hu (MvPowerSeries.constantCoeff s, ⟨_, hsumI⟩) hrel.symm).trans
         (hu (0, 0) (by simp)).symm)
-  have hz : ∑ i, F (g i) * (x i).val = 0 := by
+  have hz : ∑ i, F (g i) * (x i).1 = 0 := by
     simpa [hc, mul_comm] using hrel
   have hgm : ∀ i, g i ∈ maximalIdeal (MvPowerSeries (Fin r) R') := by
     intro i
@@ -358,7 +358,7 @@ private theorem ker_adicTruncation_map_le_maximalIdeal_sq
   have : IsLocalHom π.hom.toRingHom := π.isLocal
   have hsq : (maximalIdeal R ^ 2).comap φ.hom = maximalIdeal S ^ 2 := by
     rw [← map_maximalIdeal_of_surjective φ.hom.toRingHom hφ, ← Ideal.map_pow]
-    change Ideal.comap φ.hom (Ideal.map φ.hom (maximalIdeal S ^ 2)) = _
+    show Ideal.comap φ.hom (Ideal.map φ.hom (maximalIdeal S ^ 2)) = _
     rw [Ideal.comap_map_of_surjective' φ.hom hφ, sup_eq_left.mpr hker]
   intro b hb
   obtain ⟨s, rfl⟩ := (Ideal.Quotient.mk_surjective : Function.Surjective π.hom) b
@@ -403,15 +403,15 @@ private theorem adicTruncation_map_injective_of_lift
     obtain ⟨s, hs⟩ := hπsurj b
     have hsm : s ∈ maximalIdeal S := by
       rw [← maximalIdeal_comap π.hom.toRingHom]
-      change π.hom s ∈ maximalIdeal B
+      show π.hom s ∈ maximalIdeal B
       rw [hs]
-      exact b.property
+      exact b.2
     have hφsm : φ.hom s ∈ maximalIdeal R := (maximalIdeal_comap φ.hom.toRingHom).ge hsm
     refine ⟨(maximalIdeal R).toCotangent ⟨φ.hom s, hφsm⟩, ?_⟩
     rw [Ideal.mapCotangent_toCotangent]
     apply (maximalIdeal B).toCotangent_eq.mpr
     apply ker_adicTruncation_map_le_maximalIdeal_sq φ hφ hker n hn
-    change q.hom (t.hom (φ.hom s) - b.val) = 0
+    show q.hom (t.hom (φ.hom s) - b.1) = 0
     rw [map_sub, ht', ← hs, hπ, sub_self]
   have htsurj : Function.Surjective t.hom :=
     (surjective_iff_surjective_cotangentSpaceMap t).2 htcot
@@ -501,7 +501,7 @@ private theorem exists_quotient_retract_of_bijective
       exact e.apply_symm_apply a ▸ hu
     · rw [← hφ s]
       exact e.symm_apply_apply (Ideal.Quotient.mk _ s)
-    · change e.symm (algebraMap Λ (AdicTruncation.obj R n) a) = _
+    · show e.symm (algebraMap Λ (AdicTruncation.obj R n) a) = _
       rw [e.symm.commutes]
       simp only [AdicTruncation.obj, AdicTruncation.ideal]
       dsimp [mvPowerSeriesObject]
@@ -525,15 +525,15 @@ public theorem exists_mvPowerSeries_algEquiv_of_smallestDescent
   let f := d.inclusion.base
   obtain ⟨I, addEquiv, haddEquiv⟩ :=
     exists_ideal_prodAddEquiv_of_smallestDescent hp ξ hξ d
-  have hdecomp : ∀ z : ξ.base, ∃! q : d.object.base × I, z = f.hom q.1 + q.2.val := fun z =>
+  have hdecomp : ∀ z : ξ.base, ∃! q : d.object.base × I, z = f.hom q.1 + q.2.1 := fun z =>
     ⟨addEquiv.symm z, (addEquiv.apply_symm_apply z).symm.trans (haddEquiv _ _),
       fun q' hq' => addEquiv.injective
         ((haddEquiv q'.1 q'.2).trans (hq'.symm.trans (addEquiv.apply_symm_apply z).symm))⟩
   obtain ⟨r, x, hspan, hindep⟩ := exists_fin_basis_mod_maximalIdeal_mul I
   have hI : I ≤ maximalIdeal ξ.base :=
     ideal_le_maximalIdeal_of_prodDecomposition f I hdecomp
-  let xR : Fin r → ξ.base := fun i => (x i).val
-  have hx : ∀ i, xR i ∈ maximalIdeal ξ.base := fun i => hI (x i).property
+  let xR : Fin r → ξ.base := fun i => (x i).1
+  have hx : ∀ i, xR i ∈ maximalIdeal ξ.base := fun i => hI (x i).2
   let F : MvPowerSeries (Fin r) d.object.base →+* ξ.base := mvPowerSeriesEval f xR hx
   have hF_C : ∀ a : d.object.base, F (MvPowerSeries.C a) = f.hom a :=
     mvPowerSeriesEval_C f xR hx
@@ -551,7 +551,7 @@ public theorem exists_mvPowerSeries_algEquiv_of_smallestDescent
     { toRingHom := F
       commutes' := by
         intro a
-        change F (algebraMap Λ (MvPowerSeries (Fin r) d.object.base) a) = algebraMap Λ ξ.base a
+        show F (algebraMap Λ (MvPowerSeries (Fin r) d.object.base) a) = algebraMap Λ ξ.base a
         rw [MvPowerSeries.algebraMap_apply, hF_C]
         exact f.hom.commutes a }
   let φ : mvPowerSeriesObject d.object.base r ⟶ ξ.base :=
@@ -563,7 +563,7 @@ public theorem exists_mvPowerSeries_algEquiv_of_smallestDescent
     ext a
     exact hF_C a
   exact ⟨r, AlgEquiv.ofBijective G
-    (mvPowerSeries_bijective_of_eventually_quotient_retract f I hdecomp x hspan F
+    (mvPowerSeries_bijective_of_eventually_quotient_retract f I hdecomp x hspan hindep F
       hF_C hF_X (exists_quotient_retract_of_bijective φ F (fun _ => rfl)
         (adicTruncation_map_bijective_of_isVersal hp ξ hξ d φ hsurj hker hφ))), hF_C⟩
 

@@ -37,24 +37,25 @@ and connected (the condition of `Curves^{grc}`, through Stacks 0E0S).
 * [Stacks Project, Tag 0E0S](https://stacks.math.columbia.edu/tag/0E0S)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 -- global `HasDerivedCategory` instances in scope here (`Homology/DerivedCategory/LocallySmall` and
 -- others) compete with the standard model in which the derived functors used here are stated
 attribute [-instance] AlgebraicGeometry.RingedSpace.hasDerivedCategoryOXMod
   Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory
+  AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
   Stacks.DerivedQCoh.hasDerivedCategoryQuasicoherent
 
 namespace AlgebraicGeometry
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
@@ -71,10 +72,10 @@ theorem isZero_rightDerived_globalSectionsFunctor_structureSheafModule_fiberProd
       (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase hZ
         (AlgebraicSpaces.fiberProduct B integerBase hZ X.toBase
           (ObjectProperty.homMk (yonedaEquiv.symm p.value) :
-            schemeSpace p.siteObject ⟶ schemeSpace X.base)).obj
+            schemeSpace p.siteObject ⟶ schemeSpace X.base)).1
         (AlgebraicSpaces.fiberProduct B integerBase hZ X.toBase
           (ObjectProperty.homMk (yonedaEquiv.symm p.value) :
-            schemeSpace p.siteObject ⟶ schemeSpace X.base)).property).O)).rightDerived j).obj
+            schemeSpace p.siteObject ⟶ schemeSpace X.base)).2).O)).rightDerived j).obj
       (Space.structureSheafModule B integerBase hZ (AlgebraicSpaces.fiberProduct B integerBase hZ
         X.toBase (ObjectProperty.homMk (yonedaEquiv.symm p.value) :
           schemeSpace p.siteObject ⟶ schemeSpace X.base)))) := by
@@ -130,7 +131,7 @@ theorem bijective_algebraMap_fibre_of_hasUniversallyBijectiveGlobalFunctions
     Function.Bijective (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier))
       p.contained (Space.fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom p))) :=
   (Space.bijective_algebraMap_fibreOverFieldValuedPoint_iff B integerBase hZ X.toBase.hom p
-    X.total.property (schemeSpace X.base).property).2
+    X.total.2 (schemeSpace X.base).2).2
     (hX (schemeSpace p.siteObject) (ObjectProperty.homMk (yonedaEquiv.symm p.value)))
 
 /-- **`R¹f_*𝒪_X` is finite locally free** for a family of curves with `f_*𝒪_X = 𝒪_S` universally
@@ -155,20 +156,19 @@ theorem nonempty_modulePullback_firstDirectImage_iso_of_hasUniversallyBijectiveG
 on the fibres over fields (Stacks 0E0S, through Stacks 0DMY (7) for algebraic spaces). -/
 theorem bijective_algebraMap_fibre_of_geometricFibres (X : CurveFamily B hZ)
     (hred : ∀ y : Space.GeometricPoint B integerBase hZ (schemeSpace X.base).obj,
-      Space.HasEtaleLocalProperty B (Spec (.of y.val.carrier)) y.val.contained
-        (Space.fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom y.val)
+      Space.HasEtaleLocalProperty B (Spec (.of y.1.carrier)) y.1.contained
+        (Space.fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom y.1)
         (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsReduced T))
     (hconn : ∀ y : Space.GeometricPoint B integerBase hZ (schemeSpace X.base).obj,
-      Space.ConnectedPoints B (Spec (.of y.val.carrier)) y.val.contained
-        (Space.fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom y.val))
+      Space.ConnectedPoints B (Spec (.of y.1.carrier)) y.1.contained
+        (Space.fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom y.1))
     (p : Space.FieldValuedPoint B integerBase hZ (schemeSpace X.base).obj) :
     Function.Bijective (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier))
       p.contained (Space.fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom p))) :=
   Space.bijective_algebraMap_globalFunctions_fibre_of_geometricFibres B integerBase hZ
-    X.toBase.hom X.total.property (schemeSpace X.base).property hred hconn p _
-    (Space.isProper_restrictedFibre B integerBase hZ X.toBase.hom p.contained _ p.value
-        X.total.property
-      (schemeSpace X.base).property X.proper)
+    X.toBase.hom X.total.2 (schemeSpace X.base).2 hred hconn p _
+    (Space.isProper_restrictedFibre B integerBase hZ X.toBase.hom p.contained _ p.value X.total.2
+      (schemeSpace X.base).2 X.proper)
 
 end CurveFamily
 

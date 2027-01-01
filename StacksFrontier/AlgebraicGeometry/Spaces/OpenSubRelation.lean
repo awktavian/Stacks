@@ -141,11 +141,11 @@ theorem mem_range_identitySection_iff {T : Over (B.inclusion.obj (B.obj hS))}
     let N : T.left.Opens := g.left ⁻¹ᵁ r.left.opensRange
     have hrange : Set.range (N.ι ≫ g.left) ⊆ Set.range r.left := by
       rintro _ ⟨q, rfl⟩
-      exact q.property
+      exact q.2
     set l := IsOpenImmersion.lift r.left (N.ι ≫ g.left) hrange with hl
     have hfac : l ≫ r.left = N.ι ≫ g.left := IsOpenImmersion.lift_fac _ _ _
     refine ⟨N, hp, ?_⟩
-    change N.ι ≫ g.left ≫ ((Over.post B.inclusion).map t).left =
+    show N.ι ≫ g.left ≫ ((Over.post B.inclusion).map t).left =
       N.ι ≫ g.left ≫ ((Over.post B.inclusion).map s).left
     rw [← Category.assoc, ← Category.assoc, ← hfac, Category.assoc, Category.assoc,
       identitySection_left_comp r t hrt, identitySection_left_comp r s hrs]
@@ -217,7 +217,7 @@ theorem rel_iff (G : ((BigFppfOver.toScheme B S hS).obj U).Opens)
       rw [hg, Category.assoc, ← Functor.map_comp]; exact hg's
     refine ⟨⟨g, by rw [TwistedAffineLine.relation_target_eq]; exact h1,
       by rw [TwistedAffineLine.relation_source_eq]; exact h2⟩, fun p ↦ ?_⟩
-    have hmem : g.left p ∈ opens s t r hrs G := (g'.left p).property
+    have hmem : g.left p ∈ opens s t r hrs G := (g'.left p).2
     rw [← h1, ← h2]
     rcases (mem_opens_iff s t r hrs G _).1 hmem with h | ⟨ht, hs⟩
     exacts [.inr ((mem_range_identitySection_iff r hrt hrs g p).1 h), .inl ⟨ht, hs⟩]
@@ -236,7 +236,7 @@ theorem rel_iff (G : ((BigFppfOver.toScheme B S hS).obj U).Opens)
     have hfac : l ≫ (opens s t r hrs G).ι = g.left := IsOpenImmersion.lift_fac _ _ _
     let g' : T ⟶ (Over.post B.inclusion).obj (subObject s t r hrs G) :=
       Over.homMk l (by
-        change l ≫ (opens s t r hrs G).ι ≫ B.inclusion.map R.hom = T.hom
+        show l ≫ (opens s t r hrs G).ι ≫ B.inclusion.map R.hom = T.hom
         rw [← Category.assoc, hfac]
         exact Over.w g)
     have hg' : g' ≫ (Over.post B.inclusion).map (subι s t r hrs G) = g := by
@@ -300,12 +300,12 @@ theorem isEtaleEquivalenceRelation (G : ((BigFppfOver.toScheme B S hS).obj U).Op
   have hs' : Etale (Space.relation B S hS (subι s t r hrs G ≫ s)
       (subι s t r hrs G ≫ t)).source.left := by
     rw [TwistedAffineLine.relation_source_eq]
-    change Etale ((opens s t r hrs G).ι ≫ ((Over.post B.inclusion).map s).left)
+    show Etale ((opens s t r hrs G).ι ≫ ((Over.post B.inclusion).map s).left)
     exact MorphismProperty.comp_mem @Etale _ _ inferInstance hetS
   have ht' : Etale (Space.relation B S hS (subι s t r hrs G ≫ s)
       (subι s t r hrs G ≫ t)).target.left := by
     rw [TwistedAffineLine.relation_target_eq]
-    change Etale ((opens s t r hrs G).ι ≫ ((Over.post B.inclusion).map t).left)
+    show Etale ((opens s t r hrs G).ι ≫ ((Over.post B.inclusion).map t).left)
     exact MorphismProperty.comp_mem @Etale _ _ inferInstance hetT
   exact @IsEtaleEquivalenceRelation.mk _ _ _ _ hequiv hs' ht'
 
@@ -331,15 +331,14 @@ theorem exists_isOpen_forall_eq (G : ((BigFppfOver.toScheme B S hS).obj U).Opens
         (BigFppfOver.toScheme B S hS).map (subι s t r hrs G ≫ t) ε' := by
   have := isOpenImmersion_identitySection (t := t) r hrs
   have hrange : (opens s t r hrs G).ι ε ∈ Set.range r.left := by
-    rcases (mem_opens_iff s t r hrs G _).1 ((opens s t r hrs G).ι_apply ε ▸
-        ε.property) with h | ⟨ht, hs⟩
+    rcases (mem_opens_iff s t r hrs G _).1 ((opens s t r hrs G).ι_apply ε ▸ ε.2) with h | ⟨ht, hs⟩
     · exact h
     · exact absurd hε (by rw [not_or, not_not, not_not]; exact ⟨hs, ht⟩)
   refine ⟨(opens s t r hrs G).ι ⁻¹' Set.range r.left,
     r.left.isOpenEmbedding.isOpen_range.preimage (opens s t r hrs G).ι.continuous, hrange,
     fun ε' hε' ↦ ?_⟩
   obtain ⟨v, hv⟩ := hε'
-  change ((Over.post B.inclusion).map s).left ((opens s t r hrs G).ι ε') =
+  show ((Over.post B.inclusion).map s).left ((opens s t r hrs G).ι ε') =
     ((Over.post B.inclusion).map t).left ((opens s t r hrs G).ι ε')
   have hv' : r.left v = (opens s t r hrs G).ι ε' := hv
   rw [← hv', ← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply,

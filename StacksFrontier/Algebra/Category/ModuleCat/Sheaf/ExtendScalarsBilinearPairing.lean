@@ -70,9 +70,10 @@ place of `Stacks.SheafOfModules.bilinearEquivTensorSheafHom` and
 `Stacks.Sheaves.RingedToposModules.extendScalarsTensorIso`. The first of those two is built from
 the second by applying base change to the outer tensor product and then correcting the inner
 factor, which needs the tensor product sheaf to be functorial in its left argument; that is the
-functor `Stacks.SheafOfModules.Tensor.sheafTensor` applied to an isomorphism, whose value is the
-sealed sheafification of a tensor of morphisms of presheaves of modules
-(`Stacks.SheafOfModules.Tensor.sheafTensor_map_app`).
+sheafification of a tensor of morphisms of presheaves of modules, and
+`Stacks.SheafOfModules.monoidalCategoryPresheafOfModules` has to be a local instance for that
+tensor to elaborate, exactly as in
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TrilinearTensorSheaf`.
 
 Only one coefficient universe occurs here, because extension of scalars along a morphism of
 presheaves of commutative rings keeps both rings in one universe; the two independent universes
@@ -100,6 +101,8 @@ universe w v u
 /-! ## Base change of a double tensor product sheaf -/
 
 namespace Stacks.Sheaves.RingedToposModules
+
+attribute [local instance] Stacks.SheafOfModules.monoidalCategoryPresheafOfModules
 
 section TensorIso₃
 
@@ -132,9 +135,10 @@ def extendScalarsTensorIso₃ (F G H : SheafOfModules.{w} (commRingSheaf J A₁ 
       ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
       ⟨A₁, Presheaf.isSheaf_of_isSheaf_comp _ A₁ (forget₂ CommRingCat RingCat) h₁⟩).obj (F)).obj
         (G))) H ≪≫
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-      ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩).mapIso
-        (extendScalarsTensorIso θ h₁ h₂ F G)).app ((extendScalars J θ h₁ h₂).obj H)
+    (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).mapIso
+      (((SheafOfModules.forget (commRingSheaf J A₂ h₂)).mapIso
+          (extendScalarsTensorIso θ h₁ h₂ F G)) ⊗ᵢ
+        Iso.refl ((extendScalars J θ h₁ h₂).obj H).val)
 
 end TensorIso₃
 
@@ -143,6 +147,8 @@ end Stacks.Sheaves.RingedToposModules
 /-! ## Base change of bilinear and trilinear pairings -/
 
 namespace Stacks.SheafOfModules
+
+attribute [local instance] Stacks.SheafOfModules.monoidalCategoryPresheafOfModules
 
 section BaseChange
 
@@ -239,12 +245,12 @@ lemma extendScalarsBilinearEquiv_naturality (F G : SheafOfModules.{w} (commRingS
           ((SheafOfModules.restrictScalars (commRingSheafMap J θ h₁ h₂)).obj N) //
       IsBilinearPairing (commRingSheaf J A₁ h₁) q }) :
     extendScalarsBilinearEquiv θ h₁ h₂ F G N'
-        ⟨q.val ≫ (moduleSheafFunctor (commRingSheaf J A₁ h₁)).map
+        ⟨q.1 ≫ (moduleSheafFunctor (commRingSheaf J A₁ h₁)).map
             ((SheafOfModules.restrictScalars (commRingSheafMap J θ h₁ h₂)).map k),
-          q.property.comp _⟩ =
-      ⟨(extendScalarsBilinearEquiv θ h₁ h₂ F G N q).val ≫
+          q.2.comp _⟩ =
+      ⟨(extendScalarsBilinearEquiv θ h₁ h₂ F G N q).1 ≫
           (moduleSheafFunctor (commRingSheaf J A₂ h₂)).map k,
-        (extendScalarsBilinearEquiv θ h₁ h₂ F G N q).property.comp k⟩ :=
+        (extendScalarsBilinearEquiv θ h₁ h₂ F G N q).2.comp k⟩ :=
   (congrArg (fun t ↦ (bilinearEquivTensorSheafHom (A := A₂) (hA := h₂)
         (F := (extendScalars J θ h₁ h₂).obj F) (G := (extendScalars J θ h₁ h₂).obj G)
         (N := N')).symm

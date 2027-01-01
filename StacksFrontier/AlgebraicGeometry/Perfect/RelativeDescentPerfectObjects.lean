@@ -76,7 +76,7 @@ variable {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (D : RelativeDesce
 
 /-- The structure morphism `Xᵢ ⟶ Sᵢ` of a stage, the base change of `X₀ ⟶ S₀`. -/
 abbrev structureMapAt (i : D.LaterIndex) :
-    D.schemeAt i ⟶ D.descent.system.obj (op i.val) :=
+    D.schemeAt i ⟶ D.descent.system.obj (op i.1) :=
   pullback.snd D.X₀.hom (D.baseMap i)
 
 /-- The structure morphism `X ⟶ S` of the limit, the base change of `X₀ ⟶ S₀`. -/
@@ -86,10 +86,10 @@ abbrev structureMapLimit : D.limitScheme ⟶ D.descent.limitCone.pt :=
 /-- The derived-tensoring certificates on the inverse-image ringed space of the structure
 morphism of a stage. -/
 abbrev StageCertificates (i : D.LaterIndex) : Type _ :=
-  ∀ U : Opens (RingedSpace.inverseImage (D.descent.system.obj (op i.val)).toRingedSpace
+  ∀ U : Opens (RingedSpace.inverseImage (D.descent.system.obj (op i.1)).toRingedSpace
       (D.structureMapAt i).base).carrier,
     RingedSpace.CertifiedDerivedSheafTensoring.{u + 1, u}
-      ((RingedSpace.inverseImage (D.descent.system.obj (op i.val)).toRingedSpace
+      ((RingedSpace.inverseImage (D.descent.system.obj (op i.1)).toRingedSpace
         (D.structureMapAt i).base).restrict U.isOpenEmbedding)
 
 /-- The derived-tensoring certificates on the inverse-image ringed space of the structure

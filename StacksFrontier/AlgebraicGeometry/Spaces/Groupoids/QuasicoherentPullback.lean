@@ -149,7 +149,7 @@ theorem Hom.identityArrow_comp_arrowsMap (φ : Hom G G') :
     identityArrow G ≫ φ.arrowsMap = φ.objectsMap ≫ identityArrow G' := by
   apply ObjectProperty.hom_ext
   ext T x
-  change φ.toGroupoidHom.mapArrows.app T ((identityArrow G).hom.app T x) =
+  show φ.toGroupoidHom.mapArrows.app T ((identityArrow G).hom.app T x) =
     (identityArrow G').hom.app T (φ.toGroupoidHom.mapObjects.app T x)
   rw [identityArrow_hom_app G T x, identityArrow_hom_app G' T (φ.toGroupoidHom.mapObjects.app T x)]
   exact φ.toGroupoidHom.map_id T x
@@ -206,7 +206,7 @@ theorem Hom.comp_comp_arrowsMap (φ : Hom G G') :
         ((pullback.snd G.source.hom G.target.hom).app T κ) :=
     natTrans_app_congr
       (congrArg (fun ψ => ψ.hom) φ.compPairsMap_comp_secondArrow) T κ
-  change φ.toGroupoidHom.mapArrows.app T (G.comp.hom.app T κ) =
+  show φ.toGroupoidHom.mapArrows.app T (G.comp.hom.app T κ) =
     G'.comp.hom.app T (φ.compPairsMap.hom.app T κ)
   rw [comp_hom_app_eq G T κ _ _ rfl rfl hab,
     comp_hom_app_eq G' T (φ.compPairsMap.hom.app T κ) _ _ e₁ e₂
@@ -227,7 +227,7 @@ variable (B S hS)
 arrows of a morphism `f` of groupoids in algebraic spaces and read between the two squares of
 `f` as a morphism `(t ≫ f)^*ℱ ⟶ (s ≫ f)^*ℱ`. -/
 def groupoidReindexTransport (φ : Hom G G')
-    (F : Modules.{u, u} B S hS G'.objects.obj G'.objects.property)
+    (F : Modules.{u, u} B S hS G'.objects.1 G'.objects.2)
     (α : (modulePullback B S hS G'.target).obj F ⟶ (modulePullback B S hS G'.source).obj F) :
     (modulePullback B S hS (G.target ≫ φ.objectsMap)).obj F ⟶
       (modulePullback B S hS (G.source ≫ φ.objectsMap)).obj F :=
@@ -238,7 +238,7 @@ def groupoidReindexTransport (φ : Hom G G')
 /-- `AlgebraicGeometry.Space.groupoidReindexTransport` is the row composite of its three
 factors, read at `CategoryTheory.comp₃`. -/
 theorem groupoidReindexTransport_eq (φ : Hom G G')
-    (F : Modules.{u, u} B S hS G'.objects.obj G'.objects.property)
+    (F : Modules.{u, u} B S hS G'.objects.1 G'.objects.2)
     (α : (modulePullback B S hS G'.target).obj F ⟶ (modulePullback B S hS G'.source).obj F) :
     groupoidReindexTransport B S hS φ F α =
       comp₃ (pullbackTransport F φ.arrowsMap_comp_target.symm)
@@ -248,7 +248,7 @@ theorem groupoidReindexTransport_eq (φ : Hom G G')
 
 /-- `AlgebraicGeometry.Space.groupoidReindexTransport` as a composite of its three factors. -/
 theorem groupoidReindexTransport_eq_comp (φ : Hom G G')
-    (F : Modules.{u, u} B S hS G'.objects.obj G'.objects.property)
+    (F : Modules.{u, u} B S hS G'.objects.1 G'.objects.2)
     (α : (modulePullback B S hS G'.target).obj F ⟶ (modulePullback B S hS G'.source).obj F) :
     groupoidReindexTransport B S hS φ F α =
       pullbackTransport F φ.arrowsMap_comp_target.symm ≫
@@ -261,7 +261,7 @@ algebraic spaces along a morphism `f` of groupoids in algebraic spaces: the tran
 `α` of the given module, reindexed along the map on arrows and read through the two squares of
 `f` and the comparisons of iterated inverse images of Stacks 03LU. -/
 def groupoidModulePullbackTransition (φ : Hom G G')
-    (F : Modules.{u, u} B S hS G'.objects.obj G'.objects.property)
+    (F : Modules.{u, u} B S hS G'.objects.1 G'.objects.2)
     (α : (modulePullback B S hS G'.target).obj F ⟶ (modulePullback B S hS G'.source).obj F) :
     (modulePullback B S hS G.target).obj ((modulePullback B S hS φ.objectsMap).obj F) ⟶
       (modulePullback B S hS G.source).obj ((modulePullback B S hS φ.objectsMap).obj F) :=
@@ -271,7 +271,7 @@ def groupoidModulePullbackTransition (φ : Hom G G')
 /-- The transition morphism of the inverse image is the unflattening of the reindexing of the
 given transition morphism along the map on arrows. -/
 theorem groupoidModulePullbackTransition_eq (φ : Hom G G')
-    (F : Modules.{u, u} B S hS G'.objects.obj G'.objects.property)
+    (F : Modules.{u, u} B S hS G'.objects.1 G'.objects.2)
     (α : (modulePullback B S hS G'.target).obj F ⟶ (modulePullback B S hS G'.source).obj F) :
     groupoidModulePullbackTransition B S hS φ F α =
       modulePullbackUnflatten φ.objectsMap (a := G.target) (b := G.source) (M := F)
@@ -281,7 +281,7 @@ theorem groupoidModulePullbackTransition_eq (φ : Hom G G')
 /-- Flattening the transition morphism of the inverse image along the map on objects recovers
 the reindexing of the given transition morphism along the map on arrows. -/
 theorem modulePullbackFlatten_groupoidModulePullbackTransition (φ : Hom G G')
-    (F : Modules.{u, u} B S hS G'.objects.obj G'.objects.property)
+    (F : Modules.{u, u} B S hS G'.objects.1 G'.objects.2)
     (α : (modulePullback B S hS G'.target).obj F ⟶ (modulePullback B S hS G'.source).obj F) :
     modulePullbackFlatten φ.objectsMap
         (groupoidModulePullbackTransition B S hS φ F α) =
@@ -297,7 +297,7 @@ theorem modulePullbackFlatten_groupoidModulePullbackTransition (φ : Hom G G')
 morphism and flattening again is reindexing the given morphism.  Both steps are lemmas of the
 reindexing calculus, so nothing is unfolded. -/
 theorem modulePullbackFlatten_reindex_unflatten {U U' V' W : AlgebraicSpaces B S hS}
-    (g : U' ⟶ U) {a b : V' ⟶ U'} {M : Modules.{u, u} B S hS U.obj U.property}
+    (g : U' ⟶ U) {a b : V' ⟶ U'} {M : Modules.{u, u} B S hS U.1 U.2}
     (X : (modulePullback B S hS (a ≫ g)).obj M ⟶ (modulePullback B S hS (b ≫ g)).obj M)
     (w : W ⟶ V') :
     modulePullbackFlatten g (modulePullbackReindex w (modulePullbackUnflatten g X)) =
@@ -307,7 +307,7 @@ theorem modulePullbackFlatten_reindex_unflatten {U U' V' W : AlgebraicSpaces B S
 
 /-- Three canonical identifications of inverse images compose to a fourth. -/
 theorem pullbackTransport_comp₃ {T X : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.obj X.property) {f g h k : T ⟶ X} (h₁ : f = g) (h₂ : g = h)
+    (M : Modules.{u, u} B S hS X.1 X.2) {f g h k : T ⟶ X} (h₁ : f = g) (h₂ : g = h)
     (h₃ : h = k) (h₄ : f = k) :
     pullbackTransport M h₁ ≫ pullbackTransport M h₂ ≫ pullbackTransport M h₃ =
       pullbackTransport M h₄ :=
@@ -317,7 +317,7 @@ theorem pullbackTransport_comp₃ {T X : AlgebraicSpaces B S hS}
 
 /-- Reindexing a threefold composite factor by factor. -/
 theorem modulePullbackReindex_comp₃ {V W Y : AlgebraicSpaces B S hS} (f : V ⟶ W)
-    {a b c d : W ⟶ Y} {M : Modules.{u, u} B S hS Y.obj Y.property}
+    {a b c d : W ⟶ Y} {M : Modules.{u, u} B S hS Y.1 Y.2}
     (t₁ : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M)
     (R : (modulePullback B S hS b).obj M ⟶ (modulePullback B S hS c).obj M)
     (t₂ : (modulePullback B S hS c).obj M ⟶ (modulePullback B S hS d).obj M) :
@@ -327,7 +327,7 @@ theorem modulePullbackReindex_comp₃ {V W Y : AlgebraicSpaces B S hS} (f : V �
 
 /-- Reindexing a fivefold composite factor by factor. -/
 theorem modulePullbackReindex_comp₅ {V W Y : AlgebraicSpaces B S hS} (f : V ⟶ W)
-    {a₁ a₂ a₃ a₄ a₅ a₆ : W ⟶ Y} {M : Modules.{u, u} B S hS Y.obj Y.property}
+    {a₁ a₂ a₃ a₄ a₅ a₆ : W ⟶ Y} {M : Modules.{u, u} B S hS Y.1 Y.2}
     (x₁ : (modulePullback B S hS a₁).obj M ⟶ (modulePullback B S hS a₂).obj M)
     (x₂ : (modulePullback B S hS a₂).obj M ⟶ (modulePullback B S hS a₃).obj M)
     (x₃ : (modulePullback B S hS a₃).obj M ⟶ (modulePullback B S hS a₄).obj M)
@@ -363,7 +363,7 @@ The three composites are taken abstractly, as morphisms together with equations 
 them, for the reason recorded in the implementation notes: a composite appearing underneath an
 inverse image forces a reassociation there that cannot be checked. -/
 theorem modulePullbackReindex_cocycle_comp {Y V V₀ W : AlgebraicSpaces B S hS} {a b : V ⟶ Y}
-    (F : Modules.{u, u} B S hS Y.obj Y.property)
+    (F : Modules.{u, u} B S hS Y.1 Y.2)
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
     (P₀ Q₀ R₀ : V₀ ⟶ V) (p : W ⟶ V₀) (P Q R : W ⟶ V)
     (hP : p ≫ P₀ = P) (hQ : p ≫ Q₀ = Q) (hR : p ≫ R₀ = R)
@@ -431,7 +431,7 @@ theorem modulePullbackReindex_cocycle_comp {Y V V₀ W : AlgebraicSpaces B S hS}
 /-- Reindexing a morphism flanked by two canonical identifications. -/
 theorem modulePullbackReindex_pullbackTransport_sandwich
     {V W Y : AlgebraicSpaces B S hS} (f : V ⟶ W)
-    {a b c d : W ⟶ Y} {M : Modules.{u, u} B S hS Y.obj Y.property} (hab : a = b) (hcd : c = d)
+    {a b c d : W ⟶ Y} {M : Modules.{u, u} B S hS Y.1 Y.2} (hab : a = b) (hcd : c = d)
     (R : (modulePullback B S hS b).obj M ⟶ (modulePullback B S hS c).obj M)
     (e₁ : f ≫ a = f ≫ b) (e₂ : f ≫ c = f ≫ d) :
     modulePullbackReindex f
@@ -446,7 +446,7 @@ composite of the two reindexing morphisms is given as a separate morphism togeth
 equation identifying it. -/
 theorem transport_comp_reindex_comp_transport {U V W Y : AlgebraicSpaces B S hS} (w : W ⟶ V)
     (m : V ⟶ U) (n : W ⟶ U) (hn : w ≫ m = n) {a b : U ⟶ Y}
-    {M : Modules.{u, u} B S hS Y.obj Y.property}
+    {M : Modules.{u, u} B S hS Y.1 Y.2}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M)
     {p q : W ⟶ Y} (e₁ : p = w ≫ m ≫ a) (e₂ : w ≫ m ≫ b = q)
     (E₁ : p = n ≫ a) (E₂ : n ≫ b = q) :
@@ -465,7 +465,7 @@ theorem transport_comp_reindex_comp_transport {U V W Y : AlgebraicSpaces B S hS}
 arrow space of the source groupoid is the reindexing of the given transition morphism along the
 morphism `w` induces into the arrow space of the target groupoid. -/
 theorem modulePullbackReindex_groupoidReindexTransport (φ : Hom G G')
-    (F : Modules.{u, u} B S hS G'.objects.obj G'.objects.property)
+    (F : Modules.{u, u} B S hS G'.objects.1 G'.objects.2)
     (α : (modulePullback B S hS G'.target).obj F ⟶ (modulePullback B S hS G'.source).obj F)
     {W : AlgebraicSpaces B S hS} (w : W ⟶ G.arrows) (n : W ⟶ G'.arrows)
     (hn : w ≫ φ.arrowsMap = n)
@@ -490,7 +490,7 @@ the target groupoid, read between the two squares of `f`.
 
 This is the identity both laws of the inverse image reduce to. -/
 theorem modulePullbackFlatten_reindex_groupoidTransition (φ : Hom G G')
-    (F : Modules.{u, u} B S hS G'.objects.obj G'.objects.property)
+    (F : Modules.{u, u} B S hS G'.objects.1 G'.objects.2)
     (α : (modulePullback B S hS G'.target).obj F ⟶ (modulePullback B S hS G'.source).obj F)
     {W : AlgebraicSpaces B S hS} (w : W ⟶ G.arrows) (n : W ⟶ G'.arrows)
     (hn : w ≫ φ.arrowsMap = n)
@@ -512,7 +512,7 @@ image along the unit arrow of the source groupoid.
 This is the unit law of Stacks 0441 for the pair `(f^*ℱ, f^*α)`. -/
 @[stacks 0442 "the unit law for the transition morphism of the inverse image"]
 theorem groupoidModulePullbackTransition_unit (φ : Hom G G')
-    (F : Modules.{u, u} B S hS G'.objects.obj G'.objects.property)
+    (F : Modules.{u, u} B S hS G'.objects.1 G'.objects.2)
     (α : (modulePullback B S hS G'.target).obj F ⟶ (modulePullback B S hS G'.source).obj F)
     (hunit : groupoidPullbackTransition B S hS G' F α (identityArrow G') =
       pullbackTransport F ((identityArrow_comp_target G').trans
@@ -562,7 +562,7 @@ objects, both sides become the corresponding sides of the law for `α` at the th
 map on composable pairs carries the composition and the two projections to. -/
 @[stacks 0442 "the cocycle law for the transition morphism of the inverse image"]
 theorem groupoidModulePullbackTransition_cocycle (φ : Hom G G')
-    (F : Modules.{u, u} B S hS G'.objects.obj G'.objects.property)
+    (F : Modules.{u, u} B S hS G'.objects.1 G'.objects.2)
     (α : (modulePullback B S hS G'.target).obj F ⟶ (modulePullback B S hS G'.source).obj F)
     (hcocycle : groupoidPullbackTransition B S hS G' F α G'.comp =
       groupoidTransitionComposite B S hS G' F α) :
@@ -602,9 +602,9 @@ theorem groupoidModulePullbackTransition_cocycle (φ : Hom G G')
 modules on the objects of the target groupoid which intertwines two transition morphisms
 intertwines their inverse images. -/
 theorem groupoidModulePullbackTransition_naturality (φ : Hom G G')
-    (F : Modules.{u, u} B S hS G'.objects.obj G'.objects.property)
+    (F : Modules.{u, u} B S hS G'.objects.1 G'.objects.2)
     (α : (modulePullback B S hS G'.target).obj F ⟶ (modulePullback B S hS G'.source).obj F)
-    {N : Modules.{u, u} B S hS G'.objects.obj G'.objects.property}
+    {N : Modules.{u, u} B S hS G'.objects.1 G'.objects.2}
     (β : (modulePullback B S hS G'.target).obj N ⟶ (modulePullback B S hS G'.source).obj N)
     (ψ : F ⟶ N)
     (hψ : α ≫ (modulePullback B S hS G'.source).map ψ =

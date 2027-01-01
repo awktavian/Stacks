@@ -121,14 +121,6 @@ namespace GoodDiagram
 
 section SystemMorphisms
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance (priority := high) hasPullback_presheaf_DescendingFiniteTypeMorphism
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [Nonempty I]
     [IsDirectedOrder I] {D : NoetherianLimitSystem B S hS hZ I}
@@ -180,7 +172,7 @@ lemma eq_top_of_range_imageCone_π_le (G : GoodDiagram B S hS hZ D pX)
   have himg := schemeTheoreticImageSubfunctor_le B S hS (stageMap G j) hcl hrange
   refine le_antisymm le_top ?_
   intro U x _
-  obtain ⟨z, hz⟩ := himg U x.property
+  obtain ⟨z, hz⟩ := himg U x.2
   have hzx : z.val = x := Subtype.ext hz
   exact hzx ▸ z.property
 

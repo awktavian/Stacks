@@ -116,8 +116,6 @@ continuous action commutes with restriction of the action on the nose.
 * [Stacks Project, Tag 0DV6](https://stacks.math.columbia.edu/tag/0DV6)
 -/
 
-attribute [local instance] CategoryTheory.sheafPullback_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.ConstantSheaf Stacks.GroupCohomology
@@ -137,10 +135,10 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : Y ⟶ X)
 /-- Base change along `f` preserves finiteness of the structure morphism of an object of the
 small étale site: finite morphisms are stable under base change, and `B.inclusion` preserves the
 pullback square. -/
-public theorem isFinite_smallEtaleBaseChange_obj (U : SmallEtale B X.obj X.property)
+public theorem isFinite_smallEtaleBaseChange_obj (U : SmallEtale B X.1 X.2)
     (hU : finiteSmallEtaleObjects B X U) :
     finiteSmallEtaleObjects B Y ((smallEtaleBaseChange B f).obj U) := by
-  change IsFinite (B.inclusion.map (pullback.snd U.obj.hom f))
+  show IsFinite (B.inclusion.map (pullback.snd U.obj.hom f))
   exact MorphismProperty.of_isPullback
     ((IsPullback.of_hasPullback U.obj.hom f).map B.inclusion) hU
 
@@ -150,14 +148,14 @@ public def finiteSmallEtaleBaseChange :
       (finiteSmallEtaleObjects B Y).FullSubcategory :=
   (finiteSmallEtaleObjects B Y).lift
     ((finiteSmallEtaleObjects B X).ι ⋙ smallEtaleBaseChange B f)
-    fun U ↦ isFinite_smallEtaleBaseChange_obj B f U.obj U.property
+    fun U ↦ isFinite_smallEtaleBaseChange_obj B f U.1 U.2
 
 /-- Inverse image along `f` on sheaves of sets for the small étale topologies. -/
 public abbrev smallEtaleSheafPullbackType :
-    Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) ⥤
-      Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1)) :=
+    Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) ⥤
+      Sheaf (SmallEtale.topology B Y.1 Y.2) (Type (u + 1)) :=
   (smallEtaleBaseChange B f).sheafPullback (Type (u + 1))
-    (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)
+    (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)
 
 /-- Inverse image along `f` on the finite locally constant sheaves of sets, which is defined
 because inverse image preserves finite local constancy (Stacks Tag 093R). -/
@@ -165,10 +163,10 @@ public def finiteLocallyConstantSheafPullback :
     FiniteLocallyConstantSheaf B X ⥤ FiniteLocallyConstantSheaf B Y :=
   ObjectProperty.lift _
     (ObjectProperty.ι
-        (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) ↦
-          IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) F) ⋙
+        (fun F : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) ↦
+          IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) F) ⋙
       smallEtaleSheafPullbackType B f)
-    fun F ↦ isFiniteLocallyConstant_sheafPullback _ _ (smallEtaleBaseChange B f) F.obj F.property
+    fun F ↦ isFiniteLocallyConstant_sheafPullback _ _ (smallEtaleBaseChange B f) F.1 F.2
 
 /-- Composing `AlgebraicGeometry.finiteSmallEtaleToFiniteLocallyConstant` with the inclusion of
 the finite locally constant sheaves gives the sheafified Yoneda embedding restricted to the
@@ -176,10 +174,9 @@ finite objects of the small étale site. -/
 public def finiteSmallEtaleToFiniteLocallyConstantCompιIso :
     finiteSmallEtaleToFiniteLocallyConstant B X ⋙
         ObjectProperty.ι
-          (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) ↦
-            IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) F) ≅
-      (finiteSmallEtaleObjects B X).ι ⋙ Sheaf.sheafifiedYoneda (SmallEtale.topology B X.obj
-          X.property) :=
+          (fun F : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) ↦
+            IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) F) ≅
+      (finiteSmallEtaleObjects B X).ι ⋙ Sheaf.sheafifiedYoneda (SmallEtale.topology B X.1 X.2) :=
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (by
     intro U V g
     simp [finiteSmallEtaleToFiniteLocallyConstant])
@@ -204,8 +201,8 @@ public def finiteSmallEtaleToFiniteLocallyConstantBaseChangeIso :
       finiteSmallEtaleBaseChange B f ⋙ finiteSmallEtaleToFiniteLocallyConstant B Y :=
   Functor.fullyFaithfulCancelRight
     (ObjectProperty.ι
-      (fun F : Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1)) ↦
-        IsFiniteLocallyConstant (SmallEtale.topology B Y.obj Y.property) F))
+      (fun F : Sheaf (SmallEtale.topology B Y.1 Y.2) (Type (u + 1)) ↦
+        IsFiniteLocallyConstant (SmallEtale.topology B Y.1 Y.2) F))
     (Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft (finiteSmallEtaleToFiniteLocallyConstant B X)
         (ObjectProperty.liftCompιIso _ _ _) ≪≫
@@ -215,10 +212,10 @@ public def finiteSmallEtaleToFiniteLocallyConstantBaseChangeIso :
       Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft (finiteSmallEtaleObjects B X).ι
         (Sheaf.sheafifiedYonedaCompSheafPullbackIso (smallEtaleBaseChange B f)
-          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)) ≪≫
+          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)) ≪≫
       (Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight (ObjectProperty.liftCompιIso _ _ _).symm
-        (Sheaf.sheafifiedYoneda (SmallEtale.topology B Y.obj Y.property)) ≪≫
+        (Sheaf.sheafifiedYoneda (SmallEtale.topology B Y.1 Y.2)) ≪≫
       Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft (finiteSmallEtaleBaseChange B f)
         (finiteSmallEtaleToFiniteLocallyConstantCompιIso B).symm ≪≫
@@ -235,7 +232,7 @@ public def finiteEtaleFromSmallEtaleBaseChangeIso :
     finiteSmallEtaleBaseChange B f ⋙ finiteEtaleFromSmallEtale B Y ≅
       finiteEtaleFromSmallEtale B X ⋙ finiteEtaleBaseChange f.hom :=
   Functor.fullyFaithfulCancelRight
-    (MorphismProperty.Over.forget (finiteEtale : MorphismProperty Scheme.{u}) ⊤ Y.obj)
+    (MorphismProperty.Over.forget (finiteEtale : MorphismProperty Scheme.{u}) ⊤ Y.1)
     (Functor.isoWhiskerLeft (finiteSmallEtaleObjects B X).ι
       (smallEtaleToOverBaseChangeIso B f))
 
@@ -282,7 +279,7 @@ available in that form. -/
 @[stacks 0DV6 "for sheaves of sets: the equivalence of Stacks 0DV5 (1) commutes with pullback, \
 the action being reindexed along the induced homomorphism of fundamental groups"]
 public theorem nonempty_finiteLocallyConstantSetsEquivalence_pullbackIso
-    [ConnectedSpace X.obj] [ConnectedSpace Y.obj] (y : GeometricPoint Y.obj) :
+    [ConnectedSpace X.1] [ConnectedSpace Y.1] (y : GeometricPoint Y.1) :
     Nonempty ((finiteLocallyConstantSetsEquivalence B X (y.map f.hom)).functor ⋙
         ContAction.res FintypeCat.{u + 1} (etaleFundamentalGroupMap f.hom y) ≅
       finiteLocallyConstantSheafPullback B f ⋙
@@ -290,10 +287,10 @@ public theorem nonempty_finiteLocallyConstantSetsEquivalence_pullbackIso
   obtain ⟨η, -⟩ := exists_finiteEtaleEquivalence_mapIso f.hom y
   exact ⟨Functor.isoWhiskerLeft (finiteLocallyConstantFiniteEtaleEquivalence B X).functor
       (Functor.isoWhiskerRight η
-        (contActionUniverseEquivalence.{u, u + 1} (EtaleFundamentalGroup Y.obj y)).functor) ≪≫
+        (contActionUniverseEquivalence.{u, u + 1} (EtaleFundamentalGroup Y.1 y)).functor) ≪≫
     Functor.isoWhiskerRight (finiteLocallyConstantFiniteEtaleEquivalenceBaseChangeIso B f)
-      ((finiteEtaleEquivalenceOfIsGaloisCategory Y.obj y).functor ⋙
-        (contActionUniverseEquivalence.{u, u + 1} (EtaleFundamentalGroup Y.obj y)).functor)⟩
+      ((finiteEtaleEquivalenceOfIsGaloisCategory Y.1 y).functor ⋙
+        (contActionUniverseEquivalence.{u, u + 1} (EtaleFundamentalGroup Y.1 y)).functor)⟩
 
 /-! ### Tag 0DV6 for sheaves of abelian groups -/
 
@@ -315,13 +312,13 @@ end Abelian
 defined because inverse image preserves finite local constancy (Stacks Tag 093R). -/
 public def finiteLocallyConstantAbelianSheafPullback :
     (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-        (SmallEtale.topology B X.obj X.property)).FullSubcategory ⥤
+        (SmallEtale.topology B X.1 X.2)).FullSubcategory ⥤
       (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-        (SmallEtale.topology B Y.obj Y.property)).FullSubcategory :=
+        (SmallEtale.topology B Y.1 Y.2)).FullSubcategory :=
   ObjectProperty.lift _
     (ObjectProperty.ι _ ⋙ (smallEtaleBaseChange B f).sheafPullback AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property))
-    fun F ↦ isFiniteLocallyConstant_sheafPullback _ _ (smallEtaleBaseChange B f) F.obj F.property
+      (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2))
+    fun F ↦ isFiniteLocallyConstant_sheafPullback _ _ (smallEtaleBaseChange B f) F.1 F.2
 
 /-- **Inverse image on the finite locally constant abelian sheaves is the inverse image of
 abelian sheaves.** The left vertical arrow of the abelian square is the chosen left adjoint of
@@ -329,20 +326,20 @@ the direct image of abelian sheaves, read on the finite locally constant ones. -
 public theorem finiteLocallyConstantAbelianSheafPullback_comp_ι :
     finiteLocallyConstantAbelianSheafPullback B f ⋙
         (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-          (SmallEtale.topology B Y.obj Y.property)).ι =
+          (SmallEtale.topology B Y.1 Y.2)).ι =
       (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-          (SmallEtale.topology B X.obj X.property)).ι ⋙
+          (SmallEtale.topology B X.1 X.2)).ι ⋙
         (smallEtaleBaseChange B f).sheafPullback AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property) := rfl
+          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2) := rfl
 
 /-- **Inverse image on the finite locally constant sheaves of sets is the inverse image of
 sheaves of sets.** -/
 public theorem finiteLocallyConstantSheafPullback_comp_ι :
     finiteLocallyConstantSheafPullback B f ⋙
         (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-          (SmallEtale.topology B Y.obj Y.property)).ι =
+          (SmallEtale.topology B Y.1 Y.2)).ι =
       (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-          (SmallEtale.topology B X.obj X.property)).ι ⋙ smallEtaleSheafPullbackType B f := rfl
+          (SmallEtale.topology B X.1 X.2)).ι ⋙ smallEtaleSheafPullbackType B f := rfl
 
 /-- **Stacks Project, Tag 0DV6 for sheaves of sets, in the shape Tag 0DV5 (2) consumes.** The
 equivalence of Tag 0DV5 (1) read with the finite continuous `π₁(X, x)`-sets presented as a full
@@ -350,7 +347,7 @@ subcategory of all continuous `π₁(X, x)`-sets again commutes with pullback. T
 `AlgebraicGeometry.nonempty_finiteLocallyConstantSetsEquivalence_pullbackIso` composed with
 `AlgebraicGeometry.finiteActionToFiniteGSet_comp_resIsFinite`. -/
 public theorem nonempty_finiteLocallyConstantSetsEquivalence'_pullbackIso
-    [ConnectedSpace X.obj] [ConnectedSpace Y.obj] (y : GeometricPoint Y.obj) :
+    [ConnectedSpace X.1] [ConnectedSpace Y.1] (y : GeometricPoint Y.1) :
     Nonempty ((finiteLocallyConstantSetsEquivalence' B X (y.map f.hom)).functor ⋙
         ContinuousGSet.resIsFinite (etaleFundamentalGroupMap f.hom y) ≅
       finiteLocallyConstantSheafPullback B f ⋙
@@ -393,28 +390,28 @@ is asserted, because the sets case is available in that form. -/
 @[stacks 0DV6 "for sheaves of abelian groups: the equivalence of Stacks 0DV5 (2) commutes with \
 pullback, the action being reindexed along the induced homomorphism of fundamental groups"]
 public theorem nonempty_finiteLocallyConstantAbelianSheafEquivalence_pullbackIso
-    [ConnectedSpace X.obj] [ConnectedSpace Y.obj] (y : GeometricPoint Y.obj) :
+    [ConnectedSpace X.1] [ConnectedSpace Y.1] (y : GeometricPoint Y.1) :
     Nonempty ((finiteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)).functor ⋙
         ContinuousGAddCommGrp.resIsFinite (etaleFundamentalGroupMap f.hom y) ≅
       finiteLocallyConstantAbelianSheafPullback B f ⋙
         (finiteLocallyConstantAbelianSheafEquivalence B Y y).functor) := by
   obtain ⟨α⟩ := nonempty_finiteLocallyConstantSetsEquivalence'_pullbackIso B f y
   have hpp : PreservesFiniteProducts (smallEtaleSheafPullbackType B f) := inferInstance
-  have hpt : ∀ A : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)),
-      isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1} (SmallEtale.topology B X.obj X.property) A →
-      isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1} (SmallEtale.topology B Y.obj Y.property)
+  have hpt : ∀ A : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)),
+      isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1} (SmallEtale.topology B X.1 X.2) A →
+      isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1} (SmallEtale.topology B Y.1 Y.2)
         ((smallEtaleSheafPullbackType B f).obj A) :=
     fun A hA ↦ isFiniteLocallyConstant_sheafPullback _ _ (smallEtaleBaseChange B f) A hA
   have hint := Stacks.Sites.AbelianPullback.internalSheafPullbackSquare.{u + 1}
-    (smallEtaleBaseChange B f) (SmallEtale.topology B X.obj X.property)
-    (SmallEtale.topology B Y.obj Y.property)
+    (smallEtaleBaseChange B f) (SmallEtale.topology B X.1 X.2)
+    (SmallEtale.topology B Y.1 Y.2)
   exact ⟨@finiteLocallyConstantAbelianPullbackSquare.{u, u + 1, u + 1}
-    _ _ _ _ (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property) _ _
+    _ _ _ _ (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2) _ _
     _ _ _ _ _ _
     (etaleFundamentalGroupMap f.hom y)
     (smallEtaleSheafPullbackType B f) hpp
     ((smallEtaleBaseChange B f).sheafPullback AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property))
+      (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2))
     hpt
     (finiteLocallyConstantSetsEquivalence' B X (y.map f.hom))
     (finiteLocallyConstantSetsEquivalence' B Y y)
@@ -426,7 +423,7 @@ public theorem nonempty_finiteLocallyConstantAbelianSheafEquivalence_pullbackIso
 
 section Modules
 
-variable (Λ : Type r) [Ring Λ] [Finite Λ] [ConnectedSpace X.obj] [ConnectedSpace Y.obj]
+variable (Λ : Type r) [Ring Λ] [Finite Λ] [ConnectedSpace X.1] [ConnectedSpace Y.1]
 
 /-- Inverse image on the finite locally constant abelian sheaves is additive: after the fully
 faithful inclusion it is the inverse image of abelian sheaves, which is a left adjoint. -/
@@ -434,25 +431,23 @@ public instance additive_finiteLocallyConstantAbelianSheafPullback :
     (finiteLocallyConstantAbelianSheafPullback B f).Additive := by
   have : (finiteLocallyConstantAbelianSheafPullback B f ⋙
       (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-        (SmallEtale.topology B Y.obj Y.property)).ι).Additive := by
+        (SmallEtale.topology B Y.1 Y.2)).ι).Additive := by
     rw [finiteLocallyConstantAbelianSheafPullback_comp_ι]
     infer_instance
   exact Functor.additive_of_comp_faithful _
     (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B Y.obj Y.property)).ι
+      (SmallEtale.topology B Y.1 Y.2)).ι
 
 /-- Inverse image along `f` on the finite locally constant sheaves of `Λ`-modules. -/
 public def finiteLocallyConstantModuleSheafPullback :
-    ObjectProperty.FullSubcategory (fun F : Sheaf (SmallEtale.topology B X.obj X.property)
-        (ModuleCat.{u + 1} Λ) ↦
-            IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) F) ⥤
-      ObjectProperty.FullSubcategory (fun F : Sheaf (SmallEtale.topology B Y.obj Y.property)
-        (ModuleCat.{u + 1} Λ) ↦
-            IsFiniteLocallyConstant (SmallEtale.topology B Y.obj Y.property) F) :=
+    ObjectProperty.FullSubcategory (fun F : Sheaf (SmallEtale.topology B X.1 X.2)
+        (ModuleCat.{u + 1} Λ) ↦ IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) F) ⥤
+      ObjectProperty.FullSubcategory (fun F : Sheaf (SmallEtale.topology B Y.1 Y.2)
+        (ModuleCat.{u + 1} Λ) ↦ IsFiniteLocallyConstant (SmallEtale.topology B Y.1 Y.2) F) :=
   ObjectProperty.lift _
     (ObjectProperty.ι _ ⋙ (smallEtaleBaseChange B f).sheafPullback (ModuleCat.{u + 1} Λ)
-      (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property))
-    fun F ↦ isFiniteLocallyConstant_sheafPullback _ _ (smallEtaleBaseChange B f) F.obj F.property
+      (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2))
+    fun F ↦ isFiniteLocallyConstant_sheafPullback _ _ (smallEtaleBaseChange B f) F.1 F.2
 
 /-- Inverse image along `f` on the finite type locally constant sheaves of `Λ`-modules, which is
 the left-hand vertical arrow of the module square. Over a finite ring the finite type condition
@@ -460,69 +455,67 @@ is finiteness of the local values, which is
 `AlgebraicGeometry.isFiniteTypeLocallyConstant_eq_isFiniteLocallyConstant`, so inverse image
 preserves it by Stacks Tag 093R. -/
 public def finiteTypeLocallyConstantModuleSheafPullback :
-    ObjectProperty.FullSubcategory (fun F : Sheaf (SmallEtale.topology B X.obj X.property)
+    ObjectProperty.FullSubcategory (fun F : Sheaf (SmallEtale.topology B X.1 X.2)
         (ModuleCat.{u + 1} Λ) ↦
-          IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.obj X.property) F) ⥤
-      ObjectProperty.FullSubcategory (fun F : Sheaf (SmallEtale.topology B Y.obj Y.property)
+          IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.1 X.2) F) ⥤
+      ObjectProperty.FullSubcategory (fun F : Sheaf (SmallEtale.topology B Y.1 Y.2)
         (ModuleCat.{u + 1} Λ) ↦
-          IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B Y.obj Y.property) F) :=
+          IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B Y.1 Y.2) F) :=
   ObjectProperty.lift _
     (ObjectProperty.ι _ ⋙ (smallEtaleBaseChange B f).sheafPullback (ModuleCat.{u + 1} Λ)
-      (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property))
+      (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2))
     fun F ↦ by
       rw [congrFun (isFiniteTypeLocallyConstant_eq_isFiniteLocallyConstant B Y Λ)]
-      refine isFiniteLocallyConstant_sheafPullback _ _ (smallEtaleBaseChange B f) F.obj ?_
+      refine isFiniteLocallyConstant_sheafPullback _ _ (smallEtaleBaseChange B f) F.1 ?_
       rw [← congrFun (isFiniteTypeLocallyConstant_eq_isFiniteLocallyConstant B X Λ)]
-      exact F.property
+      exact F.2
 
-omit [ConnectedSpace X.obj] [ConnectedSpace Y.obj] in
+omit [ConnectedSpace X.1] [ConnectedSpace Y.1] in
 /-- **Inverse image on the finite type locally constant module sheaves is the inverse image of
 sheaves of `Λ`-modules.** The left vertical arrow of the module square is the chosen left adjoint
 of the direct image of sheaves of `Λ`-modules, read on the finite type locally constant ones. -/
 public theorem finiteTypeLocallyConstantModuleSheafPullback_comp_ι :
     finiteTypeLocallyConstantModuleSheafPullback B f Λ ⋙ ObjectProperty.ι _ =
       ObjectProperty.ι _ ⋙ (smallEtaleBaseChange B f).sheafPullback (ModuleCat.{u + 1} Λ)
-        (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property) := rfl
+        (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2) := rfl
 
 /-- The square of `CategoryTheory.moduleSheafScalarActionEquivalence` against the two inverse
 images, at the small étale sites. -/
 public def etaleModuleSheafPullbackScalarSquare :
-    (moduleSheafToScalarAction.{u, u + 1, u + 1, r} (SmallEtale.topology B X.obj X.property) Λ :
-          Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) ⥤
+    (moduleSheafToScalarAction.{u, u + 1, u + 1, r} (SmallEtale.topology B X.1 X.2) Λ :
+          Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) ⥤
             (SingleObj Λ ⥤+
-              Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})) ⋙
+              Sheaf (SmallEtale.topology B X.1 X.2) AddCommGrpCat.{u + 1})) ⋙
         additiveWhiskerRight Λ ((smallEtaleBaseChange B f).sheafPullback AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)) ≅
+          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)) ≅
       (smallEtaleBaseChange B f).sheafPullback (ModuleCat.{u + 1} Λ)
-          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property) ⋙
-        (moduleSheafToScalarAction.{u, u + 1, u + 1, r} (SmallEtale.topology B Y.obj Y.property) Λ :
-          Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ) ⥤
+          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2) ⋙
+        (moduleSheafToScalarAction.{u, u + 1, u + 1, r} (SmallEtale.topology B Y.1 Y.2) Λ :
+          Sheaf (SmallEtale.topology B Y.1 Y.2) (ModuleCat.{u + 1} Λ) ⥤
             (SingleObj Λ ⥤+
-              Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{u + 1})) := by
-  haveI : HasSheafify (SmallEtale.topology B X.obj
-      X.property) AddCommGrpCat.{u + 1} := inferInstance
-  haveI : HasSheafify (SmallEtale.topology B Y.obj
-      Y.property) AddCommGrpCat.{u + 1} := inferInstance
+              Sheaf (SmallEtale.topology B Y.1 Y.2) AddCommGrpCat.{u + 1})) := by
+  haveI : HasSheafify (SmallEtale.topology B X.1 X.2) AddCommGrpCat.{u + 1} := inferInstance
+  haveI : HasSheafify (SmallEtale.topology B Y.1 Y.2) AddCommGrpCat.{u + 1} := inferInstance
   haveI : ReflectsLimitsOfSize.{u, u + 1}
       (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}) := inferInstance
   exact (@Stacks.Sites.AbelianPullback.moduleSheafPullbackScalarSquare.{r, u, u + 1, u, u + 1,
-      u + 1} _ _ _ _ (smallEtaleBaseChange B f) (SmallEtale.topology B X.obj X.property)
-      (SmallEtale.topology B Y.obj Y.property) _ Λ _ _ _ _ _ _ _ _ _).symm
+      u + 1} _ _ _ _ (smallEtaleBaseChange B f) (SmallEtale.topology B X.1 X.2)
+      (SmallEtale.topology B Y.1 Y.2) _ Λ _ _ _ _ _ _ _ _ _).symm
 
 /-- The same square on the finite locally constant sheaves. -/
 public def etaleFiniteModuleSheafPullbackScalarSquare :
     (finiteLocallyConstantModuleSheafScalarActionEquivalence
-          (SmallEtale.topology B X.obj X.property) Λ).functor ⋙
+          (SmallEtale.topology B X.1 X.2) Λ).functor ⋙
         additiveWhiskerRight Λ (finiteLocallyConstantAbelianSheafPullback B f) ≅
       finiteLocallyConstantModuleSheafPullback B f Λ ⋙
         (finiteLocallyConstantModuleSheafScalarActionEquivalence
-          (SmallEtale.topology B Y.obj Y.property) Λ).functor :=
+          (SmallEtale.topology B Y.1 Y.2) Λ).functor :=
   finiteModuleSheafPullbackScalarSquare.{r, u, u + 1}
-    (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property) Λ
+    (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2) Λ
     ((smallEtaleBaseChange B f).sheafPullback (ModuleCat.{u + 1} Λ)
-      (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property))
+      (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2))
     ((smallEtaleBaseChange B f).sheafPullback AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property))
+      (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2))
     (finiteLocallyConstantAbelianSheafPullback B f)
     (finiteLocallyConstantAbelianSheafPullback_comp_ι B f)
     (finiteLocallyConstantModuleSheafPullback B f Λ) rfl
@@ -556,7 +549,7 @@ because the abelian case is available in that form. -/
 commutes with pullback, the action being reindexed along the induced homomorphism of fundamental \
 groups"]
 public theorem nonempty_finiteTypeLocallyConstantModuleSheafEquivalence_pullbackIso
-    (y : GeometricPoint Y.obj) :
+    (y : GeometricPoint Y.1) :
     Nonempty ((finiteTypeLocallyConstantModuleSheafEquivalence B X (y.map f.hom) Λ).functor ⋙
         finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap f.hom y) ≅
       finiteTypeLocallyConstantModuleSheafPullback B f Λ ⋙
@@ -568,26 +561,26 @@ public theorem nonempty_finiteTypeLocallyConstantModuleSheafEquivalence_pullback
       Iso.refl ((finiteTypeLocallyConstantModuleSheafBridge B X Λ).inverse ⋙
         finiteLocallyConstantModuleSheafPullback B f Λ))
       (finiteLocallyConstantModuleSheafScalarActionEquivalence
-        (SmallEtale.topology B Y.obj Y.property) Λ).functor ≪≫
+        (SmallEtale.topology B Y.1 Y.2) Λ).functor ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (etaleFiniteModuleSheafPullbackScalarSquare B f Λ).symm ≪≫
     (Functor.associator _ _ _).symm
   have h₂ := (Equivalence.conjugateSquare
     (finiteTypeContinuousModuleScalarActionEquivalence Λ
-      (EtaleFundamentalGroup X.obj (y.map f.hom)))
-    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup Y.obj y))
+      (EtaleFundamentalGroup X.1 (y.map f.hom)))
+    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup Y.1 y))
     (eqToIso (finiteTypeContinuousModuleToScalarAction_res Λ
       (etaleFundamentalGroupMap f.hom y)))).symm
   exact ⟨scalarActionTransportSquare Λ
     ((finiteTypeLocallyConstantModuleSheafBridge B X Λ).symm.trans
       (finiteLocallyConstantModuleSheafScalarActionEquivalence
-        (SmallEtale.topology B X.obj X.property) Λ))
+        (SmallEtale.topology B X.1 X.2) Λ))
     ((finiteTypeLocallyConstantModuleSheafBridge B Y Λ).symm.trans
       (finiteLocallyConstantModuleSheafScalarActionEquivalence
-        (SmallEtale.topology B Y.obj Y.property) Λ))
+        (SmallEtale.topology B Y.1 Y.2) Λ))
     (finiteTypeContinuousModuleScalarActionEquivalence Λ
-      (EtaleFundamentalGroup X.obj (y.map f.hom))).symm
-    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup Y.obj y)).symm
+      (EtaleFundamentalGroup X.1 (y.map f.hom))).symm
+    (finiteTypeContinuousModuleScalarActionEquivalence Λ (EtaleFundamentalGroup Y.1 y)).symm
     h₁ h₂ α⟩
 
 end Modules

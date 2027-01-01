@@ -58,10 +58,10 @@ def AmpleSpreadsFromResidueFields : Prop :=
   ∀ (U : BigFppfOver B S hS), IsAffine ((BigFppfOver.toScheme B S hS).obj U) →
     ∀ {X' : AlgebraicSpaces B S hS} (f' : X' ⟶ representedAlgebraicSpace B S hS U),
       IsProper B S hS f'.hom →
-    ∀ (L' : Modules.{u, u} B S hS X'.obj X'.property),
-      Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.obj)
+    ∀ (L' : Modules.{u, u} B S hS X'.1 X'.2),
+      Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.1)
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X'.obj X'.property).O)).property L' →
+          (smallEtaleRingedSite B S hS X'.1 X'.2).O)).property L' →
     ∀ (u : (BigFppfOver.toScheme B S hS).obj U),
       (∀ ⦃X₀ : AlgebraicSpaces B S hS⦄ (p₀ : X₀ ⟶ X')
         (f₀ : X₀ ⟶ representedAlgebraicSpace B S hS
@@ -75,16 +75,6 @@ def AmpleSpreadsFromResidueFields : Prop :=
         IsRelativelyAmpleOver f' L' W
 
 variable {B S hS}
-
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance hasPullbacks_presheaf_relativeAmpleResidueFieldNeighbourhood :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf_relativeAmpleResidueFieldNeighbourhood
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- **Claim (A) of Stacks 0D3D over affine schemes, from its residue-field form.** Let
 `f : X ⟶ Y` be a proper morphism of algebraic spaces and `L` an invertible `𝒪_X`-module.
@@ -101,10 +91,10 @@ along `a` is ampleness of `L_U` over `W`, again by pasting. -/
 theorem ampleNearFieldPointsOfAffines_of_ampleSpreadsFromResidueFields
     (hdesc : RelativeAmpleFpqcDescends B S hS) (hcore : AmpleSpreadsFromResidueFields B S hS)
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hf : IsProper B S hS f.hom)
-    {L : Modules.{u, u} B S hS X.obj X.property}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+    {L : Modules.{u, u} B S hS X.1 X.2}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L) :
+        (smallEtaleRingedSite B S hS X.1 X.2).O)).property L) :
     AmpleNearFieldPointsOfAffines f L := by
   intro U hU a _ r X'' p'' f'' hsq hamp
   -- the base change of `f` to `U`
@@ -118,10 +108,9 @@ theorem ampleNearFieldPointsOfAffines_of_ampleSpreadsFromResidueFields
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (P := fun ⦃F G : AlgebraicSpaces B S hS⦄ (k : F ⟶ G) => IsProper B S hS k.hom)
       hsqU hf
-  have hLU : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS XU.obj)
+  have hLU : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS XU.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS XU.obj XU.property).O)).property ((modulePullback B S hS
-            pU).obj L) :=
+        (smallEtaleRingedSite B S hS XU.1 XU.2).O)).property ((modulePullback B S hS pU).obj L) :=
     Stacks.SheafOfModules.isInvertible_pullbackModules_obj
       (f := smallEtaleRingedToposModulesHom B S hS pU) (L := L) (hL := hL)
   -- the square over `r` for `f_U`
@@ -164,14 +153,14 @@ through `V` if and only if the pullback of `L` to the base change of `f` along `
 theorem exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_ampleSpreadsFromResidueFields
     (hdesc : RelativeAmpleFpqcDescends B S hS) (hcore : AmpleSpreadsFromResidueFields B S hS)
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hf : IsProper B S hS f.hom)
-    {L : Modules.{u, u} B S hS X.obj X.property}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+    {L : Modules.{u, u} B S hS X.1 X.2}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L) :
-    ∃ V : Subfunctor Y.obj, IsOpenSubspace B S hS V ∧
+        (smallEtaleRingedSite B S hS X.1 X.2).O)).property L) :
+    ∃ V : Subfunctor Y.1, IsOpenSubspace B S hS V ∧
       ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (g : Y' ⟶ Y) (p : X' ⟶ X) (f' : X' ⟶ Y'),
         IsPullback p f' f g →
-          ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+          ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
             IsRelativelyAmple B S hS f' ((modulePullback B S hS p).obj L)) :=
   exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_ampleNearFieldPointsOfAffines hdesc hL
     (ampleNearFieldPointsOfAffines_of_ampleSpreadsFromResidueFields hdesc hcore hf hL)

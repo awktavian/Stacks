@@ -123,9 +123,9 @@ theorem small_obj_of_isFppfSheafOver (R : (SchemesOver Y)ᵒᵖ ⥤ Type (u + 1)
         ((CostructuredArrow.map (S := schemeSpaceFunctor B S hS) V.hom).op ⋙ R))
     (T : (SchemesOver Y)ᵒᵖ) : Small.{u} (R.obj T) := by
   let C := BigFppfOver.affineSubordinateCover B S hS T.unop.left
-  have : ∀ i (y : Y.obj.obj (Opposite.op (C.X i))),
+  have : ∀ i (y : Y.1.obj (Opposite.op (C.X i))),
       Small.{u} (R.obj (Opposite.op (pointTestScheme (C.X i) y))) :=
-    fun i y => small_obj_of_isAffine R hloc _ i.down.1.property
+    fun i y => small_obj_of_isAffine R hloc _ i.down.1.2
   let toTotal : R.obj T → (totalPresheaf R).obj (Opposite.op T.unop.left) := fun r =>
     ⟨testPoint T.unop, R.map (pointTestSchemeIso T.unop).hom.op r⟩
   let Φ : R.obj T → ∀ i, (totalPresheaf R).obj (Opposite.op (C.X i)) :=
@@ -147,7 +147,7 @@ theorem small_obj_of_isFppfSheafOver (R : (SchemesOver Y)ᵒᵖ ⥤ Type (u + 1)
         (FunctorToTypes.map_map_eq_self_of_comp_eq_id R
           (pointTestSchemeIso T.unop).op.hom_inv_id r₂))
   have : ∀ i, Small.{u} ((totalPresheaf R).obj (Opposite.op (C.X i))) := fun i =>
-    small_sigma (fun y : Y.obj.obj (Opposite.op (C.X i)) =>
+    small_sigma (fun y : Y.1.obj (Opposite.op (C.X i)) =>
       R.obj (Opposite.op (pointTestScheme (C.X i) y)))
   have : Small.{u} C.I₀ := small_ulift _
   exact small_of_injective hinj
@@ -186,33 +186,26 @@ theorem exists_isPullback_totalProj (R : (SchemesOver Y)ᵒᵖ ⥤ Type u) (V : 
   let c' : spacePointsOver p ≅ restrictTestScheme R V :=
     ((Functor.FullyFaithful.ofFullyFaithful uliftFunctor.{u + 1, u}).whiskeringRight _).preimageIso
       c
-  let e : totalPresheaf (restrictTestScheme R V) ≅ H.obj :=
+  let e : totalPresheaf (restrictTestScheme R V) ≅ H.1 :=
     (totalPresheafIso c').symm ≪≫ totalPresheafSpacePointsOverIso p
   have he : e.hom ≫ p.hom = totalProj (restrictTestScheme R V) := by
-    change totalPresheafMap c'.inv ≫ (totalPresheafSpacePointsOverIso p).hom ≫ p.hom = _
+    show totalPresheafMap c'.inv ≫ (totalPresheafSpacePointsOverIso p).hom ≫ p.hom = _
     rw [totalPresheafSpacePointsOverIso_hom_comp, totalPresheafMap_totalProj]
   have h₀ : IsPullback e.inv p.hom (totalProj (restrictTestScheme R V)) (𝟙 _) :=
     IsPullback.of_horiz_isIso ⟨by rw [← he, Iso.inv_hom_id_assoc, Category.comp_id]⟩
   have h₁ : IsPullback (e.inv ≫ totalPresheafRestrict R V) p.hom (totalProj R) V.hom.hom := by
     simpa only [Category.id_comp] using h₀.paste_horiz (isPullback_totalPresheafRestrict R V)
-  obtain ⟨W, p', q, hW⟩ := hpa ⟨V.left, hV⟩ (𝟙 ((schemeSpaceFunctor B S hS).obj V.left).obj)
+  obtain ⟨W, p', q, hW⟩ := hpa ⟨V.left, hV⟩ (𝟙 ((schemeSpaceFunctor B S hS).obj V.left).1)
   let q' : (BigAffineFppf.inclusion B S hS).obj W ⟶ V.left := q
-  have hW' : IsPullback p' (yoneda.map q') p.hom (𝟙 ((schemeSpaceFunctor B S hS).obj V.left).obj) :=
+  have hW' : IsPullback p' (yoneda.map q') p.hom (𝟙 ((schemeSpaceFunctor B S hS).obj V.left).1) :=
     hW
   refine ⟨W, p' ≫ e.inv ≫ totalPresheafRestrict R V, q', ?_, ?_⟩
   · exact (hW'.paste_horiz h₁).of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) (Iso.refl _)
       (by simp) (by simp) (by simp) (by simp)
-  · exact isLocallyOfFinitePresentation_of_isPullback (isAlgebraicSpace_yoneda B S hS _) H.property
+  · exact isLocallyOfFinitePresentation_of_isPullback (isAlgebraicSpace_yoneda B S hS _) H.2
       (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS _) hW' hpfp.1
 
 /-! ### Step (G) -/
-
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_AffineFinitePresentationGluing
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- **Step (G) of the proof of Stacks 0DLC, part (3)**: being an algebraic space affine and of
 finite presentation over `Y` can be checked on the affine test schemes over `Y`, for an fppf sheaf
@@ -225,13 +218,13 @@ theorem affineFinitePresentationOfAffineTestSchemes :
   let eR := shrinkFunctorULiftIso R
   have hR' : IsFppfSheafOver R' :=
     IsFppfSheafOver.of_uliftFunctor ((Presheaf.isSheaf_of_iso_iff (totalPresheafIso eR)).2 hR)
-  have hsq := fun (V : BigFppfOver B S hS) (g : ((schemeSpaceFunctor B S hS).obj V).obj ⟶ Y.obj)
+  have hsq := fun (V : BigFppfOver B S hS) (g : ((schemeSpaceFunctor B S hS).obj V).1 ⟶ Y.1)
       (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V)) =>
     exists_isPullback_totalProj R' (CostructuredArrow.mk (ObjectProperty.homMk g)) hV
       ((hloc _ hV).of_iso (Functor.isoWhiskerLeft (CostructuredArrow.map
         (S := schemeSpaceFunctor B S hS) _).op eR).symm)
-  obtain ⟨U, a, hs, he⟩ := Y.property.exists_atlas
-  obtain ⟨hGalg, hπpre⟩ := isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas B S hS Y.property hR'
+  obtain ⟨U, a, hs, he⟩ := Y.2.exists_atlas
+  obtain ⟨hGalg, hπpre⟩ := isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas B S hS Y.2 hR'
     (totalProj R') hs he (μ := ((BigFppfOver.toScheme B S hS).obj U).size) U.left.property
     (fun V u hu hV => by
       obtain ⟨W, P, q, hpb, hlfp⟩ := hsq V (yoneda.map u ≫ a) hV
@@ -246,7 +239,7 @@ theorem affineFinitePresentationOfAffineTestSchemes :
         ((BigFppfOver.toScheme B S hS).map q ≫ (BigFppfOver.toScheme B S hS).map u))
   have hπ : IsAffineHom B S hS (totalProj R') := isAffineHom_of_presheaf hπpre
   have hlfp : IsLocallyOfFinitePresentation B S hS (totalProj R') := by
-    refine ((isLocallyOfFinitePresentation_tfae B S hS hGalg Y.property (totalProj R')).out 1 4).2
+    refine ((isLocallyOfFinitePresentation_tfae B S hS hGalg Y.2 (totalProj R')).out 1 4).2
       fun W g hW => ?_
     obtain ⟨W₁, P, q, hpb, hq⟩ := hsq W g hW
     have h₁ : IsPullback (pullback.snd g (totalProj R')) (pullback.fst g (totalProj R'))
@@ -257,12 +250,12 @@ theorem affineFinitePresentationOfAffineTestSchemes :
         ⟨(h₁.isoIsPullback_hom_snd _ _ hpb).trans (Category.comp_id _).symm⟩
     exact isLocallyOfFinitePresentation_of_isPullback
       (isAlgebraicSpace_pullback B S hS g (totalProj R') (isAlgebraicSpace_yoneda B S hS W) hGalg
-        Y.property)
+        Y.2)
       (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS W)
       (isAlgebraicSpace_yoneda B S hS W) h₂ hq
   exact ⟨⟨totalPresheaf R', hGalg⟩, ObjectProperty.homMk (totalProj R'), hπ,
-    ⟨hlfp, isQuasiCompact_of_isAffineHom' B S hS _ hGalg Y.property hπ,
-      isQuasiSeparated_of_isAffineHom B S hS _ hGalg Y.property hπ⟩,
+    ⟨hlfp, isQuasiCompact_of_isAffineHom' B S hS _ hGalg Y.2 hπ,
+      isQuasiSeparated_of_isAffineHom B S hS _ hGalg Y.2 hπ⟩,
     ⟨Functor.isoWhiskerRight (spacePointsOverTotalProjIso R' hGalg) uliftFunctor.{u + 1, u} ≪≫ eR⟩⟩
 
 end AlgebraicGeometry.Space

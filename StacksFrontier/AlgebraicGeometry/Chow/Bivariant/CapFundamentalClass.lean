@@ -87,7 +87,7 @@ theorem fundamentalCycle_eq_zero_of_notMem_fundamentalClassDegrees {n : ℤ}
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x => ?_)
   refine cycleAssociatedToClosedSubscheme_apply_eq_zero C sY (𝟙 Y) n x ?_
   rintro ⟨ξ, hξ, hdim⟩
-  exact hn ⟨ξ.val, ξ.property, by simpa [← hξ] using hdim⟩
+  exact hn ⟨ξ.1, ξ.2, by simpa [← hξ] using hdim⟩
 
 /-- **The fundamental class `[Y] = ∑_n [Y]_n ∈ CH_*(Y)`** of a Noetherian scheme locally of finite
 type over the base. -/
@@ -99,7 +99,7 @@ def totalFundamentalClass [IsNoetherian Y] : DirectSum ℤ fun n => chowGroup C 
 theorem totalFundamentalClass_apply [IsNoetherian Y] (n : ℤ) :
     totalFundamentalClass C sY n = fundamentalChowClass C sY n := by
   classical
-  rw [totalFundamentalClass, DFinsupp.finsetSum_apply]
+  rw [totalFundamentalClass, DFinsupp.finset_sum_apply]
   by_cases hn : n ∈ fundamentalClassDegrees C sY
   · refine (Finset.sum_eq_single_of_mem n
       ((fundamentalClassDegrees_finite C sY).mem_toFinset.2 hn) fun m _ hmn => ?_).trans ?_

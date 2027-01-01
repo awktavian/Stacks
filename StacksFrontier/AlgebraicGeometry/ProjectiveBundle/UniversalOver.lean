@@ -87,8 +87,7 @@ it produces.
 ## Implementation notes
 
 **Why `F'` with `hF : F' ≅ f^*F` rather than `f^*F` itself.** This is the shape
-`StacksFrontier/AlgebraicGeometry/RelativeProjSituation/ProjectiveBundleBaseChange.lean` and
-`TautologicalBaseChange.lean` are stated in — `𝐏(F')`
+`StacksFrontier/AlgebraicGeometry/RelativeProjSituation/ProjectiveBundleBaseChange.lean` and `TautologicalBaseChange.lean` are stated in — `𝐏(F')`
 needs `F'.IsQuasicoherent`, which for a literal `f^*F` would need the stability of
 quasi-coherence under pullback — and it is also the shape a consumer holds: the restriction of a
 module to a subscheme is given as a module in its own right, identified with the pullback. Taking
@@ -196,24 +195,24 @@ def overMorphismEquivSection :
     { h : T ⟶ projectiveBundle X F // h ≫ projectiveBundleToBase X F = f } ≃
       { σ : T ⟶ projectiveBundle T F' // σ ≫ projectiveBundleToBase T F' = 𝟙 T } where
   toFun h :=
-    ⟨(isPullback_projectiveBundleBaseChange f F F' hF).lift h.val (𝟙 T)
-        (by rw [h.property, Category.id_comp]),
+    ⟨(isPullback_projectiveBundleBaseChange f F F' hF).lift h.1 (𝟙 T)
+        (by rw [h.2, Category.id_comp]),
       (isPullback_projectiveBundleBaseChange f F F' hF).lift_snd _ _ _⟩
   invFun σ :=
-    ⟨σ.val ≫ projectiveBundleBaseChange f F F' hF, by
+    ⟨σ.1 ≫ projectiveBundleBaseChange f F F' hF, by
       rw [Category.assoc, projectiveBundleBaseChange_comp_projectiveBundleToBase,
-        ← Category.assoc, σ.property, Category.id_comp]⟩
+        ← Category.assoc, σ.2, Category.id_comp]⟩
   left_inv h := Subtype.ext ((isPullback_projectiveBundleBaseChange f F F' hF).lift_fst _ _ _)
   right_inv σ := Subtype.ext ((isPullback_projectiveBundleBaseChange f F F' hF).hom_ext
     ((isPullback_projectiveBundleBaseChange f F F' hF).lift_fst _ _ _)
-    (((isPullback_projectiveBundleBaseChange f F F' hF).lift_snd _ _ _).trans σ.property.symm))
+    (((isPullback_projectiveBundleBaseChange f F F' hF).lift_snd _ _ _).trans σ.2.symm))
 
 /-- The morphism over `f` corresponding to a section `σ` of `𝐏(F') ⟶ T` is the composite of `σ`
 with the base-change comparison `𝐏(F') ⟶ 𝐏(F)`. -/
 @[simp] theorem overMorphismEquivSection_symm_apply_coe
     (σ : { σ : T ⟶ projectiveBundle T F' // σ ≫ projectiveBundleToBase T F' = 𝟙 T }) :
-    ((overMorphismEquivSection F' hF).symm σ).val =
-      σ.val ≫ projectiveBundleBaseChange f F F' hF :=
+    ((overMorphismEquivSection F' hF).symm σ).1 =
+      σ.1 ≫ projectiveBundleBaseChange f F F' hF :=
   rfl
 
 namespace TautologicalDatum
@@ -253,7 +252,6 @@ def overQuotient (D : TautologicalDatum X F) (h : T ⟶ projectiveBundle X F)
   q := hF.hom ≫ D.overQuotientMap h hh
   epi := inferInstance
 
-omit [SheafOfModules.IsQuasicoherent F'] in
 /-- The quotient map of `TautologicalDatum.overQuotient` is the identification `F' ≅ f^*F`
 followed by `TautologicalDatum.overQuotientMap`. -/
 @[simp] theorem overQuotient_q (D : TautologicalDatum X F) (h : T ⟶ projectiveBundle X F)
@@ -308,8 +306,8 @@ def classifyingMorphismOver (D : TautologicalDatum X F) [D.IsUniversalOver]
 bundle is `f`. -/
 @[simp] theorem classifyingMorphismOver_comp (D : TautologicalDatum X F) [D.IsUniversalOver]
     (Q : InvertibleQuotient T F') :
-    (D.classifyingMorphismOver F' hF Q).val ≫ projectiveBundleToBase X F = f :=
-  (D.classifyingMorphismOver F' hF Q).property
+    (D.classifyingMorphismOver F' hF Q).1 ≫ projectiveBundleToBase X F = f :=
+  (D.classifyingMorphismOver F' hF Q).2
 
 /-- **The classifying morphism induces the class it was built from.** -/
 theorem overMorphismEquivInvertibleQuotients_classifyingMorphismOver
@@ -325,8 +323,8 @@ the tautological quotient and is not merely some bijection. -/
 theorem classifies_classifyingMorphismOver (D : TautologicalDatum X F) [D.IsUniversalOver]
     (Q : InvertibleQuotient T F') :
     (D.baseChange f F F' hF).Classifies
-      (overMorphismEquivSection F' hF (D.classifyingMorphismOver F' hF Q)).val
-      (overMorphismEquivSection F' hF (D.classifyingMorphismOver F' hF Q)).property Q :=
+      (overMorphismEquivSection F' hF (D.classifyingMorphismOver F' hF Q)).1
+      (overMorphismEquivSection F' hF (D.classifyingMorphismOver F' hF Q)).2 Q :=
   ((D.baseChange f F F' hF).sectionsEquivInvertibleQuotients_eq_iff _ _ Q).1
     (D.overMorphismEquivInvertibleQuotients_classifyingMorphismOver F' hF Q)
 
@@ -345,8 +343,8 @@ theorem eq_of_overMorphismEquivInvertibleQuotients_eq (D : TautologicalDatum X F
 `T` with the classifying morphism of the quotient. -/
 def fibreSection (D : TautologicalDatum X F) [D.IsUniversalOver]
     (Q : InvertibleQuotient T F') : T ⟶ Limits.pullback f (projectiveBundleToBase X F) :=
-  Limits.pullback.lift (𝟙 T) (D.classifyingMorphismOver F' hF Q).val
-    ((Category.id_comp f).trans (D.classifyingMorphismOver F' hF Q).property.symm)
+  Limits.pullback.lift (𝟙 T) (D.classifyingMorphismOver F' hF Q).1
+    ((Category.id_comp f).trans (D.classifyingMorphismOver F' hF Q).2.symm)
 
 /-- The section `TautologicalDatum.fibreSection` composed with the first projection of the fibre
 product is the identity of `T`. -/
@@ -360,7 +358,7 @@ product is the classifying morphism of the quotient. -/
 @[reassoc (attr := simp)] theorem fibreSection_comp_snd (D : TautologicalDatum X F)
     [D.IsUniversalOver] (Q : InvertibleQuotient T F') :
     D.fibreSection F' hF Q ≫ Limits.pullback.snd f (projectiveBundleToBase X F) =
-      (D.classifyingMorphismOver F' hF Q).val :=
+      (D.classifyingMorphismOver F' hF Q).1 :=
   Limits.pullback.lift_snd _ _ _
 
 /-- **The section of `π^{-1}(T) ⟶ T` is a closed immersion**, which is Tag 0B3V's second
@@ -393,7 +391,7 @@ as the inhabitant of `TautologicalDatum.IsUniversal` in
 that nothing above is vacuous. -/
 instance isUniversalOver_of_isEmpty [IsEmpty X] (D : TautologicalDatum X F) :
     D.IsUniversalOver where
-  isUniversal_baseChange f _ _ _ :=
+  isUniversal_baseChange f F' _ hF :=
     have : IsEmpty _ := ⟨fun t => isEmptyElim (α := X) (f.base t)⟩
     TautologicalDatum.isUniversal_of_isEmpty _
 

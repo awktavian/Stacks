@@ -110,9 +110,9 @@ theorem isCompact_inter_of_isRetrocompact (U W : S.Opens) (hU : IsRetrocompact (
     (hW : IsCompact (W : Set S)) :
     IsCompact ((W.ι ⁻¹ᵁ U : Set (W : Scheme.{u}))) := by
   rw [W.ι.isOpenEmbedding.isEmbedding.isCompact_iff]
-  change IsCompact (W.ι '' (W.ι ⁻¹' (U : Set S)))
+  show IsCompact (W.ι '' (W.ι ⁻¹' (U : Set S)))
   rw [Set.image_preimage_eq_inter_range, W.range_ι]
-  exact hU hW W.is_open'
+  exact hU hW W.2
 
 variable (S) in
 /-- **The `CompactSpace` family for the system `W ∩ U`.**  Every object of the system is the
@@ -124,9 +124,9 @@ system, and the only place the retrocompactness of `U` is used. -/
 theorem compactSpace_opensSpecStalkDiagram_obj_of_isRetrocompact {s : S} (U : S.Opens)
     (hU : IsRetrocompact (U : Set S)) (W₀ : AffineOpenNhds S s) (j : Over W₀) :
     CompactSpace ((opensDiagram (affineOpenNhdsDiagram S s) W₀
-      (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U)).obj j) :=
+      (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U)).obj j) :=
   compactSpace_opensDiagram_obj_of_isCompact _ _ _
-    (isCompact_inter_of_isRetrocompact U W₀.obj.val hU W₀.property.isCompact) j
+    (isCompact_inter_of_isRetrocompact U W₀.obj.1 hU W₀.property.isCompact) j
 
 variable (S) in
 /-- **The `QuasiSeparatedSpace` family for the system `W ∩ U`.**  Every object of the system is an
@@ -134,7 +134,7 @@ open subscheme of an affine scheme, so no hypothesis on `U` is needed here. -/
 theorem quasiSeparatedSpace_opensSpecStalkDiagram_obj {s : S} (U : S.Opens)
     (W₀ : AffineOpenNhds S s) (j : Over W₀) :
     QuasiSeparatedSpace ((opensDiagram (affineOpenNhdsDiagram S s) W₀
-      (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U)).obj j) :=
+      (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U)).obj j) :=
   quasiSeparatedSpace_opensDiagram_obj _ _ _ j
 
 variable (S) in
@@ -145,7 +145,7 @@ preimage of `U` along the canonical morphism `Spec 𝒪_{S, s} ⟶ S`.
 apex is, so that a consumer stating its conclusion about `V` need not unfold the cone. -/
 theorem opensCone_specStalkCone_pt {s : S} (W₀ : AffineOpenNhds S s) (U : S.Opens) :
     (opensCone (affineOpenNhdsDiagram S s) (specStalkCone S s) W₀
-        (Scheme.Opens.ι (X := S) W₀.obj.val ⁻¹ᵁ U)).pt =
+        (Scheme.Opens.ι (X := S) W₀.obj.1 ⁻¹ᵁ U)).pt =
       (S.fromSpecStalk s ⁻¹ᵁ U).toScheme :=
   congrArg Scheme.Opens.toScheme (specStalkCone_π_preimage S s W₀ U)
 

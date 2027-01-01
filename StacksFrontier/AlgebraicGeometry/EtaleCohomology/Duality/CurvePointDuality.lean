@@ -66,9 +66,8 @@ theorem isAffine_of_opens_ne_top_of_isProper_curve {k : Type u} [Field k] {Y : S
   refine
     Stacks.AffineNoProperComponent.isAffine_of_topologicalKrullDim_le_one_of_forall_not_isProper
       k (U.ι ≫ f) hdim fun Z _ hP ↦ ?_
-  have hZ : Z.val = Set.univ :=
-    Set.eq_univ_of_univ_subset (Z.property.2 (IrreducibleSpace.isIrreducible_univ U)
-        (Set.subset_univ _))
+  have hZ : Z.1 = Set.univ :=
+    Set.eq_univ_of_univ_subset (Z.2.2 (IrreducibleSpace.isIrreducible_univ U) (Set.subset_univ _))
   have : Surjective (Stacks.AffineNoProperComponent.componentIdealSheafData Z).subschemeι := by
     rw [surjective_iff, ← Set.range_eq_univ,
       Stacks.AffineNoProperComponent.range_subschemeι_componentIdealSheafData, hZ]
@@ -80,7 +79,7 @@ theorem isAffine_of_opens_ne_top_of_isProper_curve {k : Type u} [Field k] {Y : S
     have h := U.ι.isClosedMap.isClosed_range
     rwa [Scheme.Opens.range_ι] at h
   obtain ⟨x⟩ := ‹Nonempty U›
-  have : (U : Set Y) = Set.univ := (IsClopen.eq_univ ⟨hcl, U.isOpen⟩ ⟨x.val, x.property⟩)
+  have : (U : Set Y) = Set.univ := (IsClopen.eq_univ ⟨hcl, U.isOpen⟩ ⟨x.1, x.2⟩)
   exact hU (SetLike.coe_injective (by simpa using this))
 
 end AlgebraicGeometry
@@ -117,7 +116,7 @@ theorem subsingleton_ext_unitSheaf_of_isAffine_of_curve {k : Type u} [Field k] [
       isTorsion := by
         intro U x
         refine ⟨⊤, T.smallEtaleTopology.top_mem U, fun V h _ => ⟨ℓ, hp.pos, ?_⟩⟩
-        change ℓ • (K.obj.map h.op x : K.obj.obj (Opposite.op V)) = 0
+        show ℓ • (K.obj.map h.op x : K.obj.obj (Opposite.op V)) = 0
         rw [← Nat.cast_smul_eq_nsmul (ZMod ℓ), ZMod.natCast_self, zero_smul] }
   have h : Subsingleton (Sheaf.H.{u + 1} ((etaleModuleUnderlyingAbelian T (ZMod ℓ)).obj K) q) :=
     S.isAffineVanishingAboveDegreeOne ‹IsAffine T› q hq
@@ -342,7 +341,7 @@ private theorem exists_trace_comp_ne_zero_point (hℓ : IsUnit (ℓ : k))
   have hxw : (Ext.mk₀ (eY.inv ≫ S.g ≫ e₃'.hom)).comp ((Ext.mk₀ e₃'.inv).comp x₃ (zero_add 2))
       (zero_add 2) = z := by
     rw [← hx₂, ← hx₃]
-    change (Ext.mk₀ (eY.inv ≫ S.g ≫ e₃'.hom)).comp ((Ext.mk₀ e₃'.inv).comp x₃ (zero_add 2))
+    show (Ext.mk₀ (eY.inv ≫ S.g ≫ e₃'.hom)).comp ((Ext.mk₀ e₃'.inv).comp x₃ (zero_add 2))
       (zero_add 2) = (Ext.mk₀ eY.inv).comp ((Ext.mk₀ S.g).comp x₃ (zero_add 2)) (zero_add 2)
     rw [Ext.mk₀_comp_mk₀_assoc, Ext.mk₀_comp_mk₀_assoc, Category.assoc, Category.assoc,
       Iso.hom_inv_id, Category.comp_id]

@@ -349,16 +349,12 @@ theorem isIso_derivedComponentPushforwardModulesUnit_app_componentPullback
     (inferInstance : PreservesFiniteLimits
       (SheafOfModules.toSheaf.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
         (J := (C.situation.componentRingedTopos O n).J)) (C.situation.componentRingedTopos O n).O)))
-    (Stacks.SheafOfModules.instPreservesFiniteColimitsToSheaf
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (J := (C.situation.componentRingedTopos O n).J))
-        (C.situation.componentRingedTopos O n).O))
+    (Stacks.SheafOfModules.instPreservesFiniteColimitsToSheaf _)
     (inferInstance : PreservesFiniteLimits
       (SheafOfModules.toSheaf.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
         (J := (C'.situation.componentRingedTopos O' n).J))
         (C'.situation.componentRingedTopos O' n).O)))
-    (Stacks.SheafOfModules.instPreservesFiniteColimitsToSheaf
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (J := (C'.situation.componentRingedTopos O' n).J))
-        (C'.situation.componentRingedTopos O' n).O))
+    (Stacks.SheafOfModules.instPreservesFiniteColimitsToSheaf _)
     (inferInstance : (SheafOfModules.toSheaf.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
         (J := (C'.situation.componentRingedTopos O' n).J))
       (C'.situation.componentRingedTopos O' n).O)).ReflectsIsomorphisms)

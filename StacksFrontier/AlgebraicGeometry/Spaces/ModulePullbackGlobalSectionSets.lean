@@ -42,7 +42,7 @@ open Stacks.SheafOfModules.ChangeOfRings Stacks.Sheaves.FinitePresentation
 
 universe v u w v' u' w'
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -65,7 +65,6 @@ theorem ringOneHom_comp_map_unitToRestrictScalarsUnit :
       ringOneHom (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
   hom_ext_sections fun U _ ↦ unitToRestrictScalarsUnit_val_app_one f.fSharpInverseImage U
 
-omit [HasWeakSheafify Y.J AddCommGrpCat] [Y.J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- **The pullback of a global section, on underlying sheaves of sets** (Stacks 03CZ, 03LU): for
 `t : O_D ⟶ N`, the unit section followed by `f^*t : O_C ≅ f^*O_D ⟶ f^*N` is the image along
 `f⁻¹` of the global section `⊤ ⟶ O_D ⟶ N`, followed by the unit `c : f⁻¹N ⟶ f^*N` of extension
@@ -94,7 +93,6 @@ theorem ringOneHom_comp_map_pullbackModulesObjUnitIso_hom_comp_map
   exact (congrArg (fun x ↦ (((pullbackModulesObjUnitIso f).hom ≫ f.pullbackModules.map t).val.app
     U) x) (unitToRestrictScalarsUnit_val_app_one f.fSharpInverseImage U)).symm
 
-omit [HasWeakSheafify Y.J AddCommGrpCat] [Y.J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- **The pullback of an endomorphism of the structure sheaf, on underlying sheaves of sets**:
 for `r : O_D ⟶ O_D`, the unit section followed by `O_C ≅ f^*O_D ⟶ f^*O_D ≅ O_C` is the image along
 `f⁻¹` of the global section `⊤ ⟶ O_D ⟶ O_D`, followed by `f♯ : f⁻¹O_D ⟶ O_C`. -/
@@ -141,30 +139,13 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
 
-/-- Discrete limits of presheaves of sets on the small étale site (instance search times out
-without this shortcut). -/
-local instance (priority := high) hasLimitsOfShape_discrete_ModulePullbackGlobalSectionSets
-    (Z : AlgebraicSpaces B S hS) (J : Type u) :
-    HasLimitsOfShape (Discrete J) ((smallEtaleRingedTopos B S hS Z).Cᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-/-- The terminal sheaf of sets on the small étale site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasTerminal_topos_ModulePullbackGlobalSectionSets
-    (Z : AlgebraicSpaces B S hS) : HasTerminal (smallEtaleRingedTopos B S hS Z).Topos :=
-  haveI : HasLimitsOfShape (Discrete PEmpty.{1})
-      ((SmallEtale B S hS Z.obj)ᵒᵖ ⥤ Type u) :=
-    functorCategoryHasLimitsOfShape
-  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape
-    (sheafToPresheaf (SmallEtale.topology B S hS Z.obj) (Type u))
-
 /-- **The pullback of a global section of an `𝒪_Y`-module, on underlying sheaves of sets**: for
 `f : X ⟶ Y` and `t : 𝒪_Y ⟶ N`, the unit section followed by `f^*t`
 (`AlgebraicGeometry.Space.modulePullbackGlobalSection`) is the image along `f⁻¹` of the global
 section `⊤ ⟶ 𝒪_Y ⟶ N`, followed by the unit `c : f⁻¹N ⟶ f^*N` of extension of scalars along
 `f♯`. -/
 theorem ringOneHom_comp_map_modulePullbackGlobalSection (f : X ⟶ Y)
-    {N : Modules.{u, u} B S hS Y.obj Y.property}
+    {N : Modules.{u, u} B S hS Y.1 Y.2}
     (t : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ N) :
     ringOneHom (structureRingSheaf B S hS X) ≫
         (moduleSheafFunctor (structureRingSheaf B S hS X)).map
@@ -197,7 +178,7 @@ theorem ringOneHom_comp_map_modulePullbackGlobalSection_comp_structureModulePull
       (smallEtaleRingedToposModulesHom B S hS g).toToposHom.inverseImage.globalSectionMap
           (ringOneHom (structureRingSheaf B S hS Y) ≫
             (moduleSheafFunctor (structureRingSheaf B S hS Y)).map r) ≫
-        (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
           (smallEtaleRingedToposModulesHom B S hS g).fSharpInverseImage := by
   rw [structureModulePullbackMap_eq_modulePullbackUnitIso_hom]
   exact ringOneHom_comp_map_pullbackModulesObjUnitIso_hom_comp_map_comp_inv

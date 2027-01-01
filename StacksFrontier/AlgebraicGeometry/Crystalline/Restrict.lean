@@ -114,7 +114,7 @@ theorem restrictRingHom'_eq : V.restrictRingHom' = V.restrictRingHom := by
   refine Sheaf.hom_ext (NatTrans.ext (funext fun U ↦ ?_))
   have h : (V.ι.appIso U.unop).inv = 𝟙 Γ(V.toScheme, U.unop) := by
     rw [Scheme.Opens.ι_appIso]; rfl
-  change (forget₂ CommRingCat RingCat).map ((V.ι.appIso U.unop).inv) = _
+  show (forget₂ CommRingCat RingCat).map ((V.ι.appIso U.unop).inv) = _
   exact (congrArg (fun g ↦ (forget₂ CommRingCat RingCat).map g) h).trans
     ((forget₂ CommRingCat RingCat).map_id _)
 
@@ -253,8 +253,8 @@ def restrict : SchemeThickening.{u} where
   immersion := D.immersion ∣_ V
   isThickening := Stacks.Thickenings.IsThickening.morphismRestrict D.isThickening V
   ideal_eq_ker W := by
-    have hW : IsAffineOpen (X := V.toScheme) W.val := W.property
-    exact (D.ideal_eq_ker ⟨V.ι ''ᵁ W.val, hW.image_of_isOpenImmersion V.ι⟩).trans
+    have hW : IsAffineOpen (X := V.toScheme) W.1 := W.2
+    exact (D.ideal_eq_ker ⟨V.ι ''ᵁ W.1, hW.image_of_isOpenImmersion V.ι⟩).trans
       (Scheme.ker_morphismRestrict_ideal D.immersion V W).symm
 
 /-- The thickened scheme of `D.restrict V` is the preimage of `V` under the immersion of `D`. -/

@@ -32,9 +32,6 @@ sheaf `Λ̲`, i.e. that the constant sheaf of rings `Λ̲` on `Spec(k)_étale` h
   `Λ ⟶ Γ(Spec(k)_étale, Λ̲)` is bijective.
 -/
 
-attribute [local instance] Stacks.ConstantRingModules.isLocallyInjective_constantRingedSiteRingMap
-attribute [local instance] Stacks.ConstantRingModules.isLocallySurjective_constantRingedSiteRingMap
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -78,7 +75,7 @@ theorem id_mem_of_mem_etaleSmallModelTopology_point
       inferInstanceAs (IsIso (𝟙 (Spec (.of k))))
     isTerminalOfIsIsoHom _
   have : (AsSmall.up.map (s ≫ h) : etalePointFinal.{u, r} k ⟶ Z) ≫ g = 𝟙 _ :=
-    ULift.ext (hT.hom_ext _ _)
+    ULift.ext _ _ (hT.hom_ext _ _)
   rw [← this]
   exact S.downward_closed hg _
 
@@ -121,11 +118,12 @@ def etalePointModuleEquivalence :
     (etaleModulesEquivalence.{u, r} Λ (Spec (.of k)))
 
 /-- The functor `Mod_Λ ⥤ Mod(Spec(k)_étale, Λ̲)` of `etalePointModuleEquivalence` is additive. -/
-theorem additive_etalePointModuleEquivalence :
-    (etalePointModuleEquivalence.{u, r} Λ k).functor.Additive :=
+instance : (etalePointModuleEquivalence.{u, r} Λ k).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
 
-attribute [local instance] Stacks.EtaleCohomology.additive_etalePointModuleEquivalence
+/-- The functor `Mod(Spec(k)_étale, Λ̲) ⥤ Mod_Λ` of `etalePointModuleEquivalence` is additive. -/
+instance : (etalePointModuleEquivalence.{u, r} Λ k).inverse.Additive :=
+  Functor.additive_of_preserves_binary_products _
 
 /-- The object `𝟙 : Spec k ⟶ Spec k` of the small étale site of `Spec k` is terminal. -/
 def etalePointFinalIsTerminal :
@@ -147,13 +145,12 @@ def etalePointUnitSectionsOne : etalePointUnitSections.{u, r} Λ k :=
   (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
     (etaleRingedSite.{u, r} Λ (Spec (.of k))).O).obj.obj (op (etalePointFinal.{u, r} k)))
 
-omit [IsSepClosed k] in
 /-- For `a : Λ`, the section `a • 1` of `Λ̲` over the final object is the image of `a` under the
 sheafification map `Λ ⟶ Λ̲(Spec k)`. -/
 theorem smul_etalePointUnitSectionsOne (a : Λ) :
     (a • etalePointUnitSectionsOne.{u, r} Λ k : etalePointUnitSections.{u, r} Λ k) =
       (etalePointRingMap.{u, r} Λ k).app (op (etalePointFinal.{u, r} k)) (ULift.up a) := by
-  change (etalePointRingMap.{u, r} Λ k).app (op (etalePointFinal.{u, r} k)) (ULift.up a) * 1 = _
+  show (etalePointRingMap.{u, r} Λ k).app (op (etalePointFinal.{u, r} k)) (ULift.up a) * 1 = _
   rw [mul_one]
 
 /-- **`Λ̲(Spec k) = Λ`**, as `Λ`-modules: `a ↦ a • 1`. -/
@@ -204,11 +201,13 @@ abbrev etalePointDerived :
       DerivedCategory (EtaleRingedModules.{u, r} Λ (Spec (.of k))) :=
   (etalePointModuleEquivalence.{u, r} Λ k).functor.mapDerivedCategory
 
-/-- The functor `etalePointDerived` is an equivalence of categories. -/
-theorem isEquivalence_etalePointDerived : (etalePointDerived.{u, r} Λ k).IsEquivalence :=
-  inferInstanceAs (etalePointDerivedEquivalence.{u, r} Λ k).functor.IsEquivalence
+/-- The functor `etalePointDerived` is essentially surjective. -/
+instance : (etalePointDerived.{u, r} Λ k).EssSurj :=
+  inferInstanceAs (etalePointDerivedEquivalence.{u, r} Λ k).functor.EssSurj
 
-attribute [local instance] Stacks.EtaleCohomology.isEquivalence_etalePointDerived
+/-- The functor `etalePointDerived` is an equivalence of categories. -/
+instance : (etalePointDerived.{u, r} Λ k).IsEquivalence :=
+  inferInstanceAs (etalePointDerivedEquivalence.{u, r} Λ k).functor.IsEquivalence
 
 /-- **The derived equivalence carries `Λ[0]` to the unit object `Λ̲[0]`** of
 `D(Spec(k)_étale, Λ̲)`. -/

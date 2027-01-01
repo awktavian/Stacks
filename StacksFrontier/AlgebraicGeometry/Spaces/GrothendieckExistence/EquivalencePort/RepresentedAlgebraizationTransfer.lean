@@ -33,6 +33,9 @@ universe u
 
 open _root_.CategoryTheory.C1573
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace Stacks.Algebraization
 
@@ -63,7 +66,7 @@ structure morphism of the representing object. -/
 theorem C1573.toScheme_map_preimage_baseObject (U : BigFppfOver B (Spec (.of A)) hA)
     (f : yoneda.obj U ⟶ yoneda.obj (baseObject A B hA)) :
     (BigFppfOver.toScheme B (Spec (.of A)) hA).map (yoneda.preimage f) = B.inclusion.map U.hom := by
-  change B.inclusion.map (yoneda.preimage f).left = _
+  show B.inclusion.map (yoneda.preimage f).left = _
   rw [← Over.w (yoneda.preimage f)]
   simp
 
@@ -86,15 +89,15 @@ theorem C1573.exists_adicQuotientSystem_iso_of_scheme_algebraization [IsNoetheri
     (G : CoherentAdicSystems B (Spec (.of A)) hA (yoneda.obj U)
       (isAlgebraicSpace_yoneda B (Spec (.of A)) hA U)
       (baseIdealSubmodule (yoneda.obj U) (isAlgebraicSpace_yoneda B (Spec (.of A)) hA U) I))
-    (hG0 : HasProperSupport B (Spec (.of A)) hA (schemeSpace U).property
-      (schemeSpace (baseObject A B hA)).property f.hom hf
+    (hG0 : HasProperSupport B (Spec (.of A)) hA (schemeSpace U).2
+      (schemeSpace (baseObject A B hA)).2 f.hom hf
       ((SheafOfModules.toSheaf _).obj (G.obj.obj (op 0)))) :
     ∃ F : Modules.{u, u} B (Spec (.of A)) hA (yoneda.obj U)
         (isAlgebraicSpace_yoneda B (Spec (.of A)) hA U),
       IsCoherent B (Spec (.of A)) hA (yoneda.obj U) (isAlgebraicSpace_yoneda B (Spec (.of A)) hA U)
           F ∧
-        HasProperSupport B (Spec (.of A)) hA (schemeSpace U).property
-          (schemeSpace (baseObject A B hA)).property f.hom hf ((SheafOfModules.toSheaf _).obj F) ∧
+        HasProperSupport B (Spec (.of A)) hA (schemeSpace U).2
+          (schemeSpace (baseObject A B hA)).2 f.hom hf ((SheafOfModules.toSheaf _).obj F) ∧
         Nonempty (G.obj ≅ adicQuotientSystem B (Spec (.of A)) hA (yoneda.obj U)
           (isAlgebraicSpace_yoneda B (Spec (.of A)) hA U)
           (baseIdealSubmodule (yoneda.obj U) (isAlgebraicSpace_yoneda B (Spec (.of A)) hA U) I)
@@ -169,16 +172,13 @@ theorem C1573.exists_adicQuotientSystem_iso_of_scheme_algebraization [IsNoetheri
       (fun n => ((isCoherentAdicSystem_adicQuotientSystem B (Spec (.of A)) hA _ _ _ hIqc F
         hF).1 n.unop).toIsQuasicoherentOnSite)
     let Gq := P.lift G.obj (fun n => (G.property.1 n.unop).toIsQuasicoherentOnSite)
-    let Z := chartZariskiModule B (Spec (.of A)) hA
-      ⟨yoneda.obj U, isAlgebraicSpace_yoneda B (Spec (.of A)) hA U⟩
-      (idEtaleChart B (Spec (.of A)) hA U)
-    let eq' : Aq ⋙ (P.ι ⋙ Z) ≅ Gq ⋙ (P.ι ⋙ Z) :=
-      (Functor.associator Aq P.ι Z).symm ≪≫
-        Functor.isoWhiskerRight (P.liftCompιIso _ _) Z ≪≫ eSys ≪≫
-        (Functor.isoWhiskerRight (P.liftCompιIso _ _) Z).symm ≪≫ Functor.associator Gq P.ι Z
-    exact ⟨(P.liftCompιIso _ _).symm ≪≫
-      Functor.isoWhiskerRight ((hFF.whiskeringRight ℕᵒᵖ).preimageIso eq').symm P.ι ≪≫
-      P.liftCompιIso _ _⟩
+    let eq' : Aq ⋙ (P.ι ⋙ chartZariskiModule B (Spec (.of A)) hA
+        ⟨yoneda.obj U, isAlgebraicSpace_yoneda B (Spec (.of A)) hA U⟩
+        (idEtaleChart B (Spec (.of A)) hA U)) ≅
+      Gq ⋙ (P.ι ⋙ chartZariskiModule B (Spec (.of A)) hA
+        ⟨yoneda.obj U, isAlgebraicSpace_yoneda B (Spec (.of A)) hA U⟩
+        (idEtaleChart B (Spec (.of A)) hA U)) := eSys
+    exact ⟨(Functor.isoWhiskerRight ((hFF.whiskeringRight ℕᵒᵖ).preimageIso eq') P.ι).symm⟩
 
 end AlgebraicGeometry.Space
 

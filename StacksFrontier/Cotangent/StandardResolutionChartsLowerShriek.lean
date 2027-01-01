@@ -24,8 +24,8 @@ Stacks 08VB:
 The charts, their functoriality in `U` and the complex of presheaves are in
 `StacksFrontier/Cotangent/StandardResolutionCharts.lean`; the identification of the fibres and the
 point-resolution property, which is Stacks 08PT transported along that identification, are in
-`StacksFrontier/Cotangent/SheavesOfRings/PolynomialChartFibreStandardResolution.lean`; the
-computation of `Lπ_!` is the one of
+`StacksFrontier/Cotangent/SheavesOfRings/PolynomialChartFibreStandardResolution.lean`; the computation
+of `Lπ_!` is the one of
 `StacksFrontier/CategoryTheory/Sites/Cohomology/FibredCategory/PointResolution/`, which holds for an
 arbitrary fibred category over a site with fibre products and a fibrewise point resolution.
 
@@ -49,12 +49,6 @@ the fibres of `C_{X/Λ}` have objects in `Type (u + 1)` and morphisms in `Type u
 * [Stacks Project, Tag 08QI](https://stacks.math.columbia.edu/tag/08QI)
 -/
 
-open Stacks.Sites.FibredCategory.FibredCategorySituation in
-attribute [local instance] hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicTopology
@@ -69,12 +63,9 @@ variable (Λ : Type u) [CommRing Λ] (X : Scheme.{u})
   (structureMap : X ⟶ Spec (CommRingCat.of Λ))
 
 /-- The Zariski site of `X` has fibre products. -/
-theorem hasPullbacks_fibredCategorySituation_base :
+instance hasPullbacks_fibredCategorySituation_base :
     HasPullbacks (fibredCategorySituation Λ X structureMap).base.C :=
   inferInstanceAs (HasPullbacks X.Opens)
-
-attribute [local instance]
-  AlgebraicGeometry.PolynomialChart.hasPullbacks_fibredCategorySituation_base
 
 attribute [local instance] HasDerivedCategory.standard
 

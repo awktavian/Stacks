@@ -81,13 +81,13 @@ theorem isIso_homology_zero_pushforwardSingleToDerived {X Y : Scheme.{u}} (g : X
     (structureSheafRing (ringedSpace X))) 0).obj N
   have hu := boundedDerivedPushforwardIso_hom_app (hom g) K
   have h₀ : IsIso ((DerivedCategory.Plus.homologyFunctor _ 0).map
-      ((RingedSpaceModuleAdjunction.modulePushforward (hom g)).rightDerivedFunctorPlusUnith.app
+      ((RingedSpaceModuleAdjunction.modulePushforward (hom g)).rightDerivedFunctorPlusUnit.app
         K)) :=
     (Functor.isZero_and_preservesFiniteLimits_and_isIso_iff_preservesFiniteLimits
       (A := SheafOfModules.{u} (structureSheafRing (ringedSpace X)))
       (B := SheafOfModules.{u} (structureSheafRing (ringedSpace Y)))
       (RingedSpaceModuleAdjunction.modulePushforward (hom g)) _
-      (RingedSpaceModuleAdjunction.modulePushforward (hom g)).rightDerivedFunctorPlusUnith).2.2.mpr
+      (RingedSpaceModuleAdjunction.modulePushforward (hom g)).rightDerivedFunctorPlusUnit).2.2.mpr
       inferInstance N
   have h₁ : IsIso ((DerivedCategory.homologyFunctor Y.Modules 0).map
       ((schemeDerivedPushforwardUnit g).app
@@ -215,9 +215,8 @@ theorem subsingleton_hom_cone_blowUpForms_of_homology [IsClosedImmersion i] [Smo
   -- local freeness of `Ω^a_{X/S}`
   have hΩ : Ω.IsLocallyFree := by
     have := AlgebraicGeometry.ProperSmoothDeRham.isFiniteLocallyFree_relativeDifferentialForms f a
-    obtain ⟨q, hq⟩ := this.exists_isFiniteLocallyFreeData
-    have := hq.1
-    exact (Stacks.Modules.isLocallyFree_iff_localGenerators Ω).mpr q.isLocallyFree
+    exact (Stacks.Modules.isLocallyFree_iff_localGenerators Ω).mpr
+      (this.exists_isFiniteLocallyFreeData.elim fun q hq => ⟨q, hq.1⟩)
   let P : X.Opens → Prop := fun V => IsAffineOpen V ∧
     (∃ ι : Type u, Nonempty (Ω.restrict V.ι ≅ SheafOfModules.free.{u} ι)) ∧
     ((∃ c : BlowupEtaleChart f i, V ≤ c.U) ∨ i ⁻¹ᵁ V = ⊥)

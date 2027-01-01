@@ -36,6 +36,9 @@ the monoidal functor `y^*`, it identifies `y^*M ⊗_R y^*(g_{QCoh,*}𝒪_𝒰)` 
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u w
 
 namespace AlgebraicGeometry.Stack.AlgebraicStacks
@@ -78,7 +81,7 @@ theorem pointPullbackProjectionAddEquiv_smul (M : quasicoherentModules B S hS �
     pointPullbackProjectionAddEquiv hg e ht M (r • z) =
       terminalArrowRingHom B S hS g t (pointRingHom B S hS 𝒳 y e r) •
         pointPullbackProjectionAddEquiv hg e ht M z := by
-  change pointPullbackQuasicoherentDirectImageAddEquiv B S hS g hg e ht
+  show pointPullbackQuasicoherentDirectImageAddEquiv B S hS g hg e ht
       ((quasicoherentPullback B S hS g).obj M)
       (((pointPullback B S hS 𝒳 y e).map ((projectionFormulaIso hg).hom.app M)).hom (r • z)) = _
   rw [LinearMap.map_smul]

@@ -37,9 +37,6 @@ categories.
 * [Stacks Project, Tag 08DH](https://stacks.math.columbia.edu/tag/08DH)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite CategoryTheory.Pretriangulated.Opposite
@@ -59,8 +56,7 @@ def smallEtaleDerivedSheafHomFlipObjIso
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleDerivedSheafHom B S hS X).flip.obj M ≅
       (smallEtaleModelModulesEquivalence B S hS X).functor.mapDerivedCategory.op ⋙
-        (RingedSite.derivedSheafHomBifunctor
-            (smallEtaleModelRingedSite B S hS X.obj X.property)).flip.obj
+        (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).flip.obj
           ((smallEtaleModelModulesEquivalence B S hS X).functor.mapDerivedCategory.obj M) ⋙
         (smallEtaleModelModulesEquivalence B S hS X).inverse.mapDerivedCategory :=
   Iso.refl _

@@ -96,9 +96,9 @@ this development for an algebraic stack, and none of them can be plugged in, for
 module documentation of
 `StacksFrontier/CategoryTheory/Sites/Cohomology/Modules/CoheratorLeraySpectralSequence.lean` sets
 out for the absolute case, which apply here unchanged: [Stacks, Tag 0734] is formalized at
-`RingedSite.{u, u, u}` — a site whose objects *and* morphisms live in `Type u` — whereas the
+`RingedTopos.{u, u, u}` — a site whose objects *and* morphisms live in `Type u` — whereas the
 ringed topos of an algebraic stack is `AlgebraicGeometry.Stack.FlatFppf.fppfRingedTopos`, of type
-`RingedSite.{u + 1, u, u}`; and the coherator
+`RingedTopos.{u, u + 1, u}`; and the coherator
 `AlgebraicGeometry.Stack.flatBaseChangeQuasicoherator` ([Stacks, Tag 0778]), the higher direct
 images `AlgebraicGeometry.Stack.moduleSheafHigherDirectImage` and the parasitic vanishing of
 [Stacks, Tag 0775] are formalized over three mutually incomparable categories of modules.
@@ -253,7 +253,7 @@ attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDeriv
 
 section
 
-variable {X Y Z : RingedSite.{u, u, u}}
+variable {X Y Z : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -326,10 +326,9 @@ the abutment is `Q_𝒵` applied to `R^{p+q}(g ∘ f)_*ℱ`, which is the same c
 See the module documentation for why the coherators and the cited lemmas are carried as
 hypotheses rather than instantiated. -/
 @[stacks 0783 "the E₂ page R^p g_{QCoh,*}(R^q f_{QCoh,*} ℱ) and convergence, FOR RINGED TOPOI, \
-not algebraic stacks, hence NOT a generalization: 0734 is proved at RingedSite.{u, u, u}, a \
-stack's is {u+1,u,u}. Carried: the 0778 coherators, 0779(3)(2)(1) and 0775(2), the last absent \
-here; 077A is proved for algebraic stacks, not for these ringed topoi, so only its recipe \
-Q ∘ R^i(-)_* ∘ i is reused. See the module docstring",
+not algebraic stacks, hence NOT a generalization: 0734 is proved at RingedTopos.{u,u,u}, a \
+stack's is {u,u+1,u}. Carried: the 0778 coherators, 0779(3)(2)(1) and 0775(2), the last absent \
+here; 077A is absent too, only its recipe Q ∘ R^i(-)_* ∘ i is reused. See the module docstring",
   ega "0 12.2.4" "more general",
   sga "2 VIII 3.1" "more general",
   sga "4 V 5.3" "more general",

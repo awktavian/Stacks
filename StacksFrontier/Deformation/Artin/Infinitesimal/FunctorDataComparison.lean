@@ -80,7 +80,7 @@ universe u v w u₁ u₂ v₁
 
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
-  CategoryTheory.BasedCategory.ofFunctor
+  CategoryTheory.Under.post CategoryTheory.BasedCategory.ofFunctor
   Deformation.Artin.predeformationCategory
 
 namespace Deformation
@@ -188,7 +188,7 @@ theorem bijective_squareZeroUnder_zero_hom (A : ArtinianLocalAlgCat.{u, u, u} Λ
     change (residueFieldObject.{u, u, u} Λ k).residueEquiv (IsLocalRing.residue _ a) =
       (residueFieldObject.{u, u, u} Λ k).residueEquiv (IsLocalRing.residue _ b) at h
     rw [residueFieldObject_residue, residueFieldObject_residue] at h
-    exact ULift.ext h
+    exact ULift.ext _ _ h
   · refine TrivSqZeroExt.ext ?_ (Subsingleton.elim (α := PUnit.{u + 1}) _ _)
     exact residueFieldObject_residue.{u, u, u} Λ k (ULift.up.{u} z.fst)
 
@@ -214,7 +214,7 @@ theorem exists_isHomLift_of_isIso (hq : IsPredeformationCategory.{u, v, w} q) {a
   obtain ⟨-, hu⟩ := (CategoryTheory.equiv_punit_iff_unique _).mp hq.specialFiber
   obtain ⟨m⟩ := hu (Functor.Fiber.mk hR) (Functor.Fiber.mk (hb'.trans hR))
   let m₀ : a ⟶ b' := Functor.Fiber.fiberInclusion.map m.default
-  have hm : q.IsHomLift (𝟙 (residueFieldObject.{u, v, w} Λ k)) m₀ := m.default.property
+  have hm : q.IsHomLift (𝟙 (residueFieldObject.{u, v, w} Λ k)) m₀ := m.default.2
   have hmc : q.map c = inv g ≫ eqToHom hb'.symm := by
     rw [IsHomLift.fac' q (inv g) c]
     simp
@@ -236,10 +236,10 @@ variable {Λ k : Type u} [CommRing Λ] [Field k] [Algebra Λ k]
   {F : Type u₁} [Category.{v₁} F] {q : F ⥤ ArtinianLocalAlgCat.{u, u, u} Λ k}
   (hcof : IsCofiberedInGroupoids q) {y : F} (P : ChosenPushforwardsAt q y)
   (Z : ∀ V : FGModuleCat.{u} k, q.Fiber ((artinianSquareZeroExtensionFunctor Λ k).obj V))
-  (τ : ∀ {V W : FGModuleCat.{u} k} (_ : V ⟶ W), (Z V).val ⟶ (Z W).val)
+  (τ : ∀ {V W : FGModuleCat.{u} k} (_ : V ⟶ W), (Z V).1 ⟶ (Z W).1)
   (hτ : ∀ {V W : FGModuleCat.{u} k} (f : V ⟶ W),
     q.IsHomLift ((artinianSquareZeroExtensionFunctor Λ k).map f) (τ f))
-  (ι : ∀ V : FGModuleCat.{u} k, y ⟶ (Z V).val)
+  (ι : ∀ V : FGModuleCat.{u} k, y ⟶ (Z V).1)
   (hι : ∀ V : FGModuleCat.{u} k, q.IsHomLift (((squareZeroAlgFunctor.{u, u, u} (q.obj y)).obj
     V).hom ≫ squareZeroUnderRightHom (q.obj y) V) (ι V))
   (hιτ : ∀ {V W : FGModuleCat.{u} k} (f : V ⟶ W), ι V ≫ τ f = ι W)
@@ -247,7 +247,7 @@ variable {Λ k : Type u} [CommRing Λ] [Field k] [Algebra Λ k]
 /-- The comparison of the chosen pushforward of `y` to `k ⊕ V` with the given one, determined by
 the universal property of the chosen pushforward. -/
 def squareZeroPushforwardComparison (V : FGModuleCat.{u} k) :
-    (P.obj ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).obj V)).val ⟶ (Z V).val :=
+    (P.obj ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).obj V)).1 ⟶ (Z V).1 :=
   haveI := P.inclusion_cocartesian ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).obj V)
   haveI := hι V
   Functor.IsStronglyCocartesian.map q ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).obj V).hom
@@ -312,7 +312,7 @@ theorem squareZeroPushforwardComparison_naturality {V W : FGModuleCat.{u} k} (f 
 def squareZeroPushforwardConj (V : FGModuleCat.{u} k)
     (a : Aut (P.obj ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).obj V))) : Z V ⟶ Z V :=
   haveI := isIso_squareZeroPushforwardComparison hcof P Z ι hι V
-  ⟨inv (squareZeroPushforwardComparison P Z ι hι V) ≫ a.asIso.hom.val ≫
+  ⟨inv (squareZeroPushforwardComparison P Z ι hι V) ≫ a.hom.1 ≫
     squareZeroPushforwardComparison P Z ι hι V, by
     have := squareZeroPushforwardComparison_isHomLift P Z ι hι V
     have := isIso_squareZeroUnderRightHom (q.obj y) V
@@ -323,10 +323,10 @@ def squareZeroPushforwardConj (V : FGModuleCat.{u} k)
         (inv (squareZeroPushforwardComparison P Z ι hι V)) :=
       IsHomLift.inv_lift_inv q (asIso (squareZeroUnderRightHom (q.obj y) V))
         (asIso (squareZeroPushforwardComparison P Z ι hι V))
-    have : q.IsHomLift (𝟙 _) a.asIso.hom.val := a.asIso.hom.property
+    have : q.IsHomLift (𝟙 _) a.hom.1 := a.hom.2
     have h : q.IsHomLift (inv (squareZeroUnderRightHom (q.obj y) V) ≫ 𝟙 _ ≫
         squareZeroUnderRightHom (q.obj y) V)
-        (inv (squareZeroPushforwardComparison P Z ι hι V) ≫ a.asIso.hom.val ≫
+        (inv (squareZeroPushforwardComparison P Z ι hι V) ≫ a.hom.1 ≫
           squareZeroPushforwardComparison P Z ι hι V) := inferInstance
     simpa using h⟩
 
@@ -345,23 +345,23 @@ theorem exists_infinitesimalAutomorphismModuleFunctor_equiv
         (infinitesimalAutomorphismModuleFunctor.{u, u, u} P).obj V ≃ (Z V ⟶ Z V),
       ∀ {V W : FGModuleCat.{u} k} (f : V ⟶ W)
         (a : (infinitesimalAutomorphismModuleFunctor.{u, u, u} P).obj V),
-        τ f ≫ (Φ W ((infinitesimalAutomorphismModuleFunctor.{u, u, u} P).map f a)).val =
-          (Φ V a).val ≫ τ f := by
+        τ f ≫ (Φ W ((infinitesimalAutomorphismModuleFunctor.{u, u, u} P).map f a)).1 =
+          (Φ V a).1 ≫ τ f := by
   refine ⟨fun V => Equiv.ofBijective
-    (fun a => squareZeroPushforwardConj hcof P Z ι hι V a.val) ⟨?_, ?_⟩, ?_⟩
+    (fun a => squareZeroPushforwardConj hcof P Z ι hι V a.1) ⟨?_, ?_⟩, ?_⟩
   · intro a b hab
     have := isIso_squareZeroPushforwardComparison hcof P Z ι hι V
-    have h := congrArg (fun t : Z V ⟶ Z V => t.val) hab
+    have h := congrArg (fun t : Z V ⟶ Z V => t.1) hab
     simp only [squareZeroPushforwardConj, cancel_epi, cancel_mono] at h
-    exact Subtype.ext (Aut.ext (Iso.ext (Functor.Fiber.hom_ext h)))
+    exact Subtype.ext (Aut.ext (Functor.Fiber.hom_ext h))
   · intro θ
     have := isIso_squareZeroPushforwardComparison hcof P Z ι hι V
     have := isIso_squareZeroUnderRightHom (q.obj y) V
-    have : IsIso θ.val := isIso_of_isHomLift_id hcof θ.val θ.property
+    have : IsIso θ.1 := isIso_of_isHomLift_id hcof θ.1 θ.2
     have := squareZeroPushforwardComparison_isHomLift P Z ι hι V
-    have : q.IsHomLift (𝟙 _) θ.val := θ.property
+    have : q.IsHomLift (𝟙 _) θ.1 := θ.2
     let κ := squareZeroPushforwardComparison P Z ι hι V
-    let t := κ ≫ θ.val ≫ inv κ
+    let t := κ ≫ θ.1 ≫ inv κ
     have ht : q.IsHomLift (𝟙 ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).obj V).right) t := by
       have h : q.IsHomLift (squareZeroUnderRightHom (q.obj y) V ≫
           𝟙 ((artinianSquareZeroExtensionFunctor Λ k).obj V) ≫
@@ -371,16 +371,16 @@ theorem exists_infinitesimalAutomorphismModuleFunctor_equiv
         (inv t) := by
       infer_instance
     let a : Aut (P.obj ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).obj V)) :=
-      .of { hom := ⟨t, ht⟩
-            inv := ⟨inv t, ht'⟩
-            hom_inv_id := Functor.Fiber.hom_ext (IsIso.hom_inv_id t)
-            inv_hom_id := Functor.Fiber.hom_ext (IsIso.inv_hom_id t) }
+      { hom := ⟨t, ht⟩
+        inv := ⟨inv t, ht'⟩
+        hom_inv_id := Functor.Fiber.hom_ext (IsIso.hom_inv_id t)
+        inv_hom_id := Functor.Fiber.hom_ext (IsIso.inv_hom_id t) }
     have hmem : a ∈ MonoidHom.ker (P.transportAutHom
         (squareZeroUnderRed.{u, u, u} q y V)) := by
       rw [ker_transportAutHom_squareZeroUnderRed_eq_top hcof P hthin V]
       exact Subgroup.mem_top a
     refine ⟨⟨a, hmem⟩, Functor.Fiber.hom_ext ?_⟩
-    change inv κ ≫ (κ ≫ θ.val ≫ inv κ) ≫ κ = θ.val
+    show inv κ ≫ (κ ≫ θ.1 ≫ inv κ) ≫ κ = θ.1
     simp
   · intro V W f a
     have := isIso_squareZeroPushforwardComparison hcof P Z ι hι V
@@ -391,37 +391,36 @@ theorem exists_infinitesimalAutomorphismModuleFunctor_equiv
           squareZeroPushforwardComparison P Z ι hι W := by
       rw [← hn, IsIso.inv_hom_id_assoc]
     have ht : P.map ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) ≫
-        (P.transportAut ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) a.val).asIso.hom.val =
-          a.val.asIso.hom.val ≫ P.map ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) :=
+        (P.transportAut ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) a.1).hom.1 =
+          a.1.hom.1 ≫ P.map ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) :=
       P.map_transportHom _ _
-    change τ f ≫ inv (squareZeroPushforwardComparison P Z ι hι W) ≫
-        (P.transportAut ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) a.val).asIso.hom.val ≫
+    show τ f ≫ inv (squareZeroPushforwardComparison P Z ι hι W) ≫
+        (P.transportAut ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) a.1).hom.1 ≫
           squareZeroPushforwardComparison P Z ι hι W =
-      (inv (squareZeroPushforwardComparison P Z ι hι V) ≫ a.val.asIso.hom.val ≫
+      (inv (squareZeroPushforwardComparison P Z ι hι V) ≫ a.1.hom.1 ≫
         squareZeroPushforwardComparison P Z ι hι V) ≫ τ f
-    have h₃ : (inv (squareZeroPushforwardComparison P Z ι hι V) ≫ a.val.asIso.hom.val ≫
+    have h₃ : (inv (squareZeroPushforwardComparison P Z ι hι V) ≫ a.1.hom.1 ≫
         squareZeroPushforwardComparison P Z ι hι V) ≫ τ f =
-          inv (squareZeroPushforwardComparison P Z ι hι V) ≫ a.val.asIso.hom.val ≫
+          inv (squareZeroPushforwardComparison P Z ι hι V) ≫ a.1.hom.1 ≫
             P.map ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) ≫
               squareZeroPushforwardComparison P Z ι hι W :=
       (Category.assoc _ _ _).trans (congrArg
         (fun m => inv (squareZeroPushforwardComparison P Z ι hι V) ≫ m)
-        ((Category.assoc _ _ _).trans (congrArg (fun m => a.val.asIso.hom.val ≫ m) hn)))
+        ((Category.assoc _ _ _).trans (congrArg (fun m => a.1.hom.1 ≫ m) hn)))
     have h₂ : P.map ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) ≫
-        (P.transportAut ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) a.val).asIso.hom.val ≫
+        (P.transportAut ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) a.1).hom.1 ≫
           squareZeroPushforwardComparison P Z ι hι W =
-        a.val.asIso.hom.val ≫ P.map ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) ≫
+        a.1.hom.1 ≫ P.map ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) ≫
           squareZeroPushforwardComparison P Z ι hι W :=
       ((Category.assoc _ _ _).symm.trans (congrArg
         (fun m => m ≫ squareZeroPushforwardComparison P Z ι hι W) ht)).trans
           (Category.assoc _ _ _)
     have h₁ : τ f ≫ inv (squareZeroPushforwardComparison P Z ι hι W) ≫
-        (P.transportAut ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) a.val).asIso.hom.val ≫
+        (P.transportAut ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) a.1).hom.1 ≫
           squareZeroPushforwardComparison P Z ι hι W =
         inv (squareZeroPushforwardComparison P Z ι hι V) ≫
           P.map ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) ≫
-            (P.transportAut ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f)
-                a.val).asIso.hom.val ≫
+            (P.transportAut ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map f) a.1).hom.1 ≫
               squareZeroPushforwardComparison P Z ι hι W := by
       rw [hτ']
       simp only [Category.assoc, IsIso.hom_inv_id_assoc]
@@ -442,11 +441,11 @@ compose with the transition arrows out of `Z 0`. -/
 theorem exists_compatible_arrows_squareZero (hq : IsPredeformationCategory.{u, u, u} q) {y : F}
     (hy : q.obj y = residueFieldObject.{u, u, u} Λ k)
     (Z : ∀ V : FGModuleCat.{u} k, q.Fiber ((artinianSquareZeroExtensionFunctor Λ k).obj V))
-    (τ : ∀ {V W : FGModuleCat.{u} k} (_ : V ⟶ W), (Z V).val ⟶ (Z W).val)
+    (τ : ∀ {V W : FGModuleCat.{u} k} (_ : V ⟶ W), (Z V).1 ⟶ (Z W).1)
     (hτ : ∀ {V W : FGModuleCat.{u} k} (f : V ⟶ W),
       q.IsHomLift ((artinianSquareZeroExtensionFunctor Λ k).map f) (τ f))
     (hτcomp : ∀ {V W Y : FGModuleCat.{u} k} (f : V ⟶ W) (g : W ⟶ Y), τ (f ≫ g) = τ f ≫ τ g) :
-    ∃ ι : ∀ V : FGModuleCat.{u} k, y ⟶ (Z V).val,
+    ∃ ι : ∀ V : FGModuleCat.{u} k, y ⟶ (Z V).1,
       (∀ V : FGModuleCat.{u} k, q.IsHomLift (((squareZeroAlgFunctor.{u, u, u} (q.obj y)).obj
         V).hom ≫ squareZeroUnderRightHom (q.obj y) V) (ι V)) ∧
       ∀ {V W : FGModuleCat.{u} k} (f : V ⟶ W), ι V ≫ τ f = ι W := by
@@ -455,7 +454,7 @@ theorem exists_compatible_arrows_squareZero (hq : IsPredeformationCategory.{u, u
     squareZeroUnderRightHom (q.obj y) V₀
   have : IsIso g₀ :=
     ArtinianLocalAlgCat.isIso_of_bijective_hom _ (bijective_squareZeroUnder_zero_hom _ hy)
-  obtain ⟨ι₀, hι₀⟩ := exists_isHomLift_of_isIso hq g₀ rfl hy (Z V₀).property
+  obtain ⟨ι₀, hι₀⟩ := exists_isHomLift_of_isIso hq g₀ rfl hy (Z V₀).2
   refine ⟨fun V => ι₀ ≫ τ (0 : V₀ ⟶ V), fun V => ?_, fun {V W} f => ?_⟩
   · have := hι₀
     have := hτ (0 : V₀ ⟶ V)
@@ -467,7 +466,7 @@ theorem exists_compatible_arrows_squareZero (hq : IsPredeformationCategory.{u, u
       rw [Category.assoc, ← squareZeroUnderRightHom_naturality, ← Category.assoc,
         Under.w ((squareZeroAlgFunctor.{u, u, u} (q.obj y)).map (0 : V₀ ⟶ V))]
     rwa [hb] at h
-  · change (ι₀ ≫ τ (0 : V₀ ⟶ V)) ≫ τ f = ι₀ ≫ τ (0 : V₀ ⟶ W)
+  · show (ι₀ ≫ τ (0 : V₀ ⟶ V)) ≫ τ f = ι₀ ≫ τ (0 : V₀ ⟶ W)
     rw [Category.assoc, ← hτcomp, zero_comp]
 
 end CompatibleArrows
@@ -505,7 +504,7 @@ public theorem tangentSpace_deformationCategory_linearEquiv_of_tangentFunctorDat
     let D := predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀
     let 𝓕 := BasedCategory.ofFunctor D.projection
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
-    letI : Fact (SchlessingerConditionS2 (Functor.Elements.π
+    letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨tangentConditionS2.{u, u, u} hD⟩
     let M : SiteModule k B := (fgSiteModule B hk).obj (FGModuleCat.of k k)
     ∃ e : artinianTangentSpace Λ k (isomorphismClasses 𝓕 hD.predeformation.cofibered) ≃ₗ[k]
@@ -515,13 +514,13 @@ public theorem tangentSpace_deformationCategory_linearEquiv_of_tangentFunctorDat
         ∃ y : (Under.post p).Fiber
             (Under.mk (eqToHom hx ≫ squareZeroArrow k B S hS toS hk M)),
           T.liftEquiv M (e (classOf 𝓕 hD.predeformation.cofibered z)) = Quotient.mk _ y ∧
-            ∃ (η : y.val.right ≅ (D.objects z.val).point)
-              (hbase : p.obj y.val.right = p.obj (D.objects z.val).point),
+            ∃ (η : y.1.right ≅ (D.objects z.1).point)
+              (hbase : p.obj y.1.right = p.obj (D.objects z.1).point),
               p.map η.hom = eqToHom hbase ∧
-                y.val.hom ≫ η.hom = (D.objects z.val).arrow := by
+                y.1.hom ≫ η.hom = (D.objects z.1).arrow := by
   intro D 𝓕 M
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
-  let : Fact (SchlessingerConditionS2 (Functor.Elements.π
+  let : Fact (SchlessingerConditionS2 (CategoryOfElements.π
     (isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
     ⟨tangentConditionS2.{u, u, u} (𝓕 := 𝓕) hD⟩
   obtain ⟨c, hc₁, hc₂⟩ := exists_deformationClassEquiv_squareZeroLiftClasses B S hS iΛ toS hk p
@@ -562,7 +561,7 @@ public theorem finiteDimensional_tangentFunctorData_of_artinianTangentSpace
     letI : Fact (IsPredeformationCategory (BasedCategory.ofFunctor
       (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection).p) :=
       ⟨hD.predeformation⟩
-    letI : Fact (SchlessingerConditionS2 (Functor.Elements.π
+    letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses (BasedCategory.ofFunctor
         (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection)
           hD.predeformation.cofibered))) := ⟨tangentConditionS2.{u, u, u} hD⟩
@@ -574,7 +573,7 @@ public theorem finiteDimensional_tangentFunctorData_of_artinianTangentSpace
   let : Fact (IsPredeformationCategory (BasedCategory.ofFunctor
       (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection).p) :=
     ⟨hD.predeformation⟩
-  let : Fact (SchlessingerConditionS2 (Functor.Elements.π
+  let : Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses (BasedCategory.ofFunctor
         (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection)
           hD.predeformation.cofibered))) := ⟨tangentConditionS2.{u, u, u} hD⟩
@@ -681,13 +680,13 @@ public theorem finiteDimensional_infinitesimalAutomorphismFunctorData
   let y := E.inverse.obj ⟨PUnit.unit⟩
   let hcof := hD.predeformation.cofibered
   let P : ChosenPushforwardsAt
-      (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection y.val :=
+      (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection y.1 :=
     ChosenPushforwardsAt.ofCofiberedInGroupoids hcof
-      (fun A => ⟨pushforwardObj hcof A.hom y.val rfl, pushforwardObj_eq hcof A.hom y.val rfl⟩)
-      (fun A => chosenPushforwardMap hcof A.hom y.val rfl)
-      (fun A => chosenPushforwardMap_lift hcof A.hom y.val rfl)
+      (fun A => ⟨pushforwardObj hcof A.hom y.1 rfl, pushforwardObj_eq hcof A.hom y.1 rfl⟩)
+      (fun A => chosenPushforwardMap hcof A.hom y.1 rfl)
+      (fun A => chosenPushforwardMap_lift hcof A.hom y.1 rfl)
   exact finiteDimensional_infinitesimalAutomorphismFunctorData_of_linearLift B S hS iΛ toS hk p
-    hp x₀ hx₀ hx I hD y.val y.property P (hfin y.val y.property P)
+    hp x₀ hx₀ hx I hD y.1 y.2 P (hfin y.1 y.2 P)
 
 end InfinitesimalComparison
 

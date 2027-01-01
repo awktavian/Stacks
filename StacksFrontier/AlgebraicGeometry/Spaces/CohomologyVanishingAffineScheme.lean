@@ -134,16 +134,6 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_CohomologyVanishingAffineScheme :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_CohomologyVanishingAffineScheme
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Separatedness over an affine object from an affine integral cover -/
 
 /-- **An algebraic space admitting a surjective integral morphism from an affine object of the
@@ -274,7 +264,7 @@ variable (T : CohomologyVanishingSituation.{u, m}) (hterminal : IsTerminal T.bas
     (V : BigFppfOver T.site T.base T.containsBase)
     [IsAffine ((BigFppfOver.toScheme T.site T.base T.containsBase).obj V)]
     (e : Γ((BigFppfOver.toScheme T.site T.base T.containsBase).obj V, ⊤) ≃+*
-      _root_.AlgebraicGeometry.Space.globalFunctions T.site T.base T.containsBase T.space.obj)
+      _root_.AlgebraicGeometry.Space.globalFunctions T.site T.base T.containsBase T.space.1)
 
 /-- **The assertion of Stacks 07V6 for a situation as in Stacks 07UY whose base is terminal**,
 with the four inputs of the source's proof that this development does not have carried as named
@@ -294,10 +284,10 @@ theorem isAffineSpace_of_isSeparated_of_universallyInjective
     (hinj : _root_.AlgebraicGeometry.Space.UniversallyInjective T.site T.base T.containsBase
       (toSpecGlobalFunctions T hterminal V e).hom)
     (h07V0 : SchemeAffineOverFirstZariskiCohomologyVanishing T.site T.base T.containsBase
-      T.space.obj) :
-    IsAffineSpace T.site T.base T.containsBase T.space.obj :=
+      T.space.1) :
+    IsAffineSpace T.site T.base T.containsBase T.space.1 :=
   _root_.AlgebraicGeometry.Space.isAffineSpace_of_isSeparated_of_universallyInjective
-    T.site T.base T.containsBase T.space.property T.quasiCompact V _ hsep hft hinj h07V0
+    T.site T.base T.containsBase T.space.2 T.quasiCompact V _ hsep hft hinj h07V0
 
 end CohomologyVanishingSituation
 

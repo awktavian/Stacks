@@ -46,8 +46,8 @@ and then `φ` vanishes on `ℐⁿ⁺ᵏ 𝒢` because a section of `ℐⁿ⁺ᵏ
 **No `@[stacks 07UM]` attribute is placed here.**  Tag 07UM asserts that the canonical map is
 *bijective*, and only injectivity is proved here; surjectivity is
 `AlgebraicGeometry.Space.canonicalMapToHomRestrict_surjective` of
-`StacksFrontier/AlgebraicGeometry/Spaces/CoherentHomColimitChartDescent.lean`, and the
-attribute sits on the covering set of both clauses,
+`StacksFrontier/AlgebraicGeometry/Spaces/CoherentHomColimitChartDescent.lean`, and the attribute sits
+on the covering set of both clauses,
 `AlgebraicGeometry.Space.canonicalMapToHomRestrict_bijective` of
 `StacksFrontier/AlgebraicGeometry/Spaces/CoherentHomColimitBijective.lean`.
 
@@ -80,9 +80,6 @@ timeout.  Do not merge them.
 * [Stacks Project, Tag 07UK](https://stacks.math.columbia.edu/tag/07UK)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -92,7 +89,8 @@ universe w v₁ u₁ u
 namespace Stacks.Sites
 
 
-variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {O : Sheaf J CommRingCat.{u}}
+variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
+  [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] {O : Sheaf J CommRingCat.{u}}
 
 section Add
 
@@ -147,7 +145,7 @@ theorem presheafIdealSmul_map_le (φ : M ⟶ M') (K : IdealSubsheaf O) (N : M.va
       ((presheafIdealSmul K P).obj X).comap (φ.val.app X).hom := by
     refine Submodule.span_le.2 ?_
     rintro w ⟨a, ha, m, hm, rfl⟩
-    change (φ.val.app X).hom (a • m) ∈ (presheafIdealSmul K P).obj X
+    show (φ.val.app X).hom (a • m) ∈ (presheafIdealSmul K P).obj X
     rw [map_smul]
     exact smul_mem_presheafIdealSmul K ha (h X m hm)
   exact hle hz
@@ -193,7 +191,7 @@ end Stacks.Sites
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.obj X.property)
+  (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.1 X.2)
 
 section LocalVanishing
 
@@ -208,7 +206,7 @@ private theorem eq_zero_of_mem_bot_obj {M : SheafOfModules.{w} R} {W : Cᵒᵖ} 
 /-- The image in the ambient sheaf of modules of a section of a submodule is a section of that
 submodule. -/
 private theorem ι_app_mem {M : SheafOfModules.{w} R} (N : M.Submodule) (W : Cᵒᵖ)
-    (y : N.toSheafOfModules.val.obj W) : (N.ι.val.app W).hom y ∈ N.obj W := y.property
+    (y : N.toSheafOfModules.val.obj W) : (N.ι.val.app W).hom y ∈ N.obj W := y.2
 
 /-- The inclusion of a smaller submodule into a larger one does not change the image of a
 section in the ambient sheaf of modules, so membership there is unaffected. -/
@@ -244,7 +242,8 @@ end LocalVanishing
 section AmbientChange
 
 
-variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {O : Sheaf J CommRingCat.{u}}
+variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
+  [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] {O : Sheaf J CommRingCat.{u}}
   {M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)}
 
 /-- A section of a submodule `N` whose image in the ambient sheaf of modules lies in the
@@ -284,11 +283,11 @@ end AmbientChange
 
 /-- A chart `W` of `X` whose structure morphism factors through the open subspace `U = X ∖ V(ℐ)`
 is the chart of `X` underlying a chart of `U`. -/
-private theorem exists_pc_eq_of_factor {W : SmallEtale B S hS X.obj}
-    (k : yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W) ⟶
+private theorem exists_pc_eq_of_factor {W : SmallEtale B S hS X.1}
+    (k : yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W) ⟶
       (idealComplementSubfunctor B S hS X I).toFunctor)
-    (hk : k ≫ (idealComplementSubfunctor B S hS X I).ι = W.obj.hom) :
-    ∃ V' : SmallEtale B S hS (idealComplement B S hS X I).obj, pc B S hS X I V' = W := by
+    (hk : k ≫ (idealComplementSubfunctor B S hS X I).ι = W.1.hom) :
+    ∃ V' : SmallEtale B S hS (idealComplement B S hS X I).1, pc B S hS X I V' = W := by
   have hEtaleRespectsIso : MorphismProperty.RespectsIso
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso (P := @AlgebraicGeometry.Etale.{u})
@@ -297,17 +296,17 @@ private theorem exists_pc_eq_of_factor {W : SmallEtale B S hS X.obj}
         (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)) :=
     MorphismProperty.RespectsIso.inverseImage _ (BigFppfOver.toScheme B S hS)
-  have hk2 : k ≫ (idealComplementι B S hS X I).hom = W.obj.hom := hk
+  have hk2 : k ≫ (idealComplementι B S hS X I).hom = W.1.hom := hk
   have hk' : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf k := by
     refine MorphismProperty.relative_of_comp_mono yoneda _ k
       (idealComplementSubfunctor B S hS X I).ι ?_
     rw [hk]
-    exact W.property
+    exact W.2
   refine ⟨⟨CostructuredArrow.mk k, hk'⟩, ?_⟩
   refine ObjectProperty.FullSubcategory.ext ?_
-  change CostructuredArrow.mk (k ≫ (idealComplementι B S hS X I).hom) = W.obj
+  show CostructuredArrow.mk (k ≫ (idealComplementι B S hS X I).hom) = W.obj
   rw [hk2]
   exact (CostructuredArrow.eq_mk W.obj).symm
 
@@ -315,10 +314,10 @@ private theorem exists_pc_eq_of_factor {W : SmallEtale B S hS X.obj}
 
 /-- **A chart of `X` admitting a morphism to the chart of `X` underlying a chart of
 `U = X ∖ V(ℐ)` is itself the chart of `X` underlying a chart of `U`.** -/
-theorem exists_pc_eq {V : SmallEtale B S hS (idealComplement B S hS X I).obj}
-    {W : SmallEtale B S hS X.obj} (g : W ⟶ pc B S hS X I V) :
-    ∃ V' : SmallEtale B S hS (idealComplement B S hS X I).obj, pc B S hS X I V' = W :=
-  exists_pc_eq_of_factor B S hS X I (yoneda.map g.hom.left ≫ V.obj.hom)
+theorem exists_pc_eq {V : SmallEtale B S hS (idealComplement B S hS X I).1}
+    {W : SmallEtale B S hS X.1} (g : W ⟶ pc B S hS X I V) :
+    ∃ V' : SmallEtale B S hS (idealComplement B S hS X I).1, pc B S hS X I V' = W :=
+  exists_pc_eq_of_factor B S hS X I (yoneda.map g.hom.left ≫ V.1.hom)
     ((Category.assoc _ _ _).trans (CostructuredArrow.w g.hom))
 
 /-- **A module whose sections over every chart of `U = X ∖ V(ℐ)` vanish is supported in the zero
@@ -329,12 +328,12 @@ so its structure morphism factors through the open subspace `U`; the factored mo
 representable étale chart because the inclusion of `U` is a monomorphism, so `W` is the chart of
 `X` underlying a chart of `U` and the hypothesis applies to it. -/
 theorem supportOfSheaf_subset_idealZeroLocus_of_subsingleton_pc
-    (H : Modules.{u, u} B S hS X.obj X.property)
-    (hvanish : ∀ V : SmallEtale B S hS (idealComplement B S hS X I).obj,
+    (H : Modules.{u, u} B S hS X.1 X.2)
+    (hvanish : ∀ V : SmallEtale B S hS (idealComplement B S hS X I).1,
       Subsingleton (H.val.obj (op (pc B S hS X I V)))) :
-    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj H) ⊆
+    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj H) ⊆
       idealZeroLocus B S hS X I := by
-  have key : ∀ W : SmallEtale B S hS X.obj, I.obj (op W) = ⊤ →
+  have key : ∀ W : SmallEtale B S hS X.1, I.obj (op W) = ⊤ →
       Subsingleton (H.val.obj (op W)) := by
     intro W hW
     have hunit : Set.range (pointsMap B S hS
@@ -342,18 +341,18 @@ theorem supportOfSheaf_subset_idealZeroLocus_of_subsingleton_pc
         (idealComplementSubfunctor B S hS X I).ι) = idealUnitLocus B S hS X I :=
       range_pointsMap_ι_openSubspaceOfPoints B S hS _
     have hrange : Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) W.obj.hom) ⊆
+        (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) W.1.hom) ⊆
         Set.range (pointsMap B S hS (idealComplementSubfunctor B S hS X I).toFunctor
           (idealComplementSubfunctor B S hS X I).ι) := by
       rw [hunit]
       rintro x ⟨y, rfl⟩
       exact ⟨W, hW, ⟨y, rfl⟩⟩
-    obtain ⟨k, hk⟩ := (factorsThrough_openSubspace_iff_points B S hS X.property
-      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.obj).obj W))
+    obtain ⟨k, hk⟩ := (factorsThrough_openSubspace_iff_points B S hS X.2
+      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.1).obj W))
       (idealComplementSubfunctor B S hS X I)
-      (isOpenSubspace_idealComplementSubfunctor B S hS X I) W.obj.hom).mpr hrange
+      (isOpenSubspace_idealComplementSubfunctor B S hS X I) W.1.hom).mpr hrange
     obtain ⟨V', heq⟩ := exists_pc_eq_of_factor B S hS X I k hk
-    exact (congrArg (fun Z : SmallEtale B S hS X.obj => Subsingleton (H.val.obj (op Z))) heq).mp
+    exact (congrArg (fun Z : SmallEtale B S hS X.1 => Subsingleton (H.val.obj (op Z))) heq).mp
       (hvanish V')
   refine supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton B S hS X H I ?_
   intro V hV W g
@@ -363,13 +362,13 @@ theorem supportOfSheaf_subset_idealZeroLocus_of_subsingleton_pc
 
 /-- The image of `φ : ℐⁿ 𝒢 ⟶ ℱ`: the smallest submodule of `ℱ` with local membership containing
 the objectwise ranges of `φ`. -/
-private noncomputable abbrev rangeSubmodule {G F : Modules.{u, u} B S hS X.obj X.property} {n : ℕ}
+private noncomputable abbrev rangeSubmodule {G F : Modules.{u, u} B S hS X.1 X.2} {n : ℕ}
     (φ : idealPowModule I n G ⟶ F) : F.Submodule :=
   Stacks.SheafOfModules.sheafifySubmodule (PresheafOfModules.Submodule.range φ.val)
 
 /-- Every value of `φ` is a section of the image of `φ`. -/
-private theorem app_mem_rangeSubmodule {G F : Modules.{u, u} B S hS X.obj X.property} {n : ℕ}
-    (φ : idealPowModule I n G ⟶ F) (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+private theorem app_mem_rangeSubmodule {G F : Modules.{u, u} B S hS X.1 X.2} {n : ℕ}
+    (φ : idealPowModule I n G ⟶ F) (W : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : (idealPowModule I n G).val.obj W) :
     (φ.val.app W).hom x ∈ (rangeSubmodule B S hS X I φ).obj W :=
   Stacks.SheafOfModules.le_sheafifySubmodule _ W
@@ -377,14 +376,14 @@ private theorem app_mem_rangeSubmodule {G F : Modules.{u, u} B S hS X.obj X.prop
 
 /-- **The factorization of `φ` through its image is an epimorphism**: every section of the image
 is, along a covering sieve, in the range of `φ`. -/
-private theorem epi_factorThruRange {G F : Modules.{u, u} B S hS X.obj X.property} {n : ℕ}
+private theorem epi_factorThruRange {G F : Modules.{u, u} B S hS X.1 X.2} {n : ℕ}
     (φ : idealPowModule I n G ⟶ F) :
     Epi ((rangeSubmodule B S hS X I φ).factorThru φ
       (app_mem_rangeSubmodule B S hS X I φ)) := by
   refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {W} s => ?_⟩
   obtain ⟨T, hT, hs⟩ := Stacks.SheafOfModules.exists_sieve_of_mem_sheafifySubmodule
-    (N := PresheafOfModules.Submodule.range φ.val) s.property
-  refine (SmallEtale.topology B S hS X.obj).superset_covering (fun Y g hg => ?_) hT
+    (N := PresheafOfModules.Submodule.range φ.val) s.2
+  refine (SmallEtale.topology B S hS X.1).superset_covering (fun Y g hg => ?_) hT
   obtain ⟨t, ht⟩ :=
     (PresheafOfModules.Submodule.range_obj φ.val (op Y)).le (hs g hg)
   exact ⟨t, Subtype.ext ht⟩
@@ -393,9 +392,9 @@ private theorem epi_factorThruRange {G F : Modules.{u, u} B S hS X.obj X.propert
 
 /-- A morphism `φ : ℐⁿ 𝒢 ⟶ ℱ` whose restriction to `U = X ∖ V(ℐ)` vanishes kills every section of
 `ℐⁿ 𝒢` over a chart of `U`. -/
-private theorem app_pc_eq_zero {G F : Modules.{u, u} B S hS X.obj X.property} {n : ℕ}
+private theorem app_pc_eq_zero {G F : Modules.{u, u} B S hS X.1 X.2} {n : ℕ}
     (φ : idealPowModule I n G ⟶ F) (hφ : homRestrict B S hS X I φ = 0)
-    (V : SmallEtale B S hS (idealComplement B S hS X I).obj)
+    (V : SmallEtale B S hS (idealComplement B S hS X I).1)
     (z : (idealPowModule I n G).val.obj (op (pc B S hS X I V))) :
     (φ.val.app (op (pc B S hS X I V))).hom z = 0 := by
   have h0 : (idealPowRestrictIso B S hS X I n G).inv ≫
@@ -413,18 +412,17 @@ private theorem app_pc_eq_zero {G F : Modules.{u, u} B S hS X.obj X.property} {n
 
 /-- Over a chart of `U = X ∖ V(ℐ)` the image of a morphism `φ : ℐⁿ 𝒢 ⟶ ℱ` whose restriction to
 `U` vanishes has no nonzero sections. -/
-private theorem subsingleton_rangeSubmodule_pc {G F : Modules.{u, u} B S hS X.obj X.property}
-    {n : ℕ}
+private theorem subsingleton_rangeSubmodule_pc {G F : Modules.{u, u} B S hS X.1 X.2} {n : ℕ}
     (φ : idealPowModule I n G ⟶ F) (hφ : homRestrict B S hS X I φ = 0)
-    (V : SmallEtale B S hS (idealComplement B S hS X I).obj) :
+    (V : SmallEtale B S hS (idealComplement B S hS X I).1) :
     Subsingleton ((rangeSubmodule B S hS X I φ).toSheafOfModules.val.obj
       (op (pc B S hS X I V))) := by
   have hzero : ∀ z : (rangeSubmodule B S hS X I φ).toSheafOfModules.val.obj
       (op (pc B S hS X I V)), z = 0 := by
     intro z
     obtain ⟨T, hT, hz⟩ := Stacks.SheafOfModules.exists_sieve_of_mem_sheafifySubmodule
-      (N := PresheafOfModules.Submodule.range φ.val) z.property
-    refine Subtype.ext (eq_zero_of_map_mem_bot (M := F) z.val hT fun Y f hf => ?_)
+      (N := PresheafOfModules.Submodule.range φ.val) z.2
+    refine Subtype.ext (eq_zero_of_map_mem_bot (M := F) z.1 hT fun Y f hf => ?_)
     obtain ⟨V', rfl⟩ := exists_pc_eq B S hS X I f
     obtain ⟨t, ht⟩ :=
       (PresheafOfModules.Submodule.range_obj φ.val (op (pc B S hS X I V'))).le (hz f hf)
@@ -434,25 +432,25 @@ private theorem subsingleton_rangeSubmodule_pc {G F : Modules.{u, u} B S hS X.ob
   exact ⟨fun a b => (hzero a).trans (hzero b).symm⟩
 
 /-- A morphism of `𝒪_X`-modules vanishing on every section over every chart is zero. -/
-private theorem hom_eq_zero_of_app_eq_zero {M M' : Modules.{u, u} B S hS X.obj X.property}
-    (ψ : M ⟶ M')
-    (h : ∀ (W : (SmallEtale B S hS X.obj)ᵒᵖ) (z : M.val.obj W), (ψ.val.app W).hom z = 0) :
+private theorem hom_eq_zero_of_app_eq_zero {M M' : Modules.{u, u} B S hS X.1 X.2} (ψ : M ⟶ M')
+    (h : ∀ (W : (SmallEtale B S hS X.1)ᵒᵖ) (z : M.val.obj W), (ψ.val.app W).hom z = 0) :
     ψ = 0 := by
   refine SheafOfModules.hom_ext (show ψ.val = 0 from ?_)
   ext W z
   simpa using h W z
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian in
 /-- **The image of a morphism out of `ℐⁿ 𝒢` is coherent** as soon as `ℐⁿ 𝒢` is coherent and the
 target is quasi-coherent.
 
 The image is an epimorphic image of `ℐⁿ 𝒢`, and it is quasi-coherent because it is a second
 epimorphism-monomorphism factorization of `φ`, hence isomorphic to the image of `φ`. -/
 private theorem isCoherent_rangeSubmodule
-    [Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-    {G F : Modules.{u, u} B S hS X.obj X.property} [F.IsQuasicoherentOnSite] {n : ℕ}
+    [Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    {G F : Modules.{u, u} B S hS X.1 X.2} [F.IsQuasicoherentOnSite] {n : ℕ}
     (φ : idealPowModule I n G ⟶ F)
-    (hcohG : IsCoherent B S hS X.obj X.property (idealPowModule I n G)) :
-    IsCoherent B S hS X.obj X.property (rangeSubmodule B S hS X I φ).toSheafOfModules := by
+    (hcohG : IsCoherent B S hS X.1 X.2 (idealPowModule I n G)) :
+    IsCoherent B S hS X.1 X.2 (rangeSubmodule B S hS X I φ).toSheafOfModules := by
   have hqcG : (idealPowModule I n G).IsQuasicoherentOnSite := hcohG.toIsQuasicoherentOnSite
   have hepi := epi_factorThruRange B S hS X I φ
   have hstrong : StrongEpi ((rangeSubmodule B S hS X I φ).factorThru φ
@@ -465,15 +463,15 @@ private theorem isCoherent_rangeSubmodule
   have hqcH : (rangeSubmodule B S hS X I φ).toSheafOfModules.IsQuasicoherentOnSite :=
     ObjectProperty.prop_of_iso
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} _) hiso
-      (isQuasicoherentOnSite_image_unconditional B S hS X.obj X.property φ hqcG inferInstance)
-  exact isCoherent_of_epi_of_isQuasicoherentOnSite B S hS X.obj X.property
+      (isQuasicoherentOnSite_image_unconditional B S hS X.1 X.2 φ hqcG inferInstance)
+  exact isCoherent_of_epi_of_isQuasicoherentOnSite B S hS X.1 X.2
     ((rangeSubmodule B S hS X I φ).factorThru φ
       (app_mem_rangeSubmodule B S hS X I φ)) hqcH hcohG
 
 /-- **A section of `ℐⁿ⁺ᵏ 𝒢`, read as a section of `ℐⁿ 𝒢`, lies in `ℐᵏ · (ℐⁿ 𝒢)`** — the
 Artin–Rees identity, with the ambient module changed from `𝒢` to `ℐⁿ 𝒢`. -/
 theorem idealPowModuleHomOfLE_app_mem_idealPowSmul_top
-    (G : Modules.{u, u} B S hS X.obj X.property) (n k : ℕ) (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (G : Modules.{u, u} B S hS X.1 X.2) (n k : ℕ) (W : (SmallEtale B S hS X.1)ᵒᵖ)
     (z : (idealPowModule I (n + k) G).val.obj W) :
     ((idealPowModuleHomOfLE I G (Nat.le_add_right n k)).val.app W).hom z ∈
       (Stacks.Sites.idealPowSmul I k (⊤ : (idealPowModule I n G).Submodule)).obj W := by
@@ -495,7 +493,7 @@ A section of `ℐⁿ⁺ᵏ 𝒢` lies in `ℐᵏ · (ℐⁿ 𝒢)`, so `φ` carr
 read inside that image the section is annihilated, hence zero, and the inclusion of the image is
 linear. -/
 private theorem idealPowModuleHomOfLE_comp_eq_zero
-    {G F : Modules.{u, u} B S hS X.obj X.property} {n k : ℕ} (φ : idealPowModule I n G ⟶ F)
+    {G F : Modules.{u, u} B S hS X.1 X.2} {n k : ℕ} (φ : idealPowModule I n G ⟶ F)
     (hk : Stacks.Sites.idealPowSmul I k
       (⊤ : (rangeSubmodule B S hS X I φ).toSheafOfModules.Submodule) = ⊥) :
     idealPowModuleHomOfLE I G (Nat.le_add_right n k) ≫ φ = 0 := by
@@ -521,17 +519,17 @@ filtration**: its restriction to `ℐⁿ⁺ᵏ 𝒢` is zero for some `k`.
 The image of `φ` is coherent and has no sections over any chart of `U`, so it is supported in
 `V(ℐ)`; by Stacks 07UK some power `ℐᵏ` annihilates it, and then `φ` vanishes on `ℐⁿ⁺ᵏ 𝒢`. -/
 private theorem exists_idealPowModuleHomOfLE_comp_eq_zero
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hZ X.obj)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hZ X.1)
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
-    {G F : Modules.{u, u} B S hS X.obj X.property} (hG : IsCoherent B S hS X.obj X.property G)
+    {G F : Modules.{u, u} B S hS X.1 X.2} (hG : IsCoherent B S hS X.1 X.2 G)
     [F.IsQuasicoherentOnSite] {n : ℕ} (φ : idealPowModule I n G ⟶ F)
     (hφ : homRestrict B S hS X I φ = 0) :
     ∃ k : ℕ, idealPowModuleHomOfLE I G (Nat.le_add_right n k) ≫ φ = 0 := by
-  have : Fact (HasEtaleLocalProperty B S hS X.obj
+  have : Fact (HasEtaleLocalProperty B S hS X.1
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
-  have hcohH : IsCoherent B S hS X.obj X.property (rangeSubmodule B S hS X I φ).toSheafOfModules :=
+  have hcohH : IsCoherent B S hS X.1 X.2 (rangeSubmodule B S hS X I φ).toSheafOfModules :=
     isCoherent_rangeSubmodule B S hS X I φ
-      (isCoherent_idealPowModule_of_isQuasicoherentOnSite B S hS X.obj X.property I n G hG hI)
+      (isCoherent_idealPowModule_of_isQuasicoherentOnSite B S hS X.1 X.2 I n G hG hI)
   obtain ⟨k, hk⟩ := (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus
     B S hS hZ X hN (rangeSubmodule B S hS X I φ).toSheafOfModules hcohH I hI).2
     (supportOfSheaf_subset_idealZeroLocus_of_subsingleton_pc B S hS X I
@@ -549,9 +547,9 @@ is injective.  Every element of the colimit is represented by some `φ : ℐⁿ 
 whose restriction to `U` vanishes already vanishes on `ℐⁿ⁺ᵏ 𝒢` for some `k`, hence represents
 zero. -/
 theorem canonicalMapToHomRestrict_injective
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hZ X.obj)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hZ X.1)
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
-    (G F : Modules.{u, u} B S hS X.obj X.property) (hG : IsCoherent B S hS X.obj X.property G)
+    (G F : Modules.{u, u} B S hS X.1 X.2) (hG : IsCoherent B S hS X.1 X.2 G)
     [F.IsQuasicoherentOnSite] :
     Function.Injective (canonicalMapToHomRestrict B S hS X I G F) := by
   have hforget : PreservesFilteredColimitsOfSize.{0, 0} (forget AddCommGrpCat.{u + 1}) :=

@@ -211,14 +211,14 @@ of modules of a sheaf on the small étale site of the scheme below `y`, pulled b
 This is the left-hand side of `AlgebraicGeometry.Stack.associatedModuleSmallEtaleBaseChangeIso`,
 named so that the composition law can speak about it. -/
 public noncomputable def sheafifiedPullbackComparison :
-    SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.obj
+    SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.1
         (contains_base B E h S hS p y)) ⥤
-      SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
+      SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
         (contains_base B E h S hS p x)) :=
   SheafOfModules.forget _ ⋙
     PresheafOfModules.pullback.{u} (smallEtaleStructureComparison B E h S hS p hp φ τ hτ) ⋙
       PresheafOfModules.sheafification
-        (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.obj
+        (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.1
           (contains_base B E h S hS p x)).obj) (𝟙 _)
 
 /-- The comparison of `AlgebraicGeometry.Stack.sheafifiedPullbackComparison` with the left
@@ -227,12 +227,12 @@ of `SheafOfModules.pullback` along `ε_a` out of the pullback of presheaves of m
 sheafification, read at the map `a_{small}^♯` of Stacks 06WC rather than at the structure map of
 `ε_a` itself. -/
 public noncomputable def pullbackConstructionComparisonIso :
-    SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj y).left.obj
+    SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj y).left.1
           (contains_base B E h S hS p y)) ⋙
         PresheafOfModules.pullback.{u} (SmallEtale.smallEtaleStructureMapRing E
           (smallEtaleBaseMorphism B E h S hS p φ)).hom ⋙
         PresheafOfModules.sheafification
-          (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.obj
+          (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.1
             (contains_base B E h S hS p x)).obj) (𝟙 _) ≅
       sheafifiedPullbackComparison B E h S hS p hp τ hτ φ :=
   isoWhiskerLeft _ (isoWhiskerRight
@@ -302,7 +302,7 @@ public theorem conjugateEquiv_sheafifiedPullbackComparisonIso_hom :
         (pullbackConstructionComparisonIso B E h S hS p hp τ hτ φ) from rfl,
     Stacks.CategoryTheory.conjugateEquiv_ofNatIsoLeft_right]
   refine Eq.trans (congrArg _ ?_) hcomp
-  change (pullbackConstructionComparisonIso B E h S hS p hp τ hτ φ).hom ≫
+  show (pullbackConstructionComparisonIso B E h S hS p hp τ hτ φ).hom ≫
       ((pullbackConstructionComparisonIso B E h S hS p hp τ hτ φ).symm ≪≫
         (SheafOfModules.pullbackIso.{u} (SmallEtale.smallEtaleStructureMapRing E
           (smallEtaleBaseMorphism B E h S hS p φ))).symm).hom =
@@ -317,7 +317,7 @@ definition of that identification, with its first two factors packaged as the si
 of the sheafified Stacks 06WC pullback with the pullback of sheaves of modules along `ε_a`. -/
 public theorem associatedModuleSmallEtaleBaseChangeIso_eq :
     associatedModuleSmallEtaleBaseChangeIso B E h S hS p hp τ hτ φ =
-      isoWhiskerLeft (SmallEtale.associatedModule E (p.obj y).left.obj
+      isoWhiskerLeft (SmallEtale.associatedModule E (p.obj y).left.1
             (contains_base B E h S hS p y))
           (sheafifiedPullbackComparisonIso B E h S hS p hp τ hτ φ) ≪≫
         (SmallEtale.associatedModuleBaseChangeIso E
@@ -352,7 +352,7 @@ public noncomputable def sheafifiedPullbackComparisonCompIso :
 /-- The component of `AlgebraicGeometry.Stack.sheafifiedPullbackComparisonCompIso` at a sheaf of
 modules, read off from its definition. -/
 public theorem sheafifiedPullbackComparisonCompIso_hom_app
-    (M : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.obj
+    (M : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.1
       (contains_base B E h S hS p z))) :
     (sheafifiedPullbackComparisonCompIso B E h S hS p hp τ hτ φ ψ).hom.app M =
       (sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).map
@@ -371,10 +371,10 @@ public theorem sheafifiedPullbackComparisonCompIso_hom_app
 one module, read off as the identification of Stacks 03LC (1) preceded by
 `AlgebraicGeometry.Stack.sheafifiedPullbackComparisonIso`. -/
 public theorem associatedModuleObjSmallEtaleBaseChangeIso_hom
-    (𝓗 : (p.obj y).left.obj.Modules) :
+    (𝓗 : (p.obj y).left.1.Modules) :
     (associatedModuleObjSmallEtaleBaseChangeIso B E h S hS p hp τ hτ φ 𝓗).hom =
       (sheafifiedPullbackComparisonIso B E h S hS p hp τ hτ φ).hom.app
-          ((SmallEtale.associatedModule E (p.obj y).left.obj
+          ((SmallEtale.associatedModule E (p.obj y).left.1
             (contains_base B E h S hS p y)).obj 𝓗) ≫
         (SmallEtale.associatedModuleBaseChangeIso E
           (smallEtaleBaseMorphism B E h S hS p φ)).inv.app 𝓗 :=
@@ -399,17 +399,17 @@ exchange law for whiskerings moves it from one to the other.  No hypothesis on t
 the module is used: in particular the comparison map `c_φ` of Stacks 06WC is not assumed
 invertible, here or anywhere this file reaches. -/
 public theorem associatedModuleObjSmallEtaleBaseChangeIso_comp
-    (𝓖 : (p.obj z).left.obj.Modules) :
+    (𝓖 : (p.obj z).left.1.Modules) :
     (sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).map
           (associatedModuleObjSmallEtaleBaseChangeIso B E h S hS p hp τ hτ ψ 𝓖).hom ≫
         (associatedModuleObjSmallEtaleBaseChangeIso B E h S hS p hp τ hτ φ
           ((Scheme.Modules.pullback (SmallEtale.schemeHom E
             (smallEtaleBaseMorphism B E h S hS p ψ))).obj 𝓖)).hom =
       (sheafifiedPullbackComparisonCompIso B E h S hS p hp τ hτ φ ψ).hom.app
-          ((SmallEtale.associatedModule E (p.obj z).left.obj
+          ((SmallEtale.associatedModule E (p.obj z).left.1
             (contains_base B E h S hS p z)).obj 𝓖) ≫
         (associatedModuleObjSmallEtaleBaseChangeIso B E h S hS p hp τ hτ (φ ≫ ψ) 𝓖).hom ≫
-        (SmallEtale.associatedModule E (p.obj x).left.obj (contains_base B E h S hS p x)).map
+        (SmallEtale.associatedModule E (p.obj x).left.1 (contains_base B E h S hS p x)).map
           ((Scheme.Modules.pullbackFactoredComp
             (SmallEtale.schemeHom E (smallEtaleBaseMorphism B E h S hS p φ))
             (SmallEtale.schemeHom E (smallEtaleBaseMorphism B E h S hS p ψ))
@@ -426,7 +426,7 @@ public theorem associatedModuleObjSmallEtaleBaseChangeIso_comp
           ((SmallEtale.associatedModuleBaseChangeIso E
             (smallEtaleBaseMorphism B E h S hS p ψ)).inv.app 𝓖) ≫
         (sheafifiedPullbackComparisonIso B E h S hS p hp τ hτ φ).hom.app
-            ((SmallEtale.associatedModule E (p.obj y).left.obj
+            ((SmallEtale.associatedModule E (p.obj y).left.1
                 (contains_base B E h S hS p y)).obj
               ((Scheme.Modules.pullback (SmallEtale.schemeHom E
                 (smallEtaleBaseMorphism B E h S hS p ψ))).obj 𝓖)) ≫
@@ -437,7 +437,7 @@ public theorem associatedModuleObjSmallEtaleBaseChangeIso_comp
       (sheafifiedPullbackComparisonIso B E h S hS p hp τ hτ φ).hom.app
             ((SheafOfModules.pullback.{u} (SmallEtale.smallEtaleStructureMapRing E
                 (smallEtaleBaseMorphism B E h S hS p ψ))).obj
-              ((SmallEtale.associatedModule E (p.obj z).left.obj
+              ((SmallEtale.associatedModule E (p.obj z).left.1
                 (contains_base B E h S hS p z)).obj 𝓖)) ≫
           (SheafOfModules.pullback.{u} (SmallEtale.smallEtaleStructureMapRing E
               (smallEtaleBaseMorphism B E h S hS p φ))).map
@@ -448,14 +448,14 @@ public theorem associatedModuleObjSmallEtaleBaseChangeIso_comp
             ((Scheme.Modules.pullback (SmallEtale.schemeHom E
               (smallEtaleBaseMorphism B E h S hS p ψ))).obj 𝓖) := by
     rw [← Category.assoc, ← Category.assoc, ← nat]
-  change (sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).map
+  show (sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).map
           ((sheafifiedPullbackComparisonIso B E h S hS p hp τ hτ ψ).hom.app
-              ((SmallEtale.associatedModule E (p.obj z).left.obj
+              ((SmallEtale.associatedModule E (p.obj z).left.1
                 (contains_base B E h S hS p z)).obj 𝓖) ≫
             (SmallEtale.associatedModuleBaseChangeIso E
               (smallEtaleBaseMorphism B E h S hS p ψ)).inv.app 𝓖) ≫
         ((sheafifiedPullbackComparisonIso B E h S hS p hp τ hτ φ).hom.app
-            ((SmallEtale.associatedModule E (p.obj y).left.obj
+            ((SmallEtale.associatedModule E (p.obj y).left.1
                 (contains_base B E h S hS p y)).obj
               ((Scheme.Modules.pullback (SmallEtale.schemeHom E
                 (smallEtaleBaseMorphism B E h S hS p ψ))).obj 𝓖)) ≫
@@ -465,29 +465,29 @@ public theorem associatedModuleObjSmallEtaleBaseChangeIso_comp
               (smallEtaleBaseMorphism B E h S hS p ψ))).obj 𝓖)) =
       ((sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).map
             ((sheafifiedPullbackComparisonIso B E h S hS p hp τ hτ ψ).hom.app
-              ((SmallEtale.associatedModule E (p.obj z).left.obj
+              ((SmallEtale.associatedModule E (p.obj z).left.1
                 (contains_base B E h S hS p z)).obj 𝓖)) ≫
           (sheafifiedPullbackComparisonIso B E h S hS p hp τ hτ φ).hom.app
               ((SheafOfModules.pullback.{u} (SmallEtale.smallEtaleStructureMapRing E
                 (smallEtaleBaseMorphism B E h S hS p ψ))).obj
-                ((SmallEtale.associatedModule E (p.obj z).left.obj
+                ((SmallEtale.associatedModule E (p.obj z).left.1
                   (contains_base B E h S hS p z)).obj 𝓖)) ≫
             (SmallEtale.smallEtalePullbackFactoredCompIso E
                   (smallEtaleBaseMorphism B E h S hS p φ)
                   (smallEtaleBaseMorphism B E h S hS p ψ)
                   (smallEtaleBaseMorphism B E h S hS p (φ ≫ ψ))
                   (smallEtaleBaseMorphism_comp B E h S hS p φ ψ).symm).hom.app
-              ((SmallEtale.associatedModule E (p.obj z).left.obj
+              ((SmallEtale.associatedModule E (p.obj z).left.1
                 (contains_base B E h S hS p z)).obj 𝓖) ≫
             (sheafifiedPullbackComparisonIso B E h S hS p hp τ hτ (φ ≫ ψ)).inv.app
-              ((SmallEtale.associatedModule E (p.obj z).left.obj
+              ((SmallEtale.associatedModule E (p.obj z).left.1
                 (contains_base B E h S hS p z)).obj 𝓖)) ≫
         ((sheafifiedPullbackComparisonIso B E h S hS p hp τ hτ (φ ≫ ψ)).hom.app
-              ((SmallEtale.associatedModule E (p.obj z).left.obj
+              ((SmallEtale.associatedModule E (p.obj z).left.1
                 (contains_base B E h S hS p z)).obj 𝓖) ≫
             (SmallEtale.associatedModuleBaseChangeIso E
               (smallEtaleBaseMorphism B E h S hS p (φ ≫ ψ))).inv.app 𝓖) ≫
-          (SmallEtale.associatedModule E (p.obj x).left.obj
+          (SmallEtale.associatedModule E (p.obj x).left.1
               (contains_base B E h S hS p x)).map
             ((Scheme.Modules.pullbackFactoredComp
               (SmallEtale.schemeHom E (smallEtaleBaseMorphism B E h S hS p φ))

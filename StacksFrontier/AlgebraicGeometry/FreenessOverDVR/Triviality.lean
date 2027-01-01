@@ -343,7 +343,7 @@ theorem exists_thickening_exponent_free_of_free_generic_and_thickening
   have hT : Ideal.span {π} ^ max e0 e1 • LinearMap.range ψ = ⊥ := by
     rw [pow_smul_eq_bot_iff]
     rintro _ ⟨y, rfl⟩
-    have hzero : π ^ max e0 e1 • y = 0 := Subtype.ext (pow_smul_eq_bot_iff.1 htors y y.property)
+    have hzero : π ^ max e0 e1 • y = 0 := Subtype.ext (pow_smul_eq_bot_iff.1 htors y y.2)
     rw [← map_smul, hzero, map_zero]
   exact hfree (LinearMap.range_eq_top.mp
     (range_eq_top_of_sup_range_mkQ_comp_eq_top hπ φ (LinearMap.range ψ) hT hsurj))

@@ -70,8 +70,7 @@ and the other unqualified names below are in `AlgebraicGeometry.Space`).
 
 All carriers lie in `|E'|`, so the rational equivalence on `X'` descends to `E'` (the descent
 lemma `isRationallyEquivalentToZeroCanonical_of_…_closedPushforward` of the module
-`ClosedPushforwardRationalEquivalenceDescentCanonical` under
-`StacksFrontier.AlgebraicGeometry.Spaces.Chow`).
+`StacksFrontier.AlgebraicGeometry.Spaces.Chow.ClosedPushforwardRationalEquivalenceDescentCanonical`).
 Nothing is assumed.
 
 ## Main results
@@ -129,7 +128,7 @@ constructed rules (sectionGysinRule), the flat pullbacks of cycles of 0EP8, CH =
 chowGroupCanonical of 0EQ6. Unconditional: the case W ⊄ D is 0EQQ for f^{-1}(W) → W (an identity \
 of cycles), the case W ⊆ D is 0EQR at one integral closed subspace, reassembled by 0EQ8"]
 theorem chowClassCanonical_gysinCycleMap_flatPullbackMap (α : CycleGroup D p (k + 1)) :
-    chowClassCanonical.{u + 1} D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
+    chowClassCanonical.{u + 1} D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
         (isGood_vanishingLocus D p' hp' _ _) (k + (r : ℤ))
         (gysinCycleMap D p' (pullbackSectionVanishingLocus D p hp p' hp' f L s)
           (isGood_vanishingLocus D p' hp' _ _) (k + (r : ℤ))
@@ -138,10 +137,10 @@ theorem chowClassCanonical_gysinCycleMap_flatPullbackMap (α : CycleGroup D p (k
             (isInvertibleSheaf_pullbackSheaf D p hp p' hp' f L hL))
           (flatPullbackMap D p' hp' p hp f.hom hfbase r hflat hr (k + 1) (k + (r : ℤ) + 1)
             (by ring) α)) =
-      chowClassCanonical.{u + 1} D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
+      chowClassCanonical.{u + 1} D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
         (isGood_vanishingLocus D p' hp' _ _) (k + (r : ℤ))
-        (flatPullbackMap D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
-          (isGood_vanishingLocus D p' hp' _ _) ((vanishingLocus D p hp L s).val.ι ≫ p)
+        (flatPullbackMap D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
+          (isGood_vanishingLocus D p' hp' _ _) ((vanishingLocus D p hp L s).1.ι ≫ p)
           (isGood_vanishingLocus D p hp L s)
           (pullbackVanishingLocusProjection D p hp p' hp' f L s hL)
           (pullbackVanishingLocusProjection_comp_structure D p hp p' hp' f L s hL hfbase) r
@@ -168,8 +167,8 @@ theorem sectionGysinChowGroupMap_flatPullbackChowMapCanonical (α : CycleGroup D
         (flatPullbackChowMapCanonical.{u + 1} D p' hp' p hp f.hom hfbase r hflat hr (k + 1)
           (k + (r : ℤ) + 1) (by ring) (chowClassCanonical.{u + 1} D p hp (k + 1) α)) =
       flatPullbackChowMapCanonical.{u + 1} D
-        ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
-        (isGood_vanishingLocus D p' hp' _ _) ((vanishingLocus D p hp L s).val.ι ≫ p)
+        ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
+        (isGood_vanishingLocus D p' hp' _ _) ((vanishingLocus D p hp L s).1.ι ≫ p)
         (isGood_vanishingLocus D p hp L s)
         (pullbackVanishingLocusProjection D p hp p' hp' f L s hL)
         (pullbackVanishingLocusProjection_comp_structure D p hp p' hp' f L s hL hfbase) r

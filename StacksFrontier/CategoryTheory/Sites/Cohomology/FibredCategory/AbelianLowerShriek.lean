@@ -71,9 +71,6 @@ colimits the construction of `g_!^{Ab}` needs.
 * [Stacks Project, Tag 0796](https://stacks.math.columbia.edu/tag/0796)
 -/
 
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uCocontinuous
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuous
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -98,13 +95,10 @@ admits a left adjoint `g_!^{Ab}`. The left adjoint is the sheafification of the 
 along `u.op`, so the only hypothesis is that abelian groups can be sheafified on the target
 site. -/
 @[stacks 08PC "part (1), abelian sheaves"]
-theorem abelianInverseImage_isRightAdjoint
+instance abelianInverseImage_isRightAdjoint
     [HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] :
     S.abelianInverseImage.IsRightAdjoint :=
   inferInstance
-
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.abelianInverseImage_isRightAdjoint
 
 /-- `g_!^{Ab} : Ab(C') ⥤ Ab(C)`, the lower-shriek functor on abelian sheaves: the chosen left
 adjoint of `g^{-1}`. -/
@@ -123,19 +117,23 @@ abbrev abelianLowerShriekAdjunction
 
 /-- The inverse image of abelian sheaves along `g` is additive: on underlying presheaves it is
 restriction along `u.op`, which reindexes the components of a natural transformation. -/
-theorem abelianInverseImage_additive : S.abelianInverseImage.Additive :=
+instance abelianInverseImage_additive : S.abelianInverseImage.Additive :=
   inferInstance
-
-attribute [local instance] abelianInverseImage_additive
 
 /-- The lower-shriek functor on abelian sheaves is additive, being a left adjoint of the additive
 functor `g^{-1}`. This is what lets it be applied degreewise to complexes of abelian sheaves. -/
-theorem abelianLowerShriek_additive
+instance abelianLowerShriek_additive
     [HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] :
     S.abelianLowerShriek.Additive :=
   inferInstance
 
-attribute [local instance] abelianLowerShriek_additive
+/-- The inverse image of abelian sheaves along `g` preserves finite limits: it is the right
+adjoint of `g_!^{Ab}`. No exactness input is needed for this half, only the existence of the
+lower-shriek functor. -/
+instance abelianInverseImage_preservesFiniteLimits
+    [HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] :
+    PreservesFiniteLimits S.abelianInverseImage :=
+  inferInstance
 
 section Exactness
 

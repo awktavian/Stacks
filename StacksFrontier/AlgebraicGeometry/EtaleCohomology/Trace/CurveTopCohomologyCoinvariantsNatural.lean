@@ -48,21 +48,19 @@ private theorem levelCoinvariantsModule_ρ_eq_one_of_mem {G : Type (u + 1)} [Gro
     [TopologicalSpace G] [IsTopologicalGroup G] (H : Subgroup G) [H.Normal] {ℓ : ℕ} [Fact ℓ.Prime]
     {r : ℕ} (ρ : G →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ) (k : ℕ) [NeZero (ℓ ^ k)] {g : G}
     (hg : g ∈ H) : (levelCoinvariantsModule H ρ hρ k).obj.obj.obj.ρ g = 1 :=
-  End.ext
-    (ModuleCat.hom_ext (LinearMap.ext fun v =>
-      levelCoinvariantsRepresentation_eq_of_mem H ρ k hg v))
+  ModuleCat.hom_ext (LinearMap.ext fun v => levelCoinvariantsRepresentation_eq_of_mem H ρ k hg v)
 
 /-! ### Trivial geometric monodromy -/
 
 section Trivial
 
-variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.obj] {k : Type u} [Field k]
-  [Fintype k] (f : U.obj ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
-  (j : CompactificationOf (Over.mk f)) (kbar : Type u)
+variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.1] {k : Type u} [Field k]
+  [Fintype k] (f : U.1 ⟶ Spec (.of k)) [IsCurve k f] [Smooth f] [LocallyOfFiniteType f]
+  [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f)) (kbar : Type u)
   [Field kbar] [Algebra k kbar] [IsAlgClosed kbar] (m : ℕ) [NeZero m] (p q : ℕ) [Fact p.Prime]
-  [CharP k p] (hcard : Fintype.card k = p ^ q) (x : GeometricPoint U.obj)
+  [CharP k p] (hcard : Fintype.card k = p ^ q) (x : GeometricPoint U.1)
   (hs : Function.Surjective (etaleFundamentalGroupMap f x))
-  (Q : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup U.obj x))
+  (Q : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup U.1 x))
   (hQ : ∀ g, etaleFundamentalGroupMap f x g = 1 → Q.obj.obj.obj.ρ g = 1)
 
 include hs hQ in
@@ -70,13 +68,13 @@ include hs hQ in
 `Q` with a continuous action of `π₁(U, x̄)` on which the geometric fundamental group acts
 trivially, `m` invertible in `k̄` and `φ` lying over the inverse of the Frobenius of `k`. -/
 theorem exists_addEquiv_compactSupportSheafCohomology_two_lisseEtaleSheaf_of_trivial_natural
-    (hm : IsUnit (m : kbar)) (hgi : GeometricallyIrreducible f) (φ : EtaleFundamentalGroup U.obj x)
+    (hm : IsUnit (m : kbar)) (hgi : GeometricallyIrreducible f) (φ : EtaleFundamentalGroup U.1 x)
     (hφ : etaleFundamentalGroupMap f x φ = (finiteFieldFrobenius p q hcard (x.map f))⁻¹) :
     ∃ θ : (compactSupportSheafCohomology (ZMod m) f j kbar 2).obj
         ((lisseEtaleSheaf B U x (ZMod m)).obj Q) ≃+ Q.obj.obj.obj.V,
       (∀ t, θ (((compactSupportSheafFrobenius (ZMod m) f j kbar p q hcard 2).app
           ((lisseEtaleSheaf B U x (ZMod m)).obj Q)).hom t) =
-        (p ^ q : ℕ) • (Q.obj.obj.obj.ρ φ).asHom.hom (θ t)) ∧
+        (p ^ q : ℕ) • (Q.obj.obj.obj.ρ φ).hom (θ t)) ∧
       ∀ (g : Q ⟶ Q) t, θ (((compactSupportSheafCohomology (ZMod m) f j kbar 2).map
           ((lisseEtaleSheaf B U x (ZMod m)).map g)).hom t) = g.hom.hom.hom.hom.hom (θ t) := by
   obtain ⟨u₀, _, h₀, hu₀⟩ := exists_isIso_twist_lisseEtaleSheaf_baseField_natural B U f kbar m p q
@@ -90,21 +88,21 @@ end Trivial
 
 section Levels
 
-variable (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime] [ConnectedSpace U.obj]
-  {k : Type u} [Field k] [Fintype k] (f : U.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime] [ConnectedSpace U.1]
+  {k : Type u} [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosure k kbar]
   [ConnectedSpace ↥(Limits.pullback f (Spec.map (CommRingCat.ofHom (algebraMap k kbar))))]
-  (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q) (x : GeometricPoint U.obj)
-  {r : ℕ} (τ : EtaleFundamentalGroup U.obj x →* GL (Fin r) ℚ_[ℓ]) (hτ : Continuous τ)
+  (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q) (x : GeometricPoint U.1)
+  {r : ℕ} (τ : EtaleFundamentalGroup U.1 x →* GL (Fin r) ℚ_[ℓ]) (hτ : Continuous τ)
 
 /-- **`H²_c(U_k̄, ℱ_{ρ,n+1}) ≅ ((ℤ/ℓ^{n+1})^r)_{π₁(U_k̄)}` with `π_U^* = q · ρ(φ)`, naturally**
 in the endomorphisms of the level module which descend to the coinvariants, for a smooth
 geometrically connected curve `U` over a finite field, `ρ` the integral model of `τ` and `φ` over
 the inverse of the Frobenius of `k`. -/
 theorem LAdicSheaf.exists_linearEquiv_compactSupportSheafCohomology_two_levelModule_natural
-    (hℓ : ℓ ≠ p) (φ : EtaleFundamentalGroup U.obj x)
+    (hℓ : ℓ ≠ p) (φ : EtaleFundamentalGroup U.1 x)
     (hφ : etaleFundamentalGroupMap f x φ = (finiteFieldFrobenius p q hcard (x.map f))⁻¹) (n : ℕ) :
     ∃ e : (compactSupportSheafCohomology (ZMod (ℓ ^ (n + 1))) f j kbar 2).obj
         ((lisseEtaleSheaf B U x (ZMod (ℓ ^ (n + 1)))).obj
@@ -137,7 +135,7 @@ theorem LAdicSheaf.exists_linearEquiv_compactSupportSheafCohomology_two_levelMod
   have : IsCurve k f := isCurve_of_smoothOfRelativeDimension_one_of_connectedSpace f
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed k
   have : CharP kbar p := (Algebra.charP_iff k kbar p).1 inferInstance
-  have := compactSpace_etaleFundamentalGroup U.obj x
+  have := compactSpace_etaleFundamentalGroup U.1 x
   have : NeZero (ℓ ^ (n + 1)) := ⟨pow_ne_zero _ (Fact.out : ℓ.Prime).ne_zero⟩
   have hgi : GeometricallyIrreducible f :=
     geometricallyIrreducible_of_connectedSpace_pullback_isAlgClosure kbar f ‹_›

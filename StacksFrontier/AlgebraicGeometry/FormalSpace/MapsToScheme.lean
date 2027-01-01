@@ -55,8 +55,8 @@ bijection for that affine target identifies them.
 The statement is phrased as the *unique existence of an equivalence with a prescribed
 quotient-stage behaviour* rather than as bijectivity of a separately named restriction function.
 That is strictly more informative — it pins the equivalence, not just its existence — and it is
-how a dependent statement can use it without having to reconstruct which map is meant. Internally
-the equivalence is `Equiv.ofBijective` applied to
+how a dependent statement can use it without having to reconstruct which map is meant. Internally the
+equivalence is `Equiv.ofBijective` applied to
 `AlgebraicGeometry.FormalSpace.restrictToFormalSpectrum`, the same restriction that
 `StacksFrontier.AlgebraicGeometry.FormalSpace.MapsToAffine` states Stacks 0AQF about, so the
 uniqueness clause is what identifies the two.
@@ -113,8 +113,7 @@ private noncomputable def schemeHomOfSheafHom
 
 private lemma local_of_quotient_jacobson {A : Type*} [CommRing A] {I : Ideal A}
     (hI : I ≤ (⊥ : Ideal A).jacobson) [IsLocalRing (A ⧸ I)] : IsLocalRing A := by
-  let : IsLocalHom (Ideal.Quotient.mk I) :=
-    isLocalHom_of_le_jacobson (hI.trans_eq Ideal.jacobson_bot)
+  let : IsLocalHom (Ideal.Quotient.mk I) := isLocalHom_of_le_jacobson_bot I hI
   exact RingHom.domain_isLocalRing (Ideal.Quotient.mk I)
 
 private lemma weakIdeal_le_jacobson {A : Type*} [CommRing A] [TopologicalSpace A]
@@ -164,19 +163,19 @@ private lemma weakIdeal_inf {A : Type*} [CommRing A] [TopologicalSpace A]
 private lemma factor_through_affine_open_of_closedPoint
     {R : Type*} [CommRing R] [IsLocalRing R] (X : Scheme)
     (f : Spec (.of R) ⟶ X) (U : X.affineOpens)
-    (hx : f (IsLocalRing.closedPoint R) ∈ U.val) :
-    ∃ g : Spec (.of R) ⟶ U.val.toScheme,
-      g ≫ Scheme.Opens.ι U.val = f := by
-  have hpre : f ⁻¹ᵁ U.val = ⊤ := Scheme.preimage_eq_top_of_closedPoint_mem f hx
-  have hrange : Set.range f ⊆ Set.range (Scheme.Opens.ι U.val) := by
+    (hx : f (IsLocalRing.closedPoint R) ∈ U.1) :
+    ∃ g : Spec (.of R) ⟶ U.1.toScheme,
+      g ≫ Scheme.Opens.ι U.1 = f := by
+  have hpre : f ⁻¹ᵁ U.1 = ⊤ := Scheme.preimage_eq_top_of_closedPoint_mem f hx
+  have hrange : Set.range f ⊆ Set.range (Scheme.Opens.ι U.1) := by
     rintro x ⟨y, rfl⟩
-    have hy : y ∈ f ⁻¹ᵁ U.val := by rw [hpre]; trivial
+    have hy : y ∈ f ⁻¹ᵁ U.1 := by rw [hpre]; trivial
     exact ⟨⟨f y, hy⟩, rfl⟩
-  refine ⟨IsOpenImmersion.lift (Scheme.Opens.ι U.val) f hrange, ?_⟩
+  refine ⟨IsOpenImmersion.lift (Scheme.Opens.ι U.1) f hrange, ?_⟩
   exact IsOpenImmersion.lift_fac _ _ _
 
 /-- Every point of a scheme lies in some affine open. -/
-private lemma exists_affineOpen_mem (X : Scheme) (x : X) : ∃ U : X.affineOpens, x ∈ U.val := by
+private lemma exists_affineOpen_mem (X : Scheme) (x : X) : ∃ U : X.affineOpens, x ∈ U.1 := by
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   exact ⟨⟨U, hU⟩, hxU⟩
@@ -184,9 +183,9 @@ private lemma exists_affineOpen_mem (X : Scheme) (x : X) : ∃ U : X.affineOpens
 private lemma affineOpen_contains_of_contains
     (B : BigFppfSite.{u}) {X : Scheme.{u}}
     (hX : B.Contains X) (U : X.affineOpens) :
-    B.Contains U.val.toScheme := by
-  change U.val.toScheme.size < B.cutoff
-  exact (Scheme.size_coe_opens_le X U.val).trans_lt hX
+    B.Contains U.1.toScheme := by
+  change U.1.toScheme.size < B.cutoff
+  exact (Scheme.size_coe_opens_le X U.1).trans_lt hX
 
 private lemma compatible_quotient_maps_agree_at_closedPoints
     {A : Type u} [CommRing A] [TopologicalSpace A]
@@ -195,28 +194,28 @@ private lemma compatible_quotient_maps_agree_at_closedPoints
     (I : Ideal A) (hI : TopologicalRing.IsWeakIdealOfDefinition I)
     [IsLocalRing (A ⧸ I)] (X : Scheme.{u})
     (f : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec (.of (A ⧸ J.val)) ⟶ X)
+      Spec (.of (A ⧸ J.1)) ⟶ X)
     (hf : ∀ (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-      (h : J.val ≤ L.val),
+      (h : J.1 ≤ L.1),
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ f J = f L)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-    [IsLocalRing (A ⧸ J.val)] :
-    f J (IsLocalRing.closedPoint (A ⧸ J.val)) =
+    [IsLocalRing (A ⧸ J.1)] :
+    f J (IsLocalRing.closedPoint (A ⧸ J.1)) =
       f ⟨I, hI⟩ (IsLocalRing.closedPoint (A ⧸ I)) := by
   let K : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } :=
-    ⟨I ⊓ J.val, TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right hI J.property.1⟩
-  let : IsLocalRing (A ⧸ K.val) := weakQuotient_isLocalRing hA I K.val hI K.property
-  have hKJ : K.val ≤ J.val := inf_le_right
-  have hKI : K.val ≤ I := inf_le_left
+    ⟨I ⊓ J.1, TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right hI J.2.1⟩
+  let : IsLocalRing (A ⧸ K.1) := weakQuotient_isLocalRing hA I K.1 hI K.2
+  have hKJ : K.1 ≤ J.1 := inf_le_right
+  have hKI : K.1 ≤ I := inf_le_left
   have key : ∀ (L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-      [IsLocalRing (A ⧸ L.val)] (h : K.val ≤ L.val),
-      f L (IsLocalRing.closedPoint (A ⧸ L.val)) = f K (IsLocalRing.closedPoint (A ⧸ K.val)) := by
+      [IsLocalRing (A ⧸ L.1)] (h : K.1 ≤ L.1),
+      f L (IsLocalRing.closedPoint (A ⧸ L.1)) = f K (IsLocalRing.closedPoint (A ⧸ K.1)) := by
     intro L _ h
     let : IsLocalHom (Ideal.Quotient.factor h) :=
       IsLocalHom.of_surjective _ (Ideal.Quotient.factor_surjective h)
     rw [← hf K L h]
     change f K ((Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)))
-      (IsLocalRing.closedPoint (A ⧸ L.val))) = _
+      (IsLocalRing.closedPoint (A ⧸ L.1))) = _
     rw [AlgebraicGeometry.Spec_closedPoint]
   exact (key J hKJ).trans (key ⟨I, hI⟩ hKI).symm
 
@@ -227,26 +226,26 @@ private lemma compatible_quotient_maps_factor_through_affine_open
     (I : Ideal A) (hI : TopologicalRing.IsWeakIdealOfDefinition I)
     [IsLocalRing (A ⧸ I)] (X : Scheme.{u})
     (f : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec (.of (A ⧸ J.val)) ⟶ X)
+      Spec (.of (A ⧸ J.1)) ⟶ X)
     (hf : ∀ (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-      (h : J.val ≤ L.val),
+      (h : J.1 ≤ L.1),
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ f J = f L)
     (U : X.affineOpens)
-    (hx : f ⟨I, hI⟩ (IsLocalRing.closedPoint (A ⧸ I)) ∈ U.val) :
+    (hx : f ⟨I, hI⟩ (IsLocalRing.closedPoint (A ⧸ I)) ∈ U.1) :
     ∃ g : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-        Spec (.of (A ⧸ J.val)) ⟶ U.val.toScheme,
-      (∀ J, g J ≫ Scheme.Opens.ι U.val = f J) ∧
+        Spec (.of (A ⧸ J.1)) ⟶ U.1.toScheme,
+      (∀ J, g J ≫ Scheme.Opens.ι U.1 = f J) ∧
       (∀ (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-        (h : J.val ≤ L.val),
+        (h : J.1 ≤ L.1),
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ g J = g L) := by
   have hex : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ g : Spec (.of (A ⧸ J.val)) ⟶ U.val.toScheme, g ≫ Scheme.Opens.ι U.val = f J := fun J => by
-    let : IsLocalRing (A ⧸ J.val) := weakQuotient_isLocalRing hA I J.val hI J.property
-    exact factor_through_affine_open_of_closedPoint (R := A ⧸ J.val) X (f J) U
+      ∃ g : Spec (.of (A ⧸ J.1)) ⟶ U.1.toScheme, g ≫ Scheme.Opens.ι U.1 = f J := fun J => by
+    let : IsLocalRing (A ⧸ J.1) := weakQuotient_isLocalRing hA I J.1 hI J.2
+    exact factor_through_affine_open_of_closedPoint (R := A ⧸ J.1) X (f J) U
       (compatible_quotient_maps_agree_at_closedPoints hA I hI X f hf J ▸ hx)
   choose g hg using hex
   refine ⟨g, hg, fun J L h => ?_⟩
-  apply (cancel_mono (Scheme.Opens.ι U.val)).1
+  apply (cancel_mono (Scheme.Opens.ι U.1)).1
   rw [Category.assoc, hg J, hg L]
   exact hf J L h
 
@@ -254,10 +253,10 @@ private noncomputable def affineOpenOverObject
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : Scheme.{u}} (hX : B.Contains X) (xS : X ⟶ S)
     (U : X.affineOpens) : BigAffineFppf B S hS := by
-  let hU : B.Contains U.val.toScheme := affineOpen_contains_of_contains B hX U
-  refine ⟨Over.mk ((ObjectProperty.homMk (Scheme.Opens.ι U.val) :
+  let hU : B.Contains U.1.toScheme := affineOpen_contains_of_contains B hX U
+  refine ⟨Over.mk ((ObjectProperty.homMk (Scheme.Opens.ι U.1) :
     B.obj hU ⟶ B.obj hX) ≫ (ObjectProperty.homMk xS : B.obj hX ⟶ B.obj hS)), ?_⟩
-  change IsAffine U.val.toScheme
+  change IsAffine U.1.toScheme
   infer_instance
 
 private noncomputable def affineStageOverMap
@@ -266,8 +265,8 @@ private noncomputable def affineStageOverMap
     (D : QuotientSystem B S hS A)
     {X : Scheme.{u}} (hX : B.Contains X) (xS : X ⟶ S)
     (U : X.affineOpens) (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-    (q : Spec (.of (A ⧸ J.val)) ⟶ U.val.toScheme)
-    (hq : q ≫ Scheme.Opens.ι U.val ≫ xS = D.overS J) :
+    (q : Spec (.of (A ⧸ J.1)) ⟶ U.1.toScheme)
+    (hq : q ≫ Scheme.Opens.ι U.1 ≫ xS = D.overS J) :
     (BigAffineFppf.inclusion B S hS).obj (D.stage J) ⟶
       (BigAffineFppf.inclusion B S hS).obj
         (affineOpenOverObject B S hS hX xS U) :=
@@ -280,8 +279,8 @@ private noncomputable def affineOpenOverMap
     (BigAffineFppf.inclusion B S hS).obj
       (affineOpenOverObject B S hS hX xS U) ⟶
     Over.mk (ObjectProperty.homMk xS : B.obj hX ⟶ B.obj hS) := by
-  let hU : B.Contains U.val.toScheme := affineOpen_contains_of_contains B hX U
-  refine Over.homMk (ObjectProperty.homMk (Scheme.Opens.ι U.val) :
+  let hU : B.Contains U.1.toScheme := affineOpen_contains_of_contains B hX U
+  refine Over.homMk (ObjectProperty.homMk (Scheme.Opens.ι U.1) :
     B.obj hU ⟶ B.obj hX) ?_
   apply ObjectProperty.hom_ext
   rfl
@@ -336,7 +335,7 @@ private theorem formalStageHom_compatible
     (X : BigFppfOver B S hS)
     (e : formalSpectrum D ⟶
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj X)
-    (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (h : J.val ≤ L.val) :
+    (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (h : J.1 ≤ L.1) :
     (BigAffineFppf.inclusion B S hS).map (D.transition h) ≫
         formalStageHom D X e J = formalStageHom D X e L := by
   let : (BigFppfOver.topology B S hS).Subcanonical :=
@@ -355,7 +354,7 @@ private theorem formalStageHom_scheme_compatible
     (X : BigFppfOver B S hS)
     (e : formalSpectrum D ⟶
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj X)
-    (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (h : J.val ≤ L.val) :
+    (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (h : J.1 ≤ L.1) :
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
       (BigFppfOver.toScheme B S hS).map (formalStageHom D X e J) =
     (BigFppfOver.toScheme B S hS).map (formalStageHom D X e L) := by
@@ -379,7 +378,7 @@ private theorem formalMap_factors_through_affineOpen
     (hx : (BigFppfOver.toScheme B S hS).map
         (formalStageHom D
           (Over.mk (ObjectProperty.homMk xS : B.obj hX ⟶ B.obj hS)) e ⟨I, hI⟩)
-        (IsLocalRing.closedPoint (A ⧸ I)) ∈ U.val) :
+        (IsLocalRing.closedPoint (A ⧸ I)) ∈ U.1) :
     ∃ eU : formalSpectrum D ⟶
         (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
           ((BigAffineFppf.inclusion B S hS).obj
@@ -392,15 +391,15 @@ private theorem formalMap_factors_through_affineOpen
   let : (BigFppfOver.topology B S hS).Subcanonical :=
     bigFppfOver_subcanonical B S hS
   let f : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec (.of (A ⧸ J.val)) ⟶ X :=
+      Spec (.of (A ⧸ J.1)) ⟶ X :=
     fun J => (BigFppfOver.toScheme B S hS).map (formalStageHom D Xo e J)
   have hf : ∀ (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-      (h : J.val ≤ L.val),
+      (h : J.1 ≤ L.1),
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ f J = f L :=
     formalStageHom_scheme_compatible D Xo e
   obtain ⟨g, hg, hgg⟩ := compatible_quotient_maps_factor_through_affine_open
     hA I hI X f hf U (by
-      convert hx using 1)
+      convert hx using 1 <;> rfl)
   let target : BigAffineFppf B S hS := affineOpenOverObject B S hS hX xS U
   let targetObj : BigFppfOver B S hS :=
     (BigAffineFppf.inclusion B S hS).obj target
@@ -409,13 +408,13 @@ private theorem formalMap_factors_through_affineOpen
       targetObj :=
     fun J => affineStageOverMap D hX xS U J (g J) (by
       calc
-        g J ≫ Scheme.Opens.ι U.val ≫ xS = f J ≫ xS := by
+        g J ≫ Scheme.Opens.ι U.1 ≫ xS = f J ≫ xS := by
           simpa [Category.assoc] using congrArg (fun z => z ≫ xS) (hg J)
         _ = D.overS J := by
           convert formalStageHom_commutes_with_base (D := D) (J := J) Xo e using 1
           rfl)
   have hq : ∀ (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-      (h : J.val ≤ L.val),
+      (h : J.1 ≤ L.1),
       (BigAffineFppf.inclusion B S hS).map (D.transition h) ≫ q J = q L :=
     fun J L h => Over.OverMorphism.ext (ObjectProperty.hom_ext _ (hgg J L h))
   let u : targetObj ⟶ Xo :=
@@ -426,7 +425,7 @@ private theorem formalMap_factors_through_affineOpen
     refine { app := fun J => (Sheaf.sheafifiedYoneda
       (BigFppfOver.topology B S hS)).map (q J), naturality := ?_ }
     intro J L a
-    let h : L.val ≤ J.val := leOfHom a
+    let h : L.1 ≤ J.1 := leOfHom a
     change (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
         ((BigAffineFppf.inclusion B S hS).map (D.transition h)) ≫
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map (q L) =
@@ -449,7 +448,7 @@ private theorem restrictToFormalSpectrum_comp
     {A : Type u} [CommRing A] [TopologicalSpace A]
     (D : QuotientSystem B S hS A) (p : Spec (.of A) ⟶ S)
     (hp : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p = D.overS J)
     (X Y : BigFppfOver B S hS) (u : X ⟶ Y)
     (f : (Over.mk p : Over S) ⟶ (Over.post B.inclusion).obj X) :
     restrictToFormalSpectrum D p hp Y
@@ -487,16 +486,16 @@ private noncomputable def affineOpenFactorMap
     (X : Scheme.{u}) (hX : B.Contains X) (xS : X ⟶ S)
     (f : (Over.mk p : Over S) ⟶ (Over.mk xS : Over S))
     (U : X.affineOpens)
-    (g : Spec (.of A) ⟶ U.val.toScheme)
-    (hg : g ≫ Scheme.Opens.ι U.val = f.left) :
+    (g : Spec (.of A) ⟶ U.1.toScheme)
+    (hg : g ≫ Scheme.Opens.ι U.1 = f.left) :
     (Over.mk p : Over S) ⟶ (Over.post B.inclusion).obj
       ((BigAffineFppf.inclusion B S hS).obj
         (affineOpenOverObject B S hS hX xS U)) := by
   refine Over.homMk g ?_
-  change g ≫ Scheme.Opens.ι U.val ≫ xS = p
+  change g ≫ Scheme.Opens.ι U.1 ≫ xS = p
   calc
-    g ≫ Scheme.Opens.ι U.val ≫ xS =
-        (g ≫ Scheme.Opens.ι U.val) ≫ xS := by simp [Category.assoc]
+    g ≫ Scheme.Opens.ι U.1 ≫ xS =
+        (g ≫ Scheme.Opens.ι U.1) ≫ xS := by simp [Category.assoc]
     _ = f.left ≫ xS := by rw [hg]
     _ = p := f.w
 
@@ -508,7 +507,7 @@ private theorem restriction_map_bijective
     (D : QuotientSystem B S hS A)
     (p : Spec (.of A) ⟶ S)
     (hp : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p = D.overS J)
     (I : Ideal A) (hI : TopologicalRing.IsWeakIdealOfDefinition I)
     [IsLocalRing (A ⧸ I)]
     (X : Scheme.{u}) (hX : B.Contains X) (xS : X ⟶ S) :
@@ -530,8 +529,8 @@ private theorem restriction_map_bijective
   · let f' := ordinaryHomAsBigFppfOver (hS := hS) p X hX xS f
     let g' := ordinaryHomAsBigFppfOver (hS := hS) p X hX xS g
     have hstage : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f.left =
-          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ g.left := fun J => by
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f.left =
+          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ g.left := fun J => by
       have hh := congrArg (fun z => formalSpectrumInclusion D (OrderDual.toDual J) ≫ z) hfg
       rw [restrictToFormalSpectrum_spec, restrictToFormalSpectrum_spec] at hh
       exact congrArg (BigFppfOver.toScheme B S hS).map
@@ -552,7 +551,7 @@ private theorem restriction_map_bijective
           (Ideal.Quotient.mk I)) (IsLocalRing.closedPoint (A ⧸ I))) at hh
       rwa [hclosed] at hh
     obtain ⟨U, hxU⟩ := exists_affineOpen_mem X (f.left (IsLocalRing.closedPoint A))
-    have hgxU : g.left (IsLocalRing.closedPoint A) ∈ U.val := hpoint ▸ hxU
+    have hgxU : g.left (IsLocalRing.closedPoint A) ∈ U.1 := hpoint ▸ hxU
     obtain ⟨fU, hfU⟩ := factor_through_affine_open_of_closedPoint
       (R := A) X f.left U hxU
     obtain ⟨gU, hgU⟩ := factor_through_affine_open_of_closedPoint
@@ -567,9 +566,9 @@ private theorem restriction_map_bijective
       refine colimit.hom_ext fun j => ?_
       let J0 := OrderDual.ofDual j
       have hquotU :
-          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J0.val)) ≫ fU =
-            Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J0.val)) ≫ gU := by
-        apply (cancel_mono (Scheme.Opens.ι U.val)).1
+          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J0.1)) ≫ fU =
+            Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J0.1)) ≫ gU := by
+        apply (cancel_mono (Scheme.Opens.ι U.1)).1
         rw [Category.assoc, Category.assoc, hfU, hgU]
         exact hstage J0
       have hstageU :
@@ -584,7 +583,7 @@ private theorem restriction_map_bijective
       ((bijective_map_into_affine hA D p hp W).1 hrestr)
     exact Over.OverMorphism.ext (by rw [← hfU, ← hgU, hleft])
   · let fJ : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-        Spec (.of (A ⧸ J.val)) ⟶ X :=
+        Spec (.of (A ⧸ J.1)) ⟶ X :=
       fun J => (BigFppfOver.toScheme B S hS).map
         (formalStageHom D Xo e J)
     obtain ⟨U, hxU⟩ := exists_affineOpen_mem X (fJ ⟨I, hI⟩ (IsLocalRing.closedPoint (A ⧸ I)))
@@ -616,7 +615,7 @@ public theorem existsUnique_equiv_specHom_formalSpectrumHom
     (D : QuotientSystem B S hS A)
     (p : Spec (.of A) ⟶ S)
     (hp : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p = D.overS J)
     (I : Ideal A) (hI : TopologicalRing.IsWeakIdealOfDefinition I)
     [IsLocalRing (A ⧸ I)]
     (X : Scheme.{u}) (hX : B.Contains X) (xS : X ⟶ S) :
@@ -629,7 +628,7 @@ public theorem existsUnique_equiv_specHom_formalSpectrumHom
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }),
         ∃ g : (BigAffineFppf.inclusion B S hS).obj (D.stage J) ⟶ Xo,
           B.inclusion.map g.left =
-              Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f.left ∧
+              Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f.left ∧
             formalSpectrumInclusion D (OrderDual.toDual J) ≫ e f =
               (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map g := by
   classical

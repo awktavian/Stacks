@@ -57,12 +57,6 @@ right exact, and in which coherence on the site implies finite type on the site.
 * [Stacks Project, Tag 07UF](https://stacks.math.columbia.edu/tag/07UF)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -99,7 +93,7 @@ theorem hasFiniteGlobalGenerators_of_generates (M : SheafOfModules.{w} R) {W : C
   obtain ⟨a, ha⟩ := ht Z.left g.left hg
   refine ⟨a, ?_⟩
   have hw : (g.left ≫ V.hom) = Z.hom := Over.w g
-  change ∑ i, a i • M.val.map Z.hom.op (s i) = M.val.map g.left.op x
+  show ∑ i, a i • M.val.map Z.hom.op (s i) = M.val.map g.left.op x
   rw [← hw]
   exact ha
 
@@ -118,11 +112,11 @@ theorem isFiniteTypeOnSite_of_presheaf_isFiniteType (M : SheafOfModules.{w} R)
   obtain ⟨I, U, hcov, hgen⟩ := h.exists_generators
   refine ⟨fun Z ↦ ?_⟩
   refine ⟨Σ Y : C, {g : Y ⟶ Z // (Sieve.ofObjects U Z).arrows g}, fun p ↦ p.1,
-    fun p ↦ p.2.val, ?_, ?_⟩
+    fun p ↦ p.2.1, ?_, ?_⟩
   · refine J.superset_covering ?_ (hcov Z)
     intro Y g hg
     exact Sieve.ofArrows_mk (fun p : Σ Y : C, {g : Y ⟶ Z // (Sieve.ofObjects U Z).arrows g} ↦ p.1)
-      (fun p ↦ p.2.val) ⟨Y, g, hg⟩
+      (fun p ↦ p.2.1) ⟨Y, g, hg⟩
   · rintro ⟨Y, g, hg⟩
     obtain ⟨i, ⟨a⟩⟩ := hg
     obtain ⟨n, s, hs⟩ := hgen i
@@ -143,37 +137,37 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The open subspace of an algebraic space cut out by an open set of its points, as an
 algebraic space over `S`.  This is the open subspace of Stacks 03BZ attached to the open set. -/
 noncomputable def openPointsSubspace (X : AlgebraicSpaces B S hS)
-    (W : Set (points B S hS X.obj)) (hW : IsOpen W) : AlgebraicSpaces B S hS :=
-  ⟨(openSubspaceOfPoints B S hS X.obj W).toFunctor,
-    (isOpenSubspace_openSubspaceOfPoints B S hS X.property W hW).1⟩
+    (W : Set (points B S hS X.1)) (hW : IsOpen W) : AlgebraicSpaces B S hS :=
+  ⟨(openSubspaceOfPoints B S hS X.1 W).toFunctor,
+    (isOpenSubspace_openSubspaceOfPoints B S hS X.2 W hW).1⟩
 
 /-- The inclusion of the open subspace cut out by an open set of points. -/
 noncomputable def openPointsSubspaceHom (X : AlgebraicSpaces B S hS)
-    (W : Set (points B S hS X.obj)) (hW : IsOpen W) : openPointsSubspace B S hS X W hW ⟶ X :=
-  ObjectProperty.homMk (openSubspaceOfPoints B S hS X.obj W).ι
+    (W : Set (points B S hS X.1)) (hW : IsOpen W) : openPointsSubspace B S hS X W hW ⟶ X :=
+  ObjectProperty.homMk (openSubspaceOfPoints B S hS X.1 W).ι
 
 /-- The inclusion of an open subspace is étale. -/
 theorem isEtale_openPointsSubspaceHom (X : AlgebraicSpaces B S hS)
-    (W : Set (points B S hS X.obj)) (hW : IsOpen W) :
+    (W : Set (points B S hS X.1)) (hW : IsOpen W) :
     IsEtale B S hS (openPointsSubspaceHom B S hS X W hW).hom :=
   isEtale_of_presheaf_etale B S hS
     (presheaf_etale_of_isOpenImmersion B S hS
-      (isOpenSubspace_openSubspaceOfPoints B S hS X.property W hW).2)
+      (isOpenSubspace_openSubspaceOfPoints B S hS X.2 W hW).2)
 
 /-- The point set of the open subspace cut out by an open set of points is that set. -/
 theorem range_pointsMap_openPointsSubspaceHom (X : AlgebraicSpaces B S hS)
-    (W : Set (points B S hS X.obj)) (hW : IsOpen W) :
-    Set.range (pointsMap B S hS (openPointsSubspace B S hS X W hW).obj
+    (W : Set (points B S hS X.1)) (hW : IsOpen W) :
+    Set.range (pointsMap B S hS (openPointsSubspace B S hS X W hW).1
       (openPointsSubspaceHom B S hS X W hW).hom) = W :=
   range_pointsMap_ι_openSubspaceOfPoints B S hS W
 
 /-- Restriction of a module to the open subspace cut out by an open set of points: the étale
 pullback along the inclusion, which for an étale morphism is plain restriction of sections. -/
 noncomputable def restrictToOpenPoints (X : AlgebraicSpaces B S hS)
-    (W : Set (points B S hS X.obj)) (hW : IsOpen W) :
-    Modules.{u, m} B S hS X.obj X.property ⥤
-      Modules.{u, m} B S hS (openPointsSubspace B S hS X W hW).obj
-        (openPointsSubspace B S hS X W hW).property :=
+    (W : Set (points B S hS X.1)) (hW : IsOpen W) :
+    Modules.{u, m} B S hS X.1 X.2 ⥤
+      Modules.{u, m} B S hS (openPointsSubspace B S hS X W hW).1
+        (openPointsSubspace B S hS X W hW).2 :=
   etaleModulePullback.{u, m} B S hS (openPointsSubspaceHom B S hS X W hW)
     (isEtale_openPointsSubspaceHom B S hS X W hW)
 
@@ -182,15 +176,15 @@ support.  The support of the restriction is the inverse image of the support, by
 in the form `AlgebraicGeometry.Space.supportOfSheaf_toSheaf_etaleModulePullback`, and a module
 with empty support is zero. -/
 theorem isZero_restrictToOpenPoints_of_disjoint_supportOfSheaf (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, m} B S hS X.obj X.property) (W : Set (points B S hS X.obj)) (hW : IsOpen W)
-    (hdisj : W ∩ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) = ∅) :
+    (M : Modules.{u, m} B S hS X.1 X.2) (W : Set (points B S hS X.1)) (hW : IsOpen W)
+    (hdisj : W ∩ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) = ∅) :
     IsZero ((restrictToOpenPoints.{u, m} B S hS X W hW).obj M) := by
   refine isZero_of_supportOfSheaf_eq_empty B S hS (openPointsSubspace B S hS X W hW) _ ?_
   rw [restrictToOpenPoints, supportOfSheaf_toSheaf_etaleModulePullback]
   apply Set.eq_empty_of_forall_notMem
   intro z hz
   refine Set.eq_empty_iff_forall_notMem.mp hdisj
-    (pointsMap B S hS (openPointsSubspace B S hS X W hW).obj
+    (pointsMap B S hS (openPointsSubspace B S hS X W hW).1
       (openPointsSubspaceHom B S hS X W hW).hom z) ⟨?_, hz⟩
   exact (range_pointsMap_openPointsSubspaceHom B S hS X W hW).subset ⟨z, rfl⟩
 
@@ -200,12 +194,12 @@ theorem isZero_restrictToOpenPoints_of_disjoint_supportOfSheaf (X : AlgebraicSpa
 outside the support of the sheaf: by Stacks 04K4 the set-valued stalk functors at two geometric
 points over the same point are isomorphic. -/
 theorem notMem_supportOfSheaf_of_subsingleton_stalkSet (X : AlgebraicSpaces B S hS)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{w})
-    (x : points B S hS X.obj) (p : GeometricPoint B S hS X.obj) (hp : p.LiesOver x)
+    (F : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{w})
+    (x : points B S hS X.1) (p : GeometricPoint B S hS X.1) (hp : p.LiesOver x)
     (hstalk : Subsingleton (stalkSet p (F.obj ⋙ forget AddCommGrpCat.{w}))) :
-    x ∉ supportOfSheaf B S hS X.obj F := by
+    x ∉ supportOfSheaf B S hS X.1 F := by
   rintro ⟨q, hq, hn⟩
-  obtain ⟨e⟩ := stalkSetFunctor_iso_of_liesOver.{u, w} X.property q p hq hp
+  obtain ⟨e⟩ := stalkSetFunctor_iso_of_liesOver.{u, w} X.2 q p hq hp
   exact hn ((e.app (F.obj ⋙ forget AddCommGrpCat.{w})).toEquiv.subsingleton_congr.mpr hstalk)
 
 /-- **The spreading-out lemma.**  A module of finite type on the small étale site of an
@@ -215,14 +209,13 @@ the image of that point.
 The support of a module of finite type is closed, by Stacks 07TZ, and the given point is
 outside it, so its complement is such an open neighbourhood. -/
 theorem exists_isOpen_isZero_restrictToOpenPoints (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, m} B S hS X.obj X.property) [SheafOfModules.IsFiniteTypeOnSite M]
-    (x : points B S hS X.obj) (p : GeometricPoint B S hS X.obj) (hp : p.LiesOver x)
+    (M : Modules.{u, m} B S hS X.1 X.2) [SheafOfModules.IsFiniteTypeOnSite M]
+    (x : points B S hS X.1) (p : GeometricPoint B S hS X.1) (hp : p.LiesOver x)
     (hstalk : Subsingleton (stalkSet p (M.val.presheaf ⋙ forget AddCommGrpCat.{m}))) :
-    ∃ (W : Set (points B S hS X.obj)) (hW : IsOpen W), x ∈ W ∧
+    ∃ (W : Set (points B S hS X.1)) (hW : IsOpen W), x ∈ W ∧
       IsZero ((restrictToOpenPoints.{u, m} B S hS X W hW).obj M) := by
-  set T := supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) with hT
-  have hclosed : IsClosed T :=
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property M
+  set T := supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) with hT
+  have hclosed : IsClosed T := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 M
   have hx : x ∉ T :=
     notMem_supportOfSheaf_of_subsingleton_stalkSet B S hS X _ x p hp hstalk
   refine ⟨Tᶜ, hclosed.isOpen_compl, hx, ?_⟩
@@ -235,15 +228,15 @@ theorem exists_isOpen_isZero_restrictToOpenPoints (X : AlgebraicSpaces B S hS)
 /-- The set-valued stalk at a geometric point of the abelian sheaf underlying an `𝒪_X`-module,
 as a functor on the category of `𝒪_X`-modules. -/
 noncomputable def moduleStalkSetFunctor (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) :
-    Modules.{u, m} B S hS X.obj X.property ⥤ Type (max (u + 1) m) :=
+    (p : GeometricPoint B S hS X.1) :
+    Modules.{u, m} B S hS X.1 X.2 ⥤ Type (max (u + 1) m) :=
   SheafOfModules.forget _ ⋙ PresheafOfModules.toPresheaf _ ⋙
     (Functor.whiskeringRight _ _ _).obj (forget AddCommGrpCat.{m}) ⋙ stalkSetFunctor p
 
 /-- The stalk functor of `𝒪_X`-modules evaluates to the set-valued stalk of the underlying
 abelian sheaf. -/
 theorem moduleStalkSetFunctor_obj (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) (M : Modules.{u, m} B S hS X.obj X.property) :
+    (p : GeometricPoint B S hS X.1) (M : Modules.{u, m} B S hS X.1 X.2) :
     (moduleStalkSetFunctor B S hS X p).obj M =
       stalkSet p (M.val.presheaf ⋙ forget AddCommGrpCat.{m}) :=
   rfl
@@ -251,7 +244,7 @@ theorem moduleStalkSetFunctor_obj (X : AlgebraicSpaces B S hS)
 /-- **The map `φ_x̄` of Stacks 07UF.**  The map on set-valued stalks at a geometric point
 induced by a morphism of `𝒪_X`-modules. -/
 noncomputable def moduleStalkSetMap (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) {M N : Modules.{u, m} B S hS X.obj X.property} (φ : M ⟶ N) :
+    (p : GeometricPoint B S hS X.1) {M N : Modules.{u, m} B S hS X.1 X.2} (φ : M ⟶ N) :
     stalkSet p (M.val.presheaf ⋙ forget AddCommGrpCat.{m}) →
       stalkSet p (N.val.presheaf ⋙ forget AddCommGrpCat.{m}) :=
   stalkSetMap p (Functor.whiskerRight ((PresheafOfModules.toPresheaf _).map φ.val)
@@ -259,7 +252,7 @@ noncomputable def moduleStalkSetMap (X : AlgebraicSpaces B S hS)
 
 /-- The stalk functor of `𝒪_X`-modules acts on a morphism by the induced map on stalks. -/
 theorem moduleStalkSetFunctor_map (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) {M N : Modules.{u, m} B S hS X.obj X.property} (φ : M ⟶ N) :
+    (p : GeometricPoint B S hS X.1) {M N : Modules.{u, m} B S hS X.1 X.2} (φ : M ⟶ N) :
     (moduleStalkSetFunctor B S hS X p).map φ =
       TypeCat.ofHom (moduleStalkSetMap B S hS X p φ) :=
   rfl
@@ -268,14 +261,14 @@ theorem moduleStalkSetFunctor_map (X : AlgebraicSpaces B S hS)
 presheaf of abelian groups and then to sets preserves finite limits, and the set-valued stalk of
 a presheaf at a geometric point preserves finite limits by Stacks 04K1, part (4). -/
 theorem preservesFiniteLimits_moduleStalkSetFunctor (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) :
+    (p : GeometricPoint B S hS X.1) :
     PreservesFiniteLimits (moduleStalkSetFunctor.{u, m} B S hS X p) := by
-  let H : ((SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type m) ⥤ Type (max (u + 1) m) := stalkSetFunctor p
+  let H : ((SmallEtale B S hS X.1)ᵒᵖ ⥤ Type m) ⥤ Type (max (u + 1) m) := stalkSetFunctor p
   have hH : PreservesFiniteLimits H :=
-    presheafSetStalk_preservesFiniteLimits B S hS X.obj X.property p
-  let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O
+    presheafSetStalk_preservesFiniteLimits B S hS X.1 X.2 p
+  let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O
   let A := SheafOfModules.forget.{m} R ⋙ PresheafOfModules.toPresheaf R.obj
-  let G := (Functor.whiskeringRight (SmallEtale B S hS X.obj)ᵒᵖ AddCommGrpCat.{m}
+  let G := (Functor.whiskeringRight (SmallEtale B S hS X.1)ᵒᵖ AddCommGrpCat.{m}
     (Type m)).obj (forget AddCommGrpCat.{m})
   exact @comp_preservesFiniteLimits _ _ _ _ _ _ A (G ⋙ H) inferInstance
     (comp_preservesFiniteLimits G H)
@@ -283,7 +276,7 @@ theorem preservesFiniteLimits_moduleStalkSetFunctor (X : AlgebraicSpaces B S hS)
 /-- The set-valued stalk of the zero `𝒪_X`-module at a geometric point is a subsingleton: the
 stalk functor is left exact, so it carries the zero module to a terminal set. -/
 theorem subsingleton_moduleStalkSetFunctor_obj_zero (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) :
+    (p : GeometricPoint B S hS X.1) :
     Subsingleton ((moduleStalkSetFunctor.{u, m} B S hS X p).obj 0) := by
   have := preservesFiniteLimits_moduleStalkSetFunctor.{u, m} B S hS X p
   have : Unique ((moduleStalkSetFunctor.{u, m} B S hS X p).obj 0) :=
@@ -294,36 +287,35 @@ theorem subsingleton_moduleStalkSetFunctor_obj_zero (X : AlgebraicSpaces B S hS)
 /-- The zero morphism of `𝒪_X`-modules induces a constant map on set-valued stalks, because it
 factors through the zero module and the stalk of the zero module is a subsingleton. -/
 theorem moduleStalkSetMap_zero_eq (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) {M N : Modules.{u, m} B S hS X.obj X.property}
+    (p : GeometricPoint B S hS X.1) {M N : Modules.{u, m} B S hS X.1 X.2}
     (a b : stalkSet p (M.val.presheaf ⋙ forget AddCommGrpCat.{m})) :
     moduleStalkSetMap B S hS X p (0 : M ⟶ N) a =
       moduleStalkSetMap B S hS X p (0 : M ⟶ N) b := by
   have := subsingleton_moduleStalkSetFunctor_obj_zero.{u, m} B S hS X p
   set T := moduleStalkSetFunctor.{u, m} B S hS X p
-  change T.map (0 : M ⟶ N) a = T.map (0 : M ⟶ N) b
-  rw [show (0 : M ⟶ N) = (0 : M ⟶ 0) ≫
-      (0 : (0 : Modules.{u, m} B S hS X.obj X.property) ⟶ N) by simp,
+  show T.map (0 : M ⟶ N) a = T.map (0 : M ⟶ N) b
+  rw [show (0 : M ⟶ N) = (0 : M ⟶ 0) ≫ (0 : (0 : Modules.{u, m} B S hS X.1 X.2) ⟶ N) by simp,
     Functor.map_comp]
-  exact congrArg (T.map (0 : (0 : Modules.{u, m} B S hS X.obj X.property) ⟶ N))
+  exact congrArg (T.map (0 : (0 : Modules.{u, m} B S hS X.1 X.2) ⟶ N))
     (Subsingleton.elim _ _)
 
 /-- Two successive maps of `𝒪_X`-modules with zero composite induce a map on set-valued stalks
 whose composite is constant. -/
 private theorem moduleStalkSetMap_comp_eq_of_comp_eq_zero (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) {L M N : Modules.{u, m} B S hS X.obj X.property} {f : L ⟶ M}
+    (p : GeometricPoint B S hS X.1) {L M N : Modules.{u, m} B S hS X.1 X.2} {f : L ⟶ M}
     {g : M ⟶ N} (h : f ≫ g = 0)
     (a b : stalkSet p (L.val.presheaf ⋙ forget AddCommGrpCat.{m})) :
     moduleStalkSetMap B S hS X p g (moduleStalkSetMap B S hS X p f a) =
       moduleStalkSetMap B S hS X p g (moduleStalkSetMap B S hS X p f b) := by
   set T := moduleStalkSetFunctor.{u, m} B S hS X p
-  change (T.map f ≫ T.map g) a = (T.map f ≫ T.map g) b
+  show (T.map f ≫ T.map g) a = (T.map f ≫ T.map g) b
   rw [← Functor.map_comp, h]
   exact moduleStalkSetMap_zero_eq B S hS X p a b
 
 /-- A monomorphism of `𝒪_X`-modules is injective on the set-valued stalk at every geometric
 point, the stalk functor being left exact. -/
 theorem injective_moduleStalkSetMap_of_mono (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) {M N : Modules.{u, m} B S hS X.obj X.property} (φ : M ⟶ N)
+    (p : GeometricPoint B S hS X.1) {M N : Modules.{u, m} B S hS X.1 X.2} (φ : M ⟶ N)
     [Mono φ] : Function.Injective (moduleStalkSetMap B S hS X p φ) := by
   have := preservesFiniteLimits_moduleStalkSetFunctor.{u, m} B S hS X p
   exact (mono_iff_injective ((moduleStalkSetFunctor.{u, m} B S hS X p).map φ)).1 inferInstance
@@ -332,21 +324,21 @@ theorem injective_moduleStalkSetMap_of_mono (X : AlgebraicSpaces B S hS)
 point.**  An epimorphism of sheaves of modules is locally surjective on underlying abelian
 sheaves, and local surjectivity is detected on geometric stalks by Stacks 04K5. -/
 theorem surjective_moduleStalkSetMap_of_epi (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
+    (p : GeometricPoint B S hS X.1) {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
     [Epi φ] : Function.Surjective (moduleStalkSetMap B S hS X p φ) := by
-  let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O
+  let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O
   let A := SheafOfModules.toSheaf.{u} R
-  let T := A ⋙ sheafCompose (SmallEtale.topology B S hS X.obj) (forget AddCommGrpCat.{u})
+  let T := A ⋙ sheafCompose (SmallEtale.topology B S hS X.1) (forget AddCommGrpCat.{u})
   have : PreservesFiniteColimits A := PreservesColimitsOfSize.preservesFiniteColimits A
-  exact (surjective_iff_stalkSetMap_surjective B S hS X.obj X.property (T.map φ)).1
-    ((Presheaf.isLocallySurjective_iff_whisker_forget (SmallEtale.topology B S hS X.obj)
+  exact (surjective_iff_stalkSetMap_surjective B S hS X.1 X.2 (T.map φ)).1
+    ((Presheaf.isLocallySurjective_iff_whisker_forget (SmallEtale.topology B S hS X.1)
       (A.map φ).hom).1 ((Sheaf.isLocallySurjective_iff_epi' AddCommGrpCat (A.map φ)).2
         inferInstance)) p
 
 /-- If a morphism of `𝒪_X`-modules is injective on the set-valued stalk at a geometric point,
 the stalk of its kernel at that point is a subsingleton. -/
 theorem subsingleton_moduleStalkSet_kernel_of_injective (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) {M N : Modules.{u, m} B S hS X.obj X.property} (φ : M ⟶ N)
+    (p : GeometricPoint B S hS X.1) {M N : Modules.{u, m} B S hS X.1 X.2} (φ : M ⟶ N)
     (hinj : Function.Injective (moduleStalkSetMap B S hS X p φ)) :
     Subsingleton (stalkSet p ((kernel φ).val.presheaf ⋙ forget AddCommGrpCat.{m})) := by
   refine ⟨fun a b => injective_moduleStalkSetMap_of_mono B S hS X p (kernel.ι φ)
@@ -355,7 +347,7 @@ theorem subsingleton_moduleStalkSet_kernel_of_injective (X : AlgebraicSpaces B S
 /-- If a morphism of `𝒪_X`-modules is surjective on the set-valued stalk at a geometric point,
 the stalk of its cokernel at that point is a subsingleton. -/
 theorem subsingleton_moduleStalkSet_cokernel_of_surjective (X : AlgebraicSpaces B S hS)
-    (p : GeometricPoint B S hS X.obj) {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
+    (p : GeometricPoint B S hS X.1) {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
     (hsurj : Function.Surjective (moduleStalkSetMap B S hS X p φ)) :
     Subsingleton (stalkSet p ((cokernel φ).val.presheaf ⋙ forget AddCommGrpCat.{u})) := by
   have hπ := surjective_moduleStalkSetMap_of_epi B S hS X p (cokernel.π φ)
@@ -370,7 +362,7 @@ theorem subsingleton_moduleStalkSet_cokernel_of_surjective (X : AlgebraicSpaces 
 Stacks 03DL(8) and the passage from the sectionwise to the categorical form of Stacks
 03DL(5). -/
 theorem isFiniteTypeOnSite_of_isCoherentOnSite (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) [SheafOfModules.IsCoherentOnSite M] :
+    (M : Modules.{u, u} B S hS X.1 X.2) [SheafOfModules.IsCoherentOnSite M] :
     SheafOfModules.IsFiniteTypeOnSite M :=
   Stacks.SheafOfModules.isFiniteTypeOnSite_of_presheaf_isFiniteType M
     SheafOfModules.IsCoherentOnSite.isFiniteType
@@ -378,7 +370,7 @@ theorem isFiniteTypeOnSite_of_isCoherentOnSite (X : AlgebraicSpaces B S hS)
 /-- The kernel of a morphism of `𝒪_X`-modules coherent on the small étale site is of finite
 type on that site: it is coherent by Stacks 01BY(3), and a coherent module is of finite type. -/
 theorem isFiniteTypeOnSite_kernel (X : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS X.obj X.property} [SheafOfModules.IsCoherentOnSite M]
+    {M N : Modules.{u, u} B S hS X.1 X.2} [SheafOfModules.IsCoherentOnSite M]
     [SheafOfModules.IsCoherentOnSite N] (φ : M ⟶ N) :
     SheafOfModules.IsFiniteTypeOnSite (kernel φ) :=
   have := Stacks.SheafOfModules.isCoherentOnSite_kernel
@@ -388,7 +380,7 @@ theorem isFiniteTypeOnSite_kernel (X : AlgebraicSpaces B S hS)
 /-- The cokernel of a morphism of `𝒪_X`-modules coherent on the small étale site is of finite
 type on that site: it is coherent by Stacks 01BY(3), and a coherent module is of finite type. -/
 theorem isFiniteTypeOnSite_cokernel (X : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS X.obj X.property} [SheafOfModules.IsCoherentOnSite M]
+    {M N : Modules.{u, u} B S hS X.1 X.2} [SheafOfModules.IsCoherentOnSite M]
     [SheafOfModules.IsCoherentOnSite N] (φ : M ⟶ N) :
     SheafOfModules.IsFiniteTypeOnSite (cokernel φ) :=
   have := Stacks.SheafOfModules.isCoherentOnSite_cokernel φ
@@ -401,8 +393,8 @@ theorem isFiniteTypeOnSite_cokernel (X : AlgebraicSpaces B S hS)
 monomorphism there: étale restriction of modules is left exact, so it carries the kernel of the
 morphism to the kernel of its restriction. -/
 theorem mono_restrictToOpenPoints_map_of_isZero_kernel (X : AlgebraicSpaces B S hS)
-    (W : Set (points B S hS X.obj)) (hW : IsOpen W)
-    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
+    (W : Set (points B S hS X.1)) (hW : IsOpen W)
+    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
     (h : IsZero ((restrictToOpenPoints.{u, u} B S hS X W hW).obj (kernel φ))) :
     Mono ((restrictToOpenPoints.{u, u} B S hS X W hW).map φ) := by
   have : PreservesFiniteLimits (restrictToOpenPoints.{u, u} B S hS X W hW) :=
@@ -416,8 +408,8 @@ theorem mono_restrictToOpenPoints_map_of_isZero_kernel (X : AlgebraicSpaces B S 
 epimorphism there: étale restriction of modules is right exact, so it carries the cokernel of
 the morphism to the cokernel of its restriction. -/
 theorem epi_restrictToOpenPoints_map_of_isZero_cokernel (X : AlgebraicSpaces B S hS)
-    (W : Set (points B S hS X.obj)) (hW : IsOpen W)
-    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
+    (W : Set (points B S hS X.1)) (hW : IsOpen W)
+    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
     (h : IsZero ((restrictToOpenPoints.{u, u} B S hS X W hW).obj (cokernel φ))) :
     Epi ((restrictToOpenPoints.{u, u} B S hS X W hW).map φ) := by
   have : PreservesFiniteColimits (restrictToOpenPoints.{u, u} B S hS X W hW) :=
@@ -431,20 +423,20 @@ theorem epi_restrictToOpenPoints_map_of_isZero_cokernel (X : AlgebraicSpaces B S
 single open subspace containing the image of that point: the complement of the union of their
 supports, which is closed by Stacks 07TZ. -/
 theorem exists_isOpen_isZero_restrictToOpenPoints_pair (X : AlgebraicSpaces B S hS)
-    (M N : Modules.{u, m} B S hS X.obj X.property) [SheafOfModules.IsFiniteTypeOnSite M]
+    (M N : Modules.{u, m} B S hS X.1 X.2) [SheafOfModules.IsFiniteTypeOnSite M]
     [SheafOfModules.IsFiniteTypeOnSite N]
-    (x : points B S hS X.obj) (p : GeometricPoint B S hS X.obj) (hp : p.LiesOver x)
+    (x : points B S hS X.1) (p : GeometricPoint B S hS X.1) (hp : p.LiesOver x)
     (hM : Subsingleton (stalkSet p (M.val.presheaf ⋙ forget AddCommGrpCat.{m})))
     (hN : Subsingleton (stalkSet p (N.val.presheaf ⋙ forget AddCommGrpCat.{m}))) :
-    ∃ (W : Set (points B S hS X.obj)) (hW : IsOpen W), x ∈ W ∧
+    ∃ (W : Set (points B S hS X.1)) (hW : IsOpen W), x ∈ W ∧
       IsZero ((restrictToOpenPoints.{u, m} B S hS X W hW).obj M) ∧
       IsZero ((restrictToOpenPoints.{u, m} B S hS X W hW).obj N) := by
-  have hcM : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M)) :=
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property M
-  have hcN : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj N)) :=
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property N
-  refine ⟨(supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ∪
-    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj N))ᶜ,
+  have hcM : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M)) :=
+    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 M
+  have hcN : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj N)) :=
+    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 N
+  refine ⟨(supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ∪
+    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj N))ᶜ,
     (hcM.union hcN).isOpen_compl, ?_, ?_, ?_⟩
   · rintro (h | h)
     · exact notMem_supportOfSheaf_of_subsingleton_stalkSet B S hS X _ x p hp hM h
@@ -464,10 +456,10 @@ finite type is closed by Stacks 07TZ on any algebraic space, so the statement he
 generalisation. -/
 @[stacks 07UF "part (1)"]
 theorem exists_isOpen_isZero_restrictToOpenPoints_of_isCoherent (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property M]
-    (x : points B S hS X.obj) (p : GeometricPoint B S hS X.obj) (hp : p.LiesOver x)
+    (M : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 M]
+    (x : points B S hS X.1) (p : GeometricPoint B S hS X.1) (hp : p.LiesOver x)
     (hstalk : Subsingleton (stalkSet p (M.val.presheaf ⋙ forget AddCommGrpCat.{u}))) :
-    ∃ (W : Set (points B S hS X.obj)) (hW : IsOpen W), x ∈ W ∧
+    ∃ (W : Set (points B S hS X.1)) (hW : IsOpen W), x ∈ W ∧
       IsZero ((restrictToOpenPoints.{u, u} B S hS X W hW).obj M) :=
   have := isFiniteTypeOnSite_of_isCoherentOnSite B S hS X M
   exists_isOpen_isZero_restrictToOpenPoints B S hS X M x p hp hstalk
@@ -481,11 +473,11 @@ vanishes; part (1) applies to it, and étale restriction is left exact.  The loc
 hypothesis of the cited statement is not used. -/
 @[stacks 07UF "part (2)"]
 theorem exists_isOpen_mono_restrictToOpenPoints_map (X : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS X.obj X.property} [IsCoherent B S hS X.obj X.property M]
-    [IsCoherent B S hS X.obj X.property N] (φ : M ⟶ N)
-    (x : points B S hS X.obj) (p : GeometricPoint B S hS X.obj) (hp : p.LiesOver x)
+    {M N : Modules.{u, u} B S hS X.1 X.2} [IsCoherent B S hS X.1 X.2 M]
+    [IsCoherent B S hS X.1 X.2 N] (φ : M ⟶ N)
+    (x : points B S hS X.1) (p : GeometricPoint B S hS X.1) (hp : p.LiesOver x)
     (hinj : Function.Injective (moduleStalkSetMap B S hS X p φ)) :
-    ∃ (W : Set (points B S hS X.obj)) (hW : IsOpen W), x ∈ W ∧
+    ∃ (W : Set (points B S hS X.1)) (hW : IsOpen W), x ∈ W ∧
       Mono ((restrictToOpenPoints.{u, u} B S hS X W hW).map φ) := by
   have := isFiniteTypeOnSite_kernel B S hS X φ
   obtain ⟨W, hW, hxW, hzero⟩ :=
@@ -502,11 +494,11 @@ vanishes; part (1) applies to it, and étale restriction is right exact.  The lo
 hypothesis of the cited statement is not used. -/
 @[stacks 07UF "part (3)"]
 theorem exists_isOpen_epi_restrictToOpenPoints_map (X : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS X.obj X.property} [IsCoherent B S hS X.obj X.property M]
-    [IsCoherent B S hS X.obj X.property N] (φ : M ⟶ N)
-    (x : points B S hS X.obj) (p : GeometricPoint B S hS X.obj) (hp : p.LiesOver x)
+    {M N : Modules.{u, u} B S hS X.1 X.2} [IsCoherent B S hS X.1 X.2 M]
+    [IsCoherent B S hS X.1 X.2 N] (φ : M ⟶ N)
+    (x : points B S hS X.1) (p : GeometricPoint B S hS X.1) (hp : p.LiesOver x)
     (hsurj : Function.Surjective (moduleStalkSetMap B S hS X p φ)) :
-    ∃ (W : Set (points B S hS X.obj)) (hW : IsOpen W), x ∈ W ∧
+    ∃ (W : Set (points B S hS X.1)) (hW : IsOpen W), x ∈ W ∧
       Epi ((restrictToOpenPoints.{u, u} B S hS X W hW).map φ) := by
   have := isFiniteTypeOnSite_cokernel B S hS X φ
   obtain ⟨W, hW, hxW, hzero⟩ :=
@@ -524,11 +516,11 @@ monomorphism and an epimorphism.  The locally Noetherian hypothesis of the cited
 not used. -/
 @[stacks 07UF "part (4)"]
 theorem exists_isOpen_isIso_restrictToOpenPoints_map (X : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS X.obj X.property} [IsCoherent B S hS X.obj X.property M]
-    [IsCoherent B S hS X.obj X.property N] (φ : M ⟶ N)
-    (x : points B S hS X.obj) (p : GeometricPoint B S hS X.obj) (hp : p.LiesOver x)
+    {M N : Modules.{u, u} B S hS X.1 X.2} [IsCoherent B S hS X.1 X.2 M]
+    [IsCoherent B S hS X.1 X.2 N] (φ : M ⟶ N)
+    (x : points B S hS X.1) (p : GeometricPoint B S hS X.1) (hp : p.LiesOver x)
     (hbij : Function.Bijective (moduleStalkSetMap B S hS X p φ)) :
-    ∃ (W : Set (points B S hS X.obj)) (hW : IsOpen W), x ∈ W ∧
+    ∃ (W : Set (points B S hS X.1)) (hW : IsOpen W), x ∈ W ∧
       IsIso ((restrictToOpenPoints.{u, u} B S hS X W hW).map φ) := by
   have := isFiniteTypeOnSite_kernel B S hS X φ
   have := isFiniteTypeOnSite_cokernel B S hS X φ

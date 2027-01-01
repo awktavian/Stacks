@@ -78,7 +78,7 @@ def structureSheaf : Sheaf (situation X.J K).totalTopology CommRingCat.{u} :=
     X.J).obj X.O
 
 /-- The ringed topos of the degree-`n` component, with the restriction `O_n` of `O = a⁻¹O_C`. -/
-abbrev componentRingedTopos (n : SimplexCategory) : RingedSite.{u, u, u} :=
+abbrev componentRingedTopos (n : SimplexCategory) : RingedTopos.{u, u, u} :=
   (situation X.J K).componentRingedTopos (structureSheaf X K) n
 
 /-- The sheaf of rings `O_n` over which the sheaves of modules of the degree-`n` component are
@@ -106,18 +106,16 @@ instance componentSite_isContinuous (n : SimplexCategory) :
   constructor
   intro G
   have h : Presieve.IsSheaf (componentRingedTopos X K n).J G.obj :=
-    (isSheaf_iff_isSheaf_of_type _ _).mp G.property
+    (isSheaf_iff_isSheaf_of_type _ _).mp G.cond
   change Presieve.IsSheaf (componentwiseTopology X.J (K.obj (op n))) G.obj
   generalize G.obj = P at h ⊢
   rwa [componentRingedTopos_J_eq] at h
 
 /-- `componentSite` is continuous from the topology of the localization `C/K_n`. -/
-theorem componentSite_isContinuous' (n : SimplexCategory) :
+instance componentSite_isContinuous' (n : SimplexCategory) :
     (componentSite X K n).IsContinuous (X.localization (K.obj (op n))).J
       (componentRingedTopos X K n).J :=
   componentSite_isContinuous X K n
-
-attribute [local instance] CategoryTheory.SimplicialSemiRepresentable.componentSite_isContinuous'
 
 /-- The inverse comparison of the two spellings of the degree-`n` component. -/
 def componentSiteInv (n : SimplexCategory) :
@@ -133,18 +131,16 @@ instance componentSiteInv_isContinuous (n : SimplexCategory) :
   constructor
   intro G
   have h : Presieve.IsSheaf (componentwiseTopology X.J (K.obj (op n))) G.obj :=
-    (isSheaf_iff_isSheaf_of_type _ _).mp G.property
+    (isSheaf_iff_isSheaf_of_type _ _).mp G.cond
   change Presieve.IsSheaf (componentRingedTopos X K n).J G.obj
   generalize G.obj = P at h ⊢
   rwa [← componentRingedTopos_J_eq] at h
 
 /-- `componentSiteInv` is continuous to the topology of the localization `C/K_n`. -/
-theorem componentSiteInv_isContinuous' (n : SimplexCategory) :
+instance componentSiteInv_isContinuous' (n : SimplexCategory) :
     (componentSiteInv X K n).IsContinuous (componentRingedTopos X K n).J
       (X.localization (K.obj (op n))).J :=
   componentSiteInv_isContinuous X K n
-
-attribute [local instance] CategoryTheory.SimplicialSemiRepresentable.componentSiteInv_isContinuous'
 
 omit [X.J.toCoverage.HasPullbacks] in
 /-- On the component in degree `c`, the localization functor `j_total` is `j_c`, on morphisms. -/
@@ -204,13 +200,11 @@ def summandFunctor (n : SimplexCategory) (i : (K.obj (op n)).I) :
     componentSite X K n
 
 /-- The inclusion of a summand `C/U_{n,i} ⥤ C/K_n` is continuous. -/
-theorem summandFunctor_isContinuous (n : SimplexCategory) (i : (K.obj (op n)).I) :
+instance summandFunctor_isContinuous (n : SimplexCategory) (i : (K.obj (op n)).I) :
     (summandFunctor X K n i).IsContinuous (X.J.over ((K.obj (op n)).obj i))
       (componentRingedTopos X K n).J :=
   haveI := incl_isContinuous X.J (K.obj (op n)) i
   Functor.isContinuous_comp _ _ _ (componentwiseTopology X.J (K.obj (op n))) _
-
-attribute [local instance] CategoryTheory.SimplicialSemiRepresentable.summandFunctor_isContinuous
 
 /-- **The composite `C/U_{n,i} ⥤ C/K_n ⥤ (C/K)_total ⥤ C` is the forgetful functor**: it is so on
 objects, and on arrows by `totalForget_map_ι`. -/
@@ -282,34 +276,32 @@ instance isEquivalence_pi'_summandRestriction (n : SimplexCategory) :
   exact @Functor.isEquivalence_of_iso _ _ _ _ _ _ (pi'SummandRestrictionIso X K n).symm this
 
 /-- Restriction to a summand is additive. -/
-theorem summandRestriction_additive (n : SimplexCategory) (i : (K.obj (op n)).I) :
+instance summandRestriction_additive (n : SimplexCategory) (i : (K.obj (op n)).I) :
     (summandRestriction X K n i).Additive where
   map_add := rfl
 
-attribute [local instance] CategoryTheory.SimplicialSemiRepresentable.summandRestriction_additive
-
 /-- Restriction to a summand preserves finite limits: it is a projection of an equivalence. -/
-theorem summandRestriction_preservesFiniteLimits (n : SimplexCategory) (i : (K.obj (op n)).I) :
+instance summandRestriction_preservesFiniteLimits (n : SimplexCategory) (i : (K.obj (op n)).I) :
     PreservesFiniteLimits (summandRestriction X K n i) :=
   haveI := Pi.preservesFiniteLimits_eval
     (A := fun i => SheafOfModules.{u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over ((K.obj (op n)).obj i))) i
   inferInstanceAs (PreservesFiniteLimits (Functor.pi' (summandRestriction X K n) ⋙ Pi.eval _ i))
 
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.summandRestriction_preservesFiniteLimits
-
 /-- Restriction to a summand preserves finite colimits: it is a projection of an equivalence. -/
-theorem summandRestriction_preservesFiniteColimits (n : SimplexCategory)
+instance summandRestriction_preservesFiniteColimits (n : SimplexCategory)
     (i : (K.obj (op n)).I) : PreservesFiniteColimits (summandRestriction X K n i) :=
   haveI := Pi.preservesFiniteColimits_eval
     (A := fun i => SheafOfModules.{u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over ((K.obj (op n)).obj i))) i
   inferInstanceAs (PreservesFiniteColimits (Functor.pi' (summandRestriction X K n) ⋙ Pi.eval _ i))
 
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.summandRestriction_preservesFiniteColimits
-
 attribute [local instance] HasDerivedCategory.standard
+
+/-- **The product decomposition of the derived category of a component.** The derived summand
+restrictions identify `D(O_n)` with `∏_{i ∈ I_n} D(O_{U_{n,i}})`. -/
+instance isEquivalence_pi'_derivedSummandRestriction (n : SimplexCategory) :
+    (Functor.pi' fun i => (summandRestriction X K n i).mapDerivedCategory).IsEquivalence :=
+  Functor.isEquivalence_pi'_mapDerivedCategory (summandRestriction X K n)
 
 end CategoryTheory.SimplicialSemiRepresentable

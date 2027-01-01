@@ -47,6 +47,8 @@ Stacks 0DPN, as in the first sentence of the proof of Stacks 0DPR:
 
 open CategoryTheory Opposite
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -76,13 +78,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (hsep : IsSeparated B S hS x) (hxfp : IsFinitePresentation B S hS x)
     (hfp : IsFinitePresentation B S hS z) (hflat : IsFlat B S hS z)
     (hproper : IsProper B S hS z)
-    (M : Modules.{u, u} B S hS (graphAmbient B S hS z x hZ hX hQ).obj
-      (graphAmbient B S hS z x hZ hX hQ).property)
+    (M : Modules.{u, u} B S hS (graphAmbient B S hS z x hZ hX hQ).1
+      (graphAmbient B S hS z x hZ hX hQ).2)
     [hM : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).obj)
+      (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (graphAmbient B S hS z x hZ hX hQ).obj
-            (graphAmbient B S hS z x hZ hX hQ).property).O)).property M]
+        (graphAmbient B S hS z x hZ hX hQ).1 (graphAmbient B S hS z x hZ hX hQ).2).O)).property M]
     (P : ℤ → ℤ)
 
 /-- **`Mor^{P, ℳ}_Q(Z, X) ⟶ Mor_Q(Z, X)` is an open and closed immersion** (Stacks 0DPQ, the case

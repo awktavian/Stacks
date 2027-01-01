@@ -56,20 +56,18 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X X' : AlgebraicSpaces B S hS}
-  (g : X' ⟶ X) (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
+  (g : X' ⟶ X) (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
 
 /-- The inverse image of a quasi-coherent module is quasi-coherent. -/
-theorem isQuasicoherentOnSite_modulePullback_obj_instance :
+instance isQuasicoherentOnSite_modulePullback_obj_instance :
     ((modulePullback B S hS g).obj E).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePullback_obj_of_isQuasicoherentOnSite g E hE
-
-attribute [local instance] AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_obj_instance
 
 /-! ### The chart modules of the inverse image along a morphism of charts over `g` -/
 
 section ChartComparison
 
-variable {V : SmallEtale B S hS X'.obj} {C : SmallEtale B S hS X.obj}
+variable {V : SmallEtale B S hS X'.1} {C : SmallEtale B S hS X.1}
 
 /-- The morphism of chart schemes underlying a morphism of the site between the objects of two
 charts, in the spelling of the chart schemes. -/
@@ -82,7 +80,7 @@ abbrev chartSiteSchemeHom {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {V : Sma
 /-- **The chart module of `g^*ℰ` on a chart `V` of `X'` is the pullback of the chart module of
 `ℰ` on a chart `C` of `X`** along a morphism `n : V ⟶ C` of the site lying over `g`. -/
 def chartBundleModulePullbackIso
-    (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C)
+    (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C)
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g) :
     chartBundleModule ((modulePullback B S hS g).obj E) V ≅
       (Scheme.Modules.pullback (chartSiteSchemeHom n)).obj (chartBundleModule E C) :=
@@ -93,7 +91,7 @@ def chartBundleModulePullbackIso
 the site lying over `g`: the base change comparison of projective bundles of Stacks 01O3 along
 `n`, for the identification of `AlgebraicGeometry.Space.chartBundleModulePullbackIso`. -/
 def chartBundlePullbackMap
-    (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C)
+    (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C)
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g) :
     chartBundle ((modulePullback B S hS g).obj E) V ⟶ chartBundle E C :=
   Stacks.RelativeProj.projectiveBundleBaseChange (chartSiteSchemeHom n) (chartBundleModule E C)
@@ -102,7 +100,7 @@ def chartBundlePullbackMap
 
 /-- **`𝐏(g^*ℰ|_V) = 𝐏(ℰ|_C) ×_C V`** (Stacks 01O3). -/
 theorem isPullback_chartBundlePullbackMap
-    (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C)
+    (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C)
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g) :
     IsPullback (chartBundlePullbackMap g E n w)
       (chartBundleToChart ((modulePullback B S hS g).obj E) V) (chartBundleToChart E C)
@@ -111,9 +109,9 @@ theorem isPullback_chartBundlePullbackMap
 
 /-- The structure morphisms to `X` of a chart `V'` of `X'` with a morphism `q : V' ⟶ V`, read
 through `g`. -/
-theorem representedSpaceMap_toOver_map_comp_chartToSpace_comp {V' : SmallEtale B S hS X'.obj}
+theorem representedSpaceMap_toOver_map_comp_chartToSpace_comp {V' : SmallEtale B S hS X'.1}
     (q : V' ⟶ V) :
-    representedSpaceMap B S hS ((SmallEtale.toOver B S hS X'.obj).map q) ≫
+    representedSpaceMap B S hS ((SmallEtale.toOver B S hS X'.1).map q) ≫
         (chartToSpace B S hS X' V ≫ g) = chartToSpace B S hS X' V' ≫ g :=
   (Category.assoc _ _ _).symm.trans
     (congrArg (· ≫ g) (representedSpaceMap_toOver_map_comp_chartToSpace q))
@@ -136,21 +134,21 @@ private theorem shape_comp_left {C₀ D₀ : Type*} [Category C₀] [Category D�
 /-- **The comparisons are compatible with the morphisms of chart bundles of `g^*ℰ`**: along a
 morphism `q : V' ⟶ V` of charts of `X'`, `𝐏(g^*ℰ|_{V'}) ⟶ 𝐏(g^*ℰ|_V) ⟶ 𝐏(ℰ|_C)` is the
 comparison over `V' ⟶ V ⟶ C`. -/
-theorem chartBundleMap_comp_chartBundlePullbackMap {V' : SmallEtale B S hS X'.obj} (q : V' ⟶ V)
-    (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C)
+theorem chartBundleMap_comp_chartBundlePullbackMap {V' : SmallEtale B S hS X'.1} (q : V' ⟶ V)
+    (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C)
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g)
-    (w' : representedSpaceMap B S hS ((SmallEtale.toOver B S hS X'.obj).map q ≫ n) ≫
+    (w' : representedSpaceMap B S hS ((SmallEtale.toOver B S hS X'.1).map q ≫ n) ≫
         chartToSpace B S hS X C = chartToSpace B S hS X' V' ≫ g) :
     chartBundleMap ((modulePullback B S hS g).obj E) q ≫ chartBundlePullbackMap g E n w =
-      chartBundlePullbackMap g E ((SmallEtale.toOver B S hS X'.obj).map q ≫ n) w' := by
+      chartBundlePullbackMap g E ((SmallEtale.toOver B S hS X'.1).map q ≫ n) w' := by
   refine Stacks.RelativeProj.projectiveBundleBaseChange_comp _ _ _ _ _ _ _ _ ?_
   -- the composition law of the readings of `ℰ`, and the compatibility of the readings of `g^*ℰ`
   -- and `ℰ`
   exact shape_comp_left _ _ _ _ _ _ _ _
-    (schemeReadingPullbackIso_comp E hE ((SmallEtale.toOver B S hS X'.obj).map q) n w
+    (schemeReadingPullbackIso_comp E hE ((SmallEtale.toOver B S hS X'.1).map q) n w
       (representedSpaceMap_toOver_map_comp_chartToSpace_comp g q) w')
     (schemeReadingModulePullbackIso_naturality g E hE
-      ((SmallEtale.toOver B S hS X'.obj).map q) (representedSpaceMap_toOver_map_comp_chartToSpace q)
+      ((SmallEtale.toOver B S hS X'.1).map q) (representedSpaceMap_toOver_map_comp_chartToSpace q)
       (representedSpaceMap_toOver_map_comp_chartToSpace_comp g q))
 
 /-- The abstract shape of the compatibility with the morphisms of chart bundles of `ℰ`. -/
@@ -166,16 +164,16 @@ private theorem shape_comp_right {C₀ D₀ : Type*} [Category C₀] [Category D
 /-- **The comparisons are compatible with the morphisms of chart bundles of `ℰ`**: along a
 morphism `c : C ⟶ C'` of charts of `X`, `𝐏(g^*ℰ|_V) ⟶ 𝐏(ℰ|_C) ⟶ 𝐏(ℰ|_{C'})` is the comparison
 over `V ⟶ C ⟶ C'`. -/
-theorem chartBundlePullbackMap_comp_chartBundleMap {C' : SmallEtale B S hS X.obj} (c : C ⟶ C')
-    (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C)
+theorem chartBundlePullbackMap_comp_chartBundleMap {C' : SmallEtale B S hS X.1} (c : C ⟶ C')
+    (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C)
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g)
-    (w' : representedSpaceMap B S hS (n ≫ (SmallEtale.toOver B S hS X.obj).map c) ≫
+    (w' : representedSpaceMap B S hS (n ≫ (SmallEtale.toOver B S hS X.1).map c) ≫
         chartToSpace B S hS X C' = chartToSpace B S hS X' V ≫ g) :
     chartBundlePullbackMap g E n w ≫ chartBundleMap E c =
-      chartBundlePullbackMap g E (n ≫ (SmallEtale.toOver B S hS X.obj).map c) w' := by
+      chartBundlePullbackMap g E (n ≫ (SmallEtale.toOver B S hS X.1).map c) w' := by
   refine Stacks.RelativeProj.projectiveBundleBaseChange_comp _ _ _ _ _ _ _ _ ?_
   exact shape_comp_right _ _ _ _ _ _
-    (schemeReadingPullbackIso_comp E hE n ((SmallEtale.toOver B S hS X.obj).map c)
+    (schemeReadingPullbackIso_comp E hE n ((SmallEtale.toOver B S hS X.1).map c)
       (representedSpaceMap_toOver_map_comp_chartToSpace c) w w')
 
 end ChartComparison
@@ -192,12 +190,12 @@ theorem isFiniteLocallyFreeOnSite_modulePullback_obj :
     SheafOfModules.IsFiniteLocallyFreeOnSite ((modulePullback B S hS g).obj E) :=
   isFiniteLocallyFreeOnSite_modulePullback B S hS g E hE hfree
 
-variable {V : SmallEtale B S hS X'.obj} {C : SmallEtale B S hS X.obj}
+variable {V : SmallEtale B S hS X'.1} {C : SmallEtale B S hS X.1}
 
 /-- **The comparison `𝐏(g^*ℰ|_V) ⟶ 𝐏(ℰ|_C)` as a morphism of the site**, between the objects of
 the two cartesian chart families. -/
 def chartBundlePullbackSiteMap
-    (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C)
+    (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C)
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g) :
     (projectiveBundleChartFamily ((modulePullback B S hS g).obj E)
         (isFiniteLocallyFreeOnSite_modulePullback_obj g E hfree)).site V ⟶
@@ -205,18 +203,18 @@ def chartBundlePullbackSiteMap
   Over.homMk (ObjectProperty.homMk (chartBundlePullbackMap g E n w)) (by
     apply ObjectProperty.hom_ext
     change chartBundlePullbackMap g E n w ≫ chartBundleToChart E C ≫
-        B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj C).hom =
+        B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj C).hom =
       chartBundleToChart ((modulePullback B S hS g).obj E) V ≫
-        B.inclusion.map ((SmallEtale.toOver B S hS X'.obj).obj V).hom
+        B.inclusion.map ((SmallEtale.toOver B S hS X'.1).obj V).hom
     rw [← Category.assoc, (isPullback_chartBundlePullbackMap g E n w).w, Category.assoc]
     congr 1
-    change B.inclusion.map n.left ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj C).hom =
-      B.inclusion.map ((SmallEtale.toOver B S hS X'.obj).obj V).hom
+    change B.inclusion.map n.left ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj C).hom =
+      B.inclusion.map ((SmallEtale.toOver B S hS X'.1).obj V).hom
     rw [← B.inclusion.map_comp, Over.w])
 
 /-- **The square of the comparison over `n`, read in the site, is cartesian.** -/
 theorem isPullback_chartBundlePullbackSiteMap
-    (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C)
+    (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C)
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g) :
     IsPullback (chartBundlePullbackSiteMap g E hfree n w)
       ((projectiveBundleChartFamily ((modulePullback B S hS g).obj E)
@@ -227,7 +225,7 @@ theorem isPullback_chartBundlePullbackSiteMap
 
 /-- The comparison in the site depends on the morphism `n` only. -/
 theorem chartBundlePullbackSiteMap_congr
-    {n n' : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C}
+    {n n' : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C}
     (h : n = n')
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g)
     (w' : representedSpaceMap B S hS n' ≫ chartToSpace B S hS X C =
@@ -237,39 +235,39 @@ theorem chartBundlePullbackSiteMap_congr
   rfl
 
 /-- The compatibility with the morphisms of chart bundles of `g^*ℰ`, in the site. -/
-theorem siteMap_comp_chartBundlePullbackSiteMap {V' : SmallEtale B S hS X'.obj} (q : V' ⟶ V)
-    (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C)
+theorem siteMap_comp_chartBundlePullbackSiteMap {V' : SmallEtale B S hS X'.1} (q : V' ⟶ V)
+    (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C)
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g)
-    (w' : representedSpaceMap B S hS ((SmallEtale.toOver B S hS X'.obj).map q ≫ n) ≫
+    (w' : representedSpaceMap B S hS ((SmallEtale.toOver B S hS X'.1).map q ≫ n) ≫
         chartToSpace B S hS X C = chartToSpace B S hS X' V' ≫ g) :
     (projectiveBundleChartFamily ((modulePullback B S hS g).obj E)
         (isFiniteLocallyFreeOnSite_modulePullback_obj g E hfree)).siteMap q ≫
         chartBundlePullbackSiteMap g E hfree n w =
-      chartBundlePullbackSiteMap g E hfree ((SmallEtale.toOver B S hS X'.obj).map q ≫ n) w' :=
+      chartBundlePullbackSiteMap g E hfree ((SmallEtale.toOver B S hS X'.1).map q ≫ n) w' :=
   Over.OverMorphism.ext
     (ObjectProperty.hom_ext _ (chartBundleMap_comp_chartBundlePullbackMap g E q n w w'))
 
 /-- The compatibility with the morphisms of chart bundles of `ℰ`, in the site. -/
-theorem chartBundlePullbackSiteMap_comp_siteMap {C' : SmallEtale B S hS X.obj} (c : C ⟶ C')
-    (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C)
+theorem chartBundlePullbackSiteMap_comp_siteMap {C' : SmallEtale B S hS X.1} (c : C ⟶ C')
+    (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C)
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g)
-    (w' : representedSpaceMap B S hS (n ≫ (SmallEtale.toOver B S hS X.obj).map c) ≫
+    (w' : representedSpaceMap B S hS (n ≫ (SmallEtale.toOver B S hS X.1).map c) ≫
         chartToSpace B S hS X C' = chartToSpace B S hS X' V ≫ g) :
     chartBundlePullbackSiteMap g E hfree n w ≫ (projectiveBundleChartFamily E hfree).siteMap c =
-      chartBundlePullbackSiteMap g E hfree (n ≫ (SmallEtale.toOver B S hS X.obj).map c) w' :=
+      chartBundlePullbackSiteMap g E hfree (n ≫ (SmallEtale.toOver B S hS X.1).map c) w' :=
   Over.OverMorphism.ext
     (ObjectProperty.hom_ext _ (chartBundlePullbackMap_comp_chartBundleMap g E c n w w'))
 
 /-- The condition that `n` lies over `g`, after precomposition with a morphism of charts of
 `X'`. -/
-theorem chartToSpace_comp_of_toOver_map_comp {V' : SmallEtale B S hS X'.obj} (q : V' ⟶ V)
-    (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C)
+theorem chartToSpace_comp_of_toOver_map_comp {V' : SmallEtale B S hS X'.1} (q : V' ⟶ V)
+    (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C)
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g) :
-    representedSpaceMap B S hS ((SmallEtale.toOver B S hS X'.obj).map q ≫ n) ≫
+    representedSpaceMap B S hS ((SmallEtale.toOver B S hS X'.1).map q ≫ n) ≫
       chartToSpace B S hS X C = chartToSpace B S hS X' V' ≫ g := by
   refine ObjectProperty.hom_ext _ ?_
   have hw : yoneda.map n ≫ C.obj.hom = V.obj.hom ≫ g.hom := congrArg (fun m => m.hom) w
-  change yoneda.map ((SmallEtale.toOver B S hS X'.obj).map q ≫ n) ≫ C.obj.hom = V'.obj.hom ≫ g.hom
+  show yoneda.map ((SmallEtale.toOver B S hS X'.1).map q ≫ n) ≫ C.obj.hom = V'.obj.hom ≫ g.hom
   rw [Functor.map_comp, Category.assoc, hw, ← Category.assoc, yoneda_map_toOver_map_comp_hom]
 
 end Site
@@ -279,7 +277,7 @@ end Site
 section BaseChangeChart
 
 /-- The presenting chart of `X'` followed by `g`. -/
-abbrev presentingFiberChartMap : yoneda.obj (bundleBaseChart X').obj.left ⟶ X.obj :=
+abbrev presentingFiberChartMap : yoneda.obj (bundleBaseChart X').obj.left ⟶ X.1 :=
   (bundleBaseChart X').obj.hom ≫ g.hom
 
 /-- The object of the site representing `U' ×_X U`. -/
@@ -315,7 +313,7 @@ theorem surjective_presentingFiberChartSnd :
     ((bundleBaseChart X).property.1.isPullback (presentingFiberChartMap g))
 
 /-- **The étale chart `W = U' ×_X U` of `X'`.** -/
-def presentingFiberChart : SmallEtale B S hS X'.obj :=
+def presentingFiberChart : SmallEtale B S hS X'.1 :=
   ⟨CostructuredArrow.mk (yoneda.map (presentingFiberChartSnd g) ≫ (bundleBaseChart X').obj.hom),
     etale_comp_of_scheme B S hS _ _ (etale_presentingFiberChartSnd g) (bundleBaseChart X').property⟩
 
@@ -339,8 +337,8 @@ theorem surjective_presentingFiberChart :
 
 /-- The projection `W ⟶ U`, between the objects of the two charts. -/
 abbrev presentingFiberChartFstOver :
-    (SmallEtale.toOver B S hS X'.obj).obj (presentingFiberChart g) ⟶
-      (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X) :=
+    (SmallEtale.toOver B S hS X'.1).obj (presentingFiberChart g) ⟶
+      (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X) :=
   presentingFiberChartFst g
 
 /-- **`W ⟶ U` lies over `g`.** -/
@@ -349,7 +347,7 @@ theorem presentingFiberChartFst_w :
         chartToSpace B S hS X (bundleBaseChart X) =
       chartToSpace B S hS X' (presentingFiberChart g) ≫ g := by
   refine ObjectProperty.hom_ext _ ?_
-  change yoneda.map (presentingFiberChartFst g) ≫ (bundleBaseChart X).obj.hom =
+  show yoneda.map (presentingFiberChartFst g) ≫ (bundleBaseChart X).obj.hom =
     (yoneda.map (presentingFiberChartSnd g) ≫ (bundleBaseChart X').obj.hom) ≫ g.hom
   rw [(isPullback_presentingFiberChart g).w, Category.assoc]
 
@@ -369,7 +367,7 @@ abbrev pullbackChartFamily : CartesianChartFamily X' :=
 /-- **The morphism `𝐏(g^*ℰ|_W) ⟶ 𝐏(ℰ|_U) ⟶ P`.** -/
 abbrev presentingFiberChartToBundle :
     yoneda.obj ((pullbackChartFamily g E hfree).site (presentingFiberChart g)) ⟶
-      (projectiveBundle E hfree).obj :=
+      (projectiveBundle E hfree).1 :=
   yoneda.map (chartBundlePullbackSiteMap g E hfree (presentingFiberChartFstOver g)
     (presentingFiberChartFst_w g)) ≫
     projectiveBundleChart E hfree
@@ -399,15 +397,15 @@ theorem isPullback_presentingFiberChartToBundle :
 
 /-- The condition that `n` lies over `g`, after postcomposition with a morphism of charts of
 `X`. -/
-theorem chartToSpace_comp_of_comp_toOver_map {V : SmallEtale B S hS X'.obj}
-    {C C' : SmallEtale B S hS X.obj} (c : C ⟶ C')
-    (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj C)
+theorem chartToSpace_comp_of_comp_toOver_map {V : SmallEtale B S hS X'.1}
+    {C C' : SmallEtale B S hS X.1} (c : C ⟶ C')
+    (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj C)
     (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X C = chartToSpace B S hS X' V ≫ g) :
-    representedSpaceMap B S hS (n ≫ (SmallEtale.toOver B S hS X.obj).map c) ≫
+    representedSpaceMap B S hS (n ≫ (SmallEtale.toOver B S hS X.1).map c) ≫
       chartToSpace B S hS X C' = chartToSpace B S hS X' V ≫ g := by
   refine ObjectProperty.hom_ext _ ?_
   have hw : yoneda.map n ≫ C.obj.hom = V.obj.hom ≫ g.hom := congrArg (fun m => m.hom) w
-  change yoneda.map (n ≫ (SmallEtale.toOver B S hS X.obj).map c) ≫ C'.obj.hom = V.obj.hom ≫ g.hom
+  show yoneda.map (n ≫ (SmallEtale.toOver B S hS X.1).map c) ≫ C'.obj.hom = V.obj.hom ≫ g.hom
   rw [Functor.map_comp, Category.assoc, yoneda_map_toOver_map_comp_hom, hw]
 
 /-- **The morphism `𝐏(g^*ℰ|_W) ⟶ P` identifies the two morphisms from the bundle over the kernel
@@ -426,29 +424,29 @@ theorem siteMap_comp_presentingFiberChartToBundle :
   let pr₁ := presentationRelationTargetHom (projectiveBundlePresentation X)
   let pr₂ := presentationRelationSourceHom (projectiveBundlePresentation X)
   have hsq := isPullback_projectiveBundlePresentation X
-  let n₁ := (SmallEtale.toOver B S hS X'.obj).map q₁ ≫ presentingFiberChartFstOver g
-  let n₂ := (SmallEtale.toOver B S hS X'.obj).map q₂ ≫ presentingFiberChartFstOver g
-  have e : ∀ q : W₂ ⟶ W, yoneda.map ((SmallEtale.toOver B S hS X'.obj).map q ≫
+  let n₁ := (SmallEtale.toOver B S hS X'.1).map q₁ ≫ presentingFiberChartFstOver g
+  let n₂ := (SmallEtale.toOver B S hS X'.1).map q₂ ≫ presentingFiberChartFstOver g
+  have e : ∀ q : W₂ ⟶ W, yoneda.map ((SmallEtale.toOver B S hS X'.1).map q ≫
       presentingFiberChartFstOver g) ≫ (bundleBaseChart X).obj.hom = W₂.obj.hom ≫ g.hom :=
     fun q => congrArg (fun m => m.hom)
       (chartToSpace_comp_of_toOver_map_comp g q _ (presentingFiberChartFst_w g))
-  let l : (SmallEtale.toOver B S hS X'.obj).obj W₂ ⟶
-      (SmallEtale.toOver B S hS X.obj).obj (bundleRelationChart X) :=
+  let l : (SmallEtale.toOver B S hS X'.1).obj W₂ ⟶
+      (SmallEtale.toOver B S hS X.1).obj (bundleRelationChart X) :=
     yoneda.preimage (hsq.lift (yoneda.map n₁) (yoneda.map n₂) ((e q₁).trans (e q₂).symm))
-  have hl₁ : l ≫ (SmallEtale.toOver B S hS X.obj).map pr₁ = n₁ := by
+  have hl₁ : l ≫ (SmallEtale.toOver B S hS X.1).map pr₁ = n₁ := by
     apply yoneda.map_injective
     rw [Functor.map_comp, Functor.map_preimage, hsq.lift_fst]
-  have hl₂ : l ≫ (SmallEtale.toOver B S hS X.obj).map pr₂ = n₂ := by
+  have hl₂ : l ≫ (SmallEtale.toOver B S hS X.1).map pr₂ = n₂ := by
     apply yoneda.map_injective
     rw [Functor.map_comp, Functor.map_preimage, hsq.lift_snd]
   have wl : representedSpaceMap B S hS l ≫ chartToSpace B S hS X (bundleRelationChart X) =
       chartToSpace B S hS X' W₂ ≫ g := by
     refine ObjectProperty.hom_ext _ ?_
-    change yoneda.map l ≫ (bundleRelationChart X).obj.hom = W₂.obj.hom ≫ g.hom
+    show yoneda.map l ≫ (bundleRelationChart X).obj.hom = W₂.obj.hom ≫ g.hom
     rw [← yoneda_map_toOver_map_comp_hom pr₂, ← Category.assoc, ← Functor.map_comp, hl₂, e q₂]
   have key : ∀ (q : W₂ ⟶ W) (pr : bundleRelationChart X ⟶ bundleBaseChart X)
-      (hl : l ≫ (SmallEtale.toOver B S hS X.obj).map pr =
-        (SmallEtale.toOver B S hS X'.obj).map q ≫ presentingFiberChartFstOver g),
+      (hl : l ≫ (SmallEtale.toOver B S hS X.1).map pr =
+        (SmallEtale.toOver B S hS X'.1).map q ≫ presentingFiberChartFstOver g),
       yoneda.map ((pullbackChartFamily g E hfree).siteMap q) ≫
           presentingFiberChartToBundle g E hfree =
         yoneda.map (chartBundlePullbackSiteMap g E hfree l wl) ≫
@@ -470,19 +468,6 @@ end ToBundle
 
 /-! ### The isomorphism `𝐏(g^*ℰ) ≅ P ×_X X'` -/
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_ProjectiveBundleSpaceBaseChange
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_ProjectiveBundleSpaceBaseChange
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_ProjectiveBundleSpaceBaseChange B S hS).has_limit _
-
 section Iso
 
 variable (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
@@ -503,7 +488,7 @@ abbrev projectiveBundleFiberProductFst :
 /-- The morphism `𝐏(g^*ℰ|_W) ⟶ P ×_X X'`. -/
 def presentingFiberChartToFiberProduct :
     yoneda.obj ((pullbackChartFamily g E hfree).site (presentingFiberChart g)) ⟶
-      (projectiveBundleFiberProduct g E hfree).obj :=
+      (projectiveBundleFiberProduct g E hfree).1 :=
   pullback.lift (presentingFiberChartToBundle g E hfree)
     (yoneda.map ((pullbackChartFamily g E hfree).siteToChart (presentingFiberChart g)) ≫
       (presentingFiberChart g).obj.hom)
@@ -590,7 +575,7 @@ def projectiveBundleOverChartToProjectiveBundle :
       (presentingFiberChartHom g))
 
 /-- **The bundle of `g^*ℰ` does not depend on the chart it is glued over.** -/
-theorem isIso_projectiveBundleOverChartToProjectiveBundle_hom :
+instance isIso_projectiveBundleOverChartToProjectiveBundle_hom :
     IsIso (projectiveBundleOverChartToProjectiveBundle g E hfree).hom :=
   (pullbackChartFamily g E hfree).isIso_quotientDesc_quotientChartOfHom _ _ _ _ _ _
     (presentingFiberChartHom g) (surjective_projectiveBundlePresentation X')
@@ -606,13 +591,11 @@ instance isIso_projectiveBundleOverChartToFiberProduct :
 
 /-- The morphism from the bundle of `g^*ℰ` glued over the kernel pair of `W` to the projective
 bundle of `g^*ℰ` is an isomorphism of algebraic spaces. -/
-theorem isIso_projectiveBundleOverChartToProjectiveBundle :
+instance isIso_projectiveBundleOverChartToProjectiveBundle :
     IsIso (projectiveBundleOverChartToProjectiveBundle g E hfree) :=
   have : IsIso ((ObjectProperty.ι _).map (projectiveBundleOverChartToProjectiveBundle g E hfree)) :=
     isIso_projectiveBundleOverChartToProjectiveBundle_hom g E hfree
   isIso_of_reflects_iso _ (ObjectProperty.ι _)
-
-attribute [local instance] AlgebraicGeometry.Space.isIso_projectiveBundleOverChartToProjectiveBundle
 
 /-- **The projective bundle of `g^*ℰ` is the base change of the projective bundle of `ℰ`**:
 `𝐏(g^*ℰ) ≅ 𝐏(ℰ) ×_X X'`. -/
@@ -645,7 +628,7 @@ theorem projectiveBundlePullbackIso_hom_comp_proj :
         ((pullbackChartFamily g E hfree).siteMap_comp_siteToSpace (presentingFiberChartHom g))))
   rw [projectiveBundlePullbackIso, Iso.trans_hom, Iso.symm_hom, asIso_inv, asIso_hom,
     Category.assoc]
-  change inv (projectiveBundleOverChartToProjectiveBundle g E hfree) ≫
+  show inv (projectiveBundleOverChartToProjectiveBundle g E hfree) ≫
       (projectiveBundleOverChartToFiberProduct g E hfree ≫
         projectiveBundleFiberProductProj g E hfree) = _
   rw [IsIso.inv_comp_eq]

@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtCoyoneda
+public import Mathlib.CategoryTheory.Limits.Presheaf
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sweep.EtaleStalkFunctor
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.SheafRepresentability.Subcanonical
 
@@ -66,25 +66,30 @@ point carries the germ at a pointed étale neighbourhood `(U, p)` of `t : U ⟶ 
 of `s` obtained by transporting `p` along `t`. -/
 theorem colimit_ι_comp_yonedaCompEtaleStalkPresheafFunctorIso_hom (X : SmallEtale B S hS)
     (U : (geometricPointFiber B S hS s).Elements) :
-    colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+    colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
         yoneda.obj X) (op U) ≫
       (yonedaCompEtaleStalkPresheafFunctorIso B S hS s).hom.app X =
-      ↾ fun t ↦ (geometricPointFiber B S hS s).map t U.val := by
-  have key (t : U.obj ⟶ X) :
-      colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
-          shrinkYoneda.{u}.obj X) (op U) (shrinkYonedaObjObjEquiv.symm t) =
-        (Functor.Elements.shrinkYonedaCompWhiskeringLeftObjπCompColimIso
-          (geometricPointFiber B S hS s)).inv.app X
-            ((geometricPointFiber B S hS s).map t U.val) := by
-    rw [NatTrans.naturality_apply,
-      Functor.Elements.shrinkYonedaCompWhiskeringLeftObjπCompColimIso_inv_app_apply]
-    simp only [Functor.comp_obj, Functor.op_obj, Functor.Elements.π_obj, Functor.comp_map,
-      Functor.whiskeringLeft_obj_obj, Functor.whiskeringLeft_obj_map, colim_map, colim_obj,
-      colimit.ι_map_apply, Functor.whiskerLeft_app]
-    rw [shrinkYoneda_map_app_shrinkYonedaObjObjEquiv_symm, Category.id_comp]
+      ↾ fun t ↦ (geometricPointFiber B S hS s).map t U.2 := by
+  have key : colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
+        yoneda.obj X) (op U) ≫
+      (yonedaCompEtaleStalkPresheafFunctorIso B S hS s).hom.app X =
+      (shrinkYonedaIsoYoneda.inv.app X).app (op U.1) ≫
+        (Functor.Elements.coconeπOpCompShrinkYonedaObj (geometricPointFiber B S hS s) X).ι.app
+          (op U) := by
+    simp only [yonedaCompEtaleStalkPresheafFunctorIso,
+      Functor.Elements.shrinkYonedaCompWhiskeringLeftObjπCompColimIso, Iso.trans_hom,
+      Functor.isoWhiskerRight_hom, NatTrans.comp_app, etaleStalkPresheafFunctor,
+      Functor.comp_map, Functor.whiskerRight_app, Functor.comp_obj, colim_map,
+      Functor.whiskeringLeft_obj_map, Functor.whiskeringLeft_obj_obj]
+    rw [ι_colimMap_assoc]
+    congr 1
+    exact IsColimit.comp_coconePointUniqueUpToIso_hom (colimit.isColimit _)
+      (Functor.Elements.isColimitCoconeπOpCompShrinkYonedaObj
+        (geometricPointFiber B S hS s) X) (op U)
+  rw [key]
   ext t
-  simp [yonedaCompEtaleStalkPresheafFunctorIso, etaleStalkPresheafFunctor, key,
-    -NatTrans.naturality_apply]
+  exact congrArg (fun r ↦ (geometricPointFiber B S hS s).map r U.2)
+    (shrinkYonedaObjObjEquiv.apply_symm_apply t)
 
 /-- **The étale stalk of a representable sheaf.**  The stalk at a geometric point `s` of the
 sheaf on the small étale site of `S` represented by an étale `S`-scheme `X` is the set of
@@ -98,20 +103,20 @@ noncomputable def smallEtaleYonedaCompEtaleStalkFunctorIso :
 sending the germ at a pointed étale neighbourhood `(U, p)` of a morphism `t : U ⟶ X` to the
 lift of `s` obtained by transporting `p` along `t`. -/
 theorem smallEtaleYonedaCompEtaleStalkFunctorIso_hom_app_etaleStalkGerm
-    (X : SmallEtale B S hS) (U : (geometricPointFiber B S hS s).Elements) (t : U.obj ⟶ X) :
+    (X : SmallEtale B S hS) (U : (geometricPointFiber B S hS s).Elements) (t : U.1 ⟶ X) :
     (smallEtaleYonedaCompEtaleStalkFunctorIso B S hS s).hom.app X
         (etaleStalkGerm.{u, u} B S hS s ((smallEtaleYoneda B S hS).obj X) U t) =
-      (geometricPointFiber B S hS s).map t U.val :=
+      (geometricPointFiber B S hS s).map t U.2 :=
   ConcreteCategory.congr_hom
     (colimit_ι_comp_yonedaCompEtaleStalkPresheafFunctorIso_hom B S hS s X U) t
 
 /-- The lift of the geometric point attached to the germ at `(U, p)` of `t : U ⟶ X` is the
 composite `p ≫ t` of morphisms of schemes. -/
 theorem smallEtaleYonedaCompEtaleStalkFunctorIso_hom_app_etaleStalkGerm_val
-    (X : SmallEtale B S hS) (U : (geometricPointFiber B S hS s).Elements) (t : U.obj ⟶ X) :
+    (X : SmallEtale B S hS) (U : (geometricPointFiber B S hS s).Elements) (t : U.1 ⟶ X) :
     ((smallEtaleYonedaCompEtaleStalkFunctorIso B S hS s).hom.app X
-        (etaleStalkGerm.{u, u} B S hS s ((smallEtaleYoneda B S hS).obj X) U t)).val =
-      U.val.val ≫ (SmallEtale.toScheme B S hS).map t :=
+        (etaleStalkGerm.{u, u} B S hS s ((smallEtaleYoneda B S hS).obj X) U t)).1 =
+      U.2.1 ≫ (SmallEtale.toScheme B S hS).map t :=
   congrArg Subtype.val
     (smallEtaleYonedaCompEtaleStalkFunctorIso_hom_app_etaleStalkGerm B S hS s X U t)
 

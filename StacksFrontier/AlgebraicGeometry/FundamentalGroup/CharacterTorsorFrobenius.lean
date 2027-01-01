@@ -65,9 +65,9 @@ theorem rootsOfUnitySection_transpose {X Y : Scheme.{u}} (π : X ⟶ Y) (n : ℕ
     (s : ToType ((rootsOfUnitySheaf.{u, 0} Y n).obj.obj (op U))) :
     (rootsOfUnitySection.{u, 0} X n (op ((smallEtaleBaseChange π).obj U))
       ((((etaleAbelianInverseImageDirectImageAdj.{u, 0} π).homEquiv _ _
-        (rootsOfUnityInverseImageComparison.{u, 0} π n)).hom.app (op U)) s)).val =
+        (rootsOfUnityInverseImageComparison.{u, 0} π n)).hom.app (op U)) s)).1 =
       Units.map (pullback.fst U.hom π).appTop.hom.toMonoidHom
-        (rootsOfUnitySection.{u, 0} Y n (op U) s).val := by
+        (rootsOfUnitySection.{u, 0} Y n (op U) s).1 := by
   set adj := etaleAbelianInverseImageDirectImageAdj.{u, 0} π
   have h1 : adj.homEquiv _ _ (rootsOfUnityInverseImageComparison.{u, 0} π n) ≫
       (etaleAbelianDirectImage.{u, 0} π).map (rootsOfUnityι.{u, 0} X n) =
@@ -80,7 +80,7 @@ theorem rootsOfUnitySection_transpose {X Y : Scheme.{u}} (π : X ⟶ Y) (n : ℕ
       ((rootsOfUnityι.{u, 0} Y n).hom.app (op U) s) =
       ofUnit.{u, 0} (U := (smallEtaleBaseChange π).obj U)
         (Units.map (pullback.fst U.hom π).appTop.hom.toMonoidHom
-          (rootsOfUnitySection.{u, 0} Y n (op U) s).val) := by
+          (rootsOfUnitySection.{u, 0} Y n (op U) s).1) := by
     rw [rootsOfUnityι_app_eq_ofUnit]
     exact multiplicativeDirectImageComparison_app_ofUnit π U _
   exact ofUnit_injective.{u, 0} (h2.trans h3)
@@ -98,8 +98,8 @@ theorem sheaf_nsmul_app_apply {C : Type*} [Category C] {J : GrothendieckTopology
 /-- The root of unity of the section `m • t` of `μ_n` is the `m`-th power of that of `t`. -/
 theorem rootsOfUnitySection_nsmul (S : Scheme.{u}) (n m : ℕ) (U : S.Etale)
     (t : ToType ((rootsOfUnitySheaf.{u, 0} S n).obj.obj (op U))) :
-    (rootsOfUnitySection.{u, 0} S n (op U) (m • t)).val =
-      (rootsOfUnitySection.{u, 0} S n (op U) t).val ^ m := by
+    (rootsOfUnitySection.{u, 0} S n (op U) (m • t)).1 =
+      (rootsOfUnitySection.{u, 0} S n (op U) t).1 ^ m := by
   refine ofUnit_injective.{u, 0} ?_
   rw [← rootsOfUnityι_app_eq_ofUnit, map_nsmul, rootsOfUnityι_app_eq_ofUnit, ← natCast_zsmul,
     zsmul_ofUnit, zpow_natCast]
@@ -111,9 +111,9 @@ theorem rootsOfUnitySection_transpose_comp_nsmul {X Y : Scheme.{u}} (π : X ⟶ 
     (rootsOfUnitySection.{u, 0} X n (op ((smallEtaleBaseChange π).obj U))
       ((((etaleAbelianInverseImageDirectImageAdj.{u, 0} π).homEquiv _ _
         (rootsOfUnityInverseImageComparison.{u, 0} π n ≫
-          (m • 𝟙 (rootsOfUnitySheaf.{u, 0} X n)))).hom.app (op U)) s)).val =
+          (m • 𝟙 (rootsOfUnitySheaf.{u, 0} X n)))).hom.app (op U)) s)).1 =
       Units.map (pullback.fst U.hom π).appTop.hom.toMonoidHom
-        (rootsOfUnitySection.{u, 0} Y n (op U) s).val ^ m := by
+        (rootsOfUnitySection.{u, 0} Y n (op U) s).1 ^ m := by
   have hv : ((((etaleAbelianInverseImageDirectImageAdj.{u, 0} π).homEquiv _ _
       (rootsOfUnityInverseImageComparison.{u, 0} π n ≫
         (m • 𝟙 (rootsOfUnitySheaf.{u, 0} X n)))).hom.app (op U)) s) =
@@ -122,7 +122,7 @@ theorem rootsOfUnitySection_transpose_comp_nsmul {X Y : Scheme.{u}} (π : X ⟶ 
     rw [Adjunction.homEquiv_naturality_right]
     exact sheaf_nsmul_app_apply _ m _ _
   refine (congrArg (fun t => (rootsOfUnitySection.{u, 0} X n
-    (op ((smallEtaleBaseChange π).obj U)) t).val) hv).trans
+    (op ((smallEtaleBaseChange π).obj U)) t).1) hv).trans
     ((rootsOfUnitySection_nsmul X n m _ _).trans ?_)
   rw [rootsOfUnitySection_transpose]
   rfl
@@ -174,7 +174,7 @@ theorem frobSection_comp {U W : S.Etale} (g : W ⟶ U)
     D.frobSection π σ hσπ W (g ≫ s) =
       (Stacks.EtaleCohomology.smallEtaleBaseChange σ).map g ≫ D.frobSection π σ hσπ U s := by
   apply MorphismProperty.Over.Hom.ext
-  change pullback.lift _ _ _ = ((Stacks.EtaleCohomology.smallEtaleBaseChange σ).map g).left ≫
+  show pullback.lift _ _ _ = ((Stacks.EtaleCohomology.smallEtaleBaseChange σ).map g).left ≫
     pullback.lift _ _ _
   have e1 : ((Stacks.EtaleCohomology.smallEtaleBaseChange σ).map g).left ≫
       pullback.fst U.hom σ = pullback.fst W.hom σ ≫ g.left :=
@@ -197,12 +197,12 @@ theorem frobSection_comp {U W : S.Etale} (g : W ⟶ U)
         (pullback.lift_snd _ _ _)).symm)
 
 /-- **The base change along `σ`, on sections of the torsor.** -/
-def frobAlpha : (D.baseTorsor hζ fS π).val.presheaf ⟶
-    (Stacks.EtaleCohomology.smallEtaleBaseChange σ).op ⋙ (D.baseTorsor hζ fS π).val.presheaf where
+def frobAlpha : (D.baseTorsor hζ fS π).1.presheaf ⟶
+    (Stacks.EtaleCohomology.smallEtaleBaseChange σ).op ⋙ (D.baseTorsor hζ fS π).1.presheaf where
   app U := ↾ fun s => ULift.up (D.frobSection π σ hσπ U.unop s.down)
   naturality U W g := by
     ext s
-    exact ULift.ext (D.frobSection_comp π σ hσπ g.unop s.down)
+    exact ULift.ext _ _ (D.frobSection_comp π σ hσπ g.unop s.down)
 
 omit [ConnectedSpace Y.left] in
 include hζ hσπ in
@@ -296,16 +296,16 @@ on the piece where `pr₁^* u = ζ ^ a` both sides are `σ^* s` translated by `a
 theorem frobAlpha_app_act (q m : ℕ)
     (hσζ : σ.appTop.hom (baseRingMap fS (𝟙 S) ζ) = baseRingMap fS (𝟙 S) ζ ^ q)
     (hqm : ζ ^ (q * m) = ζ) (U : (S.Etale)ᵒᵖ) (h : (rootsOfUnitySheaf.{u, 0} S n).obj.obj U)
-    (s : (D.baseTorsor hζ fS π).val.presheaf.obj U) :
+    (s : (D.baseTorsor hζ fS π).1.presheaf.obj U) :
     (D.frobAlpha hζ fS π σ hσπ).app U
-        ((D.baseTorsor hζ fS π).val.act U (Multiplicative.ofAdd h) s) =
-      (D.baseTorsor hζ fS π).val.act ((Stacks.EtaleCohomology.smallEtaleBaseChange σ).op.obj U)
+        ((D.baseTorsor hζ fS π).1.act U (Multiplicative.ofAdd h) s) =
+      (D.baseTorsor hζ fS π).1.act ((Stacks.EtaleCohomology.smallEtaleBaseChange σ).op.obj U)
         (Multiplicative.ofAdd
           (((etaleAbelianInverseImageDirectImageAdj.{u, 0} σ).homEquiv _ _
             (rootsOfUnityInverseImageComparison.{u, 0} σ n ≫
               (m • 𝟙 (rootsOfUnitySheaf.{u, 0} S n)))).hom.app U h))
         ((D.frobAlpha hζ fS π σ hσπ).app U s) := by
-  refine ULift.ext (MorphismProperty.Over.Hom.ext ?_)
+  refine ULift.ext _ _ (MorphismProperty.Over.Hom.ext ?_)
   refine D.frobSection_rootSMul_eq hζ fS π σ hσπ q m hσζ hqm U.unop _ (sectionRootVal_pow _ _)
     s.down.left (MorphismProperty.Over.w s.down) _ (sectionRootVal_pow _ _) ?_
   exact (congrArg Units.val

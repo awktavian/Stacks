@@ -274,58 +274,58 @@ a geometric point `ȳ` of `Y` over the image of `x̄`, rings of sections `R` and
 étale charts of `Y` and of `X` above it, a module `M` of sections of `F` over the chart of `X`,
 and identifications `F_{x̄} = 𝒪_{X, x̄} ⊗_A M` and `G_{ȳ} = 𝒪_{Y, ȳ} ⊗_R M` along flat maps for
 which the maximal ideal of `𝒪_{X, x̄}` contracts and extends to that of `𝒪_{Y, ȳ}`. -/
-def HasAffineStalkSquare (F : Modules.{u, u} B S hS X.obj X.property)
-    (G : Modules.{u, u} B S hS Y.obj Y.property) (xbar : GeometricPoint B S hS X.obj) : Prop :=
-  ∃ ybar : GeometricPoint B S hS Y.obj,
-    ybar.LiesOver (pointsMap B S hS X.obj f.hom xbar.image) ∧
+def HasAffineStalkSquare (F : Modules.{u, u} B S hS X.1 X.2)
+    (G : Modules.{u, u} B S hS Y.1 Y.2) (xbar : GeometricPoint B S hS X.1) : Prop :=
+  ∃ ybar : GeometricPoint B S hS Y.1,
+    ybar.LiesOver (pointsMap B S hS X.1 f.hom xbar.image) ∧
     ∃ (R A M : Type u) (_ : CommRing R) (_ : CommRing A) (_ : AddCommGroup M)
       (_ : Algebra R A) (_ : Module A M) (_ : Module R M) (_ : IsScalarTower R A M)
-      (_ : Algebra A (etaleLocalRing B S hS X.obj xbar))
-      (_ : Algebra R (etaleLocalRing B S hS Y.obj ybar))
-      (_ : IsNoetherianRing A) (_ : IsNoetherianRing (etaleLocalRing B S hS X.obj xbar))
-      (_ : Module.Flat A (etaleLocalRing B S hS X.obj xbar))
-      (_ : Module.Flat R (etaleLocalRing B S hS Y.obj ybar)),
-      letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-        isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-      letI : IsLocalRing (etaleLocalRing B S hS Y.obj ybar) :=
-        isLocalRing_etaleLocalRing B S hS Y.obj Y.property ybar
-      letI : Module (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
+      (_ : Algebra A (etaleLocalRing B S hS X.1 xbar))
+      (_ : Algebra R (etaleLocalRing B S hS Y.1 ybar))
+      (_ : IsNoetherianRing A) (_ : IsNoetherianRing (etaleLocalRing B S hS X.1 xbar))
+      (_ : Module.Flat A (etaleLocalRing B S hS X.1 xbar))
+      (_ : Module.Flat R (etaleLocalRing B S hS Y.1 ybar)),
+      letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+        isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+      letI : IsLocalRing (etaleLocalRing B S hS Y.1 ybar) :=
+        isLocalRing_etaleLocalRing B S hS Y.1 Y.2 ybar
+      letI : Module (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
         (geometricModuleStalk B S hS X xbar F).isModule
-      letI : Module (etaleLocalRing B S hS Y.obj ybar) (geometricModuleStalk B S hS Y ybar G) :=
+      letI : Module (etaleLocalRing B S hS Y.1 ybar) (geometricModuleStalk B S hS Y ybar G) :=
         (geometricModuleStalk B S hS Y ybar G).isModule
       (Ideal.comap (algebraMap R A)
-            (Ideal.comap (algebraMap A (etaleLocalRing B S hS X.obj xbar))
-              (maximalIdeal (etaleLocalRing B S hS X.obj xbar)))).map
-          (algebraMap R (etaleLocalRing B S hS Y.obj ybar)) =
-        maximalIdeal (etaleLocalRing B S hS Y.obj ybar) ∧
-      Nonempty (etaleLocalRing B S hS X.obj xbar ⊗[A] M ≃ₗ[etaleLocalRing B S hS X.obj xbar]
+            (Ideal.comap (algebraMap A (etaleLocalRing B S hS X.1 xbar))
+              (maximalIdeal (etaleLocalRing B S hS X.1 xbar)))).map
+          (algebraMap R (etaleLocalRing B S hS Y.1 ybar)) =
+        maximalIdeal (etaleLocalRing B S hS Y.1 ybar) ∧
+      Nonempty (etaleLocalRing B S hS X.1 xbar ⊗[A] M ≃ₗ[etaleLocalRing B S hS X.1 xbar]
         geometricModuleStalk B S hS X xbar F) ∧
-      Nonempty (etaleLocalRing B S hS Y.obj ybar ⊗[R] M ≃ₗ[etaleLocalRing B S hS Y.obj ybar]
+      Nonempty (etaleLocalRing B S hS Y.1 ybar ⊗[R] M ≃ₗ[etaleLocalRing B S hS Y.1 ybar]
         geometricModuleStalk B S hS Y ybar G)
 
 /-- An affine chart presentation of the stalks carries weak association at `x̄` to weak
 association at the image of `x̄`. -/
-theorem isWeaklyAssociatedPoint_of_hasAffineStalkSquare {F : Modules.{u, u} B S hS X.obj X.property}
-    {G : Modules.{u, u} B S hS Y.obj Y.property} {xbar : GeometricPoint B S hS X.obj}
+theorem isWeaklyAssociatedPoint_of_hasAffineStalkSquare {F : Modules.{u, u} B S hS X.1 X.2}
+    {G : Modules.{u, u} B S hS Y.1 Y.2} {xbar : GeometricPoint B S hS X.1}
     (hsq : HasAffineStalkSquare B S hS f F G xbar)
-    (hx : letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-        isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-      letI : Module (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
+    (hx : letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+        isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+      letI : Module (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
         (geometricModuleStalk B S hS X xbar F).isModule
-      IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.obj xbar)
+      IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.1 xbar)
         (geometricModuleStalk B S hS X xbar F)
-        (maximalIdeal (etaleLocalRing B S hS X.obj xbar))) :
-    IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.obj f.hom xbar.image) := by
+        (maximalIdeal (etaleLocalRing B S hS X.1 xbar))) :
+    IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.1 f.hom xbar.image) := by
   obtain ⟨ybar, hybar, R, A, M, hR, hA, hM, hRA, hAM, hRM, htower, hAA', hRR', hnA, hnA',
     hflatA, hflatR, hmap, ⟨eX⟩, ⟨eY⟩⟩ := hsq
   refine ⟨ybar, hybar, ?_⟩
-  let _ : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
-  let _ : IsLocalRing (etaleLocalRing B S hS Y.obj ybar) :=
-    isLocalRing_etaleLocalRing B S hS Y.obj Y.property ybar
-  let _ : Module (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
+  let _ : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  let _ : IsLocalRing (etaleLocalRing B S hS Y.1 ybar) :=
+    isLocalRing_etaleLocalRing B S hS Y.1 Y.2 ybar
+  let _ : Module (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
     (geometricModuleStalk B S hS X xbar F).isModule
-  let _ : Module (etaleLocalRing B S hS Y.obj ybar) (geometricModuleStalk B S hS Y ybar G) :=
+  let _ : Module (etaleLocalRing B S hS Y.1 ybar) (geometricModuleStalk B S hS Y ybar G) :=
     (geometricModuleStalk B S hS Y ybar G).isModule
   exact (IsWeaklyAssociatedPrime.of_linearEquiv eX.symm hx).tensorProduct_of_flat_square
     (maximalIdeal.isMaximal _).isPrime hmap |>.of_linearEquiv eY
@@ -341,20 +341,20 @@ in which they are asserted. -/
 @[stacks 0CU8]
 theorem weaklyAssociatedPoints_modulePushforward_eq_image_of_isAffineHom
     (hf : IsAffineHom B S hS f.hom)
-    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
     (h0CU2 : IsAffineHom B S hS f.hom →
-      HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T) →
+      HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T) →
       F.IsQuasicoherentOnSite →
       weaklyAssociatedPoints B S hS Y ((modulePushforward B S hS f).obj F) ⊆
-        pointsMap B S hS X.obj f.hom '' weaklyAssociatedPoints B S hS X F)
+        pointsMap B S hS X.1 f.hom '' weaklyAssociatedPoints B S hS X F)
     (h05VP : IsAffineHom B S hS f.hom →
-      HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T) →
+      HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T) →
       F.IsQuasicoherentOnSite →
-      ∀ xbar : GeometricPoint B S hS X.obj,
+      ∀ xbar : GeometricPoint B S hS X.1,
         HasAffineStalkSquare B S hS f F ((modulePushforward B S hS f).obj F) xbar) :
     weaklyAssociatedPoints B S hS Y ((modulePushforward B S hS f).obj F) =
-      pointsMap B S hS X.obj f.hom '' weaklyAssociatedPoints B S hS X F := by
+      pointsMap B S hS X.1 f.hom '' weaklyAssociatedPoints B S hS X F := by
   refine Set.Subset.antisymm (h0CU2 hf hX hF) ?_
   rintro y ⟨x, ⟨xbar, hxbar, hx⟩, rfl⟩
   rw [← hxbar]

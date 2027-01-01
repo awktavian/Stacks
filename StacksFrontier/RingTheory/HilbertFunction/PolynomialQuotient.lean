@@ -40,7 +40,12 @@ When `d = 1`, the bound `deg P < 0` forces `P = 0`, equivalently
 -/
 
 @[expose] public section
-
+-- needed file-wide: `FinModule.cls_eq_of_linearEquiv`, `FinModule.cls_add_of_ses`,
+-- `KPrime0.hom_ext`, `xpow_four_term_class` and `hilbertFun_xpow_step_identity` all rewrite
+-- through the `FinModule`/`KPrime0` quotient wrappers and the graded-piece subgroup coercions,
+-- which only unfold with defeq transparency relaxed.  See also the note before
+-- `section MainPieces`, which depends on this option holding for the whole file.
+set_option backward.isDefEq.respectTransparency false
 universe u
 
 namespace Stacks.HilbertFunction.PolynomialQuotient
@@ -275,8 +280,7 @@ theorem exists_finrank_gradedPieceI_ge (I : Ideal (MvPolynomial (Fin d) k))
         left_inv := by
           rintro ⟨f, hf⟩; simp
         right_inv := by
-          rintro ⟨s, hs⟩
-          exact Sym.ext (Multiset.toFinsupp_toMultiset s) }
+          rintro ⟨s, hs⟩; simp }
     let : Fintype ↥{f : Fin d →₀ ℕ | Finsupp.degree f = m} := Fintype.ofEquiv _ myEquiv.symm
     rw [gradedPieceS, MvPolynomial.homogeneousSubmodule_eq_finsupp_supported]
     exact
@@ -486,7 +490,7 @@ theorem leadingCoeff_nonneg_of_eventually_nonneg (P : Polynomial ℚ)
     rw [hconst] at hn
     exact absurd hn (not_le.mpr hlt)
   · have htb : Tendsto (fun x => eval x P) atTop atBot :=
-      tendsto_atBot_of_leadingCoeff_nonpos hd hlt.le
+      tendsto_atBot_of_leadingCoeff_nonpos P hd hlt.le
     have hcomp : Tendsto (fun n : ℤ => eval (n : ℚ) P) atTop atBot :=
       htb.comp tendsto_intCast_atTop_atTop
     have hev : ∀ᶠ n : ℤ in atTop, eval (n : ℚ) P < 0 := hcomp.eventually_lt_atBot 0
@@ -510,7 +514,7 @@ theorem leadingCoeff_nonpos_of_eventually_nonpos (P : Polynomial ℚ)
     rw [hconst] at hn
     exact absurd hn (not_le.mpr hlt)
   · have htt : Tendsto (fun x => eval x P) atTop atTop :=
-      tendsto_atTop_of_leadingCoeff_nonneg hd hlt.le
+      tendsto_atTop_of_leadingCoeff_nonneg P hd hlt.le
     have hcomp : Tendsto (fun n : ℤ => eval (n : ℚ) P) atTop atTop :=
       htt.comp tendsto_intCast_atTop_atTop
     have hev : ∀ᶠ n : ℤ in atTop, 0 < eval (n : ℚ) P := hcomp.eventually_gt_atTop 0

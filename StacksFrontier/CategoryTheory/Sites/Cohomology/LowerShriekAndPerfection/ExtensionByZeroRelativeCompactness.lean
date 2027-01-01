@@ -94,8 +94,6 @@ attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDeriv
 public theorem enoughInjectives_of_ringedSite (X : RingedSite.{u, v, r}) :
     EnoughInjectives (SheafOfModules.{max u v r m}
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) := by
-  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
   have : IsGrothendieckAbelian.{max u v r m}
       (SheafOfModules.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
     Stacks.SheafOfModules.sheafModulesGrothendieck.{u, v, r, m} X.J
@@ -109,7 +107,7 @@ public theorem evaluation_additive_of_ringedSite (X : RingedSite.{u, v, r}) (U :
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).Additive :=
     SheafOfModules.instAdditivePresheafOfModulesObjFunctorOppositeRingCatIsSheafForget
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-  change (SheafOfModules.forget.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⋙
+  show (SheafOfModules.forget.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⋙
     PresheafOfModules.evaluation (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj (op U)).Additive
   infer_instance
 
@@ -142,8 +140,6 @@ private theorem rightAcyclic_coproduct_of_injectives
 
 private noncomputable def smallCoyonedaIsoEvaluation
     (X : RingedSite.{u, v, r}) (U : X.C) :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
     StacksDraft.DerivedCoyoneda.smallCoyoneda
         (extensionByZeroUnit.{v, u, r, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U) ≅
       SheafOfModules.evaluation.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) (op U) ⋙
@@ -151,8 +147,6 @@ private noncomputable def smallCoyonedaIsoEvaluation
           (ModuleCat.{max u v r m} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U)))
           AddCommGrpCat.{max u v r m}) ⋙
           AddCommGrpCat.uliftFunctor.{max u v r m + 1, max u v r m} := by
-  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
   let A := SheafOfModules.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
   let E := extensionByZeroUnit.{v, u, r, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U
   let S := DerivedCategory.singleFunctor A 0
@@ -235,17 +229,12 @@ private theorem homotopyHom_eq_zero_of_evaluation_isZero
       IsZero ((DerivedCategory.Qh).obj
       (((SheafOfModules.evaluation.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
           (op U)).mapHomotopyCategory
-        (.up ℤ)).obj L))) :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
-    ∀ f : (HomotopyCategory.quotient _ (.up ℤ)).obj
+        (.up ℤ)).obj L)))
+    (f : (HomotopyCategory.quotient _ (.up ℤ)).obj
       ((CochainComplex.singleFunctor _ 0).obj
         (extensionByZeroUnit.{v, u, r, m} X.J
-            (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)) ⟶ L,
+            (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)) ⟶ L) :
     f = 0 := by
-  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
-  intro f
   let A := SheafOfModules.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
   let B := ModuleCat.{max u v r m} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
   let ev := SheafOfModules.evaluation.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
@@ -309,10 +298,7 @@ private theorem map_quasiIso_of_rightAcyclic_terms
   let LP : CochainComplex.Plus A := ⟨L, hL⟩
   let fp : KP ⟶ LP := ObjectProperty.homMk f
   let q := HomotopyCategory.Plus.quotient A
-  let α := (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-    DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso A)
-  let R := (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerived
-    DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso A)
+  let α := F.rightDerivedFunctorPlusUnit
   have : IsIso (α.app (q.obj KP)) :=
     Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic F K hK hKA
   have : IsIso (α.app (q.obj LP)) :=
@@ -322,14 +308,14 @@ private theorem map_quasiIso_of_rightAcyclic_terms
       ((HomotopyCategory.quotient_map_mem_quasiIso_iff f).2 (show QuasiIso f from inferInstance))
   have heq : (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).map (q.map fp) =
       α.app (q.obj KP) ≫
-        (DerivedCategory.Plus.Qh ⋙ R).map (q.map fp) ≫
+        (DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus).map (q.map fp) ≫
           inv (α.app (q.obj LP)) := by
     rw [← Category.assoc, ← α.naturality (q.map fp), Category.assoc, IsIso.hom_inv_id,
       Category.comp_id]
   have : IsIso ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).map (q.map fp)) := by
     rw [heq]
-    change IsIso (α.app (q.obj KP) ≫
-      R.map (DerivedCategory.Plus.Qh.map (q.map fp)) ≫
+    show IsIso (α.app (q.obj KP) ≫
+      F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Qh.map (q.map fp)) ≫
         inv (α.app (q.obj LP)))
     infer_instance
   have : IsIso ((DerivedCategory.Plus.ι (C := B)).map
@@ -347,7 +333,7 @@ private theorem isZero_map_mappingCone_triangleh_obj₃_of_quasiIso
     (CochainComplex.mappingCone.triangleh φ)).isZero₃_of_isIso₁
       ((F.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh).map_distinguished _
         (HomotopyCategory.mappingCone_triangleh_distinguished φ))
-  change IsIso (DerivedCategory.Qh.map
+  show IsIso (DerivedCategory.Qh.map
     ((F.mapHomotopyCategory (.up ℤ)).map ((HomotopyCategory.quotient A (.up ℤ)).map φ)))
   exact (isIso_Qh_map_mapHomotopyCategory_iff F φ).2 inferInstance
 
@@ -355,10 +341,8 @@ private theorem derived_map_surjective_of_rightAcyclic_terms
     (X : RingedSite.{u, v, r}) (U : X.C)
     (K : CochainComplex (SheafOfModules.{max u v r m}
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
-    (hK : CochainComplex.plus _ K) :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
-    ∀ (_ :
+    (hK : CochainComplex.plus _ K)
+    (hKA :
       letI : EnoughInjectives (SheafOfModules.{max u v r m}
           (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
         enoughInjectives_of_ringedSite.{u, v, r, m} X
@@ -366,14 +350,11 @@ private theorem derived_map_surjective_of_rightAcyclic_terms
           (op U)).Additive :=
         evaluation_additive_of_ringedSite.{u, v, r, m} X U
       ∀ n, (SheafOfModules.evaluation.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-          (op U)).rightAcyclic (K.X n)),
+          (op U)).rightAcyclic (K.X n)) :
     Function.Surjective (DerivedCategory.Q.map :
       (((CochainComplex.singleFunctor _ 0).obj
         (extensionByZeroUnit.{v, u, r, m} X.J
             (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)) ⟶ K) → _) := by
-  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
-  intro hKA
   let A := SheafOfModules.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
   let ev := SheafOfModules.evaluation.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
       (op U)
@@ -426,16 +407,12 @@ private theorem derived_map_surjective_of_rightAcyclic_terms
 
 private noncomputable def coyonedaIsoEvaluation
     (X : RingedSite.{u, v, r}) (U : X.C) :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
     preadditiveCoyoneda.obj (op
         (extensionByZeroUnit.{v, u, r, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)) ≅
       SheafOfModules.evaluation.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) (op U) ⋙
         forget₂
           (ModuleCat.{max u v r m} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U)))
           AddCommGrpCat.{max u v r m} := by
-  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
   refine NatIso.ofComponents
     (fun F => (extensionByZeroHomAddEquiv.{v, u, r, m} X.J
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U F).toAddCommGrpIso) ?_
@@ -449,12 +426,8 @@ private theorem extensionByZeroUnit_isCompact
     (hsums : ∀ I : Type w, PreservesColimitsOfShape (Discrete I)
       (SheafOfModules.evaluation.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
           (op U))) :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
     IsCompactObject.{w}
       (extensionByZeroUnit.{v, u, r, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U) := by
-  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
   apply CategoryTheory.isCompactObject_of_preservesColimitsOfShape_preadditiveCoyoneda
   intro I
   have := hsums I
@@ -568,7 +541,7 @@ private theorem exists_sum_single
     simp only [ht]
     simp [hi]
   refine ⟨s, fun i => f ≫ p i, HomologicalComplex.from_single_hom_ext ?_⟩
-  change F.map (∑ i ∈ s, (f ≫ p i) ≫ Sigma.ι J i) = F.map f
+  show F.map (∑ i ∈ s, (f ≫ p i) ≫ Sigma.ι J i) = F.map f
   simp only [Functor.map_sum, Functor.map_comp]
   calc
     _ = ∑ i ∈ s, a i ≫ ι i := Finset.sum_congr rfl fun i hi => by rw [hp i hi]
@@ -586,7 +559,7 @@ private theorem exists_injective_complex_isStrictlyGE_iso
   have : J.obj.IsStrictlyGE n := hJ
   refine ⟨((InjectiveObject.ι A).mapCochainComplexPlus.obj J).obj, ?_,
     fun k => (J.obj.X k).property, ⟨DerivedCategory.Plus.ι.mapIso e⟩⟩
-  change CochainComplex.IsStrictlyGE
+  show CochainComplex.IsStrictlyGE
     (((InjectiveObject.ι A).mapHomologicalComplex (.up ℤ)).obj J.obj) n
   infer_instance
 
@@ -614,20 +587,18 @@ private theorem map_sigma_ι_comp_preservesCoproductIso_hom
       Sigma.ι (fun j => G.obj (L j)) i := by
     apply (cancel_mono (PreservesCoproduct.iso G L).inv).1
     rw [Category.assoc, Iso.hom_inv_id, Category.comp_id,
-      PreservesCoproduct.iso_inv, ι_comp_sigmaComparison]
+      PreservesCoproduct.inv_hom, ι_comp_sigmaComparison]
   dsimp only [Iso.trans_hom]
   rw [← Category.assoc, hι]
-  change Sigma.ι (fun j => G.obj (L j)) i ≫ Limits.Sigma.map (fun j => (eL j).hom) ≫
+  show Sigma.ι (fun j => G.obj (L j)) i ≫ Limits.Sigma.map (fun j => (eL j).hom) ≫
     ((coproductIsCoproduct M).coconePointUniqueUpToIso hc).hom = _
   rw [Sigma.ι_map_assoc]
   exact congrArg (fun t => (eL i).hom ≫ t)
     ((coproductIsCoproduct M).comp_coconePointUniqueUpToIso_hom hc ⟨i⟩)
 
 private theorem exists_sum_derived_of_small
-    (X : RingedSite.{u, v, r}) (U : X.C) :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
-    ∀ (_ :
+    (X : RingedSite.{u, v, r}) (U : X.C)
+    (hsums :
       letI : EnoughInjectives (SheafOfModules.{max u v r m}
           (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
         enoughInjectives_of_ringedSite.{u, v, r, m} X
@@ -642,14 +613,11 @@ private theorem exists_sum_derived_of_small
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (N : DerivedCategory (SheafOfModules.{max u v r m}
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
-    (ι : ∀ i, M i ⟶ N) (_ : IsColimit (Cofan.mk N ι))
-    (n : ℤ) (_ : ∀ i, (M i).IsGE n)
+    (ι : ∀ i, M i ⟶ N) (hc : IsColimit (Cofan.mk N ι))
+    (n : ℤ) (hMi : ∀ i, (M i).IsGE n)
     (f : ((DerivedCategory.singleFunctor _ 0).obj
-      (extensionByZeroUnit.{v, u, r, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)) ⟶ N),
+      (extensionByZeroUnit.{v, u, r, m} X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)) ⟶ N) :
     ∃ (s : Finset I) (g : ∀ i, _ ⟶ M i), ∑ i ∈ s, g i ≫ ι i = f := by
-  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
-  intro hsums I _ M N ι hc n hMi f
   classical
   let A := SheafOfModules.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
   let ev := SheafOfModules.evaluation.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
@@ -703,10 +671,8 @@ private theorem exists_sum_derived_of_small
 bounded-below direct sums, provided cohomology on `U` commutes with direct sums. -/
 @[stacks 0G21]
 public theorem extensionByZero_unit_hom_coproduct_bijective
-    (X : RingedSite.{u, v, r}) (U : X.C) :
-    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
-    ∀ (_ :
+    (X : RingedSite.{u, v, r}) (U : X.C)
+    (hsums :
       letI : EnoughInjectives (SheafOfModules.{max u v r m}
           (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
         enoughInjectives_of_ringedSite.{u, v, r, m} X
@@ -720,9 +686,9 @@ public theorem extensionByZero_unit_hom_coproduct_bijective
     (I : Type w) [DecidableEq I]
     (M : I → DerivedCategory (SheafOfModules.{max u v r m}
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) [HasCoproduct M]
-    (_ : (DerivedCategory.TStructure.t
+    (hM : (DerivedCategory.TStructure.t
       (C := SheafOfModules.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))).plus
-          (∐ M)),
+          (∐ M)) :
     let K : DerivedCategory (SheafOfModules.{max u v r m}
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
       ((DerivedCategory.singleFunctor
@@ -731,9 +697,6 @@ public theorem extensionByZero_unit_hom_coproduct_bijective
     Function.Bijective
       (DirectSum.toAddMonoid (β := fun i : I => K ⟶ M i) (γ := K ⟶ ∐ M)
         fun i => Preadditive.rightComp K (Limits.Sigma.ι M i)) := by
-  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r m} X.J
-  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r m} X.J
-  intro hsums I _ M _ hM
   let A := SheafOfModules.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
   let ev := SheafOfModules.evaluation.{max u v r m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
       (op U)

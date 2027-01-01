@@ -128,16 +128,16 @@ ones. -/
 theorem generate_affineSchemePresieve_mem (U : SpacesEtale B S hS X) :
     Sieve.generate (affineSchemePresieve B S hS X U) ∈ topology B S hS X U := by
   obtain ⟨W, b, hWaff, hbEt, hbpt, -⟩ := exists_isEtaleCovering_affine B S hS
-    ((toSpaces B S hS X).obj U).obj ((toSpaces B S hS X).obj U).property
+    ((toSpaces B S hS X).obj U).1 ((toSpaces B S hS X).obj U).2
   have hcEt : ∀ x, IsEtaleOver B S hS X
       (Over.mk ((ObjectProperty.homMk (b x) :
         (schemeSpaceFunctor B S hS).obj (W x) ⟶ (toSpaces B S hS X).obj U) ≫ U.obj.hom)) := by
     intro x
-    change IsEtale B S hS (b x ≫ U.obj.hom.hom)
+    show IsEtale B S hS (b x ≫ U.obj.hom.hom)
     exact isEtale_of_presheaf_etale B S hS
       (U.property (W x) (b x) (presheaf_etale_of_isEtale B S hS (hbEt x)))
   let E : PreZeroHypercover.{u + 1} U :=
-    { I₀ := points B S hS ((toSpaces B S hS X).obj U).obj
+    { I₀ := points B S hS ((toSpaces B S hS X).obj U).1
       X := fun x ↦ ⟨Over.mk ((ObjectProperty.homMk (b x) :
         (schemeSpaceFunctor B S hS).obj (W x) ⟶ (toSpaces B S hS X).obj U) ≫ U.obj.hom), hcEt x⟩
       f := fun x ↦ ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk (b x)) rfl) }
@@ -163,7 +163,7 @@ private theorem generate_mem_over_of_covering_representative
       R ∈ K X ↔ ∃ E : PreZeroHypercover.{u + 2} X, R = E.presieve₀ ∧ IsC ⟨X, E⟩)
     (hrep : ∀ E, Q E → ∃ E', IsC E' ∧ Covering.CombEquiv E E') {X : C} {Y : Over X}
     (R : Presieve Y) (E : PreZeroHypercover.{u + 2} Y.left) (hE : Q ⟨Y.left, E⟩)
-    (hR : ∀ x : E.I₀, Sieve.generate R (Over.homMk (E.f x) rfl : Over.mk (E.f x ≫ Y.hom) ⟶ Y)) :
+    (hR : ∀ x : E.I₀, Sieve.generate R (Over.homMk (E.f x) : Over.mk _ ⟶ Y)) :
     Sieve.generate R ∈ K.toGrothendieck.over X Y := by
   have hgen : Sieve.generate E.presieve₀ ∈ K.toGrothendieck Y.left := by
     obtain ⟨⟨V, F⟩, hF, hleft, hcomb⟩ := hrep ⟨Y.left, E⟩ hE
@@ -204,9 +204,9 @@ affine objects. -/
 theorem generate_affineSchemePresieve_mem {X : T.Spaces} (Y : BigFppfSpaceOver T X) :
     Sieve.generate (affineSchemePresieve T Y) ∈ BigFppfSpaceOver.topology T X Y := by
   obtain ⟨W, b, hWaff, -, -, hcov⟩ := Space.exists_isEtaleCovering_affine
-    T.schemeSite S T.scheme_mem Y.left.obj Y.left.property
+    T.schemeSite S T.scheme_mem Y.left.1 Y.left.2
   let E : PreZeroHypercover.{u + 2} Y.left :=
-    { I₀ := ULift.{u + 2} (Space.points T.schemeSite S T.scheme_mem Y.left.obj)
+    { I₀ := ULift.{u + 2} (Space.points T.schemeSite S T.scheme_mem Y.left.1)
       X := fun x ↦ (schemeSpaceFunctor T.schemeSite S T.scheme_mem).obj (W x.down)
       f := fun x ↦ ObjectProperty.homMk (b x.down) }
   have hE : Space.IsFppfCoveringFamily T.schemeSite S T.scheme_mem ⟨Y.left, E⟩ :=
@@ -245,9 +245,9 @@ the slice at `X` is refined by the arrows out of the representable affine object
 theorem generate_affineSchemePresieve_mem {X : T.Spaces} (Y : Over X) :
     Sieve.generate (affineSchemePresieve T Y) ∈ T.bigEtaleTopology X Y := by
   obtain ⟨W, b, hWaff, -, -, hcov⟩ := Space.exists_isEtaleCovering_affine
-    T.fppfSite S T.fppf_mem Y.left.obj Y.left.property
+    T.fppfSite S T.fppf_mem Y.left.1 Y.left.2
   let E : PreZeroHypercover.{u + 2} Y.left :=
-    { I₀ := ULift.{u + 2} (Space.points T.fppfSite S T.fppf_mem Y.left.obj)
+    { I₀ := ULift.{u + 2} (Space.points T.fppfSite S T.fppf_mem Y.left.1)
       X := fun x ↦ (schemeSpaceFunctor T.fppfSite S T.fppf_mem).obj (W x.down)
       f := fun x ↦ ObjectProperty.homMk (b x.down) }
   have hE : Space.IsEtaleCoveringFamily T.fppfSite S T.fppf_mem ⟨Y.left, E⟩ :=

@@ -116,7 +116,7 @@ theorem cycleComap_cycleComap (g : Z ⟶ Y) (hg : Function.Injective g.base) (f 
 theorem cycleComap_properPushforward (C : ChowSituation.{u}) (sX : X ⟶ C.S)
     [LocallyOfFiniteType sX] (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] (i : Y ⟶ X)
     [IsClosedImmersion i] (hi : i ≫ sX = sY) (k : ℤ) (a : CycleGroup C sY k) :
-    cycleComap i i.isClosedEmbedding.injective (properPushforward C sY sX i hi k a).val = a.val :=
+    cycleComap i i.isClosedEmbedding.injective (properPushforward C sY sX i hi k a).1 = a.1 :=
   Function.locallyFinsuppWithin.ext fun y =>
     properPushforward_apply_image_of_isClosedImmersion C sY sX i hi k a y
 
@@ -151,7 +151,7 @@ end Family
 
 section ZeroSectionSum
 
-variable (k : Type u) [Field k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k))
+variable (k : Type u) [Field k] [IsAlgClosed k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k))
   [IsVariety k p]
 
 open scoped Classical in
@@ -160,9 +160,9 @@ theorem not_range_subset_zeroSection_of_intersectProperly {n : ℕ}
     (hn : topologicalKrullDim X = (n : WithBot ℕ∞)) (m : ℤ)
     (β : CycleGroup (fieldChowSituation k)
       (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) (m + 1))
-    (hβ : AlgebraicCycle.IntersectProperly β.val
+    (hβ : AlgebraicCycle.IntersectProperly β.1
       (Function.locallyFinsuppWithin.single ((zeroSection p).base (genericPoint X)) 1))
-    (e : projectiveLineProduct p) (he : β.val e ≠ 0) :
+    (e : projectiveLineProduct p) (he : β.1 e ≠ 0) :
     ¬ Set.range (integralComponentAt e).subschemeι.base ⊆ Set.range (zeroSection p).base := by
   intro hsub
   rw [Scheme.IdealSheafData.range_subschemeι, coe_support_integralComponentAt] at hsub
@@ -197,60 +197,60 @@ theorem exists_properPushforward_product_zeroSection_eq_sum
     (hQ : IsRegular (projectiveLineProduct p)) (m : ℤ)
     (β : CycleGroup (fieldChowSituation k)
       (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) (m + 1))
-    (h₀ : ∀ e, β.val e ≠ 0 →
+    (h₀ : ∀ e, β.1 e ≠ 0 →
       ¬ Set.range (integralComponentAt e).subschemeι.base ⊆ Set.range (zeroSection p).base)
     (A : CycleGroup (fieldChowSituation k)
       (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) m)
     (hA :
       haveI : IsLocallyNoetherian (projectiveLineProduct p) := isLocallyNoetherian_of_isRegular hQ
-      A.val = torFormulaCycleIntersectionProduct (fieldChowSituation k)
-        (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) hQ m β.val
+      A.1 = torFormulaCycleIntersectionProduct (fieldChowSituation k)
+        (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) hQ m β.1
         (Function.locallyFinsuppWithin.single ((zeroSection p).base (genericPoint X)) 1)) :
     ∃ S : Finset (projectiveLineProduct p),
       (properPushforward (fieldChowSituation k)
           (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) p
-          (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k))) rfl m A).val =
-        ∑ e ∈ S, β.val e • (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-          (zeroFiber p (integralComponentAt e)).subschemeι m).val ∧
-      ∀ e ∈ S, β.val e ≠ 0 := by
+          (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k))) rfl m A).1 =
+        ∑ e ∈ S, β.1 e • (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
+          (zeroFiber p (integralComponentAt e)).subschemeι m).1 ∧
+      ∀ e ∈ S, β.1 e ≠ 0 := by
   have : IsLocallyNoetherian (projectiveLineProduct p) := isLocallyNoetherian_of_isRegular hQ
   have : IsVariety k (p ≫ eqToHom (rfl : (fieldChowSituation k).S = Spec (.of k))) := by
     simpa using ‹IsVariety k p›
   have : CompactSpace (projectiveLineProduct p) :=
     compactSpace_projectiveLineProduct k (fieldChowSituation k) rfl p
-  have hfin := finite_support_of_compactSpace β.val
+  have hfin := finite_support_of_compactSpace β.1
   refine ⟨hfin.toFinset, ?_, fun e he => hfin.mem_toFinset.mp he⟩
   obtain ⟨d, hd⟩ := exists_topologicalKrullDim_projectiveLineProduct_le_of_isVariety p
-  have hsupp : ∀ x ∈ hfin.toFinset, β.val x ≠ 0 := fun x hx => hfin.mem_toFinset.mp hx
+  have hsupp : ∀ x ∈ hfin.toFinset, β.1 x ≠ 0 := fun x hx => hfin.mem_toFinset.mp hx
   have hdimpt : ∀ x ∈ hfin.toFinset, relativeDimension (fieldChowSituation k).dimensionFunction
       (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) x = m + 1 :=
     fun x hx => (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k)
       (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) (m + 1)
-      β.val).1 β.property x (hsupp x hx)
-  have hdec : A = ∑ x ∈ hfin.toFinset.attach, β.val x.val •
+      β.1).1 β.2 x (hsupp x hx)
+  have hdec : A = ∑ x ∈ hfin.toFinset.attach, β.1 x.1 •
       (⟨torFormulaSubvarietyProductTotal (fieldChowSituation k)
-          (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) hQ m x.val
+          (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) hQ m x.1
           ((zeroSection p) (genericPoint X)),
         torFormulaSubvarietyProductTotal_zeroSection_mem_cyclesOfDimension (fieldChowSituation k)
-          p hQ m x.val (hdimpt x.val x.property) (h₀ x.val (hsupp x.val x.property))⟩ :
+          p hQ m x.1 (hdimpt x.1 x.2) (h₀ x.1 (hsupp x.1 x.2))⟩ :
         CycleGroup (fieldChowSituation k)
           (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) m) := by
     refine Subtype.ext ?_
     rw [hA]
     refine (torFormulaCycleIntersectionProduct_zeroSection_eq_sum (fieldChowSituation k) p hQ m
-      β.val hfin).trans ?_
-    rw [← Finset.sum_attach hfin.toFinset (fun x => β.val x • torFormulaSubvarietyProductTotal
+      β.1 hfin).trans ?_
+    rw [← Finset.sum_attach hfin.toFinset (fun x => β.1 x • torFormulaSubvarietyProductTotal
       (fieldChowSituation k)
       (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) hQ m x
       ((zeroSection p) (genericPoint X)))]
     simp
   rw [hdec, ← properPushforwardHom_apply, map_sum, AddSubgroup.val_finsetSum,
-    ← Finset.sum_attach hfin.toFinset (fun e => β.val e • (cycleAssociatedToClosedSubscheme
-      (fieldChowSituation k) p (zeroFiber p (integralComponentAt e)).subschemeι m).val)]
+    ← Finset.sum_attach hfin.toFinset (fun e => β.1 e • (cycleAssociatedToClosedSubscheme
+      (fieldChowSituation k) p (zeroFiber p (integralComponentAt e)).subschemeι m).1)]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [map_zsmul, AddSubgroup.coe_zsmul, properPushforwardHom_apply,
-    properPushforward_eq_zeroFiberCycle_of_coe_eq (fieldChowSituation k) p hQ m d x.val hd
-      (hdimpt x.val x.property) (h₀ x.val (hsupp x.val x.property)) _ rfl]
+    properPushforward_eq_zeroFiberCycle_of_coe_eq (fieldChowSituation k) p hQ m d x.1 hd
+      (hdimpt x.1 x.2) (h₀ x.1 (hsupp x.1 x.2)) _ rfl]
 
 end ZeroSectionSum
 

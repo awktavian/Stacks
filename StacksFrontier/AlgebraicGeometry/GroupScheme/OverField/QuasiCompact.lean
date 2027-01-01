@@ -73,10 +73,10 @@ private theorem groupScheme_geometricallyIrreducible
   let Z : irreducibleComponents G.left := ⟨Set.univ, by
     rw [irreducibleComponents_eq_singleton]
     simp⟩
-  have he : Set.range (η[Over.mk G.hom].left) ⊆ Z.val := fun x _ => Set.mem_univ x
+  have he : Set.range (η[Over.mk G.hom].left) ⊆ Z.1 := fun x _ => Set.mem_univ x
   have h := geometricallyIrreducible_irreducibleComponent_of_identity k G.left G.hom Z he
   have hZtop :
-      (⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩ :
+      (⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩ :
         TopologicalSpace.Closeds G.left) = ⊤ := by
     ext x
     simp [Z]
@@ -168,7 +168,7 @@ theorem rationalPointOfClosedPoint_comp
   rw [Category.assoc, ← Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField (f := f) x,
     ← Scheme.Spec.map_residueFieldIso_inv_eq_fromSpecResidueField, ← Spec.map_comp,
     ← Spec.map_comp, ← Spec.map_comp, ← Spec.map_id, Spec.map_inj]
-  change CommRingCat.ofHom (algebraMap K (f x).asIdeal.ResidueField) ≫
+  show CommRingCat.ofHom (algebraMap K (f x).asIdeal.ResidueField) ≫
       (Scheme.Spec.residueFieldIso (.of K) (f x)).inv ≫ f.residueFieldMap x ≫
         CommRingCat.ofHom e.symm.toRingHom = 𝟙 (CommRingCat.of K)
   calc
@@ -239,7 +239,7 @@ private theorem quotientFromOpen_eq_tensor
     {B : Scheme.{u}} (G U : Over B) [GrpObj G] (i : U ⟶ G) :
     quotientFromOpen G U i =
       (i ⊗ₘ i) ≫ (𝟙 G ⊗ₘ ι[G]) ≫ μ[G] := by
-  change lift (fst U U ≫ i) (snd U U ≫ i ≫ ι[G]) ≫ μ[G] =
+  show lift (fst U U ≫ i) (snd U U ≫ i ≫ ι[G]) ≫ μ[G] =
     (i ⊗ₘ i) ≫ (𝟙 G ⊗ₘ ι[G]) ≫ μ[G]
   have hp : lift (fst U U ≫ i) (snd U U ≫ i ≫ ι[G]) =
       (i ⊗ₘ i) ≫ (𝟙 G ⊗ₘ ι[G]) := by
@@ -262,7 +262,7 @@ private theorem isOpenMap_quotientFromOpen
     ((Over.forget (Spec (.of K))).mapIso (asIso (𝟙 G ⊗ₘ ι[G]))).hom.homeomorph.isOpenMap
   have hm : IsOpenMap μ[G].left := isOpenMap_mul G
   rw [quotientFromOpen_eq_tensor]
-  change IsOpenMap ((i ⊗ₘ i).left ≫ (𝟙 G ⊗ₘ ι[G]).left ≫ μ[G].left)
+  show IsOpenMap ((i ⊗ₘ i).left ≫ (𝟙 G ⊗ₘ ι[G]).left ≫ μ[G].left)
   simpa only [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_assoc] using
     IsOpenMap.comp hm (IsOpenMap.comp ht hi)
 
@@ -307,9 +307,9 @@ instance compactSpace_of_irreducibleSpace_grpObj
   let x₀ : H := (η[Hgrp].left.base) ptK
   obtain ⟨V, hV⟩ := H.isBasis_affineOpens.isOpenCover.exists_mem x₀
   let U : Over (Spec (.of K)) :=
-    Over.mk (Scheme.Opens.ι V.val ≫ pullback.snd G.hom g)
-  let i : U ⟶ Hgrp := Over.homMk (Scheme.Opens.ι V.val) (by simp [U, Hgrp])
-  have : IsOpenImmersion i.left := inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι V.val))
+    Over.mk (Scheme.Opens.ι V.1 ≫ pullback.snd G.hom g)
+  let i : U ⟶ Hgrp := Over.homMk (Scheme.Opens.ι V.1) (by simp [U, Hgrp])
+  have : IsOpenImmersion i.left := inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι V.1))
   have : Nonempty U.left := ⟨⟨x₀, hV⟩⟩
   have : IsAffine U.left := V.property
   have : IsAffine (U ⊗ U).left := inferInstanceAs (IsAffine (pullback U.hom U.hom))

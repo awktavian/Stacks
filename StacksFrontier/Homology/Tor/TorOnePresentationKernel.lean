@@ -51,7 +51,7 @@ abbrev presentationKer : Submodule R P.Ring := P.ker.restrictScalars R
 def presentationShortComplex : ShortComplex (ModuleCat.{u} R) :=
   ShortComplex.mk (ModuleCat.ofHom (presentationKer P).subtype)
     (ModuleCat.ofHom (IsScalarTower.toAlgHom R P.Ring B).toLinearMap)
-    (by ext x; exact (RingHom.mem_ker (f := algebraMap P.Ring B)).1 x.property)
+    (by ext x; exact (RingHom.mem_ker (f := algebraMap P.Ring B)).1 x.2)
 
 /-- The sequence `0 → I → P → B → 0` of a presentation is short exact. -/
 theorem presentationShortComplex_shortExact : (presentationShortComplex P).ShortExact := by
@@ -125,7 +125,7 @@ theorem range_presentationTorKerMap :
 def presentationKerMul (p : P.Ring) :
     ModuleCat.of R (presentationKer P) ⟶ ModuleCat.of R (presentationKer P) :=
   ModuleCat.ofHom
-    { toFun := fun x => ⟨p * x, P.ker.mul_mem_left p x.property⟩
+    { toFun := fun x => ⟨p * x, P.ker.mul_mem_left p x.2⟩
       map_add' := fun x y => Subtype.ext (mul_add p x y)
       map_smul' := fun r x => Subtype.ext (mul_smul_comm r p (x : P.Ring)) }
 
@@ -174,7 +174,7 @@ def presentationTorKerMapCod :
 /-- The corestricted connecting map `L_1(A ⊗_R -)(B) → Ker(A ⊗_R I → A ⊗_R P)` is bijective. -/
 theorem presentationTorKerMapCod_bijective : Function.Bijective (presentationTorKerMapCod A P) := by
   refine ⟨fun z z' h => presentationTorKerMap_injective A P (congrArg Subtype.val h), fun k => ?_⟩
-  obtain ⟨z, hz⟩ := (range_presentationTorKerMap A P).ge k.property
+  obtain ⟨z, hz⟩ := (range_presentationTorKerMap A P).ge k.2
   exact ⟨z, Subtype.ext hz⟩
 
 /-- **`Tor_1^R(A, B) ≅ Ker(A ⊗_R I → A ⊗_R P)`**, for a polynomial presentation `P → B` with
@@ -187,7 +187,7 @@ def torOnePresentationKerEquiv : TorChangeOfRings.torObj R 1 A B ≃+ presentati
 /-- `torOnePresentationKerEquiv` is the connecting map applied after the identification of
 `Tor_1^R(A, B)` with `L_1(A ⊗_R -)(B)`. -/
 theorem torOnePresentationKerEquiv_apply (y : TorChangeOfRings.torObj R 1 A B) :
-    (torOnePresentationKerEquiv A P y).val =
+    (torOnePresentationKerEquiv A P y).1 =
       (presentationTorKerMap A P).hom ((leftDerivedTorIso R A B).inv.hom y) :=
   rfl
 
@@ -196,8 +196,8 @@ multiplication by `a`.** -/
 theorem torOnePresentationKerEquiv_smul (a : A) (y : TorChangeOfRings.torObj R 1 A B) :
     (torOnePresentationKerEquiv A P
         (((Tor (ModuleCat.{u} R) 1).map
-          (ModuleCat.ofHom (TorChangeOfRings.mulLinear R A a))).app (ModuleCat.of R B) y)).val =
-      a • (torOnePresentationKerEquiv A P y).val := by
+          (ModuleCat.ofHom (TorChangeOfRings.mulLinear R A a))).app (ModuleCat.of R B) y)).1 =
+      a • (torOnePresentationKerEquiv A P y).1 := by
   have h := leftDerivedExtendRestrictIsoTor_smul (R := R) (R' := A) a 1 (ModuleCat.of R B)
   have hx := congrArg (fun φ => (leftDerivedTorIso R A B).inv.hom
     (φ.hom ((leftDerivedTorIso R A B).inv.hom y))) h
@@ -212,7 +212,7 @@ theorem torOnePresentationKerEquiv_smul (a : A) (y : TorChangeOfRings.torObj R 1
         (a • 𝟙 (((extA R A).leftDerived 1).obj (ModuleCat.of R B)))).hom
           ((leftDerivedTorIso R A B).inv.hom y))
     refine (Eq.trans ?_ hx.symm).trans (e2.trans rfl)
-    change _ = (leftDerivedTorIso R A B).inv.hom
+    show _ = (leftDerivedTorIso R A B).inv.hom
       ((((Tor (ModuleCat.{u} R) 1).map (mulByAlg (R := R) a)).app (ModuleCat.of R B)).hom
         ((leftDerivedTorIso R A B).hom.hom ((leftDerivedTorIso R A B).inv.hom y)))
     rw [e1]
@@ -226,8 +226,8 @@ theorem torOnePresentationKerEquiv_smul (a : A) (y : TorChangeOfRings.torObj R 1
 theorem torOnePresentationKerEquiv_mul (p : P.Ring) (y : TorChangeOfRings.torObj R 1 A B) :
     (torOnePresentationKerEquiv A P
         ((((Tor (ModuleCat.{u} R) 1).obj (ModuleCat.of R A)).map
-          (ModuleCat.ofHom (TorChangeOfRings.mulLinear R B (algebraMap P.Ring B p)))) y)).val =
-      ((extA R A).map (presentationKerMul P p)).hom (torOnePresentationKerEquiv A P y).val := by
+          (ModuleCat.ofHom (TorChangeOfRings.mulLinear R B (algebraMap P.Ring B p)))) y)).1 =
+      ((extA R A).map (presentationKerMul P p)).hom (torOnePresentationKerEquiv A P y).1 := by
   have hnat := (leftDerivedExtendRestrictIsoTor (R := R) (R' := A) 1).inv.naturality
     (presentationShortComplexMul P p).τ₃
   have h' : (leftDerivedTorIso R A B).inv.hom

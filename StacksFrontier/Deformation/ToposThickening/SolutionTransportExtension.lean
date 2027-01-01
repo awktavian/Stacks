@@ -22,14 +22,14 @@ for instance on `i⁻¹𝒪_{X'}` for a first order thickening `i : X ⟶ X'`.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe v u w v' u' w'
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem.CompatibleFirstOrderThickening
 
-variable {X : RingedSite.{u, v, w}} {B : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {B : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -59,8 +59,8 @@ def transportExtension : S.CompatibleFirstOrderThickening where
   extension := A
   reduction := φ.inv ≫ P.reduction
   locallySurjective := by
-    have := P.locallySurjective
-    have : IsIso φ.inv.hom := (inferInstance : IsIso ((sheafToPresheaf X.J _).map φ.inv))
+    haveI := P.locallySurjective
+    haveI : IsIso φ.inv.hom := (inferInstance : IsIso ((sheafToPresheaf X.J _).map φ.inv))
     exact Presheaf.isLocallySurjective_comp X.J _ _
   squareZero U := by
     rw [pow_two, eq_bot_iff]

@@ -17,9 +17,6 @@ The coherence of the comparisons of iterated inverse images around a commutative
 `AlgebraicGeometry.Space.presentingFiberChartAtlas` of `𝐏(g^*ℰ)` and its composite with `θ`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isIso_projectiveBundleOverChartToProjectiveBundle
-attribute [local instance] AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_obj_instance
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -42,8 +39,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The inverse image of a morphism along a composite `x = w ≫ p`, through a factorization
 `p^*τ ≫ e = q` of its inverse image along `p`. -/
 theorem modulePullback_map_eq_of_comp_eq {A P T : AlgebraicSpaces B S hS} (w : T ⟶ P) (p : P ⟶ A)
-    (x : T ⟶ A) (hx : w ≫ p = x) {M O : Modules.{u, u} B S hS A.obj A.property} (τ : M ⟶ O)
-    {L : Modules.{u, u} B S hS P.obj P.property} (e : (modulePullback B S hS p).obj O ≅ L)
+    (x : T ⟶ A) (hx : w ≫ p = x) {M O : Modules.{u, u} B S hS A.1 A.2} (τ : M ⟶ O)
+    {L : Modules.{u, u} B S hS P.1 P.2} (e : (modulePullback B S hS p).obj O ≅ L)
     (q : (modulePullback B S hS p).obj M ⟶ L)
     (hq : (modulePullback B S hS p).map τ ≫ e.hom = q) :
     (modulePullback B S hS x).map τ =
@@ -61,7 +58,7 @@ theorem modulePullback_map_eq_of_comp_eq {A P T : AlgebraicSpaces B S hS} (w : T
 /-- The inverse image of a morphism along a factorization `w ≫ p = x`, through its inverse image
 along `x`. -/
 theorem modulePullback_map_modulePullback_map_eq {A P T : AlgebraicSpaces B S hS} (w : T ⟶ P)
-    (p : P ⟶ A) (x : T ⟶ A) (hx : w ≫ p = x) {M O : Modules.{u, u} B S hS A.obj A.property}
+    (p : P ⟶ A) (x : T ⟶ A) (hx : w ≫ p = x) {M O : Modules.{u, u} B S hS A.1 A.2}
     (τ : M ⟶ O) :
     (modulePullback B S hS w).map ((modulePullback B S hS p).map τ) =
       (QuasiCoherentDescent.pullbackComparison B S hS w p x hx M).inv ≫
@@ -92,11 +89,10 @@ private theorem quotient_chase_shape {C₀ : Type*} [Category C₀]
 factorization `φ^*τ ≫ e = q`. -/
 theorem modulePullback_map_comp_modulePullback_map_eq {P Q Pu T : AlgebraicSpaces B S hS}
     (θ : Q ⟶ P) (a : T ⟶ Q) (r₁ : T ⟶ Pu) (φ : Pu ⟶ P) (ha : a ≫ θ = r₁ ≫ φ)
-    {M O : Modules.{u, u} B S hS P.obj P.property} {M₀ : Modules.{u, u} B S hS Q.obj Q.property}
-    {M₁ : Modules.{u, u} B S hS Q.obj Q.property} (c₁ : M₀ ≅ M₁) (c₂ : M₁ ≅
-        (modulePullback B S hS θ).obj M)
+    {M O : Modules.{u, u} B S hS P.1 P.2} {M₀ : Modules.{u, u} B S hS Q.1 Q.2}
+    {M₁ : Modules.{u, u} B S hS Q.1 Q.2} (c₁ : M₀ ≅ M₁) (c₂ : M₁ ≅ (modulePullback B S hS θ).obj M)
     (τ : M ⟶ O)
-    {L : Modules.{u, u} B S hS Pu.obj Pu.property} (e : (modulePullback B S hS φ).obj O ≅ L)
+    {L : Modules.{u, u} B S hS Pu.1 Pu.2} (e : (modulePullback B S hS φ).obj O ≅ L)
     (q : (modulePullback B S hS φ).obj M ⟶ L)
     (hq : (modulePullback B S hS φ).map τ ≫ e.hom = q) :
     (modulePullback B S hS a).map ((c₁ ≪≫ c₂).hom ≫ (modulePullback B S hS θ).map τ) =
@@ -121,7 +117,7 @@ theorem pullbackComparison_coherence_of_square
     (π' : Q ⟶ X') (hθ : θ ≫ π = π' ≫ g) (a : T ⟶ Q) (r₁ : T ⟶ Pu) (φ : Pu ⟶ P)
     (ha : a ≫ θ = r₁ ≫ φ) (r₂ : T ⟶ Pu') (φ' : Pu' ⟶ Q) (hb : r₂ ≫ φ' = a)
     (wk₁ : r₁ ≫ (φ ≫ π) = (a ≫ π') ≫ g) (wk₂ : r₂ ≫ (φ' ≫ π') = a ≫ π')
-    (E : Modules.{u, u} B S hS X.obj X.property) :
+    (E : Modules.{u, u} B S hS X.1 X.2) :
     ((modulePullback B S hS a).map
           (QuasiCoherentDescent.pullbackComparison B S hS π' g (π' ≫ g) rfl E).inv ≫
         (modulePullback B S hS a).map
@@ -152,7 +148,7 @@ theorem pullbackComparison_coherence_of_square
   have sD := QuasiCoherentDescent.pullbackComparison_trans_inv B S hS r₂ φ' π' (φ' ≫ π') rfl
     a hb (a ≫ π') wk₂ rfl ((modulePullback B S hS g).obj E)
   simp only [Category.assoc]
-  rw [reassoc_of% sA, Iso.hom_inv_id_assoc, ← reassoc_of% sB, Iso.hom_inv_id_map_assoc,
+  rw [reassoc_of% sA, Iso.hom_inv_id_assoc, ← reassoc_of% sB, Iso.map_hom_inv_id_assoc,
     reassoc_of% sC, Iso.inv_hom_id, Category.comp_id, sD, Iso.hom_inv_id_assoc]
 
 
@@ -163,7 +159,7 @@ theorem pullbackComparison_coherence_of_square_iso
     (π' : Q ⟶ X') (hθ : θ ≫ π = π' ≫ g) (a : T ⟶ Q) (r₁ : T ⟶ Pu) (φ : Pu ⟶ P)
     (ha : a ≫ θ = r₁ ≫ φ) (r₂ : T ⟶ Pu') (φ' : Pu' ⟶ Q) (hb : r₂ ≫ φ' = a)
     (wk₁ : r₁ ≫ (φ ≫ π) = (a ≫ π') ≫ g) (wk₂ : r₂ ≫ (φ' ≫ π') = a ≫ π')
-    (E : Modules.{u, u} B S hS X.obj X.property) :
+    (E : Modules.{u, u} B S hS X.1 X.2) :
     (modulePullback B S hS a).mapIso
         (QuasiCoherentDescent.pullbackComparison B S hS π' g (π' ≫ g) rfl E).symm ≪≫
       (modulePullback B S hS a).mapIso
@@ -194,8 +190,7 @@ inverse image along `φ` and the identification `e` of the targets.  It is a def
 two instances of it whose spaces are spelled differently are compared argument by argument,
 without unfolding the inverse-image functor. -/
 def ModulePullbackFactor {A P : AlgebraicSpaces B S hS} (φ : P ⟶ A)
-    {M O : Modules.{u, u} B S hS A.obj A.property} (τ : M ⟶
-        O) {L : Modules.{u, u} B S hS P.obj P.property}
+    {M O : Modules.{u, u} B S hS A.1 A.2} (τ : M ⟶ O) {L : Modules.{u, u} B S hS P.1 P.2}
     (e : (modulePullback B S hS φ).obj O ≅ L) (q : (modulePullback B S hS φ).obj M ⟶ L) : Prop :=
   (modulePullback B S hS φ).map τ ≫ e.hom = q
 
@@ -215,13 +210,13 @@ theorem exists_iso_modulePullback_comp_of_square
     (π' : Q ⟶ X') (hθ : θ ≫ π = π' ≫ g) (a : T ⟶ Q) (r₁ : T ⟶ Pu) (φ : Pu ⟶ P)
     (ha : a ≫ θ = r₁ ≫ φ) (r₂ : T ⟶ Pu') (φ' : Pu' ⟶ Q) (hb : r₂ ≫ φ' = a)
     (ψ : T ⟶ X') (hψ : a ≫ π' = ψ) (wk₁ : r₁ ≫ (φ ≫ π) = ψ ≫ g) (wk₂ : r₂ ≫ (φ' ≫ π') = ψ)
-    (E : Modules.{u, u} B S hS X.obj X.property) {O : Modules.{u, u} B S hS P.obj P.property}
-    (τ : (modulePullback B S hS π).obj E ⟶ O) {O' : Modules.{u, u} B S hS Q.obj Q.property}
+    (E : Modules.{u, u} B S hS X.1 X.2) {O : Modules.{u, u} B S hS P.1 P.2}
+    (τ : (modulePullback B S hS π).obj E ⟶ O) {O' : Modules.{u, u} B S hS Q.1 Q.2}
     (τ' : (modulePullback B S hS π').obj ((modulePullback B S hS g).obj E) ⟶ O')
-    {L₁ : Modules.{u, u} B S hS Pu.obj Pu.property} (e₁ : (modulePullback B S hS φ).obj O ≅ L₁)
+    {L₁ : Modules.{u, u} B S hS Pu.1 Pu.2} (e₁ : (modulePullback B S hS φ).obj O ≅ L₁)
     (q₁ : (modulePullback B S hS φ).obj ((modulePullback B S hS π).obj E) ⟶ L₁)
     (hq₁ : ModulePullbackFactor φ τ e₁ q₁)
-    {L₂ : Modules.{u, u} B S hS Pu'.obj Pu'.property} (e₂ : (modulePullback B S hS φ').obj O' ≅ L₂)
+    {L₂ : Modules.{u, u} B S hS Pu'.1 Pu'.2} (e₂ : (modulePullback B S hS φ').obj O' ≅ L₂)
     (q₂ : (modulePullback B S hS φ').obj
       ((modulePullback B S hS π').obj ((modulePullback B S hS g).obj E)) ⟶ L₂)
     (hq₂ : ModulePullbackFactor φ' τ' e₂ q₂)
@@ -259,8 +254,8 @@ surjective pullback are isomorphic**:
 `AlgebraicGeometry.Space.quotientIsoOfModulePullbackIsFlatOfSurjective` with the epimorphism
 `c ≫ θ^*τ` of the inverse image of an epimorphism `τ`. -/
 def quotientIsoOfModulePullbackIsFlatOfSurjectiveOfComp {P Q Z' : AlgebraicSpaces B S hS}
-    (θ : Q ⟶ P) {N O : Modules.{u, u} B S hS P.obj P.property} (τ : N ⟶ O) (hτ : Epi τ)
-    {M F₂ : Modules.{u, u} B S hS Q.obj Q.property} (c : M ≅ (modulePullback B S hS θ).obj N)
+    (θ : Q ⟶ P) {N O : Modules.{u, u} B S hS P.1 P.2} (τ : N ⟶ O) (hτ : Epi τ)
+    {M F₂ : Modules.{u, u} B S hS Q.1 Q.2} (c : M ≅ (modulePullback B S hS θ).obj N)
     (χ₂ : M ⟶ F₂) (hχ₂ : Epi χ₂) (φ : Z' ⟶ Q) (hφ : IsFlat B S hS φ.hom)
     (hsurj : IsSurjective B S hS φ.hom)
     (h : ∃ β : (modulePullback B S hS φ).obj ((modulePullback B S hS θ).obj O) ≅
@@ -279,8 +274,8 @@ def quotientIsoOfModulePullbackIsFlatOfSurjectiveOfComp {P Q Z' : AlgebraicSpace
 quotient map to the second. -/
 theorem comp_quotientIsoOfModulePullbackIsFlatOfSurjectiveOfComp_hom
     {P Q Z' : AlgebraicSpaces B S hS}
-    (θ : Q ⟶ P) {N O : Modules.{u, u} B S hS P.obj P.property} (τ : N ⟶ O) (hτ : Epi τ)
-    {M F₂ : Modules.{u, u} B S hS Q.obj Q.property} (c : M ≅ (modulePullback B S hS θ).obj N)
+    (θ : Q ⟶ P) {N O : Modules.{u, u} B S hS P.1 P.2} (τ : N ⟶ O) (hτ : Epi τ)
+    {M F₂ : Modules.{u, u} B S hS Q.1 Q.2} (c : M ≅ (modulePullback B S hS θ).obj N)
     (χ₂ : M ⟶ F₂) (hχ₂ : Epi χ₂) (φ : Z' ⟶ Q) (hφ : IsFlat B S hS φ.hom)
     (hsurj : IsSurjective B S hS φ.hom)
     (h : ∃ β : (modulePullback B S hS φ).obj ((modulePullback B S hS θ).obj O) ≅
@@ -299,18 +294,8 @@ end Comparison
 
 section Geometry
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_PullbackMap {B : BigFppfSite.{u}} {S : Scheme.{u}}
-    {hS : B.Contains S} : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_PullbackMap {B : BigFppfSite.{u}}
-    {S : Scheme.{u}} {hS : B.Contains S} {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X X' : AlgebraicSpaces B S hS}
-  (g : X' ⟶ X) (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
+  (g : X' ⟶ X) (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-- **The morphism `θ : 𝐏(g^*ℰ) ⟶ 𝐏(ℰ)`**: the identification `𝐏(g^*ℰ) ≅ 𝐏(ℰ) ×_X X'`

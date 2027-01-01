@@ -50,10 +50,6 @@ section, so the map out of `Fⁿ` is the one sending each basis element to its s
 * [Stacks Project, Tag 0FPY](https://stacks.math.columbia.edu/tag/0FPY)
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.hasSheafify_over'
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.InvertibleDerived.wEqualsLocallyBijective_over'
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -65,7 +61,10 @@ namespace AlgebraicGeometry.RingedSite.InvertibleDerived
 
 attribute [local instance] Abelian.hasFiniteBiproducts
 
-variable {X : RingedSite.{u, u, u}}
+variable {X : RingedSite.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [∀ W : X.C, HasSheafify (X.J.over W) AddCommGrpCat.{u}]
+  [∀ W : X.C, (X.J.over W).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 section Terminal
 
@@ -76,7 +75,7 @@ theorem unitHomOfTerminal_comp {F G : Mod (X.over W).O} (s : F.val.obj (op (Over
     (φ : F ⟶ G) :
     unitHomOfTerminal F s ≫ φ = unitHomOfTerminal G (φ.val.app _ s) :=
   unitHom_ext_of_terminal (by
-    change φ.val.app _ ((unitHomOfTerminal F s).val.app _
+    show φ.val.app _ ((unitHomOfTerminal F s).val.app _
       (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf (X.over W).O).obj.obj
         (op (Over.mk (𝟙 W)))))) = _
     rw [unitHomOfTerminal_val_app, unitHomOfTerminal_val_app])
@@ -133,10 +132,7 @@ end GlobalApproximation
 
 section Generators
 
-variable [∀ W : X.C, HasSheafify (X.J.over W) AddCommGrpCat.{u}]
-  [∀ W : X.C, (X.J.over W).WEqualsLocallyBijective AddCommGrpCat.{u}]
-
-variable {W : X.C} (L : Complexes (X.over W).O) {κ : Type} (deg : κ → ℤ)
+variable {W : X.C} (L : Complexes (X.over W).O) {κ : Type} [Fintype κ] (deg : κ → ℤ)
   (a : ∀ i, (L.X (deg i)).val.obj (op (Over.mk (𝟙 W))))
 
 /-- The indices of the generators in degree `n`: the `aᵢ` of degree `n` and the `d(aᵢ)` of
@@ -146,9 +142,9 @@ abbrev GenIdx (n : ℤ) : Type u :=
 
 /-- The section of `ℒⁿ` over the final object attached to a generator index. -/
 def genSec (n : ℤ) : GenIdx deg n → (L.X n).val.obj (op (Over.mk (𝟙 W)))
-  | ⟨Sum.inl i⟩ => ((L.XIsoOfEq i.property).hom).val.app _ (a i.val)
-  | ⟨Sum.inr i⟩ => ((L.XIsoOfEq i.property).hom).val.app _
-      ((L.d (deg i.val) (deg i.val + 1)).val.app _ (a i.val))
+  | ⟨Sum.inl i⟩ => ((L.XIsoOfEq i.2).hom).val.app _ (a i.1)
+  | ⟨Sum.inr i⟩ => ((L.XIsoOfEq i.2).hom).val.app _
+      ((L.d (deg i.1) (deg i.1 + 1)).val.app _ (a i.1))
 
 /-- The map out of the free module on the generator indices of degree `n`. -/
 def genMap (n : ℤ) :
@@ -164,33 +160,31 @@ def genShift (n : ℤ) :
       SheafOfModules.free (R := Stacks.SheafOfModules.Tensor.ringSheaf (X.over W).O)
         (GenIdx deg (n + 1)) :=
   Sigma.desc fun j => match j with
-    | ⟨Sum.inl i⟩ => SheafOfModules.ιFree (⟨Sum.inr ⟨i.val, by rw [i.property]⟩⟩ : GenIdx
-        deg (n + 1))
+    | ⟨Sum.inl i⟩ => SheafOfModules.ιFree (⟨Sum.inr ⟨i.1, by rw [i.2]⟩⟩ : GenIdx deg (n + 1))
     | ⟨Sum.inr _⟩ => 0
 
 /-- The map `genMap` sends the basis element indexed by `j` to the section `genSec j`. -/
 theorem ιFree_genMap (n : ℤ) (j : GenIdx deg n) :
     SheafOfModules.ιFree j ≫ genMap L deg a n = unitHomOfTerminal _ (genSec L deg a n j) :=
-  Sigma.ι_comp_desc _ _
+  Sigma.ι_desc _ _
 
 /-- The maps `genMap` intertwine `genShift` with the differential of `ℒ`. -/
 theorem genShift_genMap (n : ℤ) :
     genShift deg n ≫ genMap L deg a (n + 1) = genMap L deg a n ≫ L.d n (n + 1) := by
   refine Sigma.hom_ext _ _ fun j => ?_
-  change (SheafOfModules.ιFree j ≫ genShift deg n) ≫ _ =
+  show (SheafOfModules.ιFree j ≫ genShift deg n) ≫ _ =
     (SheafOfModules.ιFree j ≫ genMap L deg a n) ≫ _
   rw [ιFree_genMap, unitHomOfTerminal_comp]
   obtain ⟨j | j⟩ := j
-  · rw [show SheafOfModules.ιFree _ ≫ genShift deg n = _ from Sigma.ι_comp_desc _ _, ιFree_genMap]
+  · rw [show SheafOfModules.ιFree _ ≫ genShift deg n = _ from Sigma.ι_desc _ _, ιFree_genMap]
     refine congrArg _ ?_
-    change ((L.d (deg j.val) (deg j.val + 1)) ≫ (L.XIsoOfEq _).hom).val.app _ (a j.val) =
-      ((L.XIsoOfEq j.property).hom ≫ L.d n (n + 1)).val.app _ (a j.val)
+    show ((L.d (deg j.1) (deg j.1 + 1)) ≫ (L.XIsoOfEq _).hom).val.app _ (a j.1) =
+      ((L.XIsoOfEq j.2).hom ≫ L.d n (n + 1)).val.app _ (a j.1)
     rw [L.d_comp_XIsoOfEq_hom, L.XIsoOfEq_hom_comp_d]
-  · rw [show SheafOfModules.ιFree _ ≫ genShift deg n = 0 from Sigma.ι_comp_desc _ _, zero_comp]
+  · rw [show SheafOfModules.ιFree _ ≫ genShift deg n = 0 from Sigma.ι_desc _ _, zero_comp]
     refine (unitHomOfTerminal_zero _).symm.trans (congrArg _ ?_)
-    change (0 : (L.X (deg j.val) ⟶ L.X (n + 1))).val.app _ (a j.val) =
-      ((L.d (deg j.val) (deg j.val + 1) ≫ (L.XIsoOfEq j.property).hom) ≫
-          L.d n (n + 1)).val.app _ (a j.val)
+    show (0 : (L.X (deg j.1) ⟶ L.X (n + 1))).val.app _ (a j.1) =
+      ((L.d (deg j.1) (deg j.1 + 1) ≫ (L.XIsoOfEq j.2).hom) ≫ L.d n (n + 1)).val.app _ (a j.1)
     rw [Category.assoc, L.XIsoOfEq_hom_comp_d, HomologicalComplex.d_comp_d]
 
 variable {L} {m : ℤ} {E : Complexes (X.over W).O} (e : E ⟶ L)
@@ -212,7 +206,8 @@ def genLift (n : ℤ) : genSrc deg (E := E) n ⟶ genSrc deg (E := E) (n + 1) :=
 theorem genLift_genTot (n : ℤ) :
     genLift deg (E := E) n ≫ genTot deg a e (n + 1) = genTot deg a e n ≫ L.d n (n + 1) := by
   refine biprod.hom_ext' _ _ ?_ ?_
-  · simp only [genLift, genTot, biprod.inl_map_assoc, biprod.inl_desc, biprod.inl_desc_assoc]
+  · simp only [genLift, genTot, biprod.inl_map_assoc, biprod.inl_desc, biprod.inl_desc_assoc,
+      Category.assoc]
     exact genShift_genMap L deg a n
   · simp only [genLift, genTot, biprod.inr_map_assoc, biprod.inr_desc, biprod.inr_desc_assoc]
     exact (e.comm n (n + 1)).symm
@@ -227,11 +222,8 @@ def sliceGenSubcomplexι : sliceGenSubcomplex deg a e ⟶ L :=
   Stacks.Sites.ExtensionByZero.genSubcomplexι (genLift_genTot deg a e)
 
 /-- In every degree the inclusion `sliceGenSubcomplexι` is a monomorphism. -/
-theorem mono_sliceGenSubcomplex_deg (n : ℤ) : Mono ((sliceGenSubcomplexι deg a e).f n) :=
+instance (n : ℤ) : Mono ((sliceGenSubcomplexι deg a e).f n) :=
   Stacks.Sites.ExtensionByZero.mono_genSubcomplexι_f _ n
-
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.InvertibleDerived.mono_sliceGenSubcomplex_deg
 
 /-- **Every `aᵢ` lifts to the subcomplex.** -/
 theorem exists_lift_sliceGenSubcomplex (i : κ) :
@@ -242,12 +234,12 @@ theorem exists_lift_sliceGenSubcomplex (i : κ) :
       ((SheafOfModules.ιFree (⟨Sum.inl ⟨i, rfl⟩⟩ : GenIdx deg (deg i))).val.app _
         (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf (X.over W).O).obj.obj
           (op (Over.mk (𝟙 W)))))))) ?_
-  change ((SheafOfModules.ιFree _ ≫ biprod.inl ≫ genTot deg a e (deg i)).val.app _
+  show ((SheafOfModules.ιFree _ ≫ biprod.inl ≫ genTot deg a e (deg i)).val.app _
     (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf (X.over W).O).obj.obj
       (op (Over.mk (𝟙 W)))))) = a i
   rw [show biprod.inl ≫ genTot deg a e (deg i) = genMap L deg a (deg i) from biprod.inl_desc _ _,
     ιFree_genMap, unitHomOfTerminal_val_app]
-  change ((L.XIsoOfEq rfl).hom).val.app _ (a i) = a i
+  show ((L.XIsoOfEq rfl).hom).val.app _ (a i) = a i
   rw [L.XIsoOfEq_rfl]
   rfl
 
@@ -260,7 +252,7 @@ theorem isIso_sliceGenSubcomplexι_f (n : ℤ) (hn : IsIso (e.f n)) :
       infer_instance
     exact epi_of_epi biprod.inr _
   have : Epi (image.ι (genTot deg a e n)) := epi_of_epi_fac (image.fac (genTot deg a e n))
-  change IsIso (image.ι (genTot deg a e n))
+  show IsIso (image.ι (genTot deg a e n))
   exact isIso_of_mono_of_epi _
 
 /-- **In each degree the subcomplex is a quotient of its generating family.** -/
@@ -269,11 +261,10 @@ theorem exists_epi_sliceGenSubcomplex_X (n : ℤ) :
   Stacks.Sites.ExtensionByZero.exists_epi_image (genSrc deg (E := E)) (genTot deg a e) n
 
 /-- A free module on a finite type is a direct summand of a finite free module. -/
-theorem isDirectSummandOfFiniteFree_free {W : X.C} (I : Type u) [Finite I] :
+theorem isDirectSummandOfFiniteFree_free {W : X.C} (I : Type u) [Fintype I] :
     IsDirectSummandOfFiniteFree (Stacks.SheafOfModules.Tensor.ringSheaf (X.over W).O)
       (SheafOfModules.free (R := Stacks.SheafOfModules.Tensor.ringSheaf (X.over W).O) I) := by
   rw [isDirectSummandOfFiniteFree_iff_free]
-  let := Fintype.ofFinite I
   let eq : I ≃ ULift.{u} (Fin (Fintype.card I)) :=
     (Fintype.equivFin I).trans Equiv.ulift.symm
   let e := (SheafOfModules.freeFunctor
@@ -285,7 +276,7 @@ vanishes below `m`, that `ℰ ⟶ ℒ` is invertible in every degree `≥ m`, th
 some degree and that its terms in degrees `≥ m` are direct summands of finite free modules. Then
 the subcomplex generated by `ℰ` and the `aᵢ` is `(m - 1)`-pseudo-coherent. -/
 theorem isPseudoCoherentFrom_sliceGenSubcomplex {W : X.C} {L : Complexes (X.over W).O}
-    {κ : Type} [Finite κ] (deg : κ → ℤ) (a : ∀ i, (L.X (deg i)).val.obj (op (Over.mk (𝟙 W))))
+    {κ : Type} [Fintype κ] (deg : κ → ℤ) (a : ∀ i, (L.X (deg i)).val.obj (op (Over.mk (𝟙 W))))
     {E : Complexes (X.over W).O} (e : E ⟶ L) (m : ℤ) (hE0 : ∀ i, i < m → IsZero (E.X i))
     (he : ∀ i, m ≤ i → IsIso (e.f i))
     (hfree : ∀ i, m ≤ i →
@@ -321,7 +312,7 @@ theorem isPseudoCoherentFrom_sliceGenSubcomplex {W : X.C} {L : Complexes (X.over
   have hbdd : {i : ℤ | ¬ IsZero ((K.stupidTrunc
       (ComplexShape.embeddingUpIntGE (m - 1))).X i)}.Finite := by
     refine (Set.finite_Icc (m - 1) (max b (m - 1))).subset fun i hi => ?_
-    simp only [Set.mem_ofPred_eq] at hi
+    simp only [Set.mem_setOf_eq] at hi
     simp only [Set.mem_Icc]
     refine ⟨?_, ?_⟩
     · by_contra h
@@ -337,7 +328,7 @@ theorem isPseudoCoherentFrom_sliceGenSubcomplex {W : X.C} {L : Complexes (X.over
   obtain ⟨P, hP, β, hβiso, hβepi⟩ := exists_isStrictlyPerfect_approximation_of_bottomCover
     (Stacks.SheafOfModules.Tensor.ringSheaf (X.over W).O) (m - 1) hzero hbdd hterm hA
     (π ≫ inv (α.f (m - 1))) inferInstance α
-    (fun j hj => K.isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE (m - 1) j hj)
+    (fun j hj => StacksDraft.StupidTruncation.isIso_homologyMap_ιStupidTruncGE K (m - 1) j hj)
     (K.epi_homologyMap_ιStupidTrunc_embeddingUpIntGE (m - 1))
   exact ⟨K, isPseudoCoherentComplexFrom_of_approximation (X.over W) K P (m - 1) hP β hβiso hβepi,
     ⟨Iso.refl _⟩⟩

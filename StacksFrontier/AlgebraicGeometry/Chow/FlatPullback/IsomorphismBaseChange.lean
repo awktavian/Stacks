@@ -65,7 +65,7 @@ open TopologicalSpace
 theorem exists_base_eq_of_isIso {A B : Scheme.{u}} (f : A ⟶ B) [IsIso f] (b : B) :
     ∃ a : A, f.base a = b := by
   refine ⟨(inv f).base b, ?_⟩
-  change ((inv f ≫ f) b) = b
+  show ((inv f ≫ f) b) = b
   rw [IsIso.inv_hom_id]
   rfl
 
@@ -140,7 +140,7 @@ the coefficient at the preimage point. -/
 theorem properPushforward_apply_of_isIso (C : ChowSituation.{u}) {A B : Scheme.{u}}
     (sA : A ⟶ C.S) [LocallyOfFiniteType sA] (sB : B ⟶ C.S) [LocallyOfFiniteType sB]
     (f : A ⟶ B) [IsIso f] (hf : f ≫ sB = sA) (k : ℤ) (c : CycleGroup C sA k) (a : A) :
-    (properPushforward C sA sB f hf k c).val (f.base a) = c.val a := by
+    (properPushforward C sA sB f hf k c).1 (f.base a) = c.1 a := by
   have hpre : f.base ⁻¹' ({f.base a} : Set B) = {a} := by
     ext w
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
@@ -161,9 +161,9 @@ theorem closedSubschemeCycleCoeff_of_isIso_ambient (C : ChowSituation.{u}) {A B 
     closedSubschemeCycleCoeff C sA i k a =
       closedSubschemeCycleCoeff C sB (i ≫ f) k (f.base a) := by
   have h2 : (properPushforward C sA sB f hf k
-        (cycleAssociatedToClosedSubscheme C sA i k)).val (f.base a) =
-      (cycleAssociatedToClosedSubscheme C sB (i ≫ f) k).val (f.base a) :=
-    congrArg (fun c : CycleGroup C sB k ↦ c.val (f.base a))
+        (cycleAssociatedToClosedSubscheme C sA i k)).1 (f.base a) =
+      (cycleAssociatedToClosedSubscheme C sB (i ≫ f) k).1 (f.base a) :=
+    congrArg (fun c : CycleGroup C sB k ↦ c.1 (f.base a))
       (properPushforward_cycleAssociatedToClosedSubscheme_of_isIso C sA sB (asIso f) hf i k)
   rwa [properPushforward_apply_of_isIso] at h2
 
@@ -259,7 +259,7 @@ theorem flatPullbackChow_chowPushforwardOfIso (C : ChowSituation.{u})
         (flatPullbackChow C sA₁ sA₀ d hd r hdr k hfacd α) := by
   induction α using QuotientAddGroup.induction_on with
   | H z =>
-    change flatPullbackChow C sB₁ sB₀ v hv r hvr k hfacv
+    show flatPullbackChow C sB₁ sB₀ v hv r hvr k hfacv
         (chowPushforwardOfIso C sA₀ sB₀ u₀ hu₀ k
           (QuotientAddGroup.mk' (rationalEquivalences C sA₀ k) z)) =
       chowPushforwardOfIso C sA₁ sB₁ u₁ hu₁ (k + (r : ℤ))

@@ -51,7 +51,7 @@ there. -/
 public theorem val_det_apply (x : GL (Fin 2) (AdeleRing K)) (w : Place K) :
     ((GeneralLinearGroup.det x : (AdeleRing K)ˣ) : AdeleRing K) w =
       ((evalAt K w).mapMatrix (x : Matrix (Fin 2) (Fin 2) (AdeleRing K))).det := by
-  change (evalAt K w) (x : Matrix (Fin 2) (Fin 2) (AdeleRing K)).det = _
+  show (evalAt K w) (x : Matrix (Fin 2) (Fin 2) (AdeleRing K)).det = _
   exact RingHom.map_det (evalAt K w) _
 
 /-- At its own place `v`, a local matrix at `v` with component `m` evaluates to `m`. -/
@@ -73,7 +73,7 @@ public theorem mapMatrix_evalAt_ne_of_isLocalMatrixAt {v w : Place K}
 /-- `ord_v y = n` as soon as `v(y) = v(ϖ)ⁿ`. -/
 public theorem ordC_eq_of_valued_eq {v : Place K} (hv : v.IsDiscrete) {y : v.completion}
     (hy : y ≠ 0) {n : ℤ} (h : Valued.v y = v.unifVal ^ n) : v.ordC y = n :=
-  zpow_right_injective₀ (pos_iff_ne_zero.2 (Place.unifVal_ne_zero hv)) (Place.unifVal_lt_one hv).ne
+  zpow_right_injective₀ (zero_lt_iff.2 (Place.unifVal_ne_zero hv)) (Place.unifVal_lt_one hv).ne
     ((Place.valued_eq_unifVal_zpow_ordC hv hy).symm.trans h)
 
 /-- A uniformizer of `O_v` has the valuation of the uniformizer `ϖ ∈ K`. -/
@@ -94,7 +94,7 @@ public theorem ordC_inv_of_isUniformizer {v : Place K} (hv : v.IsDiscrete)
     {π : v.integers} (hπ : Place.IsUniformizer v π) (hπ0 : (π : v.completion) ≠ 0) :
     v.ordC ((π : v.completion)⁻¹) = -1 :=
   ordC_eq_of_valued_eq hv (inv_ne_zero hπ0) (by
-    rw [map_inv₀, valued_eq_unifVal_of_isUniformizer hv hπ, _root_.zpow_neg, zpow_one])
+    rw [map_inv₀, valued_eq_unifVal_of_isUniformizer hv hπ, zpow_neg, zpow_one])
 
 /-- The square of the inverse of a uniformizer has order `-2`. -/
 public theorem ordC_inv_mul_inv_of_isUniformizer {v : Place K} (hv : v.IsDiscrete)
@@ -141,8 +141,8 @@ public theorem idelDiv_det_of_isLocalMatrixAt {v : Place K}
   rw [idelDiv_apply, val_det_apply, Finsupp.single_apply]
   by_cases hw : w = v
   · subst hw
-    rw [mapMatrix_evalAt_self_of_isLocalMatrixAt h, ite_eq_left rfl]
-  · rw [mapMatrix_evalAt_ne_of_isLocalMatrixAt h hw, det_one, ite_eq_right (Ne.symm hw), ordC_one k]
+    rw [mapMatrix_evalAt_self_of_isLocalMatrixAt h, if_pos rfl]
+  · rw [mapMatrix_evalAt_ne_of_isLocalMatrixAt h hw, det_one, if_neg (Ne.symm hw), ordC_one k]
 
 /-- An idele which is a unit of the integral adeles has divisor `0`. -/
 public theorem idelDiv_units_map_integralAdeles (o : (integralAdeles K)ˣ) :
@@ -150,9 +150,9 @@ public theorem idelDiv_units_map_integralAdeles (o : (integralAdeles K)ˣ) :
   ext v
   rw [idelDiv_apply, Finsupp.coe_zero, Pi.zero_apply]
   set c : (AdeleRing K)ˣ := Units.map (integralAdeles K).subtype.toMonoidHom o
-  have h1 : (c : AdeleRing K) v ∈ v.integers := (o : integralAdeles K).property v
+  have h1 : (c : AdeleRing K) v ∈ v.integers := (o : integralAdeles K).2 v
   have h2 : ((c⁻¹ : (AdeleRing K)ˣ) : AdeleRing K) v ∈ v.integers :=
-    ((o⁻¹ : (integralAdeles K)ˣ) : integralAdeles K).property v
+    ((o⁻¹ : (integralAdeles K)ˣ) : integralAdeles K).2 v
   rw [← Place.mem_ball_zero_iff, Place.mem_ball_iff_ordC (isDiscrete k v)] at h1 h2
   have h3 := ordC_inv_idele k c v
   rcases h1 with h1 | h1
@@ -168,7 +168,7 @@ public theorem exists_eq_diagUnit (c : (principalAdeles K)ˣ) :
   obtain ⟨κ, hκ⟩ : ∃ κ : K, diag k K κ = ((c : principalAdeles K) : AdeleRing K) := by
     have h : ((c : principalAdeles K) : AdeleRing K) ∈ (diag k K).range := by
       rw [range_diag k]
-      exact (c : principalAdeles K).property
+      exact (c : principalAdeles K).2
     exact RingHom.mem_range.1 h
   have hκ0 : κ ≠ 0 := by
     rintro rfl

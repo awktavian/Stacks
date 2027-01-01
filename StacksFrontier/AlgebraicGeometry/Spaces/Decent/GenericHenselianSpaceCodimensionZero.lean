@@ -82,20 +82,20 @@ include hInt in
 /-- The Zariski local ring of the generic chart of a prime divisor at its distinguished point is
 reduced, the chart being an étale scheme over an integral, hence reduced, algebraic space. -/
 theorem PrimeDivisor.isReduced_genericChartStalk :
-    _root_.IsReduced ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+    _root_.IsReduced ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point) :=
-  have : IsReduced (Z.genericChart B S hS hX hdec).scheme.left.obj :=
+  have : IsReduced (Z.genericChart B S hS hX hdec).scheme.left.1 :=
     Z.isReduced_chart B S hS hX hInt (Z.genericChart B S hS hX hdec)
-  isReduced_stalk_of_isReduced (Z.genericChart B S hS hX hdec).scheme.left.obj
+  isReduced_stalk_of_isReduced (Z.genericChart B S hS hX hdec).scheme.left.1
     (Z.genericChart B S hS hX hdec).point
 
 include hN in
 /-- The Zariski local ring of the generic chart of a prime divisor at its distinguished point is
 Noetherian, the chart being an étale scheme over a locally Noetherian algebraic space. -/
 theorem PrimeDivisor.isNoetherianRing_genericChartStalk :
-    IsNoetherianRing ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+    IsNoetherianRing ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point) :=
-  have : IsLocallyNoetherian (Z.genericChart B S hS hX hdec).scheme.left.obj :=
+  have : IsLocallyNoetherian (Z.genericChart B S hS hX hdec).scheme.left.1 :=
     Z.isLocallyNoetherian_chart B S hS hX hN (Z.genericChart B S hS hX hdec)
   inferInstance
 
@@ -105,7 +105,7 @@ generic chart at its distinguished point has Krull dimension one: the point lies
 generic point `ξ` of the prime divisor, so that Krull dimension is the dimension of the local
 ring of `X` at `ξ`, which is the codimension of `Z`. -/
 theorem PrimeDivisor.ringKrullDim_genericChartStalk_eq_one :
-    ringKrullDim ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+    ringKrullDim ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point) = 1 := by
   have hUetale : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
@@ -115,20 +115,20 @@ theorem PrimeDivisor.ringKrullDim_genericChartStalk_eq_one :
   have hChart : ChartPoint B S hS (Z.genericChart B S hS hX hdec).scheme
       (Z.genericChart B S hS hX hdec).toSpace (Z.genericChart B S hS hX hdec).point
       (Z.genericPoint B S hS X) :=
-    ⟨⟨(Z.genericChart B S hS hX hdec).scheme.left.obj.residueField
+    ⟨⟨(Z.genericChart B S hS hX hdec).scheme.left.1.residueField
           (Z.genericChart B S hS hX hdec).point,
         (Z.genericChart B S hS hX hdec).residueField_contained,
-        (Z.genericChart B S hS hX hdec).scheme.left.obj.fromSpecResidueField
+        (Z.genericChart B S hS hX hdec).scheme.left.1.fromSpecResidueField
             (Z.genericChart B S hS hX hdec).point ≫
-          (Z.genericChart B S hS hX hdec).scheme.hom.hom,
+          (Z.genericChart B S hS hX hdec).scheme.hom.1,
         residueFieldMap B S hS (Z.genericChart B S hS hX hdec).scheme
           (Z.genericChart B S hS hX hdec).point
           (Z.genericChart B S hS hX hdec).residueField_contained⟩,
-      (Z.genericChart B S hS hX hdec).scheme.left.obj.fromSpecResidueField_apply
+      (Z.genericChart B S hS hX hdec).scheme.left.1.fromSpecResidueField_apply
         (Z.genericChart B S hS hX hdec).point _,
       (Z.genericChart B S hS hX hdec).map_point⟩
   have hdimChart : (localRingDimension B S hS (Z.genericPoint B S hS X) : WithBot ℕ∞) =
-      ringKrullDim ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+      ringKrullDim ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point) :=
     localRingDimension_eq_of_chartPoint B S hS hX (Z.genericChart B S hS hX hdec).scheme
       (Z.genericChart B S hS hX hdec).toSpace hUetale (Z.genericChart B S hS hX hdec).point
@@ -146,20 +146,16 @@ theorem PrimeDivisor.ringKrullDim_genericChartStalk_eq_one :
 
 section Generic
 
-variable (R : Type u) [CommRing R]
-  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+variable (R : Type u) [CommRing R] [IsLocalRing R]
+  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
     (Z.genericChart B S hS hX hdec).point) R]
-  (hR : B.Contains (Spec (.of R)))
-
-section Henselization
-
-variable [IsLocalRing R]
   [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)) R]
+  (hR : B.Contains (Spec (.of R)))
 
 include hX hdec hInt hN Z in
 /-- **The abstract henselization `𝒪^h_{X, ξ}` the germ API carries is reduced, of Krull
@@ -172,14 +168,14 @@ one universe up.  The Zariski local ring has them, and they are invariant under 
 any universe. -/
 theorem PrimeDivisor.isReduced_and_ringKrullDim_eq_one_and_isNoetherianRing_genericHenselization :
     _root_.IsReduced R ∧ ringKrullDim R = 1 ∧ IsNoetherianRing R :=
-  have : _root_.IsReduced ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+  have : _root_.IsReduced ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point) :=
     Z.isReduced_genericChartStalk B S hS hX hdec hInt
-  have : IsNoetherianRing ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+  have : IsNoetherianRing ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point) :=
     Z.isNoetherianRing_genericChartStalk B S hS hX hdec hN
   StacksDraft.isReduced_and_ringKrullDim_eq_one_and_isNoetherianRing_of_isHenselization
-    (R := (Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
+    (R := (Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (H := R) (Z.ringKrullDim_genericChartStalk_eq_one B S hS hX hdec)
 
@@ -201,23 +197,21 @@ theorem PrimeDivisor.isNoetherianRing_genericHenselization : IsNoetherianRing R 
   (Z.isReduced_and_ringKrullDim_eq_one_and_isNoetherianRing_genericHenselization
     B S hS hX hdec hInt hN R).2.2
 
-end Henselization
-
 /-! ### Hypotheses (a), (b) and (c) of Stacks 0ENA for `Spec(𝒪^h_{X, ξ})` -/
 
-include hX hdec Z in
+include hX hdec hInt Z in
 /-- `Spec(𝒪^h_{X, ξ})` is a reduced algebraic space: it is represented by the spectrum of the
 reduced ring `𝒪^h_{X, ξ}`. -/
 theorem PrimeDivisor.hasEtaleLocalProperty_isReduced_genericHenselianSpace
     (hred : _root_.IsReduced R) :
-    HasEtaleLocalProperty B S hS (Z.genericHenselianSpace B S hS hX hdec R hR).obj
+    HasEtaleLocalProperty B S hS (Z.genericHenselianSpace B S hS hX hdec R hR).1
       (fun Y : Scheme.{u} => IsReduced Y) :=
   have : _root_.IsReduced R := hred
   hasEtaleLocalProperty_of_representable B S hS _ _
     ((Z.genericChart B S hS hX hdec).henselianObj R hR) (Iso.refl _)
     (inferInstanceAs (IsReduced (Spec (.of R))))
 
-include hX hdec Z in
+include hX hdec hInt Z in
 /-- **Hypothesis (a) of Stacks 0ENA for `Spec(𝒪^h_{X, ξ})`.**  Every weakly associated point of
 `Spec(𝒪^h_{X, ξ})` has codimension `0`, the ring `𝒪^h_{X, ξ}` being reduced. -/
 theorem PrimeDivisor.forall_localRingDimension_genericHenselianSpace_eq_zero
@@ -226,14 +220,14 @@ theorem PrimeDivisor.forall_localRingDimension_genericHenselianSpace_eq_zero
       localRingDimension B S hS z = 0 :=
   forall_localRingDimension_eq_zero_of_isReduced B S hS
     (Z.genericHenselianSpace B S hS hX hdec R hR)
-    (Z.hasEtaleLocalProperty_isReduced_genericHenselianSpace B S hS hX hdec R hR hred)
+    (Z.hasEtaleLocalProperty_isReduced_genericHenselianSpace B S hS hX hdec hInt R hR hred)
 
 include hX hdec Z in
 /-- `Spec(𝒪^h_{X, ξ})` is a locally Noetherian algebraic space: it is represented by the
 spectrum of the Noetherian ring `𝒪^h_{X, ξ}`. -/
 theorem PrimeDivisor.hasEtaleLocalProperty_isLocallyNoetherian_genericHenselianSpace
     (hnoeth : IsNoetherianRing R) :
-    HasEtaleLocalProperty B S hS (Z.genericHenselianSpace B S hS hX hdec R hR).obj
+    HasEtaleLocalProperty B S hS (Z.genericHenselianSpace B S hS hX hdec R hR).1
       (fun Y : Scheme.{u} => IsLocallyNoetherian Y) :=
   have : IsNoetherianRing R := hnoeth
   hasEtaleLocalProperty_of_representable B S hS _ _
@@ -246,15 +240,15 @@ include hX hdec Z in
 theorem PrimeDivisor.hasLocallyFiniteIrreducibleComponents_genericHenselianSpace
     (hnoeth : IsNoetherianRing R) :
     HasLocallyFiniteIrreducibleComponents B S hS
-      (Z.genericHenselianSpace B S hS hX hdec R hR).obj :=
+      (Z.genericHenselianSpace B S hS hX hdec R hR).1 :=
   hasLocallyFiniteIrreducibleComponents_of_isLocallyNoetherian B S hS _
-    (Z.genericHenselianSpace B S hS hX hdec R hR).property
+    (Z.genericHenselianSpace B S hS hX hdec R hR).2
     (Z.hasEtaleLocalProperty_isLocallyNoetherian_genericHenselianSpace
       B S hS hX hdec R hR hnoeth)
 
 /-- `Spec(𝒪^h_{X, ξ})` is a decent algebraic space, being representable. -/
 theorem PrimeDivisor.isDecentSpace_genericHenselianSpace :
-    IsDecentSpace B S hS (Z.genericHenselianSpace B S hS hX hdec R hR).obj :=
+    IsDecentSpace B S hS (Z.genericHenselianSpace B S hS hX hdec R hR).1 :=
   isDecentSpace_yoneda B S hS ((Z.genericChart B S hS hX hdec).henselianObj R hR)
 
 /-- **Hypothesis (c) of Stacks 0ENA for `Spec(𝒪^h_{X, ξ})`.**  Every codimension-zero point of
@@ -262,7 +256,7 @@ theorem PrimeDivisor.isDecentSpace_genericHenselianSpace :
 being representable and hence decent. -/
 theorem PrimeDivisor.hasMonomorphicCodimensionZeroPoints_genericHenselianSpace :
     HasMonomorphicCodimensionZeroPoints B S hS
-      (Z.genericHenselianSpace B S hS hX hdec R hR).obj :=
+      (Z.genericHenselianSpace B S hS hX hdec R hR).1 :=
   hasMonomorphicCodimensionZeroPoints_of_isDecentSpace B S hS
     (Z.isDecentSpace_genericHenselianSpace B S hS hX hdec R hR)
 
@@ -273,9 +267,9 @@ the morphisms `j_η` there are defined. -/
 theorem PrimeDivisor.nonempty_codimensionZeroPresentation_genericHenselianSpace
     (hnoeth : IsNoetherianRing R) :
     Nonempty (CodimensionZeroPresentation B S hS
-      (Z.genericHenselianSpace B S hS hX hdec R hR).obj) :=
+      (Z.genericHenselianSpace B S hS hX hdec R hR).1) :=
   exists_codimensionZeroPresentation B S hS
-    (Z.genericHenselianSpace B S hS hX hdec R hR).property
+    (Z.genericHenselianSpace B S hS hX hdec R hR).2
     (Z.hasLocallyFiniteIrreducibleComponents_genericHenselianSpace B S hS hX hdec R hR hnoeth)
     (Z.hasMonomorphicCodimensionZeroPoints_genericHenselianSpace B S hS hX hdec R hR)
 

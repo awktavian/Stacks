@@ -98,6 +98,7 @@ theorem piRight_lTensor_pi_apply {N : Type u} [AddCommGroup N] [Module A N]
         (LinearMap.lTensor B (LinearMap.pi f) w) a =
       LinearMap.lTensor B (f a) w := by
   induction w with
+  | zero => simp
   | tmul b m => simp
   | add x y hx hy => simp only [map_add, Pi.add_apply, hx, hy]
 
@@ -107,6 +108,7 @@ theorem lTensor_comp_proj_apply {P : Type u} [AddCommGroup P] [Module A P] (a : 
     LinearMap.lTensor B (g ∘ₗ (LinearMap.proj a : (∀ b, M b) →ₗ[A] M a)) z =
       LinearMap.lTensor B g (TensorProduct.piRightOfFinitePresentation A B B M z a) := by
   induction z with
+  | zero => simp
   | tmul b m => simp
   | add x y hx hy => simp only [map_add, Pi.add_apply, hx, hy]
 
@@ -122,7 +124,7 @@ abbrev affineOpensIn {X : Scheme.{u}} (U : X.Opens) : Type u :=
 carries no finiteness condition; this is the quasi-compactness-free cover that
 [Stacks, Tag 0CKW] runs on. -/
 theorem le_iSup_affineOpensIn {X : Scheme.{u}} (U : X.Opens) :
-    U ≤ ⨆ a : affineOpensIn U, (a.val : X.Opens) := by
+    U ≤ ⨆ a : affineOpensIn U, (a.1 : X.Opens) := by
   intro x hx
   obtain ⟨V, hVmem, hxV, hVU⟩ :=
     Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens (U := U) (x := x) hx
@@ -174,8 +176,8 @@ theorem injective_sectionsBaseChangeMap (H : IsPullback p k iX q) [IsAffine S] [
   have : Module.FinitePresentation Γ(S, ⊤) Γ(T, ⊤) := hfp
   -- the cover of `U` by all the affine opens inside it
   set ι := affineOpensIn U
-  set V : ι → X.Opens := fun a => (a.val : X.Opens)
-  have hVle : ∀ a : ι, V a ≤ U := fun a => a.property
+  set V : ι → X.Opens := fun a => (a.1 : X.Opens)
+  have hVle : ∀ a : ι, V a ≤ U := fun a => a.2
   have hcover : U ≤ ⨆ a : ι, V a := le_iSup_affineOpensIn U
   -- the restriction map of `F` into the product over the cover
   set r : Γ(F, U) →ₗ[Γ(S, ⊤)] (∀ a : ι, Γ(F, V a)) :=
@@ -194,7 +196,7 @@ theorem injective_sectionsBaseChangeMap (H : IsPullback p k iX q) [IsAffine S] [
   funext a
   rw [hrdef, piRight_lTensor_pi_apply (fun a : ι => ↑Γ(F, V a))
     (fun a => baseResHom iX F (hVle a)) a z]
-  refine (bijective_sectionsBaseChangeMap_of_isAffineOpen H F a.val.property).1 ?_
+  refine (bijective_sectionsBaseChangeMap_of_isAffineOpen H F a.1.2).1 ?_
   rw [Pi.zero_apply, map_zero, sectionsBaseChangeMap_comm_res H F (hVle a) z, hz, map_zero]
 
 /-! ### Bijectivity over an arbitrary open -/
@@ -332,8 +334,8 @@ theorem bijective_sectionsBaseChangeMap (H : IsPullback p k iX q) [IsAffine S] [
   have : Module.FinitePresentation Γ(S, ⊤) Γ(T, ⊤) := hfp
   refine ⟨injective_sectionsBaseChangeMap H F hq hfp U, fun t => ?_⟩
   set ι := affineOpensIn U
-  set V : ι → X.Opens := fun a => (a.val : X.Opens)
-  have hVle : ∀ a : ι, V a ≤ U := fun a => a.property
+  set V : ι → X.Opens := fun a => (a.1 : X.Opens)
+  have hVle : ∀ a : ι, V a ≤ U := fun a => a.2
   have hcover : U ≤ ⨆ a : ι, V a := le_iSup_affineOpensIn U
   have hcover' : p ⁻¹ᵁ U ≤ ⨆ a : ι, p ⁻¹ᵁ V a := by
     rw [← Scheme.Hom.preimage_iSup]
@@ -342,7 +344,7 @@ theorem bijective_sectionsBaseChangeMap (H : IsPullback p k iX q) [IsAffine S] [
     LinearMap.pi (fun a => baseResHom iX F (hVle a)) with hrdef
   -- the unique preimage over each affine member of the cover
   choose z hz using fun a : ι =>
-    (bijective_sectionsBaseChangeMap_of_isAffineOpen H F a.val.property).2
+    (bijective_sectionsBaseChangeMap_of_isAffineOpen H F a.1.2).2
       (pullbackBaseResHom k p F (hVle a) t)
   set e := TensorProduct.piRightOfFinitePresentation Γ(S, ⊤) Γ(T, ⊤) Γ(T, ⊤)
     (fun a : ι => ↑Γ(F, V a)) with hedef
@@ -361,7 +363,7 @@ theorem bijective_sectionsBaseChangeMap (H : IsPullback p k iX q) [IsAffine S] [
     (fun a : ι => p ⁻¹ᵁ V a) (p ⁻¹ᵁ U)
     (fun a => homOfLE (Scheme.Hom.preimage_mono p (hVle a))) hcover'
     (sectionsBaseChangeMap H F U w) t fun a => ?_⟩
-  change pullbackBaseResHom k p F (hVle a) (sectionsBaseChangeMap H F U w) = _
+  show pullbackBaseResHom k p F (hVle a) (sectionsBaseChangeMap H F U w) = _
   rw [← sectionsBaseChangeMap_comm_res H F (hVle a) w, hwa a, hz a]
   rfl
 

@@ -247,9 +247,9 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length_support
     [Module.Finite (ResidueField A) (ResidueField B)]
     (π u : B) [Fintype (tensorSupport A S π)]
     [hloc : ∀ r : tensorSupport A S π,
-      IsLocalHom (algebraMap S (Localization.AtPrime r.val.asIdeal))]
+      IsLocalHom (algebraMap S (Localization.AtPrime r.1.asIdeal))]
     [hres : ∀ r : tensorSupport A S π,
-      Module.Finite (ResidueField S) (ResidueField (Localization.AtPrime r.val.asIdeal))]
+      Module.Finite (ResidueField S) (ResidueField (Localization.AtPrime r.1.asIdeal))]
     (hM : IsFiniteLength B (B ⧸ Ideal.span {π}))
     {m : ℕ} (hm : Module.length S (S ⧸ extendedMaximalIdeal A S) = m) :
     ResidueField.map (algebraMap A S)
@@ -257,12 +257,12 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length_support
         (Module.length B (B ⧸ Ideal.span {π})).toNat) ^ m) =
       ∏ r : tensorSupport A S π,
         Algebra.norm (ResidueField S)
-          (residue (Localization.AtPrime r.val.asIdeal)
-            ((algebraMap (S ⊗[A] B) (Localization.AtPrime r.val.asIdeal))
+          (residue (Localization.AtPrime r.1.asIdeal)
+            ((algebraMap (S ⊗[A] B) (Localization.AtPrime r.1.asIdeal))
               (Algebra.TensorProduct.includeRight u))) ^
-            (Module.length (Localization.AtPrime r.val.asIdeal)
-            (Localization.AtPrime r.val.asIdeal ⧸
-              Ideal.span {(algebraMap (S ⊗[A] B) (Localization.AtPrime r.val.asIdeal)
+            (Module.length (Localization.AtPrime r.1.asIdeal)
+            (Localization.AtPrime r.1.asIdeal ⧸
+              Ideal.span {(algebraMap (S ⊗[A] B) (Localization.AtPrime r.1.asIdeal)
                 (Algebra.TensorProduct.includeRight π))})).toNat := by
   classical
   have hMA : IsFiniteLength A (B ⧸ Ideal.span {π}) :=
@@ -348,12 +348,12 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length_support
         (Algebra.TensorProduct.includeRight u))).restrictScalars S
   let F (r : tensorSupport A S π) :=
     Algebra.norm (ResidueField S)
-      (residue (Localization.AtPrime r.val.asIdeal)
-        (algebraMap T (Localization.AtPrime r.val.asIdeal)
+      (residue (Localization.AtPrime r.1.asIdeal)
+        (algebraMap T (Localization.AtPrime r.1.asIdeal)
           (Algebra.TensorProduct.includeRight u))) ^
-      (Module.length (Localization.AtPrime r.val.asIdeal)
-        (Localization.AtPrime r.val.asIdeal ⧸
-          Ideal.span {(algebraMap T (Localization.AtPrime r.val.asIdeal)
+      (Module.length (Localization.AtPrime r.1.asIdeal)
+        (Localization.AtPrime r.1.asIdeal ⧸
+          Ideal.span {(algebraMap T (Localization.AtPrime r.1.asIdeal)
             (Algebra.TensorProduct.includeRight π))})).toNat
   have hlocaldet (p : MaximalSpectrum Q) :
       FiniteLengthEndomorphism.det S (hRqS p) (φq p) = F (toSupport p) := by
@@ -436,16 +436,16 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length_support
     · intro p p' h
       apply MaximalSpectrum.ext
       have hqq : (q p).asIdeal = (q p').asIdeal :=
-        congrArg (fun x : tensorSupport A S π => x.val.asIdeal) h
+        congrArg (fun x : tensorSupport A S π => x.1.asIdeal) h
       rw [← hmapq p, ← hmapq p', hqq]
     · intro r
-      have hr : I ≤ r.val.asIdeal := (hIle r.val).mpr r.property
-      let JQ := Ideal.map (Ideal.Quotient.mk I) r.val.asIdeal
+      have hr : I ≤ r.1.asIdeal := (hIle r.1).mpr r.2
+      let JQ := Ideal.map (Ideal.Quotient.mk I) r.1.asIdeal
       have hJQ : JQ.IsMaximal :=
         Ideal.IsMaximal.map_of_surjective_of_ker_le Ideal.Quotient.mk_surjective (by
           rwa [Ideal.mk_ker])
       refine ⟨⟨JQ, hJQ⟩, Subtype.ext (MaximalSpectrum.ext ?_)⟩
-      change JQ.comap (Ideal.Quotient.mk I) = r.val.asIdeal
+      change JQ.comap (Ideal.Quotient.mk I) = r.1.asIdeal
       dsimp only [JQ]
       rwa [Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
         ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left]
@@ -522,13 +522,13 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length
       Module.length_eq_zero_iff.mpr hsub
     simp only [F, hlen]
     simp
-  have hprodAll : (∏ r : MaximalSpectrum (S ⊗[A] B), F r) = ∏ r : tensorSupport A S π, F r.val := by
+  have hprodAll : (∏ r : MaximalSpectrum (S ⊗[A] B), F r) = ∏ r : tensorSupport A S π, F r.1 := by
     have hs := Fintype.prod_subtype_mul_prod_subtype
       (fun r : MaximalSpectrum (S ⊗[A] B) =>
         (Algebra.TensorProduct.includeRight π : S ⊗[A] B) ∈ r.asIdeal) F
     rw [show (∏ r : {r : MaximalSpectrum (S ⊗[A] B) //
-        ¬ (Algebra.TensorProduct.includeRight π : S ⊗[A] B) ∈ r.asIdeal}, F r.val) = 1 from
-      Finset.prod_eq_one fun r _ => houtside r.val r.property, mul_one] at hs
+        ¬ (Algebra.TensorProduct.includeRight π : S ⊗[A] B) ∈ r.asIdeal}, F r.1) = 1 from
+      Finset.prod_eq_one fun r _ => houtside r.1 r.2, mul_one] at hs
     exact hs.symm
   exact (map_norm_pow_length_eq_prod_norm_pow_length_support π u hM hm).trans hprodAll.symm
 

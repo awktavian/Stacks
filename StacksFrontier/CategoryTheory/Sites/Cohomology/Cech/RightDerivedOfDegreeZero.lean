@@ -154,7 +154,7 @@ variable {C : Type u} [Category.{v} C] {X : C} (E : PreZeroHypercover.{w} X)
 packaging of the `δ`-functor of Stacks 03AR. -/
 abbrev cechH0Functor :
     (Cᵒᵖ ⥤ AddCommGrpCat.{max u v w a}) ⥤ AddCommGrpCat.{max u v w a} :=
-  (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val.functor 0
+  (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1.functor 0
 
 /-- **Stacks 03AU**, the hypothesis of the lemma: degree-zero Čech cohomology is a left exact
 functor from abelian presheaves to abelian groups. It is left exact because it is the
@@ -162,8 +162,8 @@ degree-zero part of a cohomological `δ`-functor. -/
 theorem preservesFiniteLimits_cechH0 :
     PreservesFiniteLimits (cechH0Functor.{w, v, a, u} E) := by
   rw [Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono]
-  exact fun S hS ↦ ⟨(cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val.exact_map hS 0,
-    (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val.mono_map_f hS⟩
+  exact fun S hS ↦ ⟨(cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1.exact_map hS 0,
+    (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1.mono_map_f hS⟩
 
 /-- **Stacks 03AU.** The `n`-th right derived functor `R^n Ȟ⁰(E, -)` of degree-zero Čech
 cohomology, formed in the bounded below derived category of abelian presheaves. -/
@@ -211,7 +211,7 @@ def cechH0IsoRightDerivedZero :
 /-- **Stacks 03AU.** The canonical isomorphism of `δ`-functors from Čech cohomology to the right
 derived functors of degree-zero Čech cohomology. -/
 def cechCohomologyDeltaFunctorIsoRightDerived :
-    (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val ≅
+    (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1 ≅
       cechH0RightDerivedDeltaFunctor.{w, v, a, u} E :=
   letI := enoughInjectives_presheaf.{max w a, u, v} C
   letI := isUniversal_cechCohomologyDeltaFunctor.{w, v, a, u} E
@@ -229,7 +229,7 @@ theorem cechCohomologyDeltaFunctorIsoRightDerived_hom_app_zero :
   let := isUniversal_cechCohomologyDeltaFunctor.{w, v, a, u} E
   let := cechH0RightDerived_isUniversal.{w, v, a, u} E
   DeltaFunctor.IsUniversal.isoOfIso_hom_app_zero
-    (F := (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val)
+    (F := (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1)
     (G := cechH0RightDerivedDeltaFunctor.{w, v, a, u} E)
     (cechH0IsoRightDerivedZero.{w, v, a, u} E)
 
@@ -242,7 +242,7 @@ degree-zero component is the canonical comparison `Ȟ⁰(E, -) ⟶ R⁰ Ȟ⁰(E,
 it is `Stacks.CechSite.cechCohomologyDeltaFunctorIsoRightDerived`. -/
 @[stacks 03AU "the canonical δ-functor isomorphism"]
 theorem existsUnique_cechCohomologyIsoRightDerived :
-    ∃! e : (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val ≅
+    ∃! e : (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1 ≅
         cechH0RightDerivedDeltaFunctor.{w, v, a, u} E,
       e.hom.app 0 = (cechH0IsoRightDerivedZero.{w, v, a, u} E).hom := by
   have := enoughInjectives_presheaf.{max w a, u, v} C
@@ -297,6 +297,7 @@ private lemma totalFlip_naturality
   -- default transparency; see the module docstring.
   rw (transparency := .default) [Preadditive.zsmul_comp, HomologicalComplex₂.ιTotal_map,
     Preadditive.comp_zsmul]
+  rfl
 
 /-- A first-quadrant double complex vanishes in negative second degrees and in negative columns:
 the hypotheses of `hasTotal_of_bounded` and `quasiIso_total_map` with `a = 0`. -/
@@ -612,7 +613,10 @@ private lemma extendSingle_naturality {Y Z : A} (f : Y ⟶ Z) :
     extendMap_f _ _ (i := 0) (i' := 0) ComplexShape.embeddingUpNat_f_zero]
   simp only [CochainComplex.single₀_obj_zero, CochainComplex.single₀ObjXSelf, Iso.refl_inv,
     Category.id_comp, Category.assoc, Iso.inv_hom_id_assoc,
-    CochainComplex.single₀_map_f_zero]
+    CochainComplex.single₀_map_f_zero, Iso.cancel_iso_hom_left]
+  -- The two `extendXIso`s are at `single A (up ℕ) 0` and at the abbreviation `single₀ A`,
+  -- which `rw` identifies only at default transparency.
+  rw (transparency := .default) [Iso.inv_hom_id_assoc]
 
 /-- The chosen injective resolution of an object, as a bounded below complex graded by `ℤ`. -/
 private abbrev resolutionComplex {Y : A} (I : CategoryTheory.InjectiveResolution Y) :
@@ -863,7 +867,7 @@ private def cechAugmentation :
     { app F := homologyZeroExtendedι (Kf.obj F)
       naturality _ _ f := homologyZeroExtendedι_naturality (Kf.map f) }
   Functor.whiskerRight
-    (eqToHom ((cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).property 0))
+    (eqToHom ((cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).2 0))
     (single _ (ComplexShape.up ℤ) 0) ≫ ι
 
 /-- The augmentation of the Čech complex is a quasi-isomorphism at an injective abelian
@@ -874,7 +878,7 @@ private lemma cechAugmentation_quasiIso (I : Cᵒᵖ ⥤ AddCommGrpCat.{max u v 
     ((cechComplexFunctor (A := AddCommGrpCat.{max u v w a}) E).obj I)
     (fun n hn ↦ injective_presheaf_cechCohomology_isZero.{w, v, u, a} E I n hn)
   have h2 : QuasiIso ((single AddCommGrpCat.{max u v w a} (ComplexShape.up ℤ) 0).map
-      ((eqToHom ((cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).property 0)).app I)) :=
+      ((eqToHom ((cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).2 0)).app I)) :=
     quasiIso_of_isIso _
   dsimp [cechAugmentation]
   exact quasiIso_comp _ _ (hφ := h2) (hφ' := h1)

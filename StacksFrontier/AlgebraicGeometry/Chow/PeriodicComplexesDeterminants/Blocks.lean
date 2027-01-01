@@ -99,9 +99,9 @@ private noncomputable def upperBlockRangeEquiv
       apply Subtype.ext
       ext <;> simp }
   refine LinearEquiv.ofBijective f
-    ⟨fun x y h => congrArg Prod.fst (congrArg Subtype.val h), fun z => ⟨z.val.1, ?_⟩⟩
+    ⟨fun x y h => congrArg Prod.fst (congrArg Subtype.val h), fun z => ⟨z.1.1, ?_⟩⟩
   apply Subtype.ext
-  rcases z.property with ⟨w, hw⟩
+  rcases z.2 with ⟨w, hw⟩
   apply Prod.ext
   · rfl
   · simpa [f, upperBlockEndomorphism] using congrArg Prod.snd hw
@@ -223,22 +223,22 @@ theorem periodicDeterminant_upperBlockEndomorphism
     ⟨fun i => bU (Fin.cast hlenU i), all_admissible k _ _⟩
   let y : AdmissibleSequence k rangeV :=
     ⟨fun i => bV (Fin.cast hlenV i), all_admissible k _ _⟩
-  have hspanU : Submodule.span k (Set.range x.val) = ⊤ := span_basis_cast bU hlenU
-  have hspanV : Submodule.span k (Set.range y.val) = ⊤ := span_basis_cast bV hlenV
+  have hspanU : Submodule.span k (Set.range x.1) = ⊤ := span_basis_cast bU hlenU
+  have hspanV : Submodule.span k (Set.range y.1) = ⊤ := span_basis_cast bV hlenV
   have hx := span_symbol_eq_top (hM.of_injective rangeU.subtype_injective) x hspanU
   have hy := span_symbol_eq_top (hM.of_injective rangeV.subtype_injective) y hspanV
   let xLift : Fin (moduleLength k rangeU) → ((Fin a → k) × (Fin a → k)) :=
     fun i => (0, (Pi.basisFun k (Fin a)) (Fin.cast hlenU i))
   let yLift : Fin (moduleLength k rangeV) → ((Fin a → k) × (Fin a → k)) :=
     fun i => (0, (Pi.basisFun k (Fin a)) (Fin.cast hlenV i))
-  have hxLift : ∀ i, φ (xLift i) = (x.val i : ((Fin a → k) × (Fin a → k))) := fun _ => rfl
-  have hyLift : ∀ i, ψ (yLift i) = (y.val i : ((Fin a → k) × (Fin a → k))) := fun _ => rfl
+  have hxLift : ∀ i, φ (xLift i) = (x.1 i : ((Fin a → k) × (Fin a → k))) := fun _ => rfl
+  have hyLift : ∀ i, ψ (yLift i) = (y.1 i : ((Fin a → k) × (Fin a → k))) := fun _ => rfl
   obtain ⟨hleftLength, hrightLength, hleft, hright, hsymbol⟩ :=
     periodicDeterminant_symbol_eq φ ψ hUV hVU hM x y hx hy xLift yLift hxLift hyLift
   let eLeft : AdmissibleSequence k M :=
-    ⟨fun i => Fin.append (fun j => (x.val j : M)) yLift (Fin.cast hleftLength i), hleft⟩
+    ⟨fun i => Fin.append (fun j => (x.1 j : M)) yLift (Fin.cast hleftLength i), hleft⟩
   let eRight : AdmissibleSequence k M :=
-    ⟨fun i => Fin.append (fun j => (y.val j : M)) xLift (Fin.cast hrightLength i), hright⟩
+    ⟨fun i => Fin.append (fun j => (y.1 j : M)) xLift (Fin.cast hrightLength i), hright⟩
   have hsymbol' : symbol eLeft =
       (((-1 : K) ^ (moduleLength k rangeU * moduleLength k rangeV)) *
         (periodicDeterminant φ ψ hUV hVU hM : K)) • symbol eRight := by
@@ -258,9 +258,9 @@ theorem periodicDeterminant_upperBlockEndomorphism
       (Module.finrank K M) := Set.powersetCard.ofFinEmbEquiv idEmb
   let evalDual := exteriorPower.ιMultiDual K (Module.finrank K M) b s
   let leftFamily : Fin (Module.finrank K M) → M := fun i =>
-    eLeft.val (Fin.cast cM.length_eq_finrank.symm i)
+    eLeft.1 (Fin.cast cM.length_eq_finrank.symm i)
   let rightFamily : Fin (Module.finrank K M) → M := fun i =>
-    eRight.val (Fin.cast cM.length_eq_finrank.symm i)
+    eRight.1 (Fin.cast cM.length_eq_finrank.symm i)
   have hsymbolExt'' :
       evalDual (exteriorPower.ιMulti K (Module.finrank K M) leftFamily) =
         (((-1 : K) ^ (moduleLength k rangeU * moduleLength k rangeV)) *
@@ -306,27 +306,27 @@ theorem periodicDeterminant_upperBlockEndomorphism
       ((upperBlockRangeEquiv W hW) (W.mulVecLin ((Pi.basisFun k (Fin a)) i)) : M) =
         (W.col i, 0) := by
     apply Prod.ext
-    · change W.mulVec ((Pi.basisFun k (Fin a)) i) = W.col i
+    · show W.mulVec ((Pi.basisFun k (Fin a)) i) = W.col i
       simp [Pi.basisFun]
     · rfl
   have hleftTop (i : Fin a) : leftFamily (e (Sum.inl i)) = (U.col i, 0) := by
-    change Fin.append (fun j => (x.val j : M)) yLift _ = _
+    show Fin.append (fun j => (x.1 j : M)) yLift _ = _
     rw [hleftIndex, Fin.append_left]
     simp only [x, bU, Module.Basis.map_apply, LinearEquiv.trans_apply]
     exact hrange U hU i
   have hleftBottom (i : Fin a) :
       leftFamily (e (Sum.inr i)) = (0, (Pi.basisFun k (Fin a)) i) := by
-    change Fin.append (fun j => (x.val j : M)) yLift _ = _
+    show Fin.append (fun j => (x.1 j : M)) yLift _ = _
     rw [hleftBottomIndex, Fin.append_right]
     simp [yLift]
   have hrightTop (i : Fin a) : rightFamily (e (Sum.inl i)) = (V.col i, 0) := by
-    change Fin.append (fun j => (y.val j : M)) xLift _ = _
+    show Fin.append (fun j => (y.1 j : M)) xLift _ = _
     rw [hrightTopIndex, Fin.append_left]
     simp only [y, bV, Module.Basis.map_apply, LinearEquiv.trans_apply]
     exact hrange V hV i
   have hrightBottom (i : Fin a) :
       rightFamily (e (Sum.inr i)) = (0, (Pi.basisFun k (Fin a)) i) := by
-    change Fin.append (fun j => (y.val j : M)) xLift _ = _
+    show Fin.append (fun j => (y.1 j : M)) xLift _ = _
     rw [hrightBottomIndex, Fin.append_right]
     simp [xLift]
   have hbM_fst (z : M) (i : Fin a) :

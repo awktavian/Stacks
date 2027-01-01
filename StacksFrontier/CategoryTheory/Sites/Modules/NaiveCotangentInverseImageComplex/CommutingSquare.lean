@@ -41,7 +41,7 @@ lemma sectionsFunctor_map_moduleSheafFunctor_map_kerIota (g : M ⟶ N) (U : Cᵒ
     (s : (Sheaf.sectionsFunctor J U).obj
       ((Sheaf.moduleSheafFunctor R).obj (SheafOfModules.kerObj g))) :
     (Sheaf.sectionsFunctor J U).map
-        ((Sheaf.moduleSheafFunctor R).map (SheafOfModules.kerIota g)) s = s.val := rfl
+        ((Sheaf.moduleSheafFunctor R).map (SheafOfModules.kerIota g)) s = s.1 := rfl
 
 end ConormalChainSectionValues
 
@@ -52,6 +52,7 @@ universe w w' v u v' u'
 open CategoryTheory AlgebraicGeometry.SheafOfModules
 open Stacks.Sites.Conormal
 
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
@@ -73,9 +74,9 @@ lemma inverseImageIdealChain_hypothesis
     (p : idealSheaf.{max u' v' w', v', u'} K (presentationRingHom.{max u' v' w', v', u'} K φ) ⟶
       (SheafOfModules.restrictScalars (presentationRingHom.{max u' v' w', v', u'} K φ)).obj
         ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M))
-    (DD : PresheafOfModulesOfCommRing.Derivation' (((SheafOfModules.restrictScalars
+    (DD : (((SheafOfModules.restrictScalars
           (presentationRingHom.{max u' v' w', v', u'} K φ)).obj
-        ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M)).val) b.hom)
+        ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M)).val).Derivation' b.hom)
     (hp0 : (Sheaf.moduleSheafFunctor
             (SheafOfModules.Tensor.ringSheaf.{u', v', max u' v' w'} A)).map p =
       (Sheaf.moduleSheafFunctor (SheafOfModules.Tensor.ringSheaf.{u', v', max u' v' w'} A)).map
@@ -113,9 +114,9 @@ lemma inverseImageIdealChain_app
     (p : idealSheaf.{max u' v' w', v', u'} K (presentationRingHom.{max u' v' w', v', u'} K φ) ⟶
       (SheafOfModules.restrictScalars (presentationRingHom.{max u' v' w', v', u'} K φ)).obj
         ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M))
-    (DD : PresheafOfModulesOfCommRing.Derivation' (((SheafOfModules.restrictScalars
+    (DD : (((SheafOfModules.restrictScalars
           (presentationRingHom.{max u' v' w', v', u'} K φ)).obj
-        ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M)).val) b.hom)
+        ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M)).val).Derivation' b.hom)
     (hp : (Sheaf.moduleSheafFunctor
             (SheafOfModules.Tensor.ringSheaf.{u', v', max u' v' w'} A)).map p ≫
           (Sheaf.moduleSheafFunctor (SheafOfModules.Tensor.ringSheaf.{u', v', max u' v' w'} A)).map
@@ -135,7 +136,7 @@ lemma inverseImageIdealChain_app
         (conormalIdealDirectImageRestrictEquiv f φ M p))).val.app U g =
       ((inverseImageDerivationEquiv f b ((SheafOfModules.restrictScalars
             (inverseImagePresentationRingHom.{w, w', v, u, v', u'} f φ)).obj M)).symm
-          (DD.postcomp (directImageRestrictScalarsIso f φ M).hom.val)).d g.val :=
+          (DD.postcomp (directImageRestrictScalarsIso f φ M).hom.val)).d g.1 :=
   congrArg (fun m ↦ m.hom.app U g)
     (moduleSheafFunctor_map_inverseImageIdealChain f A φ M b p DD hp)
 
@@ -147,9 +148,9 @@ lemma inverseImageIdealChain_app_of_sections
     (p : idealSheaf.{max u' v' w', v', u'} K (presentationRingHom.{max u' v' w', v', u'} K φ) ⟶
       (SheafOfModules.restrictScalars (presentationRingHom.{max u' v' w', v', u'} K φ)).obj
         ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M))
-    (DD : PresheafOfModulesOfCommRing.Derivation' (((SheafOfModules.restrictScalars
+    (DD : (((SheafOfModules.restrictScalars
           (presentationRingHom.{max u' v' w', v', u'} K φ)).obj
-        ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M)).val) b.hom)
+        ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M)).val).Derivation' b.hom)
     (hps : ∀ (V : Dᵒᵖ) (t : ((idealSheaf.{max u' v' w', v', u'} K
         (presentationRingHom.{max u' v' w', v', u'} K φ)).val.obj V)),
       p.val.app V t =
@@ -161,7 +162,7 @@ lemma inverseImageIdealChain_app_of_sections
         (conormalIdealDirectImageRestrictEquiv f φ M p))).val.app U g =
       ((inverseImageDerivationEquiv f b ((SheafOfModules.restrictScalars
             (inverseImagePresentationRingHom.{w, w', v, u, v', u'} f φ)).obj M)).symm
-          (DD.postcomp (directImageRestrictScalarsIso f φ M).hom.val)).d g.val := by
+          (DD.postcomp (directImageRestrictScalarsIso f φ M).hom.val)).d g.1 := by
   have hp0 : (Sheaf.moduleSheafFunctor
         (SheafOfModules.Tensor.ringSheaf.{u', v', max u' v' w'} A)).map p =
       (Sheaf.moduleSheafFunctor (SheafOfModules.Tensor.ringSheaf.{u', v', max u' v' w'} A)).map
@@ -191,9 +192,9 @@ transposed derivation. -/
 lemma conormalInverseImageIdealSheafEquiv_app_of_sections
     (x : (inverseImageCommModules.{w, w', v, u, v', u'} f B).obj
       (conormalModule.{max u' v' w', v', u'} K φ) ⟶ M)
-    (DD : PresheafOfModulesOfCommRing.Derivation' (((SheafOfModules.restrictScalars
+    (DD : (((SheafOfModules.restrictScalars
           (presentationRingHom.{max u' v' w', v', u'} K φ)).obj
-        ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M)).val) b.hom)
+        ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M)).val).Derivation' b.hom)
     (hps : ∀ (V : Dᵒᵖ) (t : ((idealSheaf.{max u' v' w', v', u'} K
         (presentationRingHom.{max u' v' w', v', u'} K φ)).val.obj V)),
       (conormalDirectImageIdealEquiv f φ M
@@ -205,7 +206,7 @@ lemma conormalInverseImageIdealSheafEquiv_app_of_sections
     (conormalInverseImageIdealSheafEquiv f φ M x).val.app U g =
       ((inverseImageDerivationEquiv f b ((SheafOfModules.restrictScalars
             (inverseImagePresentationRingHom.{w, w', v, u, v', u'} f φ)).obj M)).symm
-          (DD.postcomp (directImageRestrictScalarsIso f φ M).hom.val)).d g.val :=
+          (DD.postcomp (directImageRestrictScalarsIso f φ M).hom.val)).d g.1 :=
   inverseImageIdealChain_app_of_sections.{w, w', v, u, v', u'} f A φ M b _ DD hps U g
 
 end ChainConsumers
@@ -267,6 +268,7 @@ open Stacks.Sheaves.RingedToposModules Stacks.Sheaves.ToposPullback
 open Stacks.Sheaves.ToposPushforward
 open CategoryTheory.Sheaf (inverseImageTargetModules)
 
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   (J : GrothendieckTopology C) (K : GrothendieckTopology D)
@@ -365,8 +367,7 @@ lemma inverseImageNaiveCotangentZeroDerivation_d (U : Cᵒᵖ)
     ((inverseImageFreeAlgebraIso f A B).hom.hom.app U z)
   exact h3.trans rfl
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
-  [K.HasSheafCompose (forget₂ CommRingCat.{max u' v' w'} RingCat.{max u' v' w'})]
+omit [K.HasSheafCompose (forget₂ CommRingCat.{max u' v' w'} RingCat.{max u' v' w'})]
   [J.HasSheafCompose (forget AddCommGrpCat.{max u v w})]
   [K.HasSheafCompose (forget AddCommGrpCat.{max u' v' w'})] in
 /-- **The degree `-1` comparison followed by the conormal differential, restricted to the kernel
@@ -397,7 +398,7 @@ lemma conormalModuleHomEquivOf_inverseImagePresentationConormalIso_app (U : Cᵒ
           (underlyingPresheaf J (f.inverseImageRing.obj B)))
         (canonicalPresentation J (f.inverseImageRing.obj A) (f.inverseImageRing.obj B)
           (f.inverseImageRing.map a)) U
-        ((inverseImageFreeAlgebraIso f A B).hom.hom.app U g.val) := by
+        ((inverseImageFreeAlgebraIso f A B).hom.hom.app U g.1) := by
   have hy := coe_mem_kernelIdeal.{max u v w, v, u} J
     (f.inverseImageRing.map (canonicalPresentation K A B a))
     (inverseImagePresentationRingHom.{max u v w, max u' v' w', v, u, v', u'} f
@@ -416,7 +417,7 @@ lemma conormalModuleHomEquivOf_inverseImagePresentationConormalIso_app (U : Cᵒ
       (f.inverseImageRing.obj B) (f.inverseImageRing.map a)).X₂
     ((inverseImagePresentationConormalIso J K f a).hom ≫
       (canonicalConormalSequence.{v, u, max u v w, max u v w} J (f.inverseImageRing.obj A)
-        (f.inverseImageRing.obj B) (f.inverseImageRing.map a)).f) U g ⟨g.val, hy⟩ rfl
+        (f.inverseImageRing.obj B) (f.inverseImageRing.map a)).f) U g ⟨g.1, hy⟩ rfl
   refine h1.trans ?_
   simp only [inverseImagePresentationConormalIso]
   have h2 := conormalSheafMapOfFac_conormalClass (J := J) (R := f.inverseImageRing.obj A)
@@ -432,7 +433,7 @@ lemma conormalModuleHomEquivOf_inverseImagePresentationConormalIso_app (U : Cᵒ
       (f.inverseImageRing.map a))
     (ψ := (inverseImageFreeAlgebraIso f A B).hom)
     (hψ := inverseImageFreeAlgebraHom_comp_canonicalPresentation f A B a)
-    (X := U) (x := ⟨g.val, hy⟩)
+    (X := U) (x := ⟨g.1, hy⟩)
   refine (congrArg (fun y ↦ (canonicalConormalSequence.{v, u, max u v w, max u v w} J
     (f.inverseImageRing.obj A) (f.inverseImageRing.obj B)
     (f.inverseImageRing.map a)).f.val.app U y) h2).trans ?_
@@ -489,10 +490,10 @@ This is the spelling in which the value produced by
 lemma inverseImageDerivationEquiv_symm_postcomp_d
     (M : _root_.SheafOfModules.{max u v w}
       (Stacks.SheafOfModules.Tensor.ringSheaf (f.inverseImageRing.obj B)))
-    (DD : PresheafOfModulesOfCommRing.Derivation' (((_root_.SheafOfModules.restrictScalars
+    (DD : (((_root_.SheafOfModules.restrictScalars
           (presentationRingHom.{max u' v' w', v', u'} K (canonicalPresentation K A B a))).obj
         ((directImageCommModules.{max u v w, max u' v' w', v, u, v', u'} f B).obj
-          M)).val)
+          M)).val).Derivation'
         (freeAlgebraSheafCoefficientMap K A (underlyingPresheaf K B)).hom)
     {U : Cᵒᵖ}
     (z : (f.inverseImageRing.obj
@@ -561,7 +562,7 @@ lemma conormalInverseImageIdealSheafEquiv_canonicalConormalDifferential_app
             (canonicalConormalDifferential.{u', v', w'} K A B a) ≫ h)).val.app U g =
       (inverseImageZeroStep₄.{u, v, w, u', v', w'} J K f a M
         (inverseImageZeroStep₃.{u, v, w, u', v', w'} J K f a M
-          (pushforwardZeroDerivation.{u, v, w, u', v', w'} J K f a M h))).d g.val := by
+          (pushforwardZeroDerivation.{u, v, w, u', v', w'} J K f a M h))).d g.1 := by
   have main := conormalInverseImageIdealSheafEquiv_app_of_sections.{max u v w, max u' v' w', v, u,
       v', u'} f (freeAlgebraSheaf K A (underlyingPresheaf K B)) (canonicalPresentation K A B a) M
     (freeAlgebraSheafCoefficientMap K A (underlyingPresheaf K B))
@@ -571,7 +572,7 @@ lemma conormalInverseImageIdealSheafEquiv_canonicalConormalDifferential_app
     (conormalDirectImageIdealEquiv_canonicalConormalDifferential_app.{u, v, w, u', v', w'}
       J K f a M h) U g
   have post := inverseImageDerivationEquiv_symm_postcomp_d.{u, v, w, u', v', w'} J K f a M
-    (pushforwardZeroDerivation.{u, v, w, u', v', w'} J K f a M h) g.val
+    (pushforwardZeroDerivation.{u, v, w, u', v', w'} J K f a M h) g.1
   exact main.trans post
 
 omit [HasWeakSheafify J CommRingCat.{max u v w}]
@@ -598,7 +599,7 @@ lemma conormalModuleHomEquivOf_eq_conormalInverseImageIdealSheafEquiv
             (canonicalPresentation K A B a)) M z).val.app U g =
         (inverseImageZeroStep₄.{u, v, w, u', v', w'} J K f a M
           (inverseImageZeroStep₃.{u, v, w, u', v', w'} J K f a M
-            (pushforwardZeroDerivation.{u, v, w, u', v', w'} J K f a M h))).d g.val) :
+            (pushforwardZeroDerivation.{u, v, w, u', v', w'} J K f a M h))).d g.1) :
     conormalModuleHomEquivOf.{max u v w, v, u} J
         (f.inverseImageRing.map (canonicalPresentation K A B a))
         (inverseImagePresentationRingHom.{max u v w, max u' v' w', v, u, v', u'} f
@@ -639,7 +640,7 @@ theorem inverseImageNaiveCotangentSquare :
     (fun U g ↦
       (conormalModuleHomEquivOf_inverseImagePresentationConormalIso_app.{u, v, w, u', v', w'}
           J K f a U g).trans
-        (inverseImageNaiveCotangentZeroDerivation_d.{u, v, w, u', v', w'} J K f a U g.val).symm)
+        (inverseImageNaiveCotangentZeroDerivation_d.{u, v, w, u', v', w'} J K f a U g.1).symm)
   have hv := inverseImageConormalHomEquiv_eq_of.{max u v w, max u' v' w', v, u, v', u'} f
     (canonicalPresentation K A B a)
     (canonicalConormalSequence.{v, u, max u v w, max u v w} J (f.inverseImageRing.obj A)

@@ -103,17 +103,17 @@ abbrev objIso (A : (relativeAutomorphismSpaceOverSpace B S hS Z hZ f x).val.obj)
 /-- The conjugate of the automorphism of an object of `Z ×_{x, 𝒳} ℐ_{𝒳/𝒴}` is vertical. -/
 lemma isHomLift_objConjugate (A : (relativeAutomorphismSpaceOverSpace B S hS Z hZ f x).val.obj) :
     𝒳.val.val.p.IsHomLift (𝟙 A.base)
-      ((objIso B S hS Z hZ f x A).hom ≫ A.y.auto.asIso.hom ≫ (objIso B S hS Z hZ f x A).inv) := by
+      ((objIso B S hS Z hZ f x A).hom ≫ A.y.auto.hom ≫ (objIso B S hS Z hZ f x A).inv) := by
   have h1 : 𝒳.val.val.p.IsHomLift (𝟙 A.base) (objIso B S hS Z hZ f x A).hom := A.vertical
   have hy : 𝒳.val.val.p.obj A.y.obj = A.base := A.hy
-  have h2 : 𝒳.val.val.p.IsHomLift (𝟙 A.base) A.y.auto.asIso.hom :=
-    (congrArg (fun U => 𝒳.val.val.p.IsHomLift (𝟙 U) A.y.auto.asIso.hom) hy).mp
-      (isHomLift_of_map_eq_id B S hS f A.y.auto.asIso.hom A.y.cond)
+  have h2 : 𝒳.val.val.p.IsHomLift (𝟙 A.base) A.y.auto.hom :=
+    (congrArg (fun U => 𝒳.val.val.p.IsHomLift (𝟙 U) A.y.auto.hom) hy).mp
+      (isHomLift_of_map_eq_id B S hS f A.y.auto.hom A.y.cond)
   have h3 : 𝒳.val.val.p.IsHomLift (𝟙 A.base) (objIso B S hS Z hZ f x A).inv := by
     rw [← IsIso.Iso.inv_hom]
     exact IsHomLift.lift_id_inv_isIso 𝒳.val.val.p A.base (objIso B S hS Z hZ f x A).hom
   have hc : 𝒳.val.val.p.IsHomLift (𝟙 A.base ≫ 𝟙 A.base ≫ 𝟙 A.base)
-      ((objIso B S hS Z hZ f x A).hom ≫ A.y.auto.asIso.hom ≫ (objIso B S hS Z hZ f x A).inv) :=
+      ((objIso B S hS Z hZ f x A).hom ≫ A.y.auto.hom ≫ (objIso B S hS Z hZ f x A).inv) :=
     inferInstance
   simpa using hc
 
@@ -122,10 +122,9 @@ automorphism of the object of the inertia, conjugated into an automorphism of `x
 underlying point of `Z` by the comparison isomorphism. -/
 def objAutomorphism (A : (relativeAutomorphismSpaceOverSpace B S hS Z hZ f x).val.obj) :
     RelativeAutomorphism B S hS Z hZ f x A.x := by
-  refine ⟨⟨(objIso B S hS Z hZ f x A).hom ≫ A.y.auto.asIso.hom ≫
-    (objIso B S hS Z hZ f x A).inv, ?_⟩, ?_⟩
+  refine ⟨⟨(objIso B S hS Z hZ f x A).hom ≫ A.y.auto.hom ≫ (objIso B S hS Z hZ f x A).inv, ?_⟩, ?_⟩
   · exact (congrArg (fun U => 𝒳.val.val.p.IsHomLift (𝟙 U)
-      ((objIso B S hS Z hZ f x A).hom ≫ A.y.auto.asIso.hom ≫ (objIso B S hS Z hZ f x A).inv))
+      ((objIso B S hS Z hZ f x A).hom ≫ A.y.auto.hom ≫ (objIso B S hS Z hZ f x A).inv))
         A.hx).mpr (isHomLift_objConjugate B S hS Z hZ f x A)
   · rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, A.y.cond,
       Category.id_comp, ← CategoryTheory.Functor.map_comp, Iso.hom_inv_id,
@@ -135,8 +134,8 @@ def objAutomorphism (A : (relativeAutomorphismSpaceOverSpace B S hS Z hZ f x).va
 object of the inertia by the comparison isomorphism. -/
 @[simp] lemma objAutomorphism_val
     (A : (relativeAutomorphismSpaceOverSpace B S hS Z hZ f x).val.obj) :
-    (objAutomorphism B S hS Z hZ f x A).val.val =
-      (objIso B S hS Z hZ f x A).hom ≫ A.y.auto.asIso.hom ≫ (objIso B S hS Z hZ f x A).inv := rfl
+    (objAutomorphism B S hS Z hZ f x A).1.1 =
+      (objIso B S hS Z hZ f x A).hom ≫ A.y.auto.hom ≫ (objIso B S hS Z hZ f x A).inv := rfl
 
 /-- The object `(x(a), φ)` of the relative inertia attached to a relative automorphism `φ` of
 `x` at a point `a` of `Z`. -/
@@ -146,9 +145,9 @@ noncomputable def inertiaObj
     CategoryTheory.RelativeInertia f.hom.hom.toFunctor where
   obj := x.hom.hom.toFunctor.obj a
   auto :=
-    haveI := VertHom.isIso_val 𝒳.val.isFiberedInGroupoids φ.val
-    Aut.of (asIso φ.val.val)
-  cond := φ.property
+    haveI := VertHom.isIso_val 𝒳.val.isFiberedInGroupoids φ.1
+    asIso φ.1.1
+  cond := φ.2
 
 /-- The underlying object of `inertiaObj φ` is `x(a)`. -/
 @[simp] lemma inertiaObj_obj
@@ -160,7 +159,7 @@ noncomputable def inertiaObj
 @[simp] lemma inertiaObj_auto_hom
     {a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj}
     (φ : RelativeAutomorphism B S hS Z hZ f x a) :
-    (inertiaObj B S hS Z hZ f x φ).auto.asIso.hom = φ.val.val := rfl
+    (inertiaObj B S hS Z hZ f x φ).auto.hom = φ.1.1 := rfl
 
 /-- **The comparison 1-morphism** from the category of elements of the presheaf of relative
 automorphisms to `Z ×_{x, 𝒳} ℐ_{𝒳/𝒴}`: a relative automorphism `φ` of `x` at a point `a` of `Z`
@@ -185,12 +184,12 @@ noncomputable def comparison :
             have he : M.fiber.as =
                 RelativeAutomorphism.restrict B S hS Z hZ f x u.base N.fiber.as :=
               Discrete.eq_of_hom u.fiber
-            change x.hom.hom.toFunctor.map u.base ≫ N.fiber.as.val.val =
-              M.fiber.as.val.val ≫ x.hom.hom.toFunctor.map u.base
+            change x.hom.hom.toFunctor.map u.base ≫ N.fiber.as.1.1 =
+              M.fiber.as.1.1 ≫ x.hom.hom.toFunctor.map u.base
             rw [he]
             exact (VertHom.restrict_fac 𝒳.val.isFiberedInGroupoids
               (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor)
-              x.hom.hom.w x.hom.hom.w u.base N.fiber.as.val).symm }
+              x.hom.hom.w x.hom.hom.w u.base N.fiber.as.1).symm }
       ha := IsHomLift.map _ u.base
       hb := (CategoryTheory.RelativeInertia.isHomLift_π_comp_iff (p := 𝒳.val.val.p) _ _).mpr
         (VertHom.isHomLift_map (Y₂ := x.hom.hom.toFunctor) x.hom.hom.w u.base)
@@ -251,14 +250,14 @@ instance : (comparison B S hS Z hZ f x).Full where
         𝟙 (x.hom.hom.toFunctor.obj M.base) ≫ ρ.b.hom := ρ.w
     have hbhom : ρ.b.hom = x.hom.hom.toFunctor.map ρ.a :=
       (Category.id_comp _).symm.trans (hw.symm.trans (Category.comp_id _))
-    have hcomm : x.hom.hom.toFunctor.map ρ.a ≫ N.fiber.as.val.val =
-        M.fiber.as.val.val ≫ x.hom.hom.toFunctor.map ρ.a :=
+    have hcomm : x.hom.hom.toFunctor.map ρ.a ≫ N.fiber.as.1.1 =
+        M.fiber.as.1.1 ≫ x.hom.hom.toFunctor.map ρ.a :=
       hbhom ▸ ρ.b.comm
     have hres : M.fiber.as =
         RelativeAutomorphism.restrict B S hS Z hZ f x ρ.a N.fiber.as :=
       Subtype.ext (VertHom.restrict_uniq 𝒳.val.isFiberedInGroupoids
         (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor)
-        x.hom.hom.w x.hom.hom.w ρ.a N.fiber.as.val M.fiber.as.val hcomm.symm)
+        x.hom.hom.w x.hom.hom.w ρ.a N.fiber.as.1 M.fiber.as.1 hcomm.symm)
     refine ⟨⟨ρ.a, Discrete.eqToHom hres⟩, ?_⟩
     exact CategoryTheory.TwoFibreProductOver.Hom.ext' rfl
       (CategoryTheory.RelativeInertiaHom.ext hbhom.symm)
@@ -316,8 +315,8 @@ noncomputable def objElementIsoHom
     { hom := (objIso B S hS Z hZ f x A).inv
       comm := by
         change (objIso B S hS Z hZ f x A).inv ≫ (objIso B S hS Z hZ f x A).hom ≫
-            A.y.auto.asIso.hom ≫ (objIso B S hS Z hZ f x A).inv =
-          A.y.auto.asIso.hom ≫ (objIso B S hS Z hZ f x A).inv
+            A.y.auto.hom ≫ (objIso B S hS Z hZ f x A).inv =
+          A.y.auto.hom ≫ (objIso B S hS Z hZ f x A).inv
         simp }
   ha := isHomLift_eqToHom_hx_symm B S hS Z hZ f x A
   hb := (CategoryTheory.RelativeInertia.isHomLift_π_comp_iff (p := 𝒳.val.val.p) _ _).mpr
@@ -336,8 +335,8 @@ noncomputable def objElementIsoInv
   b :=
     { hom := (objIso B S hS Z hZ f x A).hom
       comm := by
-        change (objIso B S hS Z hZ f x A).hom ≫ A.y.auto.asIso.hom =
-          ((objIso B S hS Z hZ f x A).hom ≫ A.y.auto.asIso.hom ≫ (objIso B S hS Z hZ f x A).inv) ≫
+        change (objIso B S hS Z hZ f x A).hom ≫ A.y.auto.hom =
+          ((objIso B S hS Z hZ f x A).hom ≫ A.y.auto.hom ≫ (objIso B S hS Z hZ f x A).inv) ≫
             (objIso B S hS Z hZ f x A).hom
         simp }
   ha := isHomLift_eqToHom_hx B S hS Z hZ f x A
@@ -433,7 +432,7 @@ theorem inertiaObj_mul {a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj
       (CategoryTheory.RelativeInertia.composition f.hom.hom.toFunctor 𝒳.val.val.p).obj
         (inertiaPair B S hS Z hZ f x φ ψ) :=
   CategoryTheory.RelativeInertia.obj_ext rfl (by
-    change (φ * ψ).val.val = 𝟙 _ ≫ (𝟙 _ ≫ ψ.val.val ≫ 𝟙 _ ≫ φ.val.val) ≫ 𝟙 _
+    change (φ * ψ).1.1 = 𝟙 _ ≫ (𝟙 _ ≫ ψ.1.1 ≫ 𝟙 _ ≫ φ.1.1) ≫ 𝟙 _
     rw [RelativeAutomorphism.mul_val]
     simp)
 
@@ -447,7 +446,7 @@ theorem inertiaObj_one {a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj
       (CategoryTheory.RelativeInertia.neutralSection f.hom.hom.toFunctor).obj
         (x.hom.hom.toFunctor.obj a) :=
   CategoryTheory.RelativeInertia.obj_ext rfl (by
-    change (1 : RelativeAutomorphism B S hS Z hZ f x a).val.val = 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _
+    change (1 : RelativeAutomorphism B S hS Z hZ f x a).1.1 = 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _
     rw [RelativeAutomorphism.one_val]
     simp)
 
@@ -461,8 +460,8 @@ theorem inertiaObj_inv {a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj
       (CategoryTheory.RelativeInertia.inverse f.hom.hom.toFunctor).obj
         (inertiaObj B S hS Z hZ f x φ) :=
   CategoryTheory.RelativeInertia.obj_ext rfl
-    (haveI := VertHom.isIso_val 𝒳.val.isFiberedInGroupoids φ.val
-      show CategoryTheory.inv φ.val.val = 𝟙 _ ≫ CategoryTheory.inv φ.val.val ≫ 𝟙 _ from
+    (haveI := VertHom.isIso_val 𝒳.val.isFiberedInGroupoids φ.1
+      show CategoryTheory.inv φ.1.1 = 𝟙 _ ≫ CategoryTheory.inv φ.1.1 ≫ 𝟙 _ from
         ((Category.id_comp _).trans (Category.comp_id _)).symm)
 
 end AlgebraicGeometry.Stack.RelativeAutomorphismSpace

@@ -184,7 +184,7 @@ private theorem sectionMap_ι_app_map {J : Type*} [Category J]
     (U : Cᵒᵖ) (x : (P.obj i).totalSections U) :
     (sectionMap (c.ι.app j) U).toFun ((sectionMap (P.map f) U).toFun x) =
       (sectionMap (c.ι.app i) U).toFun x := by
-  change totalSectionsMap U (fun n ↦ (c.ι.app j).toHomologicalComplex.f n)
+  show totalSectionsMap U (fun n ↦ (c.ι.app j).toHomologicalComplex.f n)
       (totalSectionsMap U (fun n ↦ (P.map f).toHomologicalComplex.f n) x) =
     totalSectionsMap U (fun n ↦ (c.ι.app i).toHomologicalComplex.f n) x
   rw [← totalSectionsMap_comp]
@@ -254,7 +254,7 @@ theorem leftOrthogonal_sectionModule_of_isColimit_nat
     isColimitOfPreserves (pieceSectionsFunctor (A := A) n U) hc
   -- the embeddings of the stages are injective
   have hemb : ∀ i, Function.Injective (emb i).toFun := fun i ↦ by
-    change Function.Injective (totalSectionsMap U fun n ↦ (c.ι.app i).toHomologicalComplex.f n)
+    show Function.Injective (totalSectionsMap U fun n ↦ (c.ι.app i).toHomologicalComplex.f n)
     refine (DirectSum.map_injective _).2 fun n y y' hyy' ↦ ?_
     obtain ⟨j, f, hf⟩ := (Types.FilteredColimit.isColimit_eq_iff' (hcn n)
       (show (P ⋙ pieceSectionsFunctor n U).obj i from y)
@@ -353,12 +353,12 @@ theorem exists_flat_quasiIso_sectionwise (M : DifferentialGradedModule.{t, m, m}
     ∀ U : Cᵒᵖ, (_root_.DifferentialGradedModule.acyclic' (A.sectionAlgebra U)).leftOrthogonal
       ((_root_.DifferentialGradedModule.toHomotopyCategory (A.sectionAlgebra U)).obj
         (p.1.sectionModule U))}
-  have step : ∀ r : Stage, ∃ (r' : Stage) (i : r.val.1 ⟶ r'.val.1)
-      (Q' : DifferentialGradedModule.{t, m, m} A) (q : r'.val.1 ⟶ Q'),
-      i ≫ r'.val.2 = r.val.2 ∧
+  have step : ∀ r : Stage, ∃ (r' : Stage) (i : r.1.1 ⟶ r'.1.1)
+      (Q' : DifferentialGradedModule.{t, m, m} A) (q : r'.1.1 ⟶ Q'),
+      i ≫ r'.1.2 = r.1.2 ∧
       (∀ (n : ℤ) (Z : SheafOfModules.{m} (Stacks.SheafOfModules.Tensor.ringSheaf Osharp))
-          (g : Z ⟶ (r.val.1).complex.homology n),
-          g ≫ HomologicalComplex.homologyMap r.val.2.toHomologicalComplex n = 0 →
+          (g : Z ⟶ (r.1.1).complex.homology n),
+          g ≫ HomologicalComplex.homologyMap r.1.2.toHomologicalComplex n = 0 →
             g ≫ HomologicalComplex.homologyMap i.toHomologicalComplex n = 0) ∧
       IsAdmissibleShortExact i q ∧
       ∀ U : Cᵒᵖ, (_root_.DifferentialGradedModule.acyclic' (A.sectionAlgebra U)).leftOrthogonal
@@ -373,17 +373,17 @@ theorem exists_flat_quasiIso_sectionwise (M : DifferentialGradedModule.{t, m, m}
       freeDGModule_isKFlat (closedSections M.complex) A⟩,
     fun U ↦ leftOrthogonal_acyclic'_sectionModule_freeDGModule (closedSections M.complex) A U⟩
   let r : ℕ → Stage := Nat.rec r₀ fun _ x ↦ next x
-  let gg (n : ℕ) : (r n).val.1 ⟶ (r (n + 1)).val.1 := transition (r n)
+  let gg (n : ℕ) : (r n).1.1 ⟶ (r (n + 1)).1.1 := transition (r n)
   let F : ℕ ⥤ DifferentialGradedModule.{t, m, m} A := Functor.ofSequence gg
   have hF : ∀ n, F.map (homOfLE (Nat.le_succ n)) = gg n :=
     Functor.ofSequence_map_homOfLE_succ gg
-  let c : Cocone F := ⟨M, NatTrans.ofSequence (F := F) (fun n ↦ (r n).val.2) fun n ↦ by
-    change F.map (homOfLE (Nat.le_succ n)) ≫ (r (n + 1)).val.2 = (r n).val.2 ≫ 𝟙 M
+  let c : Cocone F := ⟨M, NatTrans.ofSequence (F := F) (fun n ↦ (r n).1.2) fun n ↦ by
+    show F.map (homOfLE (Nat.le_succ n)) ≫ (r (n + 1)).1.2 = (r n).1.2 ≫ 𝟙 M
     rw [hF n, Category.comp_id]
     exact hcomm (r n)⟩
   have : HasColimitsOfShape ℕ (DifferentialGradedModule.{t, m, m} A) := hasColimitsOfShape_nat
   have hflat := isGradedFlat_and_isKFlat_of_isColimit_nat (colimit.isColimit F)
-    (fun i ↦ (r i).property.1)
+    (fun i ↦ (r i).2.1)
   refine ⟨colimit F, (colimit.isColimit F).desc c,
     quasiIso_desc_of_tower F (colimit.isColimit F) c
       (fun n ↦ epi_homologyMap_freeOnClosedSectionsHom M n) (fun n i Z g hg ↦ ?_),
@@ -391,7 +391,7 @@ theorem exists_flat_quasiIso_sectionwise (M : DifferentialGradedModule.{t, m, m}
   · rw [hF i]
     exact hkill (r i) n _ g hg
   · refine leftOrthogonal_sectionModule_of_isColimit_nat (colimit.isColimit F)
-      (fun i ↦ quot (r i)) (fun i ↦ quotMap (r i)) (fun i ↦ ?_) U ((r 0).property.2 U)
+      (fun i ↦ quot (r i)) (fun i ↦ quotMap (r i)) (fun i ↦ ?_) U ((r 0).2.2 U)
       (fun i ↦ hquot (r i) U)
     rw [hF i]
     exact hses (r i)

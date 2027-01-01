@@ -73,7 +73,7 @@ theorem chowCohomologyCap_restrictionOfEq_id (c : chowCohomologyComponent C G sY
   have hfs : pullback.fst (𝟙 Y) (𝟙 Y) = (identityBaseChangeIso (𝟙 Y)).hom := by
     rw [asIso_hom, ← Category.comp_id (pullback.fst (𝟙 Y) (𝟙 Y)), pullback.condition,
       Category.comp_id]
-  change _ = chowPushforwardOfIso C (pullback.fst (𝟙 Y) (𝟙 Y) ≫ sY) sY
+  show _ = chowPushforwardOfIso C (pullback.fst (𝟙 Y) (𝟙 Y) ≫ sY) sY
     (pullback.fst (𝟙 Y) (𝟙 Y)) rfl (k - p) _
   rw [chowPushforwardOfIso_congr_apply C _ _ _ _ hfs rfl (by rw [← hfs])]
   rfl
@@ -126,7 +126,7 @@ theorem mem_dimPart_of_isOpenImmersion (d : ℕ) {u : U} (hu : u ∈ dimPart sU 
     IsOpenImmersion.lift (dimPart sX e).ι (V.ι ≫ j) (by
       rintro _ ⟨v, rfl⟩
       rw [Scheme.Opens.range_ι]
-      exact v.property.2)
+      exact v.2.2)
   have hg : g ≫ (dimPart sX e).ι = V.ι ≫ j := IsOpenImmersion.lift_fac _ _ _
   have : IsOpenImmersion g := by
     have : IsOpenImmersion (g ≫ (dimPart sX e).ι) := by
@@ -144,7 +144,7 @@ def dimPartMap (d : ℕ) : (dimPart sU d).toScheme ⟶ (dimPart sX d).toScheme :
   IsOpenImmersion.lift (dimPart sX d).ι ((dimPart sU d).ι ≫ j) (by
     rintro _ ⟨u, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact mem_dimPart_of_isOpenImmersion sX sU hj d u.property)
+    exact mem_dimPart_of_isOpenImmersion sX sU hj d u.2)
 
 /-- The map `U_d ⟶ X_d` followed by the inclusion `X_d ⟶ X` is the inclusion `U_d ⟶ U` followed
 by `j`. -/
@@ -163,7 +163,7 @@ instance (d : ℕ) : IsOpenImmersion (dimPartMap sX sU hj d) := by
 /-- The map `U_d ⟶ X_d` commutes with the structure morphisms of `U_d` and `X_d` to the base. -/
 theorem dimPartMap_comp_partBase (d : ℕ) :
     dimPartMap sX sU hj d ≫ partBase sX d = partBase sU d := by
-  change dimPartMap sX sU hj d ≫ (dimPart sX d).ι ≫ sX = (dimPart sU d).ι ≫ sU
+  show dimPartMap sX sU hj d ≫ (dimPart sX d).ι ≫ sX = (dimPart sU d).ι ≫ sU
   rw [dimPartMap_ι_assoc, hj]
 
 /-- The restriction `j_{d,d} : U_{d,d} ⟶ X_d` of `j` to the piece of `U_d` over `X_d` is the
@@ -179,8 +179,8 @@ include hj in
 theorem isEmpty_dimPartPiece_of_ne {d e : ℕ} (he : e ≠ d) :
     IsEmpty (dimPartPiece sU sX j d e).toScheme := by
   refine ⟨fun w ↦ ?_⟩
-  have hmem : j ((dimPart sU d).ι w.val) ∈ dimPart sX e ⊓ dimPart sX d :=
-    ⟨w.property, mem_dimPart_of_isOpenImmersion sX sU hj d w.val.property⟩
+  have hmem : j ((dimPart sU d).ι w.1) ∈ dimPart sX e ⊓ dimPart sX d :=
+    ⟨w.2, mem_dimPart_of_isOpenImmersion sX sU hj d w.1.2⟩
   rw [((isClopenDecomposition_dimPart sX).disjoint e d he).eq_bot] at hmem
   exact hmem
 

@@ -184,7 +184,7 @@ private theorem map_factors_through_stage_of_affine
     calc
       (Sheaf.sectionEquiv J) (g' ≫ colimit.ι F i) = (colimit.ι F i).hom.app (op U) x := by
         rw [Sheaf.sectionEquiv_comp]
-        change (colimit.ι F i).hom.app (op U)
+        show (colimit.ι F i).hom.app (op U)
           ((Sheaf.sectionEquiv J) ((Sheaf.sectionEquiv J).symm x)) = _
         exact congrArg ((colimit.ι F i).hom.app (op U))
           ((Sheaf.sectionEquiv J).apply_symm_apply x)
@@ -194,7 +194,7 @@ private theorem map_factors_through_stage_of_affine
       _ = (Sheaf.sectionEquiv J) α := rfl
   refine ⟨i, g', ?_⟩
   rw [← Category.assoc, hgi]
-  change (g ≫ e.inv) ≫ e.hom = g
+  show (g ≫ e.inv) ≫ e.hom = g
   rw [Category.assoc, e.inv_hom_id, Category.comp_id]
 
 private theorem pair_maps_factor_through_common_stage_for_two_affines
@@ -262,8 +262,7 @@ private theorem pair_maps_factor_through_common_stage_for_two_affines
 affine objects `U` and `V` of the site and with the transition morphisms of the diagram
 thickenings, factor through one common stage: an affine object of the site is quasi-compact, so
 each point factors through some stage, and directedness takes the two stages to a common one. -/
-alias pair_maps_factor_through_common_stage_for_two_affines' :=
-  pair_maps_factor_through_common_stage_for_two_affines
+alias pair_maps_factor_through_common_stage_for_two_affines' := pair_maps_factor_through_common_stage_for_two_affines
 
 /-- A map into `T` composed with the diagonal is a pair map exactly when it equals both
 components. -/
@@ -389,7 +388,7 @@ private theorem affine_test_pair_has_closed_equalizer
       (Limits.prod.lift f g) := by
     simpa [hαX, hβX] using postcompose_diagonal_mono _ _ _ _ hp m
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj T) := by
-    change IsAffine ((BigAffineFppf.toScheme B S hS).obj (D.obj i))
+    show IsAffine ((BigAffineFppf.toScheme B S hS).obj (D.obj i))
     infer_instance
   have hd : IsClosedImmersion (q.map d) := by
     let τ := terminal.from T
@@ -440,7 +439,7 @@ private theorem open_family_mem_topology
   have hpre : E.presieve₀ = E'.presieve₀ :=
     PreZeroHypercover.presieve₀_eq_of_combinatoriallyEquivalent heq
   have hmem : E.sieve₀ ∈ B.topology U.left := by
-    change Sieve.generate E.presieve₀ ∈ _
+    show Sieve.generate E.presieve₀ ∈ _
     rw [hpre]
     exact Precoverage.generate_mem_toGrothendieck (show E'.presieve₀ ∈ B.precoverage _
       from ⟨E', rfl, hE'⟩)
@@ -470,7 +469,7 @@ private theorem sheafifiedYoneda_hom_ext_open_family
         obtain ⟨i, z, hz⟩ := hs x
         exact ⟨⟨i⟩, z, hz⟩)) (fun i => by
       ext z
-      change Y.obj.map (f i.down).op (Sheaf.sectionEquiv J a) =
+      show Y.obj.map (f i.down).op (Sheaf.sectionEquiv J a) =
         Y.obj.map (f i.down).op (Sheaf.sectionEquiv J b)
       rw [← Sheaf.sectionEquiv_map_comp, ← Sheaf.sectionEquiv_map_comp, h i.down])
   exact ConcreteCategory.congr_hom hxy PUnit.unit
@@ -509,31 +508,31 @@ private noncomputable def affineOpenDiagram (B : BigFppfSite.{u}) (S : Scheme.{u
     (hS : B.Contains S) (U : BigFppfOver B S hS) :
     ((BigFppfOver.toScheme B S hS).obj U).affineOpens ⥤
       BigFppfOver B S hS where
-  obj i := openOver B S hS U i.val
+  obj i := openOver B S hS U i.1
   map {i j} t := Over.homMk (ObjectProperty.homMk
     (((BigFppfOver.toScheme B S hS).obj U).homOfLE (leOfHom t)))
     (by ext : 1; simp [openOver, Scheme.homOfLE])
   map_id i := by
     apply (BigFppfOver.toScheme B S hS).map_injective
-    change ((BigFppfOver.toScheme B S hS).obj U).homOfLE (le_refl i.val) = 𝟙 _
-    apply (cancel_mono i.val.ι).1
+    change ((BigFppfOver.toScheme B S hS).obj U).homOfLE (le_refl i.1) = 𝟙 _
+    apply (cancel_mono i.1.ι).1
     simp [Scheme.homOfLE]
   map_comp {i j k} f g := by
     apply (BigFppfOver.toScheme B S hS).map_injective
     change ((BigFppfOver.toScheme B S hS).obj U).homOfLE (leOfHom (f ≫ g)) =
       ((BigFppfOver.toScheme B S hS).obj U).homOfLE (leOfHom f) ≫
       ((BigFppfOver.toScheme B S hS).obj U).homOfLE (leOfHom g)
-    apply (cancel_mono k.val.ι).1
+    apply (cancel_mono k.1.ι).1
     simp [Scheme.homOfLE]
 
 private theorem affineOpenDiagram_map_ι
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (U : BigFppfOver B S hS)
     {i j : ((BigFppfOver.toScheme B S hS).obj U).affineOpens} (t : i ⟶ j) :
-    (affineOpenDiagram B S hS U).map t ≫ openOverι B S hS U j.val =
-      openOverι B S hS U i.val := by
+    (affineOpenDiagram B S hS U).map t ≫ openOverι B S hS U j.1 =
+      openOverι B S hS U i.1 := by
   apply (BigFppfOver.toScheme B S hS).map_injective
-  change ((BigFppfOver.toScheme B S hS).obj U).homOfLE (leOfHom t) ≫ j.val.ι = i.val.ι
+  show ((BigFppfOver.toScheme B S hS).obj U).homOfLE (leOfHom t) ≫ j.1.ι = i.1.ι
   simp [Scheme.homOfLE]
 
 private theorem exists_closed_gluing
@@ -550,11 +549,11 @@ private theorem exists_closed_gluing
     (hp : ∀ i, IsPullback (a i)
       ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map (p i)) y
       ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
-        (openOverι B S hS U i.val))) :
+        (openOverι B S hS U i.1))) :
     ∃ (W : BigFppfOver B S hS) (f : W ⟶ U),
       IsClosedImmersion ((BigFppfOver.toScheme B S hS).map f) ∧
       ∃ c : ∀ i, V i ⟶ W,
-        (∀ i, c i ≫ f = p i ≫ openOverι B S hS U i.val) ∧
+        (∀ i, c i ≫ f = p i ≫ openOverι B S hS U i.1) ∧
         (∀ i, IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (c i))) ∧
         (∀ x : (BigFppfOver.toScheme B S hS).obj W,
           ∃ i z, ((BigFppfOver.toScheme B S hS).map (c i)) z = x) := by
@@ -563,7 +562,7 @@ private theorem exists_closed_gluing
   let F := Sheaf.sheafifiedYoneda J
   let q := BigFppfOver.toScheme B S hS
   let A := affineOpenDiagram B S hS U
-  let ui := fun i : (q.obj U).affineOpens => openOverι B S hS U i.val
+  let ui := fun i : (q.obj U).affineOpens => openOverι B S hS U i.1
   let : J.Subcanonical := bigFppfOver_subcanonical B S hS
   let : F.Full := Sheaf.sheafifiedYoneda_full J
   let : F.Faithful := Sheaf.sheafifiedYoneda_faithful J
@@ -606,7 +605,7 @@ private theorem exists_closed_gluing
     natTrans := {
       app i := q.map (p i)
       naturality := fun i j t => by
-        change q.map (r t) ≫ q.map (p j) = q.map (p i) ≫ q.map (A.map t)
+        show q.map (r t) ≫ q.map (p j) = q.map (p i) ≫ q.map (A.map t)
         simp only [← q.map_comp]
         exact congrArg q.map (hrp t) }
     equifibered := fun i j t => (hpb t).map q }
@@ -625,13 +624,13 @@ private theorem exists_closed_gluing
   let c (i : (q.obj U).affineOpens) : V i ⟶ W :=
     Over.homMk (ObjectProperty.homMk (colimit.ι d.functor i)) (by
       apply B.inclusion.map_injective
-      change colimit.ι d.functor i ≫ (d.toBase ≫ B.inclusion.map U.hom) =
+      show colimit.ι d.functor i ≫ (d.toBase ≫ B.inclusion.map U.hom) =
         B.inclusion.map (V i).hom
       refine (Category.assoc _ _ _).symm.trans
         ((congrArg (fun t => t ≫ B.inclusion.map U.hom) (d.ι_toBase i)).trans
           ((Category.assoc _ _ _).trans ?_))
-      change q.map (p i) ≫ q.map (ui i) ≫ B.inclusion.map U.hom = _
-      change B.inclusion.map (p i).left ≫ B.inclusion.map (ui i).left ≫
+      show q.map (p i) ≫ q.map (ui i) ≫ B.inclusion.map U.hom = _
+      show B.inclusion.map (p i).left ≫ B.inclusion.map (ui i).left ≫
         B.inclusion.map U.hom = _
       rw [← B.inclusion.map_comp (ui i).left U.hom, (ui i).w,
         ← B.inclusion.map_comp]
@@ -673,7 +672,7 @@ public theorem diagonal_isClosedImmersion
   apply MorphismProperty.relative.of_exists
   intro U b
   let A := affineOpenDiagram B S hS U
-  let ui := fun i : (q.obj U).affineOpens => openOverι B S hS U i.val
+  let ui := fun i : (q.obj U).affineOpens => openOverι B S hS U i.1
   let f := b ≫ Limits.prod.fst
   let g := b ≫ Limits.prod.snd
   have hlocal (i : (q.obj U).affineOpens) := by
@@ -701,7 +700,7 @@ public theorem diagonal_isClosedImmersion
   have heq : F.map j ≫ f = F.map j ≫ g := by
     apply sheafifiedYoneda_hom_ext_open_family B S hS c hco hcs
     intro i
-    change F.map (c i) ≫ (F.map j ≫ f) = F.map (c i) ≫ (F.map j ≫ g)
+    show F.map (c i) ≫ (F.map j ≫ f) = F.map (c i) ≫ (F.map j ≫ g)
     have hcmap : F.map (c i) ≫ F.map j = F.map (p i) ≫ F.map (ui i) := by
       rw [← F.map_comp, hcf, F.map_comp]
     conv_lhs => rw [← Category.assoc, hcmap]
@@ -711,10 +710,10 @@ public theorem diagonal_isClosedImmersion
   let m : F.obj W ⟶ E := pullback.lift (F.map j ≫ f) (F.map j) (by
     apply Limits.prod.hom_ext
     · rw [prod.comp_diag, prod.lift_fst]
-      change F.map j ≫ (b ≫ Limits.prod.fst) = (F.map j ≫ b) ≫ Limits.prod.fst
+      show F.map j ≫ (b ≫ Limits.prod.fst) = (F.map j ≫ b) ≫ Limits.prod.fst
       exact (Category.assoc _ _ _).symm
     · rw [prod.comp_diag, prod.lift_snd]
-      change F.map j ≫ f = (F.map j ≫ b) ≫ Limits.prod.snd
+      show F.map j ≫ f = (F.map j ≫ b) ≫ Limits.prod.snd
       rw [heq]
       exact (Category.assoc _ _ _).symm)
   have hm : m ≫ y = F.map j := pullback.lift_snd _ _ _
@@ -739,7 +738,7 @@ public theorem diagonal_isClosedImmersion
         (q.map t) (q.map (ui i)) := (IsPullback.of_hasPullback t (ui i)).map q
     have ho (i) : IsOpenImmersion (q.map (t₁ i)) := by
       apply MorphismProperty.IsStableUnderBaseChange.of_isPullback (hQ i).flip
-      exact inferInstanceAs (IsOpenImmersion i.val.ι)
+      exact inferInstanceAs (IsOpenImmersion i.1.ι)
     have hs (x : q.obj T) : ∃ i z, q.map (t₁ i) z = x := by
       obtain ⟨i, z, h⟩ := (q.obj U).directedAffineCover.exists_eq (q.map t x)
       obtain ⟨w, hw, _⟩ := Scheme.exists_preimage_of_isPullback (hQ i) x z h.symm
@@ -763,10 +762,10 @@ public theorem diagonal_isClosedImmersion
   refine ⟨W, F.map j ≫ f, j, ?_, hj⟩
   apply IsPullback.of_iso (IsPullback.of_hasPullback (diag X) b)
     (asIso m).symm (Iso.refl _) (Iso.refl _) (Iso.refl _)
-  · change pullback.fst (diag X) b ≫ 𝟙 X = inv m ≫ (F.map j ≫ f)
+  · show pullback.fst (diag X) b ≫ 𝟙 X = inv m ≫ (F.map j ≫ f)
     have hm₁ : m ≫ pullback.fst (diag X) b = F.map j ≫ f := pullback.lift_fst _ _ _
     rw [Category.comp_id, ← hm₁, IsIso.inv_hom_id_assoc]
-  · change y ≫ 𝟙 _ = inv m ≫ F.map j
+  · show y ≫ 𝟙 _ = inv m ≫ F.map j
     rw [Category.comp_id, ← hm, IsIso.inv_hom_id_assoc]
   · exact (Category.comp_id _).trans (Category.id_comp _).symm
   · exact (Category.comp_id _).trans (Category.id_comp _).symm

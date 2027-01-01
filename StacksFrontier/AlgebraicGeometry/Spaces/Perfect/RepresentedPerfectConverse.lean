@@ -45,29 +45,14 @@ converse for `E` with quasi-coherent cohomology.
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.etaleModulePullback_chartToSpace_additive
-attribute [local instance] AlgebraicGeometry.Space.etaleModulePullback_chartToSpace_additive'
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_chartToSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_chartToSpace'
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_chartToSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_chartToSpace'
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 
 universe u d
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -137,19 +122,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 
 /-- The comparison of Stacks 04M0 at a chart carries the structure sheaf of the slice to the
 structure sheaf of the chart. -/
-def chartModuleSliceReindexUnitRingStructureIso (V : SmallEtale B S hS X.obj) :
+def chartModuleSliceReindexUnitRingStructureIso (V : SmallEtale B S hS X.1) :
     (chartModuleSliceReindex B S hS X V).obj
         (SheafOfModules.unit ((structureRingSheaf B S hS X).over V)) ≅
-      SheafOfModules.unit (ringStructureSheaf B S hS (chartSpace B S hS X V).obj) :=
+      SheafOfModules.unit (ringStructureSheaf B S hS (chartSpace B S hS X V).1) :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
     (PresheafOfModules.isoMk (fun _ => Iso.refl _) (by intro A A' a; ext; rfl))
 
 /-- The `𝒪_X`-modules on a slice of the small étale site form an abelian category. -/
 local instance (priority := high) modules_over_abelian''
-    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
+    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     Abelian (SheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).over U)) :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over U)) :=
   SheafOfModules.instAbelian _
 
 /-- A strictly perfect model on the slice at a chart is a strictly perfect model on the chart:
@@ -157,33 +141,30 @@ if `P ≅ E|_V` in the derived category of the slice of the small étale site of
 for a strictly perfect complex `P`, then the comparison of Stacks 04M0 carries `P` to a strictly
 perfect complex on the small étale site of `h_V` isomorphic to the étale restriction `E|_V`. -/
 theorem exists_chart_strictlyPerfect_model_of_slice
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
     (P : CochainComplex (SheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).over V)) ℤ)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over V)) ℤ)
     (hP : IsStrictlyPerfect
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).over V) P)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over V) P)
     (α : DerivedCategory.Q.obj P ≅
       (SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
           V).mapDerivedCategory.obj E) :
-    ∃ K : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS X V).obj
-        (chartSpace B S hS X V).property) ℤ,
-      IsStrictlyPerfect (ringStructureSheaf B S hS (chartSpace B S hS X V).obj) K ∧
+    ∃ K : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS X V).1
+        (chartSpace B S hS X V).2) ℤ,
+      IsStrictlyPerfect (ringStructureSheaf B S hS (chartSpace B S hS X V).1) K ∧
         Nonempty (DerivedCategory.Q.obj K ≅
           (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
             (isEtale_chartToSpace B S hS X V)).mapDerivedCategory.obj E) := by
   let F : SheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).over V) ⥤
-      Modules.{u, u} B S hS (chartSpace B S hS X V).obj (chartSpace B S hS X V).property :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over V) ⥤
+      Modules.{u, u} B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2 :=
     chartModuleSliceReindex B S hS X V
   have : F.Additive := ⟨fun {_ _} _ _ => rfl⟩
   have : F.IsEquivalence := isEquivalence_chartModuleSliceReindex B S hS X V
   let oV := SheafOfModules.overFunctor.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) V
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) V
   have := etaleModulePullback_additive.{u, u} B S hS (chartToSpace B S hS X V)
     (isEtale_chartToSpace B S hS X V)
   have := preservesFiniteLimits_etaleModulePullback B S hS (chartToSpace B S hS X V)
@@ -205,27 +186,27 @@ perfect object of `D(𝒪_X)`, let `U` be an étale chart of `X` and let `x` be 
 Then there are a chart `V ⟶ U` through whose image `x` passes and a strictly perfect complex on
 the small étale site of `h_V` isomorphic to `E|_V`. -/
 theorem exists_chart_strictlyPerfect_model
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E) (U : SmallEtale B S hS X.obj)
-    (x : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))) :
-    ∃ (V : SmallEtale B S hS X.obj) (f : V ⟶ U)
-      (y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))),
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))
-          (yoneda.map ((SmallEtale.toOver B S hS X.obj).map f)) y = x ∧
-        ∃ K : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS X V).obj
-            (chartSpace B S hS X V).property) ℤ,
-          IsStrictlyPerfect (ringStructureSheaf B S hS (chartSpace B S hS X V).obj) K ∧
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) (U : SmallEtale B S hS X.1)
+    (x : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))) :
+    ∃ (V : SmallEtale B S hS X.1) (f : V ⟶ U)
+      (y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))),
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))
+          (yoneda.map ((SmallEtale.toOver B S hS X.1).map f)) y = x ∧
+        ∃ K : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS X V).1
+            (chartSpace B S hS X V).2) ℤ,
+          IsStrictlyPerfect (ringStructureSheaf B S hS (chartSpace B S hS X V).1) K ∧
             Nonempty (DerivedCategory.Q.obj K ≅
               (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
                 (isEtale_chartToSpace B S hS X V)).mapDerivedCategory.obj E) := by
   obtain ⟨Ec, hEc, ⟨eE⟩⟩ := hE
   obtain ⟨Sv, hSv, hmod⟩ := hEc U
-  obtain ⟨V, f, hf, y, hy⟩ := SmallEtale.exists_mem_arrows_pointsMap_eq B S hS X.obj hSv x
+  obtain ⟨V, f, hf, y, hy⟩ := SmallEtale.exists_mem_arrows_pointsMap_eq B S hS X.1 hSv x
   obtain ⟨Z, h, s, hs, rfl⟩ := hf
   obtain ⟨P, hP, q, hq⟩ := hmod s hs
   have := hq
   let oZ := SheafOfModules.overFunctor.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) Z
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) Z
   obtain ⟨P₁, hP₁, ⟨α₁⟩⟩ := RingedSite.exists_strictlyPerfect_model_of_hom _ E h P hP
     (asIso (DerivedCategory.Q.map q) ≪≫ (oZ.mapDerivedCategoryFactors.app Ec).symm ≪≫
       oZ.mapDerivedCategory.mapIso eE)
@@ -256,7 +237,7 @@ attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_et
 /-- Étale restriction along two equal morphisms agrees, on derived categories. -/
 theorem nonempty_etaleModulePullback_mapDerivedCategory_congr {X Y : AlgebraicSpaces B S hS}
     {f f' : X ⟶ Y} (hf : IsEtale B S hS f.hom) (hf' : IsEtale B S hS f'.hom) (h : f = f')
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :
     Nonempty ((etaleModulePullback.{u, u} B S hS f hf).mapDerivedCategory.obj E ≅
       (etaleModulePullback.{u, u} B S hS f' hf').mapDerivedCategory.obj E) := by
   subst h; exact ⟨Iso.refl _⟩
@@ -278,17 +259,16 @@ theorem exists_etale_isPerfect_derivedPullback
   let X : AlgebraicSpaces B S hS := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩
   obtain ⟨V, f, y, hy, K, hK, ⟨eK⟩⟩ := exists_chart_strictlyPerfect_model B S hS X _ h
     (selfChart B S hS U) ((pointsEquivScheme B S hS U).symm x)
-  let V' := (SmallEtale.toOver B S hS X.obj).obj V
-  let g : V' ⟶ U := (SmallEtale.toOver B S hS X.obj).map f
-  have hVg : V.obj.hom = yoneda.map g :=
-    (CostructuredArrow.w
-        ((SmallEtale.inclusion B S hS X.obj).map f)).symm.trans (Category.comp_id _)
+  let V' := (SmallEtale.toOver B S hS X.1).obj V
+  let g : V' ⟶ U := (SmallEtale.toOver B S hS X.1).map f
+  have hVg : V.1.hom = yoneda.map g :=
+    (CostructuredArrow.w ((SmallEtale.inclusion B S hS X.1).map f)).symm.trans (Category.comp_id _)
   have hch : chartToSpace B S hS X V = representedSpaceMap B S hS g :=
     ObjectProperty.hom_ext _ hVg
   have hφ : IsEtale B S hS (representedSpaceMap B S hS g).hom :=
     hch ▸ isEtale_chartToSpace B S hS X V
   have hg : Etale ((BigFppfOver.toScheme B S hS).map g) :=
-    (presheaf_yoneda_map_etale_iff B S hS g).1 (hVg ▸ V.property)
+    (presheaf_yoneda_map_etale_iff B S hS g).1 (hVg ▸ V.2)
   have : Flat ((BigFppfOver.toScheme B S hS).map g) := inferInstance
   obtain ⟨eC⟩ := nonempty_etaleModulePullback_mapDerivedCategory_congr B S hS
     (isEtale_chartToSpace B S hS X V) hφ hch ((representedDerivedAssociatedModule B S hS U).obj E₀)

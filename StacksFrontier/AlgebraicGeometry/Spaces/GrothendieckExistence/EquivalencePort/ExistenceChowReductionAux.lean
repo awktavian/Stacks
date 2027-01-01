@@ -39,16 +39,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The open complement of a closed subspace, built from its points, is the open complement
 subfunctor. -/
 theorem C1573.openComplementOfClosedSubspace_val (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) :
-    (openComplementOfClosedSubspace B S hS X Z).val = openComplement B S hS Z.val := by
-  have h := (openSubspacesOrderIso B S hS X.obj X.property).injective (a₁ :=
-      openComplementOfClosedSubspace
-    B S hS X Z) (a₂ := ⟨openComplement B S hS Z.val,
-      isOpenSubspace_openComplement B S hS X.property Z.val Z.property⟩) (by
+    (Z : ClosedSubspaces B S hS X.1) :
+    (openComplementOfClosedSubspace B S hS X Z).1 = openComplement B S hS Z.1 := by
+  have h := (openSubspacesOrderIso B S hS X.1 X.2).injective (a₁ := openComplementOfClosedSubspace
+    B S hS X Z) (a₂ := ⟨openComplement B S hS Z.1,
+      isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2⟩) (by
     refine TopologicalSpace.Opens.ext ?_
-    change subspacePointSet B S hS X.obj (openComplementOfClosedSubspace B S hS X Z).val =
-      Set.range (pointsMap B S hS (openComplement B S hS Z.val).toFunctor
-        (openComplement B S hS Z.val).ι)
+    show subspacePointSet B S hS X.1 (openComplementOfClosedSubspace B S hS X Z).1 =
+      Set.range (pointsMap B S hS (openComplement B S hS Z.1).toFunctor
+        (openComplement B S hS Z.1).ι)
     rw [subspacePointSet_openComplement, range_pointsMap_ι_openComplement])
   exact congrArg Subtype.val h
 
@@ -62,18 +61,18 @@ theorem C1573.isIso_fromPreimage_iso_comp {X' X'' X : (BigFppfOver B S hS)ᵒᵖ
   let k : (V.preimage (φ ≫ g)).toFunctor ⟶ (V.preimage g).toFunctor :=
     Subfunctor.lift ((V.preimage (φ ≫ g)).ι ≫ φ) (by
       rintro U _ ⟨x, rfl⟩
-      exact x.property)
+      exact x.2)
   let k' : (V.preimage g).toFunctor ⟶ (V.preimage (φ ≫ g)).toFunctor :=
     Subfunctor.lift ((V.preimage g).ι ≫ inv φ) (by
       rintro U _ ⟨x, rfl⟩
-      change (inv φ ≫ φ ≫ g).app U x.val ∈ V.obj U
+      show (inv φ ≫ φ ≫ g).app U x.1 ∈ V.obj U
       rw [IsIso.inv_hom_id_assoc]
-      exact x.property)
+      exact x.2)
   have hk : IsIso k := by
     refine ⟨⟨k', ?_, ?_⟩⟩ <;> ext U x <;> refine Subtype.ext ?_
-    · change (φ ≫ inv φ).app U x.val = x.val
+    · show (φ ≫ inv φ).app U x.1 = x.1
       simp
-    · change (inv φ ≫ φ).app U x.val = x.val
+    · show (inv φ ≫ φ).app U x.1 = x.1
       simp
   have hfac : V.fromPreimage (φ ≫ g) = k ≫ V.fromPreimage g := by
     ext U x
@@ -99,9 +98,9 @@ variable (B S hS)
 /-- The kernel of the structure map of the inclusion of a closed subspace is its defining ideal
 sheaf. -/
 theorem C1573.kerIdeal_structureSharp_ι (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) :
-    SheafOfModules.kerIdeal (structureSharp B S hS (ObjectProperty.homMk Z.val.ι :
-        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)) =
+    (Z : ClosedSubspaces B S hS X.1) :
+    SheafOfModules.kerIdeal (structureSharp B S hS (ObjectProperty.homMk Z.1.ι :
+        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)) =
       definingIdealSheaf B S hS X Z := by
   rw [(closedImmersion_quasicoherentIdeal_correspondence B S hS X).2.1 Z,
     ker_pushforwardStructureProjection]
@@ -111,34 +110,34 @@ theorem C1573.kerIdeal_structureSharp_ι (X : AlgebraicSpaces B S hS)
 /-- The points of a closed subspace are the complement of the unit locus of its defining ideal
 sheaf. -/
 theorem C1573.range_pointsMap_ι_eq_compl_idealUnitLocus (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) :
-    Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) =
+    (Z : ClosedSubspaces B S hS X.1) :
+    Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) =
       (idealUnitLocus B S hS X (definingIdealSheaf B S hS X Z))ᶜ := by
   rw [← range_pointsMap_ι_openComplement_eq_idealUnitLocus, range_pointsMap_ι_openComplement,
     compl_compl]
 
 /-- **The closed subspace cut out by a power of the ideal of `Z` has no more points than `Z`.** -/
 theorem C1573.range_pointsMap_ι_subset_of_definingIdealSheaf_eq_idealPowerMultiple
-    (X : AlgebraicSpaces B S hS) (Z Z' : ClosedSubspaces B S hS X.obj) (e : ℕ)
-    (h : definingIdealSheaf B S hS X Z' = idealPowerMultiple B S hS X.obj X.property
+    (X : AlgebraicSpaces B S hS) (Z Z' : ClosedSubspaces B S hS X.1) (e : ℕ)
+    (h : definingIdealSheaf B S hS X Z' = idealPowerMultiple B S hS X.1 X.2
       (definingIdealSheaf B S hS X Z) e (SheafOfModules.unit _)) :
-    Set.range (pointsMap B S hS Z'.val.toFunctor Z'.val.ι) ⊆
-      Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) := by
+    Set.range (pointsMap B S hS Z'.1.toFunctor Z'.1.ι) ⊆
+      Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) := by
   simp only [range_pointsMap_ι_eq_compl_idealUnitLocus]
   refine Set.compl_subset_compl.2 ?_
   rintro x ⟨V, hV, hx⟩
   refine ⟨V, ?_, hx⟩
   rw [h]
   have hV' : chartIdeal B S hS X (definingIdealSheaf B S hS X Z) V = ⊤ := hV
-  have h1 : (1 : chartRing B S hS X.obj X.property V) ∈
+  have h1 : (1 : chartRing B S hS X.1 X.2 V) ∈
       chartIdeal B S hS X (definingIdealSheaf B S hS X Z) V ^ e := by
     rw [hV', Ideal.top_pow]
     exact Submodule.mem_top
-  have h2 := le_idealPowerMultiple_obj B S hS X.obj X.property (definingIdealSheaf B S hS X Z) e
+  have h2 := le_idealPowerMultiple_obj B S hS X.1 X.2 (definingIdealSheaf B S hS X Z) e
     (SheafOfModules.unit _) V (Submodule.smul_mem_smul h1
-      (Submodule.mem_top (x := (1 : chartRing B S hS X.obj X.property V))))
+      (Submodule.mem_top (x := (1 : chartRing B S hS X.1 X.2 V))))
   refine (Ideal.eq_top_iff_one _).2 ?_
-  exact (one_mul (1 : chartRing B S hS X.obj X.property V)) ▸ h2
+  exact (one_mul (1 : chartRing B S hS X.1 X.2 V)) ▸ h2
 
 end AlgebraicGeometry.Space
 

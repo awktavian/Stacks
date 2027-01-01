@@ -92,17 +92,17 @@ def isColimit_of_mono_of_locally_mem {F : Sheaf J (Type w)} {G : ℕ ⥤ Sheaf J
   have hF : Presieve.IsSheaf J F.obj := (isSheaf_iff_isSheaf_of_type J _).1 F.property
   -- the map out of the union
   let φ (s : Cocone G) : U.toFunctor ⟶ s.pt.obj :=
-    { app := fun V => TypeCat.ofHom fun t => (s.ι.app ((hU V t.val).1 t.property).choose).hom.app V
-          ((hU V t.val).1 t.property).choose_spec.choose
+    { app := fun V => TypeCat.ofHom fun t => (s.ι.app ((hU V t.1).1 t.2).choose).hom.app V
+          ((hU V t.1).1 t.2).choose_spec.choose
       naturality := by
         intro V V' g
         ext t
-        obtain ⟨n, x, hx⟩ := (hU V t.val).1 t.property
+        obtain ⟨n, x, hx⟩ := (hU V t.1).1 t.2
         change (s.ι.app _).hom.app V' _ = s.pt.obj.map g ((s.ι.app _).hom.app V _)
         rw [← NatTrans.naturality_apply]
         refine hwd s V' _ _ ?_
-        rw [NatTrans.naturality_apply, ((hU V t.val).1 t.property).choose_spec.choose_spec,
-          ((hU V' _).1 (U.toFunctor.map g t).property).choose_spec.choose_spec]
+        rw [NatTrans.naturality_apply, ((hU V t.1).1 t.2).choose_spec.choose_spec,
+          ((hU V' _).1 (U.toFunctor.map g t).2).choose_spec.choose_spec]
         rfl }
   have hφ : ∀ (s : Cocone G) (n : ℕ) (V : Cᵒᵖ) (x : (G.obj n).obj.obj V)
       (hx : (ι.app n).hom.app V x ∈ U.obj V),
@@ -177,7 +177,7 @@ theorem PresentedEtaleChart.exists_mem_range_powStage {c : PresentedEtaleChart B
         stageIncl c.system J := hg₀
   obtain ⟨⟨I, -, hI⟩, -⟩ := c.isAdic
   obtain ⟨n, hn⟩ := (isAdic_iff.mp (isAdic_topologicalNilradical hI)).2 _
-    (J.property.1.mem_nhds J.val.zero_mem)
+    (J.2.1.mem_nhds J.1.zero_mem)
   refine ⟨n, (mem_range_stageIncl_iff c.weaklyAdmissible c.system J _ hg).2 ?_⟩
   have hJ := (mem_range_stageIncl_iff c.weaklyAdmissible c.system J J hg).1
     (mem_range_stageIncl_of_eq c.system J g hg)
@@ -197,7 +197,7 @@ theorem exists_mem_reductionNeighbourhood_locally (hW : IsLocallyNoetherian B S 
       downward_closed := by
         rintro V' V'' g' ⟨k, hk⟩ g''
         refine ⟨k, ?_⟩
-        rw [Category.assoc, op_comp, Functor.map_comp_apply]
+        rw [Category.assoc, op_comp, FunctorToTypes.map_comp_apply]
         exact (reductionNeighbourhood i k).map g''.op hk }) fun V g hV hg => ?_, ?_⟩
   · have := hV
     obtain ⟨j, y, hy⟩ := h g hg

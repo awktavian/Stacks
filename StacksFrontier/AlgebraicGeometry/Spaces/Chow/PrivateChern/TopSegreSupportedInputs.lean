@@ -90,8 +90,7 @@ theorem rationallyEquivalentOn_firstChernCapCycleMap (T : Set (points D.site D.b
       (firstChernCapCycleMap D sX hX k (canonicalFirstChernRule D sX hX N hN k) α) 0 :=
   rationallyEquivalentOn_firstChernCapCycleMap_of_summand.{u + 1} D sX hX k _
     (fun V hV d hd => rationallyEquivalentOn_of_withinCanonical D
-      (
-isRationallyEquivalentToZeroWithinCanonical_firstChernCapCycleMap_integralClosedSubspacePushforward
+      (isRationallyEquivalentToZeroWithinCanonical_firstChernCapCycleMap_integralClosedSubspacePushforward
         D sX hX k N hN V d hV (hd.isPrincipalDivisorCycleOfGood D
           (isGood_integralClosedSubspace D sX hX V) V.isIntegralSpace))) T α hα
 
@@ -173,7 +172,7 @@ products at the canonical choices. -/
 theorem rationallyEquivalentOn_flatPullbackMap_firstChernCapCycleMap (k : ℤ)
     (T : Set (points D.site D.base D.base_mem Y)) (α : CycleGroup D sY (k + 1))
     (hαT : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      α.val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T) :
+      α.1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem Y Z.subspace ⊆ T) :
     RationallyEquivalentOn.{u + 1} D sX hX (k + (r : ℤ))
       (pointsMap D.site D.base D.base_mem X f ⁻¹' T)
       (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + (r : ℤ)) rfl
@@ -190,9 +189,9 @@ theorem rationallyEquivalentOn_flatPullbackMap_firstChernCapCycleMap (k : ℤ)
           α)) := by
   classical
   rw [rationallyEquivalentOn_iff_zero]
-  let J := {W : IntegralClosedSubspace D.site D.base D.base_mem Y // α.val W ≠ 0}
+  let J := {W : IntegralClosedSubspace D.site D.base D.base_mem Y // α.1 W ≠ 0}
   let F : J → CycleGroup D sX (k + (r : ℤ)) := fun j =>
-    α.val j.val • flatChernDefect D sX hX sY hY f hbase r hflat hr k
+    α.1 j.1 • flatChernDefect D sX hX sY hY f hbase r hflat hr k
       (canonicalFirstChernRule D sY hY L hL k)
       (canonicalFirstChernRule D sX hX
         ((modulePullback D.site D.base D.base_mem
@@ -200,35 +199,35 @@ theorem rationallyEquivalentOn_flatPullbackMap_firstChernCapCycleMap (k : ℤ)
             ⟨Y, hY.1⟩)).obj L)
         (modulePullbackInvertible
           (ObjectProperty.homMk f : (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) ⟶
-            ⟨Y, hY.1⟩) L hL) (k + (r : ℤ))) j.val (α.property.2 j.val j.property)
+            ⟨Y, hY.1⟩) L hL) (k + (r : ℤ))) j.1 (α.2.2 j.1 j.2)
   refine RationallyEquivalentOn.mono ?_ (rationallyEquivalentOn_of_withinCanonical D
     (isRationallyEquivalentToZeroWithinCanonical_finsum.{u + 1} D sX hX (k + (r : ℤ))
     (J := J) F
     (fun j => pointsMap D.site D.base D.base_mem X f ⁻¹'
-      subspacePointSet D.site D.base D.base_mem Y j.val.subspace)
+      subspacePointSet D.site D.base D.base_mem Y j.1.subspace)
     ((AlgebraicGeometry.Space.locallyFinite_cycleSupport α).preimage_continuous
       (continuous_pointsMap D.site D.base D.base_mem f))
     (fun j => isRationallyEquivalentToZeroWithinCanonical_zsmul_flatChernDefect D sX hX sY hY f
-      hbase r hflat hr L hL k j.val (α.property.2 j.val j.property) (α.val j.val)) fun Z => ?_))
-  · exact Set.iUnion_subset fun j => Set.preimage_mono (hαT j.val j.property)
-  · change (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + (r : ℤ)) rfl
-          (firstChernCapCycleMap D sY hY k _ α)).val Z -
+      hbase r hflat hr L hL k j.1 (α.2.2 j.1 j.2) (α.1 j.1)) fun Z => ?_))
+  · exact Set.iUnion_subset fun j => Set.preimage_mono (hαT j.1 j.2)
+  · show (flatPullbackMap D sX hX sY hY f hbase r hflat hr k (k + (r : ℤ)) rfl
+          (firstChernCapCycleMap D sY hY k _ α)).1 Z -
         (firstChernCapCycleMap D sX hX (k + (r : ℤ)) _
           (flatPullbackMap D sX hX sY hY f hbase r hflat hr (k + 1) (k + (r : ℤ) + 1) (by ring)
-            α)).val Z = _
+            α)).1 Z = _
     rw [flatPullbackMap_firstChernCapCycleMap_sub_apply]
-    have hj : ∀ j : J, (F j).val Z =
-        α.val j.val * flatChernDefectCoeff D sX hX sY hY f hbase r hflat hr k _ _ j.val Z :=
+    have hj : ∀ j : J, (F j).1 Z =
+        α.1 j.1 * flatChernDefectCoeff D sX hX sY hY f hbase r hflat hr k _ _ j.1 Z :=
       fun j => by
         rw [AddSubgroup.coe_zsmul, Pi.smul_apply, flatChernDefect_apply, smul_eq_mul]
     rw [finsum_congr hj]
     refine Eq.trans ?_ (finsum_subtype_eq_finsum_cond
-      (f := fun W => α.val W * flatChernDefectCoeff D sX hX sY hY f hbase r hflat hr k _ _ W Z)
-      (fun W => α.val W ≠ 0)).symm
+      (f := fun W => α.1 W * flatChernDefectCoeff D sX hX sY hY f hbase r hflat hr k _ _ W Z)
+      (fun W => α.1 W ≠ 0)).symm
     refine finsum_congr fun W => ?_
-    by_cases hW : α.val W = 0
-    · rw [hW, zero_mul, finsum_eq_if, ite_eq_right (not_not.2 rfl)]
-    · rw [finsum_eq_if, ite_eq_left hW]
+    by_cases hW : α.1 W = 0
+    · rw [hW, zero_mul, finsum_eq_if, if_neg (not_not.2 rfl)]
+    · rw [finsum_eq_if, if_pos hW]
 
 end FlatPullback
 

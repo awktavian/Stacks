@@ -48,7 +48,7 @@ variable {B S hS T'}
 /-- `Spec C` of a small `Γ(T')`-algebra `C` is contained in the site. -/
 theorem contains_spec (C : SmallAlg (ringOf B S hS T') B.cutoff) :
     B.Contains (Spec (CommRingCat.of C.obj)) := by
-  change (Spec (CommRingCat.of C.obj)).size < B.cutoff
+  show (Spec (CommRingCat.of C.obj)).size < B.cutoff
   rw [Scheme.size_Spec]
   exact max_lt B.aleph0_lt_cutoff C.property
 
@@ -123,7 +123,7 @@ noncomputable def chartOfPoint {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   app C ℓ := X.map (specOverMap (SmallAlg.homMk ℓ)).op p
   natural f ℓ := by
     change X.map (specOverMap f).op (X.map (specOverMap (SmallAlg.homMk ℓ)).op p) = _
-    rw [← Functor.map_comp_apply, ← op_comp, ← specOverMap_comp]
+    rw [← FunctorToTypes.map_comp_apply, ← op_comp, ← specOverMap_comp]
     rfl
 
 /-- The structure morphism `Spec C → T'` in the site. -/
@@ -142,21 +142,21 @@ variable (T') in
 noncomputable def relPoints {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (π : X ⟶ yoneda.obj T') : SmallAlg (ringOf B S hS T') B.cutoff ⥤ Type u where
   obj C := {ξ : X.obj (op (specOver C)) // π.app _ ξ = specOverToBase C}
-  map f := TypeCat.ofHom fun ξ ↦ ⟨X.map (specOverMap f).op ξ.val, by
-    rw [NatTrans.naturality_apply, ξ.property]
+  map f := TypeCat.ofHom fun ξ ↦ ⟨X.map (specOverMap f).op ξ.1, by
+    rw [NatTrans.naturality_apply, ξ.2]
     exact specOverMap_comp_toBase f⟩
   map_id C := ConcreteCategory.hom_ext _ _ fun ξ ↦ Subtype.ext (by
-    change X.map (specOverMap (𝟙 C)).op ξ.val = ξ.val
-    rw [specOverMap_id, op_id, Functor.map_id_apply])
+    change X.map (specOverMap (𝟙 C)).op ξ.1 = ξ.1
+    rw [specOverMap_id, op_id, FunctorToTypes.map_id_apply])
   map_comp f g := ConcreteCategory.hom_ext _ _ fun ξ ↦ Subtype.ext (by
-    change X.map (specOverMap (f ≫ g)).op ξ.val =
-      X.map (specOverMap g).op (X.map (specOverMap f).op ξ.val)
-    rw [specOverMap_comp, op_comp, Functor.map_comp_apply])
+    change X.map (specOverMap (f ≫ g)).op ξ.1 =
+      X.map (specOverMap g).op (X.map (specOverMap f).op ξ.1)
+    rw [specOverMap_comp, op_comp, FunctorToTypes.map_comp_apply])
 
 /-- The underlying section of `(relPoints T' π).map f ξ` is the restriction of that of `ξ`. -/
 theorem relPoints_map_val {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : X ⟶ yoneda.obj T')
     {C D : SmallAlg (ringOf B S hS T') B.cutoff} (f : C ⟶ D) (ξ : (relPoints T' π).obj C) :
-    ((relPoints T' π).map f ξ).val = X.map (specOverMap f).op ξ.val := rfl
+    ((relPoints T' π).map f ξ).1 = X.map (specOverMap f).op ξ.1 := rfl
 
 /-- A point over `T'` of a presheaf over `T'`, over `Spec P`, is a chart of its points over `T'`
 by `P`. -/
@@ -165,7 +165,7 @@ noncomputable def relChart {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : X �
     Chart (relPoints T' π) P.obj where
   app C ℓ := (relPoints T' π).map (SmallAlg.homMk ℓ) p
   natural f ℓ := by
-    rw [← Functor.map_comp_apply]
+    rw [← FunctorToTypes.map_comp_apply]
     rfl
 
 /-- Morphisms of small `A'`-algebras are equal if their underlying ring maps are. -/
@@ -231,21 +231,21 @@ instance (C : SmallAlg (ringOf B S hS T') B.cutoff) :
 /-- The chart of a point over `T'` whose Yoneda map is formally étale is formally étale. -/
 theorem relChart_isFormallyEtale {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (π : X ⟶ yoneda.obj T') (P : SmallAlg (ringOf B S hS T') B.cutoff)
-    (p : (relPoints T' π).obj P) (hp : Space.FormallyEtale (yonedaEquiv.symm p.val)) :
+    (p : (relPoints T' π).obj P) (hp : Space.FormallyEtale (yonedaEquiv.symm p.1)) :
     (relChart π P p).IsFormallyEtale := by
   intro R Q q hq hsq c z hz
-  have hcompat : (yonedaEquiv.symm p.val).app (op (specOver Q)) (specOverMap (SmallAlg.homMk c)) =
-      X.map (specOverMap q).op z.val := by
+  have hcompat : (yonedaEquiv.symm p.1).app (op (specOver Q)) (specOverMap (SmallAlg.homMk c)) =
+      X.map (specOverMap q).op z.1 := by
     rw [yonedaEquiv_symm_app_apply]
     exact (congrArg Subtype.val hz).symm
   obtain ⟨g, ⟨hg₁, hg₂⟩, huniq⟩ := hp (specOver Q) (specOver R) inferInstance inferInstance
-    (specOverMap q) (isSquareZeroClosedImmersion_specOverMap q hq hsq) _ z.val hcompat
-  have hg₂' : X.map g.op p.val = z.val := hg₂
+    (specOverMap q) (isSquareZeroClosedImmersion_specOverMap q hq hsq) _ z.1 hcompat
+  have hg₂' : X.map g.op p.1 = z.1 := hg₂
   have hg₁' : specOverMap q ≫ g = specOverMap (SmallAlg.homMk c) := hg₁
-  have hp2 : π.app _ p.val = specOverToBase P := p.property
-  have hz2 : π.app _ z.val = specOverToBase R := z.property
+  have hp2 : π.app _ p.1 = specOverToBase P := p.2
+  have hz2 : π.app _ z.1 = specOverToBase R := z.2
   have hbase : g ≫ specOverToBase P = specOverToBase R := by
-    have h := NatTrans.naturality_apply π g.op p.val
+    have h := NatTrans.naturality_apply π g.op p.1
     rw [hg₂', hz2, hp2] at h
     exact h.symm
   obtain ⟨f, hf⟩ := exists_specOverMap g hbase
@@ -253,7 +253,7 @@ theorem relChart_isFormallyEtale {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     rw [comp_eq_iff_specOverMap_comp_eq, hf]
     exact hg₁'
   refine ⟨f.hom.hom, ⟨congrArg (fun k ↦ k.hom.hom) hfq, Subtype.ext ?_⟩, ?_⟩
-  · change X.map (specOverMap (SmallAlg.homMk f.hom.hom)).op p.val = z.val
+  · show X.map (specOverMap (SmallAlg.homMk f.hom.hom)).op p.1 = z.1
     rw [show SmallAlg.homMk f.hom.hom = f from rfl, hf, hg₂']
   · rintro ℓ ⟨hℓ₁, hℓ₂⟩
     have hgℓ : specOverMap (SmallAlg.homMk ℓ) = g := by

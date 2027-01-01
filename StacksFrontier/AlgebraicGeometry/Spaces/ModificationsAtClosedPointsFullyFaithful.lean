@@ -65,19 +65,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_ModificationsAtClosedPointsFullyFaithful
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, as a high-priority shortcut. -/
-local instance (priority := high) hasPullback_presheaf_ModificationsAtClosedPointsFullyFaithful
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 namespace ClosedPointNeighborhoods
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {n : ℕ}
@@ -104,7 +91,7 @@ theorem mem_openAwayFromSinglePoint_toSpaceHom_app {i j : Fin n} (hij : i ≠ j)
     (D.toSpaceHom j).hom.app A v ∈ (D.openAwayFromSinglePoint i).obj A := by
   obtain ⟨g, hg⟩ := D.exists_factor_openAwayFromSinglePoint hij
   rw [← hg]
-  exact (g.app A v).property
+  exact (g.app A v).2
 
 /-! ### The covering of a modification -/
 
@@ -183,7 +170,7 @@ theorem app_eq_of_coverPullbackHom_app_eq {M M' : Over D.space.obj}
         D.openAwayFromPoints.obj A' := by
     intro A' e
     rw [← hsnd]
-    exact ((pullback.snd M.hom D.openAwayFromPoints.ι).app A' e).property
+    exact ((pullback.snd M.hom D.openAwayFromPoints.ι).app A' e).2
   have havoid : ∀ (A' : (BigFppfOver B S hS)ᵒᵖ) (i k : Fin n), k ≠ i →
       ∀ e : (pullback M.hom (D.toSpaceHom i).hom).obj A',
       M.hom.app A' ((pullback.fst M.hom (D.toSpaceHom i).hom).app A' e) ∈

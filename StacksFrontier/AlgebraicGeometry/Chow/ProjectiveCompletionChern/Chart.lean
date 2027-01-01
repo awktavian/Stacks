@@ -50,11 +50,9 @@ def sectionT : Γ(module 𝒞, ⊤) :=
   Scheme.Modules.Hom.app (inr 𝒞) ⊤ (1 : Γ(X, ⊤))
 
 /-- **The section `T` of `𝒪_E(1)`**, the image of the unit of the summand `𝒪_X` under the
-tautological surjection `taut`. Unfolding `taut` and `proj`, this is
-`Stacks.Chow.SectionZeroScheme.bundleSectionOf (module 𝒞) (bundlePieces (module 𝒞)) (sectionT 𝒞)`.
--/
+tautological surjection. -/
 def coordT : Γ(twist 𝒞, ⊤) :=
-  Scheme.Modules.Hom.app (taut 𝒞) ⊤ (pullbackGlobalSections (proj 𝒞) (module 𝒞) (sectionT 𝒞))
+  SectionZeroScheme.bundleSectionOf (module 𝒞) (bundlePieces (module 𝒞)) (sectionT 𝒞)
 
 /-- **The open `C = {T ≠ 0}` of the projective completion**: the complement of the zero scheme of
 `T`. -/
@@ -103,7 +101,7 @@ theorem chart_preimage_openT :
     rw [Scheme.IdealSheafData.support_comap]
     exact Iff.rfl
   rw [SetLike.mem_coe, h1, hcomap]
-  change x ∉ (AlgebraicGeometry.zeroScheme _ _ _).support ↔ _
+  show x ∉ (AlgebraicGeometry.zeroScheme _ _ _).support ↔ _
   rw [← SetLike.mem_coe, hsupp, Set.mem_compl_iff, not_not, SetLike.mem_coe]
 
 end Stacks.Chow.ProjectiveCompletion

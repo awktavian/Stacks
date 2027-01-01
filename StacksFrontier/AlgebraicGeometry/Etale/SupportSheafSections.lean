@@ -80,7 +80,7 @@ public theorem etaleGerm_ulift_eq_zero_iff_mem_zeroOpen (t : GeometricPoint S)
     (W : SmallEtale B S hS) (q : (geometricPointFiber B S hS t).obj W)
     (a : F.obj.obj (op W)) :
     etaleGerm B S hS t (F.obj ⋙ AddCommGrpCat.uliftFunctor.{u, v}) W q (ULift.up a) = 0 ↔
-      q.val.base default ∈
+      q.1.base default ∈
         (zeroOpen B S hS F W a : Set ((SmallEtale.toScheme B S hS).obj W)) := by
   constructor
   · intro hgerm
@@ -88,8 +88,8 @@ public theorem etaleGerm_ulift_eq_zero_iff_mem_zeroOpen (t : GeometricPoint S)
       (etaleGerm_eq_zero_iff B S hS t
         (F.obj ⋙ AddCommGrpCat.uliftFunctor.{u, v}) W q _).1 hgerm
     refine (map_eq_zero_iff_range_subset_zeroOpen B S hS F W a W' j).1
-      ((ulift_map_eq_zero_iff B S hS F.obj j.op a).1 hzero) ⟨q'.val.base default, ?_⟩
-    have hcomp : q'.val ≫ (SmallEtale.toScheme B S hS).map j = q.val := congrArg Subtype.val hq
+      ((ulift_map_eq_zero_iff B S hS F.obj j.op a).1 hzero) ⟨q'.1.base default, ?_⟩
+    have hcomp : q'.1 ≫ (SmallEtale.toScheme B S hS).map j = q.1 := congrArg Subtype.val hq
     simpa only [Scheme.Hom.comp_apply] using
       congrArg (fun k : t.source ⟶ (SmallEtale.toScheme B S hS).obj W => k default) hcomp
   · intro hmem
@@ -110,7 +110,7 @@ some étale neighbourhood of the point has the chosen lift of the point in its s
 public theorem not_isZero_etaleStalk_iff_exists_mem_supportSection (t : GeometricPoint S) :
     ¬ IsZero (etaleStalk B S hS t (F.obj ⋙ AddCommGrpCat.uliftFunctor.{u, v})) ↔
       ∃ (W : SmallEtale B S hS) (q : (geometricPointFiber B S hS t).obj W)
-        (a : F.obj.obj (op W)), q.val.base default ∈ supportSection B S hS F W a := by
+        (a : F.obj.obj (op W)), q.1.base default ∈ supportSection B S hS F W a := by
   constructor
   · intro hnz
     by_contra hno
@@ -142,9 +142,9 @@ public theorem supportSheaf_eq_iUnion_image_supportSection :
   · rintro ⟨t, htx, hnz⟩
     obtain ⟨W, q, a, ha⟩ :=
       (not_isZero_etaleStalk_iff_exists_mem_supportSection B S hS F t).1 hnz
-    refine ⟨W, a, q.val.base default, ha, ?_⟩
+    refine ⟨W, a, q.1.base default, ha, ?_⟩
     simpa only [Scheme.Hom.comp_apply] using
-      (congrArg (fun m : t.source ⟶ S => m default) q.property).trans htx
+      (congrArg (fun m : t.source ⟶ S => m default) q.2).trans htx
   · rintro ⟨U, a, y, hy, hyx⟩
     have hp : ((GeometricPoint.ofPoint ((SmallEtale.toScheme B S hS).obj U) y).hom).base
         default = y := GeometricPoint.ofPoint_liesOver ((SmallEtale.toScheme B S hS).obj U) y
@@ -152,7 +152,7 @@ public theorem supportSheaf_eq_iUnion_image_supportSection :
       (B.inclusion.map U.obj.hom), ?_,
       (not_isZero_etaleStalk_iff_exists_mem_supportSection B S hS F _).2
         ⟨U, ⟨_, rfl⟩, a, by rwa [hp]⟩⟩
-    change ((GeometricPoint.ofPoint ((SmallEtale.toScheme B S hS).obj U) y).hom ≫
+    show ((GeometricPoint.ofPoint ((SmallEtale.toScheme B S hS).obj U) y).hom ≫
       B.inclusion.map U.obj.hom) default = x
     rwa [Scheme.Hom.comp_apply, hp]
 
@@ -173,9 +173,9 @@ public theorem supportSheaf_subset_of_isLocallySurjective (φ : F ⟶ G)
   have hgerm : etaleGerm B S hS t (G.obj ⋙ AddCommGrpCat.uliftFunctor.{u, v}) W q
       (ULift.up b) ≠ 0 := fun h =>
     hb ((etaleGerm_ulift_eq_zero_iff_mem_zeroOpen B S hS G t W q b).1 h)
-  have hGa : q'.val.base default ∈ supportSection B S hS G Y (φ.hom.app (op Y) a) := by
+  have hGa : q'.1.base default ∈ supportSection B S hS G Y (φ.hom.app (op Y) a) := by
     rw [hab]
-    change q'.val.base default ∉
+    show q'.1.base default ∉
       (zeroOpen B S hS G Y (G.obj.map f.op b) :
         Set ((SmallEtale.toScheme B S hS).obj Y))
     intro hmem
@@ -197,7 +197,7 @@ public theorem supportSheaf_subset_of_injective (φ : F ⟶ G)
     intro U a
     apply sSup_le
     rintro W ⟨V, f, hf, hW, hs⟩
-    change (W : Set ((SmallEtale.toScheme B S hS).obj U)) ⊆
+    show (W : Set ((SmallEtale.toScheme B S hS).obj U)) ⊆
       (zeroOpen B S hS F U a : Set _)
     rw [hW]
     refine (@map_eq_zero_iff_le_zeroOpen B S hS F U a V f hf).mp (hφ (op V) ?_)

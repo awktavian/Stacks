@@ -51,13 +51,8 @@ and the Zariski site.
 09RE is proved (`AlgebraicGeometry.DescentSituation.isHomColimit`) for *schemes*, and carrying it
 across the equivalence of Stacks 071Q to the small étale site of the affine `U` — together with
 the dictionary of Stacks 08HE, 08HF and 08HG, all three of which are now available in both
-directions — is not done in this file.  No `@[stacks 09RI]` attribute is placed below: the
-statements here are conditional, and the tag belongs only on an unconditional one.  The affine
-case is proved, and Stacks 09RI with it, in
-`StacksFrontier/AlgebraicGeometry/Spaces/Perfect/LimitDerivedHomPerfectQcohLeaf.lean`; the tag is
-registered on `AlgebraicGeometry.Space.DescentSituation`'s
-`isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_smallEtale`
-of `StacksFrontier/AlgebraicGeometry/Spaces/Perfect/LimitDerivedHomSmallEtaleTensor.lean`.
+directions — is not done anywhere in the tree.  No `@[stacks 09RI]` attribute is placed below:
+the statements here are conditional, and the tag belongs only on an unconditional one.
 
 Nothing else is assumed.  No universe restriction is incurred here; both of the tag's live in the
 affine case, as the module documentation of
@@ -70,11 +65,6 @@ affine case, as the module documentation of
 * [Stacks Project, Lemma 36.29.2 (Tag 09RE)](https://stacks.math.columbia.edu/tag/09RE)
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
-attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
 
 @[expose] public noncomputable section
 
@@ -136,7 +126,7 @@ is bijective, where `U_i = X_i ×_{X₀} U`, then
 is bijective. -/
 theorem isColim_of_affineBaseChange (E₀ K₀ : derivedModules B S hS (D.stage D.base))
     (hleaf : ∀ {V : AlgebraicSpaces B S hS} (u : V ⟶ D.stage D.base)
-      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS V.obj → ∀ n : ℤ,
+      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS V.1 → ∀ n : ℤ,
         (baseChangeSystem u).IsColim (smallEtaleDerivedPullbackData B S hS)
           (((etaleModulePullback.{u, u} B S hS u hu).mapDerivedCategory.obj E₀)⟦n⟧)
           ((smallEtaleDerivedModulePullback B S hS u).obj K₀)) :
@@ -149,7 +139,7 @@ the colimit statement over the affine objects étale over `X₀`.** -/
 theorem isHomColimit_canonicalDerivedPullbackSystem_of_affineBaseChange
     (E₀ K₀ : derivedModules B S hS (D.stage D.base))
     (hleaf : ∀ {V : AlgebraicSpaces B S hS} (u : V ⟶ D.stage D.base)
-      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS V.obj → ∀ n : ℤ,
+      (hu : IsEtale B S hS u.hom), IsAffineSpace B S hS V.1 → ∀ n : ℤ,
         (baseChangeSystem u).IsColim (smallEtaleDerivedPullbackData B S hS)
           (((etaleModulePullback.{u, u} B S hS u hu).mapDerivedCategory.obj E₀)⟦n⟧)
           ((smallEtaleDerivedModulePullback B S hS u).obj K₀)) :

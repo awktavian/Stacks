@@ -54,7 +54,7 @@ private theorem topologicalKrullDim_lt_of_ssubset {C S : Set X} (hC : IsIrreduci
   obtain ⟨h1, hle⟩ := topologicalKrullDim_inter_le_pred_of_not_subset hC hScl hnot
     (by rwa [hinter]) hn.le
   rw [hinter] at hle
-  exact hle.trans_lt (WithBot.coe_lt_coe.2 (ENat.natCast_lt_natCast.2 (by lia)))
+  exact hle.trans_lt (WithBot.coe_lt_coe.2 (ENat.coe_lt_coe.2 (by lia)))
 
 /-- An irreducible subset of `T` containing a component of `T` is that component. -/
 theorem eq_image_of_image_subset_of_mem_irreducibleComponents {C : Set T}
@@ -84,11 +84,11 @@ theorem preimage_mem_irreducibleComponents_of_isGenericPoint_mem {C : Set T}
   refine ⟨isIrreducible_preimage_subtypeVal (isIrreducible_image_val hC.1) hCS,
     fun Y hY hle => ?_⟩
   have hYirr := isIrreducible_image_val hY
-  have hYT : Subtype.val '' Y ⊆ T := fun _ ⟨y, _, hy⟩ => hy ▸ hST y.property
+  have hYT : Subtype.val '' Y ⊆ T := fun _ ⟨y, _, hy⟩ => hy ▸ hST y.2
   have heq := eq_image_of_image_subset_of_mem_irreducibleComponents hC hYirr hYT
     fun x hx => ⟨⟨x, hCS hx⟩, hle hx, rfl⟩
   intro y hy
-  change y.val ∈ Subtype.val '' C
+  show y.1 ∈ Subtype.val '' C
   rw [← heq]
   exact ⟨y, hy, rfl⟩
 
@@ -103,7 +103,7 @@ theorem notMem_of_topologicalKrullDim_lt {C : Set T} {ξ : X}
 /-- The image in `X` of a subset of `T` has dimension at most `dim T`. -/
 theorem topologicalKrullDim_image_le {C : Set T} :
     topologicalKrullDim (Subtype.val '' C) ≤ topologicalKrullDim T :=
-  topologicalKrullDim_le_of_subset fun _ ⟨y, _, hy⟩ => hy ▸ y.property
+  topologicalKrullDim_le_of_subset fun _ ⟨y, _, hy⟩ => hy ▸ y.2
 
 /-- A closed subset of a component of `T` of finite dimension `n` which misses the generic point
 of the component has dimension `< n`. -/

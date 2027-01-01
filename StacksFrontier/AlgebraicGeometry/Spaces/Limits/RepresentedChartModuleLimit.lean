@@ -210,9 +210,9 @@ theorem exists_homTransport_schemeSpaceMap_eq_of_isLimit (hZ : B.Contains (⊤_ 
     [∀ {i j : I} (e : i ⟶ j),
       _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map (T.map e))]
     (c : Cone T) (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c))
-    (hqc : IsQuasiCompactSpace B S hS (schemeSpace (T.obj i₀)).obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (schemeSpace (T.obj i₀)).obj)
-    {G H : Modules.{u, u} B S hS (schemeSpace (T.obj i₀)).obj (schemeSpace (T.obj i₀)).property}
+    (hqc : IsQuasiCompactSpace B S hS (schemeSpace (T.obj i₀)).1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (schemeSpace (T.obj i₀)).1)
+    {G H : Modules.{u, u} B S hS (schemeSpace (T.obj i₀)).1 (schemeSpace (T.obj i₀)).2}
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite)
     (hH : H.IsQuasicoherentOnSite) (hHfp : H.IsFinitePresentationOnSite)
     (φ : (modulePullback B S hS (schemeSpaceMap (U := c.pt) (c.π.app i₀))).obj G ⟶
@@ -289,8 +289,8 @@ theorem exists_homTransport_schemeSpaceMap_eq_of_isLimit (hZ : B.Contains (⊤_ 
       ((congrArg yoneda.map (postPullbackCone_π_app_fst T i₀ c k).symm).trans
         (yoneda.map_comp _ _))))
     (fun k => (isEtale_iff_presheaf_of_yoneda B S hS _).2 (he k))
-    (fun k => isEtaleCovering_atlas B S hS (schemeSpace (T.obj k.left)).property (hsu k) (he k))
-    (isEtaleCovering_atlas B S hS (schemeSpace c.pt).property hsc hec)
+    (fun k => isEtaleCovering_atlas B S hS (schemeSpace (T.obj k.left)).2 (hsu k) (he k))
+    (isEtaleCovering_atlas B S hS (schemeSpace c.pt).2 hsc hec)
     (postPullbackCone T c i₀ (s₀ ≫ w₀)) (isLimitPostPullbackCone T c i₀ (s₀ ≫ w₀) hc)
     (fun k => schemeSpaceMap (baseChangePairMap T i₀ w₀ s₀ rfl k))
     (fun k => schemeSpaceMap (baseChangePairMap T i₀ w₀ t₀ hts k))

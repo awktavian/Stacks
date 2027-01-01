@@ -98,28 +98,28 @@ public theorem underPost_mem_fiber_of_isHomLift (p : X ⥤ C) {U V : C} {x x' : 
     (Under.post p).obj (Under.mk φ) = Under.mk (eqToHom hx ≫ a) := by
   have := hφ
   refine StructuredArrow.obj_ext _ _ (IsHomLift.codomain_eq p a φ) ?_
-  change p.map φ ≫ eqToHom (IsHomLift.codomain_eq p a φ) = eqToHom hx ≫ a
+  show p.map φ ≫ eqToHom (IsHomLift.codomain_eq p a φ) = eqToHom hx ≫ a
   rw [IsHomLift.fac' p a φ]
   simp
 
 /-- The underlying arrow of `X` of a morphism of lifts of `x` is invertible. -/
 public theorem isIso_fiberEnd_right (p : X ⥤ C) (hp : p.IsFiberedInGroupoids) {x : X}
-    {U : Under (p.obj x)} {s t : (Under.post p).Fiber U} (m : s ⟶ t) : IsIso m.val.right :=
-  isIso_of_isHomLift_id_fibered p hp m.val.right
-    (underPost_isHomLift_right p (𝟙 U) m.val m.property)
+    {U : Under (p.obj x)} {s t : (Under.post p).Fiber U} (m : s ⟶ t) : IsIso m.1.right :=
+  isIso_of_isHomLift_id_fibered p hp m.1.right
+    (underPost_isHomLift_right p (𝟙 U) m.1 m.2)
 
 /-- A morphism of lifts of `x`, read as an isomorphism of `X`. -/
 public def fiberEndRightIso (p : X ⥤ C) (hp : p.IsFiberedInGroupoids) {x : X}
     {U : Under (p.obj x)} {s t : (Under.post p).Fiber U} (m : s ⟶ t) :
-    s.val.right ≅ t.val.right :=
+    s.1.right ≅ t.1.right :=
   haveI := isIso_fiberEnd_right p hp m
-  asIso m.val.right
+  asIso m.1.right
 
 /-- The forward arrow of `fiberEndRightIso p hp m` is `m.1.right`. -/
 @[simp]
 public theorem fiberEndRightIso_hom (p : X ⥤ C) (hp : p.IsFiberedInGroupoids) {x : X}
     {U : Under (p.obj x)} {s t : (Under.post p).Fiber U} (m : s ⟶ t) :
-    (fiberEndRightIso p hp m).hom = m.val.right := rfl
+    (fiberEndRightIso p hp m).hom = m.1.right := rfl
 
 end Vertical
 
@@ -146,8 +146,8 @@ public theorem isIso_trivialComparison (M : SiteModule A B) :
 /-- The comparison arrow of the two trivial deformations, as an isomorphism. -/
 public def trivialComparisonIso (M : SiteModule A B) :
     (trivialDeformation A B S hS toS hA q (F.obj x)
-        (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).val.right ≅
-      F.obj ((trivialDeformation A B S hS toS hA p x hx hp M).val.right) :=
+        (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).1.right ≅
+      F.obj ((trivialDeformation A B S hS toS hA p x hx hp M).1.right) :=
   haveI := isIso_trivialComparison A B S hS toS hA p q F hF x hx hp hq M
   asIso (trivialComparison A B S hS toS hA p q F hF x hx hp hq M)
 
@@ -161,9 +161,9 @@ public theorem trivialComparisonIso_hom (M : SiteModule A B) :
 deformations. -/
 public theorem trivialComparisonIso_comp (M : SiteModule A B) :
     (trivialDeformation A B S hS toS hA q (F.obj x)
-          (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).val.hom ≫
+          (oneMorphism_obj_eq A B S hS toS hA p q F hF x hx) hq M).1.hom ≫
         (trivialComparisonIso A B S hS toS hA p q F hF x hx hp hq M).hom =
-      F.map (trivialDeformation A B S hS toS hA p x hx hp M).val.hom :=
+      F.map (trivialDeformation A B S hS toS hA p x hx hp M).1.hom :=
   trivialComparison_comp A B S hS toS hA p q F hF x hx hp hq M
 
 end ComparisonIso
@@ -190,8 +190,8 @@ public theorem isIso_trivialTransportComparison (M : SiteModule A B) :
 
 /-- The comparison arrow across a vertical isomorphism, as an isomorphism. -/
 public def trivialTransportComparisonIso (M : SiteModule A B) :
-    (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).val.right ≅
-      (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).val.right :=
+    (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).1.right ≅
+      (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).1.right :=
   haveI := isIso_trivialTransportComparison A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M
   asIso (trivialTransportComparison A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M)
 
@@ -204,9 +204,9 @@ public theorem trivialTransportComparisonIso_hom (M : SiteModule A B) :
 /-- The comparison isomorphism across a vertical isomorphism is compatible with the structure
 arrows of the two trivial deformations. -/
 public theorem trivialTransportComparisonIso_comp (M : SiteModule A B) :
-    (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).val.hom ≫
+    (trivialDeformation A B S hS toS hA p y₁ hy₁ hp M).1.hom ≫
         (trivialTransportComparisonIso A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).hom =
-      ι.hom ≫ (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).val.hom :=
+      ι.hom ≫ (trivialDeformation A B S hS toS hA p y₂ hy₂ hp M).1.hom :=
   trivialTransportComparison_comp A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M
 
 end TransportComparisonIso
@@ -290,8 +290,8 @@ deformation of `y = P x`. -/
 public def boundaryIso (M : SiteModule A B)
     (α : twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M ⟶
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M) :
-    P.obj ((twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right) ≅
-      Q.obj ((twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.right) :=
+    P.obj ((twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right) ≅
+      Q.obj ((twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.right) :=
   (trivialComparisonIso A B S hS toS hA p𝒳 p𝒴 P hP w.x
       (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 M).symm ≪≫
     fiberEndRightIso p𝒴 h𝒴 α ≪≫
@@ -312,7 +312,7 @@ public theorem boundaryIso_hom (M : SiteModule A B)
     (boundaryIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M α).hom =
       (trivialComparisonIso A B S hS toS hA p𝒳 p𝒴 P hP w.x
           (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 M).inv ≫
-        α.val.right ≫
+        α.1.right ≫
         (trivialTransportComparisonIso A B S hS toS hA p𝒴 (P.obj w.x) (Q.obj w.y)
             (twoFibreFstImageOver A B S hS toS hA hP w hw)
             (twoFibreSndImageOver A B S hS toS hA hQ w hw) w.iso
@@ -325,9 +325,9 @@ public theorem boundaryIso_hom (M : SiteModule A B)
 public theorem boundaryIso_hom_fac (M : SiteModule A B)
     (α : twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M ⟶
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M) :
-    P.map (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.hom ≫
+    P.map (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.hom ≫
         (boundaryIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M α).hom =
-      w.iso.hom ≫ Q.map (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.hom := by
+      w.iso.hom ≫ Q.map (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.hom := by
   have hcP := trivialComparisonIso_comp A B S hS toS hA p𝒳 p𝒴 P hP w.x
     (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 M
   have hcQ := trivialComparisonIso_comp A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
@@ -336,7 +336,7 @@ public theorem boundaryIso_hom_fac (M : SiteModule A B)
     (twoFibreFstImageOver A B S hS toS hA hP w hw)
     (twoFibreSndImageOver A B S hS toS hA hQ w hw) w.iso
     (twoFibreIso_isHomLift A B S hS toS hA hP hQ w hw) h𝒴 M
-  have hα := Under.w α.val
+  have hα := Under.w α.1
   rw [boundaryIso_hom, ← hcP, Category.assoc, Iso.hom_inv_id_assoc, ← Category.assoc, hα,
     ← Category.assoc, hτ, Category.assoc, hcQ]
 
@@ -347,8 +347,8 @@ public def boundaryObject (M : SiteModule A B)
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M) :
     TwoFibreProductOver p𝒳 p𝒵 p𝒴 P Q where
   base := squareZeroOver A B S hS toS M
-  x := (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right
-  y := (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.right
+  x := (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right
+  y := (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.right
   hx := underFiber_right_obj p𝒳 (twoFibreFstOver A B S hS toS hA w hw)
     (squareZeroArrow A B S hS toS hA M) (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M)
   hy := underFiber_right_obj p𝒵 (twoFibreSndOver A B S hS toS hA w hw)
@@ -364,8 +364,8 @@ public def boundaryObject (M : SiteModule A B)
         (trivialComparisonIso A B S hS toS hA p𝒳 p𝒴 P hP w.x
           (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 M).inv :=
       IsHomLift.lift_id_inv (p := p𝒴) (squareZeroOver A B S hS toS M) _
-    have h3 : p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) α.val.right :=
-      underPost_isHomLift_right p𝒴 (𝟙 _) α.val α.property
+    have h3 : p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) α.1.right :=
+      underPost_isHomLift_right p𝒴 (𝟙 _) α.1 α.2
     have h4 : p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M))
         (trivialTransportComparisonIso A B S hS toS hA p𝒴 (P.obj w.x) (Q.obj w.y)
           (twoFibreFstImageOver A B S hS toS hA hP w hw)
@@ -392,19 +392,19 @@ public def boundaryArrow (M : SiteModule A B)
     w ⟶ boundaryObject A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M α where
   hbase := eqToHom (twoFibreBaseEq A B S hS toS hA w hw) ≫
     squareZeroArrow A B S hS toS hA M
-  a := (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.hom
-  b := (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.hom
+  a := (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.hom
+  b := (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.hom
   ha := by
     change p𝒳.IsHomLift (eqToHom (twoFibreBaseEq A B S hS toS hA w hw) ≫
       squareZeroArrow A B S hS toS hA M)
-      (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.hom
+      (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.hom
     rw [IsHomLift.lift_eqToHom_comp_iff]
     exact underFiber_isHomLift p𝒳 (twoFibreFstOver A B S hS toS hA w hw)
       (squareZeroArrow A B S hS toS hA M) (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M)
   hb := by
     change p𝒵.IsHomLift (eqToHom (twoFibreBaseEq A B S hS toS hA w hw) ≫
       squareZeroArrow A B S hS toS hA M)
-      (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.hom
+      (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.hom
     rw [IsHomLift.lift_eqToHom_comp_iff]
     exact underFiber_isHomLift p𝒵 (twoFibreSndOver A B S hS toS hA w hw)
       (squareZeroArrow A B S hS toS hA M) (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M)
@@ -420,7 +420,7 @@ public theorem boundaryArrow_isHomLift (M : SiteModule A B)
       (squareZeroArrow A B S hS toS hA M)
       (boundaryArrow A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M α) := by
   refine IsHomLift.of_fac' _ (squareZeroArrow A B S hS toS hA M) _ hw rfl ?_
-  change eqToHom hw ≫ squareZeroArrow A B S hS toS hA M =
+  show eqToHom hw ≫ squareZeroArrow A B S hS toS hA M =
     eqToHom hw ≫ squareZeroArrow A B S hS toS hA M ≫ eqToHom rfl
   simp
 
@@ -453,10 +453,10 @@ public theorem boundaryIso_naturality {M N : SiteModule A B} (f : M ⟶ N)
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M)
     (β : twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw N ⟶
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw N)
-    (hβ : β.val.right ≫ trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
+    (hβ : β.1.right ≫ trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
           (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f =
         trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
-          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f ≫ α.val.right) :
+          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f ≫ α.1.right) :
     P.map (trivialTransition A B S hS toS hA p𝒳 w.x
           (twoFibreFstOver A B S hS toS hA w hw) h𝒳 f) ≫
         (boundaryIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M α).hom =
@@ -486,11 +486,11 @@ public theorem twoFibreInfTransition_fac {M N : SiteModule A B} (f : M ⟶ N)
     (α : twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M ⟶
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M) :
     ((infinitesimalAutomorphismSetFunctor A B S hS toS hA p𝒴 (P.obj w.x)
-          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴).map f α).val.right ≫
+          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴).map f α).1.right ≫
         trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
           (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f =
       trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
-          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f ≫ α.val.right := by
+          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f ≫ α.1.right := by
   rw [infAutSetFunctor_map_eq A B S hS toS hA p𝒴 (P.obj w.x)
     (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f α]
   exact congrArg Under.Hom.right (fiberEndRestrict_fac (Under.post p𝒴)
@@ -507,10 +507,10 @@ public def boundaryTransition {M N : SiteModule A B} (f : M ⟶ N)
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M)
     (β : twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw N ⟶
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw N)
-    (hβ : β.val.right ≫ trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
+    (hβ : β.1.right ≫ trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
           (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f =
         trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
-          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f ≫ α.val.right) :
+          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f ≫ α.1.right) :
     boundaryObject A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw N β ⟶
       boundaryObject A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M α where
   hbase := squareZeroOverMap A B S hS toS f
@@ -530,10 +530,10 @@ public theorem boundaryTransition_isHomLift {M N : SiteModule A B} (f : M ⟶ N)
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M)
     (β : twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw N ⟶
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw N)
-    (hβ : β.val.right ≫ trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
+    (hβ : β.1.right ≫ trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
           (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f =
         trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
-          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f ≫ α.val.right) :
+          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f ≫ α.1.right) :
     (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q).IsHomLift
       (squareZeroOverMap A B S hS toS f)
       (boundaryTransition A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw f α β hβ) :=
@@ -549,10 +549,10 @@ public theorem boundaryClass_isPullback {M N : SiteModule A B} (f : M ⟶ N)
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M)
     (β : twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw N ⟶
       twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw N)
-    (hβ : β.val.right ≫ trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
+    (hβ : β.1.right ≫ trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
           (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f =
         trivialTransition A B S hS toS hA p𝒴 (P.obj w.x)
-          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f ≫ α.val.right) :
+          (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 f ≫ α.1.right) :
     IsPullbackOfSquareZeroLift A B S hS toS hA
       (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) w hw f
       (boundaryClass A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M α)
@@ -560,7 +560,7 @@ public theorem boundaryClass_isPullback {M N : SiteModule A B} (f : M ⟶ N)
   refine ⟨boundaryLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M α,
     boundaryLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw N β, rfl, rfl,
     boundaryTransition A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw f α β hβ, ?_, ?_⟩
-  · change (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q).IsStronglyCartesian
+  · show (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q).IsStronglyCartesian
       (squareZeroOverMap A B S hS toS f)
       (boundaryTransition A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw f α β hβ)
     let := boundaryTransition_isHomLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw f α β hβ

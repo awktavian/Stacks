@@ -65,7 +65,10 @@ derived pullback is degreewise pullback
 
 The derived functors carry their exactness instances as local `haveI`s: instance search does not
 find the exactness of `AlgebraicGeometry.Space.etaleModulePullback` at a morphism written as
-`ObjectProperty.homMk`.
+`ObjectProperty.homMk`, and the global instance
+`Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is switched off here because it answers
+`Abelian` for these categories of modules at a universe join that is never the universe of the
+schemes, ending the search in an unsolvable universe constraint.
 
 ## References
 
@@ -74,9 +77,6 @@ find the exactness of `AlgebraicGeometry.Space.etaleModulePullback` at a morphis
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
 * [Stacks Project, Tag 0E4X](https://stacks.math.columbia.edu/tag/0E4X)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
 
 @[expose] public noncomputable section
 
@@ -103,6 +103,8 @@ end Stacks.Duality
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance]
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
@@ -157,17 +159,15 @@ section Exact
 variable (T : BigFppfOver B S hS) (hF : IsAlgebraicSpace B S hS (yoneda.obj T))
 
 /-- `ε^*` on a represented space is left exact (Stacks 08H8). -/
-theorem preservesFiniteLimits_representedAssociatedModule :
+instance preservesFiniteLimits_representedAssociatedModule :
     PreservesFiniteLimits (representedAssociatedModule B S hS T hF) :=
   inferInstanceAs (PreservesFiniteLimits
     (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⋙
       (representedSmallEtaleModuleEquivalence B S hS T).functor))
 
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
-
 /-- `ε^*` on a represented space is right exact, being a left adjoint. -/
-theorem preservesFiniteColimits_representedAssociatedModule :
+instance preservesFiniteColimits_representedAssociatedModule :
     PreservesFiniteColimits (representedAssociatedModule B S hS T hF) :=
   inferInstanceAs (PreservesFiniteColimits
     (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
@@ -175,11 +175,6 @@ theorem preservesFiniteColimits_representedAssociatedModule :
       (representedSmallEtaleModuleEquivalence B S hS T).functor))
 
 end Exact
-
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
 
 attribute [local instance] AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat
   AlgebraicGeometry.preservesFiniteColimits_modulesPullback AlgebraicGeometry.pullback_additive
@@ -292,12 +287,9 @@ variable (T : BigFppfOver B S hS)
 
 /-- The comparison functor from modules on the small étale site of `T` to modules on the small
 étale site of `h_U` is additive. -/
-theorem additive_representedSmallEtaleModuleEquivalence_functor :
+instance additive_representedSmallEtaleModuleEquivalence_functor :
     (representedSmallEtaleModuleEquivalence B S hS T).functor.Additive :=
   inferInstanceAs (representedModulePushforward B S hS T).Additive
-
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_representedSmallEtaleModuleEquivalence_functor
 
 /-- The equivalence `D(T_étale, 𝒪) ≌ D(𝒪_{h_U})` induced by the identification of the small étale
 site of `h_U` with that of its scheme `T`. -/
@@ -305,32 +297,23 @@ abbrev representedDerivedModuleEquivalence :=
   Stacks.DerivedQCoh.Equivalence.mapDerivedCategory
     (representedSmallEtaleModuleEquivalence B S hS T)
 
-private theorem additive_associatedModule_comp_representedEquivalence :
+private instance additive_associatedModule_comp_representedEquivalence :
     (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⋙
         (representedSmallEtaleModuleEquivalence B S hS T).functor).Additive :=
   additive_representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T)
 
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_associatedModule_comp_representedEquivalence
-
-private theorem preservesFiniteLimits_associatedModule_comp_representedEquivalence :
+private instance preservesFiniteLimits_associatedModule_comp_representedEquivalence :
     PreservesFiniteLimits (_root_.AlgebraicGeometry.SmallEtale.associatedModule
       (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⋙
         (representedSmallEtaleModuleEquivalence B S hS T).functor) :=
   preservesFiniteLimits_representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T)
 
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteLimits_associatedModule_comp_representedEquivalence
-
-private theorem preservesFiniteColimits_associatedModule_comp_representedEquivalence :
+private instance preservesFiniteColimits_associatedModule_comp_representedEquivalence :
     PreservesFiniteColimits (_root_.AlgebraicGeometry.SmallEtale.associatedModule
       (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⋙
         (representedSmallEtaleModuleEquivalence B S hS T).functor) :=
   preservesFiniteColimits_representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_associatedModule_comp_representedEquivalence
 
 /-- By the equivalence `ε^* : D_QCoh(𝒪_T) ⥤ D_QCoh(T_étale, 𝒪)` of Stacks 071Q, every object
 of `D(𝒪_{h_U})` with quasi-coherent cohomology is `ε^*ω` for an object `ω` of `D(𝒪_T)` with

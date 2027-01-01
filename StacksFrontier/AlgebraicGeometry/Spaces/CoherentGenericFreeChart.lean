@@ -90,7 +90,7 @@ theorem nonempty_basis_of_isLocalizedModule_away (r : A) [IsLocalization.Away r 
   let : Module (Localization.Away r) N := Module.compHom N e.toRingEquiv.toRingHom
   have : IsScalarTower A (Localization.Away r) N := by
     refine IsScalarTower.of_algebraMap_smul fun a n => ?_
-    change e.toRingEquiv.toRingHom (algebraMap A (Localization.Away r) a) • n = a • n
+    show e.toRingEquiv.toRingHom (algebraMap A (Localization.Away r) a) • n = a • n
     rw [show e.toRingEquiv.toRingHom (algebraMap A (Localization.Away r) a) =
       algebraMap A R' a from e.commutes a, algebraMap_smul]
   let φ : LocalizedModule (Submonoid.powers r) M ≃ₗ[A] N :=
@@ -179,10 +179,10 @@ variable (B S hS) (X : AlgebraicSpaces B S hS)
 /-- The scheme of every étale chart of a locally Noetherian algebraic space is locally
 Noetherian. -/
 theorem isLocallyNoetherian_chartScheme
-    (hN : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
-    (V : SmallEtale B S hS X.obj) : IsLocallyNoetherian (chartScheme V) :=
-  (exists_atlas_iff_forall_etale B S hS X.obj (fun Y : Scheme.{u} => IsLocallyNoetherian Y)
-    X.property).mp hN V.obj.left V.obj.hom V.property
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
+    (V : SmallEtale B S hS X.1) : IsLocallyNoetherian (chartScheme V) :=
+  (exists_atlas_iff_forall_etale B S hS X.1 (fun Y : Scheme.{u} => IsLocallyNoetherian Y)
+    X.2).mp hN V.obj.left V.obj.hom V.property
 
 /-- **A Noetherian algebraic space with a point has an affine open immersion chart with a
 point.**  The space is quasi-separated, hence Zariski locally quasi-separated, hence decent, so
@@ -190,25 +190,24 @@ its schematic locus is a dense open subspace which is a scheme by [Stacks, Tag 0
 a nonempty space, so nonempty — and an affine open of that scheme around one of its points is
 the chart. -/
 theorem exists_isOpenImmersion_isAffine_chart (hZt : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZt X.obj) (x : points B S hS X.obj) :
-    ∃ C : SmallEtale B S hS X.obj, IsOpenImmersion B S hS C.obj.hom ∧
+    (hN : IsNoetherian B S hS hZt X.1) (x : points B S hS X.1) :
+    ∃ C : SmallEtale B S hS X.1, IsOpenImmersion B S hS C.1.hom ∧
       IsAffine (chartScheme C) ∧ Nonempty (chartScheme C) := by
-  have hqs :=
-    isZariskiLocallyQuasiSeparatedOver_of_quasiSeparated B S hS hZt X.obj X.property hN.2.1
-  have hdec := isDecentSpace_of_isZariskiLocallyQuasiSeparatedOver B S hS hZt X.obj X.property hqs
+  have hqs := isZariskiLocallyQuasiSeparatedOver_of_quasiSeparated B S hS hZt X.1 X.2 hN.2.1
+  have hdec := isDecentSpace_of_isZariskiLocallyQuasiSeparatedOver B S hS hZt X.1 X.2 hqs
   obtain ⟨H, hHopen, hHrep, hHdense⟩ :=
-    exists_denseRange_isRepresentable_isOpenSubspace_of_isDecentSpace B S hS X.property hdec
+    exists_denseRange_isRepresentable_isOpenSubspace_of_isDecentSpace B S hS X.2 hdec
   obtain ⟨w⟩ : Nonempty (points B S hS H.toFunctor) := hHdense.nonempty_iff.mpr ⟨x⟩
   let e := H.toFunctor.reprW
-  let q : yoneda.obj H.toFunctor.reprX ⟶ X.obj := e.hom ≫ H.ι
+  let q : yoneda.obj H.toFunctor.reprX ⟶ X.1 := e.hom ≫ H.ι
   have hq : IsOpenImmersion B S hS q :=
     MorphismProperty.RespectsIso.precomp _ e.hom H.ι hHopen.2
-  let C₀ : SmallEtale B S hS X.obj :=
+  let C₀ : SmallEtale B S hS X.1 :=
     ⟨CostructuredArrow.mk q, presheaf_etale_of_isOpenImmersion B S hS hq⟩
   let y : chartScheme C₀ :=
     pointsToScheme B S hS H.toFunctor.reprX (pointsMap B S hS H.toFunctor e.inv w)
   obtain ⟨O, hO, hyO, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (Set.mem_univ y)
-  exact ⟨openChart B S hS X.obj C₀ O, isOpenImmersion_openChart C₀ hq O, hO, ⟨⟨y, hyO⟩⟩⟩
+  exact ⟨openChart B S hS X.1 C₀ O, isOpenImmersion_openChart C₀ hq O, hO, ⟨⟨y, hyO⟩⟩⟩
 
 /-- **The generic trivialization of a coherent module.**  On a Noetherian, étale-locally
 reduced algebraic space with a point, a coherent module `G` has an affine open immersion chart
@@ -223,47 +222,45 @@ chart, it has a point because a nonzero function on a reduced scheme has a nonem
 its ring is `A_r` and the sections of `G` over it are `G(C₀)_r`, because a coherent module is
 cartesian on affine charts. -/
 theorem exists_isOpenImmersion_isAffine_chart_basis (hZt : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZt X.obj)
-    (hred : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} => IsReduced Y))
-    (x : points B S hS X.obj) (G : Modules.{u, u} B S hS X.obj X.property)
-    (hG : IsCoherent B S hS X.obj X.property G) :
-    ∃ C : SmallEtale B S hS X.obj, IsOpenImmersion B S hS C.obj.hom ∧
+    (hN : IsNoetherian B S hS hZt X.1)
+    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y))
+    (x : points B S hS X.1) (G : Modules.{u, u} B S hS X.1 X.2)
+    (hG : IsCoherent B S hS X.1 X.2 G) :
+    ∃ C : SmallEtale B S hS X.1, IsOpenImmersion B S hS C.1.hom ∧
       IsAffine (chartScheme C) ∧ Nonempty (chartScheme C) ∧
-      ∃ n : ℕ, Nonempty (Module.Basis (Fin n) (chartRing B S hS X.obj X.property C)
-          (G.val.obj (op C))) := by
+      ∃ n : ℕ, Nonempty (Module.Basis (Fin n) (chartRing B S hS X.1 X.2 C) (G.val.obj (op C))) := by
   obtain ⟨C₀, hC₀, hC₀aff, ⟨c⟩⟩ := exists_isOpenImmersion_isAffine_chart B S hS X hZt hN x
   have hGcart : IsCartesianOnAffineCharts G :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G
       hG.toIsQuasicoherentOnSite
   have _ : IsReduced (chartScheme C₀) := isReduced_chartScheme B S hS X hred C₀
   have _ : IsLocallyNoetherian (chartScheme C₀) :=
     isLocallyNoetherian_chartScheme B S hS X hN.2.2 C₀
-  have hnt : Nontrivial (chartRing B S hS X.obj X.property C₀) :=
+  have hnt : Nontrivial (chartRing B S hS X.1 X.2 C₀) :=
     ⟨⟨1, 0, one_ne_zero_structureRingSheaf_obj B S hS C₀ c⟩⟩
-  have hredR : _root_.IsReduced (chartRing B S hS X.obj X.property C₀) :=
+  have hredR : _root_.IsReduced (chartRing B S hS X.1 X.2 C₀) :=
     inferInstanceAs (_root_.IsReduced Γ(chartScheme C₀, ⊤))
-  have hnoeth : IsNoetherianRing (chartRing B S hS X.obj X.property C₀) :=
+  have hnoeth : IsNoetherianRing (chartRing B S hS X.1 X.2 C₀) :=
     IsLocallyNoetherian.component_noetherian (X := chartScheme C₀)
       ⟨⊤, isAffineOpen_top (chartScheme C₀)⟩
-  have hfin : Module.Finite (chartRing B S hS X.obj X.property C₀) (G.val.obj (op C₀)) :=
-    moduleFinite_sections_of_isCoherent B S hS X.obj X.property G hG hC₀aff
+  have hfin : Module.Finite (chartRing B S hS X.1 X.2 C₀) (G.val.obj (op C₀)) :=
+    moduleFinite_sections_of_isCoherent B S hS X.1 X.2 G hG hC₀aff
   obtain ⟨r, n, hr, ⟨b⟩⟩ :=
-    exists_ne_zero_basis_localizedModule_away (chartRing B S hS X.obj X.property
-        C₀) (G.val.obj (op C₀))
+    exists_ne_zero_basis_localizedModule_away (chartRing B S hS X.1 X.2 C₀) (G.val.obj (op C₀))
   set O : (chartScheme C₀).Opens := (chartScheme C₀).basicOpen r
-  let C := openChart B S hS X.obj C₀ O
-  let ι := openChartInclusion B S hS X.obj C₀ O
-  let := chartAlgebra (hF := X.property) ι
+  let C := openChart B S hS X.1 C₀ O
+  let ι := openChartInclusion B S hS X.1 C₀ O
+  let := chartAlgebra (hF := X.2) ι
   let := chartSectionsModule G ι
   have := chartSections_isScalarTower G ι
-  have := isLocalization_away_chartRing_openChart_basicOpen B S hS X.property C₀ hC₀aff r
-  have := isLocalizedModule_chartRestrictLinear_openChart_basicOpen B S hS X.property G hGcart
+  have := isLocalization_away_chartRing_openChart_basicOpen B S hS X.2 C₀ hC₀aff r
+  have := isLocalizedModule_chartRestrictLinear_openChart_basicOpen B S hS X.2 G hGcart
     C₀ hC₀aff r
   obtain ⟨b'⟩ := nonempty_basis_of_isLocalizedModule_away
-    (R' := chartRing B S hS X.obj X.property C) r (chartRestrictLinear G ι) b
+    (R' := chartRing B S hS X.1 X.2 C) r (chartRestrictLinear G ι) b
   obtain ⟨y, hy⟩ := nonempty_basicOpen_of_ne_zero (chartScheme C₀) (r := r) hr
   exact ⟨C, isOpenImmersion_openChart C₀ hC₀ O,
-    isAffine_chartScheme_openChart_basicOpen B S hS X.obj C₀ hC₀aff r, ⟨⟨y, hy⟩⟩, n, ⟨b'⟩⟩
+    isAffine_chartScheme_openChart_basicOpen B S hS X.1 C₀ hC₀aff r, ⟨⟨y, hy⟩⟩, n, ⟨b'⟩⟩
 
 end Chart
 

@@ -57,20 +57,6 @@ Stacks 0DKI (3), which needs `g` of finite Tor dimension, and `Spec ℤ/2 ⟶ Sp
 * [Stacks Project, Tag 0DKI](https://stacks.math.columbia.edu/tag/0DKI)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
-attribute [local instance]
-  AlgebraicGeometry.Space.modulePullback_representedSpaceMap_preservesZeroMorphisms
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
-attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -79,6 +65,10 @@ open scoped ChangeOfRings
 universe u
 
 namespace AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -187,7 +177,7 @@ theorem baer_of_ringEquiv {A : Type u} [CommRing A] (e : A ≃+* R) (h : Module.
   intro I g
   let I' : Ideal A := I.comap e.toRingHom
   let g' : I' →ₗ[A] A :=
-    { toFun := fun y => e.symm (g ⟨e y, y.property⟩)
+    { toFun := fun y => e.symm (g ⟨e y, y.2⟩)
       map_add' := fun y z => by
         rw [← map_add]
         congr 1
@@ -195,8 +185,8 @@ theorem baer_of_ringEquiv {A : Type u} [CommRing A] (e : A ≃+* R) (h : Module.
         congr 1
         exact Subtype.ext (map_add e _ _)
       map_smul' := fun a y => by
-        change e.symm (g ⟨e (a * y), _⟩) = a * e.symm (g ⟨e y, y.property⟩)
-        have hy : (⟨e (a * y), (a • y).property⟩ : I) = e a • (⟨e y, y.property⟩ : I) :=
+        change e.symm (g ⟨e (a * y), _⟩) = a * e.symm (g ⟨e y, y.2⟩)
+        have hy : (⟨e (a * y), (a • y).2⟩ : I) = e a • (⟨e y, y.2⟩ : I) :=
           Subtype.ext (map_mul e a y)
         rw [hy, map_smul, smul_eq_mul, map_mul, RingEquiv.symm_apply_apply] }
   obtain ⟨f', hf'⟩ := h I' g'
@@ -261,7 +251,7 @@ theorem derivedCategoryBPlus_structureDerived :
       (A := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (space U)))
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS (space U).obj (space U).property).O)))
+          (smallEtaleRingedSite B S hS (space U).1 (space U).2).O)))
       (structureDerived (space U)) :=
   ⟨⟨0, fun i hi => (DerivedCategory.Q.obj (structureComplex U)).isZero_of_isGE 0 i hi⟩,
     qcohDerived_Q_obj_of_isQuasicoherentOnSite (structureComplex U)
@@ -284,8 +274,7 @@ whose `q`-th cohomology is corepresented by `R[-q]`, and morphisms `R[-q] ⟶ N`
 `𝒪[-q] ⊗^L F ⟶ 𝒪` by Stacks 08J8. -/
 theorem isZero_homology_sheafHom_iff
     (F : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (space U))))
-    (hF : RingedSite.IsPseudoCoherent
-        (smallEtaleRingedSite B S hS (space U).obj (space U).property) F)
+    (hF : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS (space U).1 (space U).2) F)
     (q : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor _ q).obj
       (((smallEtaleDerivedSheafHom B S hS (space U)).obj (op F)).obj
@@ -347,7 +336,7 @@ theorem isPseudoCoherent_quotDerived
     (h2 : (1 + 1 : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) * (1 + 1) = 0)
     (hker : ∀ r : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤),
       (1 + 1) * r = 0 → ∃ s, (1 + 1) * s = r) :
-    RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS (space U).obj (space U).property)
+    RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS (space U).1 (space U).2)
       (quotDerived U) := by
   refine (RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ _).2 fun m => ?_
   refine (isPseudoCoherentFrom_iff_representedAffineDerivedSections B S hS U _
@@ -677,15 +666,15 @@ theorem not_isIso_baseChangeMap :
 
 /-- The terms of `𝒢^• = 𝒪[0]` are flat over `Y` along `f = id`. -/
 theorem isFlatOver_G (n : ℤ) :
-    IsFlatOver site base site_contains_four (space U₄).property
+    IsFlatOver site base site_contains_four (space U₄).2
       (𝟙 (space U₄) : space U₄ ⟶ space U₄).hom (G.X n) := by
   by_cases hn : n = 0
   · subst hn
-    exact (isFlatOver_iff_of_iso site base site_contains_four (space U₄).property
+    exact (isFlatOver_iff_of_iso site base site_contains_four (space U₄).2
       (𝟙 (space U₄) : space U₄ ⟶ space U₄).hom
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 _).symm).2
       (isFlatOver_structureSheafModule site base site_contains_four (𝟙 (space U₄))
-        (isFlat_id site base site_contains_four (space U₄).property))
+        (isFlat_id site base site_contains_four (space U₄).2))
   · exact isFlatOver_of_isZero site base site_contains_four _
       (HomologicalComplex.isZero_single_obj_X _ 0 _ n hn)
 
@@ -700,9 +689,9 @@ theorem not_forall_isIso_smallEtaleDerivedSheafHomBaseChangeMap_of_isPseudoCoher
     ¬ ∀ {B : BigFppfSite.{0}} {S : Scheme.{0}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
       (f : X ⟶ Y), IsQuasiCompact B S hS f.hom → IsQuasiSeparated B S hS f.hom →
       ∀ (E : DerivedCategory (SheafOfModules.{0} (ringedToposStructureRingSheaf B S hS X))),
-        RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) E →
+        RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) E →
       ∀ (G : CochainComplex (SheafOfModules.{0} (ringedToposStructureRingSheaf B S hS X)) ℤ),
-        (∀ n, (G.X n).IsQuasicoherentOnSite) → (∀ n, IsFlatOver B S hS X.property f.hom (G.X n)) →
+        (∀ n, (G.X n).IsQuasicoherentOnSite) → (∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) →
         (∃ a b : ℤ, ∀ i, (i < a ∨ b < i) → IsZero (G.X i)) →
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
         (sq : IsPullback g' f' f g),
@@ -710,7 +699,7 @@ theorem not_forall_isIso_smallEtaleDerivedSheafHomBaseChangeMap_of_isPseudoCoher
   not_isIso_baseChangeMap (h (𝟙 (space U₄))
     (isQuasiCompact_of_isIso site base site_contains_four (𝟙 (space U₄) : space U₄ ⟶ space U₄).hom)
     (isQuasiSeparated_of_mono site base site_contains_four
-      (𝟙 (space U₄) : space U₄ ⟶ space U₄).hom (inferInstanceAs (Mono (𝟙 _))))
+      (𝟙 (space U₄) : space U₄ ⟶ space U₄).hom inferInstance)
     E (isPseudoCoherent_quotDerived U₄ two_mul_two_four exists_two_mul_four)
     G (isQuasicoherentOnSite_structureComplex_X U₄) isFlatOver_G
     ⟨0, 0, fun i hi => HomologicalComplex.isZero_single_obj_X _ 0 _ i (by omega)⟩

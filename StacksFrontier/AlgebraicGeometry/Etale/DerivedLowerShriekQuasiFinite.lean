@@ -196,7 +196,6 @@ the ordinary direct image. -/
 public def fShriekFunctorIsoProperSupport [IsSeparated (B.inclusion.map g)]
     [LocallyQuasiFinite (B.inclusion.map g)] :
     fShriekFunctor.{u, v} B g ≅ properSupportFunctor.{u, max (u + 1) v} B g :=
-  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   let J := SmallEtale.topology B Y.obj Y.property
   let L := presheafToSheaf J AddCommGrpCat.{max (u + 1) v}
   let R := sheafToPresheaf J AddCommGrpCat.{max (u + 1) v}

@@ -341,7 +341,7 @@ lemma isSheaf_opensFunctor_op_comp
     TopCat.Sheaf.existsUnique_gluing' (⟨P, hP⟩ : TopCat.Sheaf _ _) W
       (S.opensFunctor.obj (iSup U)) (fun j => homOfLE (hWle j)) hcover tf hcompat
   refine ⟨s, fun i => ?_, fun y hy => huniq y ?_⟩
-  · change P.map (S.opensFunctor.map (leSupr U i)).op s = sf i
+  · show P.map (S.opensFunctor.map (leSupr U i)).op s = sf i
     exact (map_eq_map P _ (homOfLE (hWle (some i))).op s).trans (hs (some i))
   · rintro (_ | i)
     · exact hsub le_rfl _ _
@@ -629,33 +629,33 @@ lemma bijective_descendCounitPresheaf_app (M : SheafOfModules.{max u v} S.pushed
   have hcover : W ≤ iSup Wf :=
     le_trans (S.opensFunctor_opensMap_le_sup U)
       (sup_le (le_iSup Wf true) (le_iSup Wf false))
-  have hzero : ∀ {W' : Opens S.X}, W' ≤ B → ∀ x y : ToType (F.obj.obj (op W')), x = y :=
-    fun h => eq_of_le_of_opensMap_eq_bot S (P := F.obj)
+  have hzero : ∀ {W' : Opens S.X}, W' ≤ B → ∀ x y : ToType (F.1.obj (op W')), x = y :=
+    fun h => eq_of_le_of_opensMap_eq_bot S (P := F.1)
       (fun W hW x => S.eq_zero_of_opensMap_eq_bot M.val W hW x) S.opensMap_opensComplRange
       (h.trans inf_le_right)
-  let sf : ToType (F.obj.obj (op U)) → ∀ b, ToType (F.obj.obj (op (Wf b))) := fun m b =>
+  let sf : ToType (F.1.obj (op U)) → ∀ b, ToType (F.1.obj (op (Wf b))) := fun m b =>
     match b with | true => m | false => 0
-  have key : ∀ m : ToType (F.obj.obj (op U)),
-      ∃! s : ToType (F.obj.obj (op W)), ∀ b, F.obj.map (homOfLE (hWfle b)).op s = sf m b := by
+  have key : ∀ m : ToType (F.1.obj (op U)),
+      ∃! s : ToType (F.1.obj (op W)), ∀ b, F.1.map (homOfLE (hWfle b)).op s = sf m b := by
     intro m
     refine TopCat.Sheaf.existsUnique_gluing' F Wf W (fun b => homOfLE (hWfle b)) hcover _ ?_
     rintro (_ | _) (_ | _)
     · exact hzero inf_le_left _ _
     · exact hzero inf_le_left _ _
     · exact hzero inf_le_right _ _
-    · exact map_eq_map F.obj _ _ m
-  have hres : ∀ (y : ToType (F.obj.obj (op W))),
-      F.obj.map (homOfLE (hWfle true)).op y =
+    · exact map_eq_map F.1 _ _ m
+  have hres : ∀ (y : ToType (F.1.obj (op W))),
+      F.1.map (homOfLE (hWfle true)).op y =
         ConcreteCategory.hom ((S.descendCounitPresheaf M.val).app (op U)) y :=
-    fun y => map_eq_map F.obj _ (S.opensAdjunction.unit.app U).op y
+    fun y => map_eq_map F.1 _ (S.opensAdjunction.unit.app U).op y
   constructor
   · intro s s' hss'
     obtain ⟨t, -, huniq⟩ :=
       key (ConcreteCategory.hom ((S.descendCounitPresheaf M.val).app (op U)) s)
-    have hspec : ∀ (y : ToType (F.obj.obj (op W))),
+    have hspec : ∀ (y : ToType (F.1.obj (op W))),
         ConcreteCategory.hom ((S.descendCounitPresheaf M.val).app (op U)) y =
           ConcreteCategory.hom ((S.descendCounitPresheaf M.val).app (op U)) s →
-        ∀ b, F.obj.map (homOfLE (hWfle b)).op y =
+        ∀ b, F.1.map (homOfLE (hWfle b)).op y =
           sf (ConcreteCategory.hom ((S.descendCounitPresheaf M.val).app (op U)) s) b := by
       rintro y hy (_ | _)
       · exact hzero le_rfl _ _

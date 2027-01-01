@@ -43,8 +43,7 @@ form there is rejected by the kernel, for the reason recorded in the implementat
 
 ## Implementation notes
 
-**Why the clause is not stated at `AlgebraicGeometry.Space.modulePushforward`.**  The two shapes
-meet at the triple composite, which the two comparisons spell
+**Why the clause is not stated at `AlgebraicGeometry.Space.modulePushforward`.**  The two shapes meet at the triple composite, which the two comparisons spell
 differently: `AlgebraicGeometry.Space.modulePushforwardCompIso g (i ≫ f)` has `(g ≫ i ≫ f)_*` as
 its target and `AlgebraicGeometry.Space.modulePushforwardCompIso (g ≫ i) f` has
 `((g ≫ i) ≫ f)_*`, so a statement mentioning both at a module forces the identification of the
@@ -165,7 +164,7 @@ This is `AlgebraicGeometry.Space.modulePushforwardCompIso_assoc`, an equality of
 functors, read at one module by `CategoryTheory.Functor.cocycle_app_of_iso`.  It is the cocycle
 hypothesis of `CategoryTheory.Functor.compIso_comp_unitArrow_tail`. -/
 theorem modulePushforwardCompIso_assoc_app (g : Z ⟶ U) (i : U ⟶ X) (f : X ⟶ Y)
-    (N : Modules.{u, u} B S hS Z.obj Z.property) :
+    (N : Modules.{u, u} B S hS Z.1 Z.2) :
     (modulePushforward B S hS f).map ((modulePushforwardCompIso B S hS g i).hom.app N) ≫
         (modulePushforwardCompIso B S hS (g ≫ i) f).hom.app N =
       (modulePushforwardCompIso B S hS i f).hom.app ((modulePushforward B S hS g).obj N) ≫

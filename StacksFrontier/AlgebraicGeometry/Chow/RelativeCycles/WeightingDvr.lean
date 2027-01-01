@@ -117,9 +117,9 @@ private theorem relativeCycleWeightDvr_eq_zero_of_notMem_range {X S Z : Scheme.{
       AlgebraicCycle (f.fiber (f x)) ℤ) (f.asFiber x) = 0 := by
     refine familyAssociatedToClosedSubscheme_apply_coeff_eq_zero f i 0 (f x) (f.asFiber x) ?_
     rintro ⟨ξ, hξ, -⟩
-    refine hx ⟨pullback.fst i (f.fiberι (f x)) ξ.val, ?_⟩
+    refine hx ⟨pullback.fst i (f.fiberι (f x)) ξ.1, ?_⟩
     rw [relativeCycleWeightDvr_apply_fst_eq_apply_snd]
-    change f.fiberι (f x) (fiberClosedImmersion f i (f x) ξ.val) = x
+    show f.fiberι (f x) (fiberClosedImmersion f i (f x) ξ.1) = x
     rw [hξ, Scheme.Hom.fiberι_asFiber]
   rw [hcoeff, zero_mul]
 
@@ -164,7 +164,7 @@ private theorem relativeCycleWeightDvr_apply_of_mem_range {X S Z : Scheme.{u}} (
     relativeCycleWeight f (familyAssociatedToClosedSubscheme f i 0) (i z) =
       flatQuasiFiniteWeight (i ≫ f) z := by
   have hmem : f.asFiber (i z) ∈ Set.range (fiberClosedImmersion f i (f (i z))) := by
-    change f.asFiber (i z) ∈ Set.range (pullback.snd i (f.fiberι (f (i z))))
+    show f.asFiber (i z) ∈ Set.range (pullback.snd i (f.fiberι (f (i z))))
     rw [Scheme.Pullback.range_snd i (f.fiberι (f (i z)))]
     exact ⟨z, (Scheme.Hom.fiberι_asFiber f (i z)).symm⟩
   obtain ⟨η, hη, hcoeff⟩ :=
@@ -185,7 +185,7 @@ private theorem relativeCycleWeightDvr_apply_of_mem_range {X S Z : Scheme.{u}} (
           AlgebraicCycle (f.fiber (f (i z))) ℤ) (f.asFiber (i z)) =
         componentMultiplicity (fiberClosedImmersion f i (f (i z))) η from hcoeff,
       relativeCycleWeightDvrComponentMultiplicity,
-      relativeCycleWeightDvrStalkLength_fiber f i z η.val hη,
+      relativeCycleWeightDvrStalkLength_fiber f i z η.1 hη,
       ← relativeCycleWeightDvrFiberStalkLength (i ≫ f) z]
   have hfq : flatQuasiFiniteWeight (i ≫ f) z =
       ((Module.length (Z.presheaf.stalk z) ((Z.presheaf.stalk z) ⧸

@@ -24,12 +24,6 @@ fibre is described by its cohomology rather than by an isomorphism with a shifte
   degree on an étale chart through the image of the point.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -56,7 +50,7 @@ theorem finrank_homology_homModule_of_Q_iso {F : (BigFppfOver B S hS)ᵒᵖ ⥤ 
       ⟨yoneda.obj p.val.siteObject, isAlgebraicSpace_yoneda B S hS p.val.siteObject⟩)))
     (e : (DerivedCategory.Q).obj K ≅ D) (j : ℤ) :
     Module.finrank ((structureSheaf B S hS (yoneda.obj p.val.siteObject)
-        (isAlgebraicSpace_yoneda B S hS p.val.siteObject)).obj.obj
+        (isAlgebraicSpace_yoneda B S hS p.val.siteObject)).val.obj
           (op (idChart B S hS p.val.siteObject)))
       ((((homModule (SheafOfModules.unit _) (Stacks.SheafOfModules.unitEndRingHom.{u}
         (structureSheaf B S hS (yoneda.obj p.val.siteObject)
@@ -64,7 +58,7 @@ theorem finrank_homology_homModule_of_Q_iso {F : (BigFppfOver B S hS)ᵒᵖ ⥤ 
         (isTerminal_idChart B S hS p.val.siteObject))).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K).homology j) =
       Module.finrank ((structureSheaf B S hS (yoneda.obj p.val.siteObject)
-        (isAlgebraicSpace_yoneda B S hS p.val.siteObject)).obj.obj
+        (isAlgebraicSpace_yoneda B S hS p.val.siteObject)).val.obj
           (op (idChart B S hS p.val.siteObject)))
         ((homModule (SheafOfModules.unit _) (Stacks.SheafOfModules.unitEndRingHom.{u}
           (structureSheaf B S hS (yoneda.obj p.val.siteObject)
@@ -75,7 +69,7 @@ theorem finrank_homology_homModule_of_Q_iso {F : (BigFppfOver B S hS)ᵒᵖ ⥤ 
     (isAlgebraicSpace_yoneda B S hS p.val.siteObject)
   let hT := isTerminal_idChart B S hS p.val.siteObject
   let ρ := Stacks.SheafOfModules.unitEndRingHom.{u} O hT
-  let : Field (O.obj.obj (op (idChart B S hS p.val.siteObject))) :=
+  let : Field (O.val.obj (op (idChart B S hS p.val.siteObject))) :=
     (isField_structureSheaf_idChart B S hS p.val).toField
   have :=
     Stacks.SheafOfModules.projective_unit_of_mem O hT
@@ -98,7 +92,7 @@ chart on which `E` is free of rank `n` in degree `i`. -/
 theorem exists_pointsMap_mem_singleDegreeFreePoints_of_subsingleton
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) (i : ℤ)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) (i : ℤ)
     (p : GeometricPoint B S hS F)
     (c : (⟨yoneda.obj p.val.siteObject, isAlgebraicSpace_yoneda B S hS p.val.siteObject⟩ :
       AlgebraicSpaces B S hS) ⟶ X)
@@ -109,18 +103,18 @@ theorem exists_pointsMap_mem_singleDegreeFreePoints_of_subsingleton
       singleDegreeFreePoints B S hS E i n := by
   classical
   let K := p.val.siteObject
-  let x : GeometricPoint B S hS X.obj :=
+  let x : GeometricPoint B S hS X.1 :=
     ⟨FieldValuedPoint.map B S hS _ c.hom (GeometricPoint.tautological B S hS p).val, p.property⟩
   obtain ⟨N, A, hAret, ⟨a, b, hAa, hAb⟩, ⟨eA⟩⟩ :=
     exists_smallEtaleNeighborhood_hasStrictlyPerfectModel B S hS E hE x
   let V := N.chart
-  let TV := (SmallEtale.toOver B S hS X.obj).obj V
+  let TV := (SmallEtale.toOver B S hS X.1).obj V
   let bm : (⟨yoneda.obj K, isAlgebraicSpace_yoneda B S hS K⟩ : AlgebraicSpaces B S hS) ⟶
       ⟨yoneda.obj TV, isAlgebraicSpace_yoneda B S hS TV⟩ :=
     representedSpaceMap B S hS N.point
   have hbm : bm ≫ chartToSpace B S hS X V = c := by
     refine InducedCategory.hom_ext (yonedaEquiv.injective ?_)
-    change yonedaEquiv (yoneda.map N.point ≫ V.obj.hom) = yonedaEquiv c.hom
+    show yonedaEquiv (yoneda.map N.point ≫ V.obj.hom) = yonedaEquiv c.hom
     rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map]
     exact N.point_comp
   have := hAb
@@ -155,14 +149,14 @@ theorem exists_pointsMap_mem_singleDegreeFreePoints_of_subsingleton
       (modulePullbackUnitIso B S hS bm)
   have hψ : ∀ t, ψ t = ((BigFppfOver.toScheme B S hS).map N.point).appTop t :=
     baseChangeRingHom_representedSpaceMap B S hS (T' := K) (T := TV) N.point
-  let : Field (OK.obj.obj (op (idChart B S hS K))) :=
+  let : Field (OK.val.obj (op (idChart B S hS K))) :=
     (isField_structureSheaf_idChart B S hS p.val).toField
   let ebc := homModuleBaseChangeComplexIso (ρ := ρV) ρK hρK (modulePullback B S hS bm)
     (hF := modulePullback_additive bm) (modulePullbackUnitIso B S hS bm) hρV A hAret
-  let n : ℕ := Module.finrank (OK.obj.obj (op (idChart B S hS K)))
+  let n : ℕ := Module.finrank (OK.val.obj (op (idChart B S hS K)))
     ((homModule _ ρK).obj ((DerivedCategory.homologyFunctor _ i).obj
       ((smallEtaleDerivedModulePullback B S hS c).obj E)))
-  have hdim : ∀ j, Module.finrank (OK.obj.obj (op (idChart B S hS K)))
+  have hdim : ∀ j, Module.finrank (OK.val.obj (op (idChart B S hS K)))
       ((((ModuleCat.extendScalars.{u, u, u + 1} ψ).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj L).homology j) = if j = i then n else 0 := by
     intro j
@@ -185,12 +179,12 @@ theorem exists_pointsMap_mem_singleDegreeFreePoints_of_subsingleton
   have hpre : (BigFppfOver.toScheme B S hS).map N.point ⁻¹ᵁ W = ⊤ :=
     (Scheme.preimage_basicOpen_top _ g').trans
       ((congrArg _ (hψ g).symm).trans (Scheme.basicOpen_of_isUnit _ hgu))
-  have hw : chartPoint B S hS X.obj N ∈ W :=
+  have hw : chartPoint B S hS X.1 N ∈ W :=
     show IsLocalRing.closedPoint p.val.carrier ∈ (BigFppfOver.toScheme B S hS).map N.point ⁻¹ᵁ W
       from hpre ▸ trivial
   let N' := chartOpenNeighborhood B S hS N W hw
   let ι := (chartOpenNeighborhoodHom B S hS N W hw).hom
-  have hk : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map ι) ⁻¹ᵁ
+  have hk : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map ι) ⁻¹ᵁ
       (chartScheme V).basicOpen (show Γ(chartScheme V, ⊤) from g) = ⊤ :=
     W.ι_preimage_self
   obtain ⟨eθ⟩ := StacksDraft.Perfect.nonempty_homotopyEquiv_single_of_isUnit.{u, u + 1} L g i n eg

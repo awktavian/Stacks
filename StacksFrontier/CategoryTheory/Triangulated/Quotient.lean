@@ -722,88 +722,6 @@ theorem isLeast_trW_kernel_and_kernel_eq_self :
       kernel_iff_exists_isoClosure_biprod_and_isLeast_kernel P L
     exact le_antisymm (hlb ⟨inferInstance, inferInstance, inferInstance, le_rfl⟩) hmem.2.2.2
 
-open ZeroObject in
-omit [IsTriangulated C] in
-/-- For a subcategory `P` closed under isomorphisms and under the shifts, the morphism
-`X ⟶ 0` lies in `P.trW` exactly when `X` lies in `P`: the triangle `X ⟶ X ⟶ 0 ⟶ X⟦1⟧` is
-distinguished. -/
-private lemma trW_zero_iff (P : ObjectProperty C) [P.IsClosedUnderIsomorphisms]
-    [P.IsStableUnderShift ℤ] (X : C) : P.trW (0 : X ⟶ 0) ↔ P X :=
-  P.trW_iff_of_distinguished' _ (contractible_distinguished X)
-
-open ZeroObject in
-/-- **[Stacks, Tag 05RL].** Let `C` be a triangulated category. Consider the constructions
-`S ↦ B(S) = Ker(Q : C → S⁻¹C)` (the kernel of a localization `L : C ⥤ D` of `C` at `S`) on
-multiplicative systems `S` compatible with the triangulated structure, and `P ↦ S(P) = P.trW`
-(the morphisms fitting in a distinguished triangle whose third object is isomorphic to an object
-of `P`) on full triangulated subcategories `P`. Then
-
-1. `S(B(S))` is the saturation of `S`: the smallest saturated multiplicative system
-   ([Stacks, Tag 05Q8]) of `C` containing `S`;
-2. `B(S(P))` is the saturation of `P`: the smallest strictly full saturated
-   ([Stacks, Tag 05RB]) triangulated subcategory of `C` containing `P`;
-3. in particular the two constructions — `B` computed with the canonical localization
-   `S.Q : C ⥤ S.Localization` — are mutually inverse, order preserving bijections between the
-   (partially ordered) set of saturated multiplicative systems of `C` compatible with the
-   triangulated structure and the (partially ordered) set of strictly full saturated triangulated
-   subcategories of `C`.
-
-Part (2) is [Stacks, Tag 05RK] (`kernel_iff_exists_isoClosure_biprod_and_isLeast_kernel`), and
-that `S(P)` is a multiplicative system compatible with the triangulation is Mathlib's
-`ObjectProperty.trW` instances, with saturation from [Stacks, Tag 05RG]. A strictly full
-triangulated subcategory `P` is recovered from `S(P)` as the objects `X` with `(X ⟶ 0) ∈ S(P)`,
-which makes `P ↦ S(P)` an order embedding. -/
-@[stacks 05RL]
-theorem isLeast_trW_kernel_and_isLeast_kernel_and_orderIso :
-    (∀ (S : MorphismProperty C) [S.HasLeftCalculusOfFractions]
-        [S.HasRightCalculusOfFractions] [S.IsCompatibleWithTriangulation]
-        (L : C ⥤ D) [L.IsLocalization S],
-      IsLeast {S' : MorphismProperty C | S'.IsSaturated ∧ S ≤ S'} L.kernel.trW) ∧
-    (∀ (P : ObjectProperty C) [P.IsTriangulated] (L : C ⥤ D) [L.IsLocalization P.trW],
-      IsLeast {P' : ObjectProperty C | P'.IsClosedUnderIsomorphisms ∧ P'.IsTriangulated ∧
-        P'.IsSaturated ∧ P ≤ P'} L.kernel) ∧
-    ∃ e : {S : MorphismProperty C // S.IsSaturated ∧ S.IsCompatibleWithTriangulation} ≃o
-        {P : ObjectProperty C // P.IsClosedUnderIsomorphisms ∧ P.IsTriangulated ∧ P.IsSaturated},
-      (∀ S, (e S).val = S.val.Q.kernel) ∧ ∀ P, (e.symm P).val = P.val.trW := by
-  refine ⟨(isLeast_trW_kernel_and_kernel_eq_self (D := D)).1,
-    fun P _ L _ ↦ (kernel_iff_exists_isoClosure_biprod_and_isLeast_kernel P L).2, ?_⟩
-  let φ : {P : ObjectProperty C // P.IsClosedUnderIsomorphisms ∧ P.IsTriangulated ∧
-      P.IsSaturated} → {S : MorphismProperty C // S.IsSaturated ∧
-      S.IsCompatibleWithTriangulation} := fun P ↦
-    ⟨P.val.trW, by
-      have := P.property.1; have := P.property.2.1
-      exact ⟨((hasCalculusOfFractions_isCompatibleWithTriangulation_and_isSaturated_iff P.val
-          P.val.trW (fun _ _ f ↦ by
-            rw [← P.val.trW_isoClosure, trW_iff]; simp only [exists_prop])).2).2
-          P.property.2.2, inferInstance⟩⟩
-  let ψ : {S : MorphismProperty C // S.IsSaturated ∧ S.IsCompatibleWithTriangulation} →
-      {P : ObjectProperty C // P.IsClosedUnderIsomorphisms ∧ P.IsTriangulated ∧
-      P.IsSaturated} := fun S ↦
-    ⟨S.val.Q.kernel, by
-      have := S.property.1.hasLeftCalculusOfFractions; have := S.property.2
-      obtain ⟨htri, hsat⟩ := Functor.isTriangulated_and_isSaturated_kernel S.val.Q
-      exact ⟨isClosedUnderIsomorphisms_kernel _, htri, hsat⟩⟩
-  refine ⟨OrderIso.symm
-    { toFun := φ
-      invFun := ψ
-      left_inv := fun P ↦ by
-        have := P.property.1; have := P.property.2.1; have := P.property.2.2
-        exact Subtype.ext
-          ((isLeast_trW_kernel_and_kernel_eq_self (D := P.val.trW.Localization)).2 P.val
-              P.val.trW.Q)
-      right_inv := fun S ↦ by
-        have := S.property.1.hasLeftCalculusOfFractions
-        have := S.property.1.hasRightCalculusOfFractions
-        have := S.property.2
-        have h := (isLeast_trW_kernel_and_kernel_eq_self (D := S.val.Localization)).1 S.val S.val.Q
-        exact Subtype.ext (le_antisymm (h.2 ⟨S.property.1, le_rfl⟩) h.1.2)
-      map_rel_iff' := fun {P P'} ↦ by
-        have := P.property.1; have := P.property.2.1; have := P'.property.1; have := P'.property.2.1
-        change P.val.trW ≤ P'.val.trW ↔ P.val ≤ P'.val
-        refine ⟨fun h X hX ↦ ?_, fun h ↦ trW_monotone h⟩
-        exact (trW_zero_iff P'.val X).1 (h (0 : X ⟶ 0) ((trW_zero_iff P.val X).2 hX)) },
-    fun _ ↦ rfl, fun _ ↦ rfl⟩
-
 end CategoryTheory.ObjectProperty
 
 end Correspondence
@@ -1158,6 +1076,8 @@ section
 
 @[expose] public section
 
+set_option backward.isDefEq.respectTransparency false
+
 
 open CategoryTheory CategoryTheory.Triangulated CategoryTheory.Pretriangulated Limits
 
@@ -1245,6 +1165,7 @@ theorem homological_universal_property
       (Localization.lift H hinv P.trW.Q) H (Localization.fac H hinv P.trW.Q)
   · exact existsUnique_iso_lift P.trW H hinv
 
+set_option backward.isDefEq.respectTransparency true in
 /-- A functor out of `P.trW.Localization` that is triangulated for the pretriangulated structure
 `Triangulated.Localization.pretriangulated` is triangulated for the canonical one. -/
 private theorem isTriangulated_bridge

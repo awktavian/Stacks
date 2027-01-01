@@ -36,14 +36,14 @@ private lemma exists_irreducibleComponent_ideal_eq_minimalPrime
     (p : Ideal Γ(S, U)) (hp : p ∈ minimalPrimes Γ(S, U)) :
     ∃ Z : irreducibleComponents S,
       (Scheme.IdealSheafData.vanishingIdeal
-        ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩).ideal U = p := by
+        ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩).ideal U = p := by
   let x : PrimeSpectrum Γ(S, U) := ⟨p, hp.1.1⟩
   have hxcomp : closure ({x} : Set (PrimeSpectrum Γ(S, U))) ∈
       irreducibleComponents (PrimeSpectrum Γ(S, U)) :=
     PrimeSpectrum.vanishingIdeal_mem_minimalPrimes.mp (by simpa [x] using hp)
-  have : IsOpenImmersion U.property.fromSpec := IsAffineOpen.isOpenImmersion_fromSpec U.property
-  let f : PrimeSpectrum Γ(S, U) → S := fun y => U.property.fromSpec y
-  have hf : Topology.IsOpenEmbedding f := U.property.fromSpec.isOpenEmbedding
+  have : IsOpenImmersion U.2.fromSpec := IsAffineOpen.isOpenImmersion_fromSpec U.2
+  let f : PrimeSpectrum Γ(S, U) → S := fun y => U.2.fromSpec y
+  have hf : Topology.IsOpenEmbedding f := U.2.fromSpec.isOpenEmbedding
   obtain ⟨Z, hZ, hxZ⟩ :=
     exists_mem_irreducibleComponents_subset_of_isIrreducible
       ({f x} : Set S) isIrreducible_singleton
@@ -56,7 +56,7 @@ private lemma exists_irreducibleComponent_ideal_eq_minimalPrime
   have hset : f ⁻¹' Z = closure ({x} : Set (PrimeSpectrum Γ(S, U))) :=
     (Set.Subset.antisymm hsub (hxcomp.2 hprecomp.1 hsub)).symm
   refine ⟨⟨Z, hZ⟩, ?_⟩
-  change PrimeSpectrum.vanishingIdeal (f ⁻¹' Z) = p
+  show PrimeSpectrum.vanishingIdeal (f ⁻¹' Z) = p
   rw [hset, PrimeSpectrum.vanishingIdeal_closure, PrimeSpectrum.vanishingIdeal_singleton]
 
 /-- The two formulations of catenarity of a ring agree: chains of primes with bounded length
@@ -94,7 +94,7 @@ theorem isUniversallyCatenary_iff_irreducibleComponents
     IsUniversallyCatenary S ↔
       ∀ Z : irreducibleComponents S,
         let I : S.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal
-          ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩
+          ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩
         let : IsLocallyNoetherian I.subscheme :=
           LocallyOfFiniteType.isLocallyNoetherian I.subschemeι
         IsUniversallyCatenary I.subscheme := by
@@ -111,12 +111,12 @@ theorem isUniversallyCatenary_iff_irreducibleComponents
       intro p hp
       obtain ⟨Z, hZideal⟩ := exists_irreducibleComponent_ideal_eq_minimalPrime S U p hp
       let I : S.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal
-        ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩
+        ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩
       have hLN : IsLocallyNoetherian I.subscheme :=
         LocallyOfFiniteType.isLocallyNoetherian I.subschemeι
-      have hVring : Ring.IsUniversallyCatenary Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U.val) :=
+      have hVring : Ring.IsUniversallyCatenary Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U.1) :=
         (isUniversallyCatenary_iff_forall_affineOpens I.subscheme).mp (hcomp Z)
-          ⟨_, U.property.preimage I.subschemeι⟩
+          ⟨_, U.2.preimage I.subschemeι⟩
       have hquotI : Ring.IsUniversallyCatenary (Γ(S, U) ⧸ I.ideal U) :=
         Ring.IsUniversallyCatenary.of_surjective
           (I.subschemeObjIso U).commRingCatIsoToRingEquiv.surjective hVring

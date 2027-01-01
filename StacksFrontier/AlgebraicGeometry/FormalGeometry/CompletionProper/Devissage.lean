@@ -147,11 +147,11 @@ public theorem wellFoundedGT_of_isNoetherian (X : Scheme.{u}) [IsNoetherian X] :
   have hAff : ∀ i : 𝒰.I₀, IsAffine (𝒰.X i) := fun i => by dsimp [𝒰]; infer_instance
   let U : 𝒰.I₀ → X.affineOpens := fun i =>
     ⟨(𝒰.f i).opensRange, have := hAff i; isAffineOpen_opensRange (𝒰.f i)⟩
-  have hU : ⨆ i, (U i).val = ⊤ := 𝒰.iSup_opensRange
+  have hU : ⨆ i, (U i).1 = ⊤ := 𝒰.iSup_opensRange
   have hstab : ∀ i : 𝒰.I₀, ∃ n : ℕ, ∀ m : ℕ, n ≤ m →
       (a n).ideal (U i) = (a m).ideal (U i) := by
     intro i
-    have hN : IsNoetherianRing Γ(X, (U i).val) := IsLocallyNoetherian.component_noetherian (U i)
+    have hN : IsNoetherianRing Γ(X, (U i).1) := IsLocallyNoetherian.component_noetherian (U i)
     exact monotone_stabilizes_iff_noetherian.mpr hN
       ⟨fun n => (a n).ideal (U i), fun p q hpq => le_def.mp (a.monotone hpq) (U i)⟩
   let start : 𝒰.I₀ → ℕ := fun i => Classical.choose (hstab i)

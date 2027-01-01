@@ -128,7 +128,7 @@ def supportedPointsHom : P ⟶ yoneda.obj (Over.mk (q ≫ j)) ⋙ uliftFunctor.{
     (hP g.unop ⟨a⟩).choose_spec a
   naturality g₁ g₂ h := by
     ext a
-    exact ULift.ext (supportedPoint_naturality j q P e h.unop _ _ _ _ a)
+    exact ULift.ext _ _ (supportedPoint_naturality j q P e h.unop _ _ _ _ a)
 
 /-- The comparison morphism `supportedPointsHom` is bijective at every object. -/
 theorem bijective_supportedPointsHom_app (g : (Over U)ᵒᵖ) :
@@ -139,7 +139,7 @@ theorem bijective_supportedPointsHom_app (g : (Over U)ᵒᵖ) :
       congrArg (fun s => s.down.left) haa
     exact (P.mapIso (mapObjMkIso j _ (hP g.unop ⟨a⟩).choose_spec).op).toEquiv.injective
       ((e.app (op (Over.mk (hP g.unop ⟨a⟩).choose))).toEquiv.injective
-        (ULift.ext (Over.OverMorphism.ext h1)))
+        (ULift.ext _ _ (Over.OverMorphism.ext h1)))
   · let t₀ : g.unop.left ⟶ Z := s.down.left ≫ q
     have ht₀ : t₀ ≫ j = g.unop.hom := by
       simpa [t₀] using Over.w s.down
@@ -147,14 +147,14 @@ theorem bijective_supportedPointsHom_app (g : (Over U)ᵒᵖ) :
     let b := e.inv.app (op (Over.mk t₀))
       (ULift.up (Over.homMk s.down.left rfl : Over.mk t₀ ⟶ Over.mk q))
     refine ⟨P.map ε.inv.op b, ?_⟩
-    change supportedPoint j q P e g.unop _ _ (P.map ε.inv.op b) = s
+    show supportedPoint j q P e g.unop _ _ (P.map ε.inv.op b) = s
     rw [supportedPoint_congr j q P e g.unop _ t₀ _ ht₀]
     have hb : P.map ε.hom.op (P.map ε.inv.op b) = b := (P.mapIso ε.op).inv_hom_id_apply b
     have hl : supportedLift j q P e g.unop t₀ ht₀ (P.map ε.inv.op b) =
         (Over.homMk s.down.left rfl : Over.mk t₀ ⟶ Over.mk q) :=
       (congrArg (fun x => (e.hom.app (op (Over.mk t₀)) x).down) hb).trans
         (congrArg ULift.down (Iso.inv_hom_id_app_apply e _ _))
-    exact ULift.ext (Over.OverMorphism.ext (congrArg (fun m => m.left) hl))
+    exact ULift.ext _ _ (Over.OverMorphism.ext (congrArg (fun m => m.left) hl))
 
 /-- **A presheaf supported on a monomorphism and representable there is representable.**
 Let `j : Z ⟶ U` be a monomorphism and `P` a presheaf on `C/U` such that every object of `C/U`
@@ -268,16 +268,16 @@ restriction along `j` of the functor of points of `p`: the first projection. -/
 def spacePointsOverBaseChangeHom :
     spacePointsOver (fiberProductSndToRight p j) ⟶
       (CostructuredArrow.map j).op ⋙ spacePointsOver p where
-  app T := ↾fun x => ⟨(pullback.fst p.hom j.hom).app _ x.val, by
-    calc p.hom.app _ ((pullback.fst p.hom j.hom).app _ x.val)
-        = (pullback.fst p.hom j.hom ≫ p.hom).app _ x.val := rfl
-      _ = (pullback.snd p.hom j.hom ≫ j.hom).app _ x.val := by rw [pullback.condition]
-      _ = j.hom.app _ ((pullback.snd p.hom j.hom).app _ x.val) := rfl
-      _ = j.hom.app _ (testPoint T.unop) := congrArg (j.hom.app _) x.property
+  app T := ↾fun x => ⟨(pullback.fst p.hom j.hom).app _ x.1, by
+    calc p.hom.app _ ((pullback.fst p.hom j.hom).app _ x.1)
+        = (pullback.fst p.hom j.hom ≫ p.hom).app _ x.1 := rfl
+      _ = (pullback.snd p.hom j.hom ≫ j.hom).app _ x.1 := by rw [pullback.condition]
+      _ = j.hom.app _ ((pullback.snd p.hom j.hom).app _ x.1) := rfl
+      _ = j.hom.app _ (testPoint T.unop) := congrArg (j.hom.app _) x.2
       _ = testPoint ((CostructuredArrow.map j).obj T.unop) := (testPoint_map j T.unop).symm⟩
   naturality T T' f := by
     refine ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_
-    exact NatTrans.naturality_apply (pullback.fst p.hom j.hom) f.unop.left.op x.val
+    exact NatTrans.naturality_apply (pullback.fst p.hom j.hom) f.unop.left.op x.1
 
 /-- The comparison `spacePointsOverBaseChangeHom` is bijective at every test scheme: an element
 of the fibre product of presheaves is determined by its two projections, and every compatible
@@ -289,11 +289,9 @@ theorem bijective_spacePointsOverBaseChangeHom_app (T : (SchemesOver W)ᵒᵖ) :
   obtain ⟨-, hinj, hsurj⟩ := (Types.isPullback_iff _ _ _ _).1 sq
   constructor
   · intro x y hxy
-    exact Subtype.ext (hinj x.val y.val
-        ⟨congrArg Subtype.val hxy, x.property.trans y.property.symm⟩)
+    exact Subtype.ext (hinj x.1 y.1 ⟨congrArg Subtype.val hxy, x.2.trans y.2.symm⟩)
   · intro y
-    obtain ⟨z, hz₁, hz₂⟩ := hsurj y.val (testPoint T.unop) (y.property.trans
-        (testPoint_map j T.unop))
+    obtain ⟨z, hz₁, hz₂⟩ := hsurj y.1 (testPoint T.unop) (y.2.trans (testPoint_map j T.unop))
     exact ⟨⟨z, hz₂⟩, Subtype.ext hz₁⟩
 
 /-- **The functor of points of a base change.**  The functor of points over `W` of the base
@@ -393,23 +391,23 @@ def overSchemeTestPointsIso {Z₀ Y₁ : BigFppfOver B S hS} {H₀ : AlgebraicSp
     (overSchemeTest Z₀).op ⋙ spacePointsOver p ≅ yoneda.obj (Over.mk P) :=
   NatIso.ofComponents
     (fun g => Equiv.toIso
-      { toFun := fun x => Over.homMk (e.hom.app (op g.unop.left) x.val) (by
-          change (yoneda.map P).app (op g.unop.left) (e.hom.app (op g.unop.left) x.val) = g.unop.hom
+      { toFun := fun x => Over.homMk (e.hom.app (op g.unop.left) x.1) (by
+          change (yoneda.map P).app (op g.unop.left) (e.hom.app (op g.unop.left) x.1) = g.unop.hom
           rw [← he]
-          refine Eq.trans ?_ (x.property.trans (yonedaEquiv_yoneda_map g.unop.hom))
-          exact congrArg (p.hom.app (op g.unop.left)) (Iso.hom_inv_id_app_apply e _ x.val))
+          refine Eq.trans ?_ (x.2.trans (yonedaEquiv_yoneda_map g.unop.hom))
+          exact congrArg (p.hom.app (op g.unop.left)) (Iso.hom_inv_id_app_apply e _ x.1))
         invFun := fun s => ⟨e.inv.app (op g.unop.left) s.left, by
           change (e.inv ≫ p.hom).app (op g.unop.left) s.left = yonedaEquiv (yoneda.map g.unop.hom)
           rw [he, yonedaEquiv_yoneda_map]
           exact Over.w s⟩
-        left_inv := fun x => Subtype.ext (Iso.hom_inv_id_app_apply e _ x.val)
+        left_inv := fun x => Subtype.ext (Iso.hom_inv_id_app_apply e _ x.1)
         right_inv := fun s =>
           Over.OverMorphism.ext (Iso.inv_hom_id_app_apply e (op g.unop.left) _) })
     (fun f => by
       ext x
       apply Over.OverMorphism.ext
       dsimp
-      exact NatTrans.naturality_apply e.hom f.unop.left.op x.val)
+      exact NatTrans.naturality_apply e.hom f.unop.left.op x.1)
 
 /-- **Representability on `(Sch/Z)` from a subscheme.**  Let `i : Z₀ ⟶ Z` be a monomorphism of
 schemes and `R` a functor on the test schemes over `Z` such that every test scheme at which `R`

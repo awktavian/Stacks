@@ -173,7 +173,7 @@ theorem tensorIntersectionIso_hom_tensorEmbedding :
         tensorEmbedding sX sX' sY sY' a a' hqA hqA' =
       pullback.fst _ _ ≫ pullback.fst (tensorPr₁₃ sX sX' sY sY') a := by
   rw [← Iso.eq_inv_comp]
-  change _ = tensorIntersectionInv sX sX' sY sY' a a' hqA hqA' ≫ _ ≫ _
+  show _ = tensorIntersectionInv sX sX' sY sY' a a' hqA hqA' ≫ _ ≫ _
   rw [tensorIntersectionInv, pullback.lift_fst_assoc, pullback.lift_fst]
 
 /-- `A ×_k A'` is a closed subscheme of `(X × X') × (Y × Y')` when `A ⊆ X × Y` and
@@ -213,10 +213,10 @@ private theorem deltaDimension_pullback_fst_comp (k : Type u) [Field k] {P Q A :
     (sQ : Q ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType sQ] (hsP : p ≫ sQ = sP) (r : ℕ)
     (hp : RelativeDimension p r) {m : ℤ}
     (hA : ∀ T : irreducibleComponents A, deltaDimension (fieldChowSituation k) (a ≫ sQ)
-      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = m)
+      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = m)
     (T : irreducibleComponents (Limits.pullback p a : Scheme.{u})) :
     deltaDimension (fieldChowSituation k) (pullback.fst p a ≫ sP)
-      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = m + r := by
+      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = m + r := by
   rw [deltaDimension_congr (g := pullback.snd p a ≫ a ≫ sQ)
     (by rw [← pullback.condition_assoc, hsP])]
   exact deltaDimension_irreducibleComponent_of_flat _ _ r (relativeDimension_pullback_snd _ a _ hp)
@@ -250,12 +250,11 @@ theorem tensorInt_closedSubscheme {d d' e e' : ℕ} (hX : RelativeDimension sX d
   set i₁ := pullback.fst (tensorPr₁₃ sX sX' sY sY') a
   set i₂ := pullback.fst (tensorPr₂₄ sX sX' sY sY') a'
   have hAc : ∀ T : irreducibleComponents A, deltaDimension (fieldChowSituation k)
-      (a ≫ prodBase sX sY) ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ =
+      (a ≫ prodBase sX sY) ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ =
         (e : ℤ) - r := fun T ↦ (deltaDimension_congr hqA _).trans
     (deltaDimension_irreducibleComponent_of_relativeDimension_eq k _ hA hnA T)
   have hAc' : ∀ T : irreducibleComponents A', deltaDimension (fieldChowSituation k)
-      (a' ≫ prodBase sX' sY') ⟨T, T.property.1,
-          isClosed_of_mem_irreducibleComponents _ T.property⟩ =
+      (a' ≫ prodBase sX' sY') ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ =
         (e' : ℤ) - r' := fun T ↦ (deltaDimension_congr hqA' _).trans
     (deltaDimension_irreducibleComponent_of_relativeDimension_eq k _ hA' hnA' T)
   have h₁ := deltaDimension_pullback_fst_comp k (tensorPr₁₃ sX sX' sY sY') a (prodBase sX sY)

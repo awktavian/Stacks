@@ -70,6 +70,7 @@ namespace Stacks.Cohomology.DerivedInternalHomPullback
 universe u
 
 attribute [local instance_reducible] StacksDraft.KFlat.modulePullback
+  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
 
 /-! ### Tag 08J8 in its internal-hom variable, at the cochain level -/
 
@@ -106,7 +107,7 @@ theorem curryHomEquivPair_dinaturality
         AlgebraicGeometry.RingedSite.curryHomEquivPair
           (AlgebraicGeometry.RingedSpace.ringedSite Z) A B C ψ := by
   rw [uncurry_map_id_mkHom
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z).sheaf).map₂HomologicalComplex
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z).sheaf).map₂HomologicalComplexReg
       (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)) A φ]
   exact AlgebraicGeometry.RingedSite.curryHomEquiv_dinaturality
     (AlgebraicGeometry.RingedSpace.ringedSite Z) A C φ ψ
@@ -199,7 +200,7 @@ theorem additive_sheafHomComplexFlip (Z : RingedSpace.{u, u})
     ((AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
       (AlgebraicGeometry.RingedSpace.ringedSite Z)).flip.obj F).Additive where
   map_add {K L f g} := by
-    change AlgebraicGeometry.RingedSite.homMap (AlgebraicGeometry.RingedSpace.ringedSite Z)
+    show AlgebraicGeometry.RingedSite.homMap (AlgebraicGeometry.RingedSpace.ringedSite Z)
         (f + g).unop (𝟙 F) =
       AlgebraicGeometry.RingedSite.homMap (AlgebraicGeometry.RingedSpace.ringedSite Z)
           f.unop (𝟙 F) +

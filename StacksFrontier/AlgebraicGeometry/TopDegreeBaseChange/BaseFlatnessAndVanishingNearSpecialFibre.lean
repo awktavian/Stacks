@@ -81,8 +81,7 @@ clause (b) of [Stacks, Tag 0E7K], recorded as open in `DirectImageStructureSheaf
 The induced morphism on the fibres over `s` is written `pullback.snd f (q.fiberι s)`: its
 target is `Y_s = q.fiber s`, and its source `X ×_Y Y_s` is `X_s`, the fibre of `X ⟶ S` over `s`.
 This is the spelling in which the base-change hypothesis `hbc` is already stated, so no transport
-is needed; the `Stacks.Flatness.fiberHom f q s` of
-`StacksFrontier/AlgebraicGeometry/Morphisms/Flat/FibrewiseFiber.lean` is the same morphism
+is needed; the `Stacks.Flatness.fiberHom f q s` of `StacksFrontier/AlgebraicGeometry/Morphisms/Flat/FibrewiseFiber.lean` is the same morphism
 presented as a lift into a fibre product.
 
 The open is the complement of `SheafOfModules.supp (R¹f_*𝒪_X)`, which is closed because of the
@@ -123,7 +122,7 @@ theorem isZero_restrict_of_forall_notMem_supp (M : Y.Modules) (V : Y.Opens)
     (h : ∀ y : Y, y ∈ V → y ∉ SheafOfModules.supp M) :
     IsZero ((Scheme.Modules.restrictFunctor V.ι).obj M) := by
   refine isZero_of_forall_isZero_stalk _ fun w => ?_
-  exact IsZero.of_iso ((notMem_supp_iff_isZero_stalk _ _).mp (h _ w.property))
+  exact IsZero.of_iso ((notMem_supp_iff_isZero_stalk _ _).mp (h _ w.2))
     ((Scheme.Modules.restrictStalkNatIso _ w).app M)
 
 /-- **The base-change half of a vanishing over an open.** If `R¹f_*𝒪_X` vanishes over `V`, then

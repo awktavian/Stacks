@@ -102,7 +102,8 @@ private lemma not_isZero_tensorObj_apply (V W : GradedObject ℤ (ModuleCat.{w} 
     rw [Module.finrank_tensorProduct, ha, hb]
   have : Nontrivial (V a ⊗[F] W b) := Module.nontrivial_of_finrank_eq_succ h₁
   have := (GradedObject.Monoidal.ιTensorObj_injective V W a b (a + b) rfl).nontrivial
-  rwa [ModuleCat.isZero_iff_subsingleton, ← not_nontrivial_iff_subsingleton, not_not]
+  rw [ModuleCat.isZero_iff_subsingleton, ← not_nontrivial_iff_subsingleton, not_not]
+  assumption
 
 section Braided
 
@@ -126,7 +127,7 @@ def motiveFunctorLefschetzIso :
     (by
       funext n
       ext v
-      exact congrArg Subtype.val (fibrePoint_apply_of_mem_ker hA hB hC x hx n v v.property))
+      exact congrArg Subtype.val (fibrePoint_apply_of_mem_ker hA hB hC x hx n v v.2))
     (by
       funext n
       ext v

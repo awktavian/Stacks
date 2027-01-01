@@ -266,7 +266,7 @@ theorem isOpen_setOf_isGorensteinAt_specMap {R A : Type u} [CommRing R] [CommRin
     have hbc := congrArg (ι z ∈ ·)
       (setOf_isGorensteinAt_pullback_eq_preimage f₀ g₀
         (isLocallyNoetherian_fiber_of_locallyOfFinitePresentation f₀) hs)
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, eq_iff_iff] at hbc ⊢
+    simp only [Set.mem_setOf_eq, Set.mem_preimage, eq_iff_iff] at hbc ⊢
     rw [← hbc, ← isGorensteinAt_comp_iff_of_isOpenImmersion_left ι (pullback.snd f₀ g₀) hs
       (hsnd ▸ hf) z]
     exact isGorensteinAt_congr hsnd.symm hf _ z
@@ -319,7 +319,7 @@ theorem isOpen_setOf_isGorensteinAt_of_locallyOfFinitePresentation {X S : Scheme
       (isLocallyNoetherian_fiber_of_locallyOfFinitePresentation f) x} := by
   let W : X.Opens := ⟨{x | IsFlatAt f.toLRSHom.toShHom x}, isOpen_setOf_isFlatAt f⟩
   have : Flat (W.ι ≫ f) := (Flat.iff_flat_stalkMap _).mpr fun z =>
-    (flatAt_precomp_openImmersion_iff W.ι f z).mp z.property
+    (flatAt_precomp_openImmersion_iff W.ι f z).mp z.2
   have hopen := isOpen_setOf_isGorensteinAt (W.ι ≫ f)
   have hpt (z : W.toScheme) :
       IsGorensteinAt (W.ι ≫ f) (isLocallyNoetherian_fiber_of_locallyOfFinitePresentation _) z ↔

@@ -45,10 +45,6 @@ coherent by Stacks 08AR.
 * [Stacks Project, Tag 0D6E](https://stacks.math.columbia.edu/tag/0D6E)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -58,6 +54,8 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -72,19 +70,19 @@ degree zero.**  `Rf_*(𝓜[0])` has no cohomology below degree zero by left t-ex
 by hypothesis, so it is an object placed in degree zero, and its degree-zero cohomology is
 `R^0 f_*𝓜 = f_*𝓜`. -/
 theorem nonempty_derivedModulePushforward_single_iso (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS X.obj X.property)
+    (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : ∀ q : ℕ, 0 < q →
-      have := hasInjectiveResolutions_modules B S hS X.obj X.property
+      have := hasInjectiveResolutions_modules B S hS X.1 X.2
       IsZero (((modulePushforward B S hS f).rightDerived q).obj M)) :
     Nonempty ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj M) ≅
-      (DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj M) ≅
+      (DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj
         ((modulePushforward B S hS f).obj M)) := by
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
   have : (modulePushforward B S hS f).IsRightAdjoint :=
     ⟨_, ⟨modulePullbackAdjunction B S hS f⟩⟩
   set K := (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
-    ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj M)
+    ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj M)
   have : K.IsGE 0 :=
     Stacks.DerivedFunctor.isGE_totalRightDerived_obj (modulePushforward B S hS f) _ 0
   have : K.IsLE 0 := by
@@ -111,17 +109,15 @@ images of `𝓖` along the affine `i` vanish (Stacks 073H), so `Ri_*(𝓖[0]) �
 `R(i ≫ f)_* ≅ Rf_* ∘ Ri_*` (Stacks 0D6E) gives the identification on cohomology. -/
 theorem exists_closedSubspace_higherDirectImage_iso (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
-    (hsupp : HasProperSupport B S hS X.property Y.property f.hom hf
-        ((SheafOfModules.toSheaf _).obj F)) :
-    ∃ (W : AlgebraicSpaces B S hS) (i : W ⟶ X) (G : Modules.{u, u} B S hS W.obj W.property),
-      IsClosedImmersion B S hS i.hom ∧ G.IsQuasicoherentOnSite ∧
-      IsCoherent B S hS W.obj W.property G ∧
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
+    (hsupp : HasProperSupport B S hS X.2 Y.2 f.hom hf ((SheafOfModules.toSheaf _).obj F)) :
+    ∃ (W : AlgebraicSpaces B S hS) (i : W ⟶ X) (G : Modules.{u, u} B S hS W.1 W.2),
+      IsClosedImmersion B S hS i.hom ∧ G.IsQuasicoherentOnSite ∧ IsCoherent B S hS W.1 W.2 G ∧
         IsProper B S hS (i ≫ f).hom ∧
         ∀ p : ℕ,
-          have := hasInjectiveResolutions_modules B S hS X.obj X.property
-          have := hasInjectiveResolutions_modules B S hS W.obj W.property
+          have := hasInjectiveResolutions_modules B S hS X.1 X.2
+          have := hasInjectiveResolutions_modules B S hS W.1 W.2
           Nonempty (((modulePushforward B S hS f).rightDerived p).obj F ≅
             ((modulePushforward B S hS (i ≫ f)).rightDerived p).obj G) := by
   have _hFc := hF
@@ -129,15 +125,14 @@ theorem exists_closedSubspace_higherDirectImage_iso (f : X ⟶ Y)
     ((hasProperSupport_tfae B S hS X Y f.hom hf F hF.toIsQuasicoherentOnSite
       (isFiniteTypeOnSite_of_isCoherentOnSite B S hS X F)
       hF.toIsCoherentOnSite.isFiniteType).out 1 3).1 hsupp
-  have hXn := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property Y.property f.hom hf hY
+  have hXn := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 Y.2 f.hom hf hY
   have hGcoh := isCoherent_of_modulePushforward_closedSubspace B S hS X hXn F Z G hGqc e
   obtain ⟨eG⟩ := nonempty_derivedModulePushforward_single_iso B S hS
     (closedSubspaceInclusion B S hS X Z) G (fun q hq =>
       isZero_rightDerived_modulePushforward_of_isAffineHom_of_isQuasicoherentOnSite B S hS
         (closedSubspaceInclusion B S hS X Z)
-        (isAffineHom_of_isClosedImmersion B S hS _ Z.property.2) G hGqc q hq)
-  refine ⟨closedSubspaceToSpace B S hS X Z, closedSubspaceInclusion B S hS X Z, G,
-      Z.property.2, hGqc,
+        (isAffineHom_of_isClosedImmersion B S hS _ Z.2.2) G hGqc q hq)
+  refine ⟨closedSubspaceToSpace B S hS X Z, closedSubspaceInclusion B S hS X Z, G, Z.2.2, hGqc,
     hGcoh, hZp, fun p => ⟨?_⟩⟩
   exact (homologyDerivedModulePushforwardSingleIso B S hS f F 0 p p (by simp)).symm ≪≫
     (DerivedCategory.homologyFunctor _ (p : ℤ)).mapIso
@@ -159,16 +154,15 @@ By `AlgebraicGeometry.Space.exists_closedSubspace_higherDirectImage_iso`,
 @[stacks 08GC, ega "III 3.2.1" "more general", ega "III 4.1.10" "more general"]
 theorem isCoherent_higherDirectImage_of_hasProperSupport (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
-    (hsupp : HasProperSupport B S hS X.property Y.property f.hom hf
-        ((SheafOfModules.toSheaf _).obj F))
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
+    (hsupp : HasProperSupport B S hS X.2 Y.2 f.hom hf ((SheafOfModules.toSheaf _).obj F))
     (p : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    IsCoherent B S hS Y.obj Y.property (((modulePushforward B S hS f).rightDerived p).obj F) := by
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    IsCoherent B S hS Y.1 Y.2 (((modulePushforward B S hS f).rightDerived p).obj F) := by
   obtain ⟨W, i, G, -, -, hGcoh, hZp, he⟩ :=
     exists_closedSubspace_higherDirectImage_iso B S hS f hf hY F hF hsupp
-  exact isCoherent_of_iso B S hS Y.property (he p).some.symm
+  exact isCoherent_of_iso B S hS Y.2 (he p).some.symm
     (isCoherent_higherDirectImage_of_isProper B S hS _ hZp hY G hGcoh p)
 
 /-- **The higher direct images of a coherent module with proper support vanish in high degrees**,
@@ -179,13 +173,12 @@ Stacks 073G bounds its higher direct images of quasi-coherent modules.  This is 
 from above in the proof of Stacks 08GK. -/
 theorem exists_isZero_higherDirectImage_of_hasProperSupport (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
-    (hsupp : HasProperSupport B S hS X.property Y.property f.hom hf
-        ((SheafOfModules.toSheaf _).obj F)) :
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
+    (hsupp : HasProperSupport B S hS X.2 Y.2 f.hom hf ((SheafOfModules.toSheaf _).obj F)) :
     ∃ N : ℕ, ∀ p : ℕ, N ≤ p →
-      have := hasInjectiveResolutions_modules B S hS X.obj X.property
+      have := hasInjectiveResolutions_modules B S hS X.1 X.2
       IsZero (((modulePushforward B S hS f).rightDerived p).obj F) := by
   obtain ⟨W, i, G, -, hGqc, -, hZp, he⟩ :=
     exists_closedSubspace_higherDirectImage_iso B S hS f hf hY F hF hsupp

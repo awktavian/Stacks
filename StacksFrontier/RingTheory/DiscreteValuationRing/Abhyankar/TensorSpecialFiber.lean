@@ -39,10 +39,10 @@ theorem weaklyUnramified_and_separable_of_formallySmooth
       (algebraMap A B) (IsLocalRing.maximalIdeal B)) :
     (IsLocalRing.maximalIdeal A).map (algebraMap A B) =
       IsLocalRing.maximalIdeal B ∧
-    Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField A)
+    Algebra.IsSeparableExtension (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField B) := by
   obtain ⟨hweak, hsep⟩ :=
-    (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A B).mp
+    (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A B).mp
       hformal
   obtain ⟨_, hpow, _, _⟩ := ramificationIndex_characterization A B
   change ramificationIndex A B = 1 at hweak
@@ -52,10 +52,10 @@ theorem weaklyUnramified_and_separable_of_formallySmooth
 private theorem reduced_residue_tensor_of_separable
     (k F E : Type*) [Field k] [Field F] [Field E]
     [Algebra k F] [Algebra k E]
-    (hsep : Algebra.IsTranscendentalSeparable k F) :
+    (hsep : Algebra.IsSeparableExtension k F) :
     IsReduced (F ⊗[k] E) := by
   have hgeom : Algebra.IsGeometricallyReduced k F :=
-    ((Algebra.isTranscendentalSeparable_tfae k F (ringExpChar k)).out 1 4).mp hsep
+    ((Algebra.isSeparableExtension_tfae k F (ringExpChar k)).out 1 4).mp hsep
   let : IsReduced (E ⊗[k] F) :=
     hgeom.isReduced_tensorProduct k E F
   exact isReduced_of_injective
@@ -153,7 +153,7 @@ private theorem local_branch_generic_artinian
   let : SMul W Q := Algebra.toSMul
   have : IsScalarTower R W Q := IsScalarTower.of_algebraMap_eq' (by
     ext x
-    change (algebraMap Rp Q) (algebraMap R Rp x) =
+    show (algebraMap Rp Q) (algebraMap R Rp x) =
       g (algebraMap R W x)
     simp [g, IsLocalization.Away.map])
   let N := IsLocalization.localizationLocalizationSubmodule p.primeCompl
@@ -284,7 +284,7 @@ private theorem tensor_base_ideal_vanishes
   rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq A B (B ⊗[A] E)]
   apply (Ideal.map_eq_bot_iff_le_ker (algebraMap A (B ⊗[A] E))).mpr
   intro a ha
-  change algebraMap A (B ⊗[A] E) a = 0
+  show algebraMap A (B ⊗[A] E) a = 0
   rw [Algebra.TensorProduct.algebraMap_apply', RingHom.mem_ker.mp (hI ha)]
   simp
 
@@ -364,7 +364,7 @@ private theorem local_residue_kills_source_maximal
     IsLocalRing.maximalIdeal_comap (algebraMap A C)
   intro a ha
   apply RingHom.mem_ker.mpr
-  change (Ideal.Quotient.mk _ (algebraMap A C a)) = 0
+  show (Ideal.Quotient.mk _ (algebraMap A C a)) = 0
   rw [← hcomap] at ha
   exact Ideal.Quotient.eq_zero_iff_mem.mpr ha
 
@@ -433,7 +433,7 @@ private theorem local_tensor_fiber_reduced_artinian
     [IsLocalHom (algebraMap A B)] [IsLocalHom (algebraMap A C)]
     (hweak : (IsLocalRing.maximalIdeal A).map (algebraMap A B) =
       IsLocalRing.maximalIdeal B)
-    (hsep : Algebra.IsTranscendentalSeparable
+    (hsep : Algebra.IsSeparableExtension
       (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField B))
     [Module.Finite (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField C)] :
@@ -461,7 +461,7 @@ private theorem selected_tensor_fiber_quotient_isField
     [IsLocalHom (algebraMap A B)] [IsLocalHom (algebraMap A C)]
     (hweak : (IsLocalRing.maximalIdeal A).map (algebraMap A B) =
       IsLocalRing.maximalIdeal B)
-    (hsep : Algebra.IsTranscendentalSeparable
+    (hsep : Algebra.IsSeparableExtension
       (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField B))
     [Module.Finite (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField C)]
@@ -534,7 +534,7 @@ private theorem selected_tensor_localization_quotient_isField
     [IsLocalHom (algebraMap A B)] [IsLocalHom (algebraMap A C)]
     (hweak : (IsLocalRing.maximalIdeal A).map (algebraMap A B) =
       IsLocalRing.maximalIdeal B)
-    (hsep : Algebra.IsTranscendentalSeparable
+    (hsep : Algebra.IsSeparableExtension
       (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField B))
     [Module.Finite (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField C)]
@@ -648,7 +648,7 @@ private theorem tensor_basechange_ideal_map
         (IsScalarTower.toAlgHom A C D)).toRingHom =
       (I.map (algebraMap C D)).map
         (Algebra.TensorProduct.includeRight (R := A) (A := B)) := by
-  change (I.map (Algebra.TensorProduct.includeRight (R := A) (A := B)).toRingHom).map
+  show (I.map (Algebra.TensorProduct.includeRight (R := A) (A := B)).toRingHom).map
       (Algebra.TensorProduct.map (AlgHom.id A B)
         (IsScalarTower.toAlgHom A C D)).toRingHom =
     (I.map (algebraMap C D)).map
@@ -721,10 +721,10 @@ private theorem tensor_localized_branch_contracts_to_maximal
   have hunder : (q.comap (algebraMap D (B ⊗[A] D))).comap
       (algebraMap C D) = p := by
     ext c
-    change ((1 : B) ⊗ₜ[A] algebraMap C D c ∈ q) ↔ c ∈ p
+    show ((1 : B) ⊗ₜ[A] algebraMap C D c ∈ q) ↔ c ∈ p
     rw [← show f ((1 : B) ⊗ₜ[A] c) = (1 : B) ⊗ₜ[A] algebraMap C D c by
       simp [f, Algebra.TensorProduct.map_tmul]]
-    change ((1 : B) ⊗ₜ[A] c ∈ q.comap f.toRingHom) ↔ c ∈ p
+    show ((1 : B) ⊗ₜ[A] c ∈ q.comap f.toRingHom) ↔ c ∈ p
     rw [hq]
     exact (Ideal.ext_iff.mp hlie c)
   have heq := (IsLocalization.orderEmbedding p.primeCompl D).injective
@@ -740,7 +740,7 @@ private theorem selected_branch_localized_specialFiber_isField
     [IsLocalHom (algebraMap A B)] [IsLocalHom (algebraMap A D)]
     (hweak : (IsLocalRing.maximalIdeal A).map (algebraMap A B) =
       IsLocalRing.maximalIdeal B)
-    (hsep : Algebra.IsTranscendentalSeparable
+    (hsep : Algebra.IsSeparableExtension
       (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField B))
     [Module.Finite (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField D)]
     (p : Ideal C) [p.IsPrime] [IsLocalization.AtPrime D p]
@@ -771,7 +771,7 @@ theorem selected_global_tensor_specialFiber_isField
     [IsLocalHom (algebraMap A B)] [IsLocalHom (algebraMap A D)]
     (hweak : (IsLocalRing.maximalIdeal A).map (algebraMap A B) =
       IsLocalRing.maximalIdeal B)
-    (hsep : Algebra.IsTranscendentalSeparable
+    (hsep : Algebra.IsSeparableExtension
       (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField B))
     [Module.Finite (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField D)]
     (p : Ideal C) [p.IsPrime] [IsLocalization.AtPrime D p]

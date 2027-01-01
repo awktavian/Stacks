@@ -92,11 +92,11 @@ theorem schemeWeaklyAssociatedPoints_subset_genericPoints (X : Scheme.{u})
   let C : irreducibleComponents X :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   let η : genericPoints X := genericPoints.ofComponent C
-  have hηx : η.val ⤳ x := specializes_iff_mem_closure.mpr <|
+  have hηx : η.1 ⤳ x := specializes_iff_mem_closure.mpr <|
     (genericPoints.isGenericPoint_ofComponent C).symm ▸ mem_irreducibleComponent
-  have hη_eq : η.val = x := by
+  have hη_eq : η.1 = x := by
     by_contra hne
-    exact hX x ⟨hassoc, ⟨η.val,
+    exact hX x ⟨hassoc, ⟨η.1,
       AlgebraicGeometry.mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent
         X C.property (genericPoints.isGenericPoint_ofComponent C), hηx, hne⟩⟩
   exact hη_eq ▸ η.property

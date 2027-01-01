@@ -127,6 +127,7 @@ where they are proved and are only used here.
 
 @[expose] public section
 
+attribute [local implicit_reducible] TopCat.Presheaf.IsSheaf
 
 noncomputable section
 

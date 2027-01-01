@@ -65,18 +65,18 @@ variable {A : Type u} [CommRing A]
 `A → A_𝔮` sends nonzerodivisors to nonzerodivisors, so it induces a ring map
 `Q(A) → Q(A_𝔮)`. -/
 noncomputable def heightOneFractionMap (p : HeightOnePrime A) :
-    FractionRing A →+* FractionRing (Localization.AtPrime p.val.asIdeal) :=
-  IsLocalization.map (FractionRing (Localization.AtPrime p.val.asIdeal))
-    (algebraMap A (Localization.AtPrime p.val.asIdeal))
-    (IsLocalization.nonZeroDivisors_le_comap (M := p.val.asIdeal.primeCompl)
-      (S := Localization.AtPrime p.val.asIdeal))
+    FractionRing A →+* FractionRing (Localization.AtPrime p.1.asIdeal) :=
+  IsLocalization.map (FractionRing (Localization.AtPrime p.1.asIdeal))
+    (algebraMap A (Localization.AtPrime p.1.asIdeal))
+    (IsLocalization.nonZeroDivisors_le_comap (M := p.1.asIdeal.primeCompl)
+      (S := Localization.AtPrime p.1.asIdeal))
 
 /-- The map `Q(A) → Q(A_𝔮)` restricts to the localization map on `A`. -/
 theorem heightOneFractionMap_algebraMap (p : HeightOnePrime A) (a : A) :
     heightOneFractionMap p (algebraMap A (FractionRing A) a) =
-      algebraMap (Localization.AtPrime p.val.asIdeal)
-        (FractionRing (Localization.AtPrime p.val.asIdeal))
-        (algebraMap A (Localization.AtPrime p.val.asIdeal) a) :=
+      algebraMap (Localization.AtPrime p.1.asIdeal)
+        (FractionRing (Localization.AtPrime p.1.asIdeal))
+        (algebraMap A (Localization.AtPrime p.1.asIdeal) a) :=
   IsLocalization.map_eq _ _
 
 /-- A nonzerodivisor of `A`, viewed as a unit of `Q(A)` and pushed to `Q(A_𝔮)`, is the unit of
@@ -85,8 +85,8 @@ theorem units_map_heightOneFractionMap_regularFractionUnit (p : HeightOnePrime A
     (a : nonZeroDivisors A) :
     Units.map (heightOneFractionMap p).toMonoidHom
         (regularFractionUnit (Q := FractionRing A) a) =
-      regularFractionUnit (Q := FractionRing (Localization.AtPrime p.val.asIdeal))
-        (toLocalizationNonZeroDivisor p.val.asIdeal a) := by
+      regularFractionUnit (Q := FractionRing (Localization.AtPrime p.1.asIdeal))
+        (toLocalizationNonZeroDivisor p.1.asIdeal a) := by
   refine Units.ext ?_
   rw [Units.coe_map, regularFractionUnit_val, regularFractionUnit_val]
   exact heightOneFractionMap_algebraMap p (a : A)
@@ -101,7 +101,7 @@ noncomputable def totalFractionTameSymbolOrderAt (hdim : ringKrullDim A = 2)
     (p : HeightOnePrime A) (f g : (FractionRing A)ˣ) : ℤ :=
   heightOneOrd hdim p
     (tameSymbolOfKrullDimOne (ringKrullDim_localization_heightOnePrime p)
-      (FractionRing (Localization.AtPrime p.val.asIdeal))
+      (FractionRing (Localization.AtPrime p.1.asIdeal))
       (Units.map (heightOneFractionMap p).toMonoidHom f)
       (Units.map (heightOneFractionMap p).toMonoidHom g))
 
@@ -111,7 +111,7 @@ theorem totalFractionTameSymbolOrderAt_eq_heightOneOrd (hdim : ringKrullDim A = 
     totalFractionTameSymbolOrderAt hdim p f g =
       heightOneOrd hdim p
         (tameSymbolOfKrullDimOne (ringKrullDim_localization_heightOnePrime p)
-          (FractionRing (Localization.AtPrime p.val.asIdeal))
+          (FractionRing (Localization.AtPrime p.1.asIdeal))
           (Units.map (heightOneFractionMap p).toMonoidHom f)
           (Units.map (heightOneFractionMap p).toMonoidHom g)) := rfl
 
@@ -183,7 +183,7 @@ theorem finite_heightOneOrd_tameSymbol_totalFraction_support (hdim : ringKrullDi
     (f g : (FractionRing A)ˣ) :
     {p : HeightOnePrime A | heightOneOrd hdim p
       (tameSymbolOfKrullDimOne (ringKrullDim_localization_heightOnePrime p)
-        (FractionRing (Localization.AtPrime p.val.asIdeal))
+        (FractionRing (Localization.AtPrime p.1.asIdeal))
         (Units.map (heightOneFractionMap p).toMonoidHom f)
         (Units.map (heightOneFractionMap p).toMonoidHom g)) ≠ 0}.Finite :=
   finite_totalFractionTameSymbolOrderAt_support hdim f g
@@ -206,7 +206,7 @@ theorem finsum_heightOneOrd_tameSymbol_totalFraction_eq_zero [IsLocalRing A]
     (hdim : ringKrullDim A = 2) (f g : (FractionRing A)ˣ) :
     ∑ᶠ p : HeightOnePrime A, heightOneOrd hdim p
       (tameSymbolOfKrullDimOne (ringKrullDim_localization_heightOnePrime p)
-        (FractionRing (Localization.AtPrime p.val.asIdeal))
+        (FractionRing (Localization.AtPrime p.1.asIdeal))
         (Units.map (heightOneFractionMap p).toMonoidHom f)
         (Units.map (heightOneFractionMap p).toMonoidHom g)) = 0 := by
   obtain ⟨a, b, hf⟩ := exists_regularFractionUnit_div (A := A) f

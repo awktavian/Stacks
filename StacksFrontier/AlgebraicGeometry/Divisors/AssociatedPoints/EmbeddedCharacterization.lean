@@ -89,7 +89,7 @@ theorem mem_associatedPoints_of_isGenericPoint_irreducibleComponent_supp (X : Sc
   obtain ⟨z, -, rfl⟩ := hx.mem
   have : F.IsQuasicoherent :=
     (Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F).1
-  exact mem_associatedPoints_of_mem_supp_of_specialization X F _ z.property
+  exact mem_associatedPoints_of_mem_supp_of_specialization X F _ z.2
     fun y hym hspec => generic_support_component_minimal X F hZ hx hym hspec
 
 /-- **Stacks 05AL, part (2).** An associated point of a coherent sheaf is embedded exactly when
@@ -112,7 +112,7 @@ theorem isEmbeddedAssociatedPoint_iff_not_genericPoint (X : Scheme.{u}) [IsLocal
     obtain ⟨Z, hZ, y, hygen, hspec⟩ :=
       exists_generic_component_specializes (⟨x, hxmem⟩ : ↥(SheafOfModules.supp F))
     have hygen' : IsGenericPoint (y : X) (Subtype.val '' Z) := by
-      change closure ({(y : X)} : Set X) = Subtype.val '' Z
+      show closure ({(y : X)} : Set X) = Subtype.val '' Z
       simpa [Set.image_singleton, hygen.def] using
         (hemb.closure_image_eq ({y} : Set ↥(SheafOfModules.supp F)))
     exact ⟨hxass, y,

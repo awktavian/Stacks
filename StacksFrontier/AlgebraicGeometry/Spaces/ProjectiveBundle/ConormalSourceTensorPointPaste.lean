@@ -100,7 +100,7 @@ reading tensor isomorphism followed by Stacks 01CD and the base change in both f
 base change at `𝒩 ⊗ ℳ` followed by Stacks 03EL for `φ` and the Zariski reading tensor
 isomorphism.  Every composite of morphisms of sheaves on `T'` is taken in the modules on `T'`. -/
 def ZariskiReadingPullbackTensorSquare {T T' : BigFppfOver B S hS} (h : T' ⟶ T) : Prop :=
-  ∀ (N M : Modules.{u, u} B S hS (yonedaSpace B S hS T).obj (yonedaSpace B S hS T).property)
+  ∀ (N M : Modules.{u, u} B S hS (yonedaSpace B S hS T).1 (yonedaSpace B S hS T).2)
     (hN : N.IsQuasicoherentOnSite) (hM : M.IsQuasicoherentOnSite),
     CategoryTheory.Functor.TensorPasteUpper
       (ℬ := ((BigFppfOver.toScheme B S hS).obj T').Modules)
@@ -113,8 +113,7 @@ def ZariskiReadingPullbackTensorSquare {T T' : BigFppfOver B S hS} (h : T' ⟶ T
       (C' :=
         (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T).presheaf
-          (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property⟩)).obj
+          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2⟩)).obj
           ((zariskiReadingFunctor T).obj (N))).obj
           ((zariskiReadingFunctor T).obj (M)))
       (Y₁ := (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map h)).obj
@@ -137,8 +136,7 @@ def ZariskiReadingPullbackTensorSquare {T T' : BigFppfOver B S hS} (h : T' ⟶ T
       (zariskiReadingFunctor T')
       (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T').presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T').presheaf
-          (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.property⟩)
+          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.2⟩)
       ((zariskiReadingTensorObjIso T (N) (M) hN hM).hom ≫
         (monoidalTensorSheafTensorIso ((BigFppfOver.toScheme B S hS).obj T)
           ((zariskiReadingFunctor T).obj (N)) ((zariskiReadingFunctor T).obj (M))).hom)
@@ -168,13 +166,13 @@ the paste. -/
 theorem modulePullbackCompIso_tensorPasteMiddle {T' : BigFppfOver B S hS}
     {Y Z : AlgebraicSpaces B S hS}
     (f : (⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩ : AlgebraicSpaces B S hS) ⟶ Y)
-    (g : Y ⟶ Z) (F G : Modules.{u, u} B S hS Z.obj Z.property) :
+    (g : Y ⟶ Z) (F G : Modules.{u, u} B S hS Z.1 Z.2) :
     CategoryTheory.Functor.TensorPasteMiddle
       (ℬ := ((BigFppfOver.toScheme B S hS).obj T').Modules)
       (iℬ := Scheme.Modules.instCategory)
       (GD := (modulePullback B S hS f).obj ((modulePullback B S hS g).obj (F ⊗ G)))
       (GD' := (modulePullback B S hS f).obj
-        ((MonoidalCategory.tensorObj (C := Modules.{u, u} B S hS Y.obj Y.property)
+        ((MonoidalCategory.tensorObj (C := Modules.{u, u} B S hS Y.1 Y.2)
           ((modulePullback B S hS g).obj (F)) ((modulePullback B S hS g).obj (G)))))
       (E' :=
         (MonoidalCategory.tensorObj
@@ -219,8 +217,7 @@ theorem zariskiReadingTensorObjIso_bifunctorNaturalitySquare_modules (T' : BigFp
       (zariskiReadingFunctor T')
       (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T').presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T').presheaf
-          (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.property⟩)
+          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.2⟩)
       (MonoidalCategory.tensorHom
         (C := Modules.{u, u} B S hS (yoneda.obj T') (isAlgebraicSpace_yoneda B S hS T')) (a) (b))
       ((zariskiReadingTensorObjIso T' (P) (Q) hP hQ).hom ≫
@@ -237,13 +234,12 @@ theorem zariskiReadingTensorObjIso_bifunctorNaturalitySquare_modules (T' : BigFp
 
 section Tensor
 
-variable (X : AlgebraicSpaces B S hS) {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj)
+variable (X : AlgebraicSpaces B S hS) {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1)
   (h : T' ⟶ T)
 
 /-- Naturality of the base change of the Zariski reading at Stacks 03EL for `x`, as the
 naturality square of the paste. -/
-theorem zariskiReadingPullbackHom_tensorPasteNaturality (A₁ A₂ : Modules.{u, u} B S hS X.obj
-    X.property) :
+theorem zariskiReadingPullbackHom_tensorPasteNaturality (A₁ A₂ : Modules.{u, u} B S hS X.1 X.2) :
     CategoryTheory.Functor.TensorPasteNaturality
       (ℬ := ((BigFppfOver.toScheme B S hS).obj T').Modules)
       (iℬ := Scheme.Modules.instCategory)
@@ -277,8 +273,7 @@ theorem zariskiReadingPullbackHom_tensorPasteNaturality (A₁ A₂ : Modules.{u,
 
 /-- `modulePullbackCompIso_tensorPasteMiddle` at `φ` and a scheme point `x`, with the objects of
 the paste. -/
-theorem modulePullbackCompIso_tensorPasteMiddle_point (A₁ A₂ : Modules.{u, u} B S hS X.obj
-    X.property) :
+theorem modulePullbackCompIso_tensorPasteMiddle_point (A₁ A₂ : Modules.{u, u} B S hS X.1 X.2) :
     CategoryTheory.Functor.TensorPasteMiddle
       (ℬ := ((BigFppfOver.toScheme B S hS).obj T').Modules)
       (iℬ := Scheme.Modules.instCategory)
@@ -322,7 +317,7 @@ theorem modulePullbackCompIso_tensorPasteMiddle_point (A₁ A₂ : Modules.{u, u
 /-- `zariskiReadingTensorObjIso_bifunctorNaturalitySquare_modules` at `x^*Aᵢ` and Stacks 03LU, with
 the objects of the paste. -/
 theorem zariskiReadingTensorObjIso_bifunctorNaturalitySquare_point
-    (A₁ A₂ : Modules.{u, u} B S hS X.obj X.property)
+    (A₁ A₂ : Modules.{u, u} B S hS X.1 X.2)
     (hA₁ : A₁.IsQuasicoherentOnSite) (hA₂ : A₂.IsQuasicoherentOnSite) :
     CategoryTheory.Functor.BifunctorNaturalitySquare
       (ℬ := ((BigFppfOver.toScheme B S hS).obj T').Modules)
@@ -352,8 +347,7 @@ theorem zariskiReadingTensorObjIso_bifunctorNaturalitySquare_point
       (zariskiReadingFunctor T')
       (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T').presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T').presheaf
-          (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.property⟩)
+          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.2⟩)
       (MonoidalCategory.tensorHom
         (C := Modules.{u, u} B S hS (yoneda.obj T') (isAlgebraicSpace_yoneda B S hS T'))
         ((modulePullbackCompIso B S hS (representedSpaceMap B S hS h) (pointHom x)).hom.app (A₁))
@@ -426,7 +420,7 @@ monoidality of the base change of the Zariski reading: `τ^*` of the tensor comp
 followed by Stacks 01CD and the identification in both factors is the identification at
 `A₁ ⊗ A₂` followed by the tensor comparison of `ρ_{x ∘ h}`. -/
 theorem pointReadingBaseChange_tensor_of
-    (hc : ∀ (N M : Modules.{u, u} B S hS (yonedaSpace B S hS T).obj (yonedaSpace B S hS T).property)
+    (hc : ∀ (N M : Modules.{u, u} B S hS (yonedaSpace B S hS T).1 (yonedaSpace B S hS T).2)
       (hN : N.IsQuasicoherentOnSite) (hM : M.IsQuasicoherentOnSite),
       CategoryTheory.Functor.TensorPasteUpper
       (ℬ := ((BigFppfOver.toScheme B S hS).obj T').Modules)
@@ -439,8 +433,7 @@ theorem pointReadingBaseChange_tensor_of
       (C' :=
         (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T).presheaf
-          (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property⟩)).obj
+          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2⟩)).obj
           ((zariskiReadingFunctor T).obj (N))).obj
           ((zariskiReadingFunctor T).obj (M)))
       (Y₁ := (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map h)).obj
@@ -463,8 +456,7 @@ theorem pointReadingBaseChange_tensor_of
       (zariskiReadingFunctor T')
       (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T').presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T').presheaf
-          (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.property⟩)
+          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.2⟩)
       ((zariskiReadingTensorObjIso T (N) (M) hN hM).hom ≫
         (monoidalTensorSheafTensorIso ((BigFppfOver.toScheme B S hS).obj T)
           ((zariskiReadingFunctor T).obj (N)) ((zariskiReadingFunctor T).obj (M))).hom)
@@ -488,7 +480,7 @@ theorem pointReadingBaseChange_tensor_of
             ((modulePullback B S hS (representedSpaceMap B S hS h)).obj (N)))
           ((zariskiReadingFunctor T').obj
             ((modulePullback B S hS (representedSpaceMap B S hS h)).obj (M)))).hom))
-    (A₁ A₂ : Modules.{u, u} B S hS X.obj X.property) (hA₁ : A₁.IsQuasicoherentOnSite)
+    (A₁ A₂ : Modules.{u, u} B S hS X.1 X.2) (hA₁ : A₁.IsQuasicoherentOnSite)
     (hA₂ : A₂.IsQuasicoherentOnSite) :
     CategoryTheory.Functor.TensorPasteConclusion
       (ℬ := ((BigFppfOver.toScheme B S hS).obj T').Modules)
@@ -504,8 +496,7 @@ theorem pointReadingBaseChange_tensor_of
       (C' :=
         (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T).presheaf
-          (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property⟩)).obj
+          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2⟩)).obj
           ((zariskiReadingFunctor T).obj ((modulePullback B S hS (pointHom x)).obj (A₁)))).obj
       ((zariskiReadingFunctor T).obj ((modulePullback B S hS (pointHom x)).obj (A₂))))
       (Y₁ := (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map h)).obj
@@ -534,8 +525,7 @@ theorem pointReadingBaseChange_tensor_of
       (zariskiReadingFunctor T')
       (Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T').presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T').presheaf
-          (forget₂ CommRingCat RingCat)
-              ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.property⟩)
+          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T').ringCatSheaf.2⟩)
       (modulePullbackTensorIso B S hS (pointHom x) A₁ A₂).hom
       ((zariskiReadingTensorObjIso T ((modulePullback B S hS (pointHom x)).obj (A₁))
         ((modulePullback B S hS (pointHom x)).obj (A₂))

@@ -100,17 +100,6 @@ end CategoryTheory.Over
 
 namespace CategoryTheory
 
-/-- Pullbacks of presheaves of types (instance search times out without this shortcut). -/
-local instance (priority := high) hasLimit_cospan_presheaf_ModificationsSingleClosedPoint
-    {D : Type*} [Category.{u} D] {X Y Z : D ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-/-- Pullbacks in presheaves of types (instance search times out without this shortcut). -/
-local instance (priority := high) hasPullbacks_presheaf_ModificationsSingleClosedPoint
-    {D : Type*} [Category.{u} D] : HasPullbacks (D ⥤ Type u) :=
-  ⟨inferInstance⟩
-
 /-- **Restricting to a subfunctor commutes with base change.** For an object `Y` over `U`, a
 subfunctor `U₀` of `U` and a morphism `c : P ⟶ U`, the base change along `c` of the restriction
 `Y ×_U U₀ ⟶ U₀` is an isomorphism exactly when the base change of `Y` along `c` is an isomorphism
@@ -173,7 +162,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (Zs : AlgebraicSpaces B S hS) (hdec : IsDecentSpace B S hS Zs.obj) (z : points B S hS Zs.obj)
   (hz : IsClosed ({z} : Set (points B S hS Zs.obj)))
   (E : ElementaryEtaleNeighborhood B S hS Zs.obj Zs.property z)
-  (hEaff : IsAffine E.scheme.left.obj)
+  (hEaff : IsAffine E.scheme.left.1)
   (hEu : ∀ y : points B S hS (yoneda.obj E.scheme),
     pointsMap B S hS (yoneda.obj E.scheme) E.toSpace y = z →
       y = presheafPoint B S hS E.scheme E.point E.residueField_contained)

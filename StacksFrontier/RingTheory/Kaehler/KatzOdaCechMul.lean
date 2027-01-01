@@ -157,9 +157,8 @@ theorem wedgeTo_formsMap_eq_zsmul (b k : ℕ) (y : ⋀[B]^b ↑(CommRingCat.Kaeh
   refine Subtype.ext ?_
   rw [coe_wedgeTo, Submodule.coe_smul_of_tower, ← neg_one_pow_smul_eq_zsmul (S := B),
     exteriorPower.wedgeMul_apply_coe,
-    exteriorPower.mul_comm_of_mem y.property
-        (Stacks.AlgebraicGeometry.AffineOpenDeRham.formsMap gR ψ φ
-      h k ν).property, Algebra.smul_def, map_pow, map_neg, map_one, Nat.mul_comm b k]
+    exteriorPower.mul_comm_of_mem y.2 (Stacks.AlgebraicGeometry.AffineOpenDeRham.formsMap gR ψ φ
+      h k ν).2, Algebra.smul_def, map_pow, map_neg, map_one, Nat.mul_comm b k]
 
 /-- **The identification of the graded pieces, with the form from `A` on the right**:
 `ν ⊗ m ↦ [m̂ ∧ ν]` for any lift `m̂` of `m`. -/
@@ -373,7 +372,7 @@ def mulTotAt (b : ℕ) (ν : ⋀[A]^b ↑(CommRingCat.KaehlerDifferential gR)) {
 /-- **Right multiplication of `Tot(Č(U, P))` by a form from the base**, of degree `b`. -/
 def mulTot (b : ℕ) (ν : ⋀[A]^b ↑(CommRingCat.KaehlerDifferential gR)) {m N : ℤ}
     (hN : m + b = N) (y : TotX U P m) : TotX U P N :=
-  fun j => mulTotAt D EP b ν hN y j.val.1 j.val.2 j.property
+  fun j => mulTotAt D EP b ν hN y j.1.1 j.1.2 j.2
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- For `c + b = a`, the component of the product in the summand `(p, a)` is `y_{(p, c)} ∧ ν`. -/
@@ -400,7 +399,7 @@ omit [Fintype ι] [DecidableEq ι] in
 /-- The components of `mulTot` are given by `mulTotAt`. -/
 theorem mulTot_apply (b : ℕ) (ν : ⋀[A]^b ↑(CommRingCat.KaehlerDifferential gR)) {m N : ℤ}
     (hN : m + b = N) (y : TotX U P m) (j : TotIndex N) :
-    mulTot D EP b ν hN y j = mulTotAt D EP b ν hN y j.val.1 j.val.2 j.property :=
+    mulTot D EP b ν hN y j = mulTotAt D EP b ν hN y j.1.1 j.1.2 j.2 :=
   rfl
 
 omit [Fintype ι] [DecidableEq ι] in
@@ -566,7 +565,7 @@ theorem mulTot_zero (b : ℕ) (ν : ⋀[A]^b ↑(CommRingCat.KaehlerDifferential
 
 /-- There is at most one natural number `b` with `k + b = N`. -/
 instance subsingleton_degree (k N : ℤ) : Subsingleton {b : ℕ // k + b = N} :=
-  ⟨fun a c => Subtype.ext (by have := a.property; have := c.property; omega)⟩
+  ⟨fun a c => Subtype.ext (by have := a.2; have := c.2; omega)⟩
 
 /-- The natural numbers `b` with `k + b = N` form a finite type. -/
 noncomputable instance fintype_degree (k N : ℤ) : Fintype {b : ℕ // k + b = N} :=
@@ -624,26 +623,25 @@ open ShiftedSum in
 /-- **The cup product map** `⨁_i Ω^•_{A/R}[-n_i] → Tot(Č(U, P))`, degreewise:
 `(ω_i)_i ↦ ∑_i x_i ∧ ω_i`. -/
 def cupMap (N : ℤ) : MX gR n N →ₗ[R] TotX U P N where
-  toFun ω := ∑ i, ∑ b : {b : ℕ // (n i : ℤ) + b = N}, mulTot D EP b.val (toForms gR
-      (ω i b)) b.property (x i)
+  toFun ω := ∑ i, ∑ b : {b : ℕ // (n i : ℤ) + b = N}, mulTot D EP b.1 (toForms gR (ω i b)) b.2 (x i)
   map_add' ω ω' := by
     simp only [Pi.add_apply]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun b _ => (congrArg (mulTot D EP b.val · b.property (x i))
+    exact Finset.sum_congr rfl fun b _ => (congrArg (mulTot D EP b.1 · b.2 (x i))
       (toForms_add _ _)).trans (mulTot_add_form D EP _ _ _ _ _)
   map_smul' r ω := by
     simp only [Pi.smul_apply, RingHom.id_apply, Finset.smul_sum]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun b _ => ?_
-    exact (congrArg (mulTot D EP b.val · b.property (x i)) (toForms_smul r _)).trans
+    exact (congrArg (mulTot D EP b.1 · b.2 (x i)) (toForms_smul r _)).trans
       (mulTot_smul_form D EP _ r _ _ _)
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- The cup product map sends `(ω_i)_i` to `∑_i x_i ∧ ω_i`. -/
 theorem cupMap_apply (N : ℤ) (ω : ShiftedSum.MX gR n N) :
     cupMap D EP n x N ω = ∑ i, ∑ b : {b : ℕ // (n i : ℤ) + b = N},
-      mulTot D EP b.val (toForms gR (ω i b)) b.property (x i) :=
+      mulTot D EP b.1 (toForms gR (ω i b)) b.2 (x i) :=
   rfl
 
 variable (hx : ∀ i, totDTo U P (n i) (n i + 1) rfl (x i) = 0)
@@ -663,15 +661,15 @@ theorem totDTo_cupMap (N : ℤ) (ω : MX gR n N) :
   · let b0 : {b : ℕ // (n i : ℤ) + b = N} := ⟨(N - n i).toNat, by omega⟩
     let b1 : {b : ℕ // (n i : ℤ) + b = N + 1} := ⟨(N - n i).toNat + 1, by push_cast; omega⟩
     rw [Fintype.sum_subsingleton _ b0, Fintype.sum_subsingleton _ b1]
-    change _ = mulTot D EP b1.val (toForms gR (((-1 : ℤ) ^ n i) •
-      ((Stacks.AlgebraicGeometry.AffineDifferentialsIso.ringDeRhamComplex gR).d b0.val
-        (b0.val + 1)).hom (ω i ⟨b0.val, b0.property⟩))) _ (x i)
+    show _ = mulTot D EP b1.1 (toForms gR (((-1 : ℤ) ^ n i) •
+      ((Stacks.AlgebraicGeometry.AffineDifferentialsIso.ringDeRhamComplex gR).d b0.1
+        (b0.1 + 1)).hom (ω i ⟨b0.1, b0.2⟩))) _ (x i)
     rw [toForms_zsmul, mulTot_zsmul_form, toForms_d]
-  · have : IsEmpty {b : ℕ // (n i : ℤ) + b = N} := ⟨fun b => by have := b.property; omega⟩
+  · have : IsEmpty {b : ℕ // (n i : ℤ) + b = N} := ⟨fun b => by have := b.2; omega⟩
     rw [Finset.univ_eq_empty, Finset.sum_empty]
     refine (Finset.sum_eq_zero fun b' _ => ?_).symm
     obtain ⟨_ | c, hc⟩ := b'
-    · change mulTot D EP 0 (toForms gR (dAt gR n ω i 0 hc)) _ (x i) = 0
+    · show mulTot D EP 0 (toForms gR (dAt gR n ω i 0 hc)) _ (x i) = 0
       rw [dAt_zero, toForms_zero]
       exact mulTot_zero_form D EP 0 _ (x i)
     · exfalso
@@ -704,11 +702,11 @@ theorem mulTot_mem_totStep {k : ℕ} (b : ℕ) (hb : k ≤ b)
     (ν : ⋀[A]^b ↑(CommRingCat.KaehlerDifferential gR)) {m N : ℤ} (hN : m + b = N)
     (y : TotX U P m) : mulTot D EP b ν hN y ∈ (filtration D EP).totStep (U := U) k N := by
   intro j t
-  change mulTotAt D EP b ν hN y j.val.1 j.val.2 j.property t ∈ (filtration D EP).step k j.val.2 t
+  show mulTotAt D EP b ν hN y j.1.1 j.1.2 j.2 t ∈ (filtration D EP).step k j.1.2 t
   rw [mulTotAt]
   split_ifs with hab
-  · refine (mem_comapStep _ _ _ _ (D.ψ t).hom _ (EP.e_smul j.val.2 t)).2 ?_
-    change EP.e j.val.2 t (mulAt D EP _ b j.val.2 _ t ν _) ∈ _
+  · refine (mem_comapStep _ _ _ _ (D.ψ t).hom _ (EP.e_smul j.1.2 t)).2 ?_
+    show EP.e j.1.2 t (mulAt D EP _ b j.1.2 _ t ν _) ∈ _
     rw [e_mulAt]
     exact step_antitone gR (D.φ t) (D.ψ t) (D.comp_φ t) hb _
       (wedgeTo_formsMap_mem gR (D.φ t) (D.ψ t) (D.comp_φ t) _ b _ _ _ ν)
@@ -718,14 +716,14 @@ omit [Fintype ι] [DecidableEq ι] [Fintype I] in
   /-- The term `x_i ∧ ω_i` lies in the `k`-th step if each component of `ω_i` vanishes or has
   degree at least `k`. -/
   private theorem sum_mulTot_mem_totStep {k : ℕ} {N : ℤ} (ω : ShiftedSum.MX gR n N) (i : I)
-      (h : ∀ b : {b : ℕ // (n i : ℤ) + b = N}, ω i b = 0 ∨ k ≤ b.val) :
-      ∑ b : {b : ℕ // (n i : ℤ) + b = N}, mulTot D EP b.val (toForms gR (ω i b)) b.property (x i) ∈
+      (h : ∀ b : {b : ℕ // (n i : ℤ) + b = N}, ω i b = 0 ∨ k ≤ b.1) :
+      ∑ b : {b : ℕ // (n i : ℤ) + b = N}, mulTot D EP b.1 (toForms gR (ω i b)) b.2 (x i) ∈
         (filtration D EP).totStep (U := U) k N := by
     refine Submodule.sum_mem _ fun b _ => ?_
     rcases h b with hb | hb
     · rw [hb, toForms_zero, mulTot_zero_form]
       exact zero_mem _
-    · exact mulTot_mem_totStep D EP b.val hb _ b.property (x i)
+    · exact mulTot_mem_totStep D EP b.1 hb _ b.2 (x i)
 
 omit [Fintype ι] [DecidableEq ι] in
 include hx in
@@ -736,7 +734,7 @@ theorem cupHom_step_le (k : ℕ) (N : ℤ) :
   rintro _ ⟨ω, hω, rfl⟩
   rw [cupHom_f_apply, cupMap_apply]
   exact Submodule.sum_mem _ fun i _ =>
-    sum_mulTot_mem_totStep D EP n x _ i fun b => (lt_or_ge b.val k).imp (hω i b) id
+    sum_mulTot_mem_totStep D EP n x _ i fun b => (lt_or_ge b.1 k).imp (hω i b) id
 
 /-! ### The projection to the forms relative to `A` -/
 
@@ -771,7 +769,7 @@ def projHom : InterHom U P Q where
 /-- A cochain of the total Čech complex, read in an equal degree. -/
 def reTot {S : Type w} [Ring S] {P' : CochainComplex (Cᵒᵖ ⥤ ModuleCat.{w} S) ℕ} {q q' : ℤ}
     (h : q = q') (y : TotX U P' q) : TotX U P' q' :=
-  fun j => y ⟨j.val, j.property.trans h.symm⟩
+  fun j => y ⟨j.1, j.2.trans h.symm⟩
 
 /-- The images in `Tot(Č(U, Q))` of the cocycles `x_i`. -/
 def xbar (i : I) : TotX U Q (n i) :=
@@ -788,7 +786,7 @@ theorem totDTo_xbar (i : I) : totDTo U Q (n i) (n i + 1) rfl (xbar D EP n x EQ i
 
 /-- The map `⨁_i A[-n_i] → Tot(Č(U, Q))`, degreewise: `(v_i)_i ↦ ∑_i v_i x̄_i`. -/
 def unitMap (q : ℤ) : (∀ (_ : {i : I // (n i : ℤ) = q}), A) →ₗ[A] TotX U Q q where
-  toFun v := ∑ i : {i : I // (n i : ℤ) = q}, v i • reTot i.property (xbar D EP n x EQ i.val)
+  toFun v := ∑ i : {i : I // (n i : ℤ) = q}, v i • reTot i.2 (xbar D EP n x EQ i.1)
   map_add' v v' := by
     simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
   map_smul' c v := by
@@ -799,13 +797,13 @@ include hx in
 /-- The image of `unitMap` consists of cocycles. -/
 theorem totDTo_unitMap (q : ℤ) (v : ∀ (_ : {i : I // (n i : ℤ) = q}), A) :
     totDTo U Q q (q + 1) rfl (unitMap D EP n x EQ q v) = 0 := by
-  change totDTo U Q q (q + 1) rfl (∑ i : {i : I // (n i : ℤ) = q},
-    v i • reTot i.property (xbar D EP n x EQ i.val)) = 0
+  show totDTo U Q q (q + 1) rfl (∑ i : {i : I // (n i : ℤ) = q},
+    v i • reTot i.2 (xbar D EP n x EQ i.1)) = 0
   rw [map_sum]
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [map_smul]
   obtain ⟨i, rfl⟩ := i
-  change v ⟨i, rfl⟩ • totDTo U Q (n i) (n i + 1) rfl (xbar D EP n x EQ i) = 0
+  show v ⟨i, rfl⟩ • totDTo U Q (n i) (n i + 1) rfl (xbar D EP n x EQ i) = 0
   rw [totDTo_xbar D EP n x hx EQ i, smul_zero]
 
 include hx in
@@ -825,12 +823,11 @@ def unitHom : ShiftedSum.unitComplex A n ⟶ cechTot U Q where
 /-- A sum of `if h : p i then f i h else 0` over `I` is the sum of `f` over the subtype of `p`. -/
 theorem sum_dite_subtype {M : Type*} [AddCommMonoid M] (p : I → Prop) [DecidablePred p]
     (f : ∀ i, p i → M) :
-    ∑ i, (if h : p i then f i h else 0) = ∑ i : {i : I // p i}, f i.val i.property := by
+    ∑ i, (if h : p i then f i h else 0) = ∑ i : {i : I // p i}, f i.1 i.2 := by
   rw [← Fintype.sum_subtype_add_sum_subtype p]
-  rw [Finset.sum_eq_zero (s := (Finset.univ : Finset {i : I // ¬p i}))
-      fun i _ => dite_eq_right i.property,
+  rw [Finset.sum_eq_zero (s := (Finset.univ : Finset {i : I // ¬p i})) fun i _ => dite_eq_right i.2,
     add_zero]
-  exact Finset.sum_congr rfl fun i _ => dite_eq_left i.property
+  exact Finset.sum_congr rfl fun i _ => dite_eq_left i.2
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- The class in the graded quotient of a finite sum of forms in the filtration is the sum of
@@ -853,9 +850,9 @@ open ShiftedSum in
 of the filtration of the total complex. -/
 theorem cupTerm_mem_totStep {k : ℕ} {N : ℤ} {ω : MX gR n N} (hω : ω ∈ ShiftedSum.step gR n k N)
     (i : I) :
-    ∑ b : {b : ℕ // (n i : ℤ) + b = N}, mulTot D EP b.val (toForms gR (ω i b)) b.property (x i) ∈
+    ∑ b : {b : ℕ // (n i : ℤ) + b = N}, mulTot D EP b.1 (toForms gR (ω i b)) b.2 (x i) ∈
       (filtration D EP).totStep (U := U) k N := by
-  exact sum_mulTot_mem_totStep D EP n x _ i fun b => (lt_or_ge b.val k).imp (hω i b) id
+  exact sum_mulTot_mem_totStep D EP n x _ i fun b => (lt_or_ge b.1 k).imp (hω i b) id
 
 omit [Fintype ι] [DecidableEq ι] [Fintype I] in
 open ShiftedSum in
@@ -864,7 +861,7 @@ open ShiftedSum in
 theorem mk_cupTerm {k : ℕ} {N : ℤ} {ω : MX gR n N} (hω : ω ∈ ShiftedSum.step gR n k N) (i : I)
     (p b : ℕ) (hpb : (p : ℤ) + (k + b : ℕ) = N) (t : Fin (p + 1) → ι) :
     (Submodule.Quotient.mk ⟨EP.e (k + b) t ((∑ b' : {b : ℕ // (n i : ℤ) + b = N},
-        mulTot D EP b'.val (toForms gR (ω i b')) b'.property (x i)) ⟨(p, k + b), hpb⟩ t),
+        mulTot D EP b'.1 (toForms gR (ω i b')) b'.2 (x i)) ⟨(p, k + b), hpb⟩ t),
         (mem_comapStep _ _ _ _ (D.ψ t).hom _ (EP.e_smul (k + b) t)).1
           (cupTerm_mem_totStep D EP n x hω i ⟨(p, k + b), hpb⟩ t)⟩ :
         gradedQuot gR (D.φ t) (D.ψ t) (D.comp_φ t) k (k + b)) =
@@ -875,10 +872,10 @@ theorem mk_cupTerm {k : ℕ} {N : ℤ} {ω : MX gR n N} (hω : ω ∈ ShiftedSum
   by_cases h : (n i : ℤ) + k = N
   · rw [dite_eq_left h]
     have hsum : (∑ b' : {b : ℕ // (n i : ℤ) + b = N},
-        mulTot D EP b'.val (toForms gR (ω i b')) b'.property (x i)) =
+        mulTot D EP b'.1 (toForms gR (ω i b')) b'.2 (x i)) =
           mulTot D EP k (toForms gR (ω i ⟨k, h⟩)) h (x i) :=
       Fintype.sum_subsingleton (fun b' : {b : ℕ // (n i : ℤ) + b = N} =>
-        mulTot D EP b'.val (toForms gR (ω i b')) b'.property (x i)) ⟨k, h⟩
+        mulTot D EP b'.1 (toForms gR (ω i b')) b'.2 (x i)) ⟨k, h⟩
     have hy := (e_projAt D EP EQ b t (x i (⟨(p, b), by push_cast at hpb; omega⟩ : TotIndex (n i))
       t)).symm
     change _ = gradedTensor gR (D.φ t) (D.ψ t) (D.comp_φ t) (EQ.e b t) (EQ.e_smul b t)
@@ -888,18 +885,18 @@ theorem mk_cupTerm {k : ℕ} {N : ℤ} {ω : MX gR n N} (hω : ω ∈ ShiftedSum
       (D.formallySmooth t) k _ _ _ hy]
     congr 1
     refine Subtype.ext ?_
-    change EP.e (k + b) t ((∑ b' : {b : ℕ // (n i : ℤ) + b = N},
-        mulTot D EP b'.val (toForms gR (ω i b')) b'.property (x i)) ⟨(p, k + b), hpb⟩ t) = _
+    show EP.e (k + b) t ((∑ b' : {b : ℕ // (n i : ℤ) + b = N},
+        mulTot D EP b'.1 (toForms gR (ω i b')) b'.2 (x i)) ⟨(p, k + b), hpb⟩ t) = _
     rw [hsum, mulTot_apply, mulTotAt_eq D EP k _ h (x i) p b (k + b) (Nat.add_comm b k) hpb
       (by push_cast at hpb; omega), e_mulAt]
   · rw [dite_eq_right h]
     refine (Submodule.Quotient.mk_eq_zero _).2 ?_
     have hS : (∑ b' : {b : ℕ // (n i : ℤ) + b = N},
-        mulTot D EP b'.val (toForms gR (ω i b')) b'.property (x i)) ∈
+        mulTot D EP b'.1 (toForms gR (ω i b')) b'.2 (x i)) ∈
           (filtration D EP).totStep (U := U) (k + 1) N := by
-      refine sum_mulTot_mem_totStep D EP n x _ i fun b' => (lt_or_ge b'.val k).imp (hω i b') ?_
+      refine sum_mulTot_mem_totStep D EP n x _ i fun b' => (lt_or_ge b'.1 k).imp (hω i b') ?_
       intro hb
-      have := b'.property
+      have := b'.2
       omega
     exact (mem_comapStep _ _ _ _ (D.ψ t).hom _ (EP.e_smul (k + b) t)).1
       (hS ⟨(p, k + b), hpb⟩ t)
@@ -914,20 +911,20 @@ theorem gradedTransport_cupMap {k : ℕ} {N : ℤ} {ω : MX gR n N}
     (hmem : cupMap D EP n x N ω ⟨(p, k + b), hpb⟩ t ∈ (filtration D EP).step k (k + b) t) :
     gradedTransport D EP k (k + b) t (Submodule.Quotient.mk ⟨_, hmem⟩) =
       ∑ i : {i : I // (n i : ℤ) + k = N}, gradedOpen D EQ k b t
-        ((toForms gR (ω i.val ⟨k, i.property⟩) ⊗ₜ[A] xbar D EP n x EQ i.val ⟨(p, b), by
-          have := i.property; push_cast at hpb; omega⟩ t :
+        ((toForms gR (ω i.1 ⟨k, i.2⟩) ⊗ₜ[A] xbar D EP n x EQ i.1 ⟨(p, b), by
+          have := i.2; push_cast at hpb; omega⟩ t :
             ((tensorCoeff (formsN gR k) Q).X b).obj (op (inter U t)))) := by
   rw [gradedTransport_mk]
   have e : (⟨EP.e (k + b) t (cupMap D EP n x N ω ⟨(p, k + b), hpb⟩ t),
       (mem_comapStep _ _ _ _ (D.ψ t).hom _ (EP.e_smul (k + b) t)).1 hmem⟩ :
         step gR (D.φ t) (D.ψ t) (D.comp_φ t) k (k + b)) =
       ⟨∑ i, EP.e (k + b) t ((∑ b' : {b : ℕ // (n i : ℤ) + b = N},
-        mulTot D EP b'.val (toForms gR (ω i b')) b'.property (x i)) ⟨(p, k + b), hpb⟩ t),
+        mulTot D EP b'.1 (toForms gR (ω i b')) b'.2 (x i)) ⟨(p, k + b), hpb⟩ t),
         Submodule.sum_mem _ fun i _ =>
           (mem_comapStep _ _ _ _ (D.ψ t).hom _ (EP.e_smul (k + b) t)).1
             (cupTerm_mem_totStep D EP n x hω i ⟨(p, k + b), hpb⟩ t)⟩ := by
     refine Subtype.ext ?_
-    change EP.e (k + b) t (cupMap D EP n x N ω ⟨(p, k + b), hpb⟩ t) = _
+    show EP.e (k + b) t (cupMap D EP n x N ω ⟨(p, k + b), hpb⟩ t) = _
     rw [cupMap_apply, Finset.sum_apply, Finset.sum_apply, map_sum]
   rw [e, mk_sum_step D (t := t) (s := Finset.univ) (hf := fun i =>
     (mem_comapStep _ _ _ _ (D.ψ t).hom _ (EP.e_smul (k + b) t)).1
@@ -939,9 +936,9 @@ omit [Fintype ι] [DecidableEq ι] in
 /-- `unitMap` sends the basis vector `1_i` to `x̄_i`. -/
 theorem unitMap_single [DecidableEq I] (q : ℤ) (i : {i : I // (n i : ℤ) = q}) :
     unitMap D EP n x EQ q (Pi.single i (1 : A) : ∀ (_ : {i : I // (n i : ℤ) = q}), A) =
-      reTot i.property (xbar D EP n x EQ i.val) := by
-  change ∑ i' : {i : I // (n i : ℤ) = q}, (Pi.single i (1 : A) :
-    ∀ (_ : {i : I // (n i : ℤ) = q}), A) i' • reTot i'.property (xbar D EP n x EQ i'.val) = _
+      reTot i.2 (xbar D EP n x EQ i.1) := by
+  show ∑ i' : {i : I // (n i : ℤ) = q}, (Pi.single i (1 : A) :
+    ∀ (_ : {i : I // (n i : ℤ) = q}), A) i' • reTot i'.2 (xbar D EP n x EQ i'.1) = _
   rw [Finset.sum_eq_single i (fun i' _ h => by rw [Pi.single_eq_of_ne h, zero_smul])
     (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same, one_smul]
 
@@ -951,13 +948,12 @@ theorem unitTensor_single [DecidableEq I] (k : ℕ) (N : ℤ) (i : {i : I // (n 
     (ν : ⋀[A]^k ↑(CommRingCat.KaehlerDifferential gR)) :
     TensorProduct.map LinearMap.id (unitMap D EP n x EQ (N - k))
         ((ShiftedSum.tensorXEquiv gR n k N).symm (Pi.single i ν)) =
-      (ν : formsN gR k) ⊗ₜ[A] reTot (by have := i.property; omega : (n i.val : ℤ) = N - k)
-        (xbar D EP n x EQ i.val) := by
+      (ν : formsN gR k) ⊗ₜ[A] reTot (by have := i.2; omega : (n i.1 : ℤ) = N - k)
+        (xbar D EP n x EQ i.1) := by
   rw [ShiftedSum.tensorXEquiv_symm_single, TensorProduct.map_tmul, LinearMap.id_apply]
-  exact congrArg _ (unitMap_single D EP n x EQ (N - k) ⟨i.val, _⟩)
+  exact congrArg _ (unitMap_single D EP n x EQ (N - k) ⟨i.1, _⟩)
 
 include hx in
-set_option maxRecDepth 8000 in
 /-- **The cup product map on the graded pieces is `Ω^k_{A/R} ⊗` the map `1_i ↦ x̄_i`.** -/
 theorem cupHom_graded_comm [DecidableEq I] (k : ℕ) :
     (CochainComplex.SubmoduleFiltration.forgetAb R).map
@@ -975,10 +971,10 @@ theorem cupHom_graded_comm [DecidableEq I] (k : ℕ) :
   revert ω
   intro (ω : (ShiftedSum.filtration gR n).step k N)
   refine (tensorTotEquiv U (formsN gR k) Q (N - k)).symm.symm.injective ?_
-  change (tensorTotEquiv U (formsN gR k) Q (N - k)) ((tensorTotEquiv U (formsN gR k) Q (N - k)).symm
+  show (tensorTotEquiv U (formsN gR k) Q (N - k)) ((tensorTotEquiv U (formsN gR k) Q (N - k)).symm
       ((gradedTensorData D EP EQ k).degreeEquiv N (Submodule.Quotient.mk
-        ⟨cupMap D EP n x N ω.val, cupHom_step_le D EP n x hx k N
-          ⟨ω.val, ω.property, cupHom_f_apply D EP n x hx N ω.val⟩⟩))) =
+        ⟨cupMap D EP n x N ω.1, cupHom_step_le D EP n x hx k N
+          ⟨ω.1, ω.2, cupHom_f_apply D EP n x hx N ω.1⟩⟩))) =
     tensorTotEquiv U (formsN gR k) Q (N - k) (TensorProduct.map LinearMap.id
       (unitMap D EP n x EQ (N - k)) ((ShiftedSum.tensorXEquiv gR n k N).symm
         (ShiftedSum.castX gR n k N (ShiftedSum.gradedProj gR n k N ω))))
@@ -988,7 +984,7 @@ theorem cupHom_graded_comm [DecidableEq I] (k : ℕ) :
   simp only [map_sum]
   funext ⟨⟨p, b⟩, hpb⟩ t
   rw [Finset.sum_apply, Finset.sum_apply]
-  change (gradedPiece D EP EQ k b t).symm _ = _
+  show (gradedPiece D EP EQ k b t).symm _ = _
   rw [AddEquiv.symm_apply_eq, map_sum]
   refine (gradedTransport D EP k (k + b) t).injective ?_
   rw [map_sum]
@@ -998,8 +994,8 @@ theorem cupHom_graded_comm [DecidableEq I] (k : ℕ) :
     dsimp only at h
     push_cast
     omega
-  convert gradedTransport_cupMap D EP n x EQ ω.property p b hpb' t
-    ((cupHom_step_le D EP n x hx k N ⟨ω.val, ω.property, cupHom_f_apply D EP n x hx N ω.val⟩)
+  convert gradedTransport_cupMap D EP n x EQ ω.2 p b hpb' t
+    ((cupHom_step_le D EP n x hx k N ⟨ω.1, ω.2, cupHom_f_apply D EP n x hx N ω.1⟩)
       ⟨(p, k + b), hpb'⟩ t) using 3
   · rfl
   · rename_i i _
@@ -1007,19 +1003,16 @@ theorem cupHom_graded_comm [DecidableEq I] (k : ℕ) :
     refine (gradedTransport_gradedPiece D EP EQ k b t _).trans (congrArg (gradedOpen D EQ k b t) ?_)
     exact congrFun (congrFun (tensorTotEquiv_tmul U (formsN gR k) Q (N - k) _ _) _) t
 
-omit [Fintype ι] [DecidableEq ι] in
 include hx in
 /-- **The cup product map is a quasi-isomorphism once its graded zeroth piece is**: if the map
 `⨁_i A[-n_i] → Tot(Č(U, Q))`, `1_i ↦ x̄_i`, is a quasi-isomorphism between K-flat complexes, then
 the cup product map `⨁_i Ω^•_{A/R}[-n_i] → Tot(Č(U, P))`, `(ω_i)_i ↦ ∑_i x_i ∧ ω_i`, is a
 quasi-isomorphism. -/
-theorem quasiIso_cupHom [Finite ι] [QuasiIso (unitHom D EP n x hx EQ)]
+theorem quasiIso_cupHom [DecidableEq I] [QuasiIso (unitHom D EP n x hx EQ)]
     (hGM : CochainComplex.KFlat.{w, w} (ShiftedSum.unitComplex A n))
     (hGK : CochainComplex.KFlat.{w, w} (cechTot U Q)) :
-    QuasiIso (cupHom D EP n x hx) := by
-  classical
-  have := Fintype.ofFinite ι
-  exact CochainComplex.SubmoduleFiltration.quasiIso_of_graded_iso_tensor_of_kFlat
+    QuasiIso (cupHom D EP n x hx) :=
+  CochainComplex.SubmoduleFiltration.quasiIso_of_graded_iso_tensor_of_kFlat
     (ShiftedSum.filtration gR n) ((filtration D EP).totFiltration (U := U)) (cupHom D EP n x hx)
     (cupHom_step_le D EP n x hx) (unitHom D EP n x hx EQ) hGM hGK (formsN gR)
     (ShiftedSum.gradedIso gR n) (gradedIso D EP EQ) (cupHom_graded_comm D EP n x hx EQ)

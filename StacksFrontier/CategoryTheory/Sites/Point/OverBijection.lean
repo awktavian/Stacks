@@ -151,7 +151,7 @@ noncomputable def fromOverSubfunctorEquiv :
     F.obj X ≃ { S : Subfunctor (Over.forget X ⋙ F) // IsFromOver F X S } :=
   Equiv.ofBijective (fun x => ⟨fromOverSubfunctor F x, isFromOver_fromOverSubfunctor F X x⟩)
     ⟨fun _ _ h => fromOverSubfunctor_injective F X (Subtype.ext_iff.1 h), fun S => by
-      obtain ⟨x, hx⟩ := exists_eq_fromOverSubfunctor F X S.property
+      obtain ⟨x, hx⟩ := exists_eq_fromOverSubfunctor F X S.2
       exact ⟨x, Subtype.ext hx.symm⟩⟩
 
 end CategoryTheory.FunctorToTypes

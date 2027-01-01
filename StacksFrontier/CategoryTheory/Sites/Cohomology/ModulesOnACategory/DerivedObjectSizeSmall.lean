@@ -4,7 +4,6 @@ public import Mathlib.CategoryTheory.Subobject.WellPowered
 public import Mathlib.SetTheory.Cardinal.Arithmetic
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ModulesOnACategory.BrownRepresentability
-public import StacksFrontier.CategoryTheory.Sites.Modules.GrothendieckAbelianSmall
 import StacksCore.Tactic.StacksAttribute
 
 /-!
@@ -85,11 +84,9 @@ variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ RingCat.{r})
 
 /-- Presheaves of `O`-modules form a Grothendieck abelian category at the module universe of the
 small-Hom model of Tag 079Q used for `Stacks.ModulesOnACategory.QuasiCoherentEquivalence.DMod`,
-with the site, ring and module universes independent. It is not an instance: its module
-universe `max u v r w` leaves `w` undetermined by a goal, and instance search finds
-`Stacks.SheafOfModules.Small.isGrothendieckAbelian_presheafOfModules` instead. -/
+with the site, ring and module universes independent. -/
 @[sga "3 I 3.1.1" "more general"]
-theorem isGrothendieckAbelian_presheafOfModules :
+instance isGrothendieckAbelian_presheafOfModules :
     IsGrothendieckAbelian.{max u v r w} (PresheafOfModules.{max u v r w} O) :=
   Stacks.SheafOfModules.presheafModulesGrothendieck.{u, v, r, w} O
 
@@ -187,11 +184,11 @@ abbrev BoundedComplexIndex (P : PresheafOfModules.{max u v r w} O) : Type _ :=
 noncomputable def boundedComplexOfIndex {P : PresheafOfModules.{max u v r w} O}
     (D : BoundedComplexIndex.{w} P) : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ where
   X i := subobjectQuotient.{w} (D.1 i)
-  d i j := if h : i + 1 = j then D.2.val i ≫ eqToHom (by rw [h]) else 0
+  d i j := if h : i + 1 = j then D.2.1 i ≫ eqToHom (by rw [h]) else 0
   shape i j h := dite_eq_right h
   d_comp_d' i j k hij hjk := by
     subst hij hjk
-    simp [D.2.property i]
+    simp [D.2.2 i]
 
 /-- **There are only module-universe-many presentation data.** -/
 lemma small_boundedComplexIndex (P : PresheafOfModules.{max u v r w} O) :
@@ -287,8 +284,8 @@ theorem exists_small_family_of_derivedObjectSize_le (κ : Cardinal.{max u v r w}
   let Fam : Shrink.{max u v r w} (BoundedComplexIndex.{w} (sectionBoundObject.{w} O κ.out)) →
       DMod.{w} O := fun t =>
     DerivedCategory.Q.obj (boundedComplexOfIndex.{w} ((equivShrink _).symm t))
-  refine ⟨{t // derivedObjectSize.{w} O (Fam t) ≤ κ}, fun t => Fam t.val,
-    fun t => t.property, ?_⟩
+  refine ⟨{t // derivedObjectSize.{w} O (Fam t) ≤ κ}, fun t => Fam t.1,
+    fun t => t.2, ?_⟩
   intro K hK
   obtain ⟨F, hFK, hFsize⟩ := exists_representative_of_derivedObjectSize.{w} O K
   have hbound : ∀ (i : ℤ) (U : C), Nonempty ((F.X i).obj (op U) ↪ κ.out) := by

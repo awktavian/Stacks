@@ -130,9 +130,9 @@ associated with a module is a basis of that module. -/
 theorem exists_affineChart_basis_conormalPiece (i : Z ⟶ X) [IsImmersion i]
     (hflf : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (conormalSheaf i))
     (V : Z.Opens) (z : Z) (hz : z ∈ V) :
-    ∃ (U : X.affineOpens), IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl) ∧
-      ∃ (_ : z ∈ i ⁻¹ᵁ U.val) (_ : i ⁻¹ᵁ U.val ≤ V) (c : ℕ),
-      Nonempty (Module.Basis (Fin c) Γ(Z, i ⁻¹ᵁ U.val) Γ(conormalPiece i 1, i ⁻¹ᵁ U.val)) := by
+    ∃ (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+      (_ : z ∈ i ⁻¹ᵁ U.1) (_ : i ⁻¹ᵁ U.1 ≤ V) (c : ℕ),
+      Nonempty (Module.Basis (Fin c) Γ(Z, i ⁻¹ᵁ U.1) Γ(conormalPiece i 1, i ⁻¹ᵁ U.1)) := by
   have hqc : (conormalPiece i 1).IsQuasicoherent := (conormalAlgebra i).isQuasicoherent 1
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (conormalPiece i 1) :=
     @AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.of_iso _ _ _
@@ -140,15 +140,15 @@ theorem exists_affineChart_basis_conormalPiece (i : Z ⟶ X) [IsImmersion i]
   obtain ⟨UZ, hzUZ, I, hIfin, ⟨e⟩⟩ :=
     (Scheme.Modules.isFiniteLocallyFree_iff (conormalPiece i 1)).mpr inferInstance z
   obtain ⟨U, hzU, hUle, hUcob⟩ := exists_affineChart_mem i (UZ ⊓ V) z ⟨hzUZ, hz⟩
-  have hU := AlgebraicGeometry.isClosedImmersion_resLE_of_le_coborderRange i U.val hUcob
-  have hVaff : IsAffineOpen (i ⁻¹ᵁ U.val) := isAffineOpen_preimage_affineChart i U hU
+  have hU := AlgebraicGeometry.isClosedImmersion_resLE_of_le_coborderRange i U.1 hUcob
+  have hVaff : IsAffineOpen (i ⁻¹ᵁ U.1) := isAffineOpen_preimage_affineChart i U hU
   have hr : Set.range hVaff.fromSpec.base ⊆ Set.range UZ.ι.base := by
     rw [← Scheme.Hom.coe_opensRange, hVaff.opensRange_fromSpec, Scheme.Opens.range_ι]
     exact hUle.trans inf_le_left
   obtain ⟨e'⟩ := Stacks.Modules.nonempty_restrictIsoFree_of_range_subset UZ.ι hVaff.fromSpec
     (conormalPiece i 1) I hr e
-  obtain ⟨b⟩ := (tilde_fixed_free_iff_basis Γ(Z, i ⁻¹ᵁ U.val)
-    Γ(conormalPiece i 1, i ⁻¹ᵁ U.val) I).mp
+  obtain ⟨b⟩ := (tilde_fixed_free_iff_basis Γ(Z, i ⁻¹ᵁ U.1)
+    Γ(conormalPiece i 1, i ⁻¹ᵁ U.1) I).mp
     ⟨Stacks.Modules.tildeIsoRestrictFromSpec (conormalPiece i 1) hVaff ≪≫ e'⟩
   exact ⟨U, hU, hzU, hUle.trans inf_le_right, Nat.card I, ⟨b.reindex (Finite.equivFin I)⟩⟩
 
@@ -163,15 +163,15 @@ The sections of `𝒞_{Z/X}` over the chart are `I/I²` through
 spanning relation is lifted along `i.app U`, surjective because the chart is a closed-immersion
 chart. -/
 theorem exists_mem_le_span_sup_sq_of_span_eq_top (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) {c : ℕ}
-    (b : Module.Basis (Fin c) Γ(Z, i ⁻¹ᵁ U.val) Γ(conormalPiece i 1, i ⁻¹ᵁ U.val)) :
-    ∃ f : Fin c → Γ(X, U.val), (∀ k, f k ∈ chartIdeal i U) ∧
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) {c : ℕ}
+    (b : Module.Basis (Fin c) Γ(Z, i ⁻¹ᵁ U.1) Γ(conormalPiece i 1, i ⁻¹ᵁ U.1)) :
+    ∃ f : Fin c → Γ(X, U.1), (∀ k, f k ∈ chartIdeal i U) ∧
       chartIdeal i U ≤ Ideal.span (Set.range f) ⊔ chartIdeal i U ^ 2 := by
   classical
-  have hψ : Function.Surjective (i.app U.val).hom :=
+  have hψ : Function.Surjective (i.app U.1).hom :=
     AlgebraicGeometry.app_surjective_of_closedRestriction i U hU
   choose a ha using fun k : Fin c => (conormalAlgebra i).localMap_surjective U hU 1 (b k)
-  refine ⟨fun k => ((a k : Γ(X, U.val))), fun k => by simpa using (a k).property, fun x hx => ?_⟩
+  refine ⟨fun k => ((a k : Γ(X, U.1))), fun k => by simpa using (a k).2, fun x hx => ?_⟩
   set xm : ↥(chartIdeal i U ^ 1) := ⟨x, by simpa using hx⟩ with hxm
   set t := (conormalAlgebra i).localMap U hU 1 xm with ht
   choose r hr using fun k : Fin c => hψ (b.repr t k)
@@ -180,26 +180,26 @@ theorem exists_mem_le_span_sup_sq_of_span_eq_top (i : Z ⟶ X) [IsImmersion i] (
       ((conormalAlgebra i).localMap_smul U hU 1 (r k) (a k) (r k • a k)
         (by rw [SetLike.val_smul, smul_eq_mul])).trans (by rw [ha k, hr k])]
     exact b.sum_repr t
-  have hmem2 : x - ∑ k, r k * (a k : Γ(X, U.val)) ∈ chartIdeal i U ^ 2 := by
+  have hmem2 : x - ∑ k, r k * (a k : Γ(X, U.1)) ∈ chartIdeal i U ^ 2 := by
     have h1 := ((conormalAlgebra i).localMap_eq_zero_iff U hU 1
       (xm - ∑ k, r k • a k)).mp (by rw [map_sub, hLw, sub_self])
-    have hcoe : ((xm - ∑ k, r k • a k : ↥(chartIdeal i U ^ 1)) : Γ(X, U.val))
-        = x - ∑ k, r k * (a k : Γ(X, U.val)) := by
+    have hcoe : ((xm - ∑ k, r k • a k : ↥(chartIdeal i U ^ 1)) : Γ(X, U.1))
+        = x - ∑ k, r k * (a k : Γ(X, U.1)) := by
       rw [Submodule.coe_sub, Submodule.coe_sum]
       simp [hxm, smul_eq_mul]
     rw [hcoe] at h1
     simpa using h1
-  refine Submodule.mem_sup.mpr ⟨∑ k, r k * (a k : Γ(X, U.val)), ?_,
-    x - ∑ k, r k * (a k : Γ(X, U.val)), hmem2, by ring⟩
+  refine Submodule.mem_sup.mpr ⟨∑ k, r k * (a k : Γ(X, U.1)), ?_,
+    x - ∑ k, r k * (a k : Γ(X, U.1)), hmem2, by ring⟩
   exact Ideal.sum_mem _ fun k _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨k, rfl⟩)
 
 /-- A smaller affine open inside an affine closed-immersion chart is again a chart. -/
 private theorem isClosedImmersion_resLE_of_le_of_isClosedImmersion_resLE (i : Z ⟶ X)
     [IsImmersion i] {U : X.affineOpens}
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) {U' : X.affineOpens}
-    (hle : U'.val ≤ U.val) : IsClosedImmersion (i.resLE U'.val (i ⁻¹ᵁ U'.val) le_rfl) :=
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) {U' : X.affineOpens}
+    (hle : U'.1 ≤ U.1) : IsClosedImmersion (i.resLE U'.1 (i ⁻¹ᵁ U'.1) le_rfl) :=
   AlgebraicGeometry.isClosedImmersion_resLE_of_le_coborderRange i _
-    (hle.trans (le_coborderRange_of_isClosedImmersion_resLE i U.val hU))
+    (hle.trans (le_coborderRange_of_isClosedImmersion_resLE i U.1 hU))
 
 /-- The image of the ideal spanned by a family is spanned by the image of the family. -/
 private theorem map_span_range {R S ι F : Type*} [CommRing R] [CommRing S] [FunLike F R S]
@@ -215,25 +215,25 @@ compatibility of the components of an ideal sheaf with restriction is one of its
 fields, and `Stacks.Conormal.coborderSectionEquiv` carries it back to the charts, naturally in
 the containment. -/
 theorem chartIdeal_map_of_le (i : Z ⟶ X) [IsImmersion i] (U U' : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (hle : U' ≤ U) :
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (hle : U' ≤ U) :
     chartIdeal i U' = Ideal.map (X.presheaf.map (homOfLE hle).op).hom (chartIdeal i U) := by
-  have hle' : U'.val ≤ U.val := hle
+  have hle' : U'.1 ≤ U.1 := hle
   have hU' := isClosedImmersion_resLE_of_le_of_isClosedImmersion_resLE i hU hle'
   have hW : coborderAffineChart i U' hU' ≤ coborderAffineChart i U hU := by
-    change (coborderAffineChart i U' hU').val ≤ (coborderAffineChart i U hU).val
+    show (coborderAffineChart i U' hU').1 ≤ (coborderAffineChart i U hU).1
     rw [coborderAffineChart_coe, coborderAffineChart_coe]
     exact fun x hx => hle' hx
-  have hnat : X.presheaf.map (homOfLE hle).op ≫ i.coborderRange.ι.app U'.val =
-      i.coborderRange.ι.app U.val ≫
+  have hnat : X.presheaf.map (homOfLE hle).op ≫ i.coborderRange.ι.app U'.1 =
+      i.coborderRange.ι.app U.1 ≫
         i.coborderRange.toScheme.presheaf.map (homOfLE hW).op := by
     rw [i.coborderRange.ι.naturality (homOfLE hle).op]
     rfl
-  have hnat_elem : ∀ a : Γ(X, U.val),
+  have hnat_elem : ∀ a : Γ(X, U.1),
       coborderSectionEquiv i U' hU' ((X.presheaf.map (homOfLE hle).op).hom a)
         = (i.coborderRange.toScheme.presheaf.map (homOfLE hW).op).hom
             (coborderSectionEquiv i U hU a) := by
     intro a
-    have h := congrArg (fun φ : Γ(X, U.val) ⟶ _ => φ.hom a) hnat
+    have h := congrArg (fun φ : Γ(X, U.1) ⟶ _ => φ.hom a) hnat
     simp only [CommRingCat.hom_comp, RingHom.comp_apply] at h
     rw [coborderSectionEquiv_apply, coborderSectionEquiv_apply]
     exact h
@@ -266,17 +266,17 @@ This is the only use the criterion of [Stacks, Tag 063M] makes of its condition 
 what Nakayama's lemma needs. -/
 theorem fg_chartIdeal_of_locallyOfFinitePresentation (i : Z ⟶ X) [IsImmersion i]
     (hfp : LocallyOfFinitePresentation i) (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) :
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) :
     (chartIdeal i U).FG := by
-  have hVaff : IsAffineOpen (i ⁻¹ᵁ U.val) := isAffineOpen_preimage_affineChart i U hU
+  have hVaff : IsAffineOpen (i ⁻¹ᵁ U.1) := isAffineOpen_preimage_affineChart i U hU
   have hfp' := AlgebraicGeometry.HasRingHomProperty.appLE
     (Q := RingHom.FinitePresentation) @LocallyOfFinitePresentation i hfp U
-    ⟨i ⁻¹ᵁ U.val, hVaff⟩ le_rfl
+    ⟨i ⁻¹ᵁ U.1, hVaff⟩ le_rfl
   rw [Scheme.Hom.appLE_eq_app] at hfp'
-  let := (i.app U.val).hom.toAlgebra
-  have : Algebra.FinitePresentation Γ(X, U.val) Γ(Z, i ⁻¹ᵁ U.val) := hfp'
+  let := (i.app U.1).hom.toAlgebra
+  have : Algebra.FinitePresentation Γ(X, U.1) Γ(Z, i ⁻¹ᵁ U.1) := hfp'
   exact Algebra.FinitePresentation.ker_fG_of_surjective
-    (Algebra.ofId Γ(X, U.val) Γ(Z, i ⁻¹ᵁ U.val))
+    (Algebra.ofId Γ(X, U.1) Γ(Z, i ⁻¹ᵁ U.1))
     (AlgebraicGeometry.app_surjective_of_closedRestriction i U hU)
 
 /-- **The affine-chart criterion for a quasi-regular immersion.**  If every point of `Z` lies in
@@ -290,10 +290,10 @@ chart of `X` around it is an affine open of `i.coborderRange` by
 `Stacks.Conormal.coborderAffineChart`, and `Stacks.Conormal.coborderSectionEquiv` carries the
 chart ideal and its generating sequence there. -/
 theorem isQuasiRegularImmersion_of_exists_quasiRegular_affineChart (i : Z ⟶ X) [IsImmersion i]
-    (h : ∀ z : Z, ∃ (U : X.affineOpens),
-      IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl) ∧ ∃ (_ : z ∈ i ⁻¹ᵁ U.val) (c : ℕ)
-      (f : Fin c → Γ(X, U.val)), chartIdeal i U = Ideal.span (Set.range f) ∧
-        RingTheory.Sequence.IsQuasiRegular Γ(X, U.val) (List.ofFn f)) :
+    (h : ∀ z : Z, ∃ (U : X.affineOpens)
+      (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (_ : z ∈ i ⁻¹ᵁ U.1) (c : ℕ)
+      (f : Fin c → Γ(X, U.1)), chartIdeal i U = Ideal.span (Set.range f) ∧
+        RingTheory.Sequence.IsQuasiRegular Γ(X, U.1) (List.ofFn f)) :
     Stacks.AlgebraicGeometry.RegularIdealSheaf.IsQuasiRegularImmersion i := by
   refine (_root_.AlgebraicGeometry.isQuasiRegularIdealSheaf_iff_kerGeneratedBy
     i.liftCoborder).mpr fun x hx => ?_
@@ -302,9 +302,9 @@ theorem isQuasiRegularImmersion_of_exists_quasiRegular_affineChart (i : Z ⟶ X)
   obtain ⟨U, hU, hzU, c, f, hspan, hqr⟩ := h z
   refine ⟨coborderAffineChart i U hU, ?_, c, fun k => coborderSectionEquiv i U hU (f k), ?_,
     isQuasiRegular_ringEquiv (coborderSectionEquiv i U hU) f hqr⟩
-  · have hpre : i.liftCoborder ⁻¹ᵁ (coborderAffineChart i U hU).val = i ⁻¹ᵁ U.val :=
+  · have hpre : i.liftCoborder ⁻¹ᵁ (coborderAffineChart i U hU).1 = i ⁻¹ᵁ U.1 :=
       coborderAffineChart_preimage i U hU
-    exact show z ∈ i.liftCoborder ⁻¹ᵁ (coborderAffineChart i U hU).val from hpre ▸ hzU
+    exact show z ∈ i.liftCoborder ⁻¹ᵁ (coborderAffineChart i U hU).1 from hpre ▸ hzU
   · rw [← coborderIdeal_ideal, ← coborderSectionEquiv_map_ideal i U hU, hspan, map_span_range]
 
 /-! ### The shrinking step -/
@@ -329,10 +329,10 @@ theorem exists_quasiRegular_affineChart_of_isFiniteLocallyFree (i : Z ⟶ X) [Is
     (hfp : LocallyOfFinitePresentation i)
     (hflf : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (conormalSheaf i))
     (hiso : ∀ n : ℤ, IsIso ((conormalSymmetricHom i).app n)) (z : Z) :
-    ∃ (U : X.affineOpens), IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl) ∧
-      ∃ (_ : z ∈ i ⁻¹ᵁ U.val) (c : ℕ) (f : Fin c → Γ(X, U.val)),
+    ∃ (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+      (_ : z ∈ i ⁻¹ᵁ U.1) (c : ℕ) (f : Fin c → Γ(X, U.1)),
       chartIdeal i U = Ideal.span (Set.range f) ∧
-        RingTheory.Sequence.IsQuasiRegular Γ(X, U.val) (List.ofFn f) := by
+        RingTheory.Sequence.IsQuasiRegular Γ(X, U.1) (List.ofFn f) := by
   obtain ⟨U, hU, hzU, -, c, ⟨b⟩⟩ :=
     exists_affineChart_basis_conormalPiece i hflf ⊤ z trivial
   obtain ⟨f, hfmem, hfle⟩ := exists_mem_le_span_sup_sq_of_span_eq_top i U hU b
@@ -340,12 +340,12 @@ theorem exists_quasiRegular_affineChart_of_isFiniteLocallyFree (i : Z ⟶ X) [Is
     (Ideal.span (Set.range f)) (fg_chartIdeal_of_locallyOfFinitePresentation i hfp U hU) hfle
   have hle : X.affineBasicOpen r ≤ U := X.affineBasicOpen_le r
   have hU' := isClosedImmersion_resLE_of_le_of_isClosedImmersion_resLE i hU hle
-  have hres1 : (i.app U.val).hom r = 1 := by
-    have h0 : (i.app U.val).hom (r - 1) = 0 := hr1
+  have hres1 : (i.app U.1).hom r = 1 := by
+    have h0 : (i.app U.1).hom (r - 1) = 0 := hr1
     rw [map_sub, map_one, sub_eq_zero] at h0
     exact h0
-  have hpre : i ⁻¹ᵁ (X.affineBasicOpen r).val = i ⁻¹ᵁ U.val := by
-    change i ⁻¹ᵁ X.basicOpen r = i ⁻¹ᵁ U.val
+  have hpre : i ⁻¹ᵁ (X.affineBasicOpen r).1 = i ⁻¹ᵁ U.1 := by
+    show i ⁻¹ᵁ X.basicOpen r = i ⁻¹ᵁ U.1
     rw [Scheme.preimage_basicOpen, hres1, Scheme.basicOpen_one]
   have hunit : IsUnit ((X.presheaf.map (homOfLE hle).op).hom r) :=
     X.toRingedSpace.isUnit_res_basicOpen r
@@ -362,8 +362,8 @@ theorem exists_quasiRegular_affineChart_of_isFiniteLocallyFree (i : Z ⟶ X) [Is
       exact (Ideal.unit_mul_mem_iff_mem _ hunit).mp hmul
     · rw [← hmapspan]
       exact Ideal.map_mono (Ideal.span_le.mpr fun _ ⟨k, hk⟩ => hk ▸ hfmem k)
-  have hb' : Nonempty (Module.Basis (Fin c) Γ(Z, i ⁻¹ᵁ (X.affineBasicOpen r).val)
-      Γ(conormalPiece i 1, i ⁻¹ᵁ (X.affineBasicOpen r).val)) := by
+  have hb' : Nonempty (Module.Basis (Fin c) Γ(Z, i ⁻¹ᵁ (X.affineBasicOpen r).1)
+      Γ(conormalPiece i 1, i ⁻¹ᵁ (X.affineBasicOpen r).1)) := by
     rw [hpre]; exact ⟨b⟩
   obtain ⟨b'⟩ := hb'
   exact ⟨X.affineBasicOpen r, hU', hpre ▸ hzU, c, _, hspan,

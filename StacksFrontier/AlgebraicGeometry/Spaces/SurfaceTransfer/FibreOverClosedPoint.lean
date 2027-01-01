@@ -58,16 +58,6 @@ attribute [local instance] pointTopology
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {V X A : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_FibreOverClosedPoint :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_FibreOverClosedPoint
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- If `T.fromPreimage f` is an isomorphism, so is its base change along `a : A ⟶ X`: the
 preimage of `T` in `A ×_X V` maps isomorphically onto the preimage of `T` in `A`. This is checked
 on sections, where it is the bijectivity of `T.fromPreimage f` read through the fibre product. -/
@@ -82,26 +72,26 @@ theorem isIso_fromPreimage_fst_of_isIso_fromPreimage (f : V ⟶ X) (a : A ⟶ X)
     have h := ConcreteCategory.congr_hom (congr_app (pullback.condition (f := a) (g := f)) U) y
     simpa only [NatTrans.comp_app, ConcreteCategory.comp_apply] using h
   refine (isIso_iff_bijective _).mpr ⟨fun y₁ y₂ hy => ?_, fun z => ?_⟩
-  · have h₁ : (pullback.fst a f).app U y₁.val = (pullback.fst a f).app U y₂.val :=
+  · have h₁ : (pullback.fst a f).app U y₁.1 = (pullback.fst a f).app U y₂.1 :=
       congrArg Subtype.val hy
     have hsnd : ∀ y : ((T.preimage a).preimage (pullback.fst a f)).obj U,
-        f.app U ((pullback.snd a f).app U y.val) ∈ T.obj U := fun y => by
+        f.app U ((pullback.snd a f).app U y.1) ∈ T.obj U := fun y => by
       rw [← hcond]
-      exact y.property
-    have h₂ : (pullback.snd a f).app U y₁.val = (pullback.snd a f).app U y₂.val := by
+      exact y.2
+    have h₂ : (pullback.snd a f).app U y₁.1 = (pullback.snd a f).app U y₂.1 := by
       have : (T.fromPreimage f).app U ⟨_, hsnd y₁⟩ = (T.fromPreimage f).app U ⟨_, hsnd y₂⟩ := by
         apply Subtype.ext
-        change f.app U ((pullback.snd a f).app U y₁.val) = f.app U ((pullback.snd a f).app U y₂.val)
+        show f.app U ((pullback.snd a f).app U y₁.1) = f.app U ((pullback.snd a f).app U y₂.1)
         rw [← hcond, ← hcond, h₁]
       exact congrArg Subtype.val ((hbij U).1 this)
     exact Subtype.ext (pullback_obj_ext a f U _ _ h₁ h₂)
-  · obtain ⟨w, hw⟩ := (hbij U).2 ⟨a.app U z.val, z.property⟩
-    have hw' : f.app U w.val = a.app U z.val := congrArg Subtype.val hw
-    obtain ⟨y, hy₁, hy₂⟩ := exists_pullback_obj B S hS a f (A := U.unop) z.val w.val hw'.symm
+  · obtain ⟨w, hw⟩ := (hbij U).2 ⟨a.app U z.1, z.2⟩
+    have hw' : f.app U w.1 = a.app U z.1 := congrArg Subtype.val hw
+    obtain ⟨y, hy₁, hy₂⟩ := exists_pullback_obj B S hS a f (A := U.unop) z.1 w.1 hw'.symm
     refine ⟨⟨y, ?_⟩, Subtype.ext hy₁⟩
-    change a.app U ((pullback.fst a f).app U y) ∈ T.obj U
+    show a.app U ((pullback.fst a f).app U y) ∈ T.obj U
     rw [hy₁]
-    exact z.property
+    exact z.2
 
 /-- **The first projection of `A ×_X V` is injective on the points over `T`.** If
 `T.fromPreimage f` is an isomorphism and `T` has the single point `x`, two points of `A ×_X V`
@@ -133,15 +123,14 @@ theorem pointsMap_fst_injOn_of_isIso_fromPreimage (f : V ⟶ X) (a : A ⟶ X)
   rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, hcomp, pointsMap_comp_apply,
     pointsMap_comp_apply] at htt'
   have h1 := pointsMap_injective_of_mono B S hS AT.ι htt'
-  have : Mono (AT.fromPreimage (pullback.fst a f)) := @IsIso.mono_of_iso _ _ _ _ _ hiso
   have h2 := pointsMap_injective_of_mono B S hS (AT.fromPreimage (pullback.fst a f)) h1
   rw [h2]
 
 /-- The reduced closed subspace on a closed point has that point as its only point. -/
 theorem range_pointsMap_ι_closedPointSubspace {A : AlgebraicSpaces B S hS}
     (a : points B S hS A.obj) (ha : IsClosed ({a} : Set (points B S hS A.obj))) :
-    Set.range (pointsMap B S hS (closedPointSubspace B S hS a ha).val.toFunctor
-      (closedPointSubspace B S hS a ha).val.ι) = {a} :=
+    Set.range (pointsMap B S hS (closedPointSubspace B S hS a ha).1.toFunctor
+      (closedPointSubspace B S hS a ha).1.ι) = {a} :=
   range_pointsMap_ι_reducedClosedSubspace B S hS A.obj A.property {a} ha
 
 /-- **The reduced closed subspace on a closed point pulls back, along an étale morphism with a
@@ -156,22 +145,22 @@ theorem preimageClosedSubspace_closedPointSubspace {T A : AlgebraicSpaces B S hS
     preimageClosedSubspace φ (closedPointSubspace B S hS a ha) =
       closedPointSubspace B S hS t ht := by
   set Z := closedPointSubspace B S hS a ha
-  set W := (preimageClosedSubspace φ Z).val
-  have hWc : IsClosedSubspace B S hS W := (preimageClosedSubspace φ Z).property
-  have hZpts : Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) = {a} :=
+  set W := (preimageClosedSubspace φ Z).1
+  have hWc : IsClosedSubspace B S hS W := (preimageClosedSubspace φ Z).2
+  have hZpts : Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) = {a} :=
     range_pointsMap_ι_closedPointSubspace a ha
   have hWz : Set.range (pointsMap B S hS W.toFunctor W.ι) = {t} := by
-    have h := subspacePointSet_preimage B S hS φ.hom Z.val
+    have h := subspacePointSet_preimage B S hS φ.hom Z.1
     simp only [subspacePointSet] at h
-    change Set.range (pointsMap B S hS (Z.val.preimage φ.hom).toFunctor
-      (Z.val.preimage φ.hom).ι) = _
+    show Set.range (pointsMap B S hS (Z.1.preimage φ.hom).toFunctor
+      (Z.1.preimage φ.hom).ι) = _
     rw [h, hZpts, hfib]
-  have hsq : IsPullback (Z.val.fromPreimage φ.hom) W.ι Z.val.ι φ.hom :=
-    Subfunctor.isPullback_fromPreimage Z.val φ.hom
-  have hZalg : IsAlgebraicSpace B S hS Z.val.toFunctor := Z.property.1
+  have hsq : IsPullback (Z.1.fromPreimage φ.hom) W.ι Z.1.ι φ.hom :=
+    Subfunctor.isPullback_fromPreimage Z.1 φ.hom
+  have hZalg : IsAlgebraicSpace B S hS Z.1.toFunctor := Z.2.1
   have hWalg : IsAlgebraicSpace B S hS W.toFunctor := hWc.1
   have hsq' := isPullback_homMk B S hS T.property hZalg A.property hWalg hsq.flip
-  have hfet : IsEtale B S hS (Z.val.fromPreimage φ.hom) :=
+  have hfet : IsEtale B S hS (Z.1.fromPreimage φ.hom) :=
     isEtale_of_isPullback B S hS _ _ _ _ hsq' hφ
   have hWr : HasEtaleLocalProperty B S hS W.toFunctor (fun Y : Scheme.{u} => IsReduced Y) :=
     hasEtaleLocalProperty_of_isEtale B S hS hWalg hZalg hfet

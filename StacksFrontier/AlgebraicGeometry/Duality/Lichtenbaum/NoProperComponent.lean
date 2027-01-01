@@ -132,7 +132,7 @@ theorem isZero_rightDerived_of_forall_not_isProper_of_lichtenbaum (k : Type u) [
         (d : WithBot ℕ∞) ≤ topologicalKrullDim Z ∧ (topologicalKrullDim Z = d → IsProper g))
     (h : ∀ Z : irreducibleComponents X,
       let C := Scheme.IdealSheafData.vanishingIdeal (X := X)
-        ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩
+        ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩
       topologicalKrullDim C.subscheme = d → ¬ IsProper (C.subschemeι ≫ f))
     (F : X.Modules) [F.IsCoherent] :
     IsZero (((moduleGlobalSections X).rightDerived d).obj F) := by

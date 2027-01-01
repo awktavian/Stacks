@@ -232,8 +232,8 @@ of `X ×_S Y / S`. -/
 operators of finite order on `X ×_S Y / S`"]
 theorem exists_isGlobalDiffOpOfOrder_boxTotal_d (n m : ℤ) :
     ∃ k, DiffOp.IsGlobalDiffOpOfOrder (pullback.fst a b ≫ a).relativeStructureSheafMap k
-      ((boxTotal a b K L n₁ n₂).d n m).val :=
-  ((boxTotal a b K L n₁ n₂).d n m).property
+      ((boxTotal a b K L n₁ n₂).d n m).1 :=
+  ((boxTotal a b K L n₁ n₂).d n m).2
 
 end Stacks.Cohomology.BoxKunneth
 

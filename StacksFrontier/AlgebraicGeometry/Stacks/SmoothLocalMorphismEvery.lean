@@ -104,7 +104,7 @@ theorem exists_smoothDiagram_smoothComparison
       (CatFiberedInGroupoids.homFunctor b)) :
     ∃ (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (_hU : IsAlgebraicSpace B S hS U)
       (a : fibredCategory B S hS U ⟶ 𝒳) (h : U ⟶ V)
-      (η : (associatedMap B S hS h).val ≫ b ≅ a ≫ f),
+      (η : (associatedMap B S hS h).1 ≫ b ≅ a ≫ f),
       IsRelativelySmooth B S hS a ∧
       IsSurjectiveOnObjects B S hS (fibredCategory B S hS U).val.p 𝒳.val.p
         (CatFiberedInGroupoids.homFunctor a) ∧
@@ -130,10 +130,10 @@ theorem exists_smoothDiagram_smoothComparison
       (fibredCategory B S hS V) 𝒴 𝒳 b f R' hR' hbsm.1 hbsm.2
   let sw := twoFibreProductSwapMap B S hS f b
   have hswEquiv : Functor.IsEquivalence sw.hom.toFunctor := by
-    change Functor.IsEquivalence (TwoFibreProductOver.swap _ _ _ _ _)
+    show Functor.IsEquivalence (TwoFibreProductOver.swap _ _ _ _ _)
     infer_instance
   have he : ∀ (V : BigFppfOver B S hS)
-      (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj), y ⋙ 𝒳.val.p = Over.map V.hom →
+      (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj), y ⋙ 𝒳.val.p = Over.map V.hom →
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) R.pt.val.p 𝒳.val.p y
           (CatFiberedInGroupoids.homFunctor R.snd))
@@ -177,9 +177,9 @@ theorem exists_smoothDiagram_smoothComparison
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (representingMap_associatedMap B S hS U V hTop)
-  let eIso : (associatedMap B S hS hTop).val ≅ pU ≫ R.fst :=
+  let eIso : (associatedMap B S hS hTop).1 ≅ pU ≫ R.fst :=
     Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso e hee)
-  let η : (associatedMap B S hS hTop).val ≫ b ≅ a ≫ f :=
+  let η : (associatedMap B S hS hTop).1 ≫ b ≅ a ≫ f :=
     Bicategory.whiskerRightIso eIso b ≪≫ Bicategory.associator pU R.fst b ≪≫
       Bicategory.whiskerLeftIso pU R.iso ≪≫ (Bicategory.associator pU R.snd f).symm
   let k₁ : Bicategory.TwoCommSq.PreHom (diagramCone B S hS f a b hTop η) R :=
@@ -210,7 +210,7 @@ theorem exists_smoothDiagram_of_hasPropertyOnEverySmoothDiagram
     (hevery : HasPropertyOnEverySmoothDiagram B S hS P f) :
     ∃ (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (_hU : IsAlgebraicSpace B S hS U)
       (a : fibredCategory B S hS U ⟶ 𝒳) (h : U ⟶ V),
-      Nonempty ((associatedMap B S hS h).val ≫ b ≅ a ≫ f) ∧
+      Nonempty ((associatedMap B S hS h).1 ≫ b ≅ a ≫ f) ∧
       IsRelativelySmooth B S hS a ∧
       IsSurjectiveOnObjects B S hS (fibredCategory B S hS U).val.p 𝒳.val.p
         (CatFiberedInGroupoids.homFunctor a) ∧ P h := by

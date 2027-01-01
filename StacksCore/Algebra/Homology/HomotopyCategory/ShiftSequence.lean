@@ -60,6 +60,7 @@ lemma d_shift_transport (K : CochainComplex C ℤ) {A : C} (n i j i' j' : ℤ)
     (f ≫ (K.shiftFunctorObjXIso n i i' hi').hom) ≫ K.d i' j'
       = n.negOnePow • ((f ≫ (K⟦n⟧).d i j) ≫ (K.shiftFunctorObjXIso n j j' hj').hom) := by
   subst hi' hj'
+  change A ⟶ K.X (i + n) at f
   simp [smul_smul]
 
 /-- The sign in `d_shift_transport` is invisible to a cocycle: the transport of a cocycle is a
@@ -69,12 +70,14 @@ lemma d_shift_transport_eq_zero (K : CochainComplex C ℤ) {A : C} (n i j i' j' 
     (f ≫ (K.shiftFunctorObjXIso n i i' hi').hom) ≫ K.d i' j' = 0 := by
   rw [d_shift_transport K n i j i' j' hi' hj' f, hf, zero_comp, smul_zero]
 
+-- attribute [local implicit_reducible] Functor.shift homologyFunctor in
 /-- Transporting across the shift identification is natural in the complex, and unsigned. -/
 lemma map_shift_transport {K L : CochainComplex C ℤ} (φ : K ⟶ L) {A : C} (n i i' : ℤ)
     (hi' : i' = i + n) (f : A ⟶ (K⟦n⟧).X i) :
     (f ≫ (K.shiftFunctorObjXIso n i i' hi').hom) ≫ φ.f i'
       = (f ≫ (φ⟦n⟧').f i) ≫ (L.shiftFunctorObjXIso n i i' hi').hom := by
   subst hi'
+  change A ⟶ K.X (i + n) at f
   simp
 
 /-- `liftCycles` is homogeneous for the action of units on cocycles. -/
@@ -85,6 +88,7 @@ lemma liftCycles_units_smul (K : CochainComplex C ℤ) {A : C} (u : ℤˣ) (n m 
   rw [← cancel_mono (K.iCycles n)]
   simp [Linear.units_smul_comp]
 
+attribute [local implicit_reducible] Functor.shift homologyFunctor in
 /-- The identification of tag 011H sends the cohomology class of a cocycle of `K⟦n⟧` to the class
 of its transport to `K`. This is Mathlib's `liftCycles_shift_homologyπ` with the identification
 turned round to the direction every use below wants. -/
@@ -98,7 +102,10 @@ lemma liftCycles_homologyπ_shiftIso_hom_app (K : CochainComplex C ℤ) {A : C} 
       K.liftCycles (f ≫ (K.shiftFunctorObjXIso n i i' (by lia)).hom) j' hj' hf' ≫
         K.homologyπ i' := by
   rw [K.liftCycles_shift_homologyπ_assoc f j hj hf i' hi' j' hj', Iso.inv_hom_id_app]
-  simp [homologyFunctor_shift]
+  -- the identity is at `((homologyFunctor C (up ℤ) 0).shift i').obj K`, which is `K.homology i'`
+  -- only once those three definitions are unfolded; until then `comp_id` cannot fire
+  dsimp only [Functor.shift, Functor.ShiftSequence.sequence, homologyFunctor]
+  rw [Category.comp_id]
 
 /-- `ShortComplex.ShortExact.δ_eq` for `S`, read off from witnesses living on the shifted sequence
 `S⟦k⟧`: transporting the witnesses of `δ` for `S⟦k⟧` gives witnesses of `δ` for `S`, except that
@@ -135,6 +142,9 @@ private lemma δ_eq_of_shift (S : ShortComplex (CochainComplex C ℤ)) (hS : S.S
     liftCycles_units_smul S.X₁ k.negOnePow (j + k) (j + k + 1) (by simp) _ hz,
     Linear.units_smul_comp]
 
+attribute [local implicit_reducible] Functor.shift homologyFunctor in
+set_option allowUnsafeReducibility true in
+attribute [local reducible] ShortComplex.map in
 /-- **Stacks 0117**, third clause: the long exact cohomology sequence is compatible with shifts,
 in the sense of the identification `H^{i+k}(A^•) = H^i(A[k]^•)` of Definition 12.14.8 (tag 011H).
 
@@ -188,7 +198,7 @@ theorem shiftIso_hom_app_comp_δ (S : ShortComplex (CochainComplex C ℤ)) (hS :
       (S.X₃.d_shift_transport_eq_zero k i j (i + k) (j + k) rfl rfl x₃ hx₃),
     δ_eq_of_shift S hS k i j hij' x₃ hx₃ x₂ hx₂.symm x₁ hx₁ hx₁z,
     -- right: read off `δ` of `S⟦k⟧`, then move the class down to `S.X₁`
-    reassoc_of% (dsimp% hS'.δ_eq i j hij x₃ hx₃ x₂ hx₂.symm x₁ hx₁ (j + 1) (next ℤ j)),
+    reassoc_of% (hS'.δ_eq i j hij x₃ hx₃ x₂ hx₂.symm x₁ hx₁ (j + 1) (next ℤ j)),
     S.X₁.liftCycles_homologyπ_shiftIso_hom_app x₁ (j + 1) (next ℤ j) hx₁z (j + k) hj' (j + k + 1)
       (next ℤ (j + k)) (S.X₁.d_shift_transport_eq_zero k j (j + 1) (j + k) (j + k + 1) rfl (by lia)
         x₁ hx₁z)]

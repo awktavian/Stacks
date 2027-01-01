@@ -51,10 +51,9 @@ of the algebraic space representing the base change of `f` along `y` is flat. -/
 private theorem isFlat_relocalizeToYoneda_of_isFlat
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom.hom) (hfl : AlgebraicStacks.IsFlat B S hS f)
-    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
-    (hy : y ⋙ 𝒴.val.val.p =
-        Over.map U.hom) (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
+    (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom) (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
         (CatFiberedInGroupoids.homFunctor f.hom))
@@ -113,7 +112,7 @@ private theorem flat_map_hom_mapIso_toCostructuredArrow
     have := z.vertical
     infer_instance
   rw [IsHomLift.fac' 𝒴.val.val.p (𝟙 z.base) z.iso.inv, IsHomLift.fac' 𝒴.val.val.p (𝟙 U) ξ.hom]
-  change Flat ((BigFppfOver.toScheme B S hS).map ((_ ≫ 𝟙 _ ≫ _) ≫
+  show Flat ((BigFppfOver.toScheme B S hS).map ((_ ≫ 𝟙 _ ≫ _) ≫
     (y' ⋙ 𝒴.val.val.p).map (TwoFibreProductOver.TerminalArrow.toTop z.x) ≫ _ ≫ 𝟙 _ ≫ _))
   rw [Functor.congr_hom hy' (TwoFibreProductOver.TerminalArrow.toTop z.x)]
   have : MorphismProperty.RespectsIso (@Flat.{u}) := Flat.isStableUnderBaseChange.respectsIso

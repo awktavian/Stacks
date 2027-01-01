@@ -63,13 +63,13 @@ open Stacks.AlgebraicGeometry.GenericPointProduct Stacks.AlgebraicGeometry.Gener
 `f : Y ⟶ X` is the canonical morphism from the generic-point residue spectrum. -/
 theorem isUnit_fromGenericPointResidueFields_app (U : (Opens X)ᵒᵖ)
     (y : (nzdSubmonoidPresheaf X).obj U) :
-    IsUnit ((fromGenericPointResidueFields X).app U.unop y.val) := by
+    IsUnit ((fromGenericPointResidueFields X).app U.unop y.1) := by
   refine (genericPointResidueSpectrum X).toRingedSpace.isUnit_of_isUnit_germ _ _
     fun s hs ↦ ?_
-  change IsUnit ((genericPointResidueSpectrum X).presheaf.germ _ s hs _)
+  show IsUnit ((genericPointResidueSpectrum X).presheaf.germ _ s hs _)
   rw [← Scheme.Hom.germ_stalkMap_apply (fromGenericPointResidueFields X) U.unop s hs]
   exact .map _ <| isUnit_of_mem_nonZeroDivisors_stalk
-    (mem_genericPoints_fromGenericPointResidueFields X s) (Submonoid.mem_iInf.mp y.property ⟨_, hs⟩)
+    (mem_genericPoints_fromGenericPointResidueFields X s) (Submonoid.mem_iInf.mp y.2 ⟨_, hs⟩)
 
 /-- The component over an open `U` of the comparison from the presheaf of total quotient rings
 to `f_* 𝒪_Y`: the extension of `f^♯` along the objectwise localization. -/
@@ -113,7 +113,7 @@ theorem isIso_totalQuotientToGenericPointPushforward_app [IsReduced X]
   classical
   have : Finite (genericPoints (U : Set X)) :=
     (genericPoints.finite (hX U hU.isCompact)).to_subtype
-  have : Finite {η : genericPoints X // η.val ∈ U} :=
+  have : Finite {η : genericPoints X // η.1 ∈ U} :=
     Finite.of_injective (Scheme.genericPointsInOpenEquiv X U)
       (Scheme.genericPointsInOpenEquiv X U).injective
   let M := (nzdSubmonoidPresheaf X).obj (op U)
@@ -130,7 +130,7 @@ theorem isIso_totalQuotientToGenericPointPushforward_app [IsReduced X]
   have he : (totalQuotientToGenericPointPushforward X).app (op U) =
       CommRingCat.ofHom e.toRingEquiv.toRingHom := by
     refine hom_ext_totalQuotient X fun r ↦ ?_
-    change totalQuotientToGenericPointPushforwardApp X (op U)
+    show totalQuotientToGenericPointPushforwardApp X (op U)
       (X.presheaf.toTotalQuotientPresheaf.app (op U) r) = _
     rw [totalQuotientToGenericPointPushforwardApp_apply]
     exact (e.commutes r).symm
@@ -168,7 +168,7 @@ theorem isIso_totalQuotientSheafToGenericPointPushforward [IsReduced X]
     (G := (TopCat.Sheaf.pushforward CommRingCat (fromGenericPointResidueFields X).base).obj
       (genericPointResidueSpectrum X).sheaf)
     (isBasis_range_affineOpens X) (totalQuotientToGenericPointPushforward X)
-    (fun V ↦ isIso_totalQuotientToGenericPointPushforward_app X hX V.property)
+    (fun V ↦ isIso_totalQuotientToGenericPointPushforward_app X hX V.2)
 
 /-- Let `X` be a reduced scheme whose quasi-compact opens have finitely many irreducible
 components, and let `f : Y ⟶ X` be the canonical morphism from the coproduct of the spectra of the

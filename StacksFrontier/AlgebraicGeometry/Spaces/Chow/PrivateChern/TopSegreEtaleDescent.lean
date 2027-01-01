@@ -90,9 +90,9 @@ theorem eq_zsmul_integralCycle_of_subset (k : ℤ)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) (hZ : deltaDimension D sX Z = k)
     (β : CycleGroup D sX k)
     (hβ : ∀ V : IntegralClosedSubspace D.site D.base D.base_mem X,
-      β.val V ≠ 0 → subspacePointSet D.site D.base D.base_mem X V.subspace ⊆
+      β.1 V ≠ 0 → subspacePointSet D.site D.base D.base_mem X V.subspace ⊆
         subspacePointSet D.site D.base D.base_mem X Z.subspace) :
-    β = β.val Z • integralCycle D sX k Z hZ := by
+    β = β.1 Z • integralCycle D sX k Z hZ := by
   refine Subtype.ext (funext fun V => ?_)
   rw [AddSubgroup.coe_zsmul, Pi.smul_apply, integralCycle_coe, smul_eq_mul]
   by_cases hV : V = Z
@@ -100,7 +100,7 @@ theorem eq_zsmul_integralCycle_of_subset (k : ℤ)
   · rw [integralCycleCoeff_eq_zero D Z hV, mul_zero]
     by_contra hne
     exact hV (eq_of_subset_of_deltaDimension_eq D sX hX V Z (hβ V hne)
-      ((β.property.2 V hne).trans hZ.symm))
+      ((β.2.2 V hne).trans hZ.symm))
 
 /-- If every integral closed subspace
 with point set inside `T` has δ-dimension at most `k`, a `k`-cycle rationally equivalent to zero
@@ -159,7 +159,7 @@ theorem deltaDimension_le_of_subset_preimage {g : X ⟶ Y} (hg : g ≫ sY = sX)
   have hcomp :
       D.deltaValue sX ξ = D.deltaValue sY (pointsMap D.site D.base D.base_mem X g ξ) := by
     rw [← D.deltaValue_comp_of_isLocallyQuasiFinite hX.1 hY.1 g sY hgq hY.2.2 ξ, hg]
-  change D.deltaValue sX ξ ≤ D.deltaValue sY η
+  show D.deltaValue sX ξ ≤ D.deltaValue sY η
   rw [hcomp]
   by_cases he : η = pointsMap D.site D.base D.base_mem X g ξ
   · rw [he]
@@ -234,7 +234,7 @@ theorem topSegreCycle_flatPullbackMap_integralCycle_eq_of_etale
   have hTc : IsClosed T := isClosed_range_pointsMap_integralClosedSubspace D.site D.base
     D.base_mem hY.1 Z
   have hZT : ∀ V : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      (integralCycle D sY k Z hZ).val V ≠ 0 →
+      (integralCycle D sY k Z hZ).1 V ≠ 0 →
         subspacePointSet D.site D.base D.base_mem Y V.subspace ⊆ T := fun V hV => by
     rw [eq_of_integralCycleCoeff_ne_zero D Z hV]
   obtain ⟨m, hm⟩ : ∃ m : ℤ, topSegreCycle D sQ hQ sY hY hq hqp.2.1.2 L hL d k n hkn
@@ -256,11 +256,11 @@ theorem topSegreCycle_flatPullbackMap_integralCycle_eq_of_etale
       have := deltaDimension_le_of_subset_preimage D sW hW sY hY hg hgq Z V hV
       omega) hre0
   have hn : m = 1 := by
-    obtain ⟨V, hV⟩ : ∃ V, c.val V ≠ 0 := by
+    obtain ⟨V, hV⟩ : ∃ V, c.1 V ≠ 0 := by
       by_contra h
       push Not at h
       exact hne (Subtype.ext (funext h))
-    have := congrArg (fun γ : CycleGroup D sW (k + ((0 : ℕ) : ℤ)) => γ.val V) hzero
+    have := congrArg (fun γ : CycleGroup D sW (k + ((0 : ℕ) : ℤ)) => γ.1 V) hzero
     simp only [AddSubgroup.coe_zsmul, Pi.smul_apply, smul_eq_mul] at this
     rcases mul_eq_zero.1 this with h | h
     · omega

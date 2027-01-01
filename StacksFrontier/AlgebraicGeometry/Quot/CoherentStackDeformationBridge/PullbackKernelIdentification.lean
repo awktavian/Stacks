@@ -29,10 +29,11 @@ kernels of a morphism of split thickenings of algebraic spaces through the retra
 
 open CategoryTheory CategoryTheory.Limits
 open Deformation.ToposThickening
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 -- At a lower priority, instance search for `(smallEtaleRingedTopos X).J.HasSheafCompose
@@ -49,8 +50,8 @@ section IdealTensorMapOver
 
 universe vX uX vY₁ uY₁ vY₂ uY₂ wM
 
-variable {X : RingedSite.{uX, vX, wM}} {Y₁ : RingedSite.{uY₁, vY₁, wM}}
-  {Y₂ : RingedSite.{uY₂, vY₂, wM}}
+variable {X : RingedTopos.{vX, uX, wM}} {Y₁ : RingedTopos.{vY₁, uY₁, wM}}
+  {Y₂ : RingedTopos.{vY₂, uY₂, wM}}
   [X.J.HasSheafCompose (forget RingCat.{wM})] [Y₁.J.HasSheafCompose (forget RingCat.{wM})]
   [Y₂.J.HasSheafCompose (forget RingCat.{wM})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{wM} RingCat.{wM})]
@@ -116,12 +117,12 @@ theorem f_comp_eq_restrictIdealTensorMapOver_comp
     (E₁ : Abelian.YonedaExtension ((structureRestrict i₁).obj F₁)
       ((structureRestrict i₁).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i₁)).flip.obj F₁).obj hi₁.I)) 0)
-    (hE₁ : (extensionActionMap hi₁ E₁).val =
+    (hE₁ : (extensionActionMap hi₁ E₁).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i₁)).flip.obj F₁).obj hi₁.I))
     (E₂ : Abelian.YonedaExtension ((structureRestrict i₂).obj F₂)
       ((structureRestrict i₂).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i₂)).flip.obj F₂).obj hi₂.I)) 0)
-    (hE₂ : (extensionActionMap hi₂ E₂).val =
+    (hE₂ : (extensionActionMap hi₂ E₂).1 =
       𝟙 (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i₂)).flip.obj F₂).obj hi₂.I))
     (u : E₁.Z.left ⟶ D.j.pushforwardModules.obj E₂.Z.left)
     (hu : u ≫ D.j.pushforwardModules.map E₂.g ≫ (D.restrictIso F₂).hom =
@@ -206,8 +207,6 @@ private theorem restrictIso_inv_naturality_smallEtale (a : X₀ ⟶ X₂) (b : X
         ((structureRestrict (smallEtaleRingedToposHom B S hS a)).map x) :=
   (smallEtaleThickeningTargetOfEq a b k e₁).restrictIso_inv_naturality x
 
-set_option maxHeartbeats 1000000 in
--- The kernel's check of this naturality exceeds the default heartbeats.
 /-- The naturality of `c_* b_* ≅ c₂_*` at a map restricted from `a_*𝒪`-modules. -/
 private theorem pushforwardModulesCompAt_trans_eqToIso_hom_naturality_restrict (a : X₀ ⟶ X₂)
     (b : X₂ ⟶ X₁) (c : X₁ ⟶ X₀) {c₂ : X₂ ⟶ X₀} (e₂ : b ≫ c = c₂)

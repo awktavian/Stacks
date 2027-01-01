@@ -120,7 +120,7 @@ theorem mulRight_identity_point {S : Scheme.{u}} (G : Over S) [GrpObj G]
     (point : 𝟙_ (Over S) ⟶ G) (s : S) :
     (GrpObj.mulRight point).hom.left ((η[G]).left s) = point.left s := by
   have h : η[G] ≫ (GrpObj.mulRight point).hom = point := by
-    change η[G] ≫ ((𝟙 G : G ⟶ G) * (toUnit G ≫ point)) = point
+    show η[G] ≫ ((𝟙 G : G ⟶ G) * (toUnit G ≫ point)) = point
     rw [MonObj.comp_mul, Category.comp_id, ← Category.assoc, comp_toUnit, MonObj.one_eq_one]
     have hunit : toUnit (𝟙_ (Over S)) = 𝟙 _ := toUnit_unique _ _
     rw [hunit, Category.id_comp, one_mul]
@@ -159,8 +159,8 @@ theorem etale_zpow_id_of_isAlgClosed_of_isUnit (k : Type u) [Field k] [IsAlgClos
       AlgebraicGeometry.EtaleAt (((𝟙 A : A ⟶ A) ^ d).left) y}ᶜ.Nonempty from ⟨x, hx⟩)
     (AlgebraicGeometry.isOpen_setOf_etaleAt _).isClosed_compl.isLocallyClosed
   let point : 𝟙_ (Over (Spec (.of k))) ⟶ A := Over.homMk
-    ((pointEquivClosedPoint A.hom).symm ⟨y, hyclosed⟩).val
-    ((pointEquivClosedPoint A.hom).symm ⟨y, hyclosed⟩).property
+    ((pointEquivClosedPoint A.hom).symm ⟨y, hyclosed⟩).1
+    ((pointEquivClosedPoint A.hom).symm ⟨y, hyclosed⟩).2
   have hpoint : point.left (IsLocalRing.closedPoint k) = y :=
     congrArg Subtype.val ((pointEquivClosedPoint A.hom).apply_symm_apply ⟨y, hyclosed⟩)
   exact hy ((mulRight_identity_point A point (IsLocalRing.closedPoint k)).trans hpoint ▸
@@ -197,7 +197,7 @@ theorem etale_zpow_id_of_isUnit (k : Type u) [Field k] (A : Over (Spec (.of k)))
   have hcommBase : shifted ≫ A'.hom = A'.hom := ((𝟙 A' : A' ⟶ A') ^ d).w
   have hpull : IsPullback shifted projection projection original := by
     apply IsPullback.of_right (t := hbase)
-    · change IsPullback (shifted ≫ A'.hom) projection base (original ≫ A.hom)
+    · show IsPullback (shifted ≫ A'.hom) projection base (original ≫ A.hom)
       rw [hcommBase, show original ≫ A.hom = A.hom from ((𝟙 A : A ⟶ A) ^ d).w]
       exact hbase
     · exact hcomm

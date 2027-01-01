@@ -68,8 +68,8 @@ public abbrev finiteEtaleFiber {X : Scheme.{u}} (x : GeometricPoint X)
 public def finiteEtaleFiberFunctor {X : Scheme.{u}} (x : GeometricPoint X) :
     FiniteEtaleOver X ⥤ Type u where
   obj Y := finiteEtaleFiber x Y
-  map {Y Z} f := ↾ (fun y ↦ ⟨y.val ≫ f.left, by
-    rw [Category.assoc, MorphismProperty.Over.w f, y.property]⟩)
+  map {Y Z} f := ↾ (fun y ↦ ⟨y.1 ≫ f.left, by
+    rw [Category.assoc, MorphismProperty.Over.w f, y.2]⟩)
   map_id _ := by ext; simp
   map_comp _ _ := by ext; simp
 
@@ -105,7 +105,7 @@ automorphisms on that cover. -/
 public instance etaleFundamentalGroupMulAction (X : Scheme.{u}) [ConnectedSpace X]
     (x : GeometricPoint X) (Y : FiniteEtaleOver X) :
     MulAction (EtaleFundamentalGroup X x) ((finiteEtaleFiberFunctor x).obj Y) where
-  smul σ y := (σ.asIso.app Y).hom y
+  smul σ y := (σ.app Y).hom y
   one_smul _ := rfl
   mul_smul _ _ _ := rfl
 

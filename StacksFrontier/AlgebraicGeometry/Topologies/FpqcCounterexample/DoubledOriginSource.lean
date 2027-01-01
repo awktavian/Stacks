@@ -152,13 +152,13 @@ private lemma origin_eq_of_variables_mem (S : DoubledOriginSource.{u})
     (hp : ∀ i, MvPolynomial.X i ∈ p.asIdeal) :
     p = S.origin := by
   apply PrimeSpectrum.ext
-  change p.asIdeal = (DoubledOriginSource.origin S).asIdeal
+  show p.asIdeal = (DoubledOriginSource.origin S).asIdeal
   simp only [DoubledOriginSource.origin, PrimeSpectrum.comap_asIdeal,
     IsLocalRing.PrimeSpectrum.asIdeal_top, IsLocalRing.maximalIdeal_eq_bot,
     ← RingHom.ker_eq_comap_bot]
   symm
   apply (RingHom.ker_isMaximal_of_surjective (MvPolynomial.eval (0 : ℕ → S.k))
-    fun a => ⟨MvPolynomial.C a, by simp⟩).eq_of_le p.isPrime.ne_top
+    fun a => ⟨MvPolynomial.C a, by simp⟩).eq_of_le p.2.ne_top
   rw [eval_zero_ker_eq_span_X]
   refine Ideal.span_le.2 ?_
   rintro _ ⟨i, -, rfl⟩
@@ -168,7 +168,7 @@ private lemma origin_eq_of_variables_mem (S : DoubledOriginSource.{u})
 private lemma punctured_of_ne_origin (S : DoubledOriginSource.{u})
     (x : S.affine) (hx : x ≠ S.origin) :
     x ∈ puncturedInfiniteAffineSpace S.k := by
-  change x ∈ ⨆ i : ℕ,
+  show x ∈ ⨆ i : ℕ,
     S.affine.basicOpen ((Scheme.ΓSpecIso (.of (MvPolynomial ℕ S.k))).inv (MvPolynomial.X i))
   rw [TopologicalSpace.Opens.mem_iSup]
   by_contra! h
@@ -233,7 +233,7 @@ public theorem surjective_map (S : DoubledOriginSource.{u}) :
   set y' : S.affine := (S.gluing.chartIso i).hom y with hy'
   have hinl : S.firstChart y' = x → ∃ a, S.map a = x := fun h => by
     refine ⟨(coprod.inl : S.affine ⟶ S.source) y', ?_⟩
-    change (coprod.inl ≫ S.map) y' = x
+    show (coprod.inl ≫ S.map) y' = x
     rw [DoubledOriginSource.map, coprod.inl_desc]
     exact h
   rcases hi with rfl | rfl
@@ -241,12 +241,12 @@ public theorem surjective_map (S : DoubledOriginSource.{u}) :
   · by_cases hyOrigin : y' = S.origin
     · refine ⟨(coprod.inr : Spec (.of (S.affine.presheaf.stalk S.origin)) ⟶ S.source)
         (IsLocalRing.closedPoint _), ?_⟩
-      change (coprod.inr ≫ S.map) (IsLocalRing.closedPoint _) = x
+      show (coprod.inr ≫ S.map) (IsLocalRing.closedPoint _) = x
       rw [DoubledOriginSource.map, coprod.inr_desc]
-      change S.secondChart (S.affine.fromSpecStalk S.origin
+      show S.secondChart (S.affine.fromSpecStalk S.origin
         (IsLocalRing.closedPoint _)) = x
       rw [Scheme.fromSpecStalk_closedPoint]
-      change (S.gluing.chart 1) S.origin = x
+      show (S.gluing.chart 1) S.origin = x
       rw [← hyOrigin]
       exact hchart
     · exact hinl ((charts_agree_on_punctured S y' (punctured_of_ne_origin S y' hyOrigin)).trans

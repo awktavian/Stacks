@@ -113,8 +113,8 @@ theorem exists_regular_equation_of_isEffectiveCartierDivisor {W P : BigFppfOver 
   obtain ⟨iso, hiso⟩ := key _ hcomap'
   refine ⟨U, pullback j ι, ι, pullback.fst j ι, pullback.snd j ι, ⟨x, hxA⟩, ?_, hA, ?_, rfl,
     IsPullback.of_hasPullback j ι, f, iso, hfreg, hiso⟩
-  · change _root_.AlgebraicGeometry.IsOpenImmersion A.ι; infer_instance
-  · change Set.range A.ι ⊆ O; rw [Scheme.Opens.range_ι]; exact hAO
+  · show _root_.AlgebraicGeometry.IsOpenImmersion A.ι; infer_instance
+  · show Set.range A.ι ⊆ O; rw [Scheme.Opens.range_ι]; exact hAO
 
 open Stacks.Divisors in
 /-- **The range of a closed immersion through an étale chart which is an effective Cartier divisor
@@ -123,7 +123,7 @@ space and `j : P ⟶ W` a morphism of the site identified with the closed immers
 Cartier divisor `J` on `W`. If `P ⟶ W ⟶ X` is a closed immersion, its range is an effective
 Cartier divisor on `X` (Stacks 083B). -/
 theorem isEffectiveCartierDivisor_range_of_etaleChart_of_ideal
-    {X : AlgebraicSpaces B S hS} {W P : BigFppfOver B S hS} (e : yoneda.obj W ⟶ X.obj)
+    {X : AlgebraicSpaces B S hS} {W P : BigFppfOver B S hS} (e : yoneda.obj W ⟶ X.1)
     (he : (MorphismProperty.inverseImage @Etale (𝒯)).presheaf e) (j : P ⟶ W)
     (hπ : IsClosedImmersion B S hS (yoneda.map j ≫ e))
     (J : ((𝒯).obj W).IdealSheafData) (hJ : Stacks.Divisors.IsEffectiveCartierDivisor J)

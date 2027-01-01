@@ -154,7 +154,8 @@ theorem rationalChowHomology_linearMap_ext {N : Type*} [AddCommGroup N] [Module 
   induction x using DirectSum.induction_on with
   | zero => rw [map_zero, map_zero]
   | of k t =>
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => rw [map_zero, map_zero, map_zero]
     | tmul q α => exact h k q α
     | add t t' ht ht' => rw [map_add, map_add, map_add, ht, ht']
   | add x y hx hy => rw [map_add, map_add, hx, hy]
@@ -186,7 +187,8 @@ def rationalChowCapComponent (p k : ℤ) :
     (AddMonoidHom.mk' (fun c => (chowCohomologyCap C G sX p c k).toIntLinearMap.baseChange ℚ)
       fun c d => by
         refine LinearMap.ext fun t => ?_
-        induction t using TensorProduct.inductionOn with
+        induction t using TensorProduct.induction_on with
+        | zero => simp only [map_zero]
         | tmul q α =>
           simp only [LinearMap.add_apply, LinearMap.baseChange_tmul,
             AddMonoidHom.coe_toIntLinearMap, ← TensorProduct.tmul_add, chowCohomologyCap_add_apply]
@@ -241,7 +243,8 @@ theorem rationalChowCap_lof_eq_zero (p : ℤ) (c : rationalChowCohomologyCompone
     rationalChowCap C G sX p c (DirectSum.lof ℚ ℤ (fun j : ℤ => ℚ ⊗[ℤ] chowGroup C sX j) k t) =
       0 := by
   have hz : ∀ z : ℚ ⊗[ℤ] chowGroup C sX (k - p), z = 0 := fun z => by
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => rfl
     | tmul q y => rw [chowGroup_eq_zero C sX hk y, TensorProduct.tmul_zero]
     | add a b ha hb => rw [ha, hb, add_zero]
   rw [rationalChowCap_lof, hz (rationalChowCapComponent C G sX p k c t), map_zero]
@@ -270,7 +273,8 @@ theorem rationalChowCap_rationalFundamentalClass [IsNoetherian X] (p : ℤ)
     (c : rationalChowCohomologyComponent C G sX p) :
     rationalChowCap C G sX p c (rationalFundamentalClass C sX) =
       rationalCapFundamentalClass C G sX sX (𝟙 X) (Category.id_comp sX) p c := by
-  induction c using TensorProduct.inductionOn with
+  induction c using TensorProduct.induction_on with
+  | zero => rw [map_zero, map_zero, LinearMap.zero_apply]
   | tmul r c =>
     rw [rationalCapFundamentalClass_tmul, rationalFundamentalClass_eq, map_sum]
     refine Finset.sum_congr rfl fun n _ => ?_
@@ -290,7 +294,7 @@ theorem commute_rationalChowCap_tmul {p q : ℤ} (c : chowCohomologyComponent C 
     (r r' : ℚ) :
     Commute (rationalChowCap C G sX p (r ⊗ₜ[ℤ] c)) (rationalChowCap C G sX q (r' ⊗ₜ[ℤ] d)) := by
   refine rationalChowHomology_linearMap_ext C sX fun k s α => ?_
-  rw [mul_apply_eq_comp, mul_apply_eq_comp, rationalChowCap_of_tmul, rationalChowCap_of_tmul,
+  rw [Module.End.mul_apply, Module.End.mul_apply, rationalChowCap_of_tmul, rationalChowCap_of_tmul,
     rationalChowCap_of_tmul, rationalChowCap_of_tmul, show r * (r' * s) = r' * (r * s) by ring]
   exact of_tmul_eq_of_tmul_of_heq C sX (by ring) _ (h k α)
 
@@ -398,7 +402,7 @@ theorem commute_totalRationalChowCap (c d : fullRationalChowCohomology C G sX)
             (DirectSum.lof ℚ ℤ (fun j : ℤ => ℚ ⊗[ℤ] chowGroup C sX j) k t)) := by
     intro e e' q
     rw [rationalChowCap_lof, totalRationalChowCap_lof]
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, mul_apply_eq_comp, mul_apply_eq_comp,
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, Module.End.mul_apply, Module.End.mul_apply,
     totalRationalChowCap_lof, totalRationalChowCap_lof, map_sum, map_sum,
     Finset.sum_congr rfl fun q _ => key c d q, Finset.sum_congr rfl fun p _ => key d c p]
   refine (Finset.sum_comm' fun q p => ?_).trans (Finset.sum_congr rfl fun p _ =>
@@ -417,12 +421,12 @@ theorem commute_rationalChowCap_totalRationalChowCap (lo : ℤ)
   have hb : BddBelow (Set.range (relativeDimension C.dimensionFunction sX)) :=
     ⟨lo, Set.forall_mem_range.2 hlo⟩
   refine DirectSum.linearMap_ext ℚ fun k => LinearMap.ext fun t => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, mul_apply_eq_comp, mul_apply_eq_comp,
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, Module.End.mul_apply, Module.End.mul_apply,
     totalRationalChowCap_lof, map_sum, rationalChowCap_lof C G sX p y k t,
     totalRationalChowCap_lof_eq_sum_of_bddBelow C G sX hb d (k - p) _
       (Finset.range (capIndexBound C sX k + 1)), ← rationalChowCap_lof C G sX p y k t]
   · exact Finset.sum_congr rfl fun q _ => by
-      rw [← mul_apply_eq_comp, (h q).eq, mul_apply_eq_comp]
+      rw [← Module.End.mul_apply, (h q).eq, Module.End.mul_apply]
   · intro q x hx
     exact mem_range_capIndexBound_succ C sX hb x k q (by omega)
 
@@ -621,10 +625,12 @@ theorem commute_chernCharacterCap (a b : VectorBundleKZero X) :
 /-- **The operators `ch(α) ∩ -` and `ch(β) ∩ -` commute**, for all `α, β ∈ K_0(Vect(X)) ⊗ 𝐐`. -/
 theorem commute_rationalChernCharacterCap (x y : ℚ ⊗[ℤ] VectorBundleKZero X) :
     Commute (rationalChernCharacterCap C sX x) (rationalChernCharacterCap C sX y) := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => rw [map_zero]; exact Commute.zero_left _
   | add x x' hx hx' => rw [map_add]; exact hx.add_left hx'
   | tmul r a =>
-    induction y using TensorProduct.inductionOn with
+    induction y using TensorProduct.induction_on with
+    | zero => rw [map_zero]; exact Commute.zero_right _
     | add y y' hy hy' => rw [map_add]; exact hy.add_right hy'
     | tmul r' b =>
       rw [rationalChernCharacterCap_tmul, rationalChernCharacterCap_tmul]
@@ -683,10 +689,11 @@ theorem chernCharacterCap_classOf_of_iso_unit :
       powerSumOfFiniteLocallyFree_eq_zero_of_iso_unit C sX M e hp, TotalChowClass.zero_apply,
       TensorProduct.tmul_zero]
   refine DirectSum.linearMap_ext ℚ fun k => LinearMap.ext fun t => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, one_apply_eq_self, chernCharacterCap_lof,
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, Module.End.one_apply, chernCharacterCap_lof,
     Finset.sum_eq_single 0 (fun p _ hp' => by rw [hp p hp', map_zero, LinearMap.zero_apply])
       (fun h => absurd (Finset.mem_range.2 (Nat.succ_pos _)) h), h0]
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => rw [map_zero, map_zero]
   | add t t' ht ht' => rw [map_add, map_add, ht, ht']
   | tmul q α =>
     rw [DirectSum.lof_eq_of, rationalChowCap_of_tmul, one_mul]

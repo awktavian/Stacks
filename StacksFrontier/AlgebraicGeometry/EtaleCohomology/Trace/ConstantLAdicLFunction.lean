@@ -69,15 +69,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.obj X.property)
+  (SmallEtale.topology B X.1 X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.obj] [Fact ℓ.Prime]
+variable [IsNoetherian X.1] [Fact ℓ.Prime]
 
 variable {k : Type u} [Field k] [Finite k]
 
@@ -97,12 +97,12 @@ characteristic series `1 - T^{deg x}` on the rational stalk — which is what tr
 Galois module `ℱ_x̄ = ℚ_ℓ` says — then the L-function of Tag 03UX is the Euler product
 `∏_{x ∈ |X|} (1 - T^{deg x})⁻¹`. -/
 public theorem LAdicSheaf.rationalLFunction_eq_constantLFunction (F : LAdicSheaf B X ℓ)
-    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
-    (htrivial : ∀ x : closedPoints X.obj,
+    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
+    (htrivial : ∀ x : closedPoints X.1,
       charPowerSeries
-          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val (finite_residueField f x.val x.property))
-          (residueDegree f x.val)
-        = 1 - PowerSeries.X ^ (residueDegree f x.val)) :
+          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2))
+          (residueDegree f x.1)
+        = 1 - PowerSeries.X ^ (residueDegree f x.1)) :
     LAdicSheaf.rationalLFunction B X ℓ F f = constantLFunction f (Padic ℓ) := by
   rw [LAdicSheaf.rationalLFunction, constantLFunction]
   refine FrobeniusMatrices.lFunction_congr _ fun x => ?_
@@ -118,16 +118,16 @@ polynomial `(1 - T)(1 - qT)`, whose value at `0` is `1`, is the polynomial
 This carries no Stacks registration: `htrivial` restricts `F` rather than transcribing a
 hypothesis of Lemma 64.23.1, as the module docstring explains. -/
 public theorem LAdicSheaf.isRational_rationalLFunction (F : LAdicSheaf B X ℓ)
-    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
-    (htrivial : ∀ x : closedPoints X.obj,
+    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
+    (htrivial : ∀ x : closedPoints X.1,
       charPowerSeries
-          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val (finite_residueField f x.val x.property))
-          (residueDegree f x.val)
-        = 1 - PowerSeries.X ^ (residueDegree f x.val))
+          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2))
+          (residueDegree f x.1)
+        = 1 - PowerSeries.X ^ (residueDegree f x.1))
     (q : ℕ) {g : ℕ} (A : Matrix (Fin (2 * g)) (Fin (2 * g)) (Padic ℓ)) (N : ℕ → ℕ)
     (hcount : ∀ n : ℕ, n ≠ 0 →
-      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.val ∣ n,
-        residueDegree f x.val)
+      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.1 ∣ n,
+        residueDegree f x.1)
     (hpoint : ∀ n : ℕ, n ≠ 0 → (N n : Padic ℓ) =
       ∑ a : Fin 3, (if Even (curveDeg a) then (1 : Padic ℓ) else -1) *
         ((curveFrobenius q A a) ^ n).trace) :

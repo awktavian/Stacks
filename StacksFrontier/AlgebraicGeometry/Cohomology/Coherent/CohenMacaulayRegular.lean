@@ -135,8 +135,9 @@ private lemma free_of_forall_min_le_depth {R : Type*} [CommRing R] [IsRegularLoc
       (Module.depth R (IsLocalRing.maximalIdeal R) M : WithBot ℕ∞)) :
     Module.Free R M := by
   have hproper : IsLocalRing.maximalIdeal R • (⊤ : Submodule R M) ≠ ⊤ := fun h =>
-    top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ Module.Finite.fg_top
-      (le_of_eq h.symm) (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge)
+    top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ Module.Finite.fg_top
+      (le_of_eq h.symm)
+      (le_of_eq (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal R) bot_ne_top).symm))
   have hdim : Module.supportDim R M = ringKrullDim R :=
     le_antisymm (Module.supportDim_le_ringKrullDim R M)
       (Order.krullDim_le_of_strictMono
@@ -178,7 +179,7 @@ public theorem support_stalk_eq_univ_of_supp_eq_univ (F : X.Modules) [F.IsQuasic
       have hmem : X.fromSpecStalk x q ∈ Set.range (X.fromSpecStalk x) := ⟨q, rfl⟩
       rwa [Scheme.range_fromSpecStalk] at hmem
     refine ⟨X.fromSpecStalk x q, hyx, (X.fromSpecStalk x).isEmbedding.injective ?_⟩
-    change (Spec.map (X.presheaf.stalkSpecializes hyx) ≫ X.fromSpecStalk x)
+    show (Spec.map (X.presheaf.stalkSpecializes hyx) ≫ X.fromSpecStalk x)
       (IsLocalRing.closedPoint (X.presheaf.stalk (X.fromSpecStalk x q))) = _
     rw [Scheme.SpecMap_stalkSpecializes_fromSpecStalk]
     exact Scheme.fromSpecStalk_closedPoint

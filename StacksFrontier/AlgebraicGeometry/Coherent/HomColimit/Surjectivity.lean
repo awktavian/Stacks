@@ -122,7 +122,7 @@ variable {s : Γ(F, (I.support.compl : X.Opens))}
 
 /-- The unit section of `Iⁿ` over the complement of the support has value `1`. -/
 theorem val_oneSection (I : X.IdealSheafData) (n : ℕ) :
-    ((oneSection I n).val : Γ(X, (I.support.compl : X.Opens)))
+    ((oneSection I n).1 : Γ(X, (I.support.compl : X.Opens)))
       = (1 : Γ(X, (I.support.compl : X.Opens))) := rfl
 
 /-- A value over `W` is a value over any smaller open. -/
@@ -169,8 +169,8 @@ theorem IsValue.smul {V : X.Opens} {a : Γ(X, V)} {y : Γ(F, V)} (h : IsValue s 
 /-- `F` has no `Iⁿ`-torsion: on every affine open, a section annihilated by `I(V)ⁿ` is zero.
 This is the hypothesis `F_N = 0` for all `N` of [Stacks, Tag 01YB]. -/
 def NoIdealTorsion (I : X.IdealSheafData) (F : X.Modules) : Prop :=
-  ∀ (N : ℕ) (V : X.affineOpens) (y : Γ(F, V.val)),
-    (∀ a ∈ (I.ideal V ^ N : Ideal Γ(X, V.val)), a • y = 0) → y = 0
+  ∀ (N : ℕ) (V : X.affineOpens) (y : Γ(F, V.1)),
+    (∀ a ∈ (I.ideal V ^ N : Ideal Γ(X, V.1)), a • y = 0) → y = 0
 
 /-- A section of `F` vanishing on every open contained both in its domain and in `X \ V(I)`
 vanishes, provided `F` has no `I`-power torsion. -/
@@ -189,10 +189,10 @@ theorem eq_zero_of_res_compl_eq_zero [F.IsQuasicoherent]
     have hres : F.presheaf.map (homOfLE (X.basicOpen_le f)).op y' = 0 := by
       rw [hy', res_res F hV' (X.basicOpen_le f)]
       exact h _ _ hDU
-    exact exists_pow_smul_eq_zero_of_res_eq_zero_of_isCompact F V'.property.isCompact f rfl
+    exact exists_pow_smul_eq_zero_of_res_eq_zero_of_isCompact F V'.2.isCompact f rfl
       (X.basicOpen_le f) y' hres
   obtain ⟨N, hN⟩ := Ideal.exists_pow_le_of_le_radical_of_fg
-    (J := (Submodule.span Γ(X, V'.val) {y'}).annihilator)
+    (J := (Submodule.span Γ(X, V'.1) {y'}).annihilator)
     (fun f hf ↦ by
       obtain ⟨k, hk⟩ := key f hf
       exact ⟨k, (Submodule.mem_annihilator_span_singleton _ _).mpr hk⟩) (hFT V')
@@ -233,13 +233,13 @@ theorem isValue_of_res_inf {V : X.Opens} {a : Γ(X, V)} {y : Γ(F, V)}
 /-- Inside an affine open `V`, the complement of the support of `I` is the union of the basic
 opens attached to a finite set of generators of `I(V)`. -/
 theorem inf_compl_eq_iSup_basicOpen (I : X.IdealSheafData) (V : X.affineOpens)
-    (G : Finset Γ(X, V.val)) (hG : Ideal.span (G : Set Γ(X, V.val)) = I.ideal V) :
-    (V.val ⊓ (I.support.compl : X.Opens) : X.Opens)
-      = ⨆ f : G, X.basicOpen (f : Γ(X, V.val)) := by
+    (G : Finset Γ(X, V.1)) (hG : Ideal.span (G : Set Γ(X, V.1)) = I.ideal V) :
+    (V.1 ⊓ (I.support.compl : X.Opens) : X.Opens)
+      = ⨆ f : G, X.basicOpen (f : Γ(X, V.1)) := by
   refine le_antisymm (fun x hx ↦ ?_) (iSup_le fun f ↦ le_inf (X.basicOpen_le _)
-    (basicOpen_le_compl_support I V (hG ▸ Ideal.subset_span f.property)))
+    (basicOpen_le_compl_support I V (hG ▸ Ideal.subset_span f.2)))
   obtain ⟨hxV, hxU⟩ := hx
-  have hz : x ∉ X.zeroLocus (U := V.val) (I.ideal V : Set Γ(X, V.val)) := fun h ↦
+  have hz : x ∉ X.zeroLocus (U := V.1) (I.ideal V : Set Γ(X, V.1)) := fun h ↦
     hxU ((Scheme.IdealSheafData.mem_support_iff_of_mem hxV).mpr h)
   rw [← hG, Scheme.zeroLocus_span, Scheme.mem_zeroLocus_iff] at hz
   push Not at hz
@@ -250,10 +250,10 @@ theorem inf_compl_eq_iSup_basicOpen (I : X.IdealSheafData) (V : X.affineOpens)
 `I` is quasi-compact, being a finite union of basic opens. -/
 theorem isCompact_inf_compl (I : X.IdealSheafData) (V : X.affineOpens)
     (hFG : (I.ideal V).FG) :
-    IsCompact ((V.val ⊓ (I.support.compl : X.Opens) : X.Opens) : Set X) := by
+    IsCompact ((V.1 ⊓ (I.support.compl : X.Opens) : X.Opens) : Set X) := by
   obtain ⟨G, hG⟩ := hFG
   rw [inf_compl_eq_iSup_basicOpen I V G hG, Opens.coe_iSup]
-  exact isCompact_iUnion fun f ↦ (V.property.basicOpen (f : Γ(X, V.val))).isCompact
+  exact isCompact_iUnion fun f ↦ (V.2.basicOpen (f : Γ(X, V.1))).isCompact
 
 /-! ### The affine case: a power of each element of `I(V)` has a value -/
 
@@ -265,17 +265,17 @@ The section is produced on the basic open `D(f)`, where `F` is the localization 
 and then corrected by a further power of `f` so that it agrees with `f ^ n • s` on the whole of
 `V ∩ (X \ V(I))` and not merely on `D(f)`. -/
 theorem exists_isValue_pow [F.IsQuasicoherent] (s : Γ(F, (I.support.compl : X.Opens)))
-    (V : X.affineOpens) (hFG : (I.ideal V).FG) {f : Γ(X, V.val)} (hf : f ∈ I.ideal V) :
-    ∃ (n : ℕ) (y : Γ(F, V.val)), IsValue s (f ^ n) y := by
-  have hPV : (V.val ⊓ (I.support.compl : X.Opens) : X.Opens) ≤ V.val := inf_le_left
-  have hPU : (V.val ⊓ (I.support.compl : X.Opens) : X.Opens)
+    (V : X.affineOpens) (hFG : (I.ideal V).FG) {f : Γ(X, V.1)} (hf : f ∈ I.ideal V) :
+    ∃ (n : ℕ) (y : Γ(F, V.1)), IsValue s (f ^ n) y := by
+  have hPV : (V.1 ⊓ (I.support.compl : X.Opens) : X.Opens) ≤ V.1 := inf_le_left
+  have hPU : (V.1 ⊓ (I.support.compl : X.Opens) : X.Opens)
       ≤ (I.support.compl : X.Opens) := inf_le_right
-  have hDfV : X.basicOpen f ≤ V.val := X.basicOpen_le f
+  have hDfV : X.basicOpen f ≤ V.1 := X.basicOpen_le f
   have hDfU : X.basicOpen f ≤ (I.support.compl : X.Opens) :=
     basicOpen_le_compl_support I V hf
-  have hDfP : X.basicOpen f ≤ (V.val ⊓ (I.support.compl : X.Opens) : X.Opens) :=
+  have hDfP : X.basicOpen f ≤ (V.1 ⊓ (I.support.compl : X.Opens) : X.Opens) :=
     le_inf hDfV hDfU
-  obtain ⟨k, y₀, hy₀⟩ := exists_eq_pow_smul_of_isAffineOpen F V.property f rfl hDfV
+  obtain ⟨k, y₀, hy₀⟩ := exists_eq_pow_smul_of_isAffineOpen F V.2 f rfl hDfV
     (F.presheaf.map (homOfLE hDfU).op s)
   set fP := X.presheaf.map (homOfLE hPV).op f with hfP
   set sP := F.presheaf.map (homOfLE hPU).op s with hsP
@@ -316,7 +316,7 @@ admitting a value, so `I(V)` lies in the radical of the ideal of scalars admitti
 finite generation then produces a single exponent. -/
 theorem exists_pow_le_valueIdeal [F.IsQuasicoherent] (s : Γ(F, (I.support.compl : X.Opens)))
     (V : X.affineOpens) (hFG : (I.ideal V).FG) :
-    ∃ N : ℕ, (I.ideal V ^ N : Ideal Γ(X, V.val)) ≤ valueIdeal s V.val :=
+    ∃ N : ℕ, (I.ideal V ^ N : Ideal Γ(X, V.1)) ≤ valueIdeal s V.1 :=
   Ideal.exists_pow_le_of_le_radical_of_fg
     (fun f hf ↦ by
       obtain ⟨n, y, hy⟩ := exists_isValue_pow s V hFG hf
@@ -325,8 +325,8 @@ theorem exists_pow_le_valueIdeal [F.IsQuasicoherent] (s : Γ(F, (I.support.compl
 /-- Values descend to smaller affine opens: `I(V)ᴺ` is generated by the restrictions of
 `I(W)ᴺ`, each of which has a value over `W`, and restriction of a value is a value. -/
 theorem pow_le_valueIdeal_of_le (s : Γ(F, (I.support.compl : X.Opens))) {V W : X.affineOpens}
-    (hVW : V.val ≤ W.val) {N : ℕ} (h : (I.ideal W ^ N : Ideal Γ(X, W.val)) ≤ valueIdeal s W.val) :
-    (I.ideal V ^ N : Ideal Γ(X, V.val)) ≤ valueIdeal s V.val := by
+    (hVW : V.1 ≤ W.1) {N : ℕ} (h : (I.ideal W ^ N : Ideal Γ(X, W.1)) ≤ valueIdeal s W.1) :
+    (I.ideal V ^ N : Ideal Γ(X, V.1)) ≤ valueIdeal s V.1 := by
   rw [← map_idealPow I N hVW, Ideal.map_le_iff_le_comap]
   intro b hb
   rw [Ideal.mem_comap]
@@ -339,14 +339,14 @@ theorem exists_forall_pow_le_valueIdeal [CompactSpace X] [F.IsQuasicoherent]
     (s : Γ(F, (I.support.compl : X.Opens))) :
     ∃ (N : ℕ) (c : Set X.affineOpens),
       (Set.univ : Set X) = ⋃ i ∈ c, ((i : X.affineOpens) : Set X) ∧
-        ∀ W ∈ c, (I.ideal W ^ N : Ideal Γ(X, W.val)) ≤ valueIdeal s W.val := by
+        ∀ W ∈ c, (I.ideal W ^ N : Ideal Γ(X, W.1)) ≤ valueIdeal s W.1 := by
   classical
   obtain ⟨c, hcfin, hcov⟩ :=
     isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
       (⟨isCompact_univ, isOpen_univ⟩ :
         IsCompact (Set.univ : Set X) ∧ IsOpen (Set.univ : Set X))
   have key : ∀ V : X.affineOpens,
-      ∃ N : ℕ, (I.ideal V ^ N : Ideal Γ(X, V.val)) ≤ valueIdeal s V.val :=
+      ∃ N : ℕ, (I.ideal V ^ N : Ideal Γ(X, V.1)) ≤ valueIdeal s V.1 :=
     fun V ↦ exists_pow_le_valueIdeal s V (hFT V)
   choose Nf hNf using key
   refine ⟨hcfin.toFinset.sup Nf, c, hcov, fun W hW ↦ ?_⟩
@@ -366,7 +366,7 @@ theorem exists_isValue_of_iSup [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens,
   choose y hy using hy
   have hcompat : TopCat.Presheaf.IsCompatible F.presheaf W y := by
     intro i j
-    change F.presheaf.map (homOfLE (inf_le_left : W i ⊓ W j ≤ W i)).op (y i) =
+    show F.presheaf.map (homOfLE (inf_le_left : W i ⊓ W j ≤ W i)).op (y i) =
       F.presheaf.map (homOfLE (inf_le_right : W i ⊓ W j ≤ W j)).op (y j)
     exact IsValue.unique hFT hTF (le_trans (inf_le_left : W i ⊓ W j ≤ W i) (hWV i))
       ((hy i).res inf_le_left) ((hy j).res inf_le_right)
@@ -393,30 +393,30 @@ theorem exists_isValue_of_mem_idealPow [F.IsQuasicoherent]
     (hFT : ∀ V : X.affineOpens, (I.ideal V).FG) (hTF : NoIdealTorsion I F)
     (s : Γ(F, (I.support.compl : X.Opens))) {N : ℕ} {c : Set X.affineOpens}
     (hcov : (Set.univ : Set X) = ⋃ i ∈ c, ((i : X.affineOpens) : Set X))
-    (hmem : ∀ W ∈ c, (I.ideal W ^ N : Ideal Γ(X, W.val)) ≤ valueIdeal s W.val)
+    (hmem : ∀ W ∈ c, (I.ideal W ^ N : Ideal Γ(X, W.1)) ≤ valueIdeal s W.1)
     (V : X.Opens) (t : Γ(idealPow I N, V)) :
-    ∃ y : Γ(F, V), IsValue s (t.val : Γ(X, V)) y := by
+    ∃ y : Γ(F, V), IsValue s (t.1 : Γ(X, V)) y := by
   classical
   have hWV : ∀ i : {W : X.Opens // W ≤ V ∧ IsAffineOpen W ∧
-      ∃ W' ∈ c, W ≤ (W' : X.affineOpens).val}, (i : X.Opens) ≤ V := fun i ↦ i.property.1
+      ∃ W' ∈ c, W ≤ (W' : X.affineOpens).1}, (i : X.Opens) ≤ V := fun i ↦ i.2.1
   have hcovι : V ≤ ⨆ i : {W : X.Opens // W ≤ V ∧ IsAffineOpen W ∧
-      ∃ W' ∈ c, W ≤ (W' : X.affineOpens).val}, (i : X.Opens) := by
+      ∃ W' ∈ c, W ≤ (W' : X.affineOpens).1}, (i : X.Opens) := by
     intro x hx
-    obtain ⟨W, hWc, hxW⟩ : ∃ W ∈ c, x ∈ (W : X.affineOpens).val := by
+    obtain ⟨W, hWc, hxW⟩ : ∃ W ∈ c, x ∈ (W : X.affineOpens).1 := by
       have hmem' : x ∈ ⋃ i ∈ c, ((i : X.affineOpens) : Set X) := hcov ▸ Set.mem_univ x
       simpa using hmem'
     obtain ⟨-, ⟨V', hV'aff, rfl⟩, hxV', hV'sub⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ ((V ⊓ (W : X.affineOpens).val : X.Opens) : Set X) from ⟨hx, hxW⟩)
-        (V ⊓ (W : X.affineOpens).val).isOpen
+        (show x ∈ ((V ⊓ (W : X.affineOpens).1 : X.Opens) : Set X) from ⟨hx, hxW⟩)
+        (V ⊓ (W : X.affineOpens).1).isOpen
     exact Opens.mem_iSup.mpr
       ⟨⟨V', fun z hz ↦ (hV'sub hz).1, hV'aff, W, hWc, fun z hz ↦ (hV'sub hz).2⟩, hxV'⟩
   refine exists_isValue_of_iSup hFT hTF s _ _ hWV hcovι fun i ↦ ?_
-  obtain ⟨hiV, hiaff, W, hWc, hiW⟩ := i.property
-  have hmemi : ((((idealPow I N).presheaf.map (homOfLE hiV).op t) : _).val : Γ(X, (i : X.Opens)))
+  obtain ⟨hiV, hiaff, W, hWc, hiW⟩ := i.2
+  have hmemi : ((((idealPow I N).presheaf.map (homOfLE hiV).op t) : _).1 : Γ(X, (i : X.Opens)))
       ∈ (I.ideal ⟨(i : X.Opens), hiaff⟩ ^ N : Ideal Γ(X, (i : X.Opens))) :=
     le_of_eq (obj_idealPow_affineOpen I N ⟨(i : X.Opens), hiaff⟩)
-      ((idealPow I N).presheaf.map (homOfLE hiV).op t).property
+      ((idealPow I N).presheaf.map (homOfLE hiV).op t).2
   obtain ⟨y, hy⟩ := pow_le_valueIdeal_of_le s (V := ⟨(i : X.Opens), hiaff⟩) (W := W) hiW
     (hmem W hWc) hmemi
   exact ⟨y, hy.ofRestrictScalar hiV⟩
@@ -450,7 +450,7 @@ uniqueness of values. -/
 noncomputable def valueHom [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens, (I.ideal V).FG)
     (hTF : NoIdealTorsion I F) (s : Γ(F, (I.support.compl : X.Opens))) (N : ℕ)
     (hex : ∀ (V : X.Opens) (t : Γ(idealPow I N, V)),
-      ∃ y : Γ(F, V), IsValue s (t.val : Γ(X, V)) y) :
+      ∃ y : Γ(F, V), IsValue s (t.1 : Γ(X, V)) y) :
     idealPow I N ⟶ F :=
   homOfSections _ _
     (fun V ↦
@@ -469,9 +469,9 @@ the value chosen in the definition. -/
 theorem isValue_valueHom_app [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens, (I.ideal V).FG)
     (hTF : NoIdealTorsion I F) (s : Γ(F, (I.support.compl : X.Opens))) (N : ℕ)
     (hex : ∀ (V : X.Opens) (t : Γ(idealPow I N, V)),
-      ∃ y : Γ(F, V), IsValue s (t.val : Γ(X, V)) y)
+      ∃ y : Γ(F, V), IsValue s (t.1 : Γ(X, V)) y)
     (V : X.Opens) (t : Γ(idealPow I N, V)) :
-    IsValue s (t.val : Γ(X, V)) ((valueHom hFT hTF s N hex).app V t) :=
+    IsValue s (t.1 : Γ(X, V)) ((valueHom hFT hTF s N hex).app V t) :=
   (hex V t).choose_spec
 
 /-- The morphism `valueHom` sends the unit section of `Iᴺ` over `X \ V(I)` back to `s`. -/
@@ -479,7 +479,7 @@ theorem valueHom_app_oneSection [F.IsQuasicoherent]
     (hFT : ∀ V : X.affineOpens, (I.ideal V).FG) (hTF : NoIdealTorsion I F)
     (s : Γ(F, (I.support.compl : X.Opens))) (N : ℕ)
     (hex : ∀ (V : X.Opens) (t : Γ(idealPow I N, V)),
-      ∃ y : Γ(F, V), IsValue s (t.val : Γ(X, V)) y) :
+      ∃ y : Γ(F, V), IsValue s (t.1 : Γ(X, V)) y) :
     (valueHom hFT hTF s N hex).app (I.support.compl : X.Opens) (oneSection I N) = s := by
   have h := isValue_valueHom_app hFT hTF s N hex (I.support.compl : X.Opens) (oneSection I N)
     (I.support.compl : X.Opens) (le_refl _) (le_refl _) (le_refl _)
@@ -543,11 +543,11 @@ hypothesis as [Stacks, Tag 01YB] produces it for `F' = Iᵐ F`, through
 theorem noIdealTorsion_of_idealPowerAnnihilator_obj_eq_bot (I : X.IdealSheafData)
     (F : X.Modules)
     (h : ∀ (N : ℕ) (V : X.affineOpens),
-      (idealPowerAnnihilator I.unitSubmodule F N).toSubmodule.obj (op V.val)
-        = (⊥ : Submodule Γ(X, V.val) Γ(F, V.val))) :
+      (idealPowerAnnihilator I.unitSubmodule F N).toSubmodule.obj (op V.1)
+        = (⊥ : Submodule Γ(X, V.1) Γ(F, V.1))) :
     NoIdealTorsion I F := by
   intro N V y hy
-  have hmem : y ∈ (idealPowerAnnihilator I.unitSubmodule F N).toSubmodule.obj (op V.val) :=
+  have hmem : y ∈ (idealPowerAnnihilator I.unitSubmodule F N).toSubmodule.obj (op V.1) :=
     (mem_idealPowerAnnihilator_affineOpen I F N V y).mpr hy
   rw [h N V] at hmem
   exact Submodule.mem_bot _ |>.mp hmem

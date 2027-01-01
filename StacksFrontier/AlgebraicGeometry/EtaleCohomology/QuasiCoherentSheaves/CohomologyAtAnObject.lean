@@ -27,20 +27,11 @@ side the cohomology of `F^a` over the object `f` of `C`.  That is
 
 ## The reduction this file carries out
 
-The two assertions of Remark 03P3 are proved, for the sites of the source, in
-`CohomologyAtAnObjectCollapse` of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.QuasiCoherentSheaves`:
-`AlgebraicGeometry.bigOverAssociatedSheafGlobalCohomologyIso` and
-`AlgebraicGeometry.smallEtaleAssociatedSheafGlobalCohomologyIso` (first assertion), and
-`AlgebraicGeometry.bigOverQuasiCoherentCohomologyIsoAtObject` and
-`AlgebraicGeometry.smallEtaleQuasiCoherentCohomologyIsoAtObject` (second assertion), for
-`𝒞 = (Sch/S)_τ` with all five `τ` and for `𝒞 = S_étale`.  Those carry `@[stacks 03P3]`.
-
-This file works instead over an arbitrary small site `(C, K)` presented by a functor
-`πC : C ⥤ Over S`, where no comparison with Zariski cohomology is available in general.  It
-proves the passage from a comparison at the final object of a site `D` of schemes over `U`
-(the input `hFinal` of `zariskiCohomologyIsoCohomologyAtObject`) to the comparison at the object
-`f` of `C`.  It has two ingredients, and neither is formal:
+Theorem 03P2 itself is **not** available in this repository, so it is carried as the explicit
+named hypothesis `h03P2`: the comparison at the final object of a site `D` of schemes over `U`.
+What is proved here is the passage from that final-object statement to the statement at the
+object `f` of `C`, which is exactly what Remark 03P3 asserts the proof of Theorem 03P2 gives.
+It has two ingredients, and neither is formal:
 
 * **the associated sheaf restricts to the associated sheaf of the pullback.**  Restricting the
   presheaf of Tag 03DS of `(S, F)` along the inclusion `u : D ⥤ C` of the schemes over `U` in

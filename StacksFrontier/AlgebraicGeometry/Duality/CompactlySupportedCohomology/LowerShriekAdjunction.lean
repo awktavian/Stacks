@@ -289,17 +289,12 @@ abbrev boundedCoherentToPlusCoh (X : Scheme.{u}) :
   ObjectProperty.ιOfLE (boundedCoherentDerived_le_plusCoh X)
 
 /-- The inclusion `D^b_{Coh}(𝒪_X) ⊆ D^+_{Coh}(𝒪_X)` is full. -/
-theorem full_boundedCoherentToPlusCoh (X : Scheme.{u}) : (boundedCoherentToPlusCoh X).Full :=
+instance (X : Scheme.{u}) : (boundedCoherentToPlusCoh X).Full :=
   ObjectProperty.full_ιOfLE (boundedCoherentDerived_le_plusCoh X)
 
-attribute [local instance] AlgebraicGeometry.full_boundedCoherentToPlusCoh
-
 /-- The inclusion `D^b_{Coh}(𝒪_X) ⊆ D^+_{Coh}(𝒪_X)` is faithful. -/
-theorem faithful_boundedCoherentToPlusCoh
-    (X : Scheme.{u}) : (boundedCoherentToPlusCoh X).Faithful :=
+instance (X : Scheme.{u}) : (boundedCoherentToPlusCoh X).Faithful :=
   ObjectProperty.faithful_ιOfLE (boundedCoherentDerived_le_plusCoh X)
-
-attribute [local instance] AlgebraicGeometry.faithful_boundedCoherentToPlusCoh
 
 section CompactificationData
 

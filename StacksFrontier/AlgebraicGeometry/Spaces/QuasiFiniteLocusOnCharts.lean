@@ -185,7 +185,7 @@ variable {V W : BigFppfOver B S hS}
 
 /-- The subfunctor of the presheaf represented by `V` whose points are those lying over the open
 subset `Q` of the associated scheme. -/
-noncomputable def subspaceOfOpens (V : BigFppfOver B S hS)
+def subspaceOfOpens (V : BigFppfOver B S hS)
     (Q : ((BigFppfOver.toScheme B S hS).obj V).Opens) : Subfunctor (yoneda.obj V) :=
   openSubspaceOfPoints B S hS (yoneda.obj V) (pointsToScheme B S hS V ⁻¹' (Q : Set _))
 

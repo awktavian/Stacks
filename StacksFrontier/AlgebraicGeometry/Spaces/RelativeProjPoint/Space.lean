@@ -50,32 +50,19 @@ def π : s.Proj ⟶ s.space :=
   ObjectProperty.homMk s.relativeProjπ
 
 /-- The underlying functor of `Proj_X(𝒜)` is `s.relativeProjFunctor`. -/
-theorem Proj_obj : s.Proj.obj = s.relativeProjFunctor :=
+theorem Proj_obj : s.Proj.1 = s.relativeProjFunctor :=
   rfl
 
 /-- The underlying morphism of functors of `π` is `s.relativeProjπ`. -/
 theorem π_hom : s.π.hom = s.relativeProjπ :=
   rfl
 
-section BaseChange
-
-/-- The pullback of `π` along a scheme point exists, as a local instance: since Mathlib v4.35.0,
-instance search for this `HasPullback` in the presheaf category times out. -/
-local instance hasPullback_π (Z : BigFppfOver s.site s.base s.containsBase)
-    (g : yoneda.obj Z ⟶ s.space.obj) : HasPullback s.π.hom g :=
-  (s.relativeProjPoints.isPullback Z g).hasPullback
-
-/-- The same instance for `s.relativeProjπ`, the underlying morphism of `π`. -/
-local instance hasPullback_relativeProjπ (Z : BigFppfOver s.site s.base s.containsBase)
-    (g : yoneda.obj Z ⟶ s.space.obj) : HasPullback s.relativeProjπ g :=
-  (s.relativeProjPoints.isPullback Z g).hasPullback
-
 /-- For a scheme point `g : Z ⟶ X`, the canonical isomorphism
 `γ : Proj_Z(g^*𝒜) ≅ Proj_X(𝒜) ×_X Z` of Stacks 084B; the scheme of
 `s.relativeProjPoints.fibre Z g` is `Proj_Z(g^*𝒜)` by `s.relativeProjPoints.fibreIso Z g`. -/
 @[stacks 084C "the canonical isomorphism gamma : Proj_U(phi^*A) -> Proj_X(A) x_X U over U"]
 def baseChangeIso (Z : BigFppfOver s.site s.base s.containsBase)
-    (g : yoneda.obj Z ⟶ s.space.obj) :
+    (g : yoneda.obj Z ⟶ s.space.1) :
     yoneda.obj (s.relativeProjPoints.fibre Z g) ≅ pullback s.π.hom g :=
   (s.relativeProjPoints.isPullback Z g).isoPullback
 
@@ -83,24 +70,22 @@ def baseChangeIso (Z : BigFppfOver s.site s.base s.containsBase)
 `Proj_Z(g^*𝒜) ⟶ Proj_X(𝒜)`. -/
 @[reassoc (attr := simp)]
 theorem baseChangeIso_hom_fst (Z : BigFppfOver s.site s.base s.containsBase)
-    (g : yoneda.obj Z ⟶ s.space.obj) :
+    (g : yoneda.obj Z ⟶ s.space.1) :
     (s.baseChangeIso Z g).hom ≫ pullback.fst s.π.hom g = s.relativeProjPoints.fibreToSpace Z g :=
   (s.relativeProjPoints.isPullback Z g).isoPullback_hom_fst
 
 /-- The isomorphism `γ` lies over `Z`. -/
 @[reassoc (attr := simp)]
 theorem baseChangeIso_hom_snd (Z : BigFppfOver s.site s.base s.containsBase)
-    (g : yoneda.obj Z ⟶ s.space.obj) :
+    (g : yoneda.obj Z ⟶ s.space.1) :
     (s.baseChangeIso Z g).hom ≫ pullback.snd s.π.hom g =
       yoneda.map (s.relativeProjPoints.fibreHom Z g) :=
   (s.relativeProjPoints.isPullback Z g).isoPullback_hom_snd
 
-end BaseChange
-
 /-- The base change along a scheme point `Z ⟶ X` is the relative Proj over `Z` of the
 restricted algebra: `Z ×_X Proj_X(𝒜) = Proj_Z(g^*𝒜)` as a cartesian square. -/
 theorem isPullback_fibre (Z : BigFppfOver s.site s.base s.containsBase)
-    (g : yoneda.obj Z ⟶ s.space.obj) :
+    (g : yoneda.obj Z ⟶ s.space.1) :
     IsPullback (s.relativeProjPoints.fibreToSpace Z g)
       (yoneda.map (s.relativeProjPoints.fibreHom Z g)) s.π.hom g :=
   s.relativeProjPoints.isPullback Z g
@@ -111,7 +96,7 @@ section Chart
 
 variable {s}
 
-variable (P : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
+variable (P : Presentation s.site s.base s.containsBase s.space.1 s.space.2)
 
 /-- The relative Proj `P_U = Proj_U(𝒜_U)` over the chart of the presentation. -/
 abbrev chartProj : BigFppfOver s.site s.base s.containsBase :=
@@ -307,7 +292,7 @@ theorem isEtaleEquivalenceRelation_relationProj :
 the two projections lying over the two maps `R ⇉ U` and exhibiting `P_R` as `P_U ×_U R` along
 each. -/
 @[stacks 084C "the etale covering P_U -> Proj_X(A) with P_U x_P P_U = P_R"]
-def chartPresentation : Presentation s.site s.base s.containsBase s.Proj.obj s.Proj.property where
+def chartPresentation : Presentation s.site s.base s.containsBase s.Proj.1 s.Proj.2 where
   U := chartProj P
   R := relationProj P
   target := relationProjTarget P

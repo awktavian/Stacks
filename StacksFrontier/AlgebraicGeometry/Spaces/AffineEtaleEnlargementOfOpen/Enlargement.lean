@@ -94,19 +94,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
-them times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_Enlargement
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  CategoryTheory.Limits.functorCategoryHasLimitsOfShape
-
-/-- The pullback of two morphisms of presheaves on the big fppf site over `S`. -/
-local instance (priority := high) hasPullback_presheaf_Enlargement
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- In a descending family `A` of elements of a poset with top, with `A 0 = ⊤` and `A n ≤ U`,
 if `U ≠ ⊤` then some index `p < n` has `A p ⊄ U` while `A (p + 1) ≤ U`. This is the choice of
@@ -162,7 +149,7 @@ private theorem fieldPoint_factors_through_open
     B.inclusion.preimage
       (show B.inclusion.obj A.left ⟶ B.inclusion.obj V.left from ψ)
   have hk : B.inclusion.map k = ψ := by
-    change B.inclusion.map
+    show B.inclusion.map
       (B.inclusion.preimage
         (show B.inclusion.obj A.left ⟶ B.inclusion.obj V.left from ψ)) = ψ
     rw [B.inclusion.map_preimage]
@@ -170,17 +157,17 @@ private theorem fieldPoint_factors_through_open
     apply B.inclusion.map_injective
     rw [B.inclusion.map_comp]
     have hj : G.map j ≫ B.inclusion.map U.hom = B.inclusion.map V.hom := by
-      change B.inclusion.map j.left ≫ B.inclusion.map U.hom = B.inclusion.map V.hom
+      show B.inclusion.map j.left ≫ B.inclusion.map U.hom = B.inclusion.map V.hom
       rw [← B.inclusion.map_comp, j.w]
     have hpv : G.map p.value ≫ B.inclusion.map U.hom = B.inclusion.map A.hom := by
-      change B.inclusion.map p.value.left ≫ B.inclusion.map U.hom = B.inclusion.map A.hom
+      show B.inclusion.map p.value.left ≫ B.inclusion.map U.hom = B.inclusion.map A.hom
       rw [← B.inclusion.map_comp, p.value.w]
       rfl
     rw [hk, ← hj, ← Category.assoc, hψ]
     exact hpv)
   have hg : g ≫ j = p.value := by
     apply Over.OverMorphism.ext
-    change k ≫ j.left = p.value.left
+    show k ≫ j.left = p.value.left
     apply B.inclusion.map_injective
     rw [B.inclusion.map_comp, hk]
     exact hψ
@@ -209,7 +196,7 @@ private theorem le_of_range_pointsMap_subset
   have : (⟨V, hV⟩ : {G : Subfunctor X // AlgebraicGeometry.Space.IsOpenSubspace B S hS G}) ≤
       ⟨U, hU⟩ := by
     apply e.map_rel_iff.mp
-    change (e ⟨V, hV⟩).carrier ⊆ (e ⟨U, hU⟩).carrier
+    change (e ⟨V, hV⟩).1 ⊆ (e ⟨U, hU⟩).1
     rwa [AlgebraicGeometry.Space.openSubspacesOrderIso_apply,
       AlgebraicGeometry.Space.openSubspacesOrderIso_apply]
   exact this
@@ -234,27 +221,26 @@ private theorem exists_openSubspace_union_range
   let := AlgebraicGeometry.Space.pointTopology B S hS Y
   let e := AlgebraicGeometry.Space.openSubspacesOrderIso B S hS X hX
   let uo := e ⟨U, hU⟩
-  have hu : uo.carrier = Set.range (AlgebraicGeometry.Space.pointsMap B S hS U.toFunctor U.ι) :=
+  have hu : uo.1 = Set.range (AlgebraicGeometry.Space.pointsMap B S hS U.toFunctor U.ι) :=
     AlgebraicGeometry.Space.openSubspacesOrderIso_apply B S hS X hX ⟨U, hU⟩
   let w : TopologicalSpace.Opens (AlgebraicGeometry.Space.points B S hS X) :=
-    ⟨uo.carrier ∪ Set.range (AlgebraicGeometry.Space.pointsMap B S hS Y f),
-      uo.is_open'.union
+    ⟨uo.1 ∪ Set.range (AlgebraicGeometry.Space.pointsMap B S hS Y f),
+      uo.2.union
         (AlgebraicGeometry.Space.isOpenMap_pointsMap_of_isEtale
           B S hS f hY hX hf).isOpen_range⟩
   let W := e.symm w
-  have hwrange : Set.range (AlgebraicGeometry.Space.pointsMap B S hS W.val.toFunctor W.val.ι) =
+  have hwrange : Set.range (AlgebraicGeometry.Space.pointsMap B S hS W.1.toFunctor W.1.ι) =
       Set.range (AlgebraicGeometry.Space.pointsMap B S hS U.toFunctor U.ι) ∪
         Set.range (AlgebraicGeometry.Space.pointsMap B S hS Y f) := by
     rw [← AlgebraicGeometry.Space.openSubspacesOrderIso_apply B S hS X hX W]
-    change (e (e.symm w)).carrier = _
+    show (e (e.symm w)).1 = _
     rw [e.apply_symm_apply]
     exact congrArg (fun t => t ∪ Set.range (AlgebraicGeometry.Space.pointsMap B S hS Y f)) hu
-  have hUW : U ≤ W.val :=
-    le_of_range_pointsMap_subset B S hS hX hU W.property
-      (by rw [hwrange]; exact Set.subset_union_left)
+  have hUW : U ≤ W.1 :=
+    le_of_range_pointsMap_subset B S hS hX hU W.2 (by rw [hwrange]; exact Set.subset_union_left)
   obtain ⟨g, hg⟩ := (AlgebraicGeometry.Space.factorsThrough_openSubspace_iff_points
-    B S hS hX hY W.val W.property f).2 (by rw [hwrange]; exact Set.subset_union_right)
-  exact ⟨W.val, W.property, hUW, g, hg, hwrange⟩
+    B S hS hX hY W.1 W.2 f).2 (by rw [hwrange]; exact Set.subset_union_right)
+  exact ⟨W.1, W.2, hUW, g, hg, hwrange⟩
 
 /-- The first projection of a pullback has dense image as soon as some morphism with dense
 image into the first factor lifts to the pullback. -/
@@ -290,14 +276,14 @@ private theorem exists_affine_coproduct
         coprod.inr ≫ e.hom = (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map j := by
   let T := AlgebraicGeometry.BigFppfOver.toScheme B S hS
   have hsum : B.Contains (T.obj A ⨿ T.obj D) := by
-    change (T.obj A ⨿ T.obj D).size < B.cutoff
+    show (T.obj A ⨿ T.obj D).size < B.cutoff
     rw [Scheme.size_congr (AlgebraicGeometry.coprodIsoSigma (T.obj A) (T.obj D))]
     apply Scheme.size_sigmaObj_lt B.aleph0_lt_cutoff B.aleph0_lt_cutoff_cof
     · simp
     · intro i
       cases i.down
-      · exact A.left.property
-      · exact D.left.property
+      · exact A.left.2
+      · exact D.left.2
   let E₀ := B.obj hsum
   let e₀ : E₀ ⟶ B.obj hS := B.inclusion.preimage
     (coprod.desc (B.inclusion.map A.hom) (B.inclusion.map D.hom))
@@ -305,11 +291,11 @@ private theorem exists_affine_coproduct
   let i₀ : A.left ⟶ E₀ := B.inclusion.preimage coprod.inl
   let j₀ : D.left ⟶ E₀ := B.inclusion.preimage coprod.inr
   let i : A ⟶ E := Over.homMk i₀ (by
-    change i₀ ≫ e₀ = A.hom
+    show i₀ ≫ e₀ = A.hom
     apply B.inclusion.map_injective
     simp only [i₀, e₀, Functor.map_comp, Functor.map_preimage, coprod.inl_desc])
   let j : D ⟶ E := Over.homMk j₀ (by
-    change j₀ ≫ e₀ = D.hom
+    show j₀ ≫ e₀ = D.hom
     apply B.inclusion.map_injective
     simp only [j₀, e₀, Functor.map_comp, Functor.map_preimage, coprod.inr_desc])
   have hi : T.map i = (coprod.inl : T.obj A ⟶ T.obj A ⨿ T.obj D) :=
@@ -320,9 +306,9 @@ private theorem exists_affine_coproduct
   let : IsAffine (T.obj D) := hD
   refine ⟨E, i, j, (inferInstance : IsAffine (T.obj A ⨿ T.obj D)),
     Iso.refl _, ?_, ?_⟩
-  · change (coprod.inl : T.obj A ⟶ T.obj A ⨿ T.obj D) ≫ 𝟙 _ = T.map i
+  · show (coprod.inl : T.obj A ⟶ T.obj A ⨿ T.obj D) ≫ 𝟙 _ = T.map i
     exact (Category.comp_id _).trans hi.symm
-  · change (coprod.inr : T.obj D ⟶ T.obj A ⨿ T.obj D) ≫ 𝟙 _ = T.map j
+  · show (coprod.inr : T.obj D ⟶ T.obj A ⨿ T.obj D) ≫ 𝟙 _ = T.map j
     exact (Category.comp_id _).trans hj.symm
 
 
@@ -396,21 +382,21 @@ private theorem isIso_fromPreimage_of_factorsThrough_open
   have hli : l ≫ N.ι = M.ι ≫ i := hsN.lift_snd _ _ _
   have hkl : k ≫ l = 𝟙 _ := by
     apply hsN.hom_ext
-    · change (k ≫ l) ≫ n = (𝟙 _) ≫ n
+    · show (k ≫ l) ≫ n = (𝟙 _) ≫ n
       simp only [Category.assoc, hln, hkn, Category.id_comp]
-    · change (k ≫ l) ≫ N.ι = (𝟙 _) ≫ N.ι
+    · show (k ≫ l) ≫ N.ι = (𝟙 _) ≫ N.ι
       simp only [Category.assoc, hli, ← Category.assoc k M.ι, hka, ha, Category.id_comp]
   have hlk : l ≫ k = 𝟙 _ := by
     apply hsM.hom_ext
-    · change (l ≫ k) ≫ m = (𝟙 _) ≫ m
+    · show (l ≫ k) ≫ m = (𝟙 _) ≫ m
       simp only [Category.assoc, hkn, hln, Category.id_comp]
-    · change (l ≫ k) ≫ M.ι = (𝟙 _) ≫ M.ι
+    · show (l ≫ k) ≫ M.ι = (𝟙 _) ≫ M.ι
       rw [Category.assoc, hka, Category.id_comp]
       let := mono_of_isOpenImmersion B S hS i hi
       apply (cancel_mono i).mp
       rw [Category.assoc, ha, hli]
   let : IsIso k := ⟨⟨l, hkl, hlk⟩⟩
-  change IsIso n
+  show IsIso n
   rw [← hkn]
   infer_instance
 
@@ -562,22 +548,22 @@ theorem exists_affine_etale_isElementaryDistinguishedSquare
     Xp.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
   obtain ⟨Vop, hVop⟩ := hAbasis
   have hyVop : y ∈ Vop := by
-    change y ∈ (Vop : Set Xp)
+    show y ∈ (Vop : Set Xp)
     rw [hVop.2]
     exact hyA
   let Vsite : B.Schemes :=
     ⟨AlgebraicGeometry.Scheme.Opens.toScheme Vop,
-      (Scheme.size_coe_opens_le _ Vop).trans_lt (Vp q).left.property⟩
+      (Scheme.size_coe_opens_le _ Vop).trans_lt (Vp q).left.2⟩
   let jleft : Vsite ⟶ (Vp q).left :=
     ObjectProperty.homMk (AlgebraicGeometry.Scheme.Opens.ι Vop)
   let V : AlgebraicGeometry.BigFppfOver B S hS := Over.mk (jleft ≫ (Vp q).hom)
   let j : V ⟶ Vp q := Over.homMk jleft
   have hVaff : IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj V) := by
-    change IsAffine (AlgebraicGeometry.Scheme.Opens.toScheme Vop)
+    show IsAffine (AlgebraicGeometry.Scheme.Opens.toScheme Vop)
     exact hVop.1
   have hjOpen : AlgebraicGeometry.IsOpenImmersion
       ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map j) := by
-    change AlgebraicGeometry.IsOpenImmersion (Scheme.Opens.ι Vop)
+    show AlgebraicGeometry.IsOpenImmersion (Scheme.Opens.ι Vop)
     infer_instance
   have hjEtale : AlgebraicGeometry.Space.IsEtale B S hS (yoneda.map j) :=
     isEtale_of_isOpenImmersion_aux (isOpenImmersion_yoneda_map_aux B S hS j hjOpen)
@@ -589,12 +575,12 @@ theorem exists_affine_etale_isElementaryDistinguishedSquare
     isEtale_comp_aux fUp (Useq p).ι hfUp (isEtale_of_isOpenImmersion_aux hUp.2)
   let := hjOpen
   have hyrange : y ∈ Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map j) := by
-    change y ∈ Set.range (Scheme.Opens.ι Vop)
+    show y ∈ Set.range (Scheme.Opens.ι Vop)
     simpa using hyVop
   obtain ⟨rv, hrv⟩ := fieldPoint_factors_through_open B S hS j r hyrange
   have hxV : x ∈ Set.range (AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj V) fX) := by
     refine ⟨rv.class, ?_⟩
-    change AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj V)
+    show AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj V)
       ((yoneda.map j ≫ fp q) ≫ (Useq p).ι) rv.class = x
     rw [Category.assoc, pointsMap_comp_apply _ _ _, hrv]
     exact hrX
@@ -633,10 +619,10 @@ theorem exists_affine_etale_isElementaryDistinguishedSquare
   have hkOpen : ∀ b, AlgebraicGeometry.IsOpenImmersion (G.map (k b)) := by
     intro b
     cases b
-    · change AlgebraicGeometry.IsOpenImmersion (G.map jE)
+    · show AlgebraicGeometry.IsOpenImmersion (G.map jE)
       rw [← hjE]
       infer_instance
-    · change AlgebraicGeometry.IsOpenImmersion (G.map iE)
+    · show AlgebraicGeometry.IsOpenImmersion (G.map iE)
       rw [← hiE]
       infer_instance
   have hfD : AlgebraicGeometry.Space.IsEtale B S hS (d ≫ uW) := by
@@ -654,22 +640,22 @@ theorem exists_affine_etale_isElementaryDistinguishedSquare
       cases z with
       | inl v =>
         refine ⟨true, v, ?_⟩
-        change G.map iE v = _
+        show G.map iE v = _
         rw [← hiE]
         simp only [coprodMk_inl, Scheme.Hom.comp_apply]
         rfl
       | inr d =>
         refine ⟨false, d, ?_⟩
-        change G.map jE d = _
+        show G.map jE d = _
         rw [← hjE]
         simp only [coprodMk_inr, Scheme.Hom.comp_apply]
         rfl
     · intro b
       cases b
-      · change AlgebraicGeometry.Space.IsEtale B S hS (yoneda.map jE ≫ fE)
+      · show AlgebraicGeometry.Space.IsEtale B S hS (yoneda.map jE ≫ fE)
         rw [hfj]
         exact hfD
-      · change AlgebraicGeometry.Space.IsEtale B S hS (yoneda.map iE ≫ fE)
+      · show AlgebraicGeometry.Space.IsEtale B S hS (yoneda.map iE ≫ fE)
         rw [hfi]
         exact hsquare.isEtale
   have hrangeE :

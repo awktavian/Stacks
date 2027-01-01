@@ -86,10 +86,6 @@ as a term, which elaborates at default transparency.
 * [Stacks Project, Tag 01EZ](https://stacks.math.columbia.edu/tag/01EZ)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory Category Limits Opposite TopologicalSpace
@@ -130,7 +126,7 @@ def pushforwardToDerived (K : CochainComplex.Plus (AbelianSheaf X'.toRingedSpace
         (DerivedCategory.Plus.Q.obj K) :=
   (plusQIsoOn X ((abelianPushforward.{u, u} f.base).mapCochainComplexPlus.obj K)).inv ≫
     DerivedCategory.Plus.Qh.map (pushforwardQuotIso f K).inv ≫
-    (abelianPushforward.{u, u} f.base).rightDerivedFunctorPlusUnith.app
+    (abelianPushforward.{u, u} f.base).rightDerivedFunctorPlusUnit.app
       ((HomotopyCategory.Plus.quotient (AbelianSheaf X'.toRingedSpace.carrier)).obj K) ≫
     (abelianPushforward.{u, u} f.base).rightDerivedFunctorPlus.map
       (plusQIsoOn X' K).hom
@@ -174,10 +170,14 @@ theorem plusQIsoOn_eq (Y : Scheme.{u})
       (DerivedCategory.Plus.quotientCompQhIso
         (AbelianSheaf Y.toRingedSpace.carrier)).app L := by
   refine Iso.ext ?_
-  ext
-  simp only [plusQIsoOn, Functor.preimageIso_hom,
-    DerivedCategory.Plus.quotientCompQhIso_hom_app_hom, Iso.app_hom]
-  exact DerivedCategory.Plus.ι.map_preimage _
+  show DerivedCategory.Plus.ι.preimage _ = DerivedCategory.Plus.ι.preimage _
+  congr 1
+  show (DerivedCategory.quotientCompQhIso
+        (AbelianSheaf Y.toRingedSpace.carrier)).hom.app L.obj =
+      𝟙 _ ≫ DerivedCategory.Qh.map (𝟙 _) ≫
+        (DerivedCategory.quotientCompQhIso
+          (AbelianSheaf Y.toRingedSpace.carrier)).hom.app L.obj
+  rw [CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp]
 
 /-- **The direct image of a complex and the direct image of its homotopy class agree on the
 nose**: the comparison `AlgebraicGeometry.Scheme.Hom.pushforwardQuotIso` is the identity,
@@ -200,10 +200,10 @@ theorem pushforwardToDerived_eq
     pushforwardToDerived f K =
       (Functor.mapCochainComplexPlusDerivedUnit
         (abelianPushforward.{u, u} f.base)).app K := by
-  let w := (abelianPushforward.{u, u} f.base).rightDerivedFunctorPlusUnith.app
+  set w := (abelianPushforward.{u, u} f.base).rightDerivedFunctorPlusUnit.app
       ((HomotopyCategory.Plus.quotient (AbelianSheaf X'.toRingedSpace.carrier)).obj K) ≫
     (abelianPushforward.{u, u} f.base).rightDerivedFunctorPlus.map
-      (plusQIsoOn X' K).hom
+      (plusQIsoOn X' K).hom with hw
   have hq : DerivedCategory.Plus.Qh.map (pushforwardQuotIso f K).inv =
       𝟙 (DerivedCategory.Plus.Qh.obj
         ((abelianPushforward.{u, u} f.base).mapHomotopyCategoryPlus.obj
@@ -218,8 +218,8 @@ theorem pushforwardToDerived_eq
     congrArg (fun z =>
       (plusQIsoOn X ((abelianPushforward.{u, u} f.base).mapCochainComplexPlus.obj K)).inv ≫ z)
       hstep
-  refine h1.trans ?_
-  simp only [w, plusQIsoOn_eq, Functor.mapCochainComplexPlusDerivedUnit_app]
+  rw [h1, hw, plusQIsoOn_eq, plusQIsoOn_eq,
+    Functor.mapCochainComplexPlusDerivedUnit_app]
   rfl
 
 /-- `AlgebraicGeometry.Scheme.Hom.derivedSectionsPullback` written with the generic
@@ -235,7 +235,7 @@ theorem derivedSectionsPullback_eq
           ((Functor.mapCochainComplexPlusDerivedUnit
             (abelianPushforward.{u, u} f.base)).app K') ≫
         (derivedSectionsPushforwardIso f).inv.app (DerivedCategory.Plus.Q.obj K') := by
-  change _ ≫ (sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus.map
+  show _ ≫ (sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus.map
       (pushforwardToDerived f K') ≫ _ = _
   rw [pushforwardToDerived_eq]
 
@@ -263,18 +263,16 @@ theorem derivedSectionsPullback_naturality
   have hc := (derivedSectionsPushforwardIso f).inv.naturality (DerivedCategory.Plus.Q.map a')
   dsimp only [Functor.comp_map] at hu hc
   simp only [derivedSectionsPullback_eq, Category.assoc]
-  simp only [← Functor.map_comp_assoc
-    (sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus
+  rw [← Functor.map_comp_assoc (sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus
       (DerivedCategory.Plus.Q.map a) (DerivedCategory.Plus.Q.map ψ),
-    ← DerivedCategory.Plus.Q.map_comp a ψ, ← h]
-  simp only [DerivedCategory.Plus.Q.map_comp, Functor.map_comp_assoc]
-  simp only [← Functor.map_comp_assoc
-    (sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus
+    ← DerivedCategory.Plus.Q.map_comp, ← h, DerivedCategory.Plus.Q.map_comp,
+    Functor.map_comp_assoc,
+    ← Functor.map_comp_assoc (sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus
       (DerivedCategory.Plus.Q.map
         ((abelianPushforward.{u, u} f.base).mapCochainComplexPlus.map a'))
       ((Functor.mapCochainComplexPlusDerivedUnit
-        (abelianPushforward.{u, u} f.base)).app L'), hu]
-  simp only [Functor.map_comp_assoc, hc]
+        (abelianPushforward.{u, u} f.base)).app L'),
+    hu, Functor.map_comp_assoc, hc]
 
 end AlgebraicGeometry.Scheme.Hom
 

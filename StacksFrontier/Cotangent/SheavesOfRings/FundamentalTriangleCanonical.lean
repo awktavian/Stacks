@@ -73,21 +73,15 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 section Injective
 
 variable (hinj : ∀ U, Function.Injective (h.hom.app U).hom)
-  [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
-    HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
+  [HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
 
 /-- The identification of the cokernel of the sheafified sectionwise first map with `L_{D/B}`:
 the cokernel map and the comparison of Tag 08SE are quasi-isomorphisms, and Tag 08SX identifies
 the sheafified sectionwise cotangent complex with `L_{D/B}`. -/
 def towerThirdVertexIso :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     DerivedCategory.Q.obj ((sheafifyTowerComplex J D).obj
         (sectionwiseFundamentalShortComplex J g h).X₃) ≅
       DerivedCategory.Q.obj (cotangentComplex J h) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   haveI := quasiIso_sheafify_sectionwiseFundamentalCokernelMap J g h hinj
   haveI := quasiIso_sheafify_sectionwiseRelativeBaseChangeLeg J g h hinj
   asIso (DerivedCategory.Q.map ((sheafifyTowerComplex J D).map
@@ -101,12 +95,8 @@ def towerThirdVertexIso :
 sequence `0 → L_{B/A} ⊗ D → L_{D/A} → Q → 0` of Tag 08SD, with `Q` identified with `L_{D/B}`
 by `towerThirdVertexIso` and the first term with `L_{B/A} ⊗_B D` by Tag 08SX. -/
 def towerConnectingOfInjective :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     cotangentComplexDerived.{u, v, w, t} J h ⟶
       (DerivedCategory.Q.obj (baseChangedCotangentComplex.{u, v, w} J g h))⟦(1 : ℤ)⟧ :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (towerThirdVertexIso J g h hinj).inv ≫
     (DerivedCategory.triangleOfSES
       (sectionwiseFundamentalShortComplex_map_sheafify_shortExact J g h hinj)).mor₃ ≫
@@ -116,14 +106,10 @@ def towerConnectingOfInjective :
 /-- **Tag 08SZ for a tower whose second map is injective on sections, on the named connecting
 morphism `towerConnectingOfInjective`.** -/
 theorem towerConnectingOfInjective_distinguished :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     Triangle.mk (DerivedCategory.Q.map (towerCotangentBaseChange.{u, v, w} J g h))
         (DerivedCategory.Q.map (towerCotangentChangeOfBase.{u, v, w} J g h))
         (towerConnectingOfInjective J g h hinj) ∈
       distTriang (DerivedCategory (targetModules.{u, v, w} J D)) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have h₁ := sheafification_map_sectionwiseTowerBaseChangeComplexMap J g h
   have h₂ := sheafification_map_sectionwiseTowerChangeOfBaseMap J g h
   have := quasiIso_sheafify_sectionwiseFundamentalCokernelMap J g h hinj
@@ -133,11 +119,11 @@ theorem towerConnectingOfInjective_distinguished :
     (DerivedCategory.Q.mapIso (sheafifiedSectionwiseBaseChangedCotangentComplexIso J g h))
     (DerivedCategory.Q.mapIso (sheafifiedSectionwiseCotangentModuleComplexIso J (g ≫ h)))
     (towerThirdVertexIso J g h hinj) _ _ ?_ ?_
-  · change DerivedCategory.Q.map ((sheafifyTowerComplex J D).map
+  · show DerivedCategory.Q.map ((sheafifyTowerComplex J D).map
       (sectionwiseTowerBaseChangeComplexMap J g h)) = _
     rw [h₁, Functor.map_comp, Functor.map_comp]
     rfl
-  · change DerivedCategory.Q.map ((sheafifyTowerComplex J D).map
+  · show DerivedCategory.Q.map ((sheafifyTowerComplex J D).map
       (sectionwiseFundamentalShortComplex J g h).g) = _
     have hπ : (sheafifyTowerComplex J D).map (sectionwiseFundamentalShortComplex J g h).g ≫
           (sheafifyTowerComplex J D).map (sectionwiseFundamentalCokernelMap J g h) =
@@ -183,21 +169,15 @@ end Injective
 
 section General
 
-variable [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
-    HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
+variable [HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
 
 /-- The identification of the second summand of the first vertex of the triangle of
 `A ⟶ B ⟶ B × D` with `L_{B/A} ⊗_B D`, in the standard model of `D(B × D)`. -/
 def towerProdFirstVertexIso :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     letI := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
     (prodSndSummand.{u, v, w} J (B := B) (D := D)).mapDerivedCategory.obj
         (DerivedCategory.Q.obj (baseChangedCotangentComplex.{u, v, w} J g (prodGraph J h))) ≅
       DerivedCategory.Q.obj (baseChangedCotangentComplex.{u, v, w} J g h) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   letI := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
   (prodSndSummand.{u, v, w} J (B := B) (D := D)).mapDerivedCategoryFactors.app
       (baseChangedCotangentComplex.{u, v, w} J g (prodGraph J h)) ≪≫
@@ -206,14 +186,10 @@ def towerProdFirstVertexIso :
 /-- The identification of the second summand of the second vertex of the triangle of
 `A ⟶ B ⟶ B × D` with `L_{D/A}`, by the second component of Tag 08SY. -/
 def towerProdSecondVertexIso :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     letI := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
     (prodSndSummand.{u, v, w} J (B := B) (D := D)).mapDerivedCategory.obj
         (DerivedCategory.Q.obj (cotangentComplex.{u, v, w} J (g ≫ prodGraph J h))) ≅
       DerivedCategory.Q.obj (cotangentComplex.{u, v, w} J (g ≫ h)) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   letI := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
   haveI := quasiIso_prodSndCotangentComparison J (g ≫ prodGraph J h) g (g ≫ h)
     (prod.hom_ext (by rw [Category.assoc, prodRingHom_fst, prodRingHom_fst, Category.comp_id])
@@ -226,14 +202,10 @@ def towerProdSecondVertexIso :
 /-- The identification of the second summand of the third vertex of the triangle of
 `A ⟶ B ⟶ B × D` with `L_{D/B}`, by the second component of Tag 08SY. -/
 def towerProdThirdVertexIso :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     letI := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
     (prodSndSummand.{u, v, w} J (B := B) (D := D)).mapDerivedCategory.obj
         (DerivedCategory.Q.obj (cotangentComplex.{u, v, w} J (prodGraph J h))) ≅
       DerivedCategory.Q.obj (cotangentComplex.{u, v, w} J h) :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   letI := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
   haveI := quasiIso_prodSndCotangentComparison J (prodGraph J h) (𝟙 B) h rfl
     (prodGraph_square_top J h)
@@ -248,12 +220,8 @@ def towerProdThirdVertexIso :
 injective on sections, carried to `D(D)` by the exact second summand functor and read through
 `towerProdFirstVertexIso` and `towerProdThirdVertexIso`. -/
 def towerConnecting :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     cotangentComplexDerived.{u, v, w, t} J h ⟶
       (DerivedCategory.Q.obj (baseChangedCotangentComplex.{u, v, w} J g h))⟦(1 : ℤ)⟧ :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   letI := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
   (towerProdThirdVertexIso J h).inv ≫
     ((prodSndSummand.{u, v, w} J (B := B) (D := D)).mapDerivedCategory.mapTriangle.obj
@@ -267,14 +235,10 @@ def towerConnecting :
 `L_{B/A} ⊗_B D ⟶ L_{D/A} ⟶ L_{D/B} ⟶ (L_{B/A} ⊗_B D)[1]` with the canonical first two arrows and
 third arrow `towerConnecting` is distinguished in `D(D)`. -/
 theorem towerConnecting_distinguished :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     Triangle.mk (DerivedCategory.Q.map (towerCotangentBaseChange.{u, v, w} J g h))
         (DerivedCategory.Q.map (towerCotangentChangeOfBase.{u, v, w} J g h))
         (towerConnecting J g h) ∈
       distTriang (DerivedCategory (targetModules.{u, v, w} J D)) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   let := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
   let E := prodSndSummand.{u, v, w} J (B := B) (D := D)
   let Φ := E.mapDerivedCategory
@@ -301,17 +265,17 @@ theorem towerConnecting_distinguished :
     rw [Functor.mapDerivedCategoryFactors_hom_naturality_assoc, ← Functor.map_comp,
       prodSndCotangentComparison_changeOfBase, Functor.map_comp, Category.assoc]
   refine isomorphic_distinguished _ hΦ _ (Triangle.isoMk _ _ i₁.symm i₂.symm i₃.symm ?_ ?_ ?_)
-  · change DerivedCategory.Q.map (towerCotangentBaseChange.{u, v, w} J g h) ≫ i₂.inv =
+  · show DerivedCategory.Q.map (towerCotangentBaseChange.{u, v, w} J g h) ≫ i₂.inv =
       i₁.inv ≫ Φ.map (DerivedCategory.Q.map (towerCotangentBaseChange.{u, v, w} J g
         (prodGraph J h)))
     rw [← cancel_epi i₁.hom, Iso.hom_inv_id_assoc, ← Category.assoc, ← c₁, Category.assoc,
       Iso.hom_inv_id, Category.comp_id]
-  · change DerivedCategory.Q.map (towerCotangentChangeOfBase.{u, v, w} J g h) ≫ i₃.inv =
+  · show DerivedCategory.Q.map (towerCotangentChangeOfBase.{u, v, w} J g h) ≫ i₃.inv =
       i₂.inv ≫ Φ.map (DerivedCategory.Q.map (towerCotangentChangeOfBase.{u, v, w} J g
         (prodGraph J h)))
     rw [← cancel_epi i₂.hom, Iso.hom_inv_id_assoc, ← Category.assoc, ← c₂, Category.assoc,
       Iso.hom_inv_id, Category.comp_id]
-  · change (i₃.inv ≫ (Φ.mapTriangle.obj T').mor₃ ≫ i₁.hom⟦(1 : ℤ)⟧') ≫ i₁.inv⟦(1 : ℤ)⟧' =
+  · show (i₃.inv ≫ (Φ.mapTriangle.obj T').mor₃ ≫ i₁.hom⟦(1 : ℤ)⟧') ≫ i₁.inv⟦(1 : ℤ)⟧' =
       i₃.inv ≫ (Φ.mapTriangle.obj T').mor₃
     refine (Category.assoc _ _ _).trans (congrArg (fun k => i₃.inv ≫ k) ?_)
     refine (Category.assoc _ _ _).trans ?_

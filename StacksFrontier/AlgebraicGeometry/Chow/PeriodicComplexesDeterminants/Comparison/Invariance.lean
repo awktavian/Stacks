@@ -56,7 +56,7 @@ private theorem determinantAutomorphism_refl
     simpa using congrArg (fun g => g.hom) hcat
   have heq : F.mapLinearEquiv f = LinearEquiv.refl _ _ :=
     LinearEquiv.ext fun x ↦ congrArg (fun g : _ →ₗ[IsLocalRing.ResidueField R] _ => g x) hlin
-  change LinearEquiv.det (F.mapLinearEquiv f) = 1
+  show LinearEquiv.det (F.mapLinearEquiv f) = 1
   rw [heq]
   simp
 
@@ -77,9 +77,9 @@ theorem periodicDeterminant_eq_of_connecting_eq
     (hQφ : LinearMap.range φ' ≤ LinearMap.range α)
     (hQψ : LinearMap.range ψ' ≤ LinearMap.range α)
     (heq : (connectingEquivs φ ψ φ' ψ' α hφψ hψφ hφ'ψ' hψ'φ'
-      hαφ hαψ hKφ hKψ hQφ hQψ).val.1 =
+      hαφ hαψ hKφ hKψ hQφ hQψ).1.1 =
       (connectingEquivs φ ψ φ' ψ' α hφψ hψφ hφ'ψ' hψ'φ'
-        hαφ hαψ hKφ hKψ hQφ hQψ).val.2) :
+        hαφ hαψ hKφ hKψ hQφ hQψ).1.2) :
     periodicDeterminant φ ψ hφψ hψφ hM =
       periodicDeterminant φ' ψ' hφ'ψ' hψ'φ' hM' := by
   rw [periodicDeterminant_eq_det_connecting_mul
@@ -87,9 +87,9 @@ theorem periodicDeterminant_eq_of_connecting_eq
     hαφ hαψ hKφ hKψ hQφ hQψ]
   have heid :
       (connectingEquivs φ ψ φ' ψ' α hφψ hψφ hφ'ψ' hψ'φ'
-        hαφ hαψ hKφ hKψ hQφ hQψ).val.2.trans
+        hαφ hαψ hKφ hKψ hQφ hQψ).1.2.trans
         (connectingEquivs φ ψ φ' ψ' α hφψ hψφ hφ'ψ' hψ'φ'
-          hαφ hαψ hKφ hKψ hQφ hQψ).val.1.symm =
+          hαφ hαψ hKφ hKψ hQφ hQψ).1.1.symm =
         LinearEquiv.refl R (M' ⧸ LinearMap.range α) := by
     apply LinearEquiv.ext
     intro x
@@ -137,9 +137,9 @@ theorem periodicDeterminant_eq_of_linearEquiv
   let : Subsingleton (LinearMap.ker α) := _instKer
   have hconn :
       (connectingEquivs φ ψ φ' ψ' α hφψ hψφ hφ'ψ' hψ'φ'
-        hφ hψ hKφ hKψ hQφ hQψ).val.1 =
+        hφ hψ hKφ hKψ hQφ hQψ).1.1 =
       (connectingEquivs φ ψ φ' ψ' α hφψ hψφ hφ'ψ' hψ'φ'
-        hφ hψ hKφ hKψ hQφ hQψ).val.2 := by
+        hφ hψ hKφ hKψ hQφ hQψ).1.2 := by
     apply LinearEquiv.ext
     intro x
     exact Subsingleton.elim _ _

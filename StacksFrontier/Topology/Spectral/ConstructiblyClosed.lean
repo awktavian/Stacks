@@ -99,7 +99,7 @@ lemma isCompact_inter_of_isClosed_constructibleTopology
   -- `U` is constructible-clopen, so `E ∩ U` is constructible-closed, hence
   -- constructible-compact; the constructible topology is the finer one.
   (@IsClosed.inter X E U (constructibleTopology X) hE
-    (hUc.isClopen_constructibleTopology_of_isOpen hUo).1).isCompact_of_constructibleTopology
+    (hUc.isClopen_constructibleTopology hUo).1).isCompact_of_constructibleTopology
 
 /-- For a compact open `U ⊆ X`, the preimage `Subtype.val ⁻¹' U` is compact in `E`. -/
 lemma isCompact_E_inter_of_isCompact_isOpen
@@ -235,7 +235,7 @@ lemma mem_E_of_isGenericPoint_closure
   have hTCsub : ∀ t ∈ T, ¬ IsOpen t → IsClosed t := fun t htT htNotOpen =>
     (hTsub htT).elim (fun hO => absurd hO.1 htNotOpen) (fun hC => hC.1)
   obtain ⟨s, hsW, hsS⟩ := mem_closure_iff.mp hξcl (⋂₀ {t ∈ T | IsOpen t})
-    ((hTfin.subset (Set.sep_subset _ _)).isOpen_sInter fun _ ht => ht.2) fun t ht => hξT t ht.1
+    ((hTfin.subset fun _ h => h.1).isOpen_sInter fun _ ht => ht.2) fun t ht => hξT t ht.1
   have hsT : s ∈ ⋂₀ T := by
     intro t ht
     by_cases hO : IsOpen t

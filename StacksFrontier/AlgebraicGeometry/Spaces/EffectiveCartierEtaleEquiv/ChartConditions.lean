@@ -51,12 +51,12 @@ image `D ×_X U`, then its kernel is the kernel of the canonical base change.
 This is `AlgebraicGeometry.Space.ker_eq_iff_exists_closedSubschemePresentation`,
 applied to the ideal sheaf `j.ker` itself. -/
 theorem ker_rep_snd_eq_ker_of_range_eq (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (U R : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj)
+    (D : ClosedSubspaces B S hS X.1) (U R : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1)
     (j : R ⟶ U)
     [_root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map j)]
-    (hj : D.val.preimage g = Subfunctor.range (yoneda.map j)) :
-    ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd g)).ker =
+    (hj : D.1.preimage g = Subfunctor.range (yoneda.map j)) :
+    ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd g)).ker =
       ((BigFppfOver.toScheme B S hS).map j).ker :=
   (ker_eq_iff_exists_closedSubschemePresentation B S hS X D U g _).2
     ⟨R, j, Stacks.Divisors.closedImmersionKerIso _,
@@ -65,18 +65,18 @@ theorem ker_rep_snd_eq_ker_of_range_eq (X : AlgebraicSpaces B S hS)
 /-- The range of the canonical base change of a closed subspace on a chart is the inverse image
 of the subspace, in the orientation in which the chart conditions state it. -/
 theorem preimage_eq_range_rep_snd (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj) :
-    D.val.preimage g = Subfunctor.range (yoneda.map (D.property.2.rep.snd g)) :=
-  (range_yoneda_snd_eq_preimage B S hS g D.property.2.rep).symm
+    (D : ClosedSubspaces B S hS X.1) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1) :
+    D.1.preimage g = Subfunctor.range (yoneda.map (D.2.2.rep.snd g)) :=
+  (range_yoneda_snd_eq_preimage B S hS g D.2.2.rep).symm
 
 /-- **The chart condition, for a presentation of the inverse image by an arbitrary closed
 immersion of the site.** -/
 theorem isSchemeEffectiveCartierPullback_iff_ker (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (U R : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj)
+    (D : ClosedSubspaces B S hS X.1) (U R : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1)
     (j : R ⟶ U)
     [_root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map j)]
-    (hj : D.val.preimage g = Subfunctor.range (yoneda.map j)) :
+    (hj : D.1.preimage g = Subfunctor.range (yoneda.map j)) :
     IsSchemeEffectiveCartierPullback B S hS X D U g ↔
       Stacks.Divisors.IsEffectiveCartierDivisor
         ((BigFppfOver.toScheme B S hS).map j).ker := by
@@ -86,7 +86,7 @@ theorem isSchemeEffectiveCartierPullback_iff_ker (X : AlgebraicSpaces B S hS)
 a chart `U` is an effective Cartier divisor, then so is its inverse image on any chart lying
 flatly over `U`; this is Stacks 02OO applied to the base change of the ideal sheaf. -/
 theorem isSchemeEffectiveCartierPullback_comp_of_flat (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) {U V : BigFppfOver B S hS} (g : yoneda.obj U ⟶ X.obj)
+    (D : ClosedSubspaces B S hS X.1) {U V : BigFppfOver B S hS} (g : yoneda.obj U ⟶ X.1)
     (k : V ⟶ U) [Flat ((BigFppfOver.toScheme B S hS).map k)]
     (h : IsSchemeEffectiveCartierPullback B S hS X D U g) :
     IsSchemeEffectiveCartierPullback B S hS X D V (yoneda.map k ≫ g) := by
@@ -107,7 +107,7 @@ theorem isEtale_yoneda_map_comp {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 /-- **Two étale charts of an algebraic space have a common refinement.** The fibre product of
 two étale charts is representable, and its two projections are étale morphisms of schemes. -/
 theorem exists_common_etale_chart (X : AlgebraicSpaces B S hS)
-    (U V : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj) (h : yoneda.obj V ⟶ X.obj)
+    (U V : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1) (h : yoneda.obj V ⟶ X.1)
     (hg : IsEtale B S hS g) (hh : IsEtale B S hS h) :
     ∃ (W : BigFppfOver B S hS) (p : W ⟶ U) (q : W ⟶ V),
       IsPullback (yoneda.map p) (yoneda.map q) g h ∧
@@ -171,35 +171,35 @@ Surjectivity gives a representative of the image of `x` over `U` and a common ex
 two, over which the section of `h_U` lands in the inverse image of `D`; its factorization
 through `D ×_X U` is the required representative. -/
 theorem exists_fieldValuedPoint_rep_pullback_of_isSurjective (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj)
-    (hg : IsSurjective B S hS g) (x : points B S hS D.val.toFunctor) :
-    ∃ p : FieldValuedPoint B S hS (yoneda.obj (D.property.2.rep.pullback g)),
-      pointsMap B S hS _ (yoneda.map (D.property.2.rep.snd g) ≫ g) (p.class B S hS _) =
-        pointsMap B S hS D.val.toFunctor D.val.ι x := by
-  have hj : D.val.preimage g = Subfunctor.range (yoneda.map (D.property.2.rep.snd g)) :=
+    (D : ClosedSubspaces B S hS X.1) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1)
+    (hg : IsSurjective B S hS g) (x : points B S hS D.1.toFunctor) :
+    ∃ p : FieldValuedPoint B S hS (yoneda.obj (D.2.2.rep.pullback g)),
+      pointsMap B S hS _ (yoneda.map (D.2.2.rep.snd g) ≫ g) (p.class B S hS _) =
+        pointsMap B S hS D.1.toFunctor D.1.ι x := by
+  have hj : D.1.preimage g = Subfunctor.range (yoneda.map (D.2.2.rep.snd g)) :=
     preimage_eq_range_rep_snd B S hS X D U g
   obtain ⟨x, rfl⟩ := Quot.exists_rep x
-  obtain ⟨v, hv⟩ := hg (pointsMap B S hS D.val.toFunctor D.val.ι (x.class B S hS _))
+  obtain ⟨v, hv⟩ := hg (pointsMap B S hS D.1.toFunctor D.1.ι (x.class B S hS _))
   obtain ⟨v, rfl⟩ := Quot.exists_rep v
   obtain ⟨r, ⟨a, ha⟩, ⟨b, hb⟩⟩ :=
-    (FieldValuedPoint.class_eq_class_iff B S hS X.obj _ _).1 hv
-  change X.obj.map a.op (g.app _ v.value) = r.value at ha
-  change X.obj.map b.op x.value.val = r.value at hb
-  have hmem : r.value ∈ D.val.obj (Opposite.op r.siteObject) := by
+    (FieldValuedPoint.class_eq_class_iff B S hS X.1 _ _).1 hv
+  change X.1.map a.op (g.app _ v.value) = r.value at ha
+  change X.1.map b.op x.value.val = r.value at hb
+  have hmem : r.value ∈ D.1.obj (Opposite.op r.siteObject) := by
     rw [← hb]
-    exact D.val.map b.op x.value.property
+    exact D.1.map b.op x.value.property
   have hag : g.app (Opposite.op r.siteObject) (a ≫ v.value) = r.value :=
     app_comp_eq_of_map_app_eq B S hS g a _ ha
   have hmem' : a ≫ v.value ∈
-      (Subfunctor.range (yoneda.map (D.property.2.rep.snd g))).obj (Opposite.op r.siteObject) := by
+      (Subfunctor.range (yoneda.map (D.2.2.rep.snd g))).obj (Opposite.op r.siteObject) := by
     rw [← hj]
     simpa only [Subfunctor.preimage_obj, Set.mem_preimage, hag] using hmem
   obtain ⟨q, hq⟩ := hmem'
-  change q ≫ D.property.2.rep.snd g = a ≫ v.value at hq
+  change q ≫ D.2.2.rep.snd g = a ≫ v.value at hq
   refine ⟨{ carrier := r.carrier, contained := r.contained, toBase := r.toBase, value := q },
     FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS _
       ⟨r, ⟨𝟙 r.siteObject, ?_⟩, ⟨b, hb⟩⟩⟩
-  change X.obj.map (𝟙 r.siteObject).op (g.app _ (q ≫ D.property.2.rep.snd g)) = r.value
+  show X.1.map (𝟙 r.siteObject).op (g.app _ (q ≫ D.2.2.rep.snd g)) = r.value
   simpa [hq] using hag
 
 /-- **A covering sieve of the small étale site is jointly surjective on scheme points.** Every
@@ -211,20 +211,20 @@ The point carries a geometric point of the algebraic space above it
 site in the sense of Stacks 04K0; joint surjectivity of the fibre functor of that point over
 the covering sieve selects the member. -/
 theorem exists_index_schemePoint_of_sieve_mem (X : AlgebraicSpaces B S hS)
-    {U : SmallEtale B S hS X.obj} {I : Type*}
-    (V : I → SmallEtale B S hS X.obj) (f : ∀ i, V i ⟶ U)
-    (hcov : Sieve.ofArrows V f ∈ SmallEtale.topology B S hS X.obj U)
-    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U)) :
+    {U : SmallEtale B S hS X.1} {I : Type*}
+    (V : I → SmallEtale B S hS X.1) (f : ∀ i, V i ⟶ U)
+    (hcov : Sieve.ofArrows V f ∈ SmallEtale.topology B S hS X.1 U)
+    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)) :
     ∃ i, z ∈ Set.range ((BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS X.obj).map (f i))) := by
-  obtain ⟨x, p, z', hz'⟩ := exists_geo_lift_at_chart_point B S hS X.obj U z
+      ((SmallEtale.toOver B S hS X.1).map (f i))) := by
+  obtain ⟨x, p, z', hz'⟩ := exists_geo_lift_at_chart_point B S hS X.1 U z
   obtain ⟨Z, k, hk, q, hq⟩ :=
-    (etaleSitePoint B S hS X.obj x X.property).jointly_surjective (Sieve.ofArrows V f) hcov p
+    (etaleSitePoint B S hS X.1 x X.2).jointly_surjective (Sieve.ofArrows V f) hcov p
   rw [Sieve.mem_ofArrows_iff] at hk
   obtain ⟨i, c, rfl⟩ := hk
-  refine ⟨i, ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map c))
-    (((BigFppfOver.toScheme B S hS).map q.val) z'), ?_⟩
-  have hqv : q.val ≫ (SmallEtale.toOver B S hS X.obj).map (c ≫ f i) = p.val :=
+  refine ⟨i, ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map c))
+    (((BigFppfOver.toScheme B S hS).map q.1) z'), ?_⟩
+  have hqv : q.1 ≫ (SmallEtale.toOver B S hS X.1).map (c ≫ f i) = p.1 :=
     congrArg Subtype.val hq
   rw [Functor.map_comp] at hqv
   rw [← hz', ← hqv, Functor.map_comp, Functor.map_comp]
@@ -249,12 +249,12 @@ private theorem pointsMap_class_schemePointRepresentative {W U : BigFppfOver B S
 /-- On an affine étale chart, the ideal sheaf of `D ×_X U ⟶ U` is that of an ideal `K` of global
 sections exactly when `K` is the defining ideal of `D` at that chart. -/
 private theorem ker_rep_snd_eq_ofIdealTop_iff_definingIdealAt_eq (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj)
-    (haff : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
-    (K : Ideal Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)) :
-    ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd V.obj.hom)).ker =
+    (D : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1)
+    (haff : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
+    (K : Ideal Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤)) :
+    ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd V.1.hom)).ker =
       Scheme.IdealSheafData.ofIdealTop K ↔ definingIdealAt B S hS X D (op V) = K := by
-  have : IsAffine (unop ((SmallEtale.toOver B S hS X.obj ⋙
+  have : IsAffine (unop ((SmallEtale.toOver B S hS X.1 ⋙
     BigFppfOver.toScheme B S hS).op.obj (op V))) := haff
   rw [ker_rep_snd_eq_ofIdealTop_definingIdealAt]
   exact ⟨Stacks.Divisors.ofIdealTop_injective, fun h => h ▸ rfl⟩
@@ -263,10 +263,10 @@ private theorem ker_rep_snd_eq_ofIdealTop_iff_definingIdealAt_eq (X : AlgebraicS
 the ideal sheaf of `D ×_X U ⟶ U` is the ideal sheaf of an ideal `K` of global sections, then `K`
 is the defining ideal of `D` at that chart. -/
 theorem definingIdealAt_eq_of_ker_rep_snd_eq (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj)
-    (haff : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
-    (K : Ideal Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤))
-    (h : ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd V.obj.hom)).ker =
+    (D : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1)
+    (haff : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
+    (K : Ideal Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤))
+    (h : ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd V.1.hom)).ker =
       Scheme.IdealSheafData.ofIdealTop K) :
     definingIdealAt B S hS X D (op V) = K :=
   (ker_rep_snd_eq_ofIdealTop_iff_definingIdealAt_eq B S hS X D V haff K).1 h
@@ -274,11 +274,11 @@ theorem definingIdealAt_eq_of_ker_rep_snd_eq (X : AlgebraicSpaces B S hS)
 /-- **From the defining ideal to the kernel on an affine chart.** The converse reading of
 `AlgebraicGeometry.Space.definingIdealAt_eq_of_ker_rep_snd_eq`. -/
 theorem ker_rep_snd_eq_ofIdealTop_of_definingIdealAt_eq (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj)
-    (haff : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
-    (K : Ideal Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤))
+    (D : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1)
+    (haff : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
+    (K : Ideal Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤))
     (h : definingIdealAt B S hS X D (op V) = K) :
-    ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd V.obj.hom)).ker =
+    ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd V.1.hom)).ker =
       Scheme.IdealSheafData.ofIdealTop K :=
   (ker_rep_snd_eq_ofIdealTop_iff_definingIdealAt_eq B S hS X D V haff K).2 h
 
@@ -286,12 +286,12 @@ theorem ker_rep_snd_eq_ofIdealTop_of_definingIdealAt_eq (X : AlgebraicSpaces B S
 the chart condition.** This is the affine half of condition (4) ⟹ condition (3) of Stacks
 083C, before the comparison with an arbitrary chart. -/
 theorem isSchemeEffectiveCartierPullback_of_isRegular_span (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj)
-    (haff : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
-    (f : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)) (hf : IsRegular f)
+    (D : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1)
+    (haff : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
+    (f : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤)) (hf : IsRegular f)
     (hgen : definingIdealAt B S hS X D (op V) = Ideal.span {f}) :
-    IsSchemeEffectiveCartierPullback B S hS X D V.obj.left V.obj.hom := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := haff
+    IsSchemeEffectiveCartierPullback B S hS X D V.1.left V.1.hom := by
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := haff
   rw [isSchemeEffectiveCartierPullback_iff,
     ker_rep_snd_eq_ofIdealTop_of_definingIdealAt_eq B S hS X D V haff _ hgen]
   exact Stacks.Divisors.isEffectiveCartierDivisor_ofIdealTop_span f hf
@@ -310,9 +310,9 @@ image along `Z ⟶ U'` of that of `D ×_X U'`, and is effective Cartier because 
 over `V`.  So `Stacks.Divisors.isEffectiveCartierDivisor_of_flat_universallyOpen_pointwise`
 applies. -/
 theorem hasEffectiveCartierEtalePullbacks_of_pointwise_charts (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj)
-    (h : ∀ x : points B S hS X.obj,
-      ∃ (V : BigFppfOver B S hS) (gV : yoneda.obj V ⟶ X.obj)
+    (D : ClosedSubspaces B S hS X.1)
+    (h : ∀ x : points B S hS X.1,
+      ∃ (V : BigFppfOver B S hS) (gV : yoneda.obj V ⟶ X.1)
         (v : points B S hS (yoneda.obj V)),
         IsEtale B S hS gV ∧ pointsMap B S hS (yoneda.obj V) gV v = x ∧
           IsSchemeEffectiveCartierPullback B S hS X D V gV) :
@@ -348,39 +348,39 @@ there is empty.
 The point comes from a point of a surjective étale scheme chart `U`, whose image in `U` avoids
 the closed set `D ×_X U`; an affine open of `U` inside the complement is the required chart. -/
 theorem exists_affine_chart_definingIdealAt_eq_top (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (x : points B S hS X.obj)
-    (hx : ¬ ∃ d : points B S hS D.val.toFunctor,
-      pointsMap B S hS D.val.toFunctor D.val.ι d = x) :
-    ∃ (V : SmallEtale B S hS X.obj) (v : points B S hS (yoneda.obj V.obj.left)),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) ∧
-      pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom v = x ∧
+    (D : ClosedSubspaces B S hS X.1) (x : points B S hS X.1)
+    (hx : ¬ ∃ d : points B S hS D.1.toFunctor,
+      pointsMap B S hS D.1.toFunctor D.1.ι d = x) :
+    ∃ (V : SmallEtale B S hS X.1) (v : points B S hS (yoneda.obj V.1.left)),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) ∧
+      pointsMap B S hS (yoneda.obj V.1.left) V.1.hom v = x ∧
       definingIdealAt B S hS X D (op V) = ⊤ := by
-  obtain ⟨U, g, hsurj, hg⟩ := X.property.exists_atlas
+  obtain ⟨U, g, hsurj, hg⟩ := X.2.exists_atlas
   obtain ⟨p, hp⟩ :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U g).1 hsurj x
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U g).1 hsurj x
   obtain ⟨p, rfl⟩ := Quot.exists_rep p
   set T := BigFppfOver.toScheme B S hS
-  set j := D.property.2.rep.snd g
-  have hci : _root_.AlgebraicGeometry.IsClosedImmersion (T.map j) := D.property.2.property_snd g
-  have hrange : D.val.preimage g = Subfunctor.range (yoneda.map j) :=
+  set j := D.2.2.rep.snd g
+  have hci : _root_.AlgebraicGeometry.IsClosedImmersion (T.map j) := D.2.2.property_snd g
+  have hrange : D.1.preimage g = Subfunctor.range (yoneda.map j) :=
     preimage_eq_range_rep_snd B S hS X D U g
   set y := schemePoint B S hS U p
   have hy : y ∉ Set.range (T.map j) := by
     rintro ⟨z, hz⟩
-    set r := schemePointRepresentative B S hS (D.property.2.rep.pullback g) z
+    set r := schemePointRepresentative B S hS (D.2.2.rep.pullback g) z
     have hq : (FieldValuedPoint.map B S hS _ (yoneda.map j) r).class B S hS _ =
         p.class B S hS _ :=
       pointsMap_class_schemePointRepresentative B S hS j p z hz
-    have hmem : g.app _ (r.value ≫ j) ∈ D.val.obj (Opposite.op r.siteObject) := by
-      change (r.value ≫ j) ∈ (D.val.preimage g).obj _
+    have hmem : g.app _ (r.value ≫ j) ∈ D.1.obj (Opposite.op r.siteObject) := by
+      show (r.value ≫ j) ∈ (D.1.preimage g).obj _
       rw [hrange]
       exact ⟨r.value, rfl⟩
     refine hx ⟨({ carrier := r.carrier
                   contained := r.contained
                   toBase := r.toBase
                   value := ⟨g.app _ (r.value ≫ j), hmem⟩ } :
-        FieldValuedPoint B S hS D.val.toFunctor).class B S hS _, ?_⟩
-    change pointsMap B S hS _ g ((FieldValuedPoint.map B S hS _ (yoneda.map j) r).class
+        FieldValuedPoint B S hS D.1.toFunctor).class B S hS _, ?_⟩
+    show pointsMap B S hS _ g ((FieldValuedPoint.map B S hS _ (yoneda.map j) r).class
       B S hS _) = _
     rw [pointsMap_class, ← pointsMap_class, hq]
     exact hp
@@ -398,14 +398,14 @@ theorem exists_affine_chart_definingIdealAt_eq_top (X : AlgebraicSpaces B S hS)
   have hgE : IsEtale B S hS g := isEtale_of_presheaf_etale B S hS hg
   have hg' : IsEtale B S hS (yoneda.map k ≫ g) :=
     isEtale_yoneda_map_comp B S hS g k hketale hgE
-  set V : SmallEtale B S hS X.obj :=
+  set V : SmallEtale B S hS X.1 :=
     ⟨CostructuredArrow.mk (yoneda.map k ≫ g), presheaf_etale_of_isEtale B S hS hg'⟩
   set p' := schemePointRepresentative B S hS U' ⟨y, hyA⟩
   have hp'' : pointsMap B S hS _ (yoneda.map k) (p'.class B S hS _) = p.class B S hS _ :=
     pointsMap_class_schemePointRepresentative B S hS k p ⟨y, hyA⟩ rfl
   have haffU' : IsAffine (T.obj U') := hA
   refine ⟨V, p'.class B S hS _, hA, ?_, ?_⟩
-  · change pointsMap B S hS _ g (pointsMap B S hS _ (yoneda.map k) (p'.class B S hS _)) = _
+  · show pointsMap B S hS _ g (pointsMap B S hS _ (yoneda.map k) (p'.class B S hS _)) = _
     rw [hp'']
     exact hp
   · have hpb := T.map_isPullback (IsPullback.of_hasPullback k j)
@@ -414,15 +414,15 @@ theorem exists_affine_chart_definingIdealAt_eq_top (X : AlgebraicSpaces B S hS)
     have hempty : IsEmpty (T.obj (pullback k j)) := ⟨fun z => by
       refine hAO ((T.map (pullback.fst k j) z)).property ?_
       exact ⟨T.map (pullback.snd k j) z, (congrArg (fun φ => φ z) hpb.w).symm⟩⟩
-    have hrange' : D.val.preimage V.obj.hom =
+    have hrange' : D.1.preimage V.1.hom =
         Subfunctor.range (yoneda.map (pullback.fst k j)) := by
-      change (D.val.preimage g).preimage (yoneda.map k) = _
+      show (D.1.preimage g).preimage (yoneda.map k) = _
       rw [hrange]
       exact (Subfunctor.range_snd_eq_preimage_range_of_isPullback
         (yoneda.map_isPullback (IsPullback.of_hasPullback k j).flip)).symm
-    have haffV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hA
+    have haffV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := hA
     refine definingIdealAt_eq_of_ker_rep_snd_eq B S hS X D V hA ⊤ ?_
-    rw [ker_rep_snd_eq_ker_of_range_eq B S hS X D V.obj.left _ V.obj.hom _ hrange',
+    rw [ker_rep_snd_eq_ker_of_range_eq B S hS X D V.1.left _ V.1.hom _ hrange',
       Scheme.ker_eq_top_of_isEmpty]
     refine Scheme.IdealSheafData.ext_of_isAffine ?_
     rw [Stacks.Divisors.ideal_ofIdealTop_top]
@@ -433,15 +433,15 @@ ideal is generated by a nonzerodivisor.** At a point of `|D|` this is condition 
 read through the identification of the chart ideal sheaf with the defining ideal; at a point
 off `|D|` the defining ideal is the unit ideal, generated by the nonzerodivisor `1`. -/
 theorem exists_affine_chart_isRegular_span_of_hasAffinePrincipal (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj)
-    (h : HasAffinePrincipalEtaleNeighborhoods B S hS X D) (x : points B S hS X.obj) :
-    ∃ (V : SmallEtale B S hS X.obj) (v : points B S hS (yoneda.obj V.obj.left)),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) ∧
-      pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom v = x ∧
-      ∃ f : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤),
+    (D : ClosedSubspaces B S hS X.1)
+    (h : HasAffinePrincipalEtaleNeighborhoods B S hS X D) (x : points B S hS X.1) :
+    ∃ (V : SmallEtale B S hS X.1) (v : points B S hS (yoneda.obj V.1.left)),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) ∧
+      pointsMap B S hS (yoneda.obj V.1.left) V.1.hom v = x ∧
+      ∃ f : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤),
         IsRegular f ∧ definingIdealAt B S hS X D (op V) = Ideal.span {f} := by
-  by_cases hx : ∃ d : points B S hS D.val.toFunctor,
-      pointsMap B S hS D.val.toFunctor D.val.ι d = x
+  by_cases hx : ∃ d : points B S hS D.1.toFunctor,
+      pointsMap B S hS D.1.toFunctor D.1.ι d = x
   · obtain ⟨d, rfl⟩ := hx
     obtain ⟨U, g, v, hU, hg, hv, f, R, jj, e, hf, he, hj⟩ := h d
     have hcij : _root_.AlgebraicGeometry.IsClosedImmersion
@@ -479,18 +479,17 @@ to a section `f` of `𝓘_D` over `V`; multiplication by `f` is then bijective f
 functions on `V` onto the defining ideal at `V`, so `f` is a nonzerodivisor and generates
 it. -/
 theorem exists_isRegular_span_definingIdealAt_of_unitIso (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (D : ClosedSubspaces B S hS X.1) (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
     (e : SheafOfModules.unit
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O).over V) ≅
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over V) ≅
       (definingIdealSheaf B S hS X D).toSheafOfModules.over V) :
-    ∃ f : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤),
+    ∃ f : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤),
       IsRegular f ∧ definingIdealAt B S hS X D (op V) = Ideal.span {f} := by
-  let A := Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)
+  let A := Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤)
   let W₀ : Over V := Over.mk (𝟙 V)
   let R₀ :=
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.obj X.property).O).over V).obj.obj (op W₀)
+      (smallEtaleRingedSite B S hS X.1 X.2).O).over V).obj.obj (op W₀)
   let φ := e.hom.val.app (op W₀)
   have hisoe : IsIso e.hom := ⟨e.inv, e.hom_inv_id, e.inv_hom_id⟩
   have hiso : IsIso φ :=
@@ -525,47 +524,46 @@ on which `𝓘_D` is trivial and through which the chosen point of `U₀` lifts
 (`exists_affine_chart_at`) keeps the trivialization by `unitIsoRestrict`, and a trivialization
 over an affine chart is a nonzerodivisor generator. -/
 theorem exists_affine_chart_isRegular_span_of_isFiniteLocallyFree (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj)
-    (hfree : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
+    (D : ClosedSubspaces B S hS X.1)
+    (hfree : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2)
       (definingIdealSheaf B S hS X D).toSheafOfModules 1)
-    (x : points B S hS X.obj) :
-    ∃ (V : SmallEtale B S hS X.obj) (v : points B S hS (yoneda.obj V.obj.left)),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) ∧
-      pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom v = x ∧
-      ∃ f : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤),
+    (x : points B S hS X.1) :
+    ∃ (V : SmallEtale B S hS X.1) (v : points B S hS (yoneda.obj V.1.left)),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) ∧
+      pointsMap B S hS (yoneda.obj V.1.left) V.1.hom v = x ∧
+      ∃ f : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤),
         IsRegular f ∧ definingIdealAt B S hS X D (op V) = Ideal.span {f} := by
   set T := BigFppfOver.toScheme B S hS
-  obtain ⟨U₀, g₀, hsurj, hetale⟩ := X.property.exists_atlas
+  obtain ⟨U₀, g₀, hsurj, hetale⟩ := X.2.exists_atlas
   have hg₀ : IsEtale B S hS g₀ := isEtale_of_presheaf_etale B S hS hetale
-  set U : SmallEtale B S hS X.obj :=
+  set U : SmallEtale B S hS X.1 :=
     ⟨CostructuredArrow.mk g₀, presheaf_etale_of_isEtale B S hS hg₀⟩
-  obtain ⟨p, hp⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U₀
-      g₀).1 hsurj x
+  obtain ⟨p, hp⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U₀ g₀).1 hsurj x
   obtain ⟨p, rfl⟩ := Quot.exists_rep p
   obtain ⟨I, V, k, hcov, hfreeV⟩ := hfree U
   obtain ⟨i, z', hz'⟩ := exists_index_schemePoint_of_sieve_mem B S hS X V k hcov
     (schemePoint B S hS U₀ p)
-  obtain ⟨V', ι, haff', w₀, hw₀⟩ := exists_affine_chart_at B S hS X.obj (V i) z'
+  obtain ⟨V', ι, haff', w₀, hw₀⟩ := exists_affine_chart_at B S hS X.1 (V i) z'
   obtain ⟨ιf, ⟨hcolim⟩⟩ := hfreeV i
   obtain ⟨f, hf, hgen⟩ := exists_isRegular_span_definingIdealAt_of_unitIso B S hS X D V'
-    (unitIsoRestrict (smallEtaleRingedSite B S hS X.obj X.property) _ ι
+    (unitIsoRestrict (smallEtaleRingedSite B S hS X.1 X.2) _ ι
       (@asIso _ _ _ _ (ιf default) (Limits.isIso_cofan_inj_of_unique ιf hcolim)))
-  set q := schemePointRepresentative B S hS V'.obj.left w₀
+  set q := schemePointRepresentative B S hS V'.1.left w₀
   have hw₀' : (T.map ι.hom.left) w₀ = z' := hw₀
   have hz : (T.map (ι.hom.left ≫ (k i).hom.left)) w₀ = schemePoint B S hS U₀ p := by
     rw [Functor.map_comp]
-    change (T.map (k i).hom.left) ((T.map ι.hom.left) w₀) = _
+    show (T.map (k i).hom.left) ((T.map ι.hom.left) w₀) = _
     rw [hw₀']
     exact hz'
   have hqm : pointsMap B S hS _ (yoneda.map (ι.hom.left ≫ (k i).hom.left))
       (q.class B S hS _) = p.class B S hS _ :=
     pointsMap_class_schemePointRepresentative B S hS _ p w₀ hz
-  have hm : V'.obj.hom = yoneda.map (ι.hom.left ≫ (k i).hom.left) ≫ U.obj.hom := by
+  have hm : V'.1.hom = yoneda.map (ι.hom.left ≫ (k i).hom.left) ≫ U.1.hom := by
     rw [Functor.map_comp, Category.assoc, CostructuredArrow.w (k i).hom,
       CostructuredArrow.w ι.hom]
   refine ⟨V', q.class B S hS _, haff', ?_, f, hf, hgen⟩
-  have hstep : pointsMap B S hS _ V'.obj.hom (q.class B S hS _) =
-      pointsMap B S hS _ U.obj.hom
+  have hstep : pointsMap B S hS _ V'.1.hom (q.class B S hS _) =
+      pointsMap B S hS _ U.1.hom
         (pointsMap B S hS _ (yoneda.map (ι.hom.left ≫ (k i).hom.left))
           (q.class B S hS _)) :=
     congrArg (fun t => pointsMap B S hS _ t (q.class B S hS _)) hm
@@ -580,23 +578,22 @@ The site is locally ringed by Stacks 04KH, and the two sheafification hypotheses
 `AlgebraicGeometry.RingedSite.isFiniteLocallyFreeOfRank_one_of_isInvertible'` hold for it at
 `AddCommGrpCat.{u}`, which is the universe of the sections of `𝒪_X`. -/
 theorem isFiniteLocallyFreeOfRank_one_definingIdealSheaf (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.obj) (h : IsEffectiveCartierDivisor B S hS X D) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
+    (D : ClosedSubspaces B S hS X.1) (h : IsEffectiveCartierDivisor B S hS X D) :
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2)
       (definingIdealSheaf B S hS X D).toSheafOfModules 1 := by
-  have h₁ : HasWeakSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u} :=
-    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u})
-  have h₂ : (smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective
+  have h₁ : HasWeakSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u} :=
+    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u})
+  have h₂ : (smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective
       AddCommGrpCat.{u} :=
-    inferInstanceAs ((SmallEtale.topology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u})
+    inferInstanceAs ((SmallEtale.topology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u})
   have h₃ : Stacks.SheafOfModules.IsInvertible
-      (smallEtaleRingedSite B S hS X.obj X.property).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).property
+      (smallEtaleRingedSite B S hS X.1 X.2).O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
       (definingIdealSheaf B S hS X D).toSheafOfModules :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ h
   exact RingedSite.isFiniteLocallyFreeOfRank_one_of_isInvertible'
-    (smallEtaleRingedSite B S hS X.obj X.property) _
-    (smallEtaleRingedSite_isLocallyRinged B S hS X.obj X.property)
+    (smallEtaleRingedSite B S hS X.1 X.2) _
+    (smallEtaleRingedSite_isLocallyRinged B S hS X.1 X.2)
 
 end AlgebraicGeometry.Space
 

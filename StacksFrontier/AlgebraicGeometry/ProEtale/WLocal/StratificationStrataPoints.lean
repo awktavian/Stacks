@@ -77,7 +77,7 @@ theorem specMap_specPointEquiv {R S : Type u} [CommRing R] [CommRing S] (f : R �
 theorem sigmaDesc_apply {ι : Type u} (X : ι → Scheme) {Y : Scheme}
     (f : ∀ i, X i ⟶ Y) (i : ι) (x : X i) :
     (Sigma.desc f).base (Sigma.ι X i x) = (f i).base x := by
-  simpa only [Scheme.Hom.comp_apply] using congrArg (fun g => g x) (Sigma.ι_comp_desc f i)
+  simpa only [Scheme.Hom.comp_apply] using congrArg (fun g => g x) (Sigma.ι_desc f i)
 
 /-- The coordinate ring of `D(f) ∩ V(I)` has injective contraction of primes into `Spec A`. -/
 theorem locallyClosedCoordinateMap_comap_injective (I : Ideal A) (f : A) :
@@ -103,7 +103,7 @@ theorem exists_closedStrataPoint_eq (E : Finset A) (w : closedStrata E) :
   obtain ⟨⟨i, x⟩, hx⟩ := (sigmaMk fun j : {E' : Finset A // E' ⊆ E} =>
     Spec (.of (stratumCoordinateRing E j))).surjective w
   refine ⟨i, (specPointEquiv _).symm x, ?_⟩
-  change (Sigma.ι (fun j : {E' : Finset A // E' ⊆ E} =>
+  show (Sigma.ι (fun j : {E' : Finset A // E' ⊆ E} =>
     Spec (.of (stratumCoordinateRing E j))) i).base x = w
   exact (sigmaMk_mk (fun j : {E' : Finset A // E' ⊆ E} =>
     Spec (.of (stratumCoordinateRing E j))) i x).symm.trans hx
@@ -142,7 +142,7 @@ theorem closedStrataMap_point_formula (E : Finset A) (i : {E' : Finset A // E' �
   rw [← PrimeSpectrum.comap_comp_apply, ← PrimeSpectrum.comap_comp_apply]
   congr 1
   ext a
-  change localizationToCoordinateRing _ _ (algebraMap A (localizationRing _ _) a) = _
+  show localizationToCoordinateRing _ _ (algebraMap A (localizationRing _ _) a) = _
   exact IsLocalization.lift_eq _ _
 
 /-- A point of the stratum indexed by `E'` lands in the clopen piece of `X_E` cut out by the
@@ -175,7 +175,7 @@ theorem stratumIndex_eq_of_mem (E : Finset A) (i j : {E' : Finset A // E' ⊆ E}
   refine Subtype.ext (Finset.ext fun a => ?_)
   by_cases haE : a ∈ E
   · rw [key i hi a haE, key j hj a haE]
-  · exact iff_of_false (fun h => haE (i.property h)) (fun h => haE (j.property h))
+  · exact iff_of_false (fun h => haE (i.2 h)) (fun h => haE (j.2 h))
 
 /-- The vanishing pattern of `E` at a point of `Spec A`: the elements of `E` not vanishing
 there. -/
@@ -292,6 +292,11 @@ theorem closedDiagram_hasAffineTransitions (L : StratificationLimit A) :
   have : IsAffine (L.closedDiagram.obj i) := IsAffine.of_isIso (L.closedStage i.unop).hom
   have : IsAffine (L.closedDiagram.obj j) := IsAffine.of_isIso (L.closedStage j.unop).hom
   exact isAffineHom_of_isAffine (L.closedDiagram.map f)
+
+/-- An isomorphism of schemes undoes its inverse on points. -/
+theorem schemeIso_hom_inv_base_apply {X Y : Scheme} (e : X ≅ Y) (x : Y) :
+    e.hom.base (e.inv.base x) = x := by
+  simp
 
 /-- An isomorphism of schemes is injective on points. -/
 theorem schemeIso_base_injective {X Y : Scheme} (e : X ≅ Y) :

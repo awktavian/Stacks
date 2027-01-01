@@ -144,7 +144,7 @@ theorem isAmple_of_isImmersion_glued [CompactSpace T] (ψ : GradedSections 𝒜 
   have hx : j.base x' ∈ j.coborderRange := by
     have h1 : (j.liftCoborder ≫ j.coborderRange.ι).base x' = j.base x' := by
       rw [j.liftCoborder_ι]
-    exact h1 ▸ (j.liftCoborder.base x').property
+    exact h1 ▸ (j.liftCoborder.base x').2
   obtain ⟨d, g, hd, hg, hmem, hle⟩ :=
     Stacks.AlgebraicGeometry.ProjBasis.exists_pos_basicOpen_le 𝒜 j.coborderRange hx
   have hD : IsAffineOpen (Proj.basicOpen 𝒜 g) := Proj.isAffineOpen_basicOpen 𝒜 g hg hd
@@ -228,21 +228,20 @@ theorem iSup_preimage_toBase_affineOpens :
 induced over `V`**, up to an isomorphism of sources and the chart
 `Proj 𝒜(V) ≅ π⁻¹(V)` of [Stacks, Tag 01NQ]. This is clause (3) of [Stacks, Tag 01O9]. -/
 theorem exists_globalMorphism_restrict_eq (V : S.affineOpens) :
-    ∃ (e₁ : (P.globalMorphism rp ⁻¹ᵁ (rp.toBase ⁻¹ᵁ V.val)).toScheme
-          ≅ ((P.affineDatum V.val).coveringOpen).toScheme)
-      (e₂ : AlgebraicGeometry.Proj (A.grading V.val) ≅ (rp.toBase ⁻¹ᵁ V.val).toScheme),
-      P.globalMorphism rp ∣_ (rp.toBase ⁻¹ᵁ V.val)
-        = e₁.hom ≫ (P.affineDatum V.val).glued ≫ e₂.hom := by
-  have hRW : P.globalMorphism rp ⁻¹ᵁ (rp.toBase ⁻¹ᵁ V.val) = P.toBase ⁻¹ᵁ V.val := by
+    ∃ (e₁ : (P.globalMorphism rp ⁻¹ᵁ (rp.toBase ⁻¹ᵁ V.1)).toScheme
+          ≅ ((P.affineDatum V.1).coveringOpen).toScheme)
+      (e₂ : AlgebraicGeometry.Proj (A.grading V.1) ≅ (rp.toBase ⁻¹ᵁ V.1).toScheme),
+      P.globalMorphism rp ∣_ (rp.toBase ⁻¹ᵁ V.1)
+        = e₁.hom ≫ (P.affineDatum V.1).glued ≫ e₂.hom := by
+  have hRW : P.globalMorphism rp ⁻¹ᵁ (rp.toBase ⁻¹ᵁ V.1) = P.toBase ⁻¹ᵁ V.1 := by
     rw [← Scheme.Hom.comp_preimage, P.globalMorphism_comp_toBase rp]
-  let c : AlgebraicGeometry.Proj (A.grading V.val) ≅ (rp.toBase ⁻¹ᵁ V.val).toScheme :=
-    (rp.chart_isPullback V.val
-        V.property).isoPullback ≪≫ pullbackRestrictIsoRestrict rp.toBase V.val
-  have hc : c.hom ≫ (rp.toBase ⁻¹ᵁ V.val).ι = rp.chart V.val V.property := by
+  let c : AlgebraicGeometry.Proj (A.grading V.1) ≅ (rp.toBase ⁻¹ᵁ V.1).toScheme :=
+    (rp.chart_isPullback V.1 V.2).isoPullback ≪≫ pullbackRestrictIsoRestrict rp.toBase V.1
+  have hc : c.hom ≫ (rp.toBase ⁻¹ᵁ V.1).ι = rp.chart V.1 V.2 := by
     simp only [c, Iso.trans_hom, Category.assoc, pullbackRestrictIsoRestrict_hom_ι,
       IsPullback.isoPullback_hom_fst]
-  refine ⟨(Scheme.isoOfEq _ hRW) ≪≫ P.toBaseIso V.val V.property ≪≫ (P.datumIso V.val).symm, c, ?_⟩
-  rw [← cancel_mono (rp.toBase ⁻¹ᵁ V.val).ι, morphismRestrict_ι]
+  refine ⟨(Scheme.isoOfEq _ hRW) ≪≫ P.toBaseIso V.1 V.2 ≪≫ (P.datumIso V.1).symm, c, ?_⟩
+  rw [← cancel_mono (rp.toBase ⁻¹ᵁ V.1).ι, morphismRestrict_ι]
   simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, hc]
   change _ = (Scheme.isoOfEq _ hRW).hom ≫ P.piece rp V
   rw [← P.ι_globalMorphism rp V, ← Category.assoc, Scheme.isoOfEq_hom_ι]
@@ -252,7 +251,7 @@ theorem exists_globalMorphism_restrict_eq (V : S.affineOpens) :
 `r_{L, ψ} : U(ψ) ⟶ Proj_S(𝒜)` if and only if it holds for the morphism `U(ψ_V) ⟶ Proj 𝒜(V)` of the
 graded map induced by `ψ` over every affine open `V` of `S`. -/
 theorem globalMorphism_iff (Q : MorphismProperty Scheme.{u}) [IsZariskiLocalAtTarget Q] :
-    Q (P.globalMorphism rp) ↔ ∀ V : S.affineOpens, Q (P.affineDatum V.val).glued := by
+    Q (P.globalMorphism rp) ↔ ∀ V : S.affineOpens, Q (P.affineDatum V.1).glued := by
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := Q) _ (iSup_preimage_toBase_affineOpens rp)]
   refine forall_congr' fun V => ?_
   obtain ⟨e₁, e₂, h⟩ := exists_globalMorphism_restrict_eq P rp V
@@ -274,14 +273,14 @@ theorem IsRelativelyAmple.isOpenImmersion_globalMorphism (hL : IsRelativelyAmple
     haveI := hL.quasiSeparated
     IsOpenImmersion
       ((directImagePowerMap f L).globalMorphism (relativeProj (directImageAlgebra f L))) := by
-  have := hL.quasiCompact
-  have := hL.quasiSeparated
+  haveI := hL.quasiCompact
+  haveI := hL.quasiSeparated
   refine (globalMorphism_iff _ _ @IsOpenImmersion).mpr fun V => ?_
-  have := isOpenImmersion_glued_canonicalSections _ (isAmple_restrictedModule hL V.property)
-  have h := isOpenImmersion_glued_comap _ _ (sectionGradedHomInv_comp f L V.val)
-    (sectionGradedHom_comp f L V.val)
-    (Stacks.SectionRingGluedComparison.canonicalSections (restrictedModule f L V.val))
-  exact (affineDatum_eq_comap f L V.val) ▸ h
+  have := isOpenImmersion_glued_canonicalSections _ (isAmple_restrictedModule hL V.2)
+  have h := isOpenImmersion_glued_comap _ _ (sectionGradedHomInv_comp f L V.1)
+    (sectionGradedHom_comp f L V.1)
+    (Stacks.SectionRingGluedComparison.canonicalSections (restrictedModule f L V.1))
+  exact (affineDatum_eq_comap f L V.1) ▸ h
 
 /-- **The canonical morphism `r : X ⟶ Proj_S(f_*(⨁_{d ≥ 0} L^{⊗ d}))` is an open immersion**
 for `L` ample relative to `f`: `IsRelativelyAmple.isOpenImmersion_globalMorphism` read on `X`
@@ -290,8 +289,8 @@ theorem isOpenImmersion_relativeAmpleProjHom (hL : IsRelativelyAmple f L) :
     haveI := hL.quasiCompact
     haveI := hL.quasiSeparated
     IsOpenImmersion (relativeAmpleProjHom f L hL) := by
-  have := hL.quasiCompact
-  have := hL.quasiSeparated
+  haveI := hL.quasiCompact
+  haveI := hL.quasiSeparated
   have := hL.isOpenImmersion_globalMorphism
   rw [relativeAmpleProjHom]
   infer_instance
@@ -314,7 +313,7 @@ theorem isRelativelyAmple_of_isImmersion_globalMorphism (hf : QuasiCompact f)
     rwa [hU, top_inf_eq] at this
   have hcov : (P.affineDatum V).coveringOpen = ⊤ := by
     rw [P.coveringOpen_affineDatum V]
-    exact eq_top_iff.mpr fun y _ => hle y.property
+    exact eq_top_iff.mpr fun y _ => hle y.2
   have : CompactSpace (f ⁻¹ᵁ V).toScheme :=
     Stacks.RelativeAmpleComposition.compactSpace_preimage_of_isCompact f V hV.isCompact
   have hA := isAmple_of_isImmersion_glued (P.affineDatum V) hcov

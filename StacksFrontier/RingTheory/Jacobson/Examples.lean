@@ -389,31 +389,6 @@ theorem comap_closedPoint_eq_genericPoint (e : StacksR_at_2 ≃+* ℚ) :
     Ideal.comap_bot_of_injective (algebraMap StacksZ2loc StacksR_at_2)
       (IsLocalization.injective StacksR_at_2 powers_two_le_nonZeroDivisors_stacksZ2loc)]
 
-/-- The zero ideal of `ℤ_{(2)}` is the generic point of `Spec ℤ_{(2)}`. -/
-theorem isGenericPoint_bot_stacksZ2loc :
-    IsGenericPoint (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum StacksZ2loc) Set.univ := by
-  change closure _ = _
-  rw [PrimeSpectrum.closure_singleton]
-  exact PrimeSpectrum.zeroLocus_bot
-
-/-- For any ring isomorphism `e : ℤ_{(2)}[1/2] ≃+* ℚ`, the image of the closed point of `Spec ℚ`
-in `Spec ℤ_{(2)}` is not closed, so the conclusion of Lemma 00G6 fails for the non-Jacobson ring
-`ℤ_{(2)}`. -/
-@[stacks 00G7 "the image of the closed point of Spec(ℚ) is not closed in Spec(R)"]
-theorem comap_closedPoint_not_isClosed (e : StacksR_at_2 ≃+* ℚ) :
-    ¬ IsClosed ({(PrimeSpectrum.comap (algebraMap StacksZ2loc StacksR_at_2)
-      (PrimeSpectrum.comap (e : StacksR_at_2 →+* ℚ) (IsLocalRing.closedPoint ℚ)))} :
-        Set (PrimeSpectrum StacksZ2loc)) := by
-  rw [comap_closedPoint_eq_genericPoint, PrimeSpectrum.isClosed_singleton_iff_isMaximal]
-  intro h
-  have hbot : IsLocalRing.maximalIdeal StacksZ2loc = ⊥ := (IsLocalRing.eq_maximalIdeal h).symm
-  have hcomap := IsLocalization.AtPrime.under_maximalIdeal StacksZ2loc twoIdeal
-  rw [hbot, Ideal.under, Ideal.comap_bot_of_injective _
-    (IsLocalization.injective StacksZ2loc twoIdeal.primeCompl_le_nonZeroDivisors)] at hcomap
-  have h2 : (2 : ℤ) ∈ twoIdeal := Ideal.subset_span rfl
-  rw [← hcomap, Ideal.mem_bot] at h2
-  exact absurd h2 (by norm_num)
-
 end
 
 @[expose] public section

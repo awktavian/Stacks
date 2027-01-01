@@ -53,6 +53,9 @@ cohomologically bounded-above object whose degree-`i` cohomology is `(m - i)`-ps
 
 @[expose] public section
 
+-- The syzygy construction and the truncation comparisons below elaborate deep instance
+-- problems.
+set_option maxRecDepth 8192
 -- Needed so that the `singleFunctor`, mapping-cone and stupid-truncation normalisations below
 -- close by `rfl`.
 set_option backward.isDefEq.respectTransparency false
@@ -103,9 +106,9 @@ private theorem modulePseudoCoherentFrom_of_finiteFree
   refine ⟨(CochainComplex.singleFunctor _ 0).obj N, isBoundedFiniteFree_single N 0,
     𝟙 _, ?_, ?_⟩
   · intro i hi
-    change IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map (𝟙 _))
+    show IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map (𝟙 _))
     infer_instance
-  · change Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) m).map (𝟙 _))
+  · show Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) m).map (𝟙 _))
     infer_instance
 
 /-- The kernel inclusion of an epimorphism is the first map of a short exact sequence. -/
@@ -205,10 +208,10 @@ degree. -/
 private theorem quasiIso_toSingle_iff {C : Type*} [Category* C] [Abelian C]
     (F : ChainComplex C ℕ) (N : C) (π : F ⟶ (ChainComplex.single₀ C).obj N) :
     QuasiIso π ↔
-      (ShortComplex.mk (F.d 1 0) (π.f 0) ((F.toSingle₀Equiv N) π).property).Exact ∧
+      (ShortComplex.mk (F.d 1 0) (π.f 0) ((F.toSingle₀Equiv N) π).2).Exact ∧
         Epi (π.f 0) ∧ ∀ n : ℕ, F.ExactAt (n + 1) := by
   have h0 : QuasiIsoAt π 0 ↔
-      (ShortComplex.mk (F.d 1 0) (π.f 0) ((F.toSingle₀Equiv N) π).property).Exact ∧
+      (ShortComplex.mk (F.d 1 0) (π.f 0) ((F.toSingle₀Equiv N) π).2).Exact ∧
         Epi (π.f 0) := by
     rw [ChainComplex.quasiIsoAt₀_iff,
       ShortComplex.quasiIso_iff_of_zeros' _ (by simp) (by simp) (by simp)]
@@ -299,7 +302,7 @@ private theorem resolutionComplex_d [Small.{v} R] (N : ModuleCat.{v} R) (n : ℕ
 private theorem resolutionComplex_exactAt [Small.{v} R] (N : ModuleCat.{v} R) (n : ℕ) :
     (resolutionComplex N).ExactAt (n + 1) := by
   rw [HomologicalComplex.exactAt_iff' _ (n + 2) (n + 1) n (by simp) (by simp)]
-  change (ShortComplex.mk ((resolutionComplex N).d (n + 2) (n + 1))
+  show (ShortComplex.mk ((resolutionComplex N).d (n + 2) (n + 1))
     ((resolutionComplex N).d (n + 1) n) _).Exact
   simp only [resolutionComplex_d]
   exact (exact_comp_mono_iff
@@ -365,7 +368,7 @@ private theorem exists_kernel_resolution (N : ModuleCat.{v} R) (F : ModuleResolu
       ∀ n : ℕ, G.complex.X n = F.complex.X (n + 1) := by
   let p : F.complex.X 0 ⟶ N := F.π.f 0
   have hF := (quasiIso_toSingle_iff F.complex N F.π).mp F.quasiIso
-  have hz : F.complex.d 1 0 ≫ p = 0 := ((F.complex.toSingle₀Equiv N) F.π).property
+  have hz : F.complex.d 1 0 ≫ p = 0 := ((F.complex.toSingle₀Equiv N) F.π).2
   let q : F.complex.X 1 ⟶ kernel p := kernel.lift p (F.complex.d 1 0) hz
   have hq : Epi q := hF.1.epi_kernelLift
   have hqz : F.complex.d 2 1 ≫ q = 0 := by
@@ -788,7 +791,7 @@ private lemma isIso_homology_truncLT (d i : ℤ) (hi : i < d)
       ((DerivedCategory.TStructure.t.truncLTι d).app X)) := by
   have : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
       ((DerivedCategory.TStructure.t.truncLTι d).app X)) := by
-    change Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
+    show Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
       ((DerivedCategory.TStructure.t.triangleLTGE d).obj X).mor₁)
     rw [DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff
       ((DerivedCategory.TStructure.t.triangleLTGE d).obj X)
@@ -796,7 +799,7 @@ private lemma isIso_homology_truncLT (d i : ℤ) (hi : i < d)
     exact (DerivedCategory.isZero_of_isGE _ d i hi).eq_of_tgt _ _
   have : Mono ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
       ((DerivedCategory.TStructure.t.truncLTι d).app X)) := by
-    change Mono ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
+    show Mono ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
       ((DerivedCategory.TStructure.t.triangleLTGE d).obj X).mor₁)
     rw [DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff
       ((DerivedCategory.TStructure.t.triangleLTGE d).obj X)
@@ -817,7 +820,7 @@ private lemma isIso_homology_truncGE (d : ℤ)
   have : Mono ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) d).map T.mor₂) := by
     rw [DerivedCategory.HomologySequence.mono_homologyMap_mor₂_iff T hT d]
     exact (DerivedCategory.isZero_of_isLE T.obj₁ (d - 1) d (by omega)).eq_of_src _ _
-  change IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) d).map T.mor₂)
+  show IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) d).map T.mor₂)
   exact isIso_of_mono_of_epi _
 
 /-- If `X` vanishes above `d` and its degree-`d` cohomology is `(m - d)`-pseudo-coherent, then

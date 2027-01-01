@@ -110,7 +110,7 @@ def smallEtaleAbelianAdjunction {X Y : T.Spaces} (f : Y ⟶ X) :
 
 section Exactness
 
-variable {Z : T.Spaces} (z : Space.GeometricPoint T.fppfSite S T.fppf_mem Z.obj)
+variable {Z : T.Spaces} (z : Space.GeometricPoint T.fppfSite S T.fppf_mem Z.1)
 
 /-- The stalk functor at a geometric point on abelian sheaves on the spaces-étale site is left
 exact: it is the fibre functor of the universe lift of the point, a filtered colimit at the
@@ -161,7 +161,7 @@ local instance additive_globalSections_spacesEtale (Z : T.Spaces) :
 
 section FibreStalk
 
-variable {X : T.Spaces} (x : Space.GeometricPoint T.fppfSite S T.fppf_mem X.obj)
+variable {X : T.Spaces} (x : Space.GeometricPoint T.fppfSite S T.fppf_mem X.1)
 
 /-- **The stalk of an abelian sheaf at a geometric point `x̄` is the stalk of its inverse image
 along `x̄` at the canonical point of the field spectrum** (Stacks 04K2, part (4), for abelian
@@ -172,7 +172,7 @@ def abelianSheafFiberIsoInverseImageSheafFiber :
         (spacesEtaleSitePoint (geometricPointSpaceBase x)).sheafFiber :=
   letI := (Space.spacesBaseChange_isMorphismOfSites T.fppfSite S T.fppf_mem
     (geometricPointHom x)).isContinuous
-  eqToIso (congrArg (fun z : Space.GeometricPoint T.fppfSite S T.fppf_mem X.obj ↦
+  eqToIso (congrArg (fun z : Space.GeometricPoint T.fppfSite S T.fppf_mem X.1 ↦
       (spacesEtaleSitePoint z).sheafFiber (A := Ab.{u + 1}))
       (geometricPointMap_geometricPointSpaceBase x).symm) ≪≫
     (spacesEtaleSheafFiberInverseImageIso (geometricPointHom x) (geometricPointSpaceBase x)
@@ -214,7 +214,7 @@ end FibreStalk
 
 section Stalk
 
-variable {X Y : T.Spaces} (f : Y ⟶ X) (x : Space.GeometricPoint T.fppfSite S T.fppf_mem X.obj)
+variable {X Y : T.Spaces} (f : Y ⟶ X) (x : Space.GeometricPoint T.fppfSite S T.fppf_mem X.1)
 
 /-- **The stalk at a geometric point of a cohomology sheaf of a derived direct image, granted
 base change.** Let `f : Y ⟶ X` be a morphism of algebraic spaces of the big étale site,

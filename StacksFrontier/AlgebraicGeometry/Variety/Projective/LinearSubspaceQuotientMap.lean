@@ -156,7 +156,7 @@ public theorem range_quotientMap :
   constructor
   · rintro ⟨q, rfl⟩ v hv
     rw [mem_pointSubmodule_iff]
-    change quotientGradedHom k V W (SymmetricAlgebra.ι k V v) ∈ q.asHomogeneousIdeal
+    show quotientGradedHom k V W (SymmetricAlgebra.ι k V v) ∈ q.asHomogeneousIdeal
     rw [SymPow.gradedSymAlgMap_apply, SymPow.symAlgMap_ι,
       show W.mkQ v = 0 from (Submodule.Quotient.mk_eq_zero W).mpr hv, map_zero]
     exact zero_mem _
@@ -165,7 +165,7 @@ public theorem range_quotientMap :
       ((ker_quotientGradedHom_le_span k V W).trans ?_)
     rw [Ideal.span_le]
     rintro _ ⟨w, rfl⟩
-    exact (mem_pointSubmodule_iff k V p (w : V)).mp (hp w.property)
+    exact (mem_pointSubmodule_iff k V p (w : V)).mp (hp w.2)
 
 /-- **A projective linear subspace is homeomorphic to the projective space of the quotient.** -/
 public theorem topologicalKrullDim_linearSubspace :

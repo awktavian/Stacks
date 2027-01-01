@@ -28,20 +28,6 @@ projection) is an isomorphism, and `M` is pseudo-coherent.
 * [Stacks Project, Tag 0DIM](https://stacks.math.columbia.edu/tag/0DIM)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.hasProduct_spaceTower
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
-attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
-attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedSections
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -165,8 +151,10 @@ end Stacks.CategoryTheory.TowerStep
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
-attribute [local instance] HasDerivedCategory.standard
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
 
 namespace DerivedExistenceSystem
 

@@ -114,12 +114,12 @@ private noncomputable def transferPointwise {α ρ β σ : Type u}
     intro x y z g f
     let qf := p.arrowEquiv (eA.symm y) (eA.symm z) f
     let qg := p.arrowEquiv (eA.symm x) (eA.symm y) g
-    have hab : s qf.val = t qg.val := qf.property.1.trans qg.property.2.symm
+    have hab : s qf.1 = t qg.1 := qf.2.1.trans qg.2.2.symm
     have hqf : qf = p.arrowEquiv (eA.symm y) (eA.symm z) f := rfl
     have hqg : qg = p.arrowEquiv (eA.symm x) (eA.symm y) g := rfl
-    change eR (p.arrowEquiv (eA.symm x) (eA.symm z) (g ≫ f)).val = _
+    change eR (p.arrowEquiv (eA.symm x) (eA.symm z) (g ≫ f)).1 = _
     rw [p.comp_eq]
-    simpa [hqf, hqg, Equiv.subtypeEquiv, Equiv.trans_apply] using (hc qf.val qg.val hab).symm
+    simpa [hqf, hqg, Equiv.subtypeEquiv, Equiv.trans_apply] using (hc qf.1 qg.1 hab).symm
 
 /-- A groupoid in functors whose object and arrow functors are corepresented by `A` and `B` is
 isomorphic to the groupoid in functors of a representable presentation whose objects and arrows are
@@ -164,14 +164,14 @@ public theorem exists_representablePresentation_of_componentIsos
   let Dp := composableArrows YA YB sP tP
   let Dg := composableArrows G.objects G.arrows G.source G.target
   let dIso : Dp ≅ Dg := NatIso.ofComponents (fun T => Equiv.toIso {
-    toFun := fun p => ⟨(iR.inv.app T p.val.1, iR.inv.app T p.val.2), by
-      rw [hinv _ _ hs, hinv _ _ ht, p.property]⟩
-    invFun := fun p => ⟨(iR.hom.app T p.val.1, iR.hom.app T p.val.2), by
+    toFun := fun p => ⟨(iR.inv.app T p.1.1, iR.inv.app T p.1.2), by
+      rw [hinv _ _ hs, hinv _ _ ht, p.2]⟩
+    invFun := fun p => ⟨(iR.hom.app T p.1.1, iR.hom.app T p.1.2), by
       calc
-        sP.app T (iR.hom.app T p.val.1) = iU.hom.app T (G.source.app T p.val.1) := by
-          simpa using hs T p.val.1
-        _ = iU.hom.app T (G.target.app T p.val.2) := congrArg (iU.hom.app T) p.property
-        _ = tP.app T (iR.hom.app T p.val.2) := by simpa using (ht T p.val.2).symm⟩
+        sP.app T (iR.hom.app T p.1.1) = iU.hom.app T (G.source.app T p.1.1) := by
+          simpa using hs T p.1.1
+        _ = iU.hom.app T (G.target.app T p.1.2) := congrArg (iU.hom.app T) p.2
+        _ = tP.app T (iR.hom.app T p.1.2) := by simpa using (ht T p.1.2).symm⟩
     left_inv := by intro p; apply Subtype.ext; apply Prod.ext <;> simp
     right_inv := by intro p; apply Subtype.ext; apply Prod.ext <;> simp
   }) (by
@@ -179,8 +179,8 @@ public theorem exists_representablePresentation_of_componentIsos
     ext p
     apply Subtype.ext
     apply Prod.ext
-    · simpa [Dg, Dp, composableArrows, YB, uliftCoyoneda] using (iR.inv.naturality_apply f p.val.1)
-    · simpa [Dg, Dp, composableArrows, YB, uliftCoyoneda] using (iR.inv.naturality_apply f p.val.2))
+    · simpa [Dg, Dp, composableArrows, YB, uliftCoyoneda] using (iR.inv.naturality_apply f p.1.1)
+    · simpa [Dg, Dp, composableArrows, YB, uliftCoyoneda] using (iR.inv.naturality_apply f p.1.2))
   let cP := dIso.hom ≫ G.comp ≫ iR.hom
   have hcP (T : C) (a b : G.arrows.obj T) (hab : G.source.app T a = G.target.app T b)
       (h : sP.app T (iR.hom.app T a) = tP.app T (iR.hom.app T b)) :
@@ -224,18 +224,18 @@ public theorem exists_representablePresentation_of_componentIsos
       let r := G.identity T x
       let z := iR.hom.app T r
       have hrs : G.source.app T r = x := by
-        have h := (G.evaluationArrowEquiv T x x (𝟙 x)).property.1
+        have h := (G.evaluationArrowEquiv T x x (𝟙 x)).2.1
         simpa [r, GroupoidInFunctors.evaluationArrowEquiv_id] using h
       have hrt : G.target.app T r = x := by
-        have h := (G.evaluationArrowEquiv T x x (𝟙 x)).property.2
+        have h := (G.evaluationArrowEquiv T x x (𝟙 x)).2.2
         simpa [r, GroupoidInFunctors.evaluationArrowEquiv_id] using h
       have hys : H.source.app T z = y := by
-        change sP.app T z = y
+        show sP.app T z = y
         calc
           sP.app T z = iU.hom.app T (G.source.app T r) := hs T r
           _ = y := by rw [hrs]
       have hyt : H.target.app T z = y := by
-        change tP.app T z = y
+        show tP.app T z = y
         calc
           tP.app T z = iU.hom.app T (G.target.app T r) := ht T r
           _ = y := by rw [hrt]
@@ -259,9 +259,9 @@ public theorem exists_representablePresentation_of_componentIsos
       have hαid : α = 𝟙 y := by simpa using congrArg (· ≫ inv α) hα
       calc
         iR.hom.app T (G.identity T x) = z := rfl
-        _ = (H.evaluationArrowEquiv T y y α).val := by simp [α]
-        _ = (H.evaluationArrowEquiv T y y (𝟙 y)).val :=
-          congrArg (fun q => (H.evaluationArrowEquiv T y y q).val) hαid
+        _ = (H.evaluationArrowEquiv T y y α).1 := by simp [α]
+        _ = (H.evaluationArrowEquiv T y y (𝟙 y)).1 :=
+          congrArg (fun q => (H.evaluationArrowEquiv T y y q).1) hαid
         _ = H.identity T y := rfl
     map_comp := by
       intro T a b hab
@@ -307,18 +307,18 @@ public theorem exists_representablePresentation_of_componentIsos
     hom_inv_id := by
       apply GroupoidInFunctors.Hom.ext
       · ext T x
-        change iU.inv.app T (iU.hom.app T x) = x
+        show iU.inv.app T (iU.hom.app T x) = x
         simp
       · ext T x
-        change iR.inv.app T (iR.hom.app T x) = x
+        show iR.inv.app T (iR.hom.app T x) = x
         simp
     inv_hom_id := by
       apply GroupoidInFunctors.Hom.ext
       · ext T x
-        change iU.hom.app T (iU.inv.app T x) = x
+        show iU.hom.app T (iU.inv.app T x) = x
         simp
       · ext T x
-        change iR.hom.app T (iR.inv.app T x) = x
+        show iR.hom.app T (iR.inv.app T x) = x
         simp
   }
   exact ⟨P, rfl, rfl, ⟨e⟩⟩
@@ -356,7 +356,7 @@ private noncomputable def identityPresentation
   let s := uliftCoyoneda.map (𝟙 R).op
   let compMap : composableArrows Y Y
       s s ⟶ Y := {
-    app T := ↾ fun p : {q : Y.obj T × Y.obj T // s.app T q.1 = s.app T q.2} => p.val.2
+    app T := ↾ fun p : {q : Y.obj T × Y.obj T // s.app T q.1 = s.app T q.2} => p.1.2
     naturality := by intro X Z f; rfl
   }
   refine {
@@ -380,11 +380,11 @@ private noncomputable def identityPresentation
     refine {
       toFun := fun f => ⟨x, by simp, by cases f.down.down; simp⟩
       invFun := fun a => by
-        have hx : a.val = x := by simpa using a.property.1
-        have hy : a.val = y := by simpa using a.property.2
+        have hx : a.1 = x := by simpa using a.2.1
+        have hy : a.1 = y := by simpa using a.2.2
         exact ULift.up (PLift.up (hx.symm.trans hy))
       left_inv := by intro f; exact Subsingleton.elim _ _
-      right_inv := by intro a; apply Subtype.ext; exact (by simpa using a.property.1.symm)
+      right_inv := by intro a; apply Subtype.ext; exact (by simpa using a.2.1.symm)
     }
   · intro x y z g f
     simp [compMap, composableArrows]
@@ -438,7 +438,7 @@ private noncomputable def completedRestrictedCoyonedaIso
   haveI : PreservesLimits H.arrows := by
     change PreservesLimits (uliftCoyoneda.{v}.obj (op R))
     infer_instance
-  let e := (GroupoidInFunctors.completionRestrictionIso H).val
+  let e := (GroupoidInFunctors.completionRestrictionIso H).1
   let iRestr := whiskerNatIso artinianToComplete
     ((CategoryTheory.uliftCoyonedaIsoCoyoneda.{v}).app (op R))
   exact (cofiberedCompletion.{u, v, w, v} (Λ := Λ) (k := k)).mapIso iRestr.symm |>.trans
@@ -472,16 +472,16 @@ public theorem isProrepresentable_iff_isRepresentable_completion
     have : PreservesLimits (uliftCoyoneda.{z}.obj (Opposite.op P.arrows)) :=
       by infer_instance
     let : PreservesLimits P.groupoidInFunctors.objects := by
-      change PreservesLimits (uliftCoyoneda.{z}.obj (Opposite.op P.objects))
+      show PreservesLimits (uliftCoyoneda.{z}.obj (Opposite.op P.objects))
       infer_instance
     let : PreservesLimits P.groupoidInFunctors.arrows := by
-      change PreservesLimits (uliftCoyoneda.{z}.obj (Opposite.op P.arrows))
+      show PreservesLimits (uliftCoyoneda.{z}.obj (Opposite.op P.arrows))
       infer_instance
     let : PreservesLimits H.objects :=
       preservesLimits_of_natIso (objectsIso f).symm
     let : PreservesLimits H.arrows :=
       preservesLimits_of_natIso (arrowsIso f).symm
-    let eH := (GroupoidInFunctors.completionRestrictionIso H).val
+    let eH := (GroupoidInFunctors.completionRestrictionIso H).1
     let iU := (cofiberedCompletion (Λ := Λ) (k := k)).mapIso (objectsIso e)
     let iR := (cofiberedCompletion (Λ := Λ) (k := k)).mapIso (arrowsIso e)
     have iU' : (GroupoidInFunctors.completion G).objects ≅ H.objects :=
@@ -492,7 +492,7 @@ public theorem isProrepresentable_iff_isRepresentable_completion
       (iU'.trans (objectsIso f)) (iR'.trans (arrowsIso f))
   · intro h
     exact ⟨GroupoidInFunctors.completion G, h,
-      ⟨(GroupoidInFunctors.completionRestrictIso G).val.symm⟩⟩
+      ⟨(GroupoidInFunctors.completionRestrictIso G).1.symm⟩⟩
 
 /-- A groupoid in functors is prorepresentable if and only if both its object
 and arrow functors are prorepresentable. -/

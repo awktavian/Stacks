@@ -96,12 +96,14 @@ theorem injOn_and_surjOn_span_of_bijective (f : A →+* B) (hAB : ∀ (a : A) (b
   have hΘ : ∀ (b : B) (m : M), Θ (b ⊗ₜ m) = e.symm b • gen m := fun _ _ => rfl
   have hcΘ : ∀ z, c (Θ z) = β z := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => rw [map_zero, map_zero, map_zero]
     | tmul b m => rw [hΘ, hc, hgen₁, RingEquiv.apply_symm_apply, hβ]
     | add z z' hz hz' => rw [map_add, map_add, map_add, hz, hz']
   have hsmul : ∀ (k : K) (z : TensorProduct A B M), ∃ w, k • Θ z = Θ w := by
     intro k z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => exact ⟨0, by rw [map_zero, smul_zero]⟩
     | tmul b m => exact ⟨(e k * b) ⊗ₜ m, by rw [hΘ, hΘ, map_mul, e.symm_apply_apply, mul_smul]⟩
     | add z z' hz hz' =>
       obtain ⟨w, hw⟩ := hz
@@ -124,7 +126,8 @@ theorem injOn_and_surjOn_span_of_bijective (f : A →+* B) (hAB : ∀ (a : A) (b
       exact ⟨w, hw.symm⟩
   have hmem : ∀ z, Θ z ∈ Submodule.span K (Set.range gen) := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => rw [map_zero]; exact Submodule.zero_mem _
     | tmul b m => rw [hΘ]; exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨m, rfl⟩)
     | add z z' hz hz' => rw [map_add]; exact Submodule.add_mem _ hz hz'
   refine ⟨fun s hs hcs => ?_, fun q => ?_⟩
@@ -299,10 +302,10 @@ theorem generate_affineBaseChangeRefinements_mem (T : SmallEtale E Tb.obj Tb.pro
   rintro _ _ ⟨j⟩
   apply Sieve.le_generate
   unfold affineBaseChangeRefinements
-  refine ⟨j.down.1.property, (SmallEtale.affineSubordinateCover E Sb.obj Sb.property W).X i,
+  refine ⟨j.down.1.2, (SmallEtale.affineSubordinateCover E Sb.obj Sb.property W).X i,
     (SmallEtale.affineSubordinateCover E Sb.obj Sb.property W).f i,
     (SmallEtale.affineSubordinateCover E Tb.obj Tb.property T₁).f j ≫ l₁ ≫
-      (smallEtaleBaseChange E f).map e₁, i.down.1.property, ?_⟩
+      (smallEtaleBaseChange E f).map e₁, i.down.1.2, ?_⟩
   rw [Category.assoc, Category.assoc, ← Functor.map_comp, ← hfac]
   rfl
 
@@ -327,8 +330,8 @@ lifting the projection `a^*W ⟶ W` as in `AlgebraicGeometry.Stack.exists_restri
 the comparison map `c_φ` carries the restriction along `g` of the unit's image of a section `m` of
 `F` over the lift of `W` to `F` restricted along the composite arrow of `𝒳`. -/
 theorem restrictModulePullbackComparisonUnivLE_app_unit
-    {W' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
-    {W : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)}
+    {W' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
+    {W : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)}
     (g : W' ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj W)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj W) ⟶
@@ -365,8 +368,8 @@ map `a_{small}^♯` followed by restriction along `g : W' ⟶ a^*W` is the restr
 sheaf of `𝒳` along the composite arrow of `𝒳`, for an arrow `φ'` lifting the projection
 `a^*W ⟶ W` as in `AlgebraicGeometry.Stack.exists_restrictionComparisonLift`. -/
 theorem localStructurePresheafIso_hom_app_map_smallEtaleStructureComparison
-    {W' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
-    {W : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)}
+    {W' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
+    {W : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)}
     (g : W' ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj W)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj W) ⟶
@@ -376,11 +379,11 @@ theorem localStructurePresheafIso_hom_app_map_smallEtaleStructureComparison
           (etaleTopology_le_topology B)).obj).app (op W) =
       (ringStructureSheafCore B S hS p hp (etaleTopology B)
           (etaleTopology_le_topology B)).obj.map φ'.op)
-    (s : (SmallEtale.structureSheaf E (p.obj y).left.obj (contains_base B E h S hS p y)).obj.obj
+    (s : (SmallEtale.structureSheaf E (p.obj y).left.1 (contains_base B E h S hS p y)).obj.obj
       (op W)) :
     (localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B)).hom.app (op W')
-      ((SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj.map g.op
+      ((SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj.map g.op
         ((smallEtaleStructureComparison B E h S hS p hp φ (etaleTopology B)
           (etaleTopology_le_topology B)).app (op W) s)) =
       (ringStructureSheafCore B S hS p hp (etaleTopology B)
@@ -413,13 +416,13 @@ private theorem flat_of_arrow_iso {X Y X' Y' : Scheme.{u}} (a : X ⟶ Y) (b : X'
 /-- A lift `φ'` of the projection `a^*W ⟶ W` along a flat `φ` is flat: up to the isomorphisms
 `εx` and `εy`, it is the base change of `p.map φ` along `W ⟶ p.obj y`. -/
 private theorem flat_map_left_of_isPullback_square (hflat : Flat (B.inclusion.map (p.map φ).left))
-    (W : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
+    (W : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
     {x' : Over x} {y' : Over y} (φ' : x'.left ⟶ y'.left)
     (εx : (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).obj x' ≅
-      (smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).obj
+      (smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj W))
     (εy : (Over.post (X := y) (p ⋙ Over.forget (B.obj hS))).obj y' ≅
-      (smallEtaleInclusion B E h (p.obj y).left.obj (contains_base B E h S hS p y)).obj W)
+      (smallEtaleInclusion B E h (p.obj y).left.1 (contains_base B E h S hS p y)).obj W)
     (hbase : B.inclusion.map (p.map φ').left ≫ B.inclusion.map εy.hom.left =
       B.inclusion.map εx.hom.left ≫
         E.inclusion.map (Limits.pullback.fst W.obj.hom (smallEtaleBaseMorphism B E h S hS p φ))) :
@@ -433,7 +436,7 @@ private theorem flat_map_left_of_isPullback_square (hflat : Flat (B.inclusion.ma
 /-- Precomposing an arrow of `𝒳` lying over a flat morphism with the image under `etaleIndex` of a
 morphism of the small étale site again gives an arrow lying over a flat morphism. -/
 private theorem flat_map_etaleIndex_map_comp
-    {V' V : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)} (g : V' ⟶ V)
+    {V' V : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)} (g : V' ⟶ V)
     {z : 𝒳} (ψ : (etaleIndex B E h S hS p hp x).obj V ⟶ z)
     (hψ : Flat (B.inclusion.map (p.map ψ).left)) :
     Flat (B.inclusion.map (p.map ((etaleIndex B E h S hS p hp x).map g ≫ ψ)).left) := by
@@ -455,8 +458,8 @@ theorem isGoodPullbackIndex_restrictModulePullbackComparisonUnivLE
         (R := (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
         F φ.op))
     (hflat : Flat (B.inclusion.map (p.map φ).left))
-    {W' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
-    {W : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)}
+    {W' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
+    {W : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)}
     (hW' : IsAffine ((SmallEtale.toScheme E _ _).obj W'))
     (hW : IsAffine ((SmallEtale.toScheme E _ _).obj W))
     (g : W' ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj W) :
@@ -485,7 +488,7 @@ theorem isGoodPullbackIndex_restrictModulePullbackComparisonUnivLE
   let η := (PresheafOfModules.pullbackPushforwardAdjunction.{u} sEsc).unit.app Fy
   let c := restrictModulePullbackComparisonUnivLE B E h S hS p hp φ (etaleTopology B)
     (etaleTopology_le_topology B) F
-  let e : (SmallEtale.structureSheaf E (p.obj x).left.obj
+  let e : (SmallEtale.structureSheaf E (p.obj x).left.1
       (contains_base B E h S hS p x)).obj.obj (op W') ≃+*
       R.obj (op ((etaleIndex B E h S hS p hp x).obj W')) :=
     ((localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
@@ -501,13 +504,13 @@ theorem isGoodPullbackIndex_restrictModulePullbackComparisonUnivLE
     (fun m => restrictModulePullbackComparisonUnivLE_app_unit B E h S hS p hp φ F g φ'
       (restrictionPushforwardComparison_app B E h S hS p hp φ F.presheaf W φ' hfac hbase) m)
     (fun a m => by
-      let eY : (SmallEtale.structureSheaf E (p.obj y).left.obj
+      let eY : (SmallEtale.structureSheaf E (p.obj y).left.1
           (contains_base B E h S hS p y)).obj.obj (op W) ≃+*
           R.obj (op ((etaleIndex B E h S hS p hp y).obj W)) :=
         ((localStructurePresheafIso B E h S hS p hp y (etaleTopology B)
           (etaleTopology_le_topology B)).app (op W)).ringCatIsoToRingEquiv
       obtain ⟨r, rfl⟩ := eY.surjective a
-      have h3 : (SmallEtale.structureSheaf E (p.obj x).left.obj
+      have h3 : (SmallEtale.structureSheaf E (p.obj x).left.1
           (contains_base B E h S hS p x)).obj.map g.op (sEsc.app (op W) r) =
           e.symm ((R.map ψ.op).hom (eY r)) :=
         (e.symm_apply_apply _).symm.trans (congrArg e.symm
@@ -522,10 +525,14 @@ theorem isGoodPullbackIndex_restrictModulePullbackComparisonUnivLE
 module `F` such that `F(y) ⊗_{𝒪(y)} 𝒪(x) ⟶ F(x)` is an isomorphism for every arrow `x ⟶ y` of `𝒳`
 lying over a flat morphism of affine schemes has the flat base change property of Stacks 0762:
 along every arrow over a flat morphism the comparison map `c_φ` is a local isomorphism of the
-small étale site. -/
+small étale site.
+
+The hypothesis `hF` of local quasi-coherence is not used by the proof; it is kept so that the
+statement is the one the consumers of the criterion are written against. -/
 theorem hasSheafFlatBaseChangeProperty_of_isIso_restrictionBaseChange
     (F : PresheafOfModules.{u} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj)
+    (hF : IsLocallyQuasicoherent B E h S hS p hp F)
     (hcart : ∀ {x y : 𝒳} (φ : x ⟶ y),
       IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj x)) →
       IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj y)) →

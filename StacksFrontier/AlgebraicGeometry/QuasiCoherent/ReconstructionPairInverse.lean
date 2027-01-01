@@ -136,11 +136,8 @@ variable {C : Type u₀} [Category.{v₀} C] {J : GrothendieckTopology C}
 `B ⊗_O A ≅ O`, then tensoring by `A` followed by tensoring by `B` is the identity functor.  The
 two outer steps are `Stacks.SheafOfModules.tensorLeftFunctorObjIso`, which splits the tensor
 functor of a tensor product, and `Stacks.SheafOfModules.tensorLeftSheafifyFunctorUnitIso`, which
-contracts the tensor functor of the structure sheaf; in between,
-`Stacks.SheafOfModules.tensorLeftFunctorIsoTensorLeftSheafifyFunctor` passes from the tensor
-functor of `B ⊗_O A`, which sheafifies through the sealed
-`Stacks.SheafOfModules.Tensor.sheafification`, to the sheafified tensor functor of its underlying
-presheaf, which is then transported along the trivialisation. -/
+contracts the tensor functor of the structure sheaf; the middle step transports along the
+trivialisation. -/
 def tensorLeftFunctorCompIsoId
     (A B : SheafOfModules.{w₀} (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO))
     (e : ((Stacks.SheafOfModules.Tensor.sheafTensor.{u₀, v₀, w₀, w₀, w₀}
@@ -158,7 +155,6 @@ def tensorLeftFunctorCompIsoId
       ((SheafOfModules.forget
         (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)).mapIso e)).isIso_hom
   (tensorLeftFunctorObjIso O hO B A).symm ≪≫
-    tensorLeftFunctorIsoTensorLeftSheafifyFunctor O hO _ ≪≫
     tensorLeftSheafifyFunctorMapIso O hO
       ((SheafOfModules.forget
         (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)).map e.hom) h ≪≫
@@ -202,8 +198,9 @@ universe u
 `StacksFrontier/AlgebraicGeometry/QuasiCoherent/AffineReconstruction.lean`; see the implementation
 notes above. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
-  AlgebraicGeometry.Scheme.Modules.instCategory
+  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
+  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
+  CategoryTheory.sheafCompose TopCat.Sheaf
 
 /-! ### Inverse image of modules along an isomorphism of schemes -/
 
@@ -226,8 +223,8 @@ the structure sheaf of a scheme and with the inverse image spelled as
 `AlgebraicGeometry.pullbackTensorFunctor` uses. -/
 theorem isInvertible_modulePullbackObj {X Y : Scheme.{u}} (g : X ⟶ Y)
     (L : SheafOfModules.{u} Y.ringCatSheaf)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
-    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
+    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       ((Scheme.Modules.pullback g).obj L) :=
   @Stacks.RingedSpace.modulePullback_isInvertible _ _ g.toLRSHom.toShHom L hL
 
@@ -242,7 +239,7 @@ def twistedPullback {X Y : Scheme.{u}} (f : Y ⟶ X) (L : SheafOfModules.{u} Y.r
   Scheme.Modules.pullback f ⋙
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨Y.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ Y.presheaf
-        (forget₂ CommRingCat RingCat) Y.ringCatSheaf.property⟩).obj L
+        (forget₂ CommRingCat RingCat) Y.ringCatSheaf.2⟩).obj L
 
 /-- `AlgebraicGeometry.pullbackTensorFunctor` is the inclusion of the quasi-coherent modules
 followed by `AlgebraicGeometry.twistedPullback`.  Both sides are the same term. -/
@@ -260,33 +257,32 @@ def tensorLeftFunctorCompModulePullback {X Y : Scheme.{u}} (g : X ⟶ Y)
     (L : SheafOfModules.{u} Y.ringCatSheaf) :
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨Y.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ Y.presheaf
-          (forget₂ CommRingCat RingCat) Y.ringCatSheaf.property⟩).obj L ⋙
+          (forget₂ CommRingCat RingCat) Y.ringCatSheaf.2⟩).obj L ⋙
       Scheme.Modules.pullback g ≅
       Scheme.Modules.pullback g ⋙
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-            (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj
+            (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj
           ((Scheme.Modules.pullback g).obj L) :=
-  tensorLeftFunctorCompPullback g.toLRSHom.toShHom X.ringCatSheaf.property Y.ringCatSheaf.property L
+  tensorLeftFunctorCompPullback g.toLRSHom.toShHom X.ringCatSheaf.2 Y.ringCatSheaf.2 L
 
 /-- **`AlgebraicGeometry.twistedPullback` along an isomorphism, with an invertible twist, is an
 equivalence.** -/
 theorem twistedPullback_isEquivalence {X Y : Scheme.{u}} (f : Y ≅ X)
     (L : SheafOfModules.{u} Y.ringCatSheaf)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
     (twistedPullback f.hom L).IsEquivalence :=
   have : (Scheme.Modules.pullback f.hom).IsEquivalence :=
     (modulePullbackEquivalenceOfSchemeIso f).isEquivalence_functor
   have : ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨Y.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ Y.presheaf
-        (forget₂ CommRingCat RingCat) Y.ringCatSheaf.property⟩).obj L).IsEquivalence :=
+        (forget₂ CommRingCat RingCat) Y.ringCatSheaf.2⟩).obj L).IsEquivalence :=
     (Stacks.SheafOfModules.isInvertible_iff_tensorLeftFunctor_isEquivalence Y.presheaf
-      Y.ringCatSheaf.property L).mp hL
+      Y.ringCatSheaf.2 L).mp hL
   ((Scheme.Modules.pullback f.hom).asEquivalence.trans
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨Y.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ Y.presheaf
-        (forget₂ CommRingCat RingCat) Y.ringCatSheaf.property⟩).obj
-            L).asEquivalence).isEquivalence_functor
+        (forget₂ CommRingCat RingCat) Y.ringCatSheaf.2⟩).obj L).asEquivalence).isEquivalence_functor
 
 /-! ### The cancellation isomorphism -/
 
@@ -304,23 +300,23 @@ def twistedPullbackCompIsoId {X Y : Scheme.{u}} (f : Y ≅ X)
     (L : SheafOfModules.{u} Y.ringCatSheaf) (L' : SheafOfModules.{u} X.ringCatSheaf)
     (hT : (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
             ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-              (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj
+              (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj
           ((Scheme.Modules.pullback f.inv).obj L) ⋙
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-            (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj L' ≅ 𝟭 X.Modules) :
+            (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj L' ≅ 𝟭 X.Modules) :
     twistedPullback f.hom L ⋙ twistedPullback f.inv L' ≅ 𝟭 X.Modules :=
   let P := Scheme.Modules.pullback f.hom
   let Q := Scheme.Modules.pullback f.inv
   let TY := (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
     ⟨Y.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ Y.presheaf
-      (forget₂ CommRingCat RingCat) Y.ringCatSheaf.property⟩).obj L
+      (forget₂ CommRingCat RingCat) Y.ringCatSheaf.2⟩).obj L
   let TX := (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
     ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-      (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj L'
+      (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj L'
   let TXp := (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
     ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-      (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj (Q.obj L)
+      (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj (Q.obj L)
   have hPQ : P ⋙ Q ≅ 𝟭 X.Modules :=
     Scheme.Modules.pullbackComp f.inv f.hom ≪≫
       Scheme.Modules.pullbackCongr f.inv_hom_id ≪≫ Scheme.Modules.pullbackId X
@@ -346,44 +342,44 @@ isomorphism of schemes; see
 `AlgebraicGeometry.exists_isInvertible_pullbackTensorFunctor_inverse` for that reading. -/
 theorem exists_isInvertible_twistedPullback_inverse {X Y : Scheme.{u}} (f : Y ≅ X)
     (L : SheafOfModules.{u} Y.ringCatSheaf)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
     ∃ L' : SheafOfModules.{u} X.ringCatSheaf,
-      Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L' ∧
+      Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L' ∧
         Nonempty (twistedPullback f.hom L ⋙ twistedPullback f.inv L' ≅ 𝟭 X.Modules) ∧
           Nonempty (twistedPullback f.inv L' ⋙ twistedPullback f.hom L ≅ 𝟭 Y.Modules) := by
-  have hLp : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+  have hLp : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       ((Scheme.Modules.pullback f.inv).obj L) :=
     isInvertible_modulePullbackObj f.inv L hL
   obtain ⟨L', ⟨e⟩⟩ := (Stacks.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit
-    (O := X.presheaf) (hO := X.ringCatSheaf.property)
+    (O := X.presheaf) (hO := X.ringCatSheaf.2)
     ((Scheme.Modules.pullback f.inv).obj L)).mp hLp
   -- `e : ((f^{-1})^*L) ⊗ L' ≅ 𝒪_X`, which is the order the trivialisation comes in.
-  have hL' : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L' :=
+  have hL' : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L' :=
     Stacks.SheafOfModules.isInvertible_of_tensorLeftFunctor_obj_iso_unit X.presheaf
-      X.ringCatSheaf.property L' ((Scheme.Modules.pullback f.inv).obj L) hLp e
+      X.ringCatSheaf.2 L' ((Scheme.Modules.pullback f.inv).obj L) hLp e
   have hTX : ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-        (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj L').IsEquivalence :=
+        (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj L').IsEquivalence :=
     (Stacks.SheafOfModules.isInvertible_iff_tensorLeftFunctor_isEquivalence X.presheaf
-      X.ringCatSheaf.property L').mp hL'
+      X.ringCatSheaf.2 L').mp hL'
   have h1 : (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-          (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj L' ⋙
+          (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj L' ⋙
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-            (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj
+            (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj
         ((Scheme.Modules.pullback f.inv).obj L) ≅
         𝟭 X.Modules :=
-    Stacks.SheafOfModules.tensorLeftFunctorCompIsoId X.presheaf X.ringCatSheaf.property L'
+    Stacks.SheafOfModules.tensorLeftFunctorCompIsoId X.presheaf X.ringCatSheaf.2 L'
       ((Scheme.Modules.pullback f.inv).obj L) e
   -- Turned around, it contracts the composite in the order the functors compose.
   have hT : (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-            (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj
+            (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj
         ((Scheme.Modules.pullback f.inv).obj L) ⋙
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-          (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj L' ≅ 𝟭 X.Modules :=
+          (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj L' ≅ 𝟭 X.Modules :=
     Functor.compIsoIdSwap h1
   have hfwd : twistedPullback f.hom L ⋙ twistedPullback f.inv L' ≅ 𝟭 X.Modules :=
     twistedPullbackCompIsoId f L L' hT
@@ -408,9 +404,9 @@ inverse of a chart's reconstruction functor as a reconstruction functor for the 
 map, which is what the two isomorphisms below say. -/
 theorem exists_isInvertible_pullbackTensorFunctor_inverse {X Y : Scheme.{u}} (f : Y ≅ X)
     (L : SheafOfModules.{u} Y.ringCatSheaf)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
     ∃ L' : SheafOfModules.{u} X.ringCatSheaf,
-      Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L' ∧
+      Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L' ∧
         Nonempty (pullbackTensorFunctor f.hom L ⋙ twistedPullback f.inv L' ≅
           ObjectProperty.ι (SheafOfModules.isQuasicoherent X.ringCatSheaf)) ∧
           Nonempty (pullbackTensorFunctor f.inv L' ⋙ twistedPullback f.hom L ≅

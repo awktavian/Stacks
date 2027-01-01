@@ -33,19 +33,19 @@ variable {ℓ : ℕ} [Fact ℓ.Prime]
 
 section Twist
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj]
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+  [IsNoetherian X.1]
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar] (i : ℤ)
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
@@ -53,17 +53,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : Geome
   [IsScalarTower ℚ_[ℓ] E E'] {d d' : ℕ} (b : Module.Basis (Fin d) ℚ_[ℓ] E)
   (b' : Module.Basis (Fin d') ℚ_[ℓ] E')
 
-omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **Roots of the Frobenius characteristic polynomial of a twisted representation which becomes
 a block sum over `E'`.**  If `M ((σ ⊗ E') ⊗ eqv) M⁻¹ = ⨁ σₜ` and `χ' = χ ⊗ E'`, every root along
 `ι'` of the `E`-linear Frobenius characteristic polynomial on `Hⁱ_c(ℱ_{Res_b (σ ⊗ χ)})` is a root
 along `ι''` (extending `ι'`) of that of some `σₜ ⊗ χ'`, which has continuous `Res_{b'}` and
 finite-dimensional cohomology. -/
-theorem isRoot_charpoly_twist_of_blockConj {m : ℕ} (σ : EtaleFundamentalGroup X.obj x →* GL
-    (Fin m) E)
-    (χ : EtaleFundamentalGroup X.obj x →* Eˣ) {r : ℕ} {ms : Fin r → ℕ}
-    (σs : ∀ t, EtaleFundamentalGroup X.obj x →* GL (Fin (ms t)) E')
-    (χ' : EtaleFundamentalGroup X.obj x →* E'ˣ) (hχ : ∀ g, (χ' g : E') = algebraMap E E' (χ g))
+theorem isRoot_charpoly_twist_of_blockConj {m : ℕ} (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) E)
+    (χ : EtaleFundamentalGroup X.1 x →* Eˣ) {r : ℕ} {ms : Fin r → ℕ}
+    (σs : ∀ t, EtaleFundamentalGroup X.1 x →* GL (Fin (ms t)) E')
+    (χ' : EtaleFundamentalGroup X.1 x →* E'ˣ) (hχ : ∀ g, (χ' g : E') = algebraMap E E' (χ g))
     (eqv : Fin m ≃ Σ t, Fin (ms t)) (M : GL (Σ t, Fin (ms t)) E')
     (hM : ∀ g, (M : Matrix (Σ t, Fin (ms t)) (Σ t, Fin (ms t)) E') *
         Matrix.reindex eqv eqv ((σ g).val.map (algebraMap E E')) *
@@ -89,7 +87,7 @@ theorem isRoot_charpoly_twist_of_blockConj {m : ℕ} (σ : EtaleFundamentalGroup
       Matrix.blockDiagonal' fun t => (characterTwist (σs t) χ' g).val := fun g => by
     have h1 : (((Matrix.GeneralLinearGroup.map (algebraMap E E')).comp (characterTwist σ χ))
         g).val = (χ' g : E') • (σ g).val.map (algebraMap E E') := by
-      change ((characterTwist σ χ g).val).map (algebraMap E E') = _
+      show ((characterTwist σ χ g).val).map (algebraMap E E') = _
       rw [characterTwist_val, hχ]
       ext a a'
       simp
@@ -129,7 +127,7 @@ public theorem laumonFibrePureConstituentInput : LaumonFibrePureConstituentInput
     apply hD
     rw [map_prod, map_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ t) h
-  let φ : EtaleFundamentalGroup _ x' →* EtaleFundamentalGroup U.obj x :=
+  let φ : EtaleFundamentalGroup _ x' →* EtaleFundamentalGroup U.1 x :=
     hx' ▸ (etaleFundamentalGroupMap (Spec.map (CommRingCat.ofHom
       (Polynomial.mapRingHom (algebraMap k k'))) ≫ inv e) x').toMonoidHom
   exact isRoot_charpoly_twist_of_blockConj B

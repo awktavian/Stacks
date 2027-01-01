@@ -209,12 +209,12 @@ theorem relativelyRepresentable_baseChangeProjection' (D : ModuleMapSituation.{u
 
 variable (D : ModuleMapSituation.{u, u} B S hS) {Y₀ : BigFppfOver B S hS}
     (hDY : D.Y = schemeSpace Y₀) (T : D.SchemesOver) (k : T.left ⟶ Y₀)
-    (hk : T.hom.hom ≫ (eqToHom hDY).hom = yoneda.map k) (V : SmallEtale B S hS D.X.obj)
+    (hk : T.hom.hom ≫ (eqToHom hDY).hom = yoneda.map k) (V : SmallEtale B S hS D.X.1)
 
 /-- The chart diagram over the projection `X ×_{Y₀} T ⟶ X` formed by a chart `V` of `X` and its
 base change, an étale chart of `X ×_{Y₀} T`. -/
 def testChartDiagram :
-    ChartDiagram B S hS (D.baseChangeSpace T).obj D.X.obj (D.baseChangeProjection T).hom :=
+    ChartDiagram B S hS (D.baseChangeSpace T).1 D.X.1 (D.baseChangeProjection T).hom :=
   baseChangeChartDiagram B S hS (D.baseChangeProjection T)
     (D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk) V
 
@@ -224,17 +224,17 @@ theorem testChartDiagram_V : (testChartDiagram B S hS D hDY T k hk V).V = V := r
 /-- The projection from the base change of the chart `V` to the test object, in the big fppf
 category over `S`. -/
 def testChartProjection :
-    (D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).pullback V.obj.hom ⟶
+    (D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).pullback V.1.hom ⟶
       T.left :=
   yoneda.preimage
-    ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).fst V.obj.hom ≫
+    ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).fst V.1.hom ≫
       (D.baseChangeInclusion T).hom)
 
 /-- The Yoneda image of the projection to the test object is the composite of the two
 projections it was chosen to be the preimage of. -/
 theorem yoneda_map_testChartProjection :
     yoneda.map (testChartProjection B S hS D hDY T k hk V) =
-      (D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).fst V.obj.hom ≫
+      (D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).fst V.1.hom ≫
         (D.baseChangeInclusion T).hom :=
   Functor.map_preimage _ _
 
@@ -243,19 +243,19 @@ chart of `X` and the test object over the target of the situation. -/
 theorem isPullback_yoneda_testChartDiagram :
     IsPullback
         (yoneda.map
-          ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.obj.hom))
-        ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).fst V.obj.hom ≫
+          ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.1.hom))
+        ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).fst V.1.hom ≫
           (D.baseChangeInclusion T).hom)
-        (V.obj.hom ≫ D.f.hom) T.hom.hom :=
+        (V.1.hom ≫ D.f.hom) T.hom.hom :=
   (((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).isPullback
-    V.obj.hom).paste_horiz (D.isPullback_hom_baseChangeSpace B S hS T).flip).flip
+    V.1.hom).paste_horiz (D.isPullback_hom_baseChangeSpace B S hS T).flip).flip
 
 /-- **The square in the big fppf category over `S`: the base-changed chart is the fibre product
 of the chart of `X` and the test object over `Y₀`.** -/
-theorem isPullback_site_testChartDiagram (α : V.obj.left ⟶ Y₀)
-    (hα : (V.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α) :
+theorem isPullback_site_testChartDiagram (α : V.1.left ⟶ Y₀)
+    (hα : (V.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α) :
     IsPullback
-      ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.obj.hom)
+      ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.1.hom)
       (testChartProjection B S hS D hDY T k hk V) α k := by
   revert hα α hk k
   revert V
@@ -271,11 +271,11 @@ theorem isPullback_site_testChartDiagram (α : V.obj.left ⟶ Y₀)
 
 /-- **The base-changed chart is the fibre product of the chart of `X` and the test scheme over
 the scheme of `Y₀`, as schemes.** -/
-theorem isPullback_chartScheme_testChartDiagram (α : V.obj.left ⟶ Y₀)
-    (hα : (V.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α) :
+theorem isPullback_chartScheme_testChartDiagram (α : V.1.left ⟶ Y₀)
+    (hα : (V.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α) :
     IsPullback
       ((BigFppfOver.toScheme B S hS).map
-        ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.obj.hom))
+        ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.1.hom))
       ((BigFppfOver.toScheme B S hS).map (testChartProjection B S hS D hDY T k hk V))
       ((BigFppfOver.toScheme B S hS).map α) ((BigFppfOver.toScheme B S hS).map k) :=
   (isPullback_site_testChartDiagram B S hS D hDY T k hk V α hα).map
@@ -283,14 +283,13 @@ theorem isPullback_chartScheme_testChartDiagram (α : V.obj.left ⟶ Y₀)
 
 /-- **The base change of an affine chart by an affine test object over an affine object of the
 site is affine.** -/
-theorem isAffine_pullback_baseChangeProjection' (α : V.obj.left ⟶ Y₀)
-    (hα : (V.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+theorem isAffine_pullback_baseChangeProjection' (α : V.1.left ⟶ Y₀)
+    (hα : (V.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left))
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)) :
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).pullback
-          V.obj.hom)) := by
+      ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).pullback V.1.hom)) := by
   have := hT
   have := hY₀
   have := hV
@@ -299,12 +298,12 @@ theorem isAffine_pullback_baseChangeProjection' (α : V.obj.left ⟶ Y₀)
     (isPullback_chartScheme_testChartDiagram B S hS D hDY T k hk V α hα).flip hg
   exact AlgebraicGeometry.isAffine_of_isAffineHom
     ((BigFppfOver.toScheme B S hS).map
-      ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.obj.hom))
+      ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.1.hom))
 
 /-- **The chart of `X ×_{Y₀} T` of the chart diagram of an affine chart and an affine test
 object is affine.** -/
-theorem isAffine_chartScheme_testChartDiagram (α : V.obj.left ⟶ Y₀)
-    (hα : (V.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+theorem isAffine_chartScheme_testChartDiagram (α : V.1.left ⟶ Y₀)
+    (hα : (V.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left))
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
     (hV : IsAffine (chartScheme V)) :
@@ -314,68 +313,68 @@ theorem isAffine_chartScheme_testChartDiagram (α : V.obj.left ⟶ Y₀)
 /-- Pullback of functions to the base-changed chart along the projection to the chart of `X`,
 followed by the chart's own morphism to `Y₀`, is pullback along the composite — which is what
 the base-changed chart's `Γ(Y₀, ⊤)`-algebra structure is taken to be. -/
-theorem appTop_testChartDiagram_chartToSite (α : V.obj.left ⟶ Y₀)
+theorem appTop_testChartDiagram_chartToSite (α : V.1.left ⟶ Y₀)
     (r : (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)) :
     ((BigFppfOver.toScheme B S hS).map
           ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd
-            V.obj.hom)).appTop.hom
+            V.1.hom)).appTop.hom
         (((BigFppfOver.toScheme B S hS).map α).appTop.hom r) =
       ((BigFppfOver.toScheme B S hS).map
-        ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.obj.hom ≫
+        ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.1.hom ≫
           α)).appTop.hom r := by
   rw [Functor.map_comp, Scheme.Hom.comp_appTop]
   rfl
 
 /-- **The ring of functions of the base change of an affine chart by an affine test object over
 an affine object of the site is the tensor product over the functions of that object.** -/
-def chartRingTestAlgEquiv (α : V.obj.left ⟶ Y₀)
-    (hα : (V.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+def chartRingTestAlgEquiv (α : V.1.left ⟶ Y₀)
+    (hα : (V.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left))
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)) :
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)) :
     letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-        (chartRing B S hS D.X.obj D.X.property V) := chartSiteAlgebra B S hS D.X V α
+        (chartRing B S hS D.X.1 D.X.2 V) := chartSiteAlgebra B S hS D.X V α
     letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
         (Γ((BigFppfOver.toScheme B S hS).obj T.left, ⊤) : Type u) := siteMorphismAlgebra B S hS k
-    letI : Algebra (chartRing B S hS D.X.obj D.X.property V)
-        (chartRing B S hS (D.baseChangeSpace T).obj (D.baseChangeSpace T).property
+    letI : Algebra (chartRing B S hS D.X.1 D.X.2 V)
+        (chartRing B S hS (D.baseChangeSpace T).1 (D.baseChangeSpace T).2
           (testChartDiagram B S hS D hDY T k hk V).U) :=
       chartDiagramAlgebra B S hS (D.baseChangeProjection T)
         (testChartDiagram B S hS D hDY T k hk V)
-    chartRing B S hS (D.baseChangeSpace T).obj (D.baseChangeSpace T).property
-        (testChartDiagram B S hS D hDY T k hk V).U ≃ₐ[chartRing B S hS D.X.obj D.X.property V]
+    chartRing B S hS (D.baseChangeSpace T).1 (D.baseChangeSpace T).2
+        (testChartDiagram B S hS D hDY T k hk V).U ≃ₐ[chartRing B S hS D.X.1 D.X.2 V]
       TensorProduct (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-        (chartRing B S hS D.X.obj D.X.property V)
+        (chartRing B S hS D.X.1 D.X.2 V)
         (Γ((BigFppfOver.toScheme B S hS).obj T.left, ⊤) : Type u) := by
   haveI := hT
   haveI := hY₀
   haveI := hV
   haveI := isAffine_pullback_baseChangeProjection' B S hS D hDY T k hk V α hα hT hY₀ hV
   letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) : Type u) :=
+      (Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤) : Type u) :=
     chartSiteAlgebra B S hS D.X V α
   letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
       (Γ((BigFppfOver.toScheme B S hS).obj T.left, ⊤) : Type u) := siteMorphismAlgebra B S hS k
   letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
       (Γ((BigFppfOver.toScheme B S hS).obj
         ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).pullback
-          V.obj.hom), ⊤) : Type u) :=
+          V.1.hom), ⊤) : Type u) :=
     siteMorphismAlgebra B S hS
-      ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.obj.hom ≫ α)
-  letI : Algebra (chartRing B S hS D.X.obj D.X.property V)
-      (chartRing B S hS (D.baseChangeSpace T).obj (D.baseChangeSpace T).property
+      ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd V.1.hom ≫ α)
+  letI : Algebra (chartRing B S hS D.X.1 D.X.2 V)
+      (chartRing B S hS (D.baseChangeSpace T).1 (D.baseChangeSpace T).2
         (testChartDiagram B S hS D hDY T k hk V).U) :=
     chartDiagramAlgebra B S hS (D.baseChangeProjection T)
       (testChartDiagram B S hS D hDY T k hk V)
-  letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) : Type u)
+  letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤) : Type u)
       (Γ((BigFppfOver.toScheme B S hS).obj
         ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).pullback
-          V.obj.hom), ⊤) : Type u) :=
+          V.1.hom), ⊤) : Type u) :=
     chartDiagramAlgebra B S hS (D.baseChangeProjection T)
       (testChartDiagram B S hS D hDY T k hk V)
   have hsq := isPullback_chartScheme_testChartDiagram B S hS D hDY T k hk V α hα
   have hf : algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) : Type u) =
+      (Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤) : Type u) =
       ((BigFppfOver.toScheme B S hS).map α).appTop.hom := rfl
   have hg : algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
       (Γ((BigFppfOver.toScheme B S hS).obj T.left, ⊤) : Type u) =
@@ -383,13 +382,13 @@ def chartRingTestAlgEquiv (α : V.obj.left ⟶ Y₀)
   have hu : ∀ a : (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u),
       ((BigFppfOver.toScheme B S hS).map
             ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).snd
-              V.obj.hom)).appTop.hom
+              V.1.hom)).appTop.hom
           (algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-            (Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) : Type u) a) =
+            (Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤) : Type u) a) =
         algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
           (Γ((BigFppfOver.toScheme B S hS).obj
             ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).pullback
-              V.obj.hom), ⊤) : Type u) a :=
+              V.1.hom), ⊤) : Type u) a :=
     appTop_testChartDiagram_chartToSite B S hS D hDY T k hk V α
   have hv : ∀ a : (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u),
       ((BigFppfOver.toScheme B S hS).map
@@ -399,7 +398,7 @@ def chartRingTestAlgEquiv (α : V.obj.left ⟶ Y₀)
         algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
           (Γ((BigFppfOver.toScheme B S hS).obj
             ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).pullback
-              V.obj.hom), ⊤) : Type u) a := by
+              V.1.hom), ⊤) : Type u) a := by
     intro a
     have h := congrArg
       (fun m : chartScheme (testChartDiagram B S hS D hDY T k hk V).U ⟶
@@ -407,16 +406,16 @@ def chartRingTestAlgEquiv (α : V.obj.left ⟶ Y₀)
     simp only [Scheme.Hom.comp_appTop] at h
     rw [hg]
     exact h.symm.trans (hu a)
-  have key : ∀ b : (Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) : Type u),
+  have key : ∀ b : (Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤) : Type u),
       AlgebraicGeometry.algEquivTensorAppTopOfIsPullback hsq hf hg hu hv
-          (algebraMap (Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) : Type u)
+          (algebraMap (Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤) : Type u)
             (TensorProduct (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-              (Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) : Type u)
+              (Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤) : Type u)
               (Γ((BigFppfOver.toScheme B S hS).obj T.left, ⊤) : Type u)) b) =
-        algebraMap (Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) : Type u)
+        algebraMap (Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤) : Type u)
           (Γ((BigFppfOver.toScheme B S hS).obj
             ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).pullback
-              V.obj.hom), ⊤) : Type u) b := by
+              V.1.hom), ⊤) : Type u) b := by
     intro b
     rw [Algebra.TensorProduct.algebraMap_apply]
     simp only [Algebra.algebraMap_self_apply]
@@ -437,24 +436,24 @@ theorem val_app_testChartDiagram_eq_zero
   Modules.app_eq_zero_of_eq_zero B S hS hzero _
 
 /-- **The chart-wise reading of the vanishing at the test object, as an iff.** -/
-theorem val_app_testChartDiagram_eq_zero_iff_lTensor (α : V.obj.left ⟶ Y₀)
-    (hα : (V.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+theorem val_app_testChartDiagram_eq_zero_iff_lTensor (α : V.1.left ⟶ Y₀)
+    (hα : (V.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left))
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
     (hV : IsAffine (chartScheme V)) :
     letI : Algebra
-      (chartRing B S hS (chartSpace B S hS D.X (testChartDiagram B S hS D hDY T k hk V).V).obj
-        (chartSpace B S hS D.X (testChartDiagram B S hS D hDY T k hk V).V).property
+      (chartRing B S hS (chartSpace B S hS D.X (testChartDiagram B S hS D hDY T k hk V).V).1
+        (chartSpace B S hS D.X (testChartDiagram B S hS D hDY T k hk V).V).2
         (chartSpaceIdChartDiagram B S hS (D.baseChangeProjection T)
           (testChartDiagram B S hS D hDY T k hk V)).V)
-      (chartRing B S hS (D.baseChangeSpace T).obj (D.baseChangeSpace T).property
+      (chartRing B S hS (D.baseChangeSpace T).1 (D.baseChangeSpace T).2
         (testChartDiagram B S hS D hDY T k hk V).U) :=
       chartDiagramAlgebra B S hS (D.baseChangeProjection T)
         (testChartDiagram B S hS D hDY T k hk V)
     (((modulePullback B S hS (D.baseChangeProjection T)).map D.u).val.app
         (op (testChartDiagram B S hS D hDY T k hk V).U) = 0) ↔
       LinearMap.lTensor
-        (chartRing B S hS (D.baseChangeSpace T).obj (D.baseChangeSpace T).property
+        (chartRing B S hS (D.baseChangeSpace T).1 (D.baseChangeSpace T).2
           (testChartDiagram B S hS D hDY T k hk V).U)
         (((etaleModulePullback B S hS
                 (chartToSpace B S hS D.X (testChartDiagram B S hS D hDY T k hk V).V)
@@ -551,14 +550,14 @@ theorem relativelyRepresentable_baseChangeProjection :
     (D.toModuleMapSituation B S hS) (D.toModuleMapSituation_Y B S hS) (D.baseTest B S hS T)
     (toBaseTerminal B S hS T) (D.baseTest_hom_comp_eqToHom B S hS T)
 
-variable (V : SmallEtale B S hS (D.toModuleMapSituation B S hS).X.obj)
+variable (V : SmallEtale B S hS (D.toModuleMapSituation B S hS).X.1)
 
 /-- The structure morphism of a chart of `X` to the base is the Yoneda image of the vertical
 morphism of `AlgebraicGeometry.Space.baseChartDiagram`, in the form the relative statements
 consume: the target of the situation is terminal, so the two morphisms of presheaves into it
 agree. -/
 theorem chartToBase_comp_eqToHom :
-    (V.obj.hom ≫ (D.toModuleMapSituation B S hS).f.hom) ≫
+    (V.1.hom ≫ (D.toModuleMapSituation B S hS).f.hom) ≫
         (eqToHom (D.toModuleMapSituation_Y B S hS)).hom =
       yoneda.map (baseChartDiagram B S hS (D.toModuleMapSituation B S hS).X V).g :=
   (baseTerminal_yonedaIsTerminal B S hS).hom_ext _ _
@@ -566,8 +565,8 @@ theorem chartToBase_comp_eqToHom :
 /-- **The chart diagram of a chart of `X` and its base change by a test object.** -/
 def baseTestChartDiagram :
     ChartDiagram B S hS
-      ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).obj
-      (D.toModuleMapSituation B S hS).X.obj
+      ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).1
+      (D.toModuleMapSituation B S hS).X.1
       ((D.toModuleMapSituation B S hS).baseChangeProjection (D.baseTest B S hS T)).hom :=
   ModuleMapSituation.testChartDiagram B S hS (D.toModuleMapSituation B S hS)
     (D.toModuleMapSituation_Y B S hS) (D.baseTest B S hS T) (toBaseTerminal B S hS T)
@@ -581,7 +580,7 @@ over `S`.  Its codomain is written as the object of the category rather than as 
 object of the test scheme, so that the corner of the Cartesian square below is that object:
 instance search does not unfold the projection of a test scheme to its object. -/
 def baseTestChartProjection :
-    (D.relativelyRepresentable_baseChangeProjection B S hS T).pullback V.obj.hom ⟶ T :=
+    (D.relativelyRepresentable_baseChangeProjection B S hS T).pullback V.1.hom ⟶ T :=
   ModuleMapSituation.testChartProjection B S hS (D.toModuleMapSituation B S hS)
     (D.toModuleMapSituation_Y B S hS) (D.baseTest B S hS T) (toBaseTerminal B S hS T)
     (D.baseTest_hom_comp_eqToHom B S hS T) V
@@ -590,7 +589,7 @@ def baseTestChartProjection :
 `X ×_S T` and the projection `X ×_S T ⟶ T`. -/
 theorem yoneda_map_baseTestChartProjection :
     yoneda.map (D.baseTestChartProjection B S hS T V) =
-      (D.relativelyRepresentable_baseChangeProjection B S hS T).fst V.obj.hom ≫
+      (D.relativelyRepresentable_baseChangeProjection B S hS T).fst V.1.hom ≫
         ((D.toModuleMapSituation B S hS).baseChangeInclusion (D.baseTest B S hS T)).hom :=
   ModuleMapSituation.yoneda_map_testChartProjection B S hS (D.toModuleMapSituation B S hS)
     (D.toModuleMapSituation_Y B S hS) (D.baseTest B S hS T) (toBaseTerminal B S hS T)
@@ -601,10 +600,10 @@ chart of `X` and the test object over the base. -/
 theorem isPullback_yoneda_baseTestChartDiagram :
     IsPullback
         (yoneda.map
-          ((D.relativelyRepresentable_baseChangeProjection B S hS T).snd V.obj.hom))
-        ((D.relativelyRepresentable_baseChangeProjection B S hS T).fst V.obj.hom ≫
+          ((D.relativelyRepresentable_baseChangeProjection B S hS T).snd V.1.hom))
+        ((D.relativelyRepresentable_baseChangeProjection B S hS T).fst V.1.hom ≫
           ((D.toModuleMapSituation B S hS).baseChangeInclusion (D.baseTest B S hS T)).hom)
-        (V.obj.hom ≫ (D.toModuleMapSituation B S hS).f.hom)
+        (V.1.hom ≫ (D.toModuleMapSituation B S hS).f.hom)
         (D.baseTest B S hS T).hom.hom :=
   ModuleMapSituation.isPullback_yoneda_testChartDiagram B S hS (D.toModuleMapSituation B S hS)
     (D.toModuleMapSituation_Y B S hS) (D.baseTest B S hS T) (toBaseTerminal B S hS T)
@@ -613,9 +612,9 @@ theorem isPullback_yoneda_baseTestChartDiagram :
 /-- The square in the big fppf category over `S`: the base-changed chart is the fibre product
 of the chart of `X` and the test object over the base. -/
 theorem isPullback_site_baseTestChartDiagram :
-    IsPullback ((D.relativelyRepresentable_baseChangeProjection B S hS T).snd V.obj.hom)
+    IsPullback ((D.relativelyRepresentable_baseChangeProjection B S hS T).snd V.1.hom)
         (D.baseTestChartProjection B S hS T V)
-        (toBaseTerminal B S hS V.obj.left) (toBaseTerminal B S hS T) :=
+        (toBaseTerminal B S hS V.1.left) (toBaseTerminal B S hS T) :=
   IsPullback.of_eq
     (ModuleMapSituation.isPullback_site_testChartDiagram B S hS
       (D.toModuleMapSituation B S hS) (D.toModuleMapSituation_Y B S hS) (D.baseTest B S hS T)
@@ -629,7 +628,7 @@ the base, as schemes.** -/
 theorem isPullback_chartScheme_baseTestChartDiagram :
     IsPullback
         ((BigFppfOver.toScheme B S hS).map
-          ((D.relativelyRepresentable_baseChangeProjection B S hS T).snd V.obj.hom))
+          ((D.relativelyRepresentable_baseChangeProjection B S hS T).snd V.1.hom))
         ((BigFppfOver.toScheme B S hS).map (D.baseTestChartProjection B S hS T V))
         (chartToBase B S hS (D.toModuleMapSituation B S hS).X V) (B.inclusion.map T.hom) :=
   ModuleMapSituation.isPullback_chartScheme_testChartDiagram B S hS
@@ -641,9 +640,9 @@ theorem isPullback_chartScheme_baseTestChartDiagram :
 /-- **The base change of an affine chart by an affine test object is affine.** -/
 theorem isAffine_pullback_baseChangeProjection
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)) :
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((D.relativelyRepresentable_baseChangeProjection B S hS T).pullback V.obj.hom)) :=
+      ((D.relativelyRepresentable_baseChangeProjection B S hS T).pullback V.1.hom)) :=
   ModuleMapSituation.isAffine_pullback_baseChangeProjection' B S hS
     (D.toModuleMapSituation B S hS) (D.toModuleMapSituation_Y B S hS) (D.baseTest B S hS T)
     (toBaseTerminal B S hS T) (D.baseTest_hom_comp_eqToHom B S hS T) V
@@ -682,32 +681,32 @@ The isomorphism is one of `𝒪_X(V)`-algebras for the algebra structure
 `AlgebraicGeometry.Space.chartDiagramAlgebra` of the chart diagram of the chart and its base
 change, which is what compatibility with the chart diagram means. -/
 def chartRingBaseTestAlgEquiv (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)) :
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)) :
     letI : Algebra Γ(S, ⊤)
-        (chartRing B S hS (D.toModuleMapSituation B S hS).X.obj
-          (D.toModuleMapSituation B S hS).X.property V) :=
+        (chartRing B S hS (D.toModuleMapSituation B S hS).X.1
+          (D.toModuleMapSituation B S hS).X.2 V) :=
       chartBaseAlgebra B S hS (D.toModuleMapSituation B S hS).X V
     letI : Algebra Γ(S, ⊤) (Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) : Type u) :=
       siteObjectBaseAlgebra B S hS T
     letI : Algebra
-        (chartRing B S hS (D.toModuleMapSituation B S hS).X.obj
-          (D.toModuleMapSituation B S hS).X.property V)
+        (chartRing B S hS (D.toModuleMapSituation B S hS).X.1
+          (D.toModuleMapSituation B S hS).X.2 V)
         (chartRing B S hS
-          ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).obj
-          ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).property
+          ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).1
+          ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).2
           (D.baseTestChartDiagram B S hS T V).U) :=
       chartDiagramAlgebra B S hS
         ((D.toModuleMapSituation B S hS).baseChangeProjection (D.baseTest B S hS T))
         (D.baseTestChartDiagram B S hS T V)
     chartRing B S hS
-        ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).obj
-        ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).property
+        ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).1
+        ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).2
         (D.baseTestChartDiagram B S hS T V).U ≃ₐ[
-      chartRing B S hS (D.toModuleMapSituation B S hS).X.obj
-        (D.toModuleMapSituation B S hS).X.property V]
+      chartRing B S hS (D.toModuleMapSituation B S hS).X.1
+        (D.toModuleMapSituation B S hS).X.2 V]
       TensorProduct Γ(S, ⊤)
-        (chartRing B S hS (D.toModuleMapSituation B S hS).X.obj
-          (D.toModuleMapSituation B S hS).X.property V)
+        (chartRing B S hS (D.toModuleMapSituation B S hS).X.1
+          (D.toModuleMapSituation B S hS).X.2 V)
         (Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) : Type u) :=
   ModuleMapSituation.chartRingTestAlgEquiv B S hS (D.toModuleMapSituation B S hS)
     (D.toModuleMapSituation_Y B S hS) (D.baseTest B S hS T) (toBaseTerminal B S hS T)
@@ -751,22 +750,22 @@ theorem lTensor_val_app_eq_zero_of_isZeroAt
     letI : Algebra
       (chartRing B S hS
         (chartSpace B S hS (D.toModuleMapSituation B S hS).X
-          (D.baseTestChartDiagram B S hS T V).V).obj
+          (D.baseTestChartDiagram B S hS T V).V).1
         (chartSpace B S hS (D.toModuleMapSituation B S hS).X
-          (D.baseTestChartDiagram B S hS T V).V).property
+          (D.baseTestChartDiagram B S hS T V).V).2
         (chartSpaceIdChartDiagram B S hS
           ((D.toModuleMapSituation B S hS).baseChangeProjection (D.baseTest B S hS T))
           (D.baseTestChartDiagram B S hS T V)).V)
       (chartRing B S hS
-        ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).obj
-        ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).property
+        ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).1
+        ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).2
         (D.baseTestChartDiagram B S hS T V).U) := chartDiagramAlgebra B S hS
       ((D.toModuleMapSituation B S hS).baseChangeProjection (D.baseTest B S hS T))
       (D.baseTestChartDiagram B S hS T V)
     LinearMap.lTensor
         (chartRing B S hS
-          ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).obj
-          ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).property
+          ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).1
+          ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).2
           (D.baseTestChartDiagram B S hS T V).U)
         (((etaleModulePullback B S hS
                 (chartToSpace B S hS (D.toModuleMapSituation B S hS).X

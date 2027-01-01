@@ -105,8 +105,8 @@ subspace `V` of `U_n` carried to the small model, over `U_n` and `X`. -/
 abbrev qcSmallComparisonFiber (n : SimplexCategoryᵒᵖ) (V : Opens ((qcSimplicialSpace S U).obj n)) :
     qcSmallFiber S X U a n :=
   Over.mk (Over.homMk (S.qcSite.smallEquivalence.functor.map
-      ((S.opensToSlice (U.obj n)).val.obj V).hom) :
-    Over.mk (S.qcSite.smallEquivalence.functor.map ((S.opensToSlice (U.obj n)).val.obj V).hom ≫
+      ((S.opensToSlice (U.obj n)).1.obj V).hom) :
+    Over.mk (S.qcSite.smallEquivalence.functor.map ((S.opensToSlice (U.obj n)).1.obj V).hom ≫
       S.qcSite.smallEquivalence.functor.map (a.app n)) ⟶
       Over.mk (S.qcSite.smallEquivalence.functor.map (a.app n)))
 
@@ -141,7 +141,7 @@ theorem qcSmallFiber_hom_ext {n : SimplexCategoryᵒᵖ} {V : Opens ((qcSimplici
     apply Over.OverMorphism.ext
     apply Over.OverMorphism.ext
     apply (cancel_mono (S.qcSite.smallEquivalence.functor.map
-      ((S.opensToSlice (U.obj n)).val.obj V).hom)).1
+      ((S.opensToSlice (U.obj n)).1.obj V).hom)).1
     exact (congrArg (fun k => k.left) (Over.w f)).trans (congrArg (fun k => k.left) (Over.w g)).symm
   rfl
 
@@ -163,17 +163,17 @@ theorem qcSmallComparison_mem {t : qcSmallTotal S X U a}
   obtain ⟨β, φ⟩ := f
   obtain ⟨ψ⟩ := φ
   have hw : ψ.left.left ≫ S.qcSite.smallEquivalence.functor.map
-      ((S.opensToSlice (U.obj A.degree)).val.obj A.toOpens).hom =
+      ((S.opensToSlice (U.obj A.degree)).1.obj A.toOpens).hom =
       Y.hom.left ≫ S.qcSite.smallEquivalence.functor.map (U.map β) :=
     congrArg (fun k => k.left) (Over.w ψ)
   have ht : qcSmallPoint S X U a ⟨n, ⟨i, Y⟩⟩ ≫ U.map β =
       (S.qcSite.smallEquivalence.symm.toAdjunction.homEquiv _ _).symm ψ.left.left ≫
-        ((S.opensToSlice (U.obj A.degree)).val.obj A.toOpens).hom := by
+        ((S.opensToSlice (U.obj A.degree)).1.obj A.toOpens).hom := by
     rw [qcSmallPoint_comp]
     dsimp only
     rw [← hw]
     exact S.qcSite.smallEquivalence.symm.toAdjunction.homEquiv_naturality_right_symm _ _
-  change ((qcSmallPoint S X U a ⟨n, ⟨i, Y⟩⟩ ≫ U.map β : _ ⟶ U.obj A.degree) :
+  show ((qcSmallPoint S X U a ⟨n, ⟨i, Y⟩⟩ ≫ U.map β : _ ⟶ U.obj A.degree) :
       (S.qcSite.smallEquivalence.inverse.obj Y.left.left).obj → (U.obj A.degree).obj) p ∈
         A.toOpens
   rw [ht]
@@ -196,12 +196,12 @@ open subspace. -/
 def qcSmallFiberHomMk {n m : SimplexCategoryᵒᵖ} (β : n ⟶ m) (Y : qcSmallFiber S X U a n)
     (V : Opens ((qcSimplicialSpace S U).obj m))
     (g : Y.left.left ⟶
-      S.qcSite.smallEquivalence.functor.obj ((S.opensToSlice (U.obj m)).val.obj V).left)
-    (hg : g ≫ S.qcSite.smallEquivalence.functor.map ((S.opensToSlice (U.obj m)).val.obj V).hom =
+      S.qcSite.smallEquivalence.functor.obj ((S.opensToSlice (U.obj m)).1.obj V).left)
+    (hg : g ≫ S.qcSite.smallEquivalence.functor.map ((S.opensToSlice (U.obj m)).1.obj V).hom =
       Y.hom.left ≫ S.qcSite.smallEquivalence.functor.map (U.map β)) :
     (Over.map (qcSmallTransition S X U a β)).obj Y ⟶ qcSmallComparisonFiber S X U a m V :=
   Over.homMk (Over.homMk g (by
-      change g ≫ S.qcSite.smallEquivalence.functor.map ((S.opensToSlice (U.obj m)).val.obj V).hom ≫
+      change g ≫ S.qcSite.smallEquivalence.functor.map ((S.opensToSlice (U.obj m)).1.obj V).hom ≫
         S.qcSite.smallEquivalence.functor.map (a.app m) = Y.left.hom
       rw [← Category.assoc, hg]
       exact (Over.w (Y.hom ≫ qcSmallTransition S X U a β)))) (Over.OverMorphism.ext hg)
@@ -219,11 +219,11 @@ def qcSmallHomMk (t : qcSmallTotal S X U a) (A : SimplicialOpen (qcSimplicialSpa
   let ψ := (S.nonempty_over_hom_opensToSlice (Over.mk (qcSmallPoint S X U a t ≫ U.map β))
     A.toOpens h).some
   let g := e.symm.toAdjunction.homEquiv _ _ ψ.left
-  have hg : g ≫ e.functor.map ((S.opensToSlice (U.obj A.degree)).val.obj A.toOpens).hom =
+  have hg : g ≫ e.functor.map ((S.opensToSlice (U.obj A.degree)).1.obj A.toOpens).hom =
       t.fiber.2.hom.left ≫ e.functor.map (U.map β) := by
-    calc g ≫ e.functor.map ((S.opensToSlice (U.obj A.degree)).val.obj A.toOpens).hom
+    calc g ≫ e.functor.map ((S.opensToSlice (U.obj A.degree)).1.obj A.toOpens).hom
         = e.symm.toAdjunction.homEquiv _ _
-            (ψ.left ≫ ((S.opensToSlice (U.obj A.degree)).val.obj A.toOpens).hom) :=
+            (ψ.left ≫ ((S.opensToSlice (U.obj A.degree)).1.obj A.toOpens).hom) :=
           (e.symm.toAdjunction.homEquiv_naturality_right _ _).symm
       _ = e.symm.toAdjunction.homEquiv _ _ (qcSmallPoint S X U a t ≫ U.map β) :=
           congrArg (e.symm.toAdjunction.homEquiv _ _) (Over.w ψ)
@@ -295,7 +295,7 @@ theorem qcSmallComparisonFunctor_representablyFlat :
     · exact qcSmallComparison_hom_ext S X U a _ _ (Category.id_comp _)
     · apply StructuredArrow.hom_ext
       apply SimplicialOpen.Hom.ext
-      change A.hom.base ≫ f.right.base = A.hom.base ≫ g.right.base
+      show A.hom.base ≫ f.right.base = A.hom.base ≫ g.right.base
       exact congrArg Grothendieck.Hom.base
         ((StructuredArrow.w f).trans (StructuredArrow.w g).symm)
   · exact ⟨StructuredArrow.mk (qcSmallHomMk S X U a t ⟨t.base, ⊤⟩ (𝟙 _) (fun _ => trivial))⟩
@@ -320,7 +320,7 @@ def qcSmallDegreeFunctor (n : SimplexCategoryᵒᵖ) : Over (U.obj n) ⥤ qcSmal
 theorem qcSmallDegreeFunctor_obj_opensToSlice (n : SimplexCategoryᵒᵖ)
     (V : Opens ((qcSimplicialSpace S U).obj n)) :
     (Grothendieck.ι (slices (qcSmallSemiRep S X U a)) n).obj
-      ((qcSmallDegreeFunctor S X U a n).obj ((S.opensToSlice (U.obj n)).val.obj V)) =
+      ((qcSmallDegreeFunctor S X U a n).obj ((S.opensToSlice (U.obj n)).1.obj V)) =
       qcSmallComparisonObj S X U a ⟨n, V⟩ := rfl
 
 /-- The comparison of `LC_qc/U_n` with its small model is continuous for the localized
@@ -355,7 +355,7 @@ theorem qcSmallSigmaIncl_coverPreserving (n : SimplexCategoryᵒᵖ) :
         (C := fun i : ((qcSmallSemiRep S X U a).obj n).I =>
           Over (((qcSmallSemiRep S X U a).obj n).obj i)) PUnit.unit) := by
   refine ⟨fun {Y R} hR => ?_⟩
-  change (R.functorPushforward _).functorPullback (CategoryTheory.Sigma.incl
+  show (R.functorPushforward _).functorPullback (CategoryTheory.Sigma.incl
     (C := fun i : ((qcSmallSemiRep S X U a).obj n).I =>
       Over (((qcSmallSemiRep S X U a).obj n).obj i)) PUnit.unit) ∈
         ((S.qcSite.smallOverTopology X).over (((qcSmallSemiRep S X U a).obj n).obj PUnit.unit)) Y
@@ -385,7 +385,7 @@ theorem qcSmallTotalIota_coverPreserving (n : SimplexCategoryᵒᵖ) :
   refine ⟨fun {P T} hT => ?_⟩
   have hcov : sliceCoverings (S.qcSite.smallOverTopology X) (qcSmallSemiRep S X U a) n
       ⟨P, T.arrows.preZeroHypercover⟩ := by
-    change (T.arrows.preZeroHypercover).presieve₀ ∈ _
+    show (T.arrows.preZeroHypercover).presieve₀ ∈ _
     rw [Presieve.presieve₀_preZeroHypercover, GrothendieckTopology.mem_toCoverage_iff,
       Sieve.generate_sieve]
     exact hT
@@ -396,7 +396,7 @@ theorem qcSmallTotalIota_coverPreserving (n : SimplexCategoryᵒᵖ) :
     Precoverage.generate_mem_toGrothendieck ⟨_, ⟨_, hcov, rfl⟩, rfl⟩
   refine (qcSmallTotalTopology S X U a).superset_covering ?_ hgen
   rw [Sieve.generate_le_iff]
-  exact Presieve.ofArrows_le_iff.2 fun i => Sieve.image_mem_functorPushforward _ T i.property
+  exact Presieve.ofArrows_le_iff.2 fun i => Sieve.image_mem_functorPushforward _ T i.2
 
 /-- On an arrow of one simplicial degree the comparison functor is the open-subspace comparison
 of that degree, carried into the total site. -/
@@ -404,7 +404,7 @@ theorem qcSmallComparisonFunctor_map_levelFunctor (n : SimplexCategoryᵒᵖ)
     {V W : Opens ((qcSimplicialSpace S U).obj n)} (t : V ⟶ W) :
     (qcSmallComparisonFunctor S X U a).map ((levelFunctor (qcSimplicialSpace S U) n).map t) =
       (Grothendieck.ι (slices (qcSmallSemiRep S X U a)) n).map
-        ((qcSmallDegreeFunctor S X U a n).map ((S.opensToSlice (U.obj n)).val.map t)) :=
+        ((qcSmallDegreeFunctor S X U a n).map ((S.opensToSlice (U.obj n)).1.map t)) :=
   qcSmallComparison_hom_ext S X U a _ _ rfl
 
 /-- **The comparison functor of Tag 0DAF is cover-preserving.** A covering sieve of `U_Zar`

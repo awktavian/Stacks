@@ -34,11 +34,6 @@ of Stacks 09RP, the structure sheaf is of finite type, and Stacks 082T applies.
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -48,15 +43,14 @@ namespace AlgebraicGeometry.Space
 universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
 
 /-- **The structure sheaf of an algebraic space is of finite type on its small étale site.** -/
 theorem isFiniteTypeOnSite_unit_structureRingSheaf :
     SheafOfModules.IsFiniteTypeOnSite
-      (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.obj
-          X.property) :=
+      (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.1 X.2) :=
   Stacks.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType
-    (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.obj X.property)
+    (SheafOfModules.unit (structureRingSheaf B S hS X) : Modules.{u, u} B S hS X.1 X.2)
     inferInstance
 
 /-- **The defining ideal sheaf of a closed subspace is of finite type as soon as the quotient of
@@ -66,10 +60,9 @@ defining ideal sheaf `𝓘` of `Z` is of finite type. -/
 theorem isFiniteTypeOnSite_definingIdealSheaf_of_isFinitePresentationOnSite
     (h : (pushforwardStructureSheaf B S hS X Z).IsFinitePresentationOnSite) :
     SheafOfModules.IsFiniteTypeOnSite (definingIdealSheaf B S hS X Z).toSheafOfModules := by
-  have : ∀ (U : (smallEtaleRingedSite B S hS X.obj X.property).C)
+  have : ∀ (U : (smallEtaleRingedSite B S hS X.1 X.2).C)
       (N : _root_.SheafOfModules.{u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O).over U)),
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over U)),
       Small.{u, u + 1} N.sections :=
     fun _ N => _root_.SheafOfModules.small_sections_of_isTerminal Over.mkIdTerminal N
   exact Stacks.SheafOfModules.isFiniteTypeOnSite_X₁_of_shortExact_of_small

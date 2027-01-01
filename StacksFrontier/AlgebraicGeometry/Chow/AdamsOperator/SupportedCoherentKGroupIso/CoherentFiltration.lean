@@ -77,9 +77,9 @@ private lemma locallySurjective_of_epi {X : Scheme.{u}} {M N : X.Modules}
 /-- Shrinking an open `V ≤ U` around `x` to an affine open keeps `a` in the `n`-th power of the
 ideal. -/
 private lemma exists_affineOpen_restrict_mem_ideal_pow {X : Scheme.{u}} (I : X.IdealSheafData)
-    (n : ℕ) {U : X.affineOpens} {V : X.Opens} (hVU : V ≤ U.val) {x : X} (hxV : x ∈ V)
+    (n : ℕ) {U : X.affineOpens} {V : X.Opens} (hVU : V ≤ U.1) {x : X} (hxV : x ∈ V)
     {a : Γ(X, U)} (ha : a ∈ I.ideal U ^ n) :
-    ∃ (W : X.affineOpens) (hWV : W.val ≤ V), x ∈ W.val ∧
+    ∃ (W : X.affineOpens) (hWV : W.1 ≤ V), x ∈ W.1 ∧
       (X.presheaf.map (homOfLE (hWV.trans hVU)).op).hom a ∈ I.ideal W ^ n := by
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open hxV V.isOpen
@@ -91,8 +91,8 @@ lemma ideal_smul_idealPowerMultiple_mem {X : Scheme.{u}}
     (I : X.IdealSheafData) (n : ℕ) (M : X.Modules) [M.IsQuasicoherent]
     (U : X.affineOpens) (a : Γ(X, U)) (ha : a ∈ I.ideal U)
     (s : Γ(M, U))
-    (hs : s ∈ (idealPowerMultiple I n M).toSubmodule.obj (op U.val)) :
-    a • s ∈ (idealPowerMultiple I (n + 1) M).toSubmodule.obj (op U.val) := by
+    (hs : s ∈ (idealPowerMultiple I n M).toSubmodule.obj (op U.1)) :
+    a • s ∈ (idealPowerMultiple I (n + 1) M).toSubmodule.obj (op U.1) := by
   rw [Stacks.AlgebraicGeometry.IdealPowerComparison.obj_idealPowerMultiple] at hs ⊢
   rw [pow_succ', Submodule.mul_smul]
   exact Submodule.smul_mem_smul ha hs
@@ -100,7 +100,7 @@ lemma ideal_smul_idealPowerMultiple_mem {X : Scheme.{u}}
 lemma annihilated_cokernel_of_ideal_smul {X : Scheme.{u}}
     (I : X.IdealSheafData) {M N : X.Modules} (f : M ⟶ N)
     (h : ∀ (U : X.affineOpens) (a : Γ(X, U)), a ∈ I.ideal U →
-      ∀ s : Γ(N, U), ∃ t : Γ(M, U), f.val.app (op U.val) t = a • s) :
+      ∀ s : Γ(N, U), ∃ t : Γ(M, U), f.val.app (op U.1) t = a • s) :
     ∀ (U : X.affineOpens) (a : Γ(X, U)), a ∈ I.ideal U →
       ∀ s : Γ(cokernel f, U), a • s = 0 := by
   intro U a ha s
@@ -108,16 +108,16 @@ lemma annihilated_cokernel_of_ideal_smul {X : Scheme.{u}}
   have hg := (TopCat.Presheaf.isLocallySurjective_iff _).mp (locallySurjective_of_epi g)
   apply (cokernel f).isSheaf.section_ext
   intro x hx
-  obtain ⟨V, hVU, ⟨t, ht⟩, hxV⟩ := hg U.val s x hx
+  obtain ⟨V, hVU, ⟨t, ht⟩, hxV⟩ := hg U.1 s x hx
   obtain ⟨Waff, hWV, hxW, haW⟩ := exists_affineOpen_restrict_mem_ideal_pow I 1 hVU hxV
     (by rwa [pow_one])
   rw [pow_one] at haW
   have hWU := hWV.trans hVU
-  let W := Waff.val
+  let W := Waff.1
   let aW : Γ(X, W) := (X.presheaf.map (homOfLE hWU).op).hom a
   obtain ⟨v, hv⟩ := h Waff aW haW (N.presheaf.map (homOfLE hWV).op t)
   refine ⟨W, hWU, hxW, ?_⟩
-  change (cokernel f).presheaf.map (homOfLE hWU).op (a • s) =
+  show (cokernel f).presheaf.map (homOfLE hWU).op (a • s) =
     (cokernel f).presheaf.map (homOfLE hWU).op 0
   rw [map_zero, Scheme.Modules.map_smul]
   have htW : g.val.app (op W) (N.presheaf.map (homOfLE hWV).op t) =
@@ -129,9 +129,9 @@ lemma annihilated_cokernel_of_ideal_smul {X : Scheme.{u}}
       (cokernel f).presheaf.map (homOfLE hWU).op s := by
     convert! htW using 1
   rw [← htW']
-  change aW • g.app W (N.presheaf.map (homOfLE hWV).op t) = 0
+  show aW • g.app W (N.presheaf.map (homOfLE hWV).op t) = 0
   rw [← Scheme.Modules.Hom.app_smul]
-  change g.val.app (op W) (aW • N.presheaf.map (homOfLE hWV).op t) = 0
+  show g.val.app (op W) (aW • N.presheaf.map (homOfLE hWV).op t) = 0
   rw [← hv]
   exact congrArg (fun z : M ⟶ cokernel f => z.val.app (op W) v) (cokernel.condition f)
 
@@ -155,7 +155,7 @@ noncomputable def idealPowerStep {X : Scheme.{u}}
 lemma mono_idealPowerStep {X : Scheme.{u}}
     (I : X.IdealSheafData) (M : X.Modules) (n : ℕ) : Mono (idealPowerStep I M n) := by
   apply (SheafOfModules.forget X.ringCatSheaf).mono_of_mono_map
-  change Mono (PresheafOfModules.Submodule.homOfLE
+  show Mono (PresheafOfModules.Submodule.homOfLE
     (idealPowerMultiple_antitone I M (Nat.le_succ n)))
   infer_instance
 
@@ -165,7 +165,7 @@ lemma annihilated_idealPowerStep_cokernel {X : Scheme.{u}}
       ∀ s : Γ(cokernel (idealPowerStep I M n), U), a • s = 0 := by
   apply annihilated_cokernel_of_ideal_smul
   intro U a ha s
-  exact ⟨⟨a • (show Γ(M, U.val) from s.val),
+  exact ⟨⟨a • (show Γ(M, U.1) from s.val),
     ideal_smul_idealPowerMultiple_mem I n M U a ha s.val s.property⟩,
     Subtype.ext rfl⟩
 
@@ -174,19 +174,19 @@ private lemma annihilated_stalk {X : Scheme.{u}}
     (h : ∀ (U : X.affineOpens) (a : Γ(X, U)), a ∈ I.ideal U →
       ∀ s : Γ(M, U), a • s = 0)
     (U : X.affineOpens) (a : Γ(X, U)) (ha : a ∈ I.ideal U)
-    (x : X) (hx : x ∈ U.val) (s : (AlgebraicGeometry.SheafOfModules.stalkFunctor
+    (x : X) (hx : x ∈ U.1) (s : (AlgebraicGeometry.SheafOfModules.stalkFunctor
       X.ringCatSheaf x).obj M) :
-    (TopCat.Presheaf.germ X.ringCatSheaf.obj U.val x hx).hom a • s = 0 := by
+    (TopCat.Presheaf.germ X.ringCatSheaf.obj U.1 x hx).hom a • s = 0 := by
   obtain ⟨V, hVU, hxV, t, ht⟩ := M.presheaf.exists_le_germ_eq s hx
   obtain ⟨Waff, hWV, hxW, haW⟩ := exists_affineOpen_restrict_mem_ideal_pow I 1 hVU hxV
     (by rwa [pow_one])
   rw [pow_one] at haW
   have hWU := hWV.trans hVU
-  let W := Waff.val
+  let W := Waff.1
   let aW : Γ(X, W) := (X.presheaf.map (homOfLE hWU).op).hom a
   let tW : Γ(M, W) := M.presheaf.map (homOfLE hWV).op t
   have hga : (TopCat.Presheaf.germ X.ringCatSheaf.obj W x hxW).hom aW =
-      (TopCat.Presheaf.germ X.ringCatSheaf.obj U.val x hx).hom a :=
+      (TopCat.Presheaf.germ X.ringCatSheaf.obj U.1 x hx).hom a :=
     TopCat.Presheaf.germ_res_apply X.ringCatSheaf.obj (homOfLE hWU) x hxW a
   have hgt : (M.presheaf.germ W x hxW).hom tW = s := by
     exact (TopCat.Presheaf.germ_res_apply M.presheaf (homOfLE hWV) x hxW t).trans ht
@@ -202,14 +202,14 @@ lemma annihilated_natCoproduct {X : Scheme.{u}}
     ∀ (U : X.affineOpens) (a : Γ(X, U)), a ∈ I.ideal U →
       ∀ s : Γ(∐ F, U), a • s = 0 := by
   intro U a ha s
-  apply TopCat.Presheaf.section_ext ⟨(∐ F).presheaf, (∐ F).isSheaf⟩ U.val
+  apply TopCat.Presheaf.section_ext ⟨(∐ F).presheaf, (∐ F).isSheaf⟩ U.1
   intro x hx
   let G := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x
   let R := TopCat.Presheaf.stalk X.ringCatSheaf.obj x
   let H := G ⋙ forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u}
   have := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits X.ringCatSheaf x
   have : PreservesColimitsOfSize.{0, 0} G := preservesColimitsOfSize_shrink G
-  let r : R := (TopCat.Presheaf.germ X.ringCatSheaf.obj U.val x hx).hom a
+  let r : R := (TopCat.Presheaf.germ X.ringCatSheaf.obj U.1 x hx).hom a
   let μ : H.obj (∐ F) ⟶ H.obj (∐ F) := AddCommGrpCat.ofHom
     { toFun := fun t => r • t
       map_zero' := smul_zero r
@@ -218,16 +218,16 @@ lemma annihilated_natCoproduct {X : Scheme.{u}}
     apply (isColimitOfHasCoproductOfPreservesColimit H F).hom_ext
     intro n
     ext t
-    change r • (G.map (Limits.Sigma.ι F n.as)).hom t = 0
+    show r • (G.map (Limits.Sigma.ι F n.as)).hom t = 0
     rw [← LinearMap.map_smul]
     rw [annihilated_stalk I (F n.as) (h n.as) U a ha x hx t, map_zero]
   have hzero : r • (show G.obj (∐ F) from
-      (TopCat.Presheaf.germ (∐ F).presheaf U.val x hx).hom s) = 0 :=
+      (TopCat.Presheaf.germ (∐ F).presheaf U.1 x hx).hom s) = 0 :=
     congrArg (fun k : H.obj (∐ F) ⟶ H.obj (∐ F) =>
-      k.hom ((TopCat.Presheaf.germ (∐ F).presheaf U.val x hx).hom s)) hμ
-  change (TopCat.Presheaf.germ (∐ F).val.presheaf U.val x hx).hom (a • s) =
-    (TopCat.Presheaf.germ (∐ F).val.presheaf U.val x hx).hom 0
-  exact (PresheafOfModules.germ_ringCat_smul (∐ F).val x U.val hx a s).trans
+      k.hom ((TopCat.Presheaf.germ (∐ F).presheaf U.1 x hx).hom s)) hμ
+  show (TopCat.Presheaf.germ (∐ F).val.presheaf U.1 x hx).hom (a • s) =
+    (TopCat.Presheaf.germ (∐ F).val.presheaf U.1 x hx).hom 0
+  exact (PresheafOfModules.germ_ringCat_smul (∐ F).val x U.1 hx a s).trans
     (hzero.trans (map_zero _).symm)
 
 lemma sigmaMap_cokernel_condition {C : Type*} [Category.{v} C] [Abelian C]
@@ -289,7 +289,7 @@ lemma coherent_idealPowerStep_cokernel_coproduct {X : Scheme.{u}}
   intro U
   obtain ⟨N, hN⟩ := idealPowerMultiple_eventually_isZero_restrict I M hM U
   refine ⟨N, fun n hn => ?_⟩
-  exact isZero_restrict_cokernel (idealPowerStep I M n) U.val (hN n hn)
+  exact isZero_restrict_cokernel (idealPowerStep I M n) U.1 (hN n hn)
 
 noncomputable def coproductHeadTailComplex {C : Type*} [Category.{v} C]
     [Abelian C] (F : ℕ → C)
@@ -331,11 +331,11 @@ lemma idealPowerMultiple_eq_bot_of_annihilated {X : Scheme.{u}}
   apply (idealPowerMultiple_le_iff I n M _).mpr
   intro U
   rw [bottom_toSubmodule]
-  change I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤ ⊥
+  show I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤ ⊥
   have hI : I.ideal U ^ n ≤ I.ideal U := by
     simpa only [pow_one] using (Ideal.pow_le_pow_right (I := I.ideal U) hn)
   intro s hs
-  change s = 0
+  show s = 0
   refine Submodule.smul_induction_on hs ?_ ?_
   · intro a ha m _
     exact h U a (hI ha) m
@@ -376,9 +376,9 @@ noncomputable def idealAssociatedGradedIsoOfAnnihilated {X : Scheme.{u}}
 noncomputable def doubleCokernelComparison {C : Type*} [Category.{v} C] [Abelian C]
     {A B D E : C} (t : A ⟶ B) (l : A ⟶ D) (r : B ⟶ E) (b : D ⟶ E)
     (w : t ≫ r = l ≫ b) :
-    cokernel (cokernel.map t b l r w.symm) ⟶ cokernel (cokernel.map l r t b w) := by
-  let f := cokernel.map t b l r w.symm
-  let g := cokernel.map l r t b w
+    cokernel (cokernel.map t b l r w) ⟶ cokernel (cokernel.map l r t b w.symm) := by
+  let f := cokernel.map t b l r w
+  let g := cokernel.map l r t b w.symm
   have hb : b ≫ (cokernel.π r ≫ cokernel.π g) = 0 := by
     have hπ : cokernel.π l ≫ g = b ≫ cokernel.π r := cokernel.π_desc _ _ _
     rw [← Category.assoc, ← hπ, Category.assoc, cokernel.condition, comp_zero]
@@ -391,26 +391,26 @@ noncomputable def doubleCokernelComparison {C : Type*} [Category.{v} C] [Abelian
 private lemma doubleCokernelComparison_π {C : Type*} [Category.{v} C] [Abelian C]
     {A B D E : C} (t : A ⟶ B) (l : A ⟶ D) (r : B ⟶ E) (b : D ⟶ E)
     (w : t ≫ r = l ≫ b) :
-    cokernel.π b ≫ cokernel.π (cokernel.map t b l r w.symm) ≫
+    cokernel.π b ≫ cokernel.π (cokernel.map t b l r w) ≫
       doubleCokernelComparison t l r b w =
-        cokernel.π r ≫ cokernel.π (cokernel.map l r t b w) := by
+        cokernel.π r ≫ cokernel.π (cokernel.map l r t b w.symm) := by
   simp only [doubleCokernelComparison, cokernel.π_desc]
 
 noncomputable def doubleCokernelIso {C : Type*} [Category.{v} C] [Abelian C]
     {A B D E : C} (t : A ⟶ B) (l : A ⟶ D) (r : B ⟶ E) (b : D ⟶ E)
     (w : t ≫ r = l ≫ b) :
-    cokernel (cokernel.map t b l r w.symm) ≅ cokernel (cokernel.map l r t b w) where
+    cokernel (cokernel.map t b l r w) ≅ cokernel (cokernel.map l r t b w.symm) where
   hom := doubleCokernelComparison t l r b w
   inv := doubleCokernelComparison l t b r w.symm
   hom_inv_id := by
-    apply (cancel_epi (cokernel.π (cokernel.map t b l r w.symm))).mp
+    apply (cancel_epi (cokernel.π (cokernel.map t b l r w))).mp
     apply (cancel_epi (cokernel.π b)).mp
     simp only [Category.comp_id]
     rw [← Category.assoc, ← Category.assoc, Category.assoc (cokernel.π b),
       doubleCokernelComparison_π]
     simpa only [Category.assoc] using doubleCokernelComparison_π l t b r w.symm
   inv_hom_id := by
-    apply (cancel_epi (cokernel.π (cokernel.map l r t b w))).mp
+    apply (cancel_epi (cokernel.π (cokernel.map l r t b w.symm))).mp
     apply (cancel_epi (cokernel.π r)).mp
     simp only [Category.comp_id]
     rw [← Category.assoc, ← Category.assoc, Category.assoc (cokernel.π r),
@@ -424,7 +424,7 @@ noncomputable def submoduleInclusion {X : Scheme.{u}} {M : X.Modules}
 lemma mono_submoduleInclusion {X : Scheme.{u}} {M : X.Modules}
     {P Q : M.Submodule} (h : P ≤ Q) : Mono (submoduleInclusion h) := by
   apply (SheafOfModules.forget X.ringCatSheaf).mono_of_mono_map
-  change Mono (PresheafOfModules.Submodule.homOfLE h)
+  show Mono (PresheafOfModules.Submodule.homOfLE h)
   infer_instance
 
 private lemma annihilated_inf_idealPowerMultiple_cokernel {X : Scheme.{u}}
@@ -435,10 +435,10 @@ private lemma annihilated_inf_idealPowerMultiple_cokernel {X : Scheme.{u}}
         a • s = 0 := by
   apply annihilated_cokernel_of_ideal_smul
   intro U a ha s
-  refine ⟨⟨a • (show Γ(M, U.val) from s.val), ?_⟩, Subtype.ext rfl⟩
-  change a • (show Γ(M, U.val) from s.val) ∈ P.toSubmodule.obj (op U.val) ∧
-    a • (show Γ(M, U.val) from s.val) ∈ (idealPowerMultiple I (n + 1) M).toSubmodule.obj (op U.val)
-  exact ⟨(P.toSubmodule.obj (op U.val)).smul_mem a s.property.1,
+  refine ⟨⟨a • (show Γ(M, U.1) from s.val), ?_⟩, Subtype.ext rfl⟩
+  show a • (show Γ(M, U.1) from s.val) ∈ P.toSubmodule.obj (op U.1) ∧
+    a • (show Γ(M, U.1) from s.val) ∈ (idealPowerMultiple I (n + 1) M).toSubmodule.obj (op U.1)
+  exact ⟨(P.toSubmodule.obj (op U.1)).smul_mem a s.property.1,
     ideal_smul_idealPowerMultiple_mem I n M U a ha s.val s.property.2⟩
 
 private lemma inf_idealPowerMultiple_eventually_isZero_restrict {X : Scheme.{u}}
@@ -446,14 +446,14 @@ private lemma inf_idealPowerMultiple_eventually_isZero_restrict {X : Scheme.{u}}
     (hM : SheafOfModules.supp M ⊆ (I.support : Set X)) (P : M.Submodule)
     (U : X.affineOpens) :
     ∃ N : ℕ, ∀ n, N ≤ n → IsZero (Scheme.Modules.restrict
-      (Y := X) (P ⊓ idealPowerMultiple I n M).toSheafOfModules U.val.ι) := by
+      (Y := X) (P ⊓ idealPowerMultiple I n M).toSheafOfModules U.1.ι) := by
   obtain ⟨N, hN⟩ := idealPowerMultiple_eventually_isZero_restrict I M hM U
   refine ⟨N, fun n hn => ?_⟩
   let f := submoduleInclusion (show P ⊓ idealPowerMultiple I n M ≤
     idealPowerMultiple I n M from inf_le_right)
   have : Mono f := mono_submoduleInclusion _
-  have : Mono ((Scheme.Modules.restrictFunctor U.val.ι).map f) := Functor.map_mono _ _
-  exact isZero_restrict_of_mono f (by exact inferInstance) U.val (hN n hn)
+  have : Mono ((Scheme.Modules.restrictFunctor U.1.ι).map f) := Functor.map_mono _ _
+  exact isZero_restrict_of_mono f (by exact inferInstance) U.1 (hN n hn)
 
 private noncomputable def submoduleLift {X : Scheme.{u}} {M N : X.Modules}
     (f : N ⟶ M) (P : M.Submodule)
@@ -495,18 +495,18 @@ private lemma submoduleInf_isPullback {X : Scheme.{u}} {M : X.Modules}
       refine ⟨(s.fst.val.app U m).property, ?_⟩
       have heq := congrArg (fun k : s.pt ⟶ M => k.val.app U m) s.condition
       change (s.fst.val.app U m).val = (s.snd.val.app U m).val at heq
-      change (s.fst.val.app U m).val ∈ Q.toSubmodule.obj U
+      show (s.fst.val.app U m).val ∈ Q.toSubmodule.obj U
       rw [heq]
       exact (s.snd.val.app U m).property)
   have hf (s : PullbackCone P.ι Q.ι) : lift s ≫ f = s.fst := by
     apply (cancel_mono P.ι).mp
     rw [Category.assoc]
-    change submoduleLift _ _ _ ≫ (P ⊓ Q).ι = s.fst ≫ P.ι
+    show submoduleLift _ _ _ ≫ (P ⊓ Q).ι = s.fst ≫ P.ι
     exact submoduleLift_comp_ι _ _ _
   have hg (s : PullbackCone P.ι Q.ι) : lift s ≫ g = s.snd := by
     apply (cancel_mono Q.ι).mp
     rw [Category.assoc]
-    change submoduleLift _ _ _ ≫ (P ⊓ Q).ι = s.snd ≫ Q.ι
+    show submoduleLift _ _ _ ≫ (P ⊓ Q).ι = s.snd ≫ Q.ι
     exact (submoduleLift_comp_ι _ _ _).trans s.condition
   have : Mono f := mono_submoduleInclusion _
   exact isPullback_of_lift w lift hf hg
@@ -544,12 +544,12 @@ private lemma annihilated_of_mono {X : Scheme.{u}} (I : X.IdealSheafData)
     {M N : X.Modules} (f : M ⟶ N) [Mono f] (h : IsAnnihilated I N) :
     IsAnnihilated I M := by
   intro U a ha m
-  have hf : Function.Injective (f.val.app (op U.val)) :=
+  have hf : Function.Injective (f.val.app (op U.1)) :=
     (AddCommGrpCat.mono_iff_injective _).mp
       ((NatTrans.mono_iff_mono_app ((toPresheaf X).map f)).mp
-        (Functor.map_mono (toPresheaf X) f) (op U.val))
+        (Functor.map_mono (toPresheaf X) f) (op U.1))
   apply hf
-  change f.app U.val (a • m) = f.app U.val 0
+  show f.app U.1 (a • m) = f.app U.1 0
   rw [Scheme.Modules.Hom.app_smul, map_zero]
   exact h U a ha _
 
@@ -596,7 +596,7 @@ private lemma idealPowerMultiple_hom_eq_zero {X : Scheme.{u}}
     (I : X.IdealSheafData) (n : ℕ) (M : X.Modules) [M.IsQuasicoherent] {T : X.Modules}
     (f : (idealPowerMultiple I n M).toSheafOfModules ⟶ T)
     (hf : ∀ (U : X.affineOpens) (a : Γ(X, U)) (ha : a ∈ I.ideal U ^ n)
-      (m : Γ(M, U)), f.val.app (op U.val)
+      (m : Γ(M, U)), f.val.app (op U.1)
         ⟨a • m, (idealPowerMultiple_le_iff I n M _).mp le_rfl U
           (Submodule.smul_mem_smul ha (show m ∈ (⊤ : Submodule Γ(X, U) Γ(M, U))
             from trivial))⟩ = 0) : f = 0 := by
@@ -607,24 +607,24 @@ private lemma idealPowerMultiple_hom_eq_zero {X : Scheme.{u}}
   have hs : m ∈ (idealPowerMultiple I n M).toSubmodule.obj V := s.property
   obtain ⟨U, hUV, hxU, hsU⟩ :=
     exists_affine_restrict_mem_idealPow I n M (V := V.unop) m hs x hx
-  refine ⟨U.val, hUV, hxU, ?_⟩
+  refine ⟨U.1, hUV, hxU, ?_⟩
   have hg := (idealPowerMultiple_le_iff I n M _).mp le_rfl U
   have hzero (m : Γ(M, U)) (hm : m ∈ I.ideal U ^ n •
       (⊤ : Submodule Γ(X, U) Γ(M, U))) :
-      ∃ hmem : m ∈ (idealPowerMultiple I n M).toSubmodule.obj (op U.val),
-        f.val.app (op U.val) ⟨m, hmem⟩ = 0 := by
+      ∃ hmem : m ∈ (idealPowerMultiple I n M).toSubmodule.obj (op U.1),
+        f.val.app (op U.1) ⟨m, hmem⟩ = 0 := by
     refine Submodule.smul_induction_on hm ?_ ?_
     · intro a ha m hm
       exact ⟨hg (Submodule.smul_mem_smul ha hm), hf U a ha m⟩
     · intro m₁ m₂ h₁ h₂
       obtain ⟨hm₁, h₁⟩ := h₁
       obtain ⟨hm₂, h₂⟩ := h₂
-      refine ⟨(idealPowerMultiple I n M).toSubmodule.obj (op U.val)
+      refine ⟨(idealPowerMultiple I n M).toSubmodule.obj (op U.1)
         |>.add_mem hm₁ hm₂, ?_⟩
-      exact (map_add (ConcreteCategory.hom (f.val.app (op U.val))) ⟨m₁, hm₁⟩ ⟨m₂, hm₂⟩).trans
+      exact (map_add (ConcreteCategory.hom (f.val.app (op U.1))) ⟨m₁, hm₁⟩ ⟨m₂, hm₂⟩).trans
         (by rw [h₁, h₂, add_zero])
   have hn := congrArg (fun k => k s) (f.val.naturality (homOfLE hUV).op)
-  change T.presheaf.map (homOfLE hUV).op (f.val.app V s) = T.presheaf.map (homOfLE hUV).op 0
+  show T.presheaf.map (homOfLE hUV).op (f.val.app V s) = T.presheaf.map (homOfLE hUV).op 0
   rw [map_zero]
   exact hn.symm.trans (hzero _ hsU).choose_spec
 
@@ -638,10 +638,10 @@ lemma idealPowerMultipleFunctor_epi {X : Scheme.{u}}
   apply T.isSheaf.section_ext
   intro x hx
   have hlocal := (TopCat.Presheaf.isLocallySurjective_iff _).mp (locallySurjective_of_epi f)
-  obtain ⟨V, hVU, ⟨t, ht⟩, hxV⟩ := hlocal U.val m x hx
+  obtain ⟨V, hVU, ⟨t, ht⟩, hxV⟩ := hlocal U.1 m x hx
   obtain ⟨Wa, hWV, hxW, haW⟩ := exists_affineOpen_restrict_mem_ideal_pow I n hVU hxV ha
   have hWU := hWV.trans hVU
-  let W := Wa.val
+  let W := Wa.1
   let aW : Γ(X, W) := (X.presheaf.map (homOfLE hWU).op).hom a
   let tW : Γ(M, W) := M.presheaf.map (homOfLE hWV).op t
   have htW : f.val.app (op W) tW = N.presheaf.map (homOfLE hWU).op m := by
@@ -659,13 +659,12 @@ lemma idealPowerMultipleFunctor_epi {X : Scheme.{u}}
   have he : ((idealPowerMultipleFunctor I n).map f).val.app (op W) v =
       ((idealPowerMultipleFunctor I n).obj N).presheaf.map (homOfLE hWU).op s := by
     apply Subtype.ext
-    change f.app W (aW • tW) = N.presheaf.map (homOfLE hWU).op (a • m)
+    show f.app W (aW • tW) = N.presheaf.map (homOfLE hWU).op (a • m)
     rw [Scheme.Modules.Hom.app_smul, Scheme.Modules.map_smul]
     exact congrArg (aW • ·) htW
   refine ⟨W, hWU, hxW, ?_⟩
   have hn := congrArg (fun k => k s) (g.val.naturality (homOfLE hWU).op)
-  change T.presheaf.map (homOfLE hWU).op (g.val.app (op U.val) s) =
-      T.presheaf.map (homOfLE hWU).op 0
+  show T.presheaf.map (homOfLE hWU).op (g.val.app (op U.1) s) = T.presheaf.map (homOfLE hWU).op 0
   rw [map_zero]
   exact hn.symm.trans ((congrArg (g.val.app (op W)) he.symm).trans
     (congrArg (fun k => k.val.app (op W) v) hg))
@@ -677,10 +676,10 @@ structure CoherentFiltration {X : Scheme.{u}} (I : X.IdealSheafData)
   zero : obj 0 = ⊤
   coherent : ∀ n, (obj n).toSheafOfModules.IsCoherent
   smul : ∀ n (U : X.affineOpens) (a : Γ(X, U)), a ∈ I.ideal U →
-    ∀ m : Γ(M, U), m ∈ (obj n).toSubmodule.obj (op U.val) →
-      a • m ∈ (obj (n + 1)).toSubmodule.obj (op U.val)
+    ∀ m : Γ(M, U), m ∈ (obj n).toSubmodule.obj (op U.1) →
+      a • m ∈ (obj (n + 1)).toSubmodule.obj (op U.1)
   locallyZero : ∀ U : X.affineOpens, ∃ N : ℕ, ∀ n, N ≤ n →
-    IsZero ((restrictFunctor U.val.ι).obj (obj n).toSheafOfModules)
+    IsZero ((restrictFunctor U.1.ι).obj (obj n).toSheafOfModules)
 
 noncomputable def idealFiltration {X : Scheme.{u}} [IsLocallyNoetherian X]
     (I : X.IdealSheafData) (M : X.Modules) [M.IsCoherent]
@@ -702,7 +701,7 @@ lemma filtrationStep_annihilated {X : Scheme.{u}} {I : X.IdealSheafData}
     IsAnnihilated I (cokernel (filtrationStep P n)) := by
   apply annihilated_cokernel_of_ideal_smul
   intro U a ha m
-  exact ⟨⟨a • (show Γ(M, U.val) from m.val), P.smul n U a ha m.val m.property⟩, Subtype.ext rfl⟩
+  exact ⟨⟨a • (show Γ(M, U.1) from m.val), P.smul n U a ha m.val m.property⟩, Subtype.ext rfl⟩
 
 private lemma filtrationStep_coherent {X : Scheme.{u}} [IsLocallyNoetherian X]
     {I : X.IdealSheafData} {M : X.Modules} (P : CoherentFiltration I M) (n : ℕ) :
@@ -717,7 +716,7 @@ lemma filtrationStep_coproduct_coherent {X : Scheme.{u}} [IsLocallyNoetherian X]
   apply coherent_natCoproduct_of_eventually_isZero_restrict _ (filtrationStep_coherent P)
   intro U
   obtain ⟨N, hN⟩ := P.locallyZero U
-  exact ⟨N, fun n hn => isZero_restrict_cokernel (filtrationStep P n) U.val (hN n hn)⟩
+  exact ⟨N, fun n hn => isZero_restrict_cokernel (filtrationStep P n) U.1 (hN n hn)⟩
 
 noncomputable def comapProjection {X : Scheme.{u}} {M N : X.Modules}
     (f : M ⟶ N) (Q : N.Submodule) :
@@ -732,7 +731,7 @@ lemma comapIsPullback {X : Scheme.{u}} {M N : X.Modules}
   let lift (s : PullbackCone f Q.ι) := submoduleLift s.fst (sheafSubmoduleComap f Q) (by
     intro U m
     have he := congrArg (fun k => k.val.app U m) s.condition
-    change f.val.app U (s.fst.val.app U m) ∈ Q.toSubmodule.obj U
+    show f.val.app U (s.fst.val.app U m) ∈ Q.toSubmodule.obj U
     change f.val.app U (s.fst.val.app U m) = (s.snd.val.app U m).val at he
     rw [he]
     exact (s.snd.val.app U m).property)
@@ -762,14 +761,14 @@ noncomputable def comapFiltration {X : Scheme.{u}} [IsLocallyNoetherian X]
     have := P.coherent n
     exact coherent_of_isPullback (comapIsPullback f (P.obj n))
   smul n U a ha m hm := by
-    change f.app U.val (a • m) ∈ (P.obj (n + 1)).toSubmodule.obj (op U.val)
+    change f.app U.1 (a • m) ∈ (P.obj (n + 1)).toSubmodule.obj (op U.1)
     rw [Scheme.Modules.Hom.app_smul]
     exact P.smul n U a ha _ hm
   locallyZero U := by
     obtain ⟨N, hN⟩ := P.locallyZero U
     refine ⟨N, fun n hn => ?_⟩
     have := comapProjection_mono f (P.obj n)
-    exact isZero_restrict_of_mono (comapProjection f (P.obj n)) (by exact inferInstance) U.val
+    exact isZero_restrict_of_mono (comapProjection f (P.obj n)) (by exact inferInstance) U.1
       (hN n hn)
 
 end

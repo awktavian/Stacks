@@ -48,7 +48,8 @@ universe u
 namespace AlgebraicGeometry.SheafOfModules
 
 attribute [local instance high] Stacks.Cech.Refinement.sectionCommRing
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X : RingedSpace.{u, u}} {A : TopCat.Sheaf CommRingCat.{u} X.carrier} {φ : A ⟶ X.sheaf}
   (B : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras
@@ -74,7 +75,7 @@ theorem deRhamCechPairing_eq_comp :
     deRhamCechPairing B D = Stacks.Cech.LinearCupProduct.ComplexPairing.comp
       (sheafTensorPairingOf A (deRhamComplexPlus B D) (deRhamComplexPlus B D)
         (Stacks.Cech.CupProductSquare.tensorPlus (baseRingedSpace A) (deRhamPlusBase B D)
-          (deRhamPlusBase B D)).property)
+          (deRhamPlusBase B D)).2)
       ((Stacks.Cech.Refinement.sectionsComplex A).map (deRhamPlusMul B D).hom) := by
   refine Stacks.Cech.LinearCupProduct.ComplexPairing.ext' (D := deRhamCechPairing B D)
     fun a b n hn => ?_
@@ -87,14 +88,16 @@ theorem deRhamCechPairing_eq_comp :
   let x' : ((deRhamDifferentialGradedAlgebra B D).complex.X a).val.obj (op (unop Z).left) := x
   let y' : ((deRhamDifferentialGradedAlgebra B D).complex.X b).val.obj (op (unop Z).left) := y
   have hk := congrArg (fun φ => φ.val.app (op (unop Z).left)
-    ((((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+    ((((PresheafOfModules.sheafificationAdjunction (R := ringSheaf A)
+        (𝟙 (ringSheaf A).obj)).unit.app
       (PresheafOfModules.tensorObj ((deRhamDifferentialGradedAlgebra B D).complex.X a).val
         ((deRhamDifferentialGradedAlgebra B D).complex.X b).val)).app (op (unop Z).left))
         (x' ⊗ₜ[A.obj.obj (op (unop Z).left)] y'))) key
   have e₃ : (dgActionComponent (_root_.SheafOfModules.DifferentialGradedModule.regularModule
         (deRhamDifferentialGradedAlgebra B D)) a b ≫
       ((deRhamDifferentialGradedAlgebra B D).complex.XIsoOfEq hn).hom).val.app (op (unop Z).left)
-      ((((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+      ((((PresheafOfModules.sheafificationAdjunction (R := ringSheaf A)
+          (𝟙 (ringSheaf A).obj)).unit.app
       (PresheafOfModules.tensorObj ((deRhamDifferentialGradedAlgebra B D).complex.X a).val
         ((deRhamDifferentialGradedAlgebra B D).complex.X b).val)).app (op (unop Z).left))
         (x' ⊗ₜ[A.obj.obj (op (unop Z).left)] y')) =
@@ -119,7 +122,7 @@ theorem deRhamCechCup_eq_deRhamCohomologyCup (hK : CechComputes A (deRhamComplex
     hypercohomologyMap A (deRhamPlusMul B D) (i + j)
       (cup A hK hK (sheafTensorPairingOf A (deRhamComplexPlus B D) (deRhamComplexPlus B D)
         (Stacks.Cech.CupProductSquare.tensorPlus (baseRingedSpace A) (deRhamPlusBase B D)
-          (deRhamPlusBase B D)).property) i j (i + j) rfl
+          (deRhamPlusBase B D)).2) i j (i + j) rfl
       ((hypercohomologyIsoDeRhamCohomology B D i).inv x)
       ((hypercohomologyIsoDeRhamCohomology B D j).inv y)) :=
     (congrArg (fun P => cup A hK hK P i j (i + j) rfl
@@ -130,7 +133,7 @@ theorem deRhamCechCup_eq_deRhamCohomologyCup (hK : CechComputes A (deRhamComplex
     (baseRingedSpace A) (deRhamPlusMul B D) (i + j)
     (cup A hK hK (sheafTensorPairingOf A (deRhamComplexPlus B D) (deRhamComplexPlus B D)
         (Stacks.Cech.CupProductSquare.tensorPlus (baseRingedSpace A) (deRhamPlusBase B D)
-          (deRhamPlusBase B D)).property) i j (i + j) rfl
+          (deRhamPlusBase B D)).2) i j (i + j) rfl
       ((hypercohomologyIsoDeRhamCohomology B D i).inv x)
       ((hypercohomologyIsoDeRhamCohomology B D j).inv y))
   have e₂ := Stacks.Cech.CupProductSquare.cupPairing_hypercohomologyToCohomologyModule

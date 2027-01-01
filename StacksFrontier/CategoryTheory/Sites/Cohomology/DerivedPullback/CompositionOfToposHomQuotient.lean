@@ -28,8 +28,8 @@ universe v u w v' u' w' v'' u'' w''
 
 noncomputable section
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
-  {Z : RingedSite.{u'', v'', w''}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+  {Z : RingedTopos.{v'', u'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -61,7 +61,7 @@ theorem pullbackMapHomotopyCompIso_trans_hom_app_quotient {P : SheafOfModules.{w
       (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
         ((NatTrans.mapHomologicalComplex τ (ComplexShape.up ℤ)).app N) := by
   subst hτ
-  change (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
+  show (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
       ((Functor.mapHomologicalComplexCompIso (RingedToposHom.pullbackModulesCompIso f g).symm
         (ComplexShape.up ℤ)).hom.app N) ≫
     (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map

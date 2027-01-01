@@ -216,7 +216,7 @@ private lemma scalar_of_residual_scalar
       residualCoordinate (reducedEnd endomorphism) =
         algebraMap R K (coordinate endomorphism) := by
     intro endomorphism
-    change residualBasis.repr (hbase.endHom endomorphism (residualBasis index)) index = _
+    show residualBasis.repr (hbase.endHom endomorphism (residualBasis index)) index = _
     simp only [coordinate, diagonalCoordinate, residualBasis,
       IsBaseChange.basis_apply, IsBaseChange.endHom_comp_apply,
       IsBaseChange.basis_repr_comp_apply]
@@ -227,7 +227,7 @@ private lemma scalar_of_residual_scalar
     intro group endomorphism
     apply hbase.algHom_ext
     intro vector
-    change (hbase.endHom endomorphism) (residual group (specialization vector)) -
+    show (hbase.endHom endomorphism) (residual group (specialization vector)) -
       residual group ((hbase.endHom endomorphism) (specialization vector)) =
         (hbase.endHom (endomorphism ∘ₗ action group - action group ∘ₗ endomorphism))
           (specialization vector)
@@ -315,7 +315,7 @@ private lemma scalar_of_deformation {V : Type m} [AddCommGroup V] [Module k V]
     { deformation.left.obj.base.residueEquiv.toRingEquiv.toAddEquiv with
       map_smul' := by
         intro scalar value
-        change deformation.left.obj.base.residueEquiv
+        show deformation.left.obj.base.residueEquiv
           (IsLocalRing.residue deformation.left.obj.base scalar * value) =
           ringMap scalar * deformation.left.obj.base.residueEquiv value
         rw [map_mul, hring] }
@@ -428,36 +428,36 @@ public theorem automorphismsLiftAlong_continuousDeformationCategory
     (continuousSpecialFiber (Λ := Λ) V ρ₀ hρ₀)
   intro source target ringMap hsurjective first second arrow harrow automorphism
   let := harrow
-  let := automorphism.hom.property
-  have hvertical : automorphism.hom.val.left.hom.base = 𝟙 _ := by
-    have hv := IsHomLift.fac' p (𝟙 target) automorphism.hom.val
-    change automorphism.hom.val.left.hom.base =
-      eqToHom second.property ≫ 𝟙 target ≫ eqToHom second.property.symm at hv
+  let := automorphism.hom.2
+  have hvertical : automorphism.hom.1.left.hom.base = 𝟙 _ := by
+    have hv := IsHomLift.fac' p (𝟙 target) automorphism.hom.1
+    change automorphism.hom.1.left.hom.base =
+      eqToHom second.2 ≫ 𝟙 target ≫ eqToHom second.2.symm at hv
     exact hv.trans (by
       rw [Category.id_comp]
       exact (eqToHom_trans _ _).trans (eqToHom_refl _ _))
   obtain ⟨scalar, hmap, hresidue⟩ := scalar_of_vertical_deformationHom
-    ρ₀ hρ₀ h second.val automorphism.hom.val hvertical
-  have hunit : IsUnit scalar := isUnit_of_map_unit second.val.hom.hom.base.hom scalar
+    ρ₀ hρ₀ h second.1 automorphism.hom.1 hvertical
+  have hunit : IsUnit scalar := isUnit_of_map_unit second.1.hom.hom.base.hom scalar
     (hresidue.symm ▸ isUnit_one)
   have hsurj : Function.Surjective arrow.left.hom.base.hom :=
     surjective_map_of_lift p ringMap arrow hsurjective
   obtain ⟨liftedScalar, hlifted⟩ := hsurj scalar
   have hliftedUnit : IsUnit liftedScalar :=
     isUnit_of_map_unit arrow.left.hom.base.hom liftedScalar (hlifted.symm ▸ hunit)
-  have hliftedResidue : first.val.hom.hom.base.hom liftedScalar = 1 := by
+  have hliftedResidue : first.1.hom.hom.base.hom liftedScalar = 1 := by
     have hw := congrArg (fun morphism => morphism.hom.base.hom liftedScalar) arrow.w
-    change second.val.hom.hom.base.hom (arrow.left.hom.base.hom liftedScalar) =
-      first.val.hom.hom.base.hom liftedScalar at hw
+    change second.1.hom.hom.base.hom (arrow.left.hom.base.hom liftedScalar) =
+      first.1.hom.hom.base.hom liftedScalar at hw
     rw [hlifted, hresidue] at hw
     exact hw.symm
-  let liftedHom := scalarDeformationHom ρ₀ hρ₀ first.val hliftedUnit.unit hliftedResidue
+  let liftedHom := scalarDeformationHom ρ₀ hρ₀ first.1 hliftedUnit.unit hliftedResidue
   have hprojection : p.map liftedHom = 𝟙 _ := rfl
   let : p.IsHomLift (𝟙 source) liftedHom :=
-    IsHomLift.of_fac p (𝟙 source) liftedHom first.property first.property (by simp [hprojection])
+    IsHomLift.of_fac p (𝟙 source) liftedHom first.2 first.2 (by simp [hprojection])
   let fiberHom : first ⟶ first := ⟨liftedHom, inferInstance⟩
   have : IsIso liftedHom :=
-    isIso_scalarDeformationHom V ρ₀ hρ₀ first.val hliftedUnit.unit hliftedResidue
+    isIso_scalarDeformationHom V ρ₀ hρ₀ first.1 hliftedUnit.unit hliftedResidue
   let : p.IsHomLift (𝟙 source) (inv liftedHom) := by
     simpa using IsHomLift.inv p (𝟙 source) liftedHom
   let fiberInverse : first ⟶ first := ⟨inv liftedHom, inferInstance⟩
@@ -466,12 +466,12 @@ public theorem automorphismsLiftAlong_continuousDeformationCategory
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
   apply Hom.ext
-  · change (𝟙 _ ≫ arrow.left.hom.base) =
-      arrow.left.hom.base ≫ automorphism.hom.val.left.hom.base
+  · show (𝟙 _ ≫ arrow.left.hom.base) =
+      arrow.left.hom.base ≫ automorphism.hom.1.left.hom.base
     simp [hvertical]
   · ext vector
-    change arrow.left.hom.map (liftedScalar • vector) =
-      automorphism.hom.val.left.hom.map (arrow.left.hom.map vector)
+    show arrow.left.hom.map (liftedScalar • vector) =
+      automorphism.hom.1.left.hom.map (arrow.left.hom.map vector)
     rw [arrow.left.hom.map_smul, hlifted, hmap]
 
 /-- **The functor of isomorphism classes of deformations of a continuous representation is a
@@ -503,7 +503,7 @@ finite-dimensional continuous representation. -/
 public theorem schlessingerConditionS2_continuousIsomorphismClasses
     (V : Type m) [AddCommGroup V] [Module k V] [Module.Finite k V]
     (ρ₀ : Representation k Γ V) (hρ₀ : IsContinuousRepresentation ρ₀) :
-    SchlessingerConditionS2 (Functor.Elements.π (isomorphismClasses
+    SchlessingerConditionS2 (CategoryOfElements.π (isomorphismClasses
       (BasedCategory.ofFunctor (objectsOverFunctor
         (continuousProjection.{u, w, w, m} (Λ := Λ) (k := k) (Γ := Γ))
         (continuousSpecialFiber (Λ := Λ) V ρ₀ hρ₀)))
@@ -537,7 +537,7 @@ public theorem exists_hull_continuousIsomorphismClasses
     let hpre := (isDeformationCategory_continuousDeformationCategory
       (Λ := Λ) V ρ₀ hρ₀).predeformation
     let F := isomorphismClasses 𝓕 hpre.cofibered
-    ∃ ξ : FormalObject (Functor.Elements.π F),
+    ∃ ξ : FormalObject (CategoryOfElements.π F),
       IsVersal (categoryOfElements_projection_isCofibered F) ξ ∧
         HasBijectiveDifferential (categoryOfElements_projection_isCofibered F) ξ := by
   let hD := isDeformationCategory_continuousDeformationCategory (Λ := Λ) V ρ₀ hρ₀
@@ -550,7 +550,7 @@ public theorem exists_hull_continuousIsomorphismClasses
       (BasedCategory.ofFunctor (objectsOverFunctor
         (continuousProjection.{u, w, w, m} (Λ := Λ) (k := k) (Γ := Γ))
         (continuousSpecialFiber (Λ := Λ) V ρ₀ hρ₀))).p) := ⟨hpre⟩
-  let : Fact (SchlessingerConditionS2 (Functor.Elements.π
+  let : Fact (SchlessingerConditionS2 (CategoryOfElements.π
     (isomorphismClasses (BasedCategory.ofFunctor (objectsOverFunctor
       (continuousProjection.{u, w, w, m} (Λ := Λ) (k := k) (Γ := Γ))
       (continuousSpecialFiber (Λ := Λ) V ρ₀ hρ₀))) hpre.cofibered))) := ⟨hS2⟩
@@ -600,7 +600,7 @@ public theorem isProrepresentableULift_continuousIsomorphismClasses
       (continuousProjection.{u, w, w, m} (Λ := Λ) (k := k) (Γ := Γ))
       (continuousSpecialFiber (Λ := Λ) V ρ₀ hρ₀))
     let F := isomorphismClasses 𝓕c hDcont.predeformation.cofibered
-    let 𝓖 := BasedCategory.ofFunctor (Functor.Elements.π F)
+    let 𝓖 := BasedCategory.ofFunctor (CategoryOfElements.π F)
     let hDel := (isDeformationCategory_iff F).2
       (isDeformationFunctor_continuousIsomorphismClasses V ρ₀ hρ₀ h)
     let hS2el :=

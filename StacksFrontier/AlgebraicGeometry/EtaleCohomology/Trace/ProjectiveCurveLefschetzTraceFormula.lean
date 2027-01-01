@@ -100,12 +100,11 @@ theorem globalLefschetzNumberOfCtf_eq_sum_rationalPointStalkTrace (B : BigEtaleS
     (hK : IsCtf.{u, 0} B X Λ (DerivedCategory.Plus.ι.obj (DerivedCategory.Plus.Q.obj K))) :
     letI : CharP kbar p := charP_of_injective_algebraMap (algebraMap k kbar).injective p
     ∃ hs : ∀ x : rationalPoints gk, StacksDraft.Perfect.IsPerfect
-        (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.val K)),
+        (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.1 K)),
       globalLefschetzNumberOfCtf.{u, 0} B X Λ gk kbar p q hcard hcurve hproj
           (DerivedCategory.Plus.Q.obj K) hK =
         ∑ᶠ x : rationalPoints gk, perfectDerivedTrace Λ ⟨_, hs x⟩
-          (DerivedCategory.Q.map
-              (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val K)) := by
+          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1 K)) := by
   let : CharP kbar p := charP_of_injective_algebraMap (algebraMap k kbar).injective p
   have : IsProper gk := hproj.isProper
   have := hcurve.toIsVariety
@@ -140,11 +139,10 @@ theorem globalLefschetzNumberOfCtf_eq_sum_rationalPointStalkTrace_of_iso (B : Bi
     (C : CochainComplex.Plus (EtaleModules.{u, 0} Λ X.obj)) (e : DerivedCategory.Plus.Q.obj C ≅ K) :
     letI : CharP kbar p := charP_of_injective_algebraMap (algebraMap k kbar).injective p
     ∃ hs : ∀ x : rationalPoints gk, StacksDraft.Perfect.IsPerfect
-        (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.val C)),
+        (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.1 C)),
       globalLefschetzNumberOfCtf.{u, 0} B X Λ gk kbar p q hcard hcurve hproj K hK =
         ∑ᶠ x : rationalPoints gk, perfectDerivedTrace Λ ⟨_, hs x⟩
-          (DerivedCategory.Q.map
-              (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val C)) := by
+          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1 C)) := by
   have hC := IsCtf.of_iso B X Λ (DerivedCategory.Plus.ι.mapIso e).symm hK
   obtain ⟨hs, h⟩ := globalLefschetzNumberOfCtf_eq_sum_rationalPointStalkTrace B X Λ gk kbar p q
     hcard hcop hcurve hproj C hC

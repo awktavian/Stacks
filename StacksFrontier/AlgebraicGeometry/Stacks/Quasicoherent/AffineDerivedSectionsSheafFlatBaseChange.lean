@@ -43,9 +43,6 @@ In the namespace `AlgebraicGeometry.Stack.FlatFppf`:
 * [Stacks Project, Tag 0H0B](https://stacks.math.columbia.edu/tag/0H0B)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Stack.FlatFppf.isDenseSubsite_affineInclusion_fppfTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -99,7 +96,7 @@ theorem isSheaf_of_isIso_restrictionBaseChange_flat_of_flat_refinements
     inferInstanceAs (Precoverage.IsStableUnderBaseChange
       ((Scheme.precoverage flatSchemeMorphisms.{u}).comap L))
   have he : E.presieve₀ ∈ K U := by
-    change E.presieve₀.map L ∈ (Scheme.precoverage @Flat) (L.obj U)
+    show E.presieve₀.map L ∈ (Scheme.precoverage @Flat) (L.obj U)
     simpa only [PreZeroHypercover.presieve₀_map] using hE
   have he' : (E.pullback₂ f).presieve₀ ∈ K V :=
     K.mem_coverings_of_isPullback _ he _ _ _
@@ -198,6 +195,10 @@ namespace AlgebraicGeometry.Stack.FlatFppf
 
 attribute [local instance] hasSheafify_fppfAssociatedTopology_succ
   wEqualsLocallyBijective_fppfAssociatedTopology_succ
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 

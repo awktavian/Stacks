@@ -90,8 +90,8 @@ cohomological dimension `S.degreeBound V hV` on the weak Serre subcategory `S.A`
 isomorphism on degree-`j` cohomology after that functor. -/
 private theorem isIso_rightDerivedEvaluation_map_of_window
     (S : OlssonLaszloSituation.{v, u, wRing, wModule})
-    (V : S.C) (hV : V ∈ S.B) (𝒰 : PreZeroHypercover.{max u v} V)
-    (h𝒰 : 𝒰 ∈ (S.coverings V hV).cov) (i : 𝒰.I₀)
+    (V : S.C) (hV : S.B V) (𝒰 : PreZeroHypercover.{max u v} V)
+    (h𝒰 : (S.coverings V hV).cov 𝒰) (i : 𝒰.I₀)
     {K L : DerivedCategory.Plus (SheafOfModules.{wModule} S.O)}
     (hK : ∀ q, S.A ((DerivedCategory.Plus.homologyFunctor _ q).obj K))
     (hL : ∀ q, S.A ((DerivedCategory.Plus.homologyFunctor _ q).obj L))
@@ -113,7 +113,7 @@ private theorem isIso_rightDerivedEvaluation_map_of_window
   · intro X a ha
     have : (E.rightDerivedFunctorPlus.obj X).IsGE a :=
       CategoryTheory.Functor.isGE_rightDerivedFunctorPlus_obj E X a
-    change (DerivedCategory.Plus.ι.obj (E.rightDerivedFunctorPlus.obj X)).IsGE a
+    show (DerivedCategory.Plus.ι.obj (E.rightDerivedFunctorPlus.obj X)).IsGE a
     infer_instance
 
 /-- **One stage of an eventually constant tower works uniformly over a basis object.** For a
@@ -131,8 +131,8 @@ private theorem exists_eventual_stage_rightDerived_evaluation
       (K.obj (.op n))))
     (ℋ : ℤ → SheafOfModules.{wModule} S.O)
     (e : ∀ j : ℤ, EventuallyConstantValue (K ⋙ DerivedCategory.Plus.homologyFunctor _ j) (ℋ j))
-    (V : S.C) (hV : V ∈ S.B) (j : ℤ) :
-    ∃ N : ℕ, ∀ (𝒰 : PreZeroHypercover.{max u v} V), 𝒰 ∈ (S.coverings V hV).cov →
+    (V : S.C) (hV : S.B V) (j : ℤ) :
+    ∃ N : ℕ, ∀ (𝒰 : PreZeroHypercover.{max u v} V), (S.coverings V hV).cov 𝒰 →
       ∀ (i : 𝒰.I₀) (n : ℕ) (hn : N ≤ n) (r : ℤ), r = j - 1 ∨ r = j →
         IsIso ((K ⋙ (SheafOfModules.evaluation S.O (.op (𝒰.X i))).rightDerivedFunctorPlus ⋙
           DerivedCategory.Plus.homologyFunctor _ r).map (homOfLE hn).op) := by
@@ -163,8 +163,8 @@ private theorem isIso_sheaf_homology_cocone_projection
     (j : ℤ) (n₀ : ℕ)
     (htail : (I ⋙ HomologicalComplex.homologyFunctor _ (.up ℤ) j).IsEventuallyConstantTo
       (.op n₀))
-    (hlocal : ∀ V (hV : V ∈ S.B), ∃ N : ℕ,
-      ∀ (𝒰 : PreZeroHypercover.{max u v} V), 𝒰 ∈ (S.coverings V hV).cov →
+    (hlocal : ∀ V (hV : S.B V), ∃ N : ℕ,
+      ∀ (𝒰 : PreZeroHypercover.{max u v} V), (S.coverings V hV).cov 𝒰 →
       ∀ (i : 𝒰.I₀) (n : ℕ) (hn : N ≤ n) (r : ℤ), r = j - 1 ∨ r = j →
         IsIso (((I ⋙ (SheafOfModules.evaluation S.O (.op (𝒰.X i))).mapHomologicalComplex
           (.up ℤ)) ⋙ HomologicalComplex.homologyFunctor _ (.up ℤ) r).map
@@ -270,8 +270,8 @@ theorem isIso_cohomologyToEventuallyConstantValue
       (.op (e j).index) := by
     intro n f
     exact (NatIso.isIso_map_iff hc f).2 ((e j).isEventuallyConstant f)
-  have hlocal : ∀ V (hV : V ∈ S.B), ∃ N : ℕ,
-      ∀ (𝒰 : PreZeroHypercover.{max u v} V), 𝒰 ∈ (S.coverings V hV).cov →
+  have hlocal : ∀ V (hV : S.B V), ∃ N : ℕ,
+      ∀ (𝒰 : PreZeroHypercover.{max u v} V), (S.coverings V hV).cov 𝒰 →
       ∀ (i : 𝒰.I₀) (n : ℕ) (hn : N ≤ n) (r : ℤ), r = j - 1 ∨ r = j →
         IsIso (((Ic ⋙ (SheafOfModules.evaluation S.O (.op (𝒰.X i))).mapHomologicalComplex
           (.up ℤ)) ⋙ HomologicalComplex.homologyFunctor _ (.up ℤ) r).map

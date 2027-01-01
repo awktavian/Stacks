@@ -46,9 +46,6 @@ hypotheses, and does not assume `f` flat.
 * [Stacks Project, Tag 01AH](https://stacks.math.columbia.edu/tag/01AH)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory
@@ -59,7 +56,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') (Y : ClosedSubspaces B S hS Y'.obj)
+    {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') (Y : ClosedSubspaces B S hS Y'.1)
 
 /-- At the fibre product square of a morphism `g : X' ⟶ Y'` and a closed subspace `Y ⊆ Y'`, the
 canonical map of conormal modules `f^*𝒞_{Y/Y'} ⟶ 𝒞_{g⁻¹(Y)/X'}` is an isomorphism exactly when it
@@ -72,7 +69,7 @@ theorem isIso_conormalMap_preimage_iff_mono :
         (preimageProjection B S hS g Y)
         (conormalEtaleRestrictionSquare B S hS g Y)) := by
   have := epi_conormalMap B S hS g Y
-  exact ⟨fun _ => IsIso.mono_of_iso _, fun _ => isIso_of_mono_of_epi _⟩
+  exact ⟨fun _ => inferInstance, fun _ => isIso_of_mono_of_epi _⟩
 
 /-- Let `(f, f') : (X ⊆ X') → (Y ⊆ Y')` be a morphism of first-order thickenings of algebraic
 spaces in which `X = Y ×_{Y'} X'`, that is in which the upper closed subspace is the inverse image
@@ -82,8 +79,8 @@ is an isomorphism. The first-order thickening conditions on `Y ⊆ Y'` and on `g
 taken as hypotheses. -/
 @[stacks 06BH "(1) implies (2), with f' flat as a morphism of small etale ringed topoi"]
 theorem isIso_conormalMap_firstOrderThickening_of_isFlat
-    (_hY : IsFirstOrderThickening B S hS Y' Y.val)
-    (_hX : IsFirstOrderThickening B S hS X' (preimageSubspace B S hS g Y).val)
+    (_hY : IsFirstOrderThickening B S hS Y' Y.1)
+    (_hX : IsFirstOrderThickening B S hS X' (preimageSubspace B S hS g Y).1)
     (hg : (smallEtaleRingedToposHom B S hS g).IsFlat) :
     IsIso (conormalMap B S hS (preimageSubspace B S hS g Y) Y g
       (preimageProjection B S hS g Y)

@@ -88,13 +88,11 @@ theorem isQuasicoherentOnSite_of_isIso_restrictionBaseChange_of_isCoverDense
     H.IsQuasicoherentOnSite := by
   let J := G.inducedTopology K
   have : ∀ U : C, HasWeakSheafify (J.over U) AddCommGrpCat.{w} := fun U =>
-    (GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{w}
-        (J.over U)).isRightAdjoint
+    (GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{w} (J.over U)).1
   have : ∀ U : C, (J.over U).WEqualsLocallyBijective AddCommGrpCat.{w} := fun U =>
     GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
   have : ∀ V : D, HasWeakSheafify (K.over V) AddCommGrpCat.{w} := fun V =>
-    (GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{w}
-        (K.over V)).isRightAdjoint
+    (GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{w} (K.over V)).1
   have : ∀ V : D, (K.over V).WEqualsLocallyBijective AddCommGrpCat.{w} :=
     fun V => GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
   have : ∀ (U : C) (X : (Over (G.obj U))ᵒᵖ),
@@ -124,7 +122,7 @@ attribute [local instance] isContinuous_inclusion' isCocontinuous_inclusion'
 
 /-- The flat objects of an algebraic stack lying over affine schemes. -/
 abbrev affineObject : ObjectProperty (FlatFppf B S hS 𝒳) :=
-  fun y => IsAffine (𝒳.val.val.p.obj y.obj).left.obj
+  fun y => IsAffine (𝒳.val.val.p.obj y.obj).left.1
 
 /-- **The flat objects over affine schemes are cover dense in the flat-fppf site**: every flat
 object is covered by flat objects over affine schemes, the lifts of an affine open covering of
@@ -151,7 +149,7 @@ theorem isQuasicoherentOnSite_of_isIso_restrictionBaseChange_affine
       (subsiteRingedTopos B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids B.topology le_rfl
         (objectProperty B S hS 𝒳)).O))
     (hH : ∀ ⦃y y' : FlatFppf B S hS 𝒳⦄ (f : y ⟶ y'),
-      IsAffine (𝒳.val.val.p.obj y.obj).left.obj → IsAffine (𝒳.val.val.p.obj y'.obj).left.obj →
+      IsAffine (𝒳.val.val.p.obj y.obj).left.1 → IsAffine (𝒳.val.val.p.obj y'.obj).left.1 →
       IsIso (Stacks.PresheafOfModules.restrictionBaseChange
         (R := (subsiteStructureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids B.topology
           le_rfl (objectProperty B S hS 𝒳)).obj) H.val f.op)) :

@@ -50,8 +50,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
-  structureSheafRing
+attribute [local implicit_reducible] TopCat.Sheaf
+  AlgebraicGeometry.Scheme.Modules CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf structureSheafRing
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
   AlgebraicGeometry.Scheme.Modules.instCategory AlgebraicGeometry.Scheme.Modules.Hom
 
@@ -61,6 +62,7 @@ section Paste
 
 open Stacks.AlgebraicGeometry.AffinePushforward
 
+attribute [local implicit_reducible] CategoryTheory.TwoSquare
 
 namespace Scheme.Modules
 
@@ -164,6 +166,7 @@ section AlongComposite
 open Stacks.RingedSpace PresheafOfModules TopologicalSpace
 open scoped TensorProduct
 
+attribute [local implicit_reducible] CategoryTheory.TwoSquare
 
 /-- A four-fold composite of morphisms of sheaves of modules, evaluated at a local section
 through the values of the four factors. -/
@@ -198,7 +201,7 @@ private theorem mateEquiv_whiskerBottom {C D E F : Type*} [Category C] [Category
     Functor.whiskerLeft_app, Functor.whiskerRight_app, mateEquiv_app, Category.assoc,
     ← Functor.map_comp]
   exact congrArg
-    (fun t => adj₂.unit.app (G.obj (R₁.obj d)) ≫ R₂.map (w.app (R₁.obj d) ≫ t))
+    (fun t => adj₂.unit.app (G.obj (R₁.obj d)) ≫ R₂.map (w.natTrans.app (R₁.obj d) ≫ t))
     (α.naturality (adj₁.counit.app d)).symm
 
 /-- The abstract comparison morphism of an adjunction and a pair of binary functors is the mate
@@ -294,7 +297,7 @@ theorem projectionFormulaSourceNatTrans_eq_mateEquiv (H : S.Modules) :
         (modulePullbackPushforwardAdjunction h.toLRSHom.toShHom)
         (pullbackTensorRightNatTrans h H) := by
   refine NatTrans.ext (funext fun G => ?_)
-  change projectionFormulaMap h G H = _
+  show projectionFormulaMap h G H = _
   refine Eq.trans ?_ (mateEquiv_app
     (modulePullbackPushforwardAdjunction h.toLRSHom.toShHom)
     (modulePullbackPushforwardAdjunction h.toLRSHom.toShHom)
@@ -401,8 +404,9 @@ theorem comparison_comp (A B : SheafOfModules.{u} (structureRingSheaf X₀.toRin
       ((opensMap k.toLRSHom.toShHom).op.obj U) _ _)
     ((tensorSheaf_map_unit_tmul X₂.toRingedSpace ((pullbackCompNatIso g k).inv.app A)
         ((pullbackCompNatIso g k).inv.app B) _ _ _).trans ?_)
-  refine congrArg (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-      (X₂.toRingedSpace).sheaf).unit.app
+  refine congrArg (Hom.app ((PresheafOfModules.sheafificationAdjunction
+      (R := Stacks.RingedSpace.structureRingSheaf (X₂.toRingedSpace)) (𝟙
+      (Stacks.RingedSpace.structureRingSheaf (X₂.toRingedSpace)).obj)).unit.app
       (PresheafOfModules.tensorObj (O := (X₂.toRingedSpace).presheaf) (((pullbackFunctor
       (g ≫ k).toLRSHom.toShHom).obj A)).val (((pullbackFunctor
       (g ≫ k).toLRSHom.toShHom).obj B)).val))
@@ -426,7 +430,7 @@ theorem pullbackTensorRightNatTrans_comp
   refine (pullbackTensorRightNatTrans_app (g ≫ k) H A).trans
     ((comparison_comp g k A H).trans ?_)
   dsimp only [TwoSquare.whiskerBottom, TwoSquare.whiskerLeft, TwoSquare.whiskerRight,
-    TwoSquare.vComp, Functor.associator,
+    TwoSquare.vComp, TwoSquare.natTrans, Functor.associator,
     Functor.whiskerLeft, Functor.whiskerRight]
   simp only [Category.assoc]
   rfl

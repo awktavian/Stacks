@@ -80,7 +80,7 @@ theorem isWeaklyContractible_of_disjointCover {I : Type*} {X : C} (V : I → C)
     exact F.property.isSheafFor _ hcover
   obtain ⟨tX, htX, -⟩ := (Presieve.isSheafFor_arrows_iff F.obj f).mp hF t hcompat
   refine ⟨tX, ?_⟩
-  change φ.hom.app (op X) tX = s
+  show φ.hom.app (op X) tX = s
   apply (G.property.isSheafFor _ hcover).isSeparatedFor.ext
   intro Z a ha
   obtain ⟨Y, b, c, hc, rfl⟩ := ha
@@ -146,28 +146,28 @@ private theorem exists_wContractible_cover_of_affineOpen (U : B.Scheme)
     ∃ (V : B.Scheme) (f : V ⟶ U),
       IsAffine V.obj ∧ V.obj.size ≤ Cardinal.proetaleBound U.obj.size ∧
         B.topology.IsWeaklyContractible V ∧ WeaklyEtale (B.inclusion.map f) ∧
-        Set.range (B.inclusion.map f).base = (W.val : Set U.obj) := by
+        Set.range (B.inclusion.map f).base = (W.1 : Set U.obj) := by
   let W₀ : B.Scheme :=
-    ⟨(W.val : Scheme.{u}), (Scheme.size_coe_opens_le U.obj W.val).trans_lt U.property⟩
-  have _ : IsAffine W₀.obj := W.property
-  let q : W₀ ⟶ U := B.inclusion.preimage W.val.ι
-  have hq : B.inclusion.map q = W.val.ι := B.inclusion.map_preimage _
+    ⟨(W.1 : Scheme.{u}), (Scheme.size_coe_opens_le U.obj W.1).trans_lt U.property⟩
+  have _ : IsAffine W₀.obj := W.2
+  let q : W₀ ⟶ U := B.inclusion.preimage W.1.ι
+  have hq : B.inclusion.map q = W.1.ι := B.inclusion.map_preimage _
   obtain ⟨V, g, -, haff, hwc, hwe, hsurj, hsize⟩ :=
     exists_affine_indEtale_wContractible_cover_size_le B W₀
   have _ : IsAffine V.obj := haff
   have _ : WeaklyEtale (B.inclusion.map g) := hwe
   have _ : Surjective (B.inclusion.map g) := hsurj
-  have hmap : B.inclusion.map (g ≫ q) = B.inclusion.map g ≫ W.val.ι := by
+  have hmap : B.inclusion.map (g ≫ q) = B.inclusion.map g ≫ W.1.ι := by
     rw [B.inclusion.map_comp, hq]
   refine ⟨V, g ≫ q, haff,
-    hsize.trans (proetaleBound_mono (Scheme.size_coe_opens_le U.obj W.val)),
+    hsize.trans (proetaleBound_mono (Scheme.size_coe_opens_le U.obj W.1)),
     ((isWContractible_globalSections_tfae B V).out 1 2).mp hwc, ?_, ?_⟩
   · rw [hmap]
     infer_instance
   · rw [hmap]
-    have hcomp : ⇑(B.inclusion.map g ≫ W.val.ι).base =
-        ⇑W.val.ι.base ∘ ⇑(B.inclusion.map g).base := by
-      ext y; exact Scheme.Hom.comp_apply (B.inclusion.map g) W.val.ι y
+    have hcomp : ⇑(B.inclusion.map g ≫ W.1.ι).base =
+        ⇑W.1.ι.base ∘ ⇑(B.inclusion.map g).base := by
+      ext y; exact Scheme.Hom.comp_apply (B.inclusion.map g) W.1.ι y
     rw [hcomp, Set.range_comp, hsurj.surj.range_eq, Set.image_univ, Scheme.Opens.range_ι]
 
 /-! ### One-element covers -/
@@ -198,13 +198,13 @@ private theorem exists_singleton_cover_of_family (U : B.Scheme) {I : Type u}
   have hι (i : I) : B.inclusion.map (ι i) = Sigma.ι Y i := B.inclusion.map_preimage _
   let p : W ⟶ U := B.inclusion.preimage f₀
   have hp : B.inclusion.map p = f₀ := B.inclusion.map_preimage _
-  have hdesc (i : I) : Sigma.ι Y i ≫ f₀ = B.inclusion.map (f i) := Sigma.ι_comp_desc _ i
+  have hdesc (i : I) : Sigma.ι Y i ≫ f₀ = B.inclusion.map (f i) := Sigma.ι_desc _ i
   have _ : MorphismProperty.ContainsIdentities (@WeaklyEtale : MorphismProperty Scheme.{u}) :=
     MorphismProperty.IsMultiplicative.toContainsIdentities
   have hcover : Sieve.ofArrows V ι ∈ B.topology W := by
     apply Precoverage.generate_mem_toGrothendieck
     rw [B.precoverage_eq_comap, Precoverage.mem_comap_iff, Presieve.map_ofArrows]
-    change Presieve.ofArrows Y (fun i ↦ B.inclusion.map (ι i)) ∈ _
+    show Presieve.ofArrows Y (fun i ↦ B.inclusion.map (ι i)) ∈ _
     simp only [hι]
     refine zariskiPrecoverage_le_proetalePrecoverage _ ?_
     rw [Scheme.zariskiPrecoverage, Scheme.ofArrows_mem_precoverage_iff]
@@ -254,14 +254,14 @@ private theorem exists_singleton_cover_of_family (U : B.Scheme) {I : Type u}
       (Scheme.singleton_mem_precoverage_iff (P := @WeaklyEtale) f₀).2 ⟨hf₀surj, hf₀we⟩
   refine ⟨W, p, Iso.refl _, ⟨?_, (B.covering_isSite.1 (𝟙 U)).2⟩, hWwc, by rw [hp]; exact hf₀we⟩
   rw [B.isProetaleCovering_iff]
-  change (PreZeroHypercover.singleton.{u + 1} (B.inclusion.map p)).presieve₀ ∈ _
+  show (PreZeroHypercover.singleton.{u + 1} (B.inclusion.map p)).presieve₀ ∈ _
   rwa [hp]
 
 /-- **A family whose members surject onto the affine opens of the target is a quasi-compact
 cover.** -/
 private theorem quasiCompactCover_of_range_eq {X : Scheme.{u}} (E : PreZeroHypercover.{u} X)
     (a : X.affineOpens → E.I₀) (hcpt : ∀ i, CompactSpace (E.X i))
-    (hrange : ∀ W : X.affineOpens, Set.range (E.f (a W)).base = (W.val : Set X)) :
+    (hrange : ∀ W : X.affineOpens, Set.range (E.f (a W)).base = (W.1 : Set X)) :
     QuasiCompactCover E := by
   refine ⟨fun {H} hH ↦ ?_⟩
   refine ⟨{a (⟨H, hH⟩ : X.affineOpens)}, Set.finite_singleton _, fun _ _ ↦ ⊤, fun i _ ↦ ?_, ?_⟩
@@ -276,7 +276,7 @@ private theorem exists_family_of_affineOpens (U : B.Scheme) :
     ∃ (V : U.obj.affineOpens → B.Scheme) (f : ∀ W, V W ⟶ U),
       (∀ W, IsAffine (V W).obj) ∧ (∀ W, (V W).obj.size ≤ Cardinal.proetaleBound U.obj.size) ∧
         (∀ W, B.topology.IsWeaklyContractible (V W)) ∧ (∀ W, WeaklyEtale (B.inclusion.map (f W))) ∧
-        (∀ W, Set.range (B.inclusion.map (f W)).base = (W.val : Set U.obj)) ∧
+        (∀ W, Set.range (B.inclusion.map (f W)).base = (W.1 : Set U.obj)) ∧
         QuasiCompactCover (⟨U.obj.affineOpens, fun W ↦ (V W).obj,
           fun W ↦ B.inclusion.map (f W)⟩ : PreZeroHypercover.{u} U.obj) := by
   choose V f haff hsize hwc hwe hrange using
@@ -335,14 +335,14 @@ theorem exists_affine_weaklyContractible_weaklyEtale_singleton_covering (U : B.S
   let A : Type u := {O : U.obj.Opens // O ∈ Us}
   have _ : Finite A := hUsfin.to_subtype
   choose n b O hO hOeq using fun W : A ↦
-    QuasiCompactCover.exists_isAffineOpen_of_isCompact E (hUs W.property).isCompact
+    QuasiCompactCover.exists_isAffineOpen_of_isCompact E (hUs W.2).isCompact
   let I : Type u := Σ W : A, Fin (n W)
   have _ : Finite I := inferInstanceAs (Finite (Σ W : A, Fin (n W)))
   let a : I → U.obj.affineOpens := fun i ↦ b i.1 i.2
   let E₀ : PreZeroHypercover.{u} U.obj :=
     ⟨I, fun i ↦ (V (a i)).obj, fun i ↦ B.inclusion.map (f (a i))⟩
-  have hcover : (⋃ W : A, ((W.val : U.obj.Opens) : Set U.obj)) = Set.univ := by
-    calc (⋃ W : A, ((W.val : U.obj.Opens) : Set U.obj)) = ⋃ O ∈ Us, (O : Set U.obj) := by
+  have hcover : (⋃ W : A, ((W.1 : U.obj.Opens) : Set U.obj)) = Set.univ := by
+    calc (⋃ W : A, ((W.1 : U.obj.Opens) : Set U.obj)) = ⋃ O ∈ Us, (O : Set U.obj) := by
           simp [A]
       _ = ((sSup Us : U.obj.Opens) : Set U.obj) := TopologicalSpace.Opens.coe_sSup
       _ = Set.univ := by rw [← hUseq]; rfl
@@ -351,7 +351,7 @@ theorem exists_affine_weaklyContractible_weaklyEtale_singleton_covering (U : B.S
     inferInstance
   have hfpqc : E₀.presieve₀ ∈ Scheme.fpqcPrecoverage U.obj := by
     refine (mem_fpqcPrecoverage_iff_exists_affine_open_cover (f := E₀.f)).2
-      ⟨hflat, A, fun W ↦ W.val, fun W ↦ hUs W.property, hcover, fun W ↦ ?_⟩
+      ⟨hflat, A, fun W ↦ W.1, fun W ↦ hUs W.2, hcover, fun W ↦ ?_⟩
     exact ⟨n W, fun j ↦ (⟨W, j⟩ : I), O W, fun j ↦ (hO W j).isCompact, hOeq W⟩
   have hE₀qc : QuasiCompactCover E₀ :=
     Scheme.presieve₀_mem_qcPrecoverage_iff.mp hfpqc.1

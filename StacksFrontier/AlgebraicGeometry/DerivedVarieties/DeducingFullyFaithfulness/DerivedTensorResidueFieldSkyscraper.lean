@@ -28,11 +28,7 @@ degree-`i` cohomology of `K` vanishes on an open neighbourhood of `x`; if it has
 * `AlgebraicGeometry.exists_mem_isZero_stalkHomology_of_derivedTensor_residueField`:
   part (5), one degree at a time.
 * `AlgebraicGeometry.exists_mem_forall_isZero_stalkHomology_of_derivedTensor_residueField`:
-  the derived-stalk form of part (6), all degrees at once.
-
-The forms with `H^i(X, K ⊗^𝐋_{𝒪_X} 𝒪_x)` in place of the derived stalk are in
-`LocalVanishingCriteria` of
-`StacksFrontier.AlgebraicGeometry.DerivedVarieties.DeducingFullyFaithfulness`.
+  part (6), all degrees at once.
 
 ## Implementation notes
 

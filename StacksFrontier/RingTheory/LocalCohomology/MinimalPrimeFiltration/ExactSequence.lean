@@ -54,8 +54,7 @@ unrelated sequence.
 Only the identifications `stage` and `comparison` are produced by existence statements rather
 than named constructions — see
 `StacksFrontier/RingTheory/LocalCohomology/MinimalPrimeFiltration/PrincipalCutFirstCohomology.lean`
-and `StacksFrontier/RingTheory/LocalCohomology/MinimalPrimeFiltration/MinimalPrimeComparison.lean` —
-which is why the whole package is an existence
+and `StacksFrontier/RingTheory/LocalCohomology/MinimalPrimeFiltration/MinimalPrimeComparison.lean` — which is why the whole package is an existence
 statement. Everything else is a construction: `exactSequenceData` takes those two families as
 arguments and builds the data, so a client that has them in hand gets the actual maps rather
 than a chosen witness, and `nonempty_exactSequenceData` is that construction fed by choice.
@@ -104,14 +103,14 @@ theorem finite_minimalPrimes_nonzero_localization (A : Type u) [CommRing A] [IsN
       (ModuleCat.localizedModuleMkLinearMap
         (localCohomologyWithSupportIn.{u, v} A T K i) p.asIdeal.primeCompl) x ≠ 0}.Finite := by
   obtain ⟨J, y, rfl⟩ := exists_closedSupport_representative.{u, v} A T hT K i x
-  refine (finite_minimalSupportPrimes_in_closedSupport T (OrderDual.ofDual J).val
-    (OrderDual.ofDual J).property).subset ?_
+  refine (finite_minimalSupportPrimes_in_closedSupport T (OrderDual.ofDual J).1
+    (OrderDual.ofDual J).2).subset ?_
   rintro p ⟨hpdiff, hne⟩
   refine ⟨hpdiff, ?_⟩
   by_contra hpI
   refine hne ?_
   rw [localizedModuleMk_natural p.asIdeal.primeCompl
-      (changeOfSupport A (OrderDual.ofDual J).property K i) y,
+      (changeOfSupport A (OrderDual.ofDual J).2 K i) y,
     localCohomology_localizes_zero_outside_support (ClosedSupportIdeal.support A J) K i p hpI y,
     map_zero]
 

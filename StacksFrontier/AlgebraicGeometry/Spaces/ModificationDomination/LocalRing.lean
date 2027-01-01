@@ -73,23 +73,11 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_LocalRing :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site, as a high-priority shortcut. -/
-local instance (priority := high) hasPullback_presheaf_LocalRing
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- Two morphisms into a space over `W` which is an isomorphism over `U` agree once they agree
 over `W` through `U`. -/
 theorem eq_of_comp_eq_of_isIso_pullback_snd {X W T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : X ⟶ W) (U : Subfunctor W) [IsIso (pullback.snd f U.ι)] {p q : T ⟶ X}
     (r : T ⟶ U.toFunctor) (hp : p ≫ f = r ≫ U.ι) (hq : q ≫ f = r ≫ U.ι) : p = q := by
-  have : Mono (pullback.snd f U.ι) := IsIso.mono_of_iso _
   have h : pullback.lift p r hp = pullback.lift q r hq := by
     rw [← cancel_mono (pullback.snd f U.ι), pullback.lift_snd, pullback.lift_snd]
   simpa only [pullback.lift_fst] using congrArg (· ≫ pullback.fst f U.ι) h
@@ -184,7 +172,7 @@ theorem exists_isAdmissibleBlowup_dominating_of_isAffine (W : BigFppfOver B S hS
     exists_supportSet_eq_compl_flat_strictTransformToBlowUp ((BigFppfOver.toScheme B S hS).map g)
       U₀ (TopologicalSpace.NoetherianSpace.isCompact _)
   have hbl := isBlowupAlong_schemeSpaceMap_blowUpObjHom W K hKfp
-  have hZpts : subspacePointSet B S hS (yoneda.obj W) (closedSubspaceOfIdeal W K).val =
+  have hZpts : subspacePointSet B S hS (yoneda.obj W) (closedSubspaceOfIdeal W K).1 =
       (subspacePointSet B S hS (yoneda.obj W) U)ᶜ := by
     rw [subspacePointSet_closedSubspaceOfIdeal, subspacePointSet,
       range_pointsMap_ι_openSubspaceOfPoints, ← Set.preimage_compl]
@@ -192,8 +180,8 @@ theorem exists_isAdmissibleBlowup_dominating_of_isAffine (W : BigFppfOver B S hS
   refine ⟨schemeSpace (blowUpObj W K), schemeSpaceMap (blowUpObjHom W K),
     ⟨closedSubspaceOfIdeal W K, isFinitePresentation_closedSubspaceOfIdeal W K hKfp,
       by
-        change Disjoint (subspacePointSet B S hS (yoneda.obj W) U)
-          (subspacePointSet B S hS (yoneda.obj W) (closedSubspaceOfIdeal W K).val)
+        show Disjoint (subspacePointSet B S hS (yoneda.obj W) U)
+          (subspacePointSet B S hS (yoneda.obj W) (closedSubspaceOfIdeal W K).1)
         rw [hZpts]
         exact disjoint_compl_right, hbl⟩, ?_⟩
   have hP := AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS (blowUpObj W K)
@@ -275,10 +263,10 @@ theorem exists_isAdmissibleBlowup_dominating_of_isLocalRing {A : Type u} [CommRi
     exists_isAdmissibleBlowup_dominating_of_isAffine (FormalSpace.affineOver B S hS hA s) U₀ X
       hX.source_isAlgebraicSpace hf
   refine ⟨S', b, ⟨Z, hZfp, ?_, hZbl⟩, g, hg⟩
-  change Disjoint (subspacePointSet B S hS (yoneda.obj (FormalSpace.affineOver B S hS hA s))
+  show Disjoint (subspacePointSet B S hS (yoneda.obj (FormalSpace.affineOver B S hS hA s))
       (openSubspaceOfPoints B S hS (yoneda.obj (FormalSpace.affineOver B S hS hA s))
       (FormalSpace.zeroLocusPoints B S hS hA s (IsLocalRing.maximalIdeal A))ᶜ))
-    (subspacePointSet B S hS (yoneda.obj (FormalSpace.affineOver B S hS hA s)) Z.val)
+    (subspacePointSet B S hS (yoneda.obj (FormalSpace.affineOver B S hS hA s)) Z.1)
   rw [hUeq]
   exact hZdisj
 

@@ -65,7 +65,7 @@ private theorem flat_compHom_of_bijective {R S M : Type u} [CommRing R] [CommRin
   let := Module.compHom M e
   let := e.toAlgebra
   have : IsScalarTower R S M := ⟨fun r s m => by
-    change (e r * s) • m = e r • s • m
+    show (e r * s) • m = e r • s • m
     rw [mul_smul]⟩
   have : Module.Flat R S := RingHom.Flat.of_bijective he
   exact Module.Flat.trans R S M
@@ -93,13 +93,13 @@ private theorem flat_compHomSubmodule {R B : Type u} [CommRing R] [CommRing B] [
     Module.Flat R (compHomSubmodule ψ hψ N) := by
   let := Module.compHom B ψ
   let e : compHomSubmodule ψ hψ N ≃ₗ[R] N :=
-    { toFun := fun x => ⟨x.val, x.property⟩
-      invFun := fun x => ⟨x.val, x.property⟩
+    { toFun := fun x => ⟨x.1, x.2⟩
+      invFun := fun x => ⟨x.1, x.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl
       map_smul' := fun r x => Subtype.ext (by
-        change ψ r * x.val = _
+        show ψ r * x.1 = _
         rw [hψ, ← Algebra.smul_def]
         rfl) }
   exact Module.Flat.of_linearEquiv e
@@ -121,8 +121,7 @@ private theorem toGradeZero_eq :
 theorem flat_toSpecZero_comp_algebraMap (hflat : ∀ d, Module.Flat R (𝒢 d)) :
     Flat (Proj.toSpecZero 𝒢 ≫ Spec.map (CommRingCat.ofHom (algebraMap R ↥(𝒢 0)))) := by
   refine flat_toSpecZero_comp_of_flat_away_forall 𝒢 _ fun m f => ?_
-  have h := Away.flat_fromZeroRingHom_comp 𝒢 (SetLike.algebraMap_mem_graded 𝒢) (a :=
-      (f : B)) f.property 0
+  have h := Away.flat_fromZeroRingHom_comp 𝒢 (SetLike.algebraMap_mem_graded 𝒢) (a := (f : B)) f.2 0
     (fun n _ => by rw [toSubmodules_eq]; exact hflat _)
   rwa [toGradeZero_eq] at h
 
@@ -239,15 +238,15 @@ theorem isFlatOver_twistingSheaf (hflat : ∀ d, Module.Flat R (𝒢 d)) (t : �
   refine ⟨PUnit, fun _ => ⊤, TopologicalSpace.IsOpenCover.mk (iSup_const), fun _ =>
     isAffineOpen_top _, fun _ => ?_⟩
   let V : (Σ m : ℕ+, 𝒢 (m : ℕ)) → (Proj 𝒢).Opens := fun i => Proj.basicOpen 𝒢 (i.2 : B)
-  refine ⟨_, V, ?_, fun i => Proj.isAffineOpen_basicOpen 𝒢 _ i.2.property i.1.property, fun i => ?_⟩
+  refine ⟨_, V, ?_, fun i => Proj.isAffineOpen_basicOpen 𝒢 _ i.2.2 i.1.2, fun i => ?_⟩
   · rw [iSup_basicOpen_homogeneous_eq_top]
     rfl
   · intro hUV
-    rw [appLE_toSpecZero_comp_algebraMap 𝒢 i.2.property i.1.property]
+    rw [appLE_toSpecZero_comp_algebraMap 𝒢 i.2.2 i.1.2]
     let _ : Module R Γ(F, V i) :=
       Module.compHom _ ((Proj.awayToSection 𝒢 (i.2 : B)).hom.comp
         ((fromZeroRingHom 𝒢 (Submonoid.powers (i.2 : B))).comp (algebraMap R ↥(𝒢 0))))
-    have : Module.Flat R Γ(F, V i) := flat_twistSections 𝒢 hflat i.2.property i.1.property t
+    have : Module.Flat R Γ(F, V i) := flat_twistSections 𝒢 hflat i.2.2 i.1.2 t
     exact flat_compHom_of_bijective (M := Γ(F, V i)) (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom
       (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (CommRingCat.of R)).hom)
 

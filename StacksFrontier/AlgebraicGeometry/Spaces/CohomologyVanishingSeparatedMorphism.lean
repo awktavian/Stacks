@@ -175,7 +175,7 @@ variable (T : CohomologyVanishingSituation.{u, m}) (hterminal : IsTerminal T.bas
     (V : BigFppfOver T.site T.base T.containsBase)
     [IsAffine ((BigFppfOver.toScheme T.site T.base T.containsBase).obj V)]
     (e : Γ((BigFppfOver.toScheme T.site T.base T.containsBase).obj V, ⊤) ≃+*
-      _root_.AlgebraicGeometry.Space.globalFunctions T.site T.base T.containsBase T.space.obj)
+      _root_.AlgebraicGeometry.Space.globalFunctions T.site T.base T.containsBase T.space.1)
 
 /-- **Stacks 07V5.** In the situation of Stacks 07UY, the canonical morphism
 `p : X ⟶ Spec Γ(X, 𝒪_X)` is separated, `Spec Γ(X, 𝒪_X)` being presented by an affine object `V`
@@ -201,11 +201,11 @@ theorem isAbsolutelySeparated_of_existsIntegralSurjectiveSchemeCover
     (W : BigFppfOver T'.site T'.base T'.containsBase)
     [hW : IsAffine ((BigFppfOver.toScheme T'.site T'.base T'.containsBase).obj W)]
     (ε : Γ((BigFppfOver.toScheme T'.site T'.base T'.containsBase).obj W, ⊤) ≃+*
-      _root_.AlgebraicGeometry.Space.globalFunctions T'.site T'.base T'.containsBase T'.space.obj)
-    (h09YB : ExistsIntegralSurjectiveSchemeCover T'.site T'.base T'.containsBase T'.space.obj)
+      _root_.AlgebraicGeometry.Space.globalFunctions T'.site T'.base T'.containsBase T'.space.1)
+    (h09YB : ExistsIntegralSurjectiveSchemeCover T'.site T'.base T'.containsBase T'.space.1)
     (h07V0 : SchemeAffineOverFirstZariskiCohomologyVanishing T'.site T'.base T'.containsBase
-      T'.space.obj) :
-    IsAbsolutelySeparated T'.site T'.base T'.containsBase T'.containsTerminal T'.space.obj :=
+      T'.space.1) :
+    IsAbsolutelySeparated T'.site T'.base T'.containsBase T'.containsTerminal T'.space.1 :=
   isAbsolutelySeparated_of_isSeparated_to_affine T'.site T'.base T'.containsBase
     T'.containsTerminal W hW (toSpecGlobalFunctions T' hterm W ε).hom
     (isSeparated_toSpecGlobalFunctions T' hterm W ε h09YB h07V0)

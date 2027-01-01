@@ -130,7 +130,7 @@ public theorem norm_eq_of_isRoot_charpoly_pullback_frobenius
     (hpure : ∀ (y : closedPoints U) (z : ℂ),
       ((σ (geometricFrobeniusFamily f (x₀.map (Spec.map (CommRingCat.ofHom
         (Polynomial.mapRingHom (algebraMap k k₀))) ≫ inv e)) y)).val.charpoly.map ι').IsRoot z →
-        ‖z‖ = ((p ^ n : ℕ) : ℝ) ^ (((residueDegree f y.val : ℤ) * β : ℝ) / 2))
+        ‖z‖ = ((p ^ n : ℕ) : ℝ) ^ (((residueDegree f y.1 : ℤ) * β : ℝ) / 2))
     [LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap k₀ (Polynomial k₀))))]
     (y : closedPoints (Spec (.of (Polynomial k₀)))) (z : ℂ)
     (hz : ((σ (etaleFundamentalGroupMap (Spec.map (CommRingCat.ofHom
@@ -138,27 +138,27 @@ public theorem norm_eq_of_isRoot_charpoly_pullback_frobenius
         (geometricFrobeniusFamily (Spec.map (CommRingCat.ofHom (algebraMap k₀ (Polynomial k₀))))
           x₀ y))).val.charpoly.map ι').IsRoot z) :
     ‖z‖ = ((p ^ n₀ : ℕ) : ℝ) ^ (((residueDegree (Spec.map (CommRingCat.ofHom
-      (algebraMap k₀ (Polynomial k₀)))) y.val : ℤ) * β : ℝ) / 2) := by
+      (algebraMap k₀ (Polynomial k₀)))) y.1 : ℤ) * β : ℝ) / 2) := by
   have := locallyOfFiniteType_specMap_mapRingHom k k₀
   let g : Spec (.of (Polynomial k₀)) ⟶ U :=
     Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k k₀))) ≫ inv e
   let f₀ : Spec (.of (Polynomial k₀)) ⟶ Spec (.of k₀) :=
     Spec.map (CommRingCat.ofHom (algebraMap k₀ (Polynomial k₀)))
-  have hy : g.base y.val ∈ closedPoints U := by
+  have hy : g.base y.1 ∈ closedPoints U := by
     have : JacobsonSpace U := LocallyOfFiniteType.jacobsonSpace f
-    exact g.closedPoints_subset_preimage_closedPoints y.property
+    exact g.closePoints_subset_preimage_closedPoints y.2
   obtain ⟨h, hh⟩ := exists_etaleFundamentalGroupMap_geometricFrobeniusFamily_eq_conj_pow g x₀ y hy
     f f₀
   change ((((σ (etaleFundamentalGroupMap g x₀ (geometricFrobeniusFamily f₀ x₀ y)) :
     GL (Fin m) E) : Matrix (Fin m) (Fin m) E).charpoly.map ι').IsRoot z) at hz
   rw [hh, map_mul, map_mul, map_inv, charpoly_conj_val, map_pow, Units.val_pow_eq_pow_val,
     ← Matrix.charpoly_toLin', Matrix.toLin'_pow] at hz
-  have := finite_residueField f₀ y.val y.property
-  have := finite_residueField f (g.base y.val) hy
+  have := finite_residueField f₀ y.1 y.2
+  have := finite_residueField f (g.base y.1) hy
   obtain ⟨v, hv, rfl⟩ := exists_isRoot_charpoly_map_pow_eq ι' _
     (residueFieldMapDegree_ne_zero g y) hz
   rw [Matrix.charpoly_toLin'] at hv
-  have hvn := hpure ⟨g.base y.val, hy⟩ v hv
+  have hvn := hpure ⟨g.base y.1, hy⟩ v hv
   have key : ∀ Q D r : ℕ, (((Q : ℕ) : ℝ) ^ (((D : ℤ) * β : ℝ) / 2)) ^ r =
       (((Q ^ (D * r) : ℕ)) : ℝ) ^ ((β : ℝ) / 2) := by
     intro Q D r
@@ -167,19 +167,19 @@ public theorem norm_eq_of_isRoot_charpoly_pullback_frobenius
     congr 1
     push_cast
     ring
-  have hnat : (p ^ n) ^ (residueDegree f (g.base y.val) * residueFieldMapDegree g y) =
-      (p ^ n₀) ^ (residueDegree f₀ y.val * 1) := by
-    have h₁ := natCard_residueField_eq (p := p) (n := n) (f := f) (y := ⟨g.base y.val, hy⟩) hcard
+  have hnat : (p ^ n) ^ (residueDegree f (g.base y.1) * residueFieldMapDegree g y) =
+      (p ^ n₀) ^ (residueDegree f₀ y.1 * 1) := by
+    have h₁ := natCard_residueField_eq (p := p) (n := n) (f := f) (y := ⟨g.base y.1, hy⟩) hcard
     have h₂ := natCard_residueField_eq (p := p) (n := n₀) (f := f₀) (y := y) hcard₀
-    let := (g.residueFieldMap y.val).hom.toAlgebra
-    have : Module.Finite (U.residueField (g.base y.val))
-        ((Spec (.of (Polynomial k₀))).residueField y.val) := Module.Finite.of_finite
-    have h₃ := Module.natCard_eq_pow_finrank (K := U.residueField (g.base y.val))
-      (V := (Spec (.of (Polynomial k₀))).residueField y.val)
+    let := (g.residueFieldMap y.1).hom.toAlgebra
+    have : Module.Finite (U.residueField (g.base y.1))
+        ((Spec (.of (Polynomial k₀))).residueField y.1) := Module.Finite.of_finite
+    have h₃ := Module.natCard_eq_pow_finrank (K := U.residueField (g.base y.1))
+      (V := (Spec (.of (Polynomial k₀))).residueField y.1)
     rw [mul_one, ← pow_mul, ← pow_mul, ← h₂, ← mul_assoc, pow_mul, ← h₁, h₃]
     rfl
-  have hR : ((p ^ n₀ : ℕ) : ℝ) ^ (((residueDegree f₀ y.val : ℤ) * β : ℝ) / 2) =
-      (((p ^ n₀) ^ (residueDegree f₀ y.val * 1) : ℕ) : ℝ) ^ ((β : ℝ) / 2) := by
+  have hR : ((p ^ n₀ : ℕ) : ℝ) ^ (((residueDegree f₀ y.1 : ℤ) * β : ℝ) / 2) =
+      (((p ^ n₀) ^ (residueDegree f₀ y.1 * 1) : ℕ) : ℝ) ^ ((β : ℝ) / 2) := by
     rw [← key, pow_one]
   rw [norm_pow, hvn, key]
   exact (congrArg (fun N : ℕ => ((N : ℕ) : ℝ) ^ ((β : ℝ) / 2)) hnat).trans hR.symm
@@ -215,7 +215,7 @@ public theorem laumonStableDecompositionInput : LaumonStableDecompositionInput.{
     (x₁ : GeometricPoint (Spec (.of (Polynomial k₁))))
     (_ : x₁.map (Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k k₁))) ≫
       inv e) = x)
-    (Φ : EtaleFundamentalGroup (Spec (.of (Polynomial k₁))) x₁ →* EtaleFundamentalGroup U.obj x),
+    (Φ : EtaleFundamentalGroup (Spec (.of (Polynomial k₁))) x₁ →* EtaleFundamentalGroup U.1 x),
     IsEtaleFundamentalGroupHomInducedBy (finiteEtaleBaseChange
       (Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k k₁))) ≫ inv e)) Φ ∧
     finrank E (Submodule.span E (Set.range fun γ => (σ (Φ γ)).val)) = d
@@ -225,9 +225,9 @@ public theorem laumonStableDecompositionInput : LaumonStableDecompositionInput.{
       isEtaleFundamentalGroupHomInducedBy_map_cast _ x₁ hx₁, rfl⟩
   obtain ⟨k₀, _, _, _, x₀, hx₀, Φ₀, hΦ₀, hd₀⟩ := Nat.find_spec hP
   subst hx₀
-  let g₀ : Spec (.of (Polynomial k₀)) ⟶ U.obj :=
+  let g₀ : Spec (.of (Polynomial k₀)) ⟶ U.1 :=
     Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k k₀))) ≫ inv e
-  let φ₀ : EtaleFundamentalGroup (Spec (.of (Polynomial k₀))) x₀ →* EtaleFundamentalGroup U.obj
+  let φ₀ : EtaleFundamentalGroup (Spec (.of (Polynomial k₀))) x₀ →* EtaleFundamentalGroup U.1
       (x₀.map g₀) := (etaleFundamentalGroupMap g₀ x₀).toMonoidHom
   have hφ₀ : IsEtaleFundamentalGroupHomInducedBy (finiteEtaleBaseChange g₀) φ₀ :=
     isEtaleFundamentalGroupHomInducedBy_map g₀ x₀

@@ -39,19 +39,15 @@ topoi of `f`.  If `f` is quasi-compact and quasi-separated, `Rf_*` carries `D_QC
 * [Stacks Project, Tag 08FA](https://stacks.math.columbia.edu/tag/08FA)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_smallEtaleRingedToposHom_pushforwardModules
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 universe u
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.DerivedPushforward (derivedPushforward pushforwardOnHomotopy)
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -62,7 +58,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 /-- A K-injective complex computes the derived direct image of a morphism of algebraic spaces:
 `Rf_*(Q I) ≅ Q(f_* I)`, with `f_*` the direct image of the morphism of small étale ringed topoi. -/
 theorem nonempty_derivedPushforward_obj_iso_of_isKInjective_aux (f : X ⟶ Y)
-    (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (hI : I.IsKInjective) :
+    (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (hI : I.IsKInjective) :
     Nonempty ((derivedPushforward (X := smallEtaleRingedTopos B S hS X)
       (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)).obj
         (DerivedCategory.Q.obj I) ≅
@@ -76,7 +72,7 @@ theorem nonempty_derivedPushforward_obj_iso_of_isKInjective_aux (f : X ⟶ Y)
     (derivedPushforward (X := smallEtaleRingedTopos B S hS X)
       (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f))
     (Functor.totalRightDerivedUnit _ _ _)
-    (exists_quasiIso_isKInjective_modules B S hS X.obj X.property) I hI
+    (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) I hI
   let φ := smallEtaleRingedToposHom B S hS f
   let P := RingedToposHom.pushforwardModules (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) φ
@@ -105,6 +101,9 @@ end
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.DerivedPushforward (derivedPushforward pushforwardOnHomotopy)
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
@@ -113,10 +112,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 
 section
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 /-- A K-injective complex computes the derived direct image of a morphism of algebraic spaces:
 `Rf_*(Q I) ≅ Q(f_* I)`, with `f_*` the direct image of the morphism of small étale ringed topoi. -/
-alias nonempty_derivedPushforward_obj_iso_of_isKInjective :=
-  nonempty_derivedPushforward_obj_iso_of_isKInjective_aux
+alias nonempty_derivedPushforward_obj_iso_of_isKInjective := nonempty_derivedPushforward_obj_iso_of_isKInjective_aux
 
 end
 
@@ -125,8 +125,8 @@ categories of `AlgebraicGeometry.Space.Modules`: it is
 `Stacks.Cohomology.DerivedPushforward.derivedPushforward` of the morphism of small étale ringed
 topoi of `f`, the right adjoint of `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`. -/
 abbrev derivedModulePushforward (f : X ⟶ Y) :
-    DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) :=
+    DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) :=
   derivedPushforward (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
 
@@ -134,21 +134,21 @@ abbrev derivedModulePushforward (f : X ⟶ Y) :
 `AlgebraicGeometry.Space.modulePushforward` induce the same functor to the derived category. -/
 theorem mapHomotopyCategory_modulePushforward_comp_Qh_eq (f : X ⟶ Y) :
     (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-      (DerivedCategory.Qh (C := Modules.{u, u} B S hS Y.obj Y.property)) =
+      (DerivedCategory.Qh (C := Modules.{u, u} B S hS Y.1 Y.2)) =
     (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS X)
       (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f) :
-        HomotopyCategory (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ) ⥤
-          DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) := by
-  have key : ∀ (G : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property)
+        HomotopyCategory (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ) ⥤
+          DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) := by
+  have key : ∀ (G : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2)
       (_ : RingedToposHom.pushforwardModules (X := smallEtaleRingedTopos B S hS X)
         (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f) = G)
       [G.Additive],
       G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-        (DerivedCategory.Qh (C := Modules.{u, u} B S hS Y.obj Y.property)) =
+        (DerivedCategory.Qh (C := Modules.{u, u} B S hS Y.1 Y.2)) =
       (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS X)
         (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f) :
-          HomotopyCategory (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ) ⥤
-            DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) := by
+          HomotopyCategory (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ) ⥤
+            DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) := by
     rintro G rfl _
     rfl
   exact key _ (pushforwardModules_eq_modulePushforward B S hS f)
@@ -180,10 +180,10 @@ noncomputable def derivedModulePushforwardUnit (f : X ⟶ Y) :
 /-- `Rf_*` is a right derived functor of the direct image of modules
 `AlgebraicGeometry.Space.modulePushforward`, with unit
 `AlgebraicGeometry.Space.derivedModulePushforwardUnit`. -/
-theorem isRightDerivedFunctor_derivedModulePushforward (f : X ⟶ Y) :
+instance isRightDerivedFunctor_derivedModulePushforward (f : X ⟶ Y) :
     (derivedModulePushforward B S hS f).IsRightDerivedFunctor
       (derivedModulePushforwardUnit B S hS f)
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
   @isRightDerivedFunctor_eqToHom_comp _ _ _ _ _ _ _ _
     (mapHomotopyCategory_modulePushforward_comp_Qh_eq B S hS f) _ _ _ _ _
     (inferInstance : (derivedPushforward (X := smallEtaleRingedTopos B S hS X)
@@ -197,26 +197,19 @@ theorem isRightDerivedFunctor_derivedModulePushforward (f : X ⟶ Y) :
             (ComplexShape.up ℤ)))
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
             (ComplexShape.up ℤ)))
-
-attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
 /-- The shift structure of `Rf_*`. -/
-@[instance_reducible]
-def derivedModulePushforward_commShift (f : X ⟶ Y) :
+instance derivedModulePushforward_commShift (f : X ⟶ Y) :
     (derivedModulePushforward B S hS f).CommShift ℤ :=
   (inferInstance : (derivedPushforward (X := smallEtaleRingedTopos B S hS X)
       (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)).CommShift ℤ)
 
-attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
-
 /-- `Rf_*` is a triangulated functor. -/
-theorem derivedModulePushforward_isTriangulated (f : X ⟶ Y) :
+instance derivedModulePushforward_isTriangulated (f : X ⟶ Y) :
     (derivedModulePushforward B S hS f).IsTriangulated :=
   Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
     (RingedToposHom.pushforwardModules (X := smallEtaleRingedTopos B S hS X)
       (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)) _
     (Functor.totalRightDerivedUnit _ _ _)
-
-attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
 
 
 /-- Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism
@@ -224,7 +217,7 @@ of algebraic spaces over `S`.  Then the derived direct image `Rf_*` carries `D_Q
 `D_QCoh(𝒪_Y)`. -/
 theorem qcohDerived_derivedModulePushforward_obj (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hE : QcohDerived B S hS X E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : QcohDerived B S hS X E) :
     QcohDerived B S hS Y ((derivedModulePushforward B S hS f).obj E) :=
   @qcohDerived_obj_of_isKInjective_iso B S hS X Y f hfqc hfqs
     (RingedToposHom.pushforwardModules (X := smallEtaleRingedTopos B S hS X)
@@ -239,8 +232,8 @@ quasi-separated morphism of algebraic spaces: the restriction of
 `AlgebraicGeometry.Space.derivedModulePushforward` to `D_QCoh`. -/
 def quasicoherentDerivedPushforward (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) :
-    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property :=
+    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ derivedModulePushforward B S hS f)
     (fun E => qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E.obj E.property)
 
@@ -253,17 +246,14 @@ def quasicoherentDerivedPushforwardCompιIso (f : X ⟶ Y) (hfqc : IsQuasiCompac
   ObjectProperty.liftCompιIso _ _ _
 
 /-- The restricted derived direct image commutes with the shift. -/
-@[instance_reducible]
-def commShift_quasicoherentDerivedPushforward (f : X ⟶ Y)
+instance commShift_quasicoherentDerivedPushforward (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) :
     (quasicoherentDerivedPushforward B S hS f hfqc hfqs).CommShift ℤ :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).CommShift ℤ)
 
-attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedPushforward
-
 /-- The restricted derived direct image is exact: it is a triangulated functor
 `D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. -/
-theorem isTriangulated_quasicoherentDerivedPushforward (f : X ⟶ Y)
+instance isTriangulated_quasicoherentDerivedPushforward (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) :
     (quasicoherentDerivedPushforward B S hS f hfqc hfqs).IsTriangulated :=
   inferInstanceAs (ObjectProperty.lift _ _ _).IsTriangulated

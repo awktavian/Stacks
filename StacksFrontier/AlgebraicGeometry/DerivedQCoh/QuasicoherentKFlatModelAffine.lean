@@ -103,6 +103,9 @@ section
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules structureSheafRing
+  TopCat.Sheaf
+attribute [local instance_reducible] CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **A K-flat representative with quasi-coherent terms, on an arbitrary affine scheme.**  Let `U`
 be an affine scheme and let `K` be an object of `D(𝒪_U)` all of whose cohomology sheaves are
@@ -134,7 +137,7 @@ theorem exists_kFlat_isQuasicoherent_model_of_isAffine (U : Scheme.{u}) [IsAffin
         (ComplexShape.up ℤ)).app C).symm ≪≫
       ((Scheme.Modules.restrictFunctor U.isoSpec.hom).mapDerivedCategoryFactors.app C).symm ≪≫
       (Scheme.Modules.restrictFunctor U.isoSpec.hom).mapDerivedCategory.mapIso eC ≪≫ ?_
-    exact (Functor.mapDerivedCategoryCompIsoOfCompIso
+    exact (Functor.mapDerivedCategoryCompIso
       (Scheme.Modules.restrictFunctorIsoSpecCancel U.isoSpec) ≪≫
       Functor.mapDerivedCategoryId U.Modules).app K
 

@@ -67,6 +67,7 @@ universe u
 
 namespace AlgebraicGeometry.C1783
 
+attribute [local implicit_reducible] TopCat.Sheaf
 
 attribute [local instance] Stacks.Thickenings.hasExtAbelianSheaf
 

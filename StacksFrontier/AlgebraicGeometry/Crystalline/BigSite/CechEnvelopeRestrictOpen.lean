@@ -44,16 +44,6 @@ so `B'` is a smooth lift of `V`.  The étale map `B → B'` carries étale coord
 * [Stacks Project, Tag 07N5](https://stacks.math.columbia.edu/tag/07N5)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -71,7 +61,7 @@ variable {S : GlobalCrystallineSituation.{u}} {U V : Scheme.{u}} {j : U ⟶ S.X}
 theorem comp_sourceToBase_overSituation (i : V ⟶ U) {j' : V ⟶ S.X} (hij : i ≫ j = j') :
     i ≫ sourceToBase (overSituation S j) = sourceToBase (overSituation S j') := by
   subst hij
-  change i ≫ (j ≫ S.toClosedFiber) ≫ _ = ((i ≫ j) ≫ S.toClosedFiber) ≫ _
+  show i ≫ (j ≫ S.toClosedFiber) ≫ _ = ((i ≫ j) ≫ S.toClosedFiber) ≫ _
   simp only [Category.assoc]
 
 namespace SmoothLift
@@ -209,7 +199,7 @@ theorem restrict_equiv_restrictAlgHom (b : L.ring) :
       L.liftMap i (algebraMap L.ring (L.liftRing i) b) :=
     (RingHom.congr_fun (L.liftMap_comp_algebraMap i) b).symm
   rw [h]
-  change (Ideal.quotEquivOfEq (L.ker_liftMap' i))
+  show (Ideal.quotEquivOfEq (L.ker_liftMap' i))
     ((RingHom.quotientKerEquivOfSurjective (L.surjective_liftMap i)).symm
       (L.liftMap i (algebraMap L.ring (L.liftRing i) b))) = _
   rw [RingEquiv.symm_apply_eq _ |>.2

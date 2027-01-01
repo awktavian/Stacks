@@ -84,8 +84,7 @@ theorem symmetricAlgebraGen_comp_zariskiReadingSymmetricAlgebraHom_app_one :
 étale chart it defines. -/
 abbrev selfOpensSmallEtaleRingHom (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
     (((BigFppfOver.toScheme B S hS).obj T).sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op W) →+*
-      ((smallEtaleRingedSite B S hS (yonedaSpace B S hS T).obj
-          (yonedaSpace B S hS T).property).O.obj ⋙
+      ((smallEtaleRingedSite B S hS (yonedaSpace B S hS T).1 (yonedaSpace B S hS T).2).O.obj ⋙
         forget₂ CommRingCat RingCat).obj (op ((selfOpensFunctor B S hS T).obj W)) :=
   ((selfOpensStructureMap B S hS T).hom.app (op W)).hom
 
@@ -117,7 +116,7 @@ theorem bijective_zariskiReadingSymmetricAlgebraHom_app_of_isAffineOpen
   have hφψ : ∀ s, φ (e.symm s) = s := e.apply_symm_apply
   have hW' :
       IsAffine (smallEtaleScheme B S hS (yoneda.obj T) ((selfOpensFunctor B S hS T).obj W)) := by
-    change IsAffine (chartScheme ((selfOpensFunctor B S hS T).obj W))
+    show IsAffine (chartScheme ((selfOpensFunctor B S hS T).obj W))
     rw [selfOpensFunctor_obj B S hS T W]
     exact hW
   have hunitZ := Stacks.SymGraded.AffinePieces.bijective_sheafifyUnit_image_top
@@ -127,8 +126,7 @@ theorem bijective_zariskiReadingSymmetricAlgebraHom_app_of_isAffineOpen
     N hN k ((selfOpensFunctor B S hS T).obj W) hW'
   have hcomp := Stacks.GradedAlgebra.bijective_unitalHom_app_of_transport
     (O₁ := ((BigFppfOver.toScheme B S hS).obj T).sheaf.obj)
-    (O₂ := (smallEtaleRingedSite B S hS (yonedaSpace B S hS T).obj
-        (yonedaSpace B S hS T).property).O.obj)
+    (O₂ := (smallEtaleRingedSite B S hS (yonedaSpace B S hS T).1 (yonedaSpace B S hS T).2).O.obj)
     ((zariskiReading T (symmetricAlgebra B S hS (yonedaSpace B S hS T) N)).restrictScalars
       (𝟙 ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.obj))
     ((symmetricAlgebra B S hS (yonedaSpace B S hS T) N).restrictScalars
@@ -148,7 +146,7 @@ theorem bijective_zariskiReadingSymmetricAlgebraHom_app_of_isAffineOpen
     (fun s => (congrArg (fun t => ((zariskiReadingSymmetricAlgebraHom T N).app 1).val.app (op W) t)
         (@Stacks.SymGraded.AffinePieces.symmetricAlgebraGen_app_eq
           ((BigFppfOver.toScheme B S hS).obj T)
-          ((SheafOfModules.pushforward.{u} (selfOpensStructureMap B S hS T)).obj N) W
+          ((SheafOfModules.pushforward.{u} (selfOpensStructureMap B S hS T)).obj N) hqc W
           s).symm).trans
       ((congrArg (fun f => f.val.app (op W) s)
         (symmetricAlgebraGen_comp_zariskiReadingSymmetricAlgebraHom_app_one T N)).trans
@@ -167,14 +165,14 @@ theorem isIso_zariskiReadingSymmetricAlgebraHom_app (hN : N.IsQuasicoherentOnSit
   refine Stacks.Algebraization.isIso_of_affine_sections_bijective
     (X := (BigFppfOver.toScheme B S hS).obj T) _ fun W => ?_
   obtain k | k := n
-  · exact bijective_zariskiReadingSymmetricAlgebraHom_app_of_isAffineOpen hN k W.property
+  · exact bijective_zariskiReadingSymmetricAlgebraHom_app_of_isAffineOpen hN k W.2
   · have hn : Int.negSucc k < 0 := Int.negSucc_lt_zero k
     have h₁ : ∀ x : ((Scheme.Modules.symmetricAlgebra ((BigFppfOver.toScheme B S hS).obj T)
         ((SheafOfModules.pushforward.{u} (selfOpensStructureMap B S hS T)).obj N)).piece
-          (Int.negSucc k)).val.obj (op W.val), x = 0 :=
+          (Int.negSucc k)).val.obj (op W.1), x = 0 :=
       Scheme.Modules.symmetricAlgebra_piece_eq_zero _ _ _ hn _
     have h₂ : ∀ y : ((symmetricAlgebra B S hS (yonedaSpace B S hS T) N).piece
-        (Int.negSucc k)).val.obj (op ((selfOpensFunctor B S hS T).obj W.val)), y = 0 :=
+        (Int.negSucc k)).val.obj (op ((selfOpensFunctor B S hS T).obj W.1)), y = 0 :=
       @PresheafOfModules.symmetricAlgebraSheafify_piece_eq_zero.{u, u + 1, u, u} _ _
         (SmallEtale.topology B S hS (yoneda.obj T))
         (structureSheaf B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)).obj

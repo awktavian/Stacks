@@ -133,7 +133,7 @@ def restrictSourceCap {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g] (e 
 image points. -/
 theorem restrictSourceCap_apply {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g] (e : ℤ)
     (β : CycleGroup C (g ≫ sY) e) (z : ↥(pullback (j ≫ p) g)) :
-    (c.restrictSourceCap j g e β).val z = (c.cap g e β).val ((sourceRestrictionMap j g).base z) :=
+    (c.restrictSourceCap j g e β).1 z = (c.cap g e β).1 ((sourceRestrictionMap j g).base z) :=
   rfl
 
 /-- **Stacks 0H6B for the rule restricted to an open of the source.** -/
@@ -145,7 +145,7 @@ theorem properPushforward_restrictSourceCap {T T' : Scheme.{u}} (g : T ⟶ Y)
         (c.restrictSourceCap j (h ≫ g) e β) =
       c.restrictSourceCap j g e
         (properPushforward C ((h ≫ g) ≫ sY) (g ≫ sY) h (Category.assoc h g sY).symm e β) := by
-  change _ = cycleGroupRestrict C _ _ (sourceRestrictionMap j g)
+  show _ = cycleGroupRestrict C _ _ (sourceRestrictionMap j g)
     (sourceRestrictionMap_comp_structure j g sY) _
     (c.cap g e (properPushforward C ((h ≫ g) ≫ sY) (g ≫ sY) h (Category.assoc h g sY).symm e β))
   rw [← c.properPushforward_cap g h e β]
@@ -167,13 +167,13 @@ theorem restrictSourceCap_flatPullback {T T' : Scheme.{u}} (g : T ⟶ Y) [Locall
       MorphismProperty.of_isPullback (isPullback_bivariantBaseChangeMap (j ≫ p) g h)
         (P := @Flat) inferInstance
     (c.restrictSourceCap j (h ≫ g) (e + d)
-        (flatPullback C ((h ≫ g) ≫ sY) (g ≫ sY) h (Category.assoc h g sY).symm d hd e β)).val =
+        (flatPullback C ((h ≫ g) ≫ sY) (g ≫ sY) h (Category.assoc h g sY).symm d hd e β)).1 =
       (flatPullback C (pullback.fst (j ≫ p) (h ≫ g) ≫ (j ≫ p) ≫ sY)
         (pullback.fst (j ≫ p) g ≫ (j ≫ p) ≫ sY) (bivariantBaseChangeMap (j ≫ p) g h)
         (bivariantBaseChangeMap_comp_structure sY (j ≫ p) g h) d
         (AlgebraicGeometry.RelativeDimension.of_isPullback
           (isPullback_bivariantBaseChangeMap (j ≫ p) g h) hd)
-        ((r : ℤ) + e) (c.restrictSourceCap j g e β)).val := by
+        ((r : ℤ) + e) (c.restrictSourceCap j g e β)).1 := by
   let : LocallyOfFiniteType (bivariantBaseChangeMap (j ≫ p) g h) :=
     MorphismProperty.of_isPullback (isPullback_bivariantBaseChangeMap (j ≫ p) g h)
       (P := @LocallyOfFiniteType) inferInstance
@@ -224,8 +224,7 @@ theorem CycleCapRule.restrictSource_cap (c : CycleCapRule C sY p r) {U : Scheme.
 theorem CycleCapRule.restrictSource_cap_apply (c : CycleCapRule C sY p r) {U : Scheme.{u}}
     (j : U ⟶ X) [IsOpenImmersion j] {T : Scheme.{u}} (g : T ⟶ Y) [LocallyOfFiniteType g]
     (e : ℤ) (β : CycleGroup C (g ≫ sY) e) (z : ↥(pullback (j ≫ p) g)) :
-    ((c.restrictSource j).cap g e β).val z = (c.cap g e
-        β).val ((sourceRestrictionMap j g).base z) :=
+    ((c.restrictSource j).cap g e β).1 z = (c.cap g e β).1 ((sourceRestrictionMap j g).base z) :=
   rfl
 
 /-- **Stacks 0H6E for the rule restricted to an open of the source, read in `T ×_Y U`.** The
@@ -266,13 +265,13 @@ theorem CompatibleCycleCapRule.restrictSourceCap_gysinCycleMapPushforward
       Stacks.Divisors.zeroScheme_pullback, Stacks.Divisors.zeroScheme_pullback,
       ← Scheme.IdealSheafData.comap_comp, sourceRestrictionMap_snd]
   have h1 : (c.toCycleCapRule.restrictSourceCap j g e
-        (gysinCycleMapPushforward C (g ≫ sY) e L s htriv β)).val =
+        (gysinCycleMapPushforward C (g ≫ sY) e L s htriv β)).1 =
       (cycleGroupRestrict C (pullback.fst p g ≫ p ≫ sY)
         (sourceRestrictionMap j g ≫ pullback.fst p g ≫ p ≫ sY) (sourceRestrictionMap j g) rfl
         ((r : ℤ) + e)
         (gysinCycleMapPushforward C (pullback.fst p g ≫ p ≫ sY) ((r : ℤ) + e)
           (bivariantPullbackModule p g L) (bivariantPullbackSection p g L s) htriv'
-          (cycleGroupCongr C _ (add_assoc (r : ℤ) e 1).symm (c.cap g (e + 1) β)))).val := by
+          (cycleGroupCongr C _ (add_assoc (r : ℤ) e 1).symm (c.cap g (e + 1) β)))).1 := by
     refine Function.locallyFinsuppWithin.ext fun z ↦ ?_
     rw [CycleCapRule.restrictSourceCap_apply, cycleGroupRestrict_apply,
       c.cap_gysinCycleMapPushforward g L s htriv e β]

@@ -215,27 +215,27 @@ identity of `Y` and the identity of `X ×_Y Y`. -/
 public theorem exists_etale_smooth_neighborhood_of_prop
     [P.IsLocalAtTarget (Topology.precoverage.{u, u + 1} .smooth B S hS)]
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : P f)
-    (x : points B S hS X.obj) :
+    (x : points B S hS X.1) :
     ∃ (V U : AlgebraicSpaces B S hS)
       (b : V ⟶ Y)
       (e : U ⟶ AlgebraicSpaces.fiberProduct B S hS f b)
-      (u : points B S hS U.obj),
+      (u : points B S hS U.1),
       IsSmooth B S hS b.hom ∧
         IsEtale B S hS e.hom ∧
-        pointsMap B S hS U.obj
+        pointsMap B S hS U.1
           (e ≫ (ObjectProperty.homMk (pullback.fst f.hom b.hom) :
             AlgebraicSpaces.fiberProduct B S hS f b ⟶ X)).hom u = x ∧
         P (e ≫ (ObjectProperty.homMk (pullback.snd f.hom b.hom) :
           AlgebraicSpaces.fiberProduct B S hS f b ⟶ V)) := by
   refine ⟨Y, AlgebraicSpaces.fiberProduct B S hS f (𝟙 Y), 𝟙 Y, 𝟙 _,
-    pointsMap B S hS X.obj (pullback.lift (𝟙 X.obj) f.hom (by simp)) x,
-    isSmooth_id_presheaf B S hS Y.obj, isEtale_id B S hS _, ?_, ?_⟩
-  · change pointsMap B S hS _ (pullback.fst f.hom (𝟙 Y.obj))
+    pointsMap B S hS X.1 (pullback.lift (𝟙 X.1) f.hom (by simp)) x,
+    isSmooth_id_presheaf B S hS Y.1, isEtale_id B S hS _, ?_, ?_⟩
+  · show pointsMap B S hS _ (pullback.fst f.hom (𝟙 Y.obj))
         (pointsMap B S hS X.obj (pullback.lift (𝟙 X.obj) f.hom (by simp)) x) = x
     rw [← Function.comp_apply (f := pointsMap B S hS _ (pullback.fst f.hom (𝟙 Y.obj))),
       ← pointsMap_comp, pullback.lift_fst]
     exact congrFun (pointsMap_id B S hS X.obj) x
-  · simpa using pullbackSnd_of_isSmooth f hf (𝟙 Y) (isSmooth_id_presheaf B S hS Y.obj)
+  · simpa using pullbackSnd_of_isSmooth f hf (𝟙 Y) (isSmooth_id_presheaf B S hS Y.1)
 
 end AlgebraicGeometry.Space
 

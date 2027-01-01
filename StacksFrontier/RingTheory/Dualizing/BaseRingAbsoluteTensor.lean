@@ -87,9 +87,9 @@ arbitrary target index, which is the shape the balancing relation of Tag 09LM us
 theorem leftAction_v_coe_eq_smul (M : Bimodule (baseAlgebra R) B) {n : ℤ}
     (a : (baseAlgebra R).grading n) (p q : ℤ) (h : p + n = q) (x : M.rightModule.grading p) :
     ((show M.rightModule.grading q from
-        ((M.leftAction.val.action n a).v p q h) x) : M.rightModule.M) =
+        ((M.leftAction.1.action n a).v p q h) x) : M.rightModule.M) =
       (a : R) • (x : M.rightModule.M) := by
-  rw [baseLeftAction_unique M.rightModule.toCochainComplex M.leftAction.val]
+  rw [baseLeftAction_unique M.rightModule.toCochainComplex M.leftAction.1]
   exact baseLeftAction_v_coe B M.rightModule a p q h x
 
 /-! ### The relative tensor product over the base ring in degree zero -/
@@ -151,7 +151,8 @@ def baseAbsInverse (K : DifferentialGradedModule.{u, u, u} (baseAlgebra R))
     absoluteTensorModule K M.rightModule ⟶ baseAbsRelative B K M where
   toFun := TensorProduct.lift (baseAbsPureBilinear B K M)
   map_smul z b := by
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => simp only [smul_add, map_add, hx, hy]
     | tmul x y =>
       rw [absMod_smul_tmul, TensorProduct.lift.tmul, TensorProduct.lift.tmul]
@@ -170,7 +171,8 @@ def baseAbsInverse (K : DifferentialGradedModule.{u, u, u} (baseAlgebra R))
     change TensorProduct.lift (baseAbsPureBilinear B K M)
         (absModDifferential K M.rightModule z) =
       (baseAbsRelative B K M).d (TensorProduct.lift (baseAbsPureBilinear B K M) z)
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => simp only [map_add, hx, hy]
     | tmul x y =>
       induction x using DirectSum.Decomposition.inductionOn K.grading with

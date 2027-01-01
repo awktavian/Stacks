@@ -134,7 +134,7 @@ public def constantLFunction (f : X ⟶ Spec (.of k)) (Λ : Type v) [CommRing Λ
 /-- The local factor of the constant sheaf at a closed point is `(1 - T^{deg x})⁻¹`. -/
 public theorem localFactor_constantFrobeniusMatrices (x : closedPoints X) :
     (constantFrobeniusMatrices f Λ).localFactor x
-      = localEulerFactor (1 : Matrix (Fin 1) (Fin 1) Λ) (residueDegree f x.val) :=
+      = localEulerFactor (1 : Matrix (Fin 1) (Fin 1) Λ) (residueDegree f x.1) :=
   rfl
 
 section
@@ -227,8 +227,8 @@ degree and Theorem 03V2 for the constant sheaf — give the hypothesis `TraceFor
 public theorem traceFormula_constantFrobeniusMatrices (q : ℕ) {g : ℕ}
     (A : Matrix (Fin (2 * g)) (Fin (2 * g)) Λ) (N : ℕ → ℕ)
     (hcount : ∀ n : ℕ, n ≠ 0 →
-      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.val ∣ n,
-        residueDegree f x.val)
+      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.1 ∣ n,
+        residueDegree f x.1)
     (hpoint : ∀ n : ℕ, n ≠ 0 → (N n : Λ) =
       ∑ a : Fin 3, (if Even (curveDeg a) then (1 : Λ) else -1) *
         ((curveFrobenius q A a) ^ n).trace) :
@@ -236,9 +236,9 @@ public theorem traceFormula_constantFrobeniusMatrices (q : ℕ) {g : ℕ}
       (curveFrobenius q A) := by
   intro m hm
   have hleft : ∑ x ∈ ((constantFrobeniusMatrices f Λ).eulerSystem.support m).filter
-        fun x => residueDegree f x.val ∣ m,
-        (residueDegree f x.val : Λ) *
-          (((constantFrobeniusMatrices f Λ).matrix x) ^ (m / residueDegree f x.val)).trace
+        fun x => residueDegree f x.1 ∣ m,
+        (residueDegree f x.1 : Λ) *
+          (((constantFrobeniusMatrices f Λ).matrix x) ^ (m / residueDegree f x.1)).trace
       = (N m : Λ) := by
     rw [support_eulerSystem_constantFrobeniusMatrices, hcount m hm, Nat.cast_sum]
     refine Finset.sum_congr rfl fun x _ => ?_
@@ -252,8 +252,8 @@ curve. -/
 public theorem constantLFunction_eq_alternatingCharSeries [IsAddTorsionFree Λ] (q : ℕ) {g : ℕ}
     (A : Matrix (Fin (2 * g)) (Fin (2 * g)) Λ) (N : ℕ → ℕ)
     (hcount : ∀ n : ℕ, n ≠ 0 →
-      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.val ∣ n,
-        residueDegree f x.val)
+      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.1 ∣ n,
+        residueDegree f x.1)
     (hpoint : ∀ n : ℕ, n ≠ 0 → (N n : Λ) =
       ∑ a : Fin 3, (if Even (curveDeg a) then (1 : Λ) else -1) *
         ((curveFrobenius q A a) ^ n).trace) :
@@ -267,8 +267,8 @@ public theorem constantLFunction_eq_alternatingCharSeries [IsAddTorsionFree Λ] 
 public theorem lFunction_mul_denominator_eq [IsAddTorsionFree Λ] (q : ℕ) {g : ℕ}
     (A : Matrix (Fin (2 * g)) (Fin (2 * g)) Λ) (N : ℕ → ℕ)
     (hcount : ∀ n : ℕ, n ≠ 0 →
-      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.val ∣ n,
-        residueDegree f x.val)
+      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.1 ∣ n,
+        residueDegree f x.1)
     (hpoint : ∀ n : ℕ, n ≠ 0 → (N n : Λ) =
       ∑ a : Fin 3, (if Even (curveDeg a) then (1 : Λ) else -1) *
         ((curveFrobenius q A a) ^ n).trace) :
@@ -293,8 +293,8 @@ product with the polynomial `(1 - T)(1 - qT)`, whose value at `0` is `1`, is the
 public theorem isRational_constantLFunction [IsAddTorsionFree Λ] [Nontrivial Λ] (q : ℕ) {g : ℕ}
     (A : Matrix (Fin (2 * g)) (Fin (2 * g)) Λ) (N : ℕ → ℕ)
     (hcount : ∀ n : ℕ, n ≠ 0 →
-      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.val ∣ n,
-        residueDegree f x.val)
+      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.1 ∣ n,
+        residueDegree f x.1)
     (hpoint : ∀ n : ℕ, n ≠ 0 → (N n : Λ) =
       ∑ a : Fin 3, (if Even (curveDeg a) then (1 : Λ) else -1) *
         ((curveFrobenius q A a) ^ n).trace) :
@@ -342,7 +342,7 @@ public theorem trace_pow_eq_sum_pow {Ω : Type*} [CommRing Ω] {n : Type w} [Fin
   have hc := congrArg (PowerSeries.coeff m) hlog
   rw [map_neg, map_sum] at hc
   simp only [map_neg, coeff_traceSeries, one_dvd, hm, ne_eq, not_false_eq_true, and_true,
-    ite_true, Nat.div_one, Matrix.diagonal_pow, Matrix.trace_diagonal, Finset.sum_const,
+    if_true, Nat.div_one, Matrix.diagonal_pow, Matrix.trace_diagonal, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, one_smul, Pi.pow_apply] at hc
   refine neg_inj.1 ?_
   rw [hc]
@@ -414,8 +414,8 @@ variable [Finite k] [LocallyOfFiniteType f] [QuasiCompact f]
 public theorem localCharSeries_eq_map_integralCurveNumerator [IsAddTorsionFree Λ] (q : ℕ)
     {g : ℕ} (A : Matrix (Fin (2 * g)) (Fin (2 * g)) Λ) (N : ℕ → ℕ)
     (hcount : ∀ n : ℕ, n ≠ 0 →
-      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.val ∣ n,
-        residueDegree f x.val)
+      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.1 ∣ n,
+        residueDegree f x.1)
     (hpoint : ∀ n : ℕ, n ≠ 0 → (N n : Λ) =
       ∑ a : Fin 3, (if Even (curveDeg a) then (1 : Λ) else -1) *
         ((curveFrobenius q A a) ^ n).trace) :
@@ -436,8 +436,8 @@ in which neither `ℓ` nor the coefficient ring occurs. -/
 public theorem exists_integral_curveNumerator [IsAddTorsionFree Λ] [CharZero Λ] (q : ℕ)
     {g : ℕ} (A : Matrix (Fin (2 * g)) (Fin (2 * g)) Λ) (N : ℕ → ℕ)
     (hcount : ∀ n : ℕ, n ≠ 0 →
-      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.val ∣ n,
-        residueDegree f x.val)
+      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.1 ∣ n,
+        residueDegree f x.1)
     (hpoint : ∀ n : ℕ, n ≠ 0 → (N n : Λ) =
       ∑ a : Fin 3, (if Even (curveDeg a) then (1 : Λ) else -1) *
         ((curveFrobenius q A a) ^ n).trace) :
@@ -458,8 +458,8 @@ public theorem exists_integral_curveNumerator [IsAddTorsionFree Λ] [CharZero Λ
     exact_mod_cast (hcoeff m).trans (Polynomial.natDegree_le_iff_coeff_eq_zero.1 hdegA m hm)
   refine ⟨PowerSeries.trunc (2 * g + 1) (integralCurveNumerator f q), ?_, ?_, ?_, ?_⟩
   · refine Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun m hm => ?_
-    rw [PowerSeries.coeff_trunc, ite_eq_right (by lia)]
-  · rw [PowerSeries.coeff_trunc, ite_eq_left (by lia)]
+    rw [PowerSeries.coeff_trunc, if_neg (by lia)]
+  · rw [PowerSeries.coeff_trunc, if_pos (by lia)]
     exact_mod_cast (hcoeff 0).trans (coeff_zero_localCharPolynomial A one_ne_zero)
   · ext m
     rw [Polynomial.coeff_coe, PowerSeries.coeff_trunc]
@@ -485,8 +485,8 @@ integers: they are the reciprocal roots of an integral polynomial with constant 
 public theorem isIntegral_curveEigenvalue [IsAddTorsionFree Λ] [CharZero Λ] (q : ℕ) {g : ℕ}
     (A : Matrix (Fin (2 * g)) (Fin (2 * g)) Λ) (N : ℕ → ℕ)
     (hcount : ∀ n : ℕ, n ≠ 0 →
-      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.val ∣ n,
-        residueDegree f x.val)
+      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.1 ∣ n,
+        residueDegree f x.1)
     (hpoint : ∀ n : ℕ, n ≠ 0 → (N n : Λ) =
       ∑ a : Fin 3, (if Even (curveDeg a) then (1 : Λ) else -1) *
         ((curveFrobenius q A a) ^ n).trace)
@@ -504,8 +504,8 @@ embedding of the coefficient field, has absolute value strictly less than `q`. -
 public theorem norm_curveEigenvalue_lt [IsAddTorsionFree Λ] [CharZero Λ] {q : ℕ} (hq : 1 < q)
     {g : ℕ} (A : Matrix (Fin (2 * g)) (Fin (2 * g)) Λ) (N : ℕ → ℕ)
     (hcount : ∀ n : ℕ, n ≠ 0 →
-      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.val ∣ n,
-        residueDegree f x.val)
+      N n = ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.1 ∣ n,
+        residueDegree f x.1)
     (hpoint : ∀ n : ℕ, n ≠ 0 → (N n : Λ) =
       ∑ a : Fin 3, (if Even (curveDeg a) then (1 : Λ) else -1) *
         ((curveFrobenius q A a) ^ n).trace)

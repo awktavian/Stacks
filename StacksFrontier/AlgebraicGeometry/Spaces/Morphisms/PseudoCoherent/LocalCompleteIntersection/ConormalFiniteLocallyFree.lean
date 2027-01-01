@@ -68,29 +68,29 @@ a morphism `q` of the site, compatibly with a universal first order thickening, 
 sheaves for `q`. -/
 theorem representableConormalSheafComparison : RepresentableConormalSheafComparison B S hS := by
   intro V U _ _ g s _ hF
-  let q₀ := yoneda.preimage (V.obj.reprW.hom ≫ g.hom ≫ U.obj.reprW.inv)
-  have hq₀ : yoneda.map q₀ = V.obj.reprW.hom ≫ g.hom ≫ U.obj.reprW.inv := yoneda.map_preimage _
-  let ψ : U ≅ schemeSpace U.obj.reprX :=
-    { hom := ObjectProperty.homMk U.obj.reprW.inv
-      inv := ObjectProperty.homMk U.obj.reprW.hom
-      hom_inv_id := ObjectProperty.hom_ext _ U.obj.reprW.inv_hom_id
-      inv_hom_id := ObjectProperty.hom_ext _ U.obj.reprW.hom_inv_id }
+  let q₀ := yoneda.preimage (V.1.reprW.hom ≫ g.hom ≫ U.1.reprW.inv)
+  have hq₀ : yoneda.map q₀ = V.1.reprW.hom ≫ g.hom ≫ U.1.reprW.inv := yoneda.map_preimage _
+  let ψ : U ≅ schemeSpace U.1.reprX :=
+    { hom := ObjectProperty.homMk U.1.reprW.inv
+      inv := ObjectProperty.homMk U.1.reprW.hom
+      hom_inv_id := ObjectProperty.hom_ext _ U.1.reprW.inv_hom_id
+      inv_hom_id := ObjectProperty.hom_ext _ U.1.reprW.hom_inv_id }
   have hfu : FormallyUnramified ((schemeSpaceFunctor B S hS).map q₀).hom := by
-    change FormallyUnramified (yoneda.map q₀)
+    show FormallyUnramified (yoneda.map q₀)
     rw [hq₀]
     exact formallyUnramified_comp _ _
-      (formallyUnramified_of_etale B S hS _ (presheaf_etale_of_iso B S hS V.obj.reprW))
+      (formallyUnramified_of_etale B S hS _ (presheaf_etale_of_iso B S hS V.1.reprW))
       (formallyUnramified_comp _ _ s.formallyUnramified
-        (formallyUnramified_of_etale B S hS _ (presheaf_etale_of_iso B S hS U.obj.reprW.symm)))
+        (formallyUnramified_of_etale B S hS _ (presheaf_etale_of_iso B S hS U.1.reprW.symm)))
   let s' : UniversalFirstOrderThickening B S hS ((schemeSpaceFunctor B S hS).map q₀) :=
     { formallyUnramified := hfu
       ambient := s.ambient
       toBase := s.toBase ≫ ψ.hom
       sub := s.sub
       isUniversal := s.isUniversal.comp_iso B S hS ψ
-      sourceIso := V.obj.reprW ≪≫ s.sourceIso
+      sourceIso := V.1.reprW ≪≫ s.sourceIso
       sourceIso_ι_toBase := by
-        change (V.obj.reprW.hom ≫ s.sourceIso.hom) ≫ s.sub.ι ≫ s.toBase.hom ≫ U.obj.reprW.inv =
+        show (V.1.reprW.hom ≫ s.sourceIso.hom) ≫ s.sub.ι ≫ s.toBase.hom ≫ U.1.reprW.inv =
           yoneda.map q₀
         rw [hq₀, ← s.sourceIso_ι_toBase]
         simp only [Category.assoc] }
@@ -110,8 +110,7 @@ theorem unramified_iff_formallyUnramified_and_isFiniteLocallyFreeOnSite_conormal
     (IsUnramified B S hS f.hom ↔ FormallyUnramified f.hom) ∧
       ∀ t : UniversalFirstOrderThickening B S hS f,
         SheafOfModules.IsFiniteLocallyFreeOnSite (conormalSheaf B S hS t) :=
-  ⟨isUnramified_iff_formallyUnramified_of_isLocalCompleteIntersection B S hS X.property
-      Y.property hf,
+  ⟨isUnramified_iff_formallyUnramified_of_isLocalCompleteIntersection B S hS X.2 Y.2 hf,
     fun t => isFiniteLocallyFreeOnSite_conormalSheaf_of_isLocalCompleteIntersection B S hS t hf
       (representableConormalSheafComparison B S hS)⟩
 

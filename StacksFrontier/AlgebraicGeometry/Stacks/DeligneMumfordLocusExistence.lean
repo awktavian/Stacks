@@ -91,11 +91,10 @@ theorem hasPropertyAtDiagonalPoints_of_cover
     (P : MorphismProperty (AlgebraicSpaces B S hS)) [P.IsStableUnderBaseChange]
     [P.IsLocalAtTarget (Space.Topology.fppf.precoverage.{u, u} B S hS)]
     (W : OpenSubstack 𝒳) (s : Set (OpenSubstack 𝒳))
-    (hcov : ∀ (T : BigFppfOver B S hS)
-        (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.val.obj),
+    (hcov : ∀ (T : BigFppfOver B S hS) (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.val.obj),
       y ⋙ 𝒳.val.val.p = Over.map T.hom → W.property (y.obj (Over.mk (𝟙 T.left))) →
       ∀ t : (BigFppfOver.toScheme B S hS).obj T,
-        ∃ (V : BigFppfOver B T.left.obj T.left.property) (j : V ⟶ Over.mk (𝟙 T.left)),
+        ∃ (V : BigFppfOver B T.left.1 T.left.2) (j : V ⟶ Over.mk (𝟙 T.left)),
           Flat (B.inclusion.map j.left) ∧ LocallyOfFinitePresentation (B.inclusion.map j.left) ∧
           t ∈ Set.range (B.inclusion.map j.left) ∧ ∃ U ∈ s, U.property (y.obj V))
     (hP : ∀ U ∈ s,
@@ -111,7 +110,7 @@ theorem hasPropertyAtDiagonalPoints_of_cover
     hcov V (x ⋙ W.property.ι) hx (x.obj (Over.mk (𝟙 V.left))).property t
   refine ⟨V0.left, j.left, hflat, hlfp, ht, fun G hG hEG => ?_⟩
   -- the restricted point, and its lift to `U`
-  set x' : BigFppfOver B V0.left.obj V0.left.property ⥤ W.toAlgebraicStack.val.val.obj :=
+  set x' : BigFppfOver B V0.left.1 V0.left.2 ⥤ W.toAlgebraicStack.val.val.obj :=
     Over.map j.left ⋙ x with hx'def
   have hx' : x' ⋙ W.toAlgebraicStack.val.val.p = Over.map (Over.mk (j.left ≫ V.hom)).hom := by
     rw [hx'def, Functor.assoc, hx, ← Over.mapComp_eq]
@@ -121,7 +120,7 @@ theorem hasPropertyAtDiagonalPoints_of_cover
     intro T
     let k : (Over.map j.left).obj T ⟶ V0 := Over.homMk T.hom (by simp [hVj])
     exact OpenSubstack.prop_of_hom B S hS U (x.map k).hom hU
-  let z : BigFppfOver B V0.left.obj V0.left.property ⥤ U.toAlgebraicStack.val.val.obj :=
+  let z : BigFppfOver B V0.left.1 V0.left.2 ⥤ U.toAlgebraicStack.val.val.obj :=
     U.property.lift (x' ⋙ W.property.ι) hxU
   have hz : z ⋙ U.toAlgebraicStack.val.val.p = Over.map (Over.mk (j.left ≫ V.hom)).hom := hx'
   -- the fibres at the diagonal points of `x'` and of `z` are the same presheaf
@@ -155,11 +154,10 @@ DM-ness over `S` is read off the relative diagonal at the diagonal points
 (`AlgebraicGeometry.Stack.hasPropertyAtDiagonalPoints_of_cover`), and **Stacks 050N** passes
 between DM over `S` and DM. -/
 theorem isAbsolutelyDM_of_cover (W : OpenSubstack 𝒳) (s : Set (OpenSubstack 𝒳))
-    (hcov : ∀ (T : BigFppfOver B S hS)
-        (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.val.obj),
+    (hcov : ∀ (T : BigFppfOver B S hS) (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.val.obj),
       y ⋙ 𝒳.val.val.p = Over.map T.hom → W.property (y.obj (Over.mk (𝟙 T.left))) →
       ∀ t : (BigFppfOver.toScheme B S hS).obj T,
-        ∃ (V : BigFppfOver B T.left.obj T.left.property) (j : V ⟶ Over.mk (𝟙 T.left)),
+        ∃ (V : BigFppfOver B T.left.1 T.left.2) (j : V ⟶ Over.mk (𝟙 T.left)),
           Flat (B.inclusion.map j.left) ∧ LocallyOfFinitePresentation (B.inclusion.map j.left) ∧
           t ∈ Set.range (B.inclusion.map j.left) ∧ ∃ U ∈ s, U.property (y.obj V))
     (hs : ∀ U ∈ s, AlgebraicStacks.IsAbsolutelyDM B S hS hZ U.toAlgebraicStack) :
@@ -179,11 +177,10 @@ theorem isAbsolutelyDM_of_cover (W : OpenSubstack 𝒳) (s : Set (OpenSubstack �
 /-- **A cover by quasi-DM open substacks is quasi-DM.** The quasi-DM twin of
 `AlgebraicGeometry.Stack.isAbsolutelyDM_of_cover`. -/
 theorem isAbsolutelyQuasiDM_of_cover (W : OpenSubstack 𝒳) (s : Set (OpenSubstack 𝒳))
-    (hcov : ∀ (T : BigFppfOver B S hS)
-        (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.val.obj),
+    (hcov : ∀ (T : BigFppfOver B S hS) (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.val.obj),
       y ⋙ 𝒳.val.val.p = Over.map T.hom → W.property (y.obj (Over.mk (𝟙 T.left))) →
       ∀ t : (BigFppfOver.toScheme B S hS).obj T,
-        ∃ (V : BigFppfOver B T.left.obj T.left.property) (j : V ⟶ Over.mk (𝟙 T.left)),
+        ∃ (V : BigFppfOver B T.left.1 T.left.2) (j : V ⟶ Over.mk (𝟙 T.left)),
           Flat (B.inclusion.map j.left) ∧ LocallyOfFinitePresentation (B.inclusion.map j.left) ∧
           t ∈ Set.range (B.inclusion.map j.left) ∧ ∃ U ∈ s, U.property (y.obj V))
     (hs : ∀ U ∈ s, AlgebraicStacks.IsAbsolutelyQuasiDM B S hS hZ U.toAlgebraicStack) :
@@ -200,10 +197,10 @@ theorem isAbsolutelyQuasiDM_of_cover (W : OpenSubstack 𝒳) (s : Set (OpenSubst
 open substack every object of which already lies in a member of `s`: the cover is the identity. -/
 theorem exists_flat_cover_mem_of_le_iSup (W : OpenSubstack 𝒳) (s : Set (OpenSubstack 𝒳))
     (hW : W.property ≤ ⨆ U : s, (U : OpenSubstack 𝒳).property)
-    (T : BigFppfOver B S hS) (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.val.obj)
+    (T : BigFppfOver B S hS) (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.val.obj)
     (_hy : y ⋙ 𝒳.val.val.p = Over.map T.hom) (hyW : W.property (y.obj (Over.mk (𝟙 T.left))))
     (t : (BigFppfOver.toScheme B S hS).obj T) :
-    ∃ (V : BigFppfOver B T.left.obj T.left.property) (j : V ⟶ Over.mk (𝟙 T.left)),
+    ∃ (V : BigFppfOver B T.left.1 T.left.2) (j : V ⟶ Over.mk (𝟙 T.left)),
       Flat (B.inclusion.map j.left) ∧ LocallyOfFinitePresentation (B.inclusion.map j.left) ∧
       t ∈ Set.range (B.inclusion.map j.left) ∧ ∃ U ∈ s, U.property (y.obj V) := by
   obtain ⟨⟨U, hU⟩, hyU⟩ := (ObjectProperty.prop_iSup_iff _ _).1 (hW _ hyW)
@@ -222,10 +219,10 @@ lies in one member
 (`AlgebraicGeometry.Stack.OpenSubstack.exists_isOpenImmersion_property_of_pointsWithin_iUnion`). -/
 theorem exists_flat_cover_mem_of_le_pointsWithin (W : OpenSubstack 𝒳) (s : Set (OpenSubstack 𝒳))
     (hW : W.property ≤ pointsWithin 𝒳 (⋃ U : s, (U : OpenSubstack 𝒳).pointSet B S hS))
-    (T : BigFppfOver B S hS) (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.val.obj)
+    (T : BigFppfOver B S hS) (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map T.hom) (hyW : W.property (y.obj (Over.mk (𝟙 T.left))))
     (t : (BigFppfOver.toScheme B S hS).obj T) :
-    ∃ (V : BigFppfOver B T.left.obj T.left.property) (j : V ⟶ Over.mk (𝟙 T.left)),
+    ∃ (V : BigFppfOver B T.left.1 T.left.2) (j : V ⟶ Over.mk (𝟙 T.left)),
       Flat (B.inclusion.map j.left) ∧ LocallyOfFinitePresentation (B.inclusion.map j.left) ∧
       t ∈ Set.range (B.inclusion.map j.left) ∧ ∃ U ∈ s, U.property (y.obj V) := by
   obtain ⟨V, j, hj, ht, ⟨U, hU⟩, hyU⟩ :=
@@ -303,7 +300,7 @@ theorem exists_property_eq_dmLocus :
   obtain ⟨W, hW, hle⟩ := exists_isAbsolutelyDM_openSubstack_le hZ
     {U : OpenSubstack 𝒳 | AlgebraicStacks.IsAbsolutelyDM B S hS hZ U.toAlgebraicStack}
     fun _ hU => hU
-  exact ⟨W, le_antisymm (le_dmLocus B S hS hZ 𝒳 W hW) (iSup_le fun U => hle U.val U.property)⟩
+  exact ⟨W, le_antisymm (le_dmLocus B S hS hZ 𝒳 W hW) (iSup_le fun U => hle U.1 U.2)⟩
 
 /-- **The quasi-DM locus is an open substack.** This is the hypothesis `hOpenQuasiDM` of
 `AlgebraicGeometry.Stack.exists_nested_largest_isAbsolutelyDM_isAbsolutelyQuasiDM_openSubstack`,
@@ -313,7 +310,7 @@ theorem exists_property_eq_quasiDMLocus :
   obtain ⟨W, hW, hle⟩ := exists_isAbsolutelyQuasiDM_openSubstack_le hZ
     {U : OpenSubstack 𝒳 | AlgebraicStacks.IsAbsolutelyQuasiDM B S hS hZ U.toAlgebraicStack}
     fun _ hU => hU
-  exact ⟨W, le_antisymm (le_quasiDMLocus B S hS hZ 𝒳 W hW) (iSup_le fun U => hle U.val U.property)⟩
+  exact ⟨W, le_antisymm (le_quasiDMLocus B S hS hZ 𝒳 W hW) (iSup_le fun U => hle U.1 U.2)⟩
 
 /-- **Stacks 0DSM.** Let `𝒳` be an algebraic stack. There exist open substacks
 `𝒳'' ⊆ 𝒳' ⊆ 𝒳` such that `𝒳''` is DM, `𝒳'` is quasi-DM, and these are the largest open

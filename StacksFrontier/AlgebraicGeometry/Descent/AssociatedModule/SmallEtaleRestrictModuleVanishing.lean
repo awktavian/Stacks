@@ -2,7 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallEtaleAffineAcyclic
 public import
-StacksFrontier.AlgebraicGeometry.EtaleCohomology.CechComparison.SmallEtaleHigherDirectImageVanishing
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.CechComparison.SmallEtaleHigherDirectImageVanishing
 public import
   StacksFrontier.AlgebraicGeometry.EtaleCohomology.FppfEtaleComparison.ModuleHigherVanishing
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PushforwardExactness
@@ -38,6 +38,8 @@ hypothesis cannot be dropped: `ε_*` is *not* exact at arbitrary coefficients.
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.SmallEtale
 

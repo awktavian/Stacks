@@ -146,7 +146,7 @@ public def ofSub (U : Opens X.carrier) (V : Opens (X.restrict U.isOpenEmbedding)
     CorrespondingOpens X U where
   base := U.isOpenEmbedding.functor.obj V
   sub := V
-  le_base := by rintro x ⟨p, -, rfl⟩; exact p.property
+  le_base := by rintro x ⟨p, -, rfl⟩; exact p.2
   mem_sub_iff p := ⟨fun hp => ⟨p, hp, rfl⟩, by rintro ⟨q, hq, hqp⟩; exact Subtype.ext hqp ▸ hq⟩
 
 /-- `AlgebraicGeometry.RingedSpace.CorrespondingOpens.ofSub` keeps the given open of the
@@ -186,13 +186,13 @@ public abbrev basespace : RingedSpace.{u, u} := X.restrict D.base.isOpenEmbeddin
 /-- The underlying map of `AlgebraicGeometry.RingedSpace.CorrespondingOpens.homToBase`: a point
 of `V`, viewed inside `U` and then inside `X`, lies in `W`. -/
 public def funToBase : (D.subspace).carrier → (D.basespace).carrier :=
-  fun p => ⟨(show ↥U from p.val).val, (D.mem_sub_iff (show ↥U from p.val)).1 p.property⟩
+  fun p => ⟨(show ↥U from p.1).1, (D.mem_sub_iff (show ↥U from p.1)).1 p.2⟩
 
 /-- The underlying map of `AlgebraicGeometry.RingedSpace.CorrespondingOpens.homToSub`: a point
 of `W` lies in `U`, and as such lies in `V`. -/
 public def funToSub : (D.basespace).carrier → (D.subspace).carrier :=
-  fun q => ⟨⟨(show ↥(D.base) from q).val, D.le_base q.property⟩,
-    (D.mem_sub_iff ⟨(show ↥(D.base) from q).val, D.le_base q.property⟩).2 q.property⟩
+  fun q => ⟨⟨(show ↥(D.base) from q).1, D.le_base q.2⟩,
+    (D.mem_sub_iff ⟨(show ↥(D.base) from q).1, D.le_base q.2⟩).2 q.2⟩
 
 /-- `AlgebraicGeometry.RingedSpace.CorrespondingOpens.funToBase` is continuous: it is a
 restriction of the inclusion of `U` into `X` precomposed with the inclusion of `V` into `U`. -/
@@ -360,7 +360,7 @@ public theorem structureSheafCompare_counit :
       (D.structureSheafCompare').hom ≫
         (D.sitesEquiv).inverse.op.whiskerLeft (D.structureSheafCompare).hom := by
   ext Z : 2
-  change (forget₂ CommRingCat.{u} RingCat.{u}).map (X.presheaf.map _) =
+  show (forget₂ CommRingCat.{u} RingCat.{u}).map (X.presheaf.map _) =
     (forget₂ CommRingCat.{u} RingCat.{u}).map (X.presheaf.map _) ≫
       (forget₂ CommRingCat.{u} RingCat.{u}).map (X.presheaf.map _)
   exact map_presheaf_comp _ _ _
@@ -374,7 +374,7 @@ public theorem structureSheafCompare_unit :
             (structureSheafOfRings (D.basespace)).obj =
       𝟙 (structureSheafOfRings (D.basespace)).obj := by
   ext Z : 2
-  change (forget₂ CommRingCat.{u} RingCat.{u}).map (X.presheaf.map _) ≫
+  show (forget₂ CommRingCat.{u} RingCat.{u}).map (X.presheaf.map _) ≫
       ((forget₂ CommRingCat.{u} RingCat.{u}).map (X.presheaf.map _) ≫
         (forget₂ CommRingCat.{u} RingCat.{u}).map (X.presheaf.map _)) = 𝟙 _
   exact map_presheaf_comp_three_id _ _ _

@@ -133,12 +133,12 @@ public theorem hasFlatAlgebraLift_henselization_of_hasFlatAlgebraLift_of_surject
     ⟨AlgEquiv.ofRingEquiv (f := e1.toRingEquiv.trans
       (e2.toRingEquiv.trans e3.toRingEquiv)) fun a => ?_⟩⟩
   rw [RingEquiv.trans_apply, RingEquiv.trans_apply]
-  change e3 (e2 (e1 (algebraMap A (A ⊗[A'] C') a))) = algebraMap A Bh a
+  show e3 (e2 (e1 (algebraMap A (A ⊗[A'] C') a))) = algebraMap A Bh a
   rw [e1.commutes a]
-  change e3 (e2 ((algebraMap A B a) ⊗ₜ[B'] (1 : C'))) = algebraMap A Bh a
+  show e3 (e2 ((algebraMap A B a) ⊗ₜ[B'] (1 : C'))) = algebraMap A Bh a
   rw [show e2 ((algebraMap A B a) ⊗ₜ[B'] (1 : C')) =
     (1 : C') ⊗ₜ[B'] (algebraMap A B a) from Algebra.TensorProduct.comm_tmul _ _ _]
-  change Algebra.TensorProduct.lift g (IsScalarTower.toAlgHom B' B Bh)
+  show Algebra.TensorProduct.lift g (IsScalarTower.toAlgHom B' B Bh)
     (fun _ _ => Commute.all _ _) ((1 : C') ⊗ₜ[B'] (algebraMap A B a)) = algebraMap A Bh a
   rw [Algebra.TensorProduct.lift_tmul, map_one, one_mul]
   exact (IsScalarTower.algebraMap_apply A B Bh a).symm
@@ -226,8 +226,8 @@ public theorem not_formallySmooth_quotient_X_sq (A : Type u) [CommRing A] [Nontr
           (Ideal.Quotient.mk J2 (Polynomial.X : Polynomial A)) from rfl,
       DoubleQuot.quotQuotEquivQuotOfLE_symm_mk] at hs
   have hdiff : σ (Ideal.Quotient.mk J2 (Polynomial.X : Polynomial A)) -
-      Ideal.Quotient.mk J3 (Polynomial.X : Polynomial A) ∈ I :=
-    Ideal.Quotient.eq.1 hred
+      Ideal.Quotient.mk J3 (Polynomial.X : Polynomial A) ∈ I := by
+    rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, hred, sub_self]
   obtain ⟨c, hc⟩ := hImem _ hdiff
   have hσval : σ (Ideal.Quotient.mk J2 (Polynomial.X : Polynomial A)) =
       Ideal.Quotient.mk J3 ((Polynomial.X : Polynomial A) + Polynomial.X ^ 2 * c) := by
@@ -243,7 +243,7 @@ public theorem not_formallySmooth_quotient_X_sq (A : Type u) [CommRing A] [Nontr
     exact Ideal.sub_mem _ hsq (hmem3 _)
   rw [hJ3, Ideal.mem_span_singleton] at hX2
   obtain ⟨q, hq⟩ := hX2
-  have hc := congrArg (fun p : Polynomial A => p.coeff 2) hq
+  have hc := congrArg (fun p : Polynomial A => Polynomial.coeff p 2) hq
   simp only [Polynomial.coeff_X_pow, mul_comm ((Polynomial.X : Polynomial A) ^ 3) q,
     Polynomial.coeff_mul_X_pow'] at hc
   norm_num at hc

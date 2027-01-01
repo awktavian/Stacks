@@ -153,7 +153,7 @@ public theorem exists_span_eq_maximalIdeal_of_finrank_cotangentSpace {n : ℕ}
   have hr : Set.range (fun i => ((e.symm i : { z // z ∈ s }) : A)) = (s : Set A) := by
     ext z
     simp only [Set.mem_range]
-    exact ⟨fun ⟨i, hi⟩ => hi ▸ (e.symm i).property, fun hz => ⟨e ⟨z, hz⟩, by simp⟩⟩
+    exact ⟨fun ⟨i, hi⟩ => hi ▸ (e.symm i).2, fun hz => ⟨e ⟨z, hz⟩, by simp⟩⟩
   rwa [hr]
 
 /-! ### The quadratic relation -/
@@ -164,7 +164,7 @@ those pairs. -/
 public theorem sum_sum_dite_le_eq_sum {n : ℕ} (c : {p : Fin n × Fin n // p.1 ≤ p.2} → A)
     (g : Fin n → Fin n → A) :
     ∑ i, ∑ j, (if h : i ≤ j then c ⟨(i, j), h⟩ else 0) * g i j =
-      ∑ p : {p : Fin n × Fin n // p.1 ≤ p.2}, c p * g p.val.1 p.val.2 := by
+      ∑ p : {p : Fin n × Fin n // p.1 ≤ p.2}, c p * g p.1.1 p.1.2 := by
   set f : Fin n × Fin n → A := fun q =>
     (if h : q.1 ≤ q.2 then c ⟨(q.1, q.2), h⟩ else 0) * g q.1 q.2 with hf
   calc ∑ i, ∑ j, (if h : i ≤ j then c ⟨(i, j), h⟩ else 0) * g i j
@@ -174,10 +174,10 @@ public theorem sum_sum_dite_le_eq_sum {n : ℕ} (c : {p : Fin n × Fin n // p.1 
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq
         simp [hf, hq]
     _ = ∑ p : {p : Fin n × Fin n // p.1 ≤ p.2}, f ↑p := Finset.sum_subtype _ (fun q => by simp) f
-    _ = ∑ p : {p : Fin n × Fin n // p.1 ≤ p.2}, c p * g p.val.1 p.val.2 :=
+    _ = ∑ p : {p : Fin n × Fin n // p.1 ≤ p.2}, c p * g p.1.1 p.1.2 :=
         Finset.sum_congr rfl fun p _ => by
           rw [hf]
-          simp only [dite_eq_left p.property]
+          simp only [dite_eq_left p.2]
 
 /-- Three elements of the maximal ideal of a Noetherian local ring whose six products `xᵢxⱼ`,
 `i ≤ j`, outnumber the dimension of `𝔪²/𝔪³` satisfy a relation modulo `𝔪³` whose coefficients,
@@ -194,7 +194,7 @@ public theorem exists_quadraticRelation [IsNoetherianRing A]
     rw [pow_two]
     exact Ideal.mul_mem_mul (hx p.1) (hx p.2)
   set v : {p : Fin 3 × Fin 3 // p.1 ≤ p.2} → gradedPiece A 2 :=
-    fun p => gradedPieceMk A 2 ⟨x p.val.1 * x p.val.2, hmem p.val⟩ with hv
+    fun p => gradedPieceMk A 2 ⟨x p.1.1 * x p.1.2, hmem p.1⟩ with hv
   have hdep : ¬ LinearIndependent (ResidueField A) v := by
     intro hind
     have h6 := hind.fintype_card_le_finrank
@@ -205,13 +205,13 @@ public theorem exists_quadraticRelation [IsNoetherianRing A]
   refine ⟨fun i j => if h : i ≤ j then c ⟨(i, j), h⟩ else 0, ?_, ?_, ?_⟩
   · intro i j hij
     simp [not_le.mpr hij]
-  · refine ⟨k.val.1, k.val.2, k.property, ?_⟩
-    have hce : (if h : k.val.1 ≤ k.val.2 then c ⟨(k.val.1, k.val.2), h⟩ else 0) = c k :=
-      dite_eq_left k.property
+  · refine ⟨k.1.1, k.1.2, k.2, ?_⟩
+    have hce : (if h : k.1.1 ≤ k.1.2 then c ⟨(k.1.1, k.1.2), h⟩ else 0) = c k :=
+      dite_eq_left k.2
     simp only [hce]
     exact fun hm => hk (by rwa [← hc k, IsLocalRing.residue_eq_zero_iff])
   · have hz : gradedPieceMk A 2
-        (∑ p, c p • (⟨x p.val.1 * x p.val.2, hmem p.val⟩ : ↥(maximalIdeal A ^ 2))) = 0 := by
+        (∑ p, c p • (⟨x p.1.1 * x p.1.2, hmem p.1⟩ : ↥(maximalIdeal A ^ 2))) = 0 := by
       rw [map_sum, ← hsum]
       refine Finset.sum_congr rfl fun p _ => ?_
       rw [← residue_smul_gradedPieceMk, hc p, hv]
@@ -281,7 +281,7 @@ public theorem chart_relation {S : Type v} [CommRing S] (f : A →+* S)
     ∑ i, ∑ j, f (a i j) * (y i * y j)
       = f (x 0) * ∑ i, ∑ j, ∑ k, f (b i j k) * (y i * y j * y k) := by
   refine hreg (hreg ?_)
-  change f (x 0) * (f (x 0) * ∑ i, ∑ j, f (a i j) * (y i * y j))
+  show f (x 0) * (f (x 0) * ∑ i, ∑ j, f (a i j) * (y i * y j))
     = f (x 0) * (f (x 0) * (f (x 0) * ∑ i, ∑ j, ∑ k, f (b i j k) * (y i * y j * y k)))
   calc f (x 0) * (f (x 0) * ∑ i, ∑ j, f (a i j) * (y i * y j))
       = f (∑ i, ∑ j, a i j * (x i * x j)) := by
@@ -309,7 +309,7 @@ public theorem chartFraction_zero {x : Fin 3 → A} (S : Type u) [CommRing S] [A
     [IsLocalization.Away (x 0) S] (hx : ∀ i, x i ∈ maximalIdeal A) :
     chartFraction S hx 0 = 1 := by
   apply Subtype.ext
-  change IsLocalization.mk' S (x 0) ⟨x 0, Submonoid.mem_powers (x 0)⟩ = 1
+  show IsLocalization.mk' S (x 0) ⟨x 0, Submonoid.mem_powers (x 0)⟩ = 1
   exact IsLocalization.mk'_self' (M := Submonoid.powers (x 0)) S
     (x := ⟨x 0, Submonoid.mem_powers (x 0)⟩)
 

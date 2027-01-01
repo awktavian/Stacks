@@ -189,7 +189,7 @@ noncomputable def submoduleModules {M : X.Modules} (H : M.Submodule) : X.Modules
 /-- The underlying section of `M` of a section of a submodule subsheaf. -/
 noncomputable def submoduleVal {M : X.Modules} (H : M.Submodule) {W : X.Opens}
     (z : Γ(submoduleModules H, W)) : Γ(M, W) :=
-  z.val
+  z.1
 
 /-- A section of `M` lying in a submodule subsheaf, viewed as a section of that subsheaf. -/
 noncomputable def submoduleMk {M : X.Modules} (H : M.Submodule) {W : X.Opens} (t : Γ(M, W))
@@ -199,7 +199,7 @@ noncomputable def submoduleMk {M : X.Modules} (H : M.Submodule) {W : X.Opens} (t
 /-- The underlying section of a section of a submodule subsheaf lies in that subsheaf. -/
 theorem submoduleVal_mem {M : X.Modules} (H : M.Submodule) {W : X.Opens}
     (z : Γ(submoduleModules H, W)) : submoduleVal H z ∈ H.toSubmodule.obj (op W) :=
-  z.property
+  z.2
 
 /-- Sections of a submodule subsheaf are determined by their underlying sections of `M`. -/
 theorem submoduleVal_injective {M : X.Modules} (H : M.Submodule) {W : X.Opens}
@@ -287,7 +287,7 @@ theorem eq_zero_of_cover (F : X.Modules) {U : X.Opens} (t : Γ(F, U))
     refine ⟨V, hV, hxV, fun W' f g ↦ ?_⟩
     have hgf : F.val.presheaf.map g t = 0 := by
       rw [Subsingleton.elim g ((homOfLE hV).op ≫ f), Functor.map_comp]
-      change F.val.presheaf.map f (F.presheaf.map (homOfLE hV).op t) = 0
+      show F.val.presheaf.map f (F.presheaf.map (homOfLE hV).op t) = 0
       rw [hzero]
       exact map_zero (ConcreteCategory.hom (F.val.presheaf.map f))
     rw [hgf, smul_zero]
@@ -323,7 +323,7 @@ theorem pow_sections_le_idealPower
     (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule) (n : ℕ) (V : (Opens X)ᵒᵖ) :
     (show Ideal Γ(X, V.unop) from I.toSubmodule.obj V) ^ n ≤
       (idealPower I n).toSubmodule.obj V := by
-  change _ ≤ (sInf ((fun P : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule ↦ P.toSubmodule)
+  show _ ≤ (sInf ((fun P : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule ↦ P.toSubmodule)
     '' { J : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule | ∀ W : (Opens X)ᵒᵖ,
       (show Ideal _ from I.toSubmodule.obj W) ^ n ≤ J.toSubmodule.obj W })).obj V
   rw [PresheafOfModules.Submodule.sInf_obj]
@@ -482,13 +482,13 @@ theorem isLocalizedModule_idealPowerAnnihilator
       change a ^ k • (X.presheaf.map (homOfLE (X.basicOpen_le a)).op t • submoduleVal H y) = 0
       rw [hann y _ (map_mem_pow_sections I n (X.basicOpen_le a) (hTmem t ht)), smul_zero]
     choose mt hmt using hkill
-    set m := T.attach.sup (fun t ↦ mt t.val t.property) with hm
+    set m := T.attach.sup (fun t ↦ mt t.1 t.2) with hm
     have hmem : a ^ m • x₀ ∈ H.toSubmodule.obj (op U) := by
       refine (mem_idealPowerAnnihilator_affine_iff I F n hU _).mpr ?_
       have hgen : ∀ t ∈ T, t • (a ^ m • x₀) = 0 := by
         intro t ht
         have hle : mt t ht ≤ m :=
-          Finset.le_sup (f := fun t : { x // x ∈ T } ↦ mt t.val t.property)
+          Finset.le_sup (f := fun t : { x // x ∈ T } ↦ mt t.1 t.2)
             (Finset.mem_attach T ⟨t, ht⟩)
         have hsplit : t * a ^ m = a ^ (m - mt t ht) * (a ^ mt t ht * t) := by
           rw [show (a : Γ(X, U)) ^ m = a ^ (m - mt t ht) * a ^ mt t ht from by
@@ -505,7 +505,7 @@ theorem isLocalizedModule_idealPowerAnnihilator
       · intro c d _ hd
         rw [smul_eq_mul, mul_smul, hd, smul_zero]
     refine ⟨k + m, submoduleMk H (a ^ m • x₀) hmem, submoduleVal_injective H ?_⟩
-    change a ^ (k + m) • submoduleVal H y = restrictₗ F (X.basicOpen_le a) (a ^ m • x₀)
+    show a ^ (k + m) • submoduleVal H y = restrictₗ F (X.basicOpen_le a) (a ^ m • x₀)
     rw [map_smul, ← hx₀, smul_smul, ← pow_add, add_comm m k]
   · intro z hz
     obtain ⟨m, hmz⟩ := hkill0 (submoduleVal H z) (by

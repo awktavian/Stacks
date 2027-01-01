@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.Homology.CommSq
 public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import Mathlib.AlgebraicGeometry.Restrict
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Square
@@ -150,7 +149,7 @@ lemma freeSheafYoneda_map_mono {S T : C} (a : S ⟶ T) [Mono a] :
       simpa only [shrinkYonedaObjObjEquiv_map_app] using
         congrArg shrinkYonedaObjObjEquiv h
     exact NatTrans.mono_of_mono_app _
-  change Mono ((presheafToSheaf J _).map
+  show Mono ((presheafToSheaf J _).map
     (Functor.whiskerRight (shrinkYoneda.{w}.map a) AddCommGrpCat.free))
   infer_instance
 
@@ -306,7 +305,7 @@ lemma range_pullbackMap (f₁ : A ⟶ Z) {u : W₁ ⟶ Z} {v : W₂ ⟶ Z} (m : 
       (pullback.snd f₁ v).base ⁻¹' Set.range m.base := by
   have h := isPullback_pullbackMap f₁ m hm
   rw [← h.isoPullback_hom_fst]
-  change Set.range ((pullback.fst (pullback.snd f₁ v) m).base ∘ h.isoPullback.hom.base) = _
+  show Set.range ((pullback.fst (pullback.snd f₁ v) m).base ∘ h.isoPullback.hom.base) = _
   have hr : Set.range h.isoPullback.hom.base = Set.univ :=
     (show Function.Surjective h.isoPullback.hom.base from
       (Scheme.homeoOfIso h.isoPullback).surjective).range_eq
@@ -436,10 +435,10 @@ lemma coverSquare_cover (U V : X.Opens) (hUV : U ⊔ V = ⊤) (T : Y.Etale) :
     trivial
   rcases hx with hx | hx
   · refine ⟨WalkingPair.left, ?_⟩
-    change x ∈ Set.range ((relativeOpenProjection f U).app T).left
+    show x ∈ Set.range ((relativeOpenProjection f U).app T).left
     rwa [relativeOpenProjection_range]
   · refine ⟨WalkingPair.right, ?_⟩
-    change x ∈ Set.range ((relativeOpenProjection f V).app T).left
+    show x ∈ Set.range ((relativeOpenProjection f V).app T).left
     rwa [relativeOpenProjection_range]
 
 end Site
@@ -461,7 +460,6 @@ abbrev restrictedPushforward (U : X.Opens) :
 extension by zero, preserves monomorphisms. -/
 instance etaleRestriction_preservesInjectiveObjects {U X : Scheme.{u}} (j : U ⟶ X)
     [Etale j] : (etaleRestriction.{u, v} j).PreservesInjectiveObjects :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
     (extensionByZeroAdj.{u, v} j)
 
@@ -494,7 +492,7 @@ def restrictionOfLE {U V : X.Opens} (h : U ≤ V) :
 lemma restrictionToOpen_comp {U V : X.Opens} (h : U ≤ V) :
     restrictionToOpen.{u, v} f V ≫ restrictionOfLE f h = restrictionToOpen f U := by
   refine NatTrans.ext (funext fun F => Sheaf.hom_ext ?_)
-  change Functor.whiskerRight (NatTrans.op (relativeOpenProjection f V)) F.obj ≫
+  show Functor.whiskerRight (NatTrans.op (relativeOpenProjection f V)) F.obj ≫
       Functor.whiskerRight (NatTrans.op (relativeOpenInclusion f h)) F.obj = _
   rw [← Functor.whiskerRight_comp, ← NatTrans.op_comp, relativeOpenInclusion_projection]
   rfl
@@ -508,28 +506,21 @@ variable (U V : X.Opens)
 /-- The first map of the Mayer--Vietoris short complex of functors,
 `f_* ⟶ (F ↦ a_*(F|_U)) ⊞ (F ↦ b_*(F|_V))`. -/
 def toCover₀ :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleAbelianDirectImage.{u, v} f ⟶
       restrictedPushforward.{u, v} f U ⊞ restrictedPushforward.{u, v} f V :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   biprod.lift (restrictionToOpen f U) (restrictionToOpen f V)
 
 /-- The second map of the Mayer--Vietoris short complex of functors, the difference of the two
 restrictions to the intersection. -/
 def toIntersection₀ :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     restrictedPushforward.{u, v} f U ⊞ restrictedPushforward.{u, v} f V ⟶
       restrictedPushforward.{u, v} f (U ⊓ V) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   biprod.desc (restrictionOfLE f (show U ⊓ V ≤ U from inf_le_left))
     (-restrictionOfLE f (show U ⊓ V ≤ V from inf_le_right))
 
 /-- The two maps of the Mayer--Vietoris short complex of functors compose to zero. -/
 lemma toCover₀_comp_toIntersection₀ :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    toCover₀.{u, v} f U V ≫ toIntersection₀.{u, v} f U V = 0 :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  by
+    toCover₀.{u, v} f U V ≫ toIntersection₀.{u, v} f U V = 0 := by
   dsimp only [toCover₀, toIntersection₀]
   rw [biprod.lift_desc, Preadditive.comp_neg, restrictionToOpen_comp, restrictionToOpen_comp,
     add_neg_cancel]
@@ -537,10 +528,8 @@ lemma toCover₀_comp_toIntersection₀ :
 /-- The Mayer--Vietoris short complex of functors
 `f_* ⟶ (F ↦ a_*(F|_U)) ⊞ (F ↦ b_*(F|_V)) ⟶ (F ↦ c_*(F|_{U ∩ V}))`. -/
 abbrev shortComplex :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   ShortComplex.mk (toCover₀.{u, v} f U V) (toIntersection₀.{u, v} f U V)
     (toCover₀_comp_toIntersection₀ f U V)
 
@@ -549,12 +538,9 @@ small étale site of `Y`, gives the Mayer--Vietoris short complex of sections of
 square. -/
 def shortComplexSectionsIso (I : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
     (T : Y.Etale) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     (((shortComplex.{u, v} f U V).map ((CategoryTheory.evaluation _ _).obj I)).map
       (sheafToPresheaf _ _ ⋙ (CategoryTheory.evaluation _ _).obj (op T))) ≅
-        sectionShortComplex X.smallEtaleTopology (coverSquare f U V T) I :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  by
+        sectionShortComplex X.smallEtaleTopology (coverSquare f U V T) I := by
   let E : (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ⥤
         AddCommGrpCat.{max (u + 1) v} :=
@@ -583,12 +569,8 @@ Mayer--Vietoris sequence of the cover of `X ×_Y W` by `U ×_Y W` and `V ×_Y W`
 square is cartesian and covering. -/
 lemma shortExact_on_injectives (hUV : U ⊔ V = ⊤)
     (I : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (hI : Injective I) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     (NatTrans.appShortComplex (toCover₀.{u, v} f U V) (toIntersection₀.{u, v} f U V)
-      (toCover₀_comp_toIntersection₀ f U V) I).ShortExact :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  by
+      (toCover₀_comp_toIntersection₀ f U V) I).ShortExact := by
   have := hI
   let S := (shortComplex.{u, v} f U V).map ((CategoryTheory.evaluation _ _).obj I)
   let P := S.map (sheafToPresheaf _ _)
@@ -601,7 +583,7 @@ lemma shortExact_on_injectives (hUV : U ⊔ V = ⊤)
       have : Mono (sq.f₁₂ ≫ sq.f₂₄) := by
         have h := congrArg (fun k => k.app T.unop)
           (relativeOpenInclusion_projection f (show U ⊓ V ≤ U from inf_le_left))
-        change Mono ((relativeOpenInclusion f inf_le_left).app T.unop ≫
+        show Mono ((relativeOpenInclusion f inf_le_left).app T.unop ≫
           (relativeOpenProjection f U).app T.unop)
         change (relativeOpenInclusion f _).app T.unop ≫ _ = _ at h
         rw [h]
@@ -639,8 +621,6 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) (U V : X.Opens)
 abbrev higherDirectImage (n : ℕ) :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   (etaleAbelianDirectImage.{u, v} f).rightDerived n
 
 /-- The term `F ↦ Rⁿa_*(F|_U)` of the Mayer--Vietoris sequence: restriction to `U`, which is
@@ -648,8 +628,6 @@ exact, followed by the `n`-th higher direct image along `a = f|_U`. -/
 abbrev restrictedHigherDirectImage (n : ℕ) :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   etaleRestriction.{u, v} U.ι ⋙
     (etaleAbelianDirectImage.{u, v} (U.ι ≫ f)).rightDerived n
 
@@ -657,14 +635,8 @@ abbrev restrictedHigherDirectImage (n : ℕ) :
 `F ↦ Rⁿa_*(F|_U)`: restriction to an open subscheme is exact and preserves injectives, so it
 commutes with right derivation. -/
 def restrictedHigherDirectImageIso (n : ℕ) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
     (restrictedPushforward.{u, v} f U).rightDerived n ≅
       restrictedHigherDirectImage.{u, v} f U n :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
   Stacks.Cohomology.CompositeRightDerived.compRightDerivedNatIso
     (etaleRestriction.{u, v} U.ι) (etaleAbelianDirectImage.{u, v} (U.ι ≫ f)) n
 
@@ -672,17 +644,9 @@ def restrictedHigherDirectImageIso (n : ℕ) :
 `(F ↦ a_*(F|_U)) ⊞ (F ↦ b_*(F|_V))` is the biproduct of the two restricted higher direct
 images: right derivation commutes with binary biproducts. -/
 def biprodHigherDirectImageIso (n : ℕ) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} V
     (restrictedPushforward.{u, v} f U ⊞ restrictedPushforward.{u, v} f V).rightDerived n ≅
       restrictedHigherDirectImage.{u, v} f U n ⊞
         restrictedHigherDirectImage.{u, v} f V n :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} V
   Functor.rightDerivedBiprodIso (restrictedPushforward.{u, v} f U)
       (restrictedPushforward.{u, v} f V) n ≪≫
     biprod.mapIso (restrictedHigherDirectImageIso f U n) (restrictedHigherDirectImageIso f V n)
@@ -692,17 +656,9 @@ def biprodHigherDirectImageIso (n : ℕ) :
 naturality is the functoriality asserted by the statement. -/
 @[stacks 0EYK "the map Rⁿf_*F → Rⁿa_*(F|_U) ⊕ Rⁿb_*(F|_V)"]
 def toCover (n : ℕ) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} V
     higherDirectImage.{u, v} f n ⟶
       restrictedHigherDirectImage.{u, v} f U n ⊞
         restrictedHigherDirectImage.{u, v} f V n :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} V
   NatTrans.rightDerived (toCover₀.{u, v} f U V) n ≫
     (biprodHigherDirectImageIso f U V n).hom
 
@@ -711,19 +667,9 @@ def toCover (n : ℕ) :
 in `F`. -/
 @[stacks 0EYK "the map Rⁿa_*(F|_U) ⊕ Rⁿb_*(F|_V) → Rⁿc_*(F|_{U ∩ V})"]
 def toIntersection (n : ℕ) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} V
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (U ⊓ V : X.Opens)
     restrictedHigherDirectImage.{u, v} f U n ⊞
         restrictedHigherDirectImage.{u, v} f V n ⟶
       restrictedHigherDirectImage.{u, v} f (U ⊓ V) n :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} V
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (U ⊓ V : X.Opens)
   (biprodHigherDirectImageIso f U V n).inv ≫
     NatTrans.rightDerived (toIntersection₀.{u, v} f U V) n ≫
       (restrictedHigherDirectImageIso f (U ⊓ V) n).hom
@@ -732,14 +678,8 @@ def toIntersection (n : ℕ) :
 `Rⁿc_*(F|_{U ∩ V}) ⟶ Rⁿ⁺¹f_*F`, as a natural transformation of functors in `F`. -/
 @[stacks 0EYK "the connecting map Rⁿc_*(F|_{U ∩ V}) → Rⁿ⁺¹f_*F"]
 def boundary (hUV : U ⊔ V = ⊤) (n : ℕ) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (U ⊓ V : X.Opens)
     restrictedHigherDirectImage.{u, v} f (U ⊓ V) n ⟶
       higherDirectImage.{u, v} f (n + 1) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (U ⊓ V : X.Opens)
   (restrictedHigherDirectImageIso f (U ⊓ V) n).inv ≫
     CategoryTheory.rightDerivedDelta (toCover₀.{u, v} f U V) (toIntersection₀.{u, v} f U V)
       (toCover₀_comp_toIntersection₀ f U V)
@@ -756,21 +696,10 @@ transformations of functors of `F`, the sequence is functorial in `F`. -/
 @[stacks 0EYK "exactness of the long sequence"]
 theorem cohomologySequence_exact (hUV : U ⊔ V = ⊤) (n : ℕ)
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} V
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (U ⊓ V : X.Opens)
     (ComposableArrows.mk₅ ((toCover.{u, v} f U V n).app F)
       ((toIntersection.{u, v} f U V n).app F) ((boundary.{u, v} f U V hUV n).app F)
       ((toCover.{u, v} f U V (n + 1)).app F)
-      ((toIntersection.{u, v} f U V (n + 1)).app F)).Exact :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} V
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (U ⊓ V : X.Opens)
-  by
+      ((toIntersection.{u, v} f U V (n + 1)).app F)).Exact := by
   have h := CategoryTheory.exact_rightDerived_composableArrows₅
     (toCover₀.{u, v} f U V) (toIntersection₀.{u, v} f U V)
     (toCover₀_comp_toIntersection₀ f U V)
@@ -790,7 +719,7 @@ theorem cohomologySequence_exact (hUV : U ⊔ V = ⊤) (n : ℕ)
     ((biprodHigherDirectImageIso f U V (n + 1)).app F)
     ((restrictedHigherDirectImageIso f (U ⊓ V) (n + 1)).app F) (h₁ n) (h₂ n) ?_ (h₁ (n + 1))
     (h₂ (n + 1))
-  change CategoryTheory.InjectiveResolution.rightDerivedDelta (toCover₀.{u, v} f U V)
+  show CategoryTheory.InjectiveResolution.rightDerivedDelta (toCover₀.{u, v} f U V)
         (toIntersection₀.{u, v} f U V) (toCover₀_comp_toIntersection₀ f U V)
         (fun I hI => shortExact_on_injectives f U V hUV I hI) (injectiveResolution F) n ≫
       𝟙 _ =
@@ -805,23 +734,14 @@ monomorphism. -/
 @[stacks 0EYK "the sequence begins with 0 ⟶ f_*F"]
 theorem mono_toCover_zero (hUV : U ⊔ V = ⊤)
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} V
-    Mono ((toCover.{u, v} f U V 0).app F) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} V
-  by
+    Mono ((toCover.{u, v} f U V 0).app F) := by
   have h₁ : Mono ((NatTrans.rightDerived (toCover₀.{u, v} f U V) 0).app F) :=
     CategoryTheory.mono_rightDerived_zero_app (toCover₀.{u, v} f U V)
       (toIntersection₀.{u, v} f U V) (toCover₀_comp_toIntersection₀ f U V)
       (fun I hI => shortExact_on_injectives f U V hUV I hI) F
   have h₂ : IsIso ((biprodHigherDirectImageIso f U V 0).hom.app F) :=
     inferInstanceAs (IsIso ((biprodHigherDirectImageIso f U V 0).app F).hom)
-  change Mono ((NatTrans.rightDerived (toCover₀.{u, v} f U V) 0).app F ≫
+  show Mono ((NatTrans.rightDerived (toCover₀.{u, v} f U V) 0).app F ≫
     (biprodHigherDirectImageIso f U V 0).hom.app F)
   infer_instance
 
@@ -830,11 +750,7 @@ theorem mono_toCover_zero (hUV : U ⊔ V = ⊤)
 the statement begin with `0 ⟶ f_*F`. -/
 @[stacks 0EYK "the degree-zero term is f_*F"]
 def higherDirectImageZeroIso :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     higherDirectImage.{u, v} f 0 ≅ etaleAbelianDirectImage.{u, v} f :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   (etaleAbelianDirectImage.{u, v} f).rightDerivedZeroIsoSelf
 
 /-- **The degree-zero restricted term of the sequence is the pushed-forward restriction
@@ -842,13 +758,7 @@ itself**, `R⁰(F ↦ a_*(F|_U)) ≅ (F ↦ a_*(F|_U))`: restriction to `U` is e
 image along `a = f|_U` is left exact. -/
 @[stacks 0EYK "the degree-zero restricted term is a_*(F|_U)"]
 def restrictedHigherDirectImageZeroIso :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
     restrictedHigherDirectImage.{u, v} f U 0 ≅ restrictedPushforward.{u, v} f U :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
   (restrictedHigherDirectImageIso f U 0).symm ≪≫
     (restrictedPushforward.{u, v} f U).rightDerivedZeroIsoSelf
 

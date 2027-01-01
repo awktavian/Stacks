@@ -143,7 +143,7 @@ public theorem isIso_restrict_pushforward_restrict_map {X : Scheme.{u}} {F G : X
       ((Scheme.Modules.restrictFunctor W.ι ⋙ Scheme.Modules.pushforward W.ι).map a)) := by
   apply Scheme.Modules.Hom.isIso_iff_isIso_app.mpr
   intro V
-  change IsIso (a.app (W.ι ''ᵁ (W.ι ⁻¹ᵁ (U.ι ''ᵁ V))))
+  show IsIso (a.app (W.ι ''ᵁ (W.ι ⁻¹ᵁ (U.ι ''ᵁ V))))
   apply (isIso_over_iff_app a (U ⊓ W)).mp inferInstance
   refine le_inf ?_ ?_
   · exact le_trans (W.ι.image_preimage_le _) (by simpa using U.ι.image_le_opensRange V)
@@ -174,8 +174,7 @@ public theorem exists_open_all_sections_trivial
     {ι : Type v} [Finite ι] (X : Scheme.{u}) (Z : ι → Scheme.{u})
     (f : ∀ i, Z i ⟶ X) [∀ i, IsClosedImmersion (f i)]
     (L : ∀ i, (Z i).Modules)
-    [∀ i, AlgebraicGeometry.SheafOfModules.IsInvertible (Z i).presheaf
-        (Z i).ringCatSheaf.property (L i)]
+    [∀ i, AlgebraicGeometry.SheafOfModules.IsInvertible (Z i).presheaf (Z i).ringCatSheaf.2 (L i)]
     (s : ∀ i, (L i).sections)
     (hs : ∀ i j, i ≠ j → ∀ z : Z i,
       (f i) z ∈ Set.range (f j) →
@@ -274,7 +273,7 @@ public theorem isIso_restrict_iff_over {X : Scheme.{u}} {F G : X.Modules}
   · intro h V hV
     have he : U.ι ''ᵁ (U.ι ⁻¹ᵁ V) = V := by
       ext x
-      change x ∈ U.ι '' (U.ι ⁻¹' (V : Set X)) ↔ x ∈ V
+      show x ∈ U.ι '' (U.ι ⁻¹' (V : Set X)) ↔ x ∈ V
       constructor
       · rintro ⟨y, hy, rfl⟩
         exact hy
@@ -431,7 +430,7 @@ private theorem replaceOnOpenLift_comp_fst_pi_π {ι : Type v} [Finite ι] [Smal
         (SheafOfModules.pushforwardSections (f i).toRingCatSheafHom (s i)) :=
   ((Category.assoc _ _ _).symm.trans
     (congrArg (· ≫ Pi.π (fun j => (Scheme.Modules.pushforward (f j)).obj (L j)) i)
-      (replaceOnOpenLift_fst (closedCoverSection Z f L s) W))).trans (Pi.lift_comp_π _ _)
+      (replaceOnOpenLift_fst (closedCoverSection Z f L s) W))).trans (Pi.lift_π _ _)
 
 /-- The component comparisons carry the patched section to the prescribed sections. -/
 public theorem patchedClosedCoverComparison_section {ι : Type v} [Finite ι] [Small.{u} ι]
@@ -494,7 +493,7 @@ public theorem isIso_of_pointwise_restrict {X : Scheme.{u}} {F G : X.Modules}
 public theorem isInvertible_of_pointwise_restrictIsoUnit {X : Scheme.{u}} (M : X.Modules)
     (h : ∀ x : X, ∃ U : X.Opens, x ∈ U ∧ Nonempty
       (M.restrict U.ι ≅ SheafOfModules.unit U.toScheme.ringCatSheaf)) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M := by
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M := by
   classical
   choose U hU e using h
   let I : X → Type u := fun _ => PUnit.{u + 1}
@@ -508,7 +507,7 @@ public theorem isInvertible_of_pointwise_restrictIsoUnit {X : Scheme.{u}} (M : X
       M 1 := @AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.mk.{u, u, u}
         (Opens X) _ (Opens.grothendieckTopology X) X.ringCatSheaf _ _ M 1
         ⟨q, hq, fun x => by
-          change Nonempty (PUnit.{u + 1} ≃ Fin 1)
+          show Nonempty (PUnit.{u + 1} ≃ Fin 1)
           exact ⟨Equiv.ofUnique _ _⟩⟩
   exact (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry X.toRingedSpace.presheaf
       (structureSheafRing X.toRingedSpace).property
@@ -601,7 +600,7 @@ public theorem isIso_restrict_adjoint_of_open_comp {X Y T : Scheme.{u}}
       (Scheme.Modules.restrictFunctor g).map β := by
     dsimp only [q]
     rw [Adjunction.comp_homEquiv]
-    change (d.homEquiv _ _).symm ((a.homEquiv _ _).symm
+    show (d.homEquiv _ _).symm ((a.homEquiv _ _).symm
       (b ≫ (Scheme.Modules.pushforward f).map (d.unit.app L))) = _
     rw [a.homEquiv_naturality_right_symm, d.homEquiv_naturality_left_symm]
     simp [β]
@@ -613,7 +612,7 @@ public theorem isIso_restrict_adjoint_of_open_comp {X Y T : Scheme.{u}}
       ((Scheme.Modules.pushforward f).map (d.unit.app L))) := by
     apply Scheme.Modules.Hom.isIso_iff_isIso_app.mpr
     intro V
-    change IsIso (L.presheaf.map (homOfLE
+    show IsIso (L.presheaf.map (homOfLE
       (g.image_preimage_le (f ⁻¹ᵁ ((g ≫ f) ''ᵁ V)))).op)
     have he : g ''ᵁ (g ⁻¹ᵁ (f ⁻¹ᵁ ((g ≫ f) ''ᵁ V))) = f ⁻¹ᵁ ((g ≫ f) ''ᵁ V) := by
       ext y
@@ -697,7 +696,7 @@ public theorem isIso_closedCoverSection_over {ι : Type v} [Finite ι] [Small.{u
   have he : closedCoverSection Z f L s ≫ Pi.π A i =
       SheafOfModules.unitToPushforwardObjUnit (f i).toRingCatSheafHom ≫
         (Scheme.Modules.pushforward (f i)).map ((L i).unitHomEquiv.symm (s i)) :=
-    (Pi.lift_comp_π (f := fun j => (Scheme.Modules.pushforward (f j)).obj (L j)) _ i).trans
+    (Pi.lift_π (f := fun j => (Scheme.Modules.pushforward (f j)).obj (L j)) _ i).trans
       (unitHomEquiv_symm_pushforwardSections (f i) (L i) (s i))
   have he' := congrArg (fun a => a.over (U ⊓ W)) he
   change (closedCoverSection Z f L s).over (U ⊓ W) ≫ (Pi.π A i).over (U ⊓ W) =
@@ -740,7 +739,7 @@ public theorem patchedClosedCoverComparison_isIso_of_single_component
   have : IsIso ((Scheme.Modules.restrictFunctor (g ≫ f i)).map b) := by
     apply isIso_restrict_of_image_le b _ U
     rintro x ⟨y, rfl⟩
-    exact y.property
+    exact y.2
   exact isIso_restrict_adjoint_of_open_comp (f i) g
     (f i).isClosedEmbedding.injective _ (L i) b
 
@@ -750,7 +749,7 @@ neighbourhood of `k z`, for every `z : T`. -/
 public theorem exists_trivialization_of_local_comparison {X Y T : Scheme.{u}}
     (k : T ⟶ X) (g : T ⟶ Y) [IsOpenImmersion k] [IsOpenImmersion g]
     (M : X.Modules) (L : Y.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
     (e : M.restrict k ≅ L.restrict g) (z : T) :
     ∃ U : X.Opens, k z ∈ U ∧ Nonempty
       (M.restrict U.ι ≅ SheafOfModules.unit U.toScheme.ringCatSheaf) := by
@@ -785,15 +784,16 @@ public theorem exists_invertible_with_sections_of_closed_cover_discrete_intersec
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     [∀ i, IsClosedImmersion (f i)]
     (hcover : ∀ x : X, ∃ i z, f i z = x)
+    (hdiscrete : ∀ i j, i ≠ j → DiscreteTopology
+      (↥(Set.range (f i) ∩ Set.range (f j) : Set X)))
     (L : ∀ i, (Z i).Modules)
-    [∀ i, AlgebraicGeometry.SheafOfModules.IsInvertible (Z i).presheaf
-        (Z i).ringCatSheaf.property (L i)]
+    [∀ i, AlgebraicGeometry.SheafOfModules.IsInvertible (Z i).presheaf (Z i).ringCatSheaf.2 (L i)]
     (s : ∀ i, (L i).sections)
     (hs : ∀ i j, i ≠ j → ∀ z : Z i,
       (f i) z ∈ Set.range (f j) →
         z ∈ Stacks.SheafOfModules.nonvanishingLocus (X := (Z i).toRingedSpace) (L i) (s i)) :
     ∃ (M : X.Modules)
-      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M)
+      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M)
       (t : M.sections),
       ∀ i, ∃ e : (modulePullback (f i).toLRSHom.toShHom).obj M ≅ L i,
         e.hom.val.app (op ⊤)
@@ -825,7 +825,7 @@ public theorem exists_invertible_with_sections_of_closed_cover_discrete_intersec
       have := htrivial i
       exact ⟨f i ⁻¹ᵁ U, hxU,
         patchedClosedCoverComparison_isIso_of_single_component Z f L s W U i hzero⟩
-  have hM : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M := by
+  have hM : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M := by
     apply isInvertible_of_pointwise_restrictIsoUnit
     intro x
     by_cases hx : x ∈ W

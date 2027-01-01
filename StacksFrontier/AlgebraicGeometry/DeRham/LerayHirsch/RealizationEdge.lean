@@ -64,10 +64,6 @@ models that some imported files register as instances.
 * [Stacks Project, Tag 0FMP](https://stacks.math.columbia.edu/tag/0FMP)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -123,7 +119,7 @@ theorem exists_abelianGlobalClass {Y : TopCat.{u}} (L : CochainComplex.Plus (Abe
         ((Functor.mapCochainComplexPlusDerivedUnit (sectionsFunctor Y ⊤)).app L)) ≫
       (DerivedCategory.homologyFunctorFactors _ n).hom.app _).hom y)
   refine ⟨s, ?_⟩
-  change ((DerivedCategory.Plus.homologyFunctor _ n).map
+  show ((DerivedCategory.Plus.homologyFunctor _ n).map
       ((Functor.mapCochainComplexPlusDerivedUnit (sectionsFunctor Y ⊤)).app L)).hom
     (((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} n).inv.app
       ((sectionsFunctor Y ⊤).mapCochainComplexPlus.obj L).obj).hom
@@ -264,18 +260,16 @@ theorem realizationUnbounded_pushforwardPullback_of_injective
               (inverseImageBaseMap g' f' f g w)).mapCochainComplexPlus.obj I) n).hom.hom x)) := by
   have hu := isIso_sectionsUnit_toSheaf_of_injective (inverseImageBase f') I hI
   have hp := isIso_pushforwardPullback_toSheaf_of_injective g' f' f g w I hI
-  refine (exists_abelianGlobalClass _ n hu
+  obtain ⟨s, hs⟩ := exists_abelianGlobalClass _ n hu
     (((DerivedCategory.Plus.homologyFunctor _ n).map (g'.pushforwardPullback
       ((SheafOfModules.toSheaf
-        (structureSheafRing (inverseImageBase f'))).mapCochainComplexPlus.obj I))).hom x)).elim
-    fun s hs => ?_
+        (structureSheafRing (inverseImageBase f'))).mapCochainComplexPlus.obj I))).hom x)
   have hx : x = abelianGlobalClass ((abelianPushforward.{u, u} g'.base).mapCochainComplexPlus.obj
       ((SheafOfModules.toSheaf (structureSheafRing (inverseImageBase f'))).mapCochainComplexPlus.obj
         I)) n s := by
     have hinj := (AddCommGrpCat.mono_iff_injective ((DerivedCategory.Plus.homologyFunctor _ n).map
       (g'.pushforwardPullback ((SheafOfModules.toSheaf
-        (structureSheafRing (inverseImageBase f'))).mapCochainComplexPlus.obj I)))).1
-      (by have := hp; exact IsSplitMono.mono _)
+        (structureSheafRing (inverseImageBase f'))).mapCochainComplexPlus.obj I)))).1 inferInstance
     exact hinj (hs.symm.trans (abelianGlobalClass_pushforwardPullback g' _ n s).symm)
   subst hx
   exact realizationUnbounded_pushforwardPullback_abelianGlobalClass g' f' f g w I n s
@@ -417,7 +411,7 @@ private theorem homologyFunctor_map_toSheafPushforwardIso_inv
   have h : (DerivedCategory.Plus.homologyFunctor _ n).map
       ((sectionsFunctor (inverseImageBase f).carrier ⊤).rightDerivedFunctorPlus.map
         (DerivedCategory.Plus.Q.map (toSheafPushforwardIso g' f' f g w M).inv)) = 𝟙 _ := by
-    change (DerivedCategory.Plus.homologyFunctor _ n).map
+    show (DerivedCategory.Plus.homologyFunctor _ n).map
       ((sectionsFunctor (inverseImageBase f).carrier ⊤).rightDerivedFunctorPlus.map
         (DerivedCategory.Plus.Q.map (𝟙 _))) = 𝟙 _
     exact (congrArg (DerivedCategory.Plus.homologyFunctor _ n).map
@@ -492,11 +486,10 @@ private theorem edge_toSheafPushforwardIso
       edgeRight g' f' f g w M n (((DerivedCategory.Plus.homologyFunctor _ n).map
         ((sectionsFunctor (inverseImageBase f).carrier ⊤).rightDerivedFunctorPlus.map
           (DerivedCategory.Plus.Q.map (toSheafPushforwardIso g' f' f g w M).inv))).hom x) := by
-  refine M.property.elim fun k hk => ?_
-  refine (CochainComplex.Plus.exists_quasiIso_injective M k).elim fun J hJ =>
-    hJ.elim fun _ hJ => hJ.elim fun i hi => ?_
+  obtain ⟨k, hk⟩ := M.2
+  obtain ⟨J, -, i, hi⟩ := CochainComplex.Plus.exists_quasiIso_injective M k
   have hJ : ∀ m, Injective (((InjectiveObject.ι _).mapCochainComplexPlus.obj J).obj.X m) :=
-    fun m => (J.obj.X m).property
+    fun m => (J.obj.X m).2
   have hQ : IsIso (DerivedCategory.Q.map i.hom) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso (C := SheafOfModules.{u}
       (structureSheafRing (inverseImageBase f'))) i.hom).2 hi

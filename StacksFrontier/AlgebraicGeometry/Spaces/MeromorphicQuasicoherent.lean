@@ -54,8 +54,6 @@ below the universe of the affine étale site. Its sheaf condition is therefore o
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
@@ -143,7 +141,7 @@ theorem isIso_restrictionBaseChange_algModule {X Y : Cᵒᵖ} (f : X ⟶ Y) (T :
     refine LinearMap.ext fun b => ?_
     have key := restrictionBaseChange_tmul (algModule R A α) f b (1 : A.obj X)
     refine key.trans ?_
-    change (α.app Y).hom b * ((A.map f).hom (1 : A.obj X)) = _
+    show (α.app Y).hom b * ((A.map f).hom (1 : A.obj X)) = _
     rw [map_one, mul_one]
     rfl
   have : IsLocalizedModule T' (e ∘ₗ h₁) := by rw [hcomp]; infer_instance
@@ -182,7 +180,8 @@ theorem isIso_restrictionBaseChange_uliftSections
     (restrictionBaseChange.{u, v, r, m} M f).hom ∘ₗ e.toLinearMap
   have key : L₁ = L₂ := by
     refine LinearMap.ext fun z => ?_
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => rw [map_zero, map_zero]
     | add x y hx hy => rw [map_add, map_add, hx, hy]
     | tmul b x =>
       refine Eq.trans ?_ (restrictionBaseChange_tmul.{u, v, r, m} M f b (ULift.down x)).symm
@@ -215,10 +214,10 @@ of sectionwise localizations followed by the sheafification unit. -/
 theorem toLocalizationSheaf_app (U : Y.Cᵒᵖ) :
     M.toLocalizationSheaf.hom.app U =
       M.toLocalizationPresheaf.app U ≫ (toSheafify Y.J M.localizationPresheaf).app U := by
-  change (sheafificationIso Y.O).hom.hom.app U ≫
+  show (sheafificationIso Y.O).hom.hom.app U ≫
     ((presheafToSheaf Y.J CommRingCat.{r}).map M.toLocalizationPresheaf).hom.app U = _
   rw [show (sheafificationIso Y.O).hom.hom = toSheafify Y.J Y.O.obj by simp]
-  change (toSheafify Y.J Y.O.obj ≫ sheafifyMap Y.J M.toLocalizationPresheaf).app U = _
+  show (toSheafify Y.J Y.O.obj ≫ sheafifyMap Y.J M.toLocalizationPresheaf).app U = _
   rw [← toSheafify_naturality]
   rfl
 
@@ -237,70 +236,70 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- The presheaf of sectionwise localizations at the regular sections, restricted to the affine
 étale charts. -/
 noncomputable abbrev affineRegularLocalizationPresheaf :
-    (AffineEtale B S hS X.obj)ᵒᵖ ⥤ CommRingCat.{u} :=
-  (AffineEtale.inclusion B S hS X.obj).op ⋙ regularLocalizationPresheaf B S hS X
+    (AffineEtale B S hS X.1)ᵒᵖ ⥤ CommRingCat.{u} :=
+  (AffineEtale.inclusion B S hS X.1).op ⋙ regularLocalizationPresheaf B S hS X
 
 /-- The canonical morphism from the chart rings to the presheaf of sectionwise localizations. -/
 noncomputable abbrev toAffineRegularLocalizationPresheaf :
-    affineEtaleChartRings B S hS X.obj ⟶ affineRegularLocalizationPresheaf B S hS X :=
-  (AffineEtale.inclusion B S hS X.obj).op.whiskerLeft
+    affineEtaleChartRings B S hS X.1 ⟶ affineRegularLocalizationPresheaf B S hS X :=
+  (AffineEtale.inclusion B S hS X.1).op.whiskerLeft
     (regularSubpresheaf B S hS X).toLocalizationPresheaf
 
 /-- The presheaf of sectionwise localizations on the affine charts, as a presheaf of modules over
 the chart rings. -/
 noncomputable abbrev affineRegularLocalizationModule :
     PresheafOfModules.{u}
-      (affineEtaleChartRings B S hS X.obj ⋙ forget₂ CommRingCat.{u} RingCat.{u}) :=
+      (affineEtaleChartRings B S hS X.1 ⋙ forget₂ CommRingCat.{u} RingCat.{u}) :=
   algModule _ _ (toAffineRegularLocalizationPresheaf B S hS X)
 
 /-- Under hypotheses (a) and (b), the presheaf of sectionwise localizations at the regular
 sections is cartesian on the affine étale charts. -/
 theorem isIso_restrictionBaseChange_affineRegularLocalizationModule
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    {Z W : (AffineEtale B S hS X.obj)ᵒᵖ} (f : Z ⟶ W) :
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    {Z W : (AffineEtale B S hS X.1)ᵒᵖ} (f : Z ⟶ W) :
     IsIso (restrictionBaseChange (affineRegularLocalizationModule B S hS X) f) := by
   refine isIso_restrictionBaseChange_algModule _ _ _ f
-    (regularSections B S hS X.obj (Z.unop.obj)) ?_ ?_
+    (regularSections B S hS X.1 (Z.unop.obj)) ?_ ?_
   · exact isLocalization_localizationPresheaf_toAlgebra (regularSubpresheaf B S hS X)
       (op Z.unop.obj)
-  · let algV : Algebra ((structurePresheaf B S hS X.obj).obj
-          (op ((AffineEtale.inclusion B S hS X.obj).obj W.unop)))
+  · let algV : Algebra ((structurePresheaf B S hS X.1).obj
+          (op ((AffineEtale.inclusion B S hS X.1).obj W.unop)))
         ((affineRegularLocalizationPresheaf B S hS X).obj W) :=
       ((toAffineRegularLocalizationPresheaf B S hS X).app W).hom.toAlgebra
     have hlocV : IsLocalization
-        (regularSections B S hS X.obj ((AffineEtale.inclusion B S hS X.obj).obj W.unop))
+        (regularSections B S hS X.1 ((AffineEtale.inclusion B S hS X.1).obj W.unop))
         ((affineRegularLocalizationPresheaf B S hS X).obj W) :=
       isLocalization_localizationPresheaf_toAlgebra (regularSubpresheaf B S hS X)
         (op W.unop.obj)
     exact isLocalization_algebraMapSubmonoid_regularSections B S hS X hwa hfin
-      ((AffineEtale.inclusion B S hS X.obj).map f.unop) Z.unop.property W.unop.property
+      ((AffineEtale.inclusion B S hS X.1).map f.unop) Z.unop.property W.unop.property
       ((affineRegularLocalizationPresheaf B S hS X).obj W)
 
 /-- Under hypotheses (a) and (b), the presheaf `U ↦ 𝒮_X(U)⁻¹ 𝒪_X(U)` of sectionwise total
 fraction rings is a sheaf on the affine étale charts. -/
 theorem isSheaf_affineRegularLocalizationPresheaf
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) :
-    Presheaf.IsSheaf (AffineEtale.topology B S hS X.obj)
-      ((AffineEtale.inclusion B S hS X.obj).op ⋙ regularLocalizationPresheaf B S hS X) := by
-  have hcart : ∀ {Z W : (AffineEtale B S hS X.obj)ᵒᵖ} (f : Z ⟶ W),
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) :
+    Presheaf.IsSheaf (AffineEtale.topology B S hS X.1)
+      ((AffineEtale.inclusion B S hS X.1).op ⋙ regularLocalizationPresheaf B S hS X) := by
+  have hcart : ∀ {Z W : (AffineEtale B S hS X.1)ᵒᵖ} (f : Z ⟶ W),
       IsIso (restrictionBaseChange.{u + 1, u, u, u + 1}
         ((affineRegularLocalizationModule B S hS X).uliftSections.{u + 1}) f) := fun f =>
     isIso_restrictionBaseChange_uliftSections.{u + 1, u + 1, u, u, u} _ f
       (isIso_restrictionBaseChange_affineRegularLocalizationModule B S hS X hwa hfin f)
-  have hsheaf := isSheaf_of_cartesian_affineEtaleChart.{u, u} B S hS X.obj
+  have hsheaf := isSheaf_of_cartesian_affineEtaleChart.{u, u} B S hS X.1
     ((affineRegularLocalizationModule B S hS X).uliftSections.{u + 1}) hcart
-  rw [Presheaf.isSheaf_iff_isSheaf_comp (AffineEtale.topology B S hS X.obj) _
+  rw [Presheaf.isSheaf_iff_isSheaf_comp (AffineEtale.topology B S hS X.1) _
     (CategoryTheory.forget AddCommGrpCat.{u + 1})] at hsheaf
   replace hsheaf := (isSheaf_iff_isSheaf_of_type _ _).1 hsheaf
   have e : ((affineRegularLocalizationModule B S hS X).uliftSections.{u + 1}).presheaf ⋙
         CategoryTheory.forget AddCommGrpCat.{u + 1} ≅
-      (((AffineEtale.inclusion B S hS X.obj).op ⋙ regularLocalizationPresheaf B S hS X) ⋙
+      (((AffineEtale.inclusion B S hS X.1).op ⋙ regularLocalizationPresheaf B S hS X) ⋙
         CategoryTheory.forget CommRingCat.{u}) ⋙ CategoryTheory.uliftFunctor.{u + 1, u} :=
     NatIso.ofComponents (fun _ => Iso.refl _) (fun _ => rfl)
   exact Presheaf.isSheaf_of_isSheaf_forget_commRingCat _ _
-    ((Presieve.isSheaf_comp_uliftFunctor_iff (J := AffineEtale.topology B S hS X.obj)).mp
+    ((Presieve.isSheaf_comp_uliftFunctor_iff (J := AffineEtale.topology B S hS X.1)).mp
       (Presieve.isSheaf_iso _ e hsheaf))
 
 /-! ## Meromorphic functions over an affine chart -/
@@ -309,31 +308,31 @@ theorem isSheaf_affineRegularLocalizationPresheaf
 sections at the regular sections. -/
 theorem isLocalization_regularSections_meromorphicFunctionSheaf_obj
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    (U : SmallEtale B S hS X.obj) (hU : IsAffine (smallEtaleScheme B S hS X.obj U)) :
-    letI : Algebra ((structurePresheaf B S hS X.obj).obj (op U))
-        ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U)) :=
-      ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op U)).hom.toAlgebra
-    IsLocalization (regularSections B S hS X.obj U)
-      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U)) := by
-  let algK : Algebra ((structurePresheaf B S hS X.obj).obj (op U))
-      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U)) :=
-    ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op U)).hom.toAlgebra
-  have hiso : IsIso ((toSheafify (SmallEtale.topology B S hS X.obj)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (U : SmallEtale B S hS X.1) (hU : IsAffine (smallEtaleScheme B S hS X.1 U)) :
+    letI : Algebra ((structurePresheaf B S hS X.1).obj (op U))
+        ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U)) :=
+      ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op U)).hom.toAlgebra
+    IsLocalization (regularSections B S hS X.1 U)
+      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U)) := by
+  let algK : Algebra ((structurePresheaf B S hS X.1).obj (op U))
+      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U)) :=
+    ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op U)).hom.toAlgebra
+  have hiso : IsIso ((toSheafify (SmallEtale.topology B S hS X.1)
       (regularLocalizationPresheaf B S hS X)).app (op U)) :=
-    isIso_toSheafify_app_of_isAffine B S hS X.obj X.property _
+    isIso_toSheafify_app_of_isAffine B S hS X.1 X.2 _
       (isSheaf_affineRegularLocalizationPresheaf B S hS X hwa hfin) U hU
-  let j := @asIso _ _ _ _ ((toSheafify (SmallEtale.topology B S hS X.obj)
+  let j := @asIso _ _ _ _ ((toSheafify (SmallEtale.topology B S hS X.1)
       (regularLocalizationPresheaf B S hS X)).app (op U)) hiso
-  let jalg : Localization (regularSections B S hS X.obj U) ≃ₐ[
-      (structurePresheaf B S hS X.obj).obj (op U)]
-      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U)) :=
+  let jalg : Localization (regularSections B S hS X.1 U) ≃ₐ[
+      (structurePresheaf B S hS X.1).obj (op U)]
+      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U)) :=
     { j.commRingCatIsoToRingEquiv with
       commutes' := fun r =>
-        (congrArg (fun k : (structurePresheaf B S hS X.obj).obj (op U) ⟶
-            (meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U) => k.hom r)
+        (congrArg (fun k : (structurePresheaf B S hS X.1).obj (op U) ⟶
+            (meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U) => k.hom r)
           (toLocalizationSheaf_app (regularSubpresheaf B S hS X) (op U))).symm }
-  exact (IsLocalization.isLocalization_iff_of_algEquiv (regularSections B S hS X.obj U) jalg).mp
+  exact (IsLocalization.isLocalization_iff_of_algEquiv (regularSections B S hS X.1 U) jalg).mp
     inferInstance
 
 /-- For an affine object `U` of the small étale site of an algebraic
@@ -343,45 +342,45 @@ is the total ring of fractions of `𝒪_X(U)`. -/
 functions is the total ring of fractions of the ring of sections"]
 theorem isFractionRing_meromorphicFunctionSheaf_obj
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    (U : SmallEtale B S hS X.obj) (hU : IsAffine (smallEtaleScheme B S hS X.obj U)) :
-    letI : Algebra ((structurePresheaf B S hS X.obj).obj (op U))
-        ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U)) :=
-      ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op U)).hom.toAlgebra
-    IsFractionRing ((structurePresheaf B S hS X.obj).obj (op U))
-      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U)) := by
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (U : SmallEtale B S hS X.1) (hU : IsAffine (smallEtaleScheme B S hS X.1 U)) :
+    letI : Algebra ((structurePresheaf B S hS X.1).obj (op U))
+        ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U)) :=
+      ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op U)).hom.toAlgebra
+    IsFractionRing ((structurePresheaf B S hS X.1).obj (op U))
+      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U)) := by
   have key := isLocalization_regularSections_meromorphicFunctionSheaf_obj B S hS X hwa hfin U hU
-  rwa [regularSections_eq_nonZeroDivisors B S hS X.obj U hU] at key
+  rwa [regularSections_eq_nonZeroDivisors B S hS X.1 U hU] at key
 
 /-! ## Quasi-coherence of the sheaf of meromorphic functions -/
 
 /-- The sheaf of meromorphic functions `𝒦_X`, read as a sheaf of `𝒪_X`-algebras. -/
-noncomputable abbrev meromorphicAlgebraSheaf : AlgebraSheaf.{u, u} B S hS X.obj X.property :=
-  AlgebraSheaf.ofHom (toMeromorphicFunctionSheaf B S hS X.obj X.property)
+noncomputable abbrev meromorphicAlgebraSheaf : AlgebraSheaf.{u, u} B S hS X.1 X.2 :=
+  AlgebraSheaf.ofHom (toMeromorphicFunctionSheaf B S hS X.1 X.2)
 
 /-- Under hypotheses (a) and (b), the sheaf of meromorphic functions is cartesian on the affine
 étale charts. -/
 theorem isIso_restrictionBaseChange_meromorphic
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    {U V : SmallEtale B S hS X.obj} (f : V ⟶ U)
-    (hU : IsAffine (smallEtaleScheme B S hS X.obj U))
-    (hV : IsAffine (smallEtaleScheme B S hS X.obj V)) :
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    {U V : SmallEtale B S hS X.1} (f : V ⟶ U)
+    (hU : IsAffine (smallEtaleScheme B S hS X.1 U))
+    (hV : IsAffine (smallEtaleScheme B S hS X.1 V)) :
     IsIso (restrictionBaseChange
-      (algModule (structurePresheaf B S hS X.obj)
-        ((meromorphicFunctionSheaf B S hS X.obj X.property).obj)
-        ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom)) f.op) := by
+      (algModule (structurePresheaf B S hS X.1)
+        ((meromorphicFunctionSheaf B S hS X.1 X.2).obj)
+        ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom)) f.op) := by
   refine isIso_restrictionBaseChange_algModule _ _ _ f.op
-    (regularSections B S hS X.obj U) ?_ ?_
+    (regularSections B S hS X.1 U) ?_ ?_
   · exact isLocalization_regularSections_meromorphicFunctionSheaf_obj B S hS X hwa hfin U hU
-  · let algV : Algebra ((structurePresheaf B S hS X.obj).obj (op V))
-        ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op V)) :=
-      ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op V)).hom.toAlgebra
-    have hlocV : IsLocalization (regularSections B S hS X.obj V)
-        ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op V)) :=
+  · let algV : Algebra ((structurePresheaf B S hS X.1).obj (op V))
+        ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op V)) :=
+      ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op V)).hom.toAlgebra
+    have hlocV : IsLocalization (regularSections B S hS X.1 V)
+        ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op V)) :=
       isLocalization_regularSections_meromorphicFunctionSheaf_obj B S hS X hwa hfin V hV
     exact isLocalization_algebraMapSubmonoid_regularSections B S hS X hwa hfin f hU hV
-      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op V))
+      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op V))
 
 /-- For an algebraic space `X` satisfying hypotheses (a) and (b), the
 sheaf of meromorphic functions `𝒦_X` is a quasi-coherent sheaf of `𝒪_X`-algebras. -/
@@ -389,11 +388,11 @@ sheaf of meromorphic functions `𝒦_X` is a quasi-coherent sheaf of `𝒪_X`-al
 algebras"]
 theorem isQuasicoherent_meromorphicAlgebraSheaf
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) :
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) :
     (meromorphicAlgebraSheaf B S hS X).IsQuasicoherent := by
-  refine (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.obj X.property _).mpr
+  refine (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.1 X.2 _).mpr
     fun U V hU hV f => ?_
-  exact (bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange B S hS X.obj X.property _ f).2
+  exact (bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange B S hS X.1 X.2 _ f).2
     (isIso_restrictionBaseChange_meromorphic B S hS X hwa hfin f hU hV)
 
 end AlgebraicGeometry.Space

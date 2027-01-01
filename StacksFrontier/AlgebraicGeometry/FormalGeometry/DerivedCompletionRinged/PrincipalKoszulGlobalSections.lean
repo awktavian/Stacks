@@ -175,7 +175,6 @@ variable {R : Type*} [CommRing R] {S : Type*} [CommRing S]
 
 include hrs
 
-omit [HasBinaryBiproducts 𝒜] [HasBinaryBiproducts ℬ] [H.Additive] in
 /-- A functor carrying multiplication by `r` to multiplication by `s` carries the powers of the
 one to the powers of the other. -/
 theorem map_pow_smul_id (k : ℕ) (M : 𝒜) : H.map (r ^ k • 𝟙 M) = s ^ k • 𝟙 (H.obj M) := by
@@ -184,7 +183,6 @@ theorem map_pow_smul_id (k : ℕ) (M : 𝒜) : H.map (r ^ k • 𝟙 M) = s ^ k 
   | succ k ih =>
     rw [pow_succ_smul_id r k M, H.map_comp, ih, hrs, pow_succ_smul_id s k]
 
-omit [HasBinaryBiproducts 𝒜] [HasBinaryBiproducts ℬ] in
 /-- Termwise application of the functor carries multiplication by `r` on a complex to
 multiplication by `s`. -/
 theorem mapHomologicalComplex_map_smul_id (C : CochainComplex 𝒜 ℤ) :
@@ -192,7 +190,6 @@ theorem mapHomologicalComplex_map_smul_id (C : CochainComplex 𝒜 ℤ) :
       s • 𝟙 ((H.mapHomologicalComplex (ComplexShape.up ℤ)).obj C) :=
   HomologicalComplex.hom_ext _ _ fun i ↦ hrs (C.X i)
 
-omit [HasBinaryBiproducts 𝒜] [HasBinaryBiproducts ℬ] in
 /-- Termwise application of the functor carries the powers of multiplication by `r` on a complex
 to the powers of multiplication by `s`. -/
 theorem mapHomologicalComplex_map_pow_smul_id (k : ℕ) (C : CochainComplex 𝒜 ℤ) :
@@ -270,7 +267,7 @@ sheaves of `𝒪`-modules.** A compatible family of local sections acts on every
 naturally in the sheaf, and that assignment is a ring homomorphism. -/
 def sectionsRingHom : RingCat.sectionsSubring (ringSheaf X.O).obj →+*
     CatCenter (SheafOfModules.{u} (ringSheaf X.O)) where
-  toFun s := Stacks.SheafOfModules.globalSectionToEnd (ringSheaf X.O) ⟨s.val, s.property⟩
+  toFun s := Stacks.SheafOfModules.globalSectionToEnd (ringSheaf X.O) ⟨s.1, s.2⟩
   map_one' := by
     ext M U x
     change (1 : (ringSheaf X.O).obj.obj U) • x = x
@@ -278,7 +275,7 @@ def sectionsRingHom : RingCat.sectionsSubring (ringSheaf X.O).obj →+*
   map_mul' a b := by
     ext M U x
     rw [CatCenter.mul_app]
-    change (a.val U * b.val U) • x = b.val U • a.val U • x
+    change (a.1 U * b.1 U) • x = b.1 U • a.1 U • x
     rw [mul_comm', mul_smul]
   map_zero' := by
     ext M U x
@@ -286,7 +283,7 @@ def sectionsRingHom : RingCat.sectionsSubring (ringSheaf X.O).obj →+*
     rw [zero_smul]
   map_add' a b := by
     ext M U x
-    change (a.val U + b.val U) • x = a.val U • x + b.val U • x
+    change (a.1 U + b.1 U) • x = a.1 U • x + b.1 U • x
     rw [add_smul]
 
 variable (A : Type u) [CommRing A] (ρ : A →+* RingCat.sectionsSubring (ringSheaf X.O).obj)

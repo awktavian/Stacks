@@ -89,6 +89,16 @@ attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
   SmallEtale.isRightAdjoint_smallEtalePushforward_moduleCat_ring
   etaleModuleInverseImage_preservesFiniteLimits etaleModuleInverseImage_preservesFiniteColimits
 
+attribute [-instance] Stacks.Models.RegularModelSituation.commRingR
+  Stacks.Models.RegularModelSituation.isDomainR
+  Stacks.Models.RegularModelSituation.isDiscreteValuationRingR
+  Stacks.Models.RegularModelSituation.fieldK Stacks.Models.RegularModelSituation.algebraRK
+  Stacks.Models.RegularModelSituation.isFractionRingRK Stacks.Models.RegularModelSituation.fieldk
+  Stacks.Models.RegularModelSituation.algebraRk Stacks.Models.RegularModelSituation.isCurve
+  Stacks.Models.RegularModelSituation.smooth Stacks.Models.RegularModelSituation.flat
+  Stacks.Models.RegularModelSituation.locallyOfFiniteType
+  Stacks.Models.RegularModelSituation.quasiCompact
+
 variable (B : BigEtaleSite.{u})
 
 /-- The pullback of a quasi-compact morphism along a map from a compact space is compact. -/
@@ -133,8 +143,7 @@ theorem isConstructibleEtaleModule_homology_derivedLowerShriek_of_separated_mode
     (hsq : IsPullback g f P.hom (c₀.π.app (op s)))
     (j : CompactificationOf (Over.mk f)) (F : EtaleModules.{u, 0} Λ X.obj)
     (hF : IsBigSiteConstructibleEtaleModule B X Λ F) (k : ℤ) :
-    IsBigSiteConstructibleEtaleModule B (B.obj c₀.pt hY) Λ
-      ((DerivedCategory.Plus.homologyFunctor _ k).obj
+    IsBigSiteConstructibleEtaleModule B (B.obj c₀.pt hY) Λ ((DerivedCategory.Plus.homologyFunctor _ k).obj
       ((derivedLowerShriek.{u, 0} f j Λ).obj ((DerivedCategory.Plus.singleFunctor _ 0).obj
           F))) := by
   classical
@@ -214,7 +223,7 @@ theorem isConstructibleEtaleModule_homology_derivedLowerShriek_of_separated_mode
     cX X.property (fun t => isNoetherian_specAdjoinFinsetDiagram_obj R _)
     (fun t => isNagataScheme_specAdjoinFinsetDiagram_obj _)
     (fun t => ⟨hsep (op t), hlft (op t), hqc (op t)⟩) (B.obj c₀.pt hY) f
-    (fun t => ObjectProperty.homMk (c₀.π.app (op t.val))) hsqs j
+    (fun t => ObjectProperty.homMk (c₀.π.app (op t.1))) hsqs j
     (h09YU DX cX X.property hcX haff (fun t => hXc (op t)) (fun t => hXq (op t))) F hF k
 
 /-- **Stacks 0GL0 over the limit `Y` of the spectra of the finitely generated subrings of a ring
@@ -245,8 +254,7 @@ theorem isConstructibleEtaleModule_homology_derivedLowerShriek_of_adjoinFinset_l
     (X : B.Scheme) (f : X.obj ⟶ c₀.pt) [IsSeparated f]
     [LocallyOfFinitePresentation f] [QuasiCompact f] (j : CompactificationOf (Over.mk f))
     (F : EtaleModules.{u, 0} Λ X.obj) (hF : IsBigSiteConstructibleEtaleModule B X Λ F) (k : ℤ) :
-    IsBigSiteConstructibleEtaleModule B (B.obj c₀.pt hY) Λ
-      ((DerivedCategory.Plus.homologyFunctor _ k).obj
+    IsBigSiteConstructibleEtaleModule B (B.obj c₀.pt hY) Λ ((DerivedCategory.Plus.homologyFunctor _ k).obj
       ((derivedLowerShriek.{u, 0} f j Λ).obj ((DerivedCategory.Plus.singleFunctor _ 0).obj
           F))) := by
   classical
@@ -288,8 +296,8 @@ theorem isConstructibleEtaleModule_homology_derivedLowerShriek_of_adjoinFinset_l
   have : X.obj.IsSeparated := Scheme.IsSeparated.of_isSeparated f
   have : d.limitCone.pt.IsSeparated := Scheme.IsSeparated.of_iso hpb'.flip.isoPullback
   obtain ⟨t₁, ht₁⟩ := eventually_isSeparated d
-  let h₁ : op t₁.val ⟶ op s₀ := (homOfLE t₁.property).op
-  let P₁ : Over ((specAdjoinFinsetDiagram R).obj (op t₁.val)) :=
+  let h₁ : op t₁.1 ⟶ op s₀ := (homOfLE t₁.2).op
+  let P₁ : Over ((specAdjoinFinsetDiagram R).obj (op t₁.1)) :=
     Over.mk (pullback.fst ((specAdjoinFinsetDiagram R).map h₁) P₀.hom)
   have : P₁.left.IsSeparated := ht₁ t₁ le_rfl
   have hsq₁ := (IsPullback.of_hasPullback ((specAdjoinFinsetDiagram R).map h₁) P₀.hom).flip
@@ -297,20 +305,20 @@ theorem isConstructibleEtaleModule_homology_derivedLowerShriek_of_adjoinFinset_l
   have : LocallyOfFiniteType P₁.hom := MorphismProperty.of_isPullback hsq₁ ‹_›
   have : QuasiCompact P₁.hom := MorphismProperty.of_isPullback hsq₁ ‹_›
   let g₁ : X.obj ⟶ P₁.left :=
-    pullback.lift (f ≫ c₀.π.app (op t₁.val)) g (by rw [Category.assoc, c₀.w]; exact hpb'.w.symm)
-  have hg₁ : IsPullback g₁ f P₁.hom (c₀.π.app (op t₁.val)) := by
+    pullback.lift (f ≫ c₀.π.app (op t₁.1)) g (by rw [Category.assoc, c₀.w]; exact hpb'.w.symm)
+  have hg₁ : IsPullback g₁ f P₁.hom (c₀.π.app (op t₁.1)) := by
     refine IsPullback.of_right ?_ (pullback.lift_fst _ _ _) hsq₁
     rw [pullback.lift_snd, c₀.w]
     exact hpb'
   exact isConstructibleEtaleModule_homology_derivedLowerShriek_of_separated_model B Λ m hm hΛ h0GKV
-    h09YU R c₀ hc₀ hY X f t₁.val P₁ g₁ hg₁ j F hF k
+    h09YU R c₀ hc₀ hY X f t₁.1 P₁ g₁ hg₁ j F hF k
 
 /-- **Stacks 0GL0 over an affine base, for a torsion coefficient ring, from Stacks 0GKV and Stacks
 09YU.** Let `Y` be an affine scheme of `B`, `f : X ⟶ Y` separated, locally of finite presentation
 and quasi-compact, `Λ` a Noetherian ring with `m = 0` in `Λ` for some `m > 0`, and `F` a
 constructible sheaf of `Λ`-modules on `X`. Then every cohomology sheaf of `Rf_! F` is
 constructible: `Y` is the limit of the spectra of the finitely generated subrings of `Γ(Y, ⊤)`
-(`isConstructibleEtaleModule_homology_derivedLowerShriek_of_adjoinFinset_limit`). -/
+(`Stacks.EtaleCohomology.isConstructibleEtaleModule_homology_derivedLowerShriek_of_adjoinFinset_limit`). -/
 theorem isConstructibleEtaleModule_homology_derivedLowerShriek_of_isAffine_base
     (Λ : Type) [CommRing Λ] [IsNoetherianRing Λ] (m : ℕ) (hm : 0 < m) (hΛ : (m : Λ) = 0)
     (h0GKV : ∀ (X S : B.Scheme) (f : X.obj ⟶ S.obj) [IsProper f] [Smooth f]
@@ -370,13 +378,13 @@ theorem isConstructibleEtaleModule_homology_derivedLowerShriek_of_torsion
           F))) := by
   let H := (DerivedCategory.Plus.homologyFunctor _ k).obj
     ((derivedLowerShriek.{u, 0} f j Λ).obj ((DerivedCategory.Plus.singleFunctor _ 0).obj F))
-  have hWB : ∀ W : Y.obj.affineOpens, B.Contains W.val.toScheme := fun W =>
-    (Scheme.size_coe_opens_le Y.obj W.val).trans_lt Y.property
+  have hWB : ∀ W : Y.obj.affineOpens, B.Contains W.1.toScheme := fun W =>
+    (Scheme.size_coe_opens_le Y.obj W.1).trans_lt Y.property
   let U : Y.obj.affineOpens → B.Scheme := fun W => B.obj _ (hWB W)
-  let ι : ∀ W, U W ⟶ Y := fun W => ObjectProperty.homMk (Scheme.Opens.ι W.val)
+  let ι : ∀ W, U W ⟶ Y := fun W => ObjectProperty.homMk (Scheme.Opens.ι W.1)
   change IsConstructibleModuleSheaf B Y Λ ((etaleModulesToSmallEtale B Y Λ).obj H)
   refine isConstructibleModuleSheaf_of_openCover B Λ Y ((etaleModulesToSmallEtale B Y Λ).obj H) U ι
-    (fun W => inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι W.val))) ?_ (fun W => ?_)
+    (fun W => inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι W.1))) ?_ (fun W => ?_)
   · refine (Set.eq_univ_of_forall fun y => ?_).symm
     obtain ⟨_, ⟨W, hW, rfl⟩, hyW, -⟩ :=
       Y.obj.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
@@ -384,8 +392,8 @@ theorem isConstructibleEtaleModule_homology_derivedLowerShriek_of_torsion
       change y ∈ Set.range (Scheme.Opens.ι W).base
       rw [Scheme.Opens.range_ι]
       exact hyW⟩
-  let v : W.val.toScheme ⟶ Y.obj := Scheme.Opens.ι W.val
-  have : IsAffine (U W).obj := W.property
+  let v : W.1.toScheme ⟶ Y.obj := Scheme.Opens.ι W.1
+  have : IsAffine (U W).obj := W.2
   have sq := IsPullback.of_hasPullback f v
   let fW := pullback.snd f v
   have : IsSeparated fW := MorphismProperty.of_isPullback sq ‹IsSeparated f›

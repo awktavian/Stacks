@@ -33,15 +33,6 @@ neighbourhood of the support of `𝒢^•`, the associativity of `⊗^L`, and
   isomorphism on `D_QCoh(𝒪_B)`, where `Ψ M = 𝒢^• ⊗^L Lf^*M`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -55,6 +46,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
@@ -164,9 +158,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 section Comparison
 
 variable (hTop : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-  (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.obj)
+  (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.1)
   (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-  (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
+  (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
   (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
   (hG : FlatProperSupportComplex B S hS f hf G)
 
@@ -200,8 +194,7 @@ theorem exists_unitHomProjectionFormula_extPerfect :
           preadditiveCoyoneda.obj (op (structureDerived X)),
       ∀ M, QcohDerived B S hS Y M → IsIso (θ.app M) := by
   obtain ⟨Z, hZcl, hZp, hGZ⟩ := hG.properSupport
-  have hZc : IsCompact Z :=
-    isCompact_of_isProperOver B S hS X.property Y.property hY.1 f.hom hf Z hZcl hZp
+  have hZc : IsCompact Z := isCompact_of_isProperOver B S hS X.2 Y.2 hY.1 f.hom hf Z hZcl hZp
   have hQG : QcohDerived B S hS X (DerivedCategory.Q.obj G) :=
     (qcohDerived_Q_obj_iff B S hS G).2 fun q => isQuasicoherentOnSite_homology B S hS G
       (fun n => (hG.isCoherent n).toIsQuasicoherentOnSite) q
@@ -332,10 +325,10 @@ universe lift of `AlgebraicGeometry.Space.cohomologyIsoUnitHomShift`. -/
 def extPerfectCohomologyIsoLifted
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hM : QcohDerived B S hS Y M) (i : ℤ) :
-    (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property ⋙
+    (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2 ⋙
         DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)) i ⋙
-        forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) i ⋙
+        forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
           AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1}).obj
         (((smallEtaleDerivedTensor B S hS Y).obj (extPerfectDirectImageObj B S hS f E G)).obj M) ≅
       AddCommGrpCat.uliftFunctor.{u + 1, u + 1}.obj ((preadditiveCoyoneda.obj (op E)).obj
@@ -356,12 +349,11 @@ theorem extPerfectCohomologyIsoLifted_homologySequenceδ
       (DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))))
     (h₁ : QcohDerived B S hS Y T.obj₁) (h₃ : QcohDerived B S hS Y T.obj₃) (i j : ℤ)
     (h : i + 1 = j) :
-    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
           AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1}).map
         ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
-              0).homologySequenceδ
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).mapTriangle.obj
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).homologySequenceδ
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).mapTriangle.obj
             (((smallEtaleDerivedTensor B S hS Y).obj
               (extPerfectDirectImageObj B S hS f E G)).mapTriangle.obj T)) i j h) ≫
         (extPerfectCohomologyIsoLifted B S hS hTop f hf hfqs hY E hE G hG T.obj₁ h₁ j).hom =
@@ -386,10 +378,10 @@ attribute [local instance 20000] ModuleCat.hasDerivedCategory in
 theorem extPerfectCohomologyIsoLifted_naturality
     {M M' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
     (hM : QcohDerived B S hS Y M) (hM' : QcohDerived B S hS Y M') (q : M ⟶ M') (i : ℤ) :
-    (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property ⋙
+    (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2 ⋙
         DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)) i ⋙
-        forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) i ⋙
+        forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
           AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1}).map
         (((smallEtaleDerivedTensor B S hS Y).obj (extPerfectDirectImageObj B S hS f E G)).map q) ≫
         (extPerfectCohomologyIsoLifted B S hS hTop f hf hfqs hY E hE G hG M' hM' i).hom =
@@ -455,10 +447,10 @@ attribute [local instance 20000] ModuleCat.hasDerivedCategory in
 /-- The group `H^i(Y, K ⊗^L ℱ)`, read in abelian groups. -/
 abbrev extPerfectBaseCohomology (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
     (i : ℤ) : AddCommGrpCat.{u + 1} :=
-  (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+  (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
       AddCommGrpCat.{u + 1}).obj (((DerivedCategory.homologyFunctor
-        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)) 0).shift i).obj
-      ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).obj
+        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).shift i).obj
+      ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).obj
         (((smallEtaleDerivedTensor B S hS Y).obj (extPerfectDirectImageObj B S hS f E G)).obj
           (extPerfectSingle B S hS F))))
 
@@ -494,10 +486,10 @@ theorem extPerfectCohomologyIsoOfCoefficient_naturality
       IsIso (extPerfectCoefficientComparison B S hS f G τ F))
     {F F' : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)}
     (hF : F.IsQuasicoherentOnSite) (hF' : F'.IsQuasicoherentOnSite) (q : F ⟶ F') (i : ℤ) :
-    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
         AddCommGrpCat.{u + 1}).map (((DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)) 0).shift i).map
-        ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).map
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).shift i).map
+        ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).map
           (((smallEtaleDerivedTensor B S hS Y).obj (extPerfectDirectImageObj B S hS f E G)).map
             (extPerfectSingleMap B S hS q)))) ≫
       (extPerfectCohomologyIsoOfCoefficient B S hS hTop f hf hfqs hY E hE G hG τ hτ F' hF' i).hom =
@@ -522,10 +514,10 @@ abbrev extPerfectBaseDelta
     (T : ShortComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hT : T.ShortExact) (i j : ℤ) (h : i + 1 = j) :
     extPerfectBaseCohomology B S hS f E G T.X₃ i ⟶ extPerfectBaseCohomology B S hS f E G T.X₁ j :=
-  (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+  (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
     AddCommGrpCat.{u + 1}).map ((DerivedCategory.homologyFunctor
-      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)) 0).homologySequenceδ
-    ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).mapTriangle.obj
+      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).homologySequenceδ
+    ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).mapTriangle.obj
       (((smallEtaleDerivedTensor B S hS Y).obj
         (extPerfectDirectImageObj B S hS f E G)).mapTriangle.obj
         (DerivedCategory.triangleOfSES (hT.map_of_exact (HomologicalComplex.single
@@ -641,11 +633,10 @@ theorem exists_extPerfectCohomologyIso_of_coefficient
         extPerfectBaseCohomology B S hS f E G F i ≅ extPerfectExtGroup B S hS f E G F i,
       (∀ (F F' : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
           (hF : F.IsQuasicoherentOnSite) (hF' : F'.IsQuasicoherentOnSite) (q : F ⟶ F') (i : ℤ),
-          (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+          (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
               AddCommGrpCat.{u + 1}).map (((DerivedCategory.homologyFunctor
-                (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
-                    0).shift i).map
-              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).map
+                (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).shift i).map
+              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).map
                 (((smallEtaleDerivedTensor B S hS Y).obj
                   (extPerfectDirectImageObj B S hS f E G)).map (extPerfectSingleMap B S hS q)))) ≫
             (c F' hF' i).hom =

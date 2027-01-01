@@ -78,13 +78,13 @@ theorem exists_normalizationScheme_iso_of_iso {X Y : Scheme.{u}} (e : X ≅ Y)
   have _ : IsNormal (X.normalizationScheme hX) := isNormal_normalizationScheme X hX
   have _ : IsNormal (Y.normalizationScheme hY) := isNormal_normalizationScheme Y hY
   obtain ⟨g, hg, -⟩ := existsUnique_lift_normalization hY (X.normalization hX ≫ e.hom)
-    fun η => hgen e _ (normalization_mem_genericPoints X hX η.property)
+    fun η => hgen e _ (normalization_mem_genericPoints X hX η.2)
   obtain ⟨g', hg', -⟩ := existsUnique_lift_normalization hX (Y.normalization hY ≫ e.inv)
-    fun η => hgen e.symm _ (normalization_mem_genericPoints Y hY η.property)
+    fun η => hgen e.symm _ (normalization_mem_genericPoints Y hY η.2)
   have huX := existsUnique_lift_normalization hX (X.normalization hX)
-    fun η => normalization_mem_genericPoints X hX η.property
+    fun η => normalization_mem_genericPoints X hX η.2
   have huY := existsUnique_lift_normalization hY (Y.normalization hY)
-    fun η => normalization_mem_genericPoints Y hY η.property
+    fun η => normalization_mem_genericPoints Y hY η.2
   refine ⟨⟨g, g', huX.unique ?_ (Category.id_comp _), huY.unique ?_ (Category.id_comp _)⟩, hg⟩
   · rw [Category.assoc, hg', ← Category.assoc, hg, Category.assoc, e.hom_inv_id,
       Category.comp_id]

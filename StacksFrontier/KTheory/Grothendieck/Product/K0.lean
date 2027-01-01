@@ -300,6 +300,9 @@ noncomputable def K0_product_idem_iso (R1 R2 : Type u) [CommRing R1] [CommRing R
         | add a b ha hb => rw [map_add, TensorProduct.tmul_add, ha, hb]
       rw [hcross, hself, zero_add]
 
+-- needed: `K0_product_left_inv`'s `FreeAbelianGroup` induction leaves the `H.zero` goal unless
+-- the quotient's `HAdd` instance is defeq to the target's at `default` transparency
+set_option backward.isDefEq.respectTransparency false in
 /-- **(C-left) `ψ ∘ φ = id` on K₀.**  Given any forward `φ` and backward `ψ`
 with their characterizing values on generators, their composite (in this order)
 is the identity of `K₀(R₁×R₂)`.
@@ -342,6 +345,7 @@ theorem K0_product_left_inv (R1 R2 : Type u) [CommRing R1] [CommRing R2]
       (M2.restrict (RingHom.snd R1 R2) (Prod.snd_finite R1 R2) (Prod.snd_projective R1 R2))]
   exact K0.mk_eq_of_iso _ M (K0_product_idem_iso R1 R2 M)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- If `φ : K₀(R₁ × R₂) → K₀(R₁) × K₀(R₂)` and `ψ` in the other direction act on classes
 by base change and by restriction of scalars, then `φ ∘ ψ` is the identity. -/
 theorem K0_product_right_inv (R1 R2 : Type u) [CommRing R1] [CommRing R2]

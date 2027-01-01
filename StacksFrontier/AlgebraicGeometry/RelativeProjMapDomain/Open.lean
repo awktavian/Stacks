@@ -121,18 +121,18 @@ public abbrev AffineOpen (S : Scheme.{u}) : Type u := {U : S.Opens // IsAffineOp
 /-- The chart of a relative Proj over an affine open of the base is an open immersion, at the
 spelling a supremum over `Stacks.AlgebraicGeometry.RelativeProjMapDomain.AffineOpen` produces. -/
 public instance isOpenImmersion_chart_affineOpen (P : RelativeProjData B) (U : AffineOpen S) :
-    IsOpenImmersion (P.chart U.val U.property) :=
-  isOpenImmersion_chart P U.val U.property
+    IsOpenImmersion (P.chart U.1 U.2) :=
+  isOpenImmersion_chart P U.1 U.2
 
 /-- The chart images over the affine opens of the base cover the relative Proj, stated over
 `Stacks.AlgebraicGeometry.RelativeProjMapDomain.AffineOpen`. -/
 public theorem iSup_toBase_preimage_eq_top' (P : RelativeProjData B) :
-    (⨆ U : AffineOpen S, P.toBase ⁻¹ᵁ U.val) = ⊤ := by
+    (⨆ U : AffineOpen S, P.toBase ⁻¹ᵁ U.1) = ⊤ := by
   refine top_le_iff.mp fun x _ => ?_
   obtain ⟨V, hxV⟩ := TopologicalSpace.Opens.mem_iSup.mp
-    (show x ∈ ⨆ V : S.affineOpens, P.toBase ⁻¹ᵁ (V.val : S.Opens) by
+    (show x ∈ ⨆ V : S.affineOpens, P.toBase ⁻¹ᵁ (V.1 : S.Opens) by
       rw [iSup_toBase_preimage_eq_top]; trivial)
-  exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨V.val, V.property⟩, hxV⟩
+  exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨V.1, V.2⟩, hxV⟩
 
 /-- The transition morphism of Tag 01NO is an open immersion: it is the base change of the
 inclusion of the affine opens along the structure morphism of the chart. -/
@@ -141,6 +141,20 @@ public instance isOpenImmersion_projInclusionMap (U V : S.Opens) (h : U ≤ V)
     (hU : IsAffineOpen U) (hV : IsAffineOpen V) :
     IsOpenImmersion (projInclusionMap B U V h hU hV) :=
   MorphismProperty.of_isPullback (projInclusion_isPullback B U V h hU hV).flip inferInstance
+
+/-- The range of the inclusion of one open subscheme of a scheme into a larger one, as an open of
+the larger. -/
+public theorem opensRange_homOfLE {U V : S.Opens} (h : U ≤ V) :
+    (S.homOfLE h).opensRange = V.ι ⁻¹ᵁ U := by
+  refine TopologicalSpace.Opens.ext (Set.ext fun x => ?_)
+  refine ⟨fun hx => ?_, fun hx => ?_⟩
+  · obtain ⟨y, hy⟩ := hx
+    have hx1 : (x.1 : S) = y.1 := by rw [← hy]; exact Scheme.homOfLE_apply h y
+    show (x.1 : S) ∈ U
+    rw [hx1]
+    exact y.2
+  · refine ⟨⟨x.1, hx⟩, Subtype.ext ?_⟩
+    exact Scheme.homOfLE_apply h ⟨x.1, hx⟩
 
 /-- **The range of the transition morphism of Tag 01NO.** A point of the chart over `V` lies in
 the image of the chart over a smaller affine open `U` exactly when its image in `V` lies in `U`.
@@ -152,7 +166,7 @@ public theorem opensRange_projInclusionMap (U V : S.Opens) (h : U ≤ V)
   have key := AlgebraicGeometry.IsOpenImmersion.image_preimage_eq_preimage_image_of_isPullback
     (projInclusion_isPullback B U V h hU hV).flip (⊤ : U.toScheme.Opens)
   rw [Scheme.Hom.preimage_top, Scheme.Hom.image_top_eq_opensRange,
-    Scheme.Hom.image_top_eq_opensRange, Scheme.opensRange_homOfLE] at key
+    Scheme.Hom.image_top_eq_opensRange, opensRange_homOfLE] at key
   exact key
 
 /-- The structure morphism of the chart over an affine open `V`, followed by the inclusion of
@@ -174,7 +188,7 @@ private theorem toBase_chart_mem (V : S.Opens) (hV : IsAffineOpen V)
     (z : AlgebraicGeometry.Proj (B.grading V)) :
     (relativeProj B).toBase ((relativeProj B).chart V hV z) ∈ V := by
   rw [toBase_chart_apply]
-  exact (projInclusionToOpen B V hV z).property
+  exact (projInclusionToOpen B V hV z).2
 
 /-- The charts of a nested pair of affine opens, read at a point. This is
 `Stacks.AlgebraicGeometry.RelativeProj.RelativeProjData.chart_transition` applied to a
@@ -195,7 +209,7 @@ private theorem exists_projInclusionMap_eq (W V : S.Opens) (hWV : W ≤ V)
     ∃ z', projInclusionMap B W V hWV hW hV z' = z := by
   have hmem : z ∈ (projInclusionMap B W V hWV hW hV).opensRange := by
     rw [opensRange_projInclusionMap]
-    change V.ι (projInclusionToOpen B V hV z) ∈ W
+    show V.ι (projInclusionToOpen B V hV z) ∈ W
     rw [← toBase_chart_apply]
     exact hz
   exact hmem
@@ -215,7 +229,7 @@ target on which `ψ` induces a morphism to the relative projective spectrum of t
 union, over the affine opens of the base, of the chart images of the chart domains. -/
 @[ega "II 3.5.1" "the open G(φ)", ega "II 3.5.6" "partial"]
 public def relativeMapDomain : (relativeProj B).scheme.Opens :=
-  ⨆ U : AffineOpen S, (relativeProj B).chart U.val U.property ''ᵁ ψ.chartDomain U.val
+  ⨆ U : AffineOpen S, (relativeProj B).chart U.1 U.2 ''ᵁ ψ.chartDomain U.1
 
 /-- For a *nested* pair of affine opens the chart image of the chart domain only grows: the
 transition carries the chart domain of the smaller open into the chart domain of the larger one,
@@ -242,33 +256,32 @@ public theorem chart_preimage_relativeMapDomain (V : S.Opens) (hV : IsAffineOpen
     obtain ⟨w, hw, hwz⟩ := hzU
     -- the base point of `z`, which lies in both `U` and `V`
     have hbV := toBase_chart_mem B V hV z
-    have hbU : (relativeProj B).toBase ((relativeProj B).chart V hV z) ∈ U.val := by
+    have hbU : (relativeProj B).toBase ((relativeProj B).chart V hV z) ∈ U.1 := by
       rw [← hwz]
-      exact toBase_chart_mem B U.val U.property w
+      exact toBase_chart_mem B U.1 U.2 w
     obtain ⟨-, ⟨W, hWmem, rfl⟩, hbW, hWUV⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open
         (show (relativeProj B).toBase ((relativeProj B).chart V hV z) ∈
-          ((U.val ⊓ V : S.Opens) : Set S) from ⟨hbU, hbV⟩) (U.val ⊓ V).is_open'
+          ((U.1 ⊓ V : S.Opens) : Set S) from ⟨hbU, hbV⟩) (U.1 ⊓ V).2
     have hW : IsAffineOpen W := hWmem
-    have hWU : W ≤ U.val := fun x hx => (hWUV hx).1
+    have hWU : W ≤ U.1 := fun x hx => (hWUV hx).1
     have hWV : W ≤ V := fun x hx => (hWUV hx).2
     -- both `z` and `w` come from the chart over `W`
     obtain ⟨z', hz'⟩ := exists_projInclusionMap_eq B W V hWV hW hV z hbW
-    obtain ⟨w', hw'⟩ := exists_projInclusionMap_eq B W U.val hWU hW U.property w
+    obtain ⟨w', hw'⟩ := exists_projInclusionMap_eq B W U.1 hWU hW U.2 w
       ((congrArg (fun p => (relativeProj B).toBase p) hwz).symm ▸ hbW)
-    have e3 : (relativeProj B).chart U.val U.property (projInclusionMap B W U.val hWU hW
-        U.property w') =
+    have e3 : (relativeProj B).chart U.1 U.2 (projInclusionMap B W U.1 hWU hW U.2 w') =
         (relativeProj B).chart V hV (projInclusionMap B W V hWV hW hV z') := by
       rw [hw', hz']
       exact hwz
     have hchart : (relativeProj B).chart W hW w' = (relativeProj B).chart W hW z' :=
-      ((chart_transition_apply B W U.val hWU hW U.property w').symm.trans e3).trans
+      ((chart_transition_apply B W U.1 hWU hW U.2 w').symm.trans e3).trans
         (chart_transition_apply B W V hWV hW hV z')
     have hzw : z' = w' :=
       (((relativeProj B).chart W hW).isOpenEmbedding.injective hchart).symm
     have hz'W : z' ∈ ψ.chartDomain W := by
-      rw [← ψ.projInclusionMap_preimage_chartDomain W U.val hWU hW U.property]
-      change projInclusionMap B W U.val hWU hW U.property z' ∈ ψ.chartDomain U.val
+      rw [← ψ.projInclusionMap_preimage_chartDomain W U.1 hWU hW U.2]
+      show projInclusionMap B W U.1 hWU hW U.2 z' ∈ ψ.chartDomain U.1
       rw [hzw, hw']
       exact hw
     rw [← ψ.projInclusionMap_preimage_chartDomain W V hWV hW hV] at hz'W
@@ -285,21 +298,21 @@ public theorem relativeMapDomain_unique (W : (relativeProj B).scheme.Opens)
       (relativeProj B).chart V hV ⁻¹ᵁ W = ψ.chartDomain V) :
     W = ψ.relativeMapDomain := by
   have key : ∀ V : AffineOpen S,
-      (relativeProj B).chart V.val V.property ⁻¹ᵁ W =
-        (relativeProj B).chart V.val V.property ⁻¹ᵁ ψ.relativeMapDomain :=
-    fun V => (hW V.val V.property).trans (ψ.chart_preimage_relativeMapDomain V.val V.property).symm
+      (relativeProj B).chart V.1 V.2 ⁻¹ᵁ W =
+        (relativeProj B).chart V.1 V.2 ⁻¹ᵁ ψ.relativeMapDomain :=
+    fun V => (hW V.1 V.2).trans (ψ.chart_preimage_relativeMapDomain V.1 V.2).symm
   refine TopologicalSpace.Opens.ext (Set.ext fun x => ?_)
   obtain ⟨V, hxV⟩ := TopologicalSpace.Opens.mem_iSup.mp
-    (show x ∈ ⨆ V : AffineOpen S, (relativeProj B).toBase ⁻¹ᵁ V.val by
+    (show x ∈ ⨆ V : AffineOpen S, (relativeProj B).toBase ⁻¹ᵁ V.1 by
       rw [iSup_toBase_preimage_eq_top' B (relativeProj B)]; trivial)
-  rw [← chart_image_top (relativeProj B) V.val V.property] at hxV
+  rw [← chart_image_top (relativeProj B) V.1 V.2] at hxV
   obtain ⟨y, -, hyx⟩ := hxV
   subst hyx
   refine ⟨fun hx => ?_, fun hx => ?_⟩
-  · have h1 : y ∈ (relativeProj B).chart V.val V.property ⁻¹ᵁ W := hx
+  · have h1 : y ∈ (relativeProj B).chart V.1 V.2 ⁻¹ᵁ W := hx
     rw [key V] at h1
     exact h1
-  · have h1 : y ∈ (relativeProj B).chart V.val V.property ⁻¹ᵁ ψ.relativeMapDomain := hx
+  · have h1 : y ∈ (relativeProj B).chart V.1 V.2 ⁻¹ᵁ ψ.relativeMapDomain := hx
     rw [← key V] at h1
     exact h1
 

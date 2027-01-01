@@ -176,8 +176,8 @@ theorem closedSubschemeCycleCoeff_comp_isClosedImmersion (C : ChowSituation.{u})
       closedSubschemeCycleCoeff C sA i k a := by
   have h := properPushforward_cycleAssociatedToClosedSubscheme_of_isClosedImmersion_comp
     C sA sB j hj i k
-  change (cycleAssociatedToClosedSubscheme C sB (i ≫ j) k).val (j.base a) =
-    (cycleAssociatedToClosedSubscheme C sA i k).val a
+  show (cycleAssociatedToClosedSubscheme C sB (i ≫ j) k).1 (j.base a) =
+    (cycleAssociatedToClosedSubscheme C sA i k).1 a
   rw [← h]
   exact properPushforward_apply_image_of_isClosedImmersion C sA sB j hj k _ a
 
@@ -292,7 +292,7 @@ theorem closedSubschemeCycleCoeff_comap_subschemeι_of_eq (C : ChowSituation.{u}
     (I J : X.IdealSheafData) (hIJ : I = J) (j : ℤ) (z : (J.comap f).subscheme) :
     closedSubschemeCycleCoeff C sX' (I.comap f).subschemeι j
         ((J.comap f).subschemeι.base z) =
-      (cycleAssociatedToClosedSubscheme C ((J.comap f).subschemeι ≫ sX') (𝟙 _) j).val z := by
+      (cycleAssociatedToClosedSubscheme C ((J.comap f).subschemeι ≫ sX') (𝟙 _) j).1 z := by
   subst hIJ
   have h2 := closedSubschemeCycleCoeff_eq_of_iso C sX'
     (𝟙 (I.comap f).subscheme ≫ (I.comap f).subschemeι) (I.comap f).subschemeι (Iso.refl _)
@@ -318,7 +318,7 @@ theorem flatPullbackWeight_eq_cycleAssociatedToClosedSubscheme_id (C : ChowSitua
     (hz : f.base (((integralComponentAt x).comap f).subschemeι.base z) = x) :
     flatPullbackWeight C sX' f j (((integralComponentAt x).comap f).subschemeι.base z) =
       (cycleAssociatedToClosedSubscheme C
-        (((integralComponentAt x).comap f).subschemeι ≫ sX') (𝟙 _) j).val z := by
+        (((integralComponentAt x).comap f).subschemeι ≫ sX') (𝟙 _) j).1 z := by
   rw [flatPullbackWeight]
   exact closedSubschemeCycleCoeff_comap_subschemeι_of_eq C sX' f _ (integralComponentAt x)
     (congrArg (fun t : X ↦

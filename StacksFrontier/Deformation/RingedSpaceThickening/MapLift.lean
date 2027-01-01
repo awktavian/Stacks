@@ -118,6 +118,7 @@ namespace AlgebraicGeometry.RingedSpaceThickening
 variable {X X' : RingedSpace.{u, u}} (i : X ⟶ X')
 
 attribute [local instance_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- The ideal multiple `ℐ𝒢'` of an `𝒪_{X'}`-module along a morphism `i : X ⟶ X'` of ringed
 spaces, read as the kernel of the reduction `𝒢' ⟶ i_* i^* 𝒢'`. For a thickening the two
@@ -156,8 +157,7 @@ private theorem smul_idealAction_app_eq_zero
     (G' : SheafOfModules.{u} (structureSheafRing X')) (V : Opens X')
     (r : (structureSheafRing X').obj.obj (op V))
     (hr : ((structureSheafHom i).hom.app (op V)).hom r = 0)
-    (t : ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj
-      ((AlgebraicGeometry.SheafOfModules.idealSheaf i))).obj (G'))).val.obj (op V)) :
+    (t : ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj ((AlgebraicGeometry.SheafOfModules.idealSheaf i))).obj (G'))).val.obj (op V)) :
     r • ((idealAction i G').val.app (op V)).hom t = 0 := by
   obtain ⟨S, hS, hsum⟩ := Stacks.SheafOfModules.TensorUnit.exists_sieve_sum_toTensorSheafSection
     X' (AlgebraicGeometry.SheafOfModules.idealSheaf i) G' V t
@@ -215,28 +215,19 @@ private theorem idealAction_image_eq_zero
     idealAction i (Abelian.image (idealAction i G')) = 0 := by
   let I : SheafOfModules.{u} (structureSheafRing X') :=
     AlgebraicGeometry.SheafOfModules.idealSheaf i
-  have hcomp : idealAction i ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf,
-      ((X')).IsSheaf⟩).obj (I)).obj (G'))) ≫ idealAction i G' = 0 := by
+  have hcomp : idealAction i ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G'))) ≫ idealAction i G' = 0 := by
     refine tensorSheaf_hom_ext fun V a t => ?_
-    have hzero : ((0 : (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf,
-        ((X')).IsSheaf⟩).obj (I)).obj (((((Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G'))))) ⟶ G').val.app (op V)).hom
-        (toTensorSheafSection X' I ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf,
-          ((X')).IsSheaf⟩).obj (I)).obj (G'))) (op V)
+    have hzero : ((0 : (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G'))))) ⟶ G').val.app (op V)).hom
+        (toTensorSheafSection X' I ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G'))) (op V)
           (a ⊗ₜ[X'.presheaf.obj (op V)] t)) = 0 := rfl
-    have hsplit : ((idealAction i ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf,
-        ((X')).IsSheaf⟩).obj (I)).obj (G'))) ≫ idealAction i G').val.app (op V)).hom
-        (toTensorSheafSection X' I ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf,
-          ((X')).IsSheaf⟩).obj (I)).obj (G'))) (op V)
+    have hsplit : ((idealAction i ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G'))) ≫ idealAction i G').val.app (op V)).hom
+        (toTensorSheafSection X' I ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G'))) (op V)
           (a ⊗ₜ[X'.presheaf.obj (op V)] t)) =
         ((idealAction i G').val.app (op V)).hom
-          (((idealAction i ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf,
-            ((X')).IsSheaf⟩).obj (I)).obj (G')))).val.app (op V)).hom
-            (toTensorSheafSection X' I ((((Stacks.SheafOfModules.Tensor.sheafTensor
-              ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G'))) (op V)
+          (((idealAction i ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G')))).val.app (op V)).hom
+            (toTensorSheafSection X' I ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G'))) (op V)
               (a ⊗ₜ[X'.presheaf.obj (op V)] t))) := rfl
-    rw [hzero, hsplit, idealAction_app_tmul i ((((Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G'))) V a t, _root_.map_smul]
+    rw [hzero, hsplit, idealAction_app_tmul i ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G'))) V a t, _root_.map_smul]
     have hker : ((structureSheafHom i).hom.app (op V)).hom
         (((idealSheafι i).val.app (op V)).hom a) = 0 :=
       congrArg
@@ -245,8 +236,7 @@ private theorem idealAction_image_eq_zero
           (k.val.app (op V)).hom a)
         (kernel.condition (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i)))
     exact smul_idealAction_app_eq_zero i hsq G' V _ hker t
-  have hzero : idealAction i ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf,
-      ((X')).IsSheaf⟩).obj (I)).obj (G'))) ≫
+  have hzero : idealAction i ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X')).presheaf, ((X')).IsSheaf⟩).obj (I)).obj (G'))) ≫
       Abelian.factorThruImage (idealAction i G') = 0 :=
     zero_of_comp_mono (Abelian.image.ι (idealAction i G'))
       (by rw [Category.assoc, Abelian.image.fac]; exact hcomp)
@@ -266,7 +256,7 @@ the ideal action on `𝒢'`, where the square-zero hypothesis makes the action v
 theorem idealAction_infinitesimalPart_eq_zero (hi : IsFirstOrderThickening i)
     (G' : SheafOfModules.{u} (structureSheafRing X')) :
     idealAction i (kernel ((modulePullbackPushforwardAdjunction i).unit.app G')) = 0 :=
-  idealAction_eq_zero_of_iso i (idealMultipleIso i hi.1 G').val
+  idealAction_eq_zero_of_iso i (idealMultipleIso i hi.1 G').1
     (idealAction_image_eq_zero i hi.2 G')
 
 /-- **Across a first-order thickening the ideal multiple `ℐ𝒢'` is a module on the reduced
@@ -373,30 +363,30 @@ theorem mapLift_isPrincipalHomogeneous (hi : IsFirstOrderThickening i)
     (_hne : Nonempty (MapLift i F' G' φ)) :
     ∀ φ₁ φ₂ : MapLift i F' G' φ,
       ∃! δ : InfinitesimalHom i F' G',
-        infinitesimalHomEquiv i hi F' G' δ ≫ infinitesimalι i G' + φ₁.val = φ₂.val := by
+        infinitesimalHomEquiv i hi F' G' δ ≫ infinitesimalι i G' + φ₁.1 = φ₂.1 := by
   intro φ₁ φ₂
   have := modulePushforward_additive i
   have := modulePullback_additive i
-  have hmap : (modulePullback i).map (φ₂.val - φ₁.val) = 0 := by
-    rw [Functor.map_sub, φ₁.property, φ₂.property, sub_self]
-  have hd : (φ₂.val - φ₁.val) ≫ (modulePullbackPushforwardAdjunction i).unit.app G' = 0 := by
-    have hnat : (φ₂.val - φ₁.val) ≫ (modulePullbackPushforwardAdjunction i).unit.app G' =
+  have hmap : (modulePullback i).map (φ₂.1 - φ₁.1) = 0 := by
+    rw [Functor.map_sub, φ₁.2, φ₂.2, sub_self]
+  have hd : (φ₂.1 - φ₁.1) ≫ (modulePullbackPushforwardAdjunction i).unit.app G' = 0 := by
+    have hnat : (φ₂.1 - φ₁.1) ≫ (modulePullbackPushforwardAdjunction i).unit.app G' =
         (modulePullbackPushforwardAdjunction i).unit.app F' ≫
-          (modulePushforward i).map ((modulePullback i).map (φ₂.val - φ₁.val)) :=
+          (modulePushforward i).map ((modulePullback i).map (φ₂.1 - φ₁.1)) :=
       (modulePullbackPushforwardAdjunction i).unit.naturality _
     rw [hnat, hmap, Functor.map_zero, comp_zero]
   have he : kernel.lift ((modulePullbackPushforwardAdjunction i).unit.app G')
-      (φ₂.val - φ₁.val) hd ≫ infinitesimalι i G' = φ₂.val - φ₁.val := kernel.lift_ι _ _ hd
+      (φ₂.1 - φ₁.1) hd ≫ infinitesimalι i G' = φ₂.1 - φ₁.1 := kernel.lift_ι _ _ hd
   have key : ∀ δ : InfinitesimalHom i F' G',
-      infinitesimalHomEquiv i hi F' G' δ ≫ infinitesimalι i G' + φ₁.val = φ₂.val ↔
+      infinitesimalHomEquiv i hi F' G' δ ≫ infinitesimalι i G' + φ₁.1 = φ₂.1 ↔
         infinitesimalHomEquiv i hi F' G' δ =
           kernel.lift ((modulePullbackPushforwardAdjunction i).unit.app G')
-            (φ₂.val - φ₁.val) hd := by
+            (φ₂.1 - φ₁.1) hd := by
     intro δ
     refine ⟨fun h => ?_, fun h => ?_⟩
     · refine (cancel_mono (infinitesimalι i G')).1 ?_
       rw [he]
-      exact add_right_cancel (h.trans (sub_add_cancel φ₂.val φ₁.val).symm)
+      exact add_right_cancel (h.trans (sub_add_cancel φ₂.1 φ₁.1).symm)
     · rw [h, he, sub_add_cancel]
   refine ⟨(infinitesimalHomEquiv i hi F' G').symm _, (key _).2
     ((infinitesimalHomEquiv i hi F' G').apply_symm_apply _), fun δ' hδ' => ?_⟩

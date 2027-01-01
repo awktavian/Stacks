@@ -91,7 +91,8 @@ attribute [local instance_reducible] Stacks.SheafOfModules.TensorSheafification.
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.sheafify
   _root_.SheafOfModules.forget _root_.PresheafOfModules.restrictScalars
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  structureSheafRing AlgebraicGeometry.Scheme.Modules
+  structureSheafRing AlgebraicGeometry.Scheme.Modules TopCat.Sheaf
+  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
 
 attribute [local instance] Stacks.SheafOfModules.OnSpace.monoidal
 

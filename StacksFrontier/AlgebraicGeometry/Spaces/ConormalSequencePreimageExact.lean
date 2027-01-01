@@ -8,8 +8,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.IdealSheafMapVanishing
 -- used only in the proof below, and re-exporting its closure puts the generic abelian structure
 -- of sheaves of modules on a site ahead of the one the module categories need in the instance
 -- search of every importer.  This is the convention of
--- `StacksFrontier/AlgebraicGeometry/Spaces/SummandSubspaceConormal.lean`, whose implementation
--- notes record what a public import of that closure breaks.
+-- `StacksFrontier/AlgebraicGeometry/Spaces/SummandSubspaceConormal.lean`, whose implementation notes
+-- record what a public import of that closure breaks.
 import StacksFrontier.AlgebraicGeometry.Spaces.SummandSubspaceConormal
 
 /-!
@@ -138,17 +138,17 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X'' : AlgebraicSpaces B S hS} (g : X ⟶ X'')
-    (Z'' : ClosedSubspaces B S hS X''.obj) (Z : ClosedSubspaces B S hS X.obj)
+    (Z'' : ClosedSubspaces B S hS X''.1) (Z : ClosedSubspaces B S hS X.1)
 
 /-! ### The square puts the subspace inside the inverse image -/
 
 /-- The square of closed subspaces, read on the underlying morphisms of functors. -/
 private theorem hom_ι_comp_eq_of_subspaceInclusion_square
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X'' Z'') :
-    Z.val.ι ≫ g.hom = f.hom ≫ Z''.val.ι :=
-  congrArg (fun k : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X'' => k.hom) hsq
+    Z.1.ι ≫ g.hom = f.hom ≫ Z''.1.ι :=
+  congrArg (fun k : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X'' => k.hom) hsq
 
 /-- **A commutative square of closed subspaces puts the upstairs subspace inside the inverse
 image of the downstairs one.**  If the inclusion of `Z ⊆ X` followed by `g : X ⟶ X''` is a
@@ -158,19 +158,19 @@ The image of `Z` under `g` is the range of the composite `Z ⟶ X ⟶ X''`, whic
 rewrites as the range of `Z ⟶ Z'' ⟶ X''`; that is contained in the range of the inclusion of
 `Z''`, which is `Z''`. -/
 theorem le_preimage_of_subspaceInclusion_square
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X'' Z'') :
-    Z.val ≤ (preimageSubspace B S hS g Z'').val := by
+    Z.1 ≤ (preimageSubspace B S hS g Z'').1 := by
   have h := hom_ι_comp_eq_of_subspaceInclusion_square B S hS g Z'' Z f hsq
-  change Z.val ≤ Z''.val.preimage g.hom
+  change Z.1 ≤ Z''.1.preimage g.hom
   rw [← Subfunctor.image_le_iff]
-  calc Z.val.image g.hom
-      = Subfunctor.range (Z.val.ι ≫ g.hom) := by
+  calc Z.1.image g.hom
+      = Subfunctor.range (Z.1.ι ≫ g.hom) := by
         rw [Subfunctor.range_comp, Subfunctor.range_ι]
-    _ = Subfunctor.range (f.hom ≫ Z''.val.ι) := by rw [h]
-    _ ≤ Subfunctor.range Z''.val.ι := Subfunctor.range_comp_le _ _
-    _ = Z''.val := Subfunctor.range_ι _
+    _ = Subfunctor.range (f.hom ≫ Z''.1.ι) := by rw [h]
+    _ ≤ Subfunctor.range Z''.1.ι := Subfunctor.range_comp_le _ _
+    _ = Z''.1 := Subfunctor.range_ι _
 
 /-- **The vertical morphism of the square is the inclusion into the inverse image followed by the
 projection.**  With `Z ⊆ g⁻¹(Z'')` as above, the morphism `f : Z ⟶ Z''` of the square is the
@@ -180,19 +180,19 @@ Both sides followed by the inclusion of `Z''` are the inclusion of `Z` followed 
 `CategoryTheory.Subfunctor.fromPreimage_ι` and `CategoryTheory.Subfunctor.homOfLe_ι` on one side
 and by the square on the other, and the inclusion of a subfunctor is a monomorphism. -/
 theorem homMk_homOfLe_comp_preimageProjection_eq
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X'' Z'')
-    (hle : Z.val ≤ (preimageSubspace B S hS g Z'').val) :
+    (hle : Z.1 ≤ (preimageSubspace B S hS g Z'').1) :
     (ObjectProperty.homMk (Subfunctor.homOfLe hle) :
-          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-            (⟨(preimageSubspace B S hS g Z'').val.toFunctor,
-              (preimageSubspace B S hS g Z'').property.1⟩ : AlgebraicSpaces B S hS)) ≫
+          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+            (⟨(preimageSubspace B S hS g Z'').1.toFunctor,
+              (preimageSubspace B S hS g Z'').2.1⟩ : AlgebraicSpaces B S hS)) ≫
         preimageProjection B S hS g Z'' = f := by
   have h := hom_ι_comp_eq_of_subspaceInclusion_square B S hS g Z'' Z f hsq
   refine ObjectProperty.hom_ext _ ?_
-  change Subfunctor.homOfLe hle ≫ Z''.val.fromPreimage g.hom = f.hom
-  rw [← cancel_mono Z''.val.ι, Category.assoc, Subfunctor.fromPreimage_ι, ← Category.assoc,
+  change Subfunctor.homOfLe hle ≫ Z''.1.fromPreimage g.hom = f.hom
+  rw [← cancel_mono Z''.1.ι, Category.assoc, Subfunctor.fromPreimage_ι, ← Category.assoc,
     Subfunctor.homOfLe_ι, h]
 
 /-! ### The conormal map of the square factors through the conormal map of the chain -/
@@ -202,13 +202,13 @@ by the square of `Z ⊆ X` over `g` and the inverse-image square of `g⁻¹(Z'')
 composite edges of the rectangle taken as variables carrying their defining equations.  The
 implementation notes of this file say why they are variables. -/
 private theorem exists_epi_conormalMap_eq_comp_aux
-    (hle : Z.val ≤ (preimageSubspace B S hS g Z'').val)
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
+    (hle : Z.1 ≤ (preimageSubspace B S hS g Z'').1)
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
     (hf : (ObjectProperty.homMk (Subfunctor.homOfLe hle) :
-          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-            (⟨(preimageSubspace B S hS g Z'').val.toFunctor,
-              (preimageSubspace B S hS g Z'').property.1⟩ : AlgebraicSpaces B S hS)) ≫
+          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+            (⟨(preimageSubspace B S hS g Z'').1.toFunctor,
+              (preimageSubspace B S hS g Z'').2.1⟩ : AlgebraicSpaces B S hS)) ≫
         preimageProjection B S hS g Z'' = f)
     (gg : X ⟶ X'') (hg : (𝟙 X : X ⟶ X) ≫ g = gg)
     (hsq : subspaceInclusion B S hS X Z ≫ gg = f ≫ subspaceInclusion B S hS X'' Z'') :
@@ -222,17 +222,16 @@ private theorem exists_epi_conormalMap_eq_comp_aux
     epi_conormalMap B S hS g Z''
   have hpres : (modulePullback B S hS
       (ObjectProperty.homMk (Subfunctor.homOfLe hle) :
-        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨(preimageSubspace B S hS g Z'').val.toFunctor,
-            (preimageSubspace B S hS g Z'').property.1⟩ :
+        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+          (⟨(preimageSubspace B S hS g Z'').1.toFunctor,
+            (preimageSubspace B S hS g Z'').2.1⟩ :
             AlgebraicSpaces B S hS))).PreservesEpimorphisms :=
     Functor.preservesEpimorphisms_of_adjunction (modulePullbackAdjunction B S hS _)
   refine ⟨_, ?_, (conormalMap_comp B S hS (𝟙 X) g Z (preimageSubspace B S hS g Z'') Z''
     (ObjectProperty.homMk (Subfunctor.homOfLe hle)) (preimageProjection B S hS g Z'')
     (subspaceInclusion_homOfLe_square B S hS (preimageSubspace B S hS g Z'') Z hle)
     (conormalEtaleRestrictionSquare B S hS g Z'') hsq).trans (Category.assoc _ _ _).symm⟩
-  exact @epi_comp _ _ _ _ _ _ (IsIso.epi_of_iso _) _
-    (Functor.map_epi _ _)
+  infer_instance
 
 /-- **The conormal map of the square factors through the conormal map of the chain by an
 epimorphism.**  Let `f : Z ⟶ Z''` make the square of [Stacks Project, Tag 04CP] over `g` commute
@@ -247,10 +246,10 @@ epimorphism by the surjectivity clause of [Stacks Project, Tag 04CQ]; the invers
 modules is a left adjoint, so it carries that epimorphism to an epimorphism, and the comparison
 is an isomorphism. -/
 theorem exists_epi_conormalMap_eq_comp_conormalMap_homOfLe
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X'' Z'')
-    (hle : Z.val ≤ (preimageSubspace B S hS g Z'').val) :
+    (hle : Z.1 ≤ (preimageSubspace B S hS g Z'').1) :
     ∃ e, Epi e ∧ conormalMap B S hS Z Z'' g f hsq =
       e ≫ conormalMap B S hS Z (preimageSubspace B S hS g Z'') (𝟙 X)
         (ObjectProperty.homMk (Subfunctor.homOfLe hle))
@@ -288,11 +287,11 @@ The inverse image, its inclusion and the two arrows are variables carrying their
 equations, and the vanishing of the composite is a hypothesis; the implementation notes of this
 file say why. -/
 theorem exact_conormalShortComplex_preimage
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X'' Z'')
-    (W : ClosedSubspaces B S hS X.obj) (hW : W = preimageSubspace B S hS g Z'')
-    (J : (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
+    (W : ClosedSubspaces B S hS X.1) (hW : W = preimageSubspace B S hS g Z'')
+    (J : (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
     (hJ : J = subspaceInclusion B S hS X W)
     (C : (modulePullback B S hS f).obj (conormalModule B S hS X'' Z'') ⟶
       conormalModule B S hS X Z)
@@ -304,14 +303,14 @@ theorem exact_conormalShortComplex_preimage
     (hL : L = (modulePullback B S hS (preimageProjection B S hS J Z)).map C)
     (R : (modulePullback B S hS (preimageProjection B S hS J Z)).obj
           (conormalModule B S hS X Z) ⟶
-        conormalModule B S hS (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS)
+        conormalModule B S hS (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS)
           (preimageSubspace B S hS J Z))
     (hR : R = conormalMap B S hS (preimageSubspace B S hS J Z) Z J
       (preimageProjection B S hS J Z) (conormalEtaleRestrictionSquare B S hS J Z))
     (w : L ≫ R = 0) :
     (ShortComplex.mk L R w).Exact := by
   subst hL hC hR hJ hW
-  have hle : Z.val ≤ (preimageSubspace B S hS g Z'').val :=
+  have hle : Z.1 ≤ (preimageSubspace B S hS g Z'').1 :=
     le_preimage_of_subspaceInclusion_square B S hS g Z'' Z f hsq
   obtain ⟨e, he, hfac⟩ :=
     exists_epi_conormalMap_eq_comp_conormalMap_homOfLe B S hS g Z'' Z f hsq hle

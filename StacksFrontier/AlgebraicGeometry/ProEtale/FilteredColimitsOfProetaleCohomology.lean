@@ -61,9 +61,7 @@ that the refinement is again a quasi-compact cover.
 
 Coefficients are `AddCommGrpCat.{max (u + 1) v}` for a scheme universe `u` and arbitrary `v`:
 the small pro-étale site of `X : Scheme.{u}` has its objects in `Type (u + 1)` and its
-morphisms in `Type u`, so this is the first universe in which sheafification is available. It is
-`AlgebraicGeometry.ProEtale.hasSheafify_proetale`, which is not an instance (Mathlib's plus
-construction does not reach `max (u + 1) v`), so the statements below name it.
+morphisms in `Type u`, so this is the first universe in which sheafification is available.
 
 Pro-étale cohomology of `X` is the right derived functor of Mathlib's global sections functor
 `CategoryTheory.Sheaf.Γ`, identified with sections over the final object `X ⟶ X` of the small
@@ -74,10 +72,6 @@ pro-étale site by `CategoryTheory.Sheaf.ΓNatIsoSheafSections`.
 * [Stacks Project, Tag 0739](https://stacks.math.columbia.edu/tag/0739)
 * [Stacks Project, Tag 098K](https://stacks.math.columbia.edu/tag/098K)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public section
 
@@ -114,10 +108,10 @@ theorem compactSpace_quasiSeparatedSpace_pullback {U V W : X.ProEt} (f : V ⟶ U
   let q := Scheme.ProEt.forget X ⋙ Over.forget X
   let e := PreservesPullback.iso q f g
   have : CompactSpace ↥(pullback (q.map f) (q.map g) : Scheme) := by
-    change CompactSpace ↥(pullback f.left g.left : Scheme)
+    show CompactSpace ↥(pullback f.left g.left : Scheme)
     infer_instance
   have : QuasiSeparatedSpace ↥(pullback (q.map f) (q.map g) : Scheme) := by
-    change QuasiSeparatedSpace ↥(pullback f.left g.left : Scheme)
+    show QuasiSeparatedSpace ↥(pullback f.left g.left : Scheme)
     exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst f.left g.left)
   exact ⟨e.inv.homeomorph.compactSpace,
     (quasiSeparatedSpace_congr e.hom.homeomorph).mpr inferInstance⟩
@@ -195,16 +189,16 @@ theorem exists_finite_affine_covering_le (U : X.ProEt) [CompactSpace U.left]
         let := haff i
         let : QuasiCompact (V.cover.f i) := quasiCompact_of_compactSpace _
         exact (V.cover.f i).isSpectralMap)
-      (fun x _ => ⟨V.idx x, V.covers x⟩) W.is_open' hW.isCompact⟩
+      (fun x _ => ⟨V.idx x, V.covers x⟩) W.2 hW.isCompact⟩
   refine ⟨F, hfin, ?_, ?_, haff⟩
-  · change Presieve.map q F.presieve₀ ∈ Scheme.proetalePrecoverage U.left
+  · show Presieve.map q F.presieve₀ ∈ Scheme.proetalePrecoverage U.left
     rw [← PreZeroHypercover.presieve₀_map, hMap]
     exact ⟨Scheme.presieve₀_mem_qcPrecoverage_iff.mpr hVqc, V.cover.mem₀⟩
   · apply (Sieve.generate_le_iff _ _).mpr
     rintro Y g ⟨i⟩
     let a : F.X i ⟶ E.X (f.s₀ i) :=
       MorphismProperty.Over.homMk (f.h₀ i) (by
-        change f.h₀ i ≫ (E.X (f.s₀ i)).hom = V.cover.f i ≫ U.hom
+        show f.h₀ i ≫ (E.X (f.s₀ i)).hom = V.cover.f i ≫ U.hom
         rw [← f.w₀ i, Category.assoc]
         exact congrArg (fun k => f.h₀ i ≫ k) (E.f (f.s₀ i)).w.symm)
     have ha : a ≫ E.f (f.s₀ i) = F.f i := MorphismProperty.Over.Hom.ext (f.w₀ i)
@@ -246,6 +240,8 @@ theorem exists_qcqsCovering_le (U : X.ProEt) (hU : U ∈ qcqsObjects X)
 
 /-! ### The sheaf category of the small pro-étale site -/
 
+attribute [local instance] hasSheafify_proetale
+
 /-- Taking sections of abelian sheaves over an object is additive: addition of sections is
 preserved on the nose. -/
 theorem additive_sheafSections {C : Type*} [Category* C] (J : GrothendieckTopology C)
@@ -262,10 +258,8 @@ the coefficient universe: the site is essentially small there, abelian groups in
 are Grothendieck abelian, and sheafification transports the axioms along the equivalence with a
 small model. -/
 theorem isGrothendieckAbelian_sheaf_proetale (X : Scheme.{u}) :
-    haveI := hasSheafify_proetale.{u, v} X
     IsGrothendieckAbelian.{max (u + 1) v}
       (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :=
-  haveI := hasSheafify_proetale.{u, v} X
   Sheaf.isGrothendieckAbelian_of_essentiallySmall _ _
 
 attribute [local instance] isGrothendieckAbelian_sheaf_proetale
@@ -274,7 +268,6 @@ attribute [local instance] isGrothendieckAbelian_sheaf_proetale
 abelian category. -/
 theorem enoughInjectives_sheaf_proetale (X : Scheme.{u}) :
     EnoughInjectives (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :=
-  haveI := hasSheafify_proetale.{u, v} X
   CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
 attribute [local instance] enoughInjectives_sheaf_proetale
@@ -293,10 +286,8 @@ products are again quasi-compact and quasi-separated. -/
 theorem isIso_colimit_post_rightDerived_sheafSections_proetale (p : ℕ) (U : X.ProEt)
     (hU : U ∈ qcqsObjects X) {I : Type (max (u + 1) v)} [SmallCategory I] [IsFiltered I]
     (F : I ⥤ Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :
-    haveI := hasSheafify_proetale.{u, v} X
     IsIso (colimit.post F (((sheafSections (Scheme.ProEt.topology X)
       AddCommGrpCat.{max (u + 1) v}).obj (op U)).rightDerived p)) :=
-  haveI := hasSheafify_proetale.{u, v} X
   Stacks.Cohomology.isIso_colimit_post_rightDerived_sheafSections_largeCoefficients.{v, u + 1,
       u, u + 1}
     (Scheme.ProEt.topology X) (qcqsObjects X) (qcqsCovering X)
@@ -318,11 +309,8 @@ theorem isIso_colimit_post_rightDerived_Γ_proetale (X : Scheme.{u})
     [CompactSpace X] [QuasiSeparatedSpace X] (p : ℕ)
     {I : Type (max (u + 1) v)} [SmallCategory I] [IsFiltered I]
     (F : I ⥤ Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}) :
-    haveI := hasSheafify_proetale.{u, v} X
     IsIso (colimit.post F ((Sheaf.Γ (Scheme.ProEt.topology X)
-      AddCommGrpCat.{max (u + 1) v}).rightDerived p)) :=
-  haveI := hasSheafify_proetale.{u, v} X
-  by
+      AddCommGrpCat.{max (u + 1) v}).rightDerived p)) := by
   let : MorphismProperty.ContainsIdentities @WeaklyEtale := ⟨fun _ ↦ inferInstance⟩
   have hT : IsTerminal (Scheme.ProEt.mk (𝟙 X)) := MorphismProperty.Over.mkIdTerminal _ _
   have := isIso_colimit_post_rightDerived_sheafSections_proetale.{v} p

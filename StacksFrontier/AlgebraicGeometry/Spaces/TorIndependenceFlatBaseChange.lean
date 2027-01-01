@@ -155,7 +155,7 @@ private lemma property_product_map
       pullback.map x y x' y' u v (𝟙 B) (by simpa using hx) (by simpa using hy) ≫
       h'.isoPullback.inv := by
     apply h'.hom_ext <;>
-      simp [Category.assoc, hf₁, hf₂, pullback.map]
+      simp [Category.assoc, hf₁, hf₂, pullback.map, pullback.lift_fst, pullback.lift_snd]
   rw [he, P.cancel_left_of_respectsIso, P.cancel_right_of_respectsIso]
   exact P.pullbackMap hu hv hx hy
 
@@ -180,13 +180,13 @@ private lemma property_product_chart
       ← Category.assoc, ← Category.assoc, pullback.condition])
   have hm : R m := property_product_map R hu hv rfl rfl hA
     (IsPullback.of_hasPullback uw vw)
-    (by simp [m]) (by simp [m])
+    (by simp [m, pullback.lift_fst]) (by simp [m, pullback.lift_snd])
   have hn : R n := R.of_isPullback
     (product_baseChange hx hy (IsPullback.of_hasPullback uw vw) hP
       (by simp [n]) (by simp [n])).flip hw
   have hf : f = m ≫ n := by
     apply hP.hom_ext <;>
-      simp [Category.assoc, hf₁, hf₂, n, m]
+      simp [Category.assoc, hf₁, hf₂, n, m, pullback.lift_fst_assoc, pullback.lift_snd_assoc]
   rw [hf]
   exact R.comp_mem _ _ hm hn
 
@@ -267,23 +267,6 @@ private lemma isPullback_productChartFibre
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_torIndependenceFlatBaseChange :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_torIndependenceFlatBaseChange
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_torIndependenceFlatBaseChange B S hS).has_limit _
-
-/-- Discrete limits of presheaves on the big fppf site, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasLimitsOfShape_discrete_presheaf_torIndependence
-    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
 /-- **A chart of `(X ×_B Y) ×_{X' ×_{B'} Y'} Cc` is a base change of a chart of `B ×_{B'} W`.**
 Let `P` be a fibre product of `P'` and `Bb` over `B'`, let `Qb` be one of `Bb` and `W` over
 `B'`, let `Cc ⟶ P'` be a morphism commuting with the two maps to `B'` through `W`, let `PU` be
@@ -343,12 +326,12 @@ site, and let `cChart` be the induced morphism to a fibre product `P'` of `X'` a
 private theorem isEtale_isSurjective_productChart
     {B' X' Y' P' : AlgebraicSpaces B S hS} {x : X' ⟶ B'} {y : Y' ⟶ B'}
     {p'X : P' ⟶ X'} {p'Y : P' ⟶ Y'} (sqP' : IsPullback p'X.hom p'Y.hom x.hom y.hom)
-    {W₀ U₀ V₀ C₀ : BigFppfOver B S hS} {w : yoneda.obj W₀ ⟶ B'.obj}
+    {W₀ U₀ V₀ C₀ : BigFppfOver B S hS} {w : yoneda.obj W₀ ⟶ B'.1}
     {u : yoneda.obj U₀ ⟶ pullback x.hom w} {v : yoneda.obj V₀ ⟶ pullback y.hom w}
     {cToU : C₀ ⟶ U₀} {cToV : C₀ ⟶ V₀}
     (hcPB : IsPullback (yoneda.map cToU) (yoneda.map cToV)
       (u ≫ pullback.snd x.hom w) (v ≫ pullback.snd y.hom w))
-    {cChart : yoneda.obj C₀ ⟶ P'.obj}
+    {cChart : yoneda.obj C₀ ⟶ P'.1}
     (hc₁ : cChart ≫ p'X.hom = yoneda.map cToU ≫ u ≫ pullback.fst x.hom w)
     (hc₂ : cChart ≫ p'Y.hom = yoneda.map cToV ≫ v ≫ pullback.fst y.hom w)
     (hwE : (MorphismProperty.inverseImage
@@ -453,8 +436,8 @@ public theorem torIndependent_schemeCharts_of_isFlat
     {W'₀ U'₀ V'₀ T'₀ : BigFppfOver B S hS}
     {xU : U'₀ ⟶ W'₀} {yV : V'₀ ⟶ W'₀} {zxT : T'₀ ⟶ U'₀} {zyT : T'₀ ⟶ V'₀}
     (hzT : zxT ≫ xU = zyT ≫ yV)
-    {cB' : yoneda.obj W'₀ ⟶ B'.obj} {cX' : yoneda.obj U'₀ ⟶ X'.obj}
-    {cY' : yoneda.obj V'₀ ⟶ Y'.obj} {cZ' : yoneda.obj T'₀ ⟶ Z'.obj}
+    {cB' : yoneda.obj W'₀ ⟶ B'.1} {cX' : yoneda.obj U'₀ ⟶ X'.1}
+    {cY' : yoneda.obj V'₀ ⟶ Y'.1} {cZ' : yoneda.obj T'₀ ⟶ Z'.1}
     (hcB' : IsEtale B S hS cB') (hcX' : IsEtale B S hS cX')
     (hcY' : IsEtale B S hS cY') (hcZ' : IsEtale B S hS cZ')
     (hsqY : yoneda.map yV ≫ cB' = cY' ≫ y.hom)
@@ -520,7 +503,7 @@ public theorem torIndependent_baseChange_product_of_isFlat
     (pp' : P ⟶ P') (hpp'X : pp' ≫ p'X = pXb ≫ xX') (hpp'Y : pp' ≫ p'Y = pYb ≫ yY')
     (zp' : Z' ⟶ P') (hzp'X : zp' ≫ p'X = zx) (hzp'Y : zp' ≫ p'Y = zy)
     (hy : IsFlat B S hS y.hom) (hzx : IsFlat B S hS zx.hom) :
-    TorIndependent P.property Z'.property P'.property pp'.hom zp'.hom := by
+    TorIndependent P.2 Z'.2 P'.2 pp'.hom zp'.hom := by
   let T := BigFppfOver.toScheme B S hS
   -- the four factorisations, read on the underlying presheaves
   have hpp'X' : pp'.hom ≫ p'X.hom = pXb.hom ≫ xX'.hom :=
@@ -532,7 +515,7 @@ public theorem torIndependent_baseChange_product_of_isFlat
   have hzp'Y' : zp'.hom ≫ p'Y.hom = zy.hom :=
     congrArg (fun f : Z' ⟶ Y' => f.hom) hzp'Y
   -- a surjective étale chart of `B'`
-  obtain ⟨W₀, w, hwS, hwE⟩ := B'.property.exists_atlas
+  obtain ⟨W₀, w, hwS, hwE⟩ := B'.2.exists_atlas
   have hwEtale : IsEtale B S hS w := (isEtale_iff_presheaf_of_yoneda B S hS w).2 hwE
   let Ws : AlgebraicSpaces B S hS := representedAlgebraicSpace B S hS W₀
   let ws : Ws ⟶ B' := ObjectProperty.homMk w
@@ -540,15 +523,15 @@ public theorem torIndependent_baseChange_product_of_isFlat
   let Qx := AlgebraicSpaces.fiberProduct B S hS x ws
   let qxX : Qx ⟶ X' := ObjectProperty.homMk (pullback.fst x.hom ws.hom)
   let qxW : Qx ⟶ Ws := ObjectProperty.homMk (pullback.snd x.hom ws.hom)
-  obtain ⟨U₀, u, huS, huE⟩ := Qx.property.exists_atlas
+  obtain ⟨U₀, u, huS, huE⟩ := Qx.2.exists_atlas
   let Qy := AlgebraicSpaces.fiberProduct B S hS y ws
   let qyY : Qy ⟶ Y' := ObjectProperty.homMk (pullback.fst y.hom ws.hom)
   let qyW : Qy ⟶ Ws := ObjectProperty.homMk (pullback.snd y.hom ws.hom)
-  obtain ⟨V₀, v, hvS, hvE⟩ := Qy.property.exists_atlas
+  obtain ⟨V₀, v, hvS, hvE⟩ := Qy.2.exists_atlas
   let Qb := AlgebraicSpaces.fiberProduct B S hS bb ws
   let qbB : Qb ⟶ Bb := ObjectProperty.homMk (pullback.fst bb.hom ws.hom)
   let qbW : Qb ⟶ Ws := ObjectProperty.homMk (pullback.snd bb.hom ws.hom)
-  obtain ⟨K₀, k, hkS, hkE⟩ := Qb.property.exists_atlas
+  obtain ⟨K₀, k, hkS, hkE⟩ := Qb.2.exists_atlas
   have hqx : qxX.hom ≫ x.hom = qxW.hom ≫ ws.hom :=
     congrArg (fun f : Qx ⟶ B' => f.hom)
       (AlgebraicSpaces.isPullback_fiberProduct B S hS x ws).w
@@ -588,7 +571,7 @@ public theorem torIndependent_baseChange_product_of_isFlat
     Csite.left.property
   have hCschemeSize :
       (AlgebraicGeometry.schemeSizeBelow B.cutoff) (pullback (T.map xsite) (T.map ysite)) := by
-    change (pullback (T.map xsite) (T.map ysite)).size < B.cutoff
+    show (pullback (T.map xsite) (T.map ysite)).size < B.cutoff
     change (T.obj Csite).size < B.cutoff at hCsize
     rw [← Scheme.size_congr cLimitIso]
     exact hCsize
@@ -603,14 +586,14 @@ public theorem torIndependent_baseChange_product_of_isFlat
   let cToV : C ⟶ V₀ := Over.homMk
     (ObjectProperty.homMk (pullback.snd (T.map xsite) (T.map ysite))) (by
       apply ObjectProperty.hom_ext
-      change pullback.snd (T.map xsite) (T.map ysite) ≫
+      show pullback.snd (T.map xsite) (T.map ysite) ≫
         B.inclusion.map (Over.hom V₀) =
         pullback.fst (T.map xsite) (T.map ysite) ≫ B.inclusion.map (Over.hom U₀)
       rw [← hbase ysite, ← hbase xsite, ← Category.assoc, ← Category.assoc, pullback.condition])
   let cSiteToC : Csite ⟶ C := Over.homMk
     (ObjectProperty.homMk cLimitIso.hom) (by
       apply ObjectProperty.hom_ext
-      change cLimitIso.hom ≫
+      show cLimitIso.hom ≫
           (pullback.fst (T.map xsite) (T.map ysite) ≫
             B.inclusion.map (Over.hom U₀)) =
         B.inclusion.map (Over.hom Csite)
@@ -621,7 +604,7 @@ public theorem torIndependent_baseChange_product_of_isFlat
   have hcSiteToV : cSiteToC ≫ cToV = pullback.snd xsite ysite :=
     Over.OverMorphism.ext (ObjectProperty.hom_ext _ hcLimitSnd)
   have : IsIso (T.map cSiteToC) := by
-    change IsIso cLimitIso.hom
+    show IsIso cLimitIso.hom
     infer_instance
   have : IsIso cSiteToC := isIso_of_reflects_iso cSiteToC T
   have hcPBsite : IsPullback cToU cToV xsite ysite :=
@@ -634,14 +617,14 @@ public theorem torIndependent_baseChange_product_of_isFlat
       (u ≫ qxW.hom) (v ≫ qyW.hom) := by
     simpa only [hxsite, hysite] using hcPB
   -- the chart of `X' ×_{B'} Y'`
-  let cX : yoneda.obj C ⟶ X'.obj := yoneda.map cToU ≫ u ≫ qxX.hom
-  let cY : yoneda.obj C ⟶ Y'.obj := yoneda.map cToV ≫ v ≫ qyY.hom
+  let cX : yoneda.obj C ⟶ X'.1 := yoneda.map cToU ≫ u ≫ qxX.hom
+  let cY : yoneda.obj C ⟶ Y'.1 := yoneda.map cToV ≫ v ≫ qyY.hom
   have hcSite : cToU ≫ xsite = cToV ≫ ysite := hcPBsite.w
   have hcCompat : cX ≫ x.hom = cY ≫ y.hom := by
     have h := congrArg (fun f => yoneda.map f ≫ ws.hom) hcSite
     simp only [Functor.map_comp, hxsite, hysite, Category.assoc] at h
     simp only [cX, cY, Category.assoc, hqx, hqy, h]
-  let cChart : yoneda.obj C ⟶ P'.obj := sqP'.lift cX cY hcCompat
+  let cChart : yoneda.obj C ⟶ P'.1 := sqP'.lift cX cY hcCompat
   have hcChartX : cChart ≫ p'X.hom = yoneda.map cToU ≫ u ≫ qxX.hom :=
     sqP'.lift_fst _ _ _
   have hcChartY : cChart ≫ p'Y.hom = yoneda.map cToV ≫ v ≫ qyY.hom :=
@@ -661,16 +644,16 @@ public theorem torIndependent_baseChange_product_of_isFlat
   let zuQy : ZU ⟶ Qy := ObjectProperty.homMk
     (pullback.lift (zuZ.hom ≫ zy.hom) (zuU.hom ≫ u ≫ qxW.hom) hzuCompat)
   let Qz := AlgebraicSpaces.fiberProduct B S hS zuQy vSpace
-  obtain ⟨T₀, t, htS, htE⟩ := Qz.property.exists_atlas
+  obtain ⟨T₀, t, htS, htE⟩ := Qz.2.exists_atlas
   let qzZU : Qz ⟶ ZU := ObjectProperty.homMk (pullback.fst zuQy.hom vSpace.hom)
   let qzV : Qz ⟶ Vs := ObjectProperty.homMk (pullback.snd zuQy.hom vSpace.hom)
   have hqz : qzZU.hom ≫ zuQy.hom = qzV.hom ≫ vSpace.hom :=
     congrArg (fun f : Qz ⟶ Qy => f.hom)
       (AlgebraicSpaces.isPullback_fiberProduct B S hS zuQy vSpace).w
   let qzZ : Qz ⟶ Z' := qzZU ≫ zuZ
-  let tZ : yoneda.obj T₀ ⟶ Z'.obj := t ≫ qzZ.hom
-  let tU : yoneda.obj T₀ ⟶ Us.obj := t ≫ qzZU.hom ≫ zuU.hom
-  let tV : yoneda.obj T₀ ⟶ Vs.obj := t ≫ qzV.hom
+  let tZ : yoneda.obj T₀ ⟶ Z'.1 := t ≫ qzZ.hom
+  let tU : yoneda.obj T₀ ⟶ Us.1 := t ≫ qzZU.hom ≫ zuU.hom
+  let tV : yoneda.obj T₀ ⟶ Vs.1 := t ≫ qzV.hom
   let tUsite : T₀ ⟶ U₀ := yoneda.preimage tU
   let tVsite : T₀ ⟶ V₀ := yoneda.preimage tV
   have htUsite : yoneda.map tUsite = tU := yoneda.map_preimage _
@@ -722,11 +705,11 @@ public theorem torIndependent_baseChange_product_of_isFlat
     pullback.lift (T.map pX) (T.map pY) hpCompatT
   let p : Pchart ⟶ C := Over.homMk (ObjectProperty.homMk pMap) (by
     apply ObjectProperty.hom_ext
-    change pMap ≫ pullback.fst (T.map xsite) (T.map ysite) ≫
+    show pMap ≫ pullback.fst (T.map xsite) (T.map ysite) ≫
       (Over.hom U₀).hom = (Over.hom Pchart).hom
     calc
       _ = T.map pX ≫ (Over.hom U₀).hom := by
-        change (pullback.lift (T.map pX) (T.map pY) hpCompatT ≫
+        show (pullback.lift (T.map pX) (T.map pY) hpCompatT ≫
           pullback.fst (T.map xsite) (T.map ysite)) ≫ (Over.hom U₀).hom = _
         rw [pullback.lift_fst]
       _ = (Over.hom Pchart).hom := hbase pX)
@@ -735,12 +718,12 @@ public theorem torIndependent_baseChange_product_of_isFlat
   have hp₂ : p ≫ cToV = pY :=
     Over.OverMorphism.ext (ObjectProperty.hom_ext _ (pullback.lift_snd _ _ _))
   -- the morphism of the chart of the fibre product into `Xb ×_{Bb} Yb`
-  let aX' : yoneda.obj Pchart ⟶ X'.obj := yoneda.map pX ≫ u ≫ qxX.hom
-  let aY' : yoneda.obj Pchart ⟶ Y'.obj := yoneda.map pY ≫ v ≫ qyY.hom
-  let aB : yoneda.obj Pchart ⟶ Bb.obj := yoneda.map k1 ≫ k ≫ qbB.hom
+  let aX' : yoneda.obj Pchart ⟶ X'.1 := yoneda.map pX ≫ u ≫ qxX.hom
+  let aY' : yoneda.obj Pchart ⟶ Y'.1 := yoneda.map pY ≫ v ≫ qyY.hom
+  let aB : yoneda.obj Pchart ⟶ Bb.1 := yoneda.map k1 ≫ k ≫ qbB.hom
   have hcomm : ∀ {M₀ : BigFppfOver B S hS} {E F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
       (pm : Pchart ⟶ M₀) (msite : M₀ ⟶ W₀) (m : yoneda.obj M₀ ⟶ E) (qE : E ⟶ F)
-      (qW : E ⟶ yoneda.obj W₀) (f : F ⟶ B'.obj), pm ≫ msite = k1 ≫ ssite →
+      (qW : E ⟶ yoneda.obj W₀) (f : F ⟶ B'.1), pm ≫ msite = k1 ≫ ssite →
       yoneda.map msite = m ≫ qW → qE ≫ f = qW ≫ ws.hom →
       (yoneda.map pm ≫ m ≫ qE) ≫ f = (yoneda.map k1 ≫ k ≫ qbB.hom) ≫ bb.hom := by
     intro M₀ E F pm msite m qE qW f hpm hm hq
@@ -754,17 +737,17 @@ public theorem torIndependent_baseChange_product_of_isFlat
         simp only [Category.assoc, hqb]
   have haX : aX' ≫ x.hom = aB ≫ bb.hom := hcomm pX xsite u qxX.hom qxW.hom x.hom hpX hxsite hqx
   have haY : aY' ≫ y.hom = aB ≫ bb.hom := hcomm pY ysite v qyY.hom qyW.hom y.hom hpY hysite hqy
-  let aX : yoneda.obj Pchart ⟶ Xb.obj := sqX.lift aX' aB haX
-  let aY : yoneda.obj Pchart ⟶ Yb.obj := sqY.lift aY' aB haY
+  let aX : yoneda.obj Pchart ⟶ Xb.1 := sqX.lift aX' aB haX
+  let aY : yoneda.obj Pchart ⟶ Yb.1 := sqY.lift aY' aB haY
   have haXfst : aX ≫ xX'.hom = aX' := sqX.lift_fst _ _ _
   have haXsnd : aX ≫ xB.hom = aB := sqX.lift_snd _ _ _
   have haYfst : aY ≫ yY'.hom = aY' := sqY.lift_fst _ _ _
   have haYsnd : aY ≫ yB.hom = aB := sqY.lift_snd _ _ _
   have haXY : aX ≫ xB.hom = aY ≫ yB.hom := by rw [haXsnd, haYsnd]
-  let a : yoneda.obj Pchart ⟶ P.obj := sqP.lift aX aY haXY
+  let a : yoneda.obj Pchart ⟶ P.1 := sqP.lift aX aY haXY
   have hafst : a ≫ pXb.hom = aX := sqP.lift_fst _ _ _
   have hasnd : a ≫ pYb.hom = aY := sqP.lift_snd _ _ _
-  have hchart : ∀ {M₀ : BigFppfOver B S hS} (c : M₀ ⟶ C) (l : yoneda.obj M₀ ⟶ P'.obj),
+  have hchart : ∀ {M₀ : BigFppfOver B S hS} (c : M₀ ⟶ C) (l : yoneda.obj M₀ ⟶ P'.1),
       l ≫ p'X.hom = yoneda.map (c ≫ cToU) ≫ u ≫ qxX.hom →
       l ≫ p'Y.hom = yoneda.map (c ≫ cToV) ≫ v ≫ qyY.hom → l = yoneda.map c ≫ cChart := by
     intro M₀ c l h₁ h₂
@@ -776,7 +759,7 @@ public theorem torIndependent_baseChange_product_of_isFlat
       (by simp only [hp₂, Category.assoc, hpp'Y', reassoc_of% hasnd, haYfst, aY'])
   -- the morphism of the chart of `Z' ×_{X' ×_{B'} Y'} (U' ×_{W'} V')` into `Z'`
   have hqzX : qzZ.hom ≫ zx.hom = qzZU.hom ≫ zuU.hom ≫ u ≫ qxX.hom := by
-    change (qzZU.hom ≫ zuZ.hom) ≫ zx.hom = _
+    show (qzZU.hom ≫ zuZ.hom) ≫ zx.hom = _
     rw [Category.assoc, hzu, huXhom]
   have hqzY : qzZ.hom ≫ zy.hom = qzV.hom ≫ v ≫ qyY.hom := by
     have h := congrArg (fun f => f ≫ qyY.hom) hqz
@@ -854,7 +837,7 @@ public theorem torIndependent_baseChange_product_of_isFlat
   have hPsize : (AlgebraicGeometry.schemeSizeBelow B.cutoff)
       (pullback (pullback.snd (T.map xsite) (T.map ssite))
         (pullback.snd (T.map ysite) (T.map ssite))) := by
-    change _ < B.cutoff
+    show _ < B.cutoff
     rw [Scheme.size_congr eScheme]
     exact Pchart.left.property
   let Aleft : B.Schemes := ⟨_, hPsize⟩
@@ -865,17 +848,17 @@ public theorem torIndependent_baseChange_product_of_isFlat
   have : IsIso (T.map e) := by change IsIso eScheme.hom; infer_instance
   have : IsIso e := isIso_of_reflects_iso e T
   let pNew : A ⟶ C := e ≫ p
-  let aNew : yoneda.obj A ⟶ P.obj := yoneda.map e ≫ a
+  let aNew : yoneda.obj A ⟶ P.1 := yoneda.map e ≫ a
   have hpNew : aNew ≫ pp'.hom = yoneda.map pNew ≫ cChart := by
     simp only [aNew, pNew, Category.assoc, hp, Functor.map_comp]
   -- the Tor independence of the two upper corners of the étale diagram
   have hzzC : T.map zC = zz := by
     apply pullback.hom_ext
     · rw [hzz₁]
-      change T.map zC ≫ T.map cToU = _
+      show T.map zC ≫ T.map cToU = _
       rw [← Functor.map_comp, hzCU]
     · rw [hzz₂]
-      change T.map zC ≫ T.map cToV = _
+      show T.map zC ≫ T.map cToV = _
       rw [← Functor.map_comp, hzCV]
   have hTorNew : AlgebraicGeometry.TorIndependent (T.map pNew) (T.map zC) := by
     rw [hzzC, show T.map pNew = pp by
@@ -883,13 +866,13 @@ public theorem torIndependent_baseChange_product_of_isFlat
         show T.map e = eScheme.hom from rfl, heScheme]]
     exact htor
   -- the two étale surjective charts of the fibre products of the étale diagram
-  let pB : P.obj ⟶ Bb.obj := pXb.hom ≫ xB.hom
-  let pBase : P'.obj ⟶ B'.obj := p'X.hom ≫ x.hom
+  let pB : P.1 ⟶ Bb.1 := pXb.hom ≫ xB.hom
+  let pBase : P'.1 ⟶ B'.1 := p'X.hom ≫ x.hom
   have hPPB : IsPullback pp'.hom pB pBase bb.hom :=
     product_baseChange sqX sqY sqP sqP' hpp'X' hpp'Y'
   let cW : yoneda.obj C ⟶ yoneda.obj W₀ := yoneda.map cToU ≫ yoneda.map xsite
   have hcW : cChart ≫ pBase = cW ≫ ws.hom := by
-    change cChart ≫ p'X.hom ≫ x.hom =
+    show cChart ≫ p'X.hom ≫ x.hom =
       (yoneda.map cToU ≫ yoneda.map xsite) ≫ ws.hom
     calc
       cChart ≫ p'X.hom ≫ x.hom = (cChart ≫ p'X.hom) ≫ x.hom :=
@@ -921,7 +904,7 @@ public theorem torIndependent_baseChange_product_of_isFlat
       _ = (qzV.hom ≫ vSpace.hom) ≫ qyW.hom := by rw [← Category.assoc, hqz]
       _ = qzV.hom ≫ v ≫ qyW.hom := by
         simp only [hvSpacehom, Category.assoc]
-  let qC : Qz.obj ⟶ yoneda.obj C := hcPB'.lift (qzZU.hom ≫ zuU.hom) qzV.hom hqzW
+  let qC : Qz.1 ⟶ yoneda.obj C := hcPB'.lift (qzZU.hom ≫ zuU.hom) qzV.hom hqzW
   have hqC₁ : qC ≫ yoneda.map cToU = qzZU.hom ≫ zuU.hom := hcPB'.lift_fst _ _ _
   have hqC₂ : qC ≫ yoneda.map cToV = qzV.hom := hcPB'.lift_snd _ _ _
   have hQPB : IsPullback qzZ.hom qC zp'.hom cChart :=

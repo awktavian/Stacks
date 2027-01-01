@@ -117,9 +117,9 @@ their pullbacks to `X_{T'}` whose restriction along `σ_{T'}` is the restriction
 theorem exists_pullHom_section_eq {T T' : Over (Spec (.of k))}
     (M N : (pullback f T.hom).Modules)
     (hM : Stacks.SheafOfModules.IsInvertible (pullback f T.hom).presheaf
-      (pullback f T.hom).ringCatSheaf.property M)
+      (pullback f T.hom).ringCatSheaf.2 M)
     (hN : Stacks.SheafOfModules.IsInvertible (pullback f T.hom).presheaf
-      (pullback f T.hom).ringCatSheaf.property N)
+      (pullback f T.hom).ringCatSheaf.2 N)
     (β : (modulePullbackPseudofunctor.map (sectionAt f σ hσ T).op.toLoc).toFunctor.obj M ≅
       (modulePullbackPseudofunctor.map (sectionAt f σ hσ T).op.toLoc).toFunctor.obj N)
     (g : T' ⟶ T)
@@ -134,9 +134,9 @@ theorem exists_pullHom_section_eq {T T' : Over (Spec (.of k))}
   have hc := isIso_c_baseChange_of_isCurve_of_section f σ hσ T'.hom
   have hbij := fun (A B : (pullback f T.hom).Modules)
       (hA : Stacks.SheafOfModules.IsInvertible (pullback f T.hom).presheaf
-        (pullback f T.hom).ringCatSheaf.property A)
+        (pullback f T.hom).ringCatSheaf.2 A)
       (hB : Stacks.SheafOfModules.IsInvertible (pullback f T.hom).presheaf
-        (pullback f T.hom).ringCatSheaf.property B)
+        (pullback f T.hom).ringCatSheaf.2 B)
       (eAB : (modulePullbackPseudofunctor.map (baseChangeMap f g).op.toLoc).toFunctor.obj A ≅
         (modulePullbackPseudofunctor.map (baseChangeMap f g).op.toLoc).toFunctor.obj B) =>
     Stacks.Picard.bijective_pullHom_section' (baseChangeMap f g) (baseChangeMap f g)
@@ -151,12 +151,12 @@ theorem exists_pullHom_section_eq {T T' : Over (Spec (.of k))}
   have hMM := hbij M M hM hM (Iso.refl _)
   have hNN := hbij N N hN hN (Iso.refl _)
   refine ⟨⟨a, b, hMM.injective ?_, hNN.injective ?_⟩, ha⟩
-  · change pullHom (a ≫ b) _ _ _ rfl rfl = pullHom (𝟙 _) _ _ _ rfl rfl
+  · show pullHom (a ≫ b) _ _ _ rfl rfl = pullHom (𝟙 _) _ _ _ rfl rfl
     rw [Stacks.Picard.pullHom_comp' a b (sectionAt f σ hσ T') _ _ _ rfl rfl rfl]
     rw [ha, hb, Stacks.Picard.pullHom_hom_comp_pullHom_inv β g.left _ _ _ _]
     exact (Stacks.Picard.pullHom_id' (F := modulePullbackPseudofunctor) M
       (baseChangeMap f g) (sectionAt f σ hσ T') _ rfl).symm
-  · change pullHom (b ≫ a) _ _ _ rfl rfl = pullHom (𝟙 _) _ _ _ rfl rfl
+  · show pullHom (b ≫ a) _ _ _ rfl rfl = pullHom (𝟙 _) _ _ _ rfl rfl
     rw [Stacks.Picard.pullHom_comp' b a (sectionAt f σ hσ T') _ _ _ rfl rfl rfl]
     rw [ha, hb, Stacks.Picard.pullHom_inv_comp_pullHom_hom β g.left _ _ _ _]
     exact (Stacks.Picard.pullHom_id' (F := modulePullbackPseudofunctor) N
@@ -170,9 +170,9 @@ mapping to both (compatibly over `T`) agree, being determined by their restricti
 theorem pullHom_eq_of_pullHom_section_eq {T : Over (Spec (.of k))}
     (M N : (pullback f T.hom).Modules)
     (hM : Stacks.SheafOfModules.IsInvertible (pullback f T.hom).presheaf
-      (pullback f T.hom).ringCatSheaf.property M)
+      (pullback f T.hom).ringCatSheaf.2 M)
     (hN : Stacks.SheafOfModules.IsInvertible (pullback f T.hom).presheaf
-      (pullback f T.hom).ringCatSheaf.property N)
+      (pullback f T.hom).ringCatSheaf.2 N)
     (β : (modulePullbackPseudofunctor.map (sectionAt f σ hσ T).op.toLoc).toFunctor.obj M ⟶
       (modulePullbackPseudofunctor.map (sectionAt f σ hσ T).op.toLoc).toFunctor.obj N)
     {U₁ U₂ W : Over (Spec (.of k))} (g₁ : U₁ ⟶ T) (g₂ : U₂ ⟶ T)
@@ -237,9 +237,9 @@ any `a₁ : Y ⟶ X_{U_{i₁}}` and `a₂ : Y ⟶ X_{U_{i₂}}` over the same `q
 theorem pullHom_coverHom_eq_of_pullHom_section_eq {T : Over (Spec (.of k))}
     (𝒰 : T.left.OpenCover) (M N : (pullback f T.hom).Modules)
     (hM : Stacks.SheafOfModules.IsInvertible (pullback f T.hom).presheaf
-      (pullback f T.hom).ringCatSheaf.property M)
+      (pullback f T.hom).ringCatSheaf.2 M)
     (hN : Stacks.SheafOfModules.IsInvertible (pullback f T.hom).presheaf
-      (pullback f T.hom).ringCatSheaf.property N)
+      (pullback f T.hom).ringCatSheaf.2 N)
     (β : (modulePullbackPseudofunctor.map (sectionAt f σ hσ T).op.toLoc).toFunctor.obj M ⟶
       (modulePullbackPseudofunctor.map (sectionAt f σ hσ T).op.toLoc).toFunctor.obj N)
     (ψ : ∀ i, (modulePullbackPseudofunctor.map
@@ -289,17 +289,16 @@ theorem eq_zero_of_forall_kernelMap_coverHom_eq_zero (T : Over (Spec (.of k)))
     (hc : ∀ i, kernelMap f σ hσ (coverHom T 𝒰 i) c = 0) : c = 0 := by
   classical
   apply Subtype.ext
-  change c.val = 0
-  set N := Stacks.Picard.picardRepresentative (pullback f T.hom).toRingedSpace c.val
+  show c.1 = 0
+  set N := Stacks.Picard.picardRepresentative (pullback f T.hom).toRingedSpace c.1
   have hLinv : Stacks.SheafOfModules.IsInvertible (pullback f T.hom).presheaf
-      (pullback f T.hom).ringCatSheaf.property N.obj := N.property
+      (pullback f T.hom).ringCatSheaf.2 N.obj := N.property
   have hOinv : Stacks.SheafOfModules.IsInvertible (pullback f T.hom).presheaf
-      (pullback f T.hom).ringCatSheaf.property (SheafOfModules.unit
-          (pullback f T.hom).ringCatSheaf) :=
+      (pullback f T.hom).ringCatSheaf.2 (SheafOfModules.unit (pullback f T.hom).ringCatSheaf) :=
     Stacks.SheafOfModules.isInvertible_unit _ _
   obtain ⟨β⟩ := Stacks.Picard.nonempty_pullHomIso_of_schemePullbackClass_eq_zero
-    (sectionAt f σ hσ T) c.val c.property
-  have hloc : ∀ i, Stacks.Picard.schemePullbackClass (baseChangeMap f (coverHom T 𝒰 i)) c.val = 0 :=
+    (sectionAt f σ hσ T) c.1 c.2
+  have hloc : ∀ i, Stacks.Picard.schemePullbackClass (baseChangeMap f (coverHom T 𝒰 i)) c.1 = 0 :=
     fun i => congrArg Subtype.val (hc i)
   have etriv : ∀ {V : Over (Spec (.of k))} (i : 𝒰.I₀) (b' : V ⟶ coverObj T 𝒰 i),
       Nonempty ((modulePullbackPseudofunctor.map
@@ -308,7 +307,7 @@ theorem eq_zero_of_forall_kernelMap_coverHom_eq_zero (T : Over (Spec (.of k)))
           (baseChangeMap f b' ≫ baseChangeMap f (coverHom T 𝒰 i)).op.toLoc).toFunctor.obj
             (SheafOfModules.unit (pullback f T.hom).ringCatSheaf)) := by
     intro V i b'
-    refine Stacks.Picard.nonempty_pullHomIso_of_schemePullbackClass_eq_zero _ c.val ?_
+    refine Stacks.Picard.nonempty_pullHomIso_of_schemePullbackClass_eq_zero _ c.1 ?_
     rw [← Stacks.Picard.schemePullbackClass_comp, hloc i]
     exact map_zero (Stacks.Picard.schemePullbackClassHom _)
   have hnorm : ∀ i : 𝒰.I₀, ∃ ψ : (modulePullbackPseudofunctor.map

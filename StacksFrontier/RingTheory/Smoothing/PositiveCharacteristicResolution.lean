@@ -203,8 +203,8 @@ private lemma map_eighthPowerPrefixIdeal_pow_eq_span {R T : Type*} [CommRing R] 
   ext y
   constructor
   · rintro ⟨z, ⟨j, hj, rfl⟩, rfl⟩
-    refine ⟨⟨j.val, hj⟩, ?_⟩
-    have hcast : (⟨j.val, hj⟩ : Fin i.val).castLE (Nat.le_of_lt i.isLt) = j := Fin.ext rfl
+    refine ⟨⟨j.1, hj⟩, ?_⟩
+    have hcast : (⟨j.1, hj⟩ : Fin i.val).castLE (Nat.le_of_lt i.isLt) = j := Fin.ext rfl
     beta_reduce
     rw [hcast, map_pow, map_pow, hγ, ← pow_mul, Nat.mul_comm]
   · rintro ⟨j, rfl⟩
@@ -226,7 +226,7 @@ geometrically regular field extension of `k`, hence separable over `k`. -/
 def ZeroDimensionalSeparableResidue : Prop :=
   ∀ (k Λ : Type u) [Field k] [CommRing Λ] [Algebra k Λ] [IsNoetherianRing Λ]
     [Algebra.IsGeometricallyRegular k Λ] (q : Ideal Λ) [q.IsPrime],
-    ringKrullDim (Localization.AtPrime q) = 0 → Algebra.IsTranscendentalSeparable k q.ResidueField
+    ringKrullDim (Localization.AtPrime q) = 0 → Algebra.IsSeparableExtension k q.ResidueField
 
 /-- **The zero-dimensional case of Stacks 07FJ.** Geometric regularity of `Λ` over `k` passes to
 the localization `Λ_q`, which is a regular local ring; as `dim Λ_q = 0`, its maximal ideal is
@@ -255,7 +255,7 @@ theorem zeroDimensionalSeparableResidue : ZeroDimensionalSeparableResidue.{u} :=
         Ideal.Quotient.mk_surjective⟩
   have : Algebra.IsGeometricallyRegular k q.ResidueField :=
     Algebra.IsGeometricallyRegular.of_algEquiv e
-  exact ((Algebra.isTranscendentalSeparable_of_charZero_and_tfae k q.ResidueField).2.out 3 1).mp
+  exact ((Algebra.isSeparableExtension_of_charZero_and_tfae k q.ResidueField).2.out 3 1).mp
     (Algebra.isGeometricallyReduced_of_isGeometricallyRegular k q.ResidueField)
 
 /-- **The remainder of the proof of Stacks 07FJ: items (18)–(26).**
@@ -420,9 +420,9 @@ private theorem canBeResolved_of_hasArtinianApproximationData
   obtain ⟨d, hd0⟩ := S.exists_nat_eq_ringKrullDim_localization
   have hd : ringKrullDim (Localization.AtPrime q) = (d : WithBot ℕ∞) := hd0
   by_cases hdzero : d = 0
-  · have : Algebra.IsTranscendentalSeparable k q.ResidueField :=
+  · have : Algebra.IsSeparableExtension k q.ResidueField :=
       zeroDimensionalSeparableResidue k Λ q (by rw [hd, hdzero]; rfl)
-    exact canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable k A Λ q hq
+    exact canBeResolved_of_isRegularLocalRing_of_isSeparableExtension k A Λ q hq
   have hd1 : 1 ≤ d := by omega
   -- steps (4), (5)
   obtain ⟨C, instCRC, instkxC, instBC, instTowerBC, instFTBC, instFPC, grt, hretract,
@@ -498,7 +498,7 @@ private theorem canBeResolved_of_hasArtinianApproximationData
   have hurange : ∀ z, u z ∈ D := by
     intro z
     rw [← hDsub]
-    exact (aD z).property
+    exact (aD z).2
   have hbarmk : ∀ y : Λ, algebraMap Λ (primePowerQuotient q (N + 8 * d * c + 1)) y =
       Ideal.Quotient.mk
           (Ideal.map (algebraMap Λ (Localization.AtPrime q)) (q ^ (N + 8 * d * c + 1)))
@@ -572,7 +572,7 @@ private theorem canBeResolved_of_hasArtinianApproximationData
       fun x => rfl
   have : IsScalarTower k A C := by
     refine IsScalarTower.of_algebraMap_eq fun x => ?_
-    change algebraMap (MvPolynomial (Fin d) k) C (algebraMap k (MvPolynomial (Fin d) k) x) =
+    show algebraMap (MvPolynomial (Fin d) k) C (algebraMap k (MvPolynomial (Fin d) k) x) =
       algebraMap (parameterPowerAlgebra A d N a) C
         (algebraMap A (parameterPowerAlgebra A d N a) (algebraMap k A x))
     rw [IsScalarTower.algebraMap_apply (MvPolynomial (Fin d) k) (parameterPowerAlgebra A d N a) C,
@@ -595,7 +595,7 @@ private theorem canBeResolved_of_hasArtinianApproximationData
       (algebraMap A C x) = algebraMap A Λ x := by
     intro x
     rw [improvedAlgebraToTarget_apply]
-    change parameterPowerAlgebraToTarget N a (fun i => δ i * φ (π i)) lam hrel
+    show parameterPowerAlgebraToTarget N a (fun i => δ i * φ (π i)) lam hrel
       (grt (algebraMap (parameterPowerAlgebra A d N a) C
         (algebraMap A (parameterPowerAlgebra A d N a) x))) = _
     rw [hgrtB]
@@ -616,7 +616,7 @@ private theorem canBeResolved_of_hasArtinianApproximationData
               commutes' := hfCk } : C →ₐ[k] Λ)).comp
             (IsScalarTower.toAlgHom k (MvPolynomial (Fin d) k) C) := by
       refine MvPolynomial.algHom_ext fun i => ?_
-      change algebraMap (MvPolynomial (Fin m ⊕ Fin d) k) Λ
+      show algebraMap (MvPolynomial (Fin m ⊕ Fin d) k) Λ
           (twistedBaseHom π (MvPolynomial.X i)) =
         improvedAlgebraToTarget N a (fun i => δ i * φ (π i)) lam hrel grt
           (algebraMap (MvPolynomial (Fin d) k) C (MvPolynomial.X i))
@@ -645,7 +645,7 @@ private theorem canBeResolved_of_hasArtinianApproximationData
       (MvPolynomial (Fin m ⊕ Fin d) k ⊗[MvPolynomial (Fin d) k] C) Λ := by
     refine IsScalarTower.of_algebraMap_eq (R := MvPolynomial (Fin m ⊕ Fin d) k)
       (S := MvPolynomial (Fin m ⊕ Fin d) k ⊗[MvPolynomial (Fin d) k] C) (A := Λ) fun x => ?_
-    change (algebraMap (MvPolynomial (Fin m ⊕ Fin d) k) Λ) x =
+    show (algebraMap (MvPolynomial (Fin m ⊕ Fin d) k) Λ) x =
       Algebra.TensorProduct.lift fRalg fCalg (fun _ _ => Commute.all _ _)
         (x ⊗ₜ[MvPolynomial (Fin d) k] (1 : C))
     rw [Algebra.TensorProduct.lift_tmul, map_one, mul_one]
@@ -657,7 +657,7 @@ private theorem canBeResolved_of_hasArtinianApproximationData
       algebraMap (MvPolynomial (Fin m ⊕ Fin d) k ⊗[MvPolynomial (Fin d) k] C) Λ
           (Algebra.TensorProduct.includeRight (algebraMap A C x)) = algebraMap A Λ x := by
     intro x
-    change Algebra.TensorProduct.lift fRalg fCalg (fun _ _ => Commute.all _ _)
+    show Algebra.TensorProduct.lift fRalg fCalg (fun _ _ => Commute.all _ _)
       (Algebra.TensorProduct.includeRight (algebraMap A C x)) = _
     rw [show Algebra.TensorProduct.lift fRalg fCalg (fun _ _ => Commute.all _ _)
       (Algebra.TensorProduct.includeRight (algebraMap A C x)) = fCalg (algebraMap A C x) from
@@ -683,7 +683,7 @@ private theorem canBeResolved_of_hasArtinianApproximationData
     have hγe : ∀ j, (eeq : MvPolynomial (Fin m ⊕ Fin d) k ≃+* _) (twistedParameter π j)
         = scaledVariable π j := by
       intro j
-      change (MvPolynomial.sumAlgEquiv k (Fin d) (Fin m))
+      show (MvPolynomial.sumAlgEquiv k (Fin d) (Fin m))
         ((MvPolynomial.renameEquiv k (Equiv.sumComm (Fin m) (Fin d)))
           (twistedParameter π j)) = scaledVariable π j
       rw [twistedParameter, map_mul, map_mul, scaledVariable_apply]
@@ -695,7 +695,7 @@ private theorem canBeResolved_of_hasArtinianApproximationData
     refine forall_mul_ann_iff_of_ringEquiv eeq _ (twistedParameter π i ^ c) ?_
     have hK : Ideal.map (eeq : MvPolynomial (Fin m ⊕ Fin d) k →+* _)
         (eighthPowerPrefixIdeal (fun j => twistedParameter π j ^ c) i)
-        = Ideal.span (Set.range fun j : Fin i.val =>
+        = Ideal.span (Set.range fun j : Fin i.1 =>
             scaledVariable π (j.castLE (Nat.le_of_lt i.isLt)) ^ (8 * c)) :=
       map_eighthPowerPrefixIdeal_pow_eq_span _ _ _ c i hγe
     refine forall_mul_ann_iff_of_ideal_eq hK ?_
@@ -713,7 +713,7 @@ private theorem canBeResolved_of_hasArtinianApproximationData
     refine annihilator_span_singleton_eq_sq_of_forall _ ?_
     have hK : Ideal.map (algebraMap (MvPolynomial (Fin m ⊕ Fin d) k) Λ)
         (eighthPowerPrefixIdeal (fun j => twistedParameter π j ^ c) i)
-        = Ideal.span (Set.range fun j : Fin i.val =>
+        = Ideal.span (Set.range fun j : Fin i.1 =>
             (δ (j.castLE (Nat.le_of_lt i.isLt)) * φ (π (j.castLE (Nat.le_of_lt i.isLt))))
               ^ (8 * c)) :=
       map_eighthPowerPrefixIdeal_pow_eq_span (algebraMap (MvPolynomial (Fin m ⊕ Fin d) k) Λ)

@@ -6,8 +6,9 @@ import all StacksFrontier.Homology.RelativelyPerfect.Colimit.ExtensionScalars
 /-!
 # Elements over a filtered colimit of rings
 
-Descent of elements, finite families of elements and their relations, and finite presentation
-along the stages of a filtered colimit of `R₀`-algebras and of their base changes `Rᵢ ⊗[R₀] A₀`.
+Preservation of exact colimits by homology, and descent of elements, finite families of
+elements and their relations, and finite presentation along the stages of a filtered colimit of
+`R₀`-algebras and of their base changes `Rᵢ ⊗[R₀] A₀`.
 
 This is part 2 of 10 of `StacksFrontier.Homology.RelativelyPerfect.Colimit`.
 -/
@@ -18,6 +19,8 @@ open CategoryTheory CategoryTheory.Limits ZeroObject
 open CochainComplex.DerivedExtensionScalars
 open StacksDraft.TorAmplitude
 open scoped TensorProduct
+
+open Stacks.HomologyColimit
 
 namespace PseudoCoherence
 
@@ -30,6 +33,25 @@ universe uI uJ uR uA uM
 attribute [local instance] HasDerivedCategory.standard
 attribute [-instance] CochainComplex.DerivedTensor.instAdditiveModuleCatExtensionScalars
   CochainComplex.DerivedTensor.instIsLeftAdjointModuleCatExtensionScalars
+
+section HomologyColimits
+
+variable {C : Type*} [Category* C] [Abelian C] {J : Type*} [Category* J]
+
+/-- Homology of short complexes preserves colimits of every exact shape. -/
+public theorem preservesColimitsOfShape_shortComplex_homologyFunctor
+    [HasColimitsOfShape J C] [HasExactColimitsOfShape J C] :
+    PreservesColimitsOfShape J (ShortComplex.homologyFunctor C) :=
+  Stacks.HomologyColimit.preservesColimitsOfShape_shortComplex_homologyFunctor (A := C) (J := J)
+
+/-- Homology commutes with colimits whenever colimits of that shape are exact. -/
+public theorem preservesColimitsOfShape_homologyFunctor
+    {ι : Type*} (c : ComplexShape ι) [HasColimitsOfShape J C]
+    [HasExactColimitsOfShape J C] (i : ι) :
+    PreservesColimitsOfShape J (HomologicalComplex.homologyFunctor C c i) :=
+  Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor (A := C) (J := J) c i
+
+end HomologyColimits
 
 /-- The comparison map from a directed colimit of algebras is bijective as soon as every element
 of the target comes from a stage and every element of a stage that vanishes in the target already
@@ -50,7 +72,7 @@ private theorem directLimit_algebra_lift_bijective.{w, u, v}
         rw [← DirectLimit.Algebra.lift_of (G := S) (f := f) R g hf i s]
         exact hx
       obtain ⟨k, hik, hk⟩ := hinj i s hs
-      change DirectLimit.Algebra.of S f i s = 0
+      show DirectLimit.Algebra.of S f i s = 0
       rw [← DirectLimit.Algebra.of_f (hij := hik), hk, map_zero]
   · obtain ⟨j, s, rfl⟩ := hsurj r
     exact ⟨DirectLimit.Algebra.of S f j s,
@@ -217,7 +239,7 @@ private theorem existsUnique_ringHom_desc {R₀ : Type uR} [CommRing R₀]
   have fac (i : I) (x : F.obj i) : lift ((c.ι.app i).hom x) = ρ i x := by
     let z := (c.ι.app i).hom x
     obtain ⟨k, f, g, hfg⟩ := (stage_elements_eq_iff hc (y z) x).mp (hy z)
-    change ρ (j z) (y z) = ρ i x
+    show ρ (j z) (y z) = ρ i x
     calc
       _ = ρ k ((F.map f).hom (y z)) := (RingHom.congr_fun (hρ f) (y z)).symm
       _ = ρ k ((F.map g).hom x) := congrArg (ρ k) hfg
@@ -268,9 +290,10 @@ private theorem existsUnique_algHom_desc {R₀ : Type uR} [CommRing R₀]
           _ = algebraMap R₀ S r := (ρ i).commutes r }
   refine ⟨ψ, (fun i ↦ AlgHom.ext (RingHom.congr_fun (hφ i))), ?_⟩
   intro ψ' hψ'
-  apply AlgHom.toRingHom_injective
+  apply AlgHom.coe_ringHom_injective
   exact huniq ψ'.toRingHom (fun i ↦ congrArg AlgHom.toRingHom (hψ' i))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Tensoring the colimit of rings with the starting algebra gives its canonical colimit
 in the category of algebras under that algebra. -/
 private def isColimit_stageUnderCocone {R₀ : Type uR} [CommRing R₀]
@@ -321,10 +344,7 @@ private def isColimit_stageUnderCocone {R₀ : Type uR} [CommRing R₀]
     ext x
     · change Φ ((c.ι.app i).hom x ⊗ₜ[R₀] (1 : A₀)) = _
       exact hΦ i x
-    · refine Eq.trans ?_ (right i x).symm
-      change Φ ((c.ι.app i).hom 1 ⊗ₜ[R₀] x) = α x
-      erw [Algebra.TensorProduct.lift_tmul, map_one (c.ι.app i).hom, map_one ψ, one_mul]
-      rfl
+    · simpa [stageToLimitMap, Algebra.TensorProduct.map_tmul, Φ, α'] using (right i x).symm
   · intro n hn
     dsimp only [stageUnderCocone] at n
     apply Under.UnderMorphism.ext
@@ -364,7 +384,8 @@ private theorem exists_stage_tensor_element {R₀ : Type uR} [CommRing R₀]
     (c : Cocone F) (hc : ∀ x : c.pt, ∃ i y, (c.ι.app i).hom y = x)
     (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀] (x : c.pt ⊗[R₀] A₀) :
     ∃ (i : I) (y : stageAlgebra F A₀ i), stageToLimitMap c A₀ i y = x := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => exact ⟨(IsFiltered.nonempty (C := I)).some, 0, map_zero _⟩
   | tmul x a =>
     obtain ⟨i, y, hy⟩ := hc x
     exact ⟨i, y ⊗ₜ a, by simp [stageToLimitMap, Algebra.TensorProduct.map_tmul, hy]⟩
@@ -410,7 +431,8 @@ private theorem stageMap_comp {R₀ : Type uR} [CommRing R₀]
     (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀] {a b d : I} (u : a ⟶ b) (v : b ⟶ d)
     (z : stageAlgebra F A₀ a) :
     stageMap F A₀ (u ≫ v) z = stageMap F A₀ v (stageMap F A₀ u z) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | tmul x a => simp [stageMap, Algebra.TensorProduct.map_tmul]
   | add z w hz hw => simp only [map_add, hz, hw]
 
@@ -426,7 +448,8 @@ private theorem stageDirectedSystem {R₀ : Type uR} [CommRing R₀]
     have : G.map (homOfLE (le_refl j)) = 𝟙 _ := by
       rw [show homOfLE (le_refl j) = 𝟙 j from rfl, G.map_id]
     rw [this]
-    induction y using TensorProduct.inductionOn with
+    induction y using TensorProduct.induction_on with
+    | zero => simp
     | tmul x a => simp [stageMap]
     | add y z hy hz => simp only [map_add, hy, hz]
   map_map {i j k} hij hjk y := by
@@ -450,14 +473,14 @@ private theorem exists_stage_tensor_eq_zero {R₀ : Type uR} [CommRing R₀]
     Algebra.TensorProduct.map_tmul, AlgHom.coe_id, id_eq] at hy
   obtain ⟨k, a, z, hn, hm⟩ :=
     TensorProduct.vanishesTrivially_of_sum_tmul_eq_zero_of_rTensor_injective
-    R₀ (m := fun p : T ↦ (c.ι.app i).hom p.val.1) (n := fun p : T ↦ p.val.2)
+    R₀ (m := fun p : T ↦ (c.ι.app i).hom p.1.1) (n := fun p : T ↦ p.1.2)
     (Module.Flat.rTensor_preserves_injective_linearMap _ Subtype.val_injective) hy
-  obtain ⟨j, f, hf⟩ := hc k (fun l ↦ ∑ p : T, a p l • p.val.1) (fun l ↦ by
+  obtain ⟨j, f, hf⟩ := hc k (fun l ↦ ∑ p : T, a p l • p.1.1) (fun l ↦ by
     have h := hm l; simp only at h; rw [← h, map_sum]; simp only [map_smul])
   refine ⟨j, f, ?_⟩
   simp only [stageMap, map_sum, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
     Algebra.TensorProduct.map_tmul, AlgHom.coe_id, id_eq]
-  have hn' : ∀ p : T, p.val.2 = ∑ l, a p l • z l := hn
+  have hn' : ∀ p : T, p.1.2 = ∑ l, a p l • z l := hn
   simp_rw [hn', TensorProduct.tmul_sum, ← TensorProduct.smul_tmul]
   rw [Finset.sum_comm]
   refine Finset.sum_eq_zero fun l _ ↦ ?_
@@ -479,6 +502,7 @@ private theorem exists_stage_tensor_eq_zero_of_isColimit {R₀ : Type uR} [CommR
     (fun a ↦ by rw [hx a, map_zero])
   exact ⟨j, f, fun a ↦ by rw [hf a, map_zero]⟩
 
+set_option backward.isDefEq.respectTransparency false in
 private def isColimit_stageUnderCocone_forget {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{uR} R₀} {c : Cocone F}
@@ -563,7 +587,7 @@ private theorem stage_directLimit_lift_bijective {R₀ : Type uR} [CommRing R₀
 
 /-- A finitely presented module over `R ⊗[R₀] A₀` is the base change of a finitely presented
 module over some stage algebra (Stacks 05N7, applied to a directed final model of `I`). -/
-theorem exists_directed_stage_finitePresentation_baseChange {R₀ : Type uR} [CommRing R₀]
+private theorem exists_directed_stage_finitePresentation_baseChange {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
     (hc : IsColimit ((CommAlgCat.uliftFunctor.{max uI uJ, uR, uR} R₀).mapCocone c))
@@ -662,8 +686,8 @@ private theorem exists_stage_finitePresentation_baseChange {R₀ : Type uR} [Com
 private theorem isDirectedOrder_upperSet {K : Type*} [PartialOrder K] [IsDirectedOrder K]
     (k : K) : IsDirectedOrder {l : K // k ≤ l} := by
   refine ⟨fun a b ↦ ?_⟩
-  obtain ⟨m, ha, hb⟩ := directed_of (· ≤ ·) a.val b.val
-  exact ⟨⟨m, a.property.trans ha⟩, ha, hb⟩
+  obtain ⟨m, ha, hb⟩ := directed_of (· ≤ ·) a.1 b.1
+  exact ⟨⟨m, a.2.trans ha⟩, ha, hb⟩
 
 /-- Stacks 05N7 relative to the stage algebra `Aₖ`: over the stages above `k`, the algebra
 `R ⊗[R₀] A₀` is the directed colimit of the `Aₗ`, as `Aₖ`-algebras. -/
@@ -676,40 +700,40 @@ private theorem stage_above_directLimit_lift_bijective {R₀ : Type uR} [CommRin
     (k : K) :
     letI := isDirectedOrder_upperSet k
     letI := fun l : {l : K // k ≤ l} ↦
-      (stageDirectedMap F A₀ G k l.val l.property).toRingHom.toAlgebra
+      (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
     letI := (stageToLimitMap c A₀ (G.obj k)).toAlgebra
     letI := stageDirectedSystem F A₀ G
     ∃ (f : ∀ l l' : {l : K // k ≤ l}, l ≤ l' →
-        stageAlgebra F A₀ (G.obj l.val) →ₐ[stageAlgebra F A₀ (G.obj k)]
-          stageAlgebra F A₀ (G.obj l'.val))
-      (_hf₀ : ∀ l l' h y, f l l' h y = stageDirectedMap F A₀ G l.val l'.val h y)
-      (_ : DirectedSystem (fun l : {l : K // k ≤ l} ↦ stageAlgebra F A₀ (G.obj l.val))
+        stageAlgebra F A₀ (G.obj l.1) →ₐ[stageAlgebra F A₀ (G.obj k)]
+          stageAlgebra F A₀ (G.obj l'.1))
+      (_hf₀ : ∀ l l' h y, f l l' h y = stageDirectedMap F A₀ G l.1 l'.1 h y)
+      (_ : DirectedSystem (fun l : {l : K // k ≤ l} ↦ stageAlgebra F A₀ (G.obj l.1))
         fun l l' h ↦ ⇑(f l l' h))
-      (g : ∀ l : {l : K // k ≤ l}, stageAlgebra F A₀ (G.obj l.val) →ₐ[stageAlgebra F A₀ (G.obj k)]
+      (g : ∀ l : {l : K // k ≤ l}, stageAlgebra F A₀ (G.obj l.1) →ₐ[stageAlgebra F A₀ (G.obj k)]
           c.pt ⊗[R₀] A₀)
-      (_hg₀ : ∀ l y, g l y = stageToLimitMap c A₀ (G.obj l.val) y)
+      (_hg₀ : ∀ l y, g l y = stageToLimitMap c A₀ (G.obj l.1) y)
       (hf : ∀ l l' h y, g l' (f l l' h y) = g l y),
       Function.Bijective (DirectLimit.Algebra.lift _ f _ g hf) := by
   let := isDirectedOrder_upperSet k
   let := stageDirectedSystem F A₀ G
   let := fun l : {l : K // k ≤ l} ↦
-    (stageDirectedMap F A₀ G k l.val l.property).toRingHom.toAlgebra
+    (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
   let := (stageToLimitMap c A₀ (G.obj k)).toAlgebra
   have hmm := fun (a b d : K) (h₁ : a ≤ b) (h₂ : b ≤ d) (y : stageAlgebra F A₀ (G.obj a)) ↦
     DirectedSystem.map_map (f := fun j k h ↦ ⇑(stageDirectedMap F A₀ G j k h)) h₁ h₂ y
   let f : ∀ l l' : {l : K // k ≤ l}, l ≤ l' →
-      stageAlgebra F A₀ (G.obj l.val) →ₐ[stageAlgebra F A₀ (G.obj k)]
-        stageAlgebra F A₀ (G.obj l'.val) := fun l l' h ↦
-    { stageDirectedMap F A₀ G l.val l'.val h with
-      commutes' := fun y ↦ hmm _ _ _ l.property h y }
-  let g : ∀ l : {l : K // k ≤ l}, stageAlgebra F A₀ (G.obj l.val) →ₐ[stageAlgebra F A₀ (G.obj k)]
+      stageAlgebra F A₀ (G.obj l.1) →ₐ[stageAlgebra F A₀ (G.obj k)]
+        stageAlgebra F A₀ (G.obj l'.1) := fun l l' h ↦
+    { stageDirectedMap F A₀ G l.1 l'.1 h with
+      commutes' := fun y ↦ hmm _ _ _ l.2 h y }
+  let g : ∀ l : {l : K // k ≤ l}, stageAlgebra F A₀ (G.obj l.1) →ₐ[stageAlgebra F A₀ (G.obj k)]
       c.pt ⊗[R₀] A₀ := fun l ↦
-    { stageToLimitMap c A₀ (G.obj l.val) with
+    { stageToLimitMap c A₀ (G.obj l.1) with
       commutes' := fun y ↦
-        stageToLimitMap_comp_stageMap c A₀ (G.map (homOfLE l.property)) y }
+        stageToLimitMap_comp_stageMap c A₀ (G.map (homOfLE l.2)) y }
   have hf : ∀ l l' h y, g l' (f l l' h y) = g l y := fun l l' h y ↦
     stageToLimitMap_comp_stageMap c A₀ (G.map (homOfLE h)) y
-  have hds : DirectedSystem (fun l : {l : K // k ≤ l} ↦ stageAlgebra F A₀ (G.obj l.val))
+  have hds : DirectedSystem (fun l : {l : K // k ≤ l} ↦ stageAlgebra F A₀ (G.obj l.1))
       fun l l' h ↦ ⇑(f l l' h) :=
     { map_self := fun l y ↦ DirectedSystem.map_self
         (f := fun j k h ↦ ⇑(stageDirectedMap F A₀ G j k h)) y
@@ -721,7 +745,7 @@ private theorem stage_above_directLimit_lift_bijective {R₀ : Type uR} [CommRin
     exact ⟨⟨n, hkn⟩, stageDirectedMap F A₀ G m n hmn y,
       stageToLimitMap_comp_stageMap c A₀ (G.map (homOfLE hmn)) y⟩
   · obtain ⟨m, hlm, hm⟩ := exists_directed_stage_tensor_eq_zero hc A₀ G y hy
-    exact ⟨⟨m, l.property.trans hlm⟩, hlm, hm⟩
+    exact ⟨⟨m, l.2.trans hlm⟩, hlm, hm⟩
 
 /-- Stacks 05N7 applied to the stages above `k`, as algebras over the stage algebra `Aₖ`:
 finitely presented modules, maps between base changes, and equalities of base-changed maps
@@ -734,52 +758,52 @@ private theorem stage_above_finitePresentation_baseChange.{uM', uN'} {R₀ : Typ
     {K : Type*} [PartialOrder K] [IsDirectedOrder K] [Nonempty K] (G : K ⥤ I) [G.Final]
     (k : K) :
     letI := fun l : {l : K // k ≤ l} ↦
-      (stageDirectedMap F A₀ G k l.val l.property).toRingHom.toAlgebra
-    letI := fun l : {l : K // k ≤ l} ↦ (stageToLimitMap c A₀ (G.obj l.val)).toAlgebra
+      (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
+    letI := fun l : {l : K // k ≤ l} ↦ (stageToLimitMap c A₀ (G.obj l.1)).toAlgebra
     letI := (stageToLimitMap c A₀ (G.obj k)).toAlgebra
     ∃ (_ : ∀ l : {l : K // k ≤ l}, IsScalarTower (stageAlgebra F A₀ (G.obj k))
-        (stageAlgebra F A₀ (G.obj l.val)) (c.pt ⊗[R₀] A₀)),
+        (stageAlgebra F A₀ (G.obj l.1)) (c.pt ⊗[R₀] A₀)),
     (∀ (M : Type uM') [AddCommGroup M] [Module (stageAlgebra F A₀ (G.obj k)) M]
         [Module.FinitePresentation (stageAlgebra F A₀ (G.obj k)) M]
         (N : Type uN') [AddCommGroup N] [Module (stageAlgebra F A₀ (G.obj k)) N]
         (φ : (c.pt ⊗[R₀] A₀) ⊗[stageAlgebra F A₀ (G.obj k)] M →ₗ[c.pt ⊗[R₀] A₀]
           (c.pt ⊗[R₀] A₀) ⊗[stageAlgebra F A₀ (G.obj k)] N),
         ∃ (l : {l : K // k ≤ l})
-          (φl : stageAlgebra F A₀ (G.obj l.val) ⊗[stageAlgebra F A₀ (G.obj k)] M →ₗ[
-              stageAlgebra F A₀ (G.obj l.val)]
-              stageAlgebra F A₀ (G.obj l.val) ⊗[stageAlgebra F A₀ (G.obj k)] N),
+          (φl : stageAlgebra F A₀ (G.obj l.1) ⊗[stageAlgebra F A₀ (G.obj k)] M →ₗ[
+              stageAlgebra F A₀ (G.obj l.1)]
+              stageAlgebra F A₀ (G.obj l.1) ⊗[stageAlgebra F A₀ (G.obj k)] N),
           ∀ x, φ (LinearMap.rTensor M (IsScalarTower.toAlgHom (stageAlgebra F A₀ (G.obj k))
-              (stageAlgebra F A₀ (G.obj l.val)) (c.pt ⊗[R₀] A₀)).toLinearMap x) =
+              (stageAlgebra F A₀ (G.obj l.1)) (c.pt ⊗[R₀] A₀)).toLinearMap x) =
             LinearMap.rTensor N (IsScalarTower.toAlgHom (stageAlgebra F A₀ (G.obj k))
-              (stageAlgebra F A₀ (G.obj l.val)) (c.pt ⊗[R₀] A₀)).toLinearMap (φl x)) ∧
+              (stageAlgebra F A₀ (G.obj l.1)) (c.pt ⊗[R₀] A₀)).toLinearMap (φl x)) ∧
     (∀ (M : Type uM') [AddCommGroup M] [Module (stageAlgebra F A₀ (G.obj k)) M]
         [Module.Finite (stageAlgebra F A₀ (G.obj k)) M]
         (N : Type uN') [AddCommGroup N] [Module (stageAlgebra F A₀ (G.obj k)) N]
         (u u' : M →ₗ[stageAlgebra F A₀ (G.obj k)] N),
         u.baseChange (c.pt ⊗[R₀] A₀) = u'.baseChange (c.pt ⊗[R₀] A₀) →
-          ∃ l : {l : K // k ≤ l}, u.baseChange (stageAlgebra F A₀ (G.obj l.val)) =
-            u'.baseChange (stageAlgebra F A₀ (G.obj l.val))) := by
+          ∃ l : {l : K // k ≤ l}, u.baseChange (stageAlgebra F A₀ (G.obj l.1)) =
+            u'.baseChange (stageAlgebra F A₀ (G.obj l.1))) := by
   let := isDirectedOrder_upperSet k
   let := fun l : {l : K // k ≤ l} ↦
-    (stageDirectedMap F A₀ G k l.val l.property).toRingHom.toAlgebra
-  let := fun l : {l : K // k ≤ l} ↦ (stageToLimitMap c A₀ (G.obj l.val)).toAlgebra
+    (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
+  let := fun l : {l : K // k ≤ l} ↦ (stageToLimitMap c A₀ (G.obj l.1)).toAlgebra
   let := (stageToLimitMap c A₀ (G.obj k)).toAlgebra
   have htower : ∀ l : {l : K // k ≤ l}, IsScalarTower (stageAlgebra F A₀ (G.obj k))
-      (stageAlgebra F A₀ (G.obj l.val)) (c.pt ⊗[R₀] A₀) := fun l ↦
+      (stageAlgebra F A₀ (G.obj l.1)) (c.pt ⊗[R₀] A₀) := fun l ↦
     IsScalarTower.of_algebraMap_eq fun y ↦
-      (stageToLimitMap_comp_stageMap c A₀ (G.map (homOfLE l.property)) y).symm
+      (stageToLimitMap_comp_stageMap c A₀ (G.map (homOfLE l.2)) y).symm
   obtain ⟨f, hf₀, hds, g, hg₀, hf, hbij⟩ := stage_above_directLimit_lift_bijective hc A₀ G k
   have hg : ∀ l, g l = IsScalarTower.toAlgHom (stageAlgebra F A₀ (G.obj k))
-      (stageAlgebra F A₀ (G.obj l.val)) (c.pt ⊗[R₀] A₀) := fun l ↦ AlgHom.ext (hg₀ l)
-  have hf' : ∀ l l' (h : l ≤ l') y, algebraMap (stageAlgebra F A₀ (G.obj l'.val))
-      (c.pt ⊗[R₀] A₀) (f l l' h y) = algebraMap (stageAlgebra F A₀ (G.obj l.val))
+      (stageAlgebra F A₀ (G.obj l.1)) (c.pt ⊗[R₀] A₀) := fun l ↦ AlgHom.ext (hg₀ l)
+  have hf' : ∀ l l' (h : l ≤ l') y, algebraMap (stageAlgebra F A₀ (G.obj l'.1))
+      (c.pt ⊗[R₀] A₀) (f l l' h y) = algebraMap (stageAlgebra F A₀ (G.obj l.1))
       (c.pt ⊗[R₀] A₀) y := fun l l' h y ↦ by
     simpa [hg] using hf l l' h y
   have hbij' : Function.Bijective (DirectLimit.Algebra.lift _ f (c.pt ⊗[R₀] A₀)
       (fun l ↦ IsScalarTower.toAlgHom (stageAlgebra F A₀ (G.obj k))
-        (stageAlgebra F A₀ (G.obj l.val)) (c.pt ⊗[R₀] A₀)) hf') := by
+        (stageAlgebra F A₀ (G.obj l.1)) (c.pt ⊗[R₀] A₀)) hf') := by
     have hfun : (fun l : {l : K // k ≤ l} ↦ IsScalarTower.toAlgHom (stageAlgebra F A₀ (G.obj k))
-        (stageAlgebra F A₀ (G.obj l.val)) (c.pt ⊗[R₀] A₀)) = g := funext fun l ↦ (hg l).symm
+        (stageAlgebra F A₀ (G.obj l.1)) (c.pt ⊗[R₀] A₀)) = g := funext fun l ↦ (hg l).symm
     subst hfun
     exact hbij
   have h05N7 :=

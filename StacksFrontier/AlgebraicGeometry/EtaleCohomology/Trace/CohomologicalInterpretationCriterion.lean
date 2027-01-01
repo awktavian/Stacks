@@ -121,8 +121,8 @@ public theorem alternatingCharSeries_equiv {ι' : Type w} [Fintype ι'] (e : ι'
 /-- The indices of rank zero may be dropped from the alternating product: a cohomological degree
 in which the cohomology vanishes contributes the factor `1`. -/
 public theorem alternatingCharSeries_subtype :
-    alternatingCharSeries (fun a : {a : ι // rk a ≠ 0} => deg a.val) (fun a => rk a.val)
-        (fun a => B a.val) = alternatingCharSeries deg rk B := by
+    alternatingCharSeries (fun a : {a : ι // rk a ≠ 0} => deg a.1) (fun a => rk a.1)
+        (fun a => B a.1) = alternatingCharSeries deg rk B := by
   simp only [alternatingCharSeries]
   refine Eq.trans ?_ (Finset.prod_filter_of_ne (p := fun a : ι => rk a ≠ 0)
     fun a _ hne hrk => hne (alternatingCharSeries_factor_eq_one deg rk B hrk))

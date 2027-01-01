@@ -86,6 +86,11 @@ private theorem residueFieldEquivOfOpenImmersion_spec {X' X : Scheme.{u}} (j : X
 
 /-! ### Stacks 07XY -/
 
+-- The slice functor `CategoryTheory.Over.post` is a plain `def`, so goals reading an object of
+-- the site in `Over S` are not type-correct at `implicit` transparency.  Naming it here is what
+-- lets `rw`, `change` and instance search see through exactly it and nothing else.
+attribute [local implicit_reducible] CategoryTheory.Over.post
+
 /-- **Stacks 07XY.** Let `𝒳` be a category fibred in groupoids over the big fppf site of a
 locally Noetherian scheme `S` whose diagonal is representable by algebraic spaces, which is
 limit preserving (axiom [1]), satisfies (RS) (axiom [2]) and has finite-dimensional tangent
@@ -136,7 +141,7 @@ public theorem exists_smooth_finiteType_neighborhood
           letI : Fact (Deformation.IsPredeformationCategory 𝓕.p) :=
             ⟨hD.predeformation⟩
           letI : Fact (Deformation.SchlessingerConditionS2
-            (Functor.Elements.π
+            (CategoryOfElements.π
               (Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
             ⟨hS2⟩
           let F := Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered
@@ -150,8 +155,8 @@ public theorem exists_smooth_finiteType_neighborhood
       ∀ (y : 𝒳.val.obj) (hy : (𝒳.val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
         AlgebraicGeometry.IsFiniteTypePoint u →
         IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.carrier ∧
-          ∀ u' : U.left, u' ∈ V.carrier →
+        ∃ V : U.left.Opens, u ∈ V.1 ∧
+          ∀ u' : U.left, u' ∈ V.1 →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u' y hy)
     (hG : IsGRing (S.presheaf.stalk s)) :

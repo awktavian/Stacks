@@ -123,22 +123,6 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_IntegralGenericallyFiniteTfae :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- A pullback of presheaves on the big fppf site, found from the shape instance. -/
-local instance (priority := high) hasPullback_presheaf_IntegralGenericallyFiniteTfae
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-/-- Small products of presheaves on the big fppf site (instance search times out without
-this shortcut). -/
-local instance hasLimitsOfShape_discrete_presheaf_IntegralGenericallyFiniteTfae (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
 /-! ### Morphisms of the site from morphisms of schemes over `S` -/
 
 /-- A morphism of schemes between the schemes of two objects of the big fppf site over `S`
@@ -190,7 +174,7 @@ private theorem isOpen_image_chartPt (C : BigFppfOver B S hS) (β : yoneda.obj C
   have himg : chartPt B S hS C β '' W =
       pointsMap B S hS (yoneda.obj C) β '' ((schemePointsHomeomorph B S hS C).symm '' W) := by
     rw [← Set.image_comp]
-    exact Set.image_congr' rfl (chartPt_eq_comp B S hS C β)
+    exact Set.image_congr' (chartPt_eq_comp B S hS C β)
   rw [himg]
   exact isOpenMap_pointsMap_of_presheafEtale B S hS β
     (presheaf_etale_of_isOpenImmersion B S hS hβ) _
@@ -390,7 +374,7 @@ private theorem exists_ringEquiv_residueFieldHom_chart
           ((BigFppfOver.toScheme B S hS).obj CX).fromSpecResidueField u ≫
             (BigFppfOver.toScheme B S hS).map h :=
       Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField _ u
-    change (BigFppfOver.toScheme B S hS).map gh = _
+    show (BigFppfOver.toScheme B S hS).map gh = _
     exact (cancel_mono
       (((BigFppfOver.toScheme B S hS).obj CY).fromSpecResidueField v)).1
       (hcan.trans hsqScheme.symm)
@@ -399,7 +383,7 @@ private theorem exists_ringEquiv_residueFieldHom_chart
   change ∃ g : _, _ ∧ _ at hspec0
   obtain ⟨g₀, hg₀spec, hg₀sq⟩ := hspec0
   have hmonoY : Mono (residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X f x)) :=
-    (residueFieldRepresentative B S hS Y hYdec (pointsMap B S hS X f x)).property.2
+    (residueFieldRepresentative B S hS Y hYdec (pointsMap B S hS X f x)).2.2
   have hsq1 : yoneda.map gX ≫ (yoneda.map g₀ ≫
         residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X f x)) =
       yoneda.map qu.siteHom ≫ (α ≫ f) :=
@@ -427,7 +411,7 @@ private theorem exists_ringEquiv_residueFieldHom_chart
       B.inclusion.map gh.left ≫ B.inclusion.map gY.left := by
     have e := congrArg (fun k : qu.siteObject B S hS (yoneda.obj CX) ⟶
         (residueFieldRepresentative B S hS Y hYdec
-          (pointsMap B S hS X f x)).val.siteObject B S hS Y ↦
+          (pointsMap B S hS X f x)).1.siteObject B S hS Y ↦
       B.inclusion.map k.left) hm
     exact ((B.inclusion.map_comp gX.left g₀.left).symm.trans e).trans
       (B.inclusion.map_comp gh.left gY.left)
@@ -587,44 +571,43 @@ private theorem existsAffineOpenFiniteRestriction_of_chart (f : X ⟶ Y)
     (hcomm : yoneda.map h ≫ β = α ≫ f)
     (U₀ : ((BigFppfOver.toScheme B S hS).obj CX).affineOpens)
     (V₀ : ((BigFppfOver.toScheme B S hS).obj CY).affineOpens)
-    (hUV : U₀.val ≤ (BigFppfOver.toScheme B S hS).map h ⁻¹ᵁ V₀.val)
-    (hUne : (U₀.val : Set ((BigFppfOver.toScheme B S hS).obj CX)).Nonempty)
-    (hVne : (V₀.val : Set ((BigFppfOver.toScheme B S hS).obj CY)).Nonempty)
+    (hUV : U₀.1 ≤ (BigFppfOver.toScheme B S hS).map h ⁻¹ᵁ V₀.1)
+    (hUne : (U₀.1 : Set ((BigFppfOver.toScheme B S hS).obj CX)).Nonempty)
+    (hVne : (V₀.1 : Set ((BigFppfOver.toScheme B S hS).obj CY)).Nonempty)
     (hfin : _root_.AlgebraicGeometry.IsFinite
-      (((BigFppfOver.toScheme B S hS).map h).resLE V₀.val U₀.val hUV)) :
+      (((BigFppfOver.toScheme B S hS).map h).resLE V₀.1 U₀.1 hUV)) :
     ExistsAffineOpenFiniteRestriction B S hS f := by
-  have hjU : _root_.AlgebraicGeometry.IsOpenImmersion U₀.val.ι := inferInstance
-  have hjV : _root_.AlgebraicGeometry.IsOpenImmersion V₀.val.ι := inferInstance
-  set jU := openSubobjectHom B S hS CX U₀.val.ι hjU with hjUdef
-  set jV := openSubobjectHom B S hS CY V₀.val.ι hjV with hjVdef
-  have hmjU : (BigFppfOver.toScheme B S hS).map jU = U₀.val.ι :=
-    toScheme_map_openSubobjectHom B S hS CX U₀.val.ι hjU
-  have hmjV : (BigFppfOver.toScheme B S hS).map jV = V₀.val.ι :=
-    toScheme_map_openSubobjectHom B S hS CY V₀.val.ι hjV
-  have hw : ((BigFppfOver.toScheme B S hS).map h).resLE V₀.val U₀.val hUV ≫
-      B.inclusion.map (openSubobject B S hS CY V₀.val.ι hjV).hom =
-      B.inclusion.map (openSubobject B S hS CX U₀.val.ι hjU).hom := by
+  have hjU : _root_.AlgebraicGeometry.IsOpenImmersion U₀.1.ι := inferInstance
+  have hjV : _root_.AlgebraicGeometry.IsOpenImmersion V₀.1.ι := inferInstance
+  set jU := openSubobjectHom B S hS CX U₀.1.ι hjU with hjUdef
+  set jV := openSubobjectHom B S hS CY V₀.1.ι hjV with hjVdef
+  have hmjU : (BigFppfOver.toScheme B S hS).map jU = U₀.1.ι :=
+    toScheme_map_openSubobjectHom B S hS CX U₀.1.ι hjU
+  have hmjV : (BigFppfOver.toScheme B S hS).map jV = V₀.1.ι :=
+    toScheme_map_openSubobjectHom B S hS CY V₀.1.ι hjV
+  have hw : ((BigFppfOver.toScheme B S hS).map h).resLE V₀.1 U₀.1 hUV ≫
+      B.inclusion.map (openSubobject B S hS CY V₀.1.ι hjV).hom =
+      B.inclusion.map (openSubobject B S hS CX U₀.1.ι hjU).hom := by
     rw [inclusion_map_hom_openSubobject, inclusion_map_hom_openSubobject,
       ← Category.assoc, Scheme.Hom.resLE_comp_ι, Category.assoc, inclusion_map_hom_comp]
-  set g := siteHomOfSchemeHom B S hS (openSubobject B S hS CX U₀.val.ι hjU)
-    (openSubobject B S hS CY V₀.val.ι hjV)
-    (((BigFppfOver.toScheme B S hS).map h).resLE V₀.val U₀.val hUV) hw with hgdef
+  set g := siteHomOfSchemeHom B S hS (openSubobject B S hS CX U₀.1.ι hjU)
+    (openSubobject B S hS CY V₀.1.ι hjV)
+    (((BigFppfOver.toScheme B S hS).map h).resLE V₀.1 U₀.1 hUV) hw with hgdef
   have hmg : (BigFppfOver.toScheme B S hS).map g =
-      ((BigFppfOver.toScheme B S hS).map h).resLE V₀.val U₀.val hUV :=
+      ((BigFppfOver.toScheme B S hS).map h).resLE V₀.1 U₀.1 hUV :=
     toScheme_map_siteHomOfSchemeHom B S hS _ _ _ hw
   have hgjV : g ≫ jV = jU ≫ h := by
     refine BigFppfOver.map_toScheme_injective B S hS ?_
-    change (BigFppfOver.toScheme B S hS).map (g ≫ jV) =
+    show (BigFppfOver.toScheme B S hS).map (g ≫ jV) =
       (BigFppfOver.toScheme B S hS).map (jU ≫ h)
     rw [Functor.map_comp, Functor.map_comp, hmg, hmjU, hmjV]
     exact Scheme.Hom.resLE_comp_ι ..
-  refine ⟨openSubobject B S hS CX U₀.val.ι hjU, openSubobject B S hS CY V₀.val.ι hjV,
-    yoneda.map jU ≫ α, yoneda.map jV ≫ β, g, U₀.property, hUne.to_subtype, V₀.property,
-        hVne.to_subtype,
+  refine ⟨openSubobject B S hS CX U₀.1.ι hjU, openSubobject B S hS CY V₀.1.ι hjV,
+    yoneda.map jU ≫ α, yoneda.map jV ≫ β, g, U₀.2, hUne.to_subtype, V₀.2, hVne.to_subtype,
     isOpenImmersion_comp' B S hS
-      (isOpenImmersion_yoneda_map_openSubobjectHom B S hS CX U₀.val.ι hjU) hα,
+      (isOpenImmersion_yoneda_map_openSubobjectHom B S hS CX U₀.1.ι hjU) hα,
     isOpenImmersion_comp' B S hS
-      (isOpenImmersion_yoneda_map_openSubobjectHom B S hS CY V₀.val.ι hjV) hβ, ?_, ?_⟩
+      (isOpenImmersion_yoneda_map_openSubobjectHom B S hS CY V₀.1.ι hjV) hβ, ?_, ?_⟩
   · calc yoneda.map g ≫ yoneda.map jV ≫ β
         = yoneda.map (g ≫ jV) ≫ β := by rw [Functor.map_comp, Category.assoc]
       _ = yoneda.map (jU ≫ h) ≫ β := by rw [hgjV]
@@ -685,21 +668,21 @@ private theorem exists_affine_open_le_of_dense
     exact hmem0
   obtain ⟨v, -⟩ := hmem
   obtain ⟨W, hvW⟩ :
-      ∃ W : ((BigFppfOver.toScheme B S hS).obj H.toFunctor.reprX).affineOpens, v ∈ W.val := by
+      ∃ W : ((BigFppfOver.toScheme B S hS).obj H.toFunctor.reprX).affineOpens, v ∈ W.1 := by
     have hbasis := ((BigFppfOver.toScheme B S hS).obj
       H.toFunctor.reprX).isBasis_affineOpens.exists_subset_of_mem_open
         (Set.mem_univ v) isOpen_univ
     obtain ⟨_, ⟨W, hW, rfl⟩, hvW, -⟩ := hbasis
     exact ⟨⟨W, hW⟩, hvW⟩
-  have hjW : _root_.AlgebraicGeometry.IsOpenImmersion W.val.ι := inferInstance
-  refine ⟨openSubobject B S hS H.toFunctor.reprX W.val.ι hjW,
-    yoneda.map (openSubobjectHom B S hS H.toFunctor.reprX W.val.ι hjW) ≫
+  have hjW : _root_.AlgebraicGeometry.IsOpenImmersion W.1.ι := inferInstance
+  refine ⟨openSubobject B S hS H.toFunctor.reprX W.1.ι hjW,
+    yoneda.map (openSubobjectHom B S hS H.toFunctor.reprX W.1.ι hjW) ≫
       (H.toFunctor.reprW.hom ≫ H.ι),
-    yoneda.map (openSubobjectHom B S hS H.toFunctor.reprX W.val.ι hjW) ≫
+    yoneda.map (openSubobjectHom B S hS H.toFunctor.reprX W.1.ι hjW) ≫
       (H.toFunctor.reprW.hom ≫ Subfunctor.homOfLe hHle),
-    W.property, ⟨⟨v, hvW⟩⟩,
+    W.2, ⟨⟨v, hvW⟩⟩,
     isOpenImmersion_comp' B S hS
-      (isOpenImmersion_yoneda_map_openSubobjectHom B S hS H.toFunctor.reprX W.val.ι hjW) hβ, ?_⟩
+      (isOpenImmersion_yoneda_map_openSubobjectHom B S hS H.toFunctor.reprX W.1.ι hjW) hβ, ?_⟩
   rw [Category.assoc, Category.assoc, Subfunctor.homOfLe_ι]
 
 /-! ### Conditions (5) and (6) of Stacks 0AD5 -/

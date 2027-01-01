@@ -381,7 +381,7 @@ lemma isCatenary_of_isClosed (hX : IsCatenarySpace X) (F : Set X) (hF : IsClosed
     rintro U V hU hV ⟨u, hu, huU⟩ ⟨v, hv, hvV⟩
     obtain ⟨W₁, hW₁, rfl⟩ := isOpen_induced_iff.1 hU
     obtain ⟨W₂, hW₂, rfl⟩ := isOpen_induced_iff.1 hV
-    obtain ⟨z, hzZ, hz₁, hz₂⟩ := Z.isIrreducible'.2 W₁ W₂ hW₁ hW₂ ⟨u.val, hu, huU⟩ ⟨v.val, hv, hvV⟩
+    obtain ⟨z, hzZ, hz₁, hz₂⟩ := Z.isIrreducible'.2 W₁ W₂ hW₁ hW₂ ⟨u.1, hu, huU⟩ ⟨v.1, hv, hvV⟩
     exact ⟨⟨z, hZF hzZ⟩, hzZ, hz₁, hz₂⟩
   exact ⟨⟨Subtype.val ⁻¹' Z.carrier, hirr, Z.isClosed'.preimage continuous_subtype_val⟩,
     SetLike.ext' (Set.image_preimage_eq_of_subset (by rwa [Subtype.range_val]))⟩

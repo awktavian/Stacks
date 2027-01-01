@@ -135,25 +135,25 @@ private theorem terminal_quotient_existsUnique
     (A : Type u) [CommRing A]
     (P : ObjectProperty (CommAlgCat.{u} A))
     (R : P.FullSubcategory) (hR : IsTerminal R)
-    (s : Set (Polynomial R.obj))
-    (hT : P (CommAlgCat.of A (Polynomial R.obj ⧸ Ideal.span s))) :
-    ∃! a : R.obj, ∀ z ∈ s, Polynomial.aeval a z = 0 := by
-  let I : Ideal (Polynomial R.obj) := Ideal.span s
-  let S := Polynomial R.obj ⧸ I
+    (s : Set (Polynomial R.1))
+    (hT : P (CommAlgCat.of A (Polynomial R.1 ⧸ Ideal.span s))) :
+    ∃! a : R.1, ∀ z ∈ s, Polynomial.aeval a z = 0 := by
+  let I : Ideal (Polynomial R.1) := Ideal.span s
+  let S := Polynomial R.1 ⧸ I
   let q : S := Ideal.Quotient.mk I Polynomial.X
   let T : P.FullSubcategory := ⟨CommAlgCat.of A S, hT⟩
-  let iAlg : R.obj →ₐ[A] S := AlgHom.restrictScalars A (Algebra.ofId R.obj S)
+  let iAlg : R.1 →ₐ[A] S := AlgHom.restrictScalars A (Algebra.ofId R.1 S)
   let i : R ⟶ T := ⟨CommAlgCat.ofHom iAlg⟩
   let g : T ⟶ R := hR.from T
   have hgi : i ≫ g = 𝟙 R := hR.hom_ext _ _
-  have hrestrict (r : R.obj) : g.hom.hom (algebraMap R.obj S r) = r := by
+  have hrestrict (r : R.1) : g.1.hom (algebraMap R.1 S r) = r := by
     have h := congrArg (fun f : R ⟶ R => f r) hgi
-    change g.hom.hom (i.hom.hom r) = r at h
+    change g.1.hom (i.1.hom r) = r at h
     simpa [i, iAlg] using h
-  let a : R.obj := g.hom.hom q
-  have hga (z : Polynomial R.obj) : g.hom.hom (Ideal.Quotient.mk I z) = Polynomial.aeval a z := by
-    have h : g.hom.hom.toRingHom.comp (Ideal.Quotient.mk I) =
-        (Polynomial.aeval a : Polynomial R.obj →ₐ[R.obj] R.obj).toRingHom :=
+  let a : R.1 := g.1.hom q
+  have hga (z : Polynomial R.1) : g.1.hom (Ideal.Quotient.mk I z) = Polynomial.aeval a z := by
+    have h : g.1.hom.toRingHom.comp (Ideal.Quotient.mk I) =
+        (Polynomial.aeval a : Polynomial R.1 →ₐ[R.1] R.1).toRingHom :=
       by
       refine Polynomial.ringHom_ext (fun r => ?_) ?_
       · exact (hrestrict r).trans (Polynomial.aeval_C a r).symm
@@ -161,23 +161,22 @@ private theorem terminal_quotient_existsUnique
     exact RingHom.congr_fun h z
   refine ⟨a, fun z hz => ?_, fun b hb => ?_⟩
   · rw [← hga, Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span hz), map_zero]
-  · let ev : Polynomial R.obj →ₐ[R.obj] R.obj := Polynomial.aeval b
+  · let ev : Polynomial R.1 →ₐ[R.1] R.1 := Polynomial.aeval b
     have hI : ∀ z ∈ I, ev z = 0 := fun z hz =>
-      RingHom.mem_ker.mp
-          ((Ideal.span_le (I := RingHom.ker (ev : Polynomial R.obj →+* R.obj))).2 hb hz)
-    let f : S →ₐ[R.obj] R.obj := Ideal.Quotient.liftₐ I ev hI
-    let fA : S →ₐ[A] R.obj := AlgHom.restrictScalars A f
+      RingHom.mem_ker.mp ((Ideal.span_le (I := RingHom.ker (ev : Polynomial R.1 →+* R.1))).2 hb hz)
+    let f : S →ₐ[R.1] R.1 := Ideal.Quotient.liftₐ I ev hI
+    let fA : S →ₐ[A] R.1 := AlgHom.restrictScalars A f
     let fSub : T ⟶ R := ⟨CommAlgCat.ofHom fA⟩
     have hfg : fSub = g := hR.hom_ext _ _
     have heval : f q = b := by
-      have hcomp : f.comp (Ideal.Quotient.mkₐ R.obj I) = ev :=
+      have hcomp : f.comp (Ideal.Quotient.mkₐ R.1 I) = ev :=
         Ideal.Quotient.liftₐ_comp I ev hI
-      have h := congrArg (fun k : Polynomial R.obj →ₐ[R.obj] R.obj => k Polynomial.X) hcomp
-      change f (Ideal.Quotient.mkₐ R.obj I Polynomial.X) = b
+      have h := congrArg (fun k : Polynomial R.1 →ₐ[R.1] R.1 => k Polynomial.X) hcomp
+      change f (Ideal.Quotient.mkₐ R.1 I Polynomial.X) = b
       exact h.trans (Polynomial.aeval_X b)
     have hfa : f q = a := by
       have h := congrArg (fun k : T ⟶ R => k q) hfg
-      change fSub.hom.hom q = a at h
+      change fSub.1.hom q = a at h
       simpa [fSub, fA, a] using h
     rw [heval] at hfa
     exact hfa
@@ -189,10 +188,10 @@ public theorem terminal_squareCube_existsUnique
     (A : Type u) [CommRing A]
     (P : ObjectProperty (CommAlgCat.{u} A))
     (R : P.FullSubcategory) (hR : IsTerminal R)
-    (x y : R.obj)
+    (x y : R.1)
     (hT : P (CommAlgCat.of A
-      (SquareCubeAlgebra R.obj x y))) :
-    ∃! a : R.obj, x = a ^ 2 ∧ y = a ^ 3 := by
+      (SquareCubeAlgebra R.1 x y))) :
+    ∃! a : R.1, x = a ^ 2 ∧ y = a ^ 3 := by
   simpa [sub_eq_zero, eq_comm] using terminal_quotient_existsUnique A P R hR
     {Polynomial.X ^ 2 - Polynomial.C x, Polynomial.X ^ 3 - Polynomial.C y} hT
 
@@ -202,38 +201,38 @@ public theorem terminal_primePower_existsUnique
     (A : Type u) [CommRing A]
     (P : ObjectProperty (CommAlgCat.{u} A))
     (R : P.FullSubcategory) (hR : IsTerminal R)
-    (p : ℕ) (x y : R.obj)
+    (p : ℕ) (x y : R.1)
     (hT : P (CommAlgCat.of A
-      (Polynomial R.obj ⧸ Ideal.span
+      (Polynomial R.1 ⧸ Ideal.span
         {Polynomial.X ^ p - Polynomial.C x,
-          Polynomial.C (p : R.obj) * Polynomial.X - Polynomial.C y}))) :
-    ∃! a : R.obj, x = a ^ p ∧ y = (p : R.obj) * a := by
+          Polynomial.C (p : R.1) * Polynomial.X - Polynomial.C y}))) :
+    ∃! a : R.1, x = a ^ p ∧ y = (p : R.1) * a := by
   simpa [sub_eq_zero, eq_comm] using terminal_quotient_existsUnique A P R hR
     {Polynomial.X ^ p - Polynomial.C x,
-      Polynomial.C (p : R.obj) * Polynomial.X - Polynomial.C y} hT
+      Polynomial.C (p : R.1) * Polynomial.X - Polynomial.C y} hT
 
 /-- A terminal universal-homeomorphism `A`-algebra is absolutely weakly normal. -/
 public theorem isAbsolutelyWeaklyNormalRing_of_isTerminal
     (A : Type u) [CommRing A]
     (R : AbsoluteWeakNormalizationCategory A)
     (hR : IsTerminal R) :
-    IsAbsolutelyWeaklyNormalRing R.obj := by
+    IsAbsolutelyWeaklyNormalRing R.1 := by
   refine ⟨fun x y hxy => ?_, fun p hp x y hxy => ?_⟩
   · simpa using terminal_squareCube_existsUnique A
       (IsAbsoluteWeakNormalizationCandidate A) R hR x y
-      (Algebra.isAbsoluteWeakNormalizationCandidate_squareCubeAlgebra A R.obj x y hxy R.property)
-  · let B := Polynomial R.obj ⧸ Ideal.span
+      (Algebra.isAbsoluteWeakNormalizationCandidate_squareCubeAlgebra A R.1 x y hxy R.property)
+  · let B := Polynomial R.1 ⧸ Ideal.span
       {Polynomial.X ^ p - Polynomial.C x,
-        Polynomial.C (p : R.obj) * Polynomial.X - Polynomial.C y}
+        Polynomial.C (p : R.1) * Polynomial.X - Polynomial.C y}
     have hB : IsAbsoluteWeakNormalizationCandidate A (CommAlgCat.of A B) := by
-      change UniversalHomeomorphism
+      show UniversalHomeomorphism
         (Scheme.Spec.map (CommRingCat.ofHom (algebraMap A B)).op)
       have hRB : UniversalHomeomorphism
-          (Scheme.Spec.map (CommRingCat.ofHom (algebraMap R.obj B)).op) := by
+          (Scheme.Spec.map (CommRingCat.ofHom (algebraMap R.1 B)).op) := by
         simpa [B] using
           universalHomeomorphism_spec_quotient_of_pPower_mul
-            (A := R.obj) x y p hp hxy
-      exact universalHomeomorphism_composite A R.obj B R.property hRB
+            (A := R.1) x y p hp hxy
+      exact universalHomeomorphism_composite A R.1 B R.property hRB
     simpa using terminal_primePower_existsUnique A
       (IsAbsoluteWeakNormalizationCandidate A) R hR p x y hB
 
@@ -252,21 +251,21 @@ public theorem isIso_lift_to_absoluteWeakNormalization_iff_isAbsolutelyWeaklyNor
   let T := absoluteWeakNormalizationCategoryObject_isTerminal A
   let X : AbsoluteWeakNormalizationCategory A := ⟨CommAlgCat.of A B, huniv⟩
   let f := T.from X
-  change IsIso f ↔ IsAbsolutelyWeaklyNormalRing B
+  show IsIso f ↔ IsAbsolutelyWeaklyNormalRing B
   constructor
   · intro hf
     let : IsIso f := hf
     exact isAbsolutelyWeaklyNormalRing_of_isTerminal A X (IsTerminal.ofIso T (asIso f).symm)
   · intro hB
     let R := absoluteWeakNormalizationCategoryObject A
-    have hR : IsAbsolutelyWeaklyNormalRing R.obj := isAbsolutelyWeaklyNormalRing_of_isTerminal A R T
-    let fRing : B →+* R.obj := f.hom.hom.toRingHom
-    let fSpec : Spec (CommRingCat.of R.obj) ⟶ Spec (CommRingCat.of B) :=
+    have hR : IsAbsolutelyWeaklyNormalRing R.1 := isAbsolutelyWeaklyNormalRing_of_isTerminal A R T
+    let fRing : B →+* R.1 := f.hom.hom.toRingHom
+    let fSpec : Spec (CommRingCat.of R.1) ⟶ Spec (CommRingCat.of B) :=
       Scheme.Spec.map (CommRingCat.ofHom fRing).op
     let abSpec : Spec (CommRingCat.of B) ⟶ Spec (CommRingCat.of A) :=
       Scheme.Spec.map (CommRingCat.ofHom (algebraMap A B)).op
-    let arSpec : Spec (CommRingCat.of R.obj) ⟶ Spec (CommRingCat.of A) :=
-      Scheme.Spec.map (CommRingCat.ofHom (algebraMap A R.obj)).op
+    let arSpec : Spec (CommRingCat.of R.1) ⟶ Spec (CommRingCat.of A) :=
+      Scheme.Spec.map (CommRingCat.ofHom (algebraMap A R.1)).op
     have hAR : UniversalHomeomorphism arSpec := R.property
     have hcomp : fSpec ≫ abSpec = arSpec := by
       dsimp [fSpec, abSpec, arSpec]
@@ -304,10 +303,10 @@ public theorem isIso_lift_to_absoluteWeakNormalization_iff_isAbsolutelyWeaklyNor
       intro x y hxy
       apply hInjObj
       simpa [fRingObj, CommRingCat.coe_of] using hxy
-    let C : Subring R.obj := fRing.range
+    let C : Subring R.1 := fRing.range
     let e : B ≃+* C := RingEquiv.ofBijective fRing.rangeRestrict
       ⟨fun x y hxy => hinj (congrArg Subtype.val hxy), RingHom.rangeRestrict_surjective fRing⟩
-    let cSpec : Spec (CommRingCat.of R.obj) ⟶ Spec (CommRingCat.of C) :=
+    let cSpec : Spec (CommRingCat.of R.1) ⟶ Spec (CommRingCat.of C) :=
       Scheme.Spec.map (CommRingCat.ofHom C.subtype).op
     let eSpec : Spec (CommRingCat.of C) ⟶ Spec (CommRingCat.of B) :=
       Scheme.Spec.map (CommRingCat.ofHom e.toRingHom).op
@@ -359,15 +358,15 @@ public theorem isIso_lift_to_absoluteWeakNormalization_iff_isAbsolutelyWeaklyNor
           ring
         obtain ⟨a, ha, huniqB⟩ := hB.2 p hp x y hxy
         have hfa_pow : fRing a ^ p = b ^ p := by simpa [← hx, ← ha.1] using (map_pow fRing a p).symm
-        have hfa_mul : (p : R.obj) * fRing a = (p : R.obj) * b := by
+        have hfa_mul : (p : R.1) * fRing a = (p : R.1) * b := by
           simpa [← hy, ← ha.2] using (map_mul fRing (p : B) a).symm
         obtain ⟨_, _, huniqR⟩ := hR.existsUnique_of_prime_pow_mul_eq_pow hp (x := b ^ p)
-          (y := (p : R.obj) * b) (by ring)
+          (y := (p : R.1) * b) (by ring)
         have hb_eq : b = fRing a :=
           (huniqR b ⟨rfl, rfl⟩).trans (huniqR (fRing a) ⟨hfa_pow.symm, hfa_mul.symm⟩).symm
         exact hb (hb_eq ▸ RingHom.mem_range_self fRing a)
-    let eAlg : B ≃ₐ[A] R.obj := AlgEquiv.ofBijective f.hom.hom ⟨hinj, hsurj⟩
-    let eBase : CommAlgCat.of A B ≅ CommAlgCat.of A R.obj := CommAlgCat.isoMk (R := A) eAlg
+    let eAlg : B ≃ₐ[A] R.1 := AlgEquiv.ofBijective f.hom.hom ⟨hinj, hsurj⟩
+    let eBase : CommAlgCat.of A B ≅ CommAlgCat.of A R.1 := CommAlgCat.isoMk (R := A) eAlg
     let eFull : X ≅ R := (IsAbsoluteWeakNormalizationCandidate A).isoMk eBase
     have hfEq : f = eFull.hom := T.hom_ext _ _
     rw [hfEq]

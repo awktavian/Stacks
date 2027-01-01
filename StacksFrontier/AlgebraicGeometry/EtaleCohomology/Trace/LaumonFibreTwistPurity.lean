@@ -98,13 +98,13 @@ public theorem laumonFibreTwistPurityInput : LaumonFibreTwistPurityInput.{u} := 
     _ _ p' n' _ _ hcard' y z hz
   subst hx'
   have := locallyOfFiniteType_specMap_mapRingHom k k'
-  let g : Spec (.of (Polynomial k')) ⟶ U.obj := Spec.map (CommRingCat.ofHom
+  let g : Spec (.of (Polynomial k')) ⟶ U.1 := Spec.map (CommRingCat.ofHom
     (Polynomial.mapRingHom (algebraMap k k'))) ≫ inv e
   let f' : Spec (.of (Polynomial k')) ⟶ Spec (.of k') :=
     Spec.map (CommRingCat.ofHom (algebraMap k' (Polynomial k')))
-  have hy : g.base y.val ∈ closedPoints U.obj := by
-    have : JacobsonSpace U.obj := LocallyOfFiniteType.jacobsonSpace f
-    exact g.closedPoints_subset_preimage_closedPoints y.property
+  have hy : g.base y.1 ∈ closedPoints U.1 := by
+    have : JacobsonSpace U.1 := LocallyOfFiniteType.jacobsonSpace f
+    exact g.closePoints_subset_preimage_closedPoints y.2
   rw [characterTwist_val] at hz
   obtain ⟨w, hw, hzw⟩ := exists_isRoot_of_isRoot_charpoly_smul ι' _ _ (by
     rw [Stacks.ArtinSchreier.artinSchreierCharacter_apply]
@@ -115,12 +115,12 @@ public theorem laumonFibreTwistPurityInput : LaumonFibreTwistPurityInput.{u} := 
     GL (Fin m) E) : Matrix (Fin m) (Fin m) E).charpoly.map ι').IsRoot w) at hw
   rw [hh, map_mul, map_mul, map_inv, charpoly_conj_val, map_pow, Units.val_pow_eq_pow_val,
     ← Matrix.charpoly_toLin', Matrix.toLin'_pow] at hw
-  have := finite_residueField f' y.val y.property
-  have := finite_residueField f (g.base y.val) hy
+  have := finite_residueField f' y.1 y.2
+  have := finite_residueField f (g.base y.1) hy
   obtain ⟨v, hv, rfl⟩ := exists_isRoot_charpoly_map_pow_eq ι' _
     (residueFieldMapDegree_ne_zero g y) hw
   rw [Matrix.charpoly_toLin'] at hv
-  have hvn := hpure ⟨g.base y.val, hy⟩ v hv
+  have hvn := hpure ⟨g.base y.1, hy⟩ v hv
   have key : ∀ Q D r : ℕ, (((Q : ℕ) : ℝ) ^ (((D : ℤ) * β : ℝ) / 2)) ^ r =
       (((Q ^ (D * r) : ℕ)) : ℝ) ^ ((β : ℝ) / 2) := by
     intro Q D r
@@ -129,21 +129,21 @@ public theorem laumonFibreTwistPurityInput : LaumonFibreTwistPurityInput.{u} := 
     congr 1
     push_cast
     ring
-  have hnat : (p ^ n) ^ (residueDegree f (g.base y.val) * residueFieldMapDegree g y) =
-      (p' ^ n') ^ (residueDegree f' y.val * 1) := by
-    have h₁ := natCard_residueField_eq (p := p) (n := n) (f := f) (y := ⟨g.base y.val, hy⟩) hcard
+  have hnat : (p ^ n) ^ (residueDegree f (g.base y.1) * residueFieldMapDegree g y) =
+      (p' ^ n') ^ (residueDegree f' y.1 * 1) := by
+    have h₁ := natCard_residueField_eq (p := p) (n := n) (f := f) (y := ⟨g.base y.1, hy⟩) hcard
     have h₂ := natCard_residueField_eq (p := p') (n := n') (f := f') (y := y) hcard'
-    let := (g.residueFieldMap y.val).hom.toAlgebra
-    have : Module.Finite (U.obj.residueField (g.base y.val))
-        ((Spec (.of (Polynomial k'))).residueField y.val) := Module.Finite.of_finite
-    have h₃ := Module.natCard_eq_pow_finrank (K := U.obj.residueField (g.base y.val))
-      (V := (Spec (.of (Polynomial k'))).residueField y.val)
+    let := (g.residueFieldMap y.1).hom.toAlgebra
+    have : Module.Finite (U.1.residueField (g.base y.1))
+        ((Spec (.of (Polynomial k'))).residueField y.1) := Module.Finite.of_finite
+    have h₃ := Module.natCard_eq_pow_finrank (K := U.1.residueField (g.base y.1))
+      (V := (Spec (.of (Polynomial k'))).residueField y.1)
     rw [mul_one, ← pow_mul, ← pow_mul, ← h₂]
-    rw [show n * (residueDegree f (g.base y.val) * residueFieldMapDegree g y) =
-      n * residueDegree f (g.base y.val) * residueFieldMapDegree g y by ring, pow_mul, ← h₁, h₃]
+    rw [show n * (residueDegree f (g.base y.1) * residueFieldMapDegree g y) =
+      n * residueDegree f (g.base y.1) * residueFieldMapDegree g y by ring, pow_mul, ← h₁, h₃]
     rfl
-  have hR : ((p' ^ n' : ℕ) : ℝ) ^ (((residueDegree f' y.val : ℤ) * β : ℝ) / 2) =
-      (((p' ^ n') ^ (residueDegree f' y.val * 1) : ℕ) : ℝ) ^ ((β : ℝ) / 2) := by
+  have hR : ((p' ^ n' : ℕ) : ℝ) ^ (((residueDegree f' y.1 : ℤ) * β : ℝ) / 2) =
+      (((p' ^ n') ^ (residueDegree f' y.1 * 1) : ℕ) : ℝ) ^ ((β : ℝ) / 2) := by
     rw [← key, pow_one]
   rw [hzw, norm_pow, hvn, key, hR, hnat]
 

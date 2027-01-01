@@ -232,7 +232,7 @@ noncomputable def toArrowRingPolynomial : Polynomial ℚ →+* arrowRing :=
 
 theorem isUnit_toArrowRingPolynomial (y : nonZeroDivisors (Polynomial ℚ)) :
     IsUnit (toArrowRingPolynomial y) :=
-  IsLocalization.map_units arrowRing (⟨_, ⟨y, y.property, rfl⟩⟩ : arrowSubmonoid)
+  IsLocalization.map_units arrowRing (⟨_, ⟨y, y.2, rfl⟩⟩ : arrowSubmonoid)
 
 /-- The target of the groupoid scheme on the arrow ring: it sends `x` to `Y`. -/
 noncomputable def targetHom : RatFunc ℚ →ₐ[ℚ] arrowRing where
@@ -300,7 +300,7 @@ theorem algebraMap_mem_range (p : Polynomial (RatFunc ℚ)) :
 
 theorem inv_mem_range (m : arrowSubmonoid) :
     IsLocalization.mk' arrowRing 1 m ∈ toArrowRing.range := by
-  obtain ⟨P, hP, hPm⟩ := m.property
+  obtain ⟨P, hP, hPm⟩ := m.2
   have hbne := algebraMap_ratFunc_ne_zero hP
   have htb : targetHom (algebraMap (Polynomial ℚ) (RatFunc ℚ) P)
       = algebraMap (Polynomial (RatFunc ℚ)) arrowRing (m : Polynomial (RatFunc ℚ)) := by
@@ -366,7 +366,7 @@ theorem ofPolynomial_map (P : Polynomial ℚ) :
 `1 ⊗ P(x)` is inverted by `1 ⊗ P(x)⁻¹`. -/
 theorem isUnit_ofPolynomial (m : arrowSubmonoid) :
     IsUnit (ofPolynomial (m : Polynomial (RatFunc ℚ))) := by
-  obtain ⟨P, hP, hPm⟩ := m.property
+  obtain ⟨P, hP, hPm⟩ := m.2
   have hbne := algebraMap_ratFunc_ne_zero hP
   have hm : ofPolynomial (m : Polynomial (RatFunc ℚ))
       = 1 ⊗ₜ[ℚ] algebraMap (Polynomial ℚ) (RatFunc ℚ) P := by
@@ -409,7 +409,8 @@ theorem fromArrowRing_targetHom (b : RatFunc ℚ) : fromArrowRing (targetHom b) 
 
 theorem fromArrowRing_toArrowRing (z : TensorProduct ℚ (RatFunc ℚ) (RatFunc ℚ)) :
     fromArrowRing (toArrowRing z) = z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | tmul a b =>
       have h : toArrowRing (a ⊗ₜ[ℚ] b) = sourceHom a * targetHom b := by
         simp [toArrowRing, Algebra.TensorProduct.lift_tmul]
@@ -562,7 +563,7 @@ theorem not_finiteType_sourceHom :
     ¬ (sourceHom : RatFunc ℚ →ₐ[ℚ] arrowRing).toRingHom.FiniteType := by
   classical
   intro h
-  let : Algebra (RatFunc ℚ) arrowRing :=
+  letI : Algebra (RatFunc ℚ) arrowRing :=
     (sourceHom : RatFunc ℚ →ₐ[ℚ] arrowRing).toRingHom.toAlgebra
   have hft : Algebra.FiniteType (RatFunc ℚ) arrowRing := h
   obtain ⟨s, hs⟩ := hft.out
@@ -596,7 +597,7 @@ theorem not_finiteType_sourceHom :
     | add x y _ _ ihx ihy => exact add_mem ihx ihy
     | mul x y _ _ ihx ihy => exact mul_mem ihx ihy
   -- The common denominator comes from a nonzero polynomial with rational coefficients.
-  obtain ⟨P, hP, hPM⟩ := M.property
+  obtain ⟨P, hP, hPM⟩ := M.2
   have hPne : P ≠ 0 := mem_nonZeroDivisors_iff_ne_zero.mp hP
   obtain ⟨a, ha⟩ : ∃ a : ℚ, P.eval a ≠ 0 := by
     by_contra hcon
@@ -610,7 +611,7 @@ theorem not_finiteType_sourceHom :
   obtain ⟨n, q, hq⟩ := hall (IsLocalization.mk' arrowRing 1 d)
   have hspec : IsLocalization.mk' arrowRing 1 d
       * algebraMap (Polynomial (RatFunc ℚ)) arrowRing (d : Polynomial (RatFunc ℚ)) = 1 := by
-    simp
+    simpa using IsLocalization.mk'_spec arrowRing 1 d
   -- Hence `q * (Y - a) = mⁿ` in `𝐐(x)[Y]`.
   have key : algebraMap (Polynomial (RatFunc ℚ)) arrowRing
         (q * (d : Polynomial (RatFunc ℚ)))
@@ -789,7 +790,7 @@ inclusion of `𝐐(x)` into `𝐐(x) ⊗_𝐐 𝐐(x)` as the right factor, whic
 @[stacks 04MR "s is not locally of finite type"]
 theorem not_locallyOfFiniteType_source : ¬ LocallyOfFiniteType groupoid.source.left := by
   intro hsrc
-  have : LocallyOfFiniteType (Limits.pullback.snd
+  haveI : LocallyOfFiniteType (Limits.pullback.snd
       (Spec.map (CommRingCat.ofHom (algebraMap ℚ (RatFunc ℚ))))
       (Spec.map (CommRingCat.ofHom (algebraMap ℚ (RatFunc ℚ))))) := hsrc
   have h : LocallyOfFiniteType ((pullbackSpecIso ℚ (RatFunc ℚ) (RatFunc ℚ)).inv ≫
@@ -802,7 +803,7 @@ inclusion of `𝐐(x)` into `𝐐(x) ⊗_𝐐 𝐐(x)` as the left factor, which
 @[stacks 04MR "t is not locally of finite type"]
 theorem not_locallyOfFiniteType_target : ¬ LocallyOfFiniteType groupoid.target.left := by
   intro htgt
-  have : LocallyOfFiniteType (Limits.pullback.fst
+  haveI : LocallyOfFiniteType (Limits.pullback.fst
       (Spec.map (CommRingCat.ofHom (algebraMap ℚ (RatFunc ℚ))))
       (Spec.map (CommRingCat.ofHom (algebraMap ℚ (RatFunc ℚ))))) := htgt
   have h : LocallyOfFiniteType ((pullbackSpecIso ℚ (RatFunc ℚ) (RatFunc ℚ)).inv ≫

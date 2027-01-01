@@ -132,7 +132,7 @@ private theorem seq_quotient_of_surjective
     (RingHom.quotientKerEquivOfSurjective hq).symm.trans (Ideal.quotEquivOfEq hkerq)
   have he : ∀ k, e (q (g' k)) = Ideal.Quotient.mk (Ideal.span (Set.range f)) (g' k) := by
     intro k
-    change (Ideal.quotEquivOfEq hkerq)
+    show (Ideal.quotEquivOfEq hkerq)
       ((RingHom.quotientKerEquivOfSurjective hq).symm (q (g' k))) = _
     rw [RingHom.quotientKerEquivOfSurjective_symm_apply, Ideal.quotEquivOfEq_mk]
   have h := hQflat (e : B →+* A ⧸ Ideal.span (Set.range f))
@@ -150,7 +150,7 @@ private theorem flat_res {X : Scheme.{u}} {U V : X.Opens} (hU : IsAffineOpen U)
     (hV : IsAffineOpen V) (hVU : V ≤ U) :
     (X.presheaf.map (homOfLE hVU).op).hom.Flat := by
   convert (𝟙 X : X ⟶ X).flat_appLE hU hV (by simpa using hVU) using 1
-  change (X.presheaf.map (homOfLE hVU).op).hom =
+  show (X.presheaf.map (homOfLE hVU).op).hom =
     (CategoryStruct.id Γ(X, U) ≫ X.presheaf.map (homOfLE hVU).op).hom
   rw [Category.id_comp]
 
@@ -183,27 +183,26 @@ private theorem kerGeneratedBy_comp
   obtain ⟨U₀, hzU₀, n, f₀, hkerf₀, hf₀⟩ := hj (j (i z)) (subset_closure ⟨i z, rfl⟩)
   obtain ⟨V₀, hzV₀, m, g₀, hkerg₀, hg₀⟩ := hi (i z) (subset_closure ⟨z, rfl⟩)
   obtain ⟨U, hzU, hUV, hUU₀⟩ :=
-    exists_affineOpen_preimage_le_and_le j V₀.val U₀.val hzV₀ hzU₀
-  have hV : IsAffineOpen (j ⁻¹ᵁ U.val) := U.property.preimage j
+    exists_affineOpen_preimage_le_and_le j V₀.1 U₀.1 hzV₀ hzU₀
+  have hV : IsAffineOpen (j ⁻¹ᵁ U.1) := U.2.preimage j
   -- the two generating families, restricted to `U` and to `j ⁻¹ᵁ U`
-  have hkerf : RingHom.ker (j.app U.val).hom =
+  have hkerf : RingHom.ker (j.app U.1).hom =
       Ideal.span (Set.range fun k => (X.presheaf.map (homOfLE hUU₀).op).hom (f₀ k)) := by
-    rw [ker_app_eq_map_ker_app j U₀.property U.property hUU₀, hkerf₀, Ideal.map_span,
-        ← Set.range_comp]
+    rw [ker_app_eq_map_ker_app j U₀.2 U.2 hUU₀, hkerf₀, Ideal.map_span, ← Set.range_comp]
     rfl
-  have hkerg : RingHom.ker (i.app (j ⁻¹ᵁ U.val)).hom =
+  have hkerg : RingHom.ker (i.app (j ⁻¹ᵁ U.1)).hom =
       Ideal.span (Set.range fun k => (Y.presheaf.map (homOfLE hUV).op).hom (g₀ k)) := by
-    rw [ker_app_eq_map_ker_app i V₀.property hV hUV, hkerg₀, Ideal.map_span, ← Set.range_comp]
+    rw [ker_app_eq_map_ker_app i V₀.2 hV hUV, hkerg₀, Ideal.map_span, ← Set.range_comp]
     rfl
   have hf : P fun k => (X.presheaf.map (homOfLE hUU₀).op).hom (f₀ k) :=
-    hflat _ (flat_res U₀.property U.property hUU₀) f₀ hf₀
+    hflat _ (flat_res U₀.2 U.2 hUU₀) f₀ hf₀
   have hg : Q fun k => (Y.presheaf.map (homOfLE hUV).op).hom (g₀ k) :=
-    hQflat _ (flat_res V₀.property hV hUV) g₀ hg₀
+    hQflat _ (flat_res V₀.2 hV hUV) g₀ hg₀
   -- lift the inner family along the surjection `j.app U`
-  have hq : Function.Surjective (j.app U.val).hom := j.app_surjective U.val U.property
+  have hq : Function.Surjective (j.app U.1).hom := j.app_surjective U.1 U.2
   choose g' hg' using fun k => hq ((Y.presheaf.map (homOfLE hUV).op).hom (g₀ k))
-  have hcomp : ((i ≫ j).app U.val).hom = (i.app (j ⁻¹ᵁ U.val)).hom.comp (j.app U.val).hom :=
-    (congrArg CommRingCat.Hom.hom (Scheme.Hom.comp_app i j U.val)).trans (CommRingCat.hom_comp _ _)
+  have hcomp : ((i ≫ j).app U.1).hom = (i.app (j ⁻¹ᵁ U.1)).hom.comp (j.app U.1).hom :=
+    (congrArg CommRingCat.Hom.hom (Scheme.Hom.comp_app i j U.1)).trans (CommRingCat.hom_comp _ _)
   refine ⟨U, hxj ▸ hzU, n + m,
     Fin.append (fun k => (X.presheaf.map (homOfLE hUU₀).op).hom (f₀ k)) g', ?_, ?_⟩
   · rw [hcomp]

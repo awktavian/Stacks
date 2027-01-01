@@ -320,7 +320,7 @@ public theorem mono_cokernelMap_higherBaseChangeMapAb_app_of_injective
       ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).app G)
       ((higherBaseChangeSource f' g (q + 1)).map i)
       ((higherBaseChangeTarget h e (q + 1)).map i)
-      ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).naturality i)) := by
+      ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).naturality i).symm) := by
   have := hi
   have := hk
   have hI := zsmul_toSheaf_etaleZModRingSheaf_eq_zero T n I
@@ -385,7 +385,7 @@ public theorem mono_cokernelMap_higherBaseChangeMapAb_app_of_annihilated
       ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).app G)
       ((higherBaseChangeSource f' g (q + 1)).map i)
       ((higherBaseChangeTarget h e (q + 1)).map i)
-      ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).naturality i)) :=
+      ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).naturality i).symm) :=
   mono_cokernelMap_higherBaseChangeMapAb_app_of_injective f n q s p f' g h e hbc sq₁ sq i hi
     hF hG (Injective.under (torsionEtaleModule G hG)) (torsionEtaleInjectiveEmbedding G hG)
     (mono_torsionEtaleInjectiveEmbedding G hG)

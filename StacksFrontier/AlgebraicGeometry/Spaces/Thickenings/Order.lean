@@ -80,38 +80,38 @@ change of `f`, and the kernel of `f₀` on global sections has vanishing `(n+1)`
 the kernel ideal sheaf of `f` has vanishing `(n+1)`st power. -/
 theorem Scheme.ker_pow_eq_bot_of_forall_affineOpens {X Y : Scheme.{u}} (f : X ⟶ Y)
     [QuasiCompact f] {n : ℕ}
-    (h : ∀ V : Y.affineOpens, ∃ (X₀ : Scheme.{u}) (f₀ : X₀ ⟶ V.val.toScheme) (g : X₀ ⟶ X),
-      IsPullback f₀ g V.val.ι f ∧ RingHom.ker (f₀.appTop).hom ^ (n + 1) = ⊥) :
+    (h : ∀ V : Y.affineOpens, ∃ (X₀ : Scheme.{u}) (f₀ : X₀ ⟶ V.1.toScheme) (g : X₀ ⟶ X),
+      IsPullback f₀ g V.1.ι f ∧ RingHom.ker (f₀.appTop).hom ^ (n + 1) = ⊥) :
     f.ker ^ (n + 1) = ⊥ := by
-  have himg : ∀ V : Y.affineOpens, IsAffineOpen (V.val.ι ''ᵁ (⊤ : V.val.toScheme.Opens)) := by
+  have himg : ∀ V : Y.affineOpens, IsAffineOpen (V.1.ι ''ᵁ (⊤ : V.1.toScheme.Opens)) := by
     intro V
-    have : IsAffine V.val.toScheme := V.property
-    exact (isAffineOpen_top V.val.toScheme).image_of_isOpenImmersion _
+    have : IsAffine V.1.toScheme := V.2
+    exact (isAffineOpen_top V.1.toScheme).image_of_isOpenImmersion _
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
-    (fun V : Y.affineOpens ↦ ⟨V.val.ι ''ᵁ (⊤ : V.val.toScheme.Opens), himg V⟩) ?_ ?_
+    (fun V : Y.affineOpens ↦ ⟨V.1.ι ''ᵁ (⊤ : V.1.toScheme.Opens), himg V⟩) ?_ ?_
   · refine le_antisymm le_top fun x _ ↦ ?_
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨W, hW⟩, ?_⟩
-    change x ∈ ((⟨W, hW⟩ : Y.affineOpens).val.ι ''ᵁ
-      (⊤ : (⟨W, hW⟩ : Y.affineOpens).val.toScheme.Opens) : Y.Opens)
+    show x ∈ ((⟨W, hW⟩ : Y.affineOpens).1.ι ''ᵁ
+      (⊤ : (⟨W, hW⟩ : Y.affineOpens).1.toScheme.Opens) : Y.Opens)
     rwa [Scheme.Opens.ι_image_top]
   · intro V
-    change f.ker.ideal _ ^ (n + 1) = ⊥
+    show f.ker.ideal _ ^ (n + 1) = ⊥
     obtain ⟨X₀, f₀, g, hsq, hker⟩ := h V
-    have hV : IsAffine V.val.toScheme := V.property
+    have hV : IsAffine V.1.toScheme := V.2
     have hqc : QuasiCompact f₀ := MorphismProperty.of_isPullback hsq.flip inferInstance
-    have hlocal := Scheme.ker_ideal_of_isPullback_of_isOpenImmersion f f₀ g V.val.ι hsq
-      ⟨⊤, isAffineOpen_top V.val.toScheme⟩
-    have hzero : f₀.ker.ideal ⟨⊤, isAffineOpen_top V.val.toScheme⟩ ^ (n + 1) = ⊥ := by
+    have hlocal := Scheme.ker_ideal_of_isPullback_of_isOpenImmersion f f₀ g V.1.ι hsq
+      ⟨⊤, isAffineOpen_top V.1.toScheme⟩
+    have hzero : f₀.ker.ideal ⟨⊤, isAffineOpen_top V.1.toScheme⟩ ^ (n + 1) = ⊥ := by
       rwa [Scheme.Hom.ker_apply]
     rw [hlocal] at hzero
-    have hzero' : ((f.ker.ideal ⟨V.val.ι ''ᵁ (⊤ : V.val.toScheme.Opens), himg V⟩).comap
-        (V.val.ι.appIso (⊤ : V.val.toScheme.Opens)).inv.hom) ^ (n + 1) = ⊥ := hzero
+    have hzero' : ((f.ker.ideal ⟨V.1.ι ''ᵁ (⊤ : V.1.toScheme.Opens), himg V⟩).comap
+        (V.1.ι.appIso (⊤ : V.1.toScheme.Opens)).inv.hom) ^ (n + 1) = ⊥ := hzero
     have hsurj := (ConcreteCategory.bijective_of_isIso
-      (V.val.ι.appIso (⊤ : V.val.toScheme.Opens)).inv).2
+      (V.1.ι.appIso (⊤ : V.1.toScheme.Opens)).inv).2
     have hmap := congrArg
-      (Ideal.map (V.val.ι.appIso (⊤ : V.val.toScheme.Opens)).inv.hom) hzero'
+      (Ideal.map (V.1.ι.appIso (⊤ : V.1.toScheme.Opens)).inv.hom) hzero'
     rwa [Ideal.map_pow, Ideal.map_comap_of_surjective _ hsurj, Ideal.map_bot] at hmap
 
 namespace Space
@@ -124,45 +124,45 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 *`n`th-order thickening* when the `(n+1)`st power of its defining ideal vanishes on every
 object of the small étale site of `X`. -/
 @[stacks 05ZK "part (4): nth-order thickening"]
-abbrev IsNthOrderThickening (n : ℕ) (X : AlgebraicSpaces B S hS) (G : Subfunctor X.obj) : Prop :=
+abbrev IsNthOrderThickening (n : ℕ) (X : AlgebraicSpaces B S hS) (G : Subfunctor X.1) : Prop :=
   ∃ hG : IsThickening B S hS X G,
-    ∀ U : SmallEtale B S hS X.obj, definingIdealAt B S hS X ⟨G, hG.1⟩ (op U) ^ (n + 1) = ⊥
+    ∀ U : SmallEtale B S hS X.1, definingIdealAt B S hS X ⟨G, hG.1⟩ (op U) ^ (n + 1) = ⊥
 
 /-- **Stacks 05ZK, part (2).** A closed subspace `G` of an algebraic space `X` over `S` is a
 *first-order thickening* when its defining ideal has square zero on every object of the small
 étale site of `X`. -/
 @[stacks 05ZK "part (2): first-order thickening"]
-abbrev IsFirstOrderThickening (X : AlgebraicSpaces B S hS) (G : Subfunctor X.obj) : Prop :=
+abbrev IsFirstOrderThickening (X : AlgebraicSpaces B S hS) (G : Subfunctor X.1) : Prop :=
   IsNthOrderThickening B S hS 1 X G
 
 /-- **Stacks 05ZK, part (3).** A closed subspace `G` of an algebraic space `X` over `S` is a
 *finite-order thickening* when its defining ideal is nilpotent, with one exponent valid on
 every object of the small étale site of `X`. -/
 @[stacks 05ZK "part (3): finite-order thickening"]
-abbrev IsFiniteOrderThickening (X : AlgebraicSpaces B S hS) (G : Subfunctor X.obj) : Prop :=
+abbrev IsFiniteOrderThickening (X : AlgebraicSpaces B S hS) (G : Subfunctor X.1) : Prop :=
   ∃ n : ℕ, IsNthOrderThickening B S hS n X G
 
 /-- A first-order thickening is of finite order. -/
 theorem IsFirstOrderThickening.isFiniteOrderThickening {X : AlgebraicSpaces B S hS}
-    {G : Subfunctor X.obj} (h : IsFirstOrderThickening B S hS X G) :
+    {G : Subfunctor X.1} (h : IsFirstOrderThickening B S hS X G) :
     IsFiniteOrderThickening B S hS X G :=
   ⟨1, h⟩
 
 /-- An `n`th-order thickening is a thickening. -/
 theorem IsNthOrderThickening.isThickening {n : ℕ} {X : AlgebraicSpaces B S hS}
-    {G : Subfunctor X.obj} (h : IsNthOrderThickening B S hS n X G) :
+    {G : Subfunctor X.1} (h : IsNthOrderThickening B S hS n X G) :
     IsThickening B S hS X G :=
   h.1
 
 /-- A first-order thickening is a thickening of order one. -/
 theorem IsFirstOrderThickening.isNthOrderThickening {X : AlgebraicSpaces B S hS}
-    {G : Subfunctor X.obj} (h : IsFirstOrderThickening B S hS X G) :
+    {G : Subfunctor X.1} (h : IsFirstOrderThickening B S hS X G) :
     IsNthOrderThickening B S hS 1 X G :=
   h
 
 /-- A thickening of some finite order is a finite-order thickening. -/
 theorem IsNthOrderThickening.isFiniteOrderThickening {n : ℕ} {X : AlgebraicSpaces B S hS}
-    {G : Subfunctor X.obj} (h : IsNthOrderThickening B S hS n X G) :
+    {G : Subfunctor X.1} (h : IsNthOrderThickening B S hS n X G) :
     IsFiniteOrderThickening B S hS X G :=
   ⟨n, h⟩
 
@@ -203,8 +203,8 @@ end OpensObject
 algebraic spaces pulls back along any étale scheme chart of the ambient space to an
 `n`th-order thickening of schemes. -/
 theorem exists_nthOrderThickening_chart_pullback {n : ℕ} {X : AlgebraicSpaces B S hS}
-    {G : Subfunctor X.obj} (hG : IsNthOrderThickening B S hS n X G)
-    (U : BigFppfOver B S hS) (q : yoneda.obj U ⟶ X.obj)
+    {G : Subfunctor X.1} (hG : IsNthOrderThickening B S hS n X G)
+    (U : BigFppfOver B S hS) (q : yoneda.obj U ⟶ X.1)
     (hq : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf q) :
     ∃ (U₀ : BigFppfOver B S hS) (j : U₀ ⟶ U) (p : yoneda.obj U₀ ⟶ G.toFunctor),
@@ -213,7 +213,7 @@ theorem exists_nthOrderThickening_chart_pullback {n : ℕ} {X : AlgebraicSpaces 
           ((BigFppfOver.toScheme B S hS).map j) := by
   classical
   obtain ⟨⟨hGc, _hsurj⟩, hpow⟩ := hG
-  have hci : ∀ q' : yoneda.obj U ⟶ X.obj, _root_.AlgebraicGeometry.IsClosedImmersion
+  have hci : ∀ q' : yoneda.obj U ⟶ X.1, _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map (hGc.2.rep.snd q')) :=
     fun q' ↦ hGc.2.property q' _ _ (hGc.2.rep.isPullback q')
   refine ⟨hGc.2.rep.pullback q, hGc.2.rep.snd q, hGc.2.rep.fst q, hGc.2.rep.isPullback q,
@@ -221,14 +221,14 @@ theorem exists_nthOrderThickening_chart_pullback {n : ℕ} {X : AlgebraicSpaces 
   have := hci q
   refine Scheme.ker_pow_eq_bot_of_forall_affineOpens _ fun V ↦ ?_
   -- The affine open `V` of the chart, composed with the chart, is again an étale chart.
-  obtain ⟨ιV, hιV⟩ := exists_openSiteObject'_hom U V.val
+  obtain ⟨ιV, hιV⟩ := exists_openSiteObject'_hom U V.1
   have hetaleV : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map ιV ≫ q) := by
     have := (isMultiplicative_presheaf_etale B S hS).toIsStableUnderComposition
     refine MorphismProperty.comp_mem _ _ _ ?_ hq
     refine (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ ιV).2 ?_
     rw [hιV]
-    exact inferInstanceAs (Etale V.val.ι)
+    exact inferInstanceAs (Etale V.1.ι)
   -- The two chart-level closed immersions form a cartesian square over `V ⟶ U`.
   have hsqPre := IsPullback.of_right' (hGc.2.rep.isPullback (yoneda.map ιV ≫ q))
     (hGc.2.rep.isPullback q)
@@ -252,8 +252,8 @@ theorem exists_nthOrderThickening_chart_pullback {n : ℕ} {X : AlgebraicSpaces 
 algebraic spaces pulls back along any étale scheme chart of the ambient space to a
 finite-order thickening of schemes. -/
 theorem exists_finiteOrderThickening_chart_pullback {X : AlgebraicSpaces B S hS}
-    {G : Subfunctor X.obj} (hG : IsFiniteOrderThickening B S hS X G)
-    (U : BigFppfOver B S hS) (q : yoneda.obj U ⟶ X.obj)
+    {G : Subfunctor X.1} (hG : IsFiniteOrderThickening B S hS X G)
+    (U : BigFppfOver B S hS) (q : yoneda.obj U ⟶ X.1)
     (hq : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf q) :
     ∃ (U₀ : BigFppfOver B S hS) (j : U₀ ⟶ U) (p : yoneda.obj U₀ ⟶ G.toFunctor),

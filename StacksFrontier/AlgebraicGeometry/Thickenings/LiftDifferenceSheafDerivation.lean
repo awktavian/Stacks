@@ -12,8 +12,7 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedModuleAbelia
 **arbitrary** open, together with the equations it satisfies sectionwise: additivity, the Leibniz
 rule, compatibility with restriction, the vanishing at `1` and the vanishing on sections pulled
 back from the base. This file packages those equations as a single
-`PresheafOfModulesOfCommRing.Derivation'` on the Zariski site of `Y'`, which is the notion of
-derivation
+`PresheafOfModules.Derivation'` on the Zariski site of `Y'`, which is the notion of derivation
 that [Stacks Project, Tag 04BV] — `AlgebraicGeometry.Scheme.Hom.derivationDirectImageEquiv` of
 `StacksFrontier/AlgebraicGeometry/Morphisms/Differentials/DerivationsIntoDirectImage.lean` —
 consumes, and in exactly the shape it consumes: a
@@ -29,8 +28,8 @@ The algebraic-spaces analogue of this bundling, on the small étale site, is
 * `Stacks.Thickenings.mapDifferenceCoefficients`: the defining ideal of `i : X ⟶ X'`, pushed
   forward along `a'` to a sheaf of `𝒪_{Y'}`-modules.
 * `Stacks.Thickenings.mapDifferenceDerivationData`: the four equations bundled as a
-  `PresheafOfModulesOfCommRing.Derivation'` over the constant presheaf `ℤ`, that is, with no
-  vanishing condition beyond the Leibniz rule.
+  `PresheafOfModules.Derivation'` over the constant presheaf `ℤ`, that is, with no vanishing
+  condition beyond the Leibniz rule.
 * `Stacks.Thickenings.mapDifferenceSheafDerivation`: the same derivation read over
   `q⁻¹𝒪_S ⟶ 𝒪_{Y'}`, so that it is a derivation of `𝒪_{Y'}` **relative to `S`**.
 
@@ -132,7 +131,7 @@ private theorem app_mapDifferenceApp_eq_zero (hi : Function.Surjective i.base)
       ((mapDifferenceApp hi comm_a comm_b V x :
         RingHom.ker (i.appLE (a' ⁻¹ᵁ V) (i ⁻¹ᵁ a' ⁻¹ᵁ V) le_rfl).hom) : Γ(X', a' ⁻¹ᵁ V)) = 0 := by
   rw [← Scheme.Hom.appLE_eq_app]
-  exact (mapDifferenceApp hi comm_a comm_b V x).property
+  exact (mapDifferenceApp hi comm_a comm_b V x).2
 
 /-- **The difference of two lifts is a section of the coefficients.** Membership is the vanishing
 of `i.app (a' ⁻¹ᵁ V)`, which is what `Stacks.Thickenings.mapDifferenceApp` carries by
@@ -204,7 +203,7 @@ condition relative to `S` is imposed by `Stacks.Thickenings.mapDifferenceSheafDe
 noncomputable def mapDifferenceDerivationData [AlgebraicGeometry.IsClosedImmersion i]
     (hsq : i.ker ^ 2 = ⊥) (hi : Function.Surjective i.base)
     (comm_a : i ≫ a' = a ≫ j) (comm_b : i ≫ b' = a ≫ j) :
-    PresheafOfModulesOfCommRing.Derivation' (mapDifferenceCoefficients i a').val
+    (mapDifferenceCoefficients i a').val.Derivation'
       (SheafOfModules.constIntMap Y'.presheaf) where
   d {W} := AddMonoidHom.mk'
     (fun x => ⟨_, mapDifferenceApp_mem_coefficients hi comm_a comm_b W.unop x⟩)

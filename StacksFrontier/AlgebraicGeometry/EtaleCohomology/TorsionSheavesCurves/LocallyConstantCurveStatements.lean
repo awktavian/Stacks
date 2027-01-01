@@ -1,6 +1,7 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.ReducedExtensionByZeroStatements
+public import
+ StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.ReducedExtensionByZeroStatements
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!
@@ -38,10 +39,6 @@ the statement keeps them because the source does.
 * [Stacks Project, Tag 0A52](https://stacks.math.columbia.edu/tag/0A52)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry
@@ -75,7 +72,7 @@ theorem curveStatements_extensionByZero_forget₂_of_isFiniteLocallyConstant {k 
         (forget₂ (ModuleCat.{max (u + 1) v} (ZMod ℓ)) AddCommGrpCat.{max (u + 1) v})).obj G)) := by
   have hG : ℓ • 𝟙 G = 0 := by
     ext V x
-    change (ℓ : ℕ) • x = 0
+    show (ℓ : ℕ) • x = 0
     rw [← Nat.cast_smul_eq_nsmul (ZMod ℓ), ZMod.natCast_self, zero_smul]
   exact curveStatements_of_torsionSheafProperty_max π hdim
     (fun p hp ↦ curveStatementsConstantOnSmoothCurves_of_prime k hp _ ⟨AddEquiv.ulift⟩) _

@@ -29,28 +29,6 @@ transitions followed by `La_m^* ⋙ LX(φ)^* ≅ La_n^*`.
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
-open AlgebraicGeometry.Space.SimplicialSpacesEtaleSite in
-attribute [local instance]
-  hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationRingedToposHom
-  hasLeftDerivedFunctor_pullbackOnHomotopy_augmentation_comp_degree
-  hasLeftDerivedFunctor_pullbackOnHomotopy_degreeRingedToposHom
-  hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationRingedToposHom
-  hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentation_comp
-  hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
-  hasLeftDerivedFunctor_pullbackOnHomotopy_strictRingedToposHom
-  pullbackModules_additive_ringedTopos_spacesEtale
-  pullbackModules_additive_spacesEtale_spacesEtale
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
-
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite CategoryTheory.Limits AlgebraicGeometry.RingedToposHom
@@ -234,8 +212,8 @@ universe v u w v' u' w' v₁ u₁ w₁ v'' u'' w''
 
 section Degreewise
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
-  {Y' : RingedSite.{u₁, v₁, w₁}} {Z : RingedSite.{u'', v'', w''}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+  {Y' : RingedTopos.{v₁, u₁, w₁}} {Z : RingedTopos.{v'', u'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Y'.J.HasSheafCompose (forget RingCat.{w₁})] [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -618,7 +596,7 @@ theorem strictAugmentationDegreeDerivedIso_transition_of_homotopy {m n : Simplex
       (derivedPullbackComparison (X := spacesEtaleRingedTopos B S hS (X.obj (op n)))
         (Y := spacesEtaleRingedTopos B S hS Z) (spacesEtaleRingedToposHom (a.app (op n))))
       (quasiIsoTarget (Y := spacesEtaleRingedTopos B S hS Z)) := by
-    have := Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    have := hasLeftDerivedFunctor_pullbackOnHomotopy
       (X := spacesEtaleRingedTopos B S hS (X.obj (op n)))
       (Y := spacesEtaleRingedTopos B S hS Z) (spacesEtaleRingedToposHom (a.app (op n)))
     infer_instance

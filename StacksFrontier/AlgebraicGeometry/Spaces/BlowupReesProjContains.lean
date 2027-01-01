@@ -86,27 +86,25 @@ finitely generated over every affine open (Stacks 01TV,
 need not be surjective. -/
 @[ega "IV 8.6.1" "partial", sga "3 XI 6.4" "partial"]
 theorem fg_ideal_idealSheafDataOfChart_centreIdeal {X : AlgebraicSpaces B S hS}
-    (K : ClosedSubspaces B S hS X.obj) (hK : IsFinitePresentation B S hS K.val.ι)
+    (K : ClosedSubspaces B S hS X.obj) (hK : IsFinitePresentation B S hS K.1.ι)
     (A : SmallEtale B S hS X.obj)
-    (V : ((BigFppfOver.toScheme B S hS).obj A.obj.left).affineOpens) :
+    (V : ((BigFppfOver.toScheme B S hS).obj A.1.left).affineOpens) :
     ((idealSheafDataOfChart B S hS X (centreIdeal K) (isCartesianOnAffineCharts_centreIdeal K)
       A).ideal V).FG := by
   have hker := (ker_rep_snd_eq_idealSheafDataOfChart B S hS X K A).symm
-  change ((idealSheafDataOfChart B S hS X (definingIdealSheaf B S hS X K)
+  show ((idealSheafDataOfChart B S hS X (definingIdealSheaf B S hS X K)
     (definingIdealSheaf_isCartesianOnAffineCharts B S hS X K) A).ideal V).FG
   rw [hker]
   have hclosed : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map
-          (K.property.2.rep.snd A.obj.hom)) := K.property.2.property_snd A.obj.hom
+      ((BigFppfOver.toScheme B S hS).map (K.2.2.rep.snd A.1.hom)) := K.2.2.property_snd A.1.hom
   have ha : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (K.property.2.rep.fst A.obj.hom) :=
+      (BigFppfOver.toScheme B S hS)).presheaf (K.2.2.rep.fst A.1.hom) :=
     (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
-      (K.property.2.rep.isPullback A.obj.hom).flip A.property
+      (K.2.2.rep.isPullback A.1.hom).flip A.2
   refine (_root_.AlgebraicGeometry.locallyOfFinitePresentation_iff_fg_ker _).mp ?_ V
-  exact hK.1 _ A.obj.left (K.property.2.rep.fst A.obj.hom) A.obj.hom (K.property.2.rep.snd
-      A.obj.hom) ha A.property
-    ((K.property.2.rep.isPullback A.obj.hom).w).symm
+  exact hK.1 _ A.1.left (K.2.2.rep.fst A.1.hom) A.1.hom (K.2.2.rep.snd A.1.hom) ha A.2
+    ((K.2.2.rep.isPullback A.1.hom).w).symm
 
 /-- **The three relative `Proj`s of the blowup along a finitely presented centre lie in the
 site.**  Let `K` be a closed subspace of an algebraic space `X` whose inclusion is of finite
@@ -122,7 +120,7 @@ Each of the three ideals is finitely generated over every affine open by
 and `AlgebraicGeometry.Space.presentationDoubleChart`, so
 `AlgebraicGeometry.Space.contains_relativeProj_reesSituation_of_fg` applies. -/
 theorem contains_reesProj_of_isFinitePresentation {X : AlgebraicSpaces B S hS}
-    (K : ClosedSubspaces B S hS X.obj) (hK : IsFinitePresentation B S hS K.val.ι)
+    (K : ClosedSubspaces B S hS X.obj) (hK : IsFinitePresentation B S hS K.1.ι)
     (P : Presentation B S hS X.obj X.property) :
     B.Contains (reesChartSituation (centreIdeal K)
         (isCartesianOnAffineCharts_centreIdeal K) P).relativeProj ∧

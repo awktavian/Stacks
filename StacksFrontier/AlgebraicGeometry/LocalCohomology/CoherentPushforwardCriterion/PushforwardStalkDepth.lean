@@ -91,7 +91,7 @@ the maximal ideal of the local ring. -/
 private lemma IsAffineOpen.mem_primeIdealOf_iff_germ_mem_maximalIdeal {X : Scheme.{u}} {U : X.Opens}
     (hU : IsAffineOpen U) (x : U) (t : Γ(X, U)) :
     t ∈ (hU.primeIdealOf x).asIdeal ↔
-      X.presheaf.germ U x x.property t ∈ maximalIdeal (X.presheaf.stalk x) := by
+      X.presheaf.germ U x x.2 t ∈ maximalIdeal (X.presheaf.stalk x) := by
   rw [← hU.comap_maximalIdeal_germ x]
   exact Iff.rfl
 
@@ -216,7 +216,7 @@ theorem moduleFinite_pushforwardStalk [IsLocallyNoetherian X] (f : Y ⟶ X) [IsF
     IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   have _ : IsScalarTower Γ(X, V) (X.presheaf.stalk x) (f.pushforwardStalk x) := by
     refine IsScalarTower.of_algebraMap_eq fun r ↦ ?_
-    change (f.app V ≫ f.pushforwardGerm V x hxV).hom r =
+    show (f.app V ≫ f.pushforwardGerm V x hxV).hom r =
       (f.pushforwardStalkMap x).hom ((X.presheaf.germ V x hxV).hom r)
     exact (ConcreteCategory.congr_hom (TopCat.Presheaf.stalkFunctor_map_germ V x hxV f.c) r).symm
   have _ : IsLocalization (hV.primeIdealOf ⟨x, hxV⟩).asIdeal.primeCompl (X.presheaf.stalk x) :=
@@ -242,20 +242,20 @@ theorem depth_pushforwardStalk_eq_iInf [IsLocallyNoetherian X] (f : Y ⟶ X) [Is
     Module.depth (X.presheaf.stalk x) (maximalIdeal (X.presheaf.stalk x))
         (f.pushforwardStalk x) =
       ⨅ y : {y : Y // f y = x},
-        Module.depth (Y.presheaf.stalk y.val) (maximalIdeal (Y.presheaf.stalk y.val))
-          (Y.presheaf.stalk y.val) := by
+        Module.depth (Y.presheaf.stalk y.1) (maximalIdeal (Y.presheaf.stalk y.1))
+          (Y.presheaf.stalk y.1) := by
   have _ : Module.Finite (X.presheaf.stalk x) (f.pushforwardStalk x) :=
     f.moduleFinite_pushforwardStalk x
   let e := f.fiberEquivMaximalSpectrum x
   let Sm : MaximalSpectrum (f.pushforwardStalk x) → Type u :=
-    fun P ↦ Y.presheaf.stalk (e.symm P).val
+    fun P ↦ Y.presheaf.stalk (e.symm P).1
   let _ : ∀ P, Algebra (f.pushforwardStalk x) (Sm P) := fun P ↦
-    (f.stalkPushforwardOfEq (e.symm P).val (e.symm P).property).hom.toAlgebra
+    (f.stalkPushforwardOfEq (e.symm P).1 (e.symm P).2).hom.toAlgebra
   have hP : ∀ P : MaximalSpectrum (f.pushforwardStalk x),
-      RingHom.ker (f.fiberResidueOfEq (e.symm P).val (e.symm P).property).hom = P.asIdeal :=
+      RingHom.ker (f.fiberResidueOfEq (e.symm P).1 (e.symm P).2).hom = P.asIdeal :=
     fun P ↦ congrArg MaximalSpectrum.asIdeal (e.apply_symm_apply P)
   have _ : ∀ P, IsLocalization.AtPrime (Sm P) P.asIdeal := fun P ↦
-    have := f.isLocalization_stalk_of_fiber (e.symm P).val (e.symm P).property
+    have := f.isLocalization_stalk_of_fiber (e.symm P).1 (e.symm P).2
     isLocalization_primeCompl_of_eq (hP P) (Sm P)
   exact (Module.depth_eq_iInf_depth_isLocalized_maximal
     (R := X.presheaf.stalk x) (S := f.pushforwardStalk x) (N := f.pushforwardStalk x)
@@ -271,7 +271,7 @@ theorem two_le_depth_pushforwardStalk [IsLocallyNoetherian X] (f : Y ⟶ X) [IsF
     (2 : ℕ∞) ≤ Module.depth (X.presheaf.stalk x) (maximalIdeal (X.presheaf.stalk x))
       (f.pushforwardStalk x) := by
   rw [f.depth_pushforwardStalk_eq_iInf x]
-  exact le_iInf fun y ↦ h y.val y.property
+  exact le_iInf fun y ↦ h y.1 y.2
 
 /-! ### The direct image of the structure sheaf as a module -/
 
@@ -309,7 +309,7 @@ theorem depth_stalk_pushforwardUnitModule_eq (f : Y ⟶ X) [IsAffineHom f] (x : 
     TopCat.Presheaf.algebra_section_stalk X.presheaf (⟨x, hxV⟩ : V)
   have _ : IsScalarTower Γ(X, V) (X.presheaf.stalk x) (f.pushforwardStalk x) := by
     refine IsScalarTower.of_algebraMap_eq fun r ↦ ?_
-    change (f.app V ≫ f.pushforwardGerm V x hxV).hom r =
+    show (f.app V ≫ f.pushforwardGerm V x hxV).hom r =
       (f.pushforwardStalkMap x).hom ((X.presheaf.germ V x hxV).hom r)
     exact (ConcreteCategory.congr_hom (TopCat.Presheaf.stalkFunctor_map_germ V x hxV f.c) r).symm
   have _ : IsLocalization (hV.primeIdealOf ⟨x, hxV⟩).asIdeal.primeCompl (X.presheaf.stalk x) :=

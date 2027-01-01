@@ -50,17 +50,24 @@ does not depend on the choice of `X₁`.
 
 ## Implementation notes
 
-### Why the class on `X₂` is a parameter
+### Why the Chern classes are parameters
 
-The statement here is about an arbitrary class `κ ∈ A^p(X₂)` and arbitrary elements of
-`A^p(X₂ ⟶ X)` satisfying `Stacks.Chow.IsClosedCoverLocalizedClass`. The source's hypotheses on
-`E₂` — perfect, Chern classes defined, and `E₂|_{X₁ ∩ X₂}` zero respectively finite locally free
-of rank `< p` in degree `0` — are used in Stacks 0F9H only to produce a class with that property.
-Taking `κ` to be `P_p(E₂)` respectively `c_p(E₂)` and the two classes to be the constructions of
-Stacks 0F9H (`Stacks.Chow.localizedPowerSumOfClosedCover`,
-`Stacks.Chow.localizedChernClassOfClosedCover`) gives Stacks 0FAH itself, which is stated for
-those classes in
-`StacksFrontier.AlgebraicGeometry.Chow.BabyLocalizedChern.IndependentLocalizedClass`.
+The Chern classes of a perfect object are not constructed in this repository: only the
+uniqueness half of Stacks 0GUD is available (see
+`StacksFrontier.AlgebraicGeometry.Chow.ChernClassDerived.EnvelopeUniqueness`), so there are no
+classes `c_p(E₂)`, `P_p(E₂) ∈ A^p(X₂)` to name, and consequently the classes `c'_p(E₂)`,
+`P'_p(E₂)` of Stacks 0F9H are not constructed either. Both therefore enter as parameters, as they
+do in `StacksFrontier.AlgebraicGeometry.Chow.BivariantLemmas.TotalLocalizedChernClass`: the class on
+`X₂` is an arbitrary `κ ∈ A^p(X₂)`, and the localized class is an arbitrary element of
+`A^p(X₂ ⟶ X)` satisfying `Stacks.Chow.IsClosedCoverLocalizedClass`, the characterizing property
+the source proves it has.
+
+Nothing is lost by this. The source's hypotheses on `E₂` — perfect, Chern classes defined, and
+`E₂|_{X₁ ∩ X₂}` zero respectively finite locally free of rank `< p` in degree `0` — are used in
+Stacks 0F9H only to produce a class with that property, so once Stacks 0F9H is available the
+statement below applied to its output, with `κ` the corresponding class on `X₂`, is exactly
+Stacks 0FAH. Taking `κ` to be `P_p(E₂)` gives the `P'_p` half of the source and taking it to be
+`c_p(E₂)` gives the `c'_p` half, so the single statement below covers both.
 
 ### The route through Stacks 02UC rather than Stacks 0F94
 

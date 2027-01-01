@@ -90,6 +90,12 @@ def constantModuleFunctor :
   Stacks.SheafOfModules.Constant.constantModuleSheafFunctor J (R := Λ) ⋙
     SheafOfModules.restrictScalars (constantRingSheafIso' J Λ).symm.inv
 
+/-- Restriction of scalars along the inverse of `constantRingSheafIso'` is an equivalence of
+categories of sheaves of modules. -/
+instance :
+    (SheafOfModules.restrictScalars.{u} (constantRingSheafIso' J Λ).symm.inv).IsEquivalence :=
+  Stacks.SheafOfModules.isEquivalence_restrictScalars_inv _
+
 /-- The constant sheaf of modules functor is left exact. -/
 instance : PreservesFiniteLimits (constantModuleFunctor J Λ) := by
   have h2 : PreservesFiniteLimits
@@ -100,21 +106,15 @@ instance : PreservesFiniteLimits (constantModuleFunctor J Λ) := by
     (Stacks.SheafOfModules.Constant.preservesFiniteLimits_constantModuleSheafFunctor J (R := Λ)) h2
 
 /-- The constant sheaf of modules functor is right exact. -/
-theorem preservesFiniteColimits_constantModuleFunctor :
-    PreservesFiniteColimits (constantModuleFunctor J Λ) :=
+instance : PreservesFiniteColimits (constantModuleFunctor J Λ) :=
   @comp_preservesFiniteColimits _ _ _ _ _ _ _ _
     (Stacks.SheafOfModules.Constant.preservesFiniteColimits_constantModuleSheafFunctor J (R := Λ))
     (Stacks.SheafOfModules.preservesFiniteColimits_restrictScalars_inv _)
 
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.preservesFiniteColimits_constantModuleFunctor
-
 /-- The constant sheaf of modules functor is additive. -/
-theorem additive_constantModuleFunctor : (constantModuleFunctor J Λ).Additive :=
+instance : (constantModuleFunctor J Λ).Additive :=
   letI := preservesBinaryBiproducts_of_preservesBinaryCoproducts (constantModuleFunctor J Λ)
   Functor.additive_of_preservesBinaryBiproducts (constantModuleFunctor J Λ)
-
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_constantModuleFunctor
 
 /-- **`Λ̲` is the constant sheaf of modules on `Λ`.** -/
 def constantModuleFunctorUnitIso :
@@ -149,15 +149,15 @@ def constantSection (a : Λ) :
 modules.** -/
 theorem constantModuleFunctor_map_smul (M : ModuleCat.{u} Λ) (a : Λ) :
     (constantModuleFunctor J Λ).map (a • 𝟙 M) =
-      (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).asHom.app
+      (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).app
         ((constantModuleFunctor J Λ).obj M) := by
   let F := SheafOfModules.restrictScalars.{u} (constantRingSheafIso' J Λ).symm.inv
   let α := toSheafify J ((Functor.const Cᵒᵖ).obj (RingCat.of Λ))
   obtain ⟨φ, hφ⟩ := F.map_surjective
-    ((Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).asHom.app
+    ((Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).app
       ((constantModuleFunctor J Λ).obj M))
   rw [← hφ]
-  change F.map (Stacks.SheafOfModules.Constant.constantModuleSheafMap J (a • 𝟙 M)) = F.map φ
+  show F.map (Stacks.SheafOfModules.Constant.constantModuleSheafMap J (a • 𝟙 M)) = F.map φ
   congr 1
   have h₁ := (PresheafOfModules.sheafificationAdjunction α).homEquiv_naturality_left
     ((PresheafOfModules.constFunctor
@@ -172,7 +172,7 @@ theorem constantModuleFunctor_map_smul (M : ModuleCat.{u} Λ) (a : Λ) :
       η ≫ (SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars α).map φ := by
     refine PresheafOfModules.hom_ext fun U => ModuleCat.hom_ext (LinearMap.ext fun y => ?_)
     have hφU := congrArg (fun ψ => (ψ.val.app U).hom ((η.app U).hom y)) hφ
-    change (η.app U).hom (a • y) = (φ.val.app U).hom ((η.app U).hom y)
+    show (η.app U).hom (a • y) = (φ.val.app U).hom ((η.app U).hom y)
     rw [(η.app U).hom.map_smul]
     refine Eq.trans ?_ hφU.symm
     let z : (Stacks.SheafOfModules.Constant.constantModuleSheaf J M).val.obj U := (η.app U).hom y
@@ -216,21 +216,21 @@ theorem constantModuleFunctor_map_smul_unitIso (a : Λ) :
     (constantModuleFunctor J Λ).map (a • 𝟙 (ModuleCat.of Λ Λ)) ≫
         (constantModuleFunctorUnitIso J Λ).hom =
       (constantModuleFunctorUnitIso J Λ).hom ≫
-        (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).asHom.app
+        (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).app
           (SheafOfModules.unit _) := by
   rw [constantModuleFunctor_map_smul]
-  exact ((Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).asHom.naturality
+  exact ((Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).naturality
     (constantModuleFunctorUnitIso J Λ).hom).symm
 
 /-- **The Koszul scalars at the sections `f̲_i` are multiplications by the monomials in the
 `f_i`.** -/
 theorem koszulScalar_constantGlobalSection {r : ℕ} (g : Fin r → Λ) (e : Fin r → ℕ) :
     koszulScalar (constant J Λ) (fun i => constantGlobalSection J Λ (g i)) e =
-      (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ (∏ i, g i ^ e i))).asHom.app
+      (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ (∏ i, g i ^ e i))).app
         (SheafOfModules.unit _) := by
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U => ?_)
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  change koszulRingValue _ _ e U • x = constantSectionRingHom J Λ U (∏ i, g i ^ e i) • x
+  show koszulRingValue _ _ e U • x = constantSectionRingHom J Λ U (∏ i, g i ^ e i) • x
   congr 1
   simp only [koszulRingValue, koszulValue, globalSectionVal_constantGlobalSection, map_prod,
     map_pow]
@@ -254,8 +254,8 @@ theorem constantIdealSheaf_le_idealOfGlobalSections (I : Ideal Λ) {r : ℕ} (g 
   refine SheafOfModules.Submodule.generatedBy_le
     (F := SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (constant J Λ).O))
     (fun p : I × Cᵒᵖ => p.2) (fun p => constantSectionRingHom J Λ p.2 p.1) fun p => ?_
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun Λ).1 (hg p.1.property)
-  have h : constantSectionRingHom J Λ p.2 p.1.val ∈ Ideal.span (Set.range
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun Λ).1 (hg p.1.2)
+  have h : constantSectionRingHom J Λ p.2 p.1.1 ∈ Ideal.span (Set.range
       (restrictGlobalSections (constant J Λ) (fun i => constantGlobalSection J Λ (g i)) p.2)) := by
     rw [← hc]
     simp only [smul_eq_mul, map_sum, map_mul]
@@ -289,7 +289,7 @@ theorem constantIdealSheaf_eq_idealOfGlobalSections (I : Ideal Λ) {r : ℕ} (g 
 /-- **Multiplication by `a̲`** on `Λ̲`, additively in `a`. -/
 def constantScalar : Λ →+ (SheafOfModules.unit
     (Stacks.SheafOfModules.Tensor.ringSheaf (constant J Λ).O) ⟶ SheafOfModules.unit _) where
-  toFun a := (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).asHom.app _
+  toFun a := (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).app _
   map_zero' := by
     refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U => ?_)
     refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
@@ -305,7 +305,7 @@ def constantScalar : Λ →+ (SheafOfModules.unit
 /-- `constantScalar J Λ a` is multiplication by the global section `a̲` on `Λ̲`. -/
 theorem constantScalar_apply (a : Λ) :
     constantScalar J Λ a =
-      (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).asHom.app _ :=
+      (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).app _ :=
   rfl
 
 end AlgebraicGeometry.RingedSite

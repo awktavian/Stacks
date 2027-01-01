@@ -85,13 +85,6 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-private instance (priority := high) hasPullback_presheaf_koszulLocusOnBase
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### The Koszul property read off the Koszul locus -/
 
 /-- A morphism of algebraic spaces over `S` is a local complete intersection morphism exactly
@@ -109,7 +102,7 @@ public theorem isLocalCompleteIntersection_iff_forall_koszulAt
     IsLocalCompleteIntersection B S hS f ↔
       ∀ x : points B S hS X, KoszulAt B S hS f x := by
   have hP := isEtaleLocalOnSourceAndTarget_isLocalCompleteIntersectionMorphism hsrc
-  change HoldsOnEveryEtaleChart B S hS
+  show HoldsOnEveryEtaleChart B S hS
     (@_root_.AlgebraicGeometry.IsLocalCompleteIntersectionMorphism.{u} :
       MorphismProperty Scheme.{u}) f ↔ _
   rw [holdsOnEveryEtaleChart_iff_forall_atPoint B S hS _ hP hX hY f]
@@ -148,7 +141,7 @@ over `S` whose source is given over `Z` by `p : X ⟶ Z`: the subspace of the ba
 the complement of the image under `p` of the set of points at which `f` is not Koszul, so that
 a point of `|Z|` lies in `W` exactly when `f` is Koszul at every point of `|X|` above it. -/
 @[stacks 06CE "the open subspace of the base"]
-public noncomputable def koszulLocusOnBase (f : X ⟶ Y) (p : X ⟶ Z) : Subfunctor Z :=
+public def koszulLocusOnBase (f : X ⟶ Y) (p : X ⟶ Z) : Subfunctor Z :=
   openSubspaceOfPoints B S hS Z
     (pointsMap B S hS X p '' {x : points B S hS X | KoszulAt B S hS f x}ᶜ)ᶜ
 

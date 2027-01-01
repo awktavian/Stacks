@@ -77,7 +77,7 @@ theorem exists_minimal_above (c B : ℤ) :
         Nonempty (MatrixHtpy C' Z) := by
   intro m
   induction m using Nat.strong_induction_on with
-  | ind m ih =>
+  | h m ih =>
     intro C hdd hB hm Z e
     by_cases hmin : ∀ i : ℤ, c ≤ i → ∀ a b, C.d i a b ∈ IsLocalRing.maximalIdeal R
     · exact ⟨C, hdd, fun _ _ => rfl, hmin, ⟨e⟩⟩
@@ -104,7 +104,7 @@ theorem exists_minimal_above (c B : ℤ) :
       have hlt : ∑ j ∈ Finset.Icc c B, C'.rank j < m := by
         rw [← hm]
         refine Finset.sum_lt_sum (fun j _ => hle j) ⟨i, hmemi, ?_⟩
-        rw [hrank i, ite_eq_left rfl]
+        rw [hrank i, if_pos rfl]
         omega
       have hB' : ∀ j : ℤ, B < j → C'.rank j = 0 := fun j hj =>
         Nat.eq_zero_of_le_zero ((hle j).trans_eq (hB j hj))

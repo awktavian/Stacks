@@ -72,7 +72,7 @@ theorem isConnectedPuncturedStrictHenselization_of_isIntegrallyClosed
     have hlast : residueFieldEquivMaximalIdealResidueField Rsh (residue Rsh (algebraMap R Rsh x))
         = algebraMap Rsh (maximalIdeal Rsh).ResidueField (algebraMap R Rsh x) :=
       algebraMap_residueField_residue Rsh (algebraMap R Rsh x)
-    change (residueFieldEquivMaximalIdealResidueField Rsh).symm
+    show (residueFieldEquivMaximalIdealResidueField Rsh).symm
       (h.residueFieldEquiv (algebraMap (ResidueField R) κsep (residue R x)))
         = residue Rsh (algebraMap R Rsh x)
     rw [IsScalarTower.algebraMap_apply (ResidueField R) (maximalIdeal R).ResidueField κsep,

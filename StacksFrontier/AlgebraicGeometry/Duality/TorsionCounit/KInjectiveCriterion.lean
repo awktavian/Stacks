@@ -130,7 +130,7 @@ theorem isRightDerivedFunctor_derivedPowerTorsion :
       (fun K ↦ by
         obtain ⟨L, q, hq, hL⟩ := CochainComplex.exists_quasiIso_isKInjective K
         exact ⟨L, q, hL, hq⟩)).1
-  change (H.totalRightDerived DerivedCategory.Qh W).IsRightDerivedFunctor
+  show (H.totalRightDerived DerivedCategory.Qh W).IsRightDerivedFunctor
     (H.totalRightDerivedUnit DerivedCategory.Qh W) W
   infer_instance
 
@@ -214,7 +214,7 @@ theorem isIso_powerTorsionCounit_app_of_isIPowerTorsion (M : ModuleCat.{max u v}
     intro m
     obtain ⟨n, -, hn⟩ := hM m
     rw [Ideal.primaryComponent_mem]
-    exact ⟨n, (Submodule.mem_torsionBySet_iff _ _).mpr fun a ↦ hn a.val a.property⟩
+    exact ⟨n, (Submodule.mem_torsionBySet_iff _ _).mpr fun a ↦ hn a.1 a.2⟩
   refine ⟨⟨ModuleCat.ofHom ((LinearMap.id (R := A) (M := M)).codRestrict _ hmem), ?_, ?_⟩⟩
   · ext x
     rfl

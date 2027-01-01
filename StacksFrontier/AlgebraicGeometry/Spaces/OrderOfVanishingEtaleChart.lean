@@ -178,15 +178,15 @@ theorem exists_ringHom_ord_henselianLocalRing (hdec : IsDecentSpace B S hS X)
     isLocalRing_etaleLocalRing B S hS X hX xbar
   obtain ⟨-, alg, algRes, -, -, hSH⟩ := exists_isHenselization_etaleLocalRing B S hS X hX x hdec
     U xbar hxbar
-    (SeparableClosure (ResidueField (U.scheme.left.obj.presheaf.stalk U.point : Type u)))
+    (SeparableClosure (ResidueField (U.scheme.left.1.presheaf.stalk U.point : Type u)))
   let := alg
   let := algRes
   let := hSH
   exact ⟨algebraMap _ _,
     fun _ hr => IsHenselization.algebraMap_mem_nonZeroDivisors
-      (SeparableClosure (ResidueField (U.scheme.left.obj.presheaf.stalk U.point : Type u))) hr,
+      (SeparableClosure (ResidueField (U.scheme.left.1.presheaf.stalk U.point : Type u))) hr,
     fun r => IsHenselization.ord_algebraMap
-      (SeparableClosure (ResidueField (U.scheme.left.obj.presheaf.stalk U.point : Type u))) r⟩
+      (SeparableClosure (ResidueField (U.scheme.left.1.presheaf.stalk U.point : Type u))) r⟩
 
 /-! ### The rational functions of a chart inside the fractions of the étale local ring -/
 
@@ -227,7 +227,7 @@ theorem functionFieldToEtaleFractionRing_mk' {x : GeometricPoint B S hS X}
       IsLocalization.mk' (FractionRing (etaleLocalRing B S hS X x : Type (u + 1)))
         (chartLocalRingToEtaleLocalRing B S hS X hX V c)
         ⟨chartLocalRingToEtaleLocalRing B S hS X hX V (d : ↥(chartLocalRing B S hS X V)),
-          chartLocalRingToEtaleLocalRing_mem_nonZeroDivisors B S hS X hX V d.property⟩ :=
+          chartLocalRingToEtaleLocalRing_mem_nonZeroDivisors B S hS X hX V d.2⟩ :=
   IsLocalization.map_mk' ..
 
 /-! ### Naturality of the comparison in the chart -/

@@ -101,29 +101,18 @@ When `n` is invertible on `Y` that comparison is an isomorphism, by
 `Stacks.Kummer.isIso_rootsOfUnityInverseImageComparison`, so this is the canonical identification
 of the two groups of coefficients and not merely a choice of map between them. -/
 def rootsOfUnityPullbackMap {X Y : Scheme.{u}} (π : X ⟶ Y) (n : ℕ)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-      HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
-      HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (q : ℕ) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (q : ℕ) :
     Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Y n) q →+
       Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) q :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   (Sheaf.H.map (rootsOfUnityInverseImageComparison.{u, v} π n) q).comp
     (etaleCohomologyRestrictionMap.{u, v, w} π (rootsOfUnitySheaf.{u, v} Y n) q)
 
 @[simp]
 theorem rootsOfUnityPullbackMap_apply {X Y : Scheme.{u}} (π : X ⟶ Y) (n : ℕ)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-      HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
-      HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (q : ℕ)
-    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-      Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Y n) q) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (q : ℕ)
+    (x : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Y n) q) :
     rootsOfUnityPullbackMap.{u, v, w} π n q x =
       Sheaf.H.map (rootsOfUnityInverseImageComparison.{u, v} π n) q
         (etaleCohomologyRestrictionMap.{u, v, w} π (rootsOfUnitySheaf.{u, v} Y n) q x) :=
@@ -136,12 +125,9 @@ exact sequence `μ_n ⟶ 𝐆_m ⟶ 𝐆_m` on the small étale site.  Composing
 This names the two ends of the Kummer sequence, which the short complex refers to as its first
 and third objects. -/
 def kummerCoboundary (X : Scheme.{u}) (n : ℕ)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-      HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
     (hX : (kummerSequence.{u, v} X n).ShortExact) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     Abelian.Ext (multiplicativeSheaf.{u, v} X) (rootsOfUnitySheaf.{u, v} X n) 1 :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   hX.extClass
 
 /-- **The class of a line bundle in `H¹_ét(-, 𝐆_m)`, compatibly with pullback.**  A line bundle is
@@ -160,19 +146,16 @@ Kummer coboundary square `Stacks.Kummer.etaleCohomologyRestrictionMap_kummerExtC
 restricted class: restriction along `π` followed by the comparison `π^{-1} 𝐆_{m,Y} ⟶ 𝐆_{m,X}`. -/
 structure LineBundleClass where
   /-- The class in `H¹_ét(X, 𝐆_m)` of a line bundle on `X`. -/
-  classOf : ∀ (X : Scheme.{u}),
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    ∀ [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-      (L : X.Modules) [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1],
+  classOf : ∀ (X : Scheme.{u})
+    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    (L : X.Modules) [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1],
     Sheaf.H.{w} (multiplicativeSheaf.{u, v} X) 1
   /-- The class of a line bundle pulled back along a morphism of schemes is the restriction of
   its class, read in `H¹_ét(X, 𝐆_m)` through the comparison on `𝐆_m`. -/
-  classOf_pullback : ∀ {X Y : Scheme.{u}} (π : X ⟶ Y),
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    ∀ [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-      [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-      (L : Y.Modules) [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1],
+  classOf_pullback : ∀ {X Y : Scheme.{u}} (π : X ⟶ Y)
+    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    (L : Y.Modules) [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1],
     letI := isFiniteLocallyFreeOfRank_pullback π L 1
     Sheaf.H.map (multiplicativeInverseImageComparison.{u, v} π) 1
         (etaleCohomologyRestrictionMap.{u, v, w} π (multiplicativeSheaf.{u, v} Y) 1
@@ -202,24 +185,20 @@ are degrees of line bundles on `X`. -/
 structure RootsOfUnityH2Degree (c : LineBundleClass.{u, v, w}) (k : Type u) [Field k]
     [IsAlgClosed k] {X : Scheme.{u}} (πX : X ⟶ Spec (.of k)) [IsCurve k πX] [IsProper πX]
     [Smooth πX] (n : ℕ)
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-      HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] where
+    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] where
   /-- The second étale cohomology of `μ_n` is cyclic of order `n`. -/
-  equiv : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) 2 ≃+ ZMod n
+  equiv : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) 2 ≃+ ZMod n
   /-- The Kummer coboundary of the class of a line bundle has coordinate the degree of that line
   bundle modulo `n`. -/
-  equiv_kummerExtClass : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    ∀ (hX : (kummerSequence.{u, v} X n).ShortExact) (L : X.Modules)
-      [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1],
+  equiv_kummerExtClass : ∀ (hX : (kummerSequence.{u, v} X n).ShortExact) (L : X.Modules)
+    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1],
     equiv ((c.classOf X L).comp (kummerCoboundary.{u, v, w} X n hX) rfl) =
       ((curveDegree k πX (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := πX))) L 1 : ℤ) :
         ZMod n)
   /-- Every class in the second étale cohomology of `μ_n` is the Kummer coboundary of the class
   of a line bundle. -/
-  exists_lineBundle : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    ∀ (hX : (kummerSequence.{u, v} X n).ShortExact)
-      (x : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) 2),
+  exists_lineBundle : ∀ (hX : (kummerSequence.{u, v} X n).ShortExact)
+    (x : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} X n) 2),
     ∃ (L : X.Modules) (_ : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1),
       x = (c.classOf X L).comp (kummerCoboundary.{u, v, w} X n hX) rfl
 
@@ -249,22 +228,14 @@ theorem equiv_rootsOfUnityPullbackMap_eq_degreeOver_mul (c : LineBundleClass.{u,
     (πY : Y ⟶ Spec (.of k)) [IsCurve k πX] [IsCurve k πY] [IsProper πX] [IsProper πY]
     [Smooth πX] [Smooth πY] (π : X ⟶ Y) (hπ : π ≫ πY = πX)
     (hnc : ¬ ∃ y : Y, ∀ x : X, π.base x = y) {n : ℕ} (hn0 : n ≠ 0) (hnk : IsUnit (n : k))
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-      HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
-      HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
     (SX : RootsOfUnityH2Degree.{u, v, w} c k πX n)
     (SY : RootsOfUnityH2Degree.{u, v, w} c k πY n)
-    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-      Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Y n) 2) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    (x : Sheaf.H.{w} (rootsOfUnitySheaf.{u, v} Y n) 2) :
     SX.equiv (rootsOfUnityPullbackMap.{u, v, w} π n 2 x) =
       ((@degreeOver X Y π _ _ (locallyOfFiniteType_of_isCurve_comp k πX πY π hπ)
-          (isDominant_of_not_constant k πX πY π hnc) : ℕ) : ZMod n) * SY.equiv x :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  by
+          (isDominant_of_not_constant k πX πY π hnc) : ℕ) : ZMod n) * SY.equiv x := by
   have hnY : IsUnit ((n : ℕ) : Γ(Y, ⊤)) := isUnit_natCast_sections k πY hnk
   have hSY := kummerSequence_shortExact.{u, v} Y hn0 hnY
   have hSX := kummerSequence_shortExact.{u, v} X hn0 (isUnit_natCast_of_hom π hnY)

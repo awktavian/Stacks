@@ -55,8 +55,8 @@ of which no search for the first will find — where `h07SQ` is the conclusion o
 the third paragraph of the proof of Stacks 07VS, which runs through Stacks 07SU, 07SK, 084Z,
 07SN and 07VP — the first, second and fourth of those being proved and the other two not. Each of
 07VT, 09YA, 07SQ and 07SU is formalized elsewhere in the project, so the conditionality here is a
-question of order, not of mathematics: once Stacks 07VT is available unconditionally, the three
-parameters come off by substitution, since they are passed straight through to
+question of order, not of mathematics: once Stacks 07VT is available unconditionally, the three parameters come off by
+substitution, since they are passed straight through to
 `AlgebraicGeometry.Space.isAffineSpace_of_isSurjective_of_universallyClosed` and used for
 nothing else.
 
@@ -273,8 +273,8 @@ theorem isAffineHom_relativeDiagonal_iff
   exact hasRelativeProperty_relativeDiagonal_iff B S hS m (Space.affineMorphismProperty B S hS)
     (fun {A C D} a b hab hci hsurj =>
       (Space.isAffineHom_iff_isAffineHom_of_isClosedImmersion_square B S hS
-        A.property C.property D.property (i := a.hom) (j := 𝟙 D.obj) (a.hom ≫ b.hom) b.hom hci hsurj
-        (Space.isClosedImmersion_id B S hS D.obj) (Category.comp_id _)
+        A.2 C.2 D.2 (i := a.hom) (j := 𝟙 D.1) (a.hom ≫ b.hom) b.hom hci hsurj
+        (Space.isClosedImmersion_id B S hS D.1) (Category.comp_id _)
         h09YA h07SQ hFinitePresentation).1 hab)
     (isAffineHom_of_isThickening B S hS (isThickening_selfProductDiagonalMap B S hS m))
 
@@ -316,9 +316,8 @@ theorem isIntegralHom_relativeDiagonal_iff
   hasRelativeProperty_relativeDiagonal_iff B S hS m (Space.integralMorphismProperty B S hS)
     (fun {A C D} a b hab hci hsurj =>
       (Space.isIntegralHom_iff_isIntegralHom_of_isClosedImmersion_square B S hS
-        A.property C.property D.property D.property (i := a.hom) (j := 𝟙 D.obj) (a.hom ≫ b.hom)
-            b.hom hci hsurj
-        (Space.isClosedImmersion_id B S hS D.obj) (Category.comp_id _)
+        A.2 C.2 D.2 D.2 (i := a.hom) (j := 𝟙 D.1) (a.hom ≫ b.hom) b.hom hci hsurj
+        (Space.isClosedImmersion_id B S hS D.1) (Category.comp_id _)
         h09YA h07SQ hFinitePresentation).1 hab)
     (hasRelativeProperty_integral_of_isThickening B S hS
       (isThickening_selfProductDiagonalMap B S hS m))

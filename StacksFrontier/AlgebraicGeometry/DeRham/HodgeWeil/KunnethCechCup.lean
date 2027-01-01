@@ -78,16 +78,14 @@ structure sheaf), and these are compared once, in a lemma of their own.
 * [Stacks Project, Remark 0FWE](https://stacks.math.columbia.edu/tag/0FWE)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Opposite
 open TopologicalSpace AlgebraicGeometry
-open Stacks.SheafOfModules.Tensor (sheafTensor)
+open Stacks.SheafOfModules.Tensor (ringSheaf sheafTensor)
 open Stacks.Cohomology.GlobalKunneth (baseSections baseRing tensorBase)
 open Stacks.Cohomology.DerivedGlobalCupProduct (cohomologyModule totalCupPairing)
 open RingTheory.TorProducts (cycleClass)
@@ -196,7 +194,7 @@ theorem leftUnitor_inv_tensorHom_ιTensorObj (X Y : CochainComplex (ModuleCat.{u
             (ModuleCat.of R R)) ((1 : R) ⊗ₜ[R] (1 : R)) ≫
         Stacks.CupProduct.cupPair (Stacks.Cech.CupProduct.tensorModules R) X Y p q n hn α β := by
   refine ModuleCat.hom_ext (LinearMap.ext_ring ?_)
-  change (HomologicalComplex.ιMapBifunctor X Y (Stacks.Cech.CupProduct.tensorModules R)
+  show (HomologicalComplex.ιMapBifunctor X Y (Stacks.Cech.CupProduct.tensorModules R)
       (ComplexShape.up ℤ) p q n hn).hom
       ((α ⊗ₘ β).hom ((λ_ (ModuleCat.of R R)).inv.hom (1 : R))) =
     (HomologicalComplex.ιMapBifunctor X Y (Stacks.Cech.CupProduct.tensorModules R)
@@ -539,9 +537,6 @@ open Stacks.Cohomology.CechSheaf (coverObject)
 
 variable {X : RingedSpace.{u, u}} {A : TopCat.Sheaf CommRingCat.{u} X.carrier}
 
-set_option maxHeartbeats 1000000 in
--- the large composites of total Čech complexes and cup products in this statement are slow to
--- elaborate and unify
 /-- **The Čech cup product at the sheaf-tensor coefficients followed by a multiplication of
 sheaves placed in degree `0` is the Čech cup product of the bilinear map on sections** of that
 multiplication. -/
@@ -556,7 +551,8 @@ theorem cechCupProduct_comp_map_singlePlus
       (HomologicalComplex.ιMapBifunctor (Stacks.Cech.Hypercohomology.singlePlus A F 0).obj
           (Stacks.Cech.Hypercohomology.singlePlus A G 0).obj (sheafTensor.{u, u, u, u, u} A)
           (ComplexShape.up ℤ) 0 0 0 (add_zero 0) ≫ μ.f 0).val.app V
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction A).unit.app
+        (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf A)
+          (𝟙 (ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj ((Stacks.Cech.Hypercohomology.singlePlus A F 0).obj.X 0).val
             ((Stacks.Cech.Hypercohomology.singlePlus A G 0).obj.X 0).val)).app V
             (x ⊗ₜ[A.obj.obj V] y)) =
@@ -629,7 +625,8 @@ theorem unitTensor_cupPair_cechCupProductSheafTensor_comp_map
       (HomologicalComplex.ιMapBifunctor (Stacks.Cech.Hypercohomology.singlePlus A F 0).obj
           (Stacks.Cech.Hypercohomology.singlePlus A G 0).obj (sheafTensor.{u, u, u, u, u} A)
           (ComplexShape.up ℤ) 0 0 0 (add_zero 0) ≫ μ.f 0).val.app V
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction A).unit.app
+        (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf A)
+          (𝟙 (ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj ((Stacks.Cech.Hypercohomology.singlePlus A F 0).obj.X 0).val
             ((Stacks.Cech.Hypercohomology.singlePlus A G 0).obj.X 0).val)).app V
             (x ⊗ₜ[A.obj.obj V] y)) =
@@ -736,9 +733,6 @@ open Stacks.Cohomology.CechSheaf (coverObject abSections)
 variable (S : RingedSpace.{u, u}) {I : Type u} (U : I → Opens S.carrier)
   (hU : (⊤ : Opens S.carrier) = ⨆ i, U i)
 
-set_option maxHeartbeats 1000000 in
--- the large composites of total Čech complexes and cup products in this statement are slow to
--- elaborate and unify
 /-- **The cup product of the cochains attached to two Čech cocycles in degree `0`, followed by a
 multiplication**, over `Γ(S, 𝒪_S)`: the cochain attached to their Alexander–Whitney product. -/
 theorem cupPair_cochainOfAt_cechCupProductSheafTensor_comp_map
@@ -754,7 +748,8 @@ theorem cupPair_cochainOfAt_cechCupProductSheafTensor_comp_map
           (Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj
           (sheafTensor.{u, u, u, u, u} S.sheaf)
           (ComplexShape.up ℤ) 0 0 0 (add_zero 0) ≫ μ.f 0).val.app V
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction S.sheaf).unit.app
+        (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf S.sheaf)
+          (𝟙 (ringSheaf S.sheaf).obj)).unit.app
           (PresheafOfModules.tensorObj
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf F 0).obj.X 0).val
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj.X 0).val)).app V
@@ -801,9 +796,6 @@ theorem cupPair_cochainOfAt_cechCupProductSheafTensor_comp_map
     (unitTensor_cechAlexanderWhitney_sliceMor β U hU c e)
   exact key.trans (cochainOfAtTo_eq_comp_ιTotalCechTo U hU _ _ _).symm
 
-set_option maxHeartbeats 1000000 in
--- the large composites of total Čech complexes and cup products in this statement are slow to
--- elaborate and unify
 /-- **The Čech cup product of two Čech cocycles in degree `0`, followed by a multiplication, on
 cycles**: the cocycle of the total Čech complex of the target attached to their
 Alexander–Whitney product. -/
@@ -820,7 +812,8 @@ theorem cyclesMap_cechCupProductSheafTensor_comp_iCycles
           (Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj
           (sheafTensor.{u, u, u, u, u} S.sheaf)
           (ComplexShape.up ℤ) 0 0 0 (add_zero 0) ≫ μ.f 0).val.app V
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction S.sheaf).unit.app
+        (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf S.sheaf)
+          (𝟙 (ringSheaf S.sheaf).obj)).unit.app
           (PresheafOfModules.tensorObj
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf F 0).obj.X 0).val
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj.X 0).val)).app V
@@ -969,9 +962,6 @@ theorem totalCupPairing_cechBaseClass_comp_cohomologyMap_apply
     (totalCupPairing_cechBaseClass_comp_cohomologyMap S U hU K L M μ z w z₀ hz₀)
   exact Eq.trans rfl h
 
-set_option maxHeartbeats 1000000 in
--- the large composites of total Čech complexes and cup products in this statement are slow to
--- elaborate and unify
 /-- **The class of the product cycle is the class of the Alexander–Whitney product of the two
 Čech cocycles.** -/
 theorem cechBaseClass_cyclesMap_cechCupProductSheafTensor_apply
@@ -987,7 +977,8 @@ theorem cechBaseClass_cyclesMap_cechCupProductSheafTensor_apply
           (Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj
           (sheafTensor.{u, u, u, u, u} S.sheaf)
           (ComplexShape.up ℤ) 0 0 0 (add_zero 0) ≫ μ.f 0).val.app V
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction S.sheaf).unit.app
+        (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf S.sheaf)
+          (𝟙 (ringSheaf S.sheaf).obj)).unit.app
           (PresheafOfModules.tensorObj
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf F 0).obj.X 0).val
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj.X 0).val)).app V
@@ -1100,7 +1091,8 @@ theorem cohomologyMap_totalCupPairing_cechSheafClass_eq_cycles
           (Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj
           (sheafTensor.{u, u, u, u, u} S.sheaf)
           (ComplexShape.up ℤ) 0 0 0 (add_zero 0) ≫ μ.f 0).val.app V
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction S.sheaf).unit.app
+        (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf S.sheaf)
+          (𝟙 (ringSheaf S.sheaf).obj)).unit.app
           (PresheafOfModules.tensorObj
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf F 0).obj.X 0).val
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj.X 0).val)).app V
@@ -1176,7 +1168,8 @@ theorem cycles_class_eq_cechSheafClass_cechAWCochain
           (Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj
           (sheafTensor.{u, u, u, u, u} S.sheaf)
           (ComplexShape.up ℤ) 0 0 0 (add_zero 0) ≫ μ.f 0).val.app V
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction S.sheaf).unit.app
+        (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf S.sheaf)
+          (𝟙 (ringSheaf S.sheaf).obj)).unit.app
           (PresheafOfModules.tensorObj
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf F 0).obj.X 0).val
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj.X 0).val)).app V
@@ -1243,7 +1236,8 @@ theorem cohomologyMap_totalCupPairing_cechSheafClass
           (Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj
           (sheafTensor.{u, u, u, u, u} S.sheaf)
           (ComplexShape.up ℤ) 0 0 0 (add_zero 0) ≫ μ.f 0).val.app V
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction S.sheaf).unit.app
+        (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf S.sheaf)
+          (𝟙 (ringSheaf S.sheaf).obj)).unit.app
           (PresheafOfModules.tensorObj
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf F 0).obj.X 0).val
             ((Stacks.Cech.Hypercohomology.singlePlus S.sheaf G 0).obj.X 0).val)).app V
@@ -1343,7 +1337,8 @@ theorem singleIntMultiplication_exteriorProductComponent_val_app (p p' : ℕ)
         (Stacks.Cech.Hypercohomology.singlePlus A (deRhamTerm B p') 0).obj
         (sheafTensor.{u, u, u, u, u} A) (ComplexShape.up ℤ) 0 0 0 (add_zero 0) ≫
         (singleIntMultiplication (exteriorProductComponent B p p')).f 0).val.app V
-        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction A).unit.app
+        (((PresheafOfModules.sheafificationAdjunction (R := ringSheaf A)
+          (𝟙 (ringSheaf A).obj)).unit.app
           (PresheafOfModules.tensorObj
             ((Stacks.Cech.Hypercohomology.singlePlus A (deRhamTerm B p) 0).obj.X 0).val
             ((Stacks.Cech.Hypercohomology.singlePlus A (deRhamTerm B p') 0).obj.X 0).val)).app V
@@ -1355,10 +1350,8 @@ theorem singleIntMultiplication_exteriorProductComponent_val_app (p p' : ℕ)
             (deRhamTerm B p)).hom.val.app V x)
           ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
             (deRhamTerm B p')).hom.val.app V y)) :=
-  (DFunLike.congr_arg _
-    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply A _ V _)).trans
-    ((singleIntMultiplication_val_app _ V x y).trans (congrArg _
-      (AlgebraicGeometry.SheafOfModules.exteriorProductComponent_unit_apply B p p' V _ _)))
+  (singleIntMultiplication_val_app _ V x y).trans (congrArg _
+    (AlgebraicGeometry.SheafOfModules.exteriorProductComponent_unit_apply B p p' V _ _))
 
 /-- Reindexing the degree of a Hodge cohomology class is the identification of the two
 cohomology modules. -/

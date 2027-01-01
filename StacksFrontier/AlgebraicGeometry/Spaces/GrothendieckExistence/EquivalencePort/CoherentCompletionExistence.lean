@@ -6,16 +6,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentCompletionLeftExac
 public import StacksFrontier.AlgebraicGeometry.Spaces.SliceAffineComparison
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteDirectImageChartSections
 
-attribute [local instance] AlgebraicGeometry.Space.additive_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.epi_completionTermProjection
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderCokernels
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderKernels
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 namespace AlgebraicGeometry.Space.C1573
 end AlgebraicGeometry.Space.C1573
 
@@ -76,27 +66,13 @@ universe polymorphic, as is its Grothendieck abelian structure, and both leave u
 constraints stuck when instance search tries them on
 `AlgebraicGeometry.Space.Modules`; the instance of Mathlib is the one used throughout. -/
 open _root_.AlgebraicGeometry.Space.C1573
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
     (𝓘 : (SheafOfModules.unit
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).Submodule)
-
-/-- Kernels of `𝒪_F`-modules, found once (instance search for them times out). -/
-theorem hasKernels_modules_CoherentCompletionExistence :
-    HasKernels (Modules.{u, u} B S hS F hF) :=
-  inferInstance
-
-attribute [local instance 10000]
-  AlgebraicGeometry.Space.hasKernels_modules_CoherentCompletionExistence
-
-/-- Each kernel of `𝒪_F`-modules, from `hasKernels_modules_CoherentCompletionExistence`. -/
-theorem hasKernel_modules_CoherentCompletionExistence
-    {M N : Modules.{u, u} B S hS F hF} (f : M ⟶ N) : HasKernel f :=
-  HasKernels.has_limit f
-
-attribute [local instance 10000]
-  AlgebraicGeometry.Space.hasKernel_modules_CoherentCompletionExistence
 
 /-! ### Detecting isomorphisms and annihilation on the affine charts -/
 
@@ -362,7 +338,7 @@ theorem C1573.exists_algebraization (hI : 𝓘.toSheafOfModules.IsQuasicoherentO
     obtain ⟨n⟩ := n
     refine (cancel_epi (completionTermProjection B S hS F hF 𝓘 hI M n)).1 ?_
     rw [completionTermProjection_naturality]
-    change completionTermProjection B S hS F hF 𝓘 hI M n ≫
+    show completionTermProjection B S hS F hF 𝓘 hI M n ≫
         formalPullbackCompletionLevel B S hS F hF 𝓘 E.property G.obj α' n ≫ α'.app (op n) = _
     exact (Category.assoc (completionTermProjection B S hS F hF 𝓘 hI M n)
       (formalPullbackCompletionLevel B S hS F hF 𝓘 E.property G.obj α' n)

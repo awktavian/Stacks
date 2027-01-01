@@ -45,15 +45,14 @@ All results are in the namespace `AlgebraicGeometry.Space`.
 No declaration here carries a `stacks` attribute: these are steps of the proof of Stacks 0DPJ.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 open Stacks.Cohomology.SiteModules
 
 universe u
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -138,7 +137,7 @@ theorem noetherianSpace_and_dim_le_chartScheme_smallBaseChange_idEtaleChart_of_s
       topologicalKrullDim (chartScheme ((smallBaseChange B S hS f hp).obj
         (idEtaleChart B S hS U))) ≤ ((1 : ℕ) : WithBot ℕ∞) := by
   set W := (smallBaseChange B S hS f hp).obj (idEtaleChart B S hS U)
-  let Z := (SmallEtale.toOver B S hS X.obj).obj W
+  let Z := (SmallEtale.toOver B S hS X.1).obj W
   -- the structure map of `W` is an isomorphism, being a base change of an identity
   have : IsIso W.obj.hom :=
     (hp.isPullback (𝟙 (yoneda.obj U))).isIso_fst_of_isIso (inst := IsIso.id _)
@@ -151,7 +150,7 @@ theorem noetherianSpace_and_dim_le_chartScheme_smallBaseChange_idEtaleChart_of_s
       InducedCategory.hom_ext (IsIso.inv_hom_id W.obj.hom)⟩⟩
   have sq : IsPullback p (representedSpaceMap B S hS qZ) f (𝟙 _) :=
     IsPullback.of_horiz_isIso ⟨InducedCategory.hom_ext (by
-      change W.obj.hom ≫ f.hom = yoneda.map qZ ≫ 𝟙 _
+      show W.obj.hom ≫ f.hom = yoneda.map qZ ≫ 𝟙 _
       rw [Category.comp_id, Functor.map_preimage])⟩
   have hprop : _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map qZ) :=
     isProper_toScheme_map_of_isProper_yoneda_map B S hS qZ
@@ -163,7 +162,7 @@ theorem noetherianSpace_and_dim_le_chartScheme_smallBaseChange_idEtaleChart_of_s
     LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map qZ)
   have : _root_.AlgebraicGeometry.IsNoetherian T := ⟨⟩
   refine ⟨inferInstanceAs (NoetherianSpace T), ?_⟩
-  change topologicalKrullDim T ≤ _
+  show topologicalKrullDim T ≤ _
   rw [← dimension_yoneda_eq_topologicalKrullDim B S hS Z,
     dimension_eq_of_iso B S hS (isAlgebraicSpace_yoneda B S hS Z) X.property (asIso W.obj.hom)]
   exact_mod_cast dimension_le_one_of_hasRelativeDimensionLE_one_of_subsingleton f hd
@@ -177,11 +176,11 @@ Noetherian scheme of dimension at most one which `X` is
 Stacks 02UZ). -/
 theorem isZero_rightDerived_modulePushforward_of_hasRelativeDimensionLE_one_of_subsingleton
     (hf : IsProper B S hS f.hom) (hd : HasRelativeDimensionLE 1 B S hS f.hom)
-    (M : Modules.{u, u} B S hS X.obj X.property) [M.IsQuasicoherentOnSite] {q : ℕ} (hq : 2 ≤ q) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    (M : Modules.{u, u} B S hS X.1 X.2) [M.IsQuasicoherentOnSite] {q : ℕ} (hq : 2 ≤ q) :
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     have := modulePushforward_additive B S hS f
     IsZero (((modulePushforward B S hS f).rightDerived q).obj M) := by
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
   have := modulePushforward_additive B S hS f
   have hp := relativelyRepresentable_of_hasRelativeDimensionLE_one_of_subsingleton f hf hd
   let V := idEtaleChart B S hS U
@@ -206,15 +205,15 @@ include hU hAff hNoeth in
 locally Noetherian one-point base: `R^q f_*𝒪_X = 0` for `q ≥ 2`. -/
 theorem isLE_one_derivedModulePushforward_structureModule_of_subsingleton
     (hf : IsProper B S hS f.hom) (hd : HasRelativeDimensionLE 1 B S hS f.hom) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
     letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U))
     ((derivedModulePushforward B S hS f).obj
       ((DerivedCategory.singleFunctor _ 0).obj (structureModule X))).IsLE 1 := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
   let := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U))
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
   have := modulePushforward_additive B S hS f
   rw [DerivedCategory.isLE_iff]
   intro n hn

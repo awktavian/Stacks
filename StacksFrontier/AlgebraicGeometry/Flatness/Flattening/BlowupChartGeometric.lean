@@ -26,7 +26,7 @@ universe u
 namespace Stacks.Blowup
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (ℐ : S.IdealSheafData) (U : S.affineOpens)
-  {a : Γ(S, U.val)} [ha : Fact (a ∈ ℐ.ideal U)] {UX : X.Opens}
+  {a : Γ(S, U.1)} [ha : Fact (a ∈ ℐ.ideal U)] {UX : X.Opens}
 
 /-- **The section ring of the base change of a chart is the chart ring's own base change, as a
 module over the chart ring.** The isomorphism
@@ -34,8 +34,8 @@ module over the chart ring.** The isomorphism
 projection to the blowup, so it is an isomorphism of algebras over the chart ring as well as
 over `Γ(X, U_X)`. -/
 theorem chartBaseChangeSectionAlgEquiv_includeRight (hUXaff : IsAffineOpen UX)
-    (hUX : UX ≤ f ⁻¹ᵁ U.val) (t : Blowup (ℐ.ideal U) a) :
-    letI : Algebra Γ(S, U.val) Γ(X, UX) := (f.appLE U.val UX hUX).hom.toAlgebra
+    (hUX : UX ≤ f ⁻¹ᵁ U.1) (t : Blowup (ℐ.ideal U) a) :
+    letI : Algebra Γ(S, U.1) Γ(X, UX) := (f.appLE U.1 UX hUX).hom.toAlgebra
     letI : Algebra Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
         chartBaseChangeOpen f ℐ U (a := a) UX) :=
       ((pullback.fst f (blowUpToBase ℐ)).appLE UX (chartBaseChangeOpen f ℐ U (a := a) UX)
@@ -45,9 +45,9 @@ theorem chartBaseChangeSectionAlgEquiv_includeRight (hUXaff : IsAffineOpen UX)
           (chartBaseChangeOpen f ℐ U (a := a) UX)
           (chartBaseChangeOpen_le_preimage_snd f ℐ U (a := a) (UX := UX))).hom
         ((chartSectionRingIsoBlowup ℐ U (a := a)).inv.hom t) := by
-  let : Algebra Γ(S, U.val) Γ(X, UX) := (f.appLE U.val UX hUX).hom.toAlgebra
-  let : Algebra Γ(S, U.val) Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a)) :=
-    ((blowUpToBase ℐ).appLE U.val (blowUpChartImage ℐ U (a := a))
+  let : Algebra Γ(S, U.1) Γ(X, UX) := (f.appLE U.1 UX hUX).hom.toAlgebra
+  let : Algebra Γ(S, U.1) Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a)) :=
+    ((blowUpToBase ℐ).appLE U.1 (blowUpChartImage ℐ U (a := a))
       (blowUpChartImage_le_preimage ℐ U (a := a))).hom.toAlgebra
   let : Algebra Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
       chartBaseChangeOpen f ℐ U (a := a) UX) :=
@@ -177,10 +177,11 @@ public theorem nonempty_free_quotient_torsion_of_algEquiv
   let ψ : (B ⊗[A] M) ≃ₗ[A] (B₀ ⊗[A] M) :=
     TensorProduct.congr eB.toLinearEquiv (LinearEquiv.refl A M)
   have hψ : ∀ (b : B) (w : B ⊗[A] M), ψ (b • w) = b • ψ w := fun b w ↦ by
-    induction w using TensorProduct.inductionOn with
+    induction w using TensorProduct.induction_on with
+    | zero => simp
     | tmul cc m =>
       rw [TensorProduct.smul_tmul']
-      change (eB (b * cc)) ⊗ₜ[A] m = (b • eB cc) ⊗ₜ[A] m
+      show (eB (b * cc)) ⊗ₜ[A] m = (b • eB cc) ⊗ₜ[A] m
       rw [Algebra.smul_def, map_mul]
       rfl
     | add x y hx hy => simp only [smul_add, map_add, hx, hy]
@@ -244,7 +245,7 @@ public theorem exists_prime_comap_of_ringEquiv {B B₀ C T : Type u} [CommRing B
   · simpa [Ideal.mem_comap] using hg
   · refine Ideal.ext fun x ↦ ?_
     rw [Ideal.mem_comap, Ideal.mem_comap]
-    change e.symm (φ x) ∈ _ ↔ _
+    show e.symm (φ x) ∈ _ ↔ _
     rw [hφ x, ← Ideal.mem_comap, hcomap, Ideal.mem_comap, hικ x]
 
 /-! ### The sections of the strict transform on the base change of a chart -/
@@ -257,17 +258,17 @@ namespace Stacks.Blowup
 become free of rank `r` after inverting the image of `g`. -/
 public theorem nonempty_free_sections_chartBaseChange {S X : Scheme.{u}} [IsAffine X]
     (f : X ⟶ S) (F : X.Modules) [F.IsQuasicoherent] (ℐ : S.IdealSheafData)
-    (U : S.affineOpens) {a : Γ(S, U.val)} [Fact (a ∈ ℐ.ideal U)]
-    (hUX : (⊤ : X.Opens) ≤ f ⁻¹ᵁ U.val) (r : ℕ) :
-    letI : Algebra Γ(S, U.val) Γ(X, ⊤) := (f.appLE U.val (⊤ : X.Opens) hUX).hom.toAlgebra
-    ∀ g : Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a,
+    (U : S.affineOpens) {a : Γ(S, U.1)} [Fact (a ∈ ℐ.ideal U)]
+    (hUX : (⊤ : X.Opens) ≤ f ⁻¹ᵁ U.1) (r : ℕ) :
+    letI : Algebra Γ(S, U.1) Γ(X, ⊤) := (f.appLE U.1 (⊤ : X.Opens) hUX).hom.toAlgebra
+    ∀ g : Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a,
       Nonempty (LocalizedModule (Submonoid.powers g)
-          (((Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a) ⊗[Γ(X, ⊤)] Γ(F, ⊤)) ⧸
-            Submodule.torsion' (Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a)
-              ((Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a) ⊗[Γ(X, ⊤)] Γ(F, ⊤))
+          (((Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a) ⊗[Γ(X, ⊤)] Γ(F, ⊤)) ⧸
+            Submodule.torsion' (Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a)
+              ((Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a) ⊗[Γ(X, ⊤)] Γ(F, ⊤))
               (Submonoid.powers (algebraMap Γ(X, ⊤)
-                (Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a)
-                (algebraMap Γ(S, U.val) Γ(X, ⊤) a))))
+                (Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a)
+                (algebraMap Γ(S, U.1) Γ(X, ⊤) a))))
           ≃ₗ[Localization.Away g] (Fin r → Localization.Away g)) →
       Nonempty (LocalizedModule (Submonoid.powers
             (chartBaseChangeSectionAlgEquiv f ℐ U (isAffineOpen_top X) hUX g))
@@ -276,7 +277,7 @@ public theorem nonempty_free_sections_chartBaseChange {S X : Scheme.{u}} [IsAffi
           ≃ₗ[Localization.Away (chartBaseChangeSectionAlgEquiv f ℐ U (isAffineOpen_top X) hUX g)]
           (Fin r → Localization.Away
             (chartBaseChangeSectionAlgEquiv f ℐ U (isAffineOpen_top X) hUX g))) := by
-  let : Algebra Γ(S, U.val) Γ(X, ⊤) := (f.appLE U.val (⊤ : X.Opens) hUX).hom.toAlgebra
+  let : Algebra Γ(S, U.1) Γ(X, ⊤) := (f.appLE U.1 (⊤ : X.Opens) hUX).hom.toAlgebra
   intro g hfree
   let : Algebra Γ(X, ⊤) Γ(Limits.pullback f (blowUpToBase ℐ),
       chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens)) :=
@@ -293,7 +294,7 @@ public theorem nonempty_free_sections_chartBaseChange {S X : Scheme.{u}} [IsAffi
         (Submonoid.powers (algebraMap Γ(X, ⊤)
           Γ(Limits.pullback f (blowUpToBase ℐ),
             chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens))
-          (algebraMap Γ(S, U.val) Γ(X, ⊤) a))))
+          (algebraMap Γ(S, U.1) Γ(X, ⊤) a))))
       ≃ₗ[Γ(Limits.pullback f (blowUpToBase ℐ),
         chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens))]
       Γ(Stacks.StrictTransform.sheaf f (blowUpToBase ℐ) (exceptionalIdeal ℐ) F,
@@ -305,7 +306,7 @@ public theorem nonempty_free_sections_chartBaseChange {S X : Scheme.{u}} [IsAffi
       (chartBaseChangeOpen_le_preimage_fst f ℐ U (a := a) (UX := (⊤ : X.Opens)))
       (algebraMap Γ(X, ⊤) Γ(Limits.pullback f (blowUpToBase ℐ),
         chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens))
-        (algebraMap Γ(S, U.val) Γ(X, ⊤) a))
+        (algebraMap Γ(S, U.1) Γ(X, ⊤) a))
       (ideal_comap_exceptionalIdeal_chartBaseChangeOpen f ℐ U (isAffineOpen_top X) hUX)
   have hbij : Function.Bijective (algebraMap
       Γ(Limits.pullback f (blowUpToBase ℐ),
@@ -316,7 +317,7 @@ public theorem nonempty_free_sections_chartBaseChange {S X : Scheme.{u}} [IsAffi
     (chartBaseChangeSectionAlgEquiv f ℐ U (isAffineOpen_top X) hUX g) r
     (nonempty_free_quotient_torsion_of_algEquiv Γ(F, ⊤)
       (chartBaseChangeSectionAlgEquiv f ℐ U (isAffineOpen_top X) hUX)
-      (algebraMap Γ(S, U.val) Γ(X, ⊤) a) r g hfree)
+      (algebraMap Γ(S, U.1) Γ(X, ⊤) a) r g hfree)
 
 end Stacks.Blowup
 

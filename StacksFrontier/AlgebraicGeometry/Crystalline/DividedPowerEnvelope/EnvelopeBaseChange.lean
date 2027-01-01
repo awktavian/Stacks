@@ -54,7 +54,7 @@ public noncomputable def baseChangeDPMorphism {A : DividedPowerRing.{max u v}}
   have hp : IdealPair.Hom.comp p (IdealPair.Hom.ofRingHom f hJ) =
       IdealPair.Hom.ofDPMorphism D'.structureMap :=
     IdealPair.Hom.ext_toRingHom _ _ D'.algebraMap_comp
-  exact ((D.homEquiv D'.object D'.structureMap).symm ⟨p, hp⟩).val
+  exact ((D.homEquiv D'.object D'.structureMap).symm ⟨p, hp⟩).1
 
 private lemma baseChangeDPMorphism_comp_structureMap (f : A →+* B)
     (g : B →+* B') (J : Ideal B) (hJ : A.ideal.map f ≤ J)
@@ -67,7 +67,7 @@ private lemma baseChangeDPMorphism_comp_structureMap (f : A →+* B)
   exact ((D.homEquiv D'.object D'.structureMap).symm
     ⟨IdealPair.Hom.comp D'.algebraMap
       (IdealPair.Hom.ofRingHom g le_rfl),
-      IdealPair.Hom.ext_toRingHom _ _ D'.algebraMap_comp⟩).property
+      IdealPair.Hom.ext_toRingHom _ _ D'.algebraMap_comp⟩).2
 
 /-- The restriction of a morphism out of an envelope, obtained from the universal property, to
 the base ring is the given morphism of ring--ideal pairs. -/
@@ -77,7 +77,7 @@ private lemma homEquiv_symm_comp_algebraMap {A : DividedPowerRing.{v}}
     (C : DividedPowerRing.{max u v})
     (a : DividedPowers.DPMorphism A.dividedPowers C.dividedPowers)
     (t : IdealPair.HomOver (IdealPair.Hom.ofRingHom f hJ) (IdealPair.Hom.ofDPMorphism a)) :
-    ((D.homEquiv C a).symm t).val.toRingHom.comp D.algebraMap.toRingHom = t.val.toRingHom :=
+    ((D.homEquiv C a).symm t).1.toRingHom.comp D.algebraMap.toRingHom = t.1.toRingHom :=
   congrArg IdealPair.Hom.toRingHom
     ((D.homEquiv_apply C a ((D.homEquiv C a).symm t)).symm.trans
       (congrArg Subtype.val ((D.homEquiv C a).apply_symm_apply t)))
@@ -155,7 +155,7 @@ private lemma envelopeDPMorphism_ext {A : DividedPowerRing.{v}}
   let e := D.homEquiv C a
   have he : e ⟨p, hpA⟩ = e ⟨q, hqA⟩ := by
     apply Subtype.ext
-    show (e ⟨p, hpA⟩).val = (e ⟨q, hqA⟩).val
+    show (e ⟨p, hpA⟩).1 = (e ⟨q, hqA⟩).1
     rw [D.homEquiv_apply C a ⟨p, hpA⟩,
       D.homEquiv_apply C a ⟨q, hqA⟩]
     exact IdealPair.Hom.ext_toRingHom _ _ hpB
@@ -188,17 +188,17 @@ private theorem dividedPowerEnvelope_baseChange_of_extends
       dividedPowers := δ }
   let inc : DividedPowers.DPMorphism D.object.dividedPowers C.dividedPowers :=
     { toRingHom := ι
-      ideal_comp := hδ.ideal_comp
-      dpow_comp := hδ.dpow_comp }
+      ideal_comp := hδ.1
+      dpow_comp := hδ.2 }
   let a : DividedPowers.DPMorphism A.dividedPowers C.dividedPowers :=
     inc.comp D.structureMap
   have hικ : κ.comp (algebraMap B B') =
       ι.comp D.algebraMap.toRingHom := by
-    change Algebra.TensorProduct.includeRight.toRingHom.comp (algebraMap B B') =
+    show Algebra.TensorProduct.includeRight.toRingHom.comp (algebraMap B B') =
       Algebra.TensorProduct.includeLeftRingHom.comp (algebraMap B D.object)
     exact Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap.symm
   have hκ : (J.map (algebraMap B B')).map κ ≤ C.ideal := by
-    change (J.map (algebraMap B B')).map κ ≤ D.object.ideal.map ι
+    show (J.map (algebraMap B B')).map κ ≤ D.object.ideal.map ι
     rw [Ideal.map_map, hικ, ← Ideal.map_map]
     exact Ideal.map_mono D.algebraMap.ideal_comp
   let p : IdealPair.Hom (J.map (algebraMap B B')) C.ideal :=
@@ -210,16 +210,16 @@ private theorem dividedPowerEnvelope_baseChange_of_extends
     apply IdealPair.Hom.ext_toRingHom
     apply RingHom.ext
     intro x
-    change κ (algebraMap B B' (f x)) = ι (D.structureMap x)
+    show κ (algebraMap B B' (f x)) = ι (D.structureMap x)
     have hx := congrArg (fun h : B →+* D.object ⊗[B] B' => h (f x)) hικ
     have hstr := congrArg (fun h : A →+* D.object => h x) D.algebraMap_comp
     change D.algebraMap.toRingHom (f x) = D.structureMap.toRingHom x at hstr
-    change κ (algebraMap B B' (f x)) = ι (D.structureMap.toRingHom x)
+    show κ (algebraMap B B' (f x)) = ι (D.structureMap.toRingHom x)
     exact hx.trans (congrArg ι hstr)
   let q : DividedPowers.DPMorphism D'.object.dividedPowers C.dividedPowers :=
-    ((D'.homEquiv C a).symm ⟨p, hp⟩).val
+    ((D'.homEquiv C a).symm ⟨p, hp⟩).1
   have hqA : q.comp D'.structureMap = a :=
-    ((D'.homEquiv C a).symm ⟨p, hp⟩).property
+    ((D'.homEquiv C a).symm ⟨p, hp⟩).2
   have hqB : q.toRingHom.comp D'.algebraMap.toRingHom = κ :=
     homEquiv_symm_comp_algebraMap _ _ _ D' C a ⟨p, hp⟩
   let r : (D.object ⊗[B] B') →+* D'.object :=
@@ -228,7 +228,7 @@ private theorem dividedPowerEnvelope_baseChange_of_extends
   have hrι : r.comp ι = δCanon.toRingHom := by
     apply RingHom.ext
     intro x
-    change r (x ⊗ₜ[B] 1) = δCanon.toRingHom x
+    show r (x ⊗ₜ[B] 1) = δCanon.toRingHom x
     have hx := baseChangeTensorRingHom_tmul f J hJ D rfl D' x 1
     simpa only [r, δCanon, map_one, mul_one] using hx
   have hrDP : δ.IsDPMorphism D'.object.dividedPowers r :=
@@ -236,8 +236,8 @@ private theorem dividedPowerEnvelope_baseChange_of_extends
       D'.object.dividedPowers ι r rfl hδ (by rw [hrι]; exact δCanon.isDPMorphism)
   let rDP : DividedPowers.DPMorphism C.dividedPowers D'.object.dividedPowers :=
     { toRingHom := r
-      ideal_comp := hrDP.ideal_comp
-      dpow_comp := hrDP.dpow_comp }
+      ideal_comp := hrDP.1
+      dpow_comp := hrDP.2 }
   have hqδ : q.comp δCanon = inc := by
     apply envelopeDPMorphism_ext f J hJ D C a
     · calc
@@ -247,7 +247,7 @@ private theorem dividedPowerEnvelope_baseChange_of_extends
           rw [baseChangeDPMorphism_comp_structureMap]
         _ = a := hqA
     · rfl
-    · change q.toRingHom.comp
+    · show q.toRingHom.comp
           (δCanon.toRingHom.comp D.algebraMap.toRingHom) =
           ι.comp D.algebraMap.toRingHom
       rw [baseChangeDPMorphism_comp_algebraMap, ← RingHom.comp_assoc, hqB]
@@ -255,7 +255,7 @@ private theorem dividedPowerEnvelope_baseChange_of_extends
   have hrκ : r.comp κ = D'.algebraMap.toRingHom := by
     apply RingHom.ext
     intro y
-    change r (1 ⊗ₜ[B] y) = D'.algebraMap.toRingHom y
+    show r (1 ⊗ₜ[B] y) = D'.algebraMap.toRingHom y
     have hy := baseChangeTensorRingHom_tmul f J hJ D rfl D' 1 y
     simpa only [r, map_one, one_mul] using hy
   have hqr : q.toRingHom.comp r = RingHom.id _ := by
@@ -286,7 +286,7 @@ private theorem dividedPowerEnvelope_baseChange_of_extends
     · rfl
     · apply RingHom.ext
       intro y
-      change r (q.toRingHom (D'.algebraMap.toRingHom y)) =
+      show r (q.toRingHom (D'.algebraMap.toRingHom y)) =
         D'.algebraMap.toRingHom y
       have hqy := congrArg (fun t : B' →+* D.object ⊗[B] B' => t y) hqB
       change q.toRingHom (D'.algebraMap.toRingHom y) = κ y at hqy

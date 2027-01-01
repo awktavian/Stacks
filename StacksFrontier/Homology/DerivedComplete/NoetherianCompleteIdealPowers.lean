@@ -439,19 +439,20 @@ private theorem productMap_delta {D : Type u} [Category.{v} D] [Preadditive D]
       (Limits.Pi.map fun n : ℕ ↦ φ.app (op n)) ≫ Rlim.Hom.systemDelta G := by
   apply Pi.hom_ext
   intro n
-  simp only [Rlim.Hom.systemDelta, Category.assoc, Pi.map_π, Pi.lift_comp_π, Pi.lift_comp_π_assoc,
+  simp only [Rlim.Hom.systemDelta, Category.assoc, Pi.map_π, Pi.lift_π, Pi.lift_π_assoc,
     Preadditive.sub_comp, Preadditive.comp_sub, Pi.map_π_assoc, NatTrans.naturality]
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem exists_levelwise_milnor_maps {D : Type u} [Category.{v} D]
     [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
     {F G : ℕᵒᵖ ⥤ D} [HasProduct fun n : ℕ => F.obj (op n)]
     [HasProduct fun n : ℕ => G.obj (op n)] (φ : F ⟶ G) (hφ : HasEventualInverses φ) (L : D) :
     ∃ (b : limit (Rlim.Hom.homSystem L F) ⟶ limit (Rlim.Hom.homSystem L G))
-      (hδ : Rlim.Hom.shiftedHomProductMap L F G (Limits.Pi.map fun n : ℕ ↦ φ.app (op n)) ≫
-          Rlim.delta (Rlim.Hom.shiftedHomSystem L G) =
-        Rlim.delta (Rlim.Hom.shiftedHomSystem L F) ≫
-          Rlim.Hom.shiftedHomProductMap L F G (Limits.Pi.map fun n : ℕ ↦ φ.app (op n))),
+      (hδ : Rlim.delta (Rlim.Hom.shiftedHomSystem L F) ≫
+          Rlim.Hom.shiftedHomProductMap L F G (Limits.Pi.map fun n : ℕ ↦ φ.app (op n)) =
+        Rlim.Hom.shiftedHomProductMap L F G (Limits.Pi.map fun n : ℕ ↦ φ.app (op n)) ≫
+          Rlim.delta (Rlim.Hom.shiftedHomSystem L G)),
       IsIso b ∧
       IsIso (cokernel.map (Rlim.delta (Rlim.Hom.shiftedHomSystem L F))
         (Rlim.delta (Rlim.Hom.shiftedHomSystem L G))
@@ -467,13 +468,11 @@ private theorem exists_levelwise_milnor_maps {D : Type u} [Category.{v} D]
   have e₀ : (levelwiseRep φ H).productFirst =
       Rlim.Hom.homProductMap L F G (Limits.Pi.map fun n : ℕ ↦ φ.app (op n)) := by
     dsimp [Rlim.Hom.homProductMap, Rlim.Hom.homProductComparison]
-    rw [← comparison_levelwiseRep]
-    exact (IsIso.inv_hom_id_assoc _ _).symm
+    rw [← comparison_levelwiseRep, IsIso.inv_hom_id_assoc]
   have e₁ : (levelwiseRep φ J).productFirst =
       Rlim.Hom.shiftedHomProductMap L F G (Limits.Pi.map fun n : ℕ ↦ φ.app (op n)) := by
-    change _ = inv (piComparison J _) ≫ J.map _ ≫ piComparison J _
-    rw [← comparison_levelwiseRep]
-    exact (IsIso.inv_hom_id_assoc _ _).symm
+    show _ = inv (piComparison J _) ≫ J.map _ ≫ piComparison J _
+    rw [← comparison_levelwiseRep, IsIso.inv_hom_id_assoc]
   have e₂ : (levelwiseRep φ J).productSecond =
       Rlim.Hom.shiftedHomProductMap L F G (Limits.Pi.map fun n : ℕ ↦ φ.app (op n)) := by
     rw [levelwiseRep_productSecond, e₁]
@@ -487,6 +486,7 @@ private theorem exists_levelwise_milnor_maps {D : Type u} [Category.{v} D]
     (levelwiseRep_represents φ hφ H φ₀ hφ₀) (levelwiseRep_represents φ hφ J φ₁ hφ₁) e₀ e₁ e₂
   exact ⟨mapLim _ _ φ₀, hδ, hb, hcoker ▸ hc, hlim⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- A morphism of derived-limit triangles whose middle and last maps are the levelwise
 product map of a natural map with eventual inverses is an isomorphism on derived limits. -/
 private theorem isIso_hom₁_of_hasEventualInverses {D : Type u} [Category.{v} D]
@@ -623,10 +623,10 @@ public theorem isDerivedLimitWithProjections_of_map_of_equivalence
   have hd : U.map dF ≫ e.hom = e.hom ≫ dG := by
     apply Pi.hom_ext
     intro n
-    rw [Category.assoc, he n, Category.assoc, Pi.lift_comp_π,
+    rw [Category.assoc, he n, Category.assoc, Pi.lift_π,
       Preadditive.comp_sub, he n, ← Category.assoc, he (n + 1)]
     dsimp only [pr, dF]
-    rw [← U.map_comp, Pi.lift_comp_π, U.map_sub, U.map_comp]
+    rw [← U.map_comp, Pi.lift_π, U.map_sub, U.map_comp]
     rfl
   let a : U.obj X ⟶ Q := Pi.lift fun n : ℕ ↦ U.map (p n)
   have hf : U.map (Pi.lift p) ≫ e.hom = a := by
@@ -634,9 +634,9 @@ public theorem isDerivedLimitWithProjections_of_map_of_equivalence
     intro n
     rw [Category.assoc, he n]
     dsimp only [a]
-    rw [Pi.lift_comp_π]
+    rw [Pi.lift_π]
     dsimp only [pr]
-    rw [← U.map_comp, Pi.lift_comp_π]
+    rw [← U.map_comp, Pi.lift_π]
   let g : P ⟶ X⟦(1 : ℤ)⟧ := U.preimage
     (e.hom ≫ δ ≫ (U.commShiftIso (1 : ℤ)).inv.app X)
   have hg : e.hom ≫ δ = U.map g ≫ (U.commShiftIso (1 : ℤ)).hom.app X := by
@@ -646,11 +646,11 @@ public theorem isDerivedLimitWithProjections_of_map_of_equivalence
   apply (U.map_distinguished_iff (Triangle.mk (Pi.lift p) dF g)).1
   refine Pretriangulated.isomorphic_distinguished (Triangle.mk a dG δ) ha _
     (Triangle.isoMk _ _ (Iso.refl _) e e ?_ ?_ ?_)
-  · change U.map (Pi.lift p) ≫ e.hom = 𝟙 _ ≫ _
+  · show U.map (Pi.lift p) ≫ e.hom = 𝟙 _ ≫ _
     simpa using hf
-  · change U.map dF ≫ e.hom = e.hom ≫ dG
+  · show U.map dF ≫ e.hom = e.hom ≫ dG
     exact hd
-  · change (U.map g ≫ (U.commShiftIso (1 : ℤ)).hom.app X) ≫
+  · show (U.map g ≫ (U.commShiftIso (1 : ℤ)).hom.app X) ≫
       (shiftFunctor D 1).map (𝟙 _) = e.hom ≫ δ
     simpa using hg.symm
 
@@ -757,7 +757,7 @@ public theorem powerSpan_antitone {r : ℕ} (g : Fin r → R) {m n : ℕ} (h : n
       Ideal.span (Set.range fun i ↦ g i ^ (n + 1)) := by
   rw [Ideal.span_le]
   rintro _ ⟨i, rfl⟩
-  change g i ^ (m + 1) ∈ _
+  show g i ^ (m + 1) ∈ _
   rw [show m + 1 = (m - n) + (n + 1) by omega, pow_add]
   exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩)
 
@@ -889,6 +889,7 @@ public theorem nonempty_proIso_koszulPowerSystem_idealPowerQuotientSystem_comp
   ⟨proIsoOfHasEventualInverses _
     ((koszulIdealPowerComparison_hasEventualInverses g J hJ).whiskerRight L)⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The pinned unit of Stacks 091Z followed by the Koszul augmentation is the quotient map
 `R ⟶ R/(gᵢ^(n+1))`, in degree zero. -/
 private theorem koszulPowerUnitChain_comp_augmentation {r : ℕ} (g : Fin r → R) (n : ℕ) :
@@ -896,8 +897,8 @@ private theorem koszulPowerUnitChain_comp_augmentation {r : ℕ} (g : Fin r → 
         (Koszul.koszulAugmentation (fun i ↦ g i ^ (n + 1))).f 0 =
       ModuleCat.ofHom (Ideal.span (Set.range fun i ↦ g i ^ (n + 1))).mkQ := by
   have hchain : ∀ (m : ℕ) (a : R), (AdicKoszul.koszulPowerUnitChain g m).f 0 a =
-      (a • ⟨ExteriorAlgebra.ιMulti R 0 (fun i ↦ Fin.elim0 i),
-        Koszul.ιMulti_mem 0 (fun i ↦ Fin.elim0 i)⟩ : ⋀[R]^0 (Fin r → R)) := by
+      a • ⟨ExteriorAlgebra.ιMulti R 0 (fun i ↦ Fin.elim0 i),
+        Koszul.ιMulti_mem 0 (fun i ↦ Fin.elim0 i)⟩ := by
     intro m a
     unfold AdicKoszul.koszulPowerUnitChain
     rcases Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
@@ -908,7 +909,7 @@ private theorem koszulPowerUnitChain_comp_augmentation {r : ℕ} (g : Fin r → 
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro a
-  change (Ideal.span (Set.range fun i ↦ g i ^ (n + 1))).mkQ
+  show (Ideal.span (Set.range fun i ↦ g i ^ (n + 1))).mkQ
       (exteriorPower.zeroEquiv R (Fin r → R)
         ((AdicKoszul.koszulPowerUnitChain g n).f 0 a)) = _
   rw [hchain, map_smul]
@@ -932,7 +933,7 @@ public theorem koszulPowerUnit_comp_koszulIdealPowerComparison {r : ℕ} (g : Fi
     NatTrans.ofOpSequence_app, NoetherianKoszulProIso.koszulQuotientComparison_app,
     derivedQuotientFactor, idealPowerQuotientMap]
   rw [← Functor.map_comp, ← Functor.map_comp]
-  change _ = DerivedCategory.Q.map ((HomologicalComplex.single _ _ 0).map _) ≫ _
+  show _ = DerivedCategory.Q.map ((HomologicalComplex.single _ _ 0).map _) ≫ _
   rw [← Functor.map_comp]
   congr 1
   apply HomologicalComplex.from_single_hom_ext
@@ -955,7 +956,7 @@ public theorem comap_uliftRingEquiv_eq_span {A : Type u} [CommRing A] {r : ℕ} 
     I.comap (ULift.ringEquiv.{u, v} (R := A)).toRingHom =
       Ideal.span (Set.range fun i ↦ (ULift.up (f i) : ULift.{v} A)) := by
   subst hf
-  change Ideal.comap (ULift.ringEquiv.{u, v} (R := A)).symm.symm _ = _
+  show Ideal.comap (ULift.ringEquiv.{u, v} (R := A)).symm.symm _ = _
   rw [← Ideal.map_comap_of_equiv, Ideal.map_span, ← Set.range_comp]
   rfl
 
@@ -993,7 +994,7 @@ public theorem koszulPowerCompletion_idealPowerCone
       (Functor.whiskerRight φ (T.tensor.obj (U.obj K)))
       ((koszulIdealPowerComparison_hasEventualInverses g J hJ).whiskerRight _)
   · intro K n
-    change U.map (C.unit.app K) ≫ (C.projection n).app K ≫
+    show U.map (C.unit.app K) ≫ (C.projection n).app K ≫
         (T.tensor.obj (U.obj K)).map (φ.app ⟨n⟩) = _
     rw [reassoc_of% C.unit_projection K n]
     simp only [AdicKoszul.derivedTensorKoszulPowerUnit, derivedReductionMap, Category.assoc,
@@ -1085,7 +1086,7 @@ public theorem idealPowerDerivedLimitSolution
       rw [nat a, nat b, hmap]
     · intro m
       refine ⟨C.functor.map m ≫ inv (C.unit.app Y.obj), ?_⟩
-      change C.unit.app X ≫ (C.functor.map m ≫ inv (C.unit.app Y.obj)) = m
+      show C.unit.app X ≫ (C.functor.map m ≫ inv (C.unit.app Y.obj)) = m
       rw [← Category.assoc, show C.unit.app X ≫ C.functor.map m = m ≫ C.unit.app Y.obj from
         (nat m).symm]
       simp

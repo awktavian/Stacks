@@ -60,9 +60,6 @@ obstruction to computing the direct image directly.
 * [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_smallEtalePostcomp
-
 @[expose] public section
 
 open CategoryTheory
@@ -78,7 +75,7 @@ a chart of `X` and its postcomposite with `𝟙 X` have the same underlying obje
 site and the same structure map. -/
 theorem smallEtalePostcomp_id {X : AlgebraicSpaces B S hS}
     (h : IsEtale B S hS (𝟙 X : X ⟶ X).hom) :
-    smallEtalePostcomp B S hS (𝟙 X) h = 𝟭 (SmallEtale B S hS X.obj) := rfl
+    smallEtalePostcomp B S hS (𝟙 X) h = 𝟭 (SmallEtale B S hS X.1) := rfl
 
 /-- Étale restriction of modules depends only on the morphism, not on the proof that it is
 étale. -/
@@ -92,7 +89,7 @@ algebraic spaces is the identity functor.  It is the identity isomorphism, since
 restriction of sections along postcomposition of charts and that functor is the identity. -/
 noncomputable def etaleModulePullbackIdIso {X : AlgebraicSpaces B S hS}
     (h : IsEtale B S hS (𝟙 X : X ⟶ X).hom) :
-    etaleModulePullback.{u, m} B S hS (𝟙 X) h ≅ 𝟭 (Modules.{u, m} B S hS X.obj X.property) :=
+    etaleModulePullback.{u, m} B S hS (𝟙 X) h ≅ 𝟭 (Modules.{u, m} B S hS X.1 X.2) :=
   SheafOfModules.pushforwardId _
 
 /-- **The composition law for étale restriction of modules**: restricting along `g` and then

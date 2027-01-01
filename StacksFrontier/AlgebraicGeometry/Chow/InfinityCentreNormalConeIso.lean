@@ -75,16 +75,16 @@ abbrev conormalSituation : Stacks.RelativeSpec.RelativeSpecSituation.{u} :=
 
 /-- The affine open `Z ∩ U` of `Z`, for an affine open `U` of `X`. -/
 def subschemeAffineOpen (U : X.affineOpens) : Z.affineOpens :=
-  ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩
+  ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩
 
 /-- The spectrum of the sections of the conormal algebra over `Z ∩ U`. -/
 abbrev normalConeChartSource (U : X.affineOpens) : Scheme.{u} :=
-  Spec ((conormalSituation i).algebra.sections (subschemeAffineOpen i U).val)
+  Spec ((conormalSituation i).algebra.sections (subschemeAffineOpen i U).1)
 
 /-- The structure morphism of the chart of `C_ZX` over `U`, to `U`. -/
-def normalConeChartProj (U : X.affineOpens) : normalConeChartSource i U ⟶ U.val.toScheme :=
+def normalConeChartProj (U : X.affineOpens) : normalConeChartSource i U ⟶ U.1.toScheme :=
   Stacks.RelativeSpec.specSectionsToOpen (conormalSituation i) (subschemeAffineOpen i U) ≫
-    (i ∣_ U.val)
+    (i ∣_ U.1)
 
 /-- The chart of `C_ZX` over an affine open `U` of `X`. -/
 def normalConeChart (U : X.affineOpens) :
@@ -97,20 +97,20 @@ abbrev normalConeToX : Stacks.Conormal.normalCone i ⟶ X :=
 
 /-- **The chart of `C_ZX` over `U` is the part of `C_ZX` lying over `U`.** -/
 theorem isPullback_normalConeChart (U : X.affineOpens) :
-    IsPullback (normalConeChartProj i U) (normalConeChart i U) U.val.ι (normalConeToX i) := by
+    IsPullback (normalConeChartProj i U) (normalConeChart i U) U.1.ι (normalConeToX i) := by
   have h1 := (Stacks.RelativeSpec.gluedSpectrum (conormalSituation i)).chart_isPullback
     (subschemeAffineOpen i U)
-  have h2 := isPullback_morphismRestrict i U.val
+  have h2 := isPullback_morphismRestrict i U.1
   exact h1.flip.paste_horiz h2
 
 /-- If `V ≤ U` then `Z ∩ V ≤ Z ∩ U`. -/
-theorem subschemeAffineOpen_mono {U V : X.affineOpens} (h : V.val ≤ U.val) :
-    (subschemeAffineOpen i V).val ≤ (subschemeAffineOpen i U).val :=
+theorem subschemeAffineOpen_mono {U V : X.affineOpens} (h : V.1 ≤ U.1) :
+    (subschemeAffineOpen i V).1 ≤ (subschemeAffineOpen i U).1 :=
   fun _ hx => h hx
 
 /-- The charts of `C_ZX` over affine opens `V ≤ U` of `X` are compatible with the spectrum of the
 restriction map of the conormal algebra. -/
-theorem normalConeChart_naturality {U V : X.affineOpens} (h : V.val ≤ U.val) :
+theorem normalConeChart_naturality {U V : X.affineOpens} (h : V.1 ≤ U.1) :
     Spec.map ((conormalSituation i).algebra.right.obj.map
         (homOfLE (subschemeAffineOpen_mono i h)).op) ≫ normalConeChart i U =
       normalConeChart i V :=
@@ -123,7 +123,7 @@ abbrev normalConeCover : (Stacks.Conormal.normalCone i).OpenCover :=
 
 /-- The identification of the chart of `C_ZX` over `U` with the part of `C_ZX` over `U`. -/
 def normalConeChartIso (U : X.affineOpens) :
-    normalConeChartSource i U ≅ pullback (normalConeToX i) U.val.ι :=
+    normalConeChartSource i U ≅ pullback (normalConeToX i) U.1.ι :=
   (isPullback_normalConeChart i U).flip.isoPullback
 
 /-- The identification of the chart of `C_ZX` over `U` with the part of `C_ZX` over `U` is
@@ -146,19 +146,18 @@ instance (U : X.affineOpens) : IsOpenImmersion (normalConeChart i U) :=
 
 /-- The structure morphisms of the charts of `C_ZX` over affine opens `V ≤ U` of `X` are
 compatible with restriction. -/
-private theorem spec_map_restrict_comp_normalConeChartProj {U V : X.affineOpens} (h : V.val
-    ≤ U.val) :
+private theorem spec_map_restrict_comp_normalConeChartProj {U V : X.affineOpens} (h : V.1 ≤ U.1) :
     Spec.map ((conormalSituation i).algebra.right.obj.map
         (homOfLE (subschemeAffineOpen_mono i h)).op) ≫ normalConeChartProj i U =
       normalConeChartProj i V ≫ X.homOfLE h := by
-  rw [← cancel_mono U.val.ι, Category.assoc, Category.assoc, Scheme.homOfLE_ι,
+  rw [← cancel_mono U.1.ι, Category.assoc, Category.assoc, Scheme.homOfLE_ι,
     (isPullback_normalConeChart i U).w, (isPullback_normalConeChart i V).w, ← Category.assoc,
     normalConeChart_naturality i h]
 
 /-- The identifications of the charts of `C_ZX` with the parts of `C_ZX` over affine opens
 `V ≤ U` of `X` are compatible with restriction. -/
-theorem normalConeChartIso_naturality {U V : X.affineOpens} (h : V.val ≤ U.val) :
-    (normalConeChartIso i V).hom ≫ pullback.map (normalConeToX i) V.val.ι (normalConeToX i) U.val.ι
+theorem normalConeChartIso_naturality {U V : X.affineOpens} (h : V.1 ≤ U.1) :
+    (normalConeChartIso i V).hom ≫ pullback.map (normalConeToX i) V.1.ι (normalConeToX i) U.1.ι
         (𝟙 _) (X.homOfLE h) (𝟙 X) (by simp) (by simp) =
       Spec.map ((conormalSituation i).algebra.right.obj.map
         (homOfLE (subschemeAffineOpen_mono i h)).op) ≫ (normalConeChartIso i U).hom := by
@@ -174,11 +173,11 @@ of morphisms out of the parts of `C_ZX` over the affine opens of `X`, compatible
 inclusions. -/
 theorem map_comp_normalConeChartIso_inv_comp {T : Scheme.{u}}
     (g : ∀ U : X.affineOpens, normalConeChartSource i U ⟶ T)
-    (hg : ∀ {U V : X.affineOpens} (h : V.val ≤ U.val),
+    (hg : ∀ {U V : X.affineOpens} (h : V.1 ≤ U.1),
       Spec.map ((conormalSituation i).algebra.right.obj.map
         (homOfLE (subschemeAffineOpen_mono i h)).op) ≫ g U = g V)
-    {U V : X.affineOpens} (h : V.val ≤ U.val) :
-    pullback.map (normalConeToX i) V.val.ι (normalConeToX i) U.val.ι (𝟙 _) (X.homOfLE h) (𝟙 X)
+    {U V : X.affineOpens} (h : V.1 ≤ U.1) :
+    pullback.map (normalConeToX i) V.1.ι (normalConeToX i) U.1.ι (𝟙 _) (X.homOfLE h) (𝟙 X)
         (by simp) (by simp) ≫ (normalConeChartIso i U).inv ≫ g U =
       (normalConeChartIso i V).inv ≫ g V := by
   rw [← cancel_epi (normalConeChartIso i V).hom, ← Category.assoc,
@@ -190,7 +189,7 @@ theorem map_comp_normalConeChartIso_inv_comp {T : Scheme.{u}}
 the charts of `C_ZX` over the affine opens of `X`, compatible with restriction, glues to a
 morphism out of `C_ZX`. -/
 def normalConeGlue {T : Scheme.{u}} (g : ∀ U : X.affineOpens, normalConeChartSource i U ⟶ T)
-    (hg : ∀ {U V : X.affineOpens} (h : V.val ≤ U.val),
+    (hg : ∀ {U V : X.affineOpens} (h : V.1 ≤ U.1),
       Spec.map ((conormalSituation i).algebra.right.obj.map
         (homOfLE (subschemeAffineOpen_mono i h)).op) ≫ g U = g V) :
     Stacks.Conormal.normalCone i ⟶ T :=
@@ -201,7 +200,7 @@ def normalConeGlue {T : Scheme.{u}} (g : ∀ U : X.affineOpens, normalConeChartS
 chart of `C_ZX`. -/
 theorem normalConeChart_normalConeGlue {T : Scheme.{u}}
     (g : ∀ U : X.affineOpens, normalConeChartSource i U ⟶ T)
-    (hg : ∀ {U V : X.affineOpens} (h : V.val ≤ U.val),
+    (hg : ∀ {U V : X.affineOpens} (h : V.1 ≤ U.1),
       Spec.map ((conormalSituation i).algebra.right.obj.map
         (homOfLE (subschemeAffineOpen_mono i h)).op) ≫ g U = g V) (U : X.affineOpens) :
     normalConeChart i U ≫ normalConeGlue i g hg = g U := by
@@ -215,8 +214,7 @@ theorem normalConeChart_normalConeGlue {T : Scheme.{u}}
 theorem normalCone_hom_ext {T : Scheme.{u}} {a b : Stacks.Conormal.normalCone i ⟶ T}
     (h : ∀ U : X.affineOpens, normalConeChart i U ≫ a = normalConeChart i U ≫ b) : a = b := by
   refine (normalConeCover i).hom_ext _ _ fun (U : X.affineOpens) => ?_
-  have e : pullback.fst (normalConeToX i) U.val.ι ≫ a = pullback.fst (normalConeToX
-      i) U.val.ι ≫ b := by
+  have e : pullback.fst (normalConeToX i) U.1.ι ≫ a = pullback.fst (normalConeToX i) U.1.ι ≫ b := by
     rw [← cancel_epi (normalConeChartIso i U).hom, normalConeChartIso_hom_fst_assoc,
       normalConeChartIso_hom_fst_assoc]
     exact h U
@@ -251,8 +249,7 @@ theorem comap_exceptionalIdealAtInfinity_chartS (U : X.affineOpens) :
   refine Eq.trans ?_ (congrArg (Ideal.comap _) hk).symm
   refine Eq.trans ?_ (Stacks.Blowup.comap_inv_eq_map_hom
     (Scheme.ΓSpecIso (CommRingCat.of (infinityChartAlgebra (ℐ.ideal U)))).symm _).symm
-  refine ((Ideal.map_span _ _).trans ?_).symm
-  exact congrArg Ideal.span Set.image_singleton
+  exact ((Ideal.map_span _ _).trans (congrArg Ideal.span Set.image_singleton)).symm
 
 /-- **The part of `E` over `D₊(S)`**: the morphism `Spec(Γ(X, U)[s][J/s] ⧸ (s)) ⟶ E`. -/
 def exceptionalChartS (U : X.affineOpens) :
@@ -308,7 +305,7 @@ abbrev exceptionalComplToX : (exceptionalCompl ℐ).toScheme ⟶ X :=
 /-- The points of `D₊(S)` over `U` lie over the chart at infinity over `U`. -/
 theorem blowupAtInfinityToLine_mem_of_mem_range_chartS (U : X.affineOpens)
     {w : blowupAtInfinity ℐ} (hw : w ∈ Set.range (blowupAtInfinityChartS ℐ U)) :
-    blowupAtInfinityToLine ℐ w ∈ (infinityChartAffineOpen U).val := by
+    blowupAtInfinityToLine ℐ w ∈ (infinityChartAffineOpen U).1 := by
   obtain ⟨z, rfl⟩ := hw
   rw [← Scheme.Hom.comp_apply, blowupAtInfinityChartS, blowupAtInfinityPolyChart_comp,
     Scheme.Hom.comp_apply]
@@ -350,22 +347,22 @@ instance (U : X.affineOpens) : IsOpenImmersion (exceptionalComplChart ℐ U) := 
 structure map followed by the affine identification of `U`. -/
 theorem exceptionalComplChart_toX (U : X.affineOpens) :
     exceptionalComplChart ℐ U ≫ exceptionalComplToX ℐ =
-      Spec.map (CommRingCat.ofHom (Polynomial.C : Γ(X, U.val) →+* Polynomial Γ(X, U.val)) ≫
+      Spec.map (CommRingCat.ofHom (Polynomial.C : Γ(X, U.1) →+* Polynomial Γ(X, U.1)) ≫
         CommRingCat.ofHom (algebraMap _ (infinityChartAlgebra (ℐ.ideal U))) ≫
-          exceptionalChartQuotient ℐ U) ≫ U.property.fromSpec := by
+          exceptionalChartQuotient ℐ U) ≫ U.2.fromSpec := by
   rw [exceptionalComplToX, exceptionalComplChart_ι_assoc, exceptionalChartS_subschemeι_assoc,
     blowupAtInfinityToBase, blowupAtInfinityChartS, blowupAtInfinityPolyChart_comp_assoc,
     infinityChartOver_comp, ← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
 
 /-- **`E ∖ X'` over `U` is the part of `E` over `D₊(S)`.** -/
 theorem opensRange_exceptionalComplChart (U : X.affineOpens) :
-    (exceptionalComplChart ℐ U).opensRange = exceptionalComplToX ℐ ⁻¹ᵁ U.val := by
+    (exceptionalComplChart ℐ U).opensRange = exceptionalComplToX ℐ ⁻¹ᵁ U.1 := by
   ext e
   constructor
   · rintro ⟨z, rfl⟩
-    change (exceptionalComplChart ℐ U ≫ exceptionalComplToX ℐ) z ∈ U.val
+    show (exceptionalComplChart ℐ U ≫ exceptionalComplToX ℐ) z ∈ U.1
     rw [exceptionalComplChart_toX, Scheme.Hom.comp_apply]
-    exact (IsAffineOpen.range_fromSpec (U.property : IsAffineOpen U.val)).le ⟨_, rfl⟩
+    exact (IsAffineOpen.range_fromSpec (U.2 : IsAffineOpen U.1)).le ⟨_, rfl⟩
   · intro he
     set w := (exceptionalIdealAtInfinity ℐ).subschemeι ((exceptionalCompl ℐ).ι e) with hwdef
     have hwE : blowupAtInfinityToLine ℐ w ∈ ((infinityCentreIdeal ℐ).support :
@@ -384,23 +381,23 @@ theorem opensRange_exceptionalComplChart (U : X.affineOpens) :
       Scheme.IdealSheafData.support_antitone (lineInfinityDivisor_le_infinityCentreIdeal ℐ) hwE
     rw [coe_support_lineInfinityDivisor] at hD
     obtain ⟨x, hx⟩ := hD
-    have hxU : x ∈ U.val := by
+    have hxU : x ∈ U.1 := by
       have h1 : exceptionalComplToX ℐ e = x := by
-        change (relativeProjectiveLine X ↘ X) (blowupAtInfinityToLine ℐ w) = x
+        show (relativeProjectiveLine X ↘ X) (blowupAtInfinityToLine ℐ w) = x
         rw [← hx, ← Scheme.Hom.comp_apply, lineInfinitySection_comp]
         rfl
       rw [← h1]
       exact he
-    obtain ⟨y, hy⟩ := (IsAffineOpen.range_fromSpec (U.property : IsAffineOpen U.val)).ge hxU
-    have hwU : blowupAtInfinityToLine ℐ w ∈ (infinityChartAffineOpen U).val := by
-      refine ⟨Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom (0 : Γ(X, U.val)))) y,
+    obtain ⟨y, hy⟩ := (IsAffineOpen.range_fromSpec (U.2 : IsAffineOpen U.1)).ge hxU
+    have hwU : blowupAtInfinityToLine ℐ w ∈ (infinityChartAffineOpen U).1 := by
+      refine ⟨Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom (0 : Γ(X, U.1)))) y,
         trivial, ?_⟩
       have := congrArg (fun φ => φ y) (congrArg (fun g => (g.base : _ → _))
         (specMap_evalZero_infinityChartOver U))
       simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_apply] at this
-      change (infinityChartOver U) _ = blowupAtInfinityToLine ℐ w
+      show (infinityChartOver U) _ = blowupAtInfinityToLine ℐ w
       rw [this, hy, hx]
-    have hwX' : w ∉ (strictTransformIdealAtInfinity ℐ).support := e.property
+    have hwX' : w ∉ (strictTransformIdealAtInfinity ℐ).support := e.2
     have hwS := (mem_range_blowupAtInfinityChartS_iff_notMem ℐ U w hwU).mpr hwX'
     have hmem : (exceptionalCompl ℐ).ι e ∈ (exceptionalChartS ℐ U).opensRange := by
       rw [opensRange_exceptionalChartS]
@@ -474,7 +471,7 @@ theorem infinityChartFibreMap_conormalEquiv (z : AssociatedGraded.gradedRing I) 
     | _ y =>
       rw [AssociatedGraded.gradedRingMapOfRingHom_of, conormalToInfinityChartFibre_of,
         conormalToInfinityChartFibre_of]
-      change infinityChartFibreMap f hI (conormalPieceToInfinityChartFibre I n
+      show infinityChartFibreMap f hI (conormalPieceToInfinityChartFibre I n
           (AssociatedGraded.mk I n y)) =
         conormalPieceToInfinityChartFibre I' n
           (AssociatedGraded.pieceMapOfRingHom f hI n (AssociatedGraded.mk I n y))
@@ -495,7 +492,7 @@ theorem conormalEquivInfinityChartFibre_gradeZeroMk (a : A) :
           (AssociatedGraded.gradeZeroMk I a)) =
       Ideal.Quotient.mk _ (algebraMap A[X] (infinityChartAlgebra I) (C a)) := by
   rw [conormalEquivInfinityChartFibre_apply', conormalToInfinityChartFibre_of]
-  change conormalPieceToInfinityChartFibre I 0 (AssociatedGraded.mk I 0 _) = _
+  show conormalPieceToInfinityChartFibre I 0 (AssociatedGraded.mk I 0 _) = _
   rw [conormalPieceToInfinityChartFibre_mk, infinityChartClass]
   congr 1
 
@@ -509,7 +506,7 @@ variable {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
 
 /-- The restriction of a closed immersion `i` to `i⁻¹U ⟶ U` is a closed immersion. -/
 instance isClosedImmersion_resLE_of_isClosedImmersion (U : X.affineOpens) :
-    IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl) := by
+    IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl) := by
   rw [Scheme.Hom.resLE_eq_morphismRestrict]
   infer_instance
 
@@ -524,7 +521,7 @@ over `Z ∩ U`**: `Γ(X, U)[s][J/s] ⧸ (s) ≅ Gr_{i.ker(U)} Γ(X, U) ≅ Γ(Z 
 def exceptionalChartSectionsEquiv (U : X.affineOpens) :
     (infinityChartAlgebra (i.ker.ideal U) ⧸ infinityChartFibreIdeal (i.ker.ideal U)) ≃+*
       (Stacks.Conormal.conormalAlgebraSheaf i).right.obj.obj
-        (op (i ⁻¹ᵁ U.val)) :=
+        (op (i ⁻¹ᵁ U.1)) :=
   (conormalEquivInfinityChartFibre (i.ker.ideal U)).symm.trans
     ((AssociatedGraded.gradedRingEquivOfEq (chartIdeal_eq_ker_ideal i U).symm).trans
       (Stacks.Conormal.conormalAlgebraSheafSectionsEquiv i U inferInstance))
@@ -538,7 +535,7 @@ theorem exceptionalChartSectionsEquiv_conormalEquiv (U : X.affineOpens)
       Stacks.Conormal.conormalAlgebraSheafSectionsEquiv i U inferInstance
         (AssociatedGraded.gradedRingMapOfRingHom (RingHom.id _)
           (by rw [Ideal.map_id, chartIdeal_eq_ker_ideal]) z) := by
-  change Stacks.Conormal.conormalAlgebraSheafSectionsEquiv i U inferInstance
+  show Stacks.Conormal.conormalAlgebraSheafSectionsEquiv i U inferInstance
       (AssociatedGraded.gradedRingEquivOfEq (chartIdeal_eq_ker_ideal i U).symm
         ((conormalEquivInfinityChartFibre (i.ker.ideal U)).symm
           (conormalEquivInfinityChartFibre (i.ker.ideal U) z))) = _
@@ -547,7 +544,7 @@ theorem exceptionalChartSectionsEquiv_conormalEquiv (U : X.affineOpens)
 /-- `exceptionalChartSectionsEquiv` as an isomorphism of commutative rings. -/
 def exceptionalChartSectionsIso (U : X.affineOpens) :
     exceptionalChartRing i.ker U ≅
-      (conormalSituation i).algebra.sections (subschemeAffineOpen i U).val :=
+      (conormalSituation i).algebra.sections (subschemeAffineOpen i U).1 :=
   (exceptionalChartSectionsEquiv i U).toCommRingCatIso
 
 /-- **The chart of `E ∖ X'` over `U`**, with source the chart of `C_ZX` over `U`. -/
@@ -562,25 +559,25 @@ instance (U : X.affineOpens) : IsOpenImmersion (exceptionalComplChartT i U) := b
 
 /-- The image of the chart of `E ∖ X'` over `U` is the part of `E ∖ X'` lying over `U`. -/
 theorem opensRange_exceptionalComplChartT (U : X.affineOpens) :
-    (exceptionalComplChartT i U).opensRange = exceptionalComplToX i.ker ⁻¹ᵁ U.val := by
+    (exceptionalComplChartT i U).opensRange = exceptionalComplToX i.ker ⁻¹ᵁ U.1 := by
   rw [← opensRange_exceptionalComplChart]
   ext x
-  change x ∈ Set.range (exceptionalComplChartT i U) ↔ x ∈ Set.range (exceptionalComplChart i.ker U)
+  show x ∈ Set.range (exceptionalComplChartT i U) ↔ x ∈ Set.range (exceptionalComplChart i.ker U)
   rw [exceptionalComplChartT, Stacks.Chow.range_isIso_comp]
 
 /-- The map `Γ(X, U) ⟶ Γ(X, U)[s][J/s] ⧸ (s)` followed by the identification with the sections of
 the conormal algebra over `Z ∩ U` is `Γ(X, U) ⟶ Γ(Z ∩ U, 𝒪_Z)` followed by the structure map of
 the conormal algebra. -/
 theorem exceptionalChartSectionsEquiv_structure (U : X.affineOpens) :
-    (CommRingCat.ofHom (Polynomial.C : Γ(X, U.val) →+* Polynomial Γ(X, U.val)) ≫
+    (CommRingCat.ofHom (Polynomial.C : Γ(X, U.1) →+* Polynomial Γ(X, U.1)) ≫
         CommRingCat.ofHom (algebraMap _ (infinityChartAlgebra (i.ker.ideal U))) ≫
           exceptionalChartQuotient i.ker U) ≫
         (exceptionalChartSectionsIso i U).hom =
-      i.appLE U.val (i ⁻¹ᵁ U.val) le_rfl ≫
-        (conormalSituation i).algebra.hom.hom.app (op (subschemeAffineOpen i U).val) := by
+      i.appLE U.1 (i ⁻¹ᵁ U.1) le_rfl ≫
+        (conormalSituation i).algebra.hom.hom.app (op (subschemeAffineOpen i U).1) := by
   apply CommRingCat.hom_ext
   refine RingHom.ext fun r => ?_
-  change exceptionalChartSectionsEquiv i U (Ideal.Quotient.mk _ (algebraMap _ _ (Polynomial.C r))) =
+  show exceptionalChartSectionsEquiv i U (Ideal.Quotient.mk _ (algebraMap _ _ (Polynomial.C r))) =
     _
   rw [← conormalEquivInfinityChartFibre_gradeZeroMk, exceptionalChartSectionsEquiv_conormalEquiv,
     AssociatedGraded.gradedRingMapOfRingHom_of]
@@ -593,23 +590,23 @@ theorem exceptionalChartSectionsEquiv_structure (U : X.affineOpens) :
 
 /-- **The chart of `E ∖ X'` over `U` lies over `U` as the chart of `C_ZX` does.** -/
 theorem exceptionalComplChartT_toX (U : X.affineOpens) :
-    exceptionalComplChartT i U ≫ exceptionalComplToX i.ker = normalConeChartProj i U ≫ U.val.ι := by
+    exceptionalComplChartT i U ≫ exceptionalComplToX i.ker = normalConeChartProj i U ≫ U.1.ι := by
   have hL : exceptionalComplChartT i U ≫ exceptionalComplToX i.ker =
-      Spec.map ((conormalSituation i).algebra.hom.hom.app (op (subschemeAffineOpen i U).val)) ≫
-        Spec.map (i.appLE U.val (i ⁻¹ᵁ U.val) le_rfl) ≫ U.property.fromSpec := by
+      Spec.map ((conormalSituation i).algebra.hom.hom.app (op (subschemeAffineOpen i U).1)) ≫
+        Spec.map (i.appLE U.1 (i ⁻¹ᵁ U.1) le_rfl) ≫ U.2.fromSpec := by
     rw [exceptionalComplChartT, Category.assoc, exceptionalComplChart_toX, ← Category.assoc,
       ← Spec.map_comp]
     rw [exceptionalChartSectionsEquiv_structure]
-    exact (congrArg (· ≫ U.property.fromSpec) (Spec.map_comp _ _)).trans (Category.assoc _ _ _)
-  have hR : normalConeChartProj i U ≫ U.val.ι =
-      Spec.map ((conormalSituation i).algebra.hom.hom.app (op (subschemeAffineOpen i U).val)) ≫
-        (subschemeAffineOpen i U).property.fromSpec ≫ i := by
+    exact (congrArg (· ≫ U.2.fromSpec) (Spec.map_comp _ _)).trans (Category.assoc _ _ _)
+  have hR : normalConeChartProj i U ≫ U.1.ι =
+      Spec.map ((conormalSituation i).algebra.hom.hom.app (op (subschemeAffineOpen i U).1)) ≫
+        (subschemeAffineOpen i U).2.fromSpec ≫ i := by
     refine (Category.assoc _ _ _).trans ?_
     refine (congrArg (Stacks.RelativeSpec.specSectionsToOpen (conormalSituation i)
-      (subschemeAffineOpen i U) ≫ ·) (morphismRestrict_ι i U.val)).trans ?_
+      (subschemeAffineOpen i U) ≫ ·) (morphismRestrict_ι i U.1)).trans ?_
     exact Category.assoc _ _ _
-  exact hL.trans ((congrArg (_ ≫ ·) (IsAffineOpen.SpecMap_appLE_fromSpec i U.property
-    (subschemeAffineOpen i U).property le_rfl)).trans hR.symm)
+  exact hL.trans ((congrArg (_ ≫ ·) (IsAffineOpen.SpecMap_appLE_fromSpec i U.2
+    (subschemeAffineOpen i U).2 le_rfl)).trans hR.symm)
 
 end ComplementCharts
 
@@ -637,25 +634,25 @@ theorem _root_.AssociatedGraded.gradedRingMapOfRingHom_comp_apply {A B D : Type*
   | add x y hx hy => simp only [map_add, hx, hy]
 
 /-- The restriction map of the conormal algebra sheaf from `Z ∩ U` to `Z ∩ V`. -/
-abbrev conormalSectionsRestrict {U V : X.affineOpens} (h : V.val ≤ U.val) :
-    (conormalSituation i).algebra.sections (subschemeAffineOpen i U).val ⟶
-      (conormalSituation i).algebra.sections (subschemeAffineOpen i V).val :=
+abbrev conormalSectionsRestrict {U V : X.affineOpens} (h : V.1 ≤ U.1) :
+    (conormalSituation i).algebra.sections (subschemeAffineOpen i U).1 ⟶
+      (conormalSituation i).algebra.sections (subschemeAffineOpen i V).1 :=
   (conormalSituation i).algebra.right.obj.map (homOfLE (subschemeAffineOpen_mono i h)).op
 
 /-- The map of fibres of the charts `D₊(S)` from `U` to `V`. -/
-abbrev exceptionalChartRestrict {U V : X.affineOpens} (h : V.val ≤ U.val) :
+abbrev exceptionalChartRestrict {U V : X.affineOpens} (h : V.1 ≤ U.1) :
     exceptionalChartRing ℐ U ⟶ exceptionalChartRing ℐ V :=
   CommRingCat.ofHom (infinityChartFibreMap (affineRestrict h) (map_ideal_infinityChart_le ℐ h))
 
 /-- **The identification of the fibre of `D₊(S)` with the sections of the conormal algebra
 commutes with restriction.** -/
-theorem exceptionalChartSectionsIso_naturality {U V : X.affineOpens} (h : V.val ≤ U.val) :
+theorem exceptionalChartSectionsIso_naturality {U V : X.affineOpens} (h : V.1 ≤ U.1) :
     (exceptionalChartSectionsIso i U).hom ≫ conormalSectionsRestrict i h =
       exceptionalChartRestrict i.ker h ≫ (exceptionalChartSectionsIso i V).hom := by
   apply CommRingCat.hom_ext
   refine RingHom.ext fun w => ?_
   obtain ⟨z, rfl⟩ := (conormalEquivInfinityChartFibre (i.ker.ideal U)).surjective w
-  change (conormalSectionsRestrict i h).hom (exceptionalChartSectionsEquiv i U
+  show (conormalSectionsRestrict i h).hom (exceptionalChartSectionsEquiv i U
       (conormalEquivInfinityChartFibre (i.ker.ideal U) z)) =
     exceptionalChartSectionsEquiv i V (infinityChartFibreMap (affineRestrict h)
       (map_ideal_infinityChart_le i.ker h) (conormalEquivInfinityChartFibre (i.ker.ideal U) z))
@@ -672,7 +669,7 @@ theorem exceptionalChartSectionsIso_naturality {U V : X.affineOpens} (h : V.val 
 
 /-- The charts of `E ∖ X'` over `D₊(S)` are compatible with restriction. -/
 theorem specMap_exceptionalChartRestrict_exceptionalComplChart {U V : X.affineOpens}
-    (h : V.val ≤ U.val) :
+    (h : V.1 ≤ U.1) :
     Spec.map (exceptionalChartRestrict ℐ h) ≫ exceptionalComplChart ℐ U =
       exceptionalComplChart ℐ V := by
   rw [← cancel_mono ((exceptionalCompl ℐ).ι ≫ (exceptionalIdealAtInfinity ℐ).subschemeι),
@@ -685,7 +682,7 @@ theorem specMap_exceptionalChartRestrict_exceptionalComplChart {U V : X.affineOp
 /-- **The charts of `E ∖ X'` with source the charts of `C_ZX` are compatible with
 restriction.** -/
 theorem specMap_conormalSectionsRestrict_exceptionalComplChartT {U V : X.affineOpens}
-    (h : V.val ≤ U.val) :
+    (h : V.1 ≤ U.1) :
     Spec.map (conormalSectionsRestrict i h) ≫ exceptionalComplChartT i U =
       exceptionalComplChartT i V := by
   rw [exceptionalComplChartT, exceptionalComplChartT, ← Category.assoc, ← Spec.map_comp,
@@ -702,7 +699,7 @@ variable {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
 
 /-- The structure morphisms of the charts of `C_ZX` over affine opens `V ≤ U` of `X` are
 compatible with restriction. -/
-theorem normalConeChartProj_naturality {U V : X.affineOpens} (h : V.val ≤ U.val) :
+theorem normalConeChartProj_naturality {U V : X.affineOpens} (h : V.1 ≤ U.1) :
     Spec.map (conormalSectionsRestrict i h) ≫ normalConeChartProj i U =
       normalConeChartProj i V ≫ X.homOfLE h :=
   spec_map_restrict_comp_normalConeChartProj i h
@@ -715,7 +712,7 @@ abbrev normalConeBasisGluingData : Scheme.BasisGluingData X X.affineOpens where
   proj U := normalConeChartProj i U
   res h := Spec.map (conormalSectionsRestrict i h)
   isPullback_res {V U} h := by
-    refine IsPullback.of_right (h₁₂ := normalConeChart i U) (h₂₂ := U.val.ι)
+    refine IsPullback.of_right (h₁₂ := normalConeChart i U) (h₂₂ := U.1.ι)
       (v₁₃ := normalConeToX i) ?_ (normalConeChartProj_naturality i h)
       (isPullback_normalConeChart i U).flip
     rw [normalConeChart_naturality i h, Scheme.homOfLE_ι]
@@ -744,7 +741,7 @@ abbrev exceptionalComplGluing : (normalConeBasisGluingData i).Gluing where
   isPullback_chart U := by
     have : IsOpenImmersion (exceptionalComplChartT i U) := inferInstance
     exact IsOpenImmersion.isPullback (normalConeChartProj i U) (exceptionalComplChartT i U)
-      U.val.ι (exceptionalComplToX i.ker) (exceptionalComplChartT_toX i U) (by
+      U.1.ι (exceptionalComplToX i.ker) (exceptionalComplChartT_toX i U) (by
         rw [Scheme.Opens.opensRange_ι, opensRange_exceptionalComplChartT])
   res_comp_chart h := specMap_conormalSectionsRestrict_exceptionalComplChartT i h
 
@@ -789,7 +786,7 @@ instance : IsOpenImmersion (normalConeToExceptionalDivisor i) := by
 /-- The image of `C_ZX ⟶ E` is `E ∖ X'`. -/
 theorem opensRange_normalConeToExceptionalDivisor :
     (normalConeToExceptionalDivisor i).opensRange = exceptionalCompl i.ker := by
-  change ((normalConeIsoExceptionalCompl i).hom ≫ (exceptionalCompl i.ker).ι).opensRange = _
+  show ((normalConeIsoExceptionalCompl i).hom ≫ (exceptionalCompl i.ker).ι).opensRange = _
   rw [Scheme.Hom.opensRange_comp_of_isIso, Scheme.Opens.opensRange_ι]
 
 /-- `C_ZX ⟶ E ⟶ W ⟶ X` is `C_ZX ⟶ Z ⟶ X`. -/
@@ -844,7 +841,7 @@ instance : IsOpenImmersion (normalConeToFibreAtInfinity i f) := by
 theorem opensRange_normalConeToFibreAtInfinity :
     (normalConeToFibreAtInfinity i f).opensRange =
       modificationFibreAtInfinityComplStrictTransform i.ker f := by
-  change ((normalConeIsoExceptionalCompl i).hom ≫
+  show ((normalConeIsoExceptionalCompl i).hom ≫
     exceptionalComplToModificationFibreAtInfinity i.ker f).opensRange = _
   rw [Scheme.Hom.opensRange_comp_of_isIso,
     opensRange_exceptionalComplToModificationFibreAtInfinity]

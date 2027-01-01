@@ -65,17 +65,15 @@ variable (c : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y), IsShriekable f → Compactif
   (hpe : f ≫ q = p) (hωS : haveI := hp.base_noetherian; IsDualizingComplex ωS.obj.obj)
   [LocallyQuasiFinite f]
 
-omit [LocallyQuasiFinite f] in
 /-- **The restriction step of [Stacks, Tag 0BUL], second assertion**. -/
-theorem restrictIso_affineIsoOfIso_chart (U : Y.affineOpens) {V W : X.affineOpens}
-    (hWV : W.val ≤ V.val) (hVU : V.val ≤ f ⁻¹ᵁ U.val) (hWU : W.val ≤ f ⁻¹ᵁ U.val) :
+theorem restrictIso_affineIsoOfIso_chart (U : Y.affineOpens) {V W : X.affineOpens} (hWV : W.1 ≤ V.1)
+    (hVU : V.1 ≤ f ⁻¹ᵁ U.1) (hWU : W.1 ≤ f ⁻¹ᵁ U.1) :
     haveI := hq.source_noetherian
-    ∀ F : OpenFiniteFactorization (ftsHomSelf
-        (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property)),
-      @Stacks.Discriminant.OpenChart.restrictIso X F.space V.val F.immersion
+    ∀ F : OpenFiniteFactorization (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2)),
+      @Stacks.Discriminant.OpenChart.restrictIso X F.space V.1 F.immersion
           F.isOpenImmersion_immersion (finiteZeroTwisted F) _
           (affineIsoOfIso c 𝒦X 𝒦Y hpe hωS V (affineChartNormalization c 𝒦X 𝒦Y hpe U V hVU) F)
-          W.val hWV =
+          W.1 hWV =
         affineIsoOfIso c 𝒦X 𝒦Y hpe hωS W (affineChartNormalization c 𝒦X 𝒦Y hpe U W hWU)
           (restrictFactorization (hp := hp) (hq := hq) hpe hWV F) := by
   have := hq.source_noetherian
@@ -86,7 +84,7 @@ theorem restrictIso_affineIsoOfIso_chart (U : Y.affineOpens) {V W : X.affineOpen
       (affineRestrictHom_comp hpe hWV))
   have R := restrict_upperShriekStructureSheafZerothIsoOfIso_trans'
     (affineRestrictHom (hp := hp) (hq := hq) hpe hWV) F (affineRestrictHom_comp hpe hWV)
-    (isDualizing_stdComplex c hωS 𝒦Y)
+    (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y)
     (isBoundedBelow_dualizingQCoh (hp := hp) c 𝒦Y hωS) (stdComplexRestrictLEIso c 𝒦X hWV)
     (affineNormalizationAt c 𝒦X 𝒦Y hpe hωS V (affineChartNormalization c 𝒦X 𝒦Y hpe U V hVU) F)
     (affineNormalizationAt c 𝒦X 𝒦Y hpe hωS W (affineChartNormalization c 𝒦X 𝒦Y hpe U W hWU)
@@ -94,8 +92,8 @@ theorem restrictIso_affineIsoOfIso_chart (U : Y.affineOpens) {V W : X.affineOpen
     (affineNormalizationAt_chart_restrict c 𝒦X 𝒦Y hpe hωS U hWV hVU hWU F)
   have G := newShriekStructureSheafZerothRestrictIso_trans (c := c) (f := f) (𝒦X := 𝒦X)
     (𝒦Y := 𝒦Y) hWV
-  refine (congrArg (fun ε => @Stacks.Discriminant.OpenChart.restrictIso X F.space V.val F.immersion
-    F.isOpenImmersion_immersion (finiteZeroTwisted F) _ ε W.val hWV) hVeq).trans
+  refine (congrArg (fun ε => @Stacks.Discriminant.OpenChart.restrictIso X F.space V.1 F.immersion
+    F.isOpenImmersion_immersion (finiteZeroTwisted F) _ ε W.1 hWV) hVeq).trans
     ((restrictIso_chart_chase (Scheme.Modules.restrictFunctor (X.homOfLE hWV)) _ _ _ _ _ _ _ _
       R G).trans hWeq.symm)
 
@@ -103,22 +101,21 @@ theorem restrictIso_affineIsoOfIso_chart (U : Y.affineOpens) {V W : X.affineOpen
 /-- On the charts inside `W ⊆ V` with `V ⊆ f⁻¹U`, the chart data on `V` and on `W` relative to
 `U` give the same identifications. -/
 theorem localEquiv_affineChartData_restrict (U : Y.affineOpens) {V W : X.affineOpens}
-    (hWV : W.val ≤ V.val) (hVU : V.val ≤ f ⁻¹ᵁ U.val) (hWU : W.val ≤ f ⁻¹ᵁ U.val)
-    (T'V : V.val.toScheme.affineOpens) (hV : V.val.ι ⁻¹ᵁ W.val =
-        T'V.val) (T'W : W.val.toScheme.affineOpens)
-    (hWT : W.val.ι ⁻¹ᵁ W.val = T'W.val) :
+    (hWV : W.1 ≤ V.1) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) (hWU : W.1 ≤ f ⁻¹ᵁ U.1)
+    (T'V : V.1.toScheme.affineOpens) (hV : V.1.ι ⁻¹ᵁ W.1 = T'V.1) (T'W : W.1.toScheme.affineOpens)
+    (hWT : W.1.ι ⁻¹ᵁ W.1 = T'W.1) :
     haveI := hp.source_noetherian
     haveI := hq.source_noetherian
-    letI : Algebra Γ(Y, U.val) Γ(X, W.val) := (f.appLE U W hWU).hom.toAlgebra
-    ∀ G : Stacks.Discriminant.FiniteOpenFactorization.{u, u, u} Γ(Y, U.val) Γ(X, W.val),
-      Stacks.Discriminant.OpenChart.localEquiv f V.val (affineChartData c 𝒦X 𝒦Y hpe hωS U V hVU)
+    letI : Algebra Γ(Y, U.1) Γ(X, W.1) := (f.appLE U W hWU).hom.toAlgebra
+    ∀ G : Stacks.Discriminant.FiniteOpenFactorization.{u, u, u} Γ(Y, U.1) Γ(X, W.1),
+      Stacks.Discriminant.OpenChart.localEquiv f V.1 (affineChartData c 𝒦X 𝒦Y hpe hωS U V hVU)
           (Iso.refl _) U W hWU hWV T'V hV G =
-        Stacks.Discriminant.OpenChart.localEquiv f W.val (affineChartData c 𝒦X 𝒦Y hpe hωS U W hWU)
+        Stacks.Discriminant.OpenChart.localEquiv f W.1 (affineChartData c 𝒦X 𝒦Y hpe hωS U W hWU)
           (Iso.refl _) U W hWU le_rfl T'W hWT G := by
   have := hp.source_noetherian
   have := hq.source_noetherian
   intro G
-  have : @IsOpenImmersion V.val.toScheme _
+  have : @IsOpenImmersion V.1.toScheme _
       (affineFactorization (hp := hp) (hq := hq) hpe V).immersion :=
     (affineFactorization (hp := hp) (hq := hq) hpe V).isOpenImmersion_immersion
   have : @IsFinite _ Y (affineFactorization (hp := hp) (hq := hq) hpe V).toBase :=
@@ -127,29 +124,28 @@ theorem localEquiv_affineChartData_restrict (U : Y.affineOpens) {V W : X.affineO
     U W hWU le_rfl T'V hV T'W hWT G).trans ?_
   rw [restrictIso_affineIsoOfIso_chart c 𝒦X 𝒦Y hpe hωS U hWV hVU hWU
     (affineFactorization (hp := hp) (hq := hq) hpe V)]
-  refine Stacks.Discriminant.OpenChart.localEquiv_congr f W.val _ _ _ _ U W hWU le_rfl T'W hWT
+  refine Stacks.Discriminant.OpenChart.localEquiv_congr f W.1 _ _ _ _ U W hWU le_rfl T'W hWT
     (fun F' x => ?_) G
   have : LocallyQuasiFinite
-      (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.property)).left :=
-    inferInstanceAs (LocallyQuasiFinite (W.val.ι ≫ f))
+      (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.2)).left :=
+    inferInstanceAs (LocallyQuasiFinite (W.1.ι ≫ f))
   exact OpenFiniteFactorization.localEquiv_ofFiniteTrace_trans_eq
     (restrictFactorization (hp := hp) (hq := hq) hpe hWV
       (affineFactorization (hp := hp) (hq := hq) hpe V))
     (affineFactorization (hp := hp) (hq := hq) hpe W)
-    (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.property))
-    (newShriekStructureSheafZerothRestrictIso c f 𝒦X 𝒦Y W.val ≪≫
+    (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.2))
+    (newShriekStructureSheafZerothRestrictIso c f 𝒦X 𝒦Y W.1 ≪≫
       upperShriekStructureSheafZerothIsoOfIso
-        (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.property))
-        (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.property))
-        (isDualizing_stdComplex c hωS 𝒦Y)
-        (normalizationStdIso c hωS (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.property)
-          (𝒦X.restrict W.val) 𝒦Y (affineChartNormalization c 𝒦X 𝒦Y hpe U W hWU)))
+        (ftsHomSelf (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.2))
+        (c _ (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.2))
+        (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y)
+        (normalizationStdIso c hωS (hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.2)
+          (𝒦X.restrict W.1) 𝒦Y (affineChartNormalization c 𝒦X 𝒦Y hpe U W hWU)))
     U T'W _ F' _
 
 /-- The chart `V ∩ V = V` of the open subscheme `V`. -/
-def affineChart (V : X.affineOpens) : V.val.toScheme.affineOpens :=
-  ⟨V.val.ι ⁻¹ᵁ V.val,
-      V.property.preimage_of_isOpenImmersion V.val.ι (by rw [Scheme.Opens.opensRange_ι])⟩
+def affineChart (V : X.affineOpens) : V.1.toScheme.affineOpens :=
+  ⟨V.1.ι ⁻¹ᵁ V.1, V.2.preimage_of_isOpenImmersion V.1.ι (by rw [Scheme.Opens.opensRange_ι])⟩
 
 /-- **[Stacks, Tag 0BUL], second assertion.** Let `f : X ⟶ Y` be a locally quasi-finite morphism of
 schemes of finite type over `S`, not necessarily separated, and `ω_X^•`, `ω_Y^•` normalized
@@ -168,33 +164,32 @@ def newShriekRelativeDualizingModuleData :
       Stacks.AlgebraicGeometry.ReflexiveModules.isCoherent_of_forall_isAffineOpen_restrict _
       fun V hV _ => (affineData c 𝒦X 𝒦Y hpe hωS ⟨V, hV⟩).isCoherent
     factorization U V hVU := by
-      let : Algebra Γ(Y, U.val) Γ(X, V.val) := (f.appLE U V hVU).hom.toAlgebra
-      let : Algebra Γ(Y, U.val) Γ(V.val, (affineChart V).val) :=
-        ((V.val.ι ≫ f).appLE U (affineChart V)
+      let : Algebra Γ(Y, U.1) Γ(X, V.1) := (f.appLE U V hVU).hom.toAlgebra
+      let : Algebra Γ(Y, U.1) Γ(V.1, (affineChart V).1) :=
+        ((V.1.ι ≫ f).appLE U (affineChart V)
           (Stacks.Discriminant.OpenChart.preimage_le f hVU rfl)).hom.toAlgebra
       obtain ⟨F⟩ := (affineData c 𝒦X 𝒦Y hpe hωS V).factorization U (affineChart V)
         (Stacks.Discriminant.OpenChart.preimage_le f hVU rfl)
-      let : Algebra Γ(Y, U.val) Γ(V.val, V.val.ι ⁻¹ᵁ V.val) :=
-        ((V.val.ι ≫ f).appLE U (affineChart V)
+      let : Algebra Γ(Y, U.1) Γ(V.1, V.1.ι ⁻¹ᵁ V.1) :=
+        ((V.1.ι ≫ f).appLE U (affineChart V)
           (Stacks.Discriminant.OpenChart.preimage_le f hVU rfl)).hom.toAlgebra
       exact ⟨Stacks.Discriminant.dualizingModule.retargetFactorization F
-        (Stacks.Discriminant.OpenChart.ringEquiv f U.val hVU le_rfl rfl).symm⟩
-    localEquiv U V hVU F := Stacks.Discriminant.OpenChart.localEquiv f V.val
+        (Stacks.Discriminant.OpenChart.ringEquiv f U.1 hVU le_rfl rfl).symm⟩
+    localEquiv U V hVU F := Stacks.Discriminant.OpenChart.localEquiv f V.1
       (affineChartData c 𝒦X 𝒦Y hpe hωS U V hVU) (Iso.refl _) U V hVU le_rfl (affineChart V) rfl F
-    localEquiv_natural U V hVU := Stacks.Discriminant.OpenChart.localEquiv_natural f V.val
+    localEquiv_natural U V hVU := Stacks.Discriminant.OpenChart.localEquiv_natural f V.1
       (affineChartData c 𝒦X 𝒦Y hpe hωS U V hVU) (Iso.refl _) U V hVU le_rfl (affineChart V) rfl
     localEquiv_baseBasicOpen U V hVU a hVa := by
       intro Ua
       unfold affineChartData affineChartNormalization
-      rw [chartIso_eq_of_le hpe 𝒦X 𝒦Y (hp.isShriekable_of_isAffineOpen V.property)
-        (Y.basicOpen_le a) (hq.isShriekable_of_isAffineOpen U.property)
-        (hq.isShriekable_of_isAffineOpen Ua.property) hVa hVU]
-      exact Stacks.Discriminant.OpenChart.localEquiv_baseBasicOpen f V.val
+      rw [chartIso_eq_of_le hpe 𝒦X 𝒦Y (hp.isShriekable_of_isAffineOpen V.2) (Y.basicOpen_le a)
+        (hq.isShriekable_of_isAffineOpen U.2) (hq.isShriekable_of_isAffineOpen Ua.2) hVa hVU]
+      exact Stacks.Discriminant.OpenChart.localEquiv_baseBasicOpen f V.1
         (affineChartData c 𝒦X 𝒦Y hpe hωS U V hVU) (Iso.refl _) U V hVU a hVa le_rfl (affineChart V)
         rfl
     localEquiv_basicOpen U V hVU g := by
       intro W hWU F G
-      obtain ⟨r, hr, h1, h2⟩ := Stacks.Discriminant.OpenChart.localEquiv_basicOpen f V.val
+      obtain ⟨r, hr, h1, h2⟩ := Stacks.Discriminant.OpenChart.localEquiv_basicOpen f V.1
         (affineChartData c 𝒦X 𝒦Y hpe hωS U V hVU) (Iso.refl _) U V hVU g le_rfl (affineChart V) rfl
         F G
       refine ⟨r, hr, fun s => Eq.trans ?_ (h1 s), h2⟩

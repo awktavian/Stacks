@@ -145,15 +145,15 @@ theorem firstChernClassCap_comm_of_keyFormula (hKey : D.KeyFormula C p)
     (chernL chernN : FirstChernComponentCycleRule C p k)
     (hchernL : ∀ (i : D.Index) (hW : IsIntegral (D.component i).subscheme)
       (hDim : schemeDeltaDimension C ((D.component i).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)),
-      (chernL (D.component i) hW hDim).val = D.restrictedDivisorL i)
+      (chernL (D.component i) hW hDim).1 = D.restrictedDivisorL i)
     (hchernN : ∀ (i : D.Index) (hW : IsIntegral (D.component i).subscheme)
       (hDim : schemeDeltaDimension C ((D.component i).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)),
-      (chernN (D.component i) hW hDim).val = D.restrictedDivisorN i)
+      (chernN (D.component i) hW hDim).1 = D.restrictedDivisorN i)
     (divL divN : CycleGroup C p (k + 1))
-    (hdivL : ∀ x : X, divL.val x = ∑ᶠ i, D.orderL i *
-      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).val x)
-    (hdivN : ∀ x : X, divN.val x = ∑ᶠ i, D.orderN i *
-      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).val x) :
+    (hdivL : ∀ x : X, divL.1 x = ∑ᶠ i, D.orderL i *
+      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).1 x)
+    (hdivN : ∀ x : X, divN.1 x = ∑ᶠ i, D.orderN i *
+      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).1 x) :
     firstChernClassCap C p k chernN divL = firstChernClassCap C p k chernL divN := by
   have hdim := D.schemeDeltaDimension_component_add_one C p hn
   obtain ⟨βN, hβN, hβNcoeff⟩ := firstChernClassCap_finsum C p k chernN D.component
@@ -161,9 +161,9 @@ theorem firstChernClassCap_comm_of_keyFormula (hKey : D.KeyFormula C p)
   obtain ⟨βL, hβL, hβLcoeff⟩ := firstChernClassCap_finsum C p k chernL D.component
     D.isIntegral_component hdim D.locallyFinite_support_component D.orderN divN hdivN
   have hc : ∀ (chern : FirstChernComponentCycleRule C p k) (i : D.Index) R,
-      (chern (D.component i) (D.isIntegral_component i) (hdim i)).val = R →
+      (chern (D.component i) (D.isIntegral_component i) (hdim i)).1 = R →
       (firstChernComponentCycle C p k chern (D.component i) (D.isIntegral_component i)
-          (hdim i)).val = closedSubschemeCyclePushforward C p (D.component i) R :=
+          (hdim i)).1 = closedSubschemeCyclePushforward C p (D.component i) R :=
     fun chern i R h ↦ by rw [← h]; rfl
   rw [hβN, hβL]
   refine mk_eq_mk_of_keyFormula C p D hKey hdim βN βL (fun x ↦ ?_) fun x ↦ ?_
@@ -194,12 +194,12 @@ theorem firstChernClassCap_eq_zero_of_keyFormula (hKey : D.KeyFormula C p)
     (chernL : FirstChernComponentCycleRule C p k)
     (hchernL : ∀ (i : D.Index) (hW : IsIntegral (D.component i).subscheme)
       (hDim : schemeDeltaDimension C ((D.component i).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)),
-      (chernL (D.component i) hW hDim).val = D.restrictedDivisorL i)
+      (chernL (D.component i) hW hDim).1 = D.restrictedDivisorL i)
     (divL divN : CycleGroup C p (k + 1))
-    (hdivL : ∀ x : X, divL.val x = ∑ᶠ i, D.orderL i *
-      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).val x)
-    (hdivN : ∀ x : X, divN.val x = ∑ᶠ i, D.orderN i *
-      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).val x) :
+    (hdivL : ∀ x : X, divL.1 x = ∑ᶠ i, D.orderL i *
+      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).1 x)
+    (hdivN : ∀ x : X, divN.1 x = ∑ᶠ i, D.orderN i *
+      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).1 x) :
     firstChernClassCap C p k chernL divN = 0 := by
   rw [← firstChernClassCap_comm_of_keyFormula C p hn D hKey chernL
     (trivialChernComponentCycleRule C p k) hchernL

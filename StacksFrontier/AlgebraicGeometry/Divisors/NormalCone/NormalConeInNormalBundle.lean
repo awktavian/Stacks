@@ -259,13 +259,13 @@ theorem normalConeToNormalBundle_toBase :
 `U` of `Z` it is the spectrum of the canonical map of algebra sheaves on the sections over `U`,
 followed by the chart of `U` in the normal bundle. -/
 theorem ι_normalConeToNormalBundle (U : Z.affineOpens) :
-    (normalConeToBase i ⁻¹ᵁ U.val).ι ≫ normalConeToNormalBundle i =
-      (normalConeToBase i ⁻¹ᵁ U.val).toSpecΓ ≫
-        Spec.map ((conormalSymmetricAlgebraSheafHom i).right.hom.app (op U.val) ≫
+    (normalConeToBase i ⁻¹ᵁ U.1).ι ≫ normalConeToNormalBundle i =
+      (normalConeToBase i ⁻¹ᵁ U.1).toSpecΓ ≫
+        Spec.map ((conormalSymmetricAlgebraSheafHom i).right.hom.app (op U.1) ≫
             (Stacks.RelativeSpec.universalAlgebraMap
               ((normalBundleSituation i).withAlgebra (conormalAlgebraSheaf i)
                   (isQuasicoherent_conormalAlgebraSheaf i))).right.app
-                (op U.val)) ≫
+                (op U.1)) ≫
           (Stacks.RelativeSpec.gluedSpectrum (normalBundleSituation i)).chart U :=
   Stacks.RelativeSpec.ι_relativeSpectrumMapOfAlgebraHom (normalBundleSituation i)
     (conormalAlgebraSheaf i) (isQuasicoherent_conormalAlgebraSheaf i)
@@ -275,18 +275,18 @@ theorem ι_normalConeToNormalBundle (U : Z.affineOpens) :
 universal algebra map of `Sym(𝒞_{Z/X})` followed by the sections of the morphism is the sections
 of the canonical map of algebra sheaves followed by the universal algebra map of `𝒞_{Z/X,*}`. -/
 theorem normalConeToNormalBundle_appLE (U : Z.affineOpens)
-    (h : normalConeToBase i ⁻¹ᵁ U.val ≤
+    (h : normalConeToBase i ⁻¹ᵁ U.1 ≤
       normalConeToNormalBundle i ⁻¹ᵁ
-        (Scheme.Modules.vectorBundleToBase Z (conormalSheafDegreeOne i) ⁻¹ᵁ U.val)) :
-    (Stacks.RelativeSpec.universalAlgebraMap (normalBundleSituation i)).right.app (op U.val) ≫
+        (Scheme.Modules.vectorBundleToBase Z (conormalSheafDegreeOne i) ⁻¹ᵁ U.1)) :
+    (Stacks.RelativeSpec.universalAlgebraMap (normalBundleSituation i)).right.app (op U.1) ≫
         (normalConeToNormalBundle i).appLE
-          (Scheme.Modules.vectorBundleToBase Z (conormalSheafDegreeOne i) ⁻¹ᵁ U.val)
-          (normalConeToBase i ⁻¹ᵁ U.val) h =
-      (conormalSymmetricAlgebraSheafHom i).right.hom.app (op U.val) ≫
+          (Scheme.Modules.vectorBundleToBase Z (conormalSheafDegreeOne i) ⁻¹ᵁ U.1)
+          (normalConeToBase i ⁻¹ᵁ U.1) h =
+      (conormalSymmetricAlgebraSheafHom i).right.hom.app (op U.1) ≫
         (Stacks.RelativeSpec.universalAlgebraMap
           ((normalBundleSituation i).withAlgebra (conormalAlgebraSheaf i)
               (isQuasicoherent_conormalAlgebraSheaf i))).right.app
-            (op U.val) :=
+            (op U.1) :=
   Stacks.RelativeSpec.relativeSpectrumMapOfAlgebraHom_appLE (normalBundleSituation i)
     (conormalAlgebraSheaf i) (isQuasicoherent_conormalAlgebraSheaf i)
     (conormalSymmetricAlgebraSheafHom i) U h

@@ -28,10 +28,6 @@ and the global sections of `K↑` are those of `K`.
   transport to any module isomorphic to `K↑`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -111,7 +107,7 @@ def idealPowerSubsheafModuleULiftHom (k : ℕ) (K : Modules.{u, u} B S hS F hF) 
       (idealPowerSubsheaf B S hS F hF 𝓘 k (moduleULiftSucc B S hS F hF K)).toSheafOfModules :=
   Stacks.SheafOfModules.sheafFactorThruSubmodule
     (moduleULiftSuccMap B S hS F hF (idealPowerSubsheaf B S hS F hF 𝓘 k K).ι) _
-    (fun _ m => idealPowerSubsheaf_le_pulldown_moduleULift B S hS F hF 𝓘 k K _ m.down.property)
+    (fun _ m => idealPowerSubsheaf_le_pulldown_moduleULift B S hS F hF 𝓘 k K _ m.down.2)
 
 /-- `idealPowerSubsheafModuleULiftHom` followed by the inclusion of `𝓘 ^ k K↑` is the lift of
 the inclusion of `𝓘 ^ k K`. -/
@@ -127,9 +123,9 @@ instance isIso_idealPowerSubsheafModuleULiftHom (k : ℕ) (K : Modules.{u, u} B 
     IsIso (idealPowerSubsheafModuleULiftHom B S hS F hF 𝓘 k K) := by
   refine isIso_of_forall_bijective_val_app_affine_chart B S hS ⟨F, hF⟩ _ fun V _ => ⟨?_, ?_⟩
   · exact fun a b hab => congrArg ULift.up (Subtype.ext
-      (congrArg (fun z => (z.val : (moduleULiftSucc B S hS F hF K).val.obj (op V)).down) hab))
-  · exact fun x => ⟨ULift.up ⟨x.val.down,
-      idealPowerSubsheaf_moduleULift_le_pullup B S hS F hF 𝓘 k K _ x.property⟩, rfl⟩
+      (congrArg (fun z => (z.1 : (moduleULiftSucc B S hS F hF K).val.obj (op V)).down) hab))
+  · exact fun x => ⟨ULift.up ⟨x.1.down,
+      idealPowerSubsheaf_moduleULift_le_pullup B S hS F hF 𝓘 k K _ x.2⟩, rfl⟩
 
 /-! ### The ideal-power quotients and the universe lift -/
 
@@ -152,7 +148,7 @@ theorem mem_localClosure_of_smallEtaleAdicQuotientProjection_eq_zero (k : ℕ)
     hP.fac _ WalkingParallelPair.zero
   have hmem : x ∈ P.obj X := by
     have h : (l ≫ P.ι).val.app X ⟨x, hx⟩ = x := by rw [hl]; rfl
-    exact h ▸ (l.val.app X ⟨x, hx⟩).property
+    exact h ▸ (l.val.app X ⟨x, hx⟩).2
   refine (Stacks.SheafOfModules.mem_localClosure_obj _ X x).2
     (GrothendieckTopology.superset_covering _ (fun Y g _ => ?_)
       (GrothendieckTopology.top_mem _ X.unop))
@@ -292,8 +288,8 @@ theorem adicQuotientModuleULiftIso_inv_comp_transition (k : ℕ) (K : Modules.{u
 /-- **The global sections of `K↑` are the global sections of `K`.** -/
 def sectionsModuleULiftEquiv (K : Modules.{u, u} B S hS F hF) :
     (moduleULiftSucc B S hS F hF K).sections ≃ K.sections where
-  toFun s := ⟨fun X => (s.val X).down, fun f => congrArg ULift.down (s.property f)⟩
-  invFun s := ⟨fun X => ULift.up (s.val X), fun f => congrArg ULift.up (s.property f)⟩
+  toFun s := ⟨fun X => (s.1 X).down, fun f => congrArg ULift.down (s.2 f)⟩
+  invFun s := ⟨fun X => ULift.up (s.1 X), fun f => congrArg ULift.up (s.2 f)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -324,9 +320,9 @@ def adicSectionsModuleULiftMap (K : Modules.{u, u} B S hS F hF)
       (fun n => smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1)
         (moduleULiftSucc B S hS F hF K)) :=
   ⟨fun n => SheafOfModules.sectionsMap (adicQuotientModuleULiftIso B S hS F hF 𝓘 (n + 1) K).inv
-      ((sectionsModuleULiftEquiv B S hS F hF _).symm (t.val n)), fun n => by
+      ((sectionsModuleULiftEquiv B S hS F hF _).symm (t.1 n)), fun n => by
     rw [← SheafOfModules.sectionsMap_comp, adicQuotientModuleULiftIso_inv_comp_transition,
-      SheafOfModules.sectionsMap_comp, ← sectionsModuleULiftEquiv_symm_sectionsMap, t.property n]⟩
+      SheafOfModules.sectionsMap_comp, ← sectionsModuleULiftEquiv_symm_sectionsMap, t.2 n]⟩
 
 /-- The inverse of `adicSectionsModuleULiftMap`. -/
 def adicSectionsModuleULiftInv (K : Modules.{u, u} B S hS F hF)
@@ -338,7 +334,7 @@ def adicSectionsModuleULiftInv (K : Modules.{u, u} B S hS F hF)
       (fun n => smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1) K) :=
   ⟨fun n => sectionsModuleULiftEquiv B S hS F hF _
       (SheafOfModules.sectionsMap (adicQuotientModuleULiftIso B S hS F hF 𝓘 (n + 1) K).hom
-        (t.val n)), fun n => by
+        (t.1 n)), fun n => by
     have h : (adicQuotientModuleULiftIso B S hS F hF 𝓘 (n + 1 + 1) K).hom ≫
         moduleULiftSuccMap B S hS F hF
           (smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1) K) =
@@ -351,23 +347,23 @@ def adicSectionsModuleULiftInv (K : Modules.{u, u} B S hS F hF)
         (sectionsModuleULiftEquiv B S hS F hF
           (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1 + 1) K)
           (SheafOfModules.sectionsMap
-            (adicQuotientModuleULiftIso B S hS F hF 𝓘 (n + 1 + 1) K).hom (t.val (n + 1)))) =
+            (adicQuotientModuleULiftIso B S hS F hF 𝓘 (n + 1 + 1) K).hom (t.1 (n + 1)))) =
       sectionsModuleULiftEquiv B S hS F hF (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) K)
         (SheafOfModules.sectionsMap (adicQuotientModuleULiftIso B S hS F hF 𝓘 (n + 1) K).hom
-          (t.val n))
+          (t.1 n))
     rw [← sectionsModuleULiftEquiv_sectionsMap, ← SheafOfModules.sectionsMap_comp, h,
-      SheafOfModules.sectionsMap_comp, t.property n]⟩
+      SheafOfModules.sectionsMap_comp, t.2 n]⟩
 
 /-- `adicSectionsModuleULiftMap` is bijective. -/
 theorem bijective_adicSectionsModuleULiftMap (K : Modules.{u, u} B S hS F hF) :
     Function.Bijective (adicSectionsModuleULiftMap B S hS F hF 𝓘 K) := by
   refine Function.bijective_iff_has_inverse.2 ⟨adicSectionsModuleULiftInv B S hS F hF 𝓘 K,
     fun t => Subtype.ext (funext fun n => ?_), fun t => Subtype.ext (funext fun n => ?_)⟩
-  · change sectionsModuleULiftEquiv B S hS F hF _ (SheafOfModules.sectionsMap _
+  · show sectionsModuleULiftEquiv B S hS F hF _ (SheafOfModules.sectionsMap _
       (SheafOfModules.sectionsMap _ _)) = _
     rw [← SheafOfModules.sectionsMap_comp, Iso.inv_hom_id, SheafOfModules.sectionsMap_id,
       Equiv.apply_symm_apply]
-  · change SheafOfModules.sectionsMap _ ((sectionsModuleULiftEquiv B S hS F hF _).symm
+  · show SheafOfModules.sectionsMap _ ((sectionsModuleULiftEquiv B S hS F hF _).symm
       (sectionsModuleULiftEquiv B S hS F hF _ (SheafOfModules.sectionsMap _ _))) = _
     rw [Equiv.symm_apply_apply, ← SheafOfModules.sectionsMap_comp, Iso.hom_inv_id,
       SheafOfModules.sectionsMap_id]
@@ -379,7 +375,7 @@ theorem adicSectionsOfSections_moduleULift (K : Modules.{u, u} B S hS F hF)
       adicSectionsModuleULiftMap B S hS F hF 𝓘 K
         (adicSectionsOfSections B S hS F hF 𝓘 K (sectionsModuleULiftEquiv B S hS F hF K σ)) := by
   refine Subtype.ext (funext fun n => ?_)
-  change _ = SheafOfModules.sectionsMap _ ((sectionsModuleULiftEquiv B S hS F hF _).symm
+  show _ = SheafOfModules.sectionsMap _ ((sectionsModuleULiftEquiv B S hS F hF _).symm
     (SheafOfModules.sectionsMap _ (sectionsModuleULiftEquiv B S hS F hF K σ)))
   rw [sectionsModuleULiftEquiv_symm_sectionsMap, Equiv.symm_apply_apply,
     ← SheafOfModules.sectionsMap_comp,

@@ -90,27 +90,26 @@ section Rees
 variable {U X : AlgebraicSpaces B S hS} (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
     (𝓘 : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (𝓙 : (SheafOfModules.unit (structureRingSheaf B S hS U)).Submodule)
-    (h : ∀ W : SmallEtale B S hS U.obj,
+    (h : ∀ W : SmallEtale B S hS U.1,
       SheafOfModules.idealAt 𝓙 (op W) =
         SheafOfModules.idealAt 𝓘 (op ((smallEtalePostcomp B S hS φ hφ).obj W)))
 
 /-- Transport along an equality of sheaf submodules does not change the underlying section of
 the structure sheaf. -/
 theorem eqToHom_submodule_val {K K' : (SheafOfModules.unit (structureRingSheaf B S hS U)).Submodule}
-    (hK : K = K') (W : (SmallEtale B S hS U.obj)ᵒᵖ) (s : K.toSheafOfModules.val.obj W) :
-    ((eqToHom (congrArg SheafOfModules.Submodule.toSheafOfModules hK)).val.app W
-        s).val = s.val := by
+    (hK : K = K') (W : (SmallEtale B S hS U.1)ᵒᵖ) (s : K.toSheafOfModules.val.obj W) :
+    ((eqToHom (congrArg SheafOfModules.Submodule.toSheafOfModules hK)).val.app W s).1 = s.1 := by
   subst hK
   rfl
 
 /-- The identification `𝓘ⁿ|_U = 𝓙ⁿ` of
 `AlgebraicGeometry.Space.etaleModulePullback_idealSheafZPow_eq` does not change the underlying
 section of the structure sheaf. -/
-theorem eqToHom_etaleModulePullback_idealSheafZPow_val (n : ℤ) (W : (SmallEtale B S hS U.obj)ᵒᵖ)
+theorem eqToHom_etaleModulePullback_idealSheafZPow_val (n : ℤ) (W : (SmallEtale B S hS U.1)ᵒᵖ)
     (s : ((etaleModulePullback.{u, u} B S hS φ hφ).obj
       (SheafOfModules.idealSheafZPow 𝓘 n).toSheafOfModules).val.obj W) :
-    ((eqToHom (etaleModulePullback_idealSheafZPow_eq B S hS φ hφ 𝓘 𝓙 h n)).val.app W s).val =
-      s.val :=
+    ((eqToHom (etaleModulePullback_idealSheafZPow_eq B S hS φ hφ 𝓘 𝓙 h n)).val.app W s).1 =
+      s.1 :=
   eqToHom_submodule_val B S hS (etaleRestrictionIdealSheafZPowSheaf_eq B S hS φ hφ 𝓘 𝓙 h n) W s
 
 /-- **The identification `𝓘ⁿ|_U = 𝓙ⁿ` is multiplicative**: both multiplications are
@@ -187,9 +186,8 @@ variable {U' U X : AlgebraicSpaces B S hS} (ψ : U' ⟶ U) (φ : U ⟶ X)
 comparison `(ψ ≫ φ)^* ≅ ψ^*φ^*` of Stacks 03LU, followed by the identification of Stacks 03LW
 along `φ` and then along `ψ`, each followed by a transport along an equality of modules, is the
 identification of Stacks 03LW along `ψ ≫ φ` followed by the transport. -/
-theorem modulePullbackCompIso_inv_etaleRestriction_eqToHom (M : Modules.{u, u} B S hS X.obj
-    X.property)
-    (N : Modules.{u, u} B S hS U.obj U.property) (K : Modules.{u, u} B S hS U'.obj U'.property)
+theorem modulePullbackCompIso_inv_etaleRestriction_eqToHom (M : Modules.{u, u} B S hS X.1 X.2)
+    (N : Modules.{u, u} B S hS U.1 U.2) (K : Modules.{u, u} B S hS U'.1 U'.2)
     (eφ : (etaleModulePullback.{u, u} B S hS φ hφ).obj M = N)
     (eψ : (etaleModulePullback.{u, u} B S hS ψ hψ).obj N = K)
     (eψφ : (etaleModulePullback.{u, u} B S hS (ψ ≫ φ) hψφ).obj M = K) :
@@ -217,13 +215,13 @@ theorem modulePullbackCompIso_inv_etaleRestriction_eqToHom (M : Modules.{u, u} B
 variable (𝓘 : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (𝓙 : (SheafOfModules.unit (structureRingSheaf B S hS U)).Submodule)
     (𝓚 : (SheafOfModules.unit (structureRingSheaf B S hS U')).Submodule)
-    (hJ : ∀ W : SmallEtale B S hS U.obj,
+    (hJ : ∀ W : SmallEtale B S hS U.1,
       SheafOfModules.idealAt 𝓙 (op W) =
         SheafOfModules.idealAt 𝓘 (op ((smallEtalePostcomp B S hS φ hφ).obj W)))
-    (hK : ∀ W : SmallEtale B S hS U'.obj,
+    (hK : ∀ W : SmallEtale B S hS U'.1,
       SheafOfModules.idealAt 𝓚 (op W) =
         SheafOfModules.idealAt 𝓙 (op ((smallEtalePostcomp B S hS ψ hψ).obj W)))
-    (hK' : ∀ W : SmallEtale B S hS U'.obj,
+    (hK' : ∀ W : SmallEtale B S hS U'.1,
       SheafOfModules.idealAt 𝓚 (op W) =
         SheafOfModules.idealAt 𝓘 (op ((smallEtalePostcomp B S hS (ψ ≫ φ) hψφ).obj W)))
 
@@ -367,7 +365,7 @@ variable {U' ZU' : AlgebraicSpaces B S hS}
 morphisms, is étale (Stacks 03FV). -/
 theorem isEtale_of_comp_eq {φ : U ⟶ X} {φ' : U' ⟶ X} (ψ : U' ⟶ U) (hφ : IsEtale B S hS φ.hom)
     (hφ' : IsEtale B S hS φ'.hom) (hψφ : ψ ≫ φ = φ') : IsEtale B S hS ψ.hom :=
-  isEtale_of_isEtale_over B S hS U'.property U.property X.property ψ.hom φ'.hom φ.hom hφ' hφ
+  isEtale_of_isEtale_over B S hS U'.2 U.2 X.2 ψ.hom φ'.hom φ.hom hφ' hφ
     (congrArg (fun k : U' ⟶ X => k.hom) hψφ)
 
 /-- The square of `U'` over `U` is cartesian when the squares of `U'` and of `U` over `X` are. -/
@@ -476,14 +474,13 @@ noncomputable def conormalAlgebraOfImmersionEtaleRestrictionIso (hX : IsAlgebrai
     (gradedPull (X := smallEtaleRingedTopos B S hS ZU)
         (Y := smallEtaleRingedTopos B S hS ⟨Z₀, hZ⟩) (smallEtaleRingedToposHom B S hS p)).obj
         (conormalAlgebraOfImmersion B S hS hX hZ i hi) ≅
-      conormalAlgebraOfImmersion B S hS U.property ZU.property iU.hom (isImmersion_of_isPullback B S
-          hS sq hi) :=
+      conormalAlgebraOfImmersion B S hS U.2 ZU.2 iU.hom (isImmersion_of_isPullback B S hS sq hi) :=
   (gradedPull (X := smallEtaleRingedTopos B S hS ZU)
       (Y := smallEtaleRingedTopos B S hS ⟨Z₀, hZ⟩) (smallEtaleRingedToposHom B S hS p)).mapIso
       (conormalAlgebraIsoConormalAlgebraOfImmersion B S hS hX hZ i hi).symm ≪≫
     conormalAlgebraEtaleRestrictionIso B S hS p iU
       (ObjectProperty.homMk i : (⟨Z₀, hZ⟩ : AlgebraicSpaces B S hS) ⟶ ⟨X₀, hX⟩) φ sq hφ ≪≫
-    conormalAlgebraIsoConormalAlgebraOfImmersion B S hS U.property ZU.property iU.hom
+    conormalAlgebraIsoConormalAlgebraOfImmersion B S hS U.2 ZU.2 iU.hom
       (isImmersion_of_isPullback B S hS sq hi)
 
 /-- **Stacks 09RR, functoriality in `U`, for the conormal algebra of an immersion as defined in
@@ -511,7 +508,7 @@ theorem conormalAlgebraOfImmersionEtaleRestrictionIso_comp (hX : IsAlgebraicSpac
         (gradedPull (X := smallEtaleRingedTopos B S hS ZU') (Y := smallEtaleRingedTopos B S hS ZU)
             (smallEtaleRingedToposHom B S hS q)).mapIso
           (conormalAlgebraOfImmersionEtaleRestrictionIso B S hS hX hZ i hi p iU φ sq hφ) ≪≫
-        conormalAlgebraOfImmersionEtaleRestrictionIso B S hS U.property ZU.property iU.hom
+        conormalAlgebraOfImmersionEtaleRestrictionIso B S hS U.2 ZU.2 iU.hom
           (isImmersion_of_isPullback B S hS sq hi) q iU' ψ
           (isPullback_of_comp_eq B S hS sq sq' ψ hψφ q hqp hqi)
           (isEtale_of_comp_eq B S hS ψ hφ hφ' hψφ) :=
@@ -525,9 +522,9 @@ theorem conormalAlgebraOfImmersionEtaleRestrictionIso_comp (hX : IsAlgebraicSpac
     (conormalAlgebraEtaleRestrictionIso_comp B S hS p iU _ φ sq hφ p' iU' φ' sq' hφ' ψ hψφ q hqp
       hqi)
     (conormalAlgebraIsoConormalAlgebraOfImmersion B S hS hX hZ i hi).symm
-    (conormalAlgebraIsoConormalAlgebraOfImmersion B S hS U.property ZU.property iU.hom
+    (conormalAlgebraIsoConormalAlgebraOfImmersion B S hS U.2 ZU.2 iU.hom
       (isImmersion_of_isPullback B S hS sq hi))
-    (conormalAlgebraIsoConormalAlgebraOfImmersion B S hS U'.property ZU'.property iU'.hom
+    (conormalAlgebraIsoConormalAlgebraOfImmersion B S hS U'.2 ZU'.2 iU'.hom
       (isImmersion_of_isPullback B S hS sq' hi))
 
 end Immersion

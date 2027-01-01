@@ -246,7 +246,7 @@ namespace Stacks.SheafOfModules.CoherentLift
 
 universe u v
 
-attribute [local implicit_reducible] liftRingedSite
+attribute [local implicit_reducible] liftRingedSite CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable (X : AlgebraicGeometry.RingedSite.{u, v, w})

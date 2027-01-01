@@ -114,7 +114,7 @@ theorem sectionsMap_unit_zeroScheme_eq_zero (s : L.sections) :
   have hpIso : IsIso p := inferInstanceAs (IsIso
     (((Scheme.Modules.pullback i).obj L).presheaf.mapIso (eqToIso he).op).hom)
   have hp : ConcreteCategory.hom p ((SheafOfModules.sectionsMap g s).eval (op ⊤)) = 0 := by
-    change pullbackGlobalSections i L (s.eval (op ⊤)) = 0
+    show pullbackGlobalSections i L (s.eval (op ⊤)) = 0
     exact pullbackGlobalSections_subschemeι_zeroScheme_eq_zero X L _
   have htop : (SheafOfModules.sectionsMap g s).eval (op ⊤) = 0 :=
     (ConcreteCategory.bijective_of_isIso p).1 (hp.trans (map_zero _).symm)
@@ -156,11 +156,11 @@ theorem smul_eq_zero_of_mem_ker_subschemeι (s : L.sections) (M : X.Modules) (p 
     (TopCat.Presheaf.isLocallySurjective_iff (Scheme.Modules.Hom.mapPresheaf p)).mp
       (isLocallySurjective_mapPresheaf_of_epi X p) U m x hx
   obtain ⟨W, hxW, hWV₀, ⟨e⟩⟩ := exists_affineOpens_linearEquiv_le X L x V₀ hxV₀
-  have hWU : W.val ≤ U := hWV₀.trans hV₀
-  refine ⟨W.val, hWU, hxW, ?_⟩
-  have hπ : Scheme.Modules.Hom.app p W.val (L.presheaf.map (homOfLE hWV₀).op l) =
+  have hWU : W.1 ≤ U := hWV₀.trans hV₀
+  refine ⟨W.1, hWU, hxW, ?_⟩
+  have hπ : Scheme.Modules.Hom.app p W.1 (L.presheaf.map (homOfLE hWV₀).op l) =
       M.presheaf.map (homOfLE hWU).op m := by
-    calc Scheme.Modules.Hom.app p W.val (L.presheaf.map (homOfLE hWV₀).op l)
+    calc Scheme.Modules.Hom.app p W.1 (L.presheaf.map (homOfLE hWV₀).op l)
         = M.presheaf.map (homOfLE hWV₀).op (Scheme.Modules.Hom.app p V₀ l) :=
           CategoryTheory.congr_fun
             ((Scheme.Modules.Hom.mapPresheaf p).naturality (homOfLE hWV₀).op) l
@@ -169,13 +169,13 @@ theorem smul_eq_zero_of_mem_ker_subschemeι (s : L.sections) (M : X.Modules) (p 
       _ = M.presheaf.map (homOfLE hWU).op m := by
           rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
           rfl
-  set t := L.presheaf.map (homOfLE (le_top : W.val ≤ ⊤)).op (s.eval (op ⊤))
-  have ht0 : Scheme.Modules.Hom.app p W.val t = 0 := hp W.val
+  set t := L.presheaf.map (homOfLE (le_top : W.1 ≤ ⊤)).op (s.eval (op ⊤))
+  have ht0 : Scheme.Modules.Hom.app p W.1 t = 0 := hp W.1
   have hideal : (zeroScheme X L (s.eval (op ⊤))).ideal W =
-      Ideal.span ({e t} : Set Γ(X, W.val)) :=
+      Ideal.span ({e t} : Set Γ(X, W.1)) :=
     zeroScheme_ideal_of_trivialization X L (s.eval (op ⊤)) W e _ rfl
   have haI : X.presheaf.map (homOfLE hWU).op a ∈
-      Ideal.span ({e t} : Set Γ(X, W.val)) := by
+      Ideal.span ({e t} : Set Γ(X, W.1)) := by
     rw [← hideal, ← (zeroScheme X L (s.eval (op ⊤))).ker_subschemeι_app W]
     exact (Stacks.ClosedImmersion.closedQuotientOfClosedImmersion
       (zeroScheme X L (s.eval (op ⊤))).subschemeι).map_mem_kernelIdeal (homOfLE hWU).op a ha
@@ -185,13 +185,13 @@ theorem smul_eq_zero_of_mem_ker_subschemeι (s : L.sections) (M : X.Modules) (p 
       = X.presheaf.map (homOfLE hWU).op a • M.presheaf.map (homOfLE hWU).op m :=
         M.map_smul _ _ _
     _ = X.presheaf.map (homOfLE hWU).op a •
-          Scheme.Modules.Hom.app p W.val (L.presheaf.map (homOfLE hWV₀).op l) := by rw [hπ]
-    _ = Scheme.Modules.Hom.app p W.val
+          Scheme.Modules.Hom.app p W.1 (L.presheaf.map (homOfLE hWV₀).op l) := by rw [hπ]
+    _ = Scheme.Modules.Hom.app p W.1
           (X.presheaf.map (homOfLE hWU).op a • L.presheaf.map (homOfLE hWV₀).op l) :=
         (Scheme.Modules.Hom.app_smul p _ _).symm
-    _ = Scheme.Modules.Hom.app p W.val
+    _ = Scheme.Modules.Hom.app p W.1
           (b • t) := by rw [hb]
-    _ = b • Scheme.Modules.Hom.app p W.val t :=
+    _ = b • Scheme.Modules.Hom.app p W.1 t :=
         Scheme.Modules.Hom.app_smul p _ _
     _ = 0 := by rw [ht0, smul_zero]
     _ = M.presheaf.map (homOfLE hWU).op 0 := (map_zero _).symm
@@ -207,8 +207,8 @@ theorem exists_cokernelIso_of_isIso_unit_app {A B : Type*} [Category A] [Categor
       Limits.cokernel.π f ≫ e.hom = adj.unit.app N := by
   have hPf : P.map f = 0 := by
     apply (adj.homEquiv M (P.obj N)).injective
-    change adj.unit.app M ≫ R.map (P.map f) = adj.unit.app M ≫ R.map 0
-    change adj.unit.app M ≫ (P ⋙ R).map f = _
+    show adj.unit.app M ≫ R.map (P.map f) = adj.unit.app M ≫ R.map 0
+    show adj.unit.app M ≫ (P ⋙ R).map f = _
     rw [← adj.unit.naturality f]
     simpa using hf
   have hcol := Limits.isColimitOfHasCokernelOfPreservesColimit P f
@@ -216,7 +216,7 @@ theorem exists_cokernelIso_of_isIso_unit_app {A B : Type*} [Category A] [Categor
     Limits.CokernelCofork.IsColimit.isIso_π _ hcol hPf
   refine ⟨asIso (adj.unit.app (Limits.cokernel f)) ≪≫
     (R.mapIso (asIso (P.map (Limits.cokernel.π f)))).symm, ?_⟩
-  change Limits.cokernel.π f ≫ adj.unit.app (Limits.cokernel f) ≫ _ = _
+  show Limits.cokernel.π f ≫ adj.unit.app (Limits.cokernel f) ≫ _ = _
   have hn := adj.unit.naturality (Limits.cokernel.π f)
   simp only [Functor.id_map, Functor.comp_map] at hn
   rw [← Category.assoc, hn]

@@ -54,19 +54,19 @@ private theorem exists_representedSpaceMap_weaklyAssociatedPoints_transport
     (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS} (g : X ⟶ schemeSpace V)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     (hg : IsAffineHom B S hS g.hom)
-    (H : Modules.{u, u} B S hS X.obj X.property) (hH : H.IsQuasicoherentOnSite) :
+    (H : Modules.{u, u} B S hS X.1 X.2) (hH : H.IsQuasicoherentOnSite) :
     ∃ (W : BigFppfOver B S hS) (q : W ⟶ V)
       (F : Modules.{u, u} B S hS (yoneda.obj W)
         (_root_.AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS W)),
       _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map q) ∧
         F.IsQuasicoherentOnSite ∧
-        Nonempty (X.obj ≅ yoneda.obj W) ∧
+        Nonempty (X.1 ≅ yoneda.obj W) ∧
         weaklyAssociatedPoints B S hS (schemeSpace V)
             ((modulePushforward B S hS g).obj H) =
           weaklyAssociatedPoints B S hS
             ⟨yoneda.obj V, _root_.AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V⟩
             ((modulePushforward B S hS (representedSpaceMap B S hS q)).obj F) ∧
-        pointsMap B S hS X.obj g.hom '' weaklyAssociatedPoints B S hS X H =
+        pointsMap B S hS X.1 g.hom '' weaklyAssociatedPoints B S hS X H =
           pointsMap B S hS (yoneda.obj W) (yoneda.map q) ''
             weaklyAssociatedPoints B S hS
               ⟨yoneda.obj W, _root_.AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS W⟩ F := by
@@ -78,7 +78,7 @@ private theorem exists_representedSpaceMap_weaklyAssociatedPoints_transport
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj V) := hV
   have sq2 : IsPullback (𝟙 X.obj) g.hom g.hom (𝟙 (schemeSpace V).obj) :=
     IsPullback.of_horiz_isIso ⟨by simp⟩
-  obtain ⟨e, hesnd⟩ : ∃ e : yoneda.obj W' ≅ X.obj, e.hom ≫ g.hom = yoneda.map q :=
+  obtain ⟨e, hesnd⟩ : ∃ e : yoneda.obj W' ≅ X.1, e.hom ≫ g.hom = yoneda.map q :=
     ⟨sq.isoIsPullback _ _ sq2, sq.isoIsPullback_hom_snd _ _ sq2⟩
   let ψ : (⟨yoneda.obj W', _root_.AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS W'⟩ :
       AlgebraicSpaces B S hS) ⟶ X := ObjectProperty.homMk e.hom
@@ -110,17 +110,17 @@ private theorem exists_representedSpaceMap_weaklyAssociatedPoints_transport
       ((modulePushforwardEtaleBaseChangeIso B S hS ψ (representedSpaceMap B S hS q) fV
         g0 sqS hid).app H) t).symm
   · have hψpoint : ∀ w : points B S hS (yoneda.obj W'),
-        pointsMap B S hS X.obj g.hom (pointsMap B S hS (yoneda.obj W') ψ.hom w) =
+        pointsMap B S hS X.1 g.hom (pointsMap B S hS (yoneda.obj W') ψ.hom w) =
           pointsMap B S hS (yoneda.obj W') (yoneda.map q) w := fun w => by
       rw [← pointsMap_comp_apply]
       exact congrArg (fun k => pointsMap B S hS (yoneda.obj W') k w) hesnd
-    have hinv : ∀ x : points B S hS X.obj,
-        pointsMap B S hS (yoneda.obj W') ψ.hom (pointsMap B S hS X.obj e.inv x) = x := fun x => by
-      change pointsMap B S hS (yoneda.obj W') e.hom (pointsMap B S hS X.obj e.inv x) = x
+    have hinv : ∀ x : points B S hS X.1,
+        pointsMap B S hS (yoneda.obj W') ψ.hom (pointsMap B S hS X.1 e.inv x) = x := fun x => by
+      show pointsMap B S hS (yoneda.obj W') e.hom (pointsMap B S hS X.1 e.inv x) = x
       rw [← pointsMap_comp_apply, e.inv_hom_id, pointsMap_id, id_eq]
     refine Set.ext fun t => ⟨?_, ?_⟩
     · rintro ⟨x, hx, rfl⟩
-      refine ⟨pointsMap B S hS X.obj e.inv x, ?_, ?_⟩
+      refine ⟨pointsMap B S hS X.1 e.inv x, ?_, ?_⟩
       · exact (isWeaklyAssociatedPoint_etaleModulePullback_iff B S hS ψ hψEt H _).2
           ((hinv x).symm ▸ hx)
       · rw [← hψpoint, hinv x]
@@ -147,9 +147,9 @@ weakly associated point of `F`. -/
 @[stacks 0CU2]
 theorem weaklyAssociatedPoints_modulePushforward_subset_image_of_isAffineHom
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
     weaklyAssociatedPoints B S hS Y ((modulePushforward B S hS f).obj F) ⊆
-      pointsMap B S hS X.obj f.hom '' weaklyAssociatedPoints B S hS X F :=
+      pointsMap B S hS X.1 f.hom '' weaklyAssociatedPoints B S hS X F :=
   affinePushforwardWeaklyAssociatedImage B S hS
     (schemeTargetAffinePushforwardWeaklyAssociatedImage B S hS) f hf F hF
 
@@ -161,16 +161,16 @@ theorem weaklyAssociatedPoints_modulePushforward_schemeTargetAffine_eq_image
     (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS} (g : X ⟶ schemeSpace V)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     (hg : IsAffineHom B S hS g.hom)
-    (hX : HasEtaleLocalProperty B S hS X.obj
+    (hX : HasEtaleLocalProperty B S hS X.1
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian T))
-    (H : Modules.{u, u} B S hS X.obj X.property) (hH : H.IsQuasicoherentOnSite) :
+    (H : Modules.{u, u} B S hS X.1 X.2) (hH : H.IsQuasicoherentOnSite) :
     weaklyAssociatedPoints B S hS (schemeSpace V) ((modulePushforward B S hS g).obj H) =
-      pointsMap B S hS X.obj g.hom '' weaklyAssociatedPoints B S hS X H := by
+      pointsMap B S hS X.1 g.hom '' weaklyAssociatedPoints B S hS X H := by
   obtain ⟨W, q, F, hq, hF, ⟨e⟩, hleft, hright⟩ :=
     exists_representedSpaceMap_weaklyAssociatedPoints_transport B S hS V g hV hg H hH
   have hW : _root_.AlgebraicGeometry.IsLocallyNoetherian
       ((BigFppfOver.toScheme B S hS).obj W) :=
-    (exists_atlas_iff_of_representable B S hS X.obj
+    (exists_atlas_iff_of_representable B S hS X.1
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian T) W e).1 hX
   rw [hleft, hright]
   exact weaklyAssociatedPoints_modulePushforward_representedSpaceMap_eq_image_of_isAffineHom

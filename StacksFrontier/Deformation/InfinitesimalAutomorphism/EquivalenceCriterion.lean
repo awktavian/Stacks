@@ -70,16 +70,16 @@ variable {F : Type u₁} [Category.{v₁} F] {C : Type u} [Category.{v} C] {p : 
 /-- An endomorphism of an object of a fibre lying over the identity has that identity for its
 image. -/
 theorem map_eq_id_of_isHomLift_id {A : C} {y : p.Fiber A}
-    (f : y.val ⟶ y.val) (hf : p.IsHomLift (𝟙 A) f) : p.map f = 𝟙 (p.obj y.val) := by
+    (f : y.1 ⟶ y.1) (hf : p.IsHomLift (𝟙 A) f) : p.map f = 𝟙 (p.obj y.1) := by
   have := hf
   simpa using IsHomLift.fac' p (𝟙 A) f
 
 /-- The inverse of a vertical endomorphism of an object of a fibre of a category cofibered in
 groupoids is again vertical. -/
 theorem isHomLift_id_inv_isoOfIsHomLiftId (hp : IsCofiberedInGroupoids p) {A : C}
-    {y : p.Fiber A} (f : y.val ⟶ y.val) (hf : p.IsHomLift (𝟙 A) f) :
+    {y : p.Fiber A} (f : y.1 ⟶ y.1) (hf : p.IsHomLift (𝟙 A) f) :
     p.IsHomLift (𝟙 A) (isoOfIsHomLiftId hp f hf).inv := by
-  refine IsHomLift.of_fac p (𝟙 A) (isoOfIsHomLiftId hp f hf).inv y.property y.property ?_
+  refine IsHomLift.of_fac p (𝟙 A) (isoOfIsHomLiftId hp f hf).inv y.2 y.2 ?_
   have hinv := congrArg p.map (isoOfIsHomLiftId hp f hf).inv_hom_id
   rw [p.map_comp, p.map_id, isoOfIsHomLiftId_hom hp f hf,
     map_eq_id_of_isHomLift_id f hf, Category.comp_id] at hinv
@@ -89,18 +89,17 @@ theorem isHomLift_id_inv_isoOfIsHomLiftId (hp : IsCofiberedInGroupoids p) {A : C
 /-- A vertical endomorphism of an object of a fibre of a category cofibered in groupoids is an
 automorphism of that object in the fibre. -/
 noncomputable def verticalAut (hp : IsCofiberedInGroupoids p) {A : C} {y : p.Fiber A}
-    (f : y.val ⟶ y.val) (hf : p.IsHomLift (𝟙 A) f) : Aut y :=
-  .of
-    { hom := ⟨f, hf⟩
-      inv := ⟨(isoOfIsHomLiftId hp f hf).inv, isHomLift_id_inv_isoOfIsHomLiftId hp f hf⟩
-      hom_inv_id := Functor.Fiber.hom_ext (isoOfIsHomLiftId hp f hf).hom_inv_id
-      inv_hom_id := Functor.Fiber.hom_ext (isoOfIsHomLiftId hp f hf).inv_hom_id }
+    (f : y.1 ⟶ y.1) (hf : p.IsHomLift (𝟙 A) f) : Aut y where
+  hom := ⟨f, hf⟩
+  inv := ⟨(isoOfIsHomLiftId hp f hf).inv, isHomLift_id_inv_isoOfIsHomLiftId hp f hf⟩
+  hom_inv_id := Functor.Fiber.hom_ext (isoOfIsHomLiftId hp f hf).hom_inv_id
+  inv_hom_id := Functor.Fiber.hom_ext (isoOfIsHomLiftId hp f hf).inv_hom_id
 
 /-- The automorphism `verticalAut hp f hf` has underlying morphism `f`. -/
 @[simp]
 theorem verticalAut_hom_val (hp : IsCofiberedInGroupoids p) {A : C} {y : p.Fiber A}
-    (f : y.val ⟶ y.val) (hf : p.IsHomLift (𝟙 A) f) :
-    (verticalAut hp f hf).asIso.hom.val = f := rfl
+    (f : y.1 ⟶ y.1) (hf : p.IsHomLift (𝟙 A) f) :
+    (verticalAut hp f hf).hom.val = f := rfl
 
 end
 
@@ -116,7 +115,7 @@ variable {C : Type u} [Category.{v} C]
 only through its image in the base. -/
 theorem toIsomorphismClasses_map_val (𝓕 : BasedCategory.{v₁, u₁} C)
     (h𝓕 : IsCofiberedInGroupoids 𝓕.p) {a b : 𝓕.obj} (α : a ⟶ b) :
-    ((toIsomorphismClasses 𝓕 h𝓕).map α).hom = 𝓕.p.map α := rfl
+    ((toIsomorphismClasses 𝓕 h𝓕).map α).val = 𝓕.p.map α := rfl
 
 /-- The canonical morphism to the functor of fibrewise isomorphism classes is faithful exactly
 when a morphism of the cofibered category is determined by its image in the base. -/
@@ -126,12 +125,12 @@ theorem faithful_toIsomorphismClasses_iff (𝓕 : BasedCategory.{v₁, u₁} C)
       ∀ {a b : 𝓕.obj} (α β : a ⟶ b), 𝓕.p.map α = 𝓕.p.map β → α = β := by
   constructor
   · intro hf a b α β hαβ
-    refine hf.map_injective (Functor.Elements.hom_ext ?_)
+    refine hf.map_injective (CategoryOfElements.ext _ _ _ ?_)
     rwa [toIsomorphismClasses_map_val, toIsomorphismClasses_map_val]
   · intro h
     refine ⟨fun {a b} α β hαβ => h α β ?_⟩
     rw [← toIsomorphismClasses_map_val 𝓕 h𝓕 α, ← toIsomorphismClasses_map_val 𝓕 h𝓕 β]
-    exact congrArg Functor.Elements.Hom.hom hαβ
+    exact congrArg Subtype.val hαβ
 
 /-- The canonical morphism to the functor of fibrewise isomorphism classes is full: a morphism
 of isomorphism classes is represented by a morphism of the cofibered category. -/
@@ -146,13 +145,13 @@ theorem essSurj_toIsomorphismClasses (𝓕 : BasedCategory.{v₁, u₁} C)
   classical
   let data := isomorphismClassesData 𝓕 h𝓕
   let φ := data.projection
-  let target := BasedCategory.ofFunctor (Functor.Elements.π data.classes)
+  let target := BasedCategory.ofFunctor (CategoryOfElements.π data.classes)
   refine ⟨fun z => ?_⟩
   have : (fiberFunctor φ (target.p.obj z)).EssSurj :=
     data.quotient.fiber_essSurj (target.p.obj z)
   obtain ⟨u, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (fiberFunctor φ (target.p.obj z))
     (Functor.Fiber.mk (p := target.p) (a := z) rfl)
-  exact ⟨u.val, ⟨Functor.Fiber.fiberInclusion.mapIso e⟩⟩
+  exact ⟨u.1, ⟨Functor.Fiber.fiberInclusion.mapIso e⟩⟩
 
 /-- The canonical morphism to the functor of fibrewise isomorphism classes is an equivalence
 exactly when it is faithful, since it is always full and essentially surjective. -/
@@ -178,7 +177,7 @@ variable {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
 field is again cofibered in groupoids, the residue field being a terminal object of `𝒞_Λ`. -/
 theorem isCofiberedInGroupoids_objectsOverFunctor (hp : IsCofiberedInGroupoids p)
     {A₀ : ArtinianLocalAlgCat.{u, v, w} Λ k} (hA₀ : maximalIdeal A₀ = ⊥) (x₀ : p.Fiber A₀) :
-    IsCofiberedInGroupoids (objectsOverFunctor p x₀.val) := by
+    IsCofiberedInGroupoids (objectsOverFunctor p x₀.1) := by
   obtain ⟨X₀, rfl⟩ := x₀
   exact isCofiberedInGroupoids_overForget hp X₀
     (ArtinianLocalAlgCat.isTerminal_of_maximalIdeal_eq_bot _ hA₀)
@@ -208,9 +207,9 @@ isomorphism classes is an equivalence. -/
 theorem infinitesimalAutomorphisms_eq_bot_iff_isEquivalence (hrs : SatisfiesRS p)
     {A₀ Aε : ArtinianLocalAlgCat.{u, v, w} Λ k} {x₀ : p.Fiber A₀} {xε : p.Fiber Aε}
     (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀) (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i) :
+    (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i) :
     infinitesimalAutomorphisms hrs.1 g e hpair i hi = ⊥ ↔
-      (toIsomorphismClasses (pointLocalization p x₀.val)
+      (toIsomorphismClasses (pointLocalization p x₀.1)
         (isCofiberedInGroupoids_objectsOverFunctor hrs.1
           (maximalIdeal_eq_bot_of_isCanonicalDualNumberPair hpair)
             x₀)).toFunctor.IsEquivalence := by
@@ -218,8 +217,8 @@ theorem infinitesimalAutomorphisms_eq_bot_iff_isEquivalence (hrs : SatisfiesRS p
   have hmaxA₀ : maximalIdeal A₀ = ⊥ :=
     maximalIdeal_eq_bot_of_isCanonicalDualNumberPair hpair
   have hcof := isCofiberedInGroupoids_objectsOverFunctor hrs.1 hmaxA₀ x₀
-  have heq := (isEquivalence_toIsomorphismClasses_iff (pointLocalization p x₀.val) hcof).trans
-    (faithful_toIsomorphismClasses_iff (pointLocalization p x₀.val) hcof)
+  have heq := (isEquivalence_toIsomorphismClasses_iff (pointLocalization p x₀.1) hcof).trans
+    (faithful_toIsomorphismClasses_iff (pointLocalization p x₀.1) hcof)
   refine Iff.trans ?_ heq.symm
   constructor
   · -- vanishing infinitesimal automorphisms makes the morphism faithful
@@ -235,39 +234,38 @@ theorem infinitesimalAutomorphisms_eq_bot_iff_isEquivalence (hrs : SatisfiesRS p
     have hχlift : p.IsHomLift (𝟙 (p.obj b.left)) χ := by
       refine IsHomLift.of_fac p (𝟙 (p.obj b.left)) χ rfl rfl ?_
       simp [hχmap]
-    have hblift : p.IsHomLift (p.map b.hom ≫ eqToHom x₀.property) b.hom :=
-      IsHomLift.of_fac p _ b.hom rfl x₀.property (by simp)
+    have hblift : p.IsHomLift (p.map b.hom ≫ eqToHom x₀.2) b.hom :=
+      IsHomLift.of_fac p _ b.hom rfl x₀.2 (by simp)
     have hbot : relativeInfinitesimalAutomorphisms
         (x' := Functor.Fiber.mk (p := p) (a := b.left) rfl)
-        (x := x₀) hrs.1 (p.map b.hom ≫ eqToHom x₀.property) b.hom hblift = ⊥ :=
+        (x := x₀) hrs.1 (p.map b.hom ≫ eqToHom x₀.2) b.hom hblift = ⊥ :=
       relativeInfinitesimalAutomorphisms_eq_bot hrs
         (x' := Functor.Fiber.mk (p := p) (a := b.left) rfl) (x := x₀)
-        (x₀ := x₀) (xε := xε) (p.map b.hom ≫ eqToHom x₀.property) b.hom hblift
-        (ArtinianLocalAlgCat.hom_surjective _ _ hmaxA₀ (p.map b.hom ≫ eqToHom x₀.property))
-        (𝟙 A₀) (𝟙 x₀.val) (IsHomLift.id x₀.property) g e hpair i hi htriv
+        (x₀ := x₀) (xε := xε) (p.map b.hom ≫ eqToHom x₀.2) b.hom hblift
+        (ArtinianLocalAlgCat.hom_surjective _ _ hmaxA₀ (p.map b.hom ≫ eqToHom x₀.2))
+        (𝟙 A₀) (𝟙 x₀.1) (IsHomLift.id x₀.2) g e hpair i hi htriv
     have hone : verticalAut hrs.1 (y := Functor.Fiber.mk (p := p) (a := b.left) rfl)
         χ hχlift = 1 :=
       (Subgroup.eq_bot_iff_forall _).1 hbot _
         ((mem_relativeInfinitesimalAutomorphisms_iff
           (x' := Functor.Fiber.mk (p := p) (a := b.left) rfl) (x := x₀)
-          hrs.1 (p.map b.hom ≫ eqToHom x₀.property) b.hom hblift _).mpr hχhom)
+          hrs.1 (p.map b.hom ≫ eqToHom x₀.2) b.hom hblift _).mpr hχhom)
     have hχid : χ = 𝟙 b.left :=
-      congrArg (fun z : Aut (Functor.Fiber.mk (p := p) (a := b.left) rfl) => z.asIso.hom.val)
-        hone
+      congrArg (fun z : Aut (Functor.Fiber.mk (p := p) (a := b.left) rfl) => z.hom.val) hone
     refine Over.OverMorphism.ext ?_
     rw [← hχfac, hχid, Category.comp_id]
   · -- a faithful morphism forces the infinitesimal automorphisms to vanish
     intro hfaith
     refine (Subgroup.eq_bot_iff_forall _).2 fun a ha => ?_
     rw [mem_infinitesimalAutomorphisms_iff] at ha
-    set r := (canonicalRetraction hrs.1 g e hpair.split i hi).val
-    have hαid : (Over.homMk (U := Over.mk r) (V := Over.mk r) a.asIso.hom.val ha) =
+    set r := (canonicalRetraction hrs.1 g e hpair.split i hi).1
+    have hαid : (Over.homMk (U := Over.mk r) (V := Over.mk r) a.hom.val ha) =
         𝟙 (Over.mk r) := by
       refine hfaith _ _ ?_
-      change p.map a.asIso.hom.val = p.map (𝟙 xε.val)
+      show p.map a.hom.val = p.map (𝟙 xε.1)
       rw [p.map_id]
-      exact map_eq_id_of_isHomLift_id a.asIso.hom.val a.asIso.hom.property
-    exact Aut.ext (Iso.ext (Functor.Fiber.hom_ext (congrArg Over.Hom.left hαid)))
+      exact map_eq_id_of_isHomLift_id a.hom.val a.hom.2
+    exact Aut.ext (Functor.Fiber.hom_ext (congrArg Over.Hom.left hαid))
 
 end
 

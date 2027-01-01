@@ -94,7 +94,7 @@ surjective proper morphism with target `Y i` or `Y i ×_Y Y j`, they descend eff
 surjective proper morphism with target `Y`. -/
 theorem properSurjectiveDescentOver_of_isEtaleCovering {I : Type u} {Y : AlgebraicSpaces B S hS}
     (Ycov : I → AlgebraicSpaces B S hS) (g : ∀ i, Ycov i ⟶ Y)
-    (hg : IsEtaleCovering B S hS (fun i => (Ycov i).obj) (fun i => (g i).hom))
+    (hg : IsEtaleCovering B S hS (fun i => (Ycov i).1) (fun i => (g i).hom))
     (hY : ∀ i, ProperSurjectiveDescentOver B S hS (Ycov i))
     (hYY : ∀ i j, ProperSurjectiveDescentOver B S hS
       (spacesChosenPullback B S hS (g i) (g j)).pullback) :
@@ -126,7 +126,7 @@ theorem exists_affine_open_isEtaleCovering (W : BigFppfOver B S hS) :
       (∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (V i))) ∧
       (∀ i, _root_.AlgebraicGeometry.IsOpenImmersion
         ((BigFppfOver.toScheme B S hS).map (π i))) ∧
-      IsEtaleCovering B S hS (fun i ↦ ((schemeSpaceFunctor B S hS).obj (V i)).obj)
+      IsEtaleCovering B S hS (fun i ↦ ((schemeSpaceFunctor B S hS).obj (V i)).1)
         (fun i ↦ ((schemeSpaceFunctor B S hS).map (π i)).hom) := by
   obtain ⟨I, V, π, haff, hopen, -, hsurj⟩ := BigFppfOver.exists_affine_open_cover' B S hS W
   exact ⟨I, V, π, haff, hopen,
@@ -183,7 +183,7 @@ theorem descentEffectiveAlongProperSurjective : DescentEffectiveAlongProperSurje
   intro X Y f hs hp
   obtain ⟨T, a, hasurj, haetale⟩ := Y.property.exists_atlas
   have hg : IsEtaleCovering B S hS
-      (fun _ : PUnit.{u + 1} => ((schemeSpaceFunctor B S hS).obj T).obj)
+      (fun _ : PUnit.{u + 1} => ((schemeSpaceFunctor B S hS).obj T).1)
       (fun _ => (ObjectProperty.homMk a : (schemeSpaceFunctor B S hS).obj T ⟶ Y).hom) :=
     isEtaleCovering_atlas.{u, u} B S hS Y.property hasurj haetale
   refine properSurjectiveDescentOver_of_isEtaleCovering B S hS _ _ hg

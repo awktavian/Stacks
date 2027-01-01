@@ -115,7 +115,7 @@ abbrev stageMap {i j : I} (h : i ≤ j) : P.stage i ⟶ P.stage j :=
 
 /-- The structure morphism of the `i`-th stage to the base. -/
 abbrev stageOver (i : I) : P.stage i ⟶ S :=
-  B.inclusion.map (Over.hom (P.diagram.obj i).obj)
+  B.inclusion.map (Over.hom (P.diagram.obj i).1)
 
 /-- The ideal cut out by the `i`-th stage. -/
 abbrev ideal (i : I) : Ideal A := RingHom.ker (P.proj i)
@@ -124,10 +124,10 @@ omit [Nonempty I] [IsDirected I (· ≤ ·)] in
 /-- The transition morphisms of stages commute with the structure morphisms to the base. -/
 theorem stageMap_comp_stageOver {i j : I} (h : i ≤ j) :
     P.stageMap h ≫ P.stageOver j = P.stageOver i := by
-  change B.inclusion.map (Over.Hom.left ((P.diagram.map (homOfLE h)).hom)) ≫
-      B.inclusion.map (Over.hom (P.diagram.obj j).obj) = _
+  show B.inclusion.map (Over.Hom.left ((P.diagram.map (homOfLE h)).1)) ≫
+      B.inclusion.map (Over.hom (P.diagram.obj j).1) = _
   rw [← Functor.map_comp]
-  exact congrArg B.inclusion.map (Over.w ((P.diagram.map (homOfLE h)).hom))
+  exact congrArg B.inclusion.map (Over.w ((P.diagram.map (homOfLE h)).1))
 
 omit [Nonempty I] [IsDirected I (· ≤ ·)] in
 /-- The transition morphism for `i ≤ k` is the composite of those for `i ≤ j` and `j ≤ k`. -/
@@ -139,7 +139,7 @@ theorem stageMap_trans {i j k : I} (h : i ≤ j) (h' : j ≤ k) :
 omit [Nonempty I] [IsDirected I (· ≤ ·)] in
 /-- The transition morphism for `i ≤ i` is the identity. -/
 theorem stageMap_refl (i : I) : P.stageMap (le_refl i) = 𝟙 _ := by
-  change (BigAffineFppf.toScheme B S hS).map (P.diagram.map (homOfLE (le_refl i))) = _
+  show (BigAffineFppf.toScheme B S hS).map (P.diagram.map (homOfLE (le_refl i))) = _
   rw [show homOfLE (le_refl i) = 𝟙 i from Subsingleton.elim _ _,
     CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
 
@@ -158,8 +158,8 @@ omit [Nonempty I] [IsDirected I (· ≤ ·)] in
 /-- Every weak ideal of definition of `A` contains the ideal of some stage: it is open, hence a
 neighbourhood of `0`, and the stage ideals are a fundamental system of such. -/
 theorem exists_ideal_le (K : { J : Ideal A // TopologicalRing.IsWeakIdealOfDefinition J }) :
-    ∃ i : I, P.ideal i ≤ K.val :=
-  (P.hasBasis_nhds_zero.mem_iff.mp (K.property.1.mem_nhds (Ideal.zero_mem K.val))).imp fun _ h ↦ h.2
+    ∃ i : I, P.ideal i ≤ K.1 :=
+  (P.hasBasis_nhds_zero.mem_iff.mp (K.2.1.mem_nhds (Ideal.zero_mem K.1))).imp fun _ h ↦ h.2
 
 /-- The sections of the `i`-th stage are the quotient of `A` by the ideal of that stage. -/
 def quotEquiv (i : I) : (A ⧸ P.ideal i) ≃+* Γ(P.stage i, ⊤) :=
@@ -210,7 +210,7 @@ theorem stageIso_naturality {i j : I} (h : i ≤ j) :
 
 omit [Nonempty I] [IsDirected I (· ≤ ·)] in
 /-- The underlying scheme of a stage is an object of the site. -/
-theorem stage_contains (i : I) : B.Contains (P.stage i) := (P.diagram.obj i).obj.left.property
+theorem stage_contains (i : I) : B.Contains (P.stage i) := (P.diagram.obj i).1.left.2
 
 /-- The structure morphism of the quotient spectrum of a stage, transported from the stage. -/
 def stageSpecOver (i : I) : Spec (.of (A ⧸ P.ideal i)) ⟶ S :=
@@ -239,7 +239,7 @@ theorem ofHom_factor_trans {K : Ideal A} {i j : I} (hij : i ≤ j) (hi : P.ideal
 /-- The structure morphism attached to a weak ideal of definition, built from a stage whose
 ideal it contains. -/
 def weakOver (K : { J : Ideal A // TopologicalRing.IsWeakIdealOfDefinition J }) :
-    Spec (.of (A ⧸ K.val)) ⟶ S :=
+    Spec (.of (A ⧸ K.1)) ⟶ S :=
   Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (P.exists_ideal_le K).choose_spec)) ≫
     P.stageSpecOver (P.exists_ideal_le K).choose
 
@@ -247,7 +247,7 @@ omit [Nonempty I] [IsDirected I (· ≤ ·)] in
 /-- Passing to a later stage does not change the morphism a stage induces on the spectrum of a
 quotient by a weak ideal of definition containing its ideal. -/
 theorem specOver_stage_le {K : { J : Ideal A // TopologicalRing.IsWeakIdealOfDefinition J }}
-    {i j : I} (hij : i ≤ j) (hi : P.ideal i ≤ K.val) :
+    {i j : I} (hij : i ≤ j) (hi : P.ideal i ≤ K.1) :
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hi)) ≫ P.stageSpecOver i =
       Spec.map (CommRingCat.ofHom
         (Ideal.Quotient.factor ((P.ideal_antitone hij).trans hi))) ≫ P.stageSpecOver j := by
@@ -257,7 +257,7 @@ omit [Nonempty I] in
 /-- The structure morphism attached to a weak ideal of definition may be computed from any
 stage whose ideal it contains. -/
 theorem weakOver_eq (K : { J : Ideal A // TopologicalRing.IsWeakIdealOfDefinition J })
-    {i : I} (h : P.ideal i ≤ K.val) :
+    {i : I} (h : P.ideal i ≤ K.1) :
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ P.stageSpecOver i =
       P.weakOver K := by
   obtain ⟨k, hik, hck⟩ := exists_ge_ge i (P.exists_ideal_le K).choose
@@ -319,9 +319,9 @@ instance chain_final : P.chain.Final :=
 /-- The underlying scheme of a stage is isomorphic to that of the corresponding stage of the
 quotient system. -/
 def chainStageBaseIso (i : I) :
-    (P.diagram.obj i).obj.left ≅ (P.quotientSystem.diagram.obj (P.chain.obj i)).obj.left :=
-  B.inclusion.preimageIso (show B.inclusion.obj ((P.diagram.obj i).obj.left) ≅
-    B.inclusion.obj ((P.quotientSystem.diagram.obj (P.chain.obj i)).obj.left) from P.stageIso i)
+    (P.diagram.obj i).1.left ≅ (P.quotientSystem.diagram.obj (P.chain.obj i)).1.left :=
+  B.inclusion.preimageIso (show B.inclusion.obj ((P.diagram.obj i).1.left) ≅
+    B.inclusion.obj ((P.quotientSystem.diagram.obj (P.chain.obj i)).1.left) from P.stageIso i)
 
 omit [Nonempty I] in
 /-- The image of `chainStageBaseIso` in schemes is `stageIso`. -/
@@ -333,11 +333,11 @@ omit [Nonempty I] in
 /-- The isomorphism `chainStageBaseIso` commutes with the structure morphisms to the base. -/
 theorem chainStageBaseIso_w (i : I) :
     (P.chainStageBaseIso i).hom ≫
-        Over.hom ((P.quotientSystem.diagram.obj (P.chain.obj i)).obj) =
-      Over.hom ((P.diagram.obj i).obj) := by
+        Over.hom ((P.quotientSystem.diagram.obj (P.chain.obj i)).1) =
+      Over.hom ((P.diagram.obj i).1) := by
   apply B.inclusion.map_injective
   rw [Functor.map_comp, P.chainStageBaseIso_map]
-  change (P.stageIso i).hom ≫
+  show (P.stageIso i).hom ≫
     P.weakOver ⟨P.ideal i, P.isWeakIdealOfDefinition_ker i⟩ = P.stageOver i
   rw [P.weakOver_stage i, stageSpecOver, Iso.hom_inv_id_assoc]
 

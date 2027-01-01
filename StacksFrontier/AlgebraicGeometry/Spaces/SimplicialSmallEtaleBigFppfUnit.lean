@@ -211,18 +211,12 @@ def degreeHomSquare :
   degreeTwoSquare U n
 
 /-- The degree square of `h` is Guitart exact. -/
-theorem degreeHomSquare_guitartExact : (degreeHomSquare a n).GuitartExact :=
+instance degreeHomSquare_guitartExact : (degreeHomSquare a n).GuitartExact :=
   degreeTwoSquare_guitartExact U n
 
-attribute [local instance]
-  AlgebraicGeometry.Space.SimplicialSpacesEtaleSite.degreeHomSquare_guitartExact
-
 /-- The natural transformation of the degree square of `h` is an isomorphism. -/
-theorem isIso_degreeHomSquare_natTrans : IsIso (degreeHomSquare a n) :=
+instance isIso_degreeHomSquare_natTrans : IsIso (degreeHomSquare a n).natTrans :=
   inferInstanceAs (IsIso (degreeInclusionCompToBigFppfTotalIso U n).inv)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.SimplicialSpacesEtaleSite.isIso_degreeHomSquare_natTrans
 
 /-- A presheaf on the total site maps the components of the degree square to identities. -/
 theorem comp_map_degreeHomSquare_app {D : Type*} [Category* D]
@@ -230,7 +224,7 @@ theorem comp_map_degreeHomSquare_app {D : Type*} [Category* D]
     (V : SpacesEtale T.schemeSite S T.scheme_mem (U.obj (op n))) {W : D}
     (x : W ⟶ P.obj (op ((slicesι U n).obj
       ((SpacesEtale.inclusion T.schemeSite S T.scheme_mem (U.obj (op n))).obj V)))) :
-    x ≫ P.map ((degreeHomSquare a n).app V).op = x := by
+    x ≫ P.map ((degreeHomSquare a n).natTrans.app V).op = x := by
   have key : ∀ k : (slicesι U n).obj
       ((SpacesEtale.inclusion T.schemeSite S T.scheme_mem (U.obj (op n))).obj V) ⟶
         (slicesι U n).obj
@@ -252,7 +246,7 @@ theorem degreeRingedSiteHom_fsharp_app
 theorem degreeRingedSiteHom_fsharp_compat
     (V : (SpacesEtale T.schemeSite S T.scheme_mem (U.obj (op n)))ᵒᵖ) :
     (bigFppfTotalRingedSiteHom a).fsharp.hom.app ((degreeInclusion U n).op.obj V) ≫
-        (bigFppfTotalRingedSite a).O.obj.map ((degreeHomSquare a n).app V.unop).op =
+        (bigFppfTotalRingedSite a).O.obj.map ((degreeHomSquare a n).natTrans.app V.unop).op =
       (degreeRingedSiteHom a n).fsharp.hom.app V := by
   rw [degreeRingedSiteHom_fsharp_app]
   exact comp_map_degreeHomSquare_app a n (bigFppfTotalRingedSite a).O.obj V.unop _
@@ -284,7 +278,7 @@ big structure sheaf of `U_n`. -/
 theorem bigFppfTotalStructureSheaf_map_slicesι {V W : Over (U.obj (op n))} (g : V ⟶ W) :
     (bigFppfTotalStructureSheaf a).obj.map ((slicesι U n).map g).op =
       (BigFppfSpaceSite.structureSheaf T (U.obj (op n))).obj.map g.op := by
-  change (BigFppfSpaceSite.structureSheaf T X).obj.map
+  show (BigFppfSpaceSite.structureSheaf T X).obj.map
     ((SimplicialOver.augmentationFunctor U a).map ((slicesι U n).map g)).op = _
   rw [BigFppfSpaceSite.structureSheaf_map, BigFppfSpaceSite.structureSheaf_map]
   exact congrArg
@@ -361,12 +355,6 @@ theorem isIso_degreeRingedSiteHom_unit_app
     (@BigFppfSpaceSite.isIso_unit_app_of_isQuasicoherentOnSite _ _ _ G (by assumption))
 
 end Degree
-
-attribute [local instance]
-  AlgebraicGeometry.Space.SimplicialSpacesEtaleSite.degreeHomSquare_guitartExact
-
-attribute [local instance]
-  AlgebraicGeometry.Space.SimplicialSpacesEtaleSite.isIso_degreeHomSquare_natTrans
 
 /-- **The unit of `h` is invertible on quasi-coherent modules** (Stacks 0DH0, 0DGN (6)): for a
 quasi-coherent `𝒪_U`-module `G` the unit `G ⟶ h_*h^*G` is an isomorphism. In each degree `n` it

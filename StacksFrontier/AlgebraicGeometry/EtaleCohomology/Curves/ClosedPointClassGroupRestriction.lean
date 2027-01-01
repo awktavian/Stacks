@@ -41,6 +41,7 @@ namespace Stacks.EtaleCohomology
 variable {k : Type u} [Field k] {U Y : Scheme.{u}} (p : U ⟶ Spec (.of k)) (q : Y ⟶ Spec (.of k))
   [IsCurve k p] [IsCurve k q] (j : U ⟶ Y) [IsOpenImmersion j] [IsIntegral U] [IsIntegral Y]
 
+include p q in
 /-- A nonempty open subscheme of an irreducible scheme is dense. -/
 theorem isDominant_of_isOpenImmersion_of_isCurve : IsDominant j :=
   ⟨j.isOpenEmbedding.isOpen_range.dense (Set.range_nonempty _)⟩
@@ -50,8 +51,8 @@ include p q in
 point of `U`, so its image is not the generic point of `Y`, and every other point of a
 one-dimensional integral scheme is closed. -/
 theorem isClosed_singleton_base_of_mem_closedPoints (x : closedPoints U) :
-    IsClosed ({j.base x.val} : Set Y) := by
-  have := isDominant_of_isOpenImmersion_of_isCurve j
+    IsClosed ({j.base x.1} : Set Y) := by
+  have := isDominant_of_isOpenImmersion_of_isCurve p q j
   refine Stacks.AlgebraicGeometry.AmpleDimensionOne.isClosed_singleton_of_ne_genericPoint Y
     (IsCurve.topologicalKrullDim_eq_one q) fun h => ?_
   have hη : j.base (genericPoint U) = genericPoint Y :=
@@ -61,12 +62,12 @@ theorem isClosed_singleton_base_of_mem_closedPoints (x : closedPoints U) :
 
 /-- **The closed points of an open subcurve, as closed points of the curve.** -/
 def closedPointsMapOfOpenImmersion (x : closedPoints U) : closedPoints Y :=
-  ⟨j.base x.val, isClosed_singleton_base_of_mem_closedPoints p q j x⟩
+  ⟨j.base x.1, isClosed_singleton_base_of_mem_closedPoints p q j x⟩
 
 /-- The image of a closed point of `U` is its image under `j`. -/
 @[simp]
 theorem closedPointsMapOfOpenImmersion_coe (x : closedPoints U) :
-    (closedPointsMapOfOpenImmersion p q j x : Y) = j.base x.val :=
+    (closedPointsMapOfOpenImmersion p q j x : Y) = j.base x.1 :=
   rfl
 
 /-- Distinct closed points of `U` stay distinct in `Y`. -/
@@ -76,12 +77,12 @@ theorem injective_closedPointsMapOfOpenImmersion :
 
 /-- **A closed point of the curve lying in the open subcurve comes from a closed point of it.** -/
 theorem exists_closedPointsMapOfOpenImmersion_eq (y : closedPoints Y)
-    (hy : y.val ∈ Set.range j.base) :
+    (hy : y.1 ∈ Set.range j.base) :
     ∃ x, closedPointsMapOfOpenImmersion p q j x = y := by
   obtain ⟨x, hx⟩ := hy
   refine ⟨⟨x, ?_⟩, Subtype.ext hx⟩
-  have hc : IsClosed (j.base ⁻¹' {y.val}) := y.property.preimage j.base.hom.continuous
-  rwa [show j.base ⁻¹' {y.val} = {x} from Set.ext fun z => ⟨fun hz =>
+  have hc : IsClosed (j.base ⁻¹' {y.1}) := y.2.preimage j.base.hom.continuous
+  rwa [show j.base ⁻¹' {y.1} = {x} from Set.ext fun z => ⟨fun hz =>
     j.isOpenEmbedding.injective (hz.trans hx.symm), fun hz => hz ▸ hx⟩] at hc
 
 /-- **Restricting divisors to the open subcurve**: the coefficient at a closed point of `U` is
@@ -100,23 +101,23 @@ theorem surjective_closedPointDivisorRestriction :
     Function.Surjective (closedPointDivisorRestriction p q j) := fun d =>
   ⟨Finsupp.mapDomain (closedPointsMapOfOpenImmersion p q j) d, Finsupp.ext fun x => by
     rw [closedPointDivisorRestriction_apply,
-      Finsupp.mapDomain_apply_of_injective (injective_closedPointsMapOfOpenImmersion p q j)]⟩
+      Finsupp.mapDomain_apply (injective_closedPointsMapOfOpenImmersion p q j)]⟩
 
 variable [IsLocallyNoetherian U] [IsLocallyNoetherian Y] [NoetherianSpace U] [NoetherianSpace Y]
 
 /-- **The divisor of a rational function restricts to its divisor on the open subcurve.** -/
 theorem closedPointDivisorRestriction_closedPointDivisorOfUnit
     (f : Additive (Y.functionField)ˣ) :
-    haveI := isDominant_of_isOpenImmersion_of_isCurve j
+    haveI := isDominant_of_isOpenImmersion_of_isCurve p q j
     closedPointDivisorRestriction p q j (closedPointDivisorOfUnit Y f) =
       closedPointDivisorOfUnit U (Additive.ofMul
         (Units.map (Stacks.Chow.functionFieldEquiv_openImmersion j).toMonoidHom
           (Additive.toMul f))) := by
-  have := isDominant_of_isOpenImmersion_of_isCurve j
+  have := isDominant_of_isOpenImmersion_of_isCurve p q j
   refine Finsupp.ext fun x => ?_
   rw [closedPointDivisorRestriction_apply, closedPointDivisorOfUnit_apply,
     closedPointDivisorOfUnit_apply]
-  exact (Stacks.Chow.ord_functionFieldEquiv_openImmersion j _ x.val).symm
+  exact (Stacks.Chow.ord_functionFieldEquiv_openImmersion j _ x.1).symm
 
 /-- **Restriction of divisor classes to an open subcurve.** -/
 def closedPointClassGroupRestriction :
@@ -141,12 +142,11 @@ theorem surjective_closedPointClassGroupRestriction :
     obtain ⟨d', rfl⟩ := surjective_closedPointDivisorRestriction p q j d
     exact ⟨QuotientAddGroup.mk d', rfl⟩
 
-omit [IsLocallyNoetherian U] [IsLocallyNoetherian Y] [NoetherianSpace U] [NoetherianSpace Y] in
 /-- A divisor whose restriction to `U` vanishes is a combination of the points outside `U`. -/
 theorem mem_closure_of_closedPointDivisorRestriction_eq_zero (d : closedPoints Y →₀ ℤ)
     (hd : closedPointDivisorRestriction p q j d = 0) :
     d ∈ AddSubgroup.closure ((fun y => Finsupp.single y (1 : ℤ)) ''
-      {y : closedPoints Y | y.val ∉ Set.range j.base}) := by
+      {y : closedPoints Y | y.1 ∉ Set.range j.base}) := by
   classical
   rw [← Finsupp.sum_single d]
   refine AddSubgroup.sum_mem _ fun y hy => ?_
@@ -161,8 +161,8 @@ theorem mem_closure_of_closedPointDivisorRestriction_eq_zero (d : closedPoints Y
 private theorem ker_closedPointClassGroupRestriction_le :
     (closedPointClassGroupRestriction p q j).ker ≤ AddSubgroup.closure
       ((fun y => (QuotientAddGroup.mk (Finsupp.single y (1 : ℤ)) : closedPointClassGroup Y)) ''
-        {y : closedPoints Y | y.val ∉ Set.range j.base}) := by
-  have := isDominant_of_isOpenImmersion_of_isCurve j
+        {y : closedPoints Y | y.1 ∉ Set.range j.base}) := by
+  have := isDominant_of_isOpenImmersion_of_isCurve p q j
   intro c hc
   induction c using QuotientAddGroup.induction_on with
   | H d =>
@@ -191,7 +191,7 @@ private theorem ker_closedPointClassGroupRestriction_le :
 private theorem closure_le_ker_closedPointClassGroupRestriction :
     AddSubgroup.closure
       ((fun y => (QuotientAddGroup.mk (Finsupp.single y (1 : ℤ)) : closedPointClassGroup Y)) ''
-        {y : closedPoints Y | y.val ∉ Set.range j.base}) ≤
+        {y : closedPoints Y | y.1 ∉ Set.range j.base}) ≤
       (closedPointClassGroupRestriction p q j).ker := by
   classical
   rw [AddSubgroup.closure_le]
@@ -202,14 +202,14 @@ private theorem closure_le_ker_closedPointClassGroupRestriction :
   rw [map_zero, Finsupp.zero_apply, closedPointDivisorRestriction_apply,
     Finsupp.single_apply, ite_eq_right]
   rintro rfl
-  exact hy ⟨x.val, rfl⟩
+  exact hy ⟨x.1, rfl⟩
 
 /-- **The kernel of the restriction of divisor classes is generated by the classes of the closed
 points of `Y` outside `U`.** -/
 theorem ker_closedPointClassGroupRestriction :
     (closedPointClassGroupRestriction p q j).ker = AddSubgroup.closure
       ((fun y => (QuotientAddGroup.mk (Finsupp.single y (1 : ℤ)) : closedPointClassGroup Y)) ''
-        {y : closedPoints Y | y.val ∉ Set.range j.base}) :=
+        {y : closedPoints Y | y.1 ∉ Set.range j.base}) :=
   le_antisymm (ker_closedPointClassGroupRestriction_le p q j)
     (closure_le_ker_closedPointClassGroupRestriction p q j)
 

@@ -121,7 +121,7 @@ theorem orderedModuleMap_comp {G G' G'' : X.Modules} (φ : G ⟶ G') (φ' : G' �
   refine HomologicalComplex.hom_ext _ _ fun p => ?_
   refine ModuleCat.hom_ext (LinearMap.ext fun y => ?_)
   funext k
-  change ConcreteCategory.hom ((Stacks.Cohomology.CechSheaf.abSectionsMap (φ ≫ φ')).app _) (y k) =
+  show ConcreteCategory.hom ((Stacks.Cohomology.CechSheaf.abSectionsMap (φ ≫ φ')).app _) (y k) =
     ConcreteCategory.hom ((Stacks.Cohomology.CechSheaf.abSectionsMap φ').app _)
       (ConcreteCategory.hom ((Stacks.Cohomology.CechSheaf.abSectionsMap φ).app _) (y k))
   rw [show Stacks.Cohomology.CechSheaf.abSectionsMap (φ ≫ φ') =
@@ -155,25 +155,25 @@ theorem unit_app_inter_eq_zero_iff (s : Γ(L, ⊤)) {p : ℕ}
     (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p)
     (hW : IsAffineOpen (nvOpen L (prodSec L α _ (nonempty_of_card (ordIndexEquiv p σ)))))
     {N k : ℕ} (hN : N = prodDeg L α _ (nonempty_of_card (ordIndexEquiv p σ)) * k)
-    (y : Γ(F, CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.val)) :
+    (y : Γ(F, CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.1)) :
     ((Scheme.Modules.pullbackPushforwardAdjunction (zeroScheme X L s ^ N).subschemeι).unit.app
-        F).app (CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.val) y = 0 ↔
+        F).app (CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.1) y = 0 ↔
       ∃ w ∈ Stacks.GradedLocalization.gradedPiece (grading L)
           (Stacks.TwistedSections.moduleGrading F L)
-          (∏ i ∈ (ordIndexEquiv p σ).val, gen L α i) (-(N : ℕ)),
+          (∏ i ∈ (ordIndexEquiv p σ).1, gen L α i) (-(N : ℕ)),
         tupleLift L hL F hd α σ y = sectionElt L s ^ N • w := by
   subst hN
   have ht := nonempty_of_card (ordIndexEquiv p σ)
   have heq := inter_eq_nvOpen_prodSec L α σ
   let u := (Scheme.Modules.pullbackPushforwardAdjunction
-    (zeroScheme X L s ^ (prodDeg L α (ordIndexEquiv p σ).val ht * k)).subschemeι).unit.app F
+    (zeroScheme X L s ^ (prodDeg L α (ordIndexEquiv p σ).1 ht * k)).subschemeι).unit.app F
   let Q := (Scheme.Modules.pushforward (zeroScheme X L s ^
-    (prodDeg L α (ordIndexEquiv p σ).val ht * k)).subschemeι).obj
+    (prodDeg L α (ordIndexEquiv p σ).1 ht * k)).subschemeι).obj
       ((Scheme.Modules.pullback (zeroScheme X L s ^
-        (prodDeg L α (ordIndexEquiv p σ).val ht * k)).subschemeι).obj F)
-  have hnat : u.app (nvOpen L (prodSec L α (ordIndexEquiv p σ).val ht))
+        (prodDeg L α (ordIndexEquiv p σ).1 ht * k)).subschemeι).obj F)
+  have hnat : u.app (nvOpen L (prodSec L α (ordIndexEquiv p σ).1 ht))
       (F.presheaf.map (eqToHom heq.symm).op y) = Q.presheaf.map (eqToHom heq.symm).op
-        (u.app (CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.val) y) := by
+        (u.app (CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.1) y) := by
     have h := ConcreteCategory.congr_hom (u.mapPresheaf.naturality (eqToHom heq.symm).op) y
     simp only [ConcreteCategory.comp_apply] at h
     exact h
@@ -182,15 +182,15 @@ theorem unit_app_inter_eq_zero_iff (s : Γ(L, ⊤)) {p : ℕ}
     simpa only [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp, eqToHom_trans,
       eqToHom_refl, op_id, CategoryTheory.Functor.map_id, ConcreteCategory.id_apply] using
       congrArg (Q.presheaf.map (eqToHom heq).op) hab
-  have h1 : u.app (CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.val) y = 0 ↔
-      u.app (nvOpen L (prodSec L α (ordIndexEquiv p σ).val ht))
+  have h1 : u.app (CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.1) y = 0 ↔
+      u.app (nvOpen L (prodSec L α (ordIndexEquiv p σ).1 ht))
         (F.presheaf.map (eqToHom heq.symm).op y) = 0 := by
     rw [hnat]
     exact (map_eq_zero_iff _ hiso).symm
   exact h1.trans <| (Stacks.SectionRingChartTower.unit_app_eq_zero_iff L hL F s
-    (prodDeg_pos L hd α (ordIndexEquiv p σ).val ht) (prodSec L α (ordIndexEquiv p σ).val ht) hW k
+    (prodDeg_pos L hd α (ordIndexEquiv p σ).1 ht) (prodSec L α (ordIndexEquiv p σ).1 ht) hW k
     _).trans <| exists_localizedEquivOfEq_iff (grading L) (Stacks.TwistedSections.moduleGrading F L)
-    (of_prodSec L α (ordIndexEquiv p σ).val ht) _ _ _
+    (of_prodSec L α (ordIndexEquiv p σ).1 ht) _ _ _
 
 end Restriction
 
@@ -210,7 +210,7 @@ include hd haff in
 /-- If the nonvanishing opens of homogeneous sections of positive degree are affine, then so is
 the intersection of the charts along an ordered tuple of indices. -/
 theorem isAffineOpen_inter {p : ℕ} (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p) :
-    IsAffineOpen (CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.val) := by
+    IsAffineOpen (CechCochains.inter (X := TopCat.of X) (chartOpen L α) σ.1) := by
   rw [inter_eq_nvOpen_prodSec L α σ]
   exact haff _ _ (prodDeg_pos L hd α _ _)
 
@@ -240,7 +240,7 @@ theorem ordCochain_unit_eq_zero_iff (s : Γ(L, ⊤)) {N : ℕ}
         (zeroScheme X L s ^ N).subschemeι).unit.app F).app _ (x σ) = 0 ↔
       ∃ w ∈ Stacks.GradedLocalization.gradedPiece (grading L)
           (Stacks.TwistedSections.moduleGrading F L)
-          (∏ i ∈ (ordIndexEquiv p σ).val, gen L α i) (-(N : ℕ)),
+          (∏ i ∈ (ordIndexEquiv p σ).1, gen L α i) (-(N : ℕ)),
         tupleLift L hL F hd α σ (x σ) = sectionElt L s ^ N • w := fun σ => by
     obtain ⟨k, hk⟩ := hN _ (nonempty_of_card (ordIndexEquiv p σ))
     exact unit_app_inter_eq_zero_iff L hL F hd α s σ (haff _ _ (prodDeg_pos L hd α _ _)) hk (x σ)
@@ -249,7 +249,7 @@ theorem ordCochain_unit_eq_zero_iff (s : Γ(L, ⊤)) {N : ℕ}
     choose w hw hxw using fun σ => (hkey σ).1 (h σ)
     refine ⟨∑ σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p,
       DirectSum.lof (sectionRing L) {t : Finset (Fin r) // t.card = p + 1}
-        (fun t => Cech.cechMod (gen L α) (twistModule F L) t.val) (ordIndexEquiv p σ) (w σ),
+        (fun t => Cech.cechMod (gen L α) (twistModule F L) t.1) (ordIndexEquiv p σ) (w σ),
       AddSubgroup.sum_mem _ fun σ _ => Cech.lof_mem_gradedCechTerm _ (hw σ), ?_⟩
     rw [ordCochainLift_apply, Finset.smul_sum]
     exact Finset.sum_congr rfl fun σ _ => by rw [hxw σ, map_smul]

@@ -65,7 +65,6 @@ section Helpers
 
 variable (B : BigEtaleSite.{u}) {Λ : Type} [CommRing Λ] [IsNoetherianRing Λ]
 
-omit [IsNoetherianRing Λ] in
 /-- **A constructible sheaf is finite type locally constant near a generic point**, on Mathlib's
 small étale site: the transport of
 `exists_isOpenImmersion_isFiniteTypeLocallyConstant_of_isConstructibleModuleSheaf'` (in
@@ -263,7 +262,7 @@ theorem isConstructibleEtaleModule_homology_derivedLowerShriek_of_dense_isFinite
       ((DerivedCategory.Plus.homologyFunctor _ q).obj (Triangle.mk a b c).obj₁) := fun q =>
     IsBigSiteConstructibleEtaleModule.of_iso B Λ ((DerivedCategory.Plus.homologyFunctor _ q).mapIso
       ((derivedLowerShriek.{u, 0} _ _ Λ).mapIso e.symm))
-      (isConstructible_homology_derivedLowerShriek_of_isFiniteTypeLocallyConstant_of_geomUnibranch
+      (isConstructibleEtaleModule_homology_derivedLowerShriek_of_isFiniteTypeLocallyConstant_of_isGeometricallyUnibranch
         B T hO (o' ≫ f) hfO hdimO (j.restrictOpen o') Λ m hm hΛ h0GKV _ hFO q)
   exact prop_homology_obj₂_of_distTriang_plus (IsBigSiteConstructibleEtaleModule B T Λ) _ hT h₁ h₃ k
 
@@ -363,7 +362,7 @@ theorem exists_isConstructibleEtaleModule_homology_derivedLowerShriek_affineLine
   have : IsSeparated f' := MorphismProperty.of_isPullback sq ‹IsSeparated f›
   have hf' : FinitePresentation f' := FinitePresentation.of_isPullback sq hf
   have hdim' : ∀ s, topologicalKrullDim (f'.fiber s) ≤ 1 := fun s => by
-    change f'.fiberDimension s ≤ 1
+    show f'.fiberDimension s ≤ 1
     rw [Scheme.Hom.fiberDimension_eq_of_isPullback sq]
     exact hdim _
   have : CompactSpace W.toScheme := isCompact_iff_compactSpace.mp (NoetherianSpace.isCompact _)
@@ -388,19 +387,19 @@ theorem exists_isConstructibleEtaleModule_homology_derivedLowerShriek_affineLine
   -- `O` is dense in the fibres of `f'`
   have hd : ∀ s, Dense ((f'.fiberι s) ⁻¹' Set.range κ.base) := fun s => by
     refine dense_fiberι_preimage_of_isPreirreducible f' s κ.isOpenEmbedding.isOpen_range ?_ ?_
-    · have h := (hirrf s.val).preimage P.ι.isOpenEmbedding
+    · have h := (hirrf s.1).preimage P.ι.isOpenEmbedding
       convert h using 1
       ext x
       simp only [Set.mem_preimage, Set.mem_singleton_iff]
-      have hc : (f'.base x).val = f.base (P.ι.base x) := morphismRestrict_base_coe f W x
+      have hc : (f'.base x).1 = f.base (P.ι.base x) := morphismRestrict_base_coe f W x
       exact ⟨fun h => by rw [← hc, h], fun h => Subtype.ext (hc.trans h)⟩
     · rintro -
-      obtain ⟨_, ⟨y, rfl⟩, hy⟩ := s.property
+      obtain ⟨_, ⟨y, rfl⟩, hy⟩ := s.2
       refine ⟨κ y, ?_, ⟨y, rfl⟩⟩
       simp only [Set.mem_preimage, Set.mem_singleton_iff]
       apply Subtype.ext
       have h2 : P.ι.base (κ.base y) = o'.base y := by rw [← Scheme.Hom.comp_apply, hκ]
-      have hc : (f'.base (κ.base y)).val = f.base (P.ι.base (κ.base y)) :=
+      have hc : (f'.base (κ.base y)).1 = f.base (P.ι.base (κ.base y)) :=
         morphismRestrict_base_coe f W _
       rw [hc, h2]
       exact hy

@@ -161,17 +161,13 @@ noncomputable def tensorSheafBraiding
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj M).obj N ≅
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
         ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj N).obj M :=
-  (Stacks.SheafOfModules.Tensor.sheafification
-    ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).mapIso
-      (braidingVal O hO N M)
+  (Stacks.SheafOfModules.TensorSheafification.sheafify O hO).mapIso (braidingVal O hO N M)
 
 /-- The underlying morphism of the braiding of the tensor product sheaf. -/
 private theorem tensorSheafBraiding_hom
     (M N : SheafOfModules.{w} (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
     (tensorSheafBraiding O hO M N).hom =
-      (Stacks.SheafOfModules.Tensor.sheafification
-        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).map
-          (braidingVal O hO N M).hom :=
+      (Stacks.SheafOfModules.TensorSheafification.sheafify O hO).map (braidingVal O hO N M).hom :=
   rfl
 
 /-- The braiding of the tensor product sheaf is a symmetry: braiding twice is the identity. -/
@@ -237,14 +233,10 @@ endomorphism of the structure sheaf under `tensorPowerSquareEquivalence`. This i
 invertibility of the tensor powers is used: the equivalence is fully faithful, and it takes the
 structure sheaf to `L^{⊗ n} ⊗_O L^{⊗ n}`. -/
 noncomputable def endUnitEquiv :
-    (SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO) ⟶
-      SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)) ≃
-      ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
+    End (SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)) ≃
+      End (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
         ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj
-          (tensorPower O hO L n)).obj (tensorPower O hO L n)) ⟶
-        (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj
-          (tensorPower O hO L n)).obj (tensorPower O hO L n))) :=
+          (tensorPower O hO L n)).obj (tensorPower O hO L n)) :=
   (tensorPowerSquareEquivalence O hO L n).fullyFaithfulFunctor.homEquiv
 
 /-- `endUnitEquiv` sends the identity to the identity. -/
@@ -254,17 +246,16 @@ theorem endUnitEquiv_id : endUnitEquiv O hO L n (𝟙 _) = 𝟙 _ :=
 
 /-- `endUnitEquiv` is compatible with composition. -/
 theorem endUnitEquiv_comp
-    (f g : SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf O
-      hO) ⟶ SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
+    (f g : End (SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf O
+      hO))) :
     endUnitEquiv O hO L n (f ≫ g) =
       endUnitEquiv O hO L n f ≫ endUnitEquiv O hO L n g :=
   (tensorPowerSquareEquivalence O hO L n).functor.map_comp f g
 
 /-- The scalar by which the braiding acts on `L^{⊗ n} ⊗_O L^{⊗ n}`: the unique endomorphism of
 the structure sheaf whose image under `tensorPowerSquareEquivalence` is that braiding. -/
-noncomputable def braidingScalar : SheafOfModules.unit
-    (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO) ⟶
-      SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO) :=
+noncomputable def braidingScalar : End (SheafOfModules.unit
+  (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)) :=
   (endUnitEquiv O hO L n).symm
     (tensorSheafBraiding O hO (tensorPower O hO L n) (tensorPower O hO L n)).hom
 
@@ -337,8 +328,8 @@ theorem braidingScalar_zero : braidingScalar O hO L 0 = 𝟙 _ := by
     rw [braiding_tensorUnit_left, MonoidalCategory.unitors_equal, Iso.hom_inv_id]
   rw [← tensorSheafBraiding_self_eq_refl_iff]
   refine Iso.ext ?_
-  rw [tensorSheafBraiding_hom, hβ]
-  exact CategoryTheory.Functor.map_id _ _
+  rw [tensorSheafBraiding_hom, hβ, CategoryTheory.Functor.map_id]
+  rfl
 
 end TensorPower
 

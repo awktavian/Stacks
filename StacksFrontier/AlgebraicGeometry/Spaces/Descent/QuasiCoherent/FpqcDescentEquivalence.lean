@@ -37,8 +37,7 @@ equivalence from the two clauses.
 `…canonicalDescentFunctor` are the same functor — they differ only in the proofs filling the
 `Prop`-valued fields of their values — but **the equation of the two functors is not what the
 dictionary below is proved from**: the kernel does not come back from it, composition in the
-category of descent data of Stacks 04W3 being a projection of a structure instance.  The passage is
-made at one object instead, by `…canonicalDescentFunctor'_obj_eq`,
+category of descent data of Stacks 04W3 being a projection of a structure instance.  The passage is made at one object instead, by `…canonicalDescentFunctor'_obj_eq`,
 where the step is a projection of a structure literal and is free.  The primed form is the one
 the full-faithfulness clause is stated at, because it is formed with no hypothesis.
 
@@ -69,7 +68,7 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Xi : I → AlgebraicSpaces B
 datum of Stacks 04W5 of the module, the two data differing only in the proofs filling their
 `Prop`-valued fields. -/
 theorem canonicalDescentFunctor'_obj_eq
-    (M : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) :
+    (M : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :
     (canonicalDescentFunctor' B S hS Xi f).obj M =
       canonicalDescentDatum B S hS Xi f M.obj M.property :=
   canonicalDescentDatum'_eq B S hS Xi f M.obj M.property

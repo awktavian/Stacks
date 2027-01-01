@@ -73,26 +73,26 @@ theorem exists_primeDivisor_stalk_eq_of_height_eq_one
         ∀ a, algebraMap (X.presheaf.stalk Z.genericPoint) X.functionField (e a) = a := by
   obtain ⟨W, hW, hxW, hWV⟩ := exists_isAffineOpen_mem_and_subset (U := V) (x := x) hxV
   set U : X.affineOpens := ⟨W, hW⟩ with hUdef
-  have hxU : x ∈ U.val := hxW
-  let : Algebra Γ(X, U.val) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
-  set q : PrimeSpectrum Γ(X, U.val) := hW.primeIdealOf ⟨x, hxU⟩ with hqdef
+  have hxU : x ∈ U.1 := hxW
+  let : Algebra Γ(X, U.1) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
+  set q : PrimeSpectrum Γ(X, U.1) := hW.primeIdealOf ⟨x, hxU⟩ with hqdef
   have : IsLocalization.AtPrime (X.presheaf.stalk x) q.asIdeal := hW.isLocalization_stalk ⟨x, hxU⟩
   -- The contraction of `p` to the affine chart.
-  set r : Ideal Γ(X, U.val) := p.under Γ(X, U.val) with hrdef
+  set r : Ideal Γ(X, U.1) := p.under Γ(X, U.1) with hrdef
   have hrprime : r.IsPrime := by rw [hrdef]; infer_instance
   have hrheight : r.height = 1 := by
     rw [hrdef, IsLocalization.height_under q.asIdeal.primeCompl p]
     exact hp
   -- The point of `U` it names.
-  set ySpec : PrimeSpectrum Γ(X, U.val) := ⟨r, hrprime⟩ with hySpecdef
+  set ySpec : PrimeSpectrum Γ(X, U.1) := ⟨r, hrprime⟩ with hySpecdef
   have : IsOpenImmersion hW.fromSpec := hW.isOpenImmersion_fromSpec
   set y : X := hW.fromSpec.base ySpec with hydef
-  have hyU : y ∈ U.val := by
+  have hyU : y ∈ U.1 := by
     have hmem : y ∈ Set.range hW.fromSpec.base := ⟨ySpec, rfl⟩
     rw [hW.range_fromSpec] at hmem
     exact hmem
   have hyprime : hW.primeIdealOf ⟨y, hyU⟩ = ySpec := hW.primeIdealOf_fromSpec ySpec hyU
-  let : Algebra Γ(X, U.val) (X.presheaf.stalk y) := X.presheaf.algebra_section_stalk ⟨y, hyU⟩
+  let : Algebra Γ(X, U.1) (X.presheaf.stalk y) := X.presheaf.algebra_section_stalk ⟨y, hyU⟩
   have hylocal : IsLocalization.AtPrime (X.presheaf.stalk y) r := by
     have h := hW.isLocalization_stalk ⟨y, hyU⟩
     rwa [hyprime] at h
@@ -100,7 +100,7 @@ theorem exists_primeDivisor_stalk_eq_of_height_eq_one
   have hrq : r ≤ q.asIdeal := by
     intro a ha
     by_contra hnot
-    have hunit : IsUnit (algebraMap Γ(X, U.val) (X.presheaf.stalk x) a) :=
+    have hunit : IsUnit (algebraMap Γ(X, U.1) (X.presheaf.stalk x) a) :=
       IsLocalization.map_units (M := q.asIdeal.primeCompl) (X.presheaf.stalk x) ⟨a, hnot⟩
     exact (‹p.IsPrime›).ne_top (p.eq_top_of_isUnit_mem (by rw [hrdef] at ha; exact ha) hunit)
   have hyx : y ⤳ x := by
@@ -126,40 +126,40 @@ theorem exists_primeDivisor_stalk_eq_of_height_eq_one
       rw [show Stacks.Chow.integralComponentAt y =
           Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set X)) from rfl,
         Stacks.Divisors.ideal_vanishingIdeal_closure_singleton y U hW hyU, hyprime]
-    change IdealSheafData.stalk (Stacks.Chow.integralComponentAt y) x = p
+    show IdealSheafData.stalk (Stacks.Chow.integralComponentAt y) x = p
     rw [IdealSheafData.stalk_eq_map_germ _ x U hxU, hideal, hrdef]
     exact IsLocalization.map_under q.asIdeal.primeCompl (X.presheaf.stalk x) p
   · -- The comparison of the two localizations of `Γ(X, U)` at `r`.
     rw [PrimeDivisor.genericPoint_ofCoheightOne]
     set A := Localization.subalgebra.ofField X.functionField _
       p.primeCompl_le_nonZeroDivisors with hAdef
-    have : Nonempty U.val := ⟨⟨x, hxU⟩⟩
-    have : IsScalarTower Γ(X, U.val) (X.presheaf.stalk x) X.functionField :=
-      functionField_isScalarTower X U.val ⟨x, hxU⟩
-    let : Algebra Γ(X, U.val) A :=
+    have : Nonempty U.1 := ⟨⟨x, hxU⟩⟩
+    have : IsScalarTower Γ(X, U.1) (X.presheaf.stalk x) X.functionField :=
+      functionField_isScalarTower X U.1 ⟨x, hxU⟩
+    let : Algebra Γ(X, U.1) A :=
       ((algebraMap (X.presheaf.stalk x) A).comp
-        (algebraMap Γ(X, U.val) (X.presheaf.stalk x))).toAlgebra
-    have : IsScalarTower Γ(X, U.val) (X.presheaf.stalk x) A :=
+        (algebraMap Γ(X, U.1) (X.presheaf.stalk x))).toAlgebra
+    have : IsScalarTower Γ(X, U.1) (X.presheaf.stalk x) A :=
       IsScalarTower.of_algebraMap_eq fun _ => rfl
     have : IsLocalization.AtPrime A r :=
       IsLocalization.isLocalization_isLocalization_atPrime_isLocalization
         q.asIdeal.primeCompl A p
-    let e : A ≃ₐ[Γ(X, U.val)] X.presheaf.stalk y :=
+    let e : A ≃ₐ[Γ(X, U.1)] X.presheaf.stalk y :=
       IsLocalization.algEquiv r.primeCompl A (X.presheaf.stalk y)
     refine ⟨e.toRingEquiv, fun a => ?_⟩
     have hmap : (algebraMap (X.presheaf.stalk y) X.functionField).comp e.toRingHom =
         (Subalgebra.val A).toRingHom := by
       apply IsLocalization.ringHom_ext r.primeCompl
       ext b
-      change algebraMap (X.presheaf.stalk y) X.functionField
-        (e (algebraMap Γ(X, U.val) A b)) = _
+      show algebraMap (X.presheaf.stalk y) X.functionField
+        (e (algebraMap Γ(X, U.1) A b)) = _
       rw [e.commutes]
-      have : IsScalarTower Γ(X, U.val) (X.presheaf.stalk y) X.functionField :=
-        functionField_isScalarTower X U.val ⟨y, hyU⟩
-      rw [← IsScalarTower.algebraMap_apply Γ(X, U.val) (X.presheaf.stalk y) X.functionField]
-      change algebraMap Γ(X, U.val) X.functionField b =
-        algebraMap (X.presheaf.stalk x) X.functionField (algebraMap Γ(X, U.val) _ b)
-      exact IsScalarTower.algebraMap_apply Γ(X, U.val) (X.presheaf.stalk x) X.functionField b
+      have : IsScalarTower Γ(X, U.1) (X.presheaf.stalk y) X.functionField :=
+        functionField_isScalarTower X U.1 ⟨y, hyU⟩
+      rw [← IsScalarTower.algebraMap_apply Γ(X, U.1) (X.presheaf.stalk y) X.functionField]
+      show algebraMap Γ(X, U.1) X.functionField b =
+        algebraMap (X.presheaf.stalk x) X.functionField (algebraMap Γ(X, U.1) _ b)
+      exact IsScalarTower.algebraMap_apply Γ(X, U.1) (X.presheaf.stalk x) X.functionField b
     exact congrArg (fun f : A →+* X.functionField => f a) hmap
 
 end AlgebraicGeometry

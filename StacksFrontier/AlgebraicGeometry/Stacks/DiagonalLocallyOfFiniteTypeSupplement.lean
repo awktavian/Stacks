@@ -79,15 +79,12 @@ theorem isLocallyOfFiniteType_diagonal_univ
     MorphismProperty.IsStableUnderBaseChange.respectsIso
       (P := Space.locallyOfFiniteTypeProperty B S hS)
   rw [prop_algebraicSpaceMap_iff B S hS (Space.locallyOfFiniteTypeProperty B S hS) U F hF]
-  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.obj S
-      U.left.property hS U.hom
+  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom
     (@AlgebraicGeometry.LocallyOfFiniteType.{u}) F).mpr ?_
-  refine Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B U.left.obj
-    U.left.property ?_
-  refine Space.isLocallyOfFinitePresentation_of_affineLimit_surjective B U.left.obj
-    U.left.property hF
-    (isAlgebraicSpace_yoneda B U.left.obj U.left.property _)
-    (Space.toYonedaId B U.left.obj U.left.property F) ?_
+  refine Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B U.left.1 U.left.2 ?_
+  refine Space.isLocallyOfFinitePresentation_of_affineLimit_surjective B U.left.1 U.left.2 hF
+    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _)
+    (Space.toYonedaId B U.left.1 U.left.2 F) ?_
   intro I _ _ D c hc hDaff hcaff x yy _hxy
   have : Nonempty I := IsCofiltered.nonempty
   -- the representing space is the presheaf of vertical morphisms
@@ -107,7 +104,7 @@ theorem isLocallyOfFiniteType_diagonal_univ
         { app := fun i => ObjectProperty.homMk ((Over.map U.hom).map (c.π.app i))
           naturality := fun i j f => by
             apply ObjectProperty.hom_ext
-            change 𝟙 _ ≫ (Over.map U.hom).map (c.π.app j) =
+            show 𝟙 _ ≫ (Over.map U.hom).map (c.π.app j) =
               (Over.map U.hom).map (c.π.app i) ≫ (Over.map U.hom).map (D.map f)
             rw [Category.id_comp, ← Functor.map_comp, c.w f] } } with hc'def
   have hc' : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c') := hc
@@ -130,7 +127,7 @@ theorem isLocallyOfFiniteType_diagonal_univ
     refine Eq.trans ?_ ((pe.equiv (op c.pt)).apply_symm_apply x)
     rw [← hχ, ← TwoFibreProductOver.DiagonalFibre.VertHom.presheaf_map]
     exact (pe.naturality (c.π.app k).op χ).symm
-  · have : Subsingleton (colimit (D.op ⋙ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))) := by
+  · have : Subsingleton (colimit (D.op ⋙ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))) := by
       refine subsingleton_colimit _ (fun j => ?_)
       exact ⟨fun a b => Over.mkIdTerminal.hom_ext a b⟩
     exact this.elim _ _

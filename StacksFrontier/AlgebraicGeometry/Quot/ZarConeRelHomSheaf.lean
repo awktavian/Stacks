@@ -44,8 +44,6 @@ Nothing here is registered.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -136,14 +134,14 @@ theorem exists_mem_range_pointsMap_openSubHomOfLE (Z : BigFppfOver B S hS)
     ∃ i, p ∈ Set.range (pointsMap B S hS _
       (yoneda.map (BigFppfOver.openSubHomOfLE B S hS Z (hV i)))) := by
   set a : U := pointsEquivScheme B S hS (BigFppfOver.openSubObj B S hS Z U) p with ha
-  have hmem : a.val ∈ iSup V := hsup.symm ▸ a.property
+  have hmem : a.1 ∈ iSup V := hsup.symm ▸ a.2
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.1 hmem
-  refine ⟨i, (pointsEquivScheme B S hS (BigFppfOver.openSubObj B S hS Z (V i))).symm ⟨a.val, hi⟩,
+  refine ⟨i, (pointsEquivScheme B S hS (BigFppfOver.openSubObj B S hS Z (V i))).symm ⟨a.1, hi⟩,
     ?_⟩
   exact (ChartBranch.pointsEquivScheme_symm_pointsMap B S hS
-    (BigFppfOver.openSubHomOfLE B S hS Z (hV i)) ⟨a.val, hi⟩).trans
+    (BigFppfOver.openSubHomOfLE B S hS Z (hV i)) ⟨a.1, hi⟩).trans
     ((Equiv.symm_apply_eq _).2
-      (ha ▸ Subtype.ext (Scheme.homOfLE_apply (X := Z.left.obj) (hV i) ⟨a.val, hi⟩)))
+      (ha ▸ Subtype.ext (Scheme.homOfLE_apply (X := Z.left.obj) (hV i) ⟨a.1, hi⟩)))
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (T : SchemesOver Y)
   {Z₀ : BigFppfOver B S hS} (h₀ : Z₀ ⟶ T.left)
@@ -153,10 +151,10 @@ variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (T : SchemesOver Y)
 /-- **The base changes over a covering family of opens form an étale covering.** -/
 theorem isEtaleCovering_zarSpaces_map {U : Z₀.left.obj.Opens} {ι : Type*}
     (V : ι → Z₀.left.obj.Opens) (hV : ∀ i, V i ≤ U) (hsup : iSup V = U) :
-    IsEtaleCovering B S hS (fun i => ((zarSpaces f T h₀).obj (V i)).obj)
+    IsEtaleCovering B S hS (fun i => ((zarSpaces f T h₀).obj (V i)).1)
       (fun i => ((zarSpaces f T h₀).map (homOfLE (hV i))).hom) where
-  target_isAlgebraicSpace := ((zarSpaces f T h₀).obj U).property
-  source_isAlgebraicSpace i := ((zarSpaces f T h₀).obj (V i)).property
+  target_isAlgebraicSpace := ((zarSpaces f T h₀).obj U).2
+  source_isAlgebraicSpace i := ((zarSpaces f T h₀).obj (V i)).2
   etale i := isEtale_zarSpaces_map f T h₀ (homOfLE (hV i))
   jointly_surjective := by
     refine Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 ?_
@@ -200,8 +198,8 @@ theorem modulePullbackData_triangle {X' Y' Z' : AlgebraicSpaces B S hS} {a : X' 
 /-- The transition maps of the relative Hom presheaves of the inverse image of Stacks 03LU along
 the Zariski cone are the restricted readings. -/
 theorem modulePullbackData_relHomOpens_zarCone_res
-    (N N' : Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).obj
-      (baseChangeSpace f (restrictTest T h₀)).property)
+    (N N' : Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).1
+      (baseChangeSpace f (restrictTest T h₀)).2)
     {W W' : Z₀.left.obj.Opens} (h : W' ≤ W)
     (x : (modulePullbackData B S hS).relHomObj (zarCone f T h₀) N N' W) :
     ((modulePullbackData B S hS).relHomOpens (modulePullbackData_isCoherent B S hS)
@@ -214,8 +212,8 @@ theorem modulePullbackData_relHomOpens_zarCone_res
 /-- **The relative Hom presheaves of the inverse image of Stacks 03LU along the Zariski cone are
 sheaves.** -/
 theorem modulePullbackData_relHomOpens_zarCone_isSheaf
-    (N N' : Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).obj
-      (baseChangeSpace f (restrictTest T h₀)).property) :
+    (N N' : Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).1
+      (baseChangeSpace f (restrictTest T h₀)).2) :
     ((modulePullbackData B S hS).relHomOpens (modulePullbackData_isCoherent B S hS)
       (zarCone f T h₀) N N').IsSheaf := by
   intro U ι V hV hsup s hs

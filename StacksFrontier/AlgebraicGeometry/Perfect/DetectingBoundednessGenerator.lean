@@ -61,18 +61,27 @@ variable {X : Scheme.{u}}
 
 section Reformulations
 
+omit [HasSheafify (Opens.grothendieckTopology X.toPresheafedSpace.carrier) AddCommGrpCat.{u}]
+  [(Opens.grothendieckTopology X.toPresheafedSpace.carrier).WEqualsLocallyBijective
+    AddCommGrpCat.{u}] in
 /-- `Hom(P⟦-i⟧, E)` vanishes exactly when `Ext^i(P, E)` does. -/
 theorem subsingleton_shiftedHom_iff_ext (P E : DerivedCategory (StructureSheafModules X.sheaf))
     (i : ℤ) : Subsingleton (P⟦-i⟧ ⟶ E) ↔ Subsingleton (DerivedCategory.Ext P E i) :=
   ((shiftEquiv' (DerivedCategory (StructureSheafModules X.sheaf)) (-i) i
     (by omega)).toAdjunction.homEquiv P E).subsingleton_congr
 
+omit [HasSheafify (Opens.grothendieckTopology X.toPresheafedSpace.carrier) AddCommGrpCat.{u}]
+  [(Opens.grothendieckTopology X.toPresheafedSpace.carrier).WEqualsLocallyBijective
+    AddCommGrpCat.{u}] in
 /-- `E ∈ D^-(𝒪_X)` exactly when its cohomology sheaves vanish in all large degrees. -/
 theorem minus_iff_bdd (E : DerivedCategory (StructureSheafModules X.sheaf)) :
     (DerivedCategory.TStructure.t (C := StructureSheafModules X.sheaf)).minus E ↔
       Bdd atTop E :=
   (DerivedCategory.minus_iff E).trans eventually_atTop.symm
 
+omit [HasSheafify (Opens.grothendieckTopology X.toPresheafedSpace.carrier) AddCommGrpCat.{u}]
+  [(Opens.grothendieckTopology X.toPresheafedSpace.carrier).WEqualsLocallyBijective
+    AddCommGrpCat.{u}] in
 /-- `E ∈ D^+(𝒪_X)` exactly when its cohomology sheaves vanish in all small degrees. -/
 theorem plus_iff_bdd (E : DerivedCategory (StructureSheafModules X.sheaf)) :
     (DerivedCategory.TStructure.t (C := StructureSheafModules X.sheaf)).plus E ↔

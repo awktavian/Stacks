@@ -70,17 +70,17 @@ theorem IsFormallySmoothOnObjects.exists_lift_of_obj_eq
   let γ := Functor.fiberIsoOfCartesian (p := ℬ.val.p)
     (z := (Functor.Fiber.mapOfComp 𝒜.val.p ℬ.val.p F hF U).obj x₀)
     (z' := Functor.pullbackFiber ℬ.val.p y₀ i) i ψ
-    (Functor.IsPreFibered.pullbackMap y₀.property i) hψ
-    (Functor.IsPreFibered.pullbackMap.IsCartesian y₀.property i)
+    (Functor.IsPreFibered.pullbackMap y₀.2 i) hψ
+    (Functor.IsPreFibered.pullbackMap.IsCartesian y₀.2 i)
   obtain ⟨x', β, γ', hsq⟩ := hg U U' i hU hU' hi x₀ y₀ γ
-  have hc : ℬ.val.p.IsCartesian i (F.map (Functor.IsPreFibered.pullbackMap x'.property i)) :=
+  have hc : ℬ.val.p.IsCartesian i (F.map (Functor.IsPreFibered.pullbackMap x'.2 i)) :=
     @Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian _ _ _ _ _ _ _ _ _ _ _
       (CatFiberedInGroupoids.isStronglyCartesian_map g i
-        (Functor.IsPreFibered.pullbackMap x'.property i))
+        (Functor.IsPreFibered.pullbackMap x'.2 i))
   let pbF := Functor.IsPreFibered.pullbackMap
-    ((Functor.Fiber.mapOfComp 𝒜.val.p ℬ.val.p F hF U').obj x').property i
-  let pbX := Functor.IsPreFibered.pullbackMap x'.property i
-  let pbY := Functor.IsPreFibered.pullbackMap y₀.property i
+    ((Functor.Fiber.mapOfComp 𝒜.val.p ℬ.val.p F hF U').obj x').2 i
+  let pbX := Functor.IsPreFibered.pullbackMap x'.2 i
+  let pbY := Functor.IsPreFibered.pullbackMap y₀.2 i
   let comp := Functor.fiberIsoOfCartesian (p := ℬ.val.p)
     (z :=
       Functor.pullbackFiber ℬ.val.p ((Functor.Fiber.mapOfComp 𝒜.val.p ℬ.val.p F hF U').obj x') i)
@@ -105,14 +105,14 @@ theorem IsFormallySmoothOnObjects.exists_lift_of_obj_eq
   have e : fI.map (mU.map β.hom) ≫ F.map (fA.map β.inv ≫ pbX) = F.map pbX :=
     (F.map_comp _ _).symm.trans (congrArg F.map hββ)
   have hpb : 𝒜.val.p.IsHomLift i pbX :=
-    (Functor.IsPreFibered.pullbackMap.IsCartesian x'.property i).toIsHomLift
-  have hbi : 𝒜.val.p.IsHomLift (𝟙 U) (fA.map β.inv) := β.inv.property
+    (Functor.IsPreFibered.pullbackMap.IsCartesian x'.2 i).toIsHomLift
+  have hbi : 𝒜.val.p.IsHomLift (𝟙 U) (fA.map β.inv) := β.inv.2
   let Kiso := fI.mapIso comp ≪≫ fI.mapIso (mU.mapIso β)
-  refine ⟨x'.val, x'.property, fA.map β.inv ≫ pbX,
+  refine ⟨x'.1, x'.2, fA.map β.inv ≫ pbX,
     @IsHomLift.comp_lift_id_left _ _ _ _ 𝒜.val.p _ _ _ _ _ i pbX hpb (fA.map β.inv) hbi,
-    fI.map γ'.hom, γ'.hom.property, ?_⟩
+    fI.map γ'.hom, γ'.hom.2, ?_⟩
   refine (Iso.cancel_iso_hom_left Kiso _ _).1 ?_
-  change (fI.map comp.hom ≫ fI.map (mU.map β.hom)) ≫ (F.map (fA.map β.inv ≫ pbX) ≫
+  show (fI.map comp.hom ≫ fI.map (mU.map β.hom)) ≫ (F.map (fA.map β.inv ≫ pbX) ≫
     fI.map γ'.hom) = (fI.map comp.hom ≫ fI.map (mU.map β.hom)) ≫ ψ
   refine ((Category.assoc _ _ _).trans (congrArg (fI.map comp.hom ≫ ·)
     ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ fI.map γ'.hom) e)))).trans ?_

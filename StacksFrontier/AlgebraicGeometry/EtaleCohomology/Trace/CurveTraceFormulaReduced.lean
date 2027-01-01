@@ -68,13 +68,11 @@ public theorem exists_disjoint_irreducible_opens_of_topologicalKrullDim_le_one {
   let ι := {η : X // η ∈ genericPoints X ∧ ¬ IsClosed ({η} : Set X)}
   have hgenFin : (genericPoints X).Finite :=
     genericPoints.finite TopologicalSpace.NoetherianSpace.finite_irreducibleComponents
-  have : Finite ι :=
-    (hgenFin.subset (t := {η | η ∈ genericPoints X ∧ ¬ IsClosed ({η} : Set X)})
-      fun _ hx => hx.1).to_subtype
+  have : Finite ι := (hgenFin.subset fun x hx => hx.1).to_subtype
   -- every point lies in the closure of a generic point
   have hcover : ∀ x : X, ∃ ζ ∈ genericPoints X, x ∈ closure ({ζ} : Set X) := fun x =>
     ⟨_, (genericPoints.ofComponent
-      ⟨_, irreducibleComponent_mem_irreducibleComponents x⟩).property,
+      ⟨_, irreducibleComponent_mem_irreducibleComponents x⟩).2,
       (genericPoints.isGenericPoint_ofComponent
         ⟨_, irreducibleComponent_mem_irreducibleComponents x⟩).symm ▸ mem_irreducibleComponent⟩
   -- distinct generic points do not lie in each other's closures
@@ -84,29 +82,28 @@ public theorem exists_disjoint_irreducible_opens_of_topologicalKrullDim_le_one {
       closure_minimal (singleton_subset_iff.2 h) isClosed_closure
     exact congrArg Subtype.val (genericPoints.component_injective
       (a₁ := ⟨η, hη⟩) (a₂ := ⟨ζ, hζ⟩) (Subtype.ext (subset_antisymm hle (hη.2 hζ.1 hle))))
-  let N : ι → Set X := fun η => (⋃ ζ ∈ {ζ ∈ genericPoints X | ζ ≠ η.val}, closure ({ζ} : Set X))ᶜ
+  let N : ι → Set X := fun η => (⋃ ζ ∈ {ζ ∈ genericPoints X | ζ ≠ η.1}, closure ({ζ} : Set X))ᶜ
   have hNo : ∀ η, IsOpen (N η) := fun η =>
-    ((hgenFin.subset (Set.sep_subset _ _)).isClosed_biUnion
-      fun _ _ => isClosed_closure).isOpen_compl
-  have hηN : ∀ η : ι, η.val ∈ N η := by
+    ((hgenFin.subset fun ζ hζ => hζ.1).isClosed_biUnion fun _ _ => isClosed_closure).isOpen_compl
+  have hηN : ∀ η : ι, η.1 ∈ N η := by
     intro η hmem
     obtain ⟨ζ, ⟨hζ, hne⟩, hηζ⟩ := mem_iUnion₂.1 hmem
-    exact hne (hsep ζ hζ η.val η.property.1 hηζ).symm
+    exact hne (hsep ζ hζ η.1 η.2.1 hηζ).symm
   choose V hVP hVo hηV hVsub using fun η : ι =>
-    hP η.val (O ∩ N η) (hO.inter (hNo η)) ⟨hgen η.val η.property.1 η.property.2, hηN η⟩
+    hP η.1 (O ∩ N η) (hO.inter (hNo η)) ⟨hgen η.1 η.2.1 η.2.2, hηN η⟩
   -- a point of `V η` lies in the closure of `η` only
-  have hVcl : ∀ η : ι, ∀ x ∈ V η, ∀ ζ ∈ genericPoints X, x ∈ closure ({ζ} : Set X) → ζ = η.val := by
+  have hVcl : ∀ η : ι, ∀ x ∈ V η, ∀ ζ ∈ genericPoints X, x ∈ closure ({ζ} : Set X) → ζ = η.1 := by
     intro η x hx ζ hζ hxζ
     by_contra hne
     exact (hVsub η hx).2 (mem_iUnion₂.2 ⟨ζ, ⟨hζ, hne⟩, hxζ⟩)
   refine ⟨ι, inferInstance, V, ?_, fun η => ⟨hVP η, hVo η, fun x hx => (hVsub η hx).1, ?_,
-    η.val, hηV η, η.property.2⟩, ?_⟩
+    η.1, hηV η, η.2.2⟩, ?_⟩
   · intro η η' hne
     rw [Function.onFun, Set.disjoint_left]
     intro x hx hx'
     obtain ⟨ζ, hζ, hxζ⟩ := hcover x
     exact hne (Subtype.ext ((hVcl η x hx ζ hζ hxζ).symm.trans (hVcl η' x hx' ζ hζ hxζ)))
-  · refine ⟨⟨η.val, hηV η⟩, (isIrreducible_singleton (x := η.val)).closure.2.open_subset (hVo η) ?_⟩
+  · refine ⟨⟨η.1, hηV η⟩, (isIrreducible_singleton (x := η.1)).closure.2.open_subset (hVo η) ?_⟩
     intro x hx
     obtain ⟨ζ, hζ, hxζ⟩ := hcover x
     exact hVcl η x hx ζ hζ hxζ ▸ hxζ
@@ -117,7 +114,7 @@ public theorem exists_disjoint_irreducible_opens_of_topologicalKrullDim_le_one {
       (T := closure ({x} : Set X)) isClosed_closure (fun C hC hCx => ?_)
       (subset_closure (mem_singleton x)))
     have hxgen : x ∈ genericPoints X := by
-      change closure {x} ∈ irreducibleComponents X
+      show closure {x} ∈ irreducibleComponents X
       rw [subset_antisymm (hC.2 isIrreducible_singleton.closure hCx) hCx]
       exact hC
     exact hx (mem_iUnion.2 ⟨⟨x, hxgen, hxc⟩, hηV ⟨x, hxgen, hxc⟩⟩)
@@ -146,11 +143,11 @@ rational point is a section of a separated morphism, hence proper. -/
 @[sga "1 II 4.17" "special case"]
 theorem isClosed_singleton_of_rationalPoint {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsSeparated f] (y : rationalPoints f) :
-    IsClosed ({y.val.base default} : Set X) := by
-  have : IsProper (y.val ≫ f) := by rw [y.property]; infer_instance
-  have : IsProper y.val := IsProper.of_comp y.val f
-  have h := y.val.isClosedMap.isClosed_range
-  have : Set.range y.val.base = {y.val.base default} := by
+    IsClosed ({y.1.base default} : Set X) := by
+  have : IsProper (y.1 ≫ f) := by rw [y.2]; infer_instance
+  have : IsProper y.1 := IsProper.of_comp y.1 f
+  have h := y.1.isClosedMap.isClosed_range
+  have : Set.range y.1.base = {y.1.base default} := by
     ext z
     constructor
     · rintro ⟨t, rfl⟩
@@ -192,7 +189,7 @@ theorem cohomologicalTraceFormula_extensionByZero_of_curveTraceCore_of_dense_of_
   have : IsNoetherian X := { }
   have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace f
   have := finite_rationalPoints f
-  let R : Set X := Set.range fun y : rationalPoints f => y.val.base default
+  let R : Set X := Set.range fun y : rationalPoints f => y.1.base default
   have hRcl : IsClosed R := by
     rw [← Set.biUnion_of_singleton R]
     refine (Set.finite_range _).isClosed_biUnion fun x hx => ?_
@@ -213,9 +210,9 @@ theorem cohomologicalTraceFormula_extensionByZero_of_curveTraceCore_of_dense_of_
         obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx hU
         exact ⟨V, ⟨⟨V, hV⟩, rfl⟩, V.isOpen, hxV, hVU⟩) O₁ hO₁ hgen
   choose Ua hUa using fun i => (hZ i).1
-  let Z : ι → X.Opens := fun i => (Ua i).val
+  let Z : ι → X.Opens := fun i => (Ua i).1
   have hZs : ∀ i, (Z i : Set X) = Zs i := hUa
-  have : ∀ i, IsAffine (Z i) := fun i => (Ua i).property
+  have : ∀ i, IsAffine (Z i) := fun i => (Ua i).2
   have : ∀ i, IrreducibleSpace (Z i) := fun i =>
     isIrreducible_iff_irreducibleSpace.mp ((hZs i).symm ▸ (hZ i).2.2.2.1)
   have : ∀ i, IsIntegral (Z i) := fun i => isIntegral_of_irreducibleSpace_of_isReduced _
@@ -255,10 +252,10 @@ theorem cohomologicalTraceFormula_extensionByZero_of_curveTraceCore_of_dense_of_
   have hrat : ∀ i, IsEmpty (rationalPoints ((Z i).ι ≫ f)) := by
     intro i
     refine ⟨fun y => ?_⟩
-    have hx : (Z i).ι (y.val.base default) ∈ Zs i := by
+    have hx : (Z i).ι (y.1.base default) ∈ Zs i := by
       rw [← hZs i, ← Scheme.Opens.range_ι]
       exact ⟨_, rfl⟩
-    exact ((hZ i).2.2.1 hx).2 ⟨⟨y.val ≫ (Z i).ι, by rw [Category.assoc]; exact y.property⟩, rfl⟩
+    exact ((hZ i).2.2.1 hx).2 ⟨⟨y.1 ≫ (Z i).ι, by rw [Category.assoc]; exact y.2⟩, rfl⟩
   have hloc : ∀ i n, a ≤ n → n ≤ a + N → ∀ (V : Scheme.{u}) (e : V ⟶ X) [IsOpenImmersion e],
       Set.range e.base ⊆ Z i → Stacks.ConstantSheaf.IsFiniteProjectiveLocallyConstant Λ
         V.smallEtaleTopology ((etaleModuleRestriction.{u, 0} Λ e).obj (K.obj.X n)) := by
@@ -275,7 +272,7 @@ theorem cohomologicalTraceFormula_extensionByZero_of_curveTraceCore_of_dense_of_
   have hU : (⋃ i, (Z i : Set X)) = ⋃ i, Zs i := by simp only [hZs]
   exact cohomologicalTraceFormula_extensionByZero_of_curveTraceCore_of_bounded Λ kbar p q hcard
     hcore f J K hFs a N hlo hhi Z (fun i j hij => by
-      change Disjoint (Z i) (Z j)
+      show Disjoint (Z i) (Z j)
       rw [disjoint_iff, ← SetLike.coe_set_eq, TopologicalSpace.Opens.coe_inf,
         TopologicalSpace.Opens.coe_bot, hZs, hZs, ← Set.disjoint_iff_inter_eq_empty]
       exact hdisj hij) hdimZ hrat hloc (hU ▸ hTfin) (hU ▸ hTcl)

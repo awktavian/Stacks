@@ -48,24 +48,26 @@ abbrev ffAlg : Algebra Ω C.functionField := Stacks.BombieriStepanov.functionFie
 omit [IsAlgClosed Ω] [IsProper g] [IsLocallyNoetherian C] in
 include g in
 /-- The stalk of `C` at a closed point is a discrete valuation ring. -/
-theorem dvr_closedPoint (x : ClosedPoint C) : IsDiscreteValuationRing (C.presheaf.stalk x.val) :=
-  IsCurve.isDiscreteValuationRing_stalk_of_isClosed Ω g x.property
+theorem dvr_closedPoint (x : ClosedPoint C) : IsDiscreteValuationRing (C.presheaf.stalk x.1) :=
+  IsCurve.isDiscreteValuationRing_stalk_of_isClosed Ω g x.2
 
-omit [IsAlgClosed Ω] [IsProper g] [Smooth g] in
+omit [IsAlgClosed Ω] [IsProper g] in
 /-- A nonzero constant has order zero at every closed point. -/
 theorem ord_algebraMap_const {c : Ω} (hc : c ≠ 0) (x : ClosedPoint C) :
     letI := ffAlg g
-    C.ord (algebraMap Ω C.functionField c) x.val = 0 := by
+    C.ord (algebraMap Ω C.functionField c) x.1 = 0 := by
   let := ffAlg g
-  rw [Stacks.BombieriStepanov.algebraMap_functionFieldAlgebra g x.val c]
-  exact Scheme.ord_algebraMap_eq_zero_of_isUnit ((IsUnit.mk0 c hc).map (fieldToStalk g x.val).hom)
+  have := dvr_closedPoint g x
+  rw [Stacks.BombieriStepanov.algebraMap_functionFieldAlgebra g x.1 c]
+  refine ord_algebraMap_isUnit (coheight_eq_one_of_isClosed g x.2) ?_
+  exact (IsUnit.mk0 c hc).map (fieldToStalk g x.1).hom
 
 /-- **The Riemann–Roch space** `L(D)`. -/
 def rrSpace (D : ClosedPoint C →₀ ℤ) :
     letI := ffAlg g
     Submodule Ω C.functionField :=
   letI := ffAlg g
-  { carrier := {f | f = 0 ∨ ∀ x : ClosedPoint C, 0 ≤ C.ord f x.val + D x}
+  { carrier := {f | f = 0 ∨ ∀ x : ClosedPoint C, 0 ≤ C.ord f x.1 + D x}
     zero_mem' := Or.inl rfl
     add_mem' := by
       rintro f f' (rfl | hf) (rfl | hf')
@@ -76,7 +78,7 @@ def rrSpace (D : ClosedPoint C →₀ ℤ) :
       · exact Or.inl h0
       refine Or.inr fun x => ?_
       have := dvr_closedPoint g x
-      have := Scheme.ord_add (x := x.val) h0
+      have := Scheme.ord_add (x := x.1) h0
       have h1 := hf x
       have h2 := hf' x
       omega
@@ -98,7 +100,7 @@ omit [IsAlgClosed Ω] [IsProper g] in
 point `x`. -/
 theorem mem_rrSpace {D : ClosedPoint C →₀ ℤ} {f : C.functionField} :
     letI := ffAlg g
-    f ∈ rrSpace g D ↔ f = 0 ∨ ∀ x : ClosedPoint C, 0 ≤ C.ord f x.val + D x := Iff.rfl
+    f ∈ rrSpace g D ↔ f = 0 ∨ ∀ x : ClosedPoint C, 0 ≤ C.ord f x.1 + D x := Iff.rfl
 
 /-! ### The divisor of a meromorphic section -/
 
@@ -129,13 +131,13 @@ theorem finite_orderOfVanishing_ne_zero :
     {x : ClosedPoint C |
       orderOfVanishingMeromorphic C L s hs (primeDivisorOfClosedPoint g x) ≠ 0}.Finite := by
   have : CompactSpace C := QuasiCompact.compactSpace_of_compactSpace g
-  have hfin := (weilDivisorOfMeromorphicSection C L s hs).property.finite_nonempty_of_compact
+  have hfin := (weilDivisorOfMeromorphicSection C L s hs).2.finite_nonempty_of_compact
   refine (hfin.preimage (primeDivisorOfClosedPoint_injective g).injOn).subset fun x hx => ?_
-  simp only [Set.mem_ofPred_eq] at hx
-  simp only [Set.mem_preimage, Set.mem_ofPred_eq]
-  change (if orderOfVanishingMeromorphic C L s hs (primeDivisorOfClosedPoint g x) = 0 then ∅
+  simp only [Set.mem_setOf_eq] at hx
+  simp only [Set.mem_preimage, Set.mem_setOf_eq]
+  show (if orderOfVanishingMeromorphic C L s hs (primeDivisorOfClosedPoint g x) = 0 then ∅
     else (primeDivisorOfClosedPoint g x).support).Nonempty
-  rw [ite_eq_right hx, PrimeDivisor.support_eq_closure]
+  rw [if_neg hx, PrimeDivisor.support_eq_closure]
   exact ⟨_, subset_closure rfl⟩
 
 /-- The divisor of a regular meromorphic section, on the closed points. -/
@@ -213,7 +215,7 @@ theorem range_coordLinear :
     refine Or.inr fun x => ?_
     have := hdvr (primeDivisorOfClosedPoint g x)
     have := (genericCoord_mem C L s hs t (primeDivisorOfClosedPoint g x)).resolve_left h0
-    have hgp : (primeDivisorOfClosedPoint g x).genericPoint = x.val :=
+    have hgp : (primeDivisorOfClosedPoint g x).genericPoint = x.1 :=
       PrimeDivisor.genericPoint_ofCoheightOne _ _
     rw [hgp] at this
     exact this

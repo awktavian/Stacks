@@ -100,8 +100,8 @@ theorem isQuasicoherentOnSite_fppfToBigEtale_pullbackTopos
       G).IsQuasicoherentOnSite :=
   Stacks.Sheaves.LocalizedPullback.isQuasicoherentOnSite_pullbackTopos_ofHom
     (fppfToBigEtaleRingedHom T E h X)
-    (fun A ↦ ⟨(Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).functor.obj A,
-      ⟨(Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).unitIso.hom.app A⟩⟩) hG
+    (fun A ↦ ⟨(Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).functor.obj A,
+      ⟨(Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).unitIso.hom.app A⟩⟩) hG
 
 /-- **Every quasi-coherent module on the big étale site of `X` is `π_X^*𝓗` for a quasi-coherent
 `𝒪_X`-module `𝓗`**. -/

@@ -54,18 +54,18 @@ theorem final_weakIdealsPiProj (k : K) : (weakIdealsPiProj A hA k).Final := by
   refine (Monotone.final_functor_iff
     (monotone_weakIdealOfDefinitionPiProj A hA k).dual).mpr fun J ↦ ?_
   set I : ∀ i, Ideal (A i) :=
-    Function.update (fun i ↦ (hA i).1.choose) k (OrderDual.ofDual J).val with hI
-  have hIk : I k = (OrderDual.ofDual J).val := Function.update_self (f := _) k _
+    Function.update (fun i ↦ (hA i).1.choose) k (OrderDual.ofDual J).1 with hI
+  have hIk : I k = (OrderDual.ofDual J).1 := Function.update_self (f := _) k _
   have hIdef : ∀ i, TopologicalRing.IsWeakIdealOfDefinition (I i) := by
     intro i
     rcases eq_or_ne i k with rfl | h
     · rw [hIk]
-      exact (OrderDual.ofDual J).property
+      exact (OrderDual.ofDual J).2
     · rw [hI, Function.update_of_ne h]
       exact (hA i).1.choose_spec
   refine ⟨OrderDual.toDual
     ⟨Ideal.pi I, TopologicalRing.isWeakIdealOfDefinition_idealPi A I hIdef⟩, ?_⟩
-  change (Ideal.pi I).map (Pi.evalRingHom A k) ≤ (OrderDual.ofDual J).val
+  show (Ideal.pi I).map (Pi.evalRingHom A k) ≤ (OrderDual.ofDual J).1
   rw [Ideal.map_evalRingHom_pi, hIk]
 
 end Final

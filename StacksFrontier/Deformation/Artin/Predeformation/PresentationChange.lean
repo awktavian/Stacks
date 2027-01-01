@@ -84,14 +84,14 @@ of the fibre is a vertical arrow. -/
 theorem classOf_eq_iff_exists_isHomLift_id {C : Type u₁} [Category.{v₁} C]
     (𝓕 : BasedCategory.{v₃, u₃} C) (h𝓕 : IsCofiberedInGroupoids 𝓕.p) {A : C}
     (x y : 𝓕.p.Fiber A) :
-    classOf 𝓕 h𝓕 x = classOf 𝓕 h𝓕 y ↔ ∃ m : x.val ⟶ y.val, 𝓕.p.IsHomLift (𝟙 A) m := by
+    classOf 𝓕 h𝓕 x = classOf 𝓕 h𝓕 y ↔ ∃ m : x.1 ⟶ y.1, 𝓕.p.IsHomLift (𝟙 A) m := by
   constructor
   · intro h
     have hq : Quotient.mk (isIsomorphicSetoid (𝓕.p.Fiber A)) x =
         Quotient.mk (isIsomorphicSetoid (𝓕.p.Fiber A)) y := by
       rw [← classOf_eq 𝓕 h𝓕 x, ← classOf_eq 𝓕 h𝓕 y, h]
     obtain ⟨i⟩ := Quotient.exact hq
-    exact ⟨i.hom.val, i.hom.property⟩
+    exact ⟨i.hom.1, i.hom.2⟩
   · rintro ⟨m, hm⟩
     have := hm
     simpa using map_classOf 𝓕 h𝓕 (𝟙 A) x y m
@@ -107,8 +107,8 @@ fibres of `𝓕₁` are joined by an arrow over `s₁ g` exactly when their imag
 over `s₂ g`. -/
 def FiberEquivPreservesLifts : Prop :=
   ∀ ⦃V W : D⦄ (g : V ⟶ W) (x : 𝓕₁.p.Fiber (s₁.obj V)) (y : 𝓕₁.p.Fiber (s₁.obj W)),
-    (∃ m : x.val ⟶ y.val, 𝓕₁.p.IsHomLift (s₁.map g) m) ↔
-      ∃ m : (e V x).val ⟶ (e W y).val, 𝓕₂.p.IsHomLift (s₂.map g) m
+    (∃ m : x.1 ⟶ y.1, 𝓕₁.p.IsHomLift (s₁.map g) m) ↔
+      ∃ m : (e V x).1 ⟶ (e W y).1, 𝓕₂.p.IsHomLift (s₂.map g) m
 
 variable {s₁ s₂ e}
 
@@ -153,7 +153,7 @@ theorem fiberEquivClassMap_naturality (he : FiberEquivPreservesLifts s₁ s₂ e
     fiberEquivClassMap s₁ s₂ e h₁ h₂ W ((isomorphismClasses 𝓕₁ h₁).map (s₁.map g) z) =
       (isomorphismClasses 𝓕₂ h₂).map (s₂.map g) (fiberEquivClassMap s₁ s₂ e h₁ h₂ V z) := by
   obtain ⟨x, rfl⟩ := classOf_surjective 𝓕₁ h₁ _ z
-  obtain ⟨y, m, hm⟩ := exists_pushforward h₁ (s₁.map g) x.val x.property
+  obtain ⟨y, m, hm⟩ := exists_pushforward h₁ (s₁.map g) x.1 x.2
   have := hm
   let y' : 𝓕₁.p.Fiber (s₁.obj W) := ⟨y, IsHomLift.codomain_eq 𝓕₁.p (s₁.map g) m⟩
   obtain ⟨m', hm'⟩ := (he g x y').1 ⟨m, hm⟩
@@ -204,9 +204,9 @@ theorem nonempty_artinianTangentSpace_linearEquiv_of_iso {Λ₁ : Type u} {Λ₂
     (𝓖₂ : BasedCategory.{v₂, u₁} (ArtinianLocalAlgCat.{u', w, w} Λ₂ k))
     [h₁ : Fact (IsPredeformationCategory 𝓖₁.p)] [h₂ : Fact (IsPredeformationCategory 𝓖₂.p)]
     [hS₁ : Fact (SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓖₁ h₁.out.cofibered)))]
+      (CategoryOfElements.π (isomorphismClasses 𝓖₁ h₁.out.cofibered)))]
     [hS₂ : Fact (SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses 𝓖₂ h₂.out.cofibered)))]
+      (CategoryOfElements.π (isomorphismClasses 𝓖₂ h₂.out.cofibered)))]
     (α : squareZeroExtensionArtinian.{u, w, w} Λ₁ k ⋙ isomorphismClasses 𝓖₁ h₁.out.cofibered ≅
       squareZeroExtensionArtinian.{u', w, w} Λ₂ k ⋙ isomorphismClasses 𝓖₂ h₂.out.cofibered) :
     Nonempty (artinianTangentSpace Λ₁ k (isomorphismClasses 𝓖₁ h₁.out.cofibered) ≃ₗ[k]
@@ -408,8 +408,8 @@ variable (D₁ : PredeformationConstruction i₁ q x₀ hx₁) (D₂ : Predeform
 
 /-- The algebra of the deformation underlying an object of a fibre is the base of that fibre. -/
 theorem PredeformationConstruction.algebra_eq_of_fiber {A : ArtinianLocalAlgCat.{u, u, u} Λ₁ k}
-    (z : (BasedCategory.ofFunctor D₁.projection).p.Fiber A) : (D₁.objects z.val).algebra = A :=
-  (D₁.object_projection z.val).symm.trans z.property
+    (z : (BasedCategory.ofFunctor D₁.projection).p.Fiber A) : (D₁.objects z.1).algebra = A :=
+  (D₁.object_projection z.1).symm.trans z.2
 
 /-- An object of the fibre of `𝓕` over `k[V]` for the presentation by `Λ₁`, read as an object of
 the fibre over `k[V]` for the presentation by `Λ₂`. -/
@@ -418,7 +418,7 @@ def changePresentationFiber (V : FGModuleCat.{u} k)
       ((squareZeroExtensionArtinian.{u, u, u} Λ₁ k).obj V)) :
     (BasedCategory.ofFunctor D₂.projection).p.Fiber
       ((squareZeroExtensionArtinian.{u, u, u} Λ₂ k).obj V) :=
-  ⟨D₂.objects.symm ((D₁.objects z.val).changePresentation V (D₁.algebra_eq_of_fiber z)),
+  ⟨D₂.objects.symm ((D₁.objects z.1).changePresentation V (D₁.algebra_eq_of_fiber z)),
     (D₂.object_projection _).trans
       (congrArg DeformationObject.algebra (D₂.objects.apply_symm_apply _))⟩
 
@@ -426,8 +426,8 @@ def changePresentationFiber (V : FGModuleCat.{u} k)
 theorem objects_changePresentationFiber (V : FGModuleCat.{u} k)
     (z : (BasedCategory.ofFunctor D₁.projection).p.Fiber
       ((squareZeroExtensionArtinian.{u, u, u} Λ₁ k).obj V)) :
-    D₂.objects (changePresentationFiber D₁ D₂ V z).val =
-      (D₁.objects z.val).changePresentation V (D₁.algebra_eq_of_fiber z) :=
+    D₂.objects (changePresentationFiber D₁ D₂ V z).1 =
+      (D₁.objects z.1).changePresentation V (D₁.algebra_eq_of_fiber z) :=
   D₂.objects.apply_symm_apply _
 
 /-- Reading an object of a fibre for the presentation by `Λ₂` and back gives the object back. -/
@@ -436,10 +436,10 @@ theorem changePresentationFiber_changePresentationFiber (V : FGModuleCat.{u} k)
       ((squareZeroExtensionArtinian.{u, u, u} Λ₁ k).obj V)) :
     changePresentationFiber D₂ D₁ V (changePresentationFiber D₁ D₂ V z) = z := by
   apply Subtype.ext
-  change D₁.objects.symm _ = z.val
+  change D₁.objects.symm _ = z.1
   apply D₁.objects.symm_apply_eq.mpr
   have hz := objects_changePresentationFiber D₁ D₂ V z
-  have hp : (D₂.objects (changePresentationFiber D₁ D₂ V z).val).point = (D₁.objects z.val).point :=
+  have hp : (D₂.objects (changePresentationFiber D₁ D₂ V z).1).point = (D₁.objects z.1).point :=
     congrArg DeformationObject.point hz
   refine deformationObject_ext_of_arrow (D₁.algebra_eq_of_fiber z).symm hp ?_
   exact DeformationObject.arrow_eq_of_eq hz
@@ -479,19 +479,19 @@ theorem exists_isHomLift_changePresentationFiber {V W : FGModuleCat.{u} k} (g : 
       ((squareZeroExtensionArtinian.{u, u, u} Λ₁ k).obj V))
     (y : (BasedCategory.ofFunctor D₁.projection).p.Fiber
       ((squareZeroExtensionArtinian.{u, u, u} Λ₁ k).obj W))
-    (m : x.val ⟶ y.val)
+    (m : x.1 ⟶ y.1)
     (hm : (BasedCategory.ofFunctor D₁.projection).p.IsHomLift
       ((squareZeroExtensionArtinian.{u, u, u} Λ₁ k).map g) m) :
-    ∃ m' : (changePresentationFiber D₁ D₂ V x).val ⟶ (changePresentationFiber D₁ D₂ W y).val,
+    ∃ m' : (changePresentationFiber D₁ D₂ V x).1 ⟶ (changePresentationFiber D₁ D₂ W y).1,
       (BasedCategory.ofFunctor D₂.projection).p.IsHomLift
         ((squareZeroExtensionArtinian.{u, u, u} Λ₂ k).map g) m' := by
   have hx := objects_changePresentationFiber D₁ D₂ V x
   have hy := objects_changePresentationFiber D₁ D₂ W y
   have hr := D₁.ringHom_eq_of_isHomLift ((squareZeroExtensionArtinian.{u, u, u} Λ₁ k).map g)
     (D₁.algebra_eq_of_fiber x) (D₁.algebra_eq_of_fiber y) m hm
-  refine ⟨(D₂.morphisms (changePresentationFiber D₁ D₂ V x).val
-    (changePresentationFiber D₁ D₂ W y).val).symm (transportDeformationMorphism hx hy
-      ((D₁.morphisms x.val y.val m).changePresentation g (D₁.algebra_eq_of_fiber x)
+  refine ⟨(D₂.morphisms (changePresentationFiber D₁ D₂ V x).1
+    (changePresentationFiber D₁ D₂ W y).1).symm (transportDeformationMorphism hx hy
+      ((D₁.morphisms x.1 y.1 m).changePresentation g (D₁.algebra_eq_of_fiber x)
         (D₁.algebra_eq_of_fiber y) hr)), ?_⟩
   refine D₂.isHomLift_of_ringHom_eq ((squareZeroExtensionArtinian.{u, u, u} Λ₂ k).map g)
     (congrArg DeformationObject.algebra hx) (congrArg DeformationObject.algebra hy) _ ?_
@@ -543,9 +543,9 @@ linearly isomorphic**, for their canonical vector-space structures of Stacks 06I
 theorem nonempty_artinianTangentSpace_linearEquiv_of_presentations
     [h₁ : Fact (IsPredeformationCategory (BasedCategory.ofFunctor D₁.projection).p)]
     [h₂ : Fact (IsPredeformationCategory (BasedCategory.ofFunctor D₂.projection).p)]
-    [Fact (SchlessingerConditionS2 (Functor.Elements.π
+    [Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses (BasedCategory.ofFunctor D₁.projection) h₁.out.cofibered)))]
-    [Fact (SchlessingerConditionS2 (Functor.Elements.π
+    [Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses (BasedCategory.ofFunctor D₂.projection) h₂.out.cofibered)))] :
     Nonempty (artinianTangentSpace Λ₁ k
         (isomorphismClasses (BasedCategory.ofFunctor D₁.projection) h₁.out.cofibered) ≃ₗ[k]
@@ -559,9 +559,9 @@ presentation of the point.** -/
 theorem finiteDimensional_artinianTangentSpace_of_presentation
     [h₁ : Fact (IsPredeformationCategory (BasedCategory.ofFunctor D₁.projection).p)]
     [h₂ : Fact (IsPredeformationCategory (BasedCategory.ofFunctor D₂.projection).p)]
-    [Fact (SchlessingerConditionS2 (Functor.Elements.π
+    [Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses (BasedCategory.ofFunctor D₁.projection) h₁.out.cofibered)))]
-    [Fact (SchlessingerConditionS2 (Functor.Elements.π
+    [Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses (BasedCategory.ofFunctor D₂.projection) h₂.out.cofibered)))]
     [FiniteDimensional k (artinianTangentSpace Λ₁ k
       (isomorphismClasses (BasedCategory.ofFunctor D₁.projection) h₁.out.cofibered))] :
@@ -578,7 +578,7 @@ theorem finiteDimensional_artinianTangentSpace_of_isDeformationCategory_of_prese
     (hD₁ : IsDeformationCategory D₁.projection) (hD₂ : IsDeformationCategory D₂.projection)
     (h : letI : Fact (IsPredeformationCategory (BasedCategory.ofFunctor D₁.projection).p) :=
         ⟨hD₁.predeformation⟩
-      letI : Fact (SchlessingerConditionS2 (Functor.Elements.π
+      letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π
           (isomorphismClasses (BasedCategory.ofFunctor D₁.projection)
             hD₁.predeformation.cofibered))) :=
         ⟨schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory
@@ -588,7 +588,7 @@ theorem finiteDimensional_artinianTangentSpace_of_isDeformationCategory_of_prese
           hD₁.predeformation.cofibered))) :
     letI : Fact (IsPredeformationCategory (BasedCategory.ofFunctor D₂.projection).p) :=
       ⟨hD₂.predeformation⟩
-    letI : Fact (SchlessingerConditionS2 (Functor.Elements.π
+    letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π
         (isomorphismClasses (BasedCategory.ofFunctor D₂.projection)
           hD₂.predeformation.cofibered))) :=
       ⟨schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory

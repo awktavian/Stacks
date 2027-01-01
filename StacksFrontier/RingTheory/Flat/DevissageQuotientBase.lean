@@ -326,10 +326,10 @@ public theorem topologicalKrullDimAt_subtype_le {X : Type*} [TopologicalSpace X]
     (x : s) : topologicalKrullDimAt ↥s x ≤ topologicalKrullDimAt X ↑x := by
   simp only [topologicalKrullDimAt]
   refine le_iInf fun U => iInf_le_of_le
-    ⟨Subtype.val ⁻¹' U.val, U.property.1, U.property.2.preimage continuous_subtype_val⟩ ?_
-  change topologicalKrullDim ↥((Subtype.val : s → X) ⁻¹' U.val) ≤ topologicalKrullDim ↥U.val
-  rw [← Subtype.preimage_coe_inter_self s U.val,
-    topologicalKrullDim_preimage_val s (U.val ∩ s) Set.inter_subset_right]
+    ⟨Subtype.val ⁻¹' U.1, U.2.1, U.2.2.preimage continuous_subtype_val⟩ ?_
+  change topologicalKrullDim ↥((Subtype.val : s → X) ⁻¹' U.1) ≤ topologicalKrullDim ↥U.1
+  rw [← Subtype.preimage_coe_inter_self s U.1,
+    topologicalKrullDim_preimage_val s (U.1 ∩ s) Set.inter_subset_right]
   exact topologicalKrullDim_le_of_subset Set.inter_subset_left
 
 /-! ### Relative dimension at a prime versus relative dimension -/

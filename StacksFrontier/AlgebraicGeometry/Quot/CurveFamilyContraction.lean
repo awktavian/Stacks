@@ -71,9 +71,6 @@ Stacks 0D3D). The registration goes on a declaration from which those too have c
 * [Stacks Project, Tag 071N](https://stacks.math.columbia.edu/tag/071N)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -81,6 +78,8 @@ open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry
 
 universe u
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace CurveFamily
 
@@ -95,7 +94,7 @@ theorem isPullback_schemeSpaceMap_of_isPullback {A C D E : BigFppfOver B integer
     IsPullback (schemeSpaceMap a) (schemeSpaceMap b) (schemeSpaceMap c) (schemeSpaceMap d) := by
   refine IsPullback.of_map (ObjectProperty.ι _) ?_ ?_
   · exact ObjectProperty.hom_ext _ (by
-      change yoneda.map a ≫ yoneda.map c = yoneda.map b ≫ yoneda.map d
+      show yoneda.map a ≫ yoneda.map c = yoneda.map b ≫ yoneda.map d
       rw [← Functor.map_comp, ← Functor.map_comp, H.w])
   · exact H.map yoneda
 
@@ -255,11 +254,11 @@ theorem exists_isOpen_isStructureContraction_of_chart (X Y : CurveFamily B hZ)
     (hb : Y.base = X.base) (c : X.total ⟶ Y.total)
     (hc : c ≫ Y.toBase ≫ eqToHom (congrArg schemeSpace hb) = X.toBase)
     {U : BigFppfOver B integerBase hZ} (φ : U ⟶ X.base) (hφ : Etale ((𝒯).map φ))
-    (u : U.left.obj)
+    (u : U.left.1)
     (hs : Space.IsStructureContraction B integerBase hZ
       (Space.structureContractionBaseChange B integerBase hZ c hc
-        (schemeSpaceMap (Space.residueFieldMap B integerBase hZ X.base (φ.left.hom u)
-          (B.residueField_spec_contains X.base.left.property (φ.left.hom u))))))
+        (schemeSpaceMap (Space.residueFieldMap B integerBase hZ X.base (φ.left.1 u)
+          (B.residueField_spec_contains X.base.left.property (φ.left.1 u))))))
     {ZX ZY : BigFppfOver B integerBase hZ} (pX : schemeSpace ZX ⟶ X.total) (qX : ZX ⟶ U)
     (sqX : IsPullback pX (schemeSpaceMap qX) X.toBase (schemeSpaceMap φ))
     (pY : schemeSpace ZY ⟶ Y.total) (qY : ZY ⟶ U)
@@ -280,7 +279,7 @@ theorem exists_isOpen_isStructureContraction_of_chart (X Y : CurveFamily B hZ)
           (isAlgebraicSpace_yoneda B integerBase hZ T)).obj
           (((Scheme.Modules.pushforward
             ((BigFppfOver.toScheme B integerBase hZ).map g)).rightDerived k).obj F))) :
-    ∃ W : X.base.left.obj.Opens, φ.left.hom u ∈ W ∧
+    ∃ W : X.base.left.1.Opens, φ.left.1 u ∈ W ∧
       ∀ (T : BigFppfOver B integerBase hZ) (h : T ⟶ X.base),
         (∀ t, ((𝒯).map h).base t ∈ W) →
         ∀ (X' Y' : AlgebraicSpaces B integerBase hZ) (pX' : X' ⟶ X.total)
@@ -303,7 +302,7 @@ theorem exists_isOpen_isStructureContraction_of_chart (X Y : CurveFamily B hZ)
   have hγq : γ ≫ qY = qX := by
     apply yoneda.map_injective
     rw [Functor.map_comp]
-    change (schemeSpaceMap γ ≫ schemeSpaceMap qY).hom = (schemeSpaceMap qX).hom
+    show (schemeSpaceMap γ ≫ schemeSpaceMap qY).hom = (schemeSpaceMap qX).hom
     rw [hγ, sqYg.lift_snd]
   have cX : IsPullback pX (schemeSpaceMap γ) c pY :=
     .of_bot (by rwa [hγ, sqYg.lift_snd, hc]) (by rw [hγ, sqYg.lift_fst]) sqYg
@@ -333,8 +332,8 @@ theorem exists_isOpen_isStructureContraction_of_chart (X Y : CurveFamily B hZ)
         (pullback.snd ((𝒯).map γ) (((𝒯).map qY).fiberι u))) ∧
       IsZero (firstDirectImageStructureSheaf
         (pullback.snd ((𝒯).map γ) (((𝒯).map qY).fiberι u))) := by
-    let h := Space.residueFieldMap B integerBase hZ X.base (φ.left.hom u)
-      (B.residueField_spec_contains X.base.left.property (φ.left.hom u))
+    let h := Space.residueFieldMap B integerBase hZ X.base (φ.left.1 u)
+      (B.residueField_spec_contains X.base.left.property (φ.left.1 u))
     let t₁ := Space.residueFieldObjectMap B integerBase hZ U X.base φ u
     let h₁ := Space.residueFieldMap B integerBase hZ U u
       (B.residueField_spec_contains U.left.property u)
@@ -367,14 +366,14 @@ theorem exists_isOpen_isStructureContraction_of_chart (X Y : CurveFamily B hZ)
     rw [← schemeSpaceMap_comp, ← schemeSpaceMap_comp]
     congr 1
     apply (𝒯).map_injective
-    change (pullback.snd ((𝒯).map h) (U₀.ι ≫ (𝒯).map φ) ≫ U₀.ι) ≫ (𝒯).map φ =
+    show (pullback.snd ((𝒯).map h) (U₀.ι ≫ (𝒯).map φ) ≫ U₀.ι) ≫ (𝒯).map φ =
       pullback.fst ((𝒯).map h) (U₀.ι ≫ (𝒯).map φ) ≫ (𝒯).map h
     exact (Category.assoc _ _ _).trans pullback.condition.symm
   have cX' := isPullback_of_isPullback_of_isPullback hc sqX' sqY' hc₁ hc₂
   obtain ⟨a₁, b₁, H₁, H₂⟩ := exists_isPullback_baseChange_chart cX sqYg t₁ h₁ hcomm cX' sqY'
   have hK := hU₀ ((𝒯).map h₁) (pullback.fst ((𝒯).map qY) ((𝒯).map h₁)) (pullback.snd _ _)
     (pullback.fst ((𝒯).map γ) (pullback.fst ((𝒯).map qY) ((𝒯).map h₁))) (pullback.snd ((𝒯).map γ) _)
-    (fun t ↦ (pullback.snd ((𝒯).map h) (U₀.ι ≫ (𝒯).map φ) t).property)
+    (fun t ↦ (pullback.snd ((𝒯).map h) (U₀.ι ≫ (𝒯).map φ) t).2)
     (IsPullback.of_hasPullback _ _) (IsPullback.of_hasPullback _ _)
   have het : Space.IsEtale B integerBase hZ (schemeSpaceMap t₁).hom :=
     Space.isEtale_schemeSpaceMap B integerBase hZ T₁ t₁
@@ -419,12 +418,12 @@ theorem exists_isOpen_isStructureContraction_of_isSmoothLocallyPolarized
           (((Scheme.Modules.pushforward
             ((BigFppfOver.toScheme B integerBase hZ).map g)).rightDerived k).obj F)))
     (X Y : CurveFamily B hZ) (hb : Y.base = X.base) (c : X.total ⟶ Y.total)
-    (hc : c ≫ Y.toBase ≫ eqToHom (congrArg schemeSpace hb) = X.toBase) (s : X.base.left.obj)
+    (hc : c ≫ Y.toBase ≫ eqToHom (congrArg schemeSpace hb) = X.toBase) (s : X.base.left.1)
     (hs : Space.IsStructureContraction B integerBase hZ
       (Space.structureContractionBaseChange B integerBase hZ c hc
         (schemeSpaceMap (Space.residueFieldMap B integerBase hZ X.base s
           (B.residueField_spec_contains X.base.left.property s))))) :
-    ∃ W : X.base.left.obj.Opens, s ∈ W ∧
+    ∃ W : X.base.left.1.Opens, s ∈ W ∧
       ∀ (T : BigFppfOver B integerBase hZ) (h : T ⟶ X.base),
         (∀ t, ((𝒯).map h).base t ∈ W) →
         ∀ (X' Y' : AlgebraicSpaces B integerBase hZ) (pX' : X' ⟶ X.total)

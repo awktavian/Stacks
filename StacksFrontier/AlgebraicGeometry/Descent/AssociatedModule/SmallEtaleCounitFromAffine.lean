@@ -7,10 +7,9 @@ public import StacksFrontier.AlgebraicGeometry.Descent.QuasiCoherentModulesAndAf
 # Descent, Proposition 03DX (2) at `τ = étale` from quasi-coherence on the affine subsite
 
 Let `S` be a scheme contained in a big étale site `B` and let `𝒢` be a sheaf of modules on the
-small étale site of `S`.
-`StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallEtaleCounit` proves that the
-counit `𝒢^{res,a} ⟶ 𝒢` of the associated-module adjunction is an isomorphism when `𝒢` is
-quasi-coherent on `S_étale`, and reads off the essential surjectivity of `𝓕 ↦ 𝓕^a`.
+small étale site of `S`.  `StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallEtaleCounit`
+proves that the counit `𝒢^{res,a} ⟶ 𝒢` of the associated-module adjunction is an isomorphism when
+`𝒢` is quasi-coherent on `S_étale`, and reads off the essential surjectivity of `𝓕 ↦ 𝓕^a`.
 
 **This file runs the same argument from a weaker hypothesis**: that the restriction of `𝒢` to the
 small *affine* étale site of `S`, over the restricted structure sheaf, is quasi-coherent there.
@@ -217,8 +216,8 @@ public theorem isIso_counit_of_affineRestriction
         (op ((affineSubordinateCover B S hS T).X i))) := by
     intro T i
     exact bijective_counit_val_app_of_isAffine_of_affineRestriction B S hS G hG h
-      (T := openSubObj B S hS T i.down.1.val) i.down.1.property i.down.2.val.property
-      (openSubHomOver B S hS T i.down.2.property)
+      (T := openSubObj B S hS T i.down.1.1) i.down.1.2 i.down.2.1.2
+      (openSubHomOver B S hS T i.down.2.2)
   have hinj : Sheaf.IsLocallyInjective
       ((_root_.SheafOfModules.toSheaf (structureSheaf B S hS)).map θ) := by
     rw [← Sheaf.isLocallyInjective_sheafToPresheaf_map_iff]

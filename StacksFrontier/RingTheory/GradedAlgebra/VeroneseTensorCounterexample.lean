@@ -115,7 +115,7 @@ public abbrev degTwo : Submodule k (MvPolynomial (Fin 2) k) :=
 
 /-- The product of two degree-one homogeneous polynomials is homogeneous of degree two. -/
 public theorem mul_mem_degTwo (a b : degOne k) : (a : MvPolynomial (Fin 2) k) * b ∈ degTwo k :=
-  homogeneousSubmodule_mul (σ := Fin 2) (R := k) 1 1 (Submodule.mul_mem_mul a.property b.property)
+  homogeneousSubmodule_mul (σ := Fin 2) (R := k) 1 1 (Submodule.mul_mem_mul a.2 b.2)
 
 /-- **The multiplication `S₁ ⊗_k S₁ ⟶ S₂`** for `S = k[x, y]`: the degree-zero component of the
 canonical map `M' ⊗_{S'} N' ⟶ (M ⊗_S N)'` of [Stacks, Tag 0B5J]'s proof at `d = 2` and
@@ -142,7 +142,7 @@ public def coeffDegreeOne (i : Fin 2) : degOne k →ₗ[k] k :=
 
 /-- `coeffDegreeOne k i a` is the coefficient of the variable `i` in `a`. -/
 @[simp] public theorem coeffDegreeOne_apply (i : Fin 2) (a : degOne k) :
-    coeffDegreeOne k i a = (a : MvPolynomial (Fin 2) k).coeff (Finsupp.single i 1) :=
+    coeffDegreeOne k i a = MvPolynomial.coeff (Finsupp.single i 1) (a : MvPolynomial (Fin 2) k) :=
   rfl
 
 /-- The functional on `S₁ ⊗_k S₁` sending `a ⊗ b` to the coefficient of `x` in `a` times the
@@ -178,10 +178,10 @@ public theorem multiplicationDegreeOne_antisymmetrizer :
     multiplicationDegreeOne k (antisymmetrizer k) = 0 := by
   refine Subtype.ext ?_
   rw [antisymmetrizer, map_sub]
-  change (multiplicationDegreeOne k (xDegOne k ⊗ₜ[k] yDegOne k) : MvPolynomial (Fin 2) k) -
+  show (multiplicationDegreeOne k (xDegOne k ⊗ₜ[k] yDegOne k) : MvPolynomial (Fin 2) k) -
     (multiplicationDegreeOne k (yDegOne k ⊗ₜ[k] xDegOne k) : MvPolynomial (Fin 2) k) = 0
   rw [multiplicationDegreeOne_tmul, multiplicationDegreeOne_tmul]
-  change (X 0 : MvPolynomial (Fin 2) k) * X 1 - (X 1 : MvPolynomial (Fin 2) k) * X 0 = 0
+  show (X 0 : MvPolynomial (Fin 2) k) * X 1 - (X 1 : MvPolynomial (Fin 2) k) * X 0 = 0
   rw [mul_comm, sub_self]
 
 /-- The two degree-one monomial exponents are different. -/
@@ -238,8 +238,8 @@ public abbrev twistOneGrading : ℤ → AddSubgroup (MvPolynomial (Fin 2) k) :=
 
 /-- The coefficient of a degree-one monomial in a product. -/
 public theorem coeff_single_one_mul (i : Fin 2) (p q : MvPolynomial (Fin 2) k) :
-    (p * q).coeff (Finsupp.single i 1) =
-      p.coeff 0 * q.coeff (Finsupp.single i 1) + p.coeff (Finsupp.single i 1) * q.coeff 0 := by
+    coeff (Finsupp.single i 1) (p * q) =
+      coeff 0 p * coeff (Finsupp.single i 1) q + coeff (Finsupp.single i 1) p * coeff 0 q := by
   classical
   rw [coeff_mul, Finsupp.antidiagonal_single, Finset.sum_map, Finset.Nat.antidiagonal_succ]
   simp
@@ -247,7 +247,7 @@ public theorem coeff_single_one_mul (i : Fin 2) (p q : MvPolynomial (Fin 2) k) :
 /-- An element of the Veronese subring `S⁽²⁾` has no degree-one terms. -/
 public theorem coeff_single_one_eq_zero_of_mem_veroneseSubring (i : Fin 2)
     {s : MvPolynomial (Fin 2) k} (hs : s ∈ veroneseSubring (polyGrading k) 2) :
-    s.coeff (Finsupp.single i 1) = 0 := by
+    coeff (Finsupp.single i 1) s = 0 := by
   rw [mem_veroneseSubring_iff] at hs
   induction hs using AddSubgroup.closure_induction with
   | mem x hx =>
@@ -256,8 +256,8 @@ public theorem coeff_single_one_eq_zero_of_mem_veroneseSubring (i : Fin 2)
     rw [Finsupp.degree_single]
     omega
   | zero => simp
-  | add x y _ _ hx hy => simp [hx, hy]
-  | neg x _ hx => simp [hx]
+  | add x y _ _ hx hy => rw [coeff_add, hx, hy, add_zero]
+  | neg x _ hx => rw [coeff_neg, hx, neg_zero]
 
 /-- The variables of `k[x, y]` lie in degree zero of `S(1)`. -/
 public theorem X_mem_twistOneGrading_zero (i : Fin 2) :
@@ -287,21 +287,20 @@ element of `S⁽²⁾` has no degree-one terms. -/
 public def veroneseCoeff (i : Fin 2) :
     veroneseSubmodule (polyGrading k) (twistOneGrading k) 2 →ₗ[veroneseSubring (polyGrading k) 2]
       k where
-  toFun m := (m : MvPolynomial (Fin 2) k).coeff (Finsupp.single i 1)
+  toFun m := coeff (Finsupp.single i 1) (m : MvPolynomial (Fin 2) k)
   map_add' m n := by simp
   map_smul' s m := by
-    change ((s : MvPolynomial (Fin 2) k) * (m : MvPolynomial (Fin 2) k)).coeff
-        (Finsupp.single i 1) =
-      constantCoeff (s : MvPolynomial (Fin 2) k) *
-        (m : MvPolynomial (Fin 2) k).coeff (Finsupp.single i 1)
-    rw [coeff_single_one_mul, coeff_single_one_eq_zero_of_mem_veroneseSubring k i s.property,
-        zero_mul,
+    change coeff (Finsupp.single i 1)
+        ((s : MvPolynomial (Fin 2) k) * (m : MvPolynomial (Fin 2) k)) =
+      constantCoeff (s : MvPolynomial (Fin 2) k) * coeff (Finsupp.single i 1)
+        (m : MvPolynomial (Fin 2) k)
+    rw [coeff_single_one_mul, coeff_single_one_eq_zero_of_mem_veroneseSubring k i s.2, zero_mul,
       add_zero, constantCoeff_eq]
 
 /-- `veroneseCoeff k i m` is the coefficient of the variable `i` in `m`. -/
 @[simp] public theorem veroneseCoeff_apply (i : Fin 2)
     (m : veroneseSubmodule (polyGrading k) (twistOneGrading k) 2) :
-    veroneseCoeff k i m = (m : MvPolynomial (Fin 2) k).coeff (Finsupp.single i 1) :=
+    veroneseCoeff k i m = coeff (Finsupp.single i 1) (m : MvPolynomial (Fin 2) k) :=
   rfl
 
 /-- The `S⁽²⁾`-balanced functional on `S(1)⁽²⁾ ⊗_{S⁽²⁾} S(1)⁽²⁾` sending `m ⊗ n` to the
@@ -319,8 +318,8 @@ coefficient of `y` in `n`. -/
 @[simp] public theorem veroneseSeparatingFunctional_tmul
     (m n : veroneseSubmodule (polyGrading k) (twistOneGrading k) 2) :
     veroneseSeparatingFunctional k (m ⊗ₜ[veroneseSubring (polyGrading k) 2] n) =
-      (m : MvPolynomial (Fin 2) k).coeff (Finsupp.single 0 1) *
-        (n : MvPolynomial (Fin 2) k).coeff (Finsupp.single 1 1) :=
+      coeff (Finsupp.single 0 1) (m : MvPolynomial (Fin 2) k) *
+        coeff (Finsupp.single 1 1) (n : MvPolynomial (Fin 2) k) :=
   rfl
 
 /-- The variable `x`, as an element of degree zero of `S(1)⁽²⁾`. -/
@@ -358,8 +357,13 @@ public theorem veroneseAntisymmetrizer_ne_zero [Nontrivial k] : veroneseAntisymm
   have h1 := congrArg (veroneseSeparatingFunctional k) h
   rw [map_zero, veroneseAntisymmetrizer, map_sub, veroneseSeparatingFunctional_tmul,
     veroneseSeparatingFunctional_tmul] at h1
-  simp only [xVeronese, yVeronese, coeff_X, ite_eq_right hne, ite_eq_right hne.symm] at h1
+  simp only [xVeronese, yVeronese, coeff_X', if_neg hne, if_neg hne.symm] at h1
   simp at h1
+
+variable [DirectSum.Decomposition (tensorGrading (S := MvPolynomial (Fin 2) k)
+    (twistOneGrading k) (twistOneGrading k))]
+  [SetLike.GradedSMul (polyGrading k)
+    (tensorGrading (S := MvPolynomial (Fin 2) k) (twistOneGrading k) (twistOneGrading k))]
 
 /-- **The antisymmetrizer is in the kernel of the comparison** `veroneseTensorMap`: its image
 `x ⊗ y - y ⊗ x` in `S(1) ⊗_S S(1)` vanishes, since `x ⊗ y = 1 ⊗ xy = y ⊗ x` there. -/
@@ -388,6 +392,10 @@ public theorem not_injective_veroneseTensorMap [Nontrivial k] :
   veroneseAntisymmetrizer_ne_zero k
     (h ((veroneseTensorMap_veroneseAntisymmetrizer k).trans (map_zero _).symm))
 
+omit [DirectSum.Decomposition (tensorGrading (S := MvPolynomial (Fin 2) k)
+    (twistOneGrading k) (twistOneGrading k))]
+  [SetLike.GradedSMul (polyGrading k)
+    (tensorGrading (S := MvPolynomial (Fin 2) k) (twistOneGrading k) (twistOneGrading k))] in
 /-- `not_injective_veroneseTensorMap` at the decomposition of the tensor grading that the
 library uses everywhere,
 `Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGrading_decomposition`:

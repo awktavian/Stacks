@@ -93,8 +93,7 @@ public theorem center_toCatCenter_bijective (R : Type u) [CommRing R] :
     Function.Bijective (CategoryTheory.Linear.toCatCenter R (ModuleCat.{u} R)) := by
   constructor
   · intro a b h
-    simpa [centerEval, CategoryTheory.Linear.toCatCenter_apply_asHom_app,
-      CategoryTheory.CatCenter.app] using
+    simpa [centerEval, CategoryTheory.Linear.toCatCenter_apply_app] using
       congrArg (centerEval R) h
   · intro z
     refine ⟨centerEval R z, ?_⟩
@@ -102,8 +101,7 @@ public theorem center_toCatCenter_bijective (R : Type u) [CommRing R] :
     intro M
     apply ModuleCat.hom_ext
     ext x
-    simp [CategoryTheory.Linear.toCatCenter_apply_asHom_app, CategoryTheory.CatCenter.app,
-      center_apply]
+    simp [CategoryTheory.Linear.toCatCenter_apply_app, center_apply]
 
 /-- **The centre of `ModuleCat R` is `R`**, for `R` a commutative ring: the canonical ring
 morphism `R →+* CatCenter (ModuleCat R)`, which sends `r` to the natural endomorphism
@@ -127,7 +125,7 @@ private theorem centerLoc_bijective {C D : Type*} [Category* C] [Category* D]
       CategoryTheory.CatCenter.localization_app] using
       congrArg (fun z : CategoryTheory.CatCenter D => z.app (F.obj X)) h
   · intro b
-    let α : CategoryTheory.CatCenter C := .of {
+    let α : CategoryTheory.CatCenter C := {
       app := fun X => FF.preimage (b.app (F.obj X))
       naturality := by
         intro X Y f
@@ -209,8 +207,8 @@ private theorem exists_relative_tensor_representation
 private theorem centerRingEquiv_app_comp (R : Type u) [CommRing R] (r : R)
     {X Y : ModuleCat.{u} R} (f : X ⟶ Y) : (centerRingEquiv R r).app X ≫ f = r • f := by
   have hs : (centerRingEquiv R r).app X = r • (𝟙 X) := by
-    change (CategoryTheory.Linear.toCatCenter R (ModuleCat.{u} R) r).app X = _
-    simp [CategoryTheory.Linear.toCatCenter_apply_asHom_app, CategoryTheory.CatCenter.app]
+    show (CategoryTheory.Linear.toCatCenter R (ModuleCat.{u} R) r).app X = _
+    simp [CategoryTheory.Linear.toCatCenter_apply_app]
   simp [hs]
 
 private theorem functor_linear_of_centers
@@ -290,7 +288,7 @@ private theorem regularAlgEquiv_left
       (Algebra.TensorProduct.includeLeftRingHom (R := A) (A := A) (B := B)) =
         algebraMap A B := by
   ext a
-  change regularAlgEquiv A B (algebraMap A (A ⊗[A] B) a) = algebraMap A B a
+  show regularAlgEquiv A B (algebraMap A (A ⊗[A] B) a) = algebraMap A B a
   exact (regularAlgEquiv A B).commutes a
 
 /-- The regular `A ⊗[A] B`-module and the regular `B`-module, both restricted to `A`, identified
@@ -333,7 +331,7 @@ private theorem extendScalarsRegularIso_apply
       (Algebra.TensorProduct.includeLeftRingHom (R := A) (A := A) (B := B))).obj
         (ModuleCat.of (A ⊗[A] B) (A ⊗[A] B))) :
     (extendScalarsRegularIso A B q hleft).hom x = q.toRingEquiv.toRingHom x := by
-  change (ModuleCat.restrictScalarsIsoOfEquiv q.toRingEquiv).inv x = _
+  show (ModuleCat.restrictScalarsIsoOfEquiv q.toRingEquiv).inv x = _
   exact ModuleCat.restrictScalarsIsoOfEquiv_inv_apply q.toRingEquiv x
 
 private noncomputable def extendScalarsTensorLinearEquiv
@@ -370,7 +368,7 @@ private theorem extendScalarsTensorLinearEquiv_tmul
         (ModuleCat.of (A ⊗[A] B) (A ⊗[A] B))) (m : M) :
     extendScalarsTensorLinearEquiv A B q hleft M (t ⊗ₜ[A] m) =
       q.toRingEquiv.toRingHom t ⊗ₜ[A, algebraMap A B] m := by
-  change (TensorProduct.congr (extendScalarsRegularIso A B q hleft).toLinearEquiv
+  show (TensorProduct.congr (extendScalarsRegularIso A B q hleft).toLinearEquiv
     (LinearEquiv.refl A M)) (t ⊗ₜ[A] m) = _
   have ht : (extendScalarsRegularIso A B q hleft).toLinearEquiv t =
       q.toRingEquiv.toRingHom t := by
@@ -408,7 +406,12 @@ private noncomputable def extendScalarsTensorEquiv
   -- Each step is applied as a term rather than by `rw`/`simp`: the two sides live over
   -- different coefficient rings, so the semilinear `•` on the target carries an instance those
   -- tactics cannot match against the one in the pure tensors.
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero =>
+      refine (congrArg a (smul_zero s)).trans ?_
+      refine (map_zero a).trans ?_
+      refine (smul_zero (q.toRingEquiv.toRingHom s)).symm.trans ?_
+      exact congrArg (fun z => q.toRingEquiv.toRingHom s • z) (map_zero a).symm
   | tmul t m =>
       refine (congrArg a
         (ModuleCat.ExtendScalars.smul_tmul _ s t m)).trans ?_
@@ -443,7 +446,7 @@ private theorem extendScalarsTensorEquiv_natural
           (Algebra.TensorProduct.includeLeftRingHom (R := A) (A := A) (B := B))).map f x) =
       (ModuleCat.extendScalars (algebraMap A B)).map f
         (extendScalarsTensorEquiv A B q hleft M x) := by
-  change (extendScalarsTensorLinearEquiv A B q hleft N)
+  show (extendScalarsTensorLinearEquiv A B q hleft N)
       ((ModuleCat.extendScalars
         (Algebra.TensorProduct.includeLeftRingHom (R := A) (A := A) (B := B))).map f x) =
     (ModuleCat.extendScalars (algebraMap A B)).map f
@@ -456,7 +459,12 @@ private theorem extendScalarsTensorEquiv_natural
   -- `rw` cannot rewrite with `ExtendScalars.map_tmul` here: the `Module A (A ⊗[A] B)` instance
   -- in the goal comes from `ModuleCat.restrictScalars` rather than from instance search. Each
   -- step is therefore applied as a term.
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero =>
+      refine (congrArg eN (map_zero FL)).trans ?_
+      refine (map_zero eN).trans ?_
+      refine (map_zero FR).symm.trans ?_
+      exact congrArg FR (map_zero eM).symm
   | tmul t m =>
       refine (congrArg eN (ModuleCat.ExtendScalars.map_tmul
         (Algebra.TensorProduct.includeLeftRingHom (R := A) (A := A) (B := B))
@@ -522,7 +530,7 @@ private theorem transportTensor_tmul
     (f : X ≃ₛₗ[q.toRingHom] Y) (K : ModuleCat S)
     (L : ModuleCat B) (g : K ≃ₛₗ[q.toRingHom] L) (x : X) (k : K) :
     transportTensor q f K L g (x ⊗ₜ[S] k) = f x ⊗ₜ[B] g k := by
-  change (TensorProduct.congr f g) (x ⊗ₜ[S] k) = _
+  show (TensorProduct.congr f g) (x ⊗ₜ[S] k) = _
   rw [TensorProduct.congr_tmul]
 
 private noncomputable def bridgeComponent
@@ -594,7 +602,8 @@ private noncomputable def moduleTensorBridge
     (ModuleCat.extendScalars (algebraMap A B) ⋙
       (MonoidalCategory.tensoringRight (ModuleCat.{u} B)).obj
         ((ModuleCat.restrictScalars q.toRingEquiv.symm.toRingHom).obj K)).map f)
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => exact (map_zero L).trans (map_zero R).symm
   | tmul s m =>
       change (bridgeComponent A B N K).hom
           ((((ModuleCat.extendScalars

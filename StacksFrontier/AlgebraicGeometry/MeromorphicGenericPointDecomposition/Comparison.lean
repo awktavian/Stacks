@@ -86,20 +86,20 @@ lemma localizationPresheaf_regularSubmonoidPresheaf (X : Scheme.{u}) :
 local ring at a generic point. -/
 lemma isUnit_fromSpecStalk_app (η : genericPoints X) (U : X.Opens)
     (s : Γ(X, U)) (hs : s ∈ (regularSubmonoidPresheaf X).obj (Opposite.op U)) :
-    IsUnit (((X.fromSpecStalk η.val).app U).hom s) := by
+    IsUnit (((X.fromSpecStalk η.1).app U).hom s) := by
   by_cases hmem : (η : X) ∈ U
-  · have h1 : IsUnit ((X.presheaf.germ U η.val hmem).hom s) :=
-      isUnit_of_mem_nonZeroDivisors_stalk_of_mem_genericPoints η.property
-        (Submonoid.mem_iInf.mp hs ⟨η.val, hmem⟩)
+  · have h1 : IsUnit ((X.presheaf.germ U η.1 hmem).hom s) :=
+      isUnit_of_mem_nonZeroDivisors_stalk_of_mem_genericPoints η.2
+        (Submonoid.mem_iInf.mp hs ⟨η.1, hmem⟩)
     rw [Scheme.fromSpecStalk_app hmem]
     simp only [CommRingCat.comp_apply]
-    exact (h1.map (Scheme.ΓSpecIso (X.presheaf.stalk η.val)).inv.hom).map _
-  · have hbot : X.fromSpecStalk η.val ⁻¹ᵁ U = ⊥ := fromSpecStalk_preimage_eq_bot η.property hmem
-    have hsub : Subsingleton Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U) := by
+    exact (h1.map (Scheme.ΓSpecIso (X.presheaf.stalk η.1)).inv.hom).map _
+  · have hbot : X.fromSpecStalk η.1 ⁻¹ᵁ U = ⊥ := fromSpecStalk_preimage_eq_bot η.2 hmem
+    have hsub : Subsingleton Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U) := by
       rw [hbot]
       infer_instance
-    rw [Subsingleton.elim (((X.fromSpecStalk η.val).app U).hom s)
-      (1 : Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U))]
+    rw [Subsingleton.elim (((X.fromSpecStalk η.1).app U).hom s)
+      (1 : Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U))]
     exact isUnit_one
 
 /-- The structure sheaf of the spectrum of the local ring at a point, pushed forward to `X`
@@ -118,14 +118,14 @@ lemma stalkSpecPushforward_presheaf_obj (X : Scheme.{u}) (x : X) (U : (Opens X)�
 over that open at its regular sections, mapped to the sections of the pushforward. -/
 def toStalkSpecPushforwardAppHom (η : genericPoints X) (U : (Opens X)ᵒᵖ) :
     ((regularSubmonoidPresheaf X).localizationPresheaf.obj U : Type u) →+*
-      Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U.unop) :=
+      Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U.unop) :=
   IsLocalization.lift (M := (regularSubmonoidPresheaf X).obj U)
-    fun y ↦ isUnit_fromSpecStalk_app η U.unop y.val y.property
+    fun y ↦ isUnit_fromSpecStalk_app η U.unop y.1 y.2
 
 /-- The comparison map on an open. -/
 def toStalkSpecPushforwardApp (η : genericPoints X) (U : (Opens X)ᵒᵖ) :
     (regularSubmonoidPresheaf X).localizationPresheaf.obj U ⟶
-      (stalkSpecPushforward X η.val).presheaf.obj U :=
+      (stalkSpecPushforward X η.1).presheaf.obj U :=
   ConcreteCategory.ofHom (C := CommRingCat) (toStalkSpecPushforwardAppHom η U)
 
 /-- The underlying ring hom of `toStalkSpecPushforwardApp η U` is
@@ -138,27 +138,26 @@ the canonical morphism from the spectrum of the local ring. -/
 lemma toLocalizationPresheaf_app_comp_toStalkSpecPushforwardApp
     (η : genericPoints X) (U : (Opens X)ᵒᵖ) :
     (regularSubmonoidPresheaf X).toLocalizationPresheaf.app U ≫
-        toStalkSpecPushforwardApp η U = (X.fromSpecStalk η.val).c.app U :=
-  CommRingCat.hom_ext <| IsLocalization.lift_comp fun y ↦
-    isUnit_fromSpecStalk_app η U.unop y.val y.property
+        toStalkSpecPushforwardApp η U = (X.fromSpecStalk η.1).c.app U :=
+  CommRingCat.hom_ext <| IsLocalization.lift_comp fun y ↦ isUnit_fromSpecStalk_app η U.unop y.1 y.2
 
 /-- The comparison map from the presheaf of meromorphic functions to the pushforward of the
 structure sheaf of the spectrum of the local ring at a generic point. -/
 def toStalkSpecPushforwardPresheaf (η : genericPoints X) :
     (regularSubmonoidPresheaf X).localizationPresheaf ⟶
-      (stalkSpecPushforward X η.val).presheaf where
+      (stalkSpecPushforward X η.1).presheaf where
   app U := toStalkSpecPushforwardApp η U
   naturality {U V} f := by
     have key : (regularSubmonoidPresheaf X).toLocalizationPresheaf.app U ≫
         ((regularSubmonoidPresheaf X).localizationPresheaf.map f ≫
           toStalkSpecPushforwardApp η V) =
         (regularSubmonoidPresheaf X).toLocalizationPresheaf.app U ≫
-          (toStalkSpecPushforwardApp η U ≫ (stalkSpecPushforward X η.val).presheaf.map f) := by
+          (toStalkSpecPushforwardApp η U ≫ (stalkSpecPushforward X η.1).presheaf.map f) := by
       rw [← Category.assoc, ← Category.assoc,
         ← (regularSubmonoidPresheaf X).toLocalizationPresheaf.naturality f,
         Category.assoc, toLocalizationPresheaf_app_comp_toStalkSpecPushforwardApp,
         toLocalizationPresheaf_app_comp_toStalkSpecPushforwardApp]
-      exact (X.fromSpecStalk η.val).c.naturality f
+      exact (X.fromSpecStalk η.1).c.naturality f
     apply CommRingCat.hom_ext
     refine IsLocalization.ringHom_ext ((regularSubmonoidPresheaf X).obj U) ?_
     exact congrArg CommRingCat.Hom.hom key
@@ -172,16 +171,16 @@ def toStalkSpecPushforwardStructure (X : Scheme.{u}) (x : X) :
 /-- The comparison map from the sheaf of meromorphic functions to the pushforward of the
 structure sheaf of the spectrum of the local ring at a generic point. -/
 def toStalkSpecPushforwardSheaf (η : genericPoints X) :
-    X.totalQuotientSheaf ⟶ stalkSpecPushforward X η.val :=
+    X.totalQuotientSheaf ⟶ stalkSpecPushforward X η.1 :=
   ObjectProperty.homMk (CategoryTheory.sheafifyLift (Opens.grothendieckTopology X)
-    (toStalkSpecPushforwardPresheaf η) (stalkSpecPushforward X η.val).property)
+    (toStalkSpecPushforwardPresheaf η) (stalkSpecPushforward X η.1).property)
 
 /-- The underlying presheaf morphism of `toStalkSpecPushforwardSheaf η` is the lift of
 `toStalkSpecPushforwardPresheaf η` along sheafification. -/
 lemma toStalkSpecPushforwardSheaf_hom (η : genericPoints X) :
     (toStalkSpecPushforwardSheaf η).hom = CategoryTheory.sheafifyLift
       (Opens.grothendieckTopology X) (toStalkSpecPushforwardPresheaf η)
-      (stalkSpecPushforward X η.val).property := rfl
+      (stalkSpecPushforward X η.1).property := rfl
 
 /-- The sheafification unit composed with the sheaf-level comparison map is the presheaf-level
 comparison map. -/
@@ -194,7 +193,7 @@ lemma toSheafify_comp_toStalkSpecPushforwardSheaf_hom (η : genericPoints X) :
 /-- The sheaf-level comparison map is a map of `𝒪_X`-algebras. -/
 lemma toTotalQuotientSheaf_comp_toStalkSpecPushforwardSheaf (η : genericPoints X) :
     X.toTotalQuotientSheaf ≫ toStalkSpecPushforwardSheaf η =
-      toStalkSpecPushforwardStructure X η.val := by
+      toStalkSpecPushforwardStructure X η.1 := by
   apply CategoryTheory.Sheaf.hom_ext
   have e1 : X.toTotalQuotientSheaf.hom ≫ (toStalkSpecPushforwardSheaf η).hom =
       X.presheaf.toTotalQuotientPresheaf ≫
@@ -202,8 +201,8 @@ lemma toTotalQuotientSheaf_comp_toStalkSpecPushforwardSheaf (η : genericPoints 
           X.presheaf.totalQuotientPresheaf ≫ (toStalkSpecPushforwardSheaf η).hom) := by
     rw [Scheme.toTotalQuotientSheaf_hom]
     exact Category.assoc _ _ _
-  change X.toTotalQuotientSheaf.hom ≫ (toStalkSpecPushforwardSheaf η).hom =
-    (X.fromSpecStalk η.val).c
+  show X.toTotalQuotientSheaf.hom ≫ (toStalkSpecPushforwardSheaf η).hom =
+    (X.fromSpecStalk η.1).c
   rw [e1, toSheafify_comp_toStalkSpecPushforwardSheaf_hom]
   exact NatTrans.ext <| funext <| toLocalizationPresheaf_app_comp_toStalkSpecPushforwardApp η
 
@@ -266,20 +265,20 @@ abbrev meromorphicFunctions (X : Scheme.{u}) : X.Modules :=
 /-- The structure sheaf of the spectrum of the stalk at a generic point, pushed forward
 along the canonical morphism to `X` as an `𝒪_X`-module. -/
 abbrev genericPointStalkModule (X : Scheme.{u}) (η : genericPoints X) : X.Modules :=
-  (Scheme.Modules.pushforward (X.fromSpecStalk η.val)).obj
-    (SheafOfModules.unit (Spec (X.presheaf.stalk η.val)).ringCatSheaf)
+  (Scheme.Modules.pushforward (X.fromSpecStalk η.1)).obj
+    (SheafOfModules.unit (Spec (X.presheaf.stalk η.1)).ringCatSheaf)
 
 /-- The generic-point contribution at `η` is the `𝒪_X`-module associated with the canonical
 morphism `toStalkSpecPushforwardStructure X η.1`. -/
 lemma genericPointStalkModule_eq (X : Scheme.{u}) (η : genericPoints X) :
     genericPointStalkModule X η =
-      algebraSheafAsModule (toStalkSpecPushforwardStructure X η.val) := rfl
+      algebraSheafAsModule (toStalkSpecPushforwardStructure X η.1) := rfl
 
 /-- The comparison map from the `𝒪_X`-module of meromorphic functions to the generic-point
 contribution at `η`. -/
 def toGenericPointStalkModule (η : genericPoints X) :
     meromorphicFunctions X ⟶ genericPointStalkModule X η :=
-  algebraSheafAsModuleMap X.toTotalQuotientSheaf (toStalkSpecPushforwardStructure X η.val)
+  algebraSheafAsModuleMap X.toTotalQuotientSheaf (toStalkSpecPushforwardStructure X η.1)
     (toStalkSpecPushforwardSheaf η) (toTotalQuotientSheaf_comp_toStalkSpecPushforwardSheaf η)
 
 /-- On sections over an open, `toGenericPointStalkModule η` is the map of sections induced by
@@ -320,7 +319,7 @@ lemma modulesSectionsPiEquiv_apply {ι : Type u} (M : ι → X.Modules) (U : X.O
   have h1 : PreservesLimitsOfShape (Discrete ι) (Scheme.Modules.toPresheaf X) := inferInstance
   have h2 : PreservesLimitsOfShape (Discrete ι)
       ((evaluation ((Opens X)ᵒᵖ) Ab.{u}).obj (Opposite.op U)) := inferInstance
-  change Limits.Concrete.productEquiv _
+  show Limits.Concrete.productEquiv _
     ((PreservesProduct.iso (modulesSectionsFunctor X U) M).hom x) i = _
   rw [Limits.Concrete.productEquiv_apply_apply, ← ConcreteCategory.comp_apply,
     PreservesProduct.iso_hom, piComparison_comp_π]
@@ -346,7 +345,7 @@ lemma ringSheafSectionsPiEquiv_apply {ι : Type u} (L : ι → TopCat.Sheaf Comm
       (TopCat.Sheaf.forget CommRingCat.{u} X) := inferInstance
   have h2 : PreservesLimitsOfShape (Discrete ι)
       ((evaluation ((Opens X)ᵒᵖ) CommRingCat.{u}).obj (Opposite.op U)) := inferInstance
-  change Limits.Concrete.productEquiv _
+  show Limits.Concrete.productEquiv _
     ((PreservesProduct.iso (ringSheafSectionsFunctor X U) L).hom x) i = _
   rw [Limits.Concrete.productEquiv_apply_apply, ← ConcreteCategory.comp_apply,
     PreservesProduct.iso_hom, piComparison_comp_π]

@@ -56,11 +56,11 @@ variable {𝒳 𝒳' : AlgebraicStacks.{u, w} B S hS} (h : 𝒳' ⟶ 𝒳)
   {M M' : AlgebraicSpaces B S hS}
   (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M.obj M.property)
   (f' : 𝒳' ⟶ algebraicSpaceStack.{u, w} B S hS M'.obj M'.property) (g : M' ⟶ M)
-  (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).val = h.hom ≫ f.hom)
+  (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).1 = h.hom ≫ f.hom)
   {𝒳j : AlgebraicStacks.{u, w} B S hS} (gj : 𝒳j ⟶ 𝒳) {Mj : BigFppfOver B S hS}
   (fj : 𝒳j ⟶ algebraicSpaceStack.{u, w} B S hS (yoneda.obj Mj) (isAlgebraicSpace_yoneda B S hS Mj))
   (bj : (⟨yoneda.obj Mj, isAlgebraicSpace_yoneda B S hS Mj⟩ : AlgebraicSpaces B S hS) ⟶ M)
-  (hcommj : fj.hom ≫ (associatedMap B S hS bj.hom).val = gj.hom ≫ f.hom)
+  (hcommj : fj.hom ≫ (associatedMap B S hS bj.hom).1 = gj.hom ≫ f.hom)
 
 include hcomm hcommj in
 /-- **The base change of `f'` along `M' ×_M Mⱼ ⟶ M'` is a uniform categorical moduli space** of
@@ -73,7 +73,7 @@ theorem exists_isUniformCategoricalModuliSpace_pullback_of_wellNighAffinePiece
         algebraicSpaceStack.{u, w} B S hS (pullback g.hom bj.hom)
           (isAlgebraicSpace_pullback B S hS g.hom bj.hom M'.property
             (isAlgebraicSpace_yoneda B S hS Mj) M.property),
-      φ.hom ≫ (associatedMap B S hS (pullback.snd g.hom bj.hom)).val =
+      φ.hom ≫ (associatedMap B S hS (pullback.snd g.hom bj.hom)).1 =
           (twoFibreProductSquareAlgebraicStacks B S hS h gj).snd.hom ≫ fj.hom ∧
         IsUniformCategoricalModuliSpace B S hS
           ⟨pullback g.hom bj.hom, isAlgebraicSpace_pullback B S hS g.hom bj.hom M'.property
@@ -174,8 +174,8 @@ theorem isEtale_and_isSeparated_pullback_snd_of_wellNighAffinePiece
       (isAlgebraicSpace_yoneda B S hS Mj) M.property⟩ : AlgebraicSpaces B S hS) ⟶
       ⟨yoneda.obj Mj, isAlgebraicSpace_yoneda B S hS Mj⟩ :=
     ObjectProperty.homMk (pullback.snd g.hom bj.hom)
-  have h1 : f''.hom ≫ (associatedMap B S hS (e.hom ≫ pr₂).hom).val = P.snd.hom ≫ fj.hom := by
-    change f''.hom ≫ (associatedMap B S hS (e.hom.hom ≫ pullback.snd g.hom bj.hom)).val = _
+  have h1 : f''.hom ≫ (associatedMap B S hS (e.hom ≫ pr₂).hom).1 = P.snd.hom ≫ fj.hom := by
+    show f''.hom ≫ (associatedMap B S hS (e.hom.hom ≫ pullback.snd g.hom bj.hom)).1 = _
     rwa [associatedMap_comp, ← Category.assoc, he]
   have huniq := (hf''c ⟨yoneda.obj Mj, isAlgebraicSpace_yoneda B S hS Mj⟩
     (P.snd.hom ≫ fj.hom)).unique (y₁ := e.hom ≫ pr₂) (y₂ := sM) ⟨eqToIso h1⟩ ⟨eqToIso hcomm''⟩
@@ -197,7 +197,7 @@ theorem isEtale_and_isSeparated_of_wellNighAffinePieces {𝒳 𝒳' : AlgebraicS
     {M M' : AlgebraicSpaces B S hS}
     (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M.obj M.property)
     (f' : 𝒳' ⟶ algebraicSpaceStack.{u, w} B S hS M'.obj M'.property) (g : M' ⟶ M)
-    (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).val = h.hom ≫ f.hom)
+    (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).1 = h.hom ≫ f.hom)
     (he : IsEtale B S hS h) (hsep : AlgebraicStacks.IsSeparated B S hS h)
     (hauto : ∀ q : points B S hS 𝒳'.val.val 𝒳'.val.isFiberedInGroupoids,
       InducesIsomorphismAt B S hS h q)
@@ -213,7 +213,7 @@ theorem isEtale_and_isSeparated_of_wellNighAffinePieces {𝒳 𝒳' : AlgebraicS
     (hbj : ∀ j, Space.IsEtale B S hS (bj j).hom)
     (hcover : (⋃ j, Set.range (Space.pointsMap B S hS (yoneda.obj (Mj j)) (bj j).hom)) =
       Set.univ)
-    (hcommj : ∀ j, (fj j).hom ≫ (associatedMap B S hS (bj j).hom).val = (gj j).hom ≫ f.hom)
+    (hcommj : ∀ j, (fj j).hom ≫ (associatedMap B S hS (bj j).hom).1 = (gj j).hom ≫ f.hom)
     (hcartj : ∀ j, Bicategory.IsTwoFibreProduct
       (spaceModuliSquare B S hS (gj j) f (fj j) (bj j) (hcommj j))) :
     Space.IsEtale B S hS g.hom ∧ Space.IsSeparated B S hS g.hom := by

@@ -128,7 +128,7 @@ theorem isGenericPoint_component_supp_of_isClosed_of_forall_specializes_eq {X : 
     (hxsupp : x ∈ SheafOfModules.supp F) (hxclosed : IsClosed ({x} : Set X))
     (huniq : ∀ η : X, η ⤳ x → η ∈ SheafOfModules.supp F → η = x) :
     ∃ C : irreducibleComponents (SheafOfModules.supp F : Set X),
-      IsGenericPoint x (Subtype.val '' C.val : Set X) := by
+      IsGenericPoint x (Subtype.val '' C.1 : Set X) := by
   classical
   obtain ⟨Z, hZmem, hZsub⟩ :=
     exists_mem_irreducibleComponents_subset_of_isIrreducible
@@ -147,7 +147,7 @@ theorem isGenericPoint_component_supp_of_isClosed_of_forall_specializes_eq {X : 
     rw [← hg.def]; exact subset_closure rfl
   have hgsupp : g ∈ SheafOfModules.supp F := by
     obtain ⟨z, -, rfl⟩ := hgC
-    exact z.property
+    exact z.2
   have hgx : g ⤳ x := by
     rw [specializes_iff_mem_closure, hg.def]; exact hxC
   have hCeq : (Subtype.val '' Z : Set X) = {x} := by

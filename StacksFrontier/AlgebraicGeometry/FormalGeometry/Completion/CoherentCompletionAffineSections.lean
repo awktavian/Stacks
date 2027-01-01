@@ -102,8 +102,6 @@ pseudo-coherence hypotheses are spent.
 * [Stacks Project, Tag 091V](https://stacks.math.columbia.edu/tag/091V)
 -/
 
-attribute [local instance] Stacks.Algebraization.isFiniteType_idealSheafSiteSubmodule
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -123,7 +121,7 @@ theorem globalSectionOfSection_eq_globalSectionOfTerminalSection (X : RingedSite
     globalSectionOfSection X U a =
       globalSectionOfTerminalSection (X := X.over U) Over.mkIdTerminal a := by
   refine (Presheaf.globalSectionsEquivSections _).injective (Subtype.ext (funext fun V => ?_))
-  change globalSectionVal (globalSectionOfSection X U a) V =
+  show globalSectionVal (globalSectionOfSection X U a) V =
     globalSectionVal (globalSectionOfTerminalSection (X := X.over U) Over.mkIdTerminal a) V
   refine (globalSectionVal_globalSectionOfSection X U a V).trans
     (Eq.trans ?_ (globalSectionVal_globalSectionOfTerminalSection (X := X.over U)
@@ -178,7 +176,7 @@ theorem cechCompletionFunctor_iso_compι (A : Type u) [CommRing A] {r : ℕ} (f 
     have hs' : η.app Z ≫ s = 𝟙 Z := hs
     refine ⟨s, hs', ?_⟩
     refine (hbij Z _ (hcomplete Z)).injective ?_
-    change η.app Z ≫ s ≫ η.app Z = η.app Z ≫ 𝟙 _
+    show η.app Z ≫ s ≫ η.app Z = η.app Z ≫ 𝟙 _
     rw [← Category.assoc, hs']
     simp
   have hmap : ∀ Y : DerivedCategory (ModuleCat.{u} A),
@@ -205,7 +203,7 @@ Noetherian scheme**, as an instance. This is [Stacks, Tag 099F],
 `Stacks.Algebraization.isFiniteType_idealSheafSiteSubmodule` supplies; it is recorded as an
 instance at this shape because instance search does not chain through the finite-type step on its
 own, and without it the object `K^∧` cannot be written down in a statement. -/
-theorem isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule (X : Scheme.{u})
+instance isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule (X : Scheme.{u})
     [IsLocallyNoetherian X] (I : X.IdealSheafData) :
     (ObjectProperty.ι (AlgebraicGeometry.RingedSite.IsDerivedComplete.{u, u, u, u}
       (Stacks.SheafOfModules.opensRingedSite X.sheaf)

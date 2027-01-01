@@ -44,11 +44,29 @@ Finite type is expressed by `AlgebraicGeometry.LocallyOfFiniteType` together wit
 the equality `W ×_{Spec A} Spec (A ⧸ I) = Y` is expressed by an isomorphism whose composite with
 the canonical base-change immersion is the given immersion of `Y` into the closed fibre.
 
-The compactification is the argument `hcpt` and the connectedness of the first Stein factor of
-every proper morphism to `Spec A` is the argument `hconn`.  The latter holds unconditionally
-(`Stacks.SteinFactorization.geometricallyConnected_toNormalization_of_isProper`), and is
-discharged by it in
-`StacksFrontier.AlgebraicGeometry.MoreMorphisms.ProperPartOverHenselianPair.Chow`.
+The main theorem carries the tag, with a part string naming the two hypotheses it carries.
+Neither is the tag's own conclusion:  each is the conclusion of a *different* tag that the source
+quotes as an input and that no declaration in either Lean tree supplies.
+
+* `hcpt` is the conclusion of **[Stacks, Tag 0F41]**, Nagata's compactification theorem: a
+  separated morphism of finite type to a quasi-compact quasi-separated scheme factors as a
+  quasi-compact open immersion followed by a proper morphism.  Nothing in the repository proves
+  it; `AlgebraicGeometry.CategoryOfCompactifications` in
+  `StacksFrontier/AlgebraicGeometry/Flatness/Flattening/Compactifications.lean` takes exactly this
+  existence statement as a *field* of its standing data, and the Chow's lemma of
+  `StacksFrontier/AlgebraicGeometry/ChowFiniteType/Basic.lean` — the route the source takes instead
+  of Nagata — is itself conditional on
+  `AlgebraicGeometry.Scheme.FiniteTypeApproximation.IsOneAffineOpenStep`.
+* `hconn` is the connectedness assertion of clause (1) of **[Stacks, Tag 03H2]**, Zariski's
+  connectedness theorem for the Stein factorization.  In this repository it is available only
+  conditionally on [Stacks, Tag 0G7X], as
+  `Stacks.SteinFactorization.geometricallyConnected_toNormalization_of_etaleNeighborhood`, or
+  unconditionally only over the points at which the local ring of `f.normalization` is its own
+  residue field (`Stacks.SteinFactorization`
+  `.geometricallyConnected_fiberToSpecResidueField_toNormalization_of_flat`).
+
+With both inputs the main theorem is the tag with its two hypotheses deleted and nothing else
+changed.
 
 ## References
 
@@ -133,7 +151,7 @@ private theorem exists_isClopen_preimage_eq_of_range_eq {X Y Z : Type*} [Topolog
   ext x
   obtain ⟨y, hy⟩ := hr ▸ Set.mem_range_self x
   have hty : t y = x := hj.injective ((hjt y).trans hy)
-  change j x ∈ V ↔ x ∈ U
+  show j x ∈ V ↔ x ∈ U
   rw [← hy, ← hty]
   exact Set.ext_iff.mp he y
 
@@ -176,7 +194,7 @@ theorem subset_of_isClosed_of_forall_mem_zeroLocus {A : Type u} [CommRing A]
 theorem range_spec_map_quotient_mk {A : Type u} [CommRing A] (I : Ideal A) :
     Set.range (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) =
       PrimeSpectrum.zeroLocus (I : Set A) := by
-  change Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) = _
+  show Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) = _
   rw [range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective, Ideal.mk_ker]
 
 /-- **Lifting an open and closed subset along the quotient of an integral algebra.**  If `(A, I)`
@@ -195,10 +213,10 @@ theorem exists_isClopen_preimage_eq_of_isIntegral_of_henselianPair (A : Type u) 
   refine ⟨PrimeSpectrum.basicOpen b, PrimeSpectrum.isClopen_iff.mpr ⟨b, hb, rfl⟩, ?_⟩
   rw [hEq]
   ext x
-  change b ∉ (PrimeSpectrum.comap
+  show b ∉ (PrimeSpectrum.comap
     (Ideal.Quotient.mk (I.map (algebraMap A B))) x).asIdeal ↔ e ∉ x.asIdeal
   rw [PrimeSpectrum.comap_asIdeal]
-  change Ideal.Quotient.mk (I.map (algebraMap A B)) b ∉ x.asIdeal ↔ e ∉ x.asIdeal
+  show Ideal.Quotient.mk (I.map (algebraMap A B)) b ∉ x.asIdeal ↔ e ∉ x.asIdeal
   rw [show Ideal.Quotient.mk _ b = e from congrArg Subtype.val hmk]
 
 /-! ### Base change of a subscheme -/
@@ -227,7 +245,7 @@ private theorem range_eq_preimage_range_of_isPullback {P X Y S : Scheme.{u}} {a 
     {b : P ⟶ Y} {f : X ⟶ S} {g : Y ⟶ S} (hp : IsPullback a b f g) :
     Set.range a = f ⁻¹' Set.range g := by
   rw [← hp.isoPullback_hom_fst]
-  change Set.range (pullback.fst f g ∘ hp.isoPullback.hom) = _
+  show Set.range (pullback.fst f g ∘ hp.isoPullback.hom) = _
   rw [Set.range_comp, hp.isoPullback.hom.surjective.range_eq, Set.image_univ,
     Scheme.Pullback.range_fst]
 
@@ -263,16 +281,16 @@ theorem exists_isClopen_preimage_eq_of_isIntegralHom_of_henselianPair (A : Type 
   let j := pullback.fst h q ≫ T.isoSpec.hom
   have hr : Set.range j =
       Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (I.map (algebraMap A B)))) := by
-    change Set.range (T.isoSpec.hom ∘ pullback.fst h q) = _
+    show Set.range (T.isoSpec.hom ∘ pullback.fst h q) = _
     rw [Set.range_comp, Scheme.Pullback.range_fst,
       show Set.range q = PrimeSpectrum.zeroLocus (I : Set A) from range_spec_map_quotient_mk I,
       range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective, Ideal.mk_ker]
     ext b
     constructor
     · rintro ⟨t, ht, rfl⟩
-      change I.map φ.hom ≤ (T.isoSpec.hom t).asIdeal
+      show I.map φ.hom ≤ (T.isoSpec.hom t).asIdeal
       rw [Ideal.map_le_iff_le_comap]
-      change I ≤ (PrimeSpectrum.comap φ.hom (T.isoSpec.hom t)).asIdeal
+      show I ≤ (PrimeSpectrum.comap φ.hom (T.isoSpec.hom t)).asIdeal
       have hh : (Spec.map φ) (T.isoSpec.hom t) = h t := by
         rw [hφ]
         simp
@@ -281,9 +299,9 @@ theorem exists_isClopen_preimage_eq_of_isIntegralHom_of_henselianPair (A : Type 
       exact ht
     · intro hb
       refine ⟨T.isoSpec.inv b, ?_, by simp⟩
-      change I ≤ (h (T.isoSpec.inv b)).asIdeal
+      show I ≤ (h (T.isoSpec.inv b)).asIdeal
       have hh : h (T.isoSpec.inv b) = PrimeSpectrum.comap φ.hom b := by
-        change (T.isoSpec.inv ≫ h) b = (Spec.map φ) b
+        show (T.isoSpec.inv ≫ h) b = (Spec.map φ) b
         rw [hφ]
       rw [hh]
       exact Ideal.map_le_iff_le_comap.mp hb
@@ -326,9 +344,9 @@ theorem exists_isClopen_preimage_eq_of_isProper_of_henselianPair (A : Type u) [C
   refine ⟨g ⁻¹' V, hV.preimage g.continuous, ?_⟩
   have hc : g₀ ≫ pullback.fst h q = pullback.fst f q ≫ g := pullback.lift_fst _ _ _
   ext x
-  change g (pullback.fst f q x) ∈ V ↔ x ∈ U
+  show g (pullback.fst f q x) ∈ V ↔ x ∈ U
   rw [← Scheme.Hom.comp_apply, ← hc]
-  change g₀ x ∈ pullback.fst h q ⁻¹' V ↔ x ∈ U
+  show g₀ x ∈ pullback.fst h q ⁻¹' V ↔ x ∈ U
   rw [he]
   exact Set.ext_iff.mp hpre x
 
@@ -404,7 +422,7 @@ theorem exists_isClopen_isProper_of_henselianPair_of_compactification (A : Type 
       rw [Scheme.Pullback.range_fst]
       rwa [range_spec_map_quotient_mk I]
     have hx₀V : x₀ ∈ pullback.fst π q ⁻¹' V := by
-      change pullback.fst π q x₀ ∈ V
+      show pullback.fst π q x₀ ∈ V
       rwa [hx₀]
     rw [hV₀] at hx₀V
     obtain ⟨y, hy⟩ := hx₀V
@@ -413,7 +431,7 @@ theorem exists_isClopen_isProper_of_henselianPair_of_compactification (A : Type 
       j (pullback.fst f q (i y)) = pullback.fst π q (j₀ (i y)) :=
         (congrArg (fun k : pullback f q ⟶ P ↦ k (i y)) hj₀.w).symm
       _ = x := by
-        change pullback.fst π q ((i ≫ j₀) y) = x
+        show pullback.fst π q ((i ≫ j₀) y) = x
         rw [hy, hx₀]
   -- Cut `V` down to an open and closed subscheme of `X`.
   obtain ⟨W, v, hvOpen, hvClosed, hv⟩ := exists_isOpenImmersion_isClosedImmersion_range_eq hV
@@ -429,7 +447,7 @@ theorem exists_isClopen_isProper_of_henselianPair_of_compactification (A : Type 
     rw [← hj, ← Category.assoc, hwj]
     infer_instance
   refine ⟨W, w, inferInstance, inferInstance, inferInstance, ?_⟩
-  change ∃ e : Y ≅ pullback (w ≫ f) q, e.hom ≫ pullbackMapOfFac w f (w ≫ f) rfl q = i
+  show ∃ e : Y ≅ pullback (w ≫ f) q, e.hom ≫ pullbackMapOfFac w f (w ≫ f) rfl q = i
   have : IsOpenImmersion (pullbackMapOfFac w f (w ≫ f) rfl q) :=
     MorphismProperty.of_isPullback (isPullback_pullbackMapOfFac w f (w ≫ f) rfl q).flip
       inferInstance
@@ -438,7 +456,7 @@ theorem exists_isClopen_isProper_of_henselianPair_of_compactification (A : Type 
       hwRange]
     rw [range_eq_preimage_range_comp i j₀ j₀.isOpenEmbedding.injective, ← hV₀]
     ext x₀
-    change j₀ x₀ ∈ pullback.fst π q ⁻¹' V ↔ j (pullback.fst f q x₀) ∈ V
+    show j₀ x₀ ∈ pullback.fst π q ⁻¹' V ↔ j (pullback.fst f q x₀) ∈ V
     rw [← Scheme.Hom.comp_apply, ← hj₀.w]
     rfl
   exact ⟨IsOpenImmersion.isoOfRangeEq i (pullbackMapOfFac w f (w ≫ f) rfl q) hr,

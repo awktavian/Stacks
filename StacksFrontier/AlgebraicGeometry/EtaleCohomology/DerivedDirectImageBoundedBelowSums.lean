@@ -62,10 +62,6 @@ have direct sums.
 * [Stacks Project, Tag 015E](https://stacks.math.columbia.edu/tag/015E)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -145,9 +141,6 @@ theorem preservesColimit_of_isGE_of_isRightDerivedFunctor
     constructor
     intro s hs
     refine ⟨HomologicalComplex.isColimitOfEval _ _ (fun i ↦ ?_)⟩
-    have : HasColimitsOfShape (Discrete I) A := inferInstance
-    have : PreservesColimit E (HomologicalComplex.eval A (ComplexShape.up ℤ) i) :=
-      inferInstance
     have : PreservesColimit E (HomologicalComplex.eval A (ComplexShape.up ℤ) i ⋙ F) :=
       comp_preservesColimit _ _
     exact isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ) i ⋙ F) hs

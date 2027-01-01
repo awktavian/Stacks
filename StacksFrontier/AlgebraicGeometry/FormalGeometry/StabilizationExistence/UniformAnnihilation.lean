@@ -63,7 +63,7 @@ private theorem depth_add_dimension_gt_of_depth_or_dimension_bound
           have hy : 0 < y := by
             change (0 : EInt) < (y : EInt) at hdimension
             exact WithBotTop.coe_lt_coe.mp hdimension
-          change ((x + y : ℤ) : EInt) > (s : EInt)
+          show ((x + y : ℤ) : EInt) > (s : EInt)
           refine WithBotTop.coe_lt_coe.mpr ?_
           rcases h with h | h
           · have hx : (s : ℤ) ≤ x := WithBotTop.coe_le_coe.mp (by
@@ -113,7 +113,7 @@ private theorem depth_add_dimension_gt_of_stabilizationHypotheses
   have hdepth' := lt_of_not_ge hdepth
   obtain ⟨n, hn, -⟩ := (enatToEInt_le_intCast_iff _ s).mp hdepth'.le
   rw [hn]
-  change (s : EInt) < (((n : ℤ) + (δ p - δ q) : ℤ) : EInt)
+  show (s : EInt) < (((n : ℤ) + (δ p - δ q) : ℤ) : EInt)
   refine WithBotTop.coe_lt_coe.mpr ?_
   have hbound := (H.depthOrDimensionBound p hpI hpT).resolve_left hdepth
   by_cases hqI : q ∈ PrimeSpectrum.zeroLocus (I : Set A)
@@ -147,10 +147,11 @@ private theorem closure_diff_zeroLocus_subset
   have hIc := PrimeSpectrum.isClosed_zeroLocus (I : Set A)
   have hQc := PrimeSpectrum.isClosed_zeroLocus (Q : Set A)
   have hclosed : IsClosed[constructibleTopology (PrimeSpectrum A)]
-      (PrimeSpectrum.zeroLocus (Q : Set A) \ PrimeSpectrum.zeroLocus (I : Set A)) :=
-    @IsClosed.sdiff (PrimeSpectrum A) _ _ (constructibleTopology _)
-      hQc.isClosed_constructibleTopology
-      ((NoetherianSpace.isCompact _).isClopen_constructibleTopology_of_isClosed hIc).2
+      (PrimeSpectrum.zeroLocus (Q : Set A) \ PrimeSpectrum.zeroLocus (I : Set A)) := by
+    apply @IsClosed.inter (PrimeSpectrum A) _ _ (constructibleTopology _)
+    · exact hQc.isClosed_constructibleTopology
+    · exact ((NoetherianSpace.isCompact _).isClopen_constructibleTopology
+        hIc.isOpen_compl).1
   intro x hx
   obtain ⟨y, hy, hyx⟩ :=
     mem_closure_iff_exists_specializes_of_isClosed_constructibleTopology hclosed hx

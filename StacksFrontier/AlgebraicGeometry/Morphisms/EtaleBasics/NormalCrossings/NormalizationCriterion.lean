@@ -188,7 +188,7 @@ indices of the preimages of the complement of the range of the diagonal. -/
 public theorem fibrePowerDistinctLocus_eq_iInter (f : Y ⟶ S) (n : ℕ) :
     fibrePowerDistinctLocus f n =
       ⋂ p : {p : Fin n × Fin n // p.1 ≠ p.2},
-        (fibrePowerPair f n p.val.1 p.val.2).base ⁻¹'
+        (fibrePowerPair f n p.1.1 p.1.2).base ⁻¹'
           (Set.range (pullback.diagonal f).base)ᶜ := by
   ext z
   simp only [fibrePowerDistinctLocus, Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_preimage,
@@ -211,14 +211,14 @@ public theorem isOpen_fibrePowerDistinctLocus (f : Y ⟶ S) [IsSeparated f] (n :
     IsOpen (fibrePowerDistinctLocus f n) := by
   rw [fibrePowerDistinctLocus_eq_iInter]
   exact isOpen_iInter_of_finite fun p => IsOpen.preimage
-    (fibrePowerPair f n p.val.1 p.val.2).continuous
+    (fibrePowerPair f n p.1.1 p.1.2).continuous
     (pullback.diagonal f).isClosedEmbedding.isClosed_range.isOpen_compl
 
 /-- For an unramified morphism the fat diagonal is open, so its complement is closed. -/
 public theorem isClosed_fibrePowerDistinctLocus (f : Y ⟶ S) [Unramified f] (n : ℕ) :
     IsClosed (fibrePowerDistinctLocus f n) := by
   rw [fibrePowerDistinctLocus_eq_iInter]
-  exact isClosed_iInter fun p => IsClosed.preimage (fibrePowerPair f n p.val.1 p.val.2).continuous
+  exact isClosed_iInter fun p => IsClosed.preimage (fibrePowerPair f n p.1.1 p.1.2).continuous
     (pullback.diagonal f).isOpenEmbedding.isOpen_range.isClosed_compl
 
 /-- The complement of the fat diagonal in a fibre power of an unramified separated morphism is
@@ -363,7 +363,7 @@ public theorem range_subschemeι_componentIdeal (C : irreducibleComponents D.sub
       ⟨closure (D.subschemeι '' (C : Set D.subscheme)), isClosed_closure⟩ := rfl
   rw [h, Scheme.IdealSheafData.range_subschemeι_vanishingIdeal]
   exact (D.subschemeι.isClosedEmbedding.isClosedMap _
-    (isClosed_of_mem_irreducibleComponents _ C.property)).closure_eq
+    (isClosed_of_mem_irreducibleComponents _ C.2)).closure_eq
 
 /-- The closed subscheme of the ambient scheme cut out by an irreducible component of a divisor
 is isomorphic over the ambient scheme to that component of the subscheme cut out by the divisor,
@@ -455,7 +455,7 @@ public theorem unramified_divisorNormalization_of_isStrictNormalCrossingsDivisor
       ((D.subscheme.reducedComponent C).isIso_normalization_iff_isNormal
         (D.subscheme.finite_irreducibleComponents_reducedComponent C)).2 inferInstance
     exact MorphismProperty.comp_mem (@Unramified.{u}) _ _ inferInstance inferInstance
-  change Unramified (Scheme.normalization D.subscheme
+  show Unramified (Scheme.normalization D.subscheme
     (finite_irreducibleComponents_of_isCompact D.subscheme))
   rw [← Iso.inv_hom_id_assoc e (Scheme.normalization _ _), he]
   exact MorphismProperty.comp_mem (@Unramified.{u}) _ _ inferInstance

@@ -84,7 +84,7 @@ It is ample ([Stacks, Tag 01VT]), the degree on a reduced one-dimensional compon
 intersection number `(ℒ · Z)` ([Stacks, Tag 0BEY]), and that is positive for an ample `ℒ`
 ([Stacks, Tag 0BEV]). -/
 theorem componentDegree_pos_of_isRelativelyVeryAmple (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L) (ξ : genericPointsOne S.X) :
     0 < componentDegree S.k S.f (le_of_eq S.dimension_one) L 1 ξ := by
   have := S.proper
@@ -124,7 +124,7 @@ theorem finiteDimensional_cohomologyOverField_zero_dualizingSheafOverField :
 
 /-- `H⁰(X, 𝒢 ⊗ ℒ) ≃ Hom(ℒ^{⊗ -1}, 𝒢)` as `k`-vector spaces, for an invertible `ℒ`. -/
 private theorem nonempty_linearEquiv_cohomologyOverField_zero_tensorSheaf (G : S.X.Modules)
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
     letI := Scheme.Modules.linearOverBase S.f
     Nonempty (cohomologyOverField S.k S.f
       ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
@@ -150,7 +150,7 @@ private theorem nonempty_linearEquiv_cohomologyOverField_zero_tensorSheaf (G : S
 /-- `Hom(ℒ^{⊗ -1}, ω_X)` is finite-dimensional, of the dimension of `H¹(X, ℒ^{⊗ -1})`: clause (5)
 of [Stacks, Tag 0BS2]. -/
 private theorem finrank_hom_tensorPowerModule_neg_one_dualizingSheafOverField
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
     letI := Scheme.Modules.linearOverBase S.f
     FiniteDimensional S.k (tensorPowerModule L (-1) ⟶ Stacks.Duality.dualizingSheafOverField S.f) ∧
       Module.finrank S.k (tensorPowerModule L (-1) ⟶ Stacks.Duality.dualizingSheafOverField S.f) =
@@ -175,7 +175,7 @@ private theorem finrank_hom_tensorPowerModule_neg_one_dualizingSheafOverField
 `Hom(ℒ^{⊗ -1}, ω_X)`, the dual of the finite-dimensional `H¹(X, ℒ^{⊗ -1})` by clause (5) of
 [Stacks, Tag 0BS2]. -/
 theorem finiteDimensional_cohomologyOverField_zero_tensorSheaf_dualizingSheafOverField
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
     FiniteDimensional S.k (cohomologyOverField S.k S.f
       ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (S.X.presheaf) (forget₂ CommRingCat RingCat)
@@ -192,7 +192,7 @@ is `Hom(ℒ^{⊗ -1}, 𝒢)`, which embeds in `Hom(ℒ^{⊗ -1}, ω_X)`, and tha
 `H¹(X, ℒ^{⊗ -1})` by clause (5) of [Stacks, Tag 0BS2]. No finiteness of `ω_X` is used. -/
 theorem finrank_cohomologyOverField_zero_tensorSheaf_le_of_mono (G : S.X.Modules)
     (ι : G ⟶ Stacks.Duality.dualizingSheafOverField S.f) [Mono ι]
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
     Module.finrank S.k (cohomologyOverField S.k S.f
       ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (S.X.presheaf) (forget₂ CommRingCat RingCat)
@@ -209,7 +209,7 @@ theorem finrank_cohomologyOverField_zero_tensorSheaf_le_of_mono (G : S.X.Modules
 
 section Degree
 
-variable (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
+variable (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
 
 /-- `ℒ` is coherent, being finite locally free of rank one. -/
 theorem isCoherent_of_isInvertible' : L.IsCoherent :=
@@ -225,7 +225,7 @@ open Stacks.AlgebraicGeometry.ComponentDegreeDevissage in
 /-- `χ(ℱ ⊗ ℒ) - χ(ℱ) = Σ_ξ length_ξ(ℱ) · deg(ℒ|_{C_ξ})` over the one-dimensional components. -/
 theorem twistDegree_eq_sum [Fintype (genericPointsOne S.X)] (F : S.X.Modules) (hF : F.IsCoherent) :
     S.twistDegree L F hF = ∑ ξ : genericPointsOne S.X,
-      (stalkLengthNat F ξ.val : ℤ) *
+      (stalkLengthNat F ξ.1 : ℤ) *
         Stacks.AlgebraicGeometry.ComponentDegrees.componentDegree S.k S.f
           (le_of_eq S.dimension_one) L 1 ξ := by
   have := S.proper
@@ -284,17 +284,17 @@ end Degree
 
 section Powers
 
-variable (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
+variable (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
 
 /-- `ℒ^{⊗ (n + 1)}`, the tensor power of [Stacks, Tag 01CK] in degree `n + 1`. -/
 abbrev succPow (n : ℕ) : S.X.Modules :=
   _root_.SheafOfModules.tensorPower (Opens.grothendieckTopology S.X) L (n + 1)
 
-omit [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] in
+omit [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] in
 /-- `ℒ^{⊗ 1} = ℒ`. -/
 theorem succPow_zero : S.succPow L 0 = L := rfl
 
-omit [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] in
+omit [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] in
 /-- `ℒ^{⊗ (n + 2)} = ℒ ⊗ ℒ^{⊗ (n + 1)}`. -/
 theorem succPow_succ (n : ℕ) : S.succPow L (n + 1) =
     (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
@@ -303,8 +303,8 @@ theorem succPow_succ (n : ℕ) : S.succPow L (n + 1) =
 
 /-- The positive tensor powers of an invertible module are invertible ([Stacks, Tag 01CT]). -/
 theorem isInvertible_succPow : ∀ n : ℕ,
-    SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property (S.succPow L n)
-  | 0 => inferInstanceAs (SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L)
+    SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 (S.succPow L n)
+  | 0 => inferInstanceAs (SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L)
   | n + 1 =>
     have := isInvertible_succPow n
     Stacks.SheafOfModules.Invertible.tensorProduct_isInvertible S.X.presheaf
@@ -330,7 +330,7 @@ theorem invertibleCurveDegree_succPow : ∀ n : ℕ,
     push_cast
     ring
 
-omit [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] in
+omit [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] in
 /-- Generating sections of `ℒ` give generating sections of `ℒ^{⊗ (n + 1)}` ([Stacks, Tag 01CK]). -/
 theorem nonempty_generatingSections_succPow (σ : L.GeneratingSections) (n : ℕ) :
     Nonempty (S.succPow L n).GeneratingSections :=
@@ -537,7 +537,7 @@ theorem exists_forall_le_of_bddAbove_of_monotone {Q : Type*} [Preorder Q] [Nonem
 
 section Coherence
 
-variable (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
+variable (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
 
 /-- **The degree along `ℒ` of a coherent submodule of `ω_X` is at most `deg(ℒ)`**, for a globally
 generated `ℒ` of degree at least two: let `n → ∞` in
@@ -652,9 +652,9 @@ theorem isCoherent_dualizingSheafOverField_of_generatingSections
   have : IsLocallyNoetherian S.X := LocallyOfFiniteType.isLocallyNoetherian S.f
   have : IsNoetherian S.X := S.isNoetherian
   let Q := {A : Subobject ω // (A : S.X.Modules).IsQuasicoherent ∧ (A : S.X.Modules).IsFiniteType}
-  have coh : ∀ A : Q, (A.val : S.X.Modules).IsCoherent := fun A =>
-    have := A.property.1
-    have := A.property.2
+  have coh : ∀ A : Q, (A.1 : S.X.Modules).IsCoherent := fun A =>
+    have := A.2.1
+    have := A.2.2
     Stacks.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_of_isQuasicoherent_of_isFiniteType _
   have : Nonempty Q := by
     obtain ⟨G, hG1, hG2, -⟩ := exists_finiteTypeQuasicoherentSubobject_section ω ⊤
@@ -663,18 +663,17 @@ theorem isCoherent_dualizingSheafOverField_of_generatingSections
   obtain ⟨A, hA⟩ := exists_forall_le_of_bddAbove_of_monotone (Q := Q)
     (fun A B => by
       obtain ⟨C, hC1, hC2, hAC, hBC⟩ :=
-        exists_finiteTypeQuasicoherentSubobject_sup A.property.1 A.property.2 B.property.1
-          B.property.2
+        exists_finiteTypeQuasicoherentSubobject_sup A.2.1 A.2.2 B.2.1 B.2.2
       exact ⟨⟨C, hC1, hC2⟩, hAC, hBC⟩)
     (fun A => S.twistDegree L _ (coh A)) (fun A => @eulerCharacteristic S.k _ S.X S.f _ _ (coh A))
     (invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L)
     (Module.finrank S.k (cohomologyOverField S.k S.f ω 0))
-    (fun A => S.twistDegree_le_of_mono L σ hd _ (coh A) A.val.arrow)
-    (fun A => S.eulerCharacteristic_le_of_mono _ (coh A) A.val.arrow)
+    (fun A => S.twistDegree_le_of_mono L σ hd _ (coh A) A.1.arrow)
+    (fun A => S.eulerCharacteristic_le_of_mono _ (coh A) A.1.arrow)
     (fun A B hAB => by
       obtain ⟨C, hC, -, -, hτ⟩ := S.exists_quotient_of_le (L := L) hAB (coh A) (coh B)
       have := S.twistDegree_nonneg hL C hC
-      change S.twistDegree L _ (coh A) ≤ S.twistDegree L _ (coh B)
+      show S.twistDegree L _ (coh A) ≤ S.twistDegree L _ (coh B)
       omega)
     (fun A B hAB hτAB => by
       obtain ⟨C, hC, -, hχ, hτ⟩ := S.exists_quotient_of_le (L := L) hAB (coh A) (coh B)
@@ -683,7 +682,7 @@ theorem isCoherent_dualizingSheafOverField_of_generatingSections
         omega
       have hsupp := S.supp_dim_le_zero_of_twistDegree_eq_zero hL C hC h0
       have hχC := S.eulerCharacteristic_eq_finrank_zero_of_supp_dim_le_zero C hC hsupp
-      change @eulerCharacteristic S.k _ S.X S.f _ _ (coh A) ≤
+      show @eulerCharacteristic S.k _ S.X S.f _ _ (coh A) ≤
         @eulerCharacteristic S.k _ S.X S.f _ _ (coh B)
       have := Nat.cast_nonneg (α := ℤ) (Module.finrank S.k (cohomologyOverField S.k S.f C 0))
       omega)
@@ -705,15 +704,14 @@ theorem isCoherent_dualizingSheafOverField_of_generatingSections
         have := Module.finrank_zero_iff.mp hfin0
         ModuleCat.isZero_of_subsingleton _
       exact hz (isZero_of_isZero_cohomologyOverField_zero_of_supp_dim_le_zero S.f hC hsupp h00))
-  have htop : A.val = ⊤ := by
+  have htop : A.1 = ⊤ := by
     refine top_le_iff.mp ?_
     rw [← iSup_finiteTypeQuasicoherentSubobject_eq_top ω]
     exact iSup_le fun G => hA ⟨G.obj, G.property⟩
-  have hiso : IsIso A.val.arrow := (Subobject.isIso_arrow_iff_eq_top _).mpr htop
-  have := A.property.1
-  have := A.property.2
-  have hft : ω.IsFiniteType := Stacks.Coherent.isFiniteType_of_iso_local (asIso
-      A.val.arrow) A.property.2
+  have hiso : IsIso A.1.arrow := (Subobject.isIso_arrow_iff_eq_top _).mpr htop
+  have := A.2.1
+  have := A.2.2
+  have hft : ω.IsFiniteType := Stacks.Coherent.isFiniteType_of_iso_local (asIso A.1.arrow) A.2.2
   exact
     Stacks.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_of_isQuasicoherent_of_isFiniteType _
 
@@ -732,14 +730,14 @@ image of `ℒ`. The inverse image of `ω_X` along `g : X_{k̄} ⟶ X` is `ω_{X_
 finite type descends along the flat, surjective, quasi-compact `g`
 (`isFiniteType_of_pullback_of_flat_surjective`). -/
 theorem isCoherent_dualizingSheafOverField (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hd : 2 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L) :
     (Stacks.Duality.dualizingSheafOverField S.f).IsCoherent := by
   let K := AlgebraicClosure S.k
   let L' := (Scheme.Modules.pullback (S.baseChangeProj K)).obj L
   let : SheafOfModules.IsInvertible (S.baseChange K).X.presheaf
-      (S.baseChange K).X.ringCatSheaf.property L' :=
+      (S.baseChange K).X.ringCatSheaf.2 L' :=
     S.isInvertible_pullback_baseChangeProj K L
   have : IsAlgClosed (S.baseChange K).k := inferInstanceAs (IsAlgClosed (AlgebraicClosure S.k))
   have hL' := S.isRelativelyVeryAmple_baseChange K L hL
@@ -790,7 +788,7 @@ whose two inputs are supplied here — the coherence of `ω_X` by
 `pullbackDualizingSheafOverFieldIso`. Nothing is assumed beyond the source's hypotheses. -/
 @[stacks 0B5H]
 theorem nonempty_generatingSections_dualizingSheafOverField_tensorSheaf (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hd : 2 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L) :
     Nonempty ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,

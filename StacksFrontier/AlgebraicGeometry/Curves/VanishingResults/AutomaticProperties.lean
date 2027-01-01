@@ -84,7 +84,7 @@ private theorem connectedSpace_of_globalSections_no_idempotents
   let V : X.Opens := ⟨Uᶜ, hU.isClosed.isOpen_compl⟩
   let W : Bool → X.Opens := fun b => if b then V else Uo
   have hcover : (⊤ : X.Opens) ≤ iSup W := by
-    rw [IsConcreteLE.le_iff]
+    rw [SetLike.le_def]
     intro x hx
     by_cases hxU : x ∈ U
     · exact TopologicalSpace.Opens.mem_iSup.mpr ⟨false, by simpa [W, Uo] using hxU⟩
@@ -166,7 +166,7 @@ private theorem topologicalKrullDim_le_zero_of_nowhereDense_closed
     change closure (incl '' (B : Set S)) ⊆ S
     apply closure_minimal _ hSclosed
     rintro x ⟨y, hy, rfl⟩
-    exact y.property
+    exact y.2
   have hmBcomp : (mB : Set X) ∈ irreducibleComponents X := by
     rw [irreducibleComponents]
     refine ⟨mB.isIrreducible, ?_⟩
@@ -278,9 +278,9 @@ private theorem subobject_support_dim_le_zero_of_nowhereDense
     exact hSnd
   have hCdim : topologicalKrullDim (closure S) ≤ 0 :=
     topologicalKrullDim_le_zero_of_nowhereDense_closed X hX isClosed_closure hCnd
-  let inc : ↥S → ↥(closure S) := fun x => ⟨x.val, subset_closure x.property⟩
+  let inc : ↥S → ↥(closure S) := fun x => ⟨x.1, subset_closure x.2⟩
   have hcomp : Topology.IsInducing (Subtype.val ∘ inc) := by
-    change Topology.IsInducing (fun x : ↥S => x.val)
+    change Topology.IsInducing (fun x : ↥S => x.1)
     exact Topology.IsInducing.subtypeVal
   have hinc : Topology.IsInducing inc :=
     (Topology.IsInducing.of_comp_iff

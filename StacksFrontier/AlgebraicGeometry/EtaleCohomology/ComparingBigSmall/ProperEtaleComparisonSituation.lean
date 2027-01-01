@@ -58,8 +58,6 @@ substitution they are literally the functors of the étale API.
 * [Stacks Project, Tag 0DDI](https://stacks.math.columbia.edu/tag/0DDI)
 -/
 
-attribute [local instance] CategoryTheory.sheafPullback_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -100,9 +98,7 @@ variable {J : GrothendieckTopology (BigEtaleOver B X.obj X.property)}
 
 include hJ
 
-/-- **Exactness of `π_X⁻¹`**, an ingredient of Stacks 0DDI (stated in full as
-`AlgebraicGeometry.projectionDerivedAdjunctionUnit_app_isIso`), for a topology on the slice equal to
-the slice
+/-- **Stacks 0DDI, exactness of `π_X⁻¹`**, for a topology on the slice equal to the slice
 topology. -/
 public theorem smallEtaleInclusion_sheafPullback_exact :
     PreservesFiniteLimits ((SmallEtale.inclusion B X.obj X.property).sheafPullback
@@ -115,9 +111,7 @@ public theorem smallEtaleInclusion_sheafPullback_exact :
       AddCommGrpCat.{u + 1} _ _).isRightAdjoint
   exact (exactFunctor_iff _).1 (projectionPullback_exact.{u, 0} B X.obj X.property)
 
-/-- **Exactness of `π_{X,*}`**, an ingredient of Stacks 0DDI (stated in full as
-`AlgebraicGeometry.projectionDerivedAdjunctionUnit_app_isIso`), for a topology on the slice equal to
-the slice
+/-- **Stacks 0DDI, exactness of `π_{X,*}`**, for a topology on the slice equal to the slice
 topology. -/
 public theorem smallEtaleInclusion_sheafPushforward_exact :
     PreservesFiniteLimits ((SmallEtale.inclusion B X.obj X.property).sheafPushforwardContinuous
@@ -128,10 +122,8 @@ public theorem smallEtaleInclusion_sheafPushforward_exact :
   subst hJ
   exact (exactFunctor_iff _).1 (projectionRestriction_exact.{u, 0} B X.obj X.property)
 
-/-- **Full faithfulness of `π_X⁻¹`**, the underived ingredient of Stacks 0DDI (stated in full on
-the unbounded derived category as `AlgebraicGeometry.projectionDerivedAdjunctionUnit_app_isIso`):
-the unit of `π_X⁻¹ ⊣ π_{X,*}` on abelian sheaves is an isomorphism, the inclusion of the small étale
-site being fully faithful and
+/-- **Stacks 0DDI, full faithfulness of `π_X⁻¹`**: the unit of `π_X⁻¹ ⊣ π_{X,*}` on abelian
+sheaves is an isomorphism, the inclusion of the small étale site being fully faithful and
 cocontinuous. -/
 public theorem isIso_smallEtaleInclusion_sheafAdjunction_unit :
     IsIso ((SmallEtale.inclusion B X.obj X.property).sheafAdjunctionContinuous

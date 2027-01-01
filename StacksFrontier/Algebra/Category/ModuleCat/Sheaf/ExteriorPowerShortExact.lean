@@ -195,10 +195,10 @@ theorem unitalHom_homogeneousProd (φ : _root_.SheafOfModules.GradedAlgebra.Unit
       wedgeProd D U n fun i => (φ.app 1).val.app U (z i) := by
   induction n with
   | zero =>
-      change (φ.app 0).val.app U (B.one.eval U) = D.one.eval U
+      show (φ.app 0).val.app U (B.one.eval U) = D.one.eval U
       exact φ.map_one U
   | succ n ih =>
-      change (φ.app ((n : ℤ) + 1)).val.app U
+      show (φ.app ((n : ℤ) + 1)).val.app U
             ((B.mul (n : ℤ) 1).app U
               (wedgeProd B U n fun i => z i.castSucc)
               (z (Fin.last n))) =
@@ -432,8 +432,8 @@ theorem tensorSheaf_hom_ext_right
     φ = ψ := by
   have hls : PresheafOfModules.IsLocallySurjective J
       (PresheafOfModules.tensorSheafUnit G H) :=
-    Stacks.SheafOfModules.Tensor.isLocallySurjective_sheafificationAdjunction_unit_app Osharp
-      (PresheafOfModules.tensorObj G.val H.val)
+    PresheafOfModules.isLocallySurjective_sheafificationAdjunction_unit_app
+      (𝟙 (toRingCat J Osharp).obj) (PresheafOfModules.tensorObj G.val H.val)
   refine PresheafOfModules.tensorSheaf_hom_ext fun U x t => ?_
   exact PresheafOfModules.hom_congr_apply'
     (tensorObj_hom_ext_of_isLocallySurjective_right Q.isSheaf.isSeparated

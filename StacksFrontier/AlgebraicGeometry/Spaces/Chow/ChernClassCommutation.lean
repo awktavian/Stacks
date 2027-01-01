@@ -31,8 +31,8 @@ An identity in `A^*(X)` is an identity of the cap operations on `CH_*(X')` for e
 `X' ⟶ X`, and the cap operation of `c_j(ℰ)` on `X'` is `c_j(ℰ|_{X'}) ∩ -`. Here this is proved
 for every finite locally free module on `X'`, not only for those pulled back from `X`.
 
-The operations `AlgebraicGeometry.Space.PrivateChern.chernCap` are polynomials in the Segre
-operations (Stacks 0ERY, 0ERV), so it suffices that `c` commutes with
+The Chern classes of Stacks 0ERZ (`AlgebraicGeometry.Space.PrivateChern.chernCap`) are
+polynomials in the Segre operations (Stacks 0ERY, 0ERV), so it suffices that `c` commutes with
 proper pushforward and flat pullback, axioms (1) and (2) of a bivariant class (Stacks 0ERJ), and
 with the first Chern class of every invertible module on a test space, which is Stacks 0ERR and
 follows from axiom (3) at the zero section, where the Gysin map of Stacks 0ER1 is the cap product
@@ -284,11 +284,11 @@ private theorem cap_canonicalFirstChernCapCanonicalChowMap {Y : D.Ambient} (g : 
   have hNs : IsInvertibleSheaf D (g ≫ sX) hY N :=
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hN
   have hE := vanishingLocus_zero D (g ≫ sX) hY N
-  have : IsIso (vanishingLocus D (g ≫ sX) hY N 0).val.ι := (Subfunctor.eq_top_iff_isIso _).mp hE
-  have hι : IsProper D.site D.base D.base_mem (vanishingLocus D (g ≫ sX) hY N 0).val.ι :=
+  have : IsIso (vanishingLocus D (g ≫ sX) hY N 0).1.ι := (Subfunctor.eq_top_iff_isIso _).mp hE
+  have hι : IsProper D.site D.base D.base_mem (vanishingLocus D (g ≫ sX) hY N 0).1.ι :=
     isProper_of_isIso D.site D.base D.base_mem _
   have hEg := isGood_vanishingLocus_comp D sX g hY N 0
-  obtain ⟨β, h₁, h₂⟩ := c.proper_naturality g hY (vanishingLocus D (g ≫ sX) hY N 0).val.ι hEg hι
+  obtain ⟨β, h₁, h₂⟩ := c.proper_naturality g hY (vanishingLocus D (g ≫ sX) hY N 0).1.ι hEg hι
     k l hkl (gysinCycleMap D (g ≫ sX) (vanishingLocus D (g ≫ sX) hY N 0)
       (isGood_vanishingLocus D (g ≫ sX) hY N 0) k (sectionGysinRule D (g ≫ sX) hY N 0 k hNs) α)
   have h₃ := c.gysin_naturality g hY N 0 hNs k l hkl
@@ -296,16 +296,16 @@ private theorem cap_canonicalFirstChernCapCanonicalChowMap {Y : D.Ambient} (g : 
   rw [← hγ, sectionGysinChowGroupMap_chowClassCanonical,
     sectionGysinChowGroupMap_chowClassCanonical] at h₃
   have h₄ := congrArg (chowGroupCanonicalProperPushforward.{u + 1} D
-    (((vanishingLocus D (g ≫ sX) hY N 0).val.ι ≫ g) ≫ sX) hEg (g ≫ sX) hY
+    (((vanishingLocus D (g ≫ sX) hY N 0).1.ι ≫ g) ≫ sX) hEg (g ≫ sX) hY
     (Category.assoc _ g sX).symm hι l) (h₁.symm.trans h₃)
   have h₅ : chowClassCanonical.{u + 1} D (g ≫ sX) hY l
-        (properCyclePushforward D (((vanishingLocus D (g ≫ sX) hY N 0).val.ι ≫ g) ≫ sX) hEg
+        (properCyclePushforward D (((vanishingLocus D (g ≫ sX) hY N 0).1.ι ≫ g) ≫ sX) hEg
           (g ≫ sX) hY (Category.assoc _ g sX).symm hι.2.1.2 l β) =
       chowClassCanonical.{u + 1} D (g ≫ sX) hY l
-        (properCyclePushforward D ((vanishingLocus D (g ≫ sX) hY N 0).val.ι ≫ g ≫ sX)
+        (properCyclePushforward D ((vanishingLocus D (g ≫ sX) hY N 0).1.ι ≫ g ≫ sX)
           (isGood_vanishingLocus D (g ≫ sX) hY N 0) (g ≫ sX) hY rfl
           (isQuasiCompact_of_isClosedImmersion' D.site D.base D.base_mem
-            (vanishingLocus D (g ≫ sX) hY N 0).property.2) l
+            (vanishingLocus D (g ≫ sX) hY N 0).2.2) l
           (gysinCycleMap D (g ≫ sX) (vanishingLocus D (g ≫ sX) hY N 0)
             (isGood_vanishingLocus D (g ≫ sX) hY N 0) l (sectionGysinRule D (g ≫ sX) hY N 0 l hNs)
             γ)) := h₄

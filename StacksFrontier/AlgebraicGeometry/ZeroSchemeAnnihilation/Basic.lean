@@ -89,9 +89,9 @@ private lemma map_app_eq_zero {X : Scheme.{u}} (I : X.IdealSheafData) {U V : X.O
   rw [← CommRingCat.comp_apply, hnat, CommRingCat.comp_apply, ha, map_zero]
 
 private lemma zeroScheme_ideal_le_span_restrict (X : Scheme.{u}) (L : X.Modules) (t : Γ(L, ⊤))
-    (V : X.affineOpens) (e : Γ(L, V.val) ≃ₗ[Γ(X, V.val)] Γ(X, V.val)) :
+    (V : X.affineOpens) (e : Γ(L, V.1) ≃ₗ[Γ(X, V.1)] Γ(X, V.1)) :
     (Stacks.RegularSectionSequence.zeroScheme X L t).ideal V ≤
-      Ideal.span ({e (L.presheaf.map (homOfLE le_top).op t)} : Set Γ(X, V.val)) := by
+      Ideal.span ({e (L.presheaf.map (homOfLE le_top).op t)} : Set Γ(X, V.1)) := by
   refine (Scheme.IdealSheafData.ideal_ofIdeals_le _ V).trans ?_
   refine Ideal.span_le.mpr ?_
   rintro x ⟨φ, rfl⟩
@@ -102,7 +102,7 @@ private lemma zeroScheme_ideal_le_span_restrict (X : Scheme.{u}) (L : X.Modules)
           = φ (e.symm (e (L.presheaf.map (homOfLE le_top).op t))) := by
             congr 1
             exact (e.symm_apply_apply _).symm
-      _ = φ (e.symm (e (L.presheaf.map (homOfLE le_top).op t) • (1 : Γ(X, V.val)))) := by
+      _ = φ (e.symm (e (L.presheaf.map (homOfLE le_top).op t) • (1 : Γ(X, V.1)))) := by
             congr 2
             simp
       _ = φ (e (L.presheaf.map (homOfLE le_top).op t) • e.symm 1) := by rw [map_smul]
@@ -112,10 +112,10 @@ private lemma zeroScheme_ideal_le_span_restrict (X : Scheme.{u}) (L : X.Modules)
   exact Ideal.mul_mem_right _ _ (Ideal.subset_span (by simp))
 
 private lemma zeroScheme_ideal_le_span (X : Scheme.{u}) (L : X.Modules) (s : L.sections)
-    (V : X.affineOpens) (e : Γ(L, V.val) ≃ₗ[Γ(X, V.val)] Γ(X, V.val)) :
+    (V : X.affineOpens) (e : Γ(L, V.1) ≃ₗ[Γ(X, V.1)] Γ(X, V.1)) :
     (Stacks.RegularSectionSequence.zeroScheme X L (s.eval (op ⊤))).ideal V ≤
-      Ideal.span ({e (s.eval (op V.val))} : Set Γ(X, V.val)) := by
-  have hres : s.eval (op V.val) = L.presheaf.map (homOfLE le_top).op (s.eval (op ⊤)) :=
+      Ideal.span ({e (s.eval (op V.1))} : Set Γ(X, V.1)) := by
+  have hres : s.eval (op V.1) = L.presheaf.map (homOfLE le_top).op (s.eval (op ⊤)) :=
     (PresheafOfModules.sections_property s (homOfLE le_top).op).symm
   rw [hres]
   exact zeroScheme_ideal_le_span_restrict X L (s.eval (op ⊤)) V e
@@ -232,7 +232,7 @@ theorem app_eval_eq_zero_of_comp_eq_zero {X : Scheme.{u}}
     congrArg M.unitHomEquiv hp
   rw [L.unitHomEquiv.apply_symm_apply] at h
   have hzero : (M.unitHomEquiv (0 : SheafOfModules.unit X.ringCatSheaf ⟶ M)).val (op V) = 0 := by
-    change ((0 : SheafOfModules.unit X.ringCatSheaf ⟶ M).val.app (op V))
+    show ((0 : SheafOfModules.unit X.ringCatSheaf ⟶ M).val.app (op V))
       (1 : X.ringCatSheaf.obj.obj (op V)) = 0
     rw [show (0 : SheafOfModules.unit X.ringCatSheaf ⟶ M).val = 0 from rfl,
       PresheafOfModules.zero_app]

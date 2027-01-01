@@ -97,6 +97,9 @@ namespace AlgebraicGeometry.SmallEtale
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **A quasi-coherent `𝒪`-module on the small étale site has no higher cohomology over an

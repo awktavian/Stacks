@@ -57,9 +57,9 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (Λ : Type r) [CommRing Λ]
 endomorphism of the stalk there. -/
 @[sga "4½ Rapport 1.5"]
 public abbrev closedPointFrobenius (x : closedPoints X.obj) :
-    ↥(frobeniusStalkModule B X Λ F x.val) →ₗ[Λ] ↥(frobeniusStalkModule B X Λ F x.val) :=
-  haveI := finite_residueField f x.val x.property
-  (frobeniusStalk (ModuleCat.{w} Λ) X.obj x.val
+    ↥(frobeniusStalkModule B X Λ F x.1) →ₗ[Λ] ↥(frobeniusStalkModule B X Λ F x.1) :=
+  haveI := finite_residueField f x.1 x.2
+  (frobeniusStalk (ModuleCat.{w} Λ) X.obj x.1
     ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{w} Λ)).functor.obj F)).hom
 
 variable
@@ -79,9 +79,9 @@ private theorem finite_projective_frobeniusStalkModule (x : X.obj)
 /-- The local factor `det(1 - π_x^* T ^ (deg x) |_{ℱ_x̄})` at a closed point, for a sheaf with
 finite projective stalks. -/
 public def finiteProjectiveLocalCharSeries (x : closedPoints X.obj) : PowerSeries Λ :=
-  haveI := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.val) F (hfin _)
-  haveI := projective_sheafFiber_sheafEquiv B X Λ F (geometricPointAt X.obj x.val) (hproj _)
-  ProjectiveDeterminant.charSeries (closedPointFrobenius B X Λ F f x) (residueDegree f x.val)
+  haveI := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.1) F (hfin _)
+  haveI := projective_sheafFiber_sheafEquiv B X Λ F (geometricPointAt X.obj x.1) (hproj _)
+  ProjectiveDeterminant.charSeries (closedPointFrobenius B X Λ F f x) (residueDegree f x.1)
 
 /-- The local Euler factor `det(1 - π_x^* T ^ (deg x) |_{ℱ_x̄}) ⁻¹` at a closed point. -/
 public def finiteProjectiveLocalFactor (x : closedPoints X.obj) : PowerSeries Λ :=
@@ -92,19 +92,19 @@ public def finiteProjectiveLocalFactor (x : closedPoints X.obj) : PowerSeries Λ
 public theorem finiteProjectiveLocalCharSeries_mul_localFactor (x : closedPoints X.obj) :
     finiteProjectiveLocalCharSeries B X Λ F f hfin hproj x *
       finiteProjectiveLocalFactor B X Λ F f hfin hproj x = 1 := by
-  obtain ⟨_, _⟩ := finite_projective_frobeniusStalkModule B X Λ F x.val (hfin _) (hproj _)
+  obtain ⟨_, _⟩ := finite_projective_frobeniusStalkModule B X Λ F x.1 (hfin _) (hproj _)
   refine PowerSeries.mul_invOfUnit _ _ ?_
   rw [finiteProjectiveLocalCharSeries, ProjectiveDeterminant.constantCoeff_charSeries _
-    (residueDegree_pos f x.val x.property).ne']
+    (residueDegree_pos f x.1 x.2).ne']
   simp
 
 /-- The local Euler factor is congruent to `1` modulo `T ^ (deg x)`. -/
 public theorem X_pow_dvd_finiteProjectiveLocalFactor_sub_one (x : closedPoints X.obj) :
-    (PowerSeries.X : PowerSeries Λ) ^ residueDegree f x.val ∣
+    (PowerSeries.X : PowerSeries Λ) ^ residueDegree f x.1 ∣
       finiteProjectiveLocalFactor B X Λ F f hfin hproj x - 1 := by
-  obtain ⟨_, _⟩ := finite_projective_frobeniusStalkModule B X Λ F x.val (hfin _) (hproj _)
+  obtain ⟨_, _⟩ := finite_projective_frobeniusStalkModule B X Λ F x.1 (hfin _) (hproj _)
   have hdvd := ProjectiveDeterminant.X_pow_dvd_charSeries_sub_one
-    (closedPointFrobenius B X Λ F f x) (residueDegree f x.val)
+    (closedPointFrobenius B X Λ F f x) (residueDegree f x.1)
   have : finiteProjectiveLocalFactor B X Λ F f hfin hproj x - 1 =
       -((finiteProjectiveLocalCharSeries B X Λ F f hfin hproj x - 1) *
         finiteProjectiveLocalFactor B X Λ F f hfin hproj x) := by
@@ -118,7 +118,7 @@ scheme of finite type over a finite field, as an Euler system graded by the resi
 public def finiteProjectiveStalksEulerSystem [QuasiCompact f] :
     EulerSystem Λ (closedPoints X.obj) where
   factor := finiteProjectiveLocalFactor B X Λ F f hfin hproj
-  deg := fun x => residueDegree f x.val
+  deg := fun x => residueDegree f x.1
   dvd_factor_sub_one := X_pow_dvd_finiteProjectiveLocalFactor_sub_one B X Λ F f hfin hproj
   finite_degLE := finite_setOf_closedPoints_residueDegree_le f
 
@@ -130,7 +130,7 @@ public def lFunctionOfFiniteProjectiveStalks [QuasiCompact f] : PowerSeries Λ :
 /-- The Euler product of a sheaf with finite projective stalks is a unit of `Λ⟦T⟧`. -/
 public theorem isUnit_lFunctionOfFiniteProjectiveStalks [QuasiCompact f] :
     IsUnit (lFunctionOfFiniteProjectiveStalks B X Λ F f hfin hproj) :=
-  EulerSystem.isUnit_eulerProduct _ fun x => residueDegree_pos f x.val x.property
+  EulerSystem.isUnit_eulerProduct _ fun x => residueDegree_pos f x.1 x.2
 
 /-! ### Constructible flat sheaves -/
 
@@ -160,7 +160,7 @@ product of the local factors over any finite set of closed points containing tho
 most `j`. -/
 public theorem coeff_constructibleFlatLFunction_eq [QuasiCompact f]
     (hF : IsConstructibleFlatModuleSheaf B X Λ F) {j : ℕ} {t : Finset (closedPoints X.obj)}
-    (ht : ∀ x : closedPoints X.obj, residueDegree f x.val ≤ j → x ∈ t) :
+    (ht : ∀ x : closedPoints X.obj, residueDegree f x.1 ≤ j → x ∈ t) :
     PowerSeries.coeff j (constructibleFlatLFunction B X Λ F f hF) =
       PowerSeries.coeff j (∏ x ∈ t, finiteProjectiveLocalFactor B X Λ F f
         (finite_etaleModuleStalk_of_isConstructibleFlatModuleSheaf B X Λ F hF)
@@ -185,16 +185,16 @@ public theorem constructibleFlatLFunction_eq_lFunctionOfConstructibleFlat [IsLoc
     constructibleFlatLFunction, lFunctionOfFiniteProjectiveStalks,
     EulerSystem.coeff_eulerProduct_eq _ (t := (frobeniusMatricesOfConstructibleFlat B X Λ F f
       hF).eulerSystem.support j) (fun x hx => by
-        rw [EulerSystem.mem_support] at hx ⊢; exact hx)]
+        rwa [EulerSystem.mem_support] at hx ⊢)]
   congr 1
   refine Finset.prod_congr rfl fun x _ => ?_
   rw [charPowerSeries_frobeniusStalkEnd_eq_localFactor]
-  change PowerSeries.invOfUnit _ 1 = PowerSeries.invOfUnit _ 1
+  show PowerSeries.invOfUnit _ 1 = PowerSeries.invOfUnit _ 1
   congr 1
-  obtain ⟨_, _⟩ := finite_projective_frobeniusStalkModule B X Λ F x.val
+  obtain ⟨_, _⟩ := finite_projective_frobeniusStalkModule B X Λ F x.1
     (finite_etaleModuleStalk_of_isConstructibleFlatModuleSheaf B X Λ F hF _)
     (projective_etaleModuleStalk_of_isConstructibleFlatModuleSheaf B X Λ F hF _)
-  have : Module.Free Λ ↥(frobeniusStalkModule B X Λ F x.val) := Module.free_of_flat_of_isLocalRing
+  have : Module.Free Λ ↥(frobeniusStalkModule B X Λ F x.1) := Module.free_of_flat_of_isLocalRing
   rw [finiteProjectiveLocalCharSeries, ProjectiveDeterminant.charSeries_eq_linearMap_det]
   rfl
 

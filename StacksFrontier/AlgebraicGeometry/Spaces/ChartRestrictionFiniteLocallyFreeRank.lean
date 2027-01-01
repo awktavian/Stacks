@@ -35,8 +35,6 @@ pullback of `ℰ|_V` along `T ⟶ V`; a pullback of rank `r` forces the rank `r`
   restriction of a module of rank `r` has rank `r`.**
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
-
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -58,44 +56,43 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The restriction of a quasi-coherent module of rank `r` to the scheme of an étale chart is
 finite locally free of rank `r`.** -/
 theorem isFiniteLocallyFreeOfRank_restrictToChartScheme (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) (r : ℕ)
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) M r)
-    (V : SmallEtale B S hS X.obj) :
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) (r : ℕ)
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) M r)
+    (V : SmallEtale B S hS X.1) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      (restrictToChartSchemeModules B S hS X.obj X.property M V) r := by
+      (restrictToChartSchemeModules B S hS X.1 X.2 M V) r := by
   have hcart : IsCartesianOnAffineCharts M :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property M hM
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 M hM
   have hfl : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-      (restrictToChartSchemeModules B S hS X.obj X.property M V) :=
+      (restrictToChartSchemeModules B S hS X.1 X.2 M V) :=
     isFiniteLocallyFree_restrictToChartScheme B S hS X M hM hr.isFiniteLocallyFreeOnSite V
   refine Scheme.Modules.isFiniteLocallyFreeOfRank_of_forall_fiberRank_eq _ r fun v => ?_
   rw [Stacks.Chow.fiberRank_eq_moduleRank]
-  obtain ⟨V₁, g₁, hg₁, z₁, hz₁⟩ := exists_mem_sieve_scheme_point B S hS X.obj V
-    (freeRankPresieve_mem_topology_of_isFiniteLocallyFreeOfRank B S hS X.obj X.property M r hr V) v
+  obtain ⟨V₁, g₁, hg₁, z₁, hz₁⟩ := exists_mem_sieve_scheme_point B S hS X.1 V
+    (freeRankPresieve_mem_topology_of_isFiniteLocallyFreeOfRank B S hS X.1 X.2 M r hr V) v
   obtain ⟨W, t, ff, ⟨hWaff, hWr⟩, -⟩ := hg₁
-  obtain ⟨T₀, j, hT₀aff, w₀, hw₀⟩ := exists_affine_chart_at B S hS X.obj V₁ z₁
-  have hT : Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.obj X.property T₀)
+  obtain ⟨T₀, j, hT₀aff, w₀, hw₀⟩ := exists_affine_chart_at B S hS X.1 V₁ z₁
+  have hT : Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.1 X.2 T₀)
       (M.val.obj (op T₀)) r :=
-    isFiniteLocallyFreeOfRank_sections_of_hom B S hS X.obj X.property M hcart (j ≫
-        t) hWaff hT₀aff hWr
+    isFiniteLocallyFreeOfRank_sections_of_hom B S hS X.1 X.2 M hcart (j ≫ t) hWaff hT₀aff hWr
   have : IsAffine (chartScheme T₀) := hT₀aff
   have := isQuasicoherent_restrictToChartScheme B S hS X M hM T₀
   have hT₂ : Module.IsFiniteLocallyFreeOfRank Γ(chartScheme T₀, ⊤) (M.val.obj (op T₀)) r := hT
   have hT' : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      (restrictToChartSchemeModules B S hS X.obj X.property M T₀) r :=
+      (restrictToChartSchemeModules B S hS X.1 X.2 M T₀) r :=
     Scheme.Modules.isFiniteLocallyFreeOfRank_of_isAffine _
       (Module.IsFiniteLocallyFreeOfRank.of_addEquiv_symm
         (restrictToChartSchemeTopSectionsAddEquiv B S hS X M T₀)
         (restrictToChartSchemeTopSectionsAddEquiv_smul B S hS X M T₀) hT₂)
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback (chartSchemeMap (j ≫ g₁))).obj
-        (restrictToChartSchemeModules B S hS X.obj X.property M V)) r :=
+        (restrictToChartSchemeModules B S hS X.1 X.2 M V)) r :=
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
-      (asIso (restrictToChartSchemePullbackComparison B S hS X.obj X.property M (j ≫ g₁))).symm hT'
+      (asIso (restrictToChartSchemePullbackComparison B S hS X.1 X.2 M (j ≫ g₁))).symm hT'
   have hmem := Stacks.Chow.SectionZeroScheme.mem_rankLocus_of_isFiniteLocallyFreeOfRank_pullback
-    (restrictToChartSchemeModules B S hS X.obj X.property M V) (chartSchemeMap (j ≫ g₁)) r w₀
+    (restrictToChartSchemeModules B S hS X.1 X.2 M V) (chartSchemeMap (j ≫ g₁)) r w₀
   have hpt : (chartSchemeMap (j ≫ g₁)) w₀ = v := by
-    change (chartSchemeMap g₁) ((chartSchemeMap j) w₀) = v
+    show (chartSchemeMap g₁) ((chartSchemeMap j) w₀) = v
     rw [show (chartSchemeMap j) w₀ = z₁ from hw₀]
     exact hz₁
   rw [hpt] at hmem

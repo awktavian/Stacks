@@ -85,85 +85,76 @@ end Factor
 section Completion
 
 variable (D : BaseSpaceDimensionSituation.{u})
-    {X : AlgebraicSpaces D.site D.base D.base_mem} (sX : X.obj ⟶ D.space)
-    (hX : D.IsGood sX) (E : Modules.{u, u} D.site D.base D.base_mem X.obj X.property) (m : ℕ)
+    {X : AlgebraicSpaces D.site D.base D.base_mem} (sX : X.1 ⟶ D.space)
+    (hX : D.IsGood sX) (E : Modules.{u, u} D.site D.base D.base_mem X.1 X.2) (m : ℕ)
     (hr : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) E (m + 1))
+      (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) E (m + 1))
 
 include sX hX
 
 /-- The projective completion is good over the base. -/
 theorem isGood_projectiveCompletionProj_comp :
     D.IsGood ((projectiveCompletionProj E hr).hom ≫ sX) :=
-  @isGood_projectiveBundleProj_comp D X.obj sX hX (addUnit X.property
-      E) (isQuasicoherentOnSite_addUnit hr)
+  @isGood_projectiveBundleProj_comp D X.1 sX hX (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
     (isFiniteLocallyFreeOnSite_addUnit hr)
 
 /-- The projective bundle `Q = 𝐏(ℰ)` is good over the base. -/
 theorem isGood_projectiveBundleProj_comp_of_rank :
     D.IsGood ((@projectiveBundleProj D.site D.base D.base_mem X E
-      (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+      (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
       hr.isFiniteLocallyFreeOnSite).hom ≫ sX) :=
-  @isGood_projectiveBundleProj_comp D X.obj sX hX E
-    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) hr.isFiniteLocallyFreeOnSite
+  @isGood_projectiveBundleProj_comp D X.1 sX hX E
+    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) hr.isFiniteLocallyFreeOnSite
 
-/-- The image of the hyperplane at infinity is the zero scheme of `s`, read as the vanishing
-locus of `s` on the good space `P`. -/
+/-- The image of the hyperplane at infinity is the zero scheme of `s`. -/
 theorem range_infinityImmersion_eq :
     Subfunctor.range (projectiveCompletionInfinityImmersion E hr).hom =
-      (vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
-        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).val :=
+      (zeroScheme D.site D.base D.base_mem (projectiveCompletion E hr)
+        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).1 :=
   range_projectiveCompletionInfinityImmersion_eq_zeroScheme E hr
 
-omit sX hX in
 /-- The hyperplane at infinity `Q ⟶ P` is a monomorphism of functors. -/
-theorem mono_infinityImmersion :
+instance mono_infinityImmersion :
     Mono (projectiveCompletionInfinityImmersion E hr).hom :=
   mono_of_isClosedImmersion D.site D.base D.base_mem _
     (isClosedImmersion_projectiveCompletionInfinityImmersion E hr)
 
-attribute [local instance] AlgebraicGeometry.Space.mono_infinityImmersion
-
-/-- **The hyperplane at infinity `𝐏(ℰ) ⟶ Z(s)`**, an isomorphism onto the zero scheme, read as
-the vanishing locus of `s` on the good space `P`, as in
-`AlgebraicGeometry.Space.BundleTopPowerIdentity.of_vanishingLocus`. -/
+/-- **The hyperplane at infinity `𝐏(ℰ) ⟶ Z(s)`**, an isomorphism onto the zero scheme. -/
 def infinityLocusIso :
     (@projectiveBundle D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
-        hr.isFiniteLocallyFreeOnSite).obj ⟶
-      (vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
-        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).val.toFunctor :=
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+        hr.isFiniteLocallyFreeOnSite).1 ⟶
+      (zeroScheme D.site D.base D.base_mem (projectiveCompletion E hr)
+        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).1.toFunctor :=
   liftOfRangeEq _ _ (range_infinityImmersion_eq D sX hX E m hr)
 
 /-- The morphism `Q ⟶ Z(s)` is an isomorphism. -/
-theorem isIso_infinityLocusIso : IsIso (infinityLocusIso D sX hX E m hr) :=
-  isIso_liftOfRangeEq _ _ (range_infinityImmersion_eq D sX hX E m hr)
-
-attribute [local instance] AlgebraicGeometry.Space.isIso_infinityLocusIso
+instance isIso_infinityLocusIso : IsIso (infinityLocusIso D sX hX E m hr) :=
+  isIso_liftOfRangeEq _ _ _
 
 /-- The morphism `Q ⟶ Z(s)` followed by the inclusion of `Z(s)` is the hyperplane at infinity. -/
 @[reassoc (attr := simp)]
 theorem infinityLocusIso_ι :
-    infinityLocusIso D sX hX E m hr ≫ (vanishingLocus D _
-        (isGood_projectiveCompletionProj_comp D sX hX E m hr) (projectiveCompletionTwist E hr).obj
-        (projectiveCompletionSection E hr)).val.ι =
+    infinityLocusIso D sX hX E m hr ≫ (zeroScheme D.site D.base D.base_mem
+        (projectiveCompletion E hr) (projectiveCompletionTwist E hr).obj
+        (projectiveCompletionSection E hr)).1.ι =
       (projectiveCompletionInfinityImmersion E hr).hom :=
-  liftOfRangeEq_ι _ _ (range_infinityImmersion_eq D sX hX E m hr)
+  liftOfRangeEq_ι _ _ _
 
 /-- The zero scheme followed by `π` is the inverse of the hyperplane at infinity followed by the
 projection of `𝐏(ℰ)`. -/
 theorem zeroScheme_ι_comp_projectiveCompletionProj :
-    (vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
-        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).val.ι ≫
+    (zeroScheme D.site D.base D.base_mem (projectiveCompletion E hr)
+        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).1.ι ≫
         (projectiveCompletionProj E hr).hom =
       inv (infinityLocusIso D sX hX E m hr) ≫
         (@projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
           hr.isFiniteLocallyFreeOnSite).hom := by
   rw [IsIso.eq_inv_comp, infinityLocusIso_ι_assoc]
   exact congrArg (fun f => f.hom) (@projectiveBundleMapOfSplitEpi_comp_projectiveBundleProj
-    D.site D.base D.base_mem X (addUnit X.property E) E (isQuasicoherentOnSite_addUnit hr)
-    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) biprod.fst biprod.inl
+    D.site D.base D.base_mem X (addUnit X.2 E) E (isQuasicoherentOnSite_addUnit hr)
+    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) biprod.fst biprod.inl
     biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr) hr.isFiniteLocallyFreeOnSite)
 
 /-- Over the base, the inverse of the hyperplane at infinity followed by the projection of
@@ -171,10 +162,10 @@ theorem zeroScheme_ι_comp_projectiveCompletionProj :
 private theorem inv_infinityLocusIso_comp_proj_comp :
     inv (infinityLocusIso D sX hX E m hr) ≫
       ((@projectiveBundleProj D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
         hr.isFiniteLocallyFreeOnSite).hom ≫ sX) =
-      (vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
-        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).val.ι ≫
+      (zeroScheme D.site D.base D.base_mem (projectiveCompletion E hr)
+        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).1.ι ≫
         ((projectiveCompletionProj E hr).hom ≫ sX) := by
   rw [← Category.assoc, ← zeroScheme_ι_comp_projectiveCompletionProj, Category.assoc]
 
@@ -182,52 +173,51 @@ private theorem inv_infinityLocusIso_comp_proj_comp :
 theorem isRelativeEffectiveCartierDivisor_projectiveCompletionZeroScheme :
     IsRelativeEffectiveCartierDivisor D.site D.base D.base_mem
       (ObjectProperty.homMk (projectiveCompletionProj E hr).hom :
-        (⟨(projectiveCompletion E hr).obj,
+        (⟨(projectiveCompletion E hr).1,
           (isGood_projectiveCompletionProj_comp D sX hX E m hr).1⟩ :
-          AlgebraicSpaces D.site D.base D.base_mem) ⟶ ⟨X.obj, hX.1⟩)
+          AlgebraicSpaces D.site D.base D.base_mem) ⟶ ⟨X.1, hX.1⟩)
       (vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
         (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)) := by
   refine ⟨(exists_isEffectiveCartierDivisor_zeroScheme_projectiveCompletionSection E hr).choose, ?_⟩
-  change IsFlat D.site D.base D.base_mem ((vanishingLocus D _
-    (isGood_projectiveCompletionProj_comp D sX hX E m hr) (projectiveCompletionTwist E hr).obj
-    (projectiveCompletionSection E hr)).val.ι ≫ (projectiveCompletionProj E hr).hom)
+  show IsFlat D.site D.base D.base_mem ((zeroScheme D.site D.base D.base_mem
+    (projectiveCompletion E hr) (projectiveCompletionTwist E hr).obj
+    (projectiveCompletionSection E hr)).1.ι ≫ (projectiveCompletionProj E hr).hom)
   rw [zeroScheme_ι_comp_projectiveCompletionProj D sX hX E m hr]
   have hZg := isGood_vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
     (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)
   have hQg := isGood_projectiveBundleProj_comp_of_rank D sX hX E m hr
-  have hψ := isFlat_and_hasRelativeDimension_zero_of_isIso D _ hQg
+  have hψ := isFlat_and_hasRelativeDimension_zero_of_isIso D _ hQg _ hZg
     (inv (infinityLocusIso D sX hX E m hr))
   exact (isFlat_and_hasRelativeDimension_comp D _ hZg _ hQg sX hX _ _
     (inv_infinityLocusIso_comp_proj_comp D sX hX E m hr) rfl 0 m hψ.1 hψ.2
     (@isFlat_projectiveBundleProj D.site D.base D.base_mem X E
-      (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) m hr
-          hr.isFiniteLocallyFreeOnSite)
+      (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) m hr hr.isFiniteLocallyFreeOnSite)
     (@hasRelativeDimension_projectiveBundleProj D.site D.base D.base_mem X E
-      (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) m hr
+      (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) m hr
       hr.isFiniteLocallyFreeOnSite)).2.1
 
 /-- The inverse of the hyperplane at infinity onto `Z(s)`, followed by the hyperplane at infinity,
 is the inclusion of `Z(s)`, as morphisms of algebraic spaces. -/
 theorem inv_infinityLocusIso_comp_infinityImmersion :
     (ObjectProperty.homMk (inv (infinityLocusIso D sX hX E m hr)) :
-        (⟨(vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
-          (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).val.toFunctor,
+        (⟨(zeroScheme D.site D.base D.base_mem (projectiveCompletion E hr)
+          (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).1.toFunctor,
           (isGood_vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
             (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).1⟩ :
           AlgebraicSpaces D.site D.base D.base_mem) ⟶
         ⟨(@projectiveBundle D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
-          hr.isFiniteLocallyFreeOnSite).obj,
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          hr.isFiniteLocallyFreeOnSite).1,
           (isGood_projectiveBundleProj_comp_of_rank D sX hX E m hr).1⟩) ≫
         projectiveCompletionInfinityImmersion E hr =
       closedSubspaceHom D.site D.base D.base_mem
         (isGood_projectiveCompletionProj_comp D sX hX E m hr).1 _
         (vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
-          (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).property := by
+          (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).2 := by
   refine ObjectProperty.hom_ext _ ?_
-  change inv (infinityLocusIso D sX hX E m hr) ≫ (projectiveCompletionInfinityImmersion E hr).hom =
-    (vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
-      (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).val.ι
+  show inv (infinityLocusIso D sX hX E m hr) ≫ (projectiveCompletionInfinityImmersion E hr).hom =
+    (zeroScheme D.site D.base D.base_mem (projectiveCompletion E hr)
+      (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).1.ι
   rw [← infinityLocusIso_ι D sX hX E m hr, IsIso.inv_hom_id_assoc]
 
 /-- The twist of `P`, restricted to the hyperplane at infinity and transported to `Q = 𝐏(ℰ)`
@@ -237,21 +227,21 @@ def infinityLocusTwistIso
     (htw : (modulePullback D.site D.base D.base_mem
         (projectiveCompletionInfinityImmersion E hr)).obj (projectiveCompletionTwist E hr).obj ≅
       (@projectiveBundleTwist D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
         hr.isFiniteLocallyFreeOnSite).obj) :
     (modulePullback D.site D.base D.base_mem
       (ObjectProperty.homMk (inv (infinityLocusIso D sX hX E m hr)) :
-        (⟨(vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
-          (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).val.toFunctor,
+        (⟨(zeroScheme D.site D.base D.base_mem (projectiveCompletion E hr)
+          (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).1.toFunctor,
           (isGood_vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
             (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).1⟩ :
           AlgebraicSpaces D.site D.base D.base_mem) ⟶
         ⟨(@projectiveBundle D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
-          hr.isFiniteLocallyFreeOnSite).obj,
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          hr.isFiniteLocallyFreeOnSite).1,
           (isGood_projectiveBundleProj_comp_of_rank D sX hX E m hr).1⟩)).obj
         (@projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
           hr.isFiniteLocallyFreeOnSite).obj ≅
       closedSubspaceModuleRestrict D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
         (projectiveCompletionTwist E hr).obj
@@ -263,7 +253,7 @@ def infinityLocusTwistIso
       (h := closedSubspaceHom D.site D.base D.base_mem
         (isGood_projectiveCompletionProj_comp D sX hX E m hr).1 _
         (vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
-          (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).property)
+          (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).2)
       (inv_infinityLocusIso_comp_infinityImmersion D sX hX E m hr)).app _
 
 /-- **The top power of Stacks 0ERU for the projective completion `𝐏(ℰ ⊕ 𝒪)`, from the one for
@@ -272,27 +262,25 @@ theorem bundleTopPowerIdentity_projectiveCompletion
     (htw : (modulePullback D.site D.base D.base_mem
         (projectiveCompletionInfinityImmersion E hr)).obj (projectiveCompletionTwist E hr).obj ≅
       (@projectiveBundleTwist D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
         hr.isFiniteLocallyFreeOnSite).obj)
     (hQ : BundleTopPowerIdentity D sX hX _ (isGood_projectiveBundleProj_comp_of_rank D sX hX E m hr)
       (@projectiveBundleProj D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
         hr.isFiniteLocallyFreeOnSite).hom rfl m
       (@isFlat_projectiveBundleProj D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) m hr
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) m hr
         hr.isFiniteLocallyFreeOnSite)
       (@hasRelativeDimension_projectiveBundleProj D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) m hr
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) m hr
         hr.isFiniteLocallyFreeOnSite)
       (@isProper_projectiveBundleProj D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
-            hr.isFiniteLocallyFreeOnSite)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) hr.isFiniteLocallyFreeOnSite)
       (@projectiveBundleTwist D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
         hr.isFiniteLocallyFreeOnSite).obj
       (@isInvertibleModule_projectiveBundleTwist D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
-            hr.isFiniteLocallyFreeOnSite)) :
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) hr.isFiniteLocallyFreeOnSite)) :
     BundleTopPowerIdentity D sX hX _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
       (projectiveCompletionProj E hr).hom rfl (m + 1) (isFlat_projectiveCompletionProj E hr)
       (hasRelativeDimension_projectiveCompletionProj E hr) (isProper_projectiveCompletionProj E hr)
@@ -320,25 +308,24 @@ theorem bundleFormulaSurjective_projectiveCompletion
     (htw : (modulePullback D.site D.base D.base_mem
         (projectiveCompletionInfinityImmersion E hr)).obj (projectiveCompletionTwist E hr).obj ≅
       (@projectiveBundleTwist D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
         hr.isFiniteLocallyFreeOnSite).obj)
     (hQ : BundleFormulaSurjective D sX hX _
       (isGood_projectiveBundleProj_comp_of_rank D sX hX E m hr)
       (@projectiveBundleProj D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
         hr.isFiniteLocallyFreeOnSite).hom rfl m
       (@isFlat_projectiveBundleProj D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) m hr
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) m hr
         hr.isFiniteLocallyFreeOnSite)
       (@hasRelativeDimension_projectiveBundleProj D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) m hr
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) m hr
         hr.isFiniteLocallyFreeOnSite)
       (@projectiveBundleTwist D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
         hr.isFiniteLocallyFreeOnSite).obj
       (@isInvertibleModule_projectiveBundleTwist D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
-            hr.isFiniteLocallyFreeOnSite)) :
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) hr.isFiniteLocallyFreeOnSite)) :
     BundleFormulaSurjective D sX hX _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
       (projectiveCompletionProj E hr).hom rfl (m + 1) (isFlat_projectiveCompletionProj E hr)
       (hasRelativeDimension_projectiveCompletionProj E hr)
@@ -361,7 +348,11 @@ theorem bundleFormulaSurjective_projectiveCompletion
     (fun k => isFlatPullbackSurjective_vectorBundleProjection D X E (m + 1) sX hX k) ?_
   exact BundleFormulaSurjective.of_iso D sX hX _
     (isGood_projectiveBundleProj_comp_of_rank D sX hX E m hr)
-    _ _ _ rfl _ _ m _ _ _ _ _ _ _ _ (inv (infinityLocusIso D sX hX E m hr))
+    _ _ _ rfl _ _ m _ _
+    (@isProper_projectiveBundleProj D.site D.base D.base_mem X E
+      (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) hr.isFiniteLocallyFreeOnSite)
+    _ _ (isProper_vanishingLocus_ι_comp D sX hX _ _ _ (isProper_projectiveCompletionProj E hr) _ _)
+    _ _ _ _ (inv (infinityLocusIso D sX hX E m hr))
     (inv_infinityLocusIso_comp_proj_comp D sX hX E m hr)
     (zeroScheme_ι_comp_projectiveCompletionProj D sX hX E m hr).symm
     (infinityLocusTwistIso D sX hX E m hr htw) hQ

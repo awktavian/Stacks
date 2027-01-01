@@ -86,7 +86,7 @@ public theorem directSum_toAddMonoid_eq_finsum {ι : Type*} [DecidableEq ι] {β
 the summand vanishes off the subtype. -/
 public theorem finsum_subtype_eq_finsum {ι : Type*} {M : Type*} [AddCommMonoid M]
     (P : ι → Prop) (F : ι → M) (h : Function.support F ⊆ {i | P i}) :
-    (∑ᶠ j : {i // P i}, F j.val) = ∑ᶠ i, F i := by
+    (∑ᶠ j : {i // P i}, F j.1) = ∑ᶠ i, F i := by
   have h1 : (∑ᶠ j : ({i | P i} : Set ι), F ↑j) = ∑ᶠ i ∈ ({i | P i} : Set ι), F i :=
     finsum_set_coe_eq_finsum_mem (f := F) _
   rwa [finsum_mem_def, Set.indicator_eq_self.2 h] at h1
@@ -139,26 +139,24 @@ read as the `s̄`-points of that open over the chosen lift of `s̄`, with the pr
 public def fiberPointChartEquiv :
     {x : GeometricFiberPoint B f s // HasFiberLift B f s V u E x} ≃
       {q : s.source ⟶ (finiteSupportOpen B f V E).toScheme //
-        q ≫ finiteSupportChartProj B f V E = u.val} :=
+        q ≫ finiteSupportChartProj B f V E = u.1} :=
   fiberPointHasFiberLiftEquiv B f s V u E
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The `s̄`-point of the chart attached to a point of the geometric fibre, followed by the open
 immersion, is the lift of that point to the base change. -/
 public theorem fiberPointChartEquiv_comp_ι
     (x : {x : GeometricFiberPoint B f s // HasFiberLift B f s V u E x}) :
-    (fiberPointChartEquiv B f s V u E x).val ≫ (finiteSupportOpen B f V E).ι =
-      fiberPointLift B f s V u x.val :=
+    (fiberPointChartEquiv B f s V u E x).1 ≫ (finiteSupportOpen B f V E).ι =
+      fiberPointLift B f s V u x.1 :=
   fiberPointHasFiberLiftEquiv_apply_comp_ι B f s V u E x
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The `s̄`-point of the chart attached to a point of the geometric fibre, followed by the
 structure map of the chart to `X`, is that point of the geometric fibre. -/
 public theorem fiberPointChartEquiv_comp_toSource
     (x : {x : GeometricFiberPoint B f s // HasFiberLift B f s V u E x}) :
-    (fiberPointChartEquiv B f s V u E x).val ≫ finiteSupportChartToSource B f V E = x.val.val := by
+    (fiberPointChartEquiv B f s V u E x).1 ≫ finiteSupportChartToSource B f V E = x.1.1 := by
   rw [finiteSupportChartToSource, ← Category.assoc, fiberPointChartEquiv_comp_ι]
-  exact fiberPointLift_comp_snd B f s V u x.val
+  exact fiberPointLift_comp_snd B f s V u x.1
 
 /-- **The fibre integral at a geometric point is a sum over the geometric fibre.** The value of
 the fibre integral of a locally constant section supported on a finite support, at the image of a
@@ -166,43 +164,43 @@ lift `ū` of `s̄` to `V`, is the sum over the points of the geometric fibre abo
 into the canonical open of the value of the section at that lift times the weight of the point. -/
 public theorem fibreIntegral_eq_finsum_fiberPoints (w : X.obj → ℤ)
     {σ : (finiteSupportOpen B f V E).toScheme → ℤ} (hσ : IsLocallyConstant σ)
-    (hsupp : ∀ p, σ p ≠ 0 → p ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.val) :
+    (hsupp : ∀ p, σ p ≠ 0 → p ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.1) :
     fibreIntegral (finiteSupportChartToSource B f V E)
-        (finiteSupportChartProj B f V E) w hσ (u.val.base (default : ↥s.source)) =
+        (finiteSupportChartProj B f V E) w hσ (u.1.base (default : ↥s.source)) =
       ∑ᶠ x : {x : GeometricFiberPoint B f s // HasFiberLift B f s V u E x},
-        σ ((fiberPointChartEquiv B f s V u E x).val.base (default : ↥s.source)) *
-          w (x.val.val.base (default : ↥s.source)) := by
+        σ ((fiberPointChartEquiv B f s V u E x).1.base (default : ↥s.source)) *
+          w (x.1.1.base (default : ↥s.source)) := by
   obtain ⟨Z, i, hi, hZ, hrange⟩ :=
     exists_isClosedImmersion_isFinite_range_finiteSupportChart B f V E
   have hpt : (default : ↥s.source) = IsLocalRing.closedPoint s.residueField :=
     Subsingleton.elim _ _
   have hfin : {p : (finiteSupportOpen B f V E).toScheme |
       (finiteSupportChartProj B f V E).base p =
-          u.val.base (IsLocalRing.closedPoint s.residueField) ∧
+          u.1.base (IsLocalRing.closedPoint s.residueField) ∧
         σ p * w (finiteSupportChartToSource B f V E p) ≠ 0}.Finite := by
     refine Set.Finite.subset (((i ≫ finiteSupportChartProj B f V E).finite_preimage_singleton
-      (u.val.base (IsLocalRing.closedPoint s.residueField))).image i.base) ?_
+      (u.1.base (IsLocalRing.closedPoint s.residueField))).image i.base) ?_
     rintro p ⟨hp, hne⟩
     have hσp : σ p ≠ 0 := fun h0 => hne (by rw [h0, zero_mul])
     obtain ⟨z, rfl⟩ := hrange.ge (hsupp p hσp)
     exact ⟨z, hp, rfl⟩
   have hstep : fibreIntegral (finiteSupportChartToSource B f V E)
-        (finiteSupportChartProj B f V E) w hσ (u.val.base (default : ↥s.source)) =
+        (finiteSupportChartProj B f V E) w hσ (u.1.base (default : ↥s.source)) =
       ∑ᶠ q : {q : s.source ⟶ (finiteSupportOpen B f V E).toScheme //
-          q ≫ finiteSupportChartProj B f V E = u.val},
-        σ (q.val.base (IsLocalRing.closedPoint s.residueField)) *
+          q ≫ finiteSupportChartProj B f V E = u.1},
+        σ (q.1.base (IsLocalRing.closedPoint s.residueField)) *
           w (finiteSupportChartToSource B f V E
-            (q.val.base (IsLocalRing.closedPoint s.residueField))) := by
+            (q.1.base (IsLocalRing.closedPoint s.residueField))) := by
     rw [fibreIntegral_eq_separableDegreeWeightedFiberSum_finiteSupportChart B f V E w hσ hsupp,
       hpt]
     exact separableDegreeWeightedFiberSum_eq_finsum_specPoints_of_hom
       (finiteSupportChartProj B f V E)
-      (fun p => σ p * w (finiteSupportChartToSource B f V E p)) u.val hfin
+      (fun p => σ p * w (finiteSupportChartToSource B f V E p)) u.1 hfin
   refine hstep.trans ((finsum_comp_equiv (fiberPointChartEquiv B f s V u E)).symm.trans
     (finsum_congr fun x => ?_))
   rw [← hpt]
   exact congrArg
-    (fun z => σ ((fiberPointChartEquiv B f s V u E x).val.base (default : ↥s.source)) * w z)
+    (fun z => σ ((fiberPointChartEquiv B f s V u E x).1.base (default : ↥s.source)) * w z)
     (congrArg (fun m : s.source ⟶ X.obj => m.base (default : ↥s.source))
       (fiberPointChartEquiv_comp_toSource B f s V u E x))
 
@@ -221,19 +219,19 @@ fibre, with values in the coefficient group: the germ at `x̄` is read as its va
 coefficient group and multiplied by the weight of `x̄`. -/
 public def integralTraceStalkValueSummand (x : GeometricFiberPoint B f s) :
     ↥(etaleStalk B X.obj X.property (x.toGeometricPoint B f s)
-        (locallyConstantMapsAbSmallEtale.{u, v} B X.obj X.property TraceCoeff)) →+
-      TraceCoeff.{max (u + 1) v} :=
+        (locallyConstantMapsAbSmallEtale.{u, v} B X.obj X.property TraceCoeff.{u, v})) →+
+      TraceCoeff.{u, v} :=
   AddMonoidHom.mk'
-    (fun z => w (x.val.base (default : ↥s.source)) •
+    (fun z => w (x.1.base (default : ↥s.source)) •
       (etaleStalkLocallyConstantMapsAbIso.{u, v} B X.obj X.property
-        (x.toGeometricPoint B f s) TraceCoeff.{max (u + 1) v}).hom z)
+        (x.toGeometricPoint B f s) TraceCoeff.{u, v}).hom z)
     (fun a b => by rw [map_add, smul_add])
 
 /-- The weighted sum over the geometric fibre, with values in the coefficient group. -/
 public def integralTraceStalkValue :
     AddCommGrpCat.of (fiberStalks.{u, max (u + 1) v} B f s
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)) ⟶
-      AddCommGrpCat.of TraceCoeff.{max (u + 1) v} :=
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})) ⟶
+      AddCommGrpCat.of TraceCoeff.{u, v} :=
   letI := Classical.decEq (GeometricFiberPoint B f s)
   AddCommGrpCat.ofHom (DirectSum.toAddMonoid (integralTraceStalkValueSummand.{u, v} B f w s))
 
@@ -242,52 +240,49 @@ geometric fibre above `s̄` reads the germ at `x̄` as its value in the coeffici
 that value by the weight of `x̄`, and puts it back in the stalk of the constant sheaf at `s̄`. -/
 public def integralTraceStalkMap :
     AddCommGrpCat.of (fiberStalks.{u, max (u + 1) v} B f s
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)) ⟶
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})) ⟶
       etaleStalk B Y.obj Y.property s
-        (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff) :=
+        (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff.{u, v}) :=
   integralTraceStalkValue.{u, v} B f w s ≫
-    (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff).inv
+    (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff.{u, v}).inv
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The weighted sum over the geometric fibre is the coefficient-valued weighted sum followed by
 the identification of the coefficient group with the stalk at `s̄`. -/
 public theorem integralTraceStalkMap_eq :
     integralTraceStalkMap.{u, v} B f w s =
       integralTraceStalkValue.{u, v} B f w s ≫
-        (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff).inv :=
+        (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff.{u, v}).inv :=
   rfl
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The coefficient-valued weighted sum on the summand indexed by a point of the geometric
 fibre. -/
 public theorem integralTraceStalkValue_fiberStalkOf (x : GeometricFiberPoint B f s)
     (z : ↥(etaleStalk B X.obj X.property (x.toGeometricPoint B f s)
-      (locallyConstantMapsAbSmallEtale.{u, v} B X.obj X.property TraceCoeff))) :
+      (locallyConstantMapsAbSmallEtale.{u, v} B X.obj X.property TraceCoeff.{u, v}))) :
     integralTraceStalkValue.{u, v} B f w s
         (fiberStalkOf.{u, v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) x z) =
-      w (x.val.base (default : ↥s.source)) •
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) x z) =
+      w (x.1.base (default : ↥s.source)) •
         (etaleStalkLocallyConstantMapsAbIso.{u, v} B X.obj X.property
-          (x.toGeometricPoint B f s) TraceCoeff.{max (u + 1) v}).hom z := by
+          (x.toGeometricPoint B f s) TraceCoeff.{u, v}).hom z := by
   let : DecidableEq (GeometricFiberPoint B f s) := Classical.decEq _
   exact DirectSum.toAddMonoid_of (integralTraceStalkValueSummand.{u, v} B f w s) x z
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The weighted sum over the geometric fibre on the summand indexed by a point of the fibre. -/
 public theorem integralTraceStalkMap_fiberStalkOf (x : GeometricFiberPoint B f s)
     (z : ↥(etaleStalk B X.obj X.property (x.toGeometricPoint B f s)
-      (locallyConstantMapsAbSmallEtale.{u, v} B X.obj X.property TraceCoeff))) :
+      (locallyConstantMapsAbSmallEtale.{u, v} B X.obj X.property TraceCoeff.{u, v}))) :
     integralTraceStalkMap.{u, v} B f w s
         (fiberStalkOf.{u, v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) x z) =
-      w (x.val.base (default : ↥s.source)) •
-        (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff).inv
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) x z) =
+      w (x.1.base (default : ↥s.source)) •
+        (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff.{u, v}).inv
           ((etaleStalkLocallyConstantMapsAbIso.{u, v} B X.obj X.property
-            (x.toGeometricPoint B f s) TraceCoeff.{max (u + 1) v}).hom z) := by
-  change (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff).inv
+            (x.toGeometricPoint B f s) TraceCoeff.{u, v}).hom z) := by
+  show (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff.{u, v}).inv
       (integralTraceStalkValue.{u, v} B f w s
         (fiberStalkOf.{u, v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) x z)) = _
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) x z)) = _
   rw [integralTraceStalkValue_fiberStalkOf.{u, v} B f w s x z, map_zsmul]
 
 end StalkMap
@@ -301,17 +296,15 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
   (w : X.obj → ℤ) (s : GeometricPoint Y.obj) (V : SmallEtale B Y.obj Y.property)
   (u : (geometricPointFiber B Y.obj Y.property s).obj V) (E : FiniteSupport B f V)
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The lift of a point of the geometric fibre into the canonical open of a finite support is the
 `s̄`-point of the chart attached to it. -/
 public theorem openObjectLift_base_eq_fiberPointChartEquiv (x : GeometricFiberPoint B f s)
     (h : HasFiberLift B f s V u E x) :
     (openObjectLift B X.obj X.property (x.toGeometricPoint B f s) (baseChange B f V)
-          (fiberPointElement B f s V u x) (finiteSupportOpen B f V E) h).val.base
+          (fiberPointElement B f s V u x) (finiteSupportOpen B f V E) h).1.base
         (default : ↥s.source) =
-      (fiberPointChartEquiv B f s V u E ⟨x, h⟩).val.base (default : ↥s.source) := rfl
+      (fiberPointChartEquiv B f s V u E ⟨x, h⟩).1.base (default : ↥s.source) := rfl
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 open Classical in
 /-- **The germ of a supported section at a point of the geometric fibre, read in the coefficient
 group, is the value of the section at the lift of that point** — and zero when the point does not
@@ -319,27 +312,27 @@ lift into the canonical open. -/
 public theorem etaleStalkLocallyConstantMapsAbIso_fiberStalkComponent
     (a : integralTraceSections.{u, v} B f V E) (x : GeometricFiberPoint B f s) :
     (etaleStalkLocallyConstantMapsAbIso.{u, v} B X.obj X.property
-          (x.toGeometricPoint B f s) TraceCoeff.{max (u + 1) v}).hom
+          (x.toGeometricPoint B f s) TraceCoeff.{u, v}).hom
         (fiberStalkComponent.{u, max (u + 1) v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V u E a x) =
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V u E a x) =
       if h : HasFiberLift B f s V u E x then
         ULift.up (integralTraceSectionFun.{u, v} B f V E a
-          ((fiberPointChartEquiv B f s V u E ⟨x, h⟩).val.base (default : ↥s.source)))
+          ((fiberPointChartEquiv B f s V u E ⟨x, h⟩).1.base (default : ↥s.source)))
       else 0 := by
   by_cases h : HasFiberLift B f s V u E x
-  · rw [dite_eq_left h]
+  · rw [dif_pos h]
     refine Eq.trans (congrArg (fun z => (etaleStalkLocallyConstantMapsAbIso.{u, v} B X.obj
-          X.property (x.toGeometricPoint B f s) TraceCoeff.{max (u + 1) v}).hom z)
+          X.property (x.toGeometricPoint B f s) TraceCoeff.{u, v}).hom z)
         (fiberStalkComponent_of_hasFiberLift.{u, max (u + 1) v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V u E a x h)) ?_
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V u E a x h)) ?_
     exact etaleStalkLocallyConstantMapsAbIso_etaleGerm.{u, v} B X.obj X.property
-      (x.toGeometricPoint B f s) TraceCoeff.{max (u + 1) v} (finiteSupportOpenObject B f V E)
+      (x.toGeometricPoint B f s) TraceCoeff.{u, v} (finiteSupportOpenObject B f V E)
       (openObjectLift B X.obj X.property (x.toGeometricPoint B f s) (baseChange B f V)
         (fiberPointElement B f s V u x) (finiteSupportOpen B f V E) h)
-      (asLocallyConstant.{u, v} B X.obj X.property TraceCoeff
+      (asLocallyConstant.{u, v} B X.obj X.property TraceCoeff.{u, v}
         (finiteSupportOpenObject B f V E) a.val)
-  · rw [dite_eq_right h, fiberStalkComponent_of_not_hasFiberLift.{u, max (u + 1) v} B f s
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V u E a x h]
+  · rw [dif_neg h, fiberStalkComponent_of_not_hasFiberLift.{u, max (u + 1) v} B f s
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V u E a x h]
     exact map_zero _
 
 open Classical in
@@ -350,22 +343,20 @@ public def integralTraceFiberTerm (a : integralTraceSections.{u, v} B f V E)
     (x : GeometricFiberPoint B f s) : ℤ :=
   if h : HasFiberLift B f s V u E x then
     integralTraceSectionFun.{u, v} B f V E a
-        ((fiberPointChartEquiv B f s V u E ⟨x, h⟩).val.base (default : ↥s.source)) *
-      w (x.val.base (default : ↥s.source))
+        ((fiberPointChartEquiv B f s V u E ⟨x, h⟩).1.base (default : ↥s.source)) *
+      w (x.1.base (default : ↥s.source))
   else 0
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The integer summand at a point of the geometric fibre which lifts into the canonical open. -/
 public theorem integralTraceFiberTerm_of_hasFiberLift
     (a : integralTraceSections.{u, v} B f V E) (x : GeometricFiberPoint B f s)
     (h : HasFiberLift B f s V u E x) :
     integralTraceFiberTerm.{u, v} B f w s V u E a x =
       integralTraceSectionFun.{u, v} B f V E a
-          ((fiberPointChartEquiv B f s V u E ⟨x, h⟩).val.base (default : ↥s.source)) *
-        w (x.val.base (default : ↥s.source)) :=
+          ((fiberPointChartEquiv B f s V u E ⟨x, h⟩).1.base (default : ↥s.source)) *
+        w (x.1.base (default : ↥s.source)) :=
   dite_eq_left h
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The integer summand vanishes at a point of the geometric fibre which does not lift into the
 canonical open. -/
 public theorem integralTraceFiberTerm_of_not_hasFiberLift
@@ -374,52 +365,50 @@ public theorem integralTraceFiberTerm_of_not_hasFiberLift
     integralTraceFiberTerm.{u, v} B f w s V u E a x = 0 :=
   dite_eq_right h
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The summand of the weighted sum over the geometric fibre, evaluated at the germ of a
 supported section, is the integer summand lifted to the coefficient group. -/
 public theorem integralTraceStalkValueSummand_fiberStalkComponent
     (a : integralTraceSections.{u, v} B f V E) (x : GeometricFiberPoint B f s) :
     integralTraceStalkValueSummand.{u, v} B f w s x
         (fiberStalkComponent.{u, max (u + 1) v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V u E a x) =
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V u E a x) =
       ULift.up (integralTraceFiberTerm.{u, v} B f w s V u E a x) := by
-  change w (x.val.base (default : ↥s.source)) •
+  show w (x.1.base (default : ↥s.source)) •
       (etaleStalkLocallyConstantMapsAbIso.{u, v} B X.obj X.property
-        (x.toGeometricPoint B f s) TraceCoeff.{max (u + 1) v}).hom
+        (x.toGeometricPoint B f s) TraceCoeff.{u, v}).hom
         (fiberStalkComponent.{u, max (u + 1) v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V u E a x) = _
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V u E a x) = _
   rw [etaleStalkLocallyConstantMapsAbIso_fiberStalkComponent.{u, v} B f s V u E a x]
   by_cases h : HasFiberLift B f s V u E x
-  · rw [dite_eq_left h, integralTraceFiberTerm_of_hasFiberLift.{u, v} B f w s V u E a x h]
+  · rw [dif_pos h, integralTraceFiberTerm_of_hasFiberLift.{u, v} B f w s V u E a x h]
     exact congrArg ULift.up (mul_comm _ _)
-  · rw [dite_eq_right h, integralTraceFiberTerm_of_not_hasFiberLift.{u, v} B f w s V u E a x h,
+  · rw [dif_neg h, integralTraceFiberTerm_of_not_hasFiberLift.{u, v} B f w s V u E a x h,
       smul_zero]
     rfl
 
-omit [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The coefficient-valued weighted sum over the geometric fibre of the germ decomposition of a
 supported section is the locally finite sum of the integer summands. -/
 public theorem integralTraceStalkValue_fiberStalkSum
     (a : integralTraceSections.{u, v} B f V E) :
     integralTraceStalkValue.{u, v} B f w s
         (fiberStalkSum.{u, max (u + 1) v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V u E a) =
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V u E a) =
       ULift.up (∑ᶠ x : GeometricFiberPoint B f s,
         integralTraceFiberTerm.{u, v} B f w s V u E a x) := by
   let : DecidableEq (GeometricFiberPoint B f s) := Classical.decEq _
   have h1 : integralTraceStalkValue.{u, v} B f w s
         (fiberStalkSum.{u, max (u + 1) v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V u E a) =
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V u E a) =
       ∑ᶠ x : GeometricFiberPoint B f s, integralTraceStalkValueSummand.{u, v} B f w s x
         (fiberStalkComponent.{u, max (u + 1) v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V u E a x) := by
-    change DirectSum.toAddMonoid (integralTraceStalkValueSummand.{u, v} B f w s)
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V u E a x) := by
+    show DirectSum.toAddMonoid (integralTraceStalkValueSummand.{u, v} B f w s)
       (fiberStalkSum.{u, max (u + 1) v} B f s
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V u E a) = _
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V u E a) = _
     exact directSum_toAddMonoid_eq_finsum _ _
   refine h1.trans ((finsum_congr (integralTraceStalkValueSummand_fiberStalkComponent.{u, v}
     B f w s V u E a)).trans ?_)
-  exact (AddEquiv.map_finsum (AddEquiv.ulift.symm : ℤ ≃+ TraceCoeff.{max (u + 1) v})
+  exact (AddEquiv.map_finsum (AddEquiv.ulift.symm : ℤ ≃+ TraceCoeff.{u, v})
     (integralTraceFiberTerm.{u, v} B f w s V u E a)).symm
 
 end Germ
@@ -439,10 +428,10 @@ public theorem integralTraceStalkValue_generator (s : GeometricPoint Y.obj)
     (V : SmallEtale B Y.obj Y.property)
     (u : (geometricPointFiber B Y.obj Y.property s).obj V) (E : FiniteSupport B f V)
     (a : integralTraceSections.{u, v} B f V E) :
-    integralTraceGenerator.{u, v} B f hw V E a (u.val.base (default : ↥s.source)) =
+    integralTraceGenerator.{u, v} B f hw V E a (u.1.base (default : ↥s.source)) =
       integralTraceStalkValue.{u, v} B f w s
         (fiberStalkSum.{u, max (u + 1) v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V u E a) := by
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V u E a) := by
   rw [integralTraceStalkValue_fiberStalkSum.{u, v} B f w s V u E a,
     integralTraceGenerator_apply.{u, v} B f hw V E a]
   refine congrArg ULift.up ?_
@@ -452,7 +441,7 @@ public theorem integralTraceStalkValue_generator (s : GeometricPoint Y.obj)
   refine Eq.trans (finsum_congr fun j => ?_)
     (finsum_subtype_eq_finsum (fun x => HasFiberLift B f s V u E x)
       (integralTraceFiberTerm.{u, v} B f w s V u E a) fun x hx => ?_)
-  · exact (integralTraceFiberTerm_of_hasFiberLift.{u, v} B f w s V u E a j.val j.property).symm
+  · exact (integralTraceFiberTerm_of_hasFiberLift.{u, v} B f w s V u E a j.1 j.2).symm
   · by_contra hc
     exact hx (integralTraceFiberTerm_of_not_hasFiberLift.{u, v} B f w s V u E a x hc)
 
@@ -463,32 +452,32 @@ the stalk decomposition followed by the coefficient-valued weighted sum over the
 fibre. -/
 public theorem integralTraceStalkValue_core (s : GeometricPoint Y.obj) :
     colim.map (Functor.whiskerLeft
-          (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
+          (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
           (integralTracePresheafMap.{u, v} B f hw)) ≫
-        (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff).hom =
+        (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff.{u, v}).hom =
       (finiteSupportStalkIso.{u, max (u + 1) v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})
           (fun _ => inferInstance)).hom ≫
         integralTraceStalkValue.{u, v} B f w s := by
   apply colimit.hom_ext
   rintro ⟨U⟩
   apply (cancel_epi (eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-    (fun _ => inferInstance)).property.obj_eq
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) U.obj).symm)).1
+    (fun _ => inferInstance)).2.obj_eq
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) U.1).symm)).1
   apply colimit.hom_ext
   intro E
   refine Eq.trans (generator_comp_colim_map
-      (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
+      (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
         (integralTracePresheafMap.{u, v} B f hw)) (op U) _ _ _
-      (integralTracePresheafMap_ι.{u, v} B f hw U.obj E))
+      (integralTracePresheafMap_ι.{u, v} B f hw U.1 E))
     (Eq.trans ?_ (comp_assoc_four _ _ _ _ _
       (finiteSupportStalkToFiberStalks_generator.{u, max (u + 1) v} B f s
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})
         (fun _ => inferInstance) U E)).symm)
   refine addCommGrpCat_comp_ext₃ _ _ _ _ _ fun a => ?_
   exact (etaleStalkLocallyConstantMapsAbIso_etaleGerm.{u, v} B Y.obj Y.property s
-      TraceCoeff.{max (u + 1) v} U.obj U.val (integralTraceGenerator.{u, v} B f hw U.obj E a)).trans
-    (integralTraceStalkValue_generator.{u, v} B f hw s U.obj U.val E a)
+      TraceCoeff.{u, v} U.1 U.2 (integralTraceGenerator.{u, v} B f hw U.1 E a)).trans
+    (integralTraceStalkValue_generator.{u, v} B f hw s U.1 U.2 E a)
 
 /-- **The stalk of the trace map is the weighted sum over the geometric fibre.** At a geometric
 point `s̄` of `Y` the map `Tr : f_!Z ⟶ Z` induces on stalks, read through the decomposition
@@ -497,16 +486,16 @@ of `x̄` times the identification of `Z_x̄` with the coefficient group. This is
 Stacks 0GKG asks of the trace map. -/
 public theorem integralTrace_stalk (s : GeometricPoint Y.obj) :
     (fShriekStalkIso.{u, v} B f s
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)).inv ≫
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})).inv ≫
         colim.map (Functor.whiskerLeft
-          (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
-          (integralTrace.{u, v} B f hw).hom) =
+          (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
+          (integralTrace.{u, v} B f hw).1) =
       integralTraceStalkMap.{u, v} B f w s := by
   have hS := iso_inv_comp_of_comp_hom
     (finiteSupportStalkIso.{u, max (u + 1) v} B f s
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})
       (fun _ => inferInstance))
-    (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff)
+    (etaleStalkLocallyConstantMapsAbIso.{u, v} B Y.obj Y.property s TraceCoeff.{u, v})
     _ _ (integralTraceStalkValue_core.{u, v} B f hw s)
   rw [← toSheafify_integralTrace.{u, v} B f hw] at hS
   refine Eq.trans ?_ hS

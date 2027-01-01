@@ -103,25 +103,25 @@ theorem exists_etale_surjective_coproduct_affine_cover
   obtain ⟨V, p, hpS, hpE⟩ := hF.exists_atlas
   let X : Scheme.{u} := (BigFppfOver.toScheme B S hS).obj V
   let q : X ⟶ S := B.inclusion.map V.hom
-  let I : Type u := { A : X.affineOpens // ∃ W : S.affineOpens, A.val ≤ q ⁻¹ᵁ W.val }
-  let Y : I → Scheme.{u} := fun i ↦ (i.val.val : X.Opens).toScheme
-  have hcover : (⨆ i : I, (i.val.val : X.Opens)) = ⊤ := by
+  let I : Type u := { A : X.affineOpens // ∃ W : S.affineOpens, A.1 ≤ q ⁻¹ᵁ W.1 }
+  let Y : I → Scheme.{u} := fun i ↦ (i.1.1 : X.Opens).toScheme
+  have hcover : (⨆ i : I, (i.1.1 : X.Opens)) = ⊤ := by
     apply eq_top_iff.mpr
     intro x hx
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open
       (a := q x) (Set.mem_univ _) isOpen_univ
-    have hpre : IsOpen ((q ⁻¹ᵁ W : X.Opens) : Set X) := (q ⁻¹ᵁ W : X.Opens).is_open'
+    have hpre : IsOpen ((q ⁻¹ᵁ W : X.Opens) : Set X) := (q ⁻¹ᵁ W : X.Opens).2
     obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
       (a := x) hxW hpre
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨A, hA⟩, ⟨⟨W, hW⟩, hAW⟩⟩, hxA⟩
-  let a : (∐ Y) ⟶ X := Sigma.desc fun i ↦ (i.val.val : X.Opens).ι
+  let a : (∐ Y) ⟶ X := Sigma.desc fun i ↦ (i.1.1 : X.Opens).ι
   have hI : Cardinal.mk I ≤ X.size :=
-    (Cardinal.mk_le_of_injective (f := fun i : I ↦ i.val)
+    (Cardinal.mk_le_of_injective (f := fun i : I ↦ i.1)
       (fun _ _ hij ↦ Subtype.ext hij)).trans (Scheme.mk_affineOpens_le_size X)
-  have hY : ∀ i, (Y i).size ≤ X.size := fun i ↦ Scheme.size_coe_opens_le X i.val.val
+  have hY : ∀ i, (Y i).size ≤ X.size := fun i ↦ Scheme.size_coe_opens_le X i.1.1
   have hZ : (∐ Y).size < B.cutoff :=
     (AlgebraicGeometry.schemeSize_coproduct_le Y X.size (Scheme.aleph0_le_size X)
-      hI hY).trans_lt V.left.property
+      hI hY).trans_lt V.left.2
   let U : BigFppfOver B S hS :=
     Over.mk ((B.inclusion.preimage (X := B.obj hZ) (Y := V.left)
       (show B.inclusion.obj (B.obj hZ) ⟶ B.inclusion.obj V.left from a)) ≫ V.hom)
@@ -154,23 +154,23 @@ theorem exists_etale_surjective_coproduct_affine_cover
   refine ⟨U, yoneda.map g ≫ p, I, Y, e, ?_, ?_, ?_, ?_⟩
   · exact MorphismProperty.comp_mem _ _ _ hgs hpS
   · exact MorphismProperty.comp_mem _ _ _ hge hpE
-  · exact fun i ↦ i.val.property
+  · exact fun i ↦ i.1.2
   · intro i
-    obtain ⟨W, hAW⟩ := i.property
-    refine ⟨W.val, W.property, ?_⟩
+    obtain ⟨W, hAW⟩ := i.2
+    refine ⟨W.1, W.2, ?_⟩
     intro y
     have hmap : e.hom ≫ B.inclusion.map U.hom = a ≫ q := by
-      change B.inclusion.map U.hom = a ≫ q
-      change B.inclusion.map
+      show B.inclusion.map U.hom = a ≫ q
+      show B.inclusion.map
           ((B.inclusion.preimage
             (show B.inclusion.obj (B.obj hZ) ⟶ B.inclusion.obj V.left from a)) ≫ V.hom) =
         a ≫ q
       rw [Functor.map_comp, B.inclusion.map_preimage]
     rw [hmap]
-    change (Sigma.ι Y i ≫ a ≫ q) y ∈ W.val
-    have hi : Sigma.ι Y i ≫ a = (i.val.val : X.Opens).ι := by simp [a]
+    show (Sigma.ι Y i ≫ a ≫ q) y ∈ W.1
+    have hi : Sigma.ι Y i ≫ a = (i.1.1 : X.Opens).ι := by simp [a]
     rw [← Category.assoc, hi]
-    change ((i.val.val : X.Opens).ι ≫ q) y ∈ W.val
+    show ((i.1.1 : X.Opens).ι ≫ q) y ∈ W.1
     exact hAW y.property
 
 /-- A quasi-compact algebraic space has an affine, étale, surjective cover, and any algebraic

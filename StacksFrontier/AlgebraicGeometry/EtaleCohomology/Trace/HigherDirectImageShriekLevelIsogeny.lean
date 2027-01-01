@@ -80,14 +80,14 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {U W : B.Scheme} [IsNoetherian U.obj] [IsNoetherian W.obj] (g : U ⟶ W)
+  {U W : B.Scheme} [IsNoetherian U.1] [IsNoetherian W.1] (g : U ⟶ W)
   (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
 
 /-! ### The levels of `R^r g_! G` and the tower `n ↦ R^r g_! G'ₙ` -/
@@ -209,7 +209,7 @@ private theorem whiskerRight_comp_eq_comp {J C D : Type*} [Category* J] [Categor
       Functor.whiskerRight γ Φ ≫ Functor.whiskerRight δ Φ := by
   rw [← Functor.whiskerRight_comp, h, Functor.whiskerRight_comp]
 
-omit [AlgebraicGeometry.IsNoetherian W.obj] in
+omit [AlgebraicGeometry.IsNoetherian W.1] in
 /-- `R^r g_!` of `ℓᴺ G ⟶ G` followed by `R^r g_!` of `G ⟶ ℓᴺ G` is multiplication by `ℓᴺ`. -/
 theorem LAdicSheaf.lowerShriekTowerToLevels_comp (G : LAdicSheaf B U ℓ) (r : ℤ) :
     LAdicSheaf.lowerShriekTowerToLevels B ℓ g jg G r ≫
@@ -219,7 +219,7 @@ theorem LAdicSheaf.lowerShriekTowerToLevels_comp (G : LAdicSheaf B U ℓ) (r : �
   rw [← LAdicSheaf.padicTowerMap_comp, LAdicSheaf.fromTorsionFreeModel_comp_toTorsionFreeModel,
     LAdicSheaf.padicTowerMap_nsmul, LAdicSheaf.padicTowerMap_id]
 
-omit [AlgebraicGeometry.IsNoetherian W.obj] in
+omit [AlgebraicGeometry.IsNoetherian W.1] in
 /-- `R^r g_!` of `G ⟶ ℓᴺ G` followed by `R^r g_!` of `ℓᴺ G ⟶ G` is multiplication by `ℓᴺ`. -/
 theorem LAdicSheaf.levelsToLowerShriekTower_comp (G : LAdicSheaf B U ℓ) (r : ℤ) :
     LAdicSheaf.levelsToLowerShriekTower B ℓ g jg G r ≫
@@ -229,7 +229,7 @@ theorem LAdicSheaf.levelsToLowerShriekTower_comp (G : LAdicSheaf B U ℓ) (r : �
   rw [← LAdicSheaf.padicTowerMap_comp, LAdicSheaf.toTorsionFreeModel_comp_fromTorsionFreeModel,
     LAdicSheaf.padicTowerMap_nsmul, LAdicSheaf.padicTowerMap_id]
 
-omit [AlgebraicGeometry.IsNoetherian W.obj] in
+omit [AlgebraicGeometry.IsNoetherian W.1] in
 /-- The map from `R^r g_!` of the flat model to `R^r g_!` of the levels commutes with the
 endomorphisms induced by an endomorphism of `G`. -/
 theorem LAdicSheaf.lowerShriekTowerToLevels_naturality (G : LAdicSheaf B U ℓ) (r : ℤ)
@@ -243,7 +243,7 @@ theorem LAdicSheaf.lowerShriekTowerToLevels_naturality (G : LAdicSheaf B U ℓ) 
     ← Functor.whiskerRight_comp, ← Functor.whiskerRight_comp, ← LAdicSheaf.padicTowerMap_comp,
     ← LAdicSheaf.padicTowerMap_comp, LAdicSheaf.torsionFreeModelMap_comp_fromTorsionFreeModel]
 
-omit [AlgebraicGeometry.IsNoetherian W.obj] in
+omit [AlgebraicGeometry.IsNoetherian W.1] in
 /-- The map from `R^r g_!` of the levels to `R^r g_!` of the flat model commutes with the
 endomorphisms induced by an endomorphism of `G`. -/
 theorem LAdicSheaf.levelsToLowerShriekTower_naturality (G : LAdicSheaf B U ℓ) (r : ℤ)
@@ -265,15 +265,15 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {U W U' V : B.Scheme} [IsNoetherian U.obj] [IsNoetherian W.obj] [IsNoetherian U'.obj]
-  [IsNoetherian V.obj] (g : U ⟶ W)
+  {U W U' V : B.Scheme} [IsNoetherian U.1] [IsNoetherian W.1] [IsNoetherian U'.1]
+  [IsNoetherian V.1] (g : U ⟶ W)
   [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
   [IsSeparated (B.inclusion.map g)] (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
   (g' : U' ⟶ V) [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
@@ -285,7 +285,7 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
 
 /-! ### The base change map of the towers in the other direction and endomorphisms -/
 
-omit [AlgebraicGeometry.IsNoetherian W.obj] [LocallyOfFiniteType (B.inclusion.map g)]
+omit [AlgebraicGeometry.IsNoetherian W.1] [LocallyOfFiniteType (B.inclusion.map g)]
   [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)] in
 /-- **The base change map `R^r g'_!(K|_{U'})' ⟶ jV⁻¹ R^r g_! K'` of the towers commutes with the
 endomorphisms induced by `K ⟶ K`.** -/
@@ -353,7 +353,7 @@ theorem LAdicSheaf.lowerShriekTowerBaseChangeInv_naturality (φ : K ⟶ K) (r : 
         (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg r))
         (etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map jV)) := by
     rw [← Iso.inv_comp_eq, ← Category.assoc, ← Iso.eq_comp_inv]
-    exact (ObjectProperty.liftWhiskerIso_inv_naturality (IsLPowerTorsion ℓ U.obj)
+    exact (ObjectProperty.liftWhiskerIso_inv_naturality (IsLPowerTorsion ℓ U.1)
       (LAdicSheaf.padicTower B U ℓ (LAdicSheaf.flatModel B ℓ K))
       (fun m => ⟨m.unop + 1, LAdicSheaf.padicTower_annihilated B U ℓ _ m.unop⟩)
       (LAdicSheaf.padicTowerMap (LAdicSheaf.torsionFreeModelMap φ (LAdicSheaf.torsionBound K)))
@@ -434,7 +434,7 @@ def LAdicSheaf.higherDirectImageShriekLevelBaseChangeExponent (r : ℕ)
     (LAdicSheaf.torsionBound K + LAdicSheaf.torsionBound (LAdicSheaf.inverseImage jU K)) +
     LAdicSheaf.torsionBound K
 
-omit [AlgebraicGeometry.IsNoetherian W.obj] [LocallyOfFiniteType (B.inclusion.map g)]
+omit [AlgebraicGeometry.IsNoetherian W.1] [LocallyOfFiniteType (B.inclusion.map g)]
   [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)] in
 /-- The comparison of the levels of `R^r g'_!(K|_{U'})` with `n ↦ jV⁻¹ R^r g_! Kₙ`, followed by
 the comparison in the other direction, is multiplication by `ℓ^c`, `c` the exponent
@@ -460,7 +460,7 @@ theorem LAdicSheaf.higherDirectImageShriekLevelBaseChange_comp_inv (r : ℕ)
   congr 1
   ring
 
-omit [AlgebraicGeometry.IsNoetherian W.obj] [LocallyOfFiniteType (B.inclusion.map g)]
+omit [AlgebraicGeometry.IsNoetherian W.1] [LocallyOfFiniteType (B.inclusion.map g)]
   [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)] in
 /-- The comparison of `n ↦ jV⁻¹ R^r g_! Kₙ` with the levels of `R^r g'_!(K|_{U'})`, followed by
 the comparison in the other direction, is multiplication by `ℓ^c`, `c` the exponent
@@ -486,7 +486,7 @@ theorem LAdicSheaf.higherDirectImageShriekLevelBaseChangeInv_comp (r : ℕ)
   congr 1
   ring
 
-omit [AlgebraicGeometry.IsNoetherian W.obj] [LocallyOfFiniteType (B.inclusion.map g)]
+omit [AlgebraicGeometry.IsNoetherian W.1] [LocallyOfFiniteType (B.inclusion.map g)]
   [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)] in
 /-- **The comparison of the levels commutes with the endomorphisms induced by `K ⟶ K`.** -/
 theorem LAdicSheaf.higherDirectImageShriekLevelBaseChange_naturality (r : ℕ)
@@ -517,7 +517,7 @@ theorem LAdicSheaf.higherDirectImageShriekLevelBaseChange_naturality (r : ℕ)
     h3]
   simp only [Category.assoc]
 
-omit [AlgebraicGeometry.IsNoetherian W.obj] [LocallyOfFiniteType (B.inclusion.map g)]
+omit [AlgebraicGeometry.IsNoetherian W.1] [LocallyOfFiniteType (B.inclusion.map g)]
   [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)] in
 /-- **The comparison of the levels in the other direction commutes with the endomorphisms induced
 by `K ⟶ K`.** -/
@@ -547,7 +547,7 @@ theorem LAdicSheaf.higherDirectImageShriekLevelBaseChangeInv_naturality (r : ℕ
     LAdicSheaf.lowerShriekTowerToHigherDirectImageShriek_naturality]
   simp only [Category.assoc]
 
-omit [AlgebraicGeometry.IsNoetherian W.obj] [LocallyOfFiniteType (B.inclusion.map g)]
+omit [AlgebraicGeometry.IsNoetherian W.1] [LocallyOfFiniteType (B.inclusion.map g)]
   [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)] in
 include hpb in
 /-- **The levels of `R^r g'_!(K|_{U'})` and `n ↦ jV⁻¹ R^r g_! Kₙ` are isogenous, with an
@@ -582,7 +582,7 @@ theorem LAdicSheaf.exists_higherDirectImageShriek_levelIsogeny (r : ℕ) :
       K r h φ, LAdicSheaf.higherDirectImageShriekLevelBaseChangeInv_naturality B ℓ g jg g' jg' jU jV
       hpb K r h φ⟩⟩
 
-omit [AlgebraicGeometry.IsNoetherian W.obj] [LocallyOfFiniteType (B.inclusion.map g)]
+omit [AlgebraicGeometry.IsNoetherian W.1] [LocallyOfFiniteType (B.inclusion.map g)]
   [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)] in
 include hpb in
 /-- **The level isogeny for an `O`-sheaf**: the levels of `R^r g'_!(F|_{U'})` (as an `O`-sheaf,
@@ -606,18 +606,18 @@ theorem LAdicSheaf.CoefficientSheaf.exists_higherDirectImageShriek_levelIsogeny 
       ∀ o : O,
         LAdicSheaf.padicTowerMap
           (((LAdicSheaf.CoefficientSheaf.inverseImage jU F).higherDirectImageShriek
-            B ℓ g' jg' r).act o).asHom ≫ Φ =
-          Φ ≫ Functor.whiskerRight (Functor.whiskerRight (LAdicSheaf.padicTowerMap (F.act o).asHom)
+            B ℓ g' jg' r).act o) ≫ Φ =
+          Φ ≫ Functor.whiskerRight (Functor.whiskerRight (LAdicSheaf.padicTowerMap (F.act o))
             (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg r))
             (etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map jV)) ∧
-        Functor.whiskerRight (Functor.whiskerRight (LAdicSheaf.padicTowerMap (F.act o).asHom)
+        Functor.whiskerRight (Functor.whiskerRight (LAdicSheaf.padicTowerMap (F.act o))
             (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg r))
             (etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map jV)) ≫ Ψ =
           Ψ ≫ LAdicSheaf.padicTowerMap
             (((LAdicSheaf.CoefficientSheaf.inverseImage jU F).higherDirectImageShriek
-              B ℓ g' jg' r).act o).asHom :=
+              B ℓ g' jg' r).act o) :=
   LAdicSheaf.exists_higherDirectImageShriek_levelIsogeny B ℓ g jg g' jg' jU jV hpb F.toLAdicSheaf r
-    |>.imp fun _ ⟨Φ, Ψ, h₁, h₂, h₃⟩ => ⟨Φ, Ψ, h₁, h₂, fun o => h₃ (F.act o).asHom⟩
+    |>.imp fun _ ⟨Φ, Ψ, h₁, h₂, h₃⟩ => ⟨Φ, Ψ, h₁, h₂, fun o => h₃ (F.act o)⟩
 
 end BaseChange
 

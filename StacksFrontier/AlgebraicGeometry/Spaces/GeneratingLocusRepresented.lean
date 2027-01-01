@@ -49,11 +49,6 @@ the support of `𝓒_T` by Stacks 07TY, and that is the complement of `T_{s_T}`
 * [Stacks Project, Tag 01CY](https://stacks.math.columbia.edu/tag/01CY)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Opposite
@@ -66,6 +61,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable (U : BigFppfOver B S hS)
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 /-- The abelian structure of the modules on `yoneda.obj U`, supplied directly rather than by
 instance search; see the implementation notes of
 `StacksFrontier.AlgebraicGeometry.Spaces.WeaklyAssociatedInjective`. -/
@@ -145,7 +141,7 @@ theorem mem_supportOfSheaf_cokernel_iff
     have h2 : E.functor.map (E.inverse.map f) ≫ E.counitIso.hom.app Y =
         E.counitIso.hom.app X ≫ f :=
       E.counitIso.hom.naturality f
-    change E.functor.map (A.map (Rm.map (E.inverse.map f))) ≫
+    show E.functor.map (A.map (Rm.map (E.inverse.map f))) ≫
         (E.functor.map (adj.counit.app (E.inverse.obj Y)) ≫ E.counitIso.hom.app Y) =
       (E.functor.map (adj.counit.app (E.inverse.obj X)) ≫ E.counitIso.hom.app X) ≫ f
     rw [← Category.assoc, ← E.functor.map_comp, h1, E.functor.map_comp, Category.assoc, h2]
@@ -183,8 +179,8 @@ theorem mem_supportOfSheaf_cokernel_iff
       (isAlgebraicSpace_yoneda B S hS U)) (G.map φσ) :=
     cokernelIsoOfEq (C := Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U)) hGφ ≪≫
-    cokernelEpiComp (C := Modules.{u, u} B S hS (yoneda.obj U)
-      (isAlgebraicSpace_yoneda B S hS U)) (G.map φσ) (G.map ε.hom)
+    @cokernelEpiComp (Modules.{u, u} B S hS (yoneda.obj U)
+      (isAlgebraicSpace_yoneda B S hS U)) _ _ _ _ _ (G.map ε.hom) (G.map φσ) hepi _
   let I3 : cokernel (C := Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U)) (G.map φσ) ≅ G.obj (cokernel φσ) :=
     (PreservesCokernel.iso G φσ).symm

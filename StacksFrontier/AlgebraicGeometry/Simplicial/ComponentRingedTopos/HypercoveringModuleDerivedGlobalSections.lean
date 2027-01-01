@@ -28,7 +28,7 @@ right derived functor of that on the unbounded derived category.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.moduleGlobalSections` and
+* `AlgebraicGeometry.RingedTopos.moduleGlobalSections` and
   `.derivedModuleGlobalSections`: `Γ(C, -)` and `RΓ(C, -)` for sheaves of modules on a ringed
   topos, valued in abelian groups resp. in `D(Ab)`.
 * `AlgebraicGeometry.RingedToposHom.derivedGlobalSectionsPushforwardIso`: **the derived half
@@ -140,24 +140,26 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-namespace AlgebraicGeometry.RingedSite
+namespace AlgebraicGeometry.RingedTopos
 
-variable (Z : RingedSite.{u, u, u}) [Z.J.HasSheafCompose (forget RingCat.{u})]
+variable (Z : RingedTopos.{u, u, u}) [Z.J.HasSheafCompose (forget RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 
 /-- Global sections of a sheaf of modules on a ringed topos, with the module structure
 forgotten: the underlying abelian sheaf followed by Mathlib's `CategoryTheory.Sheaf.Γ`. This is
 the spelling of `Stacks.Cohomology.ForgetModule.moduleGlobalSections`. -/
 abbrev moduleGlobalSections :
-    SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Z.J)) Z.O) ⥤
-      AddCommGrpCat.{u} :=
-  SheafOfModules.toSheaf ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Z.J)) Z.O) ⋙
-    Sheaf.Γ Z.J AddCommGrpCat.{u}
+    SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Z.J)) Z.O) ⥤ AddCommGrpCat.{u} :=
+  SheafOfModules.toSheaf ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Z.J)) Z.O) ⋙ Sheaf.Γ Z.J AddCommGrpCat.{u}
 
 /-- Global sections of abelian sheaves are additive, being a right adjoint and therefore
 preserving binary products. -/
 instance additive_abelianGlobalSections : (Sheaf.Γ Z.J AddCommGrpCat.{u}).Additive :=
   Functor.additive_of_preserves_binary_products _
+
+instance additive_moduleGlobalSections : (moduleGlobalSections Z).Additive :=
+  inferInstanceAs ((SheafOfModules.toSheaf ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Z.J)) Z.O) ⋙
+    Sheaf.Γ Z.J AddCommGrpCat.{u})).Additive
 
 /-- `RΓ(C, -)`: the total right derived functor of global sections of sheaves of modules on a
 ringed topos, on the unbounded derived category, valued in `D(Ab)`. -/
@@ -166,7 +168,7 @@ abbrev derivedModuleGlobalSections :
       DerivedCategory AddCommGrpCat.{u} :=
   Stacks.DerivedFunctor.totalRightDerived (moduleGlobalSections Z)
 
-end AlgebraicGeometry.RingedSite
+end AlgebraicGeometry.RingedTopos
 
 namespace AlgebraicGeometry.RingedToposHom
 
@@ -174,7 +176,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 section
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -192,8 +194,7 @@ attribute [local instance] pullbackModules_preservesFiniteLimits_of_isIso_fSharp
 direct image carries a K-injective complex of sheaves of modules on the source to a K-injective
 complex on the target, because `f_*` is the right adjoint of the exact functor `f^*`. -/
 theorem isKInjective_pushforwardModules
-    (I : CochainComplex
-      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) ℤ)
+    (I : CochainComplex (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) ℤ)
     (hI : I.IsKInjective) :
     CochainComplex.IsKInjective
       (((pushforwardModules f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
@@ -209,10 +210,10 @@ category of sheaves of modules on the source, so they agree by uniqueness of rig
 functors; the input that makes the left hand side a right derived functor at all is
 `isKInjective_pushforwardModules`. Only the underived identity is assumed. -/
 def derivedGlobalSectionsPushforwardIso
-    (hΓ : pushforwardModules f ⋙ RingedSite.moduleGlobalSections Y ≅
-      RingedSite.moduleGlobalSections X) :
-    derivedPushforward (X := X) (Y := Y) f ⋙ RingedSite.derivedModuleGlobalSections Y ≅
-      RingedSite.derivedModuleGlobalSections X :=
+    (hΓ : pushforwardModules f ⋙ RingedTopos.moduleGlobalSections Y ≅
+      RingedTopos.moduleGlobalSections X) :
+    derivedPushforward (X := X) (Y := Y) f ⋙ RingedTopos.derivedModuleGlobalSections Y ≅
+      RingedTopos.derivedModuleGlobalSections X :=
   Stacks.Cohomology.LerayUnbounded.derivedCompIso _ _ _ hΓ (isKInjective_pushforwardModules f)
 
 /-! ### Derived global sections are unchanged by the derived pullback -/
@@ -227,15 +228,15 @@ functors on the unbounded derived category, so no boundedness is assumed of `E`.
 def derivedGlobalSectionsPullbackIso
     (hunit : IsIso (pullbackAdjPushforwardModules f).unit)
     (hacyclic : PullbackComputesDerivedPushforward.{u} f)
-    (hΓ : pushforwardModules f ⋙ RingedSite.moduleGlobalSections Y ≅
-      RingedSite.moduleGlobalSections X) :
-    RingedSite.derivedModuleGlobalSections Y ≅
+    (hΓ : pushforwardModules f ⋙ RingedTopos.moduleGlobalSections Y ≅
+      RingedTopos.moduleGlobalSections X) :
+    RingedTopos.derivedModuleGlobalSections Y ≅
       (leftDerivedPullbackOfIsIsoFSharp f).functor ⋙
-        RingedSite.derivedModuleGlobalSections X :=
+        RingedTopos.derivedModuleGlobalSections X :=
   have := isIso_derivedPullbackPushforwardUnit f hunit hacyclic
-  (Functor.leftUnitor (RingedSite.derivedModuleGlobalSections Y)).symm ≪≫
+  (Functor.leftUnitor (RingedTopos.derivedModuleGlobalSections Y)).symm ≪≫
     Functor.isoWhiskerRight (asIso (derivedPullbackPushforwardUnit f))
-      (RingedSite.derivedModuleGlobalSections Y) ≪≫
+      (RingedTopos.derivedModuleGlobalSections Y) ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (leftDerivedPullbackOfIsIsoFSharp f).functor
       (derivedGlobalSectionsPushforwardIso f hΓ)
@@ -296,19 +297,19 @@ def derivedGlobalSectionsPullbackIsoOfHypercovering
             (hypercoveringRingedAugmentation J H OC).O)
           (Y := (hypercoveringRingedAugmentation J H OC).augmentationRingedTopos)
           (hypercoveringRingedAugmentation J H OC).totalRingedHom ⋙
-        AlgebraicGeometry.RingedSite.moduleGlobalSections
+        AlgebraicGeometry.RingedTopos.moduleGlobalSections
           (hypercoveringRingedAugmentation J H OC).augmentationRingedTopos ≅
-      AlgebraicGeometry.RingedSite.moduleGlobalSections
+      AlgebraicGeometry.RingedTopos.moduleGlobalSections
         ((hypercoveringSituation J H).totalRingedTopos
           (hypercoveringRingedAugmentation J H OC).O)) :
-    AlgebraicGeometry.RingedSite.derivedModuleGlobalSections
+    AlgebraicGeometry.RingedTopos.derivedModuleGlobalSections
         (hypercoveringRingedAugmentation J H OC).augmentationRingedTopos ≅
       (AlgebraicGeometry.RingedToposHom.leftDerivedPullbackOfIsIsoFSharp
           (X := (hypercoveringSituation J H).totalRingedTopos
             (hypercoveringRingedAugmentation J H OC).O)
           (Y := (hypercoveringRingedAugmentation J H OC).augmentationRingedTopos)
           (hypercoveringRingedAugmentation J H OC).totalRingedHom).functor ⋙
-        AlgebraicGeometry.RingedSite.derivedModuleGlobalSections
+        AlgebraicGeometry.RingedTopos.derivedModuleGlobalSections
           ((hypercoveringSituation J H).totalRingedTopos
             (hypercoveringRingedAugmentation J H OC).O) :=
   AlgebraicGeometry.RingedToposHom.derivedGlobalSectionsPullbackIso

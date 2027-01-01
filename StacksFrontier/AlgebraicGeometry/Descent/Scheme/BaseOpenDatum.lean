@@ -1,7 +1,6 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Descent.Scheme.ChartFamilyOverBase
-public import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
 # A descent datum over an open of the base

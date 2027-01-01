@@ -81,10 +81,6 @@ further stage, through `CategoryTheory.Functor.conjSubobject_conjSubobject_eq_of
 * [Stacks Project, Tag 03M3](https://stacks.math.columbia.edu/tag/03M3)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_preservesEpimorphisms
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -206,7 +202,7 @@ namespace AlgebraicGeometry.Space
 over `S` is again of finite presentation. -/
 def PullbackPreservesFinitePresentationEverywhere (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) : Prop :=
-  ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property),
+  ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2),
     M.IsFinitePresentationOnSite →
       ((modulePullback B S hS f).obj M).IsFinitePresentationOnSite
 
@@ -246,13 +242,13 @@ def FlatQuotientsDescendToStage (I : Type (max w w')) [Category.{w'} I] [IsCofil
     IsQuasiCompact B S hS D.f.hom → IsQuasiSeparated B S hS D.f.hom →
     (D.baseChangeModule c.pt).IsFinitePresentationOnSite →
     (∀ i, (D.baseChangeModule (E.obj i)).IsFinitePresentationOnSite) →
-    ∀ (Q : Modules.{u, u} B S hS (D.space c.pt).obj (D.space c.pt).property)
+    ∀ (Q : Modules.{u, u} B S hS (D.space c.pt).1 (D.space c.pt).2)
       (p : D.baseChangeModule c.pt ⟶ Q), Epi p → Q.IsFinitePresentationOnSite →
-      IsFlatOver B S hS (D.space c.pt).property (D.projection c.pt).hom Q →
-      ∃ (i : I) (N : Modules.{u, u} B S hS (D.space (E.obj i)).obj (D.space (E.obj i)).property)
+      IsFlatOver B S hS (D.space c.pt).2 (D.projection c.pt).hom Q →
+      ∃ (i : I) (N : Modules.{u, u} B S hS (D.space (E.obj i)).1 (D.space (E.obj i)).2)
         (ψ : D.baseChangeModule (E.obj i) ⟶ N),
         Epi ψ ∧ N.IsFinitePresentationOnSite ∧
-          IsFlatOver B S hS (D.space (E.obj i)).property (D.projection (E.obj i)).hom N ∧
+          IsFlatOver B S hS (D.space (E.obj i)).2 (D.projection (E.obj i)).hom N ∧
           ∃ α : (modulePullback B S hS (D.relativeMap (c.π.app i))).obj N ≅ Q,
             (D.baseChangeComparison (c.π.app i)).hom.app D.F ≫
               (modulePullback B S hS (D.relativeMap (c.π.app i))).map ψ ≫ α.hom = p
@@ -269,7 +265,7 @@ def FlatQuotientIsosDescendToStage (I : Type (max w w')) [Category.{w'} I] [IsCo
     IsQuasiCompact B S hS D.f.hom → IsQuasiSeparated B S hS D.f.hom →
     (D.baseChangeModule c.pt).IsFinitePresentationOnSite →
     (∀ i, (D.baseChangeModule (E.obj i)).IsFinitePresentationOnSite) →
-    ∀ (i : I) (N N' : Modules.{u, u} B S hS (D.space (E.obj i)).obj (D.space (E.obj i)).property)
+    ∀ (i : I) (N N' : Modules.{u, u} B S hS (D.space (E.obj i)).1 (D.space (E.obj i)).2)
       (p : D.baseChangeModule (E.obj i) ⟶ N) (p' : D.baseChangeModule (E.obj i) ⟶ N'),
       Epi p → Epi p' → N.IsFinitePresentationOnSite → N'.IsFinitePresentationOnSite →
       ∀ ι : (modulePullback B S hS (D.relativeMap (c.π.app i))).obj N ≅
@@ -293,7 +289,7 @@ def EventualModuleMapEqOverBaseChangeSystem (I : Type (max w w')) [Category.{w'}
   ∀ (E : I ⥤ SchemesOver D.Y) (c : Cone E), IsLimit (D.testScheme.mapCone c) →
     (∀ i, IsAffine (D.testScheme.obj (E.obj i))) → IsAffine (D.testScheme.obj c.pt) →
     IsQuasiCompact B S hS D.f.hom → IsQuasiSeparated B S hS D.f.hom →
-    ∀ (i : I) (M N : Modules.{u, u} B S hS (D.space (E.obj i)).obj (D.space (E.obj i)).property),
+    ∀ (i : I) (M N : Modules.{u, u} B S hS (D.space (E.obj i)).1 (D.space (E.obj i)).2),
       M.IsFinitePresentationOnSite → N.IsFinitePresentationOnSite → ∀ φ ψ : M ⟶ N,
         (modulePullback B S hS (D.relativeMap (c.π.app i))).map φ =
             (modulePullback B S hS (D.relativeMap (c.π.app i))).map ψ →
@@ -350,7 +346,7 @@ theorem finitePresentationQuotientsFunctor_limitPreserving
     have hmem : kernelSubobject ψ ∈ D.finitePresentationQuotients (E.obj i) :=
       ⟨⟨SheafOfModules.IsQuasicoherentOnSite.of_iso hcoker.symm
           (SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentationOnSite N),
-        IsFlatOver.of_iso B S hS (D.space (E.obj i)).property hcoker.symm hNflat⟩,
+        IsFlatOver.of_iso B S hS (D.space (E.obj i)).2 hcoker.symm hNflat⟩,
         SheafOfModules.IsFinitePresentationOnSite.of_iso hcoker.symm hNfp⟩
     have hval : K = D.quotientPullback (c.π.app i) (kernelSubobject ψ) :=
       (kernelSubobject_cokernel_π K).symm.trans

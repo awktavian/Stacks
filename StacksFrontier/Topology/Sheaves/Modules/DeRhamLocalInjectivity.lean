@@ -72,8 +72,7 @@ sectionwise Kähler differentials: the inverse of
 generator. -/
 noncomputable def exteriorGeneratorSectionwise :
     (PresheafOfModules.moduleSheafification (Opens.grothendieckTopology X.carrier)
-        (𝟙 X.sheaf.obj)).obj
-          (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom) ⟶
+        (𝟙 X.sheaf.obj)).obj (DifferentialsConstruction.relativeDifferentials' φ.hom) ⟶
       B.exterior.piece 1 :=
   (moduleOfDifferentialsIsoSectionwise.{u, u} φ).inv ≫ B.exteriorGenerator
 
@@ -89,14 +88,12 @@ theorem exteriorGeneratorSectionwise_isExteriorAlgebra :
 /-- The generator read on the unit-image of a local section of the sectionwise Kähler differentials
 is the generator read through `AlgebraicGeometry.SheafOfModules.toModuleOfDifferentials`. -/
 theorem exteriorGeneratorSectionwise_sheafifyUnit (U : (Opens X.carrier)ᵒᵖ)
-    (m : (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'
-      φ.hom).obj U) :
+    (m : (DifferentialsConstruction.relativeDifferentials' φ.hom).obj U) :
     (exteriorGeneratorSectionwise B).val.app U
         (PresheafOfModules.Hom.app (PresheafOfModules.sheafifyUnit
           (CategoryTheory.Sheaf.toRingCatMap (Opens.grothendieckTopology X.carrier)
             (𝟙 X.sheaf.obj))
-          (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom))
-          U m) =
+          (DifferentialsConstruction.relativeDifferentials' φ.hom)) U m) =
       (toModuleOfDifferentials φ ≫ B.exteriorGenerator.val).app U m :=
   rfl
 
@@ -126,18 +123,16 @@ theorem exactWedgeComparison_eq (p : ℕ) :
           (CategoryTheory.Sheaf.toRingCatMap (Opens.grothendieckTopology X.carrier)
             (𝟙 X.sheaf.obj))
           (PresheafOfModules.extPow.{u, u, u, u} p
-            (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom)) ≫
+            (DifferentialsConstruction.relativeDifferentials' φ.hom)) ≫
         (_root_.SheafOfModules.forget (CategoryTheory.Sheaf.toRingCat
             (Opens.grothendieckTopology X.carrier) X.sheaf)).map
           (_root_.SheafOfModules.exteriorPieceIsoPresheaf
-            (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom)
-            B.exterior
+            (DifferentialsConstruction.relativeDifferentials' φ.hom) B.exterior
             (exteriorGeneratorSectionwise B)
             (exteriorGeneratorSectionwise_isExteriorAlgebra B) (p : ℤ)).hom :=
   (exactWedgeComparison_eq_extCmp B p).trans
     (_root_.SheafOfModules.extCmp_eq_sheafifyUnit_comp
-      (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom)
-      B.exterior
+      (DifferentialsConstruction.relativeDifferentials' φ.hom) B.exterior
       (exteriorGeneratorSectionwise B) (toModuleOfDifferentials φ ≫ B.exteriorGenerator.val)
       (genSquareZero_toModuleOfDifferentials_comp B)
       (exteriorGeneratorSectionwise_isExteriorAlgebra B)
@@ -151,7 +146,7 @@ theorem isLocallyInjective_exactWedgeComparison (p : ℕ) :
           (exactWedgeComparison B p)) := by
   rw [exactWedgeComparison_eq_extCmp B p]
   exact _root_.SheafOfModules.isLocallyInjective_extCmp
-    (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom) B.exterior
+    (DifferentialsConstruction.relativeDifferentials' φ.hom) B.exterior
     (exteriorGeneratorSectionwise B) (toModuleOfDifferentials φ ≫ B.exteriorGenerator.val)
     (genSquareZero_toModuleOfDifferentials_comp B)
     (exteriorGeneratorSectionwise_isExteriorAlgebra B)
@@ -161,14 +156,13 @@ theorem isLocallyInjective_exactWedgeComparison (p : ℕ) :
 with the same image under the exact-wedge comparison agree on a covering sieve. -/
 theorem equalizerSieve_exactWedgeComparison_mem (p : ℕ) (U : (Opens X.carrier)ᵒᵖ)
     (z z' : (PresheafOfModules.extPow.{u, u, u, u} p
-      (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom)).obj U)
+      (DifferentialsConstruction.relativeDifferentials' φ.hom)).obj U)
     (h : (exactWedgeComparison B p).app U z = (exactWedgeComparison B p).app U z') :
     Presheaf.equalizerSieve (F := (PresheafOfModules.toPresheaf
         (CategoryTheory.Sheaf.toRingCat
           (Opens.grothendieckTopology X.carrier) X.sheaf).obj).obj
         (PresheafOfModules.extPow.{u, u, u, u} p
-          (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'
-            φ.hom))) z z' ∈
+          (DifferentialsConstruction.relativeDifferentials' φ.hom))) z z' ∈
       Opens.grothendieckTopology X.carrier U.unop :=
   have := isLocallyInjective_exactWedgeComparison B p
   Presheaf.equalizerSieve_mem (Opens.grothendieckTopology X.carrier)

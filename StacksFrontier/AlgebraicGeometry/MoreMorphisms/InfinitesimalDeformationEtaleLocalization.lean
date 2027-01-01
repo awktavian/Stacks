@@ -75,8 +75,8 @@ This is the affine case only.
 ### No `@[stacks 04BY]`
 
 [Stacks Project, Tag 04BY] is proved for arbitrary schemes by
-`Stacks.Thickenings.derivationActionSheaf_comp_etaleLocalization` in the module
-`StacksFrontier.AlgebraicGeometry.MoreMorphisms.InfinitesimalDeformationEtaleLocalizationSheaf`,
+`Stacks.Thickenings.derivationActionSheaf_comp_etaleLocalization` in
+`StacksFrontier/AlgebraicGeometry/MoreMorphisms/InfinitesimalDeformationEtaleLocalizationSheaf.lean`,
 which carries the tag. The statement below is the same assertion restricted to affine ambient
 schemes and affine bases, so it is no longer a statement of the whole tag and no longer carries
 it; what it still contributes is the affine *model* of the construction, in which `𝒞_{T_n/T_n'}`
@@ -150,7 +150,7 @@ noncomputable def conormalTransport [IsAffine T₁'] [IsAffine T₂']
   letI := conormalModuleAlong hi₁ a₁
   letI := conormalModuleAlong hi₂ (a₂ ≫ f)
   { toFun := fun y ↦
-      ⟨h'.appTop.hom (y : Γ(T₁', (⊤ : T₁'.Opens))), mem_ker_appTop_of_comm cT y.property⟩
+      ⟨h'.appTop.hom (y : Γ(T₁', (⊤ : T₁'.Opens))), mem_ker_appTop_of_comm cT y.2⟩
     map_add' := fun y z ↦ Subtype.ext (by
       simp only [AddMemClass.coe_add]
       exact map_add _ _ _)

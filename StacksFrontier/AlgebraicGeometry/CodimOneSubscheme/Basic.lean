@@ -118,10 +118,10 @@ theorem height_eq_one_of_mem_associatedPrimes_ker_app
   have hφ : Function.Surjective (i.app U).hom := Scheme.Hom.app_surjective i U hU
   obtain ⟨hq, hcomap⟩ := associatedPrime_map_of_surjective hφ hp
   -- the point of `Z` named by the associated prime pushed into `Γ(Z, i⁻¹U)`
-  set q : PrimeSpectrum Γ(Z, i ⁻¹ᵁ U) := ⟨p.map (i.app U).hom, hq.toIsPrime⟩
+  set q : PrimeSpectrum Γ(Z, i ⁻¹ᵁ U) := ⟨p.map (i.app U).hom, hq.1⟩
   set x : Z := hV.fromSpec.base q with hxdef
   have hxV : x ∈ i ⁻¹ᵁ U := by
-    change hV.fromSpec.base q ∈ ((i ⁻¹ᵁ U : Z.Opens) : Set Z)
+    show hV.fromSpec.base q ∈ ((i ⁻¹ᵁ U : Z.Opens) : Set Z)
     rw [← hV.range_fromSpec]
     exact ⟨q, rfl⟩
   have hprime : hV.primeIdealOf ⟨x, hxV⟩ = q := by
@@ -139,14 +139,14 @@ theorem height_eq_one_of_mem_associatedPrimes_ker_app
   have hgen : closure ({x} : Set Z) ∈ irreducibleComponents Z :=
     (schemeAssociatedPoints_eq_genericPoints_of_hasNoEmbeddedPoints Z hno).le hassoc
   -- and the codimension of the closure of its image is the height of `p`
-  have hpU : hU.primeIdealOf ⟨i.base x, hxV⟩ = ⟨p, hp.toIsPrime⟩ := by
+  have hpU : hU.primeIdealOf ⟨i.base x, hxV⟩ = ⟨p, hp.1⟩ := by
     rw [← IsAffineOpen.comap_primeIdealOf_appLE U hU (i ⁻¹ᵁ U) hV le_rfl hxV,
       Scheme.Hom.appLE_eq_app, hprime]
     exact PrimeSpectrum.ext hcomap
-  have hfs : hU.fromSpec.base ⟨p, hp.toIsPrime⟩ = i.base x := by
+  have hfs : hU.fromSpec.base ⟨p, hp.1⟩ = i.base x := by
     rw [← hpU]
     exact hU.fromSpec_primeIdealOf ⟨i.base x, hxV⟩
-  rw [← codimension_closureSingleton_base hU.fromSpec ⟨p, hp.toIsPrime⟩, hfs]
+  rw [← codimension_closureSingleton_base hU.fromSpec ⟨p, hp.1⟩, hfs]
   exact hcodim _ hgen x rfl
 
 /-- **One equation for a codimension-one closed subscheme on an affine chart.** If `Z` is a

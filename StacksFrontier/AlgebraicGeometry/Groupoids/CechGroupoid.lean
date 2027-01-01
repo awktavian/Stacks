@@ -113,23 +113,28 @@ noncomputable def cechGroupoid : GroupoidScheme S where
   left_identity := by
     intro T g w
     apply pullback.hom_ext <;>
-      simp
+      simp [pullback.lift_fst, pullback.lift_snd, pullback.lift_fst_assoc,
+        pullback.lift_snd_assoc]
   right_identity := by
     intro T g w
     apply pullback.hom_ext <;>
-      simp
+      simp [pullback.lift_fst, pullback.lift_snd, pullback.lift_fst_assoc,
+        pullback.lift_snd_assoc]
   left_inverse := by
     intro T g w
     apply pullback.hom_ext <;>
-      simp
+      simp [pullback.lift_fst, pullback.lift_snd, pullback.lift_fst_assoc,
+        pullback.lift_snd_assoc]
   right_inverse := by
     intro T g w
     apply pullback.hom_ext <;>
-      simp
+      simp [pullback.lift_fst, pullback.lift_snd, pullback.lift_fst_assoc,
+        pullback.lift_snd_assoc]
   assoc := by
     intro T g₁ g₂ g₃ w₁₂ w₂₃ w w'
     apply pullback.hom_ext <;>
-      simp
+      simp [pullback.lift_fst, pullback.lift_snd, pullback.lift_fst_assoc,
+        pullback.lift_snd_assoc]
 
 /-- The objects of the Čech groupoid of `f` are `X`. -/
 @[simp]

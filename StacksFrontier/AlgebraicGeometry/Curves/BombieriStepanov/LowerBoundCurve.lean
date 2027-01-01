@@ -86,15 +86,8 @@ theorem exists_lower_bound_of_isCurve [Fintype k] (pr : ℕ) [Fact pr.Prime] [Ch
     rw [hrange] at h
     exact h
   have : Algebra.EssFiniteType F₀ X.functionField := Algebra.EssFiniteType.of_comp k F₀ _
-  have : Module.Finite F₀ X.functionField :=
-    Algebra.finite_of_essFiniteType_of_isAlgebraic (F := F₀) (E := X.functionField)
+  have : FiniteDimensional F₀ X.functionField := Algebra.finite_of_essFiniteType_of_isAlgebraic
   have htr₀ : Algebra.trdeg k F₀ = 1 := by
-    have : FaithfulSMul k F₀ :=
-      (faithfulSMul_iff_algebraMap_injective k F₀).2 (algebraMap k F₀).injective
-    have : FaithfulSMul F₀ X.functionField :=
-      (faithfulSMul_iff_algebraMap_injective F₀ X.functionField).2
-        (algebraMap F₀ X.functionField).injective
-    have : IsScalarTower k F₀ X.functionField := IntermediateField.isScalarTower_mid' F₀
     have h := trdeg_add_eq k F₀ (A := X.functionField)
     rw [_root_.trdeg_eq_zero (R := F₀) (A := X.functionField), add_zero, htrK] at h
     exact h
@@ -102,7 +95,7 @@ theorem exists_lower_bound_of_isCurve [Fintype k] (pr : ℕ) [Fact pr.Prime] [Ch
   let e : RatFunc k ≃ₐ[k] F₀ := RatFunc.algEquivOfTranscendental x hx
   let : Algebra k[X] F₀ := ((e : RatFunc k →+* F₀).comp (algebraMap k[X] (RatFunc k))).toAlgebra
   have : IsScalarTower k k[X] F₀ := IsScalarTower.of_algebraMap_eq fun c => by
-    change algebraMap k F₀ c = e (algebraMap k[X] (RatFunc k) (algebraMap k k[X] c))
+    show algebraMap k F₀ c = e (algebraMap k[X] (RatFunc k) (algebraMap k k[X] c))
     rw [← IsScalarTower.algebraMap_apply, AlgEquiv.commutes]
   have : IsFractionRing k[X] F₀ :=
     IsLocalization.isLocalization_of_algEquiv (nonZeroDivisors k[X])
@@ -125,8 +118,8 @@ theorem exists_lower_bound_of_isCurve [Fintype k] (pr : ℕ) [Fact pr.Prime] [Ch
     rw [← IsScalarTower.algebraMap_apply k A X.functionField]
     rfl
   have hM : ∀ m : ℕ, m ≠ 0 →
-      {ψ : PointsOver A (algebraMap k Ω) | ∀ a, ψ.val a ^ (Fintype.card k ^ m) = ψ.val a}.Finite ∧
-      {ψ : PointsOver A (algebraMap k Ω) | ∀ a, ψ.val a ^ (Fintype.card k ^ m) = ψ.val a}.ncard ≤
+      {ψ : PointsOver A (algebraMap k Ω) | ∀ a, ψ.1 a ^ (Fintype.card k ^ m) = ψ.1 a}.Finite ∧
+      {ψ : PointsOver A (algebraMap k Ω) | ∀ a, ψ.1 a ^ (Fintype.card k ^ m) = ψ.1 a}.ncard ≤
         N m := fun m hm =>
     ncard_frobFixed_le pr p hdvr hkA (algebraMap k Ω) hm (N m) (hNcard m hm)
   obtain ⟨C, m₀, d, f, hd, h2d, hqf, hbound⟩ :=

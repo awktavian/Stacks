@@ -70,8 +70,7 @@ neighbourhood contained in it whose inclusion is a quasi-compact morphism, so th
 theorem exists_isAffineOpen_quasiCompact_ι_mem_le {S : Scheme.{u}} [QuasiSeparatedSpace S]
     (U : S.Opens) {x : S} (hx : x ∈ U) :
     ∃ W : S.Opens, IsAffineOpen W ∧ x ∈ W ∧ W ≤ U ∧ QuasiCompact W.ι := by
-  obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWU⟩ :=
-    S.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
+  obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWU⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
   exact ⟨W, hW, hxW, hWU, quasiCompact_ι_of_isCompact W hW.isCompact⟩
 
 /-- The quasi-compact case of [Stacks, Tag 0CNX], with the comparison over `U` presented
@@ -101,7 +100,7 @@ theorem exists_integral_surjective_extension_isOpenImmersion {S : Scheme.{u}} (U
           rw [Category.assoc, pullback.condition]
       _ = f ≫ U.ι := by rw [← Category.assoc, hw]
   · rw [Scheme.Hom.comp_base]
-    change Set.range ((pullback.fst a U.ι).base ∘ e.hom.left.base) = _
+    show Set.range ((pullback.fst a U.ι).base ∘ e.hom.left.base) = _
     rw [Set.range_comp, Set.range_eq_univ.mpr hsurj, Set.image_univ,
       IsOpenImmersion.range_pullbackFst, Scheme.Opens.opensRange_ι]
 

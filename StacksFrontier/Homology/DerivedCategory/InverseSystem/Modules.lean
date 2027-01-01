@@ -6,7 +6,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
 public import Mathlib.CategoryTheory.Functor.OfSequence
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Order.Int.ConditionallyCompleteOrder
+public import Mathlib.Data.Int.ConditionallyCompleteOrder
 
 @[expose] public section
 
@@ -337,6 +337,7 @@ noncomputable def Tel (N : ∀ n, ModuleCat.{max u v} (A n))
         ≫ (ModuleCat.restrictScalarsComp' (f (n+k)) (Fcomp A f n k) (Fcomp A f n (k+1)) rfl).inv.app
             (N n)
 
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The ring homomorphism `(Rfun A f).map` of the morphism `op (n+k) ⟶ op n` is the composite
 `Fcomp n k`. -/
 lemma Rmap_eq_Fcomp (n k : ℕ) :

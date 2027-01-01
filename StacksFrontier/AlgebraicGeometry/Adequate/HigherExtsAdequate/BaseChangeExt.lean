@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
 public import StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.Descent
 public import StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.Restriction
 public import StacksFrontier.AlgebraicGeometry.Adequate.HigherExtsAdequate.Basic
@@ -246,10 +245,10 @@ attribute [local instance] moduleValuedFunctor_enoughInjectives in
 then the counit gives a bijection
 `Ext^n(F, B ↦ G(A' ⊗[A] B)) ≃ Ext^n(F|_{A'}, G)`. -/
 theorem extMap_restrictFunctorAdjunction_bijective
-    [HasExt.{t} (PresheafOfModules.{max (u + 1) w} (algebraRingDiagram.{u} A))]
-    [HasExt.{t'} (PresheafOfModules.{max (u + 1) w} (algebraRingDiagram.{u} A'))]
-    (F : PresheafOfModules.{max (u + 1) w} (algebraRingDiagram.{u} A))
-    (G : PresheafOfModules.{max (u + 1) w} (algebraRingDiagram.{u} A')) (n : ℕ) :
+    [HasExt.{t} (ModuleValuedFunctor.{max (u + 1) w, u} A)]
+    [HasExt.{t'} (ModuleValuedFunctor.{max (u + 1) w, u} A')]
+    (F : ModuleValuedFunctor.{max (u + 1) w, u} A)
+    (G : ModuleValuedFunctor.{max (u + 1) w, u} A') (n : ℕ) :
     Function.Bijective
       (Stacks.ExtAdjunction.extMap (restrictFunctorAdjunction.{max (u + 1) w} f) F G n) :=
   Stacks.ExtAdjunction.extMap_bijective _ F G n
@@ -257,11 +256,11 @@ theorem extMap_restrictFunctorAdjunction_bijective
 /-- If the restriction of `F` to `A'`-algebras is projective, then the positive-degree extension
 groups from `F` to every functor of the form `B ↦ G(A' ⊗[A] B)` vanish. -/
 theorem subsingleton_ext_pushforward_of_projective_restrictFunctor
-    [HasExt.{t} (PresheafOfModules.{max (u + 1) w} (algebraRingDiagram.{u} A))]
-    [HasExt.{t'} (PresheafOfModules.{max (u + 1) w} (algebraRingDiagram.{u} A'))]
-    (F : PresheafOfModules.{max (u + 1) w} (algebraRingDiagram.{u} A))
+    [HasExt.{t} (ModuleValuedFunctor.{max (u + 1) w, u} A)]
+    [HasExt.{t'} (ModuleValuedFunctor.{max (u + 1) w, u} A')]
+    (F : ModuleValuedFunctor.{max (u + 1) w, u} A)
     (hF : Projective ((restrictFunctor.{max (u + 1) w, u, u, u} f).obj F))
-    (G : PresheafOfModules.{max (u + 1) w} (algebraRingDiagram.{u} A')) (n : ℕ) :
+    (G : ModuleValuedFunctor.{max (u + 1) w, u} A') (n : ℕ) :
     Subsingleton (Abelian.Ext.{t} F
       ((PresheafOfModules.pushforward.{max (u + 1) w} (baseChangeRingHom f)).obj G) (n + 1)) := by
   have : Subsingleton (Abelian.Ext.{t'} ((restrictFunctor.{max (u + 1) w, u, u, u} f).obj F) G

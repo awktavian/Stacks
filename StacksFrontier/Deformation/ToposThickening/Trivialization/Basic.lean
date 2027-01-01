@@ -33,7 +33,7 @@ direct images, and `f_* ⋙ g_*` is not `𝟭` on the nose even when `f` and `g`
 equivalences.
 
 The compatibility with the structure map is stated on underlying sheaves of sets, through
-`AlgebraicGeometry.RingedSite.forgetRing`, because that is the form in which the composite
+`AlgebraicGeometry.RingedTopos.forgetRing`, because that is the form in which the composite
 structure map is computed (`AlgebraicGeometry.RingedToposHom.comp_fSharp_forget`) and the form
 the consumers of this definition use.
 
@@ -49,13 +49,13 @@ the extensionality lemma lets clients use `ext` without unpacking the witness.
 @[expose] public section
 
 open CategoryTheory
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 
 universe v u w v' u' w'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

@@ -117,7 +117,7 @@ theorem infLift_comp_sV {w : P →ₐ[A'] C.obj} {v : Q →ₐ[A'] C.obj} (hv : 
     {ℓ : P →ₐ[A'] C'.obj} (hℓ : e.q.hom.hom.comp ℓ = w) {E : Q →ₗ[A'] C'.obj}
     (hE : E ∈ K2 e v sV tV) : (infLift b hb sV tV hv hℓ hE).comp sV = ℓ := by
   ext x
-  change infBase b hb hv hℓ (sV x) + E (sV x) = ℓ x
+  show infBase b hb hv hℓ (sV x) + E (sV x) = ℓ x
   rw [K2_sV sV tV hE, add_zero, ← AlgHom.comp_apply, infBase_comp_sV b hb sV hsV]
 
 include htV in
@@ -126,7 +126,7 @@ theorem infLift_comp_tV {w : P →ₐ[A'] C.obj} {v : Q →ₐ[A'] C.obj} (hv : 
     {ℓ : P →ₐ[A'] C'.obj} (hℓ : e.q.hom.hom.comp ℓ = w) {E : Q →ₗ[A'] C'.obj}
     (hE : E ∈ K2 e v sV tV) : (infLift b hb sV tV hv hℓ hE).comp tV = ℓ := by
   ext x
-  change infBase b hb hv hℓ (tV x) + E (tV x) = ℓ x
+  show infBase b hb hv hℓ (tV x) + E (tV x) = ℓ x
   rw [K2_tV sV tV hE, add_zero, ← AlgHom.comp_apply, infBase_comp_tV b hb tV htV]
 
 include hsV in
@@ -148,7 +148,7 @@ theorem map_infOf {w : P →ₐ[A'] C.obj} {v : Q →ₐ[A'] C.obj} (hv : b.app 
     {ℓ : P →ₐ[A'] C'.obj} (hℓ : e.q.hom.hom.comp ℓ = w) {E : Q →ₗ[A'] C'.obj}
     (hE : E ∈ K2 e v sV tV) : G.arr.map e.q (infOf b hb sV tV hv hℓ hE) = G.idt w := by
   rw [infOf, b.natural]
-  change b.app C (e.q.hom.hom.comp (addLift E hE.1.1 _ _)) = _
+  show b.app C (e.q.hom.hom.comp (addLift E hE.1.1 _ _)) = _
   rw [addLift_reduce, hv]
 
 /-- The infinitesimal automorphism of the zero derivation is the identity of `ℓ`. -/
@@ -210,8 +210,8 @@ theorem fib3Proj_red (hκ : Cardinal.aleph0 < κ) (k : Fin 3) :
   ext x
   fin_cases k
   · rfl
-  · exact x.property.1.symm
-  · exact x.property.2.symm
+  · exact x.2.1.symm
+  · exact x.2.2.symm
 
 /-- Each projection of the algebra of triples sends a lift of `v` through the reduction of the
 algebra of triples to a lift of `v` through `e`. -/
@@ -219,7 +219,7 @@ private theorem comp_fib3Proj_red (hκ : Cardinal.aleph0 < κ) {v : Q →ₐ[A']
     {H : Q →ₐ[A'] (fib3 e hκ).obj} (hH : (fib3Sq e hκ).q.hom.hom.comp H = v) (k : Fin 3) :
     e.q.hom.hom.comp ((fib3Proj e hκ k).hom.hom.comp H) = v := by
   rw [← AlgHom.comp_assoc]
-  change ((fib3Proj e hκ k) ≫ e.q).hom.hom.comp H = v
+  show ((fib3Proj e hκ k) ≫ e.q).hom.hom.comp H = v
   rw [fib3Proj_red, hH]
 
 /-- A lift of `v` whose chart image is `infOf E` is the lift `vt + E`. -/
@@ -302,21 +302,21 @@ theorem comp_infOf (hκ : Cardinal.aleph0 < κ) {w : P →ₐ[A'] C.obj} {v : Q 
   set σ := fib3Sigma e hκ 1 1
   have hσH : σ.hom.hom.comp H = infLift b hb sV tV hv hℓ (add_mem hE₁ hE₂) := by
     ext x
-    have e₀ : (H x).val.1 = vt x := AlgHom.congr_fun hH₀ x
-    have e₁ : (H x).val.2.1 = f₁ x := AlgHom.congr_fun hH₁ x
-    have e₂ : (H x).val.2.2 = f₂ x := AlgHom.congr_fun hH₂ x
-    change (H x).val.1 + 1 * ((H x).val.2.1 - (H x).val.1) + 1 * ((H x).val.2.2 - (H x).val.1) =
+    have e₀ : (H x).1.1 = vt x := AlgHom.congr_fun hH₀ x
+    have e₁ : (H x).1.2.1 = f₁ x := AlgHom.congr_fun hH₁ x
+    have e₂ : (H x).1.2.2 = f₂ x := AlgHom.congr_fun hH₂ x
+    show (H x).1.1 + 1 * ((H x).1.2.1 - (H x).1.1) + 1 * ((H x).1.2.2 - (H x).1.1) =
       vt x + (E₁ + E₂) x
     rw [e₀, e₁, e₂]
-    change vt x + 1 * (vt x + E₁ x - vt x) + 1 * (vt x + E₂ x - vt x) = vt x + (E₁ x + E₂ x)
+    show vt x + 1 * (vt x + E₁ x - vt x) + 1 * (vt x + E₂ x - vt x) = vt x + (E₁ x + E₂ x)
     ring
   have hσ₁ : σ.hom.hom.comp L₁ = f₁ := by
     ext x
-    change vt x + 1 * (f₁ x - vt x) + 1 * (vt x - vt x) = f₁ x
+    show vt x + 1 * (f₁ x - vt x) + 1 * (vt x - vt x) = f₁ x
     ring
   have hσ₂ : σ.hom.hom.comp L₂ = f₂ := by
     ext x
-    change vt x + 1 * (vt x - vt x) + 1 * (f₂ x - vt x) = f₂ x
+    show vt x + 1 * (vt x - vt x) + 1 * (f₂ x - vt x) = f₂ x
     ring
   have key : G.arr.map σ Gc = G.comp (infOf b hb sV tV hv hℓ hE₁) (infOf b hb sV tV hv hℓ hE₂)
       (by rw [src_infOf b hb sV tV hsV, tgt_infOf b hb sV tV htV]) := by
@@ -354,12 +354,12 @@ theorem map_sigma_eq_infOf (hκ : Cardinal.aleph0 < κ) {w : P →ₐ[A'] C.obj}
   have hH₂ := eq_infLift_of_app_eq_infOf b hb sV tV hv hℓ hE₂ (hHred 2) ((hbH 2).trans h₂)
   rw [← hHb, b.natural]
   refine congrArg (b.app C') (AlgHom.ext fun x ↦ ?_)
-  have e₀ : (H x).val.1 = infBase b hb hv hℓ x := AlgHom.congr_fun hH₀ x
-  have e₁ : (H x).val.2.1 = infBase b hb hv hℓ x + E₁ x :=
+  have e₀ : (H x).1.1 = infBase b hb hv hℓ x := AlgHom.congr_fun hH₀ x
+  have e₁ : (H x).1.2.1 = infBase b hb hv hℓ x + E₁ x :=
     AlgHom.congr_fun hH₁ x
-  have e₂ : (H x).val.2.2 = infBase b hb hv hℓ x + E₂ x :=
+  have e₂ : (H x).1.2.2 = infBase b hb hv hℓ x + E₂ x :=
     AlgHom.congr_fun hH₂ x
-  change (H x).val.1 + c₁ * ((H x).val.2.1 - (H x).val.1) + c₂ * ((H x).val.2.2 - (H x).val.1) =
+  show (H x).1.1 + c₁ * ((H x).1.2.1 - (H x).1.1) + c₂ * ((H x).1.2.2 - (H x).1.1) =
     infBase b hb hv hℓ x + (c₁ • E₁ + c₂ • E₂) x
   rw [e₀, e₁, e₂, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul,
     smul_eq_mul]
@@ -502,7 +502,7 @@ theorem conjK_add_smul (hκ : Cardinal.aleph0 < κ) {E₁ E₂ : Q →ₗ[A'] C'
   have hσL : (fib3Sigma e hκ c₁ c₂).hom.hom.comp L = infLift b hb sV tV hv hℓ
       (add_mem (Submodule.smul_mem _ c₁ hE₁) (Submodule.smul_mem _ c₂ hE₂)) := by
     ext x
-    change vt x + c₁ * ((vt x + E₁ x) - vt x) + c₂ * ((vt x + E₂ x) - vt x) =
+    show vt x + c₁ * ((vt x + E₁ x) - vt x) + c₂ * ((vt x + E₂ x) - vt x) =
       vt x + (c₁ • E₁ + c₂ • E₂) x
     rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul, smul_eq_mul]
     ring
@@ -555,26 +555,25 @@ theorem conjK_smul (hκ : Cardinal.aleph0 < κ) (c : C'.obj) {E : Q →ₗ[A'] C
 
 /-- Conjugation of derivations commutes with the action of `A'` on `K2 e v sV tV`. -/
 theorem conjK_smul' (hκ : Cardinal.aleph0 < κ) (a : A') (E : K2 e v sV tV) :
-    conjK b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt (a • E).property =
-      a • conjK b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt E.property := by
-  have h : ((a • E : K2 e v sV tV) : Q →ₗ[A'] C'.obj) = algebraMap A' C'.obj a • E.val :=
-    (algebraMap_smul C'.obj a E.val).symm
+    conjK b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt (a • E).2 =
+      a • conjK b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt E.2 := by
+  have h : ((a • E : K2 e v sV tV) : Q →ₗ[A'] C'.obj) = algebraMap A' C'.obj a • E.1 :=
+    (algebraMap_smul C'.obj a E.1).symm
   rw [conjK_congr b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt h _
-    (Submodule.smul_mem _ (algebraMap A' C'.obj a) E.property), conjK_smul b hb sV tV hsV htV hv hv'
+    (Submodule.smul_mem _ (algebraMap A' C'.obj a) E.2), conjK_smul b hb sV tV hsV htV hv hv'
       hℓ hℓ' hrs hrt hκ, algebraMap_smul]
 
 /-- **Conjugation as an `A'`-linear map.** -/
 noncomputable def conjLin (hκ : Cardinal.aleph0 < κ) : K2 e v sV tV →ₗ[A'] K2 e v' sV tV where
-  toFun E := ⟨conjK b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt E.property,
-    conjK_mem b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt E.property⟩
-  map_add' E₁ E₂ := Subtype.ext (conjK_add b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt hκ E₁.property
-      E₂.property)
+  toFun E := ⟨conjK b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt E.2,
+    conjK_mem b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt E.2⟩
+  map_add' E₁ E₂ := Subtype.ext (conjK_add b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt hκ E₁.2 E₂.2)
   map_smul' a E := Subtype.ext (conjK_smul' b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt hκ a E)
 
 /-- The linear map `conjLin` sends `E` to `conjK E`. -/
 theorem conjLin_apply (hκ : Cardinal.aleph0 < κ) (E : K2 e v sV tV) :
     (conjLin b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt hκ E : Q →ₗ[A'] C'.obj) =
-      conjK b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt E.property := rfl
+      conjK b hb sV tV hsV htV hv hv' hℓ hℓ' hrs hrt E.2 := rfl
 
 end Conj
 
@@ -625,7 +624,7 @@ theorem conjK_infOf (hκ : Cardinal.aleph0 < κ) {w : P →ₐ[A'] C.obj} {v : Q
       (by rw [src_infOf b hb sV tV hsV, tgt_infOf b hb sV tV htV]) ?_
     rw [comp_infOf b hb sV tV hsV htV hκ hv hℓ hF (neg_mem hF), tgt_infOf b hb sV tV htV]
     rw [← infOf_zero b hb sV tV hv hℓ]
-    exact congrArg (fun E' : {E' // E' ∈ K2 e v sV tV} ↦ infOf b hb sV tV hv hℓ E'.property)
+    exact congrArg (fun E' : {E' // E' ∈ K2 e v sV tV} ↦ infOf b hb sV tV hv hℓ E'.2)
       (Subtype.ext (add_neg_cancel F) : (⟨F + -F, add_mem hF (neg_mem hF)⟩ :
         {E' // E' ∈ K2 e v sV tV}) = ⟨0, zero_mem _⟩)
   rw [Groupoid.conj]
@@ -635,7 +634,7 @@ theorem conjK_infOf (hκ : Cardinal.aleph0 < κ) {w : P →ₐ[A'] C.obj} {v : Q
   rw [G.comp_eq' rfl (comp_infOf b hb sV tV hsV htV hκ hv hℓ hE (neg_mem hF)) _
     (by rw [src_infOf b hb sV tV hsV, tgt_infOf b hb sV tV htV]),
     comp_infOf b hb sV tV hsV htV hκ hv hℓ hF (add_mem hE (neg_mem hF))]
-  exact congrArg (fun E' : {E' // E' ∈ K2 e v sV tV} ↦ infOf b hb sV tV hv hℓ E'.property)
+  exact congrArg (fun E' : {E' // E' ∈ K2 e v sV tV} ↦ infOf b hb sV tV hv hℓ E'.2)
     (Subtype.ext (show E = F + (E + -F) by abel) : (⟨E, hE⟩ : {E' // E' ∈ K2 e v sV tV}) =
       ⟨F + (E + -F), add_mem hF (add_mem hE (neg_mem hF))⟩)
 
@@ -671,10 +670,10 @@ theorem postcomp_mem_K2 {v : Q →ₐ[A'] C.obj} {v₂ : Q →ₐ[A'] D.obj}
     postcomp φ E ∈ K2 e₂ v₂ sV tV := by
   refine ⟨⟨mem_Der_postcomp φ hv₂ hE.1.1, LinearMap.mem_ker.mpr ?_⟩, LinearMap.mem_ker.mpr ?_⟩
   · ext x
-    change φ.top.hom.hom (E (sV x)) = 0
+    show φ.top.hom.hom (E (sV x)) = 0
     rw [K2_sV sV tV hE, map_zero]
   · ext x
-    change φ.top.hom.hom (E (tV x)) = 0
+    show φ.top.hom.hom (E (tV x)) = 0
     rw [K2_tV sV tV hE, map_zero]
 
 /-- **The map of `K₂` induced by a map of thickenings**, `A'`-linear. -/
@@ -683,12 +682,12 @@ def K2Map {v : Q →ₐ[A'] C.obj} {v₂ : Q →ₐ[A'] D.obj} (hv₂ : φ.bot.h
   LinearMap.codRestrict ((K2 e₂ v₂ sV tV).restrictScalars A')
     (LinearMap.llcomp A' Q C'.obj D'.obj φ.top.hom.hom.toLinearMap ∘ₗ
       (K2 e v sV tV).subtype.restrictScalars A')
-    (fun E ↦ postcomp_mem_K2 sV tV φ hv₂ E.property)
+    (fun E ↦ postcomp_mem_K2 sV tV φ hv₂ E.2)
 
 /-- The map `K2Map` sends `E` to its postcomposition with `φ`. -/
 theorem K2Map_apply {v : Q →ₐ[A'] C.obj} {v₂ : Q →ₐ[A'] D.obj}
     (hv₂ : φ.bot.hom.hom.comp v = v₂) (E : K2 e v sV tV) :
-    (K2Map sV tV φ hv₂ E : Q →ₗ[A'] D'.obj) = postcomp φ E.val := rfl
+    (K2Map sV tV φ hv₂ E : Q →ₗ[A'] D'.obj) = postcomp φ E.1 := rfl
 
 /-- The map `φ` of thickenings carries `infBase` for `ℓ` to `infBase` for the image of `ℓ`. -/
 theorem infBase_map {w : P →ₐ[A'] C.obj} {v : Q →ₐ[A'] C.obj} (hv : b.app C v = G.idt w)
@@ -712,7 +711,7 @@ theorem map_top_infOf {w : P →ₐ[A'] C.obj} {v : Q →ₐ[A'] C.obj} (hv : b.
   rw [infOf, b.natural]
   refine congrArg (b.app D') (AlgHom.ext fun x ↦ ?_)
   have h := congrArg (fun f : Q →ₐ[A'] D'.obj ↦ f x) (infBase_map b hb φ hv hℓ hv₂ hvv hℓ₂)
-  change φ.top.hom.hom (infBase b hb hv hℓ x + E x) = infBase b hb hv₂ hℓ₂ x + φ.top.hom.hom (E x)
+  show φ.top.hom.hom (infBase b hb hv hℓ x + E x) = infBase b hb hv₂ hℓ₂ x + φ.top.hom.hom (E x)
   rw [map_add]
   exact congrArg (· + φ.top.hom.hom (E x)) h
 

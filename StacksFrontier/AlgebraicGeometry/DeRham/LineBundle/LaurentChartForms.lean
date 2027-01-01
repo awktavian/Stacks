@@ -219,7 +219,7 @@ theorem generator_overIsoUnitOfBijectiveSmul {C : Type u₁} [Category.{v₁} C]
       Function.Bijective (fun r : R.obj.obj (op V) => r • L.val.map f.op s)) :
     ((overIsoUnitOfBijectiveSmul L U s hs).inv.val.app (op (Over.mk (𝟙 U)))).hom
         (1 : (R.over U).obj.obj (op (Over.mk (𝟙 U)))) = s := by
-  change (1 : (R.over U).obj.obj (op (Over.mk (𝟙 U)))) •
+  show (1 : (R.over U).obj.obj (op (Over.mk (𝟙 U)))) •
       (show (L.over U).val.obj (op (Over.mk (𝟙 U))) from L.val.map (𝟙 U).op s) = s
   rw [one_smul, op_id, PresheafOfModules.map_id]
   rfl
@@ -252,7 +252,7 @@ theorem Situation.laurentStructureHom_eq_incl (U : D.X.Opens) (r : Γ(D.X, U)) :
         D.laurentAlgebra.toPresheafGradedAlgebra.incl 0
           (show (D.tensorPower 0).val.obj (op U) from s) := by
     intro s
-    change s • (1 : D.laurentAlgebra.toPresheafGradedAlgebra.Total (op U)) = _
+    show s • (1 : D.laurentAlgebra.toPresheafGradedAlgebra.Total (op U)) = _
     rw [Stacks.GradedAlgebra.one_eq_incl, ← Stacks.GradedAlgebra.incl_smul]
     exact congrArg (D.laurentAlgebra.toPresheafGradedAlgebra.incl 0) (mul_one s)
   exact key r
@@ -431,8 +431,8 @@ into an affine open of `S`.** This is
 `Stacks.LineBundle.Situation.exists_trivializing_affineOpen_over_affine` with the trivialization
 converted into the chart datum the local computation of Tag 0FUF uses. -/
 theorem Situation.exists_laurentChart_over_affine (x : D.X) :
-    ∃ (U : D.X.affineOpens) (V : D.S.affineOpens), x ∈ U.val ∧ U.val ≤ D.f ⁻¹ᵁ V.val ∧
-      Nonempty (D.LaurentChart U.val) := by
+    ∃ (U : D.X.affineOpens) (V : D.S.affineOpens), x ∈ U.1 ∧ U.1 ≤ D.f ⁻¹ᵁ V.1 ∧
+      Nonempty (D.LaurentChart U.1) := by
   obtain ⟨U, V, hxU, hUV, ⟨e⟩⟩ := D.exists_trivializing_affineOpen_over_affine x
   exact ⟨U, V, hxU, hUV, ⟨Situation.LaurentChart.ofTrivialization e⟩⟩
 
@@ -440,8 +440,8 @@ theorem Situation.exists_laurentChart_over_affine (x : D.X) :
 `X`.** This is the cover over which the proof of Tag 0FUF computes. -/
 theorem Situation.exists_laurentChart_cover_over_affine :
     ∃ (I : Type u) (U : I → D.X.affineOpens) (V : I → D.S.affineOpens),
-      (⨆ i, (U i).val) = ⊤ ∧ (∀ i, (U i).val ≤ D.f ⁻¹ᵁ (V i).val) ∧
-        ∀ i, Nonempty (D.LaurentChart (U i).val) := by
+      (⨆ i, (U i).1) = ⊤ ∧ (∀ i, (U i).1 ≤ D.f ⁻¹ᵁ (V i).1) ∧
+        ∀ i, Nonempty (D.LaurentChart (U i).1) := by
   obtain ⟨I, U, V, hcov, hUV, he⟩ := D.exists_affine_trivializing_cover_over_affine
   exact ⟨I, U, V, hcov, hUV,
     fun i => ⟨Situation.LaurentChart.ofTrivialization (he i).some⟩⟩
@@ -473,7 +473,7 @@ theorem Situation.laurentAlgebraSheafIncl_smul (U : D.X.Opens) (n : ℤ)
   have h1 : Stacks.GradedAlgebra.structureMap D.laurentAlgebra.toPresheafGradedAlgebra (op U) a *
         D.laurentAlgebra.toPresheafGradedAlgebra.incl n y =
       a • D.laurentAlgebra.toPresheafGradedAlgebra.incl n y := by
-    change a • (1 : D.laurentAlgebra.toPresheafGradedAlgebra.Total (op U)) * _ = _
+    show a • (1 : D.laurentAlgebra.toPresheafGradedAlgebra.Total (op U)) * _ = _
     rw [Stacks.GradedAlgebra.smul_mul_eq, one_mul]
   refine (congrArg (Stacks.RelativeSpec.ungradedCommUnit D.X D.laurentAlgebra
     D.laurentAlgebra_mul_comm U).hom ?_).trans (map_mul _ _ _)
@@ -489,6 +489,7 @@ theorem Situation.injective_laurentStructureHom {U : D.X.Opens} (hU : IsAffineOp
 
 namespace Situation.LaurentChart
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {D} {U : D.X.Opens} (c : D.LaurentChart U)
 
@@ -890,26 +891,26 @@ across the `Spec`-`Γ` adjunction. -/
 theorem Situation.laurentSectionsIso_hom_eq (D : Situation.{u}) (U : D.X.affineOpens) :
     (D.laurentSectionsIso U).hom =
       (Stacks.RelativeSpec.universalAlgebraMap
-        D.laurentRelativeSpecSituation).right.app (op U.val) :=
+        D.laurentRelativeSpecSituation).right.app (op U.1) :=
   (Stacks.RelativeSpec.universalAlgebraMap_app D.laurentRelativeSpecSituation U).symm
 
 /-- **The affine local model carries the structure map of the Laurent algebra sheaf to the
 pullback of functions along the projection `π : L^⋆ ⟶ X`.** -/
 theorem Situation.laurentSectionsIso_hom_laurentStructureHom (D : Situation.{u})
-    (U : D.X.affineOpens) (r : Γ(D.X, U.val)) :
-    (D.laurentSectionsIso U).hom.hom (D.laurentStructureHom U.val r) =
-      (D.laurentSpectrumToBase.app U.val).hom r :=
-  (congrArg (fun k => CommRingCat.Hom.hom k (D.laurentStructureHom U.val r))
+    (U : D.X.affineOpens) (r : Γ(D.X, U.1)) :
+    (D.laurentSectionsIso U).hom.hom (D.laurentStructureHom U.1 r) =
+      (D.laurentSpectrumToBase.app U.1).hom r :=
+  (congrArg (fun k => CommRingCat.Hom.hom k (D.laurentStructureHom U.1 r))
       (D.laurentSectionsIso_hom_eq U)).trans
     (congrArg (fun k => CommRingCat.Hom.hom k r)
-      (Stacks.RelativeSpec.toBase_app D.laurentRelativeSpecSituation U.val)).symm
+      (Stacks.RelativeSpec.toBase_app D.laurentRelativeSpecSituation U.1)).symm
 
 /-- The same identification with the pullback of functions written as a restricted section map,
 the spelling at which it composes with the sections of the structure morphism of `X`. -/
 theorem Situation.laurentSectionsIso_hom_laurentStructureHom' (D : Situation.{u})
-    (U : D.X.affineOpens) (r : Γ(D.X, U.val)) :
-    (D.laurentSectionsIso U).hom.hom (D.laurentStructureHom U.val r) =
-      (D.laurentSpectrumToBase.appLE U.val (D.laurentSpectrumToBase ⁻¹ᵁ U.val) le_rfl).hom r := by
+    (U : D.X.affineOpens) (r : Γ(D.X, U.1)) :
+    (D.laurentSectionsIso U).hom.hom (D.laurentStructureHom U.1 r) =
+      (D.laurentSpectrumToBase.appLE U.1 (D.laurentSpectrumToBase ⁻¹ᵁ U.1) le_rfl).hom r := by
   rw [← Scheme.Hom.app_eq_appLE]
   exact D.laurentSectionsIso_hom_laurentStructureHom U r
 
@@ -923,7 +924,7 @@ theorem Situation.isAffineOpen_laurentPreimage (D : Situation.{u}) {U : D.X.Open
 theorem Situation.laurentPreimage_le_laurentToBase_preimage (D : Situation.{u})
     {U : D.X.Opens} {V : D.S.Opens} (hUV : U ≤ D.f ⁻¹ᵁ V) :
     D.laurentSpectrumToBase ⁻¹ᵁ U ≤ D.laurentToBase ⁻¹ᵁ V := by
-  change D.laurentSpectrumToBase ⁻¹ᵁ U ≤ (D.laurentSpectrumToBase ≫ D.f) ⁻¹ᵁ V
+  show D.laurentSpectrumToBase ⁻¹ᵁ U ≤ (D.laurentSpectrumToBase ≫ D.f) ⁻¹ᵁ V
   rw [Scheme.Hom.comp_preimage]
   exact fun _ hx => hUV hx
 
@@ -934,16 +935,16 @@ image of `U` in `L^⋆`**: `Γ(X, U)[T;T⁻¹] ≅ Γ(L^⋆, π⁻¹U)`. This is
 `Stacks.LineBundle.Situation.LaurentChart.homEquiv` followed by the affine local model
 `Stacks.LineBundle.Situation.laurentSectionsIso`, so that the comparison lands in the sections of
 the structure sheaf of `L^⋆` rather than in the sections of the Laurent algebra sheaf. -/
-def sectionsRingEquiv {D : Situation.{u}} {U : D.X.affineOpens} (ch : D.LaurentChart U.val) :
-    LaurentPolynomial ↥Γ(D.X, U.val) ≃+*
-      Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
-  (ch.homEquiv U.property).trans (D.laurentSectionsIso U).commRingCatIsoToRingEquiv
+def sectionsRingEquiv {D : Situation.{u}} {U : D.X.affineOpens} (ch : D.LaurentChart U.1) :
+    LaurentPolynomial ↥Γ(D.X, U.1) ≃+*
+      Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
+  (ch.homEquiv U.2).trans (D.laurentSectionsIso U).commRingCatIsoToRingEquiv
 
 /-- The ring isomorphism `sectionsRingEquiv` sends a Laurent polynomial `p` to the image of
 `hom p` under `laurentSectionsIso`. -/
 @[simp]
 theorem sectionsRingEquiv_apply {D : Situation.{u}} {U : D.X.affineOpens}
-    (ch : D.LaurentChart U.val) (p : LaurentPolynomial ↥Γ(D.X, U.val)) :
+    (ch : D.LaurentChart U.1) (p : LaurentPolynomial ↥Γ(D.X, U.1)) :
     ch.sectionsRingEquiv p = (D.laurentSectionsIso U).hom.hom (ch.hom p) :=
   rfl
 
@@ -953,15 +954,15 @@ pulled back to `L^⋆`. This is what makes the two sides algebras over `Γ(S, V)
 so what lets the base ring of the affine residue sequence of Tag 0FUF be the functions on an
 affine open of the base. -/
 theorem sectionsRingEquiv_C_appLE {D : Situation.{u}} {U : D.X.affineOpens}
-    (ch : D.LaurentChart U.val) {V : D.S.Opens} (hUV : U.val ≤ D.f ⁻¹ᵁ V) (r : Γ(D.S, V)) :
-    ch.sectionsRingEquiv (LaurentPolynomial.C ((D.f.appLE V U.val hUV).hom r)) =
-      (D.laurentToBase.appLE V (D.laurentSpectrumToBase ⁻¹ᵁ U.val)
+    (ch : D.LaurentChart U.1) {V : D.S.Opens} (hUV : U.1 ≤ D.f ⁻¹ᵁ V) (r : Γ(D.S, V)) :
+    ch.sectionsRingEquiv (LaurentPolynomial.C ((D.f.appLE V U.1 hUV).hom r)) =
+      (D.laurentToBase.appLE V (D.laurentSpectrumToBase ⁻¹ᵁ U.1)
         (D.laurentPreimage_le_laurentToBase_preimage hUV)).hom r :=
   (congrArg (D.laurentSectionsIso U).hom.hom (ch.hom_C _)).trans
     ((D.laurentSectionsIso_hom_laurentStructureHom' U _).trans
       (congrArg (fun k => CommRingCat.Hom.hom k r)
-        (Scheme.Hom.appLE_comp_appLE D.laurentSpectrumToBase D.f V U.val
-          (D.laurentSpectrumToBase ⁻¹ᵁ U.val) hUV le_rfl)))
+        (Scheme.Hom.appLE_comp_appLE D.laurentSpectrumToBase D.f V U.1
+          (D.laurentSpectrumToBase ⁻¹ᵁ U.1) hUV le_rfl)))
 
 /-- **The affine local model of `L^⋆` over the base**: over an affine open `U` of `X` carrying a
 Laurent chart and mapping into an affine open `V` of `S`, the functions on the inverse image of
@@ -973,13 +974,13 @@ sequence of complexes of modules over a base ring `R` with `A` an `R`-algebra, a
 identification is what lets `R` be the functions on an affine open of `S` and `A` the functions
 on an affine open of `X` lying over it. -/
 @[sga "3 VIII 4.7" "special case"]
-def sectionsAlgEquiv {D : Situation.{u}} {U : D.X.affineOpens} (ch : D.LaurentChart U.val)
-    {V : D.S.Opens} (hUV : U.val ≤ D.f ⁻¹ᵁ V) :
+def sectionsAlgEquiv {D : Situation.{u}} {U : D.X.affineOpens} (ch : D.LaurentChart U.1)
+    {V : D.S.Opens} (hUV : U.1 ≤ D.f ⁻¹ᵁ V) :
     letI := Stacks.Smooth.algebraAppLE D.f hUV
     letI := Stacks.Smooth.algebraAppLE D.laurentToBase
       (D.laurentPreimage_le_laurentToBase_preimage hUV)
-    LaurentPolynomial ↥Γ(D.X, U.val) ≃ₐ[↥Γ(D.S, V)]
-      ↥Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
+    LaurentPolynomial ↥Γ(D.X, U.1) ≃ₐ[↥Γ(D.S, V)]
+      ↥Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
   letI := Stacks.Smooth.algebraAppLE D.f hUV
   letI := Stacks.Smooth.algebraAppLE D.laurentToBase
     (D.laurentPreimage_le_laurentToBase_preimage hUV)

@@ -79,7 +79,7 @@ universe u w
 variable (B : BigFppfSite.{u}) {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The big fppf site of the scheme underlying an object of the big fppf site of `S`. -/
-abbrev siteOver (U : BigFppfOver B S hS) := BigFppfOver B U.left.obj U.left.property
+abbrev siteOver (U : BigFppfOver B S hS) := BigFppfOver B U.left.1 U.left.2
 
 /-- A morphism `r : U ⟶ V` of the big fppf site of `S`, read as a 1-morphism of the categories
 fibred in groupoids the two objects represent. -/
@@ -220,14 +220,14 @@ theorem outerSquare_pointLink (q : ValuativeSquare B S hS f) (e : q.DominatingEx
       q.γ.hom.app u =
     q.γ.hom.app (e.k.hom.obj z) ≫
       f.hom.hom.map (q.x.hom.map (Over.mkIdTerminal.from (e.k.hom.obj z))) at hn
-  change (𝟙 _ ≫ q.y.hom.map (e.commute.hom.app z) ≫ 𝟙 _ ≫
+  show (𝟙 _ ≫ q.y.hom.map (e.commute.hom.app z) ≫ 𝟙 _ ≫
       q.γ.hom.app (e.k.hom.obj z) ≫ 𝟙 _) ≫ _ ≫
       (@inv _ _ _ _ (q.γ.hom.app u) hiso ≫ _) = _
   simp only [Category.id_comp, Category.comp_id, Category.assoc]
   rw [← Category.assoc (q.γ.hom.app _) _ _, ← hn]
   simp only [Category.assoc, IsIso.hom_inv_id_assoc]
   rw [← q.y.hom.toFunctor.map_comp, ← q.y.hom.toFunctor.map_comp]
-  change q.y.hom.map _ = q.y.hom.map _ ≫ q.y.hom.map _
+  show q.y.hom.map _ = q.y.hom.map _ ≫ q.y.hom.map _
   rw [← q.y.hom.toFunctor.map_comp]
   congr 1
   exact Over.mkIdTerminal.hom_ext _ _

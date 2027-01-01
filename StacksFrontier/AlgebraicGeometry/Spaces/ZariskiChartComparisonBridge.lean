@@ -41,9 +41,6 @@ around 08GH agree up to a central unit), on the Zariski side by
 `RingTheory.TorIndependence.isIso_ringHomSquareComparisonLS_comp_iff` in between.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -91,6 +88,9 @@ end AlgebraicGeometry.BaseChangeChart
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Chart
@@ -137,10 +137,10 @@ variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 /-- The 08GH transport of a morphism `L f^* K ⟶ K'` of `D_QCoh` of algebraic spaces to the
 underlying schemes. -/
 def representedQuasicoherentTransport
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).obj
-      (representedSpace T).property)
-    (K' : QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T').obj
-      (representedSpace T').property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
+      (representedSpace T).2)
+    (K' : QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T').1
+      (representedSpace T').2)
     (φ : (quasicoherentDerivedModulePullback (representedSpaceMap B S hS g)).obj K ⟶ K') :
     (Stacks.Duality.quasiCoherentDerivedPullback' (B.inclusion.map g.left)).obj
         ((representedDualityQuasicoherentDerivedEquivalence B S hS T).inverse.obj K) ⟶
@@ -215,6 +215,8 @@ end Plain
 
 section Statement
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
@@ -226,8 +228,6 @@ variable {U V U' V' : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S h
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V')]
   (f₀ : U ⟶ V) (g₀ : V' ⟶ V) (f₀' : U' ⟶ V') (g₀' : U' ⟶ U)
 
-omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
-  [IsAffine ((BigFppfOver.toScheme B S hS).obj V')] in
 /-- The étale base change map of an affine square is invertible if and only if the ring-level
 comparison of Stacks 065Z, followed by the étale base change map and an automorphism of the
 identity, is. -/

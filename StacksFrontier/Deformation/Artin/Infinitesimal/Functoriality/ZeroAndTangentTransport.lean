@@ -22,6 +22,7 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
+  CategoryTheory.Under.post
 
 namespace Deformation.Artin
 
@@ -42,7 +43,7 @@ public theorem squareZeroOverMap_eq_of_hom_apply_eq_zero (A : Type u) [CommRing 
       squareZeroRetraction A B S hS toS hA N ≫ squareZeroArrow A B S hS toS hA M := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change Spec.map (CommRingCat.ofHom (TrivSqZeroExt.map f.hom.hom).toRingHom) =
+  show Spec.map (CommRingCat.ofHom (TrivSqZeroExt.map f.hom.hom).toRingHom) =
     Spec.map (CommRingCat.ofHom (TrivSqZeroExt.inlHom A N.obj)) ≫
       Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom A A M.obj).toRingHom)
   rw [← Spec.map_comp]
@@ -96,8 +97,8 @@ public def liftIdToTrivial (A : Type u) [CommRing A] (B : BigFppfSite.{u}) (S : 
     {X : Type v} [Category.{w} X] (p : X ⥤ BigFppfOver B S hS) (x : X)
     (hx : p.obj x = algebraOver A B S hS toS hA) (hp : p.IsFiberedInGroupoids) (M : SiteModule A B)
       :
-    (liftId A B S hS toS hA p x hx).val ⟶ (trivialDeformation A B S hS toS hA p x hx hp M).val :=
-  Under.homMk (trivialDeformation A B S hS toS hA p x hx hp M).val.hom (Category.id_comp _)
+    (liftId A B S hS toS hA p x hx).1 ⟶ (trivialDeformation A B S hS toS hA p x hx hp M).1 :=
+  Under.homMk (trivialDeformation A B S hS toS hA p x hx hp M).1.hom (Category.id_comp _)
 
 @[simp]
 public theorem liftBaseInclusion_right (A : Type u) [CommRing A] (B : BigFppfSite.{u})
@@ -116,7 +117,7 @@ public theorem liftIdToTrivial_right (A : Type u) [CommRing A] (B : BigFppfSite.
     (hx : p.obj x = algebraOver A B S hS toS hA) (hp : p.IsFiberedInGroupoids) (M : SiteModule A B)
       :
     (liftIdToTrivial A B S hS toS hA p x hx hp M).right = (trivialDeformation A B S hS toS hA p x hx
-      hp M).val.hom := rfl
+      hp M).1.hom := rfl
 
 /-- That arrow lies over the square-zero immersion. -/
 public theorem liftIdToTrivial_isHomLift (A : Type u) [CommRing A] (B : BigFppfSite.{u})
@@ -128,17 +129,16 @@ public theorem liftIdToTrivial_isHomLift (A : Type u) [CommRing A] (B : BigFppfS
     (Under.post p).IsHomLift (liftBaseInclusion A B S hS toS hA p x hx hp M)
       (liftIdToTrivial A B S hS toS hA p x hx hp M) := by
   have hlift : p.IsHomLift (squareZeroArrow A B S hS toS hA M) (trivialDeformation A B S hS toS hA p
-    x hx hp M).val.hom :=
+    x hx hp M).1.hom :=
     underFiber_isHomLift p hx (squareZeroArrow A B S hS toS hA M) (trivialDeformation A B S hS toS
       hA p x hx hp M)
-  refine IsHomLift.of_fac' (Under.post p) _ _ (liftId A B S hS toS hA p x
-      hx).property (trivialDeformation
-    A B S hS toS hA p x hx hp M).property ?_
+  refine IsHomLift.of_fac' (Under.post p) _ _ (liftId A B S hS toS hA p x hx).2 (trivialDeformation
+    A B S hS toS hA p x hx hp M).2 ?_
   apply Under.UnderMorphism.ext
   simp only [Under.comp_right, Under.eqToHom_right, Under.post_map, Under.homMk_right,
     liftIdToTrivial_right, liftBaseInclusion_right]
   exact IsHomLift.fac' p (squareZeroArrow A B S hS toS hA M) (trivialDeformation A B S hS toS hA p x
-    hx hp M).val.hom
+    hx hp M).1.hom
 
 /-- Composing that arrow with the chosen cartesian arrow of the trivial deformation gives the
 identity: the retraction is a section of the structure arrow. -/
@@ -161,14 +161,14 @@ public theorem liftId_fiber_end_eq_id (A : Type u) [CommRing A] (B : BigFppfSite
     {X : Type v} [Category.{w} X] (p : X ⥤ BigFppfOver B S hS) (x : X)
     (hx : p.obj x = algebraOver A B S hS toS hA) (_hp : p.IsFiberedInGroupoids)
     (η : liftId A B S hS toS hA p x hx ⟶ liftId A B S hS toS hA p x hx) : η = 𝟙 _ := by
-  have h : (𝟙 x : x ⟶ x) ≫ η.val.right = (𝟙 x : x ⟶ x) := Under.w η.val
+  have h : (𝟙 x : x ⟶ x) ≫ η.1.right = (𝟙 x : x ⟶ x) := Under.w η.1
   exact Functor.Fiber.hom_ext (Under.UnderMorphism.ext
-    ((Category.id_comp η.val.right).symm.trans h))
+    ((Category.id_comp η.1.right).symm.trans h))
 
 /-- Restriction of the identity endomorphism is the identity. -/
 public theorem fiberEndRestrict_id_source {C : Type*} [Category C] {Y : Type*} [Category Y]
     (q : Y ⥤ C) (hq : q.IsFiberedInGroupoids) {U V : C} {g : V ⟶ U} {a : q.Fiber U}
-    {b : q.Fiber V} (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) :
+    {b : q.Fiber V} (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) :
     fiberEndRestrict q hq φ hφ (𝟙 a) = 𝟙 b :=
   (fiberEndRestrict_eq q hq φ hφ (𝟙 a) (𝟙 b)
     ((Category.id_comp φ).trans (Category.comp_id φ).symm)).symm
@@ -295,17 +295,17 @@ public theorem liftEquiv_zero (A : Type u) [CommRing A] (B : BigFppfSite.{u}) (S
   have hpb : IsPullbackOfSquareZeroLift A B S hS toS hA p x hx (0 : M ⟶ M) (T.liftEquiv M 0)
       (Quotient.mk _ (trivialDeformation A B S hS toS hA p x hx hp M)) := by
     refine ⟨a', trivialDeformation A B S hS toS hA p x hx hp M, ha', rfl,
-      trivialRetract A B S hS toS hA p x hx hp M ≫ a'.val.hom, ?_, ?_⟩
+      trivialRetract A B S hS toS hA p x hx hp M ≫ a'.1.hom, ?_, ?_⟩
     · have h1 := trivialRetract_isHomLift A B S hS toS hA p x hx hp M
       have h2 := underFiber_isHomLift p hx (squareZeroArrow A B S hS toS hA M) a'
       have hcomp : p.IsHomLift (squareZeroRetraction A B S hS toS hA M ≫ squareZeroArrow A B S hS
         toS hA M)
-          (trivialRetract A B S hS toS hA p x hx hp M ≫ a'.val.hom) := by
+          (trivialRetract A B S hS toS hA p x hx hp M ≫ a'.1.hom) := by
         have := h1
         have := h2
         infer_instance
       have hcomp' : p.IsHomLift (squareZeroOverMap A B S hS toS (0 : M ⟶ M))
-          (trivialRetract A B S hS toS hA p x hx hp M ≫ a'.val.hom) :=
+          (trivialRetract A B S hS toS hA p x hx hp M ≫ a'.1.hom) :=
         isHomLift_congr p (squareZeroOverMap_zero A B S hS toS hA M).symm _ hcomp
       have := hcomp'
       exact hp.isStronglyCartesian_homLift _ _
@@ -327,7 +327,7 @@ square of `Deformation.Artin.fiberEndRestrict` reads the restricted endomorphism
 original one through that arrow, so cancelling the arrow recovers the original. -/
 public theorem fiberEndRestrict_injective_of_isIso (q : Y ⥤ C) (hq : q.IsFiberedInGroupoids)
     {U V : C} {g : V ⟶ U} {a : q.Fiber U} {b : q.Fiber V}
-    (φ : b.val ⟶ a.val) (hφ : q.IsHomLift g φ) (hiso : IsIso φ) :
+    (φ : b.1 ⟶ a.1) (hφ : q.IsHomLift g φ) (hiso : IsIso φ) :
     Function.Injective (fiberEndRestrict q hq φ hφ) := by
   have := hiso
   intro θ θ' hθ
@@ -367,12 +367,12 @@ precomposition with `ι`. -/
 public theorem underMap_mem_fiber (p : X ⥤ C) {U V : C} {y₁ y₂ : X}
     (hy₁ : p.obj y₁ = U) (hy₂ : p.obj y₂ = U) (ι : y₁ ⟶ y₂) (hι : p.IsHomLift (𝟙 U) ι)
     (a : U ⟶ V) (t : (Under.post p).Fiber (Under.mk (eqToHom hy₂ ≫ a))) :
-    (Under.post p).obj ((Under.map ι).obj t.val) = Under.mk (eqToHom hy₁ ≫ a) := by
+    (Under.post p).obj ((Under.map ι).obj t.1) = Under.mk (eqToHom hy₁ ≫ a) := by
   have := hι
   have := underFiber_isHomLift p hy₂ a t
   refine StructuredArrow.obj_ext _ _ (underFiber_right_obj p hy₂ a t) ?_
-  change p.map (ι ≫ t.val.hom) ≫ eqToHom (underFiber_right_obj p hy₂ a t) = eqToHom hy₁ ≫ a
-  rw [p.map_comp, IsHomLift.fac' p (𝟙 U) ι, IsHomLift.fac' p a t.val.hom]
+  show p.map (ι ≫ t.1.hom) ≫ eqToHom (underFiber_right_obj p hy₂ a t) = eqToHom hy₁ ≫ a
+  rw [p.map_comp, IsHomLift.fac' p (𝟙 U) ι, IsHomLift.fac' p a t.1.hom]
   simp
 
 /-- **Transport of lifts along a vertical arrow.**  Precomposition of the structure arrow with
@@ -384,37 +384,37 @@ public def underFiberTransport (p : X ⥤ C) {U V : C} {y₁ y₂ : X}
     (a : U ⟶ V) :
     (Under.post p).Fiber (Under.mk (eqToHom hy₂ ≫ a)) ⥤
       (Under.post p).Fiber (Under.mk (eqToHom hy₁ ≫ a)) where
-  obj t := ⟨(Under.map ι).obj t.val, underMap_mem_fiber p hy₁ hy₂ ι hι a t⟩
-  map {s t} m := ⟨(Under.map ι).map m.val, by
-    have h₀ : p.IsHomLift (𝟙 V) m.val.right :=
-      underPost_isHomLift_right p (𝟙 (Under.mk (eqToHom hy₂ ≫ a))) m.val m.property
+  obj t := ⟨(Under.map ι).obj t.1, underMap_mem_fiber p hy₁ hy₂ ι hι a t⟩
+  map {s t} m := ⟨(Under.map ι).map m.1, by
+    have h₀ : p.IsHomLift (𝟙 V) m.1.right :=
+      underPost_isHomLift_right p (𝟙 (Under.mk (eqToHom hy₂ ≫ a))) m.1 m.2
     refine IsHomLift.of_fac' (Under.post p) (𝟙 _) _
       (underMap_mem_fiber p hy₁ hy₂ ι hι a s) (underMap_mem_fiber p hy₁ hy₂ ι hι a t) ?_
     apply Under.UnderMorphism.ext
     simp only [Under.comp_right, Under.eqToHom_right, Under.id_right, Under.post_map,
       Under.homMk_right, Under.map_map_right]
-    exact IsHomLift.fac' p (𝟙 V) m.val.right⟩
-  map_id t := Functor.Fiber.hom_ext ((Under.map ι).map_id t.val)
-  map_comp m n := Functor.Fiber.hom_ext ((Under.map ι).map_comp m.val n.val)
+    exact IsHomLift.fac' p (𝟙 V) m.1.right⟩
+  map_id t := Functor.Fiber.hom_ext ((Under.map ι).map_id t.1)
+  map_comp m n := Functor.Fiber.hom_ext ((Under.map ι).map_comp m.1 n.1)
 
 @[simp]
 public theorem underFiberTransport_obj (p : X ⥤ C) {U V : C} {y₁ y₂ : X}
     (hy₁ : p.obj y₁ = U) (hy₂ : p.obj y₂ = U) (ι : y₁ ⟶ y₂) (hι : p.IsHomLift (𝟙 U) ι)
     (a : U ⟶ V) (t : (Under.post p).Fiber (Under.mk (eqToHom hy₂ ≫ a))) :
-    ((underFiberTransport p hy₁ hy₂ ι hι a).obj t).val = (Under.map ι).obj t.val := rfl
+    ((underFiberTransport p hy₁ hy₂ ι hι a).obj t).1 = (Under.map ι).obj t.1 := rfl
 
 /-- The structure arrow of a transported lift is the original one precomposed with `ι`. -/
 @[simp]
 public theorem underFiberTransport_obj_hom (p : X ⥤ C) {U V : C} {y₁ y₂ : X}
     (hy₁ : p.obj y₁ = U) (hy₂ : p.obj y₂ = U) (ι : y₁ ⟶ y₂) (hι : p.IsHomLift (𝟙 U) ι)
     (a : U ⟶ V) (t : (Under.post p).Fiber (Under.mk (eqToHom hy₂ ≫ a))) :
-    ((underFiberTransport p hy₁ hy₂ ι hι a).obj t).val.hom = ι ≫ t.val.hom := rfl
+    ((underFiberTransport p hy₁ hy₂ ι hι a).obj t).1.hom = ι ≫ t.1.hom := rfl
 
 @[simp]
 public theorem underFiberTransport_map (p : X ⥤ C) {U V : C} {y₁ y₂ : X}
     (hy₁ : p.obj y₁ = U) (hy₂ : p.obj y₂ = U) (ι : y₁ ⟶ y₂) (hι : p.IsHomLift (𝟙 U) ι)
     (a : U ⟶ V) {s t : (Under.post p).Fiber (Under.mk (eqToHom hy₂ ≫ a))} (m : s ⟶ t) :
-    ((underFiberTransport p hy₁ hy₂ ι hι a).map m).val = (Under.map ι).map m.val := rfl
+    ((underFiberTransport p hy₁ hy₂ ι hι a).map m).1 = (Under.map ι).map m.1 := rfl
 
 /-- A transported arrow of lifts lying over an arrow of base thickenings lies over the
 corresponding arrow of base thickenings of `y₁`. -/
@@ -424,7 +424,7 @@ public theorem underMap_map_isHomLift (p : X ⥤ C) {U V W : C} {y₁ y₂ : X}
     (hcomm : (eqToHom hy₁ ≫ a) ≫ g = eqToHom hy₁ ≫ a')
     (s : (Under.post p).Fiber (Under.mk (eqToHom hy₂ ≫ a)))
     (t : (Under.post p).Fiber (Under.mk (eqToHom hy₂ ≫ a')))
-    (m : s.val ⟶ t.val) (hm : p.IsHomLift g m.right) :
+    (m : s.1 ⟶ t.1) (hm : p.IsHomLift g m.right) :
     (Under.post p).IsHomLift
       (Under.homMk g hcomm :
         (Under.mk (eqToHom hy₁ ≫ a) : Under (p.obj y₁)) ⟶ Under.mk (eqToHom hy₁ ≫ a'))
@@ -490,7 +490,7 @@ public theorem isPullbackOfSquareZeroLift_transport {M N : SiteModule A B} (f : 
     (squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι N).obj b', ?_, ?_, φ, hc, ?_⟩
   · rw [← ha']; rfl
   · rw [← hb']; rfl
-  · change (ι.hom ≫ b'.val.hom) ≫ φ = ι.hom ≫ a'.val.hom
+  · show (ι.hom ≫ b'.1.hom) ≫ φ = ι.hom ≫ a'.1.hom
     rw [Category.assoc, hw]
 
 variable (T₂ : TangentFunctorData A B S hS toS hA p y₂ hy₂)

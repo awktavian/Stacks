@@ -55,7 +55,7 @@ abbrev SupportedChain (U : I → Opens X) (V : Opens X) (p : ℕ) :=
 /-- The `j`-th face of a supported tuple: the tuple with its `j`-th entry omitted. -/
 def face {V : Opens X} {p : ℕ} (t : SupportedTuple U V (p + 1))
     (j : Fin (p + 2)) : SupportedTuple U V p :=
-  ⟨t.val ∘ j.succAbove, t.property.trans (CechCochains.inter_le_omit U t.val j)⟩
+  ⟨t.1 ∘ j.succAbove, t.2.trans (CechCochains.inter_le_omit U t.1 j)⟩
 
 /-- The boundary map on supported chains, `∂ t = ∑ⱼ (-1) ^ j • face t j`. -/
 def boundary (V : Opens X) (p : ℕ) :
@@ -68,22 +68,22 @@ def boundary (V : Opens X) (p : ℕ) :
 noncomputable def projection (V : Opens X) (p : ℕ) :
     SupportedChain U V p →+ SupportedChain U V p :=
   FreeAbelianGroup.lift fun t =>
-    if Function.Injective t.val then
-      (Equiv.Perm.sign (Tuple.sort t.val) : ℤ) • FreeAbelianGroup.of
-        ⟨t.val ∘ Tuple.sort t.val, by simpa only [CechCochains.inter_comp_perm] using t.property⟩
+    if Function.Injective t.1 then
+      (Equiv.Perm.sign (Tuple.sort t.1) : ℤ) • FreeAbelianGroup.of
+        ⟨t.1 ∘ Tuple.sort t.1, by simpa only [CechCochains.inter_comp_perm] using t.2⟩
     else 0
 
 /-- For `V ≤ W`, the map from chains supported over `W` to chains supported over `V` that is the
 identity on underlying tuples. -/
 def chainMap {V W : Opens X} (h : V ≤ W) (p : ℕ) :
     SupportedChain U W p →+ SupportedChain U V p :=
-  FreeAbelianGroup.lift fun t => FreeAbelianGroup.of ⟨t.val, h.trans t.property⟩
+  FreeAbelianGroup.lift fun t => FreeAbelianGroup.of ⟨t.1, h.trans t.2⟩
 
 /-- The evaluation of a cochain `s` on chains supported over `V`: a tuple `t` is sent to the
 restriction of `s t` to `V`. -/
 def chainEval (V : Opens X) (p : ℕ) (s : CechCochains.Cochain U F p) :
     SupportedChain U V p →+ F.obj (op V) :=
-  FreeAbelianGroup.lift fun t => CechCochains.restr F t.property (s t.val)
+  FreeAbelianGroup.lift fun t => CechCochains.restr F t.2 (s t.1)
 
 /-- The presheaf whose sections over `W` are the functions from proofs of `V ≤ W` to `A`, with
 restriction given by precomposition. -/
@@ -124,10 +124,10 @@ theorem eval_boundary (V : Opens X) (p : ℕ) (s : CechCochains.Cochain U F p)
   intro t
   simp only [AddMonoidHom.comp_apply, boundary, chainEval, FreeAbelianGroup.lift_apply_of,
     map_sum, map_zsmul, CechCochains.cechD, AddMonoidHom.coe_mk]
-  change (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
-    CechCochains.restr F (face U t j).property (s (face U t j).val)) =
-    CechCochains.restr F t.property (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
-      CechCochains.restr F (CechCochains.inter_le_omit U t.val j) (s (t.val ∘ j.succAbove)))
+  show (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
+    CechCochains.restr F (face U t j).2 (s (face U t j).1)) =
+    CechCochains.restr F t.2 (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
+      CechCochains.restr F (CechCochains.inter_le_omit U t.1 j) (s (t.1 ∘ j.succAbove)))
   rw [map_sum]
   simp only [map_zsmul]
   apply Finset.sum_congr rfl
@@ -148,11 +148,11 @@ theorem eval_projection (V : Opens X) (p : ℕ) (s : CechCochains.Cochain U F p)
   apply FreeAbelianGroup.lift_ext
   intro t
   simp only [AddMonoidHom.comp_apply, projection, chainEval, FreeAbelianGroup.lift_apply_of]
-  by_cases ht : Function.Injective t.val
+  by_cases ht : Function.Injective t.1
   · rw [ite_eq_left ht, map_zsmul, FreeAbelianGroup.lift_apply_of,
       CechCochains.c_apply_injective _ _ _ _ ht, map_zsmul]
     congr 1
-    change CechCochains.restr F _ (s _) = CechCochains.restr F _ (F.map _ (s _))
+    show CechCochains.restr F _ (s _) = CechCochains.restr F _ (F.map _ (s _))
     simp only [CechCochains.restr, ← CategoryTheory.comp_apply, ← F.map_comp]
     rfl
   · rw [ite_eq_right ht, map_zero, CechCochains.c_apply_not_injective _ _ _ _ ht, map_zero]
@@ -200,8 +200,8 @@ theorem projection_zero (V : Opens X) (a : SupportedChain U V 0) :
   suffices projection U V 0 = AddMonoidHom.id _ from DFunLike.congr_fun this a
   apply FreeAbelianGroup.lift_ext
   intro t
-  have hi : Function.Injective t.val := fun _ _ _ => Fin.ext (by omega)
-  have hs : Tuple.sort t.val = 1 := by
+  have hi : Function.Injective t.1 := fun _ _ _ => Fin.ext (by omega)
+  have hs : Tuple.sort t.1 = 1 := by
     apply Equiv.ext
     intro j
     apply Fin.ext
@@ -212,8 +212,8 @@ theorem projection_zero (V : Opens X) (a : SupportedChain U V 0) :
 with `V ≤ U x`. -/
 def coneTuple {V : Opens X} (x : I) (hx : V ≤ U x) {p : ℕ}
     (t : SupportedTuple U V p) : SupportedTuple U V (p + 1) :=
-  ⟨Fin.cons x t.val, le_iInf fun j => Fin.cases hx
-    (fun k => t.property.trans (iInf_le _ k)) j⟩
+  ⟨Fin.cons x t.1, le_iInf fun j => Fin.cases hx
+    (fun k => t.2.trans (iInf_le _ k)) j⟩
 
 /-- The cone operator on supported chains with apex `x`, sending a tuple `t` to `coneTuple x t`. -/
 def cone {V : Opens X} (x : I) (hx : V ≤ U x) (p : ℕ) :
@@ -232,7 +232,7 @@ omit [LinearOrder I] in
 theorem face_cone_succ {V : Opens X} (x : I) (hx : V ≤ U x) {p : ℕ}
     (t : SupportedTuple U V (p + 1)) (j : Fin (p + 2)) :
     face U (coneTuple U x hx t) j.succ = coneTuple U x hx (face U t j) := by
-  apply Subtype.ext; exact Fin.cons_comp_succ_succAbove x t.val j
+  apply Subtype.ext; exact Fin.cons_comp_succ_succAbove x t.1 j
 
 omit [LinearOrder I] in
 /-- In positive degree, `∂ (cone x a) = a - cone x (∂ a)`. -/
@@ -305,7 +305,7 @@ noncomputable def chainHomotopy (V : Opens X) :
     (p : ℕ) → (SupportedChain U V p →+ SupportedChain U V (p + 1))
   | 0 => 0
   | p + 1 => FreeAbelianGroup.lift fun t =>
-      cone U (t.val 0) (t.property.trans (iInf_le _ 0)) (p + 1)
+      cone U (t.1 0) (t.2.trans (iInf_le _ 0)) (p + 1)
         (FreeAbelianGroup.of t - projection U V (p + 1) (FreeAbelianGroup.of t) -
           chainHomotopy V p (boundary U V p (FreeAbelianGroup.of t)))
 
@@ -313,7 +313,7 @@ omit [LinearOrder I] in
 /-- `chainMap` sends the generator `t` to the generator with the same underlying tuple. -/
 theorem chainMap_of {V W : Opens X} (h : V ≤ W) (p : ℕ)
     (t : SupportedTuple U W p) :
-    chainMap U h p (FreeAbelianGroup.of t) = FreeAbelianGroup.of ⟨t.val, h.trans t.property⟩ :=
+    chainMap U h p (FreeAbelianGroup.of t) = FreeAbelianGroup.of ⟨t.1, h.trans t.2⟩ :=
   FreeAbelianGroup.lift_apply_of _ _
 
 /-- In degree `p + 1`, `chainHomotopy` sends a generator `t` to the cone with apex `t 0` on
@@ -321,7 +321,7 @@ theorem chainMap_of {V W : Opens X} (h : V ≤ W) (p : ℕ)
 theorem chainHomotopy_succ_of (V : Opens X) (p : ℕ)
     (t : SupportedTuple U V (p + 1)) :
     chainHomotopy U V (p + 1) (FreeAbelianGroup.of t) =
-      cone U (t.val 0) (t.property.trans (iInf_le _ 0)) (p + 1)
+      cone U (t.1 0) (t.2.trans (iInf_le _ 0)) (p + 1)
         (FreeAbelianGroup.of t - projection U V (p + 1) (FreeAbelianGroup.of t) -
           chainHomotopy U V p (boundary U V p (FreeAbelianGroup.of t))) :=
   FreeAbelianGroup.lift_apply_of _ _
@@ -382,7 +382,7 @@ omit [LinearOrder I] in
 /-- Evaluating a cochain `s` on the generator `t` gives the restriction of `s t` to `V`. -/
 theorem chainEval_of (V : Opens X) (p : ℕ) (s : CechCochains.Cochain U F p)
     (t : SupportedTuple U V p) :
-    chainEval U F V p s (FreeAbelianGroup.of t) = CechCochains.restr F t.property (s t.val) :=
+    chainEval U F V p s (FreeAbelianGroup.of t) = CechCochains.restr F t.2 (s t.1) :=
   FreeAbelianGroup.lift_apply_of _ _
 
 omit [LinearOrder I] in
@@ -479,9 +479,9 @@ theorem projection_eq_zero [Finite I] (V : Opens X) (p : ℕ)
   classical
   apply FreeAbelianGroup.lift_ext
   intro tuple
-  have not_injective : ¬ Function.Injective tuple.val := by
+  have not_injective : ¬ Function.Injective tuple.1 := by
     intro injective
-    have inequality := Nat.card_le_card_of_injective tuple.val injective
+    have inequality := Nat.card_le_card_of_injective tuple.1 injective
     rw [Nat.card_fin] at inequality
     omega
   simp [projection, not_injective]

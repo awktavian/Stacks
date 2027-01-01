@@ -80,10 +80,10 @@ private theorem isMaximal_span_chartX_chartY (c : Fin 3) :
     (Ideal.span {chartX c, chartY c}).IsMaximal := by
   fin_cases c
   · exact isMaximal_span_C_π _ irreducible_red_X_sq_sub
-  · change (Ideal.span {X ^ 2 - C tR, C π}).IsMaximal
+  · show (Ideal.span {X ^ 2 - C tR, C π}).IsMaximal
     rw [Set.pair_comm]
     exact isMaximal_span_C_π _ irreducible_red_X_sq_sub
-  · change (Ideal.span {chartX 2, chartY 2}).IsMaximal
+  · show (Ideal.span {chartX 2, chartY 2}).IsMaximal
     have : Ideal.span {chartX 2, chartY 2} = Ideal.span {C π, 1 - C tR * X ^ 2} := by
       refine le_antisymm ?_ ?_
       · rw [Ideal.span_le, Set.pair_subset_iff]
@@ -115,10 +115,10 @@ private theorem chartX_ne_zero (c : Fin 3) : chartX c ≠ 0 := by
   fin_cases c
   · simpa [chartX] using π_ne_zero
   · intro h
-    have := congrArg (fun p : R[X] ↦ p.coeff 2) h
+    have := congrArg (coeff · 2) h
     simp [chartX] at this
   · intro h
-    have := congrArg (fun p : R[X] ↦ p.coeff 0) h
+    have := congrArg (coeff · 0) h
     simp [chartX, coeff_C] at this
 
 private theorem isRelPrime_chartX_chartY (c : Fin 3) : IsRelPrime (chartX c) (chartY c) := by
@@ -128,7 +128,7 @@ private theorem isRelPrime_chartX_chartY (c : Fin 3) : IsRelPrime (chartX c) (ch
   fin_cases c
   · exact h0
   · exact h0.symm
-  · change IsRelPrime (1 - C tR * X ^ 2) (C π * X ^ 2)
+  · show IsRelPrime (1 - C tR * X ^ 2) (C π * X ^ 2)
     refine IsRelPrime.mul_right ?_ (IsRelPrime.pow_right ?_)
     · exact (prime_C_π.irreducible.isRelPrime_iff_not_dvd.mpr
         (not_C_π_dvd_of_coeff (i := 0) (by simp [coeff_C]))).symm

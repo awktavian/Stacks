@@ -306,7 +306,7 @@ model is 2-isomorphic to the 1-morphism of Stacks 0458 attached to the structure
 object space. -/
 noncomputable def projectionCompIso :
     BasedFunctor.comp M.projection.hom.hom M.structureMorphism.hom.hom ≅
-      (associatedMap B S hS G.objectsToBase.hom).val.hom :=
+      (associatedMap B S hS G.objectsToBase.hom).1.hom :=
   BasedCategory.isoWhiskerLeft (quotientStackProjection G) M.equivOver.compIso ≪≫
     eqToIso (quotientStackProjection_comp_toBase G)
 
@@ -355,7 +355,7 @@ over `S`: the 1-morphism of Stacks 0458 attached to it. -/
 noncomputable abbrev objectsToStage :
     algebraicSpaceStack.{u, w} B S hS G.objects.obj G.objects.property ⟶
       algebraicSpaceStack.{u, w} B S hS Y.obj Y.property :=
-  Bicategory.InducedBicategory.mkHom (associatedMap B S hS G.objectsToBase.hom).val
+  Bicategory.InducedBicategory.mkHom (associatedMap B S hS G.objectsToBase.hom).1
 
 /-- The model atlas is surjective (Stacks 04ZS). -/
 theorem isSurjective_projection (halg : IsAlgebraicStack.{u, w} B S hS (quotientStack G)) :
@@ -375,14 +375,14 @@ theorem isQuasiCompactMorphism_objectsToStage
     (isRepresentableByAlgebraicSpaces_associatedMap (X := G.objects) (Y := Y)
       G.objectsToBase.hom)).1
     ((hasRelativeProperty_iff_prop_representingMap.{u, u} B S hS (Space.quasiCompactProperty B S hS)
-      (associatedMap B S hS G.objectsToBase.hom).val
+      (associatedMap B S hS G.objectsToBase.hom).1
       (isRepresentableByAlgebraicSpaces_associatedMap (X := G.objects) (Y := Y)
         G.objectsToBase.hom)
       G.objects.obj Y.obj G.objects.property Y.property
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)).2
       (by
-        change Space.IsQuasiCompact B S hS (representingMap B S hS _ _ _ _ _ _ _)
+        show Space.IsQuasiCompact B S hS (representingMap B S hS _ _ _ _ _ _ _)
         rw [representingMap_associatedMap]
         exact hUqc))
 

@@ -77,10 +77,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The chart-level structure map of small-chart base change commutes with restriction between
 charts: it is a morphism of sheaves of rings. -/
 theorem smallBaseChangeChartRingHom_comp (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.obj} (k : V ⟶ W) :
-    (chartRestrict (hF := X.property) ((smallBaseChange B S hS f hrep).map k)).comp
+    (hrep : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.1} (k : V ⟶ W) :
+    (chartRestrict (hF := X.2) ((smallBaseChange B S hS f hrep).map k)).comp
         (smallBaseChangeChartRingHom B S hS f hrep W) =
-      (smallBaseChangeChartRingHom B S hS f hrep V).comp (chartRestrict (hF := Y.property) k) :=
+      (smallBaseChangeChartRingHom B S hS f hrep V).comp (chartRestrict (hF := Y.2) k) :=
   congrArg RingCat.Hom.hom ((smallBaseChangeSharp B S hS f hrep).hom.naturality k.op).symm
 
 /-- **Global functions on the base change of an affine chart are the tensor product**, in the
@@ -88,12 +88,12 @@ spelling of small-chart base change: for a representable `f : X ⟶ Y` and a mor
 of étale charts of `Y` with `V`, `W` and `W ×_Y X` affine, the two chart-level structure maps
 and the two chart restrictions form a pushout square of rings. -/
 theorem isPushout_smallBaseChangeChartRingHom (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.obj} (k : V ⟶ W)
+    (hrep : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.1} (k : V ⟶ W)
     (hXW : IsAffine (chartScheme ((smallBaseChange B S hS f hrep).obj W)))
     (hV : IsAffine (chartScheme V)) (hW : IsAffine (chartScheme W)) :
     IsPushout (CommRingCat.ofHom (smallBaseChangeChartRingHom B S hS f hrep W))
-      (CommRingCat.ofHom (chartRestrict (hF := Y.property) k))
-      (CommRingCat.ofHom (chartRestrict (hF := X.property) ((smallBaseChange B S hS f hrep).map k)))
+      (CommRingCat.ofHom (chartRestrict (hF := Y.2) k))
+      (CommRingCat.ofHom (chartRestrict (hF := X.2) ((smallBaseChange B S hS f hrep).map k)))
       (CommRingCat.ofHom (smallBaseChangeChartRingHom B S hS f hrep V)) :=
   isPushout_appTop_representablePullback B S hS f hrep k hXW hV hW
 
@@ -102,9 +102,9 @@ of the module over the base-changed chart, so they carry the module structure of
 the functions on that chart — before the restriction of scalars along the structure map. -/
 @[instance_reducible]
 noncomputable def smallBaseChangeChartSectionsModule (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (G : Modules.{u, u} B S hS X.obj X.property)
-    (W : SmallEtale B S hS Y.obj) :
-    Module (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hrep).obj W))
+    (hrep : yoneda.relativelyRepresentable f.hom) (G : Modules.{u, u} B S hS X.1 X.2)
+    (W : SmallEtale B S hS Y.1) :
+    Module (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj W))
       (((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).obj G).val.obj (op W)) :=
   (G.val.obj (op ((smallBaseChange B S hS f hrep).obj W))).isModule
 
@@ -120,7 +120,7 @@ Let `f : X ⟶ Y` be a representable affine morphism of algebraic spaces and let
 a smaller affine chart.  Then `f_*𝓕` has the same property on `Y`. -/
 theorem isCartesianOnAffineCharts_modulePushforward_of_isAffineHom (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCartesianOnAffineCharts G) :
+    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCartesianOnAffineCharts G) :
     IsCartesianOnAffineCharts ((modulePushforward B S hS f).obj G) := by
   refine IsCartesianOnAffineCharts.of_iso
     ((modulePushforwardChartIso B S hS f hrep).app G).symm ?_
@@ -130,57 +130,58 @@ theorem isCartesianOnAffineCharts_modulePushforward_of_isAffineHom (f : X ⟶ Y)
   have hXV : IsAffine (chartScheme ((smallBaseChange B S hS f hrep).obj V)) :=
     isAffine_smallBaseChange_obj B S hS f hrep haff V hV
   obtain ⟨hinj, hsurj⟩ := hG _ _ hXW hXV ((smallBaseChange B S hS f hrep).map k)
-  let := chartAlgebra (hF := Y.property) k
+  let := chartAlgebra (hF := Y.2) k
   let := (smallBaseChangeChartRingHom B S hS f hrep W).toAlgebra
   let := (smallBaseChangeChartRingHom B S hS f hrep V).toAlgebra
-  let := chartAlgebra (hF := X.property) ((smallBaseChange B S hS f hrep).map k)
+  let := chartAlgebra (hF := X.2) ((smallBaseChange B S hS f hrep).map k)
   let := ((smallBaseChangeChartRingHom B S hS f hrep V).comp
-    (chartRestrict (hF := Y.property) k)).toAlgebra
-  have htow₁ : IsScalarTower (chartRing B S hS Y.obj Y.property W) (chartRing B S hS Y.obj
-      Y.property V)
-      (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hrep).obj V)) :=
+    (chartRestrict (hF := Y.2) k)).toAlgebra
+  have htow₁ : IsScalarTower (chartRing B S hS Y.1 Y.2 W) (chartRing B S hS Y.1 Y.2 V)
+      (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj V)) :=
     .of_algebraMap_eq' rfl
-  have htow₂ : IsScalarTower (chartRing B S hS Y.obj Y.property W)
-      (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hrep).obj W))
-      (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hrep).obj V)) :=
+  have htow₂ : IsScalarTower (chartRing B S hS Y.1 Y.2 W)
+      (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj W))
+      (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj V)) :=
     .of_algebraMap_eq' (smallBaseChangeChartRingHom_comp B S hS f hrep k).symm
-  have hpush : Algebra.IsPushout (chartRing B S hS Y.obj Y.property W) (chartRing B S hS Y.obj
-      Y.property V)
-      (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hrep).obj W))
-      (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hrep).obj V)) :=
+  have hpush : Algebra.IsPushout (chartRing B S hS Y.1 Y.2 W) (chartRing B S hS Y.1 Y.2 V)
+      (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj W))
+      (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj V)) :=
     Algebra.IsPushout.symm (CommRingCat.isPushout_iff_isPushout.1
       (isPushout_smallBaseChangeChartRingHom B S hS f hrep k hXW hV hW))
-  let : Module (chartRing B S hS Y.obj Y.property W)
+  let : Module (chartRing B S hS Y.1 Y.2 W)
       (((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).obj G).val.obj (op W)) :=
     (((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).obj G).val.obj (op W)).isModule
-  let : Module (chartRing B S hS Y.obj Y.property V)
+  let : Module (chartRing B S hS Y.1 Y.2 V)
       (((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).obj G).val.obj (op V)) :=
     (((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).obj G).val.obj (op V)).isModule
   let := smallBaseChangeChartSectionsModule B S hS f hrep G W
-  have htow₃ : IsScalarTower (chartRing B S hS Y.obj Y.property W)
-      (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hrep).obj W))
+  have htow₃ : IsScalarTower (chartRing B S hS Y.1 Y.2 W)
+      (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj W))
       (((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).obj G).val.obj (op W)) :=
     ⟨fun _ _ _ => mul_smul _ _ _⟩
-  set e := Algebra.IsPushout.cancelBaseChange (chartRing B S hS Y.obj Y.property W)
-    (chartRing B S hS Y.obj Y.property V)
-    (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hrep).obj W))
-    (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hrep).obj V))
+  set e := Algebra.IsPushout.cancelBaseChange (chartRing B S hS Y.1 Y.2 W)
+    (chartRing B S hS Y.1 Y.2 V)
+    (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj W))
+    (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj V))
     (((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).obj G).val.obj (op W)) with he
   have key : ∀ z, sectionsBaseChange
       ((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).obj G) k z =
       sectionsBaseChange G ((smallBaseChange B S hS f hrep).map k) (e.symm z) := by
     intro z
     set g := sectionsBaseChange G ((smallBaseChange B S hS f hrep).map k) with hg
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero =>
+        refine (map_zero _).trans ?_
+        exact ((congrArg (fun z => g z) (map_zero e.symm)).trans (map_zero g)).symm
     | add x y hx hy =>
         refine ((map_add _ x y).trans (congrArg₂ (· + ·) hx hy)).trans ?_
         exact ((congrArg (fun z => g z) (map_add e.symm x y)).trans (map_add g _ _)).symm
     | tmul b x =>
         exact (congrArg (fun z => g z)
-          (Algebra.IsPushout.cancelBaseChange_symm_tmul (chartRing B S hS Y.obj Y.property W)
-            (chartRing B S hS Y.obj Y.property V)
-            (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hrep).obj W))
-            (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hrep).obj V))
+          (Algebra.IsPushout.cancelBaseChange_symm_tmul (chartRing B S hS Y.1 Y.2 W)
+            (chartRing B S hS Y.1 Y.2 V)
+            (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj W))
+            (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj V))
             (((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).obj G).val.obj (op W))
             b x)).symm
   refine ⟨fun a b hab => e.symm.injective (hinj ?_), fun c => ?_⟩
@@ -199,11 +200,11 @@ The direct image of a quasi-coherent module along a representable affine morphis
 spaces is quasi-coherent. -/
 theorem isQuasicoherentOnSite_modulePushforward_of_isAffineHom_of_relativelyRepresentable
     (f : X ⟶ Y) (hrep : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    (G : Modules.{u, u} B S hS X.obj X.property) (hG : G.IsQuasicoherentOnSite) :
+    (G : Modules.{u, u} B S hS X.1 X.2) (hG : G.IsQuasicoherentOnSite) :
     ((modulePushforward B S hS f).obj G).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_of_isCartesianOnAffineCharts _
     (isCartesianOnAffineCharts_modulePushforward_of_isAffineHom B S hS f hrep haff G
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G hG))
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G hG))
 
 /-! ### Coherence of the direct image along a finite morphism -/
 
@@ -213,9 +214,9 @@ theorem isQuasicoherentOnSite_modulePushforward_of_isAffineHom_of_relativelyRepr
 on the slice at `V`. -/
 theorem isCoherentOnSite_chartLocalizedModulePushforward_of_isFinite (f : X ⟶ Y)
     (hf : IsFinite B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCoherent B S hS X.obj X.property G)
-    (V : SmallEtale B S hS Y.obj) :
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCoherent B S hS X.1 X.2 G)
+    (V : SmallEtale B S hS Y.1) :
     ((chartLocalizedModulePushforward B S hS f V).obj
       ((moduleChartBaseChangeRestriction B S hS f V).obj G)).IsCoherentOnSite :=
   isCoherentOnSite_chartLocalizedModulePushforward_of_isCoherentOnSite B S hS f G
@@ -230,23 +231,23 @@ and let `f' : Z' ⟶ Z` be the base change of `f` along `i`.  Then `𝒢 = f'_*�
 theorem isCoherent_modulePushforward_structureSheaf_preimage' {Z Z' : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (i : Z ⟶ X) {i' : Z' ⟶ Y} {f' : Z' ⟶ Z} (sq : IsPullback i' f' f i)
     (hf : IsFinite B S hS f.hom)
-    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
     (hi : IsClosedImmersion B S hS i.hom) :
-    IsCoherent B S hS Z.obj Z.property ((modulePushforward B S hS f').obj
+    IsCoherent B S hS Z.1 Z.2 ((modulePushforward B S hS f').obj
       (SheafOfModules.unit (structureRingSheaf B S hS Z'))) := by
-  have hZ : HasEtaleLocalProperty B S hS Z.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z.property X.property i.hom
+  have hZ : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z.2 X.2 i.hom
       (isLocallyOfFiniteType_of_isImmersion B S hS i.hom
         (isImmersion_of_isClosedImmersion B S hS hi)) hX
   have hf' : IsFinite B S hS f'.hom :=
     isFinite_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq) hf
-  have hZ' : HasEtaleLocalProperty B S hS Z'.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z'.property Z.property f'.hom
-      (isLocallyOfFiniteType_of_isFinite B S hS Z'.property Z.property hf') hZ
-  have : Fact (HasEtaleLocalProperty B S hS Z'.obj
+  have hZ' : HasEtaleLocalProperty B S hS Z'.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z'.2 Z.2 f'.hom
+      (isLocallyOfFiniteType_of_isFinite B S hS Z'.2 Z.2 hf') hZ
+  have : Fact (HasEtaleLocalProperty B S hS Z'.1
     (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) := ⟨hZ'⟩
   exact isCoherent_modulePushforward_of_isFinite' B S hS f' hf' hZ _
-    (isCoherent_structureSheaf B S hS Z'.obj Z'.property)
+    (isCoherent_structureSheaf B S hS Z'.1 Z'.2)
 
 /-- Let `S` be a scheme and let `f : Y ⟶ X` be a morphism of algebraic spaces over `S` which is
 finite and surjective, with `X` locally Noetherian.  Let `i : Z ⟶ X` be a closed immersion, let
@@ -259,11 +260,11 @@ theorem isCoherent_and_supportOfSheaf_eq_univ_modulePushforward_structureSheaf_p
     {Z Z' : AlgebraicSpaces B S hS} (f : Y ⟶ X) (i : Z ⟶ X) {i' : Z' ⟶ Y} {f' : Z' ⟶ Z}
     (sq : IsPullback i' f' f i) (hf : IsFinite B S hS f.hom)
     (hsurj : IsSurjective B S hS f.hom)
-    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
     (hi : IsClosedImmersion B S hS i.hom) :
-    IsCoherent B S hS Z.obj Z.property ((modulePushforward B S hS f').obj
+    IsCoherent B S hS Z.1 Z.2 ((modulePushforward B S hS f').obj
         (SheafOfModules.unit (structureRingSheaf B S hS Z'))) ∧
-      supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj
+      supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj
         ((modulePushforward B S hS f').obj
           (SheafOfModules.unit (structureRingSheaf B S hS Z')))) = Set.univ :=
   ⟨isCoherent_modulePushforward_structureSheaf_preimage' B S hS f i sq hf hX hi,

@@ -50,8 +50,7 @@ theorem isLocallyKFlatAcyclic_affineLiftedSite :
       max v w u t, max v w u t}
       (overRingSheaf
         (Stacks.SheafOfModules.Tensor.ringSheaf (affineLiftedSite.{u, v, w, t} B S hS p hp).O) x)
-  exact Stacks.UniverseLift.isLocallyKFlatAcyclic_of_baseChangeAcyclic
-    (Stacks.SheafOfModules.Tensor.ringSheaf (affineLiftedSite.{u, v, w, t} B S hS p hp).O) _
+  exact Stacks.UniverseLift.isLocallyKFlatAcyclic_of_baseChangeAcyclic _ _
     (baseChangeIsSheaf_affineLiftedSite.{u, v, w, t} B S hS p hp)
     (baseChangeAcyclic_affineLiftedSite.{u, v, w, t} B S hS p hp)
 

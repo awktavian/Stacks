@@ -183,34 +183,34 @@ realization is a finite sum of homogeneous ones by
 `SheafOfModules.LeftGradedModule.incl_induction`. -/
 public theorem moduleFinite_total (hft : Stacks.Coherent.IsFiniteTypeOnAffine F)
     (U : X.affineOpens) :
-    Module.Finite (A.toPresheafGradedAlgebra.Total (op U.val))
-      ((F.toLeftGradedModuleOfComm hc).Total (op U.val)) := by
+    Module.Finite (A.toPresheafGradedAlgebra.Total (op U.1))
+      ((F.toLeftGradedModuleOfComm hc).Total (op U.1)) := by
   obtain ⟨gens, hgens⟩ := hft U
   rw [Module.finite_def, Submodule.fg_def]
-  refine ⟨(fun s : Σ n : ℤ, (F.piece n).val.obj (op U.val) =>
+  refine ⟨(fun s : Σ n : ℤ, (F.piece n).val.obj (op U.1) =>
       (F.toLeftGradedModuleOfComm hc).incl s.1 s.2) '' (gens : Set _),
     Set.Finite.image _ gens.finite_toSet, ?_⟩
-  set P := Submodule.span (A.toPresheafGradedAlgebra.Total (op U.val))
-    ((fun s : Σ n : ℤ, (F.piece n).val.obj (op U.val) =>
+  set P := Submodule.span (A.toPresheafGradedAlgebra.Total (op U.1))
+    ((fun s : Σ n : ℤ, (F.piece n).val.obj (op U.1) =>
       (F.toLeftGradedModuleOfComm hc).incl s.1 s.2) '' (gens : Set _)) with hP
-  have hgen : ∀ s : Σ n : ℤ, (F.piece n).val.obj (op U.val), s ∈ gens →
+  have hgen : ∀ s : Σ n : ℤ, (F.piece n).val.obj (op U.1), s ∈ gens →
       (F.toLeftGradedModuleOfComm hc).incl s.1 s.2 ∈ P := fun s hs =>
     Submodule.subset_span ⟨s, hs, rfl⟩
-  have key : ∀ (n : ℤ) (x : (F.piece n).val.obj (op U.val)),
+  have key : ∀ (n : ℤ) (x : (F.piece n).val.obj (op U.1)),
       (F.toLeftGradedModuleOfComm hc).incl n x ∈ P := by
     intro n x
-    let g : (F.piece n).val.obj (op U.val) →+ (F.toLeftGradedModuleOfComm hc).Total (op U.val) :=
+    let g : (F.piece n).val.obj (op U.1) →+ (F.toLeftGradedModuleOfComm hc).Total (op U.1) :=
       AddMonoidHom.mk' (fun y => (F.toLeftGradedModuleOfComm hc).incl n y)
         fun y y' => (F.toLeftGradedModuleOfComm hc).incl_add n y y'
-    have hsub : { t : (F.piece n).val.obj (op U.val) |
-        ∃ s : Σ d : ℤ, (F.piece d).val.obj (op U.val),
-          s ∈ gens ∧ ∃ (m : ℤ) (a : (A.piece m).val.obj (op U.val)) (h : s.1 + m = n),
-            t = h ▸ F.smul s.1 m (op U.val) s.2 a } ⊆
+    have hsub : { t : (F.piece n).val.obj (op U.1) |
+        ∃ s : Σ d : ℤ, (F.piece d).val.obj (op U.1),
+          s ∈ gens ∧ ∃ (m : ℤ) (a : (A.piece m).val.obj (op U.1)) (h : s.1 + m = n),
+            t = h ▸ F.smul s.1 m (op U.1) s.2 a } ⊆
         ↑(AddSubgroup.comap g P.toAddSubgroup) := by
       rintro t ⟨s, hs, m, a, h, rfl⟩
       subst h
-      change (F.toLeftGradedModuleOfComm hc).incl (s.1 + m) (F.smul s.1 m (op U.val) s.2 a) ∈ P
-      rw [← F.incl_smul_incl_right hc s.1 m (op U.val) s.2 a]
+      show (F.toLeftGradedModuleOfComm hc).incl (s.1 + m) (F.smul s.1 m (op U.1) s.2 a) ∈ P
+      rw [← F.incl_smul_incl_right hc s.1 m (op U.1) s.2 a]
       exact P.smul_mem _ (hgen s hs)
     exact (AddSubgroup.closure_le _).2 hsub (hgens n ▸ AddSubgroup.mem_top x)
   refine Submodule.eq_top_iff'.2 fun z => ?_
@@ -250,17 +250,17 @@ semilinear over `Stacks.GradedAlgebra.totalUnit`, by
 used. -/
 public theorem moduleFinite_sections_gradedModuleSheafOfRight
     (hft : Stacks.Coherent.IsFiniteTypeOnAffine F) (U : X.affineOpens) :
-    Module.Finite ((AlgebraSheaf.ringSheaf (gradedAlgebraSheaf X A hc)).obj.obj (op U.val))
-      ((gradedModuleSheafOfRight X A hc F).val.obj (op U.val)) := by
+    Module.Finite ((AlgebraSheaf.ringSheaf (gradedAlgebraSheaf X A hc)).obj.obj (op U.1))
+      ((gradedModuleSheafOfRight X A hc F).val.obj (op U.1)) := by
   have := F.moduleFinite_total hc hft U
   refine moduleFinite_of_surjective_of_map_smul
-    (R := A.toPresheafGradedAlgebra.Total (op U.val))
-    (M := (F.toLeftGradedModuleOfComm hc).Total (op U.val))
-    (A.toPresheafGradedAlgebra.totalUnit (Opens.grothendieckTopology (X : TopCat)) (op U.val))
-    (fun z => ((F.toLeftGradedModuleOfComm hc).toUngradedSheafModule.app (op U.val)) z)
-    (map_add (((F.toLeftGradedModuleOfComm hc).toUngradedSheafModule.app (op U.val)).hom))
-    (((F.toLeftGradedModuleOfComm hc).toUngradedSheafModule.app (op U.val)).hom).map_smul ?_
-  exact ((F.toLeftGradedModuleOfComm hc).bijective_toUngradedSheafModule_app U.property).2
+    (R := A.toPresheafGradedAlgebra.Total (op U.1))
+    (M := (F.toLeftGradedModuleOfComm hc).Total (op U.1))
+    (A.toPresheafGradedAlgebra.totalUnit (Opens.grothendieckTopology (X : TopCat)) (op U.1))
+    (fun z => ((F.toLeftGradedModuleOfComm hc).toUngradedSheafModule.app (op U.1)) z)
+    (map_add (((F.toLeftGradedModuleOfComm hc).toUngradedSheafModule.app (op U.1)).hom))
+    (((F.toLeftGradedModuleOfComm hc).toUngradedSheafModule.app (op U.1)).hom).map_smul ?_
+  exact ((F.toLeftGradedModuleOfComm hc).bijective_toUngradedSheafModule_app U.2).2
 
 include hc hA in
 /-- **The sections of the module of [Stacks, Tag 01SB] over the preimage of an affine open form a
@@ -279,19 +279,19 @@ public theorem moduleFinite_sections_of_iso (hft : Stacks.Coherent.IsFiniteTypeO
       qcohGradedModuleSheafOfRightOfPiece X A hc F hA hF)
     (U : X.affineOpens) :
     Module.Finite Γ(relativeSpec (gradedAlgebraSheaf X A hc),
-        relativeSpecToBase (gradedAlgebraSheaf X A hc) ⁻¹ᵁ U.val)
-      Γ(G, relativeSpecToBase (gradedAlgebraSheaf X A hc) ⁻¹ᵁ U.val) := by
+        relativeSpecToBase (gradedAlgebraSheaf X A hc) ⁻¹ᵁ U.1)
+      Γ(G, relativeSpecToBase (gradedAlgebraSheaf X A hc) ⁻¹ᵁ U.1) := by
   have := hA
   have := moduleFinite_sections_gradedModuleSheafOfRight F hc hft U
   let el := ((_root_.SheafOfModules.evaluation
     (AlgebraSheaf.ringSheaf (gradedAlgebraSheaf X A hc))
-    (op U.val)).mapIso ((ObjectProperty.ι _).mapIso iso)).toLinearEquiv.symm
-  let sigma : ((AlgebraSheaf.ringSheaf (gradedAlgebraSheaf X A hc)).obj.obj (op U.val) : Type u) →+*
+    (op U.1)).mapIso ((ObjectProperty.ι _).mapIso iso)).toLinearEquiv.symm
+  let sigma : ((AlgebraSheaf.ringSheaf (gradedAlgebraSheaf X A hc)).obj.obj (op U.1) : Type u) →+*
       Γ(relativeSpec (gradedAlgebraSheaf X A hc),
-        relativeSpecToBase (gradedAlgebraSheaf X A hc) ⁻¹ᵁ U.val) :=
-    ((pushforwardRingIso (gradedAlgebraSheaf X A hc)).inv.hom.app (op U.val)).hom
+        relativeSpecToBase (gradedAlgebraSheaf X A hc) ⁻¹ᵁ U.1) :=
+    ((pushforwardRingIso (gradedAlgebraSheaf X A hc)).inv.hom.app (op U.1)).hom
   exact moduleFinite_of_surjective_of_map_smul (M := (gradedModuleSheafOfRight X A hc F).val.obj
-    (op U.val)) sigma el el.map_add el.map_smul el.surjective
+    (op U.1)) sigma el el.map_add el.map_smul el.surjective
 
 include hc hA in
 /-- **The module of [Stacks, Tag 01SB] produced from a graded module of finite type is of finite
@@ -308,7 +308,7 @@ public theorem isFiniteType_gradedModuleSheafOfRight_of_iso
     G.IsFiniteType := by
   have := hG
   exact isFiniteType_of_cover_isFiniteTildeOn G
-    (fun U : X.affineOpens => relativeSpecToBase (gradedAlgebraSheaf X A hc) ⁻¹ᵁ U.val)
+    (fun U : X.affineOpens => relativeSpecToBase (gradedAlgebraSheaf X A hc) ⁻¹ᵁ U.1)
     (IsOpenCover.mk (Scheme.Hom.iSup_preimage_eq_top _ (iSup_affineOpens_eq_top X)))
     (fun U => isAffineOpen_preimage_relativeSpecToBase _ U)
     (fun U => isFiniteTildeOn_of_moduleFinite_sections G

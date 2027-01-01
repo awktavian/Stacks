@@ -86,7 +86,7 @@ defined for the morphism. -/
 lemma pullbacksMeromorphicSections_of_mapsTo_genericPoints
     {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hf : Set.MapsTo f (Stacks.Divisors.schemeWeaklyAssociatedPoints X) (genericPoints Y)) :
-    PullbacksMeromorphicSections f.toLRSHom' := by
+    PullbacksMeromorphicSections f.1 := by
   apply pullbacksMeromorphicSections_of_affine f
   intro V U hV hU hUV s hs
   apply IsSMulRegular.of_right_eq_zero_of_smul
@@ -98,7 +98,7 @@ lemma pullbacksMeromorphicSections_of_mapsTo_genericPoints
   let p : PrimeSpectrum Γ(X, U) := ⟨q, hq.isPrime⟩
   let x : X := hU.fromSpec p
   have hxU : x ∈ U := by
-    change x ∈ (U : Set X)
+    show x ∈ (U : Set X)
     rw [← hU.range_fromSpec]
     exact Set.mem_range_self p
   have hqx : q = (hU.primeIdealOf ⟨x, hxU⟩).asIdeal :=
@@ -114,7 +114,7 @@ lemma pullbacksMeromorphicSections_of_mapsTo_genericPoints
     simpa [Module.annihilator_eq_bot.mpr (inferInstance : FaithfulSMul Γ(Y, V) Γ(Y, V))]
       using primeIdealOf_mem_minimalPrimes_of_mem_genericPoints V hV (f x) hfxV (hf hxwa))
   rw [← IsAffineOpen.comap_primeIdealOf_appLE V hV U hU hUV hxU]
-  change f.appLE V U hUV s ∈ (hU.primeIdealOf ⟨x, hxU⟩).asIdeal
+  show f.appLE V U hUV s ∈ (hU.primeIdealOf ⟨x, hxU⟩).asIdeal
   rw [← hqx]
   apply hq.1.2
   rw [Submodule.mem_annihilator_span_singleton]
@@ -182,11 +182,11 @@ theorem pullbacksMeromorphicSections_of_noEmbeddedPoints
   let C : irreducibleComponents X :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   let η : genericPoints X := genericPoints.ofComponent C
-  have hηx : η.val ⤳ x := specializes_iff_mem_closure.mpr <|
+  have hηx : η.1 ⤳ x := specializes_iff_mem_closure.mpr <|
     (genericPoints.isGenericPoint_ofComponent C).symm ▸ mem_irreducibleComponent
-  have hη_eq : η.val = x := by
+  have hη_eq : η.1 = x := by
     by_contra hne
-    exact hX x ⟨hx, ⟨η.val,
+    exact hX x ⟨hx, ⟨η.1,
       AlgebraicGeometry.mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent
         X C.property (genericPoints.isGenericPoint_ofComponent C),
       hηx, hne⟩⟩

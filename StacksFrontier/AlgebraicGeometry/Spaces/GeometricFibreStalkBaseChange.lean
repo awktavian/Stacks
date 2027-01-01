@@ -233,7 +233,7 @@ theorem Module.Flat.quotient_of_tensorProduct_flat [I.IsMaximal]
       (T ⧸ I'.map (algebraMap S T)) :=
     IsScalarTower.of_algebraMap_eq fun x => by
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-      change Ideal.Quotient.mk _ (algebraMap A T a) =
+      show Ideal.Quotient.mk _ (algebraMap A T a) =
         Ideal.Quotient.mk _ (algebraMap (A ⊗[R] S) T (algebraMap A (A ⊗[R] S) a))
       exact congrArg (Ideal.Quotient.mk _) (RingHom.congr_fun hleft a).symm
   exact Module.Flat.trans (A ⧸ I.map (algebraMap R A))
@@ -308,8 +308,8 @@ let `F` be a quasi-coherent `𝒪_X`-module and let `x̄'` be a geometric point 
 the fibre stalk of the pullback `(g')^* F` at `x̄'` is a flat `𝒪_{X'_{ȳ'}, x̄'}`-module. -/
 theorem flat_geometricFibreModuleStalk_modulePullback_iff
     {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
-    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.obj X.property)
-    (x' : GeometricPoint B S hS X'.obj) :
+    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.1 X.2)
+    (x' : GeometricPoint B S hS X'.1) :
     Module.Flat (geometricFibreLocalRing B S hS f (geometricPointMap g'.hom x'))
         (geometricFibreModuleStalk B S hS f F (geometricPointMap g'.hom x')) ↔
       Module.Flat (geometricFibreLocalRing B S hS f' x')
@@ -318,95 +318,95 @@ theorem flat_geometricFibreModuleStalk_modulePullback_iff
       geometricPointMap g.hom (geometricPointMap f'.hom x') :=
     congrArg (fun k : X' ⟶ Y => geometricPointMap k.hom x') hpb.w
   let : Algebra
-      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
-    (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x')).toAlgebra
+      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
+    (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x')).toAlgebra
   let : Algebra
-      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) :=
-    ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj) h) ≫ CommRingCat.ofHom
-      (etaleLocalRingMap Y'.property g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS X'.obj x') := (etaleLocalRingMap X'.property g'.hom x').toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
-      ↥(etaleLocalRing B S hS X'.obj x') := (etaleLocalRingMap X'.property f'.hom x').toAlgebra
+      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) :=
+    ((eqToHom (congrArg (etaleLocalRing B S hS Y.1) h) ≫ CommRingCat.ofHom
+      (etaleLocalRingMap Y'.2 g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS X'.1 x') := (etaleLocalRingMap X'.2 g'.hom x').toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
+      ↥(etaleLocalRing B S hS X'.1 x') := (etaleLocalRingMap X'.2 f'.hom x').toAlgebra
   obtain ⟨φ, hleft, hright, hflat⟩ := cartesian_etaleStalk_tensor_flat B S hS g' f' f g hpb x'
   let : IsLocalRing
-      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x'))) :=
-    isLocalRing_etaleLocalRing B S hS Y.obj Y.property _
-  let : IsLocalRing ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) :=
-    isLocalRing_etaleLocalRing B S hS Y'.obj Y'.property _
-  let : IsLocalRing ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
-    isLocalRing_etaleLocalRing B S hS X.obj X.property _
-  let : IsLocalRing ↥(etaleLocalRing B S hS X'.obj x') :=
-    isLocalRing_etaleLocalRing B S hS X'.obj X'.property _
+      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x'))) :=
+    isLocalRing_etaleLocalRing B S hS Y.1 Y.2 _
+  let : IsLocalRing ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) :=
+    isLocalRing_etaleLocalRing B S hS Y'.1 Y'.2 _
+  let : IsLocalRing ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
+    isLocalRing_etaleLocalRing B S hS X.1 X.2 _
+  let : IsLocalRing ↥(etaleLocalRing B S hS X'.1 x') :=
+    isLocalRing_etaleLocalRing B S hS X'.1 X'.2 _
   have hIso : ∀ {R₂ : CommRingCat.{u + 1}}
-      (hR : etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x'))
+      (hR : etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x'))
         = R₂), IsLocalHom ((eqToHom hR).hom) := by
     intro R₂ hR
     cases hR
     exact ⟨fun a ha => by simpa using ha⟩
   have : IsLocalHom (algebraMap
-      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))) := by
+      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))) := by
     rw [RingHom.algebraMap_toAlgebra]
-    have := hIso (congrArg (etaleLocalRing B S hS Y.obj) h)
+    have := hIso (congrArg (etaleLocalRing B S hS Y.1) h)
     have : IsLocalHom (CommRingCat.ofHom
-        (etaleLocalRingMap Y'.property g.hom (geometricPointMap f'.hom x'))).hom :=
-      isLocalHom_etaleLocalRingMap B S hS Y'.property Y.property g.hom (geometricPointMap f'.hom x')
+        (etaleLocalRingMap Y'.2 g.hom (geometricPointMap f'.hom x'))).hom :=
+      isLocalHom_etaleLocalRingMap B S hS Y'.2 Y.2 g.hom (geometricPointMap f'.hom x')
     exact CommRingCat.isLocalHom_comp _ _
   have hI' : (maximalIdeal
-        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))).map
+        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))).map
       (algebraMap
-        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))) ≤
-      maximalIdeal ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) :=
+        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))) ≤
+      maximalIdeal ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) :=
     IsLocalRing.map_maximalIdeal_le _
   have hidA : geometricFibreIdeal B S hS f (geometricPointMap g'.hom x') =
       (maximalIdeal
-        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))).map
+        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))).map
       (algebraMap
-        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))) := by
+        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))) := by
     rw [RingHom.algebraMap_toAlgebra]
     rfl
   have hidA' : geometricFibreIdeal B S hS f' x' =
-      (maximalIdeal ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))).map
-      (algebraMap ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
-        ↥(etaleLocalRing B S hS X'.obj x')) := by
+      (maximalIdeal ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))).map
+      (algebraMap ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
+        ↥(etaleLocalRing B S hS X'.1 x')) := by
     rw [RingHom.algebraMap_toAlgebra]
     rfl
   have hleft' : φ.comp Algebra.TensorProduct.includeLeftRingHom =
-      algebraMap ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-        ↥(etaleLocalRing B S hS X'.obj x') := by
+      algebraMap ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+        ↥(etaleLocalRing B S hS X'.1 x') := by
     rw [RingHom.algebraMap_toAlgebra]; exact hleft
   have hright' : φ.comp
         (Algebra.TensorProduct.includeRight.toRingHom :
-          ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) →+* _) =
-      algebraMap ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
-        ↥(etaleLocalRing B S hS X'.obj x') := by
+          ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) →+* _) =
+      algebraMap ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
+        ↥(etaleLocalRing B S hS X'.1 x') := by
     rw [RingHom.algebraMap_toAlgebra]; exact hright
   have hfl := Module.Flat.quotient_of_tensorProduct_flat
-    ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-    ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-    ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
+    ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+    ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+    ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
     (maximalIdeal
-      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x'))))
-    (maximalIdeal ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')))
-    ↥(etaleLocalRing B S hS X'.obj x') hI' φ hleft' hright' hflat
+      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x'))))
+    (maximalIdeal ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')))
+    ↥(etaleLocalRing B S hS X'.1 x') hI' φ hleft' hright' hflat
     (geometricFibreIdeal B S hS f (geometricPointMap g'.hom x')) hidA
     (geometricFibreIdeal B S hS f' x') hidA'
   have hJ : (geometricFibreIdeal B S hS f (geometricPointMap g'.hom x')).map
-      (algebraMap ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-        ↥(etaleLocalRing B S hS X'.obj x')) ≤ geometricFibreIdeal B S hS f' x' :=
+      (algebraMap ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+        ↥(etaleLocalRing B S hS X'.1 x')) ≤ geometricFibreIdeal B S hS f' x' :=
     Ideal.map_algebraMap_le_map_of_tensorProduct
-      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
+      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
       (maximalIdeal
-        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x'))))
-      (maximalIdeal ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')))
-      ↥(etaleLocalRing B S hS X'.obj x') hI' φ hleft' hright'
+        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x'))))
+      (maximalIdeal ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')))
+      ↥(etaleLocalRing B S hS X'.1 x') hI' φ hleft' hright'
       (geometricFibreIdeal B S hS f (geometricPointMap g'.hom x')) hidA
       (geometricFibreIdeal B S hS f' x') hidA'
   let : Algebra (geometricFibreLocalRing B S hS f (geometricPointMap g'.hom x'))
@@ -416,10 +416,10 @@ theorem flat_geometricFibreModuleStalk_modulePullback_iff
     isLocalRing_geometricFibreLocalRing B S hS f (geometricPointMap g'.hom x')
   let : IsLocalRing (geometricFibreLocalRing B S hS f' x') :=
     isLocalRing_geometricFibreLocalRing B S hS f' x'
-  have : IsLocalHom (algebraMap ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS X'.obj x')) := by
+  have : IsLocalHom (algebraMap ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS X'.1 x')) := by
     rw [RingHom.algebraMap_toAlgebra]
-    exact isLocalHom_etaleLocalRingMap B S hS X'.property X.property g'.hom x'
+    exact isLocalHom_etaleLocalRingMap B S hS X'.2 X.2 g'.hom x'
   have : IsLocalHom (algebraMap
       (geometricFibreLocalRing B S hS f (geometricPointMap g'.hom x'))
       (geometricFibreLocalRing B S hS f' x')) := by
@@ -434,8 +434,8 @@ theorem flat_geometricFibreModuleStalk_modulePullback_iff
             (geometricFibreLocalRing B S hS f' x')).comp
           (Ideal.Quotient.mk (geometricFibreIdeal B S hS f (geometricPointMap g'.hom x'))) =
           (Ideal.Quotient.mk (geometricFibreIdeal B S hS f' x')).comp
-            (algebraMap ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-              ↥(etaleLocalRing B S hS X'.obj x')) := RingHom.ext fun _ => rfl
+            (algebraMap ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+              ↥(etaleLocalRing B S hS X'.1 x')) := RingHom.ext fun _ => rfl
       rw [hcomp]
       exact RingHom.isLocalHom_comp _ _
     exact IsLocalRing.isLocalHom_of_isLocalHom_comp _
@@ -446,7 +446,7 @@ theorem flat_geometricFibreModuleStalk_modulePullback_iff
       (geometricFibreLocalRing B S hS f' x') :=
     Module.FaithfullyFlat.of_flat_of_isLocalHom
   exact Module.Flat.quotSMul_baseChange_iff_of_le
-    ↥(etaleLocalRing B S hS X'.obj x')
+    ↥(etaleLocalRing B S hS X'.1 x')
     (geometricFibreIdeal B S hS f (geometricPointMap g'.hom x'))
     (geometricFibreIdeal B S hS f' x') hJ
     ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F)

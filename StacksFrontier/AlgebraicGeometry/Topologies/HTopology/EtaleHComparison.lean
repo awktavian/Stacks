@@ -81,7 +81,7 @@ public theorem exists_standardPHCovering_hom_of_etale {S : Scheme.{u}} [IsAffine
   refine ⟨⟨W.I₀, W.X, fun a ↦ W.f a ≫ p⟩, ?_, ?_⟩
   · exact StandardPHCovering.of_presentation _
       (hX := fun a ↦ by
-        change IsAffine (Spec (𝒱.affineRefinement.X (Arf.idx a.val)))
+        show IsAffine (Spec (𝒱.affineRefinement.X (Arf.idx a.val)))
         infer_instance)
       p W.f inferInstance hpsurj (fun _ ↦ inferInstance) W.iUnion_range fun _ ↦ rfl
   · refine ⟨(⟨toV.s₀, toV.h₀, fun a ↦ ?_⟩ :
@@ -89,11 +89,11 @@ public theorem exists_standardPHCovering_hom_of_etale {S : Scheme.{u}} [IsAffine
         ⟨𝒱.I₀, 𝒱.X, fun kj ↦ 𝒱.f kj ≫ p⟩).comp
       (⟨fun kj ↦ kj.2, fun kj ↦ (sigmaOpenCover Y).pullbackHom (g' kj.1) kj.2, fun kj ↦ ?_⟩ :
         (⟨𝒱.I₀, 𝒱.X, fun kj ↦ 𝒱.f kj ≫ p⟩ : PreZeroHypercover.{u} S).Hom ⟨J, Y, q⟩)⟩
-    · change toV.h₀ a ≫ 𝒱.f (toV.s₀ a) ≫ p = W.f a ≫ p
+    · show toV.h₀ a ≫ 𝒱.f (toV.s₀ a) ≫ p = W.f a ≫ p
       rw [← Category.assoc, toV.w₀]
-    · change (sigmaOpenCover Y).pullbackHom (g' kj.1) kj.2 ≫ q kj.2 =
+    · show (sigmaOpenCover Y).pullbackHom (g' kj.1) kj.2 ≫ q kj.2 =
         (((sigmaOpenCover Y).pullback₁ (g' kj.1)).f kj.2 ≫ 𝒯.f kj.1) ≫ p
-      have hd : (sigmaOpenCover Y).f kj.2 ≫ Sigma.desc q = q kj.2 := Sigma.ι_comp_desc q kj.2
+      have hd : (sigmaOpenCover Y).f kj.2 ≫ Sigma.desc q = q kj.2 := Sigma.ι_desc q kj.2
       rw [← hd, reassoc_of% Scheme.Cover.pullbackHom_map (sigmaOpenCover Y) (g' kj.1) kj.2, ← hlift,
         Category.assoc]
 
@@ -130,17 +130,17 @@ public theorem isPHCovering_of_etale {T : Scheme.{u}} {I : Type v} (X : I → Sc
         ((A u).ι ≫ pullback.snd (f (idx u)) U.ι).isOpenMap.isOpen_range)
       fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hcov x⟩
   have hunion : (⋃ a : {u : U.toScheme // u ∈ s},
-      Set.range ((A a.val).ι ≫ pullback.snd (f (idx a.val)) U.ι).base) = Set.univ := by
+      Set.range ((A a.1).ι ≫ pullback.snd (f (idx a.1)) U.ι).base) = Set.univ := by
     refine Set.eq_univ_of_univ_subset (hs.trans (le_of_eq ?_))
     exact (Set.iUnion_subtype (fun u : U.toScheme ↦ u ∈ s)
       fun a ↦ Set.range ((A a).ι ≫ pullback.snd (f (idx a)) U.ι).base).symm
-  have _ : ∀ a : {u : U.toScheme // u ∈ s}, IsAffine (A a.val).toScheme := fun a ↦ hA a.val
+  have _ : ∀ a : {u : U.toScheme // u ∈ s}, IsAffine (A a.1).toScheme := fun a ↦ hA a.1
   have _ : ∀ a : {u : U.toScheme // u ∈ s},
-      Etale ((A a.val).ι ≫ pullback.snd (f (idx a.val)) U.ι) := fun a ↦ hqEt a.val
+      Etale ((A a.1).ι ≫ pullback.snd (f (idx a.1)) U.ι) := fun a ↦ hqEt a.1
   obtain ⟨𝒲, hstd, ⟨ρ⟩⟩ := exists_standardPHCovering_hom_of_etale (S := U.toScheme)
-    (fun a : {u : U.toScheme // u ∈ s} ↦ (A a.val).toScheme)
-    (fun a ↦ (A a.val).ι ≫ pullback.snd (f (idx a.val)) U.ι) hunion
-  exact ⟨𝒲, hstd, ⟨ρ.comp ⟨fun a ↦ idx a.val, fun a ↦ (A a.val).ι, fun _ ↦ rfl⟩⟩⟩
+    (fun a : {u : U.toScheme // u ∈ s} ↦ (A a.1).toScheme)
+    (fun a ↦ (A a.1).ι ≫ pullback.snd (f (idx a.1)) U.ι) hunion
+  exact ⟨𝒲, hstd, ⟨ρ.comp ⟨fun a ↦ idx a.1, fun a ↦ (A a.1).ι, fun _ ↦ rfl⟩⟩⟩
 
 /-- A family of étale morphisms of schemes whose images cover the target is an h covering. -/
 public theorem isHCovering_of_etale {T : Scheme.{u}} {I : Type v} (X : I → Scheme.{u})

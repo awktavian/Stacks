@@ -73,7 +73,7 @@ namespace Stacks.Chow
 particular, large, scheme. -/
 theorem isInvertible_presheaf_of_isInvertible_sheaf {P : Scheme.{u}} {L : P.Modules}
     (h : AlgebraicGeometry.SheafOfModules.IsInvertible P.sheaf.obj P.ringCatSheaf.property L) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L :=
+    AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L :=
   h
 
 /-- The kernel sequence of an epimorphism of modules on a scheme is short exact. -/
@@ -209,13 +209,13 @@ abbrev InvertibleModule (P : Scheme.{u}) : Type _ :=
 /-- The pullback of an invertible module along a morphism of schemes. -/
 def InvertibleModule.pullback {P Q : Scheme.{u}} (L : InvertibleModule Q) (f : P ⟶ Q) :
     InvertibleModule P :=
-  ⟨(Scheme.Modules.pullback f).obj L.val,
-    by exact Stacks.WeilCohomology.isInvertible_pullback_obj f L.val L.property⟩
+  ⟨(Scheme.Modules.pullback f).obj L.1,
+    by exact Stacks.WeilCohomology.isInvertible_pullback_obj f L.1 L.2⟩
 
 /-- The first Chern class cap operators `c₁(L) ∩ -` of a list of invertible modules. -/
 def invCapList {P : Scheme.{u}} (p : P ⟶ C.S) [LocallyOfFiniteType p]
     (Ls : List (InvertibleModule P)) : List (ChernCapOperator C p) :=
-  Ls.map fun L ↦ @invCap C P p _ L.val L.property
+  Ls.map fun L ↦ @invCap C P p _ L.1 L.2
 
 /-- The list of cap operators of `Ls` has the same length as `Ls`. -/
 @[simp]
@@ -232,7 +232,7 @@ theorem invCapList_append {P : Scheme.{u}} (p : P ⟶ C.S) [LocallyOfFiniteType 
 /-- The cap operators of `s` copies of `L` are `s` copies of `c₁(L) ∩ -`. -/
 theorem invCapList_replicate {P : Scheme.{u}} (p : P ⟶ C.S) [LocallyOfFiniteType p] (s : ℕ)
     (L : InvertibleModule P) :
-    invCapList C p (List.replicate s L) = List.replicate s (@invCap C P p _ L.val L.property) := by
+    invCapList C p (List.replicate s L) = List.replicate s (@invCap C P p _ L.1 L.2) := by
   simp [invCapList]
 
 /-- Iterated caps of `invCapList` of `r` copies of `L` and of `r` copies of `c₁(L)` agree on
@@ -240,9 +240,9 @@ transports of one class. -/
 private theorem iteratedChernCapOnChow_invCapList_replicate_heq {P : Scheme.{u}} (p : P ⟶ C.S)
     [LocallyOfFiniteType p] (L : InvertibleModule P) (r : ℕ) (k : ℤ) {d : ℤ} (x : chowGroup C p d)
     (h₁ : d = k + ((invCapList C p (List.replicate r L)).length : ℤ))
-    (h₂ : d = k + ((List.replicate r (@invCap C P p _ L.val L.property)).length : ℤ)) :
+    (h₂ : d = k + ((List.replicate r (@invCap C P p _ L.1 L.2)).length : ℤ)) :
     iteratedChernCapOnChow C p (invCapList C p (List.replicate r L)) k (chowGroupCast C p h₁ x) ≍
-      iteratedChernCapOnChow C p (List.replicate r (@invCap C P p _ L.val L.property)) k
+      iteratedChernCapOnChow C p (List.replicate r (@invCap C P p _ L.1 L.2)) k
         (chowGroupCast C p h₂ x) :=
   iteratedChernCapOnChow_heq_of_eq C p (invCapList_replicate C p r L) k
     ((chowGroupCast_heq C p _ x).trans (chowGroupCast_heq C p _ x).symm)
@@ -286,13 +286,13 @@ theorem flatPullbackChow_iteratedChernCapOnChow_replicate {X Y : Scheme.{u}} (sX
       (iteratedChernCapOnChow_replicate_zero_heq C sY _ _ y)
   | succ s ih =>
     rw [iteratedChernCapOnChow_replicate_succ_heq C sY _ s j y
-        (chowGroupCast C sY (by simp only [List.length_replicate] ; omega) y)
+        (chowGroupCast C sY (by simp only [List.length_replicate] <;> omega) y)
         (chowGroupCast_heq C sY _ y).symm,
       iteratedChernCapOnChow_replicate_succ_heq C sX _ s (j + (e : ℤ)) y'
-        (chowGroupCast C sX (by simp only [List.length_replicate] ; omega) y')
+        (chowGroupCast C sX (by simp only [List.length_replicate] <;> omega) y')
         (chowGroupCast_heq C sX _ y').symm]
-    have hIH := ih (j + 1) (chowGroupCast C sY (by simp only [List.length_replicate] ; omega) y)
-      (chowGroupCast C sX (by simp only [List.length_replicate] ; omega) y')
+    have hIH := ih (j + 1) (chowGroupCast C sY (by simp only [List.length_replicate] <;> omega) y)
+      (chowGroupCast C sX (by simp only [List.length_replicate] <;> omega) y')
       (chowGroupCast_heq_flatPullbackChow_cast C sX sY f hf e he hfac _ _ y y' hy)
     refine flatPullbackChow_firstChernClassCapChow_heq C sX sY f hf e he hfac L L' eL j _ _ ?_
     refine HEq.trans ?_ hIH.symm
@@ -343,11 +343,11 @@ def RecoversByCaps {d : ℕ} (T : SplittingMorphism C sX d) (Os : List (ChernCap
 theorem recoversByCaps_id (C : ChowSituation.{u}) {X : Scheme.{u}} (sX : X ⟶ C.S)
     [LocallyOfFiniteType sX] : (SplittingMorphism.id C sX).RecoversByCaps [] := by
   intro k h α
-  change properChowPushforward C sX sX (𝟙 X) (Category.id_comp sX) k
+  show properChowPushforward C sX sX (𝟙 X) (Category.id_comp sX) k
     (properPushforwardFactorsThroughRationalEquivalence_of_isProper C sX sX (𝟙 X)
       (Category.id_comp sX) k) _ = α
   rw [properChowPushforward_id]
-  change iteratedChernCapOnChow C sX [] k (chowGroupCast C sX h
+  show iteratedChernCapOnChow C sX [] k (chowGroupCast C sX h
     (flatPullbackChow C sX sX (𝟙 X) (Category.id_comp sX) 0 (relativeDimension_identity X) k
       (flatPullbackFactorsThroughRationalEquivalence_id C sX k) α)) = α
   refine chowGroup_eq_of_heq C sX ((iteratedChernCapOnChow_nil_heq C sX k _).trans
@@ -366,8 +366,8 @@ theorem recoversByCaps_compStep {E : X.Modules} {r : ℕ} (D : BundleStep C sX E
     (hT : T.RecoversByCaps Os) :
     (SplittingMorphism.compStep D T).RecoversByCaps
       (Os ++ invCapList C T.sP (List.replicate r (L.pullback T.π))) := by
-  have := L.property
-  have := (L.pullback T.π).property
+  have := L.2
+  have := (L.pullback T.π).2
   rw [invCapList_replicate]
   intro k h α
   -- the class `β = c₁(L)^r ∩ p^*α` on the layer, and Stacks 02TW for it
@@ -375,21 +375,20 @@ theorem recoversByCaps_compStep {E : X.Modules} {r : ℕ} (D : BundleStep C sX E
   set β := iteratedChernCapOnChow C D.sP (invCapList C D.sP (List.replicate r L)) k
     (chowGroupCast C D.sP (by simp only [length_invCapList, List.length_replicate])
       (D.pullbackChow k α)) with hβ
-  have hβ' : β ≍ iteratedChernCapOnChow C D.sP (List.replicate r (invCap C D.sP L.val)) k
+  have hβ' : β ≍ iteratedChernCapOnChow C D.sP (List.replicate r (invCap C D.sP L.1)) k
       (chowGroupCast C D.sP (by simp only [List.length_replicate]) (D.pullbackChow k α)) :=
     iteratedChernCapOnChow_invCapList_replicate_heq C D.sP L r k _ _ _
   -- the inner caps are the pullback of `β` along `T`
   have hB := flatPullbackChow_iteratedChernCapOnChow_replicate C T.sP D.sP T.π T.hsP n T.relDim
-    T.hfac L.val (L.pullback T.π).val (Iso.refl _) r k
+    T.hfac L.1 (L.pullback T.π).1 (Iso.refl _) r k
     (chowGroupCast C D.sP (by simp only [List.length_replicate]) (D.pullbackChow k α))
-    (chowGroupCast C T.sP (by simp only [List.length_replicate] ; omega)
+    (chowGroupCast C T.sP (by simp only [List.length_replicate] <;> omega)
       (T.pullbackChow (k + (r : ℤ)) (D.pullbackChow k α)))
     (chowGroupCast_heq_flatPullbackChow_cast C T.sP D.sP T.π T.hsP n T.relDim T.hfac _ _ _ _
       HEq.rfl)
-  have hinner : iteratedChernCapOnChow C T.sP
-        (List.replicate r (invCap C T.sP (L.pullback T.π).val))
+  have hinner : iteratedChernCapOnChow C T.sP (List.replicate r (invCap C T.sP (L.pullback T.π).1))
         (k + (Os.length : ℤ))
-        (chowGroupCast C T.sP (by simp only [List.length_replicate, hOs] ; omega)
+        (chowGroupCast C T.sP (by simp only [List.length_replicate, hOs] <;> omega)
           (T.pullbackChow (k + (r : ℤ)) (D.pullbackChow k α))) ≍
       T.pullbackChow k β := by
     refine HEq.trans ?_ (HEq.trans hB.symm ?_)
@@ -403,9 +402,9 @@ theorem recoversByCaps_compStep {E : X.Modules} {r : ℕ} (D : BundleStep C sX E
     (flatPullbackChow_comp C T.sP D.sP sX T.π D.π T.hsP D.hsP n r T.relDim D.relDim
       k (T.hfac _) (D.hfac k) _ α).symm
   have hsplit := iteratedChernCapOnChow_append C T.sP Os
-    (List.replicate r (invCap C T.sP (L.pullback T.π).val)) k
+    (List.replicate r (invCap C T.sP (L.pullback T.π).1)) k
     (chowGroupCast C T.sP h ((SplittingMorphism.compStep D T).pullbackChow k α))
-    (chowGroupCast C T.sP (by simp only [List.length_replicate, hOs] ; omega)
+    (chowGroupCast C T.sP (by simp only [List.length_replicate, hOs] <;> omega)
       (T.pullbackChow (k + (r : ℤ)) (D.pullbackChow k α)))
     ((chowGroupCast_heq C T.sP _ _).trans (hpull.trans (chowGroupCast_heq C T.sP _ _).symm))
   have hT' := hT k (by rw [hOs]) β
@@ -446,7 +445,7 @@ theorem projectiveBundleStep_recoversByCaps :
   intro k h α
   have key := projectiveBundle_projection_self E (m + 1) C sX k α
   refine Eq.trans ?_ key
-  change properChowPushforward C (bundleProj E ≫ sX) sX (bundleProj E) rfl k
+  show properChowPushforward C (bundleProj E ≫ sX) sX (bundleProj E) rfl k
       (properPushforwardFactorsThroughRationalEquivalence_of_isProper C _ sX _ rfl k) _ =
     properChowPushforward C (bundleProj E ≫ sX) sX (bundleProj E) rfl k
       (properPushforwardFactorsThroughRationalEquivalence_of_isProper C _ sX _ rfl k)
@@ -518,9 +517,9 @@ private theorem exists_splittingMorphism_isProjectiveBundleTower_aux (C : ChowSi
           @AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback _ _ D.π (E j) (r j) (hE j)
     have hchoose : (m + 1).choose 2 + (m + 1) = (r i).choose 2 := by
       have key : (m + 1 + 1).choose 2 = (m + 1).choose 2 + (m + 1) := by
-        change Nat.choose (m + 1 + 1) (1 + 1) = _
+        show Nat.choose (m + 1 + 1) (1 + 1) = _
         rw [Nat.choose_succ_succ, Nat.choose_one_right]
-        change m + 1 + Nat.choose (m + 1) 2 = Nat.choose (m + 1) 2 + (m + 1)
+        show m + 1 + Nat.choose (m + 1) 2 = Nat.choose (m + 1) 2 + (m + 1)
         omega
       rw [hm, key]
     have hA : (∑ j, (Function.update r i (m + 1) j).choose 2) =

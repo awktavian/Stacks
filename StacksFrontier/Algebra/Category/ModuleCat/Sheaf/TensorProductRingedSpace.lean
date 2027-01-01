@@ -68,17 +68,17 @@ noncomputable def bilinFunctor (A B : SheafOfModules.{w} R) :
   obj N := { q : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R N // IsBilinearPairing R q }
   map {N N'} k := TypeCat.ofHom fun
     (q : { q : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R N // IsBilinearPairing R q }) ↦
-      (⟨q.val ≫ (moduleSheafFunctor R).map k, q.property.comp k⟩ :
+      (⟨q.1 ≫ (moduleSheafFunctor R).map k, q.2.comp k⟩ :
         { q : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R N' // IsBilinearPairing R q })
   map_id N := by
     apply ConcreteCategory.hom_ext
     intro q
-    exact Subtype.ext ((congrArg (q.val ≫ ·) ((moduleSheafFunctor R).map_id N)).trans
+    exact Subtype.ext ((congrArg (q.1 ≫ ·) ((moduleSheafFunctor R).map_id N)).trans
       (Category.comp_id _))
   map_comp k k' := by
     apply ConcreteCategory.hom_ext
     intro q
-    exact Subtype.ext ((congrArg (q.val ≫ ·) ((moduleSheafFunctor R).map_comp k k')).trans
+    exact Subtype.ext ((congrArg (q.1 ≫ ·) ((moduleSheafFunctor R).map_comp k k')).trans
       (Category.assoc _ _ _).symm)
 
 variable (A B : SheafOfModules.{w} R)
@@ -86,7 +86,7 @@ variable (A B : SheafOfModules.{w} R)
 @[simp]
 lemma bilinFunctor_map_coe {N N' : SheafOfModules.{w} R} (k : N ⟶ N')
     (q : (bilinFunctor R A B).obj N) :
-    ((bilinFunctor R A B).map k q).val = q.val ≫ (moduleSheafFunctor R).map k :=
+    ((bilinFunctor R A B).map k q).1 = q.1 ≫ (moduleSheafFunctor R).map k :=
   rfl
 
 end BilinFunctor
@@ -133,7 +133,7 @@ theorem tensorSheaf_eq_sheafification :
       (PresheafOfModules.sheafification (R := Tensor.ringSheaf (structureSheaf X))
         (𝟙 (Tensor.ringSheaf (structureSheaf X)).obj)).obj
         (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val) :=
-  Tensor.sheafTensor_obj_obj _ F G
+  rfl
 
 /-- **The tensor product sheaf represents bilinear maps.** For every sheaf of `𝒪_X`-modules
 `ℋ`, morphisms `ℱ ⊗_{𝒪_X} 𝒢 ⟶ ℋ` are in natural bijection with bilinear maps

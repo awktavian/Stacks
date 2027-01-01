@@ -63,7 +63,7 @@ lemma multicoequalizerDiagram (n : ℕ) :
     rw [stdSimplex.face_inter_face]
     congr 1
     ext x
-    simp
+    simp [or_iff_not_imp_left]
 
 /-- **The boundary is a multicoequalizer of the codimension-one faces.** -/
 noncomputable def isColimit (n : ℕ) :
@@ -137,7 +137,7 @@ private def multicofork (hf : boundary.IsCompatible f) :
     Multicofork ((multicoequalizerDiagram.{u} (n + 1)).multispanIndex.toLinearOrder.map
       Subcomplex.toSSetFunctor) :=
   Multicofork.ofπ _ X (fun j ↦ (stdSimplex.faceSingletonComplIso j).inv ≫ f j)
-    (fun r ↦ hf.homOfLE_comp r.val.1 r.val.2 r.property)
+    (fun r ↦ hf.homOfLE_comp r.1.1 r.1.2 r.2)
 
 /-- A compatible family `f` admits a morphism `φ : ∂Δ[n + 1] ⟶ X` with `boundary.ι j ≫ φ = f j`
 for every `j`. -/

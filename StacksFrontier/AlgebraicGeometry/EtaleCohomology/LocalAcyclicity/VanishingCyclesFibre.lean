@@ -129,7 +129,7 @@ public theorem etaleResidueFieldToGeometricField_separableClosureEquiv
   have h1 : etaleResidueFieldSeparableClosureEquiv B S hS s u =
       residue ↥(etaleLocalRing B S hS s)
         (etaleLocalRingEquivStrictHenselization B S hS s a) := by
-    change ResidueField.mapEquiv (etaleLocalRingEquivStrictHenselization B S hS s)
+    show ResidueField.mapEquiv (etaleLocalRingEquivStrictHenselization B S hS s)
       ((geometricHenselizationTower S s).strictHenselizationResidueEquiv u) = _
     rw [← ha]
     exact ResidueField.map_residue
@@ -151,7 +151,7 @@ public theorem structureSheafStalkToGeometricField_mem_separableClosure
   have h := etaleResidueFieldToGeometricField_separableClosureEquiv B S hS s u
   rw [hu, etaleResidueFieldToGeometricField_residue] at h
   rw [h]
-  exact u.property
+  exact u.2
 
 /-- The range of the embedding of the residue field of the étale local ring is the separable
 closure of the residue field of the ordinary local ring in the residue field of the geometric

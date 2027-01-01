@@ -120,9 +120,9 @@ public theorem isClosedImmersion_relativeMapHom_of_affineSections
     (hψ : EventuallySurjectiveOnAffineSections ψ) :
     IsClosedImmersion (Tag07ZGMorphism.relativeMapHom ψ) :=
   Tag07ZGMorphism.of_forall_chart ψ (P := @IsClosedImmersion) fun V =>
-    RelativeProjChain.isClosedImmersion_mapHom_of_eventually_surjective (A.grading V.val)
-      (B.grading V.val) (ψ.sectionHom V.val)
-      (eventually_surjective_gradedAddHom_of_affineSections ψ hψ V.property)
+    RelativeProjChain.isClosedImmersion_mapHom_of_eventually_surjective (A.grading V.1)
+      (B.grading V.1) (ψ.sectionHom V.1)
+      (eventually_surjective_gradedAddHom_of_affineSections ψ hψ V.2)
 
 end Stacks.AlgebraicGeometry.RelativeProjMapDomain
 
@@ -187,7 +187,8 @@ theorem canonicalSymHom_app_one_apply (U : S.Opens) (a : Γ(A.piece 1, U)) :
       (Scheme.Modules.Hom.app (Scheme.Modules.symmetricAlgebraGen S (A.piece 1)) U a) = a := by
   have h := congrArg (fun f : A.piece 1 ⟶ A.piece 1 => (Scheme.Modules.Hom.app f U) a)
     (symmetricAlgebraGen_comp_canonicalSymHom_app_one A)
-  simp only [Scheme.Modules.Hom.id_app, CategoryTheory.id_apply] at h
+  simp only [Scheme.Modules.Hom.comp_app, Scheme.Modules.Hom.id_app,
+    CategoryTheory.comp_apply, CategoryTheory.id_apply] at h
   exact h
 
 /-! ### Surjectivity in positive degrees -/

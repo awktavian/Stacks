@@ -148,40 +148,40 @@ private theorem existsUnique_morphism_to_affineOpen
       (pullback (AffineScheme.forgetToScheme.map (f i)) g : Scheme.{u}) =>
         (pullback.snd (AffineScheme.forgetToScheme.map (f p.1)) g) p.2))
     (h : Y → T)
-    (himage : ∀ y, h y ∈ V.val)
+    (himage : ∀ y, h y ∈ V.1)
     (hfactor : ∀ i x, h ((pullback.snd (AffineScheme.forgetToScheme.map (f i)) g) x) = φ i x) :
     ∃! t : Y ⟶ T, ∀ i,
       pullback.snd (AffineScheme.forgetToScheme.map (f i)) g ≫ t = φ i := by
   classical
   let P i := pullback (AffineScheme.forgetToScheme.map (f i)) g
   let π i := pullback.snd (AffineScheme.forgetToScheme.map (f i)) g
-  let ψ i : P i ⟶ V.val.toScheme :=
-    IsOpenImmersion.lift V.val.ι (φ i) (by
+  let ψ i : P i ⟶ V.1.toScheme :=
+    IsOpenImmersion.lift V.1.ι (φ i) (by
       rintro _ ⟨x, rfl⟩
       exact ⟨⟨h (π i x), himage (π i x)⟩, hfactor i x⟩)
-  have hψfac (i) : ψ i ≫ V.val.ι = φ i := IsOpenImmersion.lift_fac _ _ _
+  have hψfac (i) : ψ i ≫ V.1.ι = φ i := IsOpenImmersion.lift_fac _ _ _
   have hψ : ∀ (i j : I) (Z : Scheme.{u}) (a : Z ⟶ P i) (b : Z ⟶ P j),
       IsPullback a b (π i) (π j) → a ≫ ψ i = b ≫ ψ j := by
     intro i j Z a b hab
-    exact (cancel_mono V.val.ι).mp (by simpa only [Category.assoc, hψfac] using hφ i j Z a b hab)
+    exact (cancel_mono V.1.ι).mp (by simpa only [Category.assoc, hψfac] using hφ i j Z a b hab)
   obtain ⟨tV, htV, htVuniq⟩ :=
-    existsUnique_morphism_to_affine X U f h_affine Y g V.val.toScheme ψ hψ
-  refine ⟨tV ≫ V.val.ι, fun i => ?_, fun t' ht' => ?_⟩
-  · change π i ≫ (tV ≫ V.val.ι) = φ i
+    existsUnique_morphism_to_affine X U f h_affine Y g V.1.toScheme ψ hψ
+  refine ⟨tV ≫ V.1.ι, fun i => ?_, fun t' ht' => ?_⟩
+  · show π i ≫ (tV ≫ V.1.ι) = φ i
     rw [← Category.assoc, htV i, hψfac i]
   · have hbase : ∀ y, t' y = h y := by
       intro y
       obtain ⟨⟨i, x⟩, rfl⟩ := hq.surjective y
       exact (congrArg (fun k : P i ⟶ T => k x) (ht' i)).trans (hfactor i x).symm
-    let tV' : Y ⟶ V.val.toScheme :=
-      IsOpenImmersion.lift V.val.ι t' (by
+    let tV' : Y ⟶ V.1.toScheme :=
+      IsOpenImmersion.lift V.1.ι t' (by
         rintro _ ⟨y, rfl⟩
         refine ⟨⟨t' y, ?_⟩, rfl⟩
         rw [hbase y]
         exact himage y)
-    have htV'fac : tV' ≫ V.val.ι = t' := IsOpenImmersion.lift_fac _ _ _
+    have htV'fac : tV' ≫ V.1.ι = t' := IsOpenImmersion.lift_fac _ _ _
     have htV' : ∀ i, π i ≫ tV' = ψ i := fun i =>
-      (cancel_mono V.val.ι).mp (by simpa only [Category.assoc, htV'fac, hψfac] using ht' i)
+      (cancel_mono V.1.ι).mp (by simpa only [Category.assoc, htV'fac, hψfac] using ht' i)
     rw [← htV'fac, htVuniq tV' htV']
 
 private noncomputable def pullbackBaseChangeMap
@@ -235,7 +235,7 @@ private theorem existsUnique_morphism_from_affine_open
     (hq : Topology.IsQuotientMap (fun p : Σ i : I,
       (pullback (AffineScheme.forgetToScheme.map (f i)) (w ≫ g) : Scheme.{u}) =>
         (pullback.snd (AffineScheme.forgetToScheme.map (f p.1)) (w ≫ g)) p.2))
-    (himage : ∀ z, h (w z) ∈ V.val) :
+    (himage : ∀ z, h (w z) ∈ V.1) :
     ∃! t : Z ⟶ T, ∀ i,
       pullback.snd (AffineScheme.forgetToScheme.map (f i)) (w ≫ g) ≫ t =
         pullbackBaseChangeMap X U f g w i ≫ φ i := by
@@ -268,7 +268,7 @@ private theorem existsUnique_morphism_from_affine_open
     let c := pullback.lift (a ≫ ri i) (b ≫ ri j) hbase
     have hcfst : c ≫ pullback.fst _ _ = a ≫ ri i := pullback.lift_fst _ _ _
     have hcsnd : c ≫ pullback.snd _ _ = b ≫ ri j := pullback.lift_snd _ _ _
-    change a ≫ (ri i ≫ φ i) = b ≫ (ri j ≫ φ j)
+    show a ≫ (ri i ≫ φ i) = b ≫ (ri j ≫ φ j)
     rw [← reassoc_of% hcfst, hpair i j, reassoc_of% hcsnd]
   have hfactor' : ∀ i x,
       h (w ((pullback.snd (AffineScheme.forgetToScheme.map (f i)) gi) x)) = ψ i x := by
@@ -277,7 +277,7 @@ private theorem existsUnique_morphism_from_affine_open
         (AffineScheme.forgetToScheme.map (f i)) gi ⟶ Y => k x) (hrsnd i)
     change pullback.snd (AffineScheme.forgetToScheme.map (f i)) g (ri i x) =
       w ((pullback.snd (AffineScheme.forgetToScheme.map (f i)) gi) x) at hx
-    change h (w ((pullback.snd (AffineScheme.forgetToScheme.map (f i)) gi) x)) =
+    show h (w ((pullback.snd (AffineScheme.forgetToScheme.map (f i)) gi) x)) =
       φ i (ri i x)
     rw [← hx]
     exact hfactor i (ri i x)
@@ -348,13 +348,13 @@ private theorem cover_compat_of_continuous
     T.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (h (ρ z))) isOpen_univ
   let O : R.Opens := V.comap c
   obtain ⟨_, ⟨W, hW, rfl⟩, hzW, hWO⟩ :=
-    R.isBasis_affineOpens.exists_subset_of_mem_open (show z ∈ O from hzV) O.is_open'
+    R.isBasis_affineOpens.exists_subset_of_mem_open (show z ∈ O from hzV) O.2
   let W' : R.Opens := W
   have : IsAffine W'.toScheme := hW
   let ui : W'.toScheme ⟶ 𝒰.X i := W'.ι ≫ pullback.fst (𝒰.f i) (𝒰.f j)
   let uj : W'.toScheme ⟶ 𝒰.X j := W'.ι ≫ pullback.snd (𝒰.f i) (𝒰.f j)
   have himage : ∀ x : W'.toScheme, h ((ui ≫ 𝒰.f i) x) ∈ V := fun x => by
-    have hx : c (W'.ι x) ∈ V := (congrArg (fun y => c y ∈ V) (W'.ι_apply x)).mpr (hWO x.property)
+    have hx : c (W'.ι x) ∈ V := (congrArg (fun y => c y ∈ V) (W'.ι_apply x)).mpr (hWO x.2)
     simpa [c, ρ, ui, R] using hx
   obtain ⟨tW, -, htW⟩ := existsUnique_morphism_from_affine_open X U f h_affine g T φ hφ h
     hfactor (ui ≫ 𝒰.f i) ⟨V, hV⟩ (h_submersive W'.toScheme ((ui ≫ 𝒰.f i) ≫ g)) himage
@@ -375,7 +375,7 @@ private theorem pullback_snd_comp_eq_of_cover
   apply Scheme.Cover.hom_ext
     (𝒰.pullback₁ (pullback.snd (AffineScheme.forgetToScheme.map (f i)) g))
   intro (k : 𝒰.I₀)
-  change pullback.fst (pullback.snd (AffineScheme.forgetToScheme.map (f i)) g) (𝒰.f k) ≫
+  show pullback.fst (pullback.snd (AffineScheme.forgetToScheme.map (f i)) g) (𝒰.f k) ≫
       pullback.snd (AffineScheme.forgetToScheme.map (f i)) g ≫ s =
     pullback.fst (pullback.snd (AffineScheme.forgetToScheme.map (f i)) g) (𝒰.f k) ≫ φ i
   obtain ⟨e, hefst, hesnd⟩ : ∃ e : pullback (pullback.snd
@@ -439,10 +439,10 @@ public theorem isUniversalEffectiveEpiFamily_of_affine_of_submersive
   have hlocal (i : 𝒰.I₀) : ∃! t : 𝒰.X i ⟶ T, ∀ j,
       pullback.snd (AffineScheme.forgetToScheme.map (f j)) (𝒰.f i ≫ g) ≫ t =
         pullbackBaseChangeMap X U f g (𝒰.f i) j ≫ φ j := by
-    have : IsAffine (𝒰.X i) := i.property.1
+    have : IsAffine (𝒰.X i) := i.2.1
     exact existsUnique_morphism_from_affine_open X U f h_affine g T φ hφ h hfactor
-      (Z := 𝒰.X i) (𝒰.f i) i.val.2 (h_submersive (𝒰.X i) (𝒰.f i ≫ g))
-      (fun y => i.property.2 (show (𝒰.f i) y ∈ (i.val.1 : Y.Opens) from y.property))
+      (Z := 𝒰.X i) (𝒰.f i) i.1.2 (h_submersive (𝒰.X i) (𝒰.f i ≫ g))
+      (fun y => i.2.2 (show (𝒰.f i) y ∈ (i.1.1 : Y.Opens) from y.2))
   choose t ht htuniq using hlocal
   have hglue := cover_compat_of_continuous X U f h_affine h_submersive g T φ hφ h hh
     hfactor 𝒰 t ht

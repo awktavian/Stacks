@@ -26,21 +26,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 attribute [local instance] pointTopology
 attribute [local instance] CategoryTheory.MorphismProperty.relative_isStableUnderBaseChange
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_EtaleChartsAndAtlases :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Small products of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasProducts_presheaf_EtaleChartsAndAtlases :
-    HasProducts.{0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_EtaleChartsAndAtlases
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 private theorem finite_fiber_of_finiteType_of_codimensionZero
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X)
@@ -276,9 +261,9 @@ lemma finite_selfPullback_fiber_of_isFinite_restrict
     by change k (pullback.snd k k x) ∈ V; rwa [hx']⟩
   refine ⟨⟨x, hxO⟩, ?_, rfl⟩
   apply Subtype.ext
-  change ((b ≫ (k ∣_ V)) ≫ V.ι) ⟨x, hxO⟩ = η
+  show ((b ≫ (k ∣_ V)) ≫ V.ι) ⟨x, hxO⟩ = η
   rw [Category.assoc, morphismRestrict_ι, ← Category.assoc]
-  change (((pullback.snd k k).resLE A O _ ≫ A.ι) ≫ k) ⟨x, hxO⟩ = η
+  show (((pullback.snd k k).resLE A O _ ≫ A.ι) ≫ k) ⟨x, hxO⟩ = η
   rw [Scheme.Hom.resLE_comp_ι]
   exact hx'
 
@@ -322,7 +307,7 @@ noncomputable def openSubschemeSiteObject
     (U : BigFppfOver B S hS)
     (D : ((BigFppfOver.toScheme B S hS).obj U).Opens) :
     BigFppfOver B S hS :=
-  let hD : B.Contains D.toScheme := (Scheme.size_coe_opens_le _ D).trans_lt U.left.property
+  let hD : B.Contains D.toScheme := (Scheme.size_coe_opens_le _ D).trans_lt U.left.2
   let j : B.obj hD ⟶ U.left := B.inclusion.preimage D.ι
   Over.mk (j ≫ U.hom)
 

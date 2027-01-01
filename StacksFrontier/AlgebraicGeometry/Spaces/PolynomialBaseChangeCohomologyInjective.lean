@@ -33,9 +33,6 @@ is injective.
   for a basis `(bₖ)` of `Γ(Y', 𝒪)` over `Γ(Y, 𝒪)` in a general square of Stacks 073J.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Polynomial
@@ -53,7 +50,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The cartesian square of Stacks 073J for the base change to the affine line**, with the
 coefficient `𝓕`. -/
-abbrev polynomialBaseChangeDiagram (F : Modules.{u, u} B S hS X.obj X.property)
+abbrev polynomialBaseChangeDiagram (F : Modules.{u, u} B S hS X.1 X.2)
     (hF : F.IsQuasicoherentOnSite) : BaseChangeDiagram B S hS where
   X' := algebraBaseChange B S hS T f (Polynomial Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
   X := X
@@ -73,7 +70,7 @@ theorem isFlat_polynomialSpectrumSiteHom :
     IsFlat B S hS (schemeSpaceMap (algebraSpectrumSiteHom B S hS T
       (Polynomial Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)))).hom := by
   refine isFlat_yoneda_map B S hS _ ?_
-  change Flat (algebraSpectrumMap B S hS T _)
+  show Flat (algebraSpectrumMap B S hS T _)
   unfold algebraSpectrumMap
   have : Flat (Spec.map (CommRingCat.ofHom (algebraMap Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)
       (Polynomial Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))))) := by
@@ -87,13 +84,13 @@ abbrev basePolynomialRing : Type u := Polynomial Γ((BigFppfOver.toScheme B S hS
 /-- `Γ(h_T, 𝒪)`. -/
 abbrev affineObjectGlobalSections :=
   RingCat.sectionsSubring
-    (ringSheaf (smallEtaleRingedSite B S hS (schemeSpace T).obj (schemeSpace T).property).O).obj
+    (ringSheaf (smallEtaleRingedSite B S hS (schemeSpace T).1 (schemeSpace T).2).O).obj
 
 /-- `Γ(h_{Spec A[t]}, 𝒪)`. -/
 abbrev polynomialSpectrumGlobalSections :=
   RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-    (schemeSpace (algebraSpectrumOver B S hS T (basePolynomialRing B S hS T))).obj
-    (schemeSpace (algebraSpectrumOver B S hS T (basePolynomialRing B S hS T))).property).O).obj
+    (schemeSpace (algebraSpectrumOver B S hS T (basePolynomialRing B S hS T))).1
+    (schemeSpace (algebraSpectrumOver B S hS T (basePolynomialRing B S hS T))).2).O).obj
 
 /-- `Γ(h_{Spec A[t]}, 𝒪)` as a module over `Γ(h_T, 𝒪)`. -/
 abbrev polynomialSpectrumGlobalSectionsModule :
@@ -201,13 +198,12 @@ theorem ModuleCat.eq_zero_of_sum_extendScalars_tmul {R₀ S₀ : Type v} [CommRi
 
 /-- **Stacks 073K, part (2), for the affine line: the monomials are independent in cohomology.**
 If `∑ₖ tᵏ · π'^*(yₖ) = 0` in `H^i(X', π'^*𝓕)` then all `yₖ = 0`. -/
-theorem eq_zero_of_sum_smul_affineCohomologyPullbackOverBase (F : Modules.{u, u} B S hS X.obj
-    X.property)
+theorem eq_zero_of_sum_smul_affineCohomologyPullbackOverBase (F : Modules.{u, u} B S hS X.1 X.2)
     (hF : F.IsQuasicoherentOnSite) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom) (i : ℕ)
-    (hY : IsAffineSpace B S hS (schemeSpace T).obj)
+    (hY : IsAffineSpace B S hS (schemeSpace T).1)
     (hY' : IsAffineSpace B S hS
-      (schemeSpace (algebraSpectrumOver B S hS T (basePolynomialRing B S hS T))).obj)
+      (schemeSpace (algebraSpectrumOver B S hS T (basePolynomialRing B S hS T))).1)
     (v : ℕ →₀ ((polynomialBaseChangeDiagram B S hS T f F hF).affineCohomologyOverBase i))
     (hv : (v.sum fun k y => (show polynomialSpectrumGlobalSections B S hS T from
         polynomialSpectrumGlobalSectionsBasis B S hS T k) •
@@ -230,41 +226,43 @@ theorem eq_zero_of_sum_smul_affineCohomologyPullbackOverBase (F : Modules.{u, u}
     (polynomialSpectrumGlobalSectionsBasis B S hS T) v hv
 
 omit [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] in
+attribute [local instance 5000] SheafOfModules.instAbelian in
 /-- The pullback map of Stacks 073K read over the base is the pullback map on elements. -/
 theorem BaseChangeDiagram.affineCohomologyPullbackOverBase_hom_apply_eq
     (D : BaseChangeDiagram B S hS) (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj) (i : ℕ)
-    (h : have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ)
+    (h : have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
       D.affineCohomologyOverBase i) :
-    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
-    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
-    have := enoughInjectives_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
+    have := enoughInjectives_modules B S hS D.X.1 D.X.2
     (D.affineCohomologyPullbackOverBase hg hY hY' i).hom h =
       (cohomologyPullbackMap B S hS D.g' (D.isAffineHom_g' hY hY') (D.isFlat_g' hg) D.F
         D.isQuasicoherent i).hom h :=
   rfl
 
 omit [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] in
+attribute [local instance 5000] SheafOfModules.instAbelian in
 /-- **Stacks 073K, part (2): a basis of `Γ(Y')` over `Γ(Y)` stays independent in cohomology.**
 For a basis `(bₖ)` of `B = Γ(Y', 𝒪)` over `A = Γ(Y, 𝒪)`, if `∑ₖ bₖ · g'^*(yₖ) = 0` in
 `H^i(X', 𝓕')` (with `bₖ` read on `X'` through `f'`) then all `yₖ = 0`. -/
 theorem BaseChangeDiagram.eq_zero_of_sum_smul_cohomologyPullbackMap (D : BaseChangeDiagram B S hS)
-    (V₀ : SmallEtale B S hS D.Y.obj) [IsIso V₀.obj.hom] (V₀' : SmallEtale B S hS D.Y'.obj)
+    (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom] (V₀' : SmallEtale B S hS D.Y'.1)
     [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')]
     (hZ : B.Contains (⊤_ Scheme.{u})) (hg : IsFlat B S hS D.g.hom)
     (hqc : IsQuasiCompact B S hS D.f.hom) (hqs : IsQuasiSeparated B S hS D.f.hom) (i : ℕ)
     (b : Module.Basis ℕ (RingCat.sectionsSubring
-        (ringSheaf (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O).obj)
+        (ringSheaf (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O).obj)
       ((ModuleCat.restrictScalars.{u + 1} (globalSectionsRingHomSite B S hS D.g)).obj
         (ModuleCat.of _ (RingCat.sectionsSubring
-          (ringSheaf (smallEtaleRingedSite B S hS D.Y'.obj D.Y'.property).O).obj))))
+          (ringSheaf (smallEtaleRingedSite B S hS D.Y'.1 D.Y'.2).O).obj))))
     (v : ℕ →₀ (D.affineCohomologyOverBase i)) :
-    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
     (v.sum fun k y => globalSectionsRingHomSite B S hS D.f'
         (show RingCat.sectionsSubring
-          (ringSheaf (smallEtaleRingedSite B S hS D.Y'.obj D.Y'.property).O).obj from b k) •
+          (ringSheaf (smallEtaleRingedSite B S hS D.Y'.1 D.Y'.2).O).obj from b k) •
       (show ↥(((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived i).obj
+          (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived i).obj
             D.pulledBack) from
         (cohomologyPullbackMap B S hS D.g'
           (D.isAffineHom_g' (isAffineSpace_of_isIso_chart B S hS D.Y V₀)

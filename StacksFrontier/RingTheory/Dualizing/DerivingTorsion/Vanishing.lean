@@ -115,7 +115,7 @@ theorem localCohomology_isZero_of_isIso_smul
         (DerivedCategory.homologyFunctor (ModuleCat.{v} A) n) (f • 𝟙 (ι.obj X))
     exact isIPowerTorsion_subsingleton_of_isIso_smul A I hf
       ((DerivedCategory.homologyFunctor (ModuleCat.{v} A) n).obj (ι.obj X))
-      (X.property n) hhomIso
+      (X.2 n) hhomIso
   exact IsZero.of_full_of_faithful_of_isZero ι X hzero
 
 end Dualizing

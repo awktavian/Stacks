@@ -45,6 +45,9 @@ universe u w
 
 namespace AlgebraicGeometry.Stack.FlatFppf
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 attribute [local instance] AlgebraicGeometry.Stack.abelianFppfModules abelianFlatFppfModulesSpelling
 
 variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)

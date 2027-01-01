@@ -84,9 +84,9 @@ theorem C1573.eq_comp_sectionOver {T : Scheme.{u}} (x : T ⟶ blowUp K) (y : T �
   have := isIso_blowUpToBase_restrict D K hK
   have hr : Set.range x.base ⊆ Set.range (blowUpToBase K ⁻¹ᵁ D).ι.base :=
     range_subset_range_ι_of_forall_mem _ x fun t => by
-      change (x ≫ blowUpToBase K).base t ∈ D
+      show (x ≫ blowUpToBase K).base t ∈ D
       rw [hxy]
-      exact (y.base t).property
+      exact (y.base t).2
   set x' := IsOpenImmersion.lift (blowUpToBase K ⁻¹ᵁ D).ι x hr
   have hx' : x' ≫ (blowUpToBase K ⁻¹ᵁ D).ι = x := IsOpenImmersion.lift_fac _ _ _
   have hy : x' ≫ (blowUpToBase K ∣_ D) = y := by
@@ -100,9 +100,9 @@ theorem C1573.mem_exceptionalComplement_iff {P : Scheme.{u}} (g : P ⟶ Z)
     (q : Stacks.StrictTransform.baseChange g (blowUpToBase K)) :
     q ∈ Stacks.StrictTransform.exceptionalComplement g (blowUpToBase K) (exceptionalIdeal K) ↔
       g.base ((pullback.fst g (blowUpToBase K)).base q) ∈ D := by
-  change (pullback.snd g (blowUpToBase K)).base q ∉ (K.comap (blowUpToBase K)).support ↔ _
+  show (pullback.snd g (blowUpToBase K)).base q ∉ (K.comap (blowUpToBase K)).support ↔ _
   rw [Scheme.IdealSheafData.support_comap]
-  change (blowUpToBase K).base ((pullback.snd g (blowUpToBase K)).base q) ∉ K.supportSet ↔ _
+  show (blowUpToBase K).base ((pullback.snd g (blowUpToBase K)).base q) ∉ K.supportSet ↔ _
   rw [hK, Set.notMem_compl_iff, ← Scheme.Hom.comp_apply, ← pullback.condition,
     Scheme.Hom.comp_apply]
   rfl
@@ -145,7 +145,7 @@ theorem C1573.ker_liftOver [IsOpenImmersion w₀] :
   have hOr : Set.range (O.ι ≫ pullback.fst g (blowUpToBase K)).base ⊆ Set.range w₀.base := by
     rw [hw₀]
     rintro _ ⟨o, rfl⟩
-    exact (mem_exceptionalComplement_iff D K hK g (O.ι.base o)).1 o.property
+    exact (mem_exceptionalComplement_iff D K hK g (O.ι.base o)).1 o.2
   set r := IsOpenImmersion.lift w₀ (O.ι ≫ pullback.fst g (blowUpToBase K)) hOr
   have hr : r ≫ w₀ = O.ι ≫ pullback.fst g (blowUpToBase K) := IsOpenImmersion.lift_fac _ _ _
   have hrw : r ≫ w = O.ι := by

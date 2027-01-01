@@ -40,16 +40,6 @@ pushforward of ringed spaces and `derivedRestrictScalarsComp` are defined only t
 * [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -242,7 +232,7 @@ theorem _root_.StacksDraft.DerivedInverseLimit.derivedRestrictScalarsComp_factor
     ((Fg.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
   have hD := StacksDraft.DerivedInverseLimit.derivedRestrictScalarsComp_factors.{u, u} φ ψ χ w K
   have hU := Fh.quotientCompQhIso_inv_app_comp_Qh_map_comp_mapDerivedCategory_map c
-  change Ff.mapDerivedCategoryFactorsh.inv.app
+  show Ff.mapDerivedCategoryFactorsh.inv.app
         ((HomotopyCategory.quotient _ _).obj
           ((Fg.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) ≫
       Ff.mapDerivedCategory.map
@@ -264,9 +254,8 @@ theorem _root_.StacksDraft.DerivedInverseLimit.derivedRestrictScalarsComp_factor
     (congrArg (_ ≫ ·) (Category.assoc _ _ _))))).trans ?_
   refine (congrArg (_ ≫ ·) ((congrArg (_ ≫ ·) ((congrArg (_ ≫ ·) hn.symm).trans
     ((reassoc_of% hB) _))).trans ((reassoc_of% hFf) _))).trans ?_
-  refine ((Iso.inv_hom_id_app_assoc
-    (DerivedCategory.quotientCompQhIso (ModuleCat.{u} A)) _ _).trans (hD.trans ?_))
-  congr 2
+  exact (congrArg (_ ≫ ·) (Category.assoc _ _ _)).trans ((Iso.inv_hom_id_app_assoc
+    (DerivedCategory.quotientCompQhIso (ModuleCat.{u} A)) _ _).trans hD)
 
 attribute [local instance 10000] HasDerivedCategory.standard in
 /-- **Compatibility of the linear Leray identification with composition, for the derived

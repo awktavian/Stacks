@@ -94,18 +94,6 @@ it is carried to the given ones along `StacksDraft.DerivedModel.modelEquiv`.
 * [Stacks Project, Tag 09IV](https://stacks.math.columbia.edu/tag/09IV)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderIsomorphisms_derivedCategoryB_isQuasicoherentOnSite
-attribute [local instance]
-  AlgebraicGeometry.Space.isTriangulated_derivedCategoryB_isQuasicoherentOnSite
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance 10000] AlgebraicGeometry.Space.smallEtaleRingedSite_over_abelian'
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated StacksDraft.DerivedModel
@@ -244,12 +232,12 @@ theorem isIso_biprod_desc_of_distTriang_of_eq_comp_inr [IsTriangulated D]
     refine isomorphic_distinguished _
       (rot_of_distTriang _ (binaryBiproductTriangle_distinguished C' C)) _ ?_
     refine Triangle.isoMk _ _ (e' ≪≫ biprod.braiding C C') (Iso.refl _) ι ?_ ?_ ?_
-    · change (e'.hom ≫ biprod.fst) ≫ 𝟙 C = (e'.hom ≫ (biprod.braiding C C').hom) ≫ biprod.snd
+    · show (e'.hom ≫ biprod.fst) ≫ 𝟙 C = (e'.hom ≫ (biprod.braiding C C').hom) ≫ biprod.snd
       simp
     · dsimp
       rw [zero_comp]
       exact comp_zero.symm
-    · change (biprod.inr ≫ e'.inv)⟦(1 : ℤ)⟧' ≫ (e'.hom ≫ (biprod.braiding C C').hom)⟦(1 : ℤ)⟧' =
+    · show (biprod.inr ≫ e'.inv)⟦(1 : ℤ)⟧' ≫ (e'.hom ≫ (biprod.braiding C C').hom)⟦(1 : ℤ)⟧' =
         (-𝟙 _) ≫ (-((biprod.inl : C' ⟶ C' ⊞ C)⟦(1 : ℤ)⟧'))
       rw [← Functor.map_comp, Category.assoc, Iso.inv_hom_id_assoc, hbr, Preadditive.neg_comp,
         Category.id_comp, neg_neg]
@@ -258,9 +246,9 @@ theorem isIso_biprod_desc_of_distTriang_of_eq_comp_inr [IsTriangulated D]
       (0 : P ⟶ C⟦(1 : ℤ)⟧) ∈ distTriang D := by
     refine isomorphic_distinguished _ (binaryBiproductTriangle_distinguished C P) _ ?_
     refine Triangle.isoMk _ _ (Iso.refl _) (e ≪≫ biprod.braiding P C) (Iso.refl _) ?_ ?_ ?_
-    · change (biprod.inr ≫ e.inv) ≫ (e.hom ≫ (biprod.braiding P C).hom) = 𝟙 C ≫ biprod.inl
+    · show (biprod.inr ≫ e.inv) ≫ (e.hom ≫ (biprod.braiding P C).hom) = 𝟙 C ≫ biprod.inl
       simp only [Category.assoc, Iso.inv_hom_id_assoc, hbr, Category.id_comp]
-    · change (e.hom ≫ biprod.fst) ≫ 𝟙 P = (e.hom ≫ (biprod.braiding P C).hom) ≫ biprod.snd
+    · show (e.hom ≫ biprod.fst) ≫ 𝟙 P = (e.hom ≫ (biprod.braiding P C).hom) ≫ biprod.snd
       simp
     · dsimp
       rw [zero_comp]
@@ -314,6 +302,8 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 attribute [local instance] pointTopology smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
@@ -327,35 +317,33 @@ attribute [local instance] RingedSite.ovFunctorLimits RingedSite.ovFunctorColimi
 
 section Perfect
 
-variable (Y : AlgebraicSpaces B S hS) [HasDerivedCategory.{w}
-    (Modules.{u, u} B S hS Y.obj Y.property)]
+variable (Y : AlgebraicSpaces B S hS) [HasDerivedCategory.{w} (Modules.{u, u} B S hS Y.1 Y.2)]
 
 /-- **A perfect object on a quasi-compact algebraic space is bounded above.** Perfectness gives a
 family covering the final object of the small étale site on whose members the object has a
 strictly perfect model; quasi-compactness of `|Y|` refines it to a covering each member of which
 maps to one of finitely many of them, and the cohomology sheaves vanish above the largest of the
 finitely many bounds of the models. -/
-theorem exists_isZero_homology_of_lt_of_isPerfect (hY : IsQuasiCompactSpace B S hS Y.obj)
-    (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
-    (hK : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K) :
+theorem exists_isZero_homology_of_lt_of_isPerfect (hY : IsQuasiCompactSpace B S hS Y.1)
+    (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (hK : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K) :
     ∃ b : ℤ, ∀ i : ℤ, b < i →
-      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property)
-          i).obj K) := by
+      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj K) := by
   classical
-  let Ys := smallEtaleRingedSite B S hS Y.obj Y.property
+  let Ys := smallEtaleRingedSite B S hS Y.1 Y.2
   let R := Stacks.SheafOfModules.Tensor.ringSheaf Ys.O
   obtain ⟨E, hE, ⟨e⟩⟩ := hK
   obtain ⟨Kι, V, hV, hmod⟩ := Ys.exists_coversTop_isStrictlyPerfect_of_isPerfectComplex E hE
   choose P hP q hq using hmod
   choose Nk hNk using fun k => exists_bound_of_isStrictlyPerfect B S hS Y (V k) (P k) (hP k)
-  have : CompactSpace (points B S hS Y.obj) :=
-    compactSpace_points_of_isQuasiCompactSpace B S hS Y.property hY
+  have : CompactSpace (points B S hS Y.1) :=
+    compactSpace_points_of_isQuasiCompactSpace B S hS Y.2 hY
   obtain ⟨F, I, W, hW, hkind⟩ :=
     exists_coversTop_finite_near B S hS Y hV Set.univ isCompact_univ isClosed_univ
   refine ⟨((F.sup Nk : ℕ) : ℤ), fun n hn => ?_⟩
   refine IsZero.of_iso ?_
-    ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).mapIso e.symm ≪≫
-      (DerivedCategory.homologyFunctorFactors (Modules.{u, u} B S hS Y.obj Y.property) n).app E)
+    ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).mapIso e.symm ≪≫
+      (DerivedCategory.homologyFunctorFactors (Modules.{u, u} B S hS Y.1 Y.2) n).app E)
   -- vanishing on the members carrying a model
   have hloc : ∀ k ∈ F,
       IsZero ((SheafOfModules.overFunctor.{u} R (V k)).obj (E.homology n)) := by
@@ -379,35 +367,33 @@ theorem exists_isZero_homology_of_lt_of_isPerfect (hY : IsQuasiCompactSpace B S 
 perfect object is pseudo-coherent (Stacks 08G8), and pseudo-coherent objects lie in
 `D_QCoh(𝒪_Y)` (Stacks 08JL). -/
 theorem derivedCategoryB_isQuasicoherentOnSite_of_isPerfect
-    (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
-    (hK : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K) :
+    (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (hK : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K) :
     DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O)) K := by
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) K := by
   obtain ⟨E, hE, ⟨e⟩⟩ := hK
-  have h := derivedCategoryB_of_isPseudoCoherent_unconditional B S hS Y.obj Y.property
+  have h := derivedCategoryB_of_isPseudoCoherent_unconditional B S hS Y.1 Y.2
     ((@DerivedCategory.Q _ _ _ (HasDerivedCategory.standard _)).obj E)
     ⟨E, fun m => RingedSite.isPseudoCoherentComplexFrom_of_isPerfectComplex_general _ hE m,
       ⟨Iso.refl _⟩⟩
   intro n
   exact (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} _).prop_of_iso
-    ((@DerivedCategory.homologyFunctorFactors (Modules.{u, u} B S hS Y.obj Y.property) _ _
+    ((@DerivedCategory.homologyFunctorFactors (Modules.{u, u} B S hS Y.1 Y.2) _ _
       (HasDerivedCategory.standard _) n).app E ≪≫
-      ((DerivedCategory.homologyFunctorFactors (Modules.{u, u} B S hS Y.obj Y.property) n).app
-          E).symm ≪≫
-      (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).mapIso e) (h n)
+      ((DerivedCategory.homologyFunctorFactors (Modules.{u, u} B S hS Y.1 Y.2) n).app E).symm ≪≫
+      (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).mapIso e) (h n)
 
 variable {Y}
 
 /-- A finite sum of positive shifts of a perfect object is perfect. -/
 theorem isPerfect_of_isFiniteSumOfPositiveShifts
-    {P C : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)}
+    {P C : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)}
     (hC : IsFiniteSumOfPositiveShifts P C)
-    (hP : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect P) :
-    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect C := by
-  have hiso : ∀ {K L : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)}, (K ≅ L) →
-      (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K →
-      (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect L := by
+    (hP : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect P) :
+    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect C := by
+  have hiso : ∀ {K L : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)}, (K ≅ L) →
+      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K →
+      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect L := by
     rintro K L e ⟨E, hE, ⟨f⟩⟩
     exact ⟨E, hE, ⟨f ≪≫ e⟩⟩
   refine hC.prop _ hiso (fun {Z} hZ => ?_) (fun hA hB => ?_)
@@ -418,40 +404,37 @@ theorem isPerfect_of_isFiniteSumOfPositiveShifts
       (binaryBiproductTriangle_distinguished _ _) hA hB
 
 /-- The support of the cohomology sheaves of a shift. -/
-theorem supportOfSheaf_homology_shift (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+theorem supportOfSheaf_homology_shift (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
     (k i : ℤ) :
-    supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf.{u} _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj (K⟦k⟧))) =
-      supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf.{u} _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property)
-            (k + i)).obj K)) :=
+    supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf.{u} _).obj
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj (K⟦k⟧))) =
+      supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf.{u} _).obj
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) (k + i)).obj K)) :=
   supportOfSheaf_eq_of_iso B S hS Y
-    (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).shiftIso k
-        i (k + i)
+    (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).shiftIso k i (k + i)
       rfl).app K)
 
 /-- A finite sum of positive shifts of an object supported on `T` is supported on `T`. -/
 theorem supportOfSheaf_homology_subset_of_isFiniteSumOfPositiveShifts
-    {P C : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)}
-    (hC : IsFiniteSumOfPositiveShifts P C) (T : Set (points B S hS Y.obj))
-    (hP : ∀ i : ℤ, supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf.{u} _).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj P)) ⊆ T) :
-    ∀ i : ℤ, supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf.{u} _).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj
-          C)) ⊆ T := by
-  refine hC.prop (fun X => ∀ i : ℤ, supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf.{u} _).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj X)) ⊆ T)
+    {P C : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)}
+    (hC : IsFiniteSumOfPositiveShifts P C) (T : Set (points B S hS Y.1))
+    (hP : ∀ i : ℤ, supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf.{u} _).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj P)) ⊆ T) :
+    ∀ i : ℤ, supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf.{u} _).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj C)) ⊆ T := by
+  refine hC.prop (fun X => ∀ i : ℤ, supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf.{u} _).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj X)) ⊆ T)
     (fun e h i => ?_) (fun hZ i => ?_) (fun hA hB i => ?_) (fun k i => ?_)
   · exact (le_of_eq (supportOfSheaf_eq_of_iso B S hS Y
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).mapIso
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).mapIso
         e.symm))).trans (h i)
   · rw [(supportOfSheaf_eq_empty_iff_isZero B S hS Y _).2
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).map_isZero hZ)]
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).map_isZero hZ)]
     exact Set.empty_subset _
   · exact (subset_union_homology_obj₂_of_distinguished
-      (fun M : Modules.{u, u} B S hS Y.obj Y.property =>
-        supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf.{u} _).obj M))
-      (supportOfSheaf_toSheaf_subset_union_of_exact B S hS Y.obj Y.property) _
+      (fun M : Modules.{u, u} B S hS Y.1 Y.2 =>
+        supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf.{u} _).obj M))
+      (supportOfSheaf_toSheaf_subset_union_of_exact B S hS Y.1 Y.2) _
       (binaryBiproductTriangle_distinguished _ _) i).trans (Set.union_subset (hA i) (hB i))
   · rw [supportOfSheaf_homology_shift]
     exact hP _
@@ -468,38 +451,37 @@ and supported on `T ∩ |W|`, and there are a perfect `R` supported on `T`, `β 
 `R|_W ≅ P ⊞ C` with `C` a finite sum of positive shifts of `P`, under which `β|_W` is `α` on `P`
 and zero on `C`. -/
 theorem exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts_of_models
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
-    (W : Subfunctor X.obj) (hW : IsOpenSubspace B S hS W)
-    (hWqc : IsQuasiCompactSpace B S hS W.toFunctor) (T : Set (points B S hS X.obj))
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W)
+    (hWqc : IsQuasiCompactSpace B S hS W.toFunctor) (T : Set (points B S hS X.1))
     (hT : IsClosed T)
     (hTqc : IsQuasiCompact B S hS
-      ((openSubspacesOrderIso B S hS X.obj X.property).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι)
-    [hDX : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.obj X.property)]
-    [hDW : HasDerivedCategory.{w'} (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property)]
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+      ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
+    [hDX : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.1 X.2)]
+    [hDW : HasDerivedCategory.{w'} (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2)]
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) E)
-    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property))
-    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property).IsPerfect P)
-    (hPT : ∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) E)
+    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2))
+    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2).IsPerfect P)
+    (hPT : ∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).1
       ((SheafOfModules.toSheaf.{u} _).obj ((DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property) i).obj P)) ⊆
+        (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2) i).obj P)) ⊆
         pointsMap B S hS W.toFunctor W.ι ⁻¹' T)
     (α : P ⟶ (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
       (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.obj E) :
-    ∃ (R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (β : R ⟶ E),
-      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect R ∧
-      (∀ i : ℤ, supportOfSheaf B S hS X.obj
+    ∃ (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (β : R ⟶ E),
+      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect R ∧
+      (∀ i : ℤ, supportOfSheaf B S hS X.1
         ((SheafOfModules.toSheaf.{u} _).obj
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
-              R)) ⊆ T) ∧
-      ∃ (C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property))
+          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj R)) ⊆ T) ∧
+      ∃ (C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2))
         (e : (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
           (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.obj R ≅ P ⊞ C),
         IsFiniteSumOfPositiveShifts P C ∧
@@ -510,9 +492,9 @@ theorem exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts_of_mode
     (isEtale_openSubspaceHom B S hS W hW) with hF
   -- the comparisons with the standard models; these are not instances, and the standard models
   -- are written out wherever they occur, so that instance search only sees the given ones
-  let ΨX := modelEquiv (HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)) hDX
+  let ΨX := modelEquiv (HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)) hDX
   let ΨW := modelEquiv (HasDerivedCategory.standard (Modules.{u, u} B S hS
-    (openSubspaceSpace B S hS W hW).obj (openSubspaceSpace B S hS W hW).property)) hDW
+    (openSubspaceSpace B S hS W hW).1 (openSubspaceSpace B S hS W hW).2)) hDW
   have : ΨW.functor.Additive := modelEquiv_functor_additive _ hDW
   -- restriction commutes with the comparisons
   let τ : ΨX.functor ⋙ F.mapDerivedCategory ≅
@@ -524,22 +506,22 @@ theorem exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts_of_mode
   -- the data at the standard models
   have hE₀ : @DerivedCategoryB.derivedCategoryB _ _ _ (HasDerivedCategory.standard _)
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
       (ΨX.inverse.obj E) := by
     refine (derivedCategoryB_modelEquiv_functor_obj_iff _ (HasDerivedCategory.standard _) hDX
       _).1 fun n => ?_
     exact (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} _).prop_of_iso
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) n).mapIso
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).mapIso
         (ΨX.counitIso.app E).symm) (hE n)
   obtain ⟨Pc, hPc, ⟨eP⟩⟩ := hP
-  have hPT₀ : CohomologySupportedOn B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property (pointsMap B S hS W.toFunctor W.ι ⁻¹' T)
+  have hPT₀ : CohomologySupportedOn B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2 (pointsMap B S hS W.toFunctor W.ι ⁻¹' T)
       (ΨW.inverse.obj P) :=
     fun i => (le_of_eq (supportOfSheaf_eq_of_iso B S hS (openSubspaceSpace B S hS W hW)
       (((modelHomologyFunctorIso (HasDerivedCategory.standard _) hDW i).app
           (ΨW.inverse.obj P)).symm ≪≫
-        (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property) i).mapIso (ΨW.counitIso.app P)))).trans (hPT i)
+        (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2) i).mapIso (ΨW.counitIso.app P)))).trans (hPT i)
   let α₀ : ΨW.inverse.obj P ⟶ (@Functor.mapDerivedCategory _ _ _ (HasDerivedCategory.standard _)
       _ _ _ (HasDerivedCategory.standard _) F _ _ _).obj (ΨX.inverse.obj E) :=
     ΨW.functor.preimage (ΨW.counitIso.hom.app P ≫ α ≫
@@ -574,7 +556,7 @@ theorem exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts_of_mode
     refine (τ.hom.naturality β₀).trans ?_
     congr 1
     exact (Category.comp_id _).symm
-  change F.mapDerivedCategory.map (ΨX.functor.map β₀ ≫ ΨX.counitIso.hom.app E) = _
+  show F.mapDerivedCategory.map (ΨX.functor.map β₀ ≫ ΨX.counitIso.hom.app E) = _
   rw [Functor.map_comp, key, hβ₀', Functor.map_comp, Functor.map_comp, hα₀]
   have hε : F.mapDerivedCategory.map (ΨX.counitIso.inv.app E) ≫
       F.mapDerivedCategory.map (ΨX.counitIso.hom.app E) = 𝟙 _ := by
@@ -582,7 +564,7 @@ theorem exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts_of_mode
     exact F.mapDerivedCategory.map_id _
   simp only [Iso.trans_hom, Functor.mapIso_hom, Functor.mapBiprod_hom, biprod.mapIso_hom,
     Iso.app_hom, Iso.refl_hom, Category.assoc, Iso.hom_inv_id_app_assoc, hε, Functor.id_obj,
-    biprod.map_fst_assoc, biprod.lift_fst_assoc]
+    Category.comp_id, biprod.map_fst_assoc, biprod.lift_fst_assoc]
   exact congrArg (fun t => τ.hom.app R₀ ≫ ΨW.functor.map e₀.hom ≫ ΨW.functor.map biprod.fst ≫
     ΨW.counitIso.hom.app P ≫ t) (Category.comp_id α)
 /-! ### The cohomology of the restriction -/
@@ -599,65 +581,64 @@ The inclusion `C ⟶ R|_W` is killed by `β|_W`, so it lifts to the fibre `F` of
 `β₁ : R₁ ⟶ E` is the one of the octahedral axiom for `R' ⟶ F ⟶ R`, and the inclusion of `C'[1]`
 into `R₁|_W` is taken through the cone of `β'`, where `β₁` vanishes. -/
 theorem exists_isPerfect_restrict_iso_biprod_isZero_homology_of_sub_one
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
-    (W : Subfunctor X.obj) (hW : IsOpenSubspace B S hS W)
-    (hWqc : IsQuasiCompactSpace B S hS W.toFunctor) (T : Set (points B S hS X.obj))
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W)
+    (hWqc : IsQuasiCompactSpace B S hS W.toFunctor) (T : Set (points B S hS X.1))
     (hT : IsClosed T)
     (hTqc : IsQuasiCompact B S hS
-      ((openSubspacesOrderIso B S hS X.obj X.property).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι)
-    [hDX : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.obj X.property)]
-    [hDW : HasDerivedCategory.{w'} (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property)]
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+      ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
+    [hDX : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.1 X.2)]
+    [hDW : HasDerivedCategory.{w'} (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2)]
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) E)
-    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) E)
+    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2))
     (α : P ⟶ (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
       (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.obj E)
-    (R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (β : R ⟶ E)
-    (hR : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect R)
-    (hRT : ∀ i : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf.{u} _).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj R)) ⊆ T)
-    (C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property))
+    (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (β : R ⟶ E)
+    (hR : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect R)
+    (hRT : ∀ i : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf.{u} _).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj R)) ⊆ T)
+    (C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2))
     (e : (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
       (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.obj R ≅ P ⊞ C)
-    (hC : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property).IsPerfect C)
-    (hCT : ∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).obj
+    (hC : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2).IsPerfect C)
+    (hCT : ∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).1
       ((SheafOfModules.toSheaf.{u} _).obj ((DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property) i).obj C)) ⊆
+        (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2) i).obj C)) ⊆
         pointsMap B S hS W.toFunctor W.ι ⁻¹' T)
     (n : ℤ)
     (hCn : ∀ i : ℤ, n ≤ i → IsZero ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-        (openSubspaceSpace B S hS W hW).property) i).obj C))
+      (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+        (openSubspaceSpace B S hS W hW).2) i).obj C))
     (hβ : (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
       (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.map β =
         e.hom ≫ biprod.fst ≫ α) :
-    ∃ (R₁ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (β₁ : R₁ ⟶ E),
-      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect R₁ ∧
-      (∀ i : ℤ, supportOfSheaf B S hS X.obj
+    ∃ (R₁ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (β₁ : R₁ ⟶ E),
+      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect R₁ ∧
+      (∀ i : ℤ, supportOfSheaf B S hS X.1
         ((SheafOfModules.toSheaf.{u} _).obj
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
-              R₁)) ⊆ T) ∧
-      ∃ (C₁ : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property))
+          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj R₁)) ⊆ T) ∧
+      ∃ (C₁ : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2))
         (e₁ : (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
           (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.obj R₁ ≅ P ⊞ C₁),
-        (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property).IsPerfect C₁ ∧
-        (∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).obj
+        (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2).IsPerfect C₁ ∧
+        (∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).1
           ((SheafOfModules.toSheaf.{u} _).obj ((DerivedCategory.homologyFunctor
-            (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-              (openSubspaceSpace B S hS W hW).property) i).obj C₁)) ⊆
+            (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+              (openSubspaceSpace B S hS W hW).2) i).obj C₁)) ⊆
             pointsMap B S hS W.toFunctor W.ι ⁻¹' T) ∧
         (∀ i : ℤ, n - 1 ≤ i → IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS
-            (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property) i).obj C₁)) ∧
+            (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2) i).obj C₁)) ∧
         (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
           (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.map β₁ =
           e₁.hom ≫ biprod.fst ≫ α := by
@@ -665,8 +646,7 @@ theorem exists_isPerfect_restrict_iso_biprod_isZero_homology_of_sub_one
   -- the fibre `F ⟶ R ⟶ E` of `β`, in `D_QCoh(𝒪_X)`
   obtain ⟨F, u', w', hT₁⟩ := distinguished_cocone_triangle₁ β
   have hF : DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O)) F :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) F :=
     ObjectProperty.ext_of_isTriangulatedClosed₁ _ _ hT₁
       (derivedCategoryB_isQuasicoherentOnSite_of_isPerfect X R hR) hE
   -- the inclusion of `C` lifts to `F|_W`
@@ -677,7 +657,7 @@ theorem exists_isPerfect_restrict_iso_biprod_isZero_homology_of_sub_one
       biprod.inr ≫ e.inv = α' ≫ (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
       (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.map u' :=
     Triangle.coyoneda_exact₂ _ hT₁' (biprod.inr ≫ e.inv) (by
-    change (biprod.inr ≫ e.inv) ≫ (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
+    show (biprod.inr ≫ e.inv) ≫ (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
       (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.map β = 0
     rw [hβ]
     simp)
@@ -707,7 +687,7 @@ theorem exists_isPerfect_restrict_iso_biprod_isZero_homology_of_sub_one
         ((etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
       (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.commShiftIso (1 : ℤ)).hom.app R') :=
     Triangle.coyoneda_exact₁ _ hT₁₂' ((biprod.inr ≫ e'.inv)⟦(1 : ℤ)⟧') (by
-    change (biprod.inr ≫ e'.inv)⟦(1 : ℤ)⟧' ≫ ((etaleModulePullback.{u, u} B S hS
+    show (biprod.inr ≫ e'.inv)⟦(1 : ℤ)⟧' ≫ ((etaleModulePullback.{u, u} B S hS
         (openSubspaceHom B S hS W hW)
       (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.map β')⟦(1 : ℤ)⟧' = 0
     rw [← Functor.map_comp, Category.assoc, hβ', Iso.inv_hom_id_assoc, biprod.inr_fst_assoc,
@@ -740,9 +720,9 @@ theorem exists_isPerfect_restrict_iso_biprod_isZero_homology_of_sub_one
     RingedSite.isPerfect_shift_general _ (isPerfect_of_isFiniteSumOfPositiveShifts hC' hC) _,
     fun i => ?_, fun i hi => ?_, ?_⟩
   · exact (subset_union_homology_obj₃_of_distinguished
-      (fun M : Modules.{u, u} B S hS X.obj X.property =>
-        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf.{u} _).obj M))
-      (supportOfSheaf_toSheaf_subset_union_of_exact B S hS X.obj X.property) _ h₁₃ i).trans
+      (fun M : Modules.{u, u} B S hS X.1 X.2 =>
+        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf.{u} _).obj M))
+      (supportOfSheaf_toSheaf_subset_union_of_exact B S hS X.1 X.2) _ h₁₃ i).trans
       (Set.union_subset (hRT i) (hR'T (i + 1)))
   · rw [supportOfSheaf_homology_shift]
     exact supportOfSheaf_homology_subset_of_isFiniteSumOfPositiveShifts hC' _ hCT _
@@ -775,38 +755,37 @@ Both derived categories are taken at arbitrary models; "supported on" is the con
 Stacks 08GF on every cohomology sheaf, and `D_QCoh(𝒪_X)` is the condition of Stacks 071X. -/
 @[stacks 09IW "first and second assertions: the shape of the restriction, and its top cohomology"]
 theorem exists_isPerfect_restrict_iso_biprod_isIso_homologyFunctor_map_inl
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
-    (W : Subfunctor X.obj) (hW : IsOpenSubspace B S hS W)
-    (hWqc : IsQuasiCompactSpace B S hS W.toFunctor) (T : Set (points B S hS X.obj))
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W)
+    (hWqc : IsQuasiCompactSpace B S hS W.toFunctor) (T : Set (points B S hS X.1))
     (hT : IsClosed T)
     (hTqc : IsQuasiCompact B S hS
-      ((openSubspacesOrderIso B S hS X.obj X.property).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι)
-    [hDX : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.obj X.property)]
-    [hDW : HasDerivedCategory.{w'} (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property)]
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+      ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
+    [hDX : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.1 X.2)]
+    [hDW : HasDerivedCategory.{w'} (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2)]
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) E)
-    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property))
-    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property).IsPerfect P)
-    (hPT : ∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) E)
+    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2))
+    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2).IsPerfect P)
+    (hPT : ∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).1
       ((SheafOfModules.toSheaf.{u} _).obj ((DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property) i).obj P)) ⊆
+        (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2) i).obj P)) ⊆
         pointsMap B S hS W.toFunctor W.ι ⁻¹' T)
     (α : P ⟶ (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
       (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.obj E) :
-    ∃ (R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (β : R ⟶ E),
-      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect R ∧
-      (∀ i : ℤ, supportOfSheaf B S hS X.obj
+    ∃ (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (β : R ⟶ E),
+      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect R ∧
+      (∀ i : ℤ, supportOfSheaf B S hS X.1
         ((SheafOfModules.toSheaf.{u} _).obj
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
-              R)) ⊆ T) ∧
-      ∃ (C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property))
+          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj R)) ⊆ T) ∧
+      ∃ (C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2))
         (e : (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
           (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.obj R ≅ P ⊞ C),
         IsFiniteSumOfPositiveShifts P C ∧
@@ -814,11 +793,11 @@ theorem exists_isPerfect_restrict_iso_biprod_isIso_homologyFunctor_map_inl
           (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.map β =
           e.hom ≫ biprod.fst ≫ α ∧
         ∀ d : ℤ, (∀ i : ℤ, d < i → IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS
-            (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property) i).obj P)) →
+            (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2) i).obj P)) →
           ∀ i : ℤ, d ≤ i → IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS
-              (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property) i).map (biprod.inl ≫ e.inv)) := by
+              (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2) i).map (biprod.inl ≫ e.inv)) := by
   obtain ⟨R, β, hR, hRT, C, e, hC, hβ⟩ :=
     exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts_of_models X hXqc hXqs W hW
       hWqc T hT hTqc E hE P hP hPT α
@@ -840,36 +819,35 @@ and `β|_W` — `s : P ⟶ R|_W` and `r : R|_W ⟶ P` with `s ≫ r = 𝟙 P` an
 Both derived categories are taken at arbitrary models. -/
 @[stacks 09IW "third assertion: equality of cohomology sheaves above any given degree"]
 theorem exists_isPerfect_retract_restrict_isIso_homologyFunctor_map
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
-    (W : Subfunctor X.obj) (hW : IsOpenSubspace B S hS W)
-    (hWqc : IsQuasiCompactSpace B S hS W.toFunctor) (T : Set (points B S hS X.obj))
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W)
+    (hWqc : IsQuasiCompactSpace B S hS W.toFunctor) (T : Set (points B S hS X.1))
     (hT : IsClosed T)
     (hTqc : IsQuasiCompact B S hS
-      ((openSubspacesOrderIso B S hS X.obj X.property).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι)
-    [hDX : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.obj X.property)]
-    [hDW : HasDerivedCategory.{w'} (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property)]
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+      ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
+    [hDX : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.1 X.2)]
+    [hDW : HasDerivedCategory.{w'} (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2)]
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) E)
-    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property))
-    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).obj
-      (openSubspaceSpace B S hS W hW).property).IsPerfect P)
-    (hPT : ∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) E)
+    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2))
+    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).1
+      (openSubspaceSpace B S hS W hW).2).IsPerfect P)
+    (hPT : ∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).1
       ((SheafOfModules.toSheaf.{u} _).obj ((DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property) i).obj P)) ⊆
+        (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2) i).obj P)) ⊆
         pointsMap B S hS W.toFunctor W.ι ⁻¹' T)
     (α : P ⟶ (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
       (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.obj E) (N : ℤ) :
-    ∃ (R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (β : R ⟶ E),
-      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect R ∧
-      (∀ i : ℤ, supportOfSheaf B S hS X.obj
+    ∃ (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (β : R ⟶ E),
+      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect R ∧
+      (∀ i : ℤ, supportOfSheaf B S hS X.1
         ((SheafOfModules.toSheaf.{u} _).obj
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
-              R)) ⊆ T) ∧
+          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj R)) ⊆ T) ∧
       ∃ (s : P ⟶ (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
           (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.obj R)
         (r : (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
@@ -880,33 +858,32 @@ theorem exists_isPerfect_retract_restrict_isIso_homologyFunctor_map
         (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
           (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.map β = r ≫ α ∧
         ∀ i : ℤ, N ≤ i → IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS
-            (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property) i).map s) := by
+            (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2) i).map s) := by
   obtain ⟨b, hb⟩ := exists_isZero_homology_of_lt_of_isPerfect (openSubspaceSpace B S hS W hW)
     hWqc P hP
   obtain ⟨R₀, β₀, hR₀, hR₀T, C₀, e₀, hC₀, hβ₀⟩ :=
     exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts_of_models X hXqc hXqs W hW
       hWqc T hT hTqc E hE P hP hPT α
-  have key : ∀ k : ℕ, ∃ (R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (β : R ⟶ E),
-      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect R ∧
-      (∀ i : ℤ, supportOfSheaf B S hS X.obj
+  have key : ∀ k : ℕ, ∃ (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (β : R ⟶ E),
+      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect R ∧
+      (∀ i : ℤ, supportOfSheaf B S hS X.1
         ((SheafOfModules.toSheaf.{u} _).obj
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
-              R)) ⊆ T) ∧
-      ∃ (C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property))
+          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj R)) ⊆ T) ∧
+      ∃ (C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2))
         (e : (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
           (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.obj R ≅ P ⊞ C),
-        (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property).IsPerfect C ∧
-        (∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).obj
+        (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2).IsPerfect C ∧
+        (∀ i : ℤ, supportOfSheaf B S hS (openSubspaceSpace B S hS W hW).1
           ((SheafOfModules.toSheaf.{u} _).obj ((DerivedCategory.homologyFunctor
-            (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
-              (openSubspaceSpace B S hS W hW).property) i).obj C)) ⊆
+            (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
+              (openSubspaceSpace B S hS W hW).2) i).obj C)) ⊆
             pointsMap B S hS W.toFunctor W.ι ⁻¹' T) ∧
         (∀ i : ℤ, b - k ≤ i → IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS
-            (openSubspaceSpace B S hS W hW).obj
-          (openSubspaceSpace B S hS W hW).property) i).obj C)) ∧
+            (openSubspaceSpace B S hS W hW).1
+          (openSubspaceSpace B S hS W hW).2) i).obj C)) ∧
         (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
           (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.map β =
           e.hom ≫ biprod.fst ≫ α := by

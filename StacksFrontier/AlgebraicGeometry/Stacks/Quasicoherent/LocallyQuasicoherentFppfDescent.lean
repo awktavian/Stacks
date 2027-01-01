@@ -130,7 +130,7 @@ theorem isIso_restrictionBaseChange_of_isQuasicoherentOnSite_target
     (hqc : (⟨restrictModuleToSmallEtale B E h S hS p hp y' (etaleTopology B)
         (etaleTopology_le_topology B) G,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp y' G hG⟩ :
-      SheafOfModules (SmallEtale.structureSheaf E (p.obj y').left.obj
+      SheafOfModules (SmallEtale.structureSheaf E (p.obj y').left.1
         (contains_base B E h S hS p y'))).IsQuasicoherentOnSite) :
     IsIso (restrictionBaseChange.{v, w, u, u}
       (R := (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
@@ -171,7 +171,7 @@ theorem isQuasicoherentOnSite_restrictModuleToSmallEtale_of_hom_image
         (etaleTopology B) (etaleTopology_le_topology B) F,
       restrictModuleToSmallEtale_isSheaf B E h S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids y
         F hF⟩ :
-      SheafOfModules (SmallEtale.structureSheaf E (𝒳.val.val.p.obj y).left.obj
+      SheafOfModules (SmallEtale.structureSheaf E (𝒳.val.val.p.obj y).left.1
         (contains_base B E h S hS 𝒳.val.val.p y))).IsQuasicoherentOnSite := by
   classical
   have hp := 𝒳.val.isFiberedInGroupoids
@@ -234,8 +234,8 @@ theorem exists_finite_affine_flat_family_of_mem_topology {A : BigFppfOver B S hS
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
     (fun x => Set.range ((BigFppfOver.toScheme B S hS).map (v x)).base) hopen
     (fun x _ => Set.mem_iUnion.2 ⟨x, hVmem x⟩)
-  refine ⟨{x // x ∈ s}, inferInstance, fun i => V i.val, fun i => v i.val, fun i => hVaff i.val,
-    fun i => hVR i.val, fun i => hVflat i.val, fun i => hVlfp i.val, fun x => ?_⟩
+  refine ⟨{x // x ∈ s}, inferInstance, fun i => V i.1, fun i => v i.1, fun i => hVaff i.1,
+    fun i => hVR i.1, fun i => hVflat i.1, fun i => hVlfp i.1, fun x => ?_⟩
   obtain ⟨i, hi, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
   exact ⟨⟨i, hi⟩, hx⟩
 
@@ -297,7 +297,7 @@ theorem isIso_restrictionBaseChange_of_isFlat_isLfp_jointlySurjective {J : Type 
       (hp.map_isPullback _ _ _ _ _ hsq)
   have hWaff : ∀ i, IsAffine (Φ.obj (W i)) := fun i => by
     have := hα i
-    change IsAffine ((BigFppfOver.toScheme B S hS).obj (𝒳.val.val.p.obj (W i)))
+    show IsAffine ((BigFppfOver.toScheme B S hS).obj (𝒳.val.val.p.obj (W i)))
     rw [IsHomLift.domain_eq 𝒳.val.val.p (v i) (α i)]
     exact hVaff i
   have : IsAffine (Φ.obj y) := hy

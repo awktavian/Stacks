@@ -105,9 +105,9 @@ public lemma specMap_surjective_of_integral_of_ker_le_nilradical
       (Scheme.Spec.map (CommRingCat.ofHom (algebraMap A C)).op) := by
   have : Algebra.IsIntegral A C := algebraMap_isIntegral_iff.mp <|
     IsIntegralHom.SpecMap_iff.mp hi
-  change Function.Surjective (PrimeSpectrum.comap (algebraMap A C))
+  show Function.Surjective (PrimeSpectrum.comap (algebraMap A C))
   intro p
-  have : p.asIdeal.IsPrime := p.isPrime
+  have : p.asIdeal.IsPrime := p.2
   obtain ⟨q, hq, hqprime, hqp⟩ :=
     Ideal.exists_ideal_over_prime_of_isIntegral p.asIdeal (⊥ : Ideal C) (by
       intro x hx
@@ -179,41 +179,41 @@ private lemma universalHomeomorphism_sSup
       (Scheme.Spec.map
         (CommRingCat.ofHom (algebraMap A (sSup S : Subalgebra A B))).op) := by
   let I := {C : Subalgebra A B // C ∈ S}
-  let U : Subalgebra A B := ⨆ i : I, i.val
+  let U : Subalgebra A B := ⨆ i : I, i.1
   have hEq : U = sSup S := by
     simpa [U, I] using (sSup_eq_iSup' S).symm
   have : Algebra.IsIntegral A U := by
     refine ⟨fun x => ?_⟩
-    have hxB : _root_.IsIntegral A (x.val : B) := by
-      refine Algebra.iSup_induction (S := fun i : I => i.val)
-        (motive := fun y : B => _root_.IsIntegral A y) x.property ?_ (fun _ _ => IsIntegral.add)
+    have hxB : _root_.IsIntegral A (x.1 : B) := by
+      refine Algebra.iSup_induction (S := fun i : I => i.1)
+        (motive := fun y : B => _root_.IsIntegral A y) x.2 ?_ (fun _ _ => IsIntegral.add)
         (fun _ _ => IsIntegral.mul) fun _ => isIntegral_algebraMap
       intro i y hy
-      exact IsIntegral.map i.val.val
-        ((algebraIsIntegral_of_universalHomeomorphism (hS i.val i.property)).isIntegral ⟨y, hy⟩)
+      exact IsIntegral.map i.1.val
+        ((algebraIsIntegral_of_universalHomeomorphism (hS i.1 i.2)).isIntegral ⟨y, hy⟩)
     exact (isIntegral_algHom_iff U.val Subtype.val_injective).mp (by simpa using hxB)
   have hUnique : ∀ (K : Type u) [Field K] (φ ψ : U →+* K),
       φ.comp (algebraMap A U) = ψ.comp (algebraMap A U) → φ = ψ := by
     intro K _ φ ψ hcomp
     refine RingHom.ext fun x => ?_
-    apply Algebra.iSup_induction' (fun i : I => i.val) x.property
+    apply Algebra.iSup_induction' (fun i : I => i.1) x.property
       (motive := fun y hy => φ ⟨y, hy⟩ = ψ ⟨y, hy⟩)
     · intro i y hy
-      let inc := i.val.inclusion (le_iSup (fun j : I => j.val) i)
+      let inc := i.1.inclusion (le_iSup (fun j : I => j.1) i)
       let φC := φ.comp inc.toRingHom
       let ψC := ψ.comp inc.toRingHom
-      have hA : ∀ a : A, φC (algebraMap A i.val a) = ψC (algebraMap A i.val a) := fun a => by
+      have hA : ∀ a : A, φC (algebraMap A i.1 a) = ψC (algebraMap A i.1 a) := fun a => by
         simpa [φC, ψC, inc, U] using congrArg (fun q : A →+* K => q a) hcomp
-      simpa [φC, ψC, inc, U] using congrArg (fun q : i.val →+* K => q ⟨y, hy⟩)
-        (ringHom_eq_of_universalHomeomorphism _ (hS i.val i.property) φC ψC hA)
+      simpa [φC, ψC, inc, U] using congrArg (fun q : i.1 →+* K => q ⟨y, hy⟩)
+        (ringHom_eq_of_universalHomeomorphism _ (hS i.1 i.2) φC ψC hA)
     · intro x y hx hy hfx hfy
-      change φ ((⟨x, hx⟩ : U) + ⟨y, hy⟩) = ψ ((⟨x, hx⟩ : U) + ⟨y, hy⟩)
+      show φ ((⟨x, hx⟩ : U) + ⟨y, hy⟩) = ψ ((⟨x, hx⟩ : U) + ⟨y, hy⟩)
       rw [map_add, map_add, hfx, hfy]
     · intro x y hx hy hfx hfy
-      change φ ((⟨x, hx⟩ : U) * ⟨y, hy⟩) = ψ ((⟨x, hx⟩ : U) * ⟨y, hy⟩)
+      show φ ((⟨x, hx⟩ : U) * ⟨y, hy⟩) = ψ ((⟨x, hx⟩ : U) * ⟨y, hy⟩)
       rw [map_mul, map_mul, hfx, hfy]
     · intro a
-      change φ (algebraMap A U a) = ψ (algebraMap A U a)
+      show φ (algebraMap A U a) = ψ (algebraMap A U a)
       exact congrArg (fun q : A →+* K => q a) hcomp
   rw [← hEq]
   exact universalHomeomorphism_of_isIntegral_of_unique U hUnique hkerB

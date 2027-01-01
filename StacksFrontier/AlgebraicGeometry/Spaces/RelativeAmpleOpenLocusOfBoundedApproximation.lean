@@ -103,16 +103,16 @@ private theorem size_lt_cutoff_of_isLimit_underlyingDiagram {K : Type u} [Catego
     _root_.AlgebraicGeometry.isAffineHom_π_app E c hc j
   have : Nonempty (E.obj j).affineOpens := ⟨⟨⊥, isAffineOpen_bot _⟩⟩
   refine (Scheme.size_le_of_iSup_eq_top
-    (fun U : (E.obj j).affineOpens => c.π.app j ⁻¹ᵁ U.val)
+    (fun U : (E.obj j).affineOpens => c.π.app j ⁻¹ᵁ U.1)
     ((c.π.app j).iSup_preimage_eq_top (iSup_affineOpens_eq_top _))).trans_lt ?_
   refine max_lt ((Scheme.mk_affineOpens_le_size _).trans_lt (hE j))
     ((ciSup_le' fun U => ?_).trans_lt hb)
-  let O := AlgebraicGeometry.opensDiagram E j U.val
-  let oC := AlgebraicGeometry.opensCone E c j U.val
-  change oC.pt.size ≤ _
-  exact Scheme.size_le_of_isLimit_of_isAffine O (fun k => U.property.preimage (E.map k.hom))
+  let O := AlgebraicGeometry.opensDiagram E j U.1
+  let oC := AlgebraicGeometry.opensCone E c j U.1
+  show oC.pt.size ≤ _
+  exact Scheme.size_le_of_isLimit_of_isAffine O (fun k => U.2.preimage (E.map k.hom))
     (fun k => (Scheme.size_coe_opens_le _ _).trans (hμle k.left))
-    (AlgebraicGeometry.isLimitOpensCone E c hc j U.val)
+    (AlgebraicGeometry.isLimitOpensCone E c hc j U.1)
 
 /-- **The limit of the stages over a fixed stage, read in schemes.** Let `D` be a cofiltered
 inverse system of presheaves on the big fppf site of `S` with affine transition morphisms,
@@ -242,7 +242,7 @@ theorem exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_boundedApproximat
         (f' : X' ⟶ representedAlgebraicSpace B _ hZ U), IsProper B _ hZ f'.hom →
       ∃ (I : Type u) (_ : Preorder I) (_ : IsDirected I (· ≤ ·))
         (DX DY : DescentSituation B (⊤_ Scheme.{u}) hZ hZ I) (φ : DX.system ⟶ DY.system)
-        (eX : DX.limitCone.pt ≅ X'.obj) (eY : DY.limitCone.pt ≅ yoneda.obj U),
+        (eX : DX.limitCone.pt ≅ X'.1) (eY : DY.limitCone.pt ≅ yoneda.obj U),
         (∀ i : I, DX.limitCone.π.app (op i) ≫ φ.app (op i) =
           eX.hom ≫ f'.hom ≫ eY.inv ≫ DY.limitCone.π.app (op i)) ∧
         (∀ i : I, IsProper B _ hZ (φ.app (op i)) ∧ IsFinitePresentation B _ hZ (φ.app (op i))) ∧
@@ -252,10 +252,10 @@ theorem exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_boundedApproximat
       _root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B _ hZ).obj T) →
       ∀ {Xᵢ : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ}
         (fᵢ : Xᵢ ⟶ representedAlgebraicSpace B _ hZ T), IsProper B _ hZ fᵢ.hom →
-      ∀ (Lᵢ : Modules.{u, u} B _ hZ Xᵢ.obj Xᵢ.property),
-        Stacks.SheafOfModules.IsInvertible (structurePresheaf B _ hZ Xᵢ.obj)
+      ∀ (Lᵢ : Modules.{u, u} B _ hZ Xᵢ.1 Xᵢ.2),
+        Stacks.SheafOfModules.IsInvertible (structurePresheaf B _ hZ Xᵢ.1)
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B _ hZ Xᵢ.obj Xᵢ.property).O)).property Lᵢ →
+            (smallEtaleRingedSite B _ hZ Xᵢ.1 Xᵢ.2).O)).property Lᵢ →
       ∀ y : (BigFppfOver.toScheme B _ hZ).obj T,
         (∀ ⦃X₀ : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ⦄ (p₀ : X₀ ⟶ Xᵢ)
           (f₀ : X₀ ⟶ representedAlgebraicSpace B _ hZ
@@ -269,14 +269,14 @@ theorem exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_boundedApproximat
             IsPullback p₁ f₁ fᵢ (ObjectProperty.homMk (yoneda.map (openSubHom T V))) →
             IsRelativelyAmple B _ hZ f₁ ((modulePullback B _ hZ p₁).obj Lᵢ))
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hf : IsProper B S hS f.hom)
-    {L : Modules.{u, u} B S hS X.obj X.property}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+    {L : Modules.{u, u} B S hS X.1 X.2}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L) :
-    ∃ V : Subfunctor Y.obj, IsOpenSubspace B S hS V ∧
+        (smallEtaleRingedSite B S hS X.1 X.2).O)).property L) :
+    ∃ V : Subfunctor Y.1, IsOpenSubspace B S hS V ∧
       ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (g : Y' ⟶ Y) (p : X' ⟶ X) (f' : X' ⟶ Y'),
         IsPullback p f' f g →
-          ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+          ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
             IsRelativelyAmple B S hS f' ((modulePullback B S hS p).obj L)) := by
   have hlift : ∀ {I : Type u}, #I < B.cutoff.ord.cof →
       Cardinal.lift.{u} #I < Cardinal.lift.{u} B.cutoff.ord.cof := fun hI => by

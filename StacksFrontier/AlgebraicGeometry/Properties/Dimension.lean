@@ -158,7 +158,7 @@ lemma isIso_sigmaFromSpecStalk_of_topologicalKrullDim_le_zero
   change (Sigma.desc (fun x : X ↦ X.fromSpecStalk x))
       ((Sigma.ι (fun x : X ↦ Spec (X.presheaf.stalk x)) x)
         p) = x
-  rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
+  rw [← Scheme.Hom.comp_apply, Sigma.ι_desc]
   exact Scheme.fromSpecStalk_closedPoint
 
 /-- A space with an open singleton has local dimension zero at that point. -/
@@ -168,7 +168,7 @@ private lemma topologicalKrullDimAt_eq_zero_of_isOpen_singleton
     topologicalKrullDimAt Y y = 0 := by
   obtain ⟨⟨U, hyU, hU, hdim⟩, hle⟩ := topologicalKrullDimAt_isLeast Y y
   refine le_antisymm ?_ ?_
-  · have : Subsingleton ({y} : Set Y) := ⟨fun a b ↦ Subtype.ext (a.property.trans b.property.symm)⟩
+  · have : Subsingleton ({y} : Set Y) := ⟨fun a b ↦ Subtype.ext (a.2.trans b.2.symm)⟩
     exact (hle ⟨{y}, rfl, hy, rfl⟩).trans
       (topologicalKrullDim_zero_of_discreteTopology ({y} : Set Y))
   · let : Nonempty (IrreducibleCloseds U) :=
@@ -217,7 +217,7 @@ theorem mem_genericPoints_iff_isMax (X : Scheme.{u}) (x : X) :
     rw [Set.Subset.antisymm (specializes_iff_closure_subset.mp hηx)
       (specializes_iff_closure_subset.mp
         (Scheme.le_iff_specializes.mp (hx (Scheme.le_iff_specializes.mpr hηx))))]
-    exact (genericPoints.ofComponent (α := X) ⟨C, hC⟩).property
+    exact (genericPoints.ofComponent (α := X) ⟨C, hC⟩).2
 
 /-- The local ring of a scheme at a point has Krull dimension zero exactly when the point is
 the generic point of an irreducible component. -/

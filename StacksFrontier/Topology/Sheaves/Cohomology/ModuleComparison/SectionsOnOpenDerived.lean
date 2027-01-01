@@ -35,10 +35,14 @@ functor commutes with right derived functors.  Here the exact functor is
 comparison it is applied to is the identity, because `sectionsOnOpen` *is* the composite —
 `Iso.refl` suffices.
 
-The structure sheaf of a ringed space enters the `SheafOfModules` API through `RingCat`, so the
-exactness of `ModuleCat.restrictScalars` is needed for a homomorphism of arbitrary rings; Mathlib's
-instances in `Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact`, which rest on
-`ModuleCat.restrictScalars_map_exact`, are stated in that generality.
+Mathlib's exactness instances for `ModuleCat.restrictScalars` are stated for a homomorphism of
+*commutative* rings, while the structure sheaf of a ringed space enters the `SheafOfModules` API
+through `RingCat`, so they do not apply.  The two instances are therefore recorded here for a
+homomorphism of arbitrary rings; the proof is Mathlib's, namely that exactness of a short complex
+of modules is a statement about the underlying additive maps
+(`CategoryTheory.ShortComplex.ShortExact.moduleCat_exact_iff_function_exact`), which restriction
+of scalars does not change.  They are `local` so that no instance of that shape leaks to
+importers.
 
 The target category `Stacks.Cohomology.SectionsWithSupport.GlobalModules X` of `sectionsOnOpen`
 does not mention the open.  That is what makes the open an ordinary argument that may be rewritten
@@ -56,9 +60,33 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite Topological
 open Stacks.Cohomology.SectionsWithSupport
 open RingedSpaceModuleAdjunction
 
-universe u
+universe v u u'
 
 namespace Stacks.Cohomology.ModuleComparison
+
+/-! ### Restriction of scalars along a homomorphism of arbitrary rings is exact -/
+
+/-- **Restriction of scalars is exact**, for a homomorphism of not necessarily commutative
+rings.  Exactness of a short complex of modules says that the underlying sequence of additive
+maps is exact, and restriction of scalars leaves those maps alone. -/
+theorem restrictScalars_map_exact {R : Type u} [Ring R] {S : Type u'} [Ring S] (f : R →+* S)
+    (T : ShortComplex (ModuleCat.{v} S)) (hT : T.Exact) :
+    (T.map (ModuleCat.restrictScalars.{v} f)).Exact := by
+  rwa [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hT ⊢
+
+/-- Restriction of scalars along a homomorphism of arbitrary rings is left exact. -/
+local instance restrictScalars_preservesFiniteLimits {R : Type u} [Ring R] {S : Type u'} [Ring S]
+    (f : R →+* S) : PreservesFiniteLimits (ModuleCat.restrictScalars.{v} f) := by
+  have h := ((Functor.exact_tfae (ModuleCat.restrictScalars.{v} f)).out 2 4).mp
+    (restrictScalars_map_exact f)
+  exact h.1
+
+/-- Restriction of scalars along a homomorphism of arbitrary rings is right exact. -/
+local instance restrictScalars_preservesFiniteColimits {R : Type u} [Ring R] {S : Type u'}
+    [Ring S] (f : R →+* S) : PreservesFiniteColimits (ModuleCat.restrictScalars.{v} f) := by
+  have h := ((Functor.exact_tfae (ModuleCat.restrictScalars.{v} f)).out 2 4).mp
+    (restrictScalars_map_exact f)
+  exact h.2
 
 /-! ### Sections over an open, with the global scalars -/
 

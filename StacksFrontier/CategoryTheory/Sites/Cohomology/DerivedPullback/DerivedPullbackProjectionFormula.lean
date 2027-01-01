@@ -149,7 +149,7 @@ namespace Stacks.Cohomology.DerivedPullbackOfToposHom
 universe c c'
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
-variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
+variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -434,7 +434,10 @@ theorem unit_comp_map_projectionTotalIso
   rw [hηf] at hR
   exact cl_chase hu hPi hpi he (Iso.hom_inv_id_app _ _) h03 hmm hT
     ((Category.assoc _ _ _).trans hpair) hR
-    ((congrArg _ (HomologicalComplex.id_f _ _)).trans (CategoryTheory.Functor.map_id _ _))
+    ((congrArg (PresheafOfModules.sheafification
+        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)).map
+      (PresheafOfModules.tensorHom_id (O := X.O.obj) _ _)).trans
+        (CategoryTheory.Functor.map_id _ _))
 
 end Projection
 
@@ -451,8 +454,8 @@ private theorem gmf_lchase {C : Type*} [Category C] {A0 A1 A2 A3 A4 B0 B1 B2 B3 
 
 section GMF
 
-variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y)
+variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
 
 /-- The left side of `derivedPullbackTensorIso_hom_app_comp_comparisonRight`. -/
 private abbrev gmfLeft
@@ -471,7 +474,8 @@ private abbrev gmfLeft
 /-- The right side of `derivedPullbackTensorIso_hom_app_comp_comparisonRight`. -/
 private abbrev gmfRight
     (K P : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
-    (hP : CochainComplex.KFlatBifunctor.KFlat (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) P) :=
+    (hP : CochainComplex.KFlatBifunctor.KFlat (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) P)
+    (hflatP : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, c', u, u} (O := Y.O) (P.X i)) :=
       (derivedPullback f).map (TY.comparisonRight K P hP).hom ≫
         derivedPullbackQComparison f (HomologicalComplex.mapBifunctor K P
           (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ)) ≫
@@ -483,7 +487,7 @@ private theorem gmfLeft_eq_gmfRight_of_kFlat
     (hflatR : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, c', u, u} (O := Y.O) (R.X i))
     (hP : CochainComplex.KFlatBifunctor.KFlat (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) P)
     (hflatP : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, c', u, u} (O := Y.O) (P.X i)) :
-    gmfLeft f TX TY R P hP hflatP = gmfRight f TY R P hP := by
+    gmfLeft f TX TY R P hP hflatP = gmfRight f TY R P hP hflatP := by
   have hmodel := derivedPullbackTensorIso_hom_app_model_comp f TX TY R P hR hP hflatR hflatP
   rw [← TX.comparisonRight_eq_comparison _ _ (kFlat_pullbackComplex' f R hR hflatR)
       (kFlat_pullbackComplex' f P hP hflatP),
@@ -545,10 +549,11 @@ private theorem gmfRight_naturality
     {R K : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ}
     (s : R ⟶ K)
     (P : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
-    (hP : CochainComplex.KFlatBifunctor.KFlat (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) P) :
+    (hP : CochainComplex.KFlatBifunctor.KFlat (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) P)
+    (hflatP : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, c', u, u} (O := Y.O) (P.X i)) :
     (derivedPullback f).map ((TY.tensor.map (DerivedCategory.Q.map s)).app
-        (DerivedCategory.Q.obj P)) ≫ gmfRight f TY K P hP =
-      gmfRight f TY R P hP ≫
+        (DerivedCategory.Q.obj P)) ≫ gmfRight f TY K P hP hflatP =
+      gmfRight f TY R P hP hflatP ≫
         DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap ((pullbackComplex f).map s)
           (𝟙 ((pullbackComplex f).obj P)) (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
           (ComplexShape.up ℤ)) := by
@@ -596,7 +601,7 @@ theorem derivedPullbackTensorIso_hom_app_comp_comparisonRight
     (by rwa [HomologicalComplex.mem_quasiIso_iff])
   exact gmf_chase ((derivedPullback f).mapIso
     ((TY.tensor.mapIso (asIso (DerivedCategory.Q.map s))).app (DerivedCategory.Q.obj P)))
-    (gmfLeft_naturality f TX TY s P hP hflatP) (gmfRight_naturality f TY s P hP)
+    (gmfLeft_naturality f TX TY s P hP hflatP) (gmfRight_naturality f TY s P hP hflatP)
     (gmfLeft_eq_gmfRight_of_kFlat f TX TY R P hR hflatR hP hflatP)
 
 private theorem cancel3 {C : Type*} [Category C] {A B B' D : C} {a : A ⟶ B} {b : B ⟶ B'}
@@ -704,8 +709,8 @@ end GMF
 
 section Main
 
-variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y)
+variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
   {E : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O) ⥤
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O)}
   [hEa : E.Additive] [hEl : PreservesFiniteLimits E] [hEc : PreservesFiniteColimits E]
@@ -827,7 +832,7 @@ private abbrev kMap
     (TX.tensor.obj
         (G.mapDerivedCategory.obj (E.mapDerivedCategory.obj (DerivedCategory.Q.obj W)))).obj
         (G.mapDerivedCategory.obj (DerivedCategory.Q.obj P)) ⟶
-      DerivedCategory.Q.obj (((Stacks.SheafOfModules.Tensor.tensorComplex X.O).obj
+      DerivedCategory.Q.obj (((Stacks.SheafOfModules.Tensor.tensorComplex X.toRingedSite.O).obj
         ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj
           ((E.mapHomologicalComplex (ComplexShape.up ℤ)).obj W))).obj
         ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) :=

@@ -98,7 +98,7 @@ private theorem geometricPointOfEtalePointLift_base_of_comp_eq {S : Scheme.{u}}
     (hS : B.Contains S) {U W : SmallEtale B S hS} (y : (SmallEtale.toScheme B S hS).obj U)
     (g : W ⟶ U)
     (r : (geometricPointOfEtalePoint B S hS U y).source ⟶ (SmallEtale.toScheme B S hS).obj W)
-    (h : r ≫ (SmallEtale.toScheme B S hS).map g = (geometricPointOfEtalePointLift B S hS U y).val) :
+    (h : r ≫ (SmallEtale.toScheme B S hS).map g = (geometricPointOfEtalePointLift B S hS U y).1) :
     ((SmallEtale.toScheme B S hS).map g).base (r.base default) = y := by
   have hbase := congrArg (fun k : Scheme.Hom _ _ => k.base default) h
   simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_apply] at hbase
@@ -108,64 +108,63 @@ private theorem geometricPointOfEtalePointLift_base_of_comp_eq {S : Scheme.{u}}
 subscheme is covered by base changes of étale schemes over the ambient scheme. -/
 public instance smallEtaleBaseChange_isCoverDense {Z X : B.Scheme} (i : Z ⟶ X)
     [IsClosedImmersion (B.inclusion.map i)] :
-    (smallEtaleBaseChange B i).IsCoverDense (SmallEtale.topology B Z.obj Z.property) := by
+    (smallEtaleBaseChange B i).IsCoverDense (SmallEtale.topology B Z.1 Z.property) := by
   refine ⟨fun U => ?_⟩
   apply SmallEtale.mem_topology_of_jointlySurjective
   intro y
-  set s := geometricPointOfEtalePoint B Z.obj Z.property U y
-  set p := geometricPointOfEtalePointLift B Z.obj Z.property U y
+  set s := geometricPointOfEtalePoint B Z.1 Z.property U y
+  set p := geometricPointOfEtalePointLift B Z.1 Z.property U y
   obtain ⟨A⟩ := ((pullbackNeighborhoodFunctor_initial B i s).out
-    ((geometricPointFiber B Z.obj Z.property s).elementsMk U p)).is_nonempty
-  refine ⟨(smallEtaleBaseChange B i).obj A.left.obj, A.hom.hom,
-    ⟨⟨A.left.obj, 𝟙 _, A.hom.hom, Category.id_comp _⟩⟩, ?_⟩
-  have hfac : ((pullbackNeighborhoodFunctor B i s).obj A.left).val.val ≫
-      (SmallEtale.toScheme B Z.obj Z.property).map A.hom.hom = p.val :=
-    congrArg Subtype.val A.hom.map_val
-  exact ⟨(((pullbackNeighborhoodFunctor B i s).obj A.left).val.val).base default,
-    geometricPointOfEtalePointLift_base_of_comp_eq B Z.property y A.hom.hom _ hfac⟩
+    (⟨U, p⟩ : (geometricPointFiber B Z.1 Z.property s).Elements)).is_nonempty
+  refine ⟨(smallEtaleBaseChange B i).obj A.left.1, A.hom.1,
+    ⟨⟨A.left.1, 𝟙 _, A.hom.1, Category.id_comp _⟩⟩, ?_⟩
+  have hfac : ((pullbackNeighborhoodFunctor B i s).obj A.left).2.1 ≫
+      (SmallEtale.toScheme B Z.1 Z.property).map A.hom.1 = p.1 :=
+    congrArg Subtype.val A.hom.2
+  exact ⟨(((pullbackNeighborhoodFunctor B i s).obj A.left).2.1).base default,
+    geometricPointOfEtalePointLift_base_of_comp_eq B Z.property y A.hom.1 _ hfac⟩
 
 section LocallyFull
 
-variable {Z X : B.Scheme} (i : Z ⟶ X) (s : GeometricPoint Z.obj)
+variable {Z X : B.Scheme} (i : Z ⟶ X) (s : GeometricPoint Z.1)
 
 /-- A lift of a geometric point of `Z` to the base change of an étale scheme `W` over `X`
 determines a lift of its image to `W`, namely its composite with the first projection. -/
-private def liftAlongBaseChange (W : SmallEtale B X.obj X.property)
-    (q : s.source ⟶ (SmallEtale.toScheme B Z.obj Z.property).obj
+private def liftAlongBaseChange (W : SmallEtale B X.1 X.property)
+    (q : s.source ⟶ (SmallEtale.toScheme B Z.1 Z.property).obj
       ((smallEtaleBaseChange B i).obj W))
     (hq : q ≫ B.inclusion.map (pullback.snd W.obj.hom i) = s.hom) :
-    (geometricPointFiber B X.obj X.property (s.map (B.inclusion.map i))).Elements :=
-  (geometricPointFiber B X.obj X.property (s.map (B.inclusion.map i))).elementsMk W
-    ⟨q ≫ B.inclusion.map (pullback.fst W.obj.hom i), by
+    (geometricPointFiber B X.1 X.property (s.map (B.inclusion.map i))).Elements :=
+  ⟨W, ⟨q ≫ B.inclusion.map (pullback.fst W.obj.hom i), by
     have h : B.inclusion.map (pullback.fst W.obj.hom i) ≫ B.inclusion.map W.obj.hom =
         B.inclusion.map (pullback.snd W.obj.hom i) ≫ B.inclusion.map i := by
       rw [← Functor.map_comp, ← Functor.map_comp, pullback.condition]
-    exact (Category.assoc _ _ _).trans ((congrArg (q ≫ ·) h).trans ((reassoc_of% hq) _))⟩
+    exact (Category.assoc _ _ _).trans ((congrArg (q ≫ ·) h).trans ((reassoc_of% hq) _))⟩⟩
 
 /-- Base change of the lift produced by `AlgebraicGeometry.liftAlongBaseChange` recovers the
 original lift. -/
-private lemma liftAlongBaseChange_baseChange (W : SmallEtale B X.obj X.property)
-    (q : s.source ⟶ (SmallEtale.toScheme B Z.obj Z.property).obj
+private lemma liftAlongBaseChange_baseChange (W : SmallEtale B X.1 X.property)
+    (q : s.source ⟶ (SmallEtale.toScheme B Z.1 Z.property).obj
       ((smallEtaleBaseChange B i).obj W))
     (hq : q ≫ B.inclusion.map (pullback.snd W.obj.hom i) = s.hom) :
-    ((pullbackNeighborhoodFunctor B i s).obj (liftAlongBaseChange B i s W q hq)).val.val = q := by
+    ((pullbackNeighborhoodFunctor B i s).obj (liftAlongBaseChange B i s W q hq)).2.1 = q := by
   have hobj : ((pullbackNeighborhoodFunctor B i s).obj
-      (liftAlongBaseChange B i s W q hq)).val =
-      geometricPointFiberBaseChangeEquiv B i s W (liftAlongBaseChange B i s W q hq).val := rfl
+      (liftAlongBaseChange B i s W q hq)).2 =
+      geometricPointFiberBaseChangeEquiv B i s W (liftAlongBaseChange B i s W q hq).2 := rfl
   rw [hobj]
   exact ((IsPullback.of_hasPullback W.obj.hom i).map B.inclusion).hom_ext
-    (geometricPointFiberBaseChangeEquiv_val_fst B i s W (liftAlongBaseChange B i s W q hq).val)
+    (geometricPointFiberBaseChangeEquiv_val_fst B i s W (liftAlongBaseChange B i s W q hq).2)
     ((geometricPointFiberBaseChangeEquiv_val_snd B i s W
-      (liftAlongBaseChange B i s W q hq).val).trans hq.symm)
+      (liftAlongBaseChange B i s W q hq).2).trans hq.symm)
 
 /-- Cofilteredness of the comma categories of the initial functor `pullbackNeighborhoodFunctor`:
 a morphism between two base changes of pointed étale neighbourhoods becomes the base change of a
 morphism after restricting along a common pointed étale neighbourhood. -/
 private theorem pullbackNeighborhoodFunctor_exists_map_comp_eq
     [IsClosedImmersion (B.inclusion.map i)]
-    {U V : (geometricPointFiber B X.obj X.property (s.map (B.inclusion.map i))).Elements}
+    {U V : (geometricPointFiber B X.1 X.property (s.map (B.inclusion.map i))).Elements}
     (f : (pullbackNeighborhoodFunctor B i s).obj U ⟶ (pullbackNeighborhoodFunctor B i s).obj V) :
-    ∃ (W : (geometricPointFiber B X.obj X.property (s.map (B.inclusion.map i))).Elements)
+    ∃ (W : (geometricPointFiber B X.1 X.property (s.map (B.inclusion.map i))).Elements)
       (a : W ⟶ U) (b : W ⟶ V),
       (pullbackNeighborhoodFunctor B i s).map a ≫ f =
         (pullbackNeighborhoodFunctor B i s).map b := by
@@ -188,49 +187,49 @@ private theorem pullbackNeighborhoodFunctor_exists_map_comp_eq
 changes of two étale schemes over `X` agrees, on a covering of its source, with the base change
 of a morphism over `X`. -/
 public instance smallEtaleBaseChange_isLocallyFull [IsClosedImmersion (B.inclusion.map i)] :
-    (smallEtaleBaseChange B i).IsLocallyFull (SmallEtale.topology B Z.obj Z.property) := by
+    (smallEtaleBaseChange B i).IsLocallyFull (SmallEtale.topology B Z.1 Z.property) := by
   refine ⟨fun {U V} f => ?_⟩
   apply SmallEtale.mem_topology_of_jointlySurjective
   intro y
-  set t := geometricPointOfEtalePoint B Z.obj Z.property
+  set t := geometricPointOfEtalePoint B Z.1 Z.property
     ((smallEtaleBaseChange B i).obj U) y
-  set p := geometricPointOfEtalePointLift B Z.obj Z.property
+  set p := geometricPointOfEtalePointLift B Z.1 Z.property
     ((smallEtaleBaseChange B i).obj U) y
-  have hpU : p.val ≫ B.inclusion.map (pullback.snd U.obj.hom i) = t.hom := p.property
-  have hfw : (SmallEtale.toScheme B Z.obj Z.property).map f ≫
+  have hpU : p.1 ≫ B.inclusion.map (pullback.snd U.obj.hom i) = t.hom := p.2
+  have hfw : (SmallEtale.toScheme B Z.1 Z.property).map f ≫
       B.inclusion.map (pullback.snd V.obj.hom i) =
       B.inclusion.map (pullback.snd U.obj.hom i) :=
     (B.inclusion.map_comp f.hom.left (pullback.snd V.obj.hom i)).symm.trans
       (congrArg B.inclusion.map (Over.w f.hom))
-  have hpV : (p.val ≫ (SmallEtale.toScheme B Z.obj Z.property).map f) ≫
+  have hpV : (p.1 ≫ (SmallEtale.toScheme B Z.1 Z.property).map f) ≫
       B.inclusion.map (pullback.snd V.obj.hom i) = t.hom := by
     rwa [Category.assoc, hfw]
-  set Ua := liftAlongBaseChange B i t U p.val hpU
+  set Ua := liftAlongBaseChange B i t U p.1 hpU
   set Va := liftAlongBaseChange B i t V
-    (p.val ≫ (SmallEtale.toScheme B Z.obj Z.property).map f) hpV
-  have hU2 : ((pullbackNeighborhoodFunctor B i t).obj Ua).val.val = p.val :=
-    liftAlongBaseChange_baseChange B i t U p.val hpU
-  have hV2 : ((pullbackNeighborhoodFunctor B i t).obj Va).val.val =
-      p.val ≫ (SmallEtale.toScheme B Z.obj Z.property).map f :=
+    (p.1 ≫ (SmallEtale.toScheme B Z.1 Z.property).map f) hpV
+  have hU2 : ((pullbackNeighborhoodFunctor B i t).obj Ua).2.1 = p.1 :=
+    liftAlongBaseChange_baseChange B i t U p.1 hpU
+  have hV2 : ((pullbackNeighborhoodFunctor B i t).obj Va).2.1 =
+      p.1 ≫ (SmallEtale.toScheme B Z.1 Z.property).map f :=
     liftAlongBaseChange_baseChange B i t V _ hpV
   let f' : (pullbackNeighborhoodFunctor B i t).obj Ua ⟶
       (pullbackNeighborhoodFunctor B i t).obj Va := ⟨f, by
     apply Subtype.ext
-    change ((pullbackNeighborhoodFunctor B i t).obj Ua).val.val ≫
-      (SmallEtale.toScheme B Z.obj Z.property).map f =
-      ((pullbackNeighborhoodFunctor B i t).obj Va).val.val
+    change ((pullbackNeighborhoodFunctor B i t).obj Ua).2.1 ≫
+      (SmallEtale.toScheme B Z.1 Z.property).map f =
+      ((pullbackNeighborhoodFunctor B i t).obj Va).2.1
     rw [hU2, hV2]
     rfl⟩
   obtain ⟨W, a, b, hab⟩ := pullbackNeighborhoodFunctor_exists_map_comp_eq B i t f'
-  have hlift : (smallEtaleBaseChange B i).map a.hom ≫ f = (smallEtaleBaseChange B i).map b.hom :=
-    congrArg Functor.Elements.Hom.hom hab
-  refine ⟨(smallEtaleBaseChange B i).obj W.obj, (smallEtaleBaseChange B i).map a.hom,
-    ⟨W.obj, a.hom, 𝟙 _, ⟨b.hom, hlift.symm⟩, (Category.id_comp _).symm⟩, ?_⟩
-  have hfac : ((pullbackNeighborhoodFunctor B i t).obj W).val.val ≫
-      (SmallEtale.toScheme B Z.obj Z.property).map ((smallEtaleBaseChange B i).map a.hom) =
-      ((pullbackNeighborhoodFunctor B i t).obj Ua).val.val :=
-    congrArg Subtype.val ((pullbackNeighborhoodFunctor B i t).map a).map_val
-  exact ⟨(((pullbackNeighborhoodFunctor B i t).obj W).val.val).base default,
+  have hlift : (smallEtaleBaseChange B i).map a.1 ≫ f = (smallEtaleBaseChange B i).map b.1 :=
+    congrArg Subtype.val hab
+  refine ⟨(smallEtaleBaseChange B i).obj W.1, (smallEtaleBaseChange B i).map a.1,
+    ⟨W.1, a.1, 𝟙 _, ⟨b.1, hlift.symm⟩, (Category.id_comp _).symm⟩, ?_⟩
+  have hfac : ((pullbackNeighborhoodFunctor B i t).obj W).2.1 ≫
+      (SmallEtale.toScheme B Z.1 Z.property).map ((smallEtaleBaseChange B i).map a.1) =
+      ((pullbackNeighborhoodFunctor B i t).obj Ua).2.1 :=
+    congrArg Subtype.val ((pullbackNeighborhoodFunctor B i t).map a).2
+  exact ⟨(((pullbackNeighborhoodFunctor B i t).obj W).2.1).base default,
     geometricPointOfEtalePointLift_base_of_comp_eq B Z.property y _ _ (hfac.trans hU2)⟩
 
 end LocallyFull
@@ -253,10 +252,10 @@ add_to_stacks 04CA "part (2): fully faithful"
 immersion is an isomorphism on every abelian sheaf. -/
 @[stacks 04CA "left inverse, abelian sheaves"]
 public theorem smallEtaleAdjunction_counit_isIso_abelian
-    (F : Sheaf (SmallEtale.topology B Z.obj Z.property) AddCommGrpCat.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology B Z.1 Z.property) AddCommGrpCat.{u + 1}) :
     IsIso (((smallEtaleBaseChange B i).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B X.obj X.property)
-      (SmallEtale.topology B Z.obj Z.property)).counit.app F) :=
+      (SmallEtale.topology B X.1 X.property)
+      (SmallEtale.topology B Z.1 Z.property)).counit.app F) :=
   inferInstance
 
 /-- **Stacks 04CA.** Inverse image along a closed immersion is a left inverse to direct image
@@ -264,15 +263,15 @@ on abelian sheaves: the counit of the adjunction is a natural isomorphism. -/
 @[stacks 04CA "left inverse, abelian sheaves"]
 public def smallEtalePushforwardCompPullbackIso :
     (smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.obj X.property)
-        (SmallEtale.topology B Z.obj Z.property) ⋙
+        (SmallEtale.topology B X.1 X.property)
+        (SmallEtale.topology B Z.1 Z.property) ⋙
       (smallEtaleBaseChange B i).sheafPullback AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.obj X.property)
-        (SmallEtale.topology B Z.obj Z.property) ≅
-      𝟭 (Sheaf (SmallEtale.topology B Z.obj Z.property) AddCommGrpCat.{u + 1}) :=
+        (SmallEtale.topology B X.1 X.property)
+        (SmallEtale.topology B Z.1 Z.property) ≅
+      𝟭 (Sheaf (SmallEtale.topology B Z.1 Z.property) AddCommGrpCat.{u + 1}) :=
   asIso (((smallEtaleBaseChange B i).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B X.obj X.property)
-    (SmallEtale.topology B Z.obj Z.property)).counit)
+    (SmallEtale.topology B X.1 X.property)
+    (SmallEtale.topology B Z.1 Z.property)).counit)
 
 end FullyFaithful
 
@@ -290,44 +289,44 @@ public abbrev etaleStalkFunctorAbelian (S : Scheme.{u}) (hS : B.Contains S)
 commutes with taking stalks at a geometric point: the stalk at `x` of the inverse image along
 `f` is the stalk of the original sheaf at the image geometric point, naturally in the sheaf. -/
 public def smallEtalePullbackStalkIsoAbelian {S T : B.Scheme} (f : T ⟶ S)
-    (x : GeometricPoint T.obj) :
+    (x : GeometricPoint T.1) :
     (smallEtaleBaseChange B f).sheafPullback AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property) ⋙
-      etaleStalkFunctorAbelian B T.obj T.property x ≅
-    etaleStalkFunctorAbelian B S.obj S.property (x.map (B.inclusion.map f)) := by
-  let J := SmallEtale.topology B S.obj S.property
-  let K := SmallEtale.topology B T.obj T.property
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property) ⋙
+      etaleStalkFunctorAbelian B T.1 T.property x ≅
+    etaleStalkFunctorAbelian B S.1 S.property (x.map (B.inclusion.map f)) := by
+  let J := SmallEtale.topology B S.1 S.property
+  let K := SmallEtale.topology B T.1 T.property
   let u := smallEtaleBaseChange B f
-  let p := geometricPointSitePoint B S.obj S.property (x.map (B.inclusion.map f))
-  let q := geometricPointSitePoint B T.obj T.property x
+  let p := geometricPointSitePoint B S.1 S.property (x.map (B.inclusion.map f))
+  let q := geometricPointSitePoint B T.1 T.property x
   haveI : PreservesLimitsOfShape (Discrete PEmpty.{1}) u :=
     Functor.preservesLimitsOfShape_pempty_of_isTerminal u
-      (SmallEtale.finalIsTerminal B S.obj S.property)
-      ((SmallEtale.finalIsTerminal B S.obj S.property).isTerminalObj u)
-  letI : HasFiniteLimits (SmallEtale B S.obj S.property) :=
+      (SmallEtale.finalIsTerminal B S.1 S.property)
+      ((SmallEtale.finalIsTerminal B S.1 S.property).isTerminalObj u)
+  letI : HasFiniteLimits (SmallEtale B S.1 S.property) :=
     hasFiniteLimits_of_hasTerminal_and_pullbacks
   letI : PreservesFiniteLimits u := preservesFiniteLimits_of_preservesTerminal_and_pullbacks u
   letI : RepresentablyFlat u := flat_of_preservesFiniteLimits u
   let hcover : CoverPreserving J K u := CoverPreserving.of_isContinuous u J K
-  let eFiber : geometricPointFiber B S.obj S.property (x.map (B.inclusion.map f)) ≅
-      u ⋙ geometricPointFiber B T.obj T.property x :=
+  let eFiber : geometricPointFiber B S.1 S.property (x.map (B.inclusion.map f)) ≅
+      u ⋙ geometricPointFiber B T.1 T.property x :=
     geometricPointFiberBaseChangeIso B f x
   let eElements := CategoryOfElements.equivalenceOfNatIso
-    (C := SmallEtale B S.obj S.property)
-    (P := geometricPointFiber B S.obj S.property (x.map (B.inclusion.map f)))
-    (Q := u ⋙ geometricPointFiber B T.obj T.property x) eFiber
-  haveI : InitiallySmall.{u} (u ⋙ geometricPointFiber B T.obj T.property x).Elements :=
+    (C := SmallEtale B S.1 S.property)
+    (P := geometricPointFiber B S.1 S.property (x.map (B.inclusion.map f)))
+    (Q := u ⋙ geometricPointFiber B T.1 T.property x) eFiber
+  haveI : InitiallySmall.{u} (u ⋙ geometricPointFiber B T.1 T.property x).Elements :=
     ⟨_, inferInstance, fromInitialModel.{u} p.fiber.Elements ⋙ eElements.functor,
       @Functor.initial_comp_equivalence _ _ _ _ _ _
         (fromInitialModel.{u} p.fiber.Elements) eElements.functor inferInstance
         eElements.isEquivalence_functor⟩
   haveI : InitiallySmall.{u} (u ⋙ q.fiber).Elements :=
-    inferInstanceAs (InitiallySmall.{u} (u ⋙ geometricPointFiber B T.obj T.property x).Elements)
+    inferInstanceAs (InitiallySmall.{u} (u ⋙ geometricPointFiber B T.1 T.property x).Elements)
   letI : HasColimitsOfShape p.fiber.Elementsᵒᵖ AddCommGrpCat.{u + 1} :=
-    hasColimitsOfShape_geometricPointFiber B S.obj S.property (x.map (B.inclusion.map f))
+    hasColimitsOfShape_geometricPointFiber B S.1 S.property (x.map (B.inclusion.map f))
   letI : HasColimitsOfShape
-      (u ⋙ geometricPointFiber B T.obj T.property x).Elementsᵒᵖ AddCommGrpCat.{u + 1} :=
+      (u ⋙ geometricPointFiber B T.1 T.property x).Elementsᵒᵖ AddCommGrpCat.{u + 1} :=
     hasColimitsOfShape_of_finallySmall _ _
   let eStalk := Functor.isoWhiskerLeft (sheafToPresheaf J AddCommGrpCat.{u + 1})
     (CategoryOfElements.presheafColimIsoOfNatIsoOfCoefficients
@@ -346,7 +345,7 @@ private lemma exists_lift_of_isClosedImmersion {Ω : Type u} [Field Ω] {W Y : S
   let q := pullback.snd f a
   have : Surjective q := ⟨fun z => by
     have hz : a z ∈ Set.range f := (Subsingleton.elim z (IsLocalRing.closedPoint Ω)) ▸ ha
-    change z ∈ Set.range q
+    show z ∈ Set.range q
     rw [Scheme.Pullback.range_snd f a]
     exact hz⟩
   have : IsIso q := isIso_of_isClosedImmersion_of_surjective q
@@ -367,20 +366,20 @@ The forgetful functor of abelian groups preserves the filtered colimit defining 
 the underlying set of the stalk is the stalk of the underlying sheaf of sets, and that is a
 singleton by the set-valued computation. -/
 public theorem smallEtalePushforward_stalk_isZero_of_not_mem_range
-    (G : Sheaf (SmallEtale.topology B Z.obj Z.property) AddCommGrpCat.{u + 1})
-    (s : GeometricPoint X.obj)
+    (G : Sheaf (SmallEtale.topology B Z.1 Z.property) AddCommGrpCat.{u + 1})
+    (s : GeometricPoint X.1)
     (hs : s.hom default ∉ Set.range (B.inclusion.map i).base) :
-    IsZero (etaleStalk B X.obj X.property s
+    IsZero (etaleStalk B X.1 X.property s
       (((smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.obj X.property)
-        (SmallEtale.topology B Z.obj Z.property)).obj G).obj) := by
+        (SmallEtale.topology B X.1 X.property)
+        (SmallEtale.topology B Z.1 Z.property)).obj G).obj) := by
   have hunique := smallEtalePushforward_stalk_unique_of_not_mem_range.{u, u + 1} B i
-    ((sheafCompose (SmallEtale.topology B Z.obj Z.property)
+    ((sheafCompose (SmallEtale.topology B Z.1 Z.property)
       (forget AddCommGrpCat.{u + 1})).obj G) s hs
-  set D := SmallEtale.etaleStalkDiagram B X.obj X.property s
+  set D := SmallEtale.etaleStalkDiagram B X.1 X.property s
     (((smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B X.obj X.property)
-      (SmallEtale.topology B Z.obj Z.property)).obj G).obj
+      (SmallEtale.topology B X.1 X.property)
+      (SmallEtale.topology B Z.1 Z.property)).obj G).obj
   have : Subsingleton (colimit (D ⋙ forget AddCommGrpCat.{u + 1})) :=
     ⟨fun a b => hunique.unique trivial trivial⟩
   have : Subsingleton ↑(colimit D) :=
@@ -389,29 +388,29 @@ public theorem smallEtalePushforward_stalk_isZero_of_not_mem_range
 
 /-- A geometric point of the ambient scheme whose image lies in the closed subscheme is the
 image of a geometric point of that subscheme, with the same residue field. -/
-public theorem exists_geometricPoint_map_eq_of_mem_range (s : GeometricPoint X.obj)
+public theorem exists_geometricPoint_map_eq_of_mem_range (s : GeometricPoint X.1)
     (hs : s.hom default ∈ Set.range (B.inclusion.map i).base) :
-    ∃ t : GeometricPoint Z.obj, t.map (B.inclusion.map i) = s := by
+    ∃ t : GeometricPoint Z.1, t.map (B.inclusion.map i) = s := by
   obtain ⟨z, hz⟩ := hs
   obtain ⟨b, hb⟩ := exists_lift_of_isClosedImmersion (B.inclusion.map i) s.hom
     ⟨z, hz.trans (congrArg s.hom.base (Subsingleton.elim _ _))⟩
   exact ⟨⟨s.residueField, b⟩,
-    show (⟨s.residueField, b ≫ B.inclusion.map i⟩ : GeometricPoint X.obj) = s by rw [hb]⟩
+    show (⟨s.residueField, b ≫ B.inclusion.map i⟩ : GeometricPoint X.1) = s by rw [hb]⟩
 
 /-- The support of an abelian sheaf in the essential image of direct image along a closed
 immersion is contained in the closed subscheme. -/
 private theorem smallEtalePushforward_support_subset_of_mem_essImage
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1})
     (hF : ((smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B X.obj X.property)
-      (SmallEtale.topology B Z.obj Z.property)).essImage F) :
-    SmallEtale.supportSheaf B X.obj X.property F ⊆ Set.range (B.inclusion.map i).base := by
+      (SmallEtale.topology B X.1 X.property)
+      (SmallEtale.topology B Z.1 Z.property)).essImage F) :
+    SmallEtale.supportSheaf B X.1 X.property F ⊆ Set.range (B.inclusion.map i).base := by
   obtain ⟨G, ⟨e⟩⟩ := hF
   rintro x ⟨s, hlies, hnonzero⟩
   by_contra hxrange
   refine hnonzero (IsZero.of_iso
     (smallEtalePushforward_stalk_isZero_of_not_mem_range B i G s ?_)
-    ((etaleStalkFunctorAbelian B X.obj X.property s).mapIso e.symm))
+    ((etaleStalkFunctorAbelian B X.1 X.property s).mapIso e.symm))
   rwa [hlies]
 
 /-- **Stacks 04CA, part (2).** An abelian sheaf on the small étale site of `X` lies in the
@@ -420,21 +419,21 @@ is contained in `Z`, that is, exactly when its stalk vanishes at every geometric
 whose image misses `Z`. -/
 @[stacks 04CA "part (2): essential image"]
 public theorem smallEtalePushforward_essImage_iff_abelian
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1}) :
     ((smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.obj X.property)
-        (SmallEtale.topology B Z.obj Z.property)).essImage F ↔
-      SmallEtale.supportSheaf B X.obj X.property F ⊆
+        (SmallEtale.topology B X.1 X.property)
+        (SmallEtale.topology B Z.1 Z.property)).essImage F ↔
+      SmallEtale.supportSheaf B X.1 X.property F ⊆
         Set.range (B.inclusion.map i).base := by
   refine ⟨smallEtalePushforward_support_subset_of_mem_essImage B i F, fun hsupport => ?_⟩
   set pf := (smallEtaleBaseChange B i).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Z.obj Z.property)
+    (SmallEtale.topology B X.1 X.property) (SmallEtale.topology B Z.1 Z.property)
   set pb := (smallEtaleBaseChange B i).sheafPullback AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Z.obj Z.property)
+    (SmallEtale.topology B X.1 X.property) (SmallEtale.topology B Z.1 Z.property)
   set adj := (smallEtaleBaseChange B i).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Z.obj Z.property)
+    (SmallEtale.topology B X.1 X.property) (SmallEtale.topology B Z.1 Z.property)
   have hunit : IsIso (adj.unit.app F) := by
-    refine isIso_of_isIso_etaleStalkMap B X.obj X.property (adj.unit.app F) fun s => ?_
+    refine isIso_of_isIso_etaleStalkMap B X.1 X.property (adj.unit.app F) fun s => ?_
     by_cases hs : s.hom default ∈ Set.range (B.inclusion.map i).base
     · obtain ⟨t, rfl⟩ := exists_geometricPoint_map_eq_of_mem_range B i s hs
       have hcounit : IsIso (adj.counit.app (pb.obj F)) :=
@@ -447,13 +446,12 @@ public theorem smallEtalePushforward_essImage_iff_abelian
       have hpullback : IsIso (pb.map (adj.unit.app F)) :=
         IsIso.of_isIso_comp_right _ (adj.counit.app (pb.obj F))
       exact (NatIso.isIso_map_iff (smallEtalePullbackStalkIsoAbelian B i t) (adj.unit.app F)).mp
-        (Functor.map_isIso (etaleStalkFunctorAbelian B Z.obj Z.property t)
-            (pb.map (adj.unit.app F)))
-    · have hsource : IsZero (etaleStalk B X.obj X.property s F.obj) :=
+        (Functor.map_isIso (etaleStalkFunctorAbelian B Z.1 Z.property t) (pb.map (adj.unit.app F)))
+    · have hsource : IsZero (etaleStalk B X.1 X.property s F.obj) :=
         of_not_not fun h => hs (hsupport ⟨s, rfl, h⟩)
-      have htarget : IsZero (etaleStalk B X.obj X.property s (pf.obj (pb.obj F)).obj) :=
+      have htarget : IsZero (etaleStalk B X.1 X.property s (pf.obj (pb.obj F)).obj) :=
         smallEtalePushforward_stalk_isZero_of_not_mem_range B i (pb.obj F) s hs
-      have hmap : (etaleStalkPresheafFunctor B X.obj X.property s AddCommGrpCat.{u + 1}).map
+      have hmap : (etaleStalkPresheafFunctor B X.1 X.property s AddCommGrpCat.{u + 1}).map
           (adj.unit.app F).hom = (hsource.iso htarget).hom :=
         hsource.eq_of_src _ _
       rw [hmap]

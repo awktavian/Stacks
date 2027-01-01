@@ -46,9 +46,9 @@ theorem isConstructibleModuleSheaf'_proetaleModuleInverseImage [IsNoetherianRing
     IsConstructibleModuleSheaf'.{u, v, w} Y Λ
       ((proetaleModuleInverseImage.{u, v, w} f Λ).obj F) := by
   intro V
-  let W : X.affineOpens := ⟨f ''ᵁ V.val, V.property.image_of_isOpenImmersion f⟩
+  let W : X.affineOpens := ⟨f ''ᵁ V.1, V.2.image_of_isOpenImmersion f⟩
   obtain ⟨s, hs⟩ := hF W
-  have hWrange : (W.val : Set X) ⊆ Set.range f.base := Set.image_subset_range _ _
+  have hWrange : (W.1 : Set X) ⊆ Set.range f.base := Set.image_subset_range _ _
   have hsub (i : Fin s.n) : Set.range (s.inclusion i).base ⊆ Set.range f.base :=
     (s.contained i).trans hWrange
   let m (i : Fin s.n) : s.piece i ⟶ Y :=
@@ -59,11 +59,11 @@ theorem isConstructibleModuleSheaf'_proetaleModuleInverseImage [IsNoetherianRing
       (m i).base z = y ↔ (s.inclusion i).base z = f y := by
     rw [← hm i, Scheme.Hom.comp_apply]
     exact f.isOpenEmbedding.injective.eq_iff.symm
-  have hcontained (i : Fin s.n) : Set.range (m i).base ⊆ (V.val : Set Y) := by
+  have hcontained (i : Fin s.n) : Set.range (m i).base ⊆ (V.1 : Set Y) := by
     rintro y ⟨z, rfl⟩
     obtain ⟨y, hy, heq⟩ := s.contained i ⟨z, rfl⟩
     exact ((hiff i z y).mpr heq.symm) ▸ hy
-  let s' : Scheme.ConstructibleStratification Y V.val := {
+  let s' : Scheme.ConstructibleStratification Y V.1 := {
     n := s.n
     piece := s.piece
     inclusion := m
@@ -73,13 +73,13 @@ theorem isConstructibleModuleSheaf'_proetaleModuleInverseImage [IsNoetherianRing
     contained := hcontained
     constructible := by
       intro i
-      let e : V.val ≃ₜ f.base '' (V.val : Set Y) :=
-        f.isOpenEmbedding.isEmbedding.homeomorphImage (V.val : Set Y)
-      have heq : (V.val.ι.base ⁻¹' Set.range (m i).base) =
-          e ⁻¹' (W.val.ι.base ⁻¹' Set.range (s.inclusion i).base) := by
+      let e : V.1 ≃ₜ f.base '' (V.1 : Set Y) :=
+        f.isOpenEmbedding.isEmbedding.homeomorphImage (V.1 : Set Y)
+      have heq : (V.1.ι.base ⁻¹' Set.range (m i).base) =
+          e ⁻¹' (W.1.ι.base ⁻¹' Set.range (s.inclusion i).base) := by
         ext y
-        change (V.val.ι.base y ∈ Set.range (m i).base) ↔
-          W.val.ι.base (e y) ∈ Set.range (s.inclusion i).base
+        show (V.1.ι.base y ∈ Set.range (m i).base) ↔
+          W.1.ι.base (e y) ∈ Set.range (s.inclusion i).base
         exact ⟨fun ⟨z, hz⟩ => ⟨z, (hiff i z _).mp hz⟩, fun ⟨z, hz⟩ => ⟨z, (hiff i z _).mpr hz⟩⟩
       rw [heq]
       exact (s.constructible i).preimage_of_isOpenEmbedding e.isOpenEmbedding
@@ -93,7 +93,7 @@ theorem isConstructibleModuleSheaf'_proetaleModuleInverseImage [IsNoetherianRing
     covers := by
       apply Set.Subset.antisymm
       · intro y hy
-        have hyW : f y ∈ (W.val : Set X) := ⟨y, hy, rfl⟩
+        have hyW : f y ∈ (W.1 : Set X) := ⟨y, hy, rfl⟩
         rw [s.covers] at hyW
         obtain ⟨i, z, hz⟩ := Set.mem_iUnion.mp hyW
         exact Set.mem_iUnion.mpr ⟨i, z, (hiff i z y).mpr hz⟩
@@ -102,7 +102,7 @@ theorem isConstructibleModuleSheaf'_proetaleModuleInverseImage [IsNoetherianRing
   refine ⟨s', fun i => ?_⟩
   refine ObjectProperty.prop_of_iso _
     ((proetaleModuleInverseImageCompIso.{u, v, w} Λ (m i) f).app F).symm ?_
-  change IsFiniteTypeLocallyConstantModuleSheaf _ _
+  show IsFiniteTypeLocallyConstantModuleSheaf _ _
     ((proetaleModuleInverseImage.{u, v, w} (m i ≫ f) Λ).obj F)
   rw [hm i]
   exact hs i
@@ -137,7 +137,7 @@ theorem IsLisseAdicModuleSheaf.of_iso [IsNoetherianRing Λ] {X : Scheme.{u}}
     (hF : IsLisseAdicModuleSheaf.{w} X Λ I F) : IsLisseAdicModuleSheaf.{w} X Λ I F' := by
   obtain ⟨Q, q, ⟨hlim⟩, hQ⟩ := hF
   refine ⟨Q, (Functor.const ℕᵒᵖ).map e.inv ≫ q, ⟨?_⟩, fun n => ⟨?_, (hQ n).2⟩⟩
-  · exact IsLimit.ofIsoLimit hlim (Cone.ext e (fun _ => by simp))
+  · exact IsLimit.ofIsoLimit hlim (Cones.ext e (fun _ => by simp))
   · exact Stacks.ModuleSheaf.isQuotientBy_of_iso e.symm (hQ n).1
 
 /-- **A lisse constructible `Λ`-sheaf restricts to one on an open subscheme.** Inverse image along

@@ -100,12 +100,6 @@ hypothesis is used exactly twice, once in each of the first two steps.
 * [Stacks Project, Tag 08FR](https://stacks.math.columbia.edu/tag/08FR)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -142,8 +136,7 @@ the site the total sieve is covering, and the restriction of the complex is itse
 complex, hence strictly perfect — it has no nonzero term, and a zero module is a direct summand
 of a finite free module — so the identity is the required quasi-isomorphism. -/
 theorem isPerfectComplex_of_isZero
-    {E : CochainComplex (SheafOfModules.{m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
-    (hE : IsZero E) :
+    {E : CochainComplex (SheafOfModules.{m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ} (hE : IsZero E) :
     X.IsPerfectComplex E := by
   intro U
   refine ⟨(⊤ : Sieve U).arrows, ?_, ?_⟩
@@ -169,8 +162,7 @@ variable [HasDerivedCategory.{d} (SheafOfModules.{m} (Stacks.SheafOfModules.Tens
 
 /-- A zero object of `D(𝒪)` is perfect: it is represented by the zero complex, which is a
 perfect complex. -/
-theorem isPerfect_of_isZero
-    {K : DerivedCategory (SheafOfModules.{m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))}
+theorem isPerfect_of_isZero {K : DerivedCategory (SheafOfModules.{m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))}
     (hK : IsZero K) : X.IsPerfect K :=
   ⟨0, X.isPerfectComplex_of_isZero (isZero_zero _),
     ⟨(DerivedCategory.Q.map_isZero (isZero_zero _)).iso hK⟩⟩
@@ -178,8 +170,7 @@ theorem isPerfect_of_isZero
 omit [∀ U : X.C, (X.J.over U).HasSheafCompose (forget₂ RingCat.{w} AddCommGrpCat.{w})] in
 /-- Perfectness transports along an isomorphism of `D(𝒪)`: a perfect complex representing the
 source represents the target as well. -/
-theorem IsPerfect.of_iso
-    {K K' : DerivedCategory (SheafOfModules.{m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))}
+theorem IsPerfect.of_iso {K K' : DerivedCategory (SheafOfModules.{m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))}
     (hK : X.IsPerfect K) (e : K ≅ K') : X.IsPerfect K' := by
   obtain ⟨E, hE, ⟨i⟩⟩ := hK
   exact ⟨E, hE, ⟨i ≪≫ e⟩⟩
@@ -198,29 +189,29 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- Restriction of derived objects of `D(𝒪_X)` to the open subspace `U` of an elementary
 distinguished square, induced by the exact restriction of modules along the open immersion. -/
 abbrev edsDerivedRestrictOpen :
-    DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS (edsOpen B S hS hsq).obj
-        (edsOpen B S hS hsq).property) :=
+    DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS (edsOpen B S hS hsq).1
+        (edsOpen B S hS hsq).2) :=
   (etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory
 
 /-- Restriction of derived objects of `D(𝒪_X)` to the étale space `V` of an elementary
 distinguished square, induced by the exact restriction of modules along `j`. -/
 abbrev edsDerivedRestrictEtale :
-    DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-        (edsEtale B S hS hsq).property) :=
+    DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
+        (edsEtale B S hS hsq).2) :=
   (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory
 
-variable {RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-    (edsEtale B S hS hsq).property) ⥤ DerivedCategory (Modules.{u, u} B S hS W.obj W.property)}
+variable {RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
+    (edsEtale B S hS hsq).2) ⥤ DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
   (adjPush : edsDerivedRestrictEtale B S hS hsq ⊣ RpushD)
 
 /-- **Stacks 08HK.**  Let `S` be a scheme, let `(U ⊆ X, j : V ⟶ X)` be an elementary
@@ -257,27 +248,27 @@ there. Tag 08GE itself is proved. What IS proved: the source's deduction, with h
 taking the support hypothesis as antecedent so that it is genuinely consumed. Rj_* enters as a
 right adjoint of derived restriction together with its adjunction, as in Tag 08HA"]
 theorem isPerfect_derivedPushforward_of_cohomologySupportedOn
-    (E : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-      (edsEtale B S hS hsq).property))
-    (hperf : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
-      (edsEtale B S hS hsq).property).IsPerfect E)
-    (hE : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+    (E : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
+      (edsEtale B S hS hsq).2))
+    (hperf : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
+      (edsEtale B S hS hsq).2).IsPerfect E)
+    (hE : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
       (edsEtalePreimageComplementPoints B S hS hsq) E)
-    (h2b : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+    (h2b : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
         (edsEtalePreimageComplementPoints B S hS hsq) E →
       IsIso (adjPush.counit.app E))
-    (hUzero : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+    (hUzero : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
         (edsEtalePreimageComplementPoints B S hS hsq) E →
       IsZero ((edsDerivedRestrictOpen B S hS hsq).obj (RpushD.obj E)))
     (hlocal :
-      (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
-          (edsOpen B S hS hsq).property).IsPerfect
+      (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
+          (edsOpen B S hS hsq).2).IsPerfect
           ((edsDerivedRestrictOpen B S hS hsq).obj (RpushD.obj E)) →
-        (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
-            (edsEtale B S hS hsq).property).IsPerfect
+        (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
+            (edsEtale B S hS hsq).2).IsPerfect
             ((edsDerivedRestrictEtale B S hS hsq).obj (RpushD.obj E)) →
-          (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect (RpushD.obj E)) :
-    (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect (RpushD.obj E) := by
+          (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect (RpushD.obj E)) :
+    (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect (RpushD.obj E) := by
   have := h2b hE
   exact hlocal (RingedSite.isPerfect_of_isZero _ (hUzero hE))
     (RingedSite.IsPerfect.of_iso _ hperf (asIso (adjPush.counit.app E)).symm)

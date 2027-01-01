@@ -106,13 +106,6 @@ namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullback_presheaf_stackInSetoidsDescent
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **A surjective, flat, locally finitely presented morphism of algebraic spaces over `S` has a
 section over a single covering morphism of the site.** For every object `U` of the big fppf site of
 `S` and every section `x` of the target over `U` there are a morphism `j : V ⟶ U` whose generated
@@ -236,26 +229,26 @@ theorem isStackInSetoids_of_fppf_baseChange
   have hloc : LocallyEssSurjOnFibers hgpdZ.isFibered hFg J := by
     intro U x
     obtain ⟨V, j, hj, s, hs⟩ := Space.exists_singleton_fppf_lift B S hS hY hZ a hsurj hflat hlfp
-      U (PresheafOfCategories.sectionOfObj eZ x.val x.property)
+      U (PresheafOfCategories.sectionOfObj eZ x.1 x.2)
     obtain ⟨z₀, hz₀, hz₀s⟩ := PresheafOfCategories.exists_sectionOfObj eY (W := V) s
     have hnames : PresheafOfCategories.sectionOfObj eZ
-        ((Fiber.mapOfComp 𝒴.val.p 𝒵.val.p Fg hFg V).obj ⟨z₀, hz₀⟩).val
-          ((Fiber.mapOfComp 𝒴.val.p 𝒵.val.p Fg hFg V).obj ⟨z₀, hz₀⟩).property =
-        PresheafOfCategories.sectionOfObj eZ (pullbackFiber 𝒵.val.p x j).val
-          (pullbackFiber 𝒵.val.p x j).property := by
-      have hmap : PresheafOfCategories.sectionOfObj eZ (pullbackFiber 𝒵.val.p x j).val
-          (pullbackFiber 𝒵.val.p x j).property =
-          Z.map j.op (PresheafOfCategories.sectionOfObj eZ x.val x.property) :=
-        PresheafOfCategories.sectionOfObj_map eZ x.property (pullbackFiber 𝒵.val.p x j).property j
-          (IsPreFibered.pullbackMap x.property j) inferInstance
+        ((Fiber.mapOfComp 𝒴.val.p 𝒵.val.p Fg hFg V).obj ⟨z₀, hz₀⟩).1
+          ((Fiber.mapOfComp 𝒴.val.p 𝒵.val.p Fg hFg V).obj ⟨z₀, hz₀⟩).2 =
+        PresheafOfCategories.sectionOfObj eZ (pullbackFiber 𝒵.val.p x j).1
+          (pullbackFiber 𝒵.val.p x j).2 := by
+      have hmap : PresheafOfCategories.sectionOfObj eZ (pullbackFiber 𝒵.val.p x j).1
+          (pullbackFiber 𝒵.val.p x j).2 =
+          Z.map j.op (PresheafOfCategories.sectionOfObj eZ x.1 x.2) :=
+        PresheafOfCategories.sectionOfObj_map eZ x.2 (pullbackFiber 𝒵.val.p x j).2 j
+          (IsPreFibered.pullbackMap x.2 j) inferInstance
       have hz : a.app (op V) (PresheafOfCategories.sectionOfObj eY z₀ hz₀) =
           PresheafOfCategories.sectionOfObj eZ (Fg.obj z₀)
             ((Functor.congr_obj hFg z₀).trans hz₀) := by
         obtain rfl : 𝒴.val.p.obj z₀ = V := hz₀
         exact ha z₀
       have hzF : PresheafOfCategories.sectionOfObj eZ
-          ((Fiber.mapOfComp 𝒴.val.p 𝒵.val.p Fg hFg V).obj ⟨z₀, hz₀⟩).val
-            ((Fiber.mapOfComp 𝒴.val.p 𝒵.val.p Fg hFg V).obj ⟨z₀, hz₀⟩).property =
+          ((Fiber.mapOfComp 𝒴.val.p 𝒵.val.p Fg hFg V).obj ⟨z₀, hz₀⟩).1
+            ((Fiber.mapOfComp 𝒴.val.p 𝒵.val.p Fg hFg V).obj ⟨z₀, hz₀⟩).2 =
           PresheafOfCategories.sectionOfObj eZ (Fg.obj z₀)
             ((Functor.congr_obj hFg z₀).trans hz₀) := rfl
       rw [hzF, ← hz, hz₀s, hs, ← hmap]
@@ -263,8 +256,8 @@ theorem isStackInSetoids_of_fppf_baseChange
     rintro W gw ⟨W', h, e, ⟨⟩, rfl⟩
     exact ⟨pullbackFiber 𝒴.val.p ⟨z₀, hz₀⟩ h, ⟨(mapPullbackFiberIso' hGone ⟨z₀, hz₀⟩ h).symm ≪≫
       pullbackFiberMapIso (PresheafOfCategories.fiberIsoOfSectionOfObj_eq eZ
-        ((Fiber.mapOfComp 𝒴.val.p 𝒵.val.p Fg hFg V).obj ⟨z₀, hz₀⟩).property
-        (pullbackFiber 𝒵.val.p x j).property hnames) h ≪≫
+        ((Fiber.mapOfComp 𝒴.val.p 𝒵.val.p Fg hFg V).obj ⟨z₀, hz₀⟩).2
+        (pullbackFiber 𝒵.val.p x j).2 hnames) h ≪≫
       pullbackFiberCompIso x j h⟩⟩
   exact isStackInSetoids_of_isThin_of_locallyEssSurj hFg
     (CatFiberedInGroupoids.homFunctor_comp_p f) hgpdZ hZthin 𝒳.isFiberedInGroupoids h𝒳 hloc hP

@@ -134,7 +134,7 @@ theorem divX_mem_reesAlgebra {f : A[X]} (hf : f ∈ reesAlgebra I) : divX f ∈ 
 `(n+1)`-st coefficient of `X * p` is the `n`-th of `p`. -/
 theorem X_mul_right_injective : Function.Injective fun p : A[X] => X * p := by
   intro p r h
-  refine AddMonoidAlgebra.ext <| Finsupp.ext fun n => ?_
+  refine Polynomial.ext fun n => ?_
   have h' := congrArg (fun z : A[X] => z.coeff (n + 1)) h
   simpa only [coeff_X_mul] using h'
 
@@ -188,7 +188,7 @@ in it is membership in the corresponding homogeneous piece of `S`. -/
 theorem mem_twistGrading_iff {t i : ℤ} (hi : (0 : ℤ) ≤ i + t) (f : reesAlgebra I) :
     f ∈ twistGrading (S := reesAlgebra I) (reesGrading I) t i ↔
       f ∈ reesGrading I (i + t).toNat := by
-  change f ∈ integerGrading (reesGrading I) (i + t) ↔ _
+  show f ∈ integerGrading (reesGrading I) (i + t) ↔ _
   rw [show integerGrading (S := reesAlgebra I) (reesGrading I) (i + t) =
       homogeneousSubmodule (S := reesAlgebra I) (reesGrading I) (i + t).toNat from by
     simp [integerGrading, hi]]
@@ -215,15 +215,14 @@ theorem coeff_zero_eq_zero_of_mem_reesTruncation {f : reesAlgebra I}
   | zero => simp
   | add x y _ _ hx hy => rw [AddMemClass.coe_add, coeff_add, hx, hy, add_zero]
   | smul c x _ hx =>
-    change ((c : A[X]) * (x : A[X])).coeff 0 = 0
+    show ((c : A[X]) * (x : A[X])).coeff 0 = 0
     rw [mul_coeff_zero, hx, mul_zero]
 
 /-- **`divX` as an `S`-linear map `S₊ →ₗ[S] S`.** This is the family of inclusions
 `I^{n} ⊆ I^{n-1}`, read in the Rees model; it is linear because its source has had the single
 non-linear degree removed. -/
 def reesShift : reesTruncation I t →ₗ[reesAlgebra I] reesAlgebra I where
-  toFun f := ⟨divX ((f : reesAlgebra I) : A[X]),
-      divX_mem_reesAlgebra I (f : reesAlgebra I).property⟩
+  toFun f := ⟨divX ((f : reesAlgebra I) : A[X]), divX_mem_reesAlgebra I (f : reesAlgebra I).2⟩
   map_add' f g := by
     apply Subtype.ext
     change divX (((f : reesAlgebra I) : A[X]) + ((g : reesAlgebra I) : A[X])) = _
@@ -233,7 +232,7 @@ def reesShift : reesTruncation I t →ₗ[reesAlgebra I] reesAlgebra I where
     apply Subtype.ext
     change divX ((c : A[X]) * ((f : reesAlgebra I) : A[X])) =
       (c : A[X]) * divX (((f : reesAlgebra I) : A[X]))
-    exact divX_mul_of_coeff_zero _ (coeff_zero_eq_zero_of_mem_reesTruncation I t f.property)
+    exact divX_mul_of_coeff_zero _ (coeff_zero_eq_zero_of_mem_reesTruncation I t f.2)
 
 /-- The underlying polynomial of `reesShift I t f` is `divX` of the underlying polynomial of
 `f`. -/
@@ -346,7 +345,7 @@ theorem app_top_twistShiftMap_degreeZeroToGlobalSections (m : reesTruncationGrad
           (degreeZeroToGlobalSections (reesGrading I) (reesTruncationGrading I t) m)) =
       degreeZeroToGlobalSections (reesGrading I)
         (twistGrading (S := reesAlgebra I) (reesGrading I) t)
-        ⟨reesShift I t m.val, reesShift_mem_twistGrading I t 0 m.val m.property⟩ := by
+        ⟨reesShift I t m.1, reesShift_mem_twistGrading I t 0 m.1 m.2⟩ := by
   refine Eq.trans ?_ (degreeZeroToGlobalSections_naturality (reesGrading I)
     (reesTruncationGrading I t) (twistGrading (S := reesAlgebra I) (reesGrading I) t)
     (reesShift I t) (reesShift_mem_twistGrading I t) m)
@@ -360,7 +359,7 @@ theorem mem_twistGrading_zero_reesGradingEquivPow (n : ℕ) (y : (I ^ n : Ideal 
       twistGrading (S := reesAlgebra I) (reesGrading I) (n : ℤ) 0 := by
   refine (mem_twistGrading_iff I (by omega) _).mpr ?_
   rw [show (0 + (n : ℤ)).toNat = n from by omega]
-  exact (reesGradingEquivPow I n y).property
+  exact (reesGradingEquivPow I n y).2
 
 /-- A homogeneous element of Rees degree `q+1` is a degree-zero element of the **truncation** of
 `S(q+1)`: degree `0` is above the cut `-q`. -/
@@ -376,10 +375,10 @@ def truncationSection (q : ℕ) (x : (I ^ (q + 1) : Ideal A)) :
 of `S(q)` attached to `x` read in `Iᑫ`. -/
 theorem reesShift_truncationSection (q : ℕ) (x : (I ^ (q + 1) : Ideal A)) :
     reesShift I (q : ℤ) (truncationSection I q x) =
-      (reesGradingEquivPow I q ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.property⟩ :
+      (reesGradingEquivPow I q ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.2⟩ :
         reesAlgebra I) := by
   apply Subtype.ext
-  change divX (monomial (q + 1) (x : A)) = monomial q (x : A)
+  show divX (monomial (q + 1) (x : A)) = monomial q (x : A)
   exact divX_monomial_succ q (x : A)
 
 end Stacks.Blowup
@@ -414,7 +413,7 @@ comparison isomorphism never has to be computed — the section of `𝒪_X(q+1)`
 and `Stacks.Blowup.comparison_hom_comp_twistShiftMap` cancels the two. -/
 theorem app_top_ambientTwistMap_ambientSections (q : ℕ) (x : (I ^ (q + 1) : Ideal A)) :
     (ambientTwistMap I q).val.app (op ⊤) (ambientSections I (q + 1) x) =
-      ambientSections I q ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.property⟩ := by
+      ambientSections I q ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.2⟩ := by
   have hsec : ambientSections I (q + 1) x =
       (Stacks.Blowup.reesTruncationComparison I (q : ℤ)).hom.val.app (op ⊤)
         (degreeZeroToGlobalSections (Stacks.Blowup.reesGrading I)
@@ -437,15 +436,15 @@ theorem app_top_ambientTwistMap_ambientSections (q : ℕ) (x : (I ^ (q + 1) : Id
     rfl
   have hstep := Stacks.Blowup.app_top_twistShiftMap_degreeZeroToGlobalSections I (q : ℤ)
     (Stacks.Blowup.truncationSection I q x)
-  have helt : (⟨Stacks.Blowup.reesShift I (q : ℤ) (Stacks.Blowup.truncationSection I q x).val,
+  have helt : (⟨Stacks.Blowup.reesShift I (q : ℤ) (Stacks.Blowup.truncationSection I q x).1,
       Stacks.Blowup.reesShift_mem_twistGrading I (q : ℤ) 0
-        (Stacks.Blowup.truncationSection I q x).val
-        (Stacks.Blowup.truncationSection I q x).property⟩ :
+        (Stacks.Blowup.truncationSection I q x).1
+        (Stacks.Blowup.truncationSection I q x).2⟩ :
       twistGrading (S := reesAlgebra I) (Stacks.Blowup.reesGrading I) (q : ℤ) 0) =
       ⟨(Stacks.Blowup.reesGradingEquivPow I q
-            ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.property⟩ : reesAlgebra I),
+            ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.2⟩ : reesAlgebra I),
         Stacks.Blowup.mem_twistGrading_zero_reesGradingEquivPow I q
-          ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.property⟩⟩ :=
+          ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.2⟩⟩ :=
     Subtype.ext (Stacks.Blowup.reesShift_truncationSection I q x)
   rw [hsec]
   exact hstep.trans

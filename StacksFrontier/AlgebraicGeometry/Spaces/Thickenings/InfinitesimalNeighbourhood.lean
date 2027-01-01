@@ -88,23 +88,22 @@ theorem ker_inclusion_pow_succ_eq_bot (I : X.IdealSheafData) (n : ℕ) :
   have hpow : I ^ (n + 1) = p.ker := (Scheme.IdealSheafData.ker_subschemeι _).symm
   have _ : IsClosedImmersion c := isClosedImmersion_inclusion (pow_succ_le_self I n)
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
-    (fun V : X.affineOpens ↦
-      (⟨p ⁻¹ᵁ V.val, V.property.preimage p⟩ : (I ^ (n + 1)).subscheme.affineOpens))
+    (fun V : X.affineOpens ↦ (⟨p ⁻¹ᵁ V.1, V.2.preimage p⟩ : (I ^ (n + 1)).subscheme.affineOpens))
     (by simpa using congrArg (fun V : X.Opens ↦ p ⁻¹ᵁ V) (iSup_affineOpens_eq_top X))
     fun V ↦ ?_
-  change (c.ker ^ (n + 1)).ideal ⟨p ⁻¹ᵁ V.val, V.property.preimage p⟩ = ⊥
-  have hKloc : I.ideal V = (c.ker.ideal ⟨p ⁻¹ᵁ V.val, V.property.preimage p⟩).comap (p.app V).hom :=
+  show (c.ker ^ (n + 1)).ideal ⟨p ⁻¹ᵁ V.1, V.2.preimage p⟩ = ⊥
+  have hKloc : I.ideal V = (c.ker.ideal ⟨p ⁻¹ᵁ V.1, V.2.preimage p⟩).comap (p.app V).hom :=
     (congrArg (fun K : X.IdealSheafData ↦ K.ideal V) hker).symm.trans
-      (Scheme.IdealSheafData.ideal_map (I := c.ker) p V (V.property.preimage p))
+      (Scheme.IdealSheafData.ideal_map (I := c.ker) p V (V.2.preimage p))
   have hpV : p.ker.ideal V = RingHom.ker (p.app V).hom := by
     simp [Scheme.Hom.ker_apply]
   have hpowV : I.ideal V ^ (n + 1) = RingHom.ker (p.app V).hom := by
     simpa [Scheme.IdealSheafData.ideal_pow, hpV] using
       congrArg (fun K : X.IdealSheafData ↦ K.ideal V) hpow
   have hsurj := (I ^ (n + 1)).subschemeι_app_surjective V
-  have hnil : c.ker.ideal ⟨p ⁻¹ᵁ V.val, V.property.preimage p⟩ ^ (n + 1) = ⊥ := by
+  have hnil : c.ker.ideal ⟨p ⁻¹ᵁ V.1, V.2.preimage p⟩ ^ (n + 1) = ⊥ := by
     rw [← Ideal.map_comap_of_surjective (p.app V).hom hsurj
-      (c.ker.ideal ⟨p ⁻¹ᵁ V.val, V.property.preimage p⟩), ← Ideal.map_pow, ← hKloc, hpowV,
+      (c.ker.ideal ⟨p ⁻¹ᵁ V.1, V.2.preimage p⟩), ← Ideal.map_pow, ← hKloc, hpowV,
       RingHom.ker_eq_comap_bot, Ideal.map_comap_of_surjective (p.app V).hom hsurj]
   simpa [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply] using hnil
 
@@ -165,20 +164,20 @@ end Invariance
 
 section Neighbourhood
 
-variable {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.obj}
+variable {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.1}
 
 /-- The `n`th order infinitesimal neighbourhood of the closed subspace cut out by a sheaf of
 ideals `J` on a chart `φ : U ⟶ X`: the subspace of `X` cut out on that chart by `J ^ (n + 1)`. -/
 @[stacks 05ZV "part (2); the ideal of `Z` is given on an étale chart, 03MB being unavailable"]
-def nthOrderInfinitesimalNeighbourhood (φ : yoneda.obj U ⟶ X.obj)
-    (J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData) (n : ℕ) : Subfunctor X.obj :=
+def nthOrderInfinitesimalNeighbourhood (φ : yoneda.obj U ⟶ X.1)
+    (J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData) (n : ℕ) : Subfunctor X.1 :=
   invariantSubspace B S hS φ (Subobject.mk (J ^ (n + 1)).subschemeι)
 
 /-- The first order infinitesimal neighbourhood of the closed subspace cut out by a sheaf of
 ideals on a chart: the subspace cut out there by the square of that sheaf of ideals. -/
 @[stacks 05ZV "part (1); the ideal of `Z` is given on an étale chart, 03MB being unavailable"]
-abbrev firstOrderInfinitesimalNeighbourhood (φ : yoneda.obj U ⟶ X.obj)
-    (J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData) : Subfunctor X.obj :=
+abbrev firstOrderInfinitesimalNeighbourhood (φ : yoneda.obj U ⟶ X.1)
+    (J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData) : Subfunctor X.1 :=
   nthOrderInfinitesimalNeighbourhood B S hS φ J 1
 
 /-- The zeroth order infinitesimal neighbourhood of a closed subspace is that subspace. -/
@@ -239,12 +238,12 @@ theorem definingIdealAt_nthOrderInfinitesimalNeighbourhood
     {J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData}
     (hJ : IsInvariantIdealSheaf B S hS hs J) (n : ℕ)
     (hZ : IsClosedSubspace B S hS (nthOrderInfinitesimalNeighbourhood B S hS φ J n))
-    (A : SmallEtale B S hS X.obj)
-    (m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj)) :
+    (A : SmallEtale B S hS X.1)
+    (m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.1)) :
     definingIdealAt B S hS X
         ⟨nthOrderInfinitesimalNeighbourhood B S hS φ J n, hZ⟩ (op A) =
       RingHom.ker (((J ^ (n + 1)).comap ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS X.obj).map m))).subschemeι.appTop).hom :=
+        ((SmallEtale.toOver B S hS X.1).map m))).subschemeι.appTop).hom :=
   definingIdealAt_invariantSubspace_subschemeι B S hS X hs he (J ^ (n + 1))
     (isInvariantSubscheme_of_isInvariantIdealSheaf B S hS hs
       (isInvariantIdealSheaf_pow B S hS hs hJ (n + 1))) hZ A m

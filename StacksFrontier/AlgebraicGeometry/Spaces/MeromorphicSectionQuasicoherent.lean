@@ -91,7 +91,8 @@ private theorem tensor_funext {R M N P F G : Type*} [CommSemiring R] [AddCommMon
     [AddCommMonoid N] [AddCommMonoid P] [Module R M] [Module R N] [FunLike F (M ⊗[R] N) P]
     [FunLike G (M ⊗[R] N) P] [AddMonoidHomClass F (M ⊗[R] N) P] [AddMonoidHomClass G (M ⊗[R] N) P]
     (f : F) (g : G) (h : ∀ m n, f (m ⊗ₜ[R] n) = g (m ⊗ₜ[R] n)) (z : M ⊗[R] N) : f z = g z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => rw [map_zero, map_zero]
   | add x y hx hy => rw [map_add, map_add, hx, hy]
   | tmul m n => exact h m n
 
@@ -176,19 +177,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 quasi-coherent `𝒪_X`-module is cartesian over a morphism of affine étale charts, in the shape of
 the base-change comparison of `Stacks.PresheafOfModules.restrictionBaseChange`. -/
 theorem isIso_restrictionBaseChange_structurePresheaf_of_isQuasicoherentOnSite
-    (G : Modules.{u, u} B S hS X.obj X.property) (hG : G.IsQuasicoherentOnSite)
-    {U V : SmallEtale B S hS X.obj} (f : V ⟶ U)
-    (hU : IsAffine (smallEtaleScheme B S hS X.obj U))
-    (hV : IsAffine (smallEtaleScheme B S hS X.obj V)) :
+    (G : Modules.{u, u} B S hS X.1 X.2) (hG : G.IsQuasicoherentOnSite)
+    {U V : SmallEtale B S hS X.1} (f : V ⟶ U)
+    (hU : IsAffine (smallEtaleScheme B S hS X.1 U))
+    (hV : IsAffine (smallEtaleScheme B S hS X.1 V)) :
     IsIso (restrictionBaseChange.{u + 1, u, u, u}
-      (R := structurePresheaf B S hS X.obj) G.val f.op) := by
-  have hb :=
-    bijective_sectionsBaseChange_of_isQuasicoherentOnSite B S hS X.obj X.property G hG hU hV f
-  let _ := chartAlgebra (hF := X.property) f
+      (R := structurePresheaf B S hS X.1) G.val f.op) := by
+  have hb := bijective_sectionsBaseChange_of_isQuasicoherentOnSite B S hS X.1 X.2 G hG hU hV f
+  let _ := chartAlgebra (hF := X.2) f
   let _ := chartSectionsModule G f
   have key : ∀ z, sectionsBaseChange G f z =
       restrictionBaseChange.{u + 1, u, u, u}
-        (R := structurePresheaf B S hS X.obj) G.val f.op z :=
+        (R := structurePresheaf B S hS X.1) G.val f.op z :=
     tensor_funext _ _ fun b x =>
       (chartBaseChange_tmul G f b x).trans (restrictionBaseChange_tmul G.val f.op b x).symm
   rw [show (sectionsBaseChange G f : _ → _) = _ from funext key] at hb
@@ -196,25 +196,24 @@ theorem isIso_restrictionBaseChange_structurePresheaf_of_isQuasicoherentOnSite
 
 /-- The presheaf `𝒦_X ⊗_{𝒪_X} L` of meromorphic sections of a sheaf of `𝒪_X`-modules, read as a
 presheaf of `𝒪_X`-modules by restriction of scalars along `𝒪_X ⟶ 𝒦_X`. -/
-noncomputable abbrev meromorphicSectionStructureModule (L : Modules.{u, u} B S hS X.obj
-    X.property) :
+noncomputable abbrev meromorphicSectionStructureModule (L : Modules.{u, u} B S hS X.1 X.2) :
     PresheafOfModules.{u}
-      (structurePresheaf B S hS X.obj ⋙ forget₂ CommRingCat.{u} RingCat.{u}) :=
-  (ChangeOfRings.restrictScalars (toMeromorphicFunctionSheaf B S hS X.obj X.property).hom).obj
-    (meromorphicSectionModule B S hS X.obj X.property L)
+      (structurePresheaf B S hS X.1 ⋙ forget₂ CommRingCat.{u} RingCat.{u}) :=
+  (ChangeOfRings.restrictScalars (toMeromorphicFunctionSheaf B S hS X.1 X.2).hom).obj
+    (meromorphicSectionModule B S hS X.1 X.2 L)
 
 /-- **The presheaf of meromorphic sections of a quasi-coherent module is cartesian over a
 morphism of affine étale charts.**  Over an affine chart the meromorphic functions are the total
 ring of fractions (Stacks 0EN6, part (2)) and the module is cartesian by Stacks 03DX (2), so the
 extension of scalars of the module along `𝒪_X ⟶ 𝒦_X` is cartesian too. -/
 theorem isIso_restrictionBaseChange_meromorphicSectionStructureModule
-    (L : Modules.{u, u} B S hS X.obj X.property) (hL : L.IsQuasicoherentOnSite)
+    (L : Modules.{u, u} B S hS X.1 X.2) (hL : L.IsQuasicoherentOnSite)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    {U V : SmallEtale B S hS X.obj} (f : V ⟶ U)
-    (hU : IsAffine (smallEtaleScheme B S hS X.obj U))
-    (hV : IsAffine (smallEtaleScheme B S hS X.obj V)) :
-    IsIso (restrictionBaseChange.{u + 1, u, u, u} (R := structurePresheaf B S hS X.obj)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    {U V : SmallEtale B S hS X.1} (f : V ⟶ U)
+    (hU : IsAffine (smallEtaleScheme B S hS X.1 U))
+    (hV : IsAffine (smallEtaleScheme B S hS X.1 V)) :
+    IsIso (restrictionBaseChange.{u + 1, u, u, u} (R := structurePresheaf B S hS X.1)
       (meromorphicSectionStructureModule B S hS X L) f.op) :=
   isIso_restrictionBaseChange_changeOfRings _ L.val f.op
     (isIso_restrictionBaseChange_meromorphic B S hS X hwa hfin f hU hV)
@@ -223,26 +222,26 @@ theorem isIso_restrictionBaseChange_meromorphicSectionStructureModule
 /-- **The presheaf of meromorphic sections of a quasi-coherent module is a sheaf on the affine
 étale charts.** -/
 theorem isSheaf_affineEtale_meromorphicSectionModuleUp
-    (L : Modules.{u, u} B S hS X.obj X.property) (hL : L.IsQuasicoherentOnSite)
+    (L : Modules.{u, u} B S hS X.1 X.2) (hL : L.IsQuasicoherentOnSite)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) :
-    Presheaf.IsSheaf (AffineEtale.topology B S hS X.obj)
-      ((AffineEtale.inclusion B S hS X.obj).op ⋙
-        meromorphicSectionModuleUp B S hS X.obj X.property L) := by
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) :
+    Presheaf.IsSheaf (AffineEtale.topology B S hS X.1)
+      ((AffineEtale.inclusion B S hS X.1).op ⋙
+        meromorphicSectionModuleUp B S hS X.1 X.2 L) := by
   set PAff : PresheafOfModules.{u}
-      (affineEtaleChartRings B S hS X.obj ⋙ forget₂ CommRingCat.{u} RingCat.{u}) :=
-    (PresheafOfModules.pushforward₀ (AffineEtale.inclusion B S hS X.obj)
-      (structurePresheaf B S hS X.obj ⋙ forget₂ CommRingCat.{u} RingCat.{u})).obj
+      (affineEtaleChartRings B S hS X.1 ⋙ forget₂ CommRingCat.{u} RingCat.{u}) :=
+    (PresheafOfModules.pushforward₀ (AffineEtale.inclusion B S hS X.1)
+      (structurePresheaf B S hS X.1 ⋙ forget₂ CommRingCat.{u} RingCat.{u})).obj
         (meromorphicSectionStructureModule B S hS X L) with hPAff
-  have hcart : ∀ {Z W : (AffineEtale B S hS X.obj)ᵒᵖ} (g : Z ⟶ W),
+  have hcart : ∀ {Z W : (AffineEtale B S hS X.1)ᵒᵖ} (g : Z ⟶ W),
       IsIso (restrictionBaseChange.{u + 1, u, u, u + 1}
-        (R := affineEtaleChartRings B S hS X.obj) (PAff.uliftSections.{u + 1}) g) := by
+        (R := affineEtaleChartRings B S hS X.1) (PAff.uliftSections.{u + 1}) g) := by
     intro Z W g
     refine isIso_restrictionBaseChange_uliftSections.{u + 1, u + 1, u, u, u}
-      (R := affineEtaleChartRings B S hS X.obj) _ g ?_
+      (R := affineEtaleChartRings B S hS X.1) _ g ?_
     exact isIso_restrictionBaseChange_meromorphicSectionStructureModule B S hS X L hL hwa hfin
-      ((AffineEtale.inclusion B S hS X.obj).map g.unop) Z.unop.property W.unop.property
-  have hsheaf := isSheaf_of_cartesian_affineEtaleChart.{u, u} B S hS X.obj
+      ((AffineEtale.inclusion B S hS X.1).map g.unop) Z.unop.property W.unop.property
+  have hsheaf := isSheaf_of_cartesian_affineEtaleChart.{u, u} B S hS X.1
     (PAff.uliftSections.{u + 1}) hcart
   refine (Presheaf.isSheaf_of_iso_iff
     (NatIso.ofComponents (fun _ => Iso.refl _) (fun _ => rfl))).mp hsheaf
@@ -252,12 +251,12 @@ theorem isSheaf_affineEtale_meromorphicSectionModuleUp
 quasi-coherent `𝒪_X`-module `L`, the sections of the sheaf `𝒦_X(L)` of meromorphic sections of
 Stacks 0EN5 over `U` are exactly the meromorphic sections `𝒦_X(U) ⊗_{𝒪_X(U)} L(U)`. -/
 theorem bijective_toMeromorphicSectionSheaf_of_isQuasicoherentOnSite
-    (L : Modules.{u, u} B S hS X.obj X.property) (hL : L.IsQuasicoherentOnSite)
+    (L : Modules.{u, u} B S hS X.1 X.2) (hL : L.IsQuasicoherentOnSite)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    (U : SmallEtale B S hS X.obj) (hU : IsAffine (smallEtaleScheme B S hS X.obj U)) :
-    Function.Bijective (toMeromorphicSectionSheaf B S hS X.obj X.property L U) :=
-  bijective_toMeromorphicSectionSheaf_of_isAffine B S hS X.obj X.property L
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (U : SmallEtale B S hS X.1) (hU : IsAffine (smallEtaleScheme B S hS X.1 U)) :
+    Function.Bijective (toMeromorphicSectionSheaf B S hS X.1 X.2 L U) :=
+  bijective_toMeromorphicSectionSheaf_of_isAffine B S hS X.1 X.2 L
     (isSheaf_affineEtale_meromorphicSectionModuleUp B S hS X L hL hwa hfin) U hU
 
 end AlgebraicGeometry.Space

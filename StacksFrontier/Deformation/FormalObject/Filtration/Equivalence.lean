@@ -47,8 +47,9 @@ private lemma toAdicObject_path_fac {F : Type uF} [Category.{vF} F]
       rw [formalPath_self, filteredPath_self]
       exact (Category.comp_id _).trans (Category.id_comp _).symm
   | succ m hm ih =>
-      rwa [formalPath_succ, ← Category.assoc, toAdicObject_transition_fac,
+      rw [formalPath_succ, ← Category.assoc, toAdicObject_transition_fac,
         Category.assoc, ih, ← Category.assoc, filteredPath_comp]
+      all_goals assumption
 
 private lemma toIdealObject_path_fac {F : Type uF} [Category.{vF} F]
     (p : F ⥤ ArtinianLocalAlgCat.{u, v, w} Λ k)
@@ -70,8 +71,9 @@ private lemma toIdealObject_path_fac {F : Type uF} [Category.{vF} F]
       rw [filteredPath_self, formalPath_self]
       exact (Category.comp_id _).trans (Category.id_comp _).symm
   | succ m hm ih =>
-      rwa [filteredPath_succ, ← Category.assoc, toIdealObject_transition_fac,
+      rw [filteredPath_succ, ← Category.assoc, toIdealObject_transition_fac,
         Category.assoc, ih, ← Category.assoc, formalPath_comp]
+      all_goals assumption
 
 /-- `toAdicIndex I n` is at least `n`. -/
 lemma toAdicIndex_ge {R : CompleteLocalAlgCat.{u, v, w} Λ k}

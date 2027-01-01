@@ -11,19 +11,11 @@ In the situation of Stacks Tag 01QH — `X` a scheme, `L` an ample invertible `�
 morphism `M̃ ⟶ f_* ℱ` on `Proj S`, functorial in `ℱ`. Stacks Tag 01QJ asserts that the
 transposed morphism `f^* M̃ ⟶ ℱ` is an isomorphism, functorially in `ℱ`.
 
-This file proves that transposition along the adjunction `f^* ⊣ f_*` carries a natural family
-`M̃ ⟶ f_* ℱ` to a natural family `f^* M̃ ⟶ ℱ`. Tag 01QJ itself is
-`Stacks.SectionRingProjQuasicoherent.pullbackTildeComparison_spec` in the sibling
-`StacksFrontier/AlgebraicGeometry/SectionRingProjQuasicoherent/Isomorphism.lean`. The sibling
-`StacksFrontier/AlgebraicGeometry/SectionRingProjQuasicoherent/PushforwardComparison.lean`
-constructs
-the family `M̃ ⟶ f_* ℱ` (`Stacks.SectionRingProjQuasicoherent.tildeToPushforward`) and shows that
-`pullbackComparison` at it is the comparison of Tag 01QJ
-(`Stacks.SectionRingProjQuasicoherent.pullbackComparison_tildeToPushforward`).
-
-Since `f` is an open immersion (Stacks Tag 01Q1), the transposition can be run through
-`AlgebraicGeometry.Scheme.Modules.restrictFunctor`, whose adjunction has an explicit counit,
-and transported to `f^*` along Mathlib's
+**Clause (b) of Tag 01QJ — the functoriality — is what this file proves**: transposition along
+the adjunction `f^* ⊣ f_*` carries a natural family `M̃ ⟶ f_* ℱ` to a natural family
+`f^* M̃ ⟶ ℱ`. Since `f` is an open immersion (Stacks Tag 01Q1), the transposition can be run
+through `AlgebraicGeometry.Scheme.Modules.restrictFunctor`, whose adjunction has an explicit
+counit, and transported to `f^*` along Mathlib's
 `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`.
 
 ## Main definitions

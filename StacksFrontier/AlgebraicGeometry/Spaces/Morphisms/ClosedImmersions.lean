@@ -139,7 +139,7 @@ theorem isPullback_inf {C : Type u} [Category.{v} C] {F : C ⥤ Type w} (G G' : 
     refine ⟨(s.snd.app A y).property, ?_⟩
     have hv : (s.fst.app A y).val = (s.snd.app A y).val := by
       simpa using congrArg (fun g ↦ g y) (congr_app s.condition A)
-    change (s.snd.app A y).val ∈ G'.obj A
+    show (s.snd.app A y).val ∈ G'.obj A
     rw [← hv]
     exact (s.fst.app A y).property
   · intro s
@@ -169,11 +169,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A closed subspace of an algebraic space is a closed subspace of any subfunctor containing
 it. -/
 theorem isClosedImmersion_homOfLe (Z : ClosedSubspaces B S hS F) {U : Subfunctor F}
-    (h : Z.val ≤ U) :
+    (h : Z.1 ≤ U) :
     IsClosedImmersion B S hS (Subfunctor.homOfLe h) :=
   (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
-    (IsPullback.of_horiz_isIso_mono (fst := 𝟙 Z.val.toFunctor) (snd := Subfunctor.homOfLe h)
-      (f := Z.val.ι) (g := U.ι) ⟨by simp⟩) Z.property.2
+    (IsPullback.of_horiz_isIso_mono (fst := 𝟙 Z.1.toFunctor) (snd := Subfunctor.homOfLe h)
+      (f := Z.1.ι) (g := U.ι) ⟨by simp⟩) Z.2.2
 
 /-- The scheme-theoretic intersection of two closed subspaces of an algebraic
 space over `S` is the fibre product of the two over the ambient space: the square formed by the
@@ -182,12 +182,12 @@ four inclusions is Cartesian in the category of presheaves on the big fppf site 
 theorem isPullback_schemeTheoreticIntersection (hF : IsAlgebraicSpace B S hS F)
     (Z Y : ClosedSubspaces B S hS F) :
     IsPullback
-      (Subfunctor.homOfLe (show (schemeTheoreticIntersection B S hS F hF Z Y).val ≤ Z.val from
+      (Subfunctor.homOfLe (show (schemeTheoreticIntersection B S hS F hF Z Y).1 ≤ Z.1 from
         inf_le_left))
-      (Subfunctor.homOfLe (show (schemeTheoreticIntersection B S hS F hF Z Y).val ≤ Y.val from
+      (Subfunctor.homOfLe (show (schemeTheoreticIntersection B S hS F hF Z Y).1 ≤ Y.1 from
         inf_le_right))
-      Z.val.ι Y.val.ι :=
-  (Subfunctor.isPullback_inf Z.val Y.val).flip
+      Z.1.ι Y.1.ι :=
+  (Subfunctor.isPullback_inf Z.1 Y.1).flip
 
 /-- The scheme-theoretic intersection of two closed subspaces of an algebraic
 space over `S` is a closed subspace of the first of them. -/
@@ -195,7 +195,7 @@ space over `S` is a closed subspace of the first of them. -/
 theorem isClosedImmersion_schemeTheoreticIntersection_le_left
     (hF : IsAlgebraicSpace B S hS F) (Z Y : ClosedSubspaces B S hS F) :
     IsClosedImmersion B S hS
-      (Subfunctor.homOfLe (show (schemeTheoreticIntersection B S hS F hF Z Y).val ≤ Z.val from
+      (Subfunctor.homOfLe (show (schemeTheoreticIntersection B S hS F hF Z Y).1 ≤ Z.1 from
         inf_le_left)) :=
   isClosedImmersion_homOfLe B S hS (schemeTheoreticIntersection B S hS F hF Z Y) _
 
@@ -205,7 +205,7 @@ space over `S` is a closed subspace of the second of them. -/
 theorem isClosedImmersion_schemeTheoreticIntersection_le_right
     (hF : IsAlgebraicSpace B S hS F) (Z Y : ClosedSubspaces B S hS F) :
     IsClosedImmersion B S hS
-      (Subfunctor.homOfLe (show (schemeTheoreticIntersection B S hS F hF Z Y).val ≤ Y.val from
+      (Subfunctor.homOfLe (show (schemeTheoreticIntersection B S hS F hF Z Y).1 ≤ Y.1 from
         inf_le_right)) :=
   isClosedImmersion_homOfLe B S hS (schemeTheoreticIntersection B S hS F hF Z Y) _
 
@@ -213,14 +213,14 @@ theorem isClosedImmersion_schemeTheoreticIntersection_le_right
 scheme-theoretic union. -/
 theorem le_schemeTheoreticUnion_left (hF : IsAlgebraicSpace B S hS F)
     (Y Z : ClosedSubspaces B S hS F) :
-    Y.val ≤ (schemeTheoreticUnion B S hS F hF Y Z).val :=
+    Y.1 ≤ (schemeTheoreticUnion B S hS F hF Y Z).1 :=
   le_sInf fun _ hW ↦ hW.2.1
 
 /-- The second of two closed subspaces of an algebraic space over `S` is contained in their
 scheme-theoretic union. -/
 theorem le_schemeTheoreticUnion_right (hF : IsAlgebraicSpace B S hS F)
     (Y Z : ClosedSubspaces B S hS F) :
-    Z.val ≤ (schemeTheoreticUnion B S hS F hF Y Z).val :=
+    Z.1 ≤ (schemeTheoreticUnion B S hS F hF Y Z).1 :=
   le_sInf fun _ hW ↦ hW.2.2
 
 /-- The first of two closed subspaces of an algebraic space over `S` is a

@@ -3,7 +3,6 @@ module
 public import StacksFrontier.Topology.Sheaves.Cohomology.CompactSubset.GeneralizationsOfCohomology
 public import StacksFrontier.AlgebraicGeometry.Properties.ExtendFiniteType.LerayDegreewise
 public import StacksFrontier.Topology.Sheaves.RingedSpace.FlatModulePullbackDerived
-public import StacksFrontier.Algebra.Homology.DerivedCategory.BaseChangeBoundedBelow
 public import StacksFrontier.Topology.Sheaves.Cohomology.CechDerived.DerivedDeltaFunctor
 public import StacksFrontier.Cotangent.CohomologyPresheaf.SiteSectionsComparison
 public import Mathlib.Topology.Sheaves.Stalks
@@ -92,7 +91,7 @@ open and quasi-compact. -/
 private theorem isOpen_and_isCompact_preimage {f : X ⟶ Y} (hf : IsSpectralMap f) {y : Y}
     (V : SpectralSubset.CompactOpenNeighborhood ({y} : Set Y)) :
     IsOpen (f ⁻¹' (V : Set Y)) ∧ IsCompact (f ⁻¹' (V : Set Y)) :=
-  ⟨V.property.1.preimage hf.continuous, hf.isCompact_preimage_of_isOpen V.property.1 V.property.2.1⟩
+  ⟨V.2.1.preimage hf.continuous, hf.isCompact_preimage_of_isOpen V.2.1 V.2.2.1⟩
 
 variable [SpectralSpace Y]
 
@@ -106,7 +105,7 @@ theorem specializationFiber_eq_iInter_preimage (f : X ⟶ Y) (y : Y) :
     SpectralSubset.generalizationsOf_eq_iInter_compactOpenNeighborhood _ isCompact_singleton
   ext x
   simp only [mem_specializationFiber, Set.mem_iInter, Set.mem_preimage]
-  refine ⟨fun hx V ↦ hx.mem_open V.property.1 (V.property.2.2 rfl), fun hx ↦ ?_⟩
+  refine ⟨fun hx V ↦ hx.mem_open V.2.1 (V.2.2.2 rfl), fun hx ↦ ?_⟩
   obtain ⟨z, hz, hxz⟩ : f x ∈ SpectralSubset.generalizationsOf ({y} : Set Y) :=
     h ▸ Set.mem_iInter.2 hx
   exact (Set.mem_singleton_iff.1 hz) ▸ hxz
@@ -137,7 +136,7 @@ theorem exists_preimage_subset {f : X ⟶ Y} (hf : IsSpectralMap f) (y : Y) {A :
     (fun V W ↦ (directed_of (· ≥ ·) V W).imp fun _ h ↦
       Set.subset_inter (Set.preimage_mono h.1) (Set.preimage_mono h.2))
     _ (specializationFiber_eq_iInter_preimage f y) A hA hWA
-  exact ⟨⟨(V : Set Y), V.property.1⟩, V.property.2.2 rfl, hV⟩
+  exact ⟨⟨(V : Set Y), V.2.1⟩, V.2.2.2 rfl, hV⟩
 
 /-! ### The inverse images of the open neighbourhoods of `y` -/
 
@@ -145,7 +144,7 @@ theorem exists_preimage_subset {f : X ⟶ Y} (hf : IsSpectralMap f) (y : Y) {A :
 specialization fibre, functorially in the inclusion. -/
 def preimageOpenNhds (f : X ⟶ Y) (y : Y) :
     OpenNhds y ⥤ OpenNhdsSet (specializationFiber f y) where
-  obj V := ⟨(Opens.map f).obj V.val, fun _ hx ↦ hx.mem_open V.val.is_open' V.property⟩
+  obj V := ⟨(Opens.map f).obj V.1, fun _ hx ↦ hx.mem_open V.1.2 V.2⟩
   map {_ _} a := ObjectProperty.homMk ((Opens.map f).map ((OpenNhds.inclusion y).map a))
   map_id _ := ObjectProperty.hom_ext _ (Subsingleton.elim _ _)
   map_comp _ _ := ObjectProperty.hom_ext _ (Subsingleton.elim _ _)
@@ -193,8 +192,8 @@ of `y`. -/
 theorem top_le_map_preimage (V : OpenNhds y) :
     (⊤ : Opens (TopCat.of (specializationFiber f y))) ≤
       (Opens.map (Stacks.subsetInclusion X (specializationFiber f y))).obj
-        ((Opens.map f).obj V.val) :=
-  fun z _ ↦ (mem_specializationFiber.1 z.property).mem_open V.val.is_open' V.property
+        ((Opens.map f).obj V.1) :=
+  fun z _ ↦ (mem_specializationFiber.1 z.2).mem_open V.1.2 V.2
 
 /-- The presheaf underlying the pushforward of `F` along `f`. -/
 abbrev pushforwardPresheaf (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
@@ -379,7 +378,7 @@ def higherDirectImageStalkIso (hf : IsSpectralMap f) (p : ℕ)
       (restrictionFunctor X (specializationFiber f y))
       (sectionsFunctor (TopCat.of (specializationFiber f y)))
       (fun I _ ↦ rightAcyclic_globalSections_restriction f y hf I) F
-      (Functor.rightAcyclic_of_exact _ _) p
+      (Functor.isIso_rightDerivedFunctorPlusUnit_app_of_exact _ _) p
 
 /-- **Stacks 0A3E in the `Ext`-model of cohomology.** The stalk at `y` of the `p`-th higher
 direct image of `F` is isomorphic to the degree-`p` cohomology of the restriction of `F` to the

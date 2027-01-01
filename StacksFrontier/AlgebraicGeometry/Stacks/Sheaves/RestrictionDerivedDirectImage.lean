@@ -9,7 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.Stacks.RestrictionDirectImageComp
 public import StacksFrontier.AlgebraicGeometry.Stacks.RestrictionProjectionExactness
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.Composition
 public import
-StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.CompositionOfToposHomUnconditional
+  StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.CompositionOfToposHomUnconditional
 
 /-!
 # The derived direct image of a morphism representable by algebraic spaces, restricted
@@ -194,7 +194,7 @@ available when this note was first written.
   `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackOfToposHom.lean`.
 * *The universes.* `π_F` is a `RingedToposHom.{w, v, u, u, u + 1, u}` and `f_small` a
   `RingedToposHom.{u, u + 1, u, u, u + 1, u}`, the small étale ringed topos of an algebraic space
-  being `AlgebraicGeometry.RingedSite.{u + 1, u, u}`; and the unconditional Stacks 0D6E consumes
+  being `AlgebraicGeometry.RingedTopos.{u, u + 1, u}`; and the unconditional Stacks 0D6E consumes
   Stacks 07A6 and Stacks 0FPI at `π_F`, at `f_small` **and** at their composite, so all three
   need the Stacks 06YY datum with its target above the module universe. That datum is now free in
   both halves. Its *resolving* half always was: Stacks 06YS is
@@ -232,11 +232,11 @@ the flatness it asks for is false, so no amount of universe work would have open
 obstructions stood in the way and neither implies the other.
 
 * *The universes.* Applying it to `π_F` asks that source and target be one
-  `AlgebraicGeometry.RingedSite` universe triple: the source is `RingedSite.{v, w, u}` and
-  the target `RingedSite.{u + 1, u, u}`, so the application is rejected before any hypothesis
+  `AlgebraicGeometry.RingedTopos` universe triple: the source is `RingedTopos.{w, v, u}` and
+  the target `RingedTopos.{u, u + 1, u}`, so the application is rejected before any hypothesis
   is examined. The restriction is inherited, not essential — `rightAdjoint_preserves_isKInjective`
   (Stacks 070G) declares its two abelian categories over one pair of universe variables, as the
-  implementation notes of `CompositionWithAFlatFirstMorphism.lean` in
+  implementation notes of `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/CompositionWithAFlatFirstMorphism.lean` in
   `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/` already record — and a
   generalization of those binders would remove it.
 * *The flatness, which is the real obstruction.* `PreservesFiniteLimits (pullbackModules π_F)`
@@ -300,7 +300,7 @@ below.
 abelianness of the two categories of modules through `UnivLE` between the site and the section
 universes of the source and the middle ringed topos. For the leg `f_small ∘ π_F` the middle is
 the small étale ringed topos of an algebraic space, which is
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}` — site objects in `Type (u + 1)`, sections in
+`AlgebraicGeometry.RingedTopos.{u, u + 1, u}` — site objects in `Type (u + 1)`, sections in
 `Type u` — so that `UnivLE` is false and that statement cannot be instantiated at this
 leg at all. `isRightDerivedFunctor_comp_of_isGrothendieckAbelian` is the
 same statement with the same proof, taking `CategoryTheory.IsGrothendieckAbelian` as a
@@ -369,9 +369,6 @@ of `Rf_* ⋙ Rπ_{G,*}` as a right derived functor, shown invertible by
 * [Stacks Project, Tag 07A5](https://stacks.math.columbia.edu/tag/07A5)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_pushforwardModules_projectionRingedToposHom
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -411,8 +408,8 @@ universe w w' w₂ w₃ v u v' u' v₂ u₂ v₃ u₃ dX dY dY₂ dZ
 
 section Composite
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
-  {Z : RingedSite.{u₃, v₃, w₃}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+  {Z : RingedTopos.{v₃, u₃, w₃}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w₃})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -496,7 +493,7 @@ The statement and the proof are those of
 `AlgebraicGeometry.RingedToposHom.isRightDerivedFunctor_derivedPushforwardCompUnit`; only the
 route to `CategoryTheory.IsGrothendieckAbelian` differs. That route matters here because the
 small étale ringed topos of an algebraic space is
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}` — site objects in `Type (u + 1)`, sections in
+`AlgebraicGeometry.RingedTopos.{u, u + 1, u}` — site objects in `Type (u + 1)`, sections in
 `Type u` — so `UnivLE` between its site and section universes is false, while its modules are
 Grothendieck abelian all the same, by essential smallness of the site
 (`AlgebraicGeometry.Space.isGrothendieckAbelian_modules`). -/
@@ -596,8 +593,8 @@ end Composite
 
 section TwoLegs
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
-  {Y₂ : RingedSite.{u₂, v₂, w₂}} {Z : RingedSite.{u₃, v₃, w₃}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+  {Y₂ : RingedTopos.{v₂, u₂, w₂}} {Z : RingedTopos.{v₃, u₃, w₃}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w₂})] [Z.J.HasSheafCompose (forget RingCat.{w₃})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

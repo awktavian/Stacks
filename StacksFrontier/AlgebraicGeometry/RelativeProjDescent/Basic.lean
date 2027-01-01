@@ -78,13 +78,13 @@ namespace Stacks.AlgebraicGeometry.RelativeProjDescent
 
 variable {S : Scheme.{u}} {A B : RelativeProj.GradedAlgebra S} (L : S.Modules)
   [AlgebraicGeometry.SheafOfModules.IsInvertible S.sheaf.obj S.ringCatSheaf.property L]
-  (ε : ∀ W : Site L, B.projOver W.val ≅ A.projOver W.val)
+  (ε : ∀ W : Site L, B.projOver W.1 ≅ A.projOver W.1)
 
 /-- **A chart isomorphism, read as a morphism into `Proj_S(A)`**: the identification of the chart
 of `Proj_S(B)` over a trivializing affine open with the chart of `Proj_S(A)` over it, followed by
 that chart. -/
-def chartMor (W : Site L) : B.projOver W.val ⟶ relativeProj A :=
-  (ε W).hom ≫ chart A W.val
+def chartMor (W : Site L) : B.projOver W.1 ⟶ relativeProj A :=
+  (ε W).hom ≫ chart A W.1
 
 /-- **The chart isomorphisms are compatible with the transition morphisms of the cover.** This is
 the naturality hypothesis, together with the compatibility of the charts of `Proj_S(A)` with its
@@ -95,15 +95,15 @@ theorem trans_chartMor
         (chartFunctor B).map (Site.homVal h) ≫ (ε W').hom)
     {W W' : Site L} (h : W ⟶ W') :
     (trivCover B L).trans h ≫ chartMor L ε W' = chartMor L ε W := by
-  have hw : (chartFunctor A).map (Site.homVal h) ≫ chart A W'.val = chart A W.val :=
+  have hw : (chartFunctor A).map (Site.homVal h) ≫ chart A W'.1 = chart A W.1 :=
     transition_comp_chart A (Site.homVal h)
-  change (chartFunctor B).map (Site.homVal h) ≫ (ε W').hom ≫ chart A W'.val =
-      (ε W).hom ≫ chart A W.val
+  show (chartFunctor B).map (Site.homVal h) ≫ (ε W').hom ≫ chart A W'.1 =
+      (ε W).hom ≫ chart A W.1
   exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (fun f => f ≫ chart A W'.val) (hnat h).symm).trans
+    ((congrArg (fun f => f ≫ chart A W'.1) (hnat h).symm).trans
       ((Category.assoc _ _ _).trans (congrArg (fun g => (ε W).hom ≫ g) hw)))
 
-variable (hbase : ∀ W : Site L, (ε W).hom ≫ A.toBase W.val = B.toBase W.val)
+variable (hbase : ∀ W : Site L, (ε W).hom ≫ A.toBase W.1 = B.toBase W.1)
   (hnat : ∀ {W W' : Site L} (h : W ⟶ W'),
     (ε W).hom ≫ (chartFunctor A).map (Site.homVal h) =
       (chartFunctor B).map (Site.homVal h) ≫ (ε W').hom)
@@ -117,7 +117,7 @@ def desc : relativeProj B ⟶ relativeProj A :=
 
 /-- On the chart over a trivializing affine open the glued morphism is the chart isomorphism. -/
 theorem chart_desc (W : Site L) :
-    chart B W.val ≫ desc L ε hnat = chartMor L ε W :=
+    chart B W.1 ≫ desc L ε hnat = chartMor L ε W :=
   (trivCover B L).map_glueMorphismsOfLocallyDirected (chartMor L ε)
     (fun {_ _} h => trans_chartMor L ε hnat h) W
 
@@ -134,7 +134,7 @@ include hbase in
 /-- The preimage of a chart of `Proj_S(A)` over a trivializing affine open under the glued
 morphism is the chart of `Proj_S(B)` over the same affine open. -/
 theorem desc_preimage_opensRange_chart (W : Site L) :
-    desc L ε hnat ⁻¹ᵁ (chart A W.val).opensRange = (chart B W.val).opensRange := by
+    desc L ε hnat ⁻¹ᵁ (chart A W.1).opensRange = (chart B W.1).opensRange := by
   rw [opensRange_chart, opensRange_chart, ← Scheme.Hom.comp_preimage,
     desc_relativeProjToBase L ε hbase hnat]
 
@@ -143,16 +143,16 @@ include hbase in
 cartesianly.** Both charts are open immersions, the square commutes, and the preimage of the range
 of one is the range of the other, which is what makes the square cartesian. -/
 theorem isPullback_chart_desc (W : Site L) :
-    IsPullback (chart B W.val) (ε W).hom (desc L ε hnat) (chart A W.val) :=
-  (IsOpenImmersion.isPullback (ε W).hom (chart B W.val) (chart A W.val) (desc L ε hnat)
-    ((chart_desc L ε hnat W).trans (congrArg (fun f => f ≫ chart A W.val) rfl))
+    IsPullback (chart B W.1) (ε W).hom (desc L ε hnat) (chart A W.1) :=
+  (IsOpenImmersion.isPullback (ε W).hom (chart B W.1) (chart A W.1) (desc L ε hnat)
+    ((chart_desc L ε hnat W).trans (congrArg (fun f => f ≫ chart A W.1) rfl))
     (desc_preimage_opensRange_chart L ε hbase hnat W)).flip
 
 /-- The preimages of the trivializing affine opens cover `Proj_S(A)`. -/
 theorem iSup_preimage_toOpens_eq_top :
-    (⨆ W : Site L, relativeProjToBase A ⁻¹ᵁ W.val.toOpens) = (⊤ : (relativeProj A).Opens) := by
-  have h2 : relativeProjToBase A ⁻¹ᵁ (⨆ W : Site L, W.val.toOpens) =
-      ⨆ W : Site L, relativeProjToBase A ⁻¹ᵁ W.val.toOpens :=
+    (⨆ W : Site L, relativeProjToBase A ⁻¹ᵁ W.1.toOpens) = (⊤ : (relativeProj A).Opens) := by
+  have h2 : relativeProjToBase A ⁻¹ᵁ (⨆ W : Site L, W.1.toOpens) =
+      ⨆ W : Site L, relativeProjToBase A ⁻¹ᵁ W.1.toOpens :=
     TopologicalSpace.Opens.map_iSup _ _
   rw [← h2, iSup_toOpens_eq_top]
   simp
@@ -163,13 +163,13 @@ target, the preimages of the trivializing affine opens cover `Proj_S(A)`, and ov
 the glued morphism is pulled back to a chart isomorphism. -/
 theorem isIso_desc : IsIso (desc L ε hnat) :=
   Stacks.AlgebraicGeometry.ProjBaseChange.isIso_of_isPullback_cover (desc L ε hnat)
-    (fun W : Site L => relativeProjToBase A ⁻¹ᵁ W.val.toOpens)
+    (fun W : Site L => relativeProjToBase A ⁻¹ᵁ W.1.toOpens)
     (iSup_preimage_toOpens_eq_top L (A := A))
-    (fun W => A.projOver W.val) (fun W => chart A W.val) (fun _ => inferInstance)
+    (fun W => A.projOver W.1) (fun W => chart A W.1) (fun _ => inferInstance)
     (fun W => congrArg
       (fun V : (relativeProj A).Opens => (V : Set (relativeProj A)))
-      (opensRange_chart A W.val))
-    (fun W => B.projOver W.val) (fun W => chart B W.val) (fun W => (ε W).hom)
+      (opensRange_chart A W.1))
+    (fun W => B.projOver W.1) (fun W => chart B W.1) (fun W => (ε W).hom)
     (fun W => isPullback_chart_desc L ε hbase hnat W) (fun _ => inferInstance)
 
 include hbase hnat in

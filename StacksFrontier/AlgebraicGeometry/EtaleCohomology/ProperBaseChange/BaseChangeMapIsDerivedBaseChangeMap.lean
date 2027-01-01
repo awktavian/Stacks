@@ -47,10 +47,6 @@ variable {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (
 comparison `Stacks.EtaleCohomology.etaleAbelianBaseChange`, for the derived direct images and
 their derived-functor units. -/
 public theorem etaleAbelianDerivedBaseChange_eq_derivedBaseChangeMap :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     etaleAbelianDerivedBaseChange.{u, v} f g g' f' h =
       Stacks.Cohomology.UnboundedComplexes.derivedBaseChangeMap
         (etaleAbelianInverseImage.{u, v} g') (etaleAbelianInverseImage.{u, v} g)
@@ -58,12 +54,7 @@ public theorem etaleAbelianDerivedBaseChange_eq_derivedBaseChangeMap :
         (etaleAbelianDerivedDirectImage.{u, v} f) (etaleAbelianDerivedDirectImage.{u, v} f')
         (etaleAbelianDerivedDirectImageUnit.{u, v} f)
         (etaleAbelianDerivedDirectImageUnit.{u, v} f')
-        (etaleAbelianBaseChange.{u, v} f g g' f' h) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-  by
+        (etaleAbelianBaseChange.{u, v} f g g' f' h) := by
   refine Stacks.Cohomology.UnboundedComplexes.eq_derivedBaseChangeMap_of_fac _ _ _ _ _ _ _ _ _ _
     fun K => ?_
   have e := etaleAbelianDerivedBaseChange_fac.{u, v} f g g' f' h K

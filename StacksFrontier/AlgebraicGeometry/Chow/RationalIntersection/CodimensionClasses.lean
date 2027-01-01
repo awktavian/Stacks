@@ -110,13 +110,13 @@ theorem codimensionToRationalChow_mem_codimensionChowSubmodule [CompactSpace X] 
     (partBase sX d) (dimPart sX d).ι rfl ((d : ℤ) - i) (properPushforwardDescends _ _ _ _ _ _)
     (a d)
   refine Submodule.span_mono (Set.image_mono ?_) (of_tmul_mem_span_integralComponentRationalClass
-    (fieldChowSituation k) sX 1 (fun _ hy => by exact hy.2) hcl)
+    (fieldChowSituation k) sX 1 (fun y hy => hy.2) hcl)
   rintro y ⟨⟨t, rfl⟩, hδ⟩
-  have hy : (dimPart sX d).ι.base t ∈ dimPart sX d := t.property
+  have hy : (dimPart sX d).ι.base t ∈ dimPart sX d := t.2
   obtain ⟨hle, hdim⟩ := ringKrullDim_stalk_of_mem_dimPart sX hy
   have h0 := relativeDimension_fieldChowSituation_nonneg k sX ((dimPart sX d).ι.base t)
   rw [hδ] at hle hdim h0
-  rw [Set.mem_ofPred_eq, hdim]
+  rw [Set.mem_setOf_eq, hdim]
   congr 1
   omega
 

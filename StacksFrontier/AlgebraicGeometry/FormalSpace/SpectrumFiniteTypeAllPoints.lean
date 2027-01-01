@@ -147,13 +147,13 @@ theorem exists_isPullback_affineFiniteType_formalSpectrumMap_of_isAffine
       (BigFppfOver.toScheme B S hS))
         (W.map (f.stageMap (OrderDual.ofDual j) ⟨_, hKw⟩ hIK)) := by
     refine ⟨?_, ?_⟩
-    · change IsAffineHom (Spec.map (CommRingCat.ofHom
+    · show IsAffineHom (Spec.map (CommRingCat.ofHom
         (Ideal.quotientMap _ f.toRingHom hIK)))
       infer_instance
-    · change LocallyOfFiniteType (Spec.map (CommRingCat.ofHom
+    · show LocallyOfFiniteType (Spec.map (CommRingCat.ofHom
         (Ideal.quotientMap _ f.toRingHom hIK)))
       exact HasRingHomProperty.Spec_iff.mpr
-        (hmod.2 (OrderDual.ofDual j).val (OrderDual.ofDual j).property)
+        (hmod.2 (OrderDual.ofDual j).1 (OrderDual.ofDual j).2)
   have _ := respectsIso_isAffineHom_inf_locallyOfFiniteType
   have _ : MorphismProperty.RespectsIso (MorphismProperty.inverseImage
       ((@IsAffineHom.{u} : MorphismProperty Scheme.{u}) ⊓ @LocallyOfFiniteType.{u})
@@ -189,6 +189,7 @@ the lemma, whose condition (1) speaks of a finite type morphism of them."]
 theorem isFiniteType_formalSpectrumMap_of_isTaut
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C) (f : ContinuousHom D E)
+    (hD : IsAffineFormalAlgebraicSpace B S hS (formalSpectrum D))
     (hE : IsAffineFormalAlgebraicSpace B S hS (formalSpectrum E))
     (htaut : RingHom.IsTaut f.toRingHom)
     (hfin : TopologicalRing.IsTopologicallyOfFiniteType f.toRingHom) :
@@ -198,7 +199,7 @@ theorem isFiniteType_formalSpectrumMap_of_isTaut
   -- Condition (a) of Stacks 0ANU, with no countability hypothesis.
   have hmod : TopologicalRing.FiniteTypeModuloEveryWeakIdeal f.toRingHom :=
     TopologicalRing.finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType
-      f.toRingHom htaut hfin
+      f.toRingHom f.continuous htaut hfin
   have _ : FunctorToTypes.Small.{u} (formalSpectrum E).obj :=
     CartesianColimit.small_of_setTheoreticCondition B S hS _ hE.1
   have _ := respectsIso_isAffineHom_inf_locallyOfFiniteType

@@ -53,7 +53,7 @@ private theorem isSmooth_restrictedRepresentableMap_iff_lifts
               ∃ sB : S ⟶ artinianToComplete.obj B,
                 (restrictedCoyoneda S).map q sB = sA ∧
                   (restrictedCoyonedaMap f).app B sB = rB := by
-  change IsSmooth (elementsBasedFunctor (restrictedCoyonedaMap f)) ↔ _
+  show IsSmooth (elementsBasedFunctor (restrictedCoyonedaMap f)) ↔ _
   exact isSmooth_elementsBasedFunctor_iff (restrictedCoyonedaMap f)
 
 @[ega "0 19.3.4.1" "(ii)"]
@@ -81,7 +81,7 @@ private theorem exists_algHom_mvPowerSeries_of_nilpotent
       nhds_discrete, Filter.comap_pure]
     congr 1
     ext x
-    change x.2 + -x.1 = 0 ↔ x.1 = x.2
+    show x.2 + -x.1 = 0 ↔ x.1 = x.2
     constructor
     · intro hx
       have hx' : x.2 - x.1 = 0 := by simpa [sub_eq_add_neg] using hx
@@ -134,10 +134,10 @@ private theorem relativeCotangent_isTorsionByMaximalIdeal
       (maximalIdeal S : Set S) := by
     rw [Module.isTorsionBySet_quotient_iff]
     intro x a ha
-    change (a : S) * (x : S) ∈
+    show (a : S) * (x : S) ∈
       (RingHom.ker (algebraMap Λ k)).map (algebraMap Λ S) + maximalIdeal S ^ 2
     have hprod : (a : S) * (x : S) ∈ maximalIdeal S * maximalIdeal S :=
-      Ideal.mul_mem_mul ha x.property
+      Ideal.mul_mem_mul ha x.2
     have hprod' : (a : S) * (x : S) ∈ maximalIdeal S ^ 2 := by
       simpa [pow_two] using hprod
     exact Submodule.mem_sup.mpr ⟨0, Ideal.zero_mem _, a * (x : S),
@@ -188,7 +188,7 @@ private theorem relativeCotangent_finiteDimensional
   obtain ⟨s, hs⟩ := Module.finite_def.mp hfinite
   let W : Submodule k (relativeCotangentSpaceOverBase S) :=
     Submodule.span k (s : Set (relativeCotangentSpaceOverBase S))
-  change Module.Finite k (relativeCotangentSpaceOverBase S)
+  show Module.Finite k (relativeCotangentSpaceOverBase S)
   rw [Module.finite_def]
   refine ⟨s, ?_⟩
   apply top_unique
@@ -208,9 +208,9 @@ private theorem relativeCotangent_finiteDimensional
         let h := relativeCotangent_isTorsionByMaximalIdeal S
         have hscalar :
             algebraMap k (ResidueField S) (S.residueEquiv (residue S a)) = residue S a := by
-          change S.residueEquiv.symm (S.residueEquiv (residue S a)) = _
+          show S.residueEquiv.symm (S.residueEquiv (residue S a)) = _
           exact S.residueEquiv.symm_apply_apply _
-        change a • y =
+        show a • y =
           (algebraMap k (ResidueField S) (S.residueEquiv (residue S a))) • y
         rw [hscalar]; exact (h.mk_smul a y).symm
       rw [hsmul]; exact ha
@@ -458,7 +458,7 @@ private theorem eval₂Hom_isLocalHom
   let J : Ideal (MvPowerSeries (Fin n) A) :=
     Ideal.span (Set.range (MvPowerSeries.X : Fin n → MvPowerSeries (Fin n) A))
   have hmap : Ideal.map F J ≤ maximalIdeal B := by
-    change Ideal.map F
+    show Ideal.map F
         (Ideal.span (Set.range (MvPowerSeries.X : Fin n → MvPowerSeries (Fin n) A))) ≤ _
     rw [Ideal.map_span]
     apply Ideal.span_le.2
@@ -474,7 +474,7 @@ private theorem eval₂Hom_isLocalHom
     rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
     intro hφunit; exact hc ((isUnit_map_iff φ c).mp hφunit)
   have hxJ : x - MvPowerSeries.C c ∈ J := by
-    change x - MvPowerSeries.C c ∈
+    show x - MvPowerSeries.C c ∈
       Ideal.span (Set.range (MvPowerSeries.X : Fin n → MvPowerSeries (Fin n) A))
     apply (Stacks.MvPowerSeries.RegularParameters.mem_span_X_iff_constantCoeff_eq_zero n _).2
     simp [c]
@@ -509,7 +509,7 @@ private theorem smooth_lift_firstOrder
     obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective y
     obtain ⟨p, hp⟩ := hφ s
     refine ⟨Ideal.Quotient.mk (AdicTruncation.ideal P 1) p, ?_⟩
-    change Ideal.Quotient.mk (AdicTruncation.ideal S 1) (φ.hom p) = _
+    show Ideal.Quotient.mk (AdicTruncation.ideal S 1) (φ.hom p) = _
     rw [hp]
   let rB : R ⟶ artinianToComplete.obj B :=
     r ≫ quotientProjection P 1
@@ -522,7 +522,7 @@ private theorem smooth_lift_firstOrder
     intro x
     have hval : φ.hom (r.hom x) = f.hom x := by
       simpa using congrArg (fun z : R ⟶ S => z.hom x) hfac
-    change Ideal.Quotient.mk (AdicTruncation.ideal S 1) (f.hom x) =
+    show Ideal.Quotient.mk (AdicTruncation.ideal S 1) (f.hom x) =
       q.hom (Ideal.Quotient.mk (AdicTruncation.ideal P 1) (r.hom x))
     rw [← hval]
     rfl
@@ -575,15 +575,15 @@ private theorem smooth_lift_to_complete
   classical
   let F (n : ℕ) := {s : S ⟶ artinianToComplete.obj
     (AdicTruncation.obj T (n + 1)) // f ≫ s = r ≫ quotientProjection T (n + 1)}
-  have step (n : ℕ) (s : F n) := smooth_lift_truncation f hs r n s.val s.property
+  have step (n : ℕ) (s : F n) := smooth_lift_truncation f hs r n s.1 s.2
   let seq : ∀ n, F n := fun n => Nat.rec (motive := F) ⟨s₀, h₀⟩
     (fun n s => ⟨(step n s).choose, (step n s).choose_spec.2⟩) n
-  have hseq (n : ℕ) : (seq (n + 1)).val ≫ artinianToComplete.map
-      (AdicTruncation.transition T (n + 1)) = (seq n).val :=
+  have hseq (n : ℕ) : (seq (n + 1)).1 ≫ artinianToComplete.map
+      (AdicTruncation.transition T (n + 1)) = (seq n).1 :=
     (step n (seq n)).choose_spec.1
   let a : ℕ → ℕ := fun n => n + 2
   have ha : StrictMono a := fun i j h => Nat.add_lt_add_right h 2
-  let maps (n : ℕ) : S →+* T ⧸ maximalIdeal T ^ a n := (seq n).val.hom.toRingHom
+  let maps (n : ℕ) : S →+* T ⧸ maximalIdeal T ^ a n := (seq n).1.hom.toRingHom
   have hc : ∀ {n}, (Ideal.Quotient.factorPow (maximalIdeal T)
       (ha.monotone (Nat.le_succ n))).comp (maps (n + 1)) = maps n := by
     intro n
@@ -592,14 +592,14 @@ private theorem smooth_lift_to_complete
       (AdicTruncation.obj T (n + 1)) => z.hom x) (hseq n)
   let s := IsAdicComplete.StrictMono.liftRingHom (maximalIdeal T) ha maps hc
   have hm (n : ℕ) (x : S) : Ideal.Quotient.mk (maximalIdeal T ^ a n) (s x) =
-      (seq n).val.hom x := IsAdicComplete.StrictMono.mk_liftRingHom _ _ _ _ x
+      (seq n).1.hom x := IsAdicComplete.StrictMono.mk_liftRingHom _ _ _ _ x
   have hbase : s.comp f.hom.toRingHom = r.hom.toRingHom := by
     apply DFunLike.coe_injective
     apply IsHausdorff.StrictMono.funext' (maximalIdeal T) ha
     intro n x
     rw [RingHom.coe_comp, Function.comp_apply, hm]
     exact congrArg (fun z : R ⟶ artinianToComplete.obj
-      (AdicTruncation.obj T (n + 1)) => z.hom x) (seq n).property
+      (AdicTruncation.obj T (n + 1)) => z.hom x) (seq n).2
   let sl : S →ₐ[Λ] T :=
     { toRingHom := s
       commutes' := fun c => by
@@ -711,12 +711,12 @@ private theorem exists_rebasePowerSeriesMap_of_cotangentBasis
   let xs : Fin n → S := fun i => (x i).val
   let _ : Algebra R S := f.hom.toRingHom.toAlgebra
   obtain ⟨g, hgX, _⟩ := @exists_algHom_mvPowerSeries_of_mem_maximalIdeal
-    R S _ _ (f.hom.toRingHom.toAlgebra) _ _ _ _ n xs (fun i => (x i).property)
+    R S _ _ (f.hom.toRingHom.toAlgebra) _ _ _ _ n xs (fun i => (x i).2)
   have hC (r : R) : g (MvPowerSeries.C r) = f.hom r := g.commutes r
   let _ : IsLocalHom f.hom.toRingHom := f.isLocal
   have hlocal : IsLocalHom g.toRingHom :=
     eval₂Hom_isLocalHom n f.hom.toRingHom xs g.toRingHom hC hgX
-      (fun i => (x i).property)
+      (fun i => (x i).2)
   exact ⟨rebasePowerSeriesMap f n g.toRingHom hC hlocal, hgX, hxclass⟩
 
 private noncomputable def rebasePowerSeriesStructureMap
@@ -764,13 +764,13 @@ private theorem rebasePowerSeries_relativeCotangent_span_X
     (rebasePowerSeriesResidueEquiv R n).symm.toAlgHom.toRingHom.toAlgebra
   have hk : RingHom.ker (algebraMap R k) = maximalIdeal R := by
     ext x
-    change R.residueEquiv (residue R x) = 0 ↔ x ∈ maximalIdeal R
+    show R.residueEquiv (residue R x) = 0 ↔ x ∈ maximalIdeal R
     rw [map_eq_zero_iff _ R.residueEquiv.injective, residue_eq_zero_iff]
   let J := relativeCotangentSubmodule (rebasePowerSeries R n)
   let xclass : Fin n → relativeCotangentSpaceOverBase (rebasePowerSeries R n) := fun i =>
     Submodule.Quotient.mk (p := J) (⟨(MvPowerSeries.X i : ↑(rebasePowerSeries R n)),
       X_mem_maximalIdeal i⟩ : maximalIdeal ↑(rebasePowerSeries R n))
-  change Submodule.span k (Set.range xclass) = ⊤
+  show Submodule.span k (Set.range xclass) = ⊤
   apply top_unique
   intro z _
   change maximalIdeal ↑(rebasePowerSeries R n) ⧸ J at z
@@ -778,7 +778,7 @@ private theorem rebasePowerSeries_relativeCotangent_span_X
   let xx : Q := (x : ↑(rebasePowerSeries R n))
   have hx0mem : MvPowerSeries.constantCoeff xx ∈ maximalIdeal R :=
     (Stacks.MvPowerSeries.RegularParameters.mem_maximalIdeal_iff_constantCoeff_mem
-      (x : ↑(rebasePowerSeries R n))).mp x.property
+      (x : ↑(rebasePowerSeries R n))).mp x.2
   let c0 := MvPowerSeries.constantCoeff xx
   have hbase : MvPowerSeries.C c0 ∈ (maximalIdeal R).map (algebraMap R Q) :=
     Ideal.mem_map_of_mem (algebraMap R Q) hx0mem
@@ -828,15 +828,15 @@ private theorem rebasePowerSeries_relativeCotangent_span_X
       have hrelJ : (x - ∑ i : Fin n, y i) ∈ J := by
         dsimp only [J, relativeCotangentSubmodule]
         rw [hk]
-        change (x - ∑ i : Fin n, y i) ∈
+        show (x - ∑ i : Fin n, y i) ∈
           Submodule.comap (maximalIdeal ↑(rebasePowerSeries R n)).subtype
             ((maximalIdeal R).map (algebraMap R ↑(rebasePowerSeries R n)) +
               maximalIdeal ↑(rebasePowerSeries R n) ^ 2)
         rw [Submodule.mem_comap]
-        change ((x - ∑ i : Fin n, y i : maximalIdeal ↑(rebasePowerSeries R n)) :
+        show ((x - ∑ i : Fin n, y i : maximalIdeal ↑(rebasePowerSeries R n)) :
           ↑(rebasePowerSeries R n)) ∈ _
         rw [Submodule.coe_sub, Submodule.coe_sum]
-        change ((x : ↑(rebasePowerSeries R n)) -
+        show ((x : ↑(rebasePowerSeries R n)) -
           ∑ i : Fin n, (y i : ↑(rebasePowerSeries R n))) ∈
           ((maximalIdeal R).map
             (algebraMap R ↑(rebasePowerSeries R n)) :
@@ -861,13 +861,13 @@ private theorem rebasePowerSeries_relativeCotangent_span_X
       have hscalar : algebraMap k (ResidueField ↑(rebasePowerSeries R n))
           (R.residueEquiv (residue R (a i))) = residue ↑(rebasePowerSeries R n) c := by
         apply (rebasePowerSeriesResidueEquiv R n).injective
-        change (rebasePowerSeriesResidueEquiv R n)
+        show (rebasePowerSeriesResidueEquiv R n)
             ((rebasePowerSeriesResidueEquiv R n).symm
               (R.residueEquiv (residue R (a i)))) =
           (rebasePowerSeriesResidueEquiv R n) (residue Q (MvPowerSeries.C (a i) : Q))
         rw [AlgEquiv.apply_symm_apply, rebasePowerSeriesResidueEquiv_apply]
         simp [MvPowerSeries.constantCoeff_C]
-      change algebraMap k (ResidueField ↑(rebasePowerSeries R n))
+      show algebraMap k (ResidueField ↑(rebasePowerSeries R n))
           (R.residueEquiv (residue R (a i))) • xclass i = _
       rw [hscalar]
       calc
@@ -878,10 +878,10 @@ private theorem rebasePowerSeries_relativeCotangent_span_X
         _ = c • xclass i := htor.mk_smul c _
         _ = Submodule.Quotient.mk (y i) := by
           rw [hxclass]
-          change Submodule.Quotient.mk (c • xP) = Submodule.Quotient.mk (y i)
+          show Submodule.Quotient.mk (c • xP) = Submodule.Quotient.mk (y i)
           apply congrArg (Submodule.Quotient.mk (p := J))
           apply Subtype.ext
-          change (MvPowerSeries.C (a i) • (MvPowerSeries.X i : Q)) =
+          show (MvPowerSeries.C (a i) • (MvPowerSeries.X i : Q)) =
             (MvPowerSeries.C (a i) * MvPowerSeries.X i : Q)
           rfl
     change (Submodule.Quotient.mk (p := J) (x : maximalIdeal ↑(rebasePowerSeries R n)) :
@@ -898,7 +898,7 @@ private theorem rebasePowerSeries_relativeCotangent_span_X
         ∑ i : Fin n, (R.residueEquiv (residue R (a i))) • xclass i := by
       exact Finset.sum_congr rfl fun i _ => (hsmul i).symm
     exact hq.trans (hmap.trans hsums)
-  change (Submodule.Quotient.mk (x : maximalIdeal ↑(rebasePowerSeries R n)) :
+  show (Submodule.Quotient.mk (x : maximalIdeal ↑(rebasePowerSeries R n)) :
       relativeCotangentSpaceOverBase (rebasePowerSeries R n)) ∈
     Submodule.span k (Set.range xclass)
   rw [hquot]
@@ -967,7 +967,7 @@ private theorem isSmooth_restrictedRepresentableMap_of_isPowerSeriesOver
     intro i
     simp [qR, sAR, hg, hb, a]
   have hmap : qR.comp g = sAR := by
-    refine AlgHom.toRingHom_injective ?_
+    refine AlgHom.coe_ringHom_injective ?_
     refine MvPowerSeries.hom_ext_of_isNilpotent n _ _ (fun r => ?_) (fun i => ?_)
       (fun i => ?_)
     · rw [MvPowerSeries.c_eq_algebraMap]
@@ -1031,7 +1031,7 @@ public theorem restrictedRepresentableMap_isSmooth_iff_isPowerSeriesOver
       Submodule.Quotient.mk
         (⟨MvPowerSeries.X i, X_mem_maximalIdeal i⟩ : maximalIdeal (MvPowerSeries (Fin n) R))
     have himage (i : Fin n) : L (v i) = b i := by
-      change Submodule.Quotient.mk
+      show Submodule.Quotient.mk
         (⟨g.hom (MvPowerSeries.X i), _⟩ : maximalIdeal B) = b i
       convert hclass i using 1
       congr 1
@@ -1059,7 +1059,7 @@ public theorem restrictedRepresentableMap_isSmooth_iff_isPowerSeriesOver
             commutes' := fun c => by
               have hh := g.hom.commutes (algebraMap Λ R c)
               change g.hom (MvPowerSeries.C (algebraMap Λ R c)) = _ at hh
-              change g.hom (algebraMap Λ (MvPowerSeries (Fin n) R) c) = _
+              show g.hom (algebraMap Λ (MvPowerSeries (Fin n) R) c) = _
               rw [MvPowerSeries.algebraMap_apply]
               exact hh.trans (f.hom.commutes c) }
         isLocal := g.isLocal
@@ -1068,7 +1068,7 @@ public theorem restrictedRepresentableMap_isSmooth_iff_isPowerSeriesOver
       { hom :=
           { toRingHom := MvPowerSeries.C
             commutes' := fun c => by
-              change MvPowerSeries.C (algebraMap Λ R c) =
+              show MvPowerSeries.C (algebraMap Λ R c) =
                 algebraMap Λ (MvPowerSeries (Fin n) R) c
               exact MvPowerSeries.algebraMap_apply.symm }
         isLocal := (rebasePowerSeriesStructureMap R n).isLocal
@@ -1101,10 +1101,10 @@ public theorem restrictedRepresentableMap_isSmooth_iff_isPowerSeriesOver
     have hLM (x : relativeCotangentSpaceOverBase B) : L (M x) = x := by
       obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective
         (relativeCotangentSubmodule B) x
-      change Submodule.Quotient.mk
+      show Submodule.Quotient.mk
         (⟨g.hom (s.hom x.val), _⟩ : maximalIdeal B) = Submodule.Quotient.mk x
       apply (Submodule.Quotient.eq _).2
-      change g.hom (s.hom x.val) - x.val ∈
+      show g.hom (s.hom x.val) - x.val ∈
         (RingHom.ker (algebraMap R k)).map (algebraMap R S) + maximalIdeal S ^ 2
       exact (show maximalIdeal S ^ 2 ≤
         (RingHom.ker (algebraMap R k)).map (algebraMap R S) + maximalIdeal S ^ 2 from

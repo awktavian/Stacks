@@ -15,8 +15,8 @@ scheme `i : D = Z(s) ⟶ X`. Stacks 02TO asserts that the Gysin map
 
 kills every `(k+1)`-cycle rationally equivalent to zero. That assertion is carried as the
 hypothesis `Stacks.Chow.GysinOfInvertibleFactorsThroughRationalEquivalence` in
-`StacksFrontier.AlgebraicGeometry.Chow.GysinRationalEquivalenceInvertible`, because the source's
-proof consumes five lemmas that this repository does not have.
+`StacksFrontier.AlgebraicGeometry.Chow.GysinRationalEquivalenceInvertible`, because the source's proof
+consumes five lemmas that this repository does not have.
 
 This file removes the part of that proof which is bookkeeping rather than geometry. A cycle
 rationally equivalent to zero is, by Stacks 02RW, a *locally finite* sum
@@ -168,11 +168,11 @@ theorem gysinFactorsThroughRationalEquivalence_of_components
     ⟨principalDivisorPushforward C p (W j) (hW j) (g j),
       principalDivisorPushforward_mem_cyclesOfDimension C p (k + 1) (W j) (hW j) (hDim j) (g j)⟩
     with hD
-  have hsupp : ∀ j, Function.support (D j).val ⊆ ((W j).support : Set X) := fun j ↦
+  have hsupp : ∀ j, Function.support (D j).1 ⊆ ((W j).support : Set X) := fun j ↦
     support_principalDivisorPushforward_subset C p (W j) (hW j) (g j)
   -- the Gysin map splits over the presentation
   have hsplit : ∀ y : (Stacks.Divisors.zeroScheme X L s).subscheme,
-      (R.extendCycleGroup α).val y = ∑ᶠ j : J, (R.extendCycleGroup (D j)).val y :=
+      (R.extendCycleGroup α).1 y = ∑ᶠ j : J, (R.extendCycleGroup (D j)).1 y :=
     fun y ↦ R.extendCycleGroup_finsum D (fun j ↦ ((W j).support : Set X)) hLocal hsupp α
       (fun x ↦ hg x) y
   -- each piece is rationally equivalent to zero over its own component, and the carriers are

@@ -179,11 +179,10 @@ theorem hasPropertyOnSomeEtaleSmoothDiagram_of_hasRelativeProperty
       (fibredCategory B S hS V) 𝒴.val 𝒳.val b₀ f.hom R' hR' hbsm.1 hbsm.2
   let sw := twoFibreProductSwapMap B S hS f.hom b₀
   have hswEquiv : Functor.IsEquivalence sw.hom.toFunctor := by
-    change Functor.IsEquivalence (TwoFibreProductOver.swap _ _ _ _ _)
+    show Functor.IsEquivalence (TwoFibreProductOver.swap _ _ _ _ _)
     infer_instance
   have he : ∀ (V : BigFppfOver B S hS)
-      (y : BigFppfOver B V.left.obj V.left.property ⥤
-          𝒳.val.val.obj), y ⋙ 𝒳.val.val.p = Over.map V.hom →
+      (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.val.obj), y ⋙ 𝒳.val.val.p = Over.map V.hom →
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) R.pt.val.p 𝒳.val.val.p y
           (CatFiberedInGroupoids.homFunctor R.snd))
@@ -239,17 +238,17 @@ theorem hasPropertyOnSomeEtaleSmoothDiagram_of_hasRelativeProperty
       (fibredCategory B S hS V) U V
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (associatedMap B S hS hTop).val = hTop :=
+      (associatedMap B S hS hTop).1 = hTop :=
     representingMap_associatedMap B S hS U V hTop
   obtain ⟨e, hee, -⟩ := existsUnique_twoIso_of_representingMap_eq B S hS
     (fibredCategory B S hS U) (fibredCategory B S hS V) U V
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _) hleft
-  let eIso : (associatedMap B S hS hTop).val ≅ aInv ≫ R.fst :=
+  let eIso : (associatedMap B S hS hTop).1 ≅ aInv ≫ R.fst :=
     Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso e hee)
   -- the invertible 2-cell of the diagram, built so that the comparison below has identity
   -- comparison 2-cell along the left vertical 1-morphism
-  let η : (associatedMap B S hS hTop).val ≫ b₀ ≅ a₀ ≫ f.hom :=
+  let η : (associatedMap B S hS hTop).1 ≫ b₀ ≅ a₀ ≫ f.hom :=
     Bicategory.whiskerRightIso eIso b₀ ≪≫ Bicategory.associator aInv R.fst b₀ ≪≫
       Bicategory.whiskerLeftIso aInv R.iso ≪≫ (Bicategory.associator aInv R.snd f.hom).symm
   -- the comparison of the diagram's cone with the canonical 2-fibre product
@@ -262,7 +261,7 @@ theorem hasPropertyOnSomeEtaleSmoothDiagram_of_hasRelativeProperty
           Bicategory.id_whiskerRight a₀ f.hom
         simp [η, hid] }
   have haInvEquiv : Functor.IsEquivalence aInv.hom.toFunctor := by
-    change Functor.IsEquivalence eU.inv.functor
+    show Functor.IsEquivalence eU.inv.functor
     exact eU.toEquivalence.symm.isEquivalence_functor
   -- so the cone is itself a 2-fibre product
   have hdiag : Bicategory.IsTwoFibreProduct (diagramCone B S hS f.hom a₀ b₀ hTop η) :=

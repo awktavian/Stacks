@@ -91,7 +91,7 @@ theorem _root_.Ideal.tmul_eq_zero_of_mem_span_image (K : Ideal A') (hK : K ^ 2 =
   induction hb using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨a, ha, rfl⟩ := hx
-    have h : a * (k : A') ∈ K ^ 2 := sq K ▸ Ideal.mul_mem_mul ha k.property
+    have h : a * (k : A') ∈ K ^ 2 := sq K ▸ Ideal.mul_mem_mul ha k.2
     rw [hK, Submodule.mem_bot] at h
     have hak : a • k = 0 := Subtype.ext h
     rw [Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul, hak, TensorProduct.tmul_zero]
@@ -112,7 +112,8 @@ theorem _root_.IsBaseChange.ker_of_retraction (πA : A' →+* A) (πB : B' →+*
   refine ⟨fun t t' htt' => ?_, fun j => ?_⟩
   · have hret : ∀ t, Θ (κ.liftBaseChange B' t) = t := by
       intro t
-      induction t using TensorProduct.inductionOn with
+      induction t using TensorProduct.induction_on with
+      | zero => rw [map_zero, map_zero]
       | tmul b x => rw [LinearMap.liftBaseChange_tmul, hΘ]
       | add t t' ht ht' => rw [map_add, map_add, ht, ht']
     exact (hret t).symm.trans ((congrArg Θ htt').trans (hret t'))
@@ -132,7 +133,7 @@ theorem _root_.IsBaseChange.ker_of_retraction (πA : A' →+* A) (πB : B' →+*
       | smul c x _ hx =>
         obtain ⟨t, ht⟩ := hx
         exact ⟨c • t, by rw [map_smul, Submodule.coe_smul, ht, smul_eq_mul]⟩
-    exact (key j (hgen j j.property)).imp fun _ => Subtype.ext
+    exact (key j (hgen j j.2)).imp fun _ => Subtype.ext
 
 end Algebra
 
@@ -142,17 +143,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (E : SquareZeroExtension B S hS f)
 
 /-- The kernel `ℐ` of the extension, as an abelian sheaf. -/
-abbrev kernelSheaf : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u} :=
-  (SheafOfModules.toSheaf (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj E.I
+abbrev kernelSheaf : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u} :=
+  (SheafOfModules.toSheaf (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj E.I
 
 /-- The extension sheaf `𝒜`, as an abelian sheaf. -/
-abbrev extensionSheaf : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u} :=
+abbrev extensionSheaf : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u} :=
   (SheafOfModules.toSheaf (ringSheaf E.A)).obj (SheafOfModules.unit (ringSheaf E.A))
 
 /-- The structure sheaf `𝒪_X`, as an abelian sheaf. -/
-abbrev structureAddSheaf : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u} :=
-  (SheafOfModules.toSheaf (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj
-    (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+abbrev structureAddSheaf : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u} :=
+  (SheafOfModules.toSheaf (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj
+    (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
 
 /-- The inclusion `ℐ ⟶ 𝒜` of abelian sheaves. -/
 def kernelInclusion : E.kernelSheaf ⟶ E.extensionSheaf :=
@@ -183,25 +184,25 @@ theorem mono_kernelInclusion : Mono E.kernelInclusion := by
 
 /-- If a map `q : Z ⟶ 𝒜` of abelian sheaves composes to zero with `𝒜 ⟶ 𝒪_X`, then every section
 of `Z` is sent by `q` to a section of `𝒜` killed by `𝒜 ⟶ 𝒪_X`. -/
-theorem quotientMap_app_kernel {Z : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}}
-    (q : Z ⟶ E.extensionSheaf) (hq : q ≫ E.quotientMap = 0) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem quotientMap_app_kernel {Z : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}}
+    (q : Z ⟶ E.extensionSheaf) (hq : q ≫ E.quotientMap = 0) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (z : Z.obj.obj U) : (E.π.hom.app U).hom (q.hom.app U z) = 0 :=
   congrArg (fun t => t.hom.app U z) hq
 
 /-- The section of `ℐ` through which a section of `𝒜` killed by `𝒜 ⟶ 𝒪_X` factors. -/
-def kernelLiftApp {Z : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}}
-    (q : Z ⟶ E.extensionSheaf) (hq : q ≫ E.quotientMap = 0) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+def kernelLiftApp {Z : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}}
+    (q : Z ⟶ E.extensionSheaf) (hq : q ≫ E.quotientMap = 0) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (z : Z.obj.obj U) : E.I.val.obj U :=
   Classical.choose (E.exact_kernel U _ (E.quotientMap_app_kernel q hq U z))
 
 /-- The section `kernelLiftApp q hq U z` of `ℐ` maps to `q z` in `𝒜`. -/
-theorem ι_kernelLiftApp {Z : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}}
-    (q : Z ⟶ E.extensionSheaf) (hq : q ≫ E.quotientMap = 0) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem ι_kernelLiftApp {Z : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}}
+    (q : Z ⟶ E.extensionSheaf) (hq : q ≫ E.quotientMap = 0) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (z : Z.obj.obj U) : E.ι U (E.kernelLiftApp q hq U z) = q.hom.app U z :=
   (Classical.choose_spec (E.exact_kernel U _ (E.quotientMap_app_kernel q hq U z))).1
 
 /-- The factorization through `ℐ` of a map of abelian sheaves into `𝒜` killed by `𝒜 ⟶ 𝒪_X`. -/
-def kernelLift {Z : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}}
+def kernelLift {Z : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}}
     (q : Z ⟶ E.extensionSheaf) (hq : q ≫ E.quotientMap = 0) : Z ⟶ E.kernelSheaf :=
   ⟨{ app U := AddCommGrpCat.ofHom
       { toFun := E.kernelLiftApp q hq U
@@ -220,7 +221,7 @@ def kernelLift {Z : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}}
        exact congrFun (congrArg (fun t => t.hom) (q.hom.naturality i)) z }⟩
 
 /-- The factorization `kernelLift q hq` composed with `ℐ ⟶ 𝒜` is `q`. -/
-theorem kernelLift_fac {Z : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}}
+theorem kernelLift_fac {Z : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}}
     (q : Z ⟶ E.extensionSheaf) (hq : q ≫ E.quotientMap = 0) :
     E.kernelLift q hq ≫ E.kernelInclusion = q := by
   apply (sheafToPresheaf _ _).map_injective
@@ -236,12 +237,12 @@ def kernelInclusionIsKernel :
       (hr.trans (E.kernelLift_fac q hq).symm))
 
 /-- **The short complex `ℐ ⟶ 𝒜 ⟶ 𝒪_X` of abelian sheaves** underlying the extension. -/
-abbrev kernelSequence : ShortComplex (Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}) :=
+abbrev kernelSequence : ShortComplex (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}) :=
   ShortComplex.mk E.kernelInclusion E.quotientMap E.kernelInclusion_quotientMap
 
 /-- The surjection `𝒜 ⟶ 𝒪_X` of abelian sheaves is an epimorphism. -/
 theorem epi_quotientMap : Epi E.quotientMap := by
-  have htype : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
+  have htype : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
       (Functor.whiskerRight E.quotientMap.hom (forget AddCommGrpCat.{u})) := by
     change Presheaf.IsLocallySurjective _ (Functor.whiskerRight E.π.hom (forget CommRingCat.{u}))
     exact (Presheaf.isLocallySurjective_iff_whisker_forget _ E.π.hom).mp E.locallySurjective_π
@@ -261,22 +262,22 @@ sections, so that `0 ⟶ ℐ(U) ⟶ 𝒜(U) ⟶ 𝒪_X(U) ⟶ 0` is exact.
 This is Cohomology on Sites, Lemma 03F8, applied to `E.kernelSequence` with the finite affine
 covering families of `U`, on which the first Čech cohomology of the quasi-coherent `ℐ`
 vanishes. -/
-theorem surjective_π_app_of_isAffineChart (W : SmallEtale B S hS X.obj)
-    (hW : IsAffineChart B S hS X.obj W) :
+theorem surjective_π_app_of_isAffineChart (W : SmallEtale B S hS X.1)
+    (hW : IsAffineChart B S hS X.1 W) :
     Function.Surjective (E.π.hom.app (op W)) := by
   have hfl : HasFiniteLimits (Over W) := hasFiniteLimits_of_hasTerminal_and_pullbacks
   exact Stacks.CechSite.surjective_on_sections_of_isZero_cechCohomology.{u, u, u + 1, u}
-    (SmallEtale.topology B S hS X.obj) _ E.kernelSequence_shortExact W
-    {E' : PreZeroHypercover.{u} W | Finite E'.I₀ ∧ (∀ i, IsAffineChart B S hS X.obj (E'.X i)) ∧
-      E'.sieve₀ ∈ SmallEtale.topology B S hS X.obj W}
+    (SmallEtale.topology B S hS X.1) _ E.kernelSequence_shortExact W
+    {E' : PreZeroHypercover.{u} W | Finite E'.I₀ ∧ (∀ i, IsAffineChart B S hS X.1 (E'.X i)) ∧
+      E'.sieve₀ ∈ SmallEtale.topology B S hS X.1 W}
     (fun _ hE ↦ hE.2.2)
     (fun R hR ↦ SmallEtale.exists_finite_affine_preZeroHypercover_univ W hW R hR)
     (fun _ _ _ _ ↦ inferInstance)
-    (fun E' hE' ↦ isZero_cechCohomology_succ_of_isQuasicoherentOnSite B S hS X.obj X.property E.I
+    (fun E' hE' ↦ isZero_cechCohomology_succ_of_isQuasicoherentOnSite B S hS X.1 X.2 E.I
       E.quasicoherent W hW E' hE'.1 hE'.2.1 hE'.2.2 1 one_pos)
 
 /-- Over every étale `U`, the kernel of `𝒜(U) ⟶ 𝒪_X(U)` has square zero. -/
-theorem ker_π_app_sq_eq_bot (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
+theorem ker_π_app_sq_eq_bot (U : (SmallEtale B S hS X.1)ᵒᵖ) :
     RingHom.ker (E.π.hom.app U).hom ^ 2 = ⊥ := by
   rw [sq, eq_bot_iff, Submodule.mul_le]
   exact fun a ha b hb => Ideal.mem_bot.2 (E.mul_eq_zero_of_mem_ker U a b ha hb)
@@ -285,41 +286,41 @@ theorem ker_π_app_sq_eq_bot (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
 
 section Etale
 
-variable {U V : SmallEtale B S hS X.obj} (hU : IsAffineChart B S hS X.obj U)
-  (hV : IsAffineChart B S hS X.obj V) (g : V ⟶ U)
+variable {U V : SmallEtale B S hS X.1} (hU : IsAffineChart B S hS X.1 U)
+  (hV : IsAffineChart B S hS X.1 V) (g : V ⟶ U)
 
 /-- A chosen lift to `𝒜(V)` of a section of `𝒪_X` over an affine chart `V`. -/
-def liftSection (o : chartRing B S hS X.obj X.property V) : E.A.obj.obj (op V) :=
+def liftSection (o : chartRing B S hS X.1 X.2 V) : E.A.obj.obj (op V) :=
   Classical.choose (E.surjective_π_app_of_isAffineChart V hV o)
 
 /-- The lift `liftSection hV o` maps to `o` under `𝒜(V) ⟶ 𝒪_X(V)`. -/
-theorem π_liftSection (o : chartRing B S hS X.obj X.property V) :
+theorem π_liftSection (o : chartRing B S hS X.1 X.2 V) :
     E.π.hom.app (op V) (E.liftSection hV o) = o :=
   Classical.choose_spec (E.surjective_π_app_of_isAffineChart V hV o)
 
 /-- Over an affine chart, the `𝒪_X`-action on the kernel is multiplication by a chosen lift. -/
-theorem ι_smul (o : chartRing B S hS X.obj X.property V) (y : E.I.val.obj (op V)) :
+theorem ι_smul (o : chartRing B S hS X.1 X.2 V) (y : E.I.val.obj (op V)) :
     E.ι (op V) (o • y) = E.liftSection hV o * E.ι (op V) y := by
   have h := E.smul_lift (op V) (E.liftSection hV o) y
   rwa [E.π_liftSection hV o] at h
 
 /-- Over any chart, the `𝒪_X`-action on the kernel is multiplication by any lift. -/
-theorem ι_smul_π (a : E.A.obj.obj (op V)) (o : chartRing B S hS X.obj X.property V)
+theorem ι_smul_π (a : E.A.obj.obj (op V)) (o : chartRing B S hS X.1 X.2 V)
     (ho : E.π.hom.app (op V) a = o) (y : E.I.val.obj (op V)) :
     E.ι (op V) (o • y) = a * E.ι (op V) y :=
   ho ▸ E.smul_lift (op V) a y
 
 /-- The section of `ℐ` over `W`, as a section of `ker (𝒜(W) → 𝒪_X(W))`. -/
-private def kerι (W : SmallEtale B S hS X.obj) :
+private def kerι (W : SmallEtale B S hS X.1) :
     E.I.val.obj (op W) →+ RingHom.ker (E.π.hom.app (op W)).hom where
   toFun y := ⟨E.ι (op W) y, E.mem_kernel (op W) y⟩
   map_zero' := Subtype.ext (E.ι (op W)).map_zero
   map_add' := fun y y' => Subtype.ext ((E.ι (op W)).map_add y y')
 
 /-- The map `ℐ(W) ⟶ ker (𝒜(W) → 𝒪_X(W))` is bijective. -/
-private theorem bijective_kerι (W : SmallEtale B S hS X.obj) : Function.Bijective (E.kerι W) :=
+private theorem bijective_kerι (W : SmallEtale B S hS X.1) : Function.Bijective (E.kerι W) :=
   ⟨fun _ _ h => injective_ι B S hS E (op W) (congrArg Subtype.val h),
-    fun j => (E.exists_ι_eq (op W) j.val j.property).imp fun _ => Subtype.ext⟩
+    fun j => (E.exists_ι_eq (op W) j.1 j.2).imp fun _ => Subtype.ext⟩
 
 include hU hV in
 /-- **The kernel over `V` is generated by the kernel over `U`.** For a morphism `V ⟶ U` of affine
@@ -330,18 +331,21 @@ theorem ker_le_map_ker_of_isAffineChart :
     RingHom.ker (E.π.hom.app (op V)).hom ≤
       Ideal.map (E.A.obj.map g.op).hom (RingHom.ker (E.π.hom.app (op U)).hom) := by
   classical
-  let πU : E.A.obj.obj (op U) →+* chartRing B S hS X.obj X.property U := (E.π.hom.app (op U)).hom
+  let πU : E.A.obj.obj (op U) →+* chartRing B S hS X.1 X.2 U := (E.π.hom.app (op U)).hom
   let φ := (E.A.obj.map g.op).hom
-  let : Algebra (chartRing B S hS X.obj X.property U) (chartRing B S hS X.obj X.property V) :=
-    chartAlgebra (hF := X.property) g
+  let : Algebra (chartRing B S hS X.1 X.2 U) (chartRing B S hS X.1 X.2 V) :=
+    chartAlgebra (hF := X.2) g
   intro j hj
   change j ∈ Submodule.span (E.A.obj.obj (op V)) (φ '' RingHom.ker πU)
   obtain ⟨y, rfl⟩ := E.exists_ι_eq (op V) j hj
-  obtain ⟨t, rfl⟩ := (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property E.I
+  obtain ⟨t, rfl⟩ := (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 E.I
     E.quasicoherent U V hU hV g).2 y
   let L := (E.ι (op V)).comp (sectionsBaseChange E.I g).toAddMonoidHom
   change L t ∈ _
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero =>
+    rw [map_zero]
+    exact Submodule.zero_mem _
   | tmul o m =>
     change E.ι (op V) (sectionsBaseChange E.I g (o ⊗ₜ m)) ∈ _
     rw [chartBaseChange_tmul, E.ι_smul hV]
@@ -373,25 +377,24 @@ include hU hV in
 `𝒜(V)`, is a well-defined additive map `𝒪_X(V) ⊗_{𝒪_X(U)} ℐ(U) ⟶ 𝒜(V) ⊗_{𝒜(U)} ℐ(U)`. -/
 theorem exists_tensorLift_of_isAffineChart :
     letI : Algebra (E.A.obj.obj (op U)) (E.A.obj.obj (op V)) := (E.A.obj.map g.op).hom.toAlgebra
-    letI : Algebra (chartRing B S hS X.obj X.property U) (chartRing B S hS X.obj X.property V) :=
-      chartAlgebra (hF := X.property) g
-    ∃ Ψ : chartRing B S hS X.obj X.property V ⊗[chartRing B S hS X.obj X.property
-        U] E.I.val.obj (op U) →+
+    letI : Algebra (chartRing B S hS X.1 X.2 U) (chartRing B S hS X.1 X.2 V) :=
+      chartAlgebra (hF := X.2) g
+    ∃ Ψ : chartRing B S hS X.1 X.2 V ⊗[chartRing B S hS X.1 X.2 U] E.I.val.obj (op U) →+
         E.A.obj.obj (op V) ⊗[E.A.obj.obj (op U)] RingHom.ker (E.π.hom.app (op U)).hom,
       ∀ o m, Ψ (o ⊗ₜ m) = E.liftSection hV o ⊗ₜ[E.A.obj.obj (op U)]
         (⟨E.ι (op U) m, E.mem_kernel (op U) m⟩ : RingHom.ker (E.π.hom.app (op U)).hom) := by
   let : Algebra (E.A.obj.obj (op U)) (E.A.obj.obj (op V)) := (E.A.obj.map g.op).hom.toAlgebra
-  let : Algebra (chartRing B S hS X.obj X.property U) (chartRing B S hS X.obj X.property V) :=
-    chartAlgebra (hF := X.property) g
-  let πU : E.A.obj.obj (op U) →+* chartRing B S hS X.obj X.property U := (E.π.hom.app (op U)).hom
-  let πV : E.A.obj.obj (op V) →+* chartRing B S hS X.obj X.property V := (E.π.hom.app (op V)).hom
+  let : Algebra (chartRing B S hS X.1 X.2 U) (chartRing B S hS X.1 X.2 V) :=
+    chartAlgebra (hF := X.2) g
+  let πU : E.A.obj.obj (op U) →+* chartRing B S hS X.1 X.2 U := (E.π.hom.app (op U)).hom
+  let πV : E.A.obj.obj (op V) →+* chartRing B S hS X.1 X.2 V := (E.π.hom.app (op V)).hom
   let φ := (E.A.obj.map g.op).hom
-  let ρ := chartRestrict (hF := X.property) g
+  let ρ := chartRestrict (hF := X.2) g
   have hnat : πV.comp φ = ρ.comp πU := congrArg CommRingCat.Hom.hom (E.π.hom.naturality g.op)
   have hA : Function.Surjective πU := E.surjective_π_app_of_isAffineChart U hU
   have hdiff := E.tmul_eq_tmul_of_π_eq_of_isAffineChart hU hV g
   let ιU : E.I.val.obj (op U) →+ RingHom.ker πU := E.kerι U
-  let Ψ₀ : chartRing B S hS X.obj X.property V →+ E.I.val.obj (op U) →+
+  let Ψ₀ : chartRing B S hS X.1 X.2 V →+ E.I.val.obj (op U) →+
       E.A.obj.obj (op V) ⊗[E.A.obj.obj (op U)] RingHom.ker πU :=
     AddMonoidHom.mk' (fun o => AddMonoidHom.mk' (fun m => E.liftSection hV o ⊗ₜ ιU m)
       (fun m m' => by
@@ -433,11 +436,11 @@ theorem isBaseChange_ker_of_isAffineChart :
   intro κ hκ
   let : Algebra (E.A.obj.obj (op U)) (E.A.obj.obj (op V)) := (E.A.obj.map g.op).hom.toAlgebra
   classical
-  let πU : E.A.obj.obj (op U) →+* chartRing B S hS X.obj X.property U := (E.π.hom.app (op U)).hom
-  let πV : E.A.obj.obj (op V) →+* chartRing B S hS X.obj X.property V := (E.π.hom.app (op V)).hom
-  let : Algebra (chartRing B S hS X.obj X.property U) (chartRing B S hS X.obj X.property V) :=
-    chartAlgebra (hF := X.property) g
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property E.I
+  let πU : E.A.obj.obj (op U) →+* chartRing B S hS X.1 X.2 U := (E.π.hom.app (op U)).hom
+  let πV : E.A.obj.obj (op V) →+* chartRing B S hS X.1 X.2 V := (E.π.hom.app (op V)).hom
+  let : Algebra (chartRing B S hS X.1 X.2 U) (chartRing B S hS X.1 X.2 V) :=
+    chartAlgebra (hF := X.2) g
+  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 E.I
     E.quasicoherent U V hU hV g
   obtain ⟨Ψ, hΨ⟩ := E.exists_tensorLift_of_isAffineChart hU hV g
   let eV := AddEquiv.ofBijective (E.kerι V) (E.bijective_kerι V)
@@ -473,37 +476,36 @@ kernels `ℐ(U)`, `ℐ(V)` (`surjective_π_app_of_isAffineChart`), the map `𝒪
 (`Algebra.Etale.of_ker_sq_eq_bot_of_isBaseChange`). -/
 theorem etale_map_of_isAffineChart : (E.A.obj.map g.op).hom.Etale := by
   classical
-  let πU : E.A.obj.obj (op U) →+* chartRing B S hS X.obj X.property U := (E.π.hom.app (op U)).hom
-  let πV : E.A.obj.obj (op V) →+* chartRing B S hS X.obj X.property V := (E.π.hom.app (op V)).hom
+  let πU : E.A.obj.obj (op U) →+* chartRing B S hS X.1 X.2 U := (E.π.hom.app (op U)).hom
+  let πV : E.A.obj.obj (op V) →+* chartRing B S hS X.1 X.2 V := (E.π.hom.app (op V)).hom
   let φ := (E.A.obj.map g.op).hom
-  let ρ := chartRestrict (hF := X.property) g
+  let ρ := chartRestrict (hF := X.2) g
   have hnat : πV.comp φ = ρ.comp πU := congrArg CommRingCat.Hom.hom (E.π.hom.naturality g.op)
   let : Algebra (E.A.obj.obj (op U)) (E.A.obj.obj (op V)) := φ.toAlgebra
-  let : Algebra (E.A.obj.obj (op U)) (chartRing B S hS X.obj X.property U) := πU.toAlgebra
-  let : Algebra (E.A.obj.obj (op V)) (chartRing B S hS X.obj X.property V) := πV.toAlgebra
-  let : Algebra (chartRing B S hS X.obj X.property U) (chartRing B S hS X.obj X.property V) :=
-    chartAlgebra (hF := X.property) g
-  let : Algebra (E.A.obj.obj (op U)) (chartRing B S hS X.obj X.property V) := (πV.comp φ).toAlgebra
-  have : IsScalarTower (E.A.obj.obj (op U)) (chartRing B S hS X.obj X.property U)
-      (chartRing B S hS X.obj X.property V) := IsScalarTower.of_algebraMap_eq' hnat
+  let : Algebra (E.A.obj.obj (op U)) (chartRing B S hS X.1 X.2 U) := πU.toAlgebra
+  let : Algebra (E.A.obj.obj (op V)) (chartRing B S hS X.1 X.2 V) := πV.toAlgebra
+  let : Algebra (chartRing B S hS X.1 X.2 U) (chartRing B S hS X.1 X.2 V) :=
+    chartAlgebra (hF := X.2) g
+  let : Algebra (E.A.obj.obj (op U)) (chartRing B S hS X.1 X.2 V) := (πV.comp φ).toAlgebra
+  have : IsScalarTower (E.A.obj.obj (op U)) (chartRing B S hS X.1 X.2 U)
+      (chartRing B S hS X.1 X.2 V) := IsScalarTower.of_algebraMap_eq' hnat
   have : IsScalarTower (E.A.obj.obj (op U)) (E.A.obj.obj (op V))
-      (chartRing B S hS X.obj X.property V) := IsScalarTower.of_algebraMap_eq' rfl
-  have : Algebra.Etale (chartRing B S hS X.obj X.property U)
-      (chartRing B S hS X.obj X.property V) := by
+      (chartRing B S hS X.1 X.2 V) := IsScalarTower.of_algebraMap_eq' rfl
+  have : Algebra.Etale (chartRing B S hS X.1 X.2 U) (chartRing B S hS X.1 X.2 V) := by
     have : IsAffine (chartScheme U) := hU
     have : IsAffine (chartScheme V) := hV
     exact HasRingHomProperty.appTop @Etale (chartSchemeMap g)
-      (etale_toScheme_toOver_map B S hS X.obj g)
+      (etale_toScheme_toOver_map B S hS X.1 g)
   have hA : Function.Surjective πU := E.surjective_π_app_of_isAffineChart U hU
   have hB : Function.Surjective πV := E.surjective_π_app_of_isAffineChart V hV
   have hI : RingHom.ker πU ^ 2 = ⊥ := E.ker_π_app_sq_eq_bot (op U)
   let κ : RingHom.ker πU →ₗ[E.A.obj.obj (op U)] RingHom.ker πV :=
-    { toFun := fun x => ⟨φ x.val, by
+    { toFun := fun x => ⟨φ x.1, by
         rw [RingHom.mem_ker]
-        change (πV.comp φ) x.val = 0
-        rw [hnat, RingHom.comp_apply, RingHom.mem_ker.mp x.property, map_zero]⟩
-      map_add' := fun x y => Subtype.ext (map_add φ x.val y.val)
-      map_smul' := fun a x => Subtype.ext (map_mul φ a x.val) }
+        change (πV.comp φ) x.1 = 0
+        rw [hnat, RingHom.comp_apply, RingHom.mem_ker.mp x.2, map_zero]⟩
+      map_add' := fun x y => Subtype.ext (map_add φ x.1 y.1)
+      map_smul' := fun a x => Subtype.ext (map_mul φ a x.1) }
   have hκ : ∀ x, (κ x : E.A.obj.obj (op V)) =
       algebraMap (E.A.obj.obj (op U)) (E.A.obj.obj (op V)) (x : E.A.obj.obj (op U)) :=
     fun _ => rfl

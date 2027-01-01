@@ -92,26 +92,11 @@ that identification at every occurrence.  The handle a consumer has on the unit 
 * [Stacks Project, Tag 070K](https://stacks.math.columbia.edu/tag/070K)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
-attribute [local instance] AlgebraicGeometry.Space.derivedCoherator_isRightDerivedFunctor
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_quasicoherentSheavesι
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_quasicoherentSheavesι
-attribute [local instance] AlgebraicGeometry.Space.quasicoherentPushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe w w' u
 
@@ -123,15 +108,13 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- The inverse image on quasi-coherent modules is additive, being the corestriction of the
 additive inverse image of all modules. -/
-theorem quasicoherentPullbackFunctor_additive (f : X ⟶ Y) :
+instance quasicoherentPullbackFunctor_additive (f : X ⟶ Y) :
     (quasicoherentPullbackFunctor B S hS f).Additive :=
   have : (quasicoherentPullbackFunctor B S hS f ⋙ quasicoherentSheavesι B S hS X).Additive :=
     Functor.additive_of_iso
       (F := quasicoherentSheavesι B S hS Y ⋙ modulePullback B S hS f)
       (ObjectProperty.liftCompιIso _ _ _).symm
   Functor.additive_of_comp_faithful _ (quasicoherentSheavesι B S hS X)
-
-attribute [local instance] AlgebraicGeometry.Space.quasicoherentPullbackFunctor_additive
 
 /-- **The inverse image on quasi-coherent modules along a flat morphism is left exact.**  Flatness
 of `f` is flatness of the morphism of small étale ringed topoi (Stacks 073C), so the inverse image
@@ -168,52 +151,50 @@ functors of the coherators, the right adjoints of the inclusions `QCoh(𝒪_X) �
 def flatPushforwardDerivedCoheratorIsoOfQcqs (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hflat : IsFlat B S hS f.hom)
-    [HasDerivedCategory.{w} (Modules.{u, u} B S hS X.obj X.property)]
-    [HasDerivedCategory.{w} (Modules.{u, u} B S hS Y.obj Y.property)]
-    [HasDerivedCategory.{w'} (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)]
-    [HasDerivedCategory.{w'} (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property)]
-    (QX : CochainComplex (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) ℤ ⥤
-      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.obj X.property))
+    [HasDerivedCategory.{w} (Modules.{u, u} B S hS X.1 X.2)]
+    [HasDerivedCategory.{w} (Modules.{u, u} B S hS Y.1 Y.2)]
+    [HasDerivedCategory.{w'} (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)]
+    [HasDerivedCategory.{w'} (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2)]
+    (QX : CochainComplex (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) ℤ ⥤
+      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.1 X.2))
     [QX.IsLocalization (HomologicalComplex.quasiIso
-      (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
-    (QY : CochainComplex (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property) ℤ ⥤
-      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property))
+      (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+    (QY : CochainComplex (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2) ℤ ⥤
+      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2))
     [QY.IsLocalization (HomologicalComplex.quasiIso
-      (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))]
-    (CX : Modules.{u, u} B S hS X.obj X.property ⥤ QuasicoherentSheaves.{u, u} B S hS X.obj
-        X.property)
+      (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
+    (CX : Modules.{u, u} B S hS X.1 X.2 ⥤ QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
     (adjX : quasicoherentSheavesι B S hS X ⊣ CX)
-    (CY : Modules.{u, u} B S hS Y.obj Y.property ⥤ QuasicoherentSheaves.{u, u} B S hS Y.obj
-        Y.property)
+    (CY : Modules.{u, u} B S hS Y.1 Y.2 ⥤ QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2)
     (adjY : quasicoherentSheavesι B S hS Y ⊣ CY)
-    (Rf : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (Rf : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
     (RfUnit : (modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        DerivedCategory.Q (C := Modules.{u, u} B S hS Y.obj Y.property) ⟶
-      DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property) ⋙ Rf)
+        DerivedCategory.Q (C := Modules.{u, u} B S hS Y.1 Y.2) ⟶
+      DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2) ⋙ Rf)
     [Rf.IsRightDerivedFunctor RfUnit
-      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
-    (RQX : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
-      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.obj X.property))
+      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+    (RQX : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.1 X.2))
     (RQXUnit : letI := adjX.right_adjoint_additive
       CX.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ QX ⟶
-        DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property) ⋙ RQX)
+        DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2) ⋙ RQX)
     [RQX.IsRightDerivedFunctor RQXUnit
-      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
-    (RQY : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
-      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property))
+      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+    (RQY : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
+      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2))
     (RQYUnit : letI := adjY.right_adjoint_additive
       CY.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ QY ⟶
-        DerivedCategory.Q (C := Modules.{u, u} B S hS Y.obj Y.property) ⋙ RQY)
+        DerivedCategory.Q (C := Modules.{u, u} B S hS Y.1 Y.2) ⋙ RQY)
     [RQY.IsRightDerivedFunctor RQYUnit
-      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))]
-    (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) ⥤
-      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property))
+      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
+    (Φ : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) ⥤
+      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2))
     (ΦUnit : (quasicoherentPushforward B S hS f
         (pushforwardPreservesQuasicoherence_of_qcqs B S hS f hfqc hfqs)).mapHomologicalComplex
           (ComplexShape.up ℤ) ⋙ QY ⟶ QX ⋙ Φ)
     [Φ.IsRightDerivedFunctor ΦUnit (HomologicalComplex.quasiIso
-      (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))] :
+      (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))] :
     Rf ⋙ RQY ≅ RQX ⋙ Φ :=
   have := adjX.right_adjoint_additive
   have := adjY.right_adjoint_additive
@@ -222,10 +203,10 @@ def flatPushforwardDerivedCoheratorIsoOfQcqs (f : X ⟶ Y)
   have := preservesFiniteColimits_modulePullback_smallEtale B S hS f
   have := preservesFiniteLimits_quasicoherentPullbackFunctor_of_isFlat B S hS f hflat
   have := preservesFiniteColimits_quasicoherentPullbackFunctor B S hS f
-  have := isGrothendieckAbelian_modules B S hS X.obj X.property
-  have := isGrothendieckAbelian_modules B S hS Y.obj Y.property
-  have : IsGrothendieckAbelian.{u} (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) :=
-    quasicoherentSheaves_isGrothendieckAbelian B S hS X.obj X.property
+  have := isGrothendieckAbelian_modules B S hS X.1 X.2
+  have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
+  have : IsGrothendieckAbelian.{u} (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :=
+    quasicoherentSheaves_isGrothendieckAbelian B S hS X.1 X.2
   Stacks.DerivedModel.rightDerivedCompIsoOfExactLeftAdjoints
     (qpb := quasicoherentPullbackFunctor B S hS f) (ObjectProperty.liftCompιIso _ _ _) adjX adjY
     (modulePullbackAdjunction B S hS f)
@@ -243,15 +224,13 @@ open Stacks.Injectives.KInjectiveResolution
 /-- The direct image of `𝒪`-modules, applied termwise and followed by the localization, has a total
 right derived functor on the whole homotopy category: the `𝒪_X`-modules are Grothendieck abelian,
 so every cochain complex has a K-injective resolution. -/
-theorem modulePushforward_hasRightDerivedFunctor (f : X ⟶ Y) :
+instance modulePushforward_hasRightDerivedFunctor (f : X ⟶ Y) :
     ((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-      DerivedCategory.Q (C := Modules.{u, u} B S hS Y.obj Y.property)).HasRightDerivedFunctor
-      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
-  letI := isGrothendieckAbelian_modules B S hS X.obj X.property
+      DerivedCategory.Q (C := Modules.{u, u} B S hS Y.1 Y.2)).HasRightDerivedFunctor
+      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
+  letI := isGrothendieckAbelian_modules B S hS X.1 X.2
   hasRightDerivedFunctor_mapHomologicalComplex_comp_Q
-    (A := Modules.{u, u} B S hS Y.obj Y.property) (modulePushforward B S hS f)
-
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_hasRightDerivedFunctor
+    (A := Modules.{u, u} B S hS Y.1 Y.2) (modulePushforward B S hS f)
 
 /-- The derivation unit of `Rf_*` on cochain complexes: the unit
 `AlgebraicGeometry.Space.derivedModulePushforwardUnit` of the derived direct image, which is
@@ -259,10 +238,9 @@ given along the localization `DerivedCategory.Qh` of the homotopy category, read
 localization `DerivedCategory.Q` of the cochain complexes instead. -/
 @[no_expose] def derivedModulePushforwardComplexUnit (f : X ⟶ Y) :
     (modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        DerivedCategory.Q (C := Modules.{u, u} B S hS Y.obj Y.property) ⟶
-      DerivedCategory.Q (C :=
-          Modules.{u, u} B S hS X.obj X.property) ⋙ derivedModulePushforward B S hS f :=
-  letI := isGrothendieckAbelian_modules B S hS X.obj X.property
+        DerivedCategory.Q (C := Modules.{u, u} B S hS Y.1 Y.2) ⟶
+      DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2) ⋙ derivedModulePushforward B S hS f :=
+  letI := isGrothendieckAbelian_modules B S hS X.1 X.2
   Stacks.Injectives.complexUnit (modulePushforward B S hS f)
     (derivedModulePushforward B S hS f) (derivedModulePushforwardUnit B S hS f)
 
@@ -270,78 +248,69 @@ localization `DerivedCategory.Q` of the cochain complexes instead. -/
 image along `DerivedCategory.Q`.  Both presentations are recognised by their unit being
 invertible at the K-injective complexes, where `AlgebraicGeometry.Space.derivedModulePushforward`
 is a right derived functor along `DerivedCategory.Qh`. -/
-theorem derivedModulePushforward_isRightDerivedFunctor (f : X ⟶ Y) :
+instance derivedModulePushforward_isRightDerivedFunctor (f : X ⟶ Y) :
     (derivedModulePushforward B S hS f).IsRightDerivedFunctor
       (derivedModulePushforwardComplexUnit B S hS f)
-      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
-  letI := isGrothendieckAbelian_modules B S hS X.obj X.property
+      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
+  letI := isGrothendieckAbelian_modules B S hS X.1 X.2
   Stacks.Injectives.isRightDerivedFunctor_complexUnit (modulePushforward B S hS f)
     (derivedModulePushforward B S hS f) (derivedModulePushforwardUnit B S hS f)
-
-attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isRightDerivedFunctor
 
 /-- The direct image on quasi-coherent modules, applied termwise and followed by the localization,
 has a total right derived functor on the whole homotopy category: `QCoh(𝒪_X)` is Grothendieck
 abelian (Stacks 077V (1)), so every cochain complex has a K-injective resolution (Stacks 079P). -/
-theorem quasicoherentPushforward_hasRightDerivedFunctor (f : X ⟶ Y)
+instance quasicoherentPushforward_hasRightDerivedFunctor (f : X ⟶ Y)
     (hpush : PushforwardPreservesQuasicoherence B S hS f) :
     ((quasicoherentPushforward B S hS f hpush).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-      DerivedCategory.Q
-          (C := QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property)).HasRightDerivedFunctor
-      (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+      DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2)).HasRightDerivedFunctor
+      (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
         (ComplexShape.up ℤ)) :=
-  letI : IsGrothendieckAbelian.{u} (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) :=
-    quasicoherentSheaves_isGrothendieckAbelian B S hS X.obj X.property
+  letI : IsGrothendieckAbelian.{u} (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :=
+    quasicoherentSheaves_isGrothendieckAbelian B S hS X.1 X.2
   hasRightDerivedFunctor_mapHomologicalComplex_comp_Q
-    (A := QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property) (quasicoherentPushforward B S
-        hS f hpush)
-
-attribute [local instance] AlgebraicGeometry.Space.quasicoherentPushforward_hasRightDerivedFunctor
+    (A := QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2) (quasicoherentPushforward B S hS f hpush)
 
 /-- **The functor `Φ : D(QCoh(𝒪_X)) ⥤ D(QCoh(𝒪_Y))` of Stacks 08GZ**: the total right derived
 functor of the direct image `f_* : QCoh(𝒪_X) ⥤ QCoh(𝒪_Y)`, for a morphism whose direct image
 preserves quasi-coherence. -/
 def derivedQuasicoherentPushforward (f : X ⟶ Y)
     (hpush : PushforwardPreservesQuasicoherence B S hS f) :
-    DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) ⥤
-      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property) :=
+    DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) ⥤
+      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2) :=
   ((quasicoherentPushforward B S hS f hpush).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
     DerivedCategory.Q).totalRightDerived DerivedCategory.Q
-      (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+      (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
         (ComplexShape.up ℤ))
 
 /-- The derivation unit of `Φ`: the comparison from the termwise direct image to `Φ`. -/
 def derivedQuasicoherentPushforwardUnit (f : X ⟶ Y)
     (hpush : PushforwardPreservesQuasicoherence B S hS f) :
     (quasicoherentPushforward B S hS f hpush).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property) ⟶
-      DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS X.obj X.property) ⋙
+        DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2) ⟶
+      DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS X.1 X.2) ⋙
         derivedQuasicoherentPushforward B S hS f hpush :=
   ((quasicoherentPushforward B S hS f hpush).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
     DerivedCategory.Q).totalRightDerivedUnit DerivedCategory.Q
-      (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+      (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
         (ComplexShape.up ℤ))
 
 /-- The derivation unit exhibits `Φ` as a right derived functor of the direct image on
 quasi-coherent modules. -/
-theorem derivedQuasicoherentPushforward_isRightDerivedFunctor (f : X ⟶ Y)
+instance derivedQuasicoherentPushforward_isRightDerivedFunctor (f : X ⟶ Y)
     (hpush : PushforwardPreservesQuasicoherence B S hS f) :
     (derivedQuasicoherentPushforward B S hS f hpush).IsRightDerivedFunctor
       (derivedQuasicoherentPushforwardUnit B S hS f hpush)
-      (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+      (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
         (ComplexShape.up ℤ)) :=
   inferInstanceAs
     ((((quasicoherentPushforward B S hS f hpush).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
       DerivedCategory.Q).totalRightDerived DerivedCategory.Q
-        (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+        (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
           (ComplexShape.up ℤ))).IsRightDerivedFunctor
       (((quasicoherentPushforward B S hS f hpush).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         DerivedCategory.Q).totalRightDerivedUnit DerivedCategory.Q
-          (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+          (HomologicalComplex.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
             (ComplexShape.up ℤ))) _)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.derivedQuasicoherentPushforward_isRightDerivedFunctor
 
 /-- **The derived coherator commutes with the direct image along a flat morphism.**  Let
 `f : X ⟶ Y` be a quasi-compact, quasi-separated and flat morphism of algebraic spaces over `S`,
@@ -357,16 +326,15 @@ Stacks 03M9. -/
 def derivedModulePushforwardCompDerivedCoheratorIso (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) :
-    derivedModulePushforward B S hS f ⋙ derivedCoherator B S hS Y.obj Y.property ≅
-      derivedCoherator B S hS X.obj X.property ⋙ derivedQuasicoherentPushforward B S hS f
+    derivedModulePushforward B S hS f ⋙ derivedCoherator B S hS Y.1 Y.2 ≅
+      derivedCoherator B S hS X.1 X.2 ⋙ derivedQuasicoherentPushforward B S hS f
         (pushforwardPreservesQuasicoherence_of_qcqs B S hS f hfqc hfqs) :=
   flatPushforwardDerivedCoheratorIsoOfQcqs B S hS f hfqc hfqs hflat DerivedCategory.Q
-    DerivedCategory.Q (coherator B S hS X.obj X.property) (coheratorAdjunction B S hS X.obj
-        X.property)
-    (coherator B S hS Y.obj Y.property) (coheratorAdjunction B S hS Y.obj Y.property)
+    DerivedCategory.Q (coherator B S hS X.1 X.2) (coheratorAdjunction B S hS X.1 X.2)
+    (coherator B S hS Y.1 Y.2) (coheratorAdjunction B S hS Y.1 Y.2)
     (derivedModulePushforward B S hS f) (derivedModulePushforwardComplexUnit B S hS f)
-    (derivedCoherator B S hS X.obj X.property) (derivedCoheratorUnit B S hS X.obj X.property)
-    (derivedCoherator B S hS Y.obj Y.property) (derivedCoheratorUnit B S hS Y.obj Y.property)
+    (derivedCoherator B S hS X.1 X.2) (derivedCoheratorUnit B S hS X.1 X.2)
+    (derivedCoherator B S hS Y.1 Y.2) (derivedCoheratorUnit B S hS Y.1 Y.2)
     (derivedQuasicoherentPushforward B S hS f _) (derivedQuasicoherentPushforwardUnit B S hS f _)
 
 end Concrete

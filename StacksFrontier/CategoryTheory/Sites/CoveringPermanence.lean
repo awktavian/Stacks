@@ -111,21 +111,21 @@ namespace SSet
 /-- A subcomplex of `A` is contained in the `n`-skeleton as soon as it contains every
 nondegenerate simplex of `A` in degrees below `n`. -/
 private theorem skeleton_le_of_forall_mem {A : SSet.{uS}} (n : ℕ) {U : A.Subcomplex}
-    (h : ∀ i < n, ∀ y : A.nonDegenerate i, y.val ∈ U.obj (op ⦋i⦌)) : A.skeleton n ≤ U := by
+    (h : ∀ i < n, ∀ y : A.nonDegenerate i, y.1 ∈ U.obj (op ⦋i⦌)) : A.skeleton n ≤ U := by
   rw [SSet.skeleton]
   refine iSup_le fun i ↦ iSup_le fun y ↦ ?_
   rw [SSet.Subcomplex.ofSimplex_le_iff]
-  exact h i i.isLt y
+  exact h i i.2 y
 
 /-- A subcomplex of bounded dimension is contained in the corresponding skeleton. -/
 private theorem le_skeleton_of_hasDimensionLT_aux {A : SSet.{uS}} (B : A.Subcomplex) (n : ℕ)
     [SSet.HasDimensionLT B n] : B ≤ A.skeleton n := by
   rw [SSet.Subcomplex.le_iff_contains_nonDegenerate]
   intro m z hz
-  obtain ⟨y, hy⟩ : ∃ y : (B : SSet) _⦋m⦌, B.ι.app _ y = z.val := ⟨⟨z.val, hz⟩, rfl⟩
+  obtain ⟨y, hy⟩ : ∃ y : (B : SSet) _⦋m⦌, B.ι.app _ y = z.1 := ⟨⟨z.1, hz⟩, rfl⟩
   have hy' : y ∈ (B : SSet).nonDegenerate m := by
     rw [← SSet.nonDegenerate_iff_of_mono B.ι, hy]
-    exact z.property
+    exact z.2
   exact A.mem_skeleton _ (SSet.dim_lt_of_nonDegenerate (X := B) ⟨y, hy'⟩ n)
 
 /-- The `n`-skeleton of the standard `n`-simplex is its boundary: a simplex of `Δ[n]` is
@@ -195,13 +195,13 @@ theorem IsCovering.comp (J : Pretopology C)
     (hf : IsCovering J f) (hg : IsCovering J g) : IsCovering J (f ≫ g) := by
   intro k
   have h := Precoverage.comp_mem_coverings (J := J.toPrecoverage)
-    (fun j : { j : V.I // g.f j = k } ↦ g.φ j.val ≫ eqToHom (congrArg W.obj j.property)) (hg k)
-    (fun j (i : { i : U.I // f.f i = j.val }) ↦ f.φ i.val ≫ eqToHom (congrArg V.obj i.property))
-    (fun j ↦ hf j.val)
+    (fun j : { j : V.I // g.f j = k } ↦ g.φ j.1 ≫ eqToHom (congrArg W.obj j.2)) (hg k)
+    (fun j (i : { i : U.I // f.f i = j.1 }) ↦ f.φ i.1 ≫ eqToHom (congrArg V.obj i.2))
+    (fun j ↦ hf j.1)
   convert h using 1
   refine le_antisymm ?_ ?_
   · rintro Y a ⟨i⟩
-    exact .mk' ⟨⟨f.f i.val, i.property⟩, ⟨i.val, rfl⟩⟩ rfl (by simp)
+    exact .mk' ⟨⟨f.f i.1, i.2⟩, ⟨i.1, rfl⟩⟩ rfl (by simp)
   · rintro Y a ⟨⟨⟨j, hj⟩, ⟨i, hi⟩⟩⟩
     dsimp at hi
     subst j
@@ -239,7 +239,7 @@ theorem FormalCoproduct.hom_ext_heq {a b : U ⟶ V} (h₁ : a.f = b.f) (h₂ : H
 
 variable (f : U ⟶ V) (g : W ⟶ V)
   (P : ∀ i : Function.Pullback f.f g.f,
-    PullbackCone (f.φ i.val.1 ≫ eqToHom (congrArg V.obj i.property)) (g.φ i.val.2))
+    PullbackCone (f.φ i.1.1 ≫ eqToHom (congrArg V.obj i.2)) (g.φ i.1.2))
 
 /-- The componentwise fibre product of two morphisms of formal coproducts: it is indexed by
 the pairs of indices with a common image, and its component at such a pair is the given fibre
@@ -252,18 +252,18 @@ namespace pullbackFormalCoproduct
 
 /-- The first projection of the componentwise fibre product of formal coproducts. -/
 @[simps] def fst : pullbackFormalCoproduct f g P ⟶ U where
-  f i := i.val.1
+  f i := i.1.1
   φ i := (P i).fst
 
 /-- The second projection of the componentwise fibre product of formal coproducts. -/
 @[simps] def snd : pullbackFormalCoproduct f g P ⟶ W where
-  f i := i.val.2
+  f i := i.1.2
   φ i := (P i).snd
 
 /-- The two projections of the componentwise fibre product of formal coproducts form a
 commuting square. -/
 theorem condition : fst f g P ≫ f = snd f g P ≫ g :=
-  FormalCoproduct.hom_ext (funext fun i ↦ i.property)
+  FormalCoproduct.hom_ext (funext fun i ↦ i.2)
     (fun i ↦ (Category.assoc _ _ _).trans (P i).condition)
 
 /-- The componentwise fibre product cone of two morphisms of formal coproducts. -/
@@ -279,10 +279,9 @@ def homEquiv (T : FormalCoproduct.{w} D) :
   toFun m := ⟨⟨m ≫ fst f g P, m ≫ snd f g P⟩,
     by rw [Category.assoc, Category.assoc, condition]⟩
   invFun s :=
-    { f := fun i ↦ ⟨(s.val.1.f i, s.val.2.f i),
-        congrFun (congrArg FormalCoproduct.Hom.f s.property) i⟩
-      φ := fun i ↦ (hP _).lift (PullbackCone.mk (s.val.1.φ i) (s.val.2.φ i)
-        (by simpa [Category.assoc] using ((FormalCoproduct.hom_ext_iff' _ _).1 s.property i).2)) }
+    { f := fun i ↦ ⟨(s.1.1.f i, s.1.2.f i), congrFun (congrArg FormalCoproduct.Hom.f s.2) i⟩
+      φ := fun i ↦ (hP _).lift (PullbackCone.mk (s.1.1.φ i) (s.1.2.φ i)
+        (by simpa [Category.assoc] using ((FormalCoproduct.hom_ext_iff' _ _).1 s.2 i).2)) }
   left_inv m := FormalCoproduct.hom_ext_heq rfl (heq_of_eq (funext fun i ↦
     (hP _).hom_ext ((P _).equalizer_ext
       ((hP _).fac _ WalkingCospan.left) ((hP _).fac _ WalkingCospan.right))))
@@ -297,9 +296,9 @@ product. -/
 def isLimit : IsLimit (cone f g P) := by
   refine PullbackCone.IsLimit.mk _
     (fun s ↦ (homEquiv f g P hP s.pt).symm ⟨(s.fst, s.snd), s.condition⟩)
-    (fun s ↦ congrArg (·.val.fst)
+    (fun s ↦ congrArg (·.1.fst)
       ((homEquiv f g P hP s.pt).right_inv ⟨(s.fst, s.snd), s.condition⟩))
-    (fun s ↦ congrArg (·.val.snd)
+    (fun s ↦ congrArg (·.1.snd)
       ((homEquiv f g P hP s.pt).right_inv ⟨(s.fst, s.snd), s.condition⟩))
     (fun s m h₁ h₂ ↦ ?_)
   convert! ((homEquiv f g P hP s.pt).left_inv m).symm using 3
@@ -337,15 +336,15 @@ noncomputable def isLimitOverPullbackCone {X : C} {U V W : Over X} (f : U ⟶ V)
 /-- The componentwise fibre products of two morphisms of semi-representable objects. -/
 noncomputable abbrev pullbackConeFamily {U V W : FormalCoproduct.{w} C} (f : U ⟶ V)
     (g : W ⟶ V) (i : Function.Pullback f.f g.f) :
-    PullbackCone (f.φ i.val.1 ≫ eqToHom (congrArg V.obj i.property)) (g.φ i.val.2) :=
-  pullback.cone (f.φ i.val.1 ≫ eqToHom (congrArg V.obj i.property)) (g.φ i.val.2)
+    PullbackCone (f.φ i.1.1 ≫ eqToHom (congrArg V.obj i.2)) (g.φ i.1.2) :=
+  pullback.cone (f.φ i.1.1 ≫ eqToHom (congrArg V.obj i.2)) (g.φ i.1.2)
 
 /-- The componentwise fibre products of two morphisms of semi-representable objects
 over `X`. -/
 noncomputable abbrev pullbackConeFamilyOver {X : C} {U V W : FormalCoproduct.{w} (Over X)}
     (f : U ⟶ V) (g : W ⟶ V) (i : Function.Pullback f.f g.f) :
-    PullbackCone (f.φ i.val.1 ≫ eqToHom (congrArg V.obj i.property)) (g.φ i.val.2) :=
-  overPullbackCone (f.φ i.val.1 ≫ eqToHom (congrArg V.obj i.property)) (g.φ i.val.2)
+    PullbackCone (f.φ i.1.1 ≫ eqToHom (congrArg V.obj i.2)) (g.φ i.1.2) :=
+  overPullbackCone (f.φ i.1.1 ≫ eqToHom (congrArg V.obj i.2)) (g.φ i.1.2)
 
 /-- **Stacks Project, Tag 01G4, part (2).** The base change of a covering morphism of
 semi-representable objects along any morphism exists and is a covering morphism. -/
@@ -354,12 +353,11 @@ theorem IsCovering.pullback (J : Pretopology C) {U V W : FormalCoproduct.{w} C}
     (f : U ⟶ V) (g : W ⟶ V) (hf : IsCovering J f) :
     IsCovering J (pullbackFormalCoproduct.snd f g (pullbackConeFamily f g)) := by
   intro k
-  change Presieve.ofArrows
-    (fun i : { i : Function.Pullback f.f g.f // i.val.2 = k } ↦
-      Limits.pullback (f.φ i.val.val.1 ≫ eqToHom (congrArg V.obj i.val.property)) (g.φ i.val.val.2))
-    (fun i ↦
-        pullback.snd (f.φ i.val.val.1 ≫ eqToHom (congrArg V.obj i.val.property)) (g.φ i.val.val.2) ≫
-      eqToHom (congrArg W.obj i.property)) ∈ _
+  show Presieve.ofArrows
+    (fun i : { i : Function.Pullback f.f g.f // i.1.2 = k } ↦
+      Limits.pullback (f.φ i.1.1.1 ≫ eqToHom (congrArg V.obj i.1.2)) (g.φ i.1.1.2))
+    (fun i ↦ pullback.snd (f.φ i.1.1.1 ≫ eqToHom (congrArg V.obj i.1.2)) (g.φ i.1.1.2) ≫
+      eqToHom (congrArg W.obj i.2)) ∈ _
   have h := J.pullbacks (g.φ k) _ (hf (g.f k))
   rw [← Presieve.ofArrows_pullback] at h
   convert h using 1
@@ -378,16 +376,14 @@ theorem IsCoveringOver.pullback (J : Pretopology C) {X : C}
     {U V W : FormalCoproduct.{w} (Over X)} (f : U ⟶ V) (g : W ⟶ V) (hf : IsCoveringOver J f) :
     IsCoveringOver J (pullbackFormalCoproduct.snd f g (pullbackConeFamilyOver f g)) := by
   intro k
-  change Presieve.ofArrows
-    (fun i : { i : Function.Pullback f.f g.f // i.val.2 = k } ↦
-      Limits.pullback (f.φ i.val.val.1 ≫ eqToHom (congrArg V.obj i.val.property)).left
-          (g.φ i.val.val.2).left)
-    (fun i ↦ pullback.snd (f.φ i.val.val.1 ≫ eqToHom (congrArg V.obj i.val.property)).left
-      (g.φ i.val.val.2).left ≫ eqToHom (congrArg (fun j ↦ (W.obj j).left) i.property)) ∈ _
+  show Presieve.ofArrows
+    (fun i : { i : Function.Pullback f.f g.f // i.1.2 = k } ↦
+      Limits.pullback (f.φ i.1.1.1 ≫ eqToHom (congrArg V.obj i.1.2)).left (g.φ i.1.1.2).left)
+    (fun i ↦ pullback.snd (f.φ i.1.1.1 ≫ eqToHom (congrArg V.obj i.1.2)).left
+      (g.φ i.1.1.2).left ≫ eqToHom (congrArg (fun j ↦ (W.obj j).left) i.2)) ∈ _
   have hf' : Presieve.ofArrows
-      (fun i : { i : U.I // f.f i = g.f k } ↦ (U.obj i.val).left)
-      (fun i ↦
-          (f.φ i.val ≫ eqToHom (congrArg V.obj i.property)).left) ∈ J (V.obj (g.f k)).left := by
+      (fun i : { i : U.I // f.f i = g.f k } ↦ (U.obj i.1).left)
+      (fun i ↦ (f.φ i.1 ≫ eqToHom (congrArg V.obj i.2)).left) ∈ J (V.obj (g.f k)).left := by
     simpa only [Over.comp_left, Over.eqToHom_left] using hf (g.f k)
   have h := J.pullbacks (g.φ k).left _ hf'
   rw [← Presieve.ofArrows_pullback] at h
@@ -690,7 +686,7 @@ theorem homEquivOfIsRightKanExtension_coskAdj_unit :
     h₀.trans ((Category.assoc _ _ _).trans (by rw [ht]; exact Category.comp_id _))
   rw [Functor.homEquivOfIsRightKanExtension_apply_app]
   simp only [matchingCoyonedaCounit]
-  change (((SSet.yonedaEquiv
+  show (((SSet.yonedaEquiv
       (X := ((SimplicialObject.cosk k).obj K) ⋙
         coyoneda.obj (op (K.obj (op ⦋k + 1⦌))))
       (n := ⦋k + 1⦌)).symm (η.app (op ⦋k + 1⦌))).app
@@ -709,7 +705,7 @@ theorem homEquivOfIsRightKanExtension_coskAdj_unit :
       (X := K ⋙ coyoneda.obj (op (K.obj (op ⦋k + 1⦌))))
       (n := ⦋k + 1⦌)).symm (𝟙 (K.obj (op ⦋k + 1⦌)))).app
         ((SimplexCategory.Truncated.inclusion k).op.obj m) a = K.map φ.op := by
-    change (𝟙 (K.obj (op ⦋k + 1⦌))) ≫ K.map φ.op = K.map φ.op
+    show (𝟙 (K.obj (op ⦋k + 1⦌))) ≫ K.map φ.op = K.map φ.op
     exact Category.id_comp _
   rw [h₁, h₂]
   exact hc
@@ -807,7 +803,7 @@ theorem homFromSSetMap_app_zero {D : Type u'} [Category.{v'} D] {A B : SSet.{v'}
     simp only [Category.comp_id] at hbcomp
     rw [hbcomp]
     rfl
-  change (constHomObjEquiv A K (HB.obj (op ⦋0⦌)))
+  show (constHomObjEquiv A K (HB.obj (op ⦋0⦌)))
       ((Functor.functorHomEquiv _ K A)
         (hA.homEquiv (((constEvalZeroAdj (D := D)).homEquiv _ HA).symm
           ((homFromSSetMap hB hA i).app (op ⦋0⦌))))) =
@@ -824,9 +820,9 @@ variable {C : Type u} [Category.{v} C] [HasPullbacks C]
 theorem skeleton_le_of_bijective_below {V : SSet.{uS}} (U : V.Subcomplex) (n : ℕ)
     (h : ∀ m < n, Function.Bijective (U.ι.app (op ⦋m⦌))) : V.skeleton n ≤ U := by
   refine SSet.skeleton_le_of_forall_mem n fun i hi y ↦ ?_
-  obtain ⟨z, hz⟩ := (h i hi).2 y.val
+  obtain ⟨z, hz⟩ := (h i hi).2 y.1
   rw [← hz]
-  exact z.property
+  exact z.2
 
 /-- The image of the boundary of the standard `n`-simplex under the map classifying an
 `n`-simplex lies in the `n`-skeleton. -/
@@ -968,7 +964,7 @@ theorem homFromSSetRestriction_comp {X : C} {A B E : SSet.{max w v}}
       f ≫ (homFromSSetIsHom B K).homEquiv (𝟙 _) := by
     simp [homFromSSetRestriction]
   rw [hfa]
-  change f ≫ (F.map (homFromSSetRestriction g K).op
+  show f ≫ (F.map (homFromSSetRestriction g K).op
     ((homFromSSetIsHom B K).homEquiv (𝟙 _))) = _
   rw [hB']
   symm
@@ -1032,7 +1028,7 @@ theorem eq_top_of_isEmpty_N {A : SSet.{uS}} {B : A.Subcomplex} (h : IsEmpty B.N)
   rw [SSet.Subcomplex.le_iff_contains_nonDegenerate]
   intro n x _
   by_contra hx
-  exact h.elim (SSet.Subcomplex.N.mk x.val x.property hx)
+  exact h.elim (SSet.Subcomplex.N.mk x.1 x.2 hx)
 
 /-- Enlarging a subcomplex injects the nondegenerate simplices outside the larger one into
 those outside the smaller one. -/
@@ -1076,7 +1072,7 @@ theorem exists_ordered_filtration (k : ℕ) : ∀ {A : SSet.{uS}} (B : A.Subcomp
         rw [SSet.Subcomplex.le_iff_contains_nonDegenerate]
         intro m z hz
         by_contra hzB
-        have h₁ : s.dim ≤ m := by simpa using hs (SSet.Subcomplex.N.mk z.val z.property hzB)
+        have h₁ : s.dim ≤ m := by simpa using hs (SSet.Subcomplex.N.mk z.1 z.2 hzB)
         rw [A.mem_skeleton_obj_iff_of_nonDegenerate z s.dim] at hz
         omega
       have hbd : SSet.Subcomplex.range
@@ -1180,7 +1176,7 @@ theorem isCoveringOver_homFromSSetRestriction_app_zero_of_oneCell (J : Pretopolo
   have memRange (m : ℕ) (y : (B : SSet) _⦋m⦌) (hyA : y.val ∈ A.obj (op ⦋m⦌)) :
       y ∈ Set.range (E.ι.app (op ⦋m⦌)) := by
     refine ⟨⟨y, ⟨⟨y.val, hyA⟩, ?_⟩⟩, rfl⟩
-    change (SSet.Subcomplex.homOfLE hAB).app (op ⦋m⦌) ⟨y.val, hyA⟩ = y
+    show (SSet.Subcomplex.homOfLE hAB).app (op ⦋m⦌) ⟨y.val, hyA⟩ = y
     exact Subtype.ext rfl
   have hsplit (m : ℕ) (y : (B : SSet) _⦋m⦌) : y.val ∈ A.obj (op ⦋m⦌) ∨
       ∃ g : (⦋m⦌ : SimplexCategory) ⟶ ⦋n⦌, V.map g.op x = y.val := by

@@ -116,7 +116,7 @@ theorem exists_restrict_eq_of_descentHom (hp : p.IsFiberedInGroupoids)
       ⟨Y₂.obj (D.obj i₀), Functor.congr_obj h₂ (D.obj i₀)⟩
       ⟨Y₁.obj c.pt, Functor.congr_obj h₁ c.pt⟩ ⟨Y₂.obj c.pt, Functor.congr_obj h₂ c.pt⟩
       (Y₁.map (c.π.app i₀)) (Y₂.map (c.π.app i₀))
-      (isHomLift_map h₁ (c.π.app i₀)) (isHomLift_map h₂ (c.π.app i₀)) φ.val φ.property
+      (isHomLift_map h₁ (c.π.app i₀)) (isHomLift_map h₂ (c.π.app i₀)) φ.1 φ.2
   have hdxc : p.IsStronglyCartesian ((D ⋙ p𝒯).map s) dx := by
     have := hdx
     exact hp.isStronglyCartesian_homLift _ _
@@ -166,8 +166,8 @@ theorem exists_restrict_eq_of_descentHom (hp : p.IsFiberedInGroupoids)
   refine eq_of_comp_isStronglyCartesian hY2sc (g := p𝒯.map (c.π.app k)) ?_ ?_ ?_
   · have h1 : p.IsHomLift (p𝒯.map (c.π.app k)) (Y₂.map (c.π.app k)) := isHomLift_map h₂ _
     have := h1
-    have := φ.property
-    have h : p.IsHomLift (𝟙 (p𝒯.obj c.pt) ≫ p𝒯.map (c.π.app k)) (φ.val ≫ Y₂.map (c.π.app k)) :=
+    have := φ.2
+    have h : p.IsHomLift (𝟙 (p𝒯.obj c.pt) ≫ p𝒯.map (c.π.app k)) (φ.1 ≫ Y₂.map (c.π.app k)) :=
       inferInstance
     simpa using h
   · have h1 : p.IsHomLift (p𝒯.map (c.π.app k)) (Y₁.map (c.π.app k)) := isHomLift_map h₁ _
@@ -176,8 +176,8 @@ theorem exists_restrict_eq_of_descentHom (hp : p.IsFiberedInGroupoids)
     have h : p.IsHomLift (p𝒯.map (c.π.app k) ≫ 𝟙 ((D ⋙ p𝒯).obj k))
       (Y₁.map (c.π.app k) ≫ u ≫ ψ ≫ v) := inferInstance
     simpa using h
-  · calc (φ.val ≫ Y₂.map (c.π.app k)) ≫ Y₂.map (D.map s)
-        = φ.val ≫ Y₂.map (c.π.app i₀) := by
+  · calc (φ.1 ≫ Y₂.map (c.π.app k)) ≫ Y₂.map (D.map s)
+        = φ.1 ≫ Y₂.map (c.π.app i₀) := by
           rw [Category.assoc, ← Functor.map_comp, c.w s]
       _ = δk ≫ ψ ≫ dy := e2.symm
       _ = (Y₁.map (c.π.app k) ≫ u) ≫ ψ ≫ dy := by rw [hA]
@@ -251,15 +251,12 @@ theorem isLocallyOfFiniteType_diagonal
     MorphismProperty.IsStableUnderBaseChange.respectsIso
       (P := Space.locallyOfFiniteTypeProperty B S hS)
   rw [prop_algebraicSpaceMap_iff B S hS (Space.locallyOfFiniteTypeProperty B S hS) U F hF]
-  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.obj S
-      U.left.property hS U.hom
+  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom
     (@AlgebraicGeometry.LocallyOfFiniteType.{u}) F).mpr ?_
-  refine Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B U.left.obj
-    U.left.property ?_
-  refine Space.isLocallyOfFinitePresentation_of_affineLimit_surjective B U.left.obj
-    U.left.property hF
-    (isAlgebraicSpace_yoneda B U.left.obj U.left.property _)
-    (Space.toYonedaId B U.left.obj U.left.property F) ?_
+  refine Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B U.left.1 U.left.2 ?_
+  refine Space.isLocallyOfFinitePresentation_of_affineLimit_surjective B U.left.1 U.left.2 hF
+    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _)
+    (Space.toYonedaId B U.left.1 U.left.2 F) ?_
   intro I _ _ D c hc hDaff hcaff x yy _hxy
   have : Nonempty I := IsCofiltered.nonempty
   -- the representing space is the presheaf of vertical morphisms
@@ -279,7 +276,7 @@ theorem isLocallyOfFiniteType_diagonal
         { app := fun i => ObjectProperty.homMk ((Over.map U.hom).map (c.π.app i))
           naturality := fun i j f => by
             apply ObjectProperty.hom_ext
-            change 𝟙 _ ≫ (Over.map U.hom).map (c.π.app j) =
+            show 𝟙 _ ≫ (Over.map U.hom).map (c.π.app j) =
               (Over.map U.hom).map (c.π.app i) ≫ (Over.map U.hom).map (D.map f)
             rw [Category.id_comp, ← Functor.map_comp, c.w f] } } with hc'def
   have hc' : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c') := hc
@@ -302,7 +299,7 @@ theorem isLocallyOfFiniteType_diagonal
     refine Eq.trans ?_ ((pe.equiv (op c.pt)).apply_symm_apply x)
     rw [← hχ, ← TwoFibreProductOver.DiagonalFibre.VertHom.presheaf_map]
     exact (pe.naturality (c.π.app k).op χ).symm
-  · have : Subsingleton (colimit (D.op ⋙ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))) := by
+  · have : Subsingleton (colimit (D.op ⋙ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))) := by
       refine subsingleton_colimit _ (fun j => ?_)
       exact ⟨fun a b => Over.mkIdTerminal.hom_ext a b⟩
     exact this.elim _ _

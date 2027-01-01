@@ -95,7 +95,7 @@ public theorem baseExtEquiv_comp_single_map {G G' : targetModules.{u, u, u} J O}
       ((DerivedCategory.singleFunctor _ 0).obj G)⟦(1 : ℤ)⟧) :
     baseExtEquiv.{u, u, u} J g h G' (x ≫ ((DerivedCategory.singleFunctor _ 0).map k)⟦(1 : ℤ)⟧') =
       baseExtEquiv.{u, u, u} J g h G x ≫ (squareRestrict.{u, u, u} J h).map k := by
-  change (cotangentComplexHomologyNegOneIsoConormal.{u, u, u} J g).inv ≫
+  show (cotangentComplexHomologyNegOneIsoConormal.{u, u, u} J g).inv ≫
       (towerExtendRestrictAdjunction.{u, u, u} J h).homEquiv _ _
         ((extendScalarsCotangentHomologyNegOneIso.{u, u, u} J g h).inv ≫
           DerivedCategory.negOneHomologyMap _ G'
@@ -107,6 +107,7 @@ public theorem baseExtEquiv_comp_single_map {G G' : targetModules.{u, u, u} J O}
       (squareRestrict.{u, u, u} J h).map k
   simp only [DerivedCategory.negOneHomologyMap_comp_single_map, Category.comp_id,
     Category.assoc, ← Adjunction.homEquiv_naturality_right]
+  congr 2
 
 /-- The inverse of `baseExtEquiv` is natural in the target. -/
 public theorem baseExtEquiv_symm_comp {G G' : targetModules.{u, u, u} J O} (k : G ⟶ G')
@@ -130,10 +131,10 @@ end CotangentObstruction
 
 namespace RingedToposExtensionProblem
 
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sites.Conormal
 
-variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

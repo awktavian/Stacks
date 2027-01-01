@@ -173,10 +173,10 @@ private instance : Monoid UniversalSecondOrderRing where
     apply UniversalSecondOrderRing.equiv.injective
     change universalSecondOrderMul (universalSecondOrderMul x.coords y.coords) z.coords =
       universalSecondOrderMul x.coords (universalSecondOrderMul y.coords z.coords)
-    ext <;> simp [universalSecondOrderMul, universalQ, TensorProduct.smul_tmul',
-      TensorProduct.tmul_smul, TensorProduct.tmul_add]
+    ext <;> (try simp [universalSecondOrderMul, universalQ, TensorProduct.smul_tmul',
+      TensorProduct.tmul_smul, TensorProduct.tmul_add])
     all_goals try module
-    all_goals ring
+    all_goals try ring
   one_mul x := by
     apply UniversalSecondOrderRing.equiv.injective
     change universalSecondOrderMul (1, (0, 0)) x.coords = x.coords
@@ -204,16 +204,16 @@ private instance : Semiring UniversalSecondOrderRing where
     apply UniversalSecondOrderRing.equiv.injective
     change universalSecondOrderMul x.coords (y.coords + z.coords) =
       universalSecondOrderMul x.coords y.coords + universalSecondOrderMul x.coords z.coords
-    ext <;> simp [universalSecondOrderMul, universalQ, TensorProduct.tmul_add]
+    ext <;> (try simp [universalSecondOrderMul, universalQ, TensorProduct.tmul_add])
     all_goals try module
-    all_goals ring
+    all_goals try ring
   right_distrib x y z := by
     apply UniversalSecondOrderRing.equiv.injective
     change universalSecondOrderMul (x.coords + y.coords) z.coords =
       universalSecondOrderMul x.coords z.coords + universalSecondOrderMul y.coords z.coords
-    ext <;> simp [universalSecondOrderMul, universalQ, TensorProduct.tmul_add]
+    ext <;> (try simp [universalSecondOrderMul, universalQ, TensorProduct.tmul_add])
     all_goals try module
-    all_goals ring
+    all_goals try ring
   natCast_zero := by simp [NatCast.natCast]
   natCast_succ n := by
     change (n + 1) • (1 : UniversalSecondOrderRing) = n • (1 : UniversalSecondOrderRing) + 1
@@ -238,7 +238,8 @@ private instance : CommRing UniversalSecondOrderRing where
   mul_comm x y := by
     apply UniversalSecondOrderRing.equiv.injective
     change universalSecondOrderMul x.coords y.coords = universalSecondOrderMul y.coords x.coords
-    ext <;> simp [universalSecondOrderMul, universalQ, mul_comm] <;> module
+    ext <;> (try simp [universalSecondOrderMul, universalQ, mul_comm]) <;>
+      try module
 
 /-- The structure map of the universal second-order extension, placing a scalar in the first
 coordinate. -/
@@ -288,7 +289,7 @@ private theorem universalSecondOrderRing_torsionFree :
   have h' := congrArg UniversalSecondOrderRing.addEquiv h
   simp only [map_zsmul] at h'
   change r • x.coords = r • y.coords at h'
-  change x.coords = y.coords
+  show x.coords = y.coords
   exact (universalSecondOrderCarrier_torsionFree.isSMulRegular hr) h'
 
 /-- The structure map of the universal second-order extension in coordinates. -/
@@ -395,10 +396,10 @@ private theorem exists_universalBaseDPMorphism
 /-- Each of the two variables lies in the divided power ideal of the universal base. -/
 private lemma universalBase_variable_mem (i : Fin 2) :
     DividedPowers.dividedPowerPolynomialVariable ℤ i ∈ universalBase.ideal := by
-  change DividedPowers.dividedPowerPolynomialVariable ℤ i ∈
+  show DividedPowers.dividedPowerPolynomialVariable ℤ i ∈
     DividedPowers.dividedPowerPolynomialIdeal (⊥ : Ideal ℤ) (Fin 2)
   apply Ideal.mem_sup_right
-  change DividedPowers.dividedPowerPolynomialAugmentation ℤ (Fin 2)
+  show DividedPowers.dividedPowerPolynomialAugmentation ℤ (Fin 2)
     (DividedPowers.dividedPowerPolynomialVariable ℤ i) = 0
   simp [DividedPowers.dividedPowerPolynomialAugmentation,
     DividedPowers.dividedPowerPolynomialVariable,
@@ -486,7 +487,8 @@ private lemma universalTensorMap_smul
     (q : M →ₗ[A] M →ₗ[A] N) (z z' : M)
     (a : universalBase) (t : universalModuleSquare) :
     universalTensorMap f q z z' (a • t) = f a • universalTensorMap f q z z' t := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp
   | tmul m m' =>
       rw [TensorProduct.smul_tmul', universalTensorMap_tmul,
         universalTensorMap_tmul, universalModuleMap_smul]
@@ -1051,16 +1053,16 @@ public theorem exists_dividedPowers_secondOrderExtension
         (hJ _).2 (by simpa only [halgebra] using ha)
       by_cases hn0 : n = 0
       · subst n
-        change secondOrderExtensionDpow I γ q e J 0 (algebraMap A B a) =
+        show secondOrderExtensionDpow I γ q e J 0 (algebraMap A B a) =
           algebraMap A B (γ.dpow 0 a)
         rw [secondOrderExtensionDpow_zero I γ q e halgebra J hJ hma,
           γ.dpow_zero ha, map_one]
       · by_cases hn1 : n = 1
         · subst n
-          change secondOrderExtensionDpow I γ q e J 1 (algebraMap A B a) =
+          show secondOrderExtensionDpow I γ q e J 1 (algebraMap A B a) =
             algebraMap A B (γ.dpow 1 a)
           rw [secondOrderExtensionDpow_one I γ q e J hma, γ.dpow_one ha]
-        · change secondOrderExtensionDpow I γ q e J n (algebraMap A B a) =
+        · show secondOrderExtensionDpow I γ q e J n (algebraMap A B a) =
             algebraMap A B (γ.dpow n a)
           apply e.injective
           rw [secondOrderExtensionDpow_formula I γ q e J (by omega) hma,

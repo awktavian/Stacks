@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Order.Int.ConditionallyCompleteOrder
+public import Mathlib.Data.Int.ConditionallyCompleteOrder
 public import Mathlib.Data.Int.Interval
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -182,7 +182,7 @@ noncomputable def tensorObj_X_iso_biproduct
   set q' : ℤ × ℤ → ℤ := (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ)
   set g : (Finset.Icc aE bE) → C := fun q => E.X (q : ℤ) ⊗ F.X (j - (q : ℤ))
   have hmemfib : ∀ q : ℤ, q' (q, j - q) = j := fun q => show q + (j - q) = j by omega
-  let ι2 : ∀ i : ↑(q' ⁻¹' {j}), X i.val ⟶ ⨁ g := fun i => by
+  let ι2 : ∀ i : ↑(q' ⁻¹' {j}), X i.1 ⟶ ⨁ g := fun i => by
     obtain ⟨⟨a, b⟩, hab⟩ := i
     by_cases hmem : a ∈ Finset.Icc aE bE
     · refine (eqToHom ?_) ≫ biproduct.ι g ⟨a, hmem⟩
@@ -199,7 +199,7 @@ noncomputable def tensorObj_X_iso_biproduct
     exact isZero_tensor_of_isZero_left (hE0 a (by omega))
   have hcol2 : IsColimit s2 := by
     refine Cofan.IsColimit.mk s2
-      (fun t => biproduct.desc (fun q => t.inj ⟨(q.val, j - q.val), hmemfib q.val⟩)) ?_ ?_
+      (fun t => biproduct.desc (fun q => t.inj ⟨(q.1, j - q.1), hmemfib q.1⟩)) ?_ ?_
     · rintro t ⟨⟨a, b⟩, hab⟩
       have hsum : a + b = j := hab
       change ι2 ⟨(a,b), hab⟩ ≫ _ = t.inj ⟨(a,b), hab⟩
@@ -214,10 +214,10 @@ noncomputable def tensorObj_X_iso_biproduct
     · intro t m hm
       refine biproduct.hom_ext' _ _ fun q => ?_
       rw [biproduct.ι_desc]
-      have hkey := hm ⟨(q.val, j - q.val), hmemfib q.val⟩
+      have hkey := hm ⟨(q.1, j - q.1), hmemfib q.1⟩
       rw [hinj] at hkey
       simp only [ι2] at hkey
-      rw [dite_eq_left q.property] at hkey
+      rw [dite_eq_left q.2] at hkey
       simpa using hkey
   exact (X.isColimitCofanMapObj q' j).coconePointUniqueUpToIso hcol2
 
@@ -259,5 +259,5 @@ theorem strictlyPerfect_tensorObj
   refine IsZero.of_iso ?_ (tensorObj_X_iso_biproduct E F aE bE hE0 j)
   rw [IsZero.iff_id_eq_zero]
   refine biproduct.hom_ext' _ _ fun p => ?_
-  have := Finset.mem_Icc.mp p.property
+  have := Finset.mem_Icc.mp p.2
   exact (isZero_tensor_of_isZero_right (hF0 (j - p) (by omega))).eq_of_src _ _

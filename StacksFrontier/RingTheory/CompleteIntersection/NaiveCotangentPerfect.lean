@@ -181,7 +181,7 @@ private theorem isIso_comparison_app_of_bounded_flat
     have hflat' : ∀ i : ℤ, Module.Flat (ULift.{v} R)
         (((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).X i) := by
       intro i
-      change Module.Flat (ULift.{v} R) (K.X i)
+      show Module.Flat (ULift.{v} R) (K.X i)
       rw [Module.Flat.ulift_left_iff]
       exact hflat i
     have hbounded' : ∃ n : ℤ, ∀ i : ℤ, n < i →
@@ -304,6 +304,7 @@ private noncomputable abbrev twoTermComplex {R : Type*} [Ring R]
   CochainComplex.mappingCone
     ((CochainComplex.singleFunctor (ModuleCat.{v} R) 0).map (ModuleCat.ofHom d))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Realizing a two-term homotopy equivalence, allowing a smaller source module. -/
 private theorem twoTermComplex_iso_of_homotopyEquiv
     {R : Type u} [CommRing R]
@@ -441,9 +442,9 @@ public theorem naiveCotangentComplex_isPerfect_and_hasTorAmplitude
     Algebra.Generators.ofSurjective (fun i => p (MvPolynomial.X i)) (by rwa [heval])
   have hP : Quasiregular.IsQuasiregularIdeal' P.toExtension.ker := by
     apply Ideal.IsKoszulRegular.isQuasiregular
-    change Ideal.IsKoszulRegular P.ker
+    show Ideal.IsKoszulRegular P.ker
     rw [Algebra.Generators.ker_eq_ker_aeval_val]
-    change Ideal.IsKoszulRegular
+    show Ideal.IsKoszulRegular
       (RingHom.ker (MvPolynomial.aeval (R := A) (fun i => p (MvPolynomial.X i))).toRingHom)
     rwa [heval]
   obtain ⟨hfin, hproj⟩ :=
@@ -684,7 +685,7 @@ private lemma cotangent_ker_transfer
         intro r x
         obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective r
         apply Algebra.Extension.Cotangent.ext
-        change r • x = (r • (Algebra.Extension.Cotangent.of x : P.Cotangent)).val
+        show r • x = (r • (Algebra.Extension.Cotangent.of x : P.Cotangent)).val
         exact (Algebra.Extension.Cotangent.val_smul' r _).symm }
   refine ⟨fun h => ?_, fun h => ?_⟩
   · let := h
@@ -764,9 +765,9 @@ public theorem hasTorAmplitude_tfae_isLocalCompleteIntersection
     let I : Ideal R := P.toExtension.ker
     have hI : I = LinearMap.ker g := by
       ext x
-      change x ∈ RingHom.ker (algebraMap P.toExtension.Ring B) ↔ x ∈ LinearMap.ker g
+      show x ∈ RingHom.ker (algebraMap P.toExtension.Ring B) ↔ x ∈ LinearMap.ker g
       simp only [LinearMap.mem_ker]
-      change MvPolynomial.aeval (fun i : Fin n => α (MvPolynomial.X i)) x = 0 ↔ α x = 0
+      show MvPolynomial.aeval (fun i : Fin n => α (MvPolynomial.X i)) x = 0 ↔ α x = 0
       rw [heval]
     have hpdI : Module.projectiveDimension R I ≠ ⊤ := by
       refine (CategoryTheory.projectiveDimension_ne_top_iff (ModuleCat.of R I)).2 ⟨d, ?_⟩
@@ -793,7 +794,7 @@ public theorem hasTorAmplitude_tfae_isLocalCompleteIntersection
         ⟨hfinQ, hprojQ⟩
       obtain ⟨s, hs, hlocal⟩ :=
         ((Module.finite_projective_tfae (R ⧸ I) I.Cotangent).out 2 7).mp hfp
-      refine ⟨s, ((↑) : s → R ⧸ I), ?_, fun x => hlocal x.val x.property⟩
+      refine ⟨s, ((↑) : s → R ⧸ I), ?_, fun x => hlocal x.1 x.2⟩
       simpa only [Subtype.range_coe] using hs
     have hregI :=
       Ideal.isRegular_of_projectiveDimension_ne_top_of_isFiniteLocallyFree_cotangent

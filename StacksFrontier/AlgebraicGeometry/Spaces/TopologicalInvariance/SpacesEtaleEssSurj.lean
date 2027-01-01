@@ -83,13 +83,13 @@ every chart of its target.** For `ζ : Z ⟶ Y` with `Z` an object of the site, 
 universal homeomorphism of schemes, by Stacks 05Z4. -/
 theorem exists_chart_universalHomeomorphism_of_isIntegralHom (f : X ⟶ Y)
     (hf : IsIntegralHom B S hS f.hom) (huh : UniversalHomeomorphism B S hS f.hom)
-    (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.obj) :
-    ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.obj),
+    (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.1) :
+    ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.1),
       IsPullback (yoneda.map j) η ζ f.hom ∧
         _root_.AlgebraicGeometry.UniversalHomeomorphism ((BigFppfOver.toScheme B S hS).map j) := by
   have hrep : yoneda.relativelyRepresentable f.hom :=
-    ((isIntegralHom_iff_representable B S hS f.hom X.property Y.property).1 hf).1
-  have hP := (presheaf_universalHomeomorphism_iff B S hS X.property Y.property hrep).2 huh
+    ((isIntegralHom_iff_representable B S hS f.hom X.2 Y.2).1 hf).1
+  have hP := (presheaf_universalHomeomorphism_iff B S hS X.2 Y.2 hrep).2 huh
   exact ⟨hrep.pullback ζ, hrep.snd ζ, hrep.fst ζ, (hrep.isPullback ζ).flip,
     hP.2 ζ (hrep.fst ζ) (hrep.snd ζ) (hrep.isPullback ζ)⟩
 
@@ -129,7 +129,7 @@ theorem exists_bigFppfOver_etale_pullback_iso_of_universalHomeomorphism
       (BigFppfOver.toScheme B S hS).obj U := Scheme.Hom.homeomorph e.hom
   have hV₀ : B.Contains V₀ :=
     Stacks.Etale.contains_of_etale_of_isHomeomorph B q₀ hq₀ (h₁.symm.trans h₂)
-      (Homeomorph.isHomeomorph _) U.left.property W.left.property
+      (Homeomorph.isHomeomorph _) U.left.2 W.left.2
   obtain ⟨q, hqmap⟩ := BigFppfOver.exists_hom_of_comp_eq B S hS
     (X := BigFppfOver.mk B S hS hV₀ (q₀ ≫ B.inclusion.map W.hom)) (Y := W) q₀ rfl
   refine ⟨BigFppfOver.mk B S hS hV₀ (q₀ ≫ B.inclusion.map W.hom), q, ?_⟩
@@ -177,19 +177,18 @@ so `AlgebraicGeometry.Space.eq_of_comp_eq_of_isSurjective` applies. -/
 theorem hom_ext_presheaf_of_isSurjective (f : X ⟶ Y) (hsurj : IsSurjective B S hS f.hom)
     {F Gp H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hGp : IsAlgebraicSpace B S hS Gp)
-    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
-    (w : Gp ⟶ Y.obj) (hw : IsUnramified B S hS w) (α β : F ⟶ Gp)
+    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
+    (w : Gp ⟶ Y.1) (hw : IsUnramified B S hS w) (α β : F ⟶ Gp)
     (hα : α ≫ w = v) (hβ : β ≫ w = v) (h : π ≫ α = π ≫ β) : α = β := by
   have hH : IsAlgebraicSpace B S hS H :=
-    isAlgebraicSpace_of_isPullback hF X.property Y.property.isSheaf
-      Y.property.diagonal_representable hpb
+    isAlgebraicSpace_of_isPullback hF X.2 Y.2.isSheaf Y.2.diagonal_representable hpb
   have hπ : IsSurjective B S hS π :=
     isSurjective_of_isPullback B S hS
       (p := (ObjectProperty.homMk q : (⟨H, hH⟩ : AlgebraicSpaces B S hS) ⟶ X))
       (q := (ObjectProperty.homMk π : (⟨H, hH⟩ : AlgebraicSpaces B S hS) ⟶ ⟨F, hF⟩))
       (g := f) (f := (ObjectProperty.homMk v : (⟨F, hF⟩ : AlgebraicSpaces B S hS) ⟶ Y))
       (IsPullback.of_map_of_faithful (ObjectProperty.ι _) hpb.flip) hsurj
-  exact eq_of_comp_eq_of_isSurjective B S hS hGp Y.property w hw α β (by rw [hα, hβ]) π hπ h
+  exact eq_of_comp_eq_of_isSurjective B S hS hGp Y.2 w hw α β (by rw [hα, hβ]) π hπ h
 
 /-- **Extension of morphisms into a space étale over `Y`, at the level of presheaves, across a
 morphism `f` along which base change is full.** Let `v : F ⟶ Y.1` and `w : Gp ⟶ Y.1` be étale
@@ -199,9 +198,9 @@ theorem exists_hom_presheaf_of_full (f : X ⟶ Y)
     (hfull : (spacesBaseChange B S hS f).functor.Full)
     {F Gp H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hGp : IsAlgebraicSpace B S hS Gp)
-    {v : F ⟶ Y.obj} (hv : IsEtale B S hS v)
-    {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
-    (w : Gp ⟶ Y.obj) (hw : IsEtale B S hS w)
+    {v : F ⟶ Y.1} (hv : IsEtale B S hS v)
+    {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
+    (w : Gp ⟶ Y.1) (hw : IsEtale B S hS w)
     (d : H ⟶ Gp) (hd : d ≫ w = π ≫ v) :
     ∃ α : F ⟶ Gp, π ≫ α = d ∧ α ≫ w = v := by
   let D := spacesBaseChange B S hS f
@@ -209,27 +208,27 @@ theorem exists_hom_presheaf_of_full (f : X ⟶ Y)
     ⟨Over.mk (ObjectProperty.homMk v : (⟨F, hF⟩ : AlgebraicSpaces B S hS) ⟶ Y), hv⟩
   let V : SpacesEtale B S hS Y :=
     ⟨Over.mk (ObjectProperty.homMk w : (⟨Gp, hGp⟩ : AlgebraicSpaces B S hS) ⟶ Y), hw⟩
-  have sqV' : IsPullback (D.projection.app V').hom ((D.functor.obj V').obj.hom).hom v f.hom :=
+  have sqV' : IsPullback (D.projection.app V').hom ((D.functor.obj V').1.hom).hom v f.hom :=
     AlgebraicSpaces.isPullback_hom B S hS (D.isPullback V')
-  have sqV : IsPullback (D.projection.app V).hom ((D.functor.obj V).obj.hom).hom w f.hom :=
+  have sqV : IsPullback (D.projection.app V).hom ((D.functor.obj V).1.hom).hom w f.hom :=
     AlgebraicSpaces.isPullback_hom B S hS (D.isPullback V)
   -- The given cartesian square and the canonical one are isomorphic over their cospan.
-  obtain ⟨θ, hθiso, hθ⟩ : ∃ θ : H ⟶ (D.functor.obj V').obj.left.obj,
+  obtain ⟨θ, hθiso, hθ⟩ : ∃ θ : H ⟶ (D.functor.obj V').1.left.1,
       IsIso θ ∧ θ ≫ (D.projection.app V').hom = π :=
     ⟨(hpb.isoIsPullback _ _ sqV').hom, inferInstance,
       IsPullback.isoIsPullback_hom_fst _ _ hpb sqV'⟩
   have := hθiso
   -- `d` and the projection of `H` assemble into a morphism of the two base changes.
-  have hcond : (inv θ ≫ d) ≫ w = ((D.functor.obj V').obj.hom).hom ≫ f.hom := by
+  have hcond : (inv θ ≫ d) ≫ w = ((D.functor.obj V').1.hom).hom ≫ f.hom := by
     rw [Category.assoc, hd, ← hθ, Category.assoc, IsIso.inv_hom_id_assoc]
     exact sqV'.w
-  obtain ⟨cpre, hcpre₁, hcpre₂⟩ : ∃ cpre : (D.functor.obj V').obj.left.obj ⟶
-        (D.functor.obj V).obj.left.obj,
+  obtain ⟨cpre, hcpre₁, hcpre₂⟩ : ∃ cpre : (D.functor.obj V').1.left.1 ⟶
+        (D.functor.obj V).1.left.1,
       cpre ≫ (D.projection.app V).hom = inv θ ≫ d ∧
-        cpre ≫ ((D.functor.obj V).obj.hom).hom = ((D.functor.obj V').obj.hom).hom :=
+        cpre ≫ ((D.functor.obj V).1.hom).hom = ((D.functor.obj V').1.hom).hom :=
     ⟨sqV.lift _ _ hcond, sqV.lift_fst _ _ hcond, sqV.lift_snd _ _ hcond⟩
-  have hc : (ObjectProperty.homMk cpre : (D.functor.obj V').obj.left ⟶ (D.functor.obj V).obj.left) ≫
-      (D.functor.obj V).obj.hom = (D.functor.obj V').obj.hom :=
+  have hc : (ObjectProperty.homMk cpre : (D.functor.obj V').1.left ⟶ (D.functor.obj V).1.left) ≫
+      (D.functor.obj V).1.hom = (D.functor.obj V').1.hom :=
     ObjectProperty.hom_ext _ hcpre₂
   -- Fullness descends it.
   obtain ⟨a, ha⟩ := hfull.map_surjective
@@ -269,16 +268,16 @@ of `C` base changed to `J` is `U`, its kernel pair is `R`, and both lift across 
 theorem exists_liftedEtalePresentation_charts_of_isIntegralHom (f : X ⟶ Y)
     (hf : IsIntegralHom B S hS f.hom) (huh : UniversalHomeomorphism B S hS f.hom)
     (C : SpacesEtale B S hS X) :
-    ∃ (V W U R : BigFppfOver B S hS) (v : yoneda.obj V ⟶ Y.obj) (w : yoneda.obj W ⟶ Y.obj)
-        (c : yoneda.obj U ⟶ C.obj.left.obj) (a : U ⟶ V) (b : R ⟶ W) (s t : R ⟶ U),
+    ∃ (V W U R : BigFppfOver B S hS) (v : yoneda.obj V ⟶ Y.1) (w : yoneda.obj W ⟶ Y.1)
+        (c : yoneda.obj U ⟶ C.1.left.1) (a : U ⟶ V) (b : R ⟶ W) (s t : R ⟶ U),
       IsEtale B S hS v ∧ IsEtale B S hS w ∧ IsEtale B S hS c ∧
         (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.Surjective.{u} :
           MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf c ∧
-        IsPullback (yoneda.map a) (c ≫ C.obj.hom.hom) v f.hom ∧
+        IsPullback (yoneda.map a) (c ≫ C.1.hom.hom) v f.hom ∧
         IsPullback (yoneda.map t) (yoneda.map s) c c ∧
-        IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.obj.hom.hom) w f.hom := by
+        IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.1.hom.hom) w f.hom := by
   -- An étale chart of `Y`, and the restriction of `f` to it.
-  obtain ⟨Z, ζ, hζS, hζE⟩ := Y.property.exists_atlas
+  obtain ⟨Z, ζ, hζS, hζE⟩ := Y.2.exists_atlas
   have hζI : IsEtale B S hS ζ := isEtale_of_presheaf_etale B S hS hζE
   obtain ⟨J, j, η, hchart, hjuh⟩ :=
     exists_chart_universalHomeomorphism_of_isIntegralHom B S hS f hf huh Z ζ
@@ -292,16 +291,16 @@ theorem exists_liftedEtalePresentation_charts_of_isIntegralHom (f : X ⟶ Y)
       MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf η :=
     (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback hchart hζS
   -- An étale chart of `C`, and its base change to the chart of `X`.
-  obtain ⟨U', c', hc'S, hc'E⟩ := C.obj.left.property.exists_atlas
+  obtain ⟨U', c', hc'S, hc'E⟩ := C.1.left.2.exists_atlas
   have hg₀E : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (c' ≫ C.obj.hom.hom) :=
+      (BigFppfOver.toScheme B S hS)).presheaf (c' ≫ C.1.hom.hom) :=
     presheaf_etale_of_isEtale B S hS
-      (isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS hc'E) C.property)
+      (isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS hc'E) C.2)
   obtain ⟨U, κ, m, hUpb⟩ :
       ∃ (U : BigFppfOver B S hS) (κ : yoneda.obj U ⟶ yoneda.obj J) (m : U ⟶ U'),
-        IsPullback κ (yoneda.map m) η (c' ≫ C.obj.hom.hom) :=
-    ⟨_, _, _, hηE.rep.isPullback (c' ≫ C.obj.hom.hom)⟩
+        IsPullback κ (yoneda.map m) η (c' ≫ C.1.hom.hom) :=
+    ⟨_, _, _, hηE.rep.isPullback (c' ≫ C.1.hom.hom)⟩
   obtain ⟨k, hkmap⟩ := yoneda.map_surjective κ
   rw [← hkmap] at hUpb
   have hmE : (MorphismProperty.inverseImage
@@ -325,14 +324,13 @@ theorem exists_liftedEtalePresentation_charts_of_isIntegralHom (f : X ⟶ Y)
   have hcS : (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.Surjective.{u} :
       MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf
         (yoneda.map m ≫ c') := by
-    refine (presheafSurjective_iff_isSurjective_yoneda B S hS C.obj.left.obj C.obj.left.property
-        U _).2 ?_
+    refine (presheafSurjective_iff_isSurjective_yoneda B S hS C.1.left.1 C.1.left.2 U _).2 ?_
     have h₁ := isSurjective_of_presheafSurjective B S hS _ hmS
     have h₂ := isSurjective_of_presheafSurjective B S hS _ hc'S
-    change Function.Surjective (pointsMap B S hS (yoneda.obj U) (yoneda.map m ≫ c'))
+    show Function.Surjective (pointsMap B S hS (yoneda.obj U) (yoneda.map m ≫ c'))
     rw [pointsMap_comp]
     exact h₂.comp h₁
-  have hcw : yoneda.map k ≫ η = (yoneda.map m ≫ c') ≫ C.obj.hom.hom := by
+  have hcw : yoneda.map k ≫ η = (yoneda.map m ≫ c') ≫ C.1.hom.hom := by
     rw [Category.assoc]
     exact hUpb.w
   obtain ⟨R, s₀, t₀, hker⟩ :
@@ -364,12 +362,12 @@ theorem exists_liftedEtalePresentation_charts_of_isIntegralHom (f : X ⟶ Y)
 Two morphisms into `W` agreeing after `k₁` and after `k₂` are compared through both components
 of `U = V ×_Y X`, and agree after base change along the surjective `f`. -/
 theorem eq_of_comp_eq_of_liftedKernelPair (f : X ⟶ Y) (hsurj : IsSurjective B S hS f.hom)
-    (C : SpacesEtale B S hS X) {V W U R : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.obj}
-    {w : yoneda.obj W ⟶ Y.obj} {c : yoneda.obj U ⟶ C.obj.left.obj} {a : U ⟶ V} {b : R ⟶ W}
+    (C : SpacesEtale B S hS X) {V W U R : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.1}
+    {w : yoneda.obj W ⟶ Y.1} {c : yoneda.obj U ⟶ C.1.left.1} {a : U ⟶ V} {b : R ⟶ W}
     {s t : R ⟶ U} {k₁ k₂ : W ⟶ V} (hwU : IsUnramified B S hS w)
-    (hA : IsPullback (yoneda.map a) (c ≫ C.obj.hom.hom) v f.hom)
+    (hA : IsPullback (yoneda.map a) (c ≫ C.1.hom.hom) v f.hom)
     (hC : IsPullback (yoneda.map t) (yoneda.map s) c c)
-    (hB : IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.obj.hom.hom) w f.hom)
+    (hB : IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.1.hom.hom) w f.hom)
     (hbk₁ : yoneda.map b ≫ yoneda.map k₁ = yoneda.map t ≫ yoneda.map a)
     (hbk₂ : yoneda.map b ≫ yoneda.map k₂ = yoneda.map s ≫ yoneda.map a)
     (hk₁ : yoneda.map k₁ ≫ v = w) {T : BigFppfOver B S hS} (x y : T ⟶ W)
@@ -391,10 +389,10 @@ theorem eq_of_comp_eq_of_liftedKernelPair (f : X ⟶ Y) (hsurj : IsSurjective B 
     rw [Category.assoc, hyw]
     exact hQ.w
   obtain ⟨ξx, hξx, hξx'⟩ : ∃ ξ : pullback (yoneda.map x ≫ w) f.hom ⟶ yoneda.obj R,
-      ξ ≫ yoneda.map b = πQ ≫ yoneda.map x ∧ ξ ≫ yoneda.map t ≫ c ≫ C.obj.hom.hom = qQ :=
+      ξ ≫ yoneda.map b = πQ ≫ yoneda.map x ∧ ξ ≫ yoneda.map t ≫ c ≫ C.1.hom.hom = qQ :=
     ⟨hB.lift _ _ hxQ, hB.lift_fst _ _ hxQ, hB.lift_snd _ _ hxQ⟩
   obtain ⟨ξy, hξy, hξy'⟩ : ∃ ξ : pullback (yoneda.map x ≫ w) f.hom ⟶ yoneda.obj R,
-      ξ ≫ yoneda.map b = πQ ≫ yoneda.map y ∧ ξ ≫ yoneda.map t ≫ c ≫ C.obj.hom.hom = qQ :=
+      ξ ≫ yoneda.map b = πQ ≫ yoneda.map y ∧ ξ ≫ yoneda.map t ≫ c ≫ C.1.hom.hom = qQ :=
     ⟨hB.lift _ _ hyQ, hB.lift_fst _ _ hyQ, hB.lift_snd _ _ hyQ⟩
   have hkey : ∀ (k : W ⟶ V) (p : R ⟶ U),
       yoneda.map b ≫ yoneda.map k = yoneda.map p ≫ yoneda.map a →
@@ -432,7 +430,7 @@ theorem nonempty_liftedEtalePresentation_of_isIntegralHom (f : X ⟶ Y)
     (hsurj : IsSurjective B S hS f.hom) (C : SpacesEtale B S hS X) :
     Nonempty (LiftedEtalePresentation B S hS f C) := by
   have huh : UniversalHomeomorphism B S hS f.hom :=
-    universalHomeomorphism_of_isIntegralHom B S hS X.property Y.property hf hinj hsurj
+    universalHomeomorphism_of_isIntegralHom B S hS X.2 Y.2 hf hinj hsurj
   have hfull := full_spacesBaseChange_of_universalHomeomorphism B S hS f huh
   obtain ⟨V, W, U, R, v, w, c, a, b, s, t, hv, hw, hc, hcS, hA, hC, hB⟩ :=
     exists_liftedEtalePresentation_charts_of_isIntegralHom B S hS f hf huh C
@@ -569,12 +567,12 @@ theorem nonempty_liftedEtalePresentation_of_isIntegralHom (f : X ⟶ Y)
   obtain ⟨ζ₁, hζ₁b, hζ₁x⟩ : ∃ ζ : pullback (yoneda.map (pullback.fst k₁ k₂) ≫ w) f.hom ⟶
         yoneda.obj R,
       ζ ≫ yoneda.map b = πQ ≫ yoneda.map (pullback.fst k₁ k₂) ∧
-        ζ ≫ (yoneda.map t ≫ c ≫ C.obj.hom.hom) = qQ :=
+        ζ ≫ (yoneda.map t ≫ c ≫ C.1.hom.hom) = qQ :=
     ⟨hB.lift _ _ hQ₁, hB.lift_fst _ _ hQ₁, hB.lift_snd _ _ hQ₁⟩
   obtain ⟨ζ₂, hζ₂b, hζ₂x⟩ : ∃ ζ : pullback (yoneda.map (pullback.fst k₁ k₂) ≫ w) f.hom ⟶
         yoneda.obj R,
       ζ ≫ yoneda.map b = πQ ≫ yoneda.map (pullback.snd k₁ k₂) ∧
-        ζ ≫ (yoneda.map t ≫ c ≫ C.obj.hom.hom) = qQ :=
+        ζ ≫ (yoneda.map t ≫ c ≫ C.1.hom.hom) = qQ :=
     ⟨hB.lift _ _ hQ₂, hB.lift_fst _ _ hQ₂, hB.lift_snd _ _ hQ₂⟩
   have hcross : ζ₁ ≫ yoneda.map t = ζ₂ ≫ yoneda.map s := by
     refine hA.hom_ext ?_ ?_
@@ -596,8 +594,8 @@ theorem nonempty_liftedEtalePresentation_of_isIntegralHom (f : X ⟶ Y)
         yoneda.obj R,
       ζ ≫ yoneda.map t = ζ₂ ≫ yoneda.map t ∧ ζ ≫ yoneda.map s = ζ₁ ≫ yoneda.map s :=
     ⟨hC.lift _ _ hzc, hC.lift_fst _ _ hzc, hC.lift_snd _ _ hzc⟩
-  have hζx : ζ ≫ yoneda.map t ≫ c ≫ C.obj.hom.hom = qQ := by
-    rw [← Category.assoc ζ (yoneda.map t) (c ≫ C.obj.hom.hom), hζt, Category.assoc]
+  have hζx : ζ ≫ yoneda.map t ≫ c ≫ C.1.hom.hom = qQ := by
+    rw [← Category.assoc ζ (yoneda.map t) (c ≫ C.1.hom.hom), hζt, Category.assoc]
     exact hζ₂x
   have hdt : (ζ ≫ yoneda.map b) ≫ w = πQ ≫ yoneda.map (pullback.fst k₁ k₂) ≫ w := by
     rw [Category.assoc, hB.w, ← Category.assoc, hζx]
@@ -714,7 +712,7 @@ theorem isEquivalence_spacesBaseChange_of_isIntegralHom (f : X ⟶ Y)
     (hsurj : IsSurjective B S hS f.hom) :
     (spacesBaseChange B S hS f).functor.IsEquivalence :=
   let := full_spacesBaseChange_of_universalHomeomorphism B S hS f
-    (universalHomeomorphism_of_isIntegralHom B S hS X.property Y.property hf hinj hsurj)
+    (universalHomeomorphism_of_isIntegralHom B S hS X.2 Y.2 hf hinj hsurj)
   let := faithful_spacesBaseChange_of_isSurjective B S hS f hsurj
   let := essSurj_spacesBaseChange_of_isIntegralHom B S hS f hf hinj hsurj
   ⟨inferInstance, inferInstance, inferInstance⟩

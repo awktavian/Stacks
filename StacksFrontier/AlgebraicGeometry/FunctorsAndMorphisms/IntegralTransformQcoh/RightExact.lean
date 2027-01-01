@@ -104,10 +104,10 @@ theorem isQuasicoherent_tensorLeftFunctor_pullback
     (((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
       ⟨(pullback X.hom Y.hom).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
+          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj
       (K.obj))).obj
       ((Scheme.Modules.pullback (pullback.fst X.hom Y.hom)).obj M.obj))).IsQuasicoherent := by
-  change ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(((pullback X.hom
+  show ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(((pullback X.hom
     Y.hom).toRingedSpace)).presheaf, (((pullback X.hom
     Y.hom).toRingedSpace)).IsSheaf⟩).obj (K.obj)).obj
     (((Scheme.Modules.pullback (pullback.fst X.hom Y.hom)).obj M.obj)))).IsQuasicoherent
@@ -131,7 +131,7 @@ theorem preservesColimitsOfShape_walkingParallelPair_integralTransformFormula [I
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
       ⟨(pullback X.hom Y.hom).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
+          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj
       (K.obj))
   let pf := Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)
   let : P₁.IsClosedUnderColimitsOfShape WalkingParallelPair :=

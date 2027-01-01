@@ -204,7 +204,7 @@ theorem isSmallColimit_limMap [Nonempty I] (hc : IsLimit c)
       have : ((Spec.map (CommRingCat.ofHom (g i₀)) ≫ (haff i₀).fromSpec)).base x
           ∈ Set.range (haff i₀).fromSpec := ⟨_, rfl⟩
       rwa [(haff i₀).range_fromSpec] at this
-    change m.base x ∈ ((f ⁻¹ᵁ V : c.pt.Opens) : Set c.pt)
+    show m.base x ∈ ((f ⁻¹ᵁ V : c.pt.Opens) : Set c.pt)
     rwa [limPreimage_eq hf V i₀]
   refine ⟨(Spec.preimage (IsOpenImmersion.lift hW.fromSpec m hrange)).hom, fun i x ↦ ?_⟩
   have hl : IsOpenImmersion.lift hW.fromSpec m hrange ≫ hW.fromSpec = m :=
@@ -309,19 +309,19 @@ theorem exists_isFinite [IsDirectedOrder I] [Nonempty I] [CompactSpace S]
     ∃ (j : I) (_ : i₀ ≤ j), IsFinite (p j) := by
   classical
   obtain ⟨σ, hσ⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : S.affineOpens ↦ ((U : S.Opens) : Set S)) (fun U ↦ (U : S.Opens).is_open') (by
+    (fun U : S.affineOpens ↦ ((U : S.Opens) : Set S)) (fun U ↦ (U : S.Opens).2) (by
       intro x _
       have h : x ∈ (⨆ U : S.affineOpens, (U : S.Opens)) := by
         rw [iSup_affineOpens_eq_top S]; trivial
       simpa using h)
   have key : ∀ U : S.affineOpens, ∃ (j : I) (_ : i₀ ≤ j),
       RingHom.IsIntegral (((p j).app (U : S.Opens)).hom) :=
-    fun U ↦ exists_isIntegral_app hp haffHom hc hf hfint hfinite hlft (U : S.Opens) U.property i₀
+    fun U ↦ exists_isIntegral_app hp haffHom hc hf hfint hfinite hlft (U : S.Opens) U.2 i₀
   choose jU hjU hjUint using key
   obtain ⟨k, hk⟩ := (insert i₀ (σ.image jU)).exists_le
   refine ⟨k, hk i₀ (Finset.mem_insert_self _ _), ?_⟩
   refine (IsFinite.iff_isIntegralHom_and_locallyOfFiniteType _).mpr ⟨?_, hlft k⟩
-  refine isIntegralHom_of_iSup_eq_top _ (fun U : {U // U ∈ σ} ↦ ((U.val : S.Opens))) ?_ ?_
+  refine isIntegralHom_of_iSup_eq_top _ (fun U : {U // U ∈ σ} ↦ ((U.1 : S.Opens))) ?_ ?_
   · refine TopologicalSpace.Opens.ext ?_
     rw [TopologicalSpace.Opens.coe_iSup]
     refine Set.eq_univ_of_univ_subset (hσ.trans ?_)
@@ -329,20 +329,19 @@ theorem exists_isFinite [IsDirectedOrder I] [Nonempty I] [CompactSpace S]
     intro U hU
     exact Set.subset_iUnion_of_subset ⟨U, hU⟩ le_rfl
   · intro U
-    have hkU : jU U.val ≤ k :=
-        hk _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ U.property))
-    change IsIntegralHom (p k ∣_ ((U.val : S.Opens)))
-    have : IsAffine ((U.val : S.Opens)).toScheme := U.val.property
-    have hA : IsAffineOpen (p k ⁻¹ᵁ ((U.val : S.Opens))) :=
-      have := haffHom k; U.val.property.preimage (p k)
-    have hI : RingHom.IsIntegral (((p k).app ((U.val : S.Opens))).hom) := by
-      have heq : ((p k).app (U.val : S.Opens)).hom
-          = (transMap hp (U.val : S.Opens) (jU U.val) k hkU).comp
-            (((p (jU U.val)).app (U.val : S.Opens)).hom) := by
-        exact (transMap_comp_app hp (U.val : S.Opens) (jU U.val) k hkU).symm
+    have hkU : jU U.1 ≤ k := hk _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ U.2))
+    show IsIntegralHom (p k ∣_ ((U.1 : S.Opens)))
+    have : IsAffine ((U.1 : S.Opens)).toScheme := U.1.2
+    have hA : IsAffineOpen (p k ⁻¹ᵁ ((U.1 : S.Opens))) :=
+      have := haffHom k; U.1.2.preimage (p k)
+    have hI : RingHom.IsIntegral (((p k).app ((U.1 : S.Opens))).hom) := by
+      have heq : ((p k).app (U.1 : S.Opens)).hom
+          = (transMap hp (U.1 : S.Opens) (jU U.1) k hkU).comp
+            (((p (jU U.1)).app (U.1 : S.Opens)).hom) := by
+        exact (transMap_comp_app hp (U.1 : S.Opens) (jU U.1) k hkU).symm
       rw [heq]
-      exact RingHom.isIntegral_stableUnderComposition _ _ (hjUint U.val)
-        (finite_transMap hp haffHom hfinite _ U.val.property _ _ hkU).to_isIntegral
+      exact RingHom.isIntegral_stableUnderComposition _ _ (hjUint U.1)
+        (finite_transMap hp haffHom hfinite _ U.1.2 _ _ hkU).to_isIntegral
     exact isIntegralHom_of_isAffine _ hA (isIntegral_app_top_morphismRestrict _ _ hI)
 
 end Stacks.Tag09ZNAffineReduction

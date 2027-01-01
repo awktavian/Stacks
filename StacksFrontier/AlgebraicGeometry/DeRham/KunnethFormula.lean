@@ -115,7 +115,6 @@ open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces
 open Stacks.Cohomology.GlobalKunneth
 open Stacks.DeRhamDirectImage
 open Stacks.DerivedTensor.RingedSite
-open ComplexShape (embeddingUpNat_f)
 
 universe u
 
@@ -193,6 +192,7 @@ theorem ι_mapBifunctor_d_up_ℤ {C₁ C₂ D : Type*} [Category* C₁] [Categor
   refine (HomologicalComplex₂.ιTotal_d_up_ℤ _ p q n h).trans ?_
   rw [Functor.mapBifunctorHomologicalComplex_obj_obj_d_f,
     Functor.mapBifunctorHomologicalComplex_obj_obj_X_d]
+  rfl
 
 /-- **[Stacks, Tag 012Z], the same statement for two `ℕ`-indexed cochain complexes**: on the
 summand `F(K^p, L^q)` of `Tot(F(K, L))^n` the differential is `F(d_K, 1) + (-1)^p F(1, d_L)`. -/
@@ -212,6 +212,7 @@ theorem ι_mapBifunctor_d_up_ℕ {C₁ C₂ D : Type*} [Category* C₁] [Categor
   refine (HomologicalComplex₂.ιTotal_d_up_ℕ _ p q n h).trans ?_
   rw [Functor.mapBifunctorHomologicalComplex_obj_obj_d_f,
     Functor.mapBifunctorHomologicalComplex_obj_obj_X_d]
+  rfl
 
 end HomologicalComplex
 
@@ -245,6 +246,10 @@ end FiniteOrderDifferentialOperatorCategory
 namespace Scheme.Hom
 
 open FiniteOrderDifferentialOperatorCategory
+
+/-- The embedding of complex shapes from `ComplexShape.up ℕ` to `ComplexShape.up ℤ` sends `n` to
+`n`. -/
+theorem embeddingUpNat_f (n : ℕ) : ComplexShape.embeddingUpNat.f n = (n : ℤ) := rfl
 
 /-- The sign conventions of [Stacks, Tag 012Z] in the two indexings agree: `(-1)^n` read in `ℤ`
 is `(-1)^n` read in `ℕ`. -/

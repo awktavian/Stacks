@@ -91,16 +91,6 @@ monomorphism; the coherence square and the corepresentation used here take no hy
 * [Stacks Project, Proposition 60.21.3, Tag 07LG](https://stacks.math.columbia.edu/tag/07LG)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -118,8 +108,7 @@ section IsGE
 
 variable (T : GlobalCrystallineSituation.{u})
   [HasDerivedCategory.{w} (Sheaf (smallTopology T) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat T;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology T) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology T) AddCommGrpCat.{u + 1})]
 
 /-- **`Ru_{X/S, *}ℱ` is concentrated in degrees `≥ 0`.**  A right derived functor on `D⁺` moves
 cohomology to the right, and `ℱ[0]` is concentrated in degrees `≥ 0`.
@@ -128,9 +117,7 @@ This is the first term of the triangle of [Stacks, Tag 07Q9], and the hypothesis
 of [Stacks, Tag 07QA] has for free. -/
 theorem isGE_derivedZariskiDirectImage_obj
     (F : Sheaf (smallTopology T) AddCommGrpCat.{u + 1}) :
-    haveI := instHasSheafifyOpensAddCommGrpCat T
     ((derivedZariskiDirectImage T).obj F).IsGE 0 :=
-  haveI := instHasSheafifyOpensAddCommGrpCat T
   Functor.isGE_rightDerivedFunctorPlus_obj (zariskiDirectImage T) _ 0
 
 end IsGE
@@ -141,22 +128,16 @@ variable (S S' : GlobalCrystallineSituation.{u}) (fS : S.S ⟶ S'.S) (fX : S.X �
   (hf : S.toClosedFiber ≫ DividedPowerScheme.closedFiberMap fS = fX ≫ S'.toClosedFiber)
   [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat S;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat S';
-    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
 
-omit [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})] in
 /-- **`Rf_{Zar, *}Ru_{X'/S, *}ℱ'` is concentrated in degrees `≥ 0`**, the second term of the
 triangle of [Stacks, Tag 07Q9]: two right derived functors on `D⁺` applied to a sheaf placed in
 degree zero. -/
 theorem isGE_derivedZariskiPushforward_obj
     (G : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) :
-    haveI := instHasSheafifyOpensAddCommGrpCat S'
     ((derivedZariskiPushforwardFunctor S S' fX).obj
       ((derivedZariskiDirectImage S).obj G)).IsGE 0 :=
-  haveI := instHasSheafifyOpensAddCommGrpCat S'
-  haveI := instHasSheafifyOpensAddCommGrpCat S
   have := isGE_derivedZariskiDirectImage_obj S G
   Functor.isGE_rightDerivedFunctorPlus_obj (zariskiPushforward S S' fX) _ 0
 
@@ -166,7 +147,6 @@ private theorem exists_triangle_comparison_07QA (q : ℕ)
     (F : Sheaf (smallTopology S') AddCommGrpCat.{u + 1})
     (hann : Annihilation07Q9 S' q
       (derivedZariskiComparison S S' fS fX hf (crisZariskiSquare S S' fS fX hf) F)) :
-    haveI := instHasSheafifyOpensAddCommGrpCat S'
     ∃ (E : DerivedCategory (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
       (v : _ ⟶ E) (w : E ⟶ _⟦(1 : ℤ)⟧),
       Triangle.mk (DerivedCategory.Plus.ι.map
@@ -277,7 +257,7 @@ theorem exists_hypercohomologyMap_eq_pow_smul_07QA (q i : ℕ)
     (F : Sheaf (smallTopology S') AddCommGrpCat.{u + 1})
     (hann : Annihilation07Q9 S' q
       (derivedZariskiComparison S S' fS fX hf (crisZariskiSquare S S' fS fX hf) F))
-    (hmono : haveI := instHasSheafifyOpensAddCommGrpCat S'; Mono ((DerivedCategory.homologyFunctor
+    (hmono : Mono ((DerivedCategory.homologyFunctor
       (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) 0).map (DerivedCategory.Plus.ι.map
         (derivedZariskiComparison S S' fS fX hf (crisZariskiSquare S S' fS fX hf) F))))
     (y : (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} (i : ℤ)).obj

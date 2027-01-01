@@ -56,7 +56,7 @@ def etaleFunction {X : Scheme.{u}} (V : X.Etale) : Γ(X, ⊤) →+* Γ(V.left, �
 `X`-schemes is pulling it back to `W`. -/
 theorem appTop_etaleFunction {X : Scheme.{u}} {V W : X.Etale} (f : W ⟶ V) (a : Γ(X, ⊤)) :
     f.left.appTop.hom (etaleFunction V a) = etaleFunction W a := by
-  change (V.hom.appTop ≫ f.left.appTop).hom a = W.hom.appTop.hom a
+  show (V.hom.appTop ≫ f.left.appTop).hom a = W.hom.appTop.hom a
   rw [← Scheme.Hom.comp_appTop]
   exact congrArg (fun φ : W.left ⟶ X => φ.appTop.hom a)
     (MorphismProperty.Over.w f : f.left ≫ V.hom = W.hom)
@@ -98,7 +98,7 @@ private theorem additiveSheaf_hom_ext {X : Scheme.{u}}
 theorem additiveSmul_add (a b : Γ(X, ⊤)) :
     additiveSmul.{u, v} X (a + b) = additiveSmul.{u, v} X a + additiveSmul.{u, v} X b := by
   refine additiveSheaf_hom_ext fun V y => ?_
-  change ofSection.{u, v} (U := V) (etaleFunction V (a + b) * y) =
+  show ofSection.{u, v} (U := V) (etaleFunction V (a + b) * y) =
     ofSection.{u, v} (U := V) (etaleFunction V a * y) +
       ofSection.{u, v} (U := V) (etaleFunction V b * y)
   rw [map_add, add_mul]
@@ -108,14 +108,14 @@ theorem additiveSmul_add (a b : Γ(X, ⊤)) :
 theorem additiveSmul_mul (a b : Γ(X, ⊤)) :
     additiveSmul.{u, v} X (a * b) = additiveSmul.{u, v} X b ≫ additiveSmul.{u, v} X a := by
   refine additiveSheaf_hom_ext fun V y => ?_
-  change ofSection.{u, v} (U := V) (etaleFunction V (a * b) * y) =
+  show ofSection.{u, v} (U := V) (etaleFunction V (a * b) * y) =
     ofSection.{u, v} (U := V) (etaleFunction V a * (etaleFunction V b * y))
   rw [map_mul, mul_assoc]
 
 /-- Multiplication by `1` is the identity. -/
 theorem additiveSmul_one : additiveSmul.{u, v} X 1 = 𝟙 _ := by
   refine additiveSheaf_hom_ext fun V y => ?_
-  change ofSection.{u, v} (U := V) (etaleFunction V 1 * y) =
+  show ofSection.{u, v} (U := V) (etaleFunction V 1 * y) =
     ofSection.{u, v} (U := V) y
   rw [map_one, one_mul]
 
@@ -144,19 +144,15 @@ theorem additiveDirectImageComparison_app_ofSection (V : X.Etale) (x : Γ(V.left
 /-- **The comparison `g^{-1} 𝐆_{a,X} ⟶ 𝐆_{a,Y}`**, the adjoint transpose of
 `Stacks.ArtinSchreier.additiveDirectImageComparison`. -/
 def additiveInverseImageComparison :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     (etaleAbelianInverseImage.{u, v} g).obj (additiveSheaf.{u, v} X) ⟶ additiveSheaf.{u, v} Y :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   ((etaleAbelianInverseImageDirectImageAdj.{u, v} g).homEquiv _ _).symm
     (additiveDirectImageComparison.{u, v} g)
 
 /-- The transpose of the inverse-image comparison is the direct-image comparison. -/
 theorem additiveInverseImageComparison_transpose :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     (etaleAbelianInverseImageDirectImageAdj.{u, v} g).homEquiv _ _
         (additiveInverseImageComparison.{u, v} g) =
       additiveDirectImageComparison.{u, v} g :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   Equiv.apply_symm_apply _ _
 
 /-- **Transport of a compatibility from the direct image to the inverse image.** If `m` on
@@ -167,10 +163,8 @@ theorem inverseImage_map_comp_additiveInverseImageComparison
     {m' : additiveSheaf.{u, v} Y ⟶ additiveSheaf.{u, v} Y}
     (h : m ≫ additiveDirectImageComparison.{u, v} g =
       additiveDirectImageComparison.{u, v} g ≫ (etaleAbelianDirectImage.{u, v} g).map m') :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     (etaleAbelianInverseImage.{u, v} g).map m ≫ additiveInverseImageComparison.{u, v} g =
       additiveInverseImageComparison.{u, v} g ≫ m' := by
-  have := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   apply ((etaleAbelianInverseImageDirectImageAdj.{u, v} g).homEquiv _ _).injective
   rwa [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right,
     additiveInverseImageComparison_transpose]
@@ -180,7 +174,7 @@ to `Y` back to `V ×_X Y`. -/
 theorem appTop_fst_etaleFunction (V : X.Etale) (a : Γ(X, ⊤)) :
     (pullback.fst V.hom g).appTop.hom (etaleFunction V a) =
       etaleFunction ((smallEtaleBaseChange g).obj V) (g.appTop.hom a) := by
-  change (V.hom.appTop ≫ (pullback.fst V.hom g).appTop).hom a =
+  show (V.hom.appTop ≫ (pullback.fst V.hom g).appTop).hom a =
     (g.appTop ≫ (pullback.snd V.hom g).appTop).hom a
   rw [← Scheme.Hom.comp_appTop, ← Scheme.Hom.comp_appTop, pullback.condition]
 
@@ -190,7 +184,7 @@ theorem additiveSmul_comp_additiveDirectImageComparison (a : Γ(X, ⊤)) :
       additiveDirectImageComparison.{u, v} g ≫
         (etaleAbelianDirectImage.{u, v} g).map (additiveSmul.{u, v} Y (g.appTop.hom a)) := by
   refine additiveSheaf_hom_ext fun V y => ?_
-  change ofSection.{u, v} (U := (smallEtaleBaseChange g).obj V)
+  show ofSection.{u, v} (U := (smallEtaleBaseChange g).obj V)
       ((pullback.fst V.hom g).appTop.hom (etaleFunction V a * y)) =
     ofSection.{u, v} (U := (smallEtaleBaseChange g).obj V)
       ((id (etaleFunction ((smallEtaleBaseChange g).obj V) (g.appTop.hom a)) :
@@ -201,11 +195,9 @@ theorem additiveSmul_comp_additiveDirectImageComparison (a : Γ(X, ⊤)) :
 /-- **The inverse-image comparison carries multiplication by `a` to multiplication by its
 pullback.** -/
 theorem inverseImage_additiveSmul_comp_additiveInverseImageComparison (a : Γ(X, ⊤)) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     (etaleAbelianInverseImage.{u, v} g).map (additiveSmul.{u, v} X a) ≫
         additiveInverseImageComparison.{u, v} g =
       additiveInverseImageComparison.{u, v} g ≫ additiveSmul.{u, v} Y (g.appTop.hom a) :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   inverseImage_map_comp_additiveInverseImageComparison g
     (additiveSmul_comp_additiveDirectImageComparison g a)
 
@@ -221,7 +213,7 @@ theorem frobeniusMap_comp_additiveDirectImageComparison {p : ℕ} (hp : p.Prime)
         (etaleAbelianDirectImage.{u, v} g).map
           (frobeniusMap.{u, v} Y hp (natCast_eq_zero_of_hom g hX)) := by
   refine additiveSheaf_hom_ext fun V y => ?_
-  change ofSection.{u, v} (U := (smallEtaleBaseChange g).obj V)
+  show ofSection.{u, v} (U := (smallEtaleBaseChange g).obj V)
       ((pullback.fst V.hom g).appTop.hom (y ^ p)) =
     ofSection.{u, v} (U := (smallEtaleBaseChange g).obj V)
       (((pullback.fst V.hom g).appTop.hom y) ^ p)
@@ -241,12 +233,10 @@ theorem artinSchreierMap_comp_additiveDirectImageComparison {p : ℕ} (hp : p.Pr
 /-- **The inverse-image comparison commutes with the Artin–Schreier map.** -/
 theorem inverseImage_artinSchreierMap_comp_additiveInverseImageComparison {p : ℕ}
     (hp : p.Prime) (hX : (p : Γ(X, ⊤)) = 0) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     (etaleAbelianInverseImage.{u, v} g).map (artinSchreierMap.{u, v} X hp hX) ≫
         additiveInverseImageComparison.{u, v} g =
       additiveInverseImageComparison.{u, v} g ≫
         artinSchreierMap.{u, v} Y hp (natCast_eq_zero_of_hom g hX) :=
-  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   inverseImage_map_comp_additiveInverseImageComparison g
     (artinSchreierMap_comp_additiveDirectImageComparison g hp hX)
 
@@ -270,14 +260,12 @@ theorem ringHom_constZModHom {X Y : Scheme.{u}} {p : ℕ} (hX : (p : Γ(X, ⊤))
 final object sends a residue class to its scalar. -/
 theorem constantSheafAdj_homEquiv_zmodSheafHom (Z : Scheme.{u}) {p : ℕ}
     (hZ : (p : Γ(Z, ⊤)) = 0) {T : Z.Etale} (hT : IsTerminal T) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     (constantSheafAdj Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} hT).homEquiv _ _
         (zmodSheafHom.{u, v} Z hZ) =
       (zmodPresheafHom.{u, v} Z hZ).app (op T) := by
-  have := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
   rw [Adjunction.homEquiv_unit]
   ext m
-  change ((toSheafify Z.smallEtaleTopology
+  show ((toSheafify Z.smallEtaleTopology
     ((Functor.const Z.Etaleᵒᵖ).obj (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod p)))) ≫
       (zmodSheafHom.{u, v} Z hZ).hom).app (op T)) m = _
   exact congrArg (fun φ => (φ.app (op T)) m) (toSheafify_zmodSheafHom.{u, v} Z hZ)
@@ -290,15 +278,11 @@ the constant sheaf. Both sides are maps out of the inverse image of a constant s
 transposing along the two adjunctions both send a residue class to its scalar. -/
 theorem inverseImage_zmodSheafHom_comp_additiveInverseImageComparison {p : ℕ}
     (hX : (p : Γ(X, ⊤)) = 0) :
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     (etaleAbelianInverseImage.{u, v} g).map (zmodSheafHom.{u, v} X hX) ≫
         additiveInverseImageComparison.{u, v} g =
       ((etaleAbelianInverseImageConstantIso.{u, v} g).app
         (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod p)))).hom ≫
         zmodSheafHom.{u, v} Y (natCast_eq_zero_of_hom g hX) := by
-  have := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  have := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   let : MorphismProperty.ContainsIdentities (@Etale : MorphismProperty Scheme.{u}) :=
     (HasRingHomProperty.isMultiplicative RingHom.Etale.stableUnderComposition
       RingHom.Etale.containsIdentities :
@@ -316,12 +300,12 @@ theorem inverseImage_zmodSheafHom_comp_additiveInverseImageComparison {p : ℕ}
   refine (Adjunction.homEquiv_leftAdjointUniq_inv_app_comp
     ((constantSheafAdj _ _ hT).comp adj) (constantSheafAdj _ _ hGT) _ _).trans ?_
   rw [Adjunction.comp_homEquiv, Equiv.trans_apply]
-  change (constantSheafAdj _ _ hT).homEquiv _ _ (adj.homEquiv _ _ _) = _
+  show (constantSheafAdj _ _ hT).homEquiv _ _ (adj.homEquiv _ _ _) = _
   rw [Adjunction.homEquiv_naturality_left, additiveInverseImageComparison_transpose,
     Adjunction.homEquiv_naturality_right, constantSheafAdj_homEquiv_zmodSheafHom,
     constantSheafAdj_homEquiv_zmodSheafHom]
   ext m
-  change ofSection.{u, v} (U := (smallEtaleBaseChange g).obj T)
+  show ofSection.{u, v} (U := (smallEtaleBaseChange g).obj T)
       ((pullback.fst T.hom g).appTop.hom (constZModHom X hX T m.down)) =
     ofSection.{u, v} (U := (smallEtaleBaseChange g).obj T)
       (constZModHom Y (natCast_eq_zero_of_hom g hX) ((smallEtaleBaseChange g).obj T) m.down)

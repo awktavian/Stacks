@@ -89,23 +89,22 @@ exactly when the morphism from its base to that of `y(U)` sends every point into
 is an open subscheme `V` of `U` through which an object `T` of the big fppf site of `U` maps
 exactly when `y(T)` has `Q`; when `Ω` is also closed, `V` is also a closed subscheme. -/
 theorem exists_open_over_of_points {Q : ObjectProperty (CurveFamily B hZ)}
-    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.obj U.left.property ⥤
-        CurveFamily B hZ)
+    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom)
     (Ω : Set (Space.points B integerBase hZ (schemeSpace (y.obj (Over.mk (𝟙 U.left))).base).obj))
     (hΩ : IsOpen Ω)
-    (hchar : ∀ (T : BigFppfOver B U.left.obj U.left.property) (t : T ⟶ Over.mk (𝟙 U.left)),
+    (hchar : ∀ (T : BigFppfOver B U.left.1 U.left.2) (t : T ⟶ Over.mk (𝟙 U.left)),
       Q (y.obj T) ↔ Set.range (Space.pointsMap B integerBase hZ (schemeSpace (y.obj T).base).obj
         (schemeSpaceMap (y.map t).baseMap).hom) ⊆ Ω) :
-    ∃ V : BigFppfOver B U.left.obj U.left.property, IsOpenImmersion V.hom.hom ∧
+    ∃ V : BigFppfOver B U.left.1 U.left.2, IsOpenImmersion V.hom.hom ∧
       (IsClosed Ω → IsClosedImmersion V.hom.hom) ∧
-      ∀ T : BigFppfOver B U.left.obj U.left.property, Nonempty (T ⟶ V) ↔ Q (y.obj T) := by
-  let T₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
+      ∀ T : BigFppfOver B U.left.1 U.left.2, Nonempty (T ⟶ V) ↔ Q (y.obj T) := by
+  let T₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
   let G := y.obj T₀
   let W := Space.openSubspaceOfPoints B integerBase hZ (schemeSpace G.base).obj Ω
   have hW : Space.IsOpenSubspace B integerBase hZ W :=
     Space.isOpenSubspace_openSubspaceOfPoints B integerBase hZ (schemeSpace G.base).property Ω hΩ
-  have hWchar : ∀ (T : BigFppfOver B U.left.obj U.left.property) (t : T ⟶ T₀),
+  have hWchar : ∀ (T : BigFppfOver B U.left.1 U.left.2) (t : T ⟶ T₀),
       Q (y.obj T) ↔ ∃ s : (schemeSpace (y.obj T).base).obj ⟶ W.toFunctor,
         s ≫ W.ι = (schemeSpaceMap (y.map t).baseMap).hom := by
     intro T t
@@ -128,13 +127,13 @@ theorem exists_open_over_of_points {Q : ObjectProperty (CurveFamily B hZ)}
       exact ⟨_, hW'.2.rep.snd (𝟙 (yoneda.obj U')), hW'.2.property_snd (𝟙 (yoneda.obj U')),
         asIso eMap, by simpa [eMap] using h.w⟩
     exact key G.base W hW
-  have hb : ∀ T : BigFppfOver B U.left.obj U.left.property,
+  have hb : ∀ T : BigFppfOver B U.left.1 U.left.2,
       (y.obj T).base = (Over.map U.hom).obj T := fun T => congrArg (fun F => F.obj T) hy
   have h₂ : (Over.map U.hom).obj T₀ = U := by
     cases U
     congr 1
   let β : G.base ≅ U := eqToIso ((hb T₀).trans h₂)
-  let V : BigFppfOver B U.left.obj U.left.property := Over.mk (j ≫ β.hom).left
+  let V : BigFppfOver B U.left.1 U.left.2 := Over.mk (j ≫ β.hom).left
   have hVhom : V.hom.hom = (BigFppfOver.toScheme B integerBase hZ).map (j ≫ β.hom) := rfl
   refine ⟨V, ?_, fun hcl => ?_, fun T => Iff.symm ?_⟩
   · rw [hVhom, Functor.map_comp]
@@ -183,11 +182,11 @@ theorem exists_open_over_of_points {Q : ObjectProperty (CurveFamily B hZ)}
       cases U
       rfl
     change (curvesProjectionOver B hZ).map (y.map t) = _ at hm
-    change (curvesProjectionOver B hZ).map (y.map t) ≫ eqToHom ((hb T₀).trans h₂) = _
+    show (curvesProjectionOver B hZ).map (y.map t) ≫ eqToHom ((hb T₀).trans h₂) = _
     rw [hm, ← hcanon, Category.assoc, Category.assoc]
     exact congrArg (fun k => eqToHom (hb T) ≫ (Over.map U.hom).map t ≫ k) (eqToHom_trans _ _)
   rw [hWchar T t]
-  change (∃ s : yoneda.obj (y.obj T).base ⟶ W.toFunctor, s ≫ W.ι = yoneda.map a.baseMap) ↔ _
+  show (∃ s : yoneda.obj (y.obj T).base ⟶ W.toFunctor, s ≫ W.ι = yoneda.map a.baseMap) ↔ _
   have hgen : ∀ {U' V' A : BigFppfOver B integerBase hZ} (W' : Subfunctor (yoneda.obj U'))
       (j' : V' ⟶ U') (e' : yoneda.obj V' ≅ W'.toFunctor) (_he' : e'.hom ≫ W'.ι = yoneda.map j')
       (a' : A ⟶ U'),
@@ -211,7 +210,7 @@ theorem exists_open_over_of_points {Q : ObjectProperty (CurveFamily B hZ)}
     refine ⟨Over.homMk (eqToHom (congrArg Comma.left (hb T)).symm ≫ k.left) ?_⟩
     have hk' := congrArg (fun m => (m ≫ β.hom).left) hk
     simp only [Over.comp_left] at hk'
-    change (eqToHom _ ≫ k.left) ≫ (j ≫ β.hom).left = T.hom
+    show (eqToHom _ ≫ k.left) ≫ (j ≫ β.hom).left = T.hom
     rw [Over.comp_left, Category.assoc, ← Category.assoc k.left, hk', hc, Over.eqToHom_left]
     simp
   · rintro ⟨k⟩
@@ -222,7 +221,7 @@ theorem exists_open_over_of_points {Q : ObjectProperty (CurveFamily B hZ)}
     refine ⟨l, (cancel_mono β.hom).mp (Over.OverMorphism.ext ?_)⟩
     simp only [Over.comp_left]
     rw [hc, Over.eqToHom_left]
-    change (eqToHom _ ≫ k.left) ≫ j.left ≫ β.hom.left = _
+    show (eqToHom _ ≫ k.left) ≫ j.left ≫ β.hom.left = _
     have hkw : k.left ≫ j.left ≫ β.hom.left = T.hom :=
       (Over.w k : k.left ≫ (j ≫ β.hom).left = T.hom)
     rw [Category.assoc, hkw]
@@ -284,11 +283,11 @@ private theorem hasFieldPointFibreGenus_iff_range_pointsMap_subset {X F : CurveF
 genus locus of `g` of the family `y(U)`, which is open and closed (the rank locus of the finite
 locally free module `R¹f_*𝒪_X`) and compatible with base change. -/
 theorem exists_clopen_over_isGrcDimOneFibreGenus (g : ℕ) (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ (curvesGrcDimOne B hZ).val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ (curvesGrcDimOne B hZ).val.obj)
     (hy : y ⋙ (curvesGrcDimOne B hZ).val.p = Over.map U.hom) :
-    ∃ V : BigFppfOver B U.left.obj U.left.property, IsOpenImmersion V.hom.hom ∧
+    ∃ V : BigFppfOver B U.left.1 U.left.2, IsOpenImmersion V.hom.hom ∧
       IsClosedImmersion V.hom.hom ∧
-      ∀ T : BigFppfOver B U.left.obj U.left.property,
+      ∀ T : BigFppfOver B U.left.1 U.left.2,
         Nonempty (T ⟶ V) ↔ IsGrcDimOneFibreGenus B hZ g (y.obj T) := by
   let y' := y ⋙ (IsGrcDimOneFamily B hZ).ι
   have hy' : y' ⋙ curvesProjectionOver B hZ = Over.map U.hom := hy
@@ -296,7 +295,7 @@ theorem exists_clopen_over_isGrcDimOneFibreGenus (g : ℕ) (U : BigFppfOver B in
   have hG := CurveFamily.bijective_algebraMap_fibre_of_isGrcDimOneFamily
     (y.obj (Over.mk (𝟙 U.left))).property
   obtain ⟨hclopen, -, -⟩ := G.isClopen_fibreGenusLocus_and_pairwise_disjoint_and_iUnion_eq_univ hG
-  have hchar : ∀ (T : BigFppfOver B U.left.obj U.left.property) (t : T ⟶ Over.mk (𝟙 U.left)),
+  have hchar : ∀ (T : BigFppfOver B U.left.1 U.left.2) (t : T ⟶ Over.mk (𝟙 U.left)),
       CurveFamily.HasFieldPointFibreGenus B hZ (y'.obj T) g ↔
         Set.range (Space.pointsMap B integerBase hZ (schemeSpace (y'.obj T).base).obj
           (schemeSpaceMap (y'.map t).baseMap).hom) ⊆ CurveFamily.fibreGenusLocus B hZ G g := by
@@ -370,10 +369,8 @@ point `y` of `Curves` over `U` lifts along `Curves^{grc,1}_g ⟶ Curves^{grc,1} 
 when the family `y(U)` it classifies has the two properties, which pass to its base changes
 `y(T)`. -/
 theorem factors_curvesGrcDimOneOfGenus_iff_hasFibreGenus (g : ℕ)
-    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.obj U.left.property ⥤
-        CurveFamily B hZ) :
-    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
-        (IsGrcDimOneFibreGenus B hZ g).FullSubcategory,
+    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ) :
+    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ (IsGrcDimOneFibreGenus B hZ g).FullSubcategory,
         z ⋙ (IsGrcDimOneFibreGenus B hZ g).ι ⋙ (IsGrcDimOneFamily B hZ).ι = y) ↔
       IsGrcDimOneFamily B hZ (y.obj (Over.mk (𝟙 U.left))) ∧
         CurveFamily.HasFieldPointFibreGenus B hZ (y.obj (Over.mk (𝟙 U.left))) g := by
@@ -394,10 +391,9 @@ reduced, connected and of dimension `1` and `R¹f_*𝒪_X` is a locally free `�
 lifts along `Curves^{grc,1}_g ⟶ Curves^{grc,1} ⟶ Curves` exactly when the family `y(U)` it
 classifies has these properties. -/
 theorem factors_curvesGrcDimOneOfGenus_iff (g : ℕ) (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
     (_hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) :
-    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
-        (IsGrcDimOneFibreGenus B hZ g).FullSubcategory,
+    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ (IsGrcDimOneFibreGenus B hZ g).FullSubcategory,
         z ⋙ (IsGrcDimOneFibreGenus B hZ g).ι ⋙ (IsGrcDimOneFamily B hZ).ι = y) ↔
       IsGrcDimOneFamily B hZ (y.obj (Over.mk (𝟙 U.left))) ∧
         CurveFamily.HasGenus B hZ (y.obj (Over.mk (𝟙 U.left))) g := by
@@ -414,11 +410,10 @@ along `Curves^{grc,1}_g ⟶ Curves^{grc,1} ⟶ Curves` exactly when `X` has thes
 theorem factors_curvesGrcDimOneOfGenus_over_field_iff (g : ℕ) {k : Type u} [Field k]
     (hk : B.Contains (Spec (.of k))) (X : Over (Spec (.of k))) [IsProper X.hom]
     (hdim : topologicalKrullDim X.left ≤ 1) (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
     (_hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom)
     (e : y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) :
-    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
-        (IsGrcDimOneFibreGenus B hZ g).FullSubcategory,
+    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ (IsGrcDimOneFibreGenus B hZ g).FullSubcategory,
         z ⋙ (IsGrcDimOneFibreGenus B hZ g).ι ⋙ (IsGrcDimOneFamily B hZ).ι = y) ↔
       IsGeometricallyReducedOver X.hom ∧ GeometricallyConnected X.hom ∧
         topologicalKrullDim X.left = 1 ∧ genus X.hom = g := by
@@ -472,21 +467,19 @@ theorem curvesGrcDimOne_genus_decomposition :
           Set.range (Space.pointsMap B integerBase hZ (schemeSpace F.obj.base).obj
             (schemeSpaceMap a.hom.baseMap).hom) ⊆ CurveFamily.fibreGenusLocus B hZ X.obj g)) ∧
     (∀ (g : ℕ) (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
-          (IsGrcDimOneFibreGenus B hZ g).FullSubcategory,
+      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ (IsGrcDimOneFibreGenus B hZ g).FullSubcategory,
           z ⋙ (IsGrcDimOneFibreGenus B hZ g).ι ⋙ (IsGrcDimOneFamily B hZ).ι = y) ↔
         IsGrcDimOneFamily B hZ (y.obj (Over.mk (𝟙 U.left))) ∧
           CurveFamily.HasGenus B hZ (y.obj (Over.mk (𝟙 U.left))) g)) ∧
     (∀ (g : ℕ) (k : Type u) [Field k] (hk : B.Contains (Spec (.of k)))
       (X : Over (Spec (.of k))) [IsProper X.hom] (hdim : topologicalKrullDim X.left ≤ 1)
       (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) →
-      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
-          (IsGrcDimOneFibreGenus B hZ g).FullSubcategory,
+      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤ (IsGrcDimOneFibreGenus B hZ g).FullSubcategory,
           z ⋙ (IsGrcDimOneFibreGenus B hZ g).ι ⋙ (IsGrcDimOneFamily B hZ).ι = y) ↔
         IsGeometricallyReducedOver X.hom ∧ GeometricallyConnected X.hom ∧
           topologicalKrullDim X.left = 1 ∧ genus X.hom = g)) :=

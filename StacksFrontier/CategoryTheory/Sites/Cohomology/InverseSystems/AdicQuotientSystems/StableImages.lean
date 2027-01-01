@@ -115,7 +115,7 @@ theorem exists_boundary_lift_vanishing_of_stableImages
   obtain ⟨c, hc⟩ := (wellFoundedGT_iff_monotone_chain_condition.mp hacc)
     ⟨boundaryStableGradedSubmodule hF p, boundaryStableGradedSubmodule_monotone hF p⟩
   refine ⟨c, fun n x => ?_⟩
-  have he := congrArg (fun P : StableGradedSubmodule hF p => P.val.carrier (n + 1))
+  have he := congrArg (fun P : StableGradedSubmodule hF p => P.1.carrier (n + 1))
     (hc (max c (n + 1)) (le_max_left _ _))
   change boundarySubmodule hF p c (n + 1) =
     boundarySubmodule hF p (max c (n + 1)) (n + 1) at he
@@ -218,8 +218,8 @@ def IsCanonicalActionOnStable (hF : IsAdicQuotientSystem O I F) (p : ℕ)
     AssociatedGraded.classOfPow I m a • DirectSum.of (stableCohomology O I F p) n x =
       DirectSum.of (stableCohomology O I F p) (m + n)
         ⟨((globalModuleCohomology.{u, v, r, w} O p).map
-            (actTo hF m n (m + n) (by omega) a)).hom x.val,
-          map_actTo_mem_stableImage O I F hF p m n (m + n) (by omega) a x.val x.property⟩
+            (actTo hF m n (m + n) (by omega) a)).hom x.1,
+          map_actTo_mem_stableImage O I F hF p m n (m + n) (by omega) a x.1 x.2⟩
 
 /-- Stacks 0GYT's hypothesis: `⨁ₙ Nₙ` satisfies the ascending chain condition as a graded module
 over `⨁ₙ Iⁿ/Iⁿ⁺¹`, for the canonical graded action. -/
@@ -237,8 +237,8 @@ theorem isCanonicalActionOnStable_of_eq (hF : IsAdicQuotientSystem O I F) (p : �
     AssociatedGraded.classOfPow I m a • DirectSum.of (stableCohomology O I F p) n x =
       DirectSum.of (stableCohomology O I F p) k
         ⟨((globalModuleCohomology.{u, v, r, w} O p).map
-            (actTo hF m n k (by omega) a)).hom x.val,
-          map_actTo_mem_stableImage O I F hF p m n k (by omega) a x.val x.property⟩ := by
+            (actTo hF m n k (by omega) a)).hom x.1,
+          map_actTo_mem_stableImage O I F hF p m n k (by omega) a x.1 x.2⟩ := by
   subst k
   exact hc m n a x
 
@@ -257,11 +257,11 @@ theorem map_actTo_mem_liftingSubgroup (hF : IsAdicQuotientSystem O I F) (p k n :
     exact (liftingSubgroup O I F p (k + 0)).zero_mem
   | succ n =>
     obtain ⟨hsStable, xl, hxl, hsx⟩ := (mem_liftingSubgroup_succ_iff O I F p n s).mp hs
-    refine (mem_liftingSubgroup_succ_iff O I F p (k + n) _).mpr ⟨?_, a.val • xl, ?_, ?_⟩
+    refine (mem_liftingSubgroup_succ_iff O I F p (k + n) _).mpr ⟨?_, a.1 • xl, ?_, ?_⟩
     · exact map_actTo_mem_stableImage O I F hF p k (n + 1) (k + (n + 1)) (by omega) a s hsStable
-    · have hzero : a.val • xl.val (n + k) = 0 := by
+    · have hzero : a.1 • xl.1 (n + k) = 0 := by
         rw [← map_mulLift_coord O I F hF p k n a xl, hxl, map_zero]
-      change a.val • xl.val (k + n) = 0
+      change a.1 • xl.1 (k + n) = 0
       rw [Nat.add_comm k n]
       exact hzero
     · exact ι_map_actTo_eq_smul_coord O I F hF p k (n + 1) (k + (n + 1)) (by omega) a s
@@ -273,7 +273,7 @@ def stableLiftingSubgroup (p n : ℕ) : AddSubgroup (stableCohomology O I F p n)
 
 /-- A class of `Nₙ` lies in `Eₙ` exactly when it does so as a class of `Hᵖ(C, IⁿFₙ)`. -/
 theorem mem_stableLiftingSubgroup (p n : ℕ) (x : stableCohomology O I F p n) :
-    x ∈ stableLiftingSubgroup O I F p n ↔ x.val ∈ liftingSubgroup O I F p n := Iff.rfl
+    x ∈ stableLiftingSubgroup O I F p n ↔ x.1 ∈ liftingSubgroup O I F p n := Iff.rfl
 
 /-- The canonical graded action on `⨁ₙ Nₙ` preserves the graded submodule `⨁ₙ Eₙ`. -/
 theorem stableLiftingSubgroup_classOfPow_smul (hF : IsAdicQuotientSystem O I F) (p : ℕ)
@@ -284,7 +284,7 @@ theorem stableLiftingSubgroup_classOfPow_smul (hF : IsAdicQuotientSystem O I F) 
       AssociatedGraded.classOfPow I k a • DirectSum.of (stableCohomology O I F p) n s =
         DirectSum.of (stableCohomology O I F p) (k + n) t := by
   refine ⟨_, ?_, hcanonical k n a s⟩
-  exact map_actTo_mem_liftingSubgroup O I F hF p k n a s.val hs
+  exact map_actTo_mem_liftingSubgroup O I F hF p k n a s.1 hs
 
 /-- Stacks 0GYT's successive approximation: one finite family of elements of `I` such that above
 a uniform degree every element of `Ker(M → Hᵖ(C, Fₙ₊₁))` is a combination of elements of
@@ -292,9 +292,9 @@ a uniform degree every element of `Ker(M → Hᵖ(C, Fₙ₊₁))` is a combinat
 theorem exists_approx_of_stableImages (hF : IsAdicQuotientSystem O I F) (p : ℕ)
     (hACC : HasStableGradedACC O I F hF p) :
     ∃ (t : ℕ) (a : Fin t → ↥(GlobalSectionRing O)) (c : ℕ), (∀ i, a i ∈ I) ∧
-      ∀ n, c ≤ n → ∀ x : cohomologyLimit O F p, x.val (n + 1) = 0 →
+      ∀ n, c ≤ n → ∀ x : cohomologyLimit O F p, x.1 (n + 1) = 0 →
         ∃ y : Fin t → cohomologyLimit O F p,
-          (∀ i, (y i).val n = 0) ∧ (x - ∑ i, a i • y i).val (n + 2) = 0 := by
+          (∀ i, (y i).1 n = 0) ∧ (x - ∑ i, a i • y i).1 (n + 2) = 0 := by
   classical
   obtain ⟨action, hcanonical, hnoeth⟩ := hACC
   let := action
@@ -315,9 +315,9 @@ theorem exists_approx_of_stableImages (hF : IsAdicQuotientSystem O I F) (p : ℕ
   obtain ⟨sg, ag, c, hc⟩ :=
     AssociatedGraded.exists_eventual_degree_one_generators I hgraded E hhom
   let e := Fintype.equivFin sg
-  refine ⟨Fintype.card sg, fun i => (ag (e.symm i)).val, c, ?_, ?_⟩
+  refine ⟨Fintype.card sg, fun i => (ag (e.symm i)).1, c, ?_, ?_⟩
   · intro i
-    simpa only [pow_one] using (ag (e.symm i)).property
+    simpa only [pow_one] using (ag (e.symm i)).2
   · intro n hn x hx
     obtain ⟨tt, htStable, ht⟩ := exists_stable_lift O I F hF p (n + 1) x hx
     have htE : DirectSum.of (stableCohomology O I F p) (n + 2) ⟨tt, htStable⟩ ∈ E :=
@@ -325,8 +325,8 @@ theorem exists_approx_of_stableImages (hF : IsAdicQuotientSystem O I F) (p : ℕ
         ((mem_liftingSubgroup_succ_iff O I F p (n + 1) tt).mpr ⟨htStable, x, hx, ht⟩)
     obtain ⟨z, hz, htz⟩ := hc (n + 1) (by omega) ⟨tt, htStable⟩ htE
     have hzx (i : sg) : ∃ yl : cohomologyLimit O F p,
-        yl.val n = 0 ∧ gradedIncl O I F p (n + 1) (z i).val = yl.val (n + 1) := by
-      obtain ⟨-, yl, hyl, hzy⟩ := (mem_liftingSubgroup_succ_iff O I F p n (z i).val).mp
+        yl.1 n = 0 ∧ gradedIncl O I F p (n + 1) (z i).1 = yl.1 (n + 1) := by
+      obtain ⟨-, yl, hyl, hzy⟩ := (mem_liftingSubgroup_succ_iff O I F p n (z i).1).mp
         ((hE _ _).mp (hz i))
       exact ⟨yl, hyl, hzy⟩
     choose yl hyl hzy using hzx
@@ -337,12 +337,12 @@ theorem exists_approx_of_stableImages (hF : IsAdicQuotientSystem O I F) (p : ℕ
         (DirectSum.component ↥(GlobalSectionRing O) ℕ (stableCohomology O I F p) (n + 2)))
     have heval (i : sg) : ev (AssociatedGraded.classOfPow I 1 (ag i) •
         DirectSum.of (stableCohomology O I F p) (n + 1) (z i)) =
-          (ag i).val • (yl i).val (n + 2) := by
+          (ag i).1 • (yl i).1 (n + 2) := by
       rw [isCanonicalActionOnStable_of_eq O I F hF p hcanonical 1 (n + 1) (n + 2) (by omega)
         (ag i) (z i)]
       exact (gradedIncl_stableIncl_of O I F p (n + 2) _).trans
-        (ι_map_actTo_eq_smul_coord O I F hF p 1 (n + 1) (n + 2) (by omega) (ag i) (z i).val
-          (z i).property (yl i) (hzy i))
+        (ι_map_actTo_eq_smul_coord O I F hF p 1 (n + 1) (n + 2) (by omega) (ag i) (z i).1
+          (z i).2 (yl i) (hzy i))
     have hevt : ev (DirectSum.of (stableCohomology O I F p) (n + 2) ⟨tt, htStable⟩) =
         gradedIncl O I F p (n + 2) tt :=
       gradedIncl_stableIncl_of O I F p (n + 2) ⟨tt, htStable⟩
@@ -356,8 +356,8 @@ theorem exists_approx_of_stableImages (hF : IsAdicQuotientSystem O I F) (p : ℕ
     rw [hsum]
     calc ∑ i : sg, ev (AssociatedGraded.classOfPow I 1 (ag i) •
             DirectSum.of (stableCohomology O I F p) (n + 1) (z i))
-        = ∑ i : sg, (ag i).val • (yl i).val (n + 2) := Finset.sum_congr rfl fun i _ => heval i
-      _ = _ := (Equiv.sum_comp e.symm fun i : sg => (ag i).val • (yl i).val (n + 2)).symm
+        = ∑ i : sg, (ag i).1 • (yl i).1 (n + 2) := Finset.sum_congr rfl fun i _ => heval i
+      _ = _ := (Equiv.sum_comp e.symm fun i : sg => (ag i).1 • (yl i).1 (n + 2)).symm
 
 /-- **Stacks Project, Tag 0GYT.** For an inverse system of sheaves of modules on a site with
 `Fₙ = Fₙ₊₁/IⁿFₙ₊₁`, the ascending chain condition on `⨁ₙ Nₙ` as a graded `⨁ₙ Iⁿ/Iⁿ⁺¹`-module,

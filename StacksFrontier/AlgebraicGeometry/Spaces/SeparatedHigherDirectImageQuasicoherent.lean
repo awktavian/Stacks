@@ -62,14 +62,11 @@ on `n`; the case `n = 0` is Stacks 03M9.
 * [Stacks Project, Tag 03M9](https://stacks.math.columbia.edu/tag/03M9)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -78,13 +75,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-private instance (priority := high) hasPullback_presheaf_SeparatedHigherDirectImageQuasicoherent
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- A base change of a separated morphism of algebraic spaces is separated (Stacks 03KL,
 part (1)), for an arbitrary cartesian square of algebraic spaces. -/
@@ -106,44 +96,43 @@ variable {X Y : AlgebraicSpaces B S hS}
 an exact sequence `A ⟶ B ⟶ C ⟶ 0` of `𝒪_X`-modules with `A` and `B` quasi-coherent, the module
 `C` is quasi-coherent, being the cokernel of `A ⟶ B` (Stacks 03M1). -/
 theorem isQuasicoherentOnSite_X₃_of_exact_of_epi
-    {T : ShortComplex (Modules.{u, u} B S hS X.obj X.property)} (hT : T.Exact) (hg : Epi T.g)
+    {T : ShortComplex (Modules.{u, u} B S hS X.1 X.2)} (hT : T.Exact) (hg : Epi T.g)
     (h₁ : T.X₁.IsQuasicoherentOnSite) (h₂ : T.X₂.IsQuasicoherentOnSite) :
     T.X₃.IsQuasicoherentOnSite :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso
     (IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel T.f) hT.gIsCokernel)
-    (isQuasicoherentOnSite_cokernel_unconditional B S hS X.obj X.property T.f)
+    (isQuasicoherentOnSite_cokernel_unconditional B S hS X.1 X.2 T.f)
 
 /-- **Stacks 0720 over an affine base, for a separated source.**  Let `f : X ⟶ Y` be a
 quasi-compact and separated morphism of algebraic spaces over `S` whose target is affine and
 whose source is quasi-compact.  Then `R^n f_*𝓕` is quasi-coherent for every quasi-coherent
 `𝒪_X`-module `𝓕` and every `n`. -/
 theorem isQuasicoherentOnSite_rightDerived_of_isSeparated_of_isAffineSpace (f : X ⟶ Y)
-    (hY : IsAffineSpace B S hS Y.obj) (hX : IsQuasiCompactSpace B S hS X.obj)
+    (hY : IsAffineSpace B S hS Y.1) (hX : IsQuasiCompactSpace B S hS X.1)
     (hfqc : IsQuasiCompact B S hS f.hom) (hf : IsSeparated B S hS f.hom) (n : ℕ)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     (((modulePushforward B S hS f).rightDerived n).obj F).IsQuasicoherentOnSite := by
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := enoughInjectives_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := enoughInjectives_modules B S hS X.1 X.2
   have hZ := BigFppfSite.contains_terminal B
   obtain ⟨W, p, hW, hpsurj, hpet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hX
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX
   let U : AlgebraicSpaces B S hS := schemeSpace W
   let g : U ⟶ X := ObjectProperty.homMk p
   have hg : IsEtale B S hS g.hom := hpet
-  have := hasInjectiveResolutions_modules B S hS U.obj U.property
-  have hU : IsAffineSpace B S hS U.obj := isAffineSpace_yoneda B S hS W hW
+  have := hasInjectiveResolutions_modules B S hS U.1 U.2
+  have hU : IsAffineSpace B S hS U.1 := isAffineSpace_yoneda B S hS W hW
   have hgf : IsAffineHom B S hS (g ≫ f).hom :=
     isAffineHom_of_isAffineSpace_source_of_isAffineSpace_target B S hS hZ _ hU hY
   have hgaff : IsAffineHom B S hS g.hom :=
     isAffineHom_of_isAffineHom_comp_of_isSeparated B S hS g.hom f.hom hgf hf
   have hgqc : IsQuasiCompact B S hS g.hom :=
-    isQuasiCompact_of_isAffineHom' B S hS g.hom U.property X.property hgaff
+    isQuasiCompact_of_isAffineHom' B S hS g.hom U.2 X.2 hgaff
   have hgqs : IsQuasiSeparated B S hS g.hom :=
-    isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isAffineHom B S hS g.hom U.property
-        X.property hgaff)
+    isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isAffineHom B S hS g.hom U.2 X.2 hgaff)
   have hfqs : IsQuasiSeparated B S hS f.hom := isQuasiSeparated_of_isSeparated B S hS hf
-  have hvan : ∀ (H : Modules.{u, u} B S hS U.obj U.property), H.IsQuasicoherentOnSite → ∀ q, 0 < q →
+  have hvan : ∀ (H : Modules.{u, u} B S hS U.1 U.2), H.IsQuasicoherentOnSite → ∀ q, 0 < q →
       IsZero (((modulePushforward B S hS f).rightDerived q).obj
         ((modulePushforward B S hS g).obj H)) := fun H hH q hq ↦
     (isZero_rightDerived_modulePushforward_of_isAffineHom_of_isQuasicoherent B S hS (g ≫ f) hgf
@@ -163,15 +152,15 @@ theorem isQuasicoherentOnSite_rightDerived_of_isSeparated_of_isAffineSpace (f : 
     have hH : H.IsQuasicoherentOnSite := isQuasicoherentOnSite_etaleModulePullback B S hS g hg F hF
     have hgH : ((modulePushforward B S hS g).obj H).IsQuasicoherentOnSite :=
       isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS g hgqc hgqs H hH
-    let E : ShortComplex (Modules.{u, u} B S hS X.obj X.property) :=
+    let E : ShortComplex (Modules.{u, u} B S hS X.1 X.2) :=
       ShortComplex.mk (adj.unit.app F) (cokernel.π (adj.unit.app F)) (cokernel.condition _)
     have hE : E.ShortExact :=
       { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel _) }
-    have : ((𝟭 (Modules.{u, u} B S hS X.obj X.property)).obj F).IsQuasicoherentOnSite := hF
+    have : ((𝟭 (Modules.{u, u} B S hS X.1 X.2)).obj F).IsQuasicoherentOnSite := hF
     have : ((etaleModulePullback.{u, u} B S hS g hg ⋙ modulePushforward B S hS g).obj
       F).IsQuasicoherentOnSite := hgH
     have hG : (cokernel (adj.unit.app F)).IsQuasicoherentOnSite :=
-      isQuasicoherentOnSite_cokernel_unconditional B S hS X.obj X.property (adj.unit.app F)
+      isQuasicoherentOnSite_cokernel_unconditional B S hS X.1 X.2 (adj.unit.app F)
     obtain ⟨delta, -, hwin⟩ :=
       Stacks.Cohomology.RightDerivedDelta.exists_delta_exact_composableArrows₅ hE
         (modulePushforward B S hS f)
@@ -184,8 +173,8 @@ morphism of algebraic spaces over `S` and let `𝓕` be a quasi-coherent `𝒪_X
 `R^n f_*𝓕` is quasi-coherent for every `n`. -/
 theorem isQuasicoherentOnSite_rightDerived_modulePushforward_of_isSeparated (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hf : IsSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) (n : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     (((modulePushforward B S hS f).rightDerived n).obj F).IsQuasicoherentOnSite :=
   have : F.IsQuasicoherentOnSite := hF
   isQuasicoherentOnSite_rightDerived_of_forall_affine_chart B S hS f hfqc
@@ -195,7 +184,7 @@ theorem isQuasicoherentOnSite_rightDerived_modulePushforward_of_isSeparated (f :
     fun V hV hqc _ hX ↦
       isQuasicoherentOnSite_rightDerived_of_isSeparated_of_isAffineSpace B S hS
         (chartBaseChangeProjection B S hS f V)
-        (isAffineSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj V) hV) hX hqc
+        (isAffineSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj V) hV) hX hqc
         (isSeparated_of_isPullback_algebraicSpaces B S hS
           (isPullback_chartBaseChangeInclusion B S hS f V) hf) n _
         (isQuasicoherentOnSite_etaleModulePullback B S hS (chartBaseChangeInclusion B S hS f V)

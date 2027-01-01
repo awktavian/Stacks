@@ -106,10 +106,6 @@ first half, split off for that reason alone.
 * [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -156,22 +152,15 @@ would override the `HasDerivedCategory.standard` models used in this directory. 
 abbrev restrictModulesToSlice : Modules X ⥤ Modules (X.over U) :=
   SheafOfModules.overFunctor.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) U
 
-omit [HasWeakSheafify (X.J.over U) AddCommGrpCat.{u}]
-    [(X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Restriction of sheaves of modules to the slice site over `U` is additive. -/
-theorem additive_restrictModulesToSlice : (restrictModulesToSlice X U).Additive where
+instance additive_restrictModulesToSlice : (restrictModulesToSlice X U).Additive where
   map_add := by intros; rfl
 
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_restrictModulesToSlice
-
 /-- Restriction of sheaves of modules to the slice site over `U` preserves colimits. -/
-theorem preservesColimitsOfSize_restrictModulesToSlice :
+instance preservesColimitsOfSize_restrictModulesToSlice :
     PreservesColimitsOfSize.{u, u} (restrictModulesToSlice X U) :=
   Stacks.SheafOfModules.pushforward_preservesColimits (J := X.J.over U) (K := X.J)
     (Over.forget U) (𝟙 (((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).over U))
-
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.preservesColimitsOfSize_restrictModulesToSlice
 
 variable (N : SheafOfModules.Submodule
   (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
@@ -230,6 +219,14 @@ theorem adicQuotientModuleπ_comp_adicQuotientModuleOverIso (n : ℕ) :
       Stacks.Sites.adicQuotientModuleπ (X := X.over U) (overIdeal I U) n :=
   π_comp_cokernelOverIsoOfEq X U (overIdeal_idealPow X U I n)
 
+/-- The restriction of the projection `𝒪 ⟶ 𝒪/ℐⁿ` to the slice site over `U` is an
+epimorphism. -/
+instance epi_restrictModulesToSlice_map_adicQuotientModuleπ (n : ℕ) :
+    Epi ((restrictModulesToSlice X U).map (Stacks.Sites.adicQuotientModuleπ (X := X) I n)) := by
+  rw [← epi_comp_iff_of_isIso _ (adicQuotientModuleOverIso X U I n).hom,
+    adicQuotientModuleπ_comp_adicQuotientModuleOverIso]
+  exact Stacks.Sites.epi_adicQuotientModuleπ (X := X.over U) (overIdeal I U) n
+
 /-- **The identification of the restricted adic quotients is compatible with the transition
 maps of the tower.** -/
 @[reassoc]
@@ -241,7 +238,7 @@ theorem adicQuotientModuleMap_comp_adicQuotientModuleOverIso {m n : ℕ} (hmn : 
   refine (cancel_epi ((restrictModulesToSlice X U).map
     (Stacks.Sites.adicQuotientModuleπ (X := X) I n))).1 ?_
   rw [← Category.assoc, ← (restrictModulesToSlice X U).map_comp,
-    Stacks.Sites.adicQuotientModuleπ_comp_adicQuotientModuleMap (X := X),
+    Stacks.Sites.adicQuotientModuleπ_comp_adicQuotientModuleMap,
     adicQuotientModuleπ_comp_adicQuotientModuleOverIso, ← Category.assoc,
     adicQuotientModuleπ_comp_adicQuotientModuleOverIso]
   exact (Stacks.Sites.adicQuotientModuleπ_comp_adicQuotientModuleMap (X := X.over U)
@@ -276,11 +273,9 @@ def adicQuotientTowerOverNatTrans :
 
 /-- Each component of `AlgebraicGeometry.RingedSite.adicQuotientTowerOverNatTrans` is an
 isomorphism. -/
-theorem isIso_adicQuotientTowerOverNatTrans_app (n : ℕᵒᵖ) :
+instance isIso_adicQuotientTowerOverNatTrans_app (n : ℕᵒᵖ) :
     IsIso ((adicQuotientTowerOverNatTrans X U I).app n) :=
   inferInstanceAs (IsIso (adicQuotientModuleOverIso X U I (unop n + 1)).hom)
-
-attribute [local instance] AlgebraicGeometry.RingedSite.isIso_adicQuotientTowerOverNatTrans_app
 
 /-- **Restriction to a slice site carries the tower `n ↦ 𝒪/ℐⁿ⁺¹` to the tower
 `n ↦ 𝒪_U/(ℐ|_U)ⁿ⁺¹`**, naturally in the index. -/

@@ -64,17 +64,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 subspaces with the same points. -/
 theorem openComplementOfClosedSubspace_eq_openComplement {G : AlgebraicSpaces B S hS}
     (Z : ClosedSubspaces B S hS G.obj) :
-    (openComplementOfClosedSubspace B S hS G Z).val = openComplement B S hS Z.val := by
-  have hpts : Set.range (pointsMap B S hS _ (openComplementOfClosedSubspace B S hS G Z).val.ι) =
-      Set.range (pointsMap B S hS _ (openComplement B S hS Z.val).ι) := by
+    (openComplementOfClosedSubspace B S hS G Z).1 = openComplement B S hS Z.1 := by
+  have hpts : Set.range (pointsMap B S hS _ (openComplementOfClosedSubspace B S hS G Z).1.ι) =
+      Set.range (pointsMap B S hS _ (openComplement B S hS Z.1).ι) := by
     have h := subspacePointSet_openComplement B S hS G Z
     simp only [subspacePointSet] at h
     rw [h, range_pointsMap_ι_openComplement]
   exact le_antisymm
     (le_of_range_pointsMap_ι_subset B S hS
-      (isOpenSubspace_openComplement B S hS G.property Z.val Z.property) hpts.le)
-    (le_of_range_pointsMap_ι_subset B S hS
-        (openComplementOfClosedSubspace B S hS G Z).property hpts.ge)
+      (isOpenSubspace_openComplement B S hS G.property Z.1 Z.2) hpts.le)
+    (le_of_range_pointsMap_ι_subset B S hS (openComplementOfClosedSubspace B S hS G Z).2 hpts.ge)
 
 /-- A morphism which is an isomorphism over an open subspace `O` identifies the preimage of `O`
 with `O`. -/
@@ -114,7 +113,7 @@ variable (i : Fin n) {G : AlgebraicSpaces B S hS} (a : G ⟶ D.space)
   (e : AlgebraicSpaces.fiberProduct B S hS w (D.restrictionFst i a) ≅ X')
   (he : e.hom ≫ bl = ObjectProperty.homMk (pullback.snd w.hom (D.restrictionFst i a).hom))
 
-include e in
+include he in
 /-- **The glued blowing up satisfies the conditions of Stacks 0BB1 and is decent.** -/
 theorem hasLocallyFiniteIrreducibleComponents_and_isDecentSpace_of_restriction
     (hGdec : IsDecentSpace B S hS G.obj)
@@ -122,18 +121,18 @@ theorem hasLocallyFiniteIrreducibleComponents_and_isDecentSpace_of_restriction
     (hX'fin : HasLocallyFiniteIrreducibleComponents B S hS X'.obj)
     (hw : IsIso (pullback.snd w.hom (openComplement B S hS (closedPointSubspace B S hS
       (pointsMap B S hS _ (D.restrictionFst i a).hom t)
-      (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)).val).ι))
+      (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)).1).ι))
     (hwbl : IsBlowupAlong B S hS (closedPointSubspace B S hS
       (pointsMap B S hS _ (D.restrictionFst i a).hom t)
       (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)) w) :
     HasLocallyFiniteIrreducibleComponents B S hS W.obj ∧ IsDecentSpace B S hS W.obj := by
   set T := closedPointSubspace B S hS (pointsMap B S hS _ (D.restrictionFst i a).hom t)
     (D.isClosed_singleton_pointsMap_restrictionFst i a ht htu)
-  have hoc : IsOpenSubspace B S hS (openComplement B S hS T.val) :=
-    isOpenSubspace_openComplement B S hS G.property T.val T.property
-  have hO : IsOpenSubspace B S hS ((openComplement B S hS T.val).preimage w.hom) :=
+  have hoc : IsOpenSubspace B S hS (openComplement B S hS T.1) :=
+    isOpenSubspace_openComplement B S hS G.property T.1 T.2
+  have hO : IsOpenSubspace B S hS ((openComplement B S hS T.1).preimage w.hom) :=
     isOpenSubspace_preimage B S hS w.hom _ G.property W.property hoc
-  have hiso : IsIso ((openComplement B S hS T.val).fromPreimage w.hom) :=
+  have hiso : IsIso ((openComplement B S hS T.1).fromPreimage w.hom) :=
     isIso_fromPreimage_of_isIso_pullback_snd _ _ hw
   have hfin : HasLocallyFiniteIrreducibleComponents B S hS W.obj := by
     refine hasLocallyFiniteIrreducibleComponents_of_isEtale_cover_two B S hS W.property hO.1
@@ -141,7 +140,7 @@ theorem hasLocallyFiniteIrreducibleComponents_and_isDecentSpace_of_restriction
       (D.gluedFst i a w).hom (isEtale_ι_of_isOpenSubspace hO)
       (D.isEtale_gluedFst i a w)
       (hasLocallyFiniteIrreducibleComponents_of_iso B S hS
-        (asIso ((openComplement B S hS T.val).fromPreimage w.hom)).symm
+        (asIso ((openComplement B S hS T.1).fromPreimage w.hom)).symm
         (hasLocallyFiniteIrreducibleComponents_of_isEtale B S hS hGfin
           (isEtale_ι_of_isOpenSubspace hoc)))
       (hasLocallyFiniteIrreducibleComponents_of_iso B S hS ((ObjectProperty.ι _).mapIso e.symm)
@@ -151,7 +150,7 @@ theorem hasLocallyFiniteIrreducibleComponents_and_isDecentSpace_of_restriction
         (AlgebraicSpaces.isPullback_fiberProduct B S hS w (D.restrictionFst i a)) x t hx
       exact Or.inr ⟨y, hy⟩
     · left
-      have h := subspacePointSet_preimage B S hS w.hom (openComplement B S hS T.val)
+      have h := subspacePointSet_preimage B S hS w.hom (openComplement B S hS T.1)
       simp only [subspacePointSet] at h
       rw [h, Set.mem_preimage, range_pointsMap_ι_openComplement,
         range_pointsMap_ι_closedPointSubspace]
@@ -161,8 +160,7 @@ theorem hasLocallyFiniteIrreducibleComponents_and_isDecentSpace_of_restriction
       (openComplementOfClosedSubspace B S hS G T) T hwbl (by
         rw [subspacePointSet_openComplement, compl_compl])
     rwa [openComplementOfClosedSubspace_eq_openComplement] at hd
-  · exact isDecentSpace_of_iso B S hS (asIso
-      ((openComplement B S hS T.val).fromPreimage w.hom)).symm
+  · exact isDecentSpace_of_iso B S hS (asIso ((openComplement B S hS T.1).fromPreimage w.hom)).symm
       (isDecentSpace_of_isOpenSubspace B S hS G.property hGdec hoc)
 
 include he in
@@ -198,7 +196,7 @@ theorem exists_iso_fiberProduct_normalizationHom_comp
   refine ⟨ObjectProperty.isoMk _ (iso1 ≪≫ asIso m' ≪≫ eQ.symm), ?_⟩
   apply ObjectProperty.hom_ext
   have hsnd : e.hom.hom ≫ bl.hom = (D.gluedSnd i a w).hom := congrArg (fun k => k.hom) he
-  change (iso1.hom ≫ m' ≫ eQ.inv) ≫ q.hom ≫ (D.restrictionHom i a).hom =
+  show (iso1.hom ≫ m' ≫ eQ.inv) ≫ q.hom ≫ (D.restrictionHom i a).hom =
     pullback.snd (NW.hom ≫ w.hom ≫ a.hom) (D.toSpaceHom i).hom
   rw [hqeq]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
@@ -266,7 +264,7 @@ theorem exists_isNormalizedBlowupAtClosedPoint_lift
   have hwbl := D.isBlowupAlong_of_isBlowupAlong_restriction i a ht htu e he ha hbl' hw
   have hX'fin := N.hasLocallyFiniteIrreducibleComponents X'.property
   obtain ⟨hWfin, hWdec⟩ := D.hasLocallyFiniteIrreducibleComponents_and_isDecentSpace_of_restriction
-    i a ht htu e hGdec hGfin hX'fin hw hwbl
+    i a ht htu e he hGdec hGfin hX'fin hw hwbl
   obtain ⟨NW⟩ := nonempty_normalizationData B S hS W.property hWfin
   have hb := isNormalizedBlowupAtClosedPoint_comp hGdec hGfin
     (isBlowupAtClosedPoint_of_isBlowupAlong hwbl) NW
@@ -281,7 +279,7 @@ theorem exists_isNormalizedBlowupAtClosedPoint_lift
           ⟨p, hp⟩
         rw [D.range_pointsMap_ι_openAwayFromPoints] at hmem
         exact hmem ⟨i, rfl⟩
-    change IsIso (pullback.snd ((normalizationHom NW ≫ w).hom ≫ a.hom) _)
+    show IsIso (pullback.snd ((normalizationHom NW ≫ w).hom ≫ a.hom) _)
     rw [← he₀]
     infer_instance
   · exact D.exists_iso_fiberProduct_normalizationHom_comp i a e he hX'fin NW N eQ hqeq

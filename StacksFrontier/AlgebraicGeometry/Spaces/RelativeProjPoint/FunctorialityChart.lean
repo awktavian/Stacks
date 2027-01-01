@@ -109,9 +109,9 @@ theorem sectionOfPoint_fibreToSpace (T : BigFppfOver B S hS) (f : yoneda.obj T �
     apply (d.pointEquivOver T f (d.fibreHom T f)).symm.injective
     rw [Equiv.symm_apply_apply]
     apply Subtype.ext
-    change d.fibreToSpace T f = yoneda.map (𝟙 _) ≫ d.fibreToSpace T f
+    show d.fibreToSpace T f = yoneda.map (𝟙 _) ≫ d.fibreToSpace T f
     rw [CategoryTheory.Functor.map_id, Category.id_comp]
-  change (d.pointEquivProjOver T f (d.fibreHom T f) ⟨_, _⟩).val = _
+  show (d.pointEquivProjOver T f (d.fibreHom T f) ⟨_, _⟩).1 = _
   rw [pointEquivProjOver_apply, h, CategoryTheory.Functor.map_id, Category.id_comp]
 
 /-- A morphism of fibres lying over a morphism `k` of test objects, read on the relative Projs,
@@ -169,7 +169,7 @@ theorem range_subset_chartDomain_of_mem (T : BigFppfOver B S hS) (f : yoneda.obj
       (hψ.chartDomain T f : Set _) := by
   rintro _ ⟨y, rfl⟩
   rw [CategoryTheory.Functor.map_comp, Scheme.Hom.comp_apply, toScheme_map_openSubHom]
-  exact ((BigFppfOver.toScheme B S hS).map r y).property
+  exact ((BigFppfOver.toScheme B S hS).map r y).2
 
 /-- **The chart maps into `U(ψ)`.** -/
 def chartToSubfunctor (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) :
@@ -194,7 +194,7 @@ theorem range_yoneda_map_chartIncl (T : BigFppfOver B S hS) (f : yoneda.obj T �
     Subfunctor.range (yoneda.map (hψ.chartIncl T f)) =
       hψ.relativeMapSubfunctor.preimage (dQ.fibreToSpace T f) := by
   ext ⟨T'⟩ r
-  change (∃ h, h ≫ hψ.chartIncl T f = r) ↔
+  show (∃ h, h ≫ hψ.chartIncl T f = r) ↔
     (dQ.fibreToSpace T f).app (op T') r ∈ hψ.relativeMapSubfunctor.obj (op T')
   have e : (dQ.fibreToSpace T f).app (op T') r =
       yonedaEquiv (yoneda.map r ≫ dQ.fibreToSpace T f) := by
@@ -254,7 +254,7 @@ theorem chartToSubfunctor_comp (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
 def chartMapHom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) :
     hψ.chartObj T f ⟶ dP.fibre T f :=
   (dP.pointEquivOver T f (hψ.chartIncl T f ≫ dQ.fibreHom T f)
-    ⟨hψ.chartToSubfunctor T f ≫ hψ.relativeMapSpaceHom, hψ.chartToSubfunctor_comp T f⟩).val
+    ⟨hψ.chartToSubfunctor T f ≫ hψ.relativeMapSpaceHom, hψ.chartToSubfunctor_comp T f⟩).1
 
 /-- `chartMapHom` lies over `T`: composed with the projection `P ×_X T ⟶ T` it is the inclusion of
 the chart followed by the projection `Q ×_X T ⟶ T`. -/
@@ -262,7 +262,7 @@ the chart followed by the projection `Q ×_X T ⟶ T`. -/
 theorem chartMapHom_fibreHom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) :
     hψ.chartMapHom T f ≫ dP.fibreHom T f = hψ.chartIncl T f ≫ dQ.fibreHom T f :=
   (dP.pointEquivOver T f (hψ.chartIncl T f ≫ dQ.fibreHom T f)
-    ⟨hψ.chartToSubfunctor T f ≫ hψ.relativeMapSpaceHom, hψ.chartToSubfunctor_comp T f⟩).property
+    ⟨hψ.chartToSubfunctor T f ≫ hψ.relativeMapSpaceHom, hψ.chartToSubfunctor_comp T f⟩).2
 
 /-- `chartMapHom` followed by `P ×_X T ⟶ P` is the chart map into `U(ψ)` followed by
 `r_ψ : U(ψ) ⟶ P`. -/
@@ -305,7 +305,7 @@ theorem toScheme_map_chartMapHom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ 
   have hx : yonedaEquiv (yoneda.map (hψ.chartIncl T f) ≫ dQ.fibreToSpace T f) ∈
       hψ.relativeMapSubfunctor.obj (op (hψ.chartObj T f)) := by
     rw [← hψ.chartToSubfunctor_ι, yonedaEquiv_comp]
-    exact (yonedaEquiv (hψ.chartToSubfunctor T f)).property
+    exact (yonedaEquiv (hψ.chartToSubfunctor T f)).2
   have hd : IsDefinedOn dP dQ hψ.hom T f (hψ.chartIncl T f ≫ dQ.fibreHom T f)
       (yoneda.map (hψ.chartIncl T f) ≫ dQ.fibreToSpace T f) hu :=
     (hψ.mem_relativeMapSubfunctor_iff T f _ _ hu).1 hx
@@ -315,7 +315,7 @@ theorem toScheme_map_chartMapHom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ 
     apply yonedaEquiv.injective
     rw [yonedaEquiv_comp, ← hψ.app_relativeMapSpaceHom T f _ _ hu hd hx]
     congr 1
-  change (dP.pointEquivProjOver T f _ ⟨_, _⟩).val = _
+  show (dP.pointEquivProjOver T f _ ⟨_, _⟩).1 = _
   refine (dP.sectionOfPoint_congr T f _ hpt _ (pointHomOn_comp dP dQ hψ.hom T f _ _ hu hd)).trans ?_
   rw [sectionOfPoint_pointHomOn]
   congr 1
@@ -360,7 +360,7 @@ theorem range_chartIncl_comp_subset (cQ : dQ.fibre T' f' ⟶ dQ.fibre T f)
       (hψ.chartDomain T f : Set _) := by
   rw [← hψ.mem_relativeMapSubfunctor_fibre_iff, CategoryTheory.Functor.map_comp, Category.assoc,
     hcQ, ← hψ.chartToSubfunctor_ι, yonedaEquiv_comp]
-  exact (yonedaEquiv (hψ.chartToSubfunctor T' f')).property
+  exact (yonedaEquiv (hψ.chartToSubfunctor T' f')).2
 
 /-- **A morphism of fibres of `Q` restricts to the charts of `U(ψ)`.** -/
 def chartTransition (cQ : dQ.fibre T' f' ⟶ dQ.fibre T f)

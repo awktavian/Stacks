@@ -68,19 +68,20 @@ theorem fittingIdeal_kaehlerDifferential_le_noetherDifferent :
     Module.Finite.iff_fg.mpr (KaehlerDifferential.ideal_fg A B)
   let g := kaehlerIdealToBaseChange A B
   have hg : ∀ x y : I, g (x * y) = 0 := fun x y ↦ by
-    change (1 : B) ⊗ₜ[B ⊗[A] B] ((x : B ⊗[A] B) • y) = 0
+    show (1 : B) ⊗ₜ[B ⊗[A] B] ((x : B ⊗[A] B) • y) = 0
     rw [← TensorProduct.smul_tmul]
-    change (Algebra.TensorProduct.lmul' A (x : B ⊗[A] B) * 1) ⊗ₜ[B ⊗[A] B] y = 0
-    rw [show Algebra.TensorProduct.lmul' A (x : B ⊗[A] B) = 0 from x.property, zero_mul,
+    show (Algebra.TensorProduct.lmul' A (x : B ⊗[A] B) * 1) ⊗ₜ[B ⊗[A] B] y = 0
+    rw [show Algebra.TensorProduct.lmul' A (x : B ⊗[A] B) = 0 from x.2, zero_mul,
       TensorProduct.zero_tmul]
   have hsurj : Function.Surjective g := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => exact ⟨0, map_zero g⟩
     | tmul b x =>
       refine ⟨(b ⊗ₜ[A] (1 : B)) • x, ?_⟩
-      change (1 : B) ⊗ₜ[B ⊗[A] B] ((b ⊗ₜ[A] (1 : B)) • x) = _
+      show (1 : B) ⊗ₜ[B ⊗[A] B] ((b ⊗ₜ[A] (1 : B)) • x) = _
       rw [← TensorProduct.smul_tmul]
-      change (Algebra.TensorProduct.lmul' A (b ⊗ₜ[A] (1 : B)) * 1) ⊗ₜ x = _
+      show (Algebra.TensorProduct.lmul' A (b ⊗ₜ[A] (1 : B)) * 1) ⊗ₜ x = _
       rw [Algebra.TensorProduct.lmul'_apply_tmul, mul_one, mul_one]
     | add z₁ z₂ h₁ h₂ =>
       obtain ⟨x₁, rfl⟩ := h₁

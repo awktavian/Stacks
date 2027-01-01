@@ -63,12 +63,11 @@ is cut out here by an arbitrary closed subspace of `X_T`
 * [Stacks Project, Tag 0D00](https://stacks.math.columbia.edu/tag/0D00)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -78,7 +77,7 @@ add_to_stacks 0D00 "the flatness entry of the dictionary, both directions"
   AlgebraicGeometry.Space.isFlatOver_pushforwardStructureSheaf_iff
 
 add_to_stacks 0D00 "the finite-presentation entry of the dictionary, for a Hilbert family"
-  isFinitePresentationOnSite_pushforwardStructureSheaf_hilbertFamily_unconditional
+  AlgebraicGeometry.Space.isFinitePresentationOnSite_pushforwardStructureSheaf_hilbertFamily_unconditional
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
@@ -90,7 +89,7 @@ variable (f : X ⟶ Y) (hf : IsFinitePresentation B S hS f.hom)
 /-- The inclusion of the defining ideal sheaf of a closed subspace of `X_T` into the module `F_T`
 of the Quot situation of `𝒪_X/X/B`, along `F_T ≅ 𝒪_{X_T}`. -/
 abbrev definingIdealArrow
-    (Zd : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).obj) :
+    (Zd : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).1) :
     (definingIdealSheaf B S hS (baseChangeSpace f (structureSheafTestScheme T))
         Zd).toSheafOfModules ⟶
       (structureSheafQuotSituation f hf).baseChangeModule (structureSheafTestScheme T) :=
@@ -99,7 +98,7 @@ abbrev definingIdealArrow
 
 /-- The transported inclusion of a defining ideal sheaf is a monomorphism. -/
 theorem mono_definingIdealArrow
-    (Zd : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).obj) :
+    (Zd : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).1) :
     Mono (definingIdealArrow f hf T Zd) :=
   mono_comp'
     (inferInstanceAs (Mono (definingIdealSheaf B S hS
@@ -111,7 +110,7 @@ theorem mono_definingIdealArrow
 sheaf `𝓘_Z` of Stacks 03MB, read as a subobject of the module `F_T` of the Quot situation of
 `𝒪_X/X/B` along `F_T ≅ 𝒪_{X_T}`. -/
 def definingIdealSubobject
-    (Zd : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).obj) :
+    (Zd : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).1) :
     Subobject ((structureSheafQuotSituation f hf).baseChangeModule
       (structureSheafTestScheme T)) :=
   @Subobject.mk _ _ _ _ (definingIdealArrow f hf T Zd) (mono_definingIdealArrow f hf T Zd)
@@ -119,7 +118,7 @@ def definingIdealSubobject
 /-- The arrow of that subobject is the transported inclusion of the ideal sheaf, up to the
 canonical identification of the underlying object. -/
 theorem underlyingIso_inv_comp_definingIdealSubobject_arrow
-    (Zd : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).obj) :
+    (Zd : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).1) :
     (@Subobject.underlyingIso _ _ _ _ (definingIdealArrow f hf T Zd)
           (mono_definingIdealArrow f hf T Zd)).inv ≫
         (definingIdealSubobject f hf T Zd).arrow =
@@ -177,13 +176,14 @@ def hilbertFamilyQuotientIso (z : HilbertFamily f T) :
         (hilbertFamilySubobject f hf T z) ≅
       pushforwardStructureSheaf B S hS (schemeBaseChangeSpace f T) ⟨z.Z, z.closed⟩ := by
   letI := mono_hilbertFamilyIdealArrow f hf T z
-  exact (@cokernelEpiComp _ _ _ _ _ _ (hilbertFamilySubobject f hf T z).arrow
-      (Subobject.underlyingIso (hilbertFamilyIdealArrow f hf T z)).inv _
-      (epi_underlyingIso_inv_hilbertFamilyIdealArrow f hf T z)).symm ≪≫
+  letI := epi_underlyingIso_inv_hilbertFamilyIdealArrow f hf T z
+  exact (cokernelEpiComp (Subobject.underlyingIso (hilbertFamilyIdealArrow f hf T z)).inv
+      (hilbertFamilySubobject f hf T z).arrow).symm ≪≫
     cokernelIsoOfEq (underlyingIso_inv_comp_hilbertFamilySubobject_arrow f hf T z) ≪≫
-    @cokernelCompIsIso _ _ _ _ _ _ (baseChangeModuleIsoStructureSheaf f hf T).inv
+    @cokernelCompIsIso _ _ _ _ _ _
       (definingIdealSheaf B S hS (schemeBaseChangeSpace f T) ⟨z.Z, z.closed⟩).ι
-      (Iso.isIso_inv (baseChangeModuleIsoStructureSheaf f hf T)) _ ≪≫
+      (baseChangeModuleIsoStructureSheaf f hf T).inv _
+      (Iso.isIso_inv (baseChangeModuleIsoStructureSheaf f hf T)) ≪≫
     conormalAlgebraDegreeZeroIso B S hS (schemeBaseChangeSpace f T) ⟨z.Z, z.closed⟩
 
 /-! ### The forward direction of Stacks 0D00, objectwise -/
@@ -199,7 +199,7 @@ theorem isQuasicoherentOnSite_hilbertFamilyQuotient (z : HilbertFamily f T) :
 /-- The quotient `F_T/𝓘_Z` is flat over the test scheme, because `Z ⟶ T` is. -/
 theorem isFlatOver_hilbertFamilyQuotient (z : HilbertFamily f T) :
     IsFlatOver B S hS ((structureSheafQuotSituation f hf).space
-        (structureSheafTestScheme T)).property
+        (structureSheafTestScheme T)).2
       ((structureSheafQuotSituation f hf).projection (structureSheafTestScheme T)).hom
       ((structureSheafQuotSituation f hf).quotientModule (structureSheafTestScheme T)
         (hilbertFamilySubobject f hf T z)) :=

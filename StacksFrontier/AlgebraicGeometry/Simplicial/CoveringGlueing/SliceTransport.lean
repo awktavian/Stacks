@@ -65,12 +65,12 @@ instance iteratedSliceTransport_isEquivalence (V : Over X₀) :
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O) V.hom).isEquivalence_functor
 
 /-- The transport of sheaves of modules preserves finite limits. -/
-theorem iteratedSliceTransport_preservesFiniteLimits (V : Over X₀) :
+instance iteratedSliceTransport_preservesFiniteLimits (V : Over X₀) :
     PreservesFiniteLimits (X.iteratedSliceTransport X₀ V) :=
   inferInstance
 
 /-- The transport of sheaves of modules preserves finite colimits. -/
-theorem iteratedSliceTransport_preservesFiniteColimits (V : Over X₀) :
+instance iteratedSliceTransport_preservesFiniteColimits (V : Over X₀) :
     PreservesFiniteColimits (X.iteratedSliceTransport X₀ V) :=
   inferInstance
 
@@ -80,11 +80,9 @@ abbrev derivedIteratedSliceTransport (V : Over X₀) :
   (X.iteratedSliceTransport X₀ V).mapDerivedCategory
 
 /-- The transport of derived objects is an equivalence. -/
-theorem derivedIteratedSliceTransport_isEquivalence (V : Over X₀) :
+instance derivedIteratedSliceTransport_isEquivalence (V : Over X₀) :
     (X.derivedIteratedSliceTransport X₀ V).IsEquivalence :=
   Stacks.Injectives.mapDerivedCategory_isEquivalence _
-
-attribute [local instance] AlgebraicGeometry.RingedSite.derivedIteratedSliceTransport_isEquivalence
 
 /-- The transport of derived objects is induced by the transport of complexes. -/
 abbrev derivedIteratedSliceTransportFactors (V : Over X₀) :

@@ -182,7 +182,7 @@ theorem isLocallySurjective_sigmaDesc_of_range_eq_openSubspaceOfPoints
   obtain ⟨t, ht⟩ := hmem
   refine ⟨(Sigma.ι (fun i => yoneda.obj (W i)) i).app (Opposite.op (d i)) t, ?_⟩
   have h0 : (Sigma.ι (fun i => yoneda.obj (W i)) i ≫ Sigma.desc k).app
-      (Opposite.op (d i)) t = (k i).app (Opposite.op (d i)) t := by rw [Sigma.ι_comp_desc]
+      (Opposite.op (d i)) t = (k i).app (Opposite.op (d i)) t := by rw [Sigma.ι_desc]
   simpa only [NatTrans.comp_app, types_comp_apply] using h0.trans ht
 
 /-! ### The two properties of a chart which is a base change of a surjective étale morphism -/
@@ -290,7 +290,7 @@ theorem exists_zariskiCover_affineOpens_of_chart
     fun T => pointsMap B S hS (yoneda.obj V) g ''
       (pointsToScheme B S hS V ⁻¹' (T : Set _))
   have hAopen : ∀ T, IsOpen (A T) := fun T =>
-    isOpen_image_pointsMap_of_isOpen B S hS g hg T.val.isOpen
+    isOpen_image_pointsMap_of_isOpen B S hS g hg T.1.isOpen
   have hAcov : ⋃ T, A T = Set.univ := by
     refine iUnion_image_pointsMap_eq_univ B S hS g hsurj _ ?_
     rw [← TopologicalSpace.Opens.coe_iSup, iSup_affineOpens_eq_top]
@@ -463,11 +463,11 @@ theorem isEffectiveDescentAlongSurjectiveEtale_of_representable_of_quasiCompact
   intro X Y f hX hY a c h q hqs hqe A m r sq hr U g ρ sqg T
   obtain ⟨D, π₁, π₂, sqD, hπ₁⟩ := hqc f hX hY h q hqs hqe m r sq hr U g ρ sqg
   have hg := presheafIsOpenMap_of_isPullback_of_etale B S hS sqg hqe
-  have hTopen : IsOpen (T.val : Set ((BigFppfOver.toScheme B S hS).obj U)) := T.val.isOpen
+  have hTopen : IsOpen (T.1 : Set ((BigFppfOver.toScheme B S hS).obj U)) := T.1.isOpen
   obtain ⟨b, i, kb, hi, hirange, hsqb⟩ :=
     exists_isPullback_ι_openSubspaceOfPoints_image B S hS g hg hTopen
   exact H f hX hY h q hqs hqe m r sq hr U g ρ sqg T b i kb hi hirange
-    (isCompact_preimage_image_pointsMap B S hS g sqD hπ₁ hTopen T.property.isCompact) hsqb
+    (isCompact_preimage_image_pointsMap B S hS g sqD hπ₁ hTopen T.2.isCompact) hsqb
 
 end AlgebraicGeometry.Space
 

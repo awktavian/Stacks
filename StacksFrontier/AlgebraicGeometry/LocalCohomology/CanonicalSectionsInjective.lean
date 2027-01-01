@@ -82,7 +82,7 @@ vanish. -/
 public lemma canonicalMapToSections_zero_eval {X : Scheme.{u}}
     (I : X.IdealSheafData) (F : X.Modules) (n : ℕ)
     (φ : (idealPowerSystem I (unitModule X)).obj (op n) ⟶ F)
-    (hzero : (canonicalMapToSections I F).val
+    (hzero : (canonicalMapToSections I F).1
       (colimit.ι (idealPowerHom I (unitModule X) F) n φ) = 0)
     (V : X.Opens) (hV : V ≤ idealComplement I) :
     (φ.val.app (op V)).hom (complementUnitLift I n V hV) = 0 := by
@@ -246,7 +246,7 @@ public lemma idealPowerMultiple_isQuasicoherent {X : Scheme.{u}}
     rw [idealPowerMultiple_obj_affine]
     ext x
     exact (ker_subschemeι_app_iff Iₙ V x).symm
-  change ((idealPowerMultiple I n (unitModule X)).toSheafOfModules).IsQuasicoherent
+  show ((idealPowerMultiple I n (unitModule X)).toSheafOfModules).IsQuasicoherent
   rwa [hEq]
 
 /-- A morphism of quasi-coherent modules on an affine scheme which vanishes on global sections
@@ -261,7 +261,7 @@ public lemma hom_eq_zero_of_app_top {R : CommRingCat.{u}}
   let qf : qM ⟶ qN := ⟨f⟩
   have hqf : E.inverse.map qf = 0 := by
     ext x
-    change (f.val.app (op ⊤)).hom x = 0
+    show (f.val.app (op ⊤)).hom x = 0
     exact congrArg (fun q => q.hom x) h
   have hqf0 : qf = 0 := E.inverse.map_injective (by simpa using hqf)
   exact congrArg (fun z : qM ⟶ qN => z.hom) hqf0
@@ -294,7 +294,7 @@ public lemma restrict_map_eq_zero_fromSpec {X : Scheme.{u}}
   have hImage := eq_fromSpec_image_top hU
   have htop : ((Scheme.Modules.restrictFunctor hU.fromSpec).map g).val.app (op ⊤) = 0 := by
     ext x
-    change (g.val.app (op (hU.fromSpec ''ᵁ ⊤))).hom x = 0
+    show (g.val.app (op (hU.fromSpec ''ᵁ ⊤))).hom x = 0
     exact congrArg (fun q => q.hom x) (app_eq_zero_of_opens_eq g hImage h)
   exact hom_eq_zero_of_app_top ((Scheme.Modules.restrictFunctor hU.fromSpec).map g) htop
 
@@ -360,18 +360,18 @@ public lemma exists_pow_smul_eq_zero_of_canonicalMapToSections_zero {X : Scheme.
     ((idealPowerSystem I (unitModule X)).obj (op n)).presheaf.map g x
   let u : Γ((idealPowerSystem I (unitModule X)).obj (op n), V) :=
     complementUnitLift I n V hV
-  let c : ↑Γ(X, V) := xV.val
+  let c : ↑Γ(X, V) := xV.1
   have hxV : xV = c • u := Subtype.ext (mul_one c).symm
   have hphiV : (φ.app V) xV = 0 := by
     rw [hxV, Scheme.Modules.Hom.app_smul]
-    change c • (φ.app V) (complementUnitLift I n V hV) = 0
+    show c • (φ.app V) (complementUnitLift I n V hV) = 0
     rw [heval' V hV, smul_zero]
   let _ := moduleOfLE F hVU
   let ρ := restrictₗ F hVU
   have hρ : ρ ((φ.app (U : X.Opens)) x) = 0 := by
-    change (F.presheaf.map g) ((φ.app (U : X.Opens)) x) = 0
+    show (F.presheaf.map g) ((φ.app (U : X.Opens)) x) = 0
     rwa [← QcohLimits.app_naturality φ hVU x]
-  have : IsLocalizedModule.Away a ρ := isLocalizedModule_restrictₗ F U.property a rfl hVU
+  have : IsLocalizedModule.Away a ρ := isLocalizedModule_restrictₗ F U.2 a rfl hVU
   exact exists_pow_smul_eq_zero_of_localized_zero a ρ ((φ.app (U : X.Opens)) x) hρ
 
 /-- Transporting a section over an affine open to the global sections of the spectrum of the
@@ -383,17 +383,17 @@ public lemma presheaf_map_appIso_inv_ΓSpecIso_inv {X : Scheme.{u}} {U : X.Opens
   let f := hU.fromSpec
   let A := Γ(X, U)
   let eRing : Γ(X, f ''ᵁ ⊤) ≅ A := X.presheaf.mapIso (eqToIso hImage).op
-  change eRing.hom ((f.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv b)) = b
+  show eRing.hom ((f.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv b)) = b
   have hAEq : eRing.hom ≫ (Scheme.ΓSpecIso A).inv = (f.appIso ⊤).hom := by
     simp only [eRing, Functor.mapIso_hom, Iso.op_hom, Scheme.Hom.appIso_hom']
     have hpreU : (⊤ : (Spec A).Opens) ≤ f ⁻¹ᵁ U := by rw [hU.fromSpec_preimage_self]
     have hAppLE : f.appLE U ⊤ hpreU = (Scheme.ΓSpecIso A).inv := by
-      change f.app U ≫ (Spec A).presheaf.map (homOfLE hpreU).op = _
+      show f.app U ≫ (Spec A).presheaf.map (homOfLE hpreU).op = _
       rw [hU.fromSpec_app_self, Category.assoc, ← Functor.map_comp]
       have hmaps : (eqToHom hU.fromSpec_preimage_self).op ≫ (homOfLE hpreU).op = 𝟙 _ :=
         Subsingleton.elim _ _
       rw [hmaps]
-      change (Scheme.ΓSpecIso Γ(X, U)).inv = (Scheme.ΓSpecIso A).inv
+      show (Scheme.ΓSpecIso Γ(X, U)).inv = (Scheme.ΓSpecIso A).inv
       rfl
     rw [← hAppLE]
     have hpre : (⊤ : (Spec A).Opens) ≤ f ⁻¹ᵁ (f ''ᵁ ⊤) := fun y hy => ⟨y, Opens.mem_top y, rfl⟩
@@ -402,7 +402,7 @@ public lemma presheaf_map_appIso_inv_ΓSpecIso_inv {X : Scheme.{u}} {U : X.Opens
   have hAEq' : eRing.hom = (f.appIso ⊤).hom ≫ (Scheme.ΓSpecIso A).hom := by
     rw [← hAEq, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rw [hAEq']
-  change (Scheme.ΓSpecIso A).hom
+  show (Scheme.ΓSpecIso A).hom
     ((f.appIso ⊤).hom ((f.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv b))) = b
   rw [(f.appIso ⊤).inv_hom_id_apply]
   exact (Scheme.ΓSpecIso A).inv_hom_id_apply b
@@ -444,7 +444,7 @@ public lemma affineIdeal_fg {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affin
     (I.ideal U).FG := by
   let M : X.Modules := (idealPowerMultiple I 1 (unitModule X)).toModules
   let Uo : X.Opens := U
-  let hU : IsAffineOpen Uo := U.property
+  let hU : IsAffineOpen Uo := U.2
   let f := hU.fromSpec
   have : M.IsQuasicoherent := idealPowerMultiple_isQuasicoherent I 1
   have : Module.Finite Γ(X, Uo) Γ(M.restrict f, ⊤) := module_finite_restrict_fromSpec_top M hU
@@ -457,7 +457,7 @@ public lemma affineIdeal_fg {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affin
   have hR (b : A) : eRing.hom ((f.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv b)) = b :=
     presheaf_map_appIso_inv_ΓSpecIso_inv hU hImage b
   have htop (b : A) (m' : Γ(M.restrict f, ⊤)) : eTop0 (b • m') = b • eTop0 m' := by
-    change eTopAb.hom (b • m') = b • eTopAb.hom m'
+    show eTopAb.hom (b • m') = b • eTopAb.hom m'
     rw [Scheme.Modules.smul_Spec_def]
     have hres : (Spec A).presheaf.map (⊤ : (Spec A).Opens).leTop.op = 𝟙 _ := rfl
     rw [hres]
@@ -509,9 +509,9 @@ that evaluates to zero on the unit lift over every open away from the support. -
 public lemma canonicalMapToSections_sub_eval {X : Scheme.{u}}
     (I : X.IdealSheafData) (F : X.Modules) (q : ℕ)
     (φ ψ : (idealPowerSystem I (unitModule X)).obj (op q) ⟶ F)
-    (hsec : (canonicalMapToSections I F).val
+    (hsec : (canonicalMapToSections I F).1
         (colimit.ι (idealPowerHom I (unitModule X) F) q φ) =
-      (canonicalMapToSections I F).val
+      (canonicalMapToSections I F).1
         (colimit.ι (idealPowerHom I (unitModule X) F) q ψ))
     (V : X.Opens) (hV : V ≤ idealComplement I) :
     ((φ - ψ).val.app (op V)).hom (complementUnitLift I q V hV) = 0 := by
@@ -522,7 +522,7 @@ public lemma canonicalMapToSections_sub_eval {X : Scheme.{u}}
     (complementUnitLift_spec I q V hV)
   have hres := congrArg ((F.presheaf.map (homOfLE hV).op).hom) hsec
   rw [hφ, hψ] at hres
-  change ((φ.val.app (op V)).hom - (ψ.val.app (op V)).hom) s = 0
+  show ((φ.val.app (op V)).hom - (ψ.val.app (op V)).hom) s = 0
   exact sub_eq_zero.mpr hres
 
 /-- A representative evaluating to zero on the unit lift over every open away from the support
@@ -571,9 +571,9 @@ public lemma exists_eventual_eq_of_canonicalMapToSections_eq {X : Scheme.{u}}
     [((idealPowerMultiple I 1 (unitModule X)).toModules).IsFiniteType] (n m : ℕ)
     (φ : (idealPowerSystem I (unitModule X)).obj (op n) ⟶ F)
     (ψ : (idealPowerSystem I (unitModule X)).obj (op m) ⟶ F)
-    (hsec : (canonicalMapToSections I F).val
+    (hsec : (canonicalMapToSections I F).1
         (colimit.ι (idealPowerHom I (unitModule X) F) n φ) =
-      (canonicalMapToSections I F).val
+      (canonicalMapToSections I F).1
         (colimit.ι (idealPowerHom I (unitModule X) F) m ψ)) :
     ∃ r : ℕ, ∃ f : n ⟶ r, ∃ g : m ⟶ r,
       (idealPowerHom I (unitModule X) F).map f φ =
@@ -592,9 +592,9 @@ public lemma exists_eventual_eq_of_canonicalMapToSections_eq {X : Scheme.{u}}
   have hγ := idealPowerHom_map_apply I (unitModule X) F (Nat.le_add_right q K)
   refine ⟨q + K, α ≫ homOfLE (Nat.le_add_right q K), β ≫ homOfLE (Nat.le_add_right q K), ?_⟩
   rw [Functor.map_comp, Functor.map_comp]
-  change D.map _ φq = D.map _ ψq
+  show D.map _ φq = D.map _ ψq
   rw [hγ, hγ]
-  change _ ≫ φq = _ ≫ ψq
+  show _ ≫ φq = _ ≫ ψq
   rw [← sub_eq_zero, ← Preadditive.comp_sub]
   exact hτ
 
@@ -605,7 +605,7 @@ sections of a quasi-coherent module on the complement of the support is injectiv
 public theorem canonicalMapToSections_injective {X : Scheme.{u}} [CompactSpace X]
     (I : X.IdealSheafData) (F : X.Modules) [F.IsQuasicoherent]
     [((idealPowerMultiple I 1 (unitModule X)).toModules).IsFiniteType] :
-    Function.Injective (canonicalMapToSections I F).val := by
+    Function.Injective (canonicalMapToSections I F).1 := by
   intro x y hxy
   let D := idealPowerHom I (unitModule X) F
   obtain ⟨n, φ, rfl⟩ := Types.jointly_surjective_of_isColimit (colimit.isColimit D) x

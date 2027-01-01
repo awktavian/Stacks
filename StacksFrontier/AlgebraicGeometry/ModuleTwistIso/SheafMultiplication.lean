@@ -72,7 +72,9 @@ namespace Stacks.AlgebraicGeometry.ModuleTwistIso
 
 universe u w
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### Restricting a tensor product of two morphisms -/
 
@@ -192,7 +194,7 @@ theorem isIso_restrict_twistSheafMultiplicationMap_basicOpen
       (((Scheme.Modules.restrictFunctor
         (AlgebraicGeometry.Proj.basicOpen 𝒮 g).ι).mapIso (Iso.refl F)).isIso_hom)
       (isIso_restrict_twistMultiplicationMap_basicOpen 𝒮 hg n m)
-  change IsIso ((Scheme.Modules.restrictFunctor
+  show IsIso ((Scheme.Modules.restrictFunctor
     (AlgebraicGeometry.Proj.basicOpen 𝒮 g).ι).map (_ ≫ _ ≫ _ ≫ _))
   exact isIso_map_comp₄ _ _ _ _ _ h1 h2 h3 h4
 

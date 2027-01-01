@@ -87,14 +87,14 @@ variable {X : Scheme.{u}}
 every affine open inside the domain does. -/
 private theorem mem_of_restrict_mem_affineOpens {M : X.Modules} (P : M.Submodule)
     {V : (Opens X)ᵒᵖ} (s : M.val.obj V)
-    (h : ∀ (W : X.affineOpens) (hWV : W.val ≤ V.unop),
-      M.val.map (homOfLE hWV).op s ∈ P.toSubmodule.obj (op W.val)) :
+    (h : ∀ (W : X.affineOpens) (hWV : W.1 ≤ V.unop),
+      M.val.map (homOfLE hWV).op s ∈ P.toSubmodule.obj (op W.1)) :
     s ∈ P.toSubmodule.obj V := by
   refine P.isSheaf s ?_
   rw [Opens.mem_grothendieckTopology]
   intro x hx
   obtain ⟨_, ⟨W, hWaff, rfl⟩, hxW, hWV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.unop.is_open'
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.unop.2
   exact ⟨(⟨W, hWaff⟩ : X.affineOpens), homOfLE hWV, h ⟨W, hWaff⟩ hWV, hxW⟩
 
 /-- Two subsheaves of a sheaf of modules on a scheme with the same sections over every affine
@@ -116,7 +116,7 @@ public theorem submodule_eq_of_obj_affineOpens_eq {M : X.Modules} (N P : M.Submo
 the top subsheaf. -/
 public theorem submodule_eq_top_of_affineOpens {M : X.Modules} (P : M.Submodule)
     (hP : ∀ U : X.affineOpens,
-      (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤ P.toSubmodule.obj (op U.val)) : P = ⊤ := by
+      (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤ P.toSubmodule.obj (op U.1)) : P = ⊤ := by
   refine le_antisymm le_top (SheafOfModules.Submodule.le_iff.mpr
     (PresheafOfModules.Submodule.le_iff.mpr fun U => ?_))
   have htop : P.toSubmodule.obj U = ⊤ :=
@@ -236,7 +236,7 @@ public lemma kernelSubmodule_subschemeι_obj_affineOpens (I : X.IdealSheafData)
     (U : X.affineOpens) :
     (kernelSubmodule
         (SheafOfModules.unitToPushforwardObjUnit I.subschemeι.toRingCatSheafHom)).toSubmodule.obj
-        (op U.val) = I.ideal U :=
+        (op U.1) = I.ideal U :=
   I.ker_subschemeι_app U
 
 /-- The ideal `J` of sections of `𝒪_X` over an open, times the whole of `𝒪_X` there, is `J`
@@ -248,14 +248,14 @@ public lemma ideal_smul_top_unit (U : X.Opens) (J : Ideal Γ(X, U)) :
         Γ(show X.Modules from SheafOfModules.unit X.ringCatSheaf, U)) =
       (show Submodule Γ(X, U)
         Γ(show X.Modules from SheafOfModules.unit X.ringCatSheaf, U) from J) := by
-  change J • (⊤ : Ideal Γ(X, U)) = J
+  show J • (⊤ : Ideal Γ(X, U)) = J
   simp
 
 /-- The sections of `I ^ n • 𝒪_X` over an affine open `U` are the `n`-th power `I(U) ^ n` of the
 ideal of sections of `I` there. -/
 public lemma idealPowerMultiple_unit_obj_affineOpens (I : X.IdealSheafData) (n : ℕ)
     (U : X.affineOpens) :
-    (idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.val) =
+    (idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.1) =
       I.ideal U ^ n := by
   have hPK : idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf) ≤
       kernelSubmodule
@@ -265,12 +265,12 @@ public lemma idealPowerMultiple_unit_obj_affineOpens (I : X.IdealSheafData) (n :
       Scheme.IdealSheafData.ideal_pow, ideal_smul_top_unit]
     exact le_rfl
   refine le_antisymm ?_ ?_
-  · have hle := hPK (op U.val)
+  · have hle := hPK (op U.1)
     rwa [kernelSubmodule_subschemeι_obj_affineOpens (I ^ n) U,
       Scheme.IdealSheafData.ideal_pow] at hle
   · refine le_trans (le_of_eq ?_)
       (le_idealPowerMultiple_obj I n (SheafOfModules.unit X.ringCatSheaf) U)
-    exact (ideal_smul_top_unit U.val (I.ideal U ^ n)).symm
+    exact (ideal_smul_top_unit U.1 (I.ideal U ^ n)).symm
 
 /-- The ideal-power multiple `I ^ n • 𝒪_X` of the structure sheaf is quasi-coherent: it is the
 ideal sheaf of the closed subscheme cut out by `I ^ n`, and the ideal sheaf of a closed immersion

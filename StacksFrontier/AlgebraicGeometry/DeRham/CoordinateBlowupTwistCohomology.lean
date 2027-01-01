@@ -57,15 +57,14 @@ abbrev tupleOpen {p : ℕ} (x : Fin (p + 1) → Fin n) : (coordinateBlowup R m n
 
 /-- The local equation of the exceptional divisor on an intersection of charts: the pullback of
 the coordinate `y_j` of the first chart `j = x₀` of the tuple. -/
-def tupleGen {p : ℕ} (x : Fin (p + 1) → Fin n) : Γ(coordinateBlowup R m n,
-    (tupleOpen R m n x).val) :=
+def tupleGen {p : ℕ} (x : Fin (p + 1) → Fin n) : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1) :=
   ((coordinateBlowup R m n).presheaf.map
     (homOfLE ((coordinateBlowup R m n).basicOpen_le (tupleRatio R m n x))).op).hom
     ((chartMap R m n (x 0)).hom (coord R m n (x 0)))
 
 /-- Restricting the pullback of a function from the first chart is pulling it back. -/
 theorem appLE_tupleOpen {p : ℕ} (x : Fin (p + 1) → Fin n) (r : Γ(coordinateAmbient R m n, ⊤)) :
-    ((coordinateBlowupToAmbient R m n).appLE ⊤ (tupleOpen R m n x).val le_top).hom r =
+    ((coordinateBlowupToAmbient R m n).appLE ⊤ (tupleOpen R m n x).1 le_top).hom r =
       ((coordinateBlowup R m n).presheaf.map
         (homOfLE ((coordinateBlowup R m n).basicOpen_le (tupleRatio R m n x))).op).hom
         ((chartMap R m n (x 0)).hom r) := by
@@ -83,7 +82,7 @@ theorem ideal_tupleOpen {p : ℕ} (x : Fin (p + 1) → Fin n) :
     refine Ideal.mem_span_singleton'.2 ⟨((coordinateBlowup R m n).presheaf.map
       (homOfLE ((coordinateBlowup R m n).basicOpen_le (tupleRatio R m n x))).op).hom
         (ratio R m n (x 0) k), ?_⟩
-    change _ = ((coordinateBlowupToAmbient R m n).appLE ⊤ (tupleOpen R m n x).val le_top).hom _
+    show _ = ((coordinateBlowupToAmbient R m n).appLE ⊤ (tupleOpen R m n x).1 le_top).hom _
     rw [appLE_tupleOpen, chartMap_coord_eq, map_mul]
     rfl
   · rintro _ rfl
@@ -92,9 +91,9 @@ theorem ideal_tupleOpen {p : ℕ} (x : Fin (p + 1) → Fin n) :
 /-- The local equation `y_{x₀}` of the exceptional divisor is a nonzerodivisor on an
 intersection of charts. -/
 theorem tupleGen_mem_nonZeroDivisors {p : ℕ} (x : Fin (p + 1) → Fin n) :
-    tupleGen R m n x ∈ nonZeroDivisors Γ(coordinateBlowup R m n, (tupleOpen R m n x).val) := by
+    tupleGen R m n x ∈ nonZeroDivisors Γ(coordinateBlowup R m n, (tupleOpen R m n x).1) := by
   have := (isAffineOpen_chart R m n (x 0)).isLocalization_basicOpen (tupleRatio R m n x)
-  change _ ∈ nonZeroDivisors Γ(coordinateBlowup R m n,
+  show _ ∈ nonZeroDivisors Γ(coordinateBlowup R m n,
     (coordinateBlowup R m n).basicOpen (tupleRatio R m n x))
   exact IsLocalization.map_nonZeroDivisors_le (Submonoid.powers (tupleRatio R m n x)) _
     (Submonoid.mem_map_of_mem _ (chartMap_coord_self_mem_nonZeroDivisors R m n (x 0)))
@@ -104,7 +103,7 @@ theorem punctured_eq_basicOpen (hn : 0 < n) (j : Fin n) :
     punctured R m n = (coordinateBlowup R m n).basicOpen
       ((chartMap R m n j).hom (coordProd R m n)) := by
   ext x
-  change x ∈ punctured R m n ↔ x ∈ (coordinateBlowup R m n).basicOpen _
+  show x ∈ punctured R m n ↔ x ∈ (coordinateBlowup R m n).basicOpen _
   refine ⟨fun hx => ?_, fun hx => ?_⟩
   · have hxj := punctured_le_chart R m n hn j hx
     rw [(coordinateBlowup R m n).mem_basicOpen _ x hxj,
@@ -128,7 +127,7 @@ theorem puncturedEquiv_appLE (hn : 0 < n) (r : Γ(coordinateAmbient R m n, ⊤))
     puncturedEquiv R m n hn (((coordinateBlowupToAmbient R m n).appLE ⊤ (punctured R m n)
       le_top).hom r) = toFrac R m n r := by
   rw [puncturedEquiv, RingEquiv.symm_apply_eq]
-  change _ = ((coordinateBlowupToAmbient R m n).app _).hom (toFrac R m n r)
+  show _ = ((coordinateBlowupToAmbient R m n).app _).hom (toFrac R m n r)
   rw [← CommRingCat.comp_apply, Scheme.Hom.app_eq_appLE, Scheme.Hom.map_appLE]
 
 /-- **The exceptional ideal is the unit ideal on `W₀`.** -/
@@ -185,12 +184,12 @@ theorem idealSheafSection_puncturedBasis_e (hn : 0 < n) (i : ℕ) :
 
 /-- `W₀` lies in every intersection of charts. -/
 theorem punctured_le_tupleOpen (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fin n) :
-    punctured R m n ≤ (tupleOpen R m n x).val :=
+    punctured R m n ≤ (tupleOpen R m n x).1 :=
   punctured_le_basicOpen_tupleRatio R m n hn x
 
 /-- Restricting a section of `𝒪_L(iE)` from an intersection of charts to `W₀`. -/
 abbrev resTwist (hn : 0 < n) (i : ℕ) {p : ℕ} (x : Fin (p + 1) → Fin n) :
-    (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).val) →
+    (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).1) →
       (twistSheaf R m n i).val.obj (op (punctured R m n)) :=
   ((twistSheaf R m n i).val.map (homOfLE (punctured_le_tupleOpen R m n hn x)).op).hom
 
@@ -209,7 +208,7 @@ def puncturedValue (hn : 0 < n) (i : ℕ)
 
 /-- Restricting a function from an intersection of charts to `W₀`. -/
 abbrev resFun (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fin n) :
-    Γ(coordinateBlowup R m n, (tupleOpen R m n x).val) →+*
+    Γ(coordinateBlowup R m n, (tupleOpen R m n x).1) →+*
       Γ(coordinateBlowup R m n, punctured R m n) :=
   ((coordinateBlowup R m n).presheaf.map (homOfLE (punctured_le_tupleOpen R m n hn x)).op).hom
 
@@ -242,12 +241,12 @@ theorem res_tupleBasis_e (hn : 0 < n) (i : ℕ) {p : ℕ} (x : Fin (p + 1) → F
 For a section `μ` of `𝒪_L(iE)` over an intersection of charts, its coordinate on `W₀` times the
 restriction of `y_{x₀}ⁱ` is the restriction of its coordinate on the intersection. -/
 theorem dualEval_resTwist (hn : 0 < n) (i : ℕ) {p : ℕ} (x : Fin (p + 1) → Fin n)
-    (μ : (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).val)) :
+    (μ : (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).1)) :
     resFun R m n hn x (tupleGen R m n x) ^ i *
         @id Γ(coordinateBlowup R m n, punctured R m n)
           (Stacks.SheafOfModules.dualEval (resTwist R m n hn i x μ)
             (puncturedBasis R m n hn i).e) =
-      resFun R m n hn x (@id Γ(coordinateBlowup R m n, (tupleOpen R m n x).val)
+      resFun R m n hn x (@id Γ(coordinateBlowup R m n, (tupleOpen R m n x).1)
         (Stacks.SheafOfModules.dualEval μ (tupleBasis R m n i x).e)) := by
   have hnat := Stacks.SheafOfModules.evalSection_naturality (coordinateBlowup R m n).presheaf
     (idealSheafOfModules (coordinateExceptional R m n ^ i)).val
@@ -281,18 +280,18 @@ theorem puncturedEquiv_resFun_tupleGen (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) �
 
 /-- **The comparison of the two trivializations, read on `D(y₁ ⋯ y_n)`.** -/
 theorem puncturedEquiv_dualEval_resTwist (hn : 0 < n) (i : ℕ) {p : ℕ} (x : Fin (p + 1) → Fin n)
-    (μ : (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).val)) :
+    (μ : (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).1)) :
     puncturedFrac R m n hn i (resTwist R m n hn i x μ) * toFrac R m n (coord R m n (x 0)) ^ i =
       toFracOf R m n hn (punctured_le_basicOpen_tupleRatio R m n hn x)
-        (@id Γ(coordinateBlowup R m n, (tupleOpen R m n x).val)
+        (@id Γ(coordinateBlowup R m n, (tupleOpen R m n x).1)
           (Stacks.SheafOfModules.dualEval μ (tupleBasis R m n i x).e)) := by
   have h := congrArg (puncturedEquiv R m n hn) (dualEval_resTwist R m n hn i x μ)
   rwa [map_mul, map_pow, puncturedEquiv_resFun_tupleGen, mul_comm] at h
 
 /-- The section `z` times the trivializing coordinate on an intersection of charts. -/
 def tupleSection (i : ℕ) {p : ℕ} (x : Fin (p + 1) → Fin n)
-    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).val)) :
-    (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).val) :=
+    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1)) :
+    (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).1) :=
   Stacks.SheafOfModules.smulSectionMap (𝒪 := (coordinateBlowup R m n).presheaf)
     (h𝒪 := (structureSheafRing (coordinateBlowup R m n).toRingedSpace).property)
     (L := twistSheaf R m n i) (tupleBasis R m n i x).lam z
@@ -300,8 +299,8 @@ def tupleSection (i : ℕ) {p : ℕ} (x : Fin (p + 1) → Fin n)
 /-- The coordinate of `tupleSection R m n i x z` in the trivialization on the intersection of
 charts is `z`. -/
 theorem dualEval_tupleSection (i : ℕ) {p : ℕ} (x : Fin (p + 1) → Fin n)
-    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).val)) :
-    @id Γ(coordinateBlowup R m n, (tupleOpen R m n x).val)
+    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1)) :
+    @id Γ(coordinateBlowup R m n, (tupleOpen R m n x).1)
       (Stacks.SheafOfModules.dualEval (tupleSection R m n i x z) (tupleBasis R m n i x).e) = z :=
   (Stacks.SheafOfModules.evalSection_smul_left _ _ _ _ z _ _).trans
     ((congrArg (z * ·) (tupleBasis R m n i x).eval_self).trans (mul_one z))
@@ -309,7 +308,7 @@ theorem dualEval_tupleSection (i : ℕ) {p : ℕ} (x : Fin (p + 1) → Fin n)
 /-- **The restriction to `W₀` of a section over an intersection of charts is a supported Laurent
 polynomial.** -/
 theorem coeff_puncturedValue_resTwist_mem (hn : 0 < n) (i : ℕ) {p : ℕ}
-    (x : Fin (p + 1) → Fin n) (μ : (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).val)) :
+    (x : Fin (p + 1) → Fin n) (μ : (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).1)) :
     (puncturedValue R m n hn i (resTwist R m n hn i x μ)).coeff ∈
       Stacks.CechFinsupp.supported (twistOk m n i) (negSet.{u} m n)
         (Set.range (ULift.up ∘ x)) :=
@@ -391,13 +390,13 @@ theorem iSup_chartCover (hn : 0 < n) :
 
 /-- The intersection of charts selected by a tuple is the intersection open of the tuple. -/
 theorem inter_chartCover {p : ℕ} (x : Fin (p + 1) → ULift.{u} (Fin n)) :
-    inter (chartCover R m n) x = (tupleOpen R m n (fun a => (x a).down)).val := by
+    inter (chartCover R m n) x = (tupleOpen R m n (fun a => (x a).down)).1 := by
   rw [inter_eq_iInf]
   exact iInf_chart R m n (fun a => (x a).down)
 
 /-- Restriction to `W₀` in the sheaf of abelian groups underlying `𝒪_L(iE)` is `resTwist`. -/
 theorem res_eq_resTwist (hn : 0 < n) (i : ℕ) {p : ℕ} (x : Fin (p + 1) → Fin n)
-    (μ : (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).val)) :
+    (μ : (twistSheaf R m n i).val.obj (op (tupleOpen R m n x).1)) :
     res (abSections (divisorSheaf (coordinateExceptional R m n ^ i)))
       (punctured_le_tupleOpen R m n hn x) μ = resTwist R m n hn i x μ := rfl
 
@@ -449,7 +448,7 @@ theorem puncturedValueAb_injective (hn : 0 < n) (i : ℕ) :
 /-- The supports of the restrictions to `W₀`, in the spelling of the sheaf of abelian groups. -/
 theorem puncturedValueAb_tuple_mem (hn : 0 < n) (i : ℕ) {p : ℕ} (x : Fin (p + 1) → Fin n)
     (t : ToType ((abSections (divisorSheaf (coordinateExceptional R m n ^ i))).obj
-      (op (tupleOpen R m n x).val))) :
+      (op (tupleOpen R m n x).1))) :
     puncturedValueAb R m n hn i (res (abSections (divisorSheaf (coordinateExceptional R m n ^ i)))
       (punctured_le_tupleOpen R m n hn x) t) ∈
       Stacks.CechFinsupp.supported (twistOk m n i) (negSet.{u} m n) (Set.range (ULift.up ∘ x)) :=
@@ -462,7 +461,7 @@ theorem exists_puncturedValueAb_tuple (hn : 0 < n) (i : ℕ) {p : ℕ} (x : Fin 
     (hg : g ∈ Stacks.CechFinsupp.supported (twistOk m n i) (negSet.{u} m n)
       (Set.range (ULift.up ∘ x))) :
     ∃ t : ToType ((abSections (divisorSheaf (coordinateExceptional R m n ^ i))).obj
-      (op (tupleOpen R m n x).val)),
+      (op (tupleOpen R m n x).1)),
       puncturedValueAb R m n hn i (res (abSections (divisorSheaf (coordinateExceptional R m n ^ i)))
         (punctured_le_tupleOpen R m n hn x) t) = g := by
   obtain ⟨μ, hμ⟩ := exists_coeff_puncturedValue_resTwist_eq R m n hn i x g hg

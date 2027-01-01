@@ -80,7 +80,7 @@ public theorem moduleFinite_restrictScalars_of_ringEquiv
     { toFun := id
       map_add' := fun _ _ => rfl
       map_smul' := fun r m => by
-        change r • m = (φ.toRingHom (φ.symm r)) • m
+        show r • m = (φ.toRingHom (φ.symm r)) • m
         rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply] }
     Function.surjective_id
 
@@ -218,30 +218,30 @@ public theorem isConstructibleModuleSheaf_uliftIntEquivalence
     (B : BigEtaleSite.{u}) (X : B.Scheme)
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) AddCommGrpCat.{u + 1}]
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) AddCommGrpCat.{u + 1}]
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous
           (ModuleCat.{u + 1} (ULift.{u + 1} ℤ))
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
         (ModuleCat.{u + 1} (ULift.{u + 1} ℤ))]
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1})
     (hF : IsConstructibleAbelianSheaf B X F) :
     IsConstructibleModuleSheaf B X (ULift.{u + 1} ℤ)
-      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
+      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property)
         AddCommGrpCat.moduleCatUliftIntEquivalence.{u + 1, u + 1}).functor.obj F) := by
   intro U
   obtain ⟨s, hs⟩ := hF U
   refine ⟨s, fun i => ?_⟩
   exact isFiniteTypeLocallyConstant_uliftIntEquivalence.{u, u + 1, 0} _ _ (hs i) _
     ((Sheaf.sheafPullbackCoefficientIso (smallEtaleBaseChange B (s.inclusion i))
-      (SmallEtale.topology B X.obj X.property)
-      (SmallEtale.topology B (s.piece i).obj (s.piece i).property)
+      (SmallEtale.topology B X.1 X.property)
+      (SmallEtale.topology B (s.piece i).1 (s.piece i).property)
       AddCommGrpCat.moduleCatUliftIntEquivalence.{u + 1, u + 1}).app F)
 
 /-- A constructible sheaf of `ℤ`-modules on the small étale site becomes a constructible sheaf of
@@ -252,30 +252,30 @@ public theorem isConstructibleModuleSheaf_uliftIntRestrictScalars
     (B : BigEtaleSite.{u}) (X : B.Scheme)
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} ℤ)
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{u + 1} ℤ)]
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{u + 1} ℤ)]
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous
           (ModuleCat.{u + 1} (ULift.{u + 1} ℤ))
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
         (ModuleCat.{u + 1} (ULift.{u + 1} ℤ))]
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ))
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} ℤ))
     (hF : IsConstructibleModuleSheaf B X ℤ F) :
     IsConstructibleModuleSheaf B X (ULift.{u + 1} ℤ)
-      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
+      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property)
         ModuleCat.restrictScalarsUliftIntEquivalence.{u + 1, u + 1}).functor.obj F) := by
   intro U
   obtain ⟨s, hs⟩ := hF U
   refine ⟨s, fun i => ?_⟩
   exact isFiniteTypeLocallyConstant_uliftIntRestrictScalars.{u, u + 1, 0} _ _ (hs i) _
     ((Sheaf.sheafPullbackCoefficientIso (smallEtaleBaseChange B (s.inclusion i))
-      (SmallEtale.topology B X.obj X.property)
-      (SmallEtale.topology B (s.piece i).obj (s.piece i).property)
+      (SmallEtale.topology B X.1 X.property)
+      (SmallEtale.topology B (s.piece i).1 (s.piece i).property)
       ModuleCat.restrictScalarsUliftIntEquivalence.{u + 1, u + 1}).app F)
 
 /-- **The generators of a shriek presentation correspond under restriction of scalars.** The
@@ -288,8 +288,8 @@ compatibility of the inverse image and of the constant sheaf with a change of co
 `CategoryTheory.Sheaf.constantSheafCoefficientIso` — together with the identification
 `ModuleCat.restrictScalarsUliftIntSelfIso` of the two constant values. -/
 public def moduleShriekConstantUliftIntIso (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (U : SmallEtale B X.obj X.property) :
-    (sheafCompose (SmallEtale.topology B X.obj X.property)
+    (U : SmallEtale B X.1 X.property) :
+    (sheafCompose (SmallEtale.topology B X.1 X.property)
         ModuleCat.restrictScalarsUliftIntEquivalence.{u + 1, u + 1}.functor).obj
         (moduleShriekConstant.{u, 0, u + 1} B X ℤ U) ≅
       moduleShriekConstant.{u, u + 1, u + 1} B X (ULift.{u + 1} ℤ) U := by
@@ -297,31 +297,31 @@ public def moduleShriekConstantUliftIntIso (B : BigEtaleSite.{u}) (X : B.Scheme)
   let := SmallEtale.hasSheafify_moduleCat.{u, 0, u + 1} B U.obj.left ℤ
   let := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B X (ULift.{u + 1} ℤ)
   let := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B U.obj.left (ULift.{u + 1} ℤ)
-  let := (SmallEtale.finalIsTerminal B U.obj.left.obj U.obj.left.property).hasTerminal
-  refine (sheafCompose (SmallEtale.topology B X.obj X.property)
+  let := (SmallEtale.finalIsTerminal B U.obj.left.1 U.obj.left.property).hasTerminal
+  refine (sheafCompose (SmallEtale.topology B X.1 X.property)
       ModuleCat.restrictScalarsUliftIntEquivalence.{u + 1, u + 1}.functor).mapIso
     (((Functor.sheafPullbackConstruction.sheafPullbackIso
-      (smallEtalePostcompose B X.obj X.property U) (ModuleCat.{u + 1} ℤ)
-      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-      (SmallEtale.topology B X.obj X.property)).app _).symm) ≪≫ ?_
-  refine (Sheaf.sheafPullbackCoefficientIso (smallEtalePostcompose B X.obj X.property U)
-    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-    (SmallEtale.topology B X.obj X.property)
+      (smallEtalePostcompose B X.1 X.property U) (ModuleCat.{u + 1} ℤ)
+      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      (SmallEtale.topology B X.1 X.property)).app _).symm) ≪≫ ?_
+  refine (Sheaf.sheafPullbackCoefficientIso (smallEtalePostcompose B X.1 X.property U)
+    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B X.1 X.property)
     ModuleCat.restrictScalarsUliftIntEquivalence.{u + 1, u + 1}).app _ ≪≫ ?_
-  refine ((smallEtalePostcompose B X.obj X.property U).sheafPullback
+  refine ((smallEtalePostcompose B X.1 X.property U).sheafPullback
       (ModuleCat.{u + 1} (ULift.{u + 1} ℤ))
-      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-      (SmallEtale.topology B X.obj X.property)).mapIso
+      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      (SmallEtale.topology B X.1 X.property)).mapIso
     ((Sheaf.constantSheafCoefficientIso
-      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
       ModuleCat.restrictScalarsUliftIntEquivalence.{u + 1, u + 1}).app _ ≪≫
-      (constantSheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+      (constantSheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
         (ModuleCat.{u + 1} (ULift.{u + 1} ℤ))).mapIso
           ModuleCat.restrictScalarsUliftIntSelfIso.{u + 1}) ≪≫ ?_
   exact (Functor.sheafPullbackConstruction.sheafPullbackIso
-    (smallEtalePostcompose B X.obj X.property U) (ModuleCat.{u + 1} (ULift.{u + 1} ℤ))
-    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-    (SmallEtale.topology B X.obj X.property)).app _
+    (smallEtalePostcompose B X.1 X.property U) (ModuleCat.{u + 1} (ULift.{u + 1} ℤ))
+    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B X.1 X.property)).app _
 
 attribute [local instance 2000] Sheaf.instHasColimitsOfShape Sheaf.instHasFiniteCoproducts
 
@@ -335,29 +335,29 @@ The equivalence of sheaf categories induced by restriction of scalars is additiv
 the finite coproducts and the cokernel out of which the presentation is built; the generators are
 matched by `AlgebraicGeometry.moduleShriekConstantUliftIntIso`. -/
 public theorem hasFiniteShriekPresentation_int_of_uliftInt (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (P : SmallEtale B X.obj X.property → Prop)
-    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ))
+    (P : SmallEtale B X.1 X.property → Prop)
+    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} ℤ))
     (h : HasFiniteShriekPresentation.{u, u + 1, u + 1} B X (ULift.{u + 1} ℤ) P
-      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
+      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property)
         ModuleCat.restrictScalarsUliftIntEquivalence.{u + 1, u + 1}).functor.obj G)) :
     HasFiniteShriekPresentation.{u, 0, u + 1} B X ℤ P G := by
   let := SmallEtale.hasSheafify_moduleCat.{u, 0, u + 1} B X ℤ
   let := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B X (ULift.{u + 1} ℤ)
-  set E := Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
+  set E := Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property)
     ModuleCat.restrictScalarsUliftIntEquivalence.{u + 1, u + 1}
   have : E.functor.Additive := by constructor; intro F₁ F₂ p q; ext V : 3; rfl
   obtain ⟨n, m, Us, Vs, hU, hV, f, ⟨ef⟩⟩ := h
-  have η : ∀ W : SmallEtale B X.obj X.property,
+  have η : ∀ W : SmallEtale B X.1 X.property,
       E.inverse.obj (moduleShriekConstant.{u, u + 1, u + 1} B X (ULift.{u + 1} ℤ) W) ≅
         moduleShriekConstant.{u, 0, u + 1} B X ℤ W := fun W =>
     (E.unitIso.app _ ≪≫ E.inverse.mapIso (moduleShriekConstantUliftIntIso B X W)).symm
-  have σ : ∀ {k : ℕ} (W : Fin k → SmallEtale B X.obj X.property),
+  have σ : ∀ {k : ℕ} (W : Fin k → SmallEtale B X.1 X.property),
       E.inverse.obj
           (∐ fun i => moduleShriekConstant.{u, u + 1, u + 1} B X (ULift.{u + 1} ℤ) (W i)) ≅
         ∐ fun i => moduleShriekConstant.{u, 0, u + 1} B X ℤ (W i) := fun W =>
     PreservesCoproduct.iso E.inverse _ ≪≫ Sigma.mapIso fun i => η (W i)
   have eG : cokernel f ≅ E.functor.obj G :=
-    (sheafToPresheaf (SmallEtale.topology B X.obj X.property)
+    (sheafToPresheaf (SmallEtale.topology B X.1 X.property)
         (ModuleCat.{u + 1} (ULift.{u + 1} ℤ))).preimageIso
       (ef ≪≫ Functor.isoWhiskerLeft _
           (ModuleCat.uliftFunctorSelfIso.{u + 1, u + 1} (ULift.{u + 1} ℤ)) ≪≫
@@ -367,7 +367,7 @@ public theorem hasFiniteShriekPresentation_int_of_uliftInt (B : BigEtaleSite.{u}
     cokernel.mapIso _ (E.inverse.map f) (σ Vs).symm (σ Us).symm (by simp) ≪≫
       (PreservesCokernel.iso E.inverse f).symm ≪≫ E.inverse.mapIso eG ≪≫
         (E.unitIso.app G).symm
-  refine (sheafToPresheaf (SmallEtale.topology B X.obj X.property)
+  refine (sheafToPresheaf (SmallEtale.topology B X.1 X.property)
       (ModuleCat.{u + 1} ℤ)).mapIso ecok ≪≫ ?_
   exact (Functor.isoWhiskerLeft G.obj (ModuleCat.uliftFunctorSelfIso.{0, u + 1} ℤ) ≪≫
     G.obj.rightUnitor).symm
@@ -390,13 +390,13 @@ The shape is that of the hypothesis `h095N` of
 for. -/
 public theorem hasFiniteShriekPresentation_of_isConstructibleModuleSheaf_int
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
+    [CompactSpace X.1] [QuasiSeparatedSpace X.1]
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} ℤ)
-        (SmallEtale.topology B S.obj S.property)
-        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{u + 1} ℤ)] :
+        (SmallEtale.topology B S.1 S.property)
+        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{u + 1} ℤ)] :
     ∀ G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ),
       IsConstructibleModuleSheaf B X ℤ G →
         HasFiniteShriekPresentation.{u, 0, u + 1} B X ℤ (IsQCQSEtaleObject B X) G :=

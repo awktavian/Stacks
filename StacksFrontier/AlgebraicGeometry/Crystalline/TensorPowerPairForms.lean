@@ -34,13 +34,6 @@ deduces that the two categories of pairs are the same
 * [Stacks Project, Tag 07J9](https://stacks.math.columbia.edu/tag/07J9)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory DividedPowers
@@ -59,7 +52,6 @@ local notation "E₀" => presentationEnvelope s (tensorPowerPresentation s g 0)
 /-- The same envelope, as `Crystalline.completedTensorPowerDifferentials` spells it. -/
 local notation "T₀" => tensorPowerEnvelope s g 0
 
-omit [Fintype ι] [DecidableEq ι] in
 /-- `p` is nilpotent modulo the divided power ideal of the envelope; unlike
 `Crystalline.presentationEnvelope_prime_nilpotent`, this does not mention the surjectivity of the
 presentation, so that an instance stated with it can be found. -/
@@ -125,7 +117,7 @@ def tensorPowerOneFormsEquiv :
     ((completedFormsOfCompletionEquiv s.p (s.A : Type u) (T₀).object.dividedPowers hE₀ 1).trans
     (completedDividedPowerFormsAlgebraCongr s.p (s.A : Type u)
       (B := AdicCompletion (pAdicIdeal (A := ((T₀).object : Type u)) s.p) (T₀).object)
-      (completedDividedPowers (T₀).object.ideal (T₀).object.dividedPowers s.p hE₀).val 1
+      (completedDividedPowers (T₀).object.ideal (T₀).object.dividedPowers s.p hE₀).1 1
       inferInstance (algebraBaseEnvelopeCompletion E₀ s.p hE₀)
       (Algebra.algebra_ext _ _ fun _ ↦ rfl))) :
     _ ≃ₗ[AdicCompletion (pAdicIdeal (A := ((T₀).object : Type u)) s.p) (T₀).object] _)
@@ -149,21 +141,20 @@ theorem tensorPowerOneFormsEquiv_apply (ω : completedTensorPowerDifferentials s
     letI : Algebra (s.A : Type u) (T₀).object := (T₀).structureMap.toRingHom.toAlgebra
     tensorPowerOneFormsEquiv s g hg ω = completedDividedPowerFormsAlgebraCongr s.p (s.A : Type u)
       (B := AdicCompletion (pAdicIdeal (A := ((T₀).object : Type u)) s.p) (T₀).object)
-      (completedDividedPowers (T₀).object.ideal (T₀).object.dividedPowers s.p hE₀).val 1
+      (completedDividedPowers (T₀).object.ideal (T₀).object.dividedPowers s.p hE₀).1 1
       inferInstance (algebraBaseEnvelopeCompletion E₀ s.p hE₀)
       (Algebra.algebra_ext _ _ fun _ ↦ rfl)
       (completedFormsOfCompletionEquiv s.p (s.A : Type u) (T₀).object.dividedPowers hE₀ 1
         (tensorPowerOneFormsEquivAux₁ s g ω)) :=
   rfl
 
-omit [Fintype ι] [DecidableEq ι] in
 /-- Steps one and two carry the universal derivation to the universal differential. -/
 theorem tensorPowerOneFormsEquivAux_derivation
     (x : AdicCompletion (pAdicIdeal (A := ((T₀).object : Type u)) s.p) (T₀).object) :
     letI : Algebra (s.A : Type u) (T₀).object := (T₀).structureMap.toRingHom.toAlgebra
     completedDividedPowerFormsAlgebraCongr s.p (s.A : Type u)
       (B := AdicCompletion (pAdicIdeal (A := ((T₀).object : Type u)) s.p) (T₀).object)
-      (completedDividedPowers (T₀).object.ideal (T₀).object.dividedPowers s.p hE₀).val 1
+      (completedDividedPowers (T₀).object.ideal (T₀).object.dividedPowers s.p hE₀).1 1
       inferInstance (algebraBaseEnvelopeCompletion E₀ s.p hE₀)
       (Algebra.algebra_ext _ _ fun _ ↦ rfl)
       (completedFormsOfCompletionEquiv s.p (s.A : Type u) (T₀).object.dividedPowers hE₀ 1
@@ -171,14 +162,14 @@ theorem tensorPowerOneFormsEquivAux_derivation
     @completedDividedPowerDifferentialOnRing s.p (s.A : Type u) _
       (AdicCompletion (pAdicIdeal (A := ((T₀).object : Type u)) s.p) (T₀).object) _
       (algebraBaseEnvelopeCompletion E₀ s.p hE₀) _
-      (completedDividedPowers (T₀).object.ideal (T₀).object.dividedPowers s.p hE₀).val x := by
+      (completedDividedPowers (T₀).object.ideal (T₀).object.dividedPowers s.p hE₀).1 x := by
   let : Algebra (s.A : Type u) (T₀).object := (T₀).structureMap.toRingHom.toAlgebra
   have h1 := tensorPowerOneFormsEquivAux₁_derivation s g hg x
   have h2 := completedFormsOfCompletionEquiv_completedFormsDifferential s.p (s.A : Type u)
     (T₀).object.dividedPowers hE₀ x
   have h3 := completedDividedPowerFormsAlgebraCongr_differentialOnRing s.p (s.A : Type u)
     (B := AdicCompletion (pAdicIdeal (A := ((T₀).object : Type u)) s.p) (T₀).object)
-    (completedDividedPowers (T₀).object.ideal (T₀).object.dividedPowers s.p hE₀).val
+    (completedDividedPowers (T₀).object.ideal (T₀).object.dividedPowers s.p hE₀).1
     inferInstance (algebraBaseEnvelopeCompletion E₀ s.p hE₀)
     (Algebra.algebra_ext _ _ fun _ ↦ rfl) x
   refine (DFunLike.congr_arg _ ((DFunLike.congr_arg _ h1).trans h2)).trans h3
@@ -195,38 +186,6 @@ def tensorPowerVariableDifferential (i : ι) : completedTensorPowerDifferentials
   tensorPowerDerivation s g hg 0 (algebraMap (T₀).object
     (AdicCompletion (pAdicIdeal (A := ((T₀).object : Type u)) s.p) (T₀).object)
     ((T₀).algebraMap.toRingHom (MvPolynomial.X ((0 : Fin 1), i))))
-
-omit [Fintype ι] [DecidableEq ι] in
-/-- The value of `Crystalline.tensorPowerOneFormsEquivForms`. -/
-theorem tensorPowerOneFormsEquivForms_apply (ω : completedTensorPowerDifferentials s g 0) :
-    letI : Algebra (s.A : Type u) (T₀).object := (T₀).structureMap.toRingHom.toAlgebra
-    tensorPowerOneFormsEquivForms s g ω = completedDividedPowerFormsAlgebraCongr s.p (s.A : Type u)
-      (B := AdicCompletion (pAdicIdeal (A := ((T₀).object : Type u)) s.p) (T₀).object)
-      (completedDividedPowers (T₀).object.ideal (T₀).object.dividedPowers s.p hE₀).val 1
-      inferInstance (algebraBaseEnvelopeCompletion E₀ s.p hE₀)
-      (Algebra.algebra_ext _ _ fun _ ↦ rfl)
-      (completedFormsOfCompletionEquiv s.p (s.A : Type u) (T₀).object.dividedPowers hE₀ 1
-        (tensorPowerOneFormsEquivAux₁ s g ω)) :=
-  rfl
-
-omit [Fintype ι] [DecidableEq ι] in
-/-- **The identification carries the universal derivation `d : D → Ω̂_{E/A,δ}` of
-[Stacks, Tag 07JA] to the universal differential `D → Ω̂¹_{D/A,γ̂}`**, for any family of
-variables. -/
-theorem tensorPowerOneFormsEquivForms_derivation (x : envelopeCompletion E₀ s.p hE₀) :
-    tensorPowerOneFormsEquivForms s g (tensorPowerDerivation s g hg 0 x) =
-      envelopeCompletionFormsDifferential E₀ s.p hE₀ x :=
-  (tensorPowerOneFormsEquivForms_apply s g _).trans (tensorPowerOneFormsEquivAux_derivation s g hg
-      x)
-
-omit [Fintype ι] [DecidableEq ι] in
-/-- The identification carries `d x_i` to the coordinate differential `d x_{(0,i)}`, for any
-family of variables. -/
-theorem tensorPowerOneFormsEquivForms_variableDifferential (i : ι) :
-    tensorPowerOneFormsEquivForms s g (tensorPowerVariableDifferential s g hg i) =
-      envelopeCompletionFormsDifferential E₀ s.p hE₀
-        (envelopeCompletionCoord E₀ s.p hE₀ ((Equiv.uniqueProd ι (Fin 1)).symm i)) :=
-  tensorPowerOneFormsEquivForms_derivation s g hg _
 
 /-- The identification carries `d x_i` to the coordinate differential `d x_{(0,i)}`. -/
 theorem tensorPowerOneFormsEquiv_variableDifferential (i : ι) :

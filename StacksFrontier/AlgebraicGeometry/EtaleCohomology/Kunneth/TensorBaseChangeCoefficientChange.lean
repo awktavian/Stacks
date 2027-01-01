@@ -51,21 +51,6 @@ The projection formula of the change of coefficients and the assembly of Tag 0F1
 * [Stacks Project, Tag 0F1J](https://stacks.math.columbia.edu/tag/0F1J)
 -/
 
-attribute [local instance]
-  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteColimits_pullbackTopos
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteLimits_pullbackTopos
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_additive
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_obj_additive
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -90,8 +75,7 @@ end Stacks.EtaleCohomology.BaseChangeOverField
 namespace Stacks.EtaleCohomology.EtaleCoefficients
 
 -- `derivedPullback` (`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/
--- AdjunctionForRingedTopoi.lean:394`) is stated for the standard model of the derived
--- category.
+-- StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/AdjunctionForRingedTopoi.lean:394`) is stated for the standard model of the derived category.
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
@@ -112,7 +96,7 @@ theorem hasTorAmplitudeGE_coefficientPullback_obj {X : Scheme.{u}} (E : DerivedM
     HasTorAmplitudeGE Λ' ((coefficientPullback φ X).obj E) a := by
   obtain ⟨K, hKflat, hflat, hzero, ⟨e⟩, hpull⟩ :=
     Stacks.SheafOfModules.exists_pullbackStable_kFlatRepresentative_of_hasTorAmplitudeGE
-      (X := (ringedTopos Λ X)) E a hE
+      (X := (ringedTopos Λ X).toRingedSite) E a hE
   obtain ⟨hpKflat, -⟩ := hpull (ringedTopos Λ' X) (coefficientHom φ X)
     (isMorphismOfSites_coefficientHom φ X)
   have : (coefficientHom φ X).pushforwardTopos.Additive :=
@@ -120,7 +104,7 @@ theorem hasTorAmplitudeGE_coefficientPullback_obj {X : Scheme.{u}} (E : DerivedM
   have : (coefficientHom φ X).pullbackTopos.Additive :=
     Adjunction.left_adjoint_additive (coefficientHom φ X).pullbackPushforwardAdjunctionTopos
   refine Stacks.SheafOfModules.DerivedTensorProduct.hasTorAmplitudeGE_of_kFlatRepresentative
-    (Stacks.SheafOfModules.canonicalDerivedTensorProduct (ringedTopos Λ' X)) _
+    (Stacks.SheafOfModules.canonicalDerivedTensorProduct (ringedTopos Λ' X).toRingedSite) _
     a ((Stacks.Sheaves.DerivedPullback.KFlatPullback.pullbackComplex (coefficientHom φ X)).obj K)
     hpKflat (fun i hi => Functor.map_isZero _ (hzero i hi)) ?_
   exact (Stacks.Sheaves.DerivedPullback.flatPullbackIso (coefficientHom φ X)
@@ -128,30 +112,21 @@ theorem hasTorAmplitudeGE_coefficientPullback_obj {X : Scheme.{u}} (E : DerivedM
       (coefficientPullback φ X).mapIso e
 
 /-- Restriction of scalars of sheaves of modules preserves finite limits. -/
-theorem preservesFiniteLimits_coefficientHom_pushforwardTopos (Z : Scheme.{u}) :
+instance preservesFiniteLimits_coefficientHom_pushforwardTopos (Z : Scheme.{u}) :
     PreservesFiniteLimits (coefficientHom φ Z).pushforwardTopos :=
   inferInstanceAs (PreservesFiniteLimits
     (_root_.SheafOfModules.restrictScalars.{u + 1} (coefficientHom φ Z).fSharpRing))
 
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteLimits_coefficientHom_pushforwardTopos
-
 /-- Restriction of scalars of sheaves of modules preserves finite colimits. -/
-theorem preservesFiniteColimits_coefficientHom_pushforwardTopos (Z : Scheme.{u}) :
+instance preservesFiniteColimits_coefficientHom_pushforwardTopos (Z : Scheme.{u}) :
     PreservesFiniteColimits (coefficientHom φ Z).pushforwardTopos :=
   inferInstanceAs (PreservesFiniteColimits
     (_root_.SheafOfModules.restrictScalars.{u + 1} (coefficientHom φ Z).fSharpRing))
 
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteColimits_coefficientHom_pushforwardTopos
-
 /-- Restriction of scalars of sheaves of modules is additive. -/
-theorem additive_coefficientHom_pushforwardTopos (Z : Scheme.{u}) :
+instance additive_coefficientHom_pushforwardTopos (Z : Scheme.{u}) :
     (coefficientHom φ Z).pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive _
-
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.additive_coefficientHom_pushforwardTopos
 
 /-- **The derived restriction of scalars is restriction of scalars applied degreewise**:
 restriction of scalars is exact, so the functor it induces on derived categories is a right
@@ -180,15 +155,6 @@ def etaleToSheafCoefficientPushforwardIso (Z : Scheme.{u}) :
   Iso.refl _
 
 end Helpers
-
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.additive_coefficientHom_pushforwardTopos
-
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteColimits_coefficientHom_pushforwardTopos
-
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteLimits_coefficientHom_pushforwardTopos
 
 section Single
 

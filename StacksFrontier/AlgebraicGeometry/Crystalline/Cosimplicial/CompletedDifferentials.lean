@@ -143,10 +143,10 @@ private lemma dividedPowerDerivation_eq_of_eq_on_image
       intro x y
       apply TrivSqZeroExt.ext
       · rfl
-      · change TrivSqZeroExt.snd (rpfun d (x * y)) =
+      · show TrivSqZeroExt.snd (rpfun d (x * y)) =
           TrivSqZeroExt.snd (rpfun d x * rpfun d y)
         rw [TrivSqZeroExt.snd_mul]
-        change d (x * y) = _
+        show d (x * y) = _
         rw [d.leibniz]
         simp only [rpfun, TrivSqZeroExt.fst, TrivSqZeroExt.snd, op_smul_eq_smul]
     map_zero' := by
@@ -157,7 +157,7 @@ private lemma dividedPowerDerivation_eq_of_eq_on_image
       intro x y
       apply TrivSqZeroExt.ext
       · rfl
-      · change d (x + y) = d x + d y
+      · show d (x + y) = d x + d y
         exact d.map_add x y
   }
   let r (d : DividedPowerDerivation A D
@@ -183,24 +183,24 @@ private lemma dividedPowerDerivation_eq_of_eq_on_image
             have hfst : TrivSqZeroExt.fst (rfun d x) = x := rfl
             have hsnd : TrivSqZeroExt.snd (rfun d x) = d x := rfl
             apply TrivSqZeroExt.ext
-            · change TrivSqZeroExt.fst (δ.dpow n (rfun d x)) =
+            · show TrivSqZeroExt.fst (δ.dpow n (rfun d x)) =
                 D.dividedPowers.dpow n x
               simpa only [hfst] using hc.1
             · rw [show TrivSqZeroExt.snd (δ.dpow n (rfun d x)) =
                 D.dividedPowers.dpow (n - 1) x • d x by
                   simpa only [hfst, hsnd] using hc.2]
-              change D.dividedPowers.dpow (n - 1) x • d x =
+              show D.dividedPowers.dpow (n - 1) x • d x =
                 d (D.dividedPowers.dpow n x)
               exact (d.map_dpow n (by omega) x hx).symm)
   have hrA (d : DividedPowerDerivation A D
       E.structureMap.toRingHom M) : (r d).comp E.structureMap = baseDP := by
     apply DividedPowers.DPMorphism.ext
     ext x
-    · change E.structureMap.toRingHom x =
+    · show E.structureMap.toRingHom x =
         TrivSqZeroExt.fst (algebraMap D T (E.structureMap.toRingHom x))
       rw [TrivSqZeroExt.algebraMap_eq_inl]
       rfl
-    · change d (E.structureMap.toRingHom x) = 0
+    · show d (E.structureMap.toRingHom x) = 0
       exact d.map_ringHom x
   have hr : (r d₁).toRingHom = (r d₂).toRingHom := by
     refine congrArg DividedPowers.DPMorphism.toRingHom
@@ -320,11 +320,11 @@ private noncomputable def envelopeDifferentialsBaseChangeEquiv
   let pOver : IdealPair.HomOver (IdealPair.Hom.ofRingHom (algebraMap A B) hJ)
       (IdealPair.Hom.ofDPMorphism a) := ⟨pPair, hpOver⟩
   let qData := (E.homEquiv C a).symm pOver
-  let q : DividedPowers.DPMorphism D.dividedPowers C.dividedPowers := qData.val
+  let q : DividedPowers.DPMorphism D.dividedPowers C.dividedPowers := qData.1
   have hqB : q.toRingHom.comp E.algebraMap.toRingHom = p := by
     have hh := E.homEquiv_apply C a qData
-    have hval : (E.homEquiv C a qData).val = pPair := by
-      change ((E.homEquiv C a) ((E.homEquiv C a).symm pOver)).val = pPair
+    have hval : (E.homEquiv C a qData).1 = pPair := by
+      change ((E.homEquiv C a) ((E.homEquiv C a).symm pOver)).1 = pPair
       exact congrArg Subtype.val (Equiv.apply_symm_apply (E.homEquiv C a) pOver)
     have hpairs :
         IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism q) E.algebraMap = pPair :=
@@ -353,7 +353,7 @@ private noncomputable def envelopeDifferentialsBaseChangeEquiv
   let prDP := DividedPowers.DPMorphism.mk' hpr
   let qpr := prDP.comp q
   have hqprA : qpr.comp E.structureMap = E.structureMap := by
-    have hqA := congrArg DividedPowers.DPMorphism.toRingHom qData.property
+    have hqA := congrArg DividedPowers.DPMorphism.toRingHom qData.2
     change q.toRingHom.comp E.structureMap.toRingHom = a.toRingHom at hqA
     apply DividedPowers.DPMorphism.ext
     ext x
@@ -375,7 +375,7 @@ private noncomputable def envelopeDifferentialsBaseChangeEquiv
     change pr (q.toRingHom x) = x
     exact congrArg (fun g : D →+* D => g x) hqfst
   have hqA : q.toRingHom.comp E.structureMap.toRingHom = a.toRingHom := by
-    have h := congrArg DividedPowers.DPMorphism.toRingHom qData.property
+    have h := congrArg DividedPowers.DPMorphism.toRingHom qData.2
     change q.toRingHom.comp E.structureMap.toRingHom = a.toRingHom at h
     exact h
   let dQ : DividedPowerDerivation A D E.structureMap.toRingHom M := {
@@ -599,7 +599,8 @@ private noncomputable def envelopeDifferentialsBaseChangeEquiv
   have hFG : F.comp g = LinearMap.id := by
     apply LinearMap.ext
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy =>
         simp only [map_add, hx, hy, LinearMap.id_apply]
     | tmul d w =>
@@ -700,7 +701,7 @@ public noncomputable abbrev completedTensorPowerDividedPowerRing (n : ℕ) :
       (completedTensorPowerDifferential s f hf n).1)
     (DividedPowers.completedDividedPowers (tensorPowerEnvelope s f n).object.ideal
       (tensorPowerEnvelope s f n).object.dividedPowers s.p
-      (completedTensorPowerDifferential s f hf n).1).val
+      (completedTensorPowerDifferential s f hf n).1).1
 
 /-- The universal derivation `d : D(n) → Ω_{D(n)}`, a divided power `A`-derivation of the
 divided power ring `(D(n), J̄(n), γ̄(n))`. -/
@@ -708,7 +709,7 @@ public noncomputable def tensorPowerDerivation (n : ℕ) :
     DividedPowerDerivation (s.A : Type u) (completedTensorPowerDividedPowerRing s f hf n)
       (algebraMap (s.A : Type u) (pAdicCompletedTensorPowerEnvelope s f hf n))
       (completedTensorPowerDifferentials s f n) :=
-  (completedTensorPowerDifferential s f hf n).2.val
+  (completedTensorPowerDifferential s f hf n).2.1
 
 /-- The cosimplicial ring `D(0), D(1), D(2), …` of `p`-adically completed divided power
 envelopes of a polynomial presentation of `C`, whose structure maps are induced by the
@@ -786,7 +787,7 @@ private noncomputable def tensorPowerDifferentialsToTensor (n : ℕ) :
   let : Algebra (s.A : Type u) env.object := env.structureMap.toRingHom.toAlgebra
   let : Algebra B env.object := env.algebraMap.toRingHom.toAlgebra
   simpa [B, env, tensorPowerEnvelope] using
-    (envelopeDifferentialsBaseChangeEquiv s.A _ _ env).val
+    (envelopeDifferentialsBaseChangeEquiv s.A _ _ env).1
 
 /-- The divided power differentials of the divided power envelope of `J(n)` are free on the
 differentials of the variables `x_i(e)` of the `(n + 1)`-fold tensor power. -/
@@ -817,7 +818,7 @@ public lemma tensorPowerDifferentialsBasis_apply (n : ℕ) (k : Fin (n + 1) × �
   apply (tensorPowerDifferentialsToTensor s f n).injective
   simp only [tensorPowerDifferentialsBasis, Module.Basis.map_apply, Module.Basis.baseChange_apply,
     KaehlerDifferential.mvPolynomialBasis_apply, LinearEquiv.apply_symm_apply]
-  exact ((envelopeDifferentialsBaseChangeEquiv s.A _ _ env).property (MvPolynomial.X k)).symm
+  exact ((envelopeDifferentialsBaseChangeEquiv s.A _ _ env).2 (MvPolynomial.X k)).symm
 
 end Basis
 
@@ -881,7 +882,7 @@ private lemma tensorPowerDerivation_variable (n : ℕ) (k : Fin (n + 1) × ι) :
     tensorPowerDerivation s f hf n (tensorPowerEnvelopeMap s f hf n (MvPolynomial.X k)) =
       completedGenerator s f n k := by
   rw [completedGenerator, tensorPowerDifferentialsBasis_apply]
-  exact (completedTensorPowerDifferential s f hf n).2.property _
+  exact (completedTensorPowerDifferential s f hf n).2.2 _
 
 /-- The component of the contracting homotopy on `Ω_{D(n)}`, the completion of the component on
 the divided power differentials of the envelope of `J(n)`. -/
@@ -953,7 +954,7 @@ private lemma completedTransition_smul (E : CosimplicialEnvelope s f hf) {m n : 
       E.ringEquiv n (E.ring.map φ ((E.ringEquiv m).symm r)) • completedTransition E φ x := by
   obtain ⟨r, rfl⟩ := (E.ringEquiv m).surjective r
   obtain ⟨x, rfl⟩ := (E.differentialsEquiv m).surjective x
-  change E.differentialsEquiv n (E.differentials.map φ.op.op
+  show E.differentialsEquiv n (E.differentials.map φ.op.op
       ((E.differentialsEquiv m).symm (E.ringEquiv m r • E.differentialsEquiv m x))) =
     E.ringEquiv n (E.ring.map φ ((E.ringEquiv m).symm (E.ringEquiv m r))) •
       E.differentialsEquiv n (E.differentials.map φ.op.op
@@ -970,7 +971,7 @@ private lemma completedTransition_generator (E : CosimplicialEnvelope s f hf) {m
     completedTransition E φ (completedGenerator s f m k) =
       completedGenerator s f n (tensorPowerVariableMap φ k) := by
   rw [← tensorPowerDerivation_variable s f hf]
-  change E.differentialsEquiv n (E.differentials.map φ.op.op
+  show E.differentialsEquiv n (E.differentials.map φ.op.op
     ((E.differentialsEquiv m).symm _)) = _
   rw [← (E.ringEquiv m).apply_symm_apply (tensorPowerEnvelopeMap s f hf m (MvPolynomial.X k))]
   rw [E.differentialsEquiv_naturality, E.ringEquiv_naturality, MvPolynomial.rename_X,
@@ -998,11 +999,11 @@ private lemma completedHomotopyLinearMap_naturality (E : CosimplicialEnvelope s 
         (f := Hm) (g := completedTransition E φ)
         (adicContinuous_adicCompletionMap _ _) (E.differentialsEquiv_adicContinuous φ)
     · intro r y hy
-      change Hn (completedTransition E φ (r • y)) = completedTransition E φ (Hm (r • y))
+      show Hn (completedTransition E φ (r • y)) = completedTransition E φ (Hm (r • y))
       rw [completedTransition_smul, map_smul, map_smul, completedTransition_smul]
       exact congrArg (_ • ·) hy
     · intro k
-      change Hn (completedTransition E φ (completedGenerator s f m k)) =
+      show Hn (completedTransition E φ (completedGenerator s f m k)) =
         completedTransition E φ (Hm (completedGenerator s f m k))
       dsimp only [Hn, Hm]
       rw [completedTransition_generator, completedHomotopyLinearMap_generator,
@@ -1046,7 +1047,7 @@ public theorem id_cosimplicialEnvelopeDifferentials_homotopic_zero
   · intro m n φ α
     ext x
     apply (E.differentialsEquiv n.len).injective
-    change E.differentialsEquiv n.len
+    show E.differentialsEquiv n.len
         (completedHomotopyComponent E n.len α (E.differentials.map φ.op.op x)) =
       E.differentialsEquiv n.len (E.differentials.map φ.op.op
         (completedHomotopyComponent E m.len ((Δ[1] : SSet.{0}).map φ.op α) x))
@@ -1060,16 +1061,16 @@ public theorem id_cosimplicialEnvelopeDifferentials_homotopic_zero
     exact h
   · intro n
     ext x
-    change completedHomotopyComponent E n.len
+    show completedHomotopyComponent E n.len
       (SSet.stdSimplex.const 1 0 (op n)) x = x
-    change (E.differentialsEquiv n.len).symm
+    show (E.differentialsEquiv n.len).symm
       (completedHomotopyLinearMap s f hf n.len _ (E.differentialsEquiv n.len x)) = x
     rw [completedHomotopyLinearMap_zero, LinearMap.id_apply, AddEquiv.symm_apply_apply]
   · intro n
     ext x
-    change completedHomotopyComponent E n.len
+    show completedHomotopyComponent E n.len
       (SSet.stdSimplex.const 1 1 (op n)) x = 0
-    change (E.differentialsEquiv n.len).symm
+    show (E.differentialsEquiv n.len).symm
       (completedHomotopyLinearMap s f hf n.len _ (E.differentialsEquiv n.len x)) = 0
     rw [completedHomotopyLinearMap_one, LinearMap.zero_apply, map_zero]
 

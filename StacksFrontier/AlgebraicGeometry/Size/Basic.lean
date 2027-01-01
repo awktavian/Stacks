@@ -63,7 +63,7 @@ compose. -/
 noncomputable def Scheme.size (S : Scheme.{u}) : Cardinal.{u} :=
   max Cardinal.aleph0
     (max (Cardinal.mk S.affineOpens)
-      (⨆ U : S.affineOpens, Cardinal.mk Γ(S, U.val)))
+      (⨆ U : S.affineOpens, Cardinal.mk Γ(S, U.1)))
 
 /-- `ℵ₀ ≤ size S`. -/
 theorem Scheme.aleph0_le_size (S : Scheme.{u}) : ℵ₀ ≤ S.size :=
@@ -75,7 +75,7 @@ theorem Scheme.mk_affineOpens_le_size (S : Scheme.{u}) : #S.affineOpens ≤ S.si
 
 /-- The cardinality of the sections over any affine open is bounded by `size S`. -/
 theorem Scheme.mk_sections_le_size (S : Scheme.{u}) (U : S.affineOpens) :
-    #Γ(S, U.val) ≤ S.size :=
+    #Γ(S, U.1) ≤ S.size :=
   (le_ciSup bddAbove_of_small U).trans ((le_max_right _ _).trans (le_max_right _ _))
 
 /-- The cardinality of a stalk of `S` is bounded by `size S`: the stalk is covered by the
@@ -83,9 +83,9 @@ sections over the affine opens through the point, and both the affine opens and 
 are bounded by the size. -/
 theorem Scheme.mk_stalk_le_size (S : Scheme.{u}) (x : S) :
     Cardinal.mk (S.presheaf.stalk x) ≤ S.size := by
-  let I : Type u := {V : S.affineOpens // x ∈ V.val}
-  let g : (i : I) × S.presheaf.obj (Opposite.op i.val.val) → S.presheaf.stalk x :=
-    fun i => (ConcreteCategory.hom (S.presheaf.germ i.1.val x i.1.property)) i.2
+  let I : Type u := {V : S.affineOpens // x ∈ V.1}
+  let g : (i : I) × S.presheaf.obj (Opposite.op i.1.1) → S.presheaf.stalk x :=
+    fun i => (ConcreteCategory.hom (S.presheaf.germ i.1.1 x i.1.2)) i.2
   have hg : Function.Surjective g := by
     intro r
     obtain ⟨V, hxV, hV, s, hs⟩ :=
@@ -93,15 +93,15 @@ theorem Scheme.mk_stalk_le_size (S : Scheme.{u}) (x : S) :
     exact ⟨⟨⟨⟨V, hV⟩, hxV⟩, s⟩, hs⟩
   calc
     Cardinal.mk (S.presheaf.stalk x) ≤
-        Cardinal.mk ((i : I) × S.presheaf.obj (Opposite.op i.val.val)) :=
+        Cardinal.mk ((i : I) × S.presheaf.obj (Opposite.op i.1.1)) :=
       Cardinal.mk_le_of_surjective hg
-    _ = Cardinal.sum (fun i : I => Cardinal.mk (S.presheaf.obj (Opposite.op i.val.val))) :=
+    _ = Cardinal.sum (fun i : I => Cardinal.mk (S.presheaf.obj (Opposite.op i.1.1))) :=
       Cardinal.mk_sigma _
-    _ ≤ Cardinal.mk I * ⨆ i : I, Cardinal.mk (S.presheaf.obj (Opposite.op i.val.val)) :=
+    _ ≤ Cardinal.mk I * ⨆ i : I, Cardinal.mk (S.presheaf.obj (Opposite.op i.1.1)) :=
       Cardinal.sum_le_mk_mul_iSup _
     _ ≤ S.size * S.size :=
       mul_le_mul' ((Cardinal.mk_subtype_le _).trans S.mk_affineOpens_le_size)
-        (ciSup_le' fun i => S.mk_sections_le_size i.val)
+        (ciSup_le' fun i => S.mk_sections_le_size i.1)
     _ = S.size := Cardinal.mul_eq_self S.aleph0_le_size
 
 /-- The cardinality of a residue field of `S` is bounded by `size S`: the residue field is a

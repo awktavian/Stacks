@@ -36,14 +36,14 @@ universe u
 /-- The generic point of an irreducible component of a scheme is a generic point of it. -/
 private theorem isGenericPoint_genericPoint_component
     {U : Scheme.{u}} (C : irreducibleComponents U) :
-    IsGenericPoint C.property.1.genericPoint (C : Set U) :=
-  C.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.property)
+    IsGenericPoint C.2.1.genericPoint (C : Set U) :=
+  C.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.2)
 
 /-- Along a flat morphism to an integral scheme the generic point of an irreducible component of
 the source maps to the generic point of the target. -/
 private theorem map_genericPoint_of_flat
     {U V : Scheme.{u}} (g : U ⟶ V) [Flat g] [IsIntegral V]
-    (C : irreducibleComponents U) : g C.property.1.genericPoint = genericPoint V := by
+    (C : irreducibleComponents U) : g C.2.1.genericPoint = genericPoint V := by
   have hξ := isGenericPoint_genericPoint_component C
   obtain ⟨ξ', hξ'ξ, hξ'η⟩ :=
     Flat.generalizingMap g ((genericPoint_spec V).specializes (Set.mem_univ (g _)))
@@ -51,7 +51,7 @@ private theorem map_genericPoint_of_flat
     rw [← hξ]
     exact closure_minimal (Set.singleton_subset_iff.mpr hξ'ξ.mem_closure) isClosed_closure
   have hξ'C : IsGenericPoint ξ' (C : Set U) :=
-    Set.Subset.antisymm (C.property.2 isIrreducible_singleton.closure hsub) hsub
+    Set.Subset.antisymm (C.2.2 isIrreducible_singleton.closure hsub) hsub
   exact (hξ'C.eq hξ) ▸ hξ'η
 
 /-- The source of an étale morphism of affine schemes to an integral scheme has finitely many
@@ -82,7 +82,7 @@ theorem isOpen_of_mem_irreducibleComponents_of_finite
     · intro ht
       let D : irreducibleComponents T :=
         ⟨irreducibleComponent t, irreducibleComponent_mem_irreducibleComponents t⟩
-      exact ⟨D, ⟨D.property, fun h ↦
+      exact ⟨D, ⟨D.2, fun h ↦
         ht (Subtype.ext (Set.mem_singleton_iff.mp h) ▸ mem_irreducibleComponent)⟩,
         mem_irreducibleComponent⟩
     · rintro ⟨D, ⟨hD, hne⟩, htD⟩ htC
@@ -100,7 +100,7 @@ private theorem etaleAt_of_mem_dominant_component
     (hZ : closure (f '' (Z : Set X)) = Set.univ) {x : X} (hx : x ∈ (Z : Set X)) :
     EtaleAt f x := by
   have hη := isGenericPoint_genericPoint_component Z
-  have hgeneric : f Z.property.1.genericPoint = genericPoint Y :=
+  have hgeneric : f Z.2.1.genericPoint = genericPoint Y :=
     (hZ ▸ hη.image f.continuous).eq (genericPoint_spec Y)
   have : LocallyOfFiniteType f :=
     ((unramified_iff_locallyOfFiniteType_and_formallyUnramified f).mp ‹Unramified f›).1
@@ -140,7 +140,7 @@ private theorem dominant_component_eq_univ
           (hY ((U.ι ≫ f) y)) (EtaleNeighborhood.ofEtale (U.ι ≫ f) y)
       exact (hKuniq C hyC).trans (hKuniq D hyD).symm
     have hCmem : U.ι ⁻¹' (Z : Set X) ∈ irreducibleComponents U.toScheme :=
-      preimage_mem_irreducibleComponents Z.property U.ι.isOpenEmbedding ⟨x, hx, ⟨x, hxU⟩, rfl⟩
+      preimage_mem_irreducibleComponents Z.2 U.ι.isOpenEmbedding ⟨x, hx, ⟨x, hxU⟩, rfl⟩
     have hCopen : IsOpen (U.ι ⁻¹' (Z : Set X)) :=
       isOpen_of_mem_irreducibleComponents_of_finite hfin hunique ⟨_, hCmem⟩
     refine Filter.mem_of_superset
@@ -148,7 +148,7 @@ private theorem dominant_component_eq_univ
     rintro y ⟨z, hz, rfl⟩
     exact hz
   exact ⟨Z, hZ, (show IsClopen (Z : Set X) from
-    ⟨isClosed_of_mem_irreducibleComponents _ Z.property, hZopen⟩).eq_univ Z.property.1.nonempty⟩
+    ⟨isClosed_of_mem_irreducibleComponents _ Z.2, hZopen⟩).eq_univ Z.2.1.nonempty⟩
 
 /-- An unramified morphism from a connected scheme to an integral geometrically unibranch scheme
 is étale as soon as one irreducible component of its source dominates the target. -/
@@ -173,9 +173,9 @@ theorem irreducibleSpace_of_unramified_of_dominant_component
     IrreducibleSpace X := by
   obtain ⟨Z, -, hZeq⟩ := dominant_component_eq_univ f hY hdom
   refine (irreducibleSpace_def X).mpr ?_
-  change IsIrreducible (Set.univ : Set X)
+  show IsIrreducible (Set.univ : Set X)
   rw [← hZeq]
-  exact Z.property.1
+  exact Z.2.1
 
 end AlgebraicGeometry
 

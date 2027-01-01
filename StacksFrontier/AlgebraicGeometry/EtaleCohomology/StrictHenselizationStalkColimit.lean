@@ -66,7 +66,7 @@ abbrev strictHenselizationSectionsMap :
 directed system of neighbourhoods. -/
 abbrev strictHenselizationSectionsCocone (F : Sheaf (smallEtaleTopology X) Ab.{u + 1}) :
     Cocone ((etaleNeighborhoodDirectedNeighborhoods B S hS s U hU).op ⋙
-      (Functor.Elements.π (Scheme.pointSmallEtale s.hom).fiber).op ⋙
+      (CategoryOfElements.π (Scheme.pointSmallEtale s.hom).fiber).op ⋙
         ((smallEtalePushforwardAb f).obj F).obj) :=
   (((Scheme.pointSmallEtale s.hom).presheafFiberCocone
       ((smallEtalePushforwardAb f).obj F).obj).whisker
@@ -79,8 +79,8 @@ theorem strictHenselizationSectionsCocone_ι_app (F : Sheaf (smallEtaleTopology 
     (strictHenselizationSectionsCocone B S hS s U hU f F).ι.app a =
       pushforwardSectionsStage B hS f s (strictHenselizationBaseChangeToSource B hS f s)
         (strictHenselizationBaseChangeToStrictHenselization B hS f s) pullback.condition F
-        ((etaleNeighborhoodDirectedNeighborhoods B S hS s U hU).obj a.unop).obj
-        ((etaleNeighborhoodDirectedNeighborhoods B S hS s U hU).obj a.unop).val :=
+        ((etaleNeighborhoodDirectedNeighborhoods B S hS s U hU).obj a.unop).1
+        ((etaleNeighborhoodDirectedNeighborhoods B S hS s U hU).obj a.unop).2 :=
   toPresheafFiber_comp_pushforwardStalkToSectionsAb_app B hS f s _ _ _ F _ _
 
 /-- **The comparison is an isomorphism once the restrictions exhibit
@@ -98,7 +98,7 @@ theorem isIso_pushforwardStalkToSectionsAb_of_isColimit
         (etaleNeighborhoodDirectedNeighborhoods B S hS s U hU).op))
           ((strictHenselizationSectionsMap B S hS s f).app F)
     have : IsIso e := IsColimit.hom_isIso hc (h F) e
-    exact (Cocone.forget _).map_isIso e
+    exact (Cocones.forget _).map_isIso e
   exact NatIso.isIso_of_isIso_app _
 
 end AlgebraicGeometry

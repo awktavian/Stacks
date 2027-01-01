@@ -107,23 +107,23 @@ theorem AffineEtale.jointlySurjective_of_isCovering {X : AffineEtale B S hS F}
 generating a covering sieve, whose underlying morphisms of schemes are jointly surjective. -/
 def finiteCoverings (X : AffineEtale B S hS F) :
     Set { E : PreZeroHypercover.{u} X // E.sieve₀ ∈ AffineEtale.topology B S hS F X } :=
-  {E | Finite E.val.I₀ ∧ ∀ x : (AffineEtale.toScheme B S hS F).obj X, ∃ i,
-      ∃ y : (AffineEtale.toScheme B S hS F).obj (E.val.X i),
-        (AffineEtale.toScheme B S hS F).map (E.val.f i) y = x}
+  {E | Finite E.1.I₀ ∧ ∀ x : (AffineEtale.toScheme B S hS F).obj X, ∃ i,
+      ∃ y : (AffineEtale.toScheme B S hS F).obj (E.1.X i),
+        (AffineEtale.toScheme B S hS F).map (E.1.f i) y = x}
 
 /-- The iterated fibre products of a family of affine charts exist. -/
 theorem finiteCoverings_hasProducts :
     ∀ {U : AffineEtale B S hS F}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ AffineEtale.topology B S hS F U }),
-      E ∈ finiteCoverings B S hS F U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-        HasProduct (fun a ↦ Over.mk (E.val.f (i a))) :=
-  fun E _ p i ↦ Stacks.Sites.hasProduct_fibreProducts E.val (fun _ _ _ ↦ inferInstance) p i
+      E ∈ finiteCoverings B S hS F U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+        HasProduct (fun a ↦ Over.mk (E.1.f (i a))) :=
+  fun E _ p i ↦ Stacks.Sites.hasProduct_fibreProducts E.1 (fun _ _ _ ↦ inferInstance) p i
 
 /-- **The finite coverings are cofinal.** -/
 theorem finiteCoverings_cofinal (hF : IsAlgebraicSpace B S hS F) :
     ∀ U ∈ (Set.univ : Set (AffineEtale B S hS F)), ∀ R ∈ AffineEtale.topology B S hS F U,
       ∃ E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ AffineEtale.topology B S hS F U },
-        E ∈ finiteCoverings B S hS F U ∧ E.val.sieve₀ ≤ R := by
+        E ∈ finiteCoverings B S hS F U ∧ E.1.sieve₀ ≤ R := by
   intro U _ R hR
   obtain ⟨E, hE, hER⟩ := AffineEtale.exists_isCovering_le B S hS F hF hR
   have _ : Finite E.I₀ := hE.2
@@ -132,7 +132,7 @@ theorem finiteCoverings_cofinal (hF : IsAlgebraicSpace B S hS F) :
   let E' : PreZeroHypercover.{u} U := E.restrictIndex eqv'
   have hpre : E'.presieve₀ = E.presieve₀ := E.presieve₀_restrictIndex_equiv eqv'
   have hmem : E'.sieve₀ ∈ AffineEtale.topology B S hS F U := by
-    change Sieve.generate E'.presieve₀ ∈ AffineEtale.topology B S hS F U
+    show Sieve.generate E'.presieve₀ ∈ AffineEtale.topology B S hS F U
     rw [hpre]
     exact Precoverage.generate_mem_toGrothendieck
       ((AffineEtale.mem_precoverage_iff B S hS F).mpr ⟨E, rfl, hE⟩)
@@ -307,8 +307,7 @@ theorem isZero_cechCohomology_towerStructureSheafAffine (hF : IsAlgebraicSpace B
   refine isZero_cechCohomology_of_isLimit_tower E (AffineEtale.topology B S hS F) hcov
     (towerAbSystem e T) (towerAbCone e T hF) (isLimitTowerAbCone e T hF) (fun n ↦ ?_)
     (fun n q hq ↦ ?_) (fun n W' ↦ ?_) p hp
-  · exact ((sheafCompose _ topCommRingToAddCommGrp).obj
-      ((towerSheafSystem e T hF).obj (op n))).property
+  · exact ((sheafCompose _ topCommRingToAddCommGrp).obj ((towerSheafSystem e T hF).obj (op n))).2
   · have : AddCommGrpCat.uliftFunctor.{u + 1, u}.PreservesHomology :=
       Functor.preservesHomologyOfExact _
     have h' := isZero_cechCohomology_comp_coefficients E AddCommGrpCat.uliftFunctor.{u + 1, u}
@@ -317,7 +316,7 @@ theorem isZero_cechCohomology_towerStructureSheafAffine (hF : IsAlgebraicSpace B
   · intro y
     obtain ⟨x, hx⟩ := surjective_towerRingsTransition e T n (op W') y.down
     refine ⟨ULift.up x, ?_⟩
-    change TopCommRingCat.DiscreteULift.up (((towerRingsSystem e T).map
+    show TopCommRingCat.DiscreteULift.up (((towerRingsSystem e T).map
       (homOfLE (Nat.le_succ n)).op).app (op W') x) = y
     rw [towerRingsSystem_map_succ]
     exact congrArg ULift.up hx
@@ -383,7 +382,7 @@ theorem subsingleton_sheafH_towerStructureSheafAffine (hF : IsAlgebraicSpace B S
     (finiteCoverings_cofinal B S hS F hF) _
     (fun E hE q hq ↦ by
       let := finiteCoverings_hasProducts B S hS F E hE
-      exact isZero_cechCohomology_towerStructureSheafAffine e T hF E.val E.property hE.1 hE.2 q hq)
+      exact isZero_cechCohomology_towerStructureSheafAffine e T hF E.1 E.2 hE.1 hE.2 q hq)
     (isTerminalRepresentedTerminalAffineChart e hV) trivial p hp
 
 /-- The limits over the comma categories of the inclusion of the affine étale site exist in

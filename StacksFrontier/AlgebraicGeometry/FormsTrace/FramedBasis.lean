@@ -108,46 +108,45 @@ variable {X Y : Scheme.{u}} (f : Y ⟶ X) [IsFinite f] [Flat f] [LocallyOfFinite
 /-- **A basis over an affine open induces a frame over a smaller affine open** on which the
 classifying image of a syntomic-good element is a unit: `Γ(Y, f⁻¹V)` is the base change of
 `Γ(Y, f⁻¹U)` along `Γ(X, U) → Γ(X, V)`. -/
-def frameOfBasisRestrict (U V : X.affineOpens) (h : V.val ≤ U.val) :
-    letI := (f.app U.val).hom.toAlgebra
-    letI := (f.app V.val).hom.toAlgebra
-    ∀ (b : Module.Basis (Fin d) Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)) (hb : b 0 = 1) (g : universalRing d),
+def frameOfBasisRestrict (U V : X.affineOpens) (h : V.1 ≤ U.1) :
+    letI := (f.app U.1).hom.toAlgebra
+    letI := (f.app V.1).hom.toAlgebra
+    ∀ (b : Module.Basis (Fin d) Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)) (hb : b 0 = 1) (g : universalRing d),
       IsSyntomicGood.{u} d g →
       IsUnit (X.presheaf.map (homOfLE h).op ((ofBasis b hb).classify g)) →
-      ChartFrame d Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val) :=
-  letI : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
-  letI : Algebra Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
-  letI : Algebra Γ(X, U.val) Γ(X, V.val) := (X.presheaf.map (homOfLE h).op).hom.toAlgebra
-  letI : Algebra Γ(Y, f ⁻¹ᵁ U.val) Γ(Y, f ⁻¹ᵁ V.val) :=
+      ChartFrame d Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1) :=
+  letI : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
+  letI : Algebra Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
+  letI : Algebra Γ(X, U.1) Γ(X, V.1) := (X.presheaf.map (homOfLE h).op).hom.toAlgebra
+  letI : Algebra Γ(Y, f ⁻¹ᵁ U.1) Γ(Y, f ⁻¹ᵁ V.1) :=
     (Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom.toAlgebra
-  letI : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ V.val) :=
-    (f.app U.val ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom.toAlgebra
-  haveI : IsScalarTower Γ(X, U.val) Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val) :=
+  letI : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ V.1) :=
+    (f.app U.1 ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom.toAlgebra
+  haveI : IsScalarTower Γ(X, U.1) Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1) :=
     IsScalarTower.of_algebraMap_eq fun x => by
-      change (f.app U.val ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom x =
-        (X.presheaf.map (homOfLE h).op ≫ f.app V.val).hom x
+      change (f.app U.1 ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom x =
+        (X.presheaf.map (homOfLE h).op ≫ f.app V.1).hom x
       rw [(f.isPushout_app_restrict U V h).w]
-  haveI : IsScalarTower Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) Γ(Y, f ⁻¹ᵁ V.val) :=
+  haveI : IsScalarTower Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) Γ(Y, f ⁻¹ᵁ V.1) :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
-  haveI : Algebra.IsPushout Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val) :=
+  haveI : Algebra.IsPushout Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1) :=
     (CommRingCat.isPushout_iff_isPushout.mp (f.isPushout_app_restrict U V h).flip).symm
   fun b hb g hg hu => ChartFrame.ofIsPushout b hb g hg hu
 
 /-- **Restriction of a frame** over an affine open `U` to an affine open `V ⊆ U`. -/
-def restrictFrame (U V : X.affineOpens) (h : V.val ≤ U.val) :
-    letI := (f.app U.val).hom.toAlgebra
-    letI := (f.app V.val).hom.toAlgebra
-    ChartFrame d Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) → ChartFrame d Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val) :=
-  letI : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
+def restrictFrame (U V : X.affineOpens) (h : V.1 ≤ U.1) :
+    letI := (f.app U.1).hom.toAlgebra
+    letI := (f.app V.1).hom.toAlgebra
+    ChartFrame d Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) → ChartFrame d Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1) :=
+  letI : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
   fun F => frameOfBasisRestrict f U V h F.basis F.basis_zero F.g F.good
     (F.isUnit.map (X.presheaf.map (homOfLE h).op).hom)
 
-omit [Flat f] [LocallyOfFinitePresentation f] in
 /-- Restriction of frames keeps the syntomic-good element. -/
-theorem restrictFrame_g (U V : X.affineOpens) (h : V.val ≤ U.val) :
-    letI := (f.app U.val).hom.toAlgebra
-    letI := (f.app V.val).hom.toAlgebra
-    ∀ F : ChartFrame d Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val), (restrictFrame f U V h F).g = F.g :=
+theorem restrictFrame_g (U V : X.affineOpens) (h : V.1 ≤ U.1) :
+    letI := (f.app U.1).hom.toAlgebra
+    letI := (f.app V.1).hom.toAlgebra
+    ∀ F : ChartFrame d Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1), (restrictFrame f U V h F).g = F.g :=
   fun _ => rfl
 
 /-- **Framed opens**: affine opens `U` with `Γ(Y, f⁻¹U) = 0`, or such that

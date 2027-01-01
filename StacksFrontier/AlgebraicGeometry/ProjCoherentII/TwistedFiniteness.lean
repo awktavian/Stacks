@@ -106,7 +106,8 @@ namespace Stacks.AlgebraicGeometry.ProjCoherentII
 
 universe u
 
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
   Stacks.SheafOfModules.TensorSheafification.structureSheaf ModuleCat.restrictScalars
 
 /-! ### The degree bookkeeping -/
@@ -382,7 +383,7 @@ public theorem moduleFinite_truncation_of_isCoherent [IsNoetherianRing S]
     (fun m => (E m).toAddMonoidHom)
     (fun e m b y => residueSectionsComparison_homogeneousScalarTwistedSections 𝒮 d hdpos
       G' F q (veronesePushforwardPullbackIso 𝒮 d hdpos (twistSheafOfModules 𝒮 F (q : ℤ)))
-      hratio e m (b : veroneseSubring 𝒮 d) b.property y)
+      hratio e m (b : veroneseSubring 𝒮 d) b.2 y)
     hdpos k ((k - (q : ℤ) - 1) / (d : ℤ) + 1) (fun m => residueBoundIff hdpos k q m)
     (fun m => (E m).surjective) ?_
   exact Stacks.ProjCoherentDegreeOne.moduleFinite_truncation (veroneseGrading 𝒮 d) G' y₁ hy₁

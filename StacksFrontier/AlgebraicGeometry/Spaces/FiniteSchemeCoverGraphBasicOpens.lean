@@ -54,7 +54,7 @@ theorem mem_of_points_openSub (A : BigFppfOver B S hS)
     (z : points B S hS (yoneda.obj (openSub A O))) :
     schemePointsHomeomorph B S hS A (pointsMap B S hS _ (yoneda.map (openSubHom A O)) z) ∈ O := by
   rw [schemePointsHomeomorph_apply, pointsToScheme_pointsMap, toScheme_map_openSubHom]
-  exact (pointsToScheme B S hS (openSub A O) z).property
+  exact (pointsToScheme B S hS (openSub A O) z).2
 
 /-- **Basic opens of the chart lying in the graphs of the local factorizations.** -/
 theorem exists_basicOpens_mono_of_factorsZariskiLocallyThrough
@@ -155,13 +155,13 @@ theorem exists_basicOpens_mono_of_factorsZariskiLocallyThrough
     rw [pointsMap_comp_apply, hz, hwy y]
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover N hNo
     (fun y _ => Set.mem_iUnion.2 ⟨y, hyN y⟩)
-  let σ : Fin t.card → points B S hS (yoneda.obj Y) := fun j => (t.equivFin.symm j).val
+  let σ : Fin t.card → points B S hS (yoneda.obj Y) := fun j => (t.equivFin.symm j).1
   refine ⟨t.card, fun j => q (σ j), fun j => hqmono (σ j), fun y => ?_⟩
   obtain ⟨y₀, hy₀t, hyy₀⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ y))
   obtain ⟨z, rfl⟩ := hyy₀
   refine ⟨t.equivFin ⟨y₀, hy₀t⟩, ?_⟩
   have hσ : σ (t.equivFin ⟨y₀, hy₀t⟩) = y₀ := by simp only [σ, Equiv.symm_apply_apply]
-  change ∃ w, w ∈ Ws.basicOpen (q (σ (t.equivFin ⟨y₀, hy₀t⟩))) ∧ _
+  show ∃ w, w ∈ Ws.basicOpen (q (σ (t.equivFin ⟨y₀, hy₀t⟩))) ∧ _
   rw [hσ]
   refine ⟨schemePointsHomeomorph B S hS W (pointsMap B S hS _ (yoneda.map (openSubHom W _)) z),
     mem_of_points_openSub B S hS W _ z, ?_⟩

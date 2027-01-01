@@ -81,10 +81,6 @@ sections in the universe of the coefficient rings.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -131,7 +127,7 @@ variable (hF : IsAlgebraicSpace B S hS F)
 
 /-- Every slice of every slice of the small étale ringed site of `F` admits sheafification of
 presheaves of abelian groups. -/
-theorem smallEtaleRingedSite_hasSheafify_over_over :
+instance smallEtaleRingedSite_hasSheafify_over_over :
     ∀ (U : (smallEtaleRingedSite B S hS F hF).C) (V : Over U),
       HasSheafify (((smallEtaleRingedSite B S hS F hF).J.over U).over V)
         AddCommGrpCat.{u} := by
@@ -139,11 +135,16 @@ theorem smallEtaleRingedSite_hasSheafify_over_over :
     HasSheafify (((SmallEtale.topology B S hS F).over U).over V) AddCommGrpCat.{u}
   infer_instance
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_over
+/-- The same sheafification, in the weak form that the sheaves-of-modules API consumes. -/
+instance smallEtaleRingedSite_hasWeakSheafify_over_over :
+    ∀ (U : (smallEtaleRingedSite B S hS F hF).C) (V : Over U),
+      HasWeakSheafify (((smallEtaleRingedSite B S hS F hF).J.over U).over V)
+        AddCommGrpCat.{u} :=
+  fun U V => (smallEtaleRingedSite_hasSheafify_over_over B S hS F hF U V).isRightAdjoint
 
 /-- On every slice of every slice of the small étale ringed site of `F`, the local equivalences
 of presheaves of abelian groups are exactly the locally bijective morphisms. -/
-theorem smallEtaleRingedSite_wEqualsLocallyBijective_over_over :
+instance smallEtaleRingedSite_wEqualsLocallyBijective_over_over :
     ∀ (U : (smallEtaleRingedSite B S hS F hF).C) (V : Over U),
       (((smallEtaleRingedSite B S hS F hF).J.over U).over V).WEqualsLocallyBijective
         AddCommGrpCat.{u} := by
@@ -151,14 +152,11 @@ theorem smallEtaleRingedSite_wEqualsLocallyBijective_over_over :
     (((SmallEtale.topology B S hS F).over U).over V).WEqualsLocallyBijective AddCommGrpCat.{u}
   infer_instance
 
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over_over
-
 /-- The weak sheafification of the previous instance, in the spelling that reads the slice of
 the small étale ringed site as a ringed site in its own right
 (`AlgebraicGeometry.RingedSite.over`), which is the shape
 `SheafOfModules.IsFiniteType` and `SheafOfModules.IsFinitePresentation` ask for on a slice. -/
-theorem smallEtaleRingedSite_over_hasWeakSheafify_over :
+instance smallEtaleRingedSite_over_hasWeakSheafify_over :
     ∀ (U : (smallEtaleRingedSite B S hS F hF).C)
       (V : ((smallEtaleRingedSite B S hS F hF).over U).C),
       HasWeakSheafify (((smallEtaleRingedSite B S hS F hF).over U).J.over V)
@@ -167,11 +165,9 @@ theorem smallEtaleRingedSite_over_hasWeakSheafify_over :
     HasWeakSheafify (((SmallEtale.topology B S hS F).over U).over V) AddCommGrpCat.{u}
   infer_instance
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_over_hasWeakSheafify_over
-
 /-- The agreement of local equivalences with locally bijective morphisms, in the same
 slice-as-a-ringed-site spelling. -/
-theorem smallEtaleRingedSite_over_wEqualsLocallyBijective_over :
+instance smallEtaleRingedSite_over_wEqualsLocallyBijective_over :
     ∀ (U : (smallEtaleRingedSite B S hS F hF).C)
       (V : ((smallEtaleRingedSite B S hS F hF).over U).C),
       (((smallEtaleRingedSite B S hS F hF).over U).J.over V).WEqualsLocallyBijective
@@ -179,9 +175,6 @@ theorem smallEtaleRingedSite_over_wEqualsLocallyBijective_over :
   change ∀ (U : SmallEtale B S hS F) (V : Over U),
     (((SmallEtale.topology B S hS F).over U).over V).WEqualsLocallyBijective AddCommGrpCat.{u}
   infer_instance
-
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_over_wEqualsLocallyBijective_over
 
 /-- The small étale ringed site of `F` has fibre products: this is
 `AlgebraicGeometry.Space.SmallEtale.hasPullbacks`, restated for the projections of
@@ -199,7 +192,7 @@ private theorem coversTop_id {C : Type*} [Category C] (J : GrothendieckTopology 
 `𝒪_F`-module is of finite type if and only if its restriction to the slice at one étale chart
 whose structure morphism is surjective on points is of finite type. -/
 theorem isFiniteType_iff_over_of_isSurjective (M : Modules.{u, u} B S hS F hF)
-    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.obj.hom) :
+    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.1.hom) :
     M.IsFiniteType ↔
       SheafOfModules.IsFiniteType
         (R := (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -214,7 +207,7 @@ theorem isFiniteType_iff_over_of_isSurjective (M : Modules.{u, u} B S hS F hF)
 /-- **Finite type on a site is tested on one surjective étale chart**, in the
 `SheafOfModules.IsFiniteTypeOnSite` reading of clause (5) of Stacks 03DL. -/
 theorem isFiniteTypeOnSite_iff_over_of_isSurjective (M : Modules.{u, u} B S hS F hF)
-    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.obj.hom) :
+    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.1.hom) :
     SheafOfModules.IsFiniteTypeOnSite M ↔
       SheafOfModules.IsFiniteTypeOnSite
         (R := Stacks.SheafOfModules.Tensor.ringSheaf
@@ -260,13 +253,13 @@ theorem isFiniteType_iff_forall_affine_over (M : Modules.{u, u} B S hS F hF) :
   exact (Stacks.SheafOfModules.isFiniteType_iff_exists_cover_isFiniteType M).2
     ⟨{U : SmallEtale B S hS F //
         IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj U))},
-      fun U => U.val, SmallEtale.coversTop_affineCharts B S hS F, fun U => h U.val U.property⟩
+      fun U => U.1, SmallEtale.coversTop_affineCharts B S hS F, fun U => h U.1 U.2⟩
 
 /-- **Finite presentation on the small étale site is tested on one surjective étale chart.**
 An `𝒪_F`-module is of finite presentation if and only if its restriction to the slice at one
 étale chart whose structure morphism is surjective on points is of finite presentation. -/
 theorem isFinitePresentation_iff_over_of_isSurjective (M : Modules.{u, u} B S hS F hF)
-    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.obj.hom) :
+    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.1.hom) :
     M.IsFinitePresentation ↔
       SheafOfModules.IsFinitePresentation
         (R := (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -299,7 +292,7 @@ theorem isFinitePresentation_iff_forall_affine_over (M : Modules.{u, u} B S hS F
   exact (Stacks.SheafOfModules.isFinitePresentation_iff_exists_cover_isFinitePresentation M).2
     ⟨{U : SmallEtale B S hS F //
         IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj U))},
-      fun U => U.val, SmallEtale.coversTop_affineCharts B S hS F, fun U => h U.val U.property⟩
+      fun U => U.1, SmallEtale.coversTop_affineCharts B S hS F, fun U => h U.1 U.2⟩
 
 end AlgebraicGeometry.Space
 

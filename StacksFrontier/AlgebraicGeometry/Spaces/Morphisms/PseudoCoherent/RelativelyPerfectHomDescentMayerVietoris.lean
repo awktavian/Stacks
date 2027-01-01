@@ -40,11 +40,6 @@ shift is closed under distinguished triangles in its first argument.
 * [Stacks Project, Tag 03DJ](https://stacks.math.columbia.edu/tag/03DJ)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -78,7 +73,7 @@ def etaleModuleLowerShriekCompIso {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 followed by extension by zero. -/
 abbrev etaleModuleExtendRestrict {X Y : AlgebraicSpaces B S hS} (w : X ⟶ Y)
     (hw : IsEtale B S hS w.hom) :
-    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS Y.obj Y.property :=
+    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2 :=
   etaleModulePullback.{u, u} B S hS w hw ⋙ etaleModuleLowerShriek B S hS w hw
 
 /-- `w_!(j_!(j^*(w^*-)))` is `(j ≫ w)_!((j ≫ w)^*-)`. -/
@@ -96,7 +91,7 @@ def etaleModuleExtendRestrictCompIso {X Y Z : AlgebraicSpaces B S hS} (j : X ⟶
 identity functor. -/
 def etaleModuleExtendRestrictIdIso (X : AlgebraicSpaces B S hS)
     (h : IsEtale B S hS (𝟙 X : X ⟶ X).hom) :
-    etaleModuleExtendRestrict B S hS (𝟙 X) h ≅ 𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
+    etaleModuleExtendRestrict B S hS (𝟙 X) h ≅ 𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
   Functor.isoWhiskerRight (etaleModulePullbackIdIso B S hS h) _ ≪≫ Functor.leftUnitor _ ≪≫
     (Adjunction.leftAdjointUniq (etaleModuleLowerShriekAdjunction B S hS (𝟙 X) h)
       ((Adjunction.id).ofNatIsoRight (etaleModulePullbackIdIso B S hS h).symm))
@@ -174,8 +169,8 @@ conclusion of the tag holds at every shift for `(j ≫ w)_!((j ≫ w)^*K₀)` ag
 the three morphisms `j` from `U`, `V` and `U ×_W V` to `W`, then it holds for `w_!(w^*K₀)`. -/
 theorem shiftedHomDescent_extendRestrict_of_eds {W : AlgebraicSpaces B S hS}
     (w : W ⟶ D.initialSource) (hw : IsEtale B S hS w.hom)
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV) (K₀ L₀ : D.InitialDerived)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV) (K₀ L₀ : D.InitialDerived)
     (hU : D.ShiftedHomDescent P (D.extendRestrictObj (edsOpenHom B S hS hsq ≫ w)
       (isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq) hw) K₀) L₀)
     (hV : D.ShiftedHomDescent P (D.extendRestrictObj (edsEtaleHom B S hS hsq ≫ w)
@@ -228,7 +223,7 @@ theorem shiftedHomDescent_of_extendRestrict_id
     ((Dualizing.mapDerivedCategoryNatIso _ _
       (etaleModuleExtendRestrictIdIso B S hS D.initialSource h)).app K₀ ≪≫
       (Functor.mapDerivedCategoryIdIso
-        (C₁ := Modules.{u, u} B S hS D.X₀ D.initial_isAlgebraicSpace)).app K₀) hK
+        (C := Modules.{u, u} B S hS D.X₀ D.initial_isAlgebraicSpace)).app K₀) hK
 
 end RelativeDescentSituation
 

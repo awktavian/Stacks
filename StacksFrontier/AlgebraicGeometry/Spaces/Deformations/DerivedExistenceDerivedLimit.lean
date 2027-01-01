@@ -33,12 +33,6 @@ In the situation of [Stacks, Tag 0DIK], the tower `(Rjₙ,* Kₙ)` in `D(𝒪_X)
 * [Stacks Project, Tag 0DIL](https://stacks.math.columbia.edu/tag/0DIL)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -48,7 +42,10 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-namespace SeparatedDerivedExistenceSystem
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
+namespace DerivedExistenceSystem
 
 variable (D : DerivedExistenceSystem.{u})
 
@@ -72,13 +69,10 @@ theorem exists_spaceCohomologyVanishesAbove_spaceTower :
   D.exists_isZero_homology_towerObj_gt_uniform
 
 /-- `D(𝒪_X)` has countable products. -/
-theorem hasProduct_spaceTower : HasProduct fun n : ℕ => D.spaceTower.obj ⟨n⟩ := by
+instance hasProduct_spaceTower : HasProduct fun n : ℕ => D.spaceTower.obj ⟨n⟩ := by
   have := hasProductsOfShape_nat_derivedCategory_modules D.B (limitBase D.system)
-    D.containsLimitBase D.X.left.obj D.X.left.property
+    D.containsLimitBase D.X.left.1 D.X.left.2
   infer_instance
-
-attribute [local instance]
-  AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.hasProduct_spaceTower
 
 /-- **`R lim_{D(𝒪_X)} Kₙ` exists.** -/
 theorem exists_isDerivedLimit_spaceTower :
@@ -93,7 +87,7 @@ theorem exists_sectionsAmplitudeLE_of_isDerivedLimit :
     ∃ a : ℤ, ∀ L : spaceDerivedCategory D.B (limitBase D.system) D.containsLimitBase D.X.left,
       IsDerivedLimit D.spaceTower L →
       ∀ (I : CochainComplex (Modules.{u, u} D.B (limitBase D.system) D.containsLimitBase
-          D.X.left.obj D.X.left.property) ℤ), I.IsKInjective →
+          D.X.left.1 D.X.left.2) ℤ), I.IsKInjective →
         ((spaceDerivedQ D.B (limitBase D.system) D.containsLimitBase D.X.left).obj I ≅ L) →
           SectionsAmplitudeLE D.B (limitBase D.system) D.containsLimitBase D.X.left a I := by
   obtain ⟨b, hb⟩ := D.exists_spaceCohomologyVanishesAbove_spaceTower

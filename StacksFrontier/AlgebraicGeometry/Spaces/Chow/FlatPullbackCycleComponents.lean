@@ -108,11 +108,11 @@ theorem flatPullbackMult_eq_finsum
           (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W)
           (deltaDimension D sY W + (r : ℤ)),
         closedSubspaceMultiplicity D (W.subspace.preimage f)
-            (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W) V.val *
+            (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W) V.1 *
           (integralCycle D sX (deltaDimension D sY W + (r : ℤ))
             (closedSubspaceComponentImage D sX hX (W.subspace.preimage f)
-              (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W) V.val)
-            V.property).val T :=
+              (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W) V.1)
+            V.2).1 T :=
   closedSubspaceCycle_apply_eq_finsum D sX hX (W.subspace.preimage f)
     (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W)
     (deltaDimension D sY W + (r : ℤ))
@@ -123,16 +123,16 @@ theorem flatPullbackMult_eq_finsum
 of cycles.** The coefficient family of `f^*[W] = [f^{-1}(W)]_{k+r}` is the componentwise sum of
 `AlgebraicGeometry.Space.flatPullbackMult_eq_finsum`. -/
 theorem flatPullbackIntegralCycle_coe_eq_finsum :
-    (flatPullbackIntegralCycle D sX hX sY hY f hbase r hflat hr W).val =
+    (flatPullbackIntegralCycle D sX hX sY hY f hbase r hflat hr W).1 =
       fun T => ∑ᶠ V : topComponentSubspaces D sX hX (W.subspace.preimage f)
           (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W)
           (deltaDimension D sY W + (r : ℤ)),
         closedSubspaceMultiplicity D (W.subspace.preimage f)
-            (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W) V.val *
+            (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W) V.1 *
           (integralCycle D sX (deltaDimension D sY W + (r : ℤ))
             (closedSubspaceComponentImage D sX hX (W.subspace.preimage f)
-              (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W) V.val)
-            V.property).val T :=
+              (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W) V.1)
+            V.2).1 T :=
   funext fun T => flatPullbackMult_eq_finsum D sX hX sY hY f hbase r hflat hr W T
 
 end AlgebraicGeometry.Space

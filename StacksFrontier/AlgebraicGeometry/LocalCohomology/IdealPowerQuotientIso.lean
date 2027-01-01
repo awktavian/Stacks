@@ -246,7 +246,7 @@ public noncomputable def quotNumerator (n : ℕ)
     ↥(liftedIdeal.{u, v} A I) → ULift.{u} M := fun a =>
   ULift.up ((a : ULift.{v} A).down ^ n •
     quotOut (φ ⟨(a : ULift.{v} A).down ^ n,
-      Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.property) n⟩))
+      Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.2) n⟩))
 
 /-- The numerator at `a` is `aⁿ` times any lift of `φ(aⁿ)`. -/
 public lemma quotNumerator_eq (n : ℕ)
@@ -254,11 +254,11 @@ public lemma quotNumerator_eq (n : ℕ)
     (a : ↥(liftedIdeal.{u, v} A I)) {x : M}
     (hx : (Submodule.torsionBySet A M (I ^ n : Ideal A)).mkQ x =
       φ ⟨(a : ULift.{v} A).down ^ n,
-        Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.property) n⟩) :
+        Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.2) n⟩) :
     quotNumerator A I M n φ a = ULift.up ((a : ULift.{v} A).down ^ n • x) := by
   refine congrArg ULift.up ?_
   refine (smul_eq_smul_of_mkQ_eq I
-    (Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.property) n) ?_).symm
+    (Ideal.pow_mem_pow ((mem_liftedIdeal A I).mp a.2) n) ?_).symm
   rw [hx, mkQ_quotOut]
 
 /-- The numerators attached to `φ` satisfy, exactly and not merely modulo `Mₙ`, the cross
@@ -268,8 +268,8 @@ public lemma quotNumerator_cross (n : ℕ)
     (a b : ↥(liftedIdeal.{u, v} A I)) :
     ((b : ULift.{v} A) ^ (2 * n)) • quotNumerator A I M n φ a =
       ((a : ULift.{v} A) ^ (2 * n)) • quotNumerator A I M n φ b := by
-  have ha : (a : ULift.{v} A).down ∈ I := (mem_liftedIdeal A I).mp a.property
-  have hb : (b : ULift.{v} A).down ∈ I := (mem_liftedIdeal A I).mp b.property
+  have ha : (a : ULift.{v} A).down ∈ I := (mem_liftedIdeal A I).mp a.2
+  have hb : (b : ULift.{v} A).down ∈ I := (mem_liftedIdeal A I).mp b.2
   set α := (a : ULift.{v} A).down with hα
   set β := (b : ULift.{v} A).down with hβ
   set X := quotOut (φ ⟨α ^ n, Ideal.pow_mem_pow ha n⟩) with hX
@@ -310,14 +310,14 @@ outside `p` and every lift `y` of `φ(gⁿ)`. -/
 public lemma sectionOfQuotHom_val (n : ℕ)
     (φ : (I ^ n : Ideal A) →ₗ[A] M ⧸ Submodule.torsionBySet A M (I ^ n : Ideal A))
     (x : ↥(complementVanishing (ULift.{v} A) (liftedIdeal.{u, v} A I)))
-    (g : A) (hgI : g ∈ I) (hg : (ULift.up.{v} g) ∉ (x.val : PrimeSpectrum (ULift.{v} A)).asIdeal)
+    (g : A) (hgI : g ∈ I) (hg : (ULift.up.{v} g) ∉ (x.1 : PrimeSpectrum (ULift.{v} A)).asIdeal)
     (y : M)
     (hy : (Submodule.torsionBySet A M (I ^ n : Ideal A)).mkQ y =
       φ ⟨g ^ n, Ideal.pow_mem_pow hgI n⟩) :
-    (sectionOfQuotHom A I M n φ).val x =
+    (sectionOfQuotHom A I M n φ).1 x =
       (LocalizedModule.mk (ULift.up.{u} y)
         ⟨(ULift.up.{v} g) ^ n, Submonoid.pow_mem _ hg n⟩ :
-          Localizations (ULift.{u} M) x.val) := by
+          Localizations (ULift.{u} M) x.1) := by
   have hgJ : (ULift.up.{v} g) ∈ liftedIdeal.{u, v} A I := (mem_liftedIdeal A I).mpr hgI
   have h1 := fractionSectionFun_apply (hU := exists_mem_liftedIdeal_notMem A I)
     (quotNumerator_cross A I M n φ) x ⟨ULift.up.{v} g, hgJ⟩ hg
@@ -337,7 +337,7 @@ public lemma quotNumerator_add (n : ℕ)
     quotNumerator A I M n (φ + ψ) =
       fun a => quotNumerator A I M n φ a + quotNumerator A I M n ψ a := by
   funext a
-  have ha : (a : ULift.{v} A).down ∈ I := (mem_liftedIdeal A I).mp a.property
+  have ha : (a : ULift.{v} A).down ∈ I := (mem_liftedIdeal A I).mp a.2
   rw [quotNumerator_eq A I M n (φ + ψ) a
     (x := quotOut (φ ⟨(a : ULift.{v} A).down ^ n, Ideal.pow_mem_pow ha n⟩) +
       quotOut (ψ ⟨(a : ULift.{v} A).down ^ n, Ideal.pow_mem_pow ha n⟩))
@@ -351,7 +351,7 @@ public lemma quotNumerator_smul (n : ℕ) (c : A)
     quotNumerator A I M n (c • φ) =
       fun a => (ULift.up.{v} c) • quotNumerator A I M n φ a := by
   funext a
-  have ha : (a : ULift.{v} A).down ∈ I := (mem_liftedIdeal A I).mp a.property
+  have ha : (a : ULift.{v} A).down ∈ I := (mem_liftedIdeal A I).mp a.2
   rw [quotNumerator_eq A I M n (c • φ) a
     (x := c • quotOut (φ ⟨(a : ULift.{v} A).down ^ n, Ideal.pow_mem_pow ha n⟩))
     (by rw [map_smul, mkQ_quotOut]; rfl)]
@@ -395,7 +395,7 @@ public lemma sectionOfQuotHom_map {m n : ℕ} (hmn : m ≤ n)
   obtain ⟨k, rfl⟩ : ∃ k, n = m + k := ⟨n - m, by omega⟩
   refine Subtype.ext (funext fun x => ?_)
   refine fractionSectionFun_congr (fun a => ?_) x
-  have ha : (a : ULift.{v} A).down ∈ I := (mem_liftedIdeal A I).mp a.property
+  have ha : (a : ULift.{v} A).down ∈ I := (mem_liftedIdeal A I).mp a.2
   set α := (a : ULift.{v} A).down with hα
   set W := quotOut (φ ⟨α ^ m, Ideal.pow_mem_pow ha m⟩) with hW
   have hmk : (Submodule.torsionBySet A M (I ^ (m + k) : Ideal A)).mkQ (α ^ k • W) =
@@ -463,15 +463,15 @@ public noncomputable def fractionAt {R : CommRingCat.{w}} (N : ModuleCat.{w} R) 
 public lemma tilde_toOpen_val {R : CommRingCat.{w}} (N : ModuleCat.{w} R)
     (V : Opens (PrimeSpectrum.Top R))
     (m : N) (z : ↥V) :
-    (AlgebraicGeometry.tilde.toOpen N V m).val z = LocalizedModule.mk m 1 := rfl
+    (AlgebraicGeometry.tilde.toOpen N V m).1 z = LocalizedModule.mk m 1 := rfl
 
 /-- Restriction of sections of a tilde sheaf is restriction of functions. -/
 public lemma tilde_map_val {R : CommRingCat.{w}} (N : ModuleCat.{w} R)
     {V W : Opens (PrimeSpectrum.Top R)}
     (h : W ≤ V) (t : (modulesSpecToSheaf.obj (tilde N)).presheaf.obj (Opposite.op V))
     (z : ↥W) :
-    (((modulesSpecToSheaf.obj (tilde N)).presheaf.map (homOfLE h).op) t).val z =
-      t.val ⟨z.val, h z.property⟩ := rfl
+    (((modulesSpecToSheaf.obj (tilde N)).presheaf.map (homOfLE h).op) t).1 z =
+      t.1 ⟨z.1, h z.2⟩ := rfl
 
 end LocalFractions
 
@@ -491,7 +491,7 @@ public lemma exists_pow_smul_eq_toOpen (g : R)
     ∃ (k : ℕ) (X : N), (tilde.toOpen N (PrimeSpectrum.basicOpen g)).hom X = (g ^ k) • τ := by
   obtain ⟨⟨X, d⟩, hX⟩ := IsLocalizedModule.mk'_surjective (Submonoid.powers g)
     (tilde.toOpen N (PrimeSpectrum.basicOpen g)).hom τ
-  obtain ⟨k, hk⟩ := d.property
+  obtain ⟨k, hk⟩ := d.2
   have hk' : (d : R) = g ^ k := hk.symm
   refine ⟨k, X, ?_⟩
   rw [← hk']
@@ -504,7 +504,7 @@ public lemma exists_pow_smul_eq_zero_of_toOpen_eq_zero (g : R) (X : N)
     ∃ k : ℕ, (g ^ k) • X = 0 := by
   obtain ⟨d, hd⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers g)
     (tilde.toOpen N (PrimeSpectrum.basicOpen g)).hom).mp h
-  obtain ⟨k, hk⟩ := d.property
+  obtain ⟨k, hk⟩ := d.2
   have hk' : (d : R) = g ^ k := hk.symm
   exact ⟨k, by rw [← hk']; simpa [Submonoid.smul_def] using hd⟩
 
@@ -533,10 +533,10 @@ public lemma val_eq_mk_of_pow_smul_eq_toOpen (g : R) (n : ℕ) (X : N)
     (τ : (modulesSpecToSheaf.obj (tilde N)).presheaf.obj
       (Opposite.op (PrimeSpectrum.basicOpen g)))
     (h : (tilde.toOpen N (PrimeSpectrum.basicOpen g)).hom X = (g ^ n) • τ)
-    (z : ↥(PrimeSpectrum.basicOpen g)) (hz : g ∉ (z.val : PrimeSpectrum.Top R).asIdeal) :
-    τ.val z = fractionAt N g n X z.val hz := by
-  have hval : LocalizedModule.mk X (1 : ↥(z.val : PrimeSpectrum.Top R).asIdeal.primeCompl) =
-      (g ^ n) • τ.val z := by
+    (z : ↥(PrimeSpectrum.basicOpen g)) (hz : g ∉ (z.1 : PrimeSpectrum.Top R).asIdeal) :
+    τ.1 z = fractionAt N g n X z.1 hz := by
+  have hval : LocalizedModule.mk X (1 : ↥(z.1 : PrimeSpectrum.Top R).asIdeal.primeCompl) =
+      (g ^ n) • τ.1 z := by
     rw [← tilde_smul_val_apply N (PrimeSpectrum.basicOpen g) (g ^ n) τ z, ← h]
     exact tilde_toOpen_val N (PrimeSpectrum.basicOpen g) X z
   rw [fractionAt, IsLocalizedModule.mk_eq_mk']
@@ -549,14 +549,14 @@ public lemma toOpen_eq_pow_smul_of_val (g : R) (n : ℕ) (X : N)
     (τ : (modulesSpecToSheaf.obj (tilde N)).presheaf.obj
       (Opposite.op (PrimeSpectrum.basicOpen g)))
     (hval : ∀ z : ↥(PrimeSpectrum.basicOpen g),
-      τ.val z = fractionAt N g n X z.val ((PrimeSpectrum.mem_basicOpen g _).mp z.property)) :
+      τ.1 z = fractionAt N g n X z.1 ((PrimeSpectrum.mem_basicOpen g _).mp z.2)) :
     (tilde.toOpen N (PrimeSpectrum.basicOpen g)).hom X = (g ^ n) • τ := by
   refine Subtype.ext (funext fun z => ?_)
   rw [tilde_smul_val_apply N (PrimeSpectrum.basicOpen g) (g ^ n) τ z, hval z,
     tilde_toOpen_val N (PrimeSpectrum.basicOpen g) X z, fractionAt, LocalizedModule.smul'_mk]
   exact (LocalizedModule.mk_cancel
-    (⟨g ^ n, Submonoid.pow_mem _ ((PrimeSpectrum.mem_basicOpen g _).mp z.property) n⟩ :
-      (z.val : PrimeSpectrum.Top R).asIdeal.primeCompl) X).symm
+    (⟨g ^ n, Submonoid.pow_mem _ ((PrimeSpectrum.mem_basicOpen g _).mp z.2) n⟩ :
+      (z.1 : PrimeSpectrum.Top R).asIdeal.primeCompl) X).symm
 
 /-- Restriction of sections of a tilde sheaf along two inclusions is restriction along their
 composite. -/
@@ -595,8 +595,8 @@ public noncomputable def restrictBasicOpen (g : A) (hg : g ∈ I)
 /-- The value of a restricted section is the value of the section. -/
 public lemma restrictBasicOpen_val (g : A) (hg : g ∈ I) (σ : sectionsOnComplement A I M)
     (x : ↥(complementVanishing (ULift.{v} A) (liftedIdeal.{u, v} A I)))
-    (hx : (ULift.up.{v} g) ∉ (x.val : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal) :
-    (restrictBasicOpen A M I g hg σ).val ⟨x.val, hx⟩ = σ.val x := rfl
+    (hx : (ULift.up.{v} g) ∉ (x.1 : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal) :
+    (restrictBasicOpen A M I g hg σ).1 ⟨x.1, hx⟩ = σ.1 x := rfl
 
 /-- A section of `M̃` away from `V(I)`, with `I` generated by a
 finite set `s`, is on the basic open of each generator the fraction with denominator the `N`-th
@@ -608,11 +608,11 @@ public lemma exists_fraction_family (s : Finset A) (hs : Ideal.span (s : Set A) 
       (∀ i j : ↥s, ((j : A) ^ N) • y i = ((i : A) ^ N) • y j) ∧
       ∀ (i : ↥s) (x : ↥(complementVanishing (ULift.{v} A) (liftedIdeal.{u, v} A I)))
         (hx : (ULift.up.{v} (i : A)) ∉
-          (x.val : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal),
-        σ.val x = fractionAt (liftedModuleCat A M)
-          (ULift.up.{v} (i : A)) N (ULift.up.{u} (y i)) x.val hx := by
+          (x.1 : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal),
+        σ.1 x = fractionAt (liftedModuleCat A M)
+          (ULift.up.{v} (i : A)) N (ULift.up.{u} (y i)) x.1 hx := by
   classical
-  have hmemI : ∀ i : ↥s, (i : A) ∈ I := fun i => hs ▸ Ideal.subset_span i.property
+  have hmemI : ∀ i : ↥s, (i : A) ∈ I := fun i => hs ▸ Ideal.subset_span i.2
   have step1 : ∀ i : ↥s, ∃ (k : ℕ) (X : ULift.{u} M),
       (tilde.toOpen (liftedModuleCat A M)
           (PrimeSpectrum.basicOpen (ULift.up.{v} (i : A)))).hom X =
@@ -687,7 +687,7 @@ public lemma exists_fraction_family (s : Finset A) (hs : Ideal.span (s : Set A) 
       omega
     have hval := val_eq_mk_of_pow_smul_eq_toOpen (liftedModuleCat A M)
       (ULift.up.{v} (i : A)) (n + q) (((ULift.up.{v} (i : A)) ^ q) • X' i)
-      (restrictBasicOpen A M I (i : A) (hmemI i) σ) hX3 ⟨x.val, hx⟩ hx
+      (restrictBasicOpen A M I (i : A) (hmemI i) σ) hX3 ⟨x.1, hx⟩ hx
     rw [restrictBasicOpen_val A M I (i : A) (hmemI i) σ x hx] at hval
     rw [hval]
 
@@ -695,21 +695,21 @@ public lemma exists_fraction_family (s : Finset A) (hs : Ideal.span (s : Set A) 
 private lemma exists_generator_notMem (s : Finset A) (hs : Ideal.span (s : Set A) = I)
     (x : ↥(complementVanishing (ULift.{v} A) (liftedIdeal.{u, v} A I))) :
     ∃ i : ↥s, (ULift.up.{v} (i : A)) ∉
-      (x.val : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal := by
+      (x.1 : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal := by
   by_contra hcon
   simp only [not_exists, not_not] at hcon
-  refine x.property ?_
+  refine x.2 ?_
   intro a ha
   have hdown : (a : ULift.{v} A).down ∈ Ideal.span (s : Set A) := by
     rw [hs]
     exact (mem_liftedIdeal A I).mp ha
   have hsub : (s : Set A) ⊆
-      ((x.val : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal.comap
+      ((x.1 : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal.comap
         (ULift.ringEquiv (R := A)).symm.toRingHom : Ideal A) := by
     intro b hb
     exact hcon ⟨b, hb⟩
   have h2 : ((ULift.ringEquiv (R := A)).symm.toRingHom (a : ULift.{v} A).down) ∈
-      (x.val : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal :=
+      (x.1 : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal :=
     Ideal.mem_comap.mp (Ideal.span_le.mpr hsub hdown)
   exact h2
 
@@ -720,7 +720,7 @@ public lemma canonicalMapModuloAnnihilator_surjective (hI : I.FG) :
   classical
   intro σ
   obtain ⟨s, hs, hcard⟩ := exists_finset_span_eq_of_fg hI
-  have hmemI : ∀ i : ↥s, (i : A) ∈ I := fun i => hs ▸ Ideal.subset_span i.property
+  have hmemI : ∀ i : ↥s, (i : A) ∈ I := fun i => hs ▸ Ideal.subset_span i.2
   obtain ⟨N, y, hN1, hy, hyval⟩ := exists_fraction_family A M I s hs σ
   set K := s.card * (N - 1) + 1 with hK
   obtain ⟨hKN, hIK⟩ : N ≤ K ∧
@@ -761,7 +761,7 @@ public lemma canonicalMapModuloAnnihilator_surjective (hI : I.FG) :
       rw [hQ, Submodule.mem_torsionBySet_iff]
       intro a
       have ha : (a : A) ∈ Ideal.span ((fun b : A => b ^ N) '' (s : Set A)) :=
-        hIK (SetLike.mem_coe.mp a.property)
+        hIK (SetLike.mem_coe.mp a.2)
       have hann : Ideal.span ((fun b : A => b ^ N) '' (s : Set A)) ≤
           (Submodule.span A {∑ i : ↥s, c i • y i}).annihilator := by
         rw [Ideal.span_le]
@@ -862,7 +862,7 @@ public lemma exists_colimit_ι_eq
     have h1 := ConcreteCategory.congr_hom hid e
     rw [ModuleCat.id_apply] at h1
     rw [← h1]
-    exact ((colimit.desc (idealPowersHomModuloAnnihilator A I M) c) e).property
+    exact ((colimit.desc (idealPowersHomModuloAnnihilator A I M) c) e).2
   obtain ⟨n, φ, hφ⟩ :=
     (Submodule.mem_iSup_of_directed _ (Monotone.directed_le hmono)).mp hmem
   exact ⟨n, φ, hφ⟩
@@ -877,25 +877,25 @@ public lemma canonicalMapModuloAnnihilator_injective (hI : I.FG) :
   obtain ⟨n, φ, rfl⟩ := exists_colimit_ι_eq A M I e
   rw [canonicalMapModuloAnnihilator_ι A I M n φ] at he
   obtain ⟨s, hs, hcard⟩ := exists_finset_span_eq_of_fg hI
-  have hmemI : ∀ i : ↥s, (i : A) ∈ I := fun i => hs ▸ Ideal.subset_span i.property
+  have hmemI : ∀ i : ↥s, (i : A) ∈ I := fun i => hs ▸ Ideal.subset_span i.2
   have hvan : ∀ i : ↥s, ∃ k : ℕ,
       ((i : A) ^ k) • quotOut (φ ⟨(i : A) ^ n, Ideal.pow_mem_pow (hmemI i) n⟩) = 0 := by
     intro i
     have hvalz : ∀ z : ↥(PrimeSpectrum.basicOpen (ULift.up.{v} (i : A))),
-        (restrictBasicOpen A M I (i : A) (hmemI i) (sectionOfQuotHom A I M n φ)).val z =
+        (restrictBasicOpen A M I (i : A) (hmemI i) (sectionOfQuotHom A I M n φ)).1 z =
           fractionAt (liftedModuleCat A M) (ULift.up.{v} (i : A)) n
-            (ULift.up.{u} (quotOut (φ ⟨(i : A) ^ n, Ideal.pow_mem_pow (hmemI i) n⟩))) z.val
-            ((PrimeSpectrum.mem_basicOpen _ _).mp z.property) := by
+            (ULift.up.{u} (quotOut (φ ⟨(i : A) ^ n, Ideal.pow_mem_pow (hmemI i) n⟩))) z.1
+            ((PrimeSpectrum.mem_basicOpen _ _).mp z.2) := by
       intro z
       have hz : (ULift.up.{v} (i : A)) ∉
-          (z.val : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal :=
-        (PrimeSpectrum.mem_basicOpen _ _).mp z.property
-      have hzU : z.val ∈ complementVanishing (ULift.{v} A) (liftedIdeal.{u, v} A I) :=
+          (z.1 : PrimeSpectrum.Top (CommRingCat.of (ULift.{v} A))).asIdeal :=
+        (PrimeSpectrum.mem_basicOpen _ _).mp z.2
+      have hzU : z.1 ∈ complementVanishing (ULift.{v} A) (liftedIdeal.{u, v} A I) :=
         basicOpen_le_complementVanishing (ULift.{v} A) (liftedIdeal.{u, v} A I)
-          (ULift.up.{v} (i : A)) ((mem_liftedIdeal A I).mpr (hmemI i)) z.property
+          (ULift.up.{v} (i : A)) ((mem_liftedIdeal A I).mpr (hmemI i)) z.2
       exact (restrictBasicOpen_val A M I (i : A) (hmemI i) (sectionOfQuotHom A I M n φ)
-          ⟨z.val, hzU⟩ hz).symm.trans
-        (sectionOfQuotHom_val A I M n φ ⟨z.val, hzU⟩ (i : A) (hmemI i) hz _
+          ⟨z.1, hzU⟩ hz).symm.trans
+        (sectionOfQuotHom_val A I M n φ ⟨z.1, hzU⟩ (i : A) (hmemI i) hz _
           (mkQ_quotOut _))
     have hzero : (tilde.toOpen (liftedModuleCat A M)
         (PrimeSpectrum.basicOpen (ULift.up.{v} (i : A)))).hom
@@ -951,8 +951,8 @@ public lemma canonicalMapModuloAnnihilator_injective (hI : I.FG) :
   have hmapzero : (idealPowersHomModuloAnnihilator A I M).map (homOfLE hnK) φ = 0 := by
     refine LinearMap.ext fun x => ?_
     change quotientByIdealPowerAnnihilatorMap A I M hnK
-      (φ ⟨(x : A), Ideal.pow_le_pow_right hnK x.property⟩) = 0
-    rw [hZ (x : A) (SetLike.mem_coe.mp x.property) (Ideal.pow_le_pow_right hnK x.property)]
+      (φ ⟨(x : A), Ideal.pow_le_pow_right hnK x.2⟩) = 0
+    rw [hZ (x : A) (SetLike.mem_coe.mp x.2) (Ideal.pow_le_pow_right hnK x.2)]
     exact map_zero _
   have hstep : colimit.ι (idealPowersHomModuloAnnihilator A I M) n φ =
       colimit.ι (idealPowersHomModuloAnnihilator A I M) K

@@ -35,10 +35,6 @@ that is all it needs; its base-change input is
 * [Stacks Project, Tag 0B6G](https://stacks.math.columbia.edu/tag/0B6G)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

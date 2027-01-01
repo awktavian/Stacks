@@ -79,33 +79,33 @@ noncomputable def comparisonFullyFaithful : (comparisonFunctor B S hS X).FullyFa
 
 /-- The preimage of a covering sieve of the spaces-étale site is a covering sieve of the small
 étale site. -/
-theorem functorPullback_mem {V : SmallEtale B S hS X.obj}
+theorem functorPullback_mem {V : SmallEtale B S hS X.1}
     {R : Sieve ((comparisonFunctor B S hS X).obj V)}
     (hR : R ∈ SpacesEtale.topology B S hS X ((comparisonFunctor B S hS X).obj V)) :
-    R.functorPullback (comparisonFunctor B S hS X) ∈ topology B S hS X.obj V := by
-  have := Functor.IsDenseSubsite.isCoverDense (topology B S hS X.obj)
+    R.functorPullback (comparisonFunctor B S hS X) ∈ topology B S hS X.1 V := by
+  have := Functor.IsDenseSubsite.isCoverDense (topology B S hS X.1)
     (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)
-  have := Functor.IsDenseSubsite.isLocallyFull (topology B S hS X.obj)
+  have := Functor.IsDenseSubsite.isLocallyFull (topology B S hS X.1)
     (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)
   rw [← Functor.IsDenseSubsite.functorPushforward_mem_iff
-    (J := topology B S hS X.obj) (K := SpacesEtale.topology B S hS X)
+    (J := topology B S hS X.1) (K := SpacesEtale.topology B S hS X)
     (G := comparisonFunctor B S hS X)]
   exact Functor.IsCoverDense.functorPullback_pushforward_covering ⟨R, hR⟩
 
 /-- A chart whose image in the spaces-étale site has no points is covered by the empty sieve. -/
-theorem bot_mem_topology_of_isEmpty_points {V : SmallEtale B S hS X.obj}
+theorem bot_mem_topology_of_isEmpty_points {V : SmallEtale B S hS X.1}
     (hV : IsEmpty (points B S hS
       (SpacesEtale.underlying B S hS X ((comparisonFunctor B S hS X).obj V)).obj)) :
-    (⊥ : Sieve V) ∈ topology B S hS X.obj V := by
+    (⊥ : Sieve V) ∈ topology B S hS X.1 V := by
   rw [← Functor.IsDenseSubsite.functorPushforward_mem_iff
-    (J := topology B S hS X.obj) (K := SpacesEtale.topology B S hS X)
+    (J := topology B S hS X.1) (K := SpacesEtale.topology B S hS X)
     (G := comparisonFunctor B S hS X), Sieve.functorPushforward_bot]
   exact SpacesEtale.bot_mem_topology_of_isEmpty_points B S hS X _ hV
 
 variable (W : BigFppfOver B S hS) (c : yoneda.obj W ⟶ X.obj) (hc : IsEtale B S hS c)
 
 /-- An étale morphism from a representable presheaf, as an étale chart of `X`. -/
-def etaleChart : SmallEtale B S hS X.obj :=
+def etaleChart : SmallEtale B S hS X.1 :=
   ⟨CostructuredArrow.mk c, (isEtale_iff_presheaf_of_yoneda B S hS c).1 hc⟩
 
 /-- The comparison functor sends the étale chart of `c` to the object of the spaces-étale site
@@ -137,7 +137,7 @@ def diagonalComplementRepIso : yoneda.obj (diagonalComplementRep B S hS X W c hc
     n hsep).choose_spec.some
 
 /-- **The complement of the diagonals as an étale chart of `X`.** -/
-def diagonalComplementChart : SmallEtale B S hS X.obj :=
+def diagonalComplementChart : SmallEtale B S hS X.1 :=
   ⟨CostructuredArrow.mk ((diagonalComplementRepIso B S hS X W c hc hsep n).hom ≫
       (diagonalComplementSpace B S hS X W c hc hsep n).obj.hom.hom),
     (isEtale_iff_presheaf_of_yoneda B S hS _).1
@@ -166,11 +166,10 @@ def diagonalComplementChartAut :
 /-- The comparison functor carries the action of a permutation on the chart of the complement of
 the diagonals to the conjugate of the corresponding action on the spaces-étale site. -/
 theorem comparisonFunctor_map_diagonalComplementChartAut (σ : Equiv.Perm (Fin (n + 1))) :
-    (comparisonFunctor B S hS X).map
-        (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom =
+    (comparisonFunctor B S hS X).map (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom =
       (comparisonDiagonalComplementChartIso B S hS X W c hc hsep n).hom ≫
         (SpacesEtale.diagonalComplementAut B S hS X (SpacesEtale.chartObj B S hS X W c hc)
-          (n + 1) hsep σ).asIso.hom ≫
+          (n + 1) hsep σ).hom ≫
         (comparisonDiagonalComplementChartIso B S hS X W c hc hsep n).inv :=
   (comparisonFullyFaithful B S hS X).map_preimage _
 
@@ -194,7 +193,7 @@ theorem comparisonFunctor_map_diagonalComplementChartπ (i : Fin (n + 1)) :
 
 /-- Translating by a permutation permutes the projections. -/
 theorem diagonalComplementChartAut_comp_π (σ : Equiv.Perm (Fin (n + 1))) (i : Fin (n + 1)) :
-    (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom ≫
+    (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom ≫
         diagonalComplementChartπ B S hS X W c hc hsep n i =
       diagonalComplementChartπ B S hS X W c hc hsep n (σ⁻¹ i) := by
   apply (comparisonFullyFaithful B S hS X).map_injective
@@ -213,20 +212,20 @@ theorem diagonalComplementChartAut_comp_π (σ : Equiv.Perm (Fin (n + 1))) (i : 
 
 /-- The wedge `φ_0 ∧ ⋯ ∧ φ_n` of the components of a morphism into the chart of the complement
 of the diagonals. -/
-def chartWedge {V : SmallEtale B S hS X.obj}
+def chartWedge {V : SmallEtale B S hS X.1}
     (ψ : V ⟶ diagonalComplementChart B S hS X W c hc hsep n) :
     ⋀[ℤ]^(n + 1) (FreeAbelianGroup (V ⟶ etaleChart B S hS X W c hc)) :=
   exteriorPower.ιMulti ℤ (n + 1) fun i =>
     FreeAbelianGroup.of (ψ ≫ diagonalComplementChartπ B S hS X W c hc hsep n i)
 
 /-- Translating a morphism by a permutation `σ` multiplies its wedge by the sign of `σ`. -/
-theorem chartWedge_comp_aut {V : SmallEtale B S hS X.obj}
+theorem chartWedge_comp_aut {V : SmallEtale B S hS X.1}
     (ψ : V ⟶ diagonalComplementChart B S hS X W c hc hsep n) (σ : Equiv.Perm (Fin (n + 1))) :
     chartWedge B S hS X W c hc hsep n
-        (ψ ≫ (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom) =
+        (ψ ≫ (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom) =
       ((Equiv.Perm.sign σ : ℤˣ) : ℤ) • chartWedge B S hS X W c hc hsep n ψ := by
   have hfam : (fun i => FreeAbelianGroup.of
-        ((ψ ≫ (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom) ≫
+        ((ψ ≫ (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom) ≫
           diagonalComplementChartπ B S hS X W c hc hsep n i)) =
       (fun i => FreeAbelianGroup.of (ψ ≫ diagonalComplementChartπ B S hS X W c hc hsep n i)) ∘
         (σ⁻¹ : Equiv.Perm (Fin (n + 1))) :=
@@ -240,17 +239,17 @@ theorem chartWedge_comp_aut {V : SmallEtale B S hS X.obj}
   rw [hfam, h, Units.smul_def]
 
 /-- The sign-twisted free abelian presheaf on the chart of the complement of the diagonals. -/
-abbrev chartSignTwistPresheaf : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ AddCommGrpCat.{u} :=
+abbrev chartSignTwistPresheaf : (SmallEtale B S hS X.1)ᵒᵖ ⥤ AddCommGrpCat.{u} :=
   characterTwistPresheaf (diagonalComplementChart B S hS X W c hc hsep n)
     (diagonalComplementChartAut B S hS X W c hc hsep n) Equiv.Perm.sign
 
 /-- The exterior power `∧^{n+1} ℤ[h_U]` of the free abelian presheaf on the chart `U`. -/
-abbrev chartExteriorPower : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ AddCommGrpCat.{u} :=
+abbrev chartExteriorPower : (SmallEtale B S hS X.1)ᵒᵖ ⥤ AddCommGrpCat.{u} :=
   AddCommGrpCat.presheafExteriorPower (yoneda.obj (etaleChart B S hS X W c hc) ⋙
     AddCommGrpCat.free) (n + 1)
 
 /-- The map from the sign twist to the exterior power, on one object. -/
-def signTwistToWedgeApp (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
+def signTwistToWedgeApp (V : (SmallEtale B S hS X.1)ᵒᵖ) :
     (chartSignTwistPresheaf B S hS X W c hc hsep n).obj V ⟶
       (chartExteriorPower B S hS X W c hc n).obj V :=
   AddCommGrpCat.ofHom (QuotientAddGroup.lift _
@@ -267,7 +266,7 @@ def signTwistToWedgeApp (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
 
 /-- The map from the sign twist to the exterior power sends the twisted generator of `ψ` to
 the wedge of the components of `ψ`. -/
-theorem signTwistToWedgeApp_twistedGenerator {V : SmallEtale B S hS X.obj}
+theorem signTwistToWedgeApp_twistedGenerator {V : SmallEtale B S hS X.1}
     (ψ : V ⟶ diagonalComplementChart B S hS X W c hc hsep n) :
     signTwistToWedgeApp B S hS X W c hc hsep n (op V)
         (twistedGenerator _ (diagonalComplementChartAut B S hS X W c hc hsep n)
@@ -276,12 +275,12 @@ theorem signTwistToWedgeApp_twistedGenerator {V : SmallEtale B S hS X.obj}
   FreeAbelianGroup.lift_apply_of _ _
 
 /-- Restriction of a wedge of generators. -/
-theorem chartExteriorPower_map_ιMulti_of {V V' : SmallEtale B S hS X.obj} (g : V' ⟶ V)
+theorem chartExteriorPower_map_ιMulti_of {V V' : SmallEtale B S hS X.1} (g : V' ⟶ V)
     (a : Fin (n + 1) → (V ⟶ etaleChart B S hS X W c hc)) :
     (chartExteriorPower B S hS X W c hc n).map g.op
         (exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAbelianGroup.of (a i)) =
       exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAbelianGroup.of (g ≫ a i) := by
-  change exteriorPower.map (n + 1)
+  show exteriorPower.map (n + 1)
       ((yoneda.obj (etaleChart B S hS X W c hc) ⋙ AddCommGrpCat.free).map g.op).hom.toIntLinearMap
       (exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAbelianGroup.of (a i)) = _
   refine Eq.trans (exteriorPower.map_apply_ιMulti _ _) ?_
@@ -314,7 +313,7 @@ def signTwistToWedge :
 
 /-- A family of morphisms into the chart all of whose pairs disagree everywhere factors through
 the chart of the complement of the diagonals. -/
-theorem exists_lift_diagonalComplementChart {V : SmallEtale B S hS X.obj}
+theorem exists_lift_diagonalComplementChart {V : SmallEtale B S hS X.1}
     (a : Fin (n + 1) → (V ⟶ etaleChart B S hS X W c hc))
     (hempty : ∀ i j : Fin (n + 1), i ≠ j →
       SpacesEtale.collisionSet B S hS X (SpacesEtale.chartObj B S hS X W c hc)
@@ -335,13 +334,13 @@ theorem exists_lift_diagonalComplementChart {V : SmallEtale B S hS X.obj}
     intros
     simp
   refine (key _ _ _).trans ?_
-  change L ≫ SpacesEtale.diagonalComplementι B S hS X _ (n + 1) hsep ≫ Pi.π _ i = _
+  show L ≫ SpacesEtale.diagonalComplementι B S hS X _ (n + 1) hsep ≫ Pi.π _ i = _
   rw [← assoc, SpacesEtale.diagonalComplementLift_ι]
-  exact Pi.lift_comp_π (fun i => (comparisonFunctor B S hS X).map (a i)) i
+  exact Pi.lift_π (fun i => (comparisonFunctor B S hS X).map (a i)) i
 
 /-- **Stacks 0726, local surjectivity, on the small étale site.** -/
 theorem isLocallySurjective_signTwistToWedge :
-    Presheaf.IsLocallySurjective (topology B S hS X.obj)
+    Presheaf.IsLocallySurjective (topology B S hS X.1)
       (signTwistToWedge B S hS X W c hc hsep n) := by
   classical
   constructor
@@ -349,12 +348,12 @@ theorem isLocallySurjective_signTwistToWedge :
   have hgen : ∀ a : Fin (n + 1) → (V ⟶ etaleChart B S hS X W c hc),
       Presheaf.imageSieve (signTwistToWedge B S hS X W c hc hsep n)
         (exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAbelianGroup.of (a i)) ∈
-          topology B S hS X.obj V := by
+          topology B S hS X.1 V := by
     intro a
     obtain ⟨R, hR, hdich⟩ := SpacesEtale.exists_mem_topology_collisionSet_dichotomy B S hS X
       (SpacesEtale.chartObj B S hS X W c hc) hsep
       (fun i => (comparisonFunctor B S hS X).map (a i))
-    refine (topology B S hS X.obj).superset_covering ?_ (functorPullback_mem B S hS X hR)
+    refine (topology B S hS X.1).superset_covering ?_ (functorPullback_mem B S hS X hR)
     intro V' g hg
     by_cases hex : ∃ i j : Fin (n + 1), i ≠ j ∧ g ≫ a i = g ≫ a j
     · obtain ⟨i, j, hij, hgij⟩ := hex
@@ -379,28 +378,28 @@ theorem isLocallySurjective_signTwistToWedge :
         (fun i => g ≫ a i) hempty
       refine ⟨twistedGenerator _ (diagonalComplementChartAut B S hS X W c hc hsep n)
         Equiv.Perm.sign ψ, ?_⟩
-      change signTwistToWedgeApp B S hS X W c hc hsep n (op V') _ = _
+      show signTwistToWedgeApp B S hS X W c hc hsep n (op V') _ = _
       rw [signTwistToWedgeApp_twistedGenerator, chartExteriorPower_map_ιMulti_of]
       exact congrArg (fun k => exteriorPower.ιMulti ℤ (n + 1) k)
         (funext fun i => congrArg FreeAbelianGroup.of (hψ i))
   let N : AddSubgroup (⋀[ℤ]^(n + 1) (FreeAbelianGroup (V ⟶ etaleChart B S hS X W c hc))) :=
     { carrier := {t | Presheaf.imageSieve (signTwistToWedge B S hS X W c hc hsep n) t ∈
-        topology B S hS X.obj V}
+        topology B S hS X.1 V}
       zero_mem' := by
-        refine (topology B S hS X.obj).superset_covering ?_ ((topology B S hS X.obj).top_mem V)
+        refine (topology B S hS X.1).superset_covering ?_ ((topology B S hS X.1).top_mem V)
         intro V' g _
         refine ⟨0, ?_⟩
         rw [map_zero]
         exact (map_zero _).symm
       add_mem' := fun {x y} hx hy => by
-        refine (topology B S hS X.obj).superset_covering ?_
-          ((topology B S hS X.obj).intersection_covering hx hy)
+        refine (topology B S hS X.1).superset_covering ?_
+          ((topology B S hS X.1).intersection_covering hx hy)
         rintro V' g ⟨⟨t₁, h₁⟩, t₂, h₂⟩
         refine ⟨t₁ + t₂, ?_⟩
         rw [map_add, h₁, h₂]
         exact (map_add _ x y).symm
       neg_mem' := fun {x} hx => by
-        refine (topology B S hS X.obj).superset_covering ?_ hx
+        refine (topology B S hS X.1).superset_covering ?_ hx
         rintro V' g ⟨t, h⟩
         refine ⟨-t, ?_⟩
         rw [map_neg, h]
@@ -416,7 +415,7 @@ theorem isLocallySurjective_signTwistToWedge :
   exact (hN ▸ AddSubgroup.mem_top s : s ∈ N)
 
 /-- The image of a composite with a projection, in terms of the comparison isomorphism. -/
-private theorem comparisonFunctor_map_comp_diagonalComplementChartπ {V : SmallEtale B S hS X.obj}
+private theorem comparisonFunctor_map_comp_diagonalComplementChartπ {V : SmallEtale B S hS X.1}
     (ψ : V ⟶ diagonalComplementChart B S hS X W c hc hsep n) (i : Fin (n + 1)) :
     (comparisonFunctor B S hS X).map (ψ ≫ diagonalComplementChartπ B S hS X W c hc hsep n i) =
       ((comparisonFunctor B S hS X).map ψ ≫
@@ -428,7 +427,7 @@ private theorem comparisonFunctor_map_comp_diagonalComplementChartπ {V : SmallE
 
 /-- The components of a morphism into the chart of the complement of the diagonals are distinct
 as soon as the source has a point. -/
-theorem injective_comp_diagonalComplementChartπ {V : SmallEtale B S hS X.obj}
+theorem injective_comp_diagonalComplementChartπ {V : SmallEtale B S hS X.1}
     (y : points B S hS
       (SpacesEtale.underlying B S hS X ((comparisonFunctor B S hS X).obj V)).obj)
     (ψ : V ⟶ diagonalComplementChart B S hS X W c hc hsep n) :
@@ -444,7 +443,7 @@ theorem injective_comp_diagonalComplementChartπ {V : SmallEtale B S hS X.obj}
 
 /-- A morphism into the chart of the complement of the diagonals is determined by its
 components. -/
-theorem diagonalComplementChart_hom_ext {V : SmallEtale B S hS X.obj}
+theorem diagonalComplementChart_hom_ext {V : SmallEtale B S hS X.1}
     {ψ ψ' : V ⟶ diagonalComplementChart B S hS X W c hc hsep n}
     (h : ∀ i, ψ ≫ diagonalComplementChartπ B S hS X W c hc hsep n i =
       ψ' ≫ diagonalComplementChartπ B S hS X W c hc hsep n i) : ψ = ψ' := by
@@ -458,7 +457,7 @@ theorem diagonalComplementChart_hom_ext {V : SmallEtale B S hS X.obj}
 
 /-- **Stacks 0726, local injectivity, on the small étale site.** -/
 theorem isLocallyInjective_signTwistToWedge :
-    Presheaf.IsLocallyInjective (topology B S hS X.obj)
+    Presheaf.IsLocallyInjective (topology B S hS X.1)
       (signTwistToWedge B S hS X W c hc hsep n) := by
   constructor
   intro V x₁ x₂ hx
@@ -479,7 +478,7 @@ theorem isLocallyInjective_signTwistToWedge :
           (QuotientAddGroup.mk' rel)) (fun a => signTwistToWedgeApp_twistedGenerator
             B S hS X W c hc hsep n a) (z₁ - z₂) ?_
       · intro a b σ hab
-        have hcomp : a = b ≫ (diagonalComplementChartAut B S hS X W c hc hsep n σ⁻¹).asIso.hom := by
+        have hcomp : a = b ≫ (diagonalComplementChartAut B S hS X W c hc hsep n σ⁻¹).hom := by
           refine diagonalComplementChart_hom_ext B S hS X W c hc hsep n fun i => ?_
           rw [assoc, diagonalComplementChartAut_comp_π, inv_inv]
           exact congrFun hab i
@@ -496,9 +495,9 @@ theorem isLocallyInjective_signTwistToWedge :
         QuotientAddGroup.mk z₂ := by
       rw [← sub_eq_zero]
       exact (map_sub (QuotientAddGroup.mk' rel) z₁ z₂).symm.trans hsub
-    refine (topology B S hS X.obj).superset_covering ?_ ((topology B S hS X.obj).top_mem V.unop)
+    refine (topology B S hS X.1).superset_covering ?_ ((topology B S hS X.1).top_mem V.unop)
     exact le_of_eq ((Presheaf.equalizerSieve_eq_top_iff _ _).2 h2).symm
-  · refine (topology B S hS X.obj).superset_covering bot_le ?_
+  · refine (topology B S hS X.1).superset_covering bot_le ?_
     exact bot_mem_topology_of_isEmpty_points B S hS X (not_nonempty_iff.1 hpt)
 
 /-! ### Maps out of the exterior power are anti-invariant sections -/
@@ -506,15 +505,15 @@ theorem isLocallyInjective_signTwistToWedge :
 /-- The sheafification of the map from the sign twist to the exterior power is an
 isomorphism. -/
 theorem isIso_presheafToSheaf_map_signTwistToWedge :
-    IsIso ((presheafToSheaf (topology B S hS X.obj) AddCommGrpCat.{u}).map
+    IsIso ((presheafToSheaf (topology B S hS X.1) AddCommGrpCat.{u}).map
       (signTwistToWedge B S hS X W c hc hsep n)) := by
-  have hi : Sheaf.IsLocallyInjective ((presheafToSheaf (topology B S hS X.obj)
+  have hi : Sheaf.IsLocallyInjective ((presheafToSheaf (topology B S hS X.1)
       AddCommGrpCat.{u}).map (signTwistToWedge B S hS X W c hc hsep n)) :=
-    (Presheaf.isLocallyInjective_presheafToSheaf_map_iff (topology B S hS X.obj) _).2
+    (Presheaf.isLocallyInjective_presheafToSheaf_map_iff (topology B S hS X.1) _).2
       (isLocallyInjective_signTwistToWedge B S hS X W c hc hsep n)
-  have hs : Sheaf.IsLocallySurjective ((presheafToSheaf (topology B S hS X.obj)
+  have hs : Sheaf.IsLocallySurjective ((presheafToSheaf (topology B S hS X.1)
       AddCommGrpCat.{u}).map (signTwistToWedge B S hS X W c hc hsep n)) :=
-    (Presheaf.isLocallySurjective_presheafToSheaf_map_iff (topology B S hS X.obj) _).2
+    (Presheaf.isLocallySurjective_presheafToSheaf_map_iff (topology B S hS X.1) _).2
       (isLocallySurjective_signTwistToWedge B S hS X W c hc hsep n)
   exact (Sheaf.isLocallyBijective_iff_isIso _).1 ⟨hi, hs⟩
 
@@ -523,7 +522,7 @@ theorem isIso_presheafToSheaf_map_signTwistToWedge :
 complement of the diagonals: precompose with the map from the sign twist, which becomes an
 isomorphism after sheafification, and read the result as a section transforming according to
 the sign character. -/
-def wedgeHomEquiv (G : Sheaf (topology B S hS X.obj) AddCommGrpCat.{u}) :
+def wedgeHomEquiv (G : Sheaf (topology B S hS X.1) AddCommGrpCat.{u}) :
     (chartExteriorPower B S hS X W c hc n ⟶ G.obj) ≃+
       characterSections (diagonalComplementChart B S hS X W c hc hsep n)
         (diagonalComplementChartAut B S hS X W c hc hsep n) Equiv.Perm.sign G.obj :=
@@ -535,9 +534,9 @@ def wedgeHomEquiv (G : Sheaf (topology B S hS X.obj) AddCommGrpCat.{u}) :
         rfl)
     (by
       have := isIso_presheafToSheaf_map_signTwistToWedge B S hS X W c hc hsep n
-      let a := sheafificationAdjunction (topology B S hS X.obj) AddCommGrpCat.{u}
+      let a := sheafificationAdjunction (topology B S hS X.1) AddCommGrpCat.{u}
       let σ := signTwistToWedge B S hS X W c hc hsep n
-      let L := presheafToSheaf (topology B S hS X.obj) AddCommGrpCat.{u}
+      let L := presheafToSheaf (topology B S hS X.1) AddCommGrpCat.{u}
       have hpre : Function.Bijective (fun f : chartExteriorPower B S hS X W c hc n ⟶ G.obj =>
           σ ≫ f) := by
         refine ⟨fun f f' h => ?_, fun g => ?_⟩
@@ -554,7 +553,7 @@ def wedgeHomEquiv (G : Sheaf (topology B S hS X.obj) AddCommGrpCat.{u}) :
 
 /-- The section attached to a morphism `f` out of the exterior power is the value of `f` on the
 image of the twisted generator of the identity. -/
-theorem wedgeHomEquiv_apply (G : Sheaf (topology B S hS X.obj) AddCommGrpCat.{u})
+theorem wedgeHomEquiv_apply (G : Sheaf (topology B S hS X.1) AddCommGrpCat.{u})
     (f : chartExteriorPower B S hS X W c hc n ⟶ G.obj) :
     ((wedgeHomEquiv B S hS X W c hc hsep n G f : characterSections _ _ _ G.obj) :
         G.obj.obj (op (diagonalComplementChart B S hS X W c hc hsep n))) =
@@ -581,7 +580,7 @@ theorem isAffine_chartScheme_diagonalComplementChart
     (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W)) (hcA : IsAffineHom B S hS c) :
     IsAffine (chartScheme (diagonalComplementChart B S hS X W c hc hsep n)) := by
   let π₀ := diagonalComplementChartπ B S hS X W c hc hsep n 0
-  have hπ : IsAffineHom B S hS (yoneda.map ((SmallEtale.toOver B S hS X.obj).map π₀)) := by
+  have hπ : IsAffineHom B S hS (yoneda.map ((SmallEtale.toOver B S hS X.1).map π₀)) := by
     refine isAffineHom_of_isAffineHom_comp_of_isSeparated B S hS _
       (etaleChart B S hS X W c hc).obj.hom ?_ hsep
     rw [yoneda_map_toOver_map_comp_hom]
@@ -589,7 +588,7 @@ theorem isAffine_chartScheme_diagonalComplementChart
   obtain ⟨W', p, q, hpq⟩ := hπ ⟨W, hW⟩ (𝟙 _)
   have hp : IsIso p := hpq.isIso_fst_of_isIso (IsIso.id _)
   let e : (BigAffineFppf.inclusion B S hS).obj W' ≅
-      (SmallEtale.toOver B S hS X.obj).obj (diagonalComplementChart B S hS X W c hc hsep n) :=
+      (SmallEtale.toOver B S hS X.1).obj (diagonalComplementChart B S hS X W c hc hsep n) :=
     (Functor.FullyFaithful.ofFullyFaithful yoneda).preimageIso (asIso p)
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((BigAffineFppf.inclusion B S hS).obj W')) :=
     W'.property
@@ -599,9 +598,9 @@ theorem isAffine_chartScheme_diagonalComplementChart
 
 /-- The presheaf morphism underlying the image of a morphism of charts in the spaces-étale site
 is the Yoneda image of its underlying morphism. -/
-theorem toSpaces_map_comparisonFunctor_map_hom {V V' : SmallEtale B S hS X.obj} (f : V ⟶ V') :
+theorem toSpaces_map_comparisonFunctor_map_hom {V V' : SmallEtale B S hS X.1} (f : V ⟶ V') :
     ((SpacesEtale.toSpaces B S hS X).map ((comparisonFunctor B S hS X).map f)).hom =
-      yoneda.map ((SmallEtale.toOver B S hS X.obj).map f) :=
+      yoneda.map ((SmallEtale.toOver B S hS X.1).map f) :=
   rfl
 
 /-- **No nontrivial permutation fixes a field-valued point of the complement of the
@@ -613,9 +612,8 @@ theorem eq_one_of_appTop_comp_eq {K : Type u} [Field K]
     (σ : Equiv.Perm (Fin (n + 1)))
     (ψ : Γ(chartScheme (diagonalComplementChart B S hS X W c hc hsep n), ⊤) ⟶ CommRingCat.of K)
     (hψ : Function.Surjective ψ)
-    (hfix : (chartSchemeMap
-        (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom).appTop ≫ ψ = ψ) :
-    σ = 1 := by
+    (hfix : (chartSchemeMap (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom).appTop ≫
+      ψ = ψ) : σ = 1 := by
   have := isAffine_chartScheme_diagonalComplementChart B S hS X W c hc hsep n hW hcA
   let V := diagonalComplementChart B S hS X W c hc hsep n
   let Y := chartScheme V
@@ -623,16 +621,16 @@ theorem eq_one_of_appTop_comp_eq {K : Type u} [Field K]
   have : AlgebraicGeometry.IsClosedImmersion (Spec.map ψ) :=
     IsClosedImmersion.spec_of_surjective ψ hψ
   have hK : B.Contains (Spec (.of K)) :=
-    B.contains_of_mono_of_isSeparated ι ((SmallEtale.toOver B S hS X.obj).obj V).left.property
-  let b : Spec (.of K) ⟶ S := ι ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.obj).obj V).hom
+    B.contains_of_mono_of_isSeparated ι ((SmallEtale.toOver B S hS X.1).obj V).left.property
+  let b : Spec (.of K) ⟶ S := ι ≫ B.inclusion.map ((SmallEtale.toOver B S hS X.1).obj V).hom
   let T := BigFppfOver.mk B S hS hK b
-  let ιT : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V := Over.homMk (ObjectProperty.homMk ι) rfl
+  let ιT : T ⟶ (SmallEtale.toOver B S hS X.1).obj V := Over.homMk (ObjectProperty.homMk ι) rfl
   -- the point is fixed by `σ`
-  have hιfix : ιT ≫ (SmallEtale.toOver B S hS X.obj).map
-      (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom = ιT := by
+  have hιfix : ιT ≫ (SmallEtale.toOver B S hS X.1).map
+      (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom = ιT := by
     apply (BigFppfOver.toScheme B S hS).map_injective
     rw [Functor.map_comp]
-    change ι ≫ chartSchemeMap (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom = ι
+    show ι ≫ chartSchemeMap (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom = ι
     simp only [ι, assoc]
     rw [← Scheme.isoSpec_inv_naturality, ← assoc, ← Spec.map_comp, hfix]
   by_contra hσ
@@ -648,9 +646,9 @@ theorem eq_one_of_appTop_comp_eq {K : Type u} [Field K]
   -- `g` is fixed by the action, which permutes the projections
   set θ := diagonalComplementRepIso B S hS X W c hc hsep n with hθ
   let autₚ := ((SpacesEtale.toSpaces B S hS X).map (SpacesEtale.diagonalComplementAut B S hS X
-      (SpacesEtale.chartObj B S hS X W c hc) (n + 1) hsep σ).asIso.hom).hom
-  have h : yoneda.map ((SmallEtale.toOver B S hS X.obj).map
-      (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom) = θ.hom ≫ autₚ ≫ θ.inv :=
+      (SpacesEtale.chartObj B S hS X W c hc) (n + 1) hsep σ).hom).hom
+  have h : yoneda.map ((SmallEtale.toOver B S hS X.1).map
+      (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom) = θ.hom ≫ autₚ ≫ θ.inv :=
     congrArg (fun k => ((SpacesEtale.toSpaces B S hS X).map k).hom)
       (comparisonFunctor_map_diagonalComplementChartAut B S hS X W c hc hsep n σ)
   have aux : ∀ {C : Type (u + 1)} [Category.{u + 1} C] {T A Y : C} (ι : T ⟶ A) (s : A ⟶ A)
@@ -671,7 +669,7 @@ theorem eq_one_of_appTop_comp_eq {K : Type u} [Field K]
       (SpacesEtale.chartObj B S hS X W c hc) (n + 1) hsep (𝟙 _) σ i
     simp only [id_comp] at this
     exact congrArg (fun k => ((SpacesEtale.toSpaces B S hS X).map k).hom) this
-  change g ≫ πₚ i = g ≫ πₚ (σ⁻¹ i)
+  show g ≫ πₚ i = g ≫ πₚ (σ⁻¹ i)
   rw [← hπ, ← assoc, hg]
 
 /-- The pullback of functions along the action of a permutation on the chart of the complement
@@ -679,22 +677,22 @@ of the diagonals. -/
 abbrev autPullback (σ : Equiv.Perm (Fin (n + 1))) :
     Γ(chartScheme (diagonalComplementChart B S hS X W c hc hsep n), ⊤) →+*
       Γ(chartScheme (diagonalComplementChart B S hS X W c hc hsep n), ⊤) :=
-  (chartSchemeMap (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom).appTop.hom
+  (chartSchemeMap (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom).appTop.hom
 
 /-- Pulling back along the identity permutation is the identity. -/
 theorem autPullback_one : autPullback B S hS X W c hc hsep n 1 = RingHom.id _ := by
   ext a
   simp only [autPullback, map_one]
-  change (chartSchemeMap (𝟙 (diagonalComplementChart B S hS X W c hc hsep n))).appTop.hom a = a
+  show (chartSchemeMap (𝟙 (diagonalComplementChart B S hS X W c hc hsep n))).appTop.hom a = a
   simp [chartSchemeMap]
 
 /-- Pulling back along `σ * τ` is pulling back along `σ` and then along `τ`. -/
 theorem autPullback_mul (σ τ : Equiv.Perm (Fin (n + 1))) (a) :
     autPullback B S hS X W c hc hsep n (σ * τ) a =
       autPullback B S hS X W c hc hsep n τ (autPullback B S hS X W c hc hsep n σ a) := by
-  simp only [autPullback, map_mul, Aut.mul_asIso]
-  change (chartSchemeMap ((diagonalComplementChartAut B S hS X W c hc hsep n τ).asIso.hom ≫
-    (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom)).appTop.hom a = _
+  simp only [autPullback, map_mul, Aut.Aut_mul_def]
+  show (chartSchemeMap ((diagonalComplementChartAut B S hS X W c hc hsep n τ).hom ≫
+    (diagonalComplementChartAut B S hS X W c hc hsep n σ).hom)).appTop.hom a = _
   simp only [chartSchemeMap, Functor.map_comp, Scheme.Hom.comp_appTop, CommRingCat.hom_comp,
     RingHom.coe_comp, Function.comp_apply]
 
@@ -710,11 +708,11 @@ theorem exists_sum_autPullback_eq_one
   let act : MulSemiringAction (Equiv.Perm (Fin (n + 1))) A :=
     { smul := fun σ a => autPullback B S hS X W c hc hsep n σ⁻¹ a
       one_smul := fun a => by
-        change autPullback B S hS X W c hc hsep n 1⁻¹ a = a
+        show autPullback B S hS X W c hc hsep n 1⁻¹ a = a
         rw [inv_one, autPullback_one]
         rfl
       mul_smul := fun σ τ a => by
-        change autPullback B S hS X W c hc hsep n (σ * τ)⁻¹ a =
+        show autPullback B S hS X W c hc hsep n (σ * τ)⁻¹ a =
           autPullback B S hS X W c hc hsep n σ⁻¹ (autPullback B S hS X W c hc hsep n τ⁻¹ a)
         rw [mul_inv_rev, autPullback_mul]
       smul_zero := fun σ => map_zero _
@@ -732,7 +730,7 @@ theorem exists_sum_autPullback_eq_one
       refine eq_one_of_appTop_comp_eq B S hS X W c hc hsep n hW hcA σ⁻¹ ψ
         Ideal.Quotient.mk_surjective ?_
       ext a
-      change Ideal.Quotient.mk m (autPullback B S hS X W c hc hsep n σ⁻¹ a) =
+      show Ideal.Quotient.mk m (autPullback B S hS X W c hc hsep n σ⁻¹ a) =
         Ideal.Quotient.mk m a
       rw [Ideal.Quotient.eq]
       exact hle (Ideal.subset_span ⟨a, rfl⟩)
@@ -741,7 +739,7 @@ theorem exists_sum_autPullback_eq_one
   refine ⟨t, ?_⟩
   rw [← ht]
   exact Fintype.sum_equiv (Equiv.inv _) _ _ (fun σ => by
-    change autPullback B S hS X W c hc hsep n σ t = autPullback B S hS X W c hc hsep n σ⁻¹⁻¹ t
+    show autPullback B S hS X W c hc hsep n σ t = autPullback B S hS X W c hc hsep n σ⁻¹⁻¹ t
     rw [inv_inv])
 
 end AlgebraicGeometry.Space.SmallEtale

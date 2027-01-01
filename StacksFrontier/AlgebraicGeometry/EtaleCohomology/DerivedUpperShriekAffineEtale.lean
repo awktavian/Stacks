@@ -212,18 +212,10 @@ instance addCommGrpCatUliftFunctor_hasSheafCompose {C : Type uC} [Category.{vC} 
   isSheaf _ hP := Presheaf.isSheaf_comp_of_isSheaf J _ _ hP
 
 /-- Sheaves of abelian groups on the small affine étale site can be sheafified: the site is
-essentially small.
-
-Not an instance: the universe `r` occurs only in its coefficient universe `max (u + 1) r + 1`,
-which a goal therefore does not determine, and as a global instance this got stuck on universe
-constraints at `u + 1 + 1`. This file and the importers that need it install it with
-`attribute [local instance]`, or name it with its universes
-(`affineEtaleAbelian_hasSheafify.{u, r} X`). -/
-theorem affineEtaleAbelian_hasSheafify (X : Scheme.{u}) :
+essentially small. -/
+instance affineEtaleAbelian_hasSheafify (X : Scheme.{u}) :
     HasSheafify (AffineEtale.topology X) AddCommGrpCat.{max (u + 1) r + 1} :=
   hasSheafifyEssentiallySmallSite.{_, _, _, _, max (u + 1) r + 1} _ _
-
-attribute [local instance] Stacks.EtaleCohomology.affineEtaleAbelian_hasSheafify
 
 /-- A sheaf of `Λ`-modules on the small étale site of `X`, read as a sheaf of abelian groups on
 the small affine étale site: forget the module structure, lift the universe, and restrict along

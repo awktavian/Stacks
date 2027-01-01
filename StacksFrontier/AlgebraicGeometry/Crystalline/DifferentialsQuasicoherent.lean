@@ -289,8 +289,8 @@ theorem ι_comp_toDpDifferentials :
     (dpRelationSubmodule T Y f).ι ≫ toDpDifferentials T Y f =
       (0 : (dpRelationSubmodule T Y f).toSheafOfModules ⟶ dpDiffAsSheaf T Y f) := by
   ext W s
-  change (toDpDifferentials T Y f).val.app W s.val = 0
-  exact toDpDifferentials_apply_eq_zero T Y f W.unop s.property
+  show (toDpDifferentials T Y f).val.app W s.1 = 0
+  exact toDpDifferentials_apply_eq_zero T Y f W.unop s.2
 
 /-- **The map from the quotient to the divided power differentials** induced by the comparison
 map, which kills the subsheaf of divided power relations. -/
@@ -334,7 +334,7 @@ theorem dpQuotientApp_mul (W : T.scheme.Opens) (x y : ↑(T.scheme.sheaf.obj.obj
     dpQuotientApp T Y f W (x * y) =
       x • dpQuotientApp T Y f W y + y • dpQuotientApp T Y f W x := by
   have hd := (Scheme.Hom.universalRelativeDerivation f).d_mul (X := op W) x y
-  change (dpQuotientMk T Y f).val.app (op W)
+  show (dpQuotientMk T Y f).val.app (op W)
     ((Scheme.Hom.universalRelativeDerivation f).d (x * y)) = _
   rw [hd, map_add, dpQuotientMk_smul, dpQuotientMk_smul]
   rfl
@@ -342,7 +342,7 @@ theorem dpQuotientApp_mul (W : T.scheme.Opens) (x y : ↑(T.scheme.sheaf.obj.obj
 /-- The divided power derivation of the quotient vanishes on sections pulled back from `Y`. -/
 theorem dpQuotientApp_appLE (W : T.scheme.Opens) (V : Y.Opens) (h : W ≤ f ⁻¹ᵁ V)
     (a : Γ(Y, V)) : dpQuotientApp T Y f W ((f.appLE V W h).hom a) = 0 := by
-  change (dpQuotientMk T Y f).val.app (op W)
+  show (dpQuotientMk T Y f).val.app (op W)
     ((Scheme.Hom.universalRelativeDerivation f).d ((f.appLE V W h).hom a)) = _
   rw [Stacks.AlgebraicGeometry.AffineDifferentials.d_appLE_eq_zero f _
     (Scheme.Hom.universalRelativeDerivation f) V W h a]
@@ -368,7 +368,7 @@ theorem dpQuotientApp_naturality {W W' : T.scheme.Opens} (i : W' ⟶ W)
       (Scheme.Hom.relativeDifferentials f).val.map i.op
         ((Scheme.Hom.universalRelativeDerivation f).d x) :=
     (Scheme.Hom.universalRelativeDerivation f).d_map i.op x
-  change (dpQuotient T Y f).val.map i.op
+  show (dpQuotient T Y f).val.map i.op
       ((dpQuotientMk T Y f).val.app (op W)
         ((Scheme.Hom.universalRelativeDerivation f).d x)) = _
   rw [← PresheafOfModules.naturality_apply (dpQuotientMk T Y f).val i.op, ← hd]
@@ -522,7 +522,7 @@ theorem restrictSmul (M : T.scheme.Modules) (V : T.scheme.Opens) (U : V.toScheme
 theorem dpPresentationπ_relation (V : T.scheme.Opens) (U : V.toScheme.Opens)
     (i : dpIndex T V) :
     ((cokernel.π (dpPresentation T Y f V)).val.app (op U)).hom
-        (id (dpRelationRestrictedSection T Y f V U i).val) = 0 := by
+        (id (dpRelationRestrictedSection T Y f V U i).1) = 0 := by
   have h0 : dpRelationFreeHom T Y f V ≫ ((dpRestrict T V).map (dpRelationSubmodule T Y f).ι ≫
       cokernel.π (dpPresentation T Y f V)) = 0 :=
     (Category.assoc _ _ _).symm.trans (cokernel.condition (dpPresentation T Y f V))
@@ -588,7 +588,7 @@ theorem mem_dpPresentationKernel (V : T.scheme.Opens) (U : V.toScheme.Opens)
 /-- Each restricted relation is killed by the quotient map. -/
 theorem dpRelationRestricted_mem_kernel (V : T.scheme.Opens) (U : V.toScheme.Opens)
     (i : dpIndex T V) :
-    (dpRelationRestrictedSection T Y f V U i).val ∈ dpPresentationKernel T Y f V U :=
+    (dpRelationRestrictedSection T Y f V U i).1 ∈ dpPresentationKernel T Y f V U :=
   dpPresentationπ_relation T Y f V U i
 
 /-- The affine open swept out by the whole of `V` is `V`. -/
@@ -661,10 +661,10 @@ theorem dpRelationSection_mem_kernel (V : T.scheme.Opens) (hV : IsAffineOpen (dp
         ↑(T.scheme.sheaf.obj.obj (op (V.ι ''ᵁ U)))))
     ?_ ?_ (sectionIdeal_mem_span T V hV a hU (image_le_dpTop V U) y) m
   · rintro _ ⟨x, rfl⟩
-    exact (DividedPowerStructure.restrict T.ideal (homOfLE (image_le_dpTop V U)).op x).property
+    exact (DividedPowerStructure.restrict T.ideal (homOfLE (image_le_dpTop V U)).op x).2
   · rintro _ ⟨x, rfl⟩ k
     have hmem := dpRelationRestricted_mem_kernel T Y f V U (x, k)
-    rwa [show (dpRelationRestrictedSection T Y f V U (x, k)).val =
+    rwa [show (dpRelationRestrictedSection T Y f V U (x, k)).1 =
         dpRelationSection T Y f (V.ι ''ᵁ U)
           (DividedPowerStructure.restrict T.ideal (homOfLE (image_le_dpTop V U)).op x) k from
       map_dpRelationSection T Y f (homOfLE (image_le_dpTop V U)).op x k] at hmem
@@ -687,9 +687,9 @@ theorem dpPresentation_relation_vanish (V : T.scheme.Opens)
     (dpRestrict T V).map (dpRelationSubmodule T Y f).ι ≫
       cokernel.π (dpPresentation T Y f V) = 0 := by
   ext U s
-  change ((cokernel.π (dpPresentation T Y f V)).val.app (op U)).hom (id s.val) = 0
+  show ((cokernel.π (dpPresentation T Y f V)).val.app (op U)).hom (id s.1) = 0
   refine hom_app_eq_zero_of_local (cokernel.π (dpPresentation T Y f V)) fun p hp ↦ ?_
-  obtain ⟨Z, hZle, hpZ, hZmem⟩ := s.property (V.ι.base p) ⟨p, hp, rfl⟩
+  obtain ⟨Z, hZle, hpZ, hZmem⟩ := s.2 (V.ι.base p) ⟨p, hp, rfl⟩
   have hZtop : Z ≤ dpTop T V := hZle.trans (image_le_dpTop V U)
   obtain ⟨a, haZ, hpa⟩ := hV.exists_basicOpen_le (⟨V.ι.base p, hpZ⟩ : Z) (hZtop hpZ)
   have hbV : T.scheme.basicOpen a ≤ V :=
@@ -703,9 +703,9 @@ theorem dpPresentation_relation_vanish (V : T.scheme.Opens)
   refine ⟨V.ι ⁻¹ᵁ T.scheme.basicOpen a, hU₁le, hpa, ?_⟩
   change ((cokernel.π (dpPresentation T Y f V)).val.app _).hom
     (((dpRestrict T V).obj (Scheme.Hom.relativeDifferentials f)).val.map (homOfLE hU₁le).op
-      (id s.val)) = 0
+      (id s.1)) = 0
   have hspan : (Scheme.Hom.relativeDifferentials f).val.map
-      (homOfLE (Scheme.Hom.image_mono V.ι hU₁le)).op s.val ∈
+      (homOfLE (Scheme.Hom.image_mono V.ι hU₁le)).op s.1 ∈
       dpRelationSpan T Y f (V.ι ''ᵁ (V.ι ⁻¹ᵁ T.scheme.basicOpen a)) :=
     dpRelationSpan_map_map T Y f hZle ((le_of_eq hU₁).trans haZ) hZmem
   have hker := dpRelationSpan_le_kernel T Y f V hV (V.ι ⁻¹ᵁ T.scheme.basicOpen a) a hU₁ hspan
@@ -738,7 +738,7 @@ theorem restrict_dpQuotient_isQuasicoherent (V : T.scheme.affineOpens) :
     ((dpRestrict T (V : T.scheme.Opens)).obj (dpQuotient T Y f)).IsQuasicoherent := by
   have hV : IsAffineOpen (dpTop T (V : T.scheme.Opens)) := by
     rw [dpTop_eq]
-    exact V.property
+    exact V.2
   have hfree : (dpFree T (V : T.scheme.Opens)).IsQuasicoherent :=
     Stacks.AlgebraicGeometry.AffineQcohEquivalence.isQuasicoherent_free _
   have hΩ : ((dpRestrict T (V : T.scheme.Opens)).obj

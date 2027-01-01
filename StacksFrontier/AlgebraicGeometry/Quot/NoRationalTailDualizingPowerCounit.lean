@@ -54,17 +54,19 @@ is finite locally free of rank `g`.
 * [Stacks Project, Tag 0E6A](https://stacks.math.columbia.edu/tag/0E6A)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isInvertible_invertibleTensorPower
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -84,10 +86,9 @@ theorem isGeneratedByGlobalSections_and_isZero_cohomology_one_of_two_le_genus (k
     (hg : 2 ≤ genus (Y ↘ Spec (.of k))) (m : ℕ) (hm : 2 ≤ m) :
     haveI := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
-    SheafOfModules.IsGeneratedByGlobalSections (tensorPower Y.presheaf Y.ringCatSheaf.property
+    SheafOfModules.IsGeneratedByGlobalSections (tensorPower Y.presheaf Y.ringCatSheaf.2
         (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) m) ∧
-      IsZero (cohomologyOverField k (Y ↘ Spec (.of k))
-          (tensorPower Y.presheaf Y.ringCatSheaf.property
+      IsZero (cohomologyOverField k (Y ↘ Spec (.of k)) (tensorPower Y.presheaf Y.ringCatSheaf.2
         (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) m) 1) := by
   have := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
   let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
@@ -102,7 +103,7 @@ theorem isGeneratedByGlobalSections_and_isZero_cohomology_one_of_two_le_genus (k
     hdim.le
   have hpos : 0 < invertibleCurveDegree S.k S.f S.dimension_one.le
       (Stacks.Duality.dualizingSheafOverField S.f) := by
-    change 0 < invertibleCurveDegree k (Y ↘ Spec (.of k)) hdim.le
+    show 0 < invertibleCurveDegree k (Y ↘ Spec (.of k)) hdim.le
       (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k)))
     rw [hdeg]
     omega
@@ -119,7 +120,7 @@ theorem forall_not_isRationalTail_of_isGeneratedByGlobalSections (k : Type u)
     (hnodal : Stacks.Curves.HasAtWorstNodalSingularities k Y) (m : ℕ) (hm : 0 < m)
     (hgen : haveI := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
       letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
-      SheafOfModules.IsGeneratedByGlobalSections (tensorPower Y.presheaf Y.ringCatSheaf.property
+      SheafOfModules.IsGeneratedByGlobalSections (tensorPower Y.presheaf Y.ringCatSheaf.2
         (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) m)) :
     ∀ C : Y.IdealSheafData, ¬ IsRationalTail k Y C := by
   intro C hC
@@ -152,15 +153,14 @@ theorem hasNoRationalTailFibre_iff_isCounitSurjectiveAbove (X : CurveFamily B hZ
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) {m : ℕ} (hm : 2 ≤ m) :
     X.HasNoRationalTailFibre B hZ (X.residueFieldPoint s) ↔
       X.IsCounitSurjectiveAbove
-        (@Space.invertibleTensorPower B integerBase hZ X.total.obj X.total.property
+        (@Space.invertibleTensorPower B integerBase hZ X.total.1 X.total.2
           (X.dualizingSheafOfComplex D) (isInvertible_dualizingSheafOfComplex hX D) m) s := by
   have hω := isInvertible_dualizingSheafOfComplex hX D
   set ω := X.dualizingSheafOfComplex D
-  set L := Space.invertibleTensorPower B integerBase hZ X.total.obj X.total.property ω m
+  set L := Space.invertibleTensorPower B integerBase hZ X.total.1 X.total.2 ω m
   have hLinv : Stacks.SheafOfModules.IsInvertible
-      (Space.structurePresheaf B integerBase hZ
-          X.total.obj) ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property L :=
+      (Space.structurePresheaf B integerBase hZ X.total.1) ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property L :=
     inferInstance
   have hLq : L.IsQuasicoherentOnSite :=
     Space.isQuasicoherentOnSite_of_isInvertibleModule X.total L hLinv
@@ -205,7 +205,7 @@ theorem hasNoRationalTailFibre_iff_isCounitSurjectiveAbove (X : CurveFamily B hZ
         Spec (.of (((BigFppfOver.toScheme B integerBase hZ).obj X.base).residueField s)))
     let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities _ _ hdim hnodal
     have : SheafOfModules.IsInvertible ((BigFppfOver.toScheme B integerBase hZ).obj V).presheaf
-        ((BigFppfOver.toScheme B integerBase hZ).obj V).ringCatSheaf.property
+        ((BigFppfOver.toScheme B integerBase hZ).obj V).ringCatSheaf.2
         (Stacks.Duality.dualizingSheafOverField (CurveFamily.fibreMap B hZ X s v)) :=
       isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities _ _ hdim hnodal
     obtain ⟨hgenω, hH1⟩ :=
@@ -253,7 +253,7 @@ theorem hasNoRationalTailFibre_iff_isCounitSurjectiveAbove (X : CurveFamily B hZ
         Spec (.of (((BigFppfOver.toScheme B integerBase hZ).obj X.base).residueField s)))
     let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities _ _ hdim hnodal
     have : SheafOfModules.IsInvertible ((BigFppfOver.toScheme B integerBase hZ).obj V).presheaf
-        ((BigFppfOver.toScheme B integerBase hZ).obj V).ringCatSheaf.property
+        ((BigFppfOver.toScheme B integerBase hZ).obj V).ringCatSheaf.2
         (Stacks.Duality.dualizingSheafOverField (CurveFamily.fibreMap B hZ X s v)) :=
       isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities _ _ hdim hnodal
     obtain ⟨eL⟩ := C1764Prereq.nonempty_baseChangeModule_invertibleTensorPower_iso ω V q _ e m

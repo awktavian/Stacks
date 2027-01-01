@@ -30,6 +30,8 @@ graded module `Ω^•[n]` (Section 0FU3's `μ_{M[n]}`).
 
 @[expose] public section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 attribute [local implicit_reducible] structureSheafRing
 
 open CategoryTheory Opposite TopologicalSpace

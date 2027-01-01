@@ -134,7 +134,7 @@ theorem qcTotalIota_coverPreserving (n : SimplexCategoryᵒᵖ) :
       (Grothendieck.ι (U ⋙ Over.mapFunctor S.category) n) := by
   refine ⟨fun {P T} hT => ?_⟩
   have hcov : qcSliceCoverings S U n ⟨P, T.arrows.preZeroHypercover⟩ := by
-    change Sieve.generate (T.arrows.preZeroHypercover).presieve₀ ∈ _
+    show Sieve.generate (T.arrows.preZeroHypercover).presieve₀ ∈ _
     rwa [Presieve.presieve₀_preZeroHypercover, Sieve.generate_sieve]
   have hgen : Sieve.generate ((T.arrows.preZeroHypercover.map
         (Grothendieck.ι (U ⋙ Over.mapFunctor S.category) n)).presieve₀) ∈
@@ -142,7 +142,7 @@ theorem qcTotalIota_coverPreserving (n : SimplexCategoryᵒᵖ) :
     Precoverage.generate_mem_toGrothendieck ⟨_, ⟨_, hcov, rfl⟩, rfl⟩
   refine (qcTotalTopology S U).superset_covering ?_ hgen
   rw [Sieve.generate_le_iff]
-  exact Presieve.ofArrows_le_iff.2 fun i => Sieve.image_mem_functorPushforward _ T i.property
+  exact Presieve.ofArrows_le_iff.2 fun i => Sieve.image_mem_functorPushforward _ T i.2
 
 /-- The image of a point of the source of a morphism into a comparison object lies in the
 open: the structure morphism of an open subspace has that open as its image. -/
@@ -214,7 +214,7 @@ theorem qcTotalComparisonFunctor_representablyFlat :
     · exact Grothendieck.ext _ _ (Category.id_comp _) (S.over_hom_opensToSlice_ext _ _)
     · apply StructuredArrow.hom_ext
       apply SimplicialOpen.Hom.ext
-      change A.hom.base ≫ a.right.base = A.hom.base ≫ b.right.base
+      show A.hom.base ≫ a.right.base = A.hom.base ≫ b.right.base
       exact congrArg Grothendieck.Hom.base
         ((StructuredArrow.w a).trans (StructuredArrow.w b).symm)
   · exact ⟨StructuredArrow.mk (qcTotalHomMk S U V ⊤ (fun _ => trivial))⟩
@@ -227,7 +227,7 @@ theorem qcTotalComparisonFunctor_map_levelFunctor (n : SimplexCategoryᵒᵖ)
     {V W : Opens ((qcSimplicialSpace S U).obj n)} (t : V ⟶ W) :
     (qcTotalComparisonFunctor S U).map ((levelFunctor (qcSimplicialSpace S U) n).map t) =
       (Grothendieck.ι (U ⋙ Over.mapFunctor S.category) n).map
-        ((S.opensToSlice (U.obj n)).val.map t) :=
+        ((S.opensToSlice (U.obj n)).1.map t) :=
   Grothendieck.ext _ _ rfl (S.over_hom_opensToSlice_ext _ _)
 
 /-- The Tag 09X3 comparison of one simplicial degree is cover-preserving for the *quasi-compact*
@@ -236,13 +236,13 @@ Zariski topology on a slice is coarser than the quasi-compact one
 (`…zariskiTopology_over_le_qc`). -/
 theorem opensToSlice_coverPreserving_qc (n : SimplexCategoryᵒᵖ) :
     CoverPreserving (Opens.grothendieckTopology ((qcSimplicialSpace S U).obj n))
-      (S.qcSite.grothendieckTopology.over (U.obj n)) (S.opensToSlice (U.obj n)).val := by
-  have hc : (S.opensToSlice (U.obj n)).val.IsContinuous
+      (S.qcSite.grothendieckTopology.over (U.obj n)) (S.opensToSlice (U.obj n)).1 := by
+  have hc : (S.opensToSlice (U.obj n)).1.IsContinuous
       (Opens.grothendieckTopology ((qcSimplicialSpace S U).obj n))
       (S.zariskiTopology.over (U.obj n)) := S.opensToSlice_isContinuous (U.obj n)
   refine ⟨fun {_ _} hS => ?_⟩
   exact S.zariskiTopology_over_le_qc (U.obj n) _
-    ((CoverPreserving.of_isContinuous (F := (S.opensToSlice (U.obj n)).val)
+    ((CoverPreserving.of_isContinuous (F := (S.opensToSlice (U.obj n)).1)
       (Opens.grothendieckTopology ((qcSimplicialSpace S U).obj n))
       (S.zariskiTopology.over (U.obj n))).cover_preserve hS)
 

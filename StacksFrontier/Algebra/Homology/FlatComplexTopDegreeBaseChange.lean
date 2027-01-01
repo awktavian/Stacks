@@ -60,15 +60,16 @@ theorem homologyMap_extendScalars_eq_zero_of_homologyMap_eq_zero
     (fun i => (K.d i (i + 1)).hom) (q + 1) n hKn hexK (ringModule ι))).mpr hx
   obtain ⟨w, rfl⟩ := hxr
   clear hx
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => exact ⟨0, (map_zero _).trans (((congrArg _ (map_zero _)).trans (map_zero _)).symm)⟩
   | tmul s z =>
-    obtain ⟨y, hy⟩ := key z.val z.property
+    obtain ⟨y, hy⟩ := key z.1 z.2
     refine ⟨(show S from s) • y, ?_⟩
     refine (((extendScalars ι).map (L.d q (q + 1))).hom.map_smul (show S from s) y).trans ?_
     refine (congrArg _ hy).trans ?_
     refine (extendScalars_smul_tmul ι (show S from s) 1 _).trans ?_
-    change toRingModule ι ((show S from s) * 1) ⊗ₜ[R] φ.f (q + 1) z.val =
-      toRingModule ι (show S from s) ⊗ₜ[R] φ.f (q + 1) z.val
+    change toRingModule ι ((show S from s) * 1) ⊗ₜ[R] φ.f (q + 1) z.1 =
+      toRingModule ι (show S from s) ⊗ₜ[R] φ.f (q + 1) z.1
     rw [mul_one]
   | add a b ha hb =>
     obtain ⟨ya, hya⟩ := ha

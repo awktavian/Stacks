@@ -139,20 +139,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The scheme map from an étale chart of an algebraic space represented by `T` to the scheme
 underlying `T`. -/
-public noncomputable def chartToRepresentingScheme (i : X.obj ≅ yoneda.obj T)
-    (U : SmallEtale B S hS X.obj) :
-    (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U) ⟶
+public noncomputable def chartToRepresentingScheme (i : X.1 ≅ yoneda.obj T)
+    (U : SmallEtale B S hS X.1) :
+    (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U) ⟶
       (BigFppfOver.toScheme B S hS).obj T :=
   (BigFppfOver.toScheme B S hS).map (yoneda.preimage (U.obj.hom ≫ i.hom))
 
 /-- The étale charts of an algebraic space represented by `T`, read as schemes over the scheme
 underlying `T`. -/
-public noncomputable def representedChartOver (i : X.obj ≅ yoneda.obj T) :
-    SmallEtale B S hS X.obj ⥤ Over ((BigFppfOver.toScheme B S hS).obj T) :=
-  Functor.toOver (SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS) _
+public noncomputable def representedChartOver (i : X.1 ≅ yoneda.obj T) :
+    SmallEtale B S hS X.1 ⥤ Over ((BigFppfOver.toScheme B S hS).obj T) :=
+  Functor.toOver (SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS) _
     (chartToRepresentingScheme B S hS X T i) (by
       intro U V f
-      change (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map f) ≫
+      change (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map f) ≫
           (BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.obj.hom ≫ i.hom)) =
         (BigFppfOver.toScheme B S hS).map (yoneda.preimage (U.obj.hom ≫ i.hom))
       rw [← Functor.map_comp]
@@ -173,18 +173,18 @@ public theorem isEtaleChart_of_isIso {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     rwa [h.isoIsPullback_hom_snd _ _ h'] at h2
   have _ : IsIso snd := isIso_of_reflects_iso snd yoneda
   have _ : IsIso ((BigFppfOver.toScheme B S hS).map snd) := inferInstance
-  change Etale ((BigFppfOver.toScheme B S hS).map snd)
+  show Etale ((BigFppfOver.toScheme B S hS).map snd)
   infer_instance
 
 /-- The étale chart of `X` presented by an isomorphism `X ≅ yoneda.obj T`: the representing
 scheme, read as an étale chart of `X`. -/
-public noncomputable def representingChart (i : X.obj ≅ yoneda.obj T) : SmallEtale B S hS X.obj :=
+public noncomputable def representingChart (i : X.1 ≅ yoneda.obj T) : SmallEtale B S hS X.1 :=
   ⟨CostructuredArrow.mk i.inv, isEtaleChart_of_isIso B S hS T i.inv⟩
 
 /-- **Hypothesis (a) of Stacks 0EN7 read on the representing scheme.** -/
 public theorem schemeWeaklyAssociatedPoints_representing_subset_genericPoints
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (i : X.obj ≅ yoneda.obj T) :
+    (i : X.1 ≅ yoneda.obj T) :
     Stacks.Divisors.schemeWeaklyAssociatedPoints ((BigFppfOver.toScheme B S hS).obj T) ⊆
       genericPoints ((BigFppfOver.toScheme B S hS).obj T) :=
   schemeWeaklyAssociatedPoints_chartScheme_subset_genericPoints B S hS X hwa
@@ -192,7 +192,7 @@ public theorem schemeWeaklyAssociatedPoints_representing_subset_genericPoints
 
 /-- **Hypothesis (b) of Stacks 0EN7 read on the representing scheme.** -/
 public theorem finite_irreducibleComponents_representing
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) (i : X.obj ≅ yoneda.obj T)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) (i : X.1 ≅ yoneda.obj T)
     (V : ((BigFppfOver.toScheme B S hS).obj T).Opens)
     (hV : IsCompact (V : Set ((BigFppfOver.toScheme B S hS).obj T))) :
     (irreducibleComponents V).Finite :=
@@ -202,7 +202,7 @@ public theorem finite_irreducibleComponents_representing
 algebras over its structure sheaf. -/
 public noncomputable def representingSchemeMeromorphicAlgebra
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) (i : X.obj ≅ yoneda.obj T) :
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) (i : X.1 ≅ yoneda.obj T) :
     Stacks.AffineAlgebraEquivalence.QuasicoherentAlgebra
       ((BigFppfOver.toScheme B S hS).obj T) :=
   ⟨schemeMeromorphicAlgebra _, isQuasicoherent_schemeMeromorphicAlgebra _
@@ -214,18 +214,18 @@ of `𝒪_X`-algebras on the small étale site of `X` whose sections over a chart
 functions on `U ×_{X₀} Spec_{X₀} 𝒦_{X₀}`. -/
 public noncomputable def representedMeromorphicPresheaf
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) (i : X.obj ≅ yoneda.obj T) :
-    Under (structurePresheaf B S hS X.obj) :=
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) (i : X.1 ≅ yoneda.obj T) :
+    Under (structurePresheaf B S hS X.1) :=
   associatedAlgebraPresheaf (representedChartOver B S hS X T i)
     (representingSchemeMeromorphicAlgebra B S hS X T hwa hfin i)
 
 /-- A presheaf of `𝒪_X`-algebras is *localized on the affine charts* when its sections over
 every étale chart of `X` with affine underlying scheme are a localization of `𝒪_X(U)` at the
 nonzerodivisors of `𝒪_X(U)`. -/
-public def IsLocalizedOnAffineCharts (D : Under (structurePresheaf B S hS X.obj)) : Prop :=
-  ∀ (U : SmallEtale B S hS X.obj), IsAffine (smallEtaleScheme B S hS X.obj U) →
+public def IsLocalizedOnAffineCharts (D : Under (structurePresheaf B S hS X.1)) : Prop :=
+  ∀ (U : SmallEtale B S hS X.1), IsAffine (smallEtaleScheme B S hS X.1 U) →
     letI := (D.hom.app (op U)).hom.toAlgebra
-    IsLocalization ((structurePresheaf B S hS X.obj).obj (op U))⁰ (D.right.obj (op U))
+    IsLocalization ((structurePresheaf B S hS X.1).obj (op U))⁰ (D.right.obj (op U))
 
 open RingedSite.MultiplicativeSubpresheaf (isLocalization_localizationPresheaf_toAlgebra) in
 /-- **A presheaf of `𝒪_X`-algebras localized on the affine charts is a sheaf there.**  Its
@@ -233,17 +233,17 @@ sections agree with those of the presheaf of sectionwise total fraction rings, b
 property of localization, and that presheaf is a sheaf on the affine étale charts. -/
 public theorem isSheaf_affineEtale_of_isLocalizedOnAffineCharts
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    (D : Under (structurePresheaf B S hS X.obj)) (hD : IsLocalizedOnAffineCharts B S hS X D) :
-    Presheaf.IsSheaf (AffineEtale.topology B S hS X.obj)
-      ((AffineEtale.inclusion B S hS X.obj).op ⋙ D.right) := by
-  have e : Under.mk (Functor.whiskerLeft (AffineEtale.inclusion B S hS X.obj).op D.hom) ≅
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (D : Under (structurePresheaf B S hS X.1)) (hD : IsLocalizedOnAffineCharts B S hS X D) :
+    Presheaf.IsSheaf (AffineEtale.topology B S hS X.1)
+      ((AffineEtale.inclusion B S hS X.1).op ⋙ D.right) := by
+  have e : Under.mk (Functor.whiskerLeft (AffineEtale.inclusion B S hS X.1).op D.hom) ≅
       Under.mk (toAffineRegularLocalizationPresheaf B S hS X) :=
     CategoryTheory.Under.localizationPresheafIso _ _
-      (fun U => ((structurePresheaf B S hS X.obj).obj (op U.unop.obj))⁰)
+      (fun U => ((structurePresheaf B S hS X.1).obj (op U.unop.obj))⁰)
       (fun U => hD U.unop.obj U.unop.property)
       (fun U => by
-        rw [← regularSections_eq_nonZeroDivisors B S hS X.obj U.unop.obj U.unop.property]
+        rw [← regularSections_eq_nonZeroDivisors B S hS X.1 U.unop.obj U.unop.property]
         exact isLocalization_localizationPresheaf_toAlgebra (regularSubpresheaf B S hS X)
           (op U.unop.obj))
   exact (Presheaf.isSheaf_of_iso_iff ((Under.forget _).mapIso e)).mpr
@@ -251,9 +251,9 @@ public theorem isSheaf_affineEtale_of_isLocalizedOnAffineCharts
 
 /-- The sheafification of a presheaf of `𝒪_X`-algebras on the small étale site of `X`, as an
 algebra over `𝒪_X`. -/
-public noncomputable def sheafifyUnder (D : Under (structurePresheaf B S hS X.obj)) :
-    Under (structurePresheaf B S hS X.obj) :=
-  Under.mk (D.hom ≫ toSheafify (SmallEtale.topology B S hS X.obj) D.right)
+public noncomputable def sheafifyUnder (D : Under (structurePresheaf B S hS X.1)) :
+    Under (structurePresheaf B S hS X.1) :=
+  Under.mk (D.hom ≫ toSheafify (SmallEtale.topology B S hS X.1) D.right)
 
 /-- Being a localization is transported along an isomorphism of commutative rings under `R`. -/
 private theorem isLocalization_of_commRingCatIso {R A K : CommRingCat.{u}} (φ : R ⟶ A)
@@ -270,23 +270,23 @@ localized on the affine charts is a sheaf there, so the map into its sheafificat
 isomorphism over every affine chart. -/
 public theorem isLocalizedOnAffineCharts_sheafifyUnder
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    (D : Under (structurePresheaf B S hS X.obj)) (hD : IsLocalizedOnAffineCharts B S hS X D) :
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (D : Under (structurePresheaf B S hS X.1)) (hD : IsLocalizedOnAffineCharts B S hS X D) :
     IsLocalizedOnAffineCharts B S hS X (sheafifyUnder B S hS X D) := by
   intro U hU
-  have hiso : IsIso ((toSheafify (SmallEtale.topology B S hS X.obj) D.right).app (op U)) :=
-    isIso_toSheafify_app_of_isAffine B S hS X.obj X.property _
+  have hiso : IsIso ((toSheafify (SmallEtale.topology B S hS X.1) D.right).app (op U)) :=
+    isIso_toSheafify_app_of_isAffine B S hS X.1 X.2 _
       (isSheaf_affineEtale_of_isLocalizedOnAffineCharts B S hS X hwa hfin D hD) U hU
   exact isLocalization_of_commRingCatIso _ _
-    (asIso ((toSheafify (SmallEtale.topology B S hS X.obj) D.right).app (op U))) rfl _ (hD U hU)
+    (asIso ((toSheafify (SmallEtale.topology B S hS X.1) D.right).app (op U))) rfl _ (hD U hU)
 
 /-- **The algebra on the small étale site of `X` transported from the representing scheme**: the
 sheafification of the presheaf of global functions on the fibre products
 `U ×_{X₀} Spec_{X₀} 𝒦_{X₀}`. -/
 public noncomputable def representedMeromorphicAlgebra
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) (i : X.obj ≅ yoneda.obj T) :
-    Under (structurePresheaf B S hS X.obj) :=
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) (i : X.1 ≅ yoneda.obj T) :
+    Under (structurePresheaf B S hS X.1) :=
   sheafifyUnder B S hS X (representedMeromorphicPresheaf B S hS X T hwa hfin i)
 
 /-- The structure morphism of the relative spectrum of a quasi-coherent algebra is affine. -/
@@ -333,24 +333,24 @@ public theorem isLocalization_app_quasicoherentAlgebraSpec_meromorphic {T : Sche
 
 variable {B S hS X T} in
 /-- The morphism from an étale chart of `X` to the scheme representing `X` is étale. -/
-public theorem etale_chartToRepresentingScheme (i : X.obj ≅ yoneda.obj T)
-    (U : SmallEtale B S hS X.obj) : Etale (chartToRepresentingScheme B S hS X T i U) := by
+public theorem etale_chartToRepresentingScheme (i : X.1 ≅ yoneda.obj T)
+    (U : SmallEtale B S hS X.1) : Etale (chartToRepresentingScheme B S hS X T i U) := by
   let f : U ⟶ representingChart B S hS X T i :=
     ObjectProperty.homMk (CostructuredArrow.homMk (yoneda.preimage (U.obj.hom ≫ i.hom))
       (by simp [representingChart]))
-  exact etale_toScheme_toOver_map B S hS X.obj f
+  exact etale_toScheme_toOver_map B S hS X.1 f
 
 /-- **The transported algebra is localized on the affine charts.**  Over an étale chart `U` of
 `X` with affine underlying scheme, the global functions on `U ×_{X₀} Spec_{X₀} 𝒦_{X₀}` form the
 total ring of fractions of `𝒪_X(U)`. -/
 public theorem isLocalizedOnAffineCharts_representedMeromorphicPresheaf
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) (i : X.obj ≅ yoneda.obj T) :
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) (i : X.1 ≅ yoneda.obj T) :
     IsLocalizedOnAffineCharts B S hS X
       (representedMeromorphicPresheaf B S hS X T hwa hfin i) := by
   intro U hU
   have : IsAffine
-      (unop ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).op.obj (op U))) := hU
+      (unop ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).op.obj (op U))) := hU
   have : Etale (chartToRepresentingScheme B S hS X T i U) :=
     etale_chartToRepresentingScheme i U
   exact isLocalization_appTop_of_isPullback_of_etale
@@ -372,13 +372,13 @@ quasi-coherent algebra `𝒦_{X₀}` of meromorphic functions on `X₀`. -/
 @[stacks 0EN7]
 public theorem nonempty_meromorphicFunctionSheaf_iso_representedMeromorphicAlgebra
     (codimZero : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (finiteComponents : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    (i : X.obj ≅ yoneda.obj T) :
-    Nonempty (Under.mk (toMeromorphicFunctionSheaf B S hS X.obj X.property).hom ≅
+    (finiteComponents : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (i : X.1 ≅ yoneda.obj T) :
+    Nonempty (Under.mk (toMeromorphicFunctionSheaf B S hS X.1 X.2).hom ≅
       representedMeromorphicAlgebra B S hS X T codimZero finiteComponents i) :=
   iso_meromorphic_of_isLocalization_affineCharts B S hS X codimZero finiteComponents
     (representedMeromorphicAlgebra B S hS X T codimZero finiteComponents i)
-    ((presheafToSheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}).obj
+    ((presheafToSheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}).obj
       (representedMeromorphicPresheaf B S hS X T codimZero finiteComponents i).right).property
     (isLocalizedOnAffineCharts_sheafifyUnder B S hS X codimZero finiteComponents _
       (isLocalizedOnAffineCharts_representedMeromorphicPresheaf B S hS X T codimZero

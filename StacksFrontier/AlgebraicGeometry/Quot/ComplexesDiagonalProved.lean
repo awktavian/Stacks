@@ -60,11 +60,11 @@ presentation over it.
 * [Stacks Project, Tag 0DLD](https://stacks.math.columbia.edu/tag/0DLD)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -114,27 +114,27 @@ def fieldPointTestHom (T : SchemesOver Y) (p : FieldValuedPoint B S hS (yoneda.o
 `W` be an open subspace of an algebraic space `Y` and `T` a test scheme over `Y`.  If every test
 scheme `T₀ ⟶ T` over `Y` whose underlying scheme is the spectrum of a field lies in `W`, then the
 structure morphism `T ⟶ Y` factors through `W`. -/
-theorem exists_lift_of_forall_isFieldObject_testPoint_mem (W : OpenSubspaces B S hS Y.obj)
+theorem exists_lift_of_forall_isFieldObject_testPoint_mem (W : OpenSubspaces B S hS Y.1)
     (T : SchemesOver Y)
     (h : ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left → (T₀ ⟶ T) →
-      testPoint T₀ ∈ W.val.obj (op T₀.left)) :
+      testPoint T₀ ∈ W.1.obj (op T₀.left)) :
     ∃ t : (schemeSpaceFunctor B S hS).obj T.left ⟶ openSubspaceAsSpace B S hS W,
       t ≫ openSubspaceImmersion B S hS W = T.hom := by
-  obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points B S hS Y.property
-    (isAlgebraicSpace_yoneda B S hS T.left) W.val W.property T.hom.hom).2 (by
+  obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points B S hS Y.2
+    (isAlgebraicSpace_yoneda B S hS T.left) W.1 W.2 T.hom.hom).2 (by
       rintro z ⟨y, rfl⟩
       induction y using Quot.ind with
       | mk p =>
         have hmem := h (fieldPointTest T p) (Stack.isFieldObject_siteObject B S hS _ p)
           (fieldPointTestHom T p)
-        refine ⟨FieldValuedPoint.class B S hS W.val.toFunctor
+        refine ⟨FieldValuedPoint.class B S hS W.1.toFunctor
           { carrier := p.carrier, contained := p.contained, toBase := p.toBase,
             value := ⟨testPoint (fieldPointTest T p), hmem⟩ }, ?_⟩
         have hv : testPoint (fieldPointTest T p) = T.hom.hom.app (op p.siteObject) p.value := by
           simp only [testPoint, fieldPointTest, CostructuredArrow.mk_hom_eq_self,
             ObjectProperty.FullSubcategory.comp_hom, schemeSpaceFunctor_map_hom]
           rfl
-        exact congrArg (fun v => FieldValuedPoint.class B S hS Y.obj
+        exact congrArg (fun v => FieldValuedPoint.class B S hS Y.1
           { carrier := p.carrier, contained := p.contained, toBase := p.toBase, value := v }) hv)
   exact ⟨ObjectProperty.homMk g, ObjectProperty.hom_ext _ hg⟩
 
@@ -153,9 +153,9 @@ quasi-compact.  Then the inclusion `W ⟶ Y` is a quasi-compact open immersion t
 test scheme with vanishing negative fibre extensions from `K` to `L` factors, over which the
 relative derived Hom functor is affine and of finite presentation. -/
 theorem openSubspaceImmersion_corrected_of_negativeExtLocus (f : X ⟶ Y)
-    (K L : derivedModules B S hS X) (W : OpenSubspaces B S hS Y.obj)
+    (K L : derivedModules B S hS X) (W : OpenSubspaces B S hS Y.1)
     (hloc : ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left →
-      (testPoint T₀ ∈ W.val.obj (op T₀.left) ↔
+      (testPoint T₀ ∈ W.1.obj (op T₀.left) ↔
         ∀ i : ℤ, i < 0 →
           Subsingleton (((smallEtaleDerivedPullbackData B S hS).pull
               (baseChangeProjection f T₀)).obj K ⟶
@@ -172,7 +172,7 @@ theorem openSubspaceImmersion_corrected_of_negativeExtLocus (f : X ⟶ Y)
       IsAffineFinitePresentationAlgebraicSpaceOver (openSubspaceAsSpace B S hS W)
         ((CostructuredArrow.map (S := schemeSpaceFunctor B S hS)
           (openSubspaceImmersion B S hS W)).op ⋙ relativeDerivedHomFunctor f K L) :=
-  ⟨W.property.2, hqc, fun T hT => exists_lift_of_forall_isFieldObject_testPoint_mem W T
+  ⟨W.2.2, hqc, fun T hT => exists_lift_of_forall_isFieldObject_testPoint_mem W T
       (fun T₀ hT₀ g => (hloc T₀ hT₀).2 (hT T₀ hT₀ g)), hrep⟩
 
 end NegativeExtLocus
@@ -204,34 +204,29 @@ part (1), for `(E, E')` and `(E', E)`: a field point `y` of `T` lies in `W₁` e
 Then the inclusion of `W₁ ∩ W₂` into `T` is quasi-compact, `Isom(E, E')` factors through it, and
 `Isom(E, E')` is affine and of finite presentation over it. -/
 theorem complexesIsom_factors_isAffineFinitePresentation_inf
-    (W₁ W₂ : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).obj)
+    (W₁ W₂ : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).1)
     (hW₁ : IsNegativeExtLocus (D.projection A.T) A.E E' W₁)
     (hW₂ : IsNegativeExtLocus (D.projection A.T) E' A.E W₂) :
-    IsQuasiCompact B S hS (openSubspaceImmersion B S hS ⟨W₁.val ⊓ W₂.val,
-      isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property W₁.val W₂.val
-          W₁.property
-        W₂.property⟩).hom ∧
+    IsQuasiCompact B S hS (openSubspaceImmersion B S hS ⟨W₁.1 ⊓ W₂.1,
+      isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).2 W₁.1 W₂.1 W₁.2
+        W₂.2⟩).hom ∧
     (∀ T' : SchemesOver ((schemeSpaceFunctor B S hS).obj A.T.left),
       Nonempty ((relativeDerivedIsomFunctor (D.projection A.T) A.E E').obj (op T')) →
         ∃ t : (schemeSpaceFunctor B S hS).obj T'.left ⟶
-            openSubspaceAsSpace B S hS ⟨W₁.val ⊓ W₂.val,
-              isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property
-                  W₁.val W₂.val
-                W₁.property W₂.property⟩,
-          t ≫ openSubspaceImmersion B S hS ⟨W₁.val ⊓ W₂.val,
-            isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property
-                W₁.val W₂.val
-              W₁.property W₂.property⟩ = T'.hom) ∧
+            openSubspaceAsSpace B S hS ⟨W₁.1 ⊓ W₂.1,
+              isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).2 W₁.1 W₂.1
+                W₁.2 W₂.2⟩,
+          t ≫ openSubspaceImmersion B S hS ⟨W₁.1 ⊓ W₂.1,
+            isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).2 W₁.1 W₂.1
+              W₁.2 W₂.2⟩ = T'.hom) ∧
     IsAffineFinitePresentationAlgebraicSpaceOver
-      (openSubspaceAsSpace B S hS ⟨W₁.val ⊓ W₂.val,
-        isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property W₁.val W₂.val
-            W₁.property
-          W₂.property⟩)
+      (openSubspaceAsSpace B S hS ⟨W₁.1 ⊓ W₂.1,
+        isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).2 W₁.1 W₂.1 W₁.2
+          W₂.2⟩)
       ((CostructuredArrow.map (S := schemeSpaceFunctor B S hS)
-        (openSubspaceImmersion B S hS ⟨W₁.val ⊓ W₂.val,
-          isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property W₁.val
-              W₂.val W₁.property
-            W₂.property⟩)).op ⋙
+        (openSubspaceImmersion B S hS ⟨W₁.1 ⊓ W₂.1,
+          isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).2 W₁.1 W₂.1 W₁.2
+            W₂.2⟩)).op ⋙
         relativeDerivedIsomFunctor (D.projection A.T) A.E E') := by
   let Y := (schemeSpaceFunctor B S hS).obj A.T.left
   let f := D.projection A.T
@@ -239,10 +234,10 @@ theorem complexesIsom_factors_isAffineFinitePresentation_inf
   have hflat := D.projection_isFlat A.T
   have hfp := D.toCoherentSituation.isFinitePresentation_projection A.T
   have hE := A.relativelyPerfect
-  let W : OpenSubspaces B S hS Y.obj :=
-    ⟨W₁.val ⊓ W₂.val, isOpenSubspace_inf B S hS Y.property W₁.val W₂.val W₁.property W₂.property⟩
+  let W : OpenSubspaces B S hS Y.1 :=
+    ⟨W₁.1 ⊓ W₂.1, isOpenSubspace_inf B S hS Y.2 W₁.1 W₂.1 W₁.2 W₂.2⟩
   have hloc := fun (M N : derivedModules B S hS (D.space A.T)) (hM : D.IsRelativelyPerfect A.T M)
-      (hN : D.IsRelativelyPerfect A.T N) (W' : OpenSubspaces B S hS Y.obj)
+      (hN : D.IsRelativelyPerfect A.T N) (W' : OpenSubspaces B S hS Y.1)
       (hW' : IsNegativeExtLocus f M N W') =>
     have hqc := isQuasiCompact_openSubspaceImmersion_of_isNegativeExtLocus f hp hflat hfp M N
       hM.1 hN W' hW'
@@ -262,35 +257,33 @@ theorem complexesIsom_factors_isAffineFinitePresentation_inf
   let j₂ : openSubspaceAsSpace B S hS W ⟶ openSubspaceAsSpace B S hS W₂ :=
     ObjectProperty.homMk (Subfunctor.homOfLe inf_le_right)
   have hj₁ : j₁ ≫ openSubspaceImmersion B S hS W₁ = openSubspaceImmersion B S hS W :=
-    ObjectProperty.hom_ext _ (Subfunctor.homOfLe_ι (inf_le_left : W₁.val ⊓ W₂.val ≤ W₁.val))
+    ObjectProperty.hom_ext _ (Subfunctor.homOfLe_ι (inf_le_left : W₁.1 ⊓ W₂.1 ≤ W₁.1))
   have hj₂ : j₂ ≫ openSubspaceImmersion B S hS W₂ = openSubspaceImmersion B S hS W :=
-    ObjectProperty.hom_ext _ (Subfunctor.homOfLe_ι (inf_le_right : W₁.val ⊓ W₂.val ≤ W₂.val))
+    ObjectProperty.hom_ext _ (Subfunctor.homOfLe_ι (inf_le_right : W₁.1 ⊓ W₂.1 ≤ W₂.1))
   refine ⟨?_, ?_, ?_⟩
-  · refine isQuasiCompact_ι_of_forall_isCompact_preimage B S hS Y W.property fun T hT a => ?_
-    let R₁ := Set.range (pointsMap B S hS W₁.val.toFunctor W₁.val.ι)
-    let R₂ := Set.range (pointsMap B S hS W₂.val.toFunctor W₂.val.ι)
-    have hW : W.val = openSubspaceOfPoints B S hS Y.obj (R₁ ∩ R₂) := by
+  · refine isQuasiCompact_ι_of_forall_isCompact_preimage B S hS Y W.2 fun T hT a => ?_
+    let R₁ := Set.range (pointsMap B S hS W₁.1.toFunctor W₁.1.ι)
+    let R₂ := Set.range (pointsMap B S hS W₂.1.toFunctor W₂.1.ι)
+    have hW : W.1 = openSubspaceOfPoints B S hS Y.1 (R₁ ∩ R₂) := by
       ext T x
-      have e₁ := Iff.of_eq (congrArg (fun G : Subfunctor Y.obj => x ∈ G.obj T)
-        (eq_openSubspaceOfPoints_range_pointsMap B S hS Y.property W₁.val W₁.property))
-      have e₂ := Iff.of_eq (congrArg (fun G : Subfunctor Y.obj => x ∈ G.obj T)
-        (eq_openSubspaceOfPoints_range_pointsMap B S hS Y.property W₂.val W₂.property))
-      change x ∈ W₁.val.obj T ∧ x ∈ W₂.val.obj T ↔ _
+      have e₁ := Iff.of_eq (congrArg (fun G : Subfunctor Y.1 => x ∈ G.obj T)
+        (eq_openSubspaceOfPoints_range_pointsMap B S hS Y.2 W₁.1 W₁.2))
+      have e₂ := Iff.of_eq (congrArg (fun G : Subfunctor Y.1 => x ∈ G.obj T)
+        (eq_openSubspaceOfPoints_range_pointsMap B S hS Y.2 W₂.1 W₂.2))
+      show x ∈ W₁.1.obj T ∧ x ∈ W₂.1.obj T ↔ _
       rw [e₁, e₂, mem_openSubspaceOfPoints_iff, mem_openSubspaceOfPoints_iff,
         mem_openSubspaceOfPoints_iff, Set.subset_inter_iff]
-    have hrange : Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) = R₁ ∩ R₂ := by
+    have hrange : Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) = R₁ ∩ R₂ := by
       rw [hW, range_pointsMap_ι_openSubspaceOfPoints]
     rw [hrange, Set.preimage_inter]
     have := hT
     have : QuasiSeparatedSpace (points B S hS (yoneda.obj T)) :=
       (quasiSeparatedSpace_congr (schemePointsHomeomorph B S hS T)).2 inferInstance
     have hTqc := isQuasiCompactSpace_yoneda_of_isAffine B S hS T hT
-    exact (isCompact_preimage_range_of_isQuasiCompact B S hS Y.property
-        (isAlgebraicSpace_yoneda B S hS T)
-        hTqc a W₁.val W₁.property hqc₁).inter_of_isOpen
-      (isCompact_preimage_range_of_isQuasiCompact B S hS Y.property
-          (isAlgebraicSpace_yoneda B S hS T)
-        hTqc a W₂.val W₂.property hqc₂)
+    exact (isCompact_preimage_range_of_isQuasiCompact B S hS Y.2 (isAlgebraicSpace_yoneda B S hS T)
+        hTqc a W₁.1 W₁.2 hqc₁).inter_of_isOpen
+      (isCompact_preimage_range_of_isQuasiCompact B S hS Y.2 (isAlgebraicSpace_yoneda B S hS T)
+        hTqc a W₂.1 W₂.2 hqc₂)
       ((isOpen_range_pointsMap_openSubspace W₁).preimage (continuous_pointsMap B S hS a))
       ((isOpen_range_pointsMap_openSubspace W₂).preimage (continuous_pointsMap B S hS a))
   · rintro T' ⟨α⟩
@@ -335,34 +328,30 @@ theorem complexesIsom_finitePresentation_and_affine_overNegativeExtLocus :
       (overSchemeTest A.T.left).op ⋙ relativeDerivedIsomFunctor (D.projection A.T) A.E E') ∧
     IsFinitePresentationAlgebraicSpaceOver ((schemeSpaceFunctor B S hS).obj A.T.left)
       (relativeDerivedIsomFunctor (D.projection A.T) A.E E') ∧
-    (∃ W₁ : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).obj,
+    (∃ W₁ : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).1,
       IsNegativeExtLocus (D.projection A.T) A.E E' W₁) ∧
-    (∃ W₂ : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).obj,
+    (∃ W₂ : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).1,
       IsNegativeExtLocus (D.projection A.T) E' A.E W₂) ∧
-    ∀ (W₁ W₂ : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).obj),
+    ∀ (W₁ W₂ : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).1),
       IsNegativeExtLocus (D.projection A.T) A.E E' W₁ →
       IsNegativeExtLocus (D.projection A.T) E' A.E W₂ →
       (∀ T' : SchemesOver ((schemeSpaceFunctor B S hS).obj A.T.left),
         Nonempty ((relativeDerivedIsomFunctor (D.projection A.T) A.E E').obj (op T')) →
           ∃ t : (schemeSpaceFunctor B S hS).obj T'.left ⟶
-              openSubspaceAsSpace B S hS ⟨W₁.val ⊓ W₂.val,
-                isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property
-                    W₁.val W₂.val
-                  W₁.property W₂.property⟩,
-            t ≫ openSubspaceImmersion B S hS ⟨W₁.val ⊓ W₂.val,
-              isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property
-                  W₁.val W₂.val
-                W₁.property W₂.property⟩ = T'.hom) ∧
+              openSubspaceAsSpace B S hS ⟨W₁.1 ⊓ W₂.1,
+                isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).2 W₁.1 W₂.1
+                  W₁.2 W₂.2⟩,
+            t ≫ openSubspaceImmersion B S hS ⟨W₁.1 ⊓ W₂.1,
+              isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).2 W₁.1 W₂.1
+                W₁.2 W₂.2⟩ = T'.hom) ∧
       IsAffineFinitePresentationAlgebraicSpaceOver
-        (openSubspaceAsSpace B S hS ⟨W₁.val ⊓ W₂.val,
-          isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property W₁.val
-              W₂.val W₁.property
-            W₂.property⟩)
+        (openSubspaceAsSpace B S hS ⟨W₁.1 ⊓ W₂.1,
+          isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).2 W₁.1 W₂.1 W₁.2
+            W₂.2⟩)
         ((CostructuredArrow.map (S := schemeSpaceFunctor B S hS)
-          (openSubspaceImmersion B S hS ⟨W₁.val ⊓ W₂.val,
-            isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property
-                W₁.val W₂.val
-              W₁.property W₂.property⟩)).op ⋙
+          (openSubspaceImmersion B S hS ⟨W₁.1 ⊓ W₂.1,
+            isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).2 W₁.1 W₂.1
+              W₁.2 W₂.2⟩)).op ⋙
           relativeDerivedIsomFunctor (D.projection A.T) A.E E') := by
   have hp := isProper_projection D.toCoherentSituation D.proper A.T
   have hflat := D.projection_isFlat A.T
@@ -374,88 +363,14 @@ theorem complexesIsom_finitePresentation_and_affine_overNegativeExtLocus :
     h₁.1 hE
   obtain ⟨hqc, hfactor, hIsom⟩ :=
     complexesIsom_factors_isAffineFinitePresentation_inf A E' h₁ h₂ W₁ W₂ hW₁ hW₂
-  have hopen := (isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property
-    W₁.val W₂.val W₁.property W₂.property).2
+  have hopen := (isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).2 W₁.1 W₂.1
+    W₁.2 W₂.2).2
   refine ⟨⟨complexesIsomPresheafIsoRelativeDerivedIsomFunctor A E' h₁ h₂⟩, ?_, ⟨W₁, hW₁⟩,
     ⟨W₂, hW₂⟩, fun W₁ W₂ hW₁ hW₂ =>
       (complexesIsom_factors_isAffineFinitePresentation_inf A E' h₁ h₂ W₁ W₂ hW₁ hW₂).2⟩
   exact IsFinitePresentationAlgebraicSpaceOver.of_restrict
     (mono_of_isOpenImmersion B S hS _ hopen) (isFinitePresentation_of_isOpenImmersion hopen hqc)
     hfactor hIsom
-
-/-- **Stacks 0DPW, corrected: the diagonal of `Complexes_{X/B}` over `B` is quasi-affine and of
-finite presentation.**  Let `f : X ⟶ B` be proper, flat and of finite presentation
-(Situation 0DLE), and let `x = (T, E)`, `y = (T, E')` be objects of `Complexes_{X/B}` over the
-same scheme `T` and the same morphism `T ⟶ B`, so that `E`, `E'` are `B`-perfect objects of
-`D(𝒪_{X_T})` with vanishing negative self-Exts on the fibres; the base change of the diagonal of
-`Complexes_{X/B}` over `B` along the `T`-point `(x, y)` of `Complexes_{X/B} ×_B Complexes_{X/B}`
-is `Isom(x, y)`.  Then:
-
-1. the presheaf `Isom(x, y)` on `(Sch/T)` is the relative derived Isom functor
-   `T' ↦ Isom(E_{T'}, E'_{T'})` of `X_T ⟶ T`;
-2. it is an algebraic space of finite presentation over `T`: the diagonal of `Complexes_{X/B}`
-   over `B` is representable by algebraic spaces and of finite presentation;
-3. the opens `W(E, E')` and `W(E', E)` of `T` of Stacks 0DLC, part (1), exist;
-4. for these opens (`W(E, E')`: the field points `y` of `T` with `Ext^i(E_y, E'_y) = 0` for
-   `i < 0`, and symmetrically), the inclusion of `W(E, E') ∩ W(E', E)` into `T` is
-   quasi-compact, and `Isom(x, y)` factors through this open and is affine and of finite
-   presentation over it.
-
-**This is the corrected form of Stacks 0DPW**, not the statement as written.  The source asserts
-that the diagonal is affine and of finite presentation; the "affine" part is false (its proof
-applies Stacks 0DLC, part (3), as if `W(E, E')` were all of `T`): for `X = P¹` over `A²_k`,
-`E = [O(-2) --s--> O]` with `s = a(x² - y²) + bxy` and `E' = E ⊗ O(2)`, `Isom(E, E')` is empty
-over the origin and has a section over `A² ∖ 0`, so it is not affine over `A²`. -/
-@[stacks 0DPW "Corrected statement (Stacks erratum): the source \
-asserts that the diagonal of Complexes_{X/B} over B is affine and of finite presentation; the \
-'affine' part is false (counterexample: X = P^1 over A^2_k with complexes E = [O(-2) -s-> O], \
-s = a(x^2 - y^2) + bxy, and E' = E ⊗ O(2), for which Isom(E, E') is empty over the origin and \
-has a section over A^2 minus the origin, so is not affine over A^2). Formalized: the diagonal \
-over B is representable by algebraic spaces and of finite presentation, and for (T, E), \
-(T, E') the functor Isom(E, E') factors through the open W(E, E') ∩ W(E', E) of 0DLC, whose \
-inclusion into T is quasi-compact, and is affine and of finite presentation over it; so the \
-diagonal is quasi-affine and of finite presentation."]
-theorem complexesIsom_finitePresentation_and_affine_overQuasiCompactNegativeExtLocus :
-    Nonempty ((complexesFunctor D).isomPresheaf ⟨A, rfl⟩ ⟨sameTest A E' h₁ h₂, rfl⟩ ≅
-      (overSchemeTest A.T.left).op ⋙ relativeDerivedIsomFunctor (D.projection A.T) A.E E') ∧
-    IsFinitePresentationAlgebraicSpaceOver ((schemeSpaceFunctor B S hS).obj A.T.left)
-      (relativeDerivedIsomFunctor (D.projection A.T) A.E E') ∧
-    (∃ W₁ : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).obj,
-      IsNegativeExtLocus (D.projection A.T) A.E E' W₁) ∧
-    (∃ W₂ : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).obj,
-      IsNegativeExtLocus (D.projection A.T) E' A.E W₂) ∧
-    ∀ (W₁ W₂ : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).obj),
-      IsNegativeExtLocus (D.projection A.T) A.E E' W₁ →
-      IsNegativeExtLocus (D.projection A.T) E' A.E W₂ →
-      IsQuasiCompact B S hS (openSubspaceImmersion B S hS ⟨W₁.val ⊓ W₂.val,
-          isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property
-              W₁.val W₂.val
-            W₁.property W₂.property⟩).hom ∧
-      (∀ T' : SchemesOver ((schemeSpaceFunctor B S hS).obj A.T.left),
-        Nonempty ((relativeDerivedIsomFunctor (D.projection A.T) A.E E').obj (op T')) →
-          ∃ t : (schemeSpaceFunctor B S hS).obj T'.left ⟶
-              openSubspaceAsSpace B S hS ⟨W₁.val ⊓ W₂.val,
-          isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property
-              W₁.val W₂.val
-            W₁.property W₂.property⟩,
-            t ≫ openSubspaceImmersion B S hS ⟨W₁.val ⊓ W₂.val,
-          isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property
-              W₁.val W₂.val
-            W₁.property W₂.property⟩ = T'.hom) ∧
-      IsAffineFinitePresentationAlgebraicSpaceOver (openSubspaceAsSpace B S hS ⟨W₁.val ⊓ W₂.val,
-          isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property
-              W₁.val W₂.val
-            W₁.property W₂.property⟩)
-        ((CostructuredArrow.map (S := schemeSpaceFunctor B S hS)
-          (openSubspaceImmersion B S hS ⟨W₁.val ⊓ W₂.val,
-          isOpenSubspace_inf B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).property
-              W₁.val W₂.val
-            W₁.property W₂.property⟩)).op ⋙
-          relativeDerivedIsomFunctor (D.projection A.T) A.E E') := by
-  obtain ⟨hiso, hfp, hW₁, hW₂, -⟩ :=
-    complexesIsom_finitePresentation_and_affine_overNegativeExtLocus A E' h₁ h₂
-  exact ⟨hiso, hfp, hW₁, hW₂, fun W₁ W₂ hW₁ hW₂ =>
-    complexesIsom_factors_isAffineFinitePresentation_inf A E' h₁ h₂ W₁ W₂ hW₁ hW₂⟩
 
 end ComplexesSituation
 

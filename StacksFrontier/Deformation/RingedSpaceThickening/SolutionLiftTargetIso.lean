@@ -291,7 +291,7 @@ the target of `thickenedSheafIsoInverseImage` is `Scheme.liftTarget` of the spec
 immersion. -/
 theorem fiberSolution_inverseImage_eq_liftTarget :
     (TopCat.Sheaf.pullback CommRingCat.{u} (fiberSolution hA x).i.hom.base).obj
-        (fiberSolution hA x).X'.sheaf = Scheme.liftTarget x.val.specialMap :=
+        (fiberSolution hA x).X'.sheaf = Scheme.liftTarget x.1.specialMap :=
   rfl
 
 /-- **The scheme case**: for the solution attached to a point of the fibre and a morphism
@@ -300,17 +300,15 @@ theorem fiberSolution_inverseImage_eq_liftTarget :
 transported to the thickened structure sheaf, is the adjoint of the comorphism of that morphism
 read on the opens of `X`. -/
 theorem fiberSolution_liftTargetBaseMap_comp_inv {T : Scheme.{u}} (q : baseSpec A ⟶ T) :
-    Scheme.liftTargetBaseMap x.val.specialMap (x.val.toBase ≫
-        eqToHom (congrArg baseSpec x.property) ≫ q) ≫
+    Scheme.liftTargetBaseMap x.1.specialMap (x.1.toBase ≫ eqToHom (congrArg baseSpec x.2) ≫ q) ≫
         (fiberSolution hA x).thickenedSheafIsoInverseImage.inv =
       ((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
         ((fiberSolution hA x).i.hom.base ≫
-          (x.val.toBase ≫ eqToHom (congrArg baseSpec x.property) ≫
-              q).toLRSHom.toShHom.hom.base)).homEquiv
+          (x.1.toBase ≫ eqToHom (congrArg baseSpec x.2) ≫ q).toLRSHom.toShHom.hom.base)).homEquiv
           _ _).symm
         ((fiberSolution hA x).comorphismOnOpensSheafMap
-          (x.val.toBase ≫ eqToHom (congrArg baseSpec x.property) ≫ q).toLRSHom.toShHom) :=
+          (x.1.toBase ≫ eqToHom (congrArg baseSpec x.2) ≫ q).toLRSHom.toShHom) :=
   (fiberSolution hA x).ringedSpaceStructureMap_inverseImageProjection_comp_inv
-    (x.val.toBase ≫ eqToHom (congrArg baseSpec x.property) ≫ q).toLRSHom.toShHom
+    (x.1.toBase ≫ eqToHom (congrArg baseSpec x.2) ≫ q).toLRSHom.toShHom
 
 end Deformation.Examples

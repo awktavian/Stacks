@@ -85,7 +85,7 @@ private lemma bot_mem_of_empty_cover_representative
       exact hEmpty.false i
     · simp
   have hEbot : E.2.sieve₀ = (⊥ : Sieve E.1) := by
-    change Sieve.generate E.2.presieve₀ = ⊥
+    show Sieve.generate E.2.presieve₀ = ⊥
     rw [hpresieve]
     simp
   rw [← hEbot]
@@ -97,12 +97,12 @@ private lemma syntomic_empty_bottom
     (⊥ : Sieve T) ∈ B.topology T := by
   have hτ : AlgebraicGeometry.SyntomicCovering B.cutoff
       ⟨T, PreZeroHypercover.empty T⟩ := by
-    change AlgebraicGeometry.IsSyntomicCovering _ _
+    show AlgebraicGeometry.IsSyntomicCovering _ _
     constructor
     · exact fun i => PEmpty.elim i
     · ext x
       constructor <;> intro _ <;> exact (hT.false x).elim
-  change (⊥ : Sieve T) ∈ (B.precoverage).toGrothendieck T
+  show (⊥ : Sieve T) ∈ (B.precoverage).toGrothendieck T
   exact bot_mem_of_empty_cover_representative B.precoverage T
     (fun E hE => B.has_coveringRepresentative E hE) hτ (fun E hE => ⟨E, rfl, hE⟩)
 
@@ -116,10 +116,10 @@ private lemma smooth_empty_bottom
     let I : B.category ⥤ Scheme := ObjectProperty.ι
       (fun X : Scheme.{u} => X.size < B.cutoff)
     let E := (PreZeroHypercover.empty T).map I
-    change E.presieve₀ ∈ Scheme.precoverage (@Smooth.{u}) (I.obj T)
+    show E.presieve₀ ∈ Scheme.precoverage (@Smooth.{u}) (I.obj T)
     exact (Scheme.presieve₀_mem_precoverage_iff E).2
       ⟨fun x => (hT.false x).elim, fun i => PEmpty.elim i⟩
-  change (⊥ : Sieve T) ∈ B.precoverage.toGrothendieck T
+  show (⊥ : Sieve T) ∈ B.precoverage.toGrothendieck T
   exact bot_mem_of_empty_cover_representative B.precoverage T
     (fun E hE => B.has_coveringRepresentative E hE) hτ (fun E hE => ⟨E, hE, rfl⟩)
 
@@ -129,12 +129,12 @@ private lemma etale_empty_bottom
     (⊥ : Sieve T) ∈ B.topology T := by
   have hτ : AlgebraicGeometry.IsEtaleCovering
       ⟨T, PreZeroHypercover.empty T⟩ := by
-    change ((PreZeroHypercover.empty T).map B.inclusion).presieve₀ ∈
+    show ((PreZeroHypercover.empty T).map B.inclusion).presieve₀ ∈
       Scheme.etalePrecoverage (B.inclusion.obj T)
     exact (Scheme.presieve₀_mem_precoverage_iff
       ((PreZeroHypercover.empty T).map B.inclusion)).2
       ⟨fun x => (hT.false x).elim, fun i => PEmpty.elim i⟩
-  change (⊥ : Sieve T) ∈ B.precoverage.toGrothendieck T
+  show (⊥ : Sieve T) ∈ B.precoverage.toGrothendieck T
   exact bot_mem_of_empty_cover_representative B.precoverage T
     (fun E hE => B.exists_covering_rep E hE) hτ (fun E hE => ⟨E, rfl, hE⟩)
 
@@ -211,7 +211,7 @@ private theorem exists_sieve_of_subordinate_refinement
       _ = V.hom := g.w)
   have ha : a ≫ aj = g := by
     apply (Over.forget Y).map_injective
-    change k ≫ W.f j = g.left
+    show k ≫ W.f j = g.left
     exact hk.symm
   cases hfac k₀ with
   | inl hEmpty =>
@@ -252,14 +252,14 @@ public theorem bigSyntomicPullback_isAlmostCocontinuous
     (B : AlgebraicGeometry.BigSyntomicSite.{u}) {X Y : B.category} (f : X ⟶ Y)
     [IsClosedImmersion (B.inclusion.map f)] :
     IsAlmostCocontinuous (Over.pullback f)
-      (AlgebraicGeometry.BigSyntomicOver.topology B Y.obj Y.property)
-      (AlgebraicGeometry.BigSyntomicOver.topology B X.obj X.property) := by
+      (AlgebraicGeometry.BigSyntomicOver.topology B Y.1 Y.2)
+      (AlgebraicGeometry.BigSyntomicOver.topology B X.1 X.2) := by
   let I := B.inclusion
-  let UY := B.obj Y.obj Y.property
-  let UX := B.obj X.obj X.property
+  let UY := B.obj Y.1 Y.2
+  let UX := B.obj X.1 X.2
   let J := B.topology
   let F := Over.pullback f
-  change ∀ U : Over UY, ∀ {S : Sieve (F.obj U)},
+  show ∀ U : Over UY, ∀ {S : Sieve (F.obj U)},
     S ∈ (J.over UX) (F.obj U) →
       ∃ T : Sieve U, T ∈ (J.over UY) U ∧
         ∀ ⦃V : Over UY⦄ (g : V ⟶ U), T g →
@@ -285,12 +285,12 @@ public theorem bigSmoothPullback_isAlmostCocontinuous
     (B : AlgebraicGeometry.BigSmoothSite.{u}) {X Y : B.category} (f : X ⟶ Y)
     [IsClosedImmersion ((ObjectProperty.ι _).map f)] :
     IsAlmostCocontinuous (Over.pullback f)
-      (AlgebraicGeometry.BigSmoothOver.topology B Y.obj Y.property)
-      (AlgebraicGeometry.BigSmoothOver.topology B X.obj X.property) := by
+      (AlgebraicGeometry.BigSmoothOver.topology B Y.1 Y.2)
+      (AlgebraicGeometry.BigSmoothOver.topology B X.1 X.2) := by
   let I : B.category ⥤ Scheme :=
     ObjectProperty.ι (fun X : Scheme.{u} => X.size < B.cutoff)
-  let UY : B.category := ⟨Y.obj, Y.property⟩
-  let UX : B.category := ⟨X.obj, X.property⟩
+  let UY : B.category := ⟨Y.1, Y.2⟩
+  let UX : B.category := ⟨X.1, X.2⟩
   let J := B.grothendieckTopology
   let F := Over.pullback f
   have hpre : B.precoverage = sitePrecoverage B.IsCovering := by
@@ -300,7 +300,7 @@ public theorem bigSmoothPullback_isAlmostCocontinuous
       exact ⟨E, rfl, hE⟩
     · rintro ⟨E, rfl, hE⟩
       exact ⟨E, hE, rfl⟩
-  change ∀ U : Over UY, ∀ {S : Sieve (F.obj U)},
+  show ∀ U : Over UY, ∀ {S : Sieve (F.obj U)},
     S ∈ (J.over UX) (F.obj U) →
       ∃ T : Sieve U, T ∈ (J.over UY) U ∧
         ∀ ⦃V : Over UY⦄ (g : V ⟶ U), T g →
@@ -328,29 +328,29 @@ public theorem bigEtalePullback_isAlmostCocontinuous
     (B : AlgebraicGeometry.BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
     [IsClosedImmersion (B.inclusion.map f)] :
     IsAlmostCocontinuous (Over.pullback f)
-      (AlgebraicGeometry.BigEtaleOver.topology B Y.obj Y.property)
-      (AlgebraicGeometry.BigEtaleOver.topology B X.obj X.property) := by
+      (AlgebraicGeometry.BigEtaleOver.topology B Y.1 Y.2)
+      (AlgebraicGeometry.BigEtaleOver.topology B X.1 X.2) := by
   let I : B.Scheme ⥤ Scheme := B.inclusion
-  let UY := B.obj Y.obj Y.property
-  let UX := B.obj X.obj X.property
+  let UY := B.obj Y.1 Y.2
+  let UX := B.obj X.1 X.2
   let J := B.topology
   let F := Over.pullback f
-  have htopY : AlgebraicGeometry.BigEtaleOver.topology B Y.obj Y.property = J.over UY := by
+  have htopY : AlgebraicGeometry.BigEtaleOver.topology B Y.1 Y.2 = J.over UY := by
     calc
-      AlgebraicGeometry.BigEtaleOver.topology B Y.obj Y.property =
+      AlgebraicGeometry.BigEtaleOver.topology B Y.1 Y.2 =
           (B.precoverage.comap (Over.forget UY)).toGrothendieck := by
         rw [AlgebraicGeometry.BigEtaleOver.topology, bigEtaleOver_precoverage_eq_comap]
       _ = B.precoverage.toGrothendieck.over UY := by
         rw [← over_toGrothendieck_eq_toGrothendieck_comap_forget B.precoverage UY]
-  have htopX : AlgebraicGeometry.BigEtaleOver.topology B X.obj X.property = J.over UX := by
+  have htopX : AlgebraicGeometry.BigEtaleOver.topology B X.1 X.2 = J.over UX := by
     calc
-      AlgebraicGeometry.BigEtaleOver.topology B X.obj X.property =
+      AlgebraicGeometry.BigEtaleOver.topology B X.1 X.2 =
           (B.precoverage.comap (Over.forget UX)).toGrothendieck := by
         rw [AlgebraicGeometry.BigEtaleOver.topology, bigEtaleOver_precoverage_eq_comap]
       _ = B.precoverage.toGrothendieck.over UX := by
         rw [← over_toGrothendieck_eq_toGrothendieck_comap_forget B.precoverage UX]
   rw [htopY, htopX]
-  change ∀ U : Over UY, ∀ {S : Sieve (F.obj U)},
+  show ∀ U : Over UY, ∀ {S : Sieve (F.obj U)},
     S ∈ (J.over UX) (F.obj U) →
       ∃ T : Sieve U, T ∈ (J.over UY) U ∧
         ∀ ⦃V : Over UY⦄ (g : V ⟶ U), T g →

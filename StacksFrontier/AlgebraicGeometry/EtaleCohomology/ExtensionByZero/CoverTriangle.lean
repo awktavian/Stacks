@@ -78,10 +78,6 @@ characterising identity `comparison ≫ ε_U = ε_W` is immediate from the trian
 * [Stacks Project, Tag 03S5](https://stacks.math.columbia.edu/tag/03S5)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -104,7 +100,7 @@ include hgj
 `j` are disjoint. -/
 theorem isEmpty_smallEtaleBaseChange_smallEtaleCompose_of_disjoint (W : U.Etale) :
     IsEmpty ((smallEtaleBaseChange g).obj ((smallEtaleCompose j).obj W)).left := by
-  change IsEmpty (Limits.pullback (C := Scheme.{u}) (W.hom ≫ j) g)
+  show IsEmpty (Limits.pullback (C := Scheme.{u}) (W.hom ≫ j) g)
   refine Scheme.isEmpty_pullback _ _ (Set.disjoint_left.2 ?_)
   rintro x ⟨w, rfl⟩ hx
   exact Set.disjoint_right.1 hgj ⟨W.hom.base w, by simp⟩ hx
@@ -121,8 +117,7 @@ theorem isZero_etaleRestriction_etaleAbelianDirectImage_of_disjoint
 and of `j` are disjoint. -/
 theorem isZero_etaleAbelianInverseImage_extensionByZero_of_disjoint
     (G : Sheaf U.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    IsZero ((etaleAbelianInverseImage.{u, v} g).obj ((extensionByZero.{u, v} j).obj G)) :=
-  by
+    IsZero ((etaleAbelianInverseImage.{u, v} g).obj ((extensionByZero.{u, v} j).obj G)) := by
   rw [IsZero.iff_id_eq_zero]
   exact ((etaleAbelianInverseImageDirectImageAdj.{u, v} g).homEquiv _ _).injective
     (((extensionByZeroAdj.{u, v} j).homEquiv _ _).injective
@@ -145,8 +140,7 @@ composite of the inverse images, and the counit is already invertible after `j^{
 theorem isIso_etaleAbelianInverseImage_map_counit_of_factors
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
     IsIso ((etaleAbelianInverseImage.{u, v} g).map
-      ((extensionByZeroAdj.{u, v} j).counit.app F)) :=
-  by
+      ((extensionByZeroAdj.{u, v} j).counit.app F)) := by
   subst hk
   have _ : IsIso ((etaleAbelianInverseImage.{u, v} j).map
       ((extensionByZeroAdj.{u, v} j).counit.app F)) :=
@@ -155,7 +149,7 @@ theorem isIso_etaleAbelianInverseImage_map_counit_of_factors
         (isIso_etaleRestriction_map_counit.{u, v} j F)
   refine (NatIso.isIso_map_iff (etaleAbelianInverseImageCompIso.{u, v} k j)
     ((extensionByZeroAdj.{u, v} j).counit.app F)).mpr ?_
-  change IsIso ((etaleAbelianInverseImage.{u, v} k).map
+  show IsIso ((etaleAbelianInverseImage.{u, v} k).map
     ((etaleAbelianInverseImage.{u, v} j).map ((extensionByZeroAdj.{u, v} j).counit.app F)))
   exact Functor.map_isIso _ _
 
@@ -182,7 +176,7 @@ theorem iUnion_range_residueGeometricPoint_comp_eq_univ {X : Scheme.{u}} {ι : T
   have hx : x ∈ ⋃ a, Set.range (g a).base := by simp [hg]
   obtain ⟨a, t, rfl⟩ := Set.mem_iUnion.1 hx
   refine Set.mem_iUnion.2 ⟨⟨a, t⟩, default, ?_⟩
-  change (g a).base ((residueGeometricPoint (T a) t).base default) = (g a).base t
+  show (g a).base ((residueGeometricPoint (T a) t).base default) = (g a).base t
   rw [residueGeometricPoint_apply]
 
 /-- A family of morphisms `g a : T a ⟶ X` whose images cover `X` jointly reflects isomorphisms
@@ -195,8 +189,7 @@ theorem isIso_of_isIso_etaleAbelianInverseImage_family {X : Scheme.{u}} {ι : Ty
     {T : ι → Scheme.{u}} (g : ∀ a, T a ⟶ X)
     (hg : ⋃ a, Set.range (g a).base = Set.univ)
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (γ : F ⟶ G)
-    (hγ : ∀ a, haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (T a)
-      IsIso ((etaleAbelianInverseImage.{u, v} (g a)).map γ)) : IsIso γ := by
+    (hγ : ∀ a, IsIso ((etaleAbelianInverseImage.{u, v} (g a)).map γ)) : IsIso γ := by
   let Φ := fun p : (a : ι) × (T a) ↦
     (pointSmallEtale (residueGeometricPoint (T p.1) p.2 ≫ g p.1)).ulift.{max (u + 1) v}
   have hP : (ObjectProperty.ofObj Φ).IsConservativeFamilyOfPoints :=
@@ -209,7 +202,7 @@ theorem isIso_of_isIso_etaleAbelianInverseImage_family {X : Scheme.{u}} {ι : Ty
     have _ := hγ a
     refine (NatIso.isIso_map_iff (etaleAbelianInverseImageSheafFiberIso.{u, v} (g a)
       (residueGeometricPoint (T a) t)) γ).mp ?_
-    change IsIso (((pointSmallEtale
+    show IsIso (((pointSmallEtale
       (residueGeometricPoint (T a) t)).ulift.{max (u + 1) v}).sheafFiber.map
         ((etaleAbelianInverseImage.{u, v} (g a)).map γ))
     exact Functor.map_isIso _ _
@@ -228,8 +221,7 @@ include hk
 `j_! ⊣ j^{-1}` along `jW` gives an isomorphism of functors. -/
 def restrictionCounitIso :
     extensionByZeroOfRestriction.{u, v} j ⋙ etaleRestriction.{u, v} jW ≅
-      etaleRestriction.{u, v} jW :=
-  by
+      etaleRestriction.{u, v} jW := by
   have happ : ∀ F, IsIso ((Functor.whiskerRight (extensionByZeroAdj.{u, v} j).counit
       (etaleRestriction.{u, v} jW)).app F) :=
     isIso_etaleRestriction_map_counit_of_factors jW j k hk
@@ -253,8 +245,7 @@ def coverComparison :
 theorem coverComparison_comp_counit
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
     (coverComparison.{u, v} jW j k hk).app F ≫ (extensionByZeroAdj.{u, v} j).counit.app F =
-      (extensionByZeroAdj.{u, v} jW).counit.app F :=
-  by
+      (extensionByZeroAdj.{u, v} jW).counit.app F := by
   have hinv : (restrictionCounitIso.{u, v} jW j k hk).inv.app F ≫
       (etaleRestriction.{u, v} jW).map ((extensionByZeroAdj.{u, v} j).counit.app F) = 𝟙 _ :=
     (restrictionCounitIso.{u, v} jW j k hk).inv_hom_id_app F
@@ -279,15 +270,8 @@ variable {X : Scheme.{u}} (W W' : X.Opens)
 /-- The counit `j_{W!} F|_W ⟶ F` becomes an isomorphism of abelian sheaves after inverse image
 at a residue geometric point lying in the open subscheme `W`. -/
 theorem isIso_etaleAbelianInverseImage_residueGeometricPoint_map_counit (hxW : x ∈ W) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
-      (Spec (.of (SeparableClosure (X.residueField x))))
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsIso ((etaleAbelianInverseImage.{u, v} (residueGeometricPoint X x)).map
-      ((extensionByZeroAdj.{u, v} W.ι).counit.app F)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
-    (Spec (.of (SeparableClosure (X.residueField x))))
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+      ((extensionByZeroAdj.{u, v} W.ι).counit.app F)) := by
   have hsub : Set.range (residueGeometricPoint X x) ⊆ Set.range W.ι := by
     rintro z ⟨t, rfl⟩
     rw [Scheme.Opens.range_ι, residueGeometricPoint_apply]
@@ -298,15 +282,8 @@ theorem isIso_etaleAbelianInverseImage_residueGeometricPoint_map_counit (hxW : x
 /-- An extension by zero from an open subscheme `W` has zero inverse image at a residue
 geometric point outside `W`. -/
 theorem isZero_etaleAbelianInverseImage_residueGeometricPoint_extensionByZero (hxW : x ∉ W) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
-      (Spec (.of (SeparableClosure (X.residueField x))))
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsZero ((etaleAbelianInverseImage.{u, v} (residueGeometricPoint X x)).obj
-      ((extensionByZeroOfRestriction.{u, v} W.ι).obj F)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
-    (Spec (.of (SeparableClosure (X.residueField x))))
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+      ((extensionByZeroOfRestriction.{u, v} W.ι).obj F)) := by
   have hd : Disjoint (Set.range (residueGeometricPoint X x).base) (Set.range (W.ι).base) := by
     refine Set.disjoint_left.2 ?_
     rintro z ⟨t, rfl⟩ hz
@@ -318,15 +295,8 @@ theorem isZero_etaleAbelianInverseImage_residueGeometricPoint_extensionByZero (h
 after inverse image at a residue geometric point of `W`: both sides then compute the counit. -/
 theorem isIso_etaleAbelianInverseImage_residueGeometricPoint_map_coverComparison_of_mem
     (hxW : x ∈ W) (hxW' : x ∈ W') :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
-      (Spec (.of (SeparableClosure (X.residueField x))))
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsIso ((etaleAbelianInverseImage.{u, v} (residueGeometricPoint X x)).map
-      ((coverComparison.{u, v} W.ι W'.ι k hk).app F)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
-    (Spec (.of (SeparableClosure (X.residueField x))))
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+      ((coverComparison.{u, v} W.ι W'.ι k hk).app F)) := by
   have _ := isIso_etaleAbelianInverseImage_residueGeometricPoint_map_counit W x F hxW
   have _ := isIso_etaleAbelianInverseImage_residueGeometricPoint_map_counit W' x F hxW'
   have hfac : (etaleAbelianInverseImage.{u, v} (residueGeometricPoint X x)).map
@@ -342,14 +312,8 @@ theorem isIso_etaleAbelianInverseImage_residueGeometricPoint_map_coverComparison
 after inverse image at a residue geometric point outside both opens: both sides vanish. -/
 theorem isIso_etaleAbelianInverseImage_residueGeometricPoint_map_coverComparison_of_notMem
     (hxW : x ∉ W) (hxW' : x ∉ W') :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
-      (Spec (.of (SeparableClosure (X.residueField x))))
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsIso ((etaleAbelianInverseImage.{u, v} (residueGeometricPoint X x)).map
       ((coverComparison.{u, v} W.ι W'.ι k hk).app F)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
-    (Spec (.of (SeparableClosure (X.residueField x))))
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   ⟨⟨0, (isZero_etaleAbelianInverseImage_residueGeometricPoint_extensionByZero W x F
       hxW).eq_of_src _ _,
     (isZero_etaleAbelianInverseImage_residueGeometricPoint_extensionByZero W' x F
@@ -379,17 +343,15 @@ def coverToBiprod :
     (-coverComparison.{u, v} (U ⊓ V).ι V.ι (X.homOfLE inf_le_right) (X.homOfLE_ι _))
 
 /-- The canonical map `j_{U!}F|_U ⊕ j_{V!}F|_V ⟶ F`, given by the two counits. -/
-def coverFromBiprod :
-    coverBiprod.{u, v} U V ⟶ 𝟭 _ :=
+def coverFromBiprod : coverBiprod.{u, v} U V ⟶ 𝟭 _ :=
   Functor.pointwiseBiprod.desc _ _ (extensionByZeroAdj.{u, v} U.ι).counit
     (extensionByZeroAdj.{u, v} V.ι).counit
 
 /-- The two canonical maps of the Mayer--Vietoris sequence compose to zero. -/
 theorem coverToBiprod_comp_coverFromBiprod
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    (coverToBiprod.{u, v} U V).app F ≫ (coverFromBiprod.{u, v} U V).app F = 0 :=
-  by
-  change biprod.lift
+    (coverToBiprod.{u, v} U V).app F ≫ (coverFromBiprod.{u, v} U V).app F = 0 := by
+  show biprod.lift
       ((coverComparison.{u, v} (U ⊓ V).ι U.ι (X.homOfLE inf_le_left) (X.homOfLE_ι _)).app F)
       (-((coverComparison.{u, v} (U ⊓ V).ι V.ι (X.homOfLE inf_le_right)
         (X.homOfLE_ι _)).app F)) ≫
@@ -405,8 +367,7 @@ theorem coverComparison_counit_comm
     (coverComparison.{u, v} (U ⊓ V).ι U.ι (X.homOfLE inf_le_left)
           (X.homOfLE_ι _)).app F ≫ (extensionByZeroAdj.{u, v} U.ι).counit.app F =
       (coverComparison.{u, v} (U ⊓ V).ι V.ι (X.homOfLE inf_le_right)
-          (X.homOfLE_ι _)).app F ≫ (extensionByZeroAdj.{u, v} V.ι).counit.app F :=
-  by
+          (X.homOfLE_ι _)).app F ≫ (extensionByZeroAdj.{u, v} V.ι).counit.app F := by
   rw [coverComparison_comp_counit, coverComparison_comp_counit]
 
 /-- The comparison `j_{U ⊓ V!}F|_{U ⊓ V} ⟶ j_{V!}F|_V` is an isomorphism after inverse image at
@@ -414,15 +375,9 @@ any residue geometric point of `U`: inside `V` both sides compute the counit, ou
 vanish. -/
 theorem isIso_etaleAbelianInverseImage_residueGeometricPoint_map_coverComparison_of_mem_left
     (x : X) (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (hxU : x ∈ U) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
-      (Spec (.of (SeparableClosure (X.residueField x))))
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsIso ((etaleAbelianInverseImage.{u, v} (residueGeometricPoint X x)).map
       ((coverComparison.{u, v} (U ⊓ V).ι V.ι (X.homOfLE inf_le_right)
-        (X.homOfLE_ι _)).app F)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
-    (Spec (.of (SeparableClosure (X.residueField x))))
-  by
+        (X.homOfLE_ι _)).app F)) := by
   by_cases hxV : x ∈ V
   · exact isIso_etaleAbelianInverseImage_residueGeometricPoint_map_coverComparison_of_mem
       (U ⊓ V) V _ _ x F ⟨hxU, hxV⟩ hxV
@@ -443,12 +398,9 @@ invertible, and at a point of only one of the two opens the terms belonging to t
 vanish. -/
 theorem shortExact_coverShortComplex
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     (ShortComplex.mk ((coverToBiprod.{u, v} U V).app F) ((coverFromBiprod.{u, v} U V).app F)
-      (coverToBiprod_comp_coverFromBiprod.{u, v} U V F)).ShortExact :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
-  change (ShortComplex.biprodMayerVietoris
+      (coverToBiprod_comp_coverFromBiprod.{u, v} U V F)).ShortExact := by
+  show (ShortComplex.biprodMayerVietoris
       ((coverComparison.{u, v} (U ⊓ V).ι U.ι (X.homOfLE inf_le_left) (X.homOfLE_ι _)).app F)
       ((coverComparison.{u, v} (U ⊓ V).ι V.ι (X.homOfLE inf_le_right) (X.homOfLE_ι _)).app F)
       ((extensionByZeroAdj.{u, v} U.ι).counit.app F)
@@ -457,9 +409,6 @@ theorem shortExact_coverShortComplex
   have hcov : ⋃ x : X, Set.range (residueGeometricPoint X x).base = Set.univ :=
     Set.eq_univ_of_forall fun x ↦
       Set.mem_iUnion.2 ⟨x, default, residueGeometricPoint_apply X x default⟩
-  have (x : X) : HasSheafify (Spec (.of (SeparableClosure (X.residueField x)))).smallEtaleTopology
-      AddCommGrpCat.{max (u + 1) v} :=
-    Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} _
   let Lf : (x : X) → Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf (Spec (.of (SeparableClosure (X.residueField x)))).smallEtaleTopology
         AddCommGrpCat.{max (u + 1) v} :=
@@ -496,10 +445,8 @@ triangle for sheaves of `Λ`-modules over an arbitrary ring `Λ`; this is the ca
 the general case is `Stacks.EtaleCohomology.exists_distTriang_etaleModuleCover`. -/
 @[stacks 0GKK "abelian coefficients; first map carries the Mayer-Vietoris sign"]
 theorem exists_distTriang_cover
-    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
-      HasDerivedCategory.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    (K : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    [HasDerivedCategory.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    (K : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
     ∃ δ : K ⟶
         ((extensionByZeroOfRestriction.{u, v} (U ⊓ V).ι).mapDerivedCategory.obj K)⟦(1 : ℤ)⟧,
       Triangle.mk

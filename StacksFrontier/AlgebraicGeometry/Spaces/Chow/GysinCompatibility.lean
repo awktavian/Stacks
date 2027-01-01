@@ -187,22 +187,21 @@ variable (D : BaseSpaceDimensionSituation.{u})
 image `f^{-1}(E)` of Stacks 083Q, which is the scheme-theoretic base change `E ×_X X'` by
 `AlgebraicGeometry.Space.isPullback_gysinBaseChange`. -/
 abbrev gysinBaseChangeSubspace : ClosedSubspaces D.site D.base D.base_mem X' :=
-  ⟨E.val.preimage f,
-      isClosedSubspace_preimage D.site D.base D.base_mem f E.val hp.1 hp'.1 E.property⟩
+  ⟨E.1.preimage f, isClosedSubspace_preimage D.site D.base D.base_mem f E.1 hp.1 hp'.1 E.2⟩
 
 /-- **Remark 0ER3.** The morphism `g : D' ⟶ D` of the diagram of Remark 0ER3: the canonical
 projection of the inverse image onto `E`. -/
 abbrev gysinBaseChangeHom :
-    (gysinBaseChangeSubspace D p hp p' hp' f E).val.toFunctor ⟶ E.val.toFunctor :=
-  E.val.fromPreimage f
+    (gysinBaseChangeSubspace D p hp p' hp' f E).1.toFunctor ⟶ E.1.toFunctor :=
+  E.1.fromPreimage f
 
 /-- **Remark 0ER3.** The square of Remark 0ER3 is cartesian: `D'` is the fibre product
 `D ×_X X'`, by Stacks 083Q. -/
 @[stacks 083Q "the square of Remark 0ER3 is cartesian"]
 theorem isPullback_gysinBaseChange :
     IsPullback (gysinBaseChangeHom D p hp p' hp' f E)
-      (gysinBaseChangeSubspace D p hp p' hp' f E).val.ι E.val.ι f :=
-  Subfunctor.isPullback_preimage f E.val
+      (gysinBaseChangeSubspace D p hp p' hp' f E).1.ι E.1.ι f :=
+  Subfunctor.isPullback_preimage f E.1
 
 end BaseChange
 
@@ -214,8 +213,8 @@ theorem comp_structure_of_isPullback (D : BaseSpaceDimensionSituation.{u})
     (p : X ⟶ D.space) (p' : X' ⟶ D.space) {f : X' ⟶ X} (hfbase : f ≫ p = p')
     {E : ClosedSubspaces D.site D.base D.base_mem X}
     {E' : ClosedSubspaces D.site D.base D.base_mem X'}
-    {g : E'.val.toFunctor ⟶ E.val.toFunctor} (hsq : IsPullback g E'.val.ι E.val.ι f) :
-    g ≫ (E.val.ι ≫ p) = E'.val.ι ≫ p' := by
+    {g : E'.1.toFunctor ⟶ E.1.toFunctor} (hsq : IsPullback g E'.1.ι E.1.ι f) :
+    g ≫ (E.1.ι ≫ p) = E'.1.ι ≫ p' := by
   rw [← Category.assoc, hsq.w, Category.assoc, hfbase]
 
 /-! ### Stacks 0ER5: the Gysin map and proper pushforward -/
@@ -244,8 +243,8 @@ structure GysinProperPushforwardComparison (D : BaseSpaceDimensionSituation.{u})
     {X X' : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (p : X ⟶ D.space) (hp : D.IsGood p) (p' : X' ⟶ D.space) (hp' : D.IsGood p')
     (f : X' ⟶ X) (E : ClosedSubspaces D.site D.base D.base_mem X)
-    (hE : D.IsGood (E.val.ι ≫ p)) (E' : ClosedSubspaces D.site D.base D.base_mem X')
-    (hE' : D.IsGood (E'.val.ι ≫ p')) (g : E'.val.toFunctor ⟶ E.val.toFunctor) (k : ℤ)
+    (hE : D.IsGood (E.1.ι ≫ p)) (E' : ClosedSubspaces D.site D.base D.base_mem X')
+    (hE' : D.IsGood (E'.1.ι ≫ p')) (g : E'.1.toFunctor ⟶ E.1.toFunctor) (k : ℤ)
     (rule : GysinComponentRule D p E k) (rule' : GysinComponentRule D p' E' k) where
   /-- **Stacks 0ER5 for a prime cycle, coefficientwise.**  For an integral closed subspace
   `W' ⊆ X'` of δ-dimension `k + 1` and an integral closed subspace `T ⊆ D`, the coefficient at
@@ -253,13 +252,13 @@ structure GysinProperPushforwardComparison (D : BaseSpaceDimensionSituation.{u})
   the image of `W'` — agrees with the coefficient at `T` of `g_* (i')^* [W']`. -/
   gysinCoeff_comm : ∀ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
     deltaDimension D p' W' = k + 1 →
-    ∀ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
+    ∀ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
       (∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
           properCycleMult D p' hp' p hp f W' W *
-            (gysinComponentCycle D p E hE k rule W).val T) =
-        ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
-          (gysinComponentCycle D p' E' hE' k rule' W').val T' *
-            properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T
+            (gysinComponentCycle D p E hE k rule W).1 T) =
+        ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+          (gysinComponentCycle D p' E' hE' k rule' W').1 T' *
+            properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T
 
 /-- Exchanging the sums in `∑ᶠ b, (∑ᶠ a, x a * m a b) * c b` when only finitely many pairs
 contribute. -/
@@ -289,7 +288,7 @@ private theorem finsum_integralCycle_mul (D : BaseSpaceDimensionSituation.{u})
     {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u} (p : X ⟶ D.space) (k : ℤ)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) (hW : deltaDimension D p W = k)
     (F : IntegralClosedSubspace D.site D.base D.base_mem X → ℤ) :
-    (∑ᶠ W', (integralCycle D p k W hW).val W' * F W') = F W := by
+    (∑ᶠ W', (integralCycle D p k W hW).1 W' * F W') = F W := by
   rw [finsum_eq_single _ W fun W'' hW'' => by
       rw [integralCycle_coe, integralCycleCoeff_eq_zero D W hW'', zero_mul],
     integralCycle_coe, integralCycleCoeff_self, one_mul]
@@ -301,30 +300,28 @@ variable (D : BaseSpaceDimensionSituation.{u})
     (p : X ⟶ D.space) (hp : D.IsGood p) (p' : X' ⟶ D.space) (hp' : D.IsGood p')
     {f : X' ⟶ X} (hfbase : f ≫ p = p')
     (hfqc : IsQuasiCompact D.site D.base D.base_mem f)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p))
-    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.val.ι ≫ p'))
-    {g : E'.val.toFunctor ⟶ E.val.toFunctor} (hgbase : g ≫ (E.val.ι ≫ p) = E'.val.ι ≫ p')
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p))
+    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.1.ι ≫ p'))
+    {g : E'.1.toFunctor ⟶ E.1.toFunctor} (hgbase : g ≫ (E.1.ι ≫ p) = E'.1.ι ≫ p')
     (hgqc : IsQuasiCompact D.site D.base D.base_mem g)
     (k : ℤ) (rule : GysinComponentRule D p E k) (rule' : GysinComponentRule D p' E' k)
 
 include hp hp' hfbase hfqc hE hE' hgbase hgqc rule rule'
 
-omit hfbase hfqc hE' hgbase hgqc rule' in
 /-- Only the closure of the image of `|W'|` contributes to the Gysin coefficient of `f_*[W']`:
 the multiplicity of Stacks 0EP1 vanishes at every other integral closed subspace of `X`. -/
 theorem hasFiniteSupport_properCycleMult_mul_gysinComponentCycle
     (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
     Function.HasFiniteSupport fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
       properCycleMult D p' hp' p hp f W' W *
-        (gysinComponentCycle D p E hE k rule W).val T := by
+        (gysinComponentCycle D p E hE k rule W).1 T := by
   refine (Set.finite_singleton (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
     hp.1 (D.isDecentSpace_of_isGood p hp) f W')).subset fun W hW => ?_
   have h1 : properCycleMult D p' hp' p hp f W' W ≠ 0 :=
     left_ne_zero_of_mul (Function.mem_support.1 hW)
   exact Set.mem_singleton_iff.2 (((properCycleMult_ne_zero_iff D p' hp' p hp f W' W).1 h1).1).symm
 
-omit hE' hgbase hgqc rule' in
 /-- At a fixed integral closed subspace `T ⊆ E` only finitely many pairs `(W', W)` of an integral
 closed subspace of `X'` and one of `X` contribute to the Gysin coefficient of `f_*α'`.
 
@@ -332,36 +329,35 @@ A contributing pair has `W` for the closure of the image of `|W'|`, so `W` is de
 and the generic point of `T`, read in `|X|`, lies in `|W| = closure(|f|(|W'|))`.  Only finitely
 many `W'` occurring in `α'` have that property, by Stacks 0ENZ. -/
 theorem finite_properPushforwardGysinSupport (α' : CycleGroup D p' (k + 1))
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
     {a : IntegralClosedSubspace D.site D.base D.base_mem X' ×
         IntegralClosedSubspace D.site D.base D.base_mem X |
-      α'.val a.1 * properCycleMult D p' hp' p hp f a.1 a.2 *
-        (gysinComponentCycle D p E hE k rule a.2).val T ≠ 0}.Finite := by
+      α'.1 a.1 * properCycleMult D p' hp' p hp f a.1 a.2 *
+        (gysinComponentCycle D p E hE k rule a.2).1 T ≠ 0}.Finite := by
   obtain ⟨hlf, -⟩ := locallyFinite_closure_image_pointsMap D p' hp' p hp hfbase hfqc
-    (cycleSupportFamily D α'.val) (isClosed_cycleSupportFamily D p' hp' α'.val) α'.property.1
-  obtain ⟨V, hV, hVfin⟩ := hlf (pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι
+    (cycleSupportFamily D α'.1) (isClosed_cycleSupportFamily D p' hp' α'.1) α'.2.1
+  obtain ⟨V, hV, hVfin⟩ := hlf (pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι
     (T.ambientGenericPoint D.site D.base D.base_mem))
   refine (hVfin.image fun W' => (W', IntegralClosedSubspace.closureImage D.site D.base D.base_mem
     hp.1 (D.isDecentSpace_of_isGood p hp) f W')).subset ?_
   rintro ⟨W', W⟩ hne
-  have hprod : α'.val W' * properCycleMult D p' hp' p hp f W' W *
-      (gysinComponentCycle D p E hE k rule W).val T ≠ 0 := hne
-  have hα : α'.val W' ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hprod)
+  have hprod : α'.1 W' * properCycleMult D p' hp' p hp f W' W *
+      (gysinComponentCycle D p E hE k rule W).1 T ≠ 0 := hne
+  have hα : α'.1 W' ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hprod)
   have hm : properCycleMult D p' hp' p hp f W' W ≠ 0 :=
     right_ne_zero_of_mul (left_ne_zero_of_mul hprod)
-  have hc : (gysinComponentCycle D p E hE k rule W).val T ≠ 0 := right_ne_zero_of_mul hprod
+  have hc : (gysinComponentCycle D p E hE k rule W).1 T ≠ 0 := right_ne_zero_of_mul hprod
   have hWeq : IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
       (D.isDecentSpace_of_isGood p hp) f W' = W :=
     ((properCycleMult_ne_zero_iff D p' hp' p hp f W' W).1 hm).1
   refine ⟨W', ⟨_, ?_, mem_of_mem_nhds hV⟩, congrArg (Prod.mk W') hWeq⟩
-  have hmem : pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι
+  have hmem : pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι
       (T.ambientGenericPoint D.site D.base D.base_mem) ∈
       subspacePointSet D.site D.base D.base_mem X W.subspace :=
     subspacePointSet_subset_of_gysinComponentCycle_ne_zero D p E hE k rule W T hc ⟨_, rfl⟩
-  rw [← hWeq, ← closure_image_cycleSupportFamily D p hp f α'.val hα] at hmem
+  rw [← hWeq, ← closure_image_cycleSupportFamily D p hp f α'.1 hα] at hmem
   exact hmem
 
-omit hE' hgbase hgqc rule' in
 /-- **The Gysin map of a proper pushforward, expanded.** The coefficient of `i^* f_* α'` at an
 integral closed subspace `T ⊆ E` is the `α'`-weighted sum over the integral closed subspaces
 `W' ⊆ X'` of the coefficient of `i^* f_* [W']` there.
@@ -369,40 +365,40 @@ integral closed subspace `T ⊆ E` is the `α'`-weighted sum over the integral c
 Both the pushforward and the Gysin map are coefficientwise sums, so the composite is a double
 sum, which is exchanged by `AlgebraicGeometry.Space.finite_properPushforwardGysinSupport`. -/
 theorem gysinCoeff_properPushforward (α' : CycleGroup D p' (k + 1))
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
     (gysinCycleMap D p E hE k rule
-        (properCyclePushforward D p' hp' p hp hfbase hfqc (k + 1) α')).val T =
+        (properCyclePushforward D p' hp' p hp hfbase hfqc (k + 1) α')).1 T =
       ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
-        α'.val W' * ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
+        α'.1 W' * ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
           properCycleMult D p' hp' p hp f W' W *
-            (gysinComponentCycle D p E hE k rule W).val T := by
-  exact finsum_finsum_mul_mul_comm α'.val (properCycleMult D p' hp' p hp f · ·)
-    (fun W => (gysinComponentCycle D p E hE k rule W).val T)
-    (hasFiniteSupport_properCycleMult D p' hp' p hp hfbase hfqc α'.val α'.property.1)
-    (finite_properPushforwardGysinSupport D p hp p' hp' hfbase hfqc E hE k rule α' T)
-    (hasFiniteSupport_properCycleMult_mul_gysinComponentCycle D p hp p' hp' E hE k rule · T)
+            (gysinComponentCycle D p E hE k rule W).1 T := by
+  exact finsum_finsum_mul_mul_comm α'.1 (properCycleMult D p' hp' p hp f · ·)
+    (fun W => (gysinComponentCycle D p E hE k rule W).1 T)
+    (hasFiniteSupport_properCycleMult D p' hp' p hp hfbase hfqc α'.1 α'.2.1)
+    (finite_properPushforwardGysinSupport D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc k
+      rule rule' α' T)
+    (hasFiniteSupport_properCycleMult_mul_gysinComponentCycle
+      D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc k rule rule' · T)
 
-omit hp hp' hfbase hfqc rule in
 /-- Only finitely many integral closed subspaces of `E'` contribute to the coefficient at `T` of
 the pushforward along `g` of the component cycle of a single `W' ⊆ X'`: a contributing one has
 `T` for the closure of its image, and Stacks 0ENZ for `g` leaves finitely many of those in the
 support of a cycle. -/
 theorem hasFiniteSupport_gysinComponentCycle_mul_properCycleMult
     (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
     Function.HasFiniteSupport
-      fun T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor =>
-        (gysinComponentCycle D p' E' hE' k rule' W').val T' *
-          properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T := by
-  refine (finite_properCycleFibre D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc
-    (gysinComponentCycle D p' E' hE' k rule' W').val
-    (gysinComponentCycle D p' E' hE' k rule' W').property.1 T).subset fun T' hT' => ?_
+      fun T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor =>
+        (gysinComponentCycle D p' E' hE' k rule' W').1 T' *
+          properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T := by
+  refine (finite_properCycleFibre D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc
+    (gysinComponentCycle D p' E' hE' k rule' W').1
+    (gysinComponentCycle D p' E' hE' k rule' W').2.1 T).subset fun T' hT' => ?_
   have h := Function.mem_support.1 hT'
   exact ⟨left_ne_zero_of_mul h,
-    ((properCycleMult_ne_zero_iff D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T).1
+    ((properCycleMult_ne_zero_iff D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T).1
       (right_ne_zero_of_mul h)).1⟩
 
-omit hp hfbase hfqc rule in
 /-- At a fixed integral closed subspace `T ⊆ E` only finitely many pairs `(W', T')` of an integral
 closed subspace of `X'` and one of `E'` contribute to the coefficient of `g_* (i')^* α'`.
 
@@ -412,98 +408,96 @@ point of `T` lies in the closure of the image under `|g|` of the inverse image a
 Stacks 0ENZ for `g` leaves finitely many `W'`; and for each of them finitely many `T'` remain, by
 `AlgebraicGeometry.Space.hasFiniteSupport_gysinComponentCycle_mul_properCycleMult`. -/
 theorem finite_gysinProperPushforwardSupport (α' : CycleGroup D p' (k + 1))
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
     {a : IntegralClosedSubspace D.site D.base D.base_mem X' ×
-        IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor |
-      α'.val a.1 * (gysinComponentCycle D p' E' hE' k rule' a.1).val a.2 *
-        properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g a.2 T ≠ 0}.Finite := by
-  obtain ⟨hlf, -⟩ := locallyFinite_closure_image_pointsMap D (E'.val.ι ≫ p') hE'
-    (E.val.ι ≫ p) hE hgbase hgqc
+        IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor |
+      α'.1 a.1 * (gysinComponentCycle D p' E' hE' k rule' a.1).1 a.2 *
+        properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g a.2 T ≠ 0}.Finite := by
+  obtain ⟨hlf, -⟩ := locallyFinite_closure_image_pointsMap D (E'.1.ι ≫ p') hE'
+    (E.1.ι ≫ p) hE hgbase hgqc
     (fun W' : IntegralClosedSubspace D.site D.base D.base_mem X' =>
-      pointsMap D.site D.base D.base_mem E'.val.toFunctor E'.val.ι ⁻¹'
-        cycleSupportFamily D α'.val W')
-    (fun W' => isClosed_preimage_pointsMap D.site D.base D.base_mem hE'.1 hp'.1 E'.val.ι
-      (isClosed_cycleSupportFamily D p' hp' α'.val W'))
-    (locallyFinite_preimage_pointsMap D.site D.base D.base_mem hE'.1 hp'.1 E'.val.ι
-      (cycleSupportFamily D α'.val) α'.property.1)
+      pointsMap D.site D.base D.base_mem E'.1.toFunctor E'.1.ι ⁻¹'
+        cycleSupportFamily D α'.1 W')
+    (fun W' => isClosed_preimage_pointsMap D.site D.base D.base_mem hE'.1 hp'.1 E'.1.ι
+      (isClosed_cycleSupportFamily D p' hp' α'.1 W'))
+    (locallyFinite_preimage_pointsMap D.site D.base D.base_mem hE'.1 hp'.1 E'.1.ι
+      (cycleSupportFamily D α'.1) α'.2.1)
   obtain ⟨V, hV, hVfin⟩ := hlf (T.ambientGenericPoint D.site D.base D.base_mem)
   simp only [mul_assoc]
-  refine finite_mul_ne_zero_prod α'.val _ hVfin
+  refine finite_mul_ne_zero_prod α'.1 _ hVfin
     (fun W' _ => hasFiniteSupport_gysinComponentCycle_mul_properCycleMult
-      D p p' E hE E' hE' hgbase hgqc k rule' W' T) ?_
+      D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc k rule rule' W' T) ?_
   intro W' T' hne
-  have hα : α'.val W' ≠ 0 := left_ne_zero_of_mul hne
-  have hc : (gysinComponentCycle D p' E' hE' k rule' W').val T' ≠ 0 :=
+  have hα : α'.1 W' ≠ 0 := left_ne_zero_of_mul hne
+  have hc : (gysinComponentCycle D p' E' hE' k rule' W').1 T' ≠ 0 :=
     left_ne_zero_of_mul (right_ne_zero_of_mul hne)
-  have hm : properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T ≠ 0 :=
+  have hm : properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T ≠ 0 :=
     right_ne_zero_of_mul (right_ne_zero_of_mul hne)
   have hTeq : IntegralClosedSubspace.closureImage D.site D.base D.base_mem hE.1
-      (D.isDecentSpace_of_isGood (E.val.ι ≫ p) hE) g T' = T :=
-    ((properCycleMult_ne_zero_iff D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T).1 hm).1
-  have hsub : subspacePointSet D.site D.base D.base_mem E'.val.toFunctor T'.subspace ⊆
-      pointsMap D.site D.base D.base_mem E'.val.toFunctor E'.val.ι ⁻¹'
-        cycleSupportFamily D α'.val W' := by
-    rw [cycleSupportFamily_of_ne_zero D α'.val hα]
+      (D.isDecentSpace_of_isGood (E.1.ι ≫ p) hE) g T' = T :=
+    ((properCycleMult_ne_zero_iff D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T).1 hm).1
+  have hsub : subspacePointSet D.site D.base D.base_mem E'.1.toFunctor T'.subspace ⊆
+      pointsMap D.site D.base D.base_mem E'.1.toFunctor E'.1.ι ⁻¹'
+        cycleSupportFamily D α'.1 W' := by
+    rw [cycleSupportFamily_of_ne_zero D α'.1 hα]
     exact subspacePointSet_subset_of_gysinComponentCycle_ne_zero D p' E' hE' k rule' W' T' hc
   have hmemW' : (T.ambientGenericPoint D.site D.base D.base_mem) ∈
-      closure (pointsMap D.site D.base D.base_mem E'.val.toFunctor g ''
-        (pointsMap D.site D.base D.base_mem E'.val.toFunctor E'.val.ι ⁻¹'
-          cycleSupportFamily D α'.val W')) := by
+      closure (pointsMap D.site D.base D.base_mem E'.1.toFunctor g ''
+        (pointsMap D.site D.base D.base_mem E'.1.toFunctor E'.1.ι ⁻¹'
+          cycleSupportFamily D α'.1 W')) := by
     refine closure_mono (Set.image_mono hsub) ?_
     rw [← IntegralClosedSubspace.subspacePointSet_closureImage D.site D.base D.base_mem hE.1
-      (D.isDecentSpace_of_isGood (E.val.ι ≫ p) hE) g T', hTeq]
+      (D.isDecentSpace_of_isGood (E.1.ι ≫ p) hE) g T', hTeq]
     exact ⟨_, rfl⟩
   exact ⟨_, hmemW', mem_of_mem_nhds hV⟩
 
-omit hp hfbase hfqc rule in
 /-- **The pushforward of a Gysin map, expanded.** The coefficient of `g_* (i')^* α'` at an
 integral closed subspace `T ⊆ E` is the `α'`-weighted sum over the integral closed subspaces
 `W' ⊆ X'` of the coefficient of `g_* (i')^* [W']` there. -/
 theorem properPushforward_gysinCoeff (α' : CycleGroup D p' (k + 1))
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
-    (properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
-        (gysinCycleMap D p' E' hE' k rule' α')).val T =
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
+    (properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
+        (gysinCycleMap D p' E' hE' k rule' α')).1 T =
       ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
-        α'.val W' * ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
-          (gysinComponentCycle D p' E' hE' k rule' W').val T' *
-            properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T := by
-  exact finsum_finsum_mul_mul_comm α'.val
-    (fun W' T' => (gysinComponentCycle D p' E' hE' k rule' W').val T')
-    (fun T' => properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T)
+        α'.1 W' * ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+          (gysinComponentCycle D p' E' hE' k rule' W').1 T' *
+            properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T := by
+  exact finsum_finsum_mul_mul_comm α'.1
+    (fun W' T' => (gysinComponentCycle D p' E' hE' k rule' W').1 T')
+    (fun T' => properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T)
     (hasFiniteSupport_gysinCoeff D p' E' hE' k rule' α')
-    (finite_gysinProperPushforwardSupport D p p' hp' E hE E' hE' hgbase hgqc k rule' α' T)
+    (finite_gysinProperPushforwardSupport D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc k
+      rule rule' α' T)
     (hasFiniteSupport_gysinComponentCycle_mul_properCycleMult
-      D p p' E hE E' hE' hgbase hgqc k rule' · T)
+      D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc k rule rule' · T)
 
-omit hE' hgbase hgqc rule' in
 /-- The coefficient of `i^* f_* [W']` at an integral closed subspace `T ⊆ E`, for the cycle of a
 single integral closed subspace `W' ⊆ X'` of δ-dimension `k + 1`. -/
 theorem gysinCoeff_properPushforward_integralCycle
     {W' : IntegralClosedSubspace D.site D.base D.base_mem X'}
     (hW' : deltaDimension D p' W' = k + 1)
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
     (gysinCycleMap D p E hE k rule (properCyclePushforward D p' hp' p hp hfbase hfqc (k + 1)
-        (integralCycle D p' (k + 1) W' hW'))).val T =
+        (integralCycle D p' (k + 1) W' hW'))).1 T =
       ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
         properCycleMult D p' hp' p hp f W' W *
-          (gysinComponentCycle D p E hE k rule W).val T := by
-  rw [gysinCoeff_properPushforward D p hp p' hp' hfbase hfqc E hE k rule
+          (gysinComponentCycle D p E hE k rule W).1 T := by
+  rw [gysinCoeff_properPushforward D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc k rule rule'
       (integralCycle D p' (k + 1) W' hW') T,
     finsum_integralCycle_mul]
 
-omit hp hfbase hfqc rule in
 /-- The coefficient of `g_* (i')^* [W']` at an integral closed subspace `T ⊆ E`, for the cycle of
 a single integral closed subspace `W' ⊆ X'` of δ-dimension `k + 1`. -/
 theorem properPushforward_gysinCoeff_integralCycle
     {W' : IntegralClosedSubspace D.site D.base D.base_mem X'}
     (hW' : deltaDimension D p' W' = k + 1)
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
-    (properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
-        (gysinCycleMap D p' E' hE' k rule' (integralCycle D p' (k + 1) W' hW'))).val T =
-      ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
-        (gysinComponentCycle D p' E' hE' k rule' W').val T' *
-          properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T := by
-  rw [properPushforward_gysinCoeff D p p' hp' E hE E' hE' hgbase hgqc k rule'
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
+    (properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
+        (gysinCycleMap D p' E' hE' k rule' (integralCycle D p' (k + 1) W' hW'))).1 T =
+      ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+        (gysinComponentCycle D p' E' hE' k rule' W').1 T' *
+          properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T := by
+  rw [properPushforward_gysinCoeff D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc k rule rule'
       (integralCycle D p' (k + 1) W' hW') T,
     finsum_integralCycle_mul]
 
@@ -527,29 +521,30 @@ implied by `_hsq` through `AlgebraicGeometry.Space.comp_structure_of_isPullback`
 analysis carried out with the two component inputs of Stacks 0ER1, which are explicit parameters
 here.  What is proved is its extension over an arbitrary cycle, which is not formal — see the
 implementation notes of this file. -/
-theorem gysinCycleMap_properPushforward_eq (_hsq : IsPullback g E'.val.ι E.val.ι f)
+theorem gysinCycleMap_properPushforward_eq (_hsq : IsPullback g E'.1.ι E.1.ι f)
     (hprime : ∀ (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
       (hW' : deltaDimension D p' W' = k + 1),
       gysinCycleMap D p E hE k rule (properCyclePushforward D p' hp' p hp hfbase hfqc (k + 1)
           (integralCycle D p' (k + 1) W' hW')) =
-        properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+        properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
           (gysinCycleMap D p' E' hE' k rule' (integralCycle D p' (k + 1) W' hW')))
     (α' : CycleGroup D p' (k + 1)) :
     gysinCycleMap D p E hE k rule (properCyclePushforward D p' hp' p hp hfbase hfqc (k + 1) α') =
-      properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+      properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
         (gysinCycleMap D p' E' hE' k rule' α') := by
   refine Subtype.ext (funext fun T => ?_)
-  rw [gysinCoeff_properPushforward D p hp p' hp' hfbase hfqc E hE k rule α' T,
-    properPushforward_gysinCoeff D p p' hp' E hE E' hE' hgbase hgqc k rule'
+  rw [gysinCoeff_properPushforward D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc k rule
+      rule' α' T,
+    properPushforward_gysinCoeff D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc k rule rule'
       α' T]
   refine finsum_congr fun W' => ?_
-  by_cases h0 : α'.val W' = 0
+  by_cases h0 : α'.1 W' = 0
   · rw [h0, zero_mul, zero_mul]
-  · rw [← gysinCoeff_properPushforward_integralCycle D p hp p' hp' hfbase hfqc E hE k rule
-        (α'.property.2 W' h0) T,
-      ← properPushforward_gysinCoeff_integralCycle D p p' hp' E hE E' hE' hgbase hgqc k rule'
-        (α'.property.2 W' h0) T,
-      hprime W' (α'.property.2 W' h0)]
+  · rw [← gysinCoeff_properPushforward_integralCycle D p hp p' hp' hfbase hfqc E hE E' hE' hgbase
+      hgqc k rule rule' (α'.2.2 W' h0) T,
+      ← properPushforward_gysinCoeff_integralCycle D p hp p' hp' hfbase hfqc E hE E' hE' hgbase
+        hgqc k rule rule' (α'.2.2 W' h0) T,
+      hprime W' (α'.2.2 W' h0)]
 
 /-- **Stacks 0ER5 for a prime cycle.**  On the cycle `[W']` of a single integral closed subspace
 `W' ⊆ X'` of δ-dimension `k + 1` the identity `i^* f_* [W'] = g_* (i')^* [W']` holds.
@@ -563,11 +558,13 @@ theorem gysinCycleMap_properPushforward_integralCycle_eq
     (hW' : deltaDimension D p' W' = k + 1) :
     gysinCycleMap D p E hE k rule (properCyclePushforward D p' hp' p hp hfbase hfqc (k + 1)
         (integralCycle D p' (k + 1) W' hW')) =
-      properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+      properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
         (gysinCycleMap D p' E' hE' k rule' (integralCycle D p' (k + 1) W' hW')) := by
   refine Subtype.ext (funext fun T => ?_)
-  rw [gysinCoeff_properPushforward_integralCycle D p hp p' hp' hfbase hfqc E hE k rule hW' T,
-    properPushforward_gysinCoeff_integralCycle D p p' hp' E hE E' hE' hgbase hgqc k rule' hW' T]
+  rw [gysinCoeff_properPushforward_integralCycle D p hp p' hp' hfbase hfqc E hE E' hE' hgbase
+      hgqc k rule rule' hW' T,
+    properPushforward_gysinCoeff_integralCycle D p hp p' hp' hfbase hfqc E hE E' hE' hgbase
+      hgqc k rule rule' hW' T]
   exact cmp.gysinCoeff_comm W' hW' T
 
 /-- **Stacks 0ER5.** In Situation 0EDT let `f : X' ⟶ X` be a proper morphism of good algebraic
@@ -594,9 +591,9 @@ GysinProperPushforwardComparison: the source's prime-cycle case analysis read co
 the two component parameters of Definition 0ER1"]
 theorem gysinCycleMap_properPushforward_eq_of_comparison
     (cmp : GysinProperPushforwardComparison D p hp p' hp' f E hE E' hE' g k rule rule')
-    (hsq : IsPullback g E'.val.ι E.val.ι f) (α' : CycleGroup D p' (k + 1)) :
+    (hsq : IsPullback g E'.1.ι E.1.ι f) (α' : CycleGroup D p' (k + 1)) :
     gysinCycleMap D p E hE k rule (properCyclePushforward D p' hp' p hp hfbase hfqc (k + 1) α') =
-      properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
+      properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
         (gysinCycleMap D p' E' hE' k rule' α') :=
   gysinCycleMap_properPushforward_eq D p hp p' hp' hfbase hfqc E hE E' hE' hgbase hgqc k rule
     rule' hsq (fun _ hW' => gysinCycleMap_properPushforward_integralCycle_eq D p hp p' hp'
@@ -625,9 +622,9 @@ structure GysinFlatPullbackComparison (D : BaseSpaceDimensionSituation.{u})
     (f : X' ⟶ X) (hfbase : f ≫ p = p') (r : ℕ)
     (hflat : IsFlat D.site D.base D.base_mem f)
     (hr : HasRelativeDimension r D.site D.base D.base_mem f)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p))
-    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.val.ι ≫ p'))
-    (g : E'.val.toFunctor ⟶ E.val.toFunctor) (hgbase : g ≫ (E.val.ι ≫ p) = E'.val.ι ≫ p')
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p))
+    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.1.ι ≫ p'))
+    (g : E'.1.toFunctor ⟶ E.1.toFunctor) (hgbase : g ≫ (E.1.ι ≫ p) = E'.1.ι ≫ p')
     (hgflat : IsFlat D.site D.base D.base_mem g)
     (hgr : HasRelativeDimension r D.site D.base D.base_mem g)
     (k : ℤ) (rule : GysinComponentRule D p E k)
@@ -637,13 +634,13 @@ structure GysinFlatPullbackComparison (D : BaseSpaceDimensionSituation.{u})
   `T'` of `(i')^* f^* [W]` agrees with the coefficient at `T'` of `g^* i^* [W]`. -/
   gysinCoeff_comm : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X,
     deltaDimension D p W = k + 1 →
-    ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
+    ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
       (∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
           flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
-            (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').val T') =
-        ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
-          (gysinComponentCycle D p E hE k rule W).val T *
-            flatPullbackMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr T T'
+            (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').1 T') =
+        ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
+          (gysinComponentCycle D p E hE k rule W).1 T *
+            flatPullbackMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr T T'
 
 section FlatPullback
 
@@ -653,9 +650,9 @@ variable (D : BaseSpaceDimensionSituation.{u})
     {f : X' ⟶ X} (hfbase : f ≫ p = p') (r : ℕ)
     (hflat : IsFlat D.site D.base D.base_mem f)
     (hr : HasRelativeDimension r D.site D.base D.base_mem f)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p))
-    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.val.ι ≫ p'))
-    {g : E'.val.toFunctor ⟶ E.val.toFunctor} (hgbase : g ≫ (E.val.ι ≫ p) = E'.val.ι ≫ p')
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p))
+    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.1.ι ≫ p'))
+    {g : E'.1.toFunctor ⟶ E.1.toFunctor} (hgbase : g ≫ (E.1.ι ≫ p) = E'.1.ι ≫ p')
     (hgflat : IsFlat D.site D.base D.base_mem g)
     (hgr : HasRelativeDimension r D.site D.base D.base_mem g)
     (k : ℤ) (rule : GysinComponentRule D p E k)
@@ -663,20 +660,19 @@ variable (D : BaseSpaceDimensionSituation.{u})
 
 include hp hp' hfbase hflat hr hE hE' hgbase hgflat hgr rule rule'
 
-omit hE hgbase hgflat hgr rule in
 /-- Only finitely many integral closed subspaces of `X'` contribute to the Gysin coefficient at
 `T'` of the cycle `f^*[W]` of a single `W ⊆ X`: a contributing one occurs in that cycle and
 contains the image in `|X'|` of the generic point of `T'`, and the support of a cycle is locally
 finite. -/
 theorem hasFiniteSupport_flatPullbackMult_mul_gysinComponentCycle
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor) :
+    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor) :
     Function.HasFiniteSupport fun W' : IntegralClosedSubspace D.site D.base D.base_mem X' =>
       flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
-        (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').val T' := by
+        (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').1 T' := by
   obtain ⟨V, hV, hVfin⟩ :=
-    (flatPullbackIntegralCycle D p' hp' p hp f hfbase r hflat hr W).property.1
-      (pointsMap D.site D.base D.base_mem E'.val.toFunctor E'.val.ι
+    (flatPullbackIntegralCycle D p' hp' p hp f hfbase r hflat hr W).2.1
+      (pointsMap D.site D.base D.base_mem E'.1.toFunctor E'.1.ι
         (T'.ambientGenericPoint D.site D.base D.base_mem))
   refine hVfin.subset fun W' hW' => ?_
   have h := Function.mem_support.1 hW'
@@ -686,7 +682,6 @@ theorem hasFiniteSupport_flatPullbackMult_mul_gysinComponentCycle
     subspacePointSet_subset_of_gysinComponentCycle_ne_zero D p' E' hE' (k + (r : ℤ)) rule' W' T'
       (right_ne_zero_of_mul h) ⟨_, rfl⟩⟩
 
-omit hE hgbase hgflat hgr rule in
 /-- At a fixed integral closed subspace `T' ⊆ E'` only finitely many pairs `(W, W')` of an
 integral closed subspace of `X` and one of `X'` contribute to the Gysin coefficient of `f^*α`.
 
@@ -695,25 +690,25 @@ so `W` contains the image of that point and only finitely many such `W` occur in
 them only finitely many `W'` remain, by
 `AlgebraicGeometry.Space.hasFiniteSupport_flatPullbackMult_mul_gysinComponentCycle`. -/
 theorem finite_flatPullbackGysinSupport (α : CycleGroup D p (k + 1))
-    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor) :
+    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor) :
     {a : IntegralClosedSubspace D.site D.base D.base_mem X ×
         IntegralClosedSubspace D.site D.base D.base_mem X' |
-      α.val a.1 * flatPullbackMult D p' hp' p hp f hfbase r hflat hr a.1 a.2 *
-        (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' a.2).val T' ≠ 0}.Finite := by
-  obtain ⟨V, hV, hVfin⟩ := α.property.1 (pointsMap D.site D.base D.base_mem X' f
-    (pointsMap D.site D.base D.base_mem E'.val.toFunctor E'.val.ι
+      α.1 a.1 * flatPullbackMult D p' hp' p hp f hfbase r hflat hr a.1 a.2 *
+        (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' a.2).1 T' ≠ 0}.Finite := by
+  obtain ⟨V, hV, hVfin⟩ := α.2.1 (pointsMap D.site D.base D.base_mem X' f
+    (pointsMap D.site D.base D.base_mem E'.1.toFunctor E'.1.ι
       (T'.ambientGenericPoint D.site D.base D.base_mem)))
   simp only [mul_assoc]
-  refine finite_mul_ne_zero_prod α.val _ hVfin
+  refine finite_mul_ne_zero_prod α.1 _ hVfin
     (fun W _ => hasFiniteSupport_flatPullbackMult_mul_gysinComponentCycle D p hp p' hp' hfbase r
-      hflat hr E' hE' k rule' W T') ?_
+      hflat hr E hE E' hE' hgbase hgflat hgr k rule rule' W T') ?_
   intro W W' hne
-  have hα : α.val W ≠ 0 := left_ne_zero_of_mul hne
+  have hα : α.1 W ≠ 0 := left_ne_zero_of_mul hne
   have hμ : flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' ≠ 0 :=
     left_ne_zero_of_mul (right_ne_zero_of_mul hne)
-  have hc : (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').val T' ≠ 0 :=
+  have hc : (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').1 T' ≠ 0 :=
     right_ne_zero_of_mul (right_ne_zero_of_mul hne)
-  have hz : pointsMap D.site D.base D.base_mem E'.val.toFunctor E'.val.ι
+  have hz : pointsMap D.site D.base D.base_mem E'.1.toFunctor E'.1.ι
       (T'.ambientGenericPoint D.site D.base D.base_mem) ∈
       subspacePointSet D.site D.base D.base_mem X' W'.subspace :=
     subspacePointSet_subset_of_gysinComponentCycle_ne_zero D p' E' hE' (k + (r : ℤ)) rule' W' T'
@@ -723,51 +718,49 @@ theorem finite_flatPullbackGysinSupport (α : CycleGroup D p (k + 1))
   exact ⟨hα, subspacePointSet_subset_of_flatPullbackMult_ne_zero D p' hp' p hp f hfbase r hflat
     hr W W' hμ hz⟩
 
-omit hE hgbase hgflat hgr rule in
 /-- **The Gysin map of a flat pullback, expanded.** The coefficient of `(i')^* f^* α` at an
 integral closed subspace `T' ⊆ E'` is the `α`-weighted sum over the integral closed subspaces
 `W ⊆ X` of the coefficient of `(i')^* f^* [W]` there. -/
 theorem gysinCoeff_flatPullback (hkr : k + 1 + (r : ℤ) = k + (r : ℤ) + 1)
     (α : CycleGroup D p (k + 1))
-    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor) :
+    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor) :
     (gysinCycleMap D p' E' hE' (k + (r : ℤ)) rule'
         (flatPullbackMap D p' hp' p hp f hfbase r hflat hr (k + 1) (k + (r : ℤ) + 1)
-          hkr α)).val T' =
+          hkr α)).1 T' =
       ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        α.val W * ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
+        α.1 W * ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
           flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
-            (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').val T' := by
-  exact finsum_finsum_mul_mul_comm α.val
+            (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').1 T' := by
+  exact finsum_finsum_mul_mul_comm α.1
     (flatPullbackMult D p' hp' p hp f hfbase r hflat hr · ·)
-    (fun W' => (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').val T')
+    (fun W' => (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').1 T')
     (finite_support_flatPullbackTerm D p' hp' p hp f hfbase r hflat hr (k + 1) α)
-    (finite_flatPullbackGysinSupport D p hp p' hp' hfbase r hflat hr E' hE' k rule' α T')
-    (hasFiniteSupport_flatPullbackMult_mul_gysinComponentCycle D p hp p' hp' hfbase r hflat hr
-      E' hE' k rule' · T')
+    (finite_flatPullbackGysinSupport D p hp p' hp' hfbase r hflat hr E hE E' hE' hgbase hgflat
+      hgr k rule rule' α T')
+    (hasFiniteSupport_flatPullbackMult_mul_gysinComponentCycle D p hp p' hp' hfbase r hflat hr E
+      hE E' hE' hgbase hgflat hgr k rule rule' · T')
 
-omit hp hp' hfbase hflat hr rule' in
 /-- Only finitely many integral closed subspaces of `E` contribute to the coefficient at `T'` of
 the flat pullback along `g` of the component cycle of a single `W ⊆ X`: a contributing one occurs
 in that component cycle and contains the image under `|g|` of the generic point of `T'`. -/
 theorem hasFiniteSupport_gysinComponentCycle_mul_flatPullbackMult
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor) :
+    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor) :
     Function.HasFiniteSupport
-      fun T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor =>
-        (gysinComponentCycle D p E hE k rule W).val T *
-          flatPullbackMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr T T' := by
-  obtain ⟨V, hV, hVfin⟩ := (gysinComponentCycle D p E hE k rule W).property.1
-    (pointsMap D.site D.base D.base_mem E'.val.toFunctor g
+      fun T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor =>
+        (gysinComponentCycle D p E hE k rule W).1 T *
+          flatPullbackMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr T T' := by
+  obtain ⟨V, hV, hVfin⟩ := (gysinComponentCycle D p E hE k rule W).2.1
+    (pointsMap D.site D.base D.base_mem E'.1.toFunctor g
       (T'.ambientGenericPoint D.site D.base D.base_mem))
   refine hVfin.subset fun T hT => ?_
   have h := Function.mem_support.1 hT
   refine ⟨_, ?_, mem_of_mem_nhds hV⟩
   simp only [Set.mem_ite_empty_left]
   exact ⟨left_ne_zero_of_mul h, mem_subspacePointSet_of_flatPullbackMult_ne_zero
-    D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr T T'
+    D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr T T'
     (right_ne_zero_of_mul h)⟩
 
-omit hp hp' hfbase hflat hr rule' in
 /-- At a fixed integral closed subspace `T' ⊆ E'` only finitely many pairs `(W, T)` of an integral
 closed subspace of `X` and one of `E` contribute to the coefficient of `g^* i^* α`.
 
@@ -776,86 +769,84 @@ by `|i|` into `|W|`, so `W` contains the image in `|X|` of that point and only f
 `W` occur in `α`; for each of them only finitely many `T` remain, by
 `AlgebraicGeometry.Space.hasFiniteSupport_gysinComponentCycle_mul_flatPullbackMult`. -/
 theorem finite_gysinFlatPullbackSupport (α : CycleGroup D p (k + 1))
-    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor) :
+    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor) :
     {a : IntegralClosedSubspace D.site D.base D.base_mem X ×
-        IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor |
-      α.val a.1 * (gysinComponentCycle D p E hE k rule a.1).val a.2 *
-        flatPullbackMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr a.2 T'
+        IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor |
+      α.1 a.1 * (gysinComponentCycle D p E hE k rule a.1).1 a.2 *
+        flatPullbackMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr a.2 T'
           ≠ 0}.Finite := by
-  obtain ⟨V, hV, hVfin⟩ := α.property.1 (pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι
-    (pointsMap D.site D.base D.base_mem E'.val.toFunctor g
+  obtain ⟨V, hV, hVfin⟩ := α.2.1 (pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι
+    (pointsMap D.site D.base D.base_mem E'.1.toFunctor g
       (T'.ambientGenericPoint D.site D.base D.base_mem)))
   simp only [mul_assoc]
-  refine finite_mul_ne_zero_prod α.val _ hVfin
-    (fun W _ => hasFiniteSupport_gysinComponentCycle_mul_flatPullbackMult D p p' r E hE E' hE'
-      hgbase hgflat hgr k rule W T') ?_
+  refine finite_mul_ne_zero_prod α.1 _ hVfin
+    (fun W _ => hasFiniteSupport_gysinComponentCycle_mul_flatPullbackMult D p hp p' hp' hfbase r
+      hflat hr E hE E' hE' hgbase hgflat hgr k rule rule' W T') ?_
   intro W T hne
-  have hα : α.val W ≠ 0 := left_ne_zero_of_mul hne
-  have hc : (gysinComponentCycle D p E hE k rule W).val T ≠ 0 :=
+  have hα : α.1 W ≠ 0 := left_ne_zero_of_mul hne
+  have hc : (gysinComponentCycle D p E hE k rule W).1 T ≠ 0 :=
     left_ne_zero_of_mul (right_ne_zero_of_mul hne)
-  have hμ : flatPullbackMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr T T'
+  have hμ : flatPullbackMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr T T'
       ≠ 0 := right_ne_zero_of_mul (right_ne_zero_of_mul hne)
-  have ht : pointsMap D.site D.base D.base_mem E'.val.toFunctor g
+  have ht : pointsMap D.site D.base D.base_mem E'.1.toFunctor g
       (T'.ambientGenericPoint D.site D.base D.base_mem) ∈
-      subspacePointSet D.site D.base D.base_mem E.val.toFunctor T.subspace :=
-    mem_subspacePointSet_of_flatPullbackMult_ne_zero D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase
+      subspacePointSet D.site D.base D.base_mem E.1.toFunctor T.subspace :=
+    mem_subspacePointSet_of_flatPullbackMult_ne_zero D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase
       r hgflat hgr T T' hμ
   refine ⟨_, ?_, mem_of_mem_nhds hV⟩
   simp only [Set.mem_ite_empty_left]
   exact ⟨hα, subspacePointSet_subset_of_gysinComponentCycle_ne_zero D p E hE k rule W T hc ht⟩
 
-omit hp hp' hfbase hflat hr rule' in
 /-- **The flat pullback of a Gysin map, expanded.** The coefficient of `g^* i^* α` at an integral
 closed subspace `T' ⊆ E'` is the `α`-weighted sum over the integral closed subspaces `W ⊆ X` of
 the coefficient of `g^* i^* [W]` there. -/
 theorem flatPullback_gysinCoeff (α : CycleGroup D p (k + 1))
-    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor) :
-    (flatPullbackMap D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr k
-        (k + (r : ℤ)) rfl (gysinCycleMap D p E hE k rule α)).val T' =
+    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor) :
+    (flatPullbackMap D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr k
+        (k + (r : ℤ)) rfl (gysinCycleMap D p E hE k rule α)).1 T' =
       ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        α.val W * ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
-          (gysinComponentCycle D p E hE k rule W).val T *
-            flatPullbackMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr T T' := by
-  exact finsum_finsum_mul_mul_comm α.val
-    (fun W T => (gysinComponentCycle D p E hE k rule W).val T)
-    (fun T => flatPullbackMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr T T')
+        α.1 W * ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
+          (gysinComponentCycle D p E hE k rule W).1 T *
+            flatPullbackMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr T T' := by
+  exact finsum_finsum_mul_mul_comm α.1
+    (fun W T => (gysinComponentCycle D p E hE k rule W).1 T)
+    (fun T => flatPullbackMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr T T')
     (hasFiniteSupport_gysinCoeff D p E hE k rule α)
-    (finite_gysinFlatPullbackSupport D p p' r E hE E' hE' hgbase hgflat hgr k rule α T')
-    (hasFiniteSupport_gysinComponentCycle_mul_flatPullbackMult D p p' r E hE E' hE' hgbase hgflat
-      hgr k rule · T')
+    (finite_gysinFlatPullbackSupport D p hp p' hp' hfbase r hflat hr E hE E' hE' hgbase hgflat
+      hgr k rule rule' α T')
+    (hasFiniteSupport_gysinComponentCycle_mul_flatPullbackMult D p hp p' hp' hfbase r hflat hr E
+      hE E' hE' hgbase hgflat hgr k rule rule' · T')
 
-omit hE hgbase hgflat hgr rule in
 /-- The coefficient of `(i')^* f^* [W]` at an integral closed subspace `T' ⊆ E'`, for the cycle of
 a single integral closed subspace `W ⊆ X` of δ-dimension `k + 1`. -/
 theorem gysinCoeff_flatPullback_integralCycle (hkr : k + 1 + (r : ℤ) = k + (r : ℤ) + 1)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor) :
+    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor) :
     (gysinCycleMap D p' E' hE' (k + (r : ℤ)) rule'
         (flatPullbackMap D p' hp' p hp f hfbase r hflat hr (k + 1) (k + (r : ℤ) + 1)
-          hkr (integralCycle D p (k + 1) W hW))).val T' =
+          hkr (integralCycle D p (k + 1) W hW))).1 T' =
       ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
         flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' *
-          (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').val T' := by
-  rw [gysinCoeff_flatPullback D p hp p' hp' hfbase r hflat hr E' hE' k rule' hkr
-      (integralCycle D p (k + 1) W hW) T',
+          (gysinComponentCycle D p' E' hE' (k + (r : ℤ)) rule' W').1 T' := by
+  rw [gysinCoeff_flatPullback D p hp p' hp' hfbase r hflat hr E hE E' hE' hgbase hgflat hgr
+      k rule rule' hkr (integralCycle D p (k + 1) W hW) T',
     finsum_integralCycle_mul]
 
-omit hp hp' hfbase hflat hr rule' in
 /-- The coefficient of `g^* i^* [W]` at an integral closed subspace `T' ⊆ E'`, for the cycle of a
 single integral closed subspace `W ⊆ X` of δ-dimension `k + 1`. -/
 theorem flatPullback_gysinCoeff_integralCycle
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor) :
-    (flatPullbackMap D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr k
+    (T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor) :
+    (flatPullbackMap D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr k
         (k + (r : ℤ)) rfl
-        (gysinCycleMap D p E hE k rule (integralCycle D p (k + 1) W hW))).val T' =
-      ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
-        (gysinComponentCycle D p E hE k rule W).val T *
-          flatPullbackMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr T T' := by
-  rw [flatPullback_gysinCoeff D p p' r E hE E' hE' hgbase hgflat hgr k rule
-      (integralCycle D p (k + 1) W hW) T',
+        (gysinCycleMap D p E hE k rule (integralCycle D p (k + 1) W hW))).1 T' =
+      ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
+        (gysinComponentCycle D p E hE k rule W).1 T *
+          flatPullbackMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr T T' := by
+  rw [flatPullback_gysinCoeff D p hp p' hp' hfbase r hflat hr E hE E' hE' hgbase hgflat hgr
+      k rule rule' (integralCycle D p (k + 1) W hW) T',
     finsum_integralCycle_mul]
 
 /-- **Stacks 0ER6.** In Situation 0EDT let `f : X' ⟶ X` be a flat morphism of relative dimension
@@ -879,32 +870,34 @@ analysis carried out with the two component inputs of Stacks 0ER1, which are exp
 here.  What is proved is its extension over an arbitrary cycle, which is not formal — see the
 implementation notes of this file. -/
 theorem gysinCycleMap_flatPullbackMap_eq (hkr : k + 1 + (r : ℤ) = k + (r : ℤ) + 1)
-    (_hsq : IsPullback g E'.val.ι E.val.ι f)
+    (_hsq : IsPullback g E'.1.ι E.1.ι f)
     (hprime : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
       (hW : deltaDimension D p W = k + 1),
       gysinCycleMap D p' E' hE' (k + (r : ℤ)) rule'
           (flatPullbackMap D p' hp' p hp f hfbase r hflat hr (k + 1) (k + (r : ℤ) + 1)
             hkr (integralCycle D p (k + 1) W hW)) =
-        flatPullbackMap D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr k
+        flatPullbackMap D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr k
           (k + (r : ℤ)) rfl
           (gysinCycleMap D p E hE k rule (integralCycle D p (k + 1) W hW)))
     (α : CycleGroup D p (k + 1)) :
     gysinCycleMap D p' E' hE' (k + (r : ℤ)) rule'
         (flatPullbackMap D p' hp' p hp f hfbase r hflat hr (k + 1) (k + (r : ℤ) + 1)
           hkr α) =
-      flatPullbackMap D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr k
+      flatPullbackMap D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr k
         (k + (r : ℤ)) rfl (gysinCycleMap D p E hE k rule α) := by
   refine Subtype.ext (funext fun T' => ?_)
-  rw [gysinCoeff_flatPullback D p hp p' hp' hfbase r hflat hr E' hE' k rule' hkr α T',
-    flatPullback_gysinCoeff D p p' r E hE E' hE' hgbase hgflat hgr k rule α T']
+  rw [gysinCoeff_flatPullback D p hp p' hp' hfbase r hflat hr E hE E' hE' hgbase hgflat hgr
+      k rule rule' hkr α T',
+    flatPullback_gysinCoeff D p hp p' hp' hfbase r hflat hr E hE E' hE' hgbase hgflat hgr
+      k rule rule' α T']
   refine finsum_congr fun W => ?_
-  by_cases h0 : α.val W = 0
+  by_cases h0 : α.1 W = 0
   · rw [h0, zero_mul, zero_mul]
-  · rw [← gysinCoeff_flatPullback_integralCycle D p hp p' hp' hfbase r hflat hr E' hE' k rule'
-        hkr (α.property.2 W h0) T',
-      ← flatPullback_gysinCoeff_integralCycle D p p' r E hE E' hE' hgbase hgflat hgr k rule
-        (α.property.2 W h0) T',
-      hprime W (α.property.2 W h0)]
+  · rw [← gysinCoeff_flatPullback_integralCycle D p hp p' hp' hfbase r hflat hr E hE E' hE'
+      hgbase hgflat hgr k rule rule' hkr (α.2.2 W h0) T',
+      ← flatPullback_gysinCoeff_integralCycle D p hp p' hp' hfbase r hflat hr E hE E' hE'
+        hgbase hgflat hgr k rule rule' (α.2.2 W h0) T',
+      hprime W (α.2.2 W h0)]
 
 /-- **Stacks 0ER6 for a prime cycle.**  On the cycle `[W]` of a single integral closed subspace
 `W ⊆ X` of δ-dimension `k + 1` the identity `(i')^* f^* [W] = g^* i^* [W]` holds.
@@ -921,13 +914,14 @@ theorem gysinCycleMap_flatPullbackMap_integralCycle_eq
     gysinCycleMap D p' E' hE' (k + (r : ℤ)) rule'
         (flatPullbackMap D p' hp' p hp f hfbase r hflat hr (k + 1) (k + (r : ℤ) + 1)
           hkr (integralCycle D p (k + 1) W hW)) =
-      flatPullbackMap D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr k
+      flatPullbackMap D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr k
         (k + (r : ℤ)) rfl
         (gysinCycleMap D p E hE k rule (integralCycle D p (k + 1) W hW)) := by
   refine Subtype.ext (funext fun T' => ?_)
-  rw [gysinCoeff_flatPullback_integralCycle D p hp p' hp' hfbase r hflat hr E' hE' k rule' hkr
-      hW T',
-    flatPullback_gysinCoeff_integralCycle D p p' r E hE E' hE' hgbase hgflat hgr k rule hW T']
+  rw [gysinCoeff_flatPullback_integralCycle D p hp p' hp' hfbase r hflat hr E hE E' hE'
+      hgbase hgflat hgr k rule rule' hkr hW T',
+    flatPullback_gysinCoeff_integralCycle D p hp p' hp' hfbase r hflat hr E hE E' hE'
+      hgbase hgflat hgr k rule rule' hW T']
   exact cmp.gysinCoeff_comm W hW T'
 
 /-- **Stacks 0ER6.** In Situation 0EDT let `f : X' ⟶ X` be a flat morphism of relative dimension
@@ -957,11 +951,11 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_comparison
     (hkr : k + 1 + (r : ℤ) = k + (r : ℤ) + 1)
     (cmp : GysinFlatPullbackComparison D p hp p' hp' f hfbase r hflat hr E hE E' hE' g hgbase
       hgflat hgr k rule rule')
-    (hsq : IsPullback g E'.val.ι E.val.ι f) (α : CycleGroup D p (k + 1)) :
+    (hsq : IsPullback g E'.1.ι E.1.ι f) (α : CycleGroup D p (k + 1)) :
     gysinCycleMap D p' E' hE' (k + (r : ℤ)) rule'
         (flatPullbackMap D p' hp' p hp f hfbase r hflat hr (k + 1) (k + (r : ℤ) + 1)
           hkr α) =
-      flatPullbackMap D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g hgbase r hgflat hgr k
+      flatPullbackMap D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g hgbase r hgflat hgr k
         (k + (r : ℤ)) rfl (gysinCycleMap D p E hE k rule α) :=
   gysinCycleMap_flatPullbackMap_eq D p hp p' hp' hfbase r hflat hr E hE E' hE' hgbase hgflat
     hgr k rule rule' hkr hsq (fun _ hW => gysinCycleMap_flatPullbackMap_integralCycle_eq D p

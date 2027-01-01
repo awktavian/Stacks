@@ -147,7 +147,7 @@ theorem presentation_val (i : Fin n) :
 `(presentation J).toExtension.Cotangent` is the source's `J/J²`. -/
 theorem presentation_ker : (presentation J).ker = J := by
   rw [Algebra.Generators.ker_eq_ker_aeval_val]
-  change RingHom.ker (MvPolynomial.aeval (R := Λ) (S₁ := MvPolynomial (Fin n) Λ ⧸ J)
+  show RingHom.ker (MvPolynomial.aeval (R := Λ) (S₁ := MvPolynomial (Fin n) Λ ⧸ J)
     fun i => Ideal.Quotient.mk J (MvPolynomial.X i)) = J
   rw [aeval_mk_X_eq_mkₐ]
   exact Ideal.mk_ker
@@ -175,19 +175,19 @@ noncomputable def tupleOfObj (x : (MvPolynomial (Fin n) Λ ⧸ J) →ₐ[Λ] A) 
 /-- The `i`-th coordinate of the tuple of `x` is the image under `x` of the class of `X i`. -/
 @[simp]
 theorem tupleOfObj_coe (x : (MvPolynomial (Fin n) Λ ⧸ J) →ₐ[Λ] A) (i : Fin n) :
-    (tupleOfObj J A x).val i = x (Ideal.Quotient.mk J (MvPolynomial.X i)) :=
+    (tupleOfObj J A x).1 i = x (Ideal.Quotient.mk J (MvPolynomial.X i)) :=
   rfl
 
 /-- The object `x : R → A` determined by a tuple `(a_1, …, a_n)` annihilating `J`. -/
 noncomputable def objOfTuple (a : {a : Fin n → A // ∀ f ∈ J, MvPolynomial.aeval a f = 0}) :
     (MvPolynomial (Fin n) Λ ⧸ J) →ₐ[Λ] A :=
-  Ideal.Quotient.liftₐ J (MvPolynomial.aeval a.val) a.property
+  Ideal.Quotient.liftₐ J (MvPolynomial.aeval a.1) a.2
 
 /-- The object determined by a tuple sends the class of `p` to `p(a_1, …, a_n)`. -/
 @[simp]
 theorem objOfTuple_mk (a : {a : Fin n → A // ∀ f ∈ J, MvPolynomial.aeval a f = 0})
     (p : MvPolynomial (Fin n) Λ) :
-    objOfTuple J A a (Ideal.Quotient.mk J p) = MvPolynomial.aeval a.val p :=
+    objOfTuple J A a (Ideal.Quotient.mk J p) = MvPolynomial.aeval a.1 p :=
   rfl
 
 /-- An object `x` of `𝒳 = (Sch/Spec R)_{fppf}` over `Spec A`, that is a
@@ -396,8 +396,7 @@ theorem Lift.hom_toRingHom_apply (l : t.Lift) (f : MvPolynomial (Fin n) Λ) :
 `I = Ker(A' → A)`. -/
 theorem Lift.aeval_mem_kernel (l : t.Lift) (f : P.ker) :
     MvPolynomial.aeval l.val (f : MvPolynomial (Fin n) Λ) ∈ t.kernel := by
-  have hf : MvPolynomial.aeval P.val (f : MvPolynomial (Fin n) Λ) = 0 := (mem_ker_iff
-      _).1 f.property
+  have hf : MvPolynomial.aeval P.val (f : MvPolynomial (Fin n) Λ) = 0 := (mem_ker_iff _).1 f.2
   have h := AlgHom.congr_fun l.proj_comp_aeval (f : MvPolynomial (Fin n) Λ)
   rw [AlgHom.comp_apply, AlgHom.comp_apply, hf, map_zero] at h
   exact h
@@ -436,15 +435,15 @@ private theorem Lift.obsHom_sub_obsHom (l l' : t.Lift) (z : P.toExtension.Cotang
 /-- Read in `I` through `Situation.cotangentEquivKernel`, the obstruction map sends the class
 of `f ∈ J` to `f(a'_1, …, a'_n)`. -/
 theorem Lift.coe_cotangentEquivKernel_symm_obsHom_mk (l : t.Lift) (f : P.ker) :
-    ((t.cotangentEquivKernel.symm (l.obsHom (Algebra.Extension.Cotangent.mk f))).val :
+    ((t.cotangentEquivKernel.symm (l.obsHom (Algebra.Extension.Cotangent.mk f))).1 :
         t.thick) =
       MvPolynomial.aeval l.val (f : MvPolynomial (Fin n) Λ) := by
   rw [l.obsHom_mk f, LinearEquiv.symm_apply_apply]
 
 /-- The difference of two families of lifts, read on the variable `x_i`. -/
 theorem Lift.coe_hom_subToKer_X (l l' : t.Lift) (i : Fin n) :
-    ((l.hom.subToKer l'.hom (MvPolynomial.X i)).val : t.thick) = l.val i - l'.val i := by
-  have h : ((l.hom.subToKer l'.hom (MvPolynomial.X i)).val : t.thick) =
+    ((l.hom.subToKer l'.hom (MvPolynomial.X i)).1 : t.thick) = l.val i - l'.val i := by
+  have h : ((l.hom.subToKer l'.hom (MvPolynomial.X i)).1 : t.thick) =
       MvPolynomial.aeval l.val (MvPolynomial.X i) -
         MvPolynomial.aeval l'.val (MvPolynomial.X i) :=
     Algebra.Extension.Hom.subToKer_apply_coe l.hom l'.hom (MvPolynomial.X i)
@@ -523,8 +522,7 @@ theorem obsClass_eq_zero_of_hasLift (l : t.Lift) (h : HasLift t) : obsClass l = 
   have hzero : l₀.obsHom = 0 := by
     refine LinearMap.ext fun z => ?_
     obtain ⟨f, rfl⟩ := exists_cotangent_mk P z
-    have hf : MvPolynomial.aeval P.val (f : MvPolynomial (Fin n) Λ) = 0 := (mem_ker_iff
-        _).1 f.property
+    have hf : MvPolynomial.aeval P.val (f : MvPolynomial (Fin n) Λ) = 0 := (mem_ker_iff _).1 f.2
     rw [LinearMap.zero_apply, l₀.obsHom_mk_eq_zero_iff]
     have hc := MvPolynomial.comp_aeval_apply (f := P.val) y (f : MvPolynomial (Fin n) Λ)
     rw [hf, map_zero] at hc
@@ -547,16 +545,16 @@ theorem hasLift_of_obsClass_eq_zero (l : t.Lift) (h : obsClass l = 0) : HasLift 
     fun i => t.cotangentEquivKernel.symm (δ (P.cotangentSpaceBasis i)) with hε
   have hεval : ∀ i, Algebra.Extension.Cotangent.mk (ε i) = δ (P.cotangentSpaceBasis i) :=
     fun i => t.cotangentEquivKernel.apply_symm_apply _
-  have hεker : ∀ i, t.proj ((ε i).val : t.thick) = 0 := fun i => RingHom.mem_ker.1 (ε i).property
+  have hεker : ∀ i, t.proj ((ε i).1 : t.thick) = 0 := fun i => RingHom.mem_ker.1 (ε i).2
   let l' : t.Lift :=
-    { val := fun i => l.val i - ((ε i).val : t.thick)
+    { val := fun i => l.val i - ((ε i).1 : t.thick)
       proj_val := fun i => by rw [map_sub, hεker i, sub_zero, l.proj_val i] }
   have hsub : l'.hom.sub l.hom = -δ := by
     refine Module.Basis.ext P.cotangentSpaceBasis fun i => ?_
     have h2 : l'.hom.subToKer l.hom (MvPolynomial.X i) = -(ε i) := by
       refine Subtype.ext ?_
       rw [Lift.coe_hom_subToKer_X l' l i]
-      change l.val i - ((ε i).val : t.thick) - l.val i = -((ε i).val : t.thick)
+      show l.val i - ((ε i).1 : t.thick) - l.val i = -((ε i).1 : t.thick)
       ring
     have h3 : Algebra.Extension.Cotangent.mk (-(ε i)) =
         -(δ (P.cotangentSpaceBasis i)) := by
@@ -634,9 +632,9 @@ theorem coe_cotangentEquivKernel_symm_obsHom_pushforward {t₂ : Situation P}
     (f : P.ker) :
     ((t₂.cotangentEquivKernel.symm
           ((l.pushforward ι κ hcomm hobj).obsHom
-            (Algebra.Extension.Cotangent.mk f))).val : t₂.thick) =
+            (Algebra.Extension.Cotangent.mk f))).1 : t₂.thick) =
       ι (((t.cotangentEquivKernel.symm
-        (l.obsHom (Algebra.Extension.Cotangent.mk f))).val : t.thick)) := by
+        (l.obsHom (Algebra.Extension.Cotangent.mk f))).1 : t.thick)) := by
   rw [Lift.coe_cotangentEquivKernel_symm_obsHom_mk,
     Lift.coe_cotangentEquivKernel_symm_obsHom_mk]
   exact (MvPolynomial.comp_aeval_apply (f := l.val) ι _).symm

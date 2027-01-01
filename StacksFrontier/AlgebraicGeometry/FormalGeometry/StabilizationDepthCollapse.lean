@@ -121,8 +121,10 @@ public theorem isZero_localCohomologyModule_atPrime_of_lt_depth
         (⊤ : Submodule (Localization.AtPrime p) (LocalizedModule p.primeCompl M)) ≠ ⊤ := by
       intro h
       have htop : (⊤ : Submodule (Localization.AtPrime p) (LocalizedModule p.primeCompl M)) = ⊥ :=
-        Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ Module.Finite.fg_top h.ge
-          (ringJacobson_eq_maximalIdeal (Localization.AtPrime p)).ge
+        Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ Module.Finite.fg_top h.ge
+          (by simpa using
+            (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal (Localization.AtPrime p))
+              bot_ne_top).ge)
       exact absurd htop (by simp)
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = (n : ℤ) := ⟨i.toNat, (Int.toNat_of_nonneg hnonneg).symm⟩
     have hdepth : ((n + 1 : ℕ) : ℕ∞) ≤
@@ -144,7 +146,7 @@ public theorem isZero_localCohomologyModule_atPrime_of_lt_depth
 
 /-- The extended integer attached to an integer is not `⊤`. -/
 private theorem intCast_lt_top (s : ℤ) : ((s : ℤ) : EInt) < ⊤ := by
-  change (WithBot.some (WithTop.some s)) < (WithBot.some (⊤ : WithTop ℤ))
+  show (WithBot.some (WithTop.some s)) < (WithBot.some (⊤ : WithTop ℤ))
   exact WithBot.coe_lt_coe.2 (WithTop.coe_lt_top _)
 
 /-- In `EInt`, `depth + dim > s` whenever the depth is above `s` and the dimension is not `⊥`,
@@ -167,7 +169,7 @@ private theorem lt_enatToEInt_add_krullDimToEInt {dep : ℕ∞} {dm : WithBot �
       | coe a =>
         have hsum : enatToEInt ((a : ℕ) : ℕ∞) + krullDimToEInt (((b : ℕ) : ℕ∞) : WithBot ℕ∞) =
             (((a + b : ℕ) : ℤ) : EInt) := by
-          change ((a : ℤ) : EInt) + ((b : ℤ) : EInt) = _
+          show ((a : ℤ) : EInt) + ((b : ℤ) : EInt) = _
           push_cast
           rfl
         rw [hsum]

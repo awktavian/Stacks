@@ -55,14 +55,14 @@ the points of `T` are kept and the others are replaced by zero. The support only
 family stays locally finite. -/
 def milnorChainRestrict (T : Set X) (m : ℤ) (n : ℕ) :
     MilnorChainGroup C p m n →+ MilnorChainGroup C p m n where
-  toFun a := ⟨fun x ↦ if (x : X) ∈ T then a.val x else 0, fun U hU ↦ (a.property U hU).subset (by
+  toFun a := ⟨fun x ↦ if (x : X) ∈ T then a.1 x else 0, fun U hU ↦ (a.2 U hU).subset (by
     rintro x ⟨hxU, hx⟩
     refine ⟨hxU, fun h ↦ hx ?_⟩
     simp [h])⟩
   map_zero' := Subtype.ext (funext fun x ↦ by simp)
   map_add' a b := Subtype.ext (funext fun x ↦ by
-    change (if (x : X) ∈ T then a.val x + b.val x else 0) =
-      (if (x : X) ∈ T then a.val x else 0) + (if (x : X) ∈ T then b.val x else 0)
+    change (if (x : X) ∈ T then a.1 x + b.1 x else 0) =
+      (if (x : X) ∈ T then a.1 x else 0) + (if (x : X) ∈ T then b.1 x else 0)
     split_ifs <;> simp)
 
 variable {C p}
@@ -70,18 +70,18 @@ variable {C p}
 /-- At a point of `T`, the restriction of a chain to `T` has the same class as the chain. -/
 theorem milnorChainRestrict_apply_of_mem {T : Set X} {m : ℤ} {n : ℕ} (a : MilnorChainGroup C p m n)
     {x : pointsOfDimension C p m} (hx : (x : X) ∈ T) :
-    (milnorChainRestrict C p T m n a).val x = a.val x := by
+    (milnorChainRestrict C p T m n a).1 x = a.1 x := by
   classical
-  change (if (x : X) ∈ T then a.val x else 0) = a.val x
-  rw [ite_eq_left hx]
+  show (if (x : X) ∈ T then a.1 x else 0) = a.1 x
+  rw [if_pos hx]
 
 /-- At a point outside `T`, the restriction of a chain to `T` has class zero. -/
 theorem milnorChainRestrict_apply_of_notMem {T : Set X} {m : ℤ} {n : ℕ}
     (a : MilnorChainGroup C p m n) {x : pointsOfDimension C p m} (hx : (x : X) ∉ T) :
-    (milnorChainRestrict C p T m n a).val x = 0 := by
+    (milnorChainRestrict C p T m n a).1 x = 0 := by
   classical
-  change (if (x : X) ∈ T then a.val x else 0) = 0
-  rw [ite_eq_right hx]
+  show (if (x : X) ∈ T then a.1 x else 0) = 0
+  rw [if_neg hx]
 
 /-- Restricting twice is restricting to the intersection. -/
 theorem milnorChainRestrict_milnorChainRestrict (T T' : Set X) (m : ℤ) (n : ℕ)
@@ -100,7 +100,7 @@ theorem milnorChainRestrict_milnorChainRestrict (T T' : Set X) (m : ℤ) (n : �
 
 /-- A chain all of whose points lie in `T` is its own restriction to `T`. -/
 theorem milnorChainRestrict_eq_self {T : Set X} {m : ℤ} {n : ℕ} (a : MilnorChainGroup C p m n)
-    (ha : ∀ x : pointsOfDimension C p m, a.val x ≠ 0 → (x : X) ∈ T) :
+    (ha : ∀ x : pointsOfDimension C p m, a.1 x ≠ 0 → (x : X) ∈ T) :
     milnorChainRestrict C p T m n a = a := by
   refine Subtype.ext (funext fun x ↦ ?_)
   by_cases hx : (x : X) ∈ T
@@ -111,7 +111,7 @@ theorem milnorChainRestrict_eq_self {T : Set X} {m : ℤ} {n : ℕ} (a : MilnorC
 
 /-- A chain none of whose points lie in `T` restricts to zero on `T`. -/
 theorem milnorChainRestrict_eq_zero {T : Set X} {m : ℤ} {n : ℕ} (a : MilnorChainGroup C p m n)
-    (ha : ∀ x : pointsOfDimension C p m, a.val x ≠ 0 → (x : X) ∉ T) :
+    (ha : ∀ x : pointsOfDimension C p m, a.1 x ≠ 0 → (x : X) ∉ T) :
     milnorChainRestrict C p T m n a = 0 := by
   refine Subtype.ext (funext fun x ↦ ?_)
   by_cases hx : (x : X) ∈ T
@@ -126,9 +126,9 @@ theorem eq_of_milnorChainRestrict_eq {T : Set X} {m : ℤ} {n : ℕ} {a b : Miln
     (h' : milnorChainRestrict C p Tᶜ m n a = milnorChainRestrict C p Tᶜ m n b) : a = b := by
   refine Subtype.ext (funext fun x ↦ ?_)
   by_cases hx : (x : X) ∈ T
-  · have := congrArg (fun c : MilnorChainGroup C p m n ↦ c.val x) h
+  · have := congrArg (fun c : MilnorChainGroup C p m n ↦ c.1 x) h
     simpa [milnorChainRestrict_apply_of_mem _ hx] using this
-  · have := congrArg (fun c : MilnorChainGroup C p m n ↦ c.val x) h'
+  · have := congrArg (fun c : MilnorChainGroup C p m n ↦ c.1 x) h'
     simpa [milnorChainRestrict_apply_of_mem (T := Tᶜ) _ hx] using this
 
 /-! ### Support of the two differentials -/
@@ -140,11 +140,11 @@ Each contribution to the coefficient at `x'` comes from a point carrying the cha
 specializing to `x'`. -/
 theorem pointwiseMilnorBoundary_apply_eq_zero_of_forall (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
     (x' : pointsOfDimension C p (k + 1))
-    (h : ∀ x : pointsOfDimension C p (k + 2), ξ.val x ≠ 0 → ¬ ((x : X) ⤳ (x' : X))) :
-    (pointwiseMilnorBoundary C p k ξ).val x' = 0 := by
+    (h : ∀ x : pointsOfDimension C p (k + 2), ξ.1 x ≠ 0 → ¬ ((x : X) ⤳ (x' : X))) :
+    (pointwiseMilnorBoundary C p k ξ).1 x' = 0 := by
   rw [pointwiseMilnorBoundary_apply, pointwiseMilnorBoundaryCoeff]
   refine (finsum_congr fun x ↦ ?_).trans finsum_zero
-  by_cases hx : ξ.val x = 0
+  by_cases hx : ξ.1 x = 0
   · exact pointwiseMilnorBoundaryTerm_of_eq_zero C p k ξ hx x'
   · exact pointwiseMilnorBoundaryTerm_of_not_specializes C p k ξ x x' (h x hx)
 
@@ -152,8 +152,8 @@ theorem pointwiseMilnorBoundary_apply_eq_zero_of_forall (k : ℤ) (ξ : Pointwis
 point carrying the chain. -/
 theorem exists_specializes_of_pointwiseMilnorBoundary_apply_ne_zero (k : ℤ)
     (ξ : PointwiseKTwoGroup C p k) {x' : pointsOfDimension C p (k + 1)}
-    (h : (pointwiseMilnorBoundary C p k ξ).val x' ≠ 0) :
-    ∃ x : pointsOfDimension C p (k + 2), ξ.val x ≠ 0 ∧ (x : X) ⤳ (x' : X) := by
+    (h : (pointwiseMilnorBoundary C p k ξ).1 x' ≠ 0) :
+    ∃ x : pointsOfDimension C p (k + 2), ξ.1 x ≠ 0 ∧ (x : X) ⤳ (x' : X) := by
   by_contra hcon
   exact h (pointwiseMilnorBoundary_apply_eq_zero_of_forall k ξ x' fun x hx hs ↦
     hcon ⟨x, hx, hs⟩)
@@ -163,22 +163,22 @@ contribution of a point `x'` is the coefficient of a principal divisor on `closu
 vanishes off that closed set. -/
 theorem pointwiseDivisorDifferential_apply_eq_zero_of_forall (k : ℤ)
     (a : PointwiseKOneGroup C p k) (y : pointsOfDimension C p k)
-    (h : ∀ x : pointsOfDimension C p (k + 1), a.val x ≠ 0 → ¬ ((x : X) ⤳ (y : X))) :
-    (pointwiseDivisorDifferential C p k a).val y = 0 := by
-  apply (milnorKTheoryZeroAddEquiv (X.residueField y.val)).injective
+    (h : ∀ x : pointsOfDimension C p (k + 1), a.1 x ≠ 0 → ¬ ((x : X) ⤳ (y : X))) :
+    (pointwiseDivisorDifferential C p k a).1 y = 0 := by
+  apply (milnorKTheoryZeroAddEquiv (X.residueField y.1)).injective
   rw [pointwiseDivisorDifferential_apply_eq_finsum, map_zero]
   refine (finsum_congr fun x ↦ ?_).trans finsum_zero
-  by_cases hx : a.val x = 0
+  by_cases hx : a.1 x = 0
   · rw [hx, map_zero]
-  · exact pointClosureOrd_eq_zero_of_notMem_closure C p x.val (a.val x)
+  · exact pointClosureOrd_eq_zero_of_notMem_closure C p x.1 (a.1 x)
       fun hy ↦ h x hx (specializes_iff_mem_closure.mpr hy)
 
 /-- A point at which the divisor differential of a chain is nonzero is a specialization of a
 point carrying the chain. -/
 theorem exists_specializes_of_pointwiseDivisorDifferential_apply_ne_zero (k : ℤ)
     (a : PointwiseKOneGroup C p k) {y : pointsOfDimension C p k}
-    (h : (pointwiseDivisorDifferential C p k a).val y ≠ 0) :
-    ∃ x : pointsOfDimension C p (k + 1), a.val x ≠ 0 ∧ (x : X) ⤳ (y : X) := by
+    (h : (pointwiseDivisorDifferential C p k a).1 y ≠ 0) :
+    ∃ x : pointsOfDimension C p (k + 1), a.1 x ≠ 0 ∧ (x : X) ⤳ (y : X) := by
   by_contra hcon
   exact h (pointwiseDivisorDifferential_apply_eq_zero_of_forall k a y fun x hx hs ↦
     hcon ⟨x, hx, hs⟩)
@@ -187,7 +187,7 @@ theorem exists_specializes_of_pointwiseDivisorDifferential_apply_ne_zero (k : �
 zero on `T`.** -/
 theorem milnorChainRestrict_pointwiseMilnorBoundary_eq_zero {T : Set X} (k : ℤ)
     (ξ : PointwiseKTwoGroup C p k)
-    (h : ∀ x : pointsOfDimension C p (k + 2), ξ.val x ≠ 0 → ∀ y ∈ T, ¬ ((x : X) ⤳ y)) :
+    (h : ∀ x : pointsOfDimension C p (k + 2), ξ.1 x ≠ 0 → ∀ y ∈ T, ¬ ((x : X) ⤳ y)) :
     milnorChainRestrict C p T (k + 1) 1 (pointwiseMilnorBoundary C p k ξ) = 0 :=
   milnorChainRestrict_eq_zero _ fun x' hx' hx'T ↦ by
     obtain ⟨x, hx, hs⟩ := exists_specializes_of_pointwiseMilnorBoundary_apply_ne_zero k ξ hx'
@@ -197,7 +197,7 @@ theorem milnorChainRestrict_pointwiseMilnorBoundary_eq_zero {T : Set X} (k : ℤ
 zero on `T`.** -/
 theorem milnorChainRestrict_pointwiseDivisorDifferential_eq_zero {T : Set X} (k : ℤ)
     (a : PointwiseKOneGroup C p k)
-    (h : ∀ x : pointsOfDimension C p (k + 1), a.val x ≠ 0 → ∀ y ∈ T, ¬ ((x : X) ⤳ y)) :
+    (h : ∀ x : pointsOfDimension C p (k + 1), a.1 x ≠ 0 → ∀ y ∈ T, ¬ ((x : X) ⤳ y)) :
     milnorChainRestrict C p T k 0 (pointwiseDivisorDifferential C p k a) = 0 :=
   milnorChainRestrict_eq_zero _ fun y hy hyT ↦ by
     obtain ⟨x, hx, hs⟩ := exists_specializes_of_pointwiseDivisorDifferential_apply_ne_zero k a hy

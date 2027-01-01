@@ -56,6 +56,9 @@ is a site of affine schemes in the sense of
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Stack
 
 universe u t v w
@@ -94,9 +97,9 @@ theorem exists_finite_affine_isCovering_le_of_mem_associatedTopology
           BigFppfOver.exists_finite_affine_covering_refinement B S hS hU hR
         exact ⟨Q, fun _ => ⟨hfin, haff, hcov⟩, hQle⟩
       · refine ⟨⟨Σ V : BigFppfOver B S hS, {g : V ⟶ U // R g}, fun i => i.1,
-          fun i => i.2.val⟩, fun h => absurd h hU, ?_⟩
+          fun i => i.2.1⟩, fun h => absurd h hU, ?_⟩
         rw [PreZeroHypercover.presieve₀, Presieve.ofArrows_le_iff]
-        exact fun i => i.2.property)
+        exact fun i => i.2.2)
     hp T hT
   obtain ⟨hfin, haff, hcov⟩ := hE hy
   exact ⟨E, hfin, haff, hcov, hle⟩
@@ -188,7 +191,7 @@ theorem coversAreCovering_flatLfp :
   refine Precoverage.generate_mem_toGrothendieck
     ⟨fun _ q _ => Functor.IsFiberedInGroupoids.isStronglyCartesian 𝒳.val.isFiberedInGroupoids q, ?_⟩
   rw [GrothendieckTopology.mem_toPrecoverage_iff, Presieve.map_ofArrows]
-  change Sieve.ofArrows _ _ ∈ _
+  show Sieve.ofArrows _ _ ∈ _
   rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
   refine BigFppfSite.ofArrows_mem_topology B _ _ _
     ((Scheme.ofArrows_mem_precoverage_iff _).mpr ⟨fun z => ?_, fun i => hg.mem i⟩)

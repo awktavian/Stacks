@@ -73,13 +73,13 @@ theorem C1573.contains_relativeProj_reesSituation_of_contains_of_isLocallyNoethe
     AlgebraicGeometry.isProper_blowUpToBase I
   have hb : B.Contains (AlgebraicGeometry.blowUp I) :=
     Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (AlgebraicGeometry.blowUpToBase I) hY
-  change (Stacks.Blowup.reesSituation I).relativeProj.size < B.cutoff
+  show (Stacks.Blowup.reesSituation I).relativeProj.size < B.cutoff
   rw [Scheme.size_congr (Stacks.Blowup.reesSituationBlowUpIso I)]
   exact hb
 
 /-- **A morphism over the base between two blowups in the same centre is an isomorphism.** -/
 theorem IsBlowupAlong.C1573.isIso_of_comp_eq {X X' X'' : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} {b' : X'' ⟶ X}
+    {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} {b' : X'' ⟶ X}
     (hb : IsBlowupAlong B S hS Z b) (hb' : IsBlowupAlong B S hS Z b') (f : X'' ⟶ X')
     (hf : f ≫ b = b') : IsIso f := by
   obtain ⟨g, hg, -⟩ := hb'.existsUnique_lift b hb.isPullbackDefined
@@ -175,7 +175,7 @@ theorem C1573.exists_isBlowupAlong_blowUp (V : BigFppfOver B S hS)
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
     (J : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData)
     (Z : ClosedSubspaces B S hS (schemeSpace V).obj)
-    (hZ : Z.val = subschemePoints B S hS (Subobject.mk J.subschemeι)) :
+    (hZ : Z.1 = subschemePoints B S hS (Subobject.mk J.subschemeι)) :
     ∃ (W : BigFppfOver B S hS) (p : W ⟶ V)
       (e : (BigFppfOver.toScheme B S hS).obj W ≅ AlgebraicGeometry.blowUp J),
       e.hom ≫ AlgebraicGeometry.blowUpToBase J = (BigFppfOver.toScheme B S hS).map p ∧
@@ -205,8 +205,8 @@ closed immersion onto it. -/
 theorem C1573.exists_idealSheafData_subschemePoints_eq (V : BigFppfOver B S hS)
     (Z : ClosedSubspaces B S hS (schemeSpace V).obj) :
     ∃ J : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData,
-      Z.val = subschemePoints B S hS (Subobject.mk J.subschemeι) := by
-  obtain ⟨R, j, hj, hZ⟩ := exists_closedImmersion_range B S hS Z.val Z.property
+      Z.1 = subschemePoints B S hS (Subobject.mk J.subschemeι) := by
+  obtain ⟨R, j, hj, hZ⟩ := exists_closedImmersion_range B S hS Z.1 Z.2
   have := hj
   set J := ((BigFppfOver.toScheme B S hS).map j).ker
   have himm := isImmersion_mk_subschemeι J

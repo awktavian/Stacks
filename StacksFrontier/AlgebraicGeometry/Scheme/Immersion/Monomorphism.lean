@@ -105,19 +105,19 @@ inclusion of precisely a subset of its components. -/
 public theorem exists_iso_coproduct_spec_of_mono {ι : Type v} [Small.{u} ι] (k : ι → Type u)
     [∀ i, Field (k i)] {Y : Scheme.{u}}
     (f : Y ⟶ ∐ fun i ↦ Spec (.of (k i))) [Mono f] :
-    ∃ J : Set ι, ∃ e : Y ≅ ∐ fun j : J ↦ Spec (.of (k j.val)),
-      e.hom ≫ Sigma.desc (fun j : J ↦ Sigma.ι (fun i ↦ Spec (.of (k i))) j.val) = f := by
+    ∃ J : Set ι, ∃ e : Y ≅ ∐ fun j : J ↦ Spec (.of (k j.1)),
+      e.hom ≫ Sigma.desc (fun j : J ↦ Sigma.ι (fun i ↦ Spec (.of (k i))) j.1) = f := by
   let J : Set ι := {i | ∃ y : Y, ∃ x : Spec (.of (k i)),
     f y = Sigma.ι (fun i ↦ Spec (.of (k i))) i x}
-  let g : (∐ fun j : J ↦ Spec (.of (k j.val))) ⟶ ∐ fun i ↦ Spec (.of (k i)) :=
-    Sigma.desc (fun j : J ↦ Sigma.ι (fun i ↦ Spec (.of (k i))) j.val)
+  let g : (∐ fun j : J ↦ Spec (.of (k j.1))) ⟶ ∐ fun i ↦ Spec (.of (k i)) :=
+    Sigma.desc (fun j : J ↦ Sigma.ι (fun i ↦ Spec (.of (k i))) j.1)
   have : IsOpenImmersion f := isOpenImmersion_to_coproduct_spec_of_mono k f
   have : IsOpenImmersion g := by
     dsimp [g]
     apply isOpenImmersion_sigmaDesc
     intro i j hij
     simpa [Function.onFun_apply, disjoint_iff, TopologicalSpace.Opens.ext_iff] using
-      disjoint_opensRange_sigmaι (fun i ↦ Spec (.of (k i))) i.val j.val
+      disjoint_opensRange_sigmaι (fun i ↦ Spec (.of (k i))) i.1 j.1
         (fun h ↦ hij (Subtype.ext h))
   have hrange : Set.range f = Set.range g := by
     ext z
@@ -125,14 +125,14 @@ public theorem exists_iso_coproduct_spec_of_mono {ι : Type v} [Small.{u} ι] (k
     · rintro ⟨y, rfl⟩
       obtain ⟨i, x, hx'⟩ := exists_sigmaι_eq (fun i ↦ Spec (.of (k i))) (f y)
       have hi : i ∈ J := ⟨y, x, hx'.symm⟩
-      refine ⟨Sigma.ι (fun j : J ↦ Spec (.of (k j.val))) ⟨i, hi⟩ x, ?_⟩
+      refine ⟨Sigma.ι (fun j : J ↦ Spec (.of (k j.1))) ⟨i, hi⟩ x, ?_⟩
       dsimp [g]
-      rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]; exact hx'
+      rw [← Scheme.Hom.comp_apply, Sigma.ι_desc]; exact hx'
     · rintro ⟨z, rfl⟩
-      obtain ⟨j, x, hx⟩ := exists_sigmaι_eq (fun j : J ↦ Spec (.of (k j.val))) z
-      obtain ⟨y, x', hy⟩ := j.property
+      obtain ⟨j, x, hx⟩ := exists_sigmaι_eq (fun j : J ↦ Spec (.of (k j.1))) z
+      obtain ⟨y, x', hy⟩ := j.2
       refine ⟨y, ?_⟩
-      rw [← hx, ← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
+      rw [← hx, ← Scheme.Hom.comp_apply, Sigma.ι_desc]
       simpa only [Subsingleton.elim x x'] using hy
   exact ⟨J, IsOpenImmersion.isoOfRangeEq f g hrange,
     IsOpenImmersion.isoOfRangeEq_hom_fac f g hrange⟩

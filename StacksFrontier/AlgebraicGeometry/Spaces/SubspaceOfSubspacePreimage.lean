@@ -122,10 +122,10 @@ theorem range_homOfLe_eq_preimage_ι {C : Type*} [Category C] {F : C ⥤ Type*}
     {G G' : Subfunctor F} (h : G ≤ G') :
     Subfunctor.range (Subfunctor.homOfLe h) = G.preimage G'.ι := by
   ext i y
-  change y ∈ Set.range ((Subfunctor.homOfLe h).app i) ↔ (G'.ι.app i) y ∈ G.obj i
-  refine ⟨?_, fun hy ↦ ⟨⟨y.val, hy⟩, Subtype.ext rfl⟩⟩
+  show y ∈ Set.range ((Subfunctor.homOfLe h).app i) ↔ (G'.ι.app i) y ∈ G.obj i
+  refine ⟨?_, fun hy ↦ ⟨⟨y.1, hy⟩, Subtype.ext rfl⟩⟩
   rintro ⟨x, rfl⟩
-  exact x.property
+  exact x.2
 
 /-- **Morphisms out of equal subfunctors are identified.**  Two morphisms to a common target out
 of two subfunctors of `F` which are equal, and which agree on every section of `F` belonging to
@@ -138,24 +138,23 @@ theorem heq_hom_of_eq {C : Type*} [Category C] {F H : C ⥤ Type w} {G₁ G₂ :
   subst h
   refine heq_of_eq ?_
   ext i x
-  exact hab i x.val x.property x.property
+  exact hab i x.1 x.2 x.2
 
 end CategoryTheory.Subfunctor
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {W : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS W.obj)
+    {W : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS W.1)
 
 /-! ### The image copy and the inverse image agree -/
 
 /-- **The image copy of [Stacks Project, Tag 02YX].**  A closed subspace `Z` of `W` contained in
 a closed subspace `Y` of `W`, regarded as a closed subspace of `Y` through the range of the
 inclusion `Z.toFunctor ⟶ Y.toFunctor`. -/
-noncomputable def closedSubspaceOfLe (hZY : Z.val ≤ Y.val) :
-    ClosedSubspaces B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj :=
-  ⟨Subfunctor.range (Subfunctor.homOfLe hZY),
-      isClosedSubspace_of_le B S hS Z.val Y.val Z.property hZY⟩
+noncomputable def closedSubspaceOfLe (hZY : Z.1 ≤ Y.1) :
+    ClosedSubspaces B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1 :=
+  ⟨Subfunctor.range (Subfunctor.homOfLe hZY), isClosedSubspace_of_le B S hS Z.1 Y.1 Z.2 hZY⟩
 
 /-- **The identification.**  For closed subspaces `Z ⊆ Y` of `W` the inverse image of `Z` along
 the inclusion `j : Y ⟶ W` of [Stacks Project, Tag 083Q] is the image copy of
@@ -163,7 +162,7 @@ the inclusion `j : Y ⟶ W` of [Stacks Project, Tag 083Q] is the image copy of
 
 `AlgebraicGeometry.Space.IsClosedSubspace` is a `Prop`, so the equality of the two underlying
 subfunctors — `CategoryTheory.Subfunctor.range_homOfLe_eq_preimage_ι` — is the whole content. -/
-theorem preimageSubspace_eq_closedSubspaceOfLe (hZY : Z.val ≤ Y.val) :
+theorem preimageSubspace_eq_closedSubspaceOfLe (hZY : Z.1 ≤ Y.1) :
     preimageSubspace B S hS (subspaceInclusion B S hS W Y) Z =
       closedSubspaceOfLe B S hS Y Z hZY :=
   Subtype.ext (Subfunctor.range_homOfLe_eq_preimage_ι hZY).symm
@@ -172,28 +171,28 @@ theorem preimageSubspace_eq_closedSubspaceOfLe (hZY : Z.val ≤ Y.val) :
 
 /-- **The conormal modules of the two spellings are identified.**  `𝒞_{j⁻¹(Z)/Y}` and `𝒞_{Z/Y}`,
 the latter read at the image copy of [Stacks Project, Tag 02YX], are the same module. -/
-theorem heq_conormalModule_closedSubspaceOfLe (hZY : Z.val ≤ Y.val) :
-    HEq (conormalModule B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
+theorem heq_conormalModule_closedSubspaceOfLe (hZY : Z.1 ≤ Y.1) :
+    HEq (conormalModule B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
         (preimageSubspace B S hS (subspaceInclusion B S hS W Y) Z))
-      (conormalModule B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
+      (conormalModule B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
         (closedSubspaceOfLe B S hS Y Z hZY)) := by
   rw [preimageSubspace_eq_closedSubspaceOfLe B S hS Y Z hZY]
 
 /-- **The defining ideal sheaves of the two spellings are identified.** -/
-theorem heq_definingIdealSheaf_closedSubspaceOfLe (hZY : Z.val ≤ Y.val) :
-    HEq (definingIdealSheaf B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
+theorem heq_definingIdealSheaf_closedSubspaceOfLe (hZY : Z.1 ≤ Y.1) :
+    HEq (definingIdealSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
         (preimageSubspace B S hS (subspaceInclusion B S hS W Y) Z))
-      (definingIdealSheaf B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
+      (definingIdealSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
         (closedSubspaceOfLe B S hS Y Z hZY)) := by
   rw [preimageSubspace_eq_closedSubspaceOfLe B S hS Y Z hZY]
 
 /-- **The projection of the image copy onto `Z`**, the inverse of the isomorphism of `Z` onto its
 image inside `Y`.  `CategoryTheory.Subfunctor.homOfLe` is a monomorphism, so
 `CategoryTheory.Subfunctor.toRange` of it is an isomorphism. -/
-noncomputable def closedSubspaceOfLeProjection (hZY : Z.val ≤ Y.val) :
-    (⟨(closedSubspaceOfLe B S hS Y Z hZY).val.toFunctor,
-        (closedSubspaceOfLe B S hS Y Z hZY).property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) :=
+noncomputable def closedSubspaceOfLeProjection (hZY : Z.1 ≤ Y.1) :
+    (⟨(closedSubspaceOfLe B S hS Y Z hZY).1.toFunctor,
+        (closedSubspaceOfLe B S hS Y Z hZY).2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) :=
   ObjectProperty.homMk (asIso (Subfunctor.toRange (Subfunctor.homOfLe hZY))).inv
 
 /-- Morphisms of algebraic spaces out of equal subfunctors of a common presheaf are identified as
@@ -201,7 +200,7 @@ soon as the underlying morphisms of presheaves are. -/
 private theorem heq_homMk_of_eq {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {G₁ G₂ : Subfunctor F}
     (h : G₁ = G₂) (h₁ : IsAlgebraicSpace B S hS G₁.toFunctor)
     (h₂ : IsAlgebraicSpace B S hS G₂.toFunctor) {T : AlgebraicSpaces B S hS}
-    (a : G₁.toFunctor ⟶ T.obj) (b : G₂.toFunctor ⟶ T.obj) (hab : HEq a b) :
+    (a : G₁.toFunctor ⟶ T.1) (b : G₂.toFunctor ⟶ T.1) (hab : HEq a b) :
     HEq (ObjectProperty.homMk a : (⟨G₁.toFunctor, h₁⟩ : AlgebraicSpaces B S hS) ⟶ T)
       (ObjectProperty.homMk b : (⟨G₂.toFunctor, h₂⟩ : AlgebraicSpaces B S hS) ⟶ T) := by
   subst h
@@ -224,41 +223,40 @@ fibre-product square of [Stacks Project, Tag 083Q] and the projection
 For the image copy this is `AlgebraicGeometry.Space.inv_toRange_comp`: the inverse followed by
 `CategoryTheory.Subfunctor.homOfLe` is the inclusion of the range, and
 `CategoryTheory.Subfunctor.homOfLe` does not change the underlying section. -/
-theorem heq_preimageProjection_closedSubspaceOfLeProjection (hZY : Z.val ≤ Y.val) :
+theorem heq_preimageProjection_closedSubspaceOfLeProjection (hZY : Z.1 ≤ Y.1) :
     HEq (preimageProjection B S hS (subspaceInclusion B S hS W Y) Z)
       (closedSubspaceOfLeProjection B S hS Y Z hZY) := by
   have hval : ∀ (i : (BigFppfOver B S hS)ᵒᵖ)
       (y : (Subfunctor.range (Subfunctor.homOfLe hZY)).toFunctor.obj i),
-      (((asIso (Subfunctor.toRange (Subfunctor.homOfLe hZY))).inv.app i) y).val = y.val.val := by
+      (((asIso (Subfunctor.toRange (Subfunctor.homOfLe hZY))).inv.app i) y).1 = y.1.1 := by
     intro i y
     have h1 : (Subfunctor.homOfLe hZY).app i
-          ((asIso (Subfunctor.toRange (Subfunctor.homOfLe hZY))).inv.app i y) = y.val :=
+          ((asIso (Subfunctor.toRange (Subfunctor.homOfLe hZY))).inv.app i y) = y.1 :=
       congrArg (fun k ↦ k y) (congr_app (inv_toRange_comp (Subfunctor.homOfLe hZY)) i)
     exact congrArg Subtype.val h1
   exact heq_homMk_of_eq B S hS (Subfunctor.range_homOfLe_eq_preimage_ι hZY).symm _ _
-    (T := (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
-    (Z.val.fromPreimage Y.val.ι)
+    (T := (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z.1.fromPreimage Y.1.ι)
     (asIso (Subfunctor.toRange (Subfunctor.homOfLe hZY))).inv
     (Subfunctor.heq_hom_of_eq (Subfunctor.range_homOfLe_eq_preimage_ι hZY).symm _ _
       fun i x h₁ h₂ ↦ (Subtype.ext (hval i ⟨x, h₂⟩)).symm)
 
 /-! ### The transported invertibility statement -/
 
-variable {X' : AlgebraicSpaces B S hS} (XX : ClosedSubspaces B S hS X'.obj) (g : W ⟶ X')
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨XX.val.toFunctor, XX.property.1⟩ : AlgebraicSpaces B S hS))
+variable {X' : AlgebraicSpaces B S hS} (XX : ClosedSubspaces B S hS X'.1) (g : W ⟶ X')
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨XX.1.toFunctor, XX.2.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS W Z ≫ g = f ≫ subspaceInclusion B S hS X' XX)
 
 /-- The projection of the inverse image and that of the image copy stay identified after
 composition with the vertical morphism of the lower square. -/
-private theorem heq_preimageProjection_comp (hZY : Z.val ≤ Y.val) :
+private theorem heq_preimageProjection_comp (hZY : Z.1 ≤ Y.1) :
     HEq (preimageProjection B S hS (subspaceInclusion B S hS W Y) Z ≫ f)
       (closedSubspaceOfLeProjection B S hS Y Z hZY ≫ f) :=
   heq_comp_right B S hS
     (congrArg
-      (fun A : ClosedSubspaces B S hS
-          (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj ↦
-        (⟨A.val.toFunctor, A.property.1⟩ : AlgebraicSpaces B S hS))
+      (fun A : ClosedSubspaces B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1 ↦
+        (⟨A.1.toFunctor, A.2.1⟩ : AlgebraicSpaces B S hS))
       (preimageSubspace_eq_closedSubspaceOfLe B S hS Y Z hZY))
     (heq_preimageProjection_closedSubspaceOfLeProjection B S hS Y Z hZY) f
 
@@ -268,12 +266,12 @@ include hsq in
 inverse image `j⁻¹(Z)` with a closed subspace `Zc ⊆ Y` and of the composite projection with a
 morphism `q`. -/
 theorem square_comp_of_eq_preimageSubspace
-    {Zc : ClosedSubspaces B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj}
+    {Zc : ClosedSubspaces B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1}
     (hZc : preimageSubspace B S hS (subspaceInclusion B S hS W Y) Z = Zc)
-    {q : (⟨Zc.val.toFunctor, Zc.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨XX.val.toFunctor, XX.property.1⟩ : AlgebraicSpaces B S hS)}
+    {q : (⟨Zc.1.toFunctor, Zc.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨XX.1.toFunctor, XX.2.1⟩ : AlgebraicSpaces B S hS)}
     (hq : HEq (preimageProjection B S hS (subspaceInclusion B S hS W Y) Z ≫ f) q) :
-    subspaceInclusion B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) Zc ≫
+    subspaceInclusion B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) Zc ≫
         subspaceInclusion B S hS W Y ≫ g = q ≫ subspaceInclusion B S hS X' XX := by
   subst hZc
   obtain rfl := eq_of_heq hq
@@ -283,8 +281,8 @@ include hsq in
 /-- **The composed square at the pair `(Z ⊆ Y) → (X ⊆ X')`.**  The commutativity datum that the
 canonical map of [Stacks Project, Tag 04CP] of that square takes, with `Z` read inside `Y`
 through the image copy of [Stacks Project, Tag 02YX]. -/
-theorem closedSubspaceOfLe_square_comp (hZY : Z.val ≤ Y.val) :
-    subspaceInclusion B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
+theorem closedSubspaceOfLe_square_comp (hZY : Z.1 ≤ Y.1) :
+    subspaceInclusion B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
           (closedSubspaceOfLe B S hS Y Z hZY) ≫ subspaceInclusion B S hS W Y ≫ g =
       (closedSubspaceOfLeProjection B S hS Y Z hZY ≫ f) ≫ subspaceInclusion B S hS X' XX :=
   square_comp_of_eq_preimageSubspace B S hS Y Z XX g f hsq
@@ -301,7 +299,7 @@ Both identifications are hypotheses in `subst`-able position, so the proof subst
 and appeals to the theorem at the inverse-image spelling; the commutativity datum the canonical
 map takes is `AlgebraicGeometry.Space.square_comp_of_eq_preimageSubspace`, transported the same
 way, so nothing beyond the two identifications is assumed. -/
-theorem isIso_conormalMap_of_eq_preimageSubspace_of_splitting (hZY : Z.val ≤ Y.val)
+theorem isIso_conormalMap_of_eq_preimageSubspace_of_splitting (hZY : Z.1 ≤ Y.1)
     (γ : conormalModule B S hS W Z ⟶
       (modulePullback B S hS (subspaceInclusion B S hS W Z)).obj
         (definingIdealSheaf B S hS W Y).toSheafOfModules)
@@ -313,10 +311,10 @@ theorem isIso_conormalMap_of_eq_preimageSubspace_of_splitting (hZY : Z.val ≤ Y
           conormalModule B S hS W Z from
         (modulePullback B S hS (subspaceInclusion B S hS W Z)).map
           (definingIdealSheafHomOfLe B S hS Y Z hZY)))
-    {Zc : ClosedSubspaces B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj}
+    {Zc : ClosedSubspaces B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1}
     (hZc : preimageSubspace B S hS (subspaceInclusion B S hS W Y) Z = Zc)
-    {q : (⟨Zc.val.toFunctor, Zc.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨XX.val.toFunctor, XX.property.1⟩ : AlgebraicSpaces B S hS)}
+    {q : (⟨Zc.1.toFunctor, Zc.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨XX.1.toFunctor, XX.2.1⟩ : AlgebraicSpaces B S hS)}
     (hq : HEq (preimageProjection B S hS (subspaceInclusion B S hS W Y) Z ≫ f) q) :
     IsIso (conormalMap B S hS Zc XX (subspaceInclusion B S hS W Y ≫ g) q
       (square_comp_of_eq_preimageSubspace B S hS Y Z XX g f hsq hZc hq)) := by
@@ -336,7 +334,7 @@ inverse-image spelling of its lower-left corner traded for the image copy, throu
 `AlgebraicGeometry.Space.heq_preimageProjection_closedSubspaceOfLeProjection`.  It is the shape in
 which the proof of [Stacks Project, Tag 06D8] states the identification
 `𝒞_{Z/Z'} = i^*𝒞_{X/X'}`. -/
-theorem isIso_conormalMap_closedSubspaceOfLe_of_definingIdealSheafSplitting (hZY : Z.val ≤ Y.val)
+theorem isIso_conormalMap_closedSubspaceOfLe_of_definingIdealSheafSplitting (hZY : Z.1 ≤ Y.1)
     (γ : conormalModule B S hS W Z ⟶
       (modulePullback B S hS (subspaceInclusion B S hS W Z)).obj
         (definingIdealSheaf B S hS W Y).toSheafOfModules)

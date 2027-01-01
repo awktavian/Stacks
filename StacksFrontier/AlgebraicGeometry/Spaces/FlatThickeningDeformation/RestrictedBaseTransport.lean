@@ -97,7 +97,7 @@ theorem lift_naturality {U U' : Cᵒᵖ} (p : U ⟶ U') (m : I₁.val.obj U) :
   have nA : φA.hom.app U' (A₁.obj.map p (show A₁.obj.obj U from ι₁.val.app U m)) =
       A₀.obj.map p (φA.hom.app U (show A₁.obj.obj U from ι₁.val.app U m)) :=
     ConcreteCategory.congr_hom (φA.hom.naturality p) _
-  change (show A₀.obj.obj U' from ι₀.val.app U' (e U' (I₁.val.map p m))) =
+  show (show A₀.obj.obj U' from ι₀.val.app U' (e U' (I₁.val.map p m))) =
     (show A₀.obj.obj U' from ι₀.val.app U' (I₀.val.map p (e U m)))
   rw [he U' (I₁.val.map p m), n1, nA, n0, he U m]
 
@@ -114,7 +114,7 @@ theorem lift_map_smul (U : Cᵒᵖ) (a : A₁.obj.obj U) (m : I₁.val.obj U) :
       (show A₀.obj.obj U from φA.hom.app U a) *
         (show A₀.obj.obj U from ι₀.val.app U (e U m)) :=
     (ι₀.val.app U).hom.map_smul (φA.hom.app U a) (e U m)
-  change (show A₀.obj.obj U from ι₀.val.app U (e U (π₁.hom.app U a • m))) =
+  show (show A₀.obj.obj U from ι₀.val.app U (e U (π₁.hom.app U a • m))) =
     (show A₀.obj.obj U from ι₀.val.app U
       ((show R₀.obj.obj U from φR.hom.app U (π₁.hom.app U a)) • e U m))
   rw [hc, he U (π₁.hom.app U a • m), s0, s1, _root_.map_mul, he U m]
@@ -132,7 +132,7 @@ theorem lift_bijective [IsIso φA] [IsIso φR]
   refine ⟨fun m m' h => ?_, fun n => ?_⟩
   · apply hinj₁ U
     apply (SheafOfModules.bijective_hom_app_of_isIso φA U).1
-    change φA.hom.app U (show A₁.obj.obj U from ι₁.val.app U m) =
+    show φA.hom.app U (show A₁.obj.obj U from ι₁.val.app U m) =
       φA.hom.app U (show A₁.obj.obj U from ι₁.val.app U m')
     rw [← he U m, ← he U m', h]
   · obtain ⟨a, ha⟩ := (SheafOfModules.bijective_hom_app_of_isIso φA U).2
@@ -140,13 +140,13 @@ theorem lift_bijective [IsIso φA] [IsIso φR]
     have hc := sheaf_comp_apply_eq comm U a
     have h0 : π₁.hom.app U a = 0 := by
       apply (SheafOfModules.bijective_hom_app_of_isIso φR U).1
-      change (show R₀.obj.obj U from φR.hom.app U (π₁.hom.app U a)) =
+      show (show R₀.obj.obj U from φR.hom.app U (π₁.hom.app U a)) =
         (show R₀.obj.obj U from φR.hom.app U 0)
       rw [hc, _root_.map_zero, ha]
       exact hzero _ n
     obtain ⟨m, hm⟩ := huniv U a h0
     refine ⟨m, hinj _ ?_⟩
-    change (show A₀.obj.obj U from ι₀.val.app U (e U m)) =
+    show (show A₀.obj.obj U from ι₀.val.app U (e U m)) =
       (show A₀.obj.obj U from ι₀.val.app U n)
     rw [he U m, hm, ha]
 
@@ -216,7 +216,7 @@ theorem bijective_comp_map_of_val_app_eq (σ : R₁ ⟶ R₀) [IsIso σ] (a : R�
     funext k
     simp only [Function.comp_apply, Functor.map_comp]
     rfl
-  change Function.Bijective (fun k : G ⟶ M => ((e.hom ≫ (restrictScalars.{u} σ).map c) ≫
+  show Function.Bijective (fun k : G ⟶ M => ((e.hom ≫ (restrictScalars.{u} σ).map c) ≫
       (restrictScalars.{u} (σ ≫ a)).map k : I₁ ⟶
         (restrictScalars.{u} σ).obj ((restrictScalars.{u} a).obj M)))
   rw [he]
@@ -229,10 +229,9 @@ end SheafOfModules
 namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.val)
-  {Y₀ X : AlgebraicSpaces B S hS} (ρ : Y₀ ≅
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.1)
+  {Y₀ X : AlgebraicSpaces B S hS} (ρ : Y₀ ≅ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
   (t : X ⟶ Y₀)
 
 /-- **The extension problem of `t` over the restriction of the thickening `Z ⊂ Y'` to `Y₀`**:
@@ -253,35 +252,26 @@ def restrictedProblem :
 instance search. -/
 theorem restrictedPostcomp_isContinuous :
     (smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).IsContinuous
-      (SmallEtale.topology B S hS Y₀.obj)
-      (SmallEtale.topology B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) :=
+      (SmallEtale.topology B S hS Y₀.1)
+      (SmallEtale.topology B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) :=
   smallEtalePostcomp_isContinuous B S hS _ _
 
 attribute [local instance] restrictedPostcomp_isContinuous
 
--- instance search for this times out at the uses below; it is the instance from finite limits
-local instance restrictedPostcomp_preservesFiniteProducts_RestrictedBaseTransport :
-    PreservesFiniteProducts
-      ((smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).sheafPushforwardContinuous
-        (Type u) (SmallEtale.topology B S hS Y₀.obj)
-        (SmallEtale.topology B S hS
-            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)) :=
-  instPreservesFiniteProductsOfPreservesFiniteLimits _
-
 /-- Restriction along `ρ` of sheaves of commutative rings on the small étale site of `Z`. -/
 abbrev restrictedRingRes :=
   Deformation.AlgebraExtension.ringRes
-    (J := SmallEtale.topology B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
-    (SmallEtale.topology B S hS Y₀.obj)
+    (J := SmallEtale.topology B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+    (SmallEtale.topology B S hS Y₀.1)
     (smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
 
 /-- The inverse image along the étale `ρ` is restriction along `ρ` (Stacks 03LV). -/
 def restrictionRingIso
     (A : Sheaf (SmallEtale.topology B S hS
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) CommRingCat.{u}) :
+      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) CommRingCat.{u}) :
     (smallEtaleInverseImageRing B S hS ρ.hom).obj A ≅ (restrictedRingRes ρ).obj A :=
-  inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS Y₀.obj)
-    (SmallEtale.topology B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
+  inverseImageCommRingRestrictionIso (SmallEtale.topology B S hS Y₀.1)
+    (SmallEtale.topology B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
     (smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
     (smallEtaleRingedToposHom B S hS ρ.hom).toToposHom
     (smallToposMorphismTypeU_inverseImageIso B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)) A
@@ -289,12 +279,11 @@ def restrictionRingIso
 /-- `restrictionRingIso ρ` is natural in the sheaf of commutative rings. -/
 theorem restrictionRingIso_naturality
     {A A' : Sheaf (SmallEtale.topology B S hS
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S
-          hS).obj) CommRingCat.{u}} (m : A ⟶ A') :
+      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) CommRingCat.{u}} (m : A ⟶ A') :
     (smallEtaleInverseImageRing B S hS ρ.hom).map m ≫ (restrictionRingIso ρ A').hom =
       (restrictionRingIso ρ A).hom ≫ (restrictedRingRes ρ).map m :=
-  inverseImageCommRingRestrictionIso_naturality (SmallEtale.topology B S hS Y₀.obj)
-    (SmallEtale.topology B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
+  inverseImageCommRingRestrictionIso_naturality (SmallEtale.topology B S hS Y₀.1)
+    (SmallEtale.topology B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
     (smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
     (smallEtaleRingedToposHom B S hS ρ.hom).toToposHom
     (smallToposMorphismTypeU_inverseImageIso B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)) m
@@ -303,7 +292,7 @@ theorem restrictionRingIso_naturality
 identification of the inverse image along the étale `ρ` with restriction (Stacks 03LV). -/
 def restrictedRingIso
     (A : Sheaf (SmallEtale.topology B S hS
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) CommRingCat.{u}) :
+      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) CommRingCat.{u}) :
     (smallEtaleInverseImageRing B S hS (t ≫ ρ.hom)).obj A ≅
       (smallEtaleInverseImageRing B S hS t).obj ((restrictedRingRes ρ).obj A) :=
   ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS t ρ.hom).app A).symm ≪≫
@@ -312,8 +301,7 @@ def restrictedRingIso
 /-- `restrictedRingIso ρ t` is natural in the sheaf of commutative rings. -/
 theorem restrictedRingIso_naturality
     {A A' : Sheaf (SmallEtale.topology B S hS
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S
-          hS).obj) CommRingCat.{u}} (m : A ⟶ A') :
+      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) CommRingCat.{u}} (m : A ⟶ A') :
     (smallEtaleInverseImageRing B S hS (t ≫ ρ.hom)).map m ≫ (restrictedRingIso ρ t A').hom =
       (restrictedRingIso ρ t A).hom ≫
         (smallEtaleInverseImageRing B S hS t).map ((restrictedRingRes ρ).map m) := by
@@ -403,7 +391,7 @@ theorem restrictedTheta_comp :
       (inverseImageCommRingFunctor (restrictedProblem hZ ρ t).f.toToposHom).map
           (restrictedProblem hZ ρ t).baseReduction ≫
         (restrictedProblem hZ ρ t).f.fSharpInverseImage := by
-  change (restrictedRingIso ρ t (baseExtension hZ).extension).inv ≫
+  show (restrictedRingIso ρ t (baseExtension hZ).extension).inv ≫
       (smallEtaleInverseImageRing B S hS (t ≫ ρ.hom)).map (baseExtension hZ).reduction ≫
         (smallEtaleRingedToposHom B S hS (t ≫ ρ.hom)).fSharpInverseImage = _
   rw [fSharp_comp_eq, ← Category.assoc ((smallEtaleInverseImageRing B S hS _).map _),
@@ -414,7 +402,7 @@ theorem restrictedTheta_comp :
 
 /-- The reduction of the thickened base of the restricted problem kills the image of a section
 of the base ideal of `problem (t ≫ ρ)` under `(t ≫ ρ)⁻¹ ≅ t⁻¹ρ^*`. -/
-theorem restrictedIdeal_reduction (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem restrictedIdeal_reduction (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : (problem (t ≫ ρ.hom) hZ).I.val.obj U) :
     ((inverseImageCommRingFunctor (restrictedProblem hZ ρ t).f.toToposHom).map
         (restrictedProblem hZ ρ t).baseReduction).hom.app U
@@ -423,7 +411,7 @@ theorem restrictedIdeal_reduction (U : (SmallEtale B S hS X.obj)ᵒᵖ)
   have hc := sheaf_comp_apply_eq (restrictedRingIso_comm hZ ρ t) U
     ((problem (t ≫ ρ.hom) hZ).idealInclusion.val.app U x)
   refine hc.symm.trans ?_
-  change (restrictedReducedIso ρ t).hom.hom.app U
+  show (restrictedReducedIso ρ t).hom.hom.app U
     (((smallEtaleInverseImageRing B S hS (t ≫ ρ.hom)).map (baseExtension hZ).reduction).hom.app U
       ((problem (t ≫ ρ.hom) hZ).idealInclusion.val.app U x)) = 0
   rw [show ((smallEtaleInverseImageRing B S hS (t ≫ ρ.hom)).map
@@ -433,14 +421,14 @@ theorem restrictedIdeal_reduction (U : (SmallEtale B S hS X.obj)ᵒᵖ)
 
 /-- The section of the base ideal of the restricted problem with the same image as a section of
 the base ideal of `problem (t ≫ ρ)`. -/
-def restrictedIdealApp (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+def restrictedIdealApp (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : (problem (t ≫ ρ.hom) hZ).I.val.obj U) : (restrictedProblem hZ ρ t).I.val.obj U :=
   ((restrictedProblem hZ ρ t).idealUniversal U _
     (restrictedIdeal_reduction hZ ρ t U x)).exists.choose
 
 /-- The image of `restrictedIdealApp x` in the thickened base of the restricted problem is the
 image of `x` under `(t ≫ ρ)⁻¹ ≅ t⁻¹ρ^*`. -/
-theorem incl_restrictedIdealApp (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem incl_restrictedIdealApp (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : (problem (t ≫ ρ.hom) hZ).I.val.obj U) :
     (show ((inverseImageCommRingFunctor (restrictedProblem hZ ρ t).f.toToposHom).obj
         (restrictedProblem hZ ρ t).baseExtension).obj.obj U from
@@ -452,7 +440,7 @@ theorem incl_restrictedIdealApp (U : (SmallEtale B S hS X.obj)ᵒᵖ)
 
 /-- `(t ≫ ρ)⁻¹𝒪_Z ≅ t⁻¹𝒪_{Y₀}` as an isomorphism of sheaves of rings. -/
 abbrev restrictedReducedRingIso :=
-  (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
+  (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
     (restrictedReducedIso ρ t)
 
 /-- Restriction of scalars along `(t ≫ ρ)⁻¹𝒪_Z ≅ t⁻¹𝒪_{Y₀}`. -/
@@ -466,41 +454,38 @@ def restrictedScalarResFullyFaithful : (restrictedScalarRes ρ t).FullyFaithful 
 
 /-- `restrictedRingIso_comm` as an equality of maps of sheaves of rings. -/
 theorem restrictedMaps_comm' :
-    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((inverseImageCommRingFunctor (problem (t ≫ ρ.hom) hZ).f.toToposHom).map
           (problem (t ≫ ρ.hom) hZ).baseReduction) ≫ (restrictedReducedRingIso ρ t).hom =
-      (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
           (restrictedRingIso ρ t (baseExtension hZ).extension).hom ≫
-        (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
           ((inverseImageCommRingFunctor (restrictedProblem hZ ρ t).f.toToposHom).map
             (restrictedProblem hZ ρ t).baseReduction) := by
   have h := congrArg
-    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
     (restrictedRingIso_comm hZ ρ t)
   rw [Functor.map_comp, Functor.map_comp] at h
   exact h
 
 /-- The inclusion of the base ideal of the restricted problem into its thickened base is
 injective on sections. -/
-theorem injective_restrictedIdealInclusion (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
+theorem injective_restrictedIdealInclusion (V : (SmallEtale B S hS X.1)ᵒᵖ) :
     Function.Injective ((restrictedProblem hZ ρ t).idealInclusion.val.app V) := fun a _ h =>
   ((restrictedProblem hZ ρ t).idealUniversal V _
     ((restrictedProblem hZ ρ t).idealZero V a)).unique rfl h.symm
 
 /-- The inverse image of the reduction of the thickened base of `problem (t ≫ ρ)` is locally
 surjective. -/
-theorem isLocallySurjective_problem_comp_baseReduction :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
+instance isLocallySurjective_problem_comp_baseReduction :
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
       (problem (t ≫ ρ.hom) hZ).baseReductionInverseImagePresheafHom :=
   isLocallySurjective_forget_inverseImage_baseReduction hZ (t ≫ ρ.hom)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.FlatThickeningDeformation.isLocallySurjective_problem_comp_baseReduction
 
 /-- The inverse image of the reduction of the thickened base of `problem (t ≫ ρ)`, as a map of
 sheaves of rings, is locally surjective. -/
 theorem isLocallySurjective_restrictedBaseReduction :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
       ((sheafCompose (smallEtaleRingedTopos B S hS X).J (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((inverseImageCommRingFunctor (problem (t ≫ ρ.hom) hZ).f.toToposHom).map
           (problem (t ≫ ρ.hom) hZ).baseReduction)).hom :=
@@ -511,7 +496,7 @@ modules over `(t ≫ ρ)⁻¹𝒪_Z ≅ t⁻¹𝒪_{Y₀}`: sectionwise `restric
 because it is semilinear over the thickened bases and their reductions are locally surjective. -/
 def restrictedIdealLift :
     (problem (t ≫ ρ.hom) hZ).I ⟶ (restrictedScalarRes ρ t).obj (restrictedProblem hZ ρ t).I :=
-  SheafOfModules.SameSite.lift (φA := (sheafCompose (SmallEtale.topology B S hS X.obj)
+  SheafOfModules.SameSite.lift (φA := (sheafCompose (SmallEtale.topology B S hS X.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).map
         (restrictedRingIso ρ t (baseExtension hZ).extension).hom)
       (restrictedReducedRingIso ρ t).hom
@@ -519,21 +504,21 @@ def restrictedIdealLift :
     (restrictedMaps_comm' hZ ρ t) (isLocallySurjective_restrictedBaseReduction hZ ρ t)
 
 /-- On sections, `restrictedIdealLift` is `restrictedIdealApp`. -/
-theorem restrictedIdealLift_val_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem restrictedIdealLift_val_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : (problem (t ≫ ρ.hom) hZ).I.val.obj U) :
     (restrictedIdealLift hZ ρ t).val.app U x = restrictedIdealApp hZ ρ t U x :=
   rfl
 
 /-- `restrictedIdealLift` is an isomorphism. -/
 theorem isIso_restrictedIdealLift : IsIso (restrictedIdealLift hZ ρ t) :=
-  have : IsIso ((sheafCompose (SmallEtale.topology B S hS X.obj)
+  have : IsIso ((sheafCompose (SmallEtale.topology B S hS X.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).map
         (restrictedRingIso ρ t (baseExtension hZ).extension).hom) :=
-    inferInstanceAs (IsIso ((sheafCompose (SmallEtale.topology B S hS X.obj)
+    inferInstanceAs (IsIso ((sheafCompose (SmallEtale.topology B S hS X.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).mapIso
         (restrictedRingIso ρ t (baseExtension hZ).extension)).hom)
   Stacks.SheafOfModules.isIso_of_bijective_val_app _ fun U =>
-    SheafOfModules.SameSite.lift_bijective (φA := (sheafCompose (SmallEtale.topology B S hS X.obj)
+    SheafOfModules.SameSite.lift_bijective (φA := (sheafCompose (SmallEtale.topology B S hS X.1)
         (forget₂ CommRingCat.{u} RingCat.{u})).map
         (restrictedRingIso ρ t (baseExtension hZ).extension).hom)
       (restrictedReducedRingIso ρ t).hom
@@ -576,7 +561,7 @@ theorem forget_fSharp_comp_eq :
 
 /-- On sections, `restrictedIdealMap` is `restrictedIdealIso` followed by the prescribed map of
 the restricted problem. -/
-theorem restrictedIdealMap_val_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem restrictedIdealMap_val_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : (problem (t ≫ ρ.hom) hZ).I.val.obj U) :
     (restrictedIdealMap hZ ρ t P).val.app U x =
       (restrictedProblem hZ ρ t).c.val.app U ((restrictedIdealIso hZ ρ t).hom.val.app U x) := by
@@ -585,7 +570,7 @@ theorem restrictedIdealMap_val_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
   have hc := (restrictedProblem hZ ρ t).isCompatible_toAlgebraExtension (Iso.refl _)
     (Category.id_comp _) P U (restrictedIdealApp hZ ρ t U x)
   refine Eq.trans ?_ hc
-  change (restrictedQ hZ ρ t P).algebraMap.hom.app U
+  show (restrictedQ hZ ρ t P).algebraMap.hom.app U
       ((restrictedRingIso ρ t (baseExtension hZ).extension).hom.hom.app U
         ((problem (t ≫ ρ.hom) hZ).idealInclusion.val.app U x)) =
     (restrictedQ hZ ρ t P).algebraMap.hom.app U
@@ -645,7 +630,7 @@ theorem isCompatible_restrictedExtension :
   have h1 := (problem (t ≫ ρ.hom) hZ).incl_idealMap (restrictedTheta hZ ρ t)
     (restrictedTheta_comp hZ ρ t) (restrictedQ hZ ρ t P) U x
   have h3 : restrictedIdealMap hZ ρ t P = (problem (t ≫ ρ.hom) hZ).c ≫
-      (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.1)
         (forget₂ CommRingCat.{u} RingCat.{u})).map
           (problem (t ≫ ρ.hom) hZ).f.fSharpInverseImage)).map
           (asIso (restrictedKernelMap hZ ρ t P)).symm.inv :=
@@ -729,7 +714,7 @@ theorem restrictedBase_coherence (j : Y₀ ⟶ Y') (hj : ρ.hom ≫ subspaceIncl
   have ha := smallEtaleRingedToposHom_compInverseImageRingIso_inv_assoc B S hS t ρ.hom
     (subspaceInclusion B S hS Y' Z) (smallEtaleRingedTopos B S hS Y').O
   simp only [eqToHom_refl, Category.id_comp]
-  change _ ≫ (smallEtaleInverseImageRing B S hS t).map
+  show _ ≫ (smallEtaleInverseImageRing B S hS t).map
       ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS ρ.hom
         (subspaceInclusion B S hS Y' Z)).inv.app _ ≫ (restrictionRingIso ρ _).hom) =
     _ ≫ (smallEtaleRingedToposHom_compInverseImageRingIso B S hS t ρ.hom).inv.app _ ≫

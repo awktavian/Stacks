@@ -136,7 +136,7 @@ theorem abGamma_eq_of_eq_on_topOneHypercover (h : IsTopOneHypercover JA W P p₁
     (𝒢 : Sheaf JA Ab.{w}) {s s' : (Sheaf.Γ JA Ab.{w}).obj 𝒢}
     (hss : ∀ k, Sheaf.ΓRes 𝒢 (op (W k)) s = Sheaf.ΓRes 𝒢 (op (W k)) s') : s = s' :=
   (abGammaEquivSections JA 𝒢).injective
-    (sections_eq_of_eq_on_topOneHypercover h (forgetSheaf JA 𝒢).property fun k => by
+    (sections_eq_of_eq_on_topOneHypercover h (forgetSheaf JA 𝒢).cond fun k => by
       rw [abGammaEquivSections_val, abGammaEquivSections_val]
       exact hss k)
 
@@ -151,7 +151,7 @@ theorem existsUnique_abGamma_of_matching (h : IsTopOneHypercover JA W P p₁ p�
     (hx : ∀ k l m, (𝒢.obj ⋙ forget Ab.{w}).map (p₁ k l m).op (x k) =
       (𝒢.obj ⋙ forget Ab.{w}).map (p₂ k l m).op (x l)) :
     ∃! s : (Sheaf.Γ JA Ab.{w}).obj 𝒢, ∀ k, Sheaf.ΓRes 𝒢 (op (W k)) s = x k := by
-  obtain ⟨t, ht, -⟩ := existsUnique_sections_of_matching h (forgetSheaf JA 𝒢).property x hx
+  obtain ⟨t, ht, -⟩ := existsUnique_sections_of_matching h (forgetSheaf JA 𝒢).cond x hx
   have key := fun k => ΓRes_abGammaEquivSections_symm JA 𝒢 t (op (W k))
   exact ⟨(abGammaEquivSections JA 𝒢).symm t, fun k => (key k).trans (ht k),
     fun s hs => abGamma_eq_of_eq_on_topOneHypercover JA h 𝒢
@@ -264,7 +264,7 @@ theorem abelianGlobalSections_colimit_pullback_of_colimit :
     refine ⟨j, a, t, (CategoryTheory.Iso.toEquiv (asIso
       ((forgetSheaf K.toGrothendieck 𝒢).obj.map
         (eqToHom (congrArg op (Functor.congr_obj (hu a) X)))))).injective ?_⟩
-    exact ht.trans (s.property (eqToHom (congrArg op (Functor.congr_obj (hu a) X)))).symm
+    exact ht.trans (s.2 (eqToHom (congrArg op (Functor.congr_obj (hu a) X)))).symm
   have hsep : ∀ (i : D.I) (X : D.C i) (j : D.I) (a : j ⟶ i)
       (t t' : (forgetSheaf (D.J j) (F.obj j)).obj.obj (op ((D.u a).obj X))),
       (Functor.whiskerRight (ι j) (forget Ab.{max u₁ u₂ w})).app (op ((D.u a).obj X)) t =

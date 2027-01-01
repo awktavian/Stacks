@@ -164,8 +164,10 @@ adjoint of the restriction functor `j^{-1}`. -/
 noncomputable def jShriekAdjunction : jShriek00A7 X U ⊣ restMod X U :=
   SheafOfModules.pullbackPushforwardAdjunction _
 
-/-- Mathlib's abstract left adjoints `jpShriek` and `jShriek00A7` are left adjoint to the
-restriction functors on presheaves and on sheaves of modules (by their definition). -/
+-- isDefEq transparency bump: infer jFun through sheaf-of-rings defs
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The extension-by-zero functors `j_{p!}` and `j_!` are left adjoint to the restriction
+functors on presheaves and on sheaves of modules. -/
 @[sga "2 I 1.7" "special case",
   sga "4 IV 11.3.1" "special case",
   sga "4 IV 14.2" "partial",

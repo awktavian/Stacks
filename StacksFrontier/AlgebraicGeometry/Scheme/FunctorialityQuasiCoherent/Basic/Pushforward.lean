@@ -106,47 +106,47 @@ public theorem exists_pow_smul_res_eq_zero_of_isCompact
     exact ⟨0, by rw [pow_zero, one_smul]; exact section_eq_zero_of_le_bot M le_rfl x⟩
   · intro S hS V IH hUW x hx
     have hSW : S ≤ W := le_sup_left.trans hUW
-    have hVW : V.val ≤ W := le_sup_right.trans hUW
-    set gV : Γ(X, V.val) := X.presheaf.map (homOfLE hVW).op g with hgV
-    have hB1eq : X.basicOpen gV = V.val ⊓ X.basicOpen g := X.basicOpen_res g (homOfLE hVW).op
-    set xS : Γ(M, S) := M.presheaf.map (homOfLE (le_sup_left : S ≤ S ⊔ V.val)).op x with hxS
-    set xV : Γ(M, V.val) := M.presheaf.map (homOfLE (le_sup_right : V.val ≤ S ⊔ V.val)).op x
+    have hVW : V.1 ≤ W := le_sup_right.trans hUW
+    set gV : Γ(X, V.1) := X.presheaf.map (homOfLE hVW).op g with hgV
+    have hB1eq : X.basicOpen gV = V.1 ⊓ X.basicOpen g := X.basicOpen_res g (homOfLE hVW).op
+    set xS : Γ(M, S) := M.presheaf.map (homOfLE (le_sup_left : S ≤ S ⊔ V.1)).op x with hxS
+    set xV : Γ(M, V.1) := M.presheaf.map (homOfLE (le_sup_right : V.1 ≤ S ⊔ V.1)).op x
       with hxV
     -- the restriction of `xS` to `S ⊓ D(g)` vanishes
     have hxS0 : M.presheaf.map (homOfLE (inf_le_left : S ⊓ X.basicOpen g ≤ S)).op xS = 0 := by
-      have h1 := res_res M (le_sup_left : S ≤ S ⊔ V.val)
+      have h1 := res_res M (le_sup_left : S ≤ S ⊔ V.1)
         (inf_le_left : S ⊓ X.basicOpen g ≤ S) (inf_le_left.trans le_sup_left) x
-      have h2 := res_res M (inf_le_left : (S ⊔ V.val) ⊓ X.basicOpen g ≤ S ⊔ V.val)
-        (inf_le_inf le_sup_left le_rfl : S ⊓ X.basicOpen g ≤ (S ⊔ V.val) ⊓ X.basicOpen g)
+      have h2 := res_res M (inf_le_left : (S ⊔ V.1) ⊓ X.basicOpen g ≤ S ⊔ V.1)
+        (inf_le_inf le_sup_left le_rfl : S ⊓ X.basicOpen g ≤ (S ⊔ V.1) ⊓ X.basicOpen g)
         (inf_le_left.trans le_sup_left) x
       rw [hxS, h1, ← h2, hx, map_zero]
     obtain ⟨n₁, hn₁⟩ := IH hSW xS hxS0
     -- affine keystone on `V`
-    let : Module Γ(X, V.val) Γ(M, X.basicOpen gV) :=
-      Module.compHom _ (algebraMap Γ(X, V.val) Γ(X, X.basicOpen gV))
-    have : IsScalarTower Γ(X, V.val) Γ(X, X.basicOpen gV) Γ(M, X.basicOpen gV) :=
+    let : Module Γ(X, V.1) Γ(M, X.basicOpen gV) :=
+      Module.compHom _ (algebraMap Γ(X, V.1) Γ(X, X.basicOpen gV))
+    have : IsScalarTower Γ(X, V.1) Γ(X, X.basicOpen gV) Γ(M, X.basicOpen gV) :=
       IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-    have := isLocalizedModule_basicOpen M V.property gV
-    have hB1A : X.basicOpen gV ≤ (S ⊔ V.val) ⊓ X.basicOpen g :=
+    have := isLocalizedModule_basicOpen M V.2 gV
+    have hB1A : X.basicOpen gV ≤ (S ⊔ V.1) ⊓ X.basicOpen g :=
       hB1eq.trans_le (inf_le_inf le_sup_right le_rfl)
     have hxV0 : restrictBasicOpenₗ M gV xV = 0 := by
-      have h1 := res_res M (le_sup_right : V.val ≤ S ⊔ V.val)
+      have h1 := res_res M (le_sup_right : V.1 ≤ S ⊔ V.1)
         (X.basicOpen_le gV) ((X.basicOpen_le gV).trans le_sup_right) x
-      have h2 := res_res M (inf_le_left : (S ⊔ V.val) ⊓ X.basicOpen g ≤ S ⊔ V.val)
+      have h2 := res_res M (inf_le_left : (S ⊔ V.1) ⊓ X.basicOpen g ≤ S ⊔ V.1)
         hB1A ((X.basicOpen_le gV).trans le_sup_right) x
-      change M.presheaf.map (homOfLE (X.basicOpen_le gV)).op xV = 0
+      show M.presheaf.map (homOfLE (X.basicOpen_le gV)).op xV = 0
       rw [hxV, h1, ← h2, hx, map_zero]
     obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq
       (S := Submonoid.powers gV) (f := restrictBasicOpenₗ M gV)
       (x₁ := xV) (x₂ := 0) (by rw [hxV0, map_zero])
-    have hn₂ : gV ^ c.property.choose = (c : Γ(X, V.val)) := c.property.choose_spec
-    have hcV : gV ^ c.property.choose • xV = 0 := by
+    have hn₂ : gV ^ c.2.choose = (c : Γ(X, V.1)) := c.2.choose_spec
+    have hcV : gV ^ c.2.choose • xV = 0 := by
       rw [hn₂]
       rwa [smul_zero] at hc
-    set n₂ := c.property.choose with hn₂def
+    set n₂ := c.2.choose with hn₂def
     -- combine over the two-element cover
     refine ⟨max n₁ n₂, ?_⟩
-    refine section_eq_of_res_eq_sup M (le_sup_left : S ≤ S ⊔ V.val) le_sup_right le_rfl ?_ ?_
+    refine section_eq_of_res_eq_sup M (le_sup_left : S ≤ S ⊔ V.1) le_sup_right le_rfl ?_ ?_
     · -- on S
       rw [map_zero, map_smul, map_pow, resRing_res hUW le_sup_left hSW g, ← hxS,
         ← Nat.sub_add_cancel (le_max_left n₁ n₂), pow_add, mul_smul, hn₁, smul_zero]
@@ -183,30 +183,30 @@ public theorem exists_res_eq_pow_smul_of_isCompact
     exact (section_eq_zero_of_le_bot M inf_le_left y).symm
   · intro S hS V IH hUW y
     have hSW : S ≤ W := le_sup_left.trans hUW
-    have hVW : V.val ≤ W := le_sup_right.trans hUW
-    set gV : Γ(X, V.val) := X.presheaf.map (homOfLE hVW).op g with hgV
-    have hB1eq : X.basicOpen gV = V.val ⊓ X.basicOpen g := X.basicOpen_res g (homOfLE hVW).op
+    have hVW : V.1 ≤ W := le_sup_right.trans hUW
+    set gV : Γ(X, V.1) := X.presheaf.map (homOfLE hVW).op g with hgV
+    have hB1eq : X.basicOpen gV = V.1 ⊓ X.basicOpen g := X.basicOpen_res g (homOfLE hVW).op
     have hB1W : X.basicOpen gV ≤ W := (X.basicOpen_le gV).trans hVW
-    have hB1A : X.basicOpen gV ≤ (S ⊔ V.val) ⊓ X.basicOpen g :=
+    have hB1A : X.basicOpen gV ≤ (S ⊔ V.1) ⊓ X.basicOpen g :=
       hB1eq.trans_le (inf_le_inf le_sup_right le_rfl)
     -- S side: the induction hypothesis
     set yS : Γ(M, S ⊓ X.basicOpen g) :=
       M.presheaf.map (homOfLE (inf_le_inf le_sup_left le_rfl :
-        S ⊓ X.basicOpen g ≤ (S ⊔ V.val) ⊓ X.basicOpen g)).op y with hyS
+        S ⊓ X.basicOpen g ≤ (S ⊔ V.1) ⊓ X.basicOpen g)).op y with hyS
     obtain ⟨xS, n₁, hn₁⟩ := IH hSW yS
     -- V side: the affine keystone's surjectivity
-    let : Module Γ(X, V.val) Γ(M, X.basicOpen gV) :=
-      Module.compHom _ (algebraMap Γ(X, V.val) Γ(X, X.basicOpen gV))
-    have : IsScalarTower Γ(X, V.val) Γ(X, X.basicOpen gV) Γ(M, X.basicOpen gV) :=
+    let : Module Γ(X, V.1) Γ(M, X.basicOpen gV) :=
+      Module.compHom _ (algebraMap Γ(X, V.1) Γ(X, X.basicOpen gV))
+    have : IsScalarTower Γ(X, V.1) Γ(X, X.basicOpen gV) Γ(M, X.basicOpen gV) :=
       IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-    have := isLocalizedModule_basicOpen M V.property gV
+    have := isLocalizedModule_basicOpen M V.2 gV
     set yV : Γ(M, X.basicOpen gV) := M.presheaf.map (homOfLE hB1A).op y with hyV
     obtain ⟨⟨xV, c⟩, hc⟩ := IsLocalizedModule.surj (S := Submonoid.powers gV)
       (f := restrictBasicOpenₗ M gV) yV
-    have hn₂ : gV ^ c.property.choose = (c : Γ(X, V.val)) := c.property.choose_spec
-    set n₂ := c.property.choose with hn₂def
+    have hn₂ : gV ^ c.2.choose = (c : Γ(X, V.1)) := c.2.choose_spec
+    set n₂ := c.2.choose with hn₂def
     -- the compHom action unfolds to the restricted scalar acting through the native action
-    have hc' : X.presheaf.map (homOfLE (X.basicOpen_le gV)).op (c : Γ(X, V.val)) • yV
+    have hc' : X.presheaf.map (homOfLE (X.basicOpen_le gV)).op (c : Γ(X, V.1)) • yV
         = M.presheaf.map (homOfLE (X.basicOpen_le gV)).op xV := hc
     have hres : X.presheaf.map (homOfLE (X.basicOpen_le gV)).op gV
         = X.presheaf.map (homOfLE hB1W).op g :=
@@ -218,7 +218,7 @@ public theorem exists_res_eq_pow_smul_of_isCompact
     -- normalize both candidates to the common exponent `n = max n₁ n₂`
     set n := max n₁ n₂ with hn
     set xS' : Γ(M, S) := X.presheaf.map (homOfLE hSW).op g ^ (n - n₁) • xS with hxS'
-    set xV' : Γ(M, V.val) := gV ^ (n - n₂) • xV with hxV'
+    set xV' : Γ(M, V.1) := gV ^ (n - n₂) • xV with hxV'
     have hS' : M.presheaf.map (homOfLE (inf_le_left : S ⊓ X.basicOpen g ≤ S)).op xS'
         = X.presheaf.map (homOfLE ((inf_le_left : S ⊓ X.basicOpen g ≤ S).trans hSW)).op g ^ n
           • yS := by
@@ -232,103 +232,103 @@ public theorem exists_res_eq_pow_smul_of_isCompact
         Nat.sub_add_cancel (le_max_right n₁ n₂)]
     clear_value xS' xV'
     -- the overlap `O = S ⊓ V` is quasi-compact inside the quasi-separated `W`
-    have hO : IsCompact ((S ⊓ V.val : X.Opens) : Set X) := by
+    have hO : IsCompact ((S ⊓ V.1 : X.Opens) : Set X) := by
       rw [TopologicalSpace.Opens.coe_inf]
-      exact hsep (S : Set X) (V.val : Set X) (fun a ha => hSW ha) S.isOpen hS
-        (fun a ha => hVW ha) V.val.isOpen V.property.isCompact
-    have hOW : S ⊓ V.val ≤ W := inf_le_left.trans hSW
+      exact hsep (S : Set X) (V.1 : Set X) (fun a ha => hSW ha) S.isOpen hS
+        (fun a ha => hVW ha) V.1.isOpen V.2.isCompact
+    have hOW : S ⊓ V.1 ≤ W := inf_le_left.trans hSW
     -- the difference of the two normalized candidates dies on `O ⊓ D(g)` …
-    set δ : Γ(M, S ⊓ V.val) :=
-      M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.val ≤ S)).op xS'
-        - M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.val ≤ V.val)).op xV' with hδ
-    have hODB1 : (S ⊓ V.val) ⊓ X.basicOpen g ≤ X.basicOpen gV :=
+    set δ : Γ(M, S ⊓ V.1) :=
+      M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.1 ≤ S)).op xS'
+        - M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.1 ≤ V.1)).op xV' with hδ
+    have hODB1 : (S ⊓ V.1) ⊓ X.basicOpen g ≤ X.basicOpen gV :=
       (inf_le_inf inf_le_right le_rfl).trans hB1eq.ge
     have hδ0 : M.presheaf.map
-        (homOfLE (inf_le_left : (S ⊓ V.val) ⊓ X.basicOpen g ≤ S ⊓ V.val)).op δ = 0 := by
+        (homOfLE (inf_le_left : (S ⊓ V.1) ⊓ X.basicOpen g ≤ S ⊓ V.1)).op δ = 0 := by
       rw [hδ, map_sub]
       have eS : M.presheaf.map
-          (homOfLE (inf_le_left : (S ⊓ V.val) ⊓ X.basicOpen g ≤ S ⊓ V.val)).op
-            (M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.val ≤ S)).op xS')
+          (homOfLE (inf_le_left : (S ⊓ V.1) ⊓ X.basicOpen g ≤ S ⊓ V.1)).op
+            (M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.1 ≤ S)).op xS')
           = X.presheaf.map (homOfLE ((inf_le_left.trans hOW) :
-              (S ⊓ V.val) ⊓ X.basicOpen g ≤ W)).op g ^ n
+              (S ⊓ V.1) ⊓ X.basicOpen g ≤ W)).op g ^ n
             • M.presheaf.map (homOfLE ((inf_le_inf inf_le_left le_rfl).trans
                 (inf_le_inf le_sup_left le_rfl)) :
-                (S ⊓ V.val) ⊓ X.basicOpen g ⟶ (S ⊔ V.val) ⊓ X.basicOpen g).op y := by
-        rw [res_res M (inf_le_left : S ⊓ V.val ≤ S)
-          (inf_le_left : (S ⊓ V.val) ⊓ X.basicOpen g ≤ S ⊓ V.val)
+                (S ⊓ V.1) ⊓ X.basicOpen g ⟶ (S ⊔ V.1) ⊓ X.basicOpen g).op y := by
+        rw [res_res M (inf_le_left : S ⊓ V.1 ≤ S)
+          (inf_le_left : (S ⊓ V.1) ⊓ X.basicOpen g ≤ S ⊓ V.1)
           ((inf_le_inf inf_le_left le_rfl).trans inf_le_left), ← res_res M
           (inf_le_left : S ⊓ X.basicOpen g ≤ S)
           (inf_le_inf inf_le_left le_rfl :
-            (S ⊓ V.val) ⊓ X.basicOpen g ≤ S ⊓ X.basicOpen g)
+            (S ⊓ V.1) ⊓ X.basicOpen g ≤ S ⊓ X.basicOpen g)
           ((inf_le_inf inf_le_left le_rfl).trans inf_le_left), hS', map_smul, map_pow,
           resRing_res (inf_le_left.trans hSW) (inf_le_inf inf_le_left le_rfl)
             (inf_le_left.trans hOW) g, hyS, res_res M _ _ ((inf_le_inf inf_le_left le_rfl).trans
               (inf_le_inf le_sup_left le_rfl))]
       have eV : M.presheaf.map
-          (homOfLE (inf_le_left : (S ⊓ V.val) ⊓ X.basicOpen g ≤ S ⊓ V.val)).op
-            (M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.val ≤ V.val)).op xV')
+          (homOfLE (inf_le_left : (S ⊓ V.1) ⊓ X.basicOpen g ≤ S ⊓ V.1)).op
+            (M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.1 ≤ V.1)).op xV')
           = X.presheaf.map (homOfLE ((inf_le_left.trans hOW) :
-              (S ⊓ V.val) ⊓ X.basicOpen g ≤ W)).op g ^ n
+              (S ⊓ V.1) ⊓ X.basicOpen g ≤ W)).op g ^ n
             • M.presheaf.map (homOfLE ((inf_le_inf inf_le_left le_rfl).trans
                 (inf_le_inf le_sup_left le_rfl)) :
-                (S ⊓ V.val) ⊓ X.basicOpen g ⟶ (S ⊔ V.val) ⊓ X.basicOpen g).op y := by
-        rw [res_res M (inf_le_right : S ⊓ V.val ≤ V.val)
-          (inf_le_left : (S ⊓ V.val) ⊓ X.basicOpen g ≤ S ⊓ V.val)
-          ((inf_le_left : (S ⊓ V.val) ⊓ X.basicOpen g ≤ S ⊓ V.val).trans inf_le_right), ← res_res M
+                (S ⊓ V.1) ⊓ X.basicOpen g ⟶ (S ⊔ V.1) ⊓ X.basicOpen g).op y := by
+        rw [res_res M (inf_le_right : S ⊓ V.1 ≤ V.1)
+          (inf_le_left : (S ⊓ V.1) ⊓ X.basicOpen g ≤ S ⊓ V.1)
+          ((inf_le_left : (S ⊓ V.1) ⊓ X.basicOpen g ≤ S ⊓ V.1).trans inf_le_right), ← res_res M
           (X.basicOpen_le gV) hODB1
-          ((inf_le_left : (S ⊓ V.val) ⊓ X.basicOpen g ≤ S ⊓ V.val).trans inf_le_right), hV',
+          ((inf_le_left : (S ⊓ V.1) ⊓ X.basicOpen g ≤ S ⊓ V.1).trans inf_le_right), hV',
           map_smul, map_pow,
           resRing_res hB1W hODB1 (inf_le_left.trans hOW) g, hyV,
           res_res M hB1A hODB1 ((inf_le_inf inf_le_left le_rfl).trans
             (inf_le_inf le_sup_left le_rfl))]
       rw [eS, eV, sub_self]
     -- … so a power of `g` equalizes them on the overlap (torsion half)
-    obtain ⟨m, hm⟩ := exists_pow_smul_res_eq_zero_of_isCompact M g (S ⊓ V.val) hO hOW δ hδ0
-    have hglue : M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.val ≤ S)).op
+    obtain ⟨m, hm⟩ := exists_pow_smul_res_eq_zero_of_isCompact M g (S ⊓ V.1) hO hOW δ hδ0
+    have hglue : M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.1 ≤ S)).op
           (X.presheaf.map (homOfLE hSW).op g ^ m • xS')
-        = M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.val ≤ V.val)).op
+        = M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.1 ≤ V.1)).op
           (gV ^ m • xV') := by
       have h1 : X.presheaf.map (homOfLE hOW).op g ^ m
-            • M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.val ≤ S)).op xS'
+            • M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.1 ≤ S)).op xS'
           - X.presheaf.map (homOfLE hOW).op g ^ m
-            • M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.val ≤ V.val)).op xV' = 0 := by
+            • M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.1 ≤ V.1)).op xV' = 0 := by
         rwa [← smul_sub, ← hδ]
       have h2 := sub_eq_zero.mp h1
-      have hL : M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.val ≤ S)).op
+      have hL : M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.1 ≤ S)).op
             (X.presheaf.map (homOfLE hSW).op g ^ m • xS')
           = X.presheaf.map (homOfLE hOW).op g ^ m
-            • M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.val ≤ S)).op xS' := by
-        rw [map_smul, map_pow, resRing_res hSW (inf_le_left : S ⊓ V.val ≤ S) hOW g]
-      have hR : M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.val ≤ V.val)).op
+            • M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.1 ≤ S)).op xS' := by
+        rw [map_smul, map_pow, resRing_res hSW (inf_le_left : S ⊓ V.1 ≤ S) hOW g]
+      have hR : M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.1 ≤ V.1)).op
             (gV ^ m • xV')
           = X.presheaf.map (homOfLE hOW).op g ^ m
-            • M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.val ≤ V.val)).op xV' := by
+            • M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.1 ≤ V.1)).op xV' := by
         rw [map_smul, map_pow,
-          (congrArg (X.presheaf.map (homOfLE (inf_le_right : S ⊓ V.val ≤ V.val)).op) hgV).trans
-            (resRing_res hVW (inf_le_right : S ⊓ V.val ≤ V.val) hOW g)]
+          (congrArg (X.presheaf.map (homOfLE (inf_le_right : S ⊓ V.1 ≤ V.1)).op) hgV).trans
+            (resRing_res hVW (inf_le_right : S ⊓ V.1 ≤ V.1) hOW g)]
       rw [hL, hR]
       exact h2
     -- compatibility of the two candidates on the overlaps
     have hcompat : TopCat.Presheaf.IsCompatible M.presheaf
-        (fun b : Bool => cond b S V.val)
-        (fun b => Bool.rec (motive := fun b => Γ(M, cond b S V.val))
+        (fun b : Bool => cond b S V.1)
+        (fun b => Bool.rec (motive := fun b => Γ(M, cond b S V.1))
           (gV ^ m • xV') (X.presheaf.map (homOfLE hSW).op g ^ m • xS') b) := by
       intro i j
       cases i <;> cases j
-      · exact congrArg (fun (h : V.val ⊓ V.val ⟶ V.val) => M.presheaf.map h.op (gV ^ m • xV'))
+      · exact congrArg (fun (h : V.1 ⊓ V.1 ⟶ V.1) => M.presheaf.map h.op (gV ^ m • xV'))
           (Subsingleton.elim _ _)
       · -- `V` against `S`: transport `hglue` along `V ⊓ S ≤ S ⊓ V`
-        change M.presheaf.map (homOfLE (inf_le_left : V.val ⊓ S ≤ V.val)).op (gV ^ m • xV')
-          = M.presheaf.map (homOfLE (inf_le_right : V.val ⊓ S ≤ S)).op
+        show M.presheaf.map (homOfLE (inf_le_left : V.1 ⊓ S ≤ V.1)).op (gV ^ m • xV')
+          = M.presheaf.map (homOfLE (inf_le_right : V.1 ⊓ S ≤ S)).op
               (X.presheaf.map (homOfLE hSW).op g ^ m • xS')
-        rw [← res_res M (inf_le_right : S ⊓ V.val ≤ V.val)
-            (le_inf inf_le_right inf_le_left : V.val ⊓ S ≤ S ⊓ V.val) inf_le_left,
-          ← res_res M (inf_le_left : S ⊓ V.val ≤ S)
-            (le_inf inf_le_right inf_le_left : V.val ⊓ S ≤ S ⊓ V.val) inf_le_right, hglue]
+        rw [← res_res M (inf_le_right : S ⊓ V.1 ≤ V.1)
+            (le_inf inf_le_right inf_le_left : V.1 ⊓ S ≤ S ⊓ V.1) inf_le_left,
+          ← res_res M (inf_le_left : S ⊓ V.1 ≤ S)
+            (le_inf inf_le_right inf_le_left : V.1 ⊓ S ≤ S ⊓ V.1) inf_le_right, hglue]
       · -- `S` against `V`: `hglue`
-        change M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.val ≤ S)).op
+        show M.presheaf.map (homOfLE (inf_le_left : S ⊓ V.1 ≤ S)).op
               (X.presheaf.map (homOfLE hSW).op g ^ m • xS')
-          = M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.val ≤ V.val)).op (gV ^ m • xV')
+          = M.presheaf.map (homOfLE (inf_le_right : S ⊓ V.1 ≤ V.1)).op (gV ^ m • xV')
         exact hglue
       · exact congrArg (fun (h : S ⊓ S ⟶ S) => M.presheaf.map h.op
             (X.presheaf.map (homOfLE hSW).op g ^ m • xS'))
@@ -336,56 +336,56 @@ public theorem exists_res_eq_pow_smul_of_isCompact
     -- glue the two candidates over the cover `{S, V}` of `S ⊔ V`
     obtain ⟨x', hx', -⟩ := TopCat.Sheaf.existsUnique_gluing'
       (⟨M.presheaf, M.isSheaf⟩ : TopCat.Sheaf Ab X)
-      (fun b : Bool => cond b S V.val) (S ⊔ V.val)
-      (fun b => homOfLE (show cond b S V.val ≤ S ⊔ V.val by
+      (fun b : Bool => cond b S V.1) (S ⊔ V.1)
+      (fun b => homOfLE (show cond b S V.1 ≤ S ⊔ V.1 by
         cases b
         · exact le_sup_right
         · exact le_sup_left))
-      (sup_le (le_iSup (fun b : Bool => cond b S V.val) true)
-        (le_iSup (fun b : Bool => cond b S V.val) false))
-      (fun b => Bool.rec (motive := fun b => Γ(M, cond b S V.val))
+      (sup_le (le_iSup (fun b : Bool => cond b S V.1) true)
+        (le_iSup (fun b : Bool => cond b S V.1) false))
+      (fun b => Bool.rec (motive := fun b => Γ(M, cond b S V.1))
         (gV ^ m • xV') (X.presheaf.map (homOfLE hSW).op g ^ m • xS') b) hcompat
     -- the glued section is the required witness at exponent `n + m`
     refine ⟨x', n + m, ?_⟩
     have hxS'' := hx' true
     have hxV'' := hx' false
     refine section_eq_of_res_eq_sup M
-      (inf_le_inf le_sup_left le_rfl : S ⊓ X.basicOpen g ≤ (S ⊔ V.val) ⊓ X.basicOpen g) hB1A
+      (inf_le_inf le_sup_left le_rfl : S ⊓ X.basicOpen g ≤ (S ⊔ V.1) ⊓ X.basicOpen g) hB1A
       (by rw [hB1eq, inf_sup_right]) ?_ ?_
     · -- on `S ⊓ D(g)`
-      change M.presheaf.map (homOfLE (inf_le_inf le_sup_left le_rfl :
-            S ⊓ X.basicOpen g ≤ (S ⊔ V.val) ⊓ X.basicOpen g)).op
-          (M.presheaf.map (homOfLE (inf_le_left : (S ⊔ V.val) ⊓ X.basicOpen g ≤ S ⊔ V.val)).op x')
+      show M.presheaf.map (homOfLE (inf_le_inf le_sup_left le_rfl :
+            S ⊓ X.basicOpen g ≤ (S ⊔ V.1) ⊓ X.basicOpen g)).op
+          (M.presheaf.map (homOfLE (inf_le_left : (S ⊔ V.1) ⊓ X.basicOpen g ≤ S ⊔ V.1)).op x')
         = M.presheaf.map (homOfLE (inf_le_inf le_sup_left le_rfl)).op
-          (X.presheaf.map (homOfLE ((inf_le_left : (S ⊔ V.val) ⊓ X.basicOpen g ≤ S ⊔ V.val).trans
+          (X.presheaf.map (homOfLE ((inf_le_left : (S ⊔ V.1) ⊓ X.basicOpen g ≤ S ⊔ V.1).trans
             hUW)).op g ^ (n + m) • y)
-      rw [res_res M (inf_le_left : (S ⊔ V.val) ⊓ X.basicOpen g ≤ S ⊔ V.val)
+      rw [res_res M (inf_le_left : (S ⊔ V.1) ⊓ X.basicOpen g ≤ S ⊔ V.1)
           (inf_le_inf le_sup_left le_rfl) (inf_le_left.trans le_sup_left),
-        ← res_res M (le_sup_left : S ≤ S ⊔ V.val)
+        ← res_res M (le_sup_left : S ≤ S ⊔ V.1)
           (inf_le_left : S ⊓ X.basicOpen g ≤ S) (inf_le_left.trans le_sup_left)]
-      rw [show M.presheaf.map (homOfLE (le_sup_left : S ≤ S ⊔ V.val)).op x'
+      rw [show M.presheaf.map (homOfLE (le_sup_left : S ≤ S ⊔ V.1)).op x'
         = X.presheaf.map (homOfLE hSW).op g ^ m • xS' from hxS'']
       rw [map_smul, map_pow,
         resRing_res hSW (inf_le_left : S ⊓ X.basicOpen g ≤ S)
           ((inf_le_left : S ⊓ X.basicOpen g ≤ S).trans hSW) g,
         hS', ← mul_smul, ← pow_add, map_smul, map_pow,
-        resRing_res ((inf_le_left : (S ⊔ V.val) ⊓ X.basicOpen g ≤ S ⊔ V.val).trans hUW)
+        resRing_res ((inf_le_left : (S ⊔ V.1) ⊓ X.basicOpen g ≤ S ⊔ V.1).trans hUW)
           (inf_le_inf le_sup_left le_rfl)
           ((inf_le_left : S ⊓ X.basicOpen g ≤ S).trans hSW) g, ← hyS, Nat.add_comm m n]
     · -- on `D(g|_V)`
       show M.presheaf.map (homOfLE hB1A).op
-          (M.presheaf.map (homOfLE (inf_le_left : (S ⊔ V.val) ⊓ X.basicOpen g ≤ S ⊔ V.val)).op x')
+          (M.presheaf.map (homOfLE (inf_le_left : (S ⊔ V.1) ⊓ X.basicOpen g ≤ S ⊔ V.1)).op x')
         = M.presheaf.map (homOfLE hB1A).op
-          (X.presheaf.map (homOfLE ((inf_le_left : (S ⊔ V.val) ⊓ X.basicOpen g ≤ S ⊔ V.val).trans
+          (X.presheaf.map (homOfLE ((inf_le_left : (S ⊔ V.1) ⊓ X.basicOpen g ≤ S ⊔ V.1).trans
             hUW)).op g ^ (n + m) • y)
-      rw [res_res M (inf_le_left : (S ⊔ V.val) ⊓ X.basicOpen g ≤ S ⊔ V.val) hB1A
+      rw [res_res M (inf_le_left : (S ⊔ V.1) ⊓ X.basicOpen g ≤ S ⊔ V.1) hB1A
           ((X.basicOpen_le gV).trans le_sup_right),
-        ← res_res M (le_sup_right : V.val ≤ S ⊔ V.val) (X.basicOpen_le gV)
+        ← res_res M (le_sup_right : V.1 ≤ S ⊔ V.1) (X.basicOpen_le gV)
           ((X.basicOpen_le gV).trans le_sup_right)]
-      rw [show M.presheaf.map (homOfLE (le_sup_right : V.val ≤ S ⊔ V.val)).op x'
+      rw [show M.presheaf.map (homOfLE (le_sup_right : V.1 ≤ S ⊔ V.1)).op x'
         = gV ^ m • xV' from hxV'']
       rw [map_smul, map_pow, hres, hV', ← mul_smul, ← pow_add, map_smul, map_pow,
-        resRing_res ((inf_le_left : (S ⊔ V.val) ⊓ X.basicOpen g ≤ S ⊔ V.val).trans hUW) hB1A
+        resRing_res ((inf_le_left : (S ⊔ V.1) ⊓ X.basicOpen g ≤ S ⊔ V.1).trans hUW) hB1A
           hB1W g, ← hyV, Nat.add_comm m n]
 
 /-- The identity restriction acts as the identity on sections. -/
@@ -417,11 +417,11 @@ private lemma isUnit_algebraMap_end_of_isUnit_algebraMap
        map_add' := fun a b => smul_add _ a b,
        map_smul' := fun c m => by simpa using hcomm c m }, ?_, ?_⟩
   · ext m
-    change algebraMap R (Module.End R N) r ((↑u⁻¹ : S) • m) = m
+    show algebraMap R (Module.End R N) r ((↑u⁻¹ : S) • m) = m
     rw [Module.algebraMap_end_apply, ← algebraMap_smul S r, ← hu, ← mul_smul,
       Units.mul_inv, one_smul]
   · ext m
-    change (↑u⁻¹ : S) • (algebraMap R (Module.End R N) r m) = m
+    show (↑u⁻¹ : S) • (algebraMap R (Module.End R N) r m) = m
     rw [Module.algebraMap_end_apply, ← algebraMap_smul S r m, ← hu, ← mul_smul,
       Units.inv_mul, one_smul]
 
@@ -431,7 +431,7 @@ private lemma isUnit_algebraMap_end_powers {Z : Scheme.{u}} {W : Z.Opens} (g : �
     {N : Type*} [AddCommGroup N] [Module Γ(Z, W) N] [Module Γ(Z, Z.basicOpen g) N]
     [IsScalarTower Γ(Z, W) Γ(Z, Z.basicOpen g) N] (s : Submonoid.powers g) :
     IsUnit (algebraMap Γ(Z, W) (Module.End Γ(Z, W) N) s) := by
-  obtain ⟨k, hk⟩ := s.property
+  obtain ⟨k, hk⟩ := s.2
   refine isUnit_algebraMap_end_of_isUnit_algebraMap (S := Γ(Z, Z.basicOpen g)) ?_
   rw [← hk, map_pow]
   exact (Z.toLocallyRingedSpace.toRingedSpace.isUnit_res_basicOpen g).pow k
@@ -470,7 +470,7 @@ theorem isLocalizedModule_basicOpen_of_isCompact
         (X.basicOpen_le g) g,
       res_res M (inf_le_right : W ⊓ X.basicOpen g ≤ X.basicOpen g) hDW le_rfl y,
       res_self M y] at e2
-    change (g ^ k : Γ(X, W)) • y = M.presheaf.map (homOfLE (X.basicOpen_le g)).op x
+    show (g ^ k : Γ(X, W)) • y = M.presheaf.map (homOfLE (X.basicOpen_le g)).op x
     rw [e1, e2]
   exists_of_eq {x₁ x₂} h := by
     have h' := congrArg
@@ -584,7 +584,7 @@ private theorem isIso_fromTildeΓ_pullback_fromSpec_of_isLocalizedModule
     have hres : (Y.presheaf.map (eqToHom eT.symm).op).hom
         (Y.presheaf.map (homOfLE eT.le).op a) = a := by
       rw [Subsingleton.elim (eqToHom eT.symm) (homOfLE eT.ge)]
-      change Y.presheaf.map (homOfLE eT.ge).op (Y.presheaf.map (homOfLE eT.le).op a) = a
+      show Y.presheaf.map (homOfLE eT.ge).op (Y.presheaf.map (homOfLE eT.le).op a) = a
       rw [resRing_res eT.le eT.ge le_rfl a, resRing_self a]
     rw [hres] at happ
     -- happ : a = ΓSpecIso.hom (appIso.hom (res a))
@@ -595,7 +595,7 @@ private theorem isIso_fromTildeΓ_pullback_fromSpec_of_isLocalizedModule
       (Scheme.ΓSpecIso Γ(Y, U)).inv_hom_id
     simp only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_id,
       RingHom.id_apply] at hcancel
-    change (Scheme.ΓSpecIso Γ(Y, U)).hom.hom ((j.appIso ⊤).hom.hom
+    show (Scheme.ΓSpecIso Γ(Y, U)).hom.hom ((j.appIso ⊤).hom.hom
         (Y.presheaf.map (homOfLE eT.le).op a))
       = (Scheme.ΓSpecIso Γ(Y, U)).hom.hom ((Scheme.ΓSpecIso Γ(Y, U)).inv.hom a)
     rw [← happ, hcancel]
@@ -605,7 +605,7 @@ private theorem isIso_fromTildeΓ_pullback_fromSpec_of_isLocalizedModule
     have hN : (N.resAddEquivOfEq eT.symm) (a • x)
         = (gammaImageRingEquiv j ⊤) ((Scheme.ΓSpecIso Γ(Y, U)).inv a)
           • (N.resAddEquivOfEq eT.symm) x := by
-      change N.presheaf.map (homOfLE eT.le).op (a • x)
+      show N.presheaf.map (homOfLE eT.le).op (a • x)
         = _ • N.presheaf.map (homOfLE eT.le).op x
       rw [Scheme.Modules.map_smul N (homOfLE eT.le) a x, C1 a]
     -- Term mode throughout. The goal mixes `Γ(N, U)` with
@@ -642,7 +642,7 @@ private theorem isIso_fromTildeΓ_pullback_fromSpec_of_isLocalizedModule
               (homOfLE (le_top : PrimeSpectrum.basicOpen f' ≤ ⊤)).op
               ((Scheme.ΓSpecIso Γ(Y, U)).inv a))
           • (N.resAddEquivOfEq eB.symm) x := by
-      change N.presheaf.map (homOfLE eB.le).op
+      show N.presheaf.map (homOfLE eB.le).op
           ((Y.presheaf.map (homOfLE (Y.basicOpen_le f')).op a) • x)
         = _ • N.presheaf.map (homOfLE eB.le).op x
       rw [Scheme.Modules.map_smul N (homOfLE eB.le), resRing_res (Y.basicOpen_le f')
@@ -684,7 +684,7 @@ private theorem isIso_fromTildeΓ_pullback_fromSpec_of_isLocalizedModule
       exact (gammaPullbackImageIso j N
         (PrimeSpectrum.basicOpen f')).addCommGroupIsoToAddEquiv.apply_symm_apply _
     rw [hL, hR]
-    change N.presheaf.map (homOfLE (leOfHom (j.opensFunctor.map
+    show N.presheaf.map (homOfLE (leOfHom (j.opensFunctor.map
           (homOfLE (le_top : PrimeSpectrum.basicOpen f' ≤ ⊤))))).op
         (N.presheaf.map (homOfLE eT.le).op x)
       = N.presheaf.map (homOfLE eB.le).op
@@ -750,7 +750,7 @@ private theorem isLocalizedModule_basicOpen_pushforward
   -- ring coherence: restricting `π♯ f'` matches `π♯` of the restriction
   have hring : X.presheaf.map (homOfLE hle).op g
       = π.app (S.basicOpen f') (algebraMap Γ(S, U) Γ(S, S.basicOpen f') f') := by
-    change X.presheaf.map (homOfLE hle).op g
+    show X.presheaf.map (homOfLE hle).op g
       = π.app (S.basicOpen f') (S.presheaf.map (homOfLE (S.basicOpen_le f')).op f')
     have hnat := congrArg
       (fun (φ : Γ(S, U) ⟶ Γ(X, π ⁻¹ᵁ (S.basicOpen f'))) => φ.hom f')
@@ -767,8 +767,8 @@ private theorem isLocalizedModule_basicOpen_pushforward
     let yF : ToType Γ(F, π ⁻¹ᵁ (S.basicOpen f')) := y
     obtain ⟨⟨x, c⟩, hc⟩ := IsLocalizedModule.surj (S := Submonoid.powers g)
       (f := restrictBasicOpenₗ F g) (F.presheaf.map (homOfLE hpre.ge).op yF)
-    have hk : g ^ c.property.choose = (c : Γ(X, π ⁻¹ᵁ U)) := c.property.choose_spec
-    refine ⟨⟨x, ⟨f' ^ c.property.choose, c.property.choose, rfl⟩⟩, ?_⟩
+    have hk : g ^ c.2.choose = (c : Γ(X, π ⁻¹ᵁ U)) := c.2.choose_spec
+    refine ⟨⟨x, ⟨f' ^ c.2.choose, c.2.choose, rfl⟩⟩, ?_⟩
     -- push `hc` back along the opens identity `π ⁻¹ᵁ D_S(f') = D_X(g)`
     have hc0 : (c : Γ(X, π ⁻¹ᵁ U)) • (F.presheaf.map (homOfLE hpre.ge).op yF)
         = restrictBasicOpenₗ F g x := hc
@@ -777,7 +777,7 @@ private theorem isLocalizedModule_basicOpen_pushforward
     have hcL : F.presheaf.map (homOfLE hpre.le).op
         ((c : Γ(X, π ⁻¹ᵁ U)) • (F.presheaf.map (homOfLE hpre.ge).op yF))
         = (X.presheaf.map (homOfLE hle).op (c : Γ(X, π ⁻¹ᵁ U))) • yF := by
-      change F.presheaf.map (homOfLE hpre.le).op
+      show F.presheaf.map (homOfLE hpre.le).op
           ((X.presheaf.map (homOfLE (X.basicOpen_le g)).op (c : Γ(X, π ⁻¹ᵁ U)))
             • (F.presheaf.map (homOfLE hpre.ge).op yF))
         = (X.presheaf.map (homOfLE hle).op (c : Γ(X, π ⁻¹ᵁ U))) • yF
@@ -786,19 +786,19 @@ private theorem isLocalizedModule_basicOpen_pushforward
         res_res F hpre.ge hpre.le le_rfl yF, res_self F yF]
     have hcR : F.presheaf.map (homOfLE hpre.le).op (restrictBasicOpenₗ F g x)
         = F.presheaf.map (homOfLE hle).op x := by
-      change F.presheaf.map (homOfLE hpre.le).op
+      show F.presheaf.map (homOfLE hpre.le).op
           (F.presheaf.map (homOfLE (X.basicOpen_le g)).op x)
         = F.presheaf.map (homOfLE hle).op x
       exact res_res F (X.basicOpen_le g) hpre.le hle x
     rw [hcL, hcR] at hc'
     -- identify with the pushforward-side statement
-    change (f' ^ c.property.choose : Γ(S, U)) • y
+    show (f' ^ c.2.choose : Γ(S, U)) • y
       = ((Scheme.Modules.pushforward π).obj F).presheaf.map
           (homOfLE (S.basicOpen_le f')).op x
-    have hact : (f' ^ c.property.choose : Γ(S, U)) • y
+    have hact : (f' ^ c.2.choose : Γ(S, U)) • y
         = (X.presheaf.map (homOfLE hle).op (c : Γ(X, π ⁻¹ᵁ U))) • yF := by
-      change (π.app (S.basicOpen f')
-          (algebraMap Γ(S, U) Γ(S, S.basicOpen f') (f' ^ c.property.choose))) • yF
+      show (π.app (S.basicOpen f')
+          (algebraMap Γ(S, U) Γ(S, S.basicOpen f') (f' ^ c.2.choose))) • yF
         = (X.presheaf.map (homOfLE hle).op (c : Γ(X, π ⁻¹ᵁ U))) • yF
       rw [map_pow, map_pow, ← hring, ← map_pow]
       exact congrArg (fun t => (X.presheaf.map (homOfLE hle).op t) • yF) hk
@@ -817,27 +817,27 @@ private theorem isLocalizedModule_basicOpen_pushforward
         res_hom_eq_res F ((Opens.map π.base).map (homOfLE (S.basicOpen_le f'))) x₂
       exact e1.symm.trans (h.trans e2)
     have h'' : restrictBasicOpenₗ F g x₁ = restrictBasicOpenₗ F g x₂ := by
-      change F.presheaf.map (homOfLE (X.basicOpen_le g)).op x₁
+      show F.presheaf.map (homOfLE (X.basicOpen_le g)).op x₁
         = F.presheaf.map (homOfLE (X.basicOpen_le g)).op x₂
       have r1 := res_res F hle hpre.ge (X.basicOpen_le g) x₁
       have r2 := res_res F hle hpre.ge (X.basicOpen_le g) x₂
       rw [← r1, ← r2, h']
     obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq
       (S := Submonoid.powers g) (f := restrictBasicOpenₗ F g) h''
-    have hk : g ^ c.property.choose = (c : Γ(X, π ⁻¹ᵁ U)) := c.property.choose_spec
-    refine ⟨⟨f' ^ c.property.choose, c.property.choose, rfl⟩, ?_⟩
+    have hk : g ^ c.2.choose = (c : Γ(X, π ⁻¹ᵁ U)) := c.2.choose_spec
+    refine ⟨⟨f' ^ c.2.choose, c.2.choose, rfl⟩, ?_⟩
     let xF₁ : ToType Γ(F, π ⁻¹ᵁ U) := x₁
     let xF₂ : ToType Γ(F, π ⁻¹ᵁ U) := x₂
-    change (π.app U (f' ^ c.property.choose)) • xF₁ = (π.app U (f' ^ c.property.choose)) • xF₂
+    show (π.app U (f' ^ c.2.choose)) • xF₁ = (π.app U (f' ^ c.2.choose)) • xF₂
     rw [map_pow]
-    change (g : Γ(X, π ⁻¹ᵁ U)) ^ c.property.choose • xF₁ = g ^ c.property.choose • xF₂
+    show (g : Γ(X, π ⁻¹ᵁ U)) ^ c.2.choose • xF₁ = g ^ c.2.choose • xF₂
     rw [hk]
     exact hc
 
 /-- The family of all affine opens covers a scheme (for the opens Grothendieck topology). -/
 private theorem coversTop_affineOpens (S : Scheme.{u}) :
     (Opens.grothendieckTopology ↥S).CoversTop
-      (fun U : S.affineOpens => U.val) := by
+      (fun U : S.affineOpens => U.1) := by
   intro W y hy
   obtain ⟨V, hVaff, hyV, hVW⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp (Scheme.isBasis_affineOpens S) hy
@@ -901,11 +901,11 @@ public instance pushforward_isQuasicoherent
     (F : X.Modules) [F.IsQuasicoherent] :
     ((Scheme.Modules.pushforward f).obj F).IsQuasicoherent := by
   have : ∀ U : S.affineOpens,
-      (((Scheme.Modules.pushforward f).obj F).over U.val).IsQuasicoherent :=
-    fun U => AlgebraicGeometry.Scheme.Modules.pushforward_isQuasicoherent_over_affine f F U.property
+      (((Scheme.Modules.pushforward f).obj F).over U.1).IsQuasicoherent :=
+    fun U => AlgebraicGeometry.Scheme.Modules.pushforward_isQuasicoherent_over_affine f F U.2
   exact SheafOfModules.IsQuasicoherent.of_coversTop
     ((Scheme.Modules.pushforward f).obj F)
-    (fun U : S.affineOpens => U.val)
+    (fun U : S.affineOpens => U.1)
     (AlgebraicGeometry.Scheme.Modules.coversTop_affineOpens S)
 
 end AlgebraicGeometry

@@ -72,7 +72,7 @@ one: contraction of primes along an integral ring map is strictly monotone. -/
 theorem krullDimLE_one_of_isIntegral (R : Type*) (S : Type*) [CommRing R] [CommRing S]
     [Algebra R S] [Algebra.IsIntegral R S] [Ring.KrullDimLE 1 R] : Ring.KrullDimLE 1 S :=
   Ring.krullDimLE_iff.mpr ((Order.krullDim_le_of_strictMono
-    (PrimeSpectrum.comap (algebraMap R S)) fun _ _ h ↦ Ideal.IsIntegral.under_lt_under h).trans
+    (PrimeSpectrum.comap (algebraMap R S)) fun _ _ h ↦ Ideal.IsIntegral.comap_lt_comap h).trans
       (Ring.krullDimLE_iff.mp ‹_›))
 
 /-- The constant symbol `1` is a tame symbol on a local ring in which every nonzerodivisor is a
@@ -82,8 +82,8 @@ noncomputable def RegularTameSymbol.ofForallIsUnit {R : Type*} [CommRing R] [IsL
   toFun _ _ := 1
   map_mul_left _ _ _ := (mul_one 1).symm
   map_mul_right _ _ _ := (mul_one 1).symm
-  self b := by simp [Ring.ord_of_isUnit (h _ b.property)]
-  unit_left _ b _ _ := by simp [Ring.ord_of_isUnit (h _ b.property)]
+  self b := by simp [Ring.ord_of_isUnit (h _ b.2)]
+  unit_left _ b _ _ := by simp [Ring.ord_of_isUnit (h _ b.2)]
   steinberg _ _ _ _ := rfl
 
 /-- **A tame symbol on a Noetherian local ring of dimension at most one.** In dimension one this
@@ -102,7 +102,7 @@ noncomputable def regularTameSymbolOfKrullDimLEOne (R : Type*) [CommRing R] [IsN
         | coe n =>
           rw [h] at hlt
           have hn : n < 1 := WithBot.coe_lt_coe.mp hlt
-          rw [Order.lt_one_iff.mp hn]
+          rw [ENat.lt_one_iff_eq_zero.mp hn]
           rfl
       have : Ring.KrullDimLE 0 R := Ring.krullDimLE_iff.mpr (by exact_mod_cast hle)
       have : IsArtinianRing R := IsNoetherianRing.isArtinianRing_of_krullDimLE_zero
@@ -209,6 +209,10 @@ theorem normPushforward_eq_symbolValue (P : TameSymbolPreparation a B)
       (s : MaximalSpectrum (Localization (Algebra.algebraMapSubmonoid C q.asIdeal.primeCompl))),
       Algebra (Localization.AtPrime q.asIdeal) (Localization.AtPrime (s.asIdeal.under C)) :=
     fun q s ↦ Localization.AtPrime.algebraOfLiesOver q.asIdeal (s.asIdeal.under C)
+  have hLies : ∀ (q : MaximalSpectrum B)
+      (s : MaximalSpectrum (Localization (Algebra.algebraMapSubmonoid C q.asIdeal.primeCompl))),
+      Localization.AtPrime.IsLiesOverAlgebra q.asIdeal (s.asIdeal.under C) :=
+    fun _ _ ↦ ⟨rfl⟩
   obtain ⟨N, hN⟩ := hquotC
   obtain ⟨t, htm, ht⟩ :=
     exists_mem_maximalIdeal_mem_nonZeroDivisors

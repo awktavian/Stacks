@@ -150,12 +150,12 @@ theorem isEffectiveFamily_restrictedFamily {X S U V : Scheme.{u}} (f : X ⟶ S)
     letI : LocallyOfFiniteType fU := by
       let : LocallyOfFiniteType (fU ≫ i) := h ▸ inferInstance
       exact locallyOfFiniteType_of_comp fU i
-    IsEffectiveFamily fU r (restrictedFamily f fU j i h r α).val := by
+    IsEffectiveFamily fU r (restrictedFamily f fU j i h r α).1 := by
   let : LocallyOfFiniteType fU := by
     let : LocallyOfFiniteType (fU ≫ i) := h ▸ inferInstance
     exact locallyOfFiniteType_of_comp fU i
   intro t x
-  rw [(restrictedFamily f fU j i h r α).property t x]
+  rw [(restrictedFamily f fU j i h r α).2 t x]
   exact hα (i t) _
 
 /-! ### Effectivity is Zariski local -/
@@ -207,7 +207,7 @@ theorem isEffectiveFamily_iff_forall_restrictedFamily {X S : Scheme.{u}} (f : X 
       exact locallyOfFiniteType_of_comp (fU a) (i a)
     IsEffectiveFamily f r α ↔
       ∀ a : ι, IsEffectiveFamily (fU a) r
-        (restrictedFamily f (fU a) (j a) (i a) (h a) r α).val := by
+        (restrictedFamily f (fU a) (j a) (i a) (h a) r α).1 := by
   let : ∀ a : ι, LocallyOfFiniteType (fU a) := fun a => by
     let : LocallyOfFiniteType (fU a ≫ i a) := h a ▸ inferInstance
     exact locallyOfFiniteType_of_comp (fU a) (i a)
@@ -219,7 +219,7 @@ theorem isEffectiveFamily_iff_forall_restrictedFamily {X S : Scheme.{u}} (f : X 
   subst hs
   have hx := restrictedFiberMap_asFiber_of_fiberι_eq f (fU a) (j a) (i a) (h a) u x hu.symm
   have hcoeff :=
-    (restrictedFamily f (fU a) (j a) (i a) (h a) r α).property (fU a u) ((fU a).asFiber u)
+    (restrictedFamily f (fU a) (j a) (i a) (h a) r α).2 (fU a u) ((fU a).asFiber u)
   rw [hx] at hcoeff
   have hval := hres a (fU a u) ((fU a).asFiber u)
   rwa [hcoeff] at hval
@@ -308,7 +308,7 @@ theorem flatPullbackWeight_ne_zero_of_genericPoint (C : ChowSituation.{u}) {T Y 
     (ξ : genericPoints (((Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({y} : Set Y))).comap h).subscheme))
     (hξ : (((Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({y} : Set Y))).comap h).subschemeι) ξ.val = x)
+      (Closeds.closure ({y} : Set Y))).comap h).subschemeι) ξ.1 = x)
     (hmap : h.base x = y)
     (hdim : relativeDimension C.dimensionFunction sT x = j) :
     flatPullbackWeight C sT h j x ≠ 0 := by
@@ -318,7 +318,7 @@ theorem flatPullbackWeight_ne_zero_of_genericPoint (C : ChowSituation.{u}) {T Y 
   let H : ∃ η : genericPoints (((Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({h.base x} : Set Y))).comap h).subscheme),
       (((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({h.base x} : Set Y))).comap h).subschemeι) η.val = x ∧
+        (Closeds.closure ({h.base x} : Set Y))).comap h).subschemeι) η.1 = x ∧
         relativeDimension C.dimensionFunction sT x = j :=
     ⟨ξ, hξ, hdim⟩
   rw [dite_eq_left H]
@@ -353,7 +353,7 @@ theorem flatPullbackWeight_pos_of_genericPoint (C : ChowSituation.{u}) {T Y : Sc
     (ξ : genericPoints (((Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({y} : Set Y))).comap h).subscheme))
     (hξ : (((Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({y} : Set Y))).comap h).subschemeι) ξ.val = x)
+      (Closeds.closure ({y} : Set Y))).comap h).subschemeι) ξ.1 = x)
     (hmap : h.base x = y)
     (hdim : relativeDimension C.dimensionFunction sT x = j) :
     0 < flatPullbackWeight C sT h j x :=
@@ -377,7 +377,7 @@ private theorem relativeDimension_eq_add_of_pullbackIso (C : ChowSituation.{u})
     (i : W ⟶ Y) [IsClosedImmersion i] [IrreducibleSpace W] (y : Y)
     (hy : i.base (genericPoint W) = y) (ι : Z ⟶ T) [IsClosedImmersion ι]
     (φ : Z ≅ pullback h i) (hφ : φ.hom ≫ pullback.fst h i = ι) (ξ : genericPoints Z) :
-    relativeDimension C.dimensionFunction sT (ι.base ξ.val) =
+    relativeDimension C.dimensionFunction sT (ι.base ξ.1) =
       relativeDimension C.dimensionFunction sY y + (e : ℤ) := by
   -- The two structure morphisms of the inverse image agree.
   have hcomp : φ.hom ≫ pullback.snd h i ≫ i ≫ sY = ι ≫ sT := by
@@ -388,13 +388,12 @@ private theorem relativeDimension_eq_add_of_pullbackIso (C : ChowSituation.{u})
       _ = (φ.hom ≫ pullback.fst h i) ≫ h ≫ sY := by simp
       _ = ι ≫ sT := by rw [hφ, hbase]
   have hmain := deltaDimension_irreducibleComponent_pullback_snd_comp C sY h e hrel i
-    ⟨closure ({φ.hom.base ξ.val} : Set (pullback h i : Scheme.{u})),
-        (genericPointsIso φ ξ).property⟩
-  rw [deltaDimension_eq_of_isGenericPoint C (pullback.snd h i ≫ i ≫ sY) _ (φ.hom.base ξ.val)
+    ⟨closure ({φ.hom.base ξ.1} : Set (pullback h i : Scheme.{u})), (genericPointsIso φ ξ).2⟩
+  rw [deltaDimension_eq_of_isGenericPoint C (pullback.snd h i ≫ i ≫ sY) _ (φ.hom.base ξ.1)
       isGenericPoint_closure,
     ← relativeDimension_comp_of_bijective_residueFieldMap C.dimensionFunction φ.hom
-      (pullback.snd h i ≫ i ≫ sY) ξ.val (ConcreteCategory.bijective_of_isIso _), hcomp,
-    relativeDimension_comp_closedImmersion C.dimensionFunction ι sT ξ.val,
+      (pullback.snd h i ≫ i ≫ sY) ξ.1 (ConcreteCategory.bijective_of_isIso _), hcomp,
+    relativeDimension_comp_closedImmersion C.dimensionFunction ι sT ξ.1,
     deltaDimension_eq_of_isGenericPoint C (i ≫ sY) _ (genericPoint W) (genericPoint_spec W),
     relativeDimension_comp_closedImmersion C.dimensionFunction i sY (genericPoint W),
     hy] at hmain
@@ -411,7 +410,7 @@ theorem relativeDimension_comap_genericPoint_eq_add (C : ChowSituation.{u}) {T Y
       (Closeds.closure ({y} : Set Y))).comap h).subscheme)) :
     relativeDimension C.dimensionFunction sT
         ((((Scheme.IdealSheafData.vanishingIdeal
-          (Closeds.closure ({y} : Set Y))).comap h).subschemeι).base ξ.val) =
+          (Closeds.closure ({y} : Set Y))).comap h).subschemeι).base ξ.1) =
       relativeDimension C.dimensionFunction sY y + (e : ℤ) := by
   have hirr : IrreducibleSpace (Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({y} : Set Y))).subscheme := vanishingSubscheme_irreducibleSpace y
@@ -426,12 +425,12 @@ theorem relativeDimension_comap_genericPoint_eq_add (C : ChowSituation.{u}) {T Y
     have himg := (Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({y} : Set Y))).subschemeι.isClosedEmbedding.closure_image_eq
         ({genericPoint (Scheme.IdealSheafData.vanishingIdeal
-            (Closeds.closure ({y} : Set Y))).subscheme} : Set _)
+          (Closeds.closure ({y} : Set Y))).subscheme} : Set _)
     rw [genericPoint_spec _] at himg
     have hgen : closure ({(Scheme.IdealSheafData.vanishingIdeal
-                              (Closeds.closure ({y} : Set Y))).subschemeι.base
-                            (genericPoint (Scheme.IdealSheafData.vanishingIdeal
-                              (Closeds.closure ({y} : Set Y))).subscheme)} : Set Y) =
+        (Closeds.closure ({y} : Set Y))).subschemeι.base
+          (genericPoint (Scheme.IdealSheafData.vanishingIdeal
+            (Closeds.closure ({y} : Set Y))).subscheme)} : Set Y) =
         closure ({y} : Set Y) := by
       simpa [Set.image_univ, hrange] using himg
     exact IsGenericPoint.eq hgen isGenericPoint_closure
@@ -477,18 +476,18 @@ theorem nonneg_of_forall_flatPullback_nonneg (C : ChowSituation.{u}) {Y : Scheme
   obtain ⟨i, x, hxy⟩ := hsurj y
   obtain ⟨ξ, -, hιy⟩ := exists_comap_genericPoint_over (h i) y x hxy
   have hk : relativeDimension C.dimensionFunction sY y = k :=
-    (mem_cyclesOfDimension_iff_forall_point C sY k (c : AlgebraicCycle Y ℤ)).1 c.property y
+    (mem_cyclesOfDimension_iff_forall_point C sY k (c : AlgebraicCycle Y ℤ)).1 c.2 y
       (ne_of_lt hneg)
   have hdim : relativeDimension C.dimensionFunction (sT i)
       ((((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({y} : Set Y))).comap (h i)).subschemeι).base ξ.val) = k + (e : ℤ) := by
+        (Closeds.closure ({y} : Set Y))).comap (h i)).subschemeι).base ξ.1) = k + (e : ℤ) := by
     rw [relativeDimension_comap_genericPoint_eq_add C sY (sT i) (h i) (hbase i) e (hrel i) y ξ,
       hk]
   have hwpos := flatPullbackWeight_pos_of_genericPoint C (sT i) (h i) (k + (e : ℤ)) y
     ((((Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({y} : Set Y))).comap (h i)).subschemeι).base ξ.val) ξ rfl hιy hdim
+      (Closeds.closure ({y} : Set Y))).comap (h i)).subschemeι).base ξ.1) ξ rfl hιy hdim
   have hcoeff := hpb i ((((Scheme.IdealSheafData.vanishingIdeal
-    (Closeds.closure ({y} : Set Y))).comap (h i)).subschemeι).base ξ.val)
+    (Closeds.closure ({y} : Set Y))).comap (h i)).subschemeι).base ξ.1)
   rw [flatPullback_apply C (sT i) sY (h i) (hbase i) e (hrel i) k c _, hιy] at hcoeff
   exact (mul_neg_of_neg_of_pos hneg hwpos).not_ge hcoeff
 
@@ -624,7 +623,7 @@ theorem isEffectiveFamily_iff_baseChangeFamily {X S S' : Scheme.{u}} (f : X ⟶ 
   have hdim : relativeDimension
       (fieldChowSituation ↥(S.residueField (g t))).dimensionFunction
       (f.fiberToSpecResidueField (g t)) x = (r : ℤ) :=
-    (mem_cyclesOfDimension_iff_forall_point _ _ _ _).1 (α (g t)).property x (ne_of_lt hneg)
+    (mem_cyclesOfDimension_iff_forall_point _ _ _ _).1 (α (g t)).2 x (ne_of_lt hneg)
   obtain ⟨y, hy, hc⟩ := exists_fiber_point_closedSubschemeCycleCoeff_ne_zero f g r t x hdim
   have hpos := lt_of_le_of_ne (closedSubschemeCycleCoeff_nonneg _ _ _ _ _) (Ne.symm hc)
   have hval := (isEffectiveFamily_iff (pullback.snd f g) r _).1 hbc t y

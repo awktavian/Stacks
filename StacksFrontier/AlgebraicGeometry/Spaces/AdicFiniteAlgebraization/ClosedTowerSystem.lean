@@ -66,11 +66,11 @@ def closedTowerAffine (n : ℕ) : AffineOver B (Spec (.of A)) hA (adicFibreSpace
 /-- The direct images `z_{n, *} 𝒪_{Z_n}` are coherent. -/
 theorem isCoherent_closedTowerAffine [IsNoetherianRing A]
     (hft : IsLocallyOfFiniteType B (Spec (.of A)) hA g) (n : ℕ) :
-    IsCoherent B (Spec (.of A)) hA (adicFibreSpace A I B hA hP g n).obj
-      (adicFibreSpace A I B hA hP g n).property
+    IsCoherent B (Spec (.of A)) hA (adicFibreSpace A I B hA hP g n).1
+      (adicFibreSpace A I B hA hP g n).2
       (pushforwardAlgebra B (Spec (.of A)) hA
         (closedTowerAffine A I B hA hP g Zn z hci n).obj).underlyingModule := by
-  have : Fact (HasEtaleLocalProperty B (Spec (.of A)) hA (adicFibreSpace A I B hA hP g n).obj
+  have : Fact (HasEtaleLocalProperty B (Spec (.of A)) hA (adicFibreSpace A I B hA hP g n).1
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨hasEtaleLocalProperty_isLocallyNoetherian_adicFibre A I B hA hP g hft n⟩
   exact isCoherent_underlyingModule_pushforwardAlgebra_of_isFinite B (Spec (.of A)) hA (z n)
@@ -95,8 +95,8 @@ theorem hasProperSupport_affineTowerSystem_zero [IsNoetherianRing A]
     (s : ∀ n, (W n).obj.left ⟶ (W (n + 1)).obj.left)
     (hcartW : ∀ n, IsPullback (s n) (W n).obj.hom (W (n + 1)).obj.hom
       (adicFibreSuccHom A I B hA hP g n))
-    (hcoh : ∀ n, IsCoherent B (Spec (.of A)) hA (adicFibreSpace A I B hA hP g n).obj
-      (adicFibreSpace A I B hA hP g n).property
+    (hcoh : ∀ n, IsCoherent B (Spec (.of A)) hA (adicFibreSpace A I B hA hP g n).1
+      (adicFibreSpace A I B hA hP g n).2
       (pushforwardAlgebra B (Spec (.of A)) hA (W n).obj).underlyingModule)
     (hW0 : UniversallyClosed B (Spec (.of A)) hA (W 0).obj.hom.hom)
     (hproper : IsProper B (Spec (.of A)) hA ((W 0).obj.hom.hom ≫ adicFibreSnd A I B hA g 0)) :
@@ -111,12 +111,11 @@ theorem hasProperSupport_affineTowerSystem_zero [IsNoetherianRing A]
   have hι0 : IsClosedImmersion B (Spec (.of A)) hA ι0.hom :=
     isClosedImmersion_adicFibreFstHom A I B hA hP g 0
   have hι0cl : IsClosedMorphism B (Spec (.of A)) hA ι0.hom :=
-    isClosedMorphism_of_isClosedImmersion B (Spec (.of A)) hA (adicFibreSpace A I B hA hP g
-        0).property hP
+    isClosedMorphism_of_isClosedImmersion B (Spec (.of A)) hA (adicFibreSpace A I B hA hP g 0).2 hP
       _ hι0
   have hw0cl : IsClosedMorphism B (Spec (.of A)) hA w0.hom := fun T hT =>
-    isClosed_image_of_universallyClosed B (Spec (.of A)) hA (W 0).obj.left.property
-      (adicFibreSpace A I B hA hP g 0).property _ hW0 T hT
+    isClosed_image_of_universallyClosed B (Spec (.of A)) hA (W 0).obj.left.2
+      (adicFibreSpace A I B hA hP g 0).2 _ hW0 T hT
   have hS0 : IsProper B (Spec (.of A)) hA
       (yoneda.map (adicThickeningMap A I B hA (contains_adicThickening A I B hA) 0)) :=
     isProper_of_isClosedImmersion B (Spec (.of A)) hA (isAlgebraicSpace_yoneda _ _ hA _)
@@ -125,17 +124,17 @@ theorem hasProperSupport_affineTowerSystem_zero [IsNoetherianRing A]
   have hZ0 : IsProper B (Spec (.of A)) hA (h.hom ≫ g) := by
     have hw : h.hom ≫ g = (w0.hom ≫ adicFibreSnd A I B hA g 0) ≫
         yoneda.map (adicThickeningMap A I B hA (contains_adicThickening A I B hA) 0) := by
-      change (w0.hom ≫ pullback.fst g _) ≫ g = _
+      show (w0.hom ≫ pullback.fst g _) ≫ g = _
       rw [Category.assoc, Category.assoc, pullback.condition]
     rw [hw]
     exact isProper_comp' B (Spec (.of A)) hA _ _ (isAlgebraicSpace_yoneda _ _ hA _)
       (isAlgebraicSpace_yoneda _ _ hA _) hproper hS0
-  have hUpr := isProperOver_of_isProper B (Spec (.of A)) hA (W 0).obj.left.property
+  have hUpr := isProperOver_of_isProper B (Spec (.of A)) hA (W 0).obj.left.2
     (isAlgebraicSpace_yoneda _ _ hA _) _ hZ0.2.1.1 hZ0 Set.univ isClosed_univ
   have hclosed : IsClosedMorphism B (Spec (.of A)) hA h.hom := hι0cl.comp B (Spec (.of A)) hA hw0cl
-  have himcl : IsClosed (pointsMap B (Spec (.of A)) hA (W 0).obj.left.obj h.hom '' Set.univ) :=
+  have himcl : IsClosed (pointsMap B (Spec (.of A)) hA (W 0).obj.left.1 h.hom '' Set.univ) :=
     hclosed _ isClosed_univ
-  have himpr := isProperOver_image_of_isSeparated B (Spec (.of A)) hA (W 0).obj.left.property hP
+  have himpr := isProperOver_image_of_isSeparated B (Spec (.of A)) hA (W 0).obj.left.2 hP
     (isAlgebraicSpace_yoneda _ _ hA _) h.hom (h.hom ≫ g) g rfl hZ0.2.1.1 hft hsep _ isClosed_univ
     hUpr himcl
   have hloc : HasEtaleLocalProperty B (Spec (.of A)) hA P
@@ -145,7 +144,7 @@ theorem hasProperSupport_affineTowerSystem_zero [IsNoetherianRing A]
     hcoh).term 0
   have hG0 : G0.obj = (modulePushforward B (Spec (.of A)) hA w0).obj
       (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA (W 0).obj.left) :
-        Modules.{u, u} B (Spec (.of A)) hA (W 0).obj.left.obj (W 0).obj.left.property) :=
+        Modules.{u, u} B (Spec (.of A)) hA (W 0).obj.left.1 (W 0).obj.left.2) :=
     congrArg (fun F => F.obj (SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA
       (W 0).obj.left))) (pushforwardModules_eq_modulePushforward B (Spec (.of A)) hA w0)
   have hcohP : IsCoherent B (Spec (.of A)) hA P hP
@@ -161,24 +160,24 @@ theorem hasProperSupport_affineTowerSystem_zero [IsNoetherianRing A]
   have hcl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B (Spec (.of A)) hA P hP
     ((modulePushforward B (Spec (.of A)) hA ι0).obj G0.obj)
   have hG0cl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B (Spec (.of A)) hA
-    (adicFibreSpace A I B hA hP g 0).obj (adicFibreSpace A I B hA hP g 0).property G0.obj
+    (adicFibreSpace A I B hA hP g 0).1 (adicFibreSpace A I B hA hP g 0).2 G0.obj
   have h1 := supportOfSheaf_modulePushforward_subset_image B (Spec (.of A)) hA ι0 G0.obj
     hι0cl hG0cl
-  let O0 : Modules.{u, u} B (Spec (.of A)) hA (W 0).obj.left.obj (W 0).obj.left.property :=
+  let O0 : Modules.{u, u} B (Spec (.of A)) hA (W 0).obj.left.1 (W 0).obj.left.2 :=
     SheafOfModules.unit (structureRingSheaf B (Spec (.of A)) hA (W 0).obj.left)
   have : SheafOfModules.IsFiniteTypeOnSite O0 :=
     isFiniteTypeOnSite_unit_structureRingSheaf B (Spec (.of A)) hA (W 0).obj.left
   have hOcl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B (Spec (.of A)) hA
-    (W 0).obj.left.obj (W 0).obj.left.property O0
+    (W 0).obj.left.1 (W 0).obj.left.2 O0
   have h3 := supportOfSheaf_modulePushforward_subset_image B (Spec (.of A)) hA w0 O0 hw0cl hOcl
   have h2 : supportOfSheaf B (Spec (.of A)) hA _ ((SheafOfModules.toSheaf _).obj G0.obj) ⊆
-      pointsMap B (Spec (.of A)) hA (W 0).obj.left.obj w0.hom '' Set.univ := by
+      pointsMap B (Spec (.of A)) hA (W 0).obj.left.1 w0.hom '' Set.univ := by
     rw [hG0]
     exact h3.trans (Set.image_mono (Set.subset_univ _))
   refine ⟨hcl, isProperOver_of_subset B (Spec (.of A)) hA hP (isAlgebraicSpace_yoneda _ _ hA _)
     g hft _ _ hcl himcl ?_ himpr⟩
   refine h1.trans ?_
-  change _ ⊆ pointsMap B (Spec (.of A)) hA (W 0).obj.left.obj (w0.hom ≫ ι0.hom) '' Set.univ
+  show _ ⊆ pointsMap B (Spec (.of A)) hA (W 0).obj.left.1 (w0.hom ≫ ι0.hom) '' Set.univ
   rw [pointsMap_comp, Set.image_comp]
   exact Set.image_mono h2
 
@@ -194,8 +193,8 @@ theorem hasProperSupport_closedTowerSystem [IsNoetherianRing A]
   hasProperSupport_affineTowerSystem_zero A I B hA hP g hft hsep
     (closedTowerAffine A I B hA hP g Zn z hci) tZ hcart
     (isCoherent_closedTowerAffine A I B hA hP g Zn z hci hft)
-    (isProper_of_isClosedImmersion B (Spec (.of A)) hA (Zn 0).property
-      (adicFibreSpace A I B hA hP g 0).property _ (hci 0)).2.2 hproper
+    (isProper_of_isClosedImmersion B (Spec (.of A)) hA (Zn 0).2
+      (adicFibreSpace A I B hA hP g 0).2 _ (hci 0)).2.2 hproper
 
 end AlgebraicGeometry.Space
 

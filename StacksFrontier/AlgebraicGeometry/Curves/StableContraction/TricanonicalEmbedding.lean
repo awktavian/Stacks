@@ -87,7 +87,7 @@ theorem surjectsOnDegreeTwo_of_iso {p : X ⟶ Spec (.of k)} {L L' : X.Modules} (
   obtain ⟨s, hs⟩ := h Z r hr hdeg (θr.inv.val.app (op ⊤) σ)
   refine ⟨θ.hom.val.app (op ⊤) s, ?_⟩
   rw [← pullbackSectionTop_naturality r θ.hom s, hs]
-  change (θr.inv ≫ θr.hom).val.app (op ⊤) σ = σ
+  show (θr.inv ≫ θr.hom).val.app (op ⊤) σ = σ
   rw [θr.inv_hom_id]
   rfl
 
@@ -104,7 +104,7 @@ theorem surjectsOnDegreeTwo_pullback_of_isIso (e : X' ⟶ X) [IsIso e] {p : X �
     (((Scheme.Modules.pullbackComp r e).hom.app L).val.app (op ⊤) σ)
   refine ⟨pullbackSectionTop e L s, ?_⟩
   rw [← pullbackSectionTop_comp r e L s, hs]
-  change ((Scheme.Modules.pullbackComp r e).hom.app L ≫
+  show ((Scheme.Modules.pullbackComp r e).hom.app L ≫
     (Scheme.Modules.pullbackComp r e).inv.app L).val.app (op ⊤) σ = σ
   rw [Iso.hom_inv_id_app]
   rfl
@@ -150,7 +150,7 @@ theorem isIso_idealTwistι_top (S : CohenMacaulayCurveSituation.{u}) (L : S.X.Mo
     kernel.ι_of_zero h0
   exact Iso.isIso_hom ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
     ⟨S.X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf
-      (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.property⟩).obj L)).mapIso
+      (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.2⟩).obj L)).mapIso
     (@asIso _ _ _ _ _ hI) ≪≫
     SheafOfModules.tensorSheafUnitRightIso S.X.toRingedSpace L)
 
@@ -201,7 +201,7 @@ theorem finrank_globalSections_sup_le {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) 
       map_smul' := fun c a => by
         simp only [Algebra.smul_def, map_mul, RingHom.id_apply]
         congr 1
-        change (j.appTop).hom (((Scheme.ΓSpecIso (.of k)).inv ≫
+        show (j.appTop).hom (((Scheme.ΓSpecIso (.of k)).inv ≫
           (Z.subschemeι ≫ f).appTop).hom c) =
           ((Scheme.ΓSpecIso (.of k)).inv ≫ ((Z ⊔ Y).subschemeι ≫ f).appTop).hom c
         rw [hcomp]
@@ -276,7 +276,7 @@ the left side is `2g - 2 + deg(Z) ≤ 2g` and the right side is `3(2g - 2)` (Rie
 theorem neg_two_mul_finsum_add_finrank_lt_invertibleCurveDegree_bot {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)]
     (hdim : topologicalKrullDim X ≤ 1) (hg : 2 ≤ genus f)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f)]
     (Z : X.IdealSheafData) (_hZ : topologicalKrullDim Z.subscheme ≤ 0)
     (hZdeg : letI : Algebra k Γ(Z.subscheme, ⊤) :=
@@ -284,11 +284,11 @@ theorem neg_two_mul_finsum_add_finrank_lt_invertibleCurveDegree_bot {X : Scheme.
       Module.finrank k Γ(Z.subscheme, ⊤) ≤ 2)
     (hbot : topologicalKrullDim (⊥ : X.IdealSheafData).subscheme ≤ 1) :
     letI := Stacks.SheafOfModules.Invertible.tensorPower_isInvertible X.presheaf
-      X.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField f) 3
+      X.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField f) 3
     letI : SheafOfModules.IsInvertible (⊥ : X.IdealSheafData).subscheme.presheaf
-        (⊥ : X.IdealSheafData).subscheme.ringCatSheaf.property
+        (⊥ : X.IdealSheafData).subscheme.ringCatSheaf.2
         ((Scheme.Modules.pullback (⊥ : X.IdealSheafData).subschemeι).obj
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
             (Stacks.Duality.dualizingSheafOverField f) 3)) :=
       Stacks.Modules.isInvertible_pullback _ _
     letI : Algebra k Γ((Z ⊔ ⊥).subscheme, ⊤) :=
@@ -299,10 +299,10 @@ theorem neg_two_mul_finsum_add_finrank_lt_invertibleCurveDegree_bot {X : Scheme.
         (Module.finrank k Γ((Z ⊔ ⊥).subscheme, ⊤) : ℤ) <
       invertibleCurveDegree k ((⊥ : X.IdealSheafData).subschemeι ≫ f) hbot
         ((Scheme.Modules.pullback (⊥ : X.IdealSheafData).subschemeι).obj
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
             (Stacks.Duality.dualizingSheafOverField f) 3)) := by
   let : SheafOfModules.IsInvertible (⊥ : X.IdealSheafData).subscheme.presheaf
-      (⊥ : X.IdealSheafData).subscheme.ringCatSheaf.property
+      (⊥ : X.IdealSheafData).subscheme.ringCatSheaf.2
       ((Scheme.Modules.pullback (⊥ : X.IdealSheafData).subschemeι).obj
         (Stacks.Duality.dualizingSheafOverField f)) :=
     Stacks.Modules.isInvertible_pullback _ _
@@ -322,16 +322,16 @@ theorem neg_two_mul_finsum_add_finrank_lt_invertibleCurveDegree_bot {X : Scheme.
     ((Scheme.ΓSpecIso (.of k)).inv ≫ ((Z ⊔ ⊥).subschemeι ≫ f).appTop).hom.toAlgebra
   have he' : (Module.finrank k Γ((Z ⊔ ⊥).subscheme, ⊤) : ℤ) ≤ 2 := by exact_mod_cast he
   let := Stacks.SheafOfModules.Invertible.tensorPower_isInvertible X.presheaf
-    X.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField f) 3
+    X.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField f) 3
   let : SheafOfModules.IsInvertible (⊥ : X.IdealSheafData).subscheme.presheaf
-      (⊥ : X.IdealSheafData).subscheme.ringCatSheaf.property
+      (⊥ : X.IdealSheafData).subscheme.ringCatSheaf.2
       ((Scheme.Modules.pullback (⊥ : X.IdealSheafData).subschemeι).obj
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
           (Stacks.Duality.dualizingSheafOverField f) 3)) :=
     Stacks.Modules.isInvertible_pullback _ _
   have hdeg3 : invertibleCurveDegree k ((⊥ : X.IdealSheafData).subschemeι ≫ f) hbot
       ((Scheme.Modules.pullback (⊥ : X.IdealSheafData).subschemeι).obj
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
           (Stacks.Duality.dualizingSheafOverField f) 3)) = 3 * (2 * (genus f : ℤ) - 2) := by
     rwa [← h2g, ← hω]
   rw [hdeg3, hχ]
@@ -348,7 +348,7 @@ the left side is at most `2 h¹(Y, 𝒪_Y) - 2 + 2` since `h⁰(Y, 𝒪_Y) ≥ 1
 `3 deg(ℒ|_Y) = 2 deg(ℒ|_Y) + deg(ℒ|_Y) > 2 h¹(Y, 𝒪_Y)`. -/
 theorem neg_two_mul_finsum_add_finrank_lt_invertibleCurveDegree {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (Z : X.IdealSheafData) (hZ : topologicalKrullDim Z.subscheme ≤ 0)
     (hZdeg : letI : Algebra k Γ(Z.subscheme, ⊤) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ (Z.subschemeι ≫ f).appTop).hom.toAlgebra
@@ -361,10 +361,10 @@ theorem neg_two_mul_finsum_add_finrank_lt_invertibleCurveDegree {X : Scheme.{u}}
       invertibleCurveDegree k (Y.subschemeι ≫ f) hY
         ((Scheme.Modules.pullback Y.subschemeι).obj L)) :
     letI := Stacks.SheafOfModules.Invertible.tensorPower_isInvertible X.presheaf
-      X.ringCatSheaf.property L 3
-    letI : SheafOfModules.IsInvertible Y.subscheme.presheaf Y.subscheme.ringCatSheaf.property
+      X.ringCatSheaf.2 L 3
+    letI : SheafOfModules.IsInvertible Y.subscheme.presheaf Y.subscheme.ringCatSheaf.2
         ((Scheme.Modules.pullback Y.subschemeι).obj
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L 3)) :=
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L 3)) :=
       Stacks.Modules.isInvertible_pullback _ _
     letI : Algebra k Γ((Z ⊔ Y).subscheme, ⊤) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ ((Z ⊔ Y).subschemeι ≫ f).appTop).hom.toAlgebra
@@ -373,8 +373,7 @@ theorem neg_two_mul_finsum_add_finrank_lt_invertibleCurveDegree {X : Scheme.{u}}
         (Module.finrank k Γ((Z ⊔ Y).subscheme, ⊤) : ℤ) <
       invertibleCurveDegree k (Y.subschemeι ≫ f) hY
         ((Scheme.Modules.pullback Y.subschemeι).obj
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L
-              3)) := by
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L 3)) := by
   have hdeg := invertibleCurveDegree_pullback_tensorPower Y.subschemeι (Y.subschemeι ≫ f) hY L 3
     (hP := Stacks.Modules.isInvertible_pullback _ _)
     (hQ := Stacks.Modules.isInvertible_pullback _ _)
@@ -385,14 +384,14 @@ theorem neg_two_mul_finsum_add_finrank_lt_invertibleCurveDegree {X : Scheme.{u}}
   have he' : (Module.finrank k Γ((Z ⊔ Y).subscheme, ⊤) : ℤ) ≤ 2 := by
     exact_mod_cast he.trans hZdeg
   let := Stacks.SheafOfModules.Invertible.tensorPower_isInvertible X.presheaf
-    X.ringCatSheaf.property L 3
-  let : SheafOfModules.IsInvertible Y.subscheme.presheaf Y.subscheme.ringCatSheaf.property
+    X.ringCatSheaf.2 L 3
+  let : SheafOfModules.IsInvertible Y.subscheme.presheaf Y.subscheme.ringCatSheaf.2
       ((Scheme.Modules.pullback Y.subschemeι).obj
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L 3)) :=
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L 3)) :=
     Stacks.Modules.isInvertible_pullback _ _
   have hdeg3 : invertibleCurveDegree k (Y.subschemeι ≫ f) hY
       ((Scheme.Modules.pullback Y.subschemeι).obj
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L 3)) =
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L 3)) =
       3 * invertibleCurveDegree k (Y.subschemeι ≫ f) hY
         ((Scheme.Modules.pullback Y.subschemeι).obj L) := hdeg
   rw [hdeg3]
@@ -406,7 +405,7 @@ of the degrees on the one-dimensional components of `Y`, each of weight one sinc
 reduced, and there is at least one such component. -/
 theorem invertibleCurveDegree_subscheme_pos_of_forall_isIntegral {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (M : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
     (hpos : ∀ (C : X.IdealSheafData) (_ : IsIntegral C.subscheme)
       (hC : topologicalKrullDim C.subscheme = 1),
       0 < invertibleCurveDegree k (C.subschemeι ≫ f) hC.le

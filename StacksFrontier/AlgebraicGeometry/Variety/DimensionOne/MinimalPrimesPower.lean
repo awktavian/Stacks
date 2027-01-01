@@ -3,7 +3,6 @@ module
 public import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
 public import Mathlib.RingTheory.KrullDimension.LocalRing
 public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Mathlib.RingTheory.Noetherian.Nilpotent
 public import StacksFrontier.AlgebraicGeometry.Variety.DeltaInvariant.Parameters
 public import StacksFrontier.RingTheory.MinimalPrimes.Reduced
 public import StacksFrontier.RingTheory.Nilpotent.Ideal
@@ -77,7 +76,7 @@ private lemma exists_pow_add_mem_range_away
   obtain ⟨q, hq, hqa⟩ := ha
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp hqa
   obtain ⟨b, s, hs⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers g) y
-  obtain ⟨m, hsm⟩ := s.property
+  obtain ⟨m, hsm⟩ := s.2
   let d := q * m
   let n := t * (d + 1)
   have hden : φ (g ^ m) * y = φ b := by
@@ -125,7 +124,7 @@ public theorem exists_pow_mem_range_of_sub_mem_nilradical_map
     (A : Type u) [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (hdim : ringKrullDim A = 1) :
     let L := ∀ p : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A},
-      Localization.AtPrime p.val.asIdeal
+      Localization.AtPrime p.1.asIdeal
     let I : Ideal A := sInf (minimalPrimes A)
       ∀ (f : L) (a : A), a ∈ IsLocalRing.maximalIdeal A →
       f - algebraMap A L a ∈ I.map (algebraMap A L) →
@@ -140,12 +139,12 @@ public theorem exists_pow_mem_range_of_sub_mem_nilradical_map
       hdim hg).mp
       ((IsLocalRing.radical_span_eq_maximalIdeal_iff_notMem_minimalPrimes hdim hg).mp hrad)
   let idx : minimalPrimes A ≃ Q :=
-    { toFun := fun p => ⟨⟨p.val, p.property.isPrime⟩, by simp⟩
-      invFun := fun p => ⟨p.val.asIdeal, p.property⟩
+    { toFun := fun p => ⟨⟨p.1, p.2.isPrime⟩, by simp⟩
+      invFun := fun p => ⟨p.1.asIdeal, p.2⟩
       left_inv _ := rfl
       right_inv _ := rfl }
   let e : S ≃ₐ[A] L :=
-    e₀.trans (AlgEquiv.piCongrLeft A (fun p : Q => Localization.AtPrime p.val.asIdeal) idx)
+    e₀.trans (AlgEquiv.piCongrLeft A (fun p : Q => Localization.AtPrime p.1.asIdeal) idx)
   let φS : A →+* S := algebraMap A S
   let y := e.symm f - φS a
   have hdelta : f - algebraMap A L a ∈ (I.map φS).map e.toAlgHom.toRingHom := by

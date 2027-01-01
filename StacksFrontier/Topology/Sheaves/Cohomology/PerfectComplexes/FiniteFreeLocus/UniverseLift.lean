@@ -238,7 +238,7 @@ private lemma sheafUlift_preservesFiniteLimits :
   let F := sheafCompose J AddCommGrpCat.uliftFunctor.{u, v}
   let G := sheafToPresheaf J Ab.{max u v}
   let : PreservesFiniteLimits (F ⋙ G) := by
-    change PreservesFiniteLimits (sheafToPresheaf J Ab.{v} ⋙
+    show PreservesFiniteLimits (sheafToPresheaf J Ab.{v} ⋙
       (Functor.whiskeringRight _ _ _).obj AddCommGrpCat.uliftFunctor.{u, v})
     infer_instance
   exact preservesFiniteLimits_of_reflects_of_preserves F G
@@ -266,15 +266,8 @@ private lemma sheafUlift_preservesFiniteColimits :
 
 end
 
-/-- Presheaves of abelian groups on the open sets of a space admit a sheafification.
-
-Not an instance: Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`)
-does not reach the coefficient universe `max u v` above the universe `v` of the space by instance
-search, since Mathlib states the preservation of filtered colimits by the forgetful functor only
-at the universe of the abelian groups; the declarations below supply it by name. -/
-private theorem hasSheafify_opens_ab (X : TopCat.{v}) :
-    HasSheafify (Opens.grothendieckTopology X) Ab.{max u v} :=
+/-- Presheaves of abelian groups on the open sets of a space admit a sheafification. -/
+private instance (X : TopCat.{v}) : HasSheafify (Opens.grothendieckTopology X) Ab.{max u v} :=
   hasSheafifyEssentiallySmallSite.{v, max u v, v, (max u v) + 1, max u v} _ _
 
 /-- On the open sets of a space, a morphism of presheaves of abelian groups becomes an
@@ -287,7 +280,6 @@ private instance (X : TopCat.{v}) :
 /-- Raising the universe of the sections of an `𝒪_X`-module preserves homology. -/
 private lemma moduleULift_preservesHomology (X : RingedSpace.{u, v}) :
     (moduleULift.{u, v} X).PreservesHomology := by
-  have := hasSheafify_opens_ab.{u, v} X.carrier
   let J := Opens.grothendieckTopology X.carrier
   let F := moduleULift.{u, v} X
   let G := SheafOfModules.toSheaf.{max u v} (structureSheafOfRings X)
@@ -311,7 +303,7 @@ private lemma moduleULift_preservesHomology (X : RingedSpace.{u, v}) :
 lemma liftModulesFunctor_additive (X : RingedSpace.{u, v}) :
     (liftModulesFunctor X).Additive := by
   let : (liftModuleScalars X).Additive := liftModuleScalars_additive X
-  change (moduleULift.{u, v} X ⋙ liftModuleScalars X).Additive
+  show (moduleULift.{u, v} X ⋙ liftModuleScalars X).Additive
   infer_instance
 
 attribute [local instance] liftModulesFunctor_additive
@@ -319,7 +311,6 @@ attribute [local instance] liftModulesFunctor_additive
 /-- The universe lift of `𝒪_X`-modules preserves homology. -/
 lemma liftModulesFunctor_preservesHomology (X : RingedSpace.{u, v}) :
     (liftModulesFunctor X).PreservesHomology := by
-  have := hasSheafify_opens_ab.{u, v} X.carrier
   let J := Opens.grothendieckTopology X.carrier
   let : (moduleULift.{u, v} X).PreservesHomology := moduleULift_preservesHomology X
   let : (liftModuleScalars X).IsEquivalence :=
@@ -334,11 +325,11 @@ Grothendieck topology at that point. -/
 private def openNhdsEquivPointElements {X : TopCat.{v}} (x : X) :
     OpenNhds x ≌ (Opens.pointGrothendieckTopology x).fiber.Elements where
   functor := {
-    obj := fun U => .mk (obj := U.val) ⟨⟨U.property⟩⟩
-    map := fun f => Functor.Elements.homMk (homOfLE (leOfHom f)) rfl }
+    obj := fun U => ⟨U.1, ⟨⟨U.2⟩⟩⟩
+    map := fun f => ⟨homOfLE (leOfHom f), rfl⟩ }
   inverse := {
-    obj := fun U => ⟨U.obj, U.val.down.down⟩
-    map := fun f => homOfLE (leOfHom f.hom) }
+    obj := fun U => ⟨U.1, U.2.down.down⟩
+    map := fun f => homOfLE (leOfHom f.1) }
   unitIso := NatIso.ofComponents (fun _ => Iso.refl _) (by intros; rfl)
   counitIso := NatIso.ofComponents (fun _ => Iso.refl _) (by intros; rfl)
 
@@ -354,7 +345,7 @@ private def neighbourhoodColimitIsoPointFiber {X : TopCat.{v}} (x : X) :
     neighbourhoodColimitFunctor.{u} x ≅
       (Opens.pointGrothendieckTopology x).presheafFiber (A := Ab.{max u v}) := by
   let E := (openNhdsEquivPointElements x).functor.op
-  let P := (Functor.Elements.π (Opens.pointGrothendieckTopology x).fiber).op
+  let P := (CategoryOfElements.π (Opens.pointGrothendieckTopology x).fiber).op
   refine NatIso.ofComponents (fun M => Functor.Final.colimitIso E (P ⋙ M)) ?_
   intro M N f
   exact (Functor.Final.colimIso E (E := Ab.{max u v})).hom.naturality
@@ -616,7 +607,6 @@ lemma sheafColimitFunctor_preservesFiniteLimits
 lemma sheafColimitFunctor_preservesFiniteColimits
     {X : TopCat.{v}} (R : Sheaf (Opens.grothendieckTopology X) RingCat.{max u v})
     (x : X) : PreservesFiniteColimits (sheafColimitFunctor R (OpenNhds.inclusion x).op) := by
-  have := hasSheafify_opens_ab.{u, v} X
   let : PreservesFiniteColimits (SheafOfModules.toSheaf.{max u v} R) :=
     Stacks.SheafOfModules.toSheaf_preservesFiniteColimits.{max u v} R
   let : PreservesFiniteColimits (sheafToPresheaf (Opens.grothendieckTopology X) Ab.{max u v} ⋙

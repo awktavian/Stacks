@@ -158,24 +158,19 @@ noncomputable def chartComparisonCommRing (f : X ⟶ Y)
     pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRingedToposHom B S hS f).toToposHom ≅
       (smallBaseChange B S hS f hf).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) :=
+        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) :=
   letI := isContinuous_smallBaseChange B S hS f hf
-  -- the instance `restrictionCommRingNatIso` uses; instance search for it times out here
-  letI : PreservesFiniteProducts ((smallBaseChange B S hS f hf).sheafPushforwardContinuous
-      (Type u) (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)) :=
-    instPreservesFiniteProductsOfPreservesFiniteLimits _
   pullbackCommRingSheafFunctorIsoOfNatIso.{u, u, u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS Y.obj)
-      (Φ := (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward)
+      (SmallEtale.topology B S hS Y.1)
       (chartComparison B S hS f hf) ≪≫
-    restrictionCommRingNatIso.{u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.obj)
-      (SmallEtale.topology B S hS X.obj) (smallBaseChange B S hS f hf)
+    restrictionCommRingNatIso.{u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.1)
+      (SmallEtale.topology B S hS X.1) (smallBaseChange B S hS f hf)
 
 /-- On sections, the ring-level chart comparison is the chart comparison of the underlying
 sheaves of sets. -/
 theorem chartComparisonCommRing_hom_app_apply (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (O : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) (V : SmallEtale B S hS Y.obj)
+    (O : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) (V : SmallEtale B S hS Y.1)
     (x : ((pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallEtaleRingedToposHom B S hS f).toToposHom).obj O).obj.obj (op V)) :
     ((chartComparisonCommRing B S hS f hf).hom.app O).hom.app (op V) x =
@@ -262,7 +257,7 @@ immersion of `W`. -/
 theorem toScheme_map_yonedaEquiv_representedOpensToSmallEtale {T : BigFppfOver B S hS}
     (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
     ((BigFppfOver.toScheme B S hS).map
-        (yonedaEquiv ((representedOpensToSmallEtale B S hS T).obj W).obj.hom) :
+        (yonedaEquiv ((representedOpensToSmallEtale B S hS T).obj W).1.hom) :
         W.toScheme ⟶ (BigFppfOver.toScheme B S hS).obj T) = W.ι :=
   Category.id_comp _
 
@@ -279,22 +274,21 @@ theorem toScheme_map_hom_snd_comp_ι (V : ((BigFppfOver.toScheme B S hS).obj T�
           ((representedOpensToSmallEtale B S hS T₂).obj V)) :
     ((BigFppfOver.toScheme B S hS).map (k.hom.left ≫
         (relativelyRepresentable_yoneda_map B S hS h).snd
-          ((representedOpensToSmallEtale B S hS T₂).obj V).obj.hom) :
+          ((representedOpensToSmallEtale B S hS T₂).obj V).1.hom) :
         (((BigFppfOver.toScheme B S hS).map h) ⁻¹ᵁ V).toScheme ⟶ V.toScheme) ≫ V.ι =
       (((BigFppfOver.toScheme B S hS).map h) ⁻¹ᵁ V).ι ≫ (BigFppfOver.toScheme B S hS).map h := by
   let hf := relativelyRepresentable_yoneda_map B S hS h
   let P := (representedOpensToSmallEtale B S hS T₂).obj V
   let Q := (representedOpensToSmallEtale B S hS T₁).obj
     ((Opens.map ((BigFppfOver.toScheme B S hS).map h).base).obj V)
-  have hk : yoneda.map k.hom.left ≫ hf.fst P.obj.hom = Q.obj.hom := CostructuredArrow.w k.hom
-  have hpb : hf.fst P.obj.hom ≫ yoneda.map h = yoneda.map (hf.snd P.obj.hom) ≫ P.obj.hom :=
-    (hf.isPullback P.obj.hom).w
-  have hy : yoneda.map (k.hom.left ≫ hf.snd P.obj.hom) ≫ P.obj.hom = Q.obj.hom ≫ yoneda.map h :=
-    (congrArg (· ≫ P.obj.hom) (yoneda.map_comp k.hom.left (hf.snd P.obj.hom))).trans
+  have hk : yoneda.map k.hom.left ≫ hf.fst P.1.hom = Q.1.hom := CostructuredArrow.w k.hom
+  have hpb : hf.fst P.1.hom ≫ yoneda.map h = yoneda.map (hf.snd P.1.hom) ≫ P.1.hom :=
+    (hf.isPullback P.1.hom).w
+  have hy : yoneda.map (k.hom.left ≫ hf.snd P.1.hom) ≫ P.1.hom = Q.1.hom ≫ yoneda.map h :=
+    (congrArg (· ≫ P.1.hom) (yoneda.map_comp k.hom.left (hf.snd P.1.hom))).trans
       ((Category.assoc _ _ _).trans ((congrArg (yoneda.map k.hom.left ≫ ·) hpb.symm).trans
         ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ yoneda.map h) hk))))
-  have he : (k.hom.left ≫
-      hf.snd P.obj.hom) ≫ yonedaEquiv P.obj.hom = yonedaEquiv Q.obj.hom ≫ h := by
+  have he : (k.hom.left ≫ hf.snd P.1.hom) ≫ yonedaEquiv P.1.hom = yonedaEquiv Q.1.hom ≫ h := by
     have := congrArg yonedaEquiv hy
     rwa [← yonedaEquiv_naturality, yonedaEquiv_comp] at this
   have hs := congrArg (BigFppfOver.toScheme B S hS).map he
@@ -445,7 +439,7 @@ theorem topIso_inv_comp_representedOpensBaseChange
     (Scheme.Opens.topIso V).inv ≫
         Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
           ((relativelyRepresentable_yoneda_map B S hS h).snd
-            ((representedOpensToSmallEtale B S hS T₂).obj V).obj.hom)).op ≫
+            ((representedOpensToSmallEtale B S hS T₂).obj V).1.hom)).op ≫
         Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
           ((representedOpensBaseChangeIso B S hS h).hom.app V).hom.left).op =
       ((BigFppfOver.toScheme B S hS).map h).app V ≫
@@ -456,7 +450,7 @@ theorem topIso_inv_comp_representedOpensBaseChange
     ((congrArg Scheme.Hom.appTop (Functor.map_comp (BigFppfOver.toScheme B S hS)
       ((representedOpensBaseChangeIso B S hS h).hom.app V).hom.left
       ((relativelyRepresentable_yoneda_map B S hS h).snd
-        ((representedOpensToSmallEtale B S hS T₂).obj V).obj.hom))).trans
+        ((representedOpensToSmallEtale B S hS T₂).obj V).1.hom))).trans
       (Scheme.Hom.comp_appTop _ _)).symm
 
 /-- **The square of Remark 08GH on the Zariski site of `Y₀`, before transposing along `f₀`.**

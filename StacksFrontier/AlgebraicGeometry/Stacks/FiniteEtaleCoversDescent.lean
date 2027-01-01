@@ -82,7 +82,7 @@ namespace AlgebraicGeometry
 -- each constantly, so the chains are made visible to the unifier rather than argued about at every
 -- step.
 attribute [local implicit_reducible] Functor.Fiber Functor.Fiber.fiberInclusion Functor.Fiber.mk
-  finiteEtaleProjection
+  finiteEtaleProjection Arrow.rightFunc
 
 /-! ### Finite étale morphisms of schemes -/
 
@@ -436,7 +436,7 @@ theorem cartesianSieveDiagram_exists_scheme_cocone {U : BigFppfOver B S hS} {R :
         _ = D.q (f₃ i j k) (m₃ i j k) ≫ ss i j k := by
             simp only [u₂₃, rr, pullback.lift_snd]
     have hp₃l : p₃.left = H.map (D.q (f₃ i j k) (m₃ i j k)) ≫ H.map (ss i j k) := by
-      change H.map (d₂₃ i j k) ≫ H.map (ee j k) ≫ H.map (D.q (f k) (hR k)) = _
+      show H.map (d₂₃ i j k) ≫ H.map (ee j k) ≫ H.map (D.q (f k) (hR k)) = _
       rw [← H.map_comp, ← H.map_comp, hz, H.map_comp]
     have hT := hpb (m₂ i j) (f k) (m₃ i j k)
     have hsqT : IsPullback m₁₂.left p₃.left (WO i j).hom (XO k).hom := by
@@ -453,28 +453,28 @@ theorem cartesianSieveDiagram_exists_scheme_cocone {U : BigFppfOver B S hS} {R :
     have hn3 : m₁₃ ≫ cb i k = z₃ := by
       exact Over.OverMorphism.ext (hH (hd₃ i j k).symm)
     have ht1 : tI.hom ≫ prod.fst = m₁₂ ≫ (lI i j).hom := by
-      change (t₀.hom ≫ prod.map (lI i j).hom (𝟙 (XO k))) ≫ prod.fst = _
+      show (t₀.hom ≫ prod.map (lI i j).hom (𝟙 (XO k))) ≫ prod.fst = _
       rw [Category.assoc, prod.map_fst, ← Category.assoc, ht₁]
     have ht2 : tI.hom ≫ prod.snd = p₃ := by
-      change (t₀.hom ≫ prod.map (lI i j).hom (𝟙 (XO k))) ≫ prod.snd = _
+      show (t₀.hom ≫ prod.map (lI i j).hom (𝟙 (XO k))) ≫ prod.snd = _
       rw [Category.assoc, prod.map_snd, Category.comp_id, ht₂]
     have htphi : tI.hom ≫ prod.fst ≫ (φ i j).hom = m₁₂ ≫ (rI i j).hom := by
       rw [← Category.assoc, ht1]
       simp only [φ, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc]
     refine Stack.FiniteHilbert.productTransition_cocycle (qY i) (qY j) (φ i j).hom (φ j k).hom
       (φ i k).hom (hφ₁ i j) (hφ₂ i j) (hφ₁ j k) (hφ₁ i k) tI m n ?_ ?_ ?_ ?_ ?_
-    · change (m₂₃ ≫ (lI j k).hom) ≫ prod.fst = _
+    · show (m₂₃ ≫ (lI j k).hom) ≫ prod.fst = _
       rw [Category.assoc, hl, ← Category.assoc _ _ prod.snd, ← Category.assoc tI.hom, htphi,
         Category.assoc, hr]
       exact hm23.symm
-    · change (m₂₃ ≫ (lI j k).hom) ≫ prod.snd = _
+    · show (m₂₃ ≫ (lI j k).hom) ≫ prod.snd = _
       rw [Category.assoc, hp₂, ← Category.assoc (rI j k).hom, hr, ← Category.assoc, hm3, ht2]
-    · change (m₁₃ ≫ (lI i k).hom) ≫ prod.fst = _
+    · show (m₁₃ ≫ (lI i k).hom) ≫ prod.fst = _
       rw [Category.assoc, hl, ← Category.assoc _ _ prod.fst, ht1, Category.assoc, hl]
       exact hm12.symm
-    · change (m₁₃ ≫ (lI i k).hom) ≫ prod.snd = _
+    · show (m₁₃ ≫ (lI i k).hom) ≫ prod.snd = _
       rw [Category.assoc, hp₂, ← Category.assoc (rI i k).hom, hr, ← Category.assoc, hn3, ht2]
-    · change (m₂₃ ≫ (lI j k).hom) ≫ (φ j k).hom ≫ prod.snd =
+    · show (m₂₃ ≫ (lI j k).hom) ≫ (φ j k).hom ≫ prod.snd =
         (m₁₃ ≫ (lI i k).hom) ≫ (φ i k).hom ≫ prod.snd
       simp only [φ, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc]
       rw [hr, hr]
@@ -483,7 +483,7 @@ theorem cartesianSieveDiagram_exists_scheme_cocone {U : BigFppfOver B S hS} {R :
   let E : DescentData (fun i => H.map (f i)) :=
     { obj i := Over.mk (H.map (D.q (f i) (hR i)))
       gluing i j := Over.isoMk (φ i j) (by
-        change (φ i j).hom ≫ prod.map (𝟙 (XO i)) (qY j) = prod.map (qY i) (𝟙 (XO j))
+        show (φ i j).hom ≫ prod.map (𝟙 (XO i)) (qY j) = prod.map (qY i) (𝟙 (XO j))
         refine prod.hom_ext ?_ ?_
         · simpa only [Category.assoc, prod.map_fst, prod.map_fst_assoc, Category.comp_id]
             using hφ₁ i j
@@ -562,7 +562,7 @@ theorem cartesianSieveDiagram_exists_site_cocone {U : BigFppfOver B S hS} {R : S
     rw [Functor.map_comp, Functor.map_comp, hq₀, hg₀map]
     exact (hsq i).w
   let g' (i : ι) : D.obj (f i) (hR i) ⟶ Z' := Over.homMk (g₀ i) (by
-    change g₀ i ≫ (q₀ ≫ U.hom) = (D.obj (f i) (hR i)).hom
+    show g₀ i ≫ (q₀ ≫ U.hom) = (D.obj (f i) (hR i)).hom
     rw [← Category.assoc, hg₀ i, Category.assoc, Over.w, Over.w])
   have hpz'map : H.map pz' = pz := hq₀
   have hg'map (i : ι) : H.map (g' i) = g i := hg₀map i
@@ -610,7 +610,7 @@ is the factorisation it is taken along. -/
 lemma finiteEtaleDatumMap_right {V W : BigFppfOver B S hS} {f : V ⟶ U} (hf : R f)
     {g : W ⟶ U} (hg : R g) (α : W ⟶ V) (hα : α ≫ f = g) :
     (sieveDatumMap Dd hf hg α hα).right =
-      eqToHom (Dd.obj g hg).property ≫ α ≫ eqToHom (Dd.obj f hf).property.symm := by
+      eqToHom (Dd.obj g hg).2 ≫ α ≫ eqToHom (Dd.obj f hf).2.symm := by
   have := (sieveDatumMap_cartesian Dd hf hg α hα).toIsHomLift
   exact CategoryTheory.IsHomLift.fac' (finiteEtaleProjection B S hS) α
     (sieveDatumMap Dd hf hg α hα)
@@ -620,12 +620,12 @@ cartesian, strictly composable transition squares.** Cartesianness is
 `AlgebraicGeometry.finiteEtaleProjection_isPullback_of_isCartesian` applied to the transition
 morphisms of the datum, and strict composability is their strict composability in `FÉt`. -/
 def finiteEtaleSourceDiagram : CartesianSieveDiagram R where
-  obj f hf := (Dd.obj f hf).val.left
-  q f hf := (Dd.obj f hf).val.hom ≫ eqToHom (Dd.obj f hf).property
+  obj f hf := (Dd.obj f hf).1.left
+  q f hf := (Dd.obj f hf).1.hom ≫ eqToHom (Dd.obj f hf).2
   map {_V _W _f} hf {_g} hg α hα := (sieveDatumMap Dd hf hg α hα).left
   square {_V _W f} hf {g} hg α hα :=
     finiteEtaleProjection_isPullback_of_isCartesian B S hS α (sieveDatumMap Dd hf hg α hα)
-      (Dd.obj g hg).property (Dd.obj f hf).property (sieveDatumMap_cartesian Dd hf hg α hα)
+      (Dd.obj g hg).2 (Dd.obj f hf).2 (sieveDatumMap_cartesian Dd hf hg α hα)
   map_comp {_V _W _Z _f} hf {_g} hg {_b} hb α α' hα hα' :=
     congrArg (fun z => z.left) (sieveDatumMap_comp Dd hf hg hb α α' hα hα')
 
@@ -636,7 +636,7 @@ isomorphisms that effectivity asks for is the compatibility of the transition mo
 those isomorphisms, `AlgebraicGeometry.Stack.FiniteHilbert.sieveDatumMap_glue`. -/
 theorem finiteEtaleProjection_isEffective_of_cocone
     (x : (finiteEtaleProjection B S hS).Fiber U)
-    (ζ : ∀ ⦃V : BigFppfOver B S hS⦄ (f : V ⟶ U) (hf : R f), (Dd.obj f hf).val ⟶ x.val)
+    (ζ : ∀ ⦃V : BigFppfOver B S hS⦄ (f : V ⟶ U) (hf : R f), (Dd.obj f hf).1 ⟶ x.1)
     (hcart : ∀ ⦃V : BigFppfOver B S hS⦄ (f : V ⟶ U) (hf : R f),
       (finiteEtaleProjection B S hS).IsCartesian f (ζ f hf))
     (hnat : ∀ ⦃V W : BigFppfOver B S hS⦄ {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
@@ -695,7 +695,7 @@ theorem finiteEtaleProjection_hasEffectiveDescent :
   have hfe : ∀ i, (@IsFinite ⊓ @Etale : MorphismProperty Scheme.{u})
       ((BigFppfOver.toScheme B S hS).map
         ((finiteEtaleSourceDiagram B S hS Dd).q (E.f i) (hRE i))) := fun i =>
-    htransport _ _ (Dd.obj (E.f i) (hRE i)).val.prop
+    htransport _ _ (Dd.obj (E.f i) (hRE i)).1.prop
   -- the total spaces descend over the family, and the cocone extends to the sieve
   obtain ⟨Z, pz, g, hpz, hsq, hglue⟩ := cartesianSieveDiagram_exists_site_cocone B S hS
     (finiteEtaleSourceDiagram B S hS Dd) E.f hRE hEfpqc hfe
@@ -703,26 +703,26 @@ theorem finiteEtaleProjection_hasEffectiveDescent :
     E.f hEmem hRE pz g hsq hglue
   have hw : ∀ ⦃V : BigFppfOver B S hS⦄ (f : V ⟶ U) (hf : (Sieve.ofArrows E.X E.f) f),
       ζ f hf ≫ pz =
-        (Dd.obj f hf).val.hom ≫ eqToHom (Dd.obj f hf).property ≫ f := fun {V} f hf =>
+        (Dd.obj f hf).1.hom ≫ eqToHom (Dd.obj f hf).2 ≫ f := fun {V} f hf =>
     (hζsq f hf).w.trans (Category.assoc _ _ _)
   refine finiteEtaleProjection_isEffective_of_cocone B S hS Dd
     ⟨MorphismProperty.Arrow.mk pz hpz, rfl⟩
     (fun {V} f hf => MorphismProperty.Arrow.homMk (ζ f hf)
-      (eqToHom (Dd.obj f hf).property ≫ f) (hw f hf)) ?_ ?_
+      (eqToHom (Dd.obj f hf).2 ≫ f) (hw f hf)) ?_ ?_
   · intro V f hf
     -- The base component of the cocone morphism already is the composite the lemma asks for, up to
     -- the identity it carries as an `eqToHom` along `rfl`.  The identification is a term: the two
     -- sides are typed through the base of the cover and through the projection applied to it.
     refine finiteEtaleProjection_isCartesian_of_isPullback_eqToHom B S hS f _
-      (Dd.obj f hf).property rfl
-      ((Category.comp_id (eqToHom (Dd.obj f hf).property ≫ f)).symm.trans (Category.assoc _ _ _)) ?_
-    change IsPullback (ζ f hf) ((finiteEtaleSourceDiagram B S hS Dd).q f hf)
+      (Dd.obj f hf).2 rfl
+      ((Category.comp_id (eqToHom (Dd.obj f hf).2 ≫ f)).symm.trans (Category.assoc _ _ _)) ?_
+    show IsPullback (ζ f hf) ((finiteEtaleSourceDiagram B S hS Dd).q f hf)
       (pz ≫ eqToHom rfl) f
     simpa only [eqToHom_refl, Category.comp_id] using hζsq f hf
   · intro V W f hf g hg α hα
     refine MorphismProperty.Arrow.Hom.ext (hζnat hf hg α hα) ?_
-    change (sieveDatumMap Dd hf hg α hα).right ≫ eqToHom (Dd.obj f hf).property ≫ f =
-      eqToHom (Dd.obj g hg).property ≫ g
+    show (sieveDatumMap Dd hf hg α hα).right ≫ eqToHom (Dd.obj f hf).2 ≫ f =
+      eqToHom (Dd.obj g hg).2 ≫ g
     -- The chain is written out rather than rewritten: the base component of a transition morphism
     -- is typed through the projection applied to the component of the datum, the identification of
     -- the bases is typed through the base itself, and the two meet in every intermediate goal
@@ -731,13 +731,13 @@ theorem finiteEtaleProjection_hasEffectiveDescent :
         eqToHom h.symm ≫ eqToHom h ≫ k = k := by
       cases h
       simp
-    refine Eq.trans (congrArg (· ≫ eqToHom (Dd.obj f hf).property ≫ f)
+    refine Eq.trans (congrArg (· ≫ eqToHom (Dd.obj f hf).2 ≫ f)
       (finiteEtaleDatumMap_right B S hS Dd hf hg α hα)) ?_
     refine Eq.trans (Category.assoc _ _ _) ?_
-    refine Eq.trans (congrArg (eqToHom (Dd.obj g hg).property ≫ ·) (Category.assoc _ _ _)) ?_
-    refine Eq.trans (congrArg (fun z => eqToHom (Dd.obj g hg).property ≫ α ≫ z)
-      (hcancel (Dd.obj f hf).property f)) ?_
-    exact congrArg (eqToHom (Dd.obj g hg).property ≫ ·) hα
+    refine Eq.trans (congrArg (eqToHom (Dd.obj g hg).2 ≫ ·) (Category.assoc _ _ _)) ?_
+    refine Eq.trans (congrArg (fun z => eqToHom (Dd.obj g hg).2 ≫ α ≫ z)
+      (hcancel (Dd.obj f hf).2 f)) ?_
+    exact congrArg (eqToHom (Dd.obj g hg).2 ≫ ·) hα
 
 /-- **Stacks 0BLZ.** The functor `p : FÉt ⟶ (Sch/S)_fppf` of Stacks 0BLY defines a stack over
 the big fppf site of `S`: it satisfies the three conditions of Stacks 026F.

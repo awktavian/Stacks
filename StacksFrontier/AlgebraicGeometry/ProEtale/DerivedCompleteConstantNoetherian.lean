@@ -1,7 +1,8 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Duality.AffineVanishing.UpperBounds
-public import StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.ConstantNoetherianCompletion
+public import
+  StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.ConstantNoetherianCompletion
 public import StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.ConstantQuotient
 public import StacksFrontier.AlgebraicGeometry.ProEtale.AdicCompletionCriterion
 public import StacksFrontier.AlgebraicGeometry.ProEtale.DerivedCompleteInverseLimit
@@ -99,14 +100,6 @@ is finitely generated; those hypotheses are dropped.
 * [Stacks Project, Tag 090L](https://stacks.math.columbia.edu/tag/090L)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance] AlgebraicGeometry.RingedSite.additive_constantModuleFunctor
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.preservesFiniteColimits_constantModuleFunctor
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -174,14 +167,14 @@ theorem fg_constantIdealSheaf_obj_of_isWeaklyContractible
     exact Submodule.fg_span (Set.finite_range _)
   refine le_antisymm (fun x hx => ?_) ((Submodule.span_le).2 ?_)
   · obtain ⟨z, hz⟩ := hSU (ε.inv.val.app (op U) x) (by
-      change (constantReduction J Λ I).val.app (op U) x = 0
+      show (constantReduction J Λ I).val.app (op U) x = 0
       exact Stacks.SheafOfModules.val_app_apply_eq_zero _ _
         (constantIdealSheaf_ι_comp_constantReduction J Λ I) (op U) ⟨x, hx⟩)
     have hx' : (F.map (idealGeneratorsMap Λ g) ≫ ε.hom).val.app (op U) z = x := by
-      change ε.hom.val.app (op U) ((F.map (idealGeneratorsMap Λ g)).val.app (op U) z) = x
+      show ε.hom.val.app (op U) ((F.map (idealGeneratorsMap Λ g)).val.app (op U) z) = x
       change (F.map (idealGeneratorsMap Λ g)).val.app (op U) z = _ at hz
       rw [hz]
-      change (ε.inv ≫ ε.hom).val.app (op U) x = x
+      show (ε.inv ≫ ε.hom).val.app (op U) x = x
       rw [ε.inv_hom_id]
       rfl
     exact hx' ▸ idealGeneratorsMap_val_app_mem J Λ g (op U) z

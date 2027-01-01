@@ -129,7 +129,7 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 /-- The graded piece `𝒜 k` read at an equal index `k'`, as an additive map that does not change
 the underlying element of `A`. -/
 def degreeCast (𝒜 : ℕ → σ) {k k' : ℕ} (h : k = k') : (𝒜 k) →+ (𝒜 k') where
-  toFun a := ⟨(a : A), h ▸ a.property⟩
+  toFun a := ⟨(a : A), h ▸ a.2⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -272,18 +272,18 @@ theorem prodFun_eq (n : ℕ) (a : 𝒜 (n * (d + d))) {k : ℕ} {t x : A}
 def prodRatios : HomogeneousRatios 𝒜 (SetLike.mul_mem_graded hf hg) ↥Γ(Y, V) where
   toFun := prodFun ψ hf hg hVf hVg
   map_one a ha := by
-    have hx : (a : A) ∈ 𝒜 ((0 + 0) * d) := (show 0 * (d + d) = (0 + 0) * d by ring) ▸ a.property
+    have hx : (a : A) ∈ 𝒜 ((0 + 0) * d) := (show 0 * (d + d) = (0 + 0) * d by ring) ▸ a.2
     rw [prodFun_eq ψ hf hg hVf hVg 0 a (prodPow_mem hf hg 0) hx
       (le_nonvanishingOpen_prodPow ψ hf hg hVf hVg 0) rfl rfl rfl]
     exact ratioOf_psi_self ψ (prodPow_mem hf hg 0) hx _ (by rw [ha, pow_zero])
   map_den a ha := by
-    have hx : (a : A) ∈ 𝒜 ((1 + 1) * d) := (show 1 * (d + d) = (1 + 1) * d by ring) ▸ a.property
+    have hx : (a : A) ∈ 𝒜 ((1 + 1) * d) := (show 1 * (d + d) = (1 + 1) * d by ring) ▸ a.2
     rw [prodFun_eq ψ hf hg hVf hVg 1 a (prodPow_mem hf hg 1) hx
       (le_nonvanishingOpen_prodPow ψ hf hg hVf hVg 1) rfl rfl rfl]
     exact ratioOf_psi_self ψ (prodPow_mem hf hg 1) hx _ (by rw [ha, pow_one])
   map_mul n m a b ab hab := by
-    have ha' : (a : A) ∈ 𝒜 ((n + n) * d) := (show n * (d + d) = (n + n) * d by ring) ▸ a.property
-    have hb' : (b : A) ∈ 𝒜 ((m + m) * d) := (show m * (d + d) = (m + m) * d by ring) ▸ b.property
+    have ha' : (a : A) ∈ 𝒜 ((n + n) * d) := (show n * (d + d) = (n + n) * d by ring) ▸ a.2
+    have hb' : (b : A) ∈ 𝒜 ((m + m) * d) := (show m * (d + d) = (m + m) * d by ring) ▸ b.2
     have hmemt : (f * g) ^ n * (f * g) ^ m ∈ 𝒜 ((n + n + (m + m)) * d) :=
       Nat.add_mul _ _ d ▸ SetLike.mul_mem_graded (prodPow_mem hf hg n) (prodPow_mem hf hg m)
     have hmemx : (a : A) * (b : A) ∈ 𝒜 ((n + n + (m + m)) * d) :=
@@ -336,7 +336,7 @@ theorem lift_prodRatios_comp_awayMap_left (hd : 0 < d) (hD : 0 < d + d) :
     (show (n + n) * d = n * (d + d) by ring) ▸ Nat.add_mul n n d ▸
       SetLike.mul_mem_graded hxd (HomogeneousRatios.pow_mem hg n)
   have hmem : x * g ^ n ∈ 𝒜 (n • (d + d)) := by simpa [smul_eq_mul] using hmem2
-  change (prodRatios ψ hf hg hVf hVg).lift hD (awayMap 𝒜 hg rfl (Away.mk 𝒜 hf n x hx)) = _
+  show (prodRatios ψ hf hg hVf hVg).lift hD (awayMap 𝒜 hg rfl (Away.mk 𝒜 hf n x hx)) = _
   rw [HomogeneousLocalization.awayMap_mk,
     HomogeneousRatios.lift_mk _ hD n (x * g ^ n) hmem ⟨x * g ^ n, hmem2⟩ rfl,
     HomogeneousRatios.lift_mk _ hd n x hx ⟨x, hxd⟩ rfl, homogeneousRatios_toFun_eq]
@@ -356,7 +356,7 @@ theorem lift_prodRatios_comp_awayMap_right (hd : 0 < d) (hD : 0 < d + d) :
     (show (n + n) * d = n * (d + d) by ring) ▸ Nat.add_mul n n d ▸
       SetLike.mul_mem_graded hxd (HomogeneousRatios.pow_mem hf n)
   have hmem : x * f ^ n ∈ 𝒜 (n • (d + d)) := by simpa [smul_eq_mul] using hmem2
-  change (prodRatios ψ hf hg hVf hVg).lift hD (awayMap 𝒜 hf (mul_comm f g)
+  show (prodRatios ψ hf hg hVf hVg).lift hD (awayMap 𝒜 hf (mul_comm f g)
     (Away.mk 𝒜 hg n x hx)) = _
   rw [HomogeneousLocalization.awayMap_mk,
     HomogeneousRatios.lift_mk _ hD n (x * f ^ n) hmem ⟨x * f ^ n, hmem2⟩ rfl,
@@ -456,28 +456,28 @@ omit [CommRing A] [AddSubgroupClass σ A] [GradedRing 𝒜] in
 /-- The morphism `φ : Y ⟶ U_d` glued from the charts over a family of opens `W g ≤ Y_{ψ(g)}`,
 one for each `g ∈ 𝒜 d`, covering `Y`. -/
 def glued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤) : Y ⟶ (degreeOpen 𝒜 d).toScheme :=
-  (opensCover 𝒜 hcover).glueMorphisms (fun g ↦ ψ.toDegreeOpen g.property (hWle g) hd)
-    fun i j ↦ comp_toDegreeOpen_eq 𝒜 i.property j.property (hWle i) (hWle j) hd
+  (opensCover 𝒜 hcover).glueMorphisms (fun g ↦ ψ.toDegreeOpen g.2 (hWle g) hd)
+    fun i j ↦ comp_toDegreeOpen_eq 𝒜 i.2 j.2 (hWle i) (hWle j) hd
       (hd.trans_le (Nat.le_add_right d d)) (Limits.pullback.fst _ _) (Limits.pullback.snd _ _)
       Limits.pullback.condition
 
 /-- The glued morphism restricts to the chart on each member of the cover. -/
 theorem ι_glued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤) (g : 𝒜 d) :
-    (W g).ι ≫ glued 𝒜 ψ hd hWle hcover = ψ.toDegreeOpen g.property (hWle g) hd :=
+    (W g).ι ≫ glued 𝒜 ψ hd hWle hcover = ψ.toDegreeOpen g.2 (hWle g) hd :=
   Scheme.Cover.ι_glueMorphisms (opensCover 𝒜 hcover) _ _ g
 
 /-- The preimage of the standard open `D₊(e)` under the glued morphism `φ` is the nonvanishing
 open `Y_{ψ(e)}`. -/
 theorem preimage_basicOpen_glued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d)
     {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤) (e : 𝒜 d) :
     toProj 𝒜 (glued 𝒜 ψ hd hWle hcover) ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (e : A) =
-      nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.property 1) :=
+      nonvanishingOpen Y (natTensorPow L 1) (ψ.pow e.2 1) :=
   ProjChartGluing.preimage_basicOpen_eq_nonvanishingOpen 𝒜 hd ψ hWle hcover
     (ι_glued 𝒜 ψ hd hWle hcover) e
 

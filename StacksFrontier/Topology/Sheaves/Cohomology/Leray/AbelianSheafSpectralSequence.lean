@@ -12,7 +12,6 @@ public import StacksCore.Algebra.Homology.SpectralSequence.PageInfinity
 public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorInjective
 public import StacksFrontier.Algebra.Homology.SpectralSequence.Grothendieck
 import StacksCore.Tactic.EgaSgaAttribute
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The Leray spectral sequence of a continuous map, for sheaves of abelian groups
@@ -152,7 +151,7 @@ theorem rightAcyclic_of_injective {A B : Type*} [Category* A] [Category* B] [Abe
     intro m
     exact inferInstanceAs
       (Injective (((HomologicalComplex.single A (ComplexShape.up ℤ) 0).obj I).X m))
-  change IsIso _
+  show IsIso _
   infer_instance
 
 section

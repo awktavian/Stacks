@@ -73,7 +73,7 @@ theorem baseChangeUp_algebraTransport (g : S' ⟶ S) (f' : T ⟶ S')
         P).baseChangeUp g f' A d =
       algebraTransport Φ h (P.baseChangeUp g f' B d) :=
   Quadruple.ext rfl fun i => heq_of_eq (by
-    change compComparison f' g (A.piece (i * d)) ≫
+    show compComparison f' g (A.piece (i * d)) ≫
         ((pullbackFunctor (ringedSpaceHom f')).map
           ((pullbackFunctor (ringedSpaceHom g)).map (Φ.app (i * d))) ≫ P.twisting.app i) =
       (pullbackFunctor (ringedSpaceHom (f' ≫ g))).map (Φ.app (i * d)) ≫
@@ -109,7 +109,7 @@ theorem baseChangeUp_baseChangeUp (q : S' ⟶ T) (g : T ⟶ S) (π : S' ⟶ S) (
     exact ((CategoryTheory.Functor.map_comp _ _ _).symm.trans
       (congrArg (pullbackFunctor (ringedSpaceHom f')).map hhi)).trans
         (CategoryTheory.Functor.map_id _ _)
-  change compComparison (f' ≫ q) g (A.piece (i * d)) ≫
+  show compComparison (f' ≫ q) g (A.piece (i * d)) ≫
       (compComparison f' q ((pullbackFunctor (ringedSpaceHom g)).obj (A.piece (i * d))) ≫
         ((pullbackFunctor (ringedSpaceHom f')).map
           ((baseAlgebraCompHomOf A q g (q ≫ g) rfl).app (i * d)) ≫ P.twisting.app i)) =
@@ -132,7 +132,7 @@ variable {S S' T W : Scheme.{u}}
 
 /-- Quadruples over `f` that are equal give equal points of `F(T)` with the same degree. -/
 private theorem F.mk_quot_congr {f : T ⟶ S} (d : {d : ℤ // 0 < d})
-    {R R' : Quadruple f A d.val} (h : R = R') :
+    {R R' : Quadruple f A d.1} (h : R = R') :
     (⟨f, Quot.mk (UnionRel (f := f) (A := A)) ⟨d, R⟩⟩ : F A T) = ⟨f, Quot.mk _ ⟨d, R'⟩⟩ :=
   h ▸ rfl
 

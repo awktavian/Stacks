@@ -45,27 +45,6 @@ attribute [local instance low] indexedDividedPowerPolynomialFinsuppModule
 attribute [local instance low] indexedDividedPowerPolynomialFinsuppModuleOp
 attribute [local instance low] indexedDividedPowerPolynomialFinsuppCentral
 
-/-- The `P`-module structure on `Ω¹_{P/A,δ}` for `P = A⟨x_w : w ∈ W⟩`, stated on the underlying
-divided power algebra so that instance search finds it without unfolding the bundled ring. -/
-private noncomputable instance dividedPowerDifferentialsPolynomialModule :
-    Module (DividedPowerAlgebra (↑(coefficientDividedPowerRing A))
-      (W →₀ ↑(coefficientDividedPowerRing A)))
-      (dividedPowerDifferentials (A := A)
-        (setIndexedDividedPowerPolynomialDividedPowerRing
-          (coefficientDividedPowerRing A) W).dividedPowers) :=
-  inferInstanceAs (Module ↑(setIndexedDividedPowerPolynomialDividedPowerRing
-    (coefficientDividedPowerRing A) W) _)
-
-/-- The same module structure, with the coefficient ring `coefficientDividedPowerRing A` unfolded
-to `A`. -/
-private noncomputable instance dividedPowerDifferentialsPolynomialModule' :
-    Module (DividedPowerAlgebra A (W →₀ A))
-      (dividedPowerDifferentials (A := A)
-        (setIndexedDividedPowerPolynomialDividedPowerRing
-          (coefficientDividedPowerRing A) W).dividedPowers) :=
-  inferInstanceAs (Module ↑(setIndexedDividedPowerPolynomialDividedPowerRing
-    (coefficientDividedPowerRing A) W) _)
-
 private theorem dividedPowerDifferential_span
     {R : Type*} [CommRing R] {S : DividedPowerRing} [Algebra R S] :
     Submodule.span (↑S) (Set.range
@@ -343,7 +322,7 @@ public noncomputable def dividedPowerDifferentialsCoordinateEquiv
         (coefficientDividedPowerRing A) W)]
         (W →₀ ↑(setIndexedDividedPowerPolynomialDividedPowerRing
           (coefficientDividedPowerRing A) W)) :=
-  (dividedPowerDifferentialsCoordinateEquivData A W).val
+  (dividedPowerDifferentialsCoordinateEquivData A W).1
 
 /-- **The coordinate equivalence sends `d x_i` to the `i`-th coordinate vector.**  Together with
 `Crystalline.dividedPowerDifferentialsCoordinateEquiv` this is the statement that `Ω¹_{P/A,δ}` is
@@ -356,7 +335,7 @@ public theorem dividedPowerDifferentialsCoordinateEquiv_apply_variable
           (coefficientDividedPowerRing A) W).dividedPowers
         (dividedPowerPolynomialVariable (coefficientDividedPowerRing A) i)) =
       Finsupp.single i 1 :=
-  (dividedPowerDifferentialsCoordinateEquivData A W).property i
+  (dividedPowerDifferentialsCoordinateEquivData A W).2 i
 
 /-- **The basis of `Ω¹_{P/A,δ}` given by the differentials of the variables**, for
 `P = A⟨x_w : w ∈ W⟩` the divided power polynomial algebra on an arbitrary family of variables.

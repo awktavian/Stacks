@@ -102,18 +102,6 @@ private theorem isFinitePresentation_of_isPullback_yoneda
   isFinitePresentation_of_isPullback B S hS (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS W)
     (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS X) hY hZ h hf
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_essentialSurjectivity
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_essentialSurjectivity
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -241,7 +229,7 @@ private theorem exists_model_of_stage_relation
   let ca : F.obj cn.pt ⟶ Over.mk pR := F.map cn.fst ≫ εR.inv
   let cb : F.obj cn.pt ⟶ Over.mk pR := F.map cn.snd ≫ εR.inv
   have hcab : ca ≫ tL = cb ≫ sL := by
-    apply (Iso.cancel_iso_hom_right _ _ εW).mp
+    apply (cancel_mono εW.hom).mp
     simp only [ca, cb, Category.assoc]
     rw [← hεt, ← hεs, Iso.inv_hom_id_assoc, Iso.inv_hom_id_assoc,
       ← F.map_comp, ← F.map_comp, cn.condition]
@@ -284,7 +272,7 @@ private theorem exists_model_of_stage_relation
   obtain ⟨ψ₀, hψs, hψt⟩ := exists_comp_eq_atlasKernelPair B S hS KWn sn tn htn.symm
   let Zₙ : Over (D.obj nn) := Over.mk (yoneda.map KWn.s ≫ wn)
   let ψ : Rₙ ⟶ Zₙ := Over.homMk (yoneda.map ψ₀) (by
-    change yoneda.map ψ₀ ≫ yoneda.map KWn.s ≫ wn = rn
+    show yoneda.map ψ₀ ≫ yoneda.map KWn.s ≫ wn = rn
     rw [← Category.assoc, ← yoneda.map_comp, hψs])
   have hZnAlg := AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS KWn.R
   have hKWnt : AlgebraicGeometry.Space.IsFinitePresentation B S hS (yoneda.map KWn.s) :=
@@ -371,8 +359,7 @@ private theorem exists_model_of_stage_relation
           (iteratedBaseChangeIso (D.map ejm) (D.map aMono.left) (D.map oo.hom)
             hcomp' Zₙ).hom from by
       rw [iteratedBaseChangeIso_naturality, Iso.inv_hom_id_assoc]]
-    exact @mono_comp _ _ _ _ _ _ (IsIso.mono_of_iso _) _
-      (@mono_comp _ _ _ _ _ _ this _ (IsIso.mono_of_iso _))
+    infer_instance
   -- the descended relation as objects of the site
   have hoAff := ((AlgebraicGeometry.Space.isAffineHom_tfae_of_isAlgebraicSpace B S hS (D.map oo.hom)
     (hD oo.left) (hD nn)).out 2 1).mp (hAffine oo.hom)
@@ -499,7 +486,7 @@ private theorem exists_model_of_stage_relation
   let Pₒ : Over (D.obj oo.left) := Over.mk (yoneda.map (pullback.fst tO sO) ≫ rO)
   let cfstₒ : Pₒ ⟶ Over.mk rO := Over.homMk (yoneda.map (pullback.fst tO sO)) rfl
   let csndₒ : Pₒ ⟶ Over.mk rO := Over.homMk (yoneda.map (pullback.snd tO sO)) (by
-    change yoneda.map (pullback.snd tO sO) ≫ rO = yoneda.map (pullback.fst tO sO) ≫ rO
+    show yoneda.map (pullback.snd tO sO) ≫ rO = yoneda.map (pullback.fst tO sO) ≫ rO
     calc yoneda.map (pullback.snd tO sO) ≫ rO
         = yoneda.map (pullback.snd tO sO) ≫ yoneda.map sO ≫ wO := by rw [hsOW]
       _ = yoneda.map (pullback.fst tO sO) ≫ yoneda.map tO ≫ wO := by
@@ -509,8 +496,6 @@ private theorem exists_model_of_stage_relation
     apply Over.OverMorphism.ext
     simpa only [Over.comp_left, cfstₒ, csndₒ, Over.homMk_left, hsOl, htOl] using hpoCond
   have hPₒ : IsPullback cfstₒ csndₒ tOO sOO := by
-    have : CreatesLimitsOfShape WalkingCospan (Over.forget (D.obj oo.left)) :=
-      Over.createsLimitsOfShapeForgetOfIsConnected
     apply IsPullback.of_map (Over.forget (D.obj oo.left)) hcommₒ
     rw [show ((Over.forget (D.obj oo.left)).map tOO) = yoneda.map tO from htOl.symm,
       show ((Over.forget (D.obj oo.left)).map sOO) = yoneda.map sO from hsOl.symm]
@@ -582,8 +567,7 @@ private theorem exists_model_of_stage_relation
   have hνmono : Mono (εRO.hom.left ≫
       ((Over.pullback (D.map oo.hom)).map ψ).left) := by
     have := mono_left_of_mono _ hmonoO
-    have : Mono εRO.hom.left := IsIso.mono_of_iso _
-    exact mono_comp _ _
+    infer_instance
   have hνfst : εRO.hom.left ≫ ((Over.pullback (D.map oo.hom)).map ψ).left ≫
       pullback.fst Zₙ.hom (D.map oo.hom) = yoneda.map bR ≫ yoneda.map ψ₀ := by
     simp only [Over.pullback_map_left, Rₙ, Over.mk_hom,
@@ -735,7 +719,7 @@ public theorem exists_model_of_finitePresentation
       (Over.pullback (limit.π D l)).obj target :=
     Over.homMk (pullback.lift (er.inv.left ≫ b)
       (pullback.snd rl (limit.π D l)) (by
-        change (er.inv.left ≫ b) ≫ vKW = _
+        show (er.inv.left ≫ b) ≫ vKW = _
         rw [Category.assoc, hb, ← Category.assoc]
         exact congrArg (fun t => t ≫ limit.π D l) er.inv.w)) (by simp [source, target])
   obtain ⟨m, em, gm, αm, βm, hαm, hβm, hgm⟩ := exists_morphism_after_baseChange
@@ -823,13 +807,13 @@ public theorem exists_model_of_finitePresentation
       rw [← Category.assoc, ht]
     · simp only [Functor.map_comp, Category.assoc, sm, yoneda.map_preimage,
         IsPullback.isoPullback_inv_fst]
-      change yoneda.map arm ≫ hRm.flip.isoPullback.hom ≫
+      show yoneda.map arm ≫ hRm.flip.isoPullback.hom ≫
         (gm ≫ (Over.pullback (D.map em)).map st).left ≫
           pullback.fst wl (D.map em) =
         yoneda.map K.s ≫ yoneda.map awm ≫ yoneda.map (hmAffine.1.snd wl)
       simp only [Over.comp_left, Over.pullback_map_left, Category.assoc,
         pullback.lift_fst, hawm, source, target, st, Over.mk_hom, Over.homMk_left]
-      change yoneda.map arm ≫ hRm.flip.isoPullback.hom ≫ gm.left ≫
+      show yoneda.map arm ≫ hRm.flip.isoPullback.hom ≫ gm.left ≫
         pullback.fst vKW (D.map em) ≫ yoneda.map KW.s = _
       rw [reassoc_of% hgm']
       simp [b]
@@ -841,13 +825,13 @@ public theorem exists_model_of_finitePresentation
       rw [← Category.assoc, hs]
     · simp only [Functor.map_comp, Category.assoc, tm, yoneda.map_preimage,
         IsPullback.isoPullback_inv_fst]
-      change yoneda.map arm ≫ hRm.flip.isoPullback.hom ≫
+      show yoneda.map arm ≫ hRm.flip.isoPullback.hom ≫
         (gm ≫ (Over.pullback (D.map em)).map tt).left ≫
           pullback.fst wl (D.map em) =
         yoneda.map K.t ≫ yoneda.map awm ≫ yoneda.map (hmAffine.1.snd wl)
       simp only [Over.comp_left, Over.pullback_map_left, Category.assoc,
         pullback.lift_fst, hawm, source, target, tt, Over.mk_hom, Over.homMk_left]
-      change yoneda.map arm ≫ hRm.flip.isoPullback.hom ≫ gm.left ≫
+      show yoneda.map arm ≫ hRm.flip.isoPullback.hom ≫ gm.left ≫
         pullback.fst vKW (D.map em) ≫ yoneda.map KW.t = _
       rw [reassoc_of% hgm']
       simp [b]
@@ -930,7 +914,7 @@ public theorem exists_model_of_finitePresentation
     apply yoneda.map_injective
     apply Cn.isPullback.hom_ext
     · simp only [Functor.map_comp, Category.assoc]
-      change yoneda.map arn ≫ rn = yoneda.map K.s ≫ yoneda.map awn ≫ wn
+      show yoneda.map arn ≫ rn = yoneda.map K.s ≫ yoneda.map awn ≫ wn
       rw [hRnlim.w, hWnlim.w, ← Category.assoc, ht]
     · simp only [Functor.map_comp, Category.assoc]
       have hsn : sn ≫ Cn.toChart = br ≫ sm := pullback.condition.symm
@@ -941,7 +925,7 @@ public theorem exists_model_of_finitePresentation
     apply yoneda.map_injective
     apply Cn.isPullback.hom_ext
     · simp only [Functor.map_comp, Category.assoc]
-      change yoneda.map arn ≫ yoneda.map tn ≫ wn =
+      show yoneda.map arn ≫ yoneda.map tn ≫ wn =
         yoneda.map K.t ≫ yoneda.map awn ≫ wn
       rw [htn, hRnlim.w, hWnlim.w, ← Category.assoc, hs]
     · simp only [Functor.map_comp, Category.assoc]

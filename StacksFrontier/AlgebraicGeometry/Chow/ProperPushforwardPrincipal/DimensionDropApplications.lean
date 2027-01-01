@@ -85,15 +85,15 @@ pushes forward to zero, so does the other. -/
 theorem properPushforward_eq_zero_of_val_eq (C : ChowSituation.{u}) {X Y : Scheme.{u}}
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (sY : Y ⟶ C.S) [LocallyOfFiniteType sY]
     (p : X ⟶ Y) [IsProper p] (hp : p ≫ sY = sX) {k k' : ℤ}
-    (c : CycleGroup C sX k) (c' : CycleGroup C sX k') (hcc : c.val = c'.val)
+    (c : CycleGroup C sX k) (c' : CycleGroup C sX k') (hcc : c.1 = c'.1)
     (h : properPushforward C sX sY p hp k' c' = 0) :
     properPushforward C sX sY p hp k c = 0 := by
-  have hval : (properPushforward C sX sY p hp k c).val =
-      (properPushforward C sX sY p hp k' c').val := by
-    change AlgebraicCycle.map p (relativeDimension C.dimensionFunction sX)
-        (relativeDimension C.dimensionFunction sY) c.val =
+  have hval : (properPushforward C sX sY p hp k c).1 =
+      (properPushforward C sX sY p hp k' c').1 := by
+    show AlgebraicCycle.map p (relativeDimension C.dimensionFunction sX)
+        (relativeDimension C.dimensionFunction sY) c.1 =
       AlgebraicCycle.map p (relativeDimension C.dimensionFunction sX)
-        (relativeDimension C.dimensionFunction sY) c'.val
+        (relativeDimension C.dimensionFunction sY) c'.1
     rw [hcc]
   refine Subtype.ext (hval.trans ?_)
   rw [h]
@@ -132,14 +132,14 @@ theorem properPushforwardPrincipalDivisor_eq_zero_of_schemeDeltaDimension_map_ne
           (relativeDimension C.dimensionFunction (V.subschemeι ≫ sX))
           (relativeDimension C.dimensionFunction sY)
           (principalCycle V.subscheme
-            ((rationalFunctionsEquivFunctionField V.subscheme).val
+            ((rationalFunctionsEquivFunctionField V.subscheme).1
               (g : rationalFunctions V.subscheme))) :=
         algebraicCycle_map_comp_relativeDimension C (V.subschemeι ≫ sX) sX sY V.subschemeι p
           rfl hp _
     _ = 0 := congrArg Subtype.val
       (properPushforward_principalDivisorCycle_eq_zero_of_schemeDeltaDimension_image_ne
         C (V.subschemeι ≫ sX) sY hdim (V.subschemeι ≫ p) hfac hne
-        ((rationalFunctionsEquivFunctionField V.subscheme).val (g : rationalFunctions V.subscheme)))
+        ((rationalFunctionsEquivFunctionField V.subscheme).1 (g : rationalFunctions V.subscheme)))
 
 /-- **The one-subscheme content of Stacks 02S2, for an arbitrary proper morphism, with no
 hypothesis.** The Stacks 02RT branch is
@@ -221,7 +221,7 @@ theorem fibreCyclesRationallyEquivalentWithin : FibreCyclesRationallyEquivalentW
 theorem fibreCycles_rationallyEquivalent
     (W : (projectiveLineProduct f).IdealSheafData) [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection f))
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection f)) :
     RationallyEquivalent C f k

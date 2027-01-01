@@ -72,9 +72,8 @@ equivalences with the scalar law supplied by hand.
 Each of the three steps crosses two spellings of one object that are equal by `rfl` but not at
 reducible transparency — the sections of a morphism of sheaves of modules written with
 `AlgebraicGeometry.Scheme.Modules.Hom.app` against the same thing written with `.val.app`, and
-the Kähler differential of a derivation written with
-`PresheafOfModulesOfCommRing.Derivation'.app` against
-`PresheafOfModulesOfCommRing.Derivation.d`. A term-level `congrArg` crosses them; a `rw` cannot, its
+the Kähler differential of a derivation written with `PresheafOfModules.Derivation'.app` against
+`PresheafOfModules.Derivation.d`. A term-level `congrArg` crosses them; a `rw` cannot, its
 motive being elaborated at reducible transparency. Every proof here is therefore a chain of
 `congrArg` rather than a `rw`.
 
@@ -232,7 +231,7 @@ theorem Situation.app_cotangentSheafIso_inv_universalD (D : Situation.{u})
         (Stacks.Smooth.universalD D.laurentToBase W b) =
       ((AlgebraicGeometry.Scheme.Hom.universalRelativeDerivation D.laurentToBase).app
         (op W)).d b :=
-  congrArg (fun d => PresheafOfModulesOfCommRing.Derivation.d d b)
+  congrArg (fun d => PresheafOfModules.Derivation.d d b)
     (AlgebraicGeometry.Scheme.Hom.universalDerivation_postcomp_cotangentSheafIso_inv
       D.laurentToBase)
 
@@ -259,8 +258,8 @@ theorem Situation.sections_cotangentFormsOneIso_universalD (D : Situation.{u})
 
 namespace Situation.LaurentChart
 
-variable {D : Situation.{u}} {U : D.X.affineOpens} (ch : D.LaurentChart U.val) {V : D.S.Opens}
-  (hV : IsAffineOpen V) (hUV : U.val ≤ D.f ⁻¹ᵁ V)
+variable {D : Situation.{u}} {U : D.X.affineOpens} (ch : D.LaurentChart U.1) {V : D.S.Opens}
+  (hV : IsAffineOpen V) (hUV : U.1 ≤ D.f ⁻¹ᵁ V)
 
 /-- **The relative differentials of `L^⋆` over an affine open carrying a Laurent chart**: for
 `U` an affine open of `X` carrying a chart and mapping into an affine open `V` of `S`,
@@ -277,23 +276,23 @@ def cotangentEquiv :
     letI := Stacks.Smooth.algebraAppLE D.f hUV
     letI := Stacks.Smooth.algebraAppLE D.laurentToBase
       (D.laurentPreimage_le_laurentToBase_preimage hUV)
-    letI : Module (LaurentPolynomial Γ(D.X, U.val))
-        Γ(Stacks.Smooth.cotangentSheaf D.laurentToBase, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
+    letI : Module (LaurentPolynomial Γ(D.X, U.1))
+        Γ(Stacks.Smooth.cotangentSheaf D.laurentToBase, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
       Module.compHom _ (ch.sectionsAlgEquiv hUV).toRingEquiv.toRingHom
-    Ω[LaurentPolynomial Γ(D.X, U.val)⁄Γ(D.S, V)] ≃ₗ[LaurentPolynomial Γ(D.X, U.val)]
-      Γ(Stacks.Smooth.cotangentSheaf D.laurentToBase, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
+    Ω[LaurentPolynomial Γ(D.X, U.1)⁄Γ(D.S, V)] ≃ₗ[LaurentPolynomial Γ(D.X, U.1)]
+      Γ(Stacks.Smooth.cotangentSheaf D.laurentToBase, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
   letI := Stacks.Smooth.algebraAppLE D.f hUV
   letI := Stacks.Smooth.algebraAppLE D.laurentToBase
     (D.laurentPreimage_le_laurentToBase_preimage hUV)
-  letI : Module (LaurentPolynomial Γ(D.X, U.val))
-      Ω[Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ U.val)⁄Γ(D.S, V)] :=
+  letI : Module (LaurentPolynomial Γ(D.X, U.1))
+      Ω[Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ U.1)⁄Γ(D.S, V)] :=
     Module.compHom _ (ch.sectionsAlgEquiv hUV).toRingEquiv.toRingHom
-  letI : Module (LaurentPolynomial Γ(D.X, U.val))
-      Γ(Stacks.Smooth.cotangentSheaf D.laurentToBase, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
+  letI : Module (LaurentPolynomial Γ(D.X, U.1))
+      Γ(Stacks.Smooth.cotangentSheaf D.laurentToBase, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
     Module.compHom _ (ch.sectionsAlgEquiv hUV).toRingEquiv.toRingHom
   let e₁ := Stacks.KaehlerDifferential.algEquivCongr (ch.sectionsAlgEquiv hUV)
   let e₂ := Stacks.Smooth.cotangentSectionsEquiv D.laurentToBase
-    (D.isAffineOpen_laurentPreimage U.property) hV
+    (D.isAffineOpen_laurentPreimage U.2) hV
     (D.laurentPreimage_le_laurentToBase_preimage hUV)
   { (e₁.toAddEquiv.trans e₂.toAddEquiv) with
     map_smul' := fun a x =>
@@ -303,27 +302,27 @@ def cotangentEquiv :
 /-- **The identification carries the Kähler differential of a Laurent polynomial to the
 universal differential of the function it names.** Since the Kähler differentials `d q` generate
 the source this pins the identification down. -/
-theorem cotangentEquiv_D (q : LaurentPolynomial Γ(D.X, U.val)) :
+theorem cotangentEquiv_D (q : LaurentPolynomial Γ(D.X, U.1)) :
     letI := Stacks.Smooth.algebraAppLE D.f hUV
     letI := Stacks.Smooth.algebraAppLE D.laurentToBase
       (D.laurentPreimage_le_laurentToBase_preimage hUV)
-    letI : Module (LaurentPolynomial Γ(D.X, U.val))
-        Γ(Stacks.Smooth.cotangentSheaf D.laurentToBase, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
+    letI : Module (LaurentPolynomial Γ(D.X, U.1))
+        Γ(Stacks.Smooth.cotangentSheaf D.laurentToBase, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
       Module.compHom _ (ch.sectionsAlgEquiv hUV).toRingEquiv.toRingHom
     cotangentEquiv ch hV hUV
-        (_root_.KaehlerDifferential.D Γ(D.S, V) (LaurentPolynomial Γ(D.X, U.val)) q) =
-      Stacks.Smooth.universalD D.laurentToBase (D.laurentSpectrumToBase ⁻¹ᵁ U.val)
+        (_root_.KaehlerDifferential.D Γ(D.S, V) (LaurentPolynomial Γ(D.X, U.1)) q) =
+      Stacks.Smooth.universalD D.laurentToBase (D.laurentSpectrumToBase ⁻¹ᵁ U.1)
         ((ch.sectionsAlgEquiv hUV) q) :=
   let := Stacks.Smooth.algebraAppLE D.f hUV
   let := Stacks.Smooth.algebraAppLE D.laurentToBase
     (D.laurentPreimage_le_laurentToBase_preimage hUV)
   (congrArg
         (Stacks.Smooth.cotangentSectionsEquiv D.laurentToBase
-          (D.isAffineOpen_laurentPreimage U.property) hV
+          (D.isAffineOpen_laurentPreimage U.2) hV
           (D.laurentPreimage_le_laurentToBase_preimage hUV))
         (Stacks.KaehlerDifferential.algEquivCongr_D (ch.sectionsAlgEquiv hUV) q)).trans
     (Stacks.Smooth.cotangentSectionsEquiv_D D.laurentToBase
-      (D.isAffineOpen_laurentPreimage U.property) hV
+      (D.isAffineOpen_laurentPreimage U.2) hV
       (D.laurentPreimage_le_laurentToBase_preimage hUV) ((ch.sectionsAlgEquiv hUV) q))
 
 /-- **The relative `1`-forms of `L^⋆` over an affine open carrying a Laurent chart**: for `U` an
@@ -339,23 +338,23 @@ def formsOneEquiv :
     letI := Stacks.Smooth.algebraAppLE D.f hUV
     letI := Stacks.Smooth.algebraAppLE D.laurentToBase
       (D.laurentPreimage_le_laurentToBase_preimage hUV)
-    letI : Module (LaurentPolynomial Γ(D.X, U.val))
-        Γ(D.laurentForms 1, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
+    letI : Module (LaurentPolynomial Γ(D.X, U.1))
+        Γ(D.laurentForms 1, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
       Module.compHom _ (ch.sectionsAlgEquiv hUV).toRingEquiv.toRingHom
-    Ω[LaurentPolynomial Γ(D.X, U.val)⁄Γ(D.S, V)] ≃ₗ[LaurentPolynomial Γ(D.X, U.val)]
-      Γ(D.laurentForms 1, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
+    Ω[LaurentPolynomial Γ(D.X, U.1)⁄Γ(D.S, V)] ≃ₗ[LaurentPolynomial Γ(D.X, U.1)]
+      Γ(D.laurentForms 1, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
   letI := Stacks.Smooth.algebraAppLE D.f hUV
   letI := Stacks.Smooth.algebraAppLE D.laurentToBase
     (D.laurentPreimage_le_laurentToBase_preimage hUV)
-  letI : Module (LaurentPolynomial Γ(D.X, U.val))
-      Γ(Stacks.Smooth.cotangentSheaf D.laurentToBase, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
+  letI : Module (LaurentPolynomial Γ(D.X, U.1))
+      Γ(Stacks.Smooth.cotangentSheaf D.laurentToBase, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
     Module.compHom _ (ch.sectionsAlgEquiv hUV).toRingEquiv.toRingHom
-  letI : Module (LaurentPolynomial Γ(D.X, U.val))
-      Γ(D.laurentForms 1, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
+  letI : Module (LaurentPolynomial Γ(D.X, U.1))
+      Γ(D.laurentForms 1, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
     Module.compHom _ (ch.sectionsAlgEquiv hUV).toRingEquiv.toRingHom
   let e := cotangentEquiv ch hV hUV
   let e' := AlgebraicGeometry.sectionsLinearEquivOfIso D.cotangentFormsOneIso
-    (D.laurentSpectrumToBase ⁻¹ᵁ U.val)
+    (D.laurentSpectrumToBase ⁻¹ᵁ U.1)
   { (e.toAddEquiv.trans e'.toAddEquiv) with
     map_smul' := fun a x =>
       (congrArg e' (e.map_smul a x)).trans
@@ -366,24 +365,24 @@ de Rham differential of the function it names**, as a `1`-form on `L^⋆`. Since
 differentials `d q` generate the source this pins the identification down, and it is what makes
 `Stacks.LineBundle.Situation.LaurentChart.formsOneEquiv` an identification of de Rham forms
 rather than merely of modules. -/
-theorem formsOneEquiv_D (q : LaurentPolynomial Γ(D.X, U.val)) :
+theorem formsOneEquiv_D (q : LaurentPolynomial Γ(D.X, U.1)) :
     letI := Stacks.Smooth.algebraAppLE D.f hUV
     letI := Stacks.Smooth.algebraAppLE D.laurentToBase
       (D.laurentPreimage_le_laurentToBase_preimage hUV)
-    letI : Module (LaurentPolynomial Γ(D.X, U.val))
-        Γ(D.laurentForms 1, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
+    letI : Module (LaurentPolynomial Γ(D.X, U.1))
+        Γ(D.laurentForms 1, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
       Module.compHom _ (ch.sectionsAlgEquiv hUV).toRingEquiv.toRingHom
     formsOneEquiv ch hV hUV
-        (_root_.KaehlerDifferential.D Γ(D.S, V) (LaurentPolynomial Γ(D.X, U.val)) q) =
-      D.laurentDifferential (D.laurentSpectrumToBase ⁻¹ᵁ U.val) ((ch.sectionsAlgEquiv hUV) q) :=
+        (_root_.KaehlerDifferential.D Γ(D.S, V) (LaurentPolynomial Γ(D.X, U.1)) q) =
+      D.laurentDifferential (D.laurentSpectrumToBase ⁻¹ᵁ U.1) ((ch.sectionsAlgEquiv hUV) q) :=
   let := Stacks.Smooth.algebraAppLE D.f hUV
   let := Stacks.Smooth.algebraAppLE D.laurentToBase
     (D.laurentPreimage_le_laurentToBase_preimage hUV)
   (congrArg
         (AlgebraicGeometry.sectionsLinearEquivOfIso D.cotangentFormsOneIso
-          (D.laurentSpectrumToBase ⁻¹ᵁ U.val))
+          (D.laurentSpectrumToBase ⁻¹ᵁ U.1))
         (cotangentEquiv_D ch hV hUV q)).trans
-    (D.sections_cotangentFormsOneIso_universalD (D.laurentSpectrumToBase ⁻¹ᵁ U.val)
+    (D.sections_cotangentFormsOneIso_universalD (D.laurentSpectrumToBase ⁻¹ᵁ U.1)
       ((ch.sectionsAlgEquiv hUV) q))
 
 end Situation.LaurentChart

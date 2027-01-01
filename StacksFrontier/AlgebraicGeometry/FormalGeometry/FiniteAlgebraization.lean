@@ -39,18 +39,17 @@ equal to `ℱₙ`, algebraize the system to a single coherent `𝒪_X`-algebra `
 over `S` (Grothendieck's existence theorem, **Stacks 088F**, for the module, and full faithfulness
 of completion, **Stacks 088E**, for the algebra structure), and take `Y = Spec_X(ℱ)`.
 
-That algebraization step is the deep input. It is named here as the predicate
-`AlgebraicGeometry.AdicFiniteAlgebraAlgebraization`, which speaks about sheaves of algebras
-alone — it knows nothing of the schemes `Yₙ`, of finite morphisms or of cartesian squares — and it
-is proved over a complete Noetherian base as
-`AlgebraicGeometry.adicFiniteAlgebraAlgebraization_holds`
-(`AdicFiniteAlgebraizationTags.lean` of
-`StacksFrontier/AlgebraicGeometry/FormalGeometry/CompletionProper/`).
-Stacks 09ZT with that input discharged is
-`AlgebraicGeometry.exists_finite_algebraization_of_adicFiniteSystem_holds`, in the same file,
-which carries the tag.
+That algebraization step is the only deep input, and this library does not carry it: **Stacks
+088C** has no carrier at all, the library's **Stacks 088E**
+(`Stacks.Algebraization.isEquivalence_completionFunctorProperOver_of_isProper`) takes 088C as a
+named hypothesis, and the library's **Stacks 0883**
+(`Stacks.Algebraization.fullyFaithful_completionFunctor`) is conditional on the theorem on formal
+functions, **Stacks 087U**. So it enters here as the named hypothesis
+`AlgebraicGeometry.AdicFiniteAlgebraAlgebraization`, which speaks *only* about sheaves of
+algebras — it knows nothing of the schemes `Yₙ`, of finite morphisms or of cartesian squares — and
+the tag attribute records the restriction.
 
-Everything between that predicate and the geometric statement is proved here: the passage from
+Everything between that hypothesis and the geometric statement is proved here: the passage from
 the cartesian system of finite morphisms to the system of pushforward algebras and back through
 the relative spectrum, the finiteness of the algebraization, and the cartesian identification
 `Yₙ = Y ×_S Sₙ`.

@@ -138,13 +138,13 @@ definition: the isomorphism is a surjective homeomorphism, so it carries the ide
 set and its powers onto the powers. -/
 private theorem isIdealOfDefinition_map_of_iso {R S : TopCommRingCat.{u}} (e : R ≅ S)
     {I : Ideal R.α} (hI : TopologicalRing.IsIdealOfDefinition I) :
-    TopologicalRing.IsIdealOfDefinition (I.map e.hom.val) := by
+    TopologicalRing.IsIdealOfDefinition (I.map e.hom.1) := by
   let homeo := TopCat.homeoOfIso ((forget₂ TopCommRingCat TopCat).mapIso e)
-  have hsurj : Function.Surjective (e.hom.val : R.α → S.α) := homeo.surjective
+  have hsurj : Function.Surjective (e.hom.1 : R.α → S.α) := homeo.surjective
   refine ⟨?_, fun V hV => ?_⟩
   · rw [Ideal.map_eq_image_of_surjective _ hsurj]
     exact homeo.isOpenMap _ hI.1
-  · obtain ⟨n, hn⟩ := hI.2 _ (e.hom.property.tendsto' _ _ (map_zero e.hom.val) hV)
+  · obtain ⟨n, hn⟩ := hI.2 _ (e.hom.2.tendsto' _ _ (map_zero e.hom.1) hV)
     refine ⟨n, ?_⟩
     rw [← Ideal.map_pow, Ideal.map_eq_image_of_surjective _ hsurj]
     exact Set.image_subset_iff.mpr hn
@@ -161,7 +161,7 @@ theorem isPreAdmissible_of_isAffineFormalOpen {X : LTRS.{u}} {U : Opens X}
     spfGammaIso A.α hA ≪≫ PresheafedSpace.Γ.mapIso chart.op ≪≫
       X.presheaf.mapIso (eqToIso (congrArg op U.isOpenEmbedding_obj_top))
   obtain ⟨I, hI⟩ := hA.1
-  exact ⟨I.map sectionIso.hom.val, isIdealOfDefinition_map_of_iso sectionIso hI⟩
+  exact ⟨I.map sectionIso.hom.1, isIdealOfDefinition_map_of_iso sectionIso hI⟩
 
 end AlgebraicGeometry
 
@@ -232,9 +232,9 @@ topology induced by the projections. -/
 private theorem nhds_zero_eq_iInf_comap_of_isLimit {J : Type u} [Category.{u} J]
     {F : J ⥤ TopCommRingCat.{u}} {c : Cone F} (hc : IsLimit c) :
     nhds (0 : c.pt.α) =
-      ⨅ j, Filter.comap ((c.π.app j).val : c.pt.α → (F.obj j).α) (nhds 0) := by
+      ⨅ j, Filter.comap ((c.π.app j).1 : c.pt.α → (F.obj j).α) (nhds 0) := by
   have ht : (inferInstance : TopologicalSpace c.pt.α) =
-      ⨅ j, TopologicalSpace.induced ((c.π.app j).val : c.pt.α → (F.obj j).α) inferInstance :=
+      ⨅ j, TopologicalSpace.induced ((c.π.app j).1 : c.pt.α → (F.obj j).α) inferInstance :=
     TopCat.induced_of_isLimit ((forget₂ TopCommRingCat TopCat).mapCone c)
       (isLimitOfPreserves (forget₂ TopCommRingCat TopCat) hc)
   rw [congrArg (fun t : TopologicalSpace c.pt.α => @nhds _ t (0 : c.pt.α)) ht, nhds_iInf]
@@ -244,7 +244,7 @@ private theorem nhds_zero_eq_iInf_comap_of_isLimit {J : Type u} [Category.{u} J]
 intersections of the preimages of the neighbourhoods of zero in the sections over the members:
 the topology of the sections over the union is induced by the restrictions. -/
 private theorem nhds_zero_iSup_le {ι : Type u} (U : ι → Opens X) :
-    (⨅ i, Filter.comap ((X.presheaf.map (homOfLE (le_iSup U i)).op).val :
+    (⨅ i, Filter.comap ((X.presheaf.map (homOfLE (le_iSup U i)).op).1 :
         (X.presheaf.obj (op (iSup U))).α → (X.presheaf.obj (op (U i))).α) (nhds 0)) ≤
       nhds (0 : (X.presheaf.obj (op (iSup U))).α) := by
   obtain ⟨hc⟩ := X.IsSheaf.isSheafPairwiseIntersections U
@@ -257,19 +257,19 @@ private theorem nhds_zero_iSup_le {ι : Type u} (U : ι → Opens X) :
     | pair i i' =>
       have hfun : (fun x : (X.presheaf.obj (op (iSup U))).α =>
             (X.presheaf.map (homOfLE ((inf_le_left : U i ⊓ U i' ≤ U i).trans
-              (le_iSup U i))).op).val x) =
-          (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).val ∘
-            (X.presheaf.map (homOfLE (le_iSup U i)).op).val := by
+              (le_iSup U i))).op).1 x) =
+          (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).1 ∘
+            (X.presheaf.map (homOfLE (le_iSup U i)).op).1 := by
         funext x
-        change (X.presheaf.map _).val x = ((X.presheaf.map _ ≫ X.presheaf.map _).val x)
+        show (X.presheaf.map _).1 x = ((X.presheaf.map _ ≫ X.presheaf.map _).1 x)
         rw [← X.presheaf.map_comp]
         rfl
-      change (⨅ i, Filter.comap _ (nhds 0)) ≤
+      show (⨅ i, Filter.comap _ (nhds 0)) ≤
         Filter.comap (fun x => (X.presheaf.map (homOfLE ((inf_le_left : U i ⊓ U i' ≤ U i).trans
-          (le_iSup U i))).op).val x) (nhds 0)
+          (le_iSup U i))).op).1 x) (nhds 0)
       rw [hfun, ← Filter.comap_comap]
       refine (iInf_le _ i).trans (Filter.comap_mono (Filter.tendsto_iff_comap.mp ?_))
-      exact (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).property.tendsto'
+      exact (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).2.tendsto'
         0 0 (map_zero _)
 
 /-- The ideal of sections over a finite union of opens is an ideal of definition as soon as the
@@ -290,10 +290,10 @@ theorem isIdealOfDefinition_iSup (I : IdealSheaf X) {ι : Type u} [Finite ι]
     obtain ⟨m, hm⟩ := (Set.finite_range n).bddAbove
     exact ⟨m, fun i => hm (Set.mem_range_self i)⟩
   refine ⟨m, fun x hx => Set.mem_iInter.mpr fun i => hWt i ?_⟩
-  have hmaple : Ideal.map ((X.presheaf.map (homOfLE (le_iSup U i)).op).val)
+  have hmaple : Ideal.map ((X.presheaf.map (homOfLE (le_iSup U i)).op).1)
       (I.ideal (iSup U)) ≤ I.ideal (U i) :=
     Ideal.map_le_iff_le_comap.mpr fun s hs => I.map_mem (le_iSup U i) hs
-  have hpow : (X.presheaf.map (homOfLE (le_iSup U i)).op).val x ∈ (I.ideal (U i)) ^ m :=
+  have hpow : (X.presheaf.map (homOfLE (le_iSup U i)).op).1 x ∈ (I.ideal (U i)) ^ m :=
     pow_le_pow_left' hmaple m
       (by rw [← Ideal.map_pow]; exact Ideal.mem_map_of_mem _ hx)
   exact hn i (Ideal.pow_le_pow_right (hm i) hpow)
@@ -486,7 +486,7 @@ noncomputable def nilradicalIdealSheaf (Z : Scheme.{u}) [Subsingleton ↥Z] :
   map_mem := by
     intro U V hVU element hmem
     exact mem_nilradical.mpr
-      ((mem_nilradical.mp hmem).map ((schemeToLTRSObj Z).presheaf.map (homOfLE hVU).op).val)
+      ((mem_nilradical.mp hmem).map ((schemeToLTRSObj Z).presheaf.map (homOfLE hVU).op).1)
   mem_of_locally_mem := by
     intro U element hlocal
     by_cases hne : ∃ x, x ∈ U

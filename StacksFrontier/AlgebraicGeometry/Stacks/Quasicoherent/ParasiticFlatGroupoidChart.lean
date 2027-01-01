@@ -173,15 +173,15 @@ morphism of schemes.** The object comes, through the localization equivalence of
 a morphism to `x`, and that morphism lies over the étale structure morphism of the small étale
 object, up to the counit of the equivalence. -/
 theorem exists_smallEtaleToStack_obj_hom_etale (x : 𝒳)
-    (V : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
+    (V : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
     ∃ g : (smallEtaleToStack B E h S hS p hp x).obj V ⟶ x,
       Etale (B.inclusion.map (p.map g).left) := by
   have := isEquivalence_overPost B S hS p hp x
   exact ⟨((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.obj
-      ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).obj V)).hom,
+      ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).obj V)).hom,
     etale_of_iso_of_etale B
       ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).asEquivalence.counitIso.app
-        ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).obj V))
+        ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).obj V))
       (smallEtaleInclusion_etale B E h _ _ V)⟩
 
 /-- **A sheaf whose sections vanish over the source of a covering singleton vanishes.** If the
@@ -195,7 +195,7 @@ theorem subsingleton_obj_of_generate_singleton_mem {C : Type*} [Category* C]
   refine ⟨fun s t => ?_⟩
   refine ((SheafOfModules.isSheaf_sections M).isSheafFor _ hα).isSeparatedFor.ext ?_
   rintro Y g ⟨Z, k, -, ⟨⟩, rfl⟩
-  change M.val.map (k ≫ α).op s = M.val.map (k ≫ α).op t
+  show M.val.map (k ≫ α).op s = M.val.map (k ≫ α).op t
   rw [op_comp, PresheafOfModules.map_comp_apply, PresheafOfModules.map_comp_apply,
     hz.elim (M.val.map α.op s) (M.val.map α.op t)]
 
@@ -308,8 +308,7 @@ def chartObjIso (c : Space.SmallEtale B S hS (ofScheme f hf hsmooth hsurj eR).G.
   eqToIso (congrArg (selfIntersectionDatum f eR).canonicalMap.toFunctor.obj
       ((selfIntersectionDatum f eR).sourcePresentation_pointwise
         (Over.mk (yonedaEquiv c.obj.hom : c.obj.left ⟶ W)))) ≪≫
-    (selfIntersectionDatum f eR).extends_f.val.app (Over.mk
-        (yonedaEquiv c.obj.hom : c.obj.left ⟶ W))
+    (selfIntersectionDatum f eR).extends_f.1.app (Over.mk (yonedaEquiv c.obj.hom : c.obj.left ⟶ W))
 
 /-- The image under the presentation of an arrow `k` of the slice over `W` lies over the
 underlying morphism `k.left` of the site. -/
@@ -386,7 +385,7 @@ theorem subsingleton_of_hom_presentation_unit_etale
     Functor.congr_obj f.hom.w (Over.mk (𝟙 W))
   let g : 𝒳.val.val.p.obj o ⟶ W := 𝒳.val.val.p.map ψ ≫ eqToHom h0
   have hg : Etale ((BigFppfOver.toScheme B S hS).map g) := by
-    change Etale (B.inclusion.map (𝒳.val.val.p.map ψ ≫ eqToHom h0).left)
+    show Etale (B.inclusion.map (𝒳.val.val.p.map ψ ≫ eqToHom h0).left)
     rw [Over.comp_left, Functor.map_comp, Over.eqToHom_left, eqToHom_map]
     infer_instance
   let c : Space.SmallEtale B S hS (ofScheme f hf hsmooth hsurj eR).G.objects.obj :=
@@ -447,7 +446,7 @@ theorem isParasitic_of_forall_subsingleton_chart
       (BigFppfOver.baseOverTopology B S hS .fppf) α
       (𝒳.val.isFiberedInGroupoids.isStronglyCartesian α) _ hα
       (mem_topology_of_family B S hS (I := PUnit.{u + 2}) (fun _ => T) (fun _ => m)
-        (fun _ => hmflat) (fun _ => hmlfp) (fun x => ⟨PUnit.unit, hmsurj.surj x⟩)) ?_
+        (fun _ => hmflat) (fun _ => hmlfp) (fun x => ⟨PUnit.unit, hmsurj.1 x⟩)) ?_
     rintro W' u ⟨W'', k, -, ⟨i⟩, rfl⟩
     exact ⟨k, rfl⟩
   exact subsingleton_obj_of_generate_singleton_mem ℱ α hcov hfz
@@ -527,12 +526,12 @@ over `W`. -/
 theorem isZero_etaleRestrictedModuleInverseImage_iff (hp : p.IsFiberedInGroupoids)
     (hr : r.IsFiberedInGroupoids)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
+      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
     (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f)
     (ℱ : SheafOfModules.{v} (FibredSite.ringStructureSheafCore B S hS r hr .etale)) :
     IsZero (etaleRestrictedModuleInverseImage B S hS p r hp hr eU f hf ℱ) ↔
-      ∀ W : SmallEtale B S hS U.obj,
-        Subsingleton (ℱ.val.obj (op (f.obj ((restrictionFunctor B S hS U.obj p eU).obj W)))) := by
+      ∀ W : SmallEtale B S hS U.1,
+        Subsingleton (ℱ.val.obj (op (f.obj ((restrictionFunctor B S hS U.1 p eU).obj W)))) := by
   constructor
   · intro hz W
     exact Stack.subsingleton_obj_of_isZero hz (op W)

@@ -84,7 +84,7 @@ private theorem integralClosure_finite_of_finite_integrallyClosed
   let j := (IsScalarTower.toAlgHom A C L).toLinearMap
   let φ : B →ₗ[A] LinearMap.range j :=
     (eA.toLinearMap ∘ₗ B.val.toLinearMap).codRestrict _ fun b => LinearMap.mem_range.mpr <|
-      (isIntegrallyClosed_iff L).mp inferInstance (IsIntegral.map eA b.property).tower_top
+      (isIntegrallyClosed_iff L).mp inferInstance (IsIntegral.map eA b.2).tower_top
   have hφ : Function.Injective φ := fun x y h =>
     Subtype.ext (RingHom.injective e (congrArg Subtype.val h))
   exact Module.Finite.of_injective
@@ -95,7 +95,7 @@ namespace AlgebraicGeometry
 
 /-- Every point of a scheme has an affine open neighbourhood. -/
 private theorem exists_affineOpen_mem (Y : Scheme.{u}) (x : Y) :
-    ∃ U : Y.affineOpens, x ∈ U.val := by
+    ∃ U : Y.affineOpens, x ∈ U.1 := by
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, _⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   exact ⟨⟨W, hW⟩, hxW⟩
@@ -121,26 +121,25 @@ private theorem normalization_restrict_isFinite_of_regular_alteration
     (Y X : Scheme.{u}) [IsIntegral Y] [IsLocallyNoetherian Y]
     (f : X ⟶ Y) (hf : IsAlteration f) (hX : IsRegular X)
     (hfinite : ∀ U : Y.Opens, IsCompact (U : Set Y) → (irreducibleComponents U).Finite)
-    (U : Y.affineOpens) [Nonempty U.val] :
-    (affineAnd RingHom.Finite) (Scheme.normalization Y hfinite ∣_ U.val) := by
-  let V : X.Opens := f ⁻¹ᵁ U.val
+    (U : Y.affineOpens) [Nonempty U.1] :
+    (affineAnd RingHom.Finite) (Scheme.normalization Y hfinite ∣_ U.1) := by
+  let V : X.Opens := f ⁻¹ᵁ U.1
   have : IsIntegral X := hf.2.2.1
   have hgeneric := ((tfae_isDominant_of_isIntegral f).out 1 2).mp hf.2.1
   have hηV : genericPoint X ∈ V := by
-    change f (genericPoint X) ∈ U.val
+    show f (genericPoint X) ∈ U.1
     rw [hgeneric]
-    exact (genericPoint_spec
-        Y).mem_open_set_iff U.val.is_open' |>.mpr (by simpa using ‹Nonempty U.val›)
+    exact (genericPoint_spec Y).mem_open_set_iff U.1.2 |>.mpr (by simpa using ‹Nonempty U.1›)
   have : Nonempty V := ⟨⟨genericPoint X, hηV⟩⟩
   have : IsIntegral V.toScheme := isIntegral_of_isOpenImmersion V.ι
   have hV : IsRegular V.toScheme := IsRegular.restrict hX V
   have : IsLocallyNoetherian V.toScheme := isLocallyNoetherian_of_isRegular hV
-  let A := Γ(Y, U.val)
+  let A := Γ(Y, U.1)
   let C := Γ(V.toScheme, ⊤)
-  let e : Spec (.of A) ≅ U.val.toScheme := U.property.isoSpec.symm
-  let g : V.toScheme ⟶ Spec (.of A) := (f ∣_ U.val) ≫ e.inv
-  have hA : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian ⟨U.val, U.property⟩
-  have : IsDomain A := IsIntegral.component_integral U.val
+  let e : Spec (.of A) ≅ U.1.toScheme := U.2.isoSpec.symm
+  let g : V.toScheme ⟶ Spec (.of A) := (f ∣_ U.1) ≫ e.inv
+  have hA : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian ⟨U.1, U.2⟩
+  have : IsDomain A := IsIntegral.component_integral U.1
   have : Nonempty (⊤ : V.toScheme.Opens) :=
     ⟨⟨Classical.choice (inferInstance : Nonempty V), by simp⟩⟩
   have : IsDomain C := IsIntegral.component_integral (⊤ : V.toScheme.Opens)
@@ -149,8 +148,8 @@ private theorem normalization_restrict_isFinite_of_regular_alteration
     have : IsNormal V.toScheme := isNormal_of_isRegular V.toScheme hV
     exact normal_globalSections V.toScheme
   have hC : Module.Finite A C := by
-    have : IsProper (f ∣_ U.val) := MorphismProperty.IsStableUnderBaseChange.of_isPullback
-      (isPullback_morphismRestrict f U.val).flip hf.1
+    have : IsProper (f ∣_ U.1) := MorphismProperty.IsStableUnderBaseChange.of_isPullback
+      (isPullback_morphismRestrict f U.1).flip hf.1
     exact module_finite_globalSections g (finiteGlobalSectionsOfProper A hA g inferInstance)
   have hAC : Function.Injective (algebraMap A C) := by
     have hVdense : Dense (V : Set X) := by
@@ -159,21 +158,21 @@ private theorem normalization_restrict_isFinite_of_regular_alteration
       exact hηdense.mono (Set.singleton_subset_iff.mpr hηV)
     have : IsDominant V.ι := Opens.isDominant_ι hVdense
     have : IsDominant f := hf.2.1
-    have : IsDominant ((f ∣_ U.val) ≫ U.val.ι) := by
+    have : IsDominant ((f ∣_ U.1) ≫ U.1.ι) := by
       rw [morphismRestrict_ι]
       infer_instance
-    have : IsDominant (f ∣_ U.val) := IsDominant.of_comp_of_isOpenImmersion (f ∣_ U.val) U.val.ι
+    have : IsDominant (f ∣_ U.1) := IsDominant.of_comp_of_isOpenImmersion (f ∣_ U.1) U.1.ι
     obtain ⟨x⟩ : Nonempty V := inferInstance
     obtain ⟨W, hxW⟩ := exists_affineOpen_mem V.toScheme x
-    have hWtop : W.val ≤ (⊤ : V.toScheme.Opens) := le_top
+    have hWtop : W.1 ≤ (⊤ : V.toScheme.Opens) := le_top
     have hinj := ((tfae_isDominant_of_isIntegral g).out 1 4).mp (inferInstance : IsDominant g)
-    have hinjW : Function.Injective (g.appLE ⊤ W.val hWtop) :=
+    have hinjW : Function.Injective (g.appLE ⊤ W.1 hWtop) :=
       hinj W ⟨⊤, isAffineOpen_top (Spec (.of A))⟩ ⟨⟨x, hxW⟩⟩
         ⟨⟨genericPoint (Spec (.of A)), Set.mem_univ _⟩⟩ fun _ _ => trivial
     intro a b hab
     apply (Scheme.ΓSpecIso (.of A)).symm.commRingCatIsoToRingEquiv.injective
     apply hinjW
-    change (V.toScheme.presheaf.map (homOfLE hWtop).op).hom
+    show (V.toScheme.presheaf.map (homOfLE hWtop).op).hom
         (((Scheme.ΓSpecIso (.of A)).inv ≫ g.appTop).hom a) =
       (V.toScheme.presheaf.map (homOfLE hWtop).op).hom
         (((Scheme.ΓSpecIso (.of A)).inv ≫ g.appTop).hom b)
@@ -184,14 +183,14 @@ private theorem normalization_restrict_isFinite_of_regular_alteration
       (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A))))) := by
     rw [IsFinite.SpecMap_iff]
     exact RingHom.finite_algebraMap.mpr inferInstance
-  let νU := preimageNormalizationIsoSpecIntegralClosure hfinite U.val e
+  let νU := preimageNormalizationIsoSpecIntegralClosure hfinite U.1 e
   let arrowIso :
-      CategoryTheory.Arrow.mk (Scheme.normalization Y hfinite ∣_ U.val) ≅
+      CategoryTheory.Arrow.mk (Scheme.normalization Y hfinite ∣_ U.1) ≅
         CategoryTheory.Arrow.mk
           (Spec.map (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A))))) :=
     CategoryTheory.Arrow.isoMk νU e.symm (by
       simpa [νU, A] using preimageNormalizationIsoSpecIntegralClosure_hom_comp
-        (X := Y) (hX := hfinite) (U := U.val) (e := e))
+        (X := Y) (hX := hfinite) (U := U.1) (e := e))
   exact (affineAnd RingHom.Finite).arrow_mk_iso_iff arrowIso |>.mpr
     ((HasAffineProperty.iff_of_isAffine (P := finiteProp.{u})).mp hSpec)
 
@@ -222,10 +221,9 @@ theorem normalization_isFinite_of_regular_alteration
   choose U hcontains using exists_affineOpen_mem Y
   rw [show IsFinite (Scheme.normalization Y hY) ↔ finiteProp.{u} (Scheme.normalization Y hY) from
     Iff.rfl, HasAffineProperty.iff_of_iSup_eq_top (P := finiteProp.{u})
-    (fun x : Y => ⟨U x, (U x).property⟩)
-        (top_unique fun x _ => Opens.mem_iSup.mpr ⟨x, hcontains x⟩)]
+    (fun x : Y => ⟨U x, (U x).2⟩) (top_unique fun x _ => Opens.mem_iSup.mpr ⟨x, hcontains x⟩)]
   intro x
-  have : Nonempty (U x).val := ⟨⟨x, hcontains x⟩⟩
+  have : Nonempty (U x).1 := ⟨⟨x, hcontains x⟩⟩
   exact normalization_restrict_isFinite_of_regular_alteration Y X f hf hX hY (U x)
 
 /-! ### The finite case, which needs no coherence of a proper pushforward
@@ -247,26 +245,25 @@ private theorem normalization_restrict_isFinite_of_isFinite_regular_alteration
     (Y X : Scheme.{u}) [IsIntegral Y] [IsLocallyNoetherian Y]
     (f : X ⟶ Y) [IsFinite f] (hf : IsAlteration f) (hX : IsRegular X)
     (hfinite : ∀ U : Y.Opens, IsCompact (U : Set Y) → (irreducibleComponents U).Finite)
-    (U : Y.affineOpens) [Nonempty U.val] :
-    (affineAnd RingHom.Finite) (Scheme.normalization Y hfinite ∣_ U.val) := by
-  let V : X.Opens := f ⁻¹ᵁ U.val
+    (U : Y.affineOpens) [Nonempty U.1] :
+    (affineAnd RingHom.Finite) (Scheme.normalization Y hfinite ∣_ U.1) := by
+  let V : X.Opens := f ⁻¹ᵁ U.1
   have : IsIntegral X := hf.2.2.1
   have hgeneric := ((tfae_isDominant_of_isIntegral f).out 1 2).mp hf.2.1
   have hηV : genericPoint X ∈ V := by
-    change f (genericPoint X) ∈ U.val
+    show f (genericPoint X) ∈ U.1
     rw [hgeneric]
-    exact (genericPoint_spec
-        Y).mem_open_set_iff U.val.is_open' |>.mpr (by simpa using ‹Nonempty U.val›)
+    exact (genericPoint_spec Y).mem_open_set_iff U.1.2 |>.mpr (by simpa using ‹Nonempty U.1›)
   have : Nonempty V := ⟨⟨genericPoint X, hηV⟩⟩
   have : IsIntegral V.toScheme := isIntegral_of_isOpenImmersion V.ι
   have hV : IsRegular V.toScheme := IsRegular.restrict hX V
   have : IsLocallyNoetherian V.toScheme := isLocallyNoetherian_of_isRegular hV
-  let A := Γ(Y, U.val)
+  let A := Γ(Y, U.1)
   let C := Γ(V.toScheme, ⊤)
-  let e : Spec (.of A) ≅ U.val.toScheme := U.property.isoSpec.symm
-  let g : V.toScheme ⟶ Spec (.of A) := (f ∣_ U.val) ≫ e.inv
-  have hA : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian ⟨U.val, U.property⟩
-  have : IsDomain A := IsIntegral.component_integral U.val
+  let e : Spec (.of A) ≅ U.1.toScheme := U.2.isoSpec.symm
+  let g : V.toScheme ⟶ Spec (.of A) := (f ∣_ U.1) ≫ e.inv
+  have hA : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian ⟨U.1, U.2⟩
+  have : IsDomain A := IsIntegral.component_integral U.1
   have : Nonempty (⊤ : V.toScheme.Opens) :=
     ⟨⟨Classical.choice (inferInstance : Nonempty V), by simp⟩⟩
   have : IsDomain C := IsIntegral.component_integral (⊤ : V.toScheme.Opens)
@@ -275,8 +272,8 @@ private theorem normalization_restrict_isFinite_of_isFinite_regular_alteration
     have : IsNormal V.toScheme := isNormal_of_isRegular V.toScheme hV
     exact normal_globalSections V.toScheme
   have hC : Module.Finite A C := by
-    have : IsFinite (f ∣_ U.val) := MorphismProperty.IsStableUnderBaseChange.of_isPullback
-      (isPullback_morphismRestrict f U.val).flip ‹IsFinite f›
+    have : IsFinite (f ∣_ U.1) := MorphismProperty.IsStableUnderBaseChange.of_isPullback
+      (isPullback_morphismRestrict f U.1).flip ‹IsFinite f›
     exact module_finite_globalSections g g.finite_appTop
   have hAC : Function.Injective (algebraMap A C) := by
     have hVdense : Dense (V : Set X) := by
@@ -285,21 +282,21 @@ private theorem normalization_restrict_isFinite_of_isFinite_regular_alteration
       exact hηdense.mono (Set.singleton_subset_iff.mpr hηV)
     have : IsDominant V.ι := Opens.isDominant_ι hVdense
     have : IsDominant f := hf.2.1
-    have : IsDominant ((f ∣_ U.val) ≫ U.val.ι) := by
+    have : IsDominant ((f ∣_ U.1) ≫ U.1.ι) := by
       rw [morphismRestrict_ι]
       infer_instance
-    have : IsDominant (f ∣_ U.val) := IsDominant.of_comp_of_isOpenImmersion (f ∣_ U.val) U.val.ι
+    have : IsDominant (f ∣_ U.1) := IsDominant.of_comp_of_isOpenImmersion (f ∣_ U.1) U.1.ι
     obtain ⟨x⟩ : Nonempty V := inferInstance
     obtain ⟨W, hxW⟩ := exists_affineOpen_mem V.toScheme x
-    have hWtop : W.val ≤ (⊤ : V.toScheme.Opens) := le_top
+    have hWtop : W.1 ≤ (⊤ : V.toScheme.Opens) := le_top
     have hinj := ((tfae_isDominant_of_isIntegral g).out 1 4).mp (inferInstance : IsDominant g)
-    have hinjW : Function.Injective (g.appLE ⊤ W.val hWtop) :=
+    have hinjW : Function.Injective (g.appLE ⊤ W.1 hWtop) :=
       hinj W ⟨⊤, isAffineOpen_top (Spec (.of A))⟩ ⟨⟨x, hxW⟩⟩
         ⟨⟨genericPoint (Spec (.of A)), Set.mem_univ _⟩⟩ fun _ _ => trivial
     intro a b hab
     apply (Scheme.ΓSpecIso (.of A)).symm.commRingCatIsoToRingEquiv.injective
     apply hinjW
-    change (V.toScheme.presheaf.map (homOfLE hWtop).op).hom
+    show (V.toScheme.presheaf.map (homOfLE hWtop).op).hom
         (((Scheme.ΓSpecIso (.of A)).inv ≫ g.appTop).hom a) =
       (V.toScheme.presheaf.map (homOfLE hWtop).op).hom
         (((Scheme.ΓSpecIso (.of A)).inv ≫ g.appTop).hom b)
@@ -310,14 +307,14 @@ private theorem normalization_restrict_isFinite_of_isFinite_regular_alteration
       (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A))))) := by
     rw [IsFinite.SpecMap_iff]
     exact RingHom.finite_algebraMap.mpr inferInstance
-  let νU := preimageNormalizationIsoSpecIntegralClosure hfinite U.val e
+  let νU := preimageNormalizationIsoSpecIntegralClosure hfinite U.1 e
   let arrowIso :
-      CategoryTheory.Arrow.mk (Scheme.normalization Y hfinite ∣_ U.val) ≅
+      CategoryTheory.Arrow.mk (Scheme.normalization Y hfinite ∣_ U.1) ≅
         CategoryTheory.Arrow.mk
           (Spec.map (CommRingCat.ofHom (algebraMap A (integralClosure A (FractionRing A))))) :=
     CategoryTheory.Arrow.isoMk νU e.symm (by
       simpa [νU, A] using preimageNormalizationIsoSpecIntegralClosure_hom_comp
-        (X := Y) (hX := hfinite) (U := U.val) (e := e))
+        (X := Y) (hX := hfinite) (U := U.1) (e := e))
   exact (affineAnd RingHom.Finite).arrow_mk_iso_iff arrowIso |>.mpr
     ((HasAffineProperty.iff_of_isAffine (P := finiteProp.{u})).mp hSpec)
 
@@ -345,10 +342,9 @@ theorem normalization_isFinite_of_isFinite_regular_alteration
   choose U hcontains using exists_affineOpen_mem Y
   rw [show IsFinite (Scheme.normalization Y hY) ↔ finiteProp.{u} (Scheme.normalization Y hY) from
     Iff.rfl, HasAffineProperty.iff_of_iSup_eq_top (P := finiteProp.{u})
-    (fun x : Y => ⟨U x, (U x).property⟩)
-        (top_unique fun x _ => Opens.mem_iSup.mpr ⟨x, hcontains x⟩)]
+    (fun x : Y => ⟨U x, (U x).2⟩) (top_unique fun x _ => Opens.mem_iSup.mpr ⟨x, hcontains x⟩)]
   intro x
-  have : Nonempty (U x).val := ⟨⟨x, hcontains x⟩⟩
+  have : Nonempty (U x).1 := ⟨⟨x, hcontains x⟩⟩
   exact normalization_restrict_isFinite_of_isFinite_regular_alteration Y X f hf hX hY (U x)
 
 end AlgebraicGeometry

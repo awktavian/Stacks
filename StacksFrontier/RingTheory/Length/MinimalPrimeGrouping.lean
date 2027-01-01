@@ -78,7 +78,7 @@ theorem IsRadical.length_localizedModule_quotient_eq_one {I : Ideal R} (hI : I.I
   set J : Ideal S := I.map (algebraMap R S) with hJ
   have hmaxmin : IsLocalRing.maximalIdeal S ∈ J.minimalPrimes := by
     rw [hJ, IsLocalization.minimalPrimes_map q.primeCompl S I, Set.mem_preimage,
-      IsLocalization.AtPrime.under_maximalIdeal S q]
+      IsLocalization.AtPrime.comap_maximalIdeal S q]
     exact hq
   have hJmax : J = IsLocalRing.maximalIdeal S := by
     have hrad : J.radical = J := by
@@ -114,12 +114,12 @@ theorem natCast_length_quotient_span_sup_eq_finsum_of_isRadical (a : R)
     (I : Ideal R) (hI : I.IsRadical) (hmin : I.minimalPrimes ⊆ minimalPrimes R) :
     ((Module.length R (R ⧸ (Ideal.span {a} ⊔ I))).toNat : ℤ) =
       ∑ᶠ q : {q : PrimeSpectrum R // q.asIdeal ∈ I.minimalPrimes},
-        ((Module.length R (R ⧸ (Ideal.span {a} ⊔ q.val.asIdeal))).toNat : ℤ) := by
+        ((Module.length R (R ⧸ (Ideal.span {a} ⊔ q.1.asIdeal))).toNat : ℤ) := by
   classical
   by_cases htop : I = ⊤
   · subst htop
     have hempty : IsEmpty {q : PrimeSpectrum R // q.asIdeal ∈ (⊤ : Ideal R).minimalPrimes} :=
-      ⟨fun q => by simpa [Ideal.minimalPrimes_top] using q.property⟩
+      ⟨fun q => by simpa [Ideal.minimalPrimes_top] using q.2⟩
     have : Subsingleton (R ⧸ (⊤ : Ideal R)) := Ideal.Quotient.subsingleton_iff.mpr rfl
     rw [finsum_of_isEmpty, sup_top_eq, Module.length_eq_zero]
     rfl
@@ -158,18 +158,18 @@ theorem natCast_length_quotient_span_sup_eq_finsum_of_isRadical (a : R)
     (Ideal.finite_setOf_asIdeal_mem_minimalPrimes I).fintype
   change Module.length R (R ⧸ (Ideal.span {a} ⊔ I)) =
     ∑ᶠ q : {q : PrimeSpectrum R // q.asIdeal ∈ I.minimalPrimes},
-      Module.length R (R ⧸ (Ideal.span {a} ⊔ q.val.asIdeal)) at h
+      Module.length R (R ⧸ (Ideal.span {a} ⊔ q.1.asIdeal)) at h
   rw [finsum_eq_sum_of_fintype] at h ⊢
   have htot : Module.length R (R ⧸ (Ideal.span {a} ⊔ I)) ≠ ⊤ :=
     ne_top_of_le_ne_top hfinite (Module.length_le_of_surjective
       (Submodule.factor (le_sup_left : Ideal.span {a} ≤ Ideal.span {a} ⊔ I))
       (Submodule.factor_surjective _))
   have hterms : ∀ q ∈ (Finset.univ : Finset {q : PrimeSpectrum R // q.asIdeal ∈ I.minimalPrimes}),
-      Module.length R (R ⧸ (Ideal.span {a} ⊔ q.val.asIdeal)) ≠ ⊤ := fun q hq => by
+      Module.length R (R ⧸ (Ideal.span {a} ⊔ q.1.asIdeal)) ≠ ⊤ := fun q hq => by
     refine ne_top_of_le_ne_top htot ?_
     rw [h]
     exact Finset.single_le_sum (f := fun q : {q : PrimeSpectrum R // q.asIdeal ∈ I.minimalPrimes} =>
-      Module.length R (R ⧸ (Ideal.span {a} ⊔ q.val.asIdeal))) (fun _ _ => zero_le) hq
+      Module.length R (R ⧸ (Ideal.span {a} ⊔ q.1.asIdeal))) (fun _ _ => zero_le) hq
   rw [h, ENat.toNat_sum hterms, Nat.cast_sum]
 
 /-- **Stacks 02QG, grouped along a partition of the minimal primes.** Let `R` be a
@@ -188,9 +188,8 @@ theorem natCast_length_quotient_span_eq_finsum_length_quotient_sup (a : R)
     (hmin : ∀ i, (I i).minimalPrimes = {q | ∃ h : q ∈ minimalPrimes R, c ⟨q, h⟩ = i})
     (n : ι → ℤ)
     (hn : ∀ q : minimalPrimes R,
-      haveI := q.property.1.1
-      ((Module.length (Localization.AtPrime q.val) (Localization.AtPrime q.val)).toNat : ℤ) =
-        n (c q)) :
+      haveI := q.2.1.1
+      ((Module.length (Localization.AtPrime q.1) (Localization.AtPrime q.1)).toNat : ℤ) = n (c q)) :
     ((Module.length R (R ⧸ Ideal.span {a})).toNat : ℤ) =
       ∑ᶠ i, n i * ((Module.length R (R ⧸ (Ideal.span {a} ⊔ I i))).toNat : ℤ) := by
   classical
@@ -220,15 +219,15 @@ theorem natCast_length_quotient_span_eq_finsum_length_quotient_sup (a : R)
   rw [natCast_length_quotient_span_eq_sum_minimalPrimes a ha hdim hfinite]
   let T := {p : PrimeSpectrum R // p.asIdeal ∈ minimalPrimes R}
   let : Fintype T := (Ideal.finite_setOf_asIdeal_mem_minimalPrimes (⊥ : Ideal R)).fintype
-  let c' : T → ι := fun p => c ⟨p.val.asIdeal, p.property⟩
-  let L : T → ℤ := fun p => ((Module.length R (R ⧸ (Ideal.span {a} ⊔ p.val.asIdeal))).toNat : ℤ)
-  have hleft : (∑ᶠ p : T, ((Module.length (Localization.AtPrime p.val.asIdeal)
-        (Localization.AtPrime p.val.asIdeal)).toNat : ℤ) *
-        ((Module.length R (R ⧸ (Ideal.span {a} ⊔ p.val.asIdeal))).toNat : ℤ)) =
+  let c' : T → ι := fun p => c ⟨p.1.asIdeal, p.2⟩
+  let L : T → ℤ := fun p => ((Module.length R (R ⧸ (Ideal.span {a} ⊔ p.1.asIdeal))).toNat : ℤ)
+  have hleft : (∑ᶠ p : T, ((Module.length (Localization.AtPrime p.1.asIdeal)
+        (Localization.AtPrime p.1.asIdeal)).toNat : ℤ) *
+        ((Module.length R (R ⧸ (Ideal.span {a} ⊔ p.1.asIdeal))).toNat : ℤ)) =
       ∑ p : T, n (c' p) * L p := by
     rw [finsum_eq_sum_of_fintype]
     refine Finset.sum_congr rfl fun p _ => ?_
-    rw [hn ⟨p.val.asIdeal, p.property⟩]
+    rw [hn ⟨p.1.asIdeal, p.2⟩]
   have hblock : ∀ i, ((Module.length R (R ⧸ (Ideal.span {a} ⊔ I i))).toNat : ℤ) =
       ∑ p ∈ Finset.univ.filter (fun p : T => c' p = i), L p := by
     intro i
@@ -239,14 +238,12 @@ theorem natCast_length_quotient_span_eq_finsum_length_quotient_sup (a : R)
       (hrad i) hsub]
     let e : {q : PrimeSpectrum R // q.asIdeal ∈ (I i).minimalPrimes} ≃
         {p : T // c' p = i} :=
-      { toFun := fun q =>
-          ⟨⟨q.val, hsub q.property⟩, ((Set.ext_iff.mp (hmin i) q.val.asIdeal).mp q.property).snd⟩
-        invFun := fun p =>
-          ⟨p.val.val, (Set.ext_iff.mp (hmin i) p.val.val.asIdeal).mpr ⟨p.val.property, p.property⟩⟩
+      { toFun := fun q => ⟨⟨q.1, hsub q.2⟩, ((Set.ext_iff.mp (hmin i) q.1.asIdeal).mp q.2).snd⟩
+        invFun := fun p => ⟨p.1.1, (Set.ext_iff.mp (hmin i) p.1.1.asIdeal).mpr ⟨p.1.2, p.2⟩⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
     rw [← finsum_comp_equiv e.symm]
-    change (∑ᶠ p : ({p : T | c' p = i} : Set T), L p.val) = _
+    show (∑ᶠ p : ({p : T | c' p = i} : Set T), L p.1) = _
     rw [finsum_set_coe_eq_finsum_mem {p : T | c' p = i}, finsum_mem_eq_toFinset_sum]
     congr 1
     ext p
@@ -257,7 +254,7 @@ theorem natCast_length_quotient_span_eq_finsum_length_quotient_sup (a : R)
     intro i hi
     by_contra hni
     refine hi ?_
-    change n i * _ = 0
+    show n i * _ = 0
     rw [hblock i, Finset.sum_eq_zero fun p hp => absurd (Finset.mem_image.mpr
       ⟨p, Finset.mem_univ _, (Finset.mem_filter.mp hp).2⟩) hni, mul_zero]
   rw [hleft, finsum_eq_sum_of_support_subset _ hsupp]

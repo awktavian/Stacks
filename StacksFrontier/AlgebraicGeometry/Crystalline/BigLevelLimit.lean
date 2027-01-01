@@ -41,16 +41,6 @@ and the transitions of this tower are surjective (`surjective_levelSectionsTrans
   level is, in `D(Mod_A)`, the leg of the cone of complexes.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry Opposite
@@ -245,20 +235,20 @@ instance isIso_Qh_map_resolutionHom :
 
 /-- The resolution is by injectives, so the unit of `RΓ` is invertible on it. -/
 instance isIso_unit_resolutionPlus :
-    IsIso ((SmallSite.bigBaseModuleGlobalSections S).rightDerivedFunctorPlusUnith.app
+    IsIso ((SmallSite.bigBaseModuleGlobalSections S).rightDerivedFunctorPlusUnit.app
       (resolutionPlus S R)) :=
   Functor.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic _ _ fun q => by
-    have : Injective ((resolutionPlus S R).obj.as.X q) := R.injective q
+    haveI : Injective ((resolutionPlus S R).obj.as.X q) := R.injective q
     exact Functor.rightAcyclic_of_injective _ _
 
 /-- The restriction of the resolution to a level is by injectives, so the unit of `RΓ` is
 invertible on it. -/
 instance isIso_unit_levelPullback_resolutionPlus (n : ℕ) :
     IsIso ((SmallSite.bigBaseModuleGlobalSections
-      (S.levelSituation (hN.isLevel n))).rightDerivedFunctorPlusUnith.app
+      (S.levelSituation (hN.isLevel n))).rightDerivedFunctorPlusUnit.app
         ((S.levelPullback (hN.isLevel n)).mapHomotopyCategoryPlus.obj (resolutionPlus S R))) :=
   Functor.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic _ _ fun q => by
-    have : Injective (((S.levelPullback (hN.isLevel n)).mapHomotopyCategoryPlus.obj
+    haveI : Injective (((S.levelPullback (hN.isLevel n)).mapHomotopyCategoryPlus.obj
         (resolutionPlus S R)).obj.as.X q) :=
       S.injective_levelPullback_obj (hN.isLevel n) (R.cocomplex.X q)
     exact Functor.rightAcyclic_of_injective _ _
@@ -295,15 +285,15 @@ theorem levelDerivedProj_comp_levelResolutionIso (n : ℕ) :
 by injectives: it is isomorphic to the restriction to `CRIS(X/S_{e(n)})`. -/
 instance isIso_unit_levelStepPullback_resolutionPlus (n : ℕ) :
     IsIso ((SmallSite.bigBaseModuleGlobalSections
-      (S.levelSituation (hN.isLevel n))).rightDerivedFunctorPlusUnith.app
+      (S.levelSituation (hN.isLevel n))).rightDerivedFunctorPlusUnit.app
         ((S.levelStepPullback (hN.isLevel n) (hN.isLevel (n + 1))
           (hN.le_succ n)).mapHomotopyCategoryPlus.obj
           ((S.levelPullback (hN.isLevel (n + 1))).mapHomotopyCategoryPlus.obj
             (resolutionPlus S R)))) :=
   Functor.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic _ _ fun q => by
-    have : Injective ((S.levelPullback (hN.isLevel n)).obj (R.cocomplex.X q)) :=
+    haveI : Injective ((S.levelPullback (hN.isLevel n)).obj (R.cocomplex.X q)) :=
       S.injective_levelPullback_obj (hN.isLevel n) (R.cocomplex.X q)
-    have : Injective (((S.levelStepPullback (hN.isLevel n) (hN.isLevel (n + 1))
+    haveI : Injective (((S.levelStepPullback (hN.isLevel n) (hN.isLevel (n + 1))
         (hN.le_succ n)).mapHomotopyCategoryPlus.obj
           ((S.levelPullback (hN.isLevel (n + 1))).mapHomotopyCategoryPlus.obj
             (resolutionPlus S R))).obj.as.X q) :=
@@ -360,116 +350,28 @@ theorem levelDerivedTransition_comp_levelResolutionIso (n : ℕ) :
     (fun L => Functor.mapDerivedCategoryPlusCompTransOfComp_compat _ L) N (resolutionHom S R)
     (S.levelStepResolutionHom hN R n) hg
   rw [levelDerivedTransition, SmallSite.derivedChangeBaseBigGlobalSectionsMap_eq_derivedSquareMap]
-  simp only [levelResolutionIso, Iso.trans_hom, Iso.app_hom, Category.assoc]
+  simp only [levelResolutionIso, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Category.assoc]
   exact key
 
 /-! ### The tower of complexes of global sections over the levels -/
-
-/-- **The complex `Γ(CRIS(X/S_{e(n)}), I_{e(n)})`** of global sections of the restriction of the
-resolution to the `n`-th level.
-
-It is a `def`, not an `abbrev`, and the tower below takes its objects from it: the kernel then
-compares two objects of the tower, such as those at `n + 1` and at `Nat.succ n`, by their indices
-instead of unfolding the level situations and their rings of sections. -/
-def levelSectionsComplex (n : ℕ) : CochainComplex (ModuleCat.{u + 1} Γ(S.S.scheme, ⊤)) ℤ :=
-  ((S.levelSectionsFunctor (hN.isLevel n)).mapHomologicalComplex _).obj R.cocomplex
-
-/-- **The transition `Γ(CRIS(X/S_{e(n+1)}), I_{e(n+1)}) ⟶ Γ(CRIS(X/S_{e(n)}), I_{e(n)})`** of the
-complexes of global sections: the transition of global sections applied termwise.
-
-It is built from its components rather than as the same morphism
-`(NatTrans.mapHomologicalComplex (S.levelSectionsTransition _ _ _) _).app R.cocomplex`: the kernel
-needs about 280,000 heartbeats to check that term here, unfolding the rings of sections. -/
-def levelSectionsComplexTransition (n : ℕ) :
-    S.levelSectionsComplex hN R (n + 1) ⟶ S.levelSectionsComplex hN R n where
-  f q := (S.levelSectionsTransition (hN.isLevel n) (hN.isLevel (n + 1)) (hN.le_succ n)).app
-    (R.cocomplex.X q)
-  comm' i j _ := ((S.levelSectionsTransition (hN.isLevel n) (hN.isLevel (n + 1))
-    (hN.le_succ n)).naturality (R.cocomplex.d i j)).symm
-
-omit [HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf S)]
-  [∀ n, HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf (S.levelSituation (hN.isLevel n)))]
-  [HasDerivedCategory.{wA} (ModuleCat.{u + 1} Γ(S.S.scheme, ⊤))]
-  [∀ n, HasDerivedCategory.{wA}
-    (ModuleCat.{u + 1} Γ((S.levelSituation (hN.isLevel n)).S.scheme, ⊤))] in
-/-- The transition of the complexes of global sections in a degree.
-
-Checking it costs about 330,000 heartbeats (by `rfl`, and as much through
-`NatTrans.mapHomologicalComplex_app_f`). The declarations below rewrite with it instead of
-unfolding `levelSectionsComplexTransition`, so that they do not pay that again. -/
-@[simp]
-theorem levelSectionsComplexTransition_f (n : ℕ) (q : ℤ) :
-    (S.levelSectionsComplexTransition hN R n).f q =
-      (S.levelSectionsTransition (hN.isLevel n) (hN.isLevel (n + 1)) (hN.le_succ n)).app
-        (R.cocomplex.X q) :=
-  rfl
 
 /-- **The tower of complexes `n ↦ Γ(CRIS(X/S_{e(n)}), I_{e(n)})`** of global sections of the
 resolution over the levels. -/
 def levelSectionsComplexTower :
     ℕᵒᵖ ⥤ CochainComplex (ModuleCat.{u + 1} Γ(S.S.scheme, ⊤)) ℤ :=
-  Functor.ofOpSequence (S.levelSectionsComplexTransition hN R)
+  Functor.ofOpSequence
+    (X := fun n => ((S.levelSectionsFunctor (hN.isLevel n)).mapHomologicalComplex _).obj
+      R.cocomplex)
+    (fun n => (NatTrans.mapHomologicalComplex (S.levelSectionsTransition (hN.isLevel n)
+      (hN.isLevel (n + 1)) (hN.le_succ n)) _).app R.cocomplex)
 
-omit [HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf S)]
-  [∀ n, HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf (S.levelSituation (hN.isLevel n)))]
-  [HasDerivedCategory.{wA} (ModuleCat.{u + 1} Γ(S.S.scheme, ⊤))]
-  [∀ n, HasDerivedCategory.{wA}
-    (ModuleCat.{u + 1} Γ((S.levelSituation (hN.isLevel n)).S.scheme, ⊤))] in
-/-- The transition of the tower of complexes from `n + 1` to `n`, in the form of
-`CategoryTheory.Functor.ofOpSequence_map_homOfLE_succ`. -/
-theorem levelSectionsComplexTower_map_add_one (n : ℕ) :
-    (S.levelSectionsComplexTower hN R).map (homOfLE (n.le_add_right 1)).op =
-      S.levelSectionsComplexTransition hN R n :=
-  Functor.ofOpSequence_map_homOfLE_succ _ n
-
-omit [HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf S)]
-  [∀ n, HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf (S.levelSituation (hN.isLevel n)))]
-  [HasDerivedCategory.{wA} (ModuleCat.{u + 1} Γ(S.S.scheme, ⊤))]
-  [∀ n, HasDerivedCategory.{wA}
-    (ModuleCat.{u + 1} Γ((S.levelSituation (hN.isLevel n)).S.scheme, ⊤))] in
 /-- The transition of the tower of complexes from `n + 1` to `n` is the transition of global
 sections applied termwise. -/
 theorem levelSectionsComplexTower_map_succ (n : ℕ) :
     (S.levelSectionsComplexTower hN R).map (homOfLE (Nat.le_succ n)).op =
-      S.levelSectionsComplexTransition hN R n :=
+      (NatTrans.mapHomologicalComplex (S.levelSectionsTransition (hN.isLevel n)
+        (hN.isLevel (n + 1)) (hN.le_succ n)) _).app R.cocomplex :=
   Functor.ofOpSequence_map_homOfLE_succ _ n
-
-/-- **The restriction `Γ(CRIS(X/S), I) ⟶ Γ(CRIS(X/S_{e(n)}), I_{e(n)})`** of complexes: the
-restriction of global sections to the `n`-th level applied termwise. -/
-def levelSectionsComplexProj (n : ℕ) :
-    ((SmallSite.bigBaseModuleGlobalSections S).mapHomologicalComplex _).obj R.cocomplex ⟶
-      S.levelSectionsComplex hN R n :=
-  (NatTrans.mapHomologicalComplex (S.levelSectionsTrans (hN.isLevel n)) _).app R.cocomplex
-
-omit [HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf S)]
-  [∀ n, HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf (S.levelSituation (hN.isLevel n)))]
-  [HasDerivedCategory.{wA} (ModuleCat.{u + 1} Γ(S.S.scheme, ⊤))]
-  [∀ n, HasDerivedCategory.{wA}
-    (ModuleCat.{u + 1} Γ((S.levelSituation (hN.isLevel n)).S.scheme, ⊤))] in
-/-- The restriction of the complex of global sections to a level, in a degree. -/
-@[simp]
-theorem levelSectionsComplexProj_f (n : ℕ) (q : ℤ) :
-    (S.levelSectionsComplexProj hN R n).f q =
-      (S.levelSectionsTrans (hN.isLevel n)).app (R.cocomplex.X q) :=
-  rfl
-
-omit [HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf S)]
-  [∀ n, HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf (S.levelSituation (hN.isLevel n)))]
-  [HasDerivedCategory.{wA} (ModuleCat.{u + 1} Γ(S.S.scheme, ⊤))]
-  [∀ n, HasDerivedCategory.{wA}
-    (ModuleCat.{u + 1} Γ((S.levelSituation (hN.isLevel n)).S.scheme, ⊤))] in
-/-- **The restrictions to the levels are compatible with the transitions of the tower of
-complexes.** -/
-@[reassoc]
-theorem levelSectionsComplexProj_comp_transition (n : ℕ) :
-    S.levelSectionsComplexProj hN R (n + 1) ≫ S.levelSectionsComplexTransition hN R n =
-      S.levelSectionsComplexProj hN R n :=
-  HomologicalComplex.hom_ext _ _ fun q => by
-    rw [HomologicalComplex.comp_f, levelSectionsComplexProj_f, levelSectionsComplexTransition_f,
-      levelSectionsComplexProj_f]
-    exact (NatTrans.comp_app _ _ _).symm.trans
-      (NatTrans.congr_app (S.levelSectionsTrans_comp_levelSectionsTransition (hN.isLevel n)
-        (hN.isLevel (n + 1)) (hN.le_succ n)) (R.cocomplex.X q))
 
 /-- **The cone over the tower of complexes** with vertex the complex `Γ(CRIS(X/S), I)`. -/
 def levelSectionsComplexCone : Cone (S.levelSectionsComplexTower hN R) where
@@ -477,9 +379,17 @@ def levelSectionsComplexCone : Cone (S.levelSectionsComplexTower hN R) where
   π := NatTrans.ofOpSequence
     (F := (Functor.const _).obj
       (((SmallSite.bigBaseModuleGlobalSections S).mapHomologicalComplex _).obj R.cocomplex))
-    (S.levelSectionsComplexProj hN R) (fun n => by
-      rw [S.levelSectionsComplexTower_map_add_one hN R n]
-      exact (Category.id_comp _).trans (S.levelSectionsComplexProj_comp_transition hN R n).symm)
+    (fun n => (NatTrans.mapHomologicalComplex (S.levelSectionsTrans (hN.isLevel n)) _).app
+      R.cocomplex) (fun n => by
+      have h : (NatTrans.mapHomologicalComplex (S.levelSectionsTrans (hN.isLevel (n + 1))) _).app
+            R.cocomplex ≫ (NatTrans.mapHomologicalComplex (S.levelSectionsTransition (hN.isLevel n)
+              (hN.isLevel (n + 1)) (hN.le_succ n)) _).app R.cocomplex =
+          (NatTrans.mapHomologicalComplex (S.levelSectionsTrans (hN.isLevel n)) _).app
+            R.cocomplex := by
+        rw [← NatTrans.comp_app, ← NatTrans.mapHomologicalComplex_comp,
+          S.levelSectionsTrans_comp_levelSectionsTransition]
+      exact (Category.id_comp _).trans (h.symm.trans (congrArg (fun φ => _ ≫ φ)
+        (S.levelSectionsComplexTower_map_succ hN R n).symm)))
 
 /-- The tower of complexes, evaluated in a degree, is the tower of global sections of the term of
 the resolution in that degree, on the nose on objects. -/
@@ -491,9 +401,8 @@ def levelSectionsComplexTowerEvalHom (q : ℤ) :
       have h : (S.levelSectionsComplexTower hN R ⋙ HomologicalComplex.eval _ _ q).map
           (homOfLE (n.le_add_right 1)).op =
           (S.levelSectionsTower hN (R.cocomplex.X q)).map (homOfLE (n.le_add_right 1)).op :=
-        (congrArg (fun φ => φ.f q) (S.levelSectionsComplexTower_map_add_one hN R n)).trans
-          ((S.levelSectionsComplexTransition_f hN R n q).trans
-            (S.levelSectionsTower_map_succ hN (R.cocomplex.X q) n).symm)
+        (congrArg (fun φ => φ.f q) (S.levelSectionsComplexTower_map_succ hN R n)).trans
+          (S.levelSectionsTower_map_succ hN (R.cocomplex.X q) n).symm
       exact (Category.comp_id _).trans (h.trans (Category.id_comp _).symm))
 
 /-- The identification of the evaluated towers is an isomorphism. -/
@@ -506,7 +415,8 @@ def isLimitLevelSectionsComplexCone : IsLimit (S.levelSectionsComplexCone hN R) 
   HomologicalComplex.isLimitOfEval _ _ fun q =>
     (IsLimit.postcomposeHomEquiv (asIso (S.levelSectionsComplexTowerEvalHom hN R q)) _)
       (IsLimit.ofIsoLimit (S.isLimitLevelSectionsCone hN (R.cocomplex.X q))
-        (Cone.ext (Iso.refl _)))
+        (Cones.ext (Iso.refl _) (fun n =>
+          ((Category.id_comp _).trans (Category.comp_id _)).symm)))
 
 /-- **The transitions of the tower of complexes are epimorphisms**: degreewise they are the
 transitions of global sections of an injective module, which are surjective. -/
@@ -514,7 +424,6 @@ instance epi_levelSectionsComplexTower_map (n : ℕ) :
     Epi ((S.levelSectionsComplexTower hN R).map (homOfLE (Nat.le_succ n)).op) := by
   rw [levelSectionsComplexTower_map_succ]
   refine HomologicalComplex.epi_of_epi_f _ fun q => ?_
-  rw [levelSectionsComplexTransition_f]
   exact (ModuleCat.epi_iff_surjective _).2
     (S.surjective_levelSectionsTransition (hN.isLevel n) (hN.isLevel (n + 1)) (hN.le_succ n)
       (R.cocomplex.X q))
@@ -528,33 +437,12 @@ def baseResolutionQIso :
   DerivedCategory.Plus.ι.mapIso (S.baseResolutionIso R) ≪≫
     (DerivedCategory.quotientCompQhIso _).app (S.levelSectionsComplexCone hN R).pt
 
-/-- `RΓ(CRIS(X/S_{e(n)}), N_{e(n)}) ≅ Γ(CRIS(X/S_{e(n)}), I_{e(n)})` in `D(Mod_A)`.
-
-The comparison is taken at `S.levelSectionsComplex hN R n`, the object of the tower at `⟨n⟩`, the
-object at which `ι_map_Qh_map_levelSectionsTrans_app` is stated. -/
+/-- `RΓ(CRIS(X/S_{e(n)}), N_{e(n)}) ≅ Γ(CRIS(X/S_{e(n)}), I_{e(n)})` in `D(Mod_A)`. -/
 def levelResolutionQIso (n : ℕ) :
     DerivedCategory.Plus.ι.obj (S.levelDerived hN n N) ≅
       DerivedCategory.Q.obj ((S.levelSectionsComplexTower hN R).obj ⟨n⟩) :=
   DerivedCategory.Plus.ι.mapIso (S.levelResolutionIso hN R n) ≪≫
-    (DerivedCategory.quotientCompQhIso _).app (S.levelSectionsComplex hN R n)
-
-omit [HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf S)]
-  [∀ n, HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf (S.levelSituation (hN.isLevel n)))]
-  [∀ n, HasDerivedCategory.{wA}
-    (ModuleCat.{u + 1} Γ((S.levelSituation (hN.isLevel n)).S.scheme, ⊤))] in
-/-- **The localized naturality square of the restriction to the `n`-th level**, on the resolution:
-`ι_map_Qh_map_natTrans_app` stated at the complex `S.levelSectionsComplex hN R n` and the leg
-`S.levelSectionsComplexProj hN R n`. The kernel then compares the object of the tower and the leg
-of the cone at `⟨n⟩` with these by their indices, instead of unfolding the restrictions of global
-sections at two spellings of the level. -/
-theorem ι_map_Qh_map_levelSectionsTrans_app (n : ℕ) :
-    DerivedCategory.Plus.ι.map (DerivedCategory.Plus.Qh.map
-        ((Functor.mapHomotopyCategoryPlusNatTrans (S.levelSectionsTrans (hN.isLevel n))).app
-          (resolutionPlus S R))) ≫
-      (DerivedCategory.quotientCompQhIso _).hom.app (S.levelSectionsComplex hN R n) =
-    (DerivedCategory.quotientCompQhIso _).hom.app (S.levelSectionsComplexCone hN R).pt ≫
-      DerivedCategory.Q.map (S.levelSectionsComplexProj hN R n) :=
-  ι_map_Qh_map_natTrans_app (S.levelSectionsTrans (hN.isLevel n)) R.cocomplex R.boundedBelow
+    (DerivedCategory.quotientCompQhIso _).app ((S.levelSectionsComplexTower hN R).obj ⟨n⟩)
 
 /-- The comparison with a level is, in `D(Mod_A)`, the leg of the cone of complexes. -/
 theorem levelDerivedProj_comp_levelResolutionQIso (n : ℕ) :
@@ -565,7 +453,8 @@ theorem levelDerivedProj_comp_levelResolutionQIso (n : ℕ) :
     Iso.app_hom]
   exact map_comp_comp_eq_of_eq DerivedCategory.Plus.ι
     (S.levelDerivedProj_comp_levelResolutionIso hN R n)
-    (S.ι_map_Qh_map_levelSectionsTrans_app hN R n)
+    (ι_map_Qh_map_natTrans_app (S.levelSectionsTrans (hN.isLevel n)) R.cocomplex
+      R.boundedBelow)
 
 end Resolution
 

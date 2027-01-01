@@ -76,7 +76,7 @@ theorem nonempty_pullback_fromSpecStalk_iso_unit {X : Scheme.{u}} (M : X.Modules
   obtain ⟨U, hxU, ⟨e⟩⟩ := hM x
   have hpre : (Opens.map (X.fromSpecStalk x).base).obj U = ⊤ := by
     refine (IsLocalRing.closedPoint_mem_iff _).mp ?_
-    change (X.fromSpecStalk x).base (IsLocalRing.closedPoint (X.presheaf.stalk x)) ∈ U
+    show (X.fromSpecStalk x).base (IsLocalRing.closedPoint (X.presheaf.stalk x)) ∈ U
     rw [Scheme.fromSpecStalk_closedPoint]
     exact hxU
   have hrange : Set.range (X.fromSpecStalk x).base ⊆ Set.range U.ι.base := by
@@ -100,10 +100,10 @@ theorem nonempty_genericPointStalkModuleOf_iso_unit {X : Scheme.{u}} (M : X.Modu
     (hM : Scheme.Modules.IsFiniteLocallyFreeOfRank M 1) (η : genericPoints X) :
     Nonempty (genericPointStalkModuleOf X M η ≅
       genericPointStalkModuleOf X (SheafOfModules.unit X.ringCatSheaf) η) :=
-  ⟨(Scheme.Modules.pushforward (X.fromSpecStalk η.val)).mapIso
-    ((nonempty_pullback_fromSpecStalk_iso_unit M hM η.val).some ≪≫
+  ⟨(Scheme.Modules.pushforward (X.fromSpecStalk η.1)).mapIso
+    ((nonempty_pullback_fromSpecStalk_iso_unit M hM η.1).some ≪≫
       (nonempty_pullback_fromSpecStalk_iso_unit (SheafOfModules.unit X.ringCatSheaf)
-        (Scheme.Modules.isFiniteLocallyFreeOfRank_one_unit X) η.val).some.symm)⟩
+        (Scheme.Modules.isFiniteLocallyFreeOfRank_one_unit X) η.1).some.symm)⟩
 
 end AlgebraicGeometry
 

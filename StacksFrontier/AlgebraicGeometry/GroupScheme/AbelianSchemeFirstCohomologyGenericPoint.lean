@@ -188,7 +188,7 @@ public theorem fppfH1_restriction_genericPoint_injective
     [HasSheafify (BigFppfOver.topology B W hW) AddCommGrpCat.{u}]
     [HasExt.{w} (Sheaf (BigFppfOver.topology B W hW) AddCommGrpCat.{u})]
     (htrivial : ∀ F : Stacks.Cohomology.Torsors.AbelianTorsor (pointsSheaf B W hW G hG),
-      Nonempty (F.val.presheaf.obj (op (genericPointObj B W hW hK))) → F.val.IsTrivial) :
+      Nonempty (F.1.presheaf.obj (op (genericPointObj B W hW hK))) → F.1.IsTrivial) :
     Function.Injective (((pointsSheaf B W hW G hG).cohomologyPresheaf 1).map
       (genericPointToBase B W hW hK).op) :=
   Stacks.Cohomology.Torsors.injective_cohomologyPresheaf_map_of_isTrivial

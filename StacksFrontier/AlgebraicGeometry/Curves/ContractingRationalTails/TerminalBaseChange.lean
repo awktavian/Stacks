@@ -67,21 +67,21 @@ namespace AlgebraicGeometry
 theorem invertibleCurveDegree_pullback_nonneg_of_isGeneratedByGlobalSections (k : Type u)
     [Field k] {C Y : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsProper f] [IsIntegral C]
     (hdim : topologicalKrullDim C ≤ 1) (g : C ⟶ Y) (L : Y.Modules)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L] (n : ℕ) (hn : 0 < n)
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L] (n : ℕ) (hn : 0 < n)
     (hL : SheafOfModules.IsGeneratedByGlobalSections
-      (tensorPower Y.presheaf Y.ringCatSheaf.property L n)) :
-    letI : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property
+      (tensorPower Y.presheaf Y.ringCatSheaf.2 L n)) :
+    letI : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2
         ((Scheme.Modules.pullback g).obj L) :=
       Stacks.Modules.isInvertible_pullback g _
     0 ≤ invertibleCurveDegree k f hdim ((Scheme.Modules.pullback g).obj L) := by
-  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property
+  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2
       ((Scheme.Modules.pullback g).obj L) :=
     Stacks.Modules.isInvertible_pullback g _
-  let Ln := tensorPower Y.presheaf Y.ringCatSheaf.property L (n : ℤ)
+  let Ln := tensorPower Y.presheaf Y.ringCatSheaf.2 L (n : ℤ)
   have hLn : Stacks.SheafOfModules.IsInvertible Y.presheaf
       (structureSheafRing Y.toRingedSpace).property Ln :=
     Scheme.Modules.isInvertible_tensorPower Y L n
-  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property
+  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2
       ((Scheme.Modules.pullback g).obj Ln) :=
     Stacks.Modules.isInvertible_pullback g _
   have : Stacks.SheafOfModules.IsInvertible C.sheaf.obj C.ringCatSheaf.property
@@ -171,7 +171,7 @@ theorem forall_not_isRationalTail_baseChange (k K : Type u) [Field k] [Field K] 
   have : IsIntegral D.subscheme := hD.isIntegral
   have := connectedSpace_of_isIso_globalSections k fY
   have := connectedSpace_of_isIso_globalSections K (pullback fY g ↘ Spec (.of K))
-  let hω : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+  let hω : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField fY) :=
     isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
   let hωK := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities K
@@ -187,7 +187,7 @@ theorem forall_not_isRationalTail_baseChange (k K : Type u) [Field k] [Field K] 
         (Stacks.Duality.dualizingSheafOverFieldBaseChangeIso fY (pullback.fst fY g)
           (pullback.snd fY g) hpb).symm ≪≫
       (Scheme.Modules.pullbackComp D.subschemeι (pullback.fst fY g)).app _
-  let : SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.property
+  let : SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.2
       ((Scheme.Modules.pullback (D.subschemeι ≫ pullback.fst fY g)).obj
         (Stacks.Duality.dualizingSheafOverField fY)) :=
     Stacks.Modules.isInvertible_pullback _ _
@@ -304,7 +304,7 @@ theorem comp_eq_of_isContractionOfRationalTail_baseChange (k K : Type u) [Field 
   have hDι (j : J) : Sigma.ι (fun j ↦ (D j).subscheme) j ≫ e.hom ≫ (C.comap pX).subschemeι =
       (D j).subschemeι :=
     (congrArg (fun m ↦ Sigma.ι (fun j ↦ (D j).subscheme) j ≫ m) he).trans
-      (Sigma.ι_comp_desc _ _)
+      (Sigma.ι_desc _ _)
   -- `ι_K ≫ cont_K = 𝟙`
   have hιc : ιK ≫ contK = 𝟙 _ := by
     apply pullback.hom_ext
@@ -317,9 +317,9 @@ theorem comp_eq_of_isContractionOfRationalTail_baseChange (k K : Type u) [Field 
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace fX
   have : IsNoetherian X := ⟨⟩
   have hrangeι : Set.range ι = closure ((C.support : Set X)ᶜ) := by
-    change Set.range (complementaryCurveIdeal C).subschemeι = _
+    show Set.range (complementaryCurveIdeal C).subschemeι = _
     rw [Scheme.IdealSheafData.range_subschemeι]
-    change ((Scheme.Opens.ι C.support.compl).ker.support : Set X) = _
+    show ((Scheme.Opens.ι C.support.compl).ker.support : Set X) = _
     rw [Scheme.Hom.support_ker, Scheme.Opens.range_ι]
     rfl
   have hrangeιK : Set.range ιK = pX ⁻¹' Set.range ι := by
@@ -344,7 +344,7 @@ theorem comp_eq_of_isContractionOfRationalTail_baseChange (k K : Type u) [Field 
     rw [sigmaι_eq_iff] at h1
     exact hij (Sigma.mk.inj_iff.mp h1).1
   have hrangeι' : Set.range ι = ((complementaryCurveIdeal C).support : Set X) := by
-    change Set.range (complementaryCurveIdeal C).subschemeι = _
+    show Set.range (complementaryCurveIdeal C).subschemeι = _
     exact Scheme.IdealSheafData.range_subschemeι _
   have : IsLocallyNoetherian (pullback fX (Spec.map (CommRingCat.ofHom (algebraMap k K))) :
       Scheme.{u}) :=
@@ -369,7 +369,7 @@ theorem comp_eq_of_isContractionOfRationalTail_baseChange (k K : Type u) [Field 
     have hJcl : ((complementaryCurveIdeal (D j)).support : Set _) =
         closure (((D j).support : Set (pullback fX (Spec.map (CommRingCat.ofHom (algebraMap k K)))
             : Scheme.{u})))ᶜ := by
-      change ((Scheme.Opens.ι (D j).support.compl).ker.support :
+      show ((Scheme.Opens.ι (D j).support.compl).ker.support :
         Set (pullback fX (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u})) = _
       rw [Scheme.Hom.support_ker, Scheme.Opens.range_ι]
       rfl
@@ -408,7 +408,7 @@ theorem comp_eq_of_isContractionOfRationalTail_baseChange (k K : Type u) [Field 
       exact hw
     · obtain ⟨w, hw⟩ : z ∈ Set.range ιK := by
         rw [hrangeιK]
-        change pX z ∈ Set.range ι
+        show pX z ∈ Set.range ι
         rwa [hrangeι']
       refine ⟨(coprod.inl : pullback (ι ≫ fX) (Spec.map (CommRingCat.ofHom (algebraMap k K))) ⟶
         _ ⨿ _) w, ?_⟩
@@ -428,7 +428,7 @@ theorem comp_eq_of_isContractionOfRationalTail_baseChange (k K : Type u) [Field 
       (SheafOfModules.unit C.subscheme.ringCatSheaf)).toLinearEquiv
   have hfΓ : C.subscheme.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (algebraMap k A)) =
       C.subschemeι ≫ fX := by
-    change C.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫
+    show C.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫
       (C.subschemeι ≫ fX).appTop) = C.subschemeι ≫ fX
     rw [Spec.map_comp, ← Category.assoc, ← Scheme.toSpecΓ_naturality]
     simp

@@ -297,7 +297,7 @@ theorem eq_galoisAction (σ : K ≃ₐ[ResidueField A] K) (ψ : Lift A K →ₐ[
     (h : ∀ b, toField A K (ψ b) = σ (toField A K b)) : ψ = (galoisAction hA K σ).toAlgHom :=
   Algebra.FormallyUnramified.ext' (toField A K)
     (by rw [ker_toField]; exact isNilpotent_maximalIdeal_lift hA K) _ _
-    fun b => by rw [h, AlgEquiv.coe_toAlgHom, toField_galoisAction]
+    fun b => by rw [h, AlgEquiv.toAlgHom_eq_coe, AlgEquiv.coe_algHom, toField_galoisAction]
 
 end Action
 
@@ -330,7 +330,8 @@ theorem surjective_galoisTensorPi : Function.Surjective (galoisTensorPi (galoisA
   have hred : ∀ t : K ⊗[ResidueField A] K, ∃ n ∈ N,
       ∀ σ, toField A K (n σ) = IsGalois.tensorProductPi (ResidueField A) K t σ := by
     intro t
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => exact ⟨0, N.zero_mem, fun σ => by simp⟩
     | tmul x y =>
       obtain ⟨b, rfl⟩ := toField_surjective A K x
       obtain ⟨b', rfl⟩ := toField_surjective A K y
@@ -350,8 +351,8 @@ theorem surjective_galoisTensorPi : Function.Surjective (galoisTensorPi (galoisA
     refine Submodule.add_mem_sup hn (mem_smul_top_pi_of_forall_mem _ fun σ => ?_)
     rw [← ker_toField, RingHom.mem_ker, Pi.sub_apply, map_sub, h, ht, sub_self]
   intro v
-  exact Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
-    (ringJacobson_eq_maximalIdeal _).ge htop (Submodule.mem_top (x := v))
+  exact Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top
+    (jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge htop (Submodule.mem_top (x := v))
 
 /-- `galoisTensorPi (galoisAction hA K)` is injective: it is a surjection between free
 `Lift A K`-modules of the same finite rank `[K : k] = #G`. -/

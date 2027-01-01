@@ -125,16 +125,6 @@ universe u v w
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_UnramifiedDiagonalCriterion :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_UnramifiedDiagonalCriterion
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 namespace Space
 
 /-- **Stacks 042B at the fppf precoverage.** Étaleness of a morphism of algebraic spaces over
@@ -173,7 +163,7 @@ theorem isOpenImmersion_diagonal_of_isEtale_diagonal
     hetale.property gg fst snd hsq
   have h2 : AlgebraicGeometry.UniversallyInjective ((BigFppfOver.toScheme B S hS).map snd) ∧
       AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map snd) := ⟨inferInstance, he⟩
-  change AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map snd)
+  show AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map snd)
   exact ((AlgebraicGeometry.tfae_isOpenImmersion
     ((BigFppfOver.toScheme B S hS).map snd)).out 2 1).mp h2
 
@@ -197,7 +187,7 @@ abbrev HasDiagonalDescentChart {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 
     (a : algebraicSpaceStack.{u, w} B S hS U hU ⟶ 𝒳)
     (b : algebraicSpaceStack.{u, w} B S hS V hV ⟶ 𝒴)
     (h : U ⟶ V)
-    (η : (associatedMap B S hS h).val ≫ b.hom ≅ a.hom ≫ f.hom),
+    (η : (associatedMap B S hS h).1 ≫ b.hom ≅ a.hom ≫ f.hom),
       IsSurjective B S hS a ∧
       IsSurjectiveOnObjects B S hS (fibredCategory B S hS U).val.p 𝒳.val.val.p
         (CatFiberedInGroupoids.homFunctor a.hom) ∧

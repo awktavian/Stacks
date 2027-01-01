@@ -95,9 +95,6 @@ the sequence, which transports exactness.
 * [Stacks Project, Tag 04G9](https://stacks.math.columbia.edu/tag/04G9)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -106,14 +103,17 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Pair
 
-variable {X X' Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj) (g : X ⟶ X')
-  (W : ClosedSubspaces B S hS X'.obj)
-  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1) (g : X ⟶ X')
+  (W : ClosedSubspaces B S hS X'.1)
+  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS))
   (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
 
 attribute [local irreducible] modulePullback in
@@ -122,9 +122,8 @@ attribute [local irreducible] modulePullback in
 `b : X ⟶ Y` factor through `g`.  Every morphism out of `𝒞_{Z/X}` killed by the conormal map
 `f^*𝒞_{W/X'} ⟶ 𝒞_{Z/X}` of Stacks 04CP factors through the first arrow
 `𝒞_{Z/X} ⟶ i^*Ω_{X/Y}` of Stacks 05ZA. -/
-theorem exists_conormalSequenceFirstMap_comp_eq (hZ : IsThickening B S hS X Z.val) [IsIso f]
-    (q : X' ⟶ Y) (b : X ⟶ Y) (hb : g ≫ q =
-        b) {N : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1}
+theorem exists_conormalSequenceFirstMap_comp_eq (hZ : IsThickening B S hS X Z.1) [IsIso f]
+    (q : X' ⟶ Y) (b : X ⟶ Y) (hb : g ≫ q = b) {N : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1}
     (k : conormalModule B S hS X Z ⟶ N) (hk : conormalMap B S hS Z W g f hsq ≫ k = 0) :
     ∃ h, conormalSequenceFirstMap B S hS Z b ≫ h = k := by
   subst hb
@@ -139,7 +138,7 @@ theorem conormalMap_comp_conormalSequenceFirstMap_eq_zero (q : X' ⟶ Y) (b : X 
     (hb : g ≫ q = b) (hΩ : IsZero (sheafOfDifferentials B S hS q)) :
     conormalMap B S hS Z W g f hsq ≫ conormalSequenceFirstMap B S hS Z b = 0 := by
   subst hb
-  change conormalMap B S hS Z W g f hsq ≫ conormalSequenceIdealPullbackMap B S hS Z (g ≫ q) = 0
+  show conormalMap B S hS Z W g f hsq ≫ conormalSequenceIdealPullbackMap B S hS Z (g ≫ q) = 0
   have h0 := idealSheafMap_comp_conormalSequenceIdealDifferential_eq_zero B S hS Z g W f hsq q hΩ
   rw [conormalSequenceIdealPullbackMap_eq_homEquiv_symm]
   refine (conormalMap_comp_eq_zero_iff B S hS Z g W f hsq _).2 ?_
@@ -150,7 +149,7 @@ theorem conormalMap_comp_conormalSequenceFirstMap_eq_zero (q : X' ⟶ Y) (b : X 
 thickening `Z ⊆ X`, a morphism `g : X ⟶ X'` restricting to an isomorphism of `Z` onto a closed
 subspace `W ⊆ X'`, and a base `q : X' ⟶ Y` over which `X'` has vanishing differentials, provided
 the first arrow of Stacks 05ZA is an epimorphism. -/
-theorem exact_conormalMap_conormalSequenceFirstMap (hZ : IsThickening B S hS X Z.val) [IsIso f]
+theorem exact_conormalMap_conormalSequenceFirstMap (hZ : IsThickening B S hS X Z.1) [IsIso f]
     (q : X' ⟶ Y) (b : X ⟶ Y) (hb : g ≫ q = b) (hΩ : IsZero (sheafOfDifferentials B S hS q))
     [Epi (conormalSequenceFirstMap B S hS Z b)] :
     (ShortComplex.mk _ _
@@ -171,10 +170,10 @@ isomorphism of algebraic spaces. -/
 theorem isIso_homMk_universalThickeningSourceMap {i : Z ⟶ X} {j : Z ⟶ Y}
     (ti : UniversalFirstOrderThickening B S hS i) (tj : UniversalFirstOrderThickening B S hS j) :
     IsIso (ObjectProperty.homMk (universalThickeningSourceMap B S hS ti tj) :
-      (⟨(thickeningClosedSubspace B S hS ti.isUniversal).val.toFunctor,
-          (thickeningClosedSubspace B S hS ti.isUniversal).property.1⟩ : AlgebraicSpaces B S hS) ⟶
-        ⟨(thickeningClosedSubspace B S hS tj.isUniversal).val.toFunctor,
-            (thickeningClosedSubspace B S hS tj.isUniversal).property.1⟩) :=
+      (⟨(thickeningClosedSubspace B S hS ti.isUniversal).1.toFunctor,
+          (thickeningClosedSubspace B S hS ti.isUniversal).2.1⟩ : AlgebraicSpaces B S hS) ⟶
+        ⟨(thickeningClosedSubspace B S hS tj.isUniversal).1.toFunctor,
+            (thickeningClosedSubspace B S hS tj.isUniversal).2.1⟩) :=
   let e := ti.sourceIso.symm ≪≫ tj.sourceIso
   ⟨ObjectProperty.homMk e.inv, ObjectProperty.hom_ext _ e.hom_inv_id,
     ObjectProperty.hom_ext _ e.inv_hom_id⟩
@@ -187,12 +186,12 @@ a closed subspace `W ⊆ X'`, where `X'` lies over `Y` with vanishing differenti
 first arrow of Stacks 060F composes to zero, is exact at `𝒞_{Z/X}`, and the second arrow is an
 epimorphism. -/
 theorem exists_conormalMap_comp_thickeningConormalFirstMap_exact {X' Z' : AlgebraicSpaces B S hS}
-    {Zs : Subfunctor Z'.obj} {p : Z' ⟶ X} (hZ : IsUniversalFirstOrderThickening B S hS Zs p)
+    {Zs : Subfunctor Z'.1} {p : Z' ⟶ X} (hZ : IsUniversalFirstOrderThickening B S hS Zs p)
     (g : X ⟶ Y) (he : IsIso (thickeningSheafOfDifferentialsMap B S hS hZ g))
-    (W : ClosedSubspaces B S hS X'.obj) (c : Z' ⟶ X')
-    (f : (⟨(thickeningClosedSubspace B S hS hZ).val.toFunctor,
-        (thickeningClosedSubspace B S hS hZ).property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      ⟨W.val.toFunctor, W.property.1⟩) [IsIso f]
+    (W : ClosedSubspaces B S hS X'.1) (c : Z' ⟶ X')
+    (f : (⟨(thickeningClosedSubspace B S hS hZ).1.toFunctor,
+        (thickeningClosedSubspace B S hS hZ).2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      ⟨W.1.toFunctor, W.2.1⟩) [IsIso f]
     (hsq : subspaceInclusion B S hS Z' (thickeningClosedSubspace B S hS hZ) ≫ c =
       f ≫ subspaceInclusion B S hS X' W)
     (q : X' ⟶ Y) (hb : c ≫ q = p ≫ g) (hΩ : IsZero (sheafOfDifferentials B S hS q))
@@ -200,7 +199,7 @@ theorem exists_conormalMap_comp_thickeningConormalFirstMap_exact {X' Z' : Algebr
     ∃ hc : conormalMap B S hS (thickeningClosedSubspace B S hS hZ) W c f hsq ≫
         thickeningConormalFirstMap B S hS hZ g he = 0,
       (ShortComplex.mk _ _ hc).Exact ∧ Epi (thickeningConormalFirstMap B S hS hZ g he) := by
-  have hmono : Mono (thickeningSheafOfDifferentialsMap B S hS hZ g) := IsIso.mono_of_iso _
+  have : IsIso (thickeningSheafOfDifferentialsMap B S hS hZ g) := he
   have hZt := IsNthOrderThickening.isThickening B S hS hZ.firstOrder
   have hepi := epi_thickeningConormalFirstMap B S hS g hZ he
     (conormalSequenceFirstMap_comp_pullbackDifferentialsMap_thickening B S hS hZ g)
@@ -208,7 +207,7 @@ theorem exists_conormalMap_comp_thickeningConormalFirstMap_exact {X' Z' : Algebr
   have key := thickeningConormalFirstMap_comp_thickeningSheafOfDifferentialsMap B S hS hZ g he
   have : Epi (conormalSequenceFirstMap B S hS (thickeningClosedSubspace B S hS hZ) (p ≫ g)) := by
     rw [← key]
-    exact epi_comp' hepi (IsIso.epi_of_iso _)
+    exact epi_comp _ _
   have hex := exact_conormalMap_conormalSequenceFirstMap B S hS
     (thickeningClosedSubspace B S hS hZ) c W f hsq hZt q (p ≫ g) hb hΩ
   have hc0 := conormalMap_comp_conormalSequenceFirstMap_eq_zero B S hS
@@ -221,9 +220,8 @@ theorem exists_conormalMap_comp_thickeningConormalFirstMap_exact {X' Z' : Algebr
   refine ⟨hc, ?_, hepi⟩
   have hsc : ShortComplex.mk _ _ hc ≅ ShortComplex.mk _ _ hc0 :=
     ShortComplex.isoMk (Iso.refl _) (Iso.refl _)
-      (@asIso _ _ _ _ (thickeningSheafOfDifferentialsMap B S hS hZ g) he)
-      (by simp only [Iso.refl_hom, Category.id_comp, Category.comp_id])
-      (by simp only [Iso.refl_hom, Category.id_comp, asIso_hom, key])
+      (asIso (thickeningSheafOfDifferentialsMap B S hS hZ g)) (by simp)
+      (by simpa using key.symm)
   exact (ShortComplex.exact_iff_of_iso hsc).mpr hex
 
 /-- **Stacks 06BE.**  Let `i : Z ⟶ X` and `j : Z ⟶ Y` be formally unramified morphisms of
@@ -269,12 +267,11 @@ theorem exists_conormalPairSequence_exact (g : X ⟶ Y) {i : Z ⟶ X} {j : Z ⟶
       rw [← ti.sourceIso_ι_toBase, Iso.inv_hom_id_assoc]
     have h : (universalThickeningInclusion B S hS ti.isUniversal ≫ ti.toBase ≫ g).hom =
         ti.sourceIso.inv ≫ j.hom := by
-      change ti.sub.ι ≫ ti.toBase.hom ≫ g.hom = _
+      show ti.sub.ι ≫ ti.toBase.hom ≫ g.hom = _
       rw [← Category.assoc, h1, Category.assoc, ← hij]
       rfl
     rw [h]
-    exact formallyUnramified_comp _ _ (haveI : Mono ti.sourceIso.inv := IsIso.mono_of_iso _
-      formallyUnramified_of_mono _) tj.formallyUnramified
+    exact formallyUnramified_comp _ _ (formallyUnramified_of_mono _) tj.formallyUnramified
     )
 
 end UnramifiedPair

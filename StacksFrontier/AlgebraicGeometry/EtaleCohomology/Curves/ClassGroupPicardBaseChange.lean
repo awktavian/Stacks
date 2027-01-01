@@ -41,7 +41,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}} (g : X ⟶ Spec
 omit [IsCurve k g] in
 /-- The fibre of `X_{k'} ⟶ X` over a closed point `x` is the closed point `x'` over it. -/
 theorem preimage_closedPoint_scalarExtensionFst (x : closedPoints X) :
-    (scalarExtensionFst k k' g).base ⁻¹' {x.val} = {(scalarExtensionClosedPoint g k' x).val} := by
+    (scalarExtensionFst k k' g).base ⁻¹' {x.1} = {(scalarExtensionClosedPoint g k' x).1} := by
   ext y
   simp only [Set.mem_preimage, Set.mem_singleton_iff]
   exact ⟨eq_scalarExtensionClosedPoint g k' x, fun h => h ▸
@@ -52,14 +52,14 @@ omit [IsCurve k g] in
 structure.** The pulled back subscheme is `x ×_k k'`, which is reduced because `x` is reduced and
 `k` is perfect, and its support is the single point `x'`. -/
 theorem comap_vanishingIdeal_closedPoint_scalarExtensionFst (x : closedPoints X) :
-    (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.val} : Set X))).comap
+    (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.1} : Set X))).comap
         (scalarExtensionFst k k' g) =
       Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({(scalarExtensionClosedPoint g k' x).val} :
+        (Closeds.closure ({(scalarExtensionClosedPoint g k' x).1} :
           Set (scalarExtension k k' g))) := by
-  set D := Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.val} : Set X))
+  set D := Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.1} : Set X))
   have : AlgebraicGeometry.IsIntegral D.subscheme :=
-    Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure x.val
+    Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure x.1
   have hP := (isPullback_comap_subschemeι D (scalarExtensionFst k k' g)).paste_vert
     (IsPullback.of_hasPullback g (Spec.map (CommRingCat.ofHom (algebraMap k k'))))
   have : GeometricallyReduced (D.subschemeι ≫ g) := geometricallyReduced_of_isReduced _
@@ -70,12 +70,11 @@ theorem comap_vanishingIdeal_closedPoint_scalarExtensionFst (x : closedPoints X)
   refine Scheme.IdealSheafData.eq_vanishingIdeal_of_isReduced_subscheme _ _ ?_
   ext y
   rw [Scheme.IdealSheafData.support_comap]
-  change y ∈ (scalarExtensionFst k k' g).base ⁻¹' (D.support : Set X) ↔ _
+  show y ∈ (scalarExtensionFst k k' g).base ⁻¹' (D.support : Set X) ↔ _
   rw [Scheme.IdealSheafData.coe_support_vanishingIdeal, Closeds.coe_closure,
-    (x.property : IsClosed ({x.val} : Set X)).closure_eq, preimage_closedPoint_scalarExtensionFst,
+    (x.2 : IsClosed ({x.1} : Set X)).closure_eq, preimage_closedPoint_scalarExtensionFst,
     Closeds.coe_closure,
-    ((scalarExtensionClosedPoint g k' x).property : IsClosed
-        ({(scalarExtensionClosedPoint g k' x).val} :
+    ((scalarExtensionClosedPoint g k' x).2 : IsClosed ({(scalarExtensionClosedPoint g k' x).1} :
       Set (scalarExtension k k' g))).closure_eq]
 
 include g in
@@ -83,7 +82,7 @@ include g in
 projection is a dominant morphism of integral schemes (Tag 02OO (2)). -/
 theorem isPullbackDefined_scalarExtensionFst_closedPoint (x : closedPoints X) :
     Stacks.Divisors.IsPullbackDefined (scalarExtensionFst k k' g)
-      (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.val} : Set X))) := by
+      (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.1} : Set X))) := by
   have : AlgebraicGeometry.IsIntegral (scalarExtension k k' g) := isIntegral_scalarExtension k k' g
   have : Surjective (scalarExtensionFst k k' g) := surjective_scalarExtensionFst g k'
   exact Stacks.Divisors.isPullbackDefined_of_isDominant _ _
@@ -107,9 +106,9 @@ theorem picardModelAddEquiv_schemePullbackClass_closedPoint (x : closedPoints X)
         (Stacks.Picard.schemePullbackClass (scalarExtensionFst k k' g)
           ((Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace).symm
             (divisorSchemePicardClass
-              (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.val} : Set X)))))) =
+              (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.1} : Set X)))))) =
       divisorSchemePicardClass (Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({(scalarExtensionClosedPoint g k' x).val} :
+        (Closeds.closure ({(scalarExtensionClosedPoint g k' x).1} :
           Set (scalarExtension k k' g)))) := by
   have := isEffectiveCartierDivisor_closedPoint g x
   have := isEffectiveCartierDivisor_closedPoint (scalarExtensionSnd k k' g)

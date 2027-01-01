@@ -86,8 +86,7 @@ private theorem isDerivedCompleteModule_of_pow_annihilates (I : Ideal A) (m : �
   intro a ha
   rw [isDerivedCompleteAt_single_iff_isIso_oneSubSmulShift, ← isDerivedCompleteAt_iff_isIso]
   refine isDerivedCompleteAt_of_isNilpotent ⟨m, ?_⟩
-  apply End.ext
-  rw [smul_id_pow, End.zero_asHom]
+  rw [smul_id_pow]
   exact (Stacks.Algebraization.smul_id_eq_zero_iff_mem_annihilator N (a ^ m)).2
     (h (Ideal.pow_mem_pow ha m))
 
@@ -110,7 +109,7 @@ private theorem iInf_sup_pow_smul_top_eq [IsNoetherianRing A] (I : Ideal A)
         B.mkQ_map_self, bot_sup_eq]
     rw [← h1]
     exact Submodule.mem_map_of_mem (hx k)
-  rw [Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (hjac.trans_eq Ideal.jacobson_bot)] at hmem
+  rw [Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I hjac] at hmem
   simpa using (Submodule.Quotient.mk_eq_zero B).mp hmem
 
 /-! ### The homology of a map to a single complex -/
@@ -191,7 +190,7 @@ private theorem injective_homology_adicCompletionUnit_of_finite_X
       obtain rfl : i = n - 1 := by
         simp only [ComplexShape.up_Rel] at hi; omega
       refine ModuleCat.hom_ext (LinearMap.ext fun w ↦ ?_)
-      change U.mkQ ((F.d (n - 1) n).hom w) = 0
+      show U.mkQ ((F.d (n - 1) n).hom w) = 0
       exact (Submodule.Quotient.mk_eq_zero U).mpr
         (Submodule.mem_sup_left (LinearMap.mem_range_self _ w))
     set θ : F ⟶ (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) n).obj N :=
@@ -241,7 +240,7 @@ private theorem injective_homology_adicCompletionUnit_of_finite_X
     have ht := ConcreteCategory.congr_hom (F.toCycles_comp_homologyπ (n - 1) n) w
     rw [ModuleCat.comp_apply] at ht
     simpa using ht
-  exact (ConcreteCategory.bijective_of_isIso u).1 (by rw [← hxdef, hx, map_zero])
+  exact (ModuleCat.mono_iff_injective u).mp inferInstance (by rw [← hxdef, hx]; simp)
 
 /-! ### Transfer along a morphism -/
 

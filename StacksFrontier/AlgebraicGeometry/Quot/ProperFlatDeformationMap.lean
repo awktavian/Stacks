@@ -51,13 +51,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The map of total spaces `X'_{x'} ⟶ X'_x` of a morphism of deformations `x ⟶ x'`. -/
 abbrev deformationMorphismSpaceMap : deformationSpace B S hS x' ⟶ deformationSpace B S hS x :=
-  φ.arrow.hom.hom.left
+  φ.arrow.1.hom.left
 
 /-- The map of total spaces of a morphism of deformations commutes with the maps from `X₀`. -/
 theorem deformationArrow_comp_deformationMorphismSpaceMap :
     (deformationArrow B S hS x').left ≫ deformationMorphismSpaceMap B S hS φ =
       (deformationArrow B S hS x).left :=
-  congrArg (fun t => t.hom.hom.left) φ.triangle
+  congrArg (fun t => t.1.hom.left) φ.triangle
 
 /-- The map of total spaces of a morphism of deformations lies over the map of bases. -/
 theorem deformationMorphismSpaceMap_comp_structureMap :
@@ -65,7 +65,7 @@ theorem deformationMorphismSpaceMap_comp_structureMap :
       deformationStructureMap B S hS x' ≫
         (schemeSpaceFunctor B S hS).map ((cartesianProperFlatProjection B S hS).map φ.arrow) := by
   apply ObjectProperty.hom_ext
-  exact φ.arrow.hom.hom.w
+  exact φ.arrow.1.hom.w
 
 /-- **Retractions along a morphism of deformations.** The retraction attached to a section
 `σ : k ⟶ A` pulls back along a morphism of deformations over `ρ : A ⟶ A'` to the retraction
@@ -173,14 +173,13 @@ theorem algebraMap_comp_deformationMiddleMap :
 /-- **The morphism of extensions of a morphism of deformations**, along the map of ideals induced
 by `AlgebraicGeometry.Space.deformationMiddleMap`. -/
 def deformationBaseMapAlong :
-    MapAlong.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.obj)
-      (inducedKernelMap.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.obj)
+    MapAlong.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.1)
+      (inducedKernelMap.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.1)
         (deformationTensorBaseExtension B S hS hsq r hr)
         (deformationTensorBaseExtension B S hS hsq' r' hr') (deformationMiddleMap B S hS φ hsq hsq')
         (deformationMiddleMap_comp_reduction B S hS φ hsq' r hr r' hr'))
-      (deformationTensorBaseExtension B S hS hsq r hr)
-      (deformationTensorBaseExtension B S hS hsq' r' hr') :=
-  mapAlongInducedKernelMap.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.obj)
+      (deformationTensorBaseExtension B S hS hsq r hr) (deformationTensorBaseExtension B S hS hsq' r' hr') :=
+  mapAlongInducedKernelMap.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.1)
     _ _ _ _ (algebraMap_comp_deformationMiddleMap B S hS φ hsq' r hr r' hr' hg)
 
 /-! ### Over `k[V]` -/
@@ -250,7 +249,7 @@ theorem algebraMap_comp_deformationTangentMiddleMap :
 
 /-- The map of ideals `𝒪_{X₀} ⊗_k V ⟶ 𝒪_{X₀} ⊗_k V'` induced by a morphism of deformations. -/
 def deformationTangentKernelMap :=
-  inducedKernelMap.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.obj)
+  inducedKernelMap.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.1)
     (deformationTangentExtension B S hS V x hx) (deformationTangentExtension B S hS V' x' hx')
     (deformationTangentMiddleMap B S hS φ V V' hx hx')
     (deformationTangentMiddleMap_comp_reduction B S hS φ V V' hx hx')
@@ -259,10 +258,10 @@ def deformationTangentKernelMap :=
 the extensions with ideals `𝒪_{X₀} ⊗_k V` and `𝒪_{X₀} ⊗_k V'`, along the induced map of
 ideals. -/
 def deformationTangentMapAlong :
-    MapAlong.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.obj)
+    MapAlong.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.1)
       (deformationTangentKernelMap B S hS φ V V' hx hx')
       (deformationTangentExtension B S hS V x hx) (deformationTangentExtension B S hS V' x' hx') :=
-  mapAlongInducedKernelMap.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.obj)
+  mapAlongInducedKernelMap.{u, u + 1, u} (J := SmallEtale.topology B S hS y₀.obj.obj.left.1)
     _ _ _ _ (algebraMap_comp_deformationTangentMiddleMap B S hS φ V V' hx hx' hgt)
 
 /-- A `k`-module is a `kᵐᵒᵖ`-module through `MulOpposite.unop`. -/

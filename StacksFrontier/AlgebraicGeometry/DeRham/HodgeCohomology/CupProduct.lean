@@ -115,6 +115,9 @@ ring `A(X)` of global sections of the base ring sheaf. The source states the cup
 
 @[expose] public section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
+
 open CategoryTheory Opposite TopologicalSpace
 open scoped TensorProduct DirectSum
 
@@ -141,7 +144,7 @@ noncomputable abbrev hodgeCohomologyComponent (p : ℕ) (q : ℤ) :
 direct sum over the bidegrees of total degree `n`. -/
 noncomputable abbrev hodgeCohomology (n : ℕ) :=
   DirectSum {i : ℕ × ℕ // i.1 + i.2 = n} fun i =>
-    (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u)
+    (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u)
 
 /-- A Hodge cohomology class read in another, equal, exterior degree. -/
 noncomputable def reindexHodgeForm {p p' : ℕ} {q : ℤ} (h : p = p')
@@ -191,8 +194,10 @@ abbrev FormsMultiplication (p p' r : ℕ) :=
 noncomputable def multValue {p p' r : ℕ} (m : FormsMultiplication B p p' r)
     (U : (Opens X.carrier)ᵒᵖ) (ω : (deRhamTerm B p).val.obj U)
     (η : (deRhamTerm B p').val.obj U) : (deRhamTerm B r).val.obj U :=
-  m.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
-    (PresheafOfModules.tensorObj (deRhamTerm B p).val (deRhamTerm B p').val)).app U (ω
+  m.val.app U (((PresheafOfModules.sheafificationAdjunction
+    (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
+    (PresheafOfModules.tensorObj ((deRhamTerm B p)).val ((deRhamTerm B p')).val)).app U (ω
       ⊗ₜ[A.obj.obj U] η))
 
 /-- On a local pure tensor the wedge multiplication of Tag 0FM2 is the wedge product of forms. -/

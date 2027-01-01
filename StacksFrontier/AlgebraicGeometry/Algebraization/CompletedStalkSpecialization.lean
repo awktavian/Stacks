@@ -252,7 +252,7 @@ theorem ringKrullDim_quotient_completedStalkPrime
 `AlgebraicGeometry.Scheme.fromSpecStalk`. -/
 theorem exists_fromSpecStalk_eq_of_specializes {y y' : X} (h : y ⤳ y') :
     ∃ p : PrimeSpectrum (X.presheaf.stalk y'), X.fromSpecStalk y' p = y := by
-  change y ∈ Set.range (X.fromSpecStalk y')
+  show y ∈ Set.range (X.fromSpecStalk y')
   rwa [Scheme.range_fromSpecStalk]
 
 
@@ -557,7 +557,7 @@ theorem nonempty_algEquiv_completedLocalRing_of_specializes (I : X.IdealSheafDat
       (algebraMap (X.presheaf.stalk y') (completedLocalRing I y'))).toAlgebra
   have _ : IsScalarTower (X.presheaf.stalk y') (completedLocalRing I y') Rq :=
     IsScalarTower.of_algebraMap_eq' rfl
-  have _ : q.asIdeal.IsPrime := q.isPrime
+  have _ : q.asIdeal.IsPrime := q.2
   have _ : IsLocalization q.asIdeal.primeCompl (X.presheaf.stalk y) :=
     Chow.isLocalization_stalk_of_specializes h q hqy
   have _ : IsLocalization

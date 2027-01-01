@@ -92,7 +92,7 @@ theorem iSup_opensRange_eq_top_of_sigma_iso [∀ i, IsOpenImmersion (j i)] :
   let k : I := (sigmaOpenCover Y).idx (e.inv y)
   refine Opens.mem_iSup.mpr ⟨k, show Y k from z, ?_⟩
   have hz' : (Sigma.ι Y k) (show Y k from z) = e.inv y := hz
-  change (j k) (show Y k from z) = y
+  show (j k) (show Y k from z) = y
   rw [← hje k, Scheme.Hom.comp_apply, hz', ← Scheme.Hom.comp_apply, e.inv_hom_id]
   rfl
 
@@ -118,7 +118,7 @@ theorem mk_sections_opensRange_le_of_sigma_iso [∀ i, IsOpenImmersion (j i)] (N
   have hbot : (j i).opensRange ⊓ ⨆ k : {k // k ≠ i}, (j k).opensRange = ⊥ := by
     rw [inf_iSup_eq]
     exact iSup_eq_bot.2 fun k => disjoint_iff.1
-      (disjoint_opensRange_of_sigma_iso j e hje (Ne.symm k.property))
+      (disjoint_opensRange_of_sigma_iso j e hje (Ne.symm k.2))
   have htop : (j i).opensRange ⊔ ⨆ k : {k // k ≠ i}, (j k).opensRange = ⊤ := by
     rw [eq_top_iff, ← iSup_opensRange_eq_top_of_sigma_iso j e hje]
     refine iSup_le fun k => ?_
@@ -147,23 +147,23 @@ private theorem mk_sections_eq_of_iso {C : Type*} [Category C] {J : Grothendieck
 over a Zariski open of that scheme, are in bijection with the sections of the module over the
 étale chart which the open cuts out. -/
 theorem mk_restrictToChart_sections (X : AlgebraicSpaces B S hS)
-    (N : Modules.{u, u} B S hS X.obj X.property) (A : SmallEtale B S hS X.obj)
+    (N : Modules.{u, u} B S hS X.1 X.2) (A : SmallEtale B S hS X.1)
     (O : (chartScheme A).Opens) :
-    #Γ(restrictToChart B S hS X.property N A, O) =
-      #(N.val.obj (op ((openChartFunctor B S hS X.obj A).obj O))) := by
+    #Γ(restrictToChart B S hS X.2 N A, O) =
+      #(N.val.obj (op ((openChartFunctor B S hS X.1 A).obj O))) := by
   have := isContinuous_openChartFunctor B S hS X A
   rw [restrictToChart_eq_restrictToChartScheme]
-  exact mk_sections_eq_of_iso (restrictToChartSchemeIsoPushforward B S hS X.property A N) _
+  exact mk_sections_eq_of_iso (restrictToChartSchemeIsoPushforward B S hS X.2 A N) _
 
 /-- Restricting the sections of an `𝒪_X`-module along a surjective morphism of étale charts is
 injective. -/
 theorem injective_val_map_of_surjective (X : AlgebraicSpaces B S hS)
-    (N : Modules.{u, u} B S hS X.obj X.property) {P W : SmallEtale B S hS X.obj} (c : P ⟶ W)
-    (hc : Surjective ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map c))) :
+    (N : Modules.{u, u} B S hS X.1 X.2) {P W : SmallEtale B S hS X.1} (c : P ⟶ W)
+    (hc : Surjective ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map c))) :
     Function.Injective (N.val.map c.op) := by
   intro s t hst
   have hsep := Stacks.SheafOfModules.isSeparated_presheaf N _
-    (sieve_generate_singleton_chart_mem_topology B S hS X.obj c hc)
+    (sieve_generate_singleton_chart_mem_topology B S hS X.1 c hc)
   exact (Presieve.isSeparatedFor_iff_generate.mpr hsep).ext fun _ _ hg => by
     cases hg
     exact hst
@@ -178,24 +178,24 @@ The cardinal is `(max (size P) c) ^ size P`, where `P = T ×_X U` for a surjecti
 `U ⟶ X` which is a disjoint union of affine schemes and `c` is the cardinality of the sections of
 `ℳ` over `U`; see the module documentation. -/
 theorem exists_mk_modulePullback_sections_le (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
-    (hbound : ∀ U : (SmallEtale B S hS X.obj)ᵒᵖ, HasCardinalLT (M.val.obj U) B.cutoff)
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) :
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
+    (hbound : ∀ U : (SmallEtale B S hS X.1)ᵒᵖ, HasCardinalLT (M.val.obj U) B.cutoff)
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) :
     ∃ c < B.cutoff, ∀ O : ((BigFppfOver.toScheme B S hS).obj T).Opens,
       #(((modulePullback B S hS (pointHom f)).obj M).val.obj
         (op ((selfOpensFunctor B S hS T).obj O))) ≤ c := by
   obtain ⟨U, u, I, W, j, e, hsurj, het, hWaff, hje, hjimm, -, -⟩ :=
-    IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS X.obj X.property
+    IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS X.1 X.2
   let hf := het.rep
   let P' := hf.pullback f
   let snd : P' ⟶ T := hf.snd f
   let fst' : P' ⟶ U := hf.fst' f
   have hw : yoneda.map fst' ≫ u = yoneda.map snd ≫ f := (hf.isPullback' f).w
-  let V0 : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk u, het⟩
+  let V0 : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk u, het⟩
   let W0 : SmallEtale B S hS (yoneda.obj T) := ⟨CostructuredArrow.mk (yoneda.map snd),
     (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ snd).2 (het.property_snd f)⟩
   obtain ⟨ebc⟩ := nonempty_chartRestrictionBaseChange B S hS (pointHom f) M hM V0 W0 fst' hw
-  let P0 := restrictToChart B S hS X.property M V0
+  let P0 := restrictToChart B S hS X.2 M V0
   have : P0.IsQuasicoherent := isQuasicoherent_restrictToChart_viaIdEtaleChart B S hS X M hM V0
   set c := #Γ(P0, ⊤) with hc
   have : ∀ i, _root_.AlgebraicGeometry.IsOpenImmersion
@@ -226,7 +226,7 @@ theorem exists_mk_modulePullback_sections_le (X : AlgebraicSpaces B S hS)
           (injective_val_map_of_surjective (yonedaSpace B S hS T) M'
             (openChartRestrict B S hS (yoneda.obj T) g Ω)
             (IsZariskiLocalAtTarget.restrict (hsurj.property_snd f) Ω))
-    _ = #Γ(restrictToChart B S hS (yonedaSpace B S hS T).property M' W0, chartSchemeMap g ⁻¹ᵁ Ω) :=
+    _ = #Γ(restrictToChart B S hS (yonedaSpace B S hS T).2 M' W0, chartSchemeMap g ⁻¹ᵁ Ω) :=
         (mk_restrictToChart_sections (yonedaSpace B S hS T) M' W0 _).symm
     _ = #Γ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map fst')).obj P0,
           chartSchemeMap g ⁻¹ᵁ Ω) :=
@@ -244,7 +244,7 @@ degree. This is `AlgebraicGeometry.Space.exists_mk_modulePullback_sections_le` f
 `𝒜`, whose sections over the étale charts of `X` are bounded by the size field
 `AlgebraicGeometry.Space.RelativeProjSituation.sections_hasCardinalLT`. -/
 theorem exists_mk_sectionPieces_pointAlgebra_le
-    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj) (n : ℕ) :
+    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1) (n : ℕ) :
     ∃ c < s.site.cutoff, ∀ V : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens,
       #((s.pointAlgebra T f).sectionPieces V n) ≤ c := by
   rw [pointAlgebra_def]
@@ -262,7 +262,7 @@ opens of `T`, by
 `Stacks.AlgebraicGeometry.RelativeProjSize.contains_relativeProj_of_pieces_degreewise` turns such
 bounds into membership in the site. -/
 theorem contains_relativeProj_pointAlgebra
-    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj) :
+    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1) :
     s.site.Contains
       (Stacks.AlgebraicGeometry.RelativeProj.relativeProj (s.pointAlgebra T f)).scheme := by
   choose c hc hpiece using s.exists_mk_sectionPieces_pointAlgebra_le T f

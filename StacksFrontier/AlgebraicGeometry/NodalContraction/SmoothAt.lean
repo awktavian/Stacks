@@ -64,8 +64,8 @@ private lemma formallySmooth_of_isRegularLocalRing_of_isGeometricallyReduced
     IsLocalRing.ResidueField.mapAlgEquiv e
   have : Algebra.IsGeometricallyReduced k q.ResidueField :=
     Algebra.IsGeometricallyReduced.of_injective eκ.toAlgHom eκ.injective
-  have : Algebra.IsTranscendentalSeparable k q.ResidueField :=
-    ((Algebra.isTranscendentalSeparable_tfae k q.ResidueField (ringExpChar k)).out 4 1).mp
+  have : Algebra.IsSeparableExtension k q.ResidueField :=
+    ((Algebra.isSeparableExtension_tfae k q.ResidueField (ringExpChar k)).out 4 1).mp
       (show Algebra.IsGeometricallyReduced k q.ResidueField from inferInstance)
   have hsm : Algebra.IsSmoothAt k q :=
     (Algebra.isSmoothAt_iff_isRegularLocalRing q A).mpr inferInstance
@@ -105,14 +105,14 @@ public theorem smoothAt_of_isRegularLocalRing_of_isGeometricallyReduced_residueF
   let : Algebra (↑A) (↑B) := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   let : IsScalarTower k (↑A) (↑B) := IsScalarTower.of_algebraMap_eq' (by
     ext c
-    change (f.stalkMap x).hom
+    show (f.stalkMap x).hom
         (algebraMap k ((Spec (CommRingCat.of k)).presheaf.stalk (f.base x)) c) =
       X.presheaf.germ U x hxU (halg c)
     calc
       _ = X.presheaf.germ (f ⁻¹ᵁ (⊤ : (Spec (CommRingCat.of k)).Opens)) x (by simp)
           ((f.app ⊤) ((Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom c)) := by
         rw [hbase]
-        change (f.stalkMap x).hom (baseGerm.hom c) = _
+        show (f.stalkMap x).hom (baseGerm.hom c) = _
         dsimp [baseGerm]
         exact Scheme.Hom.germ_stalkMap_apply f ⊤ x (by simp)
           ((Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom c)
@@ -139,7 +139,7 @@ public theorem smoothAt_of_isRegularLocalRing_of_isGeometricallyReduced_residueF
   have : Algebra.FormallyEtale k R :=
     Algebra.FormallyEtale.of_isLocalization (f x).asIdeal.primeCompl
   apply InfinitesimalLifting.formallySmooth_stalkMap_smoothAt f x
-  change Algebra.FormallySmooth R B
+  show Algebra.FormallySmooth R B
   exact Algebra.FormallySmooth.of_restrictScalars k R B
 
 /-- **Flatness together with a smooth fibre implies smoothness at a point.** A morphism locally of

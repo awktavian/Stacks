@@ -110,55 +110,55 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Over an affine étale chart, the base change of a closed subspace is affine and its map to the
 chart is surjective on global sections. -/
 private theorem isAffine_and_surjective_appTop_rep_snd (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj)
+    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1)
     (hU : IsAffine (chartScheme U)) :
     AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback U.obj.hom)) ∧
+      ((BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback U.1.hom)) ∧
     Function.Surjective
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)).appTop.hom := by
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)).appTop.hom := by
   have hUaff : AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+      ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
   have hci : AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)) :=
-    Z.property.2.property_snd U.obj.hom
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)) :=
+    Z.2.2.property_snd U.1.hom
   exact IsClosedImmersion.isAffine_surjective_of_isAffine
-    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom))
+    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom))
 
 /-- The defining ideal of a closed subspace of finite presentation is finitely generated on
 every affine étale chart. -/
-theorem definingIdealAt_fg (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
-    (hZ : IsFinitePresentation B S hS Z.val.ι) (U : SmallEtale B S hS X.obj)
+theorem definingIdealAt_fg (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+    (hZ : IsFinitePresentation B S hS Z.1.ι) (U : SmallEtale B S hS X.1)
     (hU : IsAffine (chartScheme U)) :
     (definingIdealAt B S hS X Z (op U)).FG := by
   have hUaff : AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+      ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
   have hfp : AlgebraicGeometry.LocallyOfFinitePresentation
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)) :=
-    hZ.1 _ _ (Z.property.2.rep.fst U.obj.hom) U.obj.hom (Z.property.2.rep.snd U.obj.hom)
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)) :=
+    hZ.1 _ _ (Z.2.2.rep.fst U.1.hom) U.1.hom (Z.2.2.rep.snd U.1.hom)
       (isEtaleChart_representablePullback B S hS
-        (ObjectProperty.homMk Z.val.ι :
-          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Z.property.2.rep U)
-      U.property (Z.property.2.rep.w U.obj.hom).symm
+        (ObjectProperty.homMk Z.1.ι :
+          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Z.2.2.rep U)
+      U.property (Z.2.2.rep.w U.1.hom).symm
   obtain ⟨hPaff, hsurj⟩ := isAffine_and_surjective_appTop_rep_snd B S hS X Z U hU
-  let _ := ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)).appTop.hom.toAlgebra
+  let _ := ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)).appTop.hom.toAlgebra
   have : Algebra.FinitePresentation
-      Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback U.obj.hom), ⊤) :=
-    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)).finitePresentation_appTop
+      Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤)
+      Γ((BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback U.1.hom), ⊤) :=
+    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)).finitePresentation_appTop
   rw [definingIdealAt_eq_ker, Scheme.Γ_map_op]
   exact Algebra.FinitePresentation.ker_fG_of_surjective (Algebra.ofId _ _) hsurj
 
 /-- The defining ideal of a closed subspace on an étale chart, as an ideal of the ring of
 regular functions on that chart. -/
 noncomputable abbrev chartDefiningIdeal (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj) :
-    Ideal (chartRing B S hS X.obj X.property U) :=
+    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1) :
+    Ideal (chartRing B S hS X.1 X.2 U) :=
   definingIdealAt B S hS X Z (op U)
 
 /-- The defining ideal of a closed subspace of finite presentation is finitely generated on
 every affine étale chart, read on the ring of regular functions on the chart. -/
-theorem chartDefiningIdeal_fg (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
-    (hZ : IsFinitePresentation B S hS Z.val.ι) (U : SmallEtale B S hS X.obj)
+theorem chartDefiningIdeal_fg (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+    (hZ : IsFinitePresentation B S hS Z.1.ι) (U : SmallEtale B S hS X.1)
     (hU : IsAffine (chartScheme U)) :
     (chartDefiningIdeal B S hS X Z U).FG :=
   definingIdealAt_fg B S hS X Z hZ U hU
@@ -166,54 +166,54 @@ theorem chartDefiningIdeal_fg (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces 
 /-- On an affine étale chart the points lying over the closed subspace are the zero locus of
 its defining ideal. -/
 theorem preimage_chartPointsMap_range_eq_zeroLocus_definingIdealAt
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
-    (U : SmallEtale B S hS X.obj) (hU : IsAffine (chartScheme U)) :
-    chartPointsMap U ⁻¹' Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) =
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+    (U : SmallEtale B S hS X.1) (hU : IsAffine (chartScheme U)) :
+    chartPointsMap U ⁻¹' Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) =
       (chartScheme U).zeroLocus (U := ⊤)
         (SetLike.coe (definingIdealAt B S hS X Z (op U))) := by
   have hUaff : AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+      ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
   have hci : AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)) :=
-    Z.property.2.property_snd U.obj.hom
-  have hA : Set.range ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)) =
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)) :=
+    Z.2.2.property_snd U.1.hom
+  have hA : Set.range ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)) =
       (chartScheme U).zeroLocus (U := ⊤)
         (SetLike.coe (definingIdealAt B S hS X Z (op U))) := by
     have h2 := Scheme.Hom.support_ker
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom))
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom))
     rw [(((BigFppfOver.toScheme B S hS).map
-      (Z.property.2.rep.snd U.obj.hom)).isClosedEmbedding).isClosed_range.closure_eq] at h2
+      (Z.2.2.rep.snd U.1.hom)).isClosedEmbedding).isClosed_range.closure_eq] at h2
     rw [← h2, ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS X Z U]
     exact Scheme.IdealSheafData.coe_support_ofIdealTop _
   -- the cartesian square of algebraic spaces over the chart
-  let Wa : AlgebraicSpaces B S hS := ⟨Z.val.toFunctor, Z.property.1⟩
+  let Wa : AlgebraicSpaces B S hS := ⟨Z.1.toFunctor, Z.2.1⟩
   let Ua : AlgebraicSpaces B S hS :=
-    ⟨yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U), isAlgebraicSpace_yoneda B S hS _⟩
+    ⟨yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U), isAlgebraicSpace_yoneda B S hS _⟩
   let Pa : AlgebraicSpaces B S hS :=
-    ⟨yoneda.obj (Z.property.2.rep.pullback U.obj.hom), isAlgebraicSpace_yoneda B S hS _⟩
-  have hpb : IsPullback (ObjectProperty.homMk (Z.property.2.rep.fst U.obj.hom) : Pa ⟶ Wa)
-      (ObjectProperty.homMk (yoneda.map (Z.property.2.rep.snd U.obj.hom)) : Pa ⟶ Ua)
-      (ObjectProperty.homMk Z.val.ι : Wa ⟶ X)
-      (ObjectProperty.homMk U.obj.hom : Ua ⟶ X) :=
-    IsPullback.of_map_of_faithful (ObjectProperty.ι _) (Z.property.2.rep.isPullback U.obj.hom)
-  have hrange : Set.range (pointsMap B S hS (yoneda.obj (Z.property.2.rep.pullback U.obj.hom))
-        (yoneda.map (Z.property.2.rep.snd U.obj.hom))) =
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom ⁻¹'
-        Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) := by
+    ⟨yoneda.obj (Z.2.2.rep.pullback U.1.hom), isAlgebraicSpace_yoneda B S hS _⟩
+  have hpb : IsPullback (ObjectProperty.homMk (Z.2.2.rep.fst U.1.hom) : Pa ⟶ Wa)
+      (ObjectProperty.homMk (yoneda.map (Z.2.2.rep.snd U.1.hom)) : Pa ⟶ Ua)
+      (ObjectProperty.homMk Z.1.ι : Wa ⟶ X)
+      (ObjectProperty.homMk U.1.hom : Ua ⟶ X) :=
+    IsPullback.of_map_of_faithful (ObjectProperty.ι _) (Z.2.2.rep.isPullback U.1.hom)
+  have hrange : Set.range (pointsMap B S hS (yoneda.obj (Z.2.2.rep.pullback U.1.hom))
+        (yoneda.map (Z.2.2.rep.snd U.1.hom))) =
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom ⁻¹'
+        Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) := by
     ext y
     constructor
     · rintro ⟨w, rfl⟩
-      refine ⟨pointsMap B S hS (yoneda.obj (Z.property.2.rep.pullback U.obj.hom))
-        (Z.property.2.rep.fst U.obj.hom) w, ?_⟩
+      refine ⟨pointsMap B S hS (yoneda.obj (Z.2.2.rep.pullback U.1.hom))
+        (Z.2.2.rep.fst U.1.hom) w, ?_⟩
       rw [← pointsMap_comp_apply, ← pointsMap_comp_apply]
-      exact congrArg (fun t => pointsMap B S hS _ t w) (Z.property.2.rep.w U.obj.hom)
+      exact congrArg (fun t => pointsMap B S hS _ t w) (Z.2.2.rep.w U.1.hom)
     · rintro ⟨z, hz⟩
       obtain ⟨w, -, hw⟩ := exists_point_of_isPullback B S hS hpb z y hz
       exact ⟨w, hw⟩
-  have hid : (pointsToScheme B S hS U.obj.left) ∘
-      (schemePointsHomeomorph B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).symm = id := by
+  have hid : (pointsToScheme B S hS U.1.left) ∘
+      (schemePointsHomeomorph B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm = id := by
     funext y
-    exact (schemePointsHomeomorph B S hS U.obj.left).apply_symm_apply y
+    exact (schemePointsHomeomorph B S hS U.1.left).apply_symm_apply y
   rw [← hA, preimage_chartPointsMap, ← hrange, range_pointsMap_yoneda_eq_preimage,
     ← Set.preimage_comp, hid, Set.preimage_id]
 
@@ -221,23 +221,23 @@ theorem preimage_chartPointsMap_range_eq_zeroLocus_definingIdealAt
 `𝒪_X`-module whose support lies over a closed subspace `Z` of finite presentation, the sections
 over an affine étale chart are power torsion for the defining ideal of `Z` on that chart. -/
 theorem isIPowerTorsion_sections_of_supportOfSheaf_subset
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
-    (hZ : IsFinitePresentation B S hS Z.val.ι)
-    (G : Modules.{u, u} B S hS X.obj X.property) (hG : G.IsQuasicoherentOnSite)
-    (hsupp : supportOfSheaf B S hS X.obj (moduleAddSheaf B S hS X.obj X.property G) ⊆
-      Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι))
-    (U : SmallEtale B S hS X.obj) (hU : IsAffine (chartScheme U)) :
-    IsIPowerTorsion (chartRing B S hS X.obj X.property U) (G.val.obj (op U))
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+    (hZ : IsFinitePresentation B S hS Z.1.ι)
+    (G : Modules.{u, u} B S hS X.1 X.2) (hG : G.IsQuasicoherentOnSite)
+    (hsupp : supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 G) ⊆
+      Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι))
+    (U : SmallEtale B S hS X.1) (hU : IsAffine (chartScheme U)) :
+    IsIPowerTorsion (chartRing B S hS X.1 X.2 U) (G.val.obj (op U))
       (chartDefiningIdeal B S hS X Z U) := by
   intro s
-  have hs : SectionSupportedIn B S hS X.obj X.property
-      (Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι)) G U s := by
+  have hs : SectionSupportedIn B S hS X.1 X.2
+      (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) G U s := by
     intro y hy
     apply hsupp
-    rw [supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.obj X.property]
+    rw [supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.1 X.2]
     exact Set.mem_iUnion.mpr ⟨U, Set.mem_iUnion.mpr ⟨s, ⟨y, hy, rfl⟩⟩⟩
-  obtain ⟨n, hn⟩ := (sectionSupportedIn_iff_exists_pow_le_annihilator B S hS X.property G hG
-    (Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι)) U hU
+  obtain ⟨n, hn⟩ := (sectionSupportedIn_iff_exists_pow_le_annihilator B S hS X.2 G hG
+    (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) U hU
     (chartDefiningIdeal_fg B S hS X Z hZ U hU)
     (preimage_chartPointsMap_range_eq_zeroLocus_definingIdealAt B S hS X Z U hU) s).mp hs
   exact ⟨n + 1, n.succ_pos, fun a ha => hn a (Ideal.pow_le_pow_right n.le_succ ha)⟩
@@ -261,12 +261,12 @@ private theorem map_ker_eq_of_isPushout {A C₁ C₂ D : CommRingCat.{u}} {f : A
   refine le_antisymm ?_ ?_
   · rw [hI, Ideal.map_le_iff_le_comap]
     intro a ha
-    change j.hom (g.hom a) = 0
+    show j.hom (g.hom a) = 0
     rw [← ConcreteCategory.comp_apply, ← h.w, ConcreteCategory.comp_apply]
     exact (congrArg i.hom ha).trans (map_zero i.hom)
   · intro a ha
     apply Ideal.Quotient.eq_zero_iff_mem.mp
-    change q a = 0
+    show q a = 0
     have hd := ConcreteCategory.congr_hom (h.inr_desc
       (CommRingCat.ofHom b) (CommRingCat.ofHom q) (CommRingCat.hom_ext hb)) a
     change d.hom (j.hom a) = q a at hd
@@ -277,46 +277,45 @@ private theorem map_ker_eq_of_isPushout {A C₁ C₂ D : CommRingCat.{u}} {f : A
 for a morphism `k : V ⟶ U` of étale charts of `X` the square of schemes with corners
 `Z ×_X V`, `Z ×_X U`, `V` and `U` is cartesian. -/
 theorem isPullback_toScheme_rep_snd (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) {U V : SmallEtale B S hS X.obj} (k : V ⟶ U) :
+    (Z : ClosedSubspaces B S hS X.1) {U V : SmallEtale B S hS X.1} (k : V ⟶ U) :
     IsPullback
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.lift (Z.property.2.rep.fst V.obj.hom)
-        (Z.property.2.rep.snd V.obj.hom ≫ k.hom.left)
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.lift (Z.2.2.rep.fst V.1.hom)
+        (Z.2.2.rep.snd V.1.hom ≫ k.hom.left)
         (representablePullback_lift_cond B S hS
-          (ObjectProperty.homMk Z.val.ι :
-            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Z.property.2.rep k)))
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd V.obj.hom))
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom))
+          (ObjectProperty.homMk Z.1.ι :
+            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Z.2.2.rep k)))
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd V.1.hom))
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom))
       ((BigFppfOver.toScheme B S hS).map k.hom.left) := by
-  set m := Z.property.2.rep.lift (Z.property.2.rep.fst V.obj.hom) (Z.property.2.rep.snd V.obj.hom ≫
-      k.hom.left)
+  set m := Z.2.2.rep.lift (Z.2.2.rep.fst V.1.hom) (Z.2.2.rep.snd V.1.hom ≫ k.hom.left)
     (representablePullback_lift_cond B S hS
-      (ObjectProperty.homMk Z.val.ι :
-        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Z.property.2.rep k) with hm
-  have hs : IsPullback (yoneda.map m ≫ Z.property.2.rep.fst U.obj.hom)
-      (yoneda.map (Z.property.2.rep.snd V.obj.hom)) Z.val.ι
-      (yoneda.map k.hom.left ≫ U.obj.hom) := by
-    rw [hm, Z.property.2.rep.lift_fst, CostructuredArrow.w k.hom]
-    exact Z.property.2.rep.isPullback V.obj.hom
-  have hp : yoneda.map m ≫ yoneda.map (Z.property.2.rep.snd U.obj.hom) =
-      yoneda.map (Z.property.2.rep.snd V.obj.hom) ≫ yoneda.map k.hom.left := by
-    rw [← yoneda.map_comp, ← yoneda.map_comp, hm, Z.property.2.rep.lift_snd]
-  have hpre : IsPullback (yoneda.map m) (yoneda.map (Z.property.2.rep.snd V.obj.hom))
-      (yoneda.map (Z.property.2.rep.snd U.obj.hom)) (yoneda.map k.hom.left) :=
-    IsPullback.of_right hs hp (Z.property.2.rep.isPullback U.obj.hom)
+      (ObjectProperty.homMk Z.1.ι :
+        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Z.2.2.rep k) with hm
+  have hs : IsPullback (yoneda.map m ≫ Z.2.2.rep.fst U.1.hom)
+      (yoneda.map (Z.2.2.rep.snd V.1.hom)) Z.1.ι
+      (yoneda.map k.hom.left ≫ U.1.hom) := by
+    rw [hm, Z.2.2.rep.lift_fst, CostructuredArrow.w k.hom]
+    exact Z.2.2.rep.isPullback V.1.hom
+  have hp : yoneda.map m ≫ yoneda.map (Z.2.2.rep.snd U.1.hom) =
+      yoneda.map (Z.2.2.rep.snd V.1.hom) ≫ yoneda.map k.hom.left := by
+    rw [← yoneda.map_comp, ← yoneda.map_comp, hm, Z.2.2.rep.lift_snd]
+  have hpre : IsPullback (yoneda.map m) (yoneda.map (Z.2.2.rep.snd V.1.hom))
+      (yoneda.map (Z.2.2.rep.snd U.1.hom)) (yoneda.map k.hom.left) :=
+    IsPullback.of_right hs hp (Z.2.2.rep.isPullback U.1.hom)
   exact (IsPullback.of_map_of_faithful yoneda hpre).map (BigFppfOver.toScheme B S hS)
 
 /-- **The defining ideal is base changed by restriction between affine charts.** For a morphism
 of affine étale charts of `X`, the ideal generated by the restrictions of the defining ideal of
 a closed subspace is the defining ideal on the smaller chart. -/
-theorem definingIdealAt_map_eq (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
-    {U V : SmallEtale B S hS X.obj} (k : V ⟶ U)
+theorem definingIdealAt_map_eq (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+    {U V : SmallEtale B S hS X.1} (k : V ⟶ U)
     (hU : IsAffine (chartScheme U)) (hV : IsAffine (chartScheme V)) :
-    (definingIdealAt B S hS X Z (op U)).map (chartRestrict (hF := X.property) k) =
+    (definingIdealAt B S hS X Z (op U)).map (chartRestrict (hF := X.2) k) =
       definingIdealAt B S hS X Z (op V) := by
   have hUaff : AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+      ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
   have hVaff : AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hV
+      ((BigFppfOver.toScheme B S hS).obj V.1.left) := hV
   obtain ⟨hPaff, hsurj⟩ := isAffine_and_surjective_appTop_rep_snd B S hS X Z U hU
   rw [definingIdealAt_eq_ker, definingIdealAt_eq_ker, Scheme.Γ_map_op, Scheme.Γ_map_op,
     chartRestrict_eq_appTop]
@@ -326,9 +325,9 @@ theorem definingIdealAt_map_eq (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces
 /-- **The defining ideal is base changed by restriction between affine charts**, read on the
 rings of regular functions on the charts. -/
 theorem chartDefiningIdeal_map_eq (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) {U V : SmallEtale B S hS X.obj} (k : V ⟶ U)
+    (Z : ClosedSubspaces B S hS X.1) {U V : SmallEtale B S hS X.1} (k : V ⟶ U)
     (hU : IsAffine (chartScheme U)) (hV : IsAffine (chartScheme V)) :
-    (chartDefiningIdeal B S hS X Z U).map (chartRestrict (hF := X.property) k) =
+    (chartDefiningIdeal B S hS X Z U).map (chartRestrict (hF := X.2) k) =
       chartDefiningIdeal B S hS X Z V :=
   definingIdealAt_map_eq B S hS X Z k hU hV
 
@@ -336,16 +335,16 @@ theorem chartDefiningIdeal_map_eq (X : AlgebraicSpaces B S hS)
 
 /-- The germ of a regular function on an étale chart in the étale local ring at a geometric
 point, with the ring of sections over the chart as its domain. -/
-noncomputable abbrev chartGerm (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+noncomputable abbrev chartGerm (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
     (N : SmallEtaleNeighborhood x) :
-    chartRing B S hS X.obj X.property N.chart →+* etaleLocalRing B S hS X.obj x :=
-  etaleLocalRingGerm B S hS X.obj x (op N)
+    chartRing B S hS X.1 X.2 N.chart →+* etaleLocalRing B S hS X.1 x :=
+  etaleLocalRingGerm B S hS X.1 x (op N)
 
 /-- The germ maps into the étale local ring are compatible with restriction of regular
 functions to a smaller neighbourhood. -/
 theorem chartGerm_comp_chartRestrict (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.obj) {N M : SmallEtaleNeighborhood x} (f : M ⟶ N) :
-    (chartGerm B S hS X x M).comp (chartRestrict (hF := X.property) f.hom) =
+    (x : GeometricPoint B S hS X.1) {N M : SmallEtaleNeighborhood x} (f : M ⟶ N) :
+    (chartGerm B S hS X x M).comp (chartRestrict (hF := X.2) f.hom) =
       chartGerm B S hS X x N :=
   spaceGerm_naturality (x := x) (op f)
 
@@ -354,15 +353,15 @@ closed subspace: the ideal of the étale local ring generated by the germs of th
 of the defining ideal. -/
 @[stacks 0AET "the stalk I_x̄ of the ideal sheaf of Z"]
 noncomputable def closedSubspaceStalkIdeal (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (x : GeometricPoint B S hS X.obj) :
-    Ideal (etaleLocalRing B S hS X.obj x) :=
-  Ideal.span {r | ∃ (N : SmallEtaleNeighborhood x) (a : chartRing B S hS X.obj X.property N.chart),
+    (Z : ClosedSubspaces B S hS X.1) (x : GeometricPoint B S hS X.1) :
+    Ideal (etaleLocalRing B S hS X.1 x) :=
+  Ideal.span {r | ∃ (N : SmallEtaleNeighborhood x) (a : chartRing B S hS X.1 X.2 N.chart),
     a ∈ chartDefiningIdeal B S hS X Z N.chart ∧ chartGerm B S hS X x N a = r}
 
 /-- **The stalk of the defining ideal is generated by the germs from any one affine
 neighbourhood.** -/
 theorem closedSubspaceStalkIdeal_eq_map (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (x : GeometricPoint B S hS X.obj)
+    (Z : ClosedSubspaces B S hS X.1) (x : GeometricPoint B S hS X.1)
     (N : SmallEtaleNeighborhood x) (hN : IsAffine (chartScheme N.chart)) :
     closedSubspaceStalkIdeal B S hS X Z x =
       (chartDefiningIdeal B S hS X Z N.chart).map (chartGerm B S hS X x N) := by
@@ -370,10 +369,10 @@ theorem closedSubspaceStalkIdeal_eq_map (X : AlgebraicSpaces B S hS)
   · rw [closedSubspaceStalkIdeal, Ideal.span_le]
     rintro a ⟨M, b, hb, rfl⟩
     have hcof : IsCofiltered (SmallEtaleNeighborhood x) :=
-      isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
+      isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
     obtain ⟨W, w₁, w₂, -⟩ := IsCofilteredOrEmpty.cone_objs N M
     obtain ⟨W', l, hW'⟩ := exists_smallEtaleNeighborhoodHom_isAffine B S hS X x W
-    have hb' : chartRestrict (hF := X.property) (l ≫ w₂).hom b ∈
+    have hb' : chartRestrict (hF := X.2) (l ≫ w₂).hom b ∈
         chartDefiningIdeal B S hS X Z W'.chart :=
       definingIdealAt_map B S hS X Z (l ≫ w₂).hom.op b hb
     rw [← chartDefiningIdeal_map_eq B S hS X Z (l ≫ w₁).hom hN hW'] at hb'
@@ -386,13 +385,13 @@ theorem closedSubspaceStalkIdeal_eq_map (X : AlgebraicSpaces B S hS)
 
 /-- **The geometric stalk of a supported quasi-coherent module is ideal-power torsion.** -/
 theorem isIPowerTorsion_geometricModuleStalk_of_supportOfSheaf_subset
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
-    (hZ : IsFinitePresentation B S hS Z.val.ι)
-    (G : Modules.{u, u} B S hS X.obj X.property) (hG : G.IsQuasicoherentOnSite)
-    (hsupp : supportOfSheaf B S hS X.obj (moduleAddSheaf B S hS X.obj X.property G) ⊆
-      Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι))
-    (x : GeometricPoint B S hS X.obj) :
-    IsIPowerTorsion (etaleLocalRing B S hS X.obj x)
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+    (hZ : IsFinitePresentation B S hS Z.1.ι)
+    (G : Modules.{u, u} B S hS X.1 X.2) (hG : G.IsQuasicoherentOnSite)
+    (hsupp : supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 G) ⊆
+      Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι))
+    (x : GeometricPoint B S hS X.1) :
+    IsIPowerTorsion (etaleLocalRing B S hS X.1 x)
       (geometricModuleStalk B S hS X x G)
       (closedSubspaceStalkIdeal B S hS X Z x) := by
   intro z
@@ -404,7 +403,7 @@ theorem isIPowerTorsion_geometricModuleStalk_of_supportOfSheaf_subset
     B S hS X Z hZ G hG hsupp N.chart hN (G.val.map l.hom.op s₀)
   refine ⟨n, hn, fun r hr => ?_⟩
   have hle : ((chartDefiningIdeal B S hS X Z N.chart) ^ n).map (chartGerm B S hS X x N) ≤
-      (Submodule.span (etaleLocalRing B S hS X.obj x) {z}).annihilator := by
+      (Submodule.span (etaleLocalRing B S hS X.1 x) {z}).annihilator := by
     rw [Ideal.map_le_iff_le_comap]
     intro a ha
     rw [Ideal.mem_comap, Submodule.mem_annihilator_span_singleton, ← hz]
@@ -423,16 +422,16 @@ cohomology Hⁿ(Q_x̄) of the stalk of Q in D(Ab); the two agree by exactness of
 at a geometric point, which this development does not have. Stated at module universe m = u"]
 theorem isIPowerTorsion_geometricModuleStalk_homology_of_cohomologySupportedOn
     (X : AlgebraicSpaces B S hS)
-    [HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u}]
-    [(smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    (Z : ClosedSubspaces B S hS X.obj) (hZ : IsFinitePresentation B S hS Z.val.ι)
-    (Q : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
-    (hQ : CohomologySupportedOn B S hS X.obj X.property
-      (Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι)) Q.obj)
-    (x : GeometricPoint B S hS X.obj) (n : ℤ) :
-    IsIPowerTorsion (etaleLocalRing B S hS X.obj x)
+    [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
+    [(smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    (Z : ClosedSubspaces B S hS X.1) (hZ : IsFinitePresentation B S hS Z.1.ι)
+    (Q : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (hQ : CohomologySupportedOn B S hS X.1 X.2
+      (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) Q.1)
+    (x : GeometricPoint B S hS X.1) (n : ℤ) :
+    IsIPowerTorsion (etaleLocalRing B S hS X.1 x)
       (geometricModuleStalk B S hS X x
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) n).obj Q.obj))
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj Q.1))
       (closedSubspaceStalkIdeal B S hS X Z x) :=
   isIPowerTorsion_geometricModuleStalk_of_supportOfSheaf_subset B S hS X Z hZ _
     (Q.property n) (hQ n) x

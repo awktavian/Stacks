@@ -21,8 +21,8 @@ morphism of Tag 0C3N is built in
 
 ## Main results
 
-* `IsNormalRing.tensorProduct_of_isTranscendentalSeparable`: the base change of a normal ring along
-  a separable extension of fields is normal.  This is the ring-level form of Tag 0C3M.
+* `IsNormalRing.tensorProduct_of_isSeparableExtension`: the base change of a normal ring along a
+  separable extension of fields is normal.  This is the ring-level form of Tag 0C3M.
 * `isNormalRing_integralClosure_fractionRing_of_finite_minimalPrimes`: the integral closure of a
   reduced ring with
   finitely many minimal primes in its total ring of fractions is normal.
@@ -48,12 +48,12 @@ universe u v w
 the ring-level content of **Stacks Project, Tag 0C3M**: a separable extension is geometrically
 normal (Tag 0C30), and the tensor product of a geometrically normal algebra with a normal
 algebra is normal (Tag 06DF). -/
-theorem IsNormalRing.tensorProduct_of_isTranscendentalSeparable
+theorem IsNormalRing.tensorProduct_of_isSeparableExtension
     (k : Type u) (K : Type v) (B : Type w) [Field k] [Field K] [Algebra k K]
-    [Algebra.IsTranscendentalSeparable k K] [CommRing B] [Algebra k B] (hB : IsNormalRing B) :
+    [Algebra.IsSeparableExtension k K] [CommRing B] [Algebra k B] (hB : IsNormalRing B) :
     IsNormalRing (K ⊗[k] B) :=
   let : Algebra.IsGeometricallyNormal k K :=
-    Algebra.IsGeometricallyNormal.of_isTranscendentalSeparable
+    Algebra.IsGeometricallyNormal.of_isSeparableExtension
   Algebra.IsGeometricallyNormal.isNormalRing_tensorProduct_of_isNormalRing k K B hB
 
 /-! ### Normality of the integral closure in the total ring of fractions -/
@@ -91,7 +91,7 @@ theorem isNormalRing_integralClosure_fractionRing_of_finite_minimalPrimes
         (Ideal.Quotient.mk (p : Ideal A))).toAlgebra
   obtain ⟨e⟩ := minimalPrimes.integralClosure_fractionRing_algEquiv_pi_quotient hA
   refine IsNormalRing.congr e.symm.toRingEquiv (isNormalRing_pi fun p ↦ ?_)
-  have : (p : Ideal A).IsPrime := p.property.1.1
+  have : (p : Ideal A).IsPrime := p.2.1.1
   have := isIntegrallyClosed_integralClosure_of_isDomain (A ⧸ (p : Ideal A))
     (FractionRing (A ⧸ (p : Ideal A)))
   exact IsNormalRing.of_isIntegrallyClosed _
@@ -103,14 +103,14 @@ isomorphism. -/
 @[ega "IV 4.3.5" "more general"]
 theorem isNormalRing_tensorProduct_integralClosure_fractionRing
     (k : Type u) (K : Type v) (A : Type w) [Field k] [Field K] [Algebra k K]
-    [Algebra.IsTranscendentalSeparable k K] [CommRing A] [IsReduced A] [Algebra k A]
+    [Algebra.IsSeparableExtension k K] [CommRing A] [IsReduced A] [Algebra k A]
     (hA : (minimalPrimes A).Finite) :
     letI : Algebra k (integralClosure A (FractionRing A)) :=
       ((algebraMap A (integralClosure A (FractionRing A))).comp (algebraMap k A)).toAlgebra
     IsNormalRing (K ⊗[k] integralClosure A (FractionRing A)) :=
   let : Algebra k (integralClosure A (FractionRing A)) :=
     ((algebraMap A (integralClosure A (FractionRing A))).comp (algebraMap k A)).toAlgebra
-  IsNormalRing.tensorProduct_of_isTranscendentalSeparable k K _
+  IsNormalRing.tensorProduct_of_isSeparableExtension k K _
     (isNormalRing_integralClosure_fractionRing_of_finite_minimalPrimes hA)
 
 /-! ### Non-zerodivisors after extension of the ground field -/
@@ -132,7 +132,8 @@ theorem includeRight_mem_nonZeroDivisors_tensorProduct
       (Algebra.TensorProduct.includeRight s : K ⊗[k] A) * z =
         LinearMap.lTensor K (LinearMap.mulLeft k s) z := by
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | tmul x a =>
       simp [Algebra.TensorProduct.includeRight_apply, Algebra.TensorProduct.tmul_mul_tmul]
     | add z w hz hw => rw [mul_add, map_add, hz, hw]

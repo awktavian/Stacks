@@ -87,8 +87,8 @@ as an argument rather than writing `θ ... * ...` into its statement.
 
 Only the affine blowup is covered in this file, so no `@[stacks 02OS]` attribute is attached
 here; the unconditional statement is `AlgebraicGeometry.twistOneIsoExceptionalIdealModule` in
-`StacksFrontier/AlgebraicGeometry/Blowup/TwistOneExceptionalIdeal.lean`, and the rest of this
-section records how it was reached from here.
+`StacksFrontier/AlgebraicGeometry/Blowup/TwistOneExceptionalIdeal.lean`, and the rest of this section
+records how it was reached from here.
 
 **The obstruction was not Stacks tag 01NR.** The graded twists on a relative `Proj` exist with
 no carried hypothesis: `Stacks.RelativeProj.Situation.twistSheaf`, and for the blowup of an
@@ -198,6 +198,7 @@ universe u
 
 namespace Stacks.SheafOfModules.OModuleLocalPresheaf.LocalEquiv
 
+attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {X : TopCat.{u}} {O : TopCat.Sheaf RingCat.{u} X}
 
@@ -235,7 +236,7 @@ theorem appTop_eq_appIso {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] :
     Category.assoc, ← Functor.map_comp]
   refine Eq.trans ?_ (congrArg (fun g => Scheme.Hom.app f ⊤ ≫ X.presheaf.map g)
     (Subsingleton.elim (𝟙 (op (f ⁻¹ᵁ (⊤ : Y.Opens)))) _))
-  change Scheme.Hom.app f ⊤ = _
+  show Scheme.Hom.app f ⊤ = _
   exact (Category.comp_id _).symm.trans
     (congrArg (Scheme.Hom.app f ⊤ ≫ ·) (X.presheaf.map_id _).symm)
 
@@ -257,7 +258,7 @@ private theorem hom_baseSection_eq {S : CommRingCat.{u}} (g : Γ(blowUpSpec I, �
 
 /-- **The pullback of `r` has the constant fraction `r / 1` as its value at every point.** -/
 theorem baseSection_val (r : R) (x : ProjectiveSpectrum.top (reesGrading I)) :
-    HomogeneousLocalization.val ((baseSection I r).val ⟨x, trivial⟩) =
+    HomogeneousLocalization.val ((baseSection I r).1 ⟨x, trivial⟩) =
       algebraMap (reesAlgebra I) (Localization x.asHomogeneousIdeal.toIdeal.primeCompl)
         ((reesGradingZeroEquiv I r : reesGrading I 0) : reesAlgebra I) := by
   have hb : baseSection I r =
@@ -337,9 +338,9 @@ theorem baseSection_mul_trivializingFun_comm {a b : R} (ha : a ∈ I) (hb : b �
     {W : Opens (ProjectiveSpectrum.top (reesGrading I))}
     (hWa : W ≤ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I ha))
     (hWb : W ≤ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I hb)) (x : W) :
-    HomogeneousLocalization.val ((baseSection I a).val ⟨x.val, trivial⟩) *
+    HomogeneousLocalization.val ((baseSection I a).1 ⟨x.1, trivial⟩) *
         Stacks.AlgebraicGeometry.ProjTrivialization.trivializingFun (reesGrading I) 1 hWb x
-      = HomogeneousLocalization.val ((baseSection I b).val ⟨x.val, trivial⟩) *
+      = HomogeneousLocalization.val ((baseSection I b).1 ⟨x.1, trivial⟩) *
         Stacks.AlgebraicGeometry.ProjTrivialization.trivializingFun (reesGrading I) 1 hWa x := by
   rw [baseSection_val, baseSection_val,
     Stacks.AlgebraicGeometry.ProjTrivialization.trivializingFun,
@@ -347,8 +348,8 @@ theorem baseSection_mul_trivializingFun_comm {a b : R} (ha : a ∈ I) (hb : b �
     ← Localization.mk_one_eq_algebraMap, ← Localization.mk_one_eq_algebraMap,
     Localization.mk_mul, Localization.mk_mul]
   refine Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq ?_)
-  simp only [Int.toNat_one, pow_one,
-    show ((-1 : ℤ)).toNat = 0 from rfl, pow_zero, one_mul]
+  simp only [Submonoid.coe_mul, OneMemClass.coe_one, Int.toNat_one, pow_one,
+    show ((-1 : ℤ)).toNat = 0 from rfl, pow_zero, one_mul, mul_one]
   rw [reesGradingZero_mul_reesDegOne_comm I ha hb]
 
 /-! ### The chartwise comparison of `𝒪(1)` with the exceptional ideal sheaf -/
@@ -359,7 +360,7 @@ def baseSectionRes (r : R) (W : (blowUpSpec I).Opens) : Γ(blowUpSpec I, W) :=
 
 /-- The restricted pullback has the same value at a point of the open as the pullback itself. -/
 theorem baseSectionRes_val (r : R) {W : (blowUpSpec I).Opens} (x : W) :
-    (baseSectionRes I r W).val x = (baseSection I r).val ⟨x.val, trivial⟩ := rfl
+    (baseSectionRes I r W).1 x = (baseSection I r).1 ⟨x.1, trivial⟩ := rfl
 
 /-- The chartwise comparison: a section of `𝒪(1)` divided by the trivializing section of the
 chart `D₊(b⁽¹⁾)`. -/
@@ -374,8 +375,8 @@ point its value times the trivializing value of `b⁽¹⁾` is the value of the 
 theorem chartCoeff_val_mul {b : R} (hb : b ∈ I) {W : (blowUpSpec I).Opens}
     (hW : W ≤ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I hb))
     (t : moduleSections (reesGrading I) (twistGrading (reesGrading I) 1) W) (x : W) :
-    HomogeneousLocalization.val ((chartCoeff I hb hW t).val x) *
-      trivializingFun (reesGrading I) 1 hW x = t.val x := by
+    HomogeneousLocalization.val ((chartCoeff I hb hW t).1 x) *
+      trivializingFun (reesGrading I) 1 hW x = t.1 x := by
   have h : (trivializingEquiv (reesGrading I) (reesDegOne_mem_reesGrading I hb) 1 hW)
       (chartCoeff I hb hW t) = t :=
     (trivializingEquiv (reesGrading I) (reesDegOne_mem_reesGrading I hb) 1 hW).apply_symm_apply t
@@ -395,21 +396,21 @@ theorem chartCoeff_mul_baseSectionRes_comm {a b : R} (ha : a ∈ I) (hb : b ∈ 
   refine Subtype.ext (funext fun x => HomogeneousLocalization.val_injective _ ?_)
   have hA := chartCoeff_val_mul I ha hWa t x
   have hB := chartCoeff_val_mul I hb hWb t x
-  have hc : HomogeneousLocalization.val ((baseSectionRes I a W).val x) *
+  have hc : HomogeneousLocalization.val ((baseSectionRes I a W).1 x) *
         trivializingFun (reesGrading I) 1 hWb x
-      = HomogeneousLocalization.val ((baseSectionRes I b W).val x) *
+      = HomogeneousLocalization.val ((baseSectionRes I b W).1 x) *
         trivializingFun (reesGrading I) 1 hWa x :=
     baseSection_mul_trivializingFun_comm I ha hb hWa hWb x
-  change HomogeneousLocalization.val ((chartCoeff I ha hWa t).val x * (baseSectionRes I a W).val x)
-      = HomogeneousLocalization.val ((chartCoeff I hb hWb t).val x * (baseSectionRes I b W).val x)
+  show HomogeneousLocalization.val ((chartCoeff I ha hWa t).1 x * (baseSectionRes I a W).1 x)
+      = HomogeneousLocalization.val ((chartCoeff I hb hWb t).1 x * (baseSectionRes I b W).1 x)
   rw [HomogeneousLocalization.val_mul, HomogeneousLocalization.val_mul]
   refine ((isUnit_trivializingFun (reesGrading I) 1 hWa x).mul
     (isUnit_trivializingFun (reesGrading I) 1 hWb x)).mul_right_cancel ?_
   linear_combination
-    (HomogeneousLocalization.val ((baseSectionRes I a W).val x) *
+    (HomogeneousLocalization.val ((baseSectionRes I a W).1 x) *
         trivializingFun (reesGrading I) 1 hWb x) * hA -
-      (HomogeneousLocalization.val ((baseSectionRes I b W).val x) *
-        trivializingFun (reesGrading I) 1 hWa x) * hB + t.val x * hc
+      (HomogeneousLocalization.val ((baseSectionRes I b W).1 x) *
+        trivializingFun (reesGrading I) 1 hWa x) * hB + t.1 x * hc
 
 /-- **The chartwise comparison of sections commutes with restriction.** Pointwise both sides
 are the value of `t` divided by the trivializing value, which is given by one formula. -/
@@ -421,14 +422,14 @@ theorem chartCoeff_map {b : R} (hb : b ∈ I) {V W : (blowUpSpec I).Opens}
       = ((blowUpSpec I).presheaf.map (homOfLE hWV).op).hom (chartCoeff I hb hV t) :=
   Subtype.ext (funext fun x => eq_of_val_mul_eq (reesGrading I) 1 hW x
     ((chartCoeff_val_mul I hb hW _ x).trans
-      (chartCoeff_val_mul I hb hV t ⟨x.val, hWV x.property⟩).symm))
+      (chartCoeff_val_mul I hb hV t ⟨x.1, hWV x.2⟩).symm))
 
 /-! ### The comparison glued over the charts -/
 
 /-- **The charts `D₊(b⁽¹⁾)` for `b ∈ I` cover the affine blowup.** This is
 `Stacks.Blowup.iSup_basicOpen_reesGrading_one_eq_top` with the index set cut down from the
 degree-one part of the Rees algebra to the ideal itself. -/
-theorem iSup_chartImage_eq_top : ⨆ b : I, chartImage I b.property = ⊤ := by
+theorem iSup_chartImage_eq_top : ⨆ b : I, chartImage I b.2 = ⊤ := by
   refine top_unique fun y _ => ?_
   obtain ⟨f, hyf⟩ : ∃ f : reesGrading I 1,
       y ∈ Proj.basicOpen (reesGrading I) ((f : reesAlgebra I)) := by
@@ -437,8 +438,8 @@ theorem iSup_chartImage_eq_top : ⨆ b : I, chartImage I b.property = ⊤ := by
     exact TopologicalSpace.Opens.mem_iSup.mp hy
   obtain ⟨b, hb, hfeq⟩ : ∃ (b : R) (hb : b ∈ I), (f : reesAlgebra I) = reesDegOne I hb := by
     refine ⟨((f : reesAlgebra I) : R[X]).coeff 1,
-      by simpa [pow_one] using (f : reesAlgebra I).property 1, ?_⟩
-    exact Subtype.ext (coe_eq_monomial I f.property)
+      by simpa [pow_one] using (f : reesAlgebra I).2 1, ?_⟩
+    exact Subtype.ext (coe_eq_monomial I f.2)
   rw [hfeq] at hyf
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨b, hb⟩, by rwa [chartImage_eq_basicOpen]⟩
 
@@ -573,12 +574,12 @@ def twistOneLocalEquiv (J : (Spec (CommRingCat.of R)).IdealSheafData)
         (twistingSheaf (reesGrading I) 1) ⊤)
       (Stacks.SheafOfModules.OModuleLocalPresheaf.ofSheafOfModules
         (exceptionalIdealSheaf I J) ⊤) I where
-  cover k := chartImage I k.property
+  cover k := chartImage I k.2
   cover_le _ := le_top
   le_iSup_cover := (iSup_chartImage_eq_top I).ge
-  equiv k _ hV := chartEquiv I J hJ k.property hV
-  equiv_map k _ _ hV hWV t := chartEquiv_map I J hJ k.property hV hWV t
-  equiv_agree k l _ hk hl t := chartEquiv_agree I J hJ k.property l.property hk hl t
+  equiv k _ hV := chartEquiv I J hJ k.2 hV
+  equiv_map k _ _ hV hWV t := chartEquiv_map I J hJ k.2 hV hWV t
+  equiv_agree k l _ hk hl t := chartEquiv_agree I J hJ k.2 l.2 hk hl t
 
 /-- Part (3) of [Stacks, Tag 02OS] **for the blowup of an affine scheme**: on
 `Proj (⨁ₙ Iⁿ)` of `Spec R` in an ideal `I`, the twisting sheaf `𝒪(1)` is the ideal sheaf of

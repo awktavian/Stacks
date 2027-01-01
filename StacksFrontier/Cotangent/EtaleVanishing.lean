@@ -134,6 +134,7 @@ theorem bijective_algebraMap_tensorProduct_of_surjective
   · have hmul := congrArg (Algebra.TensorProduct.lmul' (S := B) A) hxy
     simpa using hmul
   · induction z with
+    | zero => exact ⟨0, map_zero _⟩
     | tmul b b' =>
         obtain ⟨a, rfl⟩ := h b'
         refine ⟨algebraMap A B a * b, ?_⟩
@@ -200,8 +201,8 @@ Tor-independence hypothesis of Stacks 08R1, and flatness of the multiplication m
 vanishing of `L_{B/(B ⊗_A B)}` through item (2)"]
 theorem isZero_cotangentComplexDerived_of_weaklyEtale [Algebra.WeaklyEtale A B]
     {α : fundamentalVertex₁.{u, u} B (B ⊗[A] B) B ⟶ fundamentalVertex₂.{u, u} B B}
-    {β : fundamentalVertex₂.{u, u} B B ⟶ fundamentalVertex₃.{u} (B ⊗[A] B) B}
-    {γ : fundamentalVertex₃.{u} (B ⊗[A] B) B ⟶
+    {β : fundamentalVertex₂.{u, u} B B ⟶ fundamentalVertex₃.{u, u} (B ⊗[A] B) B}
+    {γ : fundamentalVertex₃.{u, u} (B ⊗[A] B) B ⟶
       (fundamentalVertex₁.{u, u} B (B ⊗[A] B) B)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{u} B))) :
     IsZero (cotangentComplexDerived.{u, u} A (CommAlgCat.of A B)) :=
@@ -220,8 +221,8 @@ the distinguished triangle of Proposition 08QX for the tower `B → B ⊗_A B �
 load-bearing, being the only source of the two flatness facts item (1) consumes"]
 theorem isZero_cotangentComplexDerived_of_etale [Algebra.Etale A B]
     {α : fundamentalVertex₁.{u, u} B (B ⊗[A] B) B ⟶ fundamentalVertex₂.{u, u} B B}
-    {β : fundamentalVertex₂.{u, u} B B ⟶ fundamentalVertex₃.{u} (B ⊗[A] B) B}
-    {γ : fundamentalVertex₃.{u} (B ⊗[A] B) B ⟶
+    {β : fundamentalVertex₂.{u, u} B B ⟶ fundamentalVertex₃.{u, u} (B ⊗[A] B) B}
+    {γ : fundamentalVertex₃.{u, u} (B ⊗[A] B) B ⟶
       (fundamentalVertex₁.{u, u} B (B ⊗[A] B) B)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{u} B))) :
     IsZero (cotangentComplexDerived.{u, u} A (CommAlgCat.of A B)) :=

@@ -105,51 +105,49 @@ variable {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (E : SquareZeroExtension B
 /-- **`U' ⟶ V` over `S`**, for a chart diagram `U ⟶ V` over `f`: the morphism from the chart
 thickening `U'` to the chart `V` of `Y` given by the algebra structure, as a morphism of the big
 fppf site. -/
-def chartRealizedSchemeOverToBase (d : ChartDiagram B S hS X.obj Y.obj f.hom) (hU : B.Contains
+def chartRealizedSchemeOverToBase (d : ChartDiagram B S hS X.1 Y.1 f.hom) (hU : B.Contains
     (E.chartRealizedScheme d.U)) : E.chartRealizedSchemeOver hS d.U hU ⟶ d.V.obj.left :=
   Over.homMk (ObjectProperty.homMk (E.chartRealizedSchemeToBase E.toBase E.toBase_π d)) (by
     apply ObjectProperty.hom_ext
     exact E.chartRealizedSchemeToBase_comp_toBase (U := d.U) (V := d.V) d.g d.comm)
 
 /-- The morphism of schemes underlying `U' ⟶ V` is `chartRealizedSchemeToBase`. -/
-theorem toScheme_map_chartRealizedSchemeOverToBase (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+theorem toScheme_map_chartRealizedSchemeOverToBase (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (hU : B.Contains (E.chartRealizedScheme d.U)) :
     (BigFppfOver.toScheme B S hS).map (E.chartRealizedSchemeOverToBase d hU) =
       E.chartRealizedSchemeToBase E.toBase E.toBase_π d :=
   rfl
 
 /-- `U' ⟶ V' ⟶ V` is `U' ⟶ V` for chart diagrams `U ⟶ V' ⟶ V`. -/
-theorem chartRealizedSchemeOverToBase_comp_of_comm {U : SmallEtale B S hS X.obj}
-    {V V' : SmallEtale B S hS Y.obj}
-    (g : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
-    (g' : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V')
-    (c : U.obj.hom ≫ f.hom = yoneda.map g ≫ V.obj.hom) (c' : U.obj.hom ≫ f.hom = yoneda.map g' ≫
-        V'.obj.hom)
-    (j : V' ⟶ V) (h : g' ≫ (SmallEtale.toOver B S hS Y.obj).map j = g)
+theorem chartRealizedSchemeOverToBase_comp_of_comm {U : SmallEtale B S hS X.1}
+    {V V' : SmallEtale B S hS Y.1}
+    (g : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
+    (g' : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V')
+    (c : U.1.hom ≫ f.hom = yoneda.map g ≫ V.1.hom) (c' : U.1.hom ≫ f.hom = yoneda.map g' ≫ V'.1.hom)
+    (j : V' ⟶ V) (h : g' ≫ (SmallEtale.toOver B S hS Y.1).map j = g)
     (hU : B.Contains (E.chartRealizedScheme U)) :
-    E.chartRealizedSchemeOverToBase ⟨U, V', g', c'⟩ hU ≫ (SmallEtale.toOver B S hS Y.obj).map j =
+    E.chartRealizedSchemeOverToBase ⟨U, V', g', c'⟩ hU ≫ (SmallEtale.toOver B S hS Y.1).map j =
       E.chartRealizedSchemeOverToBase ⟨U, V, g, c⟩ hU := by
   refine BigFppfOver.map_toScheme_injective B S hS ?_
-  change (BigFppfOver.toScheme B S hS).map _ = (BigFppfOver.toScheme B S hS).map _
+  show (BigFppfOver.toScheme B S hS).map _ = (BigFppfOver.toScheme B S hS).map _
   refine ((BigFppfOver.toScheme B S hS).map_comp _ _).trans ?_
   refine (E.chartRealizedSchemeMap_comp_chartRealizedSchemeToBase E.toBase E.toBase_π
     ⟨U, V, g, c⟩ ⟨U, V', g', c'⟩ (𝟙 U) j
-    (((congrArg (· ≫ g) ((SmallEtale.toOver B S hS X.obj).map_id U)).trans
+    (((congrArg (· ≫ g) ((SmallEtale.toOver B S hS X.1).map_id U)).trans
       (Category.id_comp g)).trans h.symm)).symm.trans ?_
   exact (congrArg (· ≫ _) (E.chartRealizedSchemeMap_id U)).trans (Category.id_comp _)
 
 /-- **`U' ⟶ V ⟶ Y` does not depend on the chart diagram `U ⟶ V`.** -/
-theorem chartRealizedSchemeOverToBase_toSpace_eq {U : SmallEtale B S hS X.obj}
-    {V₁ V₂ : SmallEtale B S hS Y.obj}
-    (g₁ : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V₁)
-    (g₂ : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V₂)
-    (c₁ : U.obj.hom ≫ f.hom = yoneda.map g₁ ≫ V₁.obj.hom)
-    (c₂ : U.obj.hom ≫ f.hom = yoneda.map g₂ ≫
-        V₂.obj.hom) (hU : B.Contains (E.chartRealizedScheme U)) :
+theorem chartRealizedSchemeOverToBase_toSpace_eq {U : SmallEtale B S hS X.1}
+    {V₁ V₂ : SmallEtale B S hS Y.1}
+    (g₁ : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V₁)
+    (g₂ : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V₂)
+    (c₁ : U.1.hom ≫ f.hom = yoneda.map g₁ ≫ V₁.1.hom)
+    (c₂ : U.1.hom ≫ f.hom = yoneda.map g₂ ≫ V₂.1.hom) (hU : B.Contains (E.chartRealizedScheme U)) :
     yoneda.map (E.chartRealizedSchemeOverToBase ⟨U, V₁, g₁, c₁⟩ hU) ≫ V₁.obj.hom =
       yoneda.map (E.chartRealizedSchemeOverToBase ⟨U, V₂, g₂, c₂⟩ hU) ≫ V₂.obj.hom := by
   have hw : yoneda.map g₁ ≫ V₁.obj.hom = yoneda.map g₂ ≫ V₂.obj.hom := c₁.symm.trans c₂
-  have cW : U.obj.hom ≫ f.hom = yoneda.map (chartPairProductLift V₁ V₂ g₁ g₂ hw) ≫
+  have cW : U.1.hom ≫ f.hom = yoneda.map (chartPairProductLift V₁ V₂ g₁ g₂ hw) ≫
       (chartPairProduct V₁ V₂).obj.hom := by
     refine c₁.trans ((congrArg (fun m ↦ yoneda.map m ≫ V₁.obj.hom)
       (chartPairProductLift_fst V₁ V₂ g₁ g₂ hw).symm).trans ?_)

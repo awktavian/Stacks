@@ -202,7 +202,7 @@ theorem functorPushforward_functorPullback_ι_eq_etaleSiteComparison {U : EtaleT
             ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hτ.symm).trans
               (Functor.map_comp _ _ _).symm)))))
     refine ⟨W', g', e.inv, ?_, ?_⟩
-    · change R ((CoGrothendieck.ι _ U.base).map g')
+    · show R ((CoGrothendieck.ι _ U.base).map g')
       rw [hι]
       exact R.downward_closed hs τ
     · rw [hg', Iso.inv_hom_id_assoc]
@@ -257,23 +257,18 @@ def etaleSiteComparisonRingedToposHom :
       (SimplicialSpacesEtaleSite.structureSheaf A.left)).inv
 
 /-- The structure map of the comparison of ringed topoi is an isomorphism. -/
-theorem etaleSiteComparisonRingedToposHom_isIso_fSharp :
+instance etaleSiteComparisonRingedToposHom_isIso_fSharp :
     IsIso (etaleSiteComparisonRingedToposHom A).fSharp :=
   Iso.isIso_hom ((etaleStructureSheafIsoRestrict A) ≪≫
     (Stacks.Sheaves.ToposPullback.restrictionCommRingIso (etaleSimplicialSite A).totalTopology
       (topology A.left) (etaleSiteComparison A)
       (SimplicialSpacesEtaleSite.structureSheaf A.left)).symm)
 
-attribute [local instance] AlgebraicGeometry.Space.etaleSiteComparisonRingedToposHom_isIso_fSharp
-
 /-- The direct image of the comparison of ringed topoi is an equivalence of sheaf categories. -/
-theorem etaleSiteComparisonRingedToposHom_pushforward_isEquivalence :
+instance etaleSiteComparisonRingedToposHom_pushforward_isEquivalence :
     (etaleSiteComparisonRingedToposHom A).toToposHom.pushforward.IsEquivalence :=
   inferInstanceAs ((etaleSiteComparison A).sheafPushforwardContinuous (Type (u + 1))
     (etaleSimplicialSite A).totalTopology (topology A.left)).IsEquivalence
-
-attribute [local instance]
-  AlgebraicGeometry.Space.etaleSiteComparisonRingedToposHom_pushforward_isEquivalence
 
 attribute [local instance] HasDerivedCategory.standard in
 open Stacks.Cohomology.DerivedPullbackOfToposHom in

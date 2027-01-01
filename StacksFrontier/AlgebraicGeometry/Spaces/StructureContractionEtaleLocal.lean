@@ -66,10 +66,6 @@ directly to `𝒪_X`.
 * [Stacks Project, Tag 03LR](https://stacks.math.columbia.edu/tag/03LR)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -92,7 +88,7 @@ theorem isIso_of_forall_exists_mem_isIso_app [J.HasSheafCompose (forget RingCat.
   · refine J.superset_covering (fun W a ha => ?_) (hR X.unop)
     have := hRa _ a ha
     apply (ConcreteCategory.bijective_of_isIso (φ.hom.app (op W))).1
-    change φ.hom.app (op W) (F.obj.map a.op x) = φ.hom.app (op W) (F.obj.map a.op y)
+    show φ.hom.app (op W) (F.obj.map a.op x) = φ.hom.app (op W) (F.obj.map a.op y)
     rw [NatTrans.naturality_apply φ.hom a.op x, NatTrans.naturality_apply φ.hom a.op y, hxy]
   · refine J.superset_covering (fun W a ha => ?_) (hR U)
     have := hRa _ a ha
@@ -104,39 +100,43 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The charts in the image of a surjective étale morphism cover.** For an étale surjective
 `c : Z ⟶ Y` of algebraic spaces, every étale scheme chart `W` of `Y` has a covering sieve whose
 members are all isomorphic to charts of `Y` obtained by postcomposing a chart of `Z` with `c`. -/
 theorem exists_mem_forall_smallEtalePostcomp_iso {Z Y : AlgebraicSpaces B S hS} (c : Z ⟶ Y)
-    (hc : IsEtale B S hS c.hom) (hsurj : IsSurjective B S hS c.hom) (W : SmallEtale B S hS Y.obj) :
-    ∃ R : Sieve W, R ∈ SmallEtale.topology B S hS Y.obj W ∧
-      ∀ ⦃W' : SmallEtale B S hS Y.obj⦄ (a : W' ⟶ W), R a →
-        ∃ W'' : SmallEtale B S hS Z.obj,
+    (hc : IsEtale B S hS c.hom) (hsurj : IsSurjective B S hS c.hom) (W : SmallEtale B S hS Y.1) :
+    ∃ R : Sieve W, R ∈ SmallEtale.topology B S hS Y.1 W ∧
+      ∀ ⦃W' : SmallEtale B S hS Y.1⦄ (a : W' ⟶ W), R a →
+        ∃ W'' : SmallEtale B S hS Z.1,
           Nonempty ((smallEtalePostcomp B S hS c hc).obj W'' ≅ W') := by
-  obtain ⟨T, t, htsurj, htet⟩ := Z.property.exists_atlas
+  obtain ⟨T, t, htsurj, htet⟩ := Z.2.exists_atlas
   have ht : IsEtale B S hS t := (isEtale_iff_presheaf_of_yoneda B S hS t).2 htet
   have htc : IsEtale B S hS (t ≫ c.hom) := isEtale_comp B S hS ht hc
-  let U : SmallEtale B S hS Y.obj :=
+  let U : SmallEtale B S hS Y.1 :=
     ⟨CostructuredArrow.mk (t ≫ c.hom), (isEtale_iff_presheaf_of_yoneda B S hS _).1 htc⟩
-  have hUsurj : IsSurjective B S hS U.obj.hom :=
-    isSurjective_comp B S hS ((presheafSurjective_iff_isSurjective_yoneda B S hS Z.obj
-        Z.property T t).1
+  have hUsurj : IsSurjective B S hS U.1.hom :=
+    isSurjective_comp B S hS ((presheafSurjective_iff_isSurjective_yoneda B S hS Z.1 Z.2 T t).1
       htsurj) hsurj
-  have hcov := SmallEtale.coversTop_of_isSurjective B S hS Y.obj Y.property U hUsurj
+  have hcov := SmallEtale.coversTop_of_isSurjective B S hS Y.1 Y.2 U hUsurj
   refine ⟨_, hcov W, ?_⟩
   rintro W' g ⟨_, ⟨φ⟩⟩
   have hφ : Etale ((BigFppfOver.toScheme B S hS).map φ.hom.left) :=
-    etale_toScheme_toOver_map B S hS Y.obj φ
+    etale_toScheme_toOver_map B S hS Y.1 φ
   have hW'' : IsEtale B S hS (yoneda.map φ.hom.left ≫ t) :=
     isEtale_of_presheaf_etale B S hS (etale_comp_of_scheme B S hS φ.hom.left t hφ
       (presheaf_etale_of_isEtale B S hS ht))
-  let W'' : SmallEtale B S hS Z.obj :=
+  let W'' : SmallEtale B S hS Z.1 :=
     ⟨CostructuredArrow.mk (yoneda.map φ.hom.left ≫ t),
       (isEtale_iff_presheaf_of_yoneda B S hS _).1 hW''⟩
   exact ⟨W'', ⟨ObjectProperty.isoMk _ (CostructuredArrow.isoMk (Iso.refl _) (by
-      change 𝟙 _ ≫ W'.obj.hom = (yoneda.map φ.hom.left ≫ t) ≫ c.hom
+      show 𝟙 _ ≫ W'.1.hom = (yoneda.map φ.hom.left ≫ t) ≫ c.hom
       rw [Category.id_comp, Category.assoc, ← CostructuredArrow.w φ.hom]
       rfl))⟩⟩
 
@@ -144,7 +144,7 @@ theorem exists_mem_forall_smallEtalePostcomp_iso {Z Y : AlgebraicSpaces B S hS} 
 rings.** -/
 theorem isIso_of_isIso_smallEtaleRingRestriction_map {Z Y : AlgebraicSpaces B S hS} (c : Z ⟶ Y)
     (hc : IsEtale B S hS c.hom) (hsurj : IsSurjective B S hS c.hom)
-    {F G : Sheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u}} (φ : F ⟶ G)
+    {F G : Sheaf (SmallEtale.topology B S hS Y.1) RingCat.{u}} (φ : F ⟶ G)
     (hφ : IsIso ((smallEtaleRingRestriction B S hS c hc).map φ)) : IsIso φ := by
   refine Sheaf.isIso_of_forall_exists_mem_isIso_app φ fun W => ?_
   obtain ⟨R, hR, hRW⟩ := exists_mem_forall_smallEtalePostcomp_iso B S hS c hc hsurj W
@@ -172,13 +172,13 @@ theorem isIso_structureSharp_iff_of_isPullback (sq : IsPullback i c' c g)
     IsIso (structureSharp B S hS c') ↔
       IsIso ((smallEtaleRingRestriction B S hS g hg).map (structureSharp B S hS c)) := by
   have hM : IsIso (baseChangeRingMap B S hS i c' c g sq hg) := by
-    have : IsIso ((sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map
+    have : IsIso ((sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map
         (baseChangeRingMap B S hS i c' c g sq hg)) := by
       rw [baseChangeRingMap,
         Stacks.Sheaves.ToposPullback.ringSheafMap_pullbackRingSheafMapOfNatTrans]
       exact Iso.isIso_hom ((smallEtaleSetPushforwardBaseChangeIso B S hS i c' c g sq hg).app _)
     exact isIso_of_reflects_iso _
-      (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u}))
+      (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u}))
   have hi := isEtale_of_isPullback B S hS c' i g c sq.flip hg
   let T : structureRingSheafDirectImage B S hS c' ≅
       (smallEtaleRingRestriction B S hS g hg).obj (structureRingSheafDirectImage B S hS c) :=
@@ -199,8 +199,8 @@ theorem isIso_structureSharp_iff_of_isPullback (sq : IsPullback i c' c g)
 higher direct image** (Stacks 03LX), at the structure sheaf: `R¹c'_*𝒪_{X'} ≅ (R¹c_*𝒪_X)|_{Y'}`. -/
 noncomputable def firstHigherDirectImageStructureSheafEtaleBaseChangeIso (sq : IsPullback i c' c g)
     (hg : IsEtale B S hS g.hom) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
     ((modulePushforward B S hS c').rightDerived 1).obj (structureSheafModule B S hS X') ≅
       (etaleModulePullback B S hS g hg).obj
         (((modulePushforward B S hS c).rightDerived 1).obj (structureSheafModule B S hS X)) :=
@@ -223,8 +223,8 @@ theorem isStructureContraction_of_isPullback (sq : IsPullback i c' c g)
     IsStructureContraction B S hS c' := by
   obtain ⟨h₁, h₂⟩ := h
   refine ⟨(isIso_structureSharp_iff_of_isPullback sq hg).2 inferInstance, ?_⟩
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
   exact IsZero.of_iso ((etaleModulePullback B S hS g hg).map_isZero h₂)
     (firstHigherDirectImageStructureSheafEtaleBaseChangeIso sq hg)
 
@@ -245,8 +245,8 @@ theorem isStructureContraction_of_isPullback_of_isSurjective (sq : IsPullback i 
   obtain ⟨h₁, h₂⟩ := h
   refine ⟨isIso_of_isIso_smallEtaleRingRestriction_map B S hS g hg hsurj _
     ((isIso_structureSharp_iff_of_isPullback sq hg).1 h₁), ?_⟩
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
   exact isZero_of_isZero_etaleModulePullback_of_isSurjective B S hS g hg hsurj _
     (IsZero.of_iso h₂ (firstHigherDirectImageStructureSheafEtaleBaseChangeIso sq hg).symm)
 

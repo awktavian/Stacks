@@ -131,7 +131,7 @@ theorem Situation.residueBaseSequence_middle :
 /-- In a nonnegative degree the term of the extended complex **is** `Ω^p_{L^⋆/S,0}`. -/
 theorem Situation.weightZeroBaseComplexInt_X_natCast (p : ℕ) :
     D.weightZeroBaseComplexInt.X (p : ℤ) = (Scheme.Hom.toBaseModules D.f).obj (D.weightZero p) := by
-  change HomologicalComplex.extend.X D.weightZeroBaseComplex
+  show HomologicalComplex.extend.X D.weightZeroBaseComplex
       (embeddingUpNat.r (embeddingUpNat.f p)) =
     HomologicalComplex.extend.X D.weightZeroBaseComplex (some p)
   exact congrArg (HomologicalComplex.extend.X D.weightZeroBaseComplex) (embeddingUpNat.r_f p)
@@ -147,7 +147,7 @@ theorem Situation.weightZeroBaseComplexInt_X_of_nonneg (i : ℤ) (hi : 0 ≤ i) 
 `Ω^•_{L^⋆/S,0}`. -/
 theorem Situation.weightZeroBaseComplexInt_d_heq (p q : ℕ) :
     HEq (D.weightZeroBaseComplexInt.d (p : ℤ) (q : ℤ)) (D.weightZeroBaseComplex.d p q) := by
-  change HEq (HomologicalComplex.extend.d D.weightZeroBaseComplex
+  show HEq (HomologicalComplex.extend.d D.weightZeroBaseComplex
     (embeddingUpNat.r (embeddingUpNat.f p)) (embeddingUpNat.r (embeddingUpNat.f q))) _
   rw [embeddingUpNat.r_f p, embeddingUpNat.r_f q]
   rfl
@@ -271,7 +271,7 @@ def Situation.weightZeroIntOne : (D.weightZeroBaseComplexInt.X 0).sections :=
 theorem Situation.residueBaseSequence_incl_f_heq (p : ℕ) :
     HEq (D.residueBaseSequence.incl.f (p : ℤ))
       ((Scheme.Hom.toBaseModules D.f).map (D.pullbackHom p)) := by
-  change HEq (HomologicalComplex.extend.mapX D.inclusionBaseMap
+  show HEq (HomologicalComplex.extend.mapX D.inclusionBaseMap
     (embeddingUpNat.r (embeddingUpNat.f p))) _
   rw [embeddingUpNat.r_f p]
   rfl
@@ -431,33 +431,6 @@ theorem Situation.weightZeroDifferentialGradedAlgebra_mul (p q : ℕ) (U : D.X.O
 
 /-! ### The pullback of forms as a homomorphism of differential graded algebras -/
 
-/-- The pullback of forms respects the multiplication, in a pair of nonnegative degrees. -/
-theorem Situation.residueBaseSequence_incl_map_mul_of_nonneg (n m : ℤ) (hn : 0 ≤ n) (hm : 0 ≤ m)
-    (U : D.X.Opensᵒᵖ)
-    (x : ((deRhamDifferentialGradedAlgebra (Scheme.Hom.deRhamAlgebras D.f)
-      (deRhamDifferential (Scheme.Hom.deRhamAlgebras D.f))).complex.X n).val.obj U)
-    (y : ((deRhamDifferentialGradedAlgebra (Scheme.Hom.deRhamAlgebras D.f)
-      (deRhamDifferential (Scheme.Hom.deRhamAlgebras D.f))).complex.X m).val.obj U) :
-    (D.residueBaseSequence.incl.f (n + m)).val.app U
-        (((deRhamDifferentialGradedAlgebra (Scheme.Hom.deRhamAlgebras D.f)
-          (deRhamDifferential (Scheme.Hom.deRhamAlgebras D.f))).mul n m).app U x y) =
-      (D.weightZeroDifferentialGradedAlgebra.mul n m).app U
-        ((D.residueBaseSequence.incl.f n).val.app U x)
-        ((D.residueBaseSequence.incl.f m).val.app U y) := by
-  obtain ⟨a, rfl⟩ := Int.eq_ofNat_of_zero_le hn
-  obtain ⟨b, rfl⟩ := Int.eq_ofNat_of_zero_le hm
-  obtain ⟨x', hx⟩ := Scheme.Hom.exists_heq_deRhamPiece D.f (a : ℤ) hn U x
-  obtain ⟨y', hy⟩ := Scheme.Hom.exists_heq_deRhamPiece D.f (b : ℤ) hm U y
-  have hmul := deRhamDifferentialGradedAlgebra_mul (Scheme.Hom.deRhamAlgebras D.f)
-    (deRhamDifferential (Scheme.Hom.deRhamAlgebras D.f)) a b U x y x' y' hx hy
-  have hL := D.residueBaseSequence_incl_f_app_heq ((a : ℤ) + b) (a + b)
-    (by push_cast; ring) U _ (Scheme.Hom.formWedge D.f a b U.unop x' y') hmul
-  have hix := D.residueBaseSequence_incl_f_app_heq a a rfl U x x' hx
-  have hiy := D.residueBaseSequence_incl_f_app_heq b b rfl U y y' hy
-  have hR := D.weightZeroMul_app_heq _ _ a b rfl rfl U _ _ _ _ hix hiy
-  exact eq_of_heq (hL.trans ((heq_of_eq (D.pullbackHom_formWedge a b U.unop x' y')).trans
-    hR.symm))
-
 /-- **The pullback of forms `Ω^•_{X/S} ⟶ Ω^•_{L^⋆/S,0}` as a homomorphism of sheaves of
 differential graded `f⁻¹𝒪_S`-algebras**: the first map of the residue sequence of Tag 0FUF. -/
 def Situation.weightZeroDifferentialGradedAlgebraInclusion :
@@ -469,7 +442,19 @@ def Situation.weightZeroDifferentialGradedAlgebraInclusion :
   map_mul n m U x y := by
     by_cases hn : 0 ≤ n
     · by_cases hm : 0 ≤ m
-      · exact D.residueBaseSequence_incl_map_mul_of_nonneg n m hn hm U x y
+      · obtain ⟨a, rfl⟩ := Int.eq_ofNat_of_zero_le hn
+        obtain ⟨b, rfl⟩ := Int.eq_ofNat_of_zero_le hm
+        obtain ⟨x', hx⟩ := Scheme.Hom.exists_heq_deRhamPiece D.f (a : ℤ) hn U x
+        obtain ⟨y', hy⟩ := Scheme.Hom.exists_heq_deRhamPiece D.f (b : ℤ) hm U y
+        have hmul := deRhamDifferentialGradedAlgebra_mul (Scheme.Hom.deRhamAlgebras D.f)
+          (deRhamDifferential (Scheme.Hom.deRhamAlgebras D.f)) a b U x y x' y' hx hy
+        have hL := D.residueBaseSequence_incl_f_app_heq ((a : ℤ) + b) (a + b)
+          (by push_cast; ring) U _ (Scheme.Hom.formWedge D.f a b U.unop x' y') hmul
+        have hix := D.residueBaseSequence_incl_f_app_heq a a rfl U x x' hx
+        have hiy := D.residueBaseSequence_incl_f_app_heq b b rfl U y y' hy
+        have hR := D.weightZeroMul_app_heq _ _ a b rfl rfl U _ _ _ _ hix hiy
+        exact eq_of_heq (hL.trans ((heq_of_eq (D.pullbackHom_formWedge a b U.unop x' y')).trans
+          hR.symm))
       · have hy0 := Scheme.Hom.deRhamComplexInt_section_eq_zero' D.f m (by omega) U y
         have hy1 : (D.residueBaseSequence.incl.f m).val.app U y = 0 := by
           rw [hy0, map_zero]

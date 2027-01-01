@@ -2,7 +2,6 @@ module
 
 public import Mathlib.LinearAlgebra.Basis.Basic
 public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-public import Mathlib.LinearAlgebra.TensorProduct.Lift
 public import Mathlib.RingTheory.Localization.Away.Lemmas
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.RingTheory.GradedAlgebra.Examples.WeightedPolynomialFiberTestRing
@@ -147,7 +146,7 @@ private lemma evalSecondLocalization_mk (E : WeightedPolynomialSituation)
 private lemma evalFirstLocalization_mk_any (E : WeightedPolynomialSituation)
     (p : E.S) (s : Submonoid.powers E.z) :
     evalFirstLocalization E (Localization.mk p s) = evalFirst E p := by
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff s.val E.z).mp s.property
+  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff s.1 E.z).mp s.2
   have hs : s = ⟨E.z ^ n, Submonoid.pow_mem _ (Submonoid.mem_powers E.z) n⟩ :=
     Subtype.ext hn.symm
   rw [hs]
@@ -156,7 +155,7 @@ private lemma evalFirstLocalization_mk_any (E : WeightedPolynomialSituation)
 private lemma evalSecondLocalization_mk_any (E : WeightedPolynomialSituation)
     (p : E.S) (s : Submonoid.powers E.z) :
     evalSecondLocalization E (Localization.mk p s) = evalSecond E p := by
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff s.val E.z).mp s.property
+  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff s.1 E.z).mp s.2
   have hs : s = ⟨E.z ^ n, Submonoid.pow_mem _ (Submonoid.mem_powers E.z) n⟩ :=
     Subtype.ext hn.symm
   rw [hs]
@@ -388,6 +387,45 @@ private lemma isScalarTower_fiberTest (E : WeightedPolynomialSituation)
   · exact congrArg Prod.fst (residueEvalDiagonal_algebraMap E r).symm
   · exact congrArg Prod.snd (residueEvalDiagonal_algebraMap E r).symm
 
+private lemma smulCommClass_fiberTest (E : WeightedPolynomialSituation)
+    [E.vertexIdeal.IsMaximal] :
+    letI := fiberTestAlgebraOfResidueField E
+    letI := fiberTestAlgebra E
+    SMulCommClass E.R E.vertexIdeal.ResidueField (FiberTestRing E) := by
+  let := fiberTestAlgebraOfResidueField E
+  let := fiberTestAlgebra E
+  exact ⟨fun r a p => by
+    simp only [Algebra.smul_def]
+    ring⟩
+
+private noncomputable def fiberTestLift (E : WeightedPolynomialSituation)
+    [E.vertexIdeal.IsMaximal] :
+    letI := fiberTestAlgebraOfResidueField E
+    letI := fiberTestAlgebra E
+    E.vertexIdeal.ResidueField →ₗ[E.vertexIdeal.ResidueField]
+      E.firstTwistLocalization →ₗ[E.R] FiberTestRing E := by
+  letI := fiberTestAlgebraOfResidueField E
+  letI := fiberTestAlgebra E
+  letI := smulCommClass_fiberTest E
+  letI : IsScalarTower E.vertexIdeal.ResidueField E.vertexIdeal.ResidueField
+      (E.firstTwistLocalization →ₗ[E.R] FiberTestRing E) :=
+    ⟨fun a b f => LinearMap.ext fun m =>
+      Prod.ext (congrArg Prod.fst (smul_assoc a b (f m)))
+        (congrArg Prod.snd (smul_assoc a b (f m)))⟩
+  exact {
+    toFun := fun a => a • evalPairOnTwist E
+    map_add' := by
+      intro a b
+      apply LinearMap.ext
+      intro m
+      simp only [LinearMap.smul_apply, LinearMap.add_apply, add_smul]
+    map_smul' := by
+      intro a b
+      apply LinearMap.ext
+      intro m
+      simp only [LinearMap.smul_apply, smul_assoc]
+      simp only [RingHom.id_apply] }
+
 private noncomputable def evalPairTensor (E : WeightedPolynomialSituation)
     [E.vertexIdeal.IsMaximal] :
     letI := fiberTestAlgebraOfResidueField E
@@ -398,7 +436,8 @@ private noncomputable def evalPairTensor (E : WeightedPolynomialSituation)
   letI := fiberTestAlgebraOfResidueField E
   letI := fiberTestAlgebra E
   letI := isScalarTower_fiberTest E
-  exact (evalPairOnTwist E).liftBaseChange _
+  letI := smulCommClass_fiberTest E
+  exact TensorProduct.AlgebraTensorModule.lift (fiberTestLift E)
 
 private lemma evalPairOnTwist_firstGen (E : WeightedPolynomialSituation) :
     evalPairOnTwist E (firstGen E) = (Polynomial.QuotientXPow.gen E.k 3, 0) :=
@@ -411,7 +450,7 @@ private lemma evalPairOnTwist_secondGen (E : WeightedPolynomialSituation) :
 private lemma evalPairTensor_tmul_one (E : WeightedPolynomialSituation)
     [E.vertexIdeal.IsMaximal] (m : E.firstTwistLocalization) :
     evalPairTensor E (1 ⊗ₜ[E.R] m) = evalPairOnTwist E m := by
-  simp [evalPairTensor]
+  simp [evalPairTensor, fiberTestLift]
 
 private lemma residueEvalFirst_mul_gen_ne_zero (E : WeightedPolynomialSituation)
     [E.vertexIdeal.IsMaximal] {a : E.vertexIdeal.ResidueField} (ha : a ≠ 0) :

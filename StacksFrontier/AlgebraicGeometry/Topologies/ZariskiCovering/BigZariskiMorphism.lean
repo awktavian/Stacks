@@ -85,14 +85,14 @@ add_to_stacks 0210 "the direct-image formula and agreement of morphisms"
 topology at `S`. -/
 public theorem bigZariskiOver_topology_eq
     (B : BigZariskiSite.{u}) (S : B.Schemes) :
-    BigZariskiOver.topology B S.obj S.property =
-      B.grothendieckTopology.over (⟨S.obj, S.property⟩ : B.Schemes) := by
-  change (BigZariskiOver.precoverage B S.obj S.property).toGrothendieck =
-    (B.precoverage.toGrothendieck).over (⟨S.obj, S.property⟩ : B.Schemes)
+    BigZariskiOver.topology B S.1 S.property =
+      B.grothendieckTopology.over (⟨S.1, S.property⟩ : B.Schemes) := by
+  show (BigZariskiOver.precoverage B S.1 S.property).toGrothendieck =
+    (B.precoverage.toGrothendieck).over (⟨S.1, S.property⟩ : B.Schemes)
   let : B.precoverage.IsStableUnderBaseChange := bigZariskiPrecoverage_stableUnderBaseChange B
   rw [bigZariskiOver_precoverage_eq_comap B S]
   exact (over_toGrothendieck_eq_toGrothendieck_comap_forget
-    B.precoverage (⟨S.obj, S.property⟩ : B.Schemes)).symm
+    B.precoverage (⟨S.1, S.property⟩ : B.Schemes)).symm
 
 variable (B : BigZariskiSite.{u}) (T S : B.Schemes) (f : T ⟶ S)
 
@@ -103,8 +103,8 @@ topologies. -/
 @[stacks 0210 "cocontinuity"]
 public instance bigZariskiMap_isCocontinuous :
     (Over.map f).IsCocontinuous
-      (BigZariskiOver.topology B T.obj T.property)
-      (BigZariskiOver.topology B S.obj S.property) := by
+      (BigZariskiOver.topology B T.1 T.property)
+      (BigZariskiOver.topology B S.1 S.property) := by
   rw [bigZariskiOver_topology_eq B T, bigZariskiOver_topology_eq B S]
   infer_instance
 
@@ -113,8 +113,8 @@ used to identify inverse image with restriction and to construct the lower shrie
 @[stacks 0210 "continuity"]
 public instance bigZariskiMap_isContinuous :
     (Over.map f).IsContinuous
-      (BigZariskiOver.topology B T.obj T.property)
-      (BigZariskiOver.topology B S.obj S.property) := by
+      (BigZariskiOver.topology B T.1 T.property)
+      (BigZariskiOver.topology B S.1 S.property) := by
   rw [bigZariskiOver_topology_eq B T, bigZariskiOver_topology_eq B S]
   infer_instance
 
@@ -123,8 +123,8 @@ public instance bigZariskiMap_isContinuous :
 @[stacks 0210 "continuity of the base-change right adjoint"]
 public instance bigZariskiPullback_isContinuous :
     (Over.pullback f).IsContinuous
-      (BigZariskiOver.topology B S.obj S.property)
-      (BigZariskiOver.topology B T.obj T.property) := by
+      (BigZariskiOver.topology B S.1 S.property)
+      (BigZariskiOver.topology B T.1 T.property) := by
   rw [bigZariskiOver_topology_eq B S, bigZariskiOver_topology_eq B T]
   infer_instance
 
@@ -132,17 +132,17 @@ public instance bigZariskiPullback_isContinuous :
 @[stacks 0210 "the morphism of topoi"]
 public noncomputable def bigZariskiMorphism :
     MorphismOfTopoi
-      (Sheaf (BigZariskiOver.topology B T.obj T.property) (Type (u + 1)))
-      (Sheaf (BigZariskiOver.topology B S.obj S.property) (Type (u + 1))) :=
+      (Sheaf (BigZariskiOver.topology B T.1 T.property) (Type (u + 1)))
+      (Sheaf (BigZariskiOver.topology B S.1 S.property) (Type (u + 1))) :=
   { pushforward := (Over.map f).sheafPushforwardCocontinuous
-      (Type (u + 1)) (BigZariskiOver.topology B T.obj T.property)
-      (BigZariskiOver.topology B S.obj S.property)
+      (Type (u + 1)) (BigZariskiOver.topology B T.1 T.property)
+      (BigZariskiOver.topology B S.1 S.property)
     inverseImage := (Over.map f).sheafPullbackCocontinuous
-      (Type (u + 1)) (BigZariskiOver.topology B T.obj T.property)
-      (BigZariskiOver.topology B S.obj S.property)
+      (Type (u + 1)) (BigZariskiOver.topology B T.1 T.property)
+      (BigZariskiOver.topology B S.1 S.property)
     adj := (Over.map f).sheafAdjunctionPullbackCocontinuous
-      (Type (u + 1)) (BigZariskiOver.topology B T.obj T.property)
-      (BigZariskiOver.topology B S.obj S.property)
+      (Type (u + 1)) (BigZariskiOver.topology B T.1 T.property)
+      (BigZariskiOver.topology B S.1 S.property)
     preservesFiniteLimits := by infer_instance }
 
 /-- **Stacks 0210.** The sheaf pullback along postcomposition is the lower shriek, left
@@ -150,48 +150,48 @@ adjoint to inverse image. -/
 @[stacks 0210 "existence of lower shriek"]
 public noncomputable def bigZariskiLowerShriekAdjunction :
     (Over.map f).sheafPullback (Type (u + 1))
-      (BigZariskiOver.topology B T.obj T.property)
-      (BigZariskiOver.topology B S.obj S.property) ⊣
+      (BigZariskiOver.topology B T.1 T.property)
+      (BigZariskiOver.topology B S.1 S.property) ⊣
         (bigZariskiMorphism B T S f).inverseImage :=
   (((Over.map f).sheafAdjunctionLowerShriek (Type (u + 1))
-      (BigZariskiOver.topology B T.obj T.property)
-      (BigZariskiOver.topology B S.obj S.property)).ofNatIsoLeft
+      (BigZariskiOver.topology B T.1 T.property)
+      (BigZariskiOver.topology B S.1 S.property)).ofNatIsoLeft
       (Functor.sheafPullbackConstruction.sheafPullbackIso (Over.map f)
-        (Type (u + 1)) (BigZariskiOver.topology B T.obj T.property)
-        (BigZariskiOver.topology B S.obj S.property)).symm).ofNatIsoRight
+        (Type (u + 1)) (BigZariskiOver.topology B T.1 T.property)
+        (BigZariskiOver.topology B S.1 S.property)).symm).ofNatIsoRight
     ((Over.map f).sheafPullbackCocontinuousIsoSheafPushforwardContinuous
-      (Type (u + 1)) (BigZariskiOver.topology B T.obj T.property)
-      (BigZariskiOver.topology B S.obj S.property)).symm
+      (Type (u + 1)) (BigZariskiOver.topology B T.1 T.property)
+      (BigZariskiOver.topology B S.1 S.property)).symm
 
 /-- **Stacks 0210.** The lower shriek commutes with fibre products. -/
 @[stacks 0210 "lower shriek preserves fibre products"]
 public instance bigZariskiLowerShriek_preservesPullbacks :
     PreservesLimitsOfShape WalkingCospan
       ((Over.map f).sheafPullback (Type (u + 1))
-        (BigZariskiOver.topology B T.obj T.property)
-        (BigZariskiOver.topology B S.obj S.property)) := by
+        (BigZariskiOver.topology B T.1 T.property)
+        (BigZariskiOver.topology B S.1 S.property)) := by
   let : HasEqualizers (Over T) := bigZariskiOver_hasEqualizers B T
   let : HasEqualizers (Over S) := bigZariskiOver_hasEqualizers B S
   let : PreservesLimitsOfShape WalkingCospan (Over.map f) :=
     overMap_preservesLimitsOfShape_of_isConnected (f := f)
   exact Functor.preservesLimitsOfShape_sheafPullback (Over.map f)
-    (BigZariskiOver.topology B T.obj T.property)
-    (BigZariskiOver.topology B S.obj S.property) (I := WalkingCospan)
+    (BigZariskiOver.topology B T.1 T.property)
+    (BigZariskiOver.topology B S.1 S.property) (I := WalkingCospan)
 
 /-- **Stacks 0210.** The lower shriek commutes with equalizers. -/
 @[stacks 0210 "lower shriek preserves equalizers"]
 public instance bigZariskiLowerShriek_preservesEqualizers :
     PreservesLimitsOfShape WalkingParallelPair
       ((Over.map f).sheafPullback (Type (u + 1))
-        (BigZariskiOver.topology B T.obj T.property)
-        (BigZariskiOver.topology B S.obj S.property)) := by
+        (BigZariskiOver.topology B T.1 T.property)
+        (BigZariskiOver.topology B S.1 S.property)) := by
   let : HasEqualizers (Over T) := bigZariskiOver_hasEqualizers B T
   let : HasEqualizers (Over S) := bigZariskiOver_hasEqualizers B S
   let : PreservesLimitsOfShape WalkingParallelPair (Over.map f) :=
     overMap_preservesLimitsOfShape_of_isConnected (f := f)
   exact Functor.preservesLimitsOfShape_sheafPullback (Over.map f)
-    (BigZariskiOver.topology B T.obj T.property)
-    (BigZariskiOver.topology B S.obj S.property) (I := WalkingParallelPair)
+    (BigZariskiOver.topology B T.1 T.property)
+    (BigZariskiOver.topology B S.1 S.property) (I := WalkingParallelPair)
 
 end AlgebraicGeometry
 

@@ -69,7 +69,7 @@ def partMap {V W : X.Opens} (h : V ≤ W) : (part U V).toScheme ⟶ (part U W).t
     rw [Scheme.Opens.range_ι]
     change W.ι ((X.homOfLE h) ((part U V).ι p)) ∈ U
     rw [← Scheme.Hom.comp_apply, Scheme.homOfLE_ι]
-    exact p.property)
+    exact p.2)
 
 /-- `partMap h` followed by the inclusion of the part of `W` over `U` is the inclusion of the part
 of `V` over `U` followed by the inclusion `V ⟶ W`. -/
@@ -188,10 +188,10 @@ lemma Compat.unique {V W : X.Opens} (h : V ≤ W) (DV : Ext U E V) (DW : Ext U E
     apply finiteEtaleOver_hom_ext (part U V).ι
     rw [finiteEtaleBaseChangeProj_naturality, finiteEtaleBaseChangeProj_naturality]
     apply finiteEtaleBaseChangeProj_hom_ext (X.homOfLE h) DW.F
-    · change pullback.fst _ _ ≫ pullback.lift m DV.F.hom hm ≫ pullback.fst _ _ =
+    · show pullback.fst _ _ ≫ pullback.lift m DV.F.hom hm ≫ pullback.fst _ _ =
         pullback.fst _ _ ≫ pullback.lift m' DV.F.hom hm' ≫ pullback.fst _ _
       rw [pullback.lift_fst, pullback.lift_fst, hfst]
-    · change pullback.fst _ _ ≫ pullback.lift m DV.F.hom hm ≫ pullback.snd _ _ =
+    · show pullback.fst _ _ ≫ pullback.lift m DV.F.hom hm ≫ pullback.snd _ _ =
         pullback.fst _ _ ≫ pullback.lift m' DV.F.hom hm' ≫ pullback.snd _ _
       rw [pullback.lift_snd, pullback.lift_snd]
   have hl := congrArg (fun a ↦ a.left ≫ pullback.fst DW.F.hom (X.homOfLE h)) heq
@@ -277,20 +277,20 @@ lemma isBasis_basis (hloc : ∀ x : X, ∃ W : X.Opens, x ∈ W ∧ Nonempty (Ex
   exact ⟨W ⊓ O, ⟨D.restrict inf_le_left⟩, ⟨hxW, hx⟩, inf_le_right⟩
 
 /-- The extension chosen over a member of `AlgebraicGeometry.FiniteEtaleGluing.basis`. -/
-def chosen (W : basis U E) : Ext U E W.val := W.property.some
+def chosen (W : basis U E) : Ext U E W.1 := W.2.some
 
 variable (hff : ∀ W : X.Opens, Nonempty (finiteEtaleBaseChange (part U W).ι).FullyFaithful)
 include hff
 
 /-- Between the chosen extensions over members `V ≤ W` of `basis U E` there is a compatible
 morphism forming a cartesian square over `V ⟶ W`. -/
-lemma exists_compat_chosen {V W : basis U E} (h : V.val ≤ W.val) :
+lemma exists_compat_chosen {V W : basis U E} (h : V.1 ≤ W.1) :
     ∃ (m : (chosen V).F.left ⟶ (chosen W).F.left)
       (hm : m ≫ (chosen W).F.hom = (chosen V).F.hom ≫ X.homOfLE h),
       Compat h (chosen V) (chosen W) m hm ∧
         IsPullback m (chosen V).F.hom (chosen W).F.hom (X.homOfLE h) := by
-  have := (hff V.val).some.full
-  have := (hff V.val).some.faithful
+  have := (hff V.1).some.full
+  have := (hff V.1).some.faithful
   exact exists_compat h (chosen V) (chosen W)
 
 /-- The chosen extensions, with the compatible morphisms between them, as a gluing datum over
@@ -301,7 +301,7 @@ def gluingData : Scheme.BasisGluingData X (basis U E) where
   res {V W} h := (exists_compat_chosen hff h).choose
   isPullback_res {V W} h := (exists_compat_chosen hff h).choose_spec.choose_spec.2
   res_trans {Z V W} hZV hVW := by
-    have := (hff Z.val).some.faithful
+    have := (hff Z.1).some.faithful
     exact Compat.unique (hZV.trans hVW) (chosen Z) (chosen W)
       (exists_compat_chosen hff (hZV.trans hVW)).choose_spec.choose_spec.1
       ((exists_compat_chosen hff hZV).choose_spec.choose_spec.1.comp
@@ -317,18 +317,18 @@ theorem exists_extension (hloc : ∀ x : X, ∃ W : X.Opens, x ∈ W ∧ Nonempt
   have hB := isBasis_basis hloc
   let D := gluingData (E := E) hff
   obtain ⟨Y, f, i, hpb, -⟩ := Scheme.BasisGluingData.exists_isPullback_res_comp hB D
-  have hcov : ⨆ W : basis U E, W.val = ⊤ := by
+  have hcov : ⨆ W : basis U E, W.1 = ⊤ := by
     rw [eq_top_iff]
     intro x _
     obtain ⟨W, hxW, hW⟩ := hloc x
     exact Opens.mem_iSup.mpr ⟨⟨W, hW⟩, hxW⟩
-  let e (W : basis U E) : Arrow.mk (D.proj W) ≅ Arrow.mk (f ∣_ W.val) :=
-    Arrow.isoMk ((hpb W).flip.isoIsPullback _ _ (isPullback_morphismRestrict f W.val).flip)
+  let e (W : basis U E) : Arrow.mk (D.proj W) ≅ Arrow.mk (f ∣_ W.1) :=
+    Arrow.isoMk ((hpb W).flip.isoIsPullback _ _ (isPullback_morphismRestrict f W.1).flip)
       (Iso.refl _) (by simp)
   have glue (P : MorphismProperty Scheme.{u}) (hP : IsZariskiLocalAtTarget P)
       (h : ∀ W : basis U E, P (chosen W).F.hom) : P f :=
-    IsZariskiLocalAtTarget.of_iSup_eq_top (P := P) (fun W : basis U E ↦ W.val) hcov fun W ↦
-      (@MorphismProperty.arrow_mk_iso_iff _ _ P hP.toRespects _ _ _ _ _ _ (e W)).mp (h W)
+    IsZariskiLocalAtTarget.of_iSup_eq_top (P := P) (fun W : basis U E ↦ W.1) hcov fun W ↦
+      (@MorphismProperty.arrow_mk_iso_iff _ _ P hP.1 _ _ _ _ _ _ (e W)).mp (h W)
   have hfin : IsFinite f := glue @IsFinite Stacks.Morphisms.isFinite_isZariskiLocalAtTarget
     fun W ↦ (chosen W).F.prop.1
   have het : Etale f := glue @Etale (HasRingHomProperty.instIsZariskiLocalAtTarget _
@@ -350,7 +350,7 @@ theorem exists_extension (hloc : ∀ x : X, ∃ W : X.Opens, x ∈ W ∧ Nonempt
       DU.isPullback.w]
     rw [← part_self_ι, ← pullback.condition, IsIso.inv_hom_id_assoc]
   refine ⟨Fg, ⟨MorphismProperty.Over.isoMk (i₁ ≪≫ i₂) ?_⟩⟩
-  change (i₁.hom ≫ i₂.hom) ≫ E.hom = pullback.snd f U.ι
+  show (i₁.hom ≫ i₂.hom) ≫ E.hom = pullback.snd f U.ι
   rw [Category.assoc, hi₂, hi₁]
 
 end AlgebraicGeometry.FiniteEtaleGluing

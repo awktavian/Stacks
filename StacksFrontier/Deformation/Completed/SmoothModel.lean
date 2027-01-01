@@ -119,7 +119,8 @@ private theorem surjective_of_tmul_D_mem_range
   rw [← LinearMap.range_eq_top]
   apply Submodule.eq_top_iff'.mpr
   intro x
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => exact zero_mem _
   | tmul a y =>
     have heq : a ⊗ₜ[C] y = a • ((1 : B) ⊗ₜ[C] y) := by
       simp [TensorProduct.smul_tmul']
@@ -168,7 +169,7 @@ public theorem mapBaseChange_bijective_of_formallyEtale
       TensorProduct.AlgebraTensorModule.cancelBaseChange_symm_tmul,
       TensorProduct.AlgebraTensorModule.congr_tmul]
     congr 1
-    change KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale R A C
+    show KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale R A C
       (1 ⊗ₜ[A] y) = KaehlerDifferential.map R R A C y
     rw [KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_apply,
       KaehlerDifferential.mapBaseChange_tmul, one_smul]
@@ -275,7 +276,7 @@ public theorem completionObjectOfSurjection_maximalIdeal
       (AdicCompletion I T) := AdicCompletion.isAdicComplete_self I hfg
   let : IsLocalRing (AdicCompletion I T) :=
     isLocalRing_of_isAdicComplete_maximal (I.map (algebraMap T (AdicCompletion I T)))
-  change maximalIdeal (AdicCompletion I T) = I.map (algebraMap T (AdicCompletion I T))
+  show maximalIdeal (AdicCompletion I T) = I.map (algebraMap T (AdicCompletion I T))
   exact (IsLocalRing.eq_maximalIdeal
     (AdicCompletion.isMaximal_map_of_le I I le_rfl hfg)).symm
 
@@ -314,7 +315,7 @@ public theorem mapBaseChange_bijective_of_completion
     IsScalarTower.of_algebraMap_eq' qhat.comp_algebraMap.symm
   have hqhat : qhat.comp (IsScalarTower.toAlgHom Λ T C) = q := by
     ext t
-    change AdicCompletion.kerProj hq (AdicCompletion.of I T t) = q t
+    show AdicCompletion.kerProj hq (AdicCompletion.of I T t) = q t
     exact AdicCompletion.kerProj_of hq t
   let : IsScalarTower T C k :=
     IsScalarTower.of_algebraMap_eq'
@@ -418,7 +419,7 @@ public theorem exists_embedding_isUnit_det_submatrix_of_linearIndependent_rows
   have hrank : M.rank = r := by simpa using hli.rank_matrix
   have hspan : Submodule.span K (Set.range M.col) = ⊤ := by
     rw [Submodule.eq_top_iff_finrank_eq]
-    rw [M.finrank_span_range_col, hrank, Module.finrank_pi]
+    rw [← M.rank_eq_finrank_span_cols, hrank, Module.finrank_pi]
     simp
   let b : Module.Basis (Fin r) K (Fin r → K) := Pi.basisFun K (Fin r)
   let c := Module.Basis.ofSpan hspan.ge
@@ -442,7 +443,7 @@ public theorem exists_embedding_isUnit_det_submatrix_of_linearIndependent_rows
   have hdet : IsUnit (b.det (M.col ∘ g)) :=
     b.is_basis_iff_det.mp ⟨hliCols, hspanCols⟩
   refine ⟨⟨g, hginj⟩, ?_⟩
-  change IsUnit ((M.submatrix id g).det)
+  show IsUnit ((M.submatrix id g).det)
   have hdet' : b.det (M.col ∘ g) = (M.submatrix id g).det := by
     rw [Module.Basis.det_apply]
     rfl
@@ -457,18 +458,18 @@ public theorem exists_polynomial_conormal_jacobian_minor
     (f : Fin m → RingHom.ker (algebraMap (MvPolynomial (Fin n) R) B))
     (hli : LinearIndependent B (fun i =>
       (1 : B) ⊗ₜ[MvPolynomial (Fin n) R]
-        KaehlerDifferential.D R (MvPolynomial (Fin n) R) (f i).val)) :
+        KaehlerDifferential.D R (MvPolynomial (Fin n) R) (f i).1)) :
     ∃ e : Fin m ↪ Fin n,
       IsUnit (((Matrix.of fun i j =>
           algebraMap (MvPolynomial (Fin n) R) B
-            (MvPolynomial.pderiv j (f i).val)).submatrix id e).det) := by
+            (MvPolynomial.pderiv j (f i).1)).submatrix id e).det) := by
   let A := MvPolynomial (Fin n) R
   let b : Module.Basis (Fin n) A (KaehlerDifferential R A) :=
     KaehlerDifferential.mvPolynomialBasis R (Fin n)
   let bB := b.baseChange B
-  let w (i : Fin m) := (1 : B) ⊗ₜ[A] KaehlerDifferential.D R A (f i).val
+  let w (i : Fin m) := (1 : B) ⊗ₜ[A] KaehlerDifferential.D R A (f i).1
   let M : Matrix (Fin m) (Fin n) B := fun i j =>
-    algebraMap A B (MvPolynomial.pderiv j (f i).val)
+    algebraMap A B (MvPolynomial.pderiv j (f i).1)
   let coord : B ⊗[A] KaehlerDifferential R A →ₗ[B] (Fin n → B) :=
     (Finsupp.linearEquivFunOnFinite B B (Fin n)).toLinearMap.comp bB.repr.toLinearMap
   have hcoord : ∀ i j, bB.repr (w i) j = M i j := by
@@ -487,7 +488,7 @@ public theorem exists_polynomial_conormal_jacobian_minor
   have hliM : LinearIndependent B M.row := by
     rwa [← hrow]
   obtain ⟨e, he⟩ := exists_embedding_isUnit_det_submatrix_of_linearIndependent_rows M hliM
-  change ∃ e : Fin m ↪ Fin n, IsUnit (M.submatrix id e).det
+  show ∃ e : Fin m ↪ Fin n, IsUnit (M.submatrix id e).det
   exact ⟨e, he⟩
 
 /-- Quotienting a surjective presentation by equations whose conormal differentials span the
@@ -501,15 +502,15 @@ public theorem mapBaseChange_bijective_of_quotient_by_conormal_generators
     (hspan : Submodule.span B (Set.range (fun i =>
       KaehlerDifferential.kerCotangentToTensor R A B (Ideal.toCotangent _ (f i)))) =
       LinearMap.ker (KaehlerDifferential.mapBaseChange R A B)) :
-    let J : Ideal A := Ideal.span (Set.range fun i => (f i).val)
+    let J : Ideal A := Ideal.span (Set.range fun i => (f i).1)
     let A' := A ⧸ J
     let qA : A →ₐ[R] A' := Ideal.Quotient.mkₐ R J
     let q' : A' →+* B :=
       Ideal.Quotient.lift J (algebraMap A B) (by
-          change Ideal.span (Set.range fun i => (f i).val) ≤ RingHom.ker (algebraMap A B)
+          change Ideal.span (Set.range fun i => (f i).1) ≤ RingHom.ker (algebraMap A B)
           apply Ideal.span_le.mpr
           rintro x ⟨i, rfl⟩
-          exact (f i).property)
+          exact (f i).2)
     letI : Algebra A' B := q'.toAlgebra
     let : IsScalarTower R A' B :=
       IsScalarTower.of_algebraMap_eq' (by
@@ -525,15 +526,15 @@ public theorem mapBaseChange_bijective_of_quotient_by_conormal_generators
               _ = algebraMap R B r := (IsScalarTower.algebraMap_apply R A B r).symm)
     Function.Bijective (KaehlerDifferential.mapBaseChange R A' B) := by
   classical
-  let J : Ideal A := Ideal.span (Set.range fun i => (f i).val)
+  let J : Ideal A := Ideal.span (Set.range fun i => (f i).1)
   let A' := A ⧸ J
   let qA : A →ₐ[R] A' := Ideal.Quotient.mkₐ R J
   let q' : A' →+* B :=
     Ideal.Quotient.lift J (algebraMap A B) (by
-        change Ideal.span (Set.range fun i => (f i).val) ≤ RingHom.ker (algebraMap A B)
+        show Ideal.span (Set.range fun i => (f i).1) ≤ RingHom.ker (algebraMap A B)
         apply Ideal.span_le.mpr
         rintro x ⟨i, rfl⟩
-        exact (f i).property)
+        exact (f i).2)
   let : Algebra A' B := q'.toAlgebra
   have hcomp : q'.comp (algebraMap A A') = algebraMap A B := by
     ext a
@@ -560,9 +561,9 @@ public theorem mapBaseChange_bijective_of_quotient_by_conormal_generators
       g (KaehlerDifferential.kerCotangentToTensor R A B
         (Ideal.toCotangent _ (f i))) = 0 := by
     rw [KaehlerDifferential.kerCotangentToTensor_toCotangent]
-    change g (1 ⊗ₜ[A] KaehlerDifferential.D R A (f i).val) = 0
-    have hfi : (f i).val ∈ J := Ideal.subset_span ⟨i, rfl⟩
-    have hqfi : algebraMap A A' (f i).val = 0 :=
+    show g (1 ⊗ₜ[A] KaehlerDifferential.D R A (f i).1) = 0
+    have hfi : (f i).1 ∈ J := Ideal.subset_span ⟨i, rfl⟩
+    have hqfi : algebraMap A A' (f i).1 = 0 :=
       Ideal.Quotient.eq_zero_iff_mem.mpr hfi
     simp [g, v, KaehlerDifferential.map_D, hqfi]
   have hspanKill :
@@ -610,7 +611,7 @@ public theorem mapBaseChange_bijective_of_quotient_by_conormal_generators
     intro b
     obtain ⟨a, ha⟩ := hsurj b
     refine ⟨algebraMap A A' a, ?_⟩
-    change q' (algebraMap A A' a) = b
+    show q' (algebraMap A A' a) = b
     exact (DFunLike.congr_fun hcomp a).trans ha
 
 /-- A formally smooth `Λ`-algebra, with carrier in the universe `max u w`, together with a
@@ -731,21 +732,21 @@ public noncomputable def smoothModelPrecompletion
   let f := Classical.choose hconSpec
   let hconProp := Classical.choose_spec hconSpec
   have hli' : LinearIndependent k (fun i =>
-      (1 : k) ⊗ₜ[A] KaehlerDifferential.D Λ A (f i).val) := by
+      (1 : k) ⊗ₜ[A] KaehlerDifferential.D Λ A (f i).1) := by
     change LinearIndependent k (fun i =>
-      (1 : k) ⊗ₜ[A] KaehlerDifferential.D Λ A (Classical.choose hconSpec i).val)
+      (1 : k) ⊗ₜ[A] KaehlerDifferential.D Λ A (Classical.choose hconSpec i).1)
     simpa only [KaehlerDifferential.kerCotangentToTensor_toCotangent] using hconProp.1
   let hminor := exists_polynomial_conormal_jacobian_minor n m f hli'
   let e := Classical.choose hminor
   have he := Classical.choose_spec hminor
-  let J : Ideal A := Ideal.span (Set.range fun i => (f i).val)
+  let J : Ideal A := Ideal.span (Set.range fun i => (f i).1)
   let A₀ := A ⧸ J
   let q₀ : A₀ →+* k :=
     Ideal.Quotient.lift J (algebraMap A k) (by
       change J ≤ RingHom.ker (algebraMap A k)
       apply Ideal.span_le.mpr
       rintro x ⟨i, rfl⟩
-      exact (f i).property)
+      exact (f i).2)
   let qA : A →ₐ[Λ] A₀ := Ideal.Quotient.mkₐ Λ J
   let : Algebra A₀ k := q₀.toAlgebra
   let : Algebra A A₀ := qA.toAlgebra
@@ -773,15 +774,18 @@ public noncomputable def smoothModelPrecompletion
     refine ⟨algebraMap A A₀ a, ?_⟩
     change algebraMap A₀ k (algebraMap A A₀ a) = algebraMap A k a
     exact DFunLike.congr_fun hq₀A a
+  have hbij₀ : Function.Bijective (KaehlerDifferential.mapBaseChange Λ A₀ k) := by
+    convert (mapBaseChange_bijective_of_quotient_by_conormal_generators
+      (R := Λ) (A := A) (B := k) hq m f hconProp.2) using 1
   let P₀ : Algebra.PreSubmersivePresentation Λ A₀ (Fin n) (Fin m) :=
     Algebra.PreSubmersivePresentation.naive e e.injective
-  let M₀ : Matrix (Fin m) (Fin n) A := fun i j => MvPolynomial.pderiv j (f i).val
+  let M₀ : Matrix (Fin m) (Fin n) A := fun i j => MvPolynomial.pderiv j (f i).1
   let M : Matrix (Fin m) (Fin n) k := M₀.map (algebraMap A k)
   have hmatrix : P₀.jacobiMatrix = (M₀.submatrix id e).transpose := by
     apply Matrix.ext
     intro i j
     rw [Algebra.PreSubmersivePresentation.jacobiMatrix_naive]
-    change MvPolynomial.pderiv (e i) (f j).val = M₀ j (e i)
+    change MvPolynomial.pderiv (e i) (f j).1 = M₀ j (e i)
     rfl
   have hjac₀ : P₀.jacobian = algebraMap A A₀ ((M₀.submatrix id e).det) := by
     rw [P₀.jacobian_eq_jacobiMatrix_det, hmatrix, Matrix.det_transpose]
@@ -827,13 +831,9 @@ public noncomputable def smoothModelPrecompletion
       Algebra.SubmersivePresentation.mk Q hQ
     let : Algebra.IsStandardSmooth Λ S := QS.isStandardSmooth
     exact inferInstance
-  -- the bijectivity for `A₀` is proved in place: as a `have` of its own it would be an argument
-  -- of the abstracted proof of `hbijS`, whose binder spells it through the values of the `let`s,
-  -- and the `let`-to-`have` pass would unfold `KaehlerDifferential.mapBaseChange` to match them
   have hbijS : Function.Bijective (KaehlerDifferential.mapBaseChange Λ S k) :=
-    mapBaseChange_bijective_of_formallyEtale (R := Λ) (A := A₀) (C := S) (B := k) (by
-      convert (mapBaseChange_bijective_of_quotient_by_conormal_generators
-        (R := Λ) (A := A) (B := k) hq m f hconProp.2) using 1)
+    mapBaseChange_bijective_of_formallyEtale
+      (R := Λ) (A := A₀) (C := S) (B := k) hbij₀
   exact smoothModelPrecompletionOfSmoothAlgebra qS hqS hformal hbijS
 
 /-- A complete local `Λ`-algebra `R` with residue map `q : R → k` such that, when `Λ` is
@@ -972,12 +972,8 @@ public theorem smoothModel_h1Cotangent_bijective :
       IsScalarTower.of_algebraMap_eq'
         (smoothModelResidue (Λ := Λ) (k := k)).comp_algebraMap.symm
     Function.Bijective (Algebra.H1Cotangent.map Λ R k k) := by
-  intro R
-  have h := ((smoothModelPackage (Λ := Λ) (k := k)).property inferInstance inferInstance).2.1
-  -- `assumption` unifies the goal against `h`, goal first; `exact h` checks `h`'s type first and
-  -- unfolds the body of `Algebra.H1Cotangent.map` under the coercion (about 40 s), the residue
-  -- maps `smoothModelResidue` and the package's agreeing only after unfolding
-  assumption
+  exact ((smoothModelPackage (Λ := Λ) (k := k)).property
+    inferInstance inferInstance).2.1
 
 /-- For the chosen complete local algebra `R`, the canonical base-change map
 `k ⊗_R Ω[R⁄Λ] → Ω[k⁄Λ]` is bijective. -/

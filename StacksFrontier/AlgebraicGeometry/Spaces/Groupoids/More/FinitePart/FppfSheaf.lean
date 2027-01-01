@@ -143,41 +143,23 @@ private lemma pullbackBaseMap_isPullback {C : Type u} [Category.{v} C]
   pullback_map_isPullback a b f g _ hb
     (pullbackBaseMap_fst a b f g hb) (pullbackBaseMap_snd a b f g hb)
 
-private theorem finitePartSchemeBelowPreservesCospan (B : BigFppfSite.{u}) :
+private def finitePartSchemeBelowPreservesCospan (B : BigFppfSite.{u}) :
     PreservesLimitsOfShape WalkingCospan B.inclusion := inferInstance
 
 attribute [local instance] finitePartSchemeBelowPreservesCospan
 
-private theorem finitePartBigFppfOverHasPullbacks (B : BigFppfSite.{u})
+private def finitePartBigFppfOverHasPullbacks (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) :
     HasPullbacks (BigFppfOver B S hS) := inferInstance
 
 attribute [local instance] finitePartBigFppfOverHasPullbacks
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance finitePartPresheafHasPullbacks (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Products of presheaves on the big fppf site over `S` indexed by a small type (instance
-search times out without this shortcut). -/
-local instance finitePartPresheafHasLimitsOfShapeDiscrete (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S) (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) finitePartPresheafHasPullback (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 private theorem isFlat_schemeSpaceMap_of_flat
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {U V : BigFppfOver B S hS} (g : U ⟶ V)
     (hg : Flat ((BigFppfOver.toScheme B S hS).map g)) :
     IsFlat B S hS (schemeSpaceMap g).hom := by
-  change HoldsOnEveryEtaleChart B S hS (@Flat) (yoneda.map g)
+  show HoldsOnEveryEtaleChart B S hS (@Flat) (yoneda.map g)
   rw [holdsOnEveryEtaleChart_iff_representable
     B S hS (@Flat) AlgebraicGeometry.Flat.isEtaleLocalOnSourceAndTarget]
   let eU := yoneda.preimage (yoneda.obj U).reprW.hom
@@ -325,7 +307,7 @@ private lemma exists_finite_affine_refinement {X : Scheme.{u}} [CompactSpace X]
     simpa using Scheme.Hom.isOpenMap ((W x).ι ≫ f (i x)) Set.univ isOpen_univ
   have hcover (x : X) : x ∈ Set.range ((W x).ι ≫ f (i x)) := by
     refine ⟨⟨y x, hmem x⟩, ?_⟩
-    change f (i x) ((W x).ι ⟨y x, hmem x⟩) = x
+    show f (i x) ((W x).ι ⟨y x, hmem x⟩) = x
     rw [Scheme.Opens.ι_apply]
     exact hy x
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
@@ -385,22 +367,22 @@ private lemma exists_finite_affine_cover_of_fppf (B : BigFppfSite.{u}) (S : Sche
   let J₀ := {x // x ∈ s}
   let U : PreZeroHypercover.{u + 1} A := {
     I₀ := ULift.{u + 1} J₀
-    X := fun x => finitePartAffineOpenOver B S hS (P (i x.down.val)) (W x.down.val) (hW x.down.val)
+    X := fun x => finitePartAffineOpenOver B S hS (P (i x.down.1)) (W x.down.1) (hW x.down.1)
     f := fun x => ObjectProperty.homMk
-      (finitePartAffineOpenOverMap B S hS (P (i x.down.val)) (W x.down.val) (hW x.down.val) ≫
-        p (i x.down.val)) }
+      (finitePartAffineOpenOverMap B S hS (P (i x.down.1)) (W x.down.1) (hW x.down.1) ≫
+        p (i x.down.1)) }
   let : Fintype J₀ := Fintype.ofFinset s fun _ => Iff.rfl
-  refine ⟨U, Finite.of_fintype (ULift.{u + 1} J₀), ?_, fun x => ⟨i x.down.val, _, rfl⟩⟩
+  refine ⟨U, Finite.of_fintype (ULift.{u + 1} J₀), ?_, fun x => ⟨i x.down.1, _, rfl⟩⟩
   apply Scheme.fppfPrecoverage_le_fpqcPrecoverage
   rw [PreZeroHypercover.presieve₀, Presieve.map_ofArrows,
     Scheme.fppfPrecoverage, Scheme.ofArrows_mem_precoverage_iff]
   refine ⟨fun z => ?_, fun x => ?_⟩
   · obtain ⟨x, hxS, y, hy⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ z))
     exact ⟨ULift.up ⟨x, hxS⟩, y, hy⟩
-  · have := (hp (i x.down.val)).1
-    have := (hp (i x.down.val)).2
-    change Flat ((W x.down.val).ι ≫ G.map (p (i x.down.val))) ∧
-      LocallyOfFinitePresentation ((W x.down.val).ι ≫ G.map (p (i x.down.val)))
+  · have := (hp (i x.down.1)).1
+    have := (hp (i x.down.1)).2
+    show Flat ((W x.down.1).ι ≫ G.map (p (i x.down.1))) ∧
+      LocallyOfFinitePresentation ((W x.down.1).ι ≫ G.map (p (i x.down.1)))
     exact ⟨inferInstance, inferInstance⟩
 
 private theorem isFpqcCovering_of_schemeFppfPresieve
@@ -431,7 +413,7 @@ private theorem isFpqcCovering_of_schemeFppfPresieve
   refine ⟨U, hU, hcov, fun j => ?_⟩
   obtain ⟨k, m, hm⟩ := hfac j
   refine ⟨k, yoneda.map (m ≫ overPullbackFst B S hS (E.f k) g), ?_⟩
-  change yoneda.map (m ≫ _) ≫ yoneda.map (E.f k) = yoneda.map _ ≫ yoneda.map g
+  show yoneda.map (m ≫ _) ≫ yoneda.map (E.f k) = yoneda.map _ ≫ yoneda.map g
   rw [hm, ← Functor.map_comp, ← Functor.map_comp, Category.assoc, Category.assoc,
     overPullback_condition]
 
@@ -689,8 +671,8 @@ private lemma openSubspace_ext_of_cover
   let Wi i : {W : Subfunctor (Ti i).obj // IsOpenSubspace B S hS W} :=
     ⟨W.preimage (p i).hom,
       isOpenSubspace_preimage B S hS (p i).hom W T.property (Ti i).property hW⟩
-  have hWi i j : (Wi i).val.preimage (pullback.fst (p i).hom (p j).hom) =
-      (Wi j).val.preimage (pullback.snd (p i).hom (p j).hom) := by
+  have hWi i j : (Wi i).1.preimage (pullback.fst (p i).hom (p j).hom) =
+      (Wi j).1.preimage (pullback.snd (p i).hom (p j).hom) := by
     dsimp only [Wi]
     rw [← Subfunctor.preimage_comp, ← Subfunctor.preimage_comp, pullback.condition]
   obtain ⟨A, _, hA⟩ := existsUnique_openSubspace_of_fpqcCovering
@@ -713,7 +695,7 @@ private lemma pairBaseChange_cover_ext
     Y.property.isSheaf_fpqc (fun i => g i ≫ p.toBase) (by
       intro i j
       apply ObjectProperty.hom_ext
-      change pullback.fst (g i).hom (g j).hom ≫ (g i).hom ≫ p.toBase.hom =
+      show pullback.fst (g i).hom (g j).hom ≫ (g i).hom ≫ p.toBase.hom =
         pullback.snd (g i).hom (g j).hom ≫ (g j).hom ≫ p.toBase.hom
       rw [← Category.assoc, pullback.condition, Category.assoc])
   have hb : p.toBase = q.toBase :=
@@ -880,7 +862,7 @@ private lemma finitePairToNatTrans_spec
     (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ T.obj) :
     PairBaseChange B S hS f (ObjectProperty.homMk g) p
       (P.sections U ((finitePairToNatTrans B S hS f P p).app (op U) (yonedaEquiv g))) := by
-  change PairBaseChange B S hS f (ObjectProperty.homMk g) p
+  show PairBaseChange B S hS f (ObjectProperty.homMk g) p
     (P.sections U ((P.sections U).symm
       (exists_pairBaseChange B S hS f
         (ObjectProperty.homMk (yonedaEquiv.symm (yonedaEquiv g)) :
@@ -906,7 +888,7 @@ private lemma atlas_isFpqcCovering
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)
     have : Q.IsStableUnderComposition := by
       refine ⟨fun j k hj hk => ?_⟩
-      change Etale ((BigFppfOver.toScheme B S hS).map (j ≫ k))
+      show Etale ((BigFppfOver.toScheme B S hS).map (j ≫ k))
       rw [Functor.map_comp]
       have : Etale ((BigFppfOver.toScheme B S hS).map j) := hj
       have : Etale ((BigFppfOver.toScheme B S hS).map k) := hk

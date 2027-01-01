@@ -60,20 +60,11 @@ elaborate.
 * [Stacks Project, Tag 064T](https://stacks.math.columbia.edu/tag/064T)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -357,7 +348,7 @@ theorem _root_.DerivedCategory.exists_isRelativePresentation_homologyFunctor_zer
   rw [map_sum, map_zero]
   have : ∀ j, Φ (c i j ≫ e j) = r i j ≫ s j := fun j => by
     rw [DerivedCategory.homologyFromSingleAddEquiv_apply, CategoryTheory.Functor.map_comp]
-    change ι.inv ≫ H.map (c i j) ≫ H.map (e j) = _
+    show ι.inv ≫ H.map (c i j) ≫ H.map (e j) = _
     rw [← Category.assoc, ← hHc, Category.assoc, hHe]
   simp only [this]
   exact hpres.1 i
@@ -386,14 +377,12 @@ section ChartModel
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- `ε^*` on a represented algebraic space is a left adjoint. -/
-theorem isLeftAdjoint_representedAssociatedModule (T : BigFppfOver B S hS)
+instance isLeftAdjoint_representedAssociatedModule (T : BigFppfOver B S hS)
     (hF : IsAlgebraicSpace B S hS (yoneda.obj T)) :
     (representedAssociatedModule B S hS T hF).IsLeftAdjoint :=
   inferInstanceAs (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⋙
       (representedSmallEtaleModuleEquivalence B S hS T).functor).IsLeftAdjoint
-
-attribute [local instance] AlgebraicGeometry.Space.isLeftAdjoint_representedAssociatedModule
 
 /-- The exact functor `M ↦ ε^*(M~)` from `A`-modules to modules on `h_{Spec A}`, of which
 `AlgebraicGeometry.Space.chartModelFunctor` is the induced functor on derived categories. -/
@@ -459,11 +448,9 @@ theorem isLE_of_isLE_chartModelFunctor_obj (K : DerivedCategory (ModuleCat.{u} A
     ((chartModelFunctorHomologyIso hA g i).app K).symm
 
 /-- The chart model is additive. -/
-theorem additive_chartModelFunctor : (chartModelFunctor B S hS hA g).Additive := by
+instance additive_chartModelFunctor : (chartModelFunctor B S hS hA g).Additive := by
   unfold chartModelFunctor representedDerivedAssociatedModule
   infer_instance
-
-attribute [local instance] AlgebraicGeometry.Space.additive_chartModelFunctor
 
 /-- The chart model carries objects in degrees `≤ n` to objects in degrees `≤ n`. -/
 theorem isLE_chartModelFunctor_obj (K : DerivedCategory (ModuleCat.{u} A)) (n : ℤ) [K.IsLE n] :
@@ -529,10 +516,6 @@ theorem exists_isDegreeZeroPresentation_chartModelFunctor (P : CochainComplex (M
 
 end ChartModel
 
-attribute [local instance] AlgebraicGeometry.Space.additive_chartModelFunctor
-
-attribute [local instance] AlgebraicGeometry.Space.isLeftAdjoint_representedAssociatedModule
-
 /-- **Stacks 064U in degree zero, on an affine scheme.**  Let `V` be an affine scheme over `S`,
 regarded as an algebraic space, and `L` a pseudo-coherent object of `D(𝒪_V)` with no cohomology
 in positive degrees.  Then `L` has a degree-zero presentation: finitely many morphisms
@@ -546,8 +529,7 @@ carrying `L` to the chart model `ε^*(P~)` of a bounded above complex of finite 
 theorem exists_isDegreeZeroPresentation (V : BigFppfOver B S hS)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     (L : derivedModules B S hS ((schemeSpaceFunctor B S hS).obj V))
-    (hL : (smallEtaleRingedSite B S hS _
-        ((schemeSpaceFunctor B S hS).obj V).property).IsPseudoCoherent L)
+    (hL : (smallEtaleRingedSite B S hS _ ((schemeSpaceFunctor B S hS).obj V).2).IsPseudoCoherent L)
     (hL0 : L.IsLE 0) :
     ∃ (m n : ℕ) (e : Fin m → (structureObject B S hS _ ⟶ L))
       (c : Fin n → Fin m → (structureObject B S hS ((schemeSpaceFunctor B S hS).obj V) ⟶
@@ -556,7 +538,7 @@ theorem exists_isDegreeZeroPresentation (V : BigFppfOver B S hS)
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj V) := hV
   let eX := ((BigFppfOver.toScheme B S hS).obj V).isoSpec
   have hA : B.Contains (Spec (CommRingCat.of Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))) :=
-    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact eX.inv) V.left.property
+    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact eX.inv) V.left.2
   let gA : B.obj hA ⟶ B.obj hS := ObjectProperty.homMk eX.inv ≫ V.hom
   let eV : specFppfOver B S hS hA gA ≅ V :=
     Over.isoMk (B.inclusion.preimageIso eX.symm) (B.inclusion.map_injective (by
@@ -570,11 +552,11 @@ theorem exists_isDegreeZeroPresentation (V : BigFppfOver B S hS)
   have hφ : IsEtale B S hS φ.hom := isEtale_of_isIso B S hS (yoneda.map eV.hom)
   have h₁ : φ ≫ φ' = 𝟙 Ys := by
     refine ObjectProperty.hom_ext _ ?_
-    change yoneda.map eV.hom ≫ yoneda.map eV.inv = 𝟙 _
+    show yoneda.map eV.hom ≫ yoneda.map eV.inv = 𝟙 _
     rw [← yoneda.map_comp, eV.hom_inv_id, yoneda.map_id]
   have h₂ : φ' ≫ φ = 𝟙 Vs := by
     refine ObjectProperty.hom_ext _ ?_
-    change yoneda.map eV.inv ≫ yoneda.map eV.hom = 𝟙 _
+    show yoneda.map eV.inv ≫ yoneda.map eV.hom = 𝟙 _
     rw [← yoneda.map_comp, eV.inv_hom_id, yoneda.map_id]
   let D := smallEtaleDerivedPullbackData B S hS
   let Ψ := D.pull φ

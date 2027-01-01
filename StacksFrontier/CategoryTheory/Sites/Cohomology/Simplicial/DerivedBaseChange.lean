@@ -65,8 +65,7 @@ class being the K-flat complexes with flat terms of Stacks 06YS.
 
 **`Lπ_!`.** The functor `Lπ_!` on abelian sheaves is the canonical unbounded left derived
 functor of `π_!`, whose existence is Stacks 07AC for the projection of a fibred category, proved
-in `StacksFrontier/CategoryTheory/Sites/Cohomology/FibredCategory/ProjectionLowerShriekAcyclic.lean`
-through `simplicialSituation`. The structure sheaf of the
+in `StacksFrontier/CategoryTheory/Sites/Cohomology/FibredCategory/ProjectionLowerShriekAcyclic.lean` through `simplicialSituation`. The structure sheaf of the
 ringed site required by `simplicialSituation` plays no role in lower shriek on abelian sheaves;
 `auxRingedSite` supplies the terminal sheaf of rings there and is only used to discharge the
 existence of the derived functor.
@@ -83,11 +82,6 @@ the underlying derived abelian sheaf of a restriction of scalars with that of th
 * [Stacks Project, Tag 09CY](https://stacks.math.columbia.edu/tag/09CY)
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
-
-attribute [local instance]
-  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
-open Stacks.Sites.FibredCategory.FibredCategorySituation in
-attribute [local instance] hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
 
 @[expose] public noncomputable section
 
@@ -131,8 +125,7 @@ abbrev toAbelian (A : SimplicialObject (Sheaf J CommRingCat.{u})) :
 /-- The underlying abelian sheaf functor preserves finite colimits. -/
 instance (A : SimplicialObject (Sheaf J CommRingCat.{u})) :
     PreservesFiniteColimits (toAbelian J A) :=
-  Stacks.SheafOfModules.instPreservesFiniteColimitsToSheaf
-    (Stacks.SheafOfModules.Tensor.ringSheaf (commRingSheaf J A))
+  Stacks.SheafOfModules.instPreservesFiniteColimitsToSheaf _
 
 /-- The underlying derived abelian sheaf on `Δ × C` of an object of `D(A_•)`. -/
 abbrev toAbelianDerived (A : SimplicialObject (Sheaf J CommRingCat.{u})) :
@@ -210,7 +203,7 @@ abbrev baseChangeAdjunction : baseChange J φ ⊣ restrictScalars J φ :=
 
 /-- Extension of scalars is additive. -/
 instance baseChange_additive : (baseChange J φ).Additive :=
-  RingedToposSiteHom.pullbackTopos_additive (coefficientChangeHom J φ)
+  RingedToposSiteHom.pullbackTopos_additive _
 
 /-- Restriction of scalars is additive. -/
 instance restrictScalars_additive : (restrictScalars J φ).Additive :=

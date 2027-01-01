@@ -64,26 +64,25 @@ variable {S : ℕ → ModuleCat.{w} ℤ_[ℓ]} (ε : ∀ n, S n →+ (Fin r → 
 
 /-- **The level-`n` lift** `v ↦ εₙ⁻¹ (v mod ℓⁿ⁺¹)` of an integral vector of `I`. -/
 public def towerLevelLift (n : ℕ) : I →ₗ[ℤ_[ℓ]] S n where
-  toFun v := (hI v.val v.property n).choose
+  toFun v := (hI v.1 v.2 n).choose
   map_add' v v' := hε n (by
-    rw [map_add, (hI _ (v + v').property n).choose_spec, (hI _ v.property n).choose_spec,
-      (hI _ v'.property n).choose_spec]
+    rw [map_add, (hI _ (v + v').2 n).choose_spec, (hI _ v.2 n).choose_spec,
+      (hI _ v'.2 n).choose_spec]
     funext i
     simp only [Submodule.coe_add, Pi.add_apply, map_add])
   map_smul' c v := hε n (by
-    rw [RingHom.id_apply, hεs, (hI _ (c • v).property n).choose_spec,
-      (hI _ v.property n).choose_spec]
+    rw [RingHom.id_apply, hεs, (hI _ (c • v).2 n).choose_spec, (hI _ v.2 n).choose_spec]
     funext i
     simp only [SetLike.val_smul, Pi.smul_apply, smul_eq_mul, map_mul])
 
 /-- `εₙ` takes the level-`n` lift of `v` to the reduction of `v` modulo `ℓⁿ⁺¹`. -/
 public theorem towerLevelLift_spec (n : ℕ) (v : I) :
-    ε n (towerLevelLift ε hε hεs I hI n v) = fun i => PadicInt.toZModPow (n + 1) (v.val i) :=
-  (hI v.val v.property n).choose_spec
+    ε n (towerLevelLift ε hε hεs I hI n v) = fun i => PadicInt.toZModPow (n + 1) (v.1 i) :=
+  (hI v.1 v.2 n).choose_spec
 
 /-- The level-`n` lift of `v` is any `w` with `εₙ w = v mod ℓⁿ⁺¹`. -/
 public theorem towerLevelLift_eq (n : ℕ) (v : I) (w : S n)
-    (h : ε n w = fun i => PadicInt.toZModPow (n + 1) (v.val i)) :
+    (h : ε n w = fun i => PadicInt.toZModPow (n + 1) (v.1 i)) :
     towerLevelLift ε hε hεs I hI n v = w :=
   hε n (by rw [towerLevelLift_spec, h])
 
@@ -99,7 +98,7 @@ public theorem towerLevelLift_transition (n : ℕ) (v : I) :
   rw [hεt, towerLevelLift_spec]
   funext i
   rw [ZMod.castHom_apply]
-  exact PadicInt.cast_toZModPow (n + 1) (n + 1 + 1) (Nat.le_succ (n + 1)) (v.val i)
+  exact PadicInt.cast_toZModPow (n + 1) (n + 1 + 1) (Nat.le_succ (n + 1)) (v.1 i)
 
 variable (C : ℕᵒᵖ ⥤ ModuleCat.{w} ℤ_[ℓ]) (Ψ : ∀ n, S n ⟶ C.obj (op n))
   (hΨ : ∀ n, t n ≫ Ψ n = Ψ (n + 1) ≫ C.map (homOfLE (n.le_add_right 1)).op)
@@ -130,7 +129,7 @@ public def towerLimitLift : I →ₗ[ℤ_[ℓ]] (limit C : ModuleCat.{w} ℤ_[�
 public theorem towerLimitLift_π (n : ℕ) (v : I) :
     (limit.π C (op n)).hom (towerLimitLift ε hε hεs I hI t hεt C Ψ hΨ v) =
       (Ψ n).hom (towerLevelLift ε hε hεs I hI n v) := by
-  change ((limit.lift C (towerLimitCone ε hε hεs I hI t hεt C Ψ hΨ) ≫ limit.π C (op n)).hom
+  show ((limit.lift C (towerLimitCone ε hε hεs I hI t hεt C Ψ hΨ) ≫ limit.π C (op n)).hom
     (ULift.up v)) = _
   rw [limit.lift_π]
   rfl
@@ -138,7 +137,7 @@ public theorem towerLimitLift_π (n : ℕ) (v : I) :
 /-- The `n`-th component of the lift of `v` into the limit is `Ψₙ w`, for any `w` with
 `εₙ w = v mod ℓⁿ⁺¹`. -/
 public theorem towerLimitLift_π_of_eq (n : ℕ) (v : I) (w : S n)
-    (h : ε n w = fun i => PadicInt.toZModPow (n + 1) (v.val i)) :
+    (h : ε n w = fun i => PadicInt.toZModPow (n + 1) (v.1 i)) :
     (limit.π C (op n)).hom (towerLimitLift ε hε hεs I hI t hεt C Ψ hΨ v) = (Ψ n).hom w := by
   rw [towerLimitLift_π, towerLevelLift_eq ε hε hεs I hI n v w h]
 
@@ -169,18 +168,18 @@ public theorem towerLimitLift_mulVec [PreservesLimit C (forget (ModuleCat.{w} �
     (cn : ∀ n, C.obj (op n) →ₗ[ℤ_[ℓ]] C.obj (op n))
     (hc : ∀ n x, (limit.π C (op n)).hom (c x) = cn n ((limit.π C (op n)).hom x))
     (hac : ∀ n w, (Ψ n).hom ((a n).hom w) = cn n ((Ψ n).hom w))
-    (v : I) (hv : A *ᵥ v.val ∈ I) :
+    (v : I) (hv : A *ᵥ v.1 ∈ I) :
     towerLimitLift ε hε hεs I hI t hεt C Ψ hΨ ⟨_, hv⟩ =
       c (towerLimitLift ε hε hεs I hI t hεt C Ψ hΨ v) := by
   refine Concrete.limit_ext C _ _ fun n => ?_
   induction n using Opposite.rec with | op n => ?_
-  change (limit.π C (op n)).hom _ = (limit.π C (op n)).hom _
+  show (limit.π C (op n)).hom _ = (limit.π C (op n)).hom _
   rw [hc, towerLimitLift_π, towerLimitLift_π, ← hac]
   congr 1
   refine towerLevelLift_eq ε hε hεs I hI n _ _ ?_
   rw [ha, towerLevelLift_spec]
   funext i
-  exact (RingHom.map_mulVec (PadicInt.toZModPow (n + 1)) A v.val i).symm
+  exact (RingHom.map_mulVec (PadicInt.toZModPow (n + 1)) A v.1 i).symm
 
 end Tower
 
@@ -196,13 +195,13 @@ public abbrev integralSubmodule : Submodule ℤ_[ℓ] (Fin r → ℤ_[ℓ]) :=
 
 /-- The inclusion of the integral vectors into `I_ℚ`. -/
 public def integralSubmoduleInclusion : integralSubmodule Irat →ₗ[ℤ_[ℓ]] Irat where
-  toFun v := ⟨padicVecInclusion v.val, v.property⟩
-  map_add' v v' := Subtype.ext (map_add padicVecInclusion v.val v'.val)
-  map_smul' c v := Subtype.ext (map_smul padicVecInclusion c v.val)
+  toFun v := ⟨padicVecInclusion v.1, v.2⟩
+  map_add' v v' := Subtype.ext (map_add padicVecInclusion v.1 v'.1)
+  map_smul' c v := Subtype.ext (map_smul padicVecInclusion c v.1)
 
 /-- The inclusion of the integral vectors into `I_ℚ` is `padicVecInclusion` on vectors. -/
 public theorem integralSubmoduleInclusion_apply (v : integralSubmodule Irat) :
-    (integralSubmoduleInclusion Irat v : Fin r → ℚ_[ℓ]) = padicVecInclusion v.val :=
+    (integralSubmoduleInclusion Irat v : Fin r → ℚ_[ℓ]) = padicVecInclusion v.1 :=
   rfl
 
 /-- Some `ℓ`-power multiple of every rational vector is integral. -/
@@ -237,7 +236,7 @@ public instance isLocalizedModule_integralSubmoduleInclusion :
     have hvI : v ∈ integralSubmodule Irat := by
       change padicVecInclusion v ∈ Irat
       rw [hv]
-      exact Irat.smul_mem _ y.property
+      exact Irat.smul_mem _ y.2
     have hℓ : ((ℓ : ℤ_[ℓ]) ^ N) ∈ nonZeroDivisors ℤ_[ℓ] :=
       mem_nonZeroDivisors_of_ne_zero
         (pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero))
@@ -290,7 +289,7 @@ public theorem injective_rationalLift (hL : Function.Injective L) :
     Function.Injective (rationalLift H L) := by
   have : Module.Flat ℤ_[ℓ] ℚ_[ℓ] := IsLocalization.flat ℚ_[ℓ] (nonZeroDivisors ℤ_[ℓ])
   have h : Function.Injective (L.baseChange ℚ_[ℓ]) := by
-    rw [LinearMap.baseChange_eq_lTensor]
+    rw [LinearMap.baseChange_eq_ltensor]
     exact Module.Flat.lTensor_preserves_injective_linearMap L hL
   exact (extendScalarsPadicEquiv H).symm.injective.comp
     (h.comp (isBaseChange_integralSubmoduleInclusion Irat).equiv.symm.injective)
@@ -298,7 +297,7 @@ public theorem injective_rationalLift (hL : Function.Injective L) :
 /-- **The rationalization intertwines an integral matrix**: if `L (A v) = c (L v)` on the integral
 vectors, then the rationalization carries `A` on `I_ℚ` to `c ⊗ ℚ_ℓ`. -/
 public theorem rationalLift_mulVec (A : Matrix (Fin r) (Fin r) ℤ_[ℓ]) (c : H ⟶ H)
-    (hc : ∀ (v : integralSubmodule Irat) (hv : A *ᵥ v.val ∈ integralSubmodule Irat),
+    (hc : ∀ (v : integralSubmodule Irat) (hv : A *ᵥ v.1 ∈ integralSubmodule Irat),
       L ⟨_, hv⟩ = c.hom (L v))
     (z : Irat) (hz : (A.map (algebraMap ℤ_[ℓ] ℚ_[ℓ])) *ᵥ (z : Fin r → ℚ_[ℓ]) ∈ Irat) :
     rationalLift H L ⟨_, hz⟩ =
@@ -306,22 +305,22 @@ public theorem rationalLift_mulVec (A : Matrix (Fin r) (Fin r) ℤ_[ℓ]) (c : H
         (rationalLift H L z) := by
   obtain ⟨N, v, hv⟩ := exists_padicVecInclusion_eq_pow_smul (z : Fin r → ℚ_[ℓ])
   have hvI : v ∈ integralSubmodule Irat := by
-    change padicVecInclusion v ∈ Irat
+    show padicVecInclusion v ∈ Irat
     rw [hv]
-    exact Irat.smul_mem _ z.property
+    exact Irat.smul_mem _ z.2
   have hAv : padicVecInclusion (A *ᵥ v) =
       ((ℓ : ℚ_[ℓ]) ^ N) • ((A.map (algebraMap ℤ_[ℓ] ℚ_[ℓ])) *ᵥ (z : Fin r → ℚ_[ℓ])) := by
     rw [← Matrix.mulVec_smul, ← hv]
     funext i
     exact RingHom.map_mulVec (algebraMap ℤ_[ℓ] ℚ_[ℓ]) A v i
   have hAvI : A *ᵥ v ∈ integralSubmodule Irat := by
-    change padicVecInclusion (A *ᵥ v) ∈ Irat
+    show padicVecInclusion (A *ᵥ v) ∈ Irat
     rw [hAv]
     exact Irat.smul_mem _ hz
   have hℓ : ((ℓ : ℚ_[ℓ]) ^ N) ≠ 0 :=
     pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero)
   refine smul_right_injective _ hℓ ?_
-  change ((ℓ : ℚ_[ℓ]) ^ N) • rationalLift H L ⟨_, hz⟩ =
+  show ((ℓ : ℚ_[ℓ]) ^ N) • rationalLift H L ⟨_, hz⟩ =
     ((ℓ : ℚ_[ℓ]) ^ N) • ((ModuleCat.extendScalars.{0, 0, w} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map c).hom
       (rationalLift H L z)
   rw [← map_smul, ← map_smul, ← map_smul]

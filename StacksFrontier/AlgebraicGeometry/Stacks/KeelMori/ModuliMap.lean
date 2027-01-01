@@ -100,7 +100,7 @@ theorem s_comp_u (i j : C.ι) : yoneda.map (C.s i j) ≫ u hC i = yoneda.map (C.
 
 /-- The 1-morphism `𝒳 i ⟶ M`, the moduli map of `𝒳 i` followed by `u i`. -/
 noncomputable abbrev φu (i : C.ι) : (C.obj i).val ⟶ fibredCategory B S hS (Mq hC) :=
-  (C.f i).hom ≫ (associatedMap B S hS (u hC i)).val
+  (C.f i).hom ≫ (associatedMap B S hS (u hC i)).1
 
 /-- An object of `𝒳 i ×_𝒳 𝒳 j` from two objects joined by a vertical morphism of `𝒳`. -/
 noncomputable def pairObj {i j : C.ι} (y : (C.obj i).val.val.obj) (y' : (C.obj j).val.val.obj)
@@ -130,13 +130,13 @@ theorem pr₂_obj_pairObj {i j : C.ι} (y : (C.obj i).val.val.obj) (y' : (C.obj 
 
 /-- If `p ≫ f k` factors as `φ i j ≫ s`, then `φu k` sends `p c` to the image of `φ i j c`. -/
 private theorem φu_obj_eq_of_φ_comp {i j k : C.ι} (p : C.X i j ⟶ C.obj k) (s : C.N i j ⟶ C.M k)
-    (h : (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map s)).val = p.hom ≫ (C.f k).hom)
+    (h : (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map s)).1 = p.hom ≫ (C.f k).hom)
     (c : (C.X i j).val.val.obj) : (φu hC k).hom.obj (p.hom.hom.obj c) =
-      (associatedMap B S hS (yoneda.map s ≫ u hC k)).val.hom.obj ((C.φ i j).hom.hom.obj c) :=
+      (associatedMap B S hS (yoneda.map s ≫ u hC k)).1.hom.obj ((C.φ i j).hom.hom.obj c) :=
   calc (φu hC k).hom.obj (p.hom.hom.obj c)
-      = ((p.hom ≫ (C.f k).hom) ≫ (associatedMap B S hS (u hC k)).val).hom.obj c := rfl
-    _ = (((C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map s)).val) ≫
-          (associatedMap B S hS (u hC k)).val).hom.obj c := by rw [h]
+      = ((p.hom ≫ (C.f k).hom) ≫ (associatedMap B S hS (u hC k)).1).hom.obj c := rfl
+    _ = (((C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map s)).1) ≫
+          (associatedMap B S hS (u hC k)).1).hom.obj c := by rw [h]
     _ = _ := by rw [associatedMap_comp]; rfl
 
 /-- **The family `f i ≫ u i` is compatible along the cover.** -/
@@ -226,7 +226,7 @@ theorem exists_etaleCover_lifts (x : 𝒳.val.val.obj) :
         (PresheafOfCategories.sliceElementsEquivalenceOver _)
         (ChartBaseChange.chartMap (C.map i) (objHom x) (eK i)) (Over.mk l) rfl).symm.trans ?_
       rw [← hfU i]
-      change (PresheafOfCategories.sectionOfObj
+      show (PresheafOfCategories.sectionOfObj
         (PresheafOfCategories.sliceElementsEquivalenceOver (W i)) (Over.mk l) rfl) ≫ fU i = _
       rw [ChartBaseChange.sectionOfObj_sliceElementsEquivalenceOver']
       simp
@@ -299,7 +299,7 @@ noncomputable def moduliMap :
 
 /-- **The squares `g i ≫ f = f i ≫ u i` commute** (the diagrams (0DUU) of the source). -/
 theorem map_comp_moduliMap (i : C.ι) :
-    (C.map i).hom ≫ (moduliMap hC).hom = (C.f i).hom ≫ (associatedMap B S hS (u hC i)).val :=
+    (C.map i).hom ≫ (moduliMap hC).hom = (C.f i).hom ≫ (associatedMap B S hS (u hC i)).1 :=
   comp_glueHom (isSheaf_Mq hC) (liftsLocally_map C) (compatibleAlong_φu hC) i
 
 /-- **A 1-morphism out of `𝒳` into a sheaf is determined by its restrictions to the cover.** -/
@@ -324,7 +324,7 @@ theorem obj_eq_mk_elementOf {𝒜 : AlgebraicStacks.{u, w} B S hS} {N : BigFppfO
 /-- The 1-morphism associated with `u i` sends the object given by `n : V ⟶ M i` to the object
 given by the image of `n` under `u i`. -/
 theorem u_obj (i : C.ι) {V : BigFppfOver B S hS} (n : V ⟶ C.M i) :
-    (associatedMap B S hS (u hC i)).val.hom.obj
+    (associatedMap B S hS (u hC i)).1.hom.obj
       (⟨V, Discrete.mk n⟩ : (fibredCategory B S hS (yoneda.obj (C.M i))).val.obj) =
       ⟨V, Discrete.mk ((u hC i).app (op V) n)⟩ :=
   associatedMap_obj B S hS _ _
@@ -362,7 +362,7 @@ theorem moduliMap_injective_geometricPoints (k : Type u) [Field k] [IsAlgClosed 
       ((moduliMap hC).hom.hom.map m)
       (by have := hm; exact Functor.isHomLift_map_of_comp_eq (moduliMap hC).hom.hom.w (𝟙 V) m)
     refine e₁.symm.trans ((congrArg (fun G => G.hom.obj y) (map_comp_moduliMap hC j)).trans ?_)
-    change (associatedMap B S hS (u hC j)).val.hom.obj ((C.f j).hom.hom.obj y) = _
+    show (associatedMap B S hS (u hC j)).1.hom.obj ((C.f j).hom.hom.obj y) = _
     rw [hn, u_obj]
   have hM := (himg a y₁ x₁ n₁ m₁ hm₁ hn₁).symm.trans (h.trans (himg b y₂ x₂ n₂ m₂ hm₂ hn₂))
   have hel : (u hC a).app (op V) n₁ = (u hC b).app (op V) n₂ := by

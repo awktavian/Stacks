@@ -51,10 +51,9 @@ itself and against no auxiliary choices.
 
 ## Implementation notes
 
-**Every coherence identity is isolated in free objects.** `coherence_powAdd_assoc_zero` and
-`coherence_powAdd_assoc_step` mention no tensor power at all (the triangle identity is Mathlib's
-`CategoryTheory.MonoidalCategory.triangle_assoc_comp_right`); each is proved by the `monoidal`
-tactic, which cannot see through
+**Every coherence identity is isolated in free objects.** `coherence_powAdd_assoc_zero`,
+`coherence_powAdd_assoc_step` and `coherence_triangle_powAdd_one` mention no tensor power at
+all; each is proved by the `monoidal` tactic, which cannot see through
 `Stacks.TensorPowers.natTensorPow` whatever the transparency setting. This is the discipline the
 sibling file established and the reason no proof here calls `monoidal` on a goal about powers.
 
@@ -121,6 +120,11 @@ theorem coherence_powAdd_assoc_step {A B K M Q R : C} (g : B ⊗ K ⟶ Q) (r : A
       (α_ A B (K ⊗ M)).hom ≫ (A ◁ ((α_ B K M).inv ≫ (g ▷ M))) ≫ (α_ A Q M).inv ≫ (r ▷ M) := by
   monoidal
 
+/-- The triangle identity, in the form the degree-one normalisation needs. -/
+theorem coherence_triangle_powAdd_one {A B : C} :
+    (α_ A (𝟙_ C) B).inv ≫ ((ρ_ A).hom ▷ B) = A ◁ (λ_ B).hom := by
+  monoidal
+
 end Coherence
 
 section Assoc
@@ -148,7 +152,7 @@ theorem powAdd_assoc (L : C) (n m : ℕ) : ∀ k : ℕ,
         (natTensorPow L n ◁ powAdd L m k) ≫ powAdd L n (m + k) ≫
           powCongr L (Nat.add_assoc n m k).symm
   | 0 => by
-      change (powAdd L n m ▷ 𝟙_ C) ≫ (ρ_ (natTensorPow L (n + m))).hom =
+      show (powAdd L n m ▷ 𝟙_ C) ≫ (ρ_ (natTensorPow L (n + m))).hom =
         (α_ (natTensorPow L n) (natTensorPow L m) (𝟙_ C)).hom ≫
           (natTensorPow L n ◁ (ρ_ (natTensorPow L m)).hom) ≫
             powAdd L n m ≫ 𝟙 (natTensorPow L (n + m))
@@ -157,7 +161,7 @@ theorem powAdd_assoc (L : C) (n m : ℕ) : ∀ k : ℕ,
   | k + 1 => by
       have he : powCongr L (Nat.add_assoc n m (k + 1)).symm =
           powCongr L (Nat.add_assoc n m k).symm ▷ L := (powCongr_whiskerRight L _ _).symm
-      change (powAdd L n m ▷ (natTensorPow L k ⊗ L)) ≫
+      show (powAdd L n m ▷ (natTensorPow L k ⊗ L)) ≫
           (α_ (natTensorPow L (n + m)) (natTensorPow L k) L).inv ≫ (powAdd L (n + m) k ▷ L) =
         (α_ (natTensorPow L n) (natTensorPow L m) (natTensorPow L k ⊗ L)).hom ≫
           (natTensorPow L n ◁ ((α_ (natTensorPow L m) (natTensorPow L k) L).inv ≫
@@ -177,7 +181,7 @@ isomorphisms satisfying associativity is determined by its value in degree `(n, 
 theorem powAdd_one_right (L : C) (n : ℕ) :
     powAdd L n 1 = natTensorPow L n ◁ (λ_ L).hom := by
   rw [powAdd_succ, powAdd_zero]
-  exact triangle_assoc_comp_right _ _
+  exact coherence_triangle_powAdd_one
 
 end Assoc
 
@@ -208,7 +212,7 @@ def powAddIso (L : C) : (n m : ℕ) →
 theorem powAddIso_hom (L : C) : ∀ (n m : ℕ), (powAddIso L n m).hom = powAdd L n m
   | _, 0 => rfl
   | n, m + 1 => by
-      change (α_ (natTensorPow L n) (natTensorPow L m) L).inv ≫
+      show (α_ (natTensorPow L n) (natTensorPow L m) L).inv ≫
         ((powAddIso L n m).hom ▷ L) = powAdd L n (m + 1)
       rw [powAddIso_hom L n m, powAdd_succ]
 

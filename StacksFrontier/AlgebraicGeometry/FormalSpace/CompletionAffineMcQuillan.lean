@@ -164,7 +164,7 @@ theorem hasImageIn_supportedPoints_iff
           B S hS (yoneda.obj (affineOver B S hS hA f))) ∈ T at hx
     rwa [key, Space.schemePointRepresentative_point] at hx
   · intro h p
-    change Space.pointsToScheme B S hS (affineOver B S hS hA f)
+    show Space.pointsToScheme B S hS (affineOver B S hS hA f)
       ((Space.FieldValuedPoint.map B S hS (yoneda.obj U) (yoneda.map g) p).class
         B S hS (yoneda.obj (affineOver B S hS hA f))) ∈ T
     rw [key]
@@ -189,10 +189,10 @@ instance nonempty_supportIndex (I : Ideal A) : Nonempty (SupportIndex I) :=
 /-- The index `SupportIndex I` is directed: the intersection of two ideals with the radical of
 `I` again has the radical of `I`, and bounds both for reverse inclusion. -/
 instance isDirected_supportIndex (I : Ideal A) : IsDirected (SupportIndex I) (· ≤ ·) := by
-  refine ⟨fun i j ↦ ⟨ULift.up (OrderDual.toDual ⟨i.down.val ⊓ j.down.val, ?_⟩), ?_, ?_⟩⟩
-  · rw [Ideal.radical_inf, i.down.property, j.down.property, inf_idem]
-  · exact (inf_le_left : i.down.val ⊓ j.down.val ≤ i.down.val)
-  · exact (inf_le_right : i.down.val ⊓ j.down.val ≤ j.down.val)
+  refine ⟨fun i j ↦ ⟨ULift.up (OrderDual.toDual ⟨i.down.1 ⊓ j.down.1, ?_⟩), ?_, ?_⟩⟩
+  · rw [Ideal.radical_inf, i.down.2, j.down.2, inf_idem]
+  · exact (inf_le_left : i.down.1 ⊓ j.down.1 ≤ i.down.1)
+  · exact (inf_le_right : i.down.1 ⊓ j.down.1 ≤ j.down.1)
 
 /-! ### The diagram of quotient spectra -/
 
@@ -217,9 +217,9 @@ variable (I : Ideal A)
 structure morphism being the one induced by `A ⧸ J` together with `Spec A ⟶ S`. -/
 def supportStage (J : SupportIdeal I) : BigAffineFppf B S hS :=
   ⟨Over.mk (ObjectProperty.homMk
-      (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f) :
-        B.obj (contains_spec_quotient_of_contains B hA J.val) ⟶ B.obj hS), by
-    change IsAffine (Spec (.of (A ⧸ J.val)))
+      (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f) :
+        B.obj (contains_spec_quotient_of_contains B hA J.1) ⟶ B.obj hS), by
+    change IsAffine (Spec (.of (A ⧸ J.1)))
     infer_instance⟩
 
 /-- Composing the quotient map by `J` with the factor map `A ⧸ J → A ⧸ K` gives the quotient
@@ -230,21 +230,21 @@ theorem ofHom_mk_comp_ofHom_factor {J K : Ideal A} (h : J ≤ K) :
   CommRingCat.hom_ext (RingHom.ext fun x ↦ Ideal.Quotient.factor_mk h x)
 
 /-- The morphism of quotient spectra over `S` induced by an inclusion of ideals. -/
-def supportTransition {J K : SupportIdeal I} (h : J.val ≤ K.val) :
+def supportTransition {J K : SupportIdeal I} (h : J.1 ≤ K.1) :
     supportStage B S hS hA f I K ⟶ supportStage B S hS hA f I J :=
   ObjectProperty.homMk <| Over.homMk
-    (U := (supportStage B S hS hA f I K).obj) (V := (supportStage B S hS hA f I J).obj)
+    (U := (supportStage B S hS hA f I K).1) (V := (supportStage B S hS hA f I J).1)
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))))
     (by
       apply ObjectProperty.hom_ext
       change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
-          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f =
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.val)) ≫ f
+          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f =
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.1)) ≫ f
       rw [← Category.assoc, ← Spec.map_comp, ofHom_mk_comp_ofHom_factor])
 
 /-- An inclusion of indices of the diagram is the reverse inclusion of the ideals. -/
 theorem supportIndex_le {I : Ideal A} {J K : SupportIndex I} (g : J ⟶ K) :
-    K.down.val ≤ J.down.val := by
+    K.down.1 ≤ J.down.1 := by
   have h : J ≤ K := leOfHom g
   exact h
 
@@ -302,14 +302,13 @@ theorem isThickening_supportDiagram_map {J K : SupportIndex I} (g : J ⟶ K) :
     Stacks.Thickenings.IsThickening
       ((BigAffineFppf.toScheme B S hS).map ((supportDiagram B S hS hA f I).map g)) := by
   constructor
-  · change IsClosedImmersion
+  · show IsClosedImmersion
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (supportIndex_le g))))
     exact IsClosedImmersion.spec_of_surjective _
       (Ideal.Quotient.factor_surjective (supportIndex_le g))
-  · change Function.Surjective
+  · show Function.Surjective
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (supportIndex_le g))))
-    exact surjective_spec_support_factor (J.down.property.trans
-        K.down.property.symm) (supportIndex_le g)
+    exact surjective_spec_support_factor (J.down.2.trans K.down.2.symm) (supportIndex_le g)
 
 /-! ### The quotient stages as sections of the completion -/
 
@@ -328,7 +327,7 @@ theorem supportedPoints_zeroLocus :
     refine ⟨fun hp q hq ↦ ?_, fun h ↦ h p rfl⟩
     have hcl := congrArg (Space.pointsToScheme B S hS (affineOver B S hS hA f)) hq
     rw [hmem, hmem] at hcl
-    change Space.schemePoint B S hS (affineOver B S hS hA f) q ∈
+    show Space.schemePoint B S hS (affineOver B S hS hA f) q ∈
       PrimeSpectrum.zeroLocus (I : Set A)
     rw [hcl]
     exact hp
@@ -353,24 +352,24 @@ abbrev zeroLocusCompletion : Sheaf (BigFppfOver.topology B S hS) (Type (u + 1)) 
 def supportStageToAffine (J : SupportIdeal I) :
     ((BigAffineFppf.inclusion B S hS).obj (supportStage B S hS hA f I J)) ⟶
       affineOver B S hS hA f :=
-  Over.homMk (U := (supportStage B S hS hA f I J).obj) (V := affineOver B S hS hA f)
-    (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val))))
+  Over.homMk (U := (supportStage B S hS hA f I J).1) (V := affineOver B S hS hA f)
+    (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1))))
     (by
       apply ObjectProperty.hom_ext
-      change Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f =
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f
+      change Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f =
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f
       rfl)
 
 /-- The morphisms to `Spec A` are compatible with the transition morphisms of the diagram. -/
-theorem supportStageToAffine_transition {J K : SupportIdeal I} (h : J.val ≤ K.val) :
+theorem supportStageToAffine_transition {J K : SupportIdeal I} (h : J.1 ≤ K.1) :
     ((BigAffineFppf.inclusion B S hS).map (supportTransition B S hS hA f I h)) ≫
         supportStageToAffine B S hS hA f I J =
       supportStageToAffine B S hS hA f I K := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) =
-    Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.val))
+  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) =
+    Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.1))
   rw [← Spec.map_comp, ofHom_mk_comp_ofHom_factor]
 
 /-- Each quotient stage is supported on the zero locus of `I`: its morphism to `Spec A` has
@@ -383,10 +382,10 @@ theorem supportStage_hasImageIn (J : SupportIdeal I) :
       (supportStageToAffine B S hS hA f I J) := by
   rw [hasImageIn_zeroLocusPoints_iff]
   intro x
-  change ∀ a, a ∈ (I : Set A) → Ideal.Quotient.mk J.val a ∈ x.asIdeal
+  show ∀ a, a ∈ (I : Set A) → Ideal.Quotient.mk J.1 a ∈ x.asIdeal
   intro a ha
-  obtain ⟨n, hn⟩ : a ∈ J.val.radical := by
-    rw [J.property]
+  obtain ⟨n, hn⟩ : a ∈ J.1.radical := by
+    rw [J.2]
     exact Ideal.le_radical ha
   refine x.isPrime.mem_of_pow_mem n ?_
   rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem.mpr hn]
@@ -424,13 +423,13 @@ private theorem sheafify_map_toSheafify_app {P : (BigFppfOver B S hS)ᵒᵖ ⥤ 
 
 /-- The canonical sections over the quotient stages are compatible with restriction along the
 transition morphisms. -/
-theorem supportStageSection_transition {J K : SupportIdeal I} (h : J.val ≤ K.val) :
+theorem supportStageSection_transition {J K : SupportIdeal I} (h : J.1 ≤ K.1) :
     (zeroLocusCompletion B S hS hA f I).obj.map
         ((BigAffineFppf.inclusion B S hS).map (supportTransition B S hS hA f I h)).op
         (supportStageSection B S hS hA f I J) =
       supportStageSection B S hS hA f I K := by
   exact sheafify_map_toSheafify_app B S hS _ _ _ <|
-    Subtype.ext <| ULift.ext <| supportStageToAffine_transition B S hS hA f I h
+    Subtype.ext <| ULift.ext _ _ <| supportStageToAffine_transition B S hS hA f I h
 
 /-- The morphism from a quotient stage into the completion `X_{/V(I)}`, corresponding under
 Yoneda's lemma for sheaves to the canonical section over that stage. -/
@@ -477,7 +476,7 @@ theorem supportComparison_stage (J : SupportIdeal I) :
 
 /-- The morphism of the index attached to a reverse inclusion of ideals with the same zero
 locus. -/
-def supportIndexHom {I : Ideal A} {J K : SupportIdeal I} (h : K.val ≤ J.val) :
+def supportIndexHom {I : Ideal A} {J K : SupportIdeal I} (h : K.1 ≤ J.1) :
     (ULift.up J : SupportIndex I) ⟶ ULift.up K :=
   homOfLE (by exact h)
 
@@ -486,10 +485,10 @@ quotient stage. The corresponding ring map `ρ : A → Γ(U, 𝒪)` has `I` insi
 kernel, so `I ⊓ ker ρ` is an ideal with the same zero locus as `I` through which `ρ`
 factors. -/
 theorem exists_supportStage_factor (U : BigAffineFppf B S hS)
-    (g : U.obj ⟶ affineOver B S hS hA f)
+    (g : U.1 ⟶ affineOver B S hS hA f)
     (hg : Space.HasImageIn B S hS (yoneda.obj (affineOver B S hS hA f))
-      (zeroLocusPoints B S hS hA f I) U.obj g) :
-    ∃ (J : SupportIdeal I) (k : U.obj ⟶ (supportStage B S hS hA f I J).obj),
+      (zeroLocusPoints B S hS hA f I) U.1 g) :
+    ∃ (J : SupportIdeal I) (k : U.1 ⟶ (supportStage B S hS hA f I J).1),
       k ≫ supportStageToAffine B S hS hA f I J = g := by
   let X := (BigAffineFppf.toScheme B S hS).obj U
   let γ : X ⟶ Spec (.of A) := (BigFppfOver.toScheme B S hS).map g
@@ -499,7 +498,7 @@ theorem exists_supportStage_factor (U : BigAffineFppf B S hS)
   have hrad : I ≤ (RingHom.ker ρ).radical := by
     intro a ha
     have hnil : IsNilpotent (ρ a) := nilpotent_iff_mem_prime.mpr fun P hP => by
-      have ht := (hasImageIn_zeroLocusPoints_iff B S hS hA f I U.obj g).mp hg
+      have ht := (hasImageIn_zeroLocusPoints_iff B S hS hA f I U.1 g).mp hg
         (X.isoSpec.inv (⟨P, hP⟩ : PrimeSpectrum Γ(X, ⊤)))
       have ht' : (Spec.map (CommRingCat.ofHom ρ)) (⟨P, hP⟩ : PrimeSpectrum Γ(X, ⊤)) ∈
           PrimeSpectrum.zeroLocus (I : Set A) := by
@@ -512,19 +511,19 @@ theorem exists_supportStage_factor (U : BigAffineFppf B S hS)
     (Ideal.radical_isRadical (RingHom.ker ρ)).radical_le_iff.mpr hrad
   let J : SupportIdeal I := ⟨I ⊓ RingHom.ker ρ, by
     rw [Ideal.radical_inf, inf_eq_left.mpr hle]⟩
-  let ψ := Ideal.Quotient.lift J.val ρ fun a ha => RingHom.mem_ker.mp (Ideal.mem_inf.mp ha).2
-  have hψ : ψ.comp (Ideal.Quotient.mk J.val) = ρ := by
+  let ψ := Ideal.Quotient.lift J.1 ρ fun a ha => RingHom.mem_ker.mp (Ideal.mem_inf.mp ha).2
+  have hψ : ψ.comp (Ideal.Quotient.mk J.1) = ρ := by
     ext a
     rfl
-  let κ : X ⟶ Spec (.of (A ⧸ J.val)) := X.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom ψ)
-  have hκ : κ ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) = γ := by
+  let κ : X ⟶ Spec (.of (A ⧸ J.1)) := X.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom ψ)
+  have hκ : κ ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) = γ := by
     dsimp only [κ]
     rw [Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hψ, hρ,
       Iso.hom_inv_id_assoc]
-  let k : U.obj ⟶ (supportStage B S hS hA f I J).obj := Over.homMk (ObjectProperty.homMk κ) (by
+  let k : U.1 ⟶ (supportStage B S hS hA f I J).1 := Over.homMk (ObjectProperty.homMk κ) (by
     apply ObjectProperty.hom_ext
-    change κ ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f =
-      B.inclusion.map U.obj.hom
+    show κ ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f =
+      B.inclusion.map U.1.hom
     rw [← Category.assoc, hκ]
     exact congrArg (fun t => B.inclusion.map t) g.w)
   refine ⟨J, k, ?_⟩
@@ -535,15 +534,15 @@ theorem exists_supportStage_factor (U : BigAffineFppf B S hS)
 /-- Each morphism `Spec (A ⧸ J) ⟶ Spec A` is a monomorphism, being a closed immersion. -/
 private theorem supportStageToAffine_mono (J : SupportIdeal I) :
     Mono (supportStageToAffine B S hS hA f I J) := by
-  have := isClosedImmersion_spec_map_mk J.val
+  have := isClosedImmersion_spec_map_mk J.1
   have : Mono ((BigFppfOver.toScheme B S hS).map (supportStageToAffine B S hS hA f I J)) :=
-    inferInstanceAs (Mono (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val))))
+    inferInstanceAs (Mono (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1))))
   exact Functor.mono_of_mono_map (BigFppfOver.toScheme B S hS) inferInstance
 
 /-- A section through a quotient stage, followed by the colimit insertion, agrees with the
 section through any later stage. -/
 private theorem sheafifiedYoneda_map_comp_colimit_ι {M L : SupportIdeal I}
-    {U : BigFppfOver B S hS} (m : U ⟶ (supportStage B S hS hA f I M).obj)
+    {U : BigFppfOver B S hS} (m : U ⟶ (supportStage B S hS hA f I M).1)
     (jm : (ULift.up M : SupportIndex I) ⟶ ULift.up L) :
     (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map m ≫
         colimit.ι (supportSheafDiagram B S hS hA f I) (ULift.up M) =
@@ -559,27 +558,26 @@ private theorem sheafifiedYoneda_map_comp_colimit_ι {M L : SupportIdeal I}
 colimit: they agree after passing to the intersection of the two ideals, whose zero locus is
 again `V(I)`, because the morphism of that smaller stage to `Spec A` is a monomorphism. -/
 private theorem supportStageLift_eq {J K : SupportIdeal I} {U : BigFppfOver B S hS}
-    (k : U ⟶ (supportStage B S hS hA f I J).obj) (l : U ⟶ (supportStage B S hS hA f I K).obj)
+    (k : U ⟶ (supportStage B S hS hA f I J).1) (l : U ⟶ (supportStage B S hS hA f I K).1)
     (h : k ≫ supportStageToAffine B S hS hA f I J =
       l ≫ supportStageToAffine B S hS hA f I K) :
     (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map k ≫
         colimit.ι (supportSheafDiagram B S hS hA f I) (ULift.up J) =
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map l ≫
         colimit.ι (supportSheafDiagram B S hS hA f I) (ULift.up K) := by
-  let L : SupportIdeal I := ⟨J.val ⊓ K.val,
-      by rw [Ideal.radical_inf, J.property, K.property, inf_idem]⟩
+  let L : SupportIdeal I := ⟨J.1 ⊓ K.1, by rw [Ideal.radical_inf, J.2, K.2, inf_idem]⟩
   let j : (ULift.up J : SupportIndex I) ⟶ ULift.up L :=
-    supportIndexHom (show L.val ≤ J.val from inf_le_left)
+    supportIndexHom (show L.1 ≤ J.1 from inf_le_left)
   let k' : (ULift.up K : SupportIndex I) ⟶ ULift.up L :=
-    supportIndexHom (show L.val ≤ K.val from inf_le_right)
+    supportIndexHom (show L.1 ≤ K.1 from inf_le_right)
   have hj : (BigAffineFppf.inclusion B S hS).map ((supportDiagram B S hS hA f I).map j) ≫
         supportStageToAffine B S hS hA f I L =
       supportStageToAffine B S hS hA f I J :=
-    supportStageToAffine_transition B S hS hA f I (show L.val ≤ J.val from inf_le_left)
+    supportStageToAffine_transition B S hS hA f I (show L.1 ≤ J.1 from inf_le_left)
   have hk : (BigAffineFppf.inclusion B S hS).map ((supportDiagram B S hS hA f I).map k') ≫
         supportStageToAffine B S hS hA f I L =
       supportStageToAffine B S hS hA f I K :=
-    supportStageToAffine_transition B S hS hA f I (show L.val ≤ K.val from inf_le_right)
+    supportStageToAffine_transition B S hS hA f I (show L.1 ≤ K.1 from inf_le_right)
   have := supportStageToAffine_mono B S hS hA f I L
   have he : k ≫ (BigAffineFppf.inclusion B S hS).map ((supportDiagram B S hS hA f I).map j) =
       l ≫ (BigAffineFppf.inclusion B S hS).map ((supportDiagram B S hS hA f I).map k') :=
@@ -593,9 +591,9 @@ private theorem supportStageLift_eq {J K : SupportIdeal I} {U : BigFppfOver B S 
 attached to a supported section there, obtained from a chosen factorization through a stage. -/
 private def supportSectionLift (U : BigAffineFppf B S hS)
     (x : (Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
-      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.obj)) :
-    (colimit (supportSheafDiagram B S hS hA f I)).obj.obj (Opposite.op U.obj) :=
-  let e := exists_supportStage_factor B S hS hA f I U x.val.down x.property
+      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.1)) :
+    (colimit (supportSheafDiagram B S hS hA f I)).obj.obj (Opposite.op U.1) :=
+  let e := exists_supportStage_factor B S hS hA f I U x.1.down x.2
   Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
     ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map e.choose_spec.choose ≫
       colimit.ι (supportSheafDiagram B S hS hA f I) (ULift.up e.choose))
@@ -604,33 +602,32 @@ private def supportSectionLift (U : BigAffineFppf B S hS)
 quotient stage, not just the chosen one. -/
 private theorem supportSectionLift_eq (U : BigAffineFppf B S hS)
     (x : (Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
-      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.obj))
-    (J : SupportIdeal I) (k : U.obj ⟶ (supportStage B S hS hA f I J).obj)
-    (hk : k ≫ supportStageToAffine B S hS hA f I J = x.val.down) :
+      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.1))
+    (J : SupportIdeal I) (k : U.1 ⟶ (supportStage B S hS hA f I J).1)
+    (hk : k ≫ supportStageToAffine B S hS hA f I J = x.1.down) :
     supportSectionLift B S hS hA f I U x =
       Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
         ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map k ≫
           colimit.ι (supportSheafDiagram B S hS hA f I) (ULift.up J)) := by
   apply congrArg (Sheaf.sectionEquiv (BigFppfOver.topology B S hS))
   apply supportStageLift_eq B S hS hA f I
-  exact (exists_supportStage_factor B S hS hA f I U x.val.down
-      x.property).choose_spec.choose_spec.trans
+  exact (exists_supportStage_factor B S hS hA f I U x.1.down x.2).choose_spec.choose_spec.trans
     hk.symm
 
 /-- The sections attached to supported sections are natural in the affine object of the
 site. -/
 private theorem supportSectionLift_map {U V : BigAffineFppf B S hS} (g : U ⟶ V)
     (x : (Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
-      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op V.obj)) :
+      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op V.1)) :
     supportSectionLift B S hS hA f I U
         ((Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
           (zeroLocusPoints B S hS hA f I)).toFunctor.map g.hom.op x) =
       (colimit (supportSheafDiagram B S hS hA f I)).obj.map g.hom.op
         (supportSectionLift B S hS hA f I V x) := by
-  obtain ⟨J, k, hk⟩ := exists_supportStage_factor B S hS hA f I V x.val.down x.property
+  obtain ⟨J, k, hk⟩ := exists_supportStage_factor B S hS hA f I V x.1.down x.2
   rw [supportSectionLift_eq B S hS hA f I V x J k hk,
     supportSectionLift_eq B S hS hA f I U _ J (g.hom ≫ k) (by
-      change (g.hom ≫ k) ≫ _ = g.hom ≫ x.val.down
+      show (g.hom ≫ k) ≫ _ = g.hom ≫ x.1.down
       rw [Category.assoc, hk])]
   exact (congrArg (Sheaf.sectionEquiv (BigFppfOver.topology B S hS))
       ((congrArg (fun z => z ≫ colimit.ι (supportSheafDiagram B S hS hA f I) (ULift.up J))
@@ -644,27 +641,27 @@ private theorem supportSectionLift_map {U V : BigAffineFppf B S hS} (g : U ⟶ V
 supported section recovers the image of that section in the completion. -/
 private theorem zeroLocusCompletion_map_supportStageSection (U : BigAffineFppf B S hS)
     (x : (Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
-      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.obj))
-    (J : SupportIdeal I) (k : U.obj ⟶ (supportStage B S hS hA f I J).obj)
-    (hk : k ≫ supportStageToAffine B S hS hA f I J = x.val.down) :
+      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.1))
+    (J : SupportIdeal I) (k : U.1 ⟶ (supportStage B S hS hA f I J).1)
+    (hk : k ≫ supportStageToAffine B S hS hA f I J = x.1.down) :
     (zeroLocusCompletion B S hS hA f I).obj.map k.op (supportStageSection B S hS hA f I J) =
       (GrothendieckTopology.toSheafify (BigFppfOver.topology B S hS)
         (Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
-          (zeroLocusPoints B S hS hA f I)).toFunctor).app (Opposite.op U.obj) x := by
-  exact sheafify_map_toSheafify_app B S hS _ _ _ <| Subtype.ext <| ULift.ext hk
+          (zeroLocusPoints B S hS hA f I)).toFunctor).app (Opposite.op U.1) x := by
+  exact sheafify_map_toSheafify_app B S hS _ _ _ <| Subtype.ext <| ULift.ext _ _ hk
 
 /-- The comparison morphism sends the section attached to a supported section back to that
 section, which is one half of its being an isomorphism. -/
 private theorem supportSectionLift_comparison (U : BigAffineFppf B S hS)
     (x : (Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
-      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.obj)) :
-    (supportComparison B S hS hA f I).hom.app (Opposite.op U.obj)
+      (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.1)) :
+    (supportComparison B S hS hA f I).hom.app (Opposite.op U.1)
         (supportSectionLift B S hS hA f I U x) =
       (GrothendieckTopology.toSheafify (BigFppfOver.topology B S hS)
         (Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
-          (zeroLocusPoints B S hS hA f I)).toFunctor).app (Opposite.op U.obj) x := by
-  obtain ⟨J, k, hk⟩ := exists_supportStage_factor B S hS hA f I U x.val.down x.property
-  have step1 : (supportComparison B S hS hA f I).hom.app (Opposite.op U.obj)
+          (zeroLocusPoints B S hS hA f I)).toFunctor).app (Opposite.op U.1) x := by
+  obtain ⟨J, k, hk⟩ := exists_supportStage_factor B S hS hA f I U x.1.down x.2
+  have step1 : (supportComparison B S hS hA f I).hom.app (Opposite.op U.1)
         (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
           ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map k ≫
             colimit.ι (supportSheafDiagram B S hS hA f I) (ULift.up J))) =
@@ -702,11 +699,11 @@ private theorem supportComparison_comp_eq_id
     (β : zeroLocusCompletion B S hS hA f I ⟶ colimit (supportSheafDiagram B S hS hA f I))
     (hβ : ∀ (U : BigAffineFppf B S hS)
       (x : (Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
-        (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.obj)),
-      β.hom.app (Opposite.op U.obj)
+        (zeroLocusPoints B S hS hA f I)).toFunctor.obj (Opposite.op U.1)),
+      β.hom.app (Opposite.op U.1)
           ((GrothendieckTopology.toSheafify (BigFppfOver.topology B S hS)
             (Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
-              (zeroLocusPoints B S hS hA f I)).toFunctor).app (Opposite.op U.obj) x) =
+              (zeroLocusPoints B S hS hA f I)).toFunctor).app (Opposite.op U.1) x) =
         supportSectionLift B S hS hA f I U x) :
     supportComparison B S hS hA f I ≫ β = 𝟙 _ := by
   let C := Space.completionSubfunctor B S hS (yoneda.obj (affineOver B S hS hA f))
@@ -718,7 +715,7 @@ private theorem supportComparison_comp_eq_id
       supportStageToCompletion B S hS hA f I J.down ≫ β :=
     (Category.assoc _ _ _).symm.trans
       (congrArg (fun z => z ≫ β) (supportComparison_stage B S hS hA f I J.down))
-  let xJ : C.toFunctor.obj (Opposite.op (supportStage B S hS hA f I J.down).obj) :=
+  let xJ : C.toFunctor.obj (Opposite.op (supportStage B S hS hA f I J.down).1) :=
     ⟨ULift.up (supportStageToAffine B S hS hA f I J.down),
       supportStage_hasImageIn B S hS hA f I J.down⟩
   have hsec : Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
@@ -729,12 +726,12 @@ private theorem supportComparison_comp_eq_id
         (F := zeroLocusCompletion B S hS hA f I)).apply_symm_apply
       (supportStageSection B S hS hA f I J.down)
   have hid : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
-        (𝟙 (supportStage B S hS hA f I J.down).obj) ≫
+        (𝟙 (supportStage B S hS hA f I J.down).1) ≫
           colimit.ι (supportSheafDiagram B S hS hA f I) (ULift.up J.down) =
       colimit.ι (supportSheafDiagram B S hS hA f I) J :=
     (congrArg (fun z => z ≫ colimit.ι (supportSheafDiagram B S hS hA f I) (ULift.up J.down))
       ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map_id
-        (supportStage B S hS hA f I J.down).obj)).trans (Category.id_comp _)
+        (supportStage B S hS hA f I J.down).1)).trans (Category.id_comp _)
   have hstage : supportStageToCompletion B S hS hA f I J.down ≫ β =
       colimit.ι (supportSheafDiagram B S hS hA f I) J :=
     (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
@@ -743,7 +740,7 @@ private theorem supportComparison_comp_eq_id
       ((Sheaf.sectionEquiv_comp (BigFppfOver.topology B S hS)
             (supportStageToCompletion B S hS hA f I J.down) β).trans
         ((congrArg (fun s => β.hom.app
-            (Opposite.op (supportStage B S hS hA f I J.down).obj) s) hsec).trans
+            (Opposite.op (supportStage B S hS hA f I J.down).1) s) hsec).trans
           (((hβ (supportStage B S hS hA f I J.down) xJ).trans
               (supportSectionLift_eq B S hS hA f I (supportStage B S hS hA f I J.down) xJ
                 J.down (𝟙 _) (Category.id_comp _))).trans
@@ -781,10 +778,10 @@ theorem isIso_supportComparison : IsIso (supportComparison B S hS hA f I) := by
     ⟨(BigFppfOver.topology B S hS).sheafifyLift α Q.property⟩
   have hηβ : η ≫ β.hom = α :=
     GrothendieckTopology.toSheafify_sheafifyLift (BigFppfOver.topology B S hS) α Q.property
-  have hβ (U : BigAffineFppf B S hS) (x : C.toFunctor.obj (Opposite.op U.obj)) :
-      β.hom.app (Opposite.op U.obj) (η.app (Opposite.op U.obj) x) =
+  have hβ (U : BigAffineFppf B S hS) (x : C.toFunctor.obj (Opposite.op U.1)) :
+      β.hom.app (Opposite.op U.1) (η.app (Opposite.op U.1) x) =
         supportSectionLift B S hS hA f I U x := by
-    change (η ≫ β.hom).app (Opposite.op U.obj) x = _
+    show (η ≫ β.hom).app (Opposite.op U.1) x = _
     rw [hηβ]
     exact congrArg (fun z => z.app (Opposite.op U) x)
       (Functor.IsCoverDense.sheafHom_restrict_eq α₀)
@@ -794,9 +791,9 @@ theorem isIso_supportComparison : IsIso (supportComparison B S hS hA f I) := by
     (zeroLocusCompletion B S hS hA f I).property
   apply (Functor.IsCoverDense.restrictHomEquivHom (G := t)).symm.injective
   ext U x
-  change (supportComparison B S hS hA f I).hom.app (Opposite.op U.unop.obj)
-    (β.hom.app (Opposite.op U.unop.obj) (η.app (Opposite.op U.unop.obj) x)) =
-      η.app (Opposite.op U.unop.obj) x
+  show (supportComparison B S hS hA f I).hom.app (Opposite.op U.unop.1)
+    (β.hom.app (Opposite.op U.unop.1) (η.app (Opposite.op U.unop.1) x)) =
+      η.app (Opposite.op U.unop.1) x
   rw [hβ]
   exact supportSectionLift_comparison B S hS hA f I U.unop x
 
@@ -840,40 +837,40 @@ sections over the stage of `J` are `A ⧸ J`, the ring `A` surjects onto each of
 classes of a single element of `A` form a compatible family. -/
 theorem hasSurjectiveSectionProjections_supportDiagram :
     HasSurjectiveSectionProjections B S hS (supportDiagram B S hS hA f I) := by
-  let χ : ∀ J : SupportIdeal I, CommRingCat.of (A ⧸ J.val) ≅
+  let χ : ∀ J : SupportIdeal I, CommRingCat.of (A ⧸ J.1) ≅
       Scheme.Γ.obj (Opposite.op ((BigAffineFppf.toScheme B S hS).obj
         (supportStage B S hS hA f I J))) :=
-    fun J ↦ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ J.val))).symm
+    fun J ↦ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ J.1))).symm
   have hcompat : ∀ {k l : SupportIndex I} (g : k ⟶ l) (a : A),
       Scheme.Γ.map (((BigAffineFppf.toScheme B S hS).map
             ((supportDiagram B S hS hA f I).map g)).op)
-          ((χ l.down).hom (Ideal.Quotient.mk l.down.val a)) =
-        (χ k.down).hom (Ideal.Quotient.mk k.down.val a) := by
+          ((χ l.down).hom (Ideal.Quotient.mk l.down.1 a)) =
+        (χ k.down).hom (Ideal.Quotient.mk k.down.1 a) := by
     intro k l g a
     let φ := CommRingCat.ofHom (Ideal.Quotient.factor (supportIndex_le g))
-    have hnat : φ ≫ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ k.down.val))).inv =
-        (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ l.down.val))).inv ≫
+    have hnat : φ ≫ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ k.down.1))).inv =
+        (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ l.down.1))).inv ≫
           Scheme.Γ.map ((Spec.map φ).op) :=
       (Scheme.ΓSpecIso_inv_naturality φ).trans
-        (congrArg (fun m ↦ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ l.down.val))).inv ≫ m)
+        (congrArg (fun m ↦ (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ l.down.1))).inv ≫ m)
           (Scheme.Γ_map_op (Spec.map φ)).symm)
-    have happ := congrArg (fun m : CommRingCat.of (A ⧸ l.down.val) ⟶
+    have happ := congrArg (fun m : CommRingCat.of (A ⧸ l.down.1) ⟶
         Scheme.Γ.obj (Opposite.op ((BigAffineFppf.toScheme B S hS).obj
-          (supportStage B S hS hA f I k.down))) ↦ m (Ideal.Quotient.mk l.down.val a)) hnat
-    have hφ : φ (Ideal.Quotient.mk l.down.val a) = Ideal.Quotient.mk k.down.val a :=
+          (supportStage B S hS hA f I k.down))) ↦ m (Ideal.Quotient.mk l.down.1 a)) hnat
+    have hφ : φ (Ideal.Quotient.mk l.down.1 a) = Ideal.Quotient.mk k.down.1 a :=
       Ideal.Quotient.factor_mk (supportIndex_le g) a
-    change Scheme.Γ.map ((Spec.map φ).op)
-        ((Scheme.ΓSpecIso (CommRingCat.of (A ⧸ l.down.val))).inv (Ideal.Quotient.mk l.down.val a)) =
-      (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ k.down.val))).inv (Ideal.Quotient.mk k.down.val a)
+    show Scheme.Γ.map ((Spec.map φ).op)
+        ((Scheme.ΓSpecIso (CommRingCat.of (A ⧸ l.down.1))).inv (Ideal.Quotient.mk l.down.1 a)) =
+      (Scheme.ΓSpecIso (CommRingCat.of (A ⧸ k.down.1))).inv (Ideal.Quotient.mk k.down.1 a)
     rw [← hφ]
     exact happ.symm
   intro i t
-  obtain ⟨a, ha⟩ : ∃ a : A, (χ i.down).hom (Ideal.Quotient.mk i.down.val a) = t := by
+  obtain ⟨a, ha⟩ : ∃ a : A, (χ i.down).hom (Ideal.Quotient.mk i.down.1 a) = t := by
     obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective ((χ i.down).inv t)
     exact ⟨w, by
       rw [hw]
       exact (χ i.down).inv_hom_id_apply t⟩
-  exact ⟨⟨fun k ↦ (χ k.unop.down).hom (Ideal.Quotient.mk k.unop.down.val a),
+  exact ⟨⟨fun k ↦ (χ k.unop.down).hom (Ideal.Quotient.mk k.unop.down.1 a),
     fun {_ _} g ↦ hcompat g.unop a⟩, ha⟩
 
 /-- The completion of an affine scheme along the zero locus of an ideal is a McQuillan affine

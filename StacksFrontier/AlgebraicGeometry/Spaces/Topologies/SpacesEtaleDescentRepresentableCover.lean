@@ -77,16 +77,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_SpacesEtaleDescentRepresentableCover :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_SpacesEtaleDescentRepresentableCover
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Representability of the overlap of two scheme-valued points -/
 
 /-- The fibre product of two morphisms from representable presheaves into an algebraic space
@@ -94,7 +84,7 @@ over `S` is representable: such a morphism is representable because the diagonal
 space is, and the fibre product of a representable morphism with a representable presheaf is
 represented by an object of the site. -/
 theorem isRepresentable_pullback_of_yoneda {Y : AlgebraicSpaces B S hS}
-    {T T' : BigFppfOver B S hS} (a : yoneda.obj T ⟶ Y.obj) (b : yoneda.obj T' ⟶ Y.obj) :
+    {T T' : BigFppfOver B S hS} (a : yoneda.obj T ⟶ Y.1) (b : yoneda.obj T' ⟶ Y.1) :
     (pullback a b).IsRepresentable := by
   have : HasBinaryProducts (BigFppfOver B S hS) :=
     hasBinaryProducts_of_hasTerminal_and_pullbacks _
@@ -114,7 +104,7 @@ to those is exactly the étale-local reduction the source performs, and is
 `AlgebraicGeometry.Space.isEquivalence_toDescentData_singleton_of_descentOverRepresentable`. -/
 abbrev SpacesEtaleDescentOverRepresentable
     (Q : MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)) : Prop :=
-  ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y'), Y'.obj.IsRepresentable → Q f'.hom →
+  ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y'), Y'.1.IsRepresentable → Q f'.hom →
     ((spacesEtalePseudofunctor B S hS).toDescentData (fun _ : Unit => f')).IsEquivalence
 
 /-- **The étale-local reduction of Stacks 0GFU to a scheme base.** Let `Q` be a property of

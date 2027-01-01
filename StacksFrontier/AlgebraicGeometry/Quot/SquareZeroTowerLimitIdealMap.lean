@@ -38,13 +38,14 @@ universe u v w v' u' u'' w'
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-open AlgebraicGeometry (RingedSite)
+open AlgebraicGeometry (RingedTopos)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
-variable {X : RingedSite.{u', v, w}} {B' : RingedSite.{u'', v', w'}}
+variable {X : RingedTopos.{v, u', w}} {B' : RingedTopos.{v', u'', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [B'.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [B'.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
+  [X.J.HasSheafCompose (forget CommRingCat.{w})]
   (S : RingedToposExtensionProblem X B')
   [Presheaf.IsLocallySurjective X.J S.baseReductionInverseImagePresheafHom]
 
@@ -89,7 +90,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **`𝒜 = lim Aₙ` as an extension of `f⁻¹𝒪_Y`-algebras** of `𝒪_{X₀}` by `lim 𝒪_{X₀} ⊗ Iₙ`, the
 algebra structure being the map from the inverse image of the thickened base. -/
 abbrev towerLimitAlgebraExtension :
-    Deformation.AlgebraExtension (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
+    Deformation.AlgebraExtension (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
       ((Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor
           (towerProblem ξ hsurj hsq e cR hcR c eLimit hc).f.toToposHom).map
           (towerProblem ξ hsurj hsq e cR hcR c eLimit hc).baseReduction ≫
@@ -102,7 +103,7 @@ abbrev towerLimitAlgebraExtension :
   algebraMap := towerProblemLimitBaseMap ξ c hsurj hsq e cR hcR eLimit hc
   algebraMap_reduction := towerProblemLimitBaseMap_reduction ξ c hsurj hsq e cR hcR eLimit hc
   kernelInclusion := Deformation.AlgebraExtension.InverseLimit.kernelInclusion.{u, u + 1, u}
-    (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) (towerRingSystem ξ)
+    (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) (towerRingSystem ξ)
     (towerRingReduction ξ) (fun n => towerExtension ξ hsurj hsq e he n (𝟙 _))
     (fun n => towerRingSystemExtensionIso ξ hsurj hsq e he n (𝟙 _))
     (fun n => towerRingSystemExtensionIso_hom_comp_reduction ξ hsurj hsq e he n (𝟙 _))
@@ -112,7 +113,7 @@ abbrev towerLimitAlgebraExtension :
 
 /-- The inverse image of the reduction of the thickened base is locally surjective. -/
 theorem isLocallySurjective_towerProblem_baseReductionInverseImage :
-    Presheaf.IsLocallySurjective (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
+    Presheaf.IsLocallySurjective (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
       (towerProblem ξ hsurj hsq e cR hcR c eLimit hc).baseReductionInverseImagePresheafHom :=
   Space.isLocallySurjective_inverseImage_map B S hS (towerStructureMap ξ 0)
     (towerProblem ξ hsurj hsq e cR hcR c eLimit hc).baseReduction
@@ -137,7 +138,7 @@ def towerLimitKernelMap :
 theorem towerProblem_c_comp_towerLimitKernelMap :
     (towerProblem ξ hsurj hsq e cR hcR c eLimit hc).c ≫
         (SheafOfModules.restrictScalars ((sheafCompose
-          (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
+          (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
           (forget₂ CommRingCat.{u} RingCat.{u})).map
             (towerProblem ξ hsurj hsq e cR hcR c eLimit hc).f.fSharpInverseImage)).map
           (towerLimitKernelMap ξ hsurj hsq e he cR hcR c eLimit hc) =
@@ -147,12 +148,12 @@ theorem towerProblem_c_comp_towerLimitKernelMap :
 
 /-- **`φ` carries the base ideal to the kernel**: the image in `𝒜` of a section of `f⁻¹𝒞_{Y₀/Y}`
 is the image of its value under `φ`. -/
-theorem towerLimitKernelMap_ideal (U : (Space.SmallEtale B S hS (towerSpace ξ 0).obj)ᵒᵖ)
+theorem towerLimitKernelMap_ideal (U : (Space.SmallEtale B S hS (towerSpace ξ 0).1)ᵒᵖ)
     (a : (towerProblem ξ hsurj hsq e cR hcR c eLimit hc).I.val.obj U) :
     (towerProblemLimitBaseMap ξ c hsurj hsq e cR hcR eLimit hc).hom.app U
         ((towerProblem ξ hsurj hsq e cR hcR c eLimit hc).idealInclusion.val.app U a) =
       (Deformation.AlgebraExtension.InverseLimit.kernelInclusion.{u, u + 1, u}
-        (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) (towerRingSystem ξ)
+        (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) (towerRingSystem ξ)
         (towerRingReduction ξ) (fun n => towerExtension ξ hsurj hsq e he n (𝟙 _))
         (fun n => towerRingSystemExtensionIso ξ hsurj hsq e he n (𝟙 _))
         (fun n => towerRingSystemExtensionIso_hom_comp_reduction ξ hsurj hsq e he n

@@ -163,7 +163,7 @@ theorem ne_zero_of_isCoordinateAt {A : X.Modules} {x : X} (hA : IsTrivializedNea
   obtain ⟨m, hm, hsa⟩ := ha
   intro h0
   refine ha0 ((hm.toGenericStalk hA).injective ?_)
-  change a • toGenericStalk A x m = (0 : X.functionField) • toGenericStalk A x m
+  show a • toGenericStalk A x m = (0 : X.functionField) • toGenericStalk A x m
   rw [zero_smul, ← hsa, h0]
 
 omit [IsLocallyNoetherian X] in
@@ -256,8 +256,8 @@ multiple is not public there, only as a `private` lemma of
 theorem properPushforward_zsmul_apply {X Y : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfFiniteType sX]
     (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] (f : X ⟶ Y) [IsProper f] (hf : f ≫ sY = sX)
     (k : ℤ) (n : ℤ) (c : CycleGroup C sX k) (y : Y) :
-    (properPushforward C sX sY f hf k (n • c)).val y =
-      n * (properPushforward C sX sY f hf k c).val y := by
+    (properPushforward C sX sY f hf k (n • c)).1 y =
+      n * (properPushforward C sX sY f hf k c).1 y := by
   have h : properPushforward C sX sY f hf k (n • c) =
       n • properPushforward C sX sY f hf k c :=
     map_zsmul (properPushforwardHom C sX sY f hf k) n c
@@ -291,31 +291,31 @@ theorem extendCycleGroup_firstChernCapRule_add
     · rw [IntegralComponentRule.totalize_eq _ W h.1 h.2,
         IntegralComponentRule.totalize_eq _ W h.1 h.2,
         IntegralComponentRule.totalize_eq _ W h.1 h.2]
-      change (properPushforward C (W.subschemeι ≫ p) p W.subschemeι rfl k
-          (chern₁ W h.1 h.2 + chern₂ W h.1 h.2)).val y = _
+      show (properPushforward C (W.subschemeι ≫ p) p W.subschemeι rfl k
+          (chern₁ W h.1 h.2 + chern₂ W h.1 h.2)).1 y = _
       rw [properPushforward_add]
       rfl
     · rw [IntegralComponentRule.totalize, IntegralComponentRule.totalize,
         IntegralComponentRule.totalize, dite_eq_right h, dite_eq_right h, dite_eq_right h]
       simp
   have hfin : ∀ chern : FirstChernComponentCycleRule C p k,
-      (Function.support fun z : X ↦ α.val z *
+      (Function.support fun z : X ↦ α.1 z *
         (firstChernCapRule C p k chern).toComponentRule.cycle z y).Finite :=
     fun chern ↦ (firstChernCapRule C p k chern).toComponentRule.finite_support_extendTerm
-      α.val.locallyFiniteSupport y
+      α.1.locallyFiniteSupport y
   have hL : ((firstChernCapRule C p k
-        (fun W hW hDim ↦ chern₁ W hW hDim + chern₂ W hW hDim)).extendCycleGroup α).val y =
-      ∑ᶠ z : X, α.val z *
+        (fun W hW hDim ↦ chern₁ W hW hDim + chern₂ W hW hDim)).extendCycleGroup α).1 y =
+      ∑ᶠ z : X, α.1 z *
         ((firstChernCapRule C p k chern₁).toComponentRule.cycle z y +
           (firstChernCapRule C p k chern₂).toComponentRule.cycle z y) := by
     refine finsum_congr fun z ↦ ?_
-    exact congrArg (fun w : ℤ ↦ α.val z * w) (htot (integralComponentAt z))
+    exact congrArg (fun w : ℤ ↦ α.1 z * w) (htot (integralComponentAt z))
   rw [hL]
-  have hsplit : ∀ z : X, α.val z *
+  have hsplit : ∀ z : X, α.1 z *
       ((firstChernCapRule C p k chern₁).toComponentRule.cycle z y +
         (firstChernCapRule C p k chern₂).toComponentRule.cycle z y) =
-      α.val z * (firstChernCapRule C p k chern₁).toComponentRule.cycle z y +
-        α.val z * (firstChernCapRule C p k chern₂).toComponentRule.cycle z y :=
+      α.1 z * (firstChernCapRule C p k chern₁).toComponentRule.cycle z y +
+        α.1 z * (firstChernCapRule C p k chern₂).toComponentRule.cycle z y :=
     fun z ↦ mul_add _ _ _
   rw [finsum_congr hsplit, finsum_add_distrib (hfin chern₁) (hfin chern₂)]
   rfl
@@ -375,12 +375,12 @@ theorem chernComponentCycle_tensorStalkTmul {Y : Scheme.{u}} (q : Y ⟶ C.S)
       ((chernComponentCycle C q hk hA s : CycleGroup C q k) : AlgebraicCycle Y ℤ) x +
         ((chernComponentCycle C q hk hB t : CycleGroup C q k) : AlgebraicCycle Y ℤ) x := rfl
   rw [hadd]
-  by_cases hx : ∃ Z : PrimeDivisor Y, Z.genericPoint = x
+  by_cases hx : ∃ Z : Divisors.PrimeDivisor Y, Z.genericPoint = x
   · obtain ⟨Z, rfl⟩ := hx
     rw [chernComponentCycle_genericPoint, chernComponentCycle_genericPoint,
       chernComponentCycle_genericPoint]
     exact orderOfVanishing_tensorStalkTmul (hA _) (hB _) (hAB _) hs ht
-  · have hne : ∀ Z : PrimeDivisor Y, Z.genericPoint ≠ x := fun Z hZ ↦ hx ⟨Z, hZ⟩
+  · have hne : ∀ Z : Divisors.PrimeDivisor Y, Z.genericPoint ≠ x := fun Z hZ ↦ hx ⟨Z, hZ⟩
     rw [chernComponentCycle_eq_zero _ _ hk _ _ x hne,
       chernComponentCycle_eq_zero _ _ hk _ _ x hne,
       chernComponentCycle_eq_zero _ _ hk _ _ x hne, add_zero]

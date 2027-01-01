@@ -504,10 +504,10 @@ theorem openTopRes_naturality (A : Thickening S)
   rw [appLE_top_top] at hR
   have hM := appLE_congr_hom (Scheme.homOfLE_ι A.thickening.target.scheme i.unop.le)
     W.unop (⊤ : W'.unop.toScheme.Opens)
-    (le_of_le_of_eq (fun x _ ↦ i.unop.le x.property)
+    (le_of_le_of_eq (fun x _ ↦ i.unop.le x.2)
       (congrArg (fun g : W'.unop.toScheme ⟶ A.thickening.target.scheme ↦ g ⁻¹ᵁ W.unop)
         (Scheme.homOfLE_ι A.thickening.target.scheme i.unop.le).symm))
-    (fun x _ ↦ i.unop.le x.property)
+    (fun x _ ↦ i.unop.le x.2)
   exact hL.trans (hM.symm.trans hR.symm)
 
 /-- **The comparison of the structure sheaf of the ambient scheme of `A` with the structure
@@ -600,7 +600,7 @@ theorem openTopRes_mem_crysBaseSections (W : A.thickening.target.scheme.Opens)
     (hs : s ∈ baseSections A.thickening.target S.S.scheme A.toBase.hom W) :
     openTopRes W s ∈ crysBaseSections S (A.restrictOpen W) := by
   obtain ⟨V, h, a, rfl⟩ := hs
-  exact ⟨V, fun x _ ↦ h x.property, a, (openTopRes_appLE A W V h _ a).symm⟩
+  exact ⟨V, fun x _ ↦ h x.2, a, (openTopRes_appLE A W V h _ a).symm⟩
 
 theorem openTopResInv_mem_baseSections (W : A.thickening.target.scheme.Opens)
     {s : Γ((A.restrictOpen W).thickening.target.scheme, ⊤)}

@@ -116,7 +116,8 @@ namespace Stacks.Cohomology.DerivedInternalHomPullback
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local implicit_reducible] structureSheafRing
-  StrictlyPerfect.structureSheafOfRings
+  StrictlyPerfect.structureSheafOfRings CategoryTheory.sheafCompose
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {Y : RingedSpace.{u, u}}
   [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]

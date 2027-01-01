@@ -136,10 +136,9 @@ raising the heartbeat limit is not available here.
 * every statement proved about the local factorisation is placed in its own declaration, because
   **the 200 000-heartbeat budget is per declaration.** Four distinct ways of exceeding it are
   recorded in
-  `StacksFrontier/AlgebraicGeometry/LocalCohomology/BitUniformityIII/TwistShiftLocal.lean`:
-  forcing the inverse of the `asIso` comparison isomorphism into `whnf`; making an equation that
-  names `associatedModuleSheafMap` the body of an `∃`, whose anonymous constructor then has to
-  compare that map's implicit `Decomposition` and `SetLike.GradedSMul`
+  `StacksFrontier/AlgebraicGeometry/LocalCohomology/BitUniformityIII/TwistShiftLocal.lean`: forcing the inverse of the `asIso` comparison isomorphism into `whnf`; making
+  an equation that names `associatedModuleSheafMap` the body of an `∃`, whose anonymous
+  constructor then has to compare that map's implicit `Decomposition` and `SetLike.GradedSMul`
   instances for the truncation; leaving the two sections of an `Eq` to be recovered from a
   pointwise hypothesis, which is a higher-order unification problem; and — the one that cost the
   factorisation itself — **destructuring anything by `rcases` while the goal is the
@@ -359,13 +358,6 @@ global sections of the canonical `𝒪_X(q) ⟶ 𝒪_{Yₙ}(q)`. -/
 def thickeningSections (n q : ℕ) : (I ^ q : Ideal A) →+ blowupΓ I (thickeningTwist I n q) :=
   (blowupΓMap I (thickeningTwistProj I n q)).comp (ambientSections I q)
 
-/-- `thickeningSections` evaluated: the section of `𝒪_X(q)` attached to `x`, restricted to
-`Yₙ`. -/
-theorem thickeningSections_apply (n q : ℕ) (x : (I ^ q : Ideal A)) :
-    thickeningSections I n q x =
-      blowupΓMap I (thickeningTwistProj I n q) (ambientSections I q x) := by
-  rw [thickeningSections, AddMonoidHom.comp_apply]
-
 /-- **The right-hand square of the diagram in the proof of Tag 0GA7, clause (4).** The composite
 `Iᑫ → H⁰(X, 𝒪_X(q)) → H⁰(X, 𝒪_Y(q))` is the canonical map `Iᑫ → H⁰(X, 𝒪_Y(q))`.
 
@@ -375,7 +367,7 @@ to the exceptional divisor, and `thickeningSections` is defined by composing wit
 theorem blowupΓMap_thickeningTwistProj_ambientSections (q : ℕ) (x : (I ^ q : Ideal A)) :
     blowupΓMap I (thickeningTwistProj I 1 q) (ambientSections I q x) =
       thickeningSections I 1 q x :=
-  (thickeningSections_apply I 1 q x).symm
+  rfl
 
 /-- **The right-hand square of the diagram in the proof of Tag 0GA7, clause (2).** The composite
 `Iᑫ → H⁰(X, 𝒪_{Yₘ}(q)) → H⁰(X, 𝒪_{Yₙ}(q))` is the canonical map `Iᑫ → H⁰(X, 𝒪_{Yₙ}(q))`.
@@ -387,8 +379,10 @@ theorem blowupΓMap_thickeningTwistRestrict_thickeningSections {n m : ℕ} (h : 
     (x : (I ^ q : Ideal A)) :
     blowupΓMap I (thickeningTwistRestrict I h q) (thickeningSections I m q x) =
       thickeningSections I n q x := by
-  rw [thickeningSections_apply, thickeningSections_apply, ← blowupΓMap_comp,
-    thickeningTwistProj_comp_thickeningTwistRestrict]
+  show blowupΓMap I (thickeningTwistRestrict I h q)
+    (blowupΓMap I (thickeningTwistProj I m q) (ambientSections I q x)) = _
+  rw [← blowupΓMap_comp, thickeningTwistProj_comp_thickeningTwistRestrict]
+  rfl
 
 /-- **The Situation of [Stacks, Tag 0GA6], read on the blowup `X` itself.**
 
@@ -454,7 +448,7 @@ structure GeometricInput where
   `I^{q+1} ⊆ Iᑫ`. -/
   div_sq_left : ∀ (n q : ℕ) (x : (I ^ (q + 1) : Ideal A)),
     blowupΓMap I (divα n q) (thickeningSections I n (q + 1) x) =
-      thickeningSections I (n + 1) q ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.property⟩
+      thickeningSections I (n + 1) q ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.2⟩
   /-- Half of the definition of `q(S)`: `Hⁱ(X, 𝒪_Y(q)) = 0` for `1 ≤ i ≤ d` and `q ≥ q(S)`. -/
   base_vanishing : ∀ i q : ℕ, 1 ≤ i → i ≤ d → q₀ ≤ q →
     Subsingleton (blowupH I i (thickeningTwist I 1 q))
@@ -514,8 +508,9 @@ theorem thickeningSections_one_eq_zero_of_mem (q : ℕ) (x : (I ^ q : Ideal A))
   have h : ambientSections I q x
       = blowupΓMap I (ambientTwistMap I q) (ambientSections I (q + 1) ⟨(x : A), hx⟩) :=
     (blowupΓMap_ambientTwistMap_ambientSections I q ⟨(x : A), hx⟩).symm
-  rw [thickeningSections_apply, h, ← blowupΓMap_comp,
-    ambientTwistMap_comp_thickeningTwistProj_eq_zero I q, blowupΓMap_zero]
+  show blowupΓMap I (thickeningTwistProj I 1 q) (ambientSections I q x) = 0
+  rw [h, ← blowupΓMap_comp, ambientTwistMap_comp_thickeningTwistProj_eq_zero I q,
+    blowupΓMap_zero]
 
 /-- **The definition of `q(S)` at `n = 1`, kernel half**: for `q ≥ q(S)` the canonical map
 `Iᑫ → H⁰(X, 𝒪_Y(q))` kills exactly `I^{q+1}`. Only the forward implication is a field of
@@ -535,7 +530,7 @@ theorem subsingleton_baseH {i q : ℕ} (hi : 1 ≤ i) (hq : G.q₀ ≤ q) :
 
 end Consequences
 
-variable (G : GeometricInput I)
+variable [IsNoetherianRing A] (G : GeometricInput I)
 
 /-- **Stacks Project, Tag 0GA7, clause (1).** In the Situation of Tag 0GA6, for `n ≥ 1`,
 `q ≥ q₀ = q(S)` and `i > 0` the cohomology `Hⁱ(X, 𝒪_{Yₙ}(q))` of the `q`-th twist of the
@@ -602,8 +597,6 @@ theorem surjective_blowupHMap_ambα {i q : ℕ} (hi : 1 ≤ i) (hq : G.q₀ ≤ 
     subsingleton_thickeningH I G le_rfl hi hq
   exact fun y =>
     (exact_blowupHMap I (G.amb_shortExact q) i y).1 (@Subsingleton.elim _ h _ _)
-
-variable [IsNoetherianRing A]
 
 /-- **Serre vanishing on `X`**, [Stacks, Tag 0AG6] part (2) read on the blowup: for `i > 0` the
 cohomology `Hⁱ(X, 𝒪_X(q))` vanishes once `q` is large.

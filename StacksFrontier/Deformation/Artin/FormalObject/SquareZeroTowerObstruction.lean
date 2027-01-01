@@ -195,7 +195,7 @@ public def kernelProjFun (n : ℕ) (z : (sameBaseSituation f hf hsq Λ β hβ h�
   show RingHom.ker (toBase f n) from
     ⟨proj f n (show sameBase f from (sameBaseSituation f hf hsq Λ β hβ hβ0 hR).kernelVal z), by
       rw [RingHom.mem_ker, ← RingHom.comp_apply, toBase_comp_proj]
-      exact (show RingHom.ker (base f) from z).property⟩
+      exact (show RingHom.ker (base f) from z).2⟩
 
 /-- The underlying element of `kernelProjFun n z` in `Rₙ` is the `n`-th projection of the
 underlying element of `z` in `R̃`. -/
@@ -246,7 +246,7 @@ public theorem bijective_kernelPi :
   · intro m
     let v : ∀ n, R n := fun n => (levelSituation f hf hsq Λ β hβ hβ0 hR n).kernelVal (m n)
     have hm : ∀ n, toBase f n (v n) = 0 := fun n =>
-      (show RingHom.ker (toBase f n) from m n).property
+      (show RingHom.ker (toBase f n) from m n).2
     let r : sameBase f := ⟨v, fun n => by
       rw [hm n]
       exact (hm 0).symm⟩
@@ -332,10 +332,10 @@ This is the form of condition (4) of Stacks 0CXU which its proof uses: it only n
 tower `x → x₁ → x₂ → ⋯` it constructs, an object over `Spec (lim Rₙ)` receiving compatible
 arrows from the `xₙ` up to isomorphism of lifts. -/
 public def IsSquareZeroTowerEffectiveOnClasses : Prop :=
-  ∀ (R : ℕ → Type u) [∀ n, CommRing (R n)] (f : ∀ n, R (n + 1) →+* R n),
-    (∀ n, Function.Surjective (f n)) →
-    (∀ n, RingHom.ker (SquareZeroTower.toBase f n) ^ 2 = ⊥) →
-    ∀ (toS : Spec (.of (R 0)) ⟶ S) (hA : B.Contains (Spec (.of (R 0))))
+  ∀ (R : ℕ → Type u) [∀ n, CommRing (R n)] (f : ∀ n, R (n + 1) →+* R n)
+    (hf : ∀ n, Function.Surjective (f n))
+    (hsq : ∀ n, RingHom.ker (SquareZeroTower.toBase f n) ^ 2 = ⊥)
+    (toS : Spec (.of (R 0)) ⟶ S) (hA : B.Contains (Spec (.of (R 0))))
     (Λ : AugmentedSiteRing (R 0) B S hS toS hA) (β : ∀ n, Λ.ring →+* R n)
     (hβ : ∀ n, (f n).comp (β (n + 1)) = β n) (hβ0 : β 0 = Λ.aug)
     (hR : ∀ n, B.Contains (Spec (.of (R n)))),

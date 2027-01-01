@@ -73,8 +73,8 @@ theorem exists_isPrincipalDivisorCycle_restrict (k : ℤ)
     ∃ c : CycleGroup D (V.subspace.ι ≫ sU) k,
       IsPrincipalDivisorCycle D (V.subspace.ι ≫ sU) k c ∧
         ∀ A : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor,
-          c'.val (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
-            W'.isClosedSubspace.1 W'.isIntegralSpace.2.1 m A) = c.val A := by
+          c'.1 (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
+            W'.isClosedSubspace.1 W'.isIntegralSpace.2.1 m A) = c.1 A := by
   classical
   subst hV
   have hW'good : D.IsGood ((closureSubspace D sX hX j V).subspace.ι ≫ sX) :=
@@ -123,7 +123,7 @@ theorem exists_isPrincipalDivisorCycle_restrict (k : ℤ)
         (closureSubspace D sX hX j V).isClosedSubspace.1 V.isClosedSubspace.1 hWd hmopen) f).symm
   refine ⟨hVgood, V.isIntegralSpace, fV, ?_⟩
   funext A
-  change c'.val _ = _
+  show c'.1 _ = _
   rw [heq]
   exact principalDivisorCycleCoefficients_closureImage_of_ord_eq D
     ((closureSubspace D sX hX j V).subspace.ι ≫ sX) hWg (V.subspace.ι ≫ sU) hVgood hWd
@@ -144,7 +144,7 @@ theorem cycleGroupRestrict_integralClosedSubspacePushforward_of_disjoint (k : �
       0 := by
   refine Subtype.ext (funext fun A => ?_)
   rw [cycleGroupRestrict_apply]
-  change _ = (0 : IntegralClosedSubspace D.site D.base D.base_mem U → ℤ) A
+  show _ = (0 : IntegralClosedSubspace D.site D.base D.base_mem U → ℤ) A
   by_contra hne
   have hsub := subspacePointSet_subset_of_pushforward_ne_zero D sX hX W k c _ hne
   have := A.isIntegralSpace.2.2
@@ -171,20 +171,20 @@ theorem isRationallyEquivalentToZero_cycleGroupRestrict (k : ℤ) {α : CycleGro
     isImmersion_of_isOpenImmersion D.site D.base D.base_mem hj
   let P : J → Prop := fun n => ∃ A : IntegralClosedSubspace D.site D.base D.base_mem U,
     closureSubspace D sX hX j A = W n
-  choose A hA using fun n : {n // P n} => n.property
-  have hm' : ∀ n : {n // P n}, ∃ m : (A n).subspace.toFunctor ⟶ (W n.val).subspace.toFunctor,
-      m ≫ (W n.val).subspace.ι = (A n).subspace.ι ≫ j := by
+  choose A hA using fun n : {n // P n} => n.2
+  have hm' : ∀ n : {n // P n}, ∃ m : (A n).subspace.toFunctor ⟶ (W n.1).subspace.toFunctor,
+      m ≫ (W n.1).subspace.ι = (A n).subspace.ι ≫ j := by
     intro n
     rw [← hA n]
     exact IntegralClosedSubspace.exists_hom_closureImage D.site D.base D.base_mem hX.1
       (D.isDecentSpace_of_isGood sX hX) j (A n)
   choose m hm using hm'
   choose cA hcA hcc using fun n : {n // P n} =>
-    exists_isPrincipalDivisorCycle_restrict D sX hX sU hU hj hjc k (A n) (W n.val) (hA n) (m n)
-      (hm n) (c n.val) (hprin n.val)
+    exists_isPrincipalDivisorCycle_restrict D sX hX sU hU hj hjc k (A n) (W n.1) (hA n) (m n)
+      (hm n) (c n.1) (hprin n.1)
   have hsub : ∀ n : {n // P n}, subspacePointSet D.site D.base D.base_mem U (A n).subspace ⊆
       pointsMap D.site D.base D.base_mem U j ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X (W n.val).subspace := by
+        subspacePointSet D.site D.base D.base_mem X (W n.1).subspace := by
     intro n
     rw [← hA n, IntegralClosedSubspace.preimage_subspacePointSet_closureImage D.site D.base
       D.base_mem hX.1 hU.1 (D.isDecentSpace_of_isGood sX hX) himm (A n)]
@@ -196,21 +196,21 @@ theorem isRationallyEquivalentToZero_cycleGroupRestrict (k : ℤ) {α : CycleGro
     intro n
     rw [← hjc, ← IntegralClosedSubspace.deltaDimension_closureImage D sX hX.2.2 hX.1 hU.1
       (D.isDecentSpace_of_isGood sX hX) himm (A n)]
-    change deltaDimension D sX (closureSubspace D sX hX j (A n)) = k + 1
+    show deltaDimension D sX (closureSubspace D sX hX j (A n)) = k + 1
     rw [hA n]
-    exact hdim n.val
+    exact hdim n.1
   refine ⟨{n // P n}, A, hAfin, cA, hdimA, hcA, ?_⟩
   refine Subtype.ext (funext fun B => ?_)
   rw [cycleGroupRestrict_apply, cycleFamilySum_apply, cycleFamilySum_apply]
-  set F : J → ℤ := fun n => (integralClosedSubspacePushforward D sX hX (W n) k (c n)).val
+  set F : J → ℤ := fun n => (integralClosedSubspacePushforward D sX hX (W n) k (c n)).1
     (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1
       (D.isDecentSpace_of_isGood sX hX) j B) with hF
   have hterm : ∀ n : {n // P n},
-      (integralClosedSubspacePushforward D sU hU (A n) k (cA n)).val B = F n.val := by
+      (integralClosedSubspacePushforward D sU hU (A n) k (cA n)).1 B = F n.1 := by
     intro n
-    have h := congrArg (fun e : CycleGroup D sU k => e.val B)
+    have h := congrArg (fun e : CycleGroup D sU k => e.1 B)
       (cycleGroupRestrict_integralClosedSubspacePushforward_closureImage D sX hX sU hU hj hjc
-        (A n) (W n.val) (hA n).symm (hm n) k (cA n) (c n.val) (hcc n))
+        (A n) (W n.1) (hA n).symm (hm n) k (cA n) (c n.1) (hcc n))
     simpa only [cycleGroupRestrict_apply] using h.symm
   have hzero : ∀ n, ¬ P n → F n = 0 := by
     intro n hn
@@ -218,7 +218,7 @@ theorem isRationallyEquivalentToZero_cycleGroupRestrict (k : ℤ) {α : CycleGro
       hjc k (W n) (c n) (fun p hp hpj => hn (IntegralClosedSubspace.exists_closureImage_eq D
         hX.1 hU.1 (D.isDecentSpace_of_isGood sX hX) (D.isDecentSpace_of_isGood sU hU) hj (W n)
         ⟨p, hp, hpj⟩))
-    exact congrArg (fun e : CycleGroup D sU k => e.val B) h
+    exact congrArg (fun e : CycleGroup D sU k => e.1 B) h
   rw [finsum_congr hterm, finsum_subtype_eq_finsum_cond]
   refine finsum_congr fun n => ?_
   rw [finsum_eq_if]
@@ -274,7 +274,7 @@ theorem isIso_of_comp_ι_eq_of_subspacePointSet
       (fun T : Scheme.{u} => IsReduced T) := W'.isIntegralSpace.1
   obtain ⟨g, hg⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset D.site D.base
     D.base_mem hX.1 W'.isClosedSubspace.1 Y hY hred W'.subspace.ι).2 (by
-      change subspacePointSet D.site D.base D.base_mem X W'.subspace ⊆ _
+      show subspacePointSet D.site D.base D.base_mem X W'.subspace ⊆ _
       rw [hpts]
       exact Set.image_subset_range _ _)
   obtain ⟨n, hn⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset D.site D.base
@@ -349,7 +349,7 @@ theorem IntegralClosedSubspace.pushforward_closureImage_eq_pushforward_pushforwa
     rw [← pointsMap_comp, ← pointsMap_comp, hm]
   refine injective_integralClosedSubspaceSupport D.site D.base D.base_mem hX.1
     (IrreducibleCloseds.ext ?_)
-  change subspacePointSet D.site D.base D.base_mem X _ =
+  show subspacePointSet D.site D.base D.base_mem X _ =
     subspacePointSet D.site D.base D.base_mem X _
   have hcl := isClosed_range_pointsMap_integralClosedSubspace D.site D.base D.base_mem hX.1
     (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
@@ -375,9 +375,9 @@ theorem cycleGroupClosedPushforward_integralClosedSubspacePushforward (k : ℤ)
     (c : CycleGroup D (W.subspace.ι ≫ Y.ι ≫ sX) k)
     (c' : CycleGroup D ((closureSubspace D sX hX Y.ι W).subspace.ι ≫ sX) k)
     (hcc : ∀ V : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor,
-      c'.val (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
+      c'.1 (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
         (closureSubspace D sX hX Y.ι W).isClosedSubspace.1
-        (closureSubspace D sX hX Y.ι W).isIntegralSpace.2.1 m V) = c.val V) :
+        (closureSubspace D sX hX Y.ι W).isIntegralSpace.2.1 m V) = c.1 V) :
     cycleGroupClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2 sX hX.2.2
         (Y.ι ≫ sX) rfl k
         (integralClosedSubspacePushforward D (Y.ι ≫ sX)
@@ -408,11 +408,11 @@ theorem cycleGroupClosedPushforward_integralClosedSubspacePushforward (k : ℤ)
       IsIso.inv_hom_id, pointsMap_id]
     rfl
   refine Subtype.ext (funext fun T => ?_)
-  change cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
+  show cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
       (cycleClosedPushforward D hY.1 W.isClosedSubspace.1
-        (D.isDecentSpace_of_isGood _ hYgood) W.isClosedSubspace.2 c.val) T =
+        (D.isDecentSpace_of_isGood _ hYgood) W.isClosedSubspace.2 c.1) T =
     cycleClosedPushforward D hX.1 (closureSubspace D sX hX Y.ι W).isClosedSubspace.1
-      (D.isDecentSpace_of_isGood sX hX) (closureSubspace D sX hX Y.ι W).isClosedSubspace.2 c'.val T
+      (D.isDecentSpace_of_isGood sX hX) (closureSubspace D sX hX Y.ι W).isClosedSubspace.2 c'.1 T
   by_cases hT : ∃ V, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
       (closureSubspace D sX hX Y.ι W).isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX)
       (closureSubspace D sX hX Y.ι W).isClosedSubspace.2
@@ -422,14 +422,14 @@ theorem cycleGroupClosedPushforward_integralClosedSubspacePushforward (k : ℤ)
   · obtain ⟨V, rfl⟩ := hT
     rw [cycleClosedPushforward_apply_pushforward, hcc, hroute,
       cycleClosedPushforward_apply_pushforward, cycleClosedPushforward_apply_pushforward]
-  · rw [cycleClosedPushforward_apply_of_forall_ne D hX.1 _ _ _ c'.val T (fun T' hT' => by
+  · rw [cycleClosedPushforward_apply_of_forall_ne D hX.1 _ _ _ c'.1 T (fun T' hT' => by
       obtain ⟨V, rfl⟩ := hall T'
       exact hT ⟨V, hT'⟩)]
     by_cases hT0 : ∃ T0, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
         (D.isDecentSpace_of_isGood sX hX) hY.2 T0 = T
     · obtain ⟨T0, rfl⟩ := hT0
       rw [cycleClosedPushforward_apply_pushforward]
-      refine cycleClosedPushforward_apply_of_forall_ne D hY.1 _ _ _ c.val T0 fun V hV => ?_
+      refine cycleClosedPushforward_apply_of_forall_ne D hY.1 _ _ _ c.1 T0 fun V hV => ?_
       refine hT ⟨V, ?_⟩
       rw [hroute, ← hV]
     · exact cycleClosedPushforward_apply_eq_zero_of_not_exists_pushforward D sX hX Y hY _ T hT0
@@ -472,18 +472,18 @@ theorem isRationallyEquivalentToZero_cycleGroupClosedPushforward (k : ℤ)
   refine ⟨J, fun n => closureSubspace D sX hX Y.ι (W n), hW'fin, c', hdim', hprin', ?_⟩
   refine Subtype.ext (funext fun T => ?_)
   rw [cycleFamilySum_apply]
-  have hterm := fun n => congrArg (fun e : CycleGroup D sX k => e.val T)
+  have hterm := fun n => congrArg (fun e : CycleGroup D sX k => e.1 T)
     (cycleGroupClosedPushforward_integralClosedSubspacePushforward D sX hX Y hY k (W n) (hm n)
       (c n) (c' n) (hcc n))
   rw [← finsum_congr hterm]
-  change cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
-      (cycleFamilySum D (Y.ι ≫ sX) hYgood W hWfin k c).val T = _
+  show cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
+      (cycleFamilySum D (Y.ι ≫ sX) hYgood W hWfin k c).1 T = _
   by_cases hT : ∃ T0, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
       (D.isDecentSpace_of_isGood sX hX) hY.2 T0 = T
   · obtain ⟨T0, rfl⟩ := hT
     rw [cycleClosedPushforward_apply_pushforward, cycleFamilySum_apply]
     refine finsum_congr fun n => ?_
-    change _ = cycleClosedPushforward D hX.1 hY.1 _ hY.2 _ _
+    show _ = cycleClosedPushforward D hX.1 hY.1 _ hY.2 _ _
     rw [cycleClosedPushforward_apply_pushforward]
   · rw [cycleClosedPushforward_apply_eq_zero_of_not_exists_pushforward D sX hX Y hY _ T hT]
     exact (finsum_eq_zero_of_forall_eq_zero fun n =>
@@ -574,10 +574,10 @@ theorem chowGroup_localization
           (cycleGroupRestrict D sX hX (U.ι ≫ sX) hUgood hU.2 rfl k α) :=
         (QuotientAddGroup.eq_zero_iff _).1 hy
       obtain ⟨γ, hγ⟩ := hcyc α 0 (by
-        change IsRationallyEquivalentToZero.{v} D _ hUgood k (_ - _)
+        show IsRationallyEquivalentToZero.{v} D _ hUgood k (_ - _)
         rwa [map_zero, sub_zero])
       refine ⟨(γ : chowGroup.{v} D (Y.ι ≫ sX) hYgood k), ?_⟩
-      change ((cycleGroupClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
+      show ((cycleGroupClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
         sX hX.2.2 (Y.ι ≫ sX) rfl k γ : CycleGroup D sX k) : chowGroup.{v} D sX hX k) = α
       rw [QuotientAddGroup.eq_iff_sub_mem, ← neg_sub]
       rw [zero_add] at hγ
@@ -585,7 +585,7 @@ theorem chowGroup_localization
   · rintro ⟨z, rfl⟩
     induction z using QuotientAddGroup.induction_on with
     | H γ =>
-      change ((cycleGroupRestrict D sX hX (U.ι ≫ sX) hUgood hU.2 rfl k
+      show ((cycleGroupRestrict D sX hX (U.ι ≫ sX) hUgood hU.2 rfl k
         (cycleGroupClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
           sX hX.2.2 (Y.ι ≫ sX) rfl k γ) : CycleGroup D (U.ι ≫ sX) k) :
         chowGroup.{v} D (U.ι ≫ sX) hUgood k) = 0

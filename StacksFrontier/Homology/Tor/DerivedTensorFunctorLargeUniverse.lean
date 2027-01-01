@@ -12,6 +12,9 @@ public import StacksCore.Tactic.StacksAttribute
 
 @[expose] public noncomputable section
 
+set_option maxRecDepth 4096
+set_option synthInstance.maxHeartbeats 200000
+
 /-!
 # The derived tensor product with a fixed object, above the ring universe
 
@@ -163,7 +166,7 @@ private noncomputable def trightIsoOfQuasiIso
       rw [← Functor.map_comp, ← Functor.map_comp, (trightMap a).naturality])
 
 private lemma exists_kFlat_common_source
-    (K K' : CochainComplex (ModuleCat.{max u v} R) ℤ)
+    (K K' : CochainComplex (ModuleCat.{max u v} R) ℤ) (hK : K.KFlat) (hK' : K'.KFlat)
     (e : (DerivedCategory.Qh (C := ModuleCat.{max u v} R)).obj
         ((HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).obj K) ≅
       (DerivedCategory.Qh (C := ModuleCat.{max u v} R)).obj
@@ -195,6 +198,8 @@ private lemma exists_kFlat_common_source
   · exact key s (by rw [hs]; exact φ.hs)
   · exact key g (by rw [hg]; exact hf)
 
+set_option maxHeartbeats 16000000 in
+-- The comparison of the two resolutions is expensive to elaborate.
 /-- A K-flat resolution of any representative of `M` computes the derived tensor product.
 The comparison is a natural isomorphism, uniquely determined by its pullback to the homotopy
 category. -/
@@ -232,7 +237,7 @@ public theorem derivedTensorProduct_iso_lift_of_kFlat_resolution
       (CochainComplex.KFlat.kFlat_tright_preserves_quasiIso L hL g hg)
   let i₀ := qhIsoOfQuasiIso f₀ hf₀ ≪≫ DerivedCategory.Qh.objObjPreimageIso M
   let i := qhIsoOfQuasiIso f ‹_› ≪≫ _eP
-  obtain ⟨A, a, b, hA, _, _⟩ := exists_kFlat_common_source K₀ K (i₀ ≪≫ i.symm)
+  obtain ⟨A, a, b, hA, _, _⟩ := exists_kFlat_common_source K₀ K hK₀ hK (i₀ ≪≫ i.symm)
   let β : Tright K₀ ⋙ DerivedCategory.Qh ≅ Tright K ⋙ DerivedCategory.Qh :=
     (trightIsoOfQuasiIso a hA hK₀).symm ≪≫ trightIsoOfQuasiIso b hA hK
   constructor

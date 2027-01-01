@@ -19,9 +19,6 @@ scalars is an isomorphism, for every `M ∈ D(R')`, as soon as `g` is affine.
 * `AlgebraicGeometry.Space.isIso_representedAffineTransportUnit`
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -30,6 +27,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {U' U : BigFppfOver B S hS}
@@ -59,8 +57,7 @@ theorem isIso_representedAffineTransportUnit
   have h₁ : IsIso ((representedAffineDerivedSections B S hS U).map t) :=
     Stacks.CategoryTheory.BaseChange.isIso_map_transportUnit _ _ _ _ _ adjU adjU' M
   have hsrc := qcohDerived_representedAffineDerivedAssociated_obj B S hS U
-    ((ModuleCat.restrictScalars
-      (representedAffineCommRingCatHom B S hS g).hom).mapDerivedCategory.obj M)
+    ((ModuleCat.restrictScalars (representedAffineCommRingCatHom B S hS g).hom).mapDerivedCategory.obj M)
   have htgt := qcohDerived_derivedModulePushforward_obj B S hS (representedSpaceMap B S hS g)
     (isQuasiCompact_of_isAffineHom_hom _ hg) (isQuasiSeparated_of_isAffineHom_hom _ hg) _
     (qcohDerived_representedAffineDerivedAssociated_obj B S hS U' M)

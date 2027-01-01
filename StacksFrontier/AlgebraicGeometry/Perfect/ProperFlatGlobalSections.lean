@@ -10,7 +10,7 @@ public import StacksFrontier.AlgebraicGeometry.Modules.GlobalSectionsOverGamma
 public import StacksFrontier.Homology.Perfect.Basic
 public import StacksFrontier.Homology.PseudoCoherent.Coherent
 public import
- StacksFrontier.Topology.Sheaves.Cohomology.CechOfSheavesOfModules.ModuleValuedAlternatingComparison
+  StacksFrontier.Topology.Sheaves.Cohomology.CechOfSheavesOfModules.ModuleValuedAlternatingComparison
 public import StacksFrontier.Topology.Sheaves.Cohomology.CechToCohomology.AffineCovering
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -650,11 +650,11 @@ theorem isPerfect_derivedGlobalSections [IsNoetherianRing A] [IsProper f] [F.IsC
   let V := C.openCover.finiteSubcover
   let T : X.AffineOpenCover.{u, u} :=
     { I₀ := V.I₀
-      X i := C.X (C.openCover.idx i.val)
-      f i := C.f (C.openCover.idx i.val)
+      X i := C.X (C.openCover.idx i.1)
+      f i := C.f (C.openCover.idx i.1)
       idx := V.idx
       covers := V.covers
-      map_prop i := C.map_prop (C.openCover.idx i.val) }
+      map_prop i := C.map_prop (C.openCover.idx i.1) }
   let _ : LinearOrder T.I₀ := linearOrderOfSTO WellOrderingRel
   have hU : (⊤ : X.Opens) = ⨆ i, (T.f i).opensRange := T.openCover.iSup_opensRange.symm
   have hUaff : ∀ i, IsAffineOpen ((T.f i).opensRange) := fun i => isAffineOpen_opensRange (T.f i)

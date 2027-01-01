@@ -545,7 +545,7 @@ private theorem localRingDimension_le_of_dimension_le
       _ ≤ _ := hdim
   exact WithBot.coe_le_coe.mp hx
 
-theorem isRepresentable_of_separated_locallyNoetherian_dimension_le_one
+private theorem isRepresentable_of_separated_locallyNoetherian_dimension_le_one
     (h0ADD : AlgebraicGeometry.Space.SchemeNeighbourhoodsInCodimensionOne.{u})
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -662,7 +662,7 @@ private def levelBaseIso (n : ℕ) :
   eqToIso (ξ.level_eq n)
 
 private def levelProjection (n : ℕ) :
-    (ξ.level n).total.obj ⟶
+    (ξ.level n).total.1 ⟶
       yoneda.obj ((Over.map (completeBaseArrow B hZ ξ hA)).obj
         (thickeningOver B hZ ξ hA n)) :=
   (ξ.level n).toBase.hom ≫ yoneda.map (levelBaseIso B hZ ξ hA n).hom

@@ -127,7 +127,7 @@ private theorem koszulStageBasis_apply
           1)))
           ComplexShape.embeddingDownNat (i := exteriorDegree) rfl).inv
           ((Pi.basisFun A (Fin rank)).exteriorPower exteriorDegree subset)) := by
-  change (koszulStageXIso family cutoff power exteriorDegree survives).inv
+  show (koszulStageXIso family cutoff power exteriorDegree survives).inv
     ((Pi.basisFun A (Fin rank)).exteriorPower exteriorDegree subset) = _
   cases cutoff with
   | none => rfl
@@ -215,7 +215,7 @@ private theorem tensorKoszulCoordinate_ι_tmul
           (totalDegree + exteriorDegree) (-(exteriorDegree : ℤ)) totalDegree (by omega)
           (left ⊗ₜ[A] right)) =
       (koszulStageBasis family cutoff power exteriorDegree survives).repr right subset • left := by
-  change (HomologicalComplex.ιTensorObj coefficient (standardKoszulStage family cutoff power)
+  show (HomologicalComplex.ιTensorObj coefficient (standardKoszulStage family cutoff power)
     (totalDegree + exteriorDegree) (-(exteriorDegree : ℤ)) totalDegree (by omega) ≫
       tensorKoszulCoordinate family cutoff power coefficient totalDegree exteriorDegree survives
         subset)
@@ -261,7 +261,7 @@ private theorem tensorKoszulCoordinate_basis_ne
     (coefficient : CochainComplex (ModuleCat.{u} A) ℤ) (totalDegree : ℤ) (exteriorDegree : ℕ)
     (survives : CutoffLE cutoff (some (-(exteriorDegree : ℤ))))
     (target : KoszulBasis rank exteriorDegree) (source : Finset (Fin rank))
-    (different : source ≠ target.val) (element : coefficient.X (totalDegree + source.card)) :
+    (different : source ≠ target.1) (element : coefficient.X (totalDegree + source.card)) :
     tensorKoszulCoordinate family cutoff power coefficient totalDegree exteriorDegree survives
       target
         (HomologicalComplex.ιTensorObj coefficient (standardKoszulStage family cutoff power)
@@ -277,7 +277,7 @@ private theorem tensorKoszulCoordinate_basis_ne
       exact different (congrArg Subtype.val equality)
     rw [(koszulStageBasis family cutoff power exteriorDegree survives).repr_self_apply]
     simp only [ite_eq_right subtypeDifferent, zero_smul]
-  · change (HomologicalComplex.ιTensorObj coefficient (standardKoszulStage family cutoff power)
+  · show (HomologicalComplex.ιTensorObj coefficient (standardKoszulStage family cutoff power)
       (totalDegree + source.card) (-(source.card : ℤ)) totalDegree (by omega) ≫
         tensorKoszulCoordinate family cutoff power coefficient totalDegree exteriorDegree survives
           target)
@@ -337,11 +337,11 @@ private theorem tensorKoszulSynthesis_coordinate
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro elements
-  change (tensorKoszulCoordinate family cutoff power coefficient totalDegree subset.card survives
+  show (tensorKoszulCoordinate family cutoff power coefficient totalDegree subset.card survives
     ⟨subset, rfl⟩)
     (tensorKoszulSynthesis family cutoff power coefficient totalDegree elements) = elements subset
   rw [tensorKoszulSynthesis_apply]
-  change (tensorKoszulCoordinate family cutoff power coefficient totalDegree subset.card survives
+  show (tensorKoszulCoordinate family cutoff power coefficient totalDegree subset.card survives
     ⟨subset, rfl⟩).hom
     (∑ source, _) = _
   rw [map_sum, Finset.sum_eq_single subset]
@@ -418,7 +418,7 @@ private theorem tensorKoszulSynthesis_epi
     intro subset
     rcases subset with ⟨subset, cardinality⟩
     subst exteriorDegree
-    change first (HomologicalComplex.ιTensorObj coefficient (standardKoszulStage family cutoff
+    show first (HomologicalComplex.ιTensorObj coefficient (standardKoszulStage family cutoff
       power)
       (totalDegree + subset.card) (-(subset.card : ℤ)) totalDegree (by omega)
       (element ⊗ₜ[A] koszulStageBasis family cutoff power subset.card supported.2 ⟨subset, rfl⟩)) =
@@ -510,7 +510,7 @@ private theorem comparisonTerm_epi
       (fun supported => survives supported.2)
     have basisZero : koszulBasisVector liftedFamily cutoff power subset = 0 :=
       (ModuleCat.subsingleton_of_isZero zeroTerm).elim _ _
-    change HomologicalComplex.ιTensorObj lifted (standardKoszulStage liftedFamily cutoff power)
+    show HomologicalComplex.ιTensorObj lifted (standardKoszulStage liftedFamily cutoff power)
       (degree + subset.card) (-(subset.card : ℤ)) degree (by omega)
       (_ ⊗ₜ[ULift.{v} A] koszulBasisVector liftedFamily cutoff power subset) =
       HomologicalComplex.ιTensorObj lifted (standardKoszulStage liftedFamily cutoff power)
@@ -526,7 +526,7 @@ private theorem comparison_isIso_complete
     IsIso (laws.comparisonMap cutoff power coefficient) := by
   have components (degree : ℤ) : IsIso ((laws.comparisonMap cutoff power coefficient).f degree) :=
     by
-    change IsIso (comparisonTerm family cutoff power coefficient degree)
+    show IsIso (comparisonTerm family cutoff power coefficient degree)
     have := comparisonTerm_mono family cutoff power coefficient degree
     have := comparisonTerm_epi family cutoff power coefficient degree
     exact isIso_of_mono_of_epi _
@@ -668,7 +668,7 @@ public theorem coefficientKoszulTower_d {r : ℕ} (f : Fin r → A)
     (K : CochainComplex (ModuleCat.{v} A) ℤ) (n : ℕ) (t : ℤ) :
     (((coefficientKoszulTower f).obj K).obj ⟨n⟩).d t (t + 1) =
       coefficientKoszulDifferential f n K t := by
-  change filteredDifferential f none n K t (t + 1) = _
+  show filteredDifferential f none n K t (t + 1) = _
   simp only [filteredDifferential, dite_eq_ite, eqToHom_refl, Category.comp_id]
   rfl
 
@@ -762,6 +762,7 @@ public instance coefficientKoszulFiltration_map_quasiIso {r : ℕ} (f : Fin r �
           standardKoszulTransition (fun a ↦ (ULift.up (f a) : ULift.{v} A)) none m n hmn) :=
   ((canonicalFormulaLaws f).2 (canonicalFormulaLaws f).1).comparison_transition none m n hmn K
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The transition on the graded quotient is the diagonal product of the scalars in its subset. -/
 @[reassoc] public theorem coefficientKoszulGradedPieceIso_transition {r : ℕ} (f : Fin r → A)
     (p : ℤ) (hp : p ≤ 0) (n : ℕ) (K : CochainComplex (ModuleCat.{v} A) ℤ) :
@@ -773,13 +774,13 @@ public instance coefficientKoszulFiltration_map_quasiIso {r : ℕ} (f : Fin r �
           (((coefficientKoszulFiltration f p).obj K).map
             (show (⟨n + 1⟩ : ℕᵒᵖ) ⟶ ⟨n⟩ from (homOfLE (Nat.le_succ n)).op))
           (((coefficientKoszulFiltrationStep f p).app K).naturality
-            (show (⟨n + 1⟩ : ℕᵒᵖ) ⟶ ⟨n⟩ from (homOfLE (Nat.le_succ n)).op)) ≫
+            (show (⟨n + 1⟩ : ℕᵒᵖ) ⟶ ⟨n⟩ from (homOfLE (Nat.le_succ n)).op)).symm ≫
         (coefficientKoszulGradedPieceIso f p hp n K).hom =
       (coefficientKoszulGradedPieceIso f p hp (n + 1) K).hom ≫
         coefficientKoszulGradedTransition f p K := by
   dsimp only [coefficientKoszulGradedPieceIso, asIso_hom, FormulaLaws.gradedMap]
   apply cokernel.map_desc
-  exact ((canonicalFormulaLaws f).2 (canonicalFormulaLaws f).1).graded_transition p hp n K
+  exact (((canonicalFormulaLaws f).2 (canonicalFormulaLaws f).1).graded_transition p hp n K).symm
 
 end KoszulCoefficientTower
 

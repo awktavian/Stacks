@@ -141,18 +141,19 @@ theorem exists_baseThreshold [IsNoetherianRing A] :
       (shortExact_ambientTwistMap I q) (hvanish 1 (q + 1) le_rfl (by omega)) y
     obtain ⟨z, hz⟩ := (hN₂ q (le_trans (le_max_right _ _) hq)).2 w
     refine ⟨z, ?_⟩
-    rw [thickeningSections_apply, hz]
+    show blowupΓMap I (thickeningTwistProj I 1 q) (ambientSections I q z) = y
+    rw [hz]
     exact hw
   · obtain ⟨y, hy⟩ := (exact_blowupΓMap I (shortExact_ambientTwistMap I q)
       (ambientSections I q x)).1 hx
     obtain ⟨z, hz⟩ := (hN₂ (q + 1) (by omega)).2 y
     have hxz : ambientSections I q x =
-        ambientSections I q ⟨(z : A), Ideal.pow_le_pow_right (Nat.le_succ q) z.property⟩ := by
+        ambientSections I q ⟨(z : A), Ideal.pow_le_pow_right (Nat.le_succ q) z.2⟩ := by
       rw [← blowupΓMap_ambientTwistMap_ambientSections I q z, hz]
       exact hy.symm
     have hval := congrArg Subtype.val ((hN₂ q (le_trans (le_max_right _ _) hq)).1 hxz)
     rw [hval]
-    exact z.property
+    exact z.2
 
 end Stacks.LocalCohomology.UniformityIII
 

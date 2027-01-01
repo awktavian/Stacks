@@ -43,6 +43,8 @@ the Hilbert presheaf of `ℙⁿ_U ⟶ U` is `Quot`, which gives the model.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 namespace AlgebraicGeometry.C1590Private
 
 open ProjectiveQuot ProjectiveQuotOverSpace
@@ -73,20 +75,20 @@ def hilbertModelSubfunctorIso (P : Polynomial ℚ) :
     (hilbertModelSubfunctor n U P).toFunctor ⋙ uliftFunctor.{u + 1} ≅
       (hilbertSubfunctor (projectiveSpaceFrame n U) P).toFunctor :=
   NatIso.ofComponents (fun T => Equiv.toIso
-    { toFun := fun z => ⟨(projectiveSpaceQuotModel n U).iso.hom.app T ⟨z.down.val⟩, z.down.property⟩
-      invFun := fun x => ⟨⟨((projectiveSpaceQuotModel n U).iso.inv.app T x.val).down, by
+    { toFun := fun z => ⟨(projectiveSpaceQuotModel n U).iso.hom.app T ⟨z.down.1⟩, z.down.2⟩
+      invFun := fun x => ⟨⟨((projectiveSpaceQuotModel n U).iso.inv.app T x.1).down, by
         change (projectiveSpaceQuotModel n U).iso.hom.app T
-          ((projectiveSpaceQuotModel n U).iso.inv.app T x.val) ∈
+          ((projectiveSpaceQuotModel n U).iso.inv.app T x.1) ∈
             (hilbertSubfunctor (projectiveSpaceFrame n U) P).obj T
         rw [Iso.inv_hom_id_app_apply]
-        exact x.property⟩⟩
-      left_inv := fun z => ULift.ext (Subtype.ext (congrArg ULift.down
-        (Iso.hom_inv_id_app_apply (projectiveSpaceQuotModel n U).iso T ⟨z.down.val⟩)))
+        exact x.2⟩⟩
+      left_inv := fun z => ULift.ext _ _ (Subtype.ext (congrArg ULift.down
+        (Iso.hom_inv_id_app_apply (projectiveSpaceQuotModel n U).iso T ⟨z.down.1⟩)))
       right_inv := fun x => Subtype.ext
-        (Iso.inv_hom_id_app_apply (projectiveSpaceQuotModel n U).iso T x.val) }) fun {T T'} g => by
+        (Iso.inv_hom_id_app_apply (projectiveSpaceQuotModel n U).iso T x.1) }) fun {T T'} g => by
     ext z
     exact Subtype.ext (types_congr_hom ((projectiveSpaceQuotModel n U).iso.hom.naturality g)
-      ⟨z.down.val⟩)
+      ⟨z.down.1⟩)
 
 /-- **The subfunctor of the model corresponding to `Quot^P` is an algebraic space**, being
 represented by an object of the site. -/
@@ -110,30 +112,30 @@ Hilbert-polynomial locus of `P`.** -/
 theorem map_mem_hilbertModelSubfunctor_iff (P : Polynomial ℚ)
     {T T' : BigFppfOver B integerBase B.contains_integerBase} (e : T' ⟶ T)
     (s : (projectiveSpaceQuotModel n U).presheaf.obj (op T)) :
-    haveI := (modelQuotient n U s).property.1
+    haveI := (modelQuotient n U s).2.1
     (projectiveSpaceQuotModel n U).presheaf.map e.op s ∈
         (hilbertModelSubfunctor n U P).obj (op T') ↔
-      Set.range ((𝒯).map e) ⊆ fibreHilbertLocus P (quotient (modelQuotient n U s).val) := by
-  have := (modelQuotient n U s).property.1
+      Set.range ((𝒯).map e) ⊆ fibreHilbertLocus P (quotient (modelQuotient n U s).1) := by
+  have := (modelQuotient n U s).2.1
   have h₁ := types_congr_hom ((projectiveSpaceQuotModel n U).iso.hom.naturality e.op) ⟨s⟩
-  have h₂ := congrArg (fun q => q.2.val)
+  have h₂ := congrArg (fun q => q.2.1)
     (types_congr_hom ((quotPairsIso (n := n) (U := U)).hom.naturality e.op)
       ((projectiveSpaceQuotModel n U).iso.hom.app (op T) ⟨s⟩))
   have key : ((quotPairsIso (n := n) (U := U)).hom.app (op T')
       ((projectiveSpaceQuotModel n U).iso.hom.app (op T')
-        ⟨(projectiveSpaceQuotModel n U).presheaf.map e.op s⟩)).2.val =
-      baseChange ((𝒯).map e) (modelQuotient n U s).val :=
-    (congrArg (fun y => ((quotPairsIso (n := n) (U := U)).hom.app (op T') y).2.val) h₁).trans h₂
+        ⟨(projectiveSpaceQuotModel n U).presheaf.map e.op s⟩)).2.1 =
+      baseChange ((𝒯).map e) (modelQuotient n U s).1 :=
+    (congrArg (fun y => ((quotPairsIso (n := n) (U := U)).hom.app (op T') y).2.1) h₁).trans h₂
   refine (mem_hilbertSubfunctor_iff_quotPairsIso P (op T') _).trans ?_
   rw [key]
-  exact baseChange_mem_hilbertFamilies_iff P _ (modelQuotient n U s).property
+  exact baseChange_mem_hilbertFamilies_iff P _ (modelQuotient n U s).2
 
 /-- The Hilbert-polynomial locus of a section of the model, as an open of its scheme. -/
 def modelLocus (P : Polynomial ℚ) {T : BigFppfOver B integerBase B.contains_integerBase}
     (s : (projectiveSpaceQuotModel n U).presheaf.obj (op T)) : ((𝒯).obj T).Opens :=
-  haveI := (modelQuotient n U s).property.1
-  ⟨fibreHilbertLocus P (quotient (modelQuotient n U s).val),
-    isOpen_fibreHilbertLocus P (modelQuotient n U s).property⟩
+  haveI := (modelQuotient n U s).2.1
+  ⟨fibreHilbertLocus P (quotient (modelQuotient n U s).1),
+    isOpen_fibreHilbertLocus P (modelQuotient n U s).2⟩
 
 /-- The inclusion of an open subobject of an object of the site is an open immersion. -/
 theorem isOpenImmersion_openSubHom {T : BigFppfOver B integerBase B.contains_integerBase}
@@ -180,7 +182,7 @@ theorem isOpenImmersion_hilbertModelSubfunctor_ι (P : Polynomial ℚ) :
 /-- `ℚ[t]` is countable. -/
 instance countable_polynomial_rat : Countable (Polynomial ℚ) :=
   haveI : Countable (ℕ →₀ ℚ) := inferInstance
-  AddMonoidAlgebra.coeff_injective.countable
+  Polynomial.toFinsupp_injective.countable
 
 /-- **The model of the Quot presheaf is a sheaf** (Stacks 09TT). -/
 theorem isSheaf_projectiveSpaceQuotModel :
@@ -221,7 +223,7 @@ theorem ι_hilbertModelCoproductDesc (P : ULift.{u} (Polynomial ℚ)) :
     (Sigma.ι (hilbertModelSheaves n U) P).hom ≫ (hilbertModelCoproductDesc n U).hom =
       (hilbertModelSubfunctor n U P.down).ι :=
   congrArg (fun f : hilbertModelSheaves n U P ⟶ projectiveSpaceQuotModelSheaf n U => f.hom)
-    (Sigma.ι_comp_desc (fun P => (ObjectProperty.homMk (hilbertModelSubfunctor n U P.down).ι :
+    (Sigma.ι_desc (fun P => (ObjectProperty.homMk (hilbertModelSubfunctor n U P.down).ι :
       hilbertModelSheaves n U P ⟶ projectiveSpaceQuotModelSheaf n U)) P)
 
 /-- **`Quot` is covered by the `Quot^P`**: the morphism from their coproduct is locally
@@ -234,8 +236,8 @@ theorem isLocallySurjective_hilbertModelCoproductDesc :
     B.contains_integerBase
     (fun P => BigFppfOver.openSubHom B integerBase B.contains_integerBase T (modelLocus n U P s))
     (fun P => isOpenImmersion_openSubHom _) fun x => by
-      have := (modelQuotient n U s).property.1
-      obtain ⟨P, hP⟩ := exists_mem_fibreHilbertLocus (quotient (modelQuotient n U s).val) x
+      have := (modelQuotient n U s).2.1
+      obtain ⟨P, hP⟩ := exists_mem_fibreHilbertLocus (quotient (modelQuotient n U s).1) x
       exact ⟨P, by rwa [range_openSubHom]⟩
   refine (BigFppfOver.topology B integerBase B.contains_integerBase).superset_covering ?_ hcov
   rintro Y f ⟨Z, a, g', ⟨P⟩, rfl⟩

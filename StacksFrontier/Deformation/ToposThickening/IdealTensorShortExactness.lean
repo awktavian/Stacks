@@ -112,7 +112,7 @@ rather than inside the main proof.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor inverseImageCommRingFunctor)
 
 universe v u v₂ u₂ w vB uB wB vB' uB' wB' v' u' w'
@@ -145,7 +145,7 @@ theorem morphismOfTopoi_id_comp {E : Type u} [Category.{v} E] {F : Type u'} [Cat
 
 section Congr
 
-variable {A : RingedSite.{u, v, w}} {Z : RingedSite.{u', v', w'}}
+variable {A : RingedTopos.{v, u, w}} {Z : RingedTopos.{v', u', w'}}
   [A.J.HasSheafCompose (forget RingCat.{w})] [Z.J.HasSheafCompose (forget RingCat.{w'})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -207,8 +207,8 @@ end Congr
 
 /-! ### The ambient situation -/
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, w}}
-  {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, w}}
+  {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -344,8 +344,6 @@ variable (D : MorphismOfFirstOrderThickenings i) (E : MorphismOfFirstOrderThicke
       RingedToposHom (reshape Y D.O₂) (reshape B' E.O₂)).comp (reshapeHom i D.O₂ D.fSharp₂) =
     (reshapeHom t E.O₂ E.fSharp₂).comp f)
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [B.J.HasSheafCompose (forget AddCommGrpCat.{wB})] in
 /-- **The map of defining ideals `f⁻¹𝒥 ⟶ I` of Situation 08M7 is natural along a morphism of
 first order thickenings**, granted the horizontal square of structure maps. -/
 theorem inverseImageBaseIdealToIdeal_naturality
@@ -448,8 +446,6 @@ theorem inverseImageBaseIdealToIdeal_naturality
   refine Eq.trans ?_ (congrArg (fun y ↦ D.ringMapH.hom.app U y) hR.symm)
   exact (hsqU _).symm
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [B.J.HasSheafCompose (forget AddCommGrpCat.{wB})] in
 /-- **The first factor `f^*𝒥 ⊗_O ℱ ⟶ I ⊗_O ℱ` of the canonical map of Stacks 08MQ is natural
 along a morphism of first order thickenings**, granted the horizontal square of structure maps:
 it is the map of defining ideals `f⁻¹𝒥 ⟶ I`, which is natural, tensored with `ℱ`, followed by
@@ -607,8 +603,6 @@ variable (P : MorphismOfTopoi Y.Topos B'.Topos) (f : RingedToposHom X B)
       RingedToposHom (reshape Y S.O₃) (reshape B' T.O₃)).comp S.thirdHom = T.thirdHom.comp f)
   (F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)))
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [B.J.HasSheafCompose (forget AddCommGrpCat.{wB})] in
 /-- **The naturality square of the first factors over the first horizontal arrow**, in the
 vocabulary of the first column: the three columns share one base ring, one base module and one
 structure map, because the squares force the three vertical arrows to have one underlying
@@ -630,8 +624,6 @@ theorem canonicalFirstFactor_square_lower
   (canonicalFirstFactor_naturality S.lower T.lower f P s₁ s₂ commf₁ commf₂
     (S.fSharpInverseImage_lowerSquare T P s₁ s₂ hsq₁) F).symm
 
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [B.J.HasSheafCompose (forget AddCommGrpCat.{wB})] in
 /-- **The naturality square of the first factors over the second horizontal arrow**, in the
 vocabulary of the first column. -/
 theorem canonicalFirstFactor_square_upper

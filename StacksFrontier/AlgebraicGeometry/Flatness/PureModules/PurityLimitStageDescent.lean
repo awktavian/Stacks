@@ -77,13 +77,13 @@ public theorem exists_stage_isOpen_subset_preimage_of_mem_nhds_preimage
   set cb := directedBaseChangeCone D i w c with hcbdef
   have hcb : IsLimit cb := isLimitDirectedBaseChangeCone D i w c hc
   have hstageAff : ∀ k : {k : I // i ≤ k},
-      IsAffine (pullback (D.map (homOfLE k.property).op) w : Scheme.{u}) := by
+      IsAffine (pullback (D.map (homOfLE k.2).op) w : Scheme.{u}) := by
     intro k
-    have h1 : IsAffineHom (D.map (homOfLE k.property).op) := haff _
-    have h2 : IsAffineHom (pullback.snd (D.map (homOfLE k.property).op) w) :=
+    have h1 : IsAffineHom (D.map (homOfLE k.2).op) := haff _
+    have h2 : IsAffineHom (pullback.snd (D.map (homOfLE k.2).op) w) :=
       isAffineHom_isStableUnderBaseChange.of_isPullback
-        (IsPullback.of_hasPullback (D.map (homOfLE k.property).op) w) h1
-    exact isAffine_of_isAffineHom (pullback.snd (D.map (homOfLE k.property).op) w)
+        (IsPullback.of_hasPullback (D.map (homOfLE k.2).op) w) h1
+    exact isAffine_of_isAffineHom (pullback.snd (D.map (homOfLE k.2).op) w)
   have hDsysAff : ∀ {a b : {k : I // i ≤ k}ᵒᵖ} (e : a ⟶ b), IsAffineHom (Dsys.map e) :=
     fun e => isAffineHom_directedBaseChangeDiagram_map D i w e
   have hap : ∀ {X Y : Scheme.{u}} {f g : X ⟶ Y}, f = g → ∀ x, f x = g x := fun h x => h ▸ rfl
@@ -101,36 +101,36 @@ public theorem exists_stage_isOpen_subset_preimage_of_mem_nhds_preimage
   -- Tag 05F4 applied to the inverse image of `E` together with the complement of `Vj`.
   have hjAff : IsAffine (Dsys.obj (op j)) := hstageAff j
   have hEjlc : Topology.IsLocallyConstructible
-      (pullback.snd (D.map (homOfLE j.property).op) w ⁻¹' E ∪ (Vj : Set (Dsys.obj (op j)))ᶜ) := by
+      (pullback.snd (D.map (homOfLE j.2).op) w ⁻¹' E ∪ (Vj : Set (Dsys.obj (op j)))ᶜ) := by
     refine (isLocallyConstructible_preimage
-      (pullback.snd (D.map (homOfLE j.property).op) w) hE).union ?_
-    exact ((hVjcpt.isConstructible Vj.is_open').compl).isLocallyConstructible
+      (pullback.snd (D.map (homOfLE j.2).op) w) hE).union ?_
+    exact ((hVjcpt.isConstructible Vj.2).compl).isLocallyConstructible
   have hlim : Set.range ⇑(cb.π.app (op j)) ⊆
-      pullback.snd (D.map (homOfLE j.property).op) w ⁻¹' E ∪ (Vj : Set (Dsys.obj (op j)))ᶜ := by
+      pullback.snd (D.map (homOfLE j.2).op) w ⁻¹' E ∪ (Vj : Set (Dsys.obj (op j)))ᶜ := by
     rintro _ ⟨x, rfl⟩
     by_cases hx : (cb.π.app (op j)) x ∈ (Vj : Set (Dsys.obj (op j)))
     · refine Or.inl ?_
       have hxV : x ∈ cb.π.app (op j) ⁻¹ᵁ Vj := hx
       rw [hVjpre] at hxV
       have hxE : x ∈ pullback.snd (c.π.app (op i)) w ⁻¹' E := hV₀le (hVaffle hxV)
-      have hcompat : pullback.snd (D.map (homOfLE j.property).op) w ((cb.π.app (op j)) x) =
+      have hcompat : pullback.snd (D.map (homOfLE j.2).op) w ((cb.π.app (op j)) x) =
           pullback.snd (c.π.app (op i)) w x :=
         hap (directedBaseChangeCone_π_snd D i w c j) x
-      change pullback.snd (D.map (homOfLE j.property).op) w ((cb.π.app (op j)) x) ∈ E
+      show pullback.snd (D.map (homOfLE j.2).op) w ((cb.π.app (op j)) x) ∈ E
       rw [hcompat]
       exact hxE
     · exact Or.inr hx
   obtain ⟨k, hjk, hrange⟩ := exists_stage_range_subset_of_isLocallyConstructible D i w c hc
     (fun k => have := hstageAff k; inferInstance)
     (fun k => have := hstageAff k; inferInstance) j _ hEjlc hlim
-  refine ⟨k.val, k.property, cb.π.app (op k),
+  refine ⟨k.1, k.2, cb.π.app (op k),
     (Dsys.map (homOfLE hjk).op) ⁻¹' (Vj : Set (Dsys.obj (op j))), ?_, ?_, ?_, ?_, ?_⟩
   · exact directedBaseChangeCone_π_fst D i w c k
   · exact directedBaseChangeCone_π_snd D i w c k
-  · exact Vj.is_open'.preimage (Dsys.map (homOfLE hjk).op).continuous
+  · exact Vj.2.preimage (Dsys.map (homOfLE hjk).op).continuous
   · have hwz : (Dsys.map (homOfLE hjk).op) ((cb.π.app (op k)) z) = (cb.π.app (op j)) z :=
       hap (cb.w (homOfLE hjk).op) z
-    change (Dsys.map (homOfLE hjk).op) ((cb.π.app (op k)) z) ∈ (Vj : Set (Dsys.obj (op j)))
+    show (Dsys.map (homOfLE hjk).op) ((cb.π.app (op k)) z) ∈ (Vj : Set (Dsys.obj (op j)))
     rw [hwz]
     have hzV : z ∈ cb.π.app (op j) ⁻¹ᵁ Vj := by rw [hVjpre]; exact hzVaff
     exact hzV
@@ -138,14 +138,14 @@ public theorem exists_stage_isOpen_subset_preimage_of_mem_nhds_preimage
     have hyrange := hrange (Set.mem_range_self (f := ⇑(Dsys.map (homOfLE hjk).op)) y)
     have hyV : (Dsys.map (homOfLE hjk).op) y ∈ (Vj : Set (Dsys.obj (op j))) := hy
     have hyE : (Dsys.map (homOfLE hjk).op) y ∈
-        pullback.snd (D.map (homOfLE j.property).op) w ⁻¹' E := by
+        pullback.snd (D.map (homOfLE j.2).op) w ⁻¹' E := by
       rcases hyrange with h | h
       · exact h
       · exact absurd hyV h
-    have hcy : pullback.snd (D.map (homOfLE j.property).op) w
-        ((Dsys.map (homOfLE hjk).op) y) = pullback.snd (D.map (homOfLE k.property).op) w y :=
+    have hcy : pullback.snd (D.map (homOfLE j.2).op) w
+        ((Dsys.map (homOfLE hjk).op) y) = pullback.snd (D.map (homOfLE k.2).op) w y :=
       hap (directedBaseChangeDiagram_map_snd D i w (homOfLE hjk).op) y
-    change pullback.snd (D.map (homOfLE k.property).op) w y ∈ E
+    show pullback.snd (D.map (homOfLE k.2).op) w y ∈ E
     rw [← hcy]
     exact hyE
 

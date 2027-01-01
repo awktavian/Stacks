@@ -38,15 +38,6 @@ vanishes (`crystalConnectionCris_comp_crystalExtensionCris`): the connection is 
 * [Stacks Project, Tag 07I0](https://stacks.math.columbia.edu/tag/07I0)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory Opposite
@@ -379,7 +370,8 @@ theorem eq_crystalExtensionCris
   have key : ∀ q : F.val.obj (op A) ⊗[crysFormRing S A] (crysDifferentialForms S 1).obj (op A),
       L (ULift.up q) = R (ULift.up q) := by
     intro q
-    induction q using TensorProduct.inductionOn with
+    induction q using TensorProduct.induction_on with
+    | zero => exact L.map_zero.trans R.map_zero.symm
     | tmul s ω =>
       exact (hE A s ω).trans (crystalExtensionCrisApp_toSheafify hF A s ω).symm
     | add q q' hq hq' =>

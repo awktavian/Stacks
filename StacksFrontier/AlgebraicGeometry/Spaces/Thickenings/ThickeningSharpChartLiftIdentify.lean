@@ -50,21 +50,21 @@ Agreement over a chart of the class is inherited by every chart below it, by nat
 two sections of the target over an arbitrary chart agree on a covering sieve; the target is a
 sheaf, hence a separated presheaf. -/
 theorem ringSheafHom_ext_of_cover {X : AlgebraicSpaces B S hS}
-    {F G : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}}
-    (Pp : SmallEtale B S hS X.obj → Prop)
-    (hP : ∀ (V : SmallEtale B S hS X.obj) (R : Sieve V),
-      (∀ ⦃K : SmallEtale B S hS X.obj⦄ (n : K ⟶ V), Pp K → R.arrows n) →
-        R ∈ SmallEtale.topology B S hS X.obj V)
+    {F G : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}}
+    (Pp : SmallEtale B S hS X.1 → Prop)
+    (hP : ∀ (V : SmallEtale B S hS X.1) (R : Sieve V),
+      (∀ ⦃K : SmallEtale B S hS X.1⦄ (n : K ⟶ V), Pp K → R.arrows n) →
+        R ∈ SmallEtale.topology B S hS X.1 V)
     (a b : F ⟶ G)
-    (h : ∀ (V : SmallEtale B S hS X.obj), Pp V →
+    (h : ∀ (V : SmallEtale B S hS X.1), Pp V →
       ∀ x : ToType (F.obj.obj (op V)), a.hom.app (op V) x = b.hom.app (op V) x) :
     a = b := by
-  have hGsep : Presheaf.IsSeparated (SmallEtale.topology B S hS X.obj)
+  have hGsep : Presheaf.IsSeparated (SmallEtale.topology B S hS X.1)
       (G.obj ⋙ CategoryTheory.forget RingCat.{u}) :=
-    ((sheafCompose (SmallEtale.topology B S hS X.obj)
-      (CategoryTheory.forget RingCat.{u})).obj G).property.isSeparated
+    ((sheafCompose (SmallEtale.topology B S hS X.1)
+      (CategoryTheory.forget RingCat.{u})).obj G).cond.isSeparated
   refine Sheaf.hom_ext (NatTrans.ext (funext fun V ↦ RingCat.hom_ext (RingHom.ext fun x ↦ ?_)))
-  refine hGsep V.unop (Sieve.generate fun (K : SmallEtale B S hS X.obj) (_ : K ⟶ V.unop) ↦ Pp K)
+  refine hGsep V.unop (Sieve.generate fun (K : SmallEtale B S hS X.1) (_ : K ⟶ V.unop) ↦ Pp K)
     (hP V.unop _ fun {K} n hn ↦ ⟨K, 𝟙 K, n, hn, Category.id_comp n⟩) _ _ ?_
   rintro K n ⟨K', g, m, hm, rfl⟩
   have key : ∀ c : F ⟶ G,
@@ -76,13 +76,13 @@ theorem ringSheafHom_ext_of_cover {X : AlgebraicSpaces B S hS}
       (c.hom.app V x)]
     exact congrArg _ (congrArg (fun r : F.obj.obj V ⟶ G.obj.obj (op K') ↦ ConcreteCategory.hom r x)
       (c.hom.naturality m.op)).symm
-  change (G.obj ⋙ CategoryTheory.forget RingCat.{u}).map (g ≫ m).op (a.hom.app V x) =
+  show (G.obj ⋙ CategoryTheory.forget RingCat.{u}).map (g ≫ m).op (a.hom.app V x) =
     (G.obj ⋙ CategoryTheory.forget RingCat.{u}).map (g ≫ m).op (b.hom.app V x)
   rw [key a, key b, h K' hm]
 
 /-! ### The chart morphism of a solution agrees with that of `c` on the thickening -/
 
-variable {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+variable {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
 
 /-- **The chart morphism attached to a solution of the lifting problem agrees with the chart
 morphism of `c` on the part of the chart lying in `Z`, as a morphism into the chart `V`.**
@@ -99,28 +99,28 @@ Note that the agreement is genuinely at the level of the chart: the weaker state
 `AlgebraicGeometry.Space.yoneda_map_comp_chart_hom_eq_restriction`, which is the same agreement
 composed with the structure morphism of `V`, could not give it — two sections of an étale
 morphism agreeing over the base need not be equal. -/
-theorem comp_preimage_ι_eq_chartBaseChangeMap (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
+theorem comp_preimage_ι_eq_chartBaseChangeMap (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
     (hred : a ≫ thickeningLiftReduction B S hS Z c =
       structureSharp B S hS (subspaceInclusion B S hS X Z ≫ c))
-    (V : SmallEtale B S hS W.obj)
+    (V : SmallEtale B S hS W.1)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
-    (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
-      (SmallEtale.toOver B S hS W.obj).obj V)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
+    (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
+      (SmallEtale.toOver B S hS W.1).obj V)
     (hψ : (BigFppfOver.toScheme B S hS).map ψ =
       thickeningLiftChartHom B S hS Z hZ c a V j) :
-    (Z.val.preimage j.right.unop.obj.hom).ι ≫ yoneda.map ψ =
-      (Z.val.preimage j.right.unop.obj.hom).ι ≫
+    (Z.1.preimage j.right.unop.1.hom).ι ≫ yoneda.map ψ =
+      (Z.1.preimage j.right.unop.1.hom).ι ≫
         yoneda.map (chartBaseChangeMap B S hS c V j) := by
-  have h : yoneda.map (Z.property.2.rep.snd j.right.unop.obj.hom) ≫ yoneda.map ψ =
-      yoneda.map (Z.property.2.rep.snd j.right.unop.obj.hom) ≫
+  have h : yoneda.map (Z.2.2.rep.snd j.right.unop.1.hom) ≫ yoneda.map ψ =
+      yoneda.map (Z.2.2.rep.snd j.right.unop.1.hom) ≫
         yoneda.map (chartBaseChangeMap B S hS c V j) := by
     rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp,
       comp_rep_snd_eq_of_toScheme_map_eq B S hS Z hZ c a hred V j ψ hψ]
-  rw [preimage_eq_range_rep_snd B S hS X Z _ j.right.unop.obj.hom]
+  rw [preimage_eq_range_rep_snd B S hS X Z _ j.right.unop.1.hom]
   exact (cancel_epi (Subfunctor.toRange
-      (yoneda.map (Z.property.2.rep.snd j.right.unop.obj.hom)))).1
+      (yoneda.map (Z.2.2.rep.snd j.right.unop.1.hom)))).1
     (by simpa only [← Category.assoc, Subfunctor.toRange_ι] using h)
 
 end AlgebraicGeometry.Space

@@ -74,7 +74,7 @@ private def pushCl {s : Set T} (hs : IsClosed s) (W : IrreducibleCloseds s) :
 strictly monotone. -/
 private lemma pushCl_strictMono {s : Set T} (hs : IsClosed s) : StrictMono (pushCl hs) := by
   refine strictMono_of_le_iff_le fun W W' => ?_
-  change (W : Set s) ⊆ W' ↔ Subtype.val '' (W : Set s) ⊆ Subtype.val '' (W' : Set s)
+  show (W : Set s) ⊆ W' ↔ Subtype.val '' (W : Set s) ⊆ Subtype.val '' (W' : Set s)
   exact (Set.image_subset_image_iff Subtype.val_injective).symm
 
 /-- The height of an irreducible closed subset of a closed subspace bounds the dimension of its
@@ -104,7 +104,7 @@ private lemma exists_isIrreducible_isClosed_of_le_topologicalKrullDim {s : Set T
   refine ⟨pushCl hs l.last, (pushCl hs l.last).isIrreducible',
     (pushCl hs l.last).isClosed', ?_, ?_⟩
   · rintro _ ⟨y, -, rfl⟩
-    exact y.property
+    exact y.2
   · refine le_trans ?_ (height_le_topologicalKrullDim_pushCl hs l.last)
     have hr : (r : ℕ∞) ≤ Order.height l.last := hl ▸ Order.length_le_height_last
     exact_mod_cast hr
@@ -333,7 +333,7 @@ private lemma exists_homogeneous_prime_inter
     (by
       rw [HomogeneousIdeal.toIdeal_sup, PrimeSpectrum.zeroLocus_sup]
       rintro _ ⟨y, -, rfl⟩
-      exact y.property)
+      exact y.2)
     (le_trans hZlow hZZ')
   have : Q.toIdeal.IsPrime := hQp
   have hQm : Q.toIdeal ≤ (HomogeneousIdeal.irrelevant (𝒜 (n + 1) k)).toIdeal :=
@@ -341,7 +341,7 @@ private lemma exists_homogeneous_prime_inter
   have hQne : (ProjectiveSpectrum.zeroLocus (𝒜 (n + 1) k)
       ((Q.toIdeal : Ideal (MvPolynomial (Fin (n + 1)) k)) :
         Set (MvPolynomial (Fin (n + 1)) k))).Nonempty := by
-    rw [← Set.ne_empty_iff_nonempty]
+    rw [Set.nonempty_iff_ne_empty]
     intro hempty
     have h1 : HomogeneousIdeal.irrelevant (𝒜 (n + 1) k) ≤ Q.radical :=
       (ProjectiveSpectrum.zeroLocus_empty_iff_irrelevant_le_radical (𝒜 (n + 1) k) Q).mp hempty

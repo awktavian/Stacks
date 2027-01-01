@@ -96,8 +96,8 @@ naturality of `Stacks.Algebraization.restrictedScalar` needs. -/
 public theorem smulEnd_naturality {X : Scheme.{u}} (M : X.Modules) {A B : X.Opens}
     (g : B ⟶ A) (rA : Γ(X, A)) (rB : Γ(X, B))
     (hr : (X.presheaf.map g.op).hom rA = rB) (x : Γ(M, A)) :
-    (M.smul rB).asHom.hom ((M.presheaf.map g.op).hom x) =
-      (M.presheaf.map g.op).hom ((M.smul rA).asHom.hom x) := by
+    (M.smul rB).hom ((M.presheaf.map g.op).hom x) =
+      (M.presheaf.map g.op).hom ((M.smul rA).hom x) := by
   rw [Scheme.Modules.smul_apply, Scheme.Modules.smul_apply, Scheme.Modules.map_smul, hr]
 
 /-- Multiplication by a section `r` of `𝒪_X` over an open `U`, as an endomorphism of the
@@ -111,10 +111,10 @@ public def restrictedScalar {X : Scheme.{u}} (U : X.Opens) (r : Γ(X, U))
         M.val.obj (op (U.ι ''ᵁ V.unop)) ⟶ M.val.obj (op (U.ι ''ᵁ V.unop)))
   val.naturality {V W} f := by
     ext x
-    change (M.smul (X.presheaf.map (homOfLE (U.ι_image_le W.unop)).op r)).asHom.hom
+    change (M.smul (X.presheaf.map (homOfLE (U.ι_image_le W.unop)).op r)).hom
       (M.presheaf.map (U.ι.opensFunctor.map f.unop).op x) =
       M.presheaf.map (U.ι.opensFunctor.map f.unop).op
-        ((M.smul (X.presheaf.map (homOfLE (U.ι_image_le V.unop)).op r)).asHom.hom x)
+        ((M.smul (X.presheaf.map (homOfLE (U.ι_image_le V.unop)).op r)).hom x)
     exact smulEnd_naturality M ((Scheme.Hom.opensFunctor U.ι).map f.unop) _ _
       (by rw [← CommRingCat.comp_apply, ← X.presheaf.map_comp]; rfl) x
 
@@ -132,8 +132,8 @@ public theorem restrictedScalar_naturality {X : Scheme.{u}}
 annihilated by `ℐ ⁿ`. -/
 public theorem smul_eq_zero_of_idealPowerMultiple_eq_bot_of_le {X : Scheme.{u}}
     {I : X.IdealSheafData} {n : ℕ} {M : X.Modules} (hM : idealPowerMultiple I n M = ⊥)
-    (U : X.affineOpens) {r : Γ(X, U.val)} (hr : r ∈ I.ideal U ^ n)
-    {A : X.Opens} (hAU : A ≤ U.val) (x : Γ(M, A)) :
+    (U : X.affineOpens) {r : Γ(X, U.1)} (hr : r ∈ I.ideal U ^ n)
+    {A : X.Opens} (hAU : A ≤ U.1) (x : Γ(M, A)) :
     (X.presheaf.map (homOfLE hAU).op).hom r • x = 0 := by
   refine eq_zero_of_affine_cover _ (fun _ : Unit => (⊤ : X.Opens)) (by simp) ?_
   intro W _ hWA _
@@ -144,7 +144,7 @@ public theorem smul_eq_zero_of_idealPowerMultiple_eq_bot_of_le {X : Scheme.{u}}
       (X.presheaf.map (homOfLE (hWA.trans hAU)).op).hom r := by
     rw [← CommRingCat.comp_apply, ← X.presheaf.map_comp]
     rfl
-  change (M.presheaf.map (homOfLE hWA).op) _ = 0
+  show (M.presheaf.map (homOfLE hWA).op) _ = 0
   rw [Scheme.Modules.map_smul, hcomp]
   exact affine_sections_annihilated_of_idealPowerMultiple_eq_bot hM W hr' _
 
@@ -152,10 +152,10 @@ public theorem smul_eq_zero_of_idealPowerMultiple_eq_bot_of_le {X : Scheme.{u}}
 of a sheaf of modules annihilated by `ℐ ⁿ`. -/
 public theorem restrictedScalar_eq_zero {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ)
     (M : X.Modules) (hM : idealPowerMultiple I n M = ⊥)
-    (U : X.affineOpens) (r : Γ(X, U.val)) (hr : r ∈ I.ideal U ^ n) :
-    restrictedScalar U.val r M = 0 := by
+    (U : X.affineOpens) (r : Γ(X, U.1)) (hr : r ∈ I.ideal U ^ n) :
+    restrictedScalar U.1 r M = 0 := by
   ext V x
-  exact smul_eq_zero_of_idealPowerMultiple_eq_bot_of_le hM U hr (U.val.ι_image_le V) x
+  exact smul_eq_zero_of_idealPowerMultiple_eq_bot_of_le hM U hr (U.1.ι_image_le V) x
 
 /-- Conversely, if multiplication by `r` is the zero endomorphism of the restriction to `U` then
 `r` kills the sections over `U`: those are the sections of the restriction over the whole of
@@ -175,11 +175,11 @@ public theorem smul_eq_zero_of_restrictedScalar_eq_zero {X : Scheme.{u}}
 `ℐ(U) ⁿ` over the affine opens `U`. -/
 public theorem idealPowerMultiple_eq_bot_of_restrictedScalar_eq_zero {X : Scheme.{u}}
     (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
-    (h : ∀ (U : X.affineOpens) (r : Γ(X, U.val)), r ∈ I.ideal U ^ n →
-      restrictedScalar U.val r M = 0) :
+    (h : ∀ (U : X.affineOpens) (r : Γ(X, U.1)), r ∈ I.ideal U ^ n →
+      restrictedScalar U.1 r M = 0) :
     idealPowerMultiple I n M = ⊥ :=
   idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun U _ hr x =>
-    smul_eq_zero_of_restrictedScalar_eq_zero U.val _ M (h U _ hr) x
+    smul_eq_zero_of_restrictedScalar_eq_zero U.1 _ M (h U _ hr) x
 
 /-- **A two-sided factorization of multiplication by `r` through a morphism kills the kernel and
 the cokernel of that morphism.** -/
@@ -234,8 +234,8 @@ annihilated by `ℐ ⁿ`. -/
 public theorem restrictedSystemScalar_eq_zero {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (n : ℕ) (M : Stacks.Coherent.CoherentAdicSystems I)
     (hM : ∀ k : ℕ, idealPowerMultiple I n (M.obj.obj (op k)) = ⊥)
-    (U : X.affineOpens) (r : Γ(X, U.val)) (hr : r ∈ I.ideal U ^ n) :
-    restrictedSystemScalar I U.val r M = 0 :=
+    (U : X.affineOpens) (r : Γ(X, U.1)) (hr : r ∈ I.ideal U ^ n) :
+    restrictedSystemScalar I U.1 r M = 0 :=
   ObjectProperty.hom_ext _ (NatTrans.ext (funext fun k =>
     restrictedScalar_eq_zero I n _ (hM k.unop) U r hr))
 
@@ -268,21 +268,21 @@ private theorem shortExact_map_restrictFunctor (hS : S.ShortExact) (U : X.Opens)
 through `φ`, then the levelwise kernels and cokernels of `φ` are annihilated by `ℐ ⁿ`. -/
 private theorem isKernelCokernelAnnihilatedByPower_of_factorization
     {A B : Stacks.Coherent.CoherentAdicSystems I} (φ : A ⟶ B) {n : ℕ} (hn : 0 < n)
-    (h : ∀ (U : X.affineOpens) (r : Γ(X, U.val)), r ∈ I.ideal U ^ n →
-      ∃ b : (Stacks.Coherent.restrictFunctor I U.val.ι).obj B ⟶
-          (Stacks.Coherent.restrictFunctor I U.val.ι).obj A,
-        b ≫ (Stacks.Coherent.restrictFunctor I U.val.ι).map φ =
-            restrictedSystemScalar I U.val r B ∧
-          (Stacks.Coherent.restrictFunctor I U.val.ι).map φ ≫ b =
-            restrictedSystemScalar I U.val r A) :
+    (h : ∀ (U : X.affineOpens) (r : Γ(X, U.1)), r ∈ I.ideal U ^ n →
+      ∃ b : (Stacks.Coherent.restrictFunctor I U.1.ι).obj B ⟶
+          (Stacks.Coherent.restrictFunctor I U.1.ι).obj A,
+        b ≫ (Stacks.Coherent.restrictFunctor I U.1.ι).map φ =
+            restrictedSystemScalar I U.1 r B ∧
+          (Stacks.Coherent.restrictFunctor I U.1.ι).map φ ≫ b =
+            restrictedSystemScalar I U.1 r A) :
     IsKernelCokernelAnnihilatedByPower I φ.hom := by
   refine ⟨n, hn, fun k => ?_⟩
-  have hboth : ∀ (U : X.affineOpens) (r : Γ(X, U.val)), r ∈ I.ideal U ^ n →
-      restrictedScalar U.val r (kernel (C := X.Modules) (φ.hom.app (op k))) = 0 ∧
-        restrictedScalar U.val r (cokernel (C := X.Modules) (φ.hom.app (op k))) = 0 := by
+  have hboth : ∀ (U : X.affineOpens) (r : Γ(X, U.1)), r ∈ I.ideal U ^ n →
+      restrictedScalar U.1 r (kernel (C := X.Modules) (φ.hom.app (op k))) = 0 ∧
+        restrictedScalar U.1 r (cokernel (C := X.Modules) (φ.hom.app (op k))) = 0 := by
     intro U r hr
     obtain ⟨b, hb, hb'⟩ := h U r hr
-    exact restrictedScalar_kernel_cokernel_eq_zero U.val r (φ.hom.app (op k)) (b.hom.app (op k))
+    exact restrictedScalar_kernel_cokernel_eq_zero U.1 r (φ.hom.app (op k)) (b.hom.app (op k))
       (systemHom_app_congr hb (op k)) (systemHom_app_congr hb' (op k))
   exact ⟨idealPowerMultiple_eq_bot_of_restrictedScalar_eq_zero I _ _
       fun U r hr => (hboth U r hr).1,
@@ -296,53 +296,53 @@ by `r` kills the quotient, hence factors through the kernel of the second map, w
 first. -/
 public theorem exists_restrictedScalar_factorization_f (hS : S.ShortExact) (n : ℕ)
     (hF : ∀ k : ℕ, idealPowerMultiple I n (S.X₃.obj.obj (op k)) = ⊥)
-    (U : X.affineOpens) (r : Γ(X, U.val)) (hr : r ∈ I.ideal U ^ n) :
-    ∃ b : (Stacks.Coherent.restrictFunctor I U.val.ι).obj S.X₂ ⟶
-        (Stacks.Coherent.restrictFunctor I U.val.ι).obj S.X₁,
-      b ≫ (Stacks.Coherent.restrictFunctor I U.val.ι).map S.f =
-          restrictedSystemScalar I U.val r S.X₂ ∧
-        (Stacks.Coherent.restrictFunctor I U.val.ι).map S.f ≫ b =
-          restrictedSystemScalar I U.val r S.X₁ := by
-  have := isNoetherian_toScheme_opens U.val
-  have hT := shortExact_map_restrictFunctor I S hS U.val
-  have hw : restrictedSystemScalar I U.val r S.X₂ ≫
-      (Stacks.Coherent.restrictFunctor I U.val.ι).map S.g = 0 := by
+    (U : X.affineOpens) (r : Γ(X, U.1)) (hr : r ∈ I.ideal U ^ n) :
+    ∃ b : (Stacks.Coherent.restrictFunctor I U.1.ι).obj S.X₂ ⟶
+        (Stacks.Coherent.restrictFunctor I U.1.ι).obj S.X₁,
+      b ≫ (Stacks.Coherent.restrictFunctor I U.1.ι).map S.f =
+          restrictedSystemScalar I U.1 r S.X₂ ∧
+        (Stacks.Coherent.restrictFunctor I U.1.ι).map S.f ≫ b =
+          restrictedSystemScalar I U.1 r S.X₁ := by
+  have := isNoetherian_toScheme_opens U.1
+  have hT := shortExact_map_restrictFunctor I S hS U.1
+  have hw : restrictedSystemScalar I U.1 r S.X₂ ≫
+      (Stacks.Coherent.restrictFunctor I U.1.ι).map S.g = 0 := by
     rw [← restrictedSystemScalar_naturality,
       restrictedSystemScalar_eq_zero I n S.X₃ hF U r hr, comp_zero]
   obtain ⟨b, hb0⟩ := KernelFork.IsLimit.lift' hT.fIsKernel _ hw
-  have hb : b ≫ (Stacks.Coherent.restrictFunctor I U.val.ι).map S.f =
-      restrictedSystemScalar I U.val r S.X₂ := hb0
+  have hb : b ≫ (Stacks.Coherent.restrictFunctor I U.1.ι).map S.f =
+      restrictedSystemScalar I U.1 r S.X₂ := hb0
   refine ⟨b, hb, ?_⟩
-  let : Mono ((Stacks.Coherent.restrictFunctor I U.val.ι).map S.f) := hT.mono_f
-  refine (cancel_mono ((Stacks.Coherent.restrictFunctor I U.val.ι).map S.f)).mp ?_
+  let : Mono ((Stacks.Coherent.restrictFunctor I U.1.ι).map S.f) := hT.mono_f
+  refine (cancel_mono ((Stacks.Coherent.restrictFunctor I U.1.ι).map S.f)).mp ?_
   rw [Category.assoc, hb]
-  exact restrictedSystemScalar_naturality I U.val r S.f
+  exact restrictedSystemScalar_naturality I U.1 r S.f
 
 /-- The companion of `Stacks.Algebraization.exists_restrictedScalar_factorization_f` for the
 epimorphism of a short exact sequence whose sub is annihilated by `ℐ ⁿ`. -/
 public theorem exists_restrictedScalar_factorization_g (hS : S.ShortExact) (n : ℕ)
     (hF : ∀ k : ℕ, idealPowerMultiple I n (S.X₁.obj.obj (op k)) = ⊥)
-    (U : X.affineOpens) (r : Γ(X, U.val)) (hr : r ∈ I.ideal U ^ n) :
-    ∃ b : (Stacks.Coherent.restrictFunctor I U.val.ι).obj S.X₃ ⟶
-        (Stacks.Coherent.restrictFunctor I U.val.ι).obj S.X₂,
-      b ≫ (Stacks.Coherent.restrictFunctor I U.val.ι).map S.g =
-          restrictedSystemScalar I U.val r S.X₃ ∧
-        (Stacks.Coherent.restrictFunctor I U.val.ι).map S.g ≫ b =
-          restrictedSystemScalar I U.val r S.X₂ := by
-  have := isNoetherian_toScheme_opens U.val
-  have hT := shortExact_map_restrictFunctor I S hS U.val
-  have hw : (Stacks.Coherent.restrictFunctor I U.val.ι).map S.f ≫
-      restrictedSystemScalar I U.val r S.X₂ = 0 := by
+    (U : X.affineOpens) (r : Γ(X, U.1)) (hr : r ∈ I.ideal U ^ n) :
+    ∃ b : (Stacks.Coherent.restrictFunctor I U.1.ι).obj S.X₃ ⟶
+        (Stacks.Coherent.restrictFunctor I U.1.ι).obj S.X₂,
+      b ≫ (Stacks.Coherent.restrictFunctor I U.1.ι).map S.g =
+          restrictedSystemScalar I U.1 r S.X₃ ∧
+        (Stacks.Coherent.restrictFunctor I U.1.ι).map S.g ≫ b =
+          restrictedSystemScalar I U.1 r S.X₂ := by
+  have := isNoetherian_toScheme_opens U.1
+  have hT := shortExact_map_restrictFunctor I S hS U.1
+  have hw : (Stacks.Coherent.restrictFunctor I U.1.ι).map S.f ≫
+      restrictedSystemScalar I U.1 r S.X₂ = 0 := by
     rw [restrictedSystemScalar_naturality,
       restrictedSystemScalar_eq_zero I n S.X₁ hF U r hr, zero_comp]
   obtain ⟨b, hb0⟩ := CokernelCofork.IsColimit.desc' hT.gIsCokernel _ hw
-  have hb : (Stacks.Coherent.restrictFunctor I U.val.ι).map S.g ≫ b =
-      restrictedSystemScalar I U.val r S.X₂ := hb0
+  have hb : (Stacks.Coherent.restrictFunctor I U.1.ι).map S.g ≫ b =
+      restrictedSystemScalar I U.1 r S.X₂ := hb0
   refine ⟨b, ?_, hb⟩
-  let : Epi ((Stacks.Coherent.restrictFunctor I U.val.ι).map S.g) := hT.epi_g
-  refine (cancel_epi ((Stacks.Coherent.restrictFunctor I U.val.ι).map S.g)).mp ?_
+  let : Epi ((Stacks.Coherent.restrictFunctor I U.1.ι).map S.g) := hT.epi_g
+  refine (cancel_epi ((Stacks.Coherent.restrictFunctor I U.1.ι).map S.g)).mp ?_
   rw [← Category.assoc, hb]
-  exact (restrictedSystemScalar_naturality I U.val r S.g).symm
+  exact (restrictedSystemScalar_naturality I U.1 r S.g).symm
 
 /-- **The levelwise kernels and cokernels of the monomorphism of a short exact sequence of
 coherent adic systems are annihilated by a power of `ℐ` as soon as the quotient is.** This is
@@ -399,29 +399,29 @@ public theorem exists_algebraization_of_map_from_completion {X : Scheme.{u}} [Is
     exists_glued_of_localAlgebraizations I G Fsys α F b β (fun i => (h i).1)
       (fun i => (h i).2.1) fun i => (h i).2.2
   choose chart hchartApp using fun i : X.affineOpens =>
-    exists_chartIso_of_appEquiv i.val hcoh (F i) (fun V hV => c i V hV)
+    exists_chartIso_of_appEquiv i.1 hcoh (F i) (fun V hV => c i V hV)
       (fun V W hV hWV s => hcres i V W hV hWV s)
   obtain ⟨φ, hφ⟩ := exists_gluedHom_of_sectionChart G M F b d c hd₁ hcres hchart
   -- the glued comparison of the completion of `M` with the given system
-  have hA : ∀ (i : X.affineOpens) (V : X.Opens) (hV : V ≤ i.val) (s : Γ(M, V)),
-      Stacks.Coherent.localAppOpen i.val (pushforwardChartMap (chart i).hom) hV s =
+  have hA : ∀ (i : X.affineOpens) (V : X.Opens) (hV : V ≤ i.1) (s : Γ(M, V)),
+      Stacks.Coherent.localAppOpen i.1 (pushforwardChartMap (chart i).hom) hV s =
         c i V hV s := hchartApp
-  have hsec : ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
-      Stacks.Coherent.localAppOpen i.val (pushforwardChartMap (chart i).hom) hki ≫
-          Stacks.Coherent.localAppOpen k.val
+  have hsec : ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
+      Stacks.Coherent.localAppOpen i.1 (pushforwardChartMap (chart i).hom) hki ≫
+          Stacks.Coherent.localAppOpen k.1
             (overlapRestrictIso hki hkj (d k i j hki hkj)).hom le_rfl =
-        Stacks.Coherent.localAppOpen j.val (pushforwardChartMap (chart j).hom) hkj := by
+        Stacks.Coherent.localAppOpen j.1 (pushforwardChartMap (chart j).hom) hkj := by
     intro k i j hki hkj
     ext s
-    refine Eq.trans (congrArg (fun z => Stacks.Coherent.localAppOpen k.val
-        (overlapRestrictIso hki hkj (d k i j hki hkj)).hom le_rfl z) (hA i k.val hki s)) ?_
-    exact (hchart k i j hki hkj s).symm.trans (hA j k.val hkj s).symm
-  have hdres : ∀ (k l i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val)
-      (hlk : l.val ≤ k.val),
-      Stacks.Coherent.localAppOpen l.val
+    refine Eq.trans (congrArg (fun z => Stacks.Coherent.localAppOpen k.1
+        (overlapRestrictIso hki hkj (d k i j hki hkj)).hom le_rfl z) (hA i k.1 hki s)) ?_
+    exact (hchart k i j hki hkj s).symm.trans (hA j k.1 hkj s).symm
+  have hdres : ∀ (k l i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1)
+      (hlk : l.1 ≤ k.1),
+      Stacks.Coherent.localAppOpen l.1
           (overlapRestrictIso (hlk.trans hki) (hlk.trans hkj)
             (d l i j (hlk.trans hki) (hlk.trans hkj))).hom le_rfl =
-        Stacks.Coherent.localAppOpen k.val
+        Stacks.Coherent.localAppOpen k.1
           (overlapRestrictIso hki hkj (d k i j hki hkj)).hom hlk :=
     fun k l i j hki hkj hlk =>
       localAppOpen_overlapRestrictIso_restrict I G Fsys α l hki hkj hlk (b i) (b j) (β i)
@@ -430,15 +430,15 @@ public theorem exists_algebraization_of_map_from_completion {X : Scheme.{u}} [Is
         (d l i j (hlk.trans hki) (hlk.trans hkj))
         (hd₁ l i j (hlk.trans hki) (hlk.trans hkj))
         (hd₂ l i j (hlk.trans hki) (hlk.trans hkj))
-  have hd₁' : ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
+  have hd₁' : ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
       restrictedAlgebraizationMapOfLE hki (chart i).hom ≫ (d k i j hki hkj).hom =
         restrictedAlgebraizationMapOfLE hkj (chart j).hom :=
     fun k i j hki hkj =>
       chartIso_comp_overlapComparison (fun i => (chart i).hom) d hsec hdres k i j hki hkj
   obtain ⟨e, he, -⟩ := Stacks.Coherent.existsUnique_coherentSystemIso_of_affineComparison I
-    (fun i : X.affineOpens => i.val) (iSup_affineOpens_eq_top X)
+    (fun i : X.affineOpens => i.1) (iSup_affineOpens_eq_top X)
     (S := (completionFunctor X I).obj ⟨M, hcoh⟩) (T := Fsys)
-    (fun i => completionRestrictChartIso I i.val ⟨M, hcoh⟩ Fsys (F i) (chart i) (β i))
+    (fun i => completionRestrictChartIso I i.1 ⟨M, hcoh⟩ Fsys (F i) (chart i) (β i))
     (fun i j n k hki hkj => localAppOpen_completionRestrictChartIso_overlap I Fsys hki hkj
       (chart i) (chart j) (β i) (β j) (d k i j hki hkj) (hd₁' k i j hki hkj)
       (hd₂ k i j hki hkj) n.unop)
@@ -446,29 +446,29 @@ public theorem exists_algebraization_of_map_from_completion {X : Scheme.{u}} [Is
     ObjectProperty.homMk φ with ha
   -- over each chart the glued morphism is the chart's own algebraization
   have hchartb : ∀ i : X.affineOpens,
-      restrictCoherentModulesMap i.val.ι a ≫ (chart i).hom = b i := by
+      restrictCoherentModulesMap i.1.ι a ≫ (chart i).hom = b i := by
     intro i
-    have key : (Scheme.Modules.restrictFunctor i.val.ι).map φ ≫
+    have key : (Scheme.Modules.restrictFunctor i.1.ι).map φ ≫
         pushforwardChartMap (chart i).hom = pushforwardChartMap (b i) := by
-      refine restrictHom_ext_of_localAppOpen i.val _ _ fun V hV => ?_
+      refine restrictHom_ext_of_localAppOpen i.1 _ _ fun V hV => ?_
       ext s
-      refine Eq.trans (localAppOpen_comp_apply i.val
-        ((Scheme.Modules.restrictFunctor i.val.ι).map φ)
+      refine Eq.trans (localAppOpen_comp_apply i.1
+        ((Scheme.Modules.restrictFunctor i.1.ι).map φ)
         (pushforwardChartMap (chart i).hom) hV s).symm ?_
-      refine Eq.trans (congrArg (fun z => Stacks.Coherent.localAppOpen i.val
+      refine Eq.trans (congrArg (fun z => Stacks.Coherent.localAppOpen i.1
           (pushforwardChartMap (chart i).hom) hV z)
         (congrArg (fun z => z s)
-          (Stacks.Coherent.localAppOpen_restrictFunctor_map i.val φ hV))) ?_
+          (Stacks.Coherent.localAppOpen_restrictFunctor_map i.1 φ hV))) ?_
       refine Eq.trans (hA i V hV _) ?_
       refine Eq.trans (congrArg (fun z => c i V hV z) (hφ i V hV s)) ?_
       exact (c i V hV).apply_symm_apply _
     refine ObjectProperty.hom_ext _ ?_
     refine (cancel_mono
-      (((Scheme.Modules.restrictFunctorAdjCounitIso i.val.ι).app (F i).obj).inv)).1 ?_
+      (((Scheme.Modules.restrictFunctorAdjCounitIso i.1.ι).app (F i).obj).inv)).1 ?_
     exact (Category.assoc _ _ _).trans key
   -- the two kernel/cokernel comparisons over a chart
   have hbhom : ∀ i : X.affineOpens, (b i).hom =
-      (restrictCoherentModulesMap i.val.ι a).hom ≫ (chart i).hom.hom := by
+      (restrictCoherentModulesMap i.1.ι a).hom ≫ (chart i).hom.hom := by
     intro i
     rw [← hchartb i]
     rfl
@@ -477,80 +477,80 @@ public theorem exists_algebraization_of_map_from_completion {X : Scheme.{u}} [Is
     obtain ⟨t, ht⟩ := (h U).2.1
     have : IsIso ((chart U).hom.hom) :=
       inferInstanceAs (IsIso (Stacks.underlyingObjIso (chart U)).hom)
-    refine ⟨t, idealPowerMultiple_eq_bot_of_iso (I.comap U.val.ι)
-      (PreservesKernel.iso (Scheme.Modules.restrictFunctor U.val.ι) a.hom ≪≫
+    refine ⟨t, idealPowerMultiple_eq_bot_of_iso (I.comap U.1.ι)
+      (PreservesKernel.iso (Scheme.Modules.restrictFunctor U.1.ι) a.hom ≪≫
         (kernelIsoOfEq (hbhom U) ≪≫ kernelCompMono _ ((chart U).hom.hom)).symm) t ht⟩
   · refine isPowerAnnihilated_of_restrict I _ fun U => ?_
     obtain ⟨t, ht⟩ := (h U).2.2
     have : IsIso ((chart U).hom.hom) :=
       inferInstanceAs (IsIso (Stacks.underlyingObjIso (chart U)).hom)
-    refine ⟨t, idealPowerMultiple_eq_bot_of_iso (I.comap U.val.ι)
-      (PreservesCokernel.iso (Scheme.Modules.restrictFunctor U.val.ι) a.hom ≪≫
-        (cokernelIsoOfEq (hbhom U) ≪≫ cokernelCompIsIso ((chart U).hom.hom) _).symm) t ht⟩
+    refine ⟨t, idealPowerMultiple_eq_bot_of_iso (I.comap U.1.ι)
+      (PreservesCokernel.iso (Scheme.Modules.restrictFunctor U.1.ι) a.hom ≪≫
+        (cokernelIsoOfEq (hbhom U) ≪≫ cokernelCompIsIso _ ((chart U).hom.hom)).symm) t ht⟩
   · have hres' : ∀ i : X.affineOpens,
-        restrictedSystemMapDual i.val.ι I G Fsys α =
-          restrictedSystemMapDual i.val.ι I G Fsys
+        restrictedSystemMapDual i.1.ι I G Fsys α =
+          restrictedSystemMapDual i.1.ι I G Fsys
             (((completionFunctor X I).map a).hom ≫ e.hom.hom) := by
       intro i
-      have hw : Functor.whiskerRight e.hom.hom (Scheme.Modules.restrictFunctor i.val.ι) =
-          (completionRestrictOpenIso i.val.ι I ⟨M, hcoh⟩).hom ≫
-            ((completionFunctor i.val.toScheme (I.comap i.val.ι)).map (chart i).hom).hom ≫
+      have hw : Functor.whiskerRight e.hom.hom (Scheme.Modules.restrictFunctor i.1.ι) =
+          (completionRestrictOpenIso i.1.ι I ⟨M, hcoh⟩).hom ≫
+            ((completionFunctor i.1.toScheme (I.comap i.1.ι)).map (chart i).hom).hom ≫
               (β i).hom :=
-        congrArg (fun z : (Stacks.Coherent.restrictFunctor I i.val.ι).obj
+        congrArg (fun z : (Stacks.Coherent.restrictFunctor I i.1.ι).obj
             ((completionFunctor X I).obj ⟨M, hcoh⟩) ⟶
-            (Stacks.Coherent.restrictFunctor I i.val.ι).obj Fsys => z.hom) (he i)
-      have step1 : (completionRestrictOpenIso i.val.ι I G).inv ≫
+            (Stacks.Coherent.restrictFunctor I i.1.ι).obj Fsys => z.hom) (he i)
+      have step1 : (completionRestrictOpenIso i.1.ι I G).inv ≫
             Functor.whiskerRight (((completionFunctor X I).map a).hom ≫ e.hom.hom)
-              (Scheme.Modules.restrictFunctor i.val.ι) =
-          ((completionRestrictOpenIso i.val.ι I G).inv ≫
+              (Scheme.Modules.restrictFunctor i.1.ι) =
+          ((completionRestrictOpenIso i.1.ι I G).inv ≫
             Functor.whiskerRight ((completionFunctor X I).map a).hom
-              (Scheme.Modules.restrictFunctor i.val.ι)) ≫
-            Functor.whiskerRight e.hom.hom (Scheme.Modules.restrictFunctor i.val.ι) :=
-        (congrArg (fun z => (completionRestrictOpenIso i.val.ι I G).inv ≫ z)
+              (Scheme.Modules.restrictFunctor i.1.ι)) ≫
+            Functor.whiskerRight e.hom.hom (Scheme.Modules.restrictFunctor i.1.ι) :=
+        (congrArg (fun z => (completionRestrictOpenIso i.1.ι I G).inv ≫ z)
           (Functor.whiskerRight_comp _ _ _)).trans (Category.assoc _ _ _).symm
-      have step2 : ((completionRestrictOpenIso i.val.ι I G).inv ≫
+      have step2 : ((completionRestrictOpenIso i.1.ι I G).inv ≫
             Functor.whiskerRight ((completionFunctor X I).map a).hom
-              (Scheme.Modules.restrictFunctor i.val.ι)) ≫
-            Functor.whiskerRight e.hom.hom (Scheme.Modules.restrictFunctor i.val.ι) =
-          ((completionFunctor i.val.toScheme (I.comap i.val.ι)).map
-              (restrictCoherentModulesMap i.val.ι a)).hom ≫
-            ((completionRestrictOpenIso i.val.ι I ⟨M, hcoh⟩).inv ≫
-              Functor.whiskerRight e.hom.hom (Scheme.Modules.restrictFunctor i.val.ι)) :=
+              (Scheme.Modules.restrictFunctor i.1.ι)) ≫
+            Functor.whiskerRight e.hom.hom (Scheme.Modules.restrictFunctor i.1.ι) =
+          ((completionFunctor i.1.toScheme (I.comap i.1.ι)).map
+              (restrictCoherentModulesMap i.1.ι a)).hom ≫
+            ((completionRestrictOpenIso i.1.ι I ⟨M, hcoh⟩).inv ≫
+              Functor.whiskerRight e.hom.hom (Scheme.Modules.restrictFunctor i.1.ι)) :=
         (congrArg (fun z => z ≫ Functor.whiskerRight e.hom.hom
-            (Scheme.Modules.restrictFunctor i.val.ι))
-          (completionRestrictOpenIso_inv_naturality i.val.ι I a)).trans (Category.assoc _ _ _)
-      have step3 : (completionRestrictOpenIso i.val.ι I ⟨M, hcoh⟩).inv ≫
-            Functor.whiskerRight e.hom.hom (Scheme.Modules.restrictFunctor i.val.ι) =
-          ((completionFunctor i.val.toScheme (I.comap i.val.ι)).map (chart i).hom).hom ≫
+            (Scheme.Modules.restrictFunctor i.1.ι))
+          (completionRestrictOpenIso_inv_naturality i.1.ι I a)).trans (Category.assoc _ _ _)
+      have step3 : (completionRestrictOpenIso i.1.ι I ⟨M, hcoh⟩).inv ≫
+            Functor.whiskerRight e.hom.hom (Scheme.Modules.restrictFunctor i.1.ι) =
+          ((completionFunctor i.1.toScheme (I.comap i.1.ι)).map (chart i).hom).hom ≫
             (β i).hom :=
-        (congrArg (fun z => (completionRestrictOpenIso i.val.ι I ⟨M, hcoh⟩).inv ≫ z) hw).trans
+        (congrArg (fun z => (completionRestrictOpenIso i.1.ι I ⟨M, hcoh⟩).inv ≫ z) hw).trans
           (Iso.inv_hom_id_assoc _ _)
-      have step4 : ((completionFunctor i.val.toScheme (I.comap i.val.ι)).map
-              (restrictCoherentModulesMap i.val.ι a)).hom ≫
-            (((completionFunctor i.val.toScheme (I.comap i.val.ι)).map (chart i).hom).hom ≫
+      have step4 : ((completionFunctor i.1.toScheme (I.comap i.1.ι)).map
+              (restrictCoherentModulesMap i.1.ι a)).hom ≫
+            (((completionFunctor i.1.toScheme (I.comap i.1.ι)).map (chart i).hom).hom ≫
               (β i).hom) =
-          ((completionFunctor i.val.toScheme (I.comap i.val.ι)).map (b i)).hom ≫ (β i).hom := by
+          ((completionFunctor i.1.toScheme (I.comap i.1.ι)).map (b i)).hom ≫ (β i).hom := by
         refine (Category.assoc _ _ _).symm.trans (congrArg (fun z => z ≫ (β i).hom) ?_)
         rw [← hchartb i]
         exact congrArg (fun z => z.hom)
-          (((completionFunctor i.val.toScheme (I.comap i.val.ι)).map_comp _ _)).symm
+          (((completionFunctor i.1.toScheme (I.comap i.1.ι)).map_comp _ _)).symm
       exact ((h i).1).trans
         ((step1.trans (step2.trans ((congrArg (fun z =>
-          ((completionFunctor i.val.toScheme (I.comap i.val.ι)).map
-            (restrictCoherentModulesMap i.val.ι a)).hom ≫ z) step3).trans step4))).symm)
+          ((completionFunctor i.1.toScheme (I.comap i.1.ι)).map
+            (restrictCoherentModulesMap i.1.ι a)).hom ≫ z) step3).trans step4))).symm)
     have hres : ∀ i : X.affineOpens,
-        Functor.whiskerRight α (Scheme.Modules.restrictFunctor i.val.ι) =
+        Functor.whiskerRight α (Scheme.Modules.restrictFunctor i.1.ι) =
           Functor.whiskerRight (((completionFunctor X I).map a).hom ≫ e.hom.hom)
-            (Scheme.Modules.restrictFunctor i.val.ι) := by
+            (Scheme.Modules.restrictFunctor i.1.ι) := by
       intro i
-      have hcancel : (completionRestrictOpenIso i.val.ι I G).inv ≫
-            Functor.whiskerRight α (Scheme.Modules.restrictFunctor i.val.ι) =
-          (completionRestrictOpenIso i.val.ι I G).inv ≫
+      have hcancel : (completionRestrictOpenIso i.1.ι I G).inv ≫
+            Functor.whiskerRight α (Scheme.Modules.restrictFunctor i.1.ι) =
+          (completionRestrictOpenIso i.1.ι I G).inv ≫
             Functor.whiskerRight (((completionFunctor X I).map a).hom ≫ e.hom.hom)
-              (Scheme.Modules.restrictFunctor i.val.ι) := hres' i
+              (Scheme.Modules.restrictFunctor i.1.ι) := hres' i
       exact (cancel_epi _).1 hcancel
     refine NatTrans.ext (funext fun n => ?_)
-    refine Stacks.Coherent.hom_ext_of_restrictCover (fun i : X.affineOpens => i.val.ι) ?_ _ _
+    refine Stacks.Coherent.hom_ext_of_restrictCover (fun i : X.affineOpens => i.1.ι) ?_ _ _
       fun i => ?_
     · simp only [Scheme.Opens.ι_image_top]
       exact iSup_affineOpens_eq_top X

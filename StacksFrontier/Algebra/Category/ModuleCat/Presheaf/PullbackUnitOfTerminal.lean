@@ -47,7 +47,7 @@ theorem bijective_sectionsRestriction {t : C} (ht : IsTerminal t) (hFt : IsTermi
     refine sections_ext _ _ fun Y => ?_
     rw [← sections_property s (hFt.from Y.unop).op, ← sections_property s' (hFt.from Y.unop).op,
       h0]
-  · let a : M.obj (op (F.obj t)) := σ.val (op t)
+  · let a : M.obj (op (F.obj t)) := σ.1 (op t)
     let s : M.sections := M.sectionsMk (fun Y => M.map (hFt.from Y.unop).op a)
       (fun Y Y' g => by
         have e : (hFt.from Y.unop).op ≫ g = (hFt.from Y'.unop).op :=
@@ -55,7 +55,7 @@ theorem bijective_sectionsRestriction {t : C} (ht : IsTerminal t) (hFt : IsTermi
         exact (ConcreteCategory.congr_hom (M.presheaf.map_comp _ g) a).symm.trans
           (by rw [e]))
     refine ⟨s, sections_ext _ _ fun X => ?_⟩
-    change M.map (hFt.from (F.obj X.unop)).op a = σ.val X
+    change M.map (hFt.from (F.obj X.unop)).op a = σ.1 X
     rw [show hFt.from (F.obj X.unop) = F.map (ht.from X.unop) from hFt.hom_ext _ _]
     exact sections_property σ (ht.from X.unop).op
 

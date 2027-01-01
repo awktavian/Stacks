@@ -17,8 +17,6 @@ The comparison map `ψ : (ε^* Hom^•_A(P, I)~)^lift ⟶ SheafHom^•(ε^* P̃,
   `P` and in `(I, J, ι)`.
 -/
 
-attribute [local instance] AlgebraicGeometry.AffineEtaleDuality.epsT_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CochainComplex.HomComplex
@@ -41,7 +39,7 @@ abbrev dcMap {P' P I I' : CochainComplex (ModuleCat.{u} A) ℤ} (f : P' ⟶ P) (
 lemma dcMap_v {P' P I I' : CochainComplex (ModuleCat.{u} A) ℤ} (f : P' ⟶ P) (g : I ⟶ I')
     (n : ℤ) (d : Cochain P I n) (p q : ℤ) (hpq : p + n = q) :
     (((dcMap f g).f n).hom d : Cochain P' I' n).v p q hpq = f.f p ≫ d.v p q hpq ≫ g.f q := by
-  change (((Cochain.ofHom f).comp d (zero_add n)).comp (Cochain.ofHom g) (add_zero n)).v p q hpq = _
+  show (((Cochain.ofHom f).comp d (zero_add n)).comp (Cochain.ofHom g) (add_zero n)).v p q hpq = _
   simp only [Cochain.comp_zero_cochain_v, Cochain.zero_cochain_comp_v, Cochain.ofHom_v,
     Category.assoc]
 
@@ -76,7 +74,7 @@ theorem compMap_naturality {P' P I I' : CochainComplex (ModuleCat.{u} A) ℤ}
         (((epsT A B hX).mapHomologicalComplex (ComplexShape.up ℤ)).map f) h := by
   ext n : 1
   refine up_hom_ext (M := (Dc P I).X n) _ _ (fun d => ?_)
-  change (phiN ι' n).val.app (op (top A B hX)) (ULift.up
+  show (phiN ι' n).val.app (op (top A B hX)) (ULift.up
       (((epsT A B hX).map ((dcMap f g).f n)).val.app (op (top A B hX))
         (unitSection A B hX ((Dc P I).X n) d))) =
     ((RingedSite.homMap (Xs A B hX)

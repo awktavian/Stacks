@@ -19,9 +19,6 @@ compatible with the composition law `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0
 * `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp`.
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_smallEtaleRingedToposHomComp
-
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -29,6 +26,9 @@ open CategoryTheory
 namespace AlgebraicGeometry.Space
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
 

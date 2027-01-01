@@ -54,7 +54,9 @@ namespace AlgebraicGeometry
 
 attribute [local instance] isOpenImmersion_over_comp_left
 
-attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules structureSheafRing
+attribute [local implicit_reducible] TopCat.Sheaf
+  AlgebraicGeometry.Scheme.Modules CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf structureSheafRing
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
   AlgebraicGeometry.Scheme.Modules.instCategory AlgebraicGeometry.Scheme.Modules.Hom
 

@@ -60,8 +60,10 @@ attribute [local instance 10000] HasDerivedCategory.standard
 namespace Stacks.SheafOfModules
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf structureSheafRing ModuleCat.restrictScalars
+  PresheafOfModules.presheaf TopCat.Sheaf structureSheafRing ModuleCat.restrictScalars
 
+attribute [local instance_reducible] CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable (X : RingedSpace.{u, u}) (F : _root_.SheafOfModules.{u} (structureSheafRing X))
   (H : SheafHom X.sheaf F F)
@@ -83,7 +85,7 @@ theorem mono_scalarAction_iff :
     have hl' : l ≫ (annihilatorSheaf X F).ι = g := hl
     rw [← hl']
     ext U x
-    exact h U _ ((l.val.app U).hom x).property
+    exact h U _ ((l.val.app U).hom x).2
 
 end Stacks.SheafOfModules
 
@@ -153,7 +155,7 @@ theorem eq_zero_of_forall_exists_map_eq_zero (U : Y.Opens) (r : Γ(Y, U))
     r = 0 := by
   refine TopCat.Presheaf.section_ext Y.sheaf U r 0 fun y hy => ?_
   obtain ⟨V, hVU, hyV, hV⟩ := h y hy
-  change Y.presheaf.germ U y hy r = Y.presheaf.germ U y hy 0
+  show Y.presheaf.germ U y hy r = Y.presheaf.germ U y hy 0
   rw [← Y.presheaf.germ_res_apply (homOfLE hVU) y hyV, hV, map_zero, map_zero]
 
 /-- An element of `R` killing an `R`-module `M` kills every section of `M~`. -/
@@ -161,7 +163,7 @@ theorem tilde_smul_eq_zero {R : CommRingCat.{u}} (M : ModuleCat.{u} R) (t : R)
     (ht : ∀ m : M, t • m = 0) (U : (Spec R).Opens) (x : Γ(tilde M, U)) : t • x = 0 := by
   apply Subtype.ext
   funext p
-  change (algebraMap R (Localization.AtPrime p.val.asIdeal) t) • x.val p = 0
+  show (algebraMap R (Localization.AtPrime p.val.asIdeal) t) • x.val p = 0
   rw [algebraMap_smul]
   induction x.val p using LocalizedModule.induction_on with
   | h m s => simp [LocalizedModule.smul'_mk, ht]
@@ -214,7 +216,7 @@ theorem smul_eq_zero_of_mem_annihilatorSheaf (e : F.restrict w ≅ tilde M) (r :
     ((ConcreteCategory.bijective_of_isIso (F.restrictAppIso w ⊤).hom).1
       (hx.trans (map_zero _).symm))
   have hem : e.hom.app ⊤ m' = tilde.toOpen M ⊤ m := by
-    change (e.inv.app ⊤ ≫ e.hom.app ⊤) _ = _
+    show (e.inv.app ⊤ ≫ e.hom.app ⊤) _ = _
     rw [← Scheme.Modules.Hom.comp_app, e.inv_hom_id]
     rfl
   rw [Scheme.Modules.Hom.app_smul, map_zero, hem] at hx'
@@ -238,12 +240,11 @@ theorem exists_affine_piece {Y : Scheme.{u}} (f : Y ⟶ X) (c : Chart E a) (U : 
   obtain ⟨z, hz⟩ := hz
   obtain ⟨V, hzV⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((iSup_affineOpens_eq_top (pullback (U.ι ≫ f) c.ι)).ge (Set.mem_univ z))
-  have : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
-  obtain ⟨p, hp⟩ : z ∈ Set.range V.property.fromSpec.base := by
-    rwa [V.property.range_fromSpec]
-  refine ⟨Γ(pullback (U.ι ≫ f) c.ι, V.val), V.property.fromSpec ≫ pullback.fst _ _ ≫ U.ι,
-      inferInstance,
-    Spec.preimage (V.property.fromSpec ≫ pullback.snd _ _), ⟨p, ?_⟩, ?_, ?_⟩
+  have : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
+  obtain ⟨p, hp⟩ : z ∈ Set.range V.2.fromSpec.base := by
+    rwa [V.2.range_fromSpec]
+  refine ⟨Γ(pullback (U.ι ≫ f) c.ι, V.1), V.2.fromSpec ≫ pullback.fst _ _ ≫ U.ι, inferInstance,
+    Spec.preimage (V.2.fromSpec ≫ pullback.snd _ _), ⟨p, ?_⟩, ?_, ?_⟩
   · simp only [Scheme.Hom.comp_apply, hp, hz]
     rfl
   · simp only [Scheme.Hom.comp_image]
@@ -287,7 +288,7 @@ theorem mono_scalarAction_of_isFiniteLocallyFreeOfRank_one {E : DerivedCategory 
   refine ⟨w' ''ᵁ ⊤, hle, ?_, ?_⟩
   · obtain ⟨q, hq⟩ := hyw
     refine ⟨q, trivial, ?_⟩
-    change U'.ι.base (w.base q) = y
+    show U'.ι.base (w.base q) = y
     rw [hq]
     rfl
   have hmem : Y.presheaf.map (homOfLE hle).op s ∈
@@ -334,7 +335,7 @@ theorem isFiniteLocallyFreeOfRank_one_of_mono_scalarAction {E : DerivedCategory 
     refine LinearMap.isFiniteLocallyFreeOfRank_ker_of_forall_smul_eq_zero (hβ _)
       ((Module.Basis.ofEquivFun eM).baseChange T) _ fun t ht => ?_
     have h0 := hann _ _ (mem_annihilatorSheaf_of_smul_eq_zero w (chartPieceIso f c w ψ hwf) t
-      fun m => Subtype.ext (ht m.val m.property))
+      fun m => Subtype.ext (ht m.1 m.2))
     exact (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso T).inv).1
       (((ConcreteCategory.bijective_of_isIso (w.appIso ⊤).inv).1
         (h0.trans (map_zero _).symm)).trans (map_zero _).symm)

@@ -111,13 +111,13 @@ proof of containment. -/
 private theorem finiteType_quotientMap_canonicalMap
     (f : B →+* A) (hf : f.FiniteType) (J : WeakIdealOfDefinitionIndex B)
     (K : Ideal (CompletionOver f)) (hK : K = RingHom.ker (CompletionOver.projection f J))
-    (h : J.val ≤ Ideal.comap (CompletionOver.canonicalMap f) K) :
+    (h : J.1 ≤ Ideal.comap (CompletionOver.canonicalMap f) K) :
     (Ideal.quotientMap K (CompletionOver.canonicalMap f) h).FiniteType := by
   subst hK
-  have hext : J.val ≤ Ideal.comap f (extendedIdeal f J) :=
+  have hext : J.1 ≤ Ideal.comap f (extendedIdeal f J) :=
     Ideal.map_le_iff_le_comap.mp le_rfl
   have hq : (Ideal.quotientMap (extendedIdeal f J) f hext).FiniteType := by
-    refine RingHom.FiniteType.of_comp_finiteType (f := Ideal.Quotient.mk J.val) ?_
+    refine RingHom.FiniteType.of_comp_finiteType (f := Ideal.Quotient.mk J.1) ?_
     rw [Ideal.quotientMap_comp_mk hext]
     exact hf.comp_surjective Ideal.Quotient.mk_surjective
   set e := RingHom.quotientKerEquivOfSurjective (CompletionOver.projection_surjective f J)
@@ -209,7 +209,7 @@ theorem exists_isPullback_isFiniteTypeULift_formalSpectrumMap_of_factorsThroughS
   let F := Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)
   let _ : (BigFppfOver.topology 𝔅 S hS).Subcanonical := bigFppfOver_subcanonical 𝔅 S hS
   let _ : PreservesLimitsOfShape WalkingCospan F := by
-    change PreservesLimitsOfShape WalkingCospan
+    show PreservesLimitsOfShape WalkingCospan
       (uliftYoneda.{u + 1} (C := BigFppfOver 𝔅 S hS) ⋙
         presheafToSheaf (BigFppfOver.topology 𝔅 S hS) (Type (u + 1)))
     infer_instance
@@ -229,12 +229,12 @@ theorem exists_isPullback_isFiniteTypeULift_formalSpectrumMap_of_factorsThroughS
       ((BigFppfOver.toScheme 𝔅 S hS).map w) := by
     rw [hw]
     exact (show AlgebraicGeometry.LocallyOfFiniteType (Spec.map (CommRingCat.ofHom
-      (Ideal.quotientMap (Ideal.map φ.toRingHom I.val).closure φ.toRingHom hIK))) from
-      AlgebraicGeometry.HasRingHomProperty.Spec_iff.mpr (h.2 I.val I.property))
+      (Ideal.quotientMap (Ideal.map φ.toRingHom I.1).closure φ.toRingHom hIK))) from
+      AlgebraicGeometry.HasRingHomProperty.Spec_iff.mpr (h.2 I.1 I.2))
   have hwqc : AlgebraicGeometry.QuasiCompact ((BigFppfOver.toScheme 𝔅 S hS).map w) := by
     rw [hw]
     exact (show AlgebraicGeometry.QuasiCompact (Spec.map (CommRingCat.ofHom
-      (Ideal.quotientMap (Ideal.map φ.toRingHom I.val).closure φ.toRingHom hIK))) from
+      (Ideal.quotientMap (Ideal.map φ.toRingHom I.1).closure φ.toRingHom hIK))) from
       inferInstance)
   exact ⟨MorphismProperty.of_isPullback (hinner.map (BigFppfOver.toScheme 𝔅 S hS)) hwlft,
     MorphismProperty.of_isPullback (hinner.map (BigFppfOver.toScheme 𝔅 S hS)) hwqc⟩
@@ -401,7 +401,7 @@ theorem isFiniteType_formalSpectrumMap_completionOver
   refine ⟨isRepresentableByAlgebraicSpacesULift_of_affine_pullback 𝔅 S hS
     (formalSpectrumMap hB g) hcpr, ?_⟩
   intro U ξ
-  change Space.IsFiniteTypeULift.{u + 1} 𝔅 S hS
+  show Space.IsFiniteTypeULift.{u + 1} 𝔅 S hS
     (pullback.fst ξ (formalSpectrumMap hB g).hom)
   refine ⟨isLocallyOfFiniteTypeULift_pullback_of_compact_pullback 𝔅 S hS
     (formalSpectrumMap hB g) hcpr U ξ, ?_⟩

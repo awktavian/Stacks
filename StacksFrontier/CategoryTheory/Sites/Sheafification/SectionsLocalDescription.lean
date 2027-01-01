@@ -58,7 +58,7 @@ Proof: for the sheaf `F` the canonical map `S.toMultiequalizer F` is an isomorph
 into a global section, and `Meq.ext` gives uniqueness. -/
 private theorem sheaf_glue_meq (F : Cᵒᵖ ⥤ Type (max u v)) (hF : Presheaf.IsSheaf J F)
     {X : C} (S : J.Cover X) (x : Meq F S) :
-    ∃! t : F.obj (op X), ∀ I : S.Arrow, F.map I.f.op t = x.val I := by
+    ∃! t : F.obj (op X), ∀ I : S.Arrow, F.map I.f.op t = x.1 I := by
   -- For a sheaf, `S.toMultiequalizer F` is an iso.
   have hiso : IsIso (S.toMultiequalizer F) :=
     (Presheaf.isSheaf_iff_multiequalizer J F).mp hF X S

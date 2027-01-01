@@ -32,9 +32,6 @@ induced by the derived tensor product of Tag 09LX formed over `R` is bijective f
 * [Stacks Project, Tag 09M5](https://stacks.math.columbia.edu/tag/09M5)
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
-attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -79,7 +76,7 @@ omit [ScalarSections.{u, v, w, t, s, o} X R] in
 /-- The identity of `K` is a cocycle of `Hom(K, K)`. -/
 theorem d_repIdentityOver :
     ((Rep.{u, v, w, t, s, o} X R K).functor.obj (liftComplex.{u, v, w, t, s} X K)).d
-      (repIdentityOver.{u, v, w, t, s, o} X R K).val = 0 := by
+      (repIdentityOver.{u, v, w, t, s, o} X R K).1 = 0 := by
   have h := (Rep.{u, v, w, t, s, o} X R K).module_d (liftComplex.{u, v, w, t, s} X K) 0
     (repIdentityOver.{u, v, w, t, s, o} X R K)
   rw [moduleHom_repIdentityOver, (CompDG.{u, v, w, t, s, o} X R).d_id] at h
@@ -97,9 +94,9 @@ theorem repEval_memOver (Y : (CompDG.{u, v, w, t, s, o} X R).Obj)
       (show (dgCategory.{o, max u v w t s, max u v w t s}
         (Rep.{u, v, w, t, s, o} X R K).algebra).Comp from
           (Rep.{u, v, w, t, s, o} X R K).functor.obj Y)) :
-    f.val.val (repIdentityOver.{u, v, w, t, s, o} X R K).val ∈
+    f.1.1 (repIdentityOver.{u, v, w, t, s, o} X R K).1 ∈
       ((Rep.{u, v, w, t, s, o} X R K).functor.obj Y).grading 0 :=
-  f.val.property.1 0 _ (repIdentityOver.{u, v, w, t, s, o} X R K).property
+  f.1.2.1 0 _ (repIdentityOver.{u, v, w, t, s, o} X R K).2
 
 /-- Evaluation at the identity of `K`: a closed degree-zero homomorphism of differential graded
 modules `Hom(K, K) ⟶ Hom(K, Y)` gives a closed degree-zero morphism `K ⟶ Y`. -/
@@ -113,17 +110,17 @@ def repEvalOver (Y : (CompDG.{u, v, w, t, s, o} X R).Obj)
     (show (CompDG.{u, v, w, t, s, o} X R).Comp from liftComplex.{u, v, w, t, s} X K) ⟶
       (show (CompDG.{u, v, w, t, s, o} X R).Comp from Y) :=
   ⟨(Rep.{u, v, w, t, s, o} X R K).moduleHom Y 0
-      ⟨f.val.val (repIdentityOver.{u, v, w, t, s, o} X R K).val,
+      ⟨f.1.1 (repIdentityOver.{u, v, w, t, s, o} X R K).1,
         repEval_memOver.{u, v, w, t, s, o} X R K Y f⟩, by
     have hd : ((Rep.{u, v, w, t, s, o} X R K).functor.obj Y).d
-        (f.val.val (repIdentityOver.{u, v, w, t, s, o} X R K).val) = 0 := by
-      have h := LinearMap.congr_fun (congrArg Subtype.val f.property)
-        (repIdentityOver.{u, v, w, t, s, o} X R K).val
+        (f.1.1 (repIdentityOver.{u, v, w, t, s, o} X R K).1) = 0 := by
+      have h := LinearMap.congr_fun (congrArg Subtype.val f.2)
+        (repIdentityOver.{u, v, w, t, s, o} X R K).1
       change ((Rep.{u, v, w, t, s, o} X R K).functor.obj Y).d
-          (f.val.val (repIdentityOver.{u, v, w, t, s, o} X R K).val) -
-        DifferentialGraded.gradedSign R 0 • f.val.val
+          (f.1.1 (repIdentityOver.{u, v, w, t, s, o} X R K).1) -
+        DifferentialGraded.gradedSign R 0 • f.1.1
           (((Rep.{u, v, w, t, s, o} X R K).functor.obj (liftComplex.{u, v, w, t, s} X K)).d
-            (repIdentityOver.{u, v, w, t, s, o} X R K).val) = 0 at h
+            (repIdentityOver.{u, v, w, t, s, o} X R K).1) = 0 at h
       rwa [d_repIdentityOver, map_zero, smul_zero, sub_zero] at h
     rw [← (Rep.{u, v, w, t, s, o} X R K).module_d Y 0]
     refine (congrArg ((Rep.{u, v, w, t, s, o} X R K).moduleHom Y (0 + 1))
@@ -140,8 +137,8 @@ theorem repEval_valOver (Y : (CompDG.{u, v, w, t, s, o} X R).Obj)
       (show (dgCategory.{o, max u v w t s, max u v w t s}
         (Rep.{u, v, w, t, s, o} X R K).algebra).Comp from
           (Rep.{u, v, w, t, s, o} X R K).functor.obj Y)) :
-    (repEvalOver.{u, v, w, t, s, o} X R K Y f).val = (Rep.{u, v, w, t, s, o} X R K).moduleHom Y 0
-      ⟨f.val.val (repIdentityOver.{u, v, w, t, s, o} X R K).val,
+    (repEvalOver.{u, v, w, t, s, o} X R K Y f).1 = (Rep.{u, v, w, t, s, o} X R K).moduleHom Y 0
+      ⟨f.1.1 (repIdentityOver.{u, v, w, t, s, o} X R K).1,
         repEval_memOver.{u, v, w, t, s, o} X R K Y f⟩ :=
   rfl
 
@@ -159,8 +156,8 @@ theorem repEval_compOver {Y Y' : (CompDG.{u, v, w, t, s, o} X R).Obj}
     repEvalOver.{u, v, w, t, s, o} X R K Y'
         (f ≫ (Rep.{u, v, w, t, s, o} X R K).functor.onComp.map g) =
       repEvalOver.{u, v, w, t, s, o} X R K Y f ≫ g := by
-  obtain ⟨c, hc₁, hc₂⟩ := (Rep.{u, v, w, t, s, o} X R K).map_comp Y Y' 0 0 0 (by omega) g.val
-    ⟨f.val.val (repIdentityOver.{u, v, w, t, s, o} X R K).val,
+  obtain ⟨c, hc₁, hc₂⟩ := (Rep.{u, v, w, t, s, o} X R K).map_comp Y Y' 0 0 0 (by omega) g.1
+    ⟨f.1.1 (repIdentityOver.{u, v, w, t, s, o} X R K).1,
       repEval_memOver.{u, v, w, t, s, o} X R K Y f⟩
   apply Subtype.ext
   rw [repEval_valOver]
@@ -174,8 +171,8 @@ identity of `K`. -/
 theorem repEval_injectiveOver (Y : (CompDG.{u, v, w, t, s, o} X R).Obj) :
     Function.Injective (repEvalOver.{u, v, w, t, s, o} X R K Y) := by
   intro f f' h
-  have h₀ : f.val.val (repIdentityOver.{u, v, w, t, s, o} X R K).val =
-      f'.val.val (repIdentityOver.{u, v, w, t, s, o} X R K).val :=
+  have h₀ : f.1.1 (repIdentityOver.{u, v, w, t, s, o} X R K).1 =
+      f'.1.1 (repIdentityOver.{u, v, w, t, s, o} X R K).1 :=
     congrArg Subtype.val (((Rep.{u, v, w, t, s, o} X R K).moduleHom Y 0).injective
       (congrArg Subtype.val h))
   apply Subtype.ext
@@ -200,9 +197,9 @@ theorem repEval_injectiveOver (Y : (CompDG.{u, v, w, t, s, o} X R).Obj) :
     have hz : (z : ((Rep.{u, v, w, t, s, o} X R K).functor.obj
         (liftComplex.{u, v, w, t, s} X K)).M) =
         MulOpposite.op (b : (Rep.{u, v, w, t, s, o} X R K).algebra.A) •
-          (repIdentityOver.{u, v, w, t, s, o} X R K).val := by
+          (repIdentityOver.{u, v, w, t, s, o} X R K).1 := by
       rw [← hcz, hc₁]
-    rw [hz, f.val.property.2, f'.val.property.2, h₀]
+    rw [hz, f.1.2.2, f'.1.2.2, h₀]
 
 omit [ScalarSections.{u, v, w, t, s, o} X R] in
 /-- The identity of `K` is sent to itself by evaluation at the identity. -/
@@ -250,7 +247,6 @@ theorem isIso_tensorWithComplexHomotopy_adj_unit_app_repOver :
 
 /-! ### The derived categories -/
 
-omit [ScalarSections.{u, v, w, t, s, o} X R] in
 /-- The comparison of derived Hom out of `K` with the underived one is invertible at a
 K-injective complex. -/
 theorem isIso_derivedHomWithComplexUnit_app_of_isKInjectiveOver

@@ -234,7 +234,8 @@ private theorem finiteGaloisFixedMatrixBaseChangeHom_bijective (K : Type u) [Fie
         inc.liftBaseChange L := by
     apply LinearMap.ext
     intro z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
     | tmul a b =>
         simp only [AlgHom.toLinearMap_apply, LinearMap.liftBaseChange_tmul]
@@ -265,7 +266,7 @@ private theorem cocycleFixedMatrixAlgebra_mem_finiteGalois (K : Type u) [Field K
   have hf : f.toFun σ = 1 := by
     rw [← pglCocycle_map_one K Ksep d f]
     exact hfactor σ 1 hres
-  have hfix := (mem_cocycleFixedMatrixAlgebra_iff K Ksep d f M.val).mp M.property σ
+  have hfix := (mem_cocycleFixedMatrixAlgebra_iff K Ksep d f M.1).mp M.2 σ
   have hentry := congrArg (fun N : Matrix (Fin d) (Fin d) Ksep => N i j) hfix
   simpa [cocycleMatrixGaloisAut, hf, matrixGaloisAut_apply] using hentry
 
@@ -412,7 +413,7 @@ private theorem cocycleFixedMatrixBaseChangeHom_tmul (K : Type u) [Field K]
     (Ksep : Type v) [Field Ksep] [Algebra K Ksep]
     (d : ℕ) (f : PGLCocycle K Ksep d)
     (a : Ksep) (M : cocycleFixedMatrixAlgebra K Ksep d f) :
-    cocycleFixedMatrixBaseChangeHom K Ksep d f (a ⊗ₜ[K] M) = a • M.val :=
+    cocycleFixedMatrixBaseChangeHom K Ksep d f (a ⊗ₜ[K] M) = a • M.1 :=
   (Algebra.TensorProduct.lift_tmul _ _ _ a M).trans (by simp [Algebra.smul_def])
 
 private theorem cocycleFixedMatrixBaseChangeHom_intertwines (K : Type u) [Field K]
@@ -423,13 +424,14 @@ private theorem cocycleFixedMatrixBaseChangeHom_intertwines (K : Type u) [Field 
         (tensorGaloisAut K Ksep (cocycleFixedMatrixAlgebra K Ksep d f) σ z) =
       cocycleMatrixGaloisAut K Ksep d f σ
         (cocycleFixedMatrixBaseChangeHom K Ksep d f z) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
   | tmul a M =>
       rw [tensorGaloisAut_tmul, cocycleFixedMatrixBaseChangeHom_tmul,
         cocycleFixedMatrixBaseChangeHom_tmul,
         cocycleMatrixGaloisAut_smul,
-        (mem_cocycleFixedMatrixAlgebra_iff K Ksep d f M.val).mp M.property σ]
+        (mem_cocycleFixedMatrixAlgebra_iff K Ksep d f M.1).mp M.property σ]
 
 private theorem splitPGLCocycle_fixedMatrix_cohomologous (K : Type u) [Field K]
     (Ksep : Type v) [Field Ksep] [Algebra K Ksep] [IsSepClosure K Ksep]
@@ -525,7 +527,7 @@ private theorem splitToFixedMatrixHom_bijective (K : Type u) [Field K]
     AlgEquiv.ofBijective (cocycleFixedMatrixBaseChangeHom K Ksep d f)
       (cocycleFixedMatrixBaseChangeHom_bijective K Ksep d hd f)
   let C := cocycleCentralSimpleAlgebraOfDegree K Ksep d hd f
-  let : FiniteDimensional K B := C.val.fin_dim
+  let : FiniteDimensional K B := C.1.fin_dim
   let : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp (Nat.pos_of_ne_zero hd)
   let h := splitToFixedMatrixHom K Ksep A d hd e
   have hinj : Function.Injective h := RingHom.injective h.toRingHom
@@ -602,7 +604,7 @@ private noncomputable def cohomologousFixedMatrixHom (K : Type u) [Field K]
     ((AlgEquiv.restrictScalars K (pglToMatrixAlgAut Ksep d b)).symm.toAlgHom.comp
       (Subalgebra.val (cocycleFixedMatrixAlgebra K Ksep d f)))
     (cocycleFixedMatrixAlgebra K Ksep d g)
-    fun M => (mem_cocycleFixedMatrixAlgebra_iff_symm K Ksep d f g b hb M.val).1 M.property
+    fun M => (mem_cocycleFixedMatrixAlgebra_iff_symm K Ksep d f g b hb M.1).1 M.property
 
 private theorem cohomologousFixedMatrixHom_bijective (K : Type u) [Field K]
     (Ksep : Type v) [Field Ksep] [Algebra K Ksep] (d : ℕ)
@@ -615,10 +617,10 @@ private theorem cohomologousFixedMatrixHom_bijective (K : Type u) [Field K]
   constructor
   · exact fun M N h => Subtype.ext (B.symm.injective (congrArg Subtype.val h))
   · intro N
-    have hmem : B N.val ∈ cocycleFixedMatrixAlgebra K Ksep d f :=
+    have hmem : B N.1 ∈ cocycleFixedMatrixAlgebra K Ksep d f :=
       (mem_cocycleFixedMatrixAlgebra_iff_symm K Ksep d f g b hb _).2
         (by rw [B.symm_apply_apply]; exact N.property)
-    exact ⟨⟨B N.val, hmem⟩, Subtype.ext (B.symm_apply_apply N.val)⟩
+    exact ⟨⟨B N.1, hmem⟩, Subtype.ext (B.symm_apply_apply N.1)⟩
 
 @[sga "4½ Arcata 3.1.2"]
 private noncomputable def pglH1ToCentralSimpleAlgebraClass (K : Type u) [Field K]
@@ -655,16 +657,16 @@ public noncomputable def centralSimpleAlgebraClassEquivPGLH1
           apply (centralSimpleAlgebraClass_mk_eq_iff K d _ _).mpr
           let e := Classical.choice (centralSimpleAlgebraOfDegree_splitEquiv K Ksep d A)
           change Nonempty ((cocycleFixedMatrixAlgebra K Ksep d
-            (splitPGLCocycle K Ksep d hd A.val e)) ≃ₐ[K] A.val)
-          exact ⟨(AlgEquiv.ofBijective (splitToFixedMatrixHom K Ksep A.val d hd e)
-            (splitToFixedMatrixHom_bijective K Ksep A.val d hd e)).symm⟩
+            (splitPGLCocycle K Ksep d hd A.1 e)) ≃ₐ[K] A.1)
+          exact ⟨(AlgEquiv.ofBijective (splitToFixedMatrixHom K Ksep A.1 d hd e)
+            (splitToFixedMatrixHom_bijective K Ksep A.1 d hd e)).symm⟩
     right_inv := by
       intro q
       induction q using Quotient.inductionOn with
       | _ f =>
           apply (pglH1_mk_eq_iff K Ksep d _ _).mpr
           let B := cocycleCentralSimpleAlgebraOfDegree K Ksep d hd f
-          let e : Ksep ⊗[K] B.val ≃ₐ[Ksep] Matrix (Fin d) (Fin d) Ksep :=
+          let e : Ksep ⊗[K] B.1 ≃ₐ[Ksep] Matrix (Fin d) (Fin d) Ksep :=
             AlgEquiv.ofBijective (cocycleFixedMatrixBaseChangeHom K Ksep d f)
               (cocycleFixedMatrixBaseChangeHom_bijective K Ksep d hd f)
           have h₁ := centralSimpleAlgebraOfDegree_cocycle_changeSplit K Ksep d hd B e

@@ -82,8 +82,6 @@ theorem isCoherentOnSite_over_internalHomSheafSmall
   let eHW : H.over W ≅ kernel f := hL.preimageIso (eH ≪≫ eK.symm)
   have hNW : SheafOfModules.IsCoherentOnSite (R := Rs.over W) (N.over W) :=
     Stacks.SheafOfModules.isCoherentOnSite_over N hN W
-  have : HasFiniteProducts (SheafOfModules.{w} (Rs.over W)) :=
-    hasFiniteProducts_of_hasFiniteLimits _
   have hprod : ∀ m : ℕ,
       SheafOfModules.IsCoherentOnSite (R := Rs.over W) (∏ᶜ fun _ : Fin m => N.over W) :=
     fun m => Stacks.SheafOfModules.isCoherentOnSite_piFin.{max u w v, v, w}
@@ -103,8 +101,8 @@ theorem isCoherentOnSite_internalHomSheafSmall
     (Stacks.SheafOfModules.isCoherentOnSite_iff_exists_cover_isCoherentOnSite.{max u w, v, w, w}
       X _).2
     ⟨ULift.{v} {W : X.C // SheafOfModules.HasFiniteGlobalPresentation (M.over W)},
-      fun W => W.down.val, fun U => ?_, fun W =>
-        isCoherentOnSite_over_internalHomSheafSmall X M N hN W.down.val W.down.property⟩
+      fun W => W.down.1, fun U => ?_, fun W =>
+        isCoherentOnSite_over_internalHomSheafSmall X M N hN W.down.1 W.down.2⟩
   obtain ⟨I, V, f, hV, hpres⟩ := hM.locally_hasFiniteGlobalPresentation U
   refine GrothendieckTopology.superset_covering _
     ((Sieve.ofArrows_le_ofObjects V f).trans (Sieve.ofObjects_mono ?_)) hV

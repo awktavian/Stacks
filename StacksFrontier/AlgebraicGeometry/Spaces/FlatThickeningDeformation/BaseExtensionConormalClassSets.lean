@@ -28,17 +28,9 @@ universe u
 
 namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 
-/- The upstream file's shortcut instances, so that this statement elaborates with the same
-instance terms as `ringOneHom_comp_map_conormalInverseImageι_modulePullbackGlobalSection`. -/
-attribute [local instance high]
-  AlgebraicGeometry.Space.hasLimitsOfShape_discrete_ConormalInverseImageGlobalSectionSets
-  AlgebraicGeometry.Space.hasLimitsOfShape_discrete₀_ConormalInverseImageGlobalSectionSets
-  AlgebraicGeometry.Space.hasDiscreteLimits_topos_ConormalInverseImageGlobalSectionSets
-  AlgebraicGeometry.Space.hasTerminal_topos_ConormalInverseImageGlobalSectionSets
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.val)
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.1)
 
 /-- **The class of a section of the ideal, read in `t⁻¹𝒪_{Y'}`**: for a global section `s` of
 the ideal `𝓘` of `Z ⊂ Y'`, the image of its class `i^*s ∈ 𝒞` in the middle term of the extension
@@ -47,10 +39,9 @@ on underlying sheaves of sets. -/
 theorem ringOneHom_comp_map_modulePullbackGlobalSection_comp_inclSheafSets
     (s : SheafOfModules.unit (structureRingSheaf B S hS Y') ⟶
       (definingIdealSheaf B S hS Y' Z).toSheafOfModules) :
-    ringOneHom (structureRingSheaf B S hS
-        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) ≫
+    ringOneHom (structureRingSheaf B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) ≫
         (moduleSheafFunctor (structureRingSheaf B S hS
-          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))).map
+          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))).map
           (modulePullbackGlobalSection B S hS (subspaceInclusion B S hS Y' Z) s) ≫
         (baseExtension hZ).inclSheafSets =
       (thickeningToposHom B S hS Z).inverseImage.globalSectionMap

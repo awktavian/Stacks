@@ -49,7 +49,8 @@ open AlgebraicGeometry HomologicalComplex
 
 universe u
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.AlgebraicGeometry.RegularIdealSheaf
 
@@ -144,9 +145,6 @@ theorem isZero_over_homology_sheafHomComplex_of_presentation (d : KoszulPresenta
       (h.of_iso (sheafHomHomologyOpenSubspaceIso d.U L I n)))
     ((openSubspaceEquiv d.U).unitIso.app _)
 
-omit [∀ V : Opens Y.carrier, HasSheafify (Opens.grothendieckTopology ↥V) AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    (Opens.grothendieckTopology ↥V).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Off the support of the quotient the quotient restricts to zero. -/
 theorem isZero_over_cokernel_of_one_mem (U : Opens Y.carrier)
     (h1 : (1 : Y.presheaf.obj (op U)) ∈ J.obj (op U)) :
@@ -166,9 +164,6 @@ theorem isZero_over_cokernel_of_one_mem (U : Opens Y.carrier)
   exact (isZero_cokernel_of_epi _).of_iso
     (PreservesCokernel.iso (_root_.SheafOfModules.overFunctor.{u} (structureSheafRing Y) U) J.ι)
 
-omit [∀ V : Opens Y.carrier, HasSheafify (Opens.grothendieckTopology ↥V) AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    (Opens.grothendieckTopology ↥V).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 include eL in
 /-- **Off the support of the quotient the cohomology sheaves of `𝓗om^•(L, M)` restrict to
 zero**, for every complex `M`. -/
@@ -208,18 +203,9 @@ def KoszulCoverIndex (r : ℕ) : Type u :=
 
 /-- The open attached to an index of the cover. -/
 def KoszulCoverIndex.U {r : ℕ} : KoszulCoverIndex J r → Opens Y.carrier
-  | Sum.inl d => d.val.U
-  | Sum.inr U => U.val
+  | Sum.inl d => d.1.U
+  | Sum.inr U => U.1
 
-omit [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    HasSheafify ((Opens.grothendieckTopology Y.carrier).over V) AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    ((Opens.grothendieckTopology Y.carrier).over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier, HasSheafify (Opens.grothendieckTopology ↥V) AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    (Opens.grothendieckTopology ↥V).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- If near every point of the support of the quotient the ideal sheaf has a Koszul
 presentation of length `r`, these presentations and the opens off the support cover `Y`. -/
 theorem coversTop_koszulCoverIndex {r : ℕ}
@@ -245,8 +231,8 @@ theorem isZero_homology_sheafHomComplex_of_ne {r : ℕ}
     IsZero ((RingedSite.sheafHomComplex (ringedSite Y.sheaf) L I).obj.homology n) := by
   refine Stacks.SheafOfModules.isZero_of_coversTop (coversTop_koszulCoverIndex J hr) _ ?_
   rintro (d | ⟨U, h1⟩)
-  · exact isZero_over_homology_sheafHomComplex_of_presentation J eL I hI e d.val
-      (by rwa [d.property])
+  · exact isZero_over_homology_sheafHomComplex_of_presentation J eL I hI e d.1
+      (by rwa [d.2])
   · exact isZero_over_homology_sheafHomComplex_of_one_mem J eL U h1 I n
 
 /-! ### The top degree -/
@@ -269,10 +255,6 @@ def openSubspaceRestrictQuotientModelIso (d : KoszulPresentation Y J) :
       (koszulRestrictedQuotientIso d.U d.f J.ι
         (fun W => sectionIdeal_sliceIdealOfSections_eq d.U d.f J d.generated W)))
 
-omit [∀ V : Opens Y.carrier,
-    HasSheafify ((Opens.grothendieckTopology Y.carrier).over V) AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    ((Opens.grothendieckTopology Y.carrier).over V).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Two chain maps into a K-injective complex which agree in the derived category stay equal
 there after restriction to an open subspace: they are homotopic, and restriction carries
 homotopies to homotopies. -/
@@ -296,8 +278,6 @@ theorem Q_map_openSubspaceRestrictComplexMap_eq (U : Opens Y.carrier)
       ((_root_.SheafOfModules.overFunctor.{u} (structureSheafRing Y) U).mapHomotopy
         (HomotopyCategory.homotopyOfEq _ _ hK)))
 
-omit [∀ V : Opens Y.carrier,
-    HasSheafify ((Opens.grothendieckTopology Y.carrier).over V) AddCommGrpCat.{u}] in
 /-- The identification of the restricted quotient with the Koszul quotient carries the
 restricted quotient map to the Koszul quotient map. -/
 theorem openSubspaceRestrict_π_comp_koszulRestrictedQuotientIso (d : KoszulPresentation Y J) :
@@ -310,15 +290,6 @@ theorem openSubspaceRestrict_π_comp_koszulRestrictedQuotientIso (d : KoszulPres
         fun j => sectionOnRestriction Y d.U (d.f j)) :=
   openSubspaceRestrict_π_comp_quotientIsoOfSlice d.U J.ι _ _
 
-omit [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    HasSheafify ((Opens.grothendieckTopology Y.carrier).over V) AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    ((Opens.grothendieckTopology Y.carrier).over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier, HasSheafify (Opens.grothendieckTopology ↥V) AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    (Opens.grothendieckTopology ↥V).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Restriction of morphisms of complexes to an open subspace respects composition. -/
 theorem openSubspaceRestrictComplexMap_comp (U : Opens Y.carrier)
     {M M' M'' : CochainComplex (_root_.SheafOfModules.{u} (structureSheafRing Y)) ℤ}
@@ -375,6 +346,7 @@ theorem openSubspaceRestrictQuotientModelIso_hom (d : KoszulPresentation Y J) :
     Iso.trans_hom, Iso.symm_hom, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_hom,
     Functor.mapIso_inv]
   simp only [Category.assoc]
+  rfl
 
 include hQc in
 /-- A morphism of K-injective models lying over the quotient map `O_Y ⟶ O_Y/J` restricts, over
@@ -523,21 +495,11 @@ def quotientModelHom : L ⟶ Qc :=
   haveI := hQc
   CochainComplex.realizeDerivedIso L Qc (DerivedCategory.Q.mapIso eL ≪≫ eQ)
 
-omit [∀ V : Opens Y.carrier,
-    HasSheafify ((Opens.grothendieckTopology Y.carrier).over V) AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    ((Opens.grothendieckTopology Y.carrier).over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier, HasSheafify (Opens.grothendieckTopology ↥V) AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    (Opens.grothendieckTopology ↥V).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The morphism `quotientModelHom` is a quasi-isomorphism. -/
 theorem quasiIso_quotientModelHom : QuasiIso (quotientModelHom J eL Qc hQc eQ) :=
   have := hQc
   CochainComplex.quasiIso_realizeDerivedIso _ _ _
 
-omit [∀ V : Opens Y.carrier, HasSheafify (Opens.grothendieckTopology ↥V) AddCommGrpCat.{u}]
-  [∀ V : Opens Y.carrier,
-    (Opens.grothendieckTopology ↥V).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The map of sheaf hom complexes `𝓗om^•(Q, Q) ⟶ 𝓗om^•(L, Q)` induced by `quotientModelHom` is a
 quasi-isomorphism. -/
 theorem quasiIso_homMap_quotientModelHom :

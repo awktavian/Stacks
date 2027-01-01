@@ -56,47 +56,11 @@ computed by `g_!^{Ab}` on those, that class satisfying the hypotheses of Stacks 
 * [Stacks Project, Tag 0794](https://stacks.math.columbia.edu/tag/0794)
 -/
 
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.abelianInverseImage_isRightAdjoint
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.abelianLowerShriek_additive
-attribute [local instance 10000]
-  Stacks.Sites.FibredCategory.MorphismSituation.abelianLowerShriek_preservesFiniteColimits
-attribute [local instance 10000]
-  Stacks.Sites.FibredCategory.MorphismSituation.abelianLowerShriek_preservesZeroMorphisms
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifySourceTopology
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifySourceTopos
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyTotalTopology
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyTotalTopos
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifySourceTopos
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifyTotalTopos
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.isGrothendieckAbelian_sourceSheaves
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.isGrothendieckAbelian_totalSheaves
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.sourceModuleForget_additive
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.sourceModuleForget_preservesFiniteColimits
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.sourceModuleForget_preservesFiniteLimits
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.totalModuleForget_additive
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.totalModuleForget_preservesFiniteColimits
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.totalModuleForget_preservesFiniteLimits
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuous
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveSourceTopos
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveTotalTopos
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 namespace Stacks.Sites.FibredCategory.MorphismSituation
-
-attribute [local instance] hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
-  hasPointwiseLeftDerivedModuleLowerShriekUnconditional
 
 universe u₀ u₁ u₂ v₀ v₁ v₂ w
 
@@ -117,6 +81,13 @@ theorem extAcyclic_biprod
   exact S.abelianLowerShriekAdjunction.extAcyclic_of_iso (biprod.isoCoprod X Y).symm
     (S.abelianLowerShriekAdjunction.extAcyclic_coproduct (pairFunction X Y)
       (by rintro (_ | _) <;> assumption))
+
+/-- The `Ext`-acyclic abelian sheaves for `g_!^{Ab} ⊣ g^{-1}` contain a zero object. -/
+instance containsZero_extAcyclic :
+    S.abelianLowerShriekAdjunction.extAcyclic.ContainsZero :=
+  ⟨(HasZeroObject.zero
+    (C := Sheaf S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂})).elim
+    fun Z hZ => ⟨Z, hZ, S.abelianLowerShriekAdjunction.extAcyclic_of_isZero hZ⟩⟩
 
 variable {S} in
 /-- A direct sum of the free abelian sheaves `j_{U'!} ℤ_{U'}` is `Ext`-acyclic for
@@ -205,7 +176,8 @@ theorem isIso_derivedAbelianLowerShriekComparison_app
     IsIso (S.derivedAbelianLowerShriekComparison.app X.obj) := by
   obtain ⟨-, -, hres', hder'⟩ := S.derives_cellular
   have := isLeftDerivabilityStructure_cellularLocalizerMorphism _ hres'
-  exact hder'.isIso' _ X
+  exact CategoryTheory.LeftDerivedByResolutions.isIso_app_of_derives _ _ hder'
+    DerivedCategory.Qh _ _ X
 
 /-- The comparison exhibiting `Lg_!^{Ab} ∘ forget` as a left derived functor of
 `g_!^{Ab} ∘ forget` on the homotopy category of `Mod(O_{C'})`: `forget` on derived categories is
@@ -288,12 +260,9 @@ def moduleLowerShriekForgetTransformationInherited :
 
 /-- The canonical comparison `g_!^{Ab} ∘ forget ⟶ forget ∘ g_!`, spelled at the inherited
 topologies, is an isomorphism. -/
-theorem isIso_moduleLowerShriekForgetTransformationInherited :
+instance isIso_moduleLowerShriekForgetTransformationInherited :
     IsIso S.moduleLowerShriekForgetTransformationInherited :=
   S.isIso_moduleLowerShriekForgetTransformation
-
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.isIso_moduleLowerShriekForgetTransformationInherited
 
 /-- The canonical comparison of Stacks 0798 applied degreewise, read on the homotopy categories
 and followed by the localization: a transformation from `g_!^{Ab} ∘ forget` to `forget ∘ g_!` on

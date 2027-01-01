@@ -327,14 +327,14 @@ bounded-above objects. -/
 lemma mapHomotopyCategoryMinus_obj (X : HomotopyCategory.Minus C) :
     HomotopyCategory.minus D
       ((HomotopyCategory.Minus.ι C ⋙ F.mapHomotopyCategory (.up ℤ)).obj X) :=
-  strictMap_quotient_mapHomotopyCategory_obj F _ _ (map_minus_obj F) _ X.property
+  strictMap_quotient_mapHomotopyCategory_obj F _ _ (map_minus_obj F) _ X.2
 
 /-- The functor induced by `F` on homotopy categories sends bounded objects to bounded
 objects. -/
 lemma mapHomotopyCategoryBounded_obj (X : HomotopyCategory.Bounded C) :
     HomotopyCategory.bounded D
       ((HomotopyCategory.Bounded.ι C ⋙ F.mapHomotopyCategory (.up ℤ)).obj X) :=
-  strictMap_quotient_mapHomotopyCategory_obj F _ _ (map_bounded_obj F) _ X.property
+  strictMap_quotient_mapHomotopyCategory_obj F _ _ (map_bounded_obj F) _ X.2
 
 /-- The functor on bounded-above homotopy categories induced by an additive functor. -/
 @[implicit_reducible]

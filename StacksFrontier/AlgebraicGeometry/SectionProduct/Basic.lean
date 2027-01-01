@@ -75,7 +75,7 @@ theorem exists_trivialization_at (M : X.Modules) [IsInvertibleModule X M] (x : X
     ∃ (V : X.Opens) (_ : x ∈ V),
       Nonempty (Stacks.SheafDescent.Trivialization X.presheaf M.val V) := by
   obtain ⟨V, hV, htriv⟩ := Stacks.SheafRankOne.exists_cover_trivialization_of_isInvertible
-    (X := X.toRingedSpace) X.ringCatSheaf.property M
+    (X := X.toRingedSpace) X.ringCatSheaf.2 M
   obtain ⟨z, hz⟩ : ∃ z : X, x ∈ V z := Opens.mem_iSup.mp (hV ▸ Opens.mem_top x)
   exact ⟨V z, hz, htriv z⟩
 
@@ -98,7 +98,7 @@ theorem eq_triv_smul_res_basis {W : X.Opens} (h : W ⟶ V) (u : Γ(M, W)) :
     u = Stacks.NonvanishingOpen.triv t h u •
       M.presheaf.map h.op (Stacks.NonvanishingOpen.basis t) := by
   refine (t.θ W h).injective ?_
-  change Stacks.NonvanishingOpen.triv t h u = Stacks.NonvanishingOpen.triv t h _
+  show Stacks.NonvanishingOpen.triv t h u = Stacks.NonvanishingOpen.triv t h _
   rw [Stacks.NonvanishingOpen.triv_smul, Stacks.NonvanishingOpen.triv_res_basis, mul_one]
 
 /-- **The germ of the basis section generates the stalk.** -/

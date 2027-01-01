@@ -54,13 +54,6 @@ columns zero, compatibly with every leg of the zigzag.
 * [Stacks Project, Tag 0133](https://stacks.math.columbia.edu/tag/0133)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicTopology Simplicial
@@ -483,9 +476,10 @@ theorem tensorApp_tensorMap {m n : SimplexCategory} (φ : m ⟶ n) (a : ℕ)
     (TensorProduct.map (F.app m.len) (g.formsMap p m.len a))
     (TensorProduct.map (W'.map φ) (E'.formsMapCompleted p φ a)) l
     (map_pAdicIdeal_le p _) (map_pAdicIdeal_le p _) (map_pAdicIdeal_le p _) (fun y => by
-      induction y using TensorProduct.inductionOn with
+      induction y using TensorProduct.induction_on with
+      | zero => simp only [map_zero]
       | tmul y ω =>
-        change F.app n.len (W.map φ y) ⊗ₜ[E'.completedRing p n.len]
+        show F.app n.len (W.map φ y) ⊗ₜ[E'.completedRing p n.len]
             g.formsMap p n.len a (E.formsMap p φ a ω) =
           W'.map φ (F.app m.len y) ⊗ₜ[E'.completedRing p n.len]
             E'.formsMap p φ a (g.formsMap p m.len a ω)

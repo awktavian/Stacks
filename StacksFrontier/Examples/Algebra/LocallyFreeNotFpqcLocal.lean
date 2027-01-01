@@ -28,15 +28,11 @@ not descend along faithfully flat ring maps, that is, it is not an fpqc-local pr
 
 ## Implementation notes
 
-The first statement holds for every countable family of rank one locally free modules; the
-source's further assumption that the sum is not locally free plays no role in its proof, and the
-second statement merely carries that assumption along. The source's first sentence, that local
-freeness does not descend in the fpqc topology, needs in addition a ring and such a direct sum
-which is not locally free: that is Stacks 05WL, proved in
-`StacksFrontier.Examples.Algebra.RankOneSumNotLocallyFree.Reduction`, where the two are combined
-into
-`Stacks.Examples.CircleTorus.exists_ring_faithfullyFlat_free_baseChange_not_isLocallyFree`. Rank
-one local
+Both statements are conditional on the hypotheses of the source: that the summands are rank one
+locally free, and — for the second — that the sum is not locally free. That a direct sum of rank
+one locally free modules which is not locally free exists at all is **Stacks 05WL**, which the
+source cites rather than proves and which is not formalized here; so the second statement is an
+implication and does not on its own establish that some module fails to descend. Rank one local
 freeness is the predicate `Module.IsFiniteLocallyFreeOfRank R (L n) 1`, which is the source's
 wording; it is converted internally to `Module.Invertible R (L n)` by
 `Module.isFiniteLocallyFreeOfRank_one_iff_invertible`. Projectivity of the sum, a hypothesis in
@@ -261,7 +257,7 @@ private theorem free_tensor_stage {M : Type u} [AddCommGroup M] [Module R M]
     (hfree : ∀ r ∈ s n, Module.Free (Localization.Away r) (LocalizedModule.Away r M)) :
     Module.Free (Stage s m) (Stage s m ⊗[R] M) := by
   refine free_pi_of_forall_free _ M fun f => ?_
-  refine free_tensor_awayLocalization (r := (f ⟨n, hnm⟩ : R)) ?_ (hfree _ (f ⟨n, hnm⟩).property)
+  refine free_tensor_awayLocalization (r := (f ⟨n, hnm⟩ : R)) ?_ (hfree _ (f ⟨n, hnm⟩).2)
   exact Finset.dvd_prod_of_mem (fun i => (f i : R)) (Finset.mem_univ _)
 
 /-- The colimit of the system of stages. -/

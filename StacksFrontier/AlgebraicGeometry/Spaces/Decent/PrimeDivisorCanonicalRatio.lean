@@ -53,8 +53,6 @@ ring of fractions, hence its image a unit.
 * [Stacks Project, Tag 0EPR](https://stacks.math.columbia.edu/tag/0EPR)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -116,7 +114,7 @@ theorem PrimeDivisor.coe_canonicalLocalRatio (t : MeromorphicSection.{u, u} B S 
         Z.genericTotalFractionRing B S hS hX hdec) =
       Z.canonicalGenericRatio B S hS hX hdec L hL hInt hN t := by
   have h := Z.isUnit_canonicalGenericRatio B S hS hX hdec L hL hInt hN t ht
-  have hval : Z.canonicalLocalRatio B S hS hX hdec L hL hInt hN t = h.unit := dite_eq_left h
+  have hval : Z.canonicalLocalRatio B S hS hX hdec L hL hInt hN t = h.unit := dif_pos h
   rw [hval, IsUnit.unit_spec]
 
 /-- The ratio is the image of the coefficient of the section against the generator: the
@@ -124,24 +122,24 @@ pullback of the section to `Spec(𝒪_{U, u})` is `a · s_ξ`, and the ratio is 
 `Q(𝒪^h_{X, ξ})`. -/
 theorem PrimeDivisor.exists_eval_eq_tmul_canonicalGenericRatio
     (t : MeromorphicSection.{u, u} B S hS X hX L) :
-    ∃ a : (meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
-        (Z.genericStalkSpace B S hS hX hdec).property).obj.obj
+    ∃ a : (meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
+        (Z.genericStalkSpace B S hS hX hdec).2).obj.obj
           (op (Z.genericStalkChart B S hS hX hdec)),
       Z.canonicalGenericRatio B S hS hX hdec L hL hInt hN t =
           Z.genericStalkMeromorphicToGeneric B S hS hX hdec hInt hN a ∧
         (pullbackMeromorphicSection B S hS (Z.genericStalkMorphism B S hS hX hdec) L
               (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS hX hdec) t).eval
             (op (Z.genericStalkChart B S hS hX hdec)) =
-          toMeromorphicSectionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
-            (Z.genericStalkSpace B S hS hX hdec).property
+          toMeromorphicSectionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
+            (Z.genericStalkSpace B S hS hX hdec).2
             ((modulePullback B S hS (Z.genericStalkMorphism B S hS hX hdec)).obj L)
             (Z.genericStalkChart B S hS hX hdec)
-            (a ⊗ₜ[chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
-                (Z.genericStalkSpace B S hS hX hdec).property (Z.genericStalkChart B S hS hX hdec)]
+            (a ⊗ₜ[chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
+                (Z.genericStalkSpace B S hS hX hdec).2 (Z.genericStalkChart B S hS hX hdec)]
               Z.genericStalkGenerator B S hS hX hdec L hL (Z.genericStalkChart B S hS hX hdec)
                 (𝟙 (Z.genericStalkChart B S hS hX hdec)) :
-              (meromorphicSectionModule B S hS (Z.genericStalkSpace B S hS hX hdec).obj
-                (Z.genericStalkSpace B S hS hX hdec).property
+              (meromorphicSectionModule B S hS (Z.genericStalkSpace B S hS hX hdec).1
+                (Z.genericStalkSpace B S hS hX hdec).2
                 ((modulePullback B S hS (Z.genericStalkMorphism B S hS hX hdec)).obj L)).obj
                   (op (Z.genericStalkChart B S hS hX hdec))) :=
   ⟨Z.genericStalkCoefficient B S hS hX hdec L hL t, rfl,
@@ -153,14 +151,14 @@ ratio of `t` is the image of `c` times the ratio of `t'`. -/
 which Stacks 0EPT and Stacks 0EPV compare two sections through one generator"]
 theorem PrimeDivisor.canonicalGenericRatio_smul
     (t t' : MeromorphicSection.{u, u} B S hS X hX L)
-    (c : (meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
-      (Z.genericStalkSpace B S hS hX hdec).property).obj.obj
+    (c : (meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
+      (Z.genericStalkSpace B S hS hX hdec).2).obj.obj
         (op (Z.genericStalkChart B S hS hX hdec)))
     (hc : (pullbackMeromorphicSection B S hS (Z.genericStalkMorphism B S hS hX hdec) L
             (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS hX hdec) t).eval
           (op (Z.genericStalkChart B S hS hX hdec)) =
-      (meromorphicChartRingEquiv B S hS (Z.genericStalkSpace B S hS hX hdec).obj
-          (Z.genericStalkSpace B S hS hX hdec).property
+      (meromorphicChartRingEquiv B S hS (Z.genericStalkSpace B S hS hX hdec).1
+          (Z.genericStalkSpace B S hS hX hdec).2
           (Z.genericStalkChart B S hS hX hdec)).symm c •
         (pullbackMeromorphicSection B S hS (Z.genericStalkMorphism B S hS hX hdec) L
               (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS hX hdec) t').eval
@@ -168,8 +166,8 @@ theorem PrimeDivisor.canonicalGenericRatio_smul
     Z.canonicalGenericRatio B S hS hX hdec L hL hInt hN t =
       Z.genericStalkMeromorphicToGeneric B S hS hX hdec hInt hN c *
         Z.canonicalGenericRatio B S hS hX hdec L hL hInt hN t' := by
-  set E := meromorphicChartRingEquiv B S hS (Z.genericStalkSpace B S hS hX hdec).obj
-    (Z.genericStalkSpace B S hS hX hdec).property (Z.genericStalkChart B S hS hX hdec) with hE
+  set E := meromorphicChartRingEquiv B S hS (Z.genericStalkSpace B S hS hX hdec).1
+    (Z.genericStalkSpace B S hS hX hdec).2 (Z.genericStalkChart B S hS hX hdec) with hE
   have hstep : E.symm (Z.genericStalkCoefficient B S hS hX hdec L hL t) =
       E.symm c * E.symm (Z.genericStalkCoefficient B S hS hX hdec L hL t') := by
     refine (Z.bijective_genericStalkTmul B S hS hX hdec L hL
@@ -179,12 +177,12 @@ theorem PrimeDivisor.canonicalGenericRatio_smul
     refine Eq.trans (congrArg (fun z ↦ E.symm c • z)
       (Z.genericStalkCoefficient_spec B S hS hX hdec L hL t')) ?_
     refine Eq.trans (toMeromorphicSectionSheaf_smul B S hS
-      (Z.genericStalkSpace B S hS hX hdec).obj (Z.genericStalkSpace B S hS hX hdec).property _
+      (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericStalkSpace B S hS hX hdec).2 _
       (Z.genericStalkChart B S hS hX hdec) (E.symm c) _).symm ?_
-    exact congrArg (toMeromorphicSectionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
-      (Z.genericStalkSpace B S hS hX hdec).property _ (Z.genericStalkChart B S hS hX hdec))
-      (meromorphicSectionModule_smul_tmul B S hS (Z.genericStalkSpace B S hS hX hdec).obj
-        (Z.genericStalkSpace B S hS hX hdec).property _ (Z.genericStalkChart B S hS hX hdec) _
+    exact congrArg (toMeromorphicSectionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
+      (Z.genericStalkSpace B S hS hX hdec).2 _ (Z.genericStalkChart B S hS hX hdec))
+      (meromorphicSectionModule_smul_tmul B S hS (Z.genericStalkSpace B S hS hX hdec).1
+        (Z.genericStalkSpace B S hS hX hdec).2 _ (Z.genericStalkChart B S hS hX hdec) _
         (E.symm c) (E.symm (Z.genericStalkCoefficient B S hS hX hdec L hL t')) _ rfl)
   have hcoeff : Z.genericStalkCoefficient B S hS hX hdec L hL t =
       c * Z.genericStalkCoefficient B S hS hX hdec L hL t' := by
@@ -203,7 +201,7 @@ def PrimeDivisor.genericEtaleChart : SmallEtale B S hS X :=
 /-- The commuting square of étale scheme charts over `j : Spec(𝒪_{U, u}) ⟶ X` in which the chart
 `Spec(𝒪_{U, u})` of `Spec(𝒪_{U, u})` lies over the chart `U` of `X`. -/
 def PrimeDivisor.genericStalkChartDiagram :
-    ChartDiagram B S hS (Z.genericStalkSpace B S hS hX hdec).obj X
+    ChartDiagram B S hS (Z.genericStalkSpace B S hS hX hdec).1 X
       (Z.genericStalkMorphism B S hS hX hdec).hom where
   U := Z.genericStalkChart B S hS hX hdec
   V := Z.genericEtaleChart B S hS hX hdec

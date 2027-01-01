@@ -46,6 +46,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget RingCat.{w})] (R : Sheaf J RingCat.{w})
   (P : Sheaf J (Type w) ⥤ Type t) [PreservesFiniteProducts P]
 
+set_option synthInstance.maxHeartbeats 400000 in
 /- Instance search for this binary product otherwise times out exploring limits in
 `Cᵒᵖ ⥤ RingCat`. -/
 local instance : HasBinaryProducts (Sheaf J (Type w)) := inferInstance

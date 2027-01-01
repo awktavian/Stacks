@@ -102,7 +102,7 @@ variable (R : Type u) [CommRing R] [IsLocalRing R] {S : Type u} [CommRing S] [Al
 /-- The localization of an `R`-algebra at a prime lying over `𝔪` is a local `R`-algebra. -/
 private theorem isLocalHom_algebraMap_atPrime (q : Ideal S) [q.IsPrime]
     [q.LiesOver (maximalIdeal R)] : IsLocalHom (algebraMap R (Localization.AtPrime q)) := by
-  refine ((local_hom_tfae (algebraMap R (Localization.AtPrime q))).out 4 1).1 fun r hr => ?_
+  refine ((local_hom_TFAE (algebraMap R (Localization.AtPrime q))).out 4 1).1 fun r hr => ?_
   rw [Ideal.mem_comap, IsScalarTower.algebraMap_apply R S (Localization.AtPrime q)]
   exact (IsLocalization.AtPrime.to_map_mem_maximal_iff _ q _).2
     ((Ideal.mem_of_liesOver q (maximalIdeal R) r).1 hr)

@@ -65,7 +65,7 @@ the product of the exceptional divisor of the second blowup with the inverse ima
 exceptional divisor of the first. -/
 theorem isCartierOver_sequentialBlowUpOver :
     Stacks.Blowup.IsCartierOver (I * J) (sequentialBlowUpOver I J) := by
-  change Stacks.Divisors.IsEffectiveCartierDivisor
+  show Stacks.Divisors.IsEffectiveCartierDivisor
     ((I * J).comap (blowUpToBase (J.comap (blowUpToBase I)) ≫ blowUpToBase I))
   rw [comap_mul, Scheme.IdealSheafData.comap_comp, Scheme.IdealSheafData.comap_comp]
   refine isEffectiveCartierDivisor_mul _ _ ?_ ?_
@@ -88,7 +88,7 @@ theorem isTerminal_sequentialBlowUpOver :
     intro Z
     have hprod : Stacks.Divisors.IsEffectiveCartierDivisor
         (I.comap Z.obj.hom * J.comap Z.obj.hom) := by
-      have h : Stacks.Divisors.IsEffectiveCartierDivisor ((I * J).comap Z.obj.hom) := Z.property
+      have h : Stacks.Divisors.IsEffectiveCartierDivisor ((I * J).comap Z.obj.hom) := Z.2
       rwa [comap_mul] at h
     exact ⟨isEffectiveCartierDivisor_left_of_mul _ _ hprod,
       isEffectiveCartierDivisor_right_of_mul _ _ hprod⟩
@@ -114,7 +114,7 @@ theorem isTerminal_sequentialBlowUpOver :
     apply CommaMorphism.ext
     · have hfI : (ObjectProperty.homMk (Over.homMk (U := Z.obj) (V := Over.mk (blowUpToBase I))
           (f.hom.left ≫ blowUpToBase (J.comap (blowUpToBase I))) (by
-            change f.hom.left ≫ blowUpToBase (J.comap (blowUpToBase I)) ≫ blowUpToBase I =
+            show f.hom.left ≫ blowUpToBase (J.comap (blowUpToBase I)) ≫ blowUpToBase I =
               Z.obj.hom
             rw [← Category.assoc]
             exact Over.w f.hom)) :

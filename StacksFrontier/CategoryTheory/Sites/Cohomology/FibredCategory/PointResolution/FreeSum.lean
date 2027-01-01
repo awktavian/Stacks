@@ -27,8 +27,6 @@ sheaves `j_{x!} ℤ_x`.
   the sheafification of a member of the class is a direct sum of the sheaves `j_{x!} ℤ_x`.
 -/
 
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

@@ -67,7 +67,7 @@ theorem exists_lift_of_isSmooth_of_isAlgebraicStack (h𝒳 : IsAlgebraicStack.{u
     simpa [Psm, spaceProperty] using Space.isSmooth_isStableUnderBaseChange B S hS
   let _ : (spaceProperty B S hS Psm).IsLocalAtTarget
       (Space.Topology.fppf.precoverage.{u, u + 1} B S hS) := by
-    change (Space.smoothMorphismProperty B S hS).IsLocalAtTarget
+    show (Space.smoothMorphismProperty B S hS).IsLocalAtTarget
       (Space.Topology.fppf.precoverage.{u, u + 1} B S hS)
     exact Space.smooth_isLocalAtTarget_fppf B S hS
   have ha : HasPropertyOnSomeSmoothDiagram B S hS Psm a :=
@@ -163,8 +163,8 @@ theorem exists_dottedArrow_of_cartesian_lift
   let e := E.objObjPreimageIso zF
   let a : schemeFibredCategory B S hS T' ⟶ X :=
     Bicategory.InducedBicategory.mkHom aB
-  let ε : aB.obj (Over.mk (𝟙 T')) ⟶ z := e.hom.val
-  have hε : X.val.p.IsHomLift (𝟙 T') ε := e.hom.property
+  let ε : aB.obj (Over.mk (𝟙 T')) ⟶ z := e.hom.1
+  have hε : X.val.p.IsHomLift (𝟙 T') ε := e.hom.2
   let t : j'.hom.obj (Over.mk (𝟙 T)) ⟶ Over.mk (𝟙 T') :=
     Over.mkIdTerminal.from _
   have hmap : X.val.p.IsHomLift i (aB.map t) := by

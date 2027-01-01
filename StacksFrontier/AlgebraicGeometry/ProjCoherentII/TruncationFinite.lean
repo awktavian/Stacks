@@ -64,7 +64,8 @@ namespace Stacks.AlgebraicGeometry.ProjTwistedSections
 
 universe u w
 
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -134,7 +135,7 @@ theorem twistedGlobalSectionsTruncation_eq_iSup (k B : ℤ)
       (Set.mem_Ici.mp hm)
   · refine iSup_le fun m => Submodule.span_le.mpr ?_
     exact coe_twistedGlobalSectionsGrading_subset_truncation 𝒮 F hsmul k (m : ℤ)
-      (Finset.mem_Icc.mp m.property).1
+      (Finset.mem_Icc.mp m.2).1
 
 /-- **A finite generating family of one section group spans the corresponding homogeneous
 piece.** If the coefficients `R` act on `Γ(X, ℱ(d))` through a map `ι : R → S` compatible with

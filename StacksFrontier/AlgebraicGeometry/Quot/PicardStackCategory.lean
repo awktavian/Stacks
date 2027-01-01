@@ -230,10 +230,8 @@ theorem comp_id_right_fibre (hc : ModulePushforwardCoherence B S hS) {A C : Pica
 
 /-- The comparison of Stacks 03LU for equal base maps is a transport. -/
 private theorem baseChangeMapComparison_hom_app_comp {T T' : s.SchemesOver} {g g' : T ⟶ T'}
-    (e : g =
-        g') (L : Modules.{u, u} B S hS (baseChangeSpace s.f T').obj
-        (baseChangeSpace s.f T').property)
-    {N : Modules.{u, u} B S hS (baseChangeSpace s.f T).obj (baseChangeSpace s.f T).property}
+    (e : g = g') (L : Modules.{u, u} B S hS (baseChangeSpace s.f T').1 (baseChangeSpace s.f T').2)
+    {N : Modules.{u, u} B S hS (baseChangeSpace s.f T).1 (baseChangeSpace s.f T).2}
     (φ : (modulePullback B S hS (baseChangeMap s.f g')).obj L ⟶ N) :
     (baseChangeMapComparison s.f e).hom.app L ≫ φ = eqToHom (by rw [e]) ≫ φ := by
   subst e
@@ -315,7 +313,7 @@ def picardCategoryData (hc : ModulePushforwardCoherence B S hS)
     (s : PicardSituation B S hS) : PicardCategoryData hc s where
   category := picardCategory hc s
   projection := picardProjection hc s
-  homEquiv := Equiv.refl _
+  hom_type _ _ := rfl
   identity _ := rfl
   composition _ _ := rfl
   projection_obj _ := rfl
@@ -532,7 +530,7 @@ def forgetTrivializationFibreEquiv (A : PicardObject s) :
         (PicardSituation.sectionPullback σ hσ A.T).obj A.lineBundle) ≃
       {A' : PicardSituation.SectionedPicardObject σ hσ // A'.toPicardObject = A} where
   toFun α := ⟨⟨A, α⟩, rfl⟩
-  invFun A' := A'.property ▸ A'.val.trivialization
+  invFun A' := A'.2 ▸ A'.1.trivialization
   left_inv _ := rfl
   right_inv A' := by
     obtain ⟨⟨A₀, α⟩, h⟩ := A'

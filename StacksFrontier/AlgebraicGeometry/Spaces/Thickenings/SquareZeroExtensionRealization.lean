@@ -58,11 +58,11 @@ structure SquareZeroExtension.Realization {X Y : AlgebraicSpaces B S hS} {f : X 
   /-- The ambient space `X'`. -/
   ambient : AlgebraicSpaces B S hS
   /-- The closed subspace of `X'` identified with `X`. -/
-  closed : Subfunctor ambient.obj
+  closed : Subfunctor ambient.1
   /-- It is a first-order thickening. -/
   firstOrder : IsFirstOrderThickening B S hS ambient closed
   /-- The identification of `X` with the closed subspace. -/
-  closedIso : X.obj ≅ closed.toFunctor
+  closedIso : X.1 ≅ closed.toFunctor
   /-- The immersion `X ⟶ X'`. -/
   immersion : X ⟶ ambient
   /-- It is the inclusion of the closed subspace. -/

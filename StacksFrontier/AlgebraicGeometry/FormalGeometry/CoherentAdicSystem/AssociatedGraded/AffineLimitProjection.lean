@@ -99,7 +99,7 @@ private theorem kernelSectionsEquiv_val
     {X : Scheme.{u}} {L M : X.Modules} (f : L ⟶ M) (U : X.Opens)
     (a : (kernel f).val.obj (op U)) :
     (kernelSectionsEquiv f U a).val = (kernel.ι f).val.app (op U) a := by
-  change ((PreservesKernel.iso
+  show ((PreservesKernel.iso
       (SheafOfModules.evaluation X.ringCatSheaf (op U)) f).hom ≫
     (ModuleCat.kernelIsoKer (f.val.app (op U))).hom ≫
     ModuleCat.ofHom (LinearMap.ker (f.val.app (op U)).hom).subtype) a = _
@@ -215,29 +215,29 @@ is the system of sections over the affine open. -/
 public def restrictionSectionsNatIso {X : Scheme.{u}}
     [IsLocallyNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) :
-    globalSectionsSystem (restrictSystem I F U.val) ⋙
-        ModuleCat.restrictScalars U.val.topIso.inv.hom ≅ sectionsSystem F U.val :=
-  NatIso.ofComponents (fun j => (restrictionSectionsIso U.val).app (F.obj.obj j))
-    (fun f => (restrictionSectionsIso U.val).hom.naturality (F.obj.map f))
+    globalSectionsSystem (restrictSystem I F U.1) ⋙
+        ModuleCat.restrictScalars U.1.topIso.inv.hom ≅ sectionsSystem F U.1 :=
+  NatIso.ofComponents (fun j => (restrictionSectionsIso U.1).app (F.obj.obj j))
+    (fun f => (restrictionSectionsIso U.1).hom.naturality (F.obj.map f))
 
 /-- The inverse limit of sections over an affine open is the inverse limit of global sections
 of the restricted system. -/
 public def affineOpenLimitIso {X : Scheme.{u}}
     [IsLocallyNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) :
-    (ModuleCat.restrictScalars U.val.topIso.inv.hom).obj
-      (limit (globalSectionsSystem (restrictSystem I F U.val))) ≅
-    limit (sectionsSystem F U.val) :=
-  preservesLimitIso (ModuleCat.restrictScalars U.val.topIso.inv.hom)
-      (globalSectionsSystem (restrictSystem I F U.val)) ≪≫
+    (ModuleCat.restrictScalars U.1.topIso.inv.hom).obj
+      (limit (globalSectionsSystem (restrictSystem I F U.1))) ≅
+    limit (sectionsSystem F U.1) :=
+  preservesLimitIso (ModuleCat.restrictScalars U.1.topIso.inv.hom)
+      (globalSectionsSystem (restrictSystem I F U.1)) ≪≫
     HasLimit.isoOfNatIso (restrictionSectionsNatIso I F U)
 
 private lemma affineOpenLimitIso_projection {X : Scheme.{u}}
     [IsLocallyNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n : ℕ) :
-    (affineOpenLimitIso I F U).hom ≫ sectionsProjection F U.val n =
-      (ModuleCat.restrictScalars U.val.topIso.inv.hom).map
-          (limit.π (globalSectionsSystem (restrictSystem I F U.val)) (op n)) ≫
+    (affineOpenLimitIso I F U).hom ≫ sectionsProjection F U.1 n =
+      (ModuleCat.restrictScalars U.1.topIso.inv.hom).map
+          (limit.π (globalSectionsSystem (restrictSystem I F U.1)) (op n)) ≫
         (restrictionSectionsNatIso I F U).hom.app (op n) := by
   simp only [affineOpenLimitIso, Iso.trans_hom, Category.assoc, HasLimit.isoOfNatIso_hom_π,
     preservesLimitIso_hom_π_assoc]
@@ -252,19 +252,19 @@ private theorem ideal_map_eq_open {X : Scheme.{u}} (I : X.IdealSheafData)
 
 private theorem ideal_map_affineOpen {X : Scheme.{u}}
     (I : X.IdealSheafData) (U : X.affineOpens) :
-    ((I.comap U.val.ι).ideal ⟨⊤, isAffineOpen_top U.val⟩).map
-      U.val.topIso.hom.hom = I.ideal U := by
-  have hJ : (I.comap U.val.ι).ideal ⟨⊤, isAffineOpen_top U.val⟩ =
-      I.ideal ⟨U.val.ι ''ᵁ ⊤,
-        (isAffineOpen_top U.val).image_of_isOpenImmersion U.val.ι⟩ := by
+    ((I.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top U.1⟩).map
+      U.1.topIso.hom.hom = I.ideal U := by
+  have hJ : (I.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top U.1⟩ =
+      I.ideal ⟨U.1.ι ''ᵁ ⊤,
+        (isAffineOpen_top U.1).image_of_isOpenImmersion U.1.ι⟩ := by
     rw [I.ideal_comap_of_isOpenImmersion]
     simp only [Scheme.Opens.ι_appIso, Iso.refl_inv]
-    change (I.ideal ⟨U.val.ι ''ᵁ ⊤,
-      (isAffineOpen_top U.val).image_of_isOpenImmersion U.val.ι⟩).comap
+    show (I.ideal ⟨U.1.ι ''ᵁ ⊤,
+      (isAffineOpen_top U.1).image_of_isOpenImmersion U.1.ι⟩).comap
         (RingHom.id _) = _
     exact Ideal.comap_id _
   rw [hJ]
-  exact ideal_map_eq_open I _ _ U.val.ι_image_top
+  exact ideal_map_eq_open I _ _ U.1.ι_image_top
 
 private theorem ideal_smul_top_restrictScalars_iff
     {R S : Type*} [CommRing R] [CommRing S]
@@ -276,14 +276,14 @@ private theorem ideal_smul_top_restrictScalars_iff
   · intro hx
     refine Submodule.smul_induction_on hx ?_ ?_
     · intro r hr y _
-      change φ r • (show M from y) ∈ K.map φ • (⊤ : Submodule R M)
+      show φ r • (show M from y) ∈ K.map φ • (⊤ : Submodule R M)
       exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem _ hr) Submodule.mem_top
     · exact fun _ _ => Submodule.add_mem _
   · intro hx
     refine Submodule.smul_induction_on hx ?_ ?_
     · intro s hs y _
       obtain ⟨r, hr, rfl⟩ := (Ideal.mem_map_iff_of_surjective φ hφ).mp hs
-      change r • (show (ModuleCat.restrictScalars φ).obj M from y) ∈
+      show r • (show (ModuleCat.restrictScalars φ).obj M from y) ∈
         K • (⊤ : Submodule S ((ModuleCat.restrictScalars φ).obj M))
       exact Submodule.smul_mem_smul hr Submodule.mem_top
     · exact fun _ _ => Submodule.add_mem _
@@ -302,13 +302,13 @@ private lemma restrictScalars_ker_eq {R S : Type u} [CommRing R] [CommRing S]
 
 private theorem ideal_map_affineOpen_inv {X : Scheme.{u}}
     (I : X.IdealSheafData) (U : X.affineOpens) :
-    (I.ideal U).map U.val.topIso.inv.hom =
-      (I.comap U.val.ι).ideal ⟨⊤, isAffineOpen_top U.val⟩ := by
+    (I.ideal U).map U.1.topIso.inv.hom =
+      (I.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top U.1⟩ := by
   rw [← ideal_map_affineOpen I U, Ideal.map_map]
-  change Ideal.map (U.val.topIso.inv.hom.comp U.val.topIso.hom.hom) _ = _
-  have h : U.val.topIso.inv.hom.comp U.val.topIso.hom.hom = RingHom.id _ := by
+  show Ideal.map (U.1.topIso.inv.hom.comp U.1.topIso.hom.hom) _ = _
+  have h : U.1.topIso.inv.hom.comp U.1.topIso.hom.hom = RingHom.id _ := by
     ext x
-    exact ConcreteCategory.congr_hom U.val.topIso.hom_inv_id x
+    exact ConcreteCategory.congr_hom U.1.topIso.hom_inv_id x
   rw [h, Ideal.map_id]
 
 /-- **The sections of the limit surject onto the sections of each term, over an affine open.**
@@ -322,16 +322,16 @@ quotients by the powers of the ideal are the terms. Together with
 public lemma affineOpen_limit_projection_surjective {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n : ℕ) :
-    Function.Surjective (sectionsProjection F U.val n).hom := by
-  have : IsAffine U.val.toScheme := U.property
-  have : IsNoetherianRing Γ(U.val.toScheme, ⊤) :=
+    Function.Surjective (sectionsProjection F U.1 n).hom := by
+  have : IsAffine U.1.toScheme := U.2
+  have : IsNoetherianRing Γ(U.1.toScheme, ⊤) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
-  let D := globalSectionsSystem (restrictSystem I F U.val)
-  let E := ModuleCat.restrictScalars U.val.topIso.inv.hom
+  let D := globalSectionsSystem (restrictSystem I F U.1)
+  let E := ModuleCat.restrictScalars U.1.topIso.inv.hom
   let α := restrictionSectionsNatIso I F U
   have h := affineOpenLimitIso_projection I F U n
   have hp : Function.Surjective (E.map (limit.π D (op n))).hom :=
-    affine_limit_projection_surjective (I.comap U.val.ι) (restrictSystem I F U.val) n
+    affine_limit_projection_surjective (I.comap U.1.ι) (restrictSystem I F U.1) n
   have he : Function.Surjective (α.hom.app (op n)).hom :=
     (ModuleCat.epi_iff_surjective _).mp inferInstance
   have hh : Function.Surjective ((E.map (limit.π D (op n)) ≫ α.hom.app (op n)).hom) := by
@@ -362,12 +362,12 @@ sections of the restricted system. -/
 public def affineOpenLimitSemilinearEquiv {X : Scheme.{u}}
     [IsLocallyNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) :
-    (limit (globalSectionsSystem (restrictSystem I F U.val)) : ModuleCat.{u} Γ(U.val.toScheme, ⊤))
-      ≃ₛₗ[U.val.topIso.commRingCatIsoToRingEquiv.toRingHom]
-      (limit (sectionsSystem F U.val) : ModuleCat.{u} Γ(X, U.val)) :=
-  semilinearEquivOfRestrictScalarsIso U.val.topIso.commRingCatIsoToRingEquiv
-    U.val.topIso.inv.hom
-    (fun r => ConcreteCategory.congr_hom U.val.topIso.hom_inv_id r)
+    (limit (globalSectionsSystem (restrictSystem I F U.1)) : ModuleCat.{u} Γ(U.1.toScheme, ⊤))
+      ≃ₛₗ[U.1.topIso.commRingCatIsoToRingEquiv.toRingHom]
+      (limit (sectionsSystem F U.1) : ModuleCat.{u} Γ(X, U.1)) :=
+  semilinearEquivOfRestrictScalarsIso U.1.topIso.commRingCatIsoToRingEquiv
+    U.1.topIso.inv.hom
+    (fun r => ConcreteCategory.congr_hom U.1.topIso.hom_inv_id r)
     (affineOpenLimitIso I F U)
 
 /-- The semilinear comparison of `Stacks.Coherent.affineOpenLimitSemilinearEquiv` is carried by
@@ -375,8 +375,8 @@ the underlying function of `Stacks.Coherent.affineOpenLimitIso`. -/
 public lemma affineOpenLimitSemilinearEquiv_apply {X : Scheme.{u}}
     [IsLocallyNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens)
-    (x : (limit (globalSectionsSystem (restrictSystem I F U.val)) :
-      ModuleCat.{u} Γ(U.val.toScheme, ⊤))) :
+    (x : (limit (globalSectionsSystem (restrictSystem I F U.1)) :
+      ModuleCat.{u} Γ(U.1.toScheme, ⊤))) :
     affineOpenLimitSemilinearEquiv I F U x = (affineOpenLimitIso I F U).hom.hom x := rfl
 
 /-- The kernel of the projection, pulled back along the comparison isomorphism. -/
@@ -384,14 +384,14 @@ private lemma affineOpenLimit_comap_ker {X : Scheme.{u}}
     [IsLocallyNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n : ℕ) :
     Submodule.comap (affineOpenLimitIso I F U).hom.hom
-        (LinearMap.ker (sectionsProjection F U.val n).hom) =
-      LinearMap.ker ((ModuleCat.restrictScalars U.val.topIso.inv.hom).map
-        (limit.π (globalSectionsSystem (restrictSystem I F U.val)) (op n))).hom := by
+        (LinearMap.ker (sectionsProjection F U.1 n).hom) =
+      LinearMap.ker ((ModuleCat.restrictScalars U.1.topIso.inv.hom).map
+        (limit.π (globalSectionsSystem (restrictSystem I F U.1)) (op n))).hom := by
   have h := affineOpenLimitIso_projection I F U n
   have hker_alpha : LinearMap.ker
       ((restrictionSectionsNatIso I F U).hom.app (op n)).hom = ⊥ :=
     LinearMap.ker_eq_bot_of_injective ((ModuleCat.mono_iff_injective _).mp inferInstance)
-  have heker := congrArg (fun k : _ ⟶ (sectionsSystem F U.val).obj (op n) =>
+  have heker := congrArg (fun k : _ ⟶ (sectionsSystem F U.1).obj (op n) =>
     LinearMap.ker (ModuleCat.Hom.hom k)) h
   simp only [ModuleCat.hom_comp, LinearMap.ker_comp, hker_alpha, Submodule.comap_bot] at heker
   exact heker
@@ -399,19 +399,19 @@ private lemma affineOpenLimit_comap_ker {X : Scheme.{u}}
 private lemma affineOpenLimit_restrictScalars_ker {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n : ℕ) :
-    LinearMap.ker ((ModuleCat.restrictScalars U.val.topIso.inv.hom).map
-        (limit.π (globalSectionsSystem (restrictSystem I F U.val)) (op n))).hom =
+    LinearMap.ker ((ModuleCat.restrictScalars U.1.topIso.inv.hom).map
+        (limit.π (globalSectionsSystem (restrictSystem I F U.1)) (op n))).hom =
       (I.ideal U) ^ (n + 1) • ⊤ := by
-  have : IsAffine U.val.toScheme := U.property
-  have : IsNoetherianRing Γ(U.val.toScheme, ⊤) :=
+  have : IsAffine U.1.toScheme := U.2
+  have : IsNoetherianRing Γ(U.1.toScheme, ⊤) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
-  have hsurj : Function.Surjective U.val.topIso.inv.hom := fun y =>
-    ⟨U.val.topIso.hom.hom y, ConcreteCategory.congr_hom U.val.topIso.hom_inv_id y⟩
-  exact restrictScalars_ker_eq U.val.topIso.inv.hom hsurj
-    (limit.π (globalSectionsSystem (restrictSystem I F U.val)) (op n))
-    (((I.comap U.val.ι).ideal ⟨⊤, isAffineOpen_top U.val⟩) ^ (n + 1)) ((I.ideal U) ^ (n + 1))
+  have hsurj : Function.Surjective U.1.topIso.inv.hom := fun y =>
+    ⟨U.1.topIso.hom.hom y, ConcreteCategory.congr_hom U.1.topIso.hom_inv_id y⟩
+  exact restrictScalars_ker_eq U.1.topIso.inv.hom hsurj
+    (limit.π (globalSectionsSystem (restrictSystem I F U.1)) (op n))
+    (((I.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top U.1⟩) ^ (n + 1)) ((I.ideal U) ^ (n + 1))
     (by rw [Ideal.map_pow, ideal_map_affineOpen_inv])
-    (affine_limit_projection_ker (I.comap U.val.ι) (restrictSystem I F U.val) n)
+    (affine_limit_projection_ker (I.comap U.1.ι) (restrictSystem I F U.1) n)
 
 /-- **The kernel of the projection to the `n`-th term, over an affine open.**
 
@@ -423,7 +423,7 @@ terms of the system off from. -/
 public lemma affineOpen_limit_projection_ker {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n : ℕ) :
-    LinearMap.ker (sectionsProjection F U.val n).hom =
+    LinearMap.ker (sectionsProjection F U.1 n).hom =
       (I.ideal U) ^ (n + 1) • ⊤ :=
   ker_eq_of_comap_eq_smul_top (affineOpenLimitIso I F U).hom
     (fun y => ⟨(affineOpenLimitIso I F U).inv.hom y,
@@ -443,16 +443,16 @@ public abbrev sectionsLimit {X : Scheme.{u}} {I : X.IdealSheafData}
 private lemma ker_sectionsProjection_eq_power {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n : ℕ) :
-    LinearMap.ker (sectionsProjection F U.val n).hom =
-      AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) (n + 1) := by
+    LinearMap.ker (sectionsProjection F U.1 n).hom =
+      AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) (n + 1) := by
   simpa [AssociatedGraded.power] using affineOpen_limit_projection_ker I F U n
 
 /-- On an affine open, the degree-zero piece of the limit is the zeroth term. -/
 private def affineOpenLimitZeroEquiv {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) :
-    AssociatedGraded.piece (M := sectionsLimit F U.val) (I.ideal U) 0 ≃+
-      Γ(F.obj.obj (op 0), U.val) :=
+    AssociatedGraded.piece (M := sectionsLimit F U.1) (I.ideal U) 0 ≃+
+      Γ(F.obj.obj (op 0), U.1) :=
   associatedGradedZeroPieceEquivOfSurjective _ _ (affineOpen_limit_projection_surjective I F U 0)
     (ker_sectionsProjection_eq_power I F U 0)
 
@@ -461,13 +461,13 @@ kernels. -/
 private def affineOpenLimitKernelEquiv {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n : ℕ) :
-    AssociatedGraded.piece (M := sectionsLimit F U.val) (I.ideal U) (n + 1) ≃+
-      LinearMap.ker ((sectionsSystem F U.val).map (homOfLE (Nat.le_succ n)).op).hom := by
-  have hcomp : (((sectionsSystem F U.val).map (homOfLE (Nat.le_succ n)).op).hom).comp
-      (sectionsProjection F U.val (n + 1)).hom = (sectionsProjection F U.val n).hom := by
+    AssociatedGraded.piece (M := sectionsLimit F U.1) (I.ideal U) (n + 1) ≃+
+      LinearMap.ker ((sectionsSystem F U.1).map (homOfLE (Nat.le_succ n)).op).hom := by
+  have hcomp : (((sectionsSystem F U.1).map (homOfLE (Nat.le_succ n)).op).hom).comp
+      (sectionsProjection F U.1 (n + 1)).hom = (sectionsProjection F U.1 n).hom := by
     ext x
     exact congrArg (fun g => ModuleCat.Hom.hom g x)
-      (limit.w (sectionsSystem F U.val) ((homOfLE (Nat.le_succ n)).op))
+      (limit.w (sectionsSystem F U.1) ((homOfLE (Nat.le_succ n)).op))
   exact associatedGradedPieceEquivKernel _ (n + 1) _ _ _
     (affineOpen_limit_projection_surjective I F U (n + 1))
     (ker_sectionsProjection_eq_power I F U (n + 1)) (ker_sectionsProjection_eq_power I F U n) hcomp
@@ -477,42 +477,42 @@ degree-`n` associated graded piece of the limit. -/
 private def affineOpenTransitionSectionsEquiv {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n : ℕ) :
-    (transitionKernelPiece F (n : ℤ)).val.obj (op U.val) ≃+
-      AssociatedGraded.piece (M := sectionsLimit F U.val) (I.ideal U) n := by
+    (transitionKernelPiece F (n : ℤ)).val.obj (op U.1) ≃+
+      AssociatedGraded.piece (M := sectionsLimit F U.1) (I.ideal U) n := by
   cases n with
   | zero => exact (affineOpenLimitZeroEquiv I F U).symm
   | succ n =>
     exact (kernelSectionsEquiv
-      (F.obj.map (homOfLE (Nat.le_succ n)).op) U.val).trans
+      (F.obj.map (homOfLE (Nat.le_succ n)).op) U.1).trans
       (affineOpenLimitKernelEquiv I F U n).symm
 
 private theorem affineOpenLimitZeroEquiv_mk {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens)
-    (a : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) 0) :
+    (a : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) 0) :
     affineOpenLimitZeroEquiv I F U (AssociatedGraded.mk (I.ideal U) 0 a) =
-      (sectionsProjection F U.val 0).hom a := by
+      (sectionsProjection F U.1 0).hom a := by
   dsimp [affineOpenLimitZeroEquiv]
   exact associatedGradedZeroPieceEquivOfSurjective_mk _ _ _ _ a
 
 private theorem affineOpenLimitKernelEquiv_mk_val {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n : ℕ)
-    (a : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) (n + 1)) :
+    (a : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) (n + 1)) :
     (affineOpenLimitKernelEquiv I F U n
       (AssociatedGraded.mk (I.ideal U) (n + 1) a)).val =
-      (sectionsProjection F U.val (n + 1)).hom a := by
+      (sectionsProjection F U.1 (n + 1)).hom a := by
   dsimp [affineOpenLimitKernelEquiv]
   exact associatedGradedPieceEquivKernel_mk_val _ _ _ _ _ _ _ _ _ a
 
 private theorem affineOpenTransitionZero_mk {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens)
-    (a : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) 0)
-    (x : (transitionKernelPiece F 0).val.obj (op U.val))
+    (a : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) 0)
+    (x : (transitionKernelPiece F 0).val.obj (op U.1))
     (h : affineOpenTransitionSectionsEquiv I F U 0 x =
       AssociatedGraded.mk (I.ideal U) 0 a) :
-    x = (sectionsProjection F U.val 0).hom a.val := by
+    x = (sectionsProjection F U.1 0).hom a.1 := by
   have hdef : affineOpenTransitionSectionsEquiv I F U 0 =
       (affineOpenLimitZeroEquiv I F U).symm := rfl
   rw [hdef] at h
@@ -523,20 +523,20 @@ private theorem affineOpenTransitionZero_mk {X : Scheme.{u}}
 private theorem affineOpenTransitionSucc_mk {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n : ℕ)
-    (a : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) (n + 1))
-    (x : (transitionKernelPiece F ((n + 1 : ℕ) : ℤ)).val.obj (op U.val))
+    (a : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) (n + 1))
+    (x : (transitionKernelPiece F ((n + 1 : ℕ) : ℤ)).val.obj (op U.1))
     (h : affineOpenTransitionSectionsEquiv I F U (n + 1) x =
       AssociatedGraded.mk (I.ideal U) (n + 1) a) :
-    ((kernel.ι (F.obj.map (homOfLE (Nat.le_succ n)).op)).val.app (op U.val)) x =
-      (sectionsProjection F U.val (n + 1)).hom a.val := by
+    ((kernel.ι (F.obj.map (homOfLE (Nat.le_succ n)).op)).val.app (op U.1)) x =
+      (sectionsProjection F U.1 (n + 1)).hom a.1 := by
   have hdef : affineOpenTransitionSectionsEquiv I F U (n + 1) =
-      (kernelSectionsEquiv (F.obj.map (homOfLE (Nat.le_succ n)).op) U.val).trans
+      (kernelSectionsEquiv (F.obj.map (homOfLE (Nat.le_succ n)).op) U.1).trans
         (affineOpenLimitKernelEquiv I F U n).symm := rfl
   rw [hdef] at h
   have hv := congrArg Subtype.val (congrArg (affineOpenLimitKernelEquiv I F U n) h)
   rw [affineOpenLimitKernelEquiv_mk_val] at hv
   have h2 := congrArg Subtype.val ((affineOpenLimitKernelEquiv I F U n).apply_symm_apply
-    (kernelSectionsEquiv (F.obj.map (homOfLE (Nat.le_succ n)).op) U.val x))
+    (kernelSectionsEquiv (F.obj.map (homOfLE (Nat.le_succ n)).op) U.1 x))
   exact (kernelSectionsEquiv_val _ _ x).symm.trans (h2.symm.trans hv)
 
 private def transitionInclusion {X : Scheme.{u}} {I : X.IdealSheafData}
@@ -559,8 +559,8 @@ private lemma transitionInclusion_injective {X : Scheme.{u}} {I : X.IdealSheafDa
 
 private def transitionMk {X : Scheme.{u}} [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n : ℕ) :
-    AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) n →+
-      (transitionKernelPiece F n).val.obj (op U.val) :=
+    AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) n →+
+      (transitionKernelPiece F n).val.obj (op U.1) :=
   (affineOpenTransitionSectionsEquiv I F U n).symm.toAddMonoidHom.comp
     (Submodule.mkQ _).toAddMonoidHom
 
@@ -573,9 +573,9 @@ private lemma transitionMk_surjective {X : Scheme.{u}} [IsNoetherian X]
 private lemma transitionMk_inclusion {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I)
     (U : X.affineOpens) (n : ℕ)
-    (x : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) n) :
-    (transitionInclusion F n).val.app (op U.val) (transitionMk I F U n x) =
-      (sectionsProjection F U.val n) x := by
+    (x : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) n) :
+    (transitionInclusion F n).val.app (op U.1) (transitionMk I F U n x) =
+      (sectionsProjection F U.1 n) x := by
   have h : affineOpenTransitionSectionsEquiv I F U n (transitionMk I F U n x) =
       AssociatedGraded.mk (I.ideal U) n x :=
     (affineOpenTransitionSectionsEquiv I F U n).apply_symm_apply _
@@ -585,19 +585,19 @@ private lemma transitionMk_inclusion {X : Scheme.{u}} [IsNoetherian X]
 
 private lemma transitionMk_smul {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I)
-    (U : X.affineOpens) (n : ℕ) (r : Γ(X, U.val))
-    (x : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) n) :
+    (U : X.affineOpens) (n : ℕ) (r : Γ(X, U.1))
+    (x : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) n) :
     transitionMk I F U n (r • x) = r • transitionMk I F U n x := by
-  apply transitionInclusion_injective F n U.val
+  apply transitionInclusion_injective F n U.1
   have h1 := transitionMk_inclusion I F U n (r • x)
   have h3 := transitionMk_inclusion I F U n x
-  have h2 : (sectionsProjection F U.val n).hom (r • (x : sectionsLimit F U.val)) =
-      r • (sectionsProjection F U.val n).hom (x : sectionsLimit F U.val) :=
-    (sectionsProjection F U.val n).hom.map_smul r _
-  have h4 : ((transitionInclusion F n).val.app (op U.val)).hom
+  have h2 : (sectionsProjection F U.1 n).hom (r • (x : sectionsLimit F U.1)) =
+      r • (sectionsProjection F U.1 n).hom (x : sectionsLimit F U.1) :=
+    (sectionsProjection F U.1 n).hom.map_smul r _
+  have h4 : ((transitionInclusion F n).val.app (op U.1)).hom
         (r • transitionMk I F U n x) =
-      r • ((transitionInclusion F n).val.app (op U.val)).hom (transitionMk I F U n x) :=
-    ((transitionInclusion F n).val.app (op U.val)).hom.map_smul r _
+      r • ((transitionInclusion F n).val.app (op U.1)).hom (transitionMk I F U n x) :=
+    ((transitionInclusion F n).val.app (op U.1)).hom.map_smul r _
   rw [h1, h4, h3]
   exact h2
 
@@ -630,7 +630,7 @@ private lemma limitRestriction_projection {X : Scheme.{u}} {I : X.IdealSheafData
     (x : sectionsLimit F U) :
     (sectionsProjection F V n) (limitRestrictionFun F U V h x) =
       (F.obj.obj (op n)).val.map (homOfLE h).op ((sectionsProjection F U n) x) := by
-  change ((limitRestriction F U V h ≫
+  show ((limitRestriction F U V h ≫
     (ModuleCat.restrictScalars (X.presheaf.map (homOfLE h).op).hom).map
       (sectionsProjection F V n)) x) = _
   simp only [limitRestriction, Category.assoc, preservesLimitIso_inv_π, limMap_π]
@@ -638,36 +638,36 @@ private lemma limitRestriction_projection {X : Scheme.{u}} {I : X.IdealSheafData
 
 private lemma limitRestriction_power {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I)
-    (U V : X.affineOpens) (h : V.val ≤ U.val) (n : ℕ)
-    (x : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) n) :
-    limitRestrictionFun F U.val V.val h x ∈
-      AssociatedGraded.power (M := sectionsLimit F V.val) (I.ideal V) n := by
+    (U V : X.affineOpens) (h : V.1 ≤ U.1) (n : ℕ)
+    (x : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) n) :
+    limitRestrictionFun F U.1 V.1 h x ∈
+      AssociatedGraded.power (M := sectionsLimit F V.1) (I.ideal V) n := by
   cases n with
   | zero => exact associatedGraded_mem_degreeZero (I.ideal V) _
   | succ n =>
-    have hx : (sectionsProjection F U.val n) x = 0 :=
+    have hx : (sectionsProjection F U.1 n) x = 0 :=
       (affineOpen_limit_projection_ker I F U n).ge x.property
-    have hz : (sectionsProjection F V.val n) (limitRestrictionFun F U.val V.val h x) = 0 := by
+    have hz : (sectionsProjection F V.1 n) (limitRestrictionFun F U.1 V.1 h x) = 0 := by
       rw [limitRestriction_projection, hx]
       exact ((F.obj.obj (op n)).val.map (homOfLE h).op).hom.map_zero
     exact (affineOpen_limit_projection_ker I F V n).le hz
 
 private lemma transitionMk_restrict {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I)
-    (U V : X.affineOpens) (h : V.val ≤ U.val) (n : ℕ)
-    (x : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) n) :
+    (U V : X.affineOpens) (h : V.1 ≤ U.1) (n : ℕ)
+    (x : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) n) :
     (transitionKernelPiece F n).val.map (homOfLE h).op (transitionMk I F U n x) =
-      transitionMk I F V n ⟨limitRestrictionFun F U.val V.val h x,
+      transitionMk I F V n ⟨limitRestrictionFun F U.1 V.1 h x,
         limitRestriction_power I F U V h n x⟩ := by
-  apply transitionInclusion_injective F n V.val
+  apply transitionInclusion_injective F n V.1
   have hh := ConcreteCategory.congr_hom
     ((transitionInclusion F n).val.naturality (homOfLE h).op)
     (transitionMk I F U n x)
   rw [transitionMk_inclusion]
-  have hgoal : (transitionInclusion F n).val.app (op V.val)
+  have hgoal : (transitionInclusion F n).val.app (op V.1)
       ((transitionKernelPiece F n).val.map (homOfLE h).op (transitionMk I F U n x)) =
       (F.obj.obj (op n)).val.map (homOfLE h).op
-        ((transitionInclusion F n).val.app (op U.val) (transitionMk I F U n x)) := hh
+        ((transitionInclusion F n).val.app (op U.1) (transitionMk I F U n x)) := hh
   rw [hgoal, transitionMk_inclusion, limitRestriction_projection]
 
 private def gradedPieceCast {R M : Type*} [CommRing R] [AddCommGroup M]
@@ -692,23 +692,22 @@ private lemma gradedPieceCast_heq {R M : Type*} [CommRing R] [AddCommGroup M]
 
 private def affinePowerAction {X : Scheme.{u}} (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n m : ℕ)
-    (x : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) n)
-    (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) m) :
-    AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) (n + m) :=
-  ⟨(a : Γ(X, U.val)) • (x : sectionsLimit F U.val), by
-    simpa only [Nat.add_comm] using AssociatedGraded.smul_mem_power (I.ideal U) a.property
-      x.property⟩
+    (x : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) n)
+    (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) m) :
+    AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) (n + m) :=
+  ⟨(a : Γ(X, U.1)) • (x : sectionsLimit F U.1), by
+    simpa only [Nat.add_comm] using AssociatedGraded.smul_mem_power (I.ideal U) a.2 x.2⟩
 
 /-- The action of the associated graded algebra on the transition kernels over an affine open. -/
 private def affineOpenTransitionAction {X : Scheme.{u}}
     [IsNoetherian X] (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) (n m : ℕ) :
-    (transitionKernelPiece F (n : ℤ)).val.obj (op U.val) →+
-      ((conormalPushforward I).piece (m : ℤ)).val.obj (op U.val) →+
-        (transitionKernelPiece F ((n + m : ℕ) : ℤ)).val.obj (op U.val) := by
+    (transitionKernelPiece F (n : ℤ)).val.obj (op U.1) →+
+      ((conormalPushforward I).piece (m : ℤ)).val.obj (op U.1) →+
+        (transitionKernelPiece F ((n + m : ℕ) : ℤ)).val.obj (op U.1) := by
   let e := affineOpenTransitionSectionsEquiv I F U
   let c := conormalPieceEquiv I U m
-  let d := gradedPieceCast (M := sectionsLimit F U.val) (I.ideal U) (Nat.add_comm m n)
+  let d := gradedPieceCast (M := sectionsLimit F U.1) (I.ideal U) (Nat.add_comm m n)
   exact {
     toFun := fun x =>
       { toFun := fun a => (e (n + m)).symm
@@ -735,8 +734,8 @@ private def affineOpenTransitionAction {X : Scheme.{u}}
 private lemma affineOpenTransitionAction_mk {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I)
     (U : X.affineOpens) (n m : ℕ)
-    (x : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) n)
-    (a : AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) m) :
+    (x : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) n)
+    (a : AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) m) :
     affineOpenTransitionAction I F U n m (transitionMk I F U n x)
       (conormalLocalMap I U m a) =
       transitionMk I F U (n + m) (affinePowerAction I F U n m x a) := by
@@ -744,16 +743,16 @@ private lemma affineOpenTransitionAction_mk {X : Scheme.{u}} [IsNoetherian X]
   have hx := (affineOpenTransitionSectionsEquiv I F U n).apply_symm_apply
     (AssociatedGraded.mk (I.ideal U) n x)
   have ha := conormalPieceEquiv_localMap I U m a
-  exact (congrArg (gradedPieceCast (M := sectionsLimit F U.val) (I.ideal U) (Nat.add_comm m n))
+  exact (congrArg (gradedPieceCast (M := sectionsLimit F U.1) (I.ideal U) (Nat.add_comm m n))
     (congrArg₂ (fun a x => AssociatedGraded.homogeneousSMul (I.ideal U) a x) ha hx)).trans
       (gradedPieceCast_mk (I.ideal U) (Nat.add_comm m n) _
         (affinePowerAction I F U n m x a) rfl)
 
 private lemma affineOpenTransitionAction_restrict {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I)
-    (U V : X.affineOpens) (h : V.val ≤ U.val) (n m : ℕ)
-    (x : (transitionKernelPiece F n).val.obj (op U.val))
-    (a : ((conormalPushforward I).piece m).val.obj (op U.val)) :
+    (U V : X.affineOpens) (h : V.1 ≤ U.1) (n m : ℕ)
+    (x : (transitionKernelPiece F n).val.obj (op U.1))
+    (a : ((conormalPushforward I).piece m).val.obj (op U.1)) :
     (transitionKernelPiece F (n + m : ℕ)).val.map (homOfLE h).op
         (affineOpenTransitionAction I F U n m x a) =
       affineOpenTransitionAction I F V n m
@@ -764,14 +763,13 @@ private lemma affineOpenTransitionAction_restrict {X : Scheme.{u}} [IsNoetherian
   rw [affineOpenTransitionAction_mk, transitionMk_restrict, transitionMk_restrict,
     conormalLocalMap_restrict, affineOpenTransitionAction_mk]
   congr 1
-  exact Subtype.ext (limitRestrictionFun_smul F U.val V.val h (a : Γ(X, U.val))
-      (x : sectionsLimit F U.val))
+  exact Subtype.ext (limitRestrictionFun_smul F U.1 V.1 h (a : Γ(X, U.1)) (x : sectionsLimit F U.1))
 
 private lemma affineOpenTransitionAction_smul_left {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I)
-    (U : X.affineOpens) (n m : ℕ) (r : Γ(X, U.val))
-    (x : (transitionKernelPiece F n).val.obj (op U.val))
-    (a : ((conormalPushforward I).piece m).val.obj (op U.val)) :
+    (U : X.affineOpens) (n m : ℕ) (r : Γ(X, U.1))
+    (x : (transitionKernelPiece F n).val.obj (op U.1))
+    (a : ((conormalPushforward I).piece m).val.obj (op U.1)) :
     affineOpenTransitionAction I F U n m (r • x) a =
       r • affineOpenTransitionAction I F U n m x a := by
   obtain ⟨x, rfl⟩ := transitionMk_surjective I F U n x
@@ -783,9 +781,9 @@ private lemma affineOpenTransitionAction_smul_left {X : Scheme.{u}} [IsNoetheria
 
 private lemma affineOpenTransitionAction_smul_right {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I)
-    (U : X.affineOpens) (n m : ℕ) (r : Γ(X, U.val))
-    (x : (transitionKernelPiece F n).val.obj (op U.val))
-    (a : ((conormalPushforward I).piece m).val.obj (op U.val)) :
+    (U : X.affineOpens) (n m : ℕ) (r : Γ(X, U.1))
+    (x : (transitionKernelPiece F n).val.obj (op U.1))
+    (a : ((conormalPushforward I).piece m).val.obj (op U.1)) :
     affineOpenTransitionAction I F U n m x (r • a) =
       r • affineOpenTransitionAction I F U n m x a := by
   obtain ⟨x, rfl⟩ := transitionMk_surjective I F U n x
@@ -798,9 +796,9 @@ private lemma affineOpenTransitionAction_smul_right {X : Scheme.{u}} [IsNoetheri
 private lemma transitionMk_heq {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I)
     (U : X.affineOpens) {n m : ℕ} (h : n = m)
-    (x : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) n)
-    (y : AssociatedGraded.power (M := sectionsLimit F U.val) (I.ideal U) m)
-    (hxy : (x : sectionsLimit F U.val) = y) :
+    (x : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) n)
+    (y : AssociatedGraded.power (M := sectionsLimit F U.1) (I.ideal U) m)
+    (hxy : (x : sectionsLimit F U.1) = y) :
     HEq (transitionMk I F U n x) (transitionMk I F U m y) := by
   subst m
   obtain rfl := Subtype.ext hxy
@@ -809,29 +807,29 @@ private lemma transitionMk_heq {X : Scheme.{u}} [IsNoetherian X]
 private lemma affineOpenTransitionAction_assoc {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I)
     (U : X.affineOpens) (n i j : ℕ)
-    (x : (transitionKernelPiece F n).val.obj (op U.val))
-    (a : ((conormalPushforward I).piece i).val.obj (op U.val))
-    (b : ((conormalPushforward I).piece j).val.obj (op U.val)) :
+    (x : (transitionKernelPiece F n).val.obj (op U.1))
+    (a : ((conormalPushforward I).piece i).val.obj (op U.1))
+    (b : ((conormalPushforward I).piece j).val.obj (op U.1)) :
     HEq (affineOpenTransitionAction I F U (n + i) j
       (affineOpenTransitionAction I F U n i x a) b)
       (affineOpenTransitionAction I F U n (i + j) x
-        (((conormalPushforward I).mul i j).app (op U.val) a b)) := by
+        (((conormalPushforward I).mul i j).app (op U.1) a b)) := by
   obtain ⟨x, rfl⟩ := transitionMk_surjective I F U n x
   obtain ⟨a, rfl⟩ := conormalLocalMap_surjective I U i a
   obtain ⟨b, rfl⟩ := conormalLocalMap_surjective I U j b
   rw [affineOpenTransitionAction_mk, affineOpenTransitionAction_mk,
     conormalLocalMap_mul, affineOpenTransitionAction_mk]
   apply transitionMk_heq I F U (Nat.add_assoc n i j)
-  change (b : Γ(X, U.val)) • ((a : Γ(X, U.val)) • (x : sectionsLimit F U.val)) =
-    ((a : Γ(X, U.val)) * (b : Γ(X, U.val))) • (x : sectionsLimit F U.val)
+  show (b : Γ(X, U.1)) • ((a : Γ(X, U.1)) • (x : sectionsLimit F U.1)) =
+    ((a : Γ(X, U.1)) * (b : Γ(X, U.1))) • (x : sectionsLimit F U.1)
   rw [mul_smul, smul_comm]
 
 private lemma affineOpenTransitionAction_one {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) (F : CoherentAdicSystems I)
     (U : X.affineOpens) (n : ℕ)
-    (x : (transitionKernelPiece F n).val.obj (op U.val)) :
+    (x : (transitionKernelPiece F n).val.obj (op U.1)) :
     affineOpenTransitionAction I F U n 0 x
-        ((conormalPushforward I).one.eval (op U.val)) = x := by
+        ((conormalPushforward I).one.eval (op U.1)) = x := by
   obtain ⟨x, rfl⟩ := transitionMk_surjective I F U n x
   rw [← conormalLocalMap_one, affineOpenTransitionAction_mk]
   congr 1

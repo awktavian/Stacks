@@ -144,10 +144,10 @@ abbrev MutualInverseAt (T : s.SchemesOver) : Type (u + 1) :=
 conjugated by the comparison of the two base changes. -/
 def mutualInverseMap {U T : s.SchemesOver} (g : U ⟶ T) (q : s.MutualInverseAt T) :
     s.MutualInverseAt U :=
-  ⟨(Functor.conjHom (s.baseChangeComparison g) q.val.1,
-      Functor.conjHom (s.baseChangeComparison g) q.val.2),
-    by rw [← Functor.conjHom_comp_morphism, q.property.1, Functor.conjHom_id_morphism],
-    by rw [← Functor.conjHom_comp_morphism, q.property.2, Functor.conjHom_id_morphism]⟩
+  ⟨(Functor.conjHom (s.baseChangeComparison g) q.1.1,
+      Functor.conjHom (s.baseChangeComparison g) q.1.2),
+    by rw [← Functor.conjHom_comp_morphism, q.2.1, Functor.conjHom_id_morphism],
+    by rw [← Functor.conjHom_comp_morphism, q.2.2, Functor.conjHom_id_morphism]⟩
 
 /-- Pullback of mutually inverse pairs along the identity is the identity. -/
 theorem mutualInverseMap_id (T : s.SchemesOver) (q : s.MutualInverseAt T) :
@@ -181,14 +181,14 @@ def mutualInverseFunctor : (s.SchemesOver)ᵒᵖ ⥤ Type (u + 1) where
 inverse pair. -/
 def isomOfMutualInverse {V : (s.SchemesOver)ᵒᵖ} (q : s.mutualInverseFunctor.obj V) :
     s.isomFunctor.obj V :=
-  ⟨s.ofModuleHom q.val.2, ⟨⟨q.val.1, q.property.1, q.property.2⟩⟩⟩
+  ⟨s.ofModuleHom q.1.2, ⟨⟨q.1.1, q.2.1, q.2.2⟩⟩⟩
 
 /-- The mutually inverse pair formed by the inverse of a section of the relative Isom functor
 and the section itself. -/
 def mutualInverseOfIsom {V : (s.SchemesOver)ᵒᵖ} (α : s.isomFunctor.obj V) :
     s.mutualInverseFunctor.obj V :=
-  haveI : IsIso (s.toModuleHom α.val) := α.property
-  ⟨(inv (s.toModuleHom α.val), s.toModuleHom α.val), IsIso.hom_inv_id _, IsIso.inv_hom_id _⟩
+  haveI : IsIso (s.toModuleHom α.1) := α.2
+  ⟨(inv (s.toModuleHom α.1), s.toModuleHom α.1), IsIso.hom_inv_id _, IsIso.inv_hom_id _⟩
 
 /-- At each test scheme over the base, the invertible homomorphisms `F_T ⟶ G_T`, the sections
 of the relative Isom functor, correspond to the pairs `(u', u)` whose two composites are the
@@ -199,9 +199,9 @@ def mutualInverseEquivIsom (V : (s.SchemesOver)ᵒᵖ) :
   toFun := s.isomOfMutualInverse
   invFun := s.mutualInverseOfIsom
   left_inv q := by
-    have : IsIso (s.toModuleHom (s.isomOfMutualInverse q).val) :=
-      (s.isomOfMutualInverse q).property
-    exact Subtype.ext (Prod.ext (IsIso.inv_eq_of_hom_inv_id q.property.1) rfl)
+    have : IsIso (s.toModuleHom (s.isomOfMutualInverse q).1) :=
+      (s.isomOfMutualInverse q).2
+    exact Subtype.ext (Prod.ext (IsIso.inv_eq_of_hom_inv_id q.2.1) rfl)
   right_inv _ := rfl
 
 /-- The homomorphism of base-changed modules underlying the image of an invertible section
@@ -209,17 +209,17 @@ under a morphism of test schemes is the conjugate, by the comparison of the two 
 the homomorphism underlying the section. -/
 theorem toModuleHom_isomFunctor_map {V W : (s.SchemesOver)ᵒᵖ} (i : V ⟶ W)
     (α : s.isomFunctor.obj V) :
-    s.toModuleHom ((s.isomFunctor.map i) α).val =
-      Functor.conjHom (s.baseChangeComparison i.unop) (s.toModuleHom α.val) := by
+    s.toModuleHom ((s.isomFunctor.map i) α).1 =
+      Functor.conjHom (s.baseChangeComparison i.unop) (s.toModuleHom α.1) := by
   have e : (s.homFunctor (modulePushforwardCoherence B S hS)).map i =
       TypeCat.ofHom (s.homMap i.unop) := by
     rw [← Quiver.Hom.op_unop i]
     exact s.homFunctor_map (modulePushforwardCoherence B S hS) i.unop
-  have h : ((s.homFunctor (modulePushforwardCoherence B S hS)).map i) α.val =
-      s.homMap i.unop α.val := by
+  have h : ((s.homFunctor (modulePushforwardCoherence B S hS)).map i) α.1 =
+      s.homMap i.unop α.1 := by
     rw [e]
     rfl
-  exact (congrArg s.toModuleHom h).trans (s.toModuleHom_homMap i.unop α.val)
+  exact (congrArg s.toModuleHom h).trans (s.toModuleHom_homMap i.unop α.1)
 
 /-- A section of the relative Hom functor is determined by the homomorphism of base-changed
 modules that it is. -/
@@ -231,7 +231,7 @@ theorem toModuleHom_injective {T : s.SchemesOver} {α β : s.homAt T}
 functor attached to a mutually inverse pair is the pair's second coordinate. -/
 theorem toModuleHom_isomOfMutualInverse {V : (s.SchemesOver)ᵒᵖ}
     (q : s.mutualInverseFunctor.obj V) :
-    s.toModuleHom (s.isomOfMutualInverse q).val = q.val.2 :=
+    s.toModuleHom (s.isomOfMutualInverse q).1 = q.1.2 :=
   rfl
 
 /-- A morphism of test schemes acts on the mutually inverse pairs by pullback in each
@@ -268,8 +268,7 @@ algebraic spaces, which this library does not prove — only isAffineHom_comp an
 isLocallyOfFinitePresentation_of_comp exist — and which the fibre-product step needs. The \
 remaining inputs of the source's proof, Stacks 03KP parts (1)-(4) and Stacks 05WT, ARE \
 available, in StacksFrontier/AlgebraicGeometry/Spaces/SeparatedCriteria.lean and \
-StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/FinitePresentation.lean",
-  sga "6 XII 2.4" "partial"]
+StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/FinitePresentation.lean", sga "6 XII 2.4" "partial"]
 def mutualInverseFunctorIsoIsom : s.mutualInverseFunctor ≅ s.isomFunctor :=
   NatIso.ofComponents (fun V ↦ (s.mutualInverseEquivIsom V).toIso)
     (fun i ↦ ConcreteCategory.hom_ext _ _ fun q ↦ s.isomOfMutualInverse_naturality i q)

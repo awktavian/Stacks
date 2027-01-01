@@ -181,8 +181,8 @@ abbrev IsLimitOfNilpotentQuotients (X : FppfSheaf B S hS) : Prop :=
       (nhds (0 : P.ring)).HasBasis (fun _ : ℕ ↦ True)
         (fun n ↦ (RingHom.ker (π n) : Set P.ring)) ∧
       (∀ K : { I : Ideal P.ring // TopologicalRing.IsWeakIdealOfDefinition I },
-        ∃ (n : ℕ) (q : R ⧸ J n →+* P.ring ⧸ K.val),
-          Ideal.Quotient.mk K.val = q.comp (π n) ∧
+        ∃ (n : ℕ) (q : R ⧸ J n →+* P.ring ⧸ K.1),
+          Ideal.Quotient.mk K.1 = q.comp (π n) ∧
           Spec.map (CommRingCat.ofHom q) ≫ g n = P.system.overS K)
 
 /-! ### Conditions (2), (3) and (4) -/
@@ -226,7 +226,7 @@ private theorem isTopologicallyNilpotent_of_locallyNilpotent_chain {A : Type*} [
   obtain ⟨p, hp⟩ := hpow n
   filter_upwards [Filter.eventually_ge_atTop p] with k hk
   refine hsub ?_
-  change x ^ k ∈ (I n : Set A)
+  show x ^ k ∈ (I n : Set A)
   rw [← pow_sub_mul_pow x hk]
   exact (I n).mul_mem_left _ hp
 
@@ -378,7 +378,7 @@ theorem isLimitOfNilpotentQuotients_of_hasWeakIdealChain (X : FppfSheaf B S hS)
     fun x hx ↦ existsUnique_mk_eq_of_compatible hT2 hcomplete hanti hbasis x hx, ?_, ?_⟩
   · simpa only [Ideal.mk_ker] using hbasis
   · intro K
-    obtain ⟨n, hsub⟩ := exists_le_of_isWeakIdealOfDefinition hbasis K.property
+    obtain ⟨n, hsub⟩ := exists_le_of_isWeakIdealOfDefinition hbasis K.2
     exact ⟨n, Ideal.Quotient.factor hsub, (Ideal.Quotient.factor_comp_mk hsub).symm,
       P.system.compatible ⟨I n, hweak n⟩ K hsub⟩
 
@@ -512,14 +512,14 @@ private theorem isThickening_spec_quotient_factor {A : Type u} [CommRing A]
   have hspec : Function.Surjective
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hKI))) := by
     intro p
-    let _ : p.asIdeal.IsPrime := p.isPrime
+    let _ : p.asIdeal.IsPrime := p.2
     have hkerle : RingHom.ker (Ideal.Quotient.factor hKI) ≤ p.asIdeal := by
       intro x hx
       obtain ⟨n, hn⟩ := hnil x hx
-      exact p.isPrime.mem_of_pow_mem n (hn ▸ Ideal.zero_mem _)
+      exact p.2.mem_of_pow_mem n (hn ▸ Ideal.zero_mem _)
     refine ⟨⟨p.asIdeal.map (Ideal.Quotient.factor hKI),
       Ideal.map_isPrime_of_surjective hsurj hkerle⟩, PrimeSpectrum.ext ?_⟩
-    change Ideal.comap (Ideal.Quotient.factor hKI)
+    show Ideal.comap (Ideal.Quotient.factor hKI)
       (p.asIdeal.map (Ideal.Quotient.factor hKI)) = p.asIdeal
     rw [Ideal.comap_map_of_surjective _ hsurj, sup_eq_left]
     exact hkerle
@@ -541,10 +541,10 @@ private theorem isCountablyIndexed_of_countableWeakPresentation {X : FppfSheaf B
     fun _ _ h ↦ hanti h
   let e := hmono.functor
   let _ : Functor.Final e := hmono.final_functor_iff.mpr fun K ↦ by
-    exact exists_le_of_isWeakIdealOfDefinition hbasis K.property
+    exact exists_le_of_isWeakIdealOfDefinition hbasis K.2
   let H := BigAffineFppf.inclusion B S hS ⋙ Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)
   refine ⟨e ⋙ P.system.diagram, fun {i j} f ↦ ?_, ?_⟩
-  · change Stacks.Thickenings.IsThickening (Spec.map (CommRingCat.ofHom
+  · show Stacks.Thickenings.IsThickening (Spec.map (CommRingCat.ofHom
       (Ideal.Quotient.factor (show I j ≤ I i from hanti (leOfHom f)))))
     exact isThickening_spec_quotient_factor (hanti (leOfHom f)) (hweak i) (hweak j)
   · exact P.iso.map fun hX ↦
@@ -613,8 +613,7 @@ theorem QuotientSystem.hasLargeSite_of_isCountablyGenerated {A : Type u} [CommRi
 
 /-- `AlgebraicGeometry.FormalSpace.QuotientSystem.hasLargeSite_of_isCountablyGenerated`, under
 the name the rest of this file uses. -/
-private alias hasLargeSite_of_isCountablyGenerated :=
-    QuotientSystem.hasLargeSite_of_isCountablyGenerated
+private alias hasLargeSite_of_isCountablyGenerated := QuotientSystem.hasLargeSite_of_isCountablyGenerated
 
 /-- **Stacks 0AN1**, condition (2) implies condition (1). The formal spectrum of a weakly
 admissible ring over `S` is an affine formal algebraic space (**Stacks 0AIF**) once the site is

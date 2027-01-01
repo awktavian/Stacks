@@ -84,7 +84,7 @@ half of the factorization is the second of these by `rfl`
 once, by uniqueness of left adjoints, in `extendScalarsIsoPullbackAuxHomH`; no other crossing
 between the two occurs.
 
-**Universes.**  Everything is at `AlgebraicGeometry.RingedSite.{u, u, u}`.  The module
+**Universes.**  Everything is at `AlgebraicGeometry.RingedTopos.{u, u, u}`.  The module
 universe is not independent of the ring universe in this file, and that is inherited from
 `Stacks.FlatChangeOfRings.tensorRightExtendScalarsIso`, whose own notes record that
 `Stacks.isIso_sheafification_map_tensorMapRight` pins the two together through the extension
@@ -165,9 +165,7 @@ restriction of `H` with `G` over `O₁`, naturally in `H`.
 
 This is `Stacks.FlatChangeOfRings.tensorBaseChangeSheafIso` followed by
 `Stacks.FlatChangeOfRings.tensorRightExtendScalarsIso`, which replaces the sectionwise
-extension of scalars by its sheafification, and by `Stacks.FlatChangeOfRings.sheafTensorFlipObjIso`,
-which passes from Mathlib's sheafification of the objectwise tensor product to the sealed one
-that `Stacks.SheafOfModules.Tensor.sheafTensor` ends with. -/
+extension of scalars by its sheafification. -/
 def tensorBaseChangeIso (α : O₁ ⟶ O₂)
     (G : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O₁)) :
     SheafOfModules.restrictScalars.{w} (Stacks.FlatChangeOfRings.ringSheafMap α) ⋙
@@ -179,9 +177,7 @@ def tensorBaseChangeIso (α : O₁ ⟶ O₂)
   Stacks.FlatChangeOfRings.tensorBaseChangeSheafIso α G ≪≫
     Functor.isoWhiskerRight
       (Functor.isoWhiskerLeft (SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf O₂))
-          (Stacks.FlatChangeOfRings.tensorRightExtendScalarsIso α G) ≪≫
-        (Stacks.FlatChangeOfRings.sheafTensorFlipObjIso O₂
-          ((Stacks.FlatChangeOfRings.extendScalars α).obj G)).symm)
+        (Stacks.FlatChangeOfRings.tensorRightExtendScalarsIso α G))
       (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf O₂))
 
 omit [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
@@ -241,13 +237,6 @@ def tensorBaseChangeModuleIso (α : O₁ ⟶ O₂) (h : SheafifyCommutesRestrict
       ≅ (Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O₂).flip.obj
             ((Stacks.FlatChangeOfRings.extendScalars α).obj G) ⋙
           SheafOfModules.restrictScalars.{w} (Stacks.FlatChangeOfRings.ringSheafMap α) := by
-  refine Functor.isoWhiskerLeft
-      (SheafOfModules.restrictScalars.{w} (Stacks.FlatChangeOfRings.ringSheafMap α))
-      (Stacks.FlatChangeOfRings.sheafTensorFlipObjIso O₁ G) ≪≫ ?_ ≪≫
-    Functor.isoWhiskerRight
-      (Stacks.FlatChangeOfRings.sheafTensorFlipObjIso O₂
-        ((Stacks.FlatChangeOfRings.extendScalars α).obj G)).symm
-      (SheafOfModules.restrictScalars.{w} (Stacks.FlatChangeOfRings.ringSheafMap α))
   refine Iso.trans ?_ (Functor.isoWhiskerLeft
     (SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf O₂))
     (Functor.isoWhiskerRight (Stacks.FlatChangeOfRings.tensorRightExtendScalarsIso α G)
@@ -271,7 +260,7 @@ open StacksPullbackFactorization
 attribute [local instance]
   AlgebraicGeometry.SheafOfModules.isRightAdjoint_sheafPushforwardContinuous_commRingCat
 
-variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]

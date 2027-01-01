@@ -82,7 +82,7 @@ theorem conormalMap_eq_of_target_id [IsAffine X'] [IsAffine Y] (hi : IsFirstOrde
   let := conormalModuleAlong hi a
   refine LinearMap.ext fun z ↦ Subtype.ext ?_
   rw [conormalMap_apply, conormalMap_apply,
-    show (z : Γ(Y, (⊤ : Y.Opens))) = 0 from RingHom.mem_ker.mp z.property, map_zero, map_zero]
+    show (z : Γ(Y, (⊤ : Y.Opens))) = 0 from RingHom.mem_ker.mp z.2, map_zero, map_zero]
 
 /-! ### The comorphism of the pair `(b', a')` -/
 
@@ -157,6 +157,7 @@ theorem appTop_comm_diagonalPairAppTop (q : Y ⟶ S) (ha' : a' ≫ q = p) (hb' :
   let := appTopAlgebra p
   intro z
   induction z with
+  | zero => rw [map_zero, map_zero, map_zero, map_zero]
   | tmul x y =>
       rw [diagonalPairAppTop_tmul, map_mul, appTop_comm_of_comm comm_a, appTop_comm_of_comm comm_b,
         Algebra.TensorProduct.lmul'_apply_tmul, map_mul]
@@ -177,7 +178,7 @@ theorem mem_ker_diagonalPairAppTop (q : Y ⟶ S) (ha' : a' ≫ q = p) (hb' : b' 
   let := appTopAlgebra p
   intro u
   rw [RingHom.mem_ker, appTop_comm_diagonalPairAppTop q ha' hb' comm_a comm_b,
-    RingHom.mem_ker.mp u.property, map_zero]
+    RingHom.mem_ker.mp u.2, map_zero]
 
 /-! ### The conormal map of the diagonal square -/
 

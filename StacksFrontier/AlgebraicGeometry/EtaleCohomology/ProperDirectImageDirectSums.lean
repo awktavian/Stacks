@@ -7,7 +7,8 @@ public import
   StacksFrontier.AlgebraicGeometry.EtaleCohomology.CompactlySupportedCohomologyUnboundedExactness
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.ModuleDirectImageForget
 public import StacksFrontier.CategoryTheory.Sites.SheafComposeColimits
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.ModuleDirectImageUnboundedLocality
+public import
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.ModuleDirectImageUnboundedLocality
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.BaseChangeLocality
 public import
   StacksFrontier.AlgebraicGeometry.EtaleCohomology.ExtensionByZero.ModuleRestrictionInverseImage
@@ -62,10 +63,6 @@ and the universe relative to which they are Grothendieck abelian.
 * [Stacks Project, Tag 095U](https://stacks.math.columbia.edu/tag/095U)
 * [Stacks Project, Tag 09Z1](https://stacks.math.columbia.edu/tag/09Z1)
 -/
-
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
 
 @[expose] public noncomputable section
 
@@ -147,10 +144,9 @@ theorem preservesColimitsOfShape_etaleModuleDerivedDirectImageUnbounded_of_isPro
     (hΛ : ∃ m : ℕ, 0 < m ∧ (m : Λ) = 0) (I : Type (max (u + 1) r)) :
     PreservesColimitsOfShape (Discrete I) (etaleModuleDerivedDirectImageUnbounded.{u, r} Λ f) := by
   obtain ⟨m, hm, hmΛ⟩ := hΛ
-  have hqc := quasiCompact_of_isProper f
+  have := quasiCompact_of_isProper f
   have := quasiSeparated_of_isProper f
-  obtain ⟨d, hd⟩ := @AlgebraicGeometry.exists_topologicalKrullDim_fiber_le X Y f
-    (IsProper.toLocallyOfFiniteType (f := f)) hqc ‹CompactSpace Y›
+  obtain ⟨d, hd⟩ := exists_topologicalKrullDim_fiber_le f
   exact preservesColimitsOfShape_of_finiteCohomologicalDimension_directImage Λ f
     ⟨2 * d + 1, fun q hq F => isZero_rightDerived_etaleModuleDirectImage_of_isProper_univ Λ f d hd
       F (isTorsionEtaleModule_of_nsmul_eq_zero_univ Λ m hm hmΛ F) q (by omega)⟩

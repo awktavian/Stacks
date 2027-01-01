@@ -302,7 +302,7 @@ theorem isCentralSeries_gradedFormalInverse {a : chowCohomologySeries C G sX}
         rw [gradedFormalInverse_succ]
         refine isCentralComponent_neg (isCentralComponent_sum _ _ fun p hp => ?_)
         rw [mem_antidiagonal] at hp
-        rw [dite_eq_left hp]
+        rw [dif_pos hp]
         exact isCentralComponent_chowCohomologyGradedProductRule _ (ha (p.1 + 1))
           (ih p.2 (by omega))
 
@@ -338,37 +338,35 @@ construction over the whole of each `A^i(X)` exists only under commutativity of 
 pair of non-negative degrees. -/
 instance centralChowSeriesCommRing : CommRing (centralChowSeriesSubgroup C G sX hiso) :=
   { (inferInstance : AddCommGroup (centralChowSeriesSubgroup C G sX hiso)) with
-    mul := fun a b => ⟨chowSeriesMul (chowCohomologyGradedProductRule hiso) a.val b.val,
-      isCentralSeries_chowSeriesMul C G sX hiso a.property b.property⟩
+    mul := fun a b => ⟨chowSeriesMul (chowCohomologyGradedProductRule hiso) a.1 b.1,
+      isCentralSeries_chowSeriesMul C G sX hiso a.2 b.2⟩
     one := ⟨chowCohomologySeriesOne hiso, isCentralSeries_chowCohomologySeriesOne C G sX hiso⟩
     mul_assoc := fun a b c => Subtype.ext (chowSeriesMul_assoc_of_isAssoc
       (chowCohomologyGradedProductRule_isAddLeft hiso)
       (chowCohomologyGradedProductRule_isAddRight hiso)
-      (chowCohomologyGradedProductRule_isAssoc hiso) a.val b.val c.val)
+      (chowCohomologyGradedProductRule_isAssoc hiso) a.1 b.1 c.1)
     mul_comm := fun a b =>
-      Subtype.ext (chowSeriesMul_comm_of_isCentralComponent C G sX hiso a.val b.val a.property)
+      Subtype.ext (chowSeriesMul_comm_of_isCentralComponent C G sX hiso a.1 b.1 a.2)
     one_mul := fun a => Subtype.ext (chowSeriesMul_one_left_of
       (chowCohomologyGradedProductRule_isAddLeft hiso) (chowCohomologySeriesOne hiso)
-      (fun _ => rfl) (chowCohomologyGradedProductRule_one_mul hiso) a.val)
+      (fun _ => rfl) (chowCohomologyGradedProductRule_one_mul hiso) a.1)
     mul_one := fun a => Subtype.ext (chowSeriesMul_one_right_of
       (chowCohomologyGradedProductRule_isAddRight hiso) (chowCohomologySeriesOne hiso)
-      (fun _ => rfl) (chowCohomologyGradedProductRule_mul_one hiso) a.val)
+      (fun _ => rfl) (chowCohomologyGradedProductRule_mul_one hiso) a.1)
     zero_mul := fun a => Subtype.ext
-      (chowSeriesMul_zero_left_of (chowCohomologyGradedProductRule_isAddLeft hiso) a.val)
+      (chowSeriesMul_zero_left_of (chowCohomologyGradedProductRule_isAddLeft hiso) a.1)
     mul_zero := fun a => Subtype.ext
-      (chowSeriesMul_zero_right_of (chowCohomologyGradedProductRule_isAddRight hiso) a.val)
+      (chowSeriesMul_zero_right_of (chowCohomologyGradedProductRule_isAddRight hiso) a.1)
     left_distrib := fun a b c => Subtype.ext
-      (chowSeriesMul_add_right_of (chowCohomologyGradedProductRule_isAddRight hiso) a.val
-          b.val c.val)
+      (chowSeriesMul_add_right_of (chowCohomologyGradedProductRule_isAddRight hiso) a.1 b.1 c.1)
     right_distrib := fun a b c => Subtype.ext
-      (chowSeriesMul_add_left_of (chowCohomologyGradedProductRule_isAddLeft hiso) a.val
-          b.val c.val) }
+      (chowSeriesMul_add_left_of (chowCohomologyGradedProductRule_isAddLeft hiso) a.1 b.1 c.1) }
 
 @[simp] theorem centralChowSeries_val_mul (a b : centralChowSeriesSubgroup C G sX hiso) :
-    (a * b).val = chowSeriesMul (chowCohomologyGradedProductRule hiso) a.val b.val := rfl
+    (a * b).1 = chowSeriesMul (chowCohomologyGradedProductRule hiso) a.1 b.1 := rfl
 
 @[simp] theorem centralChowSeries_val_one :
-    (1 : centralChowSeriesSubgroup C G sX hiso).val = chowCohomologySeriesOne hiso := rfl
+    (1 : centralChowSeriesSubgroup C G sX hiso).1 = chowCohomologySeriesOne hiso := rfl
 
 /-! ### The group of central series with constant term `1` -/
 
@@ -467,7 +465,7 @@ def toUnitalSeries {R : ChowCohomologySeriesRing C G sX}
 @[simp] theorem toUnitalSeries_val {R : ChowCohomologySeriesRing C G sX}
     (hmul : R.gradedMul = chowCohomologyGradedProductRule hiso)
     (hone : R.one = chowCohomologySeriesOne hiso) (a : CentralUnitalSeries C G sX hiso) :
-    (toUnitalSeries hmul hone a).val = a.val := rfl
+    (toUnitalSeries hmul hone a).1 = a.val := rfl
 
 end CentralUnitalSeries
 
@@ -548,18 +546,18 @@ def centralUnitalSeriesRestrictionHom :
       CentralUnitalSeries C G (f ≫ sX) hiso :=
   MonoidHom.mk'
     (fun a =>
-      { val := fun i => chowCohomologyRestriction C G sX f (i : ℤ) hgys (a.val.val i)
-        central := a.property
+      { val := fun i => chowCohomologyRestriction C G sX f (i : ℤ) hgys (a.1.val i)
+        central := a.2
         val_apply_zero := by
-          rw [a.val.val_apply_zero]
+          rw [a.1.val_apply_zero]
           exact chowCohomologyRestriction_unit C G sX f hgys hiso })
     fun a b => CentralUnitalSeries.ext (funext fun i =>
-      chowCohomologyRestriction_chowSeriesMul C G sX f hgys hiso a.val.val b.val.val i)
+      chowCohomologyRestriction_chowSeriesMul C G sX f hgys hiso a.1.val b.1.val i)
 
 @[simp] theorem centralUnitalSeriesRestrictionHom_val
     (a : centralUnitalSeriesRestrictionSubgroup C G sX hiso f hgys) (i : ℕ) :
     (centralUnitalSeriesRestrictionHom C G sX hiso f hgys a).val i
-      = chowCohomologyRestriction C G sX f (i : ℤ) hgys (a.val.val i) := rfl
+      = chowCohomologyRestriction C G sX f (i : ℤ) hgys (a.1.val i) := rfl
 
 end Restriction
 

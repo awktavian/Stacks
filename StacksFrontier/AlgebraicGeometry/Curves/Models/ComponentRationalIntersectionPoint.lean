@@ -216,7 +216,7 @@ theorem exists_isRationalPoint_smoothAt_toSpecΓ_of_componentIntersection_eq_wei
   have hrat : IsRationalPoint (S.specialFiberComponentIdeal Z).subscheme.toSpecΓ c := by
     refine isRationalPoint_of_isIso_Γevaluation _ c ?_
     rw [Scheme.toSpecΓ_appTop]
-    change IsIso ((Scheme.ΓSpecIso Γ((S.specialFiberComponentIdeal Z).subscheme, ⊤)).inv ≫
+    show IsIso ((Scheme.ΓSpecIso Γ((S.specialFiberComponentIdeal Z).subscheme, ⊤)).inv ≫
       (Scheme.ΓSpecIso Γ((S.specialFiberComponentIdeal Z).subscheme, ⊤)).hom ≫
         (S.specialFiberComponentIdeal Z).subscheme.Γevaluation c)
     rw [Iso.inv_hom_id_assoc, ConcreteCategory.isIso_iff_bijective]
@@ -240,6 +240,6 @@ theorem exists_isRationalPoint_smoothAt_toSpecΓ_of_componentIntersection_eq_wei
       ((S.specialFiberComponentIdeal Z).subscheme.presheaf.stalk c) :=
     isRegularLocalRing_of_maximalIdeal_eq_span_of_mem_nonZeroDivisors hker.symm hgreg
   exact (smoothAt_iff_isRegularLocalRing_stalk _ c
-    (isTranscendentalSeparable_residueField_of_isRationalPoint _ c hrat)).mpr hreg
+    (isSeparableExtension_residueField_of_isRationalPoint _ c hrat)).mpr hreg
 
 end Stacks.Models.RegularProperModelSituation

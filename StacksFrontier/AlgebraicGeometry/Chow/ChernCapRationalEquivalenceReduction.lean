@@ -136,11 +136,11 @@ theorem exists_isRationallyEquivalentToZero_component
     LocallyOfFiniteType.isLocallyNoetherian (W.subschemeι ≫ p)
   have := isInvertible_presheaf_modulePullback L W.subschemeι
   set f : W.subscheme.functionField :=
-    (rationalFunctionsEquivFunctionField W.subscheme).val (g : rationalFunctions W.subscheme)
+    (rationalFunctionsEquivFunctionField W.subscheme).1 (g : rationalFunctions W.subscheme)
     with hfdef
   have hf : f ≠ 0 := by
     intro h0
-    exact g.ne_zero ((rationalFunctionsEquivFunctionField W.subscheme).val.injective
+    exact g.ne_zero ((rationalFunctionsEquivFunctionField W.subscheme).1.injective
       (h0.trans (map_zero _).symm))
   set β : CycleGroup C (W.subschemeι ≫ p) (k + 1) :=
     ⟨principalCycle W.subscheme f, by
@@ -205,13 +205,13 @@ theorem firstChernClassCapOfInvertible_eq_zero_of_killsPrincipalDivisor
     refine hLocal.subset fun j => ?_
     rw [(W j).range_subschemeι]
   -- the representative of `c₁(ℒ) ∩ α` is the locally finite sum of the pushforwards
-  have hsum : ∀ x : X, (R.extendCycleGroup α).val x = ∑ᶠ j : J,
-      (properPushforward C ((W j).subschemeι ≫ p) p (W j).subschemeι rfl k (a j)).val x := by
+  have hsum : ∀ x : X, (R.extendCycleGroup α).1 x = ∑ᶠ j : J,
+      (properPushforward C ((W j).subschemeι ≫ p) p (W j).subschemeι rfl k (a j)).1 x := by
     intro x
     rw [R.extendCycleGroup_finsum D (fun j => ((W j).support : Set X)) hLocal
       (fun j => support_principalDivisorPushforward_subset C p (W j) (hW j) (g j)) α
       (fun y => (hcoeff y).trans rfl) x]
-    exact finsum_congr fun j => congrArg (fun c : CycleGroup C p k => c.val x) (hpush j)
+    exact finsum_congr fun j => congrArg (fun c : CycleGroup C p k => c.1 x) (hpush j)
   have hmem : IsRationallyEquivalentToZero C p k (R.extendCycleGroup α) :=
     rationallyEquivalentToZero_finsum_of_isClosedImmersion C p k (fun j => (W j).subschemeι)
       hfinite a ha (R.extendCycleGroup α) hsum

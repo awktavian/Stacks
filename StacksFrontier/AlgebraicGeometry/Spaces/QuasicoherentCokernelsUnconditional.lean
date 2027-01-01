@@ -43,14 +43,6 @@ conditions on the slice sites come from
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -98,7 +90,7 @@ theorem hasGlobalPresentation_cokernel_over_of_isAffineChart
   have hEzero : E.PreservesZeroMorphisms := ⟨fun _ _ => rfl⟩
   have hshAll : ∀ U : (smallEtaleRingedSite B S hS F hF).C,
       HasSheafify ((smallEtaleRingedSite B S hS F hF).J.over U) AddCommGrpCat.{u} := by
-    change ∀ U : SmallEtale B S hS F,
+    show ∀ U : SmallEtale B S hS F,
       HasSheafify ((SmallEtale.topology B S hS F).over U) AddCommGrpCat.{u}
     infer_instance
   have hshV := hshAll V

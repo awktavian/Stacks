@@ -290,7 +290,7 @@ private theorem idealBasisFunctor_cofinal
     ∀ K : WeakIdeals A,
       ∃ i : I, K ≤ (idealBasisFunctor J).obj i := by
   intro K
-  obtain ⟨i, hi⟩ := J.cofinal K.val K.property
+  obtain ⟨i, hi⟩ := J.cofinal K.1 K.2
   exact ⟨i, hi⟩
 
 /-- The directedness of the chosen basis upgrades its order cofinality to
@@ -340,7 +340,7 @@ private theorem transitionKernel_isNil
       (J.ideal i).map q ≤ (⊥ : Ideal (P.B.obj (Opposite.op j))).radical := by
     rw [Ideal.map_le_iff_le_comap]
     intro a ha
-    change q a ∈ (⊥ : Ideal (P.B.obj (Opposite.op j))).radical
+    show q a ∈ (⊥ : Ideal (P.B.obj (Opposite.op j))).radical
     rw [Ideal.mem_radical_iff]
     obtain ⟨n, hn⟩ := exists_pow_quotient_mk_eq_zero
       (J.ideal i) (J.ideal j) (J.weak i) (J.weak j) ha

@@ -152,38 +152,38 @@ either order, the rings of sections of `𝒪` being commutative. -/
 def globalSectionMulEnd :
     RingCat.sectionsSubring ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj →+*
       (End (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))ᵐᵒᵖ where
-  toFun s := MulOpposite.op <| End.of
+  toFun s := MulOpposite.op
     ((Stacks.SheafOfModules.globalSectionToEnd ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-        ⟨s.val, s.property⟩).asHom.app
+        ⟨s.1, s.2⟩).app
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
   map_one' := by
-    refine congrArg MulOpposite.op (End.ext ?_)
+    refine congrArg MulOpposite.op ?_
     change (_ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⟶ _) = _
     ext U
     change (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U) •
         (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U) = _
     simp; rfl
   map_mul' s t := by
-    refine congrArg MulOpposite.op (End.ext ?_)
+    refine congrArg MulOpposite.op ?_
     change (_ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⟶ _) = _
     ext U
-    change (s.val U * t.val U) • (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U) =
-      t.val U • (s.val U • (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U))
+    change (s.1 U * t.1 U) • (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U) =
+      t.1 U • (s.1 U • (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U))
     rw [← mul_smul]
     exact congrArg (fun r ↦ r • (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U))
         (mul_comm _ _)
   map_zero' := by
-    refine congrArg MulOpposite.op (End.ext ?_)
+    refine congrArg MulOpposite.op ?_
     change (_ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⟶ _) = _
     ext U
     change (0 : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U) •
         (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U) = _
     rw [zero_smul]; rfl
   map_add' s t := by
-    refine congrArg MulOpposite.op (End.ext ?_)
+    refine congrArg MulOpposite.op ?_
     change (_ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⟶ _) = _
     ext U
-    change (s.val U + t.val U) • (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U) = _
+    change (s.1 U + t.1 U) • (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj U) = _
     rw [add_smul]; rfl
 
 variable (A : Type u) [CommRing A]
@@ -207,8 +207,7 @@ instance moduleGlobalSectionsOver_additive :
 the same thing as a global section of `ℱ`, by `SheafOfModules.unitHomEquiv`. Together with
 `smul_moduleGlobalSectionsOver` this says `moduleGlobalSectionsOver` is global sections with the
 `A`-action coming from `ρ`, and nothing else. -/
-def moduleGlobalSectionsOverEquivSections
-    (F : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
+def moduleGlobalSectionsOverEquivSections (F : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     (moduleGlobalSectionsOver X A ρ).obj F ≃ F.sections :=
   F.unitHomEquiv
 
@@ -216,12 +215,10 @@ def moduleGlobalSectionsOverEquivSections
 section `ρ a` of `𝒪`; by `Stacks.SheafOfModules.globalSectionToEnd_apply` that endomorphism is
 scalar multiplication by `(ρ a)|_U` on sections over `U`. So the `A`-module structure is the one
 `ρ` prescribes. -/
-theorem smul_moduleGlobalSectionsOver
-    (F : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) (a : A)
+theorem smul_moduleGlobalSectionsOver (F : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) (a : A)
     (s : (moduleGlobalSectionsOver X A ρ).obj F) :
     (a • s : (moduleGlobalSectionsOver X A ρ).obj F) =
-      (Stacks.SheafOfModules.globalSectionToEnd ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-          ⟨(ρ a).val, (ρ a).property⟩).asHom.app
+      (Stacks.SheafOfModules.globalSectionToEnd ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⟨(ρ a).1, (ρ a).2⟩).app
           (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) ≫
         (s : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⟶ F) :=
   rfl
@@ -235,14 +232,12 @@ def derivedGlobalSectionsOver :
 
 /-- **`H^j(𝒞, -) = R^jΓ(𝒞, -)`**, the cohomology of the site with coefficients in a sheaf of
 `𝒪`-modules, as an `A`-module. This is [Stacks, Tag 015A] for `A`-linear global sections. -/
-def siteCohomologyOver (j : ℤ) :
-    SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⥤ ModuleCat.{u} A :=
+def siteCohomologyOver (j : ℤ) : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⥤ ModuleCat.{u} A :=
   (moduleGlobalSectionsOver X A ρ).rightDerivedPlus j
 
 /-- `RΓ(𝒞, ℱ)` read in the unbounded derived category `D(A)`, which is where its derived
 completion along an ideal of `A` lives. -/
-def derivedGlobalSectionsOverObj
-    (F : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
+def derivedGlobalSectionsOverObj (F : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     DerivedCategory (ModuleCat.{u} A) :=
   DerivedCategory.Plus.ι.obj ((derivedGlobalSectionsOver X A ρ).obj
     ((DerivedCategory.Plus.singleFunctor
@@ -336,18 +331,16 @@ site, so this property is what pins the ideal along which `ℱ^∧` is formed in
 `AlgebraicGeometry.RingedSite.exists_pages_derivedCompletion_globalSections`. It determines `𝓘`
 uniquely, by `eq_of_isIdealSheafGeneratedBy`. -/
 def IsIdealSheafGeneratedBy
-    (𝓘 : SheafOfModules.Submodule
-      (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) : Prop :=
-  (∀ (a : A) (U : X.Cᵒᵖ), a ∈ I → (ρ a).val U ∈ 𝓘.toSubmodule.obj U) ∧
+    (𝓘 : SheafOfModules.Submodule (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) : Prop :=
+  (∀ (a : A) (U : X.Cᵒᵖ), a ∈ I → (ρ a).1 U ∈ 𝓘.toSubmodule.obj U) ∧
     ∀ 𝓙 : SheafOfModules.Submodule
         (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))),
-      (∀ (a : A) (U : X.Cᵒᵖ), a ∈ I → (ρ a).val U ∈ 𝓙.toSubmodule.obj U) → 𝓘 ≤ 𝓙
+      (∀ (a : A) (U : X.Cᵒᵖ), a ∈ I → (ρ a).1 U ∈ 𝓙.toSubmodule.obj U) → 𝓘 ≤ 𝓙
 
 /-- The ideal sheaf generated by an ideal of the base ring is unique: two ideal sheaves with the
 property each lie below the other. -/
 theorem eq_of_isIdealSheafGeneratedBy
-    {𝓘 𝓙 : SheafOfModules.Submodule
-      (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))}
+    {𝓘 𝓙 : SheafOfModules.Submodule (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))}
     (h𝓘 : IsIdealSheafGeneratedBy A I X ρ 𝓘) (h𝓙 : IsIdealSheafGeneratedBy A I X ρ 𝓙) :
     𝓘 = 𝓙 :=
   le_antisymm (h𝓘.2 𝓙 h𝓙.1) (h𝓙.2 𝓘 h𝓘.1)
@@ -358,8 +351,7 @@ section SecondSpectralSequence
 
 variable (A : Type u) [CommRing A] (I : Ideal A) (X : RingedSite.{u, u, u})
   (ρ : A →+* RingCat.sectionsSubring ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj)
-  (𝓘 : SheafOfModules.Submodule
-    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
+  (𝓘 : SheafOfModules.Submodule (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
 
 /-- **[Stacks, Tag 0BLX], the second spectral sequence.** Let `A` be a ring, `I ⊂ A` a finitely
 generated ideal, `𝒞` a site, `𝒪` a sheaf of `A`-algebras, `𝓘 = I𝒪` the ideal sheaf it generates
@@ -397,8 +389,7 @@ theorem exists_pages_derivedCompletion_globalSections
     (K : CochainComplex (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) ℤ)
     (hK : CochainComplex.plus (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) K)
     (eK : DerivedCategory.Q.obj K ≅ (derivedCompletion X 𝓘).obj
-      ((DerivedCategory.singleFunctor
-        (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) 0).obj F))
+      ((DerivedCategory.singleFunctor (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) 0).obj F))
     (Ires : K.CartanEilenbergResolution)
     [HomologicalComplex₂.HasTotal
       ((((moduleGlobalSectionsOver X A ρ).mapHomologicalComplex
@@ -408,11 +399,9 @@ theorem exists_pages_derivedCompletion_globalSections
       (ComplexShape.up ℤ)).mapHomologicalComplex (ComplexShape.up ℤ)).obj Ires.bicomplex
     (∀ p q : ℤ, Nonempty ((L.homology q).homology p ≅
       (siteCohomologyOver X A ρ p).obj
-        ((DerivedCategory.homologyFunctor
-            (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) q).obj
+        ((DerivedCategory.homologyFunctor (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) q).obj
           ((derivedCompletion X 𝓘).obj
-            ((DerivedCategory.singleFunctor
-              (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) 0).obj F))))) ∧
+            ((DerivedCategory.singleFunctor (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) 0).obj F))))) ∧
     ∀ n : ℤ, Nonempty ((HomologicalComplex₂.total L (ComplexShape.up ℤ)).homology n ≅
       (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} A) n).obj
         ((derivedGlobalSectionsOver X A ρ).obj (DerivedCategory.Plus.Q.obj ⟨K, hK⟩))) := by

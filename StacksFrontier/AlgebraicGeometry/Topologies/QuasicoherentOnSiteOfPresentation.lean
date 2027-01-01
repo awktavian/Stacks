@@ -272,7 +272,7 @@ public theorem uliftForPresentationMap_down {M N : SheafOfModules.{m} R}
     (g : uliftForPresentation.{u, v, r, m, t} M ⟶ uliftForPresentation.{u, v, r, m, t} N) :
     uliftForPresentationMap.{u, v, r, m, t} (uliftForPresentationMapDown g) = g := by
   ext X x
-  exact ULift.ext rfl
+  exact ULift.ext _ _ rfl
 
 /-- The universe lift is injective on morphisms. -/
 public theorem uliftForPresentationMap_injective {M N : SheafOfModules.{m} R} {f g : M ⟶ N}
@@ -286,7 +286,7 @@ public theorem uliftForPresentationMap_injective {M N : SheafOfModules.{m} R} {f
 public theorem uliftForPresentationMap_zero (M N : SheafOfModules.{m} R) :
     uliftForPresentationMap.{u, v, r, m, t} (0 : M ⟶ N) = 0 := by
   ext X x
-  exact ULift.ext rfl
+  exact ULift.ext _ _ rfl
 
 /-- The universe lift of sheaves of modules is full. -/
 public instance full_uliftForPresentationFunctor (R : Sheaf J RingCat.{r}) :
@@ -315,7 +315,7 @@ private theorem exists_free_hom_of_sections (M : SheafOfModules.{r} R) [Small.{r
       Function.Surjective idx ∧ ∀ i, ιFree (idx i) ≫ π = g i := by
   set idx : ι → Shrink.{r} M.sections := fun i ↦ equivShrink _ (M.unitHomEquiv (g i)) with hidx
   refine ⟨Set.range idx, fun i ↦ ⟨idx i, i, rfl⟩,
-    M.freeHomEquiv.symm fun s ↦ (equivShrink M.sections).symm s.val, ?_, fun i ↦ ?_⟩
+    M.freeHomEquiv.symm fun s ↦ (equivShrink M.sections).symm s.1, ?_, fun i ↦ ?_⟩
   · rintro ⟨_, i, rfl⟩
     exact ⟨i, rfl⟩
   · rw [← unitHomEquiv_symm_freeHomEquiv_apply, Equiv.apply_symm_apply]

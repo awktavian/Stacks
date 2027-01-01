@@ -54,7 +54,7 @@ the base change map of [Stacks, Tag 07A7] is
 [Stacks, Tag 06YY] is
 `Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.derivedPullbackComparison`; both are
 stated for morphisms of ringed topoi presented by a morphism of the underlying sites, over
-`AlgebraicGeometry.RingedSite` with its three universes collapsed.  The collapse is inherited,
+`AlgebraicGeometry.RingedTopos` with its three universes collapsed.  The collapse is inherited,
 not chosen here; see the implementation notes of
 `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/BaseChangeOnRingedTopoi.lean`.
 
@@ -72,7 +72,7 @@ independent places:
 
 1. the small crystalline site has its objects one universe above its morphisms —
    `Crystalline.GlobalCrystallineSituation.CrystallineThickening S : Type (u + 1)` with
-   `Category.{u}` — so it is not a `AlgebraicGeometry.RingedSite.{w, w, w}` for any `w`, which
+   `Category.{u}` — so it is not a `AlgebraicGeometry.RingedTopos.{w, w, w}` for any `w`, which
    is the only shape the derived pullback and pushforward of this tree are available for;
 2. the crystalline comparison `u_{X/S}` of [Stacks, Tag 07IL],
    `Crystalline.GlobalCrystallineSituation.zariskiToposMorphism`, has for its direct image the
@@ -88,7 +88,7 @@ independent places:
    `AlgebraicGeometry.RingedToposHom`, the variant of [Stacks, Tag 01D3] built on a
    `MorphismOfTopoi` and the one whose universes are free enough, would first need that
    structure sheaf transported to `CommRingCat.{u + 1}`: the underlying topos of an
-   `AlgebraicGeometry.RingedSite` is its sheaves of sets at the universe of the sections of its
+   `AlgebraicGeometry.RingedTopos` is its sheaves of sets at the universe of the sections of its
    structure sheaf, and the crystalline topos
    `Crystalline.GlobalCrystallineSituation.smallTopos` is `Sheaf _ (Type (u + 1))` while
    `commStructureSheaf` takes values in `CommRingCat.{u}`;
@@ -126,7 +126,7 @@ noncomputable section
 
 section Square
 
-variable {X' X Y' Y : RingedSite.{u, u, u}}
+variable {X' X Y' Y : RingedTopos.{u, u, u}}
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -281,8 +281,8 @@ end Stacks.Cohomology.DerivedBaseChangeOnTopoi
 The construction above is for squares of morphisms of ringed topoi presented by continuous
 functors of sites.  Stacks 07MS itself is registered on
 `Crystalline.GlobalCrystallineSituation.SmallSite.crisSheafBaseChangeMap`
-(`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/BaseChangeMapSheaf07MS.lean`), which
-carries out the same composition — the base change map of Tag 07A7 followed by the comparison of
+(`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/BaseChangeMapSheaf07MS.lean`), which carries
+out the same composition — the base change map of Tag 07A7 followed by the comparison of
 Tag 06YY — for the crystalline square of morphisms of ringed topoi in the two-field sense, where
 the four obstructions listed in the implementation notes above do not arise: the universes of the
 two-field ringed topoi are free, their morphisms are morphisms of topoi, the structure maps of

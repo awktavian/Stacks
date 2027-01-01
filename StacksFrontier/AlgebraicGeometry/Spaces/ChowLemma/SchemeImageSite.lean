@@ -79,8 +79,7 @@ closed subscheme of the underlying scheme of the target; its structure morphism 
 immersion followed by the structure morphism of the target. -/
 def schemeImageObj (h : V ⟶ T) : BigFppfOver B S hS :=
   BigFppfOver.mk B S hS
-    (Scheme.size_lt_of_isClosedImmersion ((BigFppfOver.toScheme B S hS).map h).imageι
-        T.left.property)
+    (Scheme.size_lt_of_isClosedImmersion ((BigFppfOver.toScheme B S hS).map h).imageι T.left.2)
     (((BigFppfOver.toScheme B S hS).map h).imageι ≫ B.inclusion.map T.hom)
 
 theorem schemeImageObj_toScheme (h : V ⟶ T) :

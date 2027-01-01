@@ -44,8 +44,7 @@ implementation notes say why.
   exact at `𝒞_{Z/X}`.**  The fibre product `Y ×_{Y'} Z'` presents the copy of `Z` as a closed
   subspace inside the inverse image of a closed subspace downstairs, which is the presentation
   `AlgebraicGeometry.Space.exact_conormalShortComplex_preimage` of
-  `StacksFrontier/AlgebraicGeometry/Spaces/ConormalSequencePreimageExact.lean`
-  states that clause at.
+  `StacksFrontier/AlgebraicGeometry/Spaces/ConormalSequencePreimageExact.lean` states that clause at.
   Together with the previous item it is the middle-exactness assertion of clause (2) of
   Stacks 06BF.
 * `AlgebraicGeometry.Space.shortExact_iff_mono_pullback_universalThickeningCompConormalLowerMap`:
@@ -110,7 +109,7 @@ morphism and the two modules named as arguments: this is `CategoryTheory.Functor
 It is a declaration of its own so that the data of the inverse image are *arguments of the head
 symbol*; the implementation notes of this file record what that buys. -/
 public noncomputable def modulePullbackMap {U V : AlgebraicSpaces B S hS} (φ : U ⟶ V)
-    {M N : Modules.{u, u} B S hS V.obj V.property} (ψ : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS V.1 V.2} (ψ : M ⟶ N) :
     (modulePullback B S hS φ).obj M ⟶ (modulePullback B S hS φ).obj N :=
   (modulePullback B S hS φ).map ψ
 
@@ -118,7 +117,7 @@ public noncomputable def modulePullbackMap {U V : AlgebraicSpaces B S hS} (φ : 
 morphisms, which it is by definition.  The morphism and the two modules are arbitrary here, so
 neither side of the equation carries a proof term and the equation is structural. -/
 public theorem modulePullbackMap_eq {U V : AlgebraicSpaces B S hS} (φ : U ⟶ V)
-    {M N : Modules.{u, u} B S hS V.obj V.property} (ψ : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS V.1 V.2} (ψ : M ⟶ N) :
     modulePullbackMap B S hS φ ψ = (modulePullback B S hS φ).map ψ :=
   rfl
 
@@ -278,7 +277,7 @@ surjective on points gives it on the algebraic space, by
 `mono_modulePullback_schemeChart_iff`. -/
 public theorem mono_pullback_universalThickeningCompConormalLowerMap_of_chart
     (U : BigFppfOver B S hS)
-    (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).obj)
+    (a : yoneda.obj U ⟶ (universalThickeningCompConormalBase B S hS i hZ hY hfac).1)
     (haEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)

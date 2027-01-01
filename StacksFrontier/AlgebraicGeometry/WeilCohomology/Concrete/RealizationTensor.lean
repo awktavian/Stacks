@@ -54,7 +54,7 @@ def pushCorr {U V P Q : (SmoothProjectiveScheme k).FullSubcategory} (i : U ⟶ P
     (prodLift (fst U V ≫ i) (snd U V ≫ j)).hom.left (Over.w _) (e - r)
     (properPushforwardDescends _ _ _ _ _ _)).toIntLinearMap.baseChange ℚ
 
-include hA hC in
+include hA hB hC in
 /-- **The class of a pushforward along a product of morphisms, in trace form** ((C)(b)): for
 `U × V` and `P × Q` nonempty and equidimensional of the same dimension,
 `∫_{P × Q} γ((i × j)_*t) ∪ v = ∫_{U × V} γ(t) ∪ (i × j)^*v`. -/
@@ -69,7 +69,8 @@ theorem traceProj_corrClass_pushCorr {U V P Q : (SmoothProjectiveScheme k).FullS
       W.traceProj (prod U V) (d + e) (isNonemptyEquidimensional_prod hU hV)
         (W.corrClass U V E r c t * W.pull (prodLift (fst U V ≫ i) (snd U V ≫ j)) v) := by
   have := SmoothProjectiveScheme.isProper_hom_left (prodLift (fst U V ≫ i) (snd U V ≫ j))
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => rw [map_zero, map_zero, zero_mul, map_zero, map_zero, zero_mul, map_zero]
   | add t t' h h' => rw [map_add, map_add, add_mul, map_add, h, h', map_add, add_mul, map_add]
   | tmul q α =>
     have h₁ : W.corrClass P Q E r c (pushCorr i j E r (q ⊗ₜ α)) =
@@ -82,7 +83,7 @@ theorem traceProj_corrClass_pushCorr {U V P Q : (SmoothProjectiveScheme k).FullS
           (chowGroupToCodimension (prod U V).obj.hom (E - r) c α) := rfl
     rw [h₁, h₂, smul_mul_assoc, map_smul, smul_mul_assoc, map_smul]
     congr 1
-    exact traceProj_cycleClassRing_properChowPushforward hA hC
+    exact traceProj_cycleClassRing_properChowPushforward hA hB hC
       (isNonemptyEquidimensional_prod hU hV) (isNonemptyEquidimensional_prod hP hQ)
       (prodLift (fst U V ≫ i) (snd U V ≫ j)).hom.left (Over.w _) (E - r) c hc α v
 
@@ -103,7 +104,7 @@ theorem coe_blockAct_eq_extendByZero {P Q U V : (SmoothProjectiveScheme k).FullS
     (W.blockAct hA.perfectPairing hP hQ w n a : W.H Q) =
       extendByZero hA hB hC j (W.blockAct hA.perfectPairing hU hV z n (W.pullDeg i n a)) := by
   have hm := extendByZero_mem (hA := hA) (hB := hB) (hC := hC) j
-    (W.blockAct hA.perfectPairing hU hV z n (W.pullDeg i n a)).property
+    (W.blockAct hA.perfectPairing hU hV z n (W.pullDeg i n a)).2
   suffices h : W.blockAct hA.perfectPairing hP hQ w n a = ⟨_, hm⟩ from congrArg Subtype.val h
   refine eq_of_traceProj_mul_eq hA.perfectPairing hQ fun b ↦ ?_
   rw [blockAct_prodMap hA.perfectPairing hP hQ hU hV i j hz hw a b]
@@ -302,8 +303,7 @@ theorem coe_blockMap_pushCorr_tensorBlock (X X' Y Y' : (SmoothProjectiveScheme k
             (relativeDimension_partBase Y.obj.hom e) (relativeDimension_partBase Y'.obj.hom e')
             0 0 y y'))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (blockMap hA hB hC X Y d e 0 p y a) *
         W.pull (snd Y Y') (blockMap hA hB hC X' Y' d' e' 0 q y' a') := by
@@ -338,23 +338,22 @@ theorem coe_blockMap_pushCorr_tensorBlock (X X' Y Y' : (SmoothProjectiveScheme k
               (W.corrClass (part X d) (part Y e) e 0 d y) *
       W.pull (prodTensorPr₂₄ (part X d) (part X' d') (part Y e) (part Y' e')) (W.corrClass (part X'
           d') (part Y' e') e' 0 d' y') :=
-    corrClass_tensorBlock hA hC hXd₁ hX'd'₁ hYe₁ hY'e'₁ y y'
+    corrClass_tensorBlock hA hB hC hXd₁ hX'd'₁ hYe₁ hY'e'₁ y y'
   -- the restriction of `pr₁^*a ∪ pr₂^*a'` to `X_d × X'_{d'}`
   have h3 : W.pullDeg (partProdι X X' d d') (p + q)
       (W.pullDeg (partι (prod X X') (d + d')) (p + q)
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩) =
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩) =
       ⟨W.pull (fst (part X d) (part X' d')) (W.pullDeg (partι X d) p a : W.H (part X d)) *
           W.pull (snd (part X d) (part X' d')) (W.pullDeg (partι X' d') q a' : W.H (part X' d')),
-        SetLike.GradedMul.mul_mem (W.pull_grade _ p _ (W.pullDeg (partι X d) p a).property)
-          (W.pull_grade _ q _ (W.pullDeg (partι X' d') q a').property)⟩ := by
+        SetLike.GradedMul.mul_mem (W.pull_grade _ p _ (W.pullDeg (partι X d) p a).2)
+          (W.pull_grade _ q _ (W.pullDeg (partι X' d') q a').2)⟩ := by
     apply Subtype.ext
     simp only [coe_pullDeg, map_mul, pull_pull]
     rw [← Category.assoc, partProdι_partι, prodLift_fst, ← Category.assoc, partProdι_partι,
       prodLift_snd]
   -- the left side
-  have hw := traceProj_corrClass_pushCorr hA hC hU hV hP hQ (partProdι X X' d d')
+  have hw := traceProj_corrClass_pushCorr hA hB hC hU hV hP hQ (partProdι X X' d d')
     (partProdι Y Y' e e') ((e + e' : ℕ) : ℤ) (0 + 0) ((d + d' : ℕ) : ℤ) (by push_cast; ring)
     (tensorBlock k (part X d).obj.hom (part X' d').obj.hom (part Y e).obj.hom
       (part Y' e').obj.hom (canonicalDiagonalClassFamily k)
@@ -367,8 +366,7 @@ theorem coe_blockMap_pushCorr_tensorBlock (X X' Y Y' : (SmoothProjectiveScheme k
       (relativeDimension_partBase X.obj.hom d) (relativeDimension_partBase X'.obj.hom d')
       (relativeDimension_partBase Y.obj.hom e) (relativeDimension_partBase Y'.obj.hom e') 0 0 y y'))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-            (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       extendByZero hA hB hC (partι (prod Y Y') (e + e'))
         (extendByZero hA hB hC (partProdι Y Y' e e')
@@ -381,8 +379,7 @@ theorem coe_blockMap_pushCorr_tensorBlock (X X' Y Y' : (SmoothProjectiveScheme k
     rw [blockMap_of_nonempty hA hB hC (p + q) hPn hQn, LinearMap.comp_apply, LinearMap.comp_apply,
       coe_extendDeg, coe_blockAct_eq_extendByZero hA hB hC hP hQ hU hV _ _ hz hw, h3]
     congr 2
-    refine Eq.trans ?_ (blockAct_tensor hA hB hC hXd₁ hX'd'₁ hYe₁ hY'e'₁ hz₁ hz₂
-      (W.pullDeg (partι X d) p a) (W.pullDeg (partι X' d') q a'))
+    rw [← blockAct_tensor hA hB hC hXd₁ hX'd'₁ hYe₁ hY'e'₁ hz₁ hz₂]
     congr 2
     exact congrArg (fun z ↦ W.blockAct hA.perfectPairing hU hV z (p + q)) h4
   -- the right side
@@ -409,7 +406,8 @@ theorem correspondence_eq_zero_of_isEmpty {A B : (SmoothProjectiveScheme k).Full
   have hP : ↥(Limits.pullback A.obj.hom B.obj.hom) → False := fun z ↦
     h.elim (fun h ↦ h.false ((Limits.pullback.fst A.obj.hom B.obj.hom) z))
       (fun h ↦ h.false ((Limits.pullback.snd A.obj.hom B.obj.hom) z))
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => rfl
   | tmul q α => rw [chowGroup_eq_zero_of_isEmpty hP α, TensorProduct.tmul_zero]
   | add t t' h h' => rw [h, h', add_zero]
 
@@ -450,8 +448,7 @@ theorem coe_blockMap_pushCorr_tensorBlock' (X X' Y Y' : (SmoothProjectiveScheme 
             (relativeDimension_partBase Y.obj.hom e) (relativeDimension_partBase Y'.obj.hom e')
             0 0 y y'))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (blockMap hA hB hC X Y d e 0 p y a) *
         W.pull (snd Y Y') (blockMap hA hB hC X' Y' d' e' 0 q y' a') := by
@@ -492,8 +489,7 @@ theorem corrMap_tensor_lof (X X' Y Y' : (SmoothProjectiveScheme k).FullSubcatego
           (DirectSum.lof ℚ ℕ _ d (DirectSum.lof ℚ ℕ _ e x)) (DirectSum.lof ℚ ℕ _ d' (DirectSum.lof
               ℚ ℕ _ e' x')))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p (DirectSum.lof ℚ ℕ _ d (DirectSum.lof ℚ ℕ _ e x))
           a) *
@@ -571,8 +567,7 @@ theorem corrMap_tensor_zero_left {X X' Y Y' : (SmoothProjectiveScheme k).FullSub
           (tensor k X.obj.hom X'.obj.hom Y.obj.hom Y'.obj.hom (canonicalDiagonalClassFamily k) 0 0
             0 c'))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p 0 a) *
         W.pull (snd Y Y') (corrMap hA hB hC X' Y' 0 q c' a') := by
@@ -590,8 +585,7 @@ theorem corrMap_tensor_zero_right {X X' Y Y' : (SmoothProjectiveScheme k).FullSu
           (tensor k X.obj.hom X'.obj.hom Y.obj.hom Y'.obj.hom (canonicalDiagonalClassFamily k) 0 0
             c 0))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p c a) *
         W.pull (snd Y Y') (corrMap hA hB hC X' Y' 0 q 0 a') := by
@@ -610,8 +604,7 @@ theorem corrMap_tensor_add_left {X X' Y Y' : (SmoothProjectiveScheme k).FullSubc
           (tensor k X.obj.hom X'.obj.hom Y.obj.hom Y'.obj.hom (canonicalDiagonalClassFamily k) 0 0
             c₁ c'))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p c₁ a) *
         W.pull (snd Y Y') (corrMap hA hB hC X' Y' 0 q c' a'))
@@ -620,8 +613,7 @@ theorem corrMap_tensor_add_left {X X' Y Y' : (SmoothProjectiveScheme k).FullSubc
           (tensor k X.obj.hom X'.obj.hom Y.obj.hom Y'.obj.hom (canonicalDiagonalClassFamily k) 0 0
             c₂ c'))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p c₂ a) *
         W.pull (snd Y Y') (corrMap hA hB hC X' Y' 0 q c' a')) :
@@ -630,16 +622,14 @@ theorem corrMap_tensor_add_left {X X' Y Y' : (SmoothProjectiveScheme k).FullSubc
           (tensor k X.obj.hom X'.obj.hom Y.obj.hom Y'.obj.hom (canonicalDiagonalClassFamily k) 0 0
             (c₁ + c₂) c'))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p (c₁ + c₂) a) *
         W.pull (snd Y Y') (corrMap hA hB hC X' Y' 0 q c' a') := by
   refine (congrArg (fun t ↦ (corrMap hA hB hC (prod X X') (prod Y Y') (0 + 0) (p + q)
       (tensorEquiv X X' Y Y' (0 + 0) t) ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-            (W.pull_grade _ q _ a'.property)⟩ : W.H (prod Y Y')))
-      (tensor_add_left_canonical X X' Y Y' c₁ c₂ c')).trans ?_
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ : W.H (prod
+              Y Y'))) (tensor_add_left_canonical X X' Y Y' c₁ c₂ c')).trans ?_
   rw [corrMap_tensorEquiv_add hA hB hC X X' Y Y' (0 + 0) (p + q), LinearMap.add_apply,
     Submodule.coe_add]
   exact (congrArg₂ (· + ·) h₁ h₂).trans (pull_corrMap_add_left hA hB hC X Y Y' c₁ c₂ a _).symm
@@ -653,8 +643,7 @@ theorem corrMap_tensor_add_right {X X' Y Y' : (SmoothProjectiveScheme k).FullSub
           (tensor k X.obj.hom X'.obj.hom Y.obj.hom Y'.obj.hom (canonicalDiagonalClassFamily k) 0 0
             c c₁))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p c a) *
         W.pull (snd Y Y') (corrMap hA hB hC X' Y' 0 q c₁ a'))
@@ -663,8 +652,7 @@ theorem corrMap_tensor_add_right {X X' Y Y' : (SmoothProjectiveScheme k).FullSub
           (tensor k X.obj.hom X'.obj.hom Y.obj.hom Y'.obj.hom (canonicalDiagonalClassFamily k) 0 0
             c c₂))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p c a) *
         W.pull (snd Y Y') (corrMap hA hB hC X' Y' 0 q c₂ a')) :
@@ -673,16 +661,14 @@ theorem corrMap_tensor_add_right {X X' Y Y' : (SmoothProjectiveScheme k).FullSub
           (tensor k X.obj.hom X'.obj.hom Y.obj.hom Y'.obj.hom (canonicalDiagonalClassFamily k) 0 0
             c (c₁ + c₂)))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p c a) *
         W.pull (snd Y Y') (corrMap hA hB hC X' Y' 0 q (c₁ + c₂) a') := by
   refine (congrArg (fun t ↦ (corrMap hA hB hC (prod X X') (prod Y Y') (0 + 0) (p + q)
       (tensorEquiv X X' Y Y' (0 + 0) t) ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-            (W.pull_grade _ q _ a'.property)⟩ : W.H (prod Y Y')))
-      (tensor_add_right_canonical X X' Y Y' c c₁ c₂)).trans ?_
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ : W.H (prod
+              Y Y'))) (tensor_add_right_canonical X X' Y Y' c c₁ c₂)).trans ?_
   rw [corrMap_tensorEquiv_add hA hB hC X X' Y Y' (0 + 0) (p + q), LinearMap.add_apply,
     Submodule.coe_add]
   exact (congrArg₂ (· + ·) h₁ h₂).trans (pull_corrMap_add_right hA hB hC X' Y Y' c₁ c₂ a' _).symm
@@ -699,8 +685,7 @@ theorem corrMap_tensor_lofE (X X' Y Y' : (SmoothProjectiveScheme k).FullSubcateg
             (DirectSum.lof ℚ ℕ _ d (DirectSum.lof ℚ ℕ _ e x)) (DirectSum.lof ℚ ℕ _ d'
                 (DirectSum.lof ℚ ℕ _ e' x'))))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p (DirectSum.lof ℚ ℕ _ d (DirectSum.lof ℚ ℕ _ e x))
           a) *
@@ -717,8 +702,7 @@ theorem corrMap_tensorE (X X' Y Y' : (SmoothProjectiveScheme k).FullSubcategory)
           (tensor k X.obj.hom X'.obj.hom Y.obj.hom Y'.obj.hom (canonicalDiagonalClassFamily k) 0 0
             c c'))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p c a) *
         W.pull (snd Y Y') (corrMap hA hB hC X' Y' 0 q c' a') := by
@@ -740,8 +724,7 @@ theorem corrMap_tensor (X X' Y Y' : (SmoothProjectiveScheme k).FullSubcategory)
         (tensor k X.obj.hom X'.obj.hom Y.obj.hom Y'.obj.hom (canonicalDiagonalClassFamily k) 0 0
           c c')
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.property)
-              (W.pull_grade _ q _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ p _ a.2) (W.pull_grade _ q _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p c a) *
         W.pull (snd Y Y') (corrMap hA hB hC X' Y' 0 q c' a') :=

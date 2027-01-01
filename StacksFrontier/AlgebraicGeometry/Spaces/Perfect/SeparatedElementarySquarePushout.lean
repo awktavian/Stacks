@@ -45,16 +45,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-instance hasPullbacks_presheaf_SeparatedElementarySquarePushout :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-instance (priority := high) hasPullback_presheaf_SeparatedElementarySquarePushout
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 section Points
 
 variable {W N U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hW : IsAlgebraicSpace B S hS W)
@@ -97,7 +87,7 @@ theorem mem_range_diagonal_or_mem_range_pullbackMap (k : points B S hS (pullback
       rw [yonedaEquiv_comp]
       have e1 := (yonedaEquiv (X := T) (F := Uw.toFunctor)).apply_symm_apply
         ⟨yonedaEquiv (a ≫ fW), h⟩
-      change (yonedaEquiv x').val = _
+      change (yonedaEquiv x').1 = _
       rw [e1]
     have hx'' : (x' ≫ inv e) ≫ (e ≫ Uw.ι) = a ≫ fW := by
       rw [Category.assoc, IsIso.inv_hom_id_assoc, hx']

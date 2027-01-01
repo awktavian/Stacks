@@ -77,7 +77,7 @@ theorem fromSpecStalk_preimage_eq_puncturedSpectrum
   constructor
   · rintro hpU rfl
     rw [hfclosed] at hpU
-    exact ξ.property hpU
+    exact ξ.2 hpU
   · intro hp
     by_contra hpU
     let y : ↑((U : Set X)ᶜ) := ⟨f p, hpU⟩
@@ -121,7 +121,7 @@ theorem exists_mem_open_specializes_of_mem_closure
   have hclV : xV ∈ closure (W : Set Y) := by
     refine mem_closure_iff.mpr fun O hO hxO => ?_
     obtain ⟨_, ⟨z, hzO, rfl⟩, hyU⟩ := mem_closure_iff.mp hξ _
-      (V.is_open'.isOpenEmbedding_subtypeVal.isOpenMap O hO) ⟨xV, hxO, rfl⟩
+      (V.2.isOpenEmbedding_subtypeVal.isOpenMap O hO) ⟨xV, hxO, rfl⟩
     exact ⟨z, hzO, hyU⟩
   have : IsNoetherianRing Γ(X, V) := IsLocallyNoetherian.component_noetherian ⟨V, hVaff⟩
   have : NoetherianSpace Y := noetherianSpace_of_isAffineOpen V hVaff
@@ -134,20 +134,20 @@ theorem exists_mem_open_specializes_of_mem_closure
   obtain ⟨D, hD, hxD⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
     (closure ({xC} : Set C)) isIrreducible_singleton.closure
   let η : genericPoints C := genericPoints.ofComponent ⟨D, hD⟩
-  have hηD : IsGenericPoint η.val D := genericPoints.isGenericPoint_ofComponent ⟨D, hD⟩
-  let W' : Set C := {c | (c.val : Y) ∈ W}
-  have hW'open : IsOpen W' := W.is_open'.preimage continuous_subtype_val
+  have hηD : IsGenericPoint η.1 D := genericPoints.isGenericPoint_ofComponent ⟨D, hD⟩
+  let W' : Set C := {c | (c.1 : Y) ∈ W}
+  have hW'open : IsOpen W' := W.2.preimage continuous_subtype_val
   have hW'dense : closure W' = Set.univ := by
     rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image]
     have himage : Subtype.val '' W' = (W : Set Y) := Set.ext fun y =>
       ⟨fun ⟨_, hzW, h⟩ => h ▸ hzW, fun hyW => ⟨⟨y, subset_closure hyW⟩, hyW, rfl⟩⟩
     rw [himage]
-    exact Set.eq_univ_of_forall fun c => c.property
+    exact Set.eq_univ_of_forall fun c => c.2
   obtain ⟨O, hOopen, hOne, hOD⟩ :=
     NoetherianSpace.exists_isOpen_nonempty_subset_irreducibleComponent D hD
   obtain ⟨c, hcO, hcW⟩ :=
     (dense_iff_closure_eq.mpr hW'dense).inter_open_nonempty O hOopen hOne
-  exact ⟨V.ι η.val.val, hηD.mem_open_set_iff hW'open |>.2 ⟨c, hOD hcO, hcW⟩,
+  exact ⟨V.ι η.1.1, hηD.mem_open_set_iff hW'open |>.2 ⟨c, hOD hcO, hcW⟩,
     (hηD.specializes (hxD (subset_closure (Set.mem_singleton xC)))).map
       (continuous_subtype_val.comp continuous_subtype_val)⟩
 

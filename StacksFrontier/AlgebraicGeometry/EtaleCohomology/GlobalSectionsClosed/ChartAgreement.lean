@@ -139,7 +139,7 @@ public theorem isOpen_setOf_agree (c c' : EtaleChart W φ) :
     ext y
     refine ⟨fun ⟨hy, h⟩ ↦ ⟨⟨y, hy⟩, h, rfl⟩, ?_⟩
     rintro ⟨z, hz, rfl⟩
-    exact ⟨z.property, hz⟩
+    exact ⟨z.2, hz⟩
   rw [hset]
   exact (c.dom ⊓ c'.dom).ι.isOpenEmbedding.isOpenMap _ (isOpen_setOf_pairAgree _ _ _)
 
@@ -329,7 +329,7 @@ public theorem agree_pullback_ofHom {j : α} (H : Y ⟶ (W j).left)
     {φ' : Y' ⟶ X} (h₁ : ψ ≫ φ = φ') (h₂ : (ψ ≫ H) ≫ ((W j).hom : (W j).left ⟶ X) = φ')
     (y : Y') : (((ofHom H hH).pullback ψ).ofEq h₁).Agree F s (ofHom (ψ ≫ H) h₂) y := by
   refine agree_ofHom (((ofHom H hH).pullback ψ).ofEq h₁) (ψ ≫ H) h₂ ?_ trivial
-  change ψ.resLE ⊤ (ψ ⁻¹ᵁ ⊤) le_rfl ≫ (⊤ : Y.Opens).ι ≫ H = (ψ ⁻¹ᵁ ⊤).ι ≫ ψ ≫ H
+  show ψ.resLE ⊤ (ψ ⁻¹ᵁ ⊤) le_rfl ≫ (⊤ : Y.Opens).ι ≫ H = (ψ ⁻¹ᵁ ⊤).ι ≫ ψ ≫ H
   rw [Scheme.Hom.resLE_comp_ι_assoc]
 
 end EtaleChart

@@ -146,7 +146,7 @@ def pAwayToAYAway (g : PBase) : PAway g →+* AYAway g :=
   IsLocalization.lift (M := Submonoid.powers g)
     (g := (algebraMap AYBase (AYAway g)).comp pBaseToAY) (by
       intro y
-      obtain ⟨k, hk⟩ := y.property
+      obtain ⟨k, hk⟩ := y.2
       have hval : ((algebraMap AYBase (AYAway g)).comp pBaseToAY) (y : PBase) =
           (algebraMap AYBase (AYAway g) (pBaseToAY g)) ^ k := by
         rw [← hk, RingHom.comp_apply, map_pow, map_pow]
@@ -182,7 +182,7 @@ def ayToLocalModule {g : PBase} (hg : g ∈ Ideal.span {omegaP}) : AYBase →+* 
   IsLocalization.lift (M := Submonoid.powers ayElt)
     (g := (algebraMap ABase (LocalModule g) : ABase →+* LocalModule g)) (by
       intro y
-      obtain ⟨k, hk⟩ := y.property
+      obtain ⟨k, hk⟩ := y.2
       rw [← hk, map_pow]
       exact IsUnit.pow _ (isUnit_ayElt_localModule hg))
 
@@ -207,11 +207,11 @@ theorem ayToLocalModule_pBaseToAY {g : PBase} (hg : g ∈ Ideal.span {omegaP}) (
       (algebraMap PBase (LocalModule g) : PBase →+* LocalModule g) := by
     refine AdjoinRoot.ringHom_ext ?_ ?_
     · refine RingHom.ext fun a => ?_
-      change ayToLocalModule hg (pBaseToAY (AdjoinRoot.of pPoly a)) = _
+      show ayToLocalModule hg (pBaseToAY (AdjoinRoot.of pPoly a)) = _
       rw [show AdjoinRoot.of pPoly a = algebraMap ABase PBase a from rfl,
         pBaseToAY_algebraMap, ayToLocalModule_algebraMap]
       exact algebraMap_ABase_LocalModule g a
-    · change ayToLocalModule hg (pBaseToAY (AdjoinRoot.root pPoly)) = _
+    · show ayToLocalModule hg (pBaseToAY (AdjoinRoot.root pPoly)) = _
       rw [pBaseToAY_root, map_mul, ayToLocalModule_algebraMap, betaAY, map_mul,
         ayToLocalModule_algebraMap]
       have hrel := omegaP_mul_root_eq g
@@ -226,7 +226,7 @@ def ayAwayToLocalModule {g : PBase} (hg : g ∈ Ideal.span {omegaP}) :
     AYAway g →+* LocalModule g :=
   IsLocalization.lift (M := Submonoid.powers (pBaseToAY g)) (g := ayToLocalModule hg) (by
     intro y
-    obtain ⟨k, hk⟩ := y.property
+    obtain ⟨k, hk⟩ := y.2
     rw [← hk, map_pow]
     refine IsUnit.pow _ ?_
     rw [ayToLocalModule_pBaseToAY hg g]
@@ -248,7 +248,7 @@ theorem ayAwayToLocalModule_localModuleToAYAway {g : PBase} (hg : g ∈ Ideal.sp
         (Ideal.Quotient.mk (localIdeal g)) =
       (Ideal.Quotient.mk (localIdeal g) : PAway g →+* LocalModule g) := by
     refine IsLocalization.ringHom_ext (Submonoid.powers g) (RingHom.ext fun p => ?_)
-    change ayAwayToLocalModule hg (localModuleToAYAway g
+    show ayAwayToLocalModule hg (localModuleToAYAway g
       (Ideal.Quotient.mk (localIdeal g) (algebraMap PBase (PAway g) p))) = _
     rw [algebraMap_PAway_LocalModule, localModuleToAYAway_mk,
       ayAwayToLocalModule_algebraMap, ayToLocalModule_pBaseToAY hg p]
@@ -265,7 +265,7 @@ theorem localModuleToAYAway_ayAwayToLocalModule {g : PBase} (hg : g ∈ Ideal.sp
       RingHom.id (AYAway g) := by
     refine IsLocalization.ringHom_ext (Submonoid.powers (pBaseToAY g)) ?_
     refine IsLocalization.ringHom_ext (Submonoid.powers ayElt) (RingHom.ext fun a => ?_)
-    change localModuleToAYAway g (ayAwayToLocalModule hg
+    show localModuleToAYAway g (ayAwayToLocalModule hg
       (algebraMap AYBase (AYAway g) (algebraMap ABase AYBase a))) = _
     rw [ayAwayToLocalModule_algebraMap, ayToLocalModule_algebraMap,
       algebraMap_ABase_LocalModule, localModuleToAYAway_mk, pBaseToAY_algebraMap]
@@ -280,8 +280,8 @@ def localModuleAlgEquivAYAway {g : PBase} (hg : g ∈ Ideal.span {omegaP}) :
             invFun := ayAwayToLocalModule hg
             left_inv := ayAwayToLocalModule_localModuleToAYAway hg
             right_inv := localModuleToAYAway_ayAwayToLocalModule hg
-            map_mul' := (localModuleToAYAway g).map_mul
-            map_add' := (localModuleToAYAway g).map_add })
+            map_mul' := map_mul _
+            map_add' := map_add _ })
     (fun a => by
       change localModuleToAYAway g (algebraMap ABase (LocalModule g) a) = _
       rw [show algebraMap ABase (LocalModule g) a =

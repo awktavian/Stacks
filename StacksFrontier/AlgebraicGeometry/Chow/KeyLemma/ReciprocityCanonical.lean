@@ -79,10 +79,10 @@ omit [IsNoetherianRing A] in
 /-- **The localization at a height-one prime is one-dimensional.** Its Krull dimension is the
 height of the prime. -/
 theorem ringKrullDim_localization_heightOnePrime (p : HeightOnePrime A) :
-    ringKrullDim (Localization.AtPrime p.val.asIdeal) = 1 :=
-  (IsLocalization.AtPrime.ringKrullDim_eq_height p.val.asIdeal
-      (Localization.AtPrime p.val.asIdeal)).trans
-    (congrArg (fun x : ℕ∞ => (x : WithBot ℕ∞)) p.property)
+    ringKrullDim (Localization.AtPrime p.1.asIdeal) = 1 :=
+  (IsLocalization.AtPrime.ringKrullDim_eq_height p.1.asIdeal
+      (Localization.AtPrime p.1.asIdeal)).trans
+    (congrArg (fun x : ℕ∞ => (x : WithBot ℕ∞)) p.2)
 
 /-- **The tame symbol of Stacks 0EAH at a height-one prime of a Noetherian ring.** The
 localization `A_𝔮` is a one-dimensional Noetherian local ring, so
@@ -90,7 +90,7 @@ localization `A_𝔮` is a one-dimensional Noetherian local ring, so
 nonzerodivisors. Its value is the symbol of Stacks 02PZ, which is
 `AlgebraicGeometry.heightOneSymbol`. -/
 noncomputable def canonicalHeightOneSymbol (p : HeightOnePrime A) :
-    RegularTameSymbol (Localization.AtPrime p.val.asIdeal) :=
+    RegularTameSymbol (Localization.AtPrime p.1.asIdeal) :=
   regularTameSymbolOfKrullDimOne (ringKrullDim_localization_heightOnePrime p)
 
 /-- **Stacks 0EAW for the canonical tame symbol.** The reciprocity sum of Stacks 0EAW, indexed by
@@ -100,8 +100,7 @@ This is `AlgebraicGeometry.sum_ord_heightOneSymbol_eq_zero` reindexed: the summa
 theorem finsum_tameSymbolOrderAt_canonical_eq_zero [IsLocalRing A]
     (hdim : ringKrullDim A = 2) (x y : nonZeroDivisors A) :
     ∑ᶠ p : HeightOnePrime A, tameSymbolOrderAt hdim p (canonicalHeightOneSymbol p) x y = 0 := by
-  obtain ⟨hquot, hsum⟩ :=
-      AlgebraicGeometry.sum_ord_heightOneSymbol_eq_zero hdim x.property y.property
+  obtain ⟨hquot, hsum⟩ := AlgebraicGeometry.sum_ord_heightOneSymbol_eq_zero hdim x.2 y.2
   rw [← finsum_comp_equiv (heightOnePrimeEquivIdeal (A := A))] at hsum
   exact (finsum_congr fun p => rfl).trans hsum
 

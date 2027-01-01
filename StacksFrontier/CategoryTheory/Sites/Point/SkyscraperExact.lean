@@ -3,8 +3,6 @@ module
 public import StacksFrontier.CategoryTheory.Sites.Modules.InverseImage.AbelianSheaf
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPushforward
 public import StacksFrontier.CategoryTheory.Sites.Point.SkyscraperStalkSplitting
-import Mathlib.Algebra.Category.Grp.EpiMono
-import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import StacksCore.Tactic.StacksAttribute
 
 /-!

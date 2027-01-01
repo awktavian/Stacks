@@ -181,7 +181,7 @@ end TopOpen
 section Sections
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
     (hA : A.IsQuasicoherent)
 
 /-- **Stacks 01LX (3) at the top open**: the global sections of the relative spectrum of `A` over
@@ -190,16 +190,16 @@ a chart are the sections of `A` over the chart that the top open cuts out.
 The source is spelled as the sections of `A`, which is the same object as the sections of the
 chart restriction over the top open at reducible transparency but not syntactically; the coercion
 is isolated here.  See the implementation notes. -/
-def chartRelativeSpecTopSectionsIso (V : SmallEtale B S hS X.obj) :
+def chartRelativeSpecTopSectionsIso (V : SmallEtale B S hS X.1) :
     Scheme.Γ.obj (op (chartRelativeSpec B S hS X A hA V)) ≅
-      A.right.obj.obj (op (openChart B S hS X.obj V ⊤)) :=
+      A.right.obj.obj (op (openChart B S hS X.1 V ⊤)) :=
   Stacks.RelativeSpec.AlgebraSheaf.sectionsIso
     (chartRelativeSpecPushforwardIso B S hS X A hA V) ⊤
 
 /-- The forward map of `chartRelativeSpecTopSectionsIso` is the component at the top open of
 `chartRelativeSpecPushforwardIso`. -/
 @[simp]
-theorem chartRelativeSpecTopSectionsIso_hom (V : SmallEtale B S hS X.obj) :
+theorem chartRelativeSpecTopSectionsIso_hom (V : SmallEtale B S hS X.1) :
     (chartRelativeSpecTopSectionsIso B S hS X A hA V).hom =
       (chartRelativeSpecPushforwardIso B S hS X A hA V).hom.right.hom.app (op ⊤) :=
   rfl
@@ -207,7 +207,7 @@ theorem chartRelativeSpecTopSectionsIso_hom (V : SmallEtale B S hS X.obj) :
 /-- The inverse map of `chartRelativeSpecTopSectionsIso` is the component at the top open of the
 inverse of `chartRelativeSpecPushforwardIso`. -/
 @[simp]
-theorem chartRelativeSpecTopSectionsIso_inv (V : SmallEtale B S hS X.obj) :
+theorem chartRelativeSpecTopSectionsIso_inv (V : SmallEtale B S hS X.1) :
     (chartRelativeSpecTopSectionsIso B S hS X A hA V).inv =
       (chartRelativeSpecPushforwardIso B S hS X A hA V).inv.right.hom.app (op ⊤) :=
   rfl
@@ -221,10 +221,10 @@ open: `AlgebraicGeometry.Space.chartRelativeSpecChartMap_eq` exhibits the morphi
 spectra as `Stacks.AffineAlgebraEquivalence.relativeSpecMapOverBase` of the algebra map
 `AlgebraicGeometry.Space.chartSchemeAlgebraPushforwardHom`, whose sections over a Zariski open
 are the restriction maps of `A`. -/
-theorem Γ_map_chartRelativeSpecChartMap {V' V : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
+theorem Γ_map_chartRelativeSpecChartMap {V' V : SmallEtale B S hS X.1} (h : V' ⟶ V) :
     Scheme.Γ.map (chartRelativeSpecChartMap B S hS X A hA h).op =
       (chartRelativeSpecTopSectionsIso B S hS X A hA V).hom ≫
-        A.right.obj.map (openChartRestrictTop B S hS X.obj h).op ≫
+        A.right.obj.map (openChartRestrictTop B S hS X.1 h).op ≫
           (chartRelativeSpecTopSectionsIso B S hS X A hA V').inv := by
   have := isQuasicoherent_chartSchemeAlgebra B S hS X A hA V
   have := isQuasicoherent_chartSchemeAlgebra B S hS X A hA V'
@@ -255,7 +255,7 @@ theorem Γ_map_chartRelativeSpecChartMap {V' V : SmallEtale B S hS X.obj} (h : V
         (chartSchemeAlgebra B S hS X A V') (chartSchemeAlgebraPushforwardHom B S hS X A h)))
   have hmid : (chartSchemeAlgebraPushforwardHom B S hS X A h).right.hom.app
         (op (⊤ : (chartScheme V).Opens)) =
-      A.right.obj.map (openChartRestrictTop B S hS X.obj h).op :=
+      A.right.obj.map (openChartRestrictTop B S hS X.1 h).op :=
     congrArg (fun r => r.hom.app (op (⊤ : (chartScheme V).Opens)))
       (chartSchemeAlgebraPushforwardHom_right B S hS X A h)
   refine hmap.symm.trans (halg.trans ?_)
@@ -266,9 +266,9 @@ theorem Γ_map_chartRelativeSpecChartMap {V' V : SmallEtale B S hS X.obj} (h : V
 over that chart.**  This is Stacks 01LX (3) at the top open, composed with the identification
 `AlgebraicGeometry.Space.openChartTopIso` of the chart cut out by the top open with the chart
 itself. -/
-def chartRelativeSpecSectionsIso (V : SmallEtale B S hS X.obj) :
+def chartRelativeSpecSectionsIso (V : SmallEtale B S hS X.1) :
     A.right.obj.obj (op V) ≅ Scheme.Γ.obj (op (chartRelativeSpec B S hS X A hA V)) :=
-  A.right.obj.mapIso (openChartTopIso B S hS X.obj V).op ≪≫
+  A.right.obj.mapIso (openChartTopIso B S hS X.1 V).op ≪≫
     (chartRelativeSpecTopSectionsIso B S hS X A hA V).symm
 
 /-- **The identification of the global sections of the relative spectrum over a chart with the
@@ -277,16 +277,16 @@ sections of `A` is natural in the chart.**
 This is `AlgebraicGeometry.Space.Γ_map_chartRelativeSpecChartMap` together with the naturality
 `AlgebraicGeometry.Space.openChartRestrictTop_comp_openChartTopIso_hom` of the top-open
 comparison. -/
-theorem chartRelativeSpecSectionsIso_naturality {V' V : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
+theorem chartRelativeSpecSectionsIso_naturality {V' V : SmallEtale B S hS X.1} (h : V' ⟶ V) :
     A.right.obj.map h.op ≫ (chartRelativeSpecSectionsIso B S hS X A hA V').hom =
       (chartRelativeSpecSectionsIso B S hS X A hA V).hom ≫
         Scheme.Γ.map (chartRelativeSpecChartMap B S hS X A hA h).op := by
-  have hsq : openChartRestrictTop B S hS X.obj h ≫ (openChartTopIso B S hS X.obj V).hom =
-      (openChartTopIso B S hS X.obj V').hom ≫ h :=
-    openChartRestrictTop_comp_openChartTopIso_hom B S hS X.obj h
-  change A.right.obj.map h.op ≫ A.right.obj.map (openChartTopIso B S hS X.obj V').hom.op ≫
+  have hsq : openChartRestrictTop B S hS X.1 h ≫ (openChartTopIso B S hS X.1 V).hom =
+      (openChartTopIso B S hS X.1 V').hom ≫ h :=
+    openChartRestrictTop_comp_openChartTopIso_hom B S hS X.1 h
+  show A.right.obj.map h.op ≫ A.right.obj.map (openChartTopIso B S hS X.1 V').hom.op ≫
         (chartRelativeSpecTopSectionsIso B S hS X A hA V').inv =
-      (A.right.obj.map (openChartTopIso B S hS X.obj V).hom.op ≫
+      (A.right.obj.map (openChartTopIso B S hS X.1 V).hom.op ≫
           (chartRelativeSpecTopSectionsIso B S hS X A hA V).inv) ≫
         Scheme.Γ.map (chartRelativeSpecChartMap B S hS X A hA h).op
   rw [Γ_map_chartRelativeSpecChartMap B S hS X A hA h, Category.assoc,

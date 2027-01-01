@@ -27,13 +27,11 @@ from them agree as well.
   the comparison `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso` of Stacks 0D6D.
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_smallEtaleRingedToposHomComp
-attribute [local instance] AlgebraicGeometry.Space.toposPullbackModules_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-! ### Comparing two compositors of left adjoints through their conjugates -/
 
@@ -117,7 +115,7 @@ theorem homotopyIso_trans_homotopyCompIso_inv {V₁ V₂ V₃ : Type*} [Category
       (Functor.mapHomotopyCategoryCompIso e (ComplexShape.up ℤ) ≪≫
         Stacks.Homology.mapHomotopyCategoryIso T (ComplexShape.up ℤ)).hom := by
   refine NatTrans.ext (funext fun Y => ?_)
-  change (HomotopyCategory.quotient V₁ _).map
+  show (HomotopyCategory.quotient V₁ _).map
         ((NatTrans.mapHomologicalComplex (Iso.refl (F₁ ⋙ F₂)).hom _).app Y.as) ≫
       (HomotopyCategory.quotient V₁ _).map ((NatTrans.mapHomologicalComplex c.inv _).app Y.as) =
     (HomotopyCategory.quotient V₁ _).map ((NatTrans.mapHomologicalComplex e.hom _).app Y.as) ≫
@@ -208,13 +206,10 @@ theorem pullbackModulesCompIso_inv_comp_pullbackModulesCompTransport_hom :
 
 /-- The inverse image of modules along the composite of the morphisms of small étale ringed topoi
 of `f` and `g` is additive. -/
-theorem pullbackModules_smallEtaleRingedToposHomComp_additive :
+instance pullbackModules_smallEtaleRingedToposHomComp_additive :
     (smallEtaleRingedToposHomComp B S hS f g).toModulesHom.pullbackModules.Additive :=
   RingedToposHom.pullbackModules_additive (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Z) (smallEtaleRingedToposHomComp B S hS f g)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHomComp_additive
 
 /-- The underived compositor equality on the homotopy categories of complexes: the inverse of the
 composition comparison of `AlgebraicGeometry.Space.homotopyPullbackData` is the degreewise

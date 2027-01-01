@@ -74,10 +74,6 @@ public theorem pullbackSectionAlongHom_comp_arrow (W : SmallEtale B T₃.obj T�
     (T : SmallEtale B T₂.obj T₂.property) (α : T ⟶ (smallEtaleBaseChange B q₂).obj W)
     (R : SmallEtale B T₁.obj T₁.property) (β : R ⟶ (smallEtaleBaseChange B q₁).obj T)
     (x : F.obj.obj (op W)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B T₁.obj T₁.property
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B T₂.obj T₂.property
     ((smallEtaleSheafPullbackFactoredCompIso B T₁ T₂ T₃ q₁ q₂ q hq
           AddCommGrpCat.{max (u + 1) v}).hom.app F).hom.app (op R)
         (pullbackSectionAlongHom B q₁ AddCommGrpCat.{max (u + 1) v}
@@ -86,8 +82,6 @@ public theorem pullbackSectionAlongHom_comp_arrow (W : SmallEtale B T₃.obj T�
       pullbackSectionAlongHom B q AddCommGrpCat.{max (u + 1) v} F W R
         (β ≫ (smallEtaleBaseChange B q₁).map α ≫
           (smallEtaleBaseChange_factoredCompIso B T₁ T₂ T₃ q₁ q₂ q hq).hom.app W) x := by
-  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B T₁.obj T₁.property
-  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B T₂.obj T₂.property
   set cI := (smallEtaleSheafPullbackFactoredCompIso B T₁ T₂ T₃ q₁ q₂ q hq
     AddCommGrpCat.{max (u + 1) v}).hom.app F
   set G := (abPullback.{u, v} B q₂).obj F
@@ -183,27 +177,26 @@ public instance isIso_geometricFibreComparison :
 public abbrev baseChangeNeighborhood
     (N : (geometricPointFiber B Y.obj Y.property (t.map (B.inclusion.map g))).Elements) :
     (geometricPointFiber B Y'.obj Y'.property t).Elements :=
-  (geometricPointFiber B Y'.obj Y'.property t).elementsMk (baseChange B g N.obj)
-    (geometricPointFiberBaseChangeEquiv B g t N.obj N.val)
+  ⟨baseChange B g N.1, geometricPointFiberBaseChangeEquiv B g t N.1 N.2⟩
 
 /-- The comparison of geometric fibres is compatible with the morphisms to the étale base
 changes of a neighbourhood. -/
 public theorem geometricFibreToNeighborhood_comp_fiberBaseChangeMap
     (N : (geometricPointFiber B Y.obj Y.property (t.map (B.inclusion.map g))).Elements) :
     geometricFibreToNeighborhood B f' t ht (baseChangeNeighborhood B g t N) ≫
-        fiberBaseChangeMap B p f' f g sq N.obj =
+        fiberBaseChangeMap B p f' f g sq N.1 =
       geometricFibreComparison B p f' f g sq t ht ≫
         geometricFibreToNeighborhood B f (t.map (B.inclusion.map g)) ht N := by
   have hpt : neighborhoodPointHom B t ht (baseChangeNeighborhood B g t N) ≫
-      fiberProjection B g N.obj = neighborhoodPointHom B (t.map (B.inclusion.map g)) ht N :=
+      fiberProjection B g N.1 = neighborhoodPointHom B (t.map (B.inclusion.map g)) ht N :=
     B.inclusion.map_injective ((B.inclusion.map_comp _ _).trans
-      (geometricPointFiberBaseChangeEquiv_comp_fst B g t N.obj N.val))
+      (geometricPointFiberBaseChangeEquiv_comp_fst B g t N.1 N.2))
   let A := geometricFibreToNeighborhood B f' t ht (baseChangeNeighborhood B g t N)
   let C := geometricFibreComparison B p f' f g sq t ht
-  refine (isPullback_fiberProjection B f N.obj).hom_ext ?_ ?_
+  refine (isPullback_fiberProjection B f N.1).hom_ext ?_ ?_
   · exact (Category.assoc _ _ _).trans <|
-      (congrArg (A ≫ ·) (fiberBaseChangeMap_fst B p f' f g sq N.obj)).trans <|
-      (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ fiberProjection B g N.obj)
+      (congrArg (A ≫ ·) (fiberBaseChangeMap_fst B p f' f g sq N.1)).trans <|
+      (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ fiberProjection B g N.1)
         (geometricFibreToNeighborhood_fst B f' t ht (baseChangeNeighborhood B g t N))).trans <|
       (Category.assoc _ _ _).trans <|
       (congrArg (geometricFibreStruct B f' t ht ≫ ·) hpt).trans <|
@@ -213,7 +206,7 @@ public theorem geometricFibreToNeighborhood_comp_fiberBaseChangeMap
         (geometricFibreToNeighborhood_fst B f (t.map (B.inclusion.map g)) ht N).symm).trans
       (Category.assoc _ _ _).symm
   · exact (Category.assoc _ _ _).trans <|
-      (congrArg (A ≫ ·) (fiberBaseChangeMap_snd B p f' f g sq N.obj)).trans <|
+      (congrArg (A ≫ ·) (fiberBaseChangeMap_snd B p f' f g sq N.1)).trans <|
       (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ p)
         (geometricFibreToNeighborhood_snd B f' t ht (baseChangeNeighborhood B g t N))).trans <|
       (geometricFibreComparison_proj B p f' f g sq t ht).symm.trans <| (congrArg (C ≫ ·)
@@ -227,35 +220,35 @@ public theorem geometricFibreLift_comp_fiberBaseChangeArrow
     (N : (geometricPointFiber B Y.obj Y.property (t.map (B.inclusion.map g))).Elements) :
     geometricFibreLift B f' t ht (baseChangeNeighborhood B g t N) ≫
         (smallEtaleBaseChange B (geometricFibreProj B f' t ht)).map
-          (fiberBaseChangeArrow B p f' f g sq N.obj) ≫
+          (fiberBaseChangeArrow B p f' f g sq N.1) ≫
         (smallEtaleBaseChange_factoredCompIso B _ X' X (geometricFibreProj B f' t ht) p
-          (geometricFibreProj B f' t ht ≫ p) rfl).hom.app (baseChange B f N.obj) =
+          (geometricFibreProj B f' t ht ≫ p) rfl).hom.app (baseChange B f N.1) =
       (baseChangeFinalIso B (geometricFibreComparison B p f' f g sq t ht)).inv ≫
         (smallEtaleBaseChange B (geometricFibreComparison B p f' f g sq t ht)).map
           (geometricFibreLift B f (t.map (B.inclusion.map g)) ht N) ≫
         (smallEtaleBaseChange_factoredCompIso B _ _ X (geometricFibreComparison B p f' f g sq t ht)
           (geometricFibreProj B f (t.map (B.inclusion.map g)) ht)
           (geometricFibreProj B f' t ht ≫ p)
-          (geometricFibreComparison_proj B p f' f g sq t ht)).hom.app (baseChange B f N.obj) := by
+          (geometricFibreComparison_proj B p f' f g sq t ht)).hom.app (baseChange B f N.1) := by
   have hf1 : ((smallEtaleBaseChange_factoredCompIso B _ X' X (geometricFibreProj B f' t ht) p
-        (geometricFibreProj B f' t ht ≫ p) rfl).hom.app (baseChange B f N.obj)).hom.left ≫
-        baseChangeObjProjection B (geometricFibreProj B f' t ht ≫ p) (baseChange B f N.obj) =
+        (geometricFibreProj B f' t ht ≫ p) rfl).hom.app (baseChange B f N.1)).hom.left ≫
+        baseChangeObjProjection B (geometricFibreProj B f' t ht ≫ p) (baseChange B f N.1) =
       baseChangeObjProjection B (geometricFibreProj B f' t ht)
-          ((smallEtaleBaseChange B p).obj (baseChange B f N.obj)) ≫
-        baseChangeObjProjection B p (baseChange B f N.obj) :=
+          ((smallEtaleBaseChange B p).obj (baseChange B f N.1)) ≫
+        baseChangeObjProjection B p (baseChange B f N.1) :=
     smallEtaleBaseChange_factoredCompIso_hom_app_fst B _ X' X (geometricFibreProj B f' t ht) p
       (geometricFibreProj B f' t ht ≫ p) rfl _
   have hf2 : ((smallEtaleBaseChange_factoredCompIso B _ _ X
         (geometricFibreComparison B p f' f g sq t ht)
         (geometricFibreProj B f (t.map (B.inclusion.map g)) ht) (geometricFibreProj B f' t ht ≫ p)
         (geometricFibreComparison_proj B p f' f g sq t ht)).hom.app
-        (baseChange B f N.obj)).hom.left ≫
-        baseChangeObjProjection B (geometricFibreProj B f' t ht ≫ p) (baseChange B f N.obj) =
+        (baseChange B f N.1)).hom.left ≫
+        baseChangeObjProjection B (geometricFibreProj B f' t ht ≫ p) (baseChange B f N.1) =
       baseChangeObjProjection B (geometricFibreComparison B p f' f g sq t ht)
           ((smallEtaleBaseChange B (geometricFibreProj B f (t.map (B.inclusion.map g)) ht)).obj
-            (baseChange B f N.obj)) ≫
+            (baseChange B f N.1)) ≫
         baseChangeObjProjection B (geometricFibreProj B f (t.map (B.inclusion.map g)) ht)
-          (baseChange B f N.obj) :=
+          (baseChange B f N.1) :=
     smallEtaleBaseChange_factoredCompIso_hom_app_fst B _ _ X
       (geometricFibreComparison B p f' f g sq t ht)
       (geometricFibreProj B f (t.map (B.inclusion.map g)) ht) (geometricFibreProj B f' t ht ≫ p) _ _
@@ -269,7 +262,7 @@ public theorem geometricFibreLift_comp_fiberBaseChangeArrow
     reassoc_of% baseChangeObjProjection_naturality, reassoc_of% geometricFibreLift_proj,
     reassoc_of% hfin]
   exact (congrArg (geometricFibreToNeighborhood B f' t ht (baseChangeNeighborhood B g t N) ≫ ·)
-      (fiberBaseChangeArrow_proj B p f' f g sq N.obj)).trans
+      (fiberBaseChangeArrow_proj B p f' f g sq N.1)).trans
     ((geometricFibreToNeighborhood_comp_fiberBaseChangeMap B p f' f g sq t ht N).trans
       (congrArg (geometricFibreComparison B p f' f g sq t ht ≫ ·)
         (geometricFibreLift_proj B f (t.map (B.inclusion.map g)) ht N).symm))
@@ -299,14 +292,12 @@ along `e`, followed by the comparison of iterated inverse images, is a bijection
 public def compactlySupportedSectionsPullbackIso :
     compactlySupportedSections k Q₂.obj b₂ B Q₂.property ((abPullback.{u, v} B a₂).obj F) ≃+
       compactlySupportedSections k Q₁.obj b₁ B Q₁.property ((abPullback.{u, v} B a₁).obj F) :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Q₁.obj Q₁.property
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Q₂.obj Q₂.property
   let G := (abPullback.{u, v} B a₂).obj F
   let φ := compactlySupportedSections_openInclusion k B e b₂ G
-  have hsurj : Function.Surjective φ.val := fun t =>
+  have hsurj : Function.Surjective φ.1 := fun t =>
     (exists_compactlySupportedSections_openInclusion_eq k B e b₂ G t).2 fun x _ =>
       Surjective.surj (f := B.inclusion.map e) x
-  (AddEquiv.ofBijective φ.val ⟨φ.property.1, hsurj⟩).symm.trans
+  (AddEquiv.ofBijective φ.1 ⟨φ.2.1, hsurj⟩).symm.trans
     ((compactlySupportedSectionsMapIso k B Q₁ (B.inclusion.map e ≫ b₂)
       ((smallEtaleSheafPullbackFactoredCompIso B Q₁ Q₂ X e a₂ a₁ ha
         AddCommGrpCat.{max (u + 1) v}).app F)).trans
@@ -316,25 +307,19 @@ public def compactlySupportedSectionsPullbackIso :
 followed by the comparison of iterated inverse images. -/
 public theorem compactlySupportedSectionsPullbackIso_apply
     (t : compactlySupportedSections k Q₂.obj b₂ B Q₂.property ((abPullback.{u, v} B a₂).obj F)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Q₁.obj Q₁.property
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Q₂.obj Q₂.property
-    (compactlySupportedSectionsPullbackIso k B e a₂ a₁ ha b₂ b₁ hb F t).val =
+    (compactlySupportedSectionsPullbackIso k B e a₂ a₁ ha b₂ b₁ hb F t).1 =
       ((smallEtaleSheafPullbackFactoredCompIso B Q₁ Q₂ X e a₂ a₁ ha
         AddCommGrpCat.{max (u + 1) v}).hom.app F).hom.app
           (op (SmallEtale.final B Q₁.obj Q₁.property))
         (pullbackSectionAlongHom B e AddCommGrpCat.{max (u + 1) v}
           ((abPullback.{u, v} B a₂).obj F) (SmallEtale.final B Q₂.obj Q₂.property)
-          (SmallEtale.final B Q₁.obj Q₁.property) (baseChangeFinalIso B e).inv t.val) := by
-  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Q₁.obj Q₁.property
-  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Q₂.obj Q₂.property
+          (SmallEtale.final B Q₁.obj Q₁.property) (baseChangeFinalIso B e).inv t.1) := by
   let G := (abPullback.{u, v} B a₂).obj F
   let φ := compactlySupportedSections_openInclusion k B e b₂ G
-  have hsurj : Function.Surjective φ.val := fun t =>
+  have hsurj : Function.Surjective φ.1 := fun t =>
     (exists_compactlySupportedSections_openInclusion_eq k B e b₂ G t).2 fun x _ =>
       Surjective.surj (f := B.inclusion.map e) x
-  let Φ := AddEquiv.ofBijective φ.val ⟨φ.property.1, hsurj⟩
+  let Φ := AddEquiv.ofBijective φ.1 ⟨φ.2.1, hsurj⟩
   have hcomp : (baseChangeFinalIso B e).inv ≫
       (SmallEtale.finalIsTerminal B Q₁.obj Q₁.property).from
         ((smallEtaleBaseChange B e).obj (SmallEtale.final B Q₂.obj Q₂.property)) = 𝟙 _ :=
@@ -343,11 +328,10 @@ public theorem compactlySupportedSectionsPullbackIso_apply
       ((((smallEtaleBaseChange B e).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
         (SmallEtale.topology B Q₂.obj Q₂.property)
         (SmallEtale.topology B Q₁.obj Q₁.property)).unit.app G).hom.app
-          (op (SmallEtale.final B Q₂.obj Q₂.property)) (φ.val (Φ.symm t)).val) = (Φ.symm
-              t).val := by
-    rw [← (φ.property.2 (Φ.symm t)).1, ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp,
+          (op (SmallEtale.final B Q₂.obj Q₂.property)) (φ.1 (Φ.symm t)).1) = (Φ.symm t).1 := by
+    rw [← (φ.2.2 (Φ.symm t)).1, ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp,
       hcomp, op_id, CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
-  have hφ : φ.val (Φ.symm t) = t := Φ.apply_symm_apply t
+  have hφ : φ.1 (Φ.symm t) = t := Φ.apply_symm_apply t
   rw [hφ] at h2
   exact (congrArg (((smallEtaleSheafPullbackFactoredCompIso B Q₁ Q₂ X e a₂ a₁ ha
     AddCommGrpCat.{max (u + 1) v}).hom.app F).hom.app
@@ -368,34 +352,27 @@ identification of the stalk of `g⁻¹f_!F` at `ȳ'` with that of `f_!F` at `g �
 of a section of `f_!F` to the germ of its pullback to `X'_{V'}`. -/
 public theorem properSupportBaseChange_stalk_germ
     (N : (geometricPointFiber B Y.obj Y.property (t.map (B.inclusion.map g))).Elements)
-    (s : ((properSupportFunctor B f).obj F).obj.obj (op N.obj)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-        Y'.obj Y'.property
+    (s : ((properSupportFunctor B f).obj F).obj.obj (op N.1)) :
     (etaleStalkPresheafFunctor B Y'.obj Y'.property t AddCommGrpCat.{max (u + 1) v}).map
         (properSupportBaseChange.{u, v} B p f' f g sq F).hom
         ((etaleStalkSmallEtalePullObjIso B g t AddCommGrpCat.{max (u + 1) v}
           ((properSupportFunctor B f).obj F)).inv
           (etaleGerm B Y.obj Y.property (t.map (B.inclusion.map g))
-            ((properSupportFunctor B f).obj F).obj N.obj N.val s)) =
+            ((properSupportFunctor B f).obj F).obj N.1 N.2 s)) =
       etaleGerm B Y'.obj Y'.property t
         ((properSupportFunctor B f').obj ((abPullback.{u, v} B p).obj F)).obj
-        (baseChangeNeighborhood B g t N).obj (baseChangeNeighborhood B g t N).val
-        ((properSupportBaseChangePushforward.{u, v} B p f' f g sq F).hom.app (op N.obj) s) := by
-  have :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-      Y'.obj Y'.property
+        (baseChangeNeighborhood B g t N).1 (baseChangeNeighborhood B g t N).2
+        ((properSupportBaseChangePushforward.{u, v} B p f' f g sq F).hom.app (op N.1) s) := by
   rw [etaleGerm_etaleStalkSmallEtalePullObjIso_inv B g t ((properSupportFunctor B f).obj F)
-      (baseChange B g N.obj) (geometricPointFiberBaseChangeEquiv B g t N.obj N.val) N.obj
-          N.val (𝟙 _)
-      (geometricPointFiberBaseChangeEquiv_ha B g t N.obj N.val) s,
+      (baseChange B g N.1) (geometricPointFiberBaseChangeEquiv B g t N.1 N.2) N.1 N.2 (𝟙 _)
+      (geometricPointFiberBaseChangeEquiv_ha B g t N.1 N.2) s,
     etaleStalkPresheafFunctor_map_etaleGerm, pullbackSectionAlongHom_id]
   exact congrArg (etaleGerm B Y'.obj Y'.property t
     ((properSupportFunctor B f').obj ((abPullback.{u, v} B p).obj F)).obj
-    (baseChange B g N.obj) (geometricPointFiberBaseChangeEquiv B g t N.obj N.val))
+    (baseChange B g N.1) (geometricPointFiberBaseChangeEquiv B g t N.1 N.2))
     (ConcreteCategory.congr_hom (NatTrans.congr_app
       (congrArg (fun z => z.hom) (properSupportBaseChange_triangle.{u, v} B p f' f g sq F))
-      (op N.obj)) s)
+      (op N.1)) s)
 
 variable (ht : B.Contains t.source)
 
@@ -428,14 +405,7 @@ pullback of `s` along the comparison of geometric fibres, followed by the compar
 inverse images. -/
 public theorem geometricFibreCompactSectionsEquiv_apply [IsSeparated (B.inclusion.map f)]
     (s : geometricFibreCompactSections B f (t.map (B.inclusion.map g)) ht F) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-        (geometricFibreObj B f' t ht).obj (geometricFibreObj B f' t ht).property
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-        (geometricFibreObj B f (t.map (B.inclusion.map g)) ht).obj
-          (geometricFibreObj B f (t.map (B.inclusion.map g)) ht).property
-    (geometricFibreCompactSectionsEquiv.{u, v} B p f' f g sq F t ht s).val =
+    (geometricFibreCompactSectionsEquiv.{u, v} B p f' f g sq F t ht s).1 =
       ((smallEtaleSheafPullbackFactoredCompIso B _ _ X
         (geometricFibreComparison B p f' f g sq t ht)
         (geometricFibreProj B f (t.map (B.inclusion.map g)) ht) (geometricFibreProj B f' t ht ≫ p)
@@ -445,14 +415,7 @@ public theorem geometricFibreCompactSectionsEquiv_apply [IsSeparated (B.inclusio
           AddCommGrpCat.{max (u + 1) v} ((abPullback.{u, v} B
             (geometricFibreProj B f (t.map (B.inclusion.map g)) ht)).obj F)
           (SmallEtale.final B _ _) (SmallEtale.final B _ _)
-          (baseChangeFinalIso B (geometricFibreComparison B p f' f g sq t ht)).inv s.val) :=
-  haveI :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-      (geometricFibreObj B f' t ht).obj (geometricFibreObj B f' t ht).property
-  haveI :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-      (geometricFibreObj B f (t.map (B.inclusion.map g)) ht).obj
-          (geometricFibreObj B f (t.map (B.inclusion.map g)) ht).property
+          (baseChangeFinalIso B (geometricFibreComparison B p f' f g sq t ht)).inv s.1) :=
   compactlySupportedSectionsPullbackIso_apply.{u, v} t.residueField B _ _ _ _ _ _ _ F s
 
 /-- The comparison `H⁰_c(X'_{ȳ'}, p⁻¹F) ≅ H⁰_c(X'_{ȳ'}, F)` of iterated inverse images on the
@@ -462,12 +425,6 @@ public def geometricFibreCompSectionsEquiv :
       compactlySupportedSections t.residueField (geometricFibreObj B f' t ht).obj
         (B.inclusion.map (geometricFibreStruct B f' t ht)) B (geometricFibreObj B f' t ht).property
         ((abPullback.{u, v} B (geometricFibreProj B f' t ht ≫ p)).obj F) :=
-  haveI :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-      (geometricFibreObj B f' t ht).obj (geometricFibreObj B f' t ht).property
-  haveI :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-      X'.obj X'.property
   compactlySupportedSectionsMapIso t.residueField B (geometricFibreObj B f' t ht)
     (B.inclusion.map (geometricFibreStruct B f' t ht))
     ((smallEtaleSheafPullbackFactoredCompIso B _ X' X (geometricFibreProj B f' t ht) p
@@ -477,16 +434,10 @@ public def geometricFibreCompSectionsEquiv :
 comparison of iterated inverse images applied to `s`. -/
 public theorem geometricFibreCompSectionsEquiv_apply
     (s : geometricFibreCompactSections B f' t ht ((abPullback.{u, v} B p).obj F)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-        (geometricFibreObj B f' t ht).obj (geometricFibreObj B f' t ht).property
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-        X'.obj X'.property
-    (geometricFibreCompSectionsEquiv.{u, v} B p f' F t ht s).val =
+    (geometricFibreCompSectionsEquiv.{u, v} B p f' F t ht s).1 =
       ((smallEtaleSheafPullbackFactoredCompIso B _ X' X (geometricFibreProj B f' t ht) p
         (geometricFibreProj B f' t ht ≫ p) rfl AddCommGrpCat.{max (u + 1) v}).hom.app F).hom.app
-          (op (SmallEtale.final B _ _)) s.val :=
+          (op (SmallEtale.final B _ _)) s.1 :=
   rfl
 
 /-- **Stacks 0F55**, the commutative square of the proof: the canonical map of Stacks 0F76 for
@@ -497,9 +448,6 @@ public theorem fShriekStalkToCompactSections_properSupportBaseChange
     [IsSeparated (B.inclusion.map f)]
     (z : ↑(etaleStalk B Y.obj Y.property (t.map (B.inclusion.map g))
       ((properSupportFunctor B f).obj F).obj)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-        Y'.obj Y'.property
     geometricFibreCompSectionsEquiv.{u, v} B p f' F t ht
         (fShriekStalkToCompactSections B f' t ht ((abPullback.{u, v} B p).obj F)
           ((etaleStalkPresheafFunctor B Y'.obj Y'.property t AddCommGrpCat.{max (u + 1) v}).map
@@ -508,23 +456,9 @@ public theorem fShriekStalkToCompactSections_properSupportBaseChange
               ((properSupportFunctor B f).obj F)).inv z))) =
       geometricFibreCompactSectionsEquiv.{u, v} B p f' f g sq F t ht
         (fShriekStalkToCompactSections B f (t.map (B.inclusion.map g)) ht F z) := by
-  have :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-      Y'.obj Y'.property
-  have :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-      X'.obj X'.property
-  have :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-      (geometricFibreObj B f' t ht).obj (geometricFibreObj B f' t ht).property
-  have :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-      (geometricFibreObj B f (t.map (B.inclusion.map g)) ht).obj
-          (geometricFibreObj B f (t.map (B.inclusion.map g)) ht).property
   obtain ⟨W, q, a, rfl⟩ := exists_etaleGerm_eq B Y.obj Y.property _ _ z
   apply Subtype.ext
-  let N : (geometricPointFiber B Y.obj Y.property (t.map (B.inclusion.map g))).Elements :=
-    Functor.elementsMk _ W q
+  let N : (geometricPointFiber B Y.obj Y.property (t.map (B.inclusion.map g))).Elements := ⟨W, q⟩
   let fc' := (smallEtaleSheafPullbackFactoredCompIso B _ X' X (geometricFibreProj B f' t ht) p
     (geometricFibreProj B f' t ht ≫ p) rfl AddCommGrpCat.{max (u + 1) v}).hom.app F
   let fc := (smallEtaleSheafPullbackFactoredCompIso B _ _ X
@@ -533,25 +467,25 @@ public theorem fShriekStalkToCompactSections_properSupportBaseChange
     (geometricFibreComparison_proj B p f' f g sq t ht) AddCommGrpCat.{max (u + 1) v}).hom.app F
   have h2 := fShriekStalkToCompactSections_germ B f' t ht ((abPullback.{u, v} B p).obj F)
     (baseChangeNeighborhood B g t N)
-    ((properSupportBaseChangePushforward.{u, v} B p f' f g sq F).hom.app (op N.obj) a)
+    ((properSupportBaseChangePushforward.{u, v} B p f' f g sq F).hom.app (op N.1) a)
   have h3 := pullbackSectionAlongHom_comp_arrow.{u, v} B (geometricFibreProj B f' t ht) p
     (geometricFibreProj B f' t ht ≫ p) rfl F (baseChange B f W) _
     (fiberBaseChangeArrow B p f' f g sq W) _
-    (geometricFibreLift B f' t ht (baseChangeNeighborhood B g t N)) a.val
+    (geometricFibreLift B f' t ht (baseChangeNeighborhood B g t N)) a.1
   have h5 := pullbackSectionAlongHom_comp_arrow.{u, v} B
     (geometricFibreComparison B p f' f g sq t ht)
     (geometricFibreProj B f (t.map (B.inclusion.map g)) ht) (geometricFibreProj B f' t ht ≫ p)
     (geometricFibreComparison_proj B p f' f g sq t ht) F (baseChange B f W) _
     (geometricFibreLift B f (t.map (B.inclusion.map g)) ht N) _
-    (baseChangeFinalIso B (geometricFibreComparison B p f' f g sq t ht)).inv a.val
+    (baseChangeFinalIso B (geometricFibreComparison B p f' f g sq t ht)).inv a.1
   rw [geometricFibreCompSectionsEquiv_apply, geometricFibreCompactSectionsEquiv_apply]
-  change fc'.hom.app _ (fShriekStalkToCompactSections B f' t ht ((abPullback.{u, v} B p).obj F)
+  show fc'.hom.app _ (fShriekStalkToCompactSections B f' t ht ((abPullback.{u, v} B p).obj F)
     ((etaleStalkPresheafFunctor B Y'.obj Y'.property t AddCommGrpCat.{max (u + 1) v}).map
       (properSupportBaseChange.{u, v} B p f' f g sq F).hom
       ((etaleStalkSmallEtalePullObjIso B g t AddCommGrpCat.{max (u + 1) v}
         ((properSupportFunctor B f).obj F)).inv
         (etaleGerm B Y.obj Y.property (t.map (B.inclusion.map g))
-          ((properSupportFunctor B f).obj F).obj N.obj N.val a)))).val = _
+          ((properSupportFunctor B f).obj F).obj N.1 N.2 a)))).1 = _
   rw [properSupportBaseChange_stalk_germ.{u, v} B p f' f g sq F t N a]
   refine (congrArg (fc'.hom.app _) h2).trans ?_
   refine h3.trans ?_
@@ -572,9 +506,6 @@ public theorem isIso_stalk_properSupportBaseChange [IsSeparated (B.inclusion.map
       (fShriekStalkToCompactSections B f' t ht ((abPullback.{u, v} B p).obj F))) :
     IsIso ((etaleStalkPresheafFunctor B Y'.obj Y'.property t AddCommGrpCat.{max (u + 1) v}).map
       (properSupportBaseChange.{u, v} B p f' f g sq F).hom) := by
-  have :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B
-      Y'.obj Y'.property
   let κ := etaleStalkSmallEtalePullObjIso B g t AddCommGrpCat.{max (u + 1) v}
     ((properSupportFunctor B f).obj F)
   let φ := (etaleStalkPresheafFunctor B Y'.obj Y'.property t AddCommGrpCat.{max (u + 1) v}).map

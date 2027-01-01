@@ -42,12 +42,6 @@ cohomology sheaf of `Rf_*E` is supported on `T`, so `Rf_*` carries `D_{|f^{-1}T|
 * [Stacks Project, Tag 08FI](https://stacks.math.columbia.edu/tag/08FI)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -56,6 +50,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -64,13 +59,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Preimage
 
-variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (U : Subfunctor X.obj)
+variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (U : Subfunctor X.1)
   (hU : IsOpenSubspace B S hS U)
 
 /-- The projection `f⁻¹U ⟶ U` from the inverse image of an open subspace. -/
 def preimageOpenSubspaceHom :
     openSubspaceSpace B S hS (U.preimage f.hom)
-        (isOpenSubspace_preimage B S hS f.hom U X.property Y.property hU) ⟶
+        (isOpenSubspace_preimage B S hS f.hom U X.2 Y.2 hU) ⟶
       openSubspaceSpace B S hS U hU :=
   ObjectProperty.homMk (U.fromPreimage f.hom)
 
@@ -79,7 +74,7 @@ algebraic spaces. -/
 theorem isPullback_preimageOpenSubspace :
     IsPullback
       (openSubspaceHom B S hS (U.preimage f.hom)
-        (isOpenSubspace_preimage B S hS f.hom U X.property Y.property hU))
+        (isOpenSubspace_preimage B S hS f.hom U X.2 Y.2 hU))
       (preimageOpenSubspaceHom B S hS f U hU) f (openSubspaceHom B S hS U hU) :=
   IsPullback.of_map (ObjectProperty.ι _)
     (ObjectProperty.hom_ext _ (Subfunctor.isPullback_preimage f.hom U).w.symm)
@@ -104,10 +99,9 @@ section Support
 variable {X : AlgebraicSpaces B S hS}
 
 /-- Supports are invariant under isomorphism of modules. -/
-theorem supportOfSheaf_toSheaf_eq_of_iso {M N : Modules.{u, u} B S hS X.obj X.property}
-    (e : M ≅ N) :
-    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) =
-      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj N) :=
+theorem supportOfSheaf_toSheaf_eq_of_iso {M N : Modules.{u, u} B S hS X.1 X.2} (e : M ≅ N) :
+    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) =
+      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj N) :=
   have : Mono e.hom := @IsIso.mono_of_iso _ _ _ _ e.hom (Iso.isIso_hom e)
   have : Mono e.inv := @IsIso.mono_of_iso _ _ _ _ e.inv (Iso.isIso_inv e)
   (supportOfSheaf_toSheaf_subset_of_mono B S hS X e.hom).antisymm
@@ -116,14 +110,13 @@ theorem supportOfSheaf_toSheaf_eq_of_iso {M N : Modules.{u, u} B S hS X.obj X.pr
 /-- The support of the `n`-th cohomology of an object of the derived category only depends on
 a representing complex. -/
 private theorem supportOfSheaf_homologyFunctor_eq {X : AlgebraicSpaces B S hS}
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X.obj X.property)]
-    {A : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)}
-    {K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ} (e : A ≅
-        DerivedCategory.Q.obj K)
+    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X.1 X.2)]
+    {A : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
+    {K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ} (e : A ≅ DerivedCategory.Q.obj K)
     (n : ℤ) :
-    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) n).obj A)) =
-      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (K.homology n)) :=
+    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj A)) =
+      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (K.homology n)) :=
   supportOfSheaf_toSheaf_eq_of_iso B S hS
     ((DerivedCategory.homologyFunctor _ n).mapIso e ≪≫
       (DerivedCategory.homologyFunctorFactors _ n).app _)
@@ -136,22 +129,22 @@ variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
 /-- **The cohomology of `f_*I` is supported on a closed subset `T`** when `I` is a K-injective
 complex of `𝒪_Y`-modules whose cohomology is supported on `|f|⁻¹T`. -/
-theorem supportOfSheaf_homology_modulePushforward_subset (T : Set (points B S hS X.obj))
-    (hT : IsClosed T) (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
+theorem supportOfSheaf_homology_modulePushforward_subset (T : Set (points B S hS X.1))
+    (hT : IsClosed T) (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
     (hI : CochainComplex.IsKInjective I)
-    (hIT : ∀ n, supportOfSheaf B S hS Y.obj
-      ((SheafOfModules.toSheaf _).obj (I.homology n)) ⊆ pointsMap B S hS Y.obj f.hom ⁻¹' T)
+    (hIT : ∀ n, supportOfSheaf B S hS Y.1
+      ((SheafOfModules.toSheaf _).obj (I.homology n)) ⊆ pointsMap B S hS Y.1 f.hom ⁻¹' T)
     (n : ℤ) :
-    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
       ((((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I).homology n))
       ⊆ T := by
-  let W := (openSubspacesOrderIso B S hS X.obj X.property).symm ⟨Tᶜ, hT.isOpen_compl⟩
-  have hW : Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) = Tᶜ := by
-    rw [← openSubspacesOrderIso_apply B S hS X.obj X.property W]
+  let W := (openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩
+  have hW : Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) = Tᶜ := by
+    rw [← openSubspacesOrderIso_apply B S hS X.1 X.2 W]
     simp [W]
-  let U := W.val
-  have hU : IsOpenSubspace B S hS U := W.property
-  have hV := isOpenSubspace_preimage B S hS f.hom U X.property Y.property hU
+  let U := W.1
+  have hU : IsOpenSubspace B S hS U := W.2
+  have hV := isOpenSubspace_preimage B S hS f.hom U X.2 Y.2 hU
   let j := openSubspaceHom B S hS U hU
   let hj := isEtale_openSubspaceHom B S hS U hU
   let i := openSubspaceHom B S hS (U.preimage f.hom) hV
@@ -211,7 +204,7 @@ theorem supportOfSheaf_homology_modulePushforward_subset (T : Set (points B S hS
       (ComplexShape.up ℤ) n).app _).symm ≪≫ (HomologicalComplex.homologyFunctor _ _ n).mapIso e)
   intro x hx
   by_contra hxT
-  obtain ⟨w, rfl⟩ : x ∈ Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) := hW ▸ hxT
+  obtain ⟨w, rfl⟩ : x ∈ Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) := hW ▸ hxT
   have hw := (Set.ext_iff.1 (supportOfSheaf_toSheaf_etaleModulePullback B S hS j hj
     ((((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I).homology
       n)) w).2 hx
@@ -223,20 +216,20 @@ morphism of algebraic spaces, `T ⊆ |X|` closed, and `Rf` any right derived fun
 derived categories. If every cohomology sheaf of `E ∈ D(𝒪_Y)` is supported on `|f|⁻¹T`, then
 every cohomology sheaf of `Rf E` is supported on `T`. -/
 theorem derivedCategoryB_supportedModules_derivedPushforward
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.obj Y.property)]
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X.obj X.property)]
-    (T : Set (points B S hS X.obj)) (hT : IsClosed T)
-    (Rf : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.1 Y.2)]
+    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X.1 X.2)]
+    (T : Set (points B S hS X.1)) (hT : IsClosed T)
+    (Rf : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (αf : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
     [Rf.IsRightDerivedFunctor αf
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))]
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
     (hE : DerivedCategoryB.derivedCategoryB
-      (supportedModules B S hS Y (pointsMap B S hS Y.obj f.hom ⁻¹' T)) E) :
+      (supportedModules B S hS Y (pointsMap B S hS Y.1 f.hom ⁻¹' T)) E) :
     DerivedCategoryB.derivedCategoryB (supportedModules B S hS X T) (Rf.obj E) := by
-  obtain ⟨I, g, hI, hg⟩ := exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property
+  obtain ⟨I, g, hI, hg⟩ := exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2
     (DerivedCategory.Q.objPreimage E)
   have eE : E ≅ DerivedCategory.Q.obj I :=
     (DerivedCategory.Q.objObjPreimageIso E).symm ≪≫ asIso (DerivedCategory.Q.map g)
@@ -247,11 +240,11 @@ theorem derivedCategoryB_supportedModules_derivedPushforward
       (asIso (αf.app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))).symm ≪≫
       (DerivedCategory.quotientCompQhIso _).app _
   intro n
-  change supportOfSheaf B S hS X.obj _ ⊆ T
+  show supportOfSheaf B S hS X.1 _ ⊆ T
   rw [supportOfSheaf_homologyFunctor_eq B S hS eR]
   refine supportOfSheaf_homology_modulePushforward_subset B S hS f T hT I hI (fun m => ?_) n
   have h := hE m
-  change supportOfSheaf B S hS Y.obj _ ⊆ _ at h
+  change supportOfSheaf B S hS Y.1 _ ⊆ _ at h
   rwa [supportOfSheaf_homologyFunctor_eq B S hS eE] at h
 
 end Pushforward

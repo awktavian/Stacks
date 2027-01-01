@@ -259,8 +259,8 @@ which is a citation:
 
    The analogue one level down — for the presheaf of Stacks 03DS on the schemes over a fixed
    scheme — is `AlgebraicGeometry.quasiCoherentPresheaf_isSheaf_fppf` of
-   `StacksFrontier/AlgebraicGeometry/Descent/PullbackSectionsSheaf/Basic.lean`, which is Stacks
-   03DT. That one carries the hypothesis `AlgebraicGeometry.FpqcDescentOfQuasicoherentHoms`, the
+   `StacksFrontier/AlgebraicGeometry/Descent/PullbackSectionsSheaf/Basic.lean`, which is Stacks 03DT.
+   That one carries the hypothesis `AlgebraicGeometry.FpqcDescentOfQuasicoherentHoms`, the
    full-faithfulness half of Stacks 023T, and **the hypothesis is a theorem**:
    `AlgebraicGeometry.fpqcDescentOfQuasicoherentHoms` of
    `StacksFrontier/AlgebraicGeometry/Descent/FpqcHomSheafRefinement.lean`, unconditional, with the
@@ -361,27 +361,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-/-- Discrete limits of presheaves on the big fppf site, given directly: instance search for
-them times out under Lean v4.35.0. -/
-local instance (priority := high)
-    hasLimitsOfShape_discrete_presheaf_QuotientPrestackBackwardTransition
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S} (J : Type) :
-    Limits.HasLimitsOfShape (Discrete J) ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_QuotientPrestackBackwardTransition
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S} :
-    Limits.HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_QuotientPrestackBackwardTransition
-    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
-    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    Limits.HasLimit (Limits.cospan f g) :=
-  hasPullbacks_presheaf_QuotientPrestackBackwardTransition.has_limit _
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **A section is a morphism out of a representable algebraic space.**  A `T`-point of an
@@ -393,26 +372,26 @@ This is the `u` of the formula `ℱ(T, u) = Γ(T, u_{small}^*𝒢)` of Stacks 06
 pointwise quotient `[U/_pR]` over `T` is a `T`-point of the object space, and the inverse image
 the formula takes is along the morphism of algebraic spaces it is. -/
 def yonedaSectionHom (X : AlgebraicSpaces B S hS) (T : BigFppfOver B S hS)
-    (w : X.obj.obj (op T)) : yonedaSpace B S hS T ⟶ X :=
+    (w : X.1.obj (op T)) : yonedaSpace B S hS T ⟶ X :=
   ObjectProperty.homMk (yonedaEquiv.symm w)
 
 /-- The underlying morphism of presheaves of `AlgebraicGeometry.Space.yonedaSectionHom` is the
 Yoneda transpose of the section. -/
 @[simp] theorem yonedaSectionHom_hom (X : AlgebraicSpaces B S hS) (T : BigFppfOver B S hS)
-    (w : X.obj.obj (op T)) :
+    (w : X.1.obj (op T)) :
     (yonedaSectionHom B S hS X T w).hom = yonedaEquiv.symm w := rfl
 
 /-- **Naturality in the test object.**  Restricting a section along an arrow `g : T' ⟶ T` of the
 site precomposes its morphism of algebraic spaces with the morphism of representable algebraic
 spaces of `g`. -/
 theorem representedSpaceMap_comp_yonedaSectionHom (X : AlgebraicSpaces B S hS)
-    {T' T : BigFppfOver B S hS} (g : T' ⟶ T) (w : X.obj.obj (op T)) :
+    {T' T : BigFppfOver B S hS} (g : T' ⟶ T) (w : X.1.obj (op T)) :
     representedSpaceMap B S hS g ≫ yonedaSectionHom B S hS X T w =
-      yonedaSectionHom B S hS X T' (X.obj.map g.op w) := by
+      yonedaSectionHom B S hS X T' (X.1.map g.op w) := by
   refine ObjectProperty.hom_ext _ ?_
   simpa only [yonedaSectionHom, ObjectProperty.FullSubcategory.comp_hom, schemeSpaceMap_hom,
     ObjectProperty.homMk_hom] using
-    yonedaEquiv_symm_naturality_left g X.obj w
+    yonedaEquiv_symm_naturality_left g X.1 w
 
 /-- **Naturality in the space.**  Pushing a section forward along a morphism `f : X ⟶ Y` of
 algebraic spaces postcomposes its morphism of algebraic spaces with `f`.
@@ -421,7 +400,7 @@ This is what identifies the inverse images `(a ≫ t)^*𝒢` and `(a ≫ s)^*�
 of the arrow space of a groupoid with the inverse images along the two endpoints of `a`, and so
 is what makes `AlgebraicGeometry.Stack.prestackArrowTransition` typecheck. -/
 theorem yonedaSectionHom_comp {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (T : BigFppfOver B S hS) (w : X.obj.obj (op T)) :
+    (T : BigFppfOver B S hS) (w : X.1.obj (op T)) :
     yonedaSectionHom B S hS X T w ≫ f = yonedaSectionHom B S hS Y T (f.hom.app (op T) w) := by
   refine ObjectProperty.hom_ext _ ?_
   simpa [yonedaSectionHom] using yonedaEquiv_symm_naturality_right T f.hom w
@@ -447,7 +426,7 @@ The module universe is `u` on both sides, and that is forced:
 `AlgebraicGeometry.Space.Modules.{u, u}`. -/
 def prestackPointModule (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-    (w : G.objects.obj.obj (op T)) :
+    (w : G.objects.1.obj (op T)) :
     Space.Modules.{u, u} C S hS (yoneda.obj T) (isAlgebraicSpace_yoneda C S hS T) :=
   (Space.modulePullback C S hS (Space.yonedaSectionHom C S hS G.objects T w)).obj M.F.obj
 
@@ -456,7 +435,7 @@ on the groupoid induces, at each object of the pointwise quotient, a morphism of
 images: the inverse image of its underlying morphism of modules. -/
 def prestackPointMap (G : GroupoidInAlgebraicSpaces C S hS A)
     {M N : Space.QuasicoherentModule C S hS G} (φ : M ⟶ N) (T : BigFppfOver C S hS)
-    (w : G.objects.obj.obj (op T)) :
+    (w : G.objects.1.obj (op T)) :
     prestackPointModule G M T w ⟶ prestackPointModule G N T w :=
   (Space.modulePullback C S hS (Space.yonedaSectionHom C S hS G.objects T w)).map φ.hom
 
@@ -469,7 +448,7 @@ sheaf of `[U/_pR]` takes at `(T, w)`; the global sections of the small étale si
 over its global section ring, which is not that ring on the nose. -/
 def prestackPointSchemeModule (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-    (w : G.objects.obj.obj (op T)) :
+    (w : G.objects.1.obj (op T)) :
     ((BigFppfOver.toScheme C S hS).obj T).Modules :=
   Space.representedZariskiRestriction C S hS T (isAlgebraicSpace_yoneda C S hS T)
     (prestackPointModule G M T w)
@@ -484,7 +463,7 @@ pointwise quotient.  Its module universe is `u`, inherited from
 against `ULift` of this, for the reason given in the module documentation. -/
 def prestackPointSections (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-    (w : G.objects.obj.obj (op T)) :
+    (w : G.objects.1.obj (op T)) :
     ModuleCat.{u} Γ((BigFppfOver.toScheme C S hS).obj T,
       (⊤ : ((BigFppfOver.toScheme C S hS).obj T).Opens)) :=
   ModuleCat.of _ Γ(prestackPointSchemeModule G M T w,
@@ -504,7 +483,7 @@ composites `≫` of morphisms of `AlgebraicGeometry.Space.Modules` at the repres
 space of a test object, which exceeds the elaborator's recursion budget, while here they are the
 functor laws of a composite of two functors and so are never written out. -/
 def prestackPointModuleFunctor (G : GroupoidInAlgebraicSpaces C S hS A)
-    (T : BigFppfOver C S hS) (w : G.objects.obj.obj (op T)) :
+    (T : BigFppfOver C S hS) (w : G.objects.1.obj (op T)) :
     Space.QuasicoherentModule C S hS G ⥤
       Space.Modules.{u, u} C S hS (yoneda.obj T) (isAlgebraicSpace_yoneda C S hS T) :=
   Space.QuasicoherentModule.forget G ⋙
@@ -513,7 +492,7 @@ def prestackPointModuleFunctor (G : GroupoidInAlgebraicSpaces C S hS A)
 /-- The functor of the formula takes the value `AlgebraicGeometry.Stack.prestackPointModule`. -/
 @[simp] theorem prestackPointModuleFunctor_obj (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-    (w : G.objects.obj.obj (op T)) :
+    (w : G.objects.1.obj (op T)) :
     (prestackPointModuleFunctor G T w).obj M = prestackPointModule G M T w :=
   rfl
 
@@ -521,7 +500,7 @@ def prestackPointModuleFunctor (G : GroupoidInAlgebraicSpaces C S hS A)
 `AlgebraicGeometry.Stack.prestackPointMap`. -/
 @[simp] theorem prestackPointModuleFunctor_map (G : GroupoidInAlgebraicSpaces C S hS A)
     {M N : Space.QuasicoherentModule C S hS G} (φ : M ⟶ N) (T : BigFppfOver C S hS)
-    (w : G.objects.obj.obj (op T)) :
+    (w : G.objects.1.obj (op T)) :
     (prestackPointModuleFunctor G T w).map φ = prestackPointMap G φ T w :=
   rfl
 
@@ -550,7 +529,7 @@ the inverse image.**  The value `Γ(T, u_{small}^*𝒢)` is the global-sections 
 `AlgebraicGeometry.Stack.prestackPointModule`, on the nose. -/
 theorem prestackPointSections_eq (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-    (w : G.objects.obj.obj (op T)) :
+    (w : G.objects.1.obj (op T)) :
     prestackPointSections G M T w =
       (prestackPointSectionsFunctor T).obj (prestackPointModule G M T w) :=
   rfl
@@ -566,7 +545,7 @@ This is the functoriality in `(𝒢, α)` of the values of the backward functor 
 What is *not* here is the functoriality in `(T, w)`, which is the restriction map and is item 1
 of "What remains, precisely" in the module documentation. -/
 def prestackPointSectionsFunctorAt (G : GroupoidInAlgebraicSpaces C S hS A)
-    (T : BigFppfOver C S hS) (w : G.objects.obj.obj (op T)) :
+    (T : BigFppfOver C S hS) (w : G.objects.1.obj (op T)) :
     Space.QuasicoherentModule C S hS G ⥤
       ModuleCat.{u} Γ((BigFppfOver.toScheme C S hS).obj T,
         (⊤ : ((BigFppfOver.toScheme C S hS).obj T).Opens)) :=
@@ -576,7 +555,7 @@ def prestackPointSectionsFunctorAt (G : GroupoidInAlgebraicSpaces C S hS A)
 `AlgebraicGeometry.Stack.prestackPointSections`, which is the source's formula. -/
 @[simp] theorem prestackPointSectionsFunctorAt_obj (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-    (w : G.objects.obj.obj (op T)) :
+    (w : G.objects.1.obj (op T)) :
     (prestackPointSectionsFunctorAt G T w).obj M = prestackPointSections G M T w :=
   rfl
 
@@ -590,7 +569,7 @@ This is the hypothesis every base-change comparison of the Zariski restriction a
 restriction map of the backward functor be read on the representing schemes at all. -/
 theorem isQuasicoherentOnSite_prestackPointModule
     (G : GroupoidInAlgebraicSpaces C S hS A) (M : Space.QuasicoherentModule C S hS G)
-    (T : BigFppfOver C S hS) (w : G.objects.obj.obj (op T)) :
+    (T : BigFppfOver C S hS) (w : G.objects.1.obj (op T)) :
     (prestackPointModule G M T w).IsQuasicoherentOnSite :=
   Space.isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite C S hS
     (Space.yonedaSectionHom C S hS G.objects T w) M.F.obj M.F.property
@@ -600,11 +579,6 @@ end AlgebraicGeometry.Stack
 namespace AlgebraicGeometry.GroupoidInAlgebraicSpaces
 
 universe u
-
-attribute [local instance high]
-  AlgebraicGeometry.Space.hasLimitsOfShape_discrete_presheaf_QuotientPrestackBackwardTransition
-  AlgebraicGeometry.Space.hasPullbacks_presheaf_QuotientPrestackBackwardTransition
-  AlgebraicGeometry.Space.hasPullback_presheaf_QuotientPrestackBackwardTransition
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {A : AlgebraicSpaces B S hS}
@@ -678,7 +652,7 @@ at a pair of `T`-points of the arrow space*, which is the form the backward func
 Stacks 06WT needs: a morphism of `[U/_pR]` over the identity of `T` is a `T`-point of the arrow
 space, and the arrow component of a composite of two such is the composite of the two points. -/
 theorem arrowComp_yonedaSectionHom (G : GroupoidInAlgebraicSpaces B S hS A)
-    (T : BigFppfOver B S hS) (a₁ a₂ : G.arrows.obj.obj (op T))
+    (T : BigFppfOver B S hS) (a₁ a₂ : G.arrows.1.obj (op T))
     (h : G.source.hom.app (op T) a₁ = G.target.hom.app (op T) a₂)
     (h' : Space.yonedaSectionHom B S hS G.arrows T a₁ ≫ G.source =
       Space.yonedaSectionHom B S hS G.arrows T a₂ ≫ G.target) :
@@ -687,7 +661,7 @@ theorem arrowComp_yonedaSectionHom (G : GroupoidInAlgebraicSpaces B S hS A)
       Space.yonedaSectionHom B S hS G.arrows T
         (G.toGroupoidInFunctors.compose (op T) a₁ a₂ h) := by
   refine ObjectProperty.hom_ext _ (yonedaEquiv.injective ?_)
-  have hpt (a : G.arrows.obj.obj (op T)) :
+  have hpt (a : G.arrows.1.obj (op T)) :
       (Space.yonedaSectionHom B S hS G.arrows T a).hom.app (op T) (𝟙 T) = a := by simp
   have key := groupoidCompose_eval G
     (Space.yonedaSectionHom B S hS G.arrows T a₁).hom
@@ -725,7 +699,7 @@ The composite is written at `CategoryTheory.comp₃`, for the reason recorded at
 `AlgebraicGeometry.Space.pullbackTransport` factors drive the kernel into their `Eq.rec`. -/
 def groupoidPullbackTransitionAt (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-    (F : Space.Modules.{u, u} B S hS G.objects.obj G.objects.property)
+    (F : Space.Modules.{u, u} B S hS G.objects.1 G.objects.2)
     (α : (Space.modulePullback B S hS G.target).obj F ⟶
       (Space.modulePullback B S hS G.source).obj F)
     {P : AlgebraicSpaces B S hS} (a : P ⟶ G.arrows) {x y : P ⟶ G.objects}
@@ -739,7 +713,7 @@ def groupoidPullbackTransitionAt (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.
 consumer which has to see through it does so propositionally and factor by factor. -/
 theorem groupoidPullbackTransitionAt_eq₃ (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-    (F : Space.Modules.{u, u} B S hS G.objects.obj G.objects.property)
+    (F : Space.Modules.{u, u} B S hS G.objects.1 G.objects.2)
     (α : (Space.modulePullback B S hS G.target).obj F ⟶
       (Space.modulePullback B S hS G.source).obj F)
     {P : AlgebraicSpaces B S hS} (a : P ⟶ G.arrows) {x y : P ⟶ G.objects}
@@ -754,7 +728,7 @@ theorem groupoidPullbackTransitionAt_eq₃ (B : BigFppfSite.{u}) (S : Scheme.{u}
 compatibility of a morphism of groupoid modules with the two transition morphisms is consumed. -/
 theorem groupoidPullbackTransitionAt_naturality (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-    {M N : Space.Modules.{u, u} B S hS G.objects.obj G.objects.property}
+    {M N : Space.Modules.{u, u} B S hS G.objects.1 G.objects.2}
     {α : (Space.modulePullback B S hS G.target).obj M ⟶
       (Space.modulePullback B S hS G.source).obj M}
     {β : (Space.modulePullback B S hS G.target).obj N ⟶
@@ -777,7 +751,7 @@ theorem groupoidPullbackTransitionAt_naturality (B : BigFppfSite.{u}) (S : Schem
 started, is the identity.**  Every factor is an `eqToHom`, so the row is the `eqToHom` of the
 composite equality, which is a reflexivity. -/
 theorem pullbackTransport_comp₃_id (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {T X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.obj X.property) {f g h : T ⟶ X}
+    {T X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.1 X.2) {f g h : T ⟶ X}
     (p : f = g) (q : g = h) (r : h = f) :
     comp₃ (pullbackTransport F p) (pullbackTransport F q) (pullbackTransport F r) =
       𝟙 ((modulePullback B S hS f).obj F) := by
@@ -822,7 +796,7 @@ This is the shape of the restriction map of the backward functor of Stacks 06WT:
 that the morphism of `[U/_pR]` carries. -/
 def groupoidPullbackTransitionBaseChange (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-    (F : Space.Modules.{u, u} B S hS G.objects.obj G.objects.property)
+    (F : Space.Modules.{u, u} B S hS G.objects.1 G.objects.2)
     (α : (Space.modulePullback B S hS G.target).obj F ⟶
       (Space.modulePullback B S hS G.source).obj F)
     {Q P : AlgebraicSpaces B S hS} (g : Q ⟶ P) (x : P ⟶ G.objects) (a : Q ⟶ G.arrows)
@@ -836,7 +810,7 @@ def groupoidPullbackTransitionBaseChange (B : BigFppfSite.{u}) (S : Scheme.{u})
 /-- `AlgebraicGeometry.Space.groupoidPullbackTransitionBaseChange` read as an equation. -/
 theorem groupoidPullbackTransitionBaseChange_eq₃ (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-    (F : Space.Modules.{u, u} B S hS G.objects.obj G.objects.property)
+    (F : Space.Modules.{u, u} B S hS G.objects.1 G.objects.2)
     (α : (Space.modulePullback B S hS G.target).obj F ⟶
       (Space.modulePullback B S hS G.source).obj F)
     {Q P : AlgebraicSpaces B S hS} (g : Q ⟶ P) (x : P ⟶ G.objects) (a : Q ⟶ G.arrows)
@@ -853,7 +827,7 @@ along an equality of morphisms, and
 `AlgebraicGeometry.Space.groupoidPullbackTransitionAt_naturality`. -/
 theorem groupoidPullbackTransitionBaseChange_naturality (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-    {M N : Space.Modules.{u, u} B S hS G.objects.obj G.objects.property}
+    {M N : Space.Modules.{u, u} B S hS G.objects.1 G.objects.2}
     {α : (Space.modulePullback B S hS G.target).obj M ⟶
       (Space.modulePullback B S hS G.source).obj M}
     {β : (Space.modulePullback B S hS G.target).obj N ⟶
@@ -878,7 +852,7 @@ section Cocycle
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-  (F : Space.Modules.{u, u} B S hS G.objects.obj G.objects.property)
+  (F : Space.Modules.{u, u} B S hS G.objects.1 G.objects.2)
   (α : (Space.modulePullback B S hS G.target).obj F ⟶
     (Space.modulePullback B S hS G.source).obj F)
 
@@ -995,9 +969,9 @@ A trailing morphism `σ` is carried along so that the statement can be rewritten
 last factor is itself a composite, which is the shape the base-changed transition has. -/
 theorem modulePullbackCompIso_inv_comp_map_comp (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {Q P' P U : AlgebraicSpaces B S hS} (g₂ : Q ⟶ P') (g₁ : P' ⟶ P)
-    (x : P ⟶ U) (F : Modules.{u, u} B S hS U.obj U.property) {y : P' ⟶ U}
+    (x : P ⟶ U) (F : Modules.{u, u} B S hS U.1 U.2) {y : P' ⟶ U}
     (φ : (modulePullback B S hS (g₁ ≫ x)).obj F ⟶ (modulePullback B S hS y).obj F)
-    {N : Modules.{u, u} B S hS Q.obj Q.property}
+    {N : Modules.{u, u} B S hS Q.1 Q.2}
     (σ : (modulePullback B S hS (g₂ ≫ y)).obj F ⟶ N) :
     (modulePullbackCompIso B S hS g₂ g₁).inv.app ((modulePullback B S hS x).obj F) ≫
         (modulePullback B S hS g₂).map
@@ -1015,7 +989,7 @@ section CocycleBaseChange
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-  (F : Space.Modules.{u, u} B S hS G.objects.obj G.objects.property)
+  (F : Space.Modules.{u, u} B S hS G.objects.1 G.objects.2)
   (α : (Space.modulePullback B S hS G.target).obj F ⟶
     (Space.modulePullback B S hS G.source).obj F)
 
@@ -1205,7 +1179,7 @@ not supply: the morphisms of `[U/_pR]` over the identity of `T` are exactly the 
 `R`, and this is the action of one of them. -/
 def prestackArrowTransition (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-    (a : G.arrows.obj.obj (op T)) :
+    (a : G.arrows.1.obj (op T)) :
     prestackPointModule G M T (G.target.hom.app (op T) a) ⟶
       prestackPointModule G M T (G.source.hom.app (op T) a) :=
   Space.groupoidPullbackTransitionAt C S hS G M.F.obj M.alpha
@@ -1232,8 +1206,8 @@ values into a presheaf, which is item 1 of "What remains, precisely" in the modu
 documentation. -/
 def prestackTransition (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) {T' T : BigFppfOver C S hS} (f : T' ⟶ T)
-    (w : G.objects.obj.obj (op T)) (a : G.arrows.obj.obj (op T'))
-    (ha : G.target.hom.app (op T') a = G.objects.obj.map f.op w) :
+    (w : G.objects.1.obj (op T)) (a : G.arrows.1.obj (op T'))
+    (ha : G.target.hom.app (op T') a = G.objects.1.map f.op w) :
     (Space.modulePullback C S hS (Space.representedSpaceMap C S hS f)).obj
         (prestackPointModule G M T w) ⟶
       prestackPointModule G M T' (G.source.hom.app (op T') a) :=
@@ -1253,15 +1227,15 @@ representable algebraic space of `T`**, as an equation.
 This is what carries `AlgebraicGeometry.Space.groupoidPullbackTransitionAt_naturality` — the
 naturality in the groupoid module, which is where the compatibility field of
 `AlgebraicGeometry.Space.QuasicoherentModule.Hom` is consumed — to this transition.  The
-naturality square is *not* restated at this instance, and the obstruction is mechanical: forming the
-composite `≫` of two morphisms of `AlgebraicGeometry.Space.Modules` at the representable algebraic
-space of a test object exceeds the elaborator's recursion budget, every category instance in sight
-carrying `AlgebraicGeometry.isAlgebraicSpace_yoneda` inside a small étale ringed site.  That is why
-the naturality is proved at a variable test space, where nothing unfolds, and transported by this
+naturality square is *not* restated at this instance, and the obstruction is mechanical: forming the composite `≫` of two morphisms of
+`AlgebraicGeometry.Space.Modules` at the representable algebraic space of a test object exceeds
+the elaborator's recursion budget, every category instance in sight carrying
+`AlgebraicGeometry.isAlgebraicSpace_yoneda` inside a small étale ringed site.  That is why the
+naturality is proved at a variable test space, where nothing unfolds, and transported by this
 equation rather than restated. -/
 theorem prestackArrowTransition_eq (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-    (a : G.arrows.obj.obj (op T)) :
+    (a : G.arrows.1.obj (op T)) :
     prestackArrowTransition G M T a =
       Space.groupoidPullbackTransitionAt C S hS G M.F.obj M.alpha
         (Space.yonedaSectionHom C S hS G.arrows T a)
@@ -1276,8 +1250,8 @@ reindexing at the represented arrow**, as an equation, carrying
 variable test space and transported rather than restated here. -/
 theorem prestackTransition_eq (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) {T' T : BigFppfOver C S hS} (f : T' ⟶ T)
-    (w : G.objects.obj.obj (op T)) (a : G.arrows.obj.obj (op T'))
-    (ha : G.target.hom.app (op T') a = G.objects.obj.map f.op w) :
+    (w : G.objects.1.obj (op T)) (a : G.arrows.1.obj (op T'))
+    (ha : G.target.hom.app (op T') a = G.objects.1.map f.op w) :
     prestackTransition G M f w a ha =
       Space.groupoidPullbackTransitionBaseChange C S hS G M.F.obj M.alpha
         (Space.representedSpaceMap C S hS f) (Space.yonedaSectionHom C S hS G.objects T w)
@@ -1301,7 +1275,7 @@ arrow of the site is `AlgebraicGeometry.Stack.prestackTransition`, whose reading
 sections is item 1 of "What remains, precisely" in the module documentation. -/
 def prestackArrowTransitionSections (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-    (a : G.arrows.obj.obj (op T)) :
+    (a : G.arrows.1.obj (op T)) :
     prestackPointSections G M T (G.target.hom.app (op T) a) ⟶
       prestackPointSections G M T (G.source.hom.app (op T) a) :=
   (prestackPointSectionsFunctor T).map (prestackArrowTransition G M T a)
@@ -1337,8 +1311,8 @@ structure PrestackBackwardFunctor (G : GroupoidInAlgebraicSpaces C S hS A) where
       (isFiberedInGroupoids_quotientPrestack G)
   /-- Its values are the sections of the source's formula. -/
   sections : ∀ (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-      (w : G.objects.obj.obj (op T)),
-      ((functor.obj M).obj.val.presheaf.obj (op (prestackPoint G T w).val)) ≃+
+      (w : G.objects.1.obj (op T)),
+      ((functor.obj M).obj.val.presheaf.obj (op (prestackPoint G T w).1)) ≃+
         ULift.{u + 1} (prestackPointSections G M T w)
 
 /-- **The backward functor together with the verification the source omits is Stacks 06WT on the
@@ -1381,7 +1355,7 @@ This is the hypothesis Stacks 03DT asks for, so it is what makes the sheaf condi
 backward functor of Stacks 06WT available at all. -/
 instance isQuasicoherent_prestackPointSchemeModule (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-    (w : G.objects.obj.obj (op T)) :
+    (w : G.objects.1.obj (op T)) :
     SheafOfModules.IsQuasicoherent (prestackPointSchemeModule G M T w) :=
   Space.isQuasicoherent_representedZariskiRestriction C S hS T _
     (isQuasicoherentOnSite_prestackPointModule G M T w)
@@ -1398,7 +1372,7 @@ unconditional form `AlgebraicGeometry.quasiCoherentPresheaf_isSheaf_fppf'` is wh
 here. -/
 theorem isSheaf_fppf_quasiCoherentPresheaf_prestackPointSchemeModule
     (G : GroupoidInAlgebraicSpaces C S hS A) (M : Space.QuasicoherentModule C S hS G)
-    (T : BigFppfOver C S hS) (w : G.objects.obj.obj (op T)) :
+    (T : BigFppfOver C S hS) (w : G.objects.1.obj (op T)) :
     Presheaf.IsSheaf (Scheme.fppfTopology.over ((BigFppfOver.toScheme C S hS).obj T))
       (quasiCoherentPresheafFunctor ((BigFppfOver.toScheme C S hS).obj T)
         (prestackPointSchemeModule G M T w)) :=
@@ -1420,17 +1394,17 @@ its dense-subsite instance hold for a fibred category with objects in `Type v` a
 morphisms are in `Type (u + 1)`. -/
 theorem isSheaf_localizedFppf_prestackPointSections
     (G : GroupoidInAlgebraicSpaces C S hS A) (M : Space.QuasicoherentModule C S hS G)
-    (T : BigFppfOver C S hS) (w : G.objects.obj.obj (op T)) :
+    (T : BigFppfOver C S hS) (w : G.objects.1.obj (op T)) :
     Presheaf.IsSheaf
-      (FibredSite.localizedTopology' C S hS (quotientPrestack G).p (prestackPoint G T w).val)
+      (FibredSite.localizedTopology' C S hS (quotientPrestack G).p (prestackPoint G T w).1)
       ((FibredSite.localizationEquivalence' C S hS (quotientPrestack G).p
-          (isFiberedInGroupoids_quotientPrestack G) (prestackPoint G T w).val).functor.op ⋙
+          (isFiberedInGroupoids_quotientPrestack G) (prestackPoint G T w).1).functor.op ⋙
         (BigFppfOver.sectionsPresheafOfModules C ((BigFppfOver.toScheme C S hS).obj T)
-          T.left.property (prestackPointSchemeModule G M T w)).presheaf) :=
+          T.left.2 (prestackPointSchemeModule G M T w)).presheaf) :=
   Functor.op_comp_isSheaf _ _
     (BigFppfOver.topology C
-      (FibredSite.baseScheme' C S hS (quotientPrestack G).p (prestackPoint G T w).val)
-      (FibredSite.contains_baseScheme' C S hS (quotientPrestack G).p (prestackPoint G T w).val))
+      (FibredSite.baseScheme' C S hS (quotientPrestack G).p (prestackPoint G T w).1)
+      (FibredSite.contains_baseScheme' C S hS (quotientPrestack G).p (prestackPoint G T w).1))
     ⟨_, BigFppfOver.isSheaf_sectionsPresheafOfModules_baseOverTopology C _ _ .fppf
       (prestackPointSchemeModule G M T w)⟩
 
@@ -1460,12 +1434,12 @@ theorem isSheaf_fppf_of_prestackPointSections (G : GroupoidInAlgebraicSpaces C S
     (P : ((quotientPrestack G).obj)ᵒᵖ ⥤ AddCommGrpCat.{u})
     (hP : Presheaf.IsSheaf
       (BigFppfOver.associatedTopology C S hS (quotientPrestack G).p τ) P)
-    (hP' : ∀ (T : BigFppfOver C S hS) (w : G.objects.obj.obj (op T)),
-      ((Over.forget (prestackPoint G T w).val).op ⋙ P) ≅
+    (hP' : ∀ (T : BigFppfOver C S hS) (w : G.objects.1.obj (op T)),
+      ((Over.forget (prestackPoint G T w).1).op ⋙ P) ≅
         (FibredSite.localizationEquivalence' C S hS (quotientPrestack G).p
-            (isFiberedInGroupoids_quotientPrestack G) (prestackPoint G T w).val).functor.op ⋙
+            (isFiberedInGroupoids_quotientPrestack G) (prestackPoint G T w).1).functor.op ⋙
           (BigFppfOver.sectionsPresheafOfModules C ((BigFppfOver.toScheme C S hS).obj T)
-            T.left.property (prestackPointSchemeModule G M T w)).presheaf) :
+            T.left.2 (prestackPointSchemeModule G M T w)).presheaf) :
     Presheaf.IsSheaf
       (BigFppfOver.associatedTopology C S hS (quotientPrestack G).p .fppf) P := by
   refine CategoryTheory.SiteGlueing.isSheaf_of_coversTop_of_isSheaf_over_anyCategory'
@@ -1475,7 +1449,7 @@ theorem isSheaf_fppf_of_prestackPointSections (G : GroupoidInAlgebraicSpaces C S
   intro i
   obtain ⟨w, hw⟩ :=
     exists_prestackPoint G ((quotientPrestack G).p.obj i.down) ⟨i.down, rfl⟩
-  rw [show i.down = (prestackPoint G ((quotientPrestack G).p.obj i.down) w).val from
+  rw [show i.down = (prestackPoint G ((quotientPrestack G).p.obj i.down) w).1 from
     congrArg Subtype.val hw]
   exact (Presheaf.isSheaf_of_iso_iff
       (hP' ((quotientPrestack G).p.obj i.down) w)).mpr

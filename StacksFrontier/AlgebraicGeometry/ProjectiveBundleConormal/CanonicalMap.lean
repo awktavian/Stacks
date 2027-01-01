@@ -178,7 +178,7 @@ end Comparison
 section Evaluation
 
 variable {X : Scheme.{u}} (L : X.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
 
 /-- **The evaluation pairing `L ⊗ L^{⊗ -1} ≅ 𝒪_X`**, with source and target ascribed at the
 monoidal product and unit used here. This is
@@ -187,9 +187,9 @@ monoidal product and unit used here. This is
 `SheafOfModules.unit`; both agree with `⊗` and `𝟙_` definitionally, and ascribing here makes the
 crossing happen once for every use below. -/
 def invertibleEvaluation :
-    L ⊗ Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (-1) ≅
+    L ⊗ Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1) ≅
       𝟙_ X.Modules :=
-  Stacks.SheafOfModules.Invertible.mulNegOneIso X.presheaf X.ringCatSheaf.property L
+  Stacks.SheafOfModules.Invertible.mulNegOneIso X.presheaf X.ringCatSheaf.2 L
 
 end Evaluation
 
@@ -208,7 +208,7 @@ abbrev bundle : RelativeProjData (schemeSheafGradedAlgebra E (symPieces E)) :=
 /-- `𝒪(1)` is invertible: `Stacks.ProjectiveBundleSplitting.isInvertible_tautologicalTwist`. -/
 instance isInvertible_tautologicalTwist_algebraicGeometry :
     AlgebraicGeometry.SheafOfModules.IsInvertible (bundle E).scheme.presheaf
-      (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E)) :=
+      (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E)) :=
   isInvertible_tautologicalTwist E (symPieces E)
 
 /-- `𝒪(1)` is invertible in this repository's predicate. The two predicates are related by
@@ -216,7 +216,7 @@ instance isInvertible_tautologicalTwist_algebraicGeometry :
 between them on its own. -/
 instance isInvertible_tautologicalTwist_stacks :
     Stacks.SheafOfModules.IsInvertible (bundle E).scheme.presheaf
-      (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E)) :=
+      (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E)) :=
   (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr
     (isInvertible_tautologicalTwist_algebraicGeometry E)
 
@@ -232,7 +232,7 @@ instance isInvertible_tautologicalTwist_stacks' :
 tensor power. -/
 abbrev inverseTautologicalTwist : (bundle E).scheme.Modules :=
   Stacks.SheafOfModules.Invertible.tensorPower (bundle E).scheme.presheaf
-    (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E)) (-1)
+    (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E)) (-1)
 
 /-! ### The twisted tautological map on the kernel of an invertible quotient -/
 
@@ -300,8 +300,8 @@ theorem pullback_kernelTautologicalMap_eq_zero :
     ((pullbackSectionNatIso E hσ).hom.naturality (kernel.ι Q.q)).symm
   have hqe' : (pullbackSectionNatIso E hσ).hom.app E ≫
       (Scheme.Modules.pullback σ).map (tautologicalMap E (symPieces E)) ≫ e.hom = Q.q := hqe
-  rw [← e.cancel_iso_hom_right _ 0, zero_comp,
-    ← ((pullbackSectionNatIso E hσ).app (kernel Q.q)).cancel_iso_hom_left _ 0, comp_zero]
+  rw [← cancel_mono e.hom, zero_comp,
+    ← cancel_epi ((pullbackSectionNatIso E hσ).hom.app (kernel Q.q)), comp_zero]
   calc (pullbackSectionNatIso E hσ).hom.app (kernel Q.q) ≫
         (Scheme.Modules.pullback σ).map (kernelTautologicalMap E Q) ≫ e.hom
       = ((pullbackSectionNatIso E hσ).hom.app (kernel Q.q) ≫
@@ -332,7 +332,8 @@ theorem pullback_kernelTautologicalMapTwisted_eq_zero :
       have : MonoidalPreadditive X.Modules :=
         _root_.SheafOfModules.monoidalPreadditiveSheafTensor X.toRingedSpace.sheaf
       rw [← hnat, hv, MonoidalPreadditive.zero_whiskerRight, comp_zero]
-    exact (Preadditive.IsIso.comp_right_eq_zero _ _).mp h2
+    simpa using (cancel_mono (pullbackTensorComparison σ (tautologicalTwist E (symPieces E))
+      (inverseTautologicalTwist E))).mp (h2.trans zero_comp.symm)
   rw [kernelTautologicalMapTwisted, Functor.map_comp, hwhisker, zero_comp]
 
 /-! ### Factoring the twisted map through the ideal sheaf of the section -/
@@ -372,7 +373,7 @@ include e in
 0B3V's `inverseQuotientBaseChangeIso`, at the comparison `e` saying that `σ` classifies `Q`. -/
 def inverseTwistBaseChangeIso :
     (Scheme.Modules.pullback σ).obj (inverseTautologicalTwist E) ≅
-      Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1) :=
+      Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1) :=
   Stacks.ProjBundleInverseBaseChange.inverseQuotientBaseChangeIso σ
     (tautologicalTwist E (symPieces E)) Q.L e.symm
 
@@ -385,7 +386,7 @@ def pullbackSourceIso :
         ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q) ⊗
           inverseTautologicalTwist E) ≅
       kernel Q.q ⊗
-        Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1) :=
+        Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1) :=
   pullbackTensorComparisonIso σ
       ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q))
       (inverseTautologicalTwist E) ≪≫
@@ -396,7 +397,7 @@ def pullbackSourceIso :
 product of `monoidalSheafTensor` is `Stacks.SheafOfModules.Invertible.tensorProduct` by
 definition. -/
 theorem tensorProduct_eq_tensorObj (M N : X.Modules) :
-    Stacks.SheafOfModules.Invertible.tensorProduct X.presheaf X.ringCatSheaf.property M N = M ⊗ N :=
+    Stacks.SheafOfModules.Invertible.tensorProduct X.presheaf X.ringCatSheaf.2 M N = M ⊗ N :=
   rfl
 
 variable [IsImmersion σ]
@@ -405,7 +406,7 @@ include hσ e hqe in
 /-- **The canonical map of Stacks Tag 0B3V clause 3**: `ker(q) ⊗ L^{⊗ -1} ⟶ 𝒞_{σ(X)/𝐏(ℰ)}`. -/
 def conormalCanonicalMap :
     kernel Q.q ⊗
-        Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1) ⟶
+        Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1) ⟶
       Stacks.Conormal.conormalSheaf σ :=
   (pullbackSourceIso E Q hσ e).inv ≫
     (Scheme.Modules.pullback σ).map (idealSheafLift E Q hσ e hqe) ≫

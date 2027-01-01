@@ -104,7 +104,6 @@ public theorem quotient_map_mapSinglePlus_comp (G : C) :
   exact (congrArg (HomotopyCategory.quotient E (ComplexShape.up ℤ)).map
     (singleMapHomologicalComplex_inv_app_comp P Q 0 G)).trans (Functor.map_comp _ _ _)
 
-omit [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C] [EnoughInjectives D] in
 /-- **The comparison `((Q ∘ P)ℱ)[0] ⟶ (Q ∘ P)(ℱ[0])` in `D⁺`** is the comparison for `Q` at `Pℱ`
 followed by the class of `Q` of the comparison for `P` at `ℱ`. -/
 public theorem mapSingleFunctorCompQhIso_inv_app_comp (G : C) :
@@ -138,17 +137,17 @@ public theorem rightDerivedPlusUnitSingle_comp_compTrans (G : C) :
   have hnat := (rightDerivedPlusCompTrans P Q).naturality
     ((Functor.singleFunctorPlusIsoCompQh (A := C) 0).inv.app G)
   have hfac :
-      (P ⋙ Q).rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.singleFunctor C 0).obj G) ≫
+      (P ⋙ Q).rightDerivedFunctorPlusUnit.app ((HomotopyCategory.Plus.singleFunctor C 0).obj G) ≫
       (rightDerivedPlusCompTrans P Q).app
         ((HomotopyCategory.Plus.singleFunctor C 0 ⋙ DerivedCategory.Plus.Qh).obj G) =
-    Q.rightDerivedFunctorPlusUnith.app
+    Q.rightDerivedFunctorPlusUnit.app
         (P.mapHomotopyCategoryPlus.obj ((HomotopyCategory.Plus.singleFunctor C 0).obj G)) ≫
       Q.rightDerivedFunctorPlus.map
-        (P.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.singleFunctor C 0).obj G)) :=
+        (P.rightDerivedFunctorPlusUnit.app ((HomotopyCategory.Plus.singleFunctor C 0).obj G)) :=
     (rightDerivedPlusCompTrans_fac_app P Q
       ((HomotopyCategory.Plus.singleFunctor C 0).obj G)).trans
     (rightDerivedPlusCompUnit_app P Q ((HomotopyCategory.Plus.singleFunctor C 0).obj G))
-  have hu := Q.rightDerivedFunctorPlusUnith.naturality
+  have hu := Q.rightDerivedFunctorPlusUnit.naturality
     ((HomotopyCategory.Plus.quotient D).map ((mapSinglePlus P 0).app G))
   simp only [Functor.comp_map] at hnat hu
   simp only [rightDerivedPlusUnitSingle_app, Category.assoc]
@@ -180,7 +179,7 @@ public theorem quotient_map_mapSinglePlus_natTrans {F₁ F₂ : C ⥤ D} [F₁.A
   refine (HomotopyCategory.Plus.ι D).map_injective ?_
   refine ((HomotopyCategory.Plus.ι D).map_comp _ _).trans ?_
   refine Eq.trans ?_ ((HomotopyCategory.Plus.ι D).map_comp _ _).symm
-  change (HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
+  show (HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
         ((HomologicalComplex.singleMapHomologicalComplex F₁ (ComplexShape.up ℤ) 0).inv.app G) ≫
       (HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
         ((NatTrans.mapHomologicalComplex τ (ComplexShape.up ℤ)).app

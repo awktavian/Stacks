@@ -48,6 +48,13 @@ noncomputable section
 attribute [local instance] ModuleCat.hasLimitsOfSize ModuleCat.hasColimitsOfSize
 
 attribute [local implicit_reducible] CategoryTheory.cechComplexFunctor
+  HomologicalComplex₂.ofGradedObject
+  HomologicalComplex₂.flip
+  HomologicalComplex₂.flipFunctor
+  ComplexShape.Embedding.extendFunctor
+  CategoryTheory.Functor.mapBifunctorHomologicalComplex
+  CategoryTheory.Functor.mapBifunctorHomologicalComplexObj
+  CategoryTheory.GradedObject.mapBifunctor
   HomologicalComplex₂.totalFunctor
 
 variable {C : Type uC} [Category.{vC} C] [HasFiniteProducts C] {ι : Type u} (W : ι → C)
@@ -60,10 +67,10 @@ coefficient degree `c ≥ b`, pair the component of Čech degree `r` and coeffic
 with the restriction of `y` from the last vertex; zero for `c < b`. -/
 def rightMul (b : ℕ) (y : Cochain W (Q.X b) 0) {m N : ℤ} (hN : m + b = N) (z : TotX W P m) :
     TotX W T N := fun j =>
-  if hc : b ≤ j.val.2 then fun t =>
-    μc (j.val.2 - b) b j.val.2 (Nat.sub_add_cancel hc) (op (inter W t))
-      (z ⟨(j.val.1, j.val.2 - b), by have := j.property; omega⟩ t)
-      (cres W (Q.X b) (fun _ : Fin 1 => Fin.last j.val.1) t (y _))
+  if hc : b ≤ j.1.2 then fun t =>
+    μc (j.1.2 - b) b j.1.2 (Nat.sub_add_cancel hc) (op (inter W t))
+      (z ⟨(j.1.1, j.1.2 - b), by have := j.2; omega⟩ t)
+      (cres W (Q.X b) (fun _ : Fin 1 => Fin.last j.1.1) t (y _))
   else 0
 
 /-- Right multiplication on a summand of coefficient degree `c ≥ b`. -/
@@ -72,20 +79,20 @@ theorem rightMul_apply_of_le (b : ℕ) (y : Cochain W (Q.X b) 0) {m N : ℤ} (hN
     rightMul W μc b y hN z ⟨(r, c), hj⟩ t =
       μc (c - b) b c (Nat.sub_add_cancel hc) (op (inter W t))
         (z ⟨(r, c - b), by omega⟩ t) (cres W (Q.X b) (fun _ : Fin 1 => Fin.last r) t (y _)) := by
-  simp only [rightMul, dite_eq_left hc]
+  simp only [rightMul, dif_pos hc]
 
 /-- Right multiplication vanishes on a summand of coefficient degree `c < b`. -/
 theorem rightMul_apply_of_lt (b : ℕ) (y : Cochain W (Q.X b) 0) {m N : ℤ} (hN : m + b = N)
     (z : TotX W P m) (r c : ℕ) (hj : (r : ℤ) + c = N) (hc : c < b) :
     rightMul W μc b y hN z ⟨(r, c), hj⟩ = 0 := by
-  simp only [rightMul, dite_eq_right (Nat.not_le.mpr hc)]
+  simp only [rightMul, dif_neg (Nat.not_le.mpr hc)]
 
 
 /-- Right multiplication sends `0` to `0`. -/
 theorem rightMul_zero (b : ℕ) (y : Cochain W (Q.X b) 0) {m N : ℤ} (hN : m + b = N) :
     rightMul W μc b y hN 0 = 0 := by
   funext j
-  by_cases hc : b ≤ j.val.2 <;> simp [rightMul, hc]
+  by_cases hc : b ≤ j.1.2 <;> simp [rightMul, hc]
   rfl
 
 /-- Right multiplication is additive. -/
@@ -93,7 +100,7 @@ theorem rightMul_add (b : ℕ) (y : Cochain W (Q.X b) 0) {m N : ℤ} (hN : m + b
     (z z' : TotX W P m) :
     rightMul W μc b y hN (z + z') = rightMul W μc b y hN z + rightMul W μc b y hN z' := by
   funext j
-  by_cases hc : b ≤ j.val.2 <;> simp [rightMul, hc]
+  by_cases hc : b ≤ j.1.2 <;> simp [rightMul, hc]
   rfl
 
 /-- Right multiplication commutes with finite sums. -/
@@ -181,7 +188,7 @@ theorem π_cechAlexanderWhitney_zero {P' Q' T' : PresheafModules.{u} C R}
           ((π W Q' 0 (t ∘ Stacks.Cech.LinearCupProduct.backIdx r 0 r (by omega))).hom d)) := by
   have h := ConcreteCategory.congr_hom (cechAlexanderWhitney_comp_π W R μ r 0 t) (c ⊗ₜ d)
   refine h.trans ?_
-  change (μ.app (op (inter W t))).hom
+  show (μ.app (op (inter W t))).hom
       ((P'.map (interMap W t (Stacks.Cech.LinearCupProduct.frontIdx r (r + 0) (by omega))).op).hom
           ((π W P' r (t ∘ Stacks.Cech.LinearCupProduct.frontIdx r (r + 0) (by omega))).hom c) ⊗ₜ
         (Q'.map (interMap W t
@@ -228,7 +235,7 @@ theorem totalTo_ιTensorSource_cechCupProduct_zero
   rw [ConcreteCategory.comp_apply] at h3
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   refine h3.trans ?_
-  change (totSingle W T N r (a + b) _) ((cochainsIso W (T.X (a + b)) r).hom
+  show (totSingle W T N r (a + b) _) ((cochainsIso W (T.X (a + b)) r).hom
     ((cechCochainsMap W R (eM (a + b)).hom r).hom _)) = _
   congr 1
   funext t

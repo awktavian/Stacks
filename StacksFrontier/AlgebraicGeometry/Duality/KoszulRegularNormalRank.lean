@@ -107,7 +107,7 @@ theorem nonempty_basis_of_isQuasiRegular {A B M : Type*} [CommRing A] [CommRing 
     exact hf.coeff_mem_Jid a (by rwa [Jid, hI]) k
   · intro m _
     obtain ⟨x, hx⟩ := I.toCotangent_surjective (ψ m)
-    obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun A).mp (hI ▸ x.property :
+    obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun A).mp (hI ▸ x.2 :
       (x : A) ∈ Ideal.span (Set.range f))
     have hm : m = ∑ k, φ (a k) • v k := by
       apply ψ.injective
@@ -219,18 +219,18 @@ variable {X Y : Scheme.{u}} (i : X ⟶ Y) [IsClosedImmersion i]
 by a Koszul-regular sequence, whose length is the local generator count and whose open lies in the
 corresponding rank locus. -/
 private theorem exists_koszulRegular_chart (hi : IsKoszulRegularImmersion i) (x : X) :
-    ∃ (V : Y.affineOpens) (r : ℕ) (f : Fin r → Γ(Y, V.val)), i x ∈ V.val ∧
-      RingHom.ker (i.app V.val).hom = Ideal.span (Set.range f) ∧ Koszul.IsKoszulRegular f ∧
+    ∃ (V : Y.affineOpens) (r : ℕ) (f : Fin r → Γ(Y, V.1)), i x ∈ V.1 ∧
+      RingHom.ker (i.app V.1).hom = Ideal.span (Set.range f) ∧ Koszul.IsKoszulRegular f ∧
       localGeneratorCount (Y := Y.toRingedSpace) (definingIdealOfHom i) (i x) = r ∧
-      V.val ≤ rankLocus (Y := Y.toRingedSpace) (definingIdealOfHom i) r := by
+      V.1 ≤ rankLocus (Y := Y.toRingedSpace) (definingIdealOfHom i) r := by
   have hcl : i x ∈ closure (Set.range i.base) := subset_closure ⟨x, rfl⟩
   have hyS := (mem_idealQuotientSupport_definingIdealOfHom_iff i (i x)).mpr hcl
   obtain ⟨V, hxV, r, f, hker, hreg⟩ := (isKoszulRegularIdealSheaf_iff_kerGeneratedBy i).mp
     (isKoszulRegularIdealSheaf_definingIdealOfHom i hi) (i x) hcl
-  have hK := (isKoszulSequenceExactOn_iff_forall_germ_isKoszulRegular _ V.val f).mpr
-    ((forall_isKoszulRegular_germFamily_iff Y V.property f).mpr hreg)
+  have hK := (isKoszulSequenceExactOn_iff_forall_germ_isKoszulRegular _ V.1 f).mpr
+    ((forall_isKoszulRegular_germFamily_iff Y V.2 f).mpr hreg)
   have hG := Stacks.AlgebraicGeometry.isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span i
-    V.property f hker
+    V.2 f hker
   exact ⟨V, r, f, hxV, hker, hreg, localGeneratorCount_eq hK hG (i x) hxV hyS,
     le_rankLocus hK hG⟩
 
@@ -245,7 +245,7 @@ theorem normalRank_eq_localGeneratorCount (hi : IsKoszulRegularImmersion i) (x :
       localGeneratorCount (Y := Y.toRingedSpace) (definingIdealOfHom i) (i x) := by
   obtain ⟨V, r, f, hxV, hker, hreg, hcount, -⟩ := exists_koszulRegular_chart i hi x
   rw [hcount]
-  have hq : RingTheory.Sequence.IsQuasiRegular Γ(Y, V.val) (List.ofFn f) :=
+  have hq : RingTheory.Sequence.IsQuasiRegular Γ(Y, V.1) (List.ofFn f) :=
     Koszul.isQuasiRegular_of_isH1RegularOn ((Koszul.isH1RegularOn_self_iff f).2 hreg.isH1Regular)
   have hC := isFiniteLocallyFree_conormalSheaf_of_isQuasiRegularImmersion i
     (isQuasiRegularImmersion_of_isH1RegularImmersion i
@@ -254,7 +254,7 @@ theorem normalRank_eq_localGeneratorCount (hi : IsKoszulRegularImmersion i) (x :
         (@Stacks.Chow.fiberRank_eq_moduleRank X (Stacks.Divisors.normalSheaf i)
           (isFiniteLocallyFree_normalSheaf i hi) x).symm
     _ = fiberRank (Stacks.Conormal.conormalSheaf i) x := fiberRank_dualSheaf _ hC x
-    _ = r := Stacks.Conormal.fiberRank_conormalSheaf_eq_of_isQuasiRegular i V.property
+    _ = r := Stacks.Conormal.fiberRank_conormalSheaf_eq_of_isQuasiRegular i V.2
         (le_top.trans_eq (Stacks.Conormal.coborderRange_eq_top i).symm) f hq hker hxV
 
 /-- **The rank loci of the ideal and of the normal sheaf correspond.** For a Koszul-regular closed
@@ -264,7 +264,7 @@ rank `n`. -/
 theorem preimage_rankLocus_definingIdealOfHom (hi : IsKoszulRegularImmersion i) (n : ℤ) :
     i ⁻¹ᵁ (rankLocus (Y := Y.toRingedSpace) (definingIdealOfHom i) n) = normalRankLocus i hi n := by
   ext x
-  change i x ∈ rankLocus (Y := Y.toRingedSpace) (definingIdealOfHom i) n ↔
+  show i x ∈ rankLocus (Y := Y.toRingedSpace) (definingIdealOfHom i) n ↔
     x ∈ normalRankLocus i hi n
   rw [mem_normalRankLocus, normalRank_eq_localGeneratorCount i hi x]
   have hyS := (mem_idealQuotientSupport_definingIdealOfHom_iff i (i x)).mpr

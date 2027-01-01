@@ -148,13 +148,13 @@ private theorem exists_represented_widePullback
         change Fin 1 at i
         have hi : i = 0 := Subsingleton.elim _ _
         subst i
-        change t.π 0 ≫ F.map (p 0) = t.π 0
+        show t.π 0 ≫ F.map (p 0) = t.π 0
         simp [p]
       · intro t m hb hm
         change t.pt ⟶ F.obj (Y 0) at m
         have hm0 := hm 0
         change m ≫ F.map (p 0) = t.π 0 at hm0
-        change m = t.π 0
+        show m = t.π 0
         simpa [p] using hm0
     · simpa [p] using M.id_mem (Y 0)
   | succ n ih =>
@@ -265,15 +265,15 @@ private theorem contains_affineOpen
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (T : AlgebraicGeometry.BigFppfOver B S hS)
     (V : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T).affineOpens) :
-    B.Contains V.val.toScheme :=
-  (Scheme.size_coe_opens_le _ V.val).trans_lt T.left.property
+    B.Contains V.1.toScheme :=
+  (Scheme.size_coe_opens_le _ V.1).trans_lt T.left.2
 
 private noncomputable def affineOpenObject
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (T : AlgebraicGeometry.BigFppfOver B S hS)
     (V : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T).affineOpens) :
     AlgebraicGeometry.BigFppfOver B S hS := by
-  let m : B.obj (contains_affineOpen B S hS T V) ⟶ T.left := B.inclusion.preimage V.val.ι
+  let m : B.obj (contains_affineOpen B S hS T V) ⟶ T.left := B.inclusion.preimage V.1.ι
   exact Over.mk (m ≫ T.hom)
 
 private noncomputable def affineOpenInclusion
@@ -282,7 +282,7 @@ private noncomputable def affineOpenInclusion
     (V : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T).affineOpens) :
     affineOpenObject B S hS T V ⟶ T := by
   let m : B.inclusion.obj (B.obj (contains_affineOpen B S hS T V)) ⟶
-    B.inclusion.obj T.left := V.val.ι
+    B.inclusion.obj T.left := V.1.ι
   exact Over.homMk (B.inclusion.preimage m) (by simp [affineOpenObject, m])
 
 private theorem affineOpenInclusion_map
@@ -290,10 +290,10 @@ private theorem affineOpenInclusion_map
     (T : AlgebraicGeometry.BigFppfOver B S hS)
     (V : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T).affineOpens) :
     (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-        (affineOpenInclusion B S hS T V) = V.val.ι := by
+        (affineOpenInclusion B S hS T V) = V.1.ι := by
   let vhom : B.inclusion.obj (B.obj (contains_affineOpen B S hS T V)) ⟶
-    B.inclusion.obj T.left := V.val.ι
-  change B.inclusion.map (B.inclusion.preimage vhom) = vhom
+    B.inclusion.obj T.left := V.1.ι
+  show B.inclusion.map (B.inclusion.preimage vhom) = vhom
   exact B.inclusion.map_preimage vhom
 
 private theorem affineOpen_fieldPoint_factors
@@ -302,7 +302,7 @@ private theorem affineOpen_fieldPoint_factors
     (V : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T).affineOpens)
     (p : AlgebraicGeometry.Space.FieldValuedPoint B S hS (yoneda.obj T))
     (hp : AlgebraicGeometry.Space.schemePoint B S hS T p ∈
-      (V.val : Set ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T))) :
+      (V.1 : Set ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T))) :
     ∃ q : AlgebraicGeometry.Space.FieldValuedPoint B S hS
         (yoneda.obj (affineOpenObject B S hS T V)),
       AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj (affineOpenObject B S hS T V))
@@ -320,19 +320,19 @@ private theorem affineOpen_fieldPoint_factors
     have hz : z = IsLocalRing.closedPoint p.carrier := by
       exact (inferInstance : Subsingleton (PrimeSpectrum p.carrier)).elim _ _
     subst z
-    let : AlgebraicGeometry.IsOpenImmersion V.val.ι := inferInstance
+    let : AlgebraicGeometry.IsOpenImmersion V.1.ι := inferInstance
     have hmem : Q.map p.value (IsLocalRing.closedPoint p.carrier) ∈
-        (V.val : Set (Q.obj T)) := by
+        (V.1 : Set (Q.obj T)) := by
       simpa [AlgebraicGeometry.Space.schemePoint, Q] using hp
     have hopen : Q.map p.value (IsLocalRing.closedPoint p.carrier) ∈
-        (V.val.ι).opensRange := by
+        (V.1.ι).opensRange := by
       rw [Scheme.Opens.opensRange_ι]
       exact hmem
     rcases (Scheme.Hom.mem_opensRange).mp hopen with ⟨z, hz⟩
     exact ⟨z, by rw [affineOpenInclusion_map]; exact hz⟩
   let : AlgebraicGeometry.IsOpenImmersion (Q.map (affineOpenInclusion B S hS T V)) := by
     exact (affineOpenInclusion_map B S hS T V).symm ▸
-      (inferInstance : AlgebraicGeometry.IsOpenImmersion V.val.ι)
+      (inferInstance : AlgebraicGeometry.IsOpenImmersion V.1.ι)
   let ψ : Spec (.of p.carrier) ⟶
       Q.obj (affineOpenObject B S hS T V) :=
     AlgebraicGeometry.IsOpenImmersion.lift (Q.map (affineOpenInclusion B S hS T V))
@@ -344,7 +344,7 @@ private theorem affineOpen_fieldPoint_factors
       (show B.inclusion.obj A.left ⟶
         B.inclusion.obj (affineOpenObject B S hS T V).left from ψ)
   have hk : B.inclusion.map k = ψ := by
-    change B.inclusion.map
+    show B.inclusion.map
       (B.inclusion.preimage
         (show B.inclusion.obj A.left ⟶
           B.inclusion.obj (affineOpenObject B S hS T V).left from ψ)) = ψ
@@ -354,11 +354,11 @@ private theorem affineOpen_fieldPoint_factors
     rw [B.inclusion.map_comp]
     have hj : Q.map (affineOpenInclusion B S hS T V) ≫
         B.inclusion.map T.hom = B.inclusion.map (affineOpenObject B S hS T V).hom := by
-      change B.inclusion.map (affineOpenInclusion B S hS T V).left ≫
+      show B.inclusion.map (affineOpenInclusion B S hS T V).left ≫
         B.inclusion.map T.hom = B.inclusion.map (affineOpenObject B S hS T V).hom
       rw [← B.inclusion.map_comp, (affineOpenInclusion B S hS T V).w]
     have hpv : Q.map p.value ≫ B.inclusion.map T.hom = B.inclusion.map A.hom := by
-      change B.inclusion.map p.value.left ≫ B.inclusion.map T.hom =
+      show B.inclusion.map p.value.left ≫ B.inclusion.map T.hom =
         B.inclusion.map A.hom
       rw [← B.inclusion.map_comp, p.value.w]
       rfl
@@ -369,7 +369,7 @@ private theorem affineOpen_fieldPoint_factors
     have hleft : k ≫ (affineOpenInclusion B S hS T V).left = p.value.left := by
       apply B.inclusion.map_injective
       rw [B.inclusion.map_comp, hk]
-      change ψ ≫ Q.map (affineOpenInclusion B S hS T V) = Q.map p.value
+      show ψ ≫ Q.map (affineOpenInclusion B S hS T V) = Q.map p.value
       exact hψ
     exact hleft
   let q : AlgebraicGeometry.Space.FieldValuedPoint B S hS
@@ -409,11 +409,11 @@ private theorem affineOpen_yoneda_cover
     MorphismProperty Scheme.{u}) G
   refine ⟨?_, ?_⟩
   · intro V
-    change Q.presheaf (yoneda.map (affineOpenInclusion B S hS T V))
+    show Q.presheaf (yoneda.map (affineOpenInclusion B S hS T V))
     apply (MorphismProperty.relative_map_iff (P := Q)).2
-    change AlgebraicGeometry.IsOpenImmersion (G.map (affineOpenInclusion B S hS T V))
+    show AlgebraicGeometry.IsOpenImmersion (G.map (affineOpenInclusion B S hS T V))
     exact (affineOpenInclusion_map B S hS T V).symm ▸
-      (inferInstance : AlgebraicGeometry.IsOpenImmersion V.val.ι)
+      (inferInstance : AlgebraicGeometry.IsOpenImmersion V.1.ι)
   · intro x
     obtain ⟨p, rfl⟩ := Quot.exists_rep x
     obtain ⟨_, ⟨V₀, hV₀, rfl⟩, hxV₀, -⟩ := G.obj T |>.isBasis_affineOpens.exists_subset_of_mem_open
@@ -495,13 +495,13 @@ private theorem bounded_representative_over
     X j := Over.mk (Rfamily.f j ≫ E.1.hom)
     f j := Over.homMk (Rfamily.f j) (by simp) }⟩
   refine ⟨F, rfl, ?_, β', ?_, ?_⟩
-  · change T.IsCovering
+  · show T.IsCovering
       ⟨(Over.forget X).obj E.1, Rfamily⟩
     exact hR
   · intro j
     let eL : (F.2.X j).left ≅ (E.2.X (β' j)).left := eqToIso (hX'' j)
     refine Over.isoMk eL ?_
-    change eqToHom (hX'' j) ≫ (E.2.X (β' j)).hom =
+    show eqToHom (hX'' j) ≫ (E.2.X (β' j)).hom =
       Rfamily.f j ≫ E.1.hom
     calc
       eqToHom (hX'' j) ≫ (E.2.X (β' j)).hom =
@@ -511,7 +511,7 @@ private theorem bounded_representative_over
         rw [← Category.assoc, ← hf'' j]
   · intro j
     apply Over.OverMorphism.ext
-    change (eqToHom (hX'' j) ≫ (E.2.f (β' j)).left) = Rfamily.f j
+    show (eqToHom (hX'' j) ≫ (E.2.f (β' j)).left) = Rfamily.f j
     rw [← hf'' j]
 
 private theorem cech_of_covering
@@ -542,7 +542,7 @@ private theorem cech_of_covering
 private noncomputable def schemeFamilyCover
     {S : Scheme.{u}} (T : AlgebraicGeometry.BigFppfSpaceSite S) {X : T.Spaces}
     (U : Over X) {I : Type (u + 2)} (Y : I → T.Schemes)
-    (f : ∀ i, yoneda.obj (Y i) ⟶ U.left.obj) : Covering (Over X) :=
+    (f : ∀ i, yoneda.obj (Y i) ⟶ U.left.1) : Covering (Over X) :=
   ⟨U, {
     I₀ := I
     X i := Over.mk (ObjectProperty.homMk
@@ -561,12 +561,12 @@ private theorem cech_of_represented_family
     (M : MorphismProperty Scheme.{u}) [M.IsMultiplicative] [M.IsStableUnderBaseChange]
     (hME : M ≤ @Etale.{u}) (Q : T.Schemes → Prop)
     (hP : ∀ (V : Over X) (A : T.Schemes), Q A →
-      (V.left.obj ≅ yoneda.obj A) →
+      (V.left.1 ≅ yoneda.obj A) →
       AlgebraicGeometry.Space.IsFlat T.schemeSite S T.scheme_mem V.hom.hom →
       AlgebraicGeometry.Space.IsLocallyOfFinitePresentation T.schemeSite S T.scheme_mem
         V.hom.hom → P V)
     (U : Over X) {I : Type (u + 2)} (Y : I → T.Schemes)
-    (f : ∀ i, yoneda.obj (Y i) ⟶ U.left.obj)
+    (f : ∀ i, yoneda.obj (Y i) ⟶ U.left.1)
     (hcov : AlgebraicGeometry.Space.IsFppfCovering T.schemeSite S T.scheme_mem
       (fun i => yoneda.obj (Y i)) f)
     (hf : ∀ i, (M.inverseImage
@@ -589,7 +589,7 @@ private theorem cech_of_represented_family
     (liftConeIsLimit T (f := fun k => E.2.f (i k)) d hA hd)
   let J := Over.forget X ⋙ ObjectProperty.ι
     (AlgebraicGeometry.IsAlgebraicSpace T.schemeSite S T.scheme_mem)
-  let e' : c.pt.left.obj ≅ yoneda.obj A := J.mapIso e
+  let e' : c.pt.left.1 ≅ yoneda.obj A := J.mapIso e
   have hbe : (MorphismProperty.inverseImage (@Etale.{u})
       (AlgebraicGeometry.BigFppfOver.toScheme T.schemeSite S T.scheme_mem)).presheaf b :=
     MorphismProperty.relative_monotone (fun _ _ g hg => hME _ hg) b hb
@@ -612,7 +612,7 @@ private theorem cech_of_represented_family
 
 private theorem affineOpen_cover_of_iso
     {S : Scheme.{u}} (T : AlgebraicGeometry.BigFppfSpaceSite S)
-    (F : T.Spaces) (A : T.Schemes) (e : F.obj ≅ yoneda.obj A) :
+    (F : T.Spaces) (A : T.Schemes) (e : F.1 ≅ yoneda.obj A) :
     AlgebraicGeometry.Space.IsFppfCovering T.schemeSite S T.scheme_mem
       (fun i : ULift.{u + 2} ((AlgebraicGeometry.BigFppfOver.toScheme
         T.schemeSite S T.scheme_mem).obj A).affineOpens =>
@@ -626,7 +626,7 @@ private theorem affineOpen_cover_of_iso
   · intro i
     exact (MorphismProperty.cancel_right_of_respectsIso _ _ e.inv).2 (hcov.1 i.down)
   · intro x
-    obtain ⟨i, z, hz⟩ := hcov.2 (AlgebraicGeometry.Space.pointsMap _ _ _ F.obj e.hom x)
+    obtain ⟨i, z, hz⟩ := hcov.2 (AlgebraicGeometry.Space.pointsMap _ _ _ F.1 e.hom x)
     refine ⟨⟨i⟩, z, ?_⟩
     rw [AlgebraicGeometry.Space.pointsMap_comp_apply, hz,
       ← AlgebraicGeometry.Space.pointsMap_comp_apply, e.hom_inv_id,
@@ -643,17 +643,17 @@ private theorem cech_of_affineOpen_cover
     (M : MorphismProperty Scheme.{u}) [M.IsMultiplicative] [M.IsStableUnderBaseChange]
     (hME : M ≤ @Etale.{u}) (Q : T.Schemes → Prop)
     (hP : ∀ (V : Over X) (A : T.Schemes), Q A →
-      (V.left.obj ≅ yoneda.obj A) →
+      (V.left.1 ≅ yoneda.obj A) →
       AlgebraicGeometry.Space.IsFlat T.schemeSite S T.scheme_mem V.hom.hom →
       AlgebraicGeometry.Space.IsLocallyOfFinitePresentation T.schemeSite S T.scheme_mem
         V.hom.hom → P V)
-    (U : Over X) (A : T.Schemes) (e : U.left.obj ≅ yoneda.obj A)
+    (U : Over X) (A : T.Schemes) (e : U.left.1 ≅ yoneda.obj A)
     (hM : ∀ V : ((AlgebraicGeometry.BigFppfOver.toScheme
-      T.schemeSite S T.scheme_mem).obj A).affineOpens, M V.val.ι)
+      T.schemeSite S T.scheme_mem).obj A).affineOpens, M V.1.ι)
     (hQ : ∀ (Z : T.Schemes)
       (V : ((AlgebraicGeometry.BigFppfOver.toScheme T.schemeSite S T.scheme_mem).obj A).affineOpens)
       (g : (AlgebraicGeometry.BigFppfOver.toScheme T.schemeSite S T.scheme_mem).obj Z ⟶
-        V.val.toScheme),
+        V.1.toScheme),
       M g → Q Z)
     (hUF : AlgebraicGeometry.Space.IsFlat T.schemeSite S T.scheme_mem U.hom.hom)
     (hUL : AlgebraicGeometry.Space.IsLocallyOfFinitePresentation T.schemeSite S T.scheme_mem
@@ -668,7 +668,7 @@ private theorem cech_of_affineOpen_cover
   · intro i
     apply (MorphismProperty.cancel_right_of_respectsIso _ _ e.inv).2
     apply MorphismProperty.relative_map
-    change M ((AlgebraicGeometry.BigFppfOver.toScheme T.schemeSite S T.scheme_mem).map _)
+    show M ((AlgebraicGeometry.BigFppfOver.toScheme T.schemeSite S T.scheme_mem).map _)
     rw [affineOpenInclusion_map]
     exact hM i.down
   · intro Z i g hg
@@ -687,14 +687,14 @@ public theorem holds_of_affine_of_cechLocal
         (c : WidePullbackCone (fun k : Fin (n + 1) => E.2.f (i k))),
         IsLimit c → P c.pt) → P E.1)
     (haffine : ∀ U : Over X,
-      AlgebraicGeometry.Space.IsAffineSpace T.schemeSite S T.scheme_mem U.left.obj →
+      AlgebraicGeometry.Space.IsAffineSpace T.schemeSite S T.scheme_mem U.left.1 →
       AlgebraicGeometry.Space.IsFlat T.schemeSite S T.scheme_mem U.hom.hom →
       AlgebraicGeometry.Space.IsLocallyOfFinitePresentation T.schemeSite S T.scheme_mem
         U.hom.hom → P U) :
     P (Over.mk (𝟙 X)) := by
   let G := AlgebraicGeometry.BigFppfOver.toScheme T.schemeSite S T.scheme_mem
   have hsep : ∀ (V : Over X) (A : T.Schemes), Scheme.IsSeparated (G.obj A) →
-      (V.left.obj ≅ yoneda.obj A) →
+      (V.left.1 ≅ yoneda.obj A) →
       AlgebraicGeometry.Space.IsFlat T.schemeSite S T.scheme_mem V.hom.hom →
       AlgebraicGeometry.Space.IsLocallyOfFinitePresentation T.schemeSite S T.scheme_mem
         V.hom.hom → P V := by
@@ -713,16 +713,16 @@ public theorem holds_of_affine_of_cechLocal
       (fun A => IsAffine (G.obj A))
       (fun V A hA e => haffine V ⟨A, hA, ⟨e⟩⟩) V A e
       (fun W => ⟨inferInstance, by
-        let : IsAffine W.val.toScheme := W.property
-        have : AlgebraicGeometry.IsAffineHom (W.val.ι ≫ terminal.from (G.obj A)) := by
+        let : IsAffine W.1.toScheme := W.2
+        have : AlgebraicGeometry.IsAffineHom (W.1.ι ≫ terminal.from (G.obj A)) := by
           rw [terminal.comp_from]; infer_instance
-        exact AlgebraicGeometry.IsAffineHom.of_comp W.val.ι (terminal.from (G.obj A))⟩) ?_ hF hL
+        exact AlgebraicGeometry.IsAffineHom.of_comp W.1.ι (terminal.from (G.obj A))⟩) ?_ hF hL
     intro Z W g hg
-    let : IsAffine W.val.toScheme := W.property
+    let : IsAffine W.1.toScheme := W.2
     let : AlgebraicGeometry.IsAffineHom g := hg.2
     exact AlgebraicGeometry.isAffine_of_isAffineHom g
   have hscheme : ∀ (V : Over X) (A : T.Schemes),
-      (V.left.obj ≅ yoneda.obj A) →
+      (V.left.1 ≅ yoneda.obj A) →
       AlgebraicGeometry.Space.IsFlat T.schemeSite S T.scheme_mem V.hom.hom →
       AlgebraicGeometry.Space.IsLocallyOfFinitePresentation T.schemeSite S T.scheme_mem
         V.hom.hom → P V := by
@@ -733,15 +733,15 @@ public theorem holds_of_affine_of_cechLocal
       (fun A => Scheme.IsSeparated (G.obj A)) hsep V A e
       (fun W => inferInstance) ?_ hF hL
     intro Z W g hg
-    let : IsAffine W.val.toScheme := W.property
+    let : IsAffine W.1.toScheme := W.2
     let : AlgebraicGeometry.IsOpenImmersion g := hg
     constructor
     rw [← terminal.comp_from g]
     infer_instance
   obtain ⟨A, f, hfS, hfE⟩ := X.property.exists_atlas
-  have hid : AlgebraicGeometry.Space.IsEtale T.schemeSite S T.scheme_mem (𝟙 X.obj) :=
+  have hid : AlgebraicGeometry.Space.IsEtale T.schemeSite S T.scheme_mem (𝟙 X.1) :=
     fun _ _ ha => by simpa using ha
-  have hFP := etale_is_flat_and_locallyOfFinitePresentation X.property (𝟙 X.obj) hid
+  have hFP := etale_is_flat_and_locallyOfFinitePresentation X.property (𝟙 X.1) hid
   apply cech_of_represented_family T X P hcech (@Etale : MorphismProperty Scheme.{u})
     le_rfl (fun _ => True) (fun V A _ => hscheme V A) (Over.mk (𝟙 X))
     (fun _ : ULift.{u+2} PUnit.{1} => A) (fun _ => f) ?_ (fun _ => hfE)
@@ -754,7 +754,7 @@ public theorem holds_of_affine_of_cechLocal
   ext x
   simp only [Set.mem_iUnion, Set.mem_range, Set.mem_univ, iff_true]
   obtain ⟨z, hz⟩ := (AlgebraicGeometry.Space.presheafSurjective_iff_isSurjective_yoneda
-    T.schemeSite S T.scheme_mem X.obj X.property A f).mp hfS x
+    T.schemeSite S T.scheme_mem X.1 X.property A f).mp hfS x
   exact ⟨⟨PUnit.unit⟩, z, hz⟩
 
 

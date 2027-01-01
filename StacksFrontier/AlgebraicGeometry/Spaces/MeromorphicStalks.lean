@@ -345,13 +345,13 @@ a nonzerodivisor on the whole of that open, i.e. a regular section over a refine
 neighbourhood.  Its germ is the original element. -/
 theorem nonZeroDivisors_le_regularSectionsStalk (X : AlgebraicSpaces B S hS)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    (x : GeometricPoint B S hS X.obj) :
-    (etaleLocalRing B S hS X.obj x)⁰ ≤ regularSectionsStalk x := by
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (x : GeometricPoint B S hS X.1) :
+    (etaleLocalRing B S hS X.1 x)⁰ ≤ regularSectionsStalk x := by
   intro a ha
-  obtain ⟨V, f, hVf⟩ := (spaceGerms_isColimit (x := x) X.property).ι_jointly_surjective a
+  obtain ⟨V, f, hVf⟩ := (spaceGerms_isColimit (x := x) X.2).ι_jointly_surjective a
   obtain ⟨V⟩ := V
-  have hVf' : etaleLocalRingGerm B S hS X.obj x (op V) f = a := hVf
+  have hVf' : etaleLocalRingGerm B S hS X.1 x (op V) f = a := hVf
   have hEt : IsEtale B S hS V.chart.obj.hom :=
     (isEtale_iff_presheaf_of_yoneda B S hS V.chart.obj.hom).mpr V.chart.property
   -- hypothesis (b), read on the chart
@@ -363,20 +363,20 @@ theorem nonZeroDivisors_le_regularSectionsStalk (X : AlgebraicSpaces B S hS)
       genericPoints (chartScheme V.chart) := by
     intro y hy
     have hcp : ChartPoint B S hS V.chart.obj.left V.chart.obj.hom y
-        (chartSchemeToPoints B S hS X.obj V.chart y) :=
+        (chartSchemeToPoints B S hS X.1 V.chart y) :=
       ⟨canonicalSiteFieldPoint B S hS V.chart.obj.left y,
         canonicalSiteFieldPoint_point B S hS V.chart.obj.left y, rfl⟩
-    exact (localRingDimension_eq_zero_iff_all_etale_genericPoints B S hS X.property _).mp
+    exact (localRingDimension_eq_zero_iff_all_etale_genericPoints B S hS X.2 _).mp
       (hwa _ (mem_weaklyAssociatedPointsOfSpace_chartSchemeToPoints B S hS X V.chart y hy))
       V.chart.obj.left V.chart.obj.hom y hEt hcp
   -- the germ of `f` in the local ring of the chart is a nonzerodivisor
-  have hregY : (chartScheme V.chart).presheaf.germ ⊤ (chartPoint B S hS X.obj V) trivial f ∈
-      ((chartScheme V.chart).presheaf.stalk (chartPoint B S hS X.obj V))⁰ := by
+  have hregY : (chartScheme V.chart).presheaf.germ ⊤ (chartPoint B S hS X.1 V) trivial f ∈
+      ((chartScheme V.chart).presheaf.stalk (chartPoint B S hS X.1 V))⁰ := by
     rw [← isSMulRegular_iff_mem_nonZeroDivisors]
-    rw [← isSMulRegular_etaleLocalRing_iff_germ B S hS X.obj X.property x V f, hVf']
+    rw [← isSMulRegular_etaleLocalRing_iff_germ B S hS X.1 X.2 x V f, hVf']
     exact (isSMulRegular_iff_mem_nonZeroDivisors a).mpr ha
   obtain ⟨O, hO, huO, hregO⟩ := exists_isAffineOpen_isSMulRegular_restrict
-    (chartScheme V.chart) hassY hfinY (chartPoint B S hS X.obj V) f hregY
+    (chartScheme V.chart) hassY hfinY (chartPoint B S hS X.1 V) f hregY
   -- the shrunken chart
   set N := openNeighborhoodRefinement B S hS V O huO with hN
   have hIsAff : IsAffine O.toScheme := hO
@@ -385,15 +385,15 @@ theorem nonZeroDivisors_le_regularSectionsStalk (X : AlgebraicSpaces B S hS)
       (isSMulRegular_res_top_congr O.ι_image_top f hregO)
   have hreg2 : IsRegularSectionOn O.toScheme.toLocallyRingedSpace ⊤ (Scheme.Γ.map O.ι.op f) :=
     (isRegularSectionOn_top_iff_mem_nonZeroDivisors O.toScheme _).mpr hnd
-  have hval : (structurePresheaf B S hS X.obj).map N.hom.hom.op f = Scheme.Γ.map O.ι.op f :=
-    congrArg (fun k : smallEtaleScheme B S hS X.obj N.left.chart ⟶ chartScheme V.chart =>
+  have hval : (structurePresheaf B S hS X.1).map N.hom.hom.op f = Scheme.Γ.map O.ι.op f :=
+    congrArg (fun k : smallEtaleScheme B S hS X.1 N.left.chart ⟶ chartScheme V.chart =>
       Scheme.Γ.map k.op f) (neighborhoodChartMap_openNeighborhoodRefinement B S hS V O huO)
-  have hRS : IsRegularSection B S hS X.obj N.left.chart
-      ((structurePresheaf B S hS X.obj).map N.hom.hom.op f) := by
+  have hRS : IsRegularSection B S hS X.1 N.left.chart
+      ((structurePresheaf B S hS X.1).map N.hom.hom.op f) := by
     rw [hval]; exact hreg2
-  have hgerm : etaleLocalRingGerm B S hS X.obj x (op N.left)
-      ((structurePresheaf B S hS X.obj).map N.hom.hom.op f) =
-      etaleLocalRingGerm B S hS X.obj x (op V) f :=
+  have hgerm : etaleLocalRingGerm B S hS X.1 x (op N.left)
+      ((structurePresheaf B S hS X.1).map N.hom.hom.op f) =
+      etaleLocalRingGerm B S hS X.1 x (op V) f :=
     etaleLocalRingGerm_map N.hom f
   rw [← hVf', ← hgerm]
   exact etaleLocalRingGerm_mem_regularSectionsStalk (op N.left) hRS
@@ -407,10 +407,10 @@ sections is exactly the set of nonzerodivisors of the étale local ring `𝒪_{X
 nonzerodivisors of the étale local ring"]
 theorem regularSectionsStalk_eq_nonZeroDivisors (X : AlgebraicSpaces B S hS)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
-    (x : GeometricPoint B S hS X.obj) :
-    regularSectionsStalk x = (etaleLocalRing B S hS X.obj x)⁰ :=
-  le_antisymm (regularSectionsStalk_le_nonZeroDivisors X.property x)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (x : GeometricPoint B S hS X.1) :
+    regularSectionsStalk x = (etaleLocalRing B S hS X.1 x)⁰ :=
+  le_antisymm (regularSectionsStalk_le_nonZeroDivisors X.2 x)
     (nonZeroDivisors_le_regularSectionsStalk B S hS X hwa hfin x)
 
 end Converse
@@ -419,30 +419,30 @@ end Converse
 
 section MeromorphicStalk
 
-variable (B) (S) (hS) (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+variable (B) (S) (hS) (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
 
 /-- The multiplicative subpresheaf `𝒮_X` of regular sections of the structure sheaf of `X`. -/
 noncomputable abbrev regularSubpresheaf :
-    RingedSite.MultiplicativeSubpresheaf (smallEtaleRingedSite B S hS X.obj X.property) :=
-  regularSectionsSubpresheaf B S hS X.obj X.property
+    RingedSite.MultiplicativeSubpresheaf (smallEtaleRingedSite B S hS X.1 X.2) :=
+  regularSectionsSubpresheaf B S hS X.1 X.2
 
 /-- The presheaf `U ↦ 𝒮_X(U)⁻¹ 𝒪_X(U)` whose sheafification is the sheaf of meromorphic
 functions `𝒦_X` of Stacks 0EN3. -/
 noncomputable abbrev regularLocalizationPresheaf :
-    (SmallEtale B S hS X.obj)ᵒᵖ ⥤ CommRingCat.{u} :=
+    (SmallEtale B S hS X.1)ᵒᵖ ⥤ CommRingCat.{u} :=
   (regularSubpresheaf B S hS X).localizationPresheaf
 
 /-- The stalk at the geometric point `x` of the presheaf of sectionwise localizations, taken
 as the fibre at the point of the small étale site determined by `x` (Stacks 04K0). -/
 noncomputable abbrev regularLocalizationStalk : CommRingCat.{u} :=
-  ((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
+  ((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
     (regularLocalizationPresheaf B S hS X)
 
 /-- The canonical map from the étale local ring at `x` to the stalk of the presheaf of
 sectionwise localizations. -/
 noncomputable def toRegularLocalizationStalk :
-    etaleLocalRing B S hS X.obj x →+* regularLocalizationStalk B S hS X x :=
-  (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).map
+    etaleLocalRing B S hS X.1 x →+* regularLocalizationStalk B S hS X x :=
+  (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).map
       (regularSubpresheaf B S hS X).toLocalizationPresheaf).hom.comp
     (pointStalkRingEquiv B S hS X x).symm.toRingHom
 
@@ -451,20 +451,20 @@ neighbourhood to the germ of its image in the sectionwise localization over that
 neighbourhood. -/
 theorem toRegularLocalizationStalk_germ (N : SmallEtaleNeighborhood x)
     (a : (smallEtaleRingedTopos B S hS X).O.obj.obj (op N.chart)) :
-    toRegularLocalizationStalk B S hS X x (etaleLocalRingGerm B S hS X.obj x (op N) a) =
-      (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber N.chart ⟨N.point, N.point_comp⟩
+    toRegularLocalizationStalk B S hS X x (etaleLocalRingGerm B S hS X.1 x (op N) a) =
+      (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber N.chart ⟨N.point, N.point_comp⟩
         (regularLocalizationPresheaf B S hS X)
         (((regularSubpresheaf B S hS X).toLocalizationPresheaf.app (op N.chart)).hom a) := by
   have hsymm : (pointStalkRingEquiv B S hS X x).symm
-      (etaleLocalRingGerm B S hS X.obj x (op N) a) =
-      (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber N.chart ⟨N.point, N.point_comp⟩
+      (etaleLocalRingGerm B S hS X.1 x (op N) a) =
+      (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber N.chart ⟨N.point, N.point_comp⟩
         (smallEtaleRingedTopos B S hS X).O.obj a := by
     rw [← pointStalkRingEquiv_germ_neighborhood B S hS X x N a, RingEquiv.symm_apply_apply]
-  change ((etaleSitePoint B S hS X.obj x X.property).presheafFiber.map
+  show ((etaleSitePoint B S hS X.1 x X.2).presheafFiber.map
       (regularSubpresheaf B S hS X).toLocalizationPresheaf)
-    ((pointStalkRingEquiv B S hS X x).symm (etaleLocalRingGerm B S hS X.obj x (op N) a)) = _
+    ((pointStalkRingEquiv B S hS X x).symm (etaleLocalRingGerm B S hS X.1 x (op N) a)) = _
   rw [hsymm]
-  exact (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber_naturality_apply
+  exact (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber_naturality_apply
     (regularSubpresheaf B S hS X).toLocalizationPresheaf N.chart
     ⟨N.point, N.point_comp⟩ a
 
@@ -474,12 +474,12 @@ of the stalk: the germ of a regular section becomes a unit already over one neig
 every germ of a sectionwise fraction is a fraction of germs, and two germs with the same image
 agree after multiplying by the germ of a regular section over a common refinement. -/
 theorem isLocalization_regularLocalizationStalk :
-    letI : Algebra (etaleLocalRing B S hS X.obj x) (regularLocalizationStalk B S hS X x) :=
+    letI : Algebra (etaleLocalRing B S hS X.1 x) (regularLocalizationStalk B S hS X x) :=
       (toRegularLocalizationStalk B S hS X x).toAlgebra
     IsLocalization (regularSectionsStalk x) (regularLocalizationStalk B S hS X x) := by
-  let _ : Algebra (etaleLocalRing B S hS X.obj x) (regularLocalizationStalk B S hS X x) :=
+  let _ : Algebra (etaleLocalRing B S hS X.1 x) (regularLocalizationStalk B S hS X x) :=
     (toRegularLocalizationStalk B S hS X x).toAlgebra
-  have halg : (algebraMap (etaleLocalRing B S hS X.obj x)
+  have halg : (algebraMap (etaleLocalRing B S hS X.1 x)
       (regularLocalizationStalk B S hS X x)) = toRegularLocalizationStalk B S hS X x := rfl
   rw [_root_.isLocalization_iff]
   refine ⟨?_, ?_, ?_⟩
@@ -492,54 +492,54 @@ theorem isLocalization_regularLocalizationStalk :
     obtain ⟨U⟩ := U
     rintro _ ⟨s, hs, rfl⟩
     refine Eq.mpr (congrArg IsUnit (toRegularLocalizationStalk_germ B S hS X x U s)) ?_
-    exact IsUnit.map ((etaleSitePoint B S hS X.obj x X.property).toPresheafFiber U.chart
+    exact IsUnit.map ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber U.chart
         ⟨U.point, U.point_comp⟩ (regularLocalizationPresheaf B S hS X)).hom
       (IsLocalization.map_units (M := (regularSubpresheaf B S hS X).obj (op U.chart))
         (Localization ((regularSubpresheaf B S hS X).obj (op U.chart))) ⟨s, hs⟩)
   · intro z
     obtain ⟨U, ⟨p, hp⟩, w, rfl⟩ :=
-      (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber_jointly_surjective z
+      (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber_jointly_surjective z
     obtain ⟨⟨a, m⟩, hm⟩ := IsLocalization.surj
       (M := (regularSubpresheaf B S hS X).obj (op U))
       (S := Localization ((regularSubpresheaf B S hS X).obj (op U)))
       (show Localization ((regularSubpresheaf B S hS X).obj (op U)) from w)
-    refine ⟨⟨etaleLocalRingGerm B S hS X.obj x (op ⟨U, p, hp⟩) a,
-      ⟨etaleLocalRingGerm B S hS X.obj x (op ⟨U, p, hp⟩) m.val,
-        etaleLocalRingGerm_mem_regularSectionsStalk (op ⟨U, p, hp⟩) m.property⟩⟩, ?_⟩
-    change (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber U ⟨p, hp⟩
+    refine ⟨⟨etaleLocalRingGerm B S hS X.1 x (op ⟨U, p, hp⟩) a,
+      ⟨etaleLocalRingGerm B S hS X.1 x (op ⟨U, p, hp⟩) m.1,
+        etaleLocalRingGerm_mem_regularSectionsStalk (op ⟨U, p, hp⟩) m.2⟩⟩, ?_⟩
+    show (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber U ⟨p, hp⟩
           (regularLocalizationPresheaf B S hS X) w *
         toRegularLocalizationStalk B S hS X x
-          (etaleLocalRingGerm B S hS X.obj x (op ⟨U, p, hp⟩) m.val) =
+          (etaleLocalRingGerm B S hS X.1 x (op ⟨U, p, hp⟩) m.1) =
       toRegularLocalizationStalk B S hS X x
-        (etaleLocalRingGerm B S hS X.obj x (op ⟨U, p, hp⟩) a)
-    rw [toRegularLocalizationStalk_germ B S hS X x ⟨U, p, hp⟩ m.val,
+        (etaleLocalRingGerm B S hS X.1 x (op ⟨U, p, hp⟩) a)
+    rw [toRegularLocalizationStalk_germ B S hS X x ⟨U, p, hp⟩ m.1,
       toRegularLocalizationStalk_germ B S hS X x ⟨U, p, hp⟩ a]
-    exact (map_mul ((etaleSitePoint B S hS X.obj x X.property).toPresheafFiber U ⟨p, hp⟩
+    exact (map_mul ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber U ⟨p, hp⟩
       (regularLocalizationPresheaf B S hS X)).hom _ _).symm.trans (congrArg _ hm)
   · intro c d hcd
     obtain ⟨U, ⟨p, hp⟩, za, zb, hza, hzb⟩ :=
-      (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber_jointly_surjective₂
+      (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber_jointly_surjective₂
         ((pointStalkRingEquiv B S hS X x).symm c) ((pointStalkRingEquiv B S hS X x).symm d)
-    have hger : ∀ (z : (structurePresheaf B S hS X.obj).obj (op U)) (c),
-        (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber U ⟨p, hp⟩
+    have hger : ∀ (z : (structurePresheaf B S hS X.1).obj (op U)) (c),
+        (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber U ⟨p, hp⟩
           (smallEtaleRingedTopos B S hS X).O.obj z = (pointStalkRingEquiv B S hS X x).symm c →
-        etaleLocalRingGerm B S hS X.obj x (op ⟨U, p, hp⟩) z = c := fun z c hz =>
+        etaleLocalRingGerm B S hS X.1 x (op ⟨U, p, hp⟩) z = c := fun z c hz =>
       (pointStalkRingEquiv_germ_neighborhood B S hS X x ⟨U, p, hp⟩ z).symm.trans
         ((congrArg (pointStalkRingEquiv B S hS X x) hz).trans
           ((pointStalkRingEquiv B S hS X x).apply_symm_apply c))
     have hc := hger za c hza
     have hd := hger zb d hzb
-    have heq : (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber U ⟨p, hp⟩
+    have heq : (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber U ⟨p, hp⟩
           (regularLocalizationPresheaf B S hS X)
           (((regularSubpresheaf B S hS X).toLocalizationPresheaf.app (op U)).hom za) =
-        (etaleSitePoint B S hS X.obj x X.property).toPresheafFiber U ⟨p, hp⟩
+        (etaleSitePoint B S hS X.1 x X.2).toPresheafFiber U ⟨p, hp⟩
           (regularLocalizationPresheaf B S hS X)
           (((regularSubpresheaf B S hS X).toLocalizationPresheaf.app (op U)).hom zb) := by
       rw [← toRegularLocalizationStalk_germ B S hS X x ⟨U, p, hp⟩ za,
         ← toRegularLocalizationStalk_germ B S hS X x ⟨U, p, hp⟩ zb, hc, hd]
       exact hcd
     obtain ⟨Y, g, ⟨y, hy⟩, hyp, hres⟩ :=
-      ((etaleSitePoint B S hS X.obj x X.property).toPresheafFiber_eq_iff' U ⟨p, hp⟩ _ _).mp heq
+      ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber_eq_iff' U ⟨p, hp⟩ _ _).mp heq
     have hnat : ∀ v : (smallEtaleRingedTopos B S hS X).O.obj.obj (op U),
         (regularLocalizationPresheaf B S hS X).map g.op
             (((regularSubpresheaf B S hS X).toLocalizationPresheaf.app (op U)).hom v) =
@@ -548,50 +548,49 @@ theorem isLocalization_regularLocalizationStalk :
       (ConcreteCategory.congr_hom
         ((regularSubpresheaf B S hS X).toLocalizationPresheaf.naturality g.op) v).symm
     rw [hnat, hnat] at hres
-    have hres' : algebraMap ((smallEtaleRingedSite B S hS X.obj X.property).O.obj.obj (op Y))
+    have hres' : algebraMap ((smallEtaleRingedSite B S hS X.1 X.2).O.obj.obj (op Y))
           (Localization ((regularSubpresheaf B S hS X).obj (op Y)))
           ((smallEtaleRingedTopos B S hS X).O.obj.map g.op za) =
-        algebraMap ((smallEtaleRingedSite B S hS X.obj X.property).O.obj.obj (op Y))
+        algebraMap ((smallEtaleRingedSite B S hS X.1 X.2).O.obj.obj (op Y))
           (Localization ((regularSubpresheaf B S hS X).obj (op Y)))
           ((smallEtaleRingedTopos B S hS X).O.obj.map g.op zb) := hres
     obtain ⟨cc, hcc⟩ := IsLocalization.exists_of_eq
       (M := (regularSubpresheaf B S hS X).obj (op Y))
       (S := Localization ((regularSubpresheaf B S hS X).obj (op Y))) hres'
-    refine ⟨⟨etaleLocalRingGerm B S hS X.obj x (op ⟨Y, y, hy⟩) cc.val,
-      etaleLocalRingGerm_mem_regularSectionsStalk (op ⟨Y, y, hy⟩) cc.property⟩, ?_⟩
+    refine ⟨⟨etaleLocalRingGerm B S hS X.1 x (op ⟨Y, y, hy⟩) cc.1,
+      etaleLocalRingGerm_mem_regularSectionsStalk (op ⟨Y, y, hy⟩) cc.2⟩, ?_⟩
     let hmor : (⟨Y, y, hy⟩ : SmallEtaleNeighborhood x) ⟶ ⟨U, p, hp⟩ :=
       ⟨g, congrArg Subtype.val hyp⟩
     have hgc := (etaleLocalRingGerm_map hmor za).trans hc
     have hgd := (etaleLocalRingGerm_map hmor zb).trans hd
-    change etaleLocalRingGerm B S hS X.obj x (op ⟨Y, y, hy⟩) cc.val * c =
-      etaleLocalRingGerm B S hS X.obj x (op ⟨Y, y, hy⟩) cc.val * d
+    show etaleLocalRingGerm B S hS X.1 x (op ⟨Y, y, hy⟩) cc.1 * c =
+      etaleLocalRingGerm B S hS X.1 x (op ⟨Y, y, hy⟩) cc.1 * d
     rw [← hgc, ← hgd]
-    exact (map_mul (etaleLocalRingGerm B S hS X.obj x (op ⟨Y, y, hy⟩)) _ _).symm.trans
-      ((congrArg (etaleLocalRingGerm B S hS X.obj x (op ⟨Y, y, hy⟩)) hcc).trans (map_mul _ _ _))
+    exact (map_mul (etaleLocalRingGerm B S hS X.1 x (op ⟨Y, y, hy⟩)) _ _).symm.trans
+      ((congrArg (etaleLocalRingGerm B S hS X.1 x (op ⟨Y, y, hy⟩)) hcc).trans (map_mul _ _ _))
 
 /-- **The stalk `𝒦_{X, x̄}` of the sheaf of meromorphic functions at a geometric point.**  The
 sheaf of meromorphic functions of Stacks 0EN3 is a sheaf on the small étale site of `X`, and
 this is its fibre at the point of that site determined by `x̄` (Stacks 04K0), that is, its
 geometric stalk. -/
 noncomputable abbrev meromorphicStalk : CommRingCat.{u} :=
-  ((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
-    (meromorphicFunctionSheaf B S hS X.obj X.property).obj
+  ((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+    (meromorphicFunctionSheaf B S hS X.1 X.2).obj
 
 /-- Sheafification does not change the stalk at a point of a site, so the stalk of `𝒦_X` is
 the stalk of the presheaf of sectionwise localizations. -/
 noncomputable def meromorphicStalkIso :
     regularLocalizationStalk B S hS X x ≅ meromorphicStalk B S hS X x :=
-  @asIso _ _ _ _ (((etaleSitePoint B S hS X.obj x X.property).presheafFiber
-      (A := CommRingCat.{u})).map
-      (CategoryTheory.toSheafify (SmallEtale.topology B S hS X.obj)
+  @asIso _ _ _ _ (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).map
+      (CategoryTheory.toSheafify (SmallEtale.topology B S hS X.1)
         (regularLocalizationPresheaf B S hS X)))
     (GrothendieckTopology.Point.W_isInvertedBy_presheafFiber
-      (etaleSitePoint B S hS X.obj x X.property) (A := CommRingCat.{u}) _
+      (etaleSitePoint B S hS X.1 x X.2) (A := CommRingCat.{u}) _
       (GrothendieckTopology.W_toSheafify _ _))
 
 /-- The canonical map `𝒪_{X, x̄} → 𝒦_{X, x̄}` on stalks induced by `𝒪_X ⟶ 𝒦_X`. -/
 noncomputable def toMeromorphicStalk :
-    etaleLocalRing B S hS X.obj x →+* meromorphicStalk B S hS X x :=
+    etaleLocalRing B S hS X.1 x →+* meromorphicStalk B S hS X x :=
   ((meromorphicStalkIso B S hS X x).commRingCatIsoToRingEquiv.toRingHom).comp
     (toRegularLocalizationStalk B S hS X x)
 
@@ -608,13 +607,13 @@ set of nonzerodivisors of `𝒪_{X, x̄}`. -/
 is the total ring of fractions of the étale local ring"]
 theorem isFractionRing_meromorphicStalk
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj) :
-    letI : Algebra (etaleLocalRing B S hS X.obj x) (meromorphicStalk B S hS X x) :=
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1) :
+    letI : Algebra (etaleLocalRing B S hS X.1 x) (meromorphicStalk B S hS X x) :=
       (toMeromorphicStalk B S hS X x).toAlgebra
-    IsFractionRing (etaleLocalRing B S hS X.obj x) (meromorphicStalk B S hS X x) := by
-  let _ : Algebra (etaleLocalRing B S hS X.obj x) (regularLocalizationStalk B S hS X x) :=
+    IsFractionRing (etaleLocalRing B S hS X.1 x) (meromorphicStalk B S hS X x) := by
+  let _ : Algebra (etaleLocalRing B S hS X.1 x) (regularLocalizationStalk B S hS X x) :=
     (toRegularLocalizationStalk B S hS X x).toAlgebra
-  have h2 : IsLocalization (etaleLocalRing B S hS X.obj x)⁰
+  have h2 : IsLocalization (etaleLocalRing B S hS X.1 x)⁰
       (regularLocalizationStalk B S hS X x) := by
     rw [← regularSectionsStalk_eq_nonZeroDivisors B S hS X hwa hfin x]
     exact isLocalization_regularLocalizationStalk B S hS X x

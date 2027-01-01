@@ -57,20 +57,13 @@ variable (k : Type u) [Field k] (n : ℕ)
 /-- `ℙⁿ_k = Proj k[T₀, …, Tₙ]` as a scheme over `Spec k`. -/
 abbrev projOver : Over (Spec (CommRingCat.of k)) := Over.mk (projToSpecCoeff k n)
 
-/-- The `k`-linear structure on `𝒪_{ℙⁿ_k}`-modules induced by the structure morphism, as a ring
-map into the center of the category of modules of `projOver k n`
-(it is `AlgebraicGeometry.modulesLinear` there).
-
-It is stated with the category of modules of the scheme `(projOver k n).left` rather than with
-`Mods k n`: the two are the same category, but the kernel does not finish comparing the two
-ring structures on their centers. -/
-def centerMap : k →+* CatCenter (SheafOfModules.{u} (projOver k n).left.ringCatSheaf) :=
-  AlgebraicGeometry.baseRingToCenter k (projOver k n)
+/-- The `k`-linear structure on `𝒪_{ℙⁿ_k}`-modules induced by the structure morphism, in the
+`SheafOfModules` spelling of the category (it is `AlgebraicGeometry.modulesLinear` there). -/
+def centerMap : k →+* CatCenter (Mods k n) := AlgebraicGeometry.baseRingToCenter k (projOver k n)
 
 /-- The `k`-linear structure on `𝒪_{ℙⁿ_k}`-modules. -/
 @[instance_reducible]
-def modsLinear : Linear k (Mods k n) :=
-  Linear.ofRingMorphism (C := SheafOfModules.{u} (projOver k n).left.ringCatSheaf) (centerMap k n)
+def modsLinear : Linear k (Mods k n) := Linear.ofRingMorphism (centerMap k n)
 
 /-- Multiplication by the constant polynomial `r` on `𝒪(d)`. -/
 def twistScalar (r : k) (d : ℤ) :
@@ -98,14 +91,14 @@ theorem twistScalar_eq_twistBaseScalar (r : k) (d : ℤ) :
   apply ModuleCat.hom_ext
   ext s
   refine Subtype.ext (funext fun x => ?_)
-  change LocalizedModule.map _ (LinearMap.mulLeft _ (MvPolynomial.C r)) (s.val x) =
+  show LocalizedModule.map _ (LinearMap.mulLeft _ (MvPolynomial.C r)) (s.1 x) =
     HomogeneousLocalization.val (((projToSpecCoeff k n).appTop
-          ((Scheme.ΓSpecIso (CommRingCat.of k)).inv r)).val ⟨x.val, trivial⟩) * s.val x
+          ((Scheme.ΓSpecIso (CommRingCat.of k)).inv r)).1 ⟨x.1, trivial⟩) * s.1 x
   rw [Stacks.AlgebraicGeometry.ProjEulerSequence.projToSpecCoeff_appTop_val,
     ← Localization.mk_one_eq_algebraMap]
-  induction s.val x using Localization.induction_on with
+  induction s.1 x using Localization.induction_on with
   | H y =>
-    change LocalizedModule.map _ (LinearMap.mulLeft _ (MvPolynomial.C r))
+    show LocalizedModule.map _ (LinearMap.mulLeft _ (MvPolynomial.C r))
       (LocalizedModule.mk y.1 y.2) = _
     rw [LocalizedModule.map_mk, Localization.mk_mul]
     simp only [LinearMap.mulLeft_apply, one_mul]

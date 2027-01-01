@@ -84,27 +84,22 @@ derived pullback is constructed.
 * [Stacks Project, Tag 0DKD](https://stacks.math.columbia.edu/tag/0DKD)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry
 
 open Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
@@ -120,7 +115,7 @@ theorem CurveFamily.isZero_homology_and_isFlatOver_relativeDualizingComplex
     (D : RelativeDualizingComplex B.contains_terminal X.toBase X.proper X.flat
       X.finitePresentation) :
     (∀ i, i ≠ -1 → IsZero ((DerivedCategory.homologyFunctor _ i).obj D.ω)) ∧
-      Space.IsFlatOver B integerBase hZ X.total.property X.toBase.hom
+      Space.IsFlatOver B integerBase hZ X.total.2 X.toBase.hom
         ((DerivedCategory.homologyFunctor _ (-1)).obj D.ω) :=
   isZero_homology_and_isFlatOver_of_isZero_homology_residueFibre
     (X.toBase : X.total ⟶ representedSpace X.base) X.flat
@@ -136,7 +131,7 @@ pseudo-coherent module flat over `S` of Stacks 0E6P, with `ω^•_{X/S} = ω_{X/
 def CurveFamily.relativeDualizingSheaf (X : CurveFamily B hZ)
     (D : RelativeDualizingComplex B.contains_terminal X.toBase X.proper X.flat
       X.finitePresentation) :
-    Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property :=
+    Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2 :=
   (DerivedCategory.homologyFunctor _ (-1)).obj D.ω
 
 /-- A relative dualizing complex has quasi-coherent cohomology sheaves. -/
@@ -144,8 +139,8 @@ private theorem qcohDerived_relativeDualizingComplex (X : CurveFamily B hZ)
     (D : RelativeDualizingComplex B.contains_terminal X.toBase X.proper X.flat
       X.finitePresentation) :
     QcohDerived B integerBase hZ X.total D.ω :=
-  derivedCategoryB_of_isPseudoCoherent_unconditional B integerBase hZ X.total.obj X.total.property
-    D.ω D.isPerfectRelativeTo.1
+  derivedCategoryB_of_isPseudoCoherent_unconditional B integerBase hZ X.total.1 X.total.2 D.ω
+    D.isPerfectRelativeTo.1
 
 /-- Let `f : X ⟶ S` be a family of curves with Cohen–Macaulay fibres equidimensional of
 dimension one (Stacks 0E1F: `f` is Cohen–Macaulay in the sense of Stacks 0E0V and has relative
@@ -160,11 +155,11 @@ theorem CurveFamily.exists_iso_shift_relativeDualizingComplex (X : CurveFamily B
     (hdim : Space.HasRelativeDimension 1 B integerBase hZ X.toBase.hom)
     (D : RelativeDualizingComplex B.contains_terminal X.toBase X.proper X.flat
       X.finitePresentation) :
-    ∃ F : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property,
+    ∃ F : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2,
       Nonempty (D.ω ≅ ((DerivedCategory.singleFunctor _ 0).obj F)⟦(1 : ℤ)⟧) ∧
-      (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).IsPseudoCoherent
+      (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).IsPseudoCoherent
         ((DerivedCategory.singleFunctor _ 0).obj F) ∧
-      Space.IsFlatOver B integerBase hZ X.total.property X.toBase.hom F ∧
+      Space.IsFlatOver B integerBase hZ X.total.2 X.toBase.hom F ∧
       ∀ {X' : CurveFamily B hZ} (φ : X' ⟶ X)
         (D' : RelativeDualizingComplex B.contains_terminal X'.toBase X'.proper X'.flat
           X'.finitePresentation),
@@ -234,7 +229,7 @@ theorem CurveFamily.exists_iso_shift_relativeDualizingComplex (X : CurveFamily B
 
 /-- The cohomology sheaf in degree `-1` of `𝒢[0]⟦1⟧` is `𝒢`. -/
 def homologyNegOneSingleShiftIso {Z : AlgebraicSpaces B integerBase hZ}
-    (G : Space.Modules.{u, u} B integerBase hZ Z.obj Z.property) :
+    (G : Space.Modules.{u, u} B integerBase hZ Z.1 Z.2) :
     (DerivedCategory.homologyFunctor _ (-1)).obj
         (((DerivedCategory.singleFunctor _ 0).obj G)⟦(1 : ℤ)⟧) ≅ G :=
   (DerivedCategory.homologyFunctor _ (-1)).mapIso
@@ -269,7 +264,7 @@ theorem CurveFamily.nonempty_relativeDualizingSheaf_iso_modulePullback (X : Curv
 sheaves. -/
 private def homologySmallEtaleDerivedModulePullbackIso {S : Scheme.{u}} {hS : B.Contains S}
     {X Y : AlgebraicSpaces B S hS} (a : X ⟶ Y) (ha : IsEtale B S hS a.hom)
-    (E : DerivedCategory (Space.Modules.{u, u} B S hS Y.obj Y.property)) (i : ℤ) :
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2)) (i : ℤ) :
     (DerivedCategory.homologyFunctor _ i).obj ((smallEtaleDerivedModulePullback B S hS a).obj E) ≅
       (modulePullback B S hS a).obj ((DerivedCategory.homologyFunctor _ i).obj E) :=
   haveI := etaleModulePullback_additive B S hS a ha
@@ -288,22 +283,21 @@ presented (Stacks 064S). -/
 theorem Space.OpenAffineChartSquare.finitePresentation_chartSections_of_isPseudoCoherent
     {S : Scheme.{u}} {hS : B.Contains S} {T : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
     {f : X ⟶ representedSpace T} (c : Space.OpenAffineChartSquare f)
-    (F : Space.Modules.{u, u} B S hS X.obj X.property)
-    (hpc : (Space.smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent
+    (F : Space.Modules.{u, u} B S hS X.1 X.2)
+    (hpc : (Space.smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent
       ((DerivedCategory.singleFunctor _ 0).obj F)) :
     Module.FinitePresentation Γ(chartScheme c.toChartDiagram.U, ⊤) (c.chartSections F) := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj c.U)) :=
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj c.U)) :=
     c.isAffine_U
-  let E := (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.obj X.property) 0).obj F
+  let E := (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).obj F
   have hEq : QcohDerived B S hS X E :=
-    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hpc
+    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hpc
   let a := chartToSpace B S hS X c.U
   have ha : IsEtale B S hS a.hom := isEtale_chartToSpace B S hS X c.U
   let E' := (smallEtaleDerivedModulePullback B S hS a).obj E
   have hE' : QcohDerived B S hS (chartSpace B S hS X c.U) E' :=
     derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a E hEq
-  let K :=
-    (representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.obj).obj c.U)).obj E'
+  let K := (representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.1).obj c.U)).obj E'
   have hK : StacksDraft.PseudoCoherence.IsPseudoCoherentFrom K (-1) :=
     (isPseudoCoherentFrom_iff_forall_isAffineChart X E hEq (-1)).1
       ((RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ E).1 hpc (-1))
@@ -317,24 +311,24 @@ theorem Space.OpenAffineChartSquare.finitePresentation_chartSections_of_isPseudo
     exact (Functor.map_isZero (modulePullback B S hS a) h0).of_iso (eE i)
   have hfp :=
     PseudoCoherence.finitePresentation_homology_succ_of_isPseudoCoherentFrom K (-1) hK hvan
-  change Module.FinitePresentation
-    Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj c.U), ⊤)
-    ((representedAffineSections B S hS ((SmallEtale.toOver B S hS X.obj).obj c.U)).obj
+  show Module.FinitePresentation
+    Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj c.U), ⊤)
+    ((representedAffineSections B S hS ((SmallEtale.toOver B S hS X.1).obj c.U)).obj
       ((modulePullback B S hS a).obj F))
   let e : (DerivedCategory.homologyFunctor _ (-1 + 1)).obj K ≅
-      (representedAffineSections B S hS ((SmallEtale.toOver B S hS X.obj).obj c.U)).obj
+      (representedAffineSections B S hS ((SmallEtale.toOver B S hS X.1).obj c.U)).obj
         ((modulePullback B S hS a).obj F) :=
     representedAffineDerivedSectionsHomologyIso B S hS _ E' hE' 0 ≪≫
-      (representedAffineSections B S hS ((SmallEtale.toOver B S hS X.obj).obj c.U)).mapIso
+      (representedAffineSections B S hS ((SmallEtale.toOver B S hS X.1).obj c.U)).mapIso
         (eE 0 ≪≫ (modulePullback B S hS a).mapIso
           ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app F))
   exact Module.FinitePresentation.of_equiv e.toLinearEquiv
 
 /-- On an algebraic space with no points every module is invertible: all modules vanish. -/
 theorem Space.isInvertibleModule_of_isEmpty_points {S : Scheme.{u}} {hS : B.Contains S}
-    (Z : AlgebraicSpaces B S hS) [IsEmpty (Space.points B S hS Z.obj)]
-    (L : Space.Modules.{u, u} B S hS Z.obj Z.property) : Space.IsInvertibleModule Z L := by
-  have h0 : ∀ M : Space.Modules.{u, u} B S hS Z.obj Z.property, IsZero M := fun M =>
+    (Z : AlgebraicSpaces B S hS) [IsEmpty (Space.points B S hS Z.1)]
+    (L : Space.Modules.{u, u} B S hS Z.1 Z.2) : Space.IsInvertibleModule Z L := by
+  have h0 : ∀ M : Space.Modules.{u, u} B S hS Z.1 Z.2, IsZero M := fun M =>
     isZero_of_supportOfSheaf_eq_empty B S hS Z M (Set.eq_empty_of_isEmpty _)
   exact (Stacks.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit _).2
     ⟨L, ⟨(h0 _).iso (h0 _)⟩⟩
@@ -367,14 +361,14 @@ theorem CurveFamily.isInvertibleModule_relativeDualizingSheaf_of_base_eq (Y : Cu
   have hg₀ : yoneda.map g₀ = e.hom ≫ toBase.hom := Yoneda.fullyFaithful.map_preimage _
   have hcomm : e'.hom ≫ toBase = representedSpaceMap B integerBase hZ g₀ ≫ 𝟙 _ := by
     refine ObjectProperty.hom_ext _ ?_
-    change e.hom ≫ toBase.hom = yoneda.map g₀ ≫ 𝟙 _
+    show e.hom ≫ toBase.hom = yoneda.map g₀ ≫ 𝟙 _
     rw [hg₀]
     exact (Category.comp_id _).symm
   have sq : IsPullback e'.hom (representedSpaceMap B integerBase hZ g₀) toBase (𝟙 _) :=
     @IsPullback.of_horiz_isIso _ _ _ _ _ _ _ _ _ _ inferInstance (IsIso.id _) ⟨hcomm⟩
   have : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj T) :=
     (inferInstance : IsAffine (Spec (.of k)))
-  have hY' : IsAffineSpace B integerBase hZ (schemeSpace T).obj :=
+  have hY' : IsAffineSpace B integerBase hZ (schemeSpace T).1 :=
     isAffineSpace_yoneda B integerBase hZ T inferInstance
   have hpr' : Space.IsProper B integerBase hZ (representedSpaceMap B integerBase hZ g₀).hom :=
     (isProper_isStableUnderBaseChange B integerBase hZ).of_isPullback sq hproper
@@ -432,7 +426,7 @@ theorem CurveFamily.isInvertibleModule_relativeDualizingSheaf_of_base_eq (Y : Cu
           (@DerivedCategory.homologyFunctor _ _ _ (HasDerivedCategory.standard _) (-1)).mapIso
             eω.symm) hinv
     · have : IsEmpty ((BigFppfOver.toScheme B integerBase hZ).obj X₀) := not_nonempty_iff.1 hne
-      have : IsEmpty (points B integerBase hZ (schemeSpace X₀).obj) :=
+      have : IsEmpty (points B integerBase hZ (schemeSpace X₀).1) :=
         (pointsEquivScheme B integerBase hZ X₀).isEmpty
       exact Space.isInvertibleModule_of_isEmpty_points _ _
   have hω : D.ω ≅ (smallEtaleDerivedModulePullback B integerBase hZ e'.inv).obj
@@ -454,17 +448,17 @@ family of curves `X ⟶ S` is Gorenstein (Stacks 0E14), then for every point `s 
 theorem CurveFamily.hasEtaleLocalProperty_isGorenstein_residueFibre (X : CurveFamily B hZ)
     (hG : Space.IsGorenstein B integerBase hZ X.toBase.hom)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) :
-    Space.HasEtaleLocalProperty B integerBase hZ (residueFibre X.toBase s).obj
+    Space.HasEtaleLocalProperty B integerBase hZ (residueFibre X.toBase s).1
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsGorenstein T) := by
   let V := X.base
   let f : X.total.obj ⟶ yoneda.obj V := X.toBase.hom
   let g : yoneda.obj V ⟶ yoneda.obj V := 𝟙 (yoneda.obj V)
   have : IsIso g := IsIso.id _
-  have hv : B.Contains (Spec (.of (V.left.obj.residueField s))) :=
+  have hv : B.Contains (Spec (.of (V.left.1.residueField s))) :=
     B.residueField_spec_contains V.left.property s
   have hYV := isAlgebraicSpace_yoneda B integerBase hZ V
   obtain ⟨U, a, h, comm, haS, haE⟩ :=
-    exists_surjective_etale_atlas_over_chart B integerBase hZ X.total.property hYV f V g
+    exists_surjective_etale_atlas_over_chart B integerBase hZ X.total.2 hYV f V g
   let a' := a ≫ pullback.fst f g
   have ha' : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B integerBase hZ))) a' :=
@@ -474,7 +468,7 @@ theorem CurveFamily.hasEtaleLocalProperty_isGorenstein_residueFibre (X : CurveFa
     (isEtale_iff_presheaf_of_yoneda B integerBase hZ g).1
       (isEtale_hom_of_isIso B integerBase hZ (𝟙 (schemeSpace V)))
   have hcomm : a' ≫ f = yoneda.map h := by
-    change (a ≫ pullback.fst f g) ≫ f = _
+    show (a ≫ pullback.fst f g) ≫ f = _
     rw [Category.assoc, pullback.condition, ← Category.assoc, comm, Category.comp_id]
   have hlfp : LocallyOfFinitePresentation ((BigFppfOver.toScheme B integerBase hZ).map h) :=
     locallyOfFinitePresentation_chartDiagram_g X.toBase X.finitePresentation.1
@@ -484,7 +478,7 @@ theorem CurveFamily.hasEtaleLocalProperty_isGorenstein_residueFibre (X : CurveFa
       IsLocallyNoetherian (((BigFppfOver.toScheme B integerBase hZ).map h).fiber y) := fun y => by
     have : LocallyOfFiniteType
         (((BigFppfOver.toScheme B integerBase hZ).map h).fiberToSpecResidueField y) := by
-      change LocallyOfFiniteType (pullback.snd ((BigFppfOver.toScheme B integerBase hZ).map h)
+      show LocallyOfFiniteType (pullback.snd ((BigFppfOver.toScheme B integerBase hZ).map h)
         (((BigFppfOver.toScheme B integerBase hZ).obj V).fromSpecResidueField y))
       infer_instance
     exact LocallyOfFiniteType.isLocallyNoetherian
@@ -494,8 +488,8 @@ theorem CurveFamily.hasEtaleLocalProperty_isGorenstein_residueFibre (X : CurveFa
       (isGorensteinAt_chart_iff B integerBase hZ f U V a' g h ha' hb
         (hcomm.trans (Category.comp_id _).symm) hc p (IsLocalRing.closedPoint _)).2 (hG _)
   have hfib := ((isGorenstein_yoneda_map_iff B integerBase hZ U V h hc).1 hGh).2 s
-  have key := (hasEtaleLocalProperty_fiberAt_iff B integerBase hZ X.total.property hYV f V g U a h
-    comm haS haE (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsGorenstein T) s hv).2 hfib
+  have key := (hasEtaleLocalProperty_fiberAt_iff B integerBase hZ X.total.2 hYV f V g U a h comm
+    haS haE (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsGorenstein T) s hv).2 hfib
   have hval : yonedaEquiv.symm (chartResidueFieldPoint B integerBase hZ V g s hv).value =
       yonedaEquiv.symm (residueFieldValuedPoint B integerBase hZ V s).value := by
     rw [yonedaEquiv_symm_value_chartResidueFieldPoint, Category.comp_id,
@@ -526,7 +520,7 @@ theorem CurveFamily.isInvertibleModule_modulePullback_pullbackFst_relativeDualiz
         (X.relativeDualizingSheaf D)) := by
   have hcm := Space.isCohenMacaulay_of_isGorenstein B integerBase hZ hX.1
   obtain ⟨Y, hYR, φ, hφ⟩ :=
-    Functor.IsFiberedInGroupoids.exists_lift_eqToHom (curvesFiberedCategory B hZ).property X r
+    Functor.IsFiberedInGroupoids.exists_lift_eqToHom (curvesFiberedCategory B hZ).2 X r
   change Y.base = R at hYR
   subst hYR
   have hr : r = φ.baseMap := by
@@ -543,7 +537,7 @@ theorem CurveFamily.isInvertibleModule_modulePullback_pullbackFst_relativeDualiz
   have hj : j'.inv ≫ φ.totalMap = ObjectProperty.homMk (pullback.fst X.toBase.hom
       (yoneda.map φ.baseMap)) := by
     refine ObjectProperty.hom_ext _ ?_
-    change j.inv ≫ φ.totalMap.hom = pullback.fst _ _
+    show j.inv ≫ φ.totalMap.hom = pullback.fst _ _
     exact hpb.isoPullback_inv_fst
   have hinv := Y.isInvertibleModule_relativeDualizingSheaf_of_base_eq k hR
     (Space.hasEtaleLocalProperty_of_iso B integerBase hZ _ j.symm hGP) hYdim

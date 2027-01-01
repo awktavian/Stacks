@@ -107,7 +107,7 @@ theorem isNilpotent_prime_sections_of_isAffineOpen (S : GlobalCrystallineSituati
   have : IsAffine V.toScheme := hV
   refine AlgebraicGeometry.Scheme.isNilpotent_of_forall_isNilpotent_germ _ fun y ↦ ?_
   rw [map_natCast]
-  have hstalk := (S.prime_locallyNilpotent y.val).map
+  have hstalk := (S.prime_locallyNilpotent y.1).map
     (CommRingCat.Hom.hom (AlgebraicGeometry.Scheme.Opens.stalkIso V y).inv)
   rwa [map_natCast] at hstalk
 
@@ -135,14 +135,14 @@ theorem isOpenEmbedding_immersion : Topology.IsOpenEmbedding D.immersion :=
 /-- The image of an open of the thickened scheme as an open of the ambient scheme.  The immersion
 is an open embedding, so the image of an open is open. -/
 def imageOpen (V : D.source.Opens) : D.target.scheme.Opens :=
-  ⟨D.immersion '' V, D.isOpenEmbedding_immersion.isOpenMap _ V.is_open'⟩
+  ⟨D.immersion '' V, D.isOpenEmbedding_immersion.isOpenMap _ V.2⟩
 
 /-- The preimage of the image of an open of the thickened scheme is that open again: the immersion
 is injective. -/
 theorem preimage_imageOpen (V : D.source.Opens) :
     D.immersion ⁻¹ᵁ D.imageOpen V = V := by
   ext x
-  change D.immersion x ∈ D.immersion '' (V : Set D.source) ↔ x ∈ V
+  show D.immersion x ∈ D.immersion '' (V : Set D.source) ↔ x ∈ V
   refine ⟨?_, fun hx ↦ ⟨x, hx, rfl⟩⟩
   rintro ⟨y, hy, h⟩
   exact D.immersion.isClosedEmbedding.injective h ▸ hy
@@ -175,11 +175,11 @@ theorem exists_affineOpen_ambient_le (A : Thickening S) (x : A.thickening.source
     refine ⟨hxZ, ?_, ⟨x, hxV, rfl⟩⟩
     have h := congrArg (fun f ↦ f x) A.over_base
     change A.toBase.hom (A.thickening.immersion x) = sourceToBase S (A.toX x) at h
-    change A.toBase.hom (A.thickening.immersion x) ∈ W
+    show A.toBase.hom (A.thickening.immersion x) ∈ W
     rw [h]
     exact hxW
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUP⟩ :=
-    A.thickening.target.scheme.isBasis_affineOpens.exists_subset_of_mem_open hx P.is_open'
+    A.thickening.target.scheme.isBasis_affineOpens.exists_subset_of_mem_open hx P.2
   refine ⟨⟨U, hU⟩, hxU, hUP.trans inf_le_left,
     hUP.trans (inf_le_right.trans inf_le_left), ?_⟩
   rw [← A.thickening.preimage_imageOpen (A.toX ⁻¹ᵁ V)]
@@ -301,7 +301,7 @@ private theorem exists_affineOpens_around {A B : Thickening S} (a : A.thickening
     S.S.scheme.isBasis_affineOpens.exists_subset_of_mem_open
       (show sourceToBase S (A.toX a) ∈ (⊤ : S.S.scheme.Opens) from trivial) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-    S.X.isBasis_affineOpens.exists_subset_of_mem_open hxW (sourceToBase S ⁻¹ᵁ W).is_open'
+    S.X.isBasis_affineOpens.exists_subset_of_mem_open hxW (sourceToBase S ⁻¹ᵁ W).2
   exact ⟨⟨W, hW⟩, ⟨V, hV⟩, hVW, hxW, hxV, hab ▸ hxW, hab ▸ hxV⟩
 
 /-- **A point of the thickened scheme of `A` and a point of that of `B` with the same image in `X`

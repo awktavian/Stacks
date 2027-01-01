@@ -89,8 +89,7 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
 degree zero computes the right derived functor `RF` of `F : K⁺(C) ⥤ D⁺(D)`, that is, if the
 canonical map `α_{A[0]} : F(A[0]) ⟶ RF(Qh(A[0]))`, the unit of `RF` at `A[0]`, is an
 isomorphism. -/
-@[stacks 0157 "(3), with `RF` Mathlib's `Functor.totalRightDerived` on `K⁺(C)`; the source's
-  formulation, for a partially defined `RF`, is `Functor.IsRightAcyclic`", sga "4 XVII 1.2.3"
+@[stacks 0157 "part (3); the `RF` of part (1) is `Functor.totalRightDerived`", sga "4 XVII 1.2.3"
   "(ii)", sga "4 V 0.4"]
 public def rightAcyclic (F : C ⥤ D) [F.Additive]
     [(F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).HasRightDerivedFunctor
@@ -248,7 +247,7 @@ private lemma cycles_shortExact (K : CochainComplex C ℤ) (hK : K.Acyclic) (n :
 
 /-- Starting below the bound, the cycles belong to `I`, and their short exact sequences
 remain exact after applying `F`. -/
-lemma map_acyclic (F : C ⥤ D) [F.Additive] (I : ObjectProperty C)
+private lemma map_acyclic (F : C ⥤ D) [F.Additive] (I : ObjectProperty C)
     (hI₀ : ∀ {Z : C}, IsZero Z → I Z)
     (hI₂ : ∀ S : ShortComplex C, S.ShortExact → I S.X₁ → I S.X₂ →
       I S.X₃ ∧ (S.map F).ShortExact)

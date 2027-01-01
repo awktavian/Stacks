@@ -240,12 +240,12 @@ private theorem koszul_switch
     (a : ProjectiveDeterminant.module (R := R) (M := M'))
     (b : ProjectiveDeterminant.module (R := R) (M := M'')) :
     ExteriorAlgebra.map (LinearEquiv.prodComm R M' M'')
-        (ExteriorAlgebra.map (LinearMap.inl R M' M'') a.val *
-          ExteriorAlgebra.map (LinearMap.inr R M' M'') b.val) =
+        (ExteriorAlgebra.map (LinearMap.inl R M' M'') a.1 *
+          ExteriorAlgebra.map (LinearMap.inr R M' M'') b.1) =
       ProjectiveDeterminant.det
           (-(LinearMap.id : TensorProduct R M' M'' →ₗ[R] TensorProduct R M' M'')) •
-        (ExteriorAlgebra.map (LinearMap.inl R M'' M') b.val *
-          ExteriorAlgebra.map (LinearMap.inr R M'' M') a.val) := by
+        (ExteriorAlgebra.map (LinearMap.inl R M'' M') b.1 *
+          ExteriorAlgebra.map (LinearMap.inr R M'' M') a.1) := by
   let d := ProjectiveDeterminant.det
     (-(LinearMap.id : TensorProduct R M' M'' →ₗ[R] TensorProduct R M' M''))
   have hgoal (x : ExteriorAlgebra R M')
@@ -334,7 +334,7 @@ private theorem koszul_switch
           (ExteriorAlgebra.map (LinearMap.inl R M' M'') (x + x') *
             ExteriorAlgebra.map (LinearMap.inr R M' M'') y) = _
       simp only [map_add, add_mul, mul_add, smul_add, hx, hx']
-  exact hgoal a.val a.property b.val b.property
+  exact hgoal a.1 a.2 b.1 b.2
 
 /-- The canonical isomorphism for a direct sum sends `a ⊗ b` to the wedge of their images. -/
 private theorem coe_determinantTensorDeterminantEquiv_prod_tmul
@@ -349,12 +349,12 @@ private theorem coe_determinantTensorDeterminantEquiv_prod_tmul
       (LinearMap.inl R M' M'') (LinearMap.snd R M' M'')
       LinearMap.inl_injective Function.Exact.inl_snd LinearMap.snd_surjective).val (a ⊗ₜ[R] b) :
         ExteriorAlgebra R (M' × M'')) =
-      ExteriorAlgebra.map (LinearMap.inl R M' M'') a.val *
-        ExteriorAlgebra.map (LinearMap.inr R M' M'') b.val :=
+      ExteriorAlgebra.map (LinearMap.inl R M' M'') a.1 *
+        ExteriorAlgebra.map (LinearMap.inr R M' M'') b.1 :=
   (determinantTensorDeterminantEquiv_of_exact
     (LinearMap.inl R M' M'') (LinearMap.snd R M' M'')
     LinearMap.inl_injective Function.Exact.inl_snd LinearMap.snd_surjective).property
-    a b (ExteriorAlgebra.map (LinearMap.inr R M' M'') b.val) (by
+    a b (ExteriorAlgebra.map (LinearMap.inr R M' M'') b.1) (by
       rw [← AlgHom.comp_apply, ExteriorAlgebra.map_comp_map]
       simp)
 
@@ -399,9 +399,9 @@ public theorem determinantTensorDeterminantEquiv_prodComm
   induction x using TensorProduct.inductionOn with
   | tmul a b =>
       let ha : ProjectiveDeterminant.module (R := R) (M := M') :=
-        ⟨a.val, by rw [determinant_submodule_eq_annihilator]; exact a.property⟩
+        ⟨a.1, by rw [determinant_submodule_eq_annihilator]; exact a.2⟩
       let hb : ProjectiveDeterminant.module (R := R) (M := M'') :=
-        ⟨b.val, by rw [determinant_submodule_eq_annihilator]; exact b.property⟩
+        ⟨b.1, by rw [determinant_submodule_eq_annihilator]; exact b.2⟩
       rw [TensorProduct.comm_tmul]
       rw [coe_determinantTensorDeterminantEquiv_prod_tmul M' M'' a b]
       have heq := congrArg Subtype.val (map_smul

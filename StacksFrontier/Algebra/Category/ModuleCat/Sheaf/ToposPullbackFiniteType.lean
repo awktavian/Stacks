@@ -190,10 +190,10 @@ theorem isFiniteType_of_locally_finite_generators
     M.IsFiniteType := by
   rw [isFiniteType_iff_exists_cover_finite_generators]
   refine ⟨{V : C // ∃ σ : (M.over V).GeneratingSections, σ.IsFiniteType}, Subtype.val,
-    ?_, fun i => i.property⟩
+    ?_, fun i => i.2⟩
   intro U
   obtain ⟨T, hT⟩ := hM U
-  exact J.superset_covering (fun Z g hg => ⟨⟨Z, hT Z g hg⟩, ⟨𝟙 Z⟩⟩) T.property
+  exact J.superset_covering (fun Z g hg => ⟨⟨Z, hT Z g hg⟩, ⟨𝟙 Z⟩⟩) T.2
 
 end Stacks.SheafOfModules
 
@@ -247,8 +247,8 @@ sections across extension of scalars along `f⁻¹O_D ⟶ O_C`; the result is as
 `Stacks.SheafOfModules.isFiniteType_of_locally_finite_generators`. -/
 @[stacks 03DO "part (5), finite type: for an arbitrary morphism of ringed topoi"]
 theorem pullbackModules_isFiniteType
-    {X : AlgebraicGeometry.RingedSite.{u, v, w}}
-    {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
+    {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
+    {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget RingCat.{w})]

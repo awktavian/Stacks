@@ -123,7 +123,7 @@ the substack `𝒳''` of the source. -/
 @[stacks 0DSM "the DM locus, as the supremum of the DM open substacks"]
 noncomputable def dmLocus (hZ : B.Contains (⊤_ Scheme.{u}))
     (𝒳 : AlgebraicStacks.{u, w} B S hS) : ObjectProperty 𝒳.val.val.obj :=
-  ⨆ U : DMOpenSubstack B S hS hZ 𝒳, U.val.property
+  ⨆ U : DMOpenSubstack B S hS hZ 𝒳, U.1.property
 
 /-- **Stacks 0DSM**, the quasi-Deligne–Mumford locus. The object property of an algebraic stack
 `𝒳` cut out by the supremum of the object properties of its quasi-Deligne–Mumford open
@@ -131,16 +131,16 @@ substacks; this is the substack `𝒳'` of the source. -/
 @[stacks 0DSM "the quasi-DM locus, as the supremum of the quasi-DM open substacks"]
 noncomputable def quasiDMLocus (hZ : B.Contains (⊤_ Scheme.{u}))
     (𝒳 : AlgebraicStacks.{u, w} B S hS) : ObjectProperty 𝒳.val.val.obj :=
-  ⨆ U : QuasiDMOpenSubstack B S hS hZ 𝒳, U.val.property
+  ⨆ U : QuasiDMOpenSubstack B S hS hZ 𝒳, U.1.property
 
 variable (hZ : B.Contains (⊤_ Scheme.{u})) (𝒳 : AlgebraicStacks.{u, w} B S hS)
 
 /-- Membership in a supremum of the properties of the open substacks satisfying `P`. -/
 private theorem prop_iSup_subtype_iff {𝒳 : AlgebraicStacks.{u, w} B S hS}
     (P : OpenSubstack 𝒳 → Prop) (X : 𝒳.val.val.obj) :
-    (⨆ U : {U : OpenSubstack 𝒳 // P U}, U.val.property) X ↔ ∃ U, P U ∧ U.property X := by
+    (⨆ U : {U : OpenSubstack 𝒳 // P U}, U.1.property) X ↔ ∃ U, P U ∧ U.property X := by
   rw [ObjectProperty.prop_iSup_iff]
-  exact ⟨fun ⟨U, hX⟩ => ⟨U.val, U.property, hX⟩, fun ⟨U, hU, hX⟩ => ⟨⟨U, hU⟩, hX⟩⟩
+  exact ⟨fun ⟨U, hX⟩ => ⟨U.1, U.2, hX⟩, fun ⟨U, hU, hX⟩ => ⟨⟨U, hU⟩, hX⟩⟩
 
 /-- An object of `𝒳` lies in the Deligne–Mumford locus exactly when some Deligne–Mumford open
 substack contains it. -/
@@ -163,7 +163,7 @@ and it holds with no hypothesis beyond those of the ambient site. -/
 theorem le_dmLocus (U : OpenSubstack 𝒳)
     (hU : AlgebraicStacks.IsAbsolutelyDM B S hS hZ U.toAlgebraicStack) :
     U.property ≤ dmLocus B S hS hZ 𝒳 :=
-  le_iSup (fun V : DMOpenSubstack B S hS hZ 𝒳 => V.val.property) ⟨U, hU⟩
+  le_iSup (fun V : DMOpenSubstack B S hS hZ 𝒳 => V.1.property) ⟨U, hU⟩
 
 /-- **Stacks 0DSM, maximality for the quasi-DM locus.** Every quasi-Deligne–Mumford open
 substack of `𝒳` is contained in the quasi-Deligne–Mumford locus. -/
@@ -171,22 +171,22 @@ substack of `𝒳` is contained in the quasi-Deligne–Mumford locus. -/
 theorem le_quasiDMLocus (U : OpenSubstack 𝒳)
     (hU : AlgebraicStacks.IsAbsolutelyQuasiDM B S hS hZ U.toAlgebraicStack) :
     U.property ≤ quasiDMLocus B S hS hZ 𝒳 :=
-  le_iSup (fun V : QuasiDMOpenSubstack B S hS hZ 𝒳 => V.val.property) ⟨U, hU⟩
+  le_iSup (fun V : QuasiDMOpenSubstack B S hS hZ 𝒳 => V.1.property) ⟨U, hU⟩
 
 /-- The Deligne–Mumford locus is closed under isomorphism: it is a supremum of the object
 properties of open substacks, each of which is strictly full. -/
 instance isClosedUnderIsomorphisms_dmLocus :
     (dmLocus B S hS hZ 𝒳).IsClosedUnderIsomorphisms := by
-  have : ∀ U : DMOpenSubstack B S hS hZ 𝒳, U.val.property.IsClosedUnderIsomorphisms :=
-    fun U => U.val.strictlyFull
+  have : ∀ U : DMOpenSubstack B S hS hZ 𝒳, U.1.property.IsClosedUnderIsomorphisms :=
+    fun U => U.1.strictlyFull
   rw [dmLocus]
   infer_instance
 
 /-- The quasi-Deligne–Mumford locus is closed under isomorphism. -/
 instance isClosedUnderIsomorphisms_quasiDMLocus :
     (quasiDMLocus B S hS hZ 𝒳).IsClosedUnderIsomorphisms := by
-  have : ∀ U : QuasiDMOpenSubstack B S hS hZ 𝒳, U.val.property.IsClosedUnderIsomorphisms :=
-    fun U => U.val.strictlyFull
+  have : ∀ U : QuasiDMOpenSubstack B S hS hZ 𝒳, U.1.property.IsClosedUnderIsomorphisms :=
+    fun U => U.1.strictlyFull
   rw [quasiDMLocus]
   infer_instance
 
@@ -198,8 +198,8 @@ no further input. -/
 theorem dmLocus_le_quasiDMLocus :
     dmLocus B S hS hZ 𝒳 ≤ quasiDMLocus B S hS hZ 𝒳 := by
   rw [dmLocus]
-  exact iSup_le fun U => le_quasiDMLocus B S hS hZ 𝒳 U.val
-    (AlgebraicStacks.isQuasiDM_of_isDM B (⊤_ Scheme.{u}) hZ U.property)
+  exact iSup_le fun U => le_quasiDMLocus B S hS hZ 𝒳 U.1
+    (AlgebraicStacks.isQuasiDM_of_isDM B (⊤_ Scheme.{u}) hZ U.2)
 
 /-- **The local-global step of the proof of Stacks 0DSM, for the absolute DM property.** An open
 substack whose object property is the supremum of the object properties of a family of

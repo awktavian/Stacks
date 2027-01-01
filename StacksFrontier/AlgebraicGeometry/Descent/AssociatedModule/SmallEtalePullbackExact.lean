@@ -91,9 +91,6 @@ side, is not carried out here.
 * [Stacks Project, Tag 0GNA](https://stacks.math.columbia.edu/tag/0GNA)
 -/
 
-attribute [local instance] AlgebraicGeometry.SmallEtale.hasWeakSheafify_ringedTopos_J
-attribute [local instance] AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_ringedTopos_J
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits TopologicalSpace
@@ -268,7 +265,7 @@ public theorem imageSectionsToInverseImageCommRing_comp_fSharpCommRing :
         (inverseImageCommRing B S hS).obj S.zariskiCommRingSheaf => m.hom)
       (invCommRingIsoStructure B S hS).inv_hom_id
   rw [hθ]
-  change imageSectionsToInverseImage B S hS ≫ (invCommRingIsoStructure B S hS).inv.hom ≫
+  show imageSectionsToInverseImage B S hS ≫ (invCommRingIsoStructure B S hS).inv.hom ≫
     ((invCommRingIsoStructure B S hS).hom.hom ≫ (inverseImageStructureMap B S hS).hom) = _
   rw [← Category.assoc ((invCommRingIsoStructure B S hS).inv.hom), hid, Category.id_comp]
   exact imageSectionsToInverseImage_comp_inverseImageStructureMap B S hS

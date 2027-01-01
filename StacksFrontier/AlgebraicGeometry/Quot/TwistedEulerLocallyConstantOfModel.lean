@@ -56,12 +56,6 @@ explicitly.
 * [Stacks Project, Tag 0DNF](https://stacks.math.columbia.edu/tag/0DNF)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Topology
@@ -70,19 +64,21 @@ universe u
 
 namespace AlgebraicGeometry.Space.CoherentObject
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D : CoherentSituation B S hS}
 
 /-- The twisted module `𝓕 ⊗ L_T^{⊗ n}` on `X_T` of an object `(T, 𝓕)` of `Coh_{X/B}`. -/
-abbrev familyTwistedModule (L : Modules.{u, u} B S hS D.X.obj D.X.property)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
+abbrev familyTwistedModule (L : Modules.{u, u} B S hS D.X.1 D.X.2)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
-    (A : CoherentObject D) (n : ℤ) : Modules.{u, u} B S hS (D.space A.T).obj (D.space
-        A.T).property :=
+        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+    (A : CoherentObject D) (n : ℤ) : Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2 :=
   ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-    (smallEtaleRingedSite B S hS (D.space A.T).obj (D.space A.T).property).O).obj A.F).obj
+    (smallEtaleRingedSite B S hS (D.space A.T).1 (D.space A.T).2).O).obj A.F).obj
     ((modulePullback B S hS (baseChangeProjection D.f A.T)).obj
-      (invertibleTensorPower B S hS D.X.obj D.X.property L n))
+      (invertibleTensorPower B S hS D.X.1 D.X.2 L n))
 
 /-- **A finite projective model of the derived sections of a module on `X_T`** (the content of
 Stacks 0A1Q).  For an object `(T, 𝓕)` of `Coh_{X/B}` over an affine test scheme `T = Spec R` and a
@@ -90,7 +86,7 @@ module `𝓖` on `X_T`: a bounded complex `M^•` of finite projective `R`-modul
 every affine `T' = Spec R'` over `T` and every cartesian square `X' ⟶ X_T` over `T' ⟶ T`, an
 isomorphism `RΓ(T', Rf'_*(g')^*𝓖) ≅ M^• ⊗^L_R R'`. -/
 def HasFiniteProjectiveDerivedSectionsModel (A : CoherentObject D) [IsAffine A.testScheme]
-    (G : Modules.{u, u} B S hS (D.space A.T).obj (D.space A.T).property) : Prop :=
+    (G : Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2) : Prop :=
   letI := HasDerivedCategory.standard (ModuleCat.{u} Γ(A.testScheme, ⊤))
   ∃ (M : CochainComplex (ModuleCat.{u} Γ(A.testScheme, ⊤)) ℤ) (a b : ℤ),
     M.IsStrictlyGE a ∧ M.IsStrictlyLE b ∧ (∀ i, Module.Finite Γ(A.testScheme, ⊤) (M.X i)) ∧
@@ -101,7 +97,7 @@ def HasFiniteProjectiveDerivedSectionsModel (A : CoherentObject D) [IsAffine A.t
       IsPullback g' f' (D.projection A.T) (representedSpaceMap B S hS g) →
       letI :=
         HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U', ⊤))
-      letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
+      letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
       Nonempty ((representedAffineDerivedSections B S hS U').obj
         ((derivedModulePushforward B S hS f').obj
           (DerivedCategory.Q.obj
@@ -135,7 +131,7 @@ theorem comap_bot_representedAffineCommRingCatHom_pointSchemeHom (A : CoherentOb
   have hnat := congrArg (fun k => k s) (Scheme.toSpecΓ_naturality h)
   simp only [Scheme.Hom.comp_apply, hs] at hnat
   rw [hnat]
-  change PrimeSpectrum.comap h.appTop.hom ⊥ = PrimeSpectrum.comap h.appTop.hom _
+  show PrimeSpectrum.comap h.appTop.hom ⊥ = PrimeSpectrum.comap h.appTop.hom _
   congr 1
   ext x
   constructor
@@ -148,30 +144,30 @@ theorem comap_bot_representedAffineCommRingCatHom_pointSchemeHom (A : CoherentOb
 
 /-- The twisted module on the fibre `X_t`, `𝓕_t ⊗ (L^{⊗ n})_t`, the module whose cohomology
 `AlgebraicGeometry.Space.CoherentObject.twistedEuler` takes. -/
-abbrev fibreTwistedModule (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+abbrev fibreTwistedModule (L : Modules.{u, u} B S hS D.X.1 D.X.2)
     (A : CoherentObject D) (t : A.testScheme) (n : ℤ)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L] :
-    Modules.{u, u} B S hS (A.fibreSpace t).obj (A.fibreSpace t).property :=
+        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L] :
+    Modules.{u, u} B S hS (A.fibreSpace t).1 (A.fibreSpace t).2 :=
   ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj
+      (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj
         (A.fibreModule t)).obj
       ((modulePullback B S hS (baseChangeProjection D.f (A.pointTest t))).obj
-        (invertibleTensorPower B S hS D.X.obj D.X.property L n))
+        (invertibleTensorPower B S hS D.X.1 D.X.2 L n))
 
 /-- The pullback of the twisted module `𝓕 ⊗ L_T^{⊗ n}` to the fibre `X_t` is the twisted module
 `𝓕_t ⊗ (L^{⊗ n})_t` of the fibre. -/
-def modulePullbackTwistedModuleIso (L : Modules.{u, u} B S hS D.X.obj D.X.property)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
+def modulePullbackTwistedModuleIso (L : Modules.{u, u} B S hS D.X.1 D.X.2)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
     (A : CoherentObject D) (t : A.testScheme) (n : ℤ) :
     (modulePullback B S hS (D.relativeMap (A.pointTestHom t))).obj (familyTwistedModule L A n) ≅
       fibreTwistedModule L A t n :=
   modulePullbackSheafTensorIso B S hS (D.relativeMap (A.pointTestHom t)) _ _ ≪≫
     ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj _).mapIso
+      (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj _).mapIso
       ((modulePullbackTriangle B S hS
         (baseChangeMap_comp_projection D.f (A.pointTestHom t))).app _).symm
 
@@ -179,11 +175,10 @@ def modulePullbackTwistedModuleIso (L : Modules.{u, u} B S hS D.X.obj D.X.proper
 `(T, 𝓕)` be an object of `Coh_{X/B}` over an affine test scheme `T = Spec R` and suppose the
 derived sections of `𝓕 ⊗ L_T^{⊗ n}` have a finite projective model `M^•` (Stacks 0A1Q).  Then
 `χ(X_t, 𝓕_t ⊗ L_t^{⊗ n}) = ∑ᵢ (-1)ⁱ rank_t M^i` for every `t ∈ T`. -/
-theorem exists_twistedEuler_eq_finsum_rankAtStalk_of_model (L : Modules.{u, u} B S hS D.X.obj
-    D.X.property)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
+theorem exists_twistedEuler_eq_finsum_rankAtStalk_of_model (L : Modules.{u, u} B S hS D.X.1 D.X.2)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
     (A : CoherentObject D) [IsAffine A.testScheme] (n : ℤ)
     (h : HasFiniteProjectiveDerivedSectionsModel A (familyTwistedModule L A n)) :
     ∃ M : CochainComplex (ModuleCat.{u} Γ(A.testScheme, ⊤)) ℤ,
@@ -197,7 +192,7 @@ theorem exists_twistedEuler_eq_finsum_rankAtStalk_of_model (L : Modules.{u, u} B
   obtain ⟨M, a, b, ha, hb, hfin, hproj, hφ⟩ := h
   have hsupp : {i | ¬ IsZero (M.X i)}.Finite := by
     refine (Set.finite_Icc a b).subset fun i hi => ?_
-    simp only [Set.mem_ofPred_eq] at hi
+    simp only [Set.mem_setOf_eq] at hi
     refine ⟨?_, ?_⟩
     · by_contra hlt
       exact hi (M.isZero_of_isStrictlyGE a i (by omega))
@@ -213,17 +208,15 @@ theorem exists_twistedEuler_eq_finsum_rankAtStalk_of_model (L : Modules.{u, u} B
   let : Field Γ((BigFppfOver.toScheme B S hS).obj (A.pointScheme t), ⊤) := hK.toField
   let := HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj
     (A.pointScheme t), ⊤))
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS (A.fibreSpace t).obj
-      (A.fibreSpace t).property)
-  have := hasInjectiveResolutions_modules B S hS (A.fibreSpace t).obj (A.fibreSpace t).property
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS (A.fibreSpace t).1 (A.fibreSpace t).2)
+  have := hasInjectiveResolutions_modules B S hS (A.fibreSpace t).1 (A.fibreSpace t).2
   obtain ⟨φ⟩ := hφ (A.pointSchemeHom t) (D.projection (A.pointTest t))
     (D.relativeMap (A.pointTestHom t)) (isPullback_baseChangeMap D.f (A.pointTestHom t))
   let K := Γ((BigFppfOver.toScheme B S hS).obj (A.pointScheme t), ⊤)
   let Dx := representedAffineDerivedExtension B S hS (A.pointSchemeHom t)
-  have := isInvertible_invertibleTensorPower B S hS D.X.obj D.X.property L n
+  have := isInvertible_invertibleTensorPower B S hS D.X.1 D.X.2 L n
   have : (fibreTwistedModule L A t n).IsQuasicoherentOnSite :=
-    A.isQuasicoherentOnSite_fibreTwistedModule t (invertibleTensorPower B S hS D.X.obj
-        D.X.property L n)
+    A.isQuasicoherentOnSite_fibreTwistedModule t (invertibleTensorPower B S hS D.X.1 D.X.2 L n)
   let Fp := Stacks.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
     (X := smallEtaleRingedTopos B S hS (A.fibreSpace t))
     (Y := smallEtaleRingedTopos B S hS (D.space A.T))
@@ -252,7 +245,7 @@ theorem exists_twistedEuler_eq_finsum_rankAtStalk_of_model (L : Modules.{u, u} B
       ((ModuleCat.restrictScalars (A.fibreFieldHom t)).obj
         (((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            (A.fibreSpace t).obj (A.fibreSpace t).property).O)).rightDerived k).obj
+            (A.fibreSpace t).1 (A.fibreSpace t).2).O)).rightDerived k).obj
           (fibreTwistedModule L A t n))) : ℤ) = d k := by
     intro k
     have eH := (DerivedCategory.homologyFunctor (ModuleCat.{u} K) (k : ℤ)).mapIso Ψ
@@ -298,10 +291,10 @@ theorem exists_twistedEuler_eq_finsum_rankAtStalk_of_model (L : Modules.{u, u} B
 /-- Over an affine test scheme `T`, if the derived sections of `𝓕 ⊗ L_T^{⊗ n}` have a finite
 projective model, then `t ↦ χ(X_t, 𝓕_t ⊗ L_t^{⊗ n})` is locally constant on `T`. -/
 theorem isLocallyConstant_twistedEuler_of_model_of_isAffine
-    (L : Modules.{u, u} B S hS D.X.obj D.X.property)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
+    (L : Modules.{u, u} B S hS D.X.1 D.X.2)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
     (A : CoherentObject D) [IsAffine A.testScheme] (n : ℤ)
     (h : HasFiniteProjectiveDerivedSectionsModel A (familyTwistedModule L A n)) :
     IsLocallyConstant fun t : A.testScheme => twistedEuler L A t n := by
@@ -320,10 +313,10 @@ over an affine test scheme the derived sections of `𝓕 ⊗ L_T^{⊗ n}` have a
 model, then `t ↦ χ(X_t, 𝓕_t ⊗ L_t^{⊗ n})` is locally constant on every test scheme: it is
 unchanged by restriction to an affine open
 (`AlgebraicGeometry.Space.CoherentHom.twistedEuler_eq`). -/
-theorem isLocallyConstant_twistedEuler_of_model (L : Modules.{u, u} B S hS D.X.obj D.X.property)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
+theorem isLocallyConstant_twistedEuler_of_model (L : Modules.{u, u} B S hS D.X.1 D.X.2)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L] (n : ℤ)
+        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L] (n : ℤ)
     (h : ∀ (A : CoherentObject D) [IsAffine A.testScheme],
       HasFiniteProjectiveDerivedSectionsModel A (familyTwistedModule L A n))
     (A : CoherentObject D) :
@@ -339,7 +332,7 @@ theorem isLocallyConstant_twistedEuler_of_model (L : Modules.{u, u} B S hS D.X.o
     A hj
   let m := CoherentSituation.pullbackHom' (modulePullbackStabilityOfFinitePresentation B S hS) A hj
   have hm : ∀ s : A'.testScheme, m.baseScheme s = hW.fromSpec s := fun s => by
-    change (BigFppfOver.toScheme B S hS).map j s = hW.fromSpec s
+    show (BigFppfOver.toScheme B S hS).map j s = hW.fromSpec s
     rw [map_affineOpenSpecSiteHom]
   have hA' : IsAffine A'.testScheme :=
     inferInstanceAs (IsAffine (Spec Γ((BigFppfOver.toScheme B S hS).obj A.T.left, W)))
@@ -366,10 +359,10 @@ bounded degrees of the Hilbert polynomials
 the local constancy of the twisted Euler characteristics given by the models is all that the
 condition `P(n) = χ(X_t, 𝓕_t ⊗ L_t^{⊗ n})` for all `n` needs to be open and closed. -/
 theorem isOpenAndClosedCondition_hasHilbertPolynomial_of_model
-    (L : Modules.{u, u} B S hS D.X.obj D.X.property)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
+    (L : Modules.{u, u} B S hS D.X.1 D.X.2)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
     (h : ∀ (A : CoherentObject D) [IsAffine A.testScheme] (n : ℤ),
       CoherentObject.HasFiniteProjectiveDerivedSectionsModel A
         (CoherentObject.familyTwistedModule L A n))

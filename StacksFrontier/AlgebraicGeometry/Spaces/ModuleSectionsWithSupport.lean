@@ -69,8 +69,6 @@ supports of sections, are `AlgebraicGeometry.Space.globalSectionsWithSupport` an
 * [Stacks Project, Tag 0A4R](https://stacks.math.columbia.edu/tag/0A4R)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_restrictPushGlobalSectionsAb
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -80,6 +78,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
   etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
@@ -99,18 +99,18 @@ variable {Y X : AlgebraicSpaces B S hS}
 étale, the functor `F ↦ Ker(Γ(X, F) ⟶ Γ(Y, F|_Y))` on `𝒪_X`-modules, valued in abelian groups;
 for `j` the inclusion of an open subspace `U` these are the sections with support in `X ∖ U`. -/
 def globalSectionsAbRestrictionKer (j : Y ⟶ X) (hj : IsEtale B S hS j.hom) :
-    Modules.{u, u} B S hS X.obj X.property ⥤ AddCommGrpCat.{u + 1} where
+    Modules.{u, u} B S hS X.1 X.2 ⥤ AddCommGrpCat.{u + 1} where
   obj M := AddCommGrpCat.of ((globalSectionsAbRestriction B S hS j hj).app M).hom.ker
   map {M N} φ := AddCommGrpCat.ofHom
     ((((globalSectionsAb B S hS X).map φ).hom.comp
         ((globalSectionsAbRestriction B S hS j hj).app M).hom.ker.subtype).codRestrict
       ((globalSectionsAbRestriction B S hS j hj).app N).hom.ker fun x => by
-        have hx : ((globalSectionsAbRestriction B S hS j hj).app M).hom x.val = 0 := x.property
-        have h := congrArg (fun ψ => ψ.hom x.val)
+        have hx : ((globalSectionsAbRestriction B S hS j hj).app M).hom x.1 = 0 := x.2
+        have h := congrArg (fun ψ => ψ.hom x.1)
           ((globalSectionsAbRestriction B S hS j hj).naturality φ)
         simp only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply] at h
         change ((globalSectionsAbRestriction B S hS j hj).app N).hom
-          (((globalSectionsAb B S hS X).map φ).hom x.val) = 0
+          (((globalSectionsAb B S hS X).map φ).hom x.1) = 0
         rw [h, hx, map_zero])
   map_id M := by
     ext x
@@ -127,8 +127,8 @@ instance globalSectionsAbRestrictionKer_additive (j : Y ⟶ X) (hj : IsEtale B S
   map_add {M N φ ψ} := by
     ext x
     apply Subtype.ext
-    change ((globalSectionsAb B S hS X).map (φ + ψ)).hom x.val =
-      ((globalSectionsAb B S hS X).map φ).hom x.val + ((globalSectionsAb B S hS X).map ψ).hom x.val
+    change ((globalSectionsAb B S hS X).map (φ + ψ)).hom x.1 =
+      ((globalSectionsAb B S hS X).map φ).hom x.1 + ((globalSectionsAb B S hS X).map ψ).hom x.1
     rw [Functor.map_add]
     rfl
 
@@ -141,13 +141,13 @@ def globalSectionsAbRestrictionKerι (j : Y ⟶ X) (hj : IsEtale B S hS j.hom) :
 /-- The sections killed by restriction are killed by restriction. -/
 theorem globalSectionsAbRestrictionKerι_comp (j : Y ⟶ X) (hj : IsEtale B S hS j.hom) :
     globalSectionsAbRestrictionKerι B S hS j hj ≫ globalSectionsAbRestriction B S hS j hj = 0 :=
-  NatTrans.ext (funext fun _ => AddCommGrpCat.ext fun x => x.property)
+  NatTrans.ext (funext fun _ => AddCommGrpCat.ext fun x => x.2)
 
 /-- **The sequence of sections killed by restriction is short exact where restriction is onto.**
 If restriction `Γ(X, M) ⟶ Γ(Y, M|_Y)` is onto, then
 `0 ⟶ Ker ⟶ Γ(X, M) ⟶ Γ(Y, M|_Y) ⟶ 0` is short exact. -/
 theorem shortExact_globalSectionsAbRestrictionKer (j : Y ⟶ X) (hj : IsEtale B S hS j.hom)
-    (M : Modules.{u, u} B S hS X.obj X.property)
+    (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : Epi ((globalSectionsAbRestriction B S hS j hj).app M)) :
     (NatTrans.appShortComplex (globalSectionsAbRestrictionKerι B S hS j hj)
       (globalSectionsAbRestriction B S hS j hj)
@@ -166,17 +166,17 @@ end Kernel
 section Injective
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- **The counit of extension by zero along an open subspace is a monomorphism.**  For the open
 part `U` of an elementary distinguished square and a sheaf of `𝒪_W`-modules `F`, the counit
 `j_!(F|_U) ⟶ F` is a monomorphism. -/
 theorem mono_etaleModuleLowerShriekAdjunction_counit_edsOpenHom
-    (F : Modules.{u, u} B S hS W.obj W.property) :
+    (F : Modules.{u, u} B S hS W.1 W.2) :
     Mono ((etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).counit.app F) := by
-  refine mono_of_mono_geometricModuleStalk B S hS W.obj W.property (etaleRingSheaf B S hS W) _
+  refine mono_of_mono_geometricModuleStalk B S hS W.1 W.2 (etaleRingSheaf B S hS W) _
     fun x => ?_
   by_cases hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)
   · have := isIso_edsModuleStalk_edsOpen_counit_of_mem B S hS hsq
@@ -191,8 +191,7 @@ theorem mono_etaleModuleLowerShriekAdjunction_counit_edsOpenHom
 /-- **Restriction of sections of an injective module to an open subspace is onto.**  For the
 open part `U` of an elementary distinguished square and an injective `𝒪_W`-module `I`,
 `Γ(W, I) ⟶ Γ(U, I|_U)` is onto. -/
-theorem epi_globalSectionsAbRestriction_app_of_injective (I : Modules.{u, u} B S hS W.obj
-    W.property)
+theorem epi_globalSectionsAbRestriction_app_of_injective (I : Modules.{u, u} B S hS W.1 W.2)
     [Injective I] :
     Epi ((globalSectionsAbRestriction B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).app I) := by
@@ -206,7 +205,7 @@ theorem epi_globalSectionsAbRestriction_app_of_injective (I : Modules.{u, u} B S
     (etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)) I ((SheafOfModules.unitHomEquiv _).symm t)
   refine ⟨SheafOfModules.unitHomEquiv _ b, ?_⟩
-  change SheafOfModules.sectionsMap _ (SheafOfModules.unitHomEquiv _ b) = t
+  show SheafOfModules.sectionsMap _ (SheafOfModules.unitHomEquiv _ b) = t
   rw [← SheafOfModules.unitHomEquiv_comp_apply, hb]
   exact (SheafOfModules.unitHomEquiv _).apply_symm_apply t
 
@@ -214,7 +213,7 @@ theorem epi_globalSectionsAbRestriction_app_of_injective (I : Modules.{u, u} B S
 distinguished square and an injective `𝒪_W`-module `I`,
 `0 ⟶ Γ_{W ∖ U}(W, I) ⟶ Γ(W, I) ⟶ Γ(U, I|_U) ⟶ 0` is short exact. -/
 theorem shortExact_globalSectionsAbRestrictionKer_edsOpenHom_of_injective
-    (I : Modules.{u, u} B S hS W.obj W.property) [Injective I] :
+    (I : Modules.{u, u} B S hS W.1 W.2) [Injective I] :
     (NatTrans.appShortComplex
       (globalSectionsAbRestrictionKerι B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq))
@@ -245,12 +244,12 @@ include hj in
 /-- **Restriction of sections of an injective module along an open immersion is onto.**  For an
 open immersion `j : U ⟶ X` and an injective `𝒪_X`-module `I`, `Γ(X, I) ⟶ Γ(U, I|_U)` is onto. -/
 theorem epi_globalSectionsAbRestriction_app_of_injective_of_isOpenImmersion
-    (I : Modules.{u, u} B S hS X.obj X.property) [Injective I] :
+    (I : Modules.{u, u} B S hS X.1 X.2) [Injective I] :
     Epi ((globalSectionsAbRestriction B S hS j hje).app I) := by
   have : Mono j.hom := mono_of_presheaf_isOpenImmersion hj
-  have hsq := isElementaryDistinguishedSquare_top B S hS X.property
-    (isOpenSubspace_range_of_isAlgebraicSpace B S hS U.property _ hj)
-  let eiso : U.obj ≅ (Subfunctor.range j.hom).toFunctor := asIso (Subfunctor.toRange j.hom)
+  have hsq := isElementaryDistinguishedSquare_top B S hS X.2
+    (isOpenSubspace_range_of_isAlgebraicSpace B S hS U.2 _ hj)
+  let eiso : U.1 ≅ (Subfunctor.range j.hom).toFunctor := asIso (Subfunctor.toRange j.hom)
   let e : U ⟶ edsOpen B S hS (W := X) hsq := ObjectProperty.homMk eiso.hom
   have : IsIso e := (ObjectProperty.isIso_hom_iff e).1 (inferInstanceAs (IsIso eiso.hom))
   have he : IsEtale B S hS e.hom := isEtale_of_isIso B S hS eiso.hom
@@ -262,18 +261,14 @@ theorem epi_globalSectionsAbRestriction_app_of_injective_of_isOpenImmersion
   simp only [NatTrans.comp_app] at h
   rw [h]
   have := epi_globalSectionsAbRestriction_app_of_injective B S hS (W := X) hsq I
-  refine epi_comp' inferInstance (epi_comp' ?_ ?_)
-  · simp only [Functor.whiskerRight_app, Functor.whiskerLeft_app]
-    infer_instance
-  · simp only [Functor.whiskerRight_app]
-    infer_instance
+  exact epi_comp' inferInstance (epi_comp' inferInstance inferInstance)
 
 include hj in
 /-- **The sequence of the pair on an injective module.**  For an open immersion `j : U ⟶ X`
 and an injective `𝒪_X`-module `I`, `0 ⟶ Γ_{X ∖ U}(X, I) ⟶ Γ(X, I) ⟶ Γ(U, I|_U) ⟶ 0` is short
 exact. -/
 theorem shortExact_globalSectionsAbRestrictionKer_of_injective
-    (I : Modules.{u, u} B S hS X.obj X.property) [Injective I] :
+    (I : Modules.{u, u} B S hS X.1 X.2) [Injective I] :
     (NatTrans.appShortComplex (globalSectionsAbRestrictionKerι B S hS j hje)
       (globalSectionsAbRestriction B S hS j hje)
       (globalSectionsAbRestrictionKerι_comp B S hS j hje) I).ShortExact :=
@@ -285,7 +280,7 @@ include hj in
 and an `𝒪_X`-module `F`, if `Hⁿ⁺¹(X, F) = 0` and restriction `Hⁿ(X, F) ⟶ Hⁿ(U, F|_U)` is onto,
 then `Hⁿ⁺¹_{X ∖ U}(X, F) = 0`. -/
 theorem isZero_rightDerived_globalSectionsAbRestrictionKer_succ_of_epi
-    (F : Modules.{u, u} B S hS X.obj X.property) (n : ℕ)
+    (F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ)
     (hG : IsZero (((globalSectionsAb B S hS X).rightDerived (n + 1)).obj F))
     (hres : Epi ((NatTrans.rightDerived (globalSectionsAbRestriction B S hS j hje) n).app F)) :
     IsZero (((globalSectionsAbRestrictionKer B S hS j hje).rightDerived (n + 1)).obj F) :=

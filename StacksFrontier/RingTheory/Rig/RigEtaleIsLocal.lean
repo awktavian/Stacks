@@ -78,14 +78,14 @@ public theorem isRigEtale_canonicalMap [IsLinearTopology (CompletionOver f) (Com
       RingHom.IsRigEtale (CompletionOver.canonicalMap f) := by
   obtain ⟨-, hcont, hadic, htft, -⟩ := canonicalMap_facts f hB hC hf
   have hft : FiniteTypeAdicAlgebraForEveryIdeal (CompletionOver.canonicalMap f) :=
-    ((adicFiniteType_tfae _ hB hC (exists_idealOfDefinition_fg hB inferInstance)
+    ((adicFiniteType_tfae _ hcont hB hC (exists_idealOfDefinition_fg hB inferInstance)
       (exists_idealOfDefinition_fg hC inferInstance)).out 1 6).mp (And.intro hadic htft)
   obtain ⟨I, hI, hIadic⟩ := hB.1
   obtain ⟨Q, hQ⟩ := exists_presentation_bijective_canonicalMap f hf hft hI hIadic
   refine ⟨hcont, hft, I, hI, isRigEtaleOver_of_isRigEtale _ hft I hI ?_⟩
   refine (isRigEtale_iff_exists_annihilator_cohomology _ Q).mpr ⟨0, ?_, ?_⟩
   · refine fun a _ ↦ Module.mem_annihilator.mpr fun z ↦ ?_
-    have hz : z.val = 0 := hQ.1 ((LinearMap.mem_ker.mp z.property).trans (map_zero _).symm)
+    have hz : z.1 = 0 := hQ.1 ((LinearMap.mem_ker.mp z.2).trans (map_zero _).symm)
     exact Subtype.ext (by simp [hz])
   · refine fun a _ ↦ Module.mem_annihilator.mpr fun z ↦ ?_
     obtain ⟨y, rfl⟩ := Submodule.mkQ_surjective _ z
@@ -145,8 +145,8 @@ public theorem isRigEtale_iff_isRigSmooth_and_annihilator (B : AdicFiniteTypeAlg
     · refine Ideal.map_le_iff_le_comap.mpr fun a ha ↦ Module.mem_annihilator.mpr fun z ↦ ?_
       obtain ⟨h, hh⟩ := hb a (Ideal.pow_le_pow_right (Nat.le_add_right b c) ha)
       refine Subtype.ext ?_
-      have hz := LinearMap.congr_fun hh z.val
-      rw [LinearMap.comp_apply, LinearMap.mem_ker.mp z.property, map_zero] at hz
+      have hz := LinearMap.congr_fun hh z.1
+      rw [LinearMap.comp_apply, LinearMap.mem_ker.mp z.2, map_zero] at hz
       simpa using hz.symm
     · exact (Ideal.map_mono (Ideal.pow_le_pow_right (Nat.le_add_left c b))).trans hc
 
@@ -186,7 +186,7 @@ public theorem isRigEtale_ringEquiv {R R' : Type u} [CommRing R] [TopologicalSpa
       RingHom.FiniteType.of_surjective _
         (Ideal.quotientMap_surjective e.surjective)⟩⟩
   have hft : FiniteTypeAdicAlgebraForEveryIdeal (e : R →+* R') :=
-    ((adicFiniteType_tfae (e : R →+* R') hR hR'
+    ((adicFiniteType_tfae (e : R →+* R') he hR hR'
       (exists_idealOfDefinition_fg hR inferInstance)
       (exists_idealOfDefinition_fg hR' inferInstance)).out 3 6).mp hsome
   refine ⟨hft, I, hI, isRigEtaleOver_of_isRigEtale _ hft I hI ?_⟩
@@ -260,8 +260,7 @@ public theorem exists_annihilator_tensor_h0_of_bijective_outer
   obtain ⟨c, -, hc⟩ := (isRigEtale_iff_exists_annihilator_cohomology total Pt).mp htotal
   obtain ⟨δ, -, -, hexδ, -, -⟩ := P.exists_sixTerm_exact_combined s ψ hψ KB KC F hFc hFp
   have hδ : ∀ z, δ z = 0 := fun z ↦ by
-    rw [show z = 0 from
-        Subtype.ext (hbij.1 ((LinearMap.mem_ker.mp z.property).trans (map_zero _).symm)),
+    rw [show z = 0 from Subtype.ext (hbij.1 ((LinearMap.mem_ker.mp z.2).trans (map_zero _).symm)),
       map_zero]
   let inl := NaiveCotangent.chainMapInl _
     (P.combinedDifferential_comp_innerCotangentMap s ψ hψ KB KC)
@@ -361,7 +360,7 @@ public theorem rigEtale_faithfullyFlatDescent :
   have hsmoothI := hsm.forall_idealOfDefinition hmapcont
     (weaklyAdmissible_of_isAdicRing hB.1) (weaklyAdmissible_of_isAdicRing hA.1) hft I hI
   have hftβ : Rig.FiniteTypeAdicAlgebraForEveryIdeal (CompletionOver.canonicalMap D.toA') :=
-    ((Rig.adicFiniteType_tfae _ hA.1 hA'.1 (exists_idealOfDefinition_fg hA.1 hA.2)
+    ((Rig.adicFiniteType_tfae _ hβcont hA.1 hA'.1 (exists_idealOfDefinition_fg hA.1 hA.2)
       (exists_idealOfDefinition_fg hA'.1 hA'.2)).out 1 6).mp (And.intro hβadic hβft)
   have hJadic : _root_.IsAdic (I.map D.map) := (hft I hI).1
   have hJ := Rig.isIdealOfDefinition_of_isAdic hJadic
@@ -506,7 +505,7 @@ public theorem rigEtale_finiteProductPreserves :
     rw [show e i = e i * e i ^ n by rw [← pow_succ', hidem'.pow_succ_eq], mul_smul]
     exact (congrArg _ hn).trans (smul_zero _)
   have hsum : ∑ i, e i = 1 := Finset.univ_sum_single (1 : ∀ j, A j)
-  change z = 0
+  show z = 0
   rw [← one_smul base.carrier z, ← hsum, Finset.sum_smul]
   exact Finset.sum_eq_zero fun i _ ↦ hcomp i
 
@@ -565,17 +564,16 @@ public theorem isRigEtaleArrow_of_finite_etale_family {B A : Type u} [CommRing B
     [TopologicalSpace B] [IsTopologicalRing B] [IsLinearTopology B B] [CommRing A]
     [TopologicalSpace A] [IsTopologicalRing A] [IsLinearTopology A A]
     (hB : TopologicalRing.IsNoetherianAdic B) (hA : TopologicalRing.IsNoetherianAdic A)
-    (g : B →+* A) (hg : Continuous g) {σ : Type u} [Finite σ] (A' : σ → Type u)
+    (g : B →+* A) (hg : Continuous g) {σ : Type u} [Fintype σ] (A' : σ → Type u)
     [∀ s, CommRing (A' s)] [∀ s, Algebra A (A' s)] [∀ s, Algebra.Etale A (A' s)]
     (hff : Module.FaithfullyFlat A (∀ s, A' s))
     (hP : ∀ s, RingHom.IsRigEtaleArrow
       ((CompletionOver.canonicalMap (algebraMap A (A' s))).comp g)) :
     RingHom.IsRigEtaleArrow g := by
-  have : Fintype σ := Fintype.ofFinite σ
   have : IsNoetherianRing A := hA.2
   have : IsNoetherianRing B := hB.2
   have : ∀ s, IsNoetherianRing (A' s) := fun s ↦ Algebra.FiniteType.isNoetherianRing A (A' s)
-  let f : A →+* ∀ s, A' s := RingHom.pi fun s ↦ algebraMap A (A' s)
+  let f : A →+* ∀ s, A' s := Pi.ringHom fun s ↦ algebraMap A (A' s)
   have hT : ∀ s, TopologicalRing.IsNoetherianAdic (CompletionOver (algebraMap A (A' s))) :=
     fun s ↦ TopologicalRing.completionOver_isNoetherianAdic _ hA inferInstance
   have hTf : TopologicalRing.IsNoetherianAdic (CompletionOver f) :=

@@ -54,12 +54,12 @@ theorem exists_finite_affine_cover {Z : Scheme.{u}} (W : Z.Opens) (hW : IsCompac
   have hpt : ∀ x : W, ∃ V : Z.Opens, IsAffineOpen V ∧ (x : Z) ∈ V ∧ V ≤ W := by
     intro x
     obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-      Z.isBasis_affineOpens.exists_subset_of_mem_open x.property W.isOpen
+      Z.isBasis_affineOpens.exists_subset_of_mem_open x.2 W.isOpen
     exact ⟨V, hV, hxV, hVW⟩
   choose V hVaff hxV hVW using hpt
   obtain ⟨t, ht⟩ := hW.elim_finite_subcover (fun x : W => (V x : Set Z)) (fun x => (V x).isOpen)
     fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxV ⟨x, hx⟩⟩
-  refine ⟨{x : W // x ∈ t}, inferInstance, fun m => V m.val, fun m => hVaff _, fun m => hVW _, ?_⟩
+  refine ⟨{x : W // x ∈ t}, inferInstance, fun m => V m.1, fun m => hVaff _, fun m => hVW _, ?_⟩
   intro x hx
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (ht hx)
   exact Set.mem_iUnion.2 ⟨⟨y, hy⟩, hxy⟩
@@ -170,7 +170,7 @@ theorem etaleSheaf_glue_of_openImmersion (z : ∀ a, G.obj.obj (op (P a)))
     let f : V' ⟶ V := MorphismProperty.Over.homMk U.ι rfl trivial
     have hr : Set.range (f ≫ ga ≫ p a).left.base ⊆ Set.range (q₁ o' ≫ p (src o')).left.base := by
       rintro _ ⟨w, rfl⟩
-      exact w.property
+      exact w.2
     let l : V' ⟶ Q o' := MorphismProperty.Over.homMk
       (IsOpenImmersion.lift (q₁ o' ≫ p (src o')).left (f ≫ ga ≫ p a).left hr) (by
         have h1 := IsOpenImmersion.lift_fac (q₁ o' ≫ p (src o')).left (f ≫ ga ≫ p a).left hr
@@ -187,7 +187,7 @@ theorem etaleSheaf_glue_of_openImmersion (z : ∀ a, G.obj.obj (op (P a)))
     rw [Category.assoc, Category.assoc]; exact hl.symm)
   have eb : f ≫ gb = l ≫ q₂ o := hom_ext_of_mono_left (p (tgt o)) _ _ (by
     rw [Category.assoc, Category.assoc, ← hq, ← hab]; exact hl.symm)
-  change G.obj.map f.op (G.obj.map ga.op (z (src o))) = G.obj.map f.op (G.obj.map gb.op (z (tgt o)))
+  show G.obj.map f.op (G.obj.map ga.op (z (src o))) = G.obj.map f.op (G.obj.map gb.op (z (tgt o)))
   rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← Functor.map_comp,
     ← Functor.map_comp, ← op_comp, ← op_comp, ea, eb, op_comp, op_comp, Functor.map_comp,
     Functor.map_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]

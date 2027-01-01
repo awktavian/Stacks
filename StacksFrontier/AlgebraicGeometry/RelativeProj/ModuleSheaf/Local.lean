@@ -85,6 +85,7 @@ open scoped Stacks.GradedLocalization
 
 universe u
 
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjModuleComparison
 
@@ -104,26 +105,24 @@ variable {A B M N : Type u} {σ τ μ ν : Type u}
 /-- Restriction of a family of local homogeneous fractions to a smaller open. -/
 public def restrictModuleSections {V U : Opens (ProjectiveSpectrum.top ℬ)} (hVU : V ≤ U)
     (a : moduleSections ℬ 𝒩 U) : moduleSections ℬ 𝒩 V :=
-  ⟨fun x => a.val ⟨x.val, hVU x.property⟩,
-      (locallyModuleFraction ℬ 𝒩).res (homOfLE hVU) a.val a.property⟩
+  ⟨fun x => a.1 ⟨x.1, hVU x.2⟩, (locallyModuleFraction ℬ 𝒩).res (homOfLE hVU) a.1 a.2⟩
 
 /-! ### Pointwise criteria -/
 
-omit [DirectSum.Decomposition 𝒨] [DirectSum.Decomposition 𝒩] in
 include hf in
 /-- **The comparison on sections is injective as soon as the fibre comparison is**, provided
 every point of the open is the image of a point of `Proj ℬ`. -/
 public theorem injective_sectionsMap_of_pointwise (U : Opens (ProjectiveSpectrum.top 𝒜))
-    (hpt : ∀ x : U, ∃ y : ProjectiveSpectrum ℬ, ProjectiveSpectrum.comapFun φ hφ y = x.val)
+    (hpt : ∀ x : U, ∃ y : ProjectiveSpectrum ℬ, ProjectiveSpectrum.comapFun φ hφ y = x.1)
     (hfib : ∀ y : ProjectiveSpectrum ℬ, Function.Injective (fibreMap φ hφ f y)) :
     Function.Injective (sectionsMap φ hφ f hf U) := by
   intro a a' hyp
   refine Subtype.ext (funext fun x => ?_)
   obtain ⟨y, hy⟩ := hpt x
   have hyU : y ∈ U.comap (ProjectiveSpectrum.comap φ hφ) := by
-    change ProjectiveSpectrum.comapFun φ hφ y ∈ U
+    show ProjectiveSpectrum.comapFun φ hφ y ∈ U
     rw [hy]
-    exact x.property
+    exact x.2
   have hval := congrFun (congrArg Subtype.val hyp) ⟨y, hyU⟩
   rw [sectionsMap_apply, sectionsMap_apply] at hval
   have hx : (⟨ProjectiveSpectrum.comapFun φ hφ y, hyU⟩ : U) = x := Subtype.ext hy
@@ -132,7 +131,6 @@ public theorem injective_sectionsMap_of_pointwise (U : Opens (ProjectiveSpectrum
 
 /-! ### Locality of bijectivity -/
 
-omit [DirectSum.Decomposition 𝒨] [DirectSum.Decomposition 𝒩] in
 include hf in
 /-- **Bijectivity of the comparison on sections is local on the open.** Given a covering of `U`
 by opens over which the comparison on sections is surjective, together with injectivity of the
@@ -140,8 +138,8 @@ fibre comparison and surjectivity of the comparison of points onto `U`, the comp
 sections is bijective over `U`. -/
 public theorem bijective_sectionsMap_of_cover (U : Opens (ProjectiveSpectrum.top 𝒜))
     {ι : Type*} (V : ι → Opens (ProjectiveSpectrum.top 𝒜))
-    (hVU : ∀ i, V i ≤ U) (hcov : ∀ x : U, ∃ i, x.val ∈ V i)
-    (hpt : ∀ x : U, ∃ y : ProjectiveSpectrum ℬ, ProjectiveSpectrum.comapFun φ hφ y = x.val)
+    (hVU : ∀ i, V i ≤ U) (hcov : ∀ x : U, ∃ i, x.1 ∈ V i)
+    (hpt : ∀ x : U, ∃ y : ProjectiveSpectrum ℬ, ProjectiveSpectrum.comapFun φ hφ y = x.1)
     (hfib : ∀ y : ProjectiveSpectrum ℬ, Function.Injective (fibreMap φ hφ f y))
     (hsurj : ∀ i, Function.Surjective (sectionsMap φ hφ f hf (V i))) :
     Function.Bijective (sectionsMap φ hφ f hf U) := by
@@ -152,30 +150,30 @@ public theorem bijective_sectionsMap_of_cover (U : Opens (ProjectiveSpectrum.top
   have key : ∀ (i : ι) (y : ProjectiveSpectrum ℬ)
       (hyi : ProjectiveSpectrum.comapFun φ hφ y ∈ V i)
       (hyU : ProjectiveSpectrum.comapFun φ hφ y ∈ U),
-      fibreMap φ hφ f y ((a i).val ⟨ProjectiveSpectrum.comapFun φ hφ y, hyi⟩) = b.val ⟨y, hyU⟩ :=
+      fibreMap φ hφ f y ((a i).1 ⟨ProjectiveSpectrum.comapFun φ hφ y, hyi⟩) = b.1 ⟨y, hyU⟩ :=
     fun i y hyi _ => congrFun (congrArg Subtype.val (ha i)) ⟨y, hyi⟩
   have hagree : ∀ (i j : ι) (p : ProjectiveSpectrum.top 𝒜) (hpU : p ∈ U)
-      (hpi : p ∈ V i) (hpj : p ∈ V j), (a i).val ⟨p, hpi⟩ = (a j).val ⟨p, hpj⟩ := by
+      (hpi : p ∈ V i) (hpj : p ∈ V j), (a i).1 ⟨p, hpi⟩ = (a j).1 ⟨p, hpj⟩ := by
     intro i j p hpU hpi hpj
     obtain ⟨y, hy⟩ := hpt ⟨p, hpU⟩
     subst hy
     exact hfib y ((key i y hpi hpU).trans (key j y hpj hpU).symm)
   choose idx hidx using hcov
   have hval : ∀ (p : ProjectiveSpectrum.top 𝒜) (hpU : p ∈ U) (i : ι) (hpi : p ∈ V i),
-      (a (idx ⟨p, hpU⟩)).val ⟨p, hidx ⟨p, hpU⟩⟩ = (a i).val ⟨p, hpi⟩ :=
+      (a (idx ⟨p, hpU⟩)).1 ⟨p, hidx ⟨p, hpU⟩⟩ = (a i).1 ⟨p, hpi⟩ :=
     fun p hpU i hpi => hagree _ i p hpU _ hpi
-  refine ⟨⟨fun x => (a (idx x)).val ⟨x.val, hidx x⟩, fun x => ?_⟩, ?_⟩
-  · obtain ⟨W, hxW, iW, hfrac⟩ := (a (idx x)).property ⟨x.val, hidx x⟩
+  refine ⟨⟨fun x => (a (idx x)).1 ⟨x.1, hidx x⟩, fun x => ?_⟩, ?_⟩
+  · obtain ⟨W, hxW, iW, hfrac⟩ := (a (idx x)).2 ⟨x.1, hidx x⟩
     refine ⟨W, hxW, iW ≫ homOfLE (hVU (idx x)), ?_⟩
-    have heq : (fun w : W => (a (idx ((iW ≫ homOfLE (hVU (idx x))) w))).val
-          ⟨((iW ≫ homOfLE (hVU (idx x))) w).val, hidx _⟩)
-        = fun w : W => (a (idx x)).val (iW w) :=
-      funext fun w => hval w.val _ (idx x) (iW w).property
+    have heq : (fun w : W => (a (idx ((iW ≫ homOfLE (hVU (idx x))) w))).1
+          ⟨((iW ≫ homOfLE (hVU (idx x))) w).1, hidx _⟩)
+        = fun w : W => (a (idx x)).1 (iW w) :=
+      funext fun w => hval w.1 _ (idx x) (iW w).2
     rw [heq]
     exact hfrac
   · exact Subtype.ext (funext fun y =>
-      key (idx ⟨ProjectiveSpectrum.comapFun φ hφ y.val, y.property⟩) y.val
-        (hidx ⟨ProjectiveSpectrum.comapFun φ hφ y.val, y.property⟩) y.property)
+      key (idx ⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩) y.1
+        (hidx ⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩) y.2)
 
 /-! ### Transfer along a factorization -/
 
@@ -220,7 +218,6 @@ public theorem bijective_fibreMap_of_eq_comp {χ : 𝒜 →+*ᵍ 𝒞} (hχ : �
   obtain ⟨w, hw⟩ := h₁.2 (fibreMap ψ hψ f' y t)
   exact ⟨w, h₂ hw⟩
 
-omit [DirectSum.Decomposition 𝒨] [DirectSum.Decomposition 𝒩] [DirectSum.Decomposition 𝒬] in
 include hf hf' in
 /-- **A factor inherits surjectivity on sections from the composite**, given injectivity of the
 other factor on the sections it reads. -/
@@ -236,7 +233,7 @@ public theorem surjective_sectionsMap_of_eq_comp {χ : 𝒜 →+*ᵍ 𝒞} (hχ 
   intro b
   obtain ⟨a, ha⟩ := h₁ (sectionsMap ψ hψ f' hf' (U.comap (ProjectiveSpectrum.comap φ hφ)) b)
   refine ⟨a, h₂ (Eq.trans (Subtype.ext (funext fun y => ?_)) ha)⟩
-  exact (fibreMap_comp φ hφ f ψ hψ f' hχ fχ hfcomp y.val _).symm
+  exact (fibreMap_comp φ hφ f ψ hψ f' hχ fχ hfcomp y.1 _).symm
 
 end Factor
 

@@ -156,8 +156,8 @@ theorem quasiSeparatedSpace_points_of_isAbsolutelyQuasiSeparated
       ∃ (U : BigFppfOver B S hS) (f : yoneda.obj U ⟶ X),
         IsAffine ((BigFppfOver.toScheme B S hS).obj U) ∧
           Set.range (pointsMap B S hS (yoneda.obj U) f) = T := by
-    let Tsub : Subfunctor X := (eOpen.symm ⟨T, hTo⟩).val
-    have hTsub : IsOpenSubspace B S hS Tsub := (eOpen.symm ⟨T, hTo⟩).property
+    let Tsub : Subfunctor X := (eOpen.symm ⟨T, hTo⟩).1
+    have hTsub : IsOpenSubspace B S hS Tsub := (eOpen.symm ⟨T, hTo⟩).2
     have hrange : Set.range (pointsMap B S hS Tsub.toFunctor Tsub.ι) = T := by
       rw [← openSubspacesOrderIso_apply B S hS X hX (eOpen.symm ⟨T, hTo⟩)]
       exact congrArg (fun O : Opens _ ↦ O.carrier) (eOpen.apply_symm_apply ⟨T, hTo⟩)
@@ -179,9 +179,10 @@ theorem quasiSeparatedSpace_points_of_isAbsolutelyQuasiSeparated
   let fAObj : AObj ⟶ XObj := ObjectProperty.homMk fA
   let fDObj : DObj ⟶ XObj := ObjectProperty.homMk fD
   let PObj := AlgebraicSpaces.fiberProduct B S hS fAObj fDObj
-  obtain ⟨pObj, qObj, hsq⟩ : ∃ (pObj : PObj ⟶ AObj) (qObj : PObj ⟶ DObj),
-      IsPullback pObj qObj fAObj fDObj :=
-    ⟨_, _, AlgebraicSpaces.isPullback_fiberProduct B S hS fAObj fDObj⟩
+  let pObj : PObj ⟶ AObj := ObjectProperty.homMk (pullback.fst fA fD)
+  let qObj : PObj ⟶ DObj := ObjectProperty.homMk (pullback.snd fA fD)
+  have hsq : IsPullback pObj qObj fAObj fDObj :=
+    AlgebraicSpaces.isPullback_fiberProduct B S hS fAObj fDObj
   let eP : yoneda.obj W ≅ PObj.obj := e
   have hcomp : pObj.hom ≫ fA = qObj.hom ≫ fD := congrArg (fun g ↦ g.hom) hsq.w
   have hePts : Function.Surjective (pointsMap B S hS (yoneda.obj W) eP.hom) := fun z ↦

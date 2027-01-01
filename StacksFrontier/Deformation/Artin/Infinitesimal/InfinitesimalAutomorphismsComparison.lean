@@ -132,7 +132,7 @@ public theorem localizedAutomorphismTangent_deformationCategory_linearEquiv
     (y : (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection.Fiber
       (residueFieldObject.{u, u, u} Λ k))
     (P : ChosenPushforwardsAt
-      (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection y.val) :
+      (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection y.1) :
     let D := predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀
     let hD : Deformation.IsDeformationCategory D.projection :=
       isDeformationCategory_predeformationCategory_of_satisfiesRSStar B S hS p hp hRS iΛ x₀
@@ -142,21 +142,20 @@ public theorem localizedAutomorphismTangent_deformationCategory_linearEquiv
     let M : SiteModule k B := (fgSiteModule B hk).obj (FGModuleCat.of k k)
     let L := infinitesimalAutomorphismFunctor k B S hS toS hk p x₀ hx hp hRS
     let t := trivialDeformation k B S hS toS hk p x₀ hx hp M
-    let yε := P.obj (dualNumbersUnder (p := D.projection) (x := y.val))
-    let IsCompatible : ((D.objects yε.val).point ≅ t.val.right) → Prop := fun η =>
-      (D.objects yε.val).arrow ≫ η.hom = t.val.hom ∧
-        eqToHom (congrArg Over.left (D.objects yε.val).base).symm ≫
+    let yε := P.obj (dualNumbersUnder (p := D.projection) (x := y.1))
+    let IsCompatible : ((D.objects yε.1).point ≅ t.1.right) → Prop := fun η =>
+      (D.objects yε.1).arrow ≫ η.hom = t.1.hom ∧
+        eqToHom (congrArg Over.left (D.objects yε.1).base).symm ≫
             ((p ⋙ Over.post B.inclusion).map η.hom).left ≫ eqToHom (congrArg Over.left
               (trivialDeformation_right_post B S hS iΛ toS hk p hp x₀ hx₀ hx
                 (FGModuleCat.of k k))) =
             Spec.map (CommRingCat.ofHom (CategoryTheory.inv
-              (dualNumbersUnderHom (p := D.projection) (x := y.val)) ≫
-                eqToHom (yε.property.symm.trans (D.object_projection yε.val))).hom.toRingHom)
+              (dualNumbersUnderHom (p := D.projection) (x := y.1)) ≫
+                eqToHom (yε.2.symm.trans (D.object_projection yε.1))).hom.toRingHom)
     ∃ E : localizedAutomorphismFunctorTangent P ≃ₗ[k] (L.functor.obj M : Type w),
       (∃ η, IsCompatible η) ∧
-        ∀ η, IsCompatible η → ∀ a, (L.autEquiv M (E a)).val.right =
-          η.inv ≫ (D.morphisms yε.val yε.val
-              (localizedTangentEquivKernel P a).val.asIso.hom.val).arrow ≫
+        ∀ η, IsCompatible η → ∀ a, (L.autEquiv M (E a)).1.right =
+          η.inv ≫ (D.morphisms yε.1 yε.1 (localizedTangentEquivKernel P a).1.hom.1).arrow ≫
             η.hom := by
   intro D hD M L t yε IsCompatible
   let := naturalLocalizedTangentAddCommGroup P hD.satisfiesRS
@@ -165,49 +164,47 @@ public theorem localizedAutomorphismTangent_deformationCategory_linearEquiv
     hD.predeformation y P
   let K := localizedTangentEquivAut P hD.predeformation
   -- composition of infinitesimal automorphisms of the trivial lift is commutative
-  have hcomm : ∀ θ θ' : t ⟶ t,
-      θ.val.right ≫ θ'.val.right = θ'.val.right ≫ θ.val.right := fun θ θ' =>
-    congrArg (fun θ : t ⟶ t => θ.val.right)
+  have hcomm : ∀ θ θ' : t ⟶ t, θ.1.right ≫ θ'.1.right = θ'.1.right ≫ θ.1.right := fun θ θ' =>
+    congrArg (fun θ : t ⟶ t => θ.1.right)
       (trivialDeformation_hom_comm k B S hS toS hk p x₀ hx hp hRS L M θ θ')
   -- conjugation turns composition of automorphisms into composition of endomorphisms
   have hΨmul : ∀ a b, Ψ (a * b) = Ψ a ≫ Ψ b := by
     intro a b
     apply Functor.Fiber.hom_ext
     apply Under.UnderMorphism.ext
-    change (Ψ (a * b)).val.right = (Ψ a).val.right ≫ (Ψ b).val.right
+    change (Ψ (a * b)).1.right = (Ψ a).1.right ≫ (Ψ b).1.right
     rw [hΨ, hΨ, hΨ]
-    change η.inv ≫ (D.morphisms yε.val yε.val (b.asIso.hom.val ≫ a.asIso.hom.val)).arrow ≫ η.hom = _
+    change η.inv ≫ (D.morphisms yε.1 yε.1 (b.hom.1 ≫ a.hom.1)).arrow ≫ η.hom = _
     rw [D.reversed_composition]
     simp only [Category.assoc, η.hom_inv_id_assoc]
     rfl
   -- conjugation turns transport along the scaling `ε ↦ cε` into the transition map along `c`
   have hΨsmul : ∀ (c : k) a,
-      Ψ (P.transportAutHom (tangentScaling (p := D.projection) (x := y.val) c) a) =
+      Ψ (P.transportAutHom (tangentScaling (p := D.projection) (x := y.1) c) a) =
         infAutRestrict k B S hS toS hk p x₀ hx hp
           ((fgSiteModule B hk).map (c • 𝟙 (FGModuleCat.of k k))) (Ψ a) := by
     intro c a
     obtain ⟨δ, hδc⟩ := hδ c
-    let s := tangentScaling (p := D.projection) (x := y.val) c
-    let ψ := η.inv ≫ (D.morphisms yε.val yε.val (P.map s)).arrow ≫ η.hom
-    have htr : (D.morphisms yε.val yε.val (P.transportAutHom s a).asIso.hom.val).arrow ≫
-        (D.morphisms yε.val yε.val (P.map s)).arrow =
-          (D.morphisms yε.val yε.val (P.map s)).arrow ≫
-            (D.morphisms yε.val yε.val a.asIso.hom.val).arrow := by
+    let s := tangentScaling (p := D.projection) (x := y.1) c
+    let ψ := η.inv ≫ (D.morphisms yε.1 yε.1 (P.map s)).arrow ≫ η.hom
+    have htr : (D.morphisms yε.1 yε.1 (P.transportAutHom s a).hom.1).arrow ≫
+        (D.morphisms yε.1 yε.1 (P.map s)).arrow =
+          (D.morphisms yε.1 yε.1 (P.map s)).arrow ≫ (D.morphisms yε.1 yε.1 a.hom.1).arrow := by
       rw [← D.reversed_composition, ← D.reversed_composition]
-      exact congrArg (fun f => (D.morphisms yε.val yε.val f).arrow) (P.map_transportHom s a)
-    have hT : (Ψ (P.transportAutHom s a)).val.right ≫ ψ = ψ ≫ (Ψ a).val.right := by
+      exact congrArg (fun f => (D.morphisms yε.1 yε.1 f).arrow) (P.map_transportHom s a)
+    have hT : (Ψ (P.transportAutHom s a)).1.right ≫ ψ = ψ ≫ (Ψ a).1.right := by
       rw [hΨ, hΨ]
       simp only [ψ, Category.assoc, η.hom_inv_id_assoc]
       rw [reassoc_of% htr]
     apply fiberEndRestrict_eq
     apply Under.UnderMorphism.ext
-    change (Ψ (P.transportAutHom s a)).val.right ≫
+    change (Ψ (P.transportAutHom s a)).1.right ≫
         (trivialTransitionUnder k B S hS toS hk p x₀ hx hp
           ((fgSiteModule B hk).map (c • 𝟙 (FGModuleCat.of k k)))).right =
       (trivialTransitionUnder k B S hS toS hk p x₀ hx hp
-          ((fgSiteModule B hk).map (c • 𝟙 (FGModuleCat.of k k)))).right ≫ (Ψ a).val.right
+          ((fgSiteModule B hk).map (c • 𝟙 (FGModuleCat.of k k)))).right ≫ (Ψ a).1.right
     have hφ : (trivialTransitionUnder k B S hS toS hk p x₀ hx hp
-          ((fgSiteModule B hk).map (c • 𝟙 (FGModuleCat.of k k)))).right = δ.val.right ≫ ψ :=
+          ((fgSiteModule B hk).map (c • 𝟙 (FGModuleCat.of k k)))).right = δ.1.right ≫ ψ :=
       hδc.symm
     rw [hφ, reassoc_of% hcomm (Ψ (P.transportAutHom s a)) δ, hT]
     simp only [ψ, Category.assoc]
@@ -228,38 +225,35 @@ public theorem localizedAutomorphismTangent_deformationCategory_linearEquiv
     have hf : (fgSiteModule B hk).map (c • 𝟙 (FGModuleCat.of k k)) = c • 𝟙 M := rfl
     rw [hf, CategoryTheory.Functor.map_smul, CategoryTheory.Functor.map_id]
     rfl
-  have hX : ∀ a, (L.autEquiv M (E₀ a)).val.right =
-      η.inv ≫ (D.morphisms yε.val yε.val
-          (localizedTangentEquivKernel P a).val.asIso.hom.val).arrow ≫
-        η.hom :=
-    fun a => (congrArg (fun θ : t ⟶ t => θ.val.right) (hE₀ a)).trans (hΨ (K a))
+  have hX : ∀ a, (L.autEquiv M (E₀ a)).1.right =
+      η.inv ≫ (D.morphisms yε.1 yε.1 (localizedTangentEquivKernel P a).1.hom.1).arrow ≫ η.hom :=
+    fun a => (congrArg (fun θ : t ⟶ t => θ.1.right) (hE₀ a)).trans (hΨ (K a))
   have hb := trivialDeformation_right_post B S hS iΛ toS hk p hp x₀ hx₀ hx (FGModuleCat.of k k)
   refine ⟨{ E₀ with map_add' := hadd, map_smul' := hsmul }, ⟨η, hη, hηb hb⟩,
     fun η' ⟨hη', hηb'⟩ a => ?_⟩
   -- the two compatible identifications differ by an infinitesimal automorphism of the lift
   let ζ := η.inv ≫ η'.hom
-  have hζ₁ : t.val.hom ≫ ζ = t.val.hom := by
-    change t.val.hom ≫ η.inv ≫ η'.hom = t.val.hom
+  have hζ₁ : t.1.hom ≫ ζ = t.1.hom := by
+    change t.1.hom ≫ η.inv ≫ η'.hom = t.1.hom
     rw [← hη, Category.assoc, η.hom_inv_id_assoc, hη']
     exact hη.symm
   have hleft : ((p ⋙ Over.post B.inclusion).map η'.hom).left =
       ((p ⋙ Over.post B.inclusion).map η.hom).left := by
-    rw [← cancel_epi (eqToHom (congrArg Over.left (D.objects yε.val).base).symm),
+    rw [← cancel_epi (eqToHom (congrArg Over.left (D.objects yε.1).base).symm),
       ← cancel_mono (eqToHom (congrArg Over.left hb))]
     simpa only [Category.assoc] using hηb'.trans (hηb hb).symm
   have hmap : p.map η'.hom = p.map η.hom :=
     BigFppfOver.map_injective_post_inclusion B S hS (Over.OverMorphism.ext hleft)
   have hζ₂ : p.map ζ = 𝟙 _ := by
     rw [p.map_comp, hmap, ← p.map_comp, η.inv_hom_id, p.map_id]
-  let ζ' : t ⟶ t := ⟨Under.homMk ζ hζ₁,
-      IsHomLift.of_fac' (Under.post p) (𝟙 _) _ t.property t.property (by
+  let ζ' : t ⟶ t := ⟨Under.homMk ζ hζ₁, IsHomLift.of_fac' (Under.post p) (𝟙 _) _ t.2 t.2 (by
     apply Under.UnderMorphism.ext
     simp only [Category.id_comp, eqToHom_trans, eqToHom_refl]
     exact hζ₂)⟩
-  have hc : (L.autEquiv M (E₀ a)).val.right ≫ ζ = ζ ≫ (L.autEquiv M (E₀ a)).val.right :=
+  have hc : (L.autEquiv M (E₀ a)).1.right ≫ ζ = ζ ≫ (L.autEquiv M (E₀ a)).1.right :=
     hcomm (L.autEquiv M (E₀ a)) ζ'
   rw [hX a] at hc
-  change (L.autEquiv M (E₀ a)).val.right = _
+  change (L.autEquiv M (E₀ a)).1.right = _
   exact (hX a).trans (conj_eq_conj_of_comm η η' _ ζ rfl hc)
 
 end Statement

@@ -87,16 +87,16 @@ public theorem bijective_concreteGerm_lift_iff (U : SmallEtale B S hS)
     (P : (SmallEtale B S hS)ᵒᵖ ⥤ A) {M : Type*} (z : M → ToType (P.obj (op U)))
     (s : GeometricPoint S) (x : (geometricPointFiber B S hS s).obj U) :
     Function.Bijective (fun a : M => (geometricPointSitePoint B S hS
-        ((⟨s.residueField, x.val⟩ : GeometricPoint U.obj.left.obj).map
-          (B.inclusion.map U.obj.hom))).toPresheafFiber U ⟨x.val, rfl⟩ P (z a)) ↔
+        ((⟨s.residueField, x.1⟩ : GeometricPoint U.obj.left.1).map
+          (B.inclusion.map U.obj.hom))).toPresheafFiber U ⟨x.1, rfl⟩ P (z a)) ↔
       Function.Bijective (fun a : M =>
         (geometricPointSitePoint B S hS s).toPresheafFiber U x P (z a)) :=
   bijective_concreteGerm_congr B S hS U P z
-    (s' := (⟨s.residueField, x.val⟩ : GeometricPoint U.obj.left.obj).map
-      (B.inclusion.map U.obj.hom)) x ⟨x.val, rfl⟩
-    (congrArg (fun m => (⟨s.residueField, m⟩ : GeometricPoint S)) x.property)
+    (s' := (⟨s.residueField, x.1⟩ : GeometricPoint U.obj.left.1).map
+      (B.inclusion.map U.obj.hom)) x ⟨x.1, rfl⟩
+    (congrArg (fun m => (⟨s.residueField, m⟩ : GeometricPoint S)) x.2)
     ((Subtype.heq_iff_coe_eq fun v => Iff.of_eq (congrArg
-      (fun m => v ≫ B.inclusion.map U.obj.hom = m) x.property)).2 rfl)
+      (fun m => v ≫ B.inclusion.map U.obj.hom = m) x.2)).2 rfl)
 
 /-- If all specialization maps on stalks of a presheaf are bijective, then the map sending an
 index to the germ over `U` of the corresponding section is bijective at a geometric point `s` of
@@ -106,13 +106,13 @@ public theorem bijective_concreteGerm_iff_of_specializes (U : SmallEtale B S hS)
     (P : (SmallEtale B S hS)ᵒᵖ ⥤ A)
     (hsp : ∀ (r : GeometricPoint S) (σ : GeometricSpecialization B S hS r),
       Function.Bijective (specializationMapOnStalks σ P))
-    {M : Type*} (z : M → ToType (P.obj (op U))) (s t : GeometricPoint U.obj.left.obj)
+    {M : Type*} (z : M → ToType (P.obj (op U))) (s t : GeometricPoint U.obj.left.1)
     (hts : t.hom default ⤳ s.hom default) :
     Function.Bijective (fun a : M => (geometricPointSitePoint B S hS
         (s.map (B.inclusion.map U.obj.hom))).toPresheafFiber U ⟨s.hom, rfl⟩ P (z a)) ↔
       Function.Bijective (fun a : M => (geometricPointSitePoint B S hS
         (t.map (B.inclusion.map U.obj.hom))).toPresheafFiber U ⟨t.hom, rfl⟩ P (z a)) := by
-  obtain ⟨l, hl, -⟩ := exists_lift_toStrictHenselization_of_specializes B U.obj.left.obj
+  obtain ⟨l, hl, -⟩ := exists_lift_toStrictHenselization_of_specializes B U.obj.left.1
     U.obj.left.property (t.hom default) (s.hom default) hts t s rfl rfl
   have hbase := strictHenselizationSquareMap_comp B U.obj.left.property hS
     (B.inclusion.map U.obj.hom) s
@@ -126,7 +126,7 @@ public theorem bijective_concreteGerm_iff_of_specializes (U : SmallEtale B S hS)
   have hσ : (specializationFiberHom σ).app U ⟨s.hom, rfl⟩ = ⟨t.hom, rfl⟩ := by
     apply Subtype.ext
     rw [specializationFiberHom_app_val]
-    change (l ≫ strictHenselizationSquareMap B U.obj.left.property hS
+    show (l ≫ strictHenselizationSquareMap B U.obj.left.property hS
       (B.inclusion.map U.obj.hom) s) ≫ _ = t.hom
     rw [Category.assoc, hfactor, hl]
   have hcomp : (fun a : M => (geometricPointSitePoint B S hS
@@ -249,13 +249,13 @@ public theorem isLocallySurjective_constantPresheafHomOfSectionsHom
   · rw [Sieve.overEquiv_iff]
     refine ⟨e, ?_⟩
     rw [constantPresheafHomOfSectionsHom_app_apply B S hS F U z]
-    change F.obj.map (g ≫ V.hom).op (z e) = F.obj.map g.op c
+    show F.obj.map (g ≫ V.hom).op (z e) = F.obj.map g.op c
     rw [op_comp, Functor.map_comp_apply]
     exact (ConcreteCategory.congr_arg (F.obj.map g.op)
       (constantPresheafHomOfSectionsHom_app_apply B S hS F U z (op V) e)).symm.trans heq
-  · refine ⟨y.val default, ?_⟩
-    have h1 : y.val ≫ (SmallEtale.toScheme B S hS).map g = p.val := congrArg Subtype.val hy
-    have h2 : p.val default = x := geometricPointOfEtalePointLift_base B S hS V.left x
+  · refine ⟨y.1 default, ?_⟩
+    have h1 : y.1 ≫ (SmallEtale.toScheme B S hS).map g = p.1 := congrArg Subtype.val hy
+    have h2 : p.1 default = x := geometricPointOfEtalePointLift_base B S hS V.left x
     rw [← h2, ← h1]
     rfl
 

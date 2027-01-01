@@ -270,12 +270,12 @@ private theorem enatToEInt_add_krullDimToEInt_natCast (dep : ℕ∞) (e : ℕ) :
       | (k : ℕ) => (((k + e : ℕ) : ℤ) : EInt) := by
   cases dep with
   | top =>
-    change ((⊤ : WithTop ℤ) : WithBot (WithTop ℤ)) +
+    show ((⊤ : WithTop ℤ) : WithBot (WithTop ℤ)) +
       (((e : ℤ) : WithTop ℤ) : WithBot (WithTop ℤ)) = (⊤ : EInt)
     rw [← WithBot.coe_add, WithTop.top_add]
     rfl
   | coe k =>
-    change (((k : ℤ) : WithTop ℤ) : WithBot (WithTop ℤ)) +
+    show (((k : ℤ) : WithTop ℤ) : WithBot (WithTop ℤ)) +
       (((e : ℤ) : WithTop ℤ) : WithBot (WithTop ℤ)) = _
     rw [← WithBot.coe_add, ← WithTop.coe_add]
     norm_cast
@@ -370,8 +370,9 @@ private theorem isZero_localCohomologyModule_maximalIdeal_of_lt_depth
   by_cases hIM : (maximalIdeal A) • (⊤ : Submodule A M) = ⊤
   · have hsub : Subsingleton M := by
       have hbot : (⊤ : Submodule A M) = ⊥ :=
-        Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal A) ⊤
-          Module.Finite.fg_top hIM.ge (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
+        Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal A) ⊤
+          Module.Finite.fg_top hIM.ge
+          (by rw [IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal A) bot_ne_top])
       exact (Submodule.subsingleton_iff A).mp (subsingleton_of_bot_eq_top hbot.symm)
     let K := (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A M)
     have hK : IsZero K := Functor.map_isZero _ (ModuleCat.isZero_iff_subsingleton.mpr hsub)

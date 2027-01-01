@@ -51,7 +51,7 @@ private theorem regular_of_maximalIdeal_eq_span_pair {A : Type u} [CommRing A]
         _ ≤ ({y} : Set A).ncard + 1 := Set.ncard_insert_le _ _
         _ = 2 := by simp
     have hfin : (Ideal.span ({x, y} : Set A)).spanFinrank ≤ 2 := by
-      change (Submodule.span A ({x, y} : Set A)).spanFinrank ≤ 2
+      show (Submodule.span A ({x, y} : Set A)).spanFinrank ≤ 2
       exact (Submodule.spanFinrank_span_le_ncard_of_finite
         (by simp : ({x, y} : Set A).Finite)).trans hcard
     exact_mod_cast hfin
@@ -99,7 +99,7 @@ private theorem exists_uniformizer_lift
   obtain ⟨x₁, hx₁⟩ := hf π
   refine ⟨x₁, ?_, ?_⟩
   · rw [← IsLocalRing.maximalIdeal_comap f]
-    change f x₁ ∈ maximalIdeal R
+    show f x₁ ∈ maximalIdeal R
     rw [hx₁, hπ]
     exact Ideal.subset_span (Set.mem_singleton π)
   · simpa [hx₁] using hπ
@@ -124,13 +124,12 @@ private theorem span_range_eq_span_range_erase_of_unit_relation
 generator from the ideal they generate. Terms containing that generator have a coefficient
 in the maximal ideal; all other terms already lie in the ideal of the remaining generators. -/
 private theorem span_range_eq_span_range_erase_of_quadratic_relation_with_remainder
-    {S ι : Type u} [CommRing S] [IsLocalRing S]
+    {S ι : Type u} [CommRing S] [IsLocalRing S] [DecidableEq ι]
     (y : ι → S) (i : ι) (t : Finset (ι × ι)) (a : ι × ι → S)
     (hy : ∀ j, y j ∈ maximalIdeal S)
     (extra : S) (hextra : extra ∈ Ideal.span (y '' {j | j ≠ i}))
     (hrel : y i = extra + ∑ q ∈ t, a q * y q.1 * y q.2) :
     Ideal.span (Set.range y) = Ideal.span (y '' {j | j ≠ i}) := by
-  classical
   let c : S := ∑ q ∈ t,
     (if q.1 = i then a q * y q.2 else if q.2 = i then a q * y q.1 else 0)
   let z : S := ∑ q ∈ t,
@@ -157,7 +156,7 @@ private theorem span_range_eq_span_range_erase_of_quadratic_relation_with_remain
 
 /-- The special case with no linear remainder in the quadratic relation. -/
 private theorem span_range_eq_span_range_erase_of_quadratic_relation
-    {S ι : Type u} [CommRing S] [IsLocalRing S]
+    {S ι : Type u} [CommRing S] [IsLocalRing S] [DecidableEq ι]
     (y : ι → S) (i : ι) (t : Finset (ι × ι)) (a : ι × ι → S)
     (hy : ∀ j, y j ∈ maximalIdeal S)
     (hrel : y i = ∑ q ∈ t, a q * y q.1 * y q.2) :
@@ -171,7 +170,7 @@ private theorem span_range_eq_span_range_erase_of_quadratic_relation
 Those terms are absorbed into the remaining ideal, after which the quadratic part
 has a coefficient in the maximal ideal on the distinguished generator. -/
 private theorem span_range_eq_span_range_erase_of_terminal_chart_relation
-    {S ι : Type u} [CommRing S] [IsLocalRing S]
+    {S ι : Type u} [CommRing S] [IsLocalRing S] [DecidableEq ι]
     (y : ι → S) (i : ι) (s : Finset ι) (d : ι → S)
     (t : Finset (ι × ι)) (a : ι × ι → S)
     (hi : ∀ j ∈ s, j ≠ i)
@@ -186,12 +185,11 @@ private theorem span_range_eq_span_range_erase_of_terminal_chart_relation
 /-- A relation eliminates its distinguished generator as soon as the coefficient of that
 generator lies in the maximal ideal. Coefficients of the other generators are unrestricted. -/
 private theorem span_range_eq_span_range_erase_of_self_coefficient_mem_maximalIdeal
-    {S ι : Type u} [CommRing S] [IsLocalRing S] [Fintype ι]
+    {S ι : Type u} [CommRing S] [IsLocalRing S] [Fintype ι] [DecidableEq ι]
     (y : ι → S) (i : ι) (c : ι → S)
     (hci : c i ∈ maximalIdeal S)
     (hrel : y i = ∑ j ∈ (Finset.univ : Finset ι), c j * y j) :
     Ideal.span (Set.range y) = Ideal.span (y '' {j | j ≠ i}) := by
-  classical
   have hz : (∑ j ∈ Finset.univ.erase i, c j * y j) ∈ Ideal.span (y '' {j | j ≠ i}) :=
     Ideal.sum_mem _ fun j hj =>
       Ideal.mul_mem_left _ (c j) (Ideal.subset_span ⟨j, (Finset.mem_erase.mp hj).1, rfl⟩)
@@ -205,14 +203,12 @@ private theorem span_range_eq_span_range_erase_of_self_coefficient_mem_maximalId
 /-- A relation modulo the square of the generated kernel eliminates a generator
 once its linear coefficient is in the maximal ideal. -/
 private theorem span_range_eq_span_range_erase_of_kernel_square_relation
-    {S ι : Type u} [CommRing S] [IsLocalRing S] [Finite ι]
+    {S ι : Type u} [CommRing S] [IsLocalRing S] [Fintype ι] [DecidableEq ι]
     (p : Ideal S) (y : ι → S) (i k : ι) (d : S)
     (hp : p = Ideal.span (Set.range y))
     (hpm : p ≤ maximalIdeal S) (hki : k ≠ i)
     (hrel : y i - d * y k ∈ p ^ 2) :
     Ideal.span (Set.range y) = Ideal.span (y '' {j | j ≠ i}) := by
-  classical
-  have := Fintype.ofFinite ι
   have heq : p • Submodule.span S (Set.range y) = p ^ 2 := by
     rw [pow_two, ← Ideal.smul_eq_mul, hp]
   obtain ⟨a, ha, hsum⟩ :=
@@ -227,7 +223,7 @@ private theorem span_range_eq_span_range_erase_of_kernel_square_relation
 /-- In a local ring, a quadratic relation among generators removes one of them as soon as
 one of the exponents on the two distinguished terms is zero. -/
 private theorem kernel_generators_erase_of_zero_power_relation
-    {S ι : Type u} [CommRing S] [IsLocalRing S] [Finite ι]
+    {S ι : Type u} [CommRing S] [IsLocalRing S] [Fintype ι] [DecidableEq ι]
     (p : Ideal S) (y : ι → S) (i k : ι) (x₁ u : S) (n m : ℕ)
     (hp : p = Ideal.span (Set.range y)) (hpm : p ≤ maximalIdeal S) (hki : k ≠ i)
     (hu : IsUnit u)
@@ -251,18 +247,18 @@ affine open. -/
 private theorem exists_affineOpen_ringEquiv
     {B : Type u} [CommRing B] {X : Scheme.{u}}
     (j : Spec (.of B) ⟶ X) [IsOpenImmersion j] :
-    ∃ (U : X.affineOpens) (e : B ≃+* Γ(X, U.val)),
+    ∃ (U : X.affineOpens) (e : B ≃+* Γ(X, U.1)),
       Spec.map (CommRingCat.ofHom e.toRingHom) ≫ j = (isAffineOpen_coe U).fromSpec := by
   let U : X.affineOpens := ⟨j.opensRange, isAffineOpen_opensRange j⟩
   let h := IsOpenImmersion.isoOfRangeEq (isAffineOpen_coe U).fromSpec j
     (by rw [(isAffineOpen_coe U).range_fromSpec]; rfl)
-  let E : CommRingCat.of B ≅ Γ(X, U.val) :=
+  let E : CommRingCat.of B ≅ Γ(X, U.1) :=
     { hom := Spec.preimage h.hom
       inv := Spec.preimage h.inv
       hom_inv_id := by rw [← Spec.preimage_comp, h.inv_hom_id, Spec.preimage_id]
       inv_hom_id := by rw [← Spec.preimage_comp, h.hom_inv_id, Spec.preimage_id] }
   refine ⟨U, E.commRingCatIsoToRingEquiv, ?_⟩
-  change Spec.map (Spec.preimage h.hom) ≫ j = (isAffineOpen_coe U).fromSpec
+  show Spec.map (Spec.preimage h.hom) ≫ j = (isAffineOpen_coe U).fromSpec
   rw [Spec.map_preimage]
   exact IsOpenImmersion.isoOfRangeEq_hom_fac _ _ _
 
@@ -281,7 +277,7 @@ private theorem ArcBlowupSequence.arc_comp_toBase
   induction i with
   | zero => exact s.base_arc
   | succ i ih =>
-      change s.arc (i + 1) ≫ (s.step i ≫ s.toBase i) = _
+      show s.arc (i + 1) ≫ (s.step i ≫ s.toBase i) = _
       rw [← Category.assoc, s.step_arc i, ih]
 
 /-- The map from the base ring into the local ring of the `i`-th blowup at the arc centre. -/
@@ -304,7 +300,7 @@ private theorem ArcBlowupSequence.fromBaseToArcStalk_comp
       CommRingCat.ofHom f := by
   unfold fromBaseToArcStalk
   let x : Spec (.of R) := closedPoint R
-  change ((Scheme.ΓSpecIso (.of A)).inv ≫
+  show ((Scheme.ΓSpecIso (.of A)).inv ≫
       (Spec (.of A)).presheaf.germ ⊤ ((s.arc i ≫ s.toBase i) x)
         (Opens.mem_top _)) ≫
     ((s.toBase i).stalkMap ((s.arc i) x) ≫ Scheme.stalkClosedPointTo (s.arc i)) = _
@@ -316,7 +312,7 @@ private theorem ArcBlowupSequence.fromBaseToArcStalk_comp
       (Spec (.of A)).presheaf.germ ⊤ ((s.arc i ≫ s.toBase i) x)
         (Opens.mem_top _)) ≫ w) hcomp.symm).trans ?_
   rw [ArcBlowupSequence.arc_comp_toBase f s i]
-  change (Scheme.ΓSpecIso (.of A)).inv ≫
+  show (Scheme.ΓSpecIso (.of A)).inv ≫
     ((Spec (.of A)).presheaf.germ ⊤ _ (Opens.mem_top _) ≫
       Scheme.stalkClosedPointTo (Spec.map (CommRingCat.ofHom f))) = _
   rw [Scheme.germ_stalkClosedPointTo_Spec]
@@ -354,7 +350,7 @@ private theorem ArcBlowupSequence.arcStalkMap_kernel_comap
       (R := CommRingCat.of R) (s.arc i)).hom).comap
         (s.fromBaseToArcStalk i).hom = RingHom.ker f := by
   ext a
-  change ((s.fromBaseToArcStalk i ≫
+  show ((s.fromBaseToArcStalk i ≫
     Scheme.stalkClosedPointTo (R := CommRingCat.of R) (s.arc i)).hom a = 0) ↔ f a = 0
   rw [s.fromBaseToArcStalk_comp f i]
   rfl
@@ -457,7 +453,7 @@ private theorem blowup_chart_relation_decreases_of_square_mem
 /-- Along successive parameter charts, a two-term relation eliminates a
 kernel generator after the smaller of its two exponents many steps. -/
 private theorem exists_redundant_generator_of_iterated_chart_relation
-    {ι : Type u} [Finite ι]
+    {ι : Type u} [Fintype ι] [DecidableEq ι]
     (B : ℕ → Type u) [∀ l, CommRing (B l)] [∀ l, IsDomain (B l)]
     [∀ l, IsLocalRing (B l)]
     (p : ∀ l, Ideal (B l)) (y : ∀ l, ι → B l) (a c : ∀ l, B l)
@@ -499,7 +495,7 @@ private theorem exists_redundant_generator_of_iterated_chart_relation
 /-- A relation with a single linear term eliminates that generator after its
 parameter exponent many chart steps. -/
 private theorem redundant_generator_of_iterated_chart_torsion_relation
-    {ι : Type u} [Finite ι]
+    {ι : Type u} [Fintype ι] [DecidableEq ι]
     (B : ℕ → Type u) [∀ l, CommRing (B l)] [∀ l, IsDomain (B l)]
     [∀ l, IsLocalRing (B l)]
     (p : ∀ l, Ideal (B l)) (y : ∀ l, ι → B l) (a : ∀ l, B l)
@@ -573,7 +569,7 @@ private theorem ArcBlowupSequence.exists_regular_center_of_kernel_span_singleton
     .of_ringEquiv (stalkClosedPointIso (CommRingCat.of A)).commRingCatIsoToRingEquiv.symm
   have : IsLocalHom f := IsLocalHom.of_surjective f hf
   have hpoint : s.base.hom (s.arc 0 (closedPoint R)) = closedPoint A := by
-    change (s.arc 0 ≫ s.base.hom) (closedPoint (CommRingCat.of R)) =
+    show (s.arc 0 ≫ s.base.hom) (closedPoint (CommRingCat.of R)) =
       closedPoint (CommRingCat.of A)
     rw [s.base_arc]
     exact AlgebraicGeometry.Spec_closedPoint
@@ -609,18 +605,10 @@ private theorem mem_ker_comp_symm_sq {B C R : Type*} [CommRing B] [CommRing C] [
   rw [ker_comp_symm_eq_map, ← Ideal.map_pow]
   exact Ideal.mem_map_of_mem _ hz
 
-/-- A two-term relation modulo the square of a kernel, transported along a ring
-isomorphism. -/
-private theorem mem_ker_comp_symm_sq_of_relation {B C R : Type*} [CommRing B] [CommRing C]
-    [CommRing R] (E : B ≃+* C) (f : B →+* R) {u v w z : B} {n : ℕ}
-    (h : u ^ n * v - w * u ^ n * z ∈ RingHom.ker f ^ 2) :
-    E u ^ n * E v - E w * E u ^ n * E z ∈ RingHom.ker (f.comp E.symm.toRingHom) ^ 2 := by
-  simpa only [map_sub, map_mul, map_pow] using mem_ker_comp_symm_sq E f h
-
 /-- Precomposing a ring map with the inverse of the identification of `B` with the sections
 over an affine open moves an arc through `j` to an arc through `fromSpec`. -/
 private theorem spec_map_comp_symm_fromSpec {B R : Type u} [CommRing B] [CommRing R]
-    {X : Scheme.{u}} {V : X.affineOpens} {j : Spec (.of B) ⟶ X} (E : B ≃+* Γ(X, V.val))
+    {X : Scheme.{u}} {V : X.affineOpens} {j : Spec (.of B) ⟶ X} (E : B ≃+* Γ(X, V.1))
     (hE : Spec.map (CommRingCat.ofHom E.toRingHom) ≫ j = (isAffineOpen_coe V).fromSpec)
     (g : B →+* R) {α : Spec (.of R) ⟶ X} (hg : Spec.map (CommRingCat.ofHom g) ≫ j = α) :
     Spec.map (CommRingCat.ofHom (g.comp E.symm.toRingHom)) ≫
@@ -635,21 +623,20 @@ private theorem spec_map_comp_symm_fromSpec {B R : Type u} [CommRing B] [CommRin
 exponent zero, Nakayama's lemma makes the kernel principal at the center. -/
 private theorem exists_regular_center_of_balanced_relations
     {A R ι : Type u} [CommRing A] [CommRing R] [IsDomain R]
-    [IsDiscreteValuationRing R] [Finite ι]
+    [IsDiscreteValuationRing R] [Fintype ι]
     {f₀ : A →+* R} (s : ArcBlowupSequence A R f₀) (n : ℕ) :
     ∀ (i : ℕ) (U : (s.scheme i).affineOpens)
-      [IsDomain Γ(s.scheme i, U.val)] [IsNoetherianRing Γ(s.scheme i, U.val)]
-      (f : Γ(s.scheme i, U.val) →+* R) (_ : Function.Surjective f)
+      [IsDomain Γ(s.scheme i, U.1)] [IsNoetherianRing Γ(s.scheme i, U.1)]
+      (f : Γ(s.scheme i, U.1) →+* R) (_ : Function.Surjective f)
       (_ : Spec.map (CommRingCat.ofHom f) ≫ (isAffineOpen_coe U).fromSpec = s.arc i)
-      (a : Γ(s.scheme i, U.val)) (x : ι → Γ(s.scheme i, U.val)) (k : ι)
-      (c : ι → Γ(s.scheme i, U.val))
+      (a : Γ(s.scheme i, U.1)) (x : ι → Γ(s.scheme i, U.1)) (k : ι)
+      (c : ι → Γ(s.scheme i, U.1))
       (_ : RingHom.ker f = Ideal.span (Set.range x))
       (_ : maximalIdeal R = Ideal.span {f a})
       (_ : ∀ j, a ^ n * x j - c j * a ^ n * x k ∈ (RingHom.ker f) ^ 2),
       ∃ l : ℕ, IsRegularLocalRing ((s.scheme l).presheaf.stalk
         (s.arc l (closedPoint R))) := by
   classical
-  have := Fintype.ofFinite ι
   induction n with
   | zero =>
       intro i U _ _ f hf hα a x k c hp hπ hrel
@@ -674,11 +661,11 @@ private theorem exists_regular_center_of_balanced_relations
       have ha : a ≠ 0 := fun h => hfa (h ▸ map_zero f)
       have : IsDomain (Localization.Away a) := Localization.Away.isDomain ha
       have : IsDomain B := inferInstance
-      have : Algebra.FiniteType Γ(s.scheme i, U.val) B := by
+      have : Algebra.FiniteType Γ(s.scheme i, U.1) B := by
         refine ⟨⟨Finset.univ.image y, ?_⟩⟩
         simpa only [Finset.coe_image, Finset.coe_univ, Set.image_univ] using hy
       have : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing
-        Γ(s.scheme i, U.val) B
+        Γ(s.scheme i, U.1) B
       have : IsOpenImmersion j := hj
       let j' := j ≫ e.inv
       have hgj : Spec.map (CommRingCat.ofHom g) ≫ j' = s.arc (i + 1) := by
@@ -686,34 +673,34 @@ private theorem exists_regular_center_of_balanced_relations
         rw [← Category.assoc, hg]
         simp [β]
       obtain ⟨V, E, hE⟩ := exists_affineOpen_ringEquiv j'
-      have : IsDomain Γ(s.scheme (i + 1), V.val) :=
+      have : IsDomain Γ(s.scheme (i + 1), V.1) :=
         MulEquiv.isDomain B E.symm.toMulEquiv
-      have : IsNoetherianRing Γ(s.scheme (i + 1), V.val) :=
+      have : IsNoetherianRing Γ(s.scheme (i + 1), V.1) :=
         isNoetherianRing_of_ringEquiv B E
       let F := g.comp E.symm.toRingHom
-      let φ := E.toRingHom.comp (algebraMap Γ(s.scheme i, U.val) B)
+      let φ := E.toRingHom.comp (algebraMap Γ(s.scheme i, U.1) B)
       have hFφ : F.comp φ = f := by
         ext b
         simpa only [F, φ, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
           RingEquiv.symm_apply_apply] using
-          congrArg (fun h : Γ(s.scheme i, U.val) →+* R => h b) hcomp
+          congrArg (fun h : Γ(s.scheme i, U.1) →+* R => h b) hcomp
       have hFs : Function.Surjective F := hgs.comp E.symm.surjective
       have hFarc := spec_map_comp_symm_fromSpec E hE g hgj
       have hgenE := ker_comp_symm_eq_span_range E g y hker
       have hπE : maximalIdeal R = Ideal.span {F (φ a)} := by
         rwa [show F (φ a) = f a from congrArg
-          (fun h : Γ(s.scheme i, U.val) →+* R => h a) hFφ]
-      have haB : algebraMap Γ(s.scheme i, U.val) B a ≠ 0 := fun h => hfa <| by
+          (fun h : Γ(s.scheme i, U.1) →+* R => h a) hFφ]
+      have haB : algebraMap Γ(s.scheme i, U.1) B a ≠ 0 := fun h => hfa <| by
         rw [← hcomp, RingHom.comp_apply, h, map_zero]
       apply ih (i + 1) V F hFs hFarc (φ a) (fun j => E (y j)) k
         (fun j => φ (c j)) hgenE hπE
       intro l
-      have hmap := blowup_chart_relation_decreases_of_square_mem
-        (algebraMap Γ(s.scheme i, U.val) B) (RingHom.ker f) (RingHom.ker g)
+      have hmap := mem_ker_comp_symm_sq E g (blowup_chart_relation_decreases_of_square_mem
+        (algebraMap Γ(s.scheme i, U.1) B) (RingHom.ker f) (RingHom.ker g)
         a x y l k (c l) hp hker hdiv haB (n + 1) (n + 1)
-        (Nat.zero_lt_succ n) (Nat.zero_lt_succ n) (hrel l)
-      rw [Nat.add_sub_cancel] at hmap
-      exact mem_ker_comp_symm_sq_of_relation E g hmap
+        (Nat.zero_lt_succ n) (Nat.zero_lt_succ n) (hrel l))
+      simpa only [Nat.add_sub_cancel, map_sub, map_mul, map_pow,
+        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, φ, F, RingHom.comp_apply] using hmap
 
 /-- A sequence of blowups along a formal arc whose generic image is regular eventually
 reaches a regular center. -/
@@ -738,13 +725,13 @@ theorem exists_regular_center
     exact ⟨0, s.exists_regular_center_of_kernel_span_singleton hA f hf
       (RingHom.ker f) rfl x₁ x₂ hx₁ hx₂m hx₂ hπ⟩
   · obtain ⟨t, ht⟩ := IsNoetherian.noetherian (RingHom.ker f)
-    have htne : t.Nonempty := Finset.ne_empty_iff_nonempty.1 fun h => hprincipal <| by
+    have htne : t.Nonempty := Finset.nonempty_iff_ne_empty.2 fun h => hprincipal <| by
       rw [← ht, h, Finset.coe_empty, Submodule.span_empty]
       infer_instance
     let : Nonempty t := htne.to_subtype
     let x : t → A := Subtype.val
     have hx : RingHom.ker f = Ideal.span (Set.range x) := by
-      change RingHom.ker f = Submodule.span A (Set.range x)
+      show RingHom.ker f = Submodule.span A (Set.range x)
       have hset : Set.range x = (t : Set A) := by ext b; simp [x]
       rw [hset]
       exact ht.symm
@@ -753,8 +740,8 @@ theorem exists_regular_center
     obtain ⟨N, k, c, hrel⟩ := exists_balanced_power_relations f hf
       (RingHom.ker f) rfl x₁ hπ x (fun i => hx ▸ Ideal.subset_span ⟨i, rfl⟩) k₀ hk₀
     obtain ⟨U, E, hE⟩ := exists_affineOpen_ringEquiv s.base.inv
-    have : IsDomain Γ(s.scheme 0, U.val) := MulEquiv.isDomain A E.symm.toMulEquiv
-    have : IsNoetherianRing Γ(s.scheme 0, U.val) := isNoetherianRing_of_ringEquiv A E
+    have : IsDomain Γ(s.scheme 0, U.1) := MulEquiv.isDomain A E.symm.toMulEquiv
+    have : IsNoetherianRing Γ(s.scheme 0, U.1) := isNoetherianRing_of_ringEquiv A E
     let F := f.comp E.symm.toRingHom
     have hFs : Function.Surjective F := hf.comp E.symm.surjective
     have hFarc := spec_map_comp_symm_fromSpec E hE f (α := s.arc 0) (by

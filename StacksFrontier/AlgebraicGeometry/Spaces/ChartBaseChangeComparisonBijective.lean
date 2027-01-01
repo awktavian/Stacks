@@ -82,22 +82,12 @@ assembly is left to a consumer that can take the two statements in the chart-spa
 Everything is at `Modules.{u, u}`, the module universe of the structure rings, as the pullback of
 Stacks 03LU and its comparison are.
 
-The identification of the sections of an étale pullback over a chart with the sections over the
-composite chart is made once, for variable modules, in
-`AlgebraicGeometry.Space.etaleModulePullback_map_val_app_eq_zero_iff`: the pullback of modules
-ends in a sealed sheafification, and the identification at a pullback of modules is not cheap.
-
 ## References
 
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 * [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public section
 
@@ -120,11 +110,11 @@ of `M` is quasi-coherent.  The comparisons at the two free modules are bijective
 naturality of the comparison in the module applied to the presenting map and to the generating
 map. -/
 theorem bijective_modulePullbackChartBaseChange
-    {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') (M : Modules.{u, u} B S hS Y'.obj Y'.property)
+    {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') (M : Modules.{u, u} B S hS Y'.1 Y'.2)
     (hM : M.IsQuasicoherentOnSite) (P : M.Presentation)
-    (e : ChartDiagram B S hS X'.obj Y'.obj g.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X'.obj ⋙ BigFppfOver.toScheme B S hS).obj e.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj e.V))
+    (e : ChartDiagram B S hS X'.1 Y'.1 g.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X'.1 ⋙ BigFppfOver.toScheme B S hS).obj e.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj e.V))
     (hgen : Function.Surjective (P.generators.π.val.app (op e.V)))
     (hex : Function.Exact ((P.relations.π ≫ kernel.ι P.generators.π).val.app (op e.V))
       (P.generators.π.val.app (op e.V))) :
@@ -173,13 +163,13 @@ theorem bijective_modulePullbackChartBaseChange
       (P.generators.π.val.app (op e.V)).hom := hex
   have hπV : Function.Surjective
       ((presentationModulePullback B S hS g P).generators.π.val.app (op e.U)).hom :=
-    surjective_generators_app_of_isAffine B S hS X'.obj X'.property hq
+    surjective_generators_app_of_isAffine B S hS X'.1 X'.2 hq
       (presentationModulePullback B S hS g P) e.U hU
   have hexV : Function.Exact
       (((presentationModulePullback B S hS g P).relations.π ≫
         kernel.ι (presentationModulePullback B S hS g P).generators.π).val.app (op e.U)).hom
       ((presentationModulePullback B S hS g P).generators.π.val.app (op e.U)).hom :=
-    exact_app_of_presentation B S hS X'.obj X'.property hq
+    exact_app_of_presentation B S hS X'.1 X'.2 hq
       (presentationModulePullback B S hS g P) e.U hU
   -- the two comparison maps at the free modules
   have hcG : ∀ I : Type u, Function.Bijective
@@ -195,7 +185,7 @@ theorem bijective_modulePullbackChartBaseChange
           modulePullbackChartBaseChange B S hS g (free P.relations.I) e) z) =
       (((modulePullbackFreeIso B S hS g P.generators.I).inv.val.app (op e.U)).hom ∘ₗ
           modulePullbackChartBaseChange B S hS g (free P.generators.I) e)
-        (LinearMap.lTensor (chartRing B S hS X'.obj X'.property e.U)
+        (LinearMap.lTensor (chartRing B S hS X'.1 X'.2 e.U)
           ((P.relations.π ≫ kernel.ι P.generators.π).val.app (op e.V)).hom z) := by
     intro z
     refine Eq.trans (hφV _) ?_
@@ -211,7 +201,7 @@ theorem bijective_modulePullbackChartBaseChange
         ((((modulePullbackFreeIso B S hS g P.generators.I).inv.val.app (op e.U)).hom ∘ₗ
           modulePullbackChartBaseChange B S hS g (free P.generators.I) e) z) =
       modulePullbackChartBaseChange B S hS g M e
-        (LinearMap.lTensor (chartRing B S hS X'.obj X'.property e.U)
+        (LinearMap.lTensor (chartRing B S hS X'.1 X'.2 e.U)
           (P.generators.π.val.app (op e.V)).hom z) := by
     intro z
     refine Eq.trans (hπI _) ?_
@@ -228,12 +218,12 @@ extension of scalars of `u(e.V)` are conjugate by the comparisons at the source 
 target; both are bijective, so one vanishes exactly when the other does. -/
 theorem modulePullback_map_val_app_eq_zero_iff
     {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y')
-    {M M' : Modules.{u, u} B S hS Y'.obj Y'.property}
+    {M M' : Modules.{u, u} B S hS Y'.1 Y'.2}
     (hM : M.IsQuasicoherentOnSite) (hM' : M'.IsQuasicoherentOnSite)
     (P : M.Presentation) (P' : M'.Presentation) (u : M ⟶ M')
-    (e : ChartDiagram B S hS X'.obj Y'.obj g.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X'.obj ⋙ BigFppfOver.toScheme B S hS).obj e.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj e.V))
+    (e : ChartDiagram B S hS X'.1 Y'.1 g.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X'.1 ⋙ BigFppfOver.toScheme B S hS).obj e.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj e.V))
     (hgen : Function.Surjective (P.generators.π.val.app (op e.V)))
     (hex : Function.Exact ((P.relations.π ≫ kernel.ι P.generators.π).val.app (op e.V))
       (P.generators.π.val.app (op e.V)))
@@ -242,7 +232,7 @@ theorem modulePullback_map_val_app_eq_zero_iff
       (P'.generators.π.val.app (op e.V))) :
     letI := chartDiagramAlgebra B S hS g e
     ((modulePullback B S hS g).map u).val.app (op e.U) = 0 ↔
-      LinearMap.lTensor (chartRing B S hS X'.obj X'.property e.U) (u.val.app (op e.V)).hom = 0 := by
+      LinearMap.lTensor (chartRing B S hS X'.1 X'.2 e.U) (u.val.app (op e.V)).hom = 0 := by
   let _ := chartDiagramAlgebra B S hS g e
   have hbM := bijective_modulePullbackChartBaseChange B S hS g M hM P e hU hV hgen hex
   have hbM' := bijective_modulePullbackChartBaseChange B S hS g M' hM' P' e hU hV hgen' hex'
@@ -256,12 +246,11 @@ theorem modulePullback_map_val_app_eq_zero_iff
     rfl
   · intro h
     have hz : ∀ z, modulePullbackChartBaseChange B S hS g M' e
-          (LinearMap.lTensor (chartRing B S hS X'.obj X'.property e.U) (u.val.app (op e.V)).hom
-              z) = 0 :=
+          (LinearMap.lTensor (chartRing B S hS X'.1 X'.2 e.U) (u.val.app (op e.V)).hom z) = 0 :=
       fun z ↦ by rw [h, LinearMap.zero_apply, map_zero]
     refine ModuleCat.hom_ext (LinearMap.ext fun w ↦ ?_)
     obtain ⟨z, rfl⟩ := hbM.2 w
-    change ((modulePullback B S hS g).map u).val.app (op e.U)
+    show ((modulePullback B S hS g).map u).val.app (op e.U)
       (modulePullbackChartBaseChange B S hS g M e z) = 0
     rw [key z]
     exact hz z
@@ -272,9 +261,8 @@ theorem modulePullback_map_val_app_eq_zero_iff
 sections of the image of a morphism over a chart: the two images are conjugate by the components
 of the isomorphism, which are bijective on sections over every chart. -/
 private theorem val_app_eq_zero_iff_of_natIso {Z W : AlgebraicSpaces B S hS}
-    {Phi Psi : Modules.{u, u} B S hS Z.obj Z.property ⥤ Modules.{u, u} B S hS W.obj W.property}
-    (α : Phi ≅ Psi)
-    {M M' : Modules.{u, u} B S hS Z.obj Z.property} (u : M ⟶ M') (V : SmallEtale B S hS W.obj) :
+    {Phi Psi : Modules.{u, u} B S hS Z.1 Z.2 ⥤ Modules.{u, u} B S hS W.1 W.2} (α : Phi ≅ Psi)
+    {M M' : Modules.{u, u} B S hS Z.1 Z.2} (u : M ⟶ M') (V : SmallEtale B S hS W.1) :
     (Phi.map u).val.app (op V) = 0 ↔ (Psi.map u).val.app (op V) = 0 := by
   have hM := SheafOfModules.bijective_iso_hom_val_app (α.app M) (op V)
   have hM' := SheafOfModules.bijective_iso_hom_val_app (α.app M') (op V)
@@ -286,31 +274,14 @@ private theorem val_app_eq_zero_iff_of_natIso {Z W : AlgebraicSpaces B S hS}
     have h' : ∀ x, (Phi.map u).val.app (op V) x = 0 := fun x ↦ by rw [h]; rfl
     refine ModuleCat.hom_ext (LinearMap.ext fun y ↦ ?_)
     obtain ⟨x, rfl⟩ := hM.2 y
-    change (Psi.map u).val.app (op V) ((α.app M).hom.val.app (op V) x) = 0
+    show (Psi.map u).val.app (op V) ((α.app M).hom.val.app (op V) x) = 0
     rw [← hpt x, h' x, map_zero]
   · intro h
     have h' : ∀ x, (Psi.map u).val.app (op V) x = 0 := fun x ↦ by rw [h]; rfl
     refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-    change (Phi.map u).val.app (op V) x = 0
+    show (Phi.map u).val.app (op V) x = 0
     refine hM'.1 ?_
     rw [hpt x, h' _, map_zero]
-
-/-- The étale pullback of a morphism of modules vanishes on the sections over a chart exactly
-when the morphism vanishes on the sections over the composite chart: the two maps of sections are
-the same, the sections of an étale pullback over a chart being the sections over the composite
-chart (`AlgebraicGeometry.Space.etaleModulePullback_obj_val_obj`).
-
-It is stated for variable modules, so that this identification is made once, here, and not at a
-pullback of modules, whose sections are sealed; and it is made on elements, where the two maps of
-sections have the same underlying function, rather than between the two categories of modules,
-whose module structures agree only after unfolding a restriction of scalars along an identity. -/
-theorem etaleModulePullback_map_val_app_eq_zero_iff {Z W : AlgebraicSpaces B S hS} (g : Z ⟶ W)
-    (hg : IsEtale B S hS g.hom) {M M' : Modules.{u, u} B S hS W.obj W.property} (φ : M ⟶ M')
-    (V : SmallEtale B S hS Z.obj) :
-    ((etaleModulePullback B S hS g hg).map φ).val.app (op V) = 0 ↔
-      φ.val.app (op ((smallEtalePostcomp B S hS g hg).obj V)) = 0 :=
-  ⟨fun h ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ congrArg (fun k ↦ k.hom x) h),
-    fun h ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ congrArg (fun k ↦ k.hom x) h)⟩
 
 variable {X Y : AlgebraicSpaces B S hS}
 
@@ -327,7 +298,7 @@ identity chart of the chart space are the sections over the chart.
 fixed module; what is needed here is its naturality, so it is built as a transformation of
 functors from the start. -/
 noncomputable def etaleChartSpaceBaseChangeNatIso (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     etaleModulePullback B S hS (chartToSpace B S hS Y d.V)
           (isEtale_chartToSpace B S hS Y d.V) ⋙
         modulePullback B S hS (chartSpaceMapOver B S hS d.g) ≅
@@ -348,18 +319,15 @@ identification of the two modules is
 `AlgebraicGeometry.Space.etaleChartSpaceBaseChangeNatIso`, and the identification of the sections
 over the identity chart of a chart space with the sections over the chart is definitional. -/
 theorem val_app_eq_zero_iff_chartSpace (f : X ⟶ Y)
-    {F G : Modules.{u, u} B S hS Y.obj Y.property} (u : F ⟶ G)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    {F G : Modules.{u, u} B S hS Y.1 Y.2} (u : F ⟶ G)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     ((modulePullback B S hS (chartSpaceMapOver B S hS d.g)).map
           ((etaleModulePullback B S hS (chartToSpace B S hS Y d.V)
             (isEtale_chartToSpace B S hS Y d.V)).map u)).val.app
           (op (chartSpaceIdChartDiagram B S hS f d).U) = 0 ↔
       ((modulePullback B S hS f).map u).val.app (op d.U) = 0 :=
-  (val_app_eq_zero_iff_of_natIso B S hS (etaleChartSpaceBaseChangeNatIso B S hS f d) u
-    (chartSpaceIdChartDiagram B S hS f d).U).trans
-    (etaleModulePullback_map_val_app_eq_zero_iff B S hS (chartToSpace B S hS X d.U)
-      (isEtale_chartToSpace B S hS X d.U) ((modulePullback B S hS f).map u)
-      (chartSpaceIdChartDiagram B S hS f d).U)
+  val_app_eq_zero_iff_of_natIso B S hS (etaleChartSpaceBaseChangeNatIso B S hS f d) u
+    (chartSpaceIdChartDiagram B S hS f d).U
 
 end AlgebraicGeometry.Space
 

@@ -5,8 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Crystalline.LevelFaithfulSurjecti
 /-!
 # `hdet` reduced to the levels: a crystal morphism is determined by its restrictions
 
-`StacksFrontier/AlgebraicGeometry/Crystalline/LevelFaithfulSurjectivity.lean` leaves the
-faithfulness
+`StacksFrontier/AlgebraicGeometry/Crystalline/LevelFaithfulSurjectivity.lean` leaves the faithfulness
 half of [Stacks, Proposition 60.17.4, Tag 07JH] standing on one hypothesis, `hdet`: that a
 morphism of crystals in quasi-coherent `𝒪_{X/S}`-modules is determined by its restrictions to the
 levels.  As stated there, `hdet` quantifies over **every object of `Cris(X/S)`** — it is the
@@ -108,13 +107,6 @@ hypotheses `hlqc` and `hsurj` below are the source's own standing hypotheses at
 * [Stacks Project, Lemma 60.5.6, Tag 07HP](https://stacks.math.columbia.edu/tag/07HP)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry
@@ -212,8 +204,7 @@ theorem moduleRestrictionSheafMap_eq_of_hom
     {B T : CrystallineThickening S} (g : B ⟶ T)
     (h : moduleRestrictionSheafMap psi T = moduleRestrictionSheafMap chi T) :
     moduleRestrictionSheafMap psi B = moduleRestrictionSheafMap chi B := by
-  have hiso := hF B T g
-  have : Epi (moduleComparisonSheaf F g) := @IsIso.epi_of_iso _ _ _ _ _ hiso
+  have := hF B T g
   have h1 := moduleComparisonSheaf_naturality psi g
   have h2 := moduleComparisonSheaf_naturality chi g
   rw [h] at h1

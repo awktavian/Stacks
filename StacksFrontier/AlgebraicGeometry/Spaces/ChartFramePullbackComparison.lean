@@ -39,14 +39,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {B S hS} in
 /-- The underlying presheaf of modules of an `𝒪_X`-module, over the structure presheaf of the
 small étale site of `X`. -/
-abbrev sval {X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.obj X.property) :
-    PresheafOfModules.{u} ((structureSheaf B S hS X.obj X.property).obj ⋙ forget₂ CommRingCat
-        RingCat) :=
-  valP (O := structureSheaf B S hS X.obj X.property) F
+abbrev sval {X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.1 X.2) :
+    PresheafOfModules.{u} ((structureSheaf B S hS X.1 X.2).obj ⋙ forget₂ CommRingCat RingCat) :=
+  valP (O := structureSheaf B S hS X.1 X.2) F
 
 /-- The sheaf condition, on underlying sets, of an `𝒪`-module on an algebraic space. -/
-theorem isSheaf_sval {X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.obj X.property) :
-    Presieve.IsSheaf (SmallEtale.topology B S hS X.obj)
+theorem isSheaf_sval {X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.1 X.2) :
+    Presieve.IsSheaf (SmallEtale.topology B S hS X.1)
       ((sval F).presheaf ⋙ CategoryTheory.forget AddCommGrpCat) :=
   (isSheaf_iff_isSheaf_of_type _ _).mp (Presheaf.isSheaf_comp_of_isSheaf _ _ _ F.isSheaf)
 
@@ -54,17 +53,17 @@ section Comparison
 
 variable {B S hS} {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
   (hf : yoneda.relativelyRepresentable f.hom)
-  {K : Type} {W : K → SmallEtale B S hS Y.obj}
-  (hW : (SmallEtale.topology B S hS Y.obj).CoversTop W) {n : K → ℕ}
-  (M : Modules.{u, u} B S hS Y.obj Y.property) {e : ∀ k, Fin (n k) → (sval M).obj (op (W k))}
+  {K : Type} {W : K → SmallEtale B S hS Y.1}
+  (hW : (SmallEtale.topology B S hS Y.1).CoversTop W) {n : K → ℕ}
+  (M : Modules.{u, u} B S hS Y.1 Y.2) {e : ∀ k, Fin (n k) → (sval M).obj (op (W k))}
   (he : ∀ k, IsFrame (sval M) (e k))
-  (E : Modules.{u, u} B S hS X.obj X.property)
+  (E : Modules.{u, u} B S hS X.1 X.2)
   {e' : ∀ k, Fin (n k) → (sval E).obj (op ((smallBaseChange B S hS f hf).obj (W k)))}
   (he' : ∀ k, IsFrame (sval E) (e' k))
-  (hW' : (SmallEtale.topology B S hS X.obj).CoversTop (fun k => (smallBaseChange B S hS f hf).obj (W
+  (hW' : (SmallEtale.topology B S hS X.1).CoversTop (fun k => (smallBaseChange B S hS f hf).obj (W
       k)))
-  {P : K → K → SmallEtale B S hS Y.obj} {p₁ : ∀ k l, P k l ⟶ W k} {p₂ : ∀ k l, P k l ⟶ W l}
-  (hlift : ∀ (V : SmallEtale B S hS X.obj) (k l : K)
+  {P : K → K → SmallEtale B S hS Y.1} {p₁ : ∀ k l, P k l ⟶ W k} {p₂ : ∀ k l, P k l ⟶ W l}
+  (hlift : ∀ (V : SmallEtale B S hS X.1) (k l : K)
     (h : V ⟶ (smallBaseChange B S hS f hf).obj (W k))
     (h' : V ⟶ (smallBaseChange B S hS f hf).obj (W l)),
     ∃ t : V ⟶ (smallBaseChange B S hS f hf).obj (P k l),
@@ -78,16 +77,15 @@ variable {B S hS} {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
 /-- The direct image of an `𝒪_X`-module, as a module on `Y` whose sections over a chart are the
 sections over its base change. -/
-abbrev smallBaseChangePush (F : Modules.{u, u} B S hS X.obj
-    X.property) : Modules.{u, u} B S hS Y.obj Y.property :=
+abbrev smallBaseChangePush (F : Modules.{u, u} B S hS X.1 X.2) : Modules.{u, u} B S hS Y.1 Y.2 :=
   (smallBaseChangeModulePushforward.{u, u} B S hS f hf).obj F
 
 include hcoord hlift in
 /-- The two transformation rules agree. -/
-theorem compat_smallBaseChangePush_iff (hlift' : ∀ (V : SmallEtale B S hS Y.obj) (k l : K) (h : V ⟶
+theorem compat_smallBaseChangePush_iff (hlift' : ∀ (V : SmallEtale B S hS Y.1) (k l : K) (h : V ⟶
     W k)
       (h' : V ⟶ W l), ∃ t : V ⟶ P k l, t ≫ p₁ k l = h ∧ t ≫ p₂ k l = h')
-    (F : Modules.{u, u} B S hS X.obj X.property)
+    (F : Modules.{u, u} B S hS X.1 X.2)
     (s : ∀ k, Fin (n k) → (sval F).obj (op ((smallBaseChange B S hS f hf).obj (W k)))) :
     Compat he (sval (smallBaseChangePush f hf F)) s ↔ Compat he' (sval F) s := by
   refine (compat_iff_pairCompat he (sval (smallBaseChangePush f hf F)) P p₁ p₂ hlift'
@@ -102,13 +100,12 @@ theorem compat_smallBaseChangePush_iff (hlift' : ∀ (V : SmallEtale B S hS Y.ob
   rw [← hcoord k l a b]
   rfl
 
-variable (hlift' : ∀ (V : SmallEtale B S hS Y.obj) (k l : K) (h : V ⟶ W k)
+variable (hlift' : ∀ (V : SmallEtale B S hS Y.1) (k l : K) (h : V ⟶ W k)
       (h' : V ⟶ W l), ∃ t : V ⟶ P k l, t ≫ p₁ k l = h ∧ t ≫ p₂ k l = h')
 
 /-- The morphism `M ⟶ f_*F` corresponding to a morphism `f^*M ⟶ F`, with `f_*F` read through the
 base change of charts. -/
-def toSmallBaseChangePush {F : Modules.{u, u} B S hS X.obj X.property} (φ : (modulePullback B S
-    hS f).obj M
+def toSmallBaseChangePush {F : Modules.{u, u} B S hS X.1 X.2} (φ : (modulePullback B S hS f).obj M
     ⟶ F) :
     M ⟶ smallBaseChangePush f hf F :=
   (modulePullbackAdjunction B S hS f).homEquiv M F φ ≫
@@ -116,7 +113,7 @@ def toSmallBaseChangePush {F : Modules.{u, u} B S hS X.obj X.property} (φ : (mo
 
 /-- `toSmallBaseChangePush` is natural in the target: the morphism corresponding to `φ ≫ ψ` is
 the one corresponding to `φ`, followed by the direct image of `ψ`. -/
-theorem toSmallBaseChangePush_comp {F F' : Modules.{u, u} B S hS X.obj X.property}
+theorem toSmallBaseChangePush_comp {F F' : Modules.{u, u} B S hS X.1 X.2}
     (φ : (modulePullback B S hS f).obj M ⟶ F) (ψ : F ⟶ F') :
     toSmallBaseChangePush f hf M (φ ≫ ψ) =
       toSmallBaseChangePush f hf M φ ≫ (smallBaseChangeModulePushforward.{u, u} B S hS f
@@ -127,7 +124,7 @@ theorem toSmallBaseChangePush_comp {F F' : Modules.{u, u} B S hS X.obj X.propert
 
 include hW hW' hlift hlift' hcoord in
 /-- **Morphisms out of `f^*M` are morphisms out of `E`**, for every `𝒪_X`-module. -/
-def homEquivOfFrames (F : Modules.{u, u} B S hS X.obj X.property) :
+def homEquivOfFrames (F : Modules.{u, u} B S hS X.1 X.2) :
     ((modulePullback B S hS f).obj M ⟶ F) ≃ (E ⟶ F) :=
   ((modulePullbackAdjunction B S hS f).homEquiv M F).trans <|
   (Iso.homCongr (Iso.refl M) ((modulePushforwardChartIso B S hS f hf).app F)).trans <|
@@ -141,7 +138,7 @@ def homEquivOfFrames (F : Modules.{u, u} B S hS X.obj X.property) :
 include hW hW' hlift hlift' hcoord in
 /-- The morphism `E ⟶ F` corresponding to `φ : f^*M ⟶ F` sends the frame element `e' k a` to the
 image of `e k a` under the corresponding morphism `M ⟶ f_*F`. -/
-theorem homEquivOfFrames_app_frame (F : Modules.{u, u} B S hS X.obj X.property)
+theorem homEquivOfFrames_app_frame (F : Modules.{u, u} B S hS X.1 X.2)
     (φ : (modulePullback B S hS f).obj M ⟶ F) (k : K) (a : Fin (n k)) :
     (homEquivOfFrames f hf hW M he E he' hW' hlift hcoord hlift' F φ).val.app
         (op ((smallBaseChange B S hS f hf).obj (W k))) (e' k a) =
@@ -155,13 +152,13 @@ theorem homEquivOfFrames_app_frame (F : Modules.{u, u} B S hS X.obj X.property)
 include hW hW' hlift hlift' hcoord in
 /-- `homEquivOfFrames` is natural in the target `𝒪_X`-module: it sends `φ ≫ ψ` to the image of `φ`
 followed by `ψ`. -/
-theorem homEquivOfFrames_comp {F F' : Modules.{u, u} B S hS X.obj X.property}
+theorem homEquivOfFrames_comp {F F' : Modules.{u, u} B S hS X.1 X.2}
     (φ : (modulePullback B S hS f).obj M ⟶ F) (ψ : F ⟶ F') :
     homEquivOfFrames f hf hW M he E he' hW' hlift hcoord hlift' F' (φ ≫ ψ) =
       homEquivOfFrames f hf hW M he E he' hW' hlift hcoord hlift' F φ ≫ ψ := by
   apply (SheafOfModules.fullyFaithfulForget _).map_injective
   refine hom_ext_of_frames he' hW' (sval F') (isSheaf_sval B S hS F') (fun k a => ?_)
-  change (homEquivOfFrames f hf hW M he E he' hW' hlift hcoord hlift' F' (φ ≫ ψ)).val.app _ _ =
+  show (homEquivOfFrames f hf hW M he E he' hW' hlift hcoord hlift' F' (φ ≫ ψ)).val.app _ _ =
     ψ.val.app _ ((homEquivOfFrames f hf hW M he E he' hW' hlift hcoord hlift' F φ).val.app _ _)
   refine (homEquivOfFrames_app_frame f hf hW M he E he' hW' hlift hcoord hlift' F' (φ ≫ ψ)
     k a).trans ?_

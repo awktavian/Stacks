@@ -160,7 +160,7 @@ public theorem isEssentiallyConstantModFiniteLength_of_transitionImage
     refine ⟨k, le_antisymm ?_ bot_le⟩
     rw [Submodule.smul_le]
     intro r hr y _
-    obtain ⟨x, hx⟩ := y.property
+    obtain ⟨x, hx⟩ := y.2
     have hrx : r • x = 0 := by
       have hmem := Submodule.smul_mem_smul hr (Submodule.mem_top (R := A) (x := x))
       rw [hk] at hmem
@@ -168,7 +168,7 @@ public theorem isEssentiallyConstantModFiniteLength_of_transitionImage
     have hsm : (G.map (homOfLE hab)).hom (r • x) = r • (G.map (homOfLE hab)).hom x :=
       map_smul _ r x
     refine (Submodule.mem_bot A).mpr (Subtype.ext ?_)
-    change r • (y : G.obj (a + c)) = 0
+    show r • (y : G.obj (a + c)) = 0
     rw [← hx, ← hsm, hrx, map_zero]
   · -- compatibility with the transition maps
     intro m n h
@@ -181,10 +181,10 @@ public theorem isEssentiallyConstantModFiniteLength_of_transitionImage
         (LinearMap.range ((G.map (homOfLE hab)).hom)).subtype) : Type u),
         ((y : LinearMap.range ((G.map (homOfLE hab)).hom)) : G.obj (a + c)) = 0 := by
       intro y
-      obtain ⟨x, hx⟩ := y.val.property
+      obtain ⟨x, hx⟩ := y.1.2
       have hy0 : (G.map (homOfLE (Nat.le_add_right (a + c) n))).hom
-          ((y.val : G.obj (a + c))) = 0 := by
-        have hmem := y.property
+          ((y.1 : G.obj (a + c))) = 0 := by
+        have hmem := y.2
         rw [LinearMap.mem_ker, LinearMap.comp_apply] at hmem
         exact hmem
       have hx0 : (G.map (homOfLE (show a ≤ a + c + n by omega))).hom x = 0 := by

@@ -95,7 +95,6 @@ theorem isZero_rightDerived_of_isZero (F : X.Modules) [F.IsQuasicoherent] (i : �
   have : Subsingleton (cohomologyOver f F i) := this
   exact (sectionsRightDerivedIsoCohomologyOver f F i).toLinearEquiv.toEquiv.subsingleton
 
-omit [QuasiCompact f] [QuasiSeparated f] in
 /-- The cohomology sheaves of `Rf_*(F[a])` vanish below degree `a`. -/
 theorem isZero_homology_derivedPushforward_single_of_lt (F : X.Modules) (a m : ℤ) (hm : m < a) :
     IsZero ((DerivedCategory.homologyFunctor (Spec R).Modules m).obj
@@ -181,12 +180,12 @@ instance uniqueNegativeLaurentMonomials :
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     push_cast; ring⟩
   uniq e := by
-    obtain ⟨hsum, hneg⟩ := e.property
-    have h0 : ∑ i, (e.val i + 1) = 0 := by
+    obtain ⟨hsum, hneg⟩ := e.2
+    have h0 : ∑ i, (e.1 i + 1) = 0 := by
       rw [Finset.sum_add_distrib, hsum]
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
       push_cast; ring
-    have hle : ∀ i ∈ Finset.univ, e.val i + 1 ≤ 0 := fun i _ => by have := hneg i; omega
+    have hle : ∀ i ∈ Finset.univ, e.1 i + 1 ≤ 0 := fun i _ => by have := hneg i; omega
     have := (Finset.sum_eq_zero_iff_of_nonpos hle).1 h0
     exact Subtype.ext (funext fun i => by have := this i (Finset.mem_univ _); simp; omega)
 
@@ -194,7 +193,7 @@ instance uniqueNegativeLaurentMonomials :
 def negativeTwistPartTopEquiv :
     Stacks.ProjectiveSpace.Cohomology.negativeTwistPart A n (-(n : ℤ) - 1) ≃ₗ[A] A :=
   (Stacks.ProjectiveSpace.Cohomology.negativeTwistPartEquivFinsupp A n (-(n : ℤ) - 1)).trans
-    (Finsupp.uniqueLinearEquiv A A default)
+    (Finsupp.LinearEquiv.finsuppUnique A A _)
 
 /-- The structure morphism `P^n_A ⟶ Spec A`. -/
 abbrev projStructureMorphism :

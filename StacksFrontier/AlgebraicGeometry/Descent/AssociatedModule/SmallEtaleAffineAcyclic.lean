@@ -65,15 +65,15 @@ is a small-étale-standard covering, i.e. a standard étale covering of an affin
 [Stacks, Tag 03X9]. -/
 public def affineStandardCoverings (U : SmallEtale B S hS) :
     Set { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U } :=
-  {E | IsSmallEtaleStandardCovering S (E.val.map (toEtaleSite B S hS))}
+  {E | IsSmallEtaleStandardCovering S (E.1.map (toEtaleSite B S hS))}
 
 /-- The iterated fibre products of a covering in `affineStandardCoverings` exist. -/
 public theorem affineStandardCoverings_hasProducts :
     ∀ {U : SmallEtale B S hS}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U }),
-      E ∈ affineStandardCoverings B S hS U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-        HasProduct (fun a ↦ Over.mk (E.val.f (i a))) :=
-  fun E _ p i ↦ Stacks.Sites.hasProduct_fibreProducts E.val (fun _ _ _ ↦ inferInstance) p i
+      E ∈ affineStandardCoverings B S hS U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+        HasProduct (fun a ↦ Over.mk (E.1.f (i a))) :=
+  fun E _ p i ↦ Stacks.Sites.hasProduct_fibreProducts E.1 (fun _ _ _ ↦ inferInstance) p i
 
 /-- The iterated fibre products of the image in Mathlib's small étale site of a covering in
 `affineStandardCoverings` exist. -/
@@ -81,8 +81,8 @@ public theorem affineStandardCoverings_hasImageProducts :
     ∀ {U : SmallEtale B S hS}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U }),
       E ∈ affineStandardCoverings B S hS U → ∀ (p : ℕ)
-        (i : Fin (p + 1) → (E.val.map (toEtaleSite B S hS)).I₀),
-        HasProduct (fun a ↦ Over.mk ((E.val.map (toEtaleSite B S hS)).f (i a))) :=
+        (i : Fin (p + 1) → (E.1.map (toEtaleSite B S hS)).I₀),
+        HasProduct (fun a ↦ Over.mk ((E.1.map (toEtaleSite B S hS)).f (i a))) :=
   fun _ _ _ _ ↦ inferInstance
 
 /-- A functor preserving pullbacks, out of a category with pullbacks, preserves the iterated fibre
@@ -125,15 +125,15 @@ public theorem affineStandardCoverings_covObjects :
     ∀ {U : SmallEtale B S hS}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U })
       (hE : E ∈ affineStandardCoverings B S hS U),
-      U ∈ affineObjectSet B S hS ∧ (∀ i, E.val.X i ∈ affineObjectSet B S hS) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
-            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) :=
+      U ∈ affineObjectSet B S hS ∧ (∀ i, E.1.X i ∈ affineObjectSet B S hS) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
+            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) :=
               affineStandardCoverings_hasProducts B S hS E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ affineObjectSet B S hS := by
+          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ affineObjectSet B S hS := by
   intro U E hE
   obtain ⟨hU, hX⟩ := IsSmallEtaleStandardCovering.isAffine S hE
-  exact ⟨hU, hX, fun p i ↦ isAffine_toScheme_piObj B S hS hU E.val hX p i⟩
+  exact ⟨hU, hX, fun p i ↦ isAffine_toScheme_piObj B S hS hU E.1 hX p i⟩
 
 /-- For a covering in `affineStandardCoverings`, the comparison maps
 `Stacks.CechSite.cechProductMapOfFunctor` along the embedding into Mathlib's small étale site are
@@ -141,18 +141,18 @@ isomorphisms. -/
 public theorem affineStandardCoverings_comparison :
     ∀ {U : SmallEtale B S hS}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U })
-      (hE : E ∈ affineStandardCoverings B S hS U) (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
-          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) :=
+      (hE : E ∈ affineStandardCoverings B S hS U) (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
+          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) :=
             affineStandardCoverings_hasProducts B S hS E hE
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map (toEtaleSite B S hS)).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.val.map (toEtaleSite B S hS)).f (j a))) :=
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map (toEtaleSite B S hS)).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.1.map (toEtaleSite B S hS)).f (j a))) :=
             affineStandardCoverings_hasImageProducts B S hS E hE
-        IsIso (cechProductMapOfFunctor (toEtaleSite B S hS) E.val p i) := by
+        IsIso (cechProductMapOfFunctor (toEtaleSite B S hS) E.1 p i) := by
   intro U E hE p i
   have := preservesPullbacks_toEtaleSite B S hS
-  have := preservesLimit_overPost_fibreProducts (toEtaleSite B S hS) E.val p i
-  exact isIso_cechProductMapOfFunctor (toEtaleSite B S hS) E.val p i
+  have := preservesLimit_overPost_fibreProducts (toEtaleSite B S hS) E.1 p i
+  exact isIso_cechProductMapOfFunctor (toEtaleSite B S hS) E.1 p i
 
 /-- An object of Mathlib's small étale site with affine underlying scheme, as an object of the
 small étale site `AlgebraicGeometry.SmallEtale B S hS`. -/
@@ -169,7 +169,7 @@ contains the sieve of a covering in `affineStandardCoverings`. -/
 public theorem affineStandardCoverings_cofinal :
     ∀ U ∈ affineObjectSet B S hS, ∀ R ∈ topology B S hS U,
       ∃ E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U },
-        E ∈ affineStandardCoverings B S hS U ∧ E.val.sieve₀ ≤ R := by
+        E ∈ affineStandardCoverings B S hS U ∧ E.1.sieve₀ ≤ R := by
   intro U hU R hR
   let u := toEtaleSite B S hS
   have hR' : R.functorPushforward u ∈ S.smallEtaleTopology (u.obj U) := by
@@ -194,7 +194,7 @@ public theorem affineStandardCoverings_cofinal :
     obtain ⟨Z, g', k, hg', hfac⟩ := hle _ (Sieve.ofArrows_mk _ _ i)
     have : f i = u.preimage (show u.obj (X i) ⟶ u.obj Z from k) ≫ g' :=
       u.map_injective (by rw [hmap, Functor.map_comp, Functor.map_preimage]; exact hfac)
-    change R.arrows (f i)
+    show R.arrows (f i)
     rw [this]
     exact R.downward_closed hg' _
   have hcov : E.sieve₀ ∈ topology B S hS U := by
@@ -232,7 +232,7 @@ public theorem isZero_sheafH'_restrict_fpqcOverAssociatedSheaf (F : S.Modules)
     (affineStandardCoverings_comparison B S hS) _ ?_ V hV p hp
   intro W E hE q hq
   exact isZero_cechCohomology_succ_quasiCoherentPresheaf_smallEtale S F
-    (E.val.map (toEtaleSite B S hS)) hE q hq
+    (E.1.map (toEtaleSite B S hS)) hE q hq
 
 /-- The abelian sheaf underlying a quasi-coherent `𝒪`-module on the small étale site is
 isomorphic to the restriction of `𝓕ᵃ`, for `𝓕` its restriction to the small Zariski site. -/

@@ -30,12 +30,13 @@ of Stacks 08W8.
 * `AlgebraicGeometry.Space.CoherentSituation.finiteDimensional_tangentModuleAt_cohDef`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation Deformation.Artin
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe w' u
 
@@ -59,7 +60,7 @@ attribute [local instance] cohCategory predefCategory
 variable {Λ k : Type u} [CommRing Λ] [Field k] [Algebra Λ k] (iΛ : Spec (.of Λ) ⟶ S)
   (x₀ : CoherentObject D)
   (hx₀ : D.cohQ.obj x₀ = Over.mk (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ))
-  [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property)]
+  [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2)]
 
 /-! ### The extension class of a deformation with a trivial base -/
 
@@ -125,14 +126,14 @@ section Fiber
 
 variable {M N : FGModuleCat.{u} k}
 
-omit [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property)] in
+omit [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2)] in
 /-- The algebra of the deformation of an object of the fibre over `k[M]`. -/
 theorem fiber_algebra
     (x : (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p.Fiber
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M)) :
-    ((D.cohDef iΛ x₀ hx₀).objects x.val).algebra =
+    ((D.cohDef iΛ x₀ hx₀).objects x.1).algebra =
       (squareZeroExtensionArtinian.{u, u, u} Λ k).obj M :=
-  ((D.cohDef iΛ x₀ hx₀).object_projection x.val).symm.trans x.property
+  ((D.cohDef iΛ x₀ hx₀).object_projection x.1).symm.trans x.2
 
 /-- The extension class of an object of the fibre over `k[M]` with a trivial base. -/
 abbrev fiberExtClass
@@ -141,9 +142,9 @@ abbrev fiberExtClass
     (h : D.HasTrivialBase iΛ x₀ hx₀ M x) :
     letI := D.residueLinear iΛ x₀ hx₀
     Abelian.Ext x₀.F (ModuleDeformation.copowerObj x₀.F M) 1 :=
-  D.defExtClass iΛ x₀ hx₀ ((D.cohDef iΛ x₀ hx₀).objects x.val) (D.fiber_algebra iΛ x₀ hx₀ x) h
+  D.defExtClass iΛ x₀ hx₀ ((D.cohDef iΛ x₀ hx₀).objects x.1) (D.fiber_algebra iΛ x₀ hx₀ x) h
 
-omit [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property)] in
+omit [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2)] in
 /-- A morphism of the predeformation category over `k[f]` is a morphism of deformations over
 `k[f]`. -/
 theorem ringHom_eq_of_isHomLift {M N : FGModuleCat.{u} k} (f : M ⟶ N)
@@ -151,7 +152,7 @@ theorem ringHom_eq_of_isHomLift {M N : FGModuleCat.{u} k} (f : M ⟶ N)
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M))
     (y : (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p.Fiber
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj N))
-    (a : x.val ⟶ y.val)
+    (a : x.1 ⟶ y.1)
     [(D.cohDef iΛ x₀ hx₀).projection.IsHomLift
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).map f) a] :
     ((D.cohDef iΛ x₀ hx₀).morphisms _ _ a).ringHom =
@@ -166,11 +167,11 @@ theorem fiberExtClass_eq_of_iso
     (hx : D.HasTrivialBase iΛ x₀ hx₀ M x) (hy : D.HasTrivialBase iΛ x₀ hx₀ M y) (e : x ≅ y) :
     D.fiberExtClass iΛ x₀ hx₀ x hx = D.fiberExtClass iΛ x₀ hx₀ y hy := by
   have : (D.cohDef iΛ x₀ hx₀).projection.IsHomLift
-      ((squareZeroExtensionArtinian.{u, u, u} Λ k).map (𝟙 M)) e.hom.val := by
+      ((squareZeroExtensionArtinian.{u, u, u} Λ k).map (𝟙 M)) e.hom.1 := by
     rw [CategoryTheory.Functor.map_id]
-    exact e.hom.property
+    exact e.hom.2
   exact D.defExtClass_eq_of_morphism iΛ x₀ hx₀ _ _ hx hy _
-    ((D.ringHom_eq_of_isHomLift iΛ x₀ hx₀ (𝟙 M) x y e.hom.val).trans (by
+    ((D.ringHom_eq_of_isHomLift iΛ x₀ hx₀ (𝟙 M) x y e.hom.1).trans (by
       rw [CategoryTheory.Functor.map_id, Category.id_comp]
       exact eqToHom_trans _ _))
 
@@ -185,7 +186,7 @@ abbrev tangentRep (M : FGModuleCat.{u} k)
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M) :=
   (tangentClassAt_surjective.{u, u, u} _ h𝓕 M t).choose
 
-omit [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property)] in
+omit [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2)] in
 /-- The tangent class of the chosen representative of a tangent class `t` is `t`. -/
 theorem tangentClassAt_tangentRep (M : FGModuleCat.{u} k)
     (t : ↥(tangentModuleAt.{u, u, u} (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection)
@@ -217,7 +218,7 @@ theorem kernelClass_tangentClassAt
     D.kernelClass iΛ x₀ hx₀ h𝓕 h𝓖 M (tangentClassAt.{u, u, u} _ h𝓕 M x) =
       D.fiberExtClass iΛ x₀ hx₀ x
         (D.hasTrivialBase_of_tangentMapAt_eq_zero iΛ x₀ hx₀ M h𝓕 h𝓖 x hx) := by
-  rw [kernelClass, dite_eq_left hx]
+  rw [kernelClass, dif_pos hx]
   obtain ⟨e⟩ := (tangentClassAt_eq_iff.{u, u, u} _ h𝓕 M _ x).1
     (D.tangentClassAt_tangentRep iΛ x₀ hx₀ h𝓕 M _)
   exact D.fiberExtClass_eq_of_iso iΛ x₀ hx₀ _ _ _ _ e
@@ -236,19 +237,19 @@ theorem kernelClass_map (f : M ⟶ N)
         (D.kernelClass iΛ x₀ hx₀ h𝓕 h𝓖 M t) := by
   let := D.residueLinear iΛ x₀ hx₀
   obtain ⟨x, rfl⟩ := tangentClassAt_surjective.{u, u, u} _ h𝓕 M t
-  let P := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids h𝓕.predeformation.cofibered x.val
-  let c : Under ((D.cohDef iΛ x₀ hx₀).projection.obj x.val) :=
-    Under.mk (eqToHom x.property ≫ (squareZeroExtensionArtinian.{u, u, u} Λ k).map f)
+  let P := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids h𝓕.predeformation.cofibered x.1
+  let c : Under ((D.cohDef iΛ x₀ hx₀).projection.obj x.1) :=
+    Under.mk (eqToHom x.2 ≫ (squareZeroExtensionArtinian.{u, u, u} Λ k).map f)
   let y : (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p.Fiber
-      ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj N) := ⟨(P.obj c).val, (P.obj c).property⟩
-  let a : x.val ⟶ y.val := P.inclusion c
+      ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj N) := ⟨(P.obj c).1, (P.obj c).2⟩
+  let a : x.1 ⟶ y.1 := P.inclusion c
   have : (D.cohDef iΛ x₀ hx₀).projection.IsHomLift
-      (eqToHom x.property ≫ (squareZeroExtensionArtinian.{u, u, u} Λ k).map f) a :=
+      (eqToHom x.2 ≫ (squareZeroExtensionArtinian.{u, u, u} Λ k).map f) a :=
     (P.inclusion_cocartesian c).toIsHomLift
   have : (D.cohDef iΛ x₀ hx₀).projection.IsHomLift
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).map f) a :=
     (IsHomLift.lift_eqToHom_comp_iff (p := (D.cohDef iΛ x₀ hx₀).projection)
-      ((squareZeroExtensionArtinian.{u, u, u} Λ k).map f) a x.property).1 inferInstance
+      ((squareZeroExtensionArtinian.{u, u, u} Λ k).map f) a x.2).1 inferInstance
   have : (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p.IsHomLift
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).map f) a := this
   have hmap := tangentModuleAt_map_tangentClassAt.{u, u, u} h𝓕 f x y a
@@ -272,19 +273,18 @@ theorem kernelClass_injective
   rw [D.kernelClass_tangentClassAt iΛ x₀ hx₀ h𝓕 h𝓖 x ht,
     D.kernelClass_tangentClassAt iΛ x₀ hx₀ h𝓕 h𝓖 x' ht'] at h
   obtain ⟨m, hm⟩ := D.exists_morphism_of_defExtClass_eq iΛ x₀ hx₀ _ _ _ _ h
-  let φ : x.val ⟶ x'.val := ((D.cohDef iΛ x₀ hx₀).morphisms _ _).symm m
-  have hφ₀ : (D.cohDef iΛ x₀ hx₀).projection.map φ = eqToHom (x.property.trans
-      x'.property.symm) := by
+  let φ : x.1 ⟶ x'.1 := ((D.cohDef iΛ x₀ hx₀).morphisms _ _).symm m
+  have hφ₀ : (D.cohDef iΛ x₀ hx₀).projection.map φ = eqToHom (x.2.trans x'.2.symm) := by
     have e := (D.cohDef iΛ x₀ hx₀).morphism_projection φ
     rwa [Equiv.apply_symm_apply, hm] at e
   have hφ : (D.cohDef iΛ x₀ hx₀).projection.map φ =
-      eqToHom x.property ≫ 𝟙 _ ≫ eqToHom x'.property.symm := by
+      eqToHom x.2 ≫ 𝟙 _ ≫ eqToHom x'.2.symm := by
     rwa [Category.id_comp, eqToHom_trans]
   have hlift : (D.cohDef iΛ x₀ hx₀).projection.IsHomLift (𝟙 _) φ :=
-    IsHomLift.of_fac' _ _ _ x.property x'.property hφ
+    IsHomLift.of_fac' _ _ _ x.2 x'.2 hφ
   have : IsIso ((D.cohDef iΛ x₀ hx₀).projection.map φ) := by
     rw [hφ₀]
-    exact Iso.isIso_hom (eqToIso (x.property.trans x'.property.symm))
+    exact Iso.isIso_hom (eqToIso (x.2.trans x'.2.symm))
   have : IsIso φ := isIso_of_isCofiberedInGroupoids_of_map_isIso h𝓕.predeformation.cofibered φ
   exact (tangentClassAt_eq_iff.{u, u, u} _ h𝓕 M x x').2
     ⟨fiberIsoOfVertical x x' (asIso φ) hlift⟩

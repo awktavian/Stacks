@@ -167,21 +167,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 
 universe u v
 
-/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
-them times out under Lean v4.35.0. -/
-local instance (priority := high) AlgebraicGeometry.Space.hasPullbacks_presheaf_groupoidComposition
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
-    (hS : B.Contains S) :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) AlgebraicGeometry.Space.hasPullback_presheaf_groupoidComposition
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
-    (hS : B.Contains S)
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (AlgebraicGeometry.Space.hasPullbacks_presheaf_groupoidComposition B S hS).has_limit _
-
 namespace AlgebraicGeometry.Space
 
 /-! ### Sections of a subfunctor
@@ -233,9 +218,9 @@ public theorem compose_inverseArrow_app
   set x : H.Evaluation T := H.source.app T a
   set y : H.Evaluation T := H.target.app T a
   set f₀ : x ⟶ y := (H.evaluationArrowEquiv T x y).symm ⟨a, rfl, rfl⟩
-  have hval : (H.evaluationArrowEquiv T x y f₀).val = a :=
+  have hval : (H.evaluationArrowEquiv T x y f₀).1 = a :=
     congrArg Subtype.val (Equiv.apply_symm_apply _ _)
-  have hinv : (H.evaluationArrowEquiv T y x (Groupoid.inv f₀)).val =
+  have hinv : (H.evaluationArrowEquiv T y x (Groupoid.inv f₀)).1 =
       Deformation.inverseArrow H T a := rfl
   have hcomp := H.evaluationArrowEquiv_comp T f₀ (Groupoid.inv f₀)
   rw [Groupoid.comp_inv, H.evaluationArrowEquiv_id] at hcomp
@@ -318,7 +303,7 @@ public def objectsInclusion (F : FinitePartUniversalOpen G) :
 
 /-- The pair classified by the inclusion of the object space is the universal pair. -/
 public theorem objectsInclusion_spec (F : FinitePartUniversalOpen G) :
-    (finiteOpenSubspaceEquiv C S hS G.source F.objects).val F.objectsInclusion =
+    (finiteOpenSubspaceEquiv C S hS G.source F.objects).1 F.objectsInclusion =
       F.universalOpen :=
   F.universalOpen_spec
 
@@ -326,7 +311,7 @@ public theorem objectsInclusion_spec (F : FinitePartUniversalOpen G) :
 presheaf is the classifying morphism of the twisted pair. -/
 public theorem target_comp_objectsInclusion (F : FinitePartUniversalOpen G) :
     F.target.hom ≫ F.objectsInclusion = F.targetClassify := by
-  change (Subfunctor.lift F.targetClassify F.targetClassify_range ≫ F.objectsEquiv.inv) ≫
+  show (Subfunctor.lift F.targetClassify F.targetClassify_range ≫ F.objectsEquiv.inv) ≫
     F.objectsEquiv.hom ≫
       (finitePartWithSection C S hS G.source F.unit F.unit_source).toSubfunctor.ι = _
   rw [Category.assoc, ← Category.assoc F.objectsEquiv.inv, Iso.inv_hom_id, Category.id_comp,
@@ -418,11 +403,11 @@ public theorem exists_targetSquares (F : FinitePartUniversalOpen G)
       (fun k : F.arrows.obj ⟶
           (AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS G.source).toFunctor =>
         k.app (op V) (yonedaEquiv h)) F.target_comp_objectsInclusion
-  have spec₁ := (finiteOpenSubspaceEquiv C S hS G.source F.objects).property F.objectsInclusion V
+  have spec₁ := (finiteOpenSubspaceEquiv C S hS G.source F.objects).2 F.objectsInclusion V
     (h ≫ F.target.hom)
-  have spec₂ := (finiteOpenSubspaceEquiv C S hS G.source F.arrows).property F.targetClassify V h
+  have spec₂ := (finiteOpenSubspaceEquiv C S hS G.source F.arrows).2 F.targetClassify V h
   rw [F.objectsInclusion_spec, hpair] at spec₁
-  rw [show (finiteOpenSubspaceEquiv C S hS G.source F.arrows).val F.targetClassify =
+  rw [show (finiteOpenSubspaceEquiv C S hS G.source F.arrows).1 F.targetClassify =
     F.targetPair from Equiv.apply_symm_apply _ _] at spec₂
   obtain ⟨-, j₁, sq₁, hj₁⟩ := spec₁
   obtain ⟨-, j₂, sq₂, hj₂⟩ := spec₂
@@ -757,7 +742,7 @@ public theorem comp_over (F : FinitePartUniversalOpen G) :
   have h : F.comp.hom ≫ F.arrowMap.hom ≫ G.arrowsToBase.hom =
       F.compFst ≫ F.arrowMap.hom ≫ G.arrowsToBase.hom := by
     ext V p
-    change G.arrowsToBase.hom.app V (F.arrowMap.hom.app V (F.comp.hom.app V p)) =
+    show G.arrowsToBase.hom.app V (F.arrowMap.hom.app V (F.comp.hom.app V p)) =
       G.arrowsToBase.hom.app V (F.arrowMap.hom.app V (F.compFst.app V p))
     rw [F.comp_arrowMap_app V p]
     exact arrowsToBase_compose_app G V _ _ (F.comp_composable_app V p)
@@ -891,7 +876,7 @@ public theorem sourceUnitSection_comp_baseChangeAmbient (F : FinitePartUniversal
     F.sourceUnitSection ≫ F.baseChangeAmbient = F.source.hom ≫ F.unitAmbient := by
   apply pullback.hom_ext
   · simp only [Category.assoc, F.baseChangeAmbient_fst, reassoc_of% F.sourceUnitSection_fst,
-      F.unitAmbient_fst, Category.comp_id]
+      Category.id_comp, F.unitAmbient_fst, Category.comp_id]
   · simp only [Category.assoc, F.baseChangeAmbient_snd, F.sourceUnitSection_snd,
       F.unitAmbient_snd]
     rw [ObjectProperty.FullSubcategory.comp_hom, Category.assoc]
@@ -934,7 +919,7 @@ public theorem inverseSection_comp_untwistPair_comp (F : FinitePartUniversalOpen
   have hbase : (F.source ≫ F.universalOpen.toBase).hom.app V y =
       G.source.hom.app V (F.arrowMap.hom.app V y) :=
     (congrArg (fun k : F.arrows ⟶ G.objects => k.hom.app V y) F.arrowMap_comp_source').symm
-  change G.comp.hom.app V
+  show G.comp.hom.app V
       ((untwistPair G F.arrowMap F.targetPair.toBase F.targetPair_toBase.symm).app V
         (F.inverseSection.app V y)) =
     F.unit.hom.app V ((F.source ≫ F.universalOpen.toBase).hom.app V y)
@@ -1030,7 +1015,7 @@ public theorem inverseMap_over (F : FinitePartUniversalOpen G) :
     congrArg (fun k : G.arrows ⟶ B => k.hom) G.target_over
   have hG : inverseHom G ≫ G.arrowsToBase.hom = G.arrowsToBase.hom := by
     rw [← htgt, ← Category.assoc, inverseHom_comp_target, htgt, hsrc]
-  change F.inverseMap.hom ≫ F.arrowMap.hom ≫ G.arrowsToBase.hom =
+  show F.inverseMap.hom ≫ F.arrowMap.hom ≫ G.arrowsToBase.hom =
     F.arrowMap.hom ≫ G.arrowsToBase.hom
   rw [← Category.assoc, F.inverseMap_comp_arrowMap, Category.assoc, hG]
 

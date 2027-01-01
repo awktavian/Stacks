@@ -127,7 +127,7 @@ public structure PushforwardChoice
   /-- The chosen pushforward object. -/
   obj : p.Fiber B → p.Fiber A
   /-- The chosen arrow to the pushforward. -/
-  inclusion : ∀ x, x.val ⟶ (obj x).val
+  inclusion : ∀ x, x.1 ⟶ (obj x).1
   /-- The chosen arrow has the universal property of a pushforward. -/
   cocartesian : ∀ x, p.IsStronglyCocartesian f (inclusion x)
 
@@ -187,7 +187,7 @@ public lemma homLift_comp_fiber
     p.IsHomLift f (Functor.Fiber.fiberInclusion.map g ≫ P.inclusion y) := by
   have : p.IsHomLift f (P.inclusion y) := (P.cocartesian y).toIsHomLift
   simpa [Functor.Fiber.fiberInclusion] using @IsHomLift.comp_lift_id_left' C F _ _ p
-    x.val y.val (P.obj y).val B (Functor.Fiber.fiberInclusion.map g) g.property
+    x.1 y.1 (P.obj y).1 B (Functor.Fiber.fiberInclusion.map g) g.2
     B A f (P.inclusion y) (inferInstance : p.IsHomLift f (P.inclusion y))
 
 /-- A chosen arrow to a pushforward followed by an arrow of the fibre over `A` lies over `f`. -/
@@ -196,9 +196,9 @@ public lemma homLift_inclusion_comp
     {p : F ⥤ C} {B A : C} {f : B ⟶ A} (P : PushforwardChoice p f)
     (x : p.Fiber B) {y : p.Fiber A} (h : P.obj x ⟶ y) :
     p.IsHomLift f (P.inclusion x ≫ Functor.Fiber.fiberInclusion.map h) :=
-  @IsHomLift.comp_lift_id_right' C F _ _ p B A x.val (P.obj x).val y.val f
+  @IsHomLift.comp_lift_id_right' C F _ _ p B A x.1 (P.obj x).1 y.1 f
     (P.inclusion x) (P.cocartesian x).toIsHomLift A
-    (Functor.Fiber.fiberInclusion.map h) h.property
+    (Functor.Fiber.fiberInclusion.map h) h.2
 
 /-- The arrow between chosen pushforwards forced by an arrow of the fibre over `B`: the unique
 vertical arrow through which the chosen cocartesian arrow factors. -/
@@ -211,12 +211,12 @@ public noncomputable def pushforwardMapOfChoice
   let ψ := Functor.Fiber.fiberInclusion.map g ≫ P.inclusion y
   have hψ : p.IsHomLift f ψ := homLift_comp_fiber P g
   letI : p.IsHomLift f ψ := hψ
-  let χ := @IsStronglyCocartesian.map C F _ _ p B A x.val (P.obj x).val f
-    (P.inclusion x) (P.cocartesian x) A (P.obj y).val (𝟙 A) f
+  let χ := @IsStronglyCocartesian.map C F _ _ p B A x.1 (P.obj x).1 f
+    (P.inclusion x) (P.cocartesian x) A (P.obj y).1 (𝟙 A) f
     (Category.comp_id f).symm ψ hψ
   have hχ : p.IsHomLift (𝟙 A) χ :=
-    @IsStronglyCocartesian.map_isHomLift C F _ _ p B A x.val (P.obj x).val f
-      (P.inclusion x) (P.cocartesian x) A (P.obj y).val (𝟙 A) f
+    @IsStronglyCocartesian.map_isHomLift C F _ _ p B A x.1 (P.obj x).1 f
+      (P.inclusion x) (P.cocartesian x) A (P.obj y).1 (𝟙 A) f
       (Category.comp_id f).symm ψ hψ
   exact ⟨χ, hχ⟩
 
@@ -232,12 +232,12 @@ public lemma pushforwardMapOfChoice_fac
   let ψ := Functor.Fiber.fiberInclusion.map g ≫ P.inclusion y
   have hψ : p.IsHomLift f ψ := homLift_comp_fiber P g
   let : p.IsHomLift f ψ := hψ
-  change P.inclusion x ≫
-      @IsStronglyCocartesian.map C F _ _ p B A x.val (P.obj x).val f
-        (P.inclusion x) (P.cocartesian x) A (P.obj y).val (𝟙 A) f
+  show P.inclusion x ≫
+      @IsStronglyCocartesian.map C F _ _ p B A x.1 (P.obj x).1 f
+        (P.inclusion x) (P.cocartesian x) A (P.obj y).1 (𝟙 A) f
         (Category.comp_id f).symm ψ hψ = ψ
-  exact @IsStronglyCocartesian.fac C F _ _ p B A x.val (P.obj x).val f
-    (P.inclusion x) (P.cocartesian x) A (P.obj y).val (𝟙 A) f
+  exact @IsStronglyCocartesian.fac C F _ _ p B A x.1 (P.obj x).1 f
+    (P.inclusion x) (P.cocartesian x) A (P.obj y).1 (𝟙 A) f
     (Category.comp_id f).symm ψ hψ
 
 /-- The functor on fibres determined by a choice of pushforwards: its action on an arrow is
@@ -259,15 +259,15 @@ public noncomputable def pushforwardFunctorOfChoice
     have hfac := pushforwardMapOfChoice_fac P (𝟙 x)
     have hmap : P.inclusion x ≫
         Functor.Fiber.fiberInclusion.map (pushforwardMapOfChoice P (𝟙 x)) =
-        P.inclusion x ≫ 𝟙 (P.obj x).val := by
+        P.inclusion x ≫ 𝟙 (P.obj x).1 := by
       rw [hfac]
-      change (𝟙 x.val) ≫ P.inclusion x = P.inclusion x ≫ 𝟙 (P.obj x).val
+      change (𝟙 x.1) ≫ P.inclusion x = P.inclusion x ≫ 𝟙 (P.obj x).1
       simp
-    exact @IsStronglyCocartesian.ext C F _ _ p B A x.val (P.obj x).val f
-      (P.inclusion x) (P.cocartesian x) A (P.obj x).val (𝟙 A)
+    exact @IsStronglyCocartesian.ext C F _ _ p B A x.1 (P.obj x).1 f
+      (P.inclusion x) (P.cocartesian x) A (P.obj x).1 (𝟙 A)
       (Functor.Fiber.fiberInclusion.map (pushforwardMapOfChoice P (𝟙 x)))
-      (𝟙 (P.obj x).val) (pushforwardMapOfChoice P (𝟙 x)).property
-      (IsHomLift.id (P.obj x).property) hmap
+      (𝟙 (P.obj x).1) (pushforwardMapOfChoice P (𝟙 x)).2
+      (IsHomLift.id (P.obj x).2) hmap
   · intro x y z g h
     apply Functor.Fiber.hom_ext
     have hmap : P.inclusion x ≫
@@ -275,24 +275,24 @@ public noncomputable def pushforwardFunctorOfChoice
         P.inclusion x ≫ Functor.Fiber.fiberInclusion.map
           (pushforwardMapOfChoice P g ≫ pushforwardMapOfChoice P h) := by
       rw [pushforwardMapOfChoice_fac P (g ≫ h)]
-      change (g.val ≫ h.val) ≫ P.inclusion z =
-        P.inclusion x ≫ (pushforwardMapOfChoice P g).val ≫
-          (pushforwardMapOfChoice P h).val
-      have fac_h : P.inclusion y ≫ (pushforwardMapOfChoice P h).val =
-          h.val ≫ P.inclusion z := by
+      change (g.1 ≫ h.1) ≫ P.inclusion z =
+        P.inclusion x ≫ (pushforwardMapOfChoice P g).1 ≫
+          (pushforwardMapOfChoice P h).1
+      have fac_h : P.inclusion y ≫ (pushforwardMapOfChoice P h).1 =
+          h.1 ≫ P.inclusion z := by
         simpa only [Functor.Fiber.fiberInclusion] using pushforwardMapOfChoice_fac P h
-      have fac_g : P.inclusion x ≫ (pushforwardMapOfChoice P g).val =
-          g.val ≫ P.inclusion y := by
+      have fac_g : P.inclusion x ≫ (pushforwardMapOfChoice P g).1 =
+          g.1 ≫ P.inclusion y := by
         simpa only [Functor.Fiber.fiberInclusion] using pushforwardMapOfChoice_fac P g
       rw [Category.assoc, ← fac_h, ← Category.assoc, ← fac_g]
       simp [Category.assoc]
-    exact @IsStronglyCocartesian.ext C F _ _ p B A x.val (P.obj x).val f
-      (P.inclusion x) (P.cocartesian x) A (P.obj z).val (𝟙 A)
+    exact @IsStronglyCocartesian.ext C F _ _ p B A x.1 (P.obj x).1 f
+      (P.inclusion x) (P.cocartesian x) A (P.obj z).1 (𝟙 A)
       (Functor.Fiber.fiberInclusion.map (pushforwardMapOfChoice P (g ≫ h)))
       (Functor.Fiber.fiberInclusion.map
         (pushforwardMapOfChoice P g ≫ pushforwardMapOfChoice P h))
-      (pushforwardMapOfChoice P (g ≫ h)).property
-      (pushforwardMapOfChoice P g ≫ pushforwardMapOfChoice P h).property
+      (pushforwardMapOfChoice P (g ≫ h)).2
+      (pushforwardMapOfChoice P g ≫ pushforwardMapOfChoice P h).2
       hmap
   · intro x y g
     let : p.IsStronglyCocartesian f (P.inclusion x) := P.cocartesian x
@@ -303,7 +303,7 @@ public noncomputable def cocartesianComparison
     {C : Type uC} [Category.{vC} C] {G : Type uG} [Category.{vG} G]
     (p : G ⥤ C) {B A : C} (f : B ⟶ A)
     (a : p.Fiber B) (b c : p.Fiber A)
-    (u : a.val ⟶ b.val) (v : a.val ⟶ c.val)
+    (u : a.1 ⟶ b.1) (v : a.1 ⟶ c.1)
     (hu : p.IsStronglyCocartesian f u) (hv : p.IsStronglyCocartesian f v) : b ≅ c := by
   classical
   letI : p.IsStronglyCocartesian f u := hu
@@ -323,15 +323,15 @@ public noncomputable def cocartesianComparison
     inv_hom_id := ?_ }
   · apply Functor.Fiber.hom_ext
     simp only [Functor.map_comp, Functor.Fiber.fiberInclusion]
-    change hom ≫ inv = 𝟙 b.val
-    let : p.IsHomLift (𝟙 A) (𝟙 b.val) := IsHomLift.id b.property
+    change hom ≫ inv = 𝟙 b.1
+    let : p.IsHomLift (𝟙 A) (𝟙 b.1) := IsHomLift.id b.2
     apply IsStronglyCocartesian.ext (p := p) (f := f) u (𝟙 A)
     rw [← Category.assoc u hom inv, hhom, hinv]
     simp
   · apply Functor.Fiber.hom_ext
     simp only [Functor.map_comp, Functor.Fiber.fiberInclusion]
-    change inv ≫ hom = 𝟙 c.val
-    let : p.IsHomLift (𝟙 A) (𝟙 c.val) := IsHomLift.id c.property
+    change inv ≫ hom = 𝟙 c.1
+    let : p.IsHomLift (𝟙 A) (𝟙 c.1) := IsHomLift.id c.2
     apply IsStronglyCocartesian.ext (p := p) (f := f) v (𝟙 A)
     rw [← Category.assoc v inv hom, hinv, hhom]
     simp
@@ -342,11 +342,11 @@ public lemma cocartesianComparison_hom_fac
     {C : Type uC} [Category.{vC} C] {G : Type uG} [Category.{vG} G]
     (p : G ⥤ C) {B A : C} (f : B ⟶ A)
     (a : p.Fiber B) (b c : p.Fiber A)
-    (u : a.val ⟶ b.val) (v : a.val ⟶ c.val)
+    (u : a.1 ⟶ b.1) (v : a.1 ⟶ c.1)
     (hu : p.IsStronglyCocartesian f u) (hv : p.IsStronglyCocartesian f v) :
     u ≫ Functor.Fiber.fiberInclusion.map
       (cocartesianComparison p f a b c u v hu hv).hom = v := by
-  change u ≫ IsStronglyCocartesian.map p f u (Category.comp_id f).symm v = v
+  show u ≫ IsStronglyCocartesian.map p f u (Category.comp_id f).symm v = v
   exact IsStronglyCocartesian.fac p f u (Category.comp_id f).symm v
 
 /-- A square of vertical arrows commutes as soon as it does after precomposition with a
@@ -484,7 +484,7 @@ public noncomputable def pushforwardSquareOfChoices
       (Functor.Fiber.fiberInclusion.map rightMap) uy vy vx
       hleft (pushforwardComparison_hom_fac pF pG hG φ hφ PF PG y) hright
       (pushforwardComparison_hom_fac pF pG hG φ hφ PF PG x)
-      leftMap.property (α y).hom.property (α x).hom.property rightMap.property)
+      leftMap.2 (α y).hom.2 (α x).hom.2 rightMap.2)
 
 /-- Chosen pushforwards along an arrow in the base give functors between the
 fibres, and a morphism of categories cofibered in groupoids intertwines these
@@ -508,7 +508,7 @@ public noncomputable def pushforwardChoiceOfIsCofibered
     {p : F ⥤ C} (hp : IsCofiberedInGroupoids p) {B A : C} (f : B ⟶ A) :
     PushforwardChoice p f := by
   classical
-  choose y a ha using fun x : p.Fiber B => exists_pushforward hp f x.val x.property
+  choose y a ha using fun x : p.Fiber B => exists_pushforward hp f x.1 x.2
   refine ⟨fun x => ⟨y x, ?_⟩, a,
     fun x => isStronglyCocartesian_of_isCofiberedInGroupoids hp f (a x) (ha x)⟩
   let : p.IsHomLift f (a x) := ha x

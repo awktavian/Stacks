@@ -116,7 +116,7 @@ theorem image_le_preimage (V : A.left.Opens) (O' : (PV V).toScheme.Opens) :
     (PV V).ι ''ᵁ O' ≤ r A ⁻¹ᵁ V := by
   intro x hx
   obtain ⟨y, -, rfl⟩ := hx
-  exact y.property
+  exact y.2
 
 /-- **The ring of the chart acts on sections over the chart through `r`.** -/
 theorem baseRingHom_chartMap_apply (O' : (PV V).toScheme.Opens) (a : chartRing V) :
@@ -234,12 +234,12 @@ include ha₀
 theorem le_σe_preimage : V ≤ σe ⁻¹ᵁ faceOpen V U (fun _ : Fin 1 => a₀) := by
   intro z hz
   refine ⟨?_, ?_⟩
-  · change (σe ≫ bx A) z ∈ CechCochains.inter U (fun _ : Fin 1 => a₀)
+  · show (σe ≫ bx A) z ∈ CechCochains.inter U (fun _ : Fin 1 => a₀)
     rw [σe_bx, mem_inter]
     intro _
     have : A.hom z ∈ eA (A := A) ⁻¹ᵁ U a₀ := by rw [ha₀]; trivial
     exact this
-  · change (σe ≫ bz A) z ∈ V
+  · show (σe ≫ bz A) z ∈ V
     rw [σe_bz]; exact hz
 
 /-- Evaluation of a degree-zero face cochain at the identity point. -/

@@ -136,7 +136,7 @@ theorem isoClassComparison_obj_eq
             (CatFiberedInGroupoids.homFunctor_comp_p f) U).obj x))
     (x : 𝒳.val.obj) :
     (BasedFunctor.comp (isoClassBasedFunctor B S hS 𝒳)
-        (associatedMap B S hS a).val.hom).obj x =
+        (associatedMap B S hS a).1.hom).obj x =
       (BasedFunctor.comp (CatFiberedInSetoids.inclusion.map f).hom
         (isoClassBasedFunctor B S hS 𝒴)).obj x := by
   let pX := 𝒳.val.p
@@ -144,7 +144,7 @@ theorem isoClassComparison_obj_eq
   let F := pX.isoClassPresheaf
   let G := pY.isoClassPresheaf
   let f' := CatFiberedInSetoids.inclusion.map f
-  let f'' := (AlgebraicGeometry.Stack.associatedMap B S hS a).val
+  let f'' := (AlgebraicGeometry.Stack.associatedMap B S hS a).1
   let XF := fibredCategory B S hS F
   let YG := fibredCategory B S hS G
   let ax := isoClassBasedFunctor B S hS 𝒳
@@ -152,7 +152,7 @@ theorem isoClassComparison_obj_eq
   let rhs := BasedFunctor.comp f'.hom (isoClassBasedFunctor B S hS 𝒴)
   apply (PresheafOfCategories.objEquiv (G ⋙ typeToCat)).injective
   apply Sigma.ext
-  · change YG.val.p.obj (lhs.obj x) = YG.val.p.obj (rhs.obj x)
+  · show YG.val.p.obj (lhs.obj x) = YG.val.p.obj (rhs.obj x)
     calc
       YG.val.p.obj (lhs.obj x) = 𝒳.val.p.obj x := BasedFunctor.w_obj lhs x
       _ = (CatFiberedInSetoids.inclusion.obj 𝒳).val.p.obj x := rfl
@@ -185,7 +185,7 @@ theorem isoClassComparison_obj_eq
     have hrbase : (rhs.obj x).base = z.base := by
       calc
         (rhs.obj x).base = (CatFiberedInSetoids.inclusion.obj 𝒳).val.p.obj x := by
-          change YG.val.p.obj (rhs.obj x) = _
+          show YG.val.p.obj (rhs.obj x) = _
           exact BasedFunctor.w_obj rhs x
         _ = pX.obj x := rfl
         _ = z.base := hzbase.symm
@@ -203,7 +203,7 @@ theorem isoClassComparison_obj_eq
         have htype' := congrArg
           (fun U => Discrete (G.obj (Opposite.op U))) (hxU.symm.trans hxV)
         rw [hrhsfiber]
-        change cast htype (Discrete.mk (Functor.isoClassMk pY
+        show cast htype (Discrete.mk (Functor.isoClassMk pY
             (⟨f'.hom.obj x, hxU⟩ : pY.Fiber ((rhs.obj x).base)))) = _
         calc
           _ = cast htype' (Discrete.mk (Functor.isoClassMk pY
@@ -224,10 +224,10 @@ noncomputable def isoClassComparisonIso
             (CatFiberedInGroupoids.homFunctor f)
             (CatFiberedInGroupoids.homFunctor_comp_p f) U).obj x)) :
     BasedFunctor.comp (isoClassBasedFunctor B S hS 𝒳)
-        (associatedMap B S hS a).val.hom ≅
+        (associatedMap B S hS a).1.hom ≅
       BasedFunctor.comp (CatFiberedInSetoids.inclusion.map f).hom
         (isoClassBasedFunctor B S hS 𝒴) := by
-  let lhs := BasedFunctor.comp (isoClassBasedFunctor B S hS 𝒳) (associatedMap B S hS a).val.hom
+  let lhs := BasedFunctor.comp (isoClassBasedFunctor B S hS 𝒳) (associatedMap B S hS a).1.hom
   let rhs := BasedFunctor.comp (CatFiberedInSetoids.inclusion.map f).hom
     (isoClassBasedFunctor B S hS 𝒴)
   let q := (fibredCategory B S hS 𝒴.val.p.isoClassPresheaf).val.p
@@ -273,7 +273,7 @@ public theorem isoClassMap_isRepresentableByAlgebraicSpaces_iff
     (fibredCategory B S hS 𝒳.val.p.isoClassPresheaf)
     (CatFiberedInSetoids.inclusion.obj 𝒴)
     (fibredCategory B S hS 𝒴.val.p.isoClassPresheaf)
-    (CatFiberedInSetoids.inclusion.map f).hom (associatedMap B S hS a).val.hom
+    (CatFiberedInSetoids.inclusion.map f).hom (associatedMap B S hS a).1.hom
     (isoClassBasedFunctor B S hS 𝒳) (isoClassBasedFunctor B S hS 𝒴)
     (isoClassComparisonIso B S hS f a ha)
     (show Functor.IsEquivalence (isoClassBasedFunctor B S hS 𝒳).toFunctor from

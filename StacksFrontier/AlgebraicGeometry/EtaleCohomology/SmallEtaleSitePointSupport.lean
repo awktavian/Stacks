@@ -145,13 +145,13 @@ public theorem exists_isAffine_refinement_fiber
     ∃ b : p.fiber.Elements, IsAffine ((SmallEtale.toScheme B S hS).obj b.obj) ∧
       Nonempty (b ⟶ a) := by
   let X := (SmallEtale.toScheme B S hS).obj a.obj
-  let Y (U : X.affineOpens) := siteOpen B S hS a.obj U.val
-  let f (U : X.affineOpens) := siteOpenι B S hS a.obj U.val
+  let Y (U : X.affineOpens) := siteOpen B S hS a.obj U.1
+  let f (U : X.affineOpens) := siteOpenι B S hS a.obj U.1
   obtain ⟨U, b, hb⟩ := sitePoint_cover_surjective B S hS p Y f (fun x => by
     obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset
       (X := X) (x := x) (U := ⊤) (by trivial)
-    exact ⟨⟨U, hU⟩, ⟨⟨x, hxU⟩, rfl⟩⟩) (fun U => inferInstanceAs (Etale U.val.ι)) a.val
-  exact ⟨p.fiber.elementsMk (Y U) b, U.property, ⟨Functor.Elements.homMk (f U) hb⟩⟩
+    exact ⟨⟨U, hU⟩, ⟨⟨x, hxU⟩, rfl⟩⟩) (fun U => inferInstanceAs (Etale U.1.ι)) a.val
+  exact ⟨p.fiber.elementsMk (Y U) b, U.2, ⟨⟨f U, hb⟩⟩⟩
 
 /-- The open complement of an open subset which is also closed. -/
 public abbrev opensCompl {T : Scheme.{u}} (U : T.Opens)
@@ -191,28 +191,28 @@ public theorem exists_point_mem_iff_nonempty (F : S.Opens ⥤ Type w)
     ∃ x : S, ∀ U : S.Opens, (x ∈ (U : Set S)) ↔ Nonempty (F.obj U) := by
   classical
   let M : Type u := {U : S.Opens // ¬ Nonempty (F.obj U)}
-  let bad : Set S := ⋃ i : M, (i.val : Set S)
+  let bad : Set S := ⋃ i : M, (i.1 : Set S)
   let Z : Set S := badᶜ
-  have hbad : IsOpen bad := isOpen_iUnion fun i => i.val.is_open'
+  have hbad : IsOpen bad := isOpen_iUnion fun i => i.1.2
   have hZclosed : IsClosed Z := isClosed_compl_iff.mpr hbad
   have hZne : Z.Nonempty := by
     by_contra hn
     have hcov : bad = Set.univ := Set.compl_empty_iff.mp (Set.not_nonempty_iff_eq_empty.mp hn)
-    obtain ⟨i, hi⟩ := hCover ⊤ M (fun i => i.val) (fun _ => le_top)
+    obtain ⟨i, hi⟩ := hCover ⊤ M (fun i => i.1) (fun _ => le_top)
       (hcov.trans TopologicalSpace.Opens.coe_top.symm) hTop
-    exact i.property hi
+    exact i.2 hi
   have hPZ (U : S.Opens) : Nonempty (F.obj U) ↔ ∃ x, x ∈ Z ∧ x ∈ (U : Set S) := by
     constructor
     · intro hFU
       by_contra hdisj
       have hUbad : (U : Set S) ⊆ bad := fun x hxU => not_not.mp fun hx => hdisj ⟨x, hx, hxU⟩
-      let V : M → S.Opens := fun i => U ⊓ i.val
+      let V : M → S.Opens := fun i => U ⊓ i.1
       have hVcover : (⋃ i, (V i : Set S)) = (U : Set S) := Set.ext fun x =>
         ⟨fun hx => (Set.mem_iUnion.mp hx).elim fun _ hxi => hxi.1,
           fun hxU => (Set.mem_iUnion.mp (hUbad hxU)).elim fun i hxi =>
             Set.mem_iUnion.mpr ⟨i, hxU, hxi⟩⟩
       obtain ⟨i, hi⟩ := hCover U M V (fun _ => inf_le_left) hVcover hFU
-      exact i.property (hi.map (F.map (homOfLE (inf_le_right : V i ≤ i.val))))
+      exact i.2 (hi.map (F.map (homOfLE (inf_le_right : V i ≤ i.1))))
     · rintro ⟨x, hxZ, hxU⟩
       by_contra hFU
       exact hxZ (Set.mem_iUnion.mpr ⟨⟨U, hFU⟩, hxU⟩)
@@ -223,7 +223,7 @@ public theorem exists_point_mem_iff_nonempty (F : S.Opens ⥤ Type w)
     obtain ⟨x, hxZ, hxUV⟩ := (hPZ (⟨A, hA⟩ ⊓ ⟨D, hD⟩)).1 (hInter _ _ hFU hFV)
     exact ⟨x, hxZ, hxUV.1, hxUV.2⟩
   obtain ⟨x, hx⟩ := QuasiSober.sober ⟨hZne, hpre⟩ hZclosed
-  exact ⟨x, fun U => (hx.mem_open_set_iff U.is_open').trans (hPZ U).symm⟩
+  exact ⟨x, fun U => (hx.mem_open_set_iff U.2).trans (hPZ U).symm⟩
 
 /-- The morphism from the object of the small étale site attached to an open subscheme of `S`
 to the final object `S / S`. -/
@@ -329,11 +329,11 @@ public theorem openFiber_cover (p : (SmallEtale.topology B S hS).Point.{max u w}
     apply (Scheme.ofArrows_mem_precoverage_iff (P := @Etale)).2
     constructor
     · intro x
-      have hx : (x.val : S) ∈ (U : Set S) := x.property
+      have hx : (x.1 : S) ∈ (U : Set S) := x.2
       obtain ⟨i, hxi⟩ := Set.mem_iUnion.mp (by rw [hcover]; exact hx)
-      refine ⟨ULift.up i, ⟨⟨x.val, hxi⟩, ?_⟩⟩
+      refine ⟨ULift.up i, ⟨⟨x.1, hxi⟩, ?_⟩⟩
       rw [B.inclusion.map_preimage]
-      exact Subtype.ext (Scheme.homOfLE_apply (hle i) ⟨x.val, hxi⟩)
+      exact Subtype.ext (Scheme.homOfLE_apply (hle i) ⟨x.1, hxi⟩)
     · intro i
       rw [B.inclusion.map_preimage]
       infer_instance
@@ -480,14 +480,14 @@ public theorem sitePoint_fiber_nonempty_of_support_in_image
           IsOpenImmersion.lift O.ι f hfRange := by
         show B.inclusion.map (siteEtaleImageFactor B S hS X).hom.left = _
         simpa [O, f] using siteEtaleImageFactor_map B S hS X
-      obtain ⟨z, hz⟩ := (show (y.val : S) ∈ Set.range f from y.property)
+      obtain ⟨z, hz⟩ := (show (y.1 : S) ∈ Set.range f from y.2)
       refine ⟨PUnit.unit, ⟨z, ?_⟩⟩
       rw [hmap]
       apply Subtype.ext
       calc
         O.ι ((IsOpenImmersion.lift O.ι f hfRange) z) = f z :=
           congrArg (fun k => k z) (IsOpenImmersion.lift_fac O.ι f hfRange)
-        _ = y.val := hz
+        _ = y.1 := hz
     · intro i
       show Etale (B.inclusion.map (E.f i).hom.left)
       have : Etale (IsOpenImmersion.lift O.ι f hfRange ≫ O.ι) := by

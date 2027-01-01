@@ -36,6 +36,14 @@ universe u v
 
 namespace AlgebraicGeometry.Space
 
+/- The derived pullback `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`, the datum
+`AlgebraicGeometry.Space.DerivedPullbackComposition` and the conclusion of Stacks 0DKV are stated
+for the standard model of the derived category, so the declarations below are stated at it too. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /- The filtered colimits used to form the étale sheafification, through Mathlib's instance, so that
@@ -156,7 +164,7 @@ theorem modelLimitHom_comp_limitToInitial :
 
 /-- The model identifications intertwine the transition morphism `Wₖ → Wⱼ` with the
 transition morphism `Xₖ → Xⱼ`. -/
-theorem modelStageHom_comp_sourceTransition {j k : D.LaterIndex} (h : j.val ≤ k.val) :
+theorem modelStageHom_comp_sourceTransition {j k : D.LaterIndex} (h : j.1 ≤ k.1) :
     modelStageHom e₀ R k ≫ D.sourceTransition h =
       representedSpaceMap B S hS (R.W.map (homOfLE (show j ≤ k from h)).op) ≫
         modelStageHom e₀ R j :=
@@ -170,11 +178,11 @@ theorem modelLimitHom_comp_sourceProjection (j : D.LaterIndex) :
   ObjectProperty.hom_ext _ (D.limitModelIso_hom_fᵢ e₀ R j)
 
 /-- The represented transition morphism `Wₖ → Wⱼ` followed by `Wⱼ → Z'` is `Wₖ → Z'`. -/
-theorem representedSpaceMap_W_map_q {j k : D.LaterIndex} (h : j.val ≤ k.val) :
+theorem representedSpaceMap_W_map_q {j k : D.LaterIndex} (h : j.1 ≤ k.1) :
     representedSpaceMap B S hS (R.W.map (homOfLE (show j ≤ k from h)).op) ≫
         representedSpaceMap B S hS (R.q j) = representedSpaceMap B S hS (R.q k) :=
   ObjectProperty.hom_ext _ (by
-    change yoneda.map _ ≫ yoneda.map _ = yoneda.map _
+    show yoneda.map _ ≫ yoneda.map _ = yoneda.map _
     rw [← Functor.map_comp, R.map_q])
 
 /-- The represented leg `W → Wⱼ` of the cone followed by `Wⱼ → Z'` is `W → Z'`. -/
@@ -182,7 +190,7 @@ theorem representedSpaceMap_π_q (j : D.LaterIndex) :
     representedSpaceMap B S hS (R.c.π.app (op j)) ≫ representedSpaceMap B S hS (R.q j) =
       representedSpaceMap B S hS R.qc :=
   ObjectProperty.hom_ext _ (by
-    change yoneda.map _ ≫ yoneda.map _ = yoneda.map _
+    show yoneda.map _ ≫ yoneda.map _ = yoneda.map _
     rw [← Functor.map_comp, R.π_q])
 
 variable (K L : D.InitialDerived)
@@ -236,7 +244,7 @@ private theorem baseChangeHomEquiv_factorHom_factorHom {B : BigFppfSite.{u}} {S 
 
 /-- The model identifications carry the transition maps of the situation to the maps induced
 by the transition morphisms of the representing objects. -/
-theorem stageModelHomEquiv_homTransition {j k : D.LaterIndex} (h : j.val ≤ k.val)
+theorem stageModelHomEquiv_homTransition {j k : D.LaterIndex} (h : j.1 ≤ k.1)
     (φ : (smallEtaleDerivedModulePullback B S hS (D.stageToInitial j)).obj K ⟶
       (smallEtaleDerivedModulePullback B S hS (D.stageToInitial j)).obj L) :
     stageModelHomEquiv P e₀ R K L k (D.homTransition P K L h φ) =
@@ -289,7 +297,7 @@ def ModelHomDescent : Prop :=
         P.factorHom (representedSpaceMap B S hS (R.c.π.app (op j)))
           (representedSpaceMap B S hS (R.q j)) (representedSpaceMap B S hS R.qc)
           (representedSpaceMap_π_q e₀ R j) K' L' φ' →
-        ∃ (k : D.LaterIndex) (h : j.val ≤ k.val),
+        ∃ (k : D.LaterIndex) (h : j.1 ≤ k.1),
           P.factorHom (representedSpaceMap B S hS (R.W.map (homOfLE (show j ≤ k from h)).op))
               (representedSpaceMap B S hS (R.q j)) (representedSpaceMap B S hS (R.q k))
               (representedSpaceMap_W_map_q e₀ R h) K' L' φ =

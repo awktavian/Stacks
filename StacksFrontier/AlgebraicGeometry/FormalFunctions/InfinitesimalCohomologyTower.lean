@@ -97,6 +97,15 @@ namespace Stacks.FormalFunctions
 
 open Stacks.Algebraization Stacks.Cohomology.FormalFunctions
 
+/-- **Restriction of scalars does not change the action**: a scalar of `R` acts on the
+restricted module through the ring map. Stated for an abstract module so that it can be applied
+to one whose underlying object is expensive to unfold. -/
+public theorem restrictScalars_smul_eq {R S : Type*} [Ring R] [Ring S] (σ : R →+* S)
+    (M : ModuleCat.{u} S) (r : R) (x : M) :
+    (r • (show (ModuleCat.restrictScalars σ).obj M from x) : (ModuleCat.restrictScalars σ).obj M)
+      = σ r • x :=
+  rfl
+
 /-- **A morphism between two restrictions of scalars, read as a linear map over a third ring.**
 If `A` acts on the two sides through ring maps `α : A ⟶ S` and `β : A ⟶ T` which are the
 composites of a single `ρ : A ⟶ R` with the two restricting maps, then a morphism of
@@ -330,7 +339,7 @@ public theorem infinitesimalCompletedRingHom_eq_of_evalₐ (n : ℕ)
     (ha : AdicCompletion.evalₐ (stalkMaximalIdeal y) n r =
       Ideal.Quotient.mk (stalkMaximalIdeal y ^ n) a) :
     infinitesimalCompletedRingHom f y n r = infinitesimalBaseRingHom f y n a := by
-  change (((Scheme.ΓSpecIso (stalkQuotient y n)).inv ≫
+  show (((Scheme.ΓSpecIso (stalkQuotient y n)).inv ≫
       (infinitesimalStructure f y n).appTop).hom)
     (AdicCompletion.evalₐ (stalkMaximalIdeal y) n r) = _
   rw [ha]

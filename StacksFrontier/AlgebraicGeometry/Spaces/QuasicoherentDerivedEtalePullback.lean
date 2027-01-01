@@ -60,9 +60,6 @@ inhabitant rests on the same Stacks 06YS resolutions, so none applies there.
 * [Stacks Project, Tag 071X](https://stacks.math.columbia.edu/tag/071X)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -87,14 +84,13 @@ The étale pullback is exact, so `Hⁿ(Lf^*E) ≅ f^*(HⁿE)`, and `f^*` preserv
 module by the `(1) ⟹ (2)` direction of Stacks 03M0. -/
 @[stacks 08F4 "for étale morphisms of algebraic spaces"]
 theorem derivedQuasicoherent_etaleModulePullback (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O))) E) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) E) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
       ((etaleModulePullback B S hS f hf).mapDerivedCategory.obj E) :=
   (derivedQuasicoherentPullback_iff B S hS f hf E).2 fun n =>
     isQuasicoherentOnSite_etaleModulePullback B S hS f hf _ (hE n)
@@ -105,8 +101,8 @@ pullback along an étale morphism `f : Y ⟶ X` restricts to a functor
 cohomology. -/
 @[stacks 08F4 "for étale morphisms of algebraic spaces, the restriction D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)"]
 noncomputable def quasicoherentDerivedEtalePullback (f : Y ⟶ X) (hf : IsEtale B S hS f.hom) :
-    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property :=
+    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 :=
   ObjectProperty.lift _
     (ObjectProperty.ι _ ⋙ (etaleModulePullback B S hS f hf).mapDerivedCategory)
     fun K => derivedQuasicoherent_etaleModulePullback B S hS f hf K.obj K.property
@@ -118,16 +114,14 @@ noncomputable def quasicoherentDerivedEtalePullbackCompιIso (f : Y ⟶ X)
     quasicoherentDerivedEtalePullback B S hS f hf ⋙
         (DerivedCategoryB.derivedCategoryB
           (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-            ((Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS Y.obj Y.property).O)))).ι ≅
+            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))).ι ≅
       (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.obj X.property).O)))).ι ⋙
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))).ι ⋙
         (etaleModulePullback B S hS f hf).mapDerivedCategory :=
   (DerivedCategoryB.derivedCategoryB
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))))
     |>.liftCompιIso _ _
 
 end AlgebraicGeometry.Space

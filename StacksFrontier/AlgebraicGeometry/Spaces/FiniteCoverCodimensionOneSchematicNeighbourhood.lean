@@ -60,7 +60,7 @@ theorem exists_isOpen_subset_closure_singleton_of_mem_genericPoints {α : Type*}
   have hfin := TopologicalSpace.NoetherianSpace.finite_irreducibleComponents (α := α)
   set C := closure ({v} : Set α) with hC
   set R := irreducibleComponents α \ {C} with hR
-  have hRfin : R.Finite := hfin.sdiff
+  have hRfin : R.Finite := hfin.diff
   refine ⟨(⋃₀ R)ᶜ, (hRfin.isClosed_sUnion fun D hD => isClosed_of_mem_irreducibleComponents D
     hD.1).isOpen_compl, ?_, ?_⟩
   · rintro ⟨D, ⟨hD, hDC⟩, hvD⟩
@@ -137,9 +137,8 @@ This is the point where the source's "then `Y'` is a scheme" is proved: the stri
 `Y' ⊆ X' ×_X Y` is finite over the scheme `Y` once `X' ⟶ X` is finite. -/
 theorem exists_yoneda_isFiniteLocallyFree_of_restrict {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X)
-    (hg : IsFinite B S hS g) {X' Y' : AlgebraicSpaces B S hS} (p : X'.obj ⟶ X) (q : Y' ⟶ X')
-    (hq : IsFiniteLocallyFree B S hS q) (hqs : IsSurjective B S hS q.hom) (σ : Y'.obj ⟶
-        yoneda.obj U)
+    (hg : IsFinite B S hS g) {X' Y' : AlgebraicSpaces B S hS} (p : X'.1 ⟶ X) (q : Y' ⟶ X')
+    (hq : IsFiniteLocallyFree B S hS q) (hqs : IsSurjective B S hS q.hom) (σ : Y'.1 ⟶ yoneda.obj U)
     (hσ : σ ≫ g = q.hom ≫ p) (N : Subfunctor X) (hN : IsOpenSubspace B S hS N)
     (hpN : IsFinite B S hS (N.fromPreimage p)) :
     ∃ (Y'' : BigFppfOver B S hS) (h : yoneda.obj Y'' ⟶ (N.preimage p).toFunctor),
@@ -152,9 +151,9 @@ theorem exists_yoneda_isFiniteLocallyFree_of_restrict {X : (BigFppfOver B S hS)�
   have hUalg : IsAlgebraicSpace B S hS (yoneda.obj U) := isAlgebraicSpace_yoneda B S hS U
   set Xs := N.preimage p with hXs
   set Ys := Xs.preimage q.hom with hYs
-  have hXsopen : IsOpenSubspace B S hS Xs := isOpenSubspace_preimage B S hS p N hX X'.property hN
+  have hXsopen : IsOpenSubspace B S hS Xs := isOpenSubspace_preimage B S hS p N hX X'.2 hN
   have hYsopen : IsOpenSubspace B S hS Ys :=
-    isOpenSubspace_preimage B S hS q.hom Xs X'.property Y'.property hXsopen
+    isOpenSubspace_preimage B S hS q.hom Xs X'.2 Y'.2 hXsopen
   set q'' := Xs.fromPreimage q.hom with hq''
   have sqq : IsPullback q'' Ys.ι Xs.ι q.hom := Subfunctor.isPullback_preimage q.hom Xs
   have hqpre := (isFiniteLocallyFree_presheaf_iff_isFiniteLocallyFree B S hS q).2 hq
@@ -171,11 +170,11 @@ theorem exists_yoneda_isFiniteLocallyFree_of_restrict {X : (BigFppfOver B S hS)�
   -- `Ys` is a scheme: it is finite over the open subscheme `N.preimage g` of `U`
   have hle : Subfunctor.range (Ys.ι ≫ σ) ≤ N.preimage g := by
     rintro T _ ⟨s, rfl⟩
-    have h1 : g.app T (σ.app T s.val) = p.app T (q.hom.app T s.val) :=
-      congrFun (congrArg (fun φ => φ.app T) hσ) s.val
-    change g.app T (σ.app T s.val) ∈ N.obj T
+    have h1 : g.app T (σ.app T s.1) = p.app T (q.hom.app T s.1) :=
+      congrFun (congrArg (fun φ => φ.app T) hσ) s.1
+    show g.app T (σ.app T s.1) ∈ N.obj T
     rw [h1]
-    exact s.property
+    exact s.2
   set τ := Subfunctor.lift (Ys.ι ≫ σ) hle with hτ
   have hgN : IsFinite B S hS (N.fromPreimage g) :=
     isFinite_of_isPullback B S hS (Subfunctor.isPullback_preimage g N).flip hg
@@ -256,24 +255,24 @@ theorem exists_isOpenSubspace_isRepresentable_of_isFinite_isSurjective_cover
   obtain ⟨Zc, hZc, hanti, -⟩ :=
     exists_fittingClosedSubspaces_of_isFiniteTypeOnSite B S hS Xb F hFqc hFft
   have hinter := iInter_range_pointsMap_ι_fittingClosedSubspace_eq_empty B S hS Xb F Zc hZc hFfin
-  have hZ0 : ∀ y : points B S hS X, y ∈ Set.range (pointsMap B S hS _ (Zc 0).val.ι) := by
+  have hZ0 : ∀ y : points B S hS X, y ∈ Set.range (pointsMap B S hS _ (Zc 0).1.ι) := by
     intro y
     have hsupp := supportOfSheaf_modulePushforward_structureSheaf_eq_univ B S hS gb hgsurj
     have hsub := supportOfSheaf_subset_idealZeroLocus_fittingIdeal_zero B S hS Xb F
       (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X hX F hFqc) hFfin
     rw [range_pointsMap_ι_eq_idealZeroLocus B S hS Xb (Zc 0), hZc 0]
     exact hsub (hsupp ▸ Set.mem_univ y)
-  have hmono : ∀ {r s : ℕ}, r ≤ s → Set.range (pointsMap B S hS _ (Zc s).val.ι) ⊆
-      Set.range (pointsMap B S hS _ (Zc r).val.ι) := by
+  have hmono : ∀ {r s : ℕ}, r ≤ s → Set.range (pointsMap B S hS _ (Zc s).1.ι) ⊆
+      Set.range (pointsMap B S hS _ (Zc r).1.ι) := by
     intro r s hrs
     rintro _ ⟨z, rfl⟩
     refine ⟨pointsMap B S hS _ (Subfunctor.homOfLe (hanti hrs)) z, ?_⟩
     rw [← pointsMap_comp_apply, Subfunctor.homOfLe_ι]
-  have hex : ∀ y : points B S hS X, ∃ r, y ∉ Set.range (pointsMap B S hS _ (Zc r).val.ι) := by
+  have hex : ∀ y : points B S hS X, ∃ r, y ∉ Set.range (pointsMap B S hS _ (Zc r).1.ι) := by
     intro y
     by_contra h
     simp only [not_exists, not_not] at h
-    have : y ∈ ⋂ r, Set.range (pointsMap B S hS _ (Zc r).val.ι) := Set.mem_iInter.2 h
+    have : y ∈ ⋂ r, Set.range (pointsMap B S hS _ (Zc r).1.ι) := Set.mem_iInter.2 h
     rw [hinter] at this
     exact this
   set m := Nat.find (hex x) with hm
@@ -284,19 +283,18 @@ theorem exists_isOpenSubspace_isRepresentable_of_isFinite_isSurjective_cover
     congrArg (fun ψ : Y' k ⟶ Xb => ψ.hom) (hσ k)
   -- Stacks 0AD2: each `X'_k ⟶ X` is finite over a neighbourhood of `x`
   choose V hV hxV hVfin using fun k : Fin m =>
-    exists_isOpenSubspace_isFinite_pullback_snd_of_localRingDimension_le_one B S hS (X'
-        k).property hX
+    exists_isOpenSubspace_isFinite_pullback_snd_of_localRingDimension_le_one B S hS (X' k).2 hX
       (p k).hom (hp k) hnoeth x hdim (Or.inr (Or.inr (Or.inr ((hOdense k).mono (by
         rintro _ ⟨o, rfl⟩
         exact ⟨O k, hO k, o, rfl, isLocallyQuasiFinite_of_mono B S hS (hO k).1 hX _ (hmonoO k)
           (hlftO k)⟩)))))
   -- the common neighbourhood `N` of `x`
   set Nset := (⋂ k, Set.range (pointsMap B S hS (V k).toFunctor (V k).ι)) ∩
-    (Set.range (pointsMap B S hS _ (Zc m).val.ι))ᶜ with hNset
+    (Set.range (pointsMap B S hS _ (Zc m).1.ι))ᶜ with hNset
   have hNopen : IsOpen Nset :=
     (isOpen_iInter_of_finite fun k =>
       isOpen_range_pointsMap_of_isOpenImmersion B S hS _ (hV k).2).inter
-      (isClosed_range_pointsMap_of_isClosedImmersion B S hS hX _ (Zc m).property.2).isOpen_compl
+      (isClosed_range_pointsMap_of_isClosedImmersion B S hS hX _ (Zc m).2.2).isOpen_compl
   obtain ⟨N, hN, hNrange⟩ := exists_isOpenSubspace_range_pointsMap_eq B S hS hX Nset hNopen
   have hxN : x ∈ Set.range (pointsMap B S hS N.toFunctor N.ι) := by
     rw [hNrange]
@@ -333,7 +331,7 @@ theorem exists_isOpenSubspace_isRepresentable_of_isFinite_isSurjective_cover
     rw [← localRingDimension_pointsMap_of_etale B S hS hN.1 hX N.ι
       (isEtale_of_isOpenImmersion B S hS hN.2) xN, hxN']
     exact hdim
-  have hNp := fun k => isOpenSubspace_preimage B S hS (p k).hom N hX (X' k).property hN
+  have hNp := fun k => isOpenSubspace_preimage B S hS (p k).hom N hX (X' k).2 hN
   have hX'' : ∀ k, IsAlgebraicSpace B S hS (N.preimage (p k).hom).toFunctor := fun k => (hNp k).1
   -- the locus `Z` of non-injectivity: the images of the exceptional divisors
   set E := fun k => {a : points B S hS (N.preimage (p k).hom).toFunctor |
@@ -381,10 +379,10 @@ theorem exists_isOpenSubspace_isRepresentable_of_isFinite_isSurjective_cover
       exact this (hZ0 y₀)
     obtain ⟨s', hs'⟩ := Nat.exists_eq_succ_of_ne_zero hs0
     have hlt : s' < m := by omega
-    have hin : y₀ ∈ Set.range (pointsMap B S hS _ (Zc s').val.ι) := by
+    have hin : y₀ ∈ Set.range (pointsMap B S hS _ (Zc s').1.ι) := by
       by_contra h
       exact Nat.find_min (hex y₀) (by omega : s' < Nat.find (hex y₀)) h
-    have hout : y₀ ∉ Set.range (pointsMap B S hS _ (Zc (s' + 1)).val.ι) := by
+    have hout : y₀ ∉ Set.range (pointsMap B S hS _ (Zc (s' + 1)).1.ι) := by
       have := Nat.find_spec (hex y₀)
       rwa [hs'] at this
     obtain ⟨a, ha⟩ := hsurjO ⟨s', hlt⟩ y₀ hin hout
@@ -412,8 +410,8 @@ theorem exists_isOpenSubspace_isRepresentable_of_isFinite_isSurjective_cover
       rw [← pointsMap_comp_apply, ← (hsqN j).w, pointsMap_comp_apply, hb]
     have hstr : ∀ (j : Fin m) (b : points B S hS (N.preimage (p j).hom).toFunctor),
         pointsMap B S hS _ (N.fromPreimage (p j).hom) b = y →
-          pointsMap B S hS _ N.ι y ∈ Set.range (pointsMap B S hS _ (Zc j).val.ι) ∧
-            pointsMap B S hS _ N.ι y ∉ Set.range (pointsMap B S hS _ (Zc (j + 1)).val.ι) := by
+          pointsMap B S hS _ N.ι y ∈ Set.range (pointsMap B S hS _ (Zc j).1.ι) ∧
+            pointsMap B S hS _ N.ι y ∉ Set.range (pointsMap B S hS _ (Zc (j + 1)).1.ι) := by
       intro j b hb
       have h0 := hland j (pointsMap B S hS _ (N.preimage (p j).hom).ι b)
       rw [hpy j b hb] at h0

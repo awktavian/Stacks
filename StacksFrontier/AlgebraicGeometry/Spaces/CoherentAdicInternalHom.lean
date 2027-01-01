@@ -91,9 +91,6 @@ presentation avoids this entirely.
 * [Stacks Project, Tag 03EM](https://stacks.math.columbia.edu/tag/03EM)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -133,7 +130,7 @@ theorem idealPowerSubsheaf_le_iff (n : ℕ) (M : Modules.{u, m} B S hS F hF) (N 
   constructor
   · intro h U
     refine le_trans ?_ (h (op U))
-    change _ ≤ (sInf ((fun P : M.Submodule => P.toSubmodule) ''
+    show _ ≤ (sInf ((fun P : M.Submodule => P.toSubmodule) ''
       { P : M.Submodule | ∀ V : SmallEtale B S hS F,
         chartIdeal B S hS ⟨F, hF⟩ 𝓘 V ^ n • (⊤ : Submodule (chartRing B S hS F hF V)
           (M.val.obj (op V))) ≤ P.toSubmodule.obj (op V) })).obj (op U)
@@ -270,11 +267,11 @@ theorem smul_smallEtaleInternalHom_eq_zero (k : ℕ) (M N : Modules.{u, u} B S h
     (hN : IsPowAnnihilated B S hS F hF 𝓘 k N) (U : (smallEtaleRingedSite B S hS F hF).C)
     (r : chartRing B S hS F hF U) (hr : r ∈ chartIdeal B S hS ⟨F, hF⟩ 𝓘 U ^ k)
     (α : (smallEtaleInternalHom B S hS F hF M N).val.obj (op U)) : r • α = 0 := by
-  change α ≫ multEndoHom (smallEtaleRingedSite B S hS F hF).O.obj N.val U r = 0
+  show α ≫ multEndoHom (smallEtaleRingedSite B S hS F hF).O.obj N.val U r = 0
   refine PresheafOfModules.hom_ext fun V => ?_
   rw [PresheafOfModules.zero_app]
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  change fRestr (smallEtaleRingedSite B S hS F hF).O.obj U r V • (α.app V).hom x = 0
+  show fRestr (smallEtaleRingedSite B S hS F hF).O.obj U r V • (α.app V).hom x = 0
   exact hN V.unop.left (chartRestrict (hF := hF) V.unop.hom r)
     (chartRestrict_mem_chartIdeal_pow B S hS F hF 𝓘 V.unop.hom k hr) _
 
@@ -307,7 +304,7 @@ def adicSections : Type (max (u + 1) m) :=
 /-- The sections over a single chart of a compatible family of global sections. -/
 def adicSectionsFibre (s : adicSections B S hS F hF X trX)
     (U : ((smallEtaleRingedSite B S hS F hF).C)ᵒᵖ) : adicSectionsAt B S hS F hF X trX U :=
-  ⟨fun n => (s.val n).val U, fun n => congrArg (fun z : (X n).sections => z.val U) (s.property n)⟩
+  ⟨fun n => (s.1 n).val U, fun n => congrArg (fun z : (X n).sections => z.val U) (s.2 n)⟩
 
 /-- A compatible family of global sections is determined by its sections over the charts. -/
 theorem adicSections_ext (s s' : adicSections B S hS F hF X trX)
@@ -315,23 +312,23 @@ theorem adicSections_ext (s s' : adicSections B S hS F hF X trX)
       adicSectionsFibre B S hS F hF X trX s' U) : s = s' := by
   refine Subtype.ext (funext fun n => ?_)
   refine PresheafOfModules.sections_ext _ _ fun U => ?_
-  exact congrArg (fun z : adicSectionsAt B S hS F hF X trX U => z.val n) (h U)
+  exact congrArg (fun z : adicSectionsAt B S hS F hF X trX U => z.1 n) (h U)
 
 variable (β : ∀ n : ℕ, X n ⟶ Y n) (hβ : ∀ n : ℕ, trX n ≫ β n = β (n + 1) ≫ trY n)
 
 /-- A morphism of inverse systems acts on the inverse limits of the sections over a chart. -/
 def adicSectionsMapAt (U : ((smallEtaleRingedSite B S hS F hF).C)ᵒᵖ)
     (t : adicSectionsAt B S hS F hF X trX U) : adicSectionsAt B S hS F hF Y trY U :=
-  ⟨fun n => (β n).val.app U (t.val n), fun n => by
-    have h := congrArg (fun k : X (n + 1) ⟶ Y n => k.val.app U (t.val (n + 1))) (hβ n)
-    exact h.symm.trans (congrArg ((β n).val.app U) (t.property n))⟩
+  ⟨fun n => (β n).val.app U (t.1 n), fun n => by
+    have h := congrArg (fun k : X (n + 1) ⟶ Y n => k.val.app U (t.1 (n + 1))) (hβ n)
+    exact h.symm.trans (congrArg ((β n).val.app U) (t.2 n))⟩
 
 /-- A morphism of inverse systems acts on the inverse limits of the global sections. -/
 def adicSectionsMap (s : adicSections B S hS F hF X trX) : adicSections B S hS F hF Y trY :=
-  ⟨fun n => SheafOfModules.sectionsMap (β n) (s.val n), fun n => by
+  ⟨fun n => SheafOfModules.sectionsMap (β n) (s.1 n), fun n => by
     refine PresheafOfModules.sections_ext _ _ fun U => ?_
     exact (adicSectionsMapAt B S hS F hF X Y trX trY β hβ U
-      (adicSectionsFibre B S hS F hF X trX s U)).property n⟩
+      (adicSectionsFibre B S hS F hF X trX s U)).2 n⟩
 
 /-- Taking sections over a chart commutes with the action of a morphism of inverse systems. -/
 theorem adicSectionsFibre_adicSectionsMap (s : adicSections B S hS F hF X trX)
@@ -359,29 +356,29 @@ theorem bijective_adicSectionsMap_of_bijective_adicSectionsMapAt
     have hte : ∀ U, adicSectionsMapAt B S hS F hF X Y trX trY β hβ U (t U) =
         adicSectionsFibre B S hS F hF Y trY t' U := fun U => (e U).apply_symm_apply _
     have hres : ∀ (U V : ((smallEtaleRingedSite B S hS F hF).C)ᵒᵖ) (g : U ⟶ V) (n : ℕ),
-        (X n).val.map g ((t U).val n) = (t V).val n := by
+        (X n).val.map g ((t U).1 n) = (t V).1 n := by
       intro U V g
-      have hw : ∀ n : ℕ, (trX n).val.app V ((X (n + 1)).val.map g ((t U).val (n + 1))) =
-          (X n).val.map g ((t U).val n) := by
+      have hw : ∀ n : ℕ, (trX n).val.app V ((X (n + 1)).val.map g ((t U).1 (n + 1))) =
+          (X n).val.map g ((t U).1 n) := by
         intro n
-        rw [PresheafOfModules.naturality_apply (trX n).val g, (t U).property n]
+        rw [PresheafOfModules.naturality_apply (trX n).val g, (t U).2 n]
       have hwmap : adicSectionsMapAt B S hS F hF X Y trX trY β hβ V
-            ⟨fun n => (X n).val.map g ((t U).val n), hw⟩ =
+            ⟨fun n => (X n).val.map g ((t U).1 n), hw⟩ =
           adicSectionsFibre B S hS F hF Y trY t' V := by
         refine Subtype.ext (funext fun n => ?_)
-        change (β n).val.app V ((X n).val.map g ((t U).val n)) = _
+        show (β n).val.app V ((X n).val.map g ((t U).1 n)) = _
         rw [PresheafOfModules.naturality_apply (β n).val g]
-        change (Y n).val.map g
-          ((adicSectionsMapAt B S hS F hF X Y trX trY β hβ U (t U)).val n) = _
+        show (Y n).val.map g
+          ((adicSectionsMapAt B S hS F hF X Y trX trY β hβ U (t U)).1 n) = _
         rw [hte U]
-        exact PresheafOfModules.sections_property (t'.val n) g
+        exact PresheafOfModules.sections_property (t'.1 n) g
       have heq := (h V).1 (hwmap.trans (hte V).symm)
       intro n
-      exact congrArg (fun z : adicSectionsAt B S hS F hF X trX V => z.val n) heq
-    refine ⟨⟨fun n => PresheafOfModules.sectionsMk (fun U => (t U).val n)
+      exact congrArg (fun z : adicSectionsAt B S hS F hF X trX V => z.1 n) heq
+    refine ⟨⟨fun n => PresheafOfModules.sectionsMk (fun U => (t U).1 n)
       (fun {U V} g => hres U V g n), fun n => ?_⟩, ?_⟩
     · refine PresheafOfModules.sections_ext _ _ fun U => ?_
-      exact (t U).property n
+      exact (t U).2 n
     · refine adicSections_ext B S hS F hF Y trY _ t' fun U => ?_
       exact hte U
 
@@ -394,9 +391,9 @@ def systemHomEquiv :
     have h := φ.naturality (homOfLE (n.le_add_right 1)).op
     rw [Functor.ofOpSequence_map_homOfLE_succ, Functor.ofOpSequence_map_homOfLE_succ] at h
     exact h⟩
-  invFun γ := NatTrans.ofOpSequence (fun n => γ.val n) fun n => by
+  invFun γ := NatTrans.ofOpSequence (fun n => γ.1 n) fun n => by
     rw [Functor.ofOpSequence_map_homOfLE_succ, Functor.ofOpSequence_map_homOfLE_succ]
-    exact γ.property n
+    exact γ.2 n
   left_inv φ := by
     refine NatTrans.ext (funext fun Z => ?_)
     obtain ⟨n⟩ := Z
@@ -521,12 +518,12 @@ def smallEtaleInternalHomAdicSection
         (smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1) N)) :=
   ⟨fun n => (smallEtaleInternalHomSectionsEquiv B S hS F hF M
       (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N)).symm
-        (smallEtaleAdicQuotientProjection B S hS F hF 𝓘 (n + 1) M ≫ γ.val n), by
+        (smallEtaleAdicQuotientProjection B S hS F hF 𝓘 (n + 1) M ≫ γ.1 n), by
     intro n
-    have key : (smallEtaleAdicQuotientProjection B S hS F hF 𝓘 (n + 1 + 1) M ≫ γ.val (n + 1)) ≫
+    have key : (smallEtaleAdicQuotientProjection B S hS F hF 𝓘 (n + 1 + 1) M ≫ γ.1 (n + 1)) ≫
           smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1) N =
-        smallEtaleAdicQuotientProjection B S hS F hF 𝓘 (n + 1) M ≫ γ.val n := by
-      rw [Category.assoc, ← γ.property n, ← Category.assoc,
+        smallEtaleAdicQuotientProjection B S hS F hF 𝓘 (n + 1) M ≫ γ.1 n := by
+      rw [Category.assoc, ← γ.2 n, ← Category.assoc,
         smallEtaleAdicQuotientProjection_comp_transition]
     refine (smallEtaleInternalHomSectionsEquiv B S hS F hF M
       (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N)).injective ?_
@@ -544,41 +541,41 @@ theorem bijective_smallEtaleInternalHomAdicSection :
     refine (cancel_epi (smallEtaleAdicQuotientProjection B S hS F hF 𝓘 (n + 1) M)).mp ?_
     refine (smallEtaleInternalHomSectionsEquiv B S hS F hF M
       (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N)).symm.injective ?_
-    exact congrArg (fun z => z.val n) hγ
+    exact congrArg (fun z => z.1 n) hγ
   · have hkill : ∀ n : ℕ, (idealPowerSubsheaf B S hS F hF 𝓘 (n + 1) M).ι ≫
         smallEtaleInternalHomSectionsEquiv B S hS F hF M
-          (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.val n) = 0 :=
+          (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.1 n) = 0 :=
       fun n => idealPowerSubsheaf_ι_comp_eq_zero B S hS F hF 𝓘 (n + 1) M _
         (isPowAnnihilated_smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) _
     have hπ : ∀ n : ℕ, smallEtaleAdicQuotientProjection B S hS F hF 𝓘 (n + 1) M ≫
           cokernel.desc _ (smallEtaleInternalHomSectionsEquiv B S hS F hF M
-            (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.val n)) (hkill n) =
+            (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.1 n)) (hkill n) =
         smallEtaleInternalHomSectionsEquiv B S hS F hF M
-          (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.val n) :=
+          (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.1 n) :=
       fun n => cokernel.π_desc _ _ _
     have hαtr : ∀ n : ℕ, smallEtaleInternalHomSectionsEquiv B S hS F hF M
-          (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.val n) =
+          (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.1 n) =
         smallEtaleInternalHomSectionsEquiv B S hS F hF M
-            (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1 + 1) N) (s.val (n + 1)) ≫
+            (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1 + 1) N) (s.1 (n + 1)) ≫
           smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1) N := by
       intro n
       have h2 := congrArg (smallEtaleInternalHomSectionsEquiv B S hS F hF M
-        (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N)) (s.property n)
+        (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N)) (s.2 n)
       rw [smallEtaleInternalHomSectionsEquiv_map] at h2
       exact h2.symm
     refine ⟨⟨fun n => cokernel.desc _ (smallEtaleInternalHomSectionsEquiv B S hS F hF M
-      (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.val n)) (hkill n), fun n => ?_⟩, ?_⟩
+      (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.1 n)) (hkill n), fun n => ?_⟩, ?_⟩
     · refine transition_comp_eq_of_projection_comp B S hS F hF 𝓘 _ (n + 1) _ _ _ ?_
       simpa [hπ] using hαtr n
     · refine Subtype.ext (funext fun n => ?_)
-      change (smallEtaleInternalHomSectionsEquiv B S hS F hF M
+      show (smallEtaleInternalHomSectionsEquiv B S hS F hF M
         (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N)).symm
           (smallEtaleAdicQuotientProjection B S hS F hF 𝓘 (n + 1) M ≫
             cokernel.desc _ (smallEtaleInternalHomSectionsEquiv B S hS F hF M
-              (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.val n)) (hkill n)) = s.val n
+              (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N) (s.1 n)) (hkill n)) = s.1 n
       rw [hπ n]
       exact (smallEtaleInternalHomSectionsEquiv B S hS F hF M
-        (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N)).symm_apply_apply (s.val n)
+        (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N)).symm_apply_apply (s.1 n)
 
 /-- **Stacks 08B6.**  Let `F` be an algebraic space over a scheme `S`, let `𝓘 ⊆ 𝒪_F` be a sheaf
 of ideals and let `M`, `N` be `𝒪_F`-modules.  Put `𝓗 = 𝓗om_{𝒪_F}(M, N)`.  Then
@@ -603,16 +600,10 @@ sections of `𝓗om(M, N / 𝓘 ^ n N)` are the morphisms `M ⟶ N / 𝓘 ^ n N`
 `M / 𝓘 ^ n M ⟶ N / 𝓘 ^ n N`, compatibly in `n`
 (`bijective_smallEtaleInternalHomAdicSection`).
 
-Under the hypotheses of Stacks 08B6 (`F` Noetherian, `𝓘` quasi-coherent, `M` and `N` coherent)
-the hypothesis `h0882` is proved, by
-`AlgebraicGeometry.Space.bijective_adicSectionsMapAt_smallEtaleInternalHomAdic_of_isNoetherian`,
-and the tag itself is `AlgebraicGeometry.Space.smallEtaleInternalHomAdicEquivOfNoetherian`.
-
-The arguments of `AlgebraicGeometry.Space.adicSectionsMap` in the value are read off `h0882`,
-whose type spells the transition maps as `AlgebraicGeometry.Space.smallEtaleAdicQuotientTransition`.
-Read off the statement of `smallEtaleInternalHomAdicComparison_compat` instead, the elaborator
-stores the transition map of the source unfolded to the colimit descent it is defined by, and
-every unfolding of this definition then meets the two spellings. -/
+The Noetherian hypothesis on `F` and the coherence of `M` and `N` are not used: they enter only
+through `h0882`, whose chartwise content is the Noetherian scheme case. -/
+@[stacks 08B6 "granted Stacks 0882, the case of schemes, on each étale chart as the hypothesis
+h0882; the étale-descent globalisation is proved"]
 def smallEtaleInternalHomAdicEquiv
     (h0882 : ∀ U, Function.Bijective (adicSectionsMapAt B S hS F hF
       (fun n => smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1)
@@ -633,50 +624,11 @@ def smallEtaleInternalHomAdicEquiv
       (smallEtaleAdicQuotientSystem B S hS F hF 𝓘 M ⟶
         smallEtaleAdicQuotientSystem B S hS F hF 𝓘 N) :=
   ((Equiv.ofBijective _ (bijective_adicSectionsMap_of_bijective_adicSectionsMapAt
-        B S hS F hF _ _ _ _ _ _ h0882)).trans
+        B S hS F hF _ _ _ _ _
+        (smallEtaleInternalHomAdicComparison_compat B S hS F hF 𝓘 M N) h0882)).trans
       (Equiv.ofBijective _
         (bijective_smallEtaleInternalHomAdicSection B S hS F hF 𝓘 M N)).symm).trans
     (systemHomEquiv B S hS F hF _ _ _ _).symm
-
-/-- `AlgebraicGeometry.Space.smallEtaleInternalHomAdicEquiv` on a compatible family of sections:
-the comparison of the family, read as a morphism of inverse systems.  The arguments are written
-out: left to unification, they make the statement cost seventy times as much to elaborate. -/
-theorem smallEtaleInternalHomAdicEquiv_apply
-    (h0882 : ∀ U, Function.Bijective (adicSectionsMapAt B S hS F hF
-      (fun n => smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1)
-        (smallEtaleInternalHom B S hS F hF M N))
-      (fun n => smallEtaleInternalHom B S hS F hF M
-        (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N))
-      (fun n => smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1)
-        (smallEtaleInternalHom B S hS F hF M N))
-      (fun n => smallEtaleInternalHomMapRight B S hS F hF M
-        (smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1) N))
-      (smallEtaleInternalHomAdicComparisonApp B S hS F hF 𝓘 M N)
-      (smallEtaleInternalHomAdicComparison_compat B S hS F hF 𝓘 M N) U))
-    (s : adicSections B S hS F hF
-      (fun n => smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1)
-        (smallEtaleInternalHom B S hS F hF M N))
-      (fun n => smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1)
-        (smallEtaleInternalHom B S hS F hF M N))) :
-    smallEtaleInternalHomAdicEquiv B S hS F hF 𝓘 M N h0882 s =
-      (systemHomEquiv B S hS F hF (fun n => smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) M)
-          (fun n => smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N)
-          (fun n => smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1) M)
-          (fun n => smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1) N)).symm
-        ((Equiv.ofBijective (smallEtaleInternalHomAdicSection B S hS F hF 𝓘 M N)
-            (bijective_smallEtaleInternalHomAdicSection B S hS F hF 𝓘 M N)).symm
-          (adicSectionsMap B S hS F hF
-            (fun n => smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1)
-              (smallEtaleInternalHom B S hS F hF M N))
-            (fun n => smallEtaleInternalHom B S hS F hF M
-              (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N))
-            (fun n => smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1)
-              (smallEtaleInternalHom B S hS F hF M N))
-            (fun n => smallEtaleInternalHomMapRight B S hS F hF M
-              (smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1) N))
-            (smallEtaleInternalHomAdicComparisonApp B S hS F hF 𝓘 M N)
-            (smallEtaleInternalHomAdicComparison_compat B S hS F hF 𝓘 M N) s)) :=
-  rfl
 
 end Comparison
 

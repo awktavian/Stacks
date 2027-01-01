@@ -98,6 +98,7 @@ open CategoryTheory CategoryTheory.Limits
 
 open HomologicalComplex ComplexShape StacksDraft.StupidTruncation
 
+attribute [local instance] mono_ιStupidTrunc
 
 namespace StacksDraft.ExtSpectralSequenceFunctorial
 
@@ -183,8 +184,8 @@ lemma stupidTruncGEMapLE_naturality {K L : CochainComplex C ℤ} (φ : K ⟶ L) 
     stupidTruncGEMapLE K hab ≫ stupidTruncMap φ (embeddingUpIntGE a) =
       stupidTruncMap φ (embeddingUpIntGE b) ≫ stupidTruncGEMapLE L hab := by
   apply (cancel_mono (ιStupidTrunc L (embeddingUpIntGE a))).1
-  rw [Category.assoc, Category.assoc, ιStupidTrunc_naturality, stupidTruncGEMapLE_ι,
-    ← Category.assoc, stupidTruncGEMapLE_ι, ιStupidTrunc_naturality]
+  rw [Category.assoc, Category.assoc, stupidTruncMap_ιStupidTrunc, stupidTruncGEMapLE_ι,
+    ← Category.assoc, stupidTruncGEMapLE_ι, stupidTruncMap_ιStupidTrunc]
 
 /-- **The tower of stupid truncations as a functor of the complex.** On objects it is
 `StacksDraft.StupidTruncation.stupidTruncTower`; a morphism `φ : K ⟶ L` goes to the family of
@@ -192,7 +193,7 @@ truncated maps `σ^{≥ -i}φ`. -/
 noncomputable def stupidTruncTowerFunctor :
     CochainComplex C ℤ ⥤ (ℤ ⥤ CochainComplex C ℤ) where
   obj K := stupidTruncTower K
-  map φ :=
+  map {K L} φ :=
     { app i := stupidTruncMap φ (embeddingUpIntGE (-i))
       naturality _ _ f := stupidTruncGEMapLE_naturality φ (neg_le_neg (leOfHom f)) }
   map_id K := NatTrans.ext (funext fun i ↦ stupidTruncMap_id K (embeddingUpIntGE (-i)))
@@ -479,7 +480,7 @@ lemma exists_extComplexFiltration_le {K L : CochainComplex C ℤ} (φ : K ⟶ L)
         (hyperExtFiltration K M p n) ≤ hyperExtFiltration L M p n := by
   rw [extComplexFiltration_eq_imageSubobject, extComplexFiltration_eq_imageSubobject,
     ← Subobject.imageSubobject_comp_eq_exists, ← Functor.map_comp,
-    ← ιStupidTrunc_naturality, Functor.map_comp]
+    ← stupidTruncMap_ιStupidTrunc, Functor.map_comp]
   exact imageSubobject_comp_le _ _
 
 /-- **The abutment filtration, with its ambient object written as the value of

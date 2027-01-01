@@ -132,7 +132,7 @@ theorem isLocalizedModule_of_le_of_comp {R : Type*} [CommSemiring R]
     (f : M →ₗ[R] M₁) (g : M₁ →ₗ[R] M₂) [IsLocalizedModule S₁ f]
     [IsLocalizedModule S₂ (g ∘ₗ f)] : IsLocalizedModule S₂ g := by
   have h := IsLocalizedModule.lift_unique S₁ f (g ∘ₗ f)
-    (fun x ↦ IsLocalizedModule.map_units (g ∘ₗ f) ⟨x.val, hS x.property⟩) g rfl
+    (fun x ↦ IsLocalizedModule.map_units (g ∘ₗ f) ⟨x.1, hS x.2⟩) g rfl
   rw [← h]
   exact inferInstanceAs (IsLocalizedModule S₂ (IsLocalizedModule.liftOfLE S₁ S₂ hS f (g ∘ₗ f)))
 
@@ -171,11 +171,11 @@ theorem exists_mul_mem_algebraMapSubmonoid_of_le {N : Submonoid R} (hNq : N ≤ 
   obtain ⟨⟨a, s⟩, hs⟩ := IsLocalization.surj N (z : S)
   refine ⟨algebraMap R S s, a, ?_, by rw [← hs, mul_comm]⟩
   intro hmemq
-  refine z.property ?_
+  refine z.2 ?_
   have hmul : algebraMap R S s * (z : S) ∈ Ideal.map (algebraMap R S) q := by
     rw [mul_comm, hs]
     exact Ideal.mem_map_of_mem _ hmemq
-  exact (hmp.mem_or_mem hmul).resolve_left (notMem_map_of_notMem_of_le hNq S (hNq s.property))
+  exact (hmp.mem_or_mem hmul).resolve_left (notMem_map_of_notMem_of_le hNq S (hNq s.2))
 
 /-- **The localization of a localization of modules, at a submonoid.** Let `q` be a prime of
 `R`, let `N ≤ q.primeCompl` be a submonoid, let `S` be the localization of `R` at `N`, let `M`
@@ -341,7 +341,7 @@ theorem isUnit_smul_stalk (F : X.Modules) {U : X.Opens} (hU : IsAffineOpen U)
       (Module.End (X.presheaf.stalk x) (F.presheaf.stalk x))
       (algebraMap Γ(X, U) (X.presheaf.stalk x) (a : Γ(X, U)))) :=
     ((IsLocalization.AtPrime.isUnit_to_map_iff (X.presheaf.stalk x)
-      (hU.primeIdealOf ⟨x, hx⟩).asIdeal (a : Γ(X, U))).mpr a.property).map _
+      (hU.primeIdealOf ⟨x, hx⟩).asIdeal (a : Γ(X, U))).mpr a.2).map _
   have hbij := (Module.End.isUnit_iff _).mp hu
   exact (Module.End.isUnit_iff _).mpr hbij
 
@@ -358,7 +358,7 @@ theorem exists_smul_eq_of_germ_eq (F : X.Modules) [F.IsQuasicoherent] {U : X.Ope
   have hloc : IsLocalizedModule.Away a (restrictₗ F hbU) :=
     isLocalizedModule_restrictₗ F hU a rfl hbU
   have hr : restrictₗ F hbU s = restrictₗ F hbU t := by
-    change F.presheaf.map (homOfLE hbU).op s = F.presheaf.map (homOfLE hbU).op t
+    show F.presheaf.map (homOfLE hbU).op s = F.presheaf.map (homOfLE hbU).op t
     have e₁ : F.presheaf.map (homOfLE hbU).op s
         = F.presheaf.map (homOfLE haW).op (F.presheaf.map iU.op s) := by
       rw [← Functor.map_comp_apply]; congr 1
@@ -368,7 +368,7 @@ theorem exists_smul_eq_of_germ_eq (F : X.Modules) [F.IsQuasicoherent] {U : X.Ope
     rw [e₁, e₂, hres]
   obtain ⟨c, hc⟩ := (IsLocalizedModule.eq_iff_exists (Submonoid.powers a)
     (restrictₗ F hbU)).mp hr
-  exact ⟨c.val, Submonoid.powers_le.mpr (mem_primeCompl_of_mem_basicOpen hU hx a hxa) c.property,
+  exact ⟨c.1, Submonoid.powers_le.mpr (mem_primeCompl_of_mem_basicOpen hU hx a hxa) c.2,
     by simpa [Submonoid.smul_def] using hc⟩
 
 /-- On an affine open, every element of the stalk of a quasi-coherent module becomes the germ
@@ -389,8 +389,8 @@ theorem exists_germ_smul_eq_germ (F : X.Modules) [F.IsQuasicoherent] {U : X.Open
     isLocalizedModule_restrictₗ F hU a rfl hbU
   obtain ⟨⟨s, c⟩, hsc⟩ := IsLocalizedModule.surj (Submonoid.powers a) (restrictₗ F hbU)
     (F.presheaf.map (homOfLE hbV).op t)
-  refine ⟨s, c.val,
-    Submonoid.powers_le.mpr (mem_primeCompl_of_mem_basicOpen hU hx a hxa) c.property, ?_⟩
+  refine ⟨s, c.1,
+    Submonoid.powers_le.mpr (mem_primeCompl_of_mem_basicOpen hU hx a hxa) c.2, ?_⟩
   have hsc' : (X.presheaf.map (homOfLE hbU).op (c : Γ(X, U))) •
       F.presheaf.map (homOfLE hbV).op t
       = F.presheaf.map (homOfLE hbU).op s := hsc
@@ -476,7 +476,7 @@ theorem isScalarTower_stalkSpecializes (F : X.Modules) {U : X.Opens} {x y : X} (
   let := stalkSpecializesModule F h
   let := sectionsStalkModule F (h.mem_open U.isOpen hx)
   IsScalarTower.of_algebraMap_smul fun r m ↦ by
-    change (X.presheaf.stalkSpecializes h) (X.presheaf.germ U x hx r) • m
+    show (X.presheaf.stalkSpecializes h) (X.presheaf.germ U x hx r) • m
       = X.presheaf.germ U y (h.mem_open U.isOpen hx) r • m
     rw [ringGerm_stalkSpecializes_apply hx h]
 
@@ -526,7 +526,7 @@ theorem isLocalizedModule_atPrime_stalkSpecializes (F : X.Modules) [F.IsQuasicoh
   let := stalkSpecializesModule F h
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-  have hyU : y ∈ U := h.mem_open U.is_open' hxU
+  have hyU : y ∈ U := h.mem_open U.2 hxU
   let : Algebra Γ(X, U) (X.presheaf.stalk x) := (X.presheaf.germ U x hxU).hom.toAlgebra
   let : Algebra Γ(X, U) (X.presheaf.stalk y) := (X.presheaf.germ U y hyU).hom.toAlgebra
   let := sectionsStalkModule F hxU
@@ -538,7 +538,7 @@ theorem isLocalizedModule_atPrime_stalkSpecializes (F : X.Modules) [F.IsQuasicoh
   have hlocx : IsLocalization.AtPrime (X.presheaf.stalk x) pp := hU.isLocalization_stalk _
   have hlocy : IsLocalization.AtPrime (X.presheaf.stalk y) qq := hU.isLocalization_stalk _
   have hqp : qq ≤ pp := (PrimeSpectrum.le_iff_specializes _ _).mpr (by
-    change (Scheme.homeoOfIso hU.isoSpec) ⟨y, hyU⟩ ⤳ (Scheme.homeoOfIso hU.isoSpec) ⟨x, hxU⟩
+    show (Scheme.homeoOfIso hU.isoSpec) ⟨y, hyU⟩ ⤳ (Scheme.homeoOfIso hU.isoSpec) ⟨x, hxU⟩
     exact ((subtype_specializes_iff (⟨y, hyU⟩ : U) ⟨x, hxU⟩).mpr h).map
       (Scheme.homeoOfIso hU.isoSpec).continuous)
   have : IsScalarTower Γ(X, U) (X.presheaf.stalk x) (X.presheaf.stalk y) :=

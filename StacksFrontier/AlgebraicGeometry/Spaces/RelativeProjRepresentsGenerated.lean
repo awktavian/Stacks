@@ -126,8 +126,8 @@ naturality of the geometric half. -/
 theorem pointEquivF1OfBundle_natural (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' T'' : BigFppfOver B S hS} (r : T' ⟶ T) (r' : T'' ⟶ T')
     (u : {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f}) :
-    d.pointEquivF1OfBundle TA i bun T f (r' ≫ r) ⟨yoneda.map r' ≫ u.val, by
-        rw [Category.assoc, u.property, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩
+    d.pointEquivF1OfBundle TA i bun T f (r' ≫ r) ⟨yoneda.map r' ≫ u.1, by
+        rw [Category.assoc, u.2, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩
       = (bun T f).pullbackClass ((BigFppfOver.toScheme B S hS).map r')
           (d.pointEquivF1OfBundle TA i bun T f r u) := by
   rw [pointEquivF1OfBundle_apply, pointEquivF1OfBundle_apply,
@@ -213,8 +213,8 @@ bijections that ProjRepresentsF1.f1Bundle builds from the degree-one generation"
 theorem pointEquivF1OfGenerated_natural (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' T'' : BigFppfOver B S hS} (r : T' ⟶ T) (r' : T'' ⟶ T')
     (u : {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f}) :
-    d.pointEquivF1OfGenerated TA hgen T f (r' ≫ r) ⟨yoneda.map r' ≫ u.val, by
-        rw [Category.assoc, u.property, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩
+    d.pointEquivF1OfGenerated TA hgen T f (r' ≫ r) ⟨yoneda.map r' ≫ u.1, by
+        rw [Category.assoc, u.2, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩
       = (f1Bundle (d.algebra T f) TA (hgen T f)).pullbackClass
           ((BigFppfOver.toScheme B S hS).map r')
           (d.pointEquivF1OfGenerated TA hgen T f r u) :=
@@ -282,7 +282,7 @@ an A_0-algebra by A_1 and P = Proj_X(A), every O_P(n), n in Z, is an invertible 
 scheme point f : T -> X of the base: the twist O(n) on T x_X P = Proj_T(f^*A) is invertible"]
 theorem isInvertible_pointTwist (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) (n : ℤ) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (relativeProj (d.algebra T f)).scheme.presheaf
-      (relativeProj (d.algebra T f)).scheme.ringCatSheaf.property (d.pointTwist T f n) :=
+      (relativeProj (d.algebra T f)).scheme.ringCatSheaf.2 (d.pointTwist T f n) :=
   Stacks.AlgebraicGeometry.TwistMapsInvertible.twistDataOfGradedAlgebra_isInvertible (hgen T f) n
 
 /-- **Stacks 085D, part (3), multiplication.**  For a quasi-coherent graded `𝒪_X`-algebra `𝒜`

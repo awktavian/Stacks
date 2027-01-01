@@ -428,20 +428,12 @@ theorem pushforwardDescent_cocycle (M : QuasicoherentModule G) :
     Stacks.AlgebraicGeometry.FlatBaseChangeCohomology.isIso_baseChangeNatTrans_of_flat
       hpb M.module
   have stepA := pullbackCongr_comp_baseChangeNatTrans
-    (g₁ := (Limits.pullback.snd H.source H.target).left ≫ H.source.left)
-    (g₂ := H.comp.left ≫ H.source.left)
-    (g₁' := (Limits.pullback.snd G.source G.target).left ≫ G.source.left)
-    (g₂' := G.comp.left ≫ G.source.left)
     (congrArg Over.Hom.left H.source_comp).symm (congrArg Over.Hom.left G.source_comp).symm
     (pasteBase f.map_source_left.symm hq₂) (pasteBase f.map_source_left.symm hqc) M.module
   have stepB := reindexHom_pushforwardDescent f h M q
     (Limits.pullback.snd H.source H.target).left
     (Limits.pullback.snd G.source G.target).left hq₂
   have stepC := pullbackCongr_comp_baseChangeNatTrans
-    (g₁ := (Limits.pullback.fst H.source H.target).left ≫ H.source.left)
-    (g₂ := (Limits.pullback.snd H.source H.target).left ≫ H.target.left)
-    (g₁' := (Limits.pullback.fst G.source G.target).left ≫ G.source.left)
-    (g₂' := (Limits.pullback.snd G.source G.target).left ≫ G.target.left)
     (congrArg Over.Hom.left (Limits.pullback.condition :
       Limits.pullback.fst H.source H.target ≫ H.source =
         Limits.pullback.snd H.source H.target ≫ H.target))
@@ -453,21 +445,15 @@ theorem pushforwardDescent_cocycle (M : QuasicoherentModule G) :
     (Limits.pullback.fst H.source H.target).left
     (Limits.pullback.fst G.source G.target).left hq₁
   have stepE := pullbackCongr_comp_baseChangeNatTrans
-    (g₁ := H.comp.left ≫ H.target.left)
-    (g₂ := (Limits.pullback.fst H.source H.target).left ≫ H.target.left)
-    (g₁' := G.comp.left ≫ G.target.left)
-    (g₂' := (Limits.pullback.fst G.source G.target).left ≫ G.target.left)
     (congrArg Over.Hom.left H.target_comp) (congrArg Over.Hom.left G.target_comp)
     (pasteBase f.map_target_left.symm hqc) (pasteBase f.map_target_left.symm hq₁) M.module
   have stepF := reindexHom_pushforwardDescent f h M q H.comp.left G.comp.left hqc
   have hcoc := congrArg (Scheme.Modules.pushforward q).map M.cocycle
-  rw [successiveDescent_eq_pullbackCongr_comp] at hcoc
+  unfold successiveDescent at hcoc
   simp only [Functor.map_comp] at hcoc
-  have := IsIso.mono_of_iso ((baseChangeNatTrans
-    (pasteBase f.map_source_left.symm hqc)).app M.module)
   rw [← cancel_mono ((baseChangeNatTrans
     (pasteBase f.map_source_left.symm hqc)).app M.module)]
-  rw [successiveDescent_eq_pullbackCongr_comp]
+  unfold successiveDescent
   simp only [Category.assoc]
   rw [stepF, stepA, reassoc_of% stepB, reassoc_of% stepC, reassoc_of% stepD,
     reassoc_of% stepE, hcoc]
@@ -506,8 +492,6 @@ theorem pushforwardDescent_identity (M : QuasicoherentModule G) :
   have hr : reindexHom H.identity.left (pushforwardDescent f h M) =
       (Scheme.Modules.pullbackCongr (hp H)).hom.app
         ((Scheme.Modules.pushforward f.mapObjects.left).obj M.module) := by
-    have := IsIso.mono_of_iso ((baseChangeNatTrans
-      (pasteBase f.map_source_left.symm he)).app M.module)
     rw [← cancel_mono ((baseChangeNatTrans
       (pasteBase f.map_source_left.symm he)).app M.module), hbridge, hcongr, hrG]
   simp [identityDescent, hr, Scheme.Modules.pullbackCongr]
@@ -623,7 +607,6 @@ theorem pushforwardDescent_comm_iff (M : QuasicoherentModule G) (N : Quasicohere
     rw [Category.assoc, hdesc, ← Category.assoc,
       pullback_map_homEquiv_comp_baseChangeNatTrans,
       ← Adjunction.homEquiv_naturality_right, Category.assoc]
-  have := IsIso.mono_of_iso ((baseChangeNatTrans f.map_source_left.symm).app M.module)
   rw [← cancel_mono ((baseChangeNatTrans f.map_source_left.symm).app M.module), EQ, EQ2,
     Equiv.apply_eq_iff_eq, reassoc_of% pullbackSquareIso_hom_comp_pullbackDescent]
   exact cancel_epi _

@@ -154,6 +154,9 @@ open _root_.DerivedCategory
 variable {X' X S' S : RingedSpace.{u, u}} (g' : X' ⟶ X) (f' : X' ⟶ S') (f : X ⟶ S) (g : S' ⟶ S)
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
+  Stacks.SheafOfModules.coefficientLocallyBijective
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-- **The two readings of the comparison of the two iterated derived pullbacks agree.**
 `Stacks.Cohomology.DerivedBaseChange.derivedPullbackCompIsoLeft` is the composition isomorphism
@@ -239,8 +242,7 @@ theorem derivedToOrdinaryPullbackSingle_squareLeft (w : g' ≫ f = f' ≫ g)
     rw [← (DerivedCategory.singleFunctor
         (SheafOfModules.{u} (structureSheafRing X')) d).map_comp,
       Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]
-  exact Stacks.AlgebraicGeometry.TopDegreeBaseChange.SingleComparison.squareChainIso
-    _ _ _ _ _ _ _ _ _ _ _ _ _
+  exact Stacks.SingleComparison.squareChainIso _ _ _ _ _ _ _ _ _ _ _ _ _
     (derivedToOrdinaryPullbackSingle_comp f' g d M)
     (derivedToOrdinaryPullbackSingle_comp g' f d M)
     (derivedToOrdinaryPullbackSingle_congrLeft g' f' f g w M d)

@@ -56,7 +56,7 @@ theorem formallySmooth_of_forall_section {A B : CommRingCat.{u}} (β : A ⟶ B)
   let α : A ⟶ C := CommRingCat.ofHom (algebraMap A (MvPolynomial (Fin n) A ⧸ J ^ 2))
   let φ : C ⟶ B := CommRingCat.ofHom p.kerSquareLift.toRingHom
   have hαft : α.hom.FiniteType := by
-    change (algebraMap A (MvPolynomial (Fin n) A ⧸ J ^ 2)).FiniteType
+    show (algebraMap A (MvPolynomial (Fin n) A ⧸ J ^ 2)).FiniteType
     rw [RingHom.finiteType_algebraMap]
     infer_instance
   have hφ : Function.Surjective φ.hom := by
@@ -64,12 +64,12 @@ theorem formallySmooth_of_forall_section {A B : CommRingCat.{u}} (β : A ⟶ B)
     obtain ⟨x, rfl⟩ := hp b
     exact ⟨Ideal.Quotient.mk _ x, p.kerSquareLift_mk x⟩
   have hφ2 : RingHom.ker φ.hom ^ 2 = ⊥ := by
-    change RingHom.ker p.kerSquareLift.toRingHom ^ 2 = ⊥
+    show RingHom.ker p.kerSquareLift.toRingHom ^ 2 = ⊥
     rw [p.ker_kerSquareLift]
     exact Ideal.cotangentIdeal_square _
   have hαφ : α ≫ φ = β := by
     ext a
-    change p.kerSquareLift (algebraMap A _ a) = algebraMap A B a
+    show p.kerSquareLift (algebraMap A _ a) = algebraMap A B a
     exact p.kerSquareLift.commutes a
   obtain ⟨ψ, hψφ, hβψ⟩ := H C α hαft φ hφ hφ2 hαφ
   let g : B →ₐ[A] MvPolynomial (Fin n) A ⧸ J ^ 2 :=
@@ -128,7 +128,7 @@ theorem smooth_of_forall_lift {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteP
     intro x
     obtain ⟨V₀, hxV₀, hWV₀⟩ := hW x
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVV₀⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hxV₀ V₀.is_open'
+      X.isBasis_affineOpens.exists_subset_of_mem_open hxV₀ V₀.2
     exact ⟨V, hV, hxV, hWmono V₀ V hVV₀ hWV₀⟩
   have hsrc : IsZariskiLocalAtSource (@AlgebraicGeometry.Smooth.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtSource
@@ -142,17 +142,17 @@ theorem smooth_of_forall_lift {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteP
   obtain ⟨V₁, hV₁, hxV₁, hWV₁⟩ := hcov x
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVle⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ V₁ ⊓ f ⁻¹ᵁ U from ⟨hxV₁, hxU⟩)
-      (V₁ ⊓ f ⁻¹ᵁ U).is_open'
+      (V₁ ⊓ f ⁻¹ᵁ U).2
   have hUa : IsAffine U := hU
   have hVa : IsAffine V := hV
   refine ⟨U, V, hxV, fun y hy => (hVle hy).2, ?_⟩
   rw [HasRingHomProperty.iff_appLE (P := @AlgebraicGeometry.Smooth)]
   intro U' V' e'
   rw [Scheme.Hom.resLE_appLE]
-  have hU'a : IsAffineOpen ((Scheme.Opens.ι U) ''ᵁ U'.val) :=
-    U'.property.image_of_isOpenImmersion (Scheme.Opens.ι U)
-  have hV'a : IsAffineOpen ((Scheme.Opens.ι V) ''ᵁ V'.val) :=
-    V'.property.image_of_isOpenImmersion (Scheme.Opens.ι V)
+  have hU'a : IsAffineOpen ((Scheme.Opens.ι U) ''ᵁ U'.1) :=
+    U'.2.image_of_isOpenImmersion (Scheme.Opens.ι U)
+  have hV'a : IsAffineOpen ((Scheme.Opens.ι V) ''ᵁ V'.1) :=
+    V'.2.image_of_isOpenImmersion (Scheme.Opens.ι V)
   exact smooth_appLE_of_forall_lift f hU'a hV'a _ (hlift _ _ hU'a hV'a _
     (hWmono V _ ((Scheme.Hom.image_le_opensRange _ _).trans (Scheme.Opens.opensRange_ι V).le)
       (hWmono V₁ V (fun y hy => (hVle hy).1) hWV₁)))

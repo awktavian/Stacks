@@ -99,7 +99,7 @@ private theorem isIso_fromTildeΓ_of_field
       Module.subsingleton (Γ(Spec (.of field), ⊥)) _
     let : Subsingleton Γ(tilde ((moduleSpecΓFunctor (R := .of field)).obj moduleSheaf), ⊥) :=
       Module.subsingleton (Γ(Spec (.of field), ⊥)) _
-    change IsIso ((modulesSpecToSheaf.map moduleSheaf.fromTildeΓ).hom.app (Opposite.op ⊥))
+    show IsIso ((modulesSpecToSheaf.map moduleSheaf.fromTildeΓ).hom.app (Opposite.op ⊥))
     let : Subsingleton ((modulesSpecToSheaf.obj moduleSheaf).obj.obj (Opposite.op ⊥)) :=
       inferInstanceAs (Subsingleton Γ(moduleSheaf, ⊥))
     let : Subsingleton Γ(tilde (R := CommRingCat.of field)
@@ -123,7 +123,7 @@ private theorem isIso_fromTildeΓ_of_field
             ((modulesSpecToSheaf.obj moduleSheaf).presheaf.obj (Opposite.op ⊤)) ⊤) :=
       IsIso.eq_inv_of_hom_inv_id
         (comparison.trans ((modulesSpecToSheaf.obj moduleSheaf).obj.map_id _))
-    change IsIso ((modulesSpecToSheaf.map moduleSheaf.fromTildeΓ).hom.app (Opposite.op ⊤))
+    show IsIso ((modulesSpecToSheaf.map moduleSheaf.fromTildeΓ).hom.app (Opposite.op ⊤))
     rw [hcomparison]
     infer_instance
 
@@ -226,7 +226,7 @@ theorem isLocallyNoetherianSpace_of_isLocallyNoetherian (X : Scheme.{u})
   let f := X.affineCover.f i
   let : IsNoetherianRing Γ(X, f.opensRange) :=
     IsLocallyNoetherian.component_noetherian ⟨_, isAffineOpen_opensRange f⟩
-  refine ⟨_, f.opensRange.is_open', ⟨y, rfl⟩, ?_⟩
+  refine ⟨_, f.opensRange.2, ⟨y, rfl⟩, ?_⟩
   convert! noetherianSpace_of_isAffineOpen f.opensRange (isAffineOpen_opensRange f)
 
 namespace AlgebraicGeometry

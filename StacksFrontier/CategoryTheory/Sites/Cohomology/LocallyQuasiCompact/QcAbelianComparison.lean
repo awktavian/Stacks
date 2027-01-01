@@ -121,23 +121,13 @@ variable {S₀ : Set LocallyQuasiCompactHausdorff.{u}} {Bound : Cardinal.{u} →
 
 /-- Presheaves of abelian groups on the localized quasi-compact site can be sheafified, at the
 coefficient universe of this development, because the slice of the site is essentially small
-there.
-
-Not an instance: instance search takes sheafification from Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`)
-where it applies, and it does not reach this coefficient universe here: above the universe of the
-site it needs the forgetful functor of `AddCommGrpCat` to preserve filtered colimits of a smaller
-size, which Mathlib does not provide. Use this theorem explicitly, with its universes written. -/
-theorem hasSheafify_qcTopology_over_abelian
+there. -/
+instance hasSheafify_qcTopology_over_abelian
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category) :
     HasSheafify (S.qcSite.grothendieckTopology.over X) AddCommGrpCat.{max (u + 1) v} :=
   have : EssentiallySmall.{max (u + 1) v} (Over X) :=
     EssentiallySmall.mk' (AsSmall.equiv.{u, u + 1, max (u + 1) v} (C := Over X))
   hasSheafifyEssentiallySmallSite.{_, _, _, _, max (u + 1) v} _ _
-
-/- The coefficients of this file sit at `max (u + 1) v`, where Mathlib's plus construction does not
-reach, so the theorem above is installed as a local instance for the rest of the file. -/
-attribute [local instance high] hasSheafify_qcTopology_over_abelian
 
 /-- Restriction of presheaves of abelian groups along `Over.map f` has pointwise right Kan
 extensions, the site having fibre products. -/
@@ -529,7 +519,7 @@ def qcDerivedComparisonUnit :
             (Iso.refl (qcAbelianInverseImage.{u, w, v} S X ⋙
               qcAbelianDirectImage.{u, w, v} S X))).inv DerivedCategory.Plus.Qh ≫
         Functor.whiskerLeft (qcAbelianInverseImage.{u, w, v} S X).mapHomotopyCategoryPlus
-          (qcAbelianDirectImage.{u, w, v} S X).rightDerivedFunctorPlusUnith ≫
+          (qcAbelianDirectImage.{u, w, v} S X).rightDerivedFunctorPlusUnit ≫
         Functor.whiskerRight
           (qcAbelianInverseImage.{u, w, v} S X).mapDerivedCategoryPlusFactorsh.inv
           (qcAbelianDirectImage.{u, w, v} S X).rightDerivedFunctorPlus)
@@ -555,7 +545,7 @@ category. -/
 instance qcAbelianInverseImage_rightDerivedFunctorPlusUnit_isIso (T : S.category)
     [HasSheafify (S.zariskiTopology.over T) AddCommGrpCat.{max (u + 1) v}]
     [EnoughInjectives (Sheaf (S.zariskiTopology.over T) AddCommGrpCat.{max (u + 1) v})] :
-    IsIso (qcAbelianInverseImage.{u, w, v} S T).rightDerivedFunctorPlusUnith :=
+    IsIso (qcAbelianInverseImage.{u, w, v} S T).rightDerivedFunctorPlusUnit :=
   Functor.isIso_rightDerivedFunctorPlusUnit_of_preservesHomology _
 
 /-- **The mate of the strict square `ε_{X,*} ∘ f_{Zar,*} = f_{qc,*} ∘ ε_{Y,*}` of Stacks 0EZ2 on
@@ -585,7 +575,7 @@ def qcDerivedComparisonBaseChangeOnHomotopy :
         (qcAbelianSliceDirectImage.{u, w, v} S f).rightDerivedFunctorPlus :=
   Functor.whiskerLeft
       (sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).mapHomotopyCategoryPlus
-      (inv (qcAbelianInverseImage.{u, w, v} S Y).rightDerivedFunctorPlusUnith) ≫
+      (inv (qcAbelianInverseImage.{u, w, v} S Y).rightDerivedFunctorPlusUnit) ≫
     Functor.whiskerRight (Functor.mapHomotopyCategoryPlusCompIso
         (Iso.refl (sliceDirectImage S f AddCommGrpCat.{max (u + 1) v} ⋙
           qcAbelianInverseImage.{u, w, v} S Y))).hom DerivedCategory.Plus.Qh ≫
@@ -595,8 +585,8 @@ def qcDerivedComparisonBaseChangeOnHomotopy :
         (Iso.refl (qcAbelianInverseImage.{u, w, v} S X ⋙
           qcAbelianSliceDirectImage.{u, w, v} S f))).inv DerivedCategory.Plus.Qh ≫
     Functor.whiskerLeft (qcAbelianInverseImage.{u, w, v} S X).mapHomotopyCategoryPlus
-      (qcAbelianSliceDirectImage.{u, w, v} S f).rightDerivedFunctorPlusUnith ≫
-    Functor.whiskerRight (qcAbelianInverseImage.{u, w, v} S X).rightDerivedFunctorPlusUnith
+      (qcAbelianSliceDirectImage.{u, w, v} S f).rightDerivedFunctorPlusUnit ≫
+    Functor.whiskerRight (qcAbelianInverseImage.{u, w, v} S X).rightDerivedFunctorPlusUnit
       (qcAbelianSliceDirectImage.{u, w, v} S f).rightDerivedFunctorPlus
 
 /-- **The canonical derived base change map of the change-of-topology morphisms,**
@@ -614,7 +604,7 @@ def qcDerivedComparisonBaseChangeMap :
       (qcAbelianInverseImage.{u, w, v} S Y).rightDerivedFunctorPlus)
     (L := DerivedCategory.Plus.Qh)
     (Functor.whiskerRight
-      (sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnith
+      (sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnit
       (qcAbelianInverseImage.{u, w, v} S Y).rightDerivedFunctorPlus)
     (HomotopyCategory.Plus.quasiIso
       (Sheaf (S.zariskiTopology.over X) AddCommGrpCat.{max (u + 1) v}))
@@ -624,7 +614,7 @@ def qcDerivedComparisonBaseChangeMap :
 morphisms. -/
 theorem qcDerivedComparisonBaseChangeMap_fac :
     Functor.whiskerRight
-        (sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnith
+        (sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnit
         (qcAbelianInverseImage.{u, w, v} S Y).rightDerivedFunctorPlus ≫
       Functor.whiskerLeft DerivedCategory.Plus.Qh
         (qcDerivedComparisonBaseChangeMap.{u, w, v} S f) =
@@ -634,7 +624,7 @@ theorem qcDerivedComparisonBaseChangeMap_fac :
       (qcAbelianInverseImage.{u, w, v} S Y).rightDerivedFunctorPlus)
     (L := DerivedCategory.Plus.Qh)
     (Functor.whiskerRight
-      (sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnith
+      (sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnit
       (qcAbelianInverseImage.{u, w, v} S Y).rightDerivedFunctorPlus)
     (HomotopyCategory.Plus.quasiIso
       (Sheaf (S.zariskiTopology.over X) AddCommGrpCat.{max (u + 1) v}))

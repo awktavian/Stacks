@@ -290,8 +290,8 @@ public theorem rigPoint_lifts_iff_maximalIdeal_mem_specialFibre_image
           _ ≤ (K.map (Ideal.Quotient.mk q)).radical := Ideal.radical_mono hmap
           _ = IsLocalRing.maximalIdeal (B ⧸ q) := hradB
       have hlocalMap :=
-        ((IsLocalRing.local_hom_tfae f).out 3 5).mp hmaxmap
-      change ((IsLocalRing.maximalIdeal (B ⧸ q)).comap
+        ((IsLocalRing.local_hom_TFAE f).out 3 5).mp hmaxmap
+      show ((IsLocalRing.maximalIdeal (B ⧸ q)).comap
         (Ideal.Quotient.mk q)).comap φ =
         (IsLocalRing.maximalIdeal (A ⧸ p)).comap (Ideal.Quotient.mk p)
       calc
@@ -376,8 +376,8 @@ private noncomputable def tensorToIdealMap
     S ⊗[R] p →ₗ[S] p.map (algebraMap R S) :=
   TensorProduct.AlgebraTensorModule.lift
     { toFun := fun c ↦
-        { toFun := fun x ↦ ⟨algebraMap R S x.val * c,
-            Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ x.property)⟩
+        { toFun := fun x ↦ ⟨algebraMap R S x.1 * c,
+            Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ x.2)⟩
           map_add' := by simp [add_mul]
           map_smul' := by intro; simp [Algebra.smul_def, mul_comm, mul_left_comm] }
       map_add' := by intro x y; ext z; simp [mul_add]
@@ -404,11 +404,11 @@ private theorem tensorToIdealMap_bijective
       _ = (TensorProduct.rid R S) ((p.subtype.lTensor S) y) :=
         (congrArg (fun h ↦ h y) heq).symm
   · intro y
-    suffices ∃ z, (g z : S) = y.val by
+    suffices ∃ z, (g z : S) = y.1 by
       obtain ⟨z, hz⟩ := this
       exact ⟨z, Subtype.ext hz⟩
     have hy := y.property
-    change y.val ∈ Submodule.span S ((algebraMap R S) '' (p : Set R)) at hy
+    change y.1 ∈ Submodule.span S ((algebraMap R S) '' (p : Set R)) at hy
     let h : S ⊗[R] p →ₗ[S] S := (p.map (algebraMap R S)).subtype.comp g
     have hle : Submodule.span S ((algebraMap R S) '' (p : Set R)) ≤ LinearMap.range h :=
       Submodule.span_le.mpr fun z ⟨x, hx, hzx⟩ ↦ by
@@ -488,7 +488,7 @@ private noncomputable def awayQuotientEquiv (p : Ideal A) (f : A)
 private theorem quotient_isAdicComplete (I p : Ideal A) [IsNoetherianRing A]
     [IsAdicComplete I A] : IsAdicComplete I (A ⧸ p) :=
   isAdicComplete_of_iInf_smul_eq_bot I
-    (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson I))
+    (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson_bot I))
 
 private theorem quotMapEquivTensorQuot_mk_one
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] (I : Ideal R) :

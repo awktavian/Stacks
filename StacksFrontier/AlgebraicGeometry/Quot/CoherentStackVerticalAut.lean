@@ -30,11 +30,13 @@ identity, and the module comparisons as variables related by the comparisons of 
 the proofs substitute the equations away before computing.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.CoherentSituation.isIso_idApp
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -47,21 +49,21 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The identity law along the identity itself. -/
 theorem idAppOf_refl (T : SchemesOver D.Y)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
     D.idAppOf (𝟙 T) rfl F = D.idApp T F :=
   rfl
 
 /-- The identity law of Stacks 03LU is natural. -/
 @[reassoc]
 theorem map_idApp {T : SchemesOver D.Y}
-    {F F' : Modules.{u, u} B S hS (D.space T).obj (D.space T).property} (φ : F ⟶ F') :
+    {F F' : Modules.{u, u} B S hS (D.space T).1 (D.space T).2} (φ : F ⟶ F') :
     (modulePullback B S hS (D.relativeMap (𝟙 T))).map φ ≫ D.idApp T F' = D.idApp T F ≫ φ :=
   (D.idComparison (modulePushforwardCoherence B S hS) T).hom.naturality φ
 
 /-- The comparison for a composite whose first factor is an identity, followed by the identity
 law, is the identification of the inverse images along `𝟙 ≫ h = h`. -/
 theorem compComparison_id_comp_idApp {T T' : SchemesOver D.Y} (h : T ⟶ T')
-    (F : Modules.{u, u} B S hS (D.space T').obj (D.space T').property) :
+    (F : Modules.{u, u} B S hS (D.space T').1 (D.space T').2) :
     (D.compComparison (𝟙 T) h).hom.app F ≫
         D.idApp T ((modulePullback B S hS (D.relativeMap h)).obj F) =
       eqToHom (congrArg (fun g => (modulePullback B S hS (D.relativeMap g)).obj F)
@@ -78,7 +80,7 @@ law, is the identification of the inverse images along `X_k = X_g`. -/
 theorem modulePullbackTriangle_id_comp_idApp {T T' : SchemesOver D.Y} (g k : T ⟶ T')
     (hih : D.relativeMap (𝟙 T) ≫ D.relativeMap g = D.relativeMap k)
     (hkg : D.relativeMap k = D.relativeMap g)
-    (F : Modules.{u, u} B S hS (D.space T').obj (D.space T').property) :
+    (F : Modules.{u, u} B S hS (D.space T').1 (D.space T').2) :
     (modulePullbackTriangle B S hS hih).hom.app F ≫
         D.idApp T ((modulePullback B S hS (D.relativeMap g)).obj F) =
       eqToHom (congrArg (fun φ => (modulePullback B S hS φ).obj F) hkg) := by
@@ -96,7 +98,7 @@ image of the identity law, is the identification of the inverse images along `X_
 theorem modulePullbackTriangle_comp_map_idApp {T T' : SchemesOver D.Y} (g k : T ⟶ T')
     (hih : D.relativeMap g ≫ D.relativeMap (𝟙 T') = D.relativeMap k)
     (hkg : D.relativeMap k = D.relativeMap g)
-    (F : Modules.{u, u} B S hS (D.space T').obj (D.space T').property) :
+    (F : Modules.{u, u} B S hS (D.space T').1 (D.space T').2) :
     (modulePullbackTriangle B S hS hih).hom.app F ≫
         (modulePullback B S hS (D.relativeMap g)).map (D.idApp T' F) =
       eqToHom (congrArg (fun φ => (modulePullback B S hS φ).obj F) hkg) := by
@@ -114,30 +116,28 @@ theorem modulePullbackTriangle_comp_map_idApp {T T' : SchemesOver D.Y} (g k : T 
 /-- The module automorphism of a module comparison `(X_e)^*ℱ ⟶ ℱ` along an endomorphism `e` of
 the test scheme equal to the identity. -/
 def autOf {T : SchemesOver D.Y} (e : T ⟶ T) (he : e = 𝟙 T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (θ : (modulePullback B S hS (D.relativeMap e)).obj F ⟶ F) : F ⟶ F :=
   inv (D.idAppOf e he F) ≫ θ
 
 /-- The module automorphism `autOf e he F θ` of an isomorphism `θ` is an isomorphism. -/
-theorem isIso_autOf_he {T : SchemesOver D.Y} (e : T ⟶ T) (he : e = 𝟙 T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+instance {T : SchemesOver D.Y} (e : T ⟶ T) (he : e = 𝟙 T)
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (θ : (modulePullback B S hS (D.relativeMap e)).obj F ⟶ F) [IsIso θ] :
     IsIso (D.autOf e he F θ) := by
   unfold autOf
   infer_instance
 
-attribute [local instance] AlgebraicGeometry.Space.CoherentSituation.isIso_autOf_he
-
 /-- The module automorphism of the identity law followed by `α` is `α`. -/
 theorem autOf_refl_idApp {T : SchemesOver D.Y}
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) (α : F ⟶ F) :
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) (α : F ⟶ F) :
     D.autOf (𝟙 T) rfl F (D.idApp T F ≫ α) = α :=
   IsIso.inv_hom_id_assoc (D.idApp T F) α
 
 /-- Every module endomorphism of a module comparison over the identity is the identity law
 followed by an endomorphism. -/
 private theorem exists_idApp_comp_eq {T : SchemesOver D.Y}
-    {F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
     (θ : (modulePullback B S hS (D.relativeMap (𝟙 T))).obj F ⟶ F) :
     ∃ α : F ⟶ F, θ = D.idApp T F ≫ α :=
   ⟨inv (D.idApp T F) ≫ θ, by simp⟩
@@ -146,15 +146,15 @@ private theorem exists_idApp_comp_eq {T : SchemesOver D.Y}
 image of the identity law, is the identity. -/
 private theorem modulePullbackTriangle_comp_map_idApp_self {T₀ T : SchemesOver D.Y} (σ : T₀ ⟶ T)
     (hih : D.relativeMap σ ≫ D.relativeMap (𝟙 T) = D.relativeMap σ)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
     (modulePullbackTriangle B S hS hih).hom.app F ≫
         (modulePullback B S hS (D.relativeMap σ)).map (D.idApp T F) = 𝟙 _ := by
-  exact (modulePullbackTriangle_comp_map_idApp D σ σ hih rfl F).trans (eqToHom_refl _ _)
+  simpa using modulePullbackTriangle_comp_map_idApp D σ σ hih rfl F
 
 /-- `AlgebraicGeometry.Space.CoherentSituation.autOf_comp` for module comparisons written
 through the identity law. -/
 theorem autOf_comp_aux {T : SchemesOver D.Y}
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) (α₁ α₂ : F ⟶ F)
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) (α₁ α₂ : F ⟶ F)
     (θ₃ : (modulePullback B S hS (D.relativeMap (𝟙 T))).obj F ⟶ F)
     (hih : D.relativeMap (𝟙 T) ≫ D.relativeMap (𝟙 T) = D.relativeMap (𝟙 T))
     (hθ : θ₃ = (modulePullbackTriangle B S hS hih).hom.app F ≫
@@ -170,7 +170,7 @@ theorem autOf_comp_aux {T : SchemesOver D.Y}
 
 /-- `AlgebraicGeometry.Space.CoherentSituation.autOf_comp` over the identity itself. -/
 theorem autOf_comp_refl {T : SchemesOver D.Y}
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (θ₁ θ₂ θ₃ : (modulePullback B S hS (D.relativeMap (𝟙 T))).obj F ⟶ F)
     (hih : D.relativeMap (𝟙 T) ≫ D.relativeMap (𝟙 T) = D.relativeMap (𝟙 T))
     (hθ : θ₃ = (modulePullbackTriangle B S hS hih).hom.app F ≫
@@ -183,7 +183,7 @@ theorem autOf_comp_refl {T : SchemesOver D.Y}
 /-- **Module automorphisms compose**, in the opposite order, along a comparison of Stacks 03LU
 for the composite. -/
 theorem autOf_comp {T : SchemesOver D.Y} (e₁ e₂ e₃ : T ⟶ T) (h₁ : e₁ = 𝟙 T) (h₂ : e₂ = 𝟙 T)
-    (h₃ : e₃ = 𝟙 T) (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (h₃ : e₃ = 𝟙 T) (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (θ₁ : (modulePullback B S hS (D.relativeMap e₁)).obj F ⟶ F)
     (θ₂ : (modulePullback B S hS (D.relativeMap e₂)).obj F ⟶ F)
     (θ₃ : (modulePullback B S hS (D.relativeMap e₃)).obj F ⟶ F)
@@ -197,8 +197,8 @@ theorem autOf_comp {T : SchemesOver D.Y} (e₁ e₂ e₃ : T ⟶ T) (h₁ : e₁
 /-- `AlgebraicGeometry.Space.CoherentSituation.map_autOf_comp_of_eq` for a module comparison
 written through the identity law. -/
 theorem map_autOf_comp_of_eq_aux {T₀ T : SchemesOver D.Y} (σ : T₀ ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
-    {G : Modules.{u, u} B S hS (D.space T₀).obj (D.space T₀).property}
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    {G : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2}
     (ψ : (modulePullback B S hS (D.relativeMap σ)).obj F ⟶ G) (α : F ⟶ F)
     (hih : D.relativeMap σ ≫ D.relativeMap (𝟙 T) = D.relativeMap σ)
     (hψ : ψ = (modulePullbackTriangle B S hS hih).hom.app F ≫
@@ -212,8 +212,8 @@ theorem map_autOf_comp_of_eq_aux {T₀ T : SchemesOver D.Y} (σ : T₀ ⟶ T)
 
 /-- `AlgebraicGeometry.Space.CoherentSituation.map_autOf_comp_of_eq` over the identity itself. -/
 theorem map_autOf_comp_of_eq_refl {T₀ T : SchemesOver D.Y} (σ : T₀ ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
-    {G : Modules.{u, u} B S hS (D.space T₀).obj (D.space T₀).property}
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    {G : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2}
     (ψ : (modulePullback B S hS (D.relativeMap σ)).obj F ⟶ G)
     (θ : (modulePullback B S hS (D.relativeMap (𝟙 T))).obj F ⟶ F)
     (hih : D.relativeMap σ ≫ D.relativeMap (𝟙 T) = D.relativeMap σ)
@@ -225,8 +225,8 @@ theorem map_autOf_comp_of_eq_refl {T₀ T : SchemesOver D.Y} (σ : T₀ ⟶ T)
 
 /-- **A module automorphism fixing a module comparison along `σ`** acts trivially along `σ`. -/
 theorem map_autOf_comp_of_eq {T₀ T : SchemesOver D.Y} (σ : T₀ ⟶ T) (e : T ⟶ T)
-    (he : e = 𝟙 T) (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
-    {G : Modules.{u, u} B S hS (D.space T₀).obj (D.space T₀).property}
+    (he : e = 𝟙 T) (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    {G : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2}
     (ψ : (modulePullback B S hS (D.relativeMap σ)).obj F ⟶ G)
     (θ : (modulePullback B S hS (D.relativeMap e)).obj F ⟶ F)
     (hih : D.relativeMap σ ≫ D.relativeMap e = D.relativeMap σ)
@@ -239,7 +239,7 @@ theorem map_autOf_comp_of_eq {T₀ T : SchemesOver D.Y} (σ : T₀ ⟶ T) (e : T
 /-- `AlgebraicGeometry.Space.CoherentSituation.fibre_comp_autOf_of_eq` for module comparisons
 written through the identity law. -/
 theorem fibre_comp_autOf_of_eq_aux {T : SchemesOver D.Y} (g k : T ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) (αa αb : F ⟶ F)
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) (αa αb : F ⟶ F)
     (θm : (modulePullback B S hS (D.relativeMap g)).obj F ⟶ F)
     (hih₁ : D.relativeMap (𝟙 T) ≫ D.relativeMap g = D.relativeMap k)
     (hih₂ : D.relativeMap g ≫ D.relativeMap (𝟙 T) = D.relativeMap k)
@@ -264,7 +264,7 @@ theorem fibre_comp_autOf_of_eq_aux {T : SchemesOver D.Y} (g k : T ⟶ T)
 /-- `AlgebraicGeometry.Space.CoherentSituation.fibre_comp_autOf_of_eq` over the identity
 itself. -/
 theorem fibre_comp_autOf_of_eq_refl {T : SchemesOver D.Y} (g k : T ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (θa θb : (modulePullback B S hS (D.relativeMap (𝟙 T))).obj F ⟶ F)
     (θm : (modulePullback B S hS (D.relativeMap g)).obj F ⟶ F)
     (hih₁ : D.relativeMap (𝟙 T) ≫ D.relativeMap g = D.relativeMap k)
@@ -283,7 +283,7 @@ theorem fibre_comp_autOf_of_eq_refl {T : SchemesOver D.Y} (g k : T ⟶ T)
 `b ≫ m = m ≫ a` with `a`, `b` over the identity and `m` over `g`, the module comparisons satisfy
 `θ_m ≫ α_b = g^* α_a ≫ θ_m`. -/
 theorem fibre_comp_autOf_of_eq {T : SchemesOver D.Y} (g k ea eb : T ⟶ T) (ha : ea = 𝟙 T)
-    (hb : eb = 𝟙 T) (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (hb : eb = 𝟙 T) (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (θa : (modulePullback B S hS (D.relativeMap ea)).obj F ⟶ F)
     (θb : (modulePullback B S hS (D.relativeMap eb)).obj F ⟶ F)
     (θm : (modulePullback B S hS (D.relativeMap g)).obj F ⟶ F)
@@ -300,7 +300,7 @@ theorem fibre_comp_autOf_of_eq {T : SchemesOver D.Y} (g k ea eb : T ⟶ T) (ha :
 
 /-- **A module automorphism determines its module comparison.** -/
 theorem eq_of_autOf_eq {T : SchemesOver D.Y} (e : T ⟶ T) (he : e = 𝟙 T)
-    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (θ θ' : (modulePullback B S hS (D.relativeMap e)).obj F ⟶ F)
     (h : D.autOf e he F θ = D.autOf e he F θ') : θ = θ' :=
   (cancel_epi (inv (D.idAppOf e he F))).1 h

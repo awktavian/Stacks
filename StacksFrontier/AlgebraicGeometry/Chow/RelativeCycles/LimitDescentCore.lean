@@ -147,7 +147,7 @@ theorem exists_relativeCycles_baseChangeFamily_eq_of_pullbackInCycleClassImage {
     IsPullback.of_horiz_isIso ⟨by rw [Category.comp_id]; exact R2.isoIsPullback_hom_snd _ _ R1⟩
   let C'' := FreeAbelianGroup.map (fun Z ↦ Z.ofIsPullback sqσ) C'
   have hα' : cycleClassMap pⱼ r C'' ∈ relativeCycles pⱼ r := by
-    have h := (relativeCycleClassMap pⱼ C'').property
+    have h := (relativeCycleClassMap pⱼ C'').2
     rwa [relativeCycleClassMap_val] at h
   -- Step 4: the base change of this cycle class to `S ×_{S_a} T_a` is the base change of `α`.
   let τ := pullback.snd (c.π.app a.left) gⱼ

@@ -52,6 +52,12 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u w
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] enoughInjectives_sheaf_smallEtale hasExt_sheaf_smallEtale
@@ -85,7 +91,7 @@ theorem picardPreimageH2Vanishes_of_hasRelativeDimensionLE_one (D : CoherentSitu
   have hvan := isZero_rightDerived_globalSections_modulePullback_of_torAmplitude B S hS T.left hT
     p hppr.2.1.2 (isQuasiSeparated_of_isSeparated B S hS hppr.1) hpfl
     (fun K _ i hi =>
-      isZero_homology_derivedTensor_pushforward_structureModule_of_hasRelativeDimensionLE_one
+      isZero_homology_derivedTensor_derivedModulePushforward_structureModule_of_hasRelativeDimensionLE_one
         T.left p hppr hpfl hpfp hpd K i hi)
     K (isQuasicoherentOnSite_squareZeroConormalModule g.left hg) 2 le_rfl
   let Z := squareZeroPreimageSpace B S hS g.left hg q
@@ -93,7 +99,7 @@ theorem picardPreimageH2Vanishes_of_hasRelativeDimensionLE_one (D : CoherentSitu
     (squareZeroSubspace B S hS g.left hg))).obj (conormalModule B S hS
       ((schemeSpaceFunctor B S hS).obj T'.left) (squareZeroSubspace B S hS g.left hg))
   have : HasInjectiveResolutions (SheafOfModules.{u} (structureRingSheaf B S hS Z)) :=
-    hasInjectiveResolutions_modules B S hS Z.obj Z.property
+    hasInjectiveResolutions_modules B S hS Z.1 Z.2
   have hvanG : IsZero (((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       (structureRingSheaf B S hS Z)).rightDerived 2).obj G) :=
     IsZero.of_iso hvan (((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}

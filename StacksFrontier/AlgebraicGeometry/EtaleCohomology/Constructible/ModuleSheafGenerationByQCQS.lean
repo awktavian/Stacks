@@ -86,7 +86,7 @@ public abbrev DistinguishedSections (S : Stacks.QuasiCompactObjectsSituation C)
     (R : Type r) [Ring R] (F : Sheaf S.topology (ModuleCat.{max u v w} R)) :
     Type max u v w :=
   Σ U : {U : C // U ∈ S.objects},
-    (forget (ModuleCat.{max u v w} R)).obj (F.obj.obj (op U.val))
+    (forget (ModuleCat.{max u v w} R)).obj (F.obj.obj (op U.1))
 
 /-- **A family of sheaves corepresenting sections at a covering collection of objects is jointly
 epimorphic.** Let the distinguished objects of `S` cover every object of the site and let `P U`
@@ -141,13 +141,13 @@ public theorem exists_epi_sigma_of_coyonedaSections
     (F : Sheaf S.topology (ModuleCat.{max u v w} R)) :
     ∃ (A : Type max u v w) (U : A → C), (∀ a, U a ∈ S.objects) ∧
       ∃ p : (∐ fun a => P (U a)) ⟶ F, Epi p := by
-  refine ⟨DistinguishedSections S R F, fun q => q.1.val, fun q => q.1.property,
-    Limits.Sigma.desc fun q => (ε q.1.val).inv.app F q.2, ⟨fun {G} x y hxy => ?_⟩⟩
+  refine ⟨DistinguishedSections S R F, fun q => q.1.1, fun q => q.1.2,
+    Limits.Sigma.desc fun q => (ε q.1.1).inv.app F q.2, ⟨fun {G} x y hxy => ?_⟩⟩
   refine hom_ext_of_coyonedaSections_of_hasEnoughObjects S hEnough R P ε x y fun U hU φ => ?_
-  have hφ : Limits.Sigma.ι (fun q : DistinguishedSections S R F => P q.1.val)
+  have hφ : Limits.Sigma.ι (fun q : DistinguishedSections S R F => P q.1.1)
         ⟨⟨U, hU⟩, (ε U).hom.app F φ⟩ ≫
-      Limits.Sigma.desc (fun q : DistinguishedSections S R F => (ε q.1.val).inv.app F q.2) = φ := by
-    rw [Limits.Sigma.ι_comp_desc, Iso.hom_inv_id_app_apply]
+      Limits.Sigma.desc (fun q : DistinguishedSections S R F => (ε q.1.1).inv.app F q.2) = φ := by
+    rw [Limits.Sigma.ι_desc, Iso.hom_inv_id_app_apply]
   rw [← hφ, Category.assoc, Category.assoc, hxy]
 
 end CategoryTheory.Sheaf
@@ -160,7 +160,7 @@ corepresent sections. This is `AlgebraicGeometry.SmallEtale.hasSheafify_moduleCa
 universe pinned to the ring universe, so that it applies as an instance. -/
 public theorem smallEtaleHasSheafifyModuleMax (B : BigEtaleSite.{u}) (X : B.Scheme)
     (Λ : Type r) [CommRing Λ] :
-    HasSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ) :=
+    HasSheafify (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ) :=
   SmallEtale.hasSheafify_moduleCat.{u, r, r} B X Λ
 
 /-- Sheaves of `Λ`-modules on the small étale site of `X` have all colimits of size
@@ -168,7 +168,7 @@ public theorem smallEtaleHasSheafifyModuleMax (B : BigEtaleSite.{u}) (X : B.Sche
 public theorem smallEtaleHasColimitsOfSizeModuleMax (B : BigEtaleSite.{u}) (X : B.Scheme)
     (Λ : Type r) [CommRing Λ] :
     HasColimitsOfSize.{max (u + 1) r, max (u + 1) r}
-      (Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)) :=
+      (Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ)) :=
   let : HasColimitsOfSize.{max (u + 1) r, max (u + 1) r} (ModuleCat.{max (u + 1) r} Λ) :=
     inferInstance
   CategoryTheory.Sheaf.instHasColimitsOfSize
@@ -195,8 +195,8 @@ exactly at the quasi-compact objects. -/
 @[stacks 093B "part (2), sheaves of modules, generation by qcqs étale objects"]
 public theorem exists_epi_sigma_moduleShriekConstant_qcqs (B : BigEtaleSite.{u}) (X : B.Scheme)
     (Λ : Type r) [CommRing Λ]
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)) :
-    ∃ (A : Type max (u + 1) r) (U : A → SmallEtale B X.obj X.property),
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ)) :
+    ∃ (A : Type max (u + 1) r) (U : A → SmallEtale B X.1 X.property),
       (∀ a, IsQCQSEtaleObject B X (U a)) ∧
         ∃ p : (∐ fun a => moduleShriekConstant.{u, r, r} B X Λ (U a)) ⟶ F, Epi p :=
   Sheaf.exists_epi_sigma_of_coyonedaSections.{u, u + 1, r, r}

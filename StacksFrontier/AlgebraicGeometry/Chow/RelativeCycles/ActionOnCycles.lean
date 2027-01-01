@@ -78,7 +78,7 @@ theorem relativeDimension_comp_add_of_trdeg
   let : Algebra L M := (p.residueFieldMap x).hom.toAlgebra
   let : Algebra K M := ((p ≫ q).residueFieldMap x).hom.toAlgebra
   let : IsScalarTower K L M := IsScalarTower.of_algebraMap_eq fun a => by
-    change ((p ≫ q).residueFieldMap x).hom a =
+    show ((p ≫ q).residueFieldMap x).hom a =
       (p.residueFieldMap x).hom ((q.residueFieldMap (p x)).hom a)
     rw [Scheme.residueFieldMap_comp p q x]
     rfl
@@ -88,7 +88,7 @@ theorem relativeDimension_comp_add_of_trdeg
     RingHom.EssFiniteType.residueFieldMap (LocallyOfFiniteType.stalkMap p x)
   unfold relativeDimension
   simp only [Scheme.Hom.comp_apply]
-  change δ (q (p x)) +
+  show δ (q (p x)) +
       (Cardinal.toNat (Algebra.trdeg K M) : ℤ) =
     δ (q (p x)) + (Cardinal.toNat (Algebra.trdeg K L) : ℤ) + (r : ℤ)
   rw [← trdeg_add_eq K L (A := M),
@@ -245,14 +245,14 @@ theorem fiber_trdeg_eq {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f] 
       residueFieldMap_fiberToSpecResidueField_comm f x hy
     refine trdeg_toNat_eq_of_comm jEq (q.residueFieldMap z).hom e (f.residueFieldMap x).hom
       fun a => ?_
-    change e ((q.residueFieldMap z).hom (j.hom a)) = (f.residueFieldMap x).hom a
+    show e ((q.residueFieldMap z).hom (j.hom a)) = (f.residueFieldMap x).hom a
     calc
       e ((q.residueFieldMap z).hom (j.hom a)) =
           e ((i.residueFieldMap z).hom
             ((X.residueFieldCongr hix).inv.hom ((f.residueFieldMap x).hom a))) :=
         congrArg (fun t : CommRingCat.Hom _ _ => e (t.hom a)) hmaps
       _ = (f.residueFieldMap x).hom a := by
-        change (X.residueFieldCongr hix).hom.hom
+        show (X.residueFieldCongr hix).hom.hom
           (e₀.symm ((i.residueFieldMap z).hom
             ((X.residueFieldCongr hix).inv.hom ((f.residueFieldMap x).hom a)))) = _
         have he₀ (b : X.residueField (i z)) :
@@ -279,7 +279,7 @@ private theorem fiber_trdeg_eq_of_cycle_coeff {X Y : Scheme.{u}}
   let z : F := f.asFiber x
   let q := f.fiberToSpecResidueField y
   have : LocallyOfFiniteType q := by
-    change LocallyOfFiniteType (pullback.snd f (Y.fromSpecResidueField y))
+    show LocallyOfFiniteType (pullback.snd f (Y.fromSpecResidueField y))
     infer_instance
   let C := fieldChowSituation (Y.residueField y)
   have hrel : relativeDimension C.dimensionFunction q z = (r : ℤ) :=
@@ -315,7 +315,7 @@ private theorem fiber_preimage_affine_isCompact {X Y : Scheme.{u}}
       have heq := congrArg (fun k : V.toScheme ⟶ Y => k (g.fiberι su t))
         (Scheme.Hom.resLE_comp_ι f hVU)
       change U.ι (g (g.fiberι su t)) = f (V.ι (g.fiberι su t)) at heq
-      change f (V.ι (g.fiberι su t)) = s
+      show f (V.ι (g.fiberι su t)) = s
       rw [← heq, hgs]
       rfl⟩
   have hφ : Continuous φ := by
@@ -328,15 +328,15 @@ private theorem fiber_preimage_affine_isCompact {X Y : Scheme.{u}}
     ext z
     refine ⟨?_, fun hz => ?_⟩
     · rintro ⟨t, rfl⟩
-      change f.fiberι s (φ t) ∈ V
+      show f.fiberι s (φ t) ∈ V
       rw [hφι]
-      exact (g.fiberι su t).property
+      exact (g.fiberι su t).2
     · let v : V.toScheme := ⟨f.fiberι s z, hz⟩
       have hfx : f (V.ι v) = s := by
         simpa [v] using ((f.range_fiberι s).le ⟨z, rfl⟩ : f (f.fiberι s z) = s)
       have hgs : g v = su := by
         apply Subtype.ext
-        change (f.resLE U V hVU v).val = s
+        show (f.resLE U V hVU v).1 = s
         rwa [Scheme.Hom.coe_resLE_apply]
       let t : g.fiber su := (g.fiberHomeo su).symm ⟨v, hgs⟩
       refine ⟨t, ?_⟩
@@ -366,7 +366,7 @@ theorem capCoeff_locallyFiniteSupport {X Y : Scheme.{u}}
     Y.isBasis_affineOpens.exists_subset_of_mem_open hyO' hO'open
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (by simpa [y] using hyU) (f ⁻¹ᵁ (U : Y.Opens)).is_open'
+      (by simpa [y] using hyU) (f ⁻¹ᵁ (U : Y.Opens)).2
   let T : Set Y := {s | s ∈ (U : Set Y) ∧ (β : Y → ℤ) s ≠ 0}
   have hT : T.Finite := hβfinite.subset fun s hs => ⟨hO'O (hUO hs.1), hs.2⟩
   let E (s : Y) (hs : s ∈ (U : Set Y)) : Set (f.fiber s) :=
@@ -376,9 +376,9 @@ theorem capCoeff_locallyFiniteSupport {X Y : Scheme.{u}}
       ).finite_inter_support_of_isCompact
       (fiber_preimage_affine_isCompact f s U hU hs V hV hVU)).subset fun _ hz => ⟨hz.1, hz.2⟩
   let : Fintype {s : Y // s ∈ T} := hT.fintype
-  let (s : {s : Y // s ∈ T}) : Fintype (E s.val s.property.1) := (hE s.val s.property.1).fintype
-  let D := Σ s : {s : Y // s ∈ T}, {z : f.fiber s.val // z ∈ E s.val s.property.1}
-  let g : D → X := fun p => f.fiberι p.1.val p.2.val
+  let (s : {s : Y // s ∈ T}) : Fintype (E s.1 s.2.1) := (hE s.1 s.2.1).fintype
+  let D := Σ s : {s : Y // s ∈ T}, {z : f.fiber s.1 // z ∈ E s.1 s.2.1}
+  let g : D → X := fun p => f.fiberι p.1.1 p.2.1
   have hfiniteV : ((V : Set X) ∩ (capCoeff f α β).support).Finite := by
     apply (Set.finite_range g).subset
     intro x hx
@@ -388,11 +388,11 @@ theorem capCoeff_locallyFiniteSupport {X Y : Scheme.{u}}
     rcases mul_ne_zero_iff.mp hprod with ⟨hβx, hαx⟩
     let s : {s : Y // s ∈ T} := ⟨f x, hVU hx.1, hβx⟩
     let z : f.fiber (f x) := f.asFiber x
-    have hzE : z ∈ E s.val s.property.1 :=
+    have hzE : z ∈ E s.1 s.2.1 :=
       ⟨by simpa [z, s, Scheme.Hom.fiberι_asFiber] using hx.1, hαx⟩
     refine ⟨⟨s, ⟨z, hzE⟩⟩, ?_⟩
     simp [g, s, z, Scheme.Hom.fiberι_asFiber]
-  refine ⟨(V : Set X), V.is_open'.mem_nhds hxV, ?_⟩
+  refine ⟨(V : Set X), V.2.mem_nhds hxV, ?_⟩
   simpa [Function.mem_support] using hfiniteV
 
 /-- A nonzero component of the action has the expected delta-dimension. -/
@@ -407,11 +407,11 @@ theorem capCoeff_deltaDimension
     letI : LocallyOfFiniteType (f ≫ s) := inferInstance
     deltaDimension C (f ≫ s) Z = (r : ℤ) + e := by
   let x := Z.isIrreducible.genericPoint
-  obtain ⟨hβ, hα⟩ : β.val (f x) ≠ 0 ∧
+  obtain ⟨hβ, hα⟩ : β.1 (f x) ≠ 0 ∧
       (α (f x) : AlgebraicCycle (f.fiber (f x)) ℤ) (f.asFiber x) ≠ 0 :=
     mul_ne_zero_iff.mp hZ
   have hβrel : relativeDimension C.dimensionFunction s (f x) = (e : ℤ) :=
-    (mem_cyclesOfDimension_iff_forall_point C s e β.val).mp β.property (f x) hβ
+    (mem_cyclesOfDimension_iff_forall_point C s e β.1).mp β.2 (f x) hβ
   have hcomp := relativeDimension_comp_add_of_trdeg C.dimensionFunction f s x r
     (fiber_trdeg_eq_of_cycle_coeff f α x hα)
   rw [hβrel] at hcomp

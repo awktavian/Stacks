@@ -86,7 +86,7 @@ lemma closedInclusion_pushforward_stalk_isZero_of_not_mem_range
     (Z X : TopCat.{u}) (i : Z ⟶ X) (hi : Topology.IsClosedEmbedding i.hom)
     (𝒜 : TopCat.Sheaf AddCommGrpCat.{u} Z) (x : X)
     (hx : x ∉ Set.range i.hom) :
-    IsZero (Presheaf.stalk ((closedInclusionPushforward Z X i).obj 𝒜).obj x) :=
+    IsZero (Presheaf.stalk ((closedInclusionPushforward Z X i).obj 𝒜).1 x) :=
   IsZero.of_iso (isZero_zero AddCommGrpCat.{u})
     ((ClosedImmersionSheaves.isTerminalStalkPushforwardOfNotMemRange i 𝒜.property hi x
       hx).uniqueUpToIso HasZeroObject.zeroIsTerminal)

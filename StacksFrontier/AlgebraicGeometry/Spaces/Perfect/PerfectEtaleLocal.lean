@@ -46,14 +46,6 @@ structure map in both directions — the two structure sheaves agree on the nose
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_isDenseSubsite_postcompOverEquivalence_inverse
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -72,7 +64,7 @@ theorem coversTop_sigma_subtype {ι : Type w} {C : ι → Type u} [∀ i, Catego
     (hTop : K.CoversTop (fun x : Σ i, C i => (u x.1).obj x.2)) (p : ∀ i, C i → Prop)
     (hp : ∀ i (U : C i), ∃ S : Presieve U, Sieve.generate S ∈ J i U ∧
       ∀ ⦃V : C i⦄ (g : V ⟶ U), S g → p i V) :
-    K.CoversTop (fun x : {x : Σ i, C i // p x.1 x.2} => (u x.val.1).obj x.val.2) := by
+    K.CoversTop (fun x : {x : Σ i, C i // p x.1 x.2} => (u x.1.1).obj x.1.2) := by
   intro U
   apply K.transitive (hTop U)
   rintro V g ⟨⟨i, W⟩, ⟨k⟩⟩
@@ -143,24 +135,23 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Transfer
 
-variable (f : Y ⟶
-    X) (hf : IsEtale B S hS f.hom) (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
+variable (f : Y ⟶ X) (hf : IsEtale B S hS f.hom) (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
 
 /-- The structure sheaf of the small étale site of `X` restricted to the composite chart. -/
 abbrev postcompSliceRingX :=
-  (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).over
+  (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over
     ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)
 
 /-- The structure sheaf of the small étale site of `Y` restricted to the chart `V`. -/
 abbrev postcompSliceRingY :=
-  (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V
+  (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V
 
 /-- The structure map of restriction along the slice comparison of Stacks 04M0: the identity. -/
 abbrev postcompSliceRingMap :
     postcompSliceRingY B S hS V ⟶
     ((smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).functor.sheafPushforwardContinuous
-      RingCat.{u} ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)
-      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
+      RingCat.{u} ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)
+      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))).obj
       (postcompSliceRingX B S hS f hf V) :=
   𝟙 _
@@ -169,10 +160,9 @@ abbrev postcompSliceRingMap :
 abbrev postcompSliceRingMapInv :
     postcompSliceRingX B S hS f hf V ⟶
     ((smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).inverse.sheafPushforwardContinuous
-      RingCat.{u} ((smallEtaleRingedSite B S hS X.obj X.property).J.over
+      RingCat.{u} ((smallEtaleRingedSite B S hS X.1 X.2).J.over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))
-      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)).obj (postcompSliceRingY B
-          S hS V) :=
+      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)).obj (postcompSliceRingY B S hS V) :=
   𝟙 _
 
 /-- The counit of the slice equivalence, whiskered into the structure sheaf of the composite
@@ -217,13 +207,12 @@ abbrev postcompSliceModuleEquivalence :
 read through the slice equivalence.**  Both have the same sections over every object. -/
 def overEtaleModulePullbackIso :
     SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V) ⋙
       (postcompSliceModuleEquivalence B S hS f hf V).functor ≅
     etaleModulePullback B S hS f hf ⋙
       SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O) V :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) V :=
   NatIso.ofComponents
     (fun M => (SheafOfModules.fullyFaithfulForget _).preimageIso
       (PresheafOfModules.isoMk (fun _ => Iso.refl _) (by intro A A' a; ext; rfl)))
@@ -239,18 +228,14 @@ def postcompSliceUnitIso :
     (PresheafOfModules.isoMk (fun _ => Iso.refl _) (by intro A A' a; ext; rfl))
 
 /-- The inverse of the slice equivalence on sheaves of modules is additive. -/
-theorem postcompSliceModuleEquivalence_inverse_additive :
+instance postcompSliceModuleEquivalence_inverse_additive :
     (postcompSliceModuleEquivalence B S hS f hf V).inverse.Additive :=
   Functor.additive_of_preserves_binary_products _
 
-attribute [local instance] AlgebraicGeometry.Space.postcompSliceModuleEquivalence_inverse_additive
-
 /-- The slice equivalence on sheaves of modules is additive. -/
-theorem postcompSliceModuleEquivalence_functor_additive :
+instance postcompSliceModuleEquivalence_functor_additive :
     (postcompSliceModuleEquivalence B S hS f hf V).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
-
-attribute [local instance] AlgebraicGeometry.Space.postcompSliceModuleEquivalence_functor_additive
 
 /-- **A strictly perfect model of `E|_Y` over a chart `V` of `Y` gives one of `E` over the
 composite chart of `X`.**  The model is carried across by the slice equivalence of Stacks 04M0,
@@ -258,27 +243,26 @@ which is exact and matches up the two structure sheaves, and the restriction of 
 is carried to the restriction of `E` to the composite chart by
 `AlgebraicGeometry.Space.overEtaleModulePullbackIso`. -/
 theorem exists_strictlyPerfect_model_postcomp
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (P : CochainComplex (SheafOfModules.{u} (postcompSliceRingY B S hS V)) ℤ)
     (hP : IsStrictlyPerfect (postcompSliceRingY B S hS V) P)
     (α : DerivedCategory.Q.obj P ≅
       (SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
           V).mapDerivedCategory.obj
         ((etaleModulePullback B S hS f hf).mapDerivedCategory.obj E)) :
     ∃ P' : CochainComplex (SheafOfModules.{u} (postcompSliceRingX B S hS f hf V)) ℤ,
       IsStrictlyPerfect (postcompSliceRingX B S hS f hf V) P' ∧
         Nonempty (DerivedCategory.Q.obj P' ≅
           (SheafOfModules.overFunctor.{u}
-            (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS X.obj X.property).O)
+            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
               ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)).mapDerivedCategory.obj E) := by
   let e := postcompSliceModuleEquivalence B S hS f hf V
   let G := e.inverse
   let oY := SheafOfModules.overFunctor.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) V
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) V
   let oX := SheafOfModules.overFunctor.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)
   let pull := etaleModulePullback B S hS f hf
   -- the module-level identification `oX ≅ pull ⋙ oY ⋙ G`
@@ -294,17 +278,13 @@ theorem exists_strictlyPerfect_model_postcomp
 
 end Transfer
 
-attribute [local instance] AlgebraicGeometry.Space.postcompSliceModuleEquivalence_functor_additive
-
-attribute [local instance] AlgebraicGeometry.Space.postcompSliceModuleEquivalence_inverse_additive
-
 section Restriction
 
 variable (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
 
 /-- The slice equivalence of Stacks 04M0 carries the structure sheaf to the structure sheaf: both
 have the same sections over every object. -/
-def postcompSliceUnitIsoFunctor (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) :
+def postcompSliceUnitIsoFunctor (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) :
     (postcompSliceModuleEquivalence B S hS f hf V).functor.obj
         (SheafOfModules.unit (postcompSliceRingX B S hS f hf V)) ≅
       SheafOfModules.unit (postcompSliceRingY B S hS V) :=
@@ -314,27 +294,26 @@ def postcompSliceUnitIsoFunctor (V : (smallEtaleRingedSite B S hS Y.obj Y.proper
 /-- **A strictly perfect model of `E` over the composite chart of `X` gives one of `E|_Y` over the
 chart `V` of `Y`**, carried across by the slice equivalence of Stacks 04M0. -/
 theorem exists_strictlyPerfect_model_of_postcomp
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
     (P : CochainComplex (SheafOfModules.{u} (postcompSliceRingX B S hS f hf V)) ℤ)
     (hP : IsStrictlyPerfect (postcompSliceRingX B S hS f hf V) P)
     (α : DerivedCategory.Q.obj P ≅
       (SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
           ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)).mapDerivedCategory.obj E) :
     ∃ P' : CochainComplex (SheafOfModules.{u} (postcompSliceRingY B S hS V)) ℤ,
       IsStrictlyPerfect (postcompSliceRingY B S hS V) P' ∧
         Nonempty (DerivedCategory.Q.obj P' ≅
           (SheafOfModules.overFunctor.{u}
-            (Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
               V).mapDerivedCategory.obj
             ((etaleModulePullback B S hS f hf).mapDerivedCategory.obj E)) := by
   let F := (postcompSliceModuleEquivalence B S hS f hf V).functor
   let oY := SheafOfModules.overFunctor.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) V
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) V
   let oX := SheafOfModules.overFunctor.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)
   let pull := etaleModulePullback B S hS f hf
   refine ⟨(F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P,
@@ -361,13 +340,13 @@ private def isoOfQuasiIsoMapDerivedCategory {C₁ : Type*} [Category C₁] [Abel
 
 /-- A cover of the composite chart of `X` pulls back to a cover of the chart of `Y`. -/
 private theorem generate_functorPullback_postcomp_mem
-    (W : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
+    (W : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
     (T : Presieve ((smallEtaleRingedSitePostcomp B S hS f hf).obj W))
-    (hT : Sieve.generate T ∈ (smallEtaleRingedSite B S hS X.obj X.property).J
+    (hT : Sieve.generate T ∈ (smallEtaleRingedSite B S hS X.1 X.2).J
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj W)) :
     Sieve.generate
       ((Sieve.generate T).functorPullback (smallEtaleRingedSitePostcomp B S hS f hf)).arrows ∈
-        (smallEtaleRingedSite B S hS Y.obj Y.property).J W := by
+        (smallEtaleRingedSite B S hS Y.1 Y.2).J W := by
   rw [Sieve.generate_sieve]
   exact SmallEtale.smallEtalePostcomp_cover_lift B S hS f hf W _ hT
 
@@ -377,9 +356,9 @@ composite chart of `X` carrying strictly perfect models lifts to a covering of t
 the arrows of the lifted covering and are carried across by the slice equivalence of
 Stacks 04M0. -/
 theorem isPerfect_etaleModulePullback_standard
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E) :
-    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) :
+    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect
       ((etaleModulePullback B S hS f hf).mapDerivedCategory.obj E) := by
   refine RingedSite.isPerfect_of_forall_coveringFamily_strictlyPerfect_general _ _ (fun W => ?_)
   obtain ⟨K, hK, ⟨eK⟩⟩ := hE
@@ -396,9 +375,9 @@ perfectness: the local approximations over a covering of the composite chart of 
 along the arrows of the lifted covering of the chart of `Y` and are carried across by the slice
 equivalence of Stacks 04M0, which is exact. -/
 theorem isPseudoCoherentFrom_etaleModulePullback
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (m : ℤ)
-    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m) :
-    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherentFrom
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (m : ℤ)
+    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m) :
+    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherentFrom
       ((etaleModulePullback B S hS f hf).mapDerivedCategory.obj E) m := by
   obtain ⟨K, hK, ⟨eK⟩⟩ := hE
   let pull := etaleModulePullback B S hS f hf
@@ -408,25 +387,25 @@ theorem isPseudoCoherentFrom_etaleModulePullback
   refine ⟨_, generate_functorPullback_postcomp_mem B S hS f hf W T hT, ?_⟩
   · rintro V g ⟨Z, h, s, hs, -⟩
     obtain ⟨P, hP, α, hiso, hepi⟩ := hmod s hs
-    let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O
+    let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O
     let M := SheafOfModules.overMap.{u} R h
     let F := (postcompSliceModuleEquivalence B S hS f hf V).functor
     let c₁ : (M.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-          ((smallEtaleRingedSite B S hS X.obj X.property).restrictComplex K Z) ≅
-        (smallEtaleRingedSite B S hS X.obj X.property).restrictComplex K
+          ((smallEtaleRingedSite B S hS X.1 X.2).restrictComplex K Z) ≅
+        (smallEtaleRingedSite B S hS X.1 X.2).restrictComplex K
           ((smallEtaleRingedSitePostcomp B S hS f hf).obj V) :=
       (Stacks.SheafOfModules.overFunctorMapComplexIso.{u} R h).app K
     let c₂ : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-          ((smallEtaleRingedSite B S hS X.obj X.property).restrictComplex K
+          ((smallEtaleRingedSite B S hS X.1 X.2).restrictComplex K
             ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)) ≅
-        (smallEtaleRingedSite B S hS Y.obj Y.property).restrictComplex
+        (smallEtaleRingedSite B S hS Y.1 Y.2).restrictComplex
           ((pull.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) V :=
       (Functor.mapHomologicalComplexCompIso (overEtaleModulePullbackIso B S hS f hf V)
           (ComplexShape.up ℤ)).app K ≪≫
         ((Functor.mapHomologicalComplexCompIso (Iso.refl _) (ComplexShape.up ℤ)).app K).symm
     let β : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
           ((M.mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ⟶
-        (smallEtaleRingedSite B S hS Y.obj Y.property).restrictComplex
+        (smallEtaleRingedSite B S hS Y.1 Y.2).restrictComplex
           ((pull.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) V :=
       (F.mapHomologicalComplex (ComplexShape.up ℤ)).map
           ((M.mapHomologicalComplex (ComplexShape.up ℤ)).map α ≫ c₁.hom) ≫ c₂.hom
@@ -466,25 +445,24 @@ model is carried to `X` by `AlgebraicGeometry.Space.exists_strictlyPerfect_model
 Stacks 08G6, part (1). -/
 theorem isPerfect_of_forall_isPerfect_etaleModulePullback {ι : Type*}
     (Y : ι → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X) (hf : ∀ i, IsEtale B S hS (f i).hom)
-    (hcov : (smallEtaleRingedSite B S hS X.obj X.property).J.CoversTop
-      (fun x : Σ i, (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).C =>
+    (hcov : (smallEtaleRingedSite B S hS X.1 X.2).J.CoversTop
+      (fun x : Σ i, (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).C =>
         (smallEtaleRingedSitePostcomp B S hS (f x.1) (hf x.1)).obj x.2))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (hE : ∀ i, (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).IsPerfect
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hE : ∀ i, (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).IsPerfect
       ((etaleModulePullback B S hS (f i) (hf i)).mapDerivedCategory.obj E)) :
-    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E := by
+    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E := by
   classical
-  let p : ∀ i, (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).C → Prop := fun i W =>
+  let p : ∀ i, (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).C → Prop := fun i W =>
     ∃ P : CochainComplex (SheafOfModules.{u} (postcompSliceRingY B S hS W)) ℤ,
       IsStrictlyPerfect (postcompSliceRingY B S hS W) P ∧
         Nonempty (DerivedCategory.Q.obj P ≅
           (SheafOfModules.overFunctor.{u}
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).O) W).mapDerivedCategory.obj
+              (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).O) W).mapDerivedCategory.obj
             ((etaleModulePullback B S hS (f i) (hf i)).mapDerivedCategory.obj E))
-  have hp : ∀ i (U : (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).C),
-      ∃ T : Presieve U, Sieve.generate T ∈ (smallEtaleRingedSite B S hS (Y i).obj
-          (Y i).property).J U ∧
+  have hp : ∀ i (U : (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).C),
+      ∃ T : Presieve U, Sieve.generate T ∈ (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).J U ∧
         ∀ ⦃V⦄ (g : V ⟶ U), T g → p i V := by
     intro i U
     obtain ⟨K, hK, ⟨eK⟩⟩ := hE i
@@ -493,19 +471,17 @@ theorem isPerfect_of_forall_isPerfect_etaleModulePullback {ι : Type*}
     obtain ⟨P, hP, q, hq⟩ := hmod g hg
     exact ⟨P, hP, ⟨isoOfQuasiIsoMapDerivedCategory _ q eK⟩⟩
   have : ∀ i, (smallEtaleRingedSitePostcomp B S hS (f i) (hf i)).IsContinuous
-      (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).J (smallEtaleRingedSite B S hS X.obj
-          X.property).J :=
+      (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).J (smallEtaleRingedSite B S hS X.1 X.2).J :=
     fun i => smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS (f i) (hf i)
   refine RingedSite.isPerfect_of_forall_coveringFamily_strictlyPerfect_general _ E
     (fun U => ⟨(Sieve.ofObjects
-      (fun x : {x : Σ i, (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).C // p x.1 x.2} =>
-        (smallEtaleRingedSitePostcomp B S hS (f x.val.1) (hf x.val.1)).obj x.val.2)
-            U).arrows, ?_, ?_⟩)
+      (fun x : {x : Σ i, (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).C // p x.1 x.2} =>
+        (smallEtaleRingedSitePostcomp B S hS (f x.1.1) (hf x.1.1)).obj x.1.2) U).arrows, ?_, ?_⟩)
   · rw [Sieve.generate_sieve]
     exact GrothendieckTopology.coversTop_sigma_subtype
       (fun i => smallEtaleRingedSitePostcomp B S hS (f i) (hf i))
-      (fun i => (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).J)
-      (smallEtaleRingedSite B S hS X.obj X.property).J hcov p hp U
+      (fun i => (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).J)
+      (smallEtaleRingedSite B S hS X.1 X.2).J hcov p hp U
   · rintro V g ⟨⟨⟨i, W⟩, P, hP, ⟨α⟩⟩, ⟨k⟩⟩
     obtain ⟨P', hP', ⟨α'⟩⟩ := exists_strictlyPerfect_model_postcomp B S hS (f i) (hf i) W E P hP α
     exact RingedSite.exists_strictlyPerfect_model_of_hom _ E k P' hP' α'

@@ -98,13 +98,6 @@ differentials of `A`.  The ingredient for the first is
 * [Stacks Project, Proposition 60.21.1, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -184,7 +177,7 @@ theorem levelDiffSections_smul_def (e : ℕ) (a : (D : Type u)) (w : L.levelDiff
 condition of `...SmallSite.levelRingLimit` read through `ringEquiv`. -/
 theorem levelCrysRingHom_restrict (e : ℕ) (a : (D : Type u)) :
     crysSheafRingMap (L.levelStep e) (L.levelCrysRingHom (e + 1) a) = L.levelCrysRingHom e a :=
-  (L.ringEquiv a).property (homOfLE (Nat.le_succ e))
+  (L.ringEquiv a).2 (homOfLE (Nat.le_succ e))
 
 /-- **The restriction of differentials along a step of the system is `D`-linear**: it is
 semilinear for the restriction of the section rings by
@@ -219,7 +212,7 @@ def levelDerivationFun (e : ℕ) (x : (D : Type u)) : L.levelDiffSections e :=
 theorem levelDerivationFun_add (e : ℕ) (x y : (D : Type u)) :
     L.levelDerivationFun e (x + y) =
       L.levelDerivationFun e x + L.levelDerivationFun e y := by
-  change crysDerivation (L.levelSystem.obj e).obj (L.levelCrysRingHom e (x + y)) = _
+  show crysDerivation (L.levelSystem.obj e).obj (L.levelCrysRingHom e (x + y)) = _
   rw [map_add]
   exact sheafApp_add _ _ _ ⊤ _ _
 
@@ -299,8 +292,8 @@ end LevelScalars07JG
 namespace LevelForms07JG
 
 variable {S : GlobalCrystallineSituation.{u}} {A : Type u} [CommRing A] {D : DividedPowerRing.{u}}
-  {g : A →+* D} {Omega : Type u} [AddCommGroup Omega] [Module D Omega]
-  {d : DividedPowerDerivation A D g Omega}
+  {g : A →+* D} {Omega : Type u} [AddCommGroup Omega] [Module D Omega] [Module Dᵐᵒᵖ Omega]
+  [IsCentralScalar D Omega] {d : DividedPowerDerivation A D g Omega}
   (L : LevelScalars07JG S D)
   (hdp : ∀ e : ℕ, DividedPowers.IsDPMorphism D.dividedPowers
     (crysDividedPowers S (L.levelSystem.obj e).obj) (L.levelCrysRingHom e))
@@ -330,10 +323,10 @@ theorem levelDiffRestrict_universalLift (e : ℕ) :
       universalLift L hdp hbase huniv (d := d) e := by
   refine (huniv (L.levelDiffSections e)
     (L.levelDPDerivation (g := g) e (hdp e) (hbase e))).unique (fun a ↦ ?_) (fun a ↦ ?_)
-  · change crysDiffSectionsMap (L.levelStep e)
+  · show crysDiffSectionsMap (L.levelStep e)
         (universalLift L hdp hbase huniv (d := d) (e + 1) (d a)) = _
     rw [universalLift_derivation]
-    change crysDiffSectionsMap (L.levelStep e)
+    show crysDiffSectionsMap (L.levelStep e)
         (crysDerivation (L.levelSystem.obj (e + 1)).obj (L.levelCrysRingHom (e + 1) a)) = _
     rw [crysDiffSectionsMap_crysDerivation, L.levelCrysRingHom_restrict]
     rfl
@@ -366,8 +359,6 @@ theorem crysDiffSectionsMap_omegaMapOfUniversal (e : ℕ) (w : Omega) :
       omegaMapOfUniversal L hdp hbase huniv (d := d) e w :=
   congrArg (fun f : Omega →ₗ[(D : Type u)] L.levelDiffSections e ↦ f w)
     (levelDiffRestrict_universalLift L hdp hbase huniv e)
-
-variable [Module Dᵐᵒᵖ Omega] [IsCentralScalar D Omega]
 
 /-- **The differentials datum of [Stacks, Lemma 60.17.3, Tag 07JG] over a system of levels,
 constructed** from three inputs about the scalars alone:

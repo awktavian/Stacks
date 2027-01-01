@@ -43,8 +43,8 @@ shows that this restriction is necessary.
 *The correction.* The source's ideal sheaves are arbitrary, and then the correspondence is false:
 on the spectrum of a local ring there is a weak ideal of definition with zero global sections which
 is non-zero on a basic open avoiding the closed point
-(`StacksFrontier.AlgebraicGeometry.FormalScheme.WeakIdealOfDefinitionNotCutOut`), while the kernel
-of a thickening is cut out by its sections over every affine formal open
+(`StacksFrontier.AlgebraicGeometry.FormalScheme.WeakIdealOfDefinitionNotCutOut`), while the kernel of
+a thickening is cut out by its sections over every affine formal open
 (`AlgebraicGeometry.LocallyTopologicallyRingedSpace.IdealSheaf.isCutOutOn_ker_of_isThickening`).
 The condition `IdealSheaf.IsCutOutOn` — over an affine formal open `𝔘 ≅ Spfw A`, `ℐ|_𝔘` is the
 kernel of the quotient point `Spec (A/ℐ(𝔘)) → 𝔘` — is the formal analogue of quasi-coherence and
@@ -160,20 +160,20 @@ variable {𝔛}
 /-- The thickening `(𝔛, 𝒪_𝔛/ℐ) → h_𝔛` attached to a weak ideal of definition. -/
 noncomputable def WeakIdealOfDefinition.thickening (I : 𝔛.WeakIdealOfDefinition) :
     𝔛.Thickening where
-  scheme := I.val.quotientScheme I.property.1 I.property.2
-  hom := I.val.quotientMorphism I.property.1 I.property.2 𝔛.property
-  isThickening := I.val.isThickening_presheaf_quotientMorphism I.property.1 I.property.2 𝔛.property
+  scheme := I.1.quotientScheme I.2.1 I.2.2
+  hom := I.1.quotientMorphism I.2.1 I.2.2 𝔛.property
+  isThickening := I.1.isThickening_presheaf_quotientMorphism I.2.1 I.2.2 𝔛.property
 
 /-- The morphism `Z → 𝔛` underlying the thickening attached to `ℐ` is the quotient point
 `(𝔛, 𝒪_𝔛/ℐ) → 𝔛`. -/
 theorem WeakIdealOfDefinition.thickening_point (I : 𝔛.WeakIdealOfDefinition) :
-    I.thickening.point = I.val.quotientPoint I.property.1 I.property.2 𝔛.property :=
+    I.thickening.point = I.1.quotientPoint I.2.1 I.2.2 𝔛.property :=
   rfl
 
 /-- The kernel of the thickening attached to `ℐ` is `ℐ`. -/
 theorem WeakIdealOfDefinition.thickening_ideal (I : 𝔛.WeakIdealOfDefinition) :
-    I.thickening.ideal = I.val :=
-  I.val.ker_quotientPoint I.property.1 I.property.2 𝔛.property
+    I.thickening.ideal = I.1 :=
+  I.1.ker_quotientPoint I.2.1 I.2.2 𝔛.property
 
 /-- Every thickening is isomorphic over `h_𝔛` to the thickening attached to its kernel. -/
 theorem Thickening.equiv_thickening_ideal (Z : 𝔛.Thickening) :
@@ -182,16 +182,15 @@ theorem Thickening.equiv_thickening_ideal (Z : 𝔛.Thickening) :
         𝔛.WeakIdealOfDefinition) ≈ Z := by
   set I : 𝔛.WeakIdealOfDefinition :=
     ⟨Z.ideal, Z.isWeakIdealOfDefinitionOn_ideal, Z.isCutOutOn_ideal⟩
-  have hq : I.val.Kills (I.val.quotientPoint I.property.1 I.property.2 𝔛.property) :=
-    I.val.kills_quotientPoint I.property.1 I.property.2 𝔛.property
+  have hq : I.1.Kills (I.1.quotientPoint I.2.1 I.2.2 𝔛.property) :=
+    I.1.kills_quotientPoint I.2.1 I.2.2 𝔛.property
   obtain ⟨l, hl, -⟩ := IdealSheaf.existsUnique_factor_of_kills_ker_of_isThickening
     Z.isThickening _ hq
-  obtain ⟨k, hk, -⟩ := I.val.existsUnique_quotientPoint_factor I.property.1 I.property.2 𝔛.property
+  obtain ⟨k, hk, -⟩ := I.1.existsUnique_quotientPoint_factor I.2.1 I.2.2 𝔛.property
     Z.point (IdealSheaf.kills_ker Z.point)
   obtain ⟨z₀, -, hZuniq⟩ := IdealSheaf.existsUnique_factor_of_kills_ker_of_isThickening
     Z.isThickening Z.point (IdealSheaf.kills_ker Z.point)
-  obtain ⟨i₀, -, hIuniq⟩ := I.val.existsUnique_quotientPoint_factor I.property.1 I.property.2
-    𝔛.property
+  obtain ⟨i₀, -, hIuniq⟩ := I.1.existsUnique_quotientPoint_factor I.2.1 I.2.2 𝔛.property
     _ hq
   refine ⟨⟨l, k, ?_, ?_⟩, ?_⟩
   · exact (hIuniq _ ((IdealSheaf.schemeToLTRS_map_comp_assoc _ _ _).trans
@@ -228,7 +227,7 @@ noncomputable def weakIdealOfDefinitionEquivThickening :
 
 /-- The correspondence sends a thickening to its kernel ideal sheaf. -/
 theorem weakIdealOfDefinitionEquivThickening_symm_apply (Z : 𝔛.Thickening) :
-    ((weakIdealOfDefinitionEquivThickening 𝔛).symm ⟦Z⟧).val = Z.ideal :=
+    ((weakIdealOfDefinitionEquivThickening 𝔛).symm ⟦Z⟧).1 = Z.ideal :=
   rfl
 
 /-- The correspondence sends a weak ideal of definition `ℐ` to the thickening
@@ -244,13 +243,11 @@ it kills `ℐ`: `Z` is the closed subspace of `𝔛` cut out by `ℐ`. -/
 @[stacks 0AIV "the correspondence associates to ℐ the scheme Z = (𝔛, 𝒪_𝔛/ℐ) with the obvious \
 morphism to 𝔛: its kernel is ℐ and the points of 𝔛 killing ℐ are those factoring through it"]
 theorem ker_quotientPoint_and_existsUnique_factor (I : 𝔛.WeakIdealOfDefinition) :
-    IdealSheaf.ker I.thickening.point = I.val ∧
+    IdealSheaf.ker I.thickening.point = I.1 ∧
       ∀ {T : Scheme.{u}} (f : schemeToLTRSObj T ⟶ 𝔛.obj),
-        I.val.Kills f ↔ ∃! k : T ⟶ I.thickening.scheme,
-          schemeToLTRS.map k ≫ I.thickening.point = f :=
-  ⟨I.thickening_ideal,
-      fun f => ⟨I.val.existsUnique_quotientPoint_factor I.property.1 I.property.2 𝔛.property f,
-    fun ⟨_, hk, _⟩ => hk ▸ (I.val.kills_quotientPoint I.property.1 I.property.2 𝔛.property).comp _⟩⟩
+        I.1.Kills f ↔ ∃! k : T ⟶ I.thickening.scheme, schemeToLTRS.map k ≫ I.thickening.point = f :=
+  ⟨I.thickening_ideal, fun f => ⟨I.1.existsUnique_quotientPoint_factor I.2.1 I.2.2 𝔛.property f,
+    fun ⟨_, hk, _⟩ => hk ▸ (I.1.kills_quotientPoint I.2.1 I.2.2 𝔛.property).comp _⟩⟩
 
 /-- **Without the cut-out condition the correspondence of Stacks 0AIV fails.** There is a McQuillan
 formal scheme — the pseudo-discretisation of the spectrum of the dual numbers over the `2`-adic

@@ -39,14 +39,14 @@ variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Co
 `AlgebraicGeometry.Space.hasPointwiseRightKanExtension_comparisonFunctor` at `Λ X`, which
 instance search cannot find through the projection of `relocalizeSpace`. -/
 instance hasPointwiseRightKanExtension_comparisonFunctor_relocalize
-    (G : (SmallEtale B S hS ((relocalizeSpace B hT hS g X).obj))ᵒᵖ ⥤ Type u) :
+    (G : (SmallEtale B S hS ((relocalizeSpace B hT hS g X).1))ᵒᵖ ⥤ Type u) :
     (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.HasPointwiseRightKanExtension G :=
   hasPointwiseRightKanExtension_comparisonFunctor B S hS _ G
 
 /-- The comparison `cmp_X ⋙ Λ ≅ e_X ⋙ cmp_{Λ X}` on opposite categories. -/
 abbrev relocalizeComparisonOpIso :
     (comparisonFunctor B T hT X).op ⋙ (relocalizeSpacesEtale B hT hS g X).op ≅
-      (SmallEtale.relocalize B hT hS g X.obj X.property).functor.op ⋙
+      (SmallEtale.relocalize B hT hS g X.1 X.2).functor.op ⋙
         (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op :=
   NatIso.op (relocalizeComparisonIso B hT hS g X)
 
@@ -59,7 +59,7 @@ abbrev relocalizeRanIndex (W : SpacesEtale B T hT X) :
   StructuredArrow.post (op W) (comparisonFunctor B T hT X).op
       (relocalizeSpacesEtale B hT hS g X).op ⋙
     (StructuredArrow.mapNatIso (relocalizeComparisonOpIso B hT hS g X)).functor ⋙
-    StructuredArrow.pre _ (SmallEtale.relocalize B hT hS g X.obj X.property).functor.op
+    StructuredArrow.pre _ (SmallEtale.relocalize B hT hS g X.1 X.2).functor.op
       (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op
 
 /-- The functor between the indexing categories is an equivalence: `Λ` is fully faithful on
@@ -68,23 +68,22 @@ instance isEquivalence_relocalizeRanIndex (W : SpacesEtale B T hT X) :
     (relocalizeRanIndex B hT hS g X W).IsEquivalence := by
   have : (relocalizeSpacesEtale B hT hS g X).op.Full := inferInstance
   have : (relocalizeSpacesEtale B hT hS g X).op.Faithful := inferInstance
-  have : (SmallEtale.relocalize B hT hS g X.obj
-      X.property).functor.op.IsEquivalence := inferInstance
+  have : (SmallEtale.relocalize B hT hS g X.1 X.2).functor.op.IsEquivalence := inferInstance
   infer_instance
 
-variable (G : (SmallEtale B S hS ((relocalizeSpace B hT hS g X).obj))ᵒᵖ ⥤ Type u)
+variable (G : (SmallEtale B S hS ((relocalizeSpace B hT hS g X).1))ᵒᵖ ⥤ Type u)
 
 /-- The counit exhibiting `Λ ⋙ Ran_{cmp_{Λ X}} G` as a right extension of `e_X^* G` along
 `cmp_X`. -/
 def relocalizeRanCounit :
     (comparisonFunctor B T hT X).op ⋙ ((relocalizeSpacesEtale B hT hS g X).op ⋙
         (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.obj G) ⟶
-      (SmallEtale.relocalize B hT hS g X.obj X.property).functor.op ⋙ G :=
+      (SmallEtale.relocalize B hT hS g X.1 X.2).functor.op ⋙ G :=
   (Functor.associator _ _ _).inv ≫
     Functor.whiskerRight (relocalizeComparisonOpIso B hT hS g X).hom
       ((comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.obj G) ≫
     (Functor.associator _ _ _).hom ≫
-    Functor.whiskerLeft (SmallEtale.relocalize B hT hS g X.obj X.property).functor.op
+    Functor.whiskerLeft (SmallEtale.relocalize B hT hS g X.1 X.2).functor.op
       ((comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ranCounit.app G)
 
 /-- **`Λ ⋙ Ran_{cmp_{Λ X}} G` is a pointwise right Kan extension of `e_X^* G` along `cmp_X`.** -/
@@ -95,9 +94,10 @@ def relocalizeRan_isPointwiseRightKanExtension :
     ((ranChartIsLimit B S hS (relocalizeSpace B hT hS g X) G
       ((relocalizeSpacesEtale B hT hS g X).obj W.unop)).whiskerEquivalence
         (relocalizeRanIndex B hT hS g X W.unop).asEquivalence)
-    (Cone.ext (Iso.refl _) (fun j => by
+    (Cones.ext (Iso.refl _) (fun j => by
       dsimp [relocalizeRanCounit]
-      simp only [Category.id_comp, Functor.map_comp, Category.assoc]))
+      rw [Category.id_comp, ← Functor.map_comp_assoc]
+      rfl))
 
 /-- **Extension to the spaces-étale site commutes with relocalization**:
 `Λ ⋙ Ran_{cmp_{Λ X}} G ≅ Ran_{cmp_X} (e_X^* G)`. -/
@@ -105,7 +105,7 @@ def relocalizeRanIso :
     (relocalizeSpacesEtale B hT hS g X).op ⋙
         (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.obj G ≅
       (comparisonFunctor B T hT X).op.ran.obj
-        ((SmallEtale.relocalize B hT hS g X.obj X.property).functor.op ⋙ G) :=
+        ((SmallEtale.relocalize B hT hS g X.1 X.2).functor.op ⋙ G) :=
   have : ((relocalizeSpacesEtale B hT hS g X).op ⋙
       (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.obj G).IsRightKanExtension
         (relocalizeRanCounit B hT hS g X G) :=
@@ -118,7 +118,7 @@ def relocalizeRanIso :
 theorem relocalizeRanIso_hom_fac :
     Functor.whiskerLeft (comparisonFunctor B T hT X).op (relocalizeRanIso B hT hS g X G).hom ≫
         (comparisonFunctor B T hT X).op.ranCounit.app
-          ((SmallEtale.relocalize B hT hS g X.obj X.property).functor.op ⋙ G) =
+          ((SmallEtale.relocalize B hT hS g X.1 X.2).functor.op ⋙ G) =
       relocalizeRanCounit B hT hS g X G := by
   have : ((relocalizeSpacesEtale B hT hS g X).op ⋙
       (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.obj G).IsRightKanExtension
@@ -128,21 +128,20 @@ theorem relocalizeRanIso_hom_fac :
 
 /-- The comparison `relocalizeRanIso` is natural in the presheaf. -/
 theorem relocalizeRanIso_hom_naturality
-    {G G' : (SmallEtale B S hS ((relocalizeSpace B hT hS g X).obj))ᵒᵖ ⥤ Type u} (φ : G ⟶ G') :
+    {G G' : (SmallEtale B S hS ((relocalizeSpace B hT hS g X).1))ᵒᵖ ⥤ Type u} (φ : G ⟶ G') :
     Functor.whiskerLeft (relocalizeSpacesEtale B hT hS g X).op
         ((comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.map φ) ≫
         (relocalizeRanIso B hT hS g X G').hom =
       (relocalizeRanIso B hT hS g X G).hom ≫
         (comparisonFunctor B T hT X).op.ran.map
-          (Functor.whiskerLeft
-              (SmallEtale.relocalize B hT hS g X.obj X.property).functor.op φ) := by
+          (Functor.whiskerLeft (SmallEtale.relocalize B hT hS g X.1 X.2).functor.op φ) := by
   apply Functor.hom_ext_of_isRightKanExtension _
     ((comparisonFunctor B T hT X).op.ranCounit.app
-      ((SmallEtale.relocalize B hT hS g X.obj X.property).functor.op ⋙ G'))
+      ((SmallEtale.relocalize B hT hS g X.1 X.2).functor.op ⋙ G'))
   have h₁ := relocalizeRanIso_hom_fac B hT hS g X G
   have h₂ := relocalizeRanIso_hom_fac B hT hS g X G'
   have h₃ := (comparisonFunctor B T hT X).op.ranCounit.naturality
-    (Functor.whiskerLeft (SmallEtale.relocalize B hT hS g X.obj X.property).functor.op φ)
+    (Functor.whiskerLeft (SmallEtale.relocalize B hT hS g X.1 X.2).functor.op φ)
   have h₄ := (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ranCounit.naturality φ
   simp only [Functor.comp_map, Functor.whiskeringLeft_obj_map, Functor.id_map] at h₃ h₄
   rw [Functor.whiskerLeft_comp, Functor.whiskerLeft_comp, Category.assoc, Category.assoc, h₂, h₃,

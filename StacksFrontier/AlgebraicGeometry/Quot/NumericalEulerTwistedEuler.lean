@@ -59,7 +59,7 @@ variable {D : CoherentSituation B S hS}
 /-- **The residue-field point of a coherent family.**  For an object `(T, 𝓕)` of `Coh_{X/B}` and a
 point `t` of `T`, the field-valued point `Spec κ(t) ⟶ T` of `T` regarded as an algebraic space. -/
 def residuePoint (A : CoherentObject D) (t : A.testScheme) :
-    FieldValuedPoint B S hS (NumericalSituation.testSpace A).obj where
+    FieldValuedPoint B S hS (NumericalSituation.testSpace A).1 where
   carrier := A.testScheme.residueField t
   contained := B.residueField_spec_contains A.T.left.left.property t
   toBase := A.testScheme.fromSpecResidueField t ≫ B.inclusion.map A.T.left.hom
@@ -74,7 +74,7 @@ theorem residuePoint_siteObject (A : CoherentObject D) (t : A.testScheme) :
 theorem residuePoint_toSpace (A : CoherentObject D) (t : A.testScheme) :
     (A.residuePoint t).toSpace = (schemeSpaceFunctor B S hS).map (A.pointSchemeHom t) := by
   apply ObjectProperty.hom_ext
-  change yonedaEquiv.symm (A.pointSchemeHom t) = yoneda.map (A.pointSchemeHom t)
+  show yonedaEquiv.symm (A.pointSchemeHom t) = yoneda.map (A.pointSchemeHom t)
   ext W g
   simp [yonedaEquiv]
 

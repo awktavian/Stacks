@@ -72,12 +72,12 @@ theorem abelianLowerShriek_derived :
         (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso
-        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) (ComplexShape.up ℤ)) ∧
+        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) (ComplexShape.up ℤ)) ∧
     (∃ adj : derivedAbelianLowerShriek.{u, w} B S hS 𝒳 ⊣
         derivedAbelianRestriction.{u, w} B S hS 𝒳, IsIso adj.unit) ∧
     Nonempty (derivedAbelianLowerShriek.{u, w} B S hS 𝒳 ⋙
         derivedAbelianRestriction.{u, w} B S hS 𝒳 ≅
-      𝟭 (DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}))) :=
+      𝟭 (DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}))) :=
   ⟨abelianLowerShriek_hasPointwiseLeftDerivedFunctor.{u, w} B S hS 𝒳,
     ⟨derivedAbelianLowerShriekAdjunction.{u, w} B S hS 𝒳,
       isIso_derivedAbelianLowerShriekAdjunction_unit.{u, w} B S hS 𝒳⟩,
@@ -113,11 +113,11 @@ theorem abelianLowerShriek_derived :
     ((abelianLowerShriek B S hS 𝒳 flatClosure).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso
-        (Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1}) (ComplexShape.up ℤ)) ∧
+        (Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1}) (ComplexShape.up ℤ)) ∧
     (∃ adj : derivedAbelianLowerShriekFunctor B S hS 𝒳 ⊣ derivedAbelianRestriction B S hS 𝒳,
       IsIso adj.unit) ∧
     Nonempty (derivedAbelianLowerShriekFunctor B S hS 𝒳 ⋙ derivedAbelianRestriction B S hS 𝒳 ≅
-      𝟭 (DerivedCategory (Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1}))) :=
+      𝟭 (DerivedCategory (Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1}))) :=
   ⟨abelianLowerShriek_hasPointwiseLeftDerivedFunctor B S hS 𝒳,
     ⟨derivedAbelianLowerShriekFunctorAdjunction B S hS 𝒳,
       isIso_derivedAbelianLowerShriekAdjunction_unit B S hS 𝒳 (abelianLowerShriekAcyclic B S hS 𝒳)⟩,

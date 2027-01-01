@@ -173,13 +173,13 @@ This is what makes the dense-subsite comparison lemma available at the universe 
 structure rings; see the implementation notes of this file. -/
 theorem hasLimitsOfShape_structuredArrow_smallBaseChange_op
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (W : (SmallEtale B S hS X.obj)ᵒᵖ) :
+    (hf : yoneda.relativelyRepresentable f.hom) (W : (SmallEtale B S hS X.1)ᵒᵖ) :
     HasLimitsOfShape (StructuredArrow W (smallBaseChange B S hS f hf).op) (Type u) :=
   have : EssentiallySmall.{u} (StructuredArrow W (smallBaseChange B S hS f hf).op) :=
     inferInstance
   hasLimitsOfShape_of_essentiallySmall _ _
 
-variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
 
 /-- **The direct image of sheaves of sets along the inclusion of a thickening is essentially
 surjective.**  Base change of étale scheme charts along the inclusion exhibits the small étale
@@ -187,26 +187,24 @@ site of `X` as a dense subsite of that of `Z`
 (`AlgebraicGeometry.Space.thickeningChartBaseChange_isDenseSubsite`), so restriction along it
 is an equivalence of sheaf categories; and by Stacks 03G8 that restriction is the direct image
 of the morphism of small étale topoi. -/
-theorem essSurj_smallEtalePushforward_of_isThickening (hZ : IsThickening B S hS X Z.val) :
+theorem essSurj_smallEtalePushforward_of_isThickening (hZ : IsThickening B S hS X Z.1) :
     (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward.EssSurj := by
-  let := isContinuous_smallBaseChange B S hS (subspaceInclusion B S hS X Z) Z.property.2.rep
-  let : (smallBaseChange B S hS (subspaceInclusion B S hS X Z) Z.property.2.rep).IsDenseSubsite
-      (SmallEtale.topology B S hS X.obj)
-      (SmallEtale.topology B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) :=
+  let := isContinuous_smallBaseChange B S hS (subspaceInclusion B S hS X Z) Z.2.2.rep
+  let : (smallBaseChange B S hS (subspaceInclusion B S hS X Z) Z.2.2.rep).IsDenseSubsite
+      (SmallEtale.topology B S hS X.1)
+      (SmallEtale.topology B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) :=
     thickeningChartBaseChange_isDenseSubsite B S hS hZ
-  let : ∀ W : (SmallEtale B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ,
+  let : ∀ W : (SmallEtale B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ,
       HasLimitsOfShape (StructuredArrow W
-        (smallBaseChange B S hS (subspaceInclusion B S hS X Z) Z.property.2.rep).op) (Type u) :=
+        (smallBaseChange B S hS (subspaceInclusion B S hS X Z) Z.2.2.rep).op) (Type u) :=
     fun W => hasLimitsOfShape_structuredArrow_smallBaseChange_op B S hS
-      (subspaceInclusion B S hS X Z) Z.property.2.rep W
-  have hE : ((smallBaseChange B S hS (subspaceInclusion B S hS X Z) Z.property.2.rep
-      ).sheafPushforwardContinuous (Type u) (SmallEtale.topology B S hS X.obj)
+      (subspaceInclusion B S hS X Z) Z.2.2.rep W
+  have hE : ((smallBaseChange B S hS (subspaceInclusion B S hS X Z) Z.2.2.rep
+      ).sheafPushforwardContinuous (Type u) (SmallEtale.topology B S hS X.1)
       (SmallEtale.topology B S hS
-        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S
-            hS).obj)).IsEquivalence := inferInstance
+        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)).IsEquivalence := inferInstance
   exact Functor.essSurj_of_iso
-    (smallEtaleRingedToposHom_representable B S hS (subspaceInclusion B S hS X Z)
-        Z.property.2.rep).symm
+    (smallEtaleRingedToposHom_representable B S hS (subspaceInclusion B S hS X Z) Z.2.2.rep).symm
 
 /-- **Every sheaf of `i_*𝒪_Z`-modules is a direct image along the inclusion of a thickening.**
 This is the hypothesis `hsurj` of
@@ -216,19 +214,19 @@ sheaves of sets by
 `AlgebraicGeometry.Space.essSurj_smallEtalePushforward_of_isThickening`, and a sheaf of modules
 over a direct-image sheaf of rings whose underlying sheaf of sets is a direct image is itself
 one (Stacks 08M3). -/
-theorem essImage_moduleDirectImage_of_isThickening (hZ : IsThickening B S hS X Z.val)
+theorem essImage_moduleDirectImage_of_isThickening (hZ : IsThickening B S hS X Z.1)
     (M : SheafOfModules.{u}
       (structureRingSheafDirectImage B S hS (subspaceInclusion B S hS X Z))) :
     (moduleDirectImage B S hS (subspaceInclusion B S hS X Z)).essImage M := by
   have := essSurj_smallEtalePushforward_of_isThickening B S hS Z hZ
   have hff := fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS
-    (subspaceInclusion B S hS X Z) Z.property.2
+    (subspaceInclusion B S hS X Z) Z.2.2
   have := hff.full
   have := hff.faithful
   exact Stacks.Sheaves.PushforwardEssentialImage.essImage_pushforwardModuleFunctor
     (f := smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z))
     (O := (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Z.val.toFunctor Z.property.1).O)) M
+      (smallEtaleRingedSite B S hS Z.1.toFunctor Z.2.1).O)) M
     (Functor.EssSurj.mem_essImage _ _)
 
 /-! ### The defining ideal of a first-order thickening annihilates itself -/
@@ -240,14 +238,14 @@ This is the form in which the square-zero condition of
 `AlgebraicGeometry.Space.IsFirstOrderThickening` enters the essential-image characterization of
 Stacks 04CJ, part (3). -/
 theorem annihilatedByKerIdeal_definingIdealSheaf_of_isFirstOrderThickening
-    (hZ : IsFirstOrderThickening B S hS X Z.val) :
+    (hZ : IsFirstOrderThickening B S hS X Z.1) :
     AnnihilatedByKerIdeal B S hS (subspaceInclusion B S hS X Z)
       (definingIdealSheaf B S hS X Z).toSheafOfModules := by
   obtain ⟨hT, hpow⟩ := hZ
   intro U a ha m
   have ha' : a ∈ definingIdealAt B S hS X Z U := (SheafOfModules.mem_kerIdeal _ U a).1 ha
-  have hb : (m.val : ToType ((structureRingSheaf B S hS X).obj.obj U)) ∈
-      definingIdealAt B S hS X Z U := m.property
+  have hb : (m.1 : ToType ((structureRingSheaf B S hS X).obj.obj U)) ∈
+      definingIdealAt B S hS X Z U := m.2
   have hpow2 := hpow U.unop
   rw [Submodule.pow_succ, Submodule.pow_one] at hpow2
   have hmul : definingIdealAt B S hS X Z U * definingIdealAt B S hS X Z U = ⊥ := hpow2
@@ -259,10 +257,10 @@ theorem annihilatedByKerIdeal_definingIdealSheaf_of_isFirstOrderThickening
 itself, and for a thickening the essential image of the direct image of modules along the
 inclusion is exactly the annihilated modules. -/
 theorem essImage_modulePushforward_definingIdealSheaf_of_isFirstOrderThickening
-    (hZ : IsFirstOrderThickening B S hS X Z.val) :
+    (hZ : IsFirstOrderThickening B S hS X Z.1) :
     (modulePushforward B S hS (subspaceInclusion B S hS X Z)).essImage
       (definingIdealSheaf B S hS X Z).toSheafOfModules :=
-  (essImage_modulePushforward_iff_of_essSurj B S hS (subspaceInclusion B S hS X Z) Z.property.2
+  (essImage_modulePushforward_iff_of_essSurj B S hS (subspaceInclusion B S hS X Z) Z.2.2
       (essImage_moduleDirectImage_of_isThickening B S hS Z hZ.1) _).2
     (annihilatedByKerIdeal_definingIdealSheaf_of_isFirstOrderThickening B S hS Z hZ)
 
@@ -287,10 +285,10 @@ image of the direct image; the defining ideal does by
 For a square-zero ideal this is the identification `𝓘/𝓘² = 𝓘` of the source; see the "Partial
 coverage" section of this file for what is *not* claimed. -/
 theorem isIso_unit_definingIdealSheaf_of_isFirstOrderThickening
-    (hZ : IsFirstOrderThickening B S hS X Z.val) :
+    (hZ : IsFirstOrderThickening B S hS X Z.1) :
     IsIso ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z)).unit.app
       (definingIdealSheaf B S hS X Z).toSheafOfModules) := by
-  have hff := fullyFaithfulModulePushforward B S hS (subspaceInclusion B S hS X Z) Z.property.2
+  have hff := fullyFaithfulModulePushforward B S hS (subspaceInclusion B S hS X Z) Z.2.2
   have := hff.full
   have := hff.faithful
   exact (modulePullbackAdjunction B S hS
@@ -311,7 +309,7 @@ def submoduleUnitIsoOfEssImage {W : AlgebraicSpaces B S hS} (f : W ⟶ X)
     (hf : IsClosedImmersion B S hS f.hom)
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (h : (modulePushforward B S hS f).essImage N.toSheafOfModules) :
-    (𝟭 (Modules.{u, u} B S hS X.obj X.property)).obj N.toSheafOfModules ≅
+    (𝟭 (Modules.{u, u} B S hS X.1 X.2)).obj N.toSheafOfModules ≅
       (modulePullback B S hS f ⋙ modulePushforward B S hS f).obj N.toSheafOfModules :=
   have hff := fullyFaithfulModulePushforward B S hS f hf
   have := hff.full
@@ -363,13 +361,13 @@ module**, `𝓘 ≅ i_*i^*𝓘`.  The underlying morphism is the unit of `i^* �
 
 `AlgebraicGeometry.Space.modulePushforward_conormalModule_eq` identifies the right-hand object
 with the direct image of `AlgebraicGeometry.Space.conormalModule`. -/
-def firstOrderConormalModuleIso (hZ : IsFirstOrderThickening B S hS X Z.val) :
-    (𝟭 (Modules.{u, u} B S hS X.obj X.property)).obj
+def firstOrderConormalModuleIso (hZ : IsFirstOrderThickening B S hS X Z.1) :
+    (𝟭 (Modules.{u, u} B S hS X.1 X.2)).obj
         (definingIdealSheaf B S hS X Z).toSheafOfModules ≅
       (modulePullback B S hS (subspaceInclusion B S hS X Z) ⋙
           modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
         (definingIdealSheaf B S hS X Z).toSheafOfModules :=
-  submoduleUnitIsoOfEssImage B S hS (subspaceInclusion B S hS X Z) Z.property.2
+  submoduleUnitIsoOfEssImage B S hS (subspaceInclusion B S hS X Z) Z.2.2
     (definingIdealSheaf B S hS X Z)
     (essImage_modulePushforward_definingIdealSheaf_of_isFirstOrderThickening B S hS Z hZ)
 
@@ -381,12 +379,12 @@ small étale topoi are equivalent.  Its source is the direct image of
 `AlgebraicGeometry.Space.modulePushforward_conormalModule_eq`.
 
 It is pinned by `AlgebraicGeometry.Space.unit_comp_firstOrderConormalModuleι`. -/
-def firstOrderConormalModuleι (hZ : IsFirstOrderThickening B S hS X Z.val) :
+def firstOrderConormalModuleι (hZ : IsFirstOrderThickening B S hS X Z.1) :
     (modulePullback B S hS (subspaceInclusion B S hS X Z) ⋙
           modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
         (definingIdealSheaf B S hS X Z).toSheafOfModules ⟶
       SheafOfModules.unit (structureRingSheaf B S hS X) :=
-  submoduleιOfEssImage B S hS (subspaceInclusion B S hS X Z) Z.property.2
+  submoduleιOfEssImage B S hS (subspaceInclusion B S hS X Z) Z.2.2
     (definingIdealSheaf B S hS X Z)
     (essImage_modulePushforward_definingIdealSheaf_of_isFirstOrderThickening B S hS Z hZ)
 
@@ -396,7 +394,7 @@ by `AlgebraicGeometry.Space.submoduleUnitIsoOfEssImage_hom` — it is the inclus
 the defining ideal sheaf.  Since that map is an isomorphism, this determines the inclusion
 uniquely. -/
 theorem firstOrderConormalModuleIso_hom_comp_firstOrderConormalModuleι
-    (hZ : IsFirstOrderThickening B S hS X Z.val) :
+    (hZ : IsFirstOrderThickening B S hS X Z.1) :
     (firstOrderConormalModuleIso B S hS Z hZ).hom ≫ firstOrderConormalModuleι B S hS Z hZ =
       (definingIdealSheaf B S hS X Z).ι :=
   (firstOrderConormalModuleIso B S hS Z hZ).hom_inv_id_assoc _

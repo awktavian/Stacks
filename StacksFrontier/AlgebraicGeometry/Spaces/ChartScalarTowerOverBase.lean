@@ -48,41 +48,41 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the big fppf category over `S`, as a ring map from the ring of functions of `Y₀` to the ring of
 functions `AlgebraicGeometry.Space.chartRing` of the chart. -/
 def chartToSiteRingHom (X : AlgebraicSpaces B S hS) {Y₀ : BigFppfOver B S hS}
-    (A : SmallEtale B S hS X.obj) (α : chartFppfObject B S hS X A ⟶ Y₀) :
-    (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u) →+* chartRing B S hS X.obj X.property A :=
+    (A : SmallEtale B S hS X.1) (α : chartFppfObject B S hS X A ⟶ Y₀) :
+    (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u) →+* chartRing B S hS X.1 X.2 A :=
   ((BigFppfOver.toScheme B S hS).map α).appTop.hom
 
 /-- The `Γ(Y₀, ⊤)`-algebra structure on the ring of functions of an étale scheme chart equipped
 with a morphism to an object `Y₀` of the site. -/
 @[instance_reducible]
 def chartSiteAlgebra (X : AlgebraicSpaces B S hS) {Y₀ : BigFppfOver B S hS}
-    (A : SmallEtale B S hS X.obj) (α : chartFppfObject B S hS X A ⟶ Y₀) :
+    (A : SmallEtale B S hS X.1) (α : chartFppfObject B S hS X A ⟶ Y₀) :
     Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS X.obj X.property A) :=
+      (chartRing B S hS X.1 X.2 A) :=
   (chartToSiteRingHom B S hS X A α).toAlgebra
 
 /-- Pullback of functions along the structure morphism of an étale scheme chart to the base:
 `AlgebraicGeometry.Space.chartToSiteRingHom` along the vertical morphism of
 `AlgebraicGeometry.Space.baseChartDiagram`. -/
-def chartToBaseRingHom (X : AlgebraicSpaces B S hS) (A : SmallEtale B S hS X.obj) :
-    Γ(S, ⊤) →+* chartRing B S hS X.obj X.property A :=
+def chartToBaseRingHom (X : AlgebraicSpaces B S hS) (A : SmallEtale B S hS X.1) :
+    Γ(S, ⊤) →+* chartRing B S hS X.1 X.2 A :=
   chartToSiteRingHom B S hS X A (baseChartDiagram B S hS X A).g
 
 /-- The `Γ(S, ⊤)`-algebra structure on the ring of functions of an étale scheme chart, given by
 the structure morphism of the chart to the base. -/
 @[instance_reducible]
-def chartBaseAlgebra (X : AlgebraicSpaces B S hS) (A : SmallEtale B S hS X.obj) :
-    Algebra Γ(S, ⊤) (chartRing B S hS X.obj X.property A) :=
+def chartBaseAlgebra (X : AlgebraicSpaces B S hS) (A : SmallEtale B S hS X.1) :
+    Algebra Γ(S, ⊤) (chartRing B S hS X.1 X.2 A) :=
   (chartToBaseRingHom B S hS X A).toAlgebra
 
 /-- The actions of `Γ(S, ⊤)` and of the ring of functions of a chart on the sections of a module
 over that chart form a scalar tower. -/
 theorem isScalarTower_chartRing_sections (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, m} B S hS X.obj X.property) (A : SmallEtale B S hS X.obj) :
+    (M : Modules.{u, m} B S hS X.1 X.2) (A : SmallEtale B S hS X.1) :
     letI := chartBaseAlgebra B S hS X A
     letI : Module Γ(S, ⊤) (M.val.obj (op A)) :=
       Module.compHom _ (chartToBaseRingHom B S hS X A)
-    IsScalarTower Γ(S, ⊤) (chartRing B S hS X.obj X.property A) (M.val.obj (op A)) := by
+    IsScalarTower Γ(S, ⊤) (chartRing B S hS X.1 X.2 A) (M.val.obj (op A)) := by
   let := chartBaseAlgebra B S hS X A
   let : Module Γ(S, ⊤) (M.val.obj (op A)) :=
     Module.compHom _ (chartToBaseRingHom B S hS X A)
@@ -93,7 +93,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- The vertical morphism of a diagram of étale charts is a morphism over the base: the
 structure morphism of the chart of the source to the base factors through that of the chart of
 the target. -/
-theorem chartToBase_comp_chartDiagram (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+theorem chartToBase_comp_chartDiagram (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     (BigFppfOver.toScheme B S hS).map d.g ≫ chartToBase B S hS Y d.V =
       chartToBase B S hS X d.U := by
   rw [chartToBase_eq, chartToBase_eq]
@@ -102,19 +102,19 @@ theorem chartToBase_comp_chartDiagram (f : X ⟶ Y) (d : ChartDiagram B S hS X.o
 
 /-- Pullback of functions along the vertical morphism of a diagram of étale charts is pullback
 of functions along the underlying morphism of schemes. -/
-theorem chartDiagramRestrict_apply (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (a : chartRing B S hS Y.obj Y.property d.V) :
+theorem chartDiagramRestrict_apply (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (a : chartRing B S hS Y.1 Y.2 d.V) :
     chartDiagramRestrict B S hS f d a =
       ((BigFppfOver.toScheme B S hS).map d.g).appTop.hom a := rfl
 
 /-- The actions of `Γ(S, ⊤)` and of the ring of functions of the chart of the target on the ring
 of functions of the chart of the source of a diagram of étale charts form a scalar tower. -/
-theorem isScalarTower_chartDiagram (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+theorem isScalarTower_chartDiagram (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     letI := chartBaseAlgebra B S hS Y d.V
     letI := chartBaseAlgebra B S hS X d.U
     letI := chartDiagramAlgebra B S hS f d
-    IsScalarTower Γ(S, ⊤) (chartRing B S hS Y.obj Y.property d.V)
-      (chartRing B S hS X.obj X.property d.U) := by
+    IsScalarTower Γ(S, ⊤) (chartRing B S hS Y.1 Y.2 d.V)
+      (chartRing B S hS X.1 X.2 d.U) := by
   let := chartBaseAlgebra B S hS Y d.V
   let := chartBaseAlgebra B S hS X d.U
   let := chartDiagramAlgebra B S hS f d
@@ -123,10 +123,10 @@ theorem isScalarTower_chartDiagram (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj 
       chartToBaseRingHom B S hS X d.U r := by
     have h := chartToBase_comp_chartDiagram B S hS f d
     have h2 := congrArg (fun k : chartScheme d.U ⟶ S => k.appTop.hom r) h
-    change ((BigFppfOver.toScheme B S hS).map d.g).appTop.hom
+    show ((BigFppfOver.toScheme B S hS).map d.g).appTop.hom
       ((chartToBase B S hS Y d.V).appTop.hom r) = (chartToBase B S hS X d.U).appTop.hom r
     simpa only [Scheme.Hom.comp_appTop, CommRingCat.comp_apply] using h2
-  change chartDiagramRestrict B S hS f d (chartToBaseRingHom B S hS Y d.V r * a) * c =
+  show chartDiagramRestrict B S hS f d (chartToBaseRingHom B S hS Y d.V r * a) * c =
     chartToBaseRingHom B S hS X d.U r * (chartDiagramRestrict B S hS f d a * c)
   rw [map_mul, hcomp, mul_assoc]
 

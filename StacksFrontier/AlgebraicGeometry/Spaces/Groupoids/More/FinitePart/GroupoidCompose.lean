@@ -66,21 +66,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
-them times out under Lean v4.35.0. -/
-local instance (priority := high) AlgebraicGeometry.Space.hasPullbacks_presheaf_groupoidCompose
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
-    (hS : B.Contains S) :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) AlgebraicGeometry.Space.hasPullback_presheaf_groupoidCompose
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
-    (hS : B.Contains S)
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (AlgebraicGeometry.Space.hasPullbacks_presheaf_groupoidCompose B S hS).has_limit _
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -133,10 +118,10 @@ theorem memSubspace_iff {X Y T : AlgebraicSpaces B S hS} {f : X ⟶ Y}
   constructor
   · exact fun hm => ⟨_, (comp_ι_eq_lift_iff p _ k w h).1 (Subfunctor.lift_ι _ hm)⟩
   · rintro ⟨l, hl⟩
-    change Subfunctor.range (pullback.lift k w h) ≤ p.subspace
+    show Subfunctor.range (pullback.lift k w h) ≤ p.subspace
     rw [← (comp_ι_eq_lift_iff p l k w h).2 hl]
     rintro V _ ⟨x, rfl⟩
-    exact (l.app V x).property
+    exact (l.app V x).2
 
 /-- Membership of a point passes to any reparametrization of it. -/
 theorem memSubspace_comp {X Y T : AlgebraicSpaces B S hS} {f : X ⟶ Y}
@@ -248,7 +233,7 @@ theorem memSubspace_preimage_iff {X Y T : AlgebraicSpaces B S hS} {f : X ⟶ Y}
     (h' : k' ≫ p.toBase.hom = w' ≫ f.hom)
     (hpt : pullback.lift k w h ≫ φ = pullback.lift k' w' h') :
     MemSubspace B S hS f q k w h ↔ MemSubspace B S hS f p k' w' h' := by
-  change Subfunctor.range (pullback.lift k w h) ≤ q.subspace ↔
+  show Subfunctor.range (pullback.lift k w h) ≤ q.subspace ↔
     Subfunctor.range (pullback.lift k' w' h') ≤ p.subspace
   rw [hq, ← Subfunctor.image_le_iff, ← Subfunctor.range_comp, hpt]
 
@@ -295,7 +280,7 @@ whatever form is convenient. -/
 theorem memSubspace_of_pointwise {X Y T : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (incl : T.obj ⟶ (finiteOpenSubspacePresheaf B S hS f).toFunctor)
     (p : FiniteOpenSubspace B S hS f T)
-    (hp : p = (finiteOpenSubspaceEquiv B S hS f T).val incl)
+    (hp : p = (finiteOpenSubspaceEquiv B S hS f T).1 incl)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (k : F ⟶ T.obj) (w : F ⟶ X.obj)
     (h : k ≫ p.toBase.hom = w ≫ f.hom)
     (hmem : ∀ (V : BigFppfOver B S hS) (y : (schemeSpace V).obj ⟶ F)
@@ -311,23 +296,23 @@ theorem memSubspace_of_pointwise {X Y T : AlgebraicSpaces B S hS} (f : X ⟶ Y)
   intro V x hx
   obtain ⟨a, rfl⟩ := hx
   obtain ⟨hb, j, hpb, hjsnd⟩ :=
-    (finiteOpenSubspaceEquiv B S hS f T).property incl V.unop (yonedaEquiv.symm a ≫ k)
+    (finiteOpenSubspaceEquiv B S hS f T).2 incl V.unop (yonedaEquiv.symm a ≫ k)
   have hassoc : (yonedaEquiv.symm a ≫ k) ≫
-      ((finiteOpenSubspaceEquiv B S hS f T).val incl).toBase.hom =
+      ((finiteOpenSubspaceEquiv B S hS f T).1 incl).toBase.hom =
       (yonedaEquiv.symm a ≫ w) ≫ f.hom := by
     simp only [Category.assoc, h]
   have hid : (𝟙 _ ≫ (yonedaEquiv.symm a ≫ k)) ≫
-      ((finiteOpenSubspaceEquiv B S hS f T).val incl).toBase.hom =
+      ((finiteOpenSubspaceEquiv B S hS f T).1 incl).toBase.hom =
       (yonedaEquiv.symm a ≫ w) ≫ f.hom := by
     rwa [Category.id_comp]
   have hy := (Category.id_comp _).trans (hb.trans hassoc)
-  have hstep := memSubspace_of_isPullback' ((finiteOpenSubspaceEquiv B S hS f T).val incl) _
+  have hstep := memSubspace_of_isPullback' ((finiteOpenSubspaceEquiv B S hS f T).1 incl) _
     (yonedaEquiv.symm a ≫ k) j hpb hjsnd (𝟙 _) (yonedaEquiv.symm a ≫ w) hy hid
     (hmem V.unop (yonedaEquiv.symm a) _ rfl _ rfl hy)
   obtain ⟨l, hfst, hsnd⟩ :=
-    (memSubspace_iff ((finiteOpenSubspaceEquiv B S hS f T).val incl) _
+    (memSubspace_iff ((finiteOpenSubspaceEquiv B S hS f T).1 incl) _
       (yonedaEquiv.symm a ≫ w) hid).1 hstep
-  have hl : l ≫ ((finiteOpenSubspaceEquiv B S hS f T).val incl).subspace.ι =
+  have hl : l ≫ ((finiteOpenSubspaceEquiv B S hS f T).1 incl).subspace.ι =
       yonedaEquiv.symm a ≫ pullback.lift k w h := by
     apply pullback.hom_ext
     · rw [Category.assoc, hfst, Category.id_comp, Category.assoc, pullback.lift_fst]
@@ -335,7 +320,7 @@ theorem memSubspace_of_pointwise {X Y T : AlgebraicSpaces B S hS} (f : X ⟶ Y)
   rw [show (pullback.lift k w h).app V a =
       yonedaEquiv (yonedaEquiv.symm a ≫ pullback.lift k w h) by
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply], ← hl]
-  exact (yonedaEquiv l).property
+  exact (yonedaEquiv l).2
 
 /-- A point of the ambient fibre product over an algebraic space naming pairs of Stacks 04PC
 which lies in the named pair lies, at every scheme-valued point, in the pair named there.
@@ -345,7 +330,7 @@ This is the direction of the dictionary that reads clause (3) of Stacks 04RT off
 theorem memSubspace_sections {X Y T : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (incl : T.obj ⟶ (finiteOpenSubspacePresheaf B S hS f).toFunctor)
     (p : FiniteOpenSubspace B S hS f T)
-    (hp : p = (finiteOpenSubspaceEquiv B S hS f T).val incl)
+    (hp : p = (finiteOpenSubspaceEquiv B S hS f T).1 incl)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (k : F ⟶ T.obj) (w : F ⟶ X.obj)
     (h : k ≫ p.toBase.hom = w ≫ f.hom) (hm : MemSubspace B S hS f p k w h)
     (V : BigFppfOver B S hS) (y : (schemeSpace V).obj ⟶ F)
@@ -356,14 +341,14 @@ theorem memSubspace_sections {X Y T : AlgebraicSpaces B S hS} (f : X ⟶ Y)
       ((finiteOpenSubspacePresheaf B S hS f).sections V x).toBase.hom = w' ≫ f.hom) :
     MemSubspace B S hS f ((finiteOpenSubspacePresheaf B S hS f).sections V x) (𝟙 _) w' hy := by
   subst hp hx hw'
-  obtain ⟨hb, j, hpb, hjsnd⟩ := (finiteOpenSubspaceEquiv B S hS f T).property incl V (y ≫ k)
-  have hassoc : (y ≫ k) ≫ ((finiteOpenSubspaceEquiv B S hS f T).val incl).toBase.hom =
+  obtain ⟨hb, j, hpb, hjsnd⟩ := (finiteOpenSubspaceEquiv B S hS f T).2 incl V (y ≫ k)
+  have hassoc : (y ≫ k) ≫ ((finiteOpenSubspaceEquiv B S hS f T).1 incl).toBase.hom =
       (y ≫ w) ≫ f.hom := by
     simp only [Category.assoc, h]
   have hid : (𝟙 _ ≫ (y ≫ k)) ≫
-      ((finiteOpenSubspaceEquiv B S hS f T).val incl).toBase.hom = (y ≫ w) ≫ f.hom := by
+      ((finiteOpenSubspaceEquiv B S hS f T).1 incl).toBase.hom = (y ≫ w) ≫ f.hom := by
     rwa [Category.id_comp]
-  exact memSubspace_of_isPullback ((finiteOpenSubspaceEquiv B S hS f T).val incl) _
+  exact memSubspace_of_isPullback ((finiteOpenSubspaceEquiv B S hS f T).1 incl) _
     (y ≫ k) j hpb hjsnd (𝟙 _) (y ≫ w) hy hid <|
     memSubspace_congr _ (Category.id_comp (y ≫ k)).symm rfl
       (memSubspace_comp _ y hassoc hm)
@@ -432,14 +417,14 @@ is a pair whose open subspace contains the base change of the unit, and the pair
 algebraic space is determined by the pairs it names over the schemes of the site. -/
 theorem containsSection_named (W : AlgebraicSpaces C S hS) (v : W.obj ⟶ fp.objects.obj) :
     Space.ContainsSection C S hS G.source (identityHom G) (identityHom_comp_source G)
-      ((Space.finiteOpenSubspaceEquiv C S hS G.source W).val (v ≫ fp.inclusion)) := by
+      ((Space.finiteOpenSubspaceEquiv C S hS G.source W).1 (v ≫ fp.inclusion)) := by
   refine Space.containsSection_of_pointwise C S hS G.source (identityHom G)
     (identityHom_comp_source G) W _
     (fun V y => (Space.finiteOpenSubspacePresheaf C S hS G.source).sections V
       ((v ≫ fp.inclusion).app (op V) (yonedaEquiv y)))
-    (fun V y => ((Space.finiteOpenSubspaceEquiv C S hS G.source W).property
+    (fun V y => ((Space.finiteOpenSubspaceEquiv C S hS G.source W).2
       (v ≫ fp.inclusion) V y).1)
-    (fun V y => ((Space.finiteOpenSubspaceEquiv C S hS G.source W).property
+    (fun V y => ((Space.finiteOpenSubspaceEquiv C S hS G.source W).2
       (v ≫ fp.inclusion) V y).2)
     (fun V y => ?_)
   have hx : (v ≫ fp.inclusion).app (op V) (yonedaEquiv y) =
@@ -455,7 +440,7 @@ theorem toBase_sections (V : BigFppfOver C S hS)
     (m : (schemeSpace V).obj ⟶ fp.objects.obj) :
     ((Space.finiteOpenSubspacePresheaf C S hS G.source).sections V
         (fp.inclusion.app (op V) (yonedaEquiv m))).toBase.hom = m ≫ fp.pair.toBase.hom := by
-  have h := ((Space.finiteOpenSubspaceEquiv C S hS G.source fp.objects).property fp.inclusion V m).1
+  have h := ((Space.finiteOpenSubspaceEquiv C S hS G.source fp.objects).2 fp.inclusion V m).1
   rwa [← fp.pair_eq] at h
 
 /-- **Stacks 04RT, clause (3), tautologically.** The tautological point of `Z_univ` lies in
@@ -562,7 +547,7 @@ theorem comp_toBase_of_targetSection :
         congrArg (fun m => t' ≫ m) fp.toBase_pair
     _ = targetSection fp ≫ (Space.finiteOpenSubspacePresheaf C S hS G.source).baseMap := by
         rw [← Category.assoc, ht']
-    _ = ((Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).val
+    _ = ((Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).1
           (targetSection fp)).toBase.hom :=
         (Space.toBase_finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)
           (targetSection fp)).symm
@@ -683,7 +668,7 @@ theorem memSubspace_sections_compose (V : BigFppfOver C S hS)
   have hSrc' : (𝟙 _ ≫ k₂) ≫ (sourcePair fp).toBase.hom =
       composeHom (k₁ ≫ fp.arrowHom) (k₂ ≫ fp.arrowHom) hc ≫ G.source.hom := by
     rwa [Category.id_comp]
-  have hspec := (Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).property
+  have hspec := (Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).2
     (targetSection fp) V k₂
   rw [targetSection_spec, ← sections_targetSection fp t' ht' V k₂] at hspec
   obtain ⟨hbt, jt, hpbt, hjsndt⟩ := hspec
@@ -693,7 +678,7 @@ theorem memSubspace_sections_compose (V : BigFppfOver C S hS)
     (arrowMap_comp_source fp) k₂ (k₁ ≫ fp.arrowHom) hT hc hSrc).1
     (Space.memSubspace_congr (targetPair fp) (Category.id_comp k₂) rfl h2)
   obtain ⟨hbs, js, hpbs, hjsnds⟩ := (Space.finiteOpenSubspaceEquiv C S hS G.source
-    (arrowSpace fp)).property (fp.sourceHom ≫ fp.inclusion) V k₂
+    (arrowSpace fp)).2 (fp.sourceHom ≫ fp.inclusion) V k₂
   exact Space.memSubspace_of_isPullback (sourcePair fp) _ k₂ js hpbs hjsnds (𝟙 _) _ hy hSrc'
     (Space.memSubspace_congr (sourcePair fp) (Category.id_comp k₂).symm rfl h4)
 

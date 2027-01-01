@@ -446,7 +446,7 @@ private lemma geometricallyConnected_of_isOpenImmersion_image
   let a : A.toScheme := V.ι v
   let s : S := A.ι a
   have hsrange : s ∈ Set.range (j ≫ f) := by
-    obtain ⟨z, hz⟩ : a ∈ Set.range q := by rw [← hV]; exact v.property
+    obtain ⟨z, hz⟩ : a ∈ Set.range q := by rw [← hV]; exact v.2
     refine ⟨z, ?_⟩
     change (j ≫ f) z = A.ι (V.ι v)
     rw [← hq]
@@ -524,7 +524,7 @@ private theorem exists_isOpenImmersion_connectedFactorization_at
   have hq₁open : IsOpenMap q₁.base := by
     rw [morphismRestrict_base]
     exact hq₀open.mapsToRestrict
-      (show IsOpen (q₀.base ⁻¹' (A : Set S)) from A.is_open'.preimage q₀.base.hom.continuous)
+      (show IsOpen (q₀.base ⁻¹' (A : Set S)) from A.2.preimage q₀.base.hom.continuous)
       (fun _ hx => hx)
   have hqWopen : IsOpenMap qW :=
     hq₁open.comp (P.toScheme.affineCover.f i₃).isOpenEmbedding.isOpenMap

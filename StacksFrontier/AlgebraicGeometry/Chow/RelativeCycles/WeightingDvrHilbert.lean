@@ -50,7 +50,7 @@ component, namely of its own singleton. -/
 theorem mem_genericPoints_of_discreteTopology {α : Type*} [TopologicalSpace α]
     [DiscreteTopology α] (x : α) : x ∈ genericPoints α := by
   have hcl : closure ({x} : Set α) = {x} := closure_singleton
-  change closure ({x} : Set α) ∈ irreducibleComponents α
+  show closure ({x} : Set α) ∈ irreducibleComponents α
   rw [hcl]
   refine ⟨isIrreducible_singleton, fun t ht hsub ↦ ?_⟩
   intro z hz
@@ -78,7 +78,7 @@ generic point. -/
 theorem familyAssociatedToClosedSubscheme_apply_coeff_of_locallyQuasiFinite
     [LocallyQuasiFinite f] {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] (s : S)
     (hfin : (f ⁻¹' {s}).Finite) (ξ : ↥(pullback i (f.fiberι s))) :
-    (familyAssociatedToClosedSubscheme f i 0 s).val (fiberClosedImmersion f i s ξ) =
+    (familyAssociatedToClosedSubscheme f i 0 s).1 (fiberClosedImmersion f i s ξ) =
       componentMultiplicity (fiberClosedImmersion f i s)
         ⟨ξ, by
           have := discreteTopology_pullback_fiberι f i s hfin

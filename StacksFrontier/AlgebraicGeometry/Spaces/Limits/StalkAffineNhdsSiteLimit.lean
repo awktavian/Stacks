@@ -78,7 +78,7 @@ noncomputable def affineOpenNhdsSiteDiagram : AffineOpenNhds S s ⥤ BigFppfOver
 is the open `W` of `S`, regarded as an object of the big fppf category over `S`. -/
 @[simp]
 theorem affineOpenNhdsSiteDiagram_obj (W : AffineOpenNhds S s) :
-    (affineOpenNhdsSiteDiagram B S hS s).obj W = BigFppfOver.opensObj B S hS W.obj.val :=
+    (affineOpenNhdsSiteDiagram B S hS s).obj W = BigFppfOver.opensObj B S hS W.obj.1 :=
   rfl
 
 /-- The diagram of affine open neighbourhoods in the site has
@@ -100,7 +100,7 @@ the diagram of affine open neighbourhoods, the stage being an open of `S`. -/
 theorem subsingleton_hom_affineOpenNhdsSiteDiagram_obj (T : BigFppfOver B S hS)
     (W : AffineOpenNhds S s) :
     Subsingleton (T ⟶ (affineOpenNhdsSiteDiagram B S hS s).obj W) :=
-  BigFppfOver.subsingleton_hom_opensObj B S hS T W.obj.val
+  BigFppfOver.subsingleton_hom_opensObj B S hS T W.obj.1
 
 /-! ### `Spec 𝒪_{S, s}` as an object of the site, and the cone over the diagram -/
 
@@ -121,10 +121,10 @@ morphism of the big fppf category over `S`. -/
 noncomputable def specStalkSiteπ (W : AffineOpenNhds S s) :
     specStalkSiteObj B S hS s ⟶ (affineOpenNhdsSiteDiagram B S hS s).obj W :=
   Over.homMk (ObjectProperty.homMk
-      (Scheme.Opens.fromSpecStalkOfMem (X := S) W.obj.val s W.obj.property))
+      (Scheme.Opens.fromSpecStalkOfMem (X := S) W.obj.1 s W.obj.2))
     (by
       apply ObjectProperty.hom_ext
-      exact Scheme.Opens.fromSpecStalkOfMem_ι (X := S) W.obj.val s W.obj.property)
+      exact Scheme.Opens.fromSpecStalkOfMem_ι (X := S) W.obj.1 s W.obj.2)
 
 /-- The underlying morphism of schemes of `AlgebraicGeometry.specStalkSiteπ` at `W` is the leg at
 `W` of the cone `AlgebraicGeometry.specStalkCone` of schemes. -/
@@ -181,11 +181,10 @@ theorem specStalkSiteLift_comp_fromSpecStalk
     specStalkSiteLift B S hS s d ≫ S.fromSpecStalk s = B.inclusion.map d.pt.hom := by
   obtain ⟨W₀⟩ := (inferInstance : Nonempty (AffineOpenNhds S s))
   have hfac : specStalkSiteLift B S hS s d ≫
-      Scheme.Opens.fromSpecStalkOfMem (X := S) W₀.obj.val s W₀.obj.property =
+      Scheme.Opens.fromSpecStalkOfMem (X := S) W₀.obj.1 s W₀.obj.2 =
       (BigFppfOver.toScheme B S hS).map (d.π.app W₀) :=
     (isLimitSpecStalkCone S s).fac (schemeConeOfAffineOpenNhdsSiteCone B S hS s d) W₀
-  rw [← Scheme.Opens.fromSpecStalkOfMem_ι (X := S) W₀.obj.val s W₀.obj.property,
-      ← Category.assoc, hfac]
+  rw [← Scheme.Opens.fromSpecStalkOfMem_ι (X := S) W₀.obj.1 s W₀.obj.2, ← Category.assoc, hfac]
   exact (BigFppfOver.hom_hom_eq B S hS (d.π.app W₀)).symm
 
 /-- **`Spec 𝒪_{S, s}` is the limit of the affine open neighbourhoods of `s` in the big fppf
@@ -212,7 +211,7 @@ schemes.** -/
 noncomputable def isLimitMapConeSpecStalkSiteCone :
     IsLimit ((BigFppfOver.toScheme B S hS).mapCone (specStalkSiteCone B S hS s)) :=
   IsLimit.ofIsoLimit (isLimitSpecStalkCone S s)
-    (Cone.ext (Iso.refl _) fun _ => (Category.id_comp _).symm)
+    (Cones.ext (Iso.refl _) fun _ => (Category.id_comp _).symm)
 
 /-! ### Objects of the site whose structure morphism is a monomorphism -/
 
@@ -241,14 +240,14 @@ theorem subsingleton_hom_siteObject {T : Scheme.{u}} (hT : B.Contains T) (b : T 
 /-- Every stage of the diagram of affine open neighbourhoods is an open subscheme of `S`. -/
 theorem isOpenImmersion_affineOpenNhdsSiteDiagram_obj_hom (W : AffineOpenNhds S s) :
     IsOpenImmersion (B.inclusion.map ((affineOpenNhdsSiteDiagram B S hS s).obj W).hom) :=
-  inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι (X := S) W.obj.val))
+  inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι (X := S) W.obj.1))
 
 /-- Every stage of the diagram of affine open neighbourhoods contains the point `s`. -/
 theorem mem_range_affineOpenNhdsSiteDiagram_obj_hom (W : AffineOpenNhds S s) :
     s ∈ Set.range (B.inclusion.map ((affineOpenNhdsSiteDiagram B S hS s).obj W).hom) := by
-  change s ∈ Set.range ⇑(Scheme.Opens.ι (X := S) W.obj.val)
+  change s ∈ Set.range ⇑(Scheme.Opens.ι (X := S) W.obj.1)
   rw [Scheme.Opens.range_ι]
-  exact W.obj.property
+  exact W.obj.2
 
 /-- Every stage of the diagram of affine open neighbourhoods is affine. -/
 instance isAffine_toScheme_affineOpenNhdsSiteDiagram_obj (W : AffineOpenNhds S s) :

@@ -119,42 +119,41 @@ the preimage of `Z` in the chart with the square-zero chart of
 theorem exists_chartRetraction_of_formallySmooth
     (hZ : IsUniversalFirstOrderThickening B S hS Z h') (p : X ⟶ Y)
     (hsm : FormallySmooth (universalThickeningInclusion B S hS hZ ≫ h' ≫ p).hom)
-    (A : SmallEtale B S hS Z'.obj) (hA : IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left)) :
-    ∃ r : yonedaSpace B S hS A.obj.left ⟶
+    (A : SmallEtale B S hS Z'.1) (hA : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left)) :
+    ∃ r : yonedaSpace B S hS A.1.left ⟶
         (⟨(preimageSubspace B S hS (etaleChartHom B S hS A)
-            (thickeningClosedSubspace B S hS hZ)).val.toFunctor,
+            (thickeningClosedSubspace B S hS hZ)).1.toFunctor,
           (preimageSubspace B S hS (etaleChartHom B S hS A)
-            (thickeningClosedSubspace B S hS hZ)).property.1⟩ : AlgebraicSpaces B S hS),
-      subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
+            (thickeningClosedSubspace B S hS hZ)).2.1⟩ : AlgebraicSpaces B S hS),
+      subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
           (preimageSubspace B S hS (etaleChartHom B S hS A) (thickeningClosedSubspace B S hS hZ)) ≫
           r = 𝟙 _ ∧
-        r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
+        r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
             (preimageSubspace B S hS (etaleChartHom B S hS A)
               (thickeningClosedSubspace B S hS hZ)) ≫
           etaleChartHom B S hS A ≫ h' ≫ p = etaleChartHom B S hS A ≫ h' ≫ p := by
-  have hv : IsEtale B S hS A.obj.hom := (isEtale_iff_presheaf_of_yoneda B S hS
-      A.obj.hom).2 A.property
+  have hv : IsEtale B S hS A.1.hom := (isEtale_iff_presheaf_of_yoneda B S hS A.1.hom).2 A.2
   obtain ⟨Us, t, u, hpb, -, hu, ht⟩ :=
-    exists_squareZeroChart_of_isFirstOrderThickening B S hS hZ.firstOrder A.obj.left A.obj.hom hv hA
-  obtain ⟨g, hg₁, hg₂⟩ := exists_retraction_of_formallySmooth B S hS hZ p hsm t A.obj.hom u
+    exists_squareZeroChart_of_isFirstOrderThickening B S hS hZ.firstOrder A.1.left A.1.hom hv hA
+  obtain ⟨g, hg₁, hg₂⟩ := exists_retraction_of_formallySmooth B S hS hZ p hsm t A.1.hom u
     hpb.w ht hu hA
-  have hrange : Subfunctor.range (yoneda.map t) ≤ Z.preimage A.obj.hom := by
+  have hrange : Subfunctor.range (yoneda.map t) ≤ Z.preimage A.1.hom := by
     rintro T _ ⟨y, rfl⟩
-    change A.obj.hom.app T ((yoneda.map t).app T y) ∈ Z.obj T
-    rw [← NatTrans.comp_app_apply, hpb.w]
-    exact (u.app T y).property
+    show A.1.hom.app T ((yoneda.map t).app T y) ∈ Z.obj T
+    rw [← FunctorToTypes.comp, hpb.w]
+    exact (u.app T y).2
   let lt := Subfunctor.lift (yoneda.map t) hrange
-  have hlt : lt ≫ (Z.preimage A.obj.hom).ι = yoneda.map t := Subfunctor.lift_ι _ _
-  let ℓ := hpb.lift (Z.preimage A.obj.hom).ι (Z.fromPreimage A.obj.hom)
-    (Subfunctor.fromPreimage_ι Z A.obj.hom).symm
-  have hℓ : ℓ ≫ yoneda.map t = (Z.preimage A.obj.hom).ι := hpb.lift_fst _ _ _
-  have hι : (Z.preimage A.obj.hom).ι ≫ g ≫ lt = 𝟙 _ := by
-    refine (cancel_mono (Z.preimage A.obj.hom).ι).1 ?_
+  have hlt : lt ≫ (Z.preimage A.1.hom).ι = yoneda.map t := Subfunctor.lift_ι _ _
+  let ℓ := hpb.lift (Z.preimage A.1.hom).ι (Z.fromPreimage A.1.hom)
+    (Subfunctor.fromPreimage_ι Z A.1.hom).symm
+  have hℓ : ℓ ≫ yoneda.map t = (Z.preimage A.1.hom).ι := hpb.lift_fst _ _ _
+  have hι : (Z.preimage A.1.hom).ι ≫ g ≫ lt = 𝟙 _ := by
+    refine (cancel_mono (Z.preimage A.1.hom).ι).1 ?_
     rw [Category.assoc, Category.assoc, hlt, Category.id_comp, ← hℓ, Category.assoc,
       ← Category.assoc (yoneda.map t) g, hg₁, Category.id_comp]
   refine ⟨ObjectProperty.homMk (g ≫ lt), ObjectProperty.hom_ext _ hι,
     ObjectProperty.hom_ext _ ?_⟩
-  change (g ≫ lt) ≫ (Z.preimage A.obj.hom).ι ≫ A.obj.hom ≫ (h' ≫ p).hom = A.obj.hom ≫ (h' ≫ p).hom
+  show (g ≫ lt) ≫ (Z.preimage A.1.hom).ι ≫ A.1.hom ≫ (h' ≫ p).hom = A.1.hom ≫ (h' ≫ p).hom
   rw [Category.assoc, ← Category.assoc lt, hlt]
   exact hg₂
 

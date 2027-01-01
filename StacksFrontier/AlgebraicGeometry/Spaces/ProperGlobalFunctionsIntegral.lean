@@ -133,7 +133,7 @@ theorem globalFunctionsMap_baseToGlobalFunctions
         baseToChartFunctions A B hA T.obj c := by
     intro T
     refine chartFunctionsToSmall_injective B (Spec (.of A)) hA T.obj T.property ?_
-    rw [(globalFunctionsChartEquiv B (Spec (.of A)) hA T).property,
+    rw [(globalFunctionsChartEquiv B (Spec (.of A)) hA T).2,
       chartFunctionsToSmall_baseToChartFunctions]
   refine (globalFunctionsChartEquiv B (Spec (.of A)) hA V).val.injective ?_
   rw [globalFunctionsMap_chart, key U, key V, chartFunctionsMap_baseToChartFunctions]
@@ -197,7 +197,7 @@ theorem isIntegralElem_globalFunctions_of_isProper
   -- Step 1: read `a` as a morphism to the relative affine line over the base.
   obtain ⟨⟨q, hqcomm⟩, hq2⟩ :
       ∃ p : { q : X ⟶ yoneda.obj L // q ≫ yoneda.map pr = f },
-        p.val ≫ yoneda.map tl =
+        p.1 ≫ yoneda.map tl =
           (globalFunctionsHomEquiv B (Spec (.of k)) hS ⟨X, hX⟩ a).hom :=
     ⟨(relativeAffineLineHomEquiv B (Spec (.of k)) hS (baseObject k B hS) X f).symm _,
       (relativeAffineLineHomEquiv B (Spec (.of k)) hS
@@ -270,9 +270,9 @@ theorem isIntegralElem_globalFunctions_of_isProper
     refine (globalFunctionsHomEquiv B (Spec (.of k)) hS ⟨X, hX⟩).injective ?_
     rw [globalFunctionsHomEquiv_natural, hbdef, Equiv.apply_symm_apply]
     apply ObjectProperty.hom_ext
-    change (globalFunctionsHomEquiv B (Spec (.of k)) hS ⟨X, hX⟩ a).hom = (φ ≫ m).hom
+    show (globalFunctionsHomEquiv B (Spec (.of k)) hS ⟨X, hX⟩ a).hom = (φ ≫ m).hom
     rw [← hq2]
-    change q ≫ yoneda.map tl = (g ≫ jW) ≫ iW ≫ Z.ι ≫ yoneda.map tl
+    show q ≫ yoneda.map tl = (g ≫ jW) ≫ iW ≫ Z.ι ≫ yoneda.map tl
     rw [← Category.assoc (g ≫ jW) iW, Category.assoc g jW iW, hjW, Category.comp_id,
       ← Category.assoc g Z.ι, hg]
   -- Step 11: `Γ(W, ⊤)` is integral over `k`, hence so are `b` and `a`.

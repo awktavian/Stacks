@@ -112,8 +112,7 @@ Three of the imports each supply a name used here and nothing else:
 clause (1)(f) unconditional rather than conditional on essential smallness.
 
 The primed names restate declarations of
-`StacksFrontier.AlgebraicGeometry.Stacks.LisseEtaleInclusion` with their hypothesis discharged
-rather
+`StacksFrontier.AlgebraicGeometry.Stacks.LisseEtaleInclusion` with their hypothesis discharged rather
 than editing them in place, because the hypothesis is part of those statements and a consumer may
 still want the conditional form over an arbitrary category fibred in groupoids.
 
@@ -351,7 +350,7 @@ isomorphism. This is **Stacks 077I**, whose three hypotheses on the inclusion of
 objects are full faithfulness, `isContinuous_inclusion'` and `isCocontinuous_inclusion'`. -/
 @[stacks 0788 "part (1)(e): the unit of the abelian lower-shriek adjunction is invertible"]
 theorem isIso_abelianLowerShriek_unit'
-    (F : Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) :
+    (F : Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) :
     IsIso ((abelianLowerShriekAdjunction'.{u, w} B S hS 𝒳).unit.app F) :=
   isIso_abelianLowerShriek_unit.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms B S hS 𝒳) F
 
@@ -368,7 +367,7 @@ attribute [local instance] isContinuous_inclusion' isCocontinuous_inclusion'
 /-- **The lisse-étale site as a ringed topos**, with no hypothesis: the smooth objects with the
 restriction of the étale structure sheaf of **Stacks 06TV**. This is
 `AlgebraicGeometry.Stack.LisseEtale.ringedTopos` with its closure property discharged. -/
-noncomputable abbrev ringedTopos' : RingedSite.{u + 1, u, u} :=
+noncomputable abbrev ringedTopos' : RingedTopos.{u, u + 1, u} :=
   ringedTopos.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms B S hS 𝒳)
 
 /-- **The morphism of topoi `g` of Stacks 0788 (1)(a) at the universe of the sections of the

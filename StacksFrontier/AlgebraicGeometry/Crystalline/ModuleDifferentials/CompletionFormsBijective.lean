@@ -28,13 +28,6 @@ A linear equivalence over `R` between modules on which the `R`-action factors th
 * [Stacks Project, Lemma 60.21.4, Tag 07LH](https://stacks.math.columbia.edu/tag/07LH)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 namespace Crystalline
@@ -62,7 +55,7 @@ public theorem adicCompletionMapₛₗ_bijective_of_le (g : P →ₛₗ[σ] Q) (
       intro m hm
       exact (hlev m hm).1 (congrArg (fun w : AdicCompletion Jd Q ↦ w.val m) hxy)
     rw [hdown x n, hdown y n, hval (max n N) (le_max_right n N)]
-  · choose pre hpre using fun m : {m : ℕ // N ≤ m} ↦ (hlev m.val m.property).2 (z.val m.val)
+  · choose pre hpre using fun m : {m : ℕ // N ≤ m} ↦ (hlev m.1 m.2).2 (z.val m.1)
     have hz : ∀ (a b : ℕ) (hab : a ≤ b) (hNb : N ≤ b),
         adicQuotientMap g h a (AdicCompletion.transitionMap I P hab (pre ⟨b, hNb⟩)) = z.val a := by
       intro a b hab hNb
@@ -81,7 +74,7 @@ public theorem adicCompletionMapₛₗ_bijective_of_le (g : P →ₛₗ[σ] Q) (
         induction y using Submodule.Quotient.induction_on with
         | _ w => rw [adicTransitionMap_mk, adicTransitionMap_mk, adicTransitionMap_mk]
       have hmax : max m N ≤ max n N := max_le_max hmn le_rfl
-      change AdicCompletion.transitionMap I P hmn
+      show AdicCompletion.transitionMap I P hmn
           (AdicCompletion.transitionMap I P (le_max_left n N)
             (pre ⟨max n N, le_max_right n N⟩)) =
         AdicCompletion.transitionMap I P (le_max_left m N) (pre ⟨max m N, le_max_right m N⟩)

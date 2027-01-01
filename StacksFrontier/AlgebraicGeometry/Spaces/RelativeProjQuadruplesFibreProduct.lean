@@ -98,7 +98,7 @@ theorem fibreToF_fibreOfF {Z T : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X) (t
     ρ.fibreToF g t f hf (ρ.fibreOfF g t f hf ζ hζ) = ζ := by
   obtain ⟨k, c⟩ := ζ
   obtain rfl : k = (BigFppfOver.toScheme B S hS).map t := hζ
-  change F.baseChangeUp _ _ ((F.algebraTransportEquiv _ _ _).symm
+  show F.baseChangeUp _ _ ((F.algebraTransportEquiv _ _ _).symm
     (F.algebraTransportEquiv _ _ _ (F.baseChangeDownQ _ _ (𝟙 _) c))) = _
   rw [Equiv.symm_apply_apply]
   exact F.baseChangeUp_baseChangeDownQ _ _ (𝟙 _) c
@@ -280,7 +280,7 @@ theorem qcOfLimPoint_val {Z T : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X) (t 
     (ρ.qcOfLimPoint g t ξ hξ).val _ hW ((BigFppfOver.toScheme B S hS).map w) =
       ρ.fibreToF g (w ≫ t) _ (by rw [hξ]; rfl) (ξ.val W hW w) := by
   set c := Scheme.compactOpenFactorization hW ((BigFppfOver.toScheme B S hS).map w)
-  change F.pullback c.hom (ρ.qcOpenOfLimPoint g t ξ hξ |>.val c.opens c.isCompact_opens) = _
+  show F.pullback c.hom (ρ.qcOpenOfLimPoint g t ξ hξ |>.val c.opens c.isCompact_opens) = _
   exact (ρ.fibreToF_fibreRestrict g (opensObjectι B S hS T c.opens ≫ t) (factorHom w c)
       (yoneda.map (opensObjectι B S hS T c.opens) ≫ ξ.point)
       (yoneda.map (factorHom w c ≫ opensObjectι B S hS T c.opens) ≫ ξ.point)
@@ -296,7 +296,7 @@ theorem qcOfLimPoint_val_fst {Z T : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
     (w : W ⟶ (BigFppfOver.toScheme B S hS).obj T) :
     ((ρ.qcOfLimPoint g t ξ hξ).val W hW w).1 = w ≫ (BigFppfOver.toScheme B S hS).map t := by
   set c := Scheme.compactOpenFactorization hW w
-  change c.hom ≫ c.opens.ι ≫ (BigFppfOver.toScheme B S hS).map t = _
+  show c.hom ≫ c.opens.ι ≫ (BigFppfOver.toScheme B S hS).map t = _
   rw [← Category.assoc, c.fac]
 
 /-! ### The bijection -/
@@ -418,17 +418,17 @@ def projEquiv {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
     (T ⟶ projObj Â g hc) ≃
       {p : (T ⟶ Z) × LimPoint ρ T // p.2.point = yoneda.map p.1 ≫ g} where
   toFun s := ⟨(s ≫ projHom Â g hc, ρ.projPoint g hc s), rfl⟩
-  invFun p := ρ.projHomOf g hc p.val.1 p.val.2 p.property
+  invFun p := ρ.projHomOf g hc p.1.1 p.1.2 p.2
   left_inv s := ρ.projHomOf_projPoint g hc s
-  right_inv p := Subtype.ext (Prod.ext (ρ.projHomOf_comp_projHom g hc p.val.1 p.val.2 p.property)
-    (ρ.projPoint_projHomOf g hc p.val.1 p.val.2 p.property))
+  right_inv p := Subtype.ext (Prod.ext (ρ.projHomOf_comp_projHom g hc p.1.1 p.1.2 p.2)
+    (ρ.projPoint_projHomOf g hc p.1.1 p.1.2 p.2))
 
 /-- `projEquiv g hc T` sends `s` to its composite with the structure morphism together with
 `projPoint g hc s`. -/
 @[simp] theorem projEquiv_apply {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
     (hc : B.Contains (relativeProj (Â Z g)).scheme) {T : BigFppfOver B S hS}
     (s : T ⟶ projObj Â g hc) :
-    (ρ.projEquiv g hc T s).val = (s ≫ projHom Â g hc, ρ.projPoint g hc s) := rfl
+    (ρ.projEquiv g hc T s).1 = (s ≫ projHom Â g hc, ρ.projPoint g hc s) := rfl
 
 /-- **The point of `Z ×_X F` attached to a `T`-point of `Proj_Z(g^*𝒜)` is natural in the test
 object**: restricting the `T`-point along `u : T' ⟶ T` restricts the point of `F(T)`. -/

@@ -117,7 +117,7 @@ theorem blowupHom_mem_dimPart {d : ℕ} {x : (blowupObj i).obj.left}
   obtain ⟨e, he⟩ := (isClopenDecomposition_dimPart X.obj.hom).exists_mem (b x)
   let W : (blowupObj i).obj.left.Opens :=
     dimPart (blowupObj i).obj.hom d ⊓ b ⁻¹ᵁ dimPart X.obj.hom e
-  obtain ⟨u, huW, huD⟩ := (dense_preimage_compl_support i).inter_open_nonempty _ W.is_open'
+  obtain ⟨u, huW, huD⟩ := (dense_preimage_compl_support i).inter_open_nonempty _ W.2
     ⟨x, hx, he⟩
   let V : (blowupObj i).obj.left.Opens := b ⁻¹ᵁ i.hom.left.ker.support.compl
   have : IsIso (b ∣_ i.hom.left.ker.support.compl) :=
@@ -198,7 +198,6 @@ theorem relativeDimension_centrePart (d : ℕ) :
     (relativeDimension_partBase X.obj.hom d)
     (coheight_clopenRestrict i _ (isClopen_dimPart X d) hr)
 
-omit [IsClosedImmersion i.hom.left] in
 include hr in
 /-- If `Z ∩ X_d` is nonempty then `r ≤ d`. -/
 theorem le_of_mem_centrePart {d : ℕ} {z : Z.obj.left} (hz : i.hom.left z ∈ dimPart X.obj.hom d) :
@@ -272,7 +271,7 @@ theorem exceptionalPiece_mem_dimPart (d : ℕ)
         (pullback.snd (exceptionalHom i).hom.left (dimPart (blowupObj i).obj.hom d).ι t) := by
     rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply]
   rw [h]
-  exact (pullback.snd (exceptionalHom i).hom.left (dimPart (blowupObj i).obj.hom d).ι t).property
+  exact (pullback.snd (exceptionalHom i).hom.left (dimPart (blowupObj i).obj.hom d).ι t).2
 
 /-- **The piece `E ×_{X'} X'_d` of the exceptional divisor has dimension `d - 1`**: it is an
 effective Cartier divisor in `X'_d`, whose components have codimension one (Tags 0BCN, 0A21). -/
@@ -313,7 +312,7 @@ theorem relativeDimension_exceptionalProj_of_codimension (hr0 : 0 < r) :
             WithBot ℕ∞) := by
           exact_mod_cast h
         rw [add_top] at h'
-        exact ENat.natCast_ne_top _ (WithBot.coe_injective h')
+        exact ENat.coe_ne_top _ (WithBot.coe_injective h')
       | coe m => exact ⟨m, rfl⟩
   rw [hm] at h ⊢
   have h' : a = b + m := by exact_mod_cast h

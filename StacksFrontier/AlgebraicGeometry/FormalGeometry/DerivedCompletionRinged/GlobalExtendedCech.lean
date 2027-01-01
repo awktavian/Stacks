@@ -208,7 +208,7 @@ theorem map_mkHomToSingle (p : K.X j ⟶ A) (hp : ∀ i, c.Rel i j → K.d i j �
   refine to_single_hom_ext ?_
   rw [comp_f, Functor.mapHomologicalComplex_map_f, mkHomToSingle_f, mkHomToSingle_f,
     singleMapHomologicalComplex_hom_app_self, G.map_comp, Category.assoc,
-    Iso.inv_hom_id_map_assoc]
+    Iso.map_inv_hom_id_assoc]
 
 end Map
 
@@ -221,7 +221,7 @@ variable {r : ℕ} {𝒜 : Type u} [Category.{v} 𝒜] [Preadditive 𝒜] [HasFi
 /-- **The degree-zero term of the extended alternating Čech complex is the factor at the empty
 subset**, there being no other subset of cardinality zero. -/
 def complexXZeroIso (F : Finset (Fin r) ⥤ 𝒜) : (complex F).X 0 ≅ F.obj ∅ :=
-  productUniqueIso (fun S : Idx r 0 => F.obj S.val)
+  productUniqueIso (fun S : Idx r 0 => F.obj S.1)
 
 end CategoryTheory.AlternatingCech
 

@@ -50,14 +50,6 @@ morphism of `CRIS(X/S)` (`Crystalline.TorsionExample.tauAt_map`).
 * [Stacks Project, Tag 07IX](https://stacks.math.columbia.edu/tag/07IX)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory DividedPowers Opposite
@@ -147,7 +139,7 @@ theorem sub_C_constantCoeff_mem_span_X (f : polynomial p) :
   intro m hm
   have hm0 : m ≠ 0 := by
     rintro rfl
-    rw [MvPolynomial.mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, MvPolynomial.coeff_C,
+    rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_sub, MvPolynomial.coeff_C,
       ite_eq_left rfl, ← MvPolynomial.constantCoeff_eq, sub_self] at hm
     exact hm rfl
   obtain ⟨i, hi⟩ := Finsupp.support_nonempty_iff.mpr hm0
@@ -165,7 +157,7 @@ theorem sq_mem_relations_of_mem_span_X {g : polynomial p}
   rcases hX i with rfl | rfl <;> rcases hX j with rfl | rfl
   · exact Ideal.subset_span (by simp [polynomialX, pow_two])
   · exact Ideal.subset_span (by simp [polynomialX, polynomialY])
-  · change MvPolynomial.X 1 * MvPolynomial.X 0 ∈ relations p
+  · show MvPolynomial.X 1 * MvPolynomial.X 0 ∈ relations p
     rw [mul_comm]; exact Ideal.subset_span (by simp [polynomialX, polynomialY])
   · exact Ideal.subset_span (by simp [polynomialY, pow_two])
 
@@ -301,7 +293,7 @@ theorem map_relations_le (B : Thickening (situation p)) [IsAffine B.thickening.s
       SchemeThickening.sectionsIdeal B.thickening := by
   obtain ⟨h0, hx, hz, hy⟩ := coordinate_relations (p := p)
   refine Ideal.map_le_iff_le_comap.mpr ?_
-  change Ideal.span ({(p : polynomial p), polynomialX p ^ 2,
+  show Ideal.span ({(p : polynomial p), polynomialX p ^ 2,
     polynomialX p * polynomialY p, polynomialY p ^ 2} : Set (polynomial p)) ≤ _
   rw [Ideal.span_le]
   rintro z hz'
@@ -379,15 +371,15 @@ theorem tauAt_map {B B' : Thickening (situation p)} [IsAffine B.thickening.sourc
     have h := DFunLike.congr_fun (envelopeLift_comp_structureMap B') r
     change toSections (envelopeLift B') ((envelope p).structureMap r) =
       toSections (baseToSections p B') r at h
-    change f.targetHom.hom.appTop.hom
+    show f.targetHom.hom.appTop.hom
         (toSections (envelopeLift B') ((envelope p).structureMap r)) =
       toSections (baseToSections p B) r
     rw [h, toSections_baseToSections, toSections_baseToSections,
       Stacks.Thickenings.appTop_comp_apply]
-    change ((f.targetHom ≫ B'.toBase).hom).appTop.hom _ = _
+    show ((f.targetHom ≫ B'.toBase).hom).appTop.hom _ = _
     rw [f.base_naturality]
   · intro i
-    change B.thickening.immersion.appTop.hom
+    show B.thickening.immersion.appTop.hom
         (f.targetHom.hom.appTop.hom (toSections (envelopeLift B') (envelopeCoord (envelope p) i)))
       = _
     rw [envelopeLift_coord, Stacks.Thickenings.appTop_comm_of_comm f.immersion_naturality,

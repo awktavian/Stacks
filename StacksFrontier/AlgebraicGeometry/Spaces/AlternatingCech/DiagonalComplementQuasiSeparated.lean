@@ -100,9 +100,7 @@ theorem isAbsolutelyQuasiSeparated_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ 
     (hF : IsAlgebraicSpace B S hS F) (e : F ≅ G)
     (hG : IsAbsolutelyQuasiSeparated B S hS hZ G) :
     IsAbsolutelyQuasiSeparated B S hS hZ F :=
-  isAbsolutelyQuasiSeparated_of_mono B S hS hZ hF e.hom
-    ⟨fun g h w => by
-      simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using w =≫ e.inv⟩ hG
+  isAbsolutelyQuasiSeparated_of_mono B S hS hZ hF e.hom inferInstance hG
 
 /-- **An object of the site with quasi-separated underlying scheme represents a
 quasi-separated algebraic space.** This is the implication `(ι) ⇒ (η)` of [Stacks, Tag 03JX] at
@@ -156,10 +154,10 @@ The empty product is a final object of the site, so the case `n = 0` is the hypo
 the step from `n` to `n + 1` is [Stacks, Tag 073B] part (3) for the fibre product of `U` with
 the `n`-fold self-product over `X`. -/
 theorem isAbsolutelyQuasiSeparated_underlying_selfProd (U : SpacesEtale B S hS X)
-    (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-    (hU : IsAbsolutelyQuasiSeparated B S hS hZ (underlying B S hS X U).obj) (n : ℕ) :
+    (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hU : IsAbsolutelyQuasiSeparated B S hS hZ (underlying B S hS X U).1) (n : ℕ) :
     IsAbsolutelyQuasiSeparated B S hS hZ
-      (underlying B S hS X (selfProd B S hS X U n)).obj := by
+      (underlying B S hS X (selfProd B S hS X U n)).1 := by
   induction n with
   | zero =>
       have hlim : IsLimit (Fan.mk (∏ᶜ fun _ : Fin 0 => U) (Pi.π fun _ : Fin 0 => U)) :=
@@ -167,32 +165,32 @@ theorem isAbsolutelyQuasiSeparated_underlying_selfProd (U : SpacesEtale B S hS X
       have hT : IsTerminal (selfProd B S hS X U 0) :=
         (isLimitEquivIsTerminalOfIsEmpty _ _) hlim
       refine isAbsolutelyQuasiSeparated_of_iso B S hS hZ
-        (underlying B S hS X (selfProd B S hS X U 0)).property ?_ hX
+        (underlying B S hS X (selfProd B S hS X U 0)).2 ?_ hX
       exact ((ObjectProperty.ι (algebraicSpaceProperty B S hS)).mapIso
         ((toSpaces B S hS X).mapIso
           ((final_isTerminal B S hS X).uniqueUpToIso hT))).symm
   | succ n ih =>
       have hpb := isAbsolutelyQuasiSeparated_pullback B S hS hZ
-        U.obj.hom.hom (selfProd B S hS X U n).obj.hom.hom (underlying B S hS X U).property
-        (underlying B S hS X (selfProd B S hS X U n)).property X.property hU ih
+        U.1.hom.hom (selfProd B S hS X U n).1.hom.hom (underlying B S hS X U).2
+        (underlying B S hS X (selfProd B S hS X U n)).2 X.2 hU ih
       refine isAbsolutelyQuasiSeparated_of_iso B S hS hZ
-        (underlying B S hS X (selfProd B S hS X U (n + 1))).property ?_ hpb
+        (underlying B S hS X (selfProd B S hS X U (n + 1))).2 ?_ hpb
       refine (ObjectProperty.ι (algebraicSpaceProperty B S hS)).mapIso
         (underlyingSelfProdSuccIso B S hS X U n) ≪≫ ?_
-      exact pullbackFiberProductIso B S hS U.obj.hom (selfProd B S hS X U n).obj.hom
+      exact pullbackFiberProductIso B S hS U.1.hom (selfProd B S hS X U n).1.hom
 
 /-- **The complement of the diagonals in a quasi-separated self-product is quasi-separated.**
 Its inclusion into the self-product is the inclusion of a subfunctor, hence a monomorphism, so
 this is `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_mono`. -/
 theorem isAbsolutelyQuasiSeparated_diagonalComplement (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom)
+    (hsep : IsSeparated B S hS U.1.hom.hom)
     (hqs : IsAbsolutelyQuasiSeparated B S hS hZ
-      (underlying B S hS X (selfProd B S hS X U n)).obj) :
+      (underlying B S hS X (selfProd B S hS X U n)).1) :
     IsAbsolutelyQuasiSeparated B S hS hZ
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj :=
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1 :=
   isAbsolutelyQuasiSeparated_of_mono B S hS hZ
-    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
-    (Subfunctor.ι (diagonalComplementSubspace B S hS X U n hsep).val)
+    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
+    (Subfunctor.ι (diagonalComplementSubspace B S hS X U n hsep).1)
     (inferInstanceAs (Mono (Subfunctor.ι _))) hqs
 
 /-- **The space `W_n` of Stacks 0726 is quasi-separated** when `X` and the algebraic space
@@ -200,11 +198,11 @@ underlying the chart are: the self-product is quasi-separated by
 `AlgebraicGeometry.Space.SpacesEtale.isAbsolutelyQuasiSeparated_underlying_selfProd`, and the
 complement of the diagonals is an open subspace of it. -/
 theorem isAbsolutelyQuasiSeparated_underlying_diagonalComplement (U : SpacesEtale B S hS X)
-    (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-    (hU : IsAbsolutelyQuasiSeparated B S hS hZ (underlying B S hS X U).obj) (n : ℕ)
-    (hsep : IsSeparated B S hS U.obj.hom.hom) :
+    (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hU : IsAbsolutelyQuasiSeparated B S hS hZ (underlying B S hS X U).1) (n : ℕ)
+    (hsep : IsSeparated B S hS U.1.hom.hom) :
     IsAbsolutelyQuasiSeparated B S hS hZ
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj :=
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1 :=
   isAbsolutelyQuasiSeparated_diagonalComplement B S hS hZ X U n hsep
     (isAbsolutelyQuasiSeparated_underlying_selfProd B S hS hZ X U hX hU n)
 

@@ -112,13 +112,12 @@ asks for `f` to be representable, which the source does not.
 * [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -152,16 +151,15 @@ functor of global sections of `𝒪_U`-modules on the small étale ringed site o
 This is the functor to which the source applies Stacks 073E. -/
 def etaleRestrictionCohomology {X U : AlgebraicSpaces B S hS} (g : U ⟶ X)
     (hg : IsEtale B S hS g.hom) (p : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS U.obj U.property
-    QuasicoherentSheaves.{u, u} B S hS X.obj X.property ⥤
+    have := hasInjectiveResolutions_modules B S hS U.1 U.2
+    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 ⥤
       ModuleCat.{u + 1} (GlobalSectionRing
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS U.obj U.property).O))) :=
-  have := hasInjectiveResolutions_modules B S hS U.obj U.property
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O))) :=
+  have := hasInjectiveResolutions_modules B S hS U.1 U.2
   ObjectProperty.ι _ ⋙ etaleModulePullback B S hS g hg ⋙
     (globalSectionsFunctor.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS U.obj U.property).O))).rightDerived p
+        (smallEtaleRingedSite B S hS U.1 U.2).O))).rightDerived p
 
 /-- The hypothesis `hartin` of Stacks 09TL, part (1): the Artinian case of the source's proof.
 
@@ -171,7 +169,7 @@ restriction along `g`.  See the implementation notes of this file for the two re
 Stacks project that prove it and that this library does not carry. -/
 def IsZeroEtaleRestrictionCohomologyOfArtinian {X U : AlgebraicSpaces B S hS} (g : U ⟶ X)
     (hg : IsEtale B S hS g.hom) (p : ℕ) : Prop :=
-  0 < p → ∀ M : QuasicoherentSheaves.{u, u} B S hS X.obj X.property,
+  0 < p → ∀ M : QuasicoherentSheaves.{u, u} B S hS X.1 X.2,
     IsArtinianPushforward B S hS X M.obj →
       IsZero ((etaleRestrictionCohomology B S hS g hg p).obj M)
 

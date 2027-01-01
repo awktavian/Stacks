@@ -46,6 +46,18 @@ namespace Stacks.EtaleCohomology
 
 variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 
+variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
+  ((smallEtaleBaseChange B f).sheafPushforwardContinuous
+    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
+variable [∀ n : ℕ, HasWeakSheafify
+  (SmallEtale.topology B X.1 X.property)
+  (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
+
 attribute [local instance] underlyingLevelFunctor_additive
   underlyingLevelFunctor_preservesMonomorphisms underlyingLevelFunctor_isLeftAdjoint
   underlyingLevelFunctor_preservesKernels underlyingLevelFunctor_full
@@ -55,23 +67,11 @@ public theorem underlyingLevelFunctor_annihilated (n : ℕ)
     (P : FiniteLevelSheaf.{u, u + 1} B X ℓ n) :
     (ℓ ^ (n + 1)) • (𝟙 ((underlyingLevelFunctor B X ℓ n).obj P)) = 0 := by
   have h := (underlyingLevelFunctor B X ℓ n).congr_map
-    (zmodSheaf_nsmul_id (SmallEtale.topology B X.obj X.property) (ℓ ^ (n + 1)) P)
+    (zmodSheaf_nsmul_id (SmallEtale.topology B X.1 X.property) (ℓ ^ (n + 1)) P)
   simpa only [Functor.map_nsmul, Functor.map_zero,
     (underlyingLevelFunctor B X ℓ n).map_id] using h
 
-variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
-  ((smallEtaleBaseChange B f).sheafPushforwardContinuous
-    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
-    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.obj X.property)
-  (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-
-variable [Fact ℓ.Prime] [IsNoetherian X.obj]
+variable [Fact ℓ.Prime] [IsNoetherian X.1]
 
 namespace LAdicSheaf
 
@@ -99,7 +99,7 @@ public theorem iteratedUnderlyingTransition_verschiebung (F : LAdicSheaf.{u, u +
   induction k with
   | zero => simp [iteratedUnderlyingTransition, iteratedUnderlyingVerschiebung]
   | succ k hk =>
-    change (underlyingLAdicTransition B X ℓ F (n + k) ≫
+    show (underlyingLAdicTransition B X ℓ F (n + k) ≫
         iteratedUnderlyingTransition B X ℓ F n k) ≫
       (iteratedUnderlyingVerschiebung B X ℓ F n k ≫
         underlyingLAdicVerschiebung B X ℓ F (n + k)) = _
@@ -116,7 +116,7 @@ public theorem iteratedUnderlyingVerschiebung_transition (F : LAdicSheaf.{u, u +
   induction k with
   | zero => simp [iteratedUnderlyingTransition, iteratedUnderlyingVerschiebung]
   | succ k hk =>
-    change (iteratedUnderlyingVerschiebung B X ℓ F n k ≫
+    show (iteratedUnderlyingVerschiebung B X ℓ F n k ≫
         underlyingLAdicVerschiebung B X ℓ F (n + k)) ≫
       (underlyingLAdicTransition B X ℓ F (n + k) ≫
         iteratedUnderlyingTransition B X ℓ F n k) = _
@@ -127,11 +127,7 @@ public theorem iteratedUnderlyingVerschiebung_transition (F : LAdicSheaf.{u, u +
 /-- The kernels of the iterated Verschiebung increase with the number of iterations. -/
 public theorem verschiebungKernel_monotone (F : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ) :
     Monotone (fun k => kernelSubobject (iteratedUnderlyingVerschiebung B X ℓ F n k)) :=
-  monotone_nat_of_le_succ fun k => le_kernelSubobject _
-    (kernelSubobject (iteratedUnderlyingVerschiebung B X ℓ F n k)) (by
-    rw [show iteratedUnderlyingVerschiebung B X ℓ F n (k + 1) =
-        iteratedUnderlyingVerschiebung B X ℓ F n k ≫ underlyingLAdicVerschiebung B X ℓ F (n + k)
-        from rfl, ← Category.assoc, kernelSubobject_arrow_comp, zero_comp])
+  monotone_nat_of_le_succ fun _ => kernelSubobject_comp_le _ _
 
 /-- The kernels of the iterated Verschiebung out of level `n` stabilise. -/
 public theorem verschiebungKernel_stabilizes (F : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ) :
@@ -148,7 +144,7 @@ public theorem underlyingLAdicLevel_annihilated (F : LAdicSheaf.{u, u + 1} B X �
 /-- A map out of an object into level `n` of the underlying tower kills `ℓⁿ⁺¹` when
 precomposed with multiplication by `ℓⁿ⁺¹`. -/
 private theorem nsmul_id_comp_eq_zero (F : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ)
-    {A : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}}
+    {A : Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1}}
     (t : A ⟶ underlyingLAdicLevel B X ℓ F n) :
     ((ℓ ^ (n + 1)) • (𝟙 A)) ≫ t = 0 := by
   simpa only [Preadditive.nsmul_comp, Preadditive.comp_nsmul,
@@ -215,10 +211,10 @@ public theorem iteratedUnderlyingTransition_eq (F : LAdicSheaf.{u, u + 1} B X �
       underlyingTransitionLE B X ℓ F (Nat.le_add_right n k) := by
   induction k with
   | zero =>
-    change 𝟙 _ = (underlyingLAdicTower B X ℓ F).map (𝟙 _)
+    show 𝟙 _ = (underlyingLAdicTower B X ℓ F).map (𝟙 _)
     exact ((underlyingLAdicTower B X ℓ F).map_id _).symm
   | succ k hk =>
-    change underlyingLAdicTransition B X ℓ F (n + k) ≫
+    show underlyingLAdicTransition B X ℓ F (n + k) ≫
       iteratedUnderlyingTransition B X ℓ F n k = _
     rw [hk, ← underlyingTransitionLE_succ, underlyingTransitionLE_comp]
 
@@ -266,7 +262,7 @@ public theorem initialVerschiebung_scalar (F : LAdicSheaf.{u, u + 1} B X ℓ) (n
   | succ n hn =>
     rw [← underlyingTransitionLE_comp B X ℓ F (Nat.zero_le n) (Nat.le_succ n),
       underlyingTransitionLE_succ]
-    change (underlyingLAdicTransition B X ℓ F n ≫
+    show (underlyingLAdicTransition B X ℓ F n ≫
       underlyingTransitionLE B X ℓ F (Nat.zero_le n)) ≫
       (initialVerschiebung B X ℓ F n ≫ underlyingLAdicVerschiebung B X ℓ F n) = _
     rw [Category.assoc, ← Category.assoc (underlyingTransitionLE B X ℓ F (Nat.zero_le n)),
@@ -279,11 +275,7 @@ public theorem initialVerschiebung_kernel_stabilizes (F : LAdicSheaf.{u, u + 1} 
       kernelSubobject (initialVerschiebung B X ℓ F c) =
         kernelSubobject (initialVerschiebung B X ℓ F k) :=
   monotone_chain_condition_of_isNoetherianObject
-    ⟨_, monotone_nat_of_le_succ fun k => le_kernelSubobject _
-      (kernelSubobject (initialVerschiebung B X ℓ F k)) (by
-      rw [show initialVerschiebung B X ℓ F (k + 1) =
-          initialVerschiebung B X ℓ F k ≫ underlyingLAdicVerschiebung B X ℓ F k from rfl,
-        ← Category.assoc, kernelSubobject_arrow_comp, zero_comp])⟩
+    ⟨_, monotone_nat_of_le_succ fun _ => kernelSubobject_comp_le _ _⟩
 
 /-- Where the Verschiebung kernels have stopped growing between levels `n` and `m`, a map into
 level `m` killed by `ℓᵐ` becomes divisible by `ℓⁿ⁺¹` after multiplication by `ℓⁿ`. -/
@@ -291,7 +283,7 @@ public theorem torsion_divisibility_of_verschiebung_kernel_eq
     (F : LAdicSheaf.{u, u + 1} B X ℓ) {n m : ℕ} (hnm : n ≤ m)
     (hker : kernelSubobject (initialVerschiebung B X ℓ F n) =
       kernelSubobject (initialVerschiebung B X ℓ F m))
-    (A : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
+    (A : Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1})
     (g : A ⟶ underlyingLAdicLevel B X ℓ F m) (hg : (ℓ ^ m) • g = 0) :
     ((ℓ ^ n) • g) ≫ cokernel.π ((ℓ ^ (n + 1)) • (𝟙 (underlyingLAdicLevel B X ℓ F m))) = 0 := by
   let g₀ := g ≫ underlyingTransitionLE B X ℓ F (Nat.zero_le m)
@@ -315,7 +307,7 @@ the ℓ-adic sheaf, a map into level `m` killed by `ℓᵐ` becomes divisible by
 multiplication by `ℓⁿ`. -/
 public theorem underlyingLAdic_torsion_divisibility (F : LAdicSheaf.{u, u + 1} B X ℓ) :
     ∃ c : ℕ, ∀ (n m : ℕ), c ≤ n → (hnm : n ≤ m) →
-      ∀ (A : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
+      ∀ (A : Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1})
         (g : A ⟶ underlyingLAdicLevel B X ℓ F m), (ℓ ^ m) • g = 0 →
         ((ℓ ^ n) • g) ≫
           cokernel.π ((ℓ ^ (n + 1)) • (𝟙 (underlyingLAdicLevel B X ℓ F m))) = 0 := by
@@ -364,7 +356,7 @@ public theorem underlyingRawKernelTransition_fac {F G : LAdicSheaf.{u, u + 1} B 
     (n : ℕ) :
     underlyingRawKernelTransition B X ℓ f n ≫ underlyingRawKernelι B X ℓ f n =
       underlyingRawKernelι B X ℓ f (n + 1) ≫ underlyingLAdicTransition B X ℓ F n := by
-  change (underlyingLevelFunctor B X ℓ (n + 1)).map (rawKernelTransition f n) ≫
+  show (underlyingLevelFunctor B X ℓ (n + 1)).map (rawKernelTransition f n) ≫
       (underlyingLevelFunctor B X ℓ (n + 1)).map
         ((restrictScalarsFunctor B X ℓ n).map (kernel.ι (f.app n))) = _
   rw [← Functor.map_comp, rawKernelTransition_fac, Functor.map_comp]

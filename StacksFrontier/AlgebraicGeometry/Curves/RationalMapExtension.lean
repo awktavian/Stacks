@@ -61,8 +61,8 @@ private theorem toRationalMap_injective
     [IsCurve k X.hom] [IsNormal X.left] [IsProperVariety k Y.hom] :
     Function.Injective
       (fun f : X ⟶ Y ↦
-        (⟨f.left.toRationalMap, ⟨_, Scheme.Hom.isOver_toPartialMap (Over.w f), rfl⟩⟩ :
-          {g : Scheme.RationalMap X.left Y.left // g.IsOver X.hom Y.hom})) := by
+        (⟨f.left.toRationalMap, inferInstance⟩ :
+          {g : Scheme.RationalMap X.left Y.left // g.IsOver (Spec (.of k))})) := by
   intro f g hfg
   let pf : X.left.PartialMap Y.left := f.left.toPartialMap
   let pg : X.left.PartialMap Y.left := g.left.toPartialMap
@@ -82,18 +82,18 @@ everywhere. -/
 private theorem Scheme.RationalMap.domain_eq_top_of_isCurve
     (k : Type u) [Field k] (X Y : Over (Spec (.of k)))
     [IsCurve k X.hom] [IsNormal X.left] [IsProperVariety k Y.hom]
-    (r : Scheme.RationalMap X.left Y.left) [r.IsOver X.hom Y.hom] :
+    (r : Scheme.RationalMap X.left Y.left) [r.IsOver (Spec (.of k))] :
     r.domain = ⊤ := by
   have := isSeparated_left_of_isProperVariety k Y
   have : IsLocallyNoetherian X.left := LocallyOfFiniteType.isLocallyNoetherian X.hom
   have : CompactSpace X.left := QuasiCompact.compactSpace_of_compactSpace X.hom
   have : IsNoetherian X.left := IsNoetherian.mk
   let p : X.left.PartialMap Y.left := r.toPartialMap
-  have hpOver : p.IsOver X.hom Y.hom := inferInstance
+  have hpOver : p.IsOver (Spec (.of k)) := inferInstance
   have hpDense : Dense (p.domain : Set X.left) := p.dense_domain
   obtain ⟨x₀, hx₀⟩ := hpDense.nonempty
   have hgeneric : genericPoint X.left ∈ p.domain :=
-    (genericPoint_spec X.left).mem_open_set_iff p.domain.is_open' |>.mpr
+    (genericPoint_spec X.left).mem_open_set_iff p.domain.2 |>.mpr
       ⟨x₀, Set.mem_univ _, hx₀⟩
   refine top_unique fun x _ ↦ ?_
   by_contra hnot
@@ -110,13 +110,13 @@ private theorem Scheme.RationalMap.domain_eq_top_of_isCurve
   obtain ⟨U', hUU', hxU', f', hfBase, hfRestr⟩ :=
     exists_open_extension_of_valuationRing_stalk
       X.hom Y.hom x p.domain p.hom
-      (p.over X.hom Y.hom)
+      (Scheme.PartialMap.isOver_iff.mp hpOver)
       (by simp [hpDense.closure_eq])
       (Or.inr inferInstance)
   let p' : X.left.PartialMap Y.left := ⟨U', hpDense.mono hUU', f'⟩
   have hp'Eq : p'.toRationalMap = p.toRationalMap := by
     refine Scheme.PartialMap.toRationalMap_eq_iff.mpr ⟨p.domain, hpDense, hUU', le_rfl, ?_⟩
-    change X.left.homOfLE hUU' ≫ f' = X.left.homOfLE le_rfl ≫ p.hom
+    show X.left.homOfLE hUU' ≫ f' = X.left.homOfLE le_rfl ≫ p.hom
     simp [hfRestr]
   have hmem : x ∈ (p'.toRationalMap).domain :=
     Scheme.RationalMap.mem_domain.mpr ⟨p', hxU', rfl⟩
@@ -130,13 +130,13 @@ private theorem toRationalMap_surjective
     [IsCurve k X.hom] [IsNormal X.left] [IsProperVariety k Y.hom] :
     Function.Surjective
       (fun f : X ⟶ Y ↦
-        (⟨f.left.toRationalMap, ⟨_, Scheme.Hom.isOver_toPartialMap (Over.w f), rfl⟩⟩ :
-          {g : Scheme.RationalMap X.left Y.left // g.IsOver X.hom Y.hom})) := by
+        (⟨f.left.toRationalMap, inferInstance⟩ :
+          {g : Scheme.RationalMap X.left Y.left // g.IsOver (Spec (.of k))})) := by
   rintro ⟨r, hr⟩
   have := isSeparated_left_of_isProperVariety k Y
   let p : X.left.PartialMap Y.left := r.toPartialMap
   have hdomain : p.domain = ⊤ := Scheme.RationalMap.domain_eq_top_of_isCurve k X Y r
-  have hpOver : p.IsOver X.hom Y.hom := inferInstance
+  have hpOver : p.IsOver (Spec (.of k)) := inferInstance
   let e : p.domain.toScheme ≅ X.left := X.left.isoOfEq hdomain ≪≫ Scheme.topIso X.left
   let gleft : X.left ⟶ Y.left := e.inv ≫ p.hom
   have heInvι : e.inv ≫ p.domain.ι = 𝟙 X.left := by
@@ -146,14 +146,14 @@ private theorem toRationalMap_surjective
       _ = X.left.topIso.inv ≫ (⊤ : X.left.Opens).ι := by
         rw [Scheme.isoOfEq_inv_ι]
       _ = 𝟙 X.left := by simp
-  have hpBase : p.hom ≫ Y.hom = p.domain.ι ≫ X.hom := p.over X.hom Y.hom
+  have hpBase : p.hom ≫ Y.hom = p.domain.ι ≫ X.hom := Scheme.PartialMap.isOver_iff.mp hpOver
   have hgleftOver : gleft ≫ Y.hom = X.hom := by
-    change e.inv ≫ (p.hom ≫ Y.hom) = X.hom
+    show e.inv ≫ (p.hom ≫ Y.hom) = X.hom
     rw [hpBase, ← Category.assoc, heInvι]
     simp
   have hpartial : p = gleft.toPartialMap := by
     refine Scheme.PartialMap.ext p gleft.toPartialMap hdomain ?_
-    change p.hom = e.hom ≫ e.inv ≫ p.hom
+    show p.hom = e.hom ≫ e.inv ≫ p.hom
     simp only [Iso.hom_inv_id_assoc]
   exact ⟨Over.homMk gleft hgleftOver,
     Subtype.ext <| (congrArg Scheme.PartialMap.toRationalMap hpartial).symm.trans
@@ -167,8 +167,8 @@ theorem toRationalMap_bijective
     [IsCurve k X.hom] [IsNormal X.left] [IsProperVariety k Y.hom] :
     Function.Bijective
       (fun f : X ⟶ Y ↦
-        (⟨f.left.toRationalMap, ⟨_, Scheme.Hom.isOver_toPartialMap (Over.w f), rfl⟩⟩ :
-          {g : Scheme.RationalMap X.left Y.left // g.IsOver X.hom Y.hom})) :=
+        (⟨f.left.toRationalMap, inferInstance⟩ :
+          {g : Scheme.RationalMap X.left Y.left // g.IsOver (Spec (.of k))})) :=
   ⟨toRationalMap_injective k X Y, toRationalMap_surjective k X Y⟩
 
 end AlgebraicGeometry

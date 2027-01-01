@@ -143,43 +143,40 @@ Writing `z̄` for the image of `ȳ` in `Z`, the stalk of `f^*G` at `x̄` is
 because `f` is flat at `x̄`; so flatness of the two modules over `𝒪_{Z, z̄}` agree by
 Stacks 0584 (2). -/
 theorem isFlatOverAtGeometricPoint_modulePullback_iff_of_isFlatAt (f : X ⟶ Y) (g : Y ⟶ Z)
-    (G : Modules.{u, u} B S hS Y.obj Y.property) (xbar : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, u} B S hS Y.1 Y.2) (xbar : GeometricPoint B S hS X.1)
     (hf : IsFlatAt B S hS f.hom xbar.image) :
     IsFlatOverAtGeometricPoint B S hS g G (geometricPointMap f.hom xbar) ↔
       IsFlatOverAtGeometricPoint B S hS (f ≫ g) ((modulePullback B S hS f).obj G) xbar := by
-  let : Algebra ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
-      ↥(etaleLocalRing B S hS X.obj xbar) := (etaleLocalRingMap X.property f.hom xbar).toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+      ↥(etaleLocalRing B S hS X.1 xbar) := (etaleLocalRingMap X.2 f.hom xbar).toAlgebra
   let : Algebra
-      ↥(etaleLocalRing B S hS Z.obj (geometricPointMap g.hom (geometricPointMap f.hom xbar)))
-      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar)) :=
-    (etaleLocalRingMap Y.property g.hom (geometricPointMap f.hom xbar)).toAlgebra
+      ↥(etaleLocalRing B S hS Z.1 (geometricPointMap g.hom (geometricPointMap f.hom xbar)))
+      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar)) :=
+    (etaleLocalRingMap Y.2 g.hom (geometricPointMap f.hom xbar)).toAlgebra
   let : Algebra
-      ↥(etaleLocalRing B S hS Z.obj (geometricPointMap g.hom (geometricPointMap f.hom xbar)))
-      ↥(etaleLocalRing B S hS X.obj xbar) := (etaleLocalRingMap X.property (f ≫ g).hom
-          xbar).toAlgebra
+      ↥(etaleLocalRing B S hS Z.1 (geometricPointMap g.hom (geometricPointMap f.hom xbar)))
+      ↥(etaleLocalRing B S hS X.1 xbar) := (etaleLocalRingMap X.2 (f ≫ g).hom xbar).toAlgebra
   let : IsScalarTower
-      ↥(etaleLocalRing B S hS Z.obj (geometricPointMap g.hom (geometricPointMap f.hom xbar)))
-      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
-      ↥(etaleLocalRing B S hS X.obj xbar) :=
-    IsScalarTower.of_algebraMap_eq' (etaleLocalRingMap_comp X.property Y.property f.hom g.hom
-        xbar).symm
+      ↥(etaleLocalRing B S hS Z.1 (geometricPointMap g.hom (geometricPointMap f.hom xbar)))
+      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+      ↥(etaleLocalRing B S hS X.1 xbar) :=
+    IsScalarTower.of_algebraMap_eq' (etaleLocalRingMap_comp X.2 Y.2 f.hom g.hom xbar).symm
   let : Module
-      ↥(etaleLocalRing B S hS Z.obj (geometricPointMap g.hom (geometricPointMap f.hom xbar)))
+      ↥(etaleLocalRing B S hS Z.1 (geometricPointMap g.hom (geometricPointMap f.hom xbar)))
       ↥(geometricModuleStalk B S hS Y (geometricPointMap f.hom xbar) G) :=
-    Module.compHom _ (etaleLocalRingMap Y.property g.hom (geometricPointMap f.hom xbar))
+    Module.compHom _ (etaleLocalRingMap Y.2 g.hom (geometricPointMap f.hom xbar))
   let : IsScalarTower
-      ↥(etaleLocalRing B S hS Z.obj (geometricPointMap g.hom (geometricPointMap f.hom xbar)))
-      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
+      ↥(etaleLocalRing B S hS Z.1 (geometricPointMap g.hom (geometricPointMap f.hom xbar)))
+      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
       ↥(geometricModuleStalk B S hS Y (geometricPointMap f.hom xbar) G) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : Module.FaithfullyFlat ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
-      ↥(etaleLocalRing B S hS X.obj xbar) :=
-    faithfullyFlat_etaleLocalRingMap_of_isFlatAt B S hS X.property Y.property f.hom xbar hf
-  refine Iff.trans ?_ (ModuleCat.flat_iff_of_iso (etaleLocalRingMap X.property (f ≫ g).hom xbar)
+  have : Module.FaithfullyFlat ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+      ↥(etaleLocalRing B S hS X.1 xbar) :=
+    faithfullyFlat_etaleLocalRingMap_of_isFlatAt B S hS X.2 Y.2 f.hom xbar hf
+  refine Iff.trans ?_ (ModuleCat.flat_iff_of_iso (etaleLocalRingMap X.2 (f ≫ g).hom xbar)
     (geometricModuleStalkPullbackIso B S hS f xbar G)).symm
-  refine Iff.trans ?_ (ModuleCat.flat_extendScalars_obj_iff
-      (etaleLocalRingMap X.property f.hom xbar)
-    (etaleLocalRingMap X.property (f ≫ g).hom xbar)
+  refine Iff.trans ?_ (ModuleCat.flat_extendScalars_obj_iff (etaleLocalRingMap X.2 f.hom xbar)
+    (etaleLocalRingMap X.2 (f ≫ g).hom xbar)
     (geometricModuleStalk B S hS Y (geometricPointMap f.hom xbar) G)).symm
   exact Module.Flat.tensorProduct_iff_of_faithfullyFlat.symm
 
@@ -194,14 +191,13 @@ Flatness over `Z` at a point is membership of `AlgebraicGeometry.Space.flatLocus
 some-chart condition (1) of Stacks 05VU.  A geometric point above `x` turns both sides into
 the geometric-stalk condition (2), where the previous result applies. -/
 theorem mem_flatLocus_modulePullback_iff_of_isFlatAt (f : X ⟶ Y) (g : Y ⟶ Z)
-    (G : Modules.{u, u} B S hS Y.obj Y.property) [hG : G.IsQuasicoherentOnSite] (x : points B S
-        hS X.obj)
+    (G : Modules.{u, u} B S hS Y.1 Y.2) [hG : G.IsQuasicoherentOnSite] (x : points B S hS X.1)
     (hf : IsFlatAt B S hS f.hom x) :
-    pointsMap B S hS X.obj f.hom x ∈ flatLocus B S hS Y.property g.hom G ↔
-      x ∈ flatLocus B S hS X.property (f ≫ g).hom ((modulePullback B S hS f).obj G) := by
+    pointsMap B S hS X.1 f.hom x ∈ flatLocus B S hS Y.2 g.hom G ↔
+      x ∈ flatLocus B S hS X.2 (f ≫ g).hom ((modulePullback B S hS f).obj G) := by
   have : ((modulePullback B S hS f).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hG
-  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X.obj x
+  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X.1 x
   rw [← geometricPointMap_image f.hom xbar,
     mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS g G (geometricPointMap f.hom xbar),
     mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS (f ≫ g)
@@ -223,10 +219,10 @@ theorem isFlatOverAtPoint_iff_mem_flatLocus {X' Y' : (BigFppfOver B S hS)ᵒᵖ 
 `𝒪_Y`-module `G`, `G` is flat over `Z` at `y` if and only if `f^*G` is flat over `Z` at
 `x`. -/
 theorem isFlatOverAtPoint_modulePullback_iff_of_isFlatAt (f : X ⟶ Y) (g : Y ⟶ Z)
-    (G : Modules.{u, u} B S hS Y.obj Y.property) [G.IsQuasicoherentOnSite] (x : points B S hS X.obj)
+    (G : Modules.{u, u} B S hS Y.1 Y.2) [G.IsQuasicoherentOnSite] (x : points B S hS X.1)
     (hf : IsFlatAt B S hS f.hom x) :
-    IsFlatOverAtPoint B S hS Y.property g.hom G (pointsMap B S hS X.obj f.hom x) ↔
-      IsFlatOverAtPoint B S hS X.property (f ≫ g).hom ((modulePullback B S hS f).obj G) x :=
+    IsFlatOverAtPoint B S hS Y.2 g.hom G (pointsMap B S hS X.1 f.hom x) ↔
+      IsFlatOverAtPoint B S hS X.2 (f ≫ g).hom ((modulePullback B S hS f).obj G) x :=
   mem_flatLocus_modulePullback_iff_of_isFlatAt B S hS f g G x hf
 
 /-! ### Stacks 05VY along a surjective flat morphism -/
@@ -240,10 +236,10 @@ ring of the base, by Stacks 05VU; `f` is flat at every point, so the pointwise e
 applies at every geometric point of `X`, and surjectivity of `|X| → |Y|` puts a geometric
 point of `X` above every point of `|Y|`. -/
 theorem isFlatOver_modulePullback_iff_of_isSurjective_of_isFlat (f : X ⟶ Y) (g : Y ⟶ Z)
-    (G : Modules.{u, u} B S hS Y.obj Y.property) [hG : G.IsQuasicoherentOnSite]
+    (G : Modules.{u, u} B S hS Y.1 Y.2) [hG : G.IsQuasicoherentOnSite]
     (hsurj : IsSurjective B S hS f.hom) (hflat : IsFlat B S hS f.hom) :
-    IsFlatOver B S hS Y.property g.hom G ↔
-      IsFlatOver B S hS X.property (f ≫ g).hom ((modulePullback B S hS f).obj G) := by
+    IsFlatOver B S hS Y.2 g.hom G ↔
+      IsFlatOver B S hS X.2 (f ≫ g).hom ((modulePullback B S hS f).obj G) := by
   have : ((modulePullback B S hS f).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hG
   rw [isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS g G,
@@ -253,7 +249,7 @@ theorem isFlatOver_modulePullback_iff_of_isSurjective_of_isFlat (f : X ⟶ Y) (g
   · exact (isFlatOverAtGeometricPoint_modulePullback_iff_of_isFlatAt B S hS f g G xbar
       (isFlatAt_of_isFlat B S hS f.hom hflat xbar.image)).mp (h _)
   · obtain ⟨x, hx⟩ := hsurj ybar.image
-    obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X.obj x
+    obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X.1 x
     rw [← mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS g G ybar, ← hx]
     exact (mem_flatLocus_modulePullback_iff_of_isFlatAt B S hS f g G _
       (isFlatAt_of_isFlat B S hS f.hom hflat _)).mpr

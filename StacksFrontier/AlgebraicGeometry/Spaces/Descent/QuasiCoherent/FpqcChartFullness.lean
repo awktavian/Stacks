@@ -139,16 +139,6 @@ universe u v
 
 namespace AlgebraicGeometry.Space.QuasiCoherentDescent
 
-/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
-v4.35.0; supply the functor-category instance. -/
-local instance (priority := high) {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
-local instance (priority := high) {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W) (g : Z ⟶ W) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit (cospan f g)
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### One step taken in an arbitrary category
@@ -165,7 +155,7 @@ theorem comp_conj_regroup {C : Type*} [Category C] {T X Y Z V W : C} (a : T ⟶ 
 
 section Forms
 
-variable {A P P' Q R Z : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS A.obj A.property}
+variable {A P P' Q R Z : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS A.1 A.2}
 
 /-- A morphism of the iterated inverse images along a factorization `p ≫ k = r`, read through
 the comparison of Stacks 03LU as a morphism of the inverse images along `r`.
@@ -219,7 +209,7 @@ theorem restrictForm_map (p : P ⟶ Q) (k : Q ⟶ A) (r : P ⟶ A) (hr : p ≫ k
 /-- The comparison of Stacks 03LU at a factorization `p ≫ k = r`, written through the
 transport along that equation and the comparison at the composite itself. -/
 theorem pullbackComparison_eq_eqToIso_trans (p : P ⟶ Q) (k : Q ⟶ A) (r : P ⟶ A)
-    (hr : p ≫ k = r) (M : Modules.{u, u} B S hS A.obj A.property) :
+    (hr : p ≫ k = r) (M : Modules.{u, u} B S hS A.1 A.2) :
     pullbackComparison B S hS p k r hr M =
       eqToIso (congrArg (fun z : P ⟶ A => (modulePullback B S hS z).obj M) hr.symm) ≪≫
         ((modulePullbackCompIso B S hS p k).app M).symm := by
@@ -233,7 +223,7 @@ of the two inverse images of a module along `p` and `q` is the comparison of Sta
 inverted, followed by the one for `q`. -/
 theorem canonicalComparison_eq_pullbackComparison (p : P ⟶ Q) (q : P ⟶ R) (k : Q ⟶ A)
     (l : R ⟶ A) (h : p ≫ k = q ≫ l) (r : P ⟶ A) (hp : p ≫ k = r) (hq : q ≫ l = r)
-    (M : Modules.{u, u} B S hS A.obj A.property) :
+    (M : Modules.{u, u} B S hS A.1 A.2) :
     canonicalComparison p q k l h M =
       (pullbackComparison B S hS p k r hp M).symm ≪≫
         pullbackComparison B S hS q l r hq M := by
@@ -284,7 +274,7 @@ theorem canonicalComparison_naturality_of_restrictForm_eq (p : P ⟶ Q) (q : P �
     (hww : restrictForm B S hS p k r hp wk = restrictForm B S hS q l r hq wl) :
     (modulePullback B S hS p).map wk ≫ (canonicalComparison p q k l h N).hom =
       (canonicalComparison p q k l h M).hom ≫ (modulePullback B S hS q).map wl := by
-  have e : ∀ M' : Modules.{u, u} B S hS A.obj A.property,
+  have e : ∀ M' : Modules.{u, u} B S hS A.1 A.2,
       canonicalComparison p q k l h M' =
         canonicalComparison p q k l (hp.trans hq.symm) M' := fun _ => rfl
   rw [e M, e N]
@@ -317,7 +307,7 @@ This is the associativity coherence of the comparison,
 for the composites. -/
 theorem pullbackComparison_trans (m : P' ⟶ P) (p : P ⟶ Q) (k : Q ⟶ A) (r : P ⟶ A)
     (hr : p ≫ k = r) (s : P' ⟶ Q) (hs : m ≫ p = s) (t : P' ⟶ A) (ht : m ≫ r = t)
-    (hst : s ≫ k = t) (M' : Modules.{u, u} B S hS A.obj A.property) :
+    (hst : s ≫ k = t) (M' : Modules.{u, u} B S hS A.1 A.2) :
     pullbackComparison B S hS m r t ht M' ≪≫
         (modulePullback B S hS m).mapIso (pullbackComparison B S hS p k r hr M') =
       pullbackComparison B S hS s k t hst M' ≪≫
@@ -335,7 +325,7 @@ theorem pullbackComparison_trans (m : P' ⟶ P) (p : P ⟶ Q) (k : Q ⟶ A) (r :
 /-- The comparison of Stacks 03LU at a two-step factorization, on the forward morphisms. -/
 theorem pullbackComparison_trans_hom (m : P' ⟶ P) (p : P ⟶ Q) (k : Q ⟶ A) (r : P ⟶ A)
     (hr : p ≫ k = r) (s : P' ⟶ Q) (hs : m ≫ p = s) (t : P' ⟶ A) (ht : m ≫ r = t)
-    (hst : s ≫ k = t) (M' : Modules.{u, u} B S hS A.obj A.property) :
+    (hst : s ≫ k = t) (M' : Modules.{u, u} B S hS A.1 A.2) :
     (pullbackComparison B S hS m r t ht M').hom ≫
         (modulePullback B S hS m).map (pullbackComparison B S hS p k r hr M').hom =
       (pullbackComparison B S hS s k t hst M').hom ≫
@@ -346,7 +336,7 @@ theorem pullbackComparison_trans_hom (m : P' ⟶ P) (p : P ⟶ Q) (k : Q ⟶ A) 
 /-- The comparison of Stacks 03LU at a two-step factorization, on the inverse morphisms. -/
 theorem pullbackComparison_trans_inv (m : P' ⟶ P) (p : P ⟶ Q) (k : Q ⟶ A) (r : P ⟶ A)
     (hr : p ≫ k = r) (s : P' ⟶ Q) (hs : m ≫ p = s) (t : P' ⟶ A) (ht : m ≫ r = t)
-    (hst : s ≫ k = t) (M' : Modules.{u, u} B S hS A.obj A.property) :
+    (hst : s ≫ k = t) (M' : Modules.{u, u} B S hS A.1 A.2) :
     (modulePullback B S hS m).map (pullbackComparison B S hS p k r hr M').inv ≫
         (pullbackComparison B S hS m r t ht M').inv =
       (pullbackComparison B S hS m p s hs ((modulePullback B S hS k).obj M')).inv ≫
@@ -479,7 +469,7 @@ read there is the canonical comparison of Stacks 04W5 at the pair, by
 `…transitionOn_naturality_of_pairwise`. -/
 theorem canonicalComparison_naturality_of_isPairwiseCompatible
     (Xi : I → AlgebraicSpaces B S hS) (f : ∀ i, Xi i ⟶ X)
-    {M N : Modules.{u, u} B S hS X.obj X.property}
+    {M N : Modules.{u, u} B S hS X.1 X.2}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
     (hw : IsPairwiseCompatible B S hS Xi f w) {P : AlgebraicSpaces B S hS} (i j : I)
     (vi : P ⟶ Xi i) (vj : P ⟶ Xi j) (hv : vi ≫ f i = vj ≫ f j) :
@@ -490,7 +480,7 @@ theorem canonicalComparison_naturality_of_isPairwiseCompatible
   have hpb := AlgebraicSpaces.isPullback_fiberProduct B S hS (f i) (f j)
   have hfst : hpb.lift vi vj hv ≫ pairFst B S hS Xi f i j = vi := hpb.lift_fst vi vj hv
   have hsnd : hpb.lift vi vj hv ≫ pairSnd B S hS Xi f i j = vj := hpb.lift_snd vi vj hv
-  have e : ∀ M' : Modules.{u, u} B S hS X.obj X.property,
+  have e : ∀ M' : Modules.{u, u} B S hS X.1 X.2,
       canonicalComparison vi vj (f i) (f j) hv M' =
         transitionOn B S hS Xi f (fun t => (modulePullback B S hS (f t)).obj M')
           (fun s t => canonicalComparison (pairFst B S hS Xi f s t)
@@ -512,7 +502,7 @@ theorem canonicalComparison_naturality_of_isPairwiseCompatible
 restricted readings.**  The restricted readings are morphisms of the inverse images along *one*
 morphism `ρ`, so the conclusion needs no transport. -/
 theorem restrictForm_eq_of_isPairwiseCompatible (Xi : I → AlgebraicSpaces B S hS)
-    (f : ∀ i, Xi i ⟶ X) {M N : Modules.{u, u} B S hS X.obj X.property}
+    (f : ∀ i, Xi i ⟶ X) {M N : Modules.{u, u} B S hS X.1 X.2}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
     (hw : IsPairwiseCompatible B S hS Xi f w) {P : AlgebraicSpaces B S hS} (i j : I)
     (vi : P ⟶ Xi i) (vj : P ⟶ Xi j) (ρ : P ⟶ X) (hi : vi ≫ f i = ρ) (hj : vj ≫ f j = ρ) :
@@ -557,15 +547,15 @@ theorem exists_fpqc_pair_refinement {R : AlgebraicSpaces B S hS}
     fun e => m₂ e.1 e.2 ≫ α₁ e.1, fun e => β₂ e.1 e.2, fun e => ?_, fun e => ?_, ?_⟩
   · rw [Category.assoc, hα₁ e.1, ← Category.assoc]
   · rw [hβ₂ e.1 e.2, Category.assoc]
-  · exact isFpqcCovering_comp B S hS (X := P.obj) (Xi := fun i => (G₁ i).obj)
-      (Xij := fun e : Σ _ : I, I => (G₂ e.1 e.2).obj) P.property
+  · exact isFpqcCovering_comp B S hS (X := P.1) (Xi := fun i => (G₁ i).1)
+      (Xij := fun e : Σ _ : I, I => (G₂ e.1 e.2).1) P.property
       (fun i => (G₁ i).property) (fun i k => (G₂ i k).property)
       (fun i => (m₁ i).hom) (fun i k => (m₂ i k).hom) hcov₁ hcov₂
 
 /-- A morphism of modules on an algebraic space is determined by its restricted readings along
 an fpqc covering of that space. -/
 theorem eq_of_restrictForm_eq_of_isFpqcCovering {A P : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS A.obj A.property} (G : I → AlgebraicSpaces B S hS)
+    {M N : Modules.{u, u} B S hS A.1 A.2} (G : I → AlgebraicSpaces B S hS)
     (m : ∀ i, G i ⟶ P) (hm : IsFpqcCovering B S hS fun i => (m i).hom) (σ : P ⟶ A)
     (τ : ∀ i, G i ⟶ A) (hτ : ∀ i, m i ≫ σ = τ i)
     (u u' : (modulePullback B S hS σ).obj M ⟶ (modulePullback B S hS σ).obj N)
@@ -594,7 +584,7 @@ section Square
 
 variable {I : Type v} {X R : AlgebraicSpaces B S hS} (Xi Yi : I → AlgebraicSpaces B S hS)
   (f : ∀ i, Xi i ⟶ X) (a : R ⟶ X) (γ : ∀ i, Yi i ⟶ R) (c : ∀ i, Yi i ⟶ Xi i)
-  (hsq : ∀ i, γ i ≫ a = c i ≫ f i) {M N : Modules.{u, u} B S hS X.obj X.property}
+  (hsq : ∀ i, γ i ≫ a = c i ≫ f i) {M N : Modules.{u, u} B S hS X.1 X.2}
   (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
   (u : ∀ i, (modulePullback B S hS (γ i)).obj ((modulePullback B S hS a).obj M) ⟶
     (modulePullback B S hS (γ i)).obj ((modulePullback B S hS a).obj N))
@@ -738,7 +728,7 @@ unconditional; what it asks for — that the morphism read the same along any tw
 theorem exists_modulePullback_map_eq_of_square (hw : IsPairwiseCompatible B S hS Xi f w)
     (hγ : IsFpqcCovering B S hS fun i => (γ i).hom) (ha : IsEtale B S hS a.hom)
     (harep : yoneda.relativelyRepresentable a.hom)
-    (hacov : IsEtaleCovering B S hS (fun _ : Unit => R.obj) (fun _ => a.hom))
+    (hacov : IsEtaleCovering B S hS (fun _ : Unit => R.1) (fun _ => a.hom))
     (hdesc : ∃ ψ : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS a).obj N,
       ∀ i, (modulePullback B S hS (γ i)).map ψ = u i) :
     ∃ φ : M ⟶ N, ∀ i, (modulePullback B S hS (f i)).map φ = w i := by
@@ -749,7 +739,7 @@ theorem exists_modulePullback_map_eq_of_square (hw : IsPairwiseCompatible B S hS
       (restrictForm_eq_of_comp_eq B S hS Xi Yi f a γ c hsq w u hu ψ hψ hw hγ b b' (b ≫ a) rfl
         hbb.symm)
   exact ⟨φ, fun i => modulePullback_map_eq_of_square B S hS Xi Yi f a γ c hsq w u hu ψ hψ hw hγ
-    (isFpqcCovering_of_isEtaleCovering B S hS (fun _ : Unit => R.obj) (fun _ => a.hom) hacov)
+    (isFpqcCovering_of_isEtaleCovering B S hS (fun _ : Unit => R.1) (fun _ => a.hom) hacov)
     φ hφ i⟩
 
 end Square
@@ -780,8 +770,8 @@ with joint surjectivity giving that one arbitrary-module strength for free. -/
 abbrev ReprFpqcHomSurjective : Prop :=
   ∀ {J : Type v} (U : BigFppfOver B S hS) (T : J → BigFppfOver B S hS) (g : ∀ j, T j ⟶ U),
     IsFpqcCovering B S hS (fun j => yoneda.map (g j)) →
-    ∀ {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS U).obj
-        (representedAlgebraicSpace B S hS U).property},
+    ∀ {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS U).1
+        (representedAlgebraicSpace B S hS U).2},
       M.IsQuasicoherentOnSite → N.IsQuasicoherentOnSite →
       ∀ w : ∀ j, (modulePullback B S hS (reprSpaceMap B S hS (g j))).obj M ⟶
         (modulePullback B S hS (reprSpaceMap B S hS (g j))).obj N,
@@ -813,7 +803,7 @@ algebraic spaces preserving it by Stacks 03GA. -/
 theorem exists_modulePullback_map_eq_of_isFpqcCovering
     (hrepr : ReprFpqcHomSurjective.{u, v} B S hS) (Xi : I → AlgebraicSpaces B S hS)
     (f : ∀ i, Xi i ⟶ X) (hf : IsFpqcCovering B S hS fun i => (f i).hom)
-    {M N : Modules.{u, u} B S hS X.obj X.property}
+    {M N : Modules.{u, u} B S hS X.1 X.2}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
     (hw : IsPairwiseCompatible B S hS Xi f w) (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) :
@@ -821,11 +811,11 @@ theorem exists_modulePullback_map_eq_of_isFpqcCovering
   classical
   obtain ⟨U, a₀, hsurj, hetale⟩ := X.property.exists_atlas
   have hEtaleCovering : IsEtaleCovering B S hS
-      (fun _ : Unit => (representedAlgebraicSpace B S hS U).obj) (fun _ => a₀) := by
+      (fun _ : Unit => (representedAlgebraicSpace B S hS U).1) (fun _ => a₀) := by
     refine ⟨X.property, fun _ => isAlgebraicSpace_yoneda B S hS U,
       fun _ => (isEtale_iff_presheaf_of_yoneda B S hS a₀).2 hetale, ?_⟩
     rw [Set.iUnion_const, Set.range_eq_univ]
-    exact (surjective_iff_surjective_pointsMap B S hS X.obj X.property U a₀).1 hsurj
+    exact (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U a₀).1 hsurj
   obtain ⟨T, g, c, hsq, hcov⟩ := exists_represented_fpqc_refinement B S hS Xi f hf U
     (ObjectProperty.homMk a₀ : representedAlgebraicSpace B S hS U ⟶ X)
   choose u hu using fun i => exists_factorForm_eq B S hS (reprSpaceMap B S hS (g i))

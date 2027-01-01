@@ -74,8 +74,8 @@ universe w w' w'' v u v' u' v'' u''
 
 section Step2
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
-  {Z : RingedSite.{u'', v'', w''}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+  {Z : RingedTopos.{v'', u'', w''}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
@@ -153,9 +153,9 @@ theorem pullbackTensorStep2_comp'
     (t : ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor Z.O))).obj (F, G) ⟶
       (pushforwardModules ψ.toModulesHom).obj ((pushforwardModules φ.toModulesHom).obj N)) :
     (pullbackTensorStep2 (ψ.comp φ).toModulesHom F G N
-        (t ≫ (pushforwardModulesCompAppIso φ ψ N).hom)).val =
+        (t ≫ (pushforwardModulesCompAppIso φ ψ N).hom)).1 =
       (pullbackTensorStep2 ψ.toModulesHom F G
-          ((pushforwardModules φ.toModulesHom).obj N) t).val ≫
+          ((pushforwardModules φ.toModulesHom).obj N) t).1 ≫
         (moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).map
           (pushforwardModulesCompAppIso φ ψ N).hom :=
   congrArg Subtype.val

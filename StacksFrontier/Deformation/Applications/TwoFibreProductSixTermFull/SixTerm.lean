@@ -131,8 +131,8 @@ public theorem exact_infLegDiff_infBoundaryLinearMap
   have hlεhom : pF.IsHomLift
       (𝟙 (dualNumbersUnder.{u, v, w, u₁, v₁} (p := f ⋙ pF) (x := w₀.x)).right) Hε.hom :=
     isHomLift_id_of_map_apply_heq.{u, v, w} Hε.hom
-      (PF'.obj (dualNumbersUnder.{u, v, w, u₂, v₂} (p := g ⋙ pF) (x := w₀.y))).property
-      (PF.obj (dualNumbersUnder.{u, v, w, u₁, v₁} (p := f ⋙ pF) (x := w₀.x))).property
+      (PF'.obj (dualNumbersUnder.{u, v, w, u₂, v₂} (p := g ⋙ pF) (x := w₀.y))).2
+      (PF.obj (dualNumbersUnder.{u, v, w, u₁, v₁} (p := f ⋙ pF) (x := w₀.x))).2
       (dualNumbersUnder_right_eq.{u, v, w} (w₀.hy.trans w₀.hx.symm))
       (fun t => heq_of_eq (hcarr t))
   obtain ⟨hadd, -⟩ := naturalLocalizedTangentModule_spec PF hF.satisfiesRS
@@ -147,7 +147,7 @@ public theorem exact_infLegDiff_infBoundaryLinearMap
           (PF.transportAut
             (squareZeroCrossUnderIso.{u, v, w} ((f ⋙ pF).obj w₀.x)
               (FGModuleCat.of k (ULift.{v} k))).hom
-            (localizedTangentEquivKernel PF s).val), rfl⟩ := by
+            (localizedTangentEquivKernel PF s).1), rfl⟩ := by
     intro s
     have h1 : infBoundaryLinearMap.{u, v, w} pF f g hH hG hF QH QG PF s =
         boundaryFun.{u, v, w} f g (w₀.hy.trans w₀.hx.symm)
@@ -160,7 +160,7 @@ public theorem exact_infLegDiff_infBoundaryLinearMap
           (PF.transportAut
             (squareZeroCrossUnderIso.{u, v, w} ((f ⋙ pF).obj w₀.x)
               (FGModuleCat.of k (ULift.{v} k))).hom
-            (localizedTangentEquivKernel PF s).val) := by
+            (localizedTangentEquivKernel PF s).1) := by
       rw [← cast_tangentCarrierLinearEquiv_symm PF hF.satisfiesRS s]
       rfl
     rw [h1]
@@ -174,7 +174,7 @@ public theorem exact_infLegDiff_infBoundaryLinearMap
       (f.map (QH.transportAut
               (squareZeroCrossUnderIso.{u, v, w} ((f ⋙ pF).obj w₀.x)
                 (FGModuleCat.of k (ULift.{v} k))).hom
-              (localizedTangentEquivKernel QH x).val).asIso.hom.val ≫
+              (localizedTangentEquivKernel QH x).1).hom.val ≫
             (boundaryCompareFst.{u, v, w} f QH PF hF.predeformation.cofibered
               (FGModuleCat.of k (ULift.{v} k))).inv ≫
               (boundaryCompareSnd.{u, v, w} f g (w₀.hy.trans w₀.hx.symm)
@@ -185,14 +185,14 @@ public theorem exact_infLegDiff_infBoundaryLinearMap
             (PF.transportAut
                 (squareZeroCrossUnderIso.{u, v, w} ((f ⋙ pF).obj w₀.x)
                   (FGModuleCat.of k (ULift.{v} k))).hom
-                (localizedTangentEquivKernel PF s).val).asIso.hom.val ≫
+                (localizedTangentEquivKernel PF s).1).hom.val ≫
               (boundaryCompareSnd.{u, v, w} f g (w₀.hy.trans w₀.hx.symm)
                   (isHomLift_fibreProduct_iso_hom.{u, v, w} pF f g w₀) QG PF
                   hF.predeformation.cofibered (FGModuleCat.of k (ULift.{v} k))).hom ≫
                 g.map (QG.transportAut
                   (squareZeroCrossUnderIso.{u, v, w} ((g ⋙ pF).obj w₀.y)
                     (FGModuleCat.of k (ULift.{v} k))).hom
-                  (localizedTangentEquivKernel QG y).val).asIso.hom.val) := by
+                  (localizedTangentEquivKernel QG y).1).hom.val) := by
     intro x y s
     set e := (squareZeroCrossUnderIso.{u, v, w} ((f ⋙ pF).obj w₀.x)
       (FGModuleCat.of k (ULift.{v} k))).hom
@@ -201,15 +201,15 @@ public theorem exact_infLegDiff_infBoundaryLinearMap
       (localizedTangentEquivKernel PF
         (inducedInfinitesimalLinearMapOfEq.{u, v, w, u₁, v₁, u₃, v₃}
           (firstLegBased.{u, v, w} pF f).toFunctor (firstLegBased.{u, v, w} pF f).w
-          hH.satisfiesRS hF.satisfiesRS QH PF x)).val
-      (localizedTangentEquivKernel QH x).val (hc₃ x)
+          hH.satisfiesRS hF.satisfiesRS QH PF x)).1
+      (localizedTangentEquivKernel QH x).1 (hc₃ x)
     have hcg : (localizedTangentEquivKernel PF
             ((canonicalLocalizedTangentAutomorphismLinearEquiv.{u, v, w, u₃, v₃} hF.satisfiesRS
               w₀.iso.inv hw₀ PF' PF)
               (inducedInfinitesimalLinearMapOfEq.{u, v, w, u₂, v₂, u₃, v₃}
                 (secondLegBased.{u, v, w} pF g).toFunctor (secondLegBased.{u, v, w} pF g).w
-                hG.satisfiesRS hF.satisfiesRS QG PF' y))).val.asIso.hom.val ≫ Hε.inv ≫ H₄.hom =
-        (Hε.inv ≫ H₄.hom) ≫ g.map (localizedTangentEquivKernel QG y).val.asIso.hom.val := by
+                hG.satisfiesRS hF.satisfiesRS QG PF' y))).1.hom.val ≫ Hε.inv ≫ H₄.hom =
+        (Hε.inv ≫ H₄.hom) ≫ g.map (localizedTangentEquivKernel QG y).1.hom.val := by
       have h2 := inv_comp_eq_of_hom_conj Hε (hcε
         (inducedInfinitesimalLinearMapOfEq.{u, v, w, u₂, v₂, u₃, v₃}
           (secondLegBased.{u, v, w} pF g).toFunctor (secondLegBased.{u, v, w} pF g).w
@@ -225,39 +225,31 @@ public theorem exact_infLegDiff_infBoundaryLinearMap
           w₀.iso.inv hw₀ PF' PF)
           (inducedInfinitesimalLinearMapOfEq.{u, v, w, u₂, v₂, u₃, v₃}
             (secondLegBased.{u, v, w} pF g).toFunctor (secondLegBased.{u, v, w} pF g).w
-            hG.satisfiesRS hF.satisfiesRS QG PF' y))).val
-      (localizedTangentEquivKernel QG y).val hcg
+            hG.satisfiesRS hF.satisfiesRS QG PF' y))).1
+      (localizedTangentEquivKernel QG y).1 hcg
     have hcomm : ∀ a b : localizedAutomorphismFunctorTangent.{u, v, w, u₃, v₃} PF,
         localizedTangentEquivKernel PF a * localizedTangentEquivKernel PF b =
           localizedTangentEquivKernel PF b * localizedTangentEquivKernel PF a := by
       intro a b
       rw [← hadd, ← hadd, add_comm]
     have hTr : ∀ a b : localizedAutomorphismFunctorTangent.{u, v, w, u₃, v₃} PF,
-        (PF.transportAut e (localizedTangentEquivKernel PF (a + -b)).val).asIso.hom.val =
-          (PF.transportAut e (localizedTangentEquivKernel PF a).val).asIso.hom.val ≫
-            (PF.transportAut e (localizedTangentEquivKernel PF b).val).asIso.inv.val := by
+        (PF.transportAut e (localizedTangentEquivKernel PF (a + -b)).1).hom.val =
+          (PF.transportAut e (localizedTangentEquivKernel PF a).1).hom.val ≫
+            (PF.transportAut e (localizedTangentEquivKernel PF b).1).inv.val := by
       intro a b
-      have h : (localizedTangentEquivKernel PF (a + -b)).val =
-          (localizedTangentEquivKernel PF b).val⁻¹ * (localizedTangentEquivKernel PF a).val := by
+      have h : (localizedTangentEquivKernel PF (a + -b)).1 =
+          (localizedTangentEquivKernel PF b).1⁻¹ * (localizedTangentEquivKernel PF a).1 := by
         rw [hadd, hcomm a (-b), localizedTangentEquivKernel_neg PF hF.satisfiesRS]
         rfl
       rw [h]
-      exact congrArg (fun z => z.asIso.hom.val)
+      exact congrArg (fun z => z.hom.val)
         (((PF.transportAutHom e).map_mul _ _).trans
           (congrArg (· * _) ((PF.transportAutHom e).map_inv _)))
     refine Iff.trans ?_ (eq_comp_inv_iff_boundary_square _ _
       (Functor.Fiber.fiberInclusion.mapIso
-        (PF.transportAut e (localizedTangentEquivKernel PF
-          (inducedInfinitesimalLinearMapOfEq.{u, v, w, u₁, v₁, u₃, v₃}
-            (firstLegBased.{u, v, w} pF f).toFunctor (firstLegBased.{u, v, w} pF f).w
-            hH.satisfiesRS hF.satisfiesRS QH PF x)).val).asIso)
+        (PF.transportAut e (localizedTangentEquivKernel PF _).1))
       (Functor.Fiber.fiberInclusion.mapIso
-        (PF.transportAut e (localizedTangentEquivKernel PF
-          ((canonicalLocalizedTangentAutomorphismLinearEquiv.{u, v, w, u₃, v₃} hF.satisfiesRS
-            w₀.iso.inv hw₀ PF' PF)
-            (inducedInfinitesimalLinearMapOfEq.{u, v, w, u₂, v₂, u₃, v₃}
-              (secondLegBased.{u, v, w} pF g).toFunctor (secondLegBased.{u, v, w} pF g).w
-              hG.satisfiesRS hF.satisfiesRS QG PF' y))).val).asIso) hA1 hA2)
+        (PF.transportAut e (localizedTangentEquivKernel PF _).1)) hA1 hA2)
     have hinj : Function.Injective (PF.transportAut e) := by
       intro a b hab
       rw [← PF.transportAut_inv_transportAut_hom _ a, hab, PF.transportAut_inv_transportAut_hom]
@@ -265,14 +257,14 @@ public theorem exact_infLegDiff_infBoundaryLinearMap
     · rw [h]
       exact hTr _ _
     · exact (localizedTangentEquivKernel PF).injective
-        (Subtype.ext (hinj (Aut.ext (Iso.ext (Functor.Fiber.hom_ext (h.trans (hTr _ _).symm))))))
+        (Subtype.ext (hinj (Aut.ext (Functor.Fiber.hom_ext (h.trans (hTr _ _).symm)))))
   intro t
   rw [hval t, tangentClassAt_boundaryObject_eq_zero_iff.{u, v, w} pF f g hH hG hF PW QH QG PF
     (FGModuleCat.of k (ULift.{v} k))
     (PF.transportAut
       (squareZeroCrossUnderIso.{u, v, w} ((f ⋙ pF).obj w₀.x)
         (FGModuleCat.of k (ULift.{v} k))).hom
-      (localizedTangentEquivKernel PF t).val)]
+      (localizedTangentEquivKernel PF t).1)]
   constructor
   · rintro ⟨β, γ, hsq⟩
     have hkerH : MonoidHom.ker (QH.transportAutHom
@@ -303,7 +295,7 @@ public theorem exact_infLegDiff_infBoundaryLinearMap
             ⟨QH.transportAut
               (squareZeroCrossUnderIso.{u, v, w} ((f ⋙ pF).obj w₀.x)
                 (FGModuleCat.of k (ULift.{v} k))).inv β, by
-              simp [hkerH]⟩)).val = β := by
+              simp [hkerH]⟩)).1 = β := by
       rw [Equiv.apply_symm_apply]
       exact QH.transportAut_hom_transportAut_inv
         (squareZeroCrossUnderIso.{u, v, w} ((f ⋙ pF).obj w₀.x)
@@ -315,7 +307,7 @@ public theorem exact_infLegDiff_infBoundaryLinearMap
             ⟨QG.transportAut
               (squareZeroCrossUnderIso.{u, v, w} ((g ⋙ pF).obj w₀.y)
                 (FGModuleCat.of k (ULift.{v} k))).inv γ, by
-              simp [hkerG]⟩)).val = γ := by
+              simp [hkerG]⟩)).1 = γ := by
       rw [Equiv.apply_symm_apply]
       exact QG.transportAut_hom_transportAut_inv
         (squareZeroCrossUnderIso.{u, v, w} ((g ⋙ pF).obj w₀.y)

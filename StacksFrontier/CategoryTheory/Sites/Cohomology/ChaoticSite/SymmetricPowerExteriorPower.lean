@@ -101,8 +101,8 @@ public lemma symPowZeroMap_apply (B : Type u) [CommRing B] (M : Type u) [AddComm
 public lemma symPowZeroMap_bijective (B : Type u) [CommRing B] (M : Type u) [AddCommGroup M]
     [Module B M] : Function.Bijective (symPowZeroMap B M) := by
   refine ⟨fun x y hxy => ?_, fun r => ?_⟩
-  · obtain ⟨a, ha⟩ := (mem_symmetricPower_zero_iff B M).mp x.property
-    obtain ⟨b, hb⟩ := (mem_symmetricPower_zero_iff B M).mp y.property
+  · obtain ⟨a, ha⟩ := (mem_symmetricPower_zero_iff B M).mp x.2
+    obtain ⟨b, hb⟩ := (mem_symmetricPower_zero_iff B M).mp y.2
     simp only [symPowZeroMap_apply, ← ha, ← hb, symAlgAug_algebraMap] at hxy
     exact Subtype.ext (by rw [← ha, ← hb, hxy])
   · exact ⟨⟨algebraMap B (SymmetricAlgebra B M) r,
@@ -141,7 +141,7 @@ public lemma relKoszulZeroIso_naturality (B : Type u) [CommRing B] {A A' M M' : 
   refine TensorProduct.ext' fun x y => ?_
   have h := LinearMap.congr_fun (exteriorPower.zeroEquiv_naturality a) x
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h
-  change SymPow.relKoszulZeroIso B A' M' q
+  show SymPow.relKoszulZeroIso B A' M' q
       (TensorProduct.map (exteriorPower.map 0 a) (SymPow.symMap q m) (x ⊗ₜ[B] y)) =
     SymPow.symMap q m (SymPow.relKoszulZeroIso B A M q (x ⊗ₜ[B] y))
   rw [TensorProduct.map_tmul, SymPow.relKoszulZeroIso_tmul, SymPow.relKoszulZeroIso_tmul, h,
@@ -166,7 +166,7 @@ public lemma extPowRidEquiv_naturality (B : Type u) [CommRing B] {A A' M M' : Ty
   refine TensorProduct.ext' fun x y => ?_
   have h := LinearMap.congr_fun (symPowZeroMap_comp_symMap B m) y
   simp only [LinearMap.comp_apply] at h
-  change symPowZeroMap B M' (SymPow.symMap 0 m y) • exteriorPower.map k a x =
+  show symPowZeroMap B M' (SymPow.symMap 0 m y) • exteriorPower.map k a x =
     exteriorPower.map k a (symPowZeroMap B M y • x)
   rw [h, LinearMap.map_smul]
 
@@ -184,7 +184,7 @@ public lemma symPowZeroExtPowZeroEquiv_naturality (B : Type u) [CommRing B] {M N
   refine LinearMap.ext fun x => ?_
   have h := LinearMap.congr_fun (symPowZeroMap_comp_symMap B f) x
   simp only [LinearMap.comp_apply] at h
-  change (exteriorPower.zeroEquiv B N).symm (symPowZeroMap B N (SymPow.symMap 0 f x)) =
+  show (exteriorPower.zeroEquiv B N).symm (symPowZeroMap B N (SymPow.symMap 0 f x)) =
     exteriorPower.map 0 f ((exteriorPower.zeroEquiv B M).symm (symPowZeroMap B M x))
   rw [h]
   refine (exteriorPower.zeroEquiv B N).injective ?_
@@ -204,7 +204,7 @@ public lemma relKoszulDifferential_comp {B A M : Type u} [CommRing B] [AddCommGr
   apply koszulDifferential_comp
   intro x y z
   apply Subtype.ext
-  change SymmetricAlgebra.ι B M (f y) * (SymmetricAlgebra.ι B M (f x) * z) =
+  show SymmetricAlgebra.ι B M (f y) * (SymmetricAlgebra.ι B M (f x) * z) =
     SymmetricAlgebra.ι B M (f x) * (SymmetricAlgebra.ι B M (f y) * z)
   exact mul_left_comm _ _ _
 
@@ -221,7 +221,7 @@ public lemma relKoszulDifferential_naturality {B A A' M M' : Type u} [CommRing B
   apply koszulDifferential_naturality
   intro x z
   apply Subtype.ext
-  change SymPow.symAlgMap m (SymmetricAlgebra.ι B M (f x) * z) =
+  show SymPow.symAlgMap m (SymmetricAlgebra.ι B M (f x) * z) =
     SymmetricAlgebra.ι B M' (f' (a x)) * SymPow.symAlgMap m z
   rw [map_mul, SymPow.symAlgMap_ι, hcomm]
 
@@ -245,7 +245,7 @@ public lemma simpKerι_comp_simpKerLiftExact {B : Type u} [CommRing B]
     {X₁ X₂ X₃ : SimplicialObject (ModuleCat.{u} B)} (u : X₁ ⟶ X₂) (v : X₂ ⟶ X₃)
     (huv : u ≫ v = 0) : simpKerι u ≫ simpKerLiftExact u v huv = 0 := by
   ext n : 2
-  exact LinearMap.ext fun x => Subtype.ext (LinearMap.mem_ker.mp x.property)
+  exact LinearMap.ext fun x => Subtype.ext (LinearMap.mem_ker.mp x.2)
 
 /-- **Dimension shifting along the kernel sequence of a degreewise exact pair.** If
 `u : X₁ ⟶ X₂` and `v : X₂ ⟶ X₃` are degreewise exact and the Moore complex of `X₁` is acyclic,
@@ -268,7 +268,7 @@ public def homologyIsoKerPair {B : Type u} [CommRing B]
     exact Subtype.ext (LinearMap.mem_ker.mp hx)
   · exact (LinearMap.ker (u.app Δ).hom).injective_subtype
   · intro y
-    obtain ⟨x, hx⟩ := (hex Δ _).mp (LinearMap.mem_ker.mp y.property)
+    obtain ⟨x, hx⟩ := (hex Δ _).mp (LinearMap.mem_ker.mp y.2)
     exact ⟨x, Subtype.ext hx⟩
 
 /-- **Dimension shifting along the kernel sequence of a degreewise surjection.** If
@@ -297,7 +297,7 @@ public def simpKerLiftIso {B : Type u} [CommRing B]
   NatIso.ofComponents
     (fun n => (LinearEquiv.ofBijective ((simpKerLiftExact u v huv).app n).hom
       ⟨fun x y hxy => hinj n (congrArg Subtype.val hxy), fun y => by
-        obtain ⟨x, hx⟩ := (hex n _).mp (LinearMap.mem_ker.mp y.property)
+        obtain ⟨x, hx⟩ := (hex n _).mp (LinearMap.mem_ker.mp y.2)
         exact ⟨x, Subtype.ext hx⟩⟩).toModuleIso)
     (fun θ => (simpKerLiftExact u v huv).naturality θ)
 
@@ -438,6 +438,7 @@ public lemma koszulAug_exact_app (B : Type u) [CommRing B]
     (hW : ∀ n : SimplexCategoryᵒᵖ, Module.Flat B (W.obj n))
     (hD : ∀ n : SimplexCategoryᵒᵖ, Module.Flat B (D.obj n))
     (hYf : ∀ n : SimplexCategoryᵒᵖ, Module.Flat B (Y.obj n))
+    (hmono : ∀ n : SimplexCategoryᵒᵖ, Function.Injective (ι.app n).hom)
     (hexact : ∀ n : SimplexCategoryᵒᵖ, Function.Exact (ι.app n).hom (π.app n).hom)
     (hepi : ∀ n : SimplexCategoryᵒᵖ, Function.Surjective (π.app n).hom)
     (q : ℕ) (n : SimplexCategoryᵒᵖ) :
@@ -446,7 +447,7 @@ public lemma koszulAug_exact_app (B : Type u) [CommRing B]
   have := hW n
   have := hD n
   have := hYf n
-  exact SymPow.relativeKoszul_exact_zero ((ι.app n).hom) ((π.app n).hom) (hexact n)
+  exact SymPow.relativeKoszul_exact_zero ((ι.app n).hom) ((π.app n).hom) (hmono n) (hexact n)
     (hepi n) q
 
 /-- **The augmentation of the simplicial relative Koszul complex is degreewise surjective.** It
@@ -459,7 +460,7 @@ public lemma koszulAug_surjective_app (B : Type u) [CommRing B]
   intro y
   obtain ⟨z, hz⟩ := SymPow.symMap_surjective k ((π.app n).hom) (hepi n) y
   refine ⟨(SymPow.relKoszulZeroIso B (W.obj n) (D.obj n) k).symm z, ?_⟩
-  change SymPow.symMap k ((π.app n).hom)
+  show SymPow.symMap k ((π.app n).hom)
       (SymPow.relKoszulZeroIso B (W.obj n) (D.obj n) k
         ((SymPow.relKoszulZeroIso B (W.obj n) (D.obj n) k).symm z)) = y
   rwa [LinearEquiv.apply_symm_apply]
@@ -558,7 +559,7 @@ public def homologyIsoSymPowOfCovering (B : Type u) [CommRing B]
   (homologyIsoSymPowKoszul B ι π
       (koszulTermd_exact_app B ι π hW hD hYf hmono hpair hepi)
       (koszulTermd_injective_app B ι π hW hD hYf hmono hpair hepi)
-      (koszulAug_exact_app B ι π hW hD hYf hpair hepi)
+      (koszulAug_exact_app B ι π hW hD hYf hmono hpair hepi)
       (koszulAug_surjective_app B W π hepi)
       (fun p q n => isZero_homology_koszulTerm B W hDnull p q n) k).trans
     ((HomologicalComplex.homologyFunctor (ModuleCat.{u} B) _ 0).mapIso

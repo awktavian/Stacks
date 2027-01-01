@@ -281,13 +281,6 @@ structure PointedOver (P : PrePureSituation.{u, u} B S hS) where
   /-- It lies above the chosen point of the old base. -/
   mapsPoint : pointsMap B S hS Y' g y' = P.y
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_RelativelyPureModules
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 namespace PointedOver
 
 variable {P : PrePureSituation.{u, u} B S hS} (c : PointedOver P)
@@ -301,7 +294,7 @@ noncomputable abbrev proj : c.source ⟶ (⟨P.X, P.hX⟩ : AlgebraicSpaces B S 
   ObjectProperty.homMk (pullback.snd c.g P.f)
 
 /-- The base change `F_{Y'}` of the module `F` to `X' = Y' ×_Y X`. -/
-noncomputable abbrev «module» : Modules.{u, u} B S hS c.source.obj c.source.property :=
+noncomputable abbrev «module» : Modules.{u, u} B S hS c.source.1 c.source.2 :=
   (modulePullback B S hS c.proj).obj P.F
 
 /-- The pre-pure situation obtained by base change along a morphism of pointed algebraic
@@ -405,7 +398,7 @@ theorem image_toT_closure_alongBaseChange (E : ImpurityDiagram c.baseChange) :
 change are identified, compatibly with the comparison of total spaces. -/
 theorem exists_fibreAt_iso_alongBaseChange (E : ImpurityDiagram c.baseChange)
     (p : FieldValuedPoint B S hS (yoneda.obj E.T)) :
-    ∃ ψ : (E.fibreAt p).obj ≅ ((c.alongBaseChange E).fibreAt p).obj,
+    ∃ ψ : (E.fibreAt p).1 ≅ ((c.alongBaseChange E).fibreAt p).1,
       ψ.hom ≫ ((c.alongBaseChange E).fibreProjection p).hom =
         (E.fibreProjection p).hom ≫ (c.compare E).hom := by
   set D := c.alongBaseChange E
@@ -427,14 +420,14 @@ the fibre of `E` is weakly associated to the restriction of `F_T` exactly when i
 weakly associated to the restriction of the module of the diagram read along the base change. -/
 theorem isWeaklyAssociatedPoint_fibreAt_alongBaseChange_iff (E : ImpurityDiagram c.baseChange)
     (p : FieldValuedPoint B S hS (yoneda.obj E.T))
-    (ψ : (E.fibreAt p).obj ≅ ((c.alongBaseChange E).fibreAt p).obj)
+    (ψ : (E.fibreAt p).1 ≅ ((c.alongBaseChange E).fibreAt p).1)
     (hψ : ψ.hom ≫ ((c.alongBaseChange E).fibreProjection p).hom =
       (E.fibreProjection p).hom ≫ (c.compare E).hom)
-    (θ : points B S hS (E.fibreAt p).obj) :
+    (θ : points B S hS (E.fibreAt p).1) :
     IsWeaklyAssociatedPoint B S hS ((c.alongBaseChange E).fibreAt p)
         ((modulePullback B S hS ((c.alongBaseChange E).fibreProjection p)).obj
           (c.alongBaseChange E).baseChangeModule)
-        (pointsMap B S hS (E.fibreAt p).obj ψ.hom θ) ↔
+        (pointsMap B S hS (E.fibreAt p).1 ψ.hom θ) ↔
       IsWeaklyAssociatedPoint B S hS (E.fibreAt p)
         ((modulePullback B S hS (E.fibreProjection p)).obj E.baseChangeModule) θ := by
   have hψEtale : IsEtale B S hS ψ.hom := isEtale_of_isIso B S hS ψ.hom
@@ -492,7 +485,7 @@ theorem isImpurity_alongBaseChange_iff (E : ImpurityDiagram c.baseChange) :
     rw [hxi, ← pointsMap_comp_apply, hφT]
   have hass : D.IsRelativeWeakAssassinPoint D.xi ↔ E.IsRelativeWeakAssassinPoint E.xi := by
     refine exists_congr fun p => ?_
-    obtain ⟨ψ, hψ⟩ : ∃ ψ : (E.fibreAt p).obj ≅ (D.fibreAt p).obj,
+    obtain ⟨ψ, hψ⟩ : ∃ ψ : (E.fibreAt p).1 ≅ (D.fibreAt p).1,
         ψ.hom ≫ (D.fibreProjection p).hom = (E.fibreProjection p).hom ≫ φ.hom :=
       c.exists_fibreAt_iso_alongBaseChange E p
     have hψinv : ψ.inv ≫ (E.fibreProjection p).hom =
@@ -505,11 +498,11 @@ theorem isImpurity_alongBaseChange_iff (E : ImpurityDiagram c.baseChange) :
     refine and_congr_right fun _ => ?_
     constructor
     · rintro ⟨θ, hθ, hwaD⟩
-      refine ⟨pointsMap B S hS (D.fibreAt p).obj ψ.inv θ, ?_, (hwa _).mp ?_⟩
+      refine ⟨pointsMap B S hS (D.fibreAt p).1 ψ.inv θ, ?_, (hwa _).mp ?_⟩
       · rw [← pointsMap_comp_apply, hψinv, pointsMap_comp_apply, hθ, hinvxi]
       · rwa [pointsMap_hom_inv_apply]
     · rintro ⟨θ, hθ, hwaE⟩
-      refine ⟨pointsMap B S hS (E.fibreAt p).obj ψ.hom θ, ?_, (hwa θ).mpr hwaE⟩
+      refine ⟨pointsMap B S hS (E.fibreAt p).1 ψ.hom θ, ?_, (hwa θ).mpr hwaE⟩
       rw [← pointsMap_comp_apply, hψ, pointsMap_comp_apply, hθ, ← hxi]
   unfold ImpurityDiagram.IsImpurity
   rw [hass, c.image_toT_closure_alongBaseChange E]

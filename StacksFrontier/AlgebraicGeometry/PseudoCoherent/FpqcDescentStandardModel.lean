@@ -113,9 +113,9 @@ public theorem isPseudoCoherentFrom_of_forall_fpqc_of_isQuasicoherent {X : Schem
   have hgcover : ∀ y : U.toScheme, ∃ j, ∃ z : (V j).toScheme,
       (f (a j)).resLE U (V j) (hVU j) z = y := by
     intro y
-    have hy : (y.val : X) ∈ (⋃ j, (f (a j)) '' (V j : Set (Y (a j)))) := by
+    have hy : (y.1 : X) ∈ (⋃ j, (f (a j)) '' (V j : Set (Y (a j)))) := by
       rw [hVcov]
-      exact y.property
+      exact y.2
     obtain ⟨j, z, hz, hzy⟩ := Set.mem_iUnion.mp hy
     refine ⟨j, ⟨z, hz⟩, Subtype.ext ?_⟩
     rw [Scheme.Hom.coe_resLE_apply]
@@ -218,9 +218,9 @@ public theorem isPseudoCoherentFrom_of_forall_fpqc {X : Scheme.{u}} {I : Type v}
     (E : DerivedCategory (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace))
     (hE : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
       (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace) i).obj E).IsQuasicoherent) (m : ℤ)
-    (hEi : ∀ i : I, IsPseudoCoherentFrom (X := (Y i).toRingedSpace)
+    (hEi : ∀ i : I, IsPseudoCoherentFrom
       ((derivedPullback (f i).toLRSHom.toShHom).obj E) m) :
-    IsPseudoCoherentFrom (X := X.toRingedSpace) E m := by
+    IsPseudoCoherentFrom E m := by
   refine (isPseudoCoherentFrom_shrinkComparison_iff X.toRingedSpace E m).1
     (isPseudoCoherentFrom_of_forall_fpqc_of_isQuasicoherent Y f hf _ (fun i =>
       (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso

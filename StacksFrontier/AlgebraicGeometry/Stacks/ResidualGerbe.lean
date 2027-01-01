@@ -43,8 +43,7 @@ monomorphism of algebraic stacks (**Stacks 04ZW**), which the library did not ha
 * `AlgebraicGeometry.Stack.FieldSpectrum`: the spectrum of a field in the chosen big fppf site.
 * `AlgebraicGeometry.Stack.IsResidualGerbeAt`: the property of an object property of `𝒳` which
   the residual gerbe at `x` is asserted to satisfy uniquely.
-* `AlgebraicGeometry.Stack.HasReducedSingletonPointMonomorphism` carries **Stacks 06MU**, part (1)
-  — the residual gerbe of
+* `AlgebraicGeometry.Stack.HasReducedSingletonPointMonomorphism` carries **Stacks 06MU**, part (1) — the residual gerbe of
   `𝒳` at `x` exists.
 * `AlgebraicGeometry.Stack.residualGerbe` and
   `AlgebraicGeometry.Stack.residualGerbeInclusion`: **Stacks 06MU**, part (2) — the residual
@@ -112,16 +111,16 @@ abbrev AlgebraicStacks.IsMonomorphism
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) : Prop :=
   IsRepresentableByAlgebraicSpaces B S hS f.hom.hom ∧
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
       (_hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
           (CatFiberedInGroupoids.homFunctor f.hom))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Mono (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))
 
 /-- An algebraic stack over `S` is *reduced* when some smooth surjective scheme atlas of it has
 reduced underlying scheme. This is the existential scheme criterion of **Stacks 04YF** at
@@ -254,10 +253,10 @@ conjuncts of `hP`.
 
 Nothing here picks `P` out. Uniqueness of the object property, and with it the definite article
 in "*the* residual gerbe", is the final assertion of Stacks 06MT; the library proves it as
-`AlgebraicGeometry.Stack.eq_of_isResidualGerbeAt_of_bootstrap`, and existence together
-with uniqueness under the equivalent conditions as
-`AlgebraicGeometry.Stack.existsUnique_isResidualGerbeAt` of
-`StacksFrontier.AlgebraicGeometry.Stacks.ResidualGerbeExistsUnique`. -/
+`AlgebraicGeometry.Stack.eq_of_isResidualGerbeAt_of_bootstrap`, and the existence of such an
+object property relative to Stacks 06FI, as `AlgebraicGeometry.Stack`
+`.exists_isResidualGerbeAt_of_hasReducedSingletonPointMonomorphism`, both in
+`StacksFrontier.AlgebraicGeometry.Stacks.ResidualGerbeEquivalentConditions`. -/
 @[stacks 06MU "part (2), the residual gerbe as an algebraic stack: the strictly full subcategory \
 of X cut out by an object property meeting the specification IsResidualGerbeAt of Stacks 06MT"]
 abbrev residualGerbe

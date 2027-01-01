@@ -218,7 +218,7 @@ theorem exists_lift_of_fppf_chart
   obtain ⟨C₁, f₁, hf₁s, hf₁e, Q, _, _, b, hb, sV, tV, hsV, htV, ε, hε⟩ :=
     exists_arrowChart_finitePresentation a ι h𝒳 f hf (sameImage_pairObj f τ hιZ)
       (sectionsMap m'' hm''s).hom.hom
-  have hC : Cardinal.mk C₁.obj < B.cutoff := C₁.property
+  have hC : Cardinal.mk C₁.obj < B.cutoff := C₁.2
   obtain ⟨_, _⟩ :=
     faithfullyFlat_finitePresentation_of_etale_cover f₁ (r ≫ g) k (Category.assoc _ _ _)
   let q := (thk (kerIdeal i) hI (descNerve T' hC 0)).q
@@ -231,7 +231,7 @@ theorem exists_lift_of_fppf_chart
   let c₀ : xb ⟶ x := Functor.IsPreFibered.pullbackMap hx φT
   let ν := specOverMap q ≫ specOverMap f₁ ≫ sectionsHom c' (r ≫ g ≫ k) ≫ r
   have hν : specOverMap (SmallAlg.homMk ubar) ≫ ι = ν ≫ m ≫ s := by
-    change specOverMap (SmallAlg.homMk ubar) ≫ sectionsHom W'' (s'' ≫ pullback.snd _ _) ≫ s'' ≫
+    show specOverMap (SmallAlg.homMk ubar) ≫ sectionsHom W'' (s'' ≫ pullback.snd _ _) ≫ s'' ≫
       pullback.fst _ _ ≫ s = (specOverMap q ≫ specOverMap f₁ ≫ sectionsHom c' (r ≫ g ≫ k) ≫ r) ≫
         m ≫ s
     rw [show SmallAlg.homMk ubar = sectionsMap m'' hm''s ≫ f₁ ≫ q from rfl, specOverMap_comp,
@@ -244,7 +244,7 @@ theorem exists_lift_of_fppf_chart
   have he₁' : 𝒳.val.p.IsHomLift ν ((CatFiberedInGroupoids.homFunctor a).map e₁) :=
     BasedFunctor.preserves_isHomLift a.hom _ e₁
   have hk : (specOverMap (baseThk B.aleph0_lt_cutoff hC hI hA).bot ≫ φT) ≫ i = (ν ≫ g) ≫ k := by
-    change _ = (specOverMap q ≫ specOverMap f₁ ≫ sectionsHom c' (r ≫ g ≫ k) ≫ r) ≫ g ≫ k
+    show _ = (specOverMap q ≫ specOverMap f₁ ≫ sectionsHom c' (r ≫ g ≫ k) ≫ r) ≫ g ≫ k
     simp only [Category.assoc]
     rw [redToBase_comp, specOverMap_comp_toBase, sectionsHom_comp, specOverMap_comp_toBase,
       specOverMap_comp_toBase]
@@ -283,7 +283,7 @@ theorem exists_lift_of_fppf_lift_core (h𝒳 : IsAlgebraicStack.{u, w} B S hS �
     simpa [Psm, spaceProperty] using Space.isSmooth_isStableUnderBaseChange B S hS
   let _ : (spaceProperty B S hS Psm).IsLocalAtTarget
       (Space.Topology.fppf.precoverage.{u, u + 1} B S hS) := by
-    change (Space.smoothMorphismProperty B S hS).IsLocalAtTarget
+    show (Space.smoothMorphismProperty B S hS).IsLocalAtTarget
       (Space.Topology.fppf.precoverage.{u, u + 1} B S hS)
     exact Space.smooth_isLocalAtTarget_fppf B S hS
   have ha : HasPropertyOnSomeSmoothDiagram B S hS Psm a :=

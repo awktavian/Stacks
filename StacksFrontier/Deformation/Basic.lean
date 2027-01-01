@@ -283,61 +283,7 @@ end
 
 section
 
-/-- A morphism `f : B → A` in `𝒞_Λ` is a small extension in the sense of
-`InfinitesimalLifting.IsSmallExtension` if and only if it is a small extension in the sense of
-the source: `f` is surjective and its kernel is a nonzero principal ideal annihilated by the
-maximal ideal of `B`. -/
-@[stacks 06GD]
-theorem ArtinianLocalAlgCat.isSmallExtension_iff {B A : ArtinianLocalAlgCat.{u, v, w} Λ k}
-    (f : B ⟶ A) :
-    InfinitesimalLifting.IsSmallExtension (CommRingCat.ofHom f.hom.toRingHom) ↔
-      Function.Surjective f.hom ∧ RingHom.ker f.hom.toRingHom ≠ ⊥ ∧
-        (RingHom.ker f.hom.toRingHom).IsPrincipal ∧
-        maximalIdeal B * RingHom.ker f.hom.toRingHom = ⊥ := by
-  set I : Ideal B := RingHom.ker f.hom.toRingHom
-  have hdef : InfinitesimalLifting.IsSmallExtension (CommRingCat.ofHom f.hom.toRingHom) ↔
-      Function.Surjective f.hom ∧ IsSimpleModule B I :=
-    ⟨fun h ↦ ⟨h.2.2.2.2.1, Module.length_eq_one_iff.mp h.2.2.2.2.2⟩,
-      fun h ↦ ⟨inferInstance, inferInstance, inferInstance, inferInstance, h.1,
-        Module.length_eq_one_iff.mpr h.2⟩⟩
-  rw [hdef]
-  refine and_congr_right fun _ ↦ ⟨fun hs ↦ ?_, fun ⟨hne, hp, hm⟩ ↦ ?_⟩
-  · have := IsSimpleModule.nontrivial B I
-    obtain ⟨x, hx⟩ := exists_ne (0 : I)
-    refine ⟨fun hI ↦ hx (Subtype.ext ((Submodule.mem_bot B).mp (hI ▸ x.property))), ⟨⟨x, ?_⟩⟩, ?_⟩
-    · ext y
-      refine ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩
-      · obtain ⟨a, ha⟩ := IsSimpleModule.toSpanSingleton_surjective B hx ⟨y, hy⟩
-        exact Submodule.mem_span_singleton.mpr ⟨a, by simpa using congrArg Subtype.val ha⟩
-      · obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hy
-        exact I.smul_mem a x.property
-    · have heq : Module.annihilator B I = maximalIdeal B :=
-        IsLocalRing.eq_maximalIdeal IsSimpleModule.annihilator_isMaximal
-      refine (Submodule.eq_bot_iff _).mpr fun z hz ↦ ?_
-      refine Submodule.mul_induction_on hz (fun c hc y hy ↦ ?_)
-        (fun _ _ h₁ h₂ ↦ by rw [h₁, h₂, add_zero])
-      rw [← heq, Module.mem_annihilator] at hc
-      simpa using congrArg Subtype.val (hc ⟨y, hy⟩)
-  · obtain ⟨⟨x, hx⟩⟩ := hp
-    have hxI : x ∈ I := hx ▸ Submodule.mem_span_singleton_self x
-    have hgen : ∀ y ∈ I, ∃ b : B, b * x = y := fun y hy ↦ by
-      rw [hx] at hy
-      obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp hy
-      exact ⟨b, by simpa using hb⟩
-    have hkill : ∀ c ∈ maximalIdeal B, c * x = 0 := fun c hc ↦ by
-      have : c * x ∈ maximalIdeal B * I := Ideal.mul_mem_mul hc hxI
-      rwa [hm, Ideal.mem_bot] at this
-    have : Nontrivial I := Submodule.nontrivial_iff_ne_bot.mpr hne
-    refine isSimpleModule_iff_toSpanSingleton_surjective.mpr ⟨this, fun z hz y ↦ ?_⟩
-    obtain ⟨c, hc⟩ := hgen z z.property
-    obtain ⟨b, hb⟩ := hgen y y.property
-    have hcu : IsUnit c := by
-      by_contra hcu
-      exact hz (Subtype.ext (by rw [← hc]; exact hkill c ((mem_maximalIdeal c).mpr hcu)))
-    obtain ⟨u, rfl⟩ := hcu
-    refine ⟨b * ↑u⁻¹, Subtype.ext ?_⟩
-    simp only [LinearMap.toSpanSingleton_apply, Submodule.coe_smul, smul_eq_mul]
-    rw [← hb, ← hc, mul_assoc, ← mul_assoc (↑u⁻¹ : B), Units.inv_mul, one_mul]
+add_to_stacks 06GD InfinitesimalLifting.IsSmallExtension
 
 end
 
@@ -524,7 +470,7 @@ private theorem quotientHom_isSmallExtension
       (CommRingCat.ofHom (quotientHom B J hJ).hom.toRingHom) := by
   refine ⟨inferInstance, inferInstance, inferInstance, inferInstance,
     Ideal.Quotient.mk_surjective, ?_⟩
-  change Module.length B (RingHom.ker (Ideal.Quotient.mk J)) = 1
+  show Module.length B (RingHom.ker (Ideal.Quotient.mk J)) = 1
   rw [Ideal.mk_ker]
   exact Module.length_eq_one_iff.mpr hJsimple
 
@@ -554,7 +500,7 @@ private theorem smallExtension_comp_iso
   have hker : RingHom.ker (e.hom.hom.comp f.hom).toRingHom =
       RingHom.ker f.hom.toRingHom := by
     ext x
-    change e.hom.hom (f.hom x) = 0 ↔ f.hom x = 0
+    show e.hom.hom (f.hom x) = 0 ↔ f.hom x = 0
     exact ⟨fun h => hEinj (by simpa using h), fun h => by simp [h]⟩
   refine ⟨inferInstance, inferInstance, inferInstance, inferInstance,
     ?_, ?_⟩
@@ -562,10 +508,10 @@ private theorem smallExtension_comp_iso
     obtain ⟨b, hb⟩ := hsurj (e.inv.hom c)
     have hb' : f.hom b = e.inv.hom c := by simpa using hb
     refine ⟨b, ?_⟩
-    change e.hom.hom (f.hom b) = c
+    show e.hom.hom (f.hom b) = c
     rw [hb']
     exact congrArg (fun g => g c) hcompinv
-  · change Module.length B (RingHom.ker (e.hom.hom.comp f.hom).toRingHom) = 1
+  · show Module.length B (RingHom.ker (e.hom.hom.comp f.hom).toRingHom) = 1
     rw [hker]
     exact hlen
 
@@ -606,10 +552,10 @@ theorem surjective_factors_into_smallExtensions
         refine ⟨0, F₀, hB₀,
           isoOfSurjectiveKerBot (B := B) (A := A) f hf (by simpa [I] using hI), ?_⟩
         constructor
-        · change eqToHom hB₀.symm ≫ F₀.hom ≫ f = f
+        · show eqToHom hB₀.symm ≫ F₀.hom ≫ f = f
           apply ArtinianLocalAlgCat.hom_ext
           ext b
-          change f.hom ((eqToHom hB₀.symm).hom b) = f.hom b
+          show f.hom ((eqToHom hB₀.symm).hom b) = f.hom b
           have hb : (eqToHom hB₀.symm).hom b = b := by
             dsimp [F₀, ComposableArrows.mk₀]
             rfl
@@ -619,7 +565,7 @@ theorem surjective_factors_into_smallExtensions
       · have hImax : I ≤ maximalIdeal B := by
           intro x hx
           rw [← IsLocalRing.maximalIdeal_comap f.hom.toRingHom]
-          change f.hom.toRingHom x ∈ maximalIdeal A
+          show f.hom.toRingHom x ∈ maximalIdeal A
           rw [show f.hom.toRingHom x = 0 from hx]
           exact Ideal.zero_mem _
         obtain ⟨J, hJI, hJne, hJsimple⟩ := exists_simpleSubideal I hI
@@ -635,7 +581,7 @@ theorem surjective_factors_into_smallExtensions
           change g.hom (Ideal.Quotient.mk J b) = f.hom b at h
           exact h
         have hmeasure : Module.length Q Q < Module.length B B := by
-          change Module.length (B ⧸ J) (B ⧸ J) < Module.length B B
+          show Module.length (B ⧸ J) (B ⧸ J) < Module.length B B
           exact quotient_length_lt J hJne hJmax
         rw [hlen] at hmeasure
         obtain ⟨n, F, hQ, e, hcomp, hsmall⟩ := ih (Module.length Q Q) hmeasure g hg rfl
@@ -644,13 +590,13 @@ theorem surjective_factors_into_smallExtensions
         have hpre : F'.hom = u ≫ F.hom := by
           cases n with
           | zero =>
-              change ComposableArrows.Precomp.map F u 0 1 (by decide) = u ≫ F.hom
+              show ComposableArrows.Precomp.map F u 0 1 (by decide) = u ≫ F.hom
               rw [ComposableArrows.Precomp.map_zero_one]
-              change u = u ≫ F.map' 0 0
+              show u = u ≫ F.map' 0 0
               rw [ComposableArrows.map'_self F 0 (by decide)]
               exact (Category.comp_id u).symm
           | succ n =>
-              change ComposableArrows.Precomp.map F u 0
+              show ComposableArrows.Precomp.map F u 0
                 ⟨n + 2, by simp [Nat.add_assoc]⟩
                 (Fin.zero_le _) =
                 u ≫ F.map' 0 (n + 1)
@@ -667,7 +613,7 @@ theorem surjective_factors_into_smallExtensions
         · intro i hi
           cases i with
           | zero =>
-              change InfinitesimalLifting.IsSmallExtension
+              show InfinitesimalLifting.IsSmallExtension
                 (CommRingCat.ofHom (u.hom).toRingHom)
               exact smallExtension_comp_iso (quotientHom B J hJmax)
                 (eqToIso hQ.symm) (quotientHom_isSmallExtension B J hJmax hJsimple)
@@ -721,7 +667,7 @@ theorem not_isEssentialSurjection_iff_exists_section
       obtain ⟨c₀, hc₀⟩ := hh_surj (f.hom b)
       let d : B := b - g.hom c₀
       have hdI : d ∈ I := by
-        change f.hom (b - g.hom c₀) = 0
+        show f.hom (b - g.hom c₀) = 0
         rw [map_sub, ← hc₀]
         simp [h]
       have hgc' : (⟨g.hom c, hfc⟩ : I) ≠ 0 :=
@@ -734,7 +680,7 @@ theorem not_isEssentialSurjection_iff_exists_section
       obtain ⟨c₁, hc₁⟩ := hh_surj (f.hom a)
       let e : B := a - g.hom c₁
       have heI : e ∈ I := by
-        change f.hom (a - g.hom c₁) = 0
+        show f.hom (a - g.hom c₁) = 0
         rw [map_sub, ← hc₁]
         simp [h]
       have he_mul : e * g.hom c = 0 := by
@@ -766,10 +712,10 @@ theorem not_isEssentialSurjection_iff_exists_section
     have hsAlg_comp_h : sAlg.comp h = g.hom := by
       apply AlgHom.ext
       intro c
-      change qlift (hEquiv.symm (h c)) = g.hom c
+      show qlift (hEquiv.symm (h c)) = g.hom c
       rw [show hEquiv.symm (h c) = Ideal.Quotient.mk _ c by
         exact Ideal.quotientKerAlgEquivOfSurjective_symm_apply hh_surj c]
-      change (qlift.comp
+      show (qlift.comp
         (Ideal.Quotient.mkₐ Λ (RingHom.ker h.toRingHom))) c = g.hom c
       exact congrArg (fun z : C →ₐ[Λ] B => z c) hqlift_comp
     have hsAlg_comp_f : f.hom.comp sAlg = AlgHom.id Λ A := by
@@ -778,7 +724,7 @@ theorem not_isEssentialSurjection_iff_exists_section
       obtain ⟨c, hc⟩ := hh_surj a
       have hval : sAlg (h c) = g.hom c := by
         simpa using congrArg (fun z : C →ₐ[Λ] B => z c) hsAlg_comp_h
-      change f.hom (sAlg a) = a
+      show f.hom (sAlg a) = a
       rw [← hc, hval]
       rfl
     have hs_eval (a : A) : f.hom (sAlg a) = a := by
@@ -848,7 +794,7 @@ public noncomputable instance relativeCotangentSpace.module
     IsLocalRing.maximalIdeal S ^ 2
   apply le_add_left (a := IsLocalRing.maximalIdeal S ^ 2) le_rfl
   rw [pow_two]
-  exact Ideal.mul_mem_mul hr x.property
+  exact Ideal.mul_mem_mul hr x.2
 
 end
 
@@ -891,7 +837,7 @@ theorem residueImageField_eq_range (Λ : Type u) (k : Type v) [CommRing Λ]
   have hs : (s : Set k) = Set.range (algebraMap Λ k) := by
     rw [RingHom.coe_fieldRange, ← RingHom.coe_range, Subring.range_subtype]
     exact RingHom.coe_range _
-  change (Subfield.closure (Set.range (algebraMap Λ k)) : Set k) = _
+  show (Subfield.closure (Set.range (algebraMap Λ k)) : Set k) = _
   rw [← hs, Subfield.closure_eq]
 
 
@@ -922,7 +868,7 @@ theorem finrank_residueImageField_eq_quotient_ker
   let q : Λ ⧸ RingHom.ker f →+* k :=
     (Subring.subtype (RingHom.range f)).comp e.toRingHom
   let : Algebra (Λ ⧸ RingHom.ker f) k := q.toAlgebra
-  change Module.finrank (residueImageField Λ k) k =
+  show Module.finrank (residueImageField Λ k) k =
     Module.finrank (Λ ⧸ RingHom.ker f) k
   have hs : (residueImageField Λ k).toSubring = f.range := by
     ext x
@@ -979,7 +925,7 @@ private lemma residue_length
   let : IsScalarTower Λ k' k := IsScalarTower.of_algebraMap_eq' rfl
   have hsurj : Function.Surjective (algebraMap Λ k') := by
     intro z; obtain ⟨a, ha⟩ := (Set.ext_iff.mp
-      (residueImageField_eq_range Λ k) z.val).mp z.property
+      (residueImageField_eq_range Λ k) z.1).mp z.2
     exact ⟨a, Subtype.ext ha⟩
   let : Module.Finite k' k := residueImageField_finite Λ k
   rw [Module.length_eq_of_surjective (R := k') (M := k) hsurj,
@@ -1110,7 +1056,7 @@ public def maximalIdealMap {A B : ArtinianLocalAlgCat.{u, v, w} Λ k} (f : A ⟶
   toFun x := ⟨f.hom x, by
     let _ : IsLocalHom f.hom.toRingHom := f.isLocal
     change (x : A) ∈ (maximalIdeal B).comap f.hom.toRingHom
-    simpa only [maximalIdeal_comap] using x.property⟩
+    simpa only [maximalIdeal_comap] using x.2⟩
   map_zero' := by
     apply Subtype.ext
     simp
@@ -1159,10 +1105,10 @@ private lemma residue_surjective {A B : ArtinianLocalAlgCat.{u, v, w} Λ k}
     (A.residueEquiv.symm (B.residueEquiv (residue B y)))
   refine ⟨a, ?_⟩
   apply B.residueEquiv.injective
-  change B.residueEquiv (residue B (f.hom a)) =
+  show B.residueEquiv (residue B (f.hom a)) =
     B.residueEquiv (residue B y)
   rw [f.residue_comm]
-  change A.residueEquiv ((Ideal.Quotient.mk (maximalIdeal A)) a) = _
+  show A.residueEquiv ((Ideal.Quotient.mk (maximalIdeal A)) a) = _
   rw [ha]
   simp
 
@@ -1206,20 +1152,20 @@ public theorem surjective_iff_cotangentSpaceMap_surjective
   let g := Ideal.mapCotangent I J f.hom (by
     let _ : IsLocalHom f.hom.toRingHom := f.isLocal
     intro x hx
-    change x ∈ J.comap f.hom.toRingHom
+    show x ∈ J.comap f.hom.toRingHom
     rw [maximalIdeal_comap]
     exact hx)
-  change Function.Surjective f.hom ↔ Function.Surjective g
+  show Function.Surjective f.hom ↔ Function.Surjective g
   constructor
   · intro hf z
     obtain ⟨y, rfl⟩ := J.toCotangent_surjective z
     obtain ⟨x, hx⟩ := hf y
     have hxm : x ∈ I := by
       let _ : IsLocalHom f.hom.toRingHom := f.isLocal
-      change x ∈ maximalIdeal A
+      show x ∈ maximalIdeal A
       rw [← maximalIdeal_comap (f := f.hom.toRingHom)]
-      change f.hom x ∈ maximalIdeal B
-      exact hx ▸ y.property
+      show f.hom x ∈ maximalIdeal B
+      exact hx ▸ y.2
     refine ⟨I.toCotangent ⟨x, hxm⟩, ?_⟩
     simpa only [g, Ideal.mapCotangent_toCotangent] using
       congrArg J.toCotangent (Subtype.ext hx)
@@ -1230,9 +1176,9 @@ public theorem surjective_iff_cotangentSpaceMap_surjective
       intro z _
       obtain ⟨x, rfl⟩ := hg z
       obtain ⟨a, rfl⟩ := I.toCotangent_surjective x
-      change (Ideal.mapCotangent I J f.hom _ (I.toCotangent a)) ∈ _
+      show (Ideal.mapCotangent I J f.hom _ (I.toCotangent a)) ∈ _
       rw [Ideal.mapCotangent_toCotangent]
-      exact Submodule.mem_map_of_mem (Ideal.mem_map_of_mem f.hom.toRingHom a.property)
+      exact Submodule.mem_map_of_mem (Ideal.mem_map_of_mem f.hom.toRingHom a.2)
     exact surjective_of_map_toCotangent_eq_top f hM
 
 /-- Surjectivity on `m / m²` is equivalent to surjectivity after also quotienting by the
@@ -1264,7 +1210,7 @@ public theorem cotangentSpaceMap_surjective_iff_relativeCotangentSpaceMap_surjec
   let g := Ideal.mapCotangent I J f.hom (by
     let _ : IsLocalHom f.hom.toRingHom := f.isLocal
     intro x hx
-    change x ∈ J.comap f.hom.toRingHom
+    show x ∈ J.comap f.hom.toRingHom
     rw [maximalIdeal_comap]
     exact hx)
   constructor
@@ -1273,10 +1219,10 @@ public theorem cotangentSpaceMap_surjective_iff_relativeCotangentSpaceMap_surjec
     obtain ⟨x, hx⟩ := hg (J.toCotangent y)
     obtain ⟨a, rfl⟩ := I.toCotangent_surjective x
     refine ⟨Submodule.mkQ (relativeCotangentSubmodule A) a, ?_⟩
-    change Submodule.mkQ (relativeCotangentSubmodule B) (maximalIdealMap f a) =
+    show Submodule.mkQ (relativeCotangentSubmodule B) (maximalIdealMap f a) =
       Submodule.mkQ (relativeCotangentSubmodule B) y
     apply (Submodule.Quotient.eq _).mpr
-    change ((maximalIdealMap f a - y : J) : B) ∈ K.map (algebraMap Λ B) + J ^ 2
+    show ((maximalIdealMap f a - y : J) : B) ∈ K.map (algebraMap Λ B) + J ^ 2
     have hsquare : ((maximalIdealMap f a - y : J) : B) ∈ J ^ 2 := by
       apply (J.toCotangent_eq).mp
       change g (I.toCotangent a) = J.toCotangent y at hx
@@ -1302,11 +1248,11 @@ public theorem cotangentSpaceMap_surjective_iff_relativeCotangentSpaceMap_surjec
       have huJ : u ∈ J := hmapJ (hbaseB hu)
       have huM : (⟨u, huJ⟩ : J) ∈ M := hbaseB hu
       have haM : maximalIdealMap f a ∈ M :=
-        Ideal.mem_map_of_mem f.hom.toRingHom a.property
+        Ideal.mem_map_of_mem f.hom.toRingHom a.2
       have heq : J.toCotangent (maximalIdealMap f a - y) =
           J.toCotangent (⟨u, huJ⟩ : J) := by
         apply (J.toCotangent_eq).mpr
-        change ((maximalIdealMap f a : B) - y - u) ∈ J ^ 2
+        show ((maximalIdealMap f a : B) - y - u) ∈ J ^ 2
         have hh : (maximalIdealMap f a : B) - y = u + v := by simpa using huv.symm
         rw [hh]
         simpa using hv

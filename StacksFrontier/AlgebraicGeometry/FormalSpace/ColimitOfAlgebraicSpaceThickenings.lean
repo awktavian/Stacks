@@ -93,8 +93,8 @@ theorem isFormalAlgebraicSpace_of_colimit_isRepresentableThickeningULift
   set E' : {j : Λ // o ≤ j} ⥤ FppfSheaf B S hS := CategoryTheory.upSetInclusion o ⋙ E
     with hE'def
   set o' : {j : Λ // o ≤ j} := ⟨o, le_refl o⟩ with ho'def
-  have ho' : ∀ i : {j : Λ // o ≤ j}, o' ≤ i := fun i ↦ i.property
-  have halg' : ∀ i, Space.IsAlgebraicSpaceULift.{u + 1} B S hS (E'.obj i).obj := fun i ↦ halg i.val
+  have ho' : ∀ i : {j : Λ // o ≤ j}, o' ≤ i := fun i ↦ i.2
+  have halg' : ∀ i, Space.IsAlgebraicSpaceULift.{u + 1} B S hS (E'.obj i).obj := fun i ↦ halg i.1
   have hthick' : ∀ ⦃i j : {j : Λ // o ≤ j}⦄ (g : i ⟶ j),
       Space.IsRepresentableThickeningULift.{u + 1} B S hS (E'.map g).hom := fun _ _ g ↦
     hthick ((CategoryTheory.upSetInclusion o).map g)

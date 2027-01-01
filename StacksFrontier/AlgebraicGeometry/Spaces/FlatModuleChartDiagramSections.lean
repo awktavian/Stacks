@@ -31,8 +31,6 @@ functions `𝒪_Y(V) ⟶ 𝒪_X(U)`, and flatness over `Y` read on the sections 
   sections over affine chart diagrams, in both directions.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -46,8 +44,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The chart component of the unit of `f^* ⊣ f_*`, as a map of sections semilinear over the
 pullback of regular functions along the vertical morphism of the chart diagram. -/
-def modulePullbackChartSectionₛₗ (M : Modules.{u, u} B S hS Y.obj Y.property)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+def modulePullbackChartSectionₛₗ (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     M.val.obj (op d.V) →ₛₗ[chartDiagramRestrict B S hS f d]
       ((modulePullback B S hS f).obj M).val.obj (op d.U) where
   toFun := modulePullbackChartSection B S hS f M d
@@ -56,25 +54,25 @@ def modulePullbackChartSectionₛₗ (M : Modules.{u, u} B S hS Y.obj Y.property
 
 /-- The semilinear chart section `modulePullbackChartSectionₛₗ` evaluates as
 `modulePullbackChartSection`. -/
-theorem modulePullbackChartSectionₛₗ_apply (M : Modules.{u, u} B S hS Y.obj Y.property)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : M.val.obj (op d.V)) :
+theorem modulePullbackChartSectionₛₗ_apply (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : M.val.obj (op d.V)) :
     modulePullbackChartSectionₛₗ B S hS f M d s = modulePullbackChartSection B S hS f M d s :=
   rfl
 
 /-- **Over a diagram of affine charts the sections of the inverse image of a quasi-coherent
 module are the base change of the sections.** -/
-theorem isBaseChangeAlong_modulePullbackChartSectionₛₗ (M : Modules.{u, u} B S hS Y.obj Y.property)
-    (hM : M.IsQuasicoherentOnSite) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+theorem isBaseChangeAlong_modulePullbackChartSectionₛₗ (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (hM : M.IsQuasicoherentOnSite) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     MilnorPatching.IsBaseChangeAlong (chartDiagramRestrict B S hS f d)
       (modulePullbackChartSectionₛₗ B S hS f M d) :=
   bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS f M hM d hU hV
 
 /-- The chart projection of a direct image, as a map of sections semilinear over the pullback of
 regular functions along the vertical morphism of the chart diagram. -/
-def modulePushforwardCounitAppₛₗ (F : Modules.{u, u} B S hS X.obj X.property)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+def modulePushforwardCounitAppₛₗ (F : Modules.{u, u} B S hS X.1 X.2)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     ((modulePushforward B S hS f).obj F).val.obj (op d.V) →ₛₗ[chartDiagramRestrict B S hS f d]
       F.val.obj (op d.U) where
   toFun := modulePushforwardCounitApp B S hS f F d
@@ -83,8 +81,8 @@ def modulePushforwardCounitAppₛₗ (F : Modules.{u, u} B S hS X.obj X.property
 
 /-- The semilinear chart projection `modulePushforwardCounitAppₛₗ` evaluates as
 `modulePushforwardCounitApp`. -/
-theorem modulePushforwardCounitAppₛₗ_apply (F : Modules.{u, u} B S hS X.obj X.property)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+theorem modulePushforwardCounitAppₛₗ_apply (F : Modules.{u, u} B S hS X.1 X.2)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (x : ((modulePushforward B S hS f).obj F).val.obj (op d.V)) :
     modulePushforwardCounitAppₛₗ B S hS f F d x = modulePushforwardCounitApp B S hS f F d x :=
   rfl
@@ -92,14 +90,14 @@ theorem modulePushforwardCounitAppₛₗ_apply (F : Modules.{u, u} B S hS X.obj 
 /-- **The counit of `f^* ⊣ f_*` on a chart section is the chart projection**: for a section `y`
 of `f_*N` over the chart of `Y`, the counit `f^*f_*N ⟶ N` carries the chart section of `y` to the
 chart projection of `y`. -/
-theorem counit_app_modulePullbackChartSection (N : Modules.{u, u} B S hS X.obj X.property)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+theorem counit_app_modulePullbackChartSection (N : Modules.{u, u} B S hS X.1 X.2)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (y : ((modulePushforward B S hS f).obj N).val.obj (op d.V)) :
     ((modulePullbackAdjunction B S hS f).counit.app N).val.app (op d.U)
         (modulePullbackChartSection B S hS f ((modulePushforward B S hS f).obj N) d y) =
       modulePushforwardCounitApp B S hS f N d y := by
   rw [← modulePullbackUnitSection_eq_modulePullbackChartSection]
-  change ((modulePullbackAdjunction B S hS f).counit.app N).val.app (op d.U)
+  show ((modulePullbackAdjunction B S hS f).counit.app N).val.app (op d.U)
       (modulePushforwardCounitApp B S hS f _ d
         (((modulePullbackAdjunction B S hS f).unit.app _).val.app (op d.V) y)) = _
   rw [← modulePushforwardCounitApp_map]
@@ -112,13 +110,13 @@ theorem counit_app_modulePullbackChartSection (N : Modules.{u, u} B S hS X.obj X
 /-- Flatness of the chart restriction over the chart of the target is flatness of the sections
 over the regular functions on the chart of the target. -/
 private theorem isFlatOver_chartRestrictionSheaf_iff_flat_sections
-    (G : Modules.{u, u} B S hS X.obj X.property) (hG : G.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (G : Modules.{u, u} B S hS X.1 X.2) (hG : G.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     AlgebraicGeometry.IsFlatOver ((BigFppfOver.toScheme B S hS).map d.g).toLRSHom.toShHom
         (chartRestrictionSheaf B S hS X G d.U) ↔
-      @Module.Flat (chartRing B S hS Y.obj Y.property d.V) (G.val.obj (op d.U)) _ _
+      @Module.Flat (chartRing B S hS Y.1 Y.2 d.V) (G.val.obj (op d.U)) _ _
         (Module.compHom _ (chartDiagramRestrict B S hS f d)) := by
   have : IsAffine (chartScheme d.U) := hU
   have : IsAffine (chartScheme d.V) := hV
@@ -141,12 +139,12 @@ private theorem isFlatOver_chartRestrictionSheaf_iff_flat_sections
 
 /-- **The sections of a quasi-coherent module flat over the target, over a diagram of affine étale
 charts, are flat over the regular functions on the chart of the target.** -/
-theorem flat_sections_of_isFlatOver_chartDiagram (G : Modules.{u, u} B S hS X.obj X.property)
-    (hG : G.IsQuasicoherentOnSite) (hflat : IsFlatOver B S hS X.property f.hom G)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
-    @Module.Flat (chartRing B S hS Y.obj Y.property d.V) (G.val.obj (op d.U)) _ _
+theorem flat_sections_of_isFlatOver_chartDiagram (G : Modules.{u, u} B S hS X.1 X.2)
+    (hG : G.IsQuasicoherentOnSite) (hflat : IsFlatOver B S hS X.2 f.hom G)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    @Module.Flat (chartRing B S hS Y.1 Y.2 d.V) (G.val.obj (op d.U)) _ _
       (Module.compHom _ (chartDiagramRestrict B S hS f d)) :=
   (isFlatOver_chartRestrictionSheaf_iff_flat_sections B S hS f G hG d hU hV).1
     ((AlgebraicGeometry.isFlatOver_iff_of_moduleIso _
@@ -156,15 +154,15 @@ theorem flat_sections_of_isFlatOver_chartDiagram (G : Modules.{u, u} B S hS X.ob
 quasi-coherent module is flat over the target as soon as every point of the source lies on the
 chart of `X` of some diagram of affine étale charts over which its sections are flat over the
 regular functions on the chart of `Y`. -/
-theorem isFlatOver_of_forall_flat_sections (G : Modules.{u, u} B S hS X.obj X.property)
+theorem isFlatOver_of_forall_flat_sections (G : Modules.{u, u} B S hS X.1 X.2)
     (hG : G.IsQuasicoherentOnSite)
-    (H : ∀ x : points B S hS X.obj, ∃ (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-      (_ : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-      (_ : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (H : ∀ x : points B S hS X.1, ∃ (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+      (_ : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+      (_ : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
       (u : etaleChartScheme B S hS d.U), pointOfEtaleChart B S hS d.U u = x ∧
-        @Module.Flat (chartRing B S hS Y.obj Y.property d.V) (G.val.obj (op d.U)) _ _
+        @Module.Flat (chartRing B S hS Y.1 Y.2 d.V) (G.val.obj (op d.U)) _ _
           (Module.compHom _ (chartDiagramRestrict B S hS f d))) :
-    IsFlatOver B S hS X.property f.hom G := by
+    IsFlatOver B S hS X.2 f.hom G := by
   refine isFlatOver_of_forall_isFlatOverAtPoint B S hS f G hG fun x => ?_
   obtain ⟨d, hU, hV, u, rfl, hfl⟩ := H x
   refine (isFlatOverAtPoint_iff_isFlatOverAtOnChartDiagram B S hS f G hG d u).mpr ?_

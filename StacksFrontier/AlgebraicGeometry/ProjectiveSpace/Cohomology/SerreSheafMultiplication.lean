@@ -127,7 +127,7 @@ theorem monomial_smul_laurentFrac (R : Type u) [CommRing R] (n : ℕ) (s : Finse
     intro i hi
     have h1 := hkin i hi
     have h2 := ha i
-    change 0 ≤ a i + k i + (clearDen s k : ℤ)
+    show 0 ≤ a i + k i + (clearDen s k : ℤ)
     omega
   have hnum : laurentToNatExp a + numExp s k (clearDen s k) = numExp s (a + k) (clearDen s k) := by
     refine Finsupp.ext fun i => Nat.cast_injective (R := ℤ) ?_
@@ -167,10 +167,10 @@ theorem coe_twistChartEquivTwistSections_laurentMul_single (R : Type u) [CommRin
     rw [hadd, hdeg a ha, hsk]
     omega
   have hsum : w = ∑ a ∈ f.support.attach,
-      f a.val • (⟨Finsupp.single (a.val + k) 1, single_mem_twistChart (hmem a.val a.property) 1⟩ :
+      f a.1 • (⟨Finsupp.single (a.1 + k) 1, single_mem_twistChart (hmem a.1 a.2) 1⟩ :
         twistChart R n e (↑s : Set (Fin (n + 1)))) := by
     refine Subtype.ext ?_
-    rw [hw, laurentMul_apply, AddSubmonoidClass.coe_finsetSum,
+    rw [hw, laurentMul_apply, AddSubmonoidClass.coe_finset_sum,
       ← Finset.sum_attach f.support
         (fun a => f a • Finsupp.mapDomain (fun z => a + z) (Finsupp.single k 1))]
     refine Finset.sum_congr rfl fun a _ => ?_
@@ -178,19 +178,19 @@ theorem coe_twistChartEquivTwistSections_laurentMul_single (R : Type u) [CommRin
     rfl
   have hLHS : ((twistChartEquivTwistSections R n e s w :
         LocalizedModule.Away (chartDenom R n s) (MvPolynomial (Fin (n + 1)) R)))
-      = ∑ a ∈ f.support.attach, f a.val • laurentFrac R n s (a.val + k) := by
-    rw [hsum, map_sum, AddSubmonoidClass.coe_finsetSum]
+      = ∑ a ∈ f.support.attach, f a.1 • laurentFrac R n s (a.1 + k) := by
+    rw [hsum, map_sum, AddSubmonoidClass.coe_finset_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [map_smul, SetLike.val_smul,
-      coe_twistChartEquivTwistSections_single R n e s (hmem a.val a.property) _ rfl]
+      coe_twistChartEquivTwistSections_single R n e s (hmem a.1 a.2) _ rfl]
   have hRHS : polyOfLaurent f • laurentFrac R n s k
-      = ∑ a ∈ f.support.attach, f a.val • laurentFrac R n s (a.val + k) := by
+      = ∑ a ∈ f.support.attach, f a.1 • laurentFrac R n s (a.1 + k) := by
     rw [polyOfLaurent, Finsupp.sum, Finset.sum_smul,
       ← Finset.sum_attach f.support
         (fun a => (MvPolynomial.monomial (laurentToNatExp a) (f a) :
           MvPolynomial (Fin (n + 1)) R) • laurentFrac R n s k)]
     refine Finset.sum_congr rfl fun a _ => ?_
-    exact monomial_smul_laurentFrac R n s (hpos a.val a.property) houtk (f a.val)
+    exact monomial_smul_laurentFrac R n s (hpos a.1 a.2) houtk (f a.1)
   rw [hLHS, hRHS]
 
 /-- **The monomial model of multiplication by a homogeneous polynomial is multiplication by that
@@ -198,8 +198,8 @@ polynomial.** Through the identification
 `Stacks.ProjectiveSpace.Cohomology.twistChartEquivTwistSections` of the monomial chart with the
 degree-`d` part of `R[T₀, …, Tₙ][1/∏_{i ∈ s} Tᵢ]`, the map
 `Stacks.ProjectiveSpace.Cohomology.chartMul` of
-`StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/SerreFunctoriality.lean` becomes
-genuine multiplication by `Stacks.ProjectiveSpace.Cohomology.polyOfLaurent f` in the localization.
+`StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/SerreFunctoriality.lean` becomes genuine
+multiplication by `Stacks.ProjectiveSpace.Cohomology.polyOfLaurent f` in the localization.
 
 Both sides are `R`-linear, so it suffices to check this on the monomial basis
 `Stacks.ProjectiveSpace.Cohomology.twistSectionsBasis`, which is
@@ -236,7 +236,7 @@ theorem coe_twistChartEquivTwistSections_chartMul (R : Type u) [CommRing R] (n :
       simp only [twistSectionsBasis, Module.Basis.coe_mk]
     simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
       LinearMap.coe_restrictScalars, LinearMap.lsmul_apply]
-    rw [coe_twistChartEquivTwistSections_laurentMul_single R n s f.property hde k.property _ hw, hb]
+    rw [coe_twistChartEquivTwistSections_laurentMul_single R n s f.2 hde k.2 _ hw, hb]
   exact DFunLike.congr_fun key z
 
 /-- `Stacks.AlgebraicGeometry.ProjTwistedSections.twistScalarSheafMap`, the sheaf-level
@@ -341,7 +341,7 @@ theorem chartSectionsAddEquivTwistChart_twistScalarSheafMap (R : Type u) [CommRi
     chartSectionsAddEquivTwistChart R n e s hs
         (((twistScalarSheafMap (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) i d e hk
             ⟨polyOfLaurent (f : (Fin (n + 1) → ℤ) →₀ R),
-              polyOfLaurent_mem f.property⟩).val.app
+              polyOfLaurent_mem f.2⟩).val.app
               (op (ProjectiveSpectrum.basicOpen
                 (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
                   (chartDenom R n s)))).hom x)
@@ -352,7 +352,7 @@ theorem chartSectionsAddEquivTwistChart_twistScalarSheafMap (R : Type u) [CommRi
       (polyOfLaurent (f : (Fin (n + 1) → ℤ) →₀ R))
       (homogeneousMul_mem_twistGrading
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) i d e hk
-        ⟨polyOfLaurent (f : (Fin (n + 1) → ℤ) →₀ R), polyOfLaurent_mem f.property⟩) s hs x)
+        ⟨polyOfLaurent (f : (Fin (n + 1) → ℤ) →₀ R), polyOfLaurent_mem f.2⟩) s hs x)
 
 /-! ### The Čech terms of the standard cover -/
 
@@ -375,7 +375,7 @@ theorem coe_interChartAddEquiv_twistScalarSheafMap (R : Type u) [CommRing R] (n 
           (((twistScalarSheafMap
               (polyGrading R n) i d e hk
               ⟨polyOfLaurent (f : (Fin (n + 1) → ℤ) →₀ R),
-                polyOfLaurent_mem f.property⟩).val.app
+                polyOfLaurent_mem f.2⟩).val.app
                 (op (CechCochains.inter
                   (X := TopCat.of (AlgebraicGeometry.Proj (polyGrading R n)))
                     (basicOpenXAtUniverse R n) x))).hom u) :
@@ -387,7 +387,7 @@ theorem coe_interChartAddEquiv_twistScalarSheafMap (R : Type u) [CommRing R] (n 
     (abSections (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d))
     ((PresheafOfModules.toPresheaf _).map
       (twistScalarSheafMap (polyGrading R n) i d e hk
-        ⟨polyOfLaurent (f : (Fin (n + 1) → ℤ) →₀ R), polyOfLaurent_mem f.property⟩).val)
+        ⟨polyOfLaurent (f : (Fin (n + 1) → ℤ) →₀ R), polyOfLaurent_mem f.2⟩).val)
     (inter_eq_basicOpen_chartDenom R n p x hx).ge u
   have hMain := chartSectionsAddEquivTwistChart_twistScalarSheafMap R n f hde hk
     (Finset.image (chartIndices x) Finset.univ) (image_univ_nonempty (chartIndices x))
@@ -410,20 +410,20 @@ theorem coe_ordInterChartAddEquiv_twistScalarSheafMap (R : Type u) [CommRing R] 
     {d e : ℤ} {i : ℕ} (f : twistChart R n (i : ℤ) (∅ : Set (Fin (n + 1))))
     (hde : d + (i : ℤ) = e) (hk : (i : ℤ) + d = e) (p : ℕ)
     (idx : CechCochains.OrdIndex (I := ULift.{u} (Fin (n + 1))) p)
-    (u : twistInterSections R n d idx.val) :
+    (u : twistInterSections R n d idx.1) :
     ((ordInterChartAddEquiv R n e p idx
           (((twistScalarSheafMap (polyGrading R n) i d e hk
               ⟨polyOfLaurent (f : (Fin (n + 1) → ℤ) →₀ R),
-                polyOfLaurent_mem f.property⟩).val.app
+                polyOfLaurent_mem f.2⟩).val.app
                 (op (CechCochains.inter
                   (X := TopCat.of (AlgebraicGeometry.Proj (polyGrading R n)))
-                    (basicOpenXAtUniverse R n) idx.val))).hom u) :
-        twistChart R n e (Set.range (chartIndices idx.val))) : (Fin (n + 1) → ℤ) →₀ R)
+                    (basicOpenXAtUniverse R n) idx.1))).hom u) :
+        twistChart R n e (Set.range (chartIndices idx.1))) : (Fin (n + 1) → ℤ) →₀ R)
       = laurentMul (f : (Fin (n + 1) → ℤ) →₀ R)
           ((ordInterChartAddEquiv R n d p idx u :
-            twistChart R n d (Set.range (chartIndices idx.val))) : (Fin (n + 1) → ℤ) →₀ R) :=
-  coe_interChartAddEquiv_twistScalarSheafMap R n f hde hk idx.val
-    (strictMono_chartIndices idx.property).injective u
+            twistChart R n d (Set.range (chartIndices idx.1))) : (Fin (n + 1) → ℤ) →₀ R) :=
+  coe_interChartAddEquiv_twistScalarSheafMap R n f hde hk idx.1
+    (strictMono_chartIndices idx.2).injective u
 
 end Stacks.ProjectiveSpace.Cohomology
 

@@ -31,7 +31,7 @@ namespace Stacks.Cube
 variable {Z X Y P : Scheme.{u}} {fX : X ⟶ Z} {fY : Y ⟶ Z} {r : P ⟶ X} {q : P ⟶ Y}
 
 /-- The base change of `r : P ⟶ X` along `t : T ⟶ Z`, between the canonical base changes. -/
-abbrev baseChangeFst {T : Scheme.{u}} (t : T ⟶ Z) :
+abbrev baseChangeFst (H : IsPullback r q fX fY) {T : Scheme.{u}} (t : T ⟶ Z) :
     pullback (r ≫ fX) t ⟶ pullback fX t :=
   pullback.lift (pullback.fst _ _ ≫ r) (pullback.snd _ _)
     (by rw [Category.assoc]; exact pullback.condition)
@@ -45,23 +45,23 @@ abbrev baseChangeSnd (H : IsPullback r q fX fY) {T : Scheme.{u}} (t : T ⟶ Z) :
 /-- **Base change of a fibre product square.** If `P = X ×_Z Y`, then for every `t : T ⟶ Z`,
 `P ×_Z T = (X ×_Z T) ×_T (Y ×_Z T)`. -/
 theorem isPullback_baseChange (H : IsPullback r q fX fY) {T : Scheme.{u}} (t : T ⟶ Z) :
-    IsPullback (baseChangeFst (r := r) t) (baseChangeSnd H t) (pullback.snd fX t)
+    IsPullback (baseChangeFst H t) (baseChangeSnd H t) (pullback.snd fX t)
       (pullback.snd fY t) := by
-  have h1 : baseChangeFst (r := r) t ≫ pullback.snd fX t = pullback.snd (r ≫ fX) t :=
+  have h1 : baseChangeFst H t ≫ pullback.snd fX t = pullback.snd (r ≫ fX) t :=
     pullback.lift_snd _ _ _
   have h2 : baseChangeSnd H t ≫ pullback.snd fY t = pullback.snd (r ≫ fX) t :=
     pullback.lift_snd _ _ _
-  have h3 : baseChangeFst (r := r) t ≫ pullback.fst fX t = pullback.fst (r ≫ fX) t ≫ r :=
+  have h3 : baseChangeFst H t ≫ pullback.fst fX t = pullback.fst (r ≫ fX) t ≫ r :=
     pullback.lift_fst _ _ _
   have h4 : baseChangeSnd H t ≫ pullback.fst fY t = pullback.fst (r ≫ fX) t ≫ q :=
     pullback.lift_fst _ _ _
-  have hs : IsPullback (pullback.fst (r ≫ fX) t) (baseChangeFst (r := r) t ≫ pullback.snd fX t)
+  have hs : IsPullback (pullback.fst (r ≫ fX) t) (baseChangeFst H t ≫ pullback.snd fX t)
       (r ≫ fX) t := by
     rw [h1]
     exact IsPullback.of_hasPullback (r ≫ fX) t
-  have hX : IsPullback (pullback.fst (r ≫ fX) t) (baseChangeFst (r := r) t) r (pullback.fst fX t) :=
+  have hX : IsPullback (pullback.fst (r ≫ fX) t) (baseChangeFst H t) r (pullback.fst fX t) :=
     IsPullback.of_bot hs h3.symm (IsPullback.of_hasPullback fX t)
-  have hbig : IsPullback (baseChangeSnd H t ≫ pullback.fst fY t) (baseChangeFst (r := r) t) fY
+  have hbig : IsPullback (baseChangeSnd H t ≫ pullback.fst fY t) (baseChangeFst H t) fY
       (pullback.snd fX t ≫ t) := by
     rw [h4, ← pullback.condition]
     exact hX.paste_horiz H.flip
@@ -165,7 +165,7 @@ variable (H : IsPullback r q fX fY)
   (σ : Z ⟶ X) (τ : Z ⟶ Y) (hσ : σ ≫ fX = 𝟙 _) (hτ : τ ≫ fY = 𝟙 _)
   (j₁ : Y ⟶ P) (hj₁r : j₁ ≫ r = fY ≫ σ) (hj₁q : j₁ ≫ q = 𝟙 Y)
   (j₂ : X ⟶ P) (hj₂r : j₂ ≫ r = 𝟙 X) (hj₂q : j₂ ≫ q = fX ≫ τ)
-  (L : P.Modules) [Stacks.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L]
+  (L : P.Modules) [Stacks.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L]
   (e₁ : Nonempty ((Scheme.Modules.pullback j₁).obj L ≅ Scheme.unitModule Y))
   (e₂ : Nonempty ((Scheme.Modules.pullback j₂).obj L ≅ Scheme.unitModule X))
 
@@ -204,7 +204,7 @@ theorem exists_isAffineOpen_trivial (z : Z)
   set fXA := pullback.snd fX ι
   set fYA := pullback.snd fY ι
   have HA := isPullback_baseChange H ι
-  set rA := baseChangeFst (r := r) ι
+  set rA := baseChangeFst H ι
   set qA := baseChangeSnd H ι
   have hrA : rA ≫ fXA = pullback.snd (r ≫ fX) ι := pullback.lift_snd _ _ _
   have hrA' : rA ≫ pullback.fst fX ι = pullback.fst (r ≫ fX) ι ≫ r := pullback.lift_fst _ _ _
@@ -265,12 +265,12 @@ theorem exists_isAffineOpen_trivial (z : Z)
     rwa [Scheme.Hom.preimage_top, inf_top_eq] at this
   have hσU₀ : σA ⁻¹ᵁ U₀ = ⊤ := by
     refine eq_top_iff.2 fun w _ => ?_
-    change (σA ≫ pullback.fst fX ι).base w ∈ U'
+    show (σA ≫ pullback.fst fX ι).base w ∈ U'
     rw [pullback.lift_fst, Scheme.Hom.comp_apply]
     exact (hVsub (hιV w)).1.2
   have hτV₁ : τA ⁻¹ᵁ V₁ = ⊤ := by
     refine eq_top_iff.2 fun w _ => ?_
-    change (τA ≫ pullback.fst fY ι).base w ∈ V'
+    show (τA ≫ pullback.fst fY ι).base w ∈ V'
     rw [pullback.lift_fst, Scheme.Hom.comp_apply]
     exact (hVsub (hιV w)).2
   -- the prime of `A` at `z`, and the fibre over it
@@ -304,13 +304,13 @@ theorem exists_isAffineOpen_trivial (z : Z)
   have hk : k ≫ gA = W.ι := IsOpenImmersion.lift_fac _ _ _
   have hall : k.base ⁻¹' Stacks.Ample.nonvanishingLocus LA s = Set.univ := by
     refine Set.eq_univ_of_forall fun y => hs _ ?_
-    obtain ⟨w, hwD, hw⟩ := y.property
-    have h1 : (pullback.snd (r ≫ fX) ι ≫ ι).base (k.base y) = (r ≫ fX).base y.val := by
+    obtain ⟨w, hwD, hw⟩ := y.2
+    have h1 : (pullback.snd (r ≫ fX) ι ≫ ι).base (k.base y) = (r ≫ fX).base y.1 := by
       rw [← pullback.condition, ← Scheme.Hom.comp_apply, ← Category.assoc, hk]
       rfl
     have hinj : w = (pullback.snd (r ≫ fX) ι).base (k.base y) :=
       ι.isOpenEmbedding.injective (hw.trans h1.symm)
-    change (rA ≫ fXA).base (k.base y) ∈ D
+    show (rA ≫ fXA).base (k.base y) ∈ D
     rw [hrA, ← hinj]
     exact hwD
   rw [Stacks.NonvanishingPullback.preimage_nonvanishingLocus k LA s] at hall
@@ -359,7 +359,7 @@ theorem nonempty_iso_unit_fibre_of_mem_closure [IsProper fX] [IsProper fY] (z : 
         Set.range ((r ≫ fX) ⁻¹ᵁ U).ι.base := by
       rintro _ ⟨y, rfl⟩
       rw [Scheme.Opens.range_ι]
-      change (pullback.fst h sq ≫ gA ≫ r ≫ fX).base y ∈ U
+      show (pullback.fst h sq ≫ gA ≫ r ≫ fX).base y ∈ U
       rw [pullback.condition, ← Category.assoc, pullback.condition, Category.assoc,
         Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, hsq]
       convert hwU
@@ -375,7 +375,7 @@ theorem nonempty_iso_unit_fibre_of_mem_closure [IsProper fX] [IsProper fY] (z : 
   have ht'p : ∀ y, t'.base y = pz := by
     intro y
     apply ι.isOpenEmbedding.injective
-    change (t' ≫ ι).base y = ι.base pz
+    show (t' ≫ ι).base y = ι.base pz
     rw [ht', hpz]
     exact Scheme.fromSpecResidueField_apply z y
   obtain ⟨m₀, hm₀⟩ := exists_fac_algebraMap_residueField pz t' (ht'p _)
@@ -416,7 +416,7 @@ theorem forall_exists_isAffineOpen_trivial [ConnectedSpace Z] (z₀ : Z)
     exact ⟨U, hwU, hU⟩
   obtain ⟨U₀, hzU₀, -, hU₀⟩ := key z₀ hz₀
   have hW : W = Set.univ :=
-    (isClopen_iff.1 ⟨hclosed, hopen⟩).resolve_left (Set.ne_empty_iff_nonempty.2 ⟨z₀, U₀, hzU₀, hU₀⟩)
+    (isClopen_iff.1 ⟨hclosed, hopen⟩).resolve_left (Set.nonempty_iff_ne_empty.1 ⟨z₀, U₀, hzU₀, hU₀⟩)
   obtain ⟨U, hzU, hU⟩ : z ∈ W := hW ▸ Set.mem_univ z
   exact key z
     (nonempty_iso_unit_fibre_of_mem_closure H L z (subset_closure ⟨U, hzU, hU⟩))

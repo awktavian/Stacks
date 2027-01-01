@@ -184,9 +184,9 @@ def derivedPullbackRestrictionSquareIso {X Y X' Y' : Scheme.{u}} (f : X ⟶ Y) (
         (Scheme.Modules.restrictFunctor i).mapDerivedCategory ≅
       (Scheme.Modules.restrictFunctor j).mapDerivedCategory ⋙
         (Scheme.Modules.pullback g).mapDerivedCategory :=
-  Functor.mapDerivedCategoryCompIso _ _ ≪≫
+  Functor.mapDerivedCategoryCompIso (Iso.refl _) ≪≫
     Functor.mapDerivedCategoryCongr (pullbackRestrictionSquareIso f g i j h) ≪≫
-    (Functor.mapDerivedCategoryCompIso _ _).symm
+    (Functor.mapDerivedCategoryCompIso (Iso.refl _)).symm
 
 /-- **Along a flat morphism the derived pullback is degreewise pullback.** This is
 `AlgebraicGeometry.SpecField.derivedPullbackMapDerivedIso` with the exactness of degreewise
@@ -235,9 +235,9 @@ def affineModelPullbackDerivedIso {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f]
           Scheme.Modules.restrictFunctor hV.isoSpec.hom).mapDerivedCategory :=
   letI : PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} (f.appLE U V hVU).hom) :=
     extendScalars_preservesFiniteLimits_of_flat'.{u, u} _ (f.flat_appLE hU hV hVU)
-  Functor.mapDerivedCategoryCompIso _ _ ≪≫
+  Functor.mapDerivedCategoryCompIso (Iso.refl _) ≪≫
     Functor.mapDerivedCategoryCongr (affineModelPullbackIso f hU hV hVU) ≪≫
-    (Functor.mapDerivedCategoryCompIso _ _).symm ≪≫
+    (Functor.mapDerivedCategoryCompIso (Iso.refl _)).symm ≪≫
     (Functor.isoWhiskerRight
       (Stacks.LocalCohomology.derivedExtensionScalarsIsoMapDerivedCategory.{u, u, u}
         (f.appLE U V hVU).hom) _).symm
@@ -321,15 +321,15 @@ theorem exists_model_hasDualizingModelOn_iff [IsLocallyNoetherian X] [IsLocallyN
 theorem isDualizingComplex_iff_forall_exists_hasDualizingModelOn [IsLocallyNoetherian X]
     {K : DerivedCategory X.Modules} :
     IsDualizingComplex K ↔
-      ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧ HasDualizingModelOn K U.val U.property := by
+      ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧ HasDualizingModelOn K U.1 U.2 := by
   classical
   refine ⟨fun h x => ?_, fun h => ?_⟩
   · obtain ⟨-, ⟨U, hU, rfl⟩, hxU, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact ⟨⟨U, hU⟩, hxU, h U hU⟩
   · choose U hx hU using h
-    refine isDualizingComplex_of_hasDualizingModelOn_cover (fun x => (U x).val)
-      (fun x => (U x).property) (top_unique fun x _ => ?_) hU
+    refine isDualizingComplex_of_hasDualizingModelOn_cover (fun x => (U x).1)
+      (fun x => (U x).2) (top_unique fun x _ => ?_) hU
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hx x⟩
 
 /-- **Descent of the dualizing property from a pointwise affine comparison.** If `f` is
@@ -337,31 +337,31 @@ surjective and through every point of `X` there is an affine pair at which a dua
 `L` gives one of `K`, then `L` being a dualizing complex forces `K` to be one. -/
 theorem isDualizingComplex_of_affineLocalDescent [IsLocallyNoetherian X] [IsLocallyNoetherian Y]
     (f : X ⟶ Y) [Surjective f] {K : DerivedCategory Y.Modules} {L : DerivedCategory X.Modules}
-    (h : ∀ x : X, ∃ (U : Y.affineOpens) (V : X.affineOpens), x ∈ V.val ∧ f x ∈ U.val ∧
-      (HasDualizingModelOn L V.val V.property → HasDualizingModelOn K U.val U.property))
+    (h : ∀ x : X, ∃ (U : Y.affineOpens) (V : X.affineOpens), x ∈ V.1 ∧ f x ∈ U.1 ∧
+      (HasDualizingModelOn L V.1 V.2 → HasDualizingModelOn K U.1 U.2))
     (hL : IsDualizingComplex L) : IsDualizingComplex K := by
   refine isDualizingComplex_iff_forall_exists_hasDualizingModelOn.2 fun y => ?_
   obtain ⟨x, rfl⟩ := Surjective.surj (f := f) y
   obtain ⟨U, V, -, hy, himp⟩ := h x
-  exact ⟨U, hy, himp (hL V.val V.property)⟩
+  exact ⟨U, hy, himp (hL V.1 V.2)⟩
 
 /-- **Ascent of the dualizing property from a pointwise affine comparison.** If through every
 point of `X` there is an affine pair at which a dualizing model of `K` gives one of `L`, then `K`
 being a dualizing complex forces `L` to be one. -/
 theorem isDualizingComplex_of_affineLocalAscent [IsLocallyNoetherian X] [IsLocallyNoetherian Y]
     (f : X ⟶ Y) {K : DerivedCategory Y.Modules} {L : DerivedCategory X.Modules}
-    (h : ∀ x : X, ∃ (U : Y.affineOpens) (V : X.affineOpens), x ∈ V.val ∧ f x ∈ U.val ∧
-      (HasDualizingModelOn K U.val U.property → HasDualizingModelOn L V.val V.property))
+    (h : ∀ x : X, ∃ (U : Y.affineOpens) (V : X.affineOpens), x ∈ V.1 ∧ f x ∈ U.1 ∧
+      (HasDualizingModelOn K U.1 U.2 → HasDualizingModelOn L V.1 V.2))
     (hK : IsDualizingComplex K) : IsDualizingComplex L := by
   refine isDualizingComplex_iff_forall_exists_hasDualizingModelOn.2 fun x => ?_
   obtain ⟨U, V, hx, -, himp⟩ := h x
-  exact ⟨V, hx, himp (hK U.val U.property)⟩
+  exact ⟨V, hx, himp (hK U.1 U.2)⟩
 
 /-! ### Affine pairs with surjective restriction -/
 
 /-- **Through every point there is a pair of affine opens `V ⊆ f⁻¹(U)`.** -/
 private theorem exists_affineOpens_le_preimage (f : X ⟶ Y) (x : X) :
-    ∃ (U : Y.affineOpens) (V : X.affineOpens), V.val ≤ f ⁻¹ᵁ U.val ∧ x ∈ V.val ∧ f x ∈ U.val := by
+    ∃ (U : Y.affineOpens) (V : X.affineOpens), V.1 ≤ f ⁻¹ᵁ U.1 ∧ x ∈ V.1 ∧ f x ∈ U.1 := by
   obtain ⟨-, ⟨U, hU, rfl⟩, hyU, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
@@ -375,32 +375,32 @@ so it contains a basic open `D(s)` of an affine open `U ∋ f(x)`; the pair `(D(
 works, and `f` restricted to it is surjective. -/
 theorem exists_affineOpens_surjective_resLE (f : X ⟶ Y) [Flat f]
     [LocallyOfFinitePresentation f] [Surjective f] (x : X) :
-    ∃ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
-      x ∈ V.val ∧ f x ∈ U.val ∧ Function.Surjective (f.resLE U.val V.val hVU).base := by
+    ∃ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
+      x ∈ V.1 ∧ f x ∈ U.1 ∧ Function.Surjective (f.resLE U.1 V.1 hVU).base := by
   classical
   obtain ⟨Ua, Va, hVpre, hxV, hyU⟩ := exists_affineOpens_le_preimage f x
-  let F : Va.val.toScheme ⟶ Y := Va.val.ι ≫ f
+  let F : Va.1.toScheme ⟶ Y := Va.1.ι ≫ f
   have : Flat F := MorphismProperty.comp_mem @Flat _ _ inferInstance inferInstance
   have : LocallyOfFinitePresentation F :=
     MorphismProperty.comp_mem @LocallyOfFinitePresentation _ _ inferInstance inferInstance
   have hImage : IsOpen (Set.range F.base) := by
     simpa using Scheme.Hom.isOpenMap F Set.univ isOpen_univ
   have hfxO : f x ∈ (⟨Set.range F.base, hImage⟩ : Y.Opens) := ⟨⟨x, hxV⟩, rfl⟩
-  obtain ⟨s, hsle, hys⟩ := Ua.property.exists_basicOpen_le ⟨f x, hfxO⟩ hyU
-  have hbo : X.basicOpen (f.appLE Ua.val Va.val hVpre s) = Va.val ⊓ f ⁻¹ᵁ Y.basicOpen s :=
-    Scheme.basicOpen_appLE f Va.val Ua.val hVpre s
-  have hmem : ∀ z : X, z ∈ Va.val → f z ∈ Y.basicOpen s →
-      z ∈ X.basicOpen (f.appLE Ua.val Va.val hVpre s) := fun z h1 h2 => by rw [hbo]; exact ⟨h1, h2⟩
-  have hle : X.basicOpen (f.appLE Ua.val Va.val hVpre s) ≤ f ⁻¹ᵁ Y.basicOpen s := by
+  obtain ⟨s, hsle, hys⟩ := Ua.2.exists_basicOpen_le ⟨f x, hfxO⟩ hyU
+  have hbo : X.basicOpen (f.appLE Ua.1 Va.1 hVpre s) = Va.1 ⊓ f ⁻¹ᵁ Y.basicOpen s :=
+    Scheme.basicOpen_appLE f Va.1 Ua.1 hVpre s
+  have hmem : ∀ z : X, z ∈ Va.1 → f z ∈ Y.basicOpen s →
+      z ∈ X.basicOpen (f.appLE Ua.1 Va.1 hVpre s) := fun z h1 h2 => by rw [hbo]; exact ⟨h1, h2⟩
+  have hle : X.basicOpen (f.appLE Ua.1 Va.1 hVpre s) ≤ f ⁻¹ᵁ Y.basicOpen s := by
     rw [hbo]; exact inf_le_right
   have hfs : f x ∈ Y.basicOpen s := by simpa using hys
-  refine ⟨⟨Y.basicOpen s, Ua.property.basicOpen s⟩,
-    ⟨X.basicOpen (f.appLE Ua.val Va.val hVpre s), Va.property.basicOpen _⟩, hle,
+  refine ⟨⟨Y.basicOpen s, Ua.2.basicOpen s⟩,
+    ⟨X.basicOpen (f.appLE Ua.1 Va.1 hVpre s), Va.2.basicOpen _⟩, hle,
     hmem x hxV hfs, hfs, ?_⟩
   intro y
-  obtain ⟨z, hz⟩ := Set.mem_range.mp (hsle y.property)
-  have hzW : F.base z ∈ Y.basicOpen s := by rw [hz]; exact y.property
-  refine ⟨⟨z.val, hmem z.val z.property hzW⟩, Subtype.ext ?_⟩
+  obtain ⟨z, hz⟩ := Set.mem_range.mp (hsle y.2)
+  have hzW : F.base z ∈ Y.basicOpen s := by rw [hz]; exact y.2
+  refine ⟨⟨z.1, hmem z.1 z.2 hzW⟩, Subtype.ext ?_⟩
   rw [Scheme.Hom.coe_resLE_apply]
   exact hz
 
@@ -440,14 +440,13 @@ theorem isDualizingComplex_of_isDualizingComplex_derivedPullback [IsLocallyNoeth
   refine isDualizingComplex_of_affineLocalDescent f (fun x => ?_) hL
   obtain ⟨U, V, hVU, hx, hy, hs⟩ := exists_affineOpens_surjective_resLE f x
   refine ⟨U, V, hx, hy, fun hmodel => ?_⟩
-  have : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
-  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
-  obtain ⟨M, h1, h2⟩ := exists_model_hasDualizingModelOn_iff f U.property V.property hVU K hK
+  have : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  obtain ⟨M, h1, h2⟩ := exists_model_hasDualizingModelOn_iff f U.2 V.2 hVU K hK
   exact h1.2 (Dualizing.isDualizingComplex_of_faithfullyFlat.{u, u, u}
-    (f.appLE U.val V.val hVU).hom
+    (f.appLE U.1 V.1 hVU).hom
     (RingHom.FaithfullyFlat.iff_flat_and_comap_surjective.mpr
-      ⟨f.flat_appLE U.property V.property hVU,
-          surjective_comap_appLE f U.property V.property hVU hs⟩)
+      ⟨f.flat_appLE U.2 V.2 hVU, surjective_comap_appLE f U.2 V.2 hVU hs⟩)
     M (h2.1 hmodel))
 
 /-! ### Ascent along a syntomic morphism, unconditionally -/
@@ -473,12 +472,12 @@ theorem isDualizingComplex_derivedPullback_of_syntomic [IsLocallyNoetherian X]
   refine isDualizingComplex_of_affineLocalAscent f (fun x => ?_) hKd
   obtain ⟨U, V, hVU, hxV, hyU⟩ := exists_affineOpens_le_preimage f x
   refine ⟨U, V, hxV, hyU, fun hmodel => ?_⟩
-  have : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
-  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
-  obtain ⟨M, h1, h2⟩ := exists_model_hasDualizingModelOn_iff f U.property V.property hVU K hK
+  have : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  obtain ⟨M, h1, h2⟩ := exists_model_hasDualizingModelOn_iff f U.2 V.2 hVU K hK
   have hlci : RingHom.IsLocalCompleteIntersection (f.appLE U V hVU).hom :=
     ((RingHom.syntomic_iff_flat_and_isLocalCompleteIntersection _).mp
-      (hsyn V V.property U U.property hVU)).2
+      (hsyn V V.2 U U.2 hVU)).2
   obtain ⟨p⟩ := Dualizing.nonempty_polynomialPresentation _ hlci.1
   exact h2.2 (Dualizing.isDualizingComplex_derivedExtensionScalars_of_upperShriek _ p M
     (h1.1 hmodel)
@@ -501,23 +500,23 @@ and the tensor formula hTensor at each affine pair as explicit parameters; the t
 Stacks.Duality.isDualizingComplex_iff_derivedPullback_of_syntomic_of_surjective"]
 theorem isDualizingComplex_iff_derivedPullback_of_syntomic [IsLocallyNoetherian X]
     [IsLocallyNoetherian Y] (f : X ⟶ Y) [Surjective f] (hf : Syntomic f)
-    (p : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
-      Dualizing.PolynomialPresentation (f.appLE U.val V.val hVU).hom)
-    (hInv : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
-      letI : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
-      letI : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
+    (p : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
+      Dualizing.PolynomialPresentation (f.appLE U.1 V.1 hVU).hom)
+    (hInv : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
+      letI : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
+      letI : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
       letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
-        Γ(X, V.val)).choose
+        Γ(X, V.1)).choose
       MonoidalCategory.IsInvertible (Dualizing.relativeDualizingUnit (p U V hVU)))
-    (hTensor : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
-      (M : DerivedCategory (ModuleCat.{u} Γ(Y, U.val))),
-      letI : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
-      letI : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
+    (hTensor : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
+      (M : DerivedCategory (ModuleCat.{u} Γ(Y, U.1))),
+      letI : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
+      letI : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
       letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
-        Γ(X, V.val)).choose
+        Γ(X, V.1)).choose
       Nonempty ((p U V hVU).upperShriekFunctor.{u, u}.obj M ≅
         ((derivedExtensionScalarsGeneral.{u, u, u}
-            (f.appLE U.val V.val hVU).hom).functor.obj M) ⊗
+            (f.appLE U.1 V.1 hVU).hom).functor.obj M) ⊗
           Dualizing.relativeDualizingUnit (p U V hVU)))
     (K : DerivedCategory Y.Modules)
     (hK : ∀ i : ℤ, ((DerivedCategory.homologyFunctor Y.Modules i).obj K).IsQuasicoherent) :
@@ -530,12 +529,12 @@ theorem isDualizingComplex_iff_derivedPullback_of_syntomic [IsLocallyNoetherian 
     fun hLd => isDualizingComplex_of_isDualizingComplex_derivedPullback f K hK hLd⟩
   obtain ⟨U, V, hVU, hx, hy, hs⟩ := exists_affineOpens_surjective_resLE f x
   refine ⟨U, V, hx, hy, fun hmodel => ?_⟩
-  have : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
-  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
-  obtain ⟨M, h1, h2⟩ := exists_model_hasDualizingModelOn_iff f U.property V.property hVU K hK
+  have : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  obtain ⟨M, h1, h2⟩ := exists_model_hasDualizingModelOn_iff f U.2 V.2 hVU K hK
   refine h2.2 ((Dualizing.isDualizingComplex_iff_derivedExtensionScalars_of_syntomic
-    (f.appLE U.val V.val hVU).hom (hsyn V.val V.property U.val U.property hVU)
-    (surjective_comap_appLE f U.property V.property hVU hs) (p U V hVU) M (hInv U V hVU)
+    (f.appLE U.1 V.1 hVU).hom (hsyn V.1 V.2 U.1 U.2 hVU)
+    (surjective_comap_appLE f U.2 V.2 hVU hs) (p U V hVU) M (hInv U V hVU)
     (hTensor U V hVU M)).mp (h1.1 hmodel))
 
 /-- **Stacks Project, Tag 0E4N, case (2).** Let `f : X ⟶ Y` be a surjective flat local complete
@@ -550,23 +549,23 @@ Stacks.Duality.isDualizingComplex_iff_derivedPullback_of_flat_lci_of_surjective"
 theorem isDualizingComplex_iff_derivedPullback_of_flat_lci [IsLocallyNoetherian X]
     [IsLocallyNoetherian Y] (f : X ⟶ Y) [Surjective f] [Flat f]
     (hlci : IsLocalCompleteIntersectionMorphism f)
-    (p : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
-      Dualizing.PolynomialPresentation (f.appLE U.val V.val hVU).hom)
-    (hInv : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
-      letI : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
-      letI : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
+    (p : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
+      Dualizing.PolynomialPresentation (f.appLE U.1 V.1 hVU).hom)
+    (hInv : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
+      letI : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
+      letI : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
       letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
-        Γ(X, V.val)).choose
+        Γ(X, V.1)).choose
       MonoidalCategory.IsInvertible (Dualizing.relativeDualizingUnit (p U V hVU)))
-    (hTensor : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
-      (M : DerivedCategory (ModuleCat.{u} Γ(Y, U.val))),
-      letI : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
-      letI : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
+    (hTensor : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
+      (M : DerivedCategory (ModuleCat.{u} Γ(Y, U.1))),
+      letI : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
+      letI : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
       letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
-        Γ(X, V.val)).choose
+        Γ(X, V.1)).choose
       Nonempty ((p U V hVU).upperShriekFunctor.{u, u}.obj M ≅
         ((derivedExtensionScalarsGeneral.{u, u, u}
-            (f.appLE U.val V.val hVU).hom).functor.obj M) ⊗
+            (f.appLE U.1 V.1 hVU).hom).functor.obj M) ⊗
           Dualizing.relativeDualizingUnit (p U V hVU)))
     (K : DerivedCategory Y.Modules)
     (hK : ∀ i : ℤ, ((DerivedCategory.homologyFunctor Y.Modules i).obj K).IsQuasicoherent) :
@@ -590,24 +589,24 @@ Stacks.Duality.isDualizingComplex_iff_derivedPullback_of_isGorenstein_of_surject
 theorem isDualizingComplex_iff_derivedPullback_of_gorenstein [IsLocallyNoetherian X]
     [IsLocallyNoetherian Y] (f : X ⟶ Y) [Surjective f] [QuasiCompact f] [LocallyOfFiniteType f]
     (hF : ∀ y : Y, IsLocallyNoetherian (f.fiber y)) (hGor : Scheme.Hom.IsGorenstein f hF)
-    (p : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
-      letI : Algebra Γ(Y, U.val) Γ(X, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-      Dualizing.PolynomialPresentation (algebraMap Γ(Y, U.val) Γ(X, V.val)))
-    (hGorRing : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
-      (q : Ideal Γ(Y, U.val)) [q.IsPrime],
-      letI : Algebra Γ(Y, U.val) Γ(X, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    (p : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
+      letI : Algebra Γ(Y, U.1) Γ(X, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+      Dualizing.PolynomialPresentation (algebraMap Γ(Y, U.1) Γ(X, V.1)))
+    (hGorRing : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
+      (q : Ideal Γ(Y, U.1)) [q.IsPrime],
+      letI : Algebra Γ(Y, U.1) Γ(X, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
       letI := Dualizing.isNoetherianRing_baseChange q.ResidueField (p U V hVU)
-      Dualizing.IsGorensteinRing (q.Fiber Γ(X, V.val)))
-    (hTensor : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
-      (M : DerivedCategory (ModuleCat.{u} Γ(Y, U.val))),
-      letI : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
-      letI : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
-      letI : Algebra Γ(Y, U.val) Γ(X, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+      Dualizing.IsGorensteinRing (q.Fiber Γ(X, V.1)))
+    (hTensor : ∀ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
+      (M : DerivedCategory (ModuleCat.{u} Γ(Y, U.1))),
+      letI : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
+      letI : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+      letI : Algebra Γ(Y, U.1) Γ(X, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
       letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
-        Γ(X, V.val)).choose
+        Γ(X, V.1)).choose
       Nonempty ((p U V hVU).upperShriekFunctor.{u, u}.obj M ≅
         ((derivedExtensionScalarsGeneral.{u, u, u}
-            (algebraMap Γ(Y, U.val) Γ(X, V.val))).functor.obj M) ⊗
+            (algebraMap Γ(Y, U.1) Γ(X, V.1))).functor.obj M) ⊗
           Dualizing.relativeDualizingUnit (p U V hVU)))
     (K : DerivedCategory Y.Modules)
     (hK : ∀ i : ℤ, ((DerivedCategory.homologyFunctor Y.Modules i).obj K).IsQuasicoherent) :
@@ -619,14 +618,13 @@ theorem isDualizingComplex_iff_derivedPullback_of_gorenstein [IsLocallyNoetheria
     fun hLd => isDualizingComplex_of_isDualizingComplex_derivedPullback f K hK hLd⟩
   obtain ⟨U, V, hVU, hx, hy, hs⟩ := exists_affineOpens_surjective_resLE f x
   refine ⟨U, V, hx, hy, fun hmodel => ?_⟩
-  have : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
-  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
-  let _ : Algebra Γ(Y, U.val) Γ(X, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
-  obtain ⟨M, h1, h2⟩ := exists_model_hasDualizingModelOn_iff f U.property V.property hVU K hK
+  have : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  let _ : Algebra Γ(Y, U.1) Γ(X, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  obtain ⟨M, h1, h2⟩ := exists_model_hasDualizingModelOn_iff f U.2 V.2 hVU K hK
   exact h2.2 ((Dualizing.isDualizingComplex_iff_derivedExtensionScalars_of_gorensteinFibres
     (RingHom.FaithfullyFlat.iff_flat_and_comap_surjective.mpr
-      ⟨f.flat_appLE U.property V.property hVU,
-          surjective_comap_appLE f U.property V.property hVU hs⟩)
+      ⟨f.flat_appLE U.2 V.2 hVU, surjective_comap_appLE f U.2 V.2 hVU hs⟩)
     (p U V hVU) (fun q _ => hGorRing U V hVU q) M
     (hTensor U V hVU M)).mp (h1.1 hmodel))
 

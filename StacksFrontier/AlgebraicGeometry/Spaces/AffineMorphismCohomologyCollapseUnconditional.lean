@@ -33,15 +33,12 @@ registers the isomorphism for Stacks 0D2U.
 * [Stacks Project, Tag 072Z](https://stacks.math.columbia.edu/tag/072Z)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_pushforwardGlobalSectionsAb
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -54,22 +51,26 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The Leray collapse along an affine morphism is natural** in the quasi-coherent module. -/
 theorem cohomologyCollapseIsoOfIsAffineHom_hom_naturality (f : X ⟶ Y)
-    (hf : IsAffineHom B S hS f.hom) {F F' : Modules.{u, u} B S hS X.obj X.property} (e : F ⟶ F')
+    (hf : IsAffineHom B S hS f.hom) {F F' : Modules.{u, u} B S hS X.1 X.2} (e : F ⟶ F')
     (hF : F.IsQuasicoherentOnSite) (hF' : F'.IsQuasicoherentOnSite) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    have := enoughInjectives_modules B S hS Y.obj Y.property
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := enoughInjectives_modules B S hS Y.1 Y.2
     ((modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightDerived i).map e ≫
-        (cohomologyCollapseIsoOfIsAffineHom B S hS f hf F' hF' i).hom =
-      (cohomologyCollapseIsoOfIsAffineHom B S hS f hf F hF i).hom ≫
+            (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived i).map e ≫
+        (cohomologyCollapseIsoOfIsAffineHom B S hS f hf F'
+          (fun n hn => chartwiseIsZeroHigherDirectImage_of_isAffineHom B S hS f hf _ F' hF' n hn)
+          (acyclicPushforwardOfInjective B S hS f) i).hom =
+      (cohomologyCollapseIsoOfIsAffineHom B S hS f hf F
+          (fun n hn => chartwiseIsZeroHigherDirectImage_of_isAffineHom B S hS f hf _ F hF n hn)
+          (acyclicPushforwardOfInjective B S hS f) i).hom ≫
         ((globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightDerived i).map
+            (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived i).map
             ((modulePushforward B S hS f).map e) :=
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := enoughInjectives_modules B S hS Y.obj Y.property
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS Y.obj Y.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := enoughInjectives_modules B S hS Y.1 Y.2
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS Y.1 Y.2
   Stacks.RightDerivedComp.objIsoOfAcyclicImage_hom_naturality _ _ e
     (fun n hn => isZero_rightDerived_modulePushforward_of_isAffineHom_of_isQuasicoherentOnSite
       B S hS f hf F hF n hn)
@@ -89,33 +90,33 @@ private theorem comp_four_eq {C : Type*} [Category C] {P₀ P₁ P₂ P₃ P₄ 
 
 /-- **Stacks 0D2U is natural** in the quasi-coherent module. -/
 theorem cohomologyIsoOfIsAffineHom_hom_naturality (f : X ⟶ Y)
-    (hf : IsAffineHom B S hS f.hom) {F F' : Modules.{u, u} B S hS X.obj X.property} (e : F ⟶ F')
+    (hf : IsAffineHom B S hS f.hom) {F F' : Modules.{u, u} B S hS X.1 X.2} (e : F ⟶ F')
     (hF : F.IsQuasicoherentOnSite) (hF' : F'.IsQuasicoherentOnSite) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    have := hasInjectiveResolutions_modules B S hS Y.obj Y.property
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS Y.1 Y.2
     (forget₂ _ AddCommGrpCat.{u + 1}).map (((globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O))).rightDerived i).map e) ≫
+          (smallEtaleRingedSite B S hS X.1 X.2).O))).rightDerived i).map e) ≫
         (cohomologyIsoOfIsAffineHom B S hS f hf F' hF' i).hom =
       (cohomologyIsoOfIsAffineHom B S hS f hf F hF i).hom ≫
         (forget₂ _ AddCommGrpCat.{u + 1}).map (((globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightDerived i).map
+            (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived i).map
             ((modulePushforward B S hS f).map e)) := by
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := hasInjectiveResolutions_modules B S hS Y.obj Y.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS Y.1 Y.2
   have := modulePushforward_additive B S hS f
   have h4 := congrArg (forget₂ _ AddCommGrpCat.{u + 1}).map
     (cohomologyCollapseIsoOfIsAffineHom_hom_naturality B S hS f hf e hF hF' i)
   simp only [Functor.map_comp] at h4
   have h1 := ((Functor.rightDerivedCompIso (globalSectionsFunctor.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
       (forget₂ _ AddCommGrpCat.{u + 1}) i).inv.naturality e)
   have h2 := ((Functor.rightDerivedIsoOfNatIso
     (globalSectionsModulePushforwardIso B S hS f).symm i).hom.naturality e)
   have h3 := ((Functor.rightDerivedCompIso (modulePushforward B S hS f ⋙
       globalSectionsFunctor.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
       (forget₂ _ AddCommGrpCat.{u + 1}) i).hom.naturality e)
   simp only [Functor.comp_map] at h1 h3
   simp only [cohomologyIsoOfIsAffineHom, Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv,

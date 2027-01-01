@@ -230,8 +230,8 @@ extension and of its sections (upgrading the set-level
 the two geometric facts that `{U ⟶ X, V ⟶ X}` covers `X` and that `V ×_X V` is covered by its
 diagonal together with its part over `U`, and a bridge identifying the two
 `CategoryTheory.conjugateEquiv` comparisons with restriction of sections along the projections of
-the square.  None of that is needed for Stacks 08GW, and none of it is in the library.  The
-obstruction on that route — that the chart description of
+the square.  None of that is needed for Stacks 08GW, and none of it is in the library.  The obstruction
+on that route — that the chart description of
 `AlgebraicGeometry.Space.modulePushforward` exists only for a *representable* morphism, and that
 `AlgebraicGeometry.Space.IsElementaryDistinguishedSquare` does not supply representability — is
 real, and is simply not on the path.
@@ -264,10 +264,6 @@ are all proved, and part (1) is fed to it from this file.
 * [Stacks Project, Tag 08FI](https://stacks.math.columbia.edu/tag/08FI)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 @[expose] public noncomputable section
 
 open CategoryTheory Category Limits Pretriangulated
@@ -736,7 +732,7 @@ theorem mem_distTriang_unitBiprod_of_natural_shortExact
     rfl
   have hz' : biprod.lift fU fV ≫ biprod.desc gU (-gV) = 0 := by
     ext n
-    change (ev n).map (biprod.lift fU fV ≫ biprod.desc gU (-gV)) = 0
+    show (ev n).map (biprod.lift fU fV ≫ biprod.desc gU (-gV)) = 0
     rw [(ev n).map_comp, e1 n, assoc, e2 n, hzero (K.X n)]
   have hS : (ShortComplex.mk _ _ hz').ShortExact := by
     refine HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun n => ?_)
@@ -842,22 +838,22 @@ attribute [local instance] etaleModulePullback_additive
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
-  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- `F ↦ j_{U,*}(F|_U)` for the open immersion `j_U` of an elementary distinguished square:
 restriction of modules to the open subspace followed by the direct image back. -/
 abbrev edsRestrictPushOpen :
-    Modules.{u, u} B S hS W.obj W.property ⥤ Modules.{u, u} B S hS W.obj W.property :=
+    Modules.{u, u} B S hS W.1 W.2 ⥤ Modules.{u, u} B S hS W.1 W.2 :=
   etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq) ⋙
     modulePushforward B S hS (edsOpenHom B S hS hsq)
 
 /-- `F ↦ j_{V,*}(F|_V)` for the étale morphism `j_V` of an elementary distinguished square. -/
 abbrev edsRestrictPushEtale :
-    Modules.{u, u} B S hS W.obj W.property ⥤ Modules.{u, u} B S hS W.obj W.property :=
+    Modules.{u, u} B S hS W.1 W.2 ⥤ Modules.{u, u} B S hS W.1 W.2 :=
   etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq) ⋙
     modulePushforward B S hS (edsEtaleHom B S hS hsq)
@@ -865,7 +861,7 @@ abbrev edsRestrictPushEtale :
 /-- `F ↦ j_{U ×_X V,*}(F|_{U ×_X V})` for the intersection of an elementary distinguished
 square. -/
 abbrev edsRestrictPushInter :
-    Modules.{u, u} B S hS W.obj W.property ⥤ Modules.{u, u} B S hS W.obj W.property :=
+    Modules.{u, u} B S hS W.1 W.2 ⥤ Modules.{u, u} B S hS W.1 W.2 :=
   etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
       (isEtale_edsInterHom B S hS hsq) ⋙
     modulePushforward B S hS (edsInterHom B S hS hsq)
@@ -900,12 +896,12 @@ abbrev edsAdjInter :
 section Clause
 
 variable
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
   (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq))
   (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -936,7 +932,7 @@ include hzero in
 canonical unit `F ⟶ j_{U,*}F|_U ⊕ j_{V,*}F|_V` followed by the difference of the two
 conjugate comparisons into `j_{U ×_X V,*}F|_{U ×_X V}` vanishes.  Nothing is assumed beyond
 `hzero`, the corresponding vanishing in Stacks 08GV part (1). -/
-theorem zero_edsRestrictPushMayerVietoris (F : Modules.{u, u} B S hS W.obj W.property) :
+theorem zero_edsRestrictPushMayerVietoris (F : Modules.{u, u} B S hS W.1 W.2) :
     biprod.lift ((edsAdjOpen B S hS hsq).unit.app F)
         ((edsAdjEtale B S hS hsq).unit.app F) ≫
       biprod.desc ((conjugateEquiv ((edsAdjOpen B S hS hsq).comp adjU)
@@ -969,12 +965,12 @@ abelian (`AlgebraicGeometry.Space.isGrothendieckAbelian_modules`).  In particula
 obstruction class in `Ext¹_{𝒪_X}(𝒪_X, F) = H¹(X, F)` that the source kills étale locally with
 Stacks 01FW is killed here by precomposition with a single epimorphism, which is all that
 epimorphy of a map requires. -/
-theorem epi_edsRestrictPushMayerVietoris (F : Modules.{u, u} B S hS W.obj W.property) :
+theorem epi_edsRestrictPushMayerVietoris (F : Modules.{u, u} B S hS W.1 W.2) :
     Epi (biprod.desc ((conjugateEquiv ((edsAdjOpen B S hS hsq).comp adjU)
           ((edsAdjInter B S hS hsq).comp adjP) a).app F)
         (-((conjugateEquiv ((edsAdjEtale B S hS hsq).comp adjV)
           ((edsAdjInter B S hS hsq).comp adjP) b).app F))) :=
-  have := isGrothendieckAbelian_modules B S hS W.obj W.property
+  have := isGrothendieckAbelian_modules B S hS W.1 W.2
   epi_conjugate ((edsAdjOpen B S hS hsq).comp adjU) ((edsAdjEtale B S hS hsq).comp adjV)
     ((edsAdjInter B S hS hsq).comp adjP) adjU.counit adjV.counit a b hzero hMV F
 
@@ -1012,7 +1008,7 @@ theorem shortExact_edsRestrictPushMayerVietoris
           ((edsAdjInter B S hS hsq).comp adjP) a).app F)
         (-((conjugateEquiv ((edsAdjEtale B S hS hsq).comp adjV)
           ((edsAdjInter B S hS hsq).comp adjP) b).app F)))) :
-    ∀ F : Modules.{u, u} B S hS W.obj W.property,
+    ∀ F : Modules.{u, u} B S hS W.1 W.2,
       (ShortComplex.mk
         (biprod.lift ((edsAdjOpen B S hS hsq).unit.app F)
           ((edsAdjEtale B S hS hsq).unit.app F))
@@ -1037,7 +1033,7 @@ with nothing granted.**  Part (1) of Stacks 08GV is
 
 is an epimorphism for every sheaf of `𝒪_X`-modules `F`.  This is the hypothesis `hepi`
 that the two theorems of this file carrying Stacks 08GW would otherwise need. -/
-theorem epi_edsRestrictPushMayerVietorisComparison (F : Modules.{u, u} B S hS W.obj W.property) :
+theorem epi_edsRestrictPushMayerVietorisComparison (F : Modules.{u, u} B S hS W.1 W.2) :
     Epi (biprod.desc ((conjugateEquiv ((edsAdjOpen B S hS hsq).comp adjU)
           ((edsAdjInter B S hS hsq).comp adjP)
           (edsShriekOpenComparison B S hS hsq adjU adjP)).app F)
@@ -1080,7 +1076,7 @@ Stacks 08GW is *not* registered here, because of that one remaining choice: the 
 statement at the extension by zero the library constructs and so quantifies over nothing at
 all.  This form is kept because it is the one that applies to any other model of `j_{Y!}`. -/
 theorem shortExact_edsRestrictPushMayerVietorisComparison :
-    ∀ F : Modules.{u, u} B S hS W.obj W.property,
+    ∀ F : Modules.{u, u} B S hS W.1 W.2,
       (ShortComplex.mk
         (biprod.lift ((edsAdjOpen B S hS hsq).unit.app F)
           ((edsAdjEtale B S hS hsq).unit.app F))
@@ -1105,7 +1101,7 @@ end Clause
 
 section Derived
 
-variable [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.obj W.property)]
+variable [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.1 W.2)]
 
 /-- **The right derived functor of an additive endofunctor of the `𝒪_X`-modules exists**, with
 no further hypothesis: `Mod(𝒪_X)` is Grothendieck abelian, so Stacks 079P supplies K-injective
@@ -1116,15 +1112,14 @@ Applied to `j_{Y,*}((-)|_Y)` this exhibits inhabitants for the hypotheses `R_Y`,
 take `R_Y` to be `CategoryTheory.Functor.totalRightDerived` and `α_Y` its canonical unit.  So
 that statement is not vacuous. -/
 theorem hasRightDerivedFunctor_mapHomotopyCategory_modules
-    (Φ : Modules.{u, u} B S hS W.obj W.property ⥤ Modules.{u, u} B S hS W.obj
-        W.property) [Φ.Additive] :
+    (Φ : Modules.{u, u} B S hS W.1 W.2 ⥤ Modules.{u, u} B S hS W.1 W.2) [Φ.Additive] :
     (Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasRightDerivedFunctor
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) :=
   have := (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{
       u + 1, u + 1, u + 1, u + 1, u + 1, u + 1}
     (Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
-    (exists_quasiIso_isKInjective_modules B S hS W.obj W.property)).1
+    (exists_quasiIso_isKInjective_modules B S hS W.1 W.2)).1
   Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor _ _
 
 /-- **Stacks 08GW part (2)**, granted part (1).  Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary
@@ -1159,8 +1154,8 @@ the tag sits on the resulting unqualified
 This form is kept because it applies to an arbitrary natural short exact sequence with these
 three functors, not only to the one the square produces. -/
 theorem exists_mem_distTriang_edsDerivedRestrictPushMayerVietoris
-    (RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (αU : (edsRestrictPushOpen B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -1168,25 +1163,25 @@ theorem exists_mem_distTriang_edsDerivedRestrictPushMayerVietoris
     (αP : (edsRestrictPushInter B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
-    (ηU : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushOpen B S hS hsq)
-    (ηV : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushEtale B S hS hsq)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+    (ηU : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushOpen B S hS hsq)
+    (ηV : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushEtale B S hS hsq)
     (dU : edsRestrictPushOpen B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (dV : edsRestrictPushEtale B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (hzero : ∀ M, biprod.lift (ηU.app M) (ηV.app M) ≫
       biprod.desc (dU.app M) (-(dV.app M)) = 0)
     (hMV : ∀ M, (ShortComplex.mk (biprod.lift (ηU.app M) (ηV.app M))
       (biprod.desc (dU.app M) (-(dV.app M))) (hzero M)).ShortExact)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
     ∃ (fU : E ⟶ RU.obj E) (fV : E ⟶ RV.obj E) (gU : RU.obj E ⟶ RP.obj E)
       (gV : RV.obj E ⟶ RP.obj E) (δ : RP.obj E ⟶ E⟦(1 : ℤ)⟧),
       Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ ∈
-        distTriang (DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) := by
-  have hres := exists_quasiIso_isKInjective_modules B S hS W.obj W.property
+        distTriang (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) := by
+  have hres := exists_quasiIso_isKInjective_modules B S hS W.1 W.2
   obtain ⟨I, hI, ⟨e⟩⟩ := exists_isKInjective_representative_of_universe hres E
   obtain ⟨δ, hδ⟩ := mem_distTriang_unitBiprod_of_natural_shortExact ηU ηV dU dV hzero hMV I
   have hξU := rightDerivedObjIsoOfKInjective hres (edsRestrictPushOpen B S hS hsq)
@@ -1216,13 +1211,13 @@ end Derived
 
 section DerivedComparison
 
-variable [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.obj W.property)]
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
-    Modules.{u, u} B S hS W.obj W.property}
+variable [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.1 W.2)]
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
+    Modules.{u, u} B S hS W.1 W.2}
   (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq))
   (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -1258,8 +1253,8 @@ the library's extension by zero and the chosen total right derived functors and 
 triangle with the canonical maps, only the connecting map remaining existential.  This form is
 kept because it applies to any other model of `Rj_{Y,*}((-)|_Y)`. -/
 theorem exists_mem_distTriang_edsDerivedRestrictPushMayerVietorisComparison
-    (RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (αU : (edsRestrictPushOpen B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -1267,16 +1262,16 @@ theorem exists_mem_distTriang_edsDerivedRestrictPushMayerVietorisComparison
     (αP : (edsRestrictPushInter B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
-    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
     ∃ (fU : E ⟶ RU.obj E) (fV : E ⟶ RV.obj E) (gU : RU.obj E ⟶ RP.obj E)
       (gV : RV.obj E ⟶ RP.obj E) (δ : RP.obj E ⟶ E⟦(1 : ℤ)⟧),
       Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ ∈
-        distTriang (DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :=
+        distTriang (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :=
   exists_mem_distTriang_edsDerivedRestrictPushMayerVietoris B S hS hsq RU RV RP αU αV αP
     hRU hRV hRP (edsAdjOpen B S hS hsq).unit (edsAdjEtale B S hS hsq).unit
     (conjugateEquiv ((edsAdjOpen B S hS hsq).comp adjU)

@@ -33,10 +33,8 @@ companions (`AlgebraicGeometry.Space.shortExact_edsShriekMayerVietoris`) it give
 * `AlgebraicGeometry.Space.exists_isIso_derivedRestrictPushEtale_of_cohomologySupportedOn`:
   **Stacks 08GG, clause (1)(a)**, in the existentially quantified form, assuming the Mayer–Vietoris
   short exact sequence (part (1) of Stacks 08GW) and the two vanishing direct images.
-* `AlgebraicGeometry.Space.isPerfect_derivedPushforwardOfSupported`: Stacks 08HK from clause
-  (2)(b) of Stacks 08GG and the vanishing of `(Rj_*E)|_U`, both taken as hypotheses (Stacks 08HK
-  itself is
-  `Space.isPerfect_rightAdjoint_edsDerivedRestrictEtale_of_cohomologySupportedOn`).
+* `AlgebraicGeometry.Space.isPerfect_derivedPushforwardOfSupported`: **Stacks 08HK**, assuming
+  clause (2)(b) of Stacks 08GG and the vanishing of `(Rj_*E)|_U`.
 
 ## References
 
@@ -50,16 +48,6 @@ companions (`AlgebraicGeometry.Space.shortExact_edsShriekMayerVietoris`) it give
 * [Stacks Project, Tag 08GE](https://stacks.math.columbia.edu/tag/08GE)
 * [Stacks Project, Tag 08FR](https://stacks.math.columbia.edu/tag/08FR)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 @[expose] public noncomputable section
 
@@ -83,11 +71,11 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
 
 This is Stacks 04K5 together with `Hⁱ(E|_Y) = Hⁱ(E)|_Y`. -/
 theorem isZero_etaleModulePullback_mapDerivedCategory_of_cohomologySupportedOn
-    {X Y : AlgebraicSpaces B S hS} (T : Set (points B S hS X.obj))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (hE : CohomologySupportedOn B S hS X.obj X.property T E)
+    {X Y : AlgebraicSpaces B S hS} (T : Set (points B S hS X.1))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hE : CohomologySupportedOn B S hS X.1 X.2 T E)
     (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-    (hgT : Set.range (pointsMap B S hS Y.obj g.hom) ⊆ Tᶜ) :
+    (hgT : Set.range (pointsMap B S hS Y.1 g.hom) ⊆ Tᶜ) :
     IsZero ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj E) := by
   rw [DerivedCategory.isZero_iff_forall_isZero_homology]
   intro n
@@ -101,23 +89,23 @@ theorem isZero_etaleModulePullback_mapDerivedCategory_of_cohomologySupportedOn
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- An étale morphism to the ambient space of an elementary distinguished square whose image on
 points lies in the open subspace has image missing `T = |X| \ |U|`. -/
 theorem range_pointsMap_subset_compl_edsComplementPoints {Y : AlgebraicSpaces B S hS}
-    (g : Y ⟶ W) (hgU : Set.range (pointsMap B S hS Y.obj g.hom) ⊆
+    (g : Y ⟶ W) (hgU : Set.range (pointsMap B S hS Y.1 g.hom) ⊆
       Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
-    Set.range (pointsMap B S hS Y.obj g.hom) ⊆ (edsComplementPoints B S hS Uo)ᶜ :=
+    Set.range (pointsMap B S hS Y.1 g.hom) ⊆ (edsComplementPoints B S hS Uo)ᶜ :=
   fun _ hp => Set.notMem_compl_iff.mpr (hgU hp)
 
 /-- The vanishing hypothesis of Stacks 08GG for an object supported on `|X| \ |U|`. -/
 private theorem isZero_etaleModulePullback_of_range_subset_eds
-    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
-    CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E →
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E →
       ∀ {Y : AlgebraicSpaces B S hS} (g : Y ⟶ W) (hg : IsEtale B S hS g.hom),
-        Set.range (pointsMap B S hS Y.obj g.hom) ⊆
+        Set.range (pointsMap B S hS Y.1 g.hom) ⊆
           Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) →
         IsZero ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj E) :=
   fun hE _ g hg hgU =>
@@ -140,8 +128,8 @@ The deduction itself is
 @[stacks 08GG "clause (1)(b): the derived counit j_!(E|_V) ⟶ E is an isomorphism for E \
     supported on |X| \\ |U|"]
 theorem isIso_derivedCounit_etaleModuleLowerShriek_of_cohomologySupportedOn
-    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
-    (hE : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (hE : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E) :
     IsIso ((NatTrans.mapDerivedCategory
       (edsLowerShriekAdjEtale B S hS hsq).counit).app E) :=
   isIso_counit_mapDerivedCategory_of_cohomologySupportedOn B S hS hsq
@@ -164,8 +152,8 @@ scheme `S` with `T = |X| \ |U|`, and right derived functors `R_U`, `R_V`, `R_P` 
 composites `j_{Y,*}((-)|_Y)` for which the Mayer–Vietoris sequence holds, an object `E` of
 `D(𝒪_X)` supported on `T` with `R_U E` and `R_P E` zero admits an isomorphism `E ⟶ R_V E`. -/
 theorem exists_isIso_derivedRestrictPushEtale_of_cohomologySupportedOn
-    (RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (αU : (edsRestrictPushOpen B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -173,21 +161,21 @@ theorem exists_isIso_derivedRestrictPushEtale_of_cohomologySupportedOn
     (αP : (edsRestrictPushInter B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
-    (ηU : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushOpen B S hS hsq)
-    (ηV : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushEtale B S hS hsq)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+    (ηU : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushOpen B S hS hsq)
+    (ηV : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushEtale B S hS hsq)
     (dU : edsRestrictPushOpen B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (dV : edsRestrictPushEtale B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (hzero : ∀ M, biprod.lift (ηU.app M) (ηV.app M) ≫
       biprod.desc (dU.app M) (-(dV.app M)) = 0)
     (hMV : ∀ M, (ShortComplex.mk (biprod.lift (ηU.app M) (ηV.app M))
       (biprod.desc (dU.app M) (-(dV.app M))) (hzero M)).ShortExact)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
-    (hE : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E)
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (hE : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E)
     (hRUzero : IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj E) → IsZero (RU.obj E))
     (hRPzero : IsZero ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
@@ -200,8 +188,8 @@ theorem exists_isIso_derivedRestrictPushEtale_of_cohomologySupportedOn
 
 /-! ### Stacks 08HK -/
 
-variable {RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-    (edsEtale B S hS hsq).property) ⥤ DerivedCategory (Modules.{u, u} B S hS W.obj W.property)}
+variable {RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
+    (edsEtale B S hS hsq).2) ⥤ DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
   (adjPush : edsDerivedRestrictEtale B S hS hsq ⊣ RpushD)
 
 /-- For an elementary distinguished square `(U ⊆ X, j : V ⟶ X)` of algebraic spaces over a
@@ -209,19 +197,19 @@ scheme `S` with `T = |X| \ |U|`, a perfect object `E` of `D(𝒪_V)` supported o
 derived direct image restricts to zero on `U`, and for which the counit `(Rj_*E)|_V ⟶ E` is an
 isomorphism, has perfect derived direct image `Rj_*E` in `D(𝒪_X)`. -/
 theorem isPerfect_derivedPushforwardOfSupported
-    (E : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
-      (edsEtale B S hS hsq).property))
-    (hperf : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
-      (edsEtale B S hS hsq).property).IsPerfect E)
-    (hE : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+    (E : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
+      (edsEtale B S hS hsq).2))
+    (hperf : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
+      (edsEtale B S hS hsq).2).IsPerfect E)
+    (hE : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
       (edsEtalePreimageComplementPoints B S hS hsq) E)
-    (h2b : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+    (h2b : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
         (edsEtalePreimageComplementPoints B S hS hsq) E →
       IsIso (adjPush.counit.app E))
-    (hUzero : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+    (hUzero : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
         (edsEtalePreimageComplementPoints B S hS hsq) E →
       IsZero ((edsDerivedRestrictOpen B S hS hsq).obj (RpushD.obj E))) :
-    (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect (RpushD.obj E) :=
+    (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect (RpushD.obj E) :=
   isPerfect_derivedPushforward_of_cohomologySupportedOn B S hS hsq adjPush E hperf hE h2b hUzero
     (isPerfect_of_isPerfect_edsDerivedRestrict B S hS hsq (RpushD.obj E))
 

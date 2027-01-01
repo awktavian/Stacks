@@ -160,9 +160,7 @@ theorem algebraPullback_map_comp_algebraPullbackTwistIsoLaurent_hom :
   unfold algebraPullbackNonnegTwistIsoNonnegLaurent pbNonnegTwistAlgebraSheafIsoNonnegLaurent
     algebraPullbackTwistIsoLaurent pbTwistAlgebraSheafIsoLaurent
     nonnegLaurentToLaurentAlgebraSheafHom
-  exact Stacks.GradedRealizationPullback.algebraPullback_map_inclusion_comp_hom
-    (projHomOfIsAmple L hL) (integerTwistAlgebra (grading L)) (heq_twistMul_comm (grading L))
-    (laurent L) _ (gradedTwistUnitalComparison L hL)
+  exact Stacks.GradedRealizationPullback.algebraPullback_map_inclusion_comp_hom _ _ _ _ _ _
     (hψ := isIso_gradedTwistUnitalComparison_app L hL)
 
 /-! ### The top arrow -/
@@ -201,13 +199,11 @@ theorem relativeSpecOverIso_inv_comp_baseChange :
   have : IsAffineHom ((Over.pullback (projHomOfIsAmple L hL)).obj
       (Over.mk (relativeSpecToBase (nonnegTwistAlgebraSheaf (grading L))))).hom :=
     isAffineHom_overPullback_hom _ _
-  have hiso := isIso_baseChangeAlgebraHom (projHomOfIsAmple L hL)
+  have := isIso_baseChangeAlgebraHom (projHomOfIsAmple L hL)
     (Over.mk (relativeSpecToBase (nonnegTwistAlgebraSheaf (grading L))))
-  have hepi : Epi (baseChangeAlgebraHom (projHomOfIsAmple L hL)
-      (Over.mk (relativeSpecToBase (nonnegTwistAlgebraSheaf (grading L))))) :=
-    @IsIso.epi_of_iso _ _ _ _ _ hiso
   refine eq_of_pushforwardAlgebraMap_eq ?_
-  refine hepi.left_cancellation _ _ ?_
+  refine (cancel_epi (baseChangeAlgebraHom (projHomOfIsAmple L hL)
+    (Over.mk (relativeSpecToBase (nonnegTwistAlgebraSheaf (grading L)))))).mp ?_
   rw [pushforwardAlgebraMap_comp, pushforwardAlgebraMap_comp, pushforwardAlgebraMap_comp,
     pushforwardAlgebraMap_comp]
   simp only [Category.assoc]

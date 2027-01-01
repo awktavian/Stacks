@@ -107,11 +107,11 @@ component as a composite of two identifications of that object with `Aε`. -/
 theorem schemeDeformationFiberAut_base_eq_id
     {Aε : ArtinianLocalAlgCat.{u, u, u} Λ k}
     {xε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber Aε}
-    (f : xε ⟶ xε) : f.val.base = 𝟙 xε.val.base := by
-  have := f.property
+    (f : xε ⟶ xε) : f.val.base = 𝟙 xε.1.base := by
+  have := f.2
   have hfac := IsHomLift.fac' (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X)
     (𝟙 Aε) f.val
-  exact hfac.trans (eqToHom_id_comp_eqToHom_symm xε.property)
+  exact hfac.trans (eqToHom_id_comp_eqToHom_symm xε.2)
 
 /-- The lifting condition over the identity of `Aε`, in the form
 `CategoryTheory.Functor.IsHomLift.of_fac'` consumes: an arrow of the deformation category whose
@@ -120,10 +120,10 @@ identifications of `xε.1.base` with `Aε` cancelling. -/
 theorem schemeDeformationFiberAut_fac
     {Aε : ArtinianLocalAlgCat.{u, u, u} Λ k}
     (xε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber Aε)
-    {f : xε.val ⟶ xε.val} (hf : f.base = 𝟙 xε.val.base) :
+    {f : xε.1 ⟶ xε.1} (hf : f.base = 𝟙 xε.1.base) :
     (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).map f
-      = eqToHom xε.property ≫ 𝟙 Aε ≫ eqToHom xε.property.symm := by
-  exact hf.trans (eqToHom_id_comp_eqToHom_symm xε.property).symm
+      = eqToHom xε.2 ≫ 𝟙 Aε ≫ eqToHom xε.2.symm := by
+  exact hf.trans (eqToHom_id_comp_eqToHom_symm xε.2).symm
 
 /-- **Re-indexing the fibre does not change the automorphism group of a deformation.** A point
 `xε` of the fibre over `Aε` and the same deformation read in the fibre over its own base object
@@ -132,27 +132,27 @@ category whose base component is the identity of `xε.1.base`. The isomorphism i
 underlying arrows. -/
 def autFiberBaseMulEquiv {Aε : ArtinianLocalAlgCat.{u, u, u} Λ k}
     (xε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber Aε) :
-    Aut xε ≃* Aut (deformationFiberObj xε.val) where
-  toFun a := .of
-    { hom := ⟨a.asIso.hom.val, deformationFiberHom_isHomLift a.asIso.hom.val
-        (schemeDeformationFiberAut_base_eq_id a.asIso.hom)⟩
-      inv := ⟨a.asIso.inv.val, deformationFiberHom_isHomLift a.asIso.inv.val
-        (schemeDeformationFiberAut_base_eq_id a.asIso.inv)⟩
+    Aut xε ≃* Aut (deformationFiberObj xε.1) where
+  toFun a :=
+    { hom := ⟨a.hom.val, deformationFiberHom_isHomLift a.hom.val
+        (schemeDeformationFiberAut_base_eq_id a.hom)⟩
+      inv := ⟨a.inv.val, deformationFiberHom_isHomLift a.inv.val
+        (schemeDeformationFiberAut_base_eq_id a.inv)⟩
       hom_inv_id := Functor.Fiber.hom_ext
-        (congrArg (fun b : xε ⟶ xε => b.val) a.asIso.hom_inv_id)
+        (congrArg (fun b : xε ⟶ xε => b.val) a.hom_inv_id)
       inv_hom_id := Functor.Fiber.hom_ext
-        (congrArg (fun b : xε ⟶ xε => b.val) a.asIso.inv_hom_id) }
-  invFun a := .of
-    { hom := ⟨a.asIso.hom.val, IsHomLift.of_fac' _ (𝟙 Aε) a.asIso.hom.val xε.property xε.property
-        (schemeDeformationFiberAut_fac xε (deformationFiberHom_base a.asIso.hom))⟩
-      inv := ⟨a.asIso.inv.val, IsHomLift.of_fac' _ (𝟙 Aε) a.asIso.inv.val xε.property xε.property
-        (schemeDeformationFiberAut_fac xε (deformationFiberHom_base a.asIso.inv))⟩
+        (congrArg (fun b : xε ⟶ xε => b.val) a.inv_hom_id) }
+  invFun a :=
+    { hom := ⟨a.hom.val, IsHomLift.of_fac' _ (𝟙 Aε) a.hom.val xε.2 xε.2
+        (schemeDeformationFiberAut_fac xε (deformationFiberHom_base a.hom))⟩
+      inv := ⟨a.inv.val, IsHomLift.of_fac' _ (𝟙 Aε) a.inv.val xε.2 xε.2
+        (schemeDeformationFiberAut_fac xε (deformationFiberHom_base a.inv))⟩
       hom_inv_id := Functor.Fiber.hom_ext
-        (congrArg (fun b : deformationFiberObj xε.val ⟶ deformationFiberObj xε.val => b.val)
-          a.asIso.hom_inv_id)
+        (congrArg (fun b : deformationFiberObj xε.1 ⟶ deformationFiberObj xε.1 => b.val)
+          a.hom_inv_id)
       inv_hom_id := Functor.Fiber.hom_ext
-        (congrArg (fun b : deformationFiberObj xε.val ⟶ deformationFiberObj xε.val => b.val)
-          a.asIso.inv_hom_id) }
+        (congrArg (fun b : deformationFiberObj xε.1 ⟶ deformationFiberObj xε.1 => b.val)
+          a.inv_hom_id) }
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -176,27 +176,27 @@ theorem infinitesimalAutomorphisms_schemeDeformation_eq_top
     {xε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber Aε}
     (g : residueFieldObject.{u, u, u} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, u, u} Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val)
+    (i : x₀.1 ⟶ xε.1)
     (hi : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).IsHomLift g i) :
     infinitesimalAutomorphisms
         (schemeDeformationCategoryProjection_cofiberedInGroupoids X) g e hpair i hi = ⊤ := by
-  have hx₀ : IsIso x₀.val.specialMap :=
-    isIso_specialMap_of_base_eq_residueFieldObject x₀.val x₀.property
+  have hx₀ : IsIso x₀.1.specialMap :=
+    isIso_specialMap_of_base_eq_residueFieldObject x₀.1 x₀.2
   apply top_unique
   intro a _
   rw [mem_infinitesimalAutomorphisms_iff]
   set r := (canonicalRetraction
-    (schemeDeformationCategoryProjection_cofiberedInGroupoids X) g e hpair.split i hi).val with hr
-  have hrs : x₀.val.specialMap ≫ r.map = xε.val.specialMap := r.special_compat
+    (schemeDeformationCategoryProjection_cofiberedInGroupoids X) g e hpair.split i hi).1 with hr
+  have hrs : x₀.1.specialMap ≫ r.map = xε.1.specialMap := r.special_compat
   apply SchemeDeformationCategory.Hom.ext
-  · change a.asIso.hom.val.base ≫ r.base = r.base
-    rw [schemeDeformationFiberAut_base_eq_id a.asIso.hom, Category.id_comp]
-  · change r.map ≫ a.asIso.hom.val.map = r.map
-    refine (cancel_epi x₀.val.specialMap).mp ?_
-    calc x₀.val.specialMap ≫ r.map ≫ a.asIso.hom.val.map
-        = xε.val.specialMap ≫ a.asIso.hom.val.map := by rw [← Category.assoc, hrs]
-      _ = xε.val.specialMap := a.asIso.hom.val.special_compat
-      _ = x₀.val.specialMap ≫ r.map := hrs.symm
+  · show a.hom.val.base ≫ r.base = r.base
+    rw [schemeDeformationFiberAut_base_eq_id a.hom, Category.id_comp]
+  · show r.map ≫ a.hom.val.map = r.map
+    refine (cancel_epi x₀.1.specialMap).mp ?_
+    calc x₀.1.specialMap ≫ r.map ≫ a.hom.val.map
+        = xε.1.specialMap ≫ a.hom.val.map := by rw [← Category.assoc, hrs]
+      _ = xε.1.specialMap := a.hom.val.special_compat
+      _ = x₀.1.specialMap ≫ r.map := hrs.symm
 
 /-! ### `Inf(𝓓_X)` as a group of self-maps -/
 
@@ -212,9 +212,9 @@ def infinitesimalAutomorphismGroupMulEquivFiberAut
     {xε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber Aε}
     (g : residueFieldObject.{u, u, u} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, u, u} Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val)
+    (i : x₀.1 ⟶ xε.1)
     (hi : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).IsHomLift g i) :
-    infinitesimalAutomorphismGroup hp g e hpair i hi ≃* Aut (deformationFiberObj xε.val) :=
+    infinitesimalAutomorphismGroup hp g e hpair i hi ≃* Aut (deformationFiberObj xε.1) :=
   (MulEquiv.subgroupCongr
       (Subgroup.ext fun a => by
         rw [Subsingleton.elim hp.cofibered
@@ -237,13 +237,13 @@ def infinitesimalAutomorphismGroupEquivLiftsOverBaseTop
     {xε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber Aε}
     (g : residueFieldObject.{u, u, u} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, u, u} Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val)
+    (i : x₀.1 ⟶ xε.1)
     (hi : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).IsHomLift g i) :
     infinitesimalAutomorphismGroup hp g e hpair i hi ≃
-      Stacks.Thickenings.liftsOverBase xε.val.specialMap xε.val.specialMap xε.val.toBase
-        xε.val.toBase (𝟙 X.left) ⊤ :=
+      Stacks.Thickenings.liftsOverBase xε.1.specialMap xε.1.specialMap xε.1.toBase
+        xε.1.toBase (𝟙 X.left) ⊤ :=
   (infinitesimalAutomorphismGroupMulEquivFiberAut hp g e hpair i hi).toEquiv.trans
-    (fiberAutEquivLiftsOverBaseTop xε.val)
+    (fiberAutEquivLiftsOverBaseTop xε.1)
 
 end Deformation.Examples
 

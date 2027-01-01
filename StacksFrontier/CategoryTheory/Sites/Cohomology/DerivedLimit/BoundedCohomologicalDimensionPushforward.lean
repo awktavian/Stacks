@@ -357,7 +357,7 @@ theorem isIso_homologyMap_derivedSectionsOverObject_truncGEπ (U : X.C)
       Pi.π (fun n : ℕ ↦ (Stacks.DerivedLimit.truncGETower
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) K).obj ⟨n⟩) m =
       (DerivedCategory.TStructure.t.truncGEπ (-(m : ℤ))).app K :=
-    Pi.lift_comp_π (f := fun n : ℕ ↦ (Stacks.DerivedLimit.truncGETower
+    Pi.lift_π (f := fun n : ℕ ↦ (Stacks.DerivedLimit.truncGETower
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) K).obj ⟨n⟩)
       (fun n : ℕ ↦ (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K) m
   have h3 : (DerivedCategory.homologyFunctor AddCommGrpCat.{u} j).map
@@ -414,7 +414,7 @@ theorem isIso_homology_derivedPushforward_map_iff_w
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) j).map
         ((derivedPushforward.{u} f.toRingedToposSiteHom).map g)) ↔
       Y.J.W ((derivedPushforwardCohomologyAbPresheafFunctor f j).map g) := by
-  change IsIso ((derivedPushforward.{u} f.toRingedToposSiteHom ⋙
+  show IsIso ((derivedPushforward.{u} f.toRingedToposSiteHom ⋙
     DerivedCategory.homologyFunctor
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) j).map g) ↔ _
   rw [NatIso.isIso_map_iff (higherDirectImageIsoSheafifyCohomologyPresheaf f j) g]
@@ -430,20 +430,20 @@ variable (A : ObjectProperty (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.r
   [hA : A.IsWeakSerreClass]
   (B : Set X.C)
   (basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{u} U,
-    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, 𝒰.X i ∈ B)
-  (degreeBound : ∀ V : X.C, V ∈ B → ℤ)
-  (coverings : ∀ V : X.C, V ∈ B → Stacks.Cohomology.CofinalCoveringSystem X.J V)
-  (vanishing : ∀ (V : X.C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{u} V),
-    𝒰 ∈ (coverings V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, B (𝒰.X i))
+  (degreeBound : ∀ V : X.C, B V → ℤ)
+  (coverings : ∀ V : X.C, B V → Stacks.Cohomology.CofinalCoveringSystem X.J V)
+  (vanishing : ∀ (V : X.C) (hV : B V) (𝒰 : PreZeroHypercover.{u} V),
+    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O), A F →
         IsZero (moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf X.O) (𝒰.X i) p F))
   (B' : Set Y.C)
   (basisCover' : ∀ U : Y.C, ∃ 𝒰 : PreZeroHypercover.{u} U,
-    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, 𝒰.X i ∈ B')
-  (degreeBound' : ∀ V : Y.C, V ∈ B' → ℤ)
-  (coverings' : ∀ V : Y.C, V ∈ B' → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
-  (vanishing' : ∀ (V : Y.C) (hV : V ∈ B') (𝒰 : PreZeroHypercover.{u} V),
-    𝒰 ∈ (coverings' V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, B' (𝒰.X i))
+  (degreeBound' : ∀ V : Y.C, B' V → ℤ)
+  (coverings' : ∀ V : Y.C, B' V → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
+  (vanishing' : ∀ (V : Y.C) (hV : B' V) (𝒰 : PreZeroHypercover.{u} V),
+    (coverings' V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O), A F →
         IsZero
           (moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf X.O) (f.u.obj (𝒰.X i)) p F))
@@ -478,7 +478,6 @@ private def sourceSituation : Stacks.Cohomology.OlssonLaszloSituation.{u, u, u, 
 attribute [local implicit_reducible] sourceSituation
 
 include hA basisCover vanishing basisCover' vanishing' hvanishImage h093Y in
-omit [EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))] in
 /-- **Stacks Project, Tag 0D6W.** Let `f : (C, O) ⟶ (C', O')` be a morphism of ringed sites, let
 `A ⊂ Mod(O)` be a weak Serre subcategory and let `N` be an integer such that
 
@@ -557,7 +556,6 @@ theorem isIso_homology_derivedPushforward_truncGEπ_of_relativeSituation
         j m hm1 hm2)
 
 include hA basisCover vanishing basisCover' vanishing' hvanishImage in
-omit [EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))] in
 /-- **Stacks Project, Tag 0D6W for a flat morphism of ringed sites**, with no input carried.
 Flatness — left exactness of `f^*`, Stacks 03DJ — gives Stacks 093Y, hence the identification
 `Hʲ(V', Rf_*K) = Hʲ(u(V'), K)` of Stacks 0D6I through which the conclusion is read locally. -/

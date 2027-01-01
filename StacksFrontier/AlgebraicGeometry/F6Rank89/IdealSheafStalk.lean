@@ -98,7 +98,7 @@ theorem Scheme.ker_SpecMap {R T : CommRingCat.{u}} (φ : R ⟶ T) :
   rw [Scheme.ker_of_isAffine]
   congr 1
   rw [← RingHom.ker_equiv_comp _ (Scheme.ΓSpecIso T).commRingCatIsoToRingEquiv]
-  change RingHom.ker (((Spec.map φ).appTop ≫ (Scheme.ΓSpecIso T).hom).hom) = _
+  show RingHom.ker (((Spec.map φ).appTop ≫ (Scheme.ΓSpecIso T).hom).hom) = _
   rw [Scheme.ΓSpecIso_naturality]
   rw [CommRingCat.hom_comp, ← RingHom.comap_ker]
   exact (Ideal.map_comap_of_equiv
@@ -135,7 +135,7 @@ theorem exists_comapIso_of_isPullback_of_factorization {X Y B B' : Scheme.{u}} (
     isIso_pullback_snd_of_factorization h D.subschemeι
       (hp.lift (c ≫ g) D.subschemeι hw) (hp.lift_snd _ _ _)
   refine ⟨D.comapIso h ≪≫ asIso (pullback.snd h D.subschemeι), ?_⟩
-  change ((D.comapIso h).hom ≫ pullback.snd h D.subschemeι) ≫ D.subschemeι = _
+  show ((D.comapIso h).hom ≫ pullback.snd h D.subschemeι) ≫ D.subschemeι = _
   rw [Category.assoc, ← pullback.condition, Scheme.IdealSheafData.comapIso_hom_fst_assoc]
 
 namespace IdealSheafData
@@ -151,14 +151,14 @@ theorem stalk_mono {X : Scheme.{u}} {I J : X.IdealSheafData} (h : I ≤ J) (x : 
 theorem stalk_eq_top_iff_not_mem_support {X : Scheme.{u}} (I : X.IdealSheafData) (x : X) :
     stalk I x = ⊤ ↔ x ∉ I.support := by
   have hle : stalk I x ≤ IsLocalRing.maximalIdeal (X.presheaf.stalk x) ↔ x ∈ I.support := by
-    have key : ∀ (U : X.affineOpens) (hxU : x ∈ U.val) (s : Γ(X, U.val)),
-        (X.presheaf.germ U.val x hxU).hom s ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk x) ↔
+    have key : ∀ (U : X.affineOpens) (hxU : x ∈ U.1) (s : Γ(X, U.1)),
+        (X.presheaf.germ U.1 x hxU).hom s ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk x) ↔
           x ∉ X.basicOpen s := fun U hxU s ↦ by
       rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, Scheme.mem_basicOpen X s x hxU]
     simp only [stalk, iSup_le_iff, Scheme.IdealSheafData.mem_support_iff, Scheme.mem_zeroLocus_iff]
     constructor
     · intro h U s hs
-      by_cases hxU : x ∈ U.val
+      by_cases hxU : x ∈ U.1
       · exact (key U hxU s).mp (h U hxU (Ideal.mem_map_of_mem _ hs))
       · exact fun hbasic ↦ hxU (X.basicOpen_le s hbasic)
     · intro h U hx
@@ -229,7 +229,7 @@ theorem exists_factor_fromSpecStalk_of_vanishingIdeal_singleton {X : Scheme.{u}}
   let : IsClosedImmersion i := (isClosed_singleton_iff_isClosedImmersion (x := x)).mp hx
   rw [vanishingIdeal_singleton_eq_ker x hx]
   refine ⟨inv i.toImage ≫ Spec.map (X.residue x), ?_⟩
-  change inv i.toImage ≫ i = i.imageι
+  show inv i.toImage ≫ i = i.imageι
   calc
     inv i.toImage ≫ i = inv i.toImage ≫ (i.toImage ≫ i.imageι) :=
       congrArg (inv i.toImage ≫ ·) i.toImage_imageι.symm
@@ -250,19 +250,19 @@ theorem vanishingIdeal_singleton_comap_fromSpecStalk {X : Scheme.{u}} (x : X)
 /-- On an affine open containing it, the ideal of a reduced closed point is the prime ideal
 corresponding to that point. -/
 theorem vanishingIdeal_singleton_ideal {X : Scheme.{u}} (x : X) (hx : IsClosed ({x} : Set X))
-    (U : X.affineOpens) (hxU : x ∈ U.val) :
+    (U : X.affineOpens) (hxU : x ∈ U.1) :
     (Scheme.IdealSheafData.vanishingIdeal ⟨{x}, hx⟩).ideal U =
-      (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal := by
-  have : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
-  have hpre : U.property.fromSpec.base ⁻¹' ({x} : Set X) = {U.property.primeIdealOf ⟨x, hxU⟩} := by
+      (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal := by
+  have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+  have hpre : U.2.fromSpec.base ⁻¹' ({x} : Set X) = {U.2.primeIdealOf ⟨x, hxU⟩} := by
     ext p
-    change U.property.fromSpec.base p = x ↔ p = U.property.primeIdealOf ⟨x, hxU⟩
+    show U.2.fromSpec.base p = x ↔ p = U.2.primeIdealOf ⟨x, hxU⟩
     constructor
     · intro hp
-      apply U.property.fromSpec.isOpenEmbedding.injective
-      exact hp.trans (U.property.fromSpec_primeIdealOf ⟨x, hxU⟩).symm
+      apply U.2.fromSpec.isOpenEmbedding.injective
+      exact hp.trans (U.2.fromSpec_primeIdealOf ⟨x, hxU⟩).symm
     · rintro rfl
-      exact U.property.fromSpec_primeIdealOf ⟨x, hxU⟩
+      exact U.2.fromSpec_primeIdealOf ⟨x, hxU⟩
   rw [Scheme.IdealSheafData.vanishingIdeal_ideal]
   exact (congrArg PrimeSpectrum.vanishingIdeal hpre).trans
     (PrimeSpectrum.vanishingIdeal_singleton _)
@@ -274,7 +274,7 @@ theorem IdealSheafData.stalk_vanishingIdeal_singleton {X : Scheme.{u}} (x : X)
     IdealSheafData.stalk (Scheme.IdealSheafData.vanishingIdeal ⟨{x}, hx⟩) x =
       IsLocalRing.maximalIdeal (X.presheaf.stalk x) := by
   have hxU : x ∈ (⟨(X.affineCover.f (X.affineCover.idx x)).opensRange,
-      isAffineOpen_opensRange _⟩ : X.affineOpens).val := X.affineCover.covers x
+      isAffineOpen_opensRange _⟩ : X.affineOpens).1 := X.affineCover.covers x
   rw [IdealSheafData.stalk_eq_map_germ _ _ _ hxU, vanishingIdeal_singleton_ideal x hx _ hxU]
   let : Algebra Γ(X, (X.affineCover.f (X.affineCover.idx x)).opensRange)
       (X.presheaf.stalk x) :=
@@ -296,7 +296,7 @@ theorem isIso_stalkMap_of_flat_preimmersion {X Y : Scheme.{u}} (f : X ⟶ Y) [Fl
     (Flat.iff_flat_stalkMap f).mp ‹Flat f› x
   have : IsLocalHom
       (algebraMap (Y.presheaf.stalk (f x)) (X.presheaf.stalk x)) := by
-    change IsLocalHom (f.stalkMap x).hom
+    show IsLocalHom (f.stalkMap x).hom
     infer_instance
   have : Module.FaithfullyFlat (Y.presheaf.stalk (f x)) (X.presheaf.stalk x) :=
     Module.FaithfullyFlat.of_flat_of_isLocalHom

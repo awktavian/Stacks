@@ -22,17 +22,10 @@ The equalities of the sources are represented by algebra equivalences together w
 compatibility equations that pin down both canonical maps, so that applications do not have to
 rebuild the comparison data separately.
 
-The result is the corrected form of Tag 09EQ. The printed equalities `L₁ = L ⊗_K K₁` and
-`B₁ = B ⊗_A A₁` are false in general:
-`FiniteFractionFieldExtensionCounterexample` of
-`StacksFrontier.RingTheory.DiscreteValuationRing.Abhyankar`
-gives `A → A^` for the non-excellent discrete valuation ring of Tag 00PB and a purely inseparable
-`K₁ / K` of degree two, for which neither `L ⊗_K K₁` nor `B ⊗_A A₁` is reduced (see `errata.md`).
-Since `L₁` and `B₁` are reduced, each equality forces `L ⊗_K K₁` to be reduced, and conversely
-both equalities hold when it is; so the reducedness of `L ⊗_K K₁` is exactly what they need. The
-rest of the source statement, formal smoothness of every local extension
-`(A₁)_{𝔪_i} → (B₁)_{𝔪_ij}`, and the identification `B₁ = (B ⊗_A A₁)_red`, hold for every
-finite `K₁ / K`.
+The result is a corrected form of the source statement for Tag 09EQ: the printed equalities
+`L₁ = L ⊗_K K₁` and `B₁ = B ⊗_A A₁` fail for an inseparable `K₁ / K` over a non-excellent base
+(the completion example of Tag 00PB), where `L ⊗_K K₁` is not reduced. They are recovered here
+under the additional hypothesis that `L ⊗_K K₁` is reduced.
 
 ## References
 
@@ -127,7 +120,7 @@ private theorem reduced_comparison_equiv_right
   intro d
   apply (reduced_comparison_equiv_of_bijective B (B ⊗[A] D) W g hnil hbase hbij).symm.injective
   simp only [AlgEquiv.symm_apply_apply]
-  change algebraMap D W d = g
+  show algebraMap D W d = g
     ((Algebra.TensorProduct.includeRight : D →ₐ[A] B ⊗[A] D) d)
   exact (hright d).symm
 
@@ -318,11 +311,11 @@ private theorem formallySmoothNAdic_of_mapped_uniformizer_and_separable
     [Algebra D C] [IsExtension D C]
     (π : D) (hπ : Irreducible π)
     (hmax : IsLocalRing.maximalIdeal C = Ideal.span {algebraMap D C π})
-    (hsep : Algebra.IsTranscendentalSeparable (ResidueField D) (ResidueField C)) :
+    (hsep : Algebra.IsSeparableExtension (ResidueField D) (ResidueField C)) :
     RingHom.FormallySmoothNAdic.{max uA₁ uB₁} (algebraMap D C) (IsLocalRing.maximalIdeal C) := by
-  apply (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable D C).mpr
+  apply (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension D C).mpr
   refine ⟨?_, hsep⟩
-  change ramificationIndex D C = 1
+  show ramificationIndex D C = 1
   apply ((ramificationIndex_characterization D C).2.2.1 1 le_rfl ?_).symm
   simp [hπ.maximalIdeal_eq, hmax, Ideal.map_span]
 
@@ -336,14 +329,14 @@ private theorem localizationAtPrimeEquiv
     ext y
     constructor
     · rintro ⟨x, hx, rfl⟩
-      change e x ∉ q
+      show e x ∉ q
       change x ∉ p at hx
       rwa [← h] at hx
     · intro hy
       refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-      change e.symm y ∉ p
+      show e.symm y ∉ p
       rw [← h]
-      change e (e.symm y) ∉ q
+      show e (e.symm y) ∉ q
       simpa using hy
   exact ⟨IsLocalization.ringEquivOfRingEquiv _ _ e hmap,
     IsLocalization.ringEquivOfRingEquiv_eq hmap⟩
@@ -445,7 +438,7 @@ theorem formallySmooth_localizations_after_finite_fraction_field_extension
       exact (hφcomp x).symm)
     let : IsScalarTower A D C := IsScalarTower.of_algebraMap_eq' (by
       ext x
-      change algebraMap A C x = algebraMap D C (algebraMap A D x)
+      show algebraMap A C x = algebraMap D C (algebraMap A D x)
       rw [IsScalarTower.algebraMap_apply A A₁ D, IsScalarTower.algebraMap_apply A A₁ C]
       exact (hφcomp (algebraMap A A₁ x)).symm)
     obtain ⟨hAD, hfinite⟩ := finite_residueField_localized_integralClosure A K K₁ A₁ eA₁ m
@@ -467,12 +460,11 @@ theorem formallySmooth_localizations_after_finite_fraction_field_extension
         algebraMap A₁ B₁ a := by
       apply eBred.injective
       simpa [g] using (hBredRight a).symm
-    have hsepAB :=
-      (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A B).mp hformal
-    let : Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField A)
+    have hsepAB := (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A B).mp hformal
+    let : Algebra.IsSeparableExtension (IsLocalRing.ResidueField A)
         (IsLocalRing.ResidueField B) := hsepAB.2
     have hsurj := residueTensorMap_surjective A B A₁ B₁ D C q.primeCompl g hg hgleft hgright
-    have hsep : Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField D)
+    have hsep : Algebra.IsSeparableExtension (IsLocalRing.ResidueField D)
         (IsLocalRing.ResidueField C) :=
       separable_of_surjective_from_tensor _ _ _ _ (residueTensorMap A B D C) hsurj
     have hprincipal : ∃ π : D, Irreducible π ∧ IsLocalRing.maximalIdeal C =
@@ -500,14 +492,14 @@ theorem formallySmooth_localizations_after_finite_fraction_field_extension
           @algebraMap D (Localization.AtPrime r) _ _ algebraLoc := by
         apply IsLocalization.ringHom_ext m.primeCompl
         ext a
-        change E (φ (algebraMap A₁ D a)) = _
+        show E (φ (algebraMap A₁ D a)) = _
         rw [hφcomp, hE]
-        change algebraMap R (Localization.AtPrime r) (eBred (algebraMap A₁ B₁ a)) = _
+        show algebraMap R (Localization.AtPrime r) (eBred (algebraMap A₁ B₁ a)) = _
         rw [hBredRight]
         exact (hcomp a).symm
       refine ⟨π, hπ, ?_⟩
       apply E.idealComapOrderIso.symm.injective
-      change (IsLocalRing.maximalIdeal C).map E.toRingHom =
+      show (IsLocalRing.maximalIdeal C).map E.toRingHom =
         (Ideal.span {algebraMap D C π}).map E.toRingHom
       rw [IsLocalRing.map_maximalIdeal_of_surjective E.toRingHom E.surjective,
         Ideal.map_span, Set.image_singleton]

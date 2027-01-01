@@ -144,10 +144,8 @@ public theorem smooth_away_polynomialX :
 /-- **`R[x, y]/(xy - 1)` is a smooth `R`-algebra.** -/
 public theorem smooth_nodalChartRing_one : Algebra.Smooth R (nodalChartRing R 1) := by
   have h := smooth_away_polynomialX R
-  have h1 : Algebra.FormallySmooth R (Localization.Away (Polynomial.X : Polynomial R)) :=
-    h.formallySmooth
-  have h2 : Algebra.FinitePresentation R (Localization.Away (Polynomial.X : Polynomial R)) :=
-    h.finitePresentation
+  have h1 : Algebra.FormallySmooth R (Localization.Away (Polynomial.X : Polynomial R)) := h.1
+  have h2 : Algebra.FinitePresentation R (Localization.Away (Polynomial.X : Polynomial R)) := h.2
   exact ⟨Algebra.FormallySmooth.of_equiv (nodalChartRingOneEquiv R).symm,
     Algebra.FinitePresentation.equiv (nodalChartRingOneEquiv R).symm⟩
 

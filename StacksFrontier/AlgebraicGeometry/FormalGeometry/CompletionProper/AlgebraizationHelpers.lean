@@ -101,8 +101,8 @@ public theorem smul_mem_range_app_of_idealPowerMultiple_cokernel_eq_bot
     [M.IsQuasicoherent] [N.IsQuasicoherent] {a : M ⟶ N}
     (hcok : idealPowerMultiple K t (cokernel (C := X.Modules) a) = ⊥)
     (U : X.affineOpens) {r : Γ(X, U)} (hr : r ∈ K.ideal U ^ t) (y : Γ(N, U)) :
-    ∃ x : Γ(M, U), a.app U.val x = r • y := by
-  have hz : (cokernel.π (C := X.Modules) a).app U.val (r • y) = 0 := by
+    ∃ x : Γ(M, U), a.app U.1 x = r • y := by
+  have hz : (cokernel.π (C := X.Modules) a).app U.1 (r • y) = 0 := by
     rw [Scheme.Modules.Hom.app_smul]
     exact affine_sections_annihilated_of_idealPowerMultiple_eq_bot hcok U hr _
   exact (affine_sections_cokernel_exact a U (r • y)).mp hz
@@ -126,26 +126,26 @@ public theorem idealPowerMultiple_cokernel_idealPowerQuotientMap_eq_bot
   let abar := idealPowerQuotientMap J J m m le_rfl a
   let πM := cokernel.π (C := X.Modules) (idealPowerMultiple J m M).ι
   let πN := cokernel.π (C := X.Modules) (idealPowerMultiple J m N).ι
-  change r • w = 0
-  obtain ⟨v, hv⟩ : ∃ v : Γ(idealPowerQuotient J m N, U.val),
-      (cokernel.π (C := X.Modules) abar).app U.val v = w :=
+  show r • w = 0
+  obtain ⟨v, hv⟩ : ∃ v : Γ(idealPowerQuotient J m N, U.1),
+      (cokernel.π (C := X.Modules) abar).app U.1 v = w :=
     Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X
-      (cokernel.π (C := X.Modules) abar) U.val U.property w
-  obtain ⟨y, hy⟩ : ∃ y : Γ(N, U.val), πN.app U.val y = v :=
-    Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X πN U.val U.property v
+      (cokernel.π (C := X.Modules) abar) U.1 U.2 w
+  obtain ⟨y, hy⟩ : ∃ y : Γ(N, U.1), πN.app U.1 y = v :=
+    Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X πN U.1 U.2 v
   obtain ⟨x, hx⟩ := smul_mem_range_app_of_idealPowerMultiple_cokernel_eq_bot hcok U hr y
-  have key : (cokernel.π (C := X.Modules) abar).app U.val (πN.app U.val (a.app U.val x)) = 0 := by
-    have h1 : πN.app U.val (a.app U.val x) = abar.app U.val (πM.app U.val x) :=
-      (congrArg (fun k : M ⟶ idealPowerQuotient J m N => k.app U.val x)
+  have key : (cokernel.π (C := X.Modules) abar).app U.1 (πN.app U.1 (a.app U.1 x)) = 0 := by
+    have h1 : πN.app U.1 (a.app U.1 x) = abar.app U.1 (πM.app U.1 x) :=
+      (congrArg (fun k : M ⟶ idealPowerQuotient J m N => k.app U.1 x)
         (idealPowerQuotientMap_π J J m m le_rfl a)).symm
     rw [h1]
     exact congrArg (fun k : idealPowerQuotient J m M ⟶ cokernel (C := X.Modules) abar =>
-      k.app U.val (πM.app U.val x)) (cokernel.condition (C := X.Modules) abar)
-  calc r • w = r • (cokernel.π (C := X.Modules) abar).app U.val (πN.app U.val y) := by
+      k.app U.1 (πM.app U.1 x)) (cokernel.condition (C := X.Modules) abar)
+  calc r • w = r • (cokernel.π (C := X.Modules) abar).app U.1 (πN.app U.1 y) := by
         rw [hy, hv]
-    _ = (cokernel.π (C := X.Modules) abar).app U.val (πN.app U.val (r • y)) := by
+    _ = (cokernel.π (C := X.Modules) abar).app U.1 (πN.app U.1 (r • y)) := by
         rw [Scheme.Modules.Hom.app_smul, Scheme.Modules.Hom.app_smul]
-    _ = (cokernel.π (C := X.Modules) abar).app U.val (πN.app U.val (a.app U.val x)) := by rw [hx]
+    _ = (cokernel.π (C := X.Modules) abar).app U.1 (πN.app U.1 (a.app U.1 x)) := by rw [hx]
     _ = 0 := key
 
 /-- Over an affine open, a power of `𝒦` annihilating the kernel of `a` kills every section of the
@@ -154,10 +154,10 @@ public theorem smul_eq_zero_of_idealPowerMultiple_kernel_eq_bot
     {K : X.IdealSheafData} {t : ℕ} {M N : X.Modules} {a : M ⟶ N}
     (hker : idealPowerMultiple K t (kernel (C := X.Modules) a) = ⊥)
     (U : X.affineOpens) {r : Γ(X, U)} (hr : r ∈ K.ideal U ^ t) {x : Γ(M, U)}
-    (hx : a.app U.val x = 0) : r • x = 0 := by
-  obtain ⟨y, hy⟩ := exists_kernel_section a U.val x hx
-  calc r • x = r • (kernel.ι (C := X.Modules) a).app U.val y := by rw [hy]
-    _ = (kernel.ι (C := X.Modules) a).app U.val (r • y) :=
+    (hx : a.app U.1 x = 0) : r • x = 0 := by
+  obtain ⟨y, hy⟩ := exists_kernel_section a U.1 x hx
+  calc r • x = r • (kernel.ι (C := X.Modules) a).app U.1 y := by rw [hy]
+    _ = (kernel.ι (C := X.Modules) a).app U.1 (r • y) :=
         (Scheme.Modules.Hom.app_smul _ r y).symm
     _ = 0 := by
         rw [affine_sections_annihilated_of_idealPowerMultiple_eq_bot hker U hr y, map_zero]
@@ -179,23 +179,23 @@ public theorem smul_eq_zero_of_app_idealPowerQuotientMap_eq_zero
     (hcok : idealPowerMultiple K t (cokernel (C := X.Modules) a) = ⊥)
     (U : X.affineOpens) {r : Γ(X, U)} (hr : r ∈ K.ideal U ^ (2 * t))
     {w : Γ(idealPowerQuotient J m M, U)}
-    (hw : (idealPowerQuotientMap J J m m le_rfl a).app U.val w = 0) :
+    (hw : (idealPowerQuotientMap J J m m le_rfl a).app U.1 w = 0) :
     r • w = 0 := by
-  obtain ⟨x, hx⟩ : ∃ x : Γ(M, U.val),
-      (cokernel.π (C := X.Modules) (idealPowerMultiple J m M).ι).app U.val x = w :=
+  obtain ⟨x, hx⟩ : ∃ x : Γ(M, U.1),
+      (cokernel.π (C := X.Modules) (idealPowerMultiple J m M).ι).app U.1 x = w :=
     Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X
-      (cokernel.π (C := X.Modules) (idealPowerMultiple J m M).ι) U.val U.property w
-  let au : Γ(M, U.val) →ₗ[Γ(X, U.val)] Γ(N, U.val) := (a.val.app (op U.val)).hom
-  have hau : ∀ y : Γ(M, U.val), au y = a.app U.val y := fun _ => rfl
-  have hT : K.ideal U ^ t ≤ Module.annihilator Γ(X, U.val) ↥(LinearMap.ker au) := by
+      (cokernel.π (C := X.Modules) (idealPowerMultiple J m M).ι) U.1 U.2 w
+  let au : Γ(M, U.1) →ₗ[Γ(X, U.1)] Γ(N, U.1) := (a.val.app (op U.1)).hom
+  have hau : ∀ y : Γ(M, U.1), au y = a.app U.1 y := fun _ => rfl
+  have hT : K.ideal U ^ t ≤ Module.annihilator Γ(X, U.1) ↥(LinearMap.ker au) := by
     intro s hs
     rw [Module.mem_annihilator]
     intro v
     refine Subtype.ext ?_
     exact smul_eq_zero_of_idealPowerMultiple_kernel_eq_bot hker U hs
       ((hau _).symm.trans (LinearMap.mem_ker.mp v.property))
-  have hQ : K.ideal U ^ t ≤ Module.annihilator Γ(X, U.val)
-      (Γ(N, U.val) ⧸ LinearMap.range au) := by
+  have hQ : K.ideal U ^ t ≤ Module.annihilator Γ(X, U.1)
+      (Γ(N, U.1) ⧸ LinearMap.range au) := by
     intro s hs
     rw [Module.mem_annihilator]
     intro q
@@ -208,25 +208,25 @@ public theorem smul_eq_zero_of_app_idealPowerQuotientMap_eq_zero
     (LinearMap.ker au).subtype au (LinearMap.range au).mkQ (Submodule.injective_subtype _)
     (LinearMap.exact_subtype_ker_map _) (LinearMap.exact_map_mkQ_range _)
     (Submodule.mkQ_surjective _) (K.ideal U) t ht hT hQ (J.ideal U ^ m)
-  have hax : au x ∈ J.ideal U ^ m • (⊤ : Submodule Γ(X, U.val) Γ(N, U.val)) := by
+  have hax : au x ∈ J.ideal U ^ m • (⊤ : Submodule Γ(X, U.1) Γ(N, U.1)) := by
     rw [hau x]
     refine (cokernel_π_idealPowerMultiple_app_eq_zero_iff J m N U _).mp ?_
-    have h1 := congrArg (fun k : M ⟶ idealPowerQuotient J m N => k.app U.val x)
+    have h1 := congrArg (fun k : M ⟶ idealPowerQuotient J m N => k.app U.1 x)
       (idealPowerQuotientMap_π J J m m le_rfl a)
-    have h2 : (idealPowerQuotientMap J J m m le_rfl a).app U.val
-        ((cokernel.π (C := X.Modules) (idealPowerMultiple J m M).ι).app U.val x) = 0 := by
+    have h2 : (idealPowerQuotientMap J J m m le_rfl a).app U.1
+        ((cokernel.π (C := X.Modules) (idealPowerMultiple J m M).ι).app U.1 x) = 0 := by
       rwa [hx]
     exact h1.symm.trans h2
   have hmem : (Submodule.Quotient.mk x :
-      Γ(M, U.val) ⧸ (J.ideal U ^ m • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)))) ∈
+      Γ(M, U.1) ⧸ (J.ideal U ^ m • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)))) ∈
       LinearMap.ker (Submodule.mapQ
-        (J.ideal U ^ m • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)))
-        (J.ideal U ^ m • (⊤ : Submodule Γ(X, U.val) Γ(N, U.val))) au
+        (J.ideal U ^ m • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)))
+        (J.ideal U ^ m • (⊤ : Submodule Γ(X, U.1) Γ(N, U.1))) au
         (Submodule.smul_top_le_comap_smul_top _ _)) := by
     rw [LinearMap.mem_ker, Submodule.mapQ_apply]
     exact (Submodule.Quotient.mk_eq_zero _).mpr hax
   have hzero := congrArg Subtype.val (Module.mem_annihilator.mp (hmain hr) ⟨_, hmem⟩)
-  have hrx : r • x ∈ J.ideal U ^ m • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) := by
+  have hrx : r • x ∈ J.ideal U ^ m • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) := by
     refine (Submodule.Quotient.mk_eq_zero _).mp ?_
     rw [Submodule.Quotient.mk_smul]
     simpa using hzero
@@ -249,12 +249,12 @@ public theorem idealPowerMultiple_kernel_idealPowerQuotientMap_eq_bot
     idealPowerMultiple K (2 * t) (kernel (C := X.Modules)
       (idealPowerQuotientMap J J m m le_rfl a)) = ⊥ := by
   refine idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun U r hr z => ?_
-  have hw : (idealPowerQuotientMap J J m m le_rfl a).app U.val
-      ((kernel.ι (C := X.Modules) (idealPowerQuotientMap J J m m le_rfl a)).app U.val z) = 0 :=
+  have hw : (idealPowerQuotientMap J J m m le_rfl a).app U.1
+      ((kernel.ι (C := X.Modules) (idealPowerQuotientMap J J m m le_rfl a)).app U.1 z) = 0 :=
     congrArg (fun k : kernel (C := X.Modules)
-        (idealPowerQuotientMap J J m m le_rfl a) ⟶ idealPowerQuotient J m N => k.app U.val z)
+        (idealPowerQuotientMap J J m m le_rfl a) ⟶ idealPowerQuotient J m N => k.app U.1 z)
       (kernel.condition (C := X.Modules) (idealPowerQuotientMap J J m m le_rfl a))
-  refine Stacks.AlgebraicGeometry.QcohLimits.injective_app_kernel_ι _ U.val ?_
+  refine Stacks.AlgebraicGeometry.QcohLimits.injective_app_kernel_ι _ U.1 ?_
   rw [Scheme.Modules.Hom.app_smul, map_zero]
   exact smul_eq_zero_of_app_idealPowerQuotientMap_eq_zero K J m ht hker hcok U hr hw
 
@@ -293,7 +293,7 @@ public theorem isKernelCokernelAnnihilatedByPower_whiskerRight_idealPowerQuotien
 public theorem app_mem_pow_smul_top {I : X.IdealSheafData} {n : ℕ} {M N : X.Modules}
     (f : M ⟶ N) (U : X.affineOpens) {x : Γ(M, U)}
     (hx : x ∈ I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U))) :
-    f.app U.val x ∈ I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(N, U)) := by
+    f.app U.1 x ∈ I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(N, U)) := by
   refine Submodule.smul_induction_on hx (fun c hc y _ => ?_) (fun y y' hy hy' => ?_)
   · rw [Scheme.Modules.Hom.app_smul]
     exact Submodule.smul_mem_smul hc Submodule.mem_top
@@ -325,29 +325,29 @@ public theorem idealPowerMultiple_kernel_eq_bot_of_reductions
       (kernel (C := X.Modules) (idealPowerQuotientMap I I n n le_rfl a)) = ⊥) :
     idealPowerMultiple K s (kernel (C := X.Modules) a) = ⊥ := by
   refine idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun U r hr z => ?_
-  refine Stacks.AlgebraicGeometry.QcohLimits.injective_app_kernel_ι _ U.val ?_
+  refine Stacks.AlgebraicGeometry.QcohLimits.injective_app_kernel_ι _ U.1 ?_
   rw [Scheme.Modules.Hom.app_smul, map_zero]
-  set v := (kernel.ι (C := X.Modules) a).app U.val z
-  have hav : a.app U.val v = 0 :=
-    congrArg (fun k : kernel (C := X.Modules) a ⟶ P => k.app U.val z)
+  set v := (kernel.ι (C := X.Modules) a).app U.1 z
+  have hav : a.app U.1 v = 0 :=
+    congrArg (fun k : kernel (C := X.Modules) a ⟶ P => k.app U.1 z)
       (kernel.condition (C := X.Modules) a)
   refine hsep U (r • v) fun n => ?_
   refine (cokernel_π_idealPowerMultiple_app_eq_zero_iff I n G U _).mp ?_
   rw [Scheme.Modules.Hom.app_smul]
-  have hmem : (idealPowerQuotientMap I I n n le_rfl a).app U.val
-      ((cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι).app U.val v) = 0 := by
-    have h1 := congrArg (fun k : G ⟶ idealPowerQuotient I n P => k.app U.val v)
+  have hmem : (idealPowerQuotientMap I I n n le_rfl a).app U.1
+      ((cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι).app U.1 v) = 0 := by
+    have h1 := congrArg (fun k : G ⟶ idealPowerQuotient I n P => k.app U.1 v)
       (idealPowerQuotientMap_π I I n n le_rfl a)
-    have h2 : (cokernel.π (C := X.Modules) (idealPowerMultiple I n P).ι).app U.val
-        (a.app U.val v) = 0 := by rw [hav, map_zero]
+    have h2 : (cokernel.π (C := X.Modules) (idealPowerMultiple I n P).ι).app U.1
+        (a.app U.1 v) = 0 := by rw [hav, map_zero]
     exact h1.trans h2
-  obtain ⟨y, hy⟩ := exists_kernel_section (idealPowerQuotientMap I I n n le_rfl a) U.val
-    ((cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι).app U.val v) hmem
-  calc r • (cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι).app U.val v
+  obtain ⟨y, hy⟩ := exists_kernel_section (idealPowerQuotientMap I I n n le_rfl a) U.1
+    ((cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι).app U.1 v) hmem
+  calc r • (cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι).app U.1 v
       = r • (kernel.ι (C := X.Modules)
-          (idealPowerQuotientMap I I n n le_rfl a)).app U.val y := by rw [hy]
+          (idealPowerQuotientMap I I n n le_rfl a)).app U.1 y := by rw [hy]
     _ = (kernel.ι (C := X.Modules)
-          (idealPowerQuotientMap I I n n le_rfl a)).app U.val (r • y) :=
+          (idealPowerQuotientMap I I n n le_rfl a)).app U.1 (r • y) :=
         (Scheme.Modules.Hom.app_smul _ r y).symm
     _ = 0 := by
         rw [affine_sections_annihilated_of_idealPowerMultiple_eq_bot (hker n) U hr y, map_zero]
@@ -369,30 +369,30 @@ public theorem idealPowerMultiple_cokernel_eq_bot_of_reductions
       (cokernel (C := X.Modules) (idealPowerQuotientMap I I n n le_rfl a)) = ⊥) :
     idealPowerMultiple K s (cokernel (C := X.Modules) a) = ⊥ := by
   refine idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun U r hr y => ?_
-  obtain ⟨y₀, hy₀⟩ : ∃ y₀ : Γ(P, U.val), (cokernel.π (C := X.Modules) a).app U.val y₀ = y :=
+  obtain ⟨y₀, hy₀⟩ : ∃ y₀ : Γ(P, U.1), (cokernel.π (C := X.Modules) a).app U.1 y₀ = y :=
     Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X
-      (cokernel.π (C := X.Modules) a) U.val U.property y
+      (cokernel.π (C := X.Modules) a) U.1 U.2 y
   refine hsep U (r • y) fun n => ?_
   obtain ⟨z, hz⟩ := smul_mem_range_app_of_idealPowerMultiple_cokernel_eq_bot (hcok n) U hr
-    ((cokernel.π (C := X.Modules) (idealPowerMultiple I n P).ι).app U.val y₀)
-  obtain ⟨w, hw⟩ : ∃ w : Γ(G, U.val),
-      (cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι).app U.val w = z :=
+    ((cokernel.π (C := X.Modules) (idealPowerMultiple I n P).ι).app U.1 y₀)
+  obtain ⟨w, hw⟩ : ∃ w : Γ(G, U.1),
+      (cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι).app U.1 w = z :=
     Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X
-      (cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι) U.val U.property z
-  have hdiff : r • y₀ - a.app U.val w ∈
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(P, U.val)) := by
+      (cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι) U.1 U.2 z
+  have hdiff : r • y₀ - a.app U.1 w ∈
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(P, U.1)) := by
     refine (cokernel_π_idealPowerMultiple_app_eq_zero_iff I n P U _).mp ?_
     rw [map_sub, Scheme.Modules.Hom.app_smul, sub_eq_zero]
-    have h1 := congrArg (fun k : G ⟶ idealPowerQuotient I n P => k.app U.val w)
+    have h1 := congrArg (fun k : G ⟶ idealPowerQuotient I n P => k.app U.1 w)
       (idealPowerQuotientMap_π I I n n le_rfl a)
     refine Eq.symm (h1.symm.trans ?_)
-    change (idealPowerQuotientMap I I n n le_rfl a).app U.val
-      ((cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι).app U.val w) = _
+    show (idealPowerQuotientMap I I n n le_rfl a).app U.1
+      ((cokernel.π (C := X.Modules) (idealPowerMultiple I n G).ι).app U.1 w) = _
     rw [hw]
     exact hz
   have himg := app_mem_pow_smul_top (I := I) (n := n) (cokernel.π (C := X.Modules) a) U hdiff
-  have hzero : (cokernel.π (C := X.Modules) a).app U.val (a.app U.val w) = 0 :=
-    congrArg (fun k : G ⟶ cokernel (C := X.Modules) a => k.app U.val w)
+  have hzero : (cokernel.π (C := X.Modules) a).app U.1 (a.app U.1 w) = 0 :=
+    congrArg (fun k : G ⟶ cokernel (C := X.Modules) a => k.app U.1 w)
       (cokernel.condition (C := X.Modules) a)
   rwa [map_sub, hzero, sub_zero, Scheme.Modules.Hom.app_smul, hy₀] at himg
 

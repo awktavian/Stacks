@@ -213,12 +213,12 @@ theorem isSchemeTheoreticallyDense_iff_exists_surjective_etale_chart
         (isOpenImmersion_siteOpenObject_ι B S hS V P)
     rw [isSchemeTheoreticallyDense_iff_forall_chart]
     intro C
-    obtain ⟨T, q, pfst, hpb⟩ := hφps.rep C.obj.hom
+    obtain ⟨T, q, pfst, hpb⟩ := hφps.rep C.1.hom
     obtain ⟨p, rfl⟩ := yoneda.map_surjective pfst
     have hbase := MorphismProperty.relative_isStableUnderBaseChange (F := yoneda)
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))
-    have hpE₀ := MorphismProperty.of_relative_map (hbase.of_isPullback hpb.flip C.property)
+    have hpE₀ := MorphismProperty.of_relative_map (hbase.of_isPullback hpb.flip C.2)
     have hpE : Etale ((BigFppfOver.toScheme B S hS).map p) := hpE₀
     have hqE := hbase.of_isPullback hpb hφps
     have hqS := (MorphismProperty.relative_isStableUnderBaseChange
@@ -300,7 +300,7 @@ public lemma eq_zero_of_dense_basicOpen_pow {A : Scheme.{u}} [IsAffine A]
   have hz := congrArg (fun z => A.presheaf.germ ⊤ x trivial z) hn
   simp only [map_mul, map_pow, map_zero] at hz
   have hr0 : A.presheaf.germ ⊤ x trivial r = 0 := (hu.pow n).mul_right_eq_zero.mp hz
-  change A.presheaf.germ U x hx
+  show A.presheaf.germ U x hx
     (A.presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op r) = A.presheaf.germ U x hx 0
   rw [TopCat.Presheaf.germ_res_apply, map_zero]
   exact hr0
@@ -331,7 +331,7 @@ public lemma eq_zero_of_restrict_preimage_eq_zero
   obtain ⟨n, hn⟩ := exists_pow_mul_eq_zero_of_res_basicOpen_eq_zero_of_isAffineOpen A
     (isAffineOpen_top A) m (f.appTop s.val) hz
   refine ⟨n, ?_⟩
-  change f.appTop.hom (s.val ^ n) * m = 0
+  show f.appTop.hom (s.val ^ n) * m = 0
   simpa only [map_pow] using hn
 
 /-- The pullback of a regular function vanishing on an open subscheme vanishes on the inverse
@@ -392,12 +392,12 @@ public lemma eq_zero_of_restrict_flat_lfp_preimage
     subst hyeq
     apply flat_stalkMap_injective W.toBase W.point
     rw [map_zero, Scheme.Hom.germ_stalkMap_apply]
-    change W.scheme.presheaf.germ ⊤ W.point (TopologicalSpace.Opens.mem_top W.point)
+    show W.scheme.presheaf.germ ⊤ W.point (TopologicalSpace.Opens.mem_top W.point)
       (W.toBase.appTop m) = 0
     rw [hz, map_zero]
   have hx' := W.map_point
   change W.toBase W.point = x at hx'
-  change A.presheaf.germ ⊤ x hx m = A.presheaf.germ ⊤ x hx 0
+  show A.presheaf.germ ⊤ x hx m = A.presheaf.germ ⊤ x hx 0
   rw [map_zero]
   exact hzero x hx hx'.symm
 
@@ -422,7 +422,7 @@ public lemma scheme_dense_preimage_flat_lfp
   rw [NatTrans.mono_iff_mono_app]
   intro W
   apply (ConcreteCategory.mono_iff_injective_of_preservesPullback _).mpr
-  change Function.Injective (P.ι.app W.unop)
+  show Function.Injective (P.ι.app W.unop)
   rw [injective_iff_map_eq_zero]
   intro s hs
   let O : A.Opens := W.unop
@@ -439,7 +439,7 @@ public lemma scheme_dense_preimage_flat_lfp
       rw [hs', map_zero]
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp] at hcast
     rw [Scheme.Hom.comp_preimage]
-    change (ConcreteCategory.hom (A.presheaf.map
+    show (ConcreteCategory.hom (A.presheaf.map
         ((Scheme.Hom.opensFunctor O.ι).map (homOfLE (show D ≤ ⊤ from le_top))).op))
       ((ConcreteCategory.hom (A.presheaf.map (eqToHom O.ι_image_top).op)) s) = 0
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
@@ -484,8 +484,8 @@ theorem isSchemeTheoreticallyDense_preimage_of_isFlat
               (isOpenImmersion_siteOpenObject_ι B S hS V P)))))
   rw [isSchemeTheoreticallyDense_iff_forall_chart]
   intro C
-  rw [← Subfunctor.preimage_comp U C.obj.hom f]
-  obtain ⟨T, q, pfst, hpb⟩ := hφps.rep (C.obj.hom ≫ f)
+  rw [← Subfunctor.preimage_comp U C.1.hom f]
+  obtain ⟨T, q, pfst, hpb⟩ := hφps.rep (C.1.hom ≫ f)
   obtain ⟨p, rfl⟩ := yoneda.map_surjective pfst
   have hbase := MorphismProperty.relative_isStableUnderBaseChange (F := yoneda)
     (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -495,7 +495,7 @@ theorem isSchemeTheoreticallyDense_preimage_of_isFlat
     (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))).of_isPullback hpb hφsurj
   have ha' : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map q ≫ C.obj.hom) := by
+      (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map q ≫ C.1.hom) := by
     have := etale_isStableUnderComposition.{u}
     have : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).IsStableUnderComposition :=
@@ -503,13 +503,13 @@ theorem isSchemeTheoreticallyDense_preimage_of_isFlat
     have : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf.IsStableUnderComposition :=
       MorphismProperty.relative_isStableUnderComposition _
-    exact MorphismProperty.comp_mem _ (yoneda.map q) C.obj.hom hqE C.property
-  have hcomm : yoneda.map p ≫ φ = (yoneda.map q ≫ C.obj.hom) ≫ f :=
+    exact MorphismProperty.comp_mem _ (yoneda.map q) C.1.hom hqE C.2
+  have hcomm : yoneda.map p ≫ φ = (yoneda.map q ≫ C.1.hom) ≫ f :=
     hpb.w.trans (Category.assoc _ _ _).symm
   have hpFlat : Flat ((BigFppfOver.toScheme B S hS).map p) :=
-    hflat T V (yoneda.map q ≫ C.obj.hom) φ p ha' hφps hcomm
+    hflat T V (yoneda.map q ≫ C.1.hom) φ p ha' hφps hcomm
   have hpLFP : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map p) :=
-    hlfp T V (yoneda.map q ≫ C.obj.hom) φ p ha' hφps hcomm
+    hlfp T V (yoneda.map q ≫ C.1.hom) φ p ha' hφps hcomm
   have := hpFlat
   have := hpLFP
   have hTdense := scheme_dense_preimage_flat_lfp ((BigFppfOver.toScheme B S hS).map p)

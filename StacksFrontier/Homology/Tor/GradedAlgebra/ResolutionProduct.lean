@@ -17,7 +17,7 @@ homotopy, homology classes represented by cycles, and the compatibility of the T
 product with maps of resolutions.
 -/
 
-universe u uR uA v w
+universe u uR uA v
 
 @[expose] public noncomputable section
 
@@ -118,7 +118,8 @@ private theorem ιTensorObj_associator_hom
     (curriedTensor (ModuleCat.{max u v} R)) (curriedTensor (ModuleCat.{max u v} R))
     K L M (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ)
     n m k (m + k) (n + m + k) rfl (Nat.add_assoc n m k).symm] at h
-
+set_option maxHeartbeats 2000000 in
+-- Elaborating tensor products of complexes involves nested monoidal instances.
 lemma tensorHom_ι_apply
     {K L K' L' : ChainComplex (ModuleCat.{max u v} R) ℕ}
     (f : K ⟶ K') (g : L ⟶ L') (p q n : ℕ) (h : p + q = n)
@@ -230,6 +231,8 @@ theorem resolution_unit_exists
   change P.π.f 0 ((1 : R) • e) = (1 : B)
   simpa only [one_smul] using he
 
+set_option maxHeartbeats 2000000 in
+-- Tensor products of complexes require additional reductions.
 theorem resolution_mul_one
     (B : AlgCat.{max u v, u} R)
     (P : ProjectiveResolution (ModuleCat.of R B))
@@ -296,17 +299,19 @@ private lemma homologyRep_cast {K : ChainComplex (ModuleCat.{max u v} R) ℕ}
   subst m
   exact ha
 
+-- The cycle formula compares the lifted tensor bifunctor to the monoidal tensor.
+set_option backward.isDefEq.respectTransparency false in
 lemma homologyRep_product {S : Type uA} [CommRing S]
-    {K L : ChainComplex (ModuleCat.{max uA w} S) ℕ}
-    {n m : ℕ} (c : TorCrossProduct.ChainHomologyProduct.{uA, w} S K L n m)
+    {K L : ChainComplex (ModuleCat.{max uR uA v} S) ℕ}
+    {n m : ℕ} (c : TorCrossProduct.ChainHomologyProduct.{uR, uA, v} S K L n m)
     {a : K.homology n} {x : K.X n} {b : L.homology m} {y : L.X m}
-    (ha : homologyRep.{uA, w} K n a x) (hb : homologyRep.{uA, w} L m b y) :
-    letI : MonoidalCategory (ModuleCat.{max uA w} S) :=
-      ModuleCat.liftedModuleMonoidal.{uA, w}
-    homologyRep.{uA, w} (K ⊗ L) (n + m) (c.map (a ⊗ₜ[S] b))
+    (ha : homologyRep.{uA, max uR v} K n a x) (hb : homologyRep.{uA, max uR v} L m b y) :
+    letI : MonoidalCategory (ModuleCat.{max uR uA v} S) :=
+      ModuleCat.liftedModuleMonoidal.{uA, max uR v}
+    homologyRep.{uA, max uR v} (K ⊗ L) (n + m) (c.map (a ⊗ₜ[S] b))
       (HomologicalComplex.ιTensorObj K L n m (n + m) rfl (x ⊗ₜ[S] y)) := by
-  let : MonoidalCategory (ModuleCat.{max uA w} S) :=
-    ModuleCat.liftedModuleMonoidal.{uA, w}
+  let : MonoidalCategory (ModuleCat.{max uR uA v} S) :=
+    ModuleCat.liftedModuleMonoidal.{uA, max uR v}
   obtain ⟨z, rfl, rfl⟩ := ha
   obtain ⟨w, rfl, rfl⟩ := hb
   obtain ⟨t, ht, hc⟩ := c.maps_cycles
@@ -323,7 +328,8 @@ lemma homologyRep_homotopy {K L : ChainComplex (ModuleCat.{max u v} R) ℕ}
     a = HomologicalComplex.homologyMap f n c := homologyRep_eq ha (homologyRep_map f hc)
     _ = HomologicalComplex.homologyMap g n c := congrArg (fun t => t c) (H.homologyMap_eq n)
     _ = b := homologyRep_eq (homologyRep_map g hc) hb
-
+-- The tensor differential is checked on one homogeneous summand.
+set_option backward.isDefEq.respectTransparency false in
 private lemma tensor_cycles_d
     (K L : ChainComplex (ModuleCat.{max u v} R) ℕ)
     (p q n j : ℕ) (h : p + q = n) :
@@ -369,17 +375,19 @@ lemma homologyRep_tensor_cycle
 
 private theorem moduleTensorMap_eq {M M' N N' : ModuleCat.{max u v} R}
     (f : M ⟶ M') (g : N ⟶ N') :
-    TorCrossProduct.moduleTensorMap.{u, v} f g = f ⊗ₘ g := by
+    TorCrossProduct.moduleTensorMap.{v, u, v} f g = f ⊗ₘ g := by
   apply ModuleCat.hom_ext
   apply TensorProduct.ext
   ext x y
   rfl
-
+set_option maxHeartbeats 2000000 in
+-- Comparing the homology maps unfolds nested tensor-complex constructions.
+set_option backward.isDefEq.respectTransparency false in
 private theorem homologyProduct_naturality
     {K L K' L' : ChainComplex (ModuleCat.{max u v} R) ℕ}
     (f : K ⟶ K') (g : L ⟶ L') (n m : ℕ)
-    (c : TorCrossProduct.ChainHomologyProduct.{u, v} R K L n m)
-    (d : TorCrossProduct.ChainHomologyProduct.{u, v} R K' L' n m) :
+    (c : TorCrossProduct.ChainHomologyProduct.{v, u, v} R K L n m)
+    (d : TorCrossProduct.ChainHomologyProduct.{v, u, v} R K' L' n m) :
     c.map ≫ HomologicalComplex.homologyMap (f ⊗ₘ g) (n + m) =
       (HomologicalComplex.homologyMap f n ⊗ₘ HomologicalComplex.homologyMap g m) ≫ d.map := by
   obtain ⟨z, hz, hc⟩ := c.maps_cycles
@@ -437,7 +445,7 @@ private theorem product_comp_map_resolution
     (RingTheory.TorProducts.torProduct.{uR, uA, v} R A n m).app (M, N) ≫
       (RingTheory.TorProducts.torBaseChange.{uR, uA, v} R A (n + m)).map q ≫
       (U.isoLeftDerivedObj (extensionScalars (algebraMap R A)) (n + m)).hom =
-    TorCrossProduct.moduleTensorMap.{uA, max uR v}
+    TorCrossProduct.moduleTensorMap.{uR, uA, v}
       (P.isoLeftDerivedObj (extensionScalars (algebraMap R A)) n).hom
       (Q.isoLeftDerivedObj (extensionScalars (algebraMap R A)) m).hom ≫
       c.cohomologyProduct.map ≫ HomologicalComplex.homologyMap
@@ -456,6 +464,8 @@ private theorem product_comp_map_resolution
   erw [Category.assoc, Category.assoc, Category.assoc]
 
 
+-- Comparing the total tensor products requires additional reductions.
+set_option backward.isDefEq.respectTransparency false in
 theorem product_comp_map_resolution_of_normalized
     (R : Type uR) (A : Type uA) [CommRing R] [CommRing A] [Algebra R A]
     (n m : ℕ) (M N Z : ModuleCat.{max uR uA v} R)
@@ -466,14 +476,14 @@ theorem product_comp_map_resolution_of_normalized
     (U : ProjectiveResolution Z)
     (c : TorCrossProduct.ResolutionModel.{uR, uA, v} R A (algebraMap R A) n m
       (RingTheory.TorProducts.torProduct.{uR, uA, v} R A n m) M N P Q T)
-    (ν : TorCrossProduct.chainTensor.{uR, max uA v} P.complex Q.complex ⟶ U.complex)
+    (ν : TorCrossProduct.chainTensor.{uA, uR, v} P.complex Q.complex ⟶ U.complex)
     (hν : HomologicalComplex.ιMapBifunctor P.complex Q.complex
       (ModuleCat.moduleTensorLarge.{uR, max uA v} R) (ComplexShape.down ℕ) 0 0 0 rfl ≫
-      ν.f 0 ≫ U.π.f 0 = TorCrossProduct.moduleTensorMap.{uR, max uA v} (P.π.f 0) (Q.π.f 0) ≫ q) :
+      ν.f 0 ≫ U.π.f 0 = TorCrossProduct.moduleTensorMap.{uA, uR, v} (P.π.f 0) (Q.π.f 0) ≫ q) :
     (RingTheory.TorProducts.torProduct.{uR, uA, v} R A n m).app (M, N) ≫
       (RingTheory.TorProducts.torBaseChange.{uR, uA, v} R A (n + m)).map q ≫
       (U.isoLeftDerivedObj (extensionScalars (algebraMap R A)) (n + m)).hom =
-    TorCrossProduct.moduleTensorMap.{uA, max uR v}
+    TorCrossProduct.moduleTensorMap.{uR, uA, v}
       (P.isoLeftDerivedObj (extensionScalars (algebraMap R A)) n).hom
       (Q.isoLeftDerivedObj (extensionScalars (algebraMap R A)) m).hom ≫
       c.cohomologyProduct.map ≫ HomologicalComplex.homologyMap
@@ -482,8 +492,7 @@ theorem product_comp_map_resolution_of_normalized
             (ComplexShape.down ℕ)).map ν) (n + m) := by
   let : MonoidalCategory (ModuleCat.{max uR uA v} R) :=
     ModuleCat.liftedModuleMonoidal.{uR, max uA v}
-  have (i : ℕ) :
-      Projective ((TorCrossProduct.chainTensor.{uR, max uA v} P.complex Q.complex).X i) :=
+  have (i : ℕ) : Projective ((TorCrossProduct.chainTensor.{uA, uR, v} P.complex Q.complex).X i) :=
     projective_tensor_complex_X.{uR, max uA v} P.complex Q.complex i
   obtain ⟨h⟩ := homotopy_of_comp_π_eq U
     (c.μ ≫ ProjectiveResolution.lift q T U) ν (by
@@ -499,7 +508,7 @@ theorem product_comp_map_resolution_of_normalized
           (ModuleCat.moduleTensorLarge.{uR, max uA v} R) (ComplexShape.down ℕ) 0 0 0 rfl ≫
           c.μ.f 0 ≫ T.π.f 0) ≫ q := by
             simp only [Category.assoc, ProjectiveResolution.lift_commutes_zero]
-        _ = TorCrossProduct.moduleTensorMap.{uR, max uA v} (P.π.f 0) (Q.π.f 0) ≫ q :=
+        _ = TorCrossProduct.moduleTensorMap.{uA, uR, v} (P.π.f 0) (Q.π.f 0) ≫ q :=
           congrArg (fun t => t ≫ q) c.μ_zero
         _ = _ := hν.symm)
   rw [product_comp_map_resolution.{uR, uA, v} R A n m M N Z q P Q T U c]

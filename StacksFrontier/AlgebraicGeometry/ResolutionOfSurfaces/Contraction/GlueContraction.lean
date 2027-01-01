@@ -251,15 +251,15 @@ theorem isContractionOfExceptionalCurve_of_openImmersion {X X' V' : Scheme.{u}} 
       rcases hmem (b.base x) with h | h
       · refine ⟨true, ?_⟩
         rw [Scheme.Opens.range_ι]
-        change x ∈ U₀
+        show x ∈ U₀
         rw [← hpre]
         exact h
       · exact ⟨false, by rw [Scheme.Opens.range_ι]; exact h⟩
     · cases t
-      · change D.comap (b ⁻¹ᵁ W).ι = (I.comap b).comap (b ⁻¹ᵁ W).ι
+      · show D.comap (b ⁻¹ᵁ W).ι = (I.comap b).comap (b ⁻¹ᵁ W).ι
         rw [hDW, ← Scheme.IdealSheafData.comap_comp, ← morphismRestrict_ι,
           Scheme.IdealSheafData.comap_comp, hIW, Scheme.IdealSheafData.comap_top]
-      · change D.comap U₀.ι = (I.comap b).comap U₀.ι
+      · show D.comap U₀.ι = (I.comap b).comap U₀.ι
         rw [hDc, ← Scheme.IdealSheafData.comap_comp, hjc, Scheme.IdealSheafData.comap_comp,
           hIj]
   have hcart : Stacks.Divisors.IsEffectiveCartierDivisor (I.comap b) := hDI ▸ hD
@@ -280,7 +280,7 @@ theorem isContractionOfExceptionalCurve_of_openImmersion {X X' V' : Scheme.{u}} 
     (top_le_iff.1 fun y _ => by
       rcases hmem ((blowUpToBase I).base y) with h | h
       · refine Or.inl ?_
-        change y ∈ Set.range hj.base
+        show y ∈ Set.range hj.base
         rw [hjrange]
         exact h
       · exact Or.inr h)
@@ -294,7 +294,7 @@ theorem isContractionOfExceptionalCurve_of_openImmersion {X X' V' : Scheme.{u}} 
     let C : X'.Opens := I.support.compl
     have hWle : W ≤ C := by
       intro y hy
-      change y ∉ (I.support : Set X')
+      show y ∉ (I.support : Set X')
       rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
       rintro rfl
       exact hzW hy
@@ -312,12 +312,12 @@ theorem isContractionOfExceptionalCurve_of_openImmersion {X X' V' : Scheme.{u}} 
     have hpreO : g ⁻¹ᵁ hj.opensRange = U₀ := by
       rw [← hpre]
       ext x
-      change g.base x ∈ Set.range hj.base ↔ _
+      show g.base x ∈ Set.range hj.base ↔ _
       rw [hjrange]
       rfl
     have hrange : Set.range (U₀.ι ≫ g).base ⊆ Set.range hj.base := by
       rintro _ ⟨x, rfl⟩
-      have hx : U₀.ι.base x ∈ g ⁻¹ᵁ hj.opensRange := by rw [hpreO]; exact x.property
+      have hx : U₀.ι.base x ∈ g ⁻¹ᵁ hj.opensRange := by rw [hpreO]; exact x.2
       exact hx
     let g₀ := IsOpenImmersion.lift hj (U₀.ι ≫ g) hrange
     have hg₀ : g₀ ≫ blowUpToBase
@@ -326,7 +326,7 @@ theorem isContractionOfExceptionalCurve_of_openImmersion {X X' V' : Scheme.{u}} 
         Category.assoc, hjc]
     have hcart' : Stacks.Blowup.IsCartierOver
         (Scheme.IdealSheafData.vanishingIdeal (⟨{v}, hv⟩ : Closeds V')) (Over.mk c) := by
-      change Stacks.Divisors.IsEffectiveCartierDivisor
+      show Stacks.Divisors.IsEffectiveCartierDivisor
         ((Scheme.IdealSheafData.vanishingIdeal (⟨{v}, hv⟩ : Closeds V')).comap c)
       rw [← hDc]
       exact Stacks.Divisors.isPullbackDefined_of_flat U₀.ι D hD
@@ -336,7 +336,7 @@ theorem isContractionOfExceptionalCurve_of_openImmersion {X X' V' : Scheme.{u}} 
     have heq : g ∣_ hj.opensRange = (X.isoOfEq hpreO).hom ≫ g₀ ≫ hj.isoOpensRange.hom := by
       rw [← cancel_mono hj.opensRange.ι, morphismRestrict_ι, Category.assoc, Category.assoc,
         Scheme.Hom.isoOpensRange_hom_ι, IsOpenImmersion.lift_fac, Scheme.isoOfEq_hom_ι_assoc]
-    change IsIso (g ∣_ hj.opensRange)
+    show IsIso (g ∣_ hj.opensRange)
     rw [heq]
     infer_instance
 
@@ -378,13 +378,13 @@ theorem exists_isContractionOfExceptionalCurve_of_chart {X V' : Scheme.{u}} [IsN
     (Scheme.IdealSheafData.coe_support_vanishingIdeal _) ε hε
   let i₁ : O'.toScheme ⟶ V' := O'.ι ≫ c
   have : IsOpenImmersion i₁ := by
-    change IsOpenImmersion (O'.ι ≫ c)
+    show IsOpenImmersion (O'.ι ≫ c)
     rw [← morphismRestrict_ι c V'']
     infer_instance
   have hrange₂ : Set.range (O'.ι ≫ U₀.ι).base ⊆ Set.range W₀.ι.base := by
     rintro _ ⟨y, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact (hO' _).1 y.property
+    exact (hO' _).1 y.2
   let i₂ : O'.toScheme ⟶ W₀.toScheme := IsOpenImmersion.lift W₀.ι (O'.ι ≫ U₀.ι) hrange₂
   have hi₂ : i₂ ≫ W₀.ι = O'.ι ≫ U₀.ι := IsOpenImmersion.lift_fac _ _ _
   have : IsOpenImmersion i₂ := by
@@ -426,7 +426,7 @@ theorem exists_isContractionOfExceptionalCurve_of_chart {X V' : Scheme.{u}} [IsN
       obtain ⟨o, -, ho⟩ := (pushout_inl_eq_inr_iff i₁ i₂ y ⟨x, hxW⟩).1 hy'
       have := base_apply_eq_of_comp_eq hi₂ o
       rw [ho] at this
-      exact hxU (by rw [show x = W₀.ι.base ⟨x, hxW⟩ from rfl, this]; exact (O'.ι.base o).property)
+      exact hxU (by rw [show x = W₀.ι.base ⟨x, hxW⟩ from rfl, this]; exact (O'.ι.base o).2)
     · intro hxU
       exact ⟨c.base ⟨x, hxU⟩, (hbUx ⟨x, hxU⟩).symm⟩
   have hpreK : b ⁻¹ᵁ k.opensRange = W₀ := by
@@ -443,7 +443,7 @@ theorem exists_isContractionOfExceptionalCurve_of_chart {X V' : Scheme.{u}} [IsN
         rw [hw, ← hcx]
         exact (hbUx ⟨x, hxU⟩).symm
       obtain ⟨o, ho, -⟩ := (pushout_inl_eq_inr_iff i₁ i₂ v w).1 hw'
-      exact o.property ho
+      exact o.2 ho
     · intro hxW
       exact ⟨⟨x, hxW⟩, (hbWx ⟨x, hxW⟩).symm⟩
   have hcovX' : j.opensRange ⊔ k.opensRange = ⊤ :=
@@ -456,9 +456,9 @@ theorem exists_isContractionOfExceptionalCurve_of_chart {X V' : Scheme.{u}} [IsN
           (isOpenCover_cond_of_sup_eq_top hcovX'))]
       intro t
       cases t
-      · change IsLocallyNoetherian k.opensRange.toScheme
+      · show IsLocallyNoetherian k.opensRange.toScheme
         exact isLocallyNoetherian_of_isOpenImmersion k.isoOpensRange.inv
-      · change IsLocallyNoetherian j.opensRange.toScheme
+      · show IsLocallyNoetherian j.opensRange.toScheme
         exact isLocallyNoetherian_of_isOpenImmersion j.isoOpensRange.inv
     have : CompactSpace (pushout i₁ i₂ : Scheme.{u}) := by
       have hW₀c : CompactSpace W₀.toScheme :=
@@ -481,7 +481,7 @@ theorem exists_isContractionOfExceptionalCurve_of_chart {X V' : Scheme.{u}} [IsN
     infer_instance
   have hDK : D.comap (b ⁻¹ᵁ k.opensRange).ι = ⊤ := by
     rw [hpreK]
-    exact comap_eq_top_of_forall_notMem_support D W₀.ι fun y => (hmemW₀ _).1 y.property
+    exact comap_eq_top_of_forall_notMem_support D W₀.ι fun y => (hmemW₀ _).1 y.2
   exact ⟨pushout i₁ i₂, b, j, k, inferInstance, inferInstance, hbU, hbW, hpreJ, hpreK, hcovX',
     hbK, isContractionOfExceptionalCurve_of_openImmersion D hD hne b U₀ c hc j hbU hpreJ
       k.opensRange hcovX' hbK hDK⟩

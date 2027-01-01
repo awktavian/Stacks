@@ -59,7 +59,8 @@ attribute [local instance]
 
 attribute [local implicit_reducible] structureSheafRing
   StacksDraft.KFlat.modulePullback StacksDraft.KFlat.modulePushforward
-  Stacks.SheafOfModules.Tensor.ringSheaf
+  Stacks.SheafOfModules.Tensor.ringSheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Presheaf.IsSheaf TopCat.Sheaf
 
 /-- The total tensor complex, on a pair of morphisms of complexes of `𝒪_X`-modules, restricted
 to the summand indexed by `(i, j)`: it is the tensor product of the two components followed by
@@ -116,7 +117,7 @@ theorem ιMapBifunctor_naiveCupProduct_f (i j n : ℤ)
         (ComplexShape.up ℤ) i j n h) := by
   let adj := RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction f
   rw [naiveCupProduct_eq_unit_comp, HomologicalComplex.comp_f]
-  change _ ≫ adj.unit.app _ ≫ (StacksDraft.KFlat.modulePushforward f).map
+  show _ ≫ adj.unit.app _ ≫ (StacksDraft.KFlat.modulePushforward f).map
     ((naiveCupProductTranspose f K M).f n) = _
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (· ≫ (StacksDraft.KFlat.modulePushforward f).map
@@ -125,7 +126,7 @@ theorem ιMapBifunctor_naiveCupProduct_f (i j n : ℤ)
         ((pushforwardComplex f).obj M) (Stacks.SheafOfModules.Tensor.sheafTensor Y.sheaf)
         (ComplexShape.up ℤ) i j n h))).trans ?_
   refine (Category.assoc _ _ _).trans ?_
-  change adj.unit.app _ ≫ (StacksDraft.KFlat.modulePushforward f).map
+  show adj.unit.app _ ≫ (StacksDraft.KFlat.modulePushforward f).map
       ((StacksDraft.KFlat.modulePullback f).map (HomologicalComplex.ιMapBifunctor
         ((pushforwardComplex f).obj K) ((pushforwardComplex f).obj M)
         (Stacks.SheafOfModules.Tensor.sheafTensor Y.sheaf) (ComplexShape.up ℤ) i j n h)) ≫

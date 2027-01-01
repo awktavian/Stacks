@@ -105,8 +105,8 @@ are isomorphisms of their global sections data.** -/
 def globalDatumIsoEquiv :
     {γ : SheafGradedAlgebraHom A B // ∀ n : ℤ, IsIso (γ.app n)} ≃
       GradedMulDatum.Iso A.globalDatum B.globalDatum where
-  toFun γ := GradedMulDatum.Iso.ofBijective γ.val.globalDatumHom
-    ((forall_isIso_app_iff γ.val).1 γ.property)
+  toFun γ := GradedMulDatum.Iso.ofBijective γ.1.globalDatumHom
+    ((forall_isIso_app_iff γ.1).1 γ.2)
   invFun I := ⟨globalDatumHomEquiv.symm I.hom, (forall_isIso_app_iff _).2 fun n => by
     refine Function.bijective_iff_has_inverse.2 ⟨I.inv.app n, fun x => ?_, fun y => ?_⟩
     · refine Eq.trans ?_ (I.hom_inv n x)
@@ -115,9 +115,9 @@ def globalDatumIsoEquiv :
     · refine Eq.trans ?_ (I.inv_hom n y)
       exact ofGlobalSections_app_app_top (A := A) (B := B) I.hom.app I.hom.app_mul I.hom.app_one n
         (I.inv.app n y)⟩
-  left_inv γ := Subtype.ext (globalDatumHomEquiv.symm_apply_apply γ.val)
+  left_inv γ := Subtype.ext (globalDatumHomEquiv.symm_apply_apply γ.1)
   right_inv I := GradedMulDatum.Iso.ext (by
-    simp only
+    simp only [GradedMulDatum.Iso.ofBijective_hom]
     exact globalDatumHomEquiv.apply_symm_apply I.hom)
 
 /-- In degree `n`, the isomorphism `globalDatumIsoEquiv γ` is the map of global sections of
@@ -126,7 +126,7 @@ def globalDatumIsoEquiv :
 theorem globalDatumIsoEquiv_hom_app
     (γ : {γ : SheafGradedAlgebraHom A B // ∀ n : ℤ, IsIso (γ.app n)}) (n : ℕ)
     (a : Γ(A.piece (n : ℤ), ⊤)) :
-    (globalDatumIsoEquiv γ).hom.app n a = (γ.val.app n).app ⊤ a := rfl
+    (globalDatumIsoEquiv γ).hom.app n a = (γ.1.app n).app ⊤ a := rfl
 
 end RelativeProjMapDomain.SheafGradedAlgebraHom
 

@@ -197,7 +197,7 @@ public def derivedExtensionScalars (f : R →+* A)
   letI : (ModuleCat.extendScalars.{uR, uA, max uA (max uR v)} f).IsLeftAdjoint :=
     (ModuleCat.extendRestrictScalarsAdj.{max uR v, uR, uA} f).isLeftAdjoint
   letI : (ModuleCat.extendScalars.{uR, uA, max uA (max uR v)} f).Additive :=
-    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
       (by change PreservesFiniteColimits _; infer_instance)
   exact (DerivedCategory.minusToPlusOp (ModuleCat.{max uA (max uR v)} R) ⋙
     (ModuleCat.extendScalars.{uR, uA, max uA (max uR v)} f).op.rightDerivedFunctorPlus ⋙
@@ -221,7 +221,7 @@ public instance extensionOfScalarsComplex_commShift (f : R →+* A)
   letI : (ModuleCat.extendScalars.{uR, uA, max uA (max uR v)} f).IsLeftAdjoint :=
     (ModuleCat.extendRestrictScalarsAdj.{max uR v, uR, uA} f).isLeftAdjoint
   letI : (ModuleCat.extendScalars.{uR, uA, max uA (max uR v)} f).Additive :=
-    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
       (by change PreservesFiniteColimits _; infer_instance)
   exact inferInstanceAs
     (((ModuleCat.extendScalars.{uR, uA, max uA (max uR v)} f).mapHomologicalComplex
@@ -361,7 +361,7 @@ public lemma isRightKanExtension_precomp_of_fullyFaithful
     dsimp only [RightExtension.precomp]
     infer_instance
   let h := (IsTerminal.isTerminalIffObj (RightExtension.precomp L F E)
-    (RightExtension.mk G α)).toFun (G.isUniversalOfIsRightKanExtension α)
+    (RightExtension.mk G α)).1 (G.isUniversalOfIsRightKanExtension α)
   exact ⟨⟨IsTerminal.ofIso h (CostructuredArrow.isoMk (Iso.refl G))⟩⟩
 
 
@@ -388,6 +388,7 @@ variable {C D H : Type*} [Category* C] [Category* D] [Category* H]
   [LF.IsLeftDerivedFunctor α W]
   (B : Type*) [AddGroup B] [HasShift C B] [HasShift D B] [HasShift H B]
   [W.IsCompatibleWithShift B] [F.CommShift B] [L.CommShift B]
+set_option backward.isDefEq.respectTransparency false in
 /-- A total left derived functor commutes with the shift functors, as soon as the functor it
 derives and the localization functor do and the weak equivalences are stable under shift.
 Read in the opposite categories this is the corresponding statement for a right derived
@@ -408,6 +409,7 @@ private def leftDerivedCommShift : LF.CommShift B := by
   let : LFo.CommShift B := Functor.IsRightDerivedFunctor.commShift LFo αo Wo B
   exact Functor.commShiftUnop B LF
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The counit of a total left derived functor is compatible with the commutation with shifts of
 `leftDerivedCommShift`. -/
 private lemma leftDerivedCommShift_compatibility :
@@ -471,7 +473,7 @@ theorem single_tlmHC_zsumm {R : Type u} [CommRing R] (N : ModuleCat.{max u v} R)
 
 /-- An antidiagonal index with first coordinate `0` is the index `(0, j)`. -/
 private theorem antidiagonal_eq_zero_left {j : ℤ}
-    (b : ↑((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})) (hi : b.val.1 = 0) :
+    (b : ↑((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})) (hi : b.1.1 = 0) :
     b = ⟨(0, j), by simp⟩ := by
   obtain ⟨⟨i₁, i₂⟩, hb⟩ := b
   simp only [Set.mem_preimage, Set.mem_singleton_iff] at hb hi
@@ -483,7 +485,7 @@ private theorem antidiagonal_eq_zero_left {j : ℤ}
 object of the degreewise complex `(tensorLeft N).mapHomologicalComplex C`. -/
 theorem single_tlmHC_objeq {R : Type u} [CommRing R] (N : ModuleCat.{max u v} R)
     (C : CochainComplex (ModuleCat.{max u v} R) ℤ) (j : ℤ)
-    (b : ↑((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})) (hi : b.val.1 = 0) :
+    (b : ↑((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})) (hi : b.1.1 = 0) :
     (((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{max u v} R)) ℤ ℤ).obj
       ((CochainComplex.singleFunctor (ModuleCat.{max u v} R) 0).obj N).X).obj C.X).mapObjFun
         (fun x => x.1 + x.2) j b
@@ -508,7 +510,7 @@ noncomputable def single_tlmHC_comps {R : Type u} [CommRing R] (N : ModuleCat.{m
   have iLHS : IsColimit (Z.cofanMapObj p j) := Z.isColimitCofanMapObj p j
   have h0 : p (0, j) = j := by change (0:ℤ) + j = j; ring
   let injFn : (b : ↑(p ⁻¹' {j})) → Z.mapObjFun p j b ⟶ RHS :=
-    fun b => if hi : b.val.1 = 0 then eqToHom (single_tlmHC_objeq N C j b hi) else 0
+    fun b => if hi : b.1.1 = 0 then eqToHom (single_tlmHC_objeq N C j b hi) else 0
   refine
     { hom := Cofan.IsColimit.desc iLHS injFn
       inv := Z.ιMapObj p (0, j) j h0
@@ -518,7 +520,7 @@ noncomputable def single_tlmHC_comps {R : Type u} [CommRing R] (N : ModuleCat.{m
     intro b
     rw [← Category.assoc, Cofan.IsColimit.fac iLHS injFn b]
     erw [Category.comp_id]
-    by_cases hi : b.val.1 = 0
+    by_cases hi : b.1.1 = 0
     · obtain ⟨⟨i₁, i₂⟩, hb⟩ := b
       simp only [Set.mem_preimage, Set.mem_singleton_iff] at hb
       dsimp only [p] at hb
@@ -531,7 +533,7 @@ noncomputable def single_tlmHC_comps {R : Type u} [CommRing R] (N : ModuleCat.{m
       rw [show (eqToHom (single_tlmHC_objeq N C i₂ ⟨(0, i₂), hb⟩ rfl)) = 𝟙 _ from rfl,
           Category.id_comp]
       rfl
-    · exact (single_tlmHC_zsumm N C b.val.1 b.val.2 hi).eq_of_src _ _
+    · exact (single_tlmHC_zsumm N C b.1.1 b.1.2 hi).eq_of_src _ _
   · rw [show Z.ιMapObj p (0, j) j h0 = (Z.cofanMapObj p j).inj ⟨(0, j), h0⟩ from rfl,
       Cofan.IsColimit.fac iLHS injFn ⟨(0, j), h0⟩]
     change injFn ⟨(0, j), h0⟩ = 𝟙 RHS
@@ -556,7 +558,7 @@ theorem single_tlmHC_comm {R : Type u} [CommRing R] (N : ModuleCat.{max u v} R)
   have iLHS : IsColimit (Z.cofanMapObj p i) := Z.isColimitCofanMapObj p i
   apply Cofan.IsColimit.hom_ext iLHS
   intro b
-  by_cases hi : b.val.1 = 0
+  by_cases hi : b.1.1 = 0
   · obtain rfl := antidiagonal_eq_zero_left b hi
     obtain rfl : i + 1 = j := hij
     have hb : (0:ℤ) + i = i := zero_add i
@@ -599,7 +601,7 @@ theorem single_tlmHC_comm {R : Type u} [CommRing R] (N : ModuleCat.{max u v} R)
         ≫ (single_tlmHC_comps N C (i+1)).hom = 𝟙 _ from (single_tlmHC_comps N C (i+1)).inv_hom_id]
     rw [Category.comp_id]
     rfl
-  · exact (single_tlmHC_zsumm N C b.val.1 b.val.2 hi).eq_of_src _ _
+  · exact (single_tlmHC_zsumm N C b.1.1 b.1.2 hi).eq_of_src _ _
 
 set_option maxHeartbeats 1000000 in
 -- Identifying the total-complex components unfolds the lifted tensor structure.
@@ -647,6 +649,7 @@ end TensorSingle
 section BaseChange
 variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A]
 open MonoidalCategory
+set_option backward.isDefEq.respectTransparency false
 /-- Extension of scalars along `f : R →+* A` followed by restriction of scalars is tensoring with
 `A`, viewed as an `R`-module in the common module universe. -/
 private def extensionUnderlyingIso (f : R →+* A) :
@@ -871,6 +874,7 @@ private lemma maps_t_le_of_comparison_projective (f : R →+* A)
 
 end BaseChange
 section ComplexComparison
+set_option backward.isDefEq.respectTransparency false
 /-- A comparison from a functor on the derived category to a functor on complexes which is
 invertible on K-flat complexes exhibits the former as the total left derived functor of the
 latter, provided the functor on complexes factors through the homotopy category. -/
@@ -985,6 +989,7 @@ end Transport
 section PlusComparison
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
   [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C]
+set_option backward.isDefEq.respectTransparency false
 /-- A functor on the unbounded derived category which receives an invertible comparison from a
 left exact functor on bounded-below complexes of injectives agrees with the bounded-below
 right derived functor after including into the unbounded derived category. -/
@@ -1036,6 +1041,7 @@ section BoundedComparison
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
   [HasDerivedCategory C] [HasDerivedCategory D]
   [HasDerivedCategory Cᵒᵖ] [HasDerivedCategory Dᵒᵖ]
+set_option backward.isDefEq.respectTransparency false
 /-- The transported unit of a left derived functor is invertible on bounded-below complexes of
 injective objects of the opposite category: those are the opposites of bounded-above
 complexes of projectives, where the original counit is invertible by hypothesis. -/
@@ -1158,7 +1164,7 @@ public def TotalDerivedExtensionScalars.extendsBounded {f : R →+* A}
   let E := ModuleCat.extendScalars.{uR, uA, max v uR uA} f
   let : E.IsLeftAdjoint :=
     (ModuleCat.extendRestrictScalarsAdj.{max v uR, uR, uA} f).isLeftAdjoint
-  have : E.Additive := CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+  have : E.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
     (by change PreservesFiniteColimits E; infer_instance)
   let Q := HomotopyCategory.quotient (ModuleCat.{max v uR uA} R) (.up ℤ)
   let T := (whiskeringLeft _ _ (DerivedCategory (ModuleCat.{max v uR uA} A))).obj Q
@@ -1194,7 +1200,7 @@ public theorem totalDerivedExtensionScalars_exists (f : R →+* A)
   let E := ModuleCat.extendScalars.{uR, uA, max v uR uA} f
   let : E.IsLeftAdjoint :=
     (ModuleCat.extendRestrictScalarsAdj.{max v uR, uR, uA} f).isLeftAdjoint
-  have : E.Additive := CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+  have : E.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
     (by change PreservesFiniteColimits E; infer_instance)
   obtain ⟨F, α, hF, hα⟩ := exists_leftDerivedExtension.{uR, uA, v} f
   have := hF

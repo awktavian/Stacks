@@ -67,16 +67,15 @@ a single regular function on `V`.
 This is `AlgebraicGeometry.Space.isSheaf_globalSections`, Stacks 03G6, with the sections and the
 restrictions spelled as `AlgebraicGeometry.Space.chartRing` and
 `AlgebraicGeometry.Space.chartRestrict`. -/
-theorem exists_chartRestrict_eq_of_sieve (V : SmallEtale B S hS X.obj) (T : Sieve V)
-    (hT : T ∈ SmallEtale.topology B S hS X.obj V)
-    (c : ∀ ⦃W : SmallEtale B S hS X.obj⦄ (k : W ⟶ V),
-        T.arrows k → chartRing B S hS X.obj X.property W)
-    (hc : ∀ ⦃W W' : SmallEtale B S hS X.obj⦄ (k : W ⟶ V) (g : W' ⟶ W) (hk : T.arrows k),
-      c (g ≫ k) (T.downward_closed hk g) = chartRestrict (hF := X.property) g (c k hk)) :
-    ∃ r : chartRing B S hS X.obj X.property V,
-      ∀ ⦃W : SmallEtale B S hS X.obj⦄ (k : W ⟶ V) (hk : T.arrows k),
-        chartRestrict (hF := X.property) k r = c k hk := by
-  obtain ⟨r, hr, -⟩ := isSheaf_globalSections B S hS X.obj T hT (fun _ k hk ↦ c k hk)
+theorem exists_chartRestrict_eq_of_sieve (V : SmallEtale B S hS X.1) (T : Sieve V)
+    (hT : T ∈ SmallEtale.topology B S hS X.1 V)
+    (c : ∀ ⦃W : SmallEtale B S hS X.1⦄ (k : W ⟶ V), T.arrows k → chartRing B S hS X.1 X.2 W)
+    (hc : ∀ ⦃W W' : SmallEtale B S hS X.1⦄ (k : W ⟶ V) (g : W' ⟶ W) (hk : T.arrows k),
+      c (g ≫ k) (T.downward_closed hk g) = chartRestrict (hF := X.2) g (c k hk)) :
+    ∃ r : chartRing B S hS X.1 X.2 V,
+      ∀ ⦃W : SmallEtale B S hS X.1⦄ (k : W ⟶ V) (hk : T.arrows k),
+        chartRestrict (hF := X.2) k r = c k hk := by
+  obtain ⟨r, hr, -⟩ := isSheaf_globalSections B S hS X.1 T hT (fun _ k hk ↦ c k hk)
     ((Presieve.compatible_iff_sieveCompatible _).2 fun _ _ k g hk ↦ hc k g hk)
   exact ⟨r, fun _ k hk ↦ hr k hk⟩
 
@@ -90,40 +89,40 @@ Injectivity: if `r • n = r' • n` then `r|_W = r'|_W` for every member of `T`
 is separated.  Surjectivity: the local coefficients of a section `m` of `M` over `V` are unique,
 hence form a compatible family, hence glue to a regular function `r` over `V`; and `r • n = m`
 because the two agree on `T` and `M` is separated. -/
-theorem bijective_smul_of_sieve (M : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS X.obj) (n : M.val.obj (op V)) (T : Sieve V)
-    (hT : T ∈ SmallEtale.topology B S hS X.obj V)
-    (hloc : ∀ ⦃W : SmallEtale B S hS X.obj⦄ (k : W ⟶ V), T.arrows k →
-      Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦
+theorem bijective_smul_of_sieve (M : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS X.1) (n : M.val.obj (op V)) (T : Sieve V)
+    (hT : T ∈ SmallEtale.topology B S hS X.1 V)
+    (hloc : ∀ ⦃W : SmallEtale B S hS X.1⦄ (k : W ⟶ V), T.arrows k →
+      Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦
         r • chartRestrictLinear M k n) :
-    Function.Bijective fun r : chartRing B S hS X.obj X.property V ↦ r • n := by
+    Function.Bijective fun r : chartRing B S hS X.1 X.2 V ↦ r • n := by
   classical
-  have uniq : ∀ ⦃W : SmallEtale B S hS X.obj⦄ (k : W ⟶ V), T.arrows k →
-      ∀ (a b : chartRing B S hS X.obj X.property W) (m' : M.val.obj (op V)),
+  have uniq : ∀ ⦃W : SmallEtale B S hS X.1⦄ (k : W ⟶ V), T.arrows k →
+      ∀ (a b : chartRing B S hS X.1 X.2 W) (m' : M.val.obj (op V)),
         a • chartRestrictLinear M k n = chartRestrictLinear M k m' →
         b • chartRestrictLinear M k n = chartRestrictLinear M k m' → a = b :=
     fun _ k hk _ _ _ h₁ h₂ ↦ (hloc k hk).1 (h₁.trans h₂.symm)
   refine ⟨fun r r' hrr ↦ ?_, fun m ↦ ?_⟩
   · have hrr : r • n = r' • n := hrr
-    exact (isSheaf_globalSections B S hS X.obj T hT).isSeparatedFor.ext fun _ k hk ↦
+    exact (isSheaf_globalSections B S hS X.1 T hT).isSeparatedFor.ext fun _ k hk ↦
       uniq k hk _ _ (r • n) (chartRestrictLinear_smul M k r n).symm
         ((chartRestrictLinear_smul M k r' n).symm.trans (congrArg _ hrr.symm))
   · obtain ⟨c, hcspec⟩ :
-        ∃ c : ∀ ⦃W : SmallEtale B S hS X.obj⦄ (k : W ⟶ V), T.arrows k →
-            chartRing B S hS X.obj X.property W,
-          ∀ ⦃W : SmallEtale B S hS X.obj⦄ (k : W ⟶ V) (hk : T.arrows k),
+        ∃ c : ∀ ⦃W : SmallEtale B S hS X.1⦄ (k : W ⟶ V), T.arrows k →
+            chartRing B S hS X.1 X.2 W,
+          ∀ ⦃W : SmallEtale B S hS X.1⦄ (k : W ⟶ V) (hk : T.arrows k),
             c k hk • chartRestrictLinear M k n = chartRestrictLinear M k m :=
       ⟨fun _ k hk ↦ ((hloc k hk).2 (chartRestrictLinear M k m)).choose,
         fun _ k hk ↦ ((hloc k hk).2 (chartRestrictLinear M k m)).choose_spec⟩
-    have hc : ∀ ⦃W W' : SmallEtale B S hS X.obj⦄ (k : W ⟶ V) (g : W' ⟶ W) (hk : T.arrows k),
-        c (g ≫ k) (T.downward_closed hk g) = chartRestrict (hF := X.property) g (c k hk) := by
+    have hc : ∀ ⦃W W' : SmallEtale B S hS X.1⦄ (k : W ⟶ V) (g : W' ⟶ W) (hk : T.arrows k),
+        c (g ≫ k) (T.downward_closed hk g) = chartRestrict (hF := X.2) g (c k hk) := by
       intro W W' k g hk
       refine uniq (g ≫ k) (T.downward_closed hk g) _ _ m (hcspec _ _) ?_
       rw [chartRestrictLinear_comp M k g n, chartRestrictLinear_comp M k g m, ← hcspec k hk,
         chartRestrictLinear_smul M g (c k hk) (chartRestrictLinear M k n)]
     obtain ⟨r, hr⟩ := exists_chartRestrict_eq_of_sieve B S hS X V T hT c hc
     refine ⟨r, eq_of_modules_map_eq_of_sieve B S hS X M V T hT (r • n) m fun {W} k hk ↦ ?_⟩
-    change chartRestrictLinear M k (r • n) = chartRestrictLinear M k m
+    show chartRestrictLinear M k (r • n) = chartRestrictLinear M k m
     rw [chartRestrictLinear_smul M k r n, hr k hk, hcspec k hk]
 
 /-! ### The sieve of charts over which a meromorphic section is an honest free generator -/
@@ -136,18 +135,18 @@ freely over *every* chart over `Q`.
 Freeness is asked over the charts below `Q` and not only over `Q`, which is what makes the family
 of arrows downward closed, and it is the form the two statements below both produce and
 consume. -/
-def honestFreeSieve (M : Modules.{u, u} B S hS X.obj X.property)
-    (σ : MeromorphicSection.{u, u} B S hS X.obj X.property M) (C₀ : SmallEtale B S hS X.obj) :
+def honestFreeSieve (M : Modules.{u, u} B S hS X.1 X.2)
+    (σ : MeromorphicSection.{u, u} B S hS X.1 X.2 M) (C₀ : SmallEtale B S hS X.1) :
     Sieve C₀ where
   arrows Q _ := ∃ n : M.val.obj (op Q),
-    σ.eval (op Q) = toMeromorphicSectionValue B S hS X.obj X.property M Q n ∧
-      ∀ (Q' : SmallEtale B S hS X.obj) (h : Q' ⟶ Q),
-        Function.Bijective fun r : chartRing B S hS X.obj X.property Q' ↦
+    σ.eval (op Q) = toMeromorphicSectionValue B S hS X.1 X.2 M Q n ∧
+      ∀ (Q' : SmallEtale B S hS X.1) (h : Q' ⟶ Q),
+        Function.Bijective fun r : chartRing B S hS X.1 X.2 Q' ↦
           r • chartRestrictLinear M h n
   downward_closed := by
     rintro Q Q' k ⟨n, hn, hfree⟩ g
     refine ⟨chartRestrictLinear M g n,
-      eval_eq_toMeromorphicSectionValue_of_hom B S hS X.obj X.property M σ g n hn, fun Q'' h ↦ ?_⟩
+      eval_eq_toMeromorphicSectionValue_of_hom B S hS X.1 X.2 M σ g n hn, fun Q'' h ↦ ?_⟩
     rw [← chartRestrictLinear_comp M g h n]
     exact hfree Q'' (h ≫ g)
 
@@ -159,22 +158,21 @@ which produces the section `n` over the chart; over each member of the sieve `n`
 local witness, because `AlgebraicGeometry.Space.toMeromorphicSectionValue` is injective for an
 invertible module and the two have the same image; and free generation then descends by
 `AlgebraicGeometry.Space.bijective_smul_of_sieve`. -/
-theorem exists_bijective_smul_eval_eq_of_honestFreeSieve_mem (M : Modules.{u, u} B S hS X.obj
-    X.property)
+theorem exists_bijective_smul_eval_eq_of_honestFreeSieve_mem (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property M)
-    (σ : MeromorphicSection.{u, u} B S hS X.obj X.property M) (C₀ : SmallEtale B S hS X.obj)
-    (hT : honestFreeSieve B S hS X M σ C₀ ∈ SmallEtale.topology B S hS X.obj C₀) :
+    (σ : MeromorphicSection.{u, u} B S hS X.1 X.2 M) (C₀ : SmallEtale B S hS X.1)
+    (hT : honestFreeSieve B S hS X M σ C₀ ∈ SmallEtale.topology B S hS X.1 C₀) :
     ∃ n : M.val.obj (op C₀),
-      σ.eval (op C₀) = toMeromorphicSectionValue B S hS X.obj X.property M C₀ n ∧
-        Function.Bijective fun r : chartRing B S hS X.obj X.property C₀ ↦ r • n := by
+      σ.eval (op C₀) = toMeromorphicSectionValue B S hS X.1 X.2 M C₀ n ∧
+        Function.Bijective fun r : chartRing B S hS X.1 X.2 C₀ ↦ r • n := by
   obtain ⟨n, hn⟩ := exists_eval_eq_toMeromorphicSectionValue_of_sieve B S hS X M hM σ C₀ _ hT
     fun {_} _ hk ↦ ⟨hk.choose, hk.choose_spec.1⟩
   refine ⟨n, hn, bijective_smul_of_sieve B S hS X M C₀ n _ hT fun {Q} k hk ↦ ?_⟩
   obtain ⟨m, hm, hmfree⟩ := hk
   have hrestrict : chartRestrictLinear M k n = m :=
     injective_toMeromorphicSectionValue B S hS X M hM Q
-      ((eval_eq_toMeromorphicSectionValue_of_hom B S hS X.obj X.property M σ k n hn).symm.trans hm)
+      ((eval_eq_toMeromorphicSectionValue_of_hom B S hS X.1 X.2 M σ k n hn).symm.trans hm)
   rw [hrestrict]
   simpa only [chartRestrictLinear_id M Q m] using hmfree Q (𝟙 Q)
 

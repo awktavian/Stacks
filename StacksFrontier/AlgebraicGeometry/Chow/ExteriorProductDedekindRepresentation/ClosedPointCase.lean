@@ -103,18 +103,18 @@ theorem gysinCycleMap_apply {Y : Scheme.{u}} (q : Y ⟶ C.S) [LocallyOfFiniteTyp
       (Stacks.Divisors.zeroScheme Y L σ).subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback (Stacks.Divisors.zeroScheme Y L σ).subschemeι).obj L))
     (δ : CycleGroup C q (k + 1)) (d : (Stacks.Divisors.zeroScheme Y L σ).subscheme) :
-    (gysinCycleMap C q k L σ htriv δ).val d = ∑ᶠ i : cycleSupportIndex δ, δ.val i.val *
+    (gysinCycleMap C q k L σ htriv δ).1 d = ∑ᶠ i : cycleSupportIndex δ, δ.1 i.1 *
       (open Classical in
-        if Stacks.Divisors.zeroScheme Y L σ ≤ integralComponentAt i.val then 0 else
+        if Stacks.Divisors.zeroScheme Y L σ ≤ integralComponentAt i.1 then 0 else
           closedSubschemeCycleCoeff C ((Stacks.Divisors.zeroScheme Y L σ).subschemeι ≫ q)
-            ((integralComponentAt i.val).comap
+            ((integralComponentAt i.1).comap
               (Stacks.Divisors.zeroScheme Y L σ).subschemeι).subschemeι k d) := by
   classical
-  change ((gysinCycleMapRule C q k L σ).extendCycleGroup δ).val d = _
+  show ((gysinCycleMapRule C q k L σ).extendCycleGroup δ).1 d = _
   rw [GysinChernCap.extendCycleGroup_eq_finsum_cycle]
   refine finsum_congr fun i ↦ ?_
-  change (δ.val i.val • gysinCycleMapComponent C q k L σ _ (isIntegral_integralComponentAt i.val)
-    (schemeDeltaDimension_cycleSupportIndex δ i)).val d = _
+  show (δ.1 i.1 • gysinCycleMapComponent C q k L σ _ (isIntegral_integralComponentAt i.1)
+    (schemeDeltaDimension_cycleSupportIndex δ i)).1 d = _
   split_ifs with hle
   · rw [gysinCycleMapComponent_of_le C q k L σ _ _ _ hle]
     simp
@@ -202,14 +202,14 @@ theorem gysinCycle_mul_flatPullbackWeight_eq_finsum (hS : IsDedekindChowBase C) 
     (hr : AlgebraicGeometry.RelativeDimension q r) (f : R ⟶ X) [LocallyOfFiniteType (f ≫ sX)]
     (hf : q ≫ e.hom ≫ E.subschemeι ≫ j = f) (hfpt : ∀ w, sX.base (f.base w) = s) (k : ℤ)
     (a : CycleGroup C sX (k + 1)) (δ : CycleGroup C (j ≫ sX) (k + 1))
-    (hδ : ∀ i, δ.val i = a.val (j.base i)) (Γ : CycleGroup C (E.subschemeι ≫ j ≫ sX) k)
-    (hΓ : ∀ d, Γ.val d = ∑ᶠ i : cycleSupportIndex δ, δ.val i.val *
-      (open Classical in if E ≤ integralComponentAt i.val then 0 else
+    (hδ : ∀ i, δ.1 i = a.1 (j.base i)) (Γ : CycleGroup C (E.subschemeι ≫ j ≫ sX) k)
+    (hΓ : ∀ d, Γ.1 d = ∑ᶠ i : cycleSupportIndex δ, δ.1 i.1 *
+      (open Classical in if E ≤ integralComponentAt i.1 then 0 else
         closedSubschemeCycleCoeff C (E.subschemeι ≫ j ≫ sX)
-          ((integralComponentAt i.val).comap E.subschemeι).subschemeι k d)) (w : R) :
-    Γ.val (e.hom.base (q.base w)) * flatPullbackWeight C (f ≫ sX) q (k + r) w =
+          ((integralComponentAt i.1).comap E.subschemeι).subschemeι k d)) (w : R) :
+    Γ.1 (e.hom.base (q.base w)) * flatPullbackWeight C (f ≫ sX) q (k + r) w =
       ∑ᶠ x : X, open Classical in if DominatesBaseComponent C sX x then
-        a.val x * closedSubschemeCycleCoeff C (f ≫ sX)
+        a.1 x * closedSubschemeCycleCoeff C (f ≫ sX)
           ((integralComponentAt x).comap f).subschemeι (k + r) w else 0 := by
   classical
   -- a nonzero multiplicity at `w` forces `f w` into the closure of `x`
@@ -230,12 +230,12 @@ theorem gysinCycle_mul_flatPullbackWeight_eq_finsum (hS : IsDedekindChowBase C) 
     have hclosed := (hS.exists_specializes_of_notMem_genericPoints (s := sX.base x) hdom).1
     exact hxs (hfpt w ▸ (eq_of_specializes_of_isClosed_singleton hclosed h1).symm)
   rw [hΓ, finsum_mul]
-  set F : P → ℤ := fun i ↦ δ.val i * (if E ≤ integralComponentAt i then 0 else
+  set F : P → ℤ := fun i ↦ δ.1 i * (if E ≤ integralComponentAt i then 0 else
     closedSubschemeCycleCoeff C (E.subschemeι ≫ j ≫ sX)
       ((integralComponentAt i).comap E.subschemeι).subschemeι k (e.hom.base (q.base w))) *
     flatPullbackWeight C (f ≫ sX) q (k + r) w with hF
-  refine ((finsum_subtype_eq_finsum_cond (f := F) (fun i ↦ δ.val i ≠ 0)).trans ?_)
-  have hall : ∑ᶠ (i : P) (_ : δ.val i ≠ 0), F i = ∑ᶠ i, F i := by
+  refine ((finsum_subtype_eq_finsum_cond (f := F) (fun i ↦ δ.1 i ≠ 0)).trans ?_)
+  have hall : ∑ᶠ (i : P) (_ : δ.1 i ≠ 0), F i = ∑ᶠ i, F i := by
     refine finsum_congr fun i ↦ ?_
     rw [finsum_eq_if]
     split_ifs with hi
@@ -245,7 +245,7 @@ theorem gysinCycle_mul_flatPullbackWeight_eq_finsum (hS : IsDedekindChowBase C) 
       rw [not_not.mp hi, zero_mul, zero_mul]
   rw [hall]
   set H : X → ℤ := fun x ↦ if DominatesBaseComponent C sX x then
-    a.val x * closedSubschemeCycleCoeff C (f ≫ sX)
+    a.1 x * closedSubschemeCycleCoeff C (f ≫ sX)
       ((integralComponentAt x).comap f).subschemeι (k + r) w else 0 with hH
   have hsupp : Function.support H ⊆ Set.range j.base := by
     intro x hx
@@ -273,14 +273,14 @@ theorem gysinCycle_mul_flatPullbackWeight_eq_finsum (hS : IsDedekindChowBase C) 
   · have hs' : sX.base (j.base i) = s :=
       (hEsupp i).1 ((le_integralComponentAt_iff_mem_support E i).1 hiE)
     have hdom : ¬ DominatesBaseComponent C sX (j.base i) := fun h ↦ hs (hs' ▸ h)
-    rw [ite_eq_right hdom, ite_eq_left hiE]
+    rw [if_neg hdom, if_pos hiE]
     simp
-  · rw [ite_eq_right hiE]
-    by_cases ha : a.val (j.base i) = 0
+  · rw [if_neg hiE]
+    by_cases ha : a.1 (j.base i) = 0
     · simp [ha]
-    have hδi : δ.val i ≠ 0 := by rwa [hδ]
+    have hδi : δ.1 i ≠ 0 := by rwa [hδ]
     have hi : relativeDimension C.dimensionFunction (j ≫ sX) i = k + 1 :=
-      (mem_cyclesOfDimension_iff_forall_point C _ _ δ.val).1 δ.property i hδi
+      (mem_cyclesOfDimension_iff_forall_point C _ _ δ.1).1 δ.2 i hδi
     have hiE' : i ∉ (E.support : Set P) := fun h ↦
       hiE ((le_integralComponentAt_iff_mem_support E i).2 h)
     rw [mul_assoc, closedSubschemeCycleCoeff_comap_mul_flatPullbackWeight sX j E sQ e he q r hr f
@@ -355,7 +355,7 @@ theorem flatPullback_gysinCycleMap_apply (hS : IsDedekindChowBase C) {s : C.S}
     [LocallyOfFiniteType h] [Flat h] (r : ℕ) (hr : AlgebraicGeometry.RelativeDimension h r)
     (k n : ℤ) (hn : n = k + 1) (a : CycleGroup C sX n)
     (δ : CycleGroup C (pullback.fst sX V.ι ≫ sX) (k + 1))
-    (hδ : ∀ i, δ.val i = a.val ((pullback.fst sX V.ι).base i)) (m : ℤ)
+    (hδ : ∀ i, δ.1 i = a.1 ((pullback.fst sX V.ι).base i)) (m : ℤ)
     (hm : relativeDimension C.dimensionFunction
       (h ≫ (Stacks.Divisors.zeroScheme (V : Scheme.{u}) L σ).subschemeι ≫ V.ι) (genericPoint T) = m)
     (hmr : m = r)
@@ -373,10 +373,10 @@ theorem flatPullback_gysinCycleMap_apply (hS : IsDedekindChowBase C) {s : C.S}
           (isPullback_testBaseChangeMapOfEq _ _ _ _ _) hr) k
         (properPushforward C _ _ (bivariantDivisorBaseChangeIso sX V.ι L σ).inv
           (bivariantDivisorBaseChangeIso_inv_fst_comp sX V.ι L σ) k
-          (gysinCycleMap C (pullback.fst sX V.ι ≫ sX) k _ _ htriv δ))).val w =
+          (gysinCycleMap C (pullback.fst sX V.ι ≫ sX) k _ _ htriv δ))).1 w =
       (exteriorProductDedekindCycles C sX
         (h ≫ (Stacks.Divisors.zeroScheme (V : Scheme.{u}) L σ).subschemeι ≫ V.ι) n m a
-        (fundamentalCycle C _ m)).val w := by
+        (fundamentalCycle C _ m)).1 w := by
   classical
   subst hn
   have hclosed : IsClosed ({s} : Set C.S) := (hS.exists_specializes_of_notMem_genericPoints hs).1
@@ -504,7 +504,7 @@ theorem IsDedekindChowBase.exists_lift_zeroScheme_of_notMem_genericPoints
   have _ : LocallyOfFiniteType (h ≫ D.subschemeι ≫ V.ι) := by rw [hhfac]; infer_instance
   have _ : LocallyOfFiniteType h := locallyOfFiniteType_of_comp h (D.subschemeι ≫ V.ι)
   have hnn : 0 ≤ relativeDimension C.dimensionFunction t η := by
-    change 0 ≤ C.dimensionFunction s + (Cardinal.toNat (residueTrdeg t η) : ℤ)
+    show 0 ≤ C.dimensionFunction s + (Cardinal.toNat (residueTrdeg t η) : ℤ)
     omega
   set r := (relativeDimension C.dimensionFunction t η).toNat with hrdef
   have hr : AlgebraicGeometry.RelativeDimension h r := by
@@ -513,7 +513,7 @@ theorem IsDedekindChowBase.exists_lift_zeroScheme_of_notMem_genericPoints
       Order.coheight_eq_zero.mpr fun b _ ↦ le_of_eq (Subsingleton.elim _ _)
     rw [hmax, zero_add, hhfac, relativeDimension_comp_closedImmersion, ← Category.comp_id V.ι,
       relativeDimension_opensι_comp, relativeDimension_id, hDpt]
-    change (r : ℕ∞) = ((relativeDimension C.dimensionFunction t η -
+    show (r : ℕ∞) = ((relativeDimension C.dimensionFunction t η -
       C.dimensionFunction s).toNat : ℕ∞)
     rw [hδs, sub_zero]
   exact ⟨h, inferInstance, inferInstance, r, hr, hhfac, by rw [hrdef, Int.toNat_of_nonneg hnn]⟩
@@ -523,7 +523,7 @@ to the class of a cycle is the class of a cycle with the same coefficients. -/
 theorem exists_eq_mp_eq_mk {T : Scheme.{u}} (q : T ⟶ C.S) [LocallyOfFiniteType q] {i j k : ℤ}
     (h : i = j) (hk : k = j) (x : chowGroup C q i) (ρ : CycleGroup C q k)
     (hx : x ≍ QuotientAddGroup.mk' (rationalEquivalences C q k) ρ) :
-    ∃ δ : CycleGroup C q j, δ.val = ρ.val ∧
+    ∃ δ : CycleGroup C q j, δ.1 = ρ.1 ∧
       Eq.mp (congrArg (chowGroup C q) h) x =
         QuotientAddGroup.mk' (rationalEquivalences C q j) δ := by
   subst h hk
@@ -581,7 +581,7 @@ theorem exists_cap_fundamentalChowClass_zeroScheme_eq_mk (hS : IsDedekindChowBas
     (ρ : CycleGroup C (pullback.fst sX V.ι ≫ sX) (1 - p))
     (hρ : c.cap V.ι 1 (fundamentalChowClass C (V.ι ≫ 𝟙 C.S) 1) =
       QuotientAddGroup.mk' _ ρ) :
-    ∃ δ : CycleGroup C (pullback.fst sX V.ι ≫ sX) (0 - p + 1), δ.val = ρ.val ∧
+    ∃ δ : CycleGroup C (pullback.fst sX V.ι ≫ sX) (0 - p + 1), δ.1 = ρ.1 ∧
       c.cap ((Stacks.Divisors.zeroScheme (V : Scheme.{u}) L σ).subschemeι ≫ V.ι) 0
           (fundamentalChowClass C
             (((Stacks.Divisors.zeroScheme (V : Scheme.{u}) L σ).subschemeι ≫ V.ι) ≫ 𝟙 C.S) 0) =
@@ -647,7 +647,7 @@ theorem exists_cap_fundamentalChowClass_zeroScheme_eq_mk (hS : IsDedekindChowBas
     exact (congrArg (fun z ↦ (properPushforward C _ _ (bivariantDivisorBaseChangeIso sX V.ι L σ).hom
       hbaseE (0 - p) (properPushforward C _ _ (bivariantDivisorBaseChangeIso sX V.ι L σ).inv
         (bivariantDivisorBaseChangeIso_inv_fst_comp sX V.ι L σ) (0 - p)
-        (gysinCycleMap C (pullback.fst sX V.ι ≫ sX) (0 - p) _ _ htriv' δ))).val z) h3.symm).trans
+        (gysinCycleMap C (pullback.fst sX V.ι ≫ sX) (0 - p) _ _ htriv' δ))).1 z) h3.symm).trans
       (h1.trans h2)
   refine chowPushforwardOfIso_injective C _ _ (bivariantDivisorBaseChangeIso sX V.ι L σ).hom
     hbaseE (0 - p) ?_
@@ -731,7 +731,7 @@ theorem cap_fundamentalCycle_heq_of_zeroScheme (hS : IsDedekindChowBase C) (p : 
       0)
   rw [flatPullbackChow_fundamentalChowClass C _ _ h _ r hr 0 _ hdimD, hY, flatPullbackChow_mk]
     at hnat
-  change c.cap _ r (chowGroupCongr C _ r (fundamentalChowClass C _ r)) ≍ _
+  show c.cap _ r (chowGroupCongr C _ r (fundamentalChowClass C _ r)) ≍ _
   rw [chowGroupCongr_fundamentalChowClass]
   refine ((heq_cap_of_heq C _ sX (𝟙 C.S) sX _ p c _ (by ring : (r : ℤ) = 0 + r)
     (fundamentalChowClass_heq C _ (by ring))).trans hnat).trans ?_

@@ -174,12 +174,12 @@ theorem mem_idealOfClosedSubscheme_map_of_mem_ker
     (hgen : Algebra.adjoin (𝒮 0) (𝒮 1 : Set S) = ⊤) {n : ℕ} (b : 𝒮 n)
     (hb : (b : S) ∈ RingHom.ker (ψ : S →+* B)) :
     (b : S) ∈ idealOfClosedSubscheme 𝒮 (Proj.map ψ hq) := by
-  have hb1 : (b : S) ∈ 𝒮 (n • 1) := by simp
+  have hb1 : (b : S) ∈ 𝒮 (n • 1) := by simpa using b.2
   refine mem_idealOfClosedSubscheme_of_forall_chartFraction_mem_ker 𝒮 Nat.one_pos
-    (fun g : 𝒮 1 => (g : S)) (fun g => g.property)
+    (fun g : 𝒮 1 => (g : S)) (fun g => g.2)
     (Stacks.AlgebraicGeometry.ProjDegreeOne.iSup_basicOpen_degreeOne_eq_top 𝒮 hgen)
     (Proj.map ψ hq) (m := n) ⟨(b : S), hb1⟩ fun g => ?_
-  refine (awayToSection_mk_mem_ker_iff 𝒮 ℬ ψ hq g.property hb1).mpr ?_
+  refine (awayToSection_mk_mem_ker_iff 𝒮 ℬ ψ hq g.2 hb1).mpr ?_
   exact ⟨0, by rwa [pow_zero, one_mul]⟩
 
 /-- **The kernel of `ψ` consists of equations for `Proj ℬ`.** The kernel of a homomorphism of
@@ -212,7 +212,7 @@ theorem mem_idealOfClosedSubscheme_map_iff [IsNoetherianRing S]
   have inst : ∀ k : ℤ, SheafOfModules.IsInvertible (Proj 𝒮).sheaf.obj
       (Proj 𝒮).ringCatSheaf.property (twistingSheaf 𝒮 k) :=
     algebraicGeometry_isInvertible_twistingSheaf 𝒮 hgen
-  have hb1 : (b : S) ∈ 𝒮 (n • 1) := by simp
+  have hb1 : (b : S) ∈ 𝒮 (n • 1) := by simpa using b.2
   constructor
   · intro hb
     refine exists_degree_mul_mem_of_forall_exists_pow_mul_mem 𝒮 hgen
@@ -252,12 +252,12 @@ theorem pullbackGlobalSections_degreeSection_eq_zero_iff_degreeSection_map_eq_ze
     (hgen : Algebra.adjoin (𝒮 0) (𝒮 1 : Set S) = ⊤) {n : ℕ} (b : 𝒮 n) :
     pullbackGlobalSections (Proj.map ψ hq) (twistingSheaf 𝒮 (n : ℤ))
           (degreeSection 𝒮 n b) = 0 ↔
-      degreeSection ℬ n ⟨ψ (b : S), ψ.map_mem b.property⟩ = 0 := by
+      degreeSection ℬ n ⟨ψ (b : S), ψ.map_mem b.2⟩ = 0 := by
   have : IsNoetherianRing B := isNoetherianRing_of_surjective S B (ψ : S →+* B) hψ
   have hgenB : Algebra.adjoin (ℬ 0) (ℬ 1 : Set B) = ⊤ :=
     ψ.adjoin_degreeOne_eq_top_of_surjective hψ hgen
   have hdec : (DirectSum.decompose 𝒮 (b : S) n : 𝒮 n) = b :=
-    Subtype.ext (DirectSum.decompose_of_mem_same 𝒮 b.property)
+    Subtype.ext (DirectSum.decompose_of_mem_same 𝒮 b.2)
   have h1 : pullbackGlobalSections (Proj.map ψ hq) (twistingSheaf 𝒮 (n : ℤ))
         (degreeSection 𝒮 n b) = 0 ↔
       (b : S) ∈ idealOfClosedSubscheme 𝒮 (Proj.map ψ hq) := by
@@ -265,7 +265,7 @@ theorem pullbackGlobalSections_degreeSection_eq_zero_iff_degreeSection_map_eq_ze
     have h2 := (mem_idealOfClosedSubscheme_iff 𝒮 (Proj.map ψ hq) (b : S)).mp h n
     rwa [hdec] at h2
   rw [h1, mem_idealOfClosedSubscheme_map_iff 𝒮 ℬ ψ hq hgen b,
-    degreeSection_eq_zero_iff ℬ hgenB ⟨ψ (b : S), ψ.map_mem b.property⟩]
+    degreeSection_eq_zero_iff ℬ hgenB ⟨ψ (b : S), ψ.map_mem b.2⟩]
   refine (exists_congr fun N => ⟨fun h y hy => ?_, fun h z hz => ?_⟩).symm
   · simpa [RingHom.mem_ker, map_mul] using h (ψ y) (ψ.map_mem hy)
   · obtain ⟨y, hy, rfl⟩ := ψ.exists_mem_of_surjective hψ hz

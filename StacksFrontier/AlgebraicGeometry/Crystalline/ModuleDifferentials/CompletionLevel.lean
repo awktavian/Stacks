@@ -214,7 +214,7 @@ public theorem completedDifferentialsLevelEquiv_d
     (cmp : DifferentialsCompletionComparison (A := A) J delta p hp) (e : ℕ) (b : B) :
     completedDifferentialsLevelEquiv (A := A) J delta p hp cmp e
         (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-          (DividedPowers.completedDividedPowers J delta p hp).val
+          (DividedPowers.completedDividedPowers J delta p hp).1
           (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b))) =
       Submodule.Quotient.mk
         (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) _
@@ -226,7 +226,7 @@ public theorem completedDifferentialsLevelEquiv_d
   apply (completionDifferentialsModPowEquiv (A := A) J delta p
     (cmp.quotientSystem.cutoff + e)).injective
   rw [completionDifferentialsModPowEquiv_mk_of]
-  change (completionDifferentialsModPowEquiv (A := A) J delta p _)
+  show (completionDifferentialsModPowEquiv (A := A) J delta p _)
     ((completionDifferentialsModPowEquiv (A := A) J delta p _).symm
       ((cmp.fromOriginalAt e).symm (cmp.fromCompletionAt e _))) = _
   rw [LinearEquiv.apply_symm_apply, hcomp, ← horig, LinearEquiv.symm_apply_apply]
@@ -254,14 +254,14 @@ public theorem completedDifferentialsLevelEquiv_smul
         (A := AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B) p ^
         (cmp.quotientSystem.cutoff + e) := by
     rw [pAdicIdeal_eq_ker_eval (B := B) p (cmp.quotientSystem.cutoff + e), RingHom.mem_ker]
-    change (AdicCompletion.evalₐ (DividedPowers.pAdicIdeal (A := B) p)
+    show (AdicCompletion.evalₐ (DividedPowers.pAdicIdeal (A := B) p)
       (cmp.quotientSystem.cutoff + e)) _ = 0
     rw [map_sub, AdicCompletion.evalₐ_of, ← hb, sub_self]
   rw [smul_eq_smul_of_sub_mem hsub]
-  change (completionDifferentialsModPowEquiv (A := A) J delta p _).symm
+  show (completionDifferentialsModPowEquiv (A := A) J delta p _).symm
       ((cmp.fromOriginalAt e).symm (cmp.fromCompletionAt e (_ • omega))) = _
   rw [cmp.fromCompletionAt_smul e _ omega, AdicCompletion.evalₐ_of]
-  change (completionDifferentialsModPowEquiv (A := A) J delta p _).symm
+  show (completionDifferentialsModPowEquiv (A := A) J delta p _).symm
       ((cmp.fromOriginalAt e).symm ((Ideal.Quotient.mk _ b) • _)) = _
   have hmk : ∀ y : QuotientDifferentialsSystem.term (A := A) J delta p
       cmp.quotientSystem e,

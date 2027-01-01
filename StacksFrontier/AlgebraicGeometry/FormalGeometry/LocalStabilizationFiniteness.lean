@@ -88,9 +88,9 @@ public theorem LocalStabilizationHypotheses.mem_zeroLocus_of_neg {I : Ideal A} {
   obtain ⟨P, ⟨hPp, hPI⟩, hPmax⟩ :=
     set_has_maximal_iff_noetherian.mpr (inferInstance : IsNoetherian A A)
       {P : Ideal A | P.IsPrime ∧ ¬ I ≤ P}
-      ⟨p.asIdeal, p.isPrime, hp⟩
+      ⟨p.asIdeal, p.2, hp⟩
   have := hPp
-  obtain ⟨x, hxI, hxP⟩ := IsConcreteLE.not_le_iff_exists.mp hPI
+  obtain ⟨x, hxI, hxP⟩ := SetLike.not_le_iff_exists.mp hPI
   have hIq : ∀ q : Ideal A, q.IsPrime → P < q → I ≤ q := fun q hq hPq ↦ by
     by_contra h
     exact hPmax q ⟨hq, h⟩ hPq
@@ -106,7 +106,7 @@ public theorem LocalStabilizationHypotheses.mem_zeroLocus_of_neg {I : Ideal A} {
     simp only [Set.mem_inter_iff, Set.mem_singleton_iff]
     constructor
     · rintro ⟨hrP, hrI⟩
-      exact PrimeSpectrum.ext (hmax _ r.isPrime (lt_of_le_of_ne hrP
+      exact PrimeSpectrum.ext (hmax _ r.2 (lt_of_le_of_ne hrP
         fun h ↦ hPI (h ▸ hrI)))
     · rintro rfl
       exact ⟨closedPoint_mem_zeroLocus hPp.ne_top, closedPoint_mem_zeroLocus H.ne_top⟩

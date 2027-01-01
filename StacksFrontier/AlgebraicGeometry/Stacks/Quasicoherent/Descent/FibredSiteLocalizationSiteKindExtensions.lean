@@ -80,7 +80,7 @@ public instance isDenseSubsite_localizationEquivalence_functor_kind' (τ : SiteK
     have hd : (Over.iteratedSliceForward (p.obj x)).IsDenseSubsite
         ((BigFppfOver.baseOverTopology B S hS τ).over (p.obj x))
         (BigFppfOver.baseOverTopology B ((BigFppfOver.toScheme B S hS).obj (p.obj x))
-          (p.obj x).left.property τ) :=
+          (p.obj x).left.2 τ) :=
       inferInstanceAs ((Over.iteratedSliceEquiv (p.obj x)).functor.IsDenseSubsite
         (((B.baseTopology τ).over (B.obj hS)).over (p.obj x))
         ((B.baseTopology τ).over (p.obj x).left))
@@ -166,7 +166,7 @@ public theorem isQuasicoherentOnSite_over_eq_inverseImage_kind' (τ : SiteKind) 
             (contains_baseScheme' B S hS p x) τ)).inverseImage
         (localizationModulesEquivalenceKind' B S hS p hp τ x).inverse := by
   ext M
-  change M.IsQuasicoherentOnSite ↔
+  show M.IsQuasicoherentOnSite ↔
     ((localizationModulesEquivalenceKind' B S hS p hp τ x).inverse.obj M).IsQuasicoherentOnSite
   rw [← Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff_ofUniv
     (J' := localizedTopologyKind' B S hS p τ x) (localizationEquivalence' B S hS p hp x)

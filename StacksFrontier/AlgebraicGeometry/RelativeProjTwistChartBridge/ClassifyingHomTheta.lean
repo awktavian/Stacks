@@ -59,8 +59,7 @@ Over the preimage of an affine open `U` of the base both are the chart-wise morp
 chart-wise class, which factors through the chart of `U` (`...Fd.chartHom_eq_comp`), and `e`
 carries the chart of `Q` to the chart of `P`. -/
 theorem homDegreeOpen_ι_comp_iso_hom (Q P : RelativeProjData A) (e : Q.scheme ≅ P.scheme)
-    (he : ∀ U : S.affineOpens,
-        Q.chart U.val U.property ≫ e.hom = P.chart U.val U.property) (hk : 0 < k)
+    (he : ∀ U : S.affineOpens, Q.chart U.1 U.2 ≫ e.hom = P.chart U.1 U.2) (hk : 0 < k)
     {W : Scheme.{u}} (ξ : Fd (situationAlgebra A) (k : ℤ) W) :
     Fd.homDegreeOpen A Q hk ξ ≫ (Q.degreeOpen k).ι ≫ e.hom =
       Fd.homDegreeOpen A P hk ξ ≫ (P.degreeOpen k).ι := by
@@ -69,14 +68,14 @@ theorem homDegreeOpen_ι_comp_iso_hom (Q P : RelativeProjData A) (e : Q.scheme �
     Fd.exists_chartClassInv_eq A U (Fd.pullback (ξ.1 ⁻¹ᵁ U).ι ξ) (ξ.1 ∣_ U)
       (by rw [Fd.pullback_fst]; exact morphismRestrict_ι _ U)
   obtain ⟨ψ₀, -, huniq⟩ := Scheme.existsUnique_hom_of_opens_cover
-    (fun a : {U : S.Opens // IsAffineOpen U} => ξ.1 ⁻¹ᵁ a.val)
+    (fun a : {U : S.Opens // IsAffineOpen U} => ξ.1 ⁻¹ᵁ a.1)
     (fun x => exists_mem_preimage_affineOpen ξ.1 x)
-    (fun a => (ξ.1 ⁻¹ᵁ a.val).ι ≫ Fd.homDegreeOpen A P hk ξ ≫ (P.degreeOpen k).ι)
+    (fun a => (ξ.1 ⁻¹ᵁ a.1).ι ≫ Fd.homDegreeOpen A P hk ξ ≫ (P.degreeOpen k).ι)
     (fun a b => by
-      change (W.homOfLE (inf_le_left : (ξ.1 ⁻¹ᵁ a.val) ⊓ (ξ.1 ⁻¹ᵁ b.val) ≤ _)
-            ≫ (ξ.1 ⁻¹ᵁ a.val).ι) ≫ Fd.homDegreeOpen A P hk ξ ≫ (P.degreeOpen k).ι
-        = (W.homOfLE (inf_le_right : (ξ.1 ⁻¹ᵁ a.val) ⊓ (ξ.1 ⁻¹ᵁ b.val) ≤ _)
-            ≫ (ξ.1 ⁻¹ᵁ b.val).ι) ≫ Fd.homDegreeOpen A P hk ξ ≫ (P.degreeOpen k).ι
+      show (W.homOfLE (inf_le_left : (ξ.1 ⁻¹ᵁ a.1) ⊓ (ξ.1 ⁻¹ᵁ b.1) ≤ _)
+            ≫ (ξ.1 ⁻¹ᵁ a.1).ι) ≫ Fd.homDegreeOpen A P hk ξ ≫ (P.degreeOpen k).ι
+        = (W.homOfLE (inf_le_right : (ξ.1 ⁻¹ᵁ a.1) ⊓ (ξ.1 ⁻¹ᵁ b.1) ≤ _)
+            ≫ (ξ.1 ⁻¹ᵁ b.1).ι) ≫ Fd.homDegreeOpen A P hk ξ ≫ (P.degreeOpen k).ι
       rw [W.homOfLE_ι, W.homOfLE_ι])
   refine (huniq _ fun a => ?_).trans (huniq _ fun _ => rfl).symm
   obtain ⟨U, hU⟩ := a
@@ -106,7 +105,7 @@ theorem classifyingHom_eq_thetaMorphism_comp {n : ℕ} (hn : 0 < n)
     classifyingHom s (by exact_mod_cast hn) P =
       thetaMorphism (A := sheafGradedAlgebra s) hn P ≫
         (canonicalIso (sheafGradedAlgebra s) (relativeProjData s)).hom := by
-  change _ = (Fd.homDegreeOpen (sheafGradedAlgebra s) (relativeProj _) hn (Fd.mk f P) ≫
+  show _ = (Fd.homDegreeOpen (sheafGradedAlgebra s) (relativeProj _) hn (Fd.mk f P) ≫
     ((relativeProj (sheafGradedAlgebra s)).degreeOpen n).ι) ≫ _
   exact (homDegreeOpen_ι_comp_iso_hom (sheafGradedAlgebra s) (relativeProj _)
     (relativeProjData s) (canonicalIso _ _)

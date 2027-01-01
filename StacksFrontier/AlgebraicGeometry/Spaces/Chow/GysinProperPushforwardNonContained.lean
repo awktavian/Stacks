@@ -58,6 +58,12 @@ open CategoryTheory TopologicalSpace
 
 universe u
 
+/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
+constraint against the `𝒪_X`-modules at the universe of the schemes, as in
+`StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackGlobalSection`. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
@@ -109,7 +115,7 @@ theorem canonicalDivisorCycleAt_globalSectionMeromorphic_sectionsMap_iso
 /-- **The Weil divisor of a pulled-back global section along equal morphisms.** -/
 theorem canonicalDivisorCycleAt_globalSectionMeromorphic_modulePullbackSections_congr
     {Z : AlgebraicSpaces D.site D.base D.base_mem} {a b : (⟨Y, hY.1⟩ : AlgebraicSpaces _ _ _) ⟶ Z}
-    (hab : a = b) (L : Modules.{u, u} D.site D.base D.base_mem Z.obj Z.property) (σ : L.sections)
+    (hab : a = b) (L : Modules.{u, u} D.site D.base D.base_mem Z.1 Z.2) (σ : L.sections)
     (hMa : IsInvertibleModule (B := D.site) ⟨Y, hY.1⟩
       ((modulePullback D.site D.base D.base_mem a).obj L))
     (hMb : IsInvertibleModule (B := D.site) ⟨Y, hY.1⟩
@@ -134,7 +140,7 @@ theorem canonicalDivisorCycleAt_globalSectionMeromorphic_modulePullbackSections_
 the pullback along the composite. -/
 private theorem isRegular_globalSectionMeromorphic_modulePullbackSections_comp
     {Z Z' : AlgebraicSpaces D.site D.base D.base_mem} (a : (⟨Y, hY.1⟩ : AlgebraicSpaces _ _ _) ⟶ Z)
-    (b : Z ⟶ Z') (L : Modules.{u, u} D.site D.base D.base_mem Z'.obj Z'.property) (σ : L.sections)
+    (b : Z ⟶ Z') (L : Modules.{u, u} D.site D.base D.base_mem Z'.1 Z'.2) (σ : L.sections)
     (h : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem Y hY.1 _
       (globalSectionMeromorphic D.site D.base D.base_mem hY.1 _
         (modulePullbackSections D.site D.base D.base_mem a _
@@ -155,7 +161,7 @@ private theorem isRegular_globalSectionMeromorphic_modulePullbackSections_comp
 along the composite**, the two modules being identified by Stacks 03LU. -/
 theorem canonicalDivisorCycleAt_globalSectionMeromorphic_modulePullbackSections_comp
     {Z Z' : AlgebraicSpaces D.site D.base D.base_mem} (a : (⟨Y, hY.1⟩ : AlgebraicSpaces _ _ _) ⟶ Z)
-    (b : Z ⟶ Z') (L : Modules.{u, u} D.site D.base D.base_mem Z'.obj Z'.property) (σ : L.sections)
+    (b : Z ⟶ Z') (L : Modules.{u, u} D.site D.base D.base_mem Z'.1 Z'.2) (σ : L.sections)
     (hM : IsInvertibleModule (B := D.site) ⟨Y, hY.1⟩
       ((modulePullback D.site D.base D.base_mem a).obj
         ((modulePullback D.site D.base D.base_mem b).obj L)))
@@ -211,7 +217,7 @@ theorem isRegularMeromorphicSection_globalSectionMeromorphic_modulePullbackSecti
     {Y : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (hY : IsAlgebraicSpace D.site D.base D.base_mem Y)
     {Z : AlgebraicSpaces D.site D.base D.base_mem} {a b : (⟨Y, hY⟩ : AlgebraicSpaces _ _ _) ⟶ Z}
-    (hab : a = b) (M : Modules.{u, u} D.site D.base D.base_mem Z.obj Z.property) (σ : M.sections)
+    (hab : a = b) (M : Modules.{u, u} D.site D.base D.base_mem Z.1 Z.2) (σ : M.sections)
     (h : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem Y hY _
       (globalSectionMeromorphic D.site D.base D.base_mem hY _
         (modulePullbackSections D.site D.base D.base_mem a M σ))) :
@@ -419,7 +425,7 @@ zero when the dimension drops. -/
 theorem properPushforwardChernDefect_sectionGysinChernRule_eq_zero_of_not_le
     (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
     (hW' : deltaDimension D p' W' = k + 1)
-    (hW'E' : ¬ W'.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).val) :
+    (hW'E' : ¬ W'.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).1) :
     properPushforwardChernDefect D hp' hp hfbase hf k
         (sectionGysinChernRule D p' hp' (pullbackSheaf D p hp p' hp' f L)
           (pullbackGlobalSection D p hp p' hp' f L s)
@@ -428,13 +434,13 @@ theorem properPushforwardChernDefect_sectionGysinChernRule_eq_zero_of_not_le
   classical
   obtain ⟨g, hg⟩ := IntegralClosedSubspace.exists_hom_closureImage D.site D.base D.base_mem hp.1
     (D.isDecentSpace_of_isGood p hp) f.hom W'
-  have hE'eq : (pullbackSectionVanishingLocus D p hp p' hp' f L s).val =
-      (vanishingLocus D p hp L s).val.preimage f.hom :=
+  have hE'eq : (pullbackSectionVanishingLocus D p hp p' hp' f L s).1 =
+      (vanishingLocus D p hp L s).1.preimage f.hom :=
     (congrArg Subtype.val (pullbackDivisor_eq_vanishingLocus D p hp p' hp' f L s hL)).symm
   have hpt : subspacePointSet D.site D.base D.base_mem X'
-        (pullbackSectionVanishingLocus D p hp p' hp' f L s).val =
+        (pullbackSectionVanishingLocus D p hp p' hp' f L s).1 =
       pointsMap D.site D.base D.base_mem X' f.hom ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).val := by
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).1 := by
     rw [hE'eq]
     exact subspacePointSet_preimage D.site D.base D.base_mem f.hom _
   have hWE := not_le_closureImage_of_not_le D p hp p' hp' f.hom _ _ hpt W' hW'E'
@@ -523,7 +529,7 @@ theorem properPushforwardChernDefect_sectionGysinChernRule_eq_zero_of_not_le
   · -- the dimension-drop case
     have hgB : (chernComponentHom D hp' hp f W' g).hom ≫ (chernImage D hp' hp f W').subspace.ι ≫ p =
         W'.subspace.ι ≫ p' := by
-      change g ≫ _ ≫ p = _
+      show g ≫ _ ≫ p = _
       rw [← Category.assoc, hg, Category.assoc, hfbase]
     have hσ0 := properCyclePushforward_canonicalDivisorCycleAt_pullback_eq_zero_of_deltaValue_drop
       D (W'.subspace.ι ≫ p') (isGood_integralClosedSubspace D p' hp' W') W'.isIntegralSpace

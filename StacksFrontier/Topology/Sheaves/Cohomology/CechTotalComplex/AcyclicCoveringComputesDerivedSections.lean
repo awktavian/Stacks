@@ -82,10 +82,6 @@ The common universe is the one the existing total Čech complex API is stated at
 * [Stacks Project, Tag 0133](https://stacks.math.columbia.edu/tag/0133)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
@@ -123,6 +119,8 @@ noncomputable abbrev abelianSections
     SheafOfModules.{u} R ⥤ AddCommGrpCat.{u} :=
   underlyingPresheafFunctor X R ⋙ (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op V)
 
+omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
+  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- **The higher cohomology of the underlying abelian sheaf over an open subset vanishes as soon
 as the module-valued one does.** -/
 theorem isZero_rightDerived_abelianSections
@@ -135,6 +133,8 @@ theorem isZero_rightDerived_abelianSections
     (forget₂ (ModuleCat.{u} (R.obj.obj (op V))) AddCommGrpCat.{u}) i A
   exact IsZero.of_iso (Functor.map_isZero _ h) e.symm
 
+omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
+  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- The presheaf of higher cohomology of a sheaf of modules vanishes over an open subset on
 which the sheaf is acyclic. -/
 theorem isZero_rightDerived_underlyingPresheaf_obj
@@ -212,6 +212,8 @@ noncomputable abbrev cechSections
     SheafOfModules.{u} R ⥤ AddCommGrpCat.{u} :=
   underlyingPresheafFunctor X R ⋙ cechTermFunctorAb X U n
 
+omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
+  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- **A sheaf of modules whose higher cohomology vanishes on the intersections of the covering
 is right acyclic for the Čech cochains in each degree.** -/
 theorem rightAcyclic_cechSections
@@ -277,6 +279,8 @@ lemma cechBicomplexFunctor_map_f
       ((cechSectionsInt X U R p).mapHomologicalComplex (up ℤ)).map φ :=
   rfl
 
+omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
+  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- **The Čech cochains in a fixed nonnegative degree carry a quasi-isomorphism of bounded below
 complexes to a quasi-isomorphism**, when the source is acyclic on the intersections of the
 covering and the target has injective terms. -/
@@ -293,6 +297,8 @@ theorem quasiIso_cechSections_map
     (fun q => rightAcyclic_cechSections X U R n (K.X q) fun s i hi => hacyclic s q i hi)
     (fun q => have := hLinj q; Functor.rightAcyclic_of_injective _ _)
 
+omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
+  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- **The Čech cochains in a fixed integer degree carry a quasi-isomorphism of bounded below
 complexes to a quasi-isomorphism.** In negative Čech degrees both complexes vanish. -/
 theorem quasiIso_cechSectionsInt_map
@@ -349,6 +355,8 @@ lemma isZero_cechBicomplex_X_X
 
 /-! ### From the columns to the total complex -/
 
+omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
+  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- **The Čech map of a quasi-isomorphism into a complex of injectives is a quasi-isomorphism on
 total complexes**, when the source is acyclic on the intersections of the covering. -/
 theorem quasiIso_cechTotalComplexFunctor_map
@@ -372,6 +380,8 @@ theorem quasiIso_cechTotalComplexFunctor_map
 
 /-! ### Derived global sections of a complex of injectives -/
 
+omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
+  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- The canonical map from ordinary to derived global sections, written out as the composite of
 its five factors. -/
 private theorem globalSectionsToDerivedNat_app_eq
@@ -387,7 +397,7 @@ private theorem globalSectionsToDerivedNat_app_eq
           ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} R) ⋙
             (abelianGlobalSections X R).mapHomotopyCategoryPlus).obj L) ≫
         (DerivedCategory.Plus.ι (C := AddCommGrpCat.{u})).map
-          ((abelianGlobalSections X R).rightDerivedFunctorPlusUnith.app
+          ((abelianGlobalSections X R).rightDerivedFunctorPlusUnit.app
             ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} R)).obj L)) ≫
         (DerivedCategory.Plus.ι (C := AddCommGrpCat.{u})).map
           ((abelianGlobalSections X R).rightDerivedFunctorPlus.map
@@ -402,9 +412,9 @@ sections is invertible.** -/
 theorem isIso_globalSectionsToDerived_of_injective
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
     (L : CochainComplex.Plus (SheafOfModules.{u} R))
-    (hL : ∀ n : ℤ, Injective (L.obj.X n)) :
+    (hL : ∀ n : ℤ, Injective (L.1.X n)) :
     IsIso ((globalSectionsToDerivedNat X R).app L) := by
-  have hunit : IsIso ((abelianGlobalSections X R).rightDerivedFunctorPlusUnith.app
+  have hunit : IsIso ((abelianGlobalSections X R).rightDerivedFunctorPlusUnit.app
       ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} R)).obj L)) := by
     refine Functor.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic _ _ fun n => ?_
     have := hL n
@@ -439,31 +449,31 @@ theorem isIso_cechToDerivedGlobalSections_app
     (K : CochainComplex.Plus (SheafOfModules.{u} R))
     (hacyclic : ∀ (n : ℕ) (s : Fin (n + 1) → I) (q : ℤ) (i : ℕ), 0 < i →
       IsZero (((SheafOfModules.evaluation.{u} R
-        (op (⨅ k, U (s k)))).rightDerived i).obj (K.obj.X q))) :
+        (op (⨅ k, U (s k)))).rightDerived i).obj (K.1.X q))) :
     IsIso (((cechToDerivedGlobalSections X R).map U hU).app K) := by
   set L := (injectiveResolutionFunctor X R).obj K with hLdef
   set f := (injectiveResolutionUnit X R).app K with hfdef
   have hqi : QuasiIso f.hom := injectiveResolution_quasiIso X R K
-  have hLinj : ∀ q : ℤ, Injective (L.obj.X q) := fun q => by
-    change Injective ((InjectiveObject.ι (SheafOfModules.{u} R)).obj _)
+  have hLinj : ∀ q : ℤ, Injective (L.1.X q) := fun q => by
+    show Injective ((InjectiveObject.ι (SheafOfModules.{u} R)).obj _)
     infer_instance
-  obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.obj).mp K.property
-  obtain ⟨b, hb⟩ := (CochainComplex.plus_iff _ L.obj).mp L.property
-  have hKz : ∀ q : ℤ, q < min a b → IsZero (K.obj.X q) := fun q hq =>
-    (CochainComplex.isStrictlyGE_iff K.obj a).mp ha q (lt_of_lt_of_le hq (min_le_left a b))
-  have hLz : ∀ q : ℤ, q < min a b → IsZero (L.obj.X q) := fun q hq =>
-    (CochainComplex.isStrictlyGE_iff L.obj b).mp hb q (lt_of_lt_of_le hq (min_le_right a b))
+  obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.1).mp K.2
+  obtain ⟨b, hb⟩ := (CochainComplex.plus_iff _ L.1).mp L.2
+  have hKz : ∀ q : ℤ, q < min a b → IsZero (K.1.X q) := fun q hq =>
+    (CochainComplex.isStrictlyGE_iff K.1 a).mp ha q (lt_of_lt_of_le hq (min_le_left a b))
+  have hLz : ∀ q : ℤ, q < min a b → IsZero (L.1.X q) := fun q hq =>
+    (CochainComplex.isStrictlyGE_iff L.1 b).mp hb q (lt_of_lt_of_le hq (min_le_right a b))
   have hcech : IsIso ((cechDerivedFunctor X R U).map f) := by
     have hq : QuasiIso ((cechTotalComplexFunctor U).map
         ((underlyingPresheafComplexFunctor X R).map f.hom)) :=
-      quasiIso_cechTotalComplexFunctor_map X U R f.hom K.property L.property (min a b) hKz hLz hLinj
+      quasiIso_cechTotalComplexFunctor_map X U R f.hom K.2 L.2 (min a b) hKz hLz hLinj
         hacyclic
-    change IsIso (DerivedCategory.Q.map ((cechTotalComplexFunctor U).map
+    show IsIso (DerivedCategory.Q.map ((cechTotalComplexFunctor U).map
       ((underlyingPresheafComplexFunctor X R).map f.hom)))
     exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 hq
   have hunit : IsIso ((globalSectionsToDerivedNat X R).app L) :=
     isIso_globalSectionsToDerived_of_injective X R L hLinj
-  change IsIso ((cechToDerivedComparison X R U hU).app K)
+  show IsIso ((cechToDerivedComparison X R U hU).app K)
   rw [cechToDerivedComparison_app]
   infer_instance
 

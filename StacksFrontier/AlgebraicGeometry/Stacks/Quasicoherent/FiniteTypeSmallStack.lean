@@ -104,7 +104,7 @@ variable {𝒮 : Type u₁} [Category.{v₁} 𝒮] {𝒳 : Type u₂} [Category.
 /-- The canonical representative of the isomorphism class `Q` of the fibre of `p` over `T`, read
 as an object of the source of `p`. -/
 noncomputable abbrev fiberSkeletonRepr (p : 𝒳 ⥤ 𝒮) (T : 𝒮) (Q : Skeleton (p.Fiber T)) : 𝒳 :=
-  ((fromSkeleton (p.Fiber T)).obj Q).val
+  ((fromSkeleton (p.Fiber T)).obj Q).1
 
 /-- **The skeletal subcategory of a functor.** An object of `𝒳` is retained exactly when it is
 the canonical representative, supplied by `CategoryTheory.fromSkeleton`, of an isomorphism class
@@ -118,7 +118,7 @@ def FiberSkeletal (p : 𝒳 ⥤ 𝒮) : ObjectProperty 𝒳 :=
 /-- A retained object lies over the base object whose fibre's isomorphism class it represents. -/
 lemma obj_fiberSkeletonRepr (p : 𝒳 ⥤ 𝒮) (T : 𝒮) (Q : Skeleton (p.Fiber T)) :
     p.obj (fiberSkeletonRepr p T Q) = T :=
-  ((fromSkeleton (p.Fiber T)).obj Q).property
+  ((fromSkeleton (p.Fiber T)).obj Q).2
 
 /-- **Every object is isomorphic in its own fibre to a retained one.** The isomorphism is the one
 `CategoryTheory.fromSkeletonToSkeletonIso` provides inside the fibre, so it lies over an
@@ -128,11 +128,11 @@ lemma isoOverId_fiberSkeletal (p : 𝒳 ⥤ 𝒮) (x : 𝒳) : IsoOverId p (Fibe
   let xf : p.Fiber (p.obj x) := Fiber.mk rfl
   let e : (fromSkeleton (p.Fiber (p.obj x))).obj (toSkeleton xf) ≅ xf :=
     fromSkeletonToSkeletonIso xf
-  have h1 : e.inv.val ≫ e.hom.val = 𝟙 x := Fiber.fiberInclusion.congr_map e.inv_hom_id
-  have h2 : e.hom.val ≫ e.inv.val = 𝟙 (fiberSkeletonRepr p (p.obj x) (toSkeleton xf)) :=
+  have h1 : e.inv.1 ≫ e.hom.1 = 𝟙 x := Fiber.fiberInclusion.congr_map e.inv_hom_id
+  have h2 : e.hom.1 ≫ e.inv.1 = 𝟙 (fiberSkeletonRepr p (p.obj x) (toSkeleton xf)) :=
     Fiber.fiberInclusion.congr_map e.hom_inv_id
   exact ⟨fiberSkeletonRepr p (p.obj x) (toSkeleton xf),
-    ⟨p.obj x, toSkeleton xf, rfl⟩, ⟨e.inv.val, e.hom.val, h1, h2⟩, e.inv.property⟩
+    ⟨p.obj x, toSkeleton xf, rfl⟩, ⟨e.inv.1, e.hom.1, h1, h2⟩, e.inv.2⟩
 
 /-- A retained object lying over `T` *is* the canonical representative of its own isomorphism
 class in the fibre over `T`: the base object recorded by its membership is `p.obj x`, hence
@@ -155,16 +155,16 @@ classes of the fibre there do: a retained object of the fibre over `T` is recove
 isomorphism class by `CategoryTheory.fromSkeleton`. -/
 lemma small_fiber_fiberSkeletal (p : 𝒳 ⥤ 𝒮) (T : 𝒮) [Small.{w} (Skeleton (p.Fiber T))] :
     Small.{w} ((restrict p (FiberSkeletal p)).Fiber T) := by
-  have hbase (z : (restrict p (FiberSkeletal p)).Fiber T) : p.obj z.val.obj = T := z.property
+  have hbase (z : (restrict p (FiberSkeletal p)).Fiber T) : p.obj z.1.1 = T := z.2
   refine small_of_injective (f := fun z : (restrict p (FiberSkeletal p)).Fiber T ↦
     toSkeleton (Fiber.mk (hbase z))) ?_
   intro z z' hz
   have hz' : toSkeleton (Fiber.mk (hbase z)) = toSkeleton (Fiber.mk (hbase z')) := hz
-  have h1 := fromSkeleton_toSkeleton_of_fiberSkeletal p z.val.property (hbase z)
-  have h2 := fromSkeleton_toSkeleton_of_fiberSkeletal p z'.val.property (hbase z')
+  have h1 := fromSkeleton_toSkeleton_of_fiberSkeletal p z.1.2 (hbase z)
+  have h2 := fromSkeleton_toSkeleton_of_fiberSkeletal p z'.1.2 (hbase z')
   have hval : (Fiber.mk (hbase z) : p.Fiber T) = Fiber.mk (hbase z') :=
     h1.symm.trans ((congrArg (fromSkeleton (p.Fiber T)).obj hz').trans h2)
-  have hobj : z.val.obj = z'.val.obj := congrArg (fun a : p.Fiber T ↦ a.val) hval
+  have hobj : z.1.1 = z'.1.1 := congrArg (fun a : p.Fiber T ↦ a.1) hval
   exact Fiber.fiberInclusion_obj_inj (ObjectProperty.FullSubcategory.ext hobj)
 
 /-- **The inclusion of the skeletal subcategory is essentially surjective**, by
@@ -184,7 +184,7 @@ theorem IsStack.fiberSkeletal (p : 𝒳 ⥤ 𝒮) (J : GrothendieckTopology 𝒮
   · intro _ _ y _ _ _ _ _
     exact isoOverId_fiberSkeletal p y
   · intro _ _ _ _ _ x _
-    exact isoOverId_fiberSkeletal p x.val
+    exact isoOverId_fiberSkeletal p x.1
 
 end Functor
 
@@ -215,13 +215,14 @@ private theorem exists_isoOverBase (T : AlgebraicGeometry.BigFppfOver B S hS)
   let α : ((Scheme.Modules.pullback (Object.schemeMap (A := A) (C := C) (𝟙 T))).obj N) ≅ M :=
     (Scheme.Modules.pullbackCongr g).app N ≪≫ (Scheme.Modules.pullbackId X).app N ≪≫ e.symm
   let m : A ⟶ C := (homEquivPullbackHom A C).symm ⟨𝟙 T, α.hom⟩
+  let d := Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))
   let p := projection (B := B) (S := S) (hS := hS)
-  have hraw : (homEquivFMap m).1 = 𝟙 T := by
-    rw [← homEquivPullbackHom_apply_fst]
-    simp [m]
+  have hraw : (Equiv.cast (d.hom_type A C) m).1 = 𝟙 T := by
+    simp [m, homEquivPullbackHom, Equiv.sigmaCongrRight_symm]
   have hpmap : p.map m =
-      eqToHom (projection_obj A) ≫ (𝟙 T) ≫ eqToHom (projection_obj C).symm :=
-    (projection_map m).trans (by rw [hraw])
+      eqToHom (d.projection_obj A) ≫ (𝟙 T) ≫ eqToHom (d.projection_obj C).symm := by
+    show d.projection.map m = _
+    rw [d.projection_map, hraw]
   have hmIso : IsIso m := by
     have hsc := (isStronglyCartesian_iff m).2
       (show IsIso ((homEquivPullbackHom A C m).2) from by
@@ -229,11 +230,13 @@ private theorem exists_isoOverBase (T : AlgebraicGeometry.BigFppfOver B S hS)
         rw [Equiv.apply_symm_apply]
         infer_instance)
     have : IsIso (p.map m) := by
-      rw [hpmap]
+      change IsIso (d.projection.map m)
+      rw [d.projection_map, hraw]
       infer_instance
     exact Functor.IsStronglyCartesian.isIso_of_base_isIso p (p.map m) m
   let : IsIso m := hmIso
-  exact ⟨asIso m, IsHomLift.of_fac' p (𝟙 T) m (projection_obj A) (projection_obj C) hpmap⟩
+  exact ⟨asIso m,
+    IsHomLift.of_fac' p (𝟙 T) m (d.projection_obj A) (d.projection_obj C) hpmap⟩
 
 /-- **The fibres of `p_fg` have only set-many isomorphism classes.** A fibre over `T` is the
 category of finite-type quasi-coherent modules on the underlying scheme of `T`, and Stacks 04U5
@@ -253,13 +256,13 @@ theorem small_skeleton_fiber_finiteTypeProjection (T : AlgebraicGeometry.BigFppf
   obtain ⟨Q, hQ, hle, hcover⟩ := ObjectProperty.EssentiallySmall.exists_small_le R
   let : ObjectProperty.Small.{u} Q := hQ
   let p := finiteTypeProjection B S hS
-  let a (i : Subtype Q) : FiniteType B S hS :=
-    ⟨⟨T, i.val, (hle i.val i.property).2⟩, (hle i.val i.property).1⟩
-  let f (i : Subtype Q) : p.Fiber T := ⟨a i, projection_obj (a i).obj⟩
+  let d := Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))
+  let a (i : Subtype Q) : FiniteType B S hS := ⟨⟨T, i.1, (hle i.1 i.2).2⟩, (hle i.1 i.2).1⟩
+  let f (i : Subtype Q) : p.Fiber T := ⟨a i, d.projection_obj (a i).1⟩
   have hcover' (x : p.Fiber T) : ∃ i : Subtype Q, Nonempty (x ≅ f i) := by
     rcases x with ⟨⟨⟨U, M, hqc⟩, hft⟩, hx⟩
     have hUT : U = T :=
-      (projection_obj (⟨U, M, hqc⟩ : Object B S hS)).symm.trans hx
+      (d.projection_obj (⟨U, M, hqc⟩ : Object B S hS)).symm.trans hx
     subst hUT
     obtain ⟨N, hN, ⟨e⟩⟩ := hcover M ⟨hft, hqc⟩
     let i : Subtype Q := ⟨N, hN⟩

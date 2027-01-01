@@ -211,7 +211,7 @@ three conditions making the canonical morphism to the space an elementary étale
 `x` at that point. -/
 private def BoundedIndex : Type u :=
   {d : Σ T : FGAlgCatSkeleton (Γ((BigFppfOver.toScheme B S hS).obj X₀, ⊤) : Type u),
-      (presObj B S hS X₀ T).left.obj //
+      (presObj B S hS X₀ T).left.1 //
     IsEtale B S hS (presToSpace B S hS X₀ eX d.1) ∧
       pointsMap B S hS (yoneda.obj (presObj B S hS X₀ d.1)) (presToSpace B S hS X₀ eX d.1)
           (presheafPoint B S hS (presObj B S hS X₀ d.1) d.2
@@ -223,14 +223,14 @@ private def BoundedIndex : Type u :=
 /-- The elementary étale neighborhood presented by an element of the index type. -/
 private def boundedModel (d : BoundedIndex B S hS X₀ eX x) :
     ElementaryEtaleNeighborhood B S hS X hX x where
-  scheme := presObj B S hS X₀ d.val.1
-  point := d.val.2
+  scheme := presObj B S hS X₀ d.1.1
+  point := d.1.2
   residueField_contained :=
-    B.residueField_spec_contains (presObj B S hS X₀ d.val.1).left.property d.val.2
-  toSpace := presToSpace B S hS X₀ eX d.val.1
-  etale_toSpace := d.property.1
-  map_point := d.property.2.1
-  mono_residueField := d.property.2.2
+    B.residueField_spec_contains (presObj B S hS X₀ d.1.1).left.property d.1.2
+  toSpace := presToSpace B S hS X₀ eX d.1.1
+  etale_toSpace := d.2.1
+  map_point := d.2.2.1
+  mono_residueField := d.2.2.2
 
 /-- **The index type of the bounded model has cardinality below the cutoff of the site.** -/
 private theorem mk_boundedIndex_lt : #(BoundedIndex B S hS X₀ eX x) < B.cutoff := by
@@ -246,10 +246,10 @@ private theorem mk_boundedIndex_lt : #(BoundedIndex B S hS X₀ eX x) < B.cutoff
   refine lt_of_le_of_lt ?_ (B.cutoff_isStrongPrelimit hμlt)
   calc #(BoundedIndex B S hS X₀ eX x)
       ≤ #(Σ T : FGAlgCatSkeleton (Γ((BigFppfOver.toScheme B S hS).obj X₀, ⊤) : Type u),
-          (presObj B S hS X₀ T).left.obj) := Cardinal.mk_subtype_le _
+          (presObj B S hS X₀ T).left.1) := Cardinal.mk_subtype_le _
     _ = Cardinal.sum (fun T : FGAlgCatSkeleton
           (Γ((BigFppfOver.toScheme B S hS).obj X₀, ⊤) : Type u) =>
-          #((presObj B S hS X₀ T).left.obj)) := Cardinal.mk_sigma _
+          #((presObj B S hS X₀ T).left.1)) := Cardinal.mk_sigma _
     _ ≤ Cardinal.sum (fun _ : FGAlgCatSkeleton
           (Γ((BigFppfOver.toScheme B S hS).obj X₀, ⊤) : Type u) =>
           (2 : Cardinal.{u}) ^
@@ -271,7 +271,7 @@ size of the affine base. -/
 private theorem size_boundedModel_le (d : BoundedIndex B S hS X₀ eX x) :
     ((BigFppfOver.toScheme B S hS).obj (boundedModel B S hS hX X₀ eX x d).scheme).size ≤
       ((BigFppfOver.toScheme B S hS).obj X₀).size :=
-  size_spec_presRing_le B S hS X₀ d.val.1
+  size_spec_presRing_le B S hS X₀ d.1.1
 
 /-- **Every elementary étale neighborhood of `x` is refined by one in the bounded model.** -/
 private theorem exists_boundedIndex_hom (E : ElementaryEtaleNeighborhood B S hS X hX x) :
@@ -295,7 +295,7 @@ private theorem exists_boundedIndex_hom (E : ElementaryEtaleNeighborhood B S hS 
     have hja : (BigFppfOver.toScheme B S hS).map j = cover.f (cover.idx E.point) :=
       B.inclusion.map_preimage _
     refine ⟨W, j, ?_, ?_, c₀, ?_⟩
-    · change IsAffine (Spec (cover.X (cover.idx E.point)))
+    · show IsAffine (Spec (cover.X (cover.idx E.point)))
       infer_instance
     · rw [hja]
       exact cover.map_prop (cover.idx E.point)
@@ -349,12 +349,12 @@ private theorem exists_boundedIndex_hom (E : ElementaryEtaleNeighborhood B S hS 
           ((BigFppfOver.toScheme B S hS).obj X₀).isoSpec.inv := by
     have hnat := Scheme.toSpecΓ_naturality ((BigFppfOver.toScheme B S hS).map g)
     rw [← Category.assoc]
-    change (BigFppfOver.toScheme B S hS).map g =
+    show (BigFppfOver.toScheme B S hS).map g =
       (((BigFppfOver.toScheme B S hS).obj W).toSpecΓ ≫
         Spec.map (((BigFppfOver.toScheme B S hS).map g).appTop)) ≫
           ((BigFppfOver.toScheme B S hS).obj X₀).isoSpec.inv
     rw [← hnat, Category.assoc]
-    change (BigFppfOver.toScheme B S hS).map g =
+    show (BigFppfOver.toScheme B S hS).map g =
       (BigFppfOver.toScheme B S hS).map g ≫
         (((BigFppfOver.toScheme B S hS).obj X₀).isoSpec.hom ≫
           ((BigFppfOver.toScheme B S hS).obj X₀).isoSpec.inv)
@@ -371,15 +371,15 @@ private theorem exists_boundedIndex_hom (E : ElementaryEtaleNeighborhood B S hS 
   let aIota : B.obj (contains_spec_presRing B S hS X₀ T) ⟶ W.left :=
     B.inclusion.preimage (X := B.obj (contains_spec_presRing B S hS X₀ T)) (Y := W.left) α
   have haIota : B.inclusion.map aIota = α := B.inclusion.map_preimage _
-  have hw : (BigFppfOver.toScheme B S hS).map g ≫ X₀.hom.hom = W.hom.hom :=
-    congrArg (fun k ↦ k.hom) g.w
+  have hw : (BigFppfOver.toScheme B S hS).map g ≫ X₀.hom.1 = W.hom.1 :=
+    congrArg (fun k ↦ k.1) g.w
   let ι : presObj B S hS X₀ T ⟶ W :=
     Over.homMk aIota (by
       apply ObjectProperty.hom_ext
-      change B.inclusion.map aIota ≫ W.hom.hom =
+      show B.inclusion.map aIota ≫ W.hom.1 =
         B.inclusion.map (B.inclusion.preimage
           (X := B.obj (contains_spec_presRing B S hS X₀ T))
-          (Y := X₀.left) (presSpecHom B S hS X₀ T)) ≫ X₀.hom.hom
+          (Y := X₀.left) (presSpecHom B S hS X₀ T)) ≫ X₀.hom.1
       rw [haIota, B.inclusion.map_preimage, ← hw, ← Category.assoc, hAlphaG])
   have hIotaMap : (BigFppfOver.toScheme B S hS).map ι = α := haIota
   have hIotaMapIso : IsIso ((BigFppfOver.toScheme B S hS).map ι) := by
@@ -392,7 +392,7 @@ private theorem exists_boundedIndex_hom (E : ElementaryEtaleNeighborhood B S hS 
   have hIotaG : ι ≫ g = presHom B S hS X₀ T := by
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change B.inclusion.map aIota ≫ B.inclusion.map g.left =
+    show B.inclusion.map aIota ≫ B.inclusion.map g.left =
       B.inclusion.map (B.inclusion.preimage
         (X := B.obj (contains_spec_presRing B S hS X₀ T))
         (Y := X₀.left) (presSpecHom B S hS X₀ T))
@@ -404,19 +404,19 @@ private theorem exists_boundedIndex_hom (E : ElementaryEtaleNeighborhood B S hS 
     rw [← Scheme.Hom.comp_apply, ← CategoryTheory.Functor.map_comp, IsIso.inv_hom_id]
     simp
   let k : presObj B S hS X₀ T ⟶ E.scheme := ι ≫ j
-  let pt : (presObj B S hS X₀ T).left.obj :=
+  let pt : (presObj B S hS X₀ T).left.1 :=
     (BigFppfOver.toScheme B S hS).map (inv ι) w₀
   have hkpt : (BigFppfOver.toScheme B S hS).map k pt = E.point := by
-    change (BigFppfOver.toScheme B S hS).map (ι ≫ j) pt = E.point
+    show (BigFppfOver.toScheme B S hS).map (ι ≫ j) pt = E.point
     rw [Functor.map_comp, Scheme.Hom.comp_apply]
-    change (BigFppfOver.toScheme B S hS).map j
+    show (BigFppfOver.toScheme B S hS).map j
       ((BigFppfOver.toScheme B S hS).map ι
         ((BigFppfOver.toScheme B S hS).map (inv ι) w₀)) = E.point
     rw [hinvapp w₀]
     exact hw₀
-  have hkpt' : k.left.hom pt = E.point := hkpt
+  have hkpt' : k.left.1 pt = E.point := hkpt
   have htoSpace : presToSpace B S hS X₀ eX T = yoneda.map k ≫ E.toSpace := by
-    change yoneda.map (presHom B S hS X₀ T) ≫ eX.inv = yoneda.map (ι ≫ j) ≫ E.toSpace
+    show yoneda.map (presHom B S hS X₀ T) ≫ eX.inv = yoneda.map (ι ≫ j) ≫ E.toSpace
     rw [← hIotaG, Functor.map_comp, Functor.map_comp, hg]
     simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
   have hkOpen : _root_.AlgebraicGeometry.IsOpenImmersion
@@ -429,7 +429,7 @@ private theorem exists_boundedIndex_hom (E : ElementaryEtaleNeighborhood B S hS 
       Functor.map_comp _ _ _
     rw [h, hIotaMap]
     exact AlgebraicGeometry.IsOpenImmersion.comp α ((BigFppfOver.toScheme B S hS).map j)
-  have hrfiso : IsIso ((k.left.hom).residueFieldMap pt) :=
+  have hrfiso : IsIso ((k.left.1).residueFieldMap pt) :=
     inferInstanceAs (IsIso (((BigFppfOver.toScheme B S hS).map k).residueFieldMap pt))
   have hetale : IsEtale B S hS (presToSpace B S hS X₀ eX T) := by
     rw [htoSpace]
@@ -446,9 +446,9 @@ private theorem exists_boundedIndex_hom (E : ElementaryEtaleNeighborhood B S hS 
         (B.residueField_spec_contains (presObj B S hS X₀ T).left.property pt)) = x := by
     rw [htoSpace, pointsMap_comp_apply,
       pointsMap_presheafPoint B S hS (presObj B S hS X₀ T) E.scheme k pt _
-        (B.residueField_spec_contains E.scheme.left.property (k.left.hom pt))]
-    have hrw : ∀ q : E.scheme.left.obj, q = E.point →
-        ∀ hc : B.Contains (Spec (.of (E.scheme.left.obj.residueField q))),
+        (B.residueField_spec_contains E.scheme.left.property (k.left.1 pt))]
+    have hrw : ∀ q : E.scheme.left.1, q = E.point →
+        ∀ hc : B.Contains (Spec (.of (E.scheme.left.1.residueField q))),
         pointsMap B S hS (yoneda.obj E.scheme) E.toSpace
           (presheafPoint B S hS E.scheme q hc) = x := by
       rintro q rfl hc
@@ -457,10 +457,10 @@ private theorem exists_boundedIndex_hom (E : ElementaryEtaleNeighborhood B S hS 
   have hmono : Mono (yoneda.map (residueFieldMap B S hS (presObj B S hS X₀ T) pt
       (B.residueField_spec_contains (presObj B S hS X₀ T).left.property pt)) ≫
       presToSpace B S hS X₀ eX T) := by
-    have hmonoE : Mono (yoneda.map (residueFieldMap B S hS E.scheme (k.left.hom pt)
-        (B.residueField_spec_contains E.scheme.left.property (k.left.hom pt))) ≫ E.toSpace) := by
-      have hrw : ∀ q : E.scheme.left.obj, q = E.point →
-          ∀ hc : B.Contains (Spec (.of (E.scheme.left.obj.residueField q))),
+    have hmonoE : Mono (yoneda.map (residueFieldMap B S hS E.scheme (k.left.1 pt)
+        (B.residueField_spec_contains E.scheme.left.property (k.left.1 pt))) ≫ E.toSpace) := by
+      have hrw : ∀ q : E.scheme.left.1, q = E.point →
+          ∀ hc : B.Contains (Spec (.of (E.scheme.left.1.residueField q))),
           Mono (yoneda.map (residueFieldMap B S hS E.scheme q hc) ≫ E.toSpace) := by
         rintro q rfl hc
         exact E.mono_residueField
@@ -488,7 +488,7 @@ private theorem exists_bounded_initial_affine_model (B : BigFppfSite.{u}) (S : S
       G.Initial ∧ #I < B.cutoff ∧
         (∃ μ : Cardinal.{u}, μ < B.cutoff ∧
           ∀ i, ((BigFppfOver.toScheme B S hS).obj (G.obj i).scheme).size ≤ μ) ∧
-        (∀ i, IsAffine (G.obj i).scheme.left.obj) ∧ G.Full ∧ G.Faithful := by
+        (∀ i, IsAffine (G.obj i).scheme.left.1) ∧ G.Full ∧ G.Faithful := by
   have hne : Nonempty (ElementaryEtaleNeighborhood B S hS X hX x) :=
     ⟨(exists_affine_elementaryEtaleNeighborhood' B S hS hX hXdec x).choose⟩
   have hcof : IsCofiltered (ElementaryEtaleNeighborhood B S hS X hX x) :=
@@ -509,7 +509,7 @@ private theorem exists_bounded_initial_affine_model (B : BigFppfSite.{u}) (S : S
     inferInstance, inferInstance⟩
   · exact mk_boundedIndex_lt B S hS X₀ eX x
   · exact size_boundedModel_le B S hS hX X₀ eX x i
-  · change IsAffine (Spec (presRing B S hS X₀ i.val.1))
+  · show IsAffine (Spec (presRing B S hS X₀ i.1.1))
     infer_instance
 
 /-- **A cofiltered initial model with explicit cardinal bounds, over an affine base.** For a
@@ -545,7 +545,7 @@ theorem exists_bounded_cofiltered_initial_affine_model_of_iso (B : BigFppfSite.{
       G.Initial ∧ #I < B.cutoff ∧
         (∃ μ : Cardinal.{u}, μ < B.cutoff ∧
           ∀ i, ((BigFppfOver.toScheme B S hS).obj (G.obj i).scheme).size ≤ μ) ∧
-        (∀ i, IsAffine (G.obj i).scheme.left.obj) ∧ G.Full ∧ G.Faithful := by
+        (∀ i, IsAffine (G.obj i).scheme.left.1) ∧ G.Full ∧ G.Faithful := by
   exact exists_bounded_initial_affine_model B S hS hX hXdec X₀ eX x
 
 /-- **A cofiltered initial model with explicit cardinal bounds, for an affine algebraic space.** -/

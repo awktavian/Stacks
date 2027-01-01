@@ -77,11 +77,11 @@ variable {Λ₀ : Type (u + 1)} [CommRing Λ₀] (φ : Λ₀ ≃+* Λ)
 /-- **Local constancy of finite type is carried to `Λ₀`-modules** by restriction of scalars along
 a ring isomorphism `φ : Λ₀ ≃+* Λ`. -/
 theorem isFiniteTypeLocallyConstant_restrictScalars_ringEquiv (X : B.Scheme)
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ))
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ))
     (hF : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ
-      (SmallEtale.topology B X.obj X.property) F) :
-    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ₀ (SmallEtale.topology B X.obj X.property)
-      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
+      (SmallEtale.topology B X.1 X.property) F) :
+    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ₀ (SmallEtale.topology B X.1 X.property)
+      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property)
         (moduleCatSiteRingEquivalence.{u} Λ φ)).functor.obj F) :=
   Stacks.ConstantSheaf.isFiniteTypeLocallyConstant_of_coefficientEquivalence _
     (moduleCatSiteRingEquivalence.{u} Λ φ) (fun M => ModuleCat.isFG Λ M)
@@ -93,11 +93,11 @@ theorem isFiniteTypeLocallyConstant_restrictScalars_ringEquiv (X : B.Scheme)
 /-- **Local constancy of finite type is carried back to `Λ`-modules** by restriction of scalars
 along a ring isomorphism. -/
 theorem isFiniteTypeLocallyConstant_of_restrictScalars_ringEquiv (X : B.Scheme)
-    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ₀))
+    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ₀))
     (hF : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ₀
-      (SmallEtale.topology B X.obj X.property) F) :
-    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.obj X.property)
-      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
+      (SmallEtale.topology B X.1 X.property) F) :
+    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.1 X.property)
+      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property)
         (moduleCatSiteRingEquivalence.{u} Λ φ)).inverse.obj F) :=
   Stacks.ConstantSheaf.isFiniteTypeLocallyConstant_of_coefficientEquivalence _
     (moduleCatSiteRingEquivalence.{u} Λ φ).symm (fun M => ModuleCat.isFG Λ₀ M)
@@ -172,7 +172,6 @@ theorem isTorsionPlus_singleFunctor_obj {X : Scheme.{u}} (F : EtaleModules.{u, 0
   · exact isTorsionEtaleModule_of_isZero Λ X
       (DerivedCategory.Plus.isZero_homologyFunctor_singleFunctor_obj F hi)
 
-omit [IsNoetherianRing Λ] in
 /-- **Proper base change for the higher direct images of a torsion sheaf of `Λ`-modules**
 ([Stacks, Tag 095T] with coefficients in `Λ`). For a cartesian square `f' ≫ g = g' ≫ f` with `f`
 proper and a torsion sheaf `F` of `Λ`-modules on `X_étale`,
@@ -460,8 +459,8 @@ theorem isFiniteTypeLocallyConstantModuleSheaf_rightDerived_of_properSmooth_mode
   exact isFiniteTypeLocallyConstantModuleSheaf_rightDerived_of_stage B Λ N hN DX DY φ cX X.property
     hcX haff (fun t => hXc (op t)) (fun t => hXq (op t))
     (fun t => isNoetherian_specAdjoinFinsetDiagram_obj R _) (fun t => ⟨hpr (op t), hsm (op t)⟩)
-    (fun t => isUnit_natCast_specAdjoinFinsetDiagram_obj N a ha t.val (t.property has))
-    (B.obj c₀.pt hY) f (fun t => ObjectProperty.homMk (c₀.π.app (op t.val))) hsqs F hF hNF q
+    (fun t => isUnit_natCast_specAdjoinFinsetDiagram_obj N a ha t.1 (t.2 has))
+    (B.obj c₀.pt hY) f (fun t => ObjectProperty.homMk (c₀.π.app (op t.1))) hsqs F hF hNF q
 
 /-- **Tag 0GLI over an affine base on which `N` is invertible, for a sheaf killed by `N`.** Let
 `S` be affine, `f : X ⟶ S` smooth and proper, `N > 0` invertible on `S` and `F` a finite type,

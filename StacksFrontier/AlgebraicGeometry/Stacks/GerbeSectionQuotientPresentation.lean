@@ -221,16 +221,16 @@ theorem locallyEssSurjOnFibers_canonicalMap_of_locallyEssSurjOnFibers
   refine ⟨Rs, hRs, ?_⟩
   intro V' g hg
   obtain ⟨z, ⟨eX⟩⟩ := hmem g hg
-  let hSPobj := congrArg (fun G => G.obj z.val) hSP
-  let zObj : pObj.Fiber V' := Fiber.mk (hSPobj.trans z.property)
-  let hProjobj := congrArg (fun G => G.obj zObj.val) hProj
-  let zQ : pQ.Fiber V' := Fiber.mk (hProjobj.trans zObj.property)
+  let hSPobj := congrArg (fun G => G.obj z.1) hSP
+  let zObj : pObj.Fiber V' := Fiber.mk (hSPobj.trans z.2)
+  let hProjobj := congrArg (fun G => G.obj zObj.1) hProj
+  let zQ : pQ.Fiber V' := Fiber.mk (hProjobj.trans zObj.2)
   let zH := (Fiber.mapOfComp pQ pX P.canonicalMap.toFunctor hFmor.comp_eq V').obj zQ
   let zF := (Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p x) V').obj z
-  let α := P.extends_f.val.app z.val
+  let α := P.extends_f.1.app z.1
   have hα : pX.IsHomLift (𝟙 V') α.hom := by
-    have h := P.extends_f.property z.val
-    rwa [z.property] at h
+    have h := P.extends_f.2 z.1
+    rwa [z.2] at h
   let eExt : zH ≅ zF := Fiber.isoMk (p := pX) α hα
   refine ⟨zQ, ⟨?_⟩⟩
   simpa [zQ, zObj, zH, zF] using (eExt ≪≫ eX)
@@ -273,7 +273,7 @@ theorem relationSourceMap_eq_relationTargetMap (π : 𝒳 ⟶ 𝒴) (hx : x ≫ 
   let m3 : (Functor.Fiber.mk hπx : 𝒴.val.p.Fiber W) ⟶ Functor.Fiber.mk hxW :=
     ⟨hx.hom.hom.toNatTrans.app r.x, h3⟩
   exact PresheafOfCategories.sectionOfObj_eq_of_hom eU hyW hxW
-    (m1 ≫ m2 ≫ m3).val (m1 ≫ m2 ≫ m3).property
+    (m1 ≫ m2 ≫ m3).1 (m1 ≫ m2 ≫ m3).2
 
 /-- **Stacks 06QG, part (1): the action is trivial**, read on the presentation datum of
 Stacks 04T4 (4) and (5): the groupoid in algebraic spaces it builds from a section of a gerbe has
@@ -285,7 +285,7 @@ theorem source_eq_target_selfIntersectionPresentation
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val) (π : 𝒳 ⟶ 𝒴) (hx : x ≫ π ≅ 𝟙 𝒴) :
     (selfIntersectionPresentation eU eR h𝒳).groupoid.source =
       (selfIntersectionPresentation eU eR h𝒳).groupoid.target := by
-  change (ObjectProperty.homMk (relationSourceMap eU eR) : R ⟶ U) =
+  show (ObjectProperty.homMk (relationSourceMap eU eR) : R ⟶ U) =
     ObjectProperty.homMk (relationTargetMap eU eR)
   rw [relationSourceMap_eq_relationTargetMap eU eR π hx]
 
@@ -309,8 +309,8 @@ action of its stabilizer group of **Stacks 0447** on the object space, and that 
 `Isom_𝒳(x, x)` over the object space. The passage is
 `exists_grpObj_nonempty_equivalenceOver_quotientStackOfAction_of_section_of_isGerbeOver`, in the
 namespace `AlgebraicGeometry.Stack.AlgebraicStacks` of
-`StacksFrontier.AlgebraicGeometry.Stacks.GerbeSectionClassifyingStack`, where the whole of Stacks
-06QG is assembled. -/
+`StacksFrontier.AlgebraicGeometry.Stacks.GerbeSectionClassifyingStack`, where the whole of Stacks 06QG
+is assembled. -/
 @[stacks 06QG "part (1): the canonical 1-morphism out of the quotient stack of the \
 self-intersection groupoid is an equivalence"]
 theorem nonempty_isEquivalenceOver_canonicalMap_of_section_of_isGerbeOver

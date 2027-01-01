@@ -68,9 +68,9 @@ universe constraint.  The universe-pinned
 `AlgebraicGeometry.Space.enoughInjectives_modules_ringUniverse`,
 `AlgebraicGeometry.Space.isGrothendieckAbelian_modules_ringUniverse` and
 `AlgebraicGeometry.Space.hasProduct_truncGETower_modules` are therefore registered as local
-instances, exactly as in
-`StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentDerivedFunctorAmplitudeUnbounded.lean`; the
-abelian structure is Mathlib's `SheafOfModules.instAbelian`, found by instance search.  The
+instances, and `attribute [local instance 5000] SheafOfModules.instAbelian` is needed for the
+same reason, exactly as in
+`StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentDerivedFunctorAmplitudeUnbounded.lean`.  The
 object property of quasi-coherence is introduced as a local definition `P` in the proof rather
 than as a declaration of its own: the copy `qcohU` of that file is `private`, and a second
 top-level copy of it would be a duplicate declaration.
@@ -83,13 +83,12 @@ top-level copy of it would be a duplicate declaration.
 * [Stacks Project, Tag 08U1](https://stacks.math.columbia.edu/tag/08U1)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open Stacks.DerivedLimit Stacks.SmallDerivedCategory
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -185,7 +184,7 @@ theorem isLE_rightDerivedFunctor_obj_of_isZero_rightDerivedPlus
   have hTri := DerivedCategory.TStructure.t.triangleLEGE_distinguished (b - 1) b (by omega) E
   have h₁ : (RF.obj Tri.obj₁).IsLE (b + (N : ℤ) - 1) := by
     have hLE : Tri.obj₁.IsLE (b - 1) := by
-      change ((DerivedCategory.TStructure.t.truncLE (b - 1)).obj E).IsLE (b - 1)
+      show ((DerivedCategory.TStructure.t.truncLE (b - 1)).obj E).IsLE (b - 1)
       infer_instance
     have h := hweak Tri.obj₁
       (prop_homologyFunctor_truncLE_obj (P) E hcoh (b - 1)) (b - 1) hLE
@@ -193,10 +192,10 @@ theorem isLE_rightDerivedFunctor_obj_of_isZero_rightDerivedPlus
     omega
   have h₃ : (RF.obj Tri.obj₃).IsLE (b + (N : ℤ) - 1) := by
     have h₃a : Tri.obj₃.IsGE b := by
-      change ((DerivedCategory.TStructure.t.truncGE b).obj E).IsGE b
+      show ((DerivedCategory.TStructure.t.truncGE b).obj E).IsGE b
       infer_instance
     have h₃b : Tri.obj₃.IsLE b := by
-      change ((DerivedCategory.TStructure.t.truncGE b).obj E).IsLE b
+      show ((DerivedCategory.TStructure.t.truncGE b).obj E).IsLE b
       infer_instance
     have h := isLE_obj_of_isGE_of_isLE_self (P) RF
       ((N : ℤ) - 1) hSingle Tri.obj₃

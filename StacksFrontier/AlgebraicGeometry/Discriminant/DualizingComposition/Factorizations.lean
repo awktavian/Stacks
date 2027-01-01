@@ -127,25 +127,25 @@ lemma quasiFinite_of_span_eq_top {R : Type u} {S : Type v}
   rw [Algebra.quasiFinite_iff]
   intro P hP
   have hfin (r : s₀) :
-      Module.Finite P.ResidueField (P.Fiber (Localization.Away r.val)) := by
-    have hq : Algebra.QuasiFinite R (Localization.Away r.val) := H r.val (ht r.property)
+      Module.Finite P.ResidueField (P.Fiber (Localization.Away r.1)) := by
+    have hq : Algebra.QuasiFinite R (Localization.Away r.1) := H r.1 (ht r.2)
     infer_instance
   let φ (r : s₀) : P.Fiber S →ₐ[P.ResidueField]
-      P.Fiber (Localization.Away r.val) :=
+      P.Fiber (Localization.Away r.1) :=
     Algebra.TensorProduct.map (.id _ _) (IsScalarTower.toAlgHom _ _ _)
   let f : P.Fiber S →ₐ[P.ResidueField]
-      Π r : s₀, P.Fiber (Localization.Away r.val) := AlgHom.pi φ
+      Π r : s₀, P.Fiber (Localization.Away r.1) := AlgHom.pi φ
   have : Module.Finite P.ResidueField
-      (Π r : s₀, P.Fiber (Localization.Away r.val)) := Module.Finite.pi
+      (Π r : s₀, P.Fiber (Localization.Away r.1)) := Module.Finite.pi
   have : IsNoetherian P.ResidueField
-      (Π r : s₀, P.Fiber (Localization.Away r.val)) :=
+      (Π r : s₀, P.Fiber (Localization.Away r.1)) :=
     isNoetherian_of_isNoetherianRing_of_finite ..
   suffices Function.Injective f from .of_injective f.toLinearMap this
   rw [injective_iff_map_eq_zero]
   intro a ha
   apply eq_zero_of_localization _ fun J hJ => ?_
   let I := (PrimeSpectrum.primesOverOrderIsoFiber R S P).symm ⟨J, inferInstance⟩
-  have hnot : ¬ s₀ ⊆ I.val := fun h =>
+  have hnot : ¬ s₀ ⊆ I.1 := fun h =>
     Ideal.IsPrime.ne_top' (top_le_iff.mp (htspan.symm.trans_le (Ideal.span_le.mpr h)))
   obtain ⟨r, hrs, hrI⟩ := Set.not_subset.mp hnot
   have hrJ : Algebra.TensorProduct.includeRight r ∉ J := by
@@ -158,14 +158,14 @@ lemma quasiFinite_of_span_eq_top {R : Type u} {S : Type v}
     IsScalarTower.of_algebraMap_eq' (by
       ext x
       rw [IsScalarTower.algebraMap_apply R (P.Fiber S) (Localization.AtPrime J)]
-      change (algebraMap (P.Fiber S) (Localization.AtPrime J))
+      show (algebraMap (P.Fiber S) (Localization.AtPrime J))
           (algebraMap R (P.Fiber S) x) =
         (algebraMap (P.Fiber S) (Localization.AtPrime J))
           (Algebra.TensorProduct.includeRight (algebraMap R S x))
       rw [Algebra.TensorProduct.algebraMap_apply']
       rfl)
   have hunit : IsUnit ((IsScalarTower.toAlgHom R S (Localization.AtPrime J)) r) := by
-    change IsUnit (algebraMap (P.Fiber S) (Localization.AtPrime J)
+    show IsUnit (algebraMap (P.Fiber S) (Localization.AtPrime J)
       (Algebra.TensorProduct.includeRight r))
     exact IsLocalization.map_units (M := J.primeCompl) (Localization.AtPrime J)
       ⟨Algebra.TensorProduct.includeRight r, hrJ⟩
@@ -190,7 +190,7 @@ lemma quasiFinite_of_span_eq_top {R : Type u} {S : Type v}
       _ = ((IsScalarTower.toAlgHom P.ResidueField (P.Fiber S)
           (Localization.AtPrime J)).restrictScalars R).comp
           Algebra.TensorProduct.includeRight a := by
-        change fS a = _
+        show fS a = _
         rfl
   exact (congrArg (fun g => g a) hψ).symm.trans
     (show ψ (f a ⟨r, hrs⟩) = 0 by simp only [ha, Pi.zero_apply, map_zero])
@@ -403,7 +403,8 @@ noncomputable def tensorEpiLmulEquiv
       simp [f₀]
   }
   have hfun (x : B ⊗[R] C) : f x = TensorProduct.lid' R B C x := by
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp [f]
     | add x y hx hy => simp [map_add, hx, hy]
     | tmul b c => simp [f, f₀, TensorProduct.lid'_apply_tmul, Algebra.smul_def]
   exact AlgEquiv.ofBijective f ⟨fun x y hxy => (TensorProduct.lid' R B C).injective

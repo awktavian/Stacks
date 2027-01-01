@@ -135,12 +135,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (I : Type (u + 1)) [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
   (D : I ⥤ BigAffineFppf B S hS)
   (J : I → WeakIdeals A)
-  (χ : ∀ k : I, CommRingCat.of (A ⧸ (J k).val) ≅
+  (χ : ∀ k : I, CommRingCat.of (A ⧸ (J k).1) ≅
     Scheme.Γ.obj (op ((BigAffineFppf.toScheme B S hS).obj (D.obj k))))
   (hcompat : ∀ (k l : I) (f : k ⟶ l) (a : A),
     Scheme.Γ.map ((BigAffineFppf.toScheme B S hS).map (D.map f)).op
-        ((χ l).hom (Ideal.Quotient.mk (J l).val a)) =
-      (χ k).hom (Ideal.Quotient.mk (J k).val a))
+        ((χ l).hom (Ideal.Quotient.mk (J l).1 a)) =
+      (χ k).hom (Ideal.Quotient.mk (J k).1 a))
 
 include hcompat
 
@@ -150,23 +150,23 @@ presentation `X = colim Xᵢ` whose stages have been identified with the spectra
 ring homomorphism from `A` to the inverse limit of the stage rings. -/
 def sectionLimitHom : A →+* (sectionDiagram B S hS D ⋙ forget CommRingCat.{u}).sections :=
   { toFun := fun a ↦
-      ⟨fun k ↦ ((χ k.unop).hom).hom (Ideal.Quotient.mk (J k.unop).val a),
+      ⟨fun k ↦ ((χ k.unop).hom).hom (Ideal.Quotient.mk (J k.unop).1 a),
         fun {k l} g ↦ hcompat l.unop k.unop g.unop a⟩
     map_one' := Subtype.ext (funext fun k ↦
-      map_one (((χ k.unop).hom).hom.comp (Ideal.Quotient.mk (J k.unop).val)))
+      map_one (((χ k.unop).hom).hom.comp (Ideal.Quotient.mk (J k.unop).1)))
     map_mul' := fun a b ↦ Subtype.ext (funext fun k ↦
-      map_mul (((χ k.unop).hom).hom.comp (Ideal.Quotient.mk (J k.unop).val)) a b)
+      map_mul (((χ k.unop).hom).hom.comp (Ideal.Quotient.mk (J k.unop).1)) a b)
     map_zero' := Subtype.ext (funext fun k ↦
-      map_zero (((χ k.unop).hom).hom.comp (Ideal.Quotient.mk (J k.unop).val)))
+      map_zero (((χ k.unop).hom).hom.comp (Ideal.Quotient.mk (J k.unop).1)))
     map_add' := fun a b ↦ Subtype.ext (funext fun k ↦
-      map_add (((χ k.unop).hom).hom.comp (Ideal.Quotient.mk (J k.unop).val)) a b) }
+      map_add (((χ k.unop).hom).hom.comp (Ideal.Quotient.mk (J k.unop).1)) a b) }
 
 omit [IsTopologicalRing A] [IsLinearTopology A A] [Nonempty I] [IsDirected I (· ≤ ·)] in
 /-- The value of the comparison homomorphism at a stage is the class modulo the weak ideal
 cutting out that stage, read through the identification of the stage ring with the quotient. -/
 theorem sectionLimitHom_apply_val (a : A) (k : I) :
     (sectionLimitHom B S hS A I D J χ hcompat a).val (op k) =
-      (χ k).hom (Ideal.Quotient.mk (J k).val a) :=
+      (χ k).hom (Ideal.Quotient.mk (J k).1 a) :=
   rfl
 
 omit [IsTopologicalRing A] [IsLinearTopology A A] [Nonempty I] [IsDirected I (· ≤ ·)] in
@@ -175,12 +175,12 @@ smaller stage: the two classes agree because the stage identifications are compa
 transition morphism. -/
 private theorem sectionLimit_rep_le (i m : I) (φ : i ⟶ m) (a : A)
     (s : (sectionDiagram B S hS D ⋙ forget CommRingCat.{u}).sections)
-    (ha : (χ m).inv (s.val (op m)) = Ideal.Quotient.mk (J m).val a) :
-    (χ i).inv (s.val (op i)) = Ideal.Quotient.mk (J i).val a := by
-  have hsm : s.val (op m) = (χ m).hom (Ideal.Quotient.mk (J m).val a) := by
+    (ha : (χ m).inv (s.val (op m)) = Ideal.Quotient.mk (J m).1 a) :
+    (χ i).inv (s.val (op i)) = Ideal.Quotient.mk (J i).1 a := by
+  have hsm : s.val (op m) = (χ m).hom (Ideal.Quotient.mk (J m).1 a) := by
     rw [← ha]
     exact ((χ m).inv_hom_id_apply (s.val (op m))).symm
-  have hsi : s.val (op i) = (χ i).hom (Ideal.Quotient.mk (J i).val a) := by
+  have hsi : s.val (op i) = (χ i).hom (Ideal.Quotient.mk (J i).1 a) := by
     rw [← s.property φ.op, hsm]
     exact hcompat i m φ a
   rw [hsi]
@@ -199,11 +199,11 @@ theorem sectionLimitHom_injective (hA : TopologicalRing.IsWeaklyAdmissible A) :
     Function.Injective (sectionLimitHom B S hS A I D J χ hcompat) := by
   intro a a' haa'
   have hquot : ∀ k : I,
-      Ideal.Quotient.mk (J k).val a = Ideal.Quotient.mk (J k).val a' := fun k ↦
+      Ideal.Quotient.mk (J k).1 a = Ideal.Quotient.mk (J k).1 a' := fun k ↦
     (ConcreteCategory.bijective_of_isIso (χ k).hom).1 (congrFun (congrArg Subtype.val haa') (op k))
   refine eq_of_weak_ideal_submem' hA fun K ↦ ?_
   obtain ⟨i, hi⟩ := hcof (OrderDual.toDual K)
-  exact (show (J i).val ≤ K.val from hi) (Ideal.Quotient.eq.mp (hquot i))
+  exact (show (J i).1 ≤ K.1 from hi) (Ideal.Quotient.eq.mp (hquot i))
 
 omit [Nonempty I] in
 /-- The comparison homomorphism is surjective: a compatible family of stage sections extends to
@@ -215,33 +215,33 @@ theorem sectionLimitHom_surjective (hA : TopologicalRing.IsWeaklyAdmissible A) :
   intro s
   choose idxOf hidxOf using fun K : TopologicalRing.WeakIdealOfDefinitionIndex A ↦
     hcof (OrderDual.toDual K)
-  have hle : ∀ K : TopologicalRing.WeakIdealOfDefinitionIndex A, (J (idxOf K)).val ≤ K.val :=
+  have hle : ∀ K : TopologicalRing.WeakIdealOfDefinitionIndex A, (J (idxOf K)).1 ≤ K.1 :=
     hidxOf
-  let b : ∀ K : TopologicalRing.WeakIdealOfDefinitionIndex A, A ⧸ K.val :=
+  let b : ∀ K : TopologicalRing.WeakIdealOfDefinitionIndex A, A ⧸ K.1 :=
     fun K ↦ Ideal.Quotient.factor (hle K) ((χ (idxOf K)).inv (s.val (op (idxOf K))))
   have hb_eq : ∀ (K : TopologicalRing.WeakIdealOfDefinitionIndex A) (i : I)
-      (h : (J i).val ≤ K.val),
+      (h : (J i).1 ≤ K.1),
       b K = Ideal.Quotient.factor h ((χ i).inv (s.val (op i))) := by
     intro K i h
     obtain ⟨m, him, hi₀m⟩ := directed_of (· ≤ ·) i (idxOf K)
     obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective ((χ m).inv (s.val (op m)))
-    change Ideal.Quotient.factor (hle K) ((χ (idxOf K)).inv (s.val (op (idxOf K)))) = _
+    show Ideal.Quotient.factor (hle K) ((χ (idxOf K)).inv (s.val (op (idxOf K)))) = _
     rw [sectionLimit_rep_le B S hS A I D J χ hcompat i m (homOfLE him) a s ha.symm,
       sectionLimit_rep_le B S hS A I D J χ hcompat (idxOf K) m (homOfLE hi₀m) a s ha.symm,
       Ideal.Quotient.factor_mk, Ideal.Quotient.factor_mk]
-  have hb : ∀ (K L : TopologicalRing.WeakIdealOfDefinitionIndex A) (h : K.val ≤ L.val),
+  have hb : ∀ (K L : TopologicalRing.WeakIdealOfDefinitionIndex A) (h : K.1 ≤ L.1),
       Ideal.Quotient.factor h (b K) = b L := by
     intro K L h
     rw [hb_eq K (idxOf K) (hle K), hb_eq L (idxOf K) ((hle K).trans h)]
     exact Ideal.Quotient.factor_comp_apply (hle K) h _
   obtain ⟨a, ha⟩ := exists_lift_compatible_weak_quotients' hA b hb
   refine ⟨a, Subtype.ext (funext fun k ↦ ?_)⟩
-  change (χ k.unop).hom (Ideal.Quotient.mk (J k.unop).val a) = s.val k
-  have h1 : Ideal.Quotient.mk (J k.unop).val a = b (OrderDual.ofDual (J k.unop)) :=
+  show (χ k.unop).hom (Ideal.Quotient.mk (J k.unop).1 a) = s.val k
+  have h1 : Ideal.Quotient.mk (J k.unop).1 a = b (OrderDual.ofDual (J k.unop)) :=
     ha (OrderDual.ofDual (J k.unop))
   have h2 : b (OrderDual.ofDual (J k.unop)) =
-      Ideal.Quotient.factor (le_refl (J k.unop).val) ((χ k.unop).inv (s.val (op k.unop))) :=
-    hb_eq (OrderDual.ofDual (J k.unop)) k.unop (le_refl (J k.unop).val)
+      Ideal.Quotient.factor (le_refl (J k.unop).1) ((χ k.unop).inv (s.val (op k.unop))) :=
+    hb_eq (OrderDual.ofDual (J k.unop)) k.unop (le_refl (J k.unop).1)
   rw [h1, h2, Ideal.Quotient.factor_eq, RingHom.id_apply]
   exact (χ k.unop).inv_hom_id_apply (s.val (op k.unop))
 
@@ -280,16 +280,16 @@ theorem continuous_sectionLimitRingEquiv (hA : TopologicalRing.IsWeaklyAdmissibl
     discreteTopology_bot _
   refine continuous_induced_rng.mpr (continuous_pi fun k ↦ ?_)
   let q : A →+* (sectionDiagram B S hS D ⋙ forget CommRingCat.{u}).obj k :=
-    ((χ k.unop).hom).hom.comp (Ideal.Quotient.mk (J k.unop).val)
-  change Continuous fun a : A ↦ q a
+    ((χ k.unop).hom).hom.comp (Ideal.Quotient.mk (J k.unop).1)
+  show Continuous fun a : A ↦ q a
   apply continuous_of_continuousAt_zero q.toAddMonoidHom
   rw [ContinuousAt, nhds_discrete ((sectionDiagram B S hS D ⋙ forget CommRingCat.{u}).obj k),
     Filter.tendsto_pure]
-  have hsub : (J k.unop).val ≤ RingHom.ker q := by
+  have hsub : (J k.unop).1 ≤ RingHom.ker q := by
     intro x hx
-    change ((χ k.unop).hom).hom (Ideal.Quotient.mk (J k.unop).val x) = 0
+    show ((χ k.unop).hom).hom (Ideal.Quotient.mk (J k.unop).1 x) = 0
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr hx, map_zero]
-  filter_upwards [(Ideal.isOpen_of_isOpen_subideal hsub (J k.unop).property.1).mem_nhds
+  filter_upwards [(Ideal.isOpen_of_isOpen_subideal hsub (J k.unop).2.1).mem_nhds
     (Ideal.zero_mem _)] with x hx
   exact (RingHom.mem_ker.mp hx).trans q.map_zero.symm
 
@@ -315,7 +315,7 @@ theorem continuous_sectionLimitRingEquiv_symm (hA : TopologicalRing.IsWeaklyAdmi
     have h := congrFun (congrArg Subtype.val
       ((sectionLimitRingEquiv B S hS A I D J χ hcompat hcof hA).apply_symm_apply s)) (op i)
     rw [sectionLimitRingEquiv_apply, sectionLimitHom_apply_val] at h
-    refine (show (J i).val ≤ K from hi) (Ideal.Quotient.eq_zero_iff_mem.mp
+    refine (show (J i).1 ≤ K from hi) (Ideal.Quotient.eq_zero_iff_mem.mp
       ((ConcreteCategory.bijective_of_isIso (χ i).hom).1 ?_))
     rwa [map_zero, h]
   exact continuous_of_continuousAt_zero

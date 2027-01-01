@@ -50,9 +50,6 @@ of `O'`-modules with flat terms both sides are total complexes, and the underive
   (`mixedDerivedTensorComparison_naturality`).
 -/
 
-attribute [local instance] Stacks.Sheaves.InverseImageExactness.pullbackTopos_auxHomG_additive
-attribute [local instance] Stacks.Sheaves.InverseImageExactness.pullbackTopos_auxHomH_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -120,10 +117,6 @@ lemma ι_transportTotalIso_hom (p q n : ℤ) (h : p + q = n) :
 
 end Pair
 
-omit [HasZeroMorphisms A] [HasZeroMorphisms E] [M.PreservesZeroMorphisms]
-  [∀ X, (M.obj X).PreservesZeroMorphisms] [T.PreservesZeroMorphisms]
-  [∀ X, (T.obj X).PreservesZeroMorphisms] [Φ.PreservesZeroMorphisms]
-  [Ψ.PreservesZeroMorphisms] [HasZeroMorphisms B] [HasZeroMorphisms B'] [Preadditive D] in
 include h₁ h₂ in
 /-- The two naturality squares of `ε`, merged. -/
 lemma transport_square {a a' : A} (u : a ⟶ a') {e e' : E} (v : e ⟶ e') :
@@ -167,7 +160,7 @@ universe u
 
 section Underived
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -183,34 +176,24 @@ def mixedTensorBifunctor :
         SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
   Stacks.MixedBaseChange.mixedSheafTensor ((auxHomH f).fSharp)
 
-omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The mixed tensor product over `f⁻¹O'` is additive in the first variable. -/
-theorem mixedTensorBifunctor_additive : (mixedTensorBifunctor f).Additive :=
+instance mixedTensorBifunctor_additive : (mixedTensorBifunctor f).Additive :=
   Stacks.MixedBaseChange.mixedSheafTensor_additive _
 
-attribute [local instance] Stacks.Cohomology.MixedDerivedTensor.mixedTensorBifunctor_additive
-
-omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- For a fixed sheaf `H` of `O`-modules, `N ↦ (H ⊗_{f⁻¹O'} N)^#` is additive. -/
-theorem mixedTensorBifunctor_obj_additive
+instance mixedTensorBifunctor_obj_additive
     (H : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     ((mixedTensorBifunctor f).obj H).Additive :=
   Stacks.MixedBaseChange.mixedSheafTensor_obj_additive _ H
 
-attribute [local instance] Stacks.Cohomology.MixedDerivedTensor.mixedTensorBifunctor_obj_additive
-
-omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The mixed tensor product of a complex of `O`-modules and a complex of `f⁻¹O'`-modules
 admits a total complex. -/
-theorem hasMapBifunctor_mixedTensorBifunctor
+instance hasMapBifunctor_mixedTensorBifunctor
     (K : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (L : CochainComplex (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (auxTopos f).O)) ℤ) :
     HomologicalComplex.HasMapBifunctor K L (mixedTensorBifunctor f) (ComplexShape.up ℤ) :=
   inferInstance
-
-attribute [local instance]
-  Stacks.Cohomology.MixedDerivedTensor.hasMapBifunctor_mixedTensorBifunctor
 
 /-- **The mixed tensor product over `f⁻¹O'` is the tensor product over `O` with the extension of
 scalars**: `H ⊗_{f⁻¹O'} N ≅ H ⊗_O h^*N` as sheaves of `O`-modules. -/
@@ -223,7 +206,6 @@ def mixedTensorExtendIso (H : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.r
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).flip.mapIso
       ((extendScalarsIsoPullbackAuxHomH f).app N)).app H
 
-omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- `mixedTensorExtendIso` is natural in the sheaf of `O`-modules. -/
 lemma mixedTensorExtendIso_naturality_fst
     {H H' : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (φ : H ⟶ H')
@@ -237,7 +219,6 @@ lemma mixedTensorExtendIso_naturality_fst
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).flip.mapIso
       ((extendScalarsIsoPullbackAuxHomH f).app N)).hom.naturality φ)
 
-omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- `mixedTensorExtendIso` is natural in the sheaf of `f⁻¹O'`-modules. -/
 lemma mixedTensorExtendIso_naturality_snd
     (H : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -269,7 +250,6 @@ def mixedTensorPullbackIso (H : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj H).mapIso
       ((pullbackFactorIso f).app G)
 
-omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The underived identity is natural in the sheaf of `O`-modules. -/
 lemma mixedTensorPullbackIso_naturality_fst
     {H H' : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (φ : H ⟶ H')
@@ -284,7 +264,6 @@ lemma mixedTensorPullbackIso_naturality_fst
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).map φ).naturality
       ((pullbackFactorIso f).hom.app G)).symm
 
-omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The underived identity is natural in the sheaf of `O'`-modules. -/
 lemma mixedTensorPullbackIso_naturality_snd
     (H : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -303,12 +282,6 @@ lemma mixedTensorPullbackIso_naturality_snd
           (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj H).map_comp _ _)))
 
 end Underived
-
-attribute [local instance] Stacks.Cohomology.MixedDerivedTensor.mixedTensorBifunctor_additive
-
-attribute [local instance] Stacks.Cohomology.MixedDerivedTensor.mixedTensorBifunctor_obj_additive
-attribute [local instance]
-  Stacks.Cohomology.MixedDerivedTensor.hasMapBifunctor_mixedTensorBifunctor
 
 
 /-- If a square commutes and its horizontal sides are isomorphisms, the right side is an
@@ -340,7 +313,7 @@ private theorem map_prod_refl_iso_naturality {C D E : Type*} [Category C] [Categ
 
 section Derived
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -386,14 +359,7 @@ omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrp
   [∀ (A B : CochainComplex (SheafOfModules.{u}
     (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
     HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)]
-  [∀ (A B : CochainComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (invRing f))) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)) (ComplexShape.up ℤ)]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)).obj M).Additive] in
+      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)] in
 /-- `mixedTotalExtendIso` is natural in both complexes. -/
 lemma mixedTotalExtendIso_hom_naturality
     {K K' : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
@@ -418,21 +384,6 @@ abbrev mixedModelsRight :
       (ComplexShape.up ℤ)) :=
   IsKFlat (Y := auxTopos f)
 
-omit
-  [∀ (A B : CochainComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)]
-  [∀ (A B : CochainComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (invRing f))) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)) (ComplexShape.up ℤ)]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)).obj M).Additive]
-  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The mixed tensor product with a K-flat complex of `f⁻¹O'`-modules with flat terms is
 K-flat in the first variable.**  `Tot(G ⊗_{f⁻¹O'} N) ≅ Tot(G ⊗_O h^*N)`, and `h^*N` is K-flat
 over `O` by Stacks 0G7E. -/
@@ -443,15 +394,6 @@ theorem mixedModelsRight_le :
   exact (kFlat_pullbackComplex' (auxHomH f) (isMorphismOfSites_auxHomH f) N.as hN.1 hN.2 G hG
     n).of_iso (mixedTotalExtendIso f G N.as).symm
 
-omit
-  [∀ (A B : CochainComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The mixed tensor product with a fixed complex of `O`-modules carries quasi-isomorphisms
 between K-flat complexes of `f⁻¹O'`-modules with flat terms to quasi-isomorphisms.**  After
 `Tot(- ⊗_{f⁻¹O'} -) ≅ Tot(- ⊗_O h^*-)`, this is the invariance of the one-sided K-flat
@@ -492,32 +434,12 @@ theorem quasiIso_mixedTensor_map
           (DerivedCategory.Q.map_comp _ _)))
   exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).1 hM
 
-omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-    [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] [HasSheafify Y.J AddCommGrpCat.{u}]
-    [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
-    [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
-    [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-    X.O) (ComplexShape.up ℤ)]
-    [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-    Y.O) (ComplexShape.up ℤ)]
-    [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)).Additive]
-    [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)).obj M).Additive]
-    [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (invRing
-    f))) ℤ), HomologicalComplex.HasMapBifunctor A B
-    (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)) (ComplexShape.up ℤ)] in
 /-- The homotopy category of K-flat complexes of `f⁻¹O'`-modules with flat terms, localized at
 the quasi-isomorphisms, is the derived category of `f⁻¹O'`-modules. -/
-theorem mixedModelsRight_isLocalization :
+instance mixedModelsRight_isLocalization :
     (CochainComplex.KFlatBifunctor.modelsRightQ (mixedModelsRight f)).IsLocalization
       (CochainComplex.KFlatBifunctor.modelsRightW (mixedModelsRight f)) :=
   flatKFlatModelsQ_isLocalization (auxTopos f)
-
-attribute [local instance] Stacks.Cohomology.MixedDerivedTensor.mixedModelsRight_isLocalization
 
 /-- **The derived tensor product over `f⁻¹O'`**, `D(O) ⥤ D(f⁻¹O') ⥤ D(O)`: the derived
 bifunctor of the mixed tensor product `(H, N) ↦ (H ⊗_{f⁻¹O'} N)^#`, computed by K-flat
@@ -546,15 +468,6 @@ def mixedDerivedTensorComparison
     (mixedModelsRight f) (mixedModelsRight_le f)
     (fun K _ _ b hN hN' hb ↦ quasiIso_mixedTensor_map f K b hN hN' hb) K N hN
 
-omit
-  [∀ (A B : CochainComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The comparison is natural in both complexes. -/
 lemma mixedDerivedTensorComparison_naturality
     {K K' : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
@@ -575,13 +488,11 @@ lemma mixedDerivedTensorComparison_naturality
 
 end Derived
 
-attribute [local instance] Stacks.Cohomology.MixedDerivedTensor.mixedModelsRight_isLocalization
-
 /-! ### Stacks 08I6 in `D(O)` -/
 
 section Tag
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -636,27 +547,6 @@ def mixedTotalPullbackIso
     (fun u e ↦ mixedTensorPullbackIso_naturality_fst f u e)
     (fun a _ _ v ↦ mixedTensorPullbackIso_naturality_snd f a v) F G
 
-omit
-  [∀ (A B : CochainComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)]
-  [∀ (A B : CochainComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (invRing f))) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)) (ComplexShape.up ℤ)]
-  [(pullbackOnHomotopy f).HasLeftDerivedFunctor
-    (HomotopyCategory.quasiIso (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
-      (ComplexShape.up ℤ))]
-  [(pullbackOnHomotopy (auxHomG f)).HasLeftDerivedFunctor
-    (HomotopyCategory.quasiIso (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
-      (ComplexShape.up ℤ))]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)).obj M).Additive]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The identification of total complexes is natural in both complexes. -/
 lemma mixedTotalPullbackIso_hom_naturality
     {F F' : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
@@ -676,21 +566,7 @@ lemma mixedTotalPullbackIso_hom_naturality
 
 variable (hmos : f.u.IsMorphismOfSites Y.J X.J)
 
-omit
-  [∀ (A B : CochainComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O) (ComplexShape.up ℤ)]
-  [(pullbackOnHomotopy f).HasLeftDerivedFunctor
-    (HomotopyCategory.quasiIso (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
-      (ComplexShape.up ℤ))]
-  [(pullbackOnHomotopy (auxHomG f)).HasLeftDerivedFunctor
-    (HomotopyCategory.quasiIso (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
-      (ComplexShape.up ℤ))] in
 include hmos in
-omit
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive] in
 /-- The inverse image of a K-flat complex of `O'`-modules with flat terms is a K-flat complex of
 `f⁻¹O'`-modules with flat terms. -/
 theorem mixedModelsRight_pullbackComplex
@@ -762,13 +638,7 @@ variable {F F' : CochainComplex (SheafOfModules.{u}
 
 omit [(pullbackOnHomotopy (auxHomG f)).HasLeftDerivedFunctor
   (HomotopyCategory.quasiIso (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
-    (ComplexShape.up ℤ))]
-  [∀ (A B : CochainComplex (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (invRing f))) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)) (ComplexShape.up ℤ)]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (invRing f)).obj M).Additive] in
+    (ComplexShape.up ℤ))] in
 /-- The left-hand side of Stacks 08I6 at the models is natural in the pair of complexes. -/
 lemma linearModelLeft_naturality :
     (linearDerivedTensorPullback f).map
@@ -804,10 +674,6 @@ lemma linearModelLeft_naturality :
   rw [Functor.comp_map]
   exact trans_naturality h1 h2
 
-omit
-  [(pullbackOnHomotopy f).HasLeftDerivedFunctor
-    (HomotopyCategory.quasiIso (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
-      (ComplexShape.up ℤ))] in
 /-- The right-hand side of Stacks 08I6 at the models is natural in the pair of complexes. -/
 lemma linearModelRight_naturality :
     (linearMixedDerivedTensorInverseImage f).map

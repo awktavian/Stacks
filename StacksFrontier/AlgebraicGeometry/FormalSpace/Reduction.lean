@@ -132,7 +132,7 @@ theorem existsUnique_comp_eq (h : IsReduction B S hS X Xred i) (T : BigFppfOver 
   have _ : IsIso snd := isIso_of_reflects_iso snd (BigFppfOver.toScheme B S hS)
   have _ : IsIso ((uliftYoneda.{u + 1}).map snd) := inferInstance
   refine ⟨inv ((uliftYoneda.{u + 1}).map snd) ≫ fst, ?_, ?_⟩
-  · change (inv ((uliftYoneda.{u + 1}).map snd) ≫ fst) ≫ i.hom
+  · show (inv ((uliftYoneda.{u + 1}).map snd) ≫ fst) ≫ i.hom
         = uliftYonedaEquiv.{u + 1}.symm v
     rw [Category.assoc, sq.w, ← Category.assoc, IsIso.inv_hom_id, Category.id_comp]
   · intro l hl
@@ -199,7 +199,8 @@ theorem bijective_pointsMapULift (h : IsReduction B S hS X Xred i) :
     refine Quot.sound ⟨⟨common.carrier, common.contained, common.toBase, value⟩,
       ⟨toFirst, ?_⟩, ⟨toSecond, ?_⟩⟩ <;>
     · apply (h.bijective_app _ hred).1
-      rwa [NatTrans.naturality_apply, hvalue]
+      rw [NatTrans.naturality_apply, hvalue]
+      assumption
   · intro point
     induction point using Quot.ind with | _ point =>
     have hred := isReduced_toScheme_obj_siteObject X.obj point

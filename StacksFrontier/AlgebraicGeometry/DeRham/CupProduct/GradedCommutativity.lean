@@ -49,8 +49,7 @@ The two laws are stated in two readings. The *degree-normalized* reading uses
 the two sides of either law then live in exterior powers whose degrees are equal but not
 syntactically so, and `AlgebraicGeometry.SheafOfModules.reindexForm` transports between them. The
 *total* reading places everything in the ring `totalForms` of all local forms of
-`StacksFrontier.AlgebraicGeometry.DeRham.CupProduct.GradedForms`, where no transport is needed
-because
+`StacksFrontier.AlgebraicGeometry.DeRham.CupProduct.GradedForms`, where no transport is needed because
 the degree is carried by the element.
 
 Graded commutativity is proved first for exact wedges, by induction on the degree of the second
@@ -68,6 +67,9 @@ argument out of this file.
 -/
 
 @[expose] public section
+
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory Opposite TopologicalSpace
 open scoped TensorProduct DirectSum
@@ -320,7 +322,7 @@ private theorem swapFormProduct_smul_smul (p q : ℕ) (U : (Opens X.carrier)ᵒ�
     refine Eq.trans (congrArg (fun z => b • z)
       ((B.exterior.mul (q : ℤ) (p : ℤ)).map_smul_right U a η ω)) ?_
     exact smul_smul b a _
-  change (-1 : ℤ) ^ (p * q) • reindexForm B (Nat.add_comm q p) U
+  show (-1 : ℤ) ^ (p * q) • reindexForm B (Nat.add_comm q p) U
       ((B.exterior.mul (q : ℤ) (p : ℤ)).app U (b • η) (a • ω)) =
     (a * b) • ((-1 : ℤ) ^ (p * q) • reindexForm B (Nat.add_comm q p) U
       ((B.exterior.mul (q : ℤ) (p : ℤ)).app U η ω))
@@ -407,7 +409,9 @@ noncomputable def summandValue (m : tensorSquare B D ⟶ deRhamComplex B D) (p q
       (deRhamComplex B D) (deRhamComplex B D)
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} A)
         (ComplexShape.up ℕ) p q (p + q) rfl ≫ m.f (p + q)).val.app U
-    (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+    (((PresheafOfModules.sheafificationAdjunction
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
       (PresheafOfModules.tensorObj (deRhamTerm B p).val (deRhamTerm B q).val)).app U
         (ω ⊗ₜ[A.obj.obj U] η))
 

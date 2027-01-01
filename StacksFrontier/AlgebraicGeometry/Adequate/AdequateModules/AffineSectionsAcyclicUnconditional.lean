@@ -56,6 +56,11 @@ out of that sheaf into derived sections is, in `Stacks.Cohomology.FreeYonedaUniv
 need only dominate the morphisms of the site, not its objects. This is what makes the statements
 below hold at the module universe `max u m` of [Stacks, Tag 06ZU] rather than only at `u`.
 
+The `attribute [-instance]` guard is needed because the ambient-universe instances on sheaves of
+modules have their module universe written as a `max` of four universe variables, which
+`max u m` does not match syntactically; left in place they leave the universes of the statements
+below unsolved. The instances that do apply are Mathlib's, to which they unfold.
+
 `EnoughInjectives` for the sheaves of modules at the module universe `max u m` is an instance
 argument, exactly as it is for `Stacks.Adequate.isZero_rightDerived_adequator`; it is not
 available from `SheafOfModules.isGrothendieckAbelian_of_essentiallySmall`, which collapses the
@@ -71,10 +76,6 @@ ring universe onto the module universe, and the structure sheaf of a chosen big 
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
 -/
 
-attribute [local instance] Stacks.Adequate.BigSite.enoughInjectives_sheaf_addCommGrpCat
-attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
-attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
-
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite CategoryTheory.Abelian
@@ -82,6 +83,10 @@ open Stacks.Cohomology.FreeYonedaUnivLE
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 universe u m
 

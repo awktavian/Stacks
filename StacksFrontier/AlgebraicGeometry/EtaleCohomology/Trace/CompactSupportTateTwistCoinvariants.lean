@@ -222,9 +222,9 @@ public lemma galoisRootsOfUnity_eq_pow (σ : ksep ≃ₐ[k] ksep) (ζ : rootsOfU
       ζ ^ ((cyclotomicCharacterModN k ksep n σ : ZMod n)).val := by
   have hspec : galoisRingEquivHom k ksep σ ((ζ : ksepˣ) : ksep) =
       ((ζ : ksepˣ) : ksep) ^ ((cyclotomicCharacterModN k ksep n σ : ZMod n)).val :=
-    modularCyclotomicCharacter.spec ksep _ _ ζ.property
+    modularCyclotomicCharacter.spec ksep _ _ ζ.2
   refine rootsOfUnity.coe_injective ?_
-  change ((galoisRootsOfUnity k ksep n σ ζ : ksepˣ) : ksep) =
+  show ((galoisRootsOfUnity k ksep n σ ζ : ksepˣ) : ksep) =
     (((ζ ^ ((cyclotomicCharacterModN k ksep n σ : ZMod n)).val : rootsOfUnity n ksep) :
       ksepˣ) : ksep)
   rw [galoisRootsOfUnity_coe]
@@ -247,14 +247,14 @@ public lemma coinvariantsKer_le_comap (g : G) :
       (Stacks.Trace.coinvariantsKer (ρ.comp N.subtype)).comap (ρ g) := by
   rw [Stacks.Trace.coinvariantsKer, Submodule.span_le]
   rintro _ ⟨⟨s, m⟩, rfl⟩
-  have hs : g * (s : G) * g⁻¹ ∈ N := ‹N.Normal›.conj_mem (s : G) s.property g
+  have hs : g * (s : G) * g⁻¹ ∈ N := ‹N.Normal›.conj_mem (s : G) s.2 g
   have hkey : ρ g (ρ (s : G) m - m) =
       ρ ((⟨g * (s : G) * g⁻¹, hs⟩ : N) : G) (ρ g m) - ρ g m := by
     rw [map_sub]
     refine congrArg (· - ρ g m) ?_
     rw [← representation_mul_apply ρ, ← representation_mul_apply ρ, inv_mul_cancel_right]
   simp only [SetLike.mem_coe, Submodule.mem_comap]
-  change ρ g (ρ (s : G) m - m) ∈ Stacks.Trace.coinvariantsKer (ρ.comp N.subtype)
+  show ρ g (ρ (s : G) m - m) ∈ Stacks.Trace.coinvariantsKer (ρ.comp N.subtype)
   rw [hkey]
   exact Submodule.subset_span ⟨(⟨g * (s : G) * g⁻¹, hs⟩, ρ g m), rfl⟩
 
@@ -339,7 +339,7 @@ public lemma galoisCoinvariantsRepresentation_apply_mk (φ : G ⧸ N ≃* (ksep 
     galoisCoinvariantsRepresentation ρ N φ (φ (g : G ⧸ N))
         (Stacks.Trace.coinvariantsMk (ρ.comp N.subtype) m) =
       Stacks.Trace.coinvariantsMk (ρ.comp N.subtype) (ρ g m) := by
-  change quotientCoinvariantsRepresentation ρ N (φ.symm (φ (g : G ⧸ N))) _ = _
+  show quotientCoinvariantsRepresentation ρ N (φ.symm (φ (g : G ⧸ N))) _ = _
   rw [MulEquiv.symm_apply_apply]
   rfl
 
@@ -461,9 +461,8 @@ fundamental exact sequence, and the Tate twist by -1 as the source defines it, �
 composed with σ; the left-hand side is H²_c of Tag 0GJZ. Four inputs are explicit hypotheses \
 because this library has no statement for them: the sheaf ℱ_ρ attached to ρ, which is Tag 0DV5 \
 part (1), that is Tag 03RV and hence Tag 0245, so the sheaf is a variable and its link to ρ is \
-carried by the pairing; the Galois action on H²_c and its compatibility, Tag 03ST in degree two, \
-of which only degree zero is available here, through Tag 03Q9; the fundamental exact sequence, \
-Tags \
+carried by the pairing; the Galois action on H²_c and its compatibility, Tag 03ST in degree two \
+and Tag 03Q9, of which only degree zero is available here; the fundamental exact sequence, Tags \
 03VJ, 0BTX and 0BNE, carried by the normal subgroup N and the isomorphism φ; and the trace \
 isomorphism H²_c(X_k̄, μ_n) = ℤ/nℤ quoted inside the source's proof, carried by the \
 nondegeneracy of the pairing. Tag 0F7I being absent, the compactification is an explicit \
@@ -501,7 +500,7 @@ public theorem compactlySupportedCohomologyTwo_galoisIso_tateTwistCoinvariants
   -- The identification of `Xbar` with the base change is in the statement, not in the argument.
   obtain ⟨-, -, -⟩ := hbase
   refine ⟨LinearEquiv.ofBijective (pair (Additive.ofMul ζ₀)) hζ₀, fun σ x => ?_⟩
-  change pair (Additive.ofMul ζ₀) (galois σ x) =
+  show pair (Additive.ofMul ζ₀) (galois σ x) =
     tateTwistNegOne k ksep n Λ (galoisCoinvariantsRepresentation ρ N φ) σ
       (pair (Additive.ofMul ζ₀) x)
   refine eq_tateTwistNegOne_of_centralScalar_eq k ksep n Λ

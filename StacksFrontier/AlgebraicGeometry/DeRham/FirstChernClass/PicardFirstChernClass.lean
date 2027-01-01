@@ -31,10 +31,6 @@ which the cup product lives, and proves that it commutes with pullback along com
 * [Stacks Project, Tag 0FMD](https://stacks.math.columbia.edu/tag/0FMD)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -68,7 +64,7 @@ def deRhamFirstChernClassPicard (p : X ⟶ S) :
 commutative square `g' ≫ f = f' ≫ g` of schemes and an invertible `𝒪_X`-module `ℒ`,
 `g'^*c₁^{dR}(ℒ) = c₁^{dR}(g'^*ℒ)` in `H^2_{dR}(X'/S')`. -/
 theorem deRhamPullbackSquare_deRhamFirstChernClassPicard (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
     deRhamPullbackSquare g' f' f g w 2
         (deRhamFirstChernClassPicard f (Stacks.WeilCohomology.picardClassOf X L hL)) =
       deRhamFirstChernClassPicard f' (Stacks.WeilCohomology.picardClassOf X'

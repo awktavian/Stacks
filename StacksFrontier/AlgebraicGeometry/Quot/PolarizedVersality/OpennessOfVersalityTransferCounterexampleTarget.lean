@@ -69,7 +69,7 @@ theorem IsNilpotentPoint.pullback {T T' : BigFppfOver B (Spec (.of (MvPolynomial
     (φ : T' ⟶ T) {f : functions B hS T} (hf : IsNilpotentPoint B hS T f) :
     IsNilpotentPoint B hS T' (pullbackFunction B hS φ f) := by
   refine ⟨?_, hf.2.of_hom B hS φ⟩
-  change (B.inclusion.obj T'.left).basicOpen ((B.inclusion.map φ.left).app ⊤ f) = ⊥
+  show (B.inclusion.obj T'.left).basicOpen ((B.inclusion.map φ.left).app ⊤ f) = ⊥
   rw [← Scheme.preimage_basicOpen, hf.1]
   rfl
 
@@ -77,7 +77,7 @@ theorem IsNilpotentPoint.pullback {T T' : BigFppfOver B (Spec (.of (MvPolynomial
 theorem pullbackFunction_comp {T T' T'' : BigFppfOver B (Spec (.of (MvPolynomial (Fin 2) k))) hS}
     (φ : T'' ⟶ T') (ψ : T' ⟶ T) (f : functions B hS T) :
     pullbackFunction B hS (φ ≫ ψ) f = pullbackFunction B hS φ (pullbackFunction B hS ψ f) := by
-  change (B.inclusion.map (φ.left ≫ ψ.left)).appTop f =
+  show (B.inclusion.map (φ.left ≫ ψ.left)).appTop f =
     (B.inclusion.map φ.left).appTop ((B.inclusion.map ψ.left).appTop f)
   rw [CategoryTheory.Functor.map_comp, Scheme.Hom.comp_appTop]
   rfl
@@ -87,16 +87,16 @@ theorem pullbackFunction_comp {T T' T'' : BigFppfOver B (Spec (.of (MvPolynomial
 def nilpotentFunctions :
     (BigFppfOver B (Spec (.of (MvPolynomial (Fin 2) k))) hS)ᵒᵖ ⥤ Type u where
   obj T := {f : functions B hS T.unop // IsNilpotentPoint B hS T.unop f}
-  map φ := ↾ (fun f => ⟨pullbackFunction B hS φ.unop f.val, f.property.pullback B hS φ.unop⟩)
+  map φ := ↾ (fun f => ⟨pullbackFunction B hS φ.unop f.1, f.2.pullback B hS φ.unop⟩)
   map_id T := by
     ext f
-    change (B.inclusion.map (𝟙 T.unop.left)).appTop f.val = f.val
+    change (B.inclusion.map (𝟙 T.unop.left)).appTop f.1 = f.1
     rw [CategoryTheory.Functor.map_id]
     simp
   map_comp φ ψ := by
     ext f
-    change (B.inclusion.map (ψ.unop.left ≫ φ.unop.left)).appTop f.val =
-      (B.inclusion.map ψ.unop.left).appTop ((B.inclusion.map φ.unop.left).appTop f.val)
+    change (B.inclusion.map (ψ.unop.left ≫ φ.unop.left)).appTop f.1 =
+      (B.inclusion.map ψ.unop.left).appTop ((B.inclusion.map φ.unop.left).appTop f.1)
     rw [CategoryTheory.Functor.map_comp, Scheme.Hom.comp_appTop]
     rfl
 
@@ -122,7 +122,7 @@ theorem isSheaf_nilpotentFunctions :
   rw [isSheaf_iff_isSheaf_of_type]
   intro T R hR x hx
   let x' : Presieve.FamilyOfElements (functionsPresheaf B hS) R.arrows :=
-    fun V f hf => (x f hf).val
+    fun V f hf => (x f hf).1
   have hx' : x'.Compatible := fun Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ w =>
     congrArg Subtype.val (hx g₁ g₂ h₁ h₂ w)
   obtain ⟨t, ht, htu⟩ := isSheaf_functionsPresheaf B hS R hR x' hx'
@@ -131,17 +131,17 @@ theorem isSheaf_nilpotentFunctions :
     obtain ⟨hsurj, -⟩ := B.jointlySurjective_and_flat_and_lfp_of_isCovering hE
     refine eq_bot_iff.mpr fun p hp => ?_
     obtain ⟨i, y, rfl⟩ := hsurj p
-    have h1 := (x (E.f i) (hle _ (E.sieve₀_f i))).property.1
-    have h2 : (x (E.f i) (hle _ (E.sieve₀_f i))).val =
+    have h1 := (x (E.f i) (hle _ (E.sieve₀_f i))).2.1
+    have h2 : (x (E.f i) (hle _ (E.sieve₀_f i))).1 =
         (B.inclusion.map (E.f i).left).appTop (t : functions B hS T) :=
       (ht (E.f i) (hle _ (E.sieve₀_f i))).symm
     rw [h2] at h1
     exact (congrArg (y ∈ ·) h1).mp ((Scheme.preimage_basicOpen_top
       (B.inclusion.map (E.f i).left) (t : functions B hS T)).subst (motive := (y ∈ ·)) hp)
   have hT : IsArtinAxiomsObject k B hS T :=
-    isArtinAxiomsObject_of_mem_topology B hS hR fun V f hf => (x f hf).property.2
+    isArtinAxiomsObject_of_mem_topology B hS hR fun V f hf => (x f hf).2.2
   refine ⟨⟨t, hbot, hT⟩, fun V f hf => Subtype.ext (ht f hf), fun y hy => ?_⟩
-  exact Subtype.ext (htu y.val fun V f hf => congrArg Subtype.val (hy f hf))
+  exact Subtype.ext (htu y.1 fun V f hf => congrArg Subtype.val (hy f hf))
 
 /-- The underlying category of `𝒴 = 𝒳′ × 𝒲`: the category of elements of
 `AlgebraicGeometry.PolarizedVersality.OpennessTransfer.nilpotentFunctions`. -/
@@ -155,18 +155,18 @@ abbrev TargetObj : Type (u + 1) :=
 
 variable {B hS} in
 /-- The locally nilpotent function of an object of `𝒴`. -/
-def objFn (x : TargetObj B hS) : functions B hS x.base := x.fiber.as.val
+def objFn (x : TargetObj B hS) : functions B hS x.base := x.fiber.as.1
 
 variable {B hS} in
 /-- The locally nilpotent function of an object of `𝒴` has empty basic open. -/
 theorem basicOpen_objFn (x : TargetObj B hS) :
     (B.inclusion.obj x.base.left).basicOpen (objFn x) = ⊥ :=
-  x.fiber.as.property.1
+  x.fiber.as.2.1
 
 variable {B hS} in
 /-- The base of an object of `𝒴` is an object of the category of Stacks 07XR. -/
 theorem isArtinAxiomsObject_objFn (x : TargetObj B hS) : IsArtinAxiomsObject k B hS x.base :=
-  x.fiber.as.property.2
+  x.fiber.as.2.2
 
 /-- `𝒴 = 𝒳′ × 𝒲` is fibred in groupoids, being fibred in sets. -/
 theorem isFiberedInGroupoids_targetBased : (targetBased B hS).p.IsFiberedInGroupoids :=

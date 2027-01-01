@@ -39,9 +39,8 @@ right unit one below.
 
 The two crossings between the spelling of the general statement and the spelling of the base site
 are paid in `private` lemmas rather than inside the proof, for the reason recorded at the head of
-`StacksFrontier/AlgebraicGeometry/Picard/BaseAssociatedModuleCoherenceComplete.lean`: each crosses
-on its own by `rfl`, and the recursion of a `have` is measured on top of the enclosing
-elaboration.
+`StacksFrontier/AlgebraicGeometry/Picard/BaseAssociatedModuleCoherenceComplete.lean`: each crosses on
+its own by `rfl`, and the recursion of a `have` is measured on top of the enclosing elaboration.
 Nothing here raises a compiler limit or disables a linter.
 
 ## References
@@ -134,7 +133,7 @@ with its one hypothesis discharged by
 public theorem baseAssociatedModuleTensorIso'_rightUnitor (τ : SiteKind) :
     Stacks.SheafOfModules.TensorPowerTransport.TensorIsoRightUnitor S.presheaf
       (zariskiStructureIsSheaf S) (baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
       (baseAssociatedModule B S hS τ)
       (baseAssociatedModulePicardUnitIso B S hS τ)
       (baseAssociatedModuleTensorIso' B S hS τ) :=

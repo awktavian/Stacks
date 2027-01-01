@@ -41,26 +41,26 @@ theorem hom_ext_of_pullbackSection {Y Y' : Scheme.{u}} (b : Y' ⟶ Y) {M : Y.Mod
   let adj := Scheme.Modules.pullbackPushforwardAdjunction b
   apply (adj.homEquiv M N).injective
   let κ := {V : Y.Opens // ∀ y' ∈ b ⁻¹ᵁ V, ∃ V', P V V' ∧ y' ∈ V'}
-  refine hom_ext_of_basis (fun k : κ ↦ k.val) (fun W y hy ↦ ?_) _ _ fun k s ↦ ?_
+  refine hom_ext_of_basis (fun k : κ ↦ k.1) (fun W y hy ↦ ?_) _ _ fun k s ↦ ?_
   · obtain ⟨V, hyV, hVW, hV⟩ := hbasis W y hy
     exact ⟨⟨V, hV⟩, hyV, hVW⟩
   · obtain ⟨V, hV⟩ := k
     rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
     let F : TopCat.Sheaf Ab Y' := ⟨N.presheaf, N.isSheaf⟩
     let ι := {V' : Y'.Opens // P V V'}
-    refine TopCat.Sheaf.eq_of_locally_eq' F (fun i : ι ↦ i.val) (b ⁻¹ᵁ V)
-      (fun i ↦ homOfLE (hP V i.val i.property)) (fun y' hy' ↦ ?_) _ _ fun i ↦ ?_
+    refine TopCat.Sheaf.eq_of_locally_eq' F (fun i : ι ↦ i.1) (b ⁻¹ᵁ V)
+      (fun i ↦ homOfLE (hP V i.1 i.2)) (fun y' hy' ↦ ?_) _ _ fun i ↦ ?_
     · obtain ⟨V', hVV', hy'V'⟩ := hV y' hy'
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨V', hVV'⟩, hy'V'⟩
     · let u : Γ((Scheme.Modules.pullback b).obj M, b ⁻¹ᵁ V) :=
         ((adj.unit.app M).val.app (op V)) s
       have nat : ∀ χ : (Scheme.Modules.pullback b).obj M ⟶ N,
-          F.obj.map (homOfLE (hP V i.val i.property)).op (χ.app (b ⁻¹ᵁ V) u) =
-            χ.app i.val (((Scheme.Modules.pullback b).obj M).presheaf.map
-              (homOfLE (hP V i.val i.property)).op u) := fun χ ↦
-        (congr($(χ.mapPresheaf.naturality (homOfLE (hP V i.val i.property)).op) u)).symm
-      change F.obj.map (homOfLE (hP V i.val i.property)).op (φ.app (b ⁻¹ᵁ V) u) =
-        F.obj.map (homOfLE (hP V i.val i.property)).op (ψ.app (b ⁻¹ᵁ V) u)
-      exact (nat φ).trans ((heq V i.val i.property s).trans (nat ψ).symm)
+          F.1.map (homOfLE (hP V i.1 i.2)).op (χ.app (b ⁻¹ᵁ V) u) =
+            χ.app i.1 (((Scheme.Modules.pullback b).obj M).presheaf.map
+              (homOfLE (hP V i.1 i.2)).op u) := fun χ ↦
+        (congr($(χ.mapPresheaf.naturality (homOfLE (hP V i.1 i.2)).op) u)).symm
+      show F.1.map (homOfLE (hP V i.1 i.2)).op (φ.app (b ⁻¹ᵁ V) u) =
+        F.1.map (homOfLE (hP V i.1 i.2)).op (ψ.app (b ⁻¹ᵁ V) u)
+      exact (nat φ).trans ((heq V i.1 i.2 s).trans (nat ψ).symm)
 
 end AlgebraicGeometry.TateMap

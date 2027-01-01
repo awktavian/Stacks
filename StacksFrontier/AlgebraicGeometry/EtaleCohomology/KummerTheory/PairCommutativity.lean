@@ -122,8 +122,8 @@ the `n`-th power of the symmetry constraint of `L ⊗ M` first. -/
 theorem tpowTensorIso_braiding (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (n : ℕ) :
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (n : ℕ) :
     (powerMap X (β_ L M) n).hom ≫ (tpowTensorIso X M L n).hom =
       (tpowTensorIso X L M n).hom ≫ (β_ (tpow X L n) (tpow X M n)).hom := by
   induction n with
@@ -143,13 +143,13 @@ order to the one in the other order. -/
 theorem tensorTriv_braiding (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (L M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (bl : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     powerMap X (β_ L M) n ≪≫ tensorTriv X M L n bl al = tensorTriv X L M n al bl := by
   apply Iso.ext
-  change (powerMap X (β_ L M) n).hom ≫
+  show (powerMap X (β_ L M) n).hom ≫
       (((tpowTensorIso X M L n).hom ≫ (bl.hom ⊗ₘ al.hom)) ≫
         (ρ_ (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))).hom) =
     ((tpowTensorIso X L M n).hom ≫ (al.hom ⊗ₘ bl.hom)) ≫

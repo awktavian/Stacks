@@ -52,9 +52,6 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {V W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-attribute [local instance high] hasPullbacks_presheaf_SeparatedEtaleDiagonalComplement
-  hasPullback_presheaf_SeparatedEtaleDiagonalComplement
-
 /-- The range of the relative diagonal of a separated étale morphism of algebraic spaces over
 `S` is an open subspace of the fibre square. -/
 theorem isOpenSubspace_range_diagonal (hV : IsAlgebraicSpace B S hS V)
@@ -115,7 +112,7 @@ theorem le_preimage_openComplement_of_inf_le_sheafify_bot (f : V ⟶ W) (T : Sub
   have hdiag : (pullback f f).map a x
       ∈ (Subfunctor.range ((T.preimage f).ι ≫ pullback.diagonal f)).obj A' := by
     rw [← preimage_fst_comp_eq_range_diagonal B S hS f T hT]
-    change (pullback.fst f f ≫ f).app A' ((pullback f f).map a x) ∈ T.obj A'
+    show (pullback.fst f f ≫ f).app A' ((pullback f f).map a x) ∈ T.obj A'
     rwa [NatTrans.naturality_apply]
   exact isEmpty_of_mem_sheafify_bot B S hS (hU _ ⟨U.map a hx, hdiag⟩)
 

@@ -58,11 +58,6 @@ least `2 ^ κ` points over `Spec K` while an algebraic space over `Spec K` has f
 * [Stacks Project, Tag 09TU](https://stacks.math.columbia.edu/tag/09TU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -182,7 +177,7 @@ to impose. -/
 theorem numericalQuotCondition_eq_top_of_isEmpty [IsEmpty N.I] :
     D.numericalQuotCondition N hbc = ⊤ := by
   ext T x
-  simp only [Subfunctor.top_obj, Set.mem_univ, iff_true]
+  simp only [Subfunctor.top_obj, Set.top_eq_univ, Set.mem_univ, iff_true]
   exact fun i => isEmptyElim i
 
 end AlgebraicGeometry.Space.QuotSituation

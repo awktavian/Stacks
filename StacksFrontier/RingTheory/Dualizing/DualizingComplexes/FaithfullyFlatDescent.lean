@@ -134,7 +134,7 @@ private theorem derivedExtensionScalars_isGE
     (DerivedCategory.isGE_iff K a).1 hK i hi
   have hmap : IsZero (F.obj ((DerivedCategory.homologyFunctor
       (ModuleCat.{max v u w} A) i).obj K)) := by
-    change IsZero (ModuleCat.of B (TensorProduct A B
+    show IsZero (ModuleCat.of B (TensorProduct A B
       ((DerivedCategory.homologyFunctor (ModuleCat.{max v u w} A) i).obj K)))
     let : Subsingleton ((DerivedCategory.homologyFunctor
         (ModuleCat.{max v u w} A) i).obj K) := ModuleCat.isZero_iff_subsingleton.mp hzero
@@ -173,10 +173,10 @@ private lemma homComplexR_isStrictlyLE
   let := hG
   rw [CochainComplex.isStrictlyLE_iff]
   intro i hi
-  change IsZero (ModuleCat.of R
+  show IsZero (ModuleCat.of R
     ((CochainComplex.HomComplexR R F G).X i))
   have hs : Subsingleton ((CochainComplex.HomComplexR R F G).X i) := by
-    change Subsingleton (CochainComplex.HomComplex.Cochain F G i)
+    show Subsingleton (CochainComplex.HomComplex.Cochain F G i)
     let : Subsingleton (CochainComplex.HomComplex.Cochain F G i) :=
     ⟨fun x y => by
       apply CochainComplex.HomComplex.Cochain.ext
@@ -203,8 +203,8 @@ private theorem derivedHom_isLE_of_injectiveAmplitude
   let Y' := e.inverse.obj Y
   obtain ⟨I, hIa, hIb, hIi, ⟨eI⟩⟩ := hY
   have hX' : X'.IsGE n := by
-    change (m.inverse.mapDerivedCategory.{(max u v) + 1, (max u v) + 1,
-      max u v, max (u + 1) (v + 1), max u v, max (u + 1) (v + 1)}.obj X).IsGE n
+    show (m.inverse.mapDerivedCategory.{(max u v) + 1, (max u v) + 1,
+      max u v, max u v, max (u + 1) (v + 1), max (u + 1) (v + 1)}.obj X).IsGE n
     exact isGE_mapDerivedCategory m.inverse X n hX
   let I' : CochainComplex (ModuleCat.{max u v} (ULift.{max u v} R)) ℤ :=
     (m.inverse.mapHomologicalComplex.{0, max u v, max (u + 1) (v + 1),
@@ -215,7 +215,7 @@ private theorem derivedHom_isLE_of_injectiveAmplitude
     (CochainComplex.isStrictlyLE_mapHomologicalComplex_obj_iff I m.inverse b).2 hIb
   have hI'inj : ∀ i : ℤ, Injective (I'.X i) := by
     intro i
-    change Injective (ModuleCat.of (ULift.{max u v} R) (I'.X i))
+    show Injective (ModuleCat.of (ULift.{max u v} R) (I'.X i))
     rw [← Module.injective_iff_injective_object]
     have hI : Module.Injective R (I.X i) :=
       Module.injective_module_of_injective_object R (I.X i)
@@ -229,13 +229,13 @@ private theorem derivedHom_isLE_of_injectiveAmplitude
       __ := AddEquiv.refl _
       map_smul' := by
         intro r x
-        change r • x = ULift.ringEquiv (eR r) • x
+        show r • x = ULift.ringEquiv (eR r) • x
         rfl }
     exact Module.Injective.of_ringEquiv eR eI'
   have eI' : Nonempty (Y' ≅ DerivedCategory.Q.obj I') := by
     refine ⟨e.inverse.mapIso eI ≪≫
       (m.inverse.mapDerivedCategoryFactors.{(max u v) + 1,
-        (max u v) + 1, max u v, max (u + 1) (v + 1), max u v,
+        (max u v) + 1, max u v, max u v, max (u + 1) (v + 1),
         max (u + 1) (v + 1)}.app I)⟩
   obtain ⟨F, hF, ⟨eF⟩⟩ := X'.exists_iso_Q_obj_of_isGE n
   let : I'.IsStrictlyGE a := hI'GE
@@ -254,7 +254,7 @@ private theorem derivedHom_isLE_of_injectiveAmplitude
   have hUL : (dUL.hom.obj (Opposite.op X', Y')).IsLE (b - n) :=
     TStructure.t.isLE_of_iso eModel.symm (b - n)
   have hMap : (e.functor.obj (dUL.hom.obj (Opposite.op X', Y'))).IsLE (b - n) := by
-    change (m.functor.mapDerivedCategory.obj (dUL.hom.obj (Opposite.op X', Y'))).IsLE (b - n)
+    show (m.functor.mapDerivedCategory.obj (dUL.hom.obj (Opposite.op X', Y'))).IsLE (b - n)
     exact isLE_mapDerivedCategory m.functor _ _ hUL
   let eH : d.hom.obj (Opposite.op X, Y) ≅
       e.functor.obj (dUL.hom.obj (Opposite.op X', Y')) :=
@@ -320,14 +320,14 @@ private theorem injectiveAmplitude_shift
   obtain ⟨I, hIa, hIb, hIi, ⟨e⟩⟩ := hK
   let I' := I⟦i⟧
   have hI'a : I'.IsStrictlyGE (a - i) := by
-    change ((shiftFunctor (CochainComplex (ModuleCat.{max u v} R) ℤ) i).obj I).IsStrictlyGE _
+    show ((shiftFunctor (CochainComplex (ModuleCat.{max u v} R) ℤ) i).obj I).IsStrictlyGE _
     exact I.isStrictlyGE_shift a i (a - i) (by omega)
   have hI'b : I'.IsStrictlyLE (b - i) := by
-    change ((shiftFunctor (CochainComplex (ModuleCat.{max u v} R) ℤ) i).obj I).IsStrictlyLE _
+    show ((shiftFunctor (CochainComplex (ModuleCat.{max u v} R) ℤ) i).obj I).IsStrictlyLE _
     exact I.isStrictlyLE_shift b i (b - i) (by omega)
   have hI'i : ∀ n : ℤ, Injective (I'.X n) := by
     intro n
-    change Injective (I.X (n + i))
+    show Injective (I.X (n + i))
     exact hIi (n + i)
   have e' : K⟦i⟧ ≅ DerivedCategory.Q.obj I' :=
     (shiftFunctor (DerivedCategory (ModuleCat.{max u v} R)) i).mapIso e ≪≫
@@ -344,11 +344,11 @@ private theorem homComplex_represents_derivedHom_general
           (CochainComplex.HomComplex.CohomologyClass.homAddEquiv c)) := by
   let I' := I⟦n⟧
   have hI' : I'.IsStrictlyGE (a - n) := by
-    change ((shiftFunctor (CochainComplex (ModuleCat.{v} R) ℤ) n).obj I).IsStrictlyGE _
+    show ((shiftFunctor (CochainComplex (ModuleCat.{v} R) ℤ) n).obj I).IsStrictlyGE _
     exact I.isStrictlyGE_shift a n (a - n) (by omega)
   have hIi' : ∀ i : ℤ, Injective (I'.X i) := by
     intro i
-    change Injective (I.X (i + n))
+    show Injective (I.X (i + n))
     exact ‹∀ i : ℤ, Injective (I.X i)› (i + n)
   let : I'.IsStrictlyGE (a - n) := hI'
   let : ∀ i : ℤ, Injective (I'.X i) := hIi'
@@ -374,7 +374,7 @@ private theorem hom_ext_subsingleton_of_derivedHom_isLE
   let X' := e.inverse.obj X
   let Y' := e.inverse.obj Y
   have hY' : Y'.IsGE a := by
-    change (m.inverse.mapDerivedCategory.obj Y).IsGE a
+    show (m.inverse.mapDerivedCategory.obj Y).IsGE a
     exact isGE_mapDerivedCategory m.inverse Y a hY
   let E := dUL.hom.obj (Opposite.op X', Y')
   have hE : E.IsLE n := by
@@ -685,7 +685,7 @@ private lemma scalarHomMap_precomp {A : Type u} [CommRing A]
     scalarHomMap q ≫ Stacks.HomComplex.TensorHomMap.precomp A P L I p = scalarHomMap (p ≫ q) := by
   apply HomologicalComplex.from_single_hom_ext
   ext a
-  change (Cochain.ofHom p).comp (a.down • Cochain.ofHom q) (zero_add 0) =
+  show (Cochain.ofHom p).comp (a.down • Cochain.ofHom q) (zero_add 0) =
     a.down • Cochain.ofHom (p ≫ q)
   rw [Cochain.comp_smul, Cochain.ofHom_comp]
 
@@ -694,7 +694,7 @@ private lemma scalarHomMap_postcomp {A : Type u} [CommRing A]
     scalarHomMap p ≫ Stacks.HomComplex.TensorHomMap.postcomp A P I J q = scalarHomMap (p ≫ q) := by
   apply HomologicalComplex.from_single_hom_ext
   ext a
-  change (a.down • Cochain.ofHom p).comp (Cochain.ofHom q) (add_zero 0) =
+  show (a.down • Cochain.ofHom p).comp (Cochain.ofHom q) (add_zero 0) =
     a.down • Cochain.ofHom (p ≫ q)
   rw [Cochain.smul_comp, Cochain.ofHom_comp]
 
@@ -721,7 +721,7 @@ private lemma scalarHomMap_quasiIso_iff {A : Type u} [CommRing A]
     rfl
   rw [← HomologicalComplex.quasiIso_map_iff_of_preservesHomology
     (scalarHomMap (𝟙 I)) (forget₂ (ModuleCat.{max u v} A) AddCommGrpCat)]
-  change QuasiIso (F.map (scalarHomMap (𝟙 I))) ↔ _
+  show QuasiIso (F.map (scalarHomMap (𝟙 I))) ↔ _
   rw [← quasiIso_iff_comp_left e.inv, ← heq]
   let : QuasiIso (homComplexUnliftIso I I).hom := quasiIso_of_isIso _
   exact quasiIso_iff_comp_right (homothety I) (homComplexUnliftIso I I).hom
@@ -747,7 +747,7 @@ private lemma unitBaseChangeIso_inv_zero_apply
     ((unitBaseChangeIso.{u, v, w} f).inv.f 0) x =
       x.down ⊗ₜ[A, f] (ULift.up (1 : A)) := by
   let := f.toAlgebra
-  change ((ULift.moduleEquiv (R := A) (M := A) : ULift.{max u v w} A ≃ₗ[A] A).baseChange A B).symm
+  show ((ULift.moduleEquiv (R := A) (M := A) : ULift.{max u v w} A ≃ₗ[A] A).baseChange A B).symm
     ((TensorProduct.AlgebraTensorModule.rid A B B).symm x.down) = _
   rw [TensorProduct.AlgebraTensorModule.rid_symm_apply,
     ← LinearEquiv.baseChange_symm, LinearEquiv.baseChange_tmul]
@@ -773,7 +773,7 @@ private lemma scalarHomMap_baseChange
   let g : ULift.{max u v w} A →ₗ[A] Cochain P I 0 :=
     (LinearMap.toSpanSingleton A (Cochain P I 0) (Cochain.ofHom p)).comp
       ULift.moduleEquiv.toLinearMap
-  change homCochainBaseChange f P I 0
+  show homCochainBaseChange f P I 0
       ((LinearMap.baseChange B g)
         (((unitBaseChangeIso.{u, v, w} f).inv.f 0) x)) =
     x.down • Cochain.ofHom (((ModuleCat.extendScalars f).mapHomologicalComplex (.up ℤ)).map p)
@@ -785,10 +785,10 @@ private lemma scalarHomMap_baseChange
   rw [LinearMap.baseChange_tmul]
   have hg : g (ULift.up (1 : A)) = Cochain.ofHom p := by simp [g]
   rw [hg]
-  change (LinearMap.liftBaseChange B (homCochainExtendScalars f P I 0))
+  show (LinearMap.liftBaseChange B (homCochainExtendScalars f P I 0))
     (x.down ⊗ₜ[A] Cochain.ofHom p) = _
   rw [LinearMap.liftBaseChange_tmul]
-  change x.down • (Cochain.ofHom p).map (ModuleCat.extendScalars f) =
+  show x.down • (Cochain.ofHom p).map (ModuleCat.extendScalars f) =
     x.down • Cochain.ofHom (((ModuleCat.extendScalars f).mapHomologicalComplex (.up ℤ)).map p)
   rw [Cochain.map_ofHom]
 
@@ -841,7 +841,7 @@ private lemma exists_quasiIso_to_kInjective_of_derived_iso
   refine ⟨q, ?_⟩
   rw [← DerivedCategory.isIso_Q_map_iff_quasiIso]
   refine (NatIso.isIso_map_iff ι q).1 ?_
-  change IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient C (.up ℤ)).map q))
+  show IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient C (.up ℤ)).map q))
   rw [hq, hf]
   infer_instance
 
@@ -866,7 +866,7 @@ private lemma homothetyQuasiIso_of_faithfullyFlat
       (ModuleCat.{max v u w} A) (.up ℤ)) (by
       intro X Y g hg
       let : QuasiIso g := hg
-      change IsIso (DerivedCategory.Q.map (Fc.map g))
+      show IsIso (DerivedCategory.Q.map (Fc.map g))
       infer_instance)
   obtain ⟨P, hP, ⟨eP⟩⟩ := hP
   obtain ⟨d, hd⟩ := hP.upperBound
@@ -875,7 +875,7 @@ private lemma homothetyQuasiIso_of_faithfullyFlat
   let (i : ℤ) : Module.Free A (P.X i) := (hP.finiteFree i).2
   let (i : ℤ) : Projective (P.X i) := inferInstance
   let (i : ℤ) : Projective ((Fc.obj P).X i) := by
-    change Projective (F.obj (P.X i))
+    show Projective (F.obj (P.X i))
     exact (ModuleCat.extendRestrictScalarsAdj f).map_projective (P.X i) inferInstance
   let : CochainComplex.IsStrictlyLE (Fc.obj P) d := inferInstance
   let : CochainComplex.IsKProjective (Fc.obj P) := CochainComplex.isKProjective_of_projective _ d
@@ -984,7 +984,7 @@ public theorem isDualizingComplex_of_faithfullyFlat
       dsimp [Q_A]
       infer_instance
     have hYgeA : Y_A.IsGE (aB - i) := by
-      change (K⟦i⟧).IsGE (aB - i)
+      show (K⟦i⟧).IsGE (aB - i)
       exact TStructure.t.isGE_shift K aB i (aB - i) (by omega)
     let D := CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsGeneral.{u, v, w} f
     let Q_B := D.functor.obj Q_A
@@ -1018,7 +1018,7 @@ public theorem isDualizingComplex_of_faithfullyFlat
       hHomA
     have hExt := hom_ext_subsingleton_of_derivedHom_isLE.{u, max v u w} Q_A Y_A (aB - i)
       (bB - i) hYgeA hHomA' (by omega)
-    change Subsingleton (DerivedCategory.Ext Q_A K i)
+    show Subsingleton (DerivedCategory.Ext Q_A K i)
     exact hExt
   exact ⟨hFID, hcohA, homothetyQuasiIso_of_faithfullyFlat f hf K
     (pseudoCoherent_of_bounded_finite_cohomology.{u, max v w} K bB hcohA hLE_A) hK⟩

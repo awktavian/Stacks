@@ -86,8 +86,8 @@ variable {B X' Y : AlgebraicSpaces C S hS}
 
 namespace ChartLiftPresentation
 
-variable {p : X' ⟶ B} {q : Y ⟶ B} {X : Subfunctor X'.obj} {a : X.toFunctor ⟶ Y.obj}
-  {U' : SmallEtale C S hS X'.obj} (P : ChartLiftPresentation C S hS p q a U')
+variable {p : X' ⟶ B} {q : Y ⟶ B} {X : Subfunctor X'.1} {a : X.toFunctor ⟶ Y.1}
+  {U' : SmallEtale C S hS X'.1} (P : ChartLiftPresentation C S hS p q a U')
 
 /-- **Every section of the sheaf of lifts over the chart factors through the chart of `Y`**,
 granted that that chart is étale.
@@ -101,18 +101,18 @@ theorem exists_hom_tgtChart_app_eq
     (hw : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.tgtChart)
-    {y : Y.obj.obj (op ((SmallEtale.toOver C S hS X'.obj).obj U'))}
+    {y : Y.1.obj (op ((SmallEtale.toOver C S hS X'.1).obj U'))}
     (hy : IsChartLift C S hS p q a U' (yonedaEquiv.symm y)) :
-    ∃ b : (SmallEtale.toOver C S hS X'.obj).obj U' ⟶ P.tgt,
-      y = P.tgtChart.app (op ((SmallEtale.toOver C S hS X'.obj).obj U')) b := by
+    ∃ b : (SmallEtale.toOver C S hS X'.1).obj U' ⟶ P.tgt,
+      y = P.tgtChart.app (op ((SmallEtale.toOver C S hS X'.1).obj U')) b := by
   have h₁ := hy.2 P.sub P.incl P.subChart P.incl_comp_chart
   have h₂ := P.isLift.2 P.sub P.incl P.subChart P.incl_comp_chart
   have hval : y = yonedaEquiv (yonedaEquiv.symm y) := (Equiv.apply_symm_apply _ _).symm
-  have hxy : P.tgtChart.app (op P.sub) (P.incl ≫ P.liftHom) = Y.obj.map P.incl.op y := by
+  have hxy : P.tgtChart.app (op P.sub) (P.incl ≫ P.liftHom) = Y.1.map P.incl.op y := by
     rw [app_eq_yonedaEquiv_comp C S hS P.tgtChart (P.incl ≫ P.liftHom), hval,
       yonedaEquiv_naturality, h₁, Functor.map_comp, Category.assoc, h₂]
   obtain ⟨z, hz, -⟩ := formallyEtale_of_etale C S hS P.tgtChart hw P.sub
-    ((SmallEtale.toOver C S hS X'.obj).obj U') P.isAffineSub P.isAffineAmbient P.incl P.squareZero
+    ((SmallEtale.toOver C S hS X'.1).obj U') P.isAffineSub P.isAffineAmbient P.incl P.squareZero
     (P.incl ≫ P.liftHom) y hxy
   exact ⟨z, hz.2.symm⟩
 
@@ -123,9 +123,9 @@ theorem exists_hom_tgtChart_app_eq_coe
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.tgtChart)
     (β : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U')) :
-    ∃ b : (SmallEtale.toOver C S hS X'.obj).obj U' ⟶ P.tgt,
-      β.val = P.tgtChart.app (op ((SmallEtale.toOver C S hS X'.obj).obj U')) b :=
-  P.exists_hom_tgtChart_app_eq hw β.property
+    ∃ b : (SmallEtale.toOver C S hS X'.1).obj U' ⟶ P.tgt,
+      β.1 = P.tgtChart.app (op ((SmallEtale.toOver C S hS X'.1).obj U')) b :=
+  P.exists_hom_tgtChart_app_eq hw β.2
 
 /-- **Transitivity of the action on every section of the sheaf of lifts over the chart**, granted
 that the two charts of `q` are étale: the factorization through the chart of `Y` that
@@ -180,30 +180,30 @@ tower are cut down to affine opens, which cover because the affine opens of a sc
 basis. -/
 theorem exists_affine_chartSquare_hom_ofArrows {F : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
     (q : Y ⟶ B) (U' : SmallEtale C S hS F)
-    (g : yoneda.obj ((SmallEtale.toOver C S hS F).obj U') ⟶ Y.obj) :
+    (g : yoneda.obj ((SmallEtale.toOver C S hS F).obj U') ⟶ Y.1) :
     ∃ (I : Type u) (Z : I → SmallEtale C S hS F) (r : ∀ i, Z i ⟶ U')
-      (W : I → SmallEtale C S hS Y.obj) (V : I → SmallEtale C S hS B.obj)
-      (ψ : ∀ i, (SmallEtale.toOver C S hS Y.obj).obj (W i) ⟶
-        (SmallEtale.toOver C S hS B.obj).obj (V i))
+      (W : I → SmallEtale C S hS Y.1) (V : I → SmallEtale C S hS B.1)
+      (ψ : ∀ i, (SmallEtale.toOver C S hS Y.1).obj (W i) ⟶
+        (SmallEtale.toOver C S hS B.1).obj (V i))
       (c : ∀ i, (SmallEtale.toOver C S hS F).obj (Z i) ⟶
-        (SmallEtale.toOver C S hS Y.obj).obj (W i)),
+        (SmallEtale.toOver C S hS Y.1).obj (W i)),
       (∀ i, IsAffine ((BigFppfOver.toScheme C S hS).obj
         ((SmallEtale.toOver C S hS F).obj (Z i)))) ∧
       (∀ i, IsAffine ((BigFppfOver.toScheme C S hS).obj
-        ((SmallEtale.toOver C S hS Y.obj).obj (W i)))) ∧
+        ((SmallEtale.toOver C S hS Y.1).obj (W i)))) ∧
       (∀ i, IsAffine ((BigFppfOver.toScheme C S hS).obj
-        ((SmallEtale.toOver C S hS B.obj).obj (V i)))) ∧
-      (∀ i, yoneda.map (ψ i) ≫ (V i).obj.hom = (W i).obj.hom ≫ q.hom) ∧
+        ((SmallEtale.toOver C S hS B.1).obj (V i)))) ∧
+      (∀ i, yoneda.map (ψ i) ≫ (V i).1.hom = (W i).1.hom ≫ q.hom) ∧
       (∀ i, yoneda.map ((SmallEtale.toOver C S hS F).map (r i)) ≫ g
-        = yoneda.map (c i) ≫ (W i).obj.hom) ∧
+        = yoneda.map (c i) ≫ (W i).1.hom) ∧
       Sieve.ofArrows Z r ∈ SmallEtale.topology C S hS F U' := by
   classical
-  obtain ⟨VB, bB, hbBS, hbBE⟩ := B.property.exists_atlas
+  obtain ⟨VB, bB, hbBS, hbBE⟩ := B.2.exists_atlas
   obtain ⟨WY, pY, ψ₀, hcommY, hpYS, hpYE⟩ :=
-    exists_surjective_etale_presentation_lift C S hS Y.property B.property q.hom VB bB hbBS hbBE
+    exists_surjective_etale_presentation_lift C S hS Y.2 B.2 q.hom VB bB hbBS hbBE
   obtain ⟨U₀, pr, α, hcomm₀, hprS, hprE⟩ :=
     exists_surjective_etale_presentation_lift C S hS
-      (isAlgebraicSpace_yoneda C S hS ((SmallEtale.toOver C S hS F).obj U')) Y.property g WY pY
+      (isAlgebraicSpace_yoneda C S hS ((SmallEtale.toOver C S hS F).obj U')) Y.2 g WY pY
       hpYS hpYE
   -- the morphism of the site underlying the cover of the chart
   have hpr₀ : yoneda.map (Yoneda.fullyFaithful.preimage pr) = pr :=
@@ -217,15 +217,15 @@ theorem exists_affine_chartSquare_hom_ofArrows {F : (BigFppfOver C S hS)ᵒᵖ �
   have hprEt := key hprE
   have hprSu := key hprS
   -- the global commuting square of the two atlases over `q`
-  set dglob : ChartDiagram C S hS Y.obj B.obj q.hom :=
+  set dglob : ChartDiagram C S hS Y.1 B.1 q.hom :=
     { U := ⟨CostructuredArrow.mk pY, hpYE⟩
       V := ⟨CostructuredArrow.mk bB, hbBE⟩
       g := ψ₀
       comm := hcommY } with hdglob
   -- the cover of the chart, as an étale chart over it
   set Uc : SmallEtale C S hS F :=
-    ⟨CostructuredArrow.mk (yoneda.map (Yoneda.fullyFaithful.preimage pr) ≫ U'.obj.hom),
-      etale_comp_of_scheme C S hS _ U'.obj.hom hprEt U'.property⟩ with hUc
+    ⟨CostructuredArrow.mk (yoneda.map (Yoneda.fullyFaithful.preimage pr) ≫ U'.1.hom),
+      etale_comp_of_scheme C S hS _ U'.1.hom hprEt U'.property⟩ with hUc
   set UctoU' : Uc ⟶ U' :=
     ObjectProperty.homMk (CostructuredArrow.homMk (Yoneda.fullyFaithful.preimage pr) rfl)
     with hUctoU'
@@ -233,24 +233,24 @@ theorem exists_affine_chartSquare_hom_ofArrows {F : (BigFppfOver C S hS)ᵒᵖ �
       Σ OY : {O : ((BigFppfOver.toScheme C S hS).obj WY).affineOpens //
         (O : _) ≤ (BigFppfOver.toScheme C S hS).map ψ₀ ⁻¹ᵁ (PB : _)},
       {OU : ((BigFppfOver.toScheme C S hS).obj U₀).affineOpens //
-        (OU : _) ≤ (BigFppfOver.toScheme C S hS).map α ⁻¹ᵁ (OY.val : _)},
-    fun i => openChart C S hS F Uc i.2.2.val.val,
-    fun i => openChartInclusion C S hS F Uc i.2.2.val.val ≫ UctoU',
-    fun i => (dglob.restrictOpens i.2.1.val.val i.1.val i.2.1.property).U,
-    fun i => (dglob.restrictOpens i.2.1.val.val i.1.val i.2.1.property).V,
-    fun i => (dglob.restrictOpens i.2.1.val.val i.1.val i.2.1.property).g,
-    fun i => openSubMap α i.2.2.val.val i.2.1.val.val i.2.2.property,
-    fun i => inferInstanceAs (IsAffine ((i.2.2.val : _) : Scheme)),
-    fun i => inferInstanceAs (IsAffine (i.2.1.val.val : Scheme)),
-    fun i => inferInstanceAs (IsAffine (i.1.val : Scheme)),
-    fun i => (dglob.restrictOpens i.2.1.val.val i.1.val i.2.1.property).comm.symm,
+        (OU : _) ≤ (BigFppfOver.toScheme C S hS).map α ⁻¹ᵁ (OY.1 : _)},
+    fun i => openChart C S hS F Uc i.2.2.1.1,
+    fun i => openChartInclusion C S hS F Uc i.2.2.1.1 ≫ UctoU',
+    fun i => (dglob.restrictOpens i.2.1.1.1 i.1.1 i.2.1.2).U,
+    fun i => (dglob.restrictOpens i.2.1.1.1 i.1.1 i.2.1.2).V,
+    fun i => (dglob.restrictOpens i.2.1.1.1 i.1.1 i.2.1.2).g,
+    fun i => openSubMap α i.2.2.1.1 i.2.1.1.1 i.2.2.2,
+    fun i => inferInstanceAs (IsAffine ((i.2.2.1 : _) : Scheme)),
+    fun i => inferInstanceAs (IsAffine (i.2.1.1.1 : Scheme)),
+    fun i => inferInstanceAs (IsAffine (i.1.1 : Scheme)),
+    fun i => (dglob.restrictOpens i.2.1.1.1 i.1.1 i.2.1.2).comm.symm,
     fun i => ?_, ?_⟩
   · -- the restriction of `g` to the member factors through the member's chart of `Y`
-    change yoneda.map (openSubHom _ i.2.2.val.val ≫ Yoneda.fullyFaithful.preimage pr) ≫ g
-      = yoneda.map (openSubMap α i.2.2.val.val i.2.1.val.val i.2.2.property) ≫
-        yoneda.map (openSubHom _ i.2.1.val.val) ≫ pY
+    show yoneda.map (openSubHom _ i.2.2.1.1 ≫ Yoneda.fullyFaithful.preimage pr) ≫ g
+      = yoneda.map (openSubMap α i.2.2.1.1 i.2.1.1.1 i.2.2.2) ≫
+        yoneda.map (openSubHom _ i.2.1.1.1) ≫ pY
     rw [← Category.assoc, ← Functor.map_comp,
-      openSubMap_comp_openSubHom α i.2.2.val.val i.2.1.val.val i.2.2.property,
+      openSubMap_comp_openSubHom α i.2.2.1.1 i.2.1.1.1 i.2.2.2,
       Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, hpr₀, hcomm₀]
   · -- the members cover: the cover of the chart is surjective and affine opens form a basis
     refine SmallEtale.ofArrows_mem_topology C S hS F _ _ ?_
@@ -283,7 +283,7 @@ theorem exists_affine_chartSquare_hom_ofArrows {F : (BigFppfOver C S hS)ᵒᵖ �
         toScheme_map_toOver_map_openChartInclusion C S hS F Uc OU]
       rfl
     rw [hmap]
-    change ((BigFppfOver.toScheme C S hS).map (Yoneda.fullyFaithful.preimage pr))
+    show ((BigFppfOver.toScheme C S hS).map (Yoneda.fullyFaithful.preimage pr))
       ((Scheme.Opens.ι OU) z) = x
     rw [hz]
     exact hy
@@ -294,17 +294,17 @@ theorem exists_affine_chartSquare_hom_ofArrows {F : (BigFppfOver C S hS)ᵒᵖ �
 of `q` carried into the conclusion, which is where the transitivity statements want it: the
 presentation it produces has the given charts, but a presentation produced by an existential
 statement has forgotten them. -/
-theorem exists_chartLiftPresentation_of_isEtale (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.obj}
-    (a : X.toFunctor ⟶ Y.obj) (hX : IsFirstOrderThickening C S hS X' X)
-    (U' : SmallEtale C S hS X'.obj)
+theorem exists_chartLiftPresentation_of_isEtale (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.1}
+    (a : X.toFunctor ⟶ Y.1) (hX : IsFirstOrderThickening C S hS X' X)
+    (U' : SmallEtale C S hS X'.1)
     (hU' : IsAffine
-      ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.obj).obj U')))
+      ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.1).obj U')))
     {W V : BigFppfOver C S hS}
     (hW : IsAffine ((BigFppfOver.toScheme C S hS).obj W))
     (hV : IsAffine ((BigFppfOver.toScheme C S hS).obj V))
-    (w : yoneda.obj W ⟶ Y.obj) (v : yoneda.obj V ⟶ B.obj) (ψ : W ⟶ V)
+    (w : yoneda.obj W ⟶ Y.1) (v : yoneda.obj V ⟶ B.1) (ψ : W ⟶ V)
     (hsq : yoneda.map ψ ≫ v = w ≫ q.hom)
-    (c : (SmallEtale.toOver C S hS X'.obj).obj U' ⟶ W)
+    (c : (SmallEtale.toOver C S hS X'.1).obj U' ⟶ W)
     (hc : IsChartLift C S hS p q a U' (yoneda.map c ≫ w))
     (hwE : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -322,8 +322,8 @@ theorem exists_chartLiftPresentation_of_isEtale (p : X' ⟶ B) (q : Y ⟶ B) {X 
         (BigFppfOver.toScheme C S hS)).presheaf P.bseChart := by
   obtain ⟨T₀, i₀, u₀, hpb, -, -, hsz⟩ :=
     exists_squareZeroChart_of_isFirstOrderThickening C S hS hX
-      ((SmallEtale.toOver C S hS X'.obj).obj U') U'.obj.hom
-      ((isEtale_iff_presheaf_of_yoneda C S hS U'.obj.hom).2 U'.property) hU'
+      ((SmallEtale.toOver C S hS X'.1).obj U') U'.1.hom
+      ((isEtale_iff_presheaf_of_yoneda C S hS U'.1.hom).2 U'.property) hU'
   exact
     ⟨{ sub := T₀
        incl := i₀
@@ -350,26 +350,26 @@ factorization of the lift through an affine chart of `Y` — supplied, by
 `AlgebraicGeometry.Space.exists_affine_chartSquare_hom_ofArrows`.  The covering family is part of
 the statement: an affine chart of `Y` receives only part of the given chart of `X'`, so a single
 presentation of the given lift over the whole chart cannot be asked for. -/
-theorem exists_chartLiftPresentation_ofArrows (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.obj}
-    (a : X.toFunctor ⟶ Y.obj) (hX : IsFirstOrderThickening C S hS X' X)
-    (U' : SmallEtale C S hS X'.obj)
-    {y : Y.obj.obj (op ((SmallEtale.toOver C S hS X'.obj).obj U'))}
+theorem exists_chartLiftPresentation_ofArrows (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.1}
+    (a : X.toFunctor ⟶ Y.1) (hX : IsFirstOrderThickening C S hS X' X)
+    (U' : SmallEtale C S hS X'.1)
+    {y : Y.1.obj (op ((SmallEtale.toOver C S hS X'.1).obj U'))}
     (hy : IsChartLift C S hS p q a U' (yonedaEquiv.symm y)) :
-    ∃ (I : Type u) (Z : I → SmallEtale C S hS X'.obj) (r : ∀ i, Z i ⟶ U')
+    ∃ (I : Type u) (Z : I → SmallEtale C S hS X'.1) (r : ∀ i, Z i ⟶ U')
       (P : ∀ i, ChartLiftPresentation C S hS p q a (Z i)),
-      (∀ i, (P i).liftValue = Y.obj.map ((SmallEtale.toOver C S hS X'.obj).map (r i)).op y) ∧
+      (∀ i, (P i).liftValue = Y.1.map ((SmallEtale.toOver C S hS X'.1).map (r i)).op y) ∧
       (∀ i, (MorphismProperty.inverseImage
         (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme C S hS)).presheaf (P i).tgtChart) ∧
       (∀ i, (MorphismProperty.inverseImage
         (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme C S hS)).presheaf (P i).bseChart) ∧
-      Sieve.ofArrows Z r ∈ SmallEtale.topology C S hS X'.obj U' := by
+      Sieve.ofArrows Z r ∈ SmallEtale.topology C S hS X'.1 U' := by
   classical
   obtain ⟨I, Z, r, W, V, ψ, c, haffZ, haffW, haffV, hsq, hfac, hcov⟩ :=
     exists_affine_chartSquare_hom_ofArrows C S hS q U' (yonedaEquiv.symm y)
   choose P hP hPw hPv using fun i => exists_chartLiftPresentation_of_isEtale C S hS p q a hX
-    (Z i) (haffZ i) (haffW i) (haffV i) (W i).obj.hom (V i).obj.hom (ψ i) (hsq i) (c i)
+    (Z i) (haffZ i) (haffW i) (haffV i) (W i).1.hom (V i).1.hom (ψ i) (hsq i) (c i)
     (by rw [← hfac i]; exact hy.restrict C S hS (r i)) (W i).property (V i).property
   refine ⟨I, Z, r, P, fun i => ?_, hPw, hPv, hcov⟩
   rw [hP i, ← hfac i, ← yonedaEquiv_naturality, Equiv.apply_symm_apply]
@@ -378,10 +378,10 @@ theorem exists_chartLiftPresentation_ofArrows (p : X' ⟶ B) (q : Y ⟶ B) {X : 
 lift of a chart presentation on a covering family of affine étale charts**, whose two charts of
 `q` are affine and étale. -/
 theorem exists_chartLiftPresentation_liftSection_ofArrows (p : X' ⟶ B) (q : Y ⟶ B)
-    {X : Subfunctor X'.obj} (a : X.toFunctor ⟶ Y.obj) (hX : IsFirstOrderThickening C S hS X' X)
-    (U' : SmallEtale C S hS X'.obj)
+    {X : Subfunctor X'.1} (a : X.toFunctor ⟶ Y.1) (hX : IsFirstOrderThickening C S hS X' X)
+    (U' : SmallEtale C S hS X'.1)
     (β : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U')) :
-    ∃ (I : Type u) (Z : I → SmallEtale C S hS X'.obj) (r : ∀ i, Z i ⟶ U')
+    ∃ (I : Type u) (Z : I → SmallEtale C S hS X'.1) (r : ∀ i, Z i ⟶ U')
       (P : ∀ i, ChartLiftPresentation C S hS p q a (Z i)),
       (∀ i, (P i).liftSection = (liftsSubfunctor C S hS p q a).toFunctor.map (r i).op β) ∧
       (∀ i, (MorphismProperty.inverseImage
@@ -390,9 +390,9 @@ theorem exists_chartLiftPresentation_liftSection_ofArrows (p : X' ⟶ B) (q : Y 
       (∀ i, (MorphismProperty.inverseImage
         (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme C S hS)).presheaf (P i).bseChart) ∧
-      Sieve.ofArrows Z r ∈ SmallEtale.topology C S hS X'.obj U' := by
+      Sieve.ofArrows Z r ∈ SmallEtale.topology C S hS X'.1 U' := by
   obtain ⟨I, Z, r, P, hval, hw, hv, hcov⟩ :=
-    exists_chartLiftPresentation_ofArrows C S hS p q a hX U' β.property
+    exists_chartLiftPresentation_ofArrows C S hS p q a hX U' β.2
   exact ⟨I, Z, r, P, fun i => Subtype.ext (hval i), hw, hv, hcov⟩
 
 /-- **The action of the sections of the acting sheaf on the sheaf of lifts is simply transitive
@@ -406,16 +406,16 @@ chartwise actions consumes: the covering family comes from
 factoring through the member's chart of `Y` — by
 `AlgebraicGeometry.Space.ChartLiftPresentation.exists_hom_tgtChart_app_eq`. -/
 theorem exists_chartLiftPresentation_simplyTransitive_ofArrows (p : X' ⟶ B) (q : Y ⟶ B)
-    {X : Subfunctor X'.obj} (a : X.toFunctor ⟶ Y.obj) (hX : IsFirstOrderThickening C S hS X' X)
-    (U' : SmallEtale C S hS X'.obj)
+    {X : Subfunctor X'.1} (a : X.toFunctor ⟶ Y.1) (hX : IsFirstOrderThickening C S hS X' X)
+    (U' : SmallEtale C S hS X'.1)
     (β : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U')) :
-    ∃ (I : Type u) (Z : I → SmallEtale C S hS X'.obj) (r : ∀ i, Z i ⟶ U')
+    ∃ (I : Type u) (Z : I → SmallEtale C S hS X'.1) (r : ∀ i, Z i ⟶ U')
       (P : ∀ i, ChartLiftPresentation C S hS p q a (Z i)),
       (∀ i, (P i).liftSection = (liftsSubfunctor C S hS p q a).toFunctor.map (r i).op β) ∧
       (∀ i, Function.Injective (P i).translateActionSection) ∧
       (∀ (i) (γ : (liftsSubfunctor C S hS p q a).toFunctor.obj (op (Z i))),
         ∃ θ : (P i).ActionSection, (P i).translateActionSection θ = γ) ∧
-      Sieve.ofArrows Z r ∈ SmallEtale.topology C S hS X'.obj U' := by
+      Sieve.ofArrows Z r ∈ SmallEtale.topology C S hS X'.1 U' := by
   obtain ⟨I, Z, r, P, hval, hw, hv, hcov⟩ :=
     exists_chartLiftPresentation_liftSection_ofArrows C S hS p q a hX U' β
   exact ⟨I, Z, r, P, hval, fun i => (P i).translateActionSection_injective (hw i),

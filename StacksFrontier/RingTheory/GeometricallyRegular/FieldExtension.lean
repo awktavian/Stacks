@@ -94,7 +94,7 @@ private theorem isRegularRing_tensorProduct_of_smooth_of_isLocalization (R : Typ
   let _algTensor : Algebra (C ⊗[R] B) (C ⊗[R] L) := F.toRingHom.toAlgebra
   have : IsScalarTower C (C ⊗[R] B) (C ⊗[R] L) := by
     refine IsScalarTower.of_algebraMap_eq fun c => ?_
-    change _ = F _
+    show _ = F _
     simp [F]
   have : IsLocalization (M.map (Algebra.TensorProduct.includeRight (R := R) (A := C)))
       (C ⊗[R] L) :=
@@ -122,13 +122,13 @@ k  →  k'
 be a diagram of field extensions of `k` with `K'/k'` separable (Definition 030O(2)) and finitely
 generated. If `k' ⊗[k] A` is a regular ring, then so is `K ⊗[k] A`. -/
 @[ega "IV 4.3.5" "special case", ega "IV 6.7.4.1" "special case"]
-private theorem isRegularRing_tensorProduct_of_isTranscendentalSeparable (k : Type u) (A : Type v)
+private theorem isRegularRing_tensorProduct_of_isSeparableExtension (k : Type u) (A : Type v)
     (K k' K' : Type w) [Field k] [CommRing A] [Algebra k A] [Field K] [Field k'] [Field K']
     [Algebra k K] [Algebra k k'] [Algebra k K'] [Algebra K K'] [Algebra k' K']
     [IsScalarTower k K K'] [IsScalarTower k k' K'] [Algebra.EssFiniteType k' K']
-    [IsRegularRing (k' ⊗[k] A)] (hsep : Algebra.IsTranscendentalSeparable k' K') :
+    [IsRegularRing (k' ⊗[k] A)] (hsep : Algebra.IsSeparableExtension k' K') :
     IsRegularRing (K ⊗[k] A) := by
-  obtain ⟨B, _, _⟩ := ((Algebra.IsTranscendentalSeparable.tfae_exists_smooth k' K').out 1 2).mp hsep
+  obtain ⟨B, _, _⟩ := ((Algebra.IsSeparableExtension.tfae_exists_smooth k' K').out 1 2).mp hsep
   have : IsRegularRing ((K ⊗[k] A) ⊗[K] K') :=
     (isRegularRing_tensorProduct_cancel_iff k A K K').mpr
       ((isRegularRing_tensorProduct_cancel_iff k A k' K').mp
@@ -165,15 +165,13 @@ public theorem forall_isRegularRing_tensorProduct_essFiniteType_iff_finite_isPur
         IsRegularRing (K ⊗[k] A) := by
   refine ⟨fun h K _ _ _ _ => h K, fun h K _ _ _ => ?_⟩
   obtain ⟨K', k', _, -, _, _, hsep, -, -, -⟩ :=
-    exists_isPurelyInseparable_and_isTranscendentalSeparable_of_essFiniteType k K
-      (AlgebraicClosure K)
+    exists_isPurelyInseparable_and_isSeparableExtension_of_essFiniteType k K (AlgebraicClosure K)
   have : IsRegularRing (↥k' ⊗[k] A) := h ↥k'
   have : Algebra.EssFiniteType K ↥K' := inferInstance
   have : Algebra.EssFiniteType k ↥K' := Algebra.EssFiniteType.comp k K ↥K'
   have : Algebra.EssFiniteType ↥k' ↥K' := Algebra.EssFiniteType.of_comp k ↥k' ↥K'
-  exact
-    Stacks.GeometricallyRegular.Criterion.isRegularRing_tensorProduct_of_isTranscendentalSeparable
-      k A K ↥k' ↥K' hsep
+  exact Stacks.GeometricallyRegular.Criterion.isRegularRing_tensorProduct_of_isSeparableExtension
+    k A K ↥k' ↥K' hsep
 
 /-- Geometric regularity can be tested after an essentially finite type field extension in any
 universe. -/

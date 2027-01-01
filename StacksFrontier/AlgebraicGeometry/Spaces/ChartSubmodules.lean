@@ -65,8 +65,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- A chart of `X` lying over `Y` stays over `Y` after restriction along a chart morphism. -/
 theorem chartOver_comp {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X}
-    {T T' : SmallEtale B S hS X} (g : T' ⟶ T) {a : yoneda.obj T.obj.left ⟶ Y}
-    (ha : a ≫ π = T.obj.hom) : (yoneda.map g.hom.left ≫ a) ≫ π = T'.obj.hom := by
+    {T T' : SmallEtale B S hS X} (g : T' ⟶ T) {a : yoneda.obj T.1.left ⟶ Y}
+    (ha : a ≫ π = T.1.hom) : (yoneda.map g.hom.left ≫ a) ≫ π = T'.1.hom := by
   rw [Category.assoc, ha]
   exact CostructuredArrow.w g.hom
 
@@ -84,23 +84,23 @@ variable (F : Modules.{u, u} B S hS X hX)
 
 /-- A family of submodules of the sections of `F`, one for every chart of `X` lying over `Y`. -/
 abbrev ChartSubmoduleFamily {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : Y ⟶ X) :=
-  ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ Y), a ≫ π = T.obj.hom →
+  ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Y), a ≫ π = T.1.hom →
     Submodule (chartRing B S hS X hX T) (F.val.obj (op T))
 
 variable {F}
 
 /-- The members of a chart family at two equal morphisms to `Y` agree. -/
 theorem ChartSubmoduleFamily.congr {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X}
-    (Q : ChartSubmoduleFamily F π) (T : SmallEtale B S hS X) {a a' : yoneda.obj T.obj.left ⟶ Y}
-    (h : a = a') (ha : a ≫ π = T.obj.hom) (ha' : a' ≫ π = T.obj.hom) :
+    (Q : ChartSubmoduleFamily F π) (T : SmallEtale B S hS X) {a a' : yoneda.obj T.1.left ⟶ Y}
+    (h : a = a') (ha : a ≫ π = T.1.hom) (ha' : a' ≫ π = T.1.hom) :
     Q T a ha = Q T a' ha' := by
   subst h
   rfl
 
 /-- Membership in a chart family transfers between two equal morphisms to `Y`. -/
 theorem ChartSubmoduleFamily.mem_congr {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X}
-    (Q : ChartSubmoduleFamily F π) (T : SmallEtale B S hS X) {a a' : yoneda.obj T.obj.left ⟶ Y}
-    (h : a = a') (ha : a ≫ π = T.obj.hom) (ha' : a' ≫ π = T.obj.hom) {x : F.val.obj (op T)}
+    (Q : ChartSubmoduleFamily F π) (T : SmallEtale B S hS X) {a a' : yoneda.obj T.1.left ⟶ Y}
+    (h : a = a') (ha : a ≫ π = T.1.hom) (ha' : a' ≫ π = T.1.hom) {x : F.val.obj (op T)}
     (hx : x ∈ Q T a ha) : x ∈ Q T a' ha' :=
   (Q.congr T h ha ha').le hx
 
@@ -109,7 +109,7 @@ variable (F)
 /-- A chart family is *spanned* at a chart `(T₁, a₁)` of `Y` when `T₁` is affine and finitely
 many sections over `T₁` span it there and, by restriction, at every affine chart over `T₁`. -/
 def IsSpannedAt {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X} (Q : ChartSubmoduleFamily F π)
-    (T₁ : SmallEtale B S hS X) (a₁ : yoneda.obj T₁.obj.left ⟶ Y) (ha₁ : a₁ ≫ π = T₁.obj.hom) :
+    (T₁ : SmallEtale B S hS X) (a₁ : yoneda.obj T₁.1.left ⟶ Y) (ha₁ : a₁ ≫ π = T₁.1.hom) :
     Prop :=
   IsAffine (chartScheme T₁) ∧ ∃ t : Set (F.val.obj (op T₁)), t.Finite ∧
     Q T₁ a₁ ha₁ = Submodule.span _ t ∧
@@ -125,17 +125,17 @@ structure ChartSubmodule {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : Y ⟶
   /-- The submodule of the sections over a chart of `Y`. -/
   obj : ChartSubmoduleFamily F π
   /-- Stability under restriction. -/
-  map {T T' : SmallEtale B S hS X} (g : T' ⟶ T) (a : yoneda.obj T.obj.left ⟶ Y)
-    (ha : a ≫ π = T.obj.hom) {σ : F.val.obj (op T)} (hσ : σ ∈ obj T a ha) :
+  map {T T' : SmallEtale B S hS X} (g : T' ⟶ T) (a : yoneda.obj T.1.left ⟶ Y)
+    (ha : a ≫ π = T.1.hom) {σ : F.val.obj (op T)} (hσ : σ ∈ obj T a ha) :
     chartRes F g σ ∈ obj T' (yoneda.map g.hom.left ≫ a) (chartOver_comp g ha)
   /-- Membership is local. -/
-  loc (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ Y) (ha : a ≫ π = T.obj.hom)
+  loc (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Y) (ha : a ≫ π = T.1.hom)
     (σ : F.val.obj (op T)) {R : Sieve T} (hR : R ∈ SmallEtale.topology B S hS X T)
     (h : ∀ {T' : SmallEtale B S hS X} (g : T' ⟶ T), R g →
       chartRes F g σ ∈ obj T' (yoneda.map g.hom.left ≫ a) (chartOver_comp g ha)) :
     σ ∈ obj T a ha
   /-- Local finite generation. -/
-  lfg (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ Y) (ha : a ≫ π = T.obj.hom) :
+  lfg (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Y) (ha : a ≫ π = T.1.hom) :
     Sieve.generate (fun T₁ (g₁ : T₁ ⟶ T) =>
         IsSpannedAt F obj T₁ (yoneda.map g₁.hom.left ≫ a) (chartOver_comp g₁ ha)) ∈
       SmallEtale.topology B S hS X T
@@ -146,8 +146,8 @@ variable {F}
 
 /-- A family spanned at a chart is spanned at every affine chart over it. -/
 theorem IsSpannedAt.restrict {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X}
-    {Q : ChartSubmoduleFamily F π} {T₁ : SmallEtale B S hS X} {a₁ : yoneda.obj T₁.obj.left ⟶ Y}
-    {ha₁ : a₁ ≫ π = T₁.obj.hom} (hQ : IsSpannedAt F Q T₁ a₁ ha₁) {T₂ : SmallEtale B S hS X}
+    {Q : ChartSubmoduleFamily F π} {T₁ : SmallEtale B S hS X} {a₁ : yoneda.obj T₁.1.left ⟶ Y}
+    {ha₁ : a₁ ≫ π = T₁.1.hom} (hQ : IsSpannedAt F Q T₁ a₁ ha₁) {T₂ : SmallEtale B S hS X}
     (h : T₂ ⟶ T₁) (hT₂ : IsAffine (chartScheme T₂)) :
     IsSpannedAt F Q T₂ (yoneda.map h.hom.left ≫ a₁) (chartOver_comp h ha₁) := by
   obtain ⟨-, t, ht, -, hspan⟩ := hQ
@@ -160,8 +160,8 @@ theorem IsSpannedAt.restrict {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y
 
 /-- Spanned-ness only depends on the morphism to `Y` up to equality. -/
 theorem IsSpannedAt.congr {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X}
-    {Q : ChartSubmoduleFamily F π} {T₁ : SmallEtale B S hS X} {a₁ a₁' : yoneda.obj T₁.obj.left ⟶ Y}
-    (e : a₁ = a₁') {ha₁ : a₁ ≫ π = T₁.obj.hom} (ha₁' : a₁' ≫ π = T₁.obj.hom)
+    {Q : ChartSubmoduleFamily F π} {T₁ : SmallEtale B S hS X} {a₁ a₁' : yoneda.obj T₁.1.left ⟶ Y}
+    (e : a₁ = a₁') {ha₁ : a₁ ≫ π = T₁.1.hom} (ha₁' : a₁' ≫ π = T₁.1.hom)
     (hQ : IsSpannedAt F Q T₁ a₁ ha₁) : IsSpannedAt F Q T₁ a₁' ha₁' := by
   subst e
   exact hQ
@@ -171,8 +171,8 @@ chart over it. -/
 theorem IsSpannedAt.of_eq {Y₁ Y₂ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π₁ : Y₁ ⟶ X}
     {π₂ : Y₂ ⟶ X} {Q₁ : ChartSubmoduleFamily F π₁} {Q₂ : ChartSubmoduleFamily F π₂}
     {T₁ : SmallEtale B S hS X}
-    {a₁ : yoneda.obj T₁.obj.left ⟶ Y₁} {ha₁ : a₁ ≫ π₁ = T₁.obj.hom}
-    {a₂ : yoneda.obj T₁.obj.left ⟶ Y₂} {ha₂ : a₂ ≫ π₂ = T₁.obj.hom}
+    {a₁ : yoneda.obj T₁.1.left ⟶ Y₁} {ha₁ : a₁ ≫ π₁ = T₁.1.hom}
+    {a₂ : yoneda.obj T₁.1.left ⟶ Y₂} {ha₂ : a₂ ≫ π₂ = T₁.1.hom}
     (hsp : IsSpannedAt F Q₁ T₁ a₁ ha₁)
     (h : ∀ {T₂ : SmallEtale B S hS X} (k : T₂ ⟶ T₁), IsAffine (chartScheme T₂) →
       Q₂ T₂ (yoneda.map k.hom.left ≫ a₂) (chartOver_comp k ha₂) =
@@ -236,7 +236,7 @@ theorem generate_affine_mem {T : SmallEtale B S hS X} {R : Sieve T}
     (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS X T')
   intro T'' k hk
   obtain ⟨O, e, he⟩ := (Sieve.mem_ofArrows_iff _ _ k).1 hk
-  refine ⟨openChart B S hS X T' O.down.val, e, openChartInclusion B S hS X T' O.down.val ≫ g,
+  refine ⟨openChart B S hS X T' O.down.1, e, openChartInclusion B S hS X T' O.down.1 ≫ g,
     ⟨R.downward_closed hg _, isAffine_chartScheme_openChart B S hS X T' O.down⟩, ?_⟩
   rw [he, Category.assoc]
 
@@ -246,8 +246,8 @@ theorem generate_affine_mem {T : SmallEtale B S hS X} {R : Sieve T}
 /-- A chart family is stable under restriction. -/
 def ChartSubmoduleFamily.IsStable {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X}
     (Q : ChartSubmoduleFamily F π) : Prop :=
-  ∀ {T T' : SmallEtale B S hS X} (g : T' ⟶ T) (a : yoneda.obj T.obj.left ⟶ Y)
-    (ha : a ≫ π = T.obj.hom) {σ : F.val.obj (op T)}, σ ∈ Q T a ha →
+  ∀ {T T' : SmallEtale B S hS X} (g : T' ⟶ T) (a : yoneda.obj T.1.left ⟶ Y)
+    (ha : a ≫ π = T.1.hom) {σ : F.val.obj (op T)}, σ ∈ Q T a ha →
       chartRes F g σ ∈ Q T' (yoneda.map g.hom.left ≫ a) (chartOver_comp g ha)
 
 /-- The sections which locally lie in a chart family. -/
@@ -274,8 +274,8 @@ def ChartSubmoduleFamily.sheafify {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {�
 /-- A section lies in the sheafification of a chart family exactly when its restrictions to the
 members of some covering sieve lie in the family. -/
 theorem ChartSubmoduleFamily.mem_sheafify {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X}
-    (Q : ChartSubmoduleFamily F π) {T : SmallEtale B S hS X} {a : yoneda.obj T.obj.left ⟶ Y}
-    {ha : a ≫ π = T.obj.hom} {σ : F.val.obj (op T)} :
+    (Q : ChartSubmoduleFamily F π) {T : SmallEtale B S hS X} {a : yoneda.obj T.1.left ⟶ Y}
+    {ha : a ≫ π = T.1.hom} {σ : F.val.obj (op T)} :
     σ ∈ Q.sheafify T a ha ↔ ∃ R : Sieve T, R ∈ SmallEtale.topology B S hS X T ∧
       ∀ {T' : SmallEtale B S hS X} (g : T' ⟶ T), R g →
         chartRes F g σ ∈ Q T' (yoneda.map g.hom.left ≫ a) (chartOver_comp g ha) :=
@@ -284,15 +284,15 @@ theorem ChartSubmoduleFamily.mem_sheafify {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
 /-- A restriction-stable family lies in its sheafification. -/
 theorem ChartSubmoduleFamily.le_sheafify {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X}
     {Q : ChartSubmoduleFamily F π} (hQ : Q.IsStable) (T : SmallEtale B S hS X)
-    (a : yoneda.obj T.obj.left ⟶ Y) (ha : a ≫ π = T.obj.hom) :
+    (a : yoneda.obj T.1.left ⟶ Y) (ha : a ≫ π = T.1.hom) :
     Q T a ha ≤ Q.sheafify T a ha := fun _ hσ =>
   ⟨⊤, (SmallEtale.topology B S hS X).top_mem T, fun g _ => hQ g a ha hσ⟩
 
 /-- At a chart where a restriction-stable family is spanned, its sheafification is itself. -/
 theorem ChartSubmoduleFamily.sheafify_eq_of_isSpannedAt (hF : IsCartesianOnAffineCharts F)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X} {Q : ChartSubmoduleFamily F π}
-    (hQ : Q.IsStable) {T : SmallEtale B S hS X} {a : yoneda.obj T.obj.left ⟶ Y}
-    {ha : a ≫ π = T.obj.hom} (hsp : IsSpannedAt F Q T a ha) :
+    (hQ : Q.IsStable) {T : SmallEtale B S hS X} {a : yoneda.obj T.1.left ⟶ Y}
+    {ha : a ≫ π = T.1.hom} (hsp : IsSpannedAt F Q T a ha) :
     Q.sheafify T a ha = Q T a ha := by
   refine le_antisymm (fun σ hσ => ?_) (Q.le_sheafify hQ T a ha)
   obtain ⟨hT, t, ht, h0, hspan⟩ := hsp
@@ -305,8 +305,8 @@ theorem ChartSubmoduleFamily.sheafify_eq_of_isSpannedAt (hF : IsCartesianOnAffin
 /-- Spanned-ness passes to the sheafification. -/
 theorem ChartSubmoduleFamily.isSpannedAt_sheafify (hF : IsCartesianOnAffineCharts F)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X} {Q : ChartSubmoduleFamily F π}
-    (hQ : Q.IsStable) {T : SmallEtale B S hS X} {a : yoneda.obj T.obj.left ⟶ Y}
-    {ha : a ≫ π = T.obj.hom} (hsp : IsSpannedAt F Q T a ha) :
+    (hQ : Q.IsStable) {T : SmallEtale B S hS X} {a : yoneda.obj T.1.left ⟶ Y}
+    {ha : a ≫ π = T.1.hom} (hsp : IsSpannedAt F Q T a ha) :
     IsSpannedAt F Q.sheafify T a ha := by
   obtain ⟨hT, t, ht, h0, hspan⟩ := id hsp
   refine ⟨hT, t, ht, (Q.sheafify_eq_of_isSpannedAt hF hQ hsp).trans h0,
@@ -319,8 +319,8 @@ spanned.** -/
 def ChartSubmoduleFamily.toChartSubmodule (hF : IsCartesianOnAffineCharts F)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X} (Q : ChartSubmoduleFamily F π)
     (hQ : Q.IsStable)
-    (hspan : ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ Y)
-      (ha : a ≫ π = T.obj.hom),
+    (hspan : ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Y)
+      (ha : a ≫ π = T.1.hom),
       Sieve.generate (fun T₁ (g₁ : T₁ ⟶ T) =>
           IsSpannedAt F Q T₁ (yoneda.map g₁.hom.left ≫ a) (chartOver_comp g₁ ha)) ∈
         SmallEtale.topology B S hS X T) :
@@ -382,7 +382,7 @@ def ChartSubmodule.comap {Y Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y 
 submodule at the chart `a ≫ ψ` of `Y`. -/
 theorem ChartSubmodule.comap_obj {Y Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X}
     (D : ChartSubmodule F π) (ψ : Y' ⟶ Y) (π' : Y' ⟶ X) (hψ : ψ ≫ π = π')
-    (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ Y') (ha : a ≫ π' = T.obj.hom) :
+    (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Y') (ha : a ≫ π' = T.1.hom) :
     (D.comap ψ π' hψ).obj T a ha =
       D.obj T (a ≫ ψ) (by rw [Category.assoc, hψ]; exact ha) :=
   rfl
@@ -390,8 +390,8 @@ theorem ChartSubmodule.comap_obj {Y Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} 
 /-- Membership in a chart submodule may be tested on the arrows of a family generating a
 covering sieve. -/
 theorem ChartSubmodule.mem_of_generate {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X}
-    (D : ChartSubmodule F π) {T : SmallEtale B S hS X} (a : yoneda.obj T.obj.left ⟶ Y)
-    (ha : a ≫ π = T.obj.hom) {P : Presieve T}
+    (D : ChartSubmodule F π) {T : SmallEtale B S hS X} (a : yoneda.obj T.1.left ⟶ Y)
+    (ha : a ≫ π = T.1.hom) {P : Presieve T}
     (hP : Sieve.generate P ∈ SmallEtale.topology B S hS X T) {σ : F.val.obj (op T)}
     (h : ∀ {T' : SmallEtale B S hS X} (g : T' ⟶ T), P g →
       chartRes F g σ ∈ D.obj T' (yoneda.map g.hom.left ≫ a) (chartOver_comp g ha)) :
@@ -406,8 +406,8 @@ theorem ChartSubmodule.mem_of_generate {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
 the same underlying chart of `X`, may be tested on affine charts. -/
 theorem ChartSubmodule.le_of_forall_affine {Y₁ Y₂ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {π₁ : Y₁ ⟶ X} {π₂ : Y₂ ⟶ X} (D₁ : ChartSubmodule F π₁) (D₂ : ChartSubmodule F π₂)
-    {T : SmallEtale B S hS X} (a₁ : yoneda.obj T.obj.left ⟶ Y₁) (ha₁ : a₁ ≫ π₁ = T.obj.hom)
-    (a₂ : yoneda.obj T.obj.left ⟶ Y₂) (ha₂ : a₂ ≫ π₂ = T.obj.hom)
+    {T : SmallEtale B S hS X} (a₁ : yoneda.obj T.1.left ⟶ Y₁) (ha₁ : a₁ ≫ π₁ = T.1.hom)
+    (a₂ : yoneda.obj T.1.left ⟶ Y₂) (ha₂ : a₂ ≫ π₂ = T.1.hom)
     (h : ∀ {T' : SmallEtale B S hS X} (g : T' ⟶ T), IsAffine (chartScheme T') →
       D₁.obj T' (yoneda.map g.hom.left ≫ a₁) (chartOver_comp g ha₁) ≤
         D₂.obj T' (yoneda.map g.hom.left ≫ a₂) (chartOver_comp g ha₂)) :
@@ -423,16 +423,16 @@ variable {W V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {πW : W ⟶ X} {U : Subf
     {f : V ⟶ W}
 
 /-- A chart of `X` over `W` restricted along `d` and factored through `U` is a chart over `U`. -/
-theorem chartOver_of_subfunctor {T T' : SmallEtale B S hS X} {a : yoneda.obj T.obj.left ⟶ W}
-    (ha : a ≫ πW = T.obj.hom) (d : T' ⟶ T) {u : yoneda.obj T'.obj.left ⟶ U.toFunctor}
-    (hu : u ≫ U.ι = yoneda.map d.hom.left ≫ a) : u ≫ U.ι ≫ πW = T'.obj.hom := by
+theorem chartOver_of_subfunctor {T T' : SmallEtale B S hS X} {a : yoneda.obj T.1.left ⟶ W}
+    (ha : a ≫ πW = T.1.hom) (d : T' ⟶ T) {u : yoneda.obj T'.1.left ⟶ U.toFunctor}
+    (hu : u ≫ U.ι = yoneda.map d.hom.left ≫ a) : u ≫ U.ι ≫ πW = T'.1.hom := by
   rw [← Category.assoc, hu]
   exact chartOver_comp d ha
 
 /-- A chart of `X` over `W` restricted along `d` and factored through `V` is a chart over `V`. -/
-theorem chartOver_of_etale {T T' : SmallEtale B S hS X} {a : yoneda.obj T.obj.left ⟶ W}
-    (ha : a ≫ πW = T.obj.hom) (d : T' ⟶ T) {v : yoneda.obj T'.obj.left ⟶ V}
-    (hv : v ≫ f = yoneda.map d.hom.left ≫ a) : v ≫ f ≫ πW = T'.obj.hom := by
+theorem chartOver_of_etale {T T' : SmallEtale B S hS X} {a : yoneda.obj T.1.left ⟶ W}
+    (ha : a ≫ πW = T.1.hom) (d : T' ⟶ T) {v : yoneda.obj T'.1.left ⟶ V}
+    (hv : v ≫ f = yoneda.map d.hom.left ≫ a) : v ≫ f ≫ πW = T'.1.hom := by
   rw [← Category.assoc, hv]
   exact chartOver_comp d ha
 
@@ -441,9 +441,9 @@ to the charts over `V` lie in `DV`. -/
 def glueFamily (DU : ChartSubmodule F (U.ι ≫ πW)) (DV : ChartSubmodule F (f ≫ πW)) :
     ChartSubmoduleFamily F πW := fun T a ha =>
   { carrier := {σ | (∀ (T' : SmallEtale B S hS X) (d : T' ⟶ T)
-        (u : yoneda.obj T'.obj.left ⟶ U.toFunctor) (hu : u ≫ U.ι = yoneda.map d.hom.left ≫ a),
+        (u : yoneda.obj T'.1.left ⟶ U.toFunctor) (hu : u ≫ U.ι = yoneda.map d.hom.left ≫ a),
         chartRes F d σ ∈ DU.obj T' u (chartOver_of_subfunctor ha d hu)) ∧
-      ∀ (T' : SmallEtale B S hS X) (d : T' ⟶ T) (v : yoneda.obj T'.obj.left ⟶ V)
+      ∀ (T' : SmallEtale B S hS X) (d : T' ⟶ T) (v : yoneda.obj T'.1.left ⟶ V)
         (hv : v ≫ f = yoneda.map d.hom.left ≫ a),
         chartRes F d σ ∈ DV.obj T' v (chartOver_of_etale ha d hv)}
     add_mem' := fun {σ τ} hσ hτ => ⟨fun T' d u hu => by
@@ -470,19 +470,19 @@ theorem glueFamily_isStable : (glueFamily DU DV).IsStable := by
 
 /-- The two prescriptions agree on the charts over both `U` and `V`. -/
 def GlueCompatible : Prop :=
-  (∀ (T : SmallEtale B S hS X) (u : yoneda.obj T.obj.left ⟶ U.toFunctor)
-      (v : yoneda.obj T.obj.left ⟶ V) (_ : v ≫ f = u ≫ U.ι) (hu : u ≫ U.ι ≫ πW = T.obj.hom)
-      (hv : v ≫ f ≫ πW = T.obj.hom), DU.obj T u hu = DV.obj T v hv) ∧
-    ∀ (T : SmallEtale B S hS X) (v₁ v₂ : yoneda.obj T.obj.left ⟶ V) (_ : v₁ ≫ f = v₂ ≫ f)
-      (hv₁ : v₁ ≫ f ≫ πW = T.obj.hom) (hv₂ : v₂ ≫ f ≫ πW = T.obj.hom),
+  (∀ (T : SmallEtale B S hS X) (u : yoneda.obj T.1.left ⟶ U.toFunctor)
+      (v : yoneda.obj T.1.left ⟶ V) (_ : v ≫ f = u ≫ U.ι) (hu : u ≫ U.ι ≫ πW = T.1.hom)
+      (hv : v ≫ f ≫ πW = T.1.hom), DU.obj T u hu = DV.obj T v hv) ∧
+    ∀ (T : SmallEtale B S hS X) (v₁ v₂ : yoneda.obj T.1.left ⟶ V) (_ : v₁ ≫ f = v₂ ≫ f)
+      (hv₁ : v₁ ≫ f ≫ πW = T.1.hom) (hv₂ : v₂ ≫ f ≫ πW = T.1.hom),
       DV.obj T v₁ hv₁ = DV.obj T v₂ hv₂
 
 variable {DU DV}
 
 /-- At a chart factoring through `U`, the glued family is `DU`. -/
 theorem glueFamily_subfunctor (hc : GlueCompatible DU DV) (T : SmallEtale B S hS X)
-    (u : yoneda.obj T.obj.left ⟶ U.toFunctor) (hu : u ≫ U.ι ≫ πW = T.obj.hom)
-    (hu' : (u ≫ U.ι) ≫ πW = T.obj.hom) :
+    (u : yoneda.obj T.1.left ⟶ U.toFunctor) (hu : u ≫ U.ι ≫ πW = T.1.hom)
+    (hu' : (u ≫ U.ι) ≫ πW = T.1.hom) :
     glueFamily DU DV T (u ≫ U.ι) hu' = DU.obj T u hu := by
   refine le_antisymm (fun σ hσ => ?_) (fun σ hσ => ⟨fun T' d u' hu'' => ?_, fun T' d v hv => ?_⟩)
   · have := hσ.1 T (𝟙 T) u (by simp)
@@ -496,8 +496,8 @@ theorem glueFamily_subfunctor (hc : GlueCompatible DU DV) (T : SmallEtale B S hS
 
 /-- At a chart factoring through `V`, the glued family is `DV`. -/
 theorem glueFamily_etale (hc : GlueCompatible DU DV) (T : SmallEtale B S hS X)
-    (v : yoneda.obj T.obj.left ⟶ V) (hv : v ≫ f ≫ πW = T.obj.hom)
-    (hv' : (v ≫ f) ≫ πW = T.obj.hom) :
+    (v : yoneda.obj T.1.left ⟶ V) (hv : v ≫ f ≫ πW = T.1.hom)
+    (hv' : (v ≫ f) ≫ πW = T.1.hom) :
     glueFamily DU DV T (v ≫ f) hv' = DV.obj T v hv := by
   refine le_antisymm (fun σ hσ => ?_) (fun σ hσ => ⟨fun T' d u hu => ?_, fun T' d v' hv'' => ?_⟩)
   · have := hσ.2 T (𝟙 T) v (by simp)
@@ -510,16 +510,16 @@ theorem glueFamily_etale (hc : GlueCompatible DU DV) (T : SmallEtale B S hS X)
 
 /-- At a chart equal to one factoring through `U`, the glued family is `DU`. -/
 theorem glueFamily_eq_of_subfunctor (hc : GlueCompatible DU DV) (T : SmallEtale B S hS X)
-    (a : yoneda.obj T.obj.left ⟶ W) (ha : a ≫ πW = T.obj.hom)
-    (u : yoneda.obj T.obj.left ⟶ U.toFunctor) (hu : u ≫ U.ι ≫ πW = T.obj.hom)
+    (a : yoneda.obj T.1.left ⟶ W) (ha : a ≫ πW = T.1.hom)
+    (u : yoneda.obj T.1.left ⟶ U.toFunctor) (hu : u ≫ U.ι ≫ πW = T.1.hom)
     (h : a = u ≫ U.ι) : glueFamily DU DV T a ha = DU.obj T u hu := by
   subst h
   exact glueFamily_subfunctor hc T u hu ha
 
 /-- At a chart equal to one factoring through `V`, the glued family is `DV`. -/
 theorem glueFamily_eq_of_etale (hc : GlueCompatible DU DV) (T : SmallEtale B S hS X)
-    (a : yoneda.obj T.obj.left ⟶ W) (ha : a ≫ πW = T.obj.hom)
-    (v : yoneda.obj T.obj.left ⟶ V) (hv : v ≫ f ≫ πW = T.obj.hom)
+    (a : yoneda.obj T.1.left ⟶ W) (ha : a ≫ πW = T.1.hom)
+    (v : yoneda.obj T.1.left ⟶ V) (hv : v ≫ f ≫ πW = T.1.hom)
     (h : a = v ≫ f) : glueFamily DU DV T a ha = DV.obj T v hv := by
   subst h
   exact glueFamily_etale hc T v hv ha
@@ -529,10 +529,10 @@ submodules over the open subspace `U ⊂ W` and over the étale member `f : V �
 the charts over both and on two charts of `V` with the same image in `W`, the sections whose
 restrictions lie in both form a chart submodule over `W`. -/
 def ChartSubmodule.glue
-    (hcov : ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ W),
+    (hcov : ∀ (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ W),
       Sieve.generate (fun T' (g : T' ⟶ T) =>
-          (∃ u : yoneda.obj T'.obj.left ⟶ U.toFunctor, u ≫ U.ι = yoneda.map g.hom.left ≫ a) ∨
-            ∃ v : yoneda.obj T'.obj.left ⟶ V, v ≫ f = yoneda.map g.hom.left ≫ a) ∈
+          (∃ u : yoneda.obj T'.1.left ⟶ U.toFunctor, u ≫ U.ι = yoneda.map g.hom.left ≫ a) ∨
+            ∃ v : yoneda.obj T'.1.left ⟶ V, v ≫ f = yoneda.map g.hom.left ≫ a) ∈
         SmallEtale.topology B S hS X T)
     (hc : GlueCompatible DU DV) : ChartSubmodule F πW where
   obj := glueFamily DU DV
@@ -557,12 +557,12 @@ def ChartSubmodule.glue
     refine (SmallEtale.topology B S hS X).transitive (hcov T a) _ fun {T'} g hg => ?_
     obtain ⟨T'', d₁, d₂, hd₂, rfl⟩ := hg
     rcases hd₂ with ⟨u, hu⟩ | ⟨v, hv⟩
-    · have hu' : (yoneda.map d₁.hom.left ≫ u) ≫ U.ι ≫ πW = T'.obj.hom :=
+    · have hu' : (yoneda.map d₁.hom.left ≫ u) ≫ U.ι ≫ πW = T'.1.hom :=
         calc (yoneda.map d₁.hom.left ≫ u) ≫ U.ι ≫ πW
             = yoneda.map d₁.hom.left ≫ (u ≫ U.ι) ≫ πW := by simp only [Category.assoc]
           _ = (yoneda.map (d₁ ≫ d₂).hom.left ≫ a) ≫ πW := by
             rw [hu, yoneda_map_comp_left]; simp only [Category.assoc]
-          _ = T'.obj.hom := chartOver_comp _ ha
+          _ = T'.1.hom := chartOver_comp _ ha
       refine (SmallEtale.topology B S hS X).superset_covering ?_
         (DU.lfg T' (yoneda.map d₁.hom.left ≫ u) hu')
       rintro T₁ k ⟨T₂, l, g₁, hg₁, rfl⟩
@@ -578,12 +578,12 @@ def ChartSubmodule.glue
       refine ⟨T₂, l, g₁ ≫ d₁ ≫ d₂, hg₁.of_eq (fun {T₃} m _ =>
         glueFamily_eq_of_subfunctor hc _ _ _ _ _ (key m))
         (glueFamily_eq_of_subfunctor hc _ _ _ _ _ key0), by simp only [Category.assoc]⟩
-    · have hv' : (yoneda.map d₁.hom.left ≫ v) ≫ f ≫ πW = T'.obj.hom :=
+    · have hv' : (yoneda.map d₁.hom.left ≫ v) ≫ f ≫ πW = T'.1.hom :=
         calc (yoneda.map d₁.hom.left ≫ v) ≫ f ≫ πW
             = yoneda.map d₁.hom.left ≫ (v ≫ f) ≫ πW := by simp only [Category.assoc]
           _ = (yoneda.map (d₁ ≫ d₂).hom.left ≫ a) ≫ πW := by
             rw [hv, yoneda_map_comp_left]; simp only [Category.assoc]
-          _ = T'.obj.hom := chartOver_comp _ ha
+          _ = T'.1.hom := chartOver_comp _ ha
       refine (SmallEtale.topology B S hS X).superset_covering ?_
         (DV.lfg T' (yoneda.map d₁.hom.left ≫ v) hv')
       rintro T₁ k ⟨T₂, l, g₁, hg₁, rfl⟩
@@ -640,7 +640,7 @@ def ChartSubmodule.sup (hF : IsCartesianOnAffineCharts F)
 /-- The first chart submodule lies in the supremum. -/
 theorem ChartSubmodule.le_sup_left (hF : IsCartesianOnAffineCharts F)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X} (D₁ D₂ : ChartSubmodule F π)
-    (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ Y) (ha : a ≫ π = T.obj.hom) :
+    (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Y) (ha : a ≫ π = T.1.hom) :
     D₁.obj T a ha ≤ (D₁.sup hF D₂).obj T a ha := fun _ hσ =>
   ⟨⊤, (SmallEtale.topology B S hS X).top_mem T, fun g _ =>
     Submodule.mem_sup_left (D₁.map g a ha hσ)⟩
@@ -648,7 +648,7 @@ theorem ChartSubmodule.le_sup_left (hF : IsCartesianOnAffineCharts F)
 /-- The second chart submodule lies in the supremum. -/
 theorem ChartSubmodule.le_sup_right (hF : IsCartesianOnAffineCharts F)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X} (D₁ D₂ : ChartSubmodule F π)
-    (T : SmallEtale B S hS X) (a : yoneda.obj T.obj.left ⟶ Y) (ha : a ≫ π = T.obj.hom) :
+    (T : SmallEtale B S hS X) (a : yoneda.obj T.1.left ⟶ Y) (ha : a ≫ π = T.1.hom) :
     D₂.obj T a ha ≤ (D₁.sup hF D₂).obj T a ha := fun _ hσ =>
   ⟨⊤, (SmallEtale.topology B S hS X).top_mem T, fun g _ =>
     Submodule.mem_sup_right (D₂.map g a ha hσ)⟩
@@ -671,21 +671,20 @@ def ChartSubmodule.bot (hF : IsCartesianOnAffineCharts F)
 /-! ### The span of finitely many sections over a chart -/
 
 /-- The chart morphism `T ⟶ V₀` determined by a morphism `yoneda T ⟶ yoneda V₀` over `X`. -/
-def chartHomOfYoneda {V₀ T : SmallEtale B S hS X} (c : yoneda.obj T.obj.left ⟶
-    yoneda.obj V₀.obj.left)
-    (hc : c ≫ V₀.obj.hom = T.obj.hom) : T ⟶ V₀ :=
+def chartHomOfYoneda {V₀ T : SmallEtale B S hS X} (c : yoneda.obj T.1.left ⟶ yoneda.obj V₀.1.left)
+    (hc : c ≫ V₀.1.hom = T.1.hom) : T ⟶ V₀ :=
   ObjectProperty.homMk (CostructuredArrow.homMk (yoneda.preimage c)
     (by rw [Functor.map_preimage]; exact hc))
 
 /-- The Yoneda image of `chartHomOfYoneda c hc` is `c`. -/
 theorem yoneda_map_chartHomOfYoneda {V₀ T : SmallEtale B S hS X}
-    (c : yoneda.obj T.obj.left ⟶ yoneda.obj V₀.obj.left) (hc : c ≫ V₀.obj.hom = T.obj.hom) :
+    (c : yoneda.obj T.1.left ⟶ yoneda.obj V₀.1.left) (hc : c ≫ V₀.1.hom = T.1.hom) :
     yoneda.map (chartHomOfYoneda c hc).hom.left = c :=
   Functor.map_preimage _ _
 
 /-- `chartHomOfYoneda` is compatible with restriction along a chart morphism. -/
 theorem chartHomOfYoneda_comp {V₀ T T' : SmallEtale B S hS X} (g : T' ⟶ T)
-    (c : yoneda.obj T.obj.left ⟶ yoneda.obj V₀.obj.left) (hc : c ≫ V₀.obj.hom = T.obj.hom) :
+    (c : yoneda.obj T.1.left ⟶ yoneda.obj V₀.1.left) (hc : c ≫ V₀.1.hom = T.1.hom) :
     chartHomOfYoneda (yoneda.map g.hom.left ≫ c) (chartOver_comp g hc) =
       g ≫ chartHomOfYoneda c hc := by
   apply SmallEtale.hom_ext'
@@ -698,7 +697,7 @@ theorem chartHomOfYoneda_comp {V₀ T T' : SmallEtale B S hS X} (g : T' ⟶ T)
 `V₀`, on the presheaf represented by `V₀`. -/
 def chartSpanFamily (V₀ : SmallEtale B S hS X)
     (M : Submodule (chartRing B S hS X hX V₀) (F.val.obj (op V₀))) :
-    ChartSubmoduleFamily F V₀.obj.hom :=
+    ChartSubmoduleFamily F V₀.1.hom :=
   fun _ c hc => chartSpan F (chartHomOfYoneda c hc) M
 
 /-- The family of spans of restrictions of `M` is stable under restriction. -/
@@ -712,7 +711,7 @@ theorem chartSpanFamily_isStable (V₀ : SmallEtale B S hS X)
 chart over `V₀`. -/
 theorem isSpannedAt_chartSpanFamily (V₀ : SmallEtale B S hS X)
     (t : Finset (F.val.obj (op V₀))) {T : SmallEtale B S hS X} (hT : IsAffine (chartScheme T))
-    (c : yoneda.obj T.obj.left ⟶ yoneda.obj V₀.obj.left) (hc : c ≫ V₀.obj.hom = T.obj.hom) :
+    (c : yoneda.obj T.1.left ⟶ yoneda.obj V₀.1.left) (hc : c ≫ V₀.1.hom = T.1.hom) :
     IsSpannedAt F (chartSpanFamily V₀ (Submodule.span _ (t : Set (F.val.obj (op V₀))))) T c hc := by
   refine ⟨hT, chartRes F (chartHomOfYoneda c hc) '' t, t.finite_toSet.image _,
     chartSpan_span F _ _, fun {T₂} h _ => ?_⟩
@@ -726,7 +725,7 @@ chart `V₀`**, on the presheaf represented by `V₀`: over a chart `T ⟶ V₀`
 sections which locally lie in the span of the restrictions of `M`. -/
 def ChartSubmodule.spanOfChart (hF : IsCartesianOnAffineCharts F) (V₀ : SmallEtale B S hS X)
     (M : Submodule (chartRing B S hS X hX V₀) (F.val.obj (op V₀))) (hM : M.FG) :
-    ChartSubmodule F V₀.obj.hom :=
+    ChartSubmodule F V₀.1.hom :=
   ChartSubmoduleFamily.toChartSubmodule hF (chartSpanFamily V₀ M) (chartSpanFamily_isStable V₀ M)
     (fun T c hc => by
       obtain ⟨t, rfl⟩ := hM
@@ -738,8 +737,8 @@ def ChartSubmodule.spanOfChart (hF : IsCartesianOnAffineCharts F) (V₀ : SmallE
 /-- The span of the restrictions of `M` to a chart over `V₀` lies in `spanOfChart`. -/
 theorem ChartSubmodule.chartSpan_le_spanOfChart (hF : IsCartesianOnAffineCharts F)
     (V₀ : SmallEtale B S hS X) (M : Submodule (chartRing B S hS X hX V₀) (F.val.obj (op V₀)))
-    (hM : M.FG) (T : SmallEtale B S hS X) (c : yoneda.obj T.obj.left ⟶ yoneda.obj V₀.obj.left)
-    (hc : c ≫ V₀.obj.hom = T.obj.hom) :
+    (hM : M.FG) (T : SmallEtale B S hS X) (c : yoneda.obj T.1.left ⟶ yoneda.obj V₀.1.left)
+    (hc : c ≫ V₀.1.hom = T.1.hom) :
     chartSpan F (chartHomOfYoneda c hc) M ≤ (spanOfChart hF V₀ M hM).obj T c hc :=
   ChartSubmoduleFamily.le_sheafify (chartSpanFamily_isStable V₀ M) T c hc
 
@@ -747,7 +746,7 @@ theorem ChartSubmodule.chartSpan_le_spanOfChart (hF : IsCartesianOnAffineCharts 
 theorem ChartSubmodule.spanOfChart_obj_of_isAffine (hF : IsCartesianOnAffineCharts F)
     (V₀ : SmallEtale B S hS X) (M : Submodule (chartRing B S hS X hX V₀) (F.val.obj (op V₀)))
     (hM : M.FG) {T : SmallEtale B S hS X} (hT : IsAffine (chartScheme T))
-    (c : yoneda.obj T.obj.left ⟶ yoneda.obj V₀.obj.left) (hc : c ≫ V₀.obj.hom = T.obj.hom) :
+    (c : yoneda.obj T.1.left ⟶ yoneda.obj V₀.1.left) (hc : c ≫ V₀.1.hom = T.1.hom) :
     (spanOfChart hF V₀ M hM).obj T c hc = chartSpan F (chartHomOfYoneda c hc) M := by
   obtain ⟨t, rfl⟩ := id hM
   exact ChartSubmoduleFamily.sheafify_eq_of_isSpannedAt hF (chartSpanFamily_isStable V₀ _)
@@ -846,7 +845,8 @@ theorem mem_chartSpan_of_forall_pullback (hF : IsCartesianOnAffineCharts F)
           (AlgebraTensorModule.lTensor (chartRing B S hS X hX R) (chartRing B S hS X hX R)
             (ρ m) v)) = chartRes F pr₂ (sectionsBaseChange F r v) := by
       intro v
-      induction v using TensorProduct.inductionOn with
+      induction v using TensorProduct.induction_on with
+      | zero => simp
       | tmul c x =>
         rw [AlgebraTensorModule.lTensor_tmul, Algebra.IsPushout.cancelBaseChange_symm_tmul,
           LinearMap.liftBaseChange_tmul, chartBaseChange_tmul, map_smulₛₗ]
@@ -862,15 +862,16 @@ theorem mem_chartSpan_of_forall_pullback (hF : IsCartesianOnAffineCharts F)
         (ρ m) z) ((hΘ z).symm ▸ hmem)
     refine lTensor_mkQ_comp_eq_zero (ρ m) _ ((L m).subtype.restrictScalars _) ?_ hw
     ext l
-    exact (Submodule.Quotient.mk_eq_zero _).2 l.property
+    exact (Submodule.Quotient.mk_eq_zero _).2 l.2
   have hz0 := lTensor_pi_eq_zero ψ hψ
   obtain ⟨v, hv⟩ := Module.Flat.mem_range_lTensor_ker (LinearMap.pi ψ) hz0
   rw [← hv]
   clear hv hz0 hψ
-  induction v using TensorProduct.inductionOn with
+  induction v using TensorProduct.induction_on with
+  | zero => exact mem_of_eq_of_mem ((congrArg _ (map_zero _)).trans (map_zero _)) (zero_mem _)
   | tmul c k =>
     refine mem_of_eq_of_mem (chartBaseChange_tmul F r c _) ?_
-    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, hker k.property, rfl⟩)
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, hker k.2, rfl⟩)
   | add v w hv hw =>
     exact mem_of_eq_of_mem ((congrArg _ (map_add _ v w)).trans (map_add _ _ _)) (add_mem hv hw)
 
@@ -880,7 +881,7 @@ theorem mem_chartSpan_of_forall_pullback (hF : IsCartesianOnAffineCharts F)
 spanned, jointly faithfully flat over the chart. -/
 theorem ChartSubmodule.exists_spanned_cover {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {π : Y ⟶ X} (D : ChartSubmodule F π) {T : SmallEtale B S hS X}
-    (hT : IsAffine (chartScheme T)) (a : yoneda.obj T.obj.left ⟶ Y) (ha : a ≫ π = T.obj.hom) :
+    (hT : IsAffine (chartScheme T)) (a : yoneda.obj T.1.left ⟶ Y) (ha : a ≫ π = T.1.hom) :
     ∃ (n : ℕ) (E : Fin n → SmallEtale B S hS X) (φ : ∀ i, E i ⟶ T),
       (∀ i, IsAffine (chartScheme (E i))) ∧
         (∀ i, IsSpannedAt F D.obj (E i) (yoneda.map (φ i).hom.left ≫ a)
@@ -895,7 +896,7 @@ theorem ChartSubmodule.exists_spanned_cover {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ 
 /-- Membership in a chart submodule may be tested on the members of a covering family. -/
 theorem ChartSubmodule.mem_of_ofArrows {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {π : Y ⟶ X} (D : ChartSubmodule F π) {T : SmallEtale B S hS X}
-    (a : yoneda.obj T.obj.left ⟶ Y) (ha : a ≫ π = T.obj.hom) {ι : Type*}
+    (a : yoneda.obj T.1.left ⟶ Y) (ha : a ≫ π = T.1.hom) {ι : Type*}
     (E : ι → SmallEtale B S hS X) (φ : ∀ i, E i ⟶ T)
     (hcov : Sieve.ofArrows E φ ∈ SmallEtale.topology B S hS X T) {x : F.val.obj (op T)}
     (hx : ∀ i, chartRes F (φ i) x ∈ D.obj (E i) (yoneda.map (φ i).hom.left ≫ a)
@@ -912,8 +913,8 @@ charts of `Y`, its sections over `T'` are spanned by the restrictions of its sec
 theorem ChartSubmodule.obj_eq_span (hF : IsCartesianOnAffineCharts F)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X} (D : ChartSubmodule F π)
     {T T' : SmallEtale B S hS X} (hT : IsAffine (chartScheme T))
-    (hT' : IsAffine (chartScheme T')) (g : T' ⟶ T) (a : yoneda.obj T.obj.left ⟶ Y)
-    (ha : a ≫ π = T.obj.hom) :
+    (hT' : IsAffine (chartScheme T')) (g : T' ⟶ T) (a : yoneda.obj T.1.left ⟶ Y)
+    (ha : a ≫ π = T.1.hom) :
     D.obj T' (yoneda.map g.hom.left ≫ a) (chartOver_comp g ha) =
       Submodule.span (chartRing B S hS X hX T')
         (chartRes F g '' (D.obj T a ha : Set (F.val.obj (op T)))) := by
@@ -948,8 +949,8 @@ theorem ChartSubmodule.obj_eq_span (hF : IsCartesianOnAffineCharts F)
 /-- **A chart submodule is finitely generated over affine charts.** -/
 theorem ChartSubmodule.fg_obj (hF : IsCartesianOnAffineCharts F)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : Y ⟶ X} (D : ChartSubmodule F π)
-    {T : SmallEtale B S hS X} (hT : IsAffine (chartScheme T)) (a : yoneda.obj T.obj.left ⟶ Y)
-    (ha : a ≫ π = T.obj.hom) : (D.obj T a ha).FG := by
+    {T : SmallEtale B S hS X} (hT : IsAffine (chartScheme T)) (a : yoneda.obj T.1.left ⟶ Y)
+    (ha : a ≫ π = T.1.hom) : (D.obj T a ha).FG := by
   classical
   obtain ⟨n, E, φ, hE, hsp, hcov, hff⟩ := D.exists_spanned_cover hT a ha
   choose t ht h0 hspan using fun i => (hsp i).2
@@ -961,10 +962,10 @@ theorem ChartSubmodule.fg_obj (hF : IsCartesianOnAffineCharts F)
     have hy : (y : F.val.obj (op (E i))) ∈ D.obj (E i) (yoneda.map (φ i).hom.left ≫ a)
         (chartOver_comp (φ i) ha) := by
       rw [h0 i]
-      exact Submodule.subset_span y.property
+      exact Submodule.subset_span y.2
     rw [D.obj_eq_span hF hT (hE i) (φ i) a ha] at hy
     obtain ⟨S0, hS0, hyS0⟩ := Submodule.mem_span_finite_of_mem_span hy
-    choose x hx hxe using fun z : {w // w ∈ S0} => hS0 (Finset.mem_coe.2 z.property)
+    choose x hx hxe using fun z : {w // w ∈ S0} => hS0 (Finset.mem_coe.2 z.2)
     refine ⟨Finset.univ.image x, ?_, ?_⟩
     · intro w hw
       obtain ⟨z, -, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hw)
@@ -1019,7 +1020,10 @@ theorem isCartesianOnAffineCharts_toSheafOfModules_of_le_span
       sectionsBaseChange F f (AlgebraTensorModule.lTensor (chartRing B S hS X hX W')
         (chartRing B S hS X hX W') ιW u) := by
     intro u
-    induction u using TensorProduct.inductionOn with
+    induction u using TensorProduct.induction_on with
+    | zero =>
+      exact ((congrArg ιW' (map_zero _)).trans (map_zero _)).trans
+        (((congrArg (sectionsBaseChange F f) (map_zero _)).trans (map_zero _)).symm)
     | tmul r k => rfl
     | add u v hu hv =>
       exact ((congrArg ιW' (map_add _ u v)).trans (map_add _ _ _)).trans
@@ -1050,13 +1054,13 @@ theorem isCartesianOnAffineCharts_toSheafOfModules_of_le_span
 variable (F) in
 /-- The submodule of `F` given by a chart submodule over the identity of `X`. -/
 def ChartSubmodule.toSubmodule (D : ChartSubmodule F (𝟙 X)) : F.Submodule where
-  obj U := D.obj U.unop U.unop.obj.hom (Category.comp_id _)
+  obj U := D.obj U.unop U.unop.1.hom (Category.comp_id _)
   map {U V} f σ hσ := by
     have := D.map f.unop _ _ hσ
     exact D.obj.mem_congr _ (CostructuredArrow.w f.unop.hom) _ _ this
   isSheaf U σ hσ := D.loc U.unop _ _ σ hσ fun {T'} g hg => by
-    have hg' : chartRes F g σ ∈ D.obj T' T'.obj.hom (Category.comp_id _) := hg
-    have hw : T'.obj.hom = yoneda.map g.hom.left ≫ U.unop.obj.hom :=
+    have hg' : chartRes F g σ ∈ D.obj T' T'.1.hom (Category.comp_id _) := hg
+    have hw : T'.1.hom = yoneda.map g.hom.left ≫ U.unop.1.hom :=
       (CostructuredArrow.w g.hom).symm
     exact D.obj.mem_congr T' hw _ _ hg'
 
@@ -1064,7 +1068,7 @@ def ChartSubmodule.toSubmodule (D : ChartSubmodule F (𝟙 X)) : F.Submodule whe
 submodule at `T`. -/
 theorem ChartSubmodule.mem_toSubmodule (D : ChartSubmodule F (𝟙 X)) (T : SmallEtale B S hS X)
     (σ : F.val.obj (op T)) :
-    σ ∈ (D.toSubmodule F).obj (op T) ↔ σ ∈ D.obj T T.obj.hom (Category.comp_id _) :=
+    σ ∈ (D.toSubmodule F).obj (op T) ↔ σ ∈ D.obj T T.1.hom (Category.comp_id _) :=
   Iff.rfl
 
 /-- The submodule of `F` given by a chart submodule over the identity is cartesian on affine
@@ -1073,8 +1077,8 @@ theorem ChartSubmodule.isCartesianOnAffineCharts_toSubmodule (hF : IsCartesianOn
     (D : ChartSubmodule F (𝟙 X)) :
     IsCartesianOnAffineCharts (D.toSubmodule F).toSheafOfModules := by
   refine isCartesianOnAffineCharts_toSheafOfModules_of_le_span hF _ fun {T T'} hT hT' g => ?_
-  have h := D.obj_eq_span hF hT hT' g T.obj.hom (Category.comp_id _)
-  have hw : T'.obj.hom = yoneda.map g.hom.left ≫ T.obj.hom := (CostructuredArrow.w g.hom).symm
+  have h := D.obj_eq_span hF hT hT' g T.1.hom (Category.comp_id _)
+  have hw : T'.1.hom = yoneda.map g.hom.left ≫ T.1.hom := (CostructuredArrow.w g.hom).symm
   exact le_of_eq ((D.obj.congr T' hw _ _).trans h)
 
 /-- The submodule of `F` given by a chart submodule over the identity is of finite type on the
@@ -1084,7 +1088,7 @@ theorem ChartSubmodule.isFiniteTypeOnSite_toSubmodule (hF : IsCartesianOnAffineC
     SheafOfModules.IsFiniteTypeOnSite (D.toSubmodule F).toSheafOfModules :=
   isFiniteTypeOnSite_of_forall_affine_moduleFinite B S hS X hX _
     (D.isCartesianOnAffineCharts_toSubmodule hF) fun T hT =>
-      Module.Finite.iff_fg.2 (D.fg_obj hF hT T.obj.hom (Category.comp_id _))
+      Module.Finite.iff_fg.2 (D.fg_obj hF hT T.1.hom (Category.comp_id _))
 
 end AlgebraicGeometry.Space
 

@@ -55,7 +55,7 @@ theorem exists_geometricPoint_hom_of_point {F : (BigFppfOver B S hS)ᵒᵖ ⥤ T
           (BigFppfOver.toScheme B S hS).map ξ z' = z := by
   obtain ⟨x, p, z', hz⟩ :=
     exists_geo_lift_at_chart_point B S hS (yoneda.obj T) (idChart B S hS T) z
-  exact ⟨geometricPointMap η x, p.val, congrArg (η.app _) p.property, z', hz⟩
+  exact ⟨geometricPointMap η x, p.1, congrArg (η.app _) p.2, z', hz⟩
 
 /-- **Lifting a geometric point along a morphism of étale charts, through a prescribed point.**
 Let `g : W ⟶ V` be a morphism of étale charts of `F`, let `p` lift a geometric point `x̄` of `F`
@@ -68,14 +68,14 @@ theorem exists_geometricFiber_lift_of_chartHom {F : (BigFppfOver B S hS)ᵒᵖ �
     (p : GeometricFiber B S hS F x V) (z : (BigFppfOver.toScheme B S hS).obj W.obj.left)
     (ζ : (BigFppfOver.toScheme B S hS).obj x.val.siteObject)
     (hz : (BigFppfOver.toScheme B S hS).map g.hom.left z =
-      (BigFppfOver.toScheme B S hS).map p.val ζ) :
-    ∃ q : GeometricFiber B S hS F x W, q.val ≫ g.hom.left = p.val ∧
+      (BigFppfOver.toScheme B S hS).map p.1 ζ) :
+    ∃ q : GeometricFiber B S hS F x W, q.1 ≫ g.hom.left = p.1 ∧
       ∃ ζ' : (BigFppfOver.toScheme B S hS).obj x.val.siteObject,
-        (BigFppfOver.toScheme B S hS).map q.val ζ' = z := by
+        (BigFppfOver.toScheme B S hS).map q.1 ζ' = z := by
   classical
   let G := BigFppfOver.toScheme B S hS
   let γ := G.map g.hom.left
-  let P := G.map p.val
+  let P := G.map p.1
   obtain ⟨w, hw₁, hw₂⟩ := Scheme.Pullback.exists_preimage_pullback (f := γ) (g := P) z ζ hz
   have : IsAlgClosed x.val.carrier := x.property
   obtain ⟨l, hl, hq⟩ := etale_field_map_factors x.val.carrier (pullback.snd γ P) inferInstance
@@ -97,23 +97,23 @@ theorem exists_geometricFiber_lift_of_chartHom {F : (BigFppfOver B S hS)ᵒᵖ �
         = qs ≫ B.inclusion.map (g.hom.left.left ≫ V.obj.left.hom) := by rw [Over.w g.hom.left]
       _ = (qs ≫ γ) ≫ B.inclusion.map V.obj.left.hom := by
           rw [Functor.map_comp, Category.assoc]; rfl
-      _ = B.inclusion.map (p.val.left ≫ V.obj.left.hom) := by
+      _ = B.inclusion.map (p.1.left ≫ V.obj.left.hom) := by
           rw [hqs, Functor.map_comp]; rfl
-      _ = B.inclusion.map x.val.siteObject.hom := by rw [Over.w p.val]
+      _ = B.inclusion.map x.val.siteObject.hom := by rw [Over.w p.1]
   let qBelow : B.inclusion.obj x.val.siteObject.left ⟶ B.inclusion.obj W.obj.left.left := qs
   let qSite : x.val.siteObject ⟶ W.obj.left := Over.homMk (B.inclusion.preimage qBelow)
     (B.inclusion.map_injective (by rw [Functor.map_comp, Functor.map_preimage]; exact hbase))
   have hqMap : G.map qSite = qs := B.inclusion.map_preimage qBelow
-  have hqg : qSite ≫ g.hom.left = p.val := G.map_injective (by rw [G.map_comp, hqMap]; exact hqs)
+  have hqg : qSite ≫ g.hom.left = p.1 := G.map_injective (by rw [G.map_comp, hqMap]; exact hqs)
   refine ⟨⟨qSite, ?_⟩, hqg, ζ₀, ?_⟩
   · calc W.obj.hom.app (Opposite.op x.val.siteObject) qSite
         = (yoneda.map g.hom.left ≫ V.obj.hom).app (Opposite.op x.val.siteObject) qSite := by
           rw [CostructuredArrow.w g.hom]
       _ = V.obj.hom.app (Opposite.op x.val.siteObject) (qSite ≫ g.hom.left) := rfl
-      _ = x.val.value := by rw [hqg]; exact p.property
-  · change G.map qSite ζ₀ = z
+      _ = x.val.value := by rw [hqg]; exact p.2
+  · show G.map qSite ζ₀ = z
     rw [hqMap]
-    change (l ≫ pullback.fst γ P) ζ₀ = z
+    show (l ≫ pullback.fst γ P) ζ₀ = z
     rw [Scheme.Hom.comp_apply, hls]
     exact hw₁
 
@@ -131,7 +131,7 @@ theorem isConservativeFamilyOfPoints_etaleSitePointOver_of_family
     (ψ : t → Σ x : GeometricPoint B S hS F, (etaleSitePoint B S hS F x hF).fiber.obj V)
     (hψ : ∀ v : (BigFppfOver.toScheme B S hS).obj V.obj.left, ∃ k,
       ∃ ζ : (BigFppfOver.toScheme B S hS).obj (ψ k).1.val.siteObject,
-        (BigFppfOver.toScheme B S hS).map (ψ k).2.val ζ = v) :
+        (BigFppfOver.toScheme B S hS).map (ψ k).2.1 ζ = v) :
     ObjectProperty.IsConservativeFamilyOfPoints
       (ObjectProperty.ofObj (fun k => (etaleSitePoint B S hS F (ψ k).1 hF).over (ψ k).2)) := by
   apply ObjectProperty.IsConservativeFamilyOfPoints.mk'

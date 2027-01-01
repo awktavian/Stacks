@@ -77,8 +77,7 @@ proved.
 The second is the comparison of the two readings of a chart restriction: for a morphism
 `g : W ⟶ U` of étale charts, the pullback of `M|_U` along `chartScheme W ⟶ chartScheme U` is
 `M|_W`.  As the implementation notes of
-`StacksFrontier/AlgebraicGeometry/Spaces/ChartModuleRestrictionComparison.lean` record, the
-canonical
+`StacksFrontier/AlgebraicGeometry/Spaces/ChartModuleRestrictionComparison.lean` record, the canonical
 comparison `AlgebraicGeometry.Space.restrictToChartSchemePullbackComparison` exists for every
 `𝒪_F`-module and is an isomorphism exactly for the quasi-coherent ones.  The proofs below use it
 only to transport local projectivity, so what they consume is the existence of *some* such
@@ -185,26 +184,26 @@ structure morphism of `U` is relatively representable; its projection to `V` is 
 étale because both properties of the structure morphism of `U` hold for every represented base
 change. -/
 theorem exists_chart_over_of_isSurjective (hF : IsAlgebraicSpace B S hS F)
-    (U : SmallEtale B S hS F) (hsurj : IsSurjective B S hS U.obj.hom)
+    (U : SmallEtale B S hS F) (hsurj : IsSurjective B S hS U.1.hom)
     (V : SmallEtale B S hS F) :
     ∃ (W : SmallEtale B S hS F) (a : W ⟶ V) (_ : W ⟶ U),
       Surjective (chartSchemeMap a) ∧ Etale (chartSchemeMap a) := by
   have hsurjP := (presheafSurjective_iff_isSurjective_yoneda B S hS F hF
-    U.obj.left U.obj.hom).2 hsurj
-  have hrep : yoneda.relativelyRepresentable U.obj.hom := U.property.rep
-  set q : hrep.pullback V.obj.hom ⟶ V.obj.left := hrep.snd V.obj.hom with hq
-  set p : hrep.pullback V.obj.hom ⟶ U.obj.left := hrep.fst' V.obj.hom with hp
-  have hw : yoneda.map p ≫ U.obj.hom = yoneda.map q ≫ V.obj.hom := by
+    U.1.left U.1.hom).2 hsurj
+  have hrep : yoneda.relativelyRepresentable U.1.hom := U.property.rep
+  set q : hrep.pullback V.1.hom ⟶ V.1.left := hrep.snd V.1.hom with hq
+  set p : hrep.pullback V.1.hom ⟶ U.1.left := hrep.fst' V.1.hom with hp
+  have hw : yoneda.map p ≫ U.1.hom = yoneda.map q ≫ V.1.hom := by
     rw [hp, Functor.relativelyRepresentable.map_fst']
-    exact hrep.w V.obj.hom
+    exact hrep.w V.1.hom
   have hqEtale : Etale ((BigFppfOver.toScheme B S hS).map q) :=
-    U.property.property V.obj.hom (hrep.fst V.obj.hom) (hrep.snd V.obj.hom)
-      (hrep.isPullback V.obj.hom)
+    U.property.property V.1.hom (hrep.fst V.1.hom) (hrep.snd V.1.hom)
+      (hrep.isPullback V.1.hom)
   have hqSurj : Surjective ((BigFppfOver.toScheme B S hS).map q) :=
-    hsurjP.property V.obj.hom (hrep.fst V.obj.hom) (hrep.snd V.obj.hom)
-      (hrep.isPullback V.obj.hom)
-  exact ⟨⟨CostructuredArrow.mk (yoneda.map q ≫ V.obj.hom),
-      etale_comp_of_scheme B S hS q V.obj.hom hqEtale V.property⟩,
+    hsurjP.property V.1.hom (hrep.fst V.1.hom) (hrep.snd V.1.hom)
+      (hrep.isPullback V.1.hom)
+  exact ⟨⟨CostructuredArrow.mk (yoneda.map q ≫ V.1.hom),
+      etale_comp_of_scheme B S hS q V.1.hom hqEtale V.property⟩,
     ObjectProperty.homMk (CostructuredArrow.homMk q rfl),
     ObjectProperty.homMk (CostructuredArrow.homMk p hw), hqSurj, hqEtale⟩
 
@@ -222,7 +221,7 @@ the pullback of the restriction to a larger chart. -/
 theorem isLocallyProjective_restrictToChartScheme_of_isSurjective
     (hF : IsAlgebraicSpace B S hS F) (M : Modules.{u, u} B S hS F hF)
     (hM : M.IsQuasicoherentOnSite)
-    (U : SmallEtale B S hS F) (hsurj : IsSurjective B S hS U.obj.hom)
+    (U : SmallEtale B S hS F) (hsurj : IsSurjective B S hS U.1.hom)
     (hU : Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS F hF M U))
     (V : SmallEtale B S hS F) :
     Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS F hF M V) := by
@@ -253,7 +252,7 @@ atlas.  Quasi-coherence of `M` is the source's standing hypothesis on the module
 theorem exists_surjective_isLocallyProjective_iff_forall
     (hF : IsAlgebraicSpace B S hS F) (M : Modules.{u, u} B S hS F hF)
     (hM : M.IsQuasicoherentOnSite) :
-    (∃ U : SmallEtale B S hS F, IsSurjective B S hS U.obj.hom ∧
+    (∃ U : SmallEtale B S hS F, IsSurjective B S hS U.1.hom ∧
         Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS F hF M U)) ↔
       ∀ U : SmallEtale B S hS F,
         Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS F hF M U) := by
@@ -277,35 +276,33 @@ and `hsquare` is the base-change identity `(f^*G)|_U ≅ ψ^*(G|_V)` at a commut
 of `f`. -/
 @[stacks 060S]
 theorem isLocallyProjective_restrictToChartScheme_modulePullback
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.obj Y.property)
-    (hqcY : ∀ V : SmallEtale B S hS Y.obj,
-      (restrictToChartScheme B S hS Y.obj Y.property G V).IsQuasicoherent)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (hqcY : ∀ V : SmallEtale B S hS Y.1,
+      (restrictToChartScheme B S hS Y.1 Y.2 G V).IsQuasicoherent)
     (hqcX : ((modulePullback B S hS f).obj G).IsQuasicoherentOnSite)
-    (hsquare : ∀ (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
-        (ψ : U.obj.left ⟶ V.obj.left), U.obj.hom ≫ f.hom = yoneda.map ψ ≫ V.obj.hom →
-      (restrictToChartScheme B S hS X.obj X.property ((modulePullback B S hS f).obj G) U ≅
+    (hsquare : ∀ (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
+        (ψ : U.1.left ⟶ V.1.left), U.1.hom ≫ f.hom = yoneda.map ψ ≫ V.1.hom →
+      (restrictToChartScheme B S hS X.1 X.2 ((modulePullback B S hS f).obj G) U ≅
         (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map ψ)).obj
-          (restrictToChartScheme B S hS Y.obj Y.property G V)))
-    (hG : ∀ V : SmallEtale B S hS Y.obj,
-      Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS Y.obj Y.property G V))
-    (U : SmallEtale B S hS X.obj) :
+          (restrictToChartScheme B S hS Y.1 Y.2 G V)))
+    (hG : ∀ V : SmallEtale B S hS Y.1,
+      Scheme.Modules.IsLocallyProjective (restrictToChartScheme B S hS Y.1 Y.2 G V))
+    (U : SmallEtale B S hS X.1) :
     Scheme.Modules.IsLocallyProjective
-      (restrictToChartScheme B S hS X.obj X.property ((modulePullback B S hS f).obj G) U) := by
-  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.obj Y.property
+      (restrictToChartScheme B S hS X.1 X.2 ((modulePullback B S hS f).obj G) U) := by
+  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.1 Y.2
   obtain ⟨U₀, p, ψ, hsq, hpSurj, hpEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V.obj.left
-      V.obj.hom
-      ((presheafSurjective_iff_isSurjective_yoneda B S hS Y.obj Y.property V.obj.left
-          V.obj.hom).2 hV)
+    exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V.1.left V.1.hom
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 V.1.left V.1.hom).2 hV)
       V.property
-  set U₀c : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk p, hpEtale⟩ with hU₀c
-  have hU₀surj : IsSurjective B S hS U₀c.obj.hom :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U₀ p).1 hpSurj
-  have hqcV : (restrictToChartScheme B S hS Y.obj Y.property G V).IsQuasicoherent := hqcY V
+  set U₀c : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk p, hpEtale⟩ with hU₀c
+  have hU₀surj : IsSurjective B S hS U₀c.1.hom :=
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U₀ p).1 hpSurj
+  have hqcV : (restrictToChartScheme B S hS Y.1 Y.2 G V).IsQuasicoherent := hqcY V
   have hU₀proj : Scheme.Modules.IsLocallyProjective
-      (restrictToChartScheme B S hS X.obj X.property ((modulePullback B S hS f).obj G) U₀c) :=
+      (restrictToChartScheme B S hS X.1 X.2 ((modulePullback B S hS f).obj G) U₀c) :=
     isLocallyProjective_of_iso_pullback _ (hsquare U₀c V ψ hsq).symm (hG V)
-  exact isLocallyProjective_restrictToChartScheme_of_isSurjective B S hS X.obj X.property
+  exact isLocallyProjective_restrictToChartScheme_of_isSurjective B S hS X.1 X.2
     ((modulePullback B S hS f).obj G) hqcX U₀c hU₀surj hU₀proj U
 
 end Space

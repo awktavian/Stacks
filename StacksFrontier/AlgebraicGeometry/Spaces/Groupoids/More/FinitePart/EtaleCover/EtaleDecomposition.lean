@@ -110,11 +110,11 @@ theorem exists_etale_decomposition_of_locallyQuasiFinite
   let I := ULift.{u} (Σ i, Fin (m i))
   refine ⟨U, I, inferInstance, D none, (fun i ↦ D (some i.down)), ?_, ?_, ?_, ?_⟩
   · intro i j hij
-    have hne : some i.down ≠ some j.down := fun h ↦ hij (ULift.ext (Option.some.inj h))
+    have hne : some i.down ≠ some j.down := fun h ↦ hij (ULift.ext _ _ (Option.some.inj h))
     exact (TopologicalSpace.Opens.coe_disjoint).mp
       (hdisj (Set.mem_univ _) (Set.mem_univ _) hne)
   · refine Set.eq_univ_of_forall fun p ↦ ?_
-    have hp : p ∈ ⋃ k, (D k).carrier := by rw [hcover]; trivial
+    have hp : p ∈ ⋃ k, (D k).1 := by rw [hcover]; trivial
     obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hp
     cases k with
     | none => exact Or.inl hk
@@ -206,7 +206,7 @@ private theorem subsingleton_pullback_of_singleton_purelyInseparable_fiber
         (g ≫ pullback.snd a f) (IsLocalRing.closedPoint K) = x := by
       apply Set.mem_singleton_iff.mp
       rw [← hf]
-      change f ((g ≫ pullback.snd a f) (IsLocalRing.closedPoint K)) = y
+      show f ((g ≫ pullback.snd a f) (IsLocalRing.closedPoint K)) = y
       exact (congrArg (fun k : Spec (.of K) ⟶ Y ↦ k (IsLocalRing.closedPoint K))
         (comp_snd_comp_eq_comp_fst_comp f a g)).trans (ha _)
     apply pullback.hom_ext
@@ -318,11 +318,11 @@ theorem exists_subset_of_etale_decomposition
     rcases hmem with hw | hd
     · obtain ⟨x, hx, hzx⟩ := hZ ⟨z, hz⟩
       have hwpoint : (W.ι ≫ pullback.snd f U.toBase) ⟨k z, hw⟩ = U.point := by
-        change (k ≫ pullback.snd f U.toBase) z = U.point
+        show (k ≫ pullback.snd f U.toBase) z = U.point
         rw [hksnd]
         exact hlpoint _
       refine (hW ⟨k z, hw⟩ hwpoint x hx ?_).elim
-      change (k ≫ pullback.fst f U.toBase) z = f.fiberι y x
+      show (k ≫ pullback.fst f U.toBase) z = f.fiberι y x
       rw [hkfst]
       exact hzx
     · obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hd

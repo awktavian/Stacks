@@ -47,10 +47,6 @@ in groupoids.
 * [Stacks Project, Tag 07U8](https://stacks.math.columbia.edu/tag/07U8)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -79,11 +75,11 @@ theorem CoherentSituation.extendsOverValuationRings (D : CoherentSituation B S h
       hr (IsFractionRing.injective R K (h0.trans (map_zero _).symm))
   have := hGq
   have hGft : SheafOfModules.IsFiniteTypeOnSite
-      (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :=
+      (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :=
     Stacks.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType _ hGf
   obtain ⟨hflat, hfp⟩ := isFlatOver_and_isFinitePresentationOnSite_of_isTorsionFreeOver
     (isoSpecOfIsHomLift R K h hh) (D.projection T)
-    (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
     (D.isFinitePresentation_projection T).1 hGft
     (isTorsionFreeOver_subobject_modulePushforward_baseChangeMap D.f R K h hRK hh A.F
       A.quasicoherent G)

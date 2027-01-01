@@ -29,11 +29,6 @@ pullback `L(j i)^*`, so the equivalence is `K ↦ (L(j i)^* K)_i`.
   restrictions identify `D_QCoh(𝒪_Z)` with `∏ i, D_QCoh(𝒪_{X i})`.
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -41,6 +36,9 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [-instance] modules_abelian Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -54,8 +52,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The derived category of a disjoint union**, at any models of the derived categories:
 restriction to the summands identifies `D(𝒪_Z)` with `∏ i, D(𝒪_{X i})`. -/
 theorem isEquivalence_pi'_etaleModulePullback_mapDerivedCategory
-    {_ : HasDerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)}
-    {_ : ∀ i : ι, HasDerivedCategory (Modules.{u, u} B S hS (X i).obj (X i).property)} :
+    {_ : HasDerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)}
+    {_ : ∀ i : ι, HasDerivedCategory (Modules.{u, u} B S hS (X i).1 (X i).2)} :
     (Functor.pi' fun i : ι => (etaleModulePullback.{u, u} B S hS (j i)
       (isEtale_cofanInj_of_isColimit hc i)).mapDerivedCategory).IsEquivalence :=
   have := isEquivalence_pi'_etaleModulePullback_of_isColimit hc
@@ -67,15 +65,14 @@ include hc in
 /-- **The derived category of a disjoint union**: the derived pullbacks along the injections
 identify `D(𝒪_Z)` with `∏ i, D(𝒪_{X i})`. -/
 theorem isEquivalence_pi'_smallEtaleDerivedModulePullback :
-    (Functor.pi'
-        (C := fun i : ι => DerivedCategory (Modules.{u, u} B S hS (X i).obj (X i).property))
+    (Functor.pi' (C := fun i : ι => DerivedCategory (Modules.{u, u} B S hS (X i).1 (X i).2))
       fun i : ι => smallEtaleDerivedModulePullback B S hS (j i)).IsEquivalence :=
   @Functor.isEquivalence_of_iso _ _ _ _ _ _ (NatIso.pi' fun i =>
     Functor.pi'CompEval _ i ≪≫
       (smallEtaleDerivedModulePullbackIsoEtale B S hS (j i)
         (isEtale_cofanInj_of_isColimit hc i)).symm ≪≫
       (Functor.pi'CompEval
-        (C := fun i : ι => DerivedCategory (Modules.{u, u} B S hS (X i).obj (X i).property))
+        (C := fun i : ι => DerivedCategory (Modules.{u, u} B S hS (X i).1 (X i).2))
         (fun i : ι => smallEtaleDerivedModulePullback B S hS (j i)) i).symm)
     (isEquivalence_pi'_etaleModulePullback_mapDerivedCategory hc)
 
@@ -83,11 +80,10 @@ include hc in
 /-- **Quasi-coherence on a disjoint union is checked on the summands**: an object of `D(𝒪_Z)`
 lies in `D_QCoh(𝒪_Z)` if and only if each of its restrictions to the summands does. -/
 theorem derivedQuasicoherent_iff_forall_derivedQuasicoherentPullback
-    (K : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) :
+    (K : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :
     DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Z.obj Z.property).O))) K ↔
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))) K ↔
       ∀ i : ι,
         DerivedQuasicoherentPullback B S hS (j i) (isEtale_cofanInj_of_isColimit hc i) K := by
   refine ⟨fun h i => derivedQuasicoherent_etaleModulePullback B S hS (j i) _ K h,
@@ -100,7 +96,7 @@ theorem derivedQuasicoherent_iff_forall_derivedQuasicoherentPullback
 
 /-- The restricted étale restriction acts on morphisms of `D_QCoh` as étale restriction. -/
 theorem quasicoherentDerivedEtalePullback_map_hom {Y : AlgebraicSpaces B S hS} (f : Y ⟶ Z)
-    (hf : IsEtale B S hS f.hom) {K L : QuasicoherentDerivedCategory.{u, u} B S hS Z.obj Z.property}
+    (hf : IsEtale B S hS f.hom) {K L : QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2}
     (φ : K ⟶ L) :
     ((quasicoherentDerivedEtalePullback B S hS f hf).map φ).hom =
       (etaleModulePullback.{u, u} B S hS f hf).mapDerivedCategory.map φ.hom :=
@@ -133,13 +129,12 @@ theorem isEquivalence_pi'_quasicoherentDerivedEtalePullback :
     obtain ⟨K, ⟨e⟩⟩ := hΦ.essSurj.mem_essImage fun i => (N i).obj
     have hK : DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Z.obj Z.property).O))) K :=
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))) K :=
       (derivedQuasicoherent_iff_forall_derivedQuasicoherentPullback hc K).2 fun i =>
         (DerivedCategoryB.derivedCategoryB
           (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
             ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS (X i).obj (X i).property).O)))).prop_of_iso
+              (smallEtaleRingedSite B S hS (X i).1 (X i).2).O)))).prop_of_iso
           (Pi.isoApp e i).symm (N i).property
     exact ⟨⟨K, hK⟩, ⟨Pi.isoMk fun i => ObjectProperty.isoMk _ (Pi.isoApp e i)⟩⟩
   exact { }

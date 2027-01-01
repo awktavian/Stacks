@@ -51,7 +51,7 @@ theorem chartThickeningMap_source_comp_chartMapGen :
   (chartThickeningMap_comp_chartMapGen B S hS E C.diagram
     (presentationRelationSourceHom C.P)).trans ((chartMapGen_mk_congr B S hS E
       (U := presentationRelationChart C.P) (V := presentationChart C.Q)
-      (g' := C.β ≫ (SmallEtale.toOver B S hS Y.obj).map (presentationRelationSourceHom C.Q))
+      (g' := C.β ≫ (SmallEtale.toOver B S hS Y.1).map (presentationRelationSourceHom C.Q))
       _ (ChartDiagram.postcomp' B S hS C.relationDiagram
         (presentationRelationSourceHom C.Q)).comm C.β_source.symm).trans
       (chartMapGen_postcomp B S hS E C.relationDiagram (presentationRelationSourceHom C.Q)))
@@ -67,7 +67,7 @@ theorem chartThickeningMap_target_comp_chartMapGen :
   (chartThickeningMap_comp_chartMapGen B S hS E C.diagram
     (presentationRelationTargetHom C.P)).trans ((chartMapGen_mk_congr B S hS E
       (U := presentationRelationChart C.P) (V := presentationChart C.Q)
-      (g' := C.β ≫ (SmallEtale.toOver B S hS Y.obj).map (presentationRelationTargetHom C.Q))
+      (g' := C.β ≫ (SmallEtale.toOver B S hS Y.1).map (presentationRelationTargetHom C.Q))
       _ (ChartDiagram.postcomp' B S hS C.relationDiagram
         (presentationRelationTargetHom C.Q)).comm C.β_target.symm).trans
       (chartMapGen_postcomp B S hS E C.relationDiagram (presentationRelationTargetHom C.Q)))
@@ -123,12 +123,11 @@ attribute [local instance] hasSheafify_bigFppfOver
 
 /-- Two morphisms out of an algebraic space into an fppf sheaf agree as soon as they agree on a
 surjective étale atlas. -/
-theorem hom_ext_of_presentation {F : AlgebraicSpaces B S hS} (P : Presentation B S hS F.obj
-    F.property)
+theorem hom_ext_of_presentation {F : AlgebraicSpaces B S hS} (P : Presentation B S hS F.1 F.2)
     {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hG : Presheaf.IsSheaf (BigFppfOver.topology B S hS) G)
-    {a b : F.obj ⟶ G} (h : P.toSpace ≫ a = P.toSpace ≫ b) : a = b := by
+    {a b : F.1 ⟶ G} (h : P.toSpace ≫ a = P.toSpace ≫ b) : a = b := by
   obtain ⟨hRsh, hUsh, ⟨hc⟩⟩ := isCoequalizer_of_surjectiveEtale B S hS P.toSpace
-    P.source P.target P.isPullback.flip F.property P.surjective P.etale
+    P.source P.target P.isPullback.flip F.2 P.surjective P.etale
   exact congrArg (·.hom)
     (Cofork.IsColimit.hom_ext hc (W := ⟨G, hG⟩) (k := ⟨a⟩) (l := ⟨b⟩) (Sheaf.hom_ext h))
 
@@ -136,20 +135,20 @@ theorem hom_ext_of_presentation {F : AlgebraicSpaces B S hS} (P : Presentation B
 presenting chart to the presenting scheme of `Y` with the atlas of `Y` descends along the
 quotient map. -/
 theorem exists_ambientToBase :
-    ∃ ψ : (ambient E C hcU hcR).obj ⟶ Y.obj,
+    ∃ ψ : (ambient E C hcU hcR).1 ⟶ Y.1,
       ambQuot E C hcU hcR ≫ ψ = yoneda.map (ambUToBase E C hcU) ≫ C.Q.toSpace := by
   obtain ⟨hRsh, hUsh, ⟨hc⟩⟩ := isCoequalizer_of_surjectiveEtale B S hS (ambQuot E C hcU hcR)
     (ambSource E C hcU hcR) (ambTarget E C hcU hcR) (ambQuot_isPullback E C hcU hcR).flip
-    (ambient E C hcU hcR).property (quotientMap_surjective_unconditional B S hS _ _)
+    (ambient E C hcU hcR).2 (quotientMap_surjective_unconditional B S hS _ _)
     (quotientMap_etale_unconditional B S hS _ _)
   let g : (⟨yoneda.obj (ambU E C hcU), hUsh⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶
-      ⟨Y.obj, Y.property.isSheaf⟩ := ⟨yoneda.map (ambUToBase E C hcU) ≫ C.Q.toSpace⟩
+      ⟨Y.1, Y.2.isSheaf⟩ := ⟨yoneda.map (ambUToBase E C hcU) ≫ C.Q.toSpace⟩
   have hw : (⟨yoneda.map (ambSource E C hcU hcR)⟩ : (⟨yoneda.obj (ambR E C hcR), hRsh⟩ :
       Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶ ⟨yoneda.obj (ambU E C hcU), hUsh⟩) ≫ g =
       (⟨yoneda.map (ambTarget E C hcU hcR)⟩ : (⟨yoneda.obj (ambR E C hcR), hRsh⟩ :
       Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶ ⟨yoneda.obj (ambU E C hcU), hUsh⟩) ≫ g := by
     apply Sheaf.hom_ext
-    change yoneda.map (ambSource E C hcU hcR) ≫ yoneda.map (ambUToBase E C hcU) ≫
+    show yoneda.map (ambSource E C hcU hcR) ≫ yoneda.map (ambUToBase E C hcU) ≫
         C.Q.toSpace =
       yoneda.map (ambTarget E C hcU hcR) ≫ yoneda.map (ambUToBase E C hcU) ≫ C.Q.toSpace
     rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, ambSource_comp_ambUToBase,
@@ -165,8 +164,8 @@ variable {E C hcU hcR} (i : X ⟶ ambient E C hcU hcR)
 include hi hp in
 /-- **The ambient space lies over the base**: `X ⟶ X' ⟶ Y` is `f`. -/
 theorem ambientMap_comp_toBase : i ≫ p = f := by
-  refine ObjectProperty.hom_ext _ (hom_ext_of_presentation C.P Y.property.isSheaf ?_)
-  change C.P.toSpace ≫ i.hom ≫ p.hom = C.P.toSpace ≫ f.hom
+  refine ObjectProperty.hom_ext _ (hom_ext_of_presentation C.P Y.2.isSheaf ?_)
+  show C.P.toSpace ≫ i.hom ≫ p.hom = C.P.toSpace ≫ f.hom
   rw [← Category.assoc, hi, Category.assoc, hp, ← Category.assoc, ← Functor.map_comp,
     incU_comp_ambUToBase, C.comm]
 

@@ -102,8 +102,8 @@ theorem pushforwardWeight_eq_one {x : X} (hdim : relativeDimension C.dimensionFu
 `Function.locallyFinsupp.map` of `Stacks.Chow.pushforwardWeight`. -/
 theorem properPushforward_apply_eq_map [IsProper p] (hp : p ≫ sY = sX) (k : ℤ)
     (c : CycleGroup C sX k) (y : Y) :
-    (properPushforward C sX sY p hp k c).val y =
-      Function.locallyFinsupp.map p.base (pushforwardWeight C sX sY p) p.isSpectralMap c.val y :=
+    (properPushforward C sX sY p hp k c).1 y =
+      Function.locallyFinsupp.map p.base (pushforwardWeight C sX sY p) p.isSpectralMap c.1 y :=
   rfl
 
 /-! ### The component cycle at a point -/
@@ -138,7 +138,7 @@ theorem firstChernComponentCycleAt_genericPointOf (W : X.IdealSheafData)
     firstChernComponentCycleAt C q k chern (genericPointOf W hW) =
       firstChernComponentCycle C q k chern W hW hDim := by
   apply Subtype.ext
-  change (firstChernCapRule C q k chern).totalize (integralComponentAt (genericPointOf W hW)) = _
+  show (firstChernCapRule C q k chern).totalize (integralComponentAt (genericPointOf W hW)) = _
   rw [integralComponentAt_genericPointOf W hW]
   exact (firstChernCapRule C q k chern).totalize_eq W hW hDim
 
@@ -158,19 +158,19 @@ relative dimension `k + 1` — the proper pushforward of the component cycle att
 `Stacks.Chow.pushforwardWeight`, as an equality of cycle coefficients. -/
 def FirstChernCapCompatibleWithPushforward : Prop :=
   ∀ x : X, relativeDimension C.dimensionFunction sX x = k + 1 → ∀ y : Y,
-    (properPushforward C sX sY p hp k (firstChernComponentCycleAt C sX k chernX x)).val y =
+    (properPushforward C sX sY p hp k (firstChernComponentCycleAt C sX k chernX x)).1 y =
       pushforwardWeight C sX sY p x *
-        (firstChernComponentCycleAt C sY k chernY (p.base x)).val y
+        (firstChernComponentCycleAt C sY k chernY (p.base x)).1 y
 
 /-- The compatibility of the component rules along `p`, restated on integral closed subschemes of
 `X` instead of on points. -/
 theorem firstChernCapCompatibleWithPushforward_of_components
     (h : ∀ (W : X.IdealSheafData) (hW : IsIntegral W.subscheme)
       (hDim : schemeDeltaDimension C (W.subschemeι ≫ sX) = ((k + 1 : ℤ) : EInt)) (y : Y),
-      (properPushforward C sX sY p hp k (firstChernComponentCycle C sX k chernX W hW hDim)).val y =
+      (properPushforward C sX sY p hp k (firstChernComponentCycle C sX k chernX W hW hDim)).1 y =
         pushforwardWeight C sX sY p (genericPointOf W hW) *
           (firstChernComponentCycleAt C sY k chernY
-            (p.base (genericPointOf W hW))).val y) :
+            (p.base (genericPointOf W hW))).1 y) :
     FirstChernCapCompatibleWithPushforward C sX sY p hp k chernX chernY := by
   intro x hdim y
   have hW : IsIntegral (integralComponentAt x).subscheme := isIntegral_integralComponentAt x
@@ -198,32 +198,32 @@ theorem properPushforward_firstChernCapRule_extendCycleGroup
   have hcpt : IsCompact (p.base ⁻¹' {y}) :=
     p.isProperMap.isCompact_preimage isCompact_singleton
   have hLHS : (properPushforward C sX sY p hp k
-      ((firstChernCapRule C sX k chernX).extendCycleGroup α)).val y =
-      ∑ᶠ x : X, α.val x *
-        (properPushforward C sX sY p hp k (firstChernComponentCycleAt C sX k chernX x)).val y := by
+      ((firstChernCapRule C sX k chernX).extendCycleGroup α)).1 y =
+      ∑ᶠ x : X, α.1 x *
+        (properPushforward C sX sY p hp k (firstChernComponentCycleAt C sX k chernX x)).1 y := by
     rw [properPushforward_apply_eq_map,
-      show ((firstChernCapRule C sX k chernX).extendCycleGroup α).val =
+      show ((firstChernCapRule C sX k chernX).extendCycleGroup α).1 =
         (firstChernCapRule C sX k chernX).toComponentRule.extendCycle
-          (𝟙 X : X ⟶ X).continuous α.val from rfl,
+          (𝟙 X : X ⟶ X).continuous α.1 from rfl,
       ComponentRule.map_extendCycle_apply _ _ _ _ _ hcpt]
     exact finsum_congr fun _ ↦ rfl
   have hRHS : ((firstChernCapRule C sY k chernY).extendCycleGroup
-      (properPushforward C sX sY p hp (k + 1) α)).val y =
-      ∑ᶠ x : X, α.val x * pushforwardWeight C sX sY p x *
-        (firstChernComponentCycleAt C sY k chernY (p.base x)).val y := by
+      (properPushforward C sX sY p hp (k + 1) α)).1 y =
+      ∑ᶠ x : X, α.1 x * pushforwardWeight C sX sY p x *
+        (firstChernComponentCycleAt C sY k chernY (p.base x)).1 y := by
     have hcpt' : IsCompact (p.base ⁻¹' {(𝟙 Y : Y ⟶ Y).base y}) := by simpa using hcpt
     rw [show ((firstChernCapRule C sY k chernY).extendCycleGroup
-        (properPushforward C sX sY p hp (k + 1) α)).val y =
+        (properPushforward C sX sY p hp (k + 1) α)).1 y =
       (firstChernCapRule C sY k chernY).toComponentRule.extendCoeff
-        (Function.locallyFinsupp.map p.base (pushforwardWeight C sX sY p) p.isSpectralMap α.val)
+        (Function.locallyFinsupp.map p.base (pushforwardWeight C sX sY p) p.isSpectralMap α.1)
         y from rfl,
       ComponentRule.extendCoeff_map_apply _ _ p.isProperMap.isClosedMap _ _ _ hcpt']
     exact finsum_congr fun _ ↦ rfl
   rw [hLHS, hRHS]
   refine finsum_congr fun x ↦ ?_
-  by_cases hx : α.val x = 0
+  by_cases hx : α.1 x = 0
   · rw [hx, zero_mul, zero_mul, zero_mul]
-  · rw [hcomp x ((mem_cyclesOfDimension_iff_forall_point C sX (k + 1) α.val).1 α.property x hx) y]
+  · rw [hcomp x ((mem_cyclesOfDimension_iff_forall_point C sX (k + 1) α.1).1 α.2 x hx) y]
     ring
 
 /-- **The projection formula.** Granted the projection formula on integral components, proper
@@ -235,7 +235,7 @@ theorem properChowPushforward_firstChernClassCap
     (α : CycleGroup C sX (k + 1)) :
     properChowPushforward C sX sY p hp k hfac (firstChernClassCap C sX k chernX α) =
       firstChernClassCap C sY k chernY (properPushforward C sX sY p hp (k + 1) α) := by
-  change properChowPushforward C sX sY p hp k hfac
+  show properChowPushforward C sX sY p hp k hfac
     (QuotientAddGroup.mk' (rationalEquivalences C sX k)
       ((firstChernCapRule C sX k chernX).extendCycleGroup α)) = _
   rw [properChowPushforward_mk,

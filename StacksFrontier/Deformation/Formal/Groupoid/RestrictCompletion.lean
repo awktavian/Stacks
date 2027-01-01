@@ -72,9 +72,7 @@ private theorem cofiberedCompletionRestrictionIso_naturality
     simpa only [isoH, Functor.comp_obj,
       cofiberedCompletionRestrictionIso_inv]
       using isoH.hom_inv_id
-  have hmono : Mono (adj.unit.app H) :=
-    @IsIso.mono_of_iso _ _ _ _ _ (cofiberedCompletionUnit_isIso H)
-  apply hmono.right_cancellation
+  apply (cancel_mono (adj.unit.app H)).1
   let cf := (cofiberedCompletion (Λ := Λ) (k := k)).map
     (((Functor.whiskeringLeft
       (ArtinianLocalAlgCat.{u, v, w} Λ k)
@@ -114,9 +112,9 @@ public theorem groupoidMap_id_of_comp
   let y : H.Evaluation T := mapObjects.app T x
   let a := mapArrows.app T (G.identity T x)
   have hGsource : G.source.app T (G.identity T x) = x :=
-    (G.evaluationArrowEquiv T x x (𝟙 x)).property.1
+    (G.evaluationArrowEquiv T x x (𝟙 x)).2.1
   have hGtarget : G.target.app T (G.identity T x) = x :=
-    (G.evaluationArrowEquiv T x x (𝟙 x)).property.2
+    (G.evaluationArrowEquiv T x x (𝟙 x)).2.2
   have hasource : H.source.app T a = y := by
     dsimp [a, y]
     rw [map_source, hGsource]
@@ -140,14 +138,14 @@ public theorem groupoidMap_id_of_comp
   have hff : f ≫ f = f := by
     apply (H.evaluationArrowEquiv T y y).injective
     apply Subtype.ext
-    show (H.evaluationArrowEquiv T y y (f ≫ f)).val =
-      (H.evaluationArrowEquiv T y y f).val
+    show (H.evaluationArrowEquiv T y y (f ≫ f)).1 =
+      (H.evaluationArrowEquiv T y y f).1
     rw [H.evaluationArrowEquiv_comp]
     simpa [f] using hcompVal
   have hf_id : f = 𝟙 y := by
     apply (cancel_mono f).1
     simp [hff]
-  have hval := congrArg (fun g => (H.evaluationArrowEquiv T y y g).val) hf_id
+  have hval := congrArg (fun g => (H.evaluationArrowEquiv T y y g).1) hf_id
   simpa [a, y, f, H.evaluationArrowEquiv_id] using hval
 
 namespace GroupoidInFunctors
@@ -243,7 +241,7 @@ public noncomputable def completionRestrictionIso
       have hh := congrArg (fun f => f.app T b) rIso.hom_inv_id
       simpa [adj, rIso,
         cofiberedCompletionRestrictionIso_inv] using hh
-    have hfirstD : (D.comparison.hom.app T q₀).val.1 = a := by
+    have hfirstD : (D.comparison.hom.app T q₀).1.1 = a := by
       have hh := congrArg (fun f => f.app T q₀) D.first_comm
       have hu := congrArg (fun f => f.app T p₀) (adj.unit.naturality
         (composableFirst G.objects G.arrows G.source G.target))
@@ -259,7 +257,7 @@ public noncomputable def completionRestrictionIso
             T q₀ = (adj.unit.app G.arrows).app T (rIso.hom.app T a) := by
         simpa only [hRestrFirst] using hu'
       exact hh.trans (hnat.trans hRunit)
-    have hsecondD : (D.comparison.hom.app T q₀).val.2 = b := by
+    have hsecondD : (D.comparison.hom.app T q₀).1.2 = b := by
       have hh := congrArg (fun f => f.app T q₀) D.second_comm
       have hu := congrArg (fun f => f.app T p₀) (adj.unit.naturality
         (composableSecond G.objects G.arrows G.source G.target))

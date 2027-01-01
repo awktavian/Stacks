@@ -32,18 +32,6 @@ Stacks 08HG). The general case is moved there along isomorphisms.
 * [Stacks Project, Tag 09IX](https://stacks.math.columbia.edu/tag/09IX)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -54,6 +42,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance]
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
@@ -138,16 +128,16 @@ the same holds for `Y ⟶ V`. -/
 theorem exists_isPerfect_restrict_iso_biprod_shift_of_iso {W V Y' Y : AlgebraicSpaces B S hS}
     (r : W ≅ V) (s : Y' ≅ Y) (i' : Y' ⟶ W) (i : Y ⟶ V) (hi' : IsEtale B S hS i'.hom)
     (hi : IsEtale B S hS i.hom) (hsq : s.hom ≫ i = i' ≫ r.hom)
-    (h : ∀ M' : DerivedCategory (Modules.{u, u} B S hS Y'.obj Y'.property),
-      (smallEtaleRingedSite B S hS Y'.obj Y'.property).IsPerfect M' →
-      ∃ Bo' : DerivedCategory (Modules.{u, u} B S hS W.obj W.property),
-        (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect Bo' ∧
+    (h : ∀ M' : DerivedCategory (Modules.{u, u} B S hS Y'.1 Y'.2),
+      (smallEtaleRingedSite B S hS Y'.1 Y'.2).IsPerfect M' →
+      ∃ Bo' : DerivedCategory (Modules.{u, u} B S hS W.1 W.2),
+        (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect Bo' ∧
         Nonempty ((etaleModulePullback.{u, u} B S hS i' hi').mapDerivedCategory.obj Bo' ≅
           M' ⊞ M'⟦(1 : ℤ)⟧))
-    (M : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
-    (hM : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect M) :
-    ∃ Bo : DerivedCategory (Modules.{u, u} B S hS V.obj V.property),
-      (smallEtaleRingedSite B S hS V.obj V.property).IsPerfect Bo ∧
+    (M : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (hM : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect M) :
+    ∃ Bo : DerivedCategory (Modules.{u, u} B S hS V.1 V.2),
+      (smallEtaleRingedSite B S hS V.1 V.2).IsPerfect Bo ∧
       Nonempty ((etaleModulePullback.{u, u} B S hS i hi).mapDerivedCategory.obj Bo ≅
         M ⊞ M⟦(1 : ℤ)⟧) := by
   have hr' := isEtale_hom_of_iso B S hS r.symm
@@ -186,12 +176,11 @@ This is the affine input of the proof of Stacks 09IX (there drawn from Derived C
 Schemes, Lemma 36.13.4, Stacks 08EK): `V ≅ h_{Spec A}` and `Y ≅ h_{T'}` for an open immersion
 `T' ⟶ Spec A`, and `exists_isPerfect_representedDerivedPullback_iso_biprod_shift` applies. -/
 theorem exists_isPerfect_restrict_iso_biprod_shift_of_isAffineSpace {V Y : AlgebraicSpaces B S hS}
-    (hV : IsAffineSpace B S hS V.obj) (i : Y ⟶ V) (hi : IsOpenImmersion B S hS i.hom)
-    (hY : IsQuasiCompactSpace B S hS Y.obj) (M : DerivedCategory
-        (Modules.{u, u} B S hS Y.obj Y.property))
-    (hM : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect M) :
-    ∃ Bo : DerivedCategory (Modules.{u, u} B S hS V.obj V.property),
-      (smallEtaleRingedSite B S hS V.obj V.property).IsPerfect Bo ∧
+    (hV : IsAffineSpace B S hS V.1) (i : Y ⟶ V) (hi : IsOpenImmersion B S hS i.hom)
+    (hY : IsQuasiCompactSpace B S hS Y.1) (M : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (hM : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect M) :
+    ∃ Bo : DerivedCategory (Modules.{u, u} B S hS V.1 V.2),
+      (smallEtaleRingedSite B S hS V.1 V.2).IsPerfect Bo ∧
       Nonempty ((etaleModulePullback.{u, u} B S hS i
         (isEtale_of_isOpenImmersion B S hS hi)).mapDerivedCategory.obj Bo ≅ M ⊞ M⟦(1 : ℤ)⟧) := by
   obtain ⟨T, hT, ⟨eV⟩⟩ := hV
@@ -215,9 +204,9 @@ theorem exists_isPerfect_restrict_iso_biprod_shift_of_isAffineSpace {V Y : Algeb
     apply ObjectProperty.hom_ext
     have hw := hpb.w
     simp only [Category.comp_id] at hw
-    change hi₀.rep.fst (𝟙 (yoneda.obj T₀)) ≫ i.hom = yoneda.map j ≫ r.hom.hom
+    show hi₀.rep.fst (𝟙 (yoneda.obj T₀)) ≫ i.hom = yoneda.map j ≫ r.hom.hom
     rw [← hw]
-    change hi₀.rep.fst (𝟙 (yoneda.obj T₀)) ≫ i.hom =
+    show hi₀.rep.fst (𝟙 (yoneda.obj T₀)) ≫ i.hom =
       hi₀.rep.fst (𝟙 (yoneda.obj T₀)) ≫ (i.hom ≫ r.inv.hom) ≫ r.hom.hom
     rw [Category.assoc, ← ObjectProperty.FullSubcategory.comp_hom, r.inv_hom_id]
     rfl

@@ -55,10 +55,8 @@ determine the comparison of its left factor.
 Section 0372 names `Picardstack_{X/B}` a category by designation and verifies nothing, so
 `StacksFrontier/AlgebraicGeometry/Quot/PicardStack.lean` records the category structure together
 with its projection and the identification of its hom-sets, identities, composition and
-projection as the *specification* `AlgebraicGeometry.Space.PicardCategoryData`; a value of it is
-constructed downstream, as `AlgebraicGeometry.Space.picardCategoryData` of
-`StacksFrontier/AlgebraicGeometry/Quot/PicardStackCategory.lean`.  A statement about the functor `p` of
-Stacks 04WN is therefore a statement about
+projection as the *specification* `AlgebraicGeometry.Space.PicardCategoryData`, and constructs
+no value of it.  A statement about the functor `p` of Stacks 04WN is therefore a statement about
 `AlgebraicGeometry.Space.PicardCategoryData.projection`, for a value of that specification
 supplied as a hypothesis, over the coherence data
 `AlgebraicGeometry.Space.ModulePushforwardCoherence` of Stacks 03LU that the identities and the
@@ -204,6 +202,13 @@ namespace PicardHom
 
 variable {s : PicardSituation B S hS} {A C D : PicardObject s}
 
+/-- Two equal morphisms of `Picardstack_{X/B}` have the same comparison of modules,
+heterogeneously: the type of the comparison depends on the base map, so this is the form in
+which the comparison of modules may be projected out of an equality of morphisms. -/
+private theorem heq_fibre {m n : PicardHom A C} (e : m = n) : HEq m.fibre n.fibre := by
+  subst e
+  rfl
+
 /-- Morphisms with the same base map and the same comparison of modules are equal. -/
 private theorem mk_eq_mk_of_fibre_eq {b : A.T ⟶ C.T} {f g} (h : f = g) {i j} :
     (⟨b, f, i⟩ : PicardHom A C) = ⟨b, g, j⟩ := by
@@ -224,7 +229,7 @@ theorem comp_cancel_right (Φ : PicardHom C D) {m n : PicardHom A C}
     by
     have h0 : (PicardHom.comp (⟨mb, mf, mi⟩ : PicardHom A C) Φ).fibre =
         (PicardHom.comp (⟨mb, nf, ni⟩ : PicardHom A C) Φ).fibre :=
-      (Arrow.mk_inj _ _).mp (congrArg (fun k : PicardHom A D => Arrow.mk k.fibre) e)
+      eq_of_heq (heq_fibre e)
     dsimp only [PicardHom.comp] at h0
     exact h0
   exact mk_eq_mk_of_fibre_eq
@@ -309,7 +314,7 @@ theorem picardProjection_isFiberedInGroupoids_schemesOver
     cd.projection.IsFiberedInGroupoids := by
   let _ : Category.{u + 1} (PicardObject s) := cd.category
   have key : ∀ {A C : PicardObject s} (m : A ⟶ C),
-      (cd.homEquiv m).base =
+      ((Equiv.cast (cd.hom_type A C)) m).base =
         eqToHom (cd.projection_obj A).symm ≫ cd.projection.map m ≫
           eqToHom (cd.projection_obj C) := by
     intro A C m
@@ -319,14 +324,14 @@ theorem picardProjection_isFiberedInGroupoids_schemesOver
   · intro V U f x hx
     refine ⟨PicardSituation.pullbackObject x
         (f ≫ eqToHom (hx.symm.trans (cd.projection_obj x))),
-      cd.homEquiv.symm (PicardSituation.pullbackHom x
+      (Equiv.cast (cd.hom_type _ _)).symm (PicardSituation.pullbackHom x
         (f ≫ eqToHom (hx.symm.trans (cd.projection_obj x)))),
       IsHomLift.of_fac' cd.projection f _ (cd.projection_obj _) hx ?_⟩
     rw [cd.projection_map, Equiv.apply_symm_apply, PicardSituation.pullbackHom_base]
     simp
   · intro x y z φ ψ f hf
-    obtain ⟨Φ, hΦ⟩ : ∃ m, cd.homEquiv φ = m := ⟨_, rfl⟩
-    obtain ⟨Ψ, hΨ⟩ : ∃ m, cd.homEquiv ψ = m := ⟨_, rfl⟩
+    obtain ⟨Φ, hΦ⟩ : ∃ m, (Equiv.cast (cd.hom_type y x)) φ = m := ⟨_, rfl⟩
+    obtain ⟨Ψ, hΨ⟩ : ∃ m, (Equiv.cast (cd.hom_type z x)) ψ = m := ⟨_, rfl⟩
     obtain ⟨β, hβ⟩ : ∃ b : z.T ⟶ y.T,
         eqToHom (cd.projection_obj z).symm ≫ f ≫ eqToHom (cd.projection_obj y) = b :=
       ⟨_, rfl⟩
@@ -336,14 +341,14 @@ theorem picardProjection_isFiberedInGroupoids_schemesOver
     obtain ⟨Ψb, Ψf, Ψi⟩ := Ψ
     change β ≫ Φ.base = Ψb at hbase
     subst hbase
-    refine ⟨(cd.homEquiv (A := z) (C := y)).symm (PicardSituation.fillIn Φ β Ψf), ⟨?_, ?_⟩, ?_⟩
+    refine ⟨(Equiv.cast (cd.hom_type z y)).symm (PicardSituation.fillIn Φ β Ψf), ⟨?_, ?_⟩, ?_⟩
     · rw [cd.projection_map, Equiv.apply_symm_apply, PicardSituation.fillIn_base, ← hβ]
       simp
-    · refine (cd.homEquiv (A := z) (C := x)).injective ?_
+    · refine (Equiv.cast (cd.hom_type z x)).injective ?_
       rw [cd.composition, Equiv.apply_symm_apply, hΦ, hΨ]
       exact PicardSituation.fillIn_comp Φ β Ψf Ψi
     · intro χ hχ
-      refine (cd.homEquiv (A := z) (C := y)).injective ?_
+      refine (Equiv.cast (cd.hom_type z y)).injective ?_
       rw [Equiv.apply_symm_apply]
       refine PicardSituation.eq_fillIn Φ β Ψf Ψi ?_ ?_
       · rw [key χ, hχ.1, hβ]

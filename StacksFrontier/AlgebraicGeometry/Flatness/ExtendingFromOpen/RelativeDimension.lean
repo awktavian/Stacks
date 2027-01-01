@@ -153,7 +153,7 @@ private theorem relativeDimension_le_of_dense_open {X S : Scheme.{u}} (f : X ⟶
   have himage : (f '' (V : Set X)).Nonempty := by
     obtain ⟨w, hw⟩ := hV
     exact ⟨f w, w, hw, rfl⟩
-  obtain ⟨s, ⟨y, hyV, hys⟩, hsU⟩ := hU.inter_open_nonempty _ (f.isOpenMap _ V.is_open') himage
+  obtain ⟨s, ⟨y, hyV, hys⟩, hsU⟩ := hU.inter_open_nonempty _ (f.isOpenMap _ V.2) himage
   have hyU : f y ∈ (U : Set S) := hys ▸ hsU
   obtain ⟨z, hzfst⟩ := exists_pullback_fst_eq_of_mem f U hyU
   have hbound : topologicalKrullDimAt (f.fiber (f ((pullback.fst f U.ι) z)))
@@ -186,12 +186,12 @@ private theorem relativeDimensionLE_of_dense_open_of_locallyOfFinitePresentation
     change closure ({η} : Set (f.fiber s)) ∈ irreducibleComponents _
     rw [hηZ]
     exact hZ
-  set y : X := (f.fiberHomeo s η).val with hy
-  have hybase : f y = s := (f.fiberHomeo s η).property
+  set y : X := (f.fiberHomeo s η).1 with hy
+  have hybase : f y = s := (f.fiberHomeo s η).2
   have hyη : y = f.fiberι s η := Scheme.Hom.fiberHomeo_apply f s η
   have hηin : y ∈ ((iSup V : X.Opens) : Set X) := by
     have hmem := scheme_genericPoints_mem_dense_open (f.fiber s)
-      ((iSup V : X.Opens).is_open'.preimage (f.fiberι s).continuous) (hVdense s) hηgen
+      ((iSup V : X.Opens).2.preimage (f.fiberι s).continuous) (hVdense s) hηgen
     rw [hyη]
     exact hmem
   obtain ⟨d, hηd⟩ : ∃ d, y ∈ ((V d : X.Opens) : Set X) := Opens.mem_iSup.mp hηin
@@ -210,8 +210,7 @@ private theorem relativeDimensionLE_of_dense_open_of_locallyOfFinitePresentation
       (topologicalKrullDimAt_eq_topologicalKrullDim_of_closure_eq (S.residueField s)
         (f.fiber s) (f.fiberToSpecResidueField s) hZ hηZ).symm
     _ = topologicalKrullDimAt (f.fiber (f y)) (f.asFiber y) := hdimη
-    _ = (d : WithBot ℕ∞) :=
-      topologicalKrullDimAt_fiber_eq_of_relativeDimension f (V d) d (hVdim d) y hηd
+    _ = (d : WithBot ℕ∞) := topologicalKrullDimAt_fiber_eq_of_relativeDimension f (V d) d (hVdim d) y hηd
     _ ≤ (e : WithBot ℕ∞) := by exact_mod_cast hd
 
 /-- **Stacks Project, Tag 081L.** A relative-dimension bound for a flat morphism locally of finite

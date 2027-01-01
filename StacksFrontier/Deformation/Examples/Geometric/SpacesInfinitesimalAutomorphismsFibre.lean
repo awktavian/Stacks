@@ -97,9 +97,9 @@ theorem spaceSpecialMap_comp {y y' : Over (spaceSpecialFiber B hΛ hSpec X hX to
 object of the family. -/
 theorem spaceFiberEnd_base_eq_id {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     {y : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber A} (f : y ⟶ y) :
-    f.val.left.base = 𝟙 y.val.left.base := by
-  have := f.property
-  rw [show f.val.left.base = eqToHom y.property ≫ 𝟙 A ≫ eqToHom y.property.symm from
+    f.val.left.base = 𝟙 y.1.left.base := by
+  have := f.2
+  rw [show f.val.left.base = eqToHom y.2 ≫ 𝟙 A ≫ eqToHom y.2.symm from
     IsHomLift.fac' (spaceDeformationProjection B hΛ hSpec X hX toK) (𝟙 A) f.val]
   simp
 
@@ -107,7 +107,7 @@ theorem spaceFiberEnd_base_eq_id {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
 morphism of the total space. -/
 theorem spaceFiberEnd_map_comp_toBase {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     {y : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber A} (f : y ⟶ y) :
-    f.val.left.map ≫ y.val.left.toBase = y.val.left.toBase := by
+    f.val.left.map ≫ y.1.left.toBase = y.1.left.toBase := by
   have h := f.val.left.cartesian.w
   rwa [spaceFiberEnd_base_eq_id, spaceBaseOverMap_id, CategoryTheory.Functor.map_id,
     Category.comp_id] at h
@@ -118,18 +118,18 @@ special-fibre map: its structure arrow lies over a morphism between two terminal
 theorem isIso_spaceSpecialMap_of_residueFieldObject
     (x₀ : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber
       (residueFieldObject.{u, u, u} Λ k)) :
-    IsIso (spaceSpecialMap B hΛ hSpec X hX toK x₀.val) := by
+    IsIso (spaceSpecialMap B hΛ hSpec X hX toK x₀.1) := by
   have hs : IsTerminal (residueFieldObject.{u, u, u} Λ k) :=
     ArtinianLocalAlgCat.isTerminal_of_maximalIdeal_eq_bot _
       (IsLocalRing.maximalIdeal_eq_bot (R := ULift.{u} k))
-  have hx : IsTerminal x₀.val.left.base := by
-    rwa [show x₀.val.left.base = residueFieldObject.{u, u, u} Λ k from x₀.property]
-  have hb : IsIso x₀.val.hom.base := isIso_of_isTerminal hx isTerminal_residueFieldBase _
-  have hm : IsIso (spaceBaseOverMap B hΛ hSpec x₀.val.hom.base) :=
-    ⟨⟨spaceBaseOverMap B hΛ hSpec (inv x₀.val.hom.base), by
+  have hx : IsTerminal x₀.1.left.base := by
+    rwa [show x₀.1.left.base = residueFieldObject.{u, u, u} Λ k from x₀.2]
+  have hb : IsIso x₀.1.hom.base := isIso_of_isTerminal hx isTerminal_residueFieldBase _
+  have hm : IsIso (spaceBaseOverMap B hΛ hSpec x₀.1.hom.base) :=
+    ⟨⟨spaceBaseOverMap B hΛ hSpec (inv x₀.1.hom.base), by
       rw [← spaceBaseOverMap_comp, IsIso.inv_hom_id, spaceBaseOverMap_id], by
       rw [← spaceBaseOverMap_comp, IsIso.hom_inv_id, spaceBaseOverMap_id]⟩⟩
-  exact x₀.val.hom.cartesian.isIso_fst_of_isIso
+  exact x₀.1.hom.cartesian.isIso_fst_of_isIso
 
 /-- **Every automorphism of a point of the deformation category of an algebraic space in its
 fibre is an infinitesimal automorphism.**  Membership means commuting with the canonical
@@ -145,21 +145,21 @@ theorem infinitesimalAutomorphisms_spaceDeformation_eq_top
     {xε : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber Aε}
     (g : residueFieldObject.{u, u, u} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, u, u} Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val)
+    (i : x₀.1 ⟶ xε.1)
     (hi : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift g i) :
     infinitesimalAutomorphisms hp g e hpair i hi = ⊤ := by
   have hx₀ := isIso_spaceSpecialMap_of_residueFieldObject B hΛ hSpec X hX toK x₀
   refine top_unique fun a _ => ?_
   rw [mem_infinitesimalAutomorphisms_iff]
-  set r := (canonicalRetraction hp g e hpair.split i hi).val
+  set r := (canonicalRetraction hp g e hpair.split i hi).1
   apply Over.OverMorphism.ext
   apply FlatAlgebraicSpaceFamily.Hom.ext
-  · change a.asIso.hom.val.left.base ≫ r.left.base = r.left.base
+  · show a.hom.val.left.base ≫ r.left.base = r.left.base
     rw [spaceFiberEnd_base_eq_id, Category.id_comp]
-  · change r.left.map ≫ a.asIso.hom.val.left.map = r.left.map
-    refine (cancel_epi (spaceSpecialMap B hΛ hSpec X hX toK x₀.val)).mp ?_
+  · show r.left.map ≫ a.hom.val.left.map = r.left.map
+    refine (cancel_epi (spaceSpecialMap B hΛ hSpec X hX toK x₀.1)).mp ?_
     rw [← Category.assoc, spaceSpecialMap_comp B hΛ hSpec X hX toK r,
-      spaceSpecialMap_comp B hΛ hSpec X hX toK a.asIso.hom.val]
+      spaceSpecialMap_comp B hΛ hSpec X hX toK a.hom.val]
 
 /-- **`Inf(𝓓_X)` is the full automorphism group of the point in its fibre**, by
 `Deformation.Examples.infinitesimalAutomorphisms_spaceDeformation_eq_top`. -/
@@ -171,7 +171,7 @@ def spaceInfinitesimalAutomorphismGroupMulEquivAut
     {xε : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber Aε}
     (g : residueFieldObject.{u, u, u} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, u, u} Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val)
+    (i : x₀.1 ⟶ xε.1)
     (hi : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift g i) :
     infinitesimalAutomorphismGroup hp g e hpair i hi ≃* Aut xε :=
   (MulEquiv.subgroupCongr
@@ -184,21 +184,21 @@ def spaceInfinitesimalAutomorphismGroupMulEquivAut
 /-- The self-map of the total space of a point induced by a fibre automorphism. -/
 abbrev spaceFiberAutMap {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     {y : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber A} (a : Aut y) :
-    y.val.left.space ⟶ y.val.left.space :=
-  a.asIso.hom.val.left.map
+    y.1.left.space ⟶ y.1.left.space :=
+  a.hom.val.left.map
 
 /-- The self-map of a fibre automorphism commutes with the structure morphism. -/
 theorem spaceFiberAutMap_comp_toBase {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     {y : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber A} (a : Aut y) :
-    spaceFiberAutMap B hΛ hSpec X hX toK a ≫ y.val.left.toBase = y.val.left.toBase :=
-  spaceFiberEnd_map_comp_toBase B hΛ hSpec X hX toK a.asIso.hom
+    spaceFiberAutMap B hΛ hSpec X hX toK a ≫ y.1.left.toBase = y.1.left.toBase :=
+  spaceFiberEnd_map_comp_toBase B hΛ hSpec X hX toK a.hom
 
 /-- The self-map of a fibre automorphism fixes the special-fibre map. -/
 theorem spaceSpecialMap_comp_spaceFiberAutMap {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     {y : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber A} (a : Aut y) :
-    spaceSpecialMap B hΛ hSpec X hX toK y.val ≫ spaceFiberAutMap B hΛ hSpec X hX toK a =
-      spaceSpecialMap B hΛ hSpec X hX toK y.val :=
-  spaceSpecialMap_comp B hΛ hSpec X hX toK a.asIso.hom.val
+    spaceSpecialMap B hΛ hSpec X hX toK y.1 ≫ spaceFiberAutMap B hΛ hSpec X hX toK a =
+      spaceSpecialMap B hΛ hSpec X hX toK y.1 :=
+  spaceSpecialMap_comp B hΛ hSpec X hX toK a.hom.val
 
 /-- **The group law of fibre automorphisms is composition of self-maps**, in the order of the
 contravariance of the space component: `(a * b).map = a.map ≫ b.map`. -/
@@ -218,10 +218,9 @@ theorem spaceFiberAutMap_one {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
 theorem spaceFiberAutMap_injective {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     {y : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber A} :
     Function.Injective (spaceFiberAutMap B hΛ hSpec X hX toK (y := y)) := fun a b h =>
-  Aut.ext <| Iso.ext <| Functor.Fiber.hom_ext <| Over.OverMorphism.ext <|
-    FlatAlgebraicSpaceFamily.Hom.ext
-    ((spaceFiberEnd_base_eq_id B hΛ hSpec X hX toK a.asIso.hom).trans
-      (spaceFiberEnd_base_eq_id B hΛ hSpec X hX toK b.asIso.hom).symm) h
+  Aut.ext <| Functor.Fiber.hom_ext <| Over.OverMorphism.ext <| FlatAlgebraicSpaceFamily.Hom.ext
+    ((spaceFiberEnd_base_eq_id B hΛ hSpec X hX toK a.hom).trans
+      (spaceFiberEnd_base_eq_id B hΛ hSpec X hX toK b.hom).symm) h
 
 end Deformation.Examples
 

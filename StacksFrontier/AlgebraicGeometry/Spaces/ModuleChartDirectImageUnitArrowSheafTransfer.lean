@@ -143,8 +143,8 @@ side: a declaration naming the `CategoryTheory.Category` instance of
 `CategoryTheory.Functor.map_comp` for `CategoryTheory.Sheaf.moduleSheafFunctor` proved once at
 variable modules and arrows, so that the splitting is an instantiation rather than a match — the
 manoeuvre of `Stacks.AlgebraicGeometry.ProjInclusionTwist.comp_congr` and its neighbours
-(`StacksFrontier/AlgebraicGeometry/ProjInclusionTwist/Basic.lean`), whose implementation notes
-record the same distinction between instantiating a general `rfl` lemma and asking for `rfl` at the
+(`StacksFrontier/AlgebraicGeometry/ProjInclusionTwist/Basic.lean`), whose implementation notes record
+the same distinction between instantiating a general `rfl` lemma and asking for `rfl` at the
 instance.
 
 The clause is also stated for the first arrow only.  The two parallel arrows
@@ -196,7 +196,7 @@ sheaf of sets underlying the first arrow of the module sequence of Stacks 03M8, 
 and it is `AlgebraicGeometry.Space.chartDirectImageUnitArrow` at `𝒱F`, by
 `AlgebraicGeometry.Space.chartDirectImageUnitArrow_moduleSheaf`. -/
 def moduleSheafChartDirectImageUnitArrow (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
     (smallEtaleDirectImage B S hS f).obj
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F) ⟶
       (smallEtaleDirectImage B S hS (τ ≫ f)).obj
@@ -215,7 +215,7 @@ This is the spelling `AlgebraicGeometry.Space.chartDirectImageUnitArrow` carries
 difference from `AlgebraicGeometry.Space.moduleSheafChartDirectImageUnitArrow` is the object the
 composition comparison is read at. -/
 def moduleSheafChartDirectImageUnitArrowSetRestriction (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
     (smallEtaleDirectImage B S hS f).obj
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F) ⟶
       (smallEtaleDirectImage B S hS (τ ≫ f)).obj
@@ -236,7 +236,7 @@ a comparison of the two arrows can be *stated*; the two agree on both ends by
 `AlgebraicGeometry.Space.moduleSheaf_modulePushforward`, at `f` and at `τ ≫ f`.  See this file's
 "What is not done" for the comparison itself. -/
 def moduleSheafChartDirectImageUnitArrowModuleEnds (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).obj
         ((modulePushforward B S hS f).obj F) ⟶
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).obj
@@ -253,7 +253,7 @@ sets instead of through the direct image of modules.**  Both crossings are
 checked independently of one another, being the source and the target of the arrow; the two sides
 are otherwise the same term. -/
 theorem moduleSheafChartDirectImageUnitArrowModuleEnds_eq (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
     moduleSheafChartDirectImageUnitArrowModuleEnds B S hS f hτ F =
       moduleSheafChartDirectImageUnitArrow B S hS f hτ F := rfl
 
@@ -262,7 +262,7 @@ theorem moduleSheafChartDirectImageUnitArrowModuleEnds_eq (f : X ⟶ Y) {τ : U 
 `AlgebraicGeometry.Space.moduleSheaf_etaleModulePullback`; the first factor is the same term on
 both sides, which is what keeps this `rfl` to the one crossing. -/
 theorem moduleSheafChartDirectImageUnitArrow_eq (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
     moduleSheafChartDirectImageUnitArrow B S hS f hτ F =
       moduleSheafChartDirectImageUnitArrowSetRestriction B S hS f hτ F := rfl
 
@@ -277,7 +277,7 @@ The two sides' second factors are the same term, and their first factors differ 
 `AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction` with its type written through `𝒱`;
 so this `rfl` is the reconciliation of that one spelling, and nothing else. -/
 theorem chartDirectImageUnitArrow_moduleSheaf_eq_setRestriction (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
     chartDirectImageUnitArrow B S hS f hτ
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F) =
       moduleSheafChartDirectImageUnitArrowSetRestriction B S hS f hτ F := rfl
@@ -289,14 +289,14 @@ followed by the composition comparison of Stacks 03G2, part (3), at `𝒱_U(F|_U
 
 This is the identification the two factor comparisons of
 `StacksFrontier/AlgebraicGeometry/Spaces/ModuleChartUnitArrowSheafTransfer.lean` and
-`StacksFrontier/AlgebraicGeometry/Spaces/ModulePushforwardCompIsoSheafTransfer.lean` were waiting
-on: with it, the set-level first arrow of Stacks 03M8 at the sheaf of sets underlying a module is
-the composite of the sheaves of sets underlying the two factors of the module arrow.
+`StacksFrontier/AlgebraicGeometry/Spaces/ModulePushforwardCompIsoSheafTransfer.lean` were waiting on:
+with it, the set-level first arrow of Stacks 03M8 at the sheaf of sets underlying a module is the
+composite of the sheaves of sets underlying the two factors of the module arrow.
 
 It is two rungs of the ladder composed; stated as a single `rfl` it does not terminate, as this
 file's implementation notes record. -/
 theorem chartDirectImageUnitArrow_moduleSheaf (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
     chartDirectImageUnitArrow B S hS f hτ
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F) =
       moduleSheafChartDirectImageUnitArrow B S hS f hτ F :=

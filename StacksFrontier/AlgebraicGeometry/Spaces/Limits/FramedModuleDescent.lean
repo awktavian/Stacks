@@ -80,7 +80,7 @@ variable {I : Type u} [Category.{u} I] [IsCofiltered I]
 
 include hSize hHomSize hQc hQs in
 /-- A finite family of regular functions on base changes to the limit comes from one stage. -/
-theorem exists_common_stage {ι : Type} [Finite ι] (T : ι → SmallEtale B S hS (D.obj j))
+theorem exists_common_stage {ι : Type} [Fintype ι] (T : ι → SmallEtale B S hS (D.obj j))
     (hTqc : ∀ i, IsQuasiCompactSpace B S hS (yoneda.obj (T i).obj.left))
     (hTqs : ∀ i, IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj (T i).obj.left))
     (y : ∀ i, Γ((BigFppfOver.toScheme B S hS).obj
@@ -88,7 +88,6 @@ theorem exists_common_stage {ι : Type} [Finite ι] (T : ι → SmallEtale B S h
     ∃ (s : Over j) (x : ∀ i, Γ((BigFppfOver.toScheme B S hS).obj
         (laterStageChart B S hS D hD hAffine (T i) s).obj.left, ⊤)),
       ∀ i, gpb (limToStage B S hS D hSize hHomSize hD hAffine (T i) s) (x i) = y i := by
-  have := Fintype.ofFinite ι
   choose s₀ x₀ hx₀ using fun i => exists_gpb_limToStage_eq B S hS D hSize hHomSize hD hAffine
     (T i) hZ hQc hQs (hTqc i) (hTqs i) (y i)
   obtain ⟨c⟩ := IsCofiltered.cone_nonempty (Discrete.functor s₀)
@@ -100,7 +99,7 @@ theorem exists_common_stage {ι : Type} [Finite ι] (T : ι → SmallEtale B S h
 include hSize hHomSize hQc hQs in
 /-- A finite family of equations between regular functions on base changes to a stage, holding
 on the base changes to the limit, holds at a later stage. -/
-theorem exists_common_stage_eq {ι : Type} [Finite ι]
+theorem exists_common_stage_eq {ι : Type} [Fintype ι] [DecidableEq ι]
     (T : ι → SmallEtale B S hS (D.obj j))
     (hTqc : ∀ i, IsQuasiCompactSpace B S hS (yoneda.obj (T i).obj.left))
     (hTqs : ∀ i, IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj (T i).obj.left)) {s : Over j}
@@ -111,8 +110,6 @@ theorem exists_common_stage_eq {ι : Type} [Finite ι]
     ∃ (s' : Over j) (d : s' ⟶ s), ∀ i,
       gpb (stageToStage B S hS D hD hAffine (T i) d) (x₁ i) =
         gpb (stageToStage B S hS D hD hAffine (T i) d) (x₂ i) := by
-  classical
-  have := Fintype.ofFinite ι
   choose s₀ d₀ hd₀ using fun i => exists_gpb_stageToStage_eq B S hS D hSize hHomSize hD hAffine
     (T i) hZ hQc hQs (hTqc i) (hTqs i) (x₁ i) (x₂ i) (h i)
   obtain ⟨c⟩ := IsCofiltered.cone_nonempty (WidePullbackShape.wideCospan s s₀ d₀)
@@ -123,7 +120,7 @@ theorem exists_common_stage_eq {ι : Type} [Finite ι]
 include hSize hHomSize hQc hQs in
 /-- A finite family of matrices of regular functions on base changes to the limit comes from one
 stage. -/
-theorem exists_common_stage_matrix {K : Type} [Finite K] (n : K → ℕ)
+theorem exists_common_stage_matrix {K : Type} [Fintype K] (n : K → ℕ)
     (T : K → K → SmallEtale B S hS (D.obj j))
     (hTqc : ∀ k l, IsQuasiCompactSpace B S hS (yoneda.obj (T k l).obj.left))
     (hTqs : ∀ k l, IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj (T k l).obj.left))
@@ -142,8 +139,8 @@ include hSize hHomSize hQc hQs in
 /-- A finite family of equations between regular functions on base changes to a stage, indexed
 over a finite family of charts, holding on the base changes to the limit, holds at a later
 stage. -/
-theorem exists_common_stage_eq_family {ι : Type} [Finite ι] (κ : ι → Type)
-    [∀ i, Finite (κ i)] (T : ι → SmallEtale B S hS (D.obj j))
+theorem exists_common_stage_eq_family {ι : Type} [Fintype ι] [DecidableEq ι] (κ : ι → Type)
+    [∀ i, Fintype (κ i)] [∀ i, DecidableEq (κ i)] (T : ι → SmallEtale B S hS (D.obj j))
     (hTqc : ∀ i, IsQuasiCompactSpace B S hS (yoneda.obj (T i).obj.left))
     (hTqs : ∀ i, IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj (T i).obj.left)) {s : Over j}
     (x₁ x₂ : ∀ i, κ i → Γ((BigFppfOver.toScheme B S hS).obj
@@ -161,8 +158,8 @@ theorem exists_common_stage_eq_family {ι : Type} [Finite ι] (κ : ι → Type)
 include hSize hHomSize hQc hQs in
 /-- `AlgebraicGeometry.Space.exists_common_stage_eq_family` for a family of charts indexed by
 triples. -/
-theorem exists_common_stage_eq_triple {K : Type} [Finite K]
-    (κ : K → K → K → Type) [∀ k l m, Finite (κ k l m)]
+theorem exists_common_stage_eq_triple {K : Type} [Fintype K] [DecidableEq K]
+    (κ : K → K → K → Type) [∀ k l m, Fintype (κ k l m)] [∀ k l m, DecidableEq (κ k l m)]
     (T : K → K → K → SmallEtale B S hS (D.obj j))
     (hTqc : ∀ k l m, IsQuasiCompactSpace B S hS (yoneda.obj (T k l m).obj.left))
     (hTqs : ∀ k l m, IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj (T k l m).obj.left))
@@ -196,12 +193,12 @@ theorem gpb_stageToStage_eq_of_comp (T : SmallEtale B S hS (D.obj j)) {s s' s'' 
 
 section Products
 
-variable {K : Type} (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj)
+variable {K : Type} (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1)
 
 /-- The diagonal of a chart. -/
 def stageChartDiagonal (k : K) :
-    W k ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W k) :=
-  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+    W k ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W k) :=
+  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       k)).lift (BinaryFan.mk (𝟙 _) (𝟙 _))
 
 omit [IsCofiltered I] in
@@ -209,8 +206,8 @@ omit [IsCofiltered I] in
 @[reassoc (attr := simp)]
 theorem stageChartDiagonal_fst (k : K) :
     stageChartDiagonal B S hS D hD W k ≫
-      SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W k) = 𝟙 _ :=
-  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+      SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W k) = 𝟙 _ :=
+  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       k)).fac _ ⟨WalkingPair.left⟩
 
 omit [IsCofiltered I] in
@@ -218,43 +215,43 @@ omit [IsCofiltered I] in
 @[reassoc (attr := simp)]
 theorem stageChartDiagonal_snd (k : K) :
     stageChartDiagonal B S hS D hD W k ≫
-      SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W k) = 𝟙 _ :=
-  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+      SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W k) = 𝟙 _ :=
+  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       k)).fac _ ⟨WalkingPair.right⟩
 
 /-- The projection of a triple product to the product of its first two factors. -/
-def tripPair₁₂ (k l m : K) : SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W
-    k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W
-    m)) ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l) :=
-  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+def tripPair₁₂ (k l m : K) : SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W
+    k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W
+    m)) ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l) :=
+  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       l)).lift (BinaryFan.mk
-    (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B S
-        hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))
-    (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B S
-        hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)) ≫ SmallEtale.prodFst B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))
+    (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B S
+        hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))
+    (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B S
+        hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)) ≫ SmallEtale.prodFst B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))
 
 /-- The projection of a triple product to the product of its first and last factors. -/
-def tripPair₁₃ (k l m : K) : SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W
-    k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W
-    m)) ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W m) :=
-  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+def tripPair₁₃ (k l m : K) : SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W
+    k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W
+    m)) ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W m) :=
+  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       m)).lift (BinaryFan.mk
-    (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B S
-        hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))
-    (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B S
-        hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)) ≫ SmallEtale.prodSnd B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))
+    (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B S
+        hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))
+    (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B S
+        hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)) ≫ SmallEtale.prodSnd B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))
 
 omit [IsCofiltered I] in
 /-- The first projection of `tripPair₁₂` is the first projection of the triple product. -/
 @[reassoc (attr := simp)]
 theorem tripPair₁₂_fst (k l m : K) :
     tripPair₁₂ B S hS D hD W k l m ≫ SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD
-        j).obj (W k) (W l) =
-      SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B
-          S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)) :=
-  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        j).1 (W k) (W l) =
+      SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B
+          S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)) :=
+  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       l)).fac _ ⟨WalkingPair.left⟩
 
 omit [IsCofiltered I] in
@@ -263,11 +260,11 @@ factor. -/
 @[reassoc (attr := simp)]
 theorem tripPair₁₂_snd (k l m : K) :
     tripPair₁₂ B S hS D hD W k l m ≫ SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-        j).obj (W k) (W l) =
-      SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B
-          S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W
-          m)) ≫ SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m) :=
-  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        j).1 (W k) (W l) =
+      SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B
+          S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W
+          m)) ≫ SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m) :=
+  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       l)).fac _ ⟨WalkingPair.right⟩
 
 omit [IsCofiltered I] in
@@ -275,10 +272,10 @@ omit [IsCofiltered I] in
 @[reassoc (attr := simp)]
 theorem tripPair₁₃_fst (k l m : K) :
     tripPair₁₃ B S hS D hD W k l m ≫ SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD
-        j).obj (W k) (W m) =
-      SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B
-          S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)) :=
-  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        j).1 (W k) (W m) =
+      SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B
+          S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)) :=
+  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       m)).fac _ ⟨WalkingPair.left⟩
 
 omit [IsCofiltered I] in
@@ -287,11 +284,11 @@ factor. -/
 @[reassoc (attr := simp)]
 theorem tripPair₁₃_snd (k l m : K) :
     tripPair₁₃ B S hS D hD W k l m ≫ SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-        j).obj (W k) (W m) =
-      SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B
-          S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W
-          m)) ≫ SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m) :=
-  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        j).1 (W k) (W m) =
+      SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B
+          S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W
+          m)) ≫ SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m) :=
+  (SmallEtale.prodIsLimit B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       m)).fac _ ⟨WalkingPair.right⟩
 
 end Products
@@ -300,9 +297,9 @@ end Products
 
 section LimitMatrices
 
-variable {K : Type} (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj)
-  (E : Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
-    (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property)
+variable {K : Type} (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1)
+  (E : Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
+    (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2)
   {n : K → ℕ} {e : ∀ k, Fin (n k) → (sval E).obj (op (limChart B S hS D hSize hHomSize hD hAffine
       (W k)))}
   (he : ∀ k, IsFrame (sval E) (e k))
@@ -316,15 +313,15 @@ abbrev sbl :=
 def limMatrix (k l : K) (a : Fin (n k)) (b : Fin (n l)) :
     Γ((BigFppfOver.toScheme B S hS).obj
       (limChart B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace
-          B S hS D hD j).obj (W k) (W l))).obj.left, ⊤) :=
+          B S hS D hD j).1 (W k) (W l))).obj.left, ⊤) :=
   trans he ((sbl B S hS D hSize hHomSize hD hAffine).map (SmallEtale.prodFst B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)))
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)))
     ((sbl B S hS D hSize hHomSize hD hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace
-        B S hS D hD j).obj (W k) (W l))) a b
+        B S hS D hD j).1 (W k) (W l))) a b
 
 /-- Pulling a transition matrix back along `g` gives the transition matrix of the composites. -/
 theorem gpb_trans {T T' : SmallEtale B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD
-    hAffine).obj}
+    hAffine).1}
     (g : T' ⟶ T) {k l : K}
     (α : T ⟶ limChart B S hS D hSize hHomSize hD hAffine (W k))
     (β : T ⟶ limChart B S hS D hSize hHomSize hD hAffine (W l)) (a : Fin (n k)) (b : Fin (n l)) :
@@ -332,13 +329,11 @@ theorem gpb_trans {T T' : SmallEtale B S hS (limitAlgebraicSpace B S hS D hSize 
   trans_res he g α β a b
 /-- Pulling the transition matrix of two charts back along the base change of `u` gives the
 transition matrix of the base changes of its components. -/
-private theorem gpb_limMatrix_of_comp {P : SmallEtale B S hS (stageAlgebraicSpace B S hS D
-    hD j).obj}
-    {k l : K} (u : P ⟶
-        SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+private theorem gpb_limMatrix_of_comp {P : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1}
+    {k l : K} (u : P ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
     {α : P ⟶ W k} {β : P ⟶ W l}
-    (hα : u ≫ SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l) = α)
-    (hβ : u ≫ SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l) = β)
+    (hα : u ≫ SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l) = α)
+    (hβ : u ≫ SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l) = β)
     (a : Fin (n k)) (b : Fin (n l)) :
     gpb ((sbl B S hS D hSize hHomSize hD hAffine).map u).hom.left
         (limMatrix B S hS D hSize hHomSize hD hAffine W E he k l a b) =
@@ -365,8 +360,8 @@ theorem limMatrix_cocycle (k l m : K) (a : Fin (n k)) (b : Fin (n m)) :
         m)).hom.left
         (limMatrix B S hS D hSize hHomSize hD hAffine W E he k l a x) *
       gpb ((sbl B S hS D hSize hHomSize hD hAffine).map
-        (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj
-            B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))).hom.left
+        (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj
+            B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))).hom.left
         (limMatrix B S hS D hSize hHomSize hD hAffine W E he l m x b) =
     gpb ((sbl B S hS D hSize hHomSize hD hAffine).map (tripPair₁₃ B S hS D hD W k l m)).hom.left
         (limMatrix B S hS D hSize hHomSize hD hAffine W E he k m a b) := by
@@ -374,9 +369,9 @@ theorem limMatrix_cocycle (k l m : K) (a : Fin (n k)) (b : Fin (n m)) :
     (tripPair₁₃_fst B S hS D hD W k l m) (tripPair₁₃_snd B S hS D hD W k l m) a b).symm
   refine Eq.trans ?_ (trans_comp he _
     ((sbl B S hS D hSize hHomSize hD hAffine).map (SmallEtale.prodSnd B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)) ≫ SmallEtale.prodFst B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))) _ a b)
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)) ≫ SmallEtale.prodFst B S hS
+      (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))) _ a b)
   exact Finset.sum_congr rfl fun x _ => congrArg₂ (· * ·)
     (gpb_limMatrix_of_comp B S hS D hSize hHomSize hD hAffine W E he _
       (tripPair₁₂_fst B S hS D hD W k l m) (tripPair₁₂_snd B S hS D hD W k l m) a x)
@@ -388,7 +383,7 @@ end LimitMatrices
 
 section Moving
 
-variable {T T' : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj} (h : T ⟶ T')
+variable {T T' : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1} (h : T ⟶ T')
 
 /-- Base change to a stage. -/
 abbrev sbs (s : Over j) :=
@@ -438,15 +433,14 @@ end Moving
 
 section StageGlue
 
-variable {K : Type} [Fintype K] (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj)
+variable {K : Type} [Fintype K] (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1)
 
 /-- The base change of a product of charts to a stage is a product. -/
-def stageProdIsLimit (s : Over j) (A A' : SmallEtale B S hS
-    (stageAlgebraicSpace B S hS D hD j).obj) :
+def stageProdIsLimit (s : Over j) (A A' : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1) :
     IsLimit (BinaryFan.mk ((sbs B S hS D hD hAffine s).map (SmallEtale.prodFst B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj A A'))
+        (stageAlgebraicSpace B S hS D hD j).1 A A'))
       ((sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-          j).obj A A'))) :=
+          j).1 A A'))) :=
   BinaryFan.isLimitMk
     (fun c => prodLift (stageTransition B S hS D hD s.hom)
       (rep_stageTransition B S hS D hD hAffine s.hom) c.fst c.snd)
@@ -459,44 +453,44 @@ charts. -/
 def stageGlueData (s : Over j) (n : K → ℕ)
     (g : ∀ k l, Fin (n k) → Fin (n l) → Γ((BigFppfOver.toScheme B S hS).obj
       (laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS
-          D hD j).obj (W k) (W l)) s).obj.left, ⊤)) :
-    GlueData (structureSheaf B S hS (stageAlgebraicSpace B S hS D hD s.left).obj
-      (stageAlgebraicSpace B S hS D hD s.left).property) K where
+          D hD j).1 (W k) (W l)) s).obj.left, ⊤)) :
+    GlueData (structureSheaf B S hS (stageAlgebraicSpace B S hS D hD s.left).1
+      (stageAlgebraicSpace B S hS D hD s.left).2) K where
   W k := laterStageChart B S hS D hD hAffine (W k) s
   n := n
   P k l := laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S
-      hS D hD j).obj (W k) (W l)) s
+      hS D hD j).1 (W k) (W l)) s
   p₁ k l := (sbs B S hS D hD hAffine s).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS
-      D hD j).obj (W k) (W l))
+      D hD j).1 (W k) (W l))
   p₂ k l := (sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS
-      D hD j).obj (W k) (W l))
+      D hD j).1 (W k) (W l))
   isLimit k l := stageProdIsLimit B S hS D hD hAffine s (W k) (W l)
   g := g
 
 variable {W} (s : Over j) (n : K → ℕ)
   (g : ∀ k l, Fin (n k) → Fin (n l) → Γ((BigFppfOver.toScheme B S hS).obj
       (laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS
-          D hD j).obj (W k) (W l)) s).obj.left, ⊤))
+          D hD j).1 (W k) (W l)) s).obj.left, ⊤))
 
 omit [IsCofiltered I] in
 /-- The first projections of `stageGlueData` are the base changes of the product projections. -/
 theorem stageGlueData_p₁ (k l : K) : (stageGlueData B S hS D hD hAffine W s n g).p₁ k l =
     (sbs B S hS D hD hAffine s).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD
-        j).obj (W k) (W l)) := rfl
+        j).1 (W k) (W l)) := rfl
 
 omit [IsCofiltered I] in
 /-- The second projections of `stageGlueData` are the base changes of the product projections.
 -/
 theorem stageGlueData_p₂ (k l : K) : (stageGlueData B S hS D hD hAffine W s n g).p₂ k l =
     (sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-        j).obj (W k) (W l)) := rfl
+        j).1 (W k) (W l)) := rfl
 
 omit [IsCofiltered I] in /-- `pairLift` of base changes is a base change. -/ private theorem
     stageGlueData_pairLift_map {A : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD
-      j).obj} {k l : K} (u : A ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj
+      j).1} {k l : K} (u : A ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1
       (W k) (W l)) {α : A ⟶ W k} {β : A ⟶ W l}
-    (hα : u ≫ SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l) = α)
-    (hβ : u ≫ SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l) = β)
+    (hα : u ≫ SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l) = α)
+    (hβ : u ≫ SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l) = β)
     {a : (sbs B S hS D hD hAffine s).obj A ⟶ (stageGlueData B S hS D hD hAffine W s n g).W k}
     {b : (sbs B S hS D hD hAffine s).obj A ⟶ (stageGlueData B S hS D hD hAffine W s n g).W l}
     (ha : (sbs B S hS D hD hAffine s).map α = a) (hb : (sbs B S hS D hD hAffine s).map β = b) :
@@ -526,12 +520,12 @@ omit [IsCofiltered I] in
 `tripPair₁₂`. -/
 theorem stageGlueData_pairLift₁₂ (k l m : K) :
     (stageGlueData B S hS D hD hAffine W s n g).pairLift ((sbs B S hS D hD hAffine s).map
-        (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj
-        B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))))
+        (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj
+        B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))))
       ((sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-          j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W
+          j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W
           m))) ≫ (sbs B S hS D hD hAffine s).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B
-          S hS D hD j).obj (W l) (W m))) =
+          S hS D hD j).1 (W l) (W m))) =
       (sbs B S hS D hD hAffine s).map (tripPair₁₂ B S hS D hD W k l m) :=
   stageGlueData_pairLift_map B S hS D hD hAffine s n g _ (tripPair₁₂_fst B S hS D hD W k l m)
     (tripPair₁₂_snd B S hS D hD W k l m) rfl (CategoryTheory.Functor.map_comp _ _ _)
@@ -541,15 +535,15 @@ omit [IsCofiltered I] in
 the second projection. -/
 theorem stageGlueData_pairLift₂₃ (k l m : K) :
     (stageGlueData B S hS D hD hAffine W s n g).pairLift ((sbs B S hS D hD hAffine s).map
-        (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj
-        B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))) ≫ (sbs B S hS D hD hAffine
-        s).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))
+        (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj
+        B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))) ≫ (sbs B S hS D hD hAffine
+        s).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))
       ((sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-          j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W
+          j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W
           m))) ≫ (sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B
-          S hS D hD j).obj (W l) (W m))) =
+          S hS D hD j).1 (W l) (W m))) =
       (sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-          j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W
+          j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W
           m))) :=
   stageGlueData_pairLift_map B S hS D hD hAffine s n g _ rfl rfl
     (CategoryTheory.Functor.map_comp _ _ _) (CategoryTheory.Functor.map_comp _ _ _)
@@ -559,12 +553,12 @@ omit [IsCofiltered I] in
 change of `tripPair₁₃`. -/
 theorem stageGlueData_pairLift₁₃ (k l m : K) :
     (stageGlueData B S hS D hD hAffine W s n g).pairLift ((sbs B S hS D hD hAffine s).map
-        (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj
-        B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))))
+        (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj
+        B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))))
       ((sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-          j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W
+          j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W
           m))) ≫ (sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B
-          S hS D hD j).obj (W l) (W m))) =
+          S hS D hD j).1 (W l) (W m))) =
       (sbs B S hS D hD hAffine s).map (tripPair₁₃ B S hS D hD W k l m) :=
   stageGlueData_pairLift_map B S hS D hD hAffine s n g _ (tripPair₁₃_fst B S hS D hD W k l m)
     (tripPair₁₃_snd B S hS D hD W k l m) rfl (CategoryTheory.Functor.map_comp _ _ _)
@@ -573,30 +567,28 @@ omit [IsCofiltered I] in
 /-- Three morphisms into the charts of `stageGlueData` lift to the base change of the triple
 product. -/
 theorem stageGlueData_triple_lift (k l m : K)
-    {T : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD s.left).obj}
+    {T : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD s.left).1}
     (a : T ⟶ (stageGlueData B S hS D hD hAffine W s n g).W k) (b : T ⟶ (stageGlueData B S hS D hD
         hAffine W s n g).W l) (c : T ⟶ (stageGlueData B S hS D hD hAffine W s n g).W m) :
     ∃ t : T ⟶ laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace
-        B S hS D hD j).obj (W k)
-            (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W
+        B S hS D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W
         l) (W m))) s,
       t ≫ (sbs B S hS D hD hAffine s).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D
-          hD j).obj (W k)
-              (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W
+          hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W
           m))) = a ∧
       t ≫ ((sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS
-          D hD j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l)
+          D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l)
           (W m))) ≫ (sbs B S hS D hD hAffine s).map (SmallEtale.prodFst B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))) = b ∧
+          (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))) = b ∧
       t ≫ ((sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS
-          D hD j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l)
+          D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l)
           (W m))) ≫ (sbs B S hS D hD hAffine s).map (SmallEtale.prodSnd B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))) = c := by
+          (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))) = c := by
   obtain ⟨u, hu₁, hu₂⟩ := BinaryFan.IsLimit.lift' ((stageGlueData B S hS D hD hAffine W s n
       g).isLimit l m) b c
   obtain ⟨t, ht₁, ht₂⟩ := BinaryFan.IsLimit.lift'
     (stageProdIsLimit B S hS D hD hAffine s (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace
-        B S hS D hD j).obj (W l) (W m))) a u
+        B S hS D hD j).1 (W l) (W m))) a u
   exact ⟨t, ht₁, (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) ht₂).trans hu₁),
     (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) ht₂).trans hu₂)⟩
 
@@ -604,7 +596,7 @@ end StageGlue
 
 /-- `stageToLim` is natural in the chart: it commutes with the base changes of a chart morphism
 `h` to the stage and to the limit. -/
-theorem stageToLim_naturality_sbs {T T' : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj}
+theorem stageToLim_naturality_sbs {T T' : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1}
     (h : T ⟶ T') (s : Over j) :
     (smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine s.left)
         (rep_limitProjection B S hS D hSize hHomSize hD hAffine s.left)).map
@@ -617,9 +609,9 @@ theorem stageToLim_naturality_sbs {T T' : SmallEtale B S hS (stageAlgebraicSpace
 
 section Comparison
 
-variable {K : Type} (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj)
-  (E : Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
-    (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property)
+variable {K : Type} (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1)
+  (E : Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
+    (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2)
   {n : K → ℕ}
   {e : ∀ k, Fin (n k) → (sval E).obj (op (limChart B S hS D hSize hHomSize hD hAffine (W k)))}
   (he : ∀ k, IsFrame (sval E) (e k))
@@ -629,48 +621,47 @@ transition matrix of the frames of `E` along the composites with `stageToLim`. -
 theorem gpb_sbcProj_stageToStage_eq_trans {s₁ s₂ : Over j} (d : s₂ ⟶ s₁) (k l : K)
     (a : Fin (n k)) (b : Fin (n l))
     (x : Γ((BigFppfOver.toScheme B S hS).obj (laterStageChart B S hS D hD hAffine
-        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
         s₁).obj.left, ⊤))
     (hx : gpb (limToStage B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁) x =
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁) x =
       limMatrix B S hS D hSize hHomSize hD hAffine W E he k l a b) :
     gpb (sbcProj (limitProjection B S hS D hSize hHomSize hD hAffine s₂.left) (rep_limitProjection
         B S hS D hSize hHomSize hD hAffine s₂.left) (laterStageChart B S hS D hD hAffine
-        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂))
+        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂))
         (gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S
-            hS D hD j).obj (W k) (W l)) d) x) =
+            hS D hD j).1 (W k) (W l)) d) x) =
       trans he ((stageToLim B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫ ((sbl B S hS D hSize hHomSize
-          hD hAffine).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k)
+          (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫ ((sbl B S hS D hSize hHomSize
+          hD hAffine).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k)
           (W l)))) ((stageToLim B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫ ((sbl B S hS D hSize hHomSize
-          hD hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k)
+          (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫ ((sbl B S hS D hSize hHomSize
+          hD hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k)
           (W l)))) a b := by
   have e5 : (stageToLim B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
       s₂).hom.left ≫ limToStage B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁ =
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁ =
       sbcProj (limitProjection B S hS D hSize hHomSize hD hAffine s₂.left) (rep_limitProjection B
           S hS D hSize hHomSize hD hAffine s₂.left) (laterStageChart B S hS D hD hAffine
-          (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫
+          (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫
         stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D
-            hD j).obj (W k) (W l)) d :=
+            hD j).1 (W k) (W l)) d :=
     (congrArg (_ ≫ ·) (limToStage_stageToStage B S hS D hSize hHomSize hD hAffine
-        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
-            d)).symm.trans
+        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) d)).symm.trans
       ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
         (stageToLim_limToStage B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-            (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂)))
+            (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂)))
   refine (gpb_comp _ _ x).symm.trans ?_
   refine (congrArg (fun t => gpb t x) e5.symm).trans ?_
   refine (gpb_comp _ _ x).trans ?_
   refine (congrArg (gpb (stageToLim B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂).hom.left) hx).trans ?_
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂).hom.left) hx).trans ?_
   exact gpb_trans B S hS D hSize hHomSize hD hAffine W E he (stageToLim B S hS D hSize hHomSize hD
-      hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+      hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
       s₂) ((sbl B S hS D hSize hHomSize hD hAffine).map (SmallEtale.prodFst B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))) ((sbl B S hS D hSize hHomSize hD
-      hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))) ((sbl B S hS D hSize hHomSize hD
+      hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       l))) a b
 
 /-- Restricting a frame of `E` along `stageToLim` and then along the second projection is
@@ -678,61 +669,61 @@ restricting it along the composite. -/
 theorem res_stageToLim_prodSnd {s₂ : Over j} (k l : K) (b : Fin (n l)) :
     res (sval E) ((smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine
         s₂.left) (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).map ((sbs B S
-        hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj
+        hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1
         (W k) (W l)))) (res (sval E) (stageToLim B S hS D hSize hHomSize hD hAffine (W l) s₂) (e l
         b)) =
       res (sval E) ((stageToLim B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫ (sbl B S hS D hSize hHomSize hD
-          hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+          (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫ (sbl B S hS D hSize hHomSize hD
+          hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
           l))) (e l b) :=
   (res_comp _ _ _ _).symm.trans (congrArg (fun t => res (sval E) t (e l b))
     (stageToLim_naturality_sbs B S hS D hSize hHomSize hD hAffine (T := (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))) (SmallEtale.prodSnd B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂))
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))) (SmallEtale.prodSnd B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂))
 
 /-- The transition matrix of the frames of `E` along the composites with `stageToLim` is given by
 the coordinates of the frames restricted along `stageToLim`. -/
 theorem trans_stageToLim_eq_coord_restrict {s₂ : Over j} (k l : K) (a : Fin (n k))
     (b : Fin (n l)) :
     trans he ((stageToLim B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫ ((sbl B S hS D hSize hHomSize hD
-        hAffine).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫ ((sbl B S hS D hSize hHomSize hD
+        hAffine).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l)))) ((stageToLim B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫ ((sbl B S hS D hSize hHomSize hD
-        hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫ ((sbl B S hS D hSize hHomSize hD
+        hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l)))) a b =
       ((he k).restrict (stageToLim B S hS D hSize hHomSize hD hAffine (W k)
           s₂)).coord ((smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine
           s₂.left) (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).map ((sbs B S
-          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj
+          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1
           (W k) (W l))))
         (res (sval E) ((smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine
             s₂.left) (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).map ((sbs B
             S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-            j).obj (W k) (W l)))) (res (sval E) (stageToLim B S hS D hSize hHomSize hD hAffine (W l)
+            j).1 (W k) (W l)))) (res (sval E) (stageToLim B S hS D hSize hHomSize hD hAffine (W l)
             s₂) (e l b))) a := by
   refine Eq.trans ?_ (congrFun (IsFrame.coord_restrict (he k) (stageToLim B S hS D hSize hHomSize
       hD hAffine (W k) s₂)
     ((smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)
         (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).map ((sbs B S hS D hD
-        hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l))))
     (res (sval E) ((smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine
         s₂.left) (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).map ((sbs B S
-        hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj
+        hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1
         (W k) (W l)))) (res (sval E) (stageToLim B S hS D hSize hHomSize hD hAffine (W l) s₂) (e l
         b)))) a).symm
   have e3 : (smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)
       (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).map ((sbs B S hS D hD
-      hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+      hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       l))) ≫ (stageToLim B S hS D hSize hHomSize hD hAffine (W k) s₂) = (stageToLim B S hS D hSize
-      hHomSize hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k)
+      hHomSize hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k)
       (W l)) s₂) ≫ (sbl B S hS D hSize hHomSize hD hAffine).map (SmallEtale.prodFst B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) :=
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) :=
     stageToLim_naturality_sbs B S hS D hSize hHomSize hD hAffine (T := (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))) (SmallEtale.prodFst B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂
-  change (he k).coord _ _ a = (he k).coord _ _ a
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))) (SmallEtale.prodFst B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂
+  show (he k).coord _ _ a = (he k).coord _ _ a
   rw [res_stageToLim_prodSnd B S hS D hSize hHomSize hD hAffine W E k l b, e3]
 
 /-- The coordinates of the frames of `E`, restricted to the base changes of a later stage, are the
@@ -740,25 +731,25 @@ pullbacks of descended transition matrices. -/
 theorem coord_restrict_stageToLim {s₁ s₂ : Over j} (d : s₂ ⟶ s₁) (k l : K) (a : Fin (n k))
     (b : Fin (n l))
     (x : Γ((BigFppfOver.toScheme B S hS).obj (laterStageChart B S hS D hD hAffine
-        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
         s₁).obj.left, ⊤))
     (hx : gpb (limToStage B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁) x =
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁) x =
       limMatrix B S hS D hSize hHomSize hD hAffine W E he k l a b) :
     gpb (sbcProj (limitProjection B S hS D hSize hHomSize hD hAffine s₂.left) (rep_limitProjection
         B S hS D hSize hHomSize hD hAffine s₂.left) (laterStageChart B S hS D hD hAffine
-        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂))
+        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂))
         (gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S
-            hS D hD j).obj (W k) (W l)) d) x) =
+            hS D hD j).1 (W k) (W l)) d) x) =
       ((he k).restrict (stageToLim B S hS D hSize hHomSize hD hAffine (W k)
           s₂)).coord ((smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine
           s₂.left) (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).map ((sbs B S
-          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj
+          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1
           (W k) (W l))))
         (res (sval E) ((smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine
             s₂.left) (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).map ((sbs B
             S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-            j).obj (W k) (W l)))) (res (sval E) (stageToLim B S hS D hSize hHomSize hD hAffine (W l)
+            j).1 (W k) (W l)))) (res (sval E) (stageToLim B S hS D hSize hHomSize hD hAffine (W l)
             s₂) (e l b))) a :=
   (gpb_sbcProj_stageToStage_eq_trans B S hS D hSize hHomSize hD hAffine W E he d k l a b x hx).trans
     (trans_stageToLim_eq_coord_restrict B S hS D hSize hHomSize hD hAffine W E he k l a b)
@@ -770,29 +761,29 @@ end Comparison
 section Descent
 
 variable {K : Type} [Fintype K] [DecidableEq K]
-  (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj) {n : K → ℕ}
+  (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1) {n : K → ℕ}
 
 /-- The sheaf condition of the structure sheaf of an algebraic space, on underlying sets. -/
 theorem isSheaf_structureSheaf_forget (X : AlgebraicSpaces B S hS) :
-    Presieve.IsSheaf (SmallEtale.topology B S hS X.obj)
-      ((structureSheaf B S hS X.obj X.property).obj ⋙ CategoryTheory.forget CommRingCat) :=
+    Presieve.IsSheaf (SmallEtale.topology B S hS X.1)
+      ((structureSheaf B S hS X.1 X.2).obj ⋙ CategoryTheory.forget CommRingCat) :=
   (isSheaf_iff_isSheaf_of_type _ _).mp
-    (Presheaf.isSheaf_comp_of_isSheaf _ _ _ (structureSheaf B S hS X.obj X.property).property)
+    (Presheaf.isSheaf_comp_of_isSheaf _ _ _ (structureSheaf B S hS X.1 X.2).property)
 
 /-- Matrices of regular functions on the base changes of the products to a stage, moved to a
 later stage. -/
 def descMatrix {s₁ s₂ : Over j} (d : s₂ ⟶ s₁) (x : ∀ k l, Fin (n k) → Fin (n l) →
     Γ((BigFppfOver.toScheme B S hS).obj (laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B
-    S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁).obj.left, ⊤)) :
+    S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁).obj.left, ⊤)) :
     ∀ k l, Fin (n k) → Fin (n l) → Γ((BigFppfOver.toScheme B S hS).obj (laterStageChart B S hS D
-        hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+        hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
         s₂).obj.left, ⊤) :=
   fun k l a b => gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) d) (x k l a b)
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) d) (x k l a b)
 
 variable {s₁ s₂ : Over j} (d : s₂ ⟶ s₁) (x : ∀ k l, Fin (n k) → Fin (n l) →
     Γ((BigFppfOver.toScheme B S hS).obj (laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B
-    S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁).obj.left, ⊤))
+    S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁).obj.left, ⊤))
 
 omit [DecidableEq K] [IsCofiltered I] in
 /-- If the descended matrices restrict to the identity on the diagonals at a later stage, the
@@ -821,39 +812,35 @@ there satisfies the cocycle condition. -/
 theorem stageGlueData_cocycle
     (hcoc : ∀ k l m (a : Fin (n k)) (b : Fin (n m)),
       gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS
-          D hD j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l)
+          D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l)
           (W m))) d) (∑ z,
         gpb ((sbs B S hS D hD hAffine s₁).map (tripPair₁₂ B S hS D hD W k l m)).hom.left (x k l a
             z) *
         gpb ((sbs B S hS D hD hAffine s₁).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S
-            hS D hD j).obj (W k)
-                (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W
+            hS D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W
             l) (W m)))).hom.left
           (x l m z b)) =
       gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS
-          D hD j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l)
+          D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l)
           (W m))) d)
         (gpb ((sbs B S hS D hD hAffine s₁).map (tripPair₁₃ B S hS D hD W k l m)).hom.left (x k m a
             b))) :
     (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD hAffine W d x)).Cocycle := by
   refine GlueData.cocycle_of_triple _
     (fun k l m => laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))) s₂)
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))) s₂)
     (fun k l m => (sbs B S hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace
-        B S hS D hD j).obj (W k)
-            (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W
+        B S hS D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W
         l) (W m))))
     (fun k l m => (sbs B S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace
-        B S hS D hD j).obj (W k)
-            (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W
+        B S hS D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W
         l) (W m))) ≫ (sbs B S hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))
+        (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))
     (fun k l m => (sbs B S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace
-        B S hS D hD j).obj (W k)
-            (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W
+        B S hS D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W
         l) (W m))) ≫ (sbs B S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))
+        (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))
     (fun k l m T a b c => stageGlueData_triple_lift B S hS D hD hAffine s₂ n (descMatrix B S hS D
         hD hAffine W d x) k l m a b c)
     (fun k l m a b => ?_)
@@ -869,25 +856,25 @@ theorem stageGlueData_cocycle
     (gpb_stageToStage_map B S hS D hD hAffine (tripPair₁₂ B S hS D hD W k l m) d
       (x k l a z)).symm
     (gpb_stageToStage_map B S hS D hD hAffine
-      (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B
-          S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))) d (x l m z b)).symm).trans ?_
+      (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B
+          S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))) d (x l m z b)).symm).trans ?_
   refine Eq.trans ?_ (gpb_stageToStage_map B S hS D hD hAffine (tripPair₁₃ B S hS D hD W k l m) d
     (x k m a b))
   refine Eq.trans ?_ (hcoc k l m a b)
   exact ((map_sum (gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace
-      B S hS D hD j).obj (W l) (W m))) d)) _ _).trans
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace
+      B S hS D hD j).1 (W l) (W m))) d)) _ _).trans
     (Finset.sum_congr rfl fun z _ => map_mul (gpb (stageToStage B S hS D hD hAffine
-        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj
-        B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))) d)) _ _)).symm
+        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj
+        B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))) d)) _ _)).symm
 
 variable {W d x} in
 /-- The glued module at a later stage. -/
 def stageGlueModule (_hU : (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD
     hAffine W d x)).Unit) (_hC : (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD
     hAffine W d x)).Cocycle) :
-    Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD s₂.left).obj (stageAlgebraicSpace B S hS
-        D hD s₂.left).property :=
+    Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD s₂.left).1 (stageAlgebraicSpace B S hS
+        D hD s₂.left).2 :=
   (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD hAffine W d
       x)).module (isSheaf_structureSheaf_forget B S hS (stageAlgebraicSpace B S hS D hD s₂.left))
 
@@ -918,9 +905,9 @@ theorem stageGlueModule_coord (hU : (stageGlueData B S hS D hD hAffine W s₂ n 
     hD hAffine W d x)).Cocycle) (k l : K) (a : Fin (n k))
     (b : Fin (n l)) :
     (isFrame_stageGlueModule B S hS D hD hAffine hU hC k).coord ((sbs B S hS D hD hAffine s₂).map
-        (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)))
+        (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)))
         (res (sval (stageGlueModule B S hS D hD hAffine hU hC)) ((sbs B S hS D hD hAffine s₂).map
-            (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)))
+            (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)))
             (stageGlueFrame B S hS D hD hAffine hU hC l b)) a =
       descMatrix B S hS D hD hAffine W d x k l a b :=
   (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD hAffine W d
@@ -930,7 +917,7 @@ omit [Fintype K] [DecidableEq K] in
 /-- The comparison map of a small base change, on global sections of a chart, is pullback along
 the projection. -/
 theorem smallBaseChangeSharp_app_eq_gpb {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
     (z : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)) :
     ((smallBaseChangeSharp B S hS f hf).hom.app (op V)).hom z = gpb (sbcProj f hf V) z :=
   rfl
@@ -940,7 +927,7 @@ variable (W) in
 /-- A pair of morphisms into the base changes to the limit of two charts lifts to the base change
 of their product. -/
 theorem stage_lift_limit (s₂ : Over j) (V : SmallEtale B S hS
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj) (k l : K)
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1) (k l : K)
     (h : V ⟶ (smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)
         (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).obj (laterStageChart B S
         hS D hD hAffine (W k) s₂)) (h' : V ⟶ (smallBaseChange B S hS (limitProjection B S hS D
@@ -948,15 +935,15 @@ theorem stage_lift_limit (s₂ : Over j) (V : SmallEtale B S hS
         s₂.left)).obj (laterStageChart B S hS D hD hAffine (W l) s₂)) :
     ∃ t : V ⟶ (smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)
         (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).obj (laterStageChart B S
-        hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l)) s₂),
       t ≫ (smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)
           (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).map ((sbs B S hS D hD
-          hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k)
+          hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k)
           (W l))) = h ∧ t ≫ (smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD
           hAffine s₂.left) (rep_limitProjection B S hS D hSize hHomSize hD hAffine
           s₂.left)).map ((sbs B S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))) = h' := by
+          (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))) = h' := by
   obtain ⟨t, ht₁, ht₂⟩ := BinaryFan.IsLimit.lift' (isLimitSmallBaseChangeOfIsLimit
       (limitProjection B S hS D hSize hHomSize hD hAffine s₂.left) (rep_limitProjection B S hS D
       hSize hHomSize hD hAffine s₂.left)
@@ -967,15 +954,14 @@ omit [Fintype K] [DecidableEq K] [IsCofiltered I] in
 variable (W) in
 /-- A pair of morphisms into the base changes to a stage of two charts lifts to the base change of
 their product. -/
-theorem stage_lift (s₂ : Over j) (V : SmallEtale B S hS
-    (stageAlgebraicSpace B S hS D hD s₂.left).obj)
+theorem stage_lift (s₂ : Over j) (V : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD s₂.left).1)
     (k l : K) (h : V ⟶ (laterStageChart B S hS D hD hAffine (W k) s₂)) (h' : V ⟶ (laterStageChart
         B S hS D hD hAffine (W l) s₂)) :
     ∃ t : V ⟶ (laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace
-        B S hS D hD j).obj (W k) (W l)) s₂), t ≫ (sbs B S hS D hD hAffine
-        s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        B S hS D hD j).1 (W k) (W l)) s₂), t ≫ (sbs B S hS D hD hAffine
+        s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l)) = h ∧ t ≫ (sbs B S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) = h' := by
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) = h' := by
   obtain ⟨t, ht₁, ht₂⟩ := BinaryFan.IsLimit.lift'
     (stageProdIsLimit B S hS D hD hAffine s₂ (W k) (W l)) h h'
   exact ⟨t, ht₁, ht₂⟩
@@ -985,12 +971,12 @@ omit [DecidableEq K] in
 /-- The transition matrices of the frames of the glued module, pulled back to the limit, are the
 coordinates of the restricted frames of `E`. -/
 theorem stageGlueModule_hcoord
-    (E : Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property)
+    (E : Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2)
     {e : ∀ k, Fin (n k) → (sval E).obj (op (limChart B S hS D hSize hHomSize hD hAffine (W k)))}
     (he : ∀ k, IsFrame (sval E) (e k))
     (hx : ∀ k l a b, gpb (limToStage B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁) (x k l a b) =
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁) (x k l a b) =
       limMatrix B S hS D hSize hHomSize hD hAffine W E he k l a b)
     (hU : (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD hAffine W d
         x)).Unit) (hC : (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD hAffine
@@ -998,27 +984,27 @@ theorem stageGlueModule_hcoord
     ((smallBaseChangeSharp B S hS (limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)
         (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).hom.app (op
         (laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S
-        hS D hD j).obj (W k) (W l)) s₂))).hom
+        hS D hD j).1 (W k) (W l)) s₂))).hom
         ((isFrame_stageGlueModule B S hS D hD hAffine hU hC k).coord ((sbs B S hS D hD hAffine
-            s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)))
+            s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)))
           (res (sval (stageGlueModule B S hS D hD hAffine hU hC)) ((sbs B S hS D hD hAffine
-              s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+              s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
               l))) (stageGlueFrame B S hS D hD hAffine hU hC l b)) a) =
       ((he k).restrict (stageToLim B S hS D hSize hHomSize hD hAffine (W k)
           s₂)).coord ((smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine
           s₂.left) (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).map ((sbs B S
-          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj
+          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1
           (W k) (W l))))
         (res (sval E) ((smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine
             s₂.left) (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).map ((sbs B
             S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-            j).obj (W k) (W l)))) (res (sval E) (stageToLim B S hS D hSize hHomSize hD hAffine (W l)
+            j).1 (W k) (W l)))) (res (sval E) (stageToLim B S hS D hSize hHomSize hD hAffine (W l)
             s₂) (e l b))) a :=
   (smallBaseChangeSharp_app_eq_gpb B S hS (limitProjection B S hS D hSize hHomSize hD hAffine
       s₂.left) (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left) _ _).trans
     ((congrArg (gpb (sbcProj (limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)
         (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left) (laterStageChart B S hS D
-        hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+        hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
         s₂)))
       (stageGlueModule_coord B S hS D hD hAffine hU hC k l a b)).trans
     (coord_restrict_stageToLim B S hS D hSize hHomSize hD hAffine W E he d k l a b (x k l a b)
@@ -1027,7 +1013,7 @@ theorem stageGlueModule_hcoord
 omit [Fintype K] [DecidableEq K] [IsCofiltered I] in
 /-- The base changes of jointly surjective charts to a stage cover it. -/
 theorem coversTop_stageChart (hW : PointsCover W) (s₂ : Over j) :
-    (SmallEtale.topology B S hS (stageAlgebraicSpace B S hS D hD s₂.left).obj).CoversTop
+    (SmallEtale.topology B S hS (stageAlgebraicSpace B S hS D hD s₂.left).1).CoversTop
       (fun k => (laterStageChart B S hS D hD hAffine (W k) s₂)) :=
   coversTop_of_pointsCover (pointsCover_smallBaseChange (stageTransition B S hS D hD s₂.hom)
     (rep_stageTransition B S hS D hD hAffine s₂.hom) hW)
@@ -1037,7 +1023,7 @@ omit [Fintype K] [DecidableEq K] in
 it. -/
 theorem coversTop_stageLimChart (hW : PointsCover W) (s₂ : Over j) :
     (SmallEtale.topology B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD
-        hAffine).obj).CoversTop
+        hAffine).1).CoversTop
       (fun k => (smallBaseChange B S hS (limitProjection B S hS D hSize hHomSize hD hAffine
           s₂.left) (rep_limitProjection B S hS D hSize hHomSize hD hAffine s₂.left)).obj
           (laterStageChart B S hS D hD hAffine (W k) s₂)) :=
@@ -1050,12 +1036,12 @@ variable (W d x) in
 omit [DecidableEq K] in
 /-- **The glued module pulls back to `E`.** -/
 theorem nonempty_iso_stageGlueModule (hW : PointsCover W)
-    (E : Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property)
+    (E : Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2)
     {e : ∀ k, Fin (n k) → (sval E).obj (op (limChart B S hS D hSize hHomSize hD hAffine (W k)))}
     (he : ∀ k, IsFrame (sval E) (e k))
     (hx : ∀ k l a b, gpb (limToStage B S hS D hSize hHomSize hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁) (x k l a b) =
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁) (x k l a b) =
       limMatrix B S hS D hSize hHomSize hD hAffine W E he k l a b)
     (hU : (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD hAffine W d
         x)).Unit) (hC : (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD hAffine
@@ -1071,10 +1057,10 @@ theorem nonempty_iso_stageGlueModule (hW : PointsCover W)
     (fun k => (he k).restrict (stageToLim B S hS D hSize hHomSize hD hAffine (W k) s₂))
     (coversTop_stageLimChart B S hS D hSize hHomSize hD hAffine hW s₂)
     (P := fun k l => laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂)
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂)
     (p₁ := fun k l => (sbs B S hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))) (p₂ := fun k l => (sbs B S hS D hD
-        hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))) (p₂ := fun k l => (sbs B S hS D hD
+        hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l)))
     (stage_lift_limit B S hS D hSize hHomSize hD hAffine W s₂)
     (fun k l a b => ?_)
@@ -1082,36 +1068,35 @@ theorem nonempty_iso_stageGlueModule (hW : PointsCover W)
   have H := stageGlueModule_hcoord B S hS D hSize hHomSize hD hAffine W d x E he hx hU hC k l a b
   convert H using 3
 
-omit [Fintype K] [DecidableEq K] in
+omit [DecidableEq K] in
 include hZ hQc hQs in
 /-- **A module with frames on the base changes of finitely many charts descends to a stage.** -/
-theorem exists_stage_model_of_frames [Finite K]
+theorem exists_stage_model_of_frames
     (hWqc : ∀ k, IsQuasiCompactSpace B S hS (yoneda.obj (W k).obj.left))
     (hWqs : ∀ k, IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj (W k).obj.left))
     (hW : PointsCover W)
-    (E : Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property)
+    (E : Modules.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2)
     {n : K → ℕ}
     {e : ∀ k, Fin (n k) → (sval E).obj (op (limChart B S hS D hSize hHomSize hD hAffine (W k)))}
     (he : ∀ k, IsFrame (sval E) (e k)) :
-    ∃ (s : Over j) (M : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD s.left).obj
-        (stageAlgebraicSpace B S hS D hD s.left).property),
+    ∃ (s : Over j) (M : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD s.left).1
+        (stageAlgebraicSpace B S hS D hD s.left).2),
       (∀ k, ∃ e' : Fin (n k) → (sval M).obj (op (laterStageChart B S hS D hD hAffine (W k) s)),
         IsFrame (sval M) e') ∧
       Nonempty (E ≅ (modulePullback B S hS
         (limitProjection B S hS D hSize hHomSize hD hAffine s.left)).obj M) := by
   classical
-  have := Fintype.ofFinite K
   have hPqc : ∀ k l, IsQuasiCompactSpace B S hS
-      (yoneda.obj (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+      (yoneda.obj (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
           l)).obj.left) := fun k l =>
     isQuasiCompactSpace_prodObj hZ (hD j) (hQs j) (hWqc k) (hWqc l)
   have hPqs : ∀ k l, IsAbsolutelyQuasiSeparated B S hS hZ
-      (yoneda.obj (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+      (yoneda.obj (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
           l)).obj.left) := fun k l =>
     isAbsolutelyQuasiSeparated_prodObj hZ (hD j) (hWqs k) (hWqs l)
   obtain ⟨s₁, x, hx⟩ := exists_common_stage_matrix B S hS hZ D hSize hHomSize hD hAffine hQc hQs n
-    (fun k l => SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+    (fun k l => SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l)) hPqc hPqs (limMatrix B S hS D hSize hHomSize hD hAffine W E he)
   obtain ⟨sᵤ, dᵤ, hdᵤ⟩ := exists_common_stage_eq_family B S hS hZ D hSize hHomSize hD hAffine hQc
     hQs (fun k => Fin (n k) × Fin (n k)) W hWqc hWqs
@@ -1124,16 +1109,16 @@ theorem exists_stage_model_of_frames [Finite K]
       split_ifs <;> simp)
   obtain ⟨s_c, d_c, hd_c⟩ := exists_common_stage_eq_triple B S hS hZ D hSize hHomSize hD hAffine
     hQc hQs (fun k _ m => Fin (n k) × Fin (n m)) (fun k l m => SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))
     (fun k l m => isQuasiCompactSpace_prodObj hZ (hD j) (hQs j) (hWqc _) (hPqc _ _))
     (fun k l m => isAbsolutelyQuasiSeparated_prodObj hZ (hD j) (hWqs _) (hPqs _ _))
     (fun k l m c => ∑ z,
       gpb ((sbs B S hS D hD hAffine s₁).map (tripPair₁₂ B S hS D hD W k l m)).hom.left
         (x k l c.1 z) *
       gpb ((sbs B S hS D hD hAffine s₁).map
-        (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj
-            B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))).hom.left
+        (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj
+            B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))).hom.left
         (x l m z c.2))
     (fun k l m c =>
       gpb ((sbs B S hS D hD hAffine s₁).map (tripPair₁₃ B S hS D hD W k l m)).hom.left
@@ -1145,8 +1130,8 @@ theorem exists_stage_model_of_frames [Finite K]
         · exact gpb_limToStage_map_of_eq B S hS D hSize hHomSize hD hAffine
             (tripPair₁₂ B S hS D hD W k l m) s₁ _ (hx _ _ _ _)
         · exact gpb_limToStage_map_of_eq B S hS D hSize hHomSize hD hAffine
-            (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k)
-              (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))) s₁ _
+            (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k)
+              (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))) s₁ _
             (hx _ _ _ _)
       · exact (gpb_limToStage_map_of_eq B S hS D hSize hHomSize hD hAffine
           (tripPair₁₃ B S hS D hD W k l m) s₁ _ (hx _ _ _ _)).symm)
@@ -1163,23 +1148,23 @@ theorem exists_stage_model_of_frames [Finite K]
     exact gpb_stageToStage_eq_of_comp B S hS D hD hAffine (W k) dᵤ e₁ hdu (hdᵤ k (a, b))
   have hcoc : ∀ k l m (a : Fin (n k)) (b : Fin (n m)),
       gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS
-          D hD j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l)
+          D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l)
           (W m))) d) (∑ z,
         gpb ((sbs B S hS D hD hAffine s₁).map (tripPair₁₂ B S hS D hD W k l m)).hom.left
           (x k l a z) *
         gpb ((sbs B S hS D hD hAffine s₁).map
-          (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k)
-              (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W
+          (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k)
+              (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W
               m)))).hom.left (x l m z b)) =
       gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS
-          D hD j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l)
+          D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l)
           (W m))) d)
         (gpb ((sbs B S hS D hD hAffine s₁).map (tripPair₁₃ B S hS D hD W k l m)).hom.left
           (x k m a b)) := by
     intro k l m a b
     exact gpb_stageToStage_eq_of_comp B S hS D hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))) d_c e₂ hdc
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))) d_c e₂ hdc
       (hd_c k l m (a, b))
   have hU := stageGlueData_unit B S hS D hD hAffine W d x hunit
   have hC := stageGlueData_cocycle B S hS D hD hAffine W d x hcoc

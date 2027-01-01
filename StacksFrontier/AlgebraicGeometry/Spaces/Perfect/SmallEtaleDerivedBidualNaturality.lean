@@ -27,12 +27,6 @@ model is natural, and the canonical map to the double dual of the model is natur
 * [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -60,8 +54,7 @@ theorem smallEtaleDerivedDualMap_eq
     (u : K ⟶ K') :
     smallEtaleDerivedDualMap B S hS X u =
       (smallEtaleModelDerivedEquivalence B S hS X).inverse.map
-        (((RingedSite.derivedSheafHomBifunctor
-            (smallEtaleModelRingedSite B S hS X.obj X.property)).map
+        (((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
           ((smallEtaleModelDerivedEquivalence B S hS X).functor.map u).op).app
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj
               ((DerivedCategory.singleFunctor _ 0).obj
@@ -124,15 +117,15 @@ theorem transportedBidualIso_hom_naturality
   simp only [Functor.map_comp, Functor.FullyFaithful.preimageIso_hom,
     Functor.FullyFaithful.map_preimage, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom,
     Iso.symm_hom, asIso_inv, Iso.op_inv, Category.assoc]
-  change _ ≫ (DI _).hom ≫ dM (DI K').inv ≫ _ = (DI _).hom ≫ dM (DI K).inv ≫ _ ≫ _
+  show _ ≫ (DI _).hom ≫ dM (DI K').inv ≫ _ = (DI _).hom ≫ dM (DI K).inv ≫ _ ≫ _
   rw [← Category.assoc, transportedDualIso_hom_naturality e H O OM s du, Category.assoc]
-  change (DI _).hom ≫ dM (e.functor.map du) ≫ dM (DI K').inv ≫ _ = _
+  show (DI _).hom ≫ dM (e.functor.map du) ≫ dM (DI K').inv ≫ _ = _
   rw [← Category.assoc (dM _), ← hdM, hEu, Iso.inv_hom_id_assoc, hdM]
   simp only [Category.assoc]
   congr 2
   have h := hb (e.functor.map u)
   rw [IsIso.eq_inv_comp, ← Category.assoc]
-  change (b (e.functor.obj K) ≫ (H.map ((H.map (e.functor.map u).op).app OM).op).app OM) ≫ _ = _
+  show (b (e.functor.obj K) ≫ (H.map ((H.map (e.functor.map u).op).app OM).op).app OM) ≫ _ = _
   rw [← h, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
 end Transport
@@ -145,42 +138,42 @@ theorem smallEtaleModelDerivedDualIso_hom_naturality
         (smallEtaleDerivedDualMap B S hS X u) ≫
       (smallEtaleModelDerivedDualIso B S hS X K).hom =
     (smallEtaleModelDerivedDualIso B S hS X K').hom ≫
-      ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property)).map
+      ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
         ((smallEtaleModelDerivedEquivalence B S hS X).functor.map u).op).app
-          (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property)) :=
+          (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2)) :=
   transportedDualIso_hom_naturality (smallEtaleModelDerivedEquivalence B S hS X)
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
     ((DerivedCategory.singleFunctor _ 0).obj
       (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)))
-    (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2))
     (smallEtaleModelDerivedStructureSheafIso B S hS X) u
 
 /-- **The double dual isomorphism of a perfect object is natural.**  For a morphism `u : K ⟶ K'`
 of perfect objects of `D(𝒪_X)`, `u^∨∨ ≫ (K'^∨∨ ≅ K') = (K^∨∨ ≅ K) ≫ u`. -/
 theorem smallEtaleDerivedBidualIso_hom_naturality
     {K K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) K)
-    (hK' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) K') (u : K ⟶ K') :
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) K)
+    (hK' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) K') (u : K ⟶ K') :
     smallEtaleDerivedDualMap B S hS X (smallEtaleDerivedDualMap B S hS X u) ≫
         (smallEtaleDerivedBidualIso B S hS X K' hK').hom =
       (smallEtaleDerivedBidualIso B S hS X K hK).hom ≫ u := by
   have := RingedSite.isIso_derivedBidual_of_isPerfect
-    (smallEtaleModelRingedSite B S hS X.obj X.property)
+    (smallEtaleModelRingedSite B S hS X.1 X.2)
     (Stacks.SheafOfModules.canonicalDerivedTensorProduct _) _
     (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X K hK)
   have := RingedSite.isIso_derivedBidual_of_isPerfect
-    (smallEtaleModelRingedSite B S hS X.obj X.property)
+    (smallEtaleModelRingedSite B S hS X.1 X.2)
     (Stacks.SheafOfModules.canonicalDerivedTensorProduct _) _
     (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X K' hK')
   exact transportedBidualIso_hom_naturality (smallEtaleModelDerivedEquivalence B S hS X)
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
     ((DerivedCategory.singleFunctor _ 0).obj
       (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)))
-    (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2))
     (smallEtaleModelDerivedStructureSheafIso B S hS X)
-    (RingedSite.derivedBidual (smallEtaleModelRingedSite B S hS X.obj X.property)
+    (RingedSite.derivedBidual (smallEtaleModelRingedSite B S hS X.1 X.2)
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.obj X.property)))
+        (smallEtaleModelRingedSite B S hS X.1 X.2)))
     (fun f => RingedSite.derivedBidual_naturality _ _ f) u
 
 end AlgebraicGeometry.Space

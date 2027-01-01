@@ -93,11 +93,11 @@ closure of the extension of every weak ideal of definition of the source is open
 ideals of definition of the source are cofinal among the preimages of the open ideals of the
 target, so the basis condition is automatic. -/
 private theorem isTaut_iff_isOpen_closure_map_weakIdeal (φ : A →+* C) (hφ : Continuous φ)
-    (hA : TopologicalRing.IsWeaklyAdmissible A) :
+    (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C) :
     RingHom.IsTaut φ ↔ ∀ I : Ideal A, TopologicalRing.IsWeakIdealOfDefinition I →
       IsOpen (Ideal.closure (I.map φ) : Set C) := by
   refine ⟨fun h I hI ↦ h.1 I hI.1, fun h ↦ ?_⟩
-  refine (RingHom.isTaut_iff_hasBasis_isWeakIdealOfDefinition φ hφ hA).2 ⟨fun I hI ↦
+  refine (RingHom.isTaut_iff_hasBasis_isWeakIdealOfDefinition φ hφ hA hC).2 ⟨fun I hI ↦
     isWeakIdealOfDefinition_of_isOpen_of_le_topologicalNilradical (h I hI)
       (TopologicalRing.closure_map_le_topologicalNilradical φ hφ I
         (TopologicalRing.le_topologicalNilradical_of_isWeakIdealOfDefinition hI)), ?_⟩
@@ -197,7 +197,7 @@ private theorem isTaut_of_isPullback_formalSpectrumInclusion
         IsPullback p ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map q)
           (formalSpectrumMap hA f) (formalSpectrumInclusion D I)) :
     RingHom.IsTaut f.toRingHom := by
-  refine (isTaut_iff_isOpen_closure_map_weakIdeal f.toRingHom f.continuous hA).2 fun I hI ↦ ?_
+  refine (isTaut_iff_isOpen_closure_map_weakIdeal f.toRingHom f.continuous hA hC).2 fun I hI ↦ ?_
   let F := Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)
   let T := BigAffineFppf.inclusion B S hS
   let i : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } := ⟨I, hI⟩
@@ -210,11 +210,11 @@ private theorem isTaut_of_isPullback_formalSpectrumInclusion
   obtain ⟨V, p, q, hpb⟩ := hstage i
   obtain ⟨J, e, he⟩ :=
     exists_weakIdeal_of_isPullback_formalSpectrumInclusion B S hS hA hC D E f i V p q hpb
-  have hIJ : I.map f.toRingHom ≤ J.val :=
+  have hIJ : I.map f.toRingHom ≤ J.1 :=
     map_ideal_le_of_formalSpectrum_square B S hS hA D E f i J (e.inv ≫ q)
       (comp_eq_of_map_iso F e _ _ _ _ ξ he hpb.w)
   have hmin (K : Ideal C) (hK : TopologicalRing.IsWeakIdealOfDefinition K)
-      (hIK : I.map f.toRingHom ≤ K) : J.val ≤ K := by
+      (hIK : I.map f.toRingHom ≤ K) : J.1 ≤ K := by
     let k : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K } := ⟨K, hK⟩
     have hIK' := Ideal.map_le_iff_le_comap.mp hIK
     have hk : formalSpectrumInclusion E k ≫ formalSpectrumMap hA f =
@@ -225,12 +225,12 @@ private theorem isTaut_of_isPullback_formalSpectrumInclusion
       (F.preimage (l ≫ F.map e.hom)) ?_
     rw [F.map_preimage, Category.assoc, he]
     exact hpb.lift_fst _ _ hk
-  rw [closure_eq_of_isWeakIdealOfDefinition_least hC (I.map f.toRingHom) J.val
+  rw [closure_eq_of_isWeakIdealOfDefinition_least hC (I.map f.toRingHom) J.1
     (TopologicalRing.closure_map_le_topologicalNilradical f.toRingHom f.continuous I
       (TopologicalRing.le_topologicalNilradical_of_isWeakIdealOfDefinition hI)
       |>.trans' (fun _ hx ↦ subset_closure hx))
-    J.property hIJ hmin]
-  exact J.property.1
+    J.2 hIJ hmin]
+  exact J.2.1
 
 /-- **Stacks 0AN5**, the implication from its condition (1) to its condition (3): if the formal
 spectrum of a continuous homomorphism `φ : A ⟶ C` of weakly admissible topological rings over
@@ -256,7 +256,7 @@ theorem isTaut_of_isRepresentableByAlgebraicSpaces_formalSpectrumMap
   refine isTaut_of_isPullback_formalSpectrumInclusion B S hS hA hC D E f fun I ↦ ?_
   have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
       ((BigAffineFppf.inclusion B S hS).obj (D.stage I))) :=
-    inferInstanceAs (IsAffine (Spec (.of (A ⧸ I.val))))
+    inferInstanceAs (IsAffine (Spec (.of (A ⧸ I.1))))
   obtain ⟨V, p, q, hpb, -, -⟩ :=
     exists_affine_baseChange_of_isRepresentableByAlgebraicSpaces' B S hS
       (formalSpectrumMap hA f) (hasThickeningPresentation_formalSpectrum hC E)

@@ -37,8 +37,6 @@ base-ring datum `AlgebraicGeometry.Space.baseRingHomOfMap f` of `f`.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
@@ -61,7 +59,7 @@ variable {C : Type*} [Category C] {J : GrothendieckTopology C}
 
 /-- A global section of a sheaf of rings, as a global section of the free module of rank one. -/
 def unitSection (a : RingCat.sectionsSubring R.obj) : (SheafOfModules.unit R).sections :=
-  ⟨a.val, a.property⟩
+  ⟨a.1, a.2⟩
 
 /-- **Multiplication by a global section, as a morphism out of the free module of rank one.**
 The morphism `𝒪 ⟶ M` attached to `a • s` is multiplication by `a` on `𝒪` followed by the morphism
@@ -74,7 +72,7 @@ theorem unitHomEquiv_symm_smul (M : SheafOfModules.{u} R) (a : RingCat.sectionsS
   refine (SheafOfModules.unitHomEquiv M).injective ?_
   rw [Equiv.apply_symm_apply, SheafOfModules.unitHomEquiv_comp_apply, Equiv.apply_symm_apply]
   refine Subtype.ext (funext fun W => ?_)
-  change a.val W • s.eval W = ((SheafOfModules.unitHomEquiv M).symm s).val.app W (a.val W)
+  show a.1 W • s.eval W = ((SheafOfModules.unitHomEquiv M).symm s).val.app W (a.1 W)
   rw [unit_hom_val_app_eq_smul, CategoryTheory.Sheaf.unitHomEquiv_symm_val_app_one]
 
 end Stacks.Cohomology.SiteModules
@@ -89,8 +87,8 @@ variable (X : AlgebraicSpaces B S hS) {R : Type u} [CommRing R]
   (φ : R →+* modelGlobalFunctions B S hS X)
 
 /-- **Global sections read on the model are the morphisms out of `𝒪_X`.** -/
-def modelSectionsHomEquiv (F : Modules.{u, u} B S hS X.obj X.property) :
-    (baseRingGlobalSectionsModule B S hS X φ).obj F ≃ (unitModule B S hS X.property ⟶ F) where
+def modelSectionsHomEquiv (F : Modules.{u, u} B S hS X.1 X.2) :
+    (baseRingGlobalSectionsModule B S hS X φ).obj F ≃ (unitModule B S hS X.2 ⟶ F) where
   toFun s := (smallEtaleModelModulesEquiv B S hS X).fullyFaithfulFunctor.preimage
     ((SheafOfModules.unitHomEquiv ((smallEtaleModelModulesEquiv B S hS X).functor.obj F)).symm s)
   invFun v := SheafOfModules.unitHomEquiv ((smallEtaleModelModulesEquiv B S hS X).functor.obj F)
@@ -105,21 +103,20 @@ def modelSectionsHomEquiv (F : Modules.{u, u} B S hS X.obj X.property) :
       ((smallEtaleModelModulesEquiv B S hS X).fullyFaithfulFunctor.preimage_map v)
 
 /-- A morphism out of `𝒪_X` is multiplication of its value on the unit section. -/
-theorem unitModule_hom_val_app {F : Modules.{u, u} B S hS X.obj X.property} (v : unitModule B S hS
-    X.property ⟶ F)
-    (W : SmallEtale B S hS X.obj) (c : chartRing B S hS X.obj X.property W) :
-    v.val.app (op W) c = c • v.val.app (op W) (1 : chartRing B S hS X.obj X.property W) :=
+theorem unitModule_hom_val_app {F : Modules.{u, u} B S hS X.1 X.2} (v : unitModule B S hS X.2 ⟶ F)
+    (W : SmallEtale B S hS X.1) (c : chartRing B S hS X.1 X.2 W) :
+    v.val.app (op W) c = c • v.val.app (op W) (1 : chartRing B S hS X.1 X.2 W) :=
   unit_hom_val_app_eq_smul v (op W) c
 
 /-- The inverse of `AlgebraicGeometry.Space.modelSectionsHomEquiv` is additive. -/
-theorem modelSectionsHomEquiv_symm_add (F : Modules.{u, u} B S hS X.obj X.property)
-    (v w : unitModule B S hS X.property ⟶ F) :
+theorem modelSectionsHomEquiv_symm_add (F : Modules.{u, u} B S hS X.1 X.2)
+    (v w : unitModule B S hS X.2 ⟶ F) :
     (modelSectionsHomEquiv B S hS X φ F).symm (v + w) =
       (modelSectionsHomEquiv B S hS X φ F).symm v + (modelSectionsHomEquiv B S hS X φ F).symm w :=
   Subtype.ext (funext fun _ => rfl)
 
 /-- `AlgebraicGeometry.Space.modelSectionsHomEquiv` is additive. -/
-theorem modelSectionsHomEquiv_add (F : Modules.{u, u} B S hS X.obj X.property)
+theorem modelSectionsHomEquiv_add (F : Modules.{u, u} B S hS X.1 X.2)
     (s t : (baseRingGlobalSectionsModule B S hS X φ).obj F) :
     modelSectionsHomEquiv B S hS X φ F (s + t) =
       modelSectionsHomEquiv B S hS X φ F s + modelSectionsHomEquiv B S hS X φ F t := by
@@ -128,21 +125,20 @@ theorem modelSectionsHomEquiv_add (F : Modules.{u, u} B S hS X.obj X.property)
     Equiv.symm_apply_apply]
 
 /-- Multiplication by a global function, as an endomorphism of `𝒪_X`. -/
-def unitModuleMul (a : GlobalFunctionRing (structureSheaf B S hS X.obj X.property)) :
-    unitModule B S hS X.property ⟶ unitModule B S hS X.property :=
+def unitModuleMul (a : GlobalFunctionRing (structureSheaf B S hS X.1 X.2)) :
+    unitModule B S hS X.2 ⟶ unitModule B S hS X.2 :=
   (SheafOfModules.unitHomEquiv _).symm (unitSection a)
 
 /-- Multiplication by `a` sends the unit function to `a`. -/
-theorem unitModuleMul_val_app_one (a : GlobalFunctionRing (structureSheaf B S hS X.obj X.property))
-    (W : SmallEtale B S hS X.obj) :
-    (unitModuleMul B S hS X a).val.app (op W) (1 : chartRing B S hS X.obj X.property
-        W) = a.val (op W) :=
+theorem unitModuleMul_val_app_one (a : GlobalFunctionRing (structureSheaf B S hS X.1 X.2))
+    (W : SmallEtale B S hS X.1) :
+    (unitModuleMul B S hS X a).val.app (op W) (1 : chartRing B S hS X.1 X.2 W) = a.1 (op W) :=
   CategoryTheory.Sheaf.unitHomEquiv_symm_val_app_one _ (unitSection a) (op W)
 
 /-- The inverse of `AlgebraicGeometry.Space.modelSectionsHomEquiv` is restriction to the model
 followed by `SheafOfModules.unitHomEquiv`. -/
-theorem modelSectionsHomEquiv_symm_apply (F : Modules.{u, u} B S hS X.obj X.property)
-    (v : unitModule B S hS X.property ⟶ F) :
+theorem modelSectionsHomEquiv_symm_apply (F : Modules.{u, u} B S hS X.1 X.2)
+    (v : unitModule B S hS X.2 ⟶ F) :
     (modelSectionsHomEquiv B S hS X φ F).symm v =
       SheafOfModules.unitHomEquiv ((smallEtaleModelModulesEquiv B S hS X).functor.obj F)
         ((smallEtaleModelModulesEquiv B S hS X).functor.map v) :=
@@ -150,18 +146,16 @@ theorem modelSectionsHomEquiv_symm_apply (F : Modules.{u, u} B S hS X.obj X.prop
 
 /-- The value over an object of the model of the global section attached to `v : 𝒪_X ⟶ F` is the
 value of `v` on the unit function there. -/
-theorem modelSectionsHomEquiv_symm_val (F : Modules.{u, u} B S hS X.obj X.property)
-    (v : unitModule B S hS X.property ⟶ F) (V : (SmallModel.{u} (SmallEtale B S hS X.obj))ᵒᵖ) :
+theorem modelSectionsHomEquiv_symm_val (F : Modules.{u, u} B S hS X.1 X.2)
+    (v : unitModule B S hS X.2 ⟶ F) (V : (SmallModel.{u} (SmallEtale B S hS X.1))ᵒᵖ) :
     ((modelSectionsHomEquiv B S hS X φ F).symm v).val V =
       v.val.app (op ((smallEtaleModelEquiv B S hS X).inverse.obj V.unop))
-        (1 : chartRing B S hS X.obj X.property
-            ((smallEtaleModelEquiv B S hS X).inverse.obj V.unop)) :=
+        (1 : chartRing B S hS X.1 X.2 ((smallEtaleModelEquiv B S hS X).inverse.obj V.unop)) :=
   rfl
 
 /-- Restricted to the model, multiplication by a global function of `X` is multiplication by its
 restriction. -/
-theorem functor_map_unitModuleMul (a : GlobalFunctionRing
-    (structureSheaf B S hS X.obj X.property)) :
+theorem functor_map_unitModuleMul (a : GlobalFunctionRing (structureSheaf B S hS X.1 X.2)) :
     (smallEtaleModelModulesEquiv B S hS X).functor.map (unitModuleMul B S hS X a) =
       (SheafOfModules.unitHomEquiv
         (SheafOfModules.unit
@@ -176,8 +170,7 @@ theorem functor_map_unitModuleMul (a : GlobalFunctionRing
 the base-ring datum of `f : X ⟶ T`: precomposing with multiplication by the pullback of `r` is
 multiplication by `r`. -/
 theorem modelSectionsHomEquiv_symm_comp {T : BigFppfOver B S hS} (f : X ⟶ schemeSpace T)
-    (F : Modules.{u, u} B S hS X.obj X.property) (r : baseRing B S hS T) (v : unitModule B S hS
-        X.property ⟶ F) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (r : baseRing B S hS T) (v : unitModule B S hS X.2 ⟶ F) :
     (modelSectionsHomEquiv B S hS X (baseRingHomOfMap f) F).symm
         (unitModuleMul B S hS X (globalFunctionsOfMap f r) ≫ v) =
       r • (modelSectionsHomEquiv B S hS X (baseRingHomOfMap f) F).symm v := by
@@ -204,7 +197,7 @@ theorem modelSectionsHomEquiv_symm_comp {T : BigFppfOver B S hS} (f : X ⟶ sche
 /-- `AlgebraicGeometry.Space.modelSectionsHomEquiv` carries multiplication by `r` to precomposition
 with multiplication by the pullback of `r`. -/
 theorem modelSectionsHomEquiv_smul {T : BigFppfOver B S hS} (f : X ⟶ schemeSpace T)
-    (F : Modules.{u, u} B S hS X.obj X.property) (r : baseRing B S hS T)
+    (F : Modules.{u, u} B S hS X.1 X.2) (r : baseRing B S hS T)
     (s : (baseRingGlobalSectionsModule B S hS X (baseRingHomOfMap f)).obj F) :
     modelSectionsHomEquiv B S hS X (baseRingHomOfMap f) F (r • s) =
       unitModuleMul B S hS X (globalFunctionsOfMap f r) ≫
@@ -214,15 +207,15 @@ theorem modelSectionsHomEquiv_smul {T : BigFppfOver B S hS} (f : X ⟶ schemeSpa
     Equiv.symm_apply_apply]
 
 /-- The inverse of `AlgebraicGeometry.Space.modelSectionsHomEquiv` is natural in the module. -/
-theorem modelSectionsHomEquiv_symm_naturality {F G : Modules.{u, u} B S hS X.obj X.property}
-    (g : F ⟶ G) (v : unitModule B S hS X.property ⟶ F) :
+theorem modelSectionsHomEquiv_symm_naturality {F G : Modules.{u, u} B S hS X.1 X.2} (g : F ⟶ G)
+    (v : unitModule B S hS X.2 ⟶ F) :
     (modelSectionsHomEquiv B S hS X φ G).symm (v ≫ g) =
       (baseRingGlobalSectionsModule B S hS X φ).map g
         ((modelSectionsHomEquiv B S hS X φ F).symm v) :=
   Subtype.ext (funext fun _ => rfl)
 
 /-- `AlgebraicGeometry.Space.modelSectionsHomEquiv` is natural in the module. -/
-theorem modelSectionsHomEquiv_naturality {F G : Modules.{u, u} B S hS X.obj X.property} (g : F ⟶ G)
+theorem modelSectionsHomEquiv_naturality {F G : Modules.{u, u} B S hS X.1 X.2} (g : F ⟶ G)
     (s : (baseRingGlobalSectionsModule B S hS X φ).obj F) :
     modelSectionsHomEquiv B S hS X φ G ((baseRingGlobalSectionsModule B S hS X φ).map g s) =
       modelSectionsHomEquiv B S hS X φ F s ≫ g := by
@@ -237,8 +230,8 @@ variable {X : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS} (f : X ⟶ scheme
 
 /-- The commutative square of étale charts given by an étale chart `U` of `X` above the identity
 chart of `T`, joined by the morphism `U ⟶ T` that `f` induces. -/
-def chartDiagramToBase (U : SmallEtale B S hS X.obj) :
-    ChartDiagram B S hS X.obj (schemeSpace T).obj f.hom where
+def chartDiagramToBase (U : SmallEtale B S hS X.1) :
+    ChartDiagram B S hS X.1 (schemeSpace T).1 f.hom where
   U := U
   V := selfChart B S hS T
   g := chartToBaseOfMap f U
@@ -252,13 +245,12 @@ theorem chartToBase_id_selfChart :
 
 /-- Pulling back the global function `r` of `T` along the chart square of `U` gives its pullback
 along `f`. -/
-theorem chartDiagramRestrict_globalFunctionsOfMap_id (U : SmallEtale B S hS X.obj)
+theorem chartDiagramRestrict_globalFunctionsOfMap_id (U : SmallEtale B S hS X.1)
     (r : baseRing B S hS T) :
     chartDiagramRestrict B S hS f (chartDiagramToBase B S hS f U)
-        (show chartRing B S hS (schemeSpace T).obj (schemeSpace T).property
-            (selfChart B S hS T) from
-          (globalFunctionsOfMap (𝟙 (schemeSpace T)) r).val (op (selfChart B S hS T))) =
-      (show chartRing B S hS X.obj X.property U from (globalFunctionsOfMap f r).val (op U)) := by
+        (show chartRing B S hS (schemeSpace T).1 (schemeSpace T).2 (selfChart B S hS T) from
+          (globalFunctionsOfMap (𝟙 (schemeSpace T)) r).1 (op (selfChart B S hS T))) =
+      (show chartRing B S hS X.1 X.2 U from (globalFunctionsOfMap f r).1 (op U)) := by
   have h := chartToBase_id_selfChart B S hS (T := T)
   dsimp only [chartDiagramRestrict, chartDiagramPullback, globalFunctionsOfMap, chartDiagramToBase,
     RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk]
@@ -279,13 +271,10 @@ theorem modulePullbackUnitIso_inv_comp_map_unitModuleMul (r : baseRing B S hS T)
   let d := chartDiagramToBase B S hS f U
   let a := globalFunctionsOfMap (𝟙 (schemeSpace T)) r
   have hL : ((modulePullbackUnitIso B S hS f).inv ≫ (modulePullback B S hS f).map
-      (unitModuleMul B S hS (schemeSpace T) a)).val.app (op d.U) (1 : chartRing B S hS X.obj
-          X.property U) =
-      chartDiagramRestrict B S hS f d (show chartRing B S hS (schemeSpace T).obj
-          (schemeSpace T).property d.V
-        from a.val (op d.V)) •
-        (modulePullbackUnitIso B S hS f).inv.val.app (op d.U) (1 : chartRing B S hS X.obj
-            X.property U) := by
+      (unitModuleMul B S hS (schemeSpace T) a)).val.app (op d.U) (1 : chartRing B S hS X.1 X.2 U) =
+      chartDiagramRestrict B S hS f d (show chartRing B S hS (schemeSpace T).1 (schemeSpace T).2 d.V
+        from a.1 (op d.V)) •
+        (modulePullbackUnitIso B S hS f).inv.val.app (op d.U) (1 : chartRing B S hS X.1 X.2 U) := by
     refine (comp_val_app_apply B S hS _ _ (op d.U) _).trans ?_
     refine (congrArg (fun z => ((modulePullback B S hS f).map
       (unitModuleMul B S hS (schemeSpace T) a)).val.app (op d.U) z)
@@ -295,11 +284,9 @@ theorem modulePullbackUnitIso_inv_comp_map_unitModuleMul (r : baseRing B S hS T)
       (unitModuleMul_val_app_one B S hS (schemeSpace T) a d.V)).trans ?_
     exact modulePullbackChartSection_unit B S hS f d _
   have hR : (unitModuleMul B S hS X (globalFunctionsOfMap f r) ≫
-      (modulePullbackUnitIso B S hS f).inv).val.app (op U) (1 : chartRing B S hS X.obj
-          X.property U) =
-      (show chartRing B S hS X.obj X.property U from (globalFunctionsOfMap f r).val (op U)) •
-        (modulePullbackUnitIso B S hS f).inv.val.app (op U) (1 : chartRing B S hS X.obj
-            X.property U) := by
+      (modulePullbackUnitIso B S hS f).inv).val.app (op U) (1 : chartRing B S hS X.1 X.2 U) =
+      (show chartRing B S hS X.1 X.2 U from (globalFunctionsOfMap f r).1 (op U)) •
+        (modulePullbackUnitIso B S hS f).inv.val.app (op U) (1 : chartRing B S hS X.1 X.2 U) := by
     refine (comp_val_app_apply B S hS _ _ (op U) _).trans ?_
     refine (congrArg (fun z => (modulePullbackUnitIso B S hS f).inv.val.app (op U) z)
       (unitModuleMul_val_app_one B S hS X (globalFunctionsOfMap f r) U)).trans ?_
@@ -309,16 +296,16 @@ theorem modulePullbackUnitIso_inv_comp_map_unitModuleMul (r : baseRing B S hS T)
 
 /-- Global sections of the direct image `f_*F`, read on the model of `T` as a
 `Γ(T, 𝒪_T)`-module, are the morphisms `𝒪_X ⟶ F`. -/
-def pushforwardSectionsHomEquiv (F : Modules.{u, u} B S hS X.obj X.property) :
+def pushforwardSectionsHomEquiv (F : Modules.{u, u} B S hS X.1 X.2) :
     (baseRingGlobalSectionsModule B S hS (schemeSpace T)
         (baseRingHomOfMap (𝟙 (schemeSpace T)))).obj ((modulePushforward B S hS f).obj F) ≃
-      (unitModule B S hS X.property ⟶ F) :=
+      (unitModule B S hS X.2 ⟶ F) :=
   (modelSectionsHomEquiv B S hS (schemeSpace T) _ _).trans
     (((modulePullbackAdjunction B S hS f).homEquiv _ _).symm.trans
       ((modulePullbackUnitIso B S hS f).homCongr (Iso.refl F)))
 
 /-- `AlgebraicGeometry.Space.pushforwardSectionsHomEquiv`, unfolded. -/
-theorem pushforwardSectionsHomEquiv_apply (F : Modules.{u, u} B S hS X.obj X.property)
+theorem pushforwardSectionsHomEquiv_apply (F : Modules.{u, u} B S hS X.1 X.2)
     (s : (baseRingGlobalSectionsModule B S hS (schemeSpace T)
         (baseRingHomOfMap (𝟙 (schemeSpace T)))).obj ((modulePushforward B S hS f).obj F)) :
     pushforwardSectionsHomEquiv B S hS f F s =
@@ -328,7 +315,7 @@ theorem pushforwardSectionsHomEquiv_apply (F : Modules.{u, u} B S hS X.obj X.pro
     Category.comp_id]
 
 /-- `AlgebraicGeometry.Space.pushforwardSectionsHomEquiv` is additive. -/
-theorem pushforwardSectionsHomEquiv_add (F : Modules.{u, u} B S hS X.obj X.property)
+theorem pushforwardSectionsHomEquiv_add (F : Modules.{u, u} B S hS X.1 X.2)
     (s t : (baseRingGlobalSectionsModule B S hS (schemeSpace T)
         (baseRingHomOfMap (𝟙 (schemeSpace T)))).obj ((modulePushforward B S hS f).obj F)) :
     pushforwardSectionsHomEquiv B S hS f F (s + t) =
@@ -340,7 +327,7 @@ theorem pushforwardSectionsHomEquiv_add (F : Modules.{u, u} B S hS X.obj X.prope
 
 /-- `AlgebraicGeometry.Space.pushforwardSectionsHomEquiv` carries multiplication by `r` to
 precomposition with multiplication by the pullback of `r` to `X`. -/
-theorem pushforwardSectionsHomEquiv_smul (F : Modules.{u, u} B S hS X.obj X.property)
+theorem pushforwardSectionsHomEquiv_smul (F : Modules.{u, u} B S hS X.1 X.2)
     (r : baseRing B S hS T)
     (s : (baseRingGlobalSectionsModule B S hS (schemeSpace T)
         (baseRingHomOfMap (𝟙 (schemeSpace T)))).obj ((modulePushforward B S hS f).obj F)) :
@@ -360,8 +347,8 @@ theorem pushforwardSectionsHomEquiv_smul (F : Modules.{u, u} B S hS X.obj X.prop
   exact congrArg (_ ≫ ·) (pushforwardSectionsHomEquiv_apply B S hS f F s).symm
 
 /-- `AlgebraicGeometry.Space.pushforwardSectionsHomEquiv` is natural in the module. -/
-theorem pushforwardSectionsHomEquiv_naturality {F G : Modules.{u, u} B S hS X.obj X.property}
-    (g : F ⟶ G) (s : (baseRingGlobalSectionsModule B S hS (schemeSpace T)
+theorem pushforwardSectionsHomEquiv_naturality {F G : Modules.{u, u} B S hS X.1 X.2} (g : F ⟶ G)
+    (s : (baseRingGlobalSectionsModule B S hS (schemeSpace T)
         (baseRingHomOfMap (𝟙 (schemeSpace T)))).obj ((modulePushforward B S hS f).obj F)) :
     pushforwardSectionsHomEquiv B S hS f G
         ((baseRingGlobalSectionsModule B S hS (schemeSpace T)
@@ -372,7 +359,7 @@ theorem pushforwardSectionsHomEquiv_naturality {F G : Modules.{u, u} B S hS X.ob
 
 /-- Global sections of `f_*F` over `T` are global sections of `F` over `X`, as
 `Γ(T, 𝒪_T)`-modules. -/
-def pushforwardSectionsLinearEquiv (F : Modules.{u, u} B S hS X.obj X.property) :
+def pushforwardSectionsLinearEquiv (F : Modules.{u, u} B S hS X.1 X.2) :
     (baseRingGlobalSectionsModule B S hS (schemeSpace T)
         (baseRingHomOfMap (𝟙 (schemeSpace T)))).obj ((modulePushforward B S hS f).obj F)
       ≃ₗ[baseRing B S hS T] (baseRingGlobalSectionsModule B S hS X (baseRingHomOfMap f)).obj F where

@@ -54,8 +54,7 @@ variable [HasDerivedCategory.{d} (SheafOfModules.{u} (structureSheaf B X hX))]
 
 /-- A model of the derived category of modules over the sheaf of rings of the small étale ringed
 site of `X`, obtained from a model over `AlgebraicGeometry.SmallEtale.structureSheaf`. -/
-@[instance_reducible]
-public def hasDerivedCategory_smallEtaleRingedSite :
+public instance hasDerivedCategory_smallEtaleRingedSite :
     HasDerivedCategory.{d}
       (SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B X hX).O)) :=

@@ -120,7 +120,8 @@ public lemma adicBaseChangeMap_comp {Z : Scheme.{u}} {fX : X ⟶ Spec (.of A)}
     adicBaseChangeMap A I (g ≫ h) (by rw [Category.assoc, hh, hg]) n =
       adicBaseChangeMap A I g hg n ≫ adicBaseChangeMap A I h hh n := by
   apply pullback.hom_ext <;>
-    simp [adicBaseChangeMap, Category.assoc]
+    simp [adicBaseChangeMap, Category.assoc, pullback.lift_fst, pullback.lift_snd,
+      pullback.lift_fst_assoc]
 
 /-- A map out of the base change of `Y` that is compatible with both projections is a section of
 the base change of `g : X ⟶ Y`. -/
@@ -142,14 +143,15 @@ public lemma adicBaseChangeSucc_adicBaseChangeMap {fX : X ⟶ Spec (.of A)}
     adicBaseChangeSucc A I fX n ≫ adicBaseChangeMap A I g hg (n + 1) =
       adicBaseChangeMap A I g hg n ≫ adicBaseChangeSucc A I fY n := by
   apply pullback.hom_ext <;>
-    simp [adicBaseChangeSucc, adicBaseChangeMap, Category.assoc]
+    simp [adicBaseChangeSucc, adicBaseChangeMap, Category.assoc, pullback.lift_fst,
+      pullback.lift_snd, pullback.lift_fst_assoc, pullback.lift_snd_assoc]
 
 /-- The transition map between consecutive adic base changes is cartesian over the transition
 map of the thickenings. -/
 public lemma isPullback_adicBaseChangeSucc (f : X ⟶ Spec (.of A)) (n : ℕ) :
     IsPullback (adicBaseChangeSucc A I f n) (pullback.snd f (adicThickeningι A I n))
       (pullback.snd f (adicThickeningι A I (n + 1))) (adicThickeningSucc A I n) := by
-  apply IsPullback.of_right _ (by simp [adicBaseChangeSucc])
+  apply IsPullback.of_right _ (by simp [adicBaseChangeSucc, pullback.lift_snd])
     (IsPullback.of_hasPullback f (adicThickeningι A I (n + 1)))
   simpa [adicBaseChangeSucc, adicThickeningSucc_ι, pullback.lift_fst] using
     IsPullback.of_hasPullback f (adicThickeningι A I n)
@@ -389,7 +391,7 @@ public theorem existsUnique_algebraization_adicBaseChangeMap
     (g_compatible : ∀ n, adicBaseChangeSucc A I fX n ≫ g (n + 1) =
       g n ≫ adicBaseChangeSucc A I fY n) :
     ∃! algebraization : {h : X ⟶ Y // h ≫ fY = fX},
-      ∀ n, adicBaseChangeMap A I algebraization.val algebraization.property n = g n := by
+      ∀ n, adicBaseChangeMap A I algebraization.1 algebraization.2 n = g n := by
   have := hcomplete
   obtain ⟨Z, p, q, hp, hpq, hk⟩ :=
     exists_properGraph_of_adicSystem A I halg fX fY g g_over g_compatible
@@ -413,7 +415,7 @@ public theorem existsUnique_algebraization_adicBaseChangeMap
     · rw [adicBaseChangeMap_fst, ← hkp, Category.assoc, IsIso.hom_inv_id_assoc, hkq]
     · rw [adicBaseChangeMap_snd, g_over]
   refine ⟨⟨inv p ≫ q, hg⟩, hgn, fun a ha => Subtype.ext ?_⟩
-  refine hom_ext_of_adicBaseChangeMap A I hrig fX fY a.val (inv p ≫ q) a.property hg fun n => ?_
+  refine hom_ext_of_adicBaseChangeMap A I hrig fX fY a.1 (inv p ≫ q) a.2 hg fun n => ?_
   rw [ha n, hgn n]
 
 end AlgebraicGeometry

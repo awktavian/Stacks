@@ -67,6 +67,9 @@ namespace AlgebraicGeometry.Space
 open CategoryTheory.Limits Stacks.Cohomology.SiteModules
 open scoped IsMulCommutative
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] hasInjectiveResolutions_modules HasDerivedCategory.standard
 
 section Tower
@@ -97,14 +100,11 @@ variable {B : BigFppfSite.{u}} {A : Type u} [CommRing A] {hA : B.Contains (Spec 
 @[stacks 08AY "clause (1)"]
 theorem exists_ker_cohomologyIdealQuotientProj_le [IsNoetherianRing A]
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsProper B (Spec (.of A)) hA f.hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) [IsCoherent B (Spec (.of A)) hA X.obj
-        X.property F]
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) [IsCoherent B (Spec (.of A)) hA X.1 X.2 F]
     (I : Ideal A) (p : ℕ) :
     ∃ c₁ : ℕ, ∀ n : ℕ, c₁ ≤ n →
-      LinearMap.ker (C1573.cohomologyIdealQuotientProj (baseRingHom A B hA X.obj X.property)
-          F I p n) ≤
-        I ^ (n -
-            c₁) • (⊤ : Submodule A (cohomologyRes (baseRingHom A B hA X.obj X.property) p F)) :=
+      LinearMap.ker (C1573.cohomologyIdealQuotientProj (baseRingHom A B hA X.1 X.2) F I p n) ≤
+        I ^ (n - c₁) • (⊤ : Submodule A (cohomologyRes (baseRingHom A B hA X.1 X.2) p F)) :=
   C1573.exists_ker_cohomologyIdealQuotientProj_le f hf F I p
 
 /-- **Stacks 08AY, clause (3).**  In Situation 08AV, for every `p` and every `n` there is a
@@ -113,14 +113,11 @@ for all `k ≥ c₂(n)`. -/
 @[stacks 08AY "clause (3)"]
 theorem exists_range_cohomologyIdealQuotientTr_eq [IsNoetherianRing A]
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsProper B (Spec (.of A)) hA f.hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) [hF : IsCoherent B (Spec (.of A)) hA
-        X.obj X.property F]
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) [hF : IsCoherent B (Spec (.of A)) hA X.1 X.2 F]
     (I : Ideal A) (p n : ℕ) :
     ∃ c₂ : ℕ, n ≤ c₂ ∧ ∀ (k : ℕ) (h : n ≤ k), c₂ ≤ k →
-      LinearMap.range (C1573.cohomologyIdealQuotientTr (baseRingHom A B hA X.obj X.property)
-          F I p h) =
-        LinearMap.range (C1573.cohomologyIdealQuotientProj (baseRingHom A B hA X.obj X.property) F
-            I p n) :=
+      LinearMap.range (C1573.cohomologyIdealQuotientTr (baseRingHom A B hA X.1 X.2) F I p h) =
+        LinearMap.range (C1573.cohomologyIdealQuotientProj (baseRingHom A B hA X.1 X.2) F I p n) :=
   C1573.exists_range_cohomologyIdealQuotientTr_eq f hf F I p n
 
 /-- **Stacks 08AY, clause (2).**  In Situation 08AV, for every `p` the inverse system
@@ -128,11 +125,10 @@ theorem exists_range_cohomologyIdealQuotientTr_eq [IsNoetherianRing A]
 @[stacks 08AY "clause (2)"]
 theorem isMittagLefflerCategorical_cohomologyIdealQuotientTower [IsNoetherianRing A]
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsProper B (Spec (.of A)) hA f.hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) [IsCoherent B (Spec (.of A)) hA X.obj
-        X.property F]
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) [IsCoherent B (Spec (.of A)) hA X.1 X.2 F]
     (I : Ideal A) (p : ℕ) :
     IsMittagLefflerCategorical
-      (C1573.cohomologyIdealQuotientTower (baseRingHom A B hA X.obj X.property) F I p) :=
+      (C1573.cohomologyIdealQuotientTower (baseRingHom A B hA X.1 X.2) F I p) :=
   C1573.isMittagLefflerCategorical_cohomologyIdealQuotientTower f hf F I p
 
 end Situation

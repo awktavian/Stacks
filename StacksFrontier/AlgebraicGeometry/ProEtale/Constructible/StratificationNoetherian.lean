@@ -55,15 +55,15 @@ private theorem connectedSpace_connectedComponentOpen
     (Y : Type*) [TopologicalSpace Y] [Finite (_root_.ConnectedComponents Y)]
     (c : _root_.ConnectedComponents Y) : ConnectedSpace (connectedComponentOpen Y c) := by
   unfold connectedComponentOpen
-  change ConnectedSpace (↑(connectedComponent (connectedComponentRepresentative Y c)))
+  show ConnectedSpace (↑(connectedComponent (connectedComponentRepresentative Y c)))
   exact isConnected_iff_connectedSpace.mp isConnected_connectedComponent
 
 /-- Every point of the chosen open component `c` lies in the connected component `c`. -/
 private theorem mk_eq_of_mem_connectedComponentOpen
     (Y : Type*) [TopologicalSpace Y] [Finite (_root_.ConnectedComponents Y)]
     (c : _root_.ConnectedComponents Y) (z : connectedComponentOpen Y c) :
-    _root_.ConnectedComponents.mk z.val = c :=
-  (ConnectedComponents.coe_eq_coe'.mpr z.property).trans (connectedComponentRepresentative_spec Y c)
+    _root_.ConnectedComponents.mk z.1 = c :=
+  (ConnectedComponents.coe_eq_coe'.mpr z.2).trans (connectedComponentRepresentative_spec Y c)
 
 /-- **A stratification is refined by one with connected strata.** On a Noetherian scheme, each
 stratum has finitely many connected components, which are open in it; they form a stratification
@@ -129,7 +129,7 @@ theorem exists_connectedSpace_refines [IsNoetherian X] (s : ConstructibleStratif
       · exact Set.iUnion_subset fun j => (hsub (e.symm j)).trans (s.contained _)
   }
   refine ⟨t, fun j => ?_, fun j => ⟨(e.symm j).1, (g (e.symm j)).ι, inferInstance, rfl⟩⟩
-  change ConnectedSpace (g (e.symm j)).toScheme
+  show ConnectedSpace (g (e.symm j)).toScheme
   exact connectedSpace_connectedComponentOpen _ (e.symm j).2
 
 /-- The restriction of a stratification of a Noetherian scheme `X` to an open subscheme `U`: the
@@ -147,7 +147,7 @@ def restrict [IsNoetherian X] (s : ConstructibleStratification X ⊤) (U : X.Ope
     contained := by
       rintro i _ ⟨y, rfl⟩
       change (s.inclusion i).base ((V i).ι.base y) ∈ U
-      exact y.property
+      exact y.2
     constructible := by
       intro i
       let : TopologicalSpace.NoetherianSpace U := Topology.IsInducing.subtypeVal.noetherianSpace
@@ -176,7 +176,7 @@ def restrict [IsNoetherian X] (s : ConstructibleStratification X ⊤) (U : X.Ope
       · intro x hx
         rcases Set.mem_iUnion.mp hx with ⟨i, y, rfl⟩
         change (s.inclusion i).base ((V i).ι.base y) ∈ U
-        exact y.property
+        exact y.2
   }
 
 end AlgebraicGeometry.Scheme.ConstructibleStratification

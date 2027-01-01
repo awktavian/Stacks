@@ -95,7 +95,7 @@ theorem mem_primaryComponent_of_support_span_singleton_le
   refine ⟨n, ?_⟩
   rw [Submodule.mem_torsionBySet_iff]
   intro a
-  simpa using congrArg Subtype.val (hn a.val a.property)
+  simpa using congrArg Subtype.val (hn a.1 a.2)
 
 /-- The support of a cyclic module is the zero locus of the annihilator of its generator. -/
 theorem support_span_singleton_eq_zeroLocus_annihilator
@@ -118,7 +118,7 @@ theorem support_span_singleton_le_zeroLocus_of_mem_primaryComponent
   rw [support_span_singleton_eq_zeroLocus_annihilator A M x]
   intro p hp
   rw [PrimeSpectrum.mem_zeroLocus] at hp ⊢
-  exact p.isPrime.le_of_pow_le (hpow.trans hp)
+  exact p.2.le_of_pow_le (hpow.trans hp)
 
 /-- The cyclic support of a sum is contained in the union of the cyclic supports. -/
 theorem support_span_singleton_add_le
@@ -250,7 +250,7 @@ theorem primaryComponent_le_primaryComponent_of_le
   refine ⟨n, ?_⟩
   rw [Submodule.mem_torsionBySet_iff]
   intro a
-  exact (Submodule.mem_torsionBySet_iff _ _).mp hn ⟨a.val, Ideal.pow_right_mono h n a.property⟩
+  exact (Submodule.mem_torsionBySet_iff _ _).mp hn ⟨a.1, Ideal.pow_right_mono h n a.2⟩
 
 /-- **The index set of the colimit of Tag 0EEX is directed.** If `J₁` and `J₂` both have the same
 trace on `V(I)` as `J`, so does `J₁ * J₂`, which is contained in both. Together with
@@ -300,7 +300,7 @@ theorem mem_supportTraceSubmodule_iff_forall_mkQ_mem_primaryComponent
       rw [← PrimeSpectrum.zeroLocus_subset_zeroLocus_iff]
       intro p hp
       rw [PrimeSpectrum.zeroLocus_sup] at hp
-      exact hx ⟨hp.2, p.isPrime.le_of_pow_le hp.1⟩
+      exact hx ⟨hp.2, p.2.le_of_pow_le hp.1⟩
     obtain ⟨k, hk⟩ := Ideal.exists_pow_le_of_le_radical_of_fg hrad J.fg_of_isNoetherianRing
     refine ⟨k, fun a ha ↦ ?_⟩
     obtain ⟨b, hb, c, hc, rfl⟩ := Submodule.mem_sup.mp (hk ha)
@@ -309,7 +309,7 @@ theorem mem_supportTraceSubmodule_iff_forall_mkQ_mem_primaryComponent
   · intro hx p hp
     obtain ⟨c, hc⟩ := I.exists_pow_inf_eq_pow_smul (A ∙ x)
     obtain ⟨k, hk⟩ := (mkQ_mem_primaryComponent_iff _ J x).mp (hx (c + 1))
-    apply p.isPrime.le_of_pow_le (n := k)
+    apply p.2.le_of_pow_le (n := k)
     intro a ha
     have hax : a • x ∈ I • (A ∙ x) := by
       have h : a • x ∈ (I ^ (c + 1) • (⊤ : Submodule A M)) ⊓ (A ∙ x) :=
@@ -359,7 +359,7 @@ completion of `M`. -/
     (A : Type u) [CommRing A] [IsNoetherianRing A] (I J : Ideal A)
     (M : Type v) [AddCommGroup M] [Module A M] [Module.Finite A M] [IsAdicComplete I M]
     (x : supportTraceSubmodule A I J M) :
-    (supportTraceAdicEquiv A I J M x).val = AdicCompletion.of I M x.val := rfl
+    (supportTraceAdicEquiv A I J M x).1 = AdicCompletion.of I M x.1 := rfl
 
 end SupportTrace
 
@@ -514,7 +514,7 @@ theorem supportLocalCohomologyToModule_naturality (J : Ideal A) (hJ : J.FG)
         (derivedPowerTorsionProperty A J hJ).ι).map (S.map f)) ≫ H.map (ε.app (S.obj N)) =
       H.map (ε.app (S.obj M)) ≫ H.map (S.map f) :=
     (H.map_comp _ _).symm.trans ((congrArg H.map h1).trans (H.map_comp _ _))
-  change H.map ((localCohomologyFunctor A J hJ ⋙ (derivedPowerTorsionProperty A J hJ).ι).map
+  show H.map ((localCohomologyFunctor A J hJ ⋙ (derivedPowerTorsionProperty A J hJ).ι).map
       (S.map f)) ≫ H.map (ε.app (S.obj N)) ≫ β.hom.app N =
     (H.map (ε.app (S.obj M)) ≫ β.hom.app M) ≫ f
   refine (Category.assoc _ _ _).symm.trans ?_
@@ -613,10 +613,10 @@ theorem exists_iso_homology_zero_of_isDerivedLimit [IsNoetherianRing A]
   refine ⟨asIso (completedLocalCohomologyToLimit A I J hJ M K hK 0) ≪≫ a ≪≫
     (supportTraceAdicEquiv A I J M).symm.toModuleIso, fun n ↦ ?_⟩
   have key : ∀ z : adicQuotientTorsionSubmodule A I J M,
-      (I ^ n • (⊤ : Submodule A M)).mkQ ((supportTraceAdicEquiv A I J M).symm z).val =
-        AdicCompletion.eval I M n z.val := by
+      (I ^ n • (⊤ : Submodule A M)).mkQ ((supportTraceAdicEquiv A I J M).symm z).1 =
+        AdicCompletion.eval I M n z.1 := by
     intro z
-    have h2 : AdicCompletion.of I M ((supportTraceAdicEquiv A I J M).symm z).val = z.val := by
+    have h2 : AdicCompletion.of I M ((supportTraceAdicEquiv A I J M).symm z).1 = z.1 := by
       rw [← supportTraceAdicEquiv_apply A I J M ((supportTraceAdicEquiv A I J M).symm z),
         LinearEquiv.apply_symm_apply]
     rw [← AdicCompletion.eval_of I M n, h2]

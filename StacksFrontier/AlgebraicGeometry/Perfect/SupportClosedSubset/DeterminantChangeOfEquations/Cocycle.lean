@@ -1,7 +1,7 @@
 module
 
 public import
- StacksFrontier.AlgebraicGeometry.Perfect.SupportClosedSubset.DeterminantChangeOfEquations.Subfamily
+  StacksFrontier.AlgebraicGeometry.Perfect.SupportClosedSubset.DeterminantChangeOfEquations.Subfamily
 
 /-!
 # The mixed cocycle of a change of equations
@@ -67,7 +67,7 @@ is `det(a_{ji})`. -/
 public def mixedMinor (a : Matrix (Fin (d + 1)) (Fin (d + 1)) Γ(X, ⊤))
     (q : CechCochains.OrdIndex (I := Fin ((d + 1) + (d + 1))) d) :
     Matrix (Fin (d + 1)) (Fin (d + 1)) Γ(X, ⊤) :=
-  Matrix.of fun r j => mixedRows a (q.val r) j
+  Matrix.of fun r j => mixedRows a (q.1 r) j
 
 /-- Each member of the mixed family is the corresponding row of the coefficient matrix applied
 to `f₁, …, f_c`. -/
@@ -86,7 +86,7 @@ public theorem mixedMinor_castAdd (a : Matrix (Fin (d + 1)) (Fin (d + 1)) Γ(X, 
     mixedMinor a (subfamilyIndex (Fin.castAddOrderEmb (d + 1)) (topIndex d)) = 1 := by
   ext r j
   rw [mixedMinor, Matrix.of_apply,
-    show (subfamilyIndex (Fin.castAddOrderEmb (d + 1)) (topIndex d)).val r
+    show (subfamilyIndex (Fin.castAddOrderEmb (d + 1)) (topIndex d)).1 r
       = Fin.castAdd (d + 1) r from rfl,
     mixedRows, Fin.append_left]
   rw [Matrix.one_apply]
@@ -97,7 +97,7 @@ public theorem mixedMinor_natAdd (a : Matrix (Fin (d + 1)) (Fin (d + 1)) Γ(X, �
     mixedMinor a (subfamilyIndex (Fin.natAddOrderEmb (d + 1)) (topIndex d)) = a := by
   ext r j
   rw [mixedMinor, Matrix.of_apply,
-    show (subfamilyIndex (Fin.natAddOrderEmb (d + 1)) (topIndex d)).val r
+    show (subfamilyIndex (Fin.natAddOrderEmb (d + 1)) (topIndex d)).1 r
       = Fin.natAdd (d + 1) r from rfl,
     mixedRows, Fin.append_right]
 
@@ -119,14 +119,14 @@ public theorem secIso_minorSmul (V : X.Opens) (x : Γ(prodTerm e F d, V))
     (q : CechCochains.OrdIndex (I := Fin ((d + 1) + (d + 1))) d) :
     secIso e F d V ((minorSmul e a F).app V x) q =
       X.presheaf.map (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) q.val ≤ ⊤ from le_top)).op
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) q.1 ≤ ⊤ from le_top)).op
         (mixedMinor a q).det • secIso e F d V x q := by
   have h₁ : minorSmul e a F ≫
         Pi.π (fun t : CechCochains.OrdIndex (I := Fin ((d + 1) + (d + 1))) d =>
           restrictedModule e F d t) q =
       Pi.π (fun t : CechCochains.OrdIndex (I := Fin ((d + 1) + (d + 1))) d =>
           restrictedModule e F d t) q ≫
-        globalSmul (mixedMinor a q).det (restrictedModule e F d q) := Pi.lift_comp_π _ q
+        globalSmul (mixedMinor a q).det (restrictedModule e F d q) := Pi.lift_π _ q
   have hπ : (Pi.π (fun t : CechCochains.OrdIndex (I := Fin ((d + 1) + (d + 1))) d =>
         restrictedModule e F d t) q).app V ((minorSmul e a F).app V x) =
       appApplyHom V x (minorSmul e a F ≫
@@ -144,7 +144,7 @@ public theorem secIso_minorSmul (V : X.Opens) (x : Γ(prodTerm e F d, V))
   congr 1
   exact ringMap_collapse (homOfLE (show V ≤ ⊤ from le_top))
     (homOfLE (interLe e d q V))
-    (homOfLE (show CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) q.val ≤ ⊤ from le_top))
+    (homOfLE (show CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) q.1 ≤ ⊤ from le_top))
     (mixedMinor a q).det
 
 /-- The mixed cochain of Stacks 0G7S in degree `c`: its component at an increasing `c`-tuple
@@ -162,7 +162,7 @@ public theorem secIso_mixedFractionHom (V : X.Opens) (s : Γ(F, V))
     (q : CechCochains.OrdIndex (I := Fin ((d + 1) + (d + 1))) d) :
     secIso e F d V ((mixedFractionHom e a F).app V s) q =
       X.presheaf.map (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) q.val ≤ ⊤ from le_top)).op
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) q.1 ≤ ⊤ from le_top)).op
         (mixedMinor a q).det • fractionCochain e F d V s q := by
   rw [mixedFractionHom, comp_app_apply, secIso_minorSmul, fractionHom_secIso]
 
@@ -171,11 +171,11 @@ the corresponding equations recovers the determinant of the minor times the nume
 public theorem prodEquations_smul_secIso_mixedFractionHom (V : X.Opens) (s : Γ(F, V))
     (q : CechCochains.OrdIndex (I := Fin ((d + 1) + (d + 1))) d) :
     X.presheaf.map (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) q.val ≤ ⊤ from le_top)).op
-        (∏ k, e (q.val k)) •
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) q.1 ≤ ⊤ from le_top)).op
+        (∏ k, e (q.1 k)) •
         secIso e F d V ((mixedFractionHom e a F).app V s) q =
       X.presheaf.map (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) q.val ≤ ⊤ from le_top)).op
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) q.1 ≤ ⊤ from le_top)).op
         (mixedMinor a q).det • F.presheaf.map (homOfLE (interLe e d q V)).op s := by
   rw [secIso_mixedFractionHom, smul_comm, prodEquations_smul_fractionCochain]
 
@@ -185,35 +185,35 @@ the term of the cocycle identity indexed by the omitted equation. -/
 public theorem prodEquations_smul_face_secIso_mixedFractionHom (V : X.Opens) (s : Γ(F, V))
     (t : CechCochains.OrdIndex (I := Fin ((d + 1) + (d + 1))) (d + 1)) (j : Fin (d + 2)) :
     X.presheaf.map (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.val ≤ ⊤ from le_top)).op
-        (∏ k, e (t.val k)) •
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.1 ≤ ⊤ from le_top)).op
+        (∏ k, e (t.1 k)) •
         F.presheaf.map (homOfLE
-            (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (e i)) t.val j)).op
+            (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (e i)) t.1 j)).op
           (secIso e F d V ((mixedFractionHom e a F).app V s)
-            ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩) =
+            ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩) =
       X.presheaf.map (homOfLE (show
-          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.val ≤ ⊤ from le_top)).op
-        (e (t.val j) *
-          (mixedMinor a ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩).det) •
+          CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.1 ≤ ⊤ from le_top)).op
+        (e (t.1 j) *
+          (mixedMinor a ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩).det) •
         F.presheaf.map (homOfLE (interLe e (d + 1) t V)).op s := by
   set tj : CechCochains.OrdIndex (I := Fin ((d + 1) + (d + 1))) d :=
-    ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩ with htj
-  set hle := CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (e i)) t.val j with hhle
+    ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩ with htj
+  set hle := CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (e i)) t.1 j with hhle
   have key := congrArg (fun y => F.presheaf.map (homOfLE hle).op y)
     (prodEquations_smul_secIso_mixedFractionHom e a F V s tj)
   simp only [Scheme.Modules.map_smul F (homOfLE hle)] at key
   rw [ringMap_collapse (homOfLE (show
-        CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) tj.val ≤ ⊤ from le_top))
+        CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) tj.1 ≤ ⊤ from le_top))
       (homOfLE hle)
-      (homOfLE (show CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.val ≤ ⊤ from le_top)),
+      (homOfLE (show CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.1 ≤ ⊤ from le_top)),
     ringMap_collapse (homOfLE (show
-        CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) tj.val ≤ ⊤ from le_top))
+        CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) tj.1 ≤ ⊤ from le_top))
       (homOfLE hle)
-      (homOfLE (show CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.val ≤ ⊤ from le_top)),
+      (homOfLE (show CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.1 ≤ ⊤ from le_top)),
     collapse2 F (homOfLE (interLe e d tj V)) (homOfLE hle)
       (homOfLE (interLe e (d + 1) t V))] at key
-  rw [show (∏ k, e (t.val k)) = e (t.val j) * ∏ k, e (tj.val k) from
-      Fin.prod_univ_succAbove (fun k => e (t.val k)) j,
+  rw [show (∏ k, e (t.1 k)) = e (t.1 j) * ∏ k, e (tj.1 k) from
+      Fin.prod_univ_succAbove (fun k => e (t.1 k)) j,
     map_mul, mul_smul, key, map_mul, mul_smul]
 
 /-- Two morphisms into an extended alternating Čech term are equal if they agree on sections
@@ -243,32 +243,31 @@ public theorem mixedFractionHom_difSucc {f : Fin (d + 1) → Γ(X, ⊤)}
   rw [smul_zero, Finset.smul_sum]
   have hterm : ∀ j : Fin (d + 2),
       X.presheaf.map (homOfLE (show
-            CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.val ≤ ⊤ from le_top)).op
-          (∏ k, e (t.val k)) •
+            CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.1 ≤ ⊤ from le_top)).op
+          (∏ k, e (t.1 k)) •
           (((-1 : ℤ) ^ (j : ℕ)) •
             CechCochains.restr (Scheme.Modules.presheaf F)
-              (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (e i)) t.val j)
+              (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (e i)) t.1 j)
               (secIso e F d V ((mixedFractionHom e a F).app V s)
-                ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩)) =
+                ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩)) =
         X.presheaf.map (homOfLE (show
-            CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.val ≤ ⊤ from le_top)).op
-          ((-1 : Γ(X, ⊤)) ^ (j : ℕ) * e (t.val j) *
-            (mixedMinor a ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩).det) •
+            CechCochains.inter (fun i => V ⊓ X.basicOpen (e i)) t.1 ≤ ⊤ from le_top)).op
+          ((-1 : Γ(X, ⊤)) ^ (j : ℕ) * e (t.1 j) *
+            (mixedMinor a ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩).det) •
           F.presheaf.map (homOfLE (interLe e (d + 1) t V)).op s := by
     intro j
     rw [smul_comm, restr_eq, prodEquations_smul_face_secIso_mixedFractionHom,
       ← Int.cast_smul_eq_zsmul (R := Γ(X, CechCochains.inter
-        (fun i => V ⊓ X.basicOpen (e i)) t.val)), smul_smul]
+        (fun i => V ⊓ X.basicOpen (e i)) t.1)), smul_smul]
     simp only [map_mul, map_pow, map_neg, map_one, Int.cast_pow, Int.cast_neg, Int.cast_one]
     rw [mul_assoc]
   rw [Finset.sum_congr rfl fun j _ => hterm j, ← Finset.sum_smul, ← map_sum,
-    show (∑ j : Fin (d + 2), (-1 : Γ(X, ⊤)) ^ (j : ℕ) * e (t.val j) *
-          (mixedMinor a ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩).det) =
-              0 from ?_,
+    show (∑ j : Fin (d + 2), (-1 : Γ(X, ⊤)) ^ (j : ℕ) * e (t.1 j) *
+          (mixedMinor a ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩).det) = 0 from ?_,
     map_zero, zero_smul]
-  have h := cofactorSum_eq_zero f (fun r => mixedRows a (t.val r))
+  have h := cofactorSum_eq_zero f (fun r => mixedRows a (t.1 r))
   refine h.symm.trans (Finset.sum_congr rfl fun j _ => ?_) |>.symm
-  rw [← hdot (t.val j)]
+  rw [← hdot (t.1 j)]
   rfl
 
 /-! ### The two projections of the mixed cocycle -/
@@ -308,7 +307,7 @@ public theorem mixedFractionHom_subfamilyProd_natAdd :
         Fin (d + 1) ↪o Fin ((d + 1) + (d + 1)))) d (topIndex d) V))
       (homOfLE (show CechCochains.inter (fun i => V ⊓ X.basicOpen
           ((e ∘ (Fin.natAddOrderEmb (d + 1) :
-            Fin (d + 1) ↪o Fin ((d + 1) + (d + 1)))) i)) (topIndex d).val ≤ ⊤ from le_top))
+            Fin (d + 1) ↪o Fin ((d + 1) + (d + 1)))) i)) (topIndex d).1 ≤ ⊤ from le_top))
       a.det]
   rfl
 
@@ -515,7 +514,7 @@ zero. -/
 public theorem difSucc_top_eq_zero : difSucc f F d = 0 := by
   have hempty : IsEmpty (CechCochains.OrdIndex (I := Fin (d + 1)) (d + 1)) := by
     refine ⟨fun q => ?_⟩
-    have h := Fintype.card_le_of_injective q.val q.property.injective
+    have h := Fintype.card_le_of_injective q.1 q.2.injective
     simp only [Fintype.card_fin] at h
     omega
   exact Pi.hom_ext _ _ fun t => hempty.elim t
@@ -584,7 +583,7 @@ carries the class of a top-degree cochain to its cohomology class. -/
 public theorem cokernelπ_comp_cokernelLastDifIsoHomology :
     cokernel.π (lastDif f F) ≫ (cokernelLastDifIsoHomology f F).hom =
       (topCyclesIso f F).hom ≫ (cplx f F).homologyπ (d + 1) :=
-  CokernelCofork.π_mapOfIsColimit _ (cokernelIsCokernel (lastDif f F)) _
+  CokernelCofork.π_mapOfIsColimit (cokernelIsCokernel (lastDif f F)) _ _
 
 /-- The class in the cokernel of the last differential of the image of a morphism is its
 degree-`c` cohomology class. -/

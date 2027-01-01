@@ -18,10 +18,6 @@ morphisms `𝒪_X[0] ⟶ I[n]` of the homotopy category.
   `H^n(X, A) = 0` exactly when every morphism `𝒪_X[0] ⟶ A[n]` vanishes.
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -31,6 +27,10 @@ attribute [local instance] ModuleCat.hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.Cohomology.SiteModules CochainComplex.HomComplex
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -45,51 +45,51 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 cohomology of `RΓ(X, A)` vanishes if and only if every morphism `𝒪_X[0] ⟶ A⟦n⟧` of `D(𝒪_X)` is
 zero. -/
 theorem isZero_homology_derivedModuleGlobalSectionsSmallEtale_iff (Y : AlgebraicSpaces B S hS)
-    (A : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) (n : ℤ) :
+    (A : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) (n : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor
-        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)) n).obj
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).obj A)) ↔
+        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) n).obj
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).obj A)) ↔
       ∀ g : (DerivedCategory.singleFunctor _ 0).obj
           (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) ⟶
+            (smallEtaleRingedSite B S hS Y.1 Y.2).O))) ⟶
         A⟦n⟧, g = 0 := by
-  have := isGrothendieckAbelian_modules B S hS Y.obj Y.property
-  let q := HomotopyCategory.quotient (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)
+  have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
+  let q := HomotopyCategory.quotient (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)
   obtain ⟨I, hI, ⟨eA⟩⟩ := exists_isKInjective_iso_modules B S hS A
   have := hI
-  let Γ := moduleGlobalSectionsSmallEtale.{u, u} B S hS Y.obj Y.property
+  let Γ := moduleGlobalSectionsSmallEtale.{u, u} B S hS Y.1 Y.2
   let Γh := Γ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
   let α := Γh.totalRightDerivedUnit DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
   have hαI : IsIso (α.app (q.obj I)) :=
     Stacks.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective Γh DerivedCategory.Qh _ α I hI
   -- `RΓ(X, A) ≅ Q(Γ(X, I))`
-  let e₁ : (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).obj A ≅
+  let e₁ : (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).obj A ≅
       DerivedCategory.Q.obj ((Γ.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
-    (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).mapIso
+    (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).mapIso
         (eA ≪≫ ((DerivedCategory.quotientCompQhIso _).app I).symm) ≪≫
       (asIso (α.app (q.obj I))).symm ≪≫
       (DerivedCategory.quotientCompQhIso _).app _
-  let R := ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)
+  let R := ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)
   let F := forget₂ R AddCommGrpCat.{u + 1}
   let K := (Γ.mapHomologicalComplex (ComplexShape.up ℤ)).obj I
   -- vanishing of `H^n` of `Q K`, of `K`, and of `K` read in abelian groups
   have h₁ : IsZero ((DerivedCategory.homologyFunctor R n).obj
-        ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).obj A)) ↔
+        ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).obj A)) ↔
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).ExactAt n := by
     rw [Iso.isZero_iff ((DerivedCategory.homologyFunctor R n).mapIso e₁)]
-    change IsZero ((DerivedCategory.Q ⋙ DerivedCategory.homologyFunctor R n).obj K) ↔ _
+    show IsZero ((DerivedCategory.Q ⋙ DerivedCategory.homologyFunctor R n).obj K) ↔ _
     rw [Iso.isZero_iff (((DerivedCategory.homologyFunctorFactors R n).app K))]
-    change IsZero (K.homology n) ↔ _
+    show IsZero (K.homology n) ↔ _
     rw [← HomologicalComplex.exactAt_iff_isZero_homology]
     exact ((K.sc n).exact_map_iff_of_faithful F).symm
   -- the abelian-group-valued complex is `Hom(𝒪_X, I)`
   let O := SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
   let eK : ((preadditiveCoyoneda.obj (op O)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I ≅
       (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K :=
     (NatIso.mapHomologicalComplex (coyonedaUnitGlobalSectionsIso
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
         (ComplexShape.up ℤ)).app I
   have h₂ : ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).ExactAt n ↔
       Subsingleton (q.obj ((CochainComplex.singleFunctor _ 0).obj O) ⟶ q.obj (I⟦n⟧)) := by

@@ -40,15 +40,6 @@ by `CategoryTheory.SimplicialSiteSituation.moduleSumFormulaLegEq`.
 * [Stacks Project, Tag 0D9T](https://stacks.math.columbia.edu/tag/0D9T)
 -/
 
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -145,13 +136,10 @@ instance componentModuleLowerShriek_totalRingSheaf_additive (n : SimplexCategory
 
 /-- The lower shriek functor on the `n`th component followed by restriction to the `m`th component
 is additive. -/
-theorem componentModuleLowerShriek_comp_restriction_additive (n m : SimplexCategory) :
+instance componentModuleLowerShriek_comp_restriction_additive (n m : SimplexCategory) :
     (S.componentModuleLowerShriek (S.totalRingSheaf O) n ⋙
       S.componentModuleRestriction (S.totalRingSheaf O) m).Additive :=
   inferInstanceAs (S.componentModulesLowerShriek O n ⋙ S.componentModulesRestriction O m).Additive
-
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModuleLowerShriek_comp_restriction_additive
 
 /-- The lower shriek functor on the `n`th component followed by restriction to the `m`th component
 is additive, for the tensor ring sheaf of `O`. -/

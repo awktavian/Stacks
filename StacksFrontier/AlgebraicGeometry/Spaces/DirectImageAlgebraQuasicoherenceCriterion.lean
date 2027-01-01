@@ -65,6 +65,9 @@ universe u
 
 open CategoryTheory
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -112,7 +115,7 @@ This takes the affineness of `f` and nothing else.  It is
 `AlgebraicGeometry.Space.directImagePreservesQuasicoherence`: that preservation is part of what
 the tag asserts, so it is derived here rather than assumed. -/
 noncomputable def affineQuasicoherentDirectImage (f : Y ⟶ X) (hf : IsAffineHom B S hS f.hom) :
-    QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property ⥤
+    QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 ⥤
       (SheafOfModules.isQuasicoherentOnSite
         (affineDirectImageAlgebra B S hS f)).FullSubcategory :=
   quasicoherentDirectImage B S hS f (directImagePreservesQuasicoherence B S hS f hf)

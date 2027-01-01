@@ -52,6 +52,10 @@ open CategoryTheory
 open Stacks.Sheaves.ToposPullback Stacks.Sheaves.ToposPushforward
 open Stacks.Sheaves.RingedToposModules
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+attribute [-instance] CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -78,7 +82,7 @@ noncomputable abbrev kernelSplitTarget :=
 /-- The coefficient map `AlgebraicGeometry.Space.kernelConormalDirectImageNu` is semilinear:
 the action of a section of `f_*f⁻¹𝒪_Y` on `f_*f⁻¹𝓘_f` is carried to the action of its image in
 `f_*𝒪_X` on the coefficients `AlgebraicGeometry.Space.kernelSplitTarget`. -/
-theorem kernelConormalDirectImageNu_smul_structureSharp (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+theorem kernelConormalDirectImageNu_smul_structureSharp (U : (SmallEtale B S hS Y.1)ᵒᵖ)
     (a : ToType ((directImageInverseImageStructureSheaf B S hS f).obj.obj U))
     (y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     kernelConormalDirectImageNu B S hS f U
@@ -101,10 +105,9 @@ include hf hg in
 `f_*f⁻¹𝒪_Y` relative to `AlgebraicGeometry.Space.kernelSplitBase`, with values in the
 coefficients `AlgebraicGeometry.Space.kernelSplitTarget`. -/
 noncomputable def kernelSplitIdealDerivation :
-    PresheafOfModulesOfCommRing.Derivation'
-      (PresheafOfModules.splitCoefficients
+    (PresheafOfModules.splitCoefficients
         (directImageStructureSharpInverseImage B S hS f).hom
-        (kernelSplitTarget B S hS f).val)
+        (kernelSplitTarget B S hS f).val).Derivation'
       (kernelSplitBase B S hS f g).hom := by
   refine PresheafOfModules.splitIdealDerivation
     (directImageStructureSharpInverseImage B S hS f).hom
@@ -134,8 +137,7 @@ include hf hg in
 `AlgebraicGeometry.Space.kernelSplitIdealDerivation` precomposed with the unit
 `η : 𝒪_Y ⟶ f_*f⁻¹𝒪_Y`, with values in the direct image `f_*f^*𝓘_f`. -/
 noncomputable def kernelSplitDerivation :
-    PresheafOfModulesOfCommRing.Derivation'
-      ((modulePushforward B S hS f).obj (kernelConormalModule B S hS f)).val
+    ((modulePushforward B S hS f).obj (kernelConormalModule B S hS f)).val.Derivation'
       (structureSharpInverseImage B S hS g).hom :=
   derivationTransport
     (restrictModuleAlong_moduleDirectImage B S hS f (kernelConormalModule B S hS f))
@@ -148,7 +150,7 @@ noncomputable def kernelSplitDerivation :
 include hf hg in
 /-- The derivation `AlgebraicGeometry.Space.kernelSplitDerivation` of a section is the
 derivation of `f_*f⁻¹𝒪_Y` evaluated at the image of the section under the unit `η`. -/
-theorem kernelSplitDerivation_d (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+theorem kernelSplitDerivation_d (U : (SmallEtale B S hS Y.1)ᵒᵖ)
     (a : ToType ((smallEtaleRingedTopos B S hS Y).O.obj.obj U)) :
     (kernelSplitDerivation B S hS f hf g hg).d a =
       (kernelSplitIdealDerivation B S hS f hf g hg).d
@@ -158,7 +160,7 @@ theorem kernelSplitDerivation_d (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
 include hf hg in
 /-- The derivation `AlgebraicGeometry.Space.kernelSplitIdealDerivation` restricted to
 `f_*f⁻¹𝓘_f` is the coefficient map `AlgebraicGeometry.Space.kernelConormalDirectImageNu`. -/
-theorem kernelSplitIdealDerivation_d_iota (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+theorem kernelSplitIdealDerivation_d_iota (U : (SmallEtale B S hS Y.1)ᵒᵖ)
     (y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     (kernelSplitIdealDerivation B S hS f hf g hg).d
         (directImageInverseImageKernelIdealIota B S hS f U y) =
@@ -169,12 +171,12 @@ theorem kernelSplitIdealDerivation_d_iota (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
 include hf hg in
 /-- The derivation `AlgebraicGeometry.Space.kernelSplitDerivation` of a section of `𝓘_f` is the
 coefficient map at the image of the section in `f_*f⁻¹𝓘_f` under the unit. -/
-theorem kernelSplitDerivation_d_kernelIdeal (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+theorem kernelSplitDerivation_d_kernelIdeal (U : (SmallEtale B S hS Y.1)ᵒᵖ)
     (x : (kernelIdealSheaf B S hS f).toSheafOfModules.val.obj U) :
-    (kernelSplitDerivation B S hS f hf g hg).d x.val =
+    (kernelSplitDerivation B S hS f hf g hg).d x.1 =
       kernelConormalDirectImageNu B S hS f U
         (directImageInverseImageKernelIdealUnit B S hS f U x) :=
-  Eq.trans (kernelSplitDerivation_d B S hS f hf g hg U x.val)
+  Eq.trans (kernelSplitDerivation_d B S hS f hf g hg U x.1)
     (Eq.trans
       (congrArg (kernelSplitIdealDerivation B S hS f hf g hg).d
         (directImageInverseImageKernelIdealIota_unit B S hS f U x).symm)
@@ -184,9 +186,9 @@ theorem kernelSplitDerivation_d_kernelIdeal (U : (SmallEtale B S hS Y.obj)ᵒᵖ
 include hf hg in
 /-- The derivation `AlgebraicGeometry.Space.kernelSplitDerivation` restricted to the kernel ideal
 sheaf is the unit of the adjunction of Stacks 03LU. -/
-theorem kernelSplitDerivation_d_unit (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+theorem kernelSplitDerivation_d_unit (U : (SmallEtale B S hS Y.1)ᵒᵖ)
     (x : (kernelIdealSheaf B S hS f).toSheafOfModules.val.obj U) :
-    (kernelSplitDerivation B S hS f hf g hg).d x.val =
+    (kernelSplitDerivation B S hS f hf g hg).d x.1 =
       ((modulePullbackAdjunction B S hS f).unit.app
         (kernelIdealSheaf B S hS f).toSheafOfModules).val.app U x :=
   Eq.trans (kernelSplitDerivation_d_kernelIdeal B S hS f hf g hg U x)

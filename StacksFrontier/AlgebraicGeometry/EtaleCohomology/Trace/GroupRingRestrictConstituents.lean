@@ -149,9 +149,9 @@ theorem mem_groupRingRestrictSubmodule (U : Submodule (MonoidAlgebra ℤ G) M)
 /-- The restricted submodule is the restriction of the submodule. -/
 def groupRingRestrictSubmoduleEquiv (U : Submodule (MonoidAlgebra ℤ G) M) :
     groupRingRestrictSubmodule φ U ≃ₗ[MonoidAlgebra ℤ G'] GroupRingRestrict φ U where
-  toFun x := toGroupRingRestrict φ ⟨(toGroupRingRestrict φ).symm x.val, x.property⟩
-  invFun x := ⟨toGroupRingRestrict φ ((toGroupRingRestrict φ).symm x).val,
-    ((toGroupRingRestrict φ).symm x).property⟩
+  toFun x := toGroupRingRestrict φ ⟨(toGroupRingRestrict φ).symm x.1, x.2⟩
+  invFun x := ⟨toGroupRingRestrict φ ((toGroupRingRestrict φ).symm x).1,
+    ((toGroupRingRestrict φ).symm x).2⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   left_inv _ := rfl
@@ -272,12 +272,12 @@ variable (A : Type*) [Ring A] (M : Type v) [AddCommGroup M] [Module A M]
 def SimpleSubquotientIndex : Type v := Σ W : Submodule A M, {W' : Submodule A W // IsCoatom W'}
 
 /-- The simple subquotient `W / W'` indexed by `j`. -/
-abbrev simpleSubquotient (j : SimpleSubquotientIndex A M) : Type v := j.1 ⧸ j.2.val
+abbrev simpleSubquotient (j : SimpleSubquotientIndex A M) : Type v := j.1 ⧸ j.2.1
 
 /-- Each simple subquotient is a simple module. -/
 instance instIsSimpleModuleSimpleSubquotient (j : SimpleSubquotientIndex A M) :
     IsSimpleModule A (simpleSubquotient A M j) :=
-  isSimpleModule_iff_isCoatom.2 j.2.property
+  isSimpleModule_iff_isCoatom.2 j.2.2
 
 /-- A finite module has finitely many submodules. -/
 theorem finite_submodule_of_finite [Finite M] : Finite (Submodule A M) :=
@@ -285,8 +285,8 @@ theorem finite_submodule_of_finite [Finite M] : Finite (Submodule A M) :=
 
 /-- A finite module has finitely many simple subquotients `W / W'`. -/
 instance instFiniteSimpleSubquotientIndex [Finite M] : Finite (SimpleSubquotientIndex A M) := by
-  have := finite_submodule_of_finite A M
-  have : ∀ W : Submodule A M, Finite (Submodule A W) := fun W => finite_submodule_of_finite A W
+  haveI := finite_submodule_of_finite A M
+  haveI : ∀ W : Submodule A M, Finite (Submodule A W) := fun W => finite_submodule_of_finite A W
   unfold SimpleSubquotientIndex
   infer_instance
 

@@ -30,11 +30,6 @@ an open subspace `W ⊂ X` containing `X₀` such that `Hⁱ(K)|_W = 0` for `i �
 * [Stacks Project, Tag 0CX9](https://stacks.math.columbia.edu/tag/0CX9)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
-attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -69,7 +64,7 @@ theorem exists_isExistenceNeighbourhood
         Pi.π (fun n : ℕ => D.derivedSystem.obj ⟨n⟩) (n + 1) ≫
           D.derivedSystem.map (homOfLE (Nat.le_succ n)).op) δ ∈
         distTriang (spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left)) :
-    ∃ (W : Subfunctor D.X.left.obj) (hW : IsOpenSubspace D.B D.S D.containsLimitBase W),
+    ∃ (W : Subfunctor D.X.left.1) (hW : IsOpenSubspace D.B D.S D.containsLimitBase W),
       D.IsExistenceNeighbourhood
         ((spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι.obj (DQ.obj L))
         (D.derivedLimitProjection adj p) W hW :=

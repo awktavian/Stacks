@@ -216,8 +216,7 @@ site is needed once this is known. -/
 theorem sliceAction_fst {U : BigFppfOver 𝒞 S hS} (Gr Y : Over (yoneda.obj U)) [GrpObj Gr]
     [ModObj Gr Y] (W : Over U) (g : (sliceSection Gr).obj (op W))
     (x : (sliceSection Y).obj (op W)) :
-    (sliceAction Gr Y W g x).val = smulSection Gr Y g.val x.val (g.property.trans
-        x.property.symm) :=
+    (sliceAction Gr Y W g x).1 = smulSection Gr Y g.1 x.1 (g.2.trans x.2.symm) :=
   rfl
 
 /-! ### Identifying the acting group with the constant sheaf of groups -/
@@ -294,8 +293,8 @@ structure ConstantGroupData (Gabs : Type w) [Group Gabs]
     {b' : yoneda.obj U' ⟶ B} (f : U ⟶ U') (hf : yoneda.map f ≫ b' = b) (W : Over U)
     (a : W.left ⟶ U') (_ : a = W.hom ≫ f)
     (gs : (constantSheafOfGroups (BigFppfOver.topology 𝒞 S hS) Gabs).presheaf.obj (op W.left)),
-    (((equiv U' b').equiv (op (Over.mk a))) gs).val =
-      (baseChangeGroupHom hB G f hf).app (op W.left) (((equiv U b).equiv (op W)) gs).val
+    (((equiv U' b').equiv (op (Over.mk a))) gs).1 =
+      (baseChangeGroupHom hB G f hf).app (op W.left) (((equiv U b).equiv (op W)) gs).1
 
 variable {Gabs : Type w} [Group Gabs]
   [HasWeakSheafify (BigFppfOver.topology 𝒞 S hS) GrpCat.{w}]
@@ -309,18 +308,18 @@ def constSection (D : ConstantGroupData hB G Gabs) (V : BigFppfOver 𝒞 S hS)
     (β : yoneda.obj V ⟶ B) (g : Gabs) : G.obj.X.left.obj (op V) :=
   (pullback.fst G.obj.X.hom β).app (op V)
     (((D.equiv V β).equiv (op (Over.mk (𝟙 V)))
-      (constantSheafOfGroupsUnit (BigFppfOver.topology 𝒞 S hS) Gabs (op V) g)).val)
+      (constantSheafOfGroupsUnit (BigFppfOver.topology 𝒞 S hS) Gabs (op V) g)).1)
 
 /-- The constant section `g` of `𝒢` over `V` attached to a section `β` of `ℬ` lies over `β`. -/
 theorem constSection_over (D : ConstantGroupData hB G Gabs) (V : BigFppfOver 𝒞 S hS)
     (β : yoneda.obj V ⟶ B) (g : Gabs) :
     G.obj.X.hom.app (op V) (D.constSection V β g) = yonedaEquiv β := by
   have hz := ((D.equiv V β).equiv (op (Over.mk (𝟙 V)))
-    (constantSheafOfGroupsUnit (BigFppfOver.topology 𝒞 S hS) Gabs (op V) g)).property
+    (constantSheafOfGroupsUnit (BigFppfOver.topology 𝒞 S hS) Gabs (op V) g)).2
   have hc := ConcreteCategory.congr_hom
     (NatTrans.congr_app (pullback.condition (f := G.obj.X.hom) (g := β)) (op V))
     (((D.equiv V β).equiv (op (Over.mk (𝟙 V)))
-      (constantSheafOfGroupsUnit (BigFppfOver.topology 𝒞 S hS) Gabs (op V) g)).val)
+      (constantSheafOfGroupsUnit (BigFppfOver.topology 𝒞 S hS) Gabs (op V) g)).1)
   refine hc.trans ?_
   change β.app (op V) ((pullback.snd G.obj.X.hom β).app (op V) _) = _
   rw [show (pullback.snd G.obj.X.hom β).app (op V) _ = 𝟙 V from hz]
@@ -367,7 +366,7 @@ total space harmless. -/
 def totalSectionVal (D : ConstantGroupData hB G Gabs) (T : TorsorObj hB G)
     {V : (BigFppfOver 𝒞 S hS)ᵒᵖ} (p : (T.toConstantTorsor.{t} D).Total V) :
     T.total.left.obj V :=
-  p.2.down.val
+  p.2.down.1
 
 /-- The underlying section of `totalSectionOf s` is `s`. -/
 @[simp]
@@ -381,7 +380,7 @@ image of its underlying section. -/
 theorem totalSectionVal_over (D : ConstantGroupData hB G Gabs) (T : TorsorObj hB G)
     {V : (BigFppfOver 𝒞 S hS)ᵒᵖ} (p : (T.toConstantTorsor.{t} D).Total V) :
     T.total.hom.app V (totalSectionVal.{t} D T p) = p.1 :=
-  p.2.down.property
+  p.2.down.2
 
 /-- **A section of the total space of the attached torsor is determined by its underlying
 section.** -/
@@ -422,9 +421,9 @@ theorem totalSectionVal_totalSmul (D : ConstantGroupData hB G Gabs) (T : TorsorO
     (p : (T.toConstantTorsor.{t} D).Total (op V)) :
     totalSectionVal.{t} D T ((T.toConstantTorsor.{t} D).totalSmul gs p) =
       smulSection T.group T.total
-        (((D.equiv T.U T.b).equiv (op (Over.mk p.1)) gs).val)
+        (((D.equiv T.U T.b).equiv (op (Over.mk p.1)) gs).1)
         (totalSectionVal.{t} D T p)
-        ((((D.equiv T.U T.b).equiv (op (Over.mk p.1)) gs).property).trans
+        ((((D.equiv T.U T.b).equiv (op (Over.mk p.1)) gs).2).trans
           (totalSectionVal_over.{t} D T p).symm) :=
   rfl
 
@@ -568,7 +567,7 @@ def IsCompatibleAction (D : ConstantGroupData hB G Gabs)
     (hx : X.hom.app (op V) x = yonedaEquiv β),
     smulSection G.obj.X X (D.constSection V β g) x
         ((D.constSection_over V β g).trans hx.symm) =
-      ((ρ g).asIso.hom.app (op V) (ULift.up x)).down
+      ((ρ g).hom.app (op V) (ULift.up x)).down
 
 namespace TorsorWithMap
 
@@ -617,14 +616,14 @@ def toAbstractQuotient (D : ConstantGroupData hB G Gabs)
     AbstractGroupQuotientStack.{max u t} 𝒞 S hS Gabs (X.left ⋙ uliftFunctor.{t}) ρ :=
   AbstractGroupQuotientStack.ofTotal (ρ := ρ) (A.toTorsorObj.toConstantTorsor.{t} D)
     (fun V p => ULift.up (A.map.app V (TorsorObj.totalSectionVal.{t} D A.toTorsorObj p)))
-    (fun {V V'} h p => ULift.ext
+    (fun {V V'} h p => ULift.ext _ _
       (NatTrans.naturality_apply A.map h (TorsorObj.totalSectionVal.{t} D A.toTorsorObj p)))
     (fun V g p => by
       obtain ⟨V, rfl⟩ : ∃ V₀, op V₀ = V := ⟨V.unop, rfl⟩
-      refine ULift.ext ?_
+      refine ULift.ext _ _ ?_
       have hfst : (pullback.fst G.obj.X.hom A.toTorsorObj.b).app (op V)
             (((D.equiv A.toTorsorObj.U A.toTorsorObj.b).equiv (op (Over.mk p.1))
-              (constantSheafOfGroupsUnit (BigFppfOver.topology 𝒞 S hS) Gabs (op V) g)).val) =
+              (constantSheafOfGroupsUnit (BigFppfOver.topology 𝒞 S hS) Gabs (op V) g)).1) =
           D.constSection V (yoneda.map p.1 ≫ A.toTorsorObj.b) g := by
         have hb := D.equiv_baseChange (U' := A.toTorsorObj.U) (b' := A.toTorsorObj.b)
           (b := yoneda.map p.1 ≫ A.toTorsorObj.b) p.1 rfl (Over.mk (𝟙 V)) p.1
@@ -636,7 +635,7 @@ def toAbstractQuotient (D : ConstantGroupData hB G Gabs)
           (baseChangeGroupHom_fst hB G p.1
             (rfl : yoneda.map p.1 ≫ A.toTorsorObj.b = _)) (op V))
           (((D.equiv V (yoneda.map p.1 ≫ A.toTorsorObj.b)).equiv (op (Over.mk (𝟙 V)))
-            (constantSheafOfGroupsUnit (BigFppfOver.topology 𝒞 S hS) Gabs (op V) g)).val)
+            (constantSheafOfGroupsUnit (BigFppfOver.topology 𝒞 S hS) Gabs (op V) g)).1)
       have hx : X.hom.app (op V) (A.map.app (op V)
           (TorsorObj.totalSectionVal.{t} D A.toTorsorObj p)) =
           yonedaEquiv (yoneda.map p.1 ≫ A.toTorsorObj.b) := by
@@ -665,7 +664,7 @@ def toAbstractQuotientHom (D : ConstantGroupData hB G Gabs)
     A.toAbstractQuotient D hρ ⟶ C.toAbstractQuotient D hρ :=
   AbstractGroupQuotientStack.homOfTorsorHom
     (TorsorObj.toConstantTorsorHom.{t} D m.toHom)
-    (fun V _ => ULift.ext
+    (fun V _ => ULift.ext _ _
       (ConcreteCategory.congr_hom (NatTrans.congr_app m.comp_map V) _))
 
 end TorsorWithMap
@@ -955,7 +954,7 @@ theorem torsorWithMapToAbstractQuotient_full (D : ConstantGroupData hB G Gabs)
         exact smulSection_congr A.toTorsorObj.group A.toTorsorObj.total hgs1 rfl
       have hR : (((D.equiv C.toTorsorObj.U C.toTorsorObj.b).equiv
             (op (Over.mk (AbstractGroupQuotientStack.Hom.map w (op V)
-              (TorsorObj.totalSectionOf.{t} D A.toTorsorObj s)).1))) gsec).val =
+              (TorsorObj.totalSectionOf.{t} D A.toTorsorObj s)).1))) gsec).1 =
           (groupBaseChange (T := A.toTorsorObj) (T' := C.toTorsorObj)
             (AbstractGroupQuotientStack.Hom.base w) hwb).app (op V) gs := by
         refine Eq.trans (D.equiv_baseChange (b := A.toTorsorObj.b) (b' := C.toTorsorObj.b)

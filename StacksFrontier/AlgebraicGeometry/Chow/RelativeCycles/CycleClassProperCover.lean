@@ -136,7 +136,7 @@ theorem isDominant_pointClosure_comp (y : f.fiber (genericPoint S)) :
     IsDominant ((AlgebraicGeometry.reducedPointIdeal X
       (f.fiberι (genericPoint S) y)).subschemeι ≫ f) := by
   have hx : f (f.fiberι (genericPoint S) y) = genericPoint S :=
-    (f.fiberHomeo (genericPoint S) y).property
+    (f.fiberHomeo (genericPoint S) y).2
   constructor
   rw [denseRange_iff_closure_range]
   refine Set.eq_univ_of_univ_subset ?_
@@ -345,7 +345,7 @@ theorem exists_isProper_cycleClassMap_genericPoint_eq_of_isIntegral {X S : Schem
       relativeDimension (fieldChowSituation (S.residueField η)).dimensionFunction
         (f.fiberToSpecResidueField η) y = (r : ℤ) := fun y hy ↦
     relativeDimension_of_fiberCycle_apply_ne_zero f η r (α η) (hA y hy)
-  let Z : A → X.IdealSheafData := fun y ↦ AlgebraicGeometry.reducedPointIdeal X (f.fiberι η y.val)
+  let Z : A → X.IdealSheafData := fun y ↦ AlgebraicGeometry.reducedPointIdeal X (f.fiberι η y.1)
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   have hflat : ∀ y : A, ∃ U : S.Opens, Dense (U : Set S) ∧
       Flat (((Z y).subschemeι ≫ f).resLE U (((Z y).subschemeι ≫ f) ⁻¹ᵁ U) le_rfl) := fun y ↦ by
@@ -389,7 +389,7 @@ theorem exists_isProper_cycleClassMap_genericPoint_eq_of_isIntegral {X S : Schem
   have := hwflat
   have hdimη : ∀ y : A,
       topologicalKrullDim (pullback (Z y).subschemeι (f.fiberι η) : Scheme.{u}) = r :=
-    fun y ↦ topologicalKrullDim_pullback_pointClosure_genericPoint f y.val (hAdim y.val y.property)
+    fun y ↦ topologicalKrullDim_pullback_pointClosure_genericPoint f y.1 (hAdim y.1 y.2)
   have hdimP' : ∀ y : A, topologicalKrullDim (pullback (pullback.snd (Z y).subschemeι
       (pullback.fst f b)) ((pullback.snd f b).fiberι ηT) : Scheme.{u}) = r := fun y ↦ by
     rw [hdimP y, hbη, hdimη y]
@@ -408,7 +408,7 @@ theorem exists_isProper_cycleClassMap_genericPoint_eq_of_isIntegral {X S : Schem
     exact fun z ↦ (Scheme.Hom.fiberDimension_le_iff _ _ _).mp (hall _) z rfl
   let H : A → HilbertCycleDatum (pullback.snd f b) r := fun y ↦
     HilbertCycleDatum.ofClosedImmersion (pullback.snd f b) r (w y) (hrel y)
-  let n : A → ℤ := fun y ↦ (α η : AlgebraicCycle (f.fiber η) ℤ) y.val
+  let n : A → ℤ := fun y ↦ (α η : AlgebraicCycle (f.fiber η) ℤ) y.1
   refine ⟨∑ y : A, n y • FreeAbelianGroup.of (H y), ?_⟩
   rw [relativeCycleClassMap_val]
   have hcls : ∀ y : A, cycleClassMap (pullback.snd f b) r (FreeAbelianGroup.of (H y)) ηT =
@@ -425,8 +425,8 @@ theorem exists_isProper_cycleClassMap_genericPoint_eq_of_isIntegral {X S : Schem
       ← Finset.sum_coe_sort A]
     refine Finset.sum_congr rfl fun y _ ↦ ?_
     rw [Pi.smul_apply, AddSubgroupClass.coe_zsmul,
-      familyAssociatedToClosedSubscheme_pointClosure_genericPoint f y.val (hAdim y.val y.property)]
-    exact (@single_eq_zsmul_single_one _ _ (Classical.decEq _) y.val (n y)).symm
+      familyAssociatedToClosedSubscheme_pointClosure_genericPoint f y.1 (hAdim y.1 y.2)]
+    exact (@single_eq_zsmul_single_one _ _ (Classical.decEq _) y.1 (n y)).symm
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
   rw [baseChangeFamily_apply_of_isIso_residueFieldMap f b ηT r α x, ← hsum']
   simp only [map_sum, map_zsmul, Finset.sum_apply, Pi.smul_apply, AddSubgroup.val_finsetSum,
@@ -450,7 +450,7 @@ theorem exists_isProper_pullbackInCycleClassImage_of_isIntegral {X S : Scheme.{u
   refine ⟨T, b, hb, ⟨c, ?_⟩, U, hU, hiso⟩
   have hβrel : IsRelativeCycle (pullback.snd f b) r (cycleClassMap (pullback.snd f b) r c) := by
     rw [← relativeCycleClassMap_val]
-    exact (relativeCycleClassMap (pullback.snd f b) c).property
+    exact (relativeCycleClassMap (pullback.snd f b) c).2
   refine (IsRelativeCycle.eq_iff_eq_of_mem_genericPoints (pullback.snd f b) r hβrel
     (isRelativeCycle_baseChangeFamily f b r hα)).mpr fun t ht ↦ ?_
   rw [genericPoints_eq_singleton, Set.mem_singleton_iff] at ht
@@ -491,8 +491,7 @@ theorem exists_isProper_isCompletelyDecomposed_relativeCycleClassMap_eq {X S : S
         (relativeCycleClassMap (pullback.snd f g) c : FamilyOfCycles (pullback.snd f g) r) =
           baseChangeFamily f g r α := by
   obtain ⟨S', g, hg, ⟨c, hc⟩, hcd⟩ :=
-    exists_isProper_isCompletelyDecomposed_pullbackInCycleClassImage_of_isRelativeCycle f r
-      α.property
+    exists_isProper_isCompletelyDecomposed_pullbackInCycleClassImage_of_isRelativeCycle f r α.2
   have := hg
   have hN : IsNoetherian S' := isNoetherian_source_of_isProper g
   exact ⟨S', g, hN, hg, hcd, c, (relativeCycleClassMap_val _ c).trans hc⟩

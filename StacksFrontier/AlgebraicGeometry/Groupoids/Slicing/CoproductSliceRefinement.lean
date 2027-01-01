@@ -83,7 +83,7 @@ public theorem reachSection_comp_reachMap (G : GroupoidScheme S) {U' : Over S}
     (g : U' ⟶ G.objects) : reachSection G g ≫ restrictionReachMap G g = g := by
   have h : reachSection G g ≫ pullback.snd g G.target = g ≫ G.identity :=
     pullback.lift_snd _ _ _
-  change reachSection G g ≫ pullback.snd g G.target ≫ G.source = g
+  show reachSection G g ≫ pullback.snd g G.target ≫ G.source = g
   rw [← Category.assoc, h, Category.assoc, G.source_identity, Category.comp_id]
 
 /-- Every point in the image of `g` is in the image of the reach map of `g`. -/
@@ -148,14 +148,14 @@ public theorem exists_reach_locallyQuasiFinite_surjective
   -- Step 2, at every finite type point.
   have key : ∀ i : {y : G.objects.left // AlgebraicGeometry.IsFiniteTypePoint y},
       ∃ (U' : Over S) (g : U' ⟶ G.objects),
-        i.val ∈ Set.range g.left ∧
+        i.1 ∈ Set.range g.left ∧
         Flat (restrictionReachMap G g).left ∧
         LocallyOfFinitePresentation (restrictionReachMap G g).left ∧
         LocallyQuasiFinite (restrictionReachMap G g).left ∧
         U'.left.size ≤ G.objects.left.size := by
     intro i
     obtain ⟨U', g, u', hgu, -, hImm, hgLFP, ⟨hflat, hlfp, hlqf⟩, -, -⟩ :=
-      exists_affine_slice_locallyQuasiFinite_of_isFiniteTypePoint G i.val i.property hs ht
+      exists_affine_slice_locallyQuasiFinite_of_isFiniteTypePoint G i.1 i.2 hs ht
     have _ : IsImmersion g.left := hImm
     have _ : LocallyOfFinitePresentation g.left := hgLFP
     exact ⟨U', g, ⟨u', hgu⟩, hflat, hlfp, hlqf,

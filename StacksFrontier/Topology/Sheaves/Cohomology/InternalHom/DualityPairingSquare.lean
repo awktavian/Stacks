@@ -59,8 +59,7 @@ namespace Stacks.SheafOfModules
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
+attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
   Stacks.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
 
 -- The ring sheaf of `ringedSite Rc` is `Stacks.SheafOfModules.Tensor.ringSheaf Rc`, which pairs
@@ -74,7 +73,7 @@ attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTenso
 -- declaration, for the same reason as in the neighbour that defines `ringedSite`,
 -- `StacksDraft.Topology.Sheaves.Cohomology.HomComplexAndStrictPerfection`
 -- `.InternalHomComplexQuasiIso`.
-attribute [local implicit_reducible] Tensor.ringSheaf
+attribute [local implicit_reducible] CategoryTheory.sheafCompose Tensor.ringSheaf
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
@@ -100,9 +99,8 @@ section RingedSpace
 
 variable (X : RingedSpace.{u, u}) (K E : DerivedCategory (StructureSheafModules X.sheaf))
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.hasSheafifyOverOpen
+  Stacks.Topology.RingedSpaceSheafifyOpens.wEqualsLocallyBijectiveOverOpen
 
 /-- **The square of Stacks 0FVB with the top arrow the tensor product of the morphisms out of the
 structure sheaf.** Let `(X, O_X)` be a ringed space and let `K` and `E` be objects of `D(O_X)`
@@ -113,10 +111,9 @@ with `E` perfect (Tag 08CM). The diagram
 `Hom_X(E, K) × H⁰(X, E)        ⟶       H⁰(X, K)`
 
 commutes: for `ξ ∈ H⁰(X, K ⊗^L E^∨)` and `η ∈ H⁰(X, E)`, the class of the tensor product of
-the morphisms out of `O_X` that `ξ` and `η` name, followed by the map induced on `H⁰` by
-`ε : E^∨ ⊗^L E ⟶ O_X` (Example 0FPC) is the morphism `E ⟶ K` attached to `ξ` by the identification
-`H⁰(X, K ⊗^L E^∨) = Hom_{D(O_X)}(E, K)` of Lemma 08DQ
-(`Stacks.SheafOfModules.derivedTensorDualGlobalSectionsMap`), evaluated on `η`.
+the morphisms out of `O_X` that `ξ` and `η` name, followed by the map induced on `H⁰` by `ε : E^∨ ⊗^L E ⟶ O_X` (Example 0FPC) is the morphism
+`E ⟶ K` attached to `ξ` by the identification `H⁰(X, K ⊗^L E^∨) = Hom_{D(O_X)}(E, K)` of
+Lemma 08DQ (`Stacks.SheafOfModules.derivedTensorDualGlobalSectionsMap`), evaluated on `η`.
 
 A class of `H⁰(X, Z)` is identified with a morphism `O_X ⟶ Z` by
 `AlgebraicGeometry.RingedSite.derivedStructureSheafGlobalSectionsEquiv`; the top arrow is

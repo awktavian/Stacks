@@ -77,10 +77,10 @@ represented closed subspace of `VZ` whose range is the scheme-theoretic image of
 of `(u, j)` along `β`. Then `k` is the inverse image of the closure `T`, and the induced
 `χ : T₀ ⟶ T` is a surjective étale chart of `T`. -/
 theorem C1573.exists_chart_schemeTheoreticImage (X : AlgebraicSpaces B S hS)
-    (f : X.obj ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS))))
+    (f : X.1 ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS))))
     {D Z V VZ T₀ : BigFppfOver B S hS} (gZ : yoneda.obj Z ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS))))
     (s : yoneda.obj D ⟶ pullback f gZ) (hs : IsQuasiCompact B S hS s)
-    (a : yoneda.obj V ⟶ X.obj)
+    (a : yoneda.obj V ⟶ X.1)
     (hasurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
     (haet : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -102,7 +102,7 @@ theorem C1573.exists_chart_schemeTheoreticImage (X : AlgebraicSpaces B S hS)
   have hY := isAlgebraicSpace_yoneda B S hS (Over.mk (𝟙 (B.obj hS)))
   have hZa := isAlgebraicSpace_yoneda B S hS Z
   have hXZ : IsAlgebraicSpace B S hS (pullback f gZ) :=
-    isAlgebraicSpace_pullback B S hS f gZ X.property hZa hY
+    isAlgebraicSpace_pullback B S hS f gZ X.2 hZa hY
   set QE := MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
     (BigFppfOver.toScheme B S hS) with hQE
   set QS := MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
@@ -143,17 +143,17 @@ theorem C1573.exists_chart_schemeTheoreticImage (X : AlgebraicSpaces B S hS)
 
 /-- **The closure of a graph which is flat over a scheme on one chart is open in it.** -/
 theorem C1573.isOpenImmersion_schemeTheoreticImage_of_flat_chart (X : AlgebraicSpaces B S hS)
-    (f : X.obj ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS))))
+    (f : X.1 ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS))))
     (hsep : IsSeparated B S hS f) (hlft : IsLocallyOfFiniteType B S hS f)
     {D Z V VZ T₀ : BigFppfOver B S hS} (gZ : yoneda.obj Z ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS))))
-    (u : yoneda.obj D ⟶ X.obj) (j : D ⟶ Z)
+    (u : yoneda.obj D ⟶ X.1) (j : D ⟶ Z)
     (hj : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map j))
     (hjqc : QuasiCompact ((BigFppfOver.toScheme B S hS).map j))
     (hjdom : IsSchemeTheoreticallyDominant ((BigFppfOver.toScheme B S hS).map j))
     (hs : IsQuasiCompact B S hS (pullback.lift u (yoneda.map j)
       ((isTerminal_yoneda_obj_base B S hS).hom_ext _ _) :
         yoneda.obj D ⟶ pullback f gZ))
-    (a : yoneda.obj V ⟶ X.obj)
+    (a : yoneda.obj V ⟶ X.1)
     (hasurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
     (haet : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -176,7 +176,7 @@ theorem C1573.isOpenImmersion_schemeTheoreticImage_of_flat_chart (X : AlgebraicS
   have hY := isAlgebraicSpace_yoneda B S hS (Over.mk (𝟙 (B.obj hS)))
   have hZa := isAlgebraicSpace_yoneda B S hS Z
   have hXZ : IsAlgebraicSpace B S hS (pullback f gZ) :=
-    isAlgebraicSpace_pullback B S hS f gZ X.property hZa hY
+    isAlgebraicSpace_pullback B S hS f gZ X.2 hZa hY
   have hTc : IsClosedSubspace B S hS T :=
     isClosedSubspace_schemeTheoreticImageSubfunctor B S hS s hXZ
   -- the open `D ⊆ Z` and the section over it
@@ -190,7 +190,6 @@ theorem C1573.isOpenImmersion_schemeTheoreticImage_of_flat_chart (X : AlgebraicS
     rw [hs'def, Category.assoc, pullback.lift_snd]
     exact (Iso.inv_comp_eq _).2 heWι.symm
   have hrange : Subfunctor.range s' = Subfunctor.range s := by
-    have : Epi eW.inv := IsIso.epi_of_iso eW.inv
     rw [hs'def, Subfunctor.range_comp, Subfunctor.range_eq_top, Subfunctor.image_top]
   have hTs' : schemeTheoreticImageSubfunctor B S hS s' = T :=
     schemeTheoreticImageSubfunctor_congr_range' B S hS s' s hXZ hrange
@@ -218,8 +217,7 @@ theorem C1573.isOpenImmersion_schemeTheoreticImage_of_flat_chart (X : AlgebraicS
   have hTsep : IsSeparated B S hS (T.ι ≫ pullback.snd f gZ) :=
     isSeparated_comp B S hS _ _ (isSeparated_of_isClosedImmersion B S hS _ hTc.2) hsepZ
   have hlftZ : IsLocallyOfFiniteType B S hS (pullback.snd f gZ) :=
-    IsLocallyOfFiniteType.of_isPullback B S hS (IsPullback.of_hasPullback f
-        gZ).flip X.property hY hlft
+    IsLocallyOfFiniteType.of_isPullback B S hS (IsPullback.of_hasPullback f gZ).flip X.2 hY hlft
   have hTlft : IsLocallyOfFiniteType B S hS (T.ι ≫ pullback.snd f gZ) :=
     isLocallyOfFiniteType_comp B S hS hTc.1 hXZ hZa _ _
       (isLocallyOfFiniteType_of_isClosedImmersion B S hS _ hTc.2) hlftZ

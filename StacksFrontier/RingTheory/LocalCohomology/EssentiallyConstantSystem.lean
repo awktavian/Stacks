@@ -158,11 +158,11 @@ private theorem towerFiber_transition_surjective {A : ℕ → Type*} (S : DirInv
     (hML : S.IsMittagLeffler) (i₀ : ℕ) (x₀ : A i₀) (hx₀ : S.Stable x₀)
     {i k : ℕ} (hik : i ≤ k) :
     Function.Surjective (fun z : {x : A k // towerFiberProp S i₀ x₀ k x} =>
-      (⟨S.φ hik z.val, towerFiberProp_map S i₀ x₀ hik z.property⟩ :
+      (⟨S.φ hik z.1, towerFiberProp_map S i₀ x₀ hik z.2⟩ :
         {x : A i // towerFiberProp S i₀ x₀ i x})) := by
   intro z
   by_cases hi : i ≤ i₀
-  · have hz : z.val = S.φ hi x₀ := by simpa [towerFiberProp, hi] using z.property
+  · have hz : z.1 = S.φ hi x₀ := by simpa [towerFiberProp, hi] using z.2
     by_cases hk : k ≤ i₀
     · exact ⟨⟨S.φ hk x₀, by simp [towerFiberProp, hk]⟩,
         Subtype.ext (by simpa [hz] using S.φ_comp hik hk x₀)⟩
@@ -173,16 +173,16 @@ private theorem towerFiber_transition_surjective {A : ℕ → Type*} (S : DirInv
       calc
         S.φ hik y = S.φ hi (S.φ h₀k y) := (S.φ_comp hi h₀k y).symm
         _ = S.φ hi x₀ := by rw [hmap]
-        _ = z.val := hz.symm
+        _ = z.1 := hz.symm
   · have hi₀ : i₀ ≤ i := Nat.le_of_not_ge hi
-    have hz : S.Stable z.val ∧ S.φ hi₀ z.val = x₀ := by
-      simpa [towerFiberProp, hi] using z.property
+    have hz : S.Stable z.1 ∧ S.φ hi₀ z.1 = x₀ := by
+      simpa [towerFiberProp, hi] using z.2
     obtain ⟨y, hys, hmap⟩ := S.stable_surjective hML hik hz.1
     have h₀k : i₀ ≤ k := hi₀.trans hik
     have hbase : S.φ h₀k y = x₀ :=
       calc
         S.φ h₀k y = S.φ hi₀ (S.φ hik y) := (S.φ_comp hi₀ hik y).symm
-        _ = S.φ hi₀ z.val := by rw [hmap]
+        _ = S.φ hi₀ z.1 := by rw [hmap]
         _ = x₀ := hz.2
     have hyprop : towerFiberProp S i₀ x₀ k y := by
       have hk : ¬ k ≤ i₀ := fun h => hi (le_trans hik h)
@@ -193,9 +193,9 @@ private theorem towerFiber_transition_surjective {A : ℕ → Type*} (S : DirInv
 private noncomputable def towerFiberSystem {A : ℕ → Type*}
     (S : DirInvSystem A) (i₀ : ℕ) (x₀ : A i₀) :
     DirInvSystem (fun i => {x : A i // towerFiberProp S i₀ x₀ i x}) where
-  φ := fun {_ _} hik x => ⟨S.φ hik x.val, towerFiberProp_map S i₀ x₀ hik x.property⟩
-  φ_self i x := Subtype.ext (S.φ_self i x.val)
-  φ_comp _ _ _ hij hjk x := Subtype.ext (S.φ_comp hij hjk x.val)
+  φ := fun {_ _} hik x => ⟨S.φ hik x.1, towerFiberProp_map S i₀ x₀ hik x.2⟩
+  φ_self i x := Subtype.ext (S.φ_self i x.1)
+  φ_comp _ _ _ hij hjk x := Subtype.ext (S.φ_comp hij hjk x.1)
 
 /-- The fibre system over a stable element of a Mittag-Leffler tower is Mittag-Leffler. -/
 private theorem towerFiberSystem_mittagLeffler {A : ℕ → Type*} (S : DirInvSystem A)
@@ -227,16 +227,16 @@ private theorem exists_conePoint_with_projection_of_stable
   obtain ⟨a, ha⟩ := T.nonempty_limit_of_isMittagLeffler
     (towerFiberSystem_mittagLeffler S hS j x hx) (towerFiberSystem_nonempty S hS j x hx)
   let sec : (F ⋙ forget (ModuleCat.{v} A)).sections :=
-    ⟨fun n => (a n.unop).val, by
+    ⟨fun n => (a n.unop).1, by
       intro n m f
       let h : m.unop ≤ n.unop := leOfHom f.unop
-      change S.φ h ((a n.unop).val) = (a m.unop).val
+      show S.φ h ((a n.unop).1) = (a m.unop).1
       exact congrArg Subtype.val (ha h)⟩
   let L := isLimitOfPreserves (forget (ModuleCat.{v} A)) hc
   refine ⟨(Types.isLimitEquivSections L).symm sec, ?_⟩
-  have hj : (a j).val = x := by
-    have heq : (a j).val = S.φ (le_rfl : j ≤ j) x := by
-      simpa [towerFiberProp, T] using (a j).property
+  have hj : (a j).1 = x := by
+    have heq : (a j).1 = S.φ (le_rfl : j ≤ j) x := by
+      simpa [towerFiberProp, T] using (a j).2
     rwa [S.φ_self j x] at heq
   simpa [L, sec] using (Types.isLimitEquivSections_symm_apply L sec (op j)).trans hj
 
@@ -301,7 +301,7 @@ private theorem eventually_injective_cone_projection
     { toFun := fun n => OrderDual.toDual (LinearMap.ker (p n))
       monotone' := by
         intro a b hab
-        change LinearMap.ker (p b) ≤ LinearMap.ker (p a)
+        show LinearMap.ker (p b) ≤ LinearMap.ker (p a)
         intro z hz
         rw [LinearMap.mem_ker] at hz ⊢
         have hcp := cone_projection_compat c hab z
@@ -328,7 +328,7 @@ private theorem eventually_injective_cone_projection
       apply Subtype.ext
       funext m
       simp only [Types.isLimitEquivSections_apply]
-      change (p m.unop) z = (p m.unop) 0
+      show (p m.unop) z = (p m.unop) 0
       rw [hp m.unop, map_zero]
     exact (Types.isLimitEquivSections hlim).injective hsections
   refine ⟨n, fun m hnm => ?_⟩
@@ -453,7 +453,7 @@ public theorem isEssentiallyConstantWith_of_isMittagLeffler_of_eventually_inject
     refine ⟨op k, op (homOfLE hik), op (homOfLE hjk), ?_⟩
     apply ModuleCat.hom_ext
     ext x
-    change t hjk x = p jn (sₗ (t hik x))
+    show t hjk x = p jn (sₗ (t hik x))
     by_cases hjn : jn ≤ n
     · calc
         t hjk x = t hjn (t hnk x) := (tcomp hjn hnk x).symm

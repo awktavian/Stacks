@@ -44,32 +44,32 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime]
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+  [IsNoetherian X.1] [Fact ℓ.Prime]
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
 
 /-- **The tower of levels `n ↦ Fₙ`** of an ℓ-adic sheaf, as sheaves of `ℤ_ℓ`-modules on Mathlib's
 small étale site of `X`, with the transition maps of `F`. -/
 public def LAdicSheaf.padicTower (F : LAdicSheaf B X ℓ) :
-    ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj :=
+    ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1 :=
   Functor.ofOpSequence
-    (X := fun n => (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
+    (X := fun n => (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
       (LAdicSheaf.padicLevel B X ℓ F n))
-    (fun n => (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+    (fun n => (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
       (LAdicSheaf.padicTransition B X ℓ F n))
 
 /-- The map of the tower of levels from `n + 1` to `n` is the transition map of `F`. -/
 public theorem LAdicSheaf.padicTower_map_succ (F : LAdicSheaf B X ℓ) (n : ℕ) :
     (LAdicSheaf.padicTower B X ℓ F).map (homOfLE (n.le_add_right 1)).op =
-      (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+      (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
         (LAdicSheaf.padicTransition B X ℓ F n) :=
   Functor.ofOpSequence_map_homOfLE_succ _ n
 
@@ -96,7 +96,6 @@ public def LAdicSheaf.padicTowerCohomologyIso (F : LAdicSheaf B X ℓ) (i : ℤ)
 
 variable (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
-omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- The identification of the tower cohomology with the inverse system of `F` carries the
 canonical Frobenius of the tower to `π_X^*` on the inverse system. -/
 public theorem LAdicSheaf.padicTowerCohomologyIso_hom_frobenius (F : LAdicSheaf B X ℓ) (i : ℤ) :
@@ -109,7 +108,6 @@ public theorem LAdicSheaf.padicTowerCohomologyIso_hom_frobenius (F : LAdicSheaf 
   ext n : 2
   rfl
 
-omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The weight bound on `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` is the weight bound on the rational limit of the
 tower of levels**, for the canonical geometric Frobenius on both. -/
 public theorem

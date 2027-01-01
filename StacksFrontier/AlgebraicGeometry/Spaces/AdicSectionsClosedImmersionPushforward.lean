@@ -50,8 +50,6 @@ there `(I 𝒪_Z) ^ k G` is `I ^ k G(U ×_X Z)`.  The cokernel then commutes wit
 because the direct image along a closed immersion is right exact.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -72,7 +70,7 @@ section Sections
 variable {X Y : AlgebraicSpaces B (Spec (.of A)) hA} (f : Y ⟶ X)
 
 /-- The sections of two isomorphic modules correspond. -/
-def sectionsEquivOfIso {M M' : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property} (e : M ≅ M') :
+def sectionsEquivOfIso {M M' : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2} (e : M ≅ M') :
     M.sections ≃ M'.sections where
   toFun := SheafOfModules.sectionsMap e.hom
   invFun := SheafOfModules.sectionsMap e.inv
@@ -86,12 +84,11 @@ variable (hf : yoneda.relativelyRepresentable f.hom)
 /-- `AlgebraicGeometry.Space.smallBaseChangeModulePushforward`, read as a functor between the
 categories `AlgebraicGeometry.Space.Modules` of the two algebraic spaces. -/
 abbrev chartPushforwardModules :
-    Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property ⥤ Modules.{u, u} B (Spec
-        (.of A)) hA X.obj X.property :=
+    Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2 ⥤ Modules.{u, u} B (Spec (.of A)) hA X.1 X.2 :=
   smallBaseChangeModulePushforward.{u, u} B (Spec (.of A)) hA f hf
 
 /-- Global sections of the base-change direct image are global sections. -/
-def smallBaseChangeSectionsEquiv (N : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property) :
+def smallBaseChangeSectionsEquiv (N : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2) :
     ((chartPushforwardModules f hf).obj N).sections ≃
       N.sections :=
   (sectionsEquivOfIso ((modulePushforwardChartIso B (Spec (.of A)) hA f hf).app N)).symm.trans
@@ -100,13 +97,13 @@ def smallBaseChangeSectionsEquiv (N : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y
 /-- The identification `AlgebraicGeometry.Space.smallBaseChangeSectionsEquiv` of global sections
 is natural in the module. -/
 theorem smallBaseChangeSectionsEquiv_sectionsMap
-    {N N' : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property} (g : N ⟶ N')
+    {N N' : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2} (g : N ⟶ N')
     (s : ((chartPushforwardModules f hf).obj N).sections) :
     smallBaseChangeSectionsEquiv f hf N'
         (SheafOfModules.sectionsMap
           ((chartPushforwardModules f hf).map g) s) =
       SheafOfModules.sectionsMap g (smallBaseChangeSectionsEquiv f hf N s) := by
-  change modulePushforwardSectionsEquiv B (Spec (.of A)) hA f N'
+  show modulePushforwardSectionsEquiv B (Spec (.of A)) hA f N'
       (SheafOfModules.sectionsMap ((modulePushforwardChartIso B (Spec (.of A)) hA f hf).app N').inv
         (SheafOfModules.sectionsMap
           ((chartPushforwardModules f hf).map g) s)) =
@@ -135,82 +132,79 @@ section of `(I 𝒪_X) ^ k` of the direct image of `G` over `U`, for an affine r
 morphism `Y ⟶ X` and a quasi-coherent `G`. -/
 theorem mem_idealPowerMultiple_smallBaseChangeModulePushforward_of_isAffine
     (haff : IsAffineHom B (Spec (.of A)) hA f.hom)
-    (G : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property) (hG : G.IsQuasicoherentOnSite) (k : ℕ)
-    (U : SmallEtale B (Spec (.of A)) hA X.obj)
-    (hU : IsAffine ((SmallEtale.toOver B (Spec (.of A)) hA X.obj ⋙
+    (G : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2) (hG : G.IsQuasicoherentOnSite) (k : ℕ)
+    (U : SmallEtale B (Spec (.of A)) hA X.1)
+    (hU : IsAffine ((SmallEtale.toOver B (Spec (.of A)) hA X.1 ⋙
       BigFppfOver.toScheme B (Spec (.of A)) hA).obj U))
     (y : G.val.obj (op ((smallBaseChange B (Spec (.of A)) hA f hf).obj U)))
-    (hy : y ∈
-        (idealPowerMultiple B (Spec (.of A)) hA Y.obj Y.property (baseIdealSheaf A Y I) k G).obj
+    (hy : y ∈ (idealPowerMultiple B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) k G).obj
       (op ((smallBaseChange B (Spec (.of A)) hA f hf).obj U))) :
     (show ((chartPushforwardModules f hf).obj G).val.obj
         (op U) from y) ∈
-      (idealPowerMultiple B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I) k
+      (idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) k
         ((chartPushforwardModules f hf).obj G)).obj (op U) := by
   have hU' := isAffine_smallBaseChange_obj B (Spec (.of A)) hA f hf haff U hU
   rw [idealPowerMultiple_eq_idealPowSubmodule] at hy
   have h1 := chartSubmodule_idealPowSubmodule_le_pow_chartSectionIdeal_smul_top B (Spec (.of A))
-    hA Y.obj Y.property (baseIdealSheaf A Y I) k G
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B (Spec (.of A)) hA Y.obj Y.property G hG)
+    hA Y.1 Y.2 (baseIdealSheaf A Y I) k G
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B (Spec (.of A)) hA Y.1 Y.2 G hG)
     (isCartesianOnAffineCharts_baseIdealSheaf A Y I) ((smallBaseChange B (Spec (.of A)) hA f
         hf).obj U) hU' hy
-  have hI : chartSectionIdeal B (Spec (.of A)) hA Y.obj Y.property (baseIdealSheaf A Y I)
-      ((smallBaseChange B (Spec (.of A)) hA f hf).obj U) =
+  have hI : chartSectionIdeal B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) ((smallBaseChange
+      B (Spec (.of A)) hA f hf).obj U) =
       Ideal.map (chartBaseRingHom A Y ((smallBaseChange B (Spec (.of A)) hA f hf).obj U)) I :=
     baseIdealSheaf_obj_of_isAffine A Y I ((smallBaseChange B (Spec (.of A)) hA f hf).obj U) hU'
-  have hI' : chartSectionIdeal B (Spec (.of A)) hA Y.obj Y.property (baseIdealSheaf A Y I)
+  have hI' : chartSectionIdeal B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I)
       ((smallBaseChange B (Spec (.of A)) hA f hf).obj U) ^ k =
-      Ideal.map (show A →+* chartRing B (Spec (.of A)) hA Y.obj Y.property
-          ((smallBaseChange B (Spec (.of A)) hA f hf).obj U) from
-          chartBaseRingHom A Y ((smallBaseChange B (Spec (.of A)) hA f hf).obj U))
+      Ideal.map (show A →+* chartRing B (Spec (.of A)) hA Y.1 Y.2 ((smallBaseChange B (Spec (.of
+          A)) hA f hf).obj U) from chartBaseRingHom A Y ((smallBaseChange B (Spec (.of A)) hA f
+          hf).obj U))
         (I ^ k) := by
     rw [hI]
     exact (Ideal.map_pow _ I k).symm
   rw [hI'] at h1
   let PG := (chartPushforwardModules f hf).obj G
-  let PX :=
-    (idealPowerMultiple B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I) k PG).obj (op U)
-  let T : Ideal (chartRing B (Spec (.of A)) hA Y.obj Y.property
-      ((smallBaseChange B (Spec (.of A)) hA f hf).obj U)) :=
+  let PX := (idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) k PG).obj
+    (op U)
+  let T : Ideal (chartRing B (Spec (.of A)) hA Y.1 Y.2 ((smallBaseChange B (Spec (.of A)) hA f
+      hf).obj U)) :=
     { carrier := {r | ∀ x : G.val.obj (op ((smallBaseChange B (Spec (.of A)) hA f hf).obj U)),
         (show PG.val.obj (op U) from r • x) ∈ PX}
       add_mem' := fun {r r'} hr hr' x => by
         have e : (r + r') • x = r • x + r' • x := add_smul r r' x
-        change (show PG.val.obj (op U) from (r + r') • x) ∈ PX
+        show (show PG.val.obj (op U) from (r + r') • x) ∈ PX
         rw [e]
         exact PX.add_mem (hr x) (hr' x)
       zero_mem' := fun x => by
-        change (show PG.val.obj (op U) from (0 : chartRing B (Spec (.of A)) hA Y.obj Y.property
+        show (show PG.val.obj (op U) from (0 : chartRing B (Spec (.of A)) hA Y.1 Y.2
             ((smallBaseChange B (Spec (.of A)) hA f hf).obj U)) • x) ∈ PX
         rw [zero_smul]
         exact PX.zero_mem
       smul_mem' := fun b r hr x => by
         have e : (b • r) • x = r • (b • x) := by
           rw [smul_eq_mul, mul_comm, mul_smul]
-        change (show PG.val.obj (op U) from (b • r) • x) ∈ PX
+        show (show PG.val.obj (op U) from (b • r) • x) ∈ PX
         rw [e]
         exact hr (b • x) }
-  have hT : Ideal.map (show A →+* chartRing B (Spec (.of A)) hA Y.obj Y.property
-      ((smallBaseChange B (Spec (.of A)) hA f hf).obj U) from
-      chartBaseRingHom A Y ((smallBaseChange B (Spec (.of A)) hA f hf).obj U)) (I ^ k) ≤ T := by
+  have hT : Ideal.map (show A →+* chartRing B (Spec (.of A)) hA Y.1 Y.2 ((smallBaseChange B (Spec
+      (.of A)) hA f hf).obj U) from chartBaseRingHom A Y ((smallBaseChange B (Spec (.of A)) hA f
+      hf).obj U)) (I ^ k) ≤ T := by
     refine Ideal.map_le_iff_le_comap.2 fun a ha x => ?_
-    have hχ : (show chartRing B (Spec (.of A)) hA X.obj X.property U from
-          chartBaseRingHom A X U a) ∈
+    have hχ : (show chartRing B (Spec (.of A)) hA X.1 X.2 U from chartBaseRingHom A X U a) ∈
         chartIdeal B (Spec (.of A)) hA X (baseIdealSheaf A X I) U ^ k := by
       have h2 : Ideal.map (chartBaseRingHom A X U) (I ^ k) ≤
           chartIdeal B (Spec (.of A)) hA X (baseIdealSheaf A X I) U ^ k := by
         rw [Ideal.map_pow]
         exact Ideal.pow_right_mono (le_baseIdealSheaf A X I U) k
       exact h2 (Ideal.mem_map_of_mem _ ha)
-    have hmem := le_idealPowerMultiple_obj B (Spec (.of A)) hA X.obj X.property
-      (baseIdealSheaf A X I) k PG U
-      (Submodule.smul_mem_smul hχ (Submodule.mem_top (x := (show PG.val.obj (op U) from x))))
+    have hmem := le_idealPowerMultiple_obj B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) k
+      PG U (Submodule.smul_mem_smul hχ (Submodule.mem_top (x := (show PG.val.obj (op U) from x))))
     have e : chartIdealPullbackHom B (Spec (.of A)) hA f hf U (chartBaseRingHom A X U a) =
         chartBaseRingHom A Y ((smallBaseChange B (Spec (.of A)) hA f hf).obj U) a :=
             chartIdealPullbackHom_chartBaseRingHom A f hf U a
-    change (show PG.val.obj (op U) from
-      (show chartRing B (Spec (.of A)) hA Y.obj Y.property
-          ((smallBaseChange B (Spec (.of A)) hA f hf).obj U) from
+    show (show PG.val.obj (op U) from
+      (show chartRing B (Spec (.of A)) hA Y.1 Y.2 ((smallBaseChange B (Spec (.of A)) hA f hf).obj
+          U) from
         chartBaseRingHom A Y ((smallBaseChange B (Spec (.of A)) hA f hf).obj U) a) • x) ∈ PX
     rw [← e]
     exact hmem
@@ -223,23 +217,22 @@ of `(I 𝒪_X) ^ k` of the direct image of `G` over `U`: membership is local, an
 charts it is `mem_idealPowerMultiple_smallBaseChangeModulePushforward_of_isAffine`. -/
 theorem mem_idealPowerMultiple_smallBaseChangeModulePushforward
     (haff : IsAffineHom B (Spec (.of A)) hA f.hom)
-    (G : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property) (hG : G.IsQuasicoherentOnSite) (k : ℕ)
-    (U : SmallEtale B (Spec (.of A)) hA X.obj)
+    (G : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2) (hG : G.IsQuasicoherentOnSite) (k : ℕ)
+    (U : SmallEtale B (Spec (.of A)) hA X.1)
     (y : G.val.obj (op ((smallBaseChange B (Spec (.of A)) hA f hf).obj U)))
-    (hy : y ∈
-        (idealPowerMultiple B (Spec (.of A)) hA Y.obj Y.property (baseIdealSheaf A Y I) k G).obj
+    (hy : y ∈ (idealPowerMultiple B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) k G).obj
       (op ((smallBaseChange B (Spec (.of A)) hA f hf).obj U))) :
     (show ((chartPushforwardModules f hf).obj G).val.obj
         (op U) from y) ∈
-      (idealPowerMultiple B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I) k
+      (idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) k
         ((chartPushforwardModules f hf).obj G)).obj (op U) := by
   obtain ⟨Uc, hUc⟩ := exists_isSurjective_chart B (Spec (.of A)) hA X
-  refine (idealPowerMultiple B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I) k
+  refine (idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) k
     ((chartPushforwardModules f hf).obj G)).isSheaf
     (X := op U) _ ?_
   refine sieve_mem_of_forall_isAffine_hom B (Spec (.of A)) hA X Uc hUc U _ fun V hV _ g => ?_
   exact mem_idealPowerMultiple_smallBaseChangeModulePushforward_of_isAffine f hf I haff G hG k V
-    hV _ ((idealPowerMultiple B (Spec (.of A)) hA Y.obj Y.property (baseIdealSheaf A Y I) k G).map
+    hV _ ((idealPowerMultiple B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) k G).map
       ((smallBaseChange B (Spec (.of A)) hA f hf).map g).op hy)
 
 end IdealPower
@@ -250,28 +243,27 @@ section Quotient
 
 variable {X Y : AlgebraicSpaces B (Spec (.of A)) hA} (f : Y ⟶ X)
   (hf : yoneda.relativelyRepresentable f.hom) (I : Ideal A)
-  (G : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property)
+  (G : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2)
 
 /-- The subsheaf `(I 𝒪_X) ^ k f_* G` of `f_* G` is killed by the direct image of the projection
 `G ⟶ G / (I 𝒪_Y) ^ k G`. -/
 theorem idealPowerSubsheaf_ι_comp_smallBaseChangeModulePushforward_map_eq_zero (k : ℕ) :
-    (idealPowerSubsheaf B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I) k
+    (idealPowerSubsheaf B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) k
         ((chartPushforwardModules f hf).obj G)).ι ≫
       (chartPushforwardModules f hf).map
-        (smallEtaleAdicQuotientProjection B (Spec (.of A)) hA Y.obj Y.property
-            (baseIdealSheaf A Y I) k G) =
+        (smallEtaleAdicQuotientProjection B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) k G) =
       0 :=
-  idealPowerMultiple_ι_comp_eq_zero_of_eq_bot B (Spec (.of A)) hA X.obj X.property _ k _
-    ((idealPowerMultiple_eq_bot_iff B (Spec (.of A)) hA X.obj X.property _ k _).2
+  idealPowerMultiple_ι_comp_eq_zero_of_eq_bot B (Spec (.of A)) hA X.1 X.2 _ k _
+    ((idealPowerMultiple_eq_bot_iff B (Spec (.of A)) hA X.1 X.2 _ k _).2
       (isPowAnnihilated_smallBaseChangeModulePushforward A f hf I k _
-        (isPowAnnihilated_idealPowerQuotient B (Spec (.of A)) hA Y.obj Y.property _ k G)))
+        (isPowAnnihilated_idealPowerQuotient B (Spec (.of A)) hA Y.1 Y.2 _ k G)))
 
 /-- The comparison `f_* G / (I 𝒪_X) ^ k f_* G ⟶ f_* (G / (I 𝒪_Y) ^ k G)`. -/
 def smallBaseChangeAdicQuotientComparison (k : ℕ) :
-    smallEtaleAdicQuotient B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I) k
+    smallEtaleAdicQuotient B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) k
         ((chartPushforwardModules f hf).obj G) ⟶
       (chartPushforwardModules f hf).obj
-        (smallEtaleAdicQuotient B (Spec (.of A)) hA Y.obj Y.property (baseIdealSheaf A Y I) k G) :=
+        (smallEtaleAdicQuotient B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) k G) :=
   cokernel.desc _ _ (idealPowerSubsheaf_ι_comp_smallBaseChangeModulePushforward_map_eq_zero f hf I
       G k)
 
@@ -280,26 +272,24 @@ def smallBaseChangeAdicQuotientComparison (k : ℕ) :
 projection `G ⟶ G / (I 𝒪_Y) ^ k G`. -/
 @[reassoc (attr := simp)]
 theorem smallEtaleAdicQuotientProjection_comp_smallBaseChangeAdicQuotientComparison (k : ℕ) :
-    smallEtaleAdicQuotientProjection B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I) k
+    smallEtaleAdicQuotientProjection B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) k
         ((chartPushforwardModules f hf).obj G) ≫
       smallBaseChangeAdicQuotientComparison f hf I G k =
     (chartPushforwardModules f hf).map
-      (smallEtaleAdicQuotientProjection B (Spec (.of A)) hA Y.obj Y.property
-          (baseIdealSheaf A Y I) k G) :=
+      (smallEtaleAdicQuotientProjection B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) k G) :=
   cokernel.π_desc _ _ _
 
 /-- The comparisons `AlgebraicGeometry.Space.smallBaseChangeAdicQuotientComparison` commute with
 the transition maps of the two systems of ideal-power quotients. -/
 theorem smallEtaleAdicQuotientTransition_comp_smallBaseChangeAdicQuotientComparison (k : ℕ) :
-    smallEtaleAdicQuotientTransition B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I) k
+    smallEtaleAdicQuotientTransition B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) k
         ((chartPushforwardModules f hf).obj G) ≫
       smallBaseChangeAdicQuotientComparison f hf I G k =
     smallBaseChangeAdicQuotientComparison f hf I G (k + 1) ≫
       (chartPushforwardModules f hf).map
-        (smallEtaleAdicQuotientTransition B (Spec (.of A)) hA Y.obj Y.property
-            (baseIdealSheaf A Y I) k
+        (smallEtaleAdicQuotientTransition B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) k
           G) := by
-  refine (cancel_epi (smallEtaleAdicQuotientProjection B (Spec (.of A)) hA X.obj X.property
+  refine (cancel_epi (smallEtaleAdicQuotientProjection B (Spec (.of A)) hA X.1 X.2
     (baseIdealSheaf A X I) (k + 1)
     ((chartPushforwardModules f hf).obj G))).mp ?_
   rw [← Category.assoc, smallEtaleAdicQuotientProjection_comp_transition,
@@ -316,21 +306,20 @@ theorem isIso_smallBaseChangeAdicQuotientComparison
     (hG : G.IsQuasicoherentOnSite) (k : ℕ) :
     IsIso (smallBaseChangeAdicQuotientComparison f hf I G k) := by
   let P := chartPushforwardModules f hf
-  let PZ := idealPowerSubsheaf B (Spec (.of A)) hA Y.obj Y.property (baseIdealSheaf A Y I) k G
-  let PX :=
-    idealPowerSubsheaf B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I) k (P.obj G)
+  let PZ := idealPowerSubsheaf B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) k G
+  let PX := idealPowerSubsheaf B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) k (P.obj G)
   have := modulePushforward_additive B (Spec (.of A)) hA f
   have : P.PreservesZeroMorphisms :=
     Functor.preservesZeroMorphisms_of_iso (modulePushforwardChartIso B (Spec (.of A)) hA f hf)
   let l := isColimitOfHasCokernelOfPreservesColimit P PZ.ι
   have hz := idealPowerSubsheaf_ι_comp_smallBaseChangeModulePushforward_map_eq_zero f hf I G k
-  have hkill : ∀ {T : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property} (g : P.obj G ⟶ T),
+  have hkill : ∀ {T : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2} (g : P.obj G ⟶ T),
       PX.ι ≫ g = 0 → P.map PZ.ι ≫ g = 0 := by
     intro T g hg
     refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U =>
       ModuleCat.hom_ext (LinearMap.ext fun y => ?_))
     have hy := mem_idealPowerMultiple_smallBaseChangeModulePushforward f hf I haff G hG k U.unop
-      y.val y.property
+      y.1 y.2
     exact congrArg (fun φ : PX.toSheafOfModules ⟶ T => φ.val.app U ⟨_, hy⟩) hg
   let hcolim : IsColimit (CokernelCofork.ofπ _ hz) :=
     CokernelCofork.IsColimit.ofπ _ _
@@ -339,14 +328,7 @@ theorem isIso_smallBaseChangeAdicQuotientComparison
       (fun g hg m hm => Cofork.IsColimit.hom_ext l (by
         rw [Cofork.IsColimit.π_desc]
         exact hm))
-  have e : smallBaseChangeAdicQuotientComparison f hf I G k =
-      (IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel PX.ι) hcolim).hom :=
-    coequalizer.hom_ext
-      ((smallEtaleAdicQuotientProjection_comp_smallBaseChangeAdicQuotientComparison f hf I G
-        k).trans (IsColimit.comp_coconePointUniqueUpToIso_hom (cokernelIsCokernel PX.ι) hcolim
-          WalkingParallelPair.one).symm)
-  rw [e]
-  infer_instance
+  exact (IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel PX.ι) hcolim).isIso_hom
 
 end Quotient
 
@@ -356,7 +338,7 @@ section Transport
 
 variable {X Y : AlgebraicSpaces B (Spec (.of A)) hA} (f : Y ⟶ X)
   (hf : yoneda.relativelyRepresentable f.hom) (I : Ideal A)
-  (G : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property)
+  (G : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2)
 
 /-- **Degree-zero formal functions pass to the base-change direct image** along an affine
 representable morphism whose base-change direct image preserves finite colimits. -/
@@ -365,43 +347,42 @@ theorem bijective_adicSectionsOfSections_smallBaseChangeModulePushforward
     [PreservesFiniteColimits (chartPushforwardModules f hf)]
     (hG : G.IsQuasicoherentOnSite)
     (h : Function.Bijective
-      (adicSectionsOfSections B (Spec (.of A)) hA Y.obj Y.property (baseIdealSheaf A Y I) G)) :
+      (adicSectionsOfSections B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) G)) :
     Function.Bijective
-      (adicSectionsOfSections B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I)
+      (adicSectionsOfSections B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I)
         ((chartPushforwardModules f hf).obj G)) := by
   let P := chartPushforwardModules f hf
   let c := fun n : ℕ => smallBaseChangeAdicQuotientComparison f hf I G (n + 1)
   have hc : ∀ n, IsIso (c n) := fun n =>
     isIso_smallBaseChangeAdicQuotientComparison f hf I G haff hG (n + 1)
   let E := smallBaseChangeSectionsEquiv f hf
-  let Φ : adicSections B (Spec (.of A)) hA X.obj X.property
-      (fun n => smallEtaleAdicQuotient B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I)
-        (n + 1) (P.obj G))
-      (fun n => smallEtaleAdicQuotientTransition B (Spec (.of A)) hA X.obj X.property
+  let Φ : adicSections B (Spec (.of A)) hA X.1 X.2
+      (fun n => smallEtaleAdicQuotient B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I) (n + 1)
+        (P.obj G))
+      (fun n => smallEtaleAdicQuotientTransition B (Spec (.of A)) hA X.1 X.2
         (baseIdealSheaf A X I) (n + 1) (P.obj G)) →
-      adicSections B (Spec (.of A)) hA Y.obj Y.property
-        (fun n => smallEtaleAdicQuotient B (Spec (.of A)) hA Y.obj Y.property (baseIdealSheaf A Y I)
+      adicSections B (Spec (.of A)) hA Y.1 Y.2
+        (fun n => smallEtaleAdicQuotient B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I)
           (n + 1) G)
-        (fun n => smallEtaleAdicQuotientTransition B (Spec (.of A)) hA Y.obj Y.property
+        (fun n => smallEtaleAdicQuotientTransition B (Spec (.of A)) hA Y.1 Y.2
           (baseIdealSheaf A Y I) (n + 1) G) :=
-    fun s => ⟨fun n => E _ (SheafOfModules.sectionsMap (c n) (s.val n)), fun n => by
+    fun s => ⟨fun n => E _ (SheafOfModules.sectionsMap (c n) (s.1 n)), fun n => by
       dsimp only
       rw [← smallBaseChangeSectionsEquiv_sectionsMap, ← SheafOfModules.sectionsMap_comp,
         ← smallEtaleAdicQuotientTransition_comp_smallBaseChangeAdicQuotientComparison,
-        SheafOfModules.sectionsMap_comp, s.property n]⟩
+        SheafOfModules.sectionsMap_comp, s.2 n]⟩
   have hΦ : Function.Injective Φ := by
     intro s s' hss
     refine Subtype.ext (funext fun n => ?_)
-    have h1 := congrArg (fun t => t.val n) hss
+    have h1 := congrArg (fun t => t.1 n) hss
     have h2 := (E _).injective h1
     exact (sectionsEquivOfIso (asIso (c n))).injective h2
-  have hsq : ∀ σ, Φ (adicSectionsOfSections B (Spec (.of A)) hA X.obj X.property
-      (baseIdealSheaf A X I) (P.obj G) σ) =
-      adicSectionsOfSections B (Spec (.of A)) hA Y.obj Y.property (baseIdealSheaf A Y I) G (E
-          G σ) := by
+  have hsq : ∀ σ, Φ (adicSectionsOfSections B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I)
+      (P.obj G) σ) =
+      adicSectionsOfSections B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) G (E G σ) := by
     intro σ
     refine Subtype.ext (funext fun n => ?_)
-    change E _ (SheafOfModules.sectionsMap (c n) (SheafOfModules.sectionsMap _ σ)) =
+    show E _ (SheafOfModules.sectionsMap (c n) (SheafOfModules.sectionsMap _ σ)) =
       SheafOfModules.sectionsMap _ (E G σ)
     rw [← SheafOfModules.sectionsMap_comp,
       smallEtaleAdicQuotientProjection_comp_smallBaseChangeAdicQuotientComparison,
@@ -421,16 +402,16 @@ theorem bijective_adicSectionsOfSections_smallBaseChangeModulePushforward
 theorem bijective_adicSectionsOfSections_modulePushforward_of_isClosedImmersion
     (hi : IsClosedImmersion B (Spec (.of A)) hA f.hom) (hG : G.IsQuasicoherentOnSite)
     (h : Function.Bijective
-      (adicSectionsOfSections B (Spec (.of A)) hA Y.obj Y.property (baseIdealSheaf A Y I) G)) :
+      (adicSectionsOfSections B (Spec (.of A)) hA Y.1 Y.2 (baseIdealSheaf A Y I) G)) :
     Function.Bijective
-      (adicSectionsOfSections B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I)
+      (adicSectionsOfSections B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I)
         ((modulePushforward B (Spec (.of A)) hA f).obj G)) := by
   have hpres := preservesFiniteColimits_modulePushforward_of_isClosedImmersion B (Spec (.of A))
     hA f hi
   have : PreservesFiniteColimits
       (chartPushforwardModules f hi.rep) :=
     preservesFiniteColimits_of_natIso (modulePushforwardChartIso B (Spec (.of A)) hA f hi.rep)
-  exact bijective_adicSectionsOfSections_of_iso B (Spec (.of A)) hA X.obj X.property _
+  exact bijective_adicSectionsOfSections_of_iso B (Spec (.of A)) hA X.1 X.2 _
     ((modulePushforwardChartIso B (Spec (.of A)) hA f hi.rep).app G).symm
     (bijective_adicSectionsOfSections_smallBaseChangeModulePushforward f hi.rep I G
       (isAffineHom_of_isClosedImmersion B (Spec (.of A)) hA f.hom hi) hG h)
@@ -438,22 +419,22 @@ theorem bijective_adicSectionsOfSections_modulePushforward_of_isClosedImmersion
 /-- **Degree-zero formal functions pass from a closed subspace to the ambient space**, in the
 shape of clause (3) of Stacks 0CZI (`AlgebraicGeometry.Space.hasProperSupport_tfae`). -/
 theorem bijective_adicSectionsOfSections_closedSubspacePushforward
-    (X : AlgebraicSpaces B (Spec (.of A)) hA) (Zc : ClosedSubspaces B (Spec (.of A)) hA X.obj)
+    (X : AlgebraicSpaces B (Spec (.of A)) hA) (Zc : ClosedSubspaces B (Spec (.of A)) hA X.1)
     (I : Ideal A)
-    (G : Modules.{u, u} B (Spec (.of A)) hA (closedSubspaceToSpace B (Spec (.of A)) hA X Zc).obj
-      (closedSubspaceToSpace B (Spec (.of A)) hA X Zc).property)
+    (G : Modules.{u, u} B (Spec (.of A)) hA (closedSubspaceToSpace B (Spec (.of A)) hA X Zc).1
+      (closedSubspaceToSpace B (Spec (.of A)) hA X Zc).2)
     (hG : G.IsQuasicoherentOnSite)
     (h : Function.Bijective
       (adicSectionsOfSections B (Spec (.of A)) hA
-        (closedSubspaceToSpace B (Spec (.of A)) hA X Zc).obj
-        (closedSubspaceToSpace B (Spec (.of A)) hA X Zc).property
+        (closedSubspaceToSpace B (Spec (.of A)) hA X Zc).1
+        (closedSubspaceToSpace B (Spec (.of A)) hA X Zc).2
         (baseIdealSheaf A (closedSubspaceToSpace B (Spec (.of A)) hA X Zc) I) G)) :
     Function.Bijective
-      (adicSectionsOfSections B (Spec (.of A)) hA X.obj X.property (baseIdealSheaf A X I)
+      (adicSectionsOfSections B (Spec (.of A)) hA X.1 X.2 (baseIdealSheaf A X I)
         ((modulePushforward B (Spec (.of A)) hA
           (closedSubspaceInclusion B (Spec (.of A)) hA X Zc)).obj G)) :=
   bijective_adicSectionsOfSections_modulePushforward_of_isClosedImmersion
-    (closedSubspaceInclusion B (Spec (.of A)) hA X Zc) I G Zc.property.2 hG h
+    (closedSubspaceInclusion B (Spec (.of A)) hA X Zc) I G Zc.2.2 hG h
 
 end Transport
 

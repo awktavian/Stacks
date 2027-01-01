@@ -82,7 +82,7 @@ universe u
 namespace Stacks.Blowup
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (ℐ : S.IdealSheafData) (U : S.affineOpens)
-  {a : Γ(S, U.val)} [ha : Fact (a ∈ ℐ.ideal U)]
+  {a : Γ(S, U.1)} [ha : Fact (a ∈ ℐ.ideal U)]
 
 /-! ### The affine open of the base change over a chart -/
 
@@ -97,7 +97,7 @@ theorem isAffineOpen_blowUpChartImage : IsAffineOpen (blowUpChartImage ℐ U (a 
 /-- The image of the affine chart of the blowup at `a ∈ ℐ(U)` lies in the preimage of `U` under
 the structure morphism `blowUpToBase ℐ`. -/
 theorem blowUpChartImage_le_preimage :
-    blowUpChartImage ℐ U (a := a) ≤ blowUpToBase ℐ ⁻¹ᵁ U.val :=
+    blowUpChartImage ℐ U (a := a) ≤ blowUpToBase ℐ ⁻¹ᵁ U.1 :=
   blowUpAffineChart_image_le_preimage ℐ U ha.out
 
 /-- The open of `X ×_S Bl_ℐ(S)` cut out by an affine open `U_X ⊆ X` and the affine chart of the
@@ -124,13 +124,13 @@ theorem chartBaseChangeOpen_le_preimage_snd :
 
 /-- **The base change of an affine chart of a blowup over an affine open of the source is
 affine.** -/
-theorem isAffineOpen_chartBaseChangeOpen (hUXaff : IsAffineOpen UX) (hUX : UX ≤ f ⁻¹ᵁ U.val) :
+theorem isAffineOpen_chartBaseChangeOpen (hUXaff : IsAffineOpen UX) (hUX : UX ≤ f ⁻¹ᵁ U.1) :
     IsAffineOpen (chartBaseChangeOpen f ℐ U (a := a) UX) := by
   have : IsAffine UX.toScheme := hUXaff
   have : IsAffine (blowUpChartImage ℐ U (a := a)).toScheme :=
     isAffineOpen_blowUpChartImage ℐ U (a := a)
-  have : IsAffine U.val.toScheme := U.property
-  exact isAffineOpen_inf_preimage f (blowUpToBase ℐ) (S₀ := U.val) hUX
+  have : IsAffine U.1.toScheme := U.2
+  exact isAffineOpen_inf_preimage f (blowUpToBase ℐ) (S₀ := U.1) hUX
     (blowUpChartImage_le_preimage ℐ U (a := a))
 
 /-! ### The section ring of the base change of a chart -/
@@ -138,9 +138,9 @@ theorem isAffineOpen_chartBaseChangeOpen (hUXaff : IsAffineOpen UX) (hUX : UX �
 /-- **The square of section rings over a blowup chart and an affine open of the source is
 cocartesian.** -/
 theorem isPushout_appLE_chartBaseChangeOpen (hUXaff : IsAffineOpen UX)
-    (hUX : UX ≤ f ⁻¹ᵁ U.val) :
-    IsPushout (f.appLE U.val UX hUX)
-      ((blowUpToBase ℐ).appLE U.val (blowUpChartImage ℐ U (a := a))
+    (hUX : UX ≤ f ⁻¹ᵁ U.1) :
+    IsPushout (f.appLE U.1 UX hUX)
+      ((blowUpToBase ℐ).appLE U.1 (blowUpChartImage ℐ U (a := a))
         (blowUpChartImage_le_preimage ℐ U (a := a)))
       ((pullback.fst f (blowUpToBase ℐ)).appLE UX
         (chartBaseChangeOpen f ℐ U (a := a) UX)
@@ -151,7 +151,7 @@ theorem isPushout_appLE_chartBaseChangeOpen (hUXaff : IsAffineOpen UX)
   (isIso_pushoutSection_iff (IsPullback.of_hasPullback f (blowUpToBase ℐ))
       (blowUpChartImage_le_preimage ℐ U (a := a)) hUX rfl).mp
     (isIso_pushoutSection_of_isAffineOpen (IsPullback.of_hasPullback f (blowUpToBase ℐ))
-      (blowUpChartImage_le_preimage ℐ U (a := a)) hUX rfl U.property
+      (blowUpChartImage_le_preimage ℐ U (a := a)) hUX rfl U.2
       (isAffineOpen_blowUpChartImage ℐ U (a := a)) hUXaff)
 
 /-- The chart ring `Γ(Bl_ℐ(S), C)` is the quotient-model affine blowup algebra
@@ -159,12 +159,12 @@ theorem isPushout_appLE_chartBaseChangeOpen (hUXaff : IsAffineOpen UX)
 `Stacks.Blowup.chartSectionRingIsoBlowup` together with
 `Stacks.Blowup.blowUpToBase_appLE_chartSectionRingIsoBlowup_hom`, packaged as an `AlgEquiv`. -/
 def chartSectionAlgEquivBlowup :
-    letI : Algebra Γ(S, U.val) Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a)) :=
-      ((blowUpToBase ℐ).appLE U.val (blowUpChartImage ℐ U (a := a))
+    letI : Algebra Γ(S, U.1) Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a)) :=
+      ((blowUpToBase ℐ).appLE U.1 (blowUpChartImage ℐ U (a := a))
         (blowUpChartImage_le_preimage ℐ U (a := a))).hom.toAlgebra
-    Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a)) ≃ₐ[Γ(S, U.val)] Blowup (ℐ.ideal U) a :=
-  letI : Algebra Γ(S, U.val) Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a)) :=
-    ((blowUpToBase ℐ).appLE U.val (blowUpChartImage ℐ U (a := a))
+    Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a)) ≃ₐ[Γ(S, U.1)] Blowup (ℐ.ideal U) a :=
+  letI : Algebra Γ(S, U.1) Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a)) :=
+    ((blowUpToBase ℐ).appLE U.1 (blowUpChartImage ℐ U (a := a))
       (blowUpChartImage_le_preimage ℐ U (a := a))).hom.toAlgebra
   AlgEquiv.ofRingEquiv
     (f := (chartSectionRingIsoBlowup ℐ U (a := a)).commRingCatIsoToRingEquiv)
@@ -175,17 +175,17 @@ def chartSectionAlgEquivBlowup :
 For an affine open `U_X ⊆ X` lying over the affine open `U ⊆ S` and `a ∈ ℐ(U)`, the sections of
 the base change over `pr_X⁻¹(U_X) ∩ pr_{S'}⁻¹(C)`, with `C` the affine chart of the blowup at
 `a`, are `Γ(X, U_X) ⊗_{Γ(S, U)} Blowup ℐ(U) a`. -/
-def chartBaseChangeSectionAlgEquiv (hUXaff : IsAffineOpen UX) (hUX : UX ≤ f ⁻¹ᵁ U.val) :
-    letI : Algebra Γ(S, U.val) Γ(X, UX) := (f.appLE U.val UX hUX).hom.toAlgebra
+def chartBaseChangeSectionAlgEquiv (hUXaff : IsAffineOpen UX) (hUX : UX ≤ f ⁻¹ᵁ U.1) :
+    letI : Algebra Γ(S, U.1) Γ(X, UX) := (f.appLE U.1 UX hUX).hom.toAlgebra
     letI : Algebra Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
         chartBaseChangeOpen f ℐ U (a := a) UX) :=
       ((pullback.fst f (blowUpToBase ℐ)).appLE UX (chartBaseChangeOpen f ℐ U (a := a) UX)
         (chartBaseChangeOpen_le_preimage_fst f ℐ U (a := a) (UX := UX))).hom.toAlgebra
-    (Γ(X, UX) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a) ≃ₐ[Γ(X, UX)]
+    (Γ(X, UX) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a) ≃ₐ[Γ(X, UX)]
       Γ(Limits.pullback f (blowUpToBase ℐ), chartBaseChangeOpen f ℐ U (a := a) UX) :=
-  letI : Algebra Γ(S, U.val) Γ(X, UX) := (f.appLE U.val UX hUX).hom.toAlgebra
-  letI : Algebra Γ(S, U.val) Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a)) :=
-    ((blowUpToBase ℐ).appLE U.val (blowUpChartImage ℐ U (a := a))
+  letI : Algebra Γ(S, U.1) Γ(X, UX) := (f.appLE U.1 UX hUX).hom.toAlgebra
+  letI : Algebra Γ(S, U.1) Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a)) :=
+    ((blowUpToBase ℐ).appLE U.1 (blowUpChartImage ℐ U (a := a))
       (blowUpChartImage_le_preimage ℐ U (a := a))).hom.toAlgebra
   letI : Algebra Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
       chartBaseChangeOpen f ℐ U (a := a) UX) :=
@@ -196,26 +196,26 @@ def chartBaseChangeSectionAlgEquiv (hUXaff : IsAffineOpen UX) (hUX : UX ≤ f �
     ((pullback.snd f (blowUpToBase ℐ)).appLE (blowUpChartImage ℐ U (a := a))
       (chartBaseChangeOpen f ℐ U (a := a) UX)
       (chartBaseChangeOpen_le_preimage_snd f ℐ U (a := a) (UX := UX))).hom.toAlgebra
-  letI : Algebra Γ(S, U.val) Γ(Limits.pullback f (blowUpToBase ℐ),
+  letI : Algebra Γ(S, U.1) Γ(Limits.pullback f (blowUpToBase ℐ),
       chartBaseChangeOpen f ℐ U (a := a) UX) :=
     ((algebraMap Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
       chartBaseChangeOpen f ℐ U (a := a) UX)).comp
-      (algebraMap Γ(S, U.val) Γ(X, UX))).toAlgebra
-  haveI : IsScalarTower Γ(S, U.val) Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
+      (algebraMap Γ(S, U.1) Γ(X, UX))).toAlgebra
+  haveI : IsScalarTower Γ(S, U.1) Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
       chartBaseChangeOpen f ℐ U (a := a) UX) := IsScalarTower.of_algebraMap_eq' rfl
-  haveI : IsScalarTower Γ(S, U.val) Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a))
+  haveI : IsScalarTower Γ(S, U.1) Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a))
       Γ(Limits.pullback f (blowUpToBase ℐ), chartBaseChangeOpen f ℐ U (a := a) UX) :=
     IsScalarTower.of_algebraMap_eq'
       (congrArg CommRingCat.Hom.hom
         (isPushout_appLE_chartBaseChangeOpen f ℐ U (a := a) hUXaff hUX).w)
-  haveI : Algebra.IsPushout Γ(S, U.val) Γ(X, UX)
+  haveI : Algebra.IsPushout Γ(S, U.1) Γ(X, UX)
       Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a))
       Γ(Limits.pullback f (blowUpToBase ℐ), chartBaseChangeOpen f ℐ U (a := a) UX) :=
     CommRingCat.isPushout_iff_isPushout.mp
       (isPushout_appLE_chartBaseChangeOpen f ℐ U (a := a) hUXaff hUX)
   (Algebra.TensorProduct.congr (AlgEquiv.refl (R := Γ(X, UX)) (A₁ := Γ(X, UX)))
       (chartSectionAlgEquivBlowup ℐ U (a := a)).symm).trans
-    (Algebra.IsPushout.equiv Γ(S, U.val) Γ(X, UX)
+    (Algebra.IsPushout.equiv Γ(S, U.1) Γ(X, UX)
       Γ(blowUp ℐ, blowUpChartImage ℐ U (a := a))
       Γ(Limits.pullback f (blowUpToBase ℐ), chartBaseChangeOpen f ℐ U (a := a) UX))
 
@@ -225,22 +225,21 @@ def chartBaseChangeSectionAlgEquiv (hUXaff : IsAffineOpen UX) (hUX : UX ≤ f �
 of `a` itself: by `Stacks.Blowup.exceptionalChartSection_eq_appLE` the chart generator is the
 image of `a`, and the square of section rings commutes. -/
 theorem ideal_comap_exceptionalIdeal_chartBaseChangeOpen (hUXaff : IsAffineOpen UX)
-    (hUX : UX ≤ f ⁻¹ᵁ U.val) :
+    (hUX : UX ≤ f ⁻¹ᵁ U.1) :
     ((exceptionalIdeal ℐ).comap (pullback.snd f (blowUpToBase ℐ))).ideal
         ⟨chartBaseChangeOpen f ℐ U (a := a) UX,
           isAffineOpen_chartBaseChangeOpen f ℐ U hUXaff hUX⟩
-      = Ideal.span {
-          ((pullback.fst f (blowUpToBase ℐ)).appLE UX
+      = Ideal.span {((pullback.fst f (blowUpToBase ℐ)).appLE UX
             (chartBaseChangeOpen f ℐ U (a := a) UX)
             (chartBaseChangeOpen_le_preimage_fst f ℐ U (a := a) (UX := UX))).hom
-            ((f.appLE U.val UX hUX).hom a)} := by
+          ((f.appLE U.1 UX hUX).hom a)} := by
   rw [Stacks.StrictTransform.ideal_comap_exceptionalIdeal_blowUpAffineChart f ℐ U ha.out
     ⟨chartBaseChangeOpen f ℐ U (a := a) UX,
       isAffineOpen_chartBaseChangeOpen f ℐ U hUXaff hUX⟩
     (chartBaseChangeOpen_le_preimage_snd f ℐ U (a := a) (UX := UX))]
   refine congrArg (fun t ↦ Ideal.span {t}) ?_
   rw [exceptionalChartSection_eq_appLE ℐ U ha.out]
-  exact congrArg (fun h : Γ(S, U.val) ⟶ _ ↦ h.hom a)
+  exact congrArg (fun h : Γ(S, U.1) ⟶ _ ↦ h.hom a)
     (isPushout_appLE_chartBaseChangeOpen f ℐ U (a := a) hUXaff hUX).w.symm
 
 /-! ### The sections of a strict transform over the base change of a chart -/
@@ -255,8 +254,8 @@ and `a ∈ ℐ(U)`, write `R = Γ(S, U)`, `A = Γ(X, U_X)`, `M = Γ(F, U_X)`, `R
 The equivalence is `A`-linear; `strictTransformEquivBaseChangeQuotientTorsion` turns the
 right-hand side into `strictTransform ℐ(U) a M`, the constant of [Stacks, Tag 053H]. -/
 def sectionsSheafEquivQuotientTorsionChartBaseChange (F : X.Modules) [F.IsQuasicoherent]
-    (hUXaff : IsAffineOpen UX) (hUX : UX ≤ f ⁻¹ᵁ U.val) :
-    letI : Algebra Γ(S, U.val) Γ(X, UX) := (f.appLE U.val UX hUX).hom.toAlgebra
+    (hUXaff : IsAffineOpen UX) (hUX : UX ≤ f ⁻¹ᵁ U.1) :
+    letI : Algebra Γ(S, U.1) Γ(X, UX) := (f.appLE U.1 UX hUX).hom.toAlgebra
     letI : Algebra Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
         chartBaseChangeOpen f ℐ U (a := a) UX) :=
       ((pullback.fst f (blowUpToBase ℐ)).appLE UX (chartBaseChangeOpen f ℐ U (a := a) UX)
@@ -268,22 +267,22 @@ def sectionsSheafEquivQuotientTorsionChartBaseChange (F : X.Modules) [F.IsQuasic
     Γ(Stacks.StrictTransform.sheaf f (blowUpToBase ℐ) (exceptionalIdeal ℐ) F,
         chartBaseChangeOpen f ℐ U (a := a) UX)
       ≃ₗ[Γ(X, UX)]
-        (Γ(X, UX) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a) ⊗[Γ(X, UX)] Γ(F, UX) ⧸
-          Submodule.torsion' (Γ(X, UX) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a)
-            ((Γ(X, UX) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a) ⊗[Γ(X, UX)] Γ(F, UX))
+        (Γ(X, UX) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a) ⊗[Γ(X, UX)] Γ(F, UX) ⧸
+          Submodule.torsion' (Γ(X, UX) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a)
+            ((Γ(X, UX) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a) ⊗[Γ(X, UX)] Γ(F, UX))
             (Submonoid.powers (algebraMap Γ(X, UX)
-              (Γ(X, UX) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a)
-                (algebraMap Γ(S, U.val) Γ(X, UX) a))) := by
-  letI : Algebra Γ(S, U.val) Γ(X, UX) := (f.appLE U.val UX hUX).hom.toAlgebra
+              (Γ(X, UX) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a)
+                (algebraMap Γ(S, U.1) Γ(X, UX) a))) := by
+  letI : Algebra Γ(S, U.1) Γ(X, UX) := (f.appLE U.1 UX hUX).hom.toAlgebra
   letI : Algebra Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
       chartBaseChangeOpen f ℐ U (a := a) UX) :=
     ((pullback.fst f (blowUpToBase ℐ)).appLE UX (chartBaseChangeOpen f ℐ U (a := a) UX)
       (chartBaseChangeOpen_le_preimage_fst f ℐ U (a := a) (UX := UX))).hom.toAlgebra
-  letI : Algebra Γ(S, U.val) Γ(Limits.pullback f (blowUpToBase ℐ),
+  letI : Algebra Γ(S, U.1) Γ(Limits.pullback f (blowUpToBase ℐ),
       chartBaseChangeOpen f ℐ U (a := a) UX) :=
     ((algebraMap Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
       chartBaseChangeOpen f ℐ U (a := a) UX)).comp
-      (algebraMap Γ(S, U.val) Γ(X, UX))).toAlgebra
+      (algebraMap Γ(S, U.1) Γ(X, UX))).toAlgebra
   letI : Module Γ(X, UX) Γ(Stacks.StrictTransform.sheaf f (blowUpToBase ℐ)
       (exceptionalIdeal ℐ) F, chartBaseChangeOpen f ℐ U (a := a) UX) :=
     Module.compHom _ (algebraMap Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
@@ -299,14 +298,14 @@ def sectionsSheafEquivQuotientTorsionChartBaseChange (F : X.Modules) [F.IsQuasic
       isAffineOpen_chartBaseChangeOpen f ℐ U hUXaff hUX⟩
     (chartBaseChangeOpen_le_preimage_fst f ℐ U (a := a) (UX := UX))
     (algebraMap Γ(X, UX) Γ(Limits.pullback f (blowUpToBase ℐ),
-      chartBaseChangeOpen f ℐ U (a := a) UX) (algebraMap Γ(S, U.val) Γ(X, UX) a))
+      chartBaseChangeOpen f ℐ U (a := a) UX) (algebraMap Γ(S, U.1) Γ(X, UX) a))
     (ideal_comap_exceptionalIdeal_chartBaseChangeOpen f ℐ U hUXaff hUX)
   refine (LinearEquiv.restrictScalars Γ(X, UX)
       (e1.symm.trans (Submodule.Quotient.equiv _ _ (LinearEquiv.refl
         Γ(Limits.pullback f (blowUpToBase ℐ), chartBaseChangeOpen f ℐ U (a := a) UX)
         (Γ(Limits.pullback f (blowUpToBase ℐ), chartBaseChangeOpen f ℐ U (a := a) UX) ⊗[Γ(X, UX)]
           Γ(F, UX))) ?_))).trans
-    (quotientTorsionEquiv (algebraMap Γ(S, U.val) Γ(X, UX) a)
+    (quotientTorsionEquiv (algebraMap Γ(S, U.1) Γ(X, UX) a)
       (TensorProduct.congr
         (chartBaseChangeSectionAlgEquiv f ℐ U hUXaff hUX).symm.toLinearEquiv
         (LinearEquiv.refl Γ(X, UX) Γ(F, UX))))

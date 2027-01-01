@@ -232,7 +232,7 @@ public theorem mem_of_mem_minimalPrimes_of_two_le_depth (A B : Type u) [CommRing
       simpa using hle
     exact_mod_cast hcast
   have h20 : (2 : ℕ∞) ≤ 0 := hdepth2.trans hd0
-  rw [nonpos_iff_eq_zero] at h20
+  rw [le_zero_iff] at h20
   exact absurd h20 (by decide)
 
 /-- **An open as in the tag's condition (1) is dense in `Spec B`.** Every prime of `B` contains

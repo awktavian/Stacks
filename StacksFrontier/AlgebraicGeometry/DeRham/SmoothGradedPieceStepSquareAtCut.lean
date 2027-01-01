@@ -415,45 +415,6 @@ theorem cutSourceToTarget_comp_mixedTensor_hom (k : ℕ) :
         ((0 : ℕ) : ℤ))).hom) _ _ _ _ hn ht
   exact h
 
-/-- **`θ ⊗ 1` at the cut, split into its two factors**: the image of
-`Stacks.DeRhamSmooth.pulledBackFormsComparison` under `- ⊗ Ω^0_{X/S}` followed by the lax
-comparison along `(f∘g)^{-1}𝒪_S ⟶ 𝒪_X` is `relativeInverseImageToPullback ⊗ 1`, then the
-restriction of scalars of `Stacks.DeRhamSmooth.pulledBackFormsIso` tensored with `1`, then the
-lax comparison. Stated on its own so that
-`Stacks.DeRhamSmooth.cutSource_comp_map_cutWedgeSourceIsoPullbackTensor_hom` stays inside the
-default heartbeat budget. -/
-theorem sheafTensor_map_pulledBackFormsComparison_app_comp_laxComparison (k : ℕ) :
-    ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ((TopCat.Sheaf.pullback
-      CommRingCat.{u} (f ≫
-      g).base).obj S.sheaf)).map (pulledBackFormsComparison f g k)).app
-      ((AlgebraicGeometry.SheafOfModules.deRhamComplex (Scheme.Hom.deRhamAlgebras (f ≫ g))
-      (AlgebraicGeometry.SheafOfModules.deRhamDifferential (Scheme.Hom.deRhamAlgebras (f ≫
-      g)))).X 0) ≫ Stacks.SheafOfModules.TensorRestrictScalars.laxComparison ((TopCat.Sheaf.pullback
-      CommRingCat.{u} (f ≫
-      g).base).obj S.sheaf) X.sheaf (AlgebraicGeometry.inverseImageStructureMap (f ≫ g))
-      ((pulledBackDifferentialsAlgebras f g).exteriorPower k) ((Scheme.Hom.deRhamAlgebras (f ≫
-      g)).exteriorPower 0))) = ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ((TopCat.Sheaf.pullback CommRingCat.{u} (f ≫ g).base).obj
-      S.sheaf)).map (relativeInverseImageToPullback f g (Scheme.Hom.relativeDifferentialForms g (k :
-      ℤ)))).app ((AlgebraicGeometry.SheafOfModules.deRhamComplex (Scheme.Hom.deRhamAlgebras (f ≫ g))
-      (AlgebraicGeometry.SheafOfModules.deRhamDifferential (Scheme.Hom.deRhamAlgebras (f ≫
-      g)))).X 0) ≫
-      ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ((TopCat.Sheaf.pullback
-          CommRingCat.{u} (f ≫
-          g).base).obj S.sheaf)).map ((_root_.SheafOfModules.restrictScalars.{u}
-          (AlgebraicGeometry.SheafOfModules.underlyingRingHom (φ :=
-          AlgebraicGeometry.inverseImageStructureMap (f ≫
-          g)))).map (pulledBackFormsIso f g k).hom)).app
-          ((AlgebraicGeometry.SheafOfModules.deRhamComplex (Scheme.Hom.deRhamAlgebras (f ≫ g))
-          (AlgebraicGeometry.SheafOfModules.deRhamDifferential (Scheme.Hom.deRhamAlgebras (f ≫
-          g)))).X 0) ≫
-        Stacks.SheafOfModules.TensorRestrictScalars.laxComparison ((TopCat.Sheaf.pullback
-            CommRingCat.{u} (f ≫
-            g).base).obj S.sheaf) X.sheaf (AlgebraicGeometry.inverseImageStructureMap (f ≫ g))
-            ((pulledBackDifferentialsAlgebras f g).exteriorPower k) ((Scheme.Hom.deRhamAlgebras (f ≫
-            g)).exteriorPower 0) :=
-  (congrArg (fun t => NatTrans.app t _ ≫ _) (Functor.map_comp _ _ _)).trans (Category.assoc _ _ _)
-
 /-- **The surjection of Section 50.12 at the cut, followed by
 `Stacks.DeRhamSmooth.cutWedgeSourceIsoPullbackTensor`**, is `c ⊗ 1`, the lax comparison along
 `(f∘g)^{-1}𝒪_S ⟶ 𝒪_X` and `1 ⊗ q`. -/
@@ -483,7 +444,36 @@ theorem cutSource_comp_map_cutWedgeSourceIsoPullbackTensor_hom (k : ℕ) :
         X.toRingedSpace.sheaf).obj ((Scheme.Modules.pullback
         f).obj (Scheme.Hom.relativeDifferentialForms g (k :
         ℤ)))).map ((Scheme.Hom.deRhamFormsToRelativeHom f g).app ((0 : ℕ) : ℤ)))) := by
-  have hw := sheafTensor_map_pulledBackFormsComparison_app_comp_laxComparison f g k
+  have hw : ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ((TopCat.Sheaf.pullback
+      CommRingCat.{u} (f ≫
+      g).base).obj S.sheaf)).map (pulledBackFormsComparison f g k)).app
+      ((AlgebraicGeometry.SheafOfModules.deRhamComplex (Scheme.Hom.deRhamAlgebras (f ≫ g))
+      (AlgebraicGeometry.SheafOfModules.deRhamDifferential (Scheme.Hom.deRhamAlgebras (f ≫
+      g)))).X 0) ≫ Stacks.SheafOfModules.TensorRestrictScalars.laxComparison ((TopCat.Sheaf.pullback
+      CommRingCat.{u} (f ≫
+      g).base).obj S.sheaf) X.sheaf (AlgebraicGeometry.inverseImageStructureMap (f ≫ g))
+      ((pulledBackDifferentialsAlgebras f g).exteriorPower k) ((Scheme.Hom.deRhamAlgebras (f ≫
+      g)).exteriorPower 0))) = ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ((TopCat.Sheaf.pullback CommRingCat.{u} (f ≫ g).base).obj
+      S.sheaf)).map (relativeInverseImageToPullback f g (Scheme.Hom.relativeDifferentialForms g (k :
+      ℤ)))).app ((AlgebraicGeometry.SheafOfModules.deRhamComplex (Scheme.Hom.deRhamAlgebras (f ≫ g))
+      (AlgebraicGeometry.SheafOfModules.deRhamDifferential (Scheme.Hom.deRhamAlgebras (f ≫
+      g)))).X 0) ≫
+      ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ((TopCat.Sheaf.pullback
+          CommRingCat.{u} (f ≫
+          g).base).obj S.sheaf)).map ((_root_.SheafOfModules.restrictScalars.{u}
+          (AlgebraicGeometry.SheafOfModules.underlyingRingHom (φ :=
+          AlgebraicGeometry.inverseImageStructureMap (f ≫
+          g)))).map (pulledBackFormsIso f g k).hom)).app
+          ((AlgebraicGeometry.SheafOfModules.deRhamComplex (Scheme.Hom.deRhamAlgebras (f ≫ g))
+          (AlgebraicGeometry.SheafOfModules.deRhamDifferential (Scheme.Hom.deRhamAlgebras (f ≫
+          g)))).X 0) ≫
+        Stacks.SheafOfModules.TensorRestrictScalars.laxComparison ((TopCat.Sheaf.pullback
+            CommRingCat.{u} (f ≫
+            g).base).obj S.sheaf) X.sheaf (AlgebraicGeometry.inverseImageStructureMap (f ≫ g))
+            ((pulledBackDifferentialsAlgebras f g).exteriorPower k) ((Scheme.Hom.deRhamAlgebras (f ≫
+            g)).exteriorPower 0) :=
+    (congrArg (fun t => NatTrans.app t _ ≫ _) (Functor.map_comp _ _ _)).trans (Category.assoc _ _ _)
   have hc : (pushforward (toInverseImageBase (f ≫ g))).map (cutWedgeSourceIsoPullbackTensor f g
       k).hom =
       (pushforward (toInverseImageBase (f ≫ g))).map (((Stacks.SheafOfModules.Tensor.sheafTensor
@@ -503,8 +493,9 @@ theorem cutSource_comp_map_cutWedgeSourceIsoPullbackTensor_hom (k : ℕ) :
       (φ := AlgebraicGeometry.inverseImageStructureMap (f ≫ g)) ((Scheme.Hom.deRhamAlgebras (f ≫
           g)).exteriorPower 0) (pulledBackFormsIso f g k).hom
   have hnc := Stacks.CategoryTheory.map_app_comp_map_app_eq_id
-      (pushforward (toInverseImageBase (f ≫ g))) (Stacks.SheafOfModules.Tensor.sheafTensor
-      X.toRingedSpace.sheaf)
+      (_root_.SheafOfModules.restrictScalars.{u} (AlgebraicGeometry.SheafOfModules.underlyingRingHom
+      (φ := AlgebraicGeometry.inverseImageStructureMap (f ≫
+      g)))) (Stacks.SheafOfModules.Tensor.sheafTensor X.toRingedSpace.sheaf)
       ((Scheme.Hom.deRhamAlgebras (f ≫ g)).exteriorPower 0)
     (pulledBackFormsIso f g k).hom (Scheme.Modules.exteriorPowerPullbackIso f
         (Scheme.Hom.relativeDifferentials g) (k : ℤ)).inv

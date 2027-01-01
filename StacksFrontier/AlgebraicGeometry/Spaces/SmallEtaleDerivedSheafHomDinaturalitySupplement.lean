@@ -6,7 +6,8 @@ public import StacksFrontier.CategoryTheory.Adjunction.TransportAdjunctionDinatu
 public import
   StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedTensorSheafHomDinaturality
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomDinaturality
-public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedTensorSheafHomDinaturalitySupplement
+public import
+StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedTensorSheafHomDinaturalitySupplement
 public meta import StacksFrontier.Tactic.HEqCongr
 
 /-!
@@ -27,9 +28,6 @@ Stacks 08J8 in its middle variable; on `X` it is transported from the equi-unive
 * [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleModelRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleModelRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -39,6 +37,8 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 /- The standard model of the derived category: the derived functors this file uses (derived
 pullback, pushforward, tensor product and internal Hom on ringed sites and topoi) are stated
@@ -62,25 +62,22 @@ theorem smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinaturality
         ((smallEtaleDerivedTensorSheafHomAdjunction B S hS X P).homEquiv A M).symm θ := by
   refine CategoryTheory.PullbackInternalHom.transportAdjunction_homEquiv_symm_dinaturality
     (smallEtaleModelDerivedEquivalence B S hS X) (smallEtaleDerivedTensor B S hS X)
-    (Stacks.SheafOfModules.derivedTensorProductFunctor
-        (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
     (smallEtaleModelDerivedTensorIso B S hS X)
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
-    (RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.1 X.2))
     (smallEtaleDerivedTensorSheafHomAdjunction B S hS X)
     (smallEtaleDerivedTensorRightIso B S hS X) (smallEtaleDerivedTensorRightIso_hom_app X)
     (smallEtaleDerivedTensorSheafHomAdjunction_eq X)
-    (fun Q A M x =>
-        RingedSite.derivedCurryHomEquiv (smallEtaleModelRingedSite B S hS X.obj X.property)
+    (fun Q A M x => RingedSite.derivedCurryHomEquiv (smallEtaleModelRingedSite B S hS X.1 X.2)
       A Q M x)
     ?_ ?_ u θ
   · intro Q A M x
-    -- `exact` of this lemma exhausts `maxRecDepth` unifying its type with the goal, and `rw`
-    -- with it times out; `simp only` rewrites the left-hand side and closes the goal.
-    simp only [RingedSite.derivedTensorSheafHomAdjunction_homEquiv_symm_apply]
+    exact RingedSite.derivedTensorSheafHomAdjunction_homEquiv_symm_apply
+      (smallEtaleModelRingedSite B S hS X.1 X.2) A Q M x
   · intro Q' Q v A M θ
     have h := RingedSite.derivedCurryHomEquiv_dinaturality_comp
-      (smallEtaleModelRingedSite B S hS X.obj X.property) v θ
+      (smallEtaleModelRingedSite B S hS X.1 X.2) v θ
     exact eq_of_heq (HEq.trans (by heq_congr) (HEq.trans (heq_of_eq h) (by heq_congr)))
 
 end AlgebraicGeometry.Space

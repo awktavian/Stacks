@@ -78,7 +78,7 @@ theorem isZariskiCover_yonedaRangeFamily (j : ∀ i, U i ⟶ Z)
   refine ⟨(Sigma.ι (fun i ↦ (yonedaRangeFamily B S hS j i).toFunctor) i).app (op T')
     ⟨g ≫ x, ⟨(a : T' ⟶ U i), ha.symm⟩⟩, ?_⟩
   exact ConcreteCategory.congr_hom (NatTrans.congr_app
-    (Sigma.ι_comp_desc (fun i ↦ (yonedaRangeFamily B S hS j i).ι) i) (op T')) _
+    (Sigma.ι_desc (fun i ↦ (yonedaRangeFamily B S hS j i).ι) i) (op T')) _
 
 /-- The comparison isomorphism between the representable presheaf of `U i` and the image
 subfunctor of `yoneda.map (j i)`, for a family of open immersions of the site. -/
@@ -156,7 +156,7 @@ theorem glueYonedaHom_of_ofArrows_mem_topology (j : ∀ i, U i ⟶ Z)
   refine ⟨ψ, fun i ↦ ?_, fun ψ' hψ' ↦ huniq ψ' fun i ↦ ?_⟩
   · rw [← yonedaRangeFamilyIso_hom_comp_ι B S hS j hj i, Category.assoc, hψ i,
       Iso.hom_inv_id_assoc]
-  · refine ((yonedaRangeFamilyIso B S hS j hj i).cancel_iso_hom_left _ _).1 ?_
+  · refine (cancel_epi (yonedaRangeFamilyIso B S hS j hj i).hom).1 ?_
     rw [Iso.hom_inv_id_assoc, ← Category.assoc,
       yonedaRangeFamilyIso_hom_comp_ι B S hS j hj i, hψ' i]
 
@@ -184,12 +184,12 @@ theorem ofArrows_uliftUnionPreimageIncl_mem_topology :
       BigFppfOver.topology B S hS (unionPreimageObj B S hS Z g W) := by
   refine BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS _
     (fun i ↦ isOpenImmersion_unionPreimageIncl B S hS Z g W i.down) fun x ↦ ?_
-  obtain ⟨i, hi⟩ := (mem_unionPreimageOpens B S hS Z g W x.val).1 x.property
-  refine ⟨⟨i⟩, ⟨⟨x.val, hi⟩, ?_⟩⟩
+  obtain ⟨i, hi⟩ := (mem_unionPreimageOpens B S hS Z g W x.1).1 x.2
+  refine ⟨⟨i⟩, ⟨⟨x.1, hi⟩, ?_⟩⟩
   rw [show (BigFppfOver.toScheme B S hS).map (uliftUnionPreimageIncl B S hS Z g W ⟨i⟩) =
     Z.left.obj.homOfLE (preimage_le_unionPreimageOpens B S hS Z g W i) from rfl]
   exact Subtype.ext (congrArg Subtype.val
-    (Scheme.homOfLE_apply' (preimage_le_unionPreimageOpens B S hS Z g W i) x.val hi))
+    (Scheme.homOfLE_apply' (preimage_le_unionPreimageOpens B S hS Z g W i) x.1 hi))
 
 /-- A family of morphisms from the `d` opens `gᵢ⁻¹(W)` into an algebraic space `X` which agree on
 every common refinement glues to a unique morphism `X' ⟶ X` out of

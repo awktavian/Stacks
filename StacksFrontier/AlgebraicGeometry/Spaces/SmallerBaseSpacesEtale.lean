@@ -66,15 +66,14 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) {W S : Scheme.{u}} {hW : B.Contains W} {hS : B.Contains S}
   (h : B.obj hW ⟶ B.obj hS) {Z : AlgebraicSpaces B W hW} {Y : AlgebraicSpaces B S hS}
-  (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
+  (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
 
 /-- An algebraic space étale over `Z`, viewed over `Y` through `Λ_h` and `ε`. -/
 abbrev smallerBaseSpacesEtaleObj (T : SpacesEtale B W hW Z) : SpacesEtale B S hS Y :=
-  ⟨Over.mk (ObjectProperty.homMk ((OverShriek.relocalizePresheafFunctor h).map T.obj.hom.hom ≫
-      ε.hom) : relocalizeSpace B hW hS h T.obj.left ⟶ Y),
+  ⟨Over.mk (ObjectProperty.homMk ((OverShriek.relocalizePresheafFunctor h).map T.1.hom.hom ≫
+      ε.hom) : relocalizeSpace B hW hS h T.1.left ⟶ Y),
     isEtale_comp B S hS
-      ((isEtale_relocalize_iff B W S hW hS h T.obj.left.property Z.property T.obj.hom.hom).2
-          T.property)
+      ((isEtale_relocalize_iff B W S hW hS h T.1.left.2 Z.2 T.1.hom.hom).2 T.2)
       (isEtale_of_isIso B S hS ε.hom)⟩
 
 /-- **The spaces-étale site of `Z` maps to that of `Y`**: an algebraic space `T` étale over `Z`
@@ -84,8 +83,8 @@ def smallerBaseSpacesEtaleFunctor : SpacesEtale B W hW Z ⥤ SpacesEtale B S hS 
   map {T T'} a := ObjectProperty.homMk (Over.homMk (relocalizeSpaceMap h a.hom.left) (by
     apply ObjectProperty.hom_ext
     change (OverShriek.relocalizePresheafFunctor h).map a.hom.left.hom ≫
-        (OverShriek.relocalizePresheafFunctor h).map T'.obj.hom.hom ≫ ε.hom =
-      (OverShriek.relocalizePresheafFunctor h).map T.obj.hom.hom ≫ ε.hom
+        (OverShriek.relocalizePresheafFunctor h).map T'.1.hom.hom ≫ ε.hom =
+      (OverShriek.relocalizePresheafFunctor h).map T.1.hom.hom ≫ ε.hom
     rw [← Functor.map_comp_assoc]
     exact congrArg (fun k => (OverShriek.relocalizePresheafFunctor h).map k ≫ ε.hom)
       (congrArg (fun k => k.hom) (Over.w a.hom))))
@@ -152,19 +151,19 @@ instance smallerBaseSpacesEtaleFunctor_full : (smallerBaseSpacesEtaleFunctor B h
   map_surjective {T T'} φ := by
     have _ := relocalizePresheaf_faithful h
     let Λ := OverShriek.relocalizePresheafFunctor h
-    have hw : φ.hom.left.hom ≫ Λ.map T'.obj.hom.hom ≫ ε.hom = Λ.map T.obj.hom.hom ≫ ε.hom :=
+    have hw : φ.hom.left.hom ≫ Λ.map T'.1.hom.hom ≫ ε.hom = Λ.map T.1.hom.hom ≫ ε.hom :=
       congrArg (fun k => k.hom) (Over.w φ.hom)
-    have hw' : φ.hom.left.hom ≫ Λ.map T'.obj.hom.hom = Λ.map T.obj.hom.hom := by
-      exact (Iso.cancel_iso_hom_right _ _ ε).1 ((Category.assoc _ _ _).trans hw)
-    have hφ : φ.hom.left.hom ≫ OverShriek.relocalizeToYoneda h T'.obj.left.obj =
-        OverShriek.relocalizeToYoneda h T.obj.left.obj := by
+    have hw' : φ.hom.left.hom ≫ Λ.map T'.1.hom.hom = Λ.map T.1.hom.hom := by
+      exact (cancel_mono ε.hom).1 ((Category.assoc _ _ _).trans hw)
+    have hφ : φ.hom.left.hom ≫ OverShriek.relocalizeToYoneda h T'.1.left.1 =
+        OverShriek.relocalizeToYoneda h T.1.left.1 := by
       exact (congrArg (φ.hom.left.hom ≫ ·)
-        (relocalizeToYoneda_naturality B W S hW hS h T'.obj.hom.hom).symm).trans
+        (relocalizeToYoneda_naturality B W S hW hS h T'.1.hom.hom).symm).trans
         ((Category.assoc _ _ _).symm.trans
-          ((congrArg (· ≫ OverShriek.relocalizeToYoneda h Z.obj) hw').trans
-            (relocalizeToYoneda_naturality B W S hW hS h T.obj.hom.hom)))
+          ((congrArg (· ≫ OverShriek.relocalizeToYoneda h Z.1) hw').trans
+            (relocalizeToYoneda_naturality B W S hW hS h T.1.hom.hom)))
     obtain ⟨k, hk⟩ := exists_relocalizePresheafFunctor_map_eq φ.hom.left.hom hφ
-    have hkw : k ≫ T'.obj.hom.hom = T.obj.hom.hom :=
+    have hkw : k ≫ T'.1.hom.hom = T.1.hom.hom :=
       Λ.map_injective (by rw [Λ.map_comp, hk]; exact hw')
     refine ⟨ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk k)
       (ObjectProperty.hom_ext _ hkw)), ?_⟩
@@ -182,14 +181,13 @@ instance smallerBaseSpacesEtaleFunctor_essSurj : (smallerBaseSpacesEtaleFunctor 
     let Λ := OverShriek.relocalizePresheafFunctor h
     let E := smallerBasePresheafEquivalence B W S hW hS h
     let c := smallerBasePresheafForgetIso B W S hW hS h
-    let q : T'.obj.left.obj ⟶ yoneda.obj (Over.mk h) :=
-      T'.obj.hom.hom ≫ ε.inv ≫ OverShriek.relocalizeToYoneda h Z.obj
+    let q : T'.1.left.1 ⟶ yoneda.obj (Over.mk h) :=
+      T'.1.hom.hom ≫ ε.inv ≫ OverShriek.relocalizeToYoneda h Z.1
     let O : Over (yoneda.obj (Over.mk h)) := Over.mk q
     let F₀ := E.inverse.obj O
     have hF₀ : IsAlgebraicSpace B W hW F₀ :=
-      isAlgebraicSpace_smallerBasePresheafEquivalence_inverse B W S hW hS h O T'.obj.left.property
-    let θ : Λ.obj F₀ ≅ T'.obj.left.obj := (c.app F₀).symm ≪≫ (Over.forget
-        _).mapIso (E.counitIso.app O)
+      isAlgebraicSpace_smallerBasePresheafEquivalence_inverse B W S hW hS h O T'.1.left.2
+    let θ : Λ.obj F₀ ≅ T'.1.left.1 := (c.app F₀).symm ≪≫ (Over.forget _).mapIso (E.counitIso.app O)
     have hθ : θ.hom ≫ q = OverShriek.relocalizeToYoneda h F₀ := by
       have hw := Over.w (E.counitIso.app O).hom
       have h₀ := smallerBasePresheafEquivalence_obj_hom (h := h) F₀
@@ -198,22 +196,22 @@ instance smallerBaseSpacesEtaleFunctor_essSurj : (smallerBaseSpacesEtaleFunctor 
       change (c.app F₀).inv ≫ (E.functor.obj F₀).hom = _
       rw [h₀]
       exact (c.app F₀).inv_hom_id_assoc _
-    let φ : Λ.obj F₀ ⟶ Λ.obj Z.obj := θ.hom ≫ T'.obj.hom.hom ≫ ε.inv
-    have hφ : φ ≫ OverShriek.relocalizeToYoneda h Z.obj = OverShriek.relocalizeToYoneda h F₀ := by
+    let φ : Λ.obj F₀ ⟶ Λ.obj Z.1 := θ.hom ≫ T'.1.hom.hom ≫ ε.inv
+    have hφ : φ ≫ OverShriek.relocalizeToYoneda h Z.1 = OverShriek.relocalizeToYoneda h F₀ := by
       rw [← hθ]
       simp only [φ, q, Category.assoc]
     obtain ⟨k, hk⟩ := exists_relocalizePresheafFunctor_map_eq φ hφ
     have hket : IsEtale B W hW k := by
-      refine (isEtale_relocalize_iff B W S hW hS h hF₀ Z.property k).1 ?_
+      refine (isEtale_relocalize_iff B W S hW hS h hF₀ Z.2 k).1 ?_
       rw [hk]
-      change IsEtale B S hS (θ.hom ≫ T'.obj.hom.hom ≫ ε.inv)
+      change IsEtale B S hS (θ.hom ≫ T'.1.hom.hom ≫ ε.inv)
       exact isEtale_comp B S hS (isEtale_of_isIso B S hS θ.hom)
-        (isEtale_comp B S hS T'.property (isEtale_of_isIso B S hS ε.inv))
+        (isEtale_comp B S hS T'.2 (isEtale_of_isIso B S hS ε.inv))
     let T₀ : SpacesEtale B W hW Z :=
       ⟨Over.mk (ObjectProperty.homMk k : (⟨F₀, hF₀⟩ : AlgebraicSpaces B W hW) ⟶ Z), hket⟩
     refine ⟨T₀, ⟨ObjectProperty.isoMk _ (Over.isoMk (ObjectProperty.isoMk _ θ) ?_)⟩⟩
     apply ObjectProperty.hom_ext
-    change θ.hom ≫ T'.obj.hom.hom = Λ.map k ≫ ε.hom
+    change θ.hom ≫ T'.1.hom.hom = Λ.map k ≫ ε.hom
     rw [hk]
     simp only [φ, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
@@ -247,11 +245,11 @@ instance smallerBaseSpacesEtaleFunctor_isContinuous :
   rw [Functor.mem_inducedTopology_iff_of_isCoverDense, ← Sieve.generate_map_eq_functorPushforward,
     ← PreZeroHypercover.presieve₀_map]
   refine Precoverage.generate_mem_toGrothendieck ⟨E.map e.functor, rfl, fun x' => ?_⟩
-  obtain ⟨x, rfl⟩ := pointsRelocalize_surjective B W S hW hS h U.obj.left.obj x'
+  obtain ⟨x, rfl⟩ := pointsRelocalize_surjective B W S hW hS h U.1.left.1 x'
   obtain ⟨i, y, hy⟩ := hE x
   exact ⟨i, pointsRelocalize B W S hW hS h _ y,
     (pointsRelocalize_naturality B W S hW hS h (E.f i).hom.left.hom y).symm.trans
-      (congrArg (pointsRelocalize B W S hW hS h U.obj.left.obj) hy)⟩
+      (congrArg (pointsRelocalize B W S hW hS h U.1.left.1) hy)⟩
 
 /-! ### Compatibility with the comparison functors of Stacks 03G1 -/
 
@@ -264,11 +262,11 @@ def smallerBaseComparisonIso :
     comparisonFunctor B W hW Z ⋙ smallerBaseSpacesEtaleFunctor B h ε ≅
       (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor ⋙ comparisonFunctor B S hS Y :=
   NatIso.ofComponents (fun U => ObjectProperty.isoMk _ (Over.isoMk (ObjectProperty.isoMk _
-    (relocalizedYonedaIso B (B.obj hW) (B.obj hS) h U.obj.left)) (by
+    (relocalizedYonedaIso B (B.obj hW) (B.obj hS) h U.1.left)) (by
       apply ObjectProperty.hom_ext
-      change (relocalizedYonedaIso B (B.obj hW) (B.obj hS) h U.obj.left).hom ≫
-          (relocalizeChart B W S hW hS h U.obj.hom ≫ ε.hom) =
-        (OverShriek.relocalizePresheafFunctor h).map U.obj.hom ≫ ε.hom
+      change (relocalizedYonedaIso B (B.obj hW) (B.obj hS) h U.1.left).hom ≫
+          (relocalizeChart B W S hW hS h U.1.hom ≫ ε.hom) =
+        (OverShriek.relocalizePresheafFunctor h).map U.1.hom ≫ ε.hom
       rw [relocalizeChart, Category.assoc, Iso.hom_inv_id_assoc])))
     (fun {U U'} k => by
       apply ObjectProperty.hom_ext
@@ -289,8 +287,8 @@ theorem relocalizeSpaceMap_comp {X X' X'' : AlgebraicSpaces B W hW} (a : X ⟶ X
   ObjectProperty.hom_ext _ ((OverShriek.relocalizePresheafFunctor h).map_comp _ _)
 
 variable {Z₁ Z₂ : AlgebraicSpaces B W hW} {Y₁ Y₂ : AlgebraicSpaces B S hS}
-  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.obj ≅ Y₁.obj)
-  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.obj ≅ Y₂.obj)
+  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.1 ≅ Y₁.1)
+  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.1 ≅ Y₂.1)
   {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂}
   (hfg : ε₁.hom ≫ g.hom = (OverShriek.relocalizePresheafFunctor h).map f.hom ≫ ε₂.hom)
 
@@ -300,9 +298,8 @@ along `h` of the base change of `V` along `f` is a fibre product of `g` and of t
 `V`, read through `ε₁` and `ε₂`, the lower-shriek extension preserving fibre products. -/
 theorem isPullback_smallerBaseSpacesEtale_spacesBaseChange (V : SpacesEtale B W hW Z₂) :
     IsPullback (relocalizeSpaceMap h ((spacesBaseChange B W hW f).projection.app V))
-      ((smallerBaseSpacesEtaleFunctor B h ε₁).obj
-          ((spacesBaseChange B W hW f).functor.obj V)).obj.hom
-      ((smallerBaseSpacesEtaleFunctor B h ε₂).obj V).obj.hom g := by
+      ((smallerBaseSpacesEtaleFunctor B h ε₁).obj ((spacesBaseChange B W hW f).functor.obj V)).1.hom
+      ((smallerBaseSpacesEtaleFunctor B h ε₂).obj V).1.hom g := by
   have := relocalizePresheaf_preservesConnectedLimits (K := WalkingCospan) h
   have h₁ := (OverShriek.relocalizePresheafFunctor h).map_isPullback
     (AlgebraicSpaces.isPullback_hom B W hW ((spacesBaseChange B W hW f).isPullback V))
@@ -310,8 +307,8 @@ theorem isPullback_smallerBaseSpacesEtale_spacesBaseChange (V : SpacesEtale B W 
       ((OverShriek.relocalizePresheafFunctor h).map
         ((spacesBaseChange B W hW f).projection.app V).hom)
       ((OverShriek.relocalizePresheafFunctor h).map
-        ((spacesBaseChange B W hW f).functor.obj V).obj.hom.hom ≫ ε₁.hom)
-      ((OverShriek.relocalizePresheafFunctor h).map V.obj.hom.hom ≫ ε₂.hom) g.hom :=
+        ((spacesBaseChange B W hW f).functor.obj V).1.hom.hom ≫ ε₁.hom)
+      ((OverShriek.relocalizePresheafFunctor h).map V.1.hom.hom ≫ ε₂.hom) g.hom :=
     h₁.of_iso (Iso.refl _) (Iso.refl _) ε₁ ε₂ (by simp) (by simp) (by simp) hfg.symm
   refine IsPullback.of_map (ObjectProperty.ι _) (ObjectProperty.hom_ext _ h₂.w) h₂
 
@@ -394,14 +391,13 @@ def smallerBaseComparisonRestrictionIso :
       smallEtaleComparisonRestriction B W hW Z ≅
     smallEtaleComparisonRestriction B S hS Y ⋙
       (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor.sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B W hW Z.obj) (SmallEtale.topology B S hS Y.obj) :=
+        (SmallEtale.topology B W hW Z.1) (SmallEtale.topology B S hS Y.1) :=
   haveI := Functor.isContinuous_comp (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
-    (comparisonFunctor B S hS Y) (SmallEtale.topology B W hW Z.obj) (SmallEtale.topology B S
-        hS Y.obj)
+    (comparisonFunctor B S hS Y) (SmallEtale.topology B W hW Z.1) (SmallEtale.topology B S hS Y.1)
     (SpacesEtale.topology B S hS Y)
   Functor.sheafPushforwardContinuousComp' (smallerBaseComparisonIso B h ε) (Type u) _
     (SpacesEtale.topology B W hW Z) _ ≪≫
-  (Functor.sheafPushforwardContinuousComp _ _ (Type u) _ (SmallEtale.topology B S hS Y.obj) _).symm
+  (Functor.sheafPushforwardContinuousComp _ _ (Type u) _ (SmallEtale.topology B S hS Y.1) _).symm
 
 /-- The inverse comparison equivalences of Stacks 03G1 intertwine the two changes of base on
 sheaves: `AlgebraicGeometry.Space.smallerBaseComparisonRestrictionIso` conjugated by the
@@ -411,15 +407,15 @@ def smallerBaseComparisonRestrictionInverseIso :
       (smallerBaseSpacesEtaleFunctor B h ε).sheafPushforwardContinuous (Type u)
         (SpacesEtale.topology B W hW Z) (SpacesEtale.topology B S hS Y) ≅
     (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor.sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B W hW Z.obj) (SmallEtale.topology B S hS Y.obj) ⋙
+        (SmallEtale.topology B W hW Z.1) (SmallEtale.topology B S hS Y.1) ⋙
       (smallEtaleComparisonRestriction B W hW Z).asEquivalence.inverse :=
   Iso.inverseCompIso (G := (smallEtaleComparisonRestriction B S hS Y).asEquivalence)
     (Iso.isoCompInverse (H := (smallEtaleComparisonRestriction B W hW Z).asEquivalence)
       (smallerBaseComparisonRestrictionIso B h ε))
 
 variable {Z₁ Z₂ : AlgebraicSpaces B W hW} {Y₁ Y₂ : AlgebraicSpaces B S hS}
-  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.obj ≅ Y₁.obj)
-  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.obj ≅ Y₂.obj)
+  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.1 ≅ Y₁.1)
+  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.1 ≅ Y₂.1)
   {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂}
   (hfg : ε₁.hom ≫ g.hom = (OverShriek.relocalizePresheafFunctor h).map f.hom ≫ ε₂.hom)
 
@@ -453,9 +449,9 @@ and `AlgebraicGeometry.Space.smallerBaseSpacesPushforwardIso`. -/
 def smallerBaseSmallEtaleDirectImageIso :
     smallEtaleDirectImage B S hS g ⋙
       (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor.sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj) ≅
+        (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1) ≅
     (smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor.sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj) ⋙
+        (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1) ⋙
       smallEtaleDirectImage B W hW f :=
   Functor.isoWhiskerLeft ((smallEtaleComparisonRestriction B S hS Y₁).asEquivalence.inverse ⋙
       (spacesBaseChange B S hS g).functor.sheafPushforwardContinuous (Type u)

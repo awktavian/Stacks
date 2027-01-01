@@ -184,7 +184,7 @@ theorem nonvanishingLocus_tensorSectionsAt (s : Γ(M, ⊤)) (t : Γ(N, ⊤)) :
       (Stacks.SheafOfModules.tensorSectionsAt X.sheaf.obj X.ringCatSheaf.property (op ⊤)
         M N s t))
   rw [tensorStalkEquiv_germ_tensorSectionsAt M N x ⊤ trivial s t] at he
-  change ¬ _ ↔ ¬ _ ∧ ¬ _
+  show ¬ _ ↔ ¬ _ ∧ ¬ _
   refine (not_congr he).trans ⟨fun h => ⟨fun hs => h ?_, fun ht => h ?_⟩, fun ⟨hs, ht⟩ => ?_⟩
   · exact TensorProduct.tmul_mem_ideal_smul_top_of_left _ _ hs
   · exact TensorProduct.tmul_mem_ideal_smul_top_of_right _ _ ht
@@ -200,8 +200,8 @@ theorem tensorSectionsAt_smul_smul {U : X.Opens} (a b : Γ(X, U)) (s : Γ(M, U))
   unfold Stacks.SheafOfModules.tensorSectionsAt
   exact (congrArg _ (TensorProduct.smul_tmul_smul a b s t)).trans
     (LinearMap.map_smul (PresheafOfModules.Hom.app
-      ((Stacks.SheafOfModules.Invertible.structureSheafificationAdjunction X.sheaf.obj
-        X.ringCatSheaf.property).unit.app _) (op U)).hom (a * b) _)
+      (Stacks.SheafOfModules.TensorSheafification.toSheafify X.sheaf.obj X.ringCatSheaf.property
+        _) (op U)).hom (a * b) _)
 
 /-- **The product of sections commutes with restriction.** -/
 theorem map_tensorSectionsAt {U V : X.Opens} (i : V ⟶ U) (s : Γ(M, U)) (t : Γ(N, U)) :
@@ -211,9 +211,8 @@ theorem map_tensorSectionsAt {U V : X.Opens} (i : V ⟶ U) (s : Γ(M, U)) (t : �
       Stacks.SheafOfModules.tensorSectionsAt X.sheaf.obj X.ringCatSheaf.property (op V) M N
         (M.presheaf.map i.op s) (N.presheaf.map i.op t) := by
   unfold Stacks.SheafOfModules.tensorSectionsAt
-  exact (PresheafOfModules.naturality_apply
-    ((Stacks.SheafOfModules.Invertible.structureSheafificationAdjunction X.sheaf.obj
-      X.ringCatSheaf.property).unit.app (PresheafOfModules.tensorObj M.val N.val)) i.op _).symm
+  exact (PresheafOfModules.naturality_apply (Stacks.SheafOfModules.TensorSheafification.toSheafify
+    X.sheaf.obj X.ringCatSheaf.property (PresheafOfModules.tensorObj M.val N.val)) i.op _).symm
 
 /-! ### Pullback -/
 
@@ -310,7 +309,7 @@ theorem div_tensorSectionsAt (s : Γ(M, ⊤)) (t : Γ(N, ⊤)) {W : X.Opens}
           M N m n) =
       div s hs m * div t ht n := by
   refine (eq_div _ _ ?_).symm
-  change _ • (Scheme.Modules.tensorObj M N).presheaf.map (homOfLE le_top).op _ = _
+  show _ • (Scheme.Modules.tensorObj M N).presheaf.map (homOfLE le_top).op _ = _
   rw [map_tensorSectionsAt, ← tensorSectionsAt_smul_smul]
   exact congrArg₂ _ (div_smul s hs m) (div_smul t ht n)
 

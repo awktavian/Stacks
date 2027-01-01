@@ -164,15 +164,14 @@ Zariski-local at the target, and over each chart the morphism is `Spec` of a loc
 public theorem isOpenImmersion_projMap (hψ : irrelevant ℬ ≤ (irrelevant 𝒜).map ψ) :
     IsOpenImmersion (Proj.map ψ hψ) := by
   refine IsZariskiLocalAtTarget.of_openCover (Proj.affineOpenCover 𝒜).openCover fun i => ?_
-  have hpb := (isPullback_awayι_map 𝒜 ℬ ψ hψ i.1.property i.2.property).flip
-  have hu := IsPullback.of_hasPullback (Proj.map ψ hψ) (Proj.awayι 𝒜 (i.2 : A) i.2.property
-      i.1.property)
+  have hpb := (isPullback_awayι_map 𝒜 ℬ ψ hψ i.1.2 i.2.2).flip
+  have hu := IsPullback.of_hasPullback (Proj.map ψ hψ) (Proj.awayι 𝒜 (i.2 : A) i.2.2 i.1.2)
   have h2 : IsOpenImmersion ((IsPullback.isoIsPullback _ _ hu hpb).hom ≫
       Spec.map (CommRingCat.ofHom (Away.map ψ (i.2 : A)))) :=
     (MorphismProperty.cancel_left_of_respectsIso (P := @IsOpenImmersion) _ _).mpr
-      (isOpenImmersion_specMap_awayMap 𝒜 ℬ ψ hs halg i.2.property)
+      (isOpenImmersion_specMap_awayMap 𝒜 ℬ ψ hs halg i.2.2)
   have h4 : IsOpenImmersion (pullback.snd (Proj.map ψ hψ)
-      (Proj.awayι 𝒜 (i.2 : A) i.2.property i.1.property)) :=
+      (Proj.awayι 𝒜 (i.2 : A) i.2.2 i.1.2)) :=
     (IsPullback.isoIsPullback_hom_snd (Proj ℬ) _ hu hpb) ▸ h2
   exact h4
 
@@ -212,10 +211,10 @@ public theorem awayι_preimage_toBase_preimage_basicOpen (U : S.AffineZariskiSit
         (fromZeroRingHom (𝒜.grading U) (Submonoid.powers h) (𝒜.strZero U f)) := by
   have key : Proj.awayι (𝒜.grading U) h hh hd ≫ 𝒜.toBase U =
       Spec.map (CommRingCat.ofHom (fromZeroRingHom (𝒜.grading U) (Submonoid.powers h))) ≫
-        Spec.map (𝒜.strZero U) ≫ U.property.fromSpec := by
+        Spec.map (𝒜.strZero U) ≫ U.2.fromSpec := by
     rw [GradedAlgebra.toBase, Proj.awayι_toSpecZero_assoc]
   rw [← Scheme.Hom.comp_preimage, key]
-  simp only [Scheme.Hom.comp_preimage, U.property.fromSpec_preimage_basicOpen,
+  simp only [Scheme.Hom.comp_preimage, U.2.fromSpec_preimage_basicOpen,
     SpecMap_preimage_basicOpen]
   exact SpecMap_preimage_basicOpen _ _
 
@@ -277,14 +276,14 @@ public theorem opensRange_resMap (U : S.AffineZariskiSite) (f : Γ(S, U.toOpens)
     (𝒜.resMap U f).opensRange = 𝒜.toBase U ⁻¹ᵁ S.basicOpen f := by
   refine TopologicalSpace.Opens.ext (Set.Subset.antisymm ?_ ?_)
   · rintro x ⟨y, rfl⟩
-    change 𝒜.toBase U (𝒜.resMap U f y) ∈ S.basicOpen f
+    show 𝒜.toBase U (𝒜.resMap U f y) ∈ S.basicOpen f
     rw [← Scheme.Hom.comp_apply, 𝒜.resMap_toBase U f, ← 𝒜.toOpen_ι, Scheme.Hom.comp_apply]
-    exact (𝒜.toOpen (U.basicOpen f) y).property
+    exact (𝒜.toOpen (U.basicOpen f) y).2
   · intro x hx
     obtain ⟨i, y, rfl⟩ : ∃ (i : _) (y : _),
         (Proj.affineOpenCover (𝒜.grading U)).openCover.f i y = x :=
       ⟨_, _, ((Proj.affineOpenCover (𝒜.grading U)).openCover.covers x).choose_spec⟩
-    exact mem_range_resMap_of_awayι 𝒜 U f i.1.property i.2.property y hx
+    exact mem_range_resMap_of_awayι 𝒜 U f i.1.2 i.2.2 y hx
 
 /-- A morphism of the small affine Zariski site is a basic open inclusion. -/
 private theorem exists_basicOpen_eq {U V : S.AffineZariskiSite} (hUV : U ≤ V) :

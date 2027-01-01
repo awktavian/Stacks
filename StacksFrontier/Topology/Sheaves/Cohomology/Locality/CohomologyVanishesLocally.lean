@@ -14,6 +14,8 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 @[expose] public section
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Locality of cohomology
 
@@ -155,13 +157,13 @@ lemma exists_opens_cover_of_mem_grothendieckTopology
       (_ : ∀ i, S.arrows (homOfLE (hle i))),
       (⨆ i, cover i) = U := by
   refine ⟨Σ V : Opens X, {f : V ⟶ U // S.arrows f},
-    fun i => i.1, fun i => leOfHom i.2.val, fun i => ?_, ?_⟩
+    fun i => i.1, fun i => leOfHom i.2.1, fun i => ?_, ?_⟩
   · -- need S.arrows (homOfLE (leOfHom i.2.1)) ; homOfLE (leOfHom f) = f by subsingleton
-    have : homOfLE (leOfHom i.2.val) = i.2.val := Subsingleton.elim _ _
+    have : homOfLE (leOfHom i.2.1) = i.2.1 := Subsingleton.elim _ _
     rw [this]
-    exact i.2.property
+    exact i.2.2
   · -- supremum = U
-    refine le_antisymm (iSup_le fun i => leOfHom i.2.val) fun x hx => ?_
+    refine le_antisymm (iSup_le fun i => leOfHom i.2.1) fun x hx => ?_
     obtain ⟨V, f, hf, hxV⟩ := hS x hx
     exact Opens.mem_iSup.2 ⟨⟨V, f, hf⟩, hxV⟩
 

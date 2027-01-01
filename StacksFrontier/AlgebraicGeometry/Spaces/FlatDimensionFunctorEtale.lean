@@ -98,14 +98,14 @@ variable {Xs' Xs Ys : AlgebraicSpaces B S hS} {a : Xs' ⟶ Xs}
 quasi-coherent `𝒪_X`-module `F`, the module `a^* F` is flat over `Y` at a point `x'` of `|X'|`
 along `f ∘ a` exactly when `F` is flat over `Y` at `a(x')`. -/
 theorem pointsMap_mem_flatLocus_iff_of_isEtale (ha : IsEtale B S hS a.hom) (f : Xs ⟶ Ys)
-    (F : Modules.{u, u} B S hS Xs.obj Xs.property) [hF : F.IsQuasicoherentOnSite]
-    (x' : points B S hS Xs'.obj) :
-    pointsMap B S hS Xs'.obj a.hom x' ∈ flatLocus B S hS Xs.property f.hom F ↔
-      x' ∈ flatLocus B S hS Xs'.property (a.hom ≫ f.hom) ((modulePullback B S hS a).obj F) := by
+    (F : Modules.{u, u} B S hS Xs.1 Xs.2) [hF : F.IsQuasicoherentOnSite]
+    (x' : points B S hS Xs'.1) :
+    pointsMap B S hS Xs'.1 a.hom x' ∈ flatLocus B S hS Xs.2 f.hom F ↔
+      x' ∈ flatLocus B S hS Xs'.2 (a.hom ≫ f.hom) ((modulePullback B S hS a).obj F) := by
   have : ((modulePullback B S hS a).obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS a F hF
   obtain ⟨d, w, rfl⟩ :=
-    exists_chartDiagram_pointOfEtaleChart B S hS Xs'.property Ys.property (a.hom ≫ f.hom) x'
+    exists_chartDiagram_pointOfEtaleChart B S hS Xs'.2 Ys.2 (a.hom ≫ f.hom) x'
   rw [← pointOfEtaleChart_chartOfEtaleSource B S hS ha d.U w]
   exact (isFlatOverAtOnChartDiagram_iff_mem_flatLocus B S hS f F
       (chartDiagramOfEtaleSource B S hS ha f d) w).symm.trans
@@ -118,11 +118,11 @@ theorem pointsMap_mem_flatLocus_iff_of_isEtale (ha : IsEtale B S hS a.hom) (f : 
 `a : X' ⟶ X`, the transcendence degree of a point `x'` of `|X'|` over its image under `f ∘ a`
 is the transcendence degree of `a(x')` over its image under `f`. -/
 theorem hasTranscendenceDegreeAt_comp_iff_of_isEtale (ha : IsEtale B S hS a.hom)
-    (f : Xs ⟶ Ys) (x' : points B S hS Xs'.obj) (r : ℕ∞) :
+    (f : Xs ⟶ Ys) (x' : points B S hS Xs'.1) (r : ℕ∞) :
     HasTranscendenceDegreeAt B S hS (a.hom ≫ f.hom) x' r ↔
-      HasTranscendenceDegreeAt B S hS f.hom (pointsMap B S hS Xs'.obj a.hom x') r := by
+      HasTranscendenceDegreeAt B S hS f.hom (pointsMap B S hS Xs'.1 a.hom x') r := by
   obtain ⟨d, w, rfl⟩ :=
-    exists_chartDiagram_pointOfEtaleChart B S hS Xs'.property Ys.property (a.hom ≫ f.hom) x'
+    exists_chartDiagram_pointOfEtaleChart B S hS Xs'.2 Ys.2 (a.hom ≫ f.hom) x'
   rw [← pointOfEtaleChart_chartOfEtaleSource B S hS ha d.U w]
   exact (hasTranscendenceDegreeAt_pointOfEtaleChart_iff B S hS (a ≫ f) d w r).trans
     (hasTranscendenceDegreeAt_pointOfEtaleChart_iff B S hS f
@@ -131,12 +131,12 @@ theorem hasTranscendenceDegreeAt_comp_iff_of_isEtale (ha : IsEtale B S hS a.hom)
 /-- **The first half of Stacks 0CX0 over one base.** If `F` satisfies condition (3) of
 Stacks 0CWS for `f`, then `a^* F` satisfies it for `f ∘ a`, for every étale `a : X' ⟶ X`. -/
 theorem hasTrdegLtAtNonflatPoints_comp_of_isEtale (ha : IsEtale B S hS a.hom) (f : Xs ⟶ Ys)
-    (F : Modules.{u, u} B S hS Xs.obj Xs.property) [F.IsQuasicoherentOnSite] {n : ℕ}
-    (h : HasTrdegLtAtNonflatPoints B S hS Xs.property f.hom F n) :
-    HasTrdegLtAtNonflatPoints B S hS Xs'.property (a.hom ≫ f.hom) ((modulePullback B S hS a).obj F)
+    (F : Modules.{u, u} B S hS Xs.1 Xs.2) [F.IsQuasicoherentOnSite] {n : ℕ}
+    (h : HasTrdegLtAtNonflatPoints B S hS Xs.2 f.hom F n) :
+    HasTrdegLtAtNonflatPoints B S hS Xs'.2 (a.hom ≫ f.hom) ((modulePullback B S hS a).obj F)
       n := by
   intro x' hx'
-  obtain ⟨r, hr, hrn⟩ := h (pointsMap B S hS Xs'.obj a.hom x') fun hm =>
+  obtain ⟨r, hr, hrn⟩ := h (pointsMap B S hS Xs'.1 a.hom x') fun hm =>
     hx' ((pointsMap_mem_flatLocus_iff_of_isEtale B S hS ha f F x').1 hm)
   exact ⟨r, (hasTranscendenceDegreeAt_comp_iff_of_isEtale B S hS ha f x' r).2 hr, hrn⟩
 
@@ -145,15 +145,15 @@ let `F` be a quasi-coherent `𝒪_X`-module of finite type and let `a : X' ⟶ X
 `Ass_{X/Y}(F) ⊆ a(|X'|)`. If `a^* F` satisfies condition (3) of Stacks 0CWS for `f ∘ a`, then `F`
 satisfies it for `f`. -/
 theorem hasTrdegLtAtNonflatPoints_of_comp_of_isEtale (ha : IsEtale B S hS a.hom) (f : Xs ⟶ Ys)
-    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS Xs.obj Xs.property)
+    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS Xs.1 Xs.2)
     [hF : F.IsQuasicoherentOnSite] (hFft : SheafOfModules.IsFiniteTypeOnSite F)
     (hAss : relativeWeaklyAssociatedPoints B S hS f F ⊆
-      Set.range (pointsMap B S hS Xs'.obj a.hom)) {n : ℕ}
-    (h : HasTrdegLtAtNonflatPoints B S hS Xs'.property (a.hom ≫ f.hom)
+      Set.range (pointsMap B S hS Xs'.1 a.hom)) {n : ℕ}
+    (h : HasTrdegLtAtNonflatPoints B S hS Xs'.2 (a.hom ≫ f.hom)
       ((modulePullback B S hS a).obj F) n) :
-    HasTrdegLtAtNonflatPoints B S hS Xs.property f.hom F n := by
+    HasTrdegLtAtNonflatPoints B S hS Xs.2 f.hom F n := by
   intro x hx
-  obtain ⟨d, u, rfl⟩ := exists_chartDiagram_pointOfEtaleChart B S hS Xs.property Ys.property f.hom x
+  obtain ⟨d, u, rfl⟩ := exists_chartDiagram_pointOfEtaleChart B S hS Xs.2 Ys.2 f.hom x
   set q := chartDiagramSchemeMap B S hS f d
   have : LocallyOfFiniteType q := locallyOfFiniteType_chartDiagramSchemeMap B S hS f hf d
   have : SheafOfModules.IsQuasicoherent (chartDiagramRestrictSource B S hS f F d) :=
@@ -172,15 +172,14 @@ theorem hasTrdegLtAtNonflatPoints_of_comp_of_isEtale (ha : IsEtale B S hS a.hom)
     push Not at hcon
     exact hnu (isFlatOverAt_of_forall_mem_relativeAssassin_specializes q _ u hcon)
   -- its image in `|X|` lies in the relative assassin, hence comes from `|X'|`
-  have hpe : pointOfEtaleChart B S hS d.U u' = chartSchemeToPoints B S hS Xs.obj d.U u' :=
-    (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS Xs.obj d.U u').symm
+  have hpe : pointOfEtaleChart B S hS d.U u' = chartSchemeToPoints B S hS Xs.1 d.U u' :=
+    (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS Xs.1 d.U u').symm
   have hx₁ass : pointOfEtaleChart B S hS d.U u' ∈ relativeWeaklyAssociatedPoints B S hS f F := by
     rw [hpe]
     exact isRelativeWeaklyAssociatedPoint_of_mem_relativeAssassin_chartDiagram B S hS f F hF d
       u' hu'ass
   obtain ⟨x₁', hx₁'⟩ := hAss hx₁ass
-  have hx₁'nf : x₁' ∉ flatLocus B S hS Xs'.property (a.hom ≫
-      f.hom) ((modulePullback B S hS a).obj F) :=
+  have hx₁'nf : x₁' ∉ flatLocus B S hS Xs'.2 (a.hom ≫ f.hom) ((modulePullback B S hS a).obj F) :=
     fun hm => hu'nf ((isFlatOverAtOnChartDiagram_iff_mem_flatLocus B S hS f F d u').2
       (hx₁' ▸ (pointsMap_mem_flatLocus_iff_of_isEtale B S hS ha f F x₁').2 hm))
   obtain ⟨r, hr, hrn⟩ := h x₁' hx₁'nf
@@ -234,8 +233,8 @@ abbrev etalePullback (D : FlatDimensionSituation.{u} B S hS) {X' : AlgebraicSpac
   quasicoherent :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS h D.F D.quasicoherent
   locallyOfFiniteType :=
-    isLocallyOfFiniteType_comp B S hS X'.property D.X.property D.Y.property h.hom D.f.hom
-      (isLocallyOfFiniteType_of_isEtale B S hS D.X.property hh) D.locallyOfFiniteType
+    isLocallyOfFiniteType_comp B S hS X'.2 D.X.2 D.Y.2 h.hom D.f.hom
+      (isLocallyOfFiniteType_of_isEtale B S hS D.X.2 hh) D.locallyOfFiniteType
   finiteType := isFiniteTypeOnSite_modulePullback B S hS h D.F D.finiteType
 
 variable (D : FlatDimensionSituation.{u} B S hS) {X' : AlgebraicSpaces B S hS}
@@ -309,7 +308,7 @@ private theorem isQuasicoherentOnSite_baseChangeModule (T : SchemesOver D.Y) :
 Stacks 0CWS. -/
 theorem isFlatInDimensionsGEAfterBaseChange_iff_hasTrdegLt (T : SchemesOver D.Y) (n : ℕ) :
     D.IsFlatInDimensionsGEAfterBaseChange T n ↔
-      HasTrdegLtAtNonflatPoints B S hS (baseChangeSpace D.f T).property
+      HasTrdegLtAtNonflatPoints B S hS (baseChangeSpace D.f T).2
         (baseChangeInclusion D.f T).hom (D.toFlatnessSituation.baseChangeModule T) n := by
   have hqc := D.isQuasicoherentOnSite_baseChangeModule T
   exact isFlatOverInDimensionsGEOnEveryChartDiagram_iff_hasTrdegLt B S hS
@@ -324,7 +323,7 @@ morphism `X'_T ⟶ X_T` of base changes and the inverse image of `F_T` along it,
 condition (3) of Stacks 0CWS. -/
 theorem etalePullback_isFlatInDimensionsGEAfterBaseChange_iff (T : SchemesOver D.Y) (n : ℕ) :
     (D.etalePullback h hh).IsFlatInDimensionsGEAfterBaseChange T n ↔
-      HasTrdegLtAtNonflatPoints B S hS (baseChangeSpace (h ≫ D.f) T).property
+      HasTrdegLtAtNonflatPoints B S hS (baseChangeSpace (h ≫ D.f) T).2
         ((D.etalePullbackBaseChangeMap h T).hom ≫ (baseChangeInclusion D.f T).hom)
         ((modulePullback B S hS (D.etalePullbackBaseChangeMap h T)).obj
           (D.toFlatnessSituation.baseChangeModule T)) n := by
@@ -338,10 +337,9 @@ theorem etalePullback_isFlatInDimensionsGEAfterBaseChange_iff (T : SchemesOver D
     isFiniteTypeOnSite_modulePullback B S hS _ _ (D.isFiniteTypeOnSite_baseChangeModule T)
   have hlft : IsLocallyOfFiniteType B S hS
       ((D.etalePullbackBaseChangeMap h T).hom ≫ (baseChangeInclusion D.f T).hom) :=
-    isLocallyOfFiniteType_comp B S hS (baseChangeSpace (h ≫ D.f) T).property (baseChangeSpace D.f
-        T).property
-      ((schemeSpaceFunctor B S hS).obj T.left).property _ _
-      (isLocallyOfFiniteType_of_isEtale B S hS (baseChangeSpace D.f T).property
+    isLocallyOfFiniteType_comp B S hS (baseChangeSpace (h ≫ D.f) T).2 (baseChangeSpace D.f T).2
+      ((schemeSpaceFunctor B S hS).obj T.left).2 _ _
+      (isLocallyOfFiniteType_of_isEtale B S hS (baseChangeSpace D.f T).2
         (D.isEtale_etalePullbackBaseChangeMap h hh T))
       (D.isLocallyOfFiniteType_baseChangeInclusion T)
   have hincl : (baseChangeInclusion (h ≫ D.f) T).hom =
@@ -349,7 +347,7 @@ theorem etalePullback_isFlatInDimensionsGEAfterBaseChange_iff (T : SchemesOver D
     congrArg (fun k => k.hom) (D.etalePullbackBaseChangeMap_inclusion h T).symm
   refine (isFlatOverInDimensionsGEOnEveryChartDiagram_iff_of_moduleIso B S hS _ _
     (D.etalePullbackBaseChangeModuleIso h hh T) n).trans ?_
-  change IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS (baseChangeSpace (h ≫ D.f) T).property
+  show IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS (baseChangeSpace (h ≫ D.f) T).2
     (baseChangeInclusion (h ≫ D.f) T).hom _ n ↔ _
   rw [hincl]
   exact isFlatOverInDimensionsGEOnEveryChartDiagram_iff_hasTrdegLt B S hS
@@ -372,7 +370,7 @@ theorem etalePullback_isFlatInDimensionsGEAfterBaseChange (T : SchemesOver D.Y) 
 `F'_T` is flat over `T` in dimensions `≥ n`, then so is `F_T`. -/
 theorem isFlatInDimensionsGEAfterBaseChange_of_etalePullback
     (hAss : relativeWeaklyAssociatedPoints B S hS D.f D.F ⊆
-      Set.range (pointsMap B S hS X'.obj h.hom))
+      Set.range (pointsMap B S hS X'.1 h.hom))
     (T : SchemesOver D.Y) (n : ℕ)
     (hT : (D.etalePullback h hh).IsFlatInDimensionsGEAfterBaseChange T n) :
     D.IsFlatInDimensionsGEAfterBaseChange T n := by
@@ -394,8 +392,7 @@ the one for `(f ∘ h, h^* F)`: both are subterminal, and the condition defining
 the one defining the second at every test scheme. -/
 def etalePullbackComparison (n : ℕ) :
     D.flatDimensionFunctor n ⟶ (D.etalePullback h hh).flatDimensionFunctor n where
-  app T := ↾fun x => ⟨x.val,
-      D.etalePullback_isFlatInDimensionsGEAfterBaseChange h hh T.unop n x.property⟩
+  app T := ↾fun x => ⟨x.1, D.etalePullback_isFlatInDimensionsGEAfterBaseChange h hh T.unop n x.2⟩
   naturality T T' g := by
     have := (D.etalePullback h hh).flatDimensionFunctor_obj_subsingleton n T'.unop
     exact ConcreteCategory.hom_ext _ _ fun _ => Subsingleton.elim _ _
@@ -414,7 +411,7 @@ as the fibres of f are locally Noetherian, and h(X') is the image of |X'| -> |X|
 theorem mono_etalePullbackComparison_and_isIso (n : ℕ) :
     Mono (D.etalePullbackComparison h hh n) ∧
       (relativeWeaklyAssociatedPoints B S hS D.f D.F ⊆
-          Set.range (pointsMap B S hS X'.obj h.hom) →
+          Set.range (pointsMap B S hS X'.1 h.hom) →
         IsIso (D.etalePullbackComparison h hh n)) := by
   refine ⟨?_, fun hAss => ?_⟩
   · have : ∀ T, Mono ((D.etalePullbackComparison h hh n).app T) := by
@@ -428,8 +425,7 @@ theorem mono_etalePullbackComparison_and_isIso (n : ℕ) :
     have := (D.etalePullback h hh).flatDimensionFunctor_obj_subsingleton n T.unop
     rw [isIso_iff_bijective]
     exact ⟨fun _ _ _ => Subsingleton.elim _ _, fun y =>
-      ⟨⟨y.val,
-          D.isFlatInDimensionsGEAfterBaseChange_of_etalePullback h hh hAss T.unop n y.property⟩,
+      ⟨⟨y.1, D.isFlatInDimensionsGEAfterBaseChange_of_etalePullback h hh hAss T.unop n y.2⟩,
         Subsingleton.elim _ _⟩⟩
 
 end FlatDimensionSituation

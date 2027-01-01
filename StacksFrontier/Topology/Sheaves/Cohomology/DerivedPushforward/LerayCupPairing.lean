@@ -167,7 +167,7 @@ theorem lerayUnit_app_quotient' (K : CochainComplex (SheafOfModules.{u} (structu
       (pushforwardPreimageSectionsIso f ⊤) (ComplexShape.up ℤ)).inv.app
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K)) = 𝟙 _ :=
     DerivedCategory.Qh.map_id _
-  change DerivedCategory.Qh.map _ ≫ _ ≫ _ = _
+  show DerivedCategory.Qh.map _ ≫ _ ≫ _ = _
   rw [hid]
   exact Category.id_comp _
 
@@ -195,7 +195,7 @@ theorem mapDerivedCategorySourceIso_hom_app_quotient'
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K)) = 𝟙 _ :=
     DerivedCategory.Qh.map_id _
   rw [hid₁] at hh
-  change _ ≫ _ ≫ (restrictGlobal f).mapDerivedCategoryFactorsh.hom.app _ ≫
+  show _ ≫ _ ≫ (restrictGlobal f).mapDerivedCategoryFactorsh.hom.app _ ≫
     DerivedCategory.Qh.map _ = _
   exact bridge_cancel _ ((DerivedCategory.quotientCompQhIso _).app _)
     ((restrictGlobal f).mapDerivedCategoryFactors.app _) _ _ _ hid₂ hh
@@ -336,6 +336,7 @@ theorem lerayCohomologyIso_globalClass
 
 section Naive
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
 open scoped Stacks.Topology.SheafTensorAdditiveOnOpens
 
 open Stacks.Cohomology.NaiveCupProductOnRingedSpaces Stacks.RingedSpace
@@ -356,14 +357,16 @@ theorem naiveCupProduct_unit_tmul
             ((pushforwardComplex f).obj K) ((pushforwardComplex f).obj M)
             (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)
             (ComplexShape.up ℤ) a b n h).val (op ⊤)
-          (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Y.sheaf).unit.app
+          (Hom.app ((PresheafOfModules.sheafificationAdjunction (R := structureRingSheaf Y)
+              (𝟙 (structureRingSheaf Y).obj)).unit.app
             (PresheafOfModules.tensorObj (O := Y.presheaf)
               ((pushforwardFunctor f).obj (K.X a)).val
               ((pushforwardFunctor f).obj (M.X b)).val)) (op ⊤) (x ⊗ₜ y))) =
       Hom.app (HomologicalComplex.ιMapBifunctor K M
           (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf)
           (ComplexShape.up ℤ) a b n h).val (op ⊤)
-        (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
+        (Hom.app ((PresheafOfModules.sheafificationAdjunction (R := structureRingSheaf X)
+            (𝟙 (structureRingSheaf X).obj)).unit.app
           (PresheafOfModules.tensorObj (O := X.presheaf) (K.X a).val (M.X b).val))
           (op ⊤) (x ⊗ₜ y)) :=
   (hom_congr_apply' (congrArg (fun z ↦ SheafOfModules.Hom.val z)
@@ -393,7 +396,8 @@ theorem naiveCupProductEval_ι_tmul (Z : RingedSpace.{u, u})
       Hom.app (HomologicalComplex.ιMapBifunctor K M
           (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)
           (ComplexShape.up ℤ) a b n h).val (op ⊤)
-        (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Z.sheaf).unit.app
+        (Hom.app ((PresheafOfModules.sheafificationAdjunction (R := structureRingSheaf Z)
+            (𝟙 (structureRingSheaf Z).obj)).unit.app
           (PresheafOfModules.tensorObj (O := Z.presheaf) (K.X a).val (M.X b).val))
           (op ⊤) (x ⊗ₜ y)) := by
   rw [Stacks.Cech.SheafTensorPairing.naiveCupProductEval_ι]
@@ -405,6 +409,7 @@ end Naive
 
 section Base
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
 open scoped Stacks.Topology.SheafTensorAdditiveOnOpens
 open Stacks.Cohomology.NaiveCupProductOnRingedSpaces Stacks.RingedSpace
 open Stacks.Cohomology.DerivedPullbackTensor (derivedToTensorNatTrans totalComplexPair)

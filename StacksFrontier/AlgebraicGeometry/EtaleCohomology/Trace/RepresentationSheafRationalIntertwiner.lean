@@ -49,19 +49,20 @@ attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
 
 variable {ℓ : ℕ} [Fact ℓ.Prime]
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj]
-  {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+  [IsNoetherian X.1]
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar] (i : ℤ)
   {r₁ r₂ r₃ : ℕ}
 
@@ -110,9 +111,9 @@ private theorem intertwines_zero {R G : Type*} [Semiring R] (T₁ : G → Matrix
 
 section Integral
 
-variable {τ₁ : EtaleFundamentalGroup X.obj x →* GL (Fin r₁) ℤ_[ℓ]} (hτ₁ : Continuous τ₁)
-  {τ₂ : EtaleFundamentalGroup X.obj x →* GL (Fin r₂) ℤ_[ℓ]} (hτ₂ : Continuous τ₂)
-  {τ₃ : EtaleFundamentalGroup X.obj x →* GL (Fin r₃) ℤ_[ℓ]} (hτ₃ : Continuous τ₃)
+variable {τ₁ : EtaleFundamentalGroup X.1 x →* GL (Fin r₁) ℤ_[ℓ]} (hτ₁ : Continuous τ₁)
+  {τ₂ : EtaleFundamentalGroup X.1 x →* GL (Fin r₂) ℤ_[ℓ]} (hτ₂ : Continuous τ₂)
+  {τ₃ : EtaleFundamentalGroup X.1 x →* GL (Fin r₃) ℤ_[ℓ]} (hτ₃ : Continuous τ₃)
 
 /-- **The map on `Hⁱ_c(X_k̄, - ⊗ ℚ_ℓ)` of an integral intertwiner** `L : τ₁ → τ₂`: the
 extension of scalars of the map induced by the morphism of sheaves `ℱ_L : ℱ_{τ₁} → ℱ_{τ₂}`. -/
@@ -193,7 +194,7 @@ theorem integralIntertwinerCohomologyMap_natCast_smul (N : ℕ) (L : Matrix (Fin
   exact (Nat.cast_smul_eq_nsmul ℚ_[ℓ] N _).symm
 
 /-- The map of an integral intertwiner commutes with every `π_X^*`. -/
-theorem integralIntertwinerCohomologyMap_frobenius [Fintype k] (p q : ℕ) [Fact p.Prime] [CharP k p]
+theorem integralIntertwinerCohomologyMap_frobenius (p q : ℕ) [Fact p.Prime] [CharP k p]
     (hcard : Fintype.card k = p ^ q) (L : Matrix (Fin r₂) (Fin r₁) ℤ_[ℓ])
     (hL : ∀ g, L * (τ₁ g).val = (τ₂ g).val * L)
     (v : LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar
@@ -220,9 +221,9 @@ end Integral
 
 section Rational
 
-variable {ρ₁ : EtaleFundamentalGroup X.obj x →* GL (Fin r₁) ℚ_[ℓ]} (hρ₁ : Continuous ρ₁)
-  {ρ₂ : EtaleFundamentalGroup X.obj x →* GL (Fin r₂) ℚ_[ℓ]} (hρ₂ : Continuous ρ₂)
-  {ρ₃ : EtaleFundamentalGroup X.obj x →* GL (Fin r₃) ℚ_[ℓ]} (hρ₃ : Continuous ρ₃)
+variable {ρ₁ : EtaleFundamentalGroup X.1 x →* GL (Fin r₁) ℚ_[ℓ]} (hρ₁ : Continuous ρ₁)
+  {ρ₂ : EtaleFundamentalGroup X.1 x →* GL (Fin r₂) ℚ_[ℓ]} (hρ₂ : Continuous ρ₂)
+  {ρ₃ : EtaleFundamentalGroup X.1 x →* GL (Fin r₃) ℚ_[ℓ]} (hρ₃ : Continuous ρ₃)
 
 /-- The conjugate `P₂⁻¹ A P₁` of a matrix by the matrices `Pᵢ` of the integral models of the
 `ρᵢ`. -/
@@ -234,45 +235,45 @@ def rationalIntertwinerConj (A : Matrix (Fin r₂) (Fin r₁) ℚ_[ℓ]) :
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] in
+  [AlgebraicGeometry.IsNoetherian X.1] in
 /-- Over `ℚ_ℓ`, the integral model of `ρ` is its conjugate by `representationSheafConj`. -/
 theorem map_integralModel_representationSheafConj {r : ℕ}
-    (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
-    (g : EtaleFundamentalGroup X.obj x) :
-    haveI := compactSpace_etaleFundamentalGroup X.obj x
+    (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
+    (g : EtaleFundamentalGroup X.1 x) :
+    haveI := compactSpace_etaleFundamentalGroup X.1 x
     (integralModel ρ hρ g).val.map (PadicInt.Coe.ringHom (p := ℓ)) =
       ((representationSheafConj B X x ρ hρ)⁻¹ * ρ g * representationSheafConj B X x ρ hρ).val := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   exact congrArg Units.val (map_integralModel ρ hρ g)
 
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] in
+  [AlgebraicGeometry.IsNoetherian X.1] in
 /-- An integral matrix which is `ℓᴺ P₂⁻¹ A P₁` for an intertwiner `A` intertwines the integral
 models. -/
 theorem intertwines_of_map_eq_pow_smul (A : Matrix (Fin r₂) (Fin r₁) ℚ_[ℓ])
     (hA : ∀ g, A * (ρ₁ g).val = (ρ₂ g).val * A) (N : ℕ) (L : Matrix (Fin r₂) (Fin r₁) ℤ_[ℓ])
     (hL : L.map (PadicInt.Coe.ringHom (p := ℓ)) =
       ((ℓ : ℚ_[ℓ]) ^ N) • rationalIntertwinerConj B X x hρ₁ hρ₂ A)
-    (g : EtaleFundamentalGroup X.obj x) :
-    haveI := compactSpace_etaleFundamentalGroup X.obj x
+    (g : EtaleFundamentalGroup X.1 x) :
+    haveI := compactSpace_etaleFundamentalGroup X.1 x
     L * (integralModel ρ₁ hρ₁ g).val = (integralModel ρ₂ hρ₂ g).val * L := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   apply Matrix.map_injective (f := (PadicInt.Coe.ringHom (p := ℓ))) (fun a b h => PadicInt.ext h)
   simp only [Matrix.map_mul]
   rw [hL, map_integralModel_representationSheafConj, map_integralModel_representationSheafConj,
@@ -293,14 +294,14 @@ def rationalIntertwinerLift (A : Matrix (Fin r₂) (Fin r₁) ℚ_[ℓ]) :
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] in
+  [AlgebraicGeometry.IsNoetherian X.1] in
 /-- Over `ℚ_ℓ`, `rationalIntertwinerLift A` is `ℓᴺ P₂⁻¹ A P₁`, where
 `N = rationalIntertwinerExp A`. -/
 theorem map_rationalIntertwinerLift (A : Matrix (Fin r₂) (Fin r₁) ℚ_[ℓ]) :
@@ -314,7 +315,7 @@ theorem map_rationalIntertwinerLift (A : Matrix (Fin r₂) (Fin r₁) ℚ_[ℓ])
 integral intertwiner `ℓᴺ P₂⁻¹ A P₁` of the integral models, divided by `ℓᴺ`. -/
 def rationalIntertwinerCohomologyMap (A : Matrix (Fin r₂) (Fin r₁) ℚ_[ℓ])
     (hA : ∀ g, A * (ρ₁ g).val = (ρ₂ g).val * A) :
-    haveI := compactSpace_etaleFundamentalGroup X.obj x
+    haveI := compactSpace_etaleFundamentalGroup X.1 x
     LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar
         (representationLAdicSheaf B X x
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x)
@@ -323,7 +324,7 @@ def rationalIntertwinerCohomologyMap (A : Matrix (Fin r₂) (Fin r₁) ℚ_[ℓ]
         (representationLAdicSheaf B X x
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x)
           (integralModel ρ₂ hρ₂) (continuous_integralModel ρ₂ hρ₂)) i :=
-  haveI := compactSpace_etaleFundamentalGroup X.obj x
+  haveI := compactSpace_etaleFundamentalGroup X.1 x
   ((ℓ : ℚ_[ℓ]) ^ rationalIntertwinerExp B X x hρ₁ hρ₂ A)⁻¹ •
     integralIntertwinerCohomologyMap B X x f j kbar i (continuous_integralModel ρ₁ hρ₁)
       (continuous_integralModel ρ₂ hρ₂) (rationalIntertwinerLift B X x hρ₁ hρ₂ A)
@@ -346,13 +347,13 @@ theorem integralIntertwinerCohomologyMap_eq_smul_rationalIntertwinerCohomologyMa
     (L : Matrix (Fin r₂) (Fin r₁) ℤ_[ℓ])
     (hLm : L.map (PadicInt.Coe.ringHom (p := ℓ)) =
       ((ℓ : ℚ_[ℓ]) ^ M) • rationalIntertwinerConj B X x hρ₁ hρ₂ A)
-    (hL : haveI := compactSpace_etaleFundamentalGroup X.obj x
+    (hL : haveI := compactSpace_etaleFundamentalGroup X.1 x
       ∀ g, L * (integralModel ρ₁ hρ₁ g).val = (integralModel ρ₂ hρ₂ g).val * L) :
-    haveI := compactSpace_etaleFundamentalGroup X.obj x
+    haveI := compactSpace_etaleFundamentalGroup X.1 x
     integralIntertwinerCohomologyMap B X x f j kbar i (continuous_integralModel ρ₁ hρ₁)
         (continuous_integralModel ρ₂ hρ₂) L hL =
       ((ℓ : ℚ_[ℓ]) ^ M) • rationalIntertwinerCohomologyMap B X x f j kbar i hρ₁ hρ₂ A hA := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   set N := rationalIntertwinerExp B X x hρ₁ hρ₂ A
   set L₀ := rationalIntertwinerLift B X x hρ₁ hρ₂ A
   have hL₀m := map_rationalIntertwinerLift B X x hρ₁ hρ₂ A
@@ -390,9 +391,9 @@ private theorem rationalIntertwinerCohomologyMap_eq_inv_pow_smul
     (L : Matrix (Fin r₂) (Fin r₁) ℤ_[ℓ])
     (hLm : L.map (PadicInt.Coe.ringHom (p := ℓ)) =
       ((ℓ : ℚ_[ℓ]) ^ M) • rationalIntertwinerConj B X x hρ₁ hρ₂ A)
-    (hL : haveI := compactSpace_etaleFundamentalGroup X.obj x
+    (hL : haveI := compactSpace_etaleFundamentalGroup X.1 x
       ∀ g, L * (integralModel ρ₁ hρ₁ g).val = (integralModel ρ₂ hρ₂ g).val * L) :
-    haveI := compactSpace_etaleFundamentalGroup X.obj x
+    haveI := compactSpace_etaleFundamentalGroup X.1 x
     rationalIntertwinerCohomologyMap B X x f j kbar i hρ₁ hρ₂ A hA =
       ((ℓ : ℚ_[ℓ]) ^ M)⁻¹ • integralIntertwinerCohomologyMap B X x f j kbar i
         (continuous_integralModel ρ₁ hρ₁) (continuous_integralModel ρ₂ hρ₂) L hL := by
@@ -405,9 +406,9 @@ private theorem rationalIntertwinerCohomologyMap_eq_inv_pow_smul
 theorem rationalIntertwinerCohomologyMap_eq_of_map_eq (A : Matrix (Fin r₂) (Fin r₁) ℚ_[ℓ])
     (hA : ∀ g, A * (ρ₁ g).val = (ρ₂ g).val * A) (L : Matrix (Fin r₂) (Fin r₁) ℤ_[ℓ])
     (hLm : L.map (PadicInt.Coe.ringHom (p := ℓ)) = rationalIntertwinerConj B X x hρ₁ hρ₂ A)
-    (hL : haveI := compactSpace_etaleFundamentalGroup X.obj x
+    (hL : haveI := compactSpace_etaleFundamentalGroup X.1 x
       ∀ g, L * (integralModel ρ₁ hρ₁ g).val = (integralModel ρ₂ hρ₂ g).val * L) :
-    haveI := compactSpace_etaleFundamentalGroup X.obj x
+    haveI := compactSpace_etaleFundamentalGroup X.1 x
     integralIntertwinerCohomologyMap B X x f j kbar i (continuous_integralModel ρ₁ hρ₁)
         (continuous_integralModel ρ₂ hρ₂) L hL =
       rationalIntertwinerCohomologyMap B X x f j kbar i hρ₁ hρ₂ A hA := by
@@ -419,7 +420,7 @@ theorem rationalIntertwinerCohomologyMap_eq_of_map_eq (A : Matrix (Fin r₂) (Fi
 theorem rationalIntertwinerCohomologyMap_one :
     rationalIntertwinerCohomologyMap B X x f j kbar i hρ₁ hρ₁ 1
       (fun g => by rw [Matrix.one_mul, Matrix.mul_one]) = LinearMap.id := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   have hm : (1 : Matrix (Fin r₁) (Fin r₁) ℤ_[ℓ]).map (PadicInt.Coe.ringHom (p := ℓ)) =
       rationalIntertwinerConj B X x hρ₁ hρ₁ 1 := by
     rw [Matrix.map_one _ (map_zero _) (map_one _), rationalIntertwinerConj, Matrix.mul_one,
@@ -436,7 +437,7 @@ theorem rationalIntertwinerCohomologyMap_mul (A : Matrix (Fin r₂) (Fin r₁) �
         (fun g => by rw [Matrix.mul_assoc, hA, ← Matrix.mul_assoc, hA', Matrix.mul_assoc]) =
       (rationalIntertwinerCohomologyMap B X x f j kbar i hρ₂ hρ₃ A' hA').comp
         (rationalIntertwinerCohomologyMap B X x f j kbar i hρ₁ hρ₂ A hA) := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   have hLm := map_rationalIntertwinerLift B X x hρ₁ hρ₂ A
   have hL'm := map_rationalIntertwinerLift B X x hρ₂ hρ₃ A'
   have hL := intertwines_of_map_eq_pow_smul B X x hρ₁ hρ₂ A hA _ _ hLm
@@ -466,7 +467,7 @@ theorem rationalIntertwinerCohomologyMap_add (A A' : Matrix (Fin r₂) (Fin r₁
         (fun g => by rw [Matrix.add_mul, Matrix.mul_add, hA, hA']) =
       rationalIntertwinerCohomologyMap B X x f j kbar i hρ₁ hρ₂ A hA +
         rationalIntertwinerCohomologyMap B X x f j kbar i hρ₁ hρ₂ A' hA' := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   have hLm := map_rationalIntertwinerLift B X x hρ₁ hρ₂ A
   have hL'm := map_rationalIntertwinerLift B X x hρ₁ hρ₂ A'
   have hL := intertwines_of_map_eq_pow_smul B X x hρ₁ hρ₂ A hA _ _ hLm
@@ -536,15 +537,15 @@ theorem rationalIntertwinerCohomologyMap_sum {ι : Type*} (s : Finset ι)
     rw [ih, Finset.sum_insert ha]
 
 /-- **The map of a rational intertwiner commutes with `π_X^*`.** -/
-theorem rationalIntertwinerCohomologyMap_frobenius [Fintype k] (p q : ℕ) [Fact p.Prime] [CharP k p]
+theorem rationalIntertwinerCohomologyMap_frobenius (p q : ℕ) [Fact p.Prime] [CharP k p]
     (hcard : Fintype.card k = p ^ q) (A : Matrix (Fin r₂) (Fin r₁) ℚ_[ℓ])
     (hA : ∀ g, A * (ρ₁ g).val = (ρ₂ g).val * A)
-    (v : haveI := compactSpace_etaleFundamentalGroup X.obj x
+    (v : haveI := compactSpace_etaleFundamentalGroup X.1 x
       LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar
         (representationLAdicSheaf B X x
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x)
           (integralModel ρ₁ hρ₁) (continuous_integralModel ρ₁ hρ₁)) i) :
-    haveI := compactSpace_etaleFundamentalGroup X.obj x
+    haveI := compactSpace_etaleFundamentalGroup X.1 x
     rationalIntertwinerCohomologyMap B X x f j kbar i hρ₁ hρ₂ A hA
         ((LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p q hcard
           (representationLAdicSheaf B X x
@@ -555,7 +556,7 @@ theorem rationalIntertwinerCohomologyMap_frobenius [Fintype k] (p q : ℕ) [Fact
             (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x)
             (integralModel ρ₂ hρ₂) (continuous_integralModel ρ₂ hρ₂)) i).hom
         (rationalIntertwinerCohomologyMap B X x f j kbar i hρ₁ hρ₂ A hA v) := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   simp only [rationalIntertwinerCohomologyMap, LinearMap.smul_apply]
   rw [integralIntertwinerCohomologyMap_frobenius, map_smul]
 
@@ -565,7 +566,7 @@ end Rational
 
 section Commutant
 
-variable {ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r₁) ℚ_[ℓ]} (hρ : Continuous ρ)
+variable {ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r₁) ℚ_[ℓ]} (hρ : Continuous ρ)
   {E : Type} [CommRing E] [Algebra ℚ_[ℓ] E] (α : E →ₐ[ℚ_[ℓ]] Matrix (Fin r₁) (Fin r₁) ℚ_[ℓ])
   (hα : ∀ e g, α e * (ρ g).val = (ρ g).val * α e)
 
@@ -576,7 +577,7 @@ theorem rationalRingHom_representationSheafCommutantCoefficientSheaf (e : E)
     (representationSheafCommutantCoefficientSheaf B X x ρ hρ α hα).rationalRingHom
         f j kbar i E e v =
       rationalIntertwinerCohomologyMap B X x f j kbar i hρ hρ (α e) (hα e) v := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   let φ : E →+* Module.End ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ
       f j kbar (representationSheafCommutantCoefficientSheaf B X x ρ hρ α hα).toLAdicSheaf i) :=
     { toFun := fun e => rationalIntertwinerCohomologyMap B X x f j kbar i hρ hρ (α e) (hα e)
@@ -614,8 +615,8 @@ end Commutant
 
 section CommutantLinear
 
-variable {ρ₁ : EtaleFundamentalGroup X.obj x →* GL (Fin r₁) ℚ_[ℓ]} (hρ₁ : Continuous ρ₁)
-  {ρ₂ : EtaleFundamentalGroup X.obj x →* GL (Fin r₂) ℚ_[ℓ]} (hρ₂ : Continuous ρ₂)
+variable {ρ₁ : EtaleFundamentalGroup X.1 x →* GL (Fin r₁) ℚ_[ℓ]} (hρ₁ : Continuous ρ₁)
+  {ρ₂ : EtaleFundamentalGroup X.1 x →* GL (Fin r₂) ℚ_[ℓ]} (hρ₂ : Continuous ρ₂)
   {E₁ E₂ : Type} [CommRing E₁] [Algebra ℚ_[ℓ] E₁] [CommRing E₂] [Algebra ℚ_[ℓ] E₂]
   (α₁ : E₁ →ₐ[ℚ_[ℓ]] Matrix (Fin r₁) (Fin r₁) ℚ_[ℓ])
   (hα₁ : ∀ e g, α₁ e * (ρ₁ g).val = (ρ₁ g).val * α₁ e)

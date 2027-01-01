@@ -126,7 +126,7 @@ abbrev thickeningSquare (hA : IsLocalRing.maximalIdeal (P.base : Type u) ^ 2 = �
 point**: the first-order ideal map `f^* 𝒥 ⟶ ℐ` of [Stacks Project, Tag 08KZ] is invertible. -/
 theorem isIso_firstOrderIdealMap (hA : IsLocalRing.maximalIdeal (P.base : Type u) ^ 2 = ⊥) :
     IsIso ((P.thickeningSquare hA).firstOrderIdealMap (P.specialMap_isFirstOrderThickening hA)
-      (residueSpecMap_isFirstOrderThickening P.base hA)).val :=
+      (residueSpecMap_isFirstOrderThickening P.base hA)).1 :=
   have := P.isIso_conormalSheafMap
   MorphismOfThickenings.isIso_firstOrderIdealMap_of_isIso (P.thickeningSquare hA) _ _
 
@@ -210,30 +210,29 @@ def fiberSolution (x : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) 
     DeformationSolution (residueSpecMap A).toLRSHom.toShHom
       (residueSpecMap_isFirstOrderThickening A hA) X.hom.toLRSHom.toShHom
       (SchemeDeformationCategory.pulledIdeal A X) (𝟙 _) :=
-  (x.val.rebase x.property).toSolution hA
+  (x.1.rebase x.2).toSolution hA
 
 /-- The total space of `fiberSolution hA x` is the ringed space underlying `x.1.scheme`. -/
 theorem fiberSolution_X' (x : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber A) :
-    (fiberSolution hA x).X' = x.val.scheme.toLocallyRingedSpace.toRingedSpace := rfl
+    (fiberSolution hA x).X' = x.1.scheme.toLocallyRingedSpace.toRingedSpace := rfl
 
 /-- The closed immersion of `fiberSolution hA x` is the one underlying `x.1.specialMap`. -/
 theorem fiberSolution_i (x : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber A) :
-    (fiberSolution hA x).i = x.val.specialMap.toLRSHom.toShHom := rfl
+    (fiberSolution hA x).i = x.1.specialMap.toLRSHom.toShHom := rfl
 
 /-- The structure morphism of `fiberSolution hA x` is the one underlying `x.1.toBase` followed by
 the transport `Spec x.1.base = Spec A`. -/
 theorem fiberSolution_f' (x : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber A) :
     (fiberSolution hA x).f' =
-      (x.val.toBase ≫ eqToHom (congrArg baseSpec x.property)).toLRSHom.toShHom := rfl
+      (x.1.toBase ≫ eqToHom (congrArg baseSpec x.2)).toLRSHom.toShHom := rfl
 
 /-- A morphism of the fibre lies over the transport between the two base objects. -/
 theorem fiber_hom_base {x y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber A}
-    (φ : x ⟶ y) : φ.val.base = eqToHom (x.property.trans y.property.symm) := by
-  have : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).IsHomLift (𝟙
-      A) φ.val := φ.property
+    (φ : x ⟶ y) : φ.1.base = eqToHom (x.2.trans y.2.symm) := by
+  have : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).IsHomLift (𝟙 A) φ.1 := φ.2
   have h := IsHomLift.fac' (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X)
-    (𝟙 A) φ.val
-  change φ.val.base = _ at h
+    (𝟙 A) φ.1
+  change φ.1.base = _ at h
   rw [h]
   simp
 
@@ -241,19 +240,19 @@ theorem fiber_hom_base {x y : (schemeDeformationCategoryProjection (Λ := Λ) (k
 morphisms. -/
 theorem fiber_hom_map_comp_toBase
     {x y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber A} (φ : x ⟶ y) :
-    φ.val.map ≫ x.val.toBase ≫ eqToHom (congrArg baseSpec x.property) =
-      y.val.toBase ≫ eqToHom (congrArg baseSpec y.property) := by
-  rw [← Category.assoc, φ.val.cartesian.w, fiber_hom_base, baseSpecMap_eqToHom, Category.assoc,
+    φ.1.map ≫ x.1.toBase ≫ eqToHom (congrArg baseSpec x.2) =
+      y.1.toBase ≫ eqToHom (congrArg baseSpec y.2) := by
+  rw [← Category.assoc, φ.1.cartesian.w, fiber_hom_base, baseSpecMap_eqToHom, Category.assoc,
     eqToHom_trans]
 
 /-- **A morphism of the fibre gives an isomorphism of the attached solutions.** -/
 theorem isomorphic_fiberSolution_of_hom
     {x y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber A} (φ : x ⟶ y) :
     Isomorphic (fiberSolution hA y) (fiberSolution hA x) :=
-  isomorphic_of_comm φ.val.map.toLRSHom.toShHom
+  isomorphic_of_comm φ.1.map.toLRSHom.toShHom
     (Stacks.Immersion.toShHom_square
-      ((φ.val.special_compat).trans (Category.comp_id _).symm) |>.trans (Category.comp_id _))
-    (congrArg (fun p : y.val.scheme ⟶ baseSpec A => p.toLRSHom.toShHom)
+      ((φ.1.special_compat).trans (Category.comp_id _).symm) |>.trans (Category.comp_id _))
+    (congrArg (fun p : y.1.scheme ⟶ baseSpec A => p.toLRSHom.toShHom)
       (fiber_hom_map_comp_toBase φ))
 
 /-- The morphism of schemes underlying an invertible morphism of the underlying ringed spaces. -/
@@ -275,28 +274,28 @@ theorem scheme_hom_ext_toShHom {Y Z : Scheme.{u}} {a b : Y ⟶ Z}
 /-- A morphism of the fibre built from an invertible morphism of the total spaces, read as ringed
 spaces, under `X` and over `Spec A`. -/
 def fiberHomOfShHom {x y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber A}
-    (h : y.val.scheme.toLocallyRingedSpace.toRingedSpace ⟶
-      x.val.scheme.toLocallyRingedSpace.toRingedSpace) [IsIso h]
-    (th : y.val.specialMap.toLRSHom.toShHom ≫ h = x.val.specialMap.toLRSHom.toShHom)
-    (bh : h ≫ (x.val.toBase ≫ eqToHom (congrArg baseSpec x.property)).toLRSHom.toShHom =
-      (y.val.toBase ≫ eqToHom (congrArg baseSpec y.property)).toLRSHom.toShHom) : x ⟶ y :=
+    (h : y.1.scheme.toLocallyRingedSpace.toRingedSpace ⟶
+      x.1.scheme.toLocallyRingedSpace.toRingedSpace) [IsIso h]
+    (th : y.1.specialMap.toLRSHom.toShHom ≫ h = x.1.specialMap.toLRSHom.toShHom)
+    (bh : h ≫ (x.1.toBase ≫ eqToHom (congrArg baseSpec x.2)).toLRSHom.toShHom =
+      (y.1.toBase ≫ eqToHom (congrArg baseSpec y.2)).toLRSHom.toShHom) : x ⟶ y :=
   haveI : IsIso (schemeHomOfIsIso h) :=
     ⟨schemeHomOfIsIso (inv h), scheme_hom_ext_toShHom (IsIso.hom_inv_id h),
       scheme_hom_ext_toShHom (IsIso.inv_hom_id h)⟩
-  have hb : schemeHomOfIsIso h ≫ x.val.toBase =
-      y.val.toBase ≫ baseSpecMap (eqToHom (x.property.trans y.property.symm)) := by
-    have e : schemeHomOfIsIso h ≫ x.val.toBase ≫ eqToHom (congrArg baseSpec x.property) =
-        y.val.toBase ≫ eqToHom (congrArg baseSpec y.property) := scheme_hom_ext_toShHom bh
-    rw [baseSpecMap_eqToHom, ← cancel_mono (eqToHom (congrArg baseSpec x.property))]
+  have hb : schemeHomOfIsIso h ≫ x.1.toBase =
+      y.1.toBase ≫ baseSpecMap (eqToHom (x.2.trans y.2.symm)) := by
+    have e : schemeHomOfIsIso h ≫ x.1.toBase ≫ eqToHom (congrArg baseSpec x.2) =
+        y.1.toBase ≫ eqToHom (congrArg baseSpec y.2) := scheme_hom_ext_toShHom bh
+    rw [baseSpecMap_eqToHom, ← cancel_mono (eqToHom (congrArg baseSpec x.2))]
     simpa using e
-  ⟨{ base := eqToHom (x.property.trans y.property.symm)
+  ⟨{ base := eqToHom (x.2.trans y.2.symm)
      map := schemeHomOfIsIso h
      cartesian := by
        rw [baseSpecMap_eqToHom] at hb ⊢
        exact IsPullback.of_horiz_isIso ⟨hb⟩
      special_compat := scheme_hom_ext_toShHom th },
-   IsHomLift.of_fac' _ _ _ x.property y.property (by
-     change eqToHom (x.property.trans y.property.symm) = _
+   IsHomLift.of_fac' _ _ _ x.2 y.2 (by
+     change eqToHom (x.2.trans y.2.symm) = _
      simp)⟩
 
 /-- **Isomorphic solutions come from isomorphic points of the fibre.** -/
@@ -304,26 +303,24 @@ theorem isIsomorphic_of_isomorphic_fiberSolution
     {x y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber A}
     (e : Isomorphic (fiberSolution hA y) (fiberSolution hA x)) : IsIsomorphic x y := by
   obtain ⟨e, he⟩ := e
-  let g : y.val.scheme.toLocallyRingedSpace.toRingedSpace ⟶
-      x.val.scheme.toLocallyRingedSpace.toRingedSpace := e.hom
+  let g : y.1.scheme.toLocallyRingedSpace.toRingedSpace ⟶
+      x.1.scheme.toLocallyRingedSpace.toRingedSpace := e.hom
   have : IsIso g := he
-  have th : y.val.specialMap.toLRSHom.toShHom ≫ g = x.val.specialMap.toLRSHom.toShHom :=
+  have th : y.1.specialMap.toLRSHom.toShHom ≫ g = x.1.specialMap.toLRSHom.toShHom :=
     e.thickening_comm
-  have bh : g ≫ (x.val.toBase ≫ eqToHom (congrArg baseSpec x.property)).toLRSHom.toShHom =
-      (y.val.toBase ≫ eqToHom (congrArg baseSpec y.property)).toLRSHom.toShHom := e.base_comm
-  have th' : x.val.specialMap.toLRSHom.toShHom ≫ inv g = y.val.specialMap.toLRSHom.toShHom := by
+  have bh : g ≫ (x.1.toBase ≫ eqToHom (congrArg baseSpec x.2)).toLRSHom.toShHom =
+      (y.1.toBase ≫ eqToHom (congrArg baseSpec y.2)).toLRSHom.toShHom := e.base_comm
+  have th' : x.1.specialMap.toLRSHom.toShHom ≫ inv g = y.1.specialMap.toLRSHom.toShHom := by
     simp [← th]
-  have bh' : inv g ≫ (y.val.toBase ≫ eqToHom (congrArg baseSpec y.property)).toLRSHom.toShHom =
-      (x.val.toBase ≫ eqToHom (congrArg baseSpec x.property)).toLRSHom.toShHom := by
+  have bh' : inv g ≫ (y.1.toBase ≫ eqToHom (congrArg baseSpec y.2)).toLRSHom.toShHom =
+      (x.1.toBase ≫ eqToHom (congrArg baseSpec x.2)).toLRSHom.toShHom := by
     simp [← bh]
   refine ⟨⟨fiberHomOfShHom g th bh, fiberHomOfShHom (inv g) th' bh', ?_, ?_⟩⟩ <;>
     refine Functor.Fiber.hom_ext (SchemeDeformationCategory.Hom.ext ?_ (scheme_hom_ext_toShHom ?_))
-  · change eqToHom (x.property.trans y.property.symm) ≫ eqToHom (y.property.trans
-      x.property.symm) = 𝟙 _
+  · show eqToHom (x.2.trans y.2.symm) ≫ eqToHom (y.2.trans x.2.symm) = 𝟙 _
     simp
   · exact IsIso.inv_hom_id g
-  · change eqToHom (y.property.trans x.property.symm) ≫ eqToHom (x.property.trans
-      y.property.symm) = 𝟙 _
+  · show eqToHom (y.2.trans x.2.symm) ≫ eqToHom (x.2.trans y.2.symm) = 𝟙 _
     simp
   · exact IsIso.hom_inv_id g
 

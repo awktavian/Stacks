@@ -135,7 +135,7 @@ theorem birational_morphismRestrict
     have hzV : z ∈ V := by
       change f z ∈ U
       rw [hzy]
-      exact y.property
+      exact y.2
     let z' : V := ⟨z, hzV⟩
     refine ⟨z', genericPoints_preimage_of_isOpenImmersion V.ι hz, ?_⟩
     apply U.ι.isOpenEmbedding.injective
@@ -597,6 +597,8 @@ private theorem quasiFinite_local_residueField_finite
     exact IsLocalRing.maximalIdeal_comap f
   have : q.LiesOver p := ⟨hqp.symm⟩
   let := Localization.AtPrime.algebraOfLiesOver p q
+  have : Localization.AtPrime.IsLiesOverAlgebra p q := by
+    exact ⟨rfl⟩
   have : IsScalarTower R (Localization.AtPrime p) (Localization.AtPrime q) :=
     inferInstance
   have : Algebra.QuasiFiniteAt R q := inferInstance
@@ -770,7 +772,7 @@ public theorem mem_maximal_isomorphism_open_of_quasiFiniteAt_of_isNormal
   let spX := (X'.presheaf.stalkSpecializes (genericPoint_specializes x')).hom
   let spY := (Y'.presheaf.stalkSpecializes (genericPoint_specializes y')).hom
   have hWpt : W.ι x' = x := by
-    change ((f ∣_ W) y').val = x
+    change ((f ∣_ W) y').1 = x
     rw [morphismRestrict_base_coe]
     change f y = x
     exact hy
@@ -957,7 +959,7 @@ public theorem mem_maximal_isomorphism_open_of_quasiFiniteAt_of_isNormal
     change s (a z) = y'
     have haz : a z = ⟨x', hxO⟩ := by
       apply Subtype.ext
-      change (g.resLE O D le_rfl z).val = x'
+      change (g.resLE O D le_rfl z).1 = x'
       rw [Scheme.Hom.coe_resLE_apply]
     rw [haz, hsy]
   let eX : CommRingCat.of R' ⟶ CommRingCat.of (X'.presheaf.stalk (g y')) :=
@@ -1061,7 +1063,7 @@ public theorem mem_maximal_isomorphism_open_of_quasiFiniteAt_of_isNormal
     intro u _
     change s u ∈ D
     change g (s u) ∈ O
-    exact hsu u ▸ u.property)
+    exact hsu u ▸ u.2)
   have hsDfac : sD ≫ D.ι = s := by
     dsimp [sD]
     simp [Category.assoc, Scheme.Hom.resLE_comp_ι]

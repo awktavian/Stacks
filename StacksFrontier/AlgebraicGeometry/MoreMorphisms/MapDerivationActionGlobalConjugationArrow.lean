@@ -236,7 +236,7 @@ This is the hypothesis `hb` of `Deformation.exact_triple_of_simplyTransitive`,
 [Stacks Project, Tag 0CK2]. -/
 theorem derivationActionGlobalEquivOfBase_conjugationDerivation :
     (derivationActionGlobalEquivOfBase hsq sq ci comm_a ha
-        (conjugationDerivation hsq hsqj sq ci a' comm_a ha u v comm_i comm_j)).val =
+        (conjugationDerivation hsq hsqj sq ci a' comm_a ha u v comm_i comm_j)).1 =
       conjugateBaseLift hsq hsqj a' u v comm_i comm_j :=
   congrArg Subtype.val
     (Equiv.apply_symm_apply (derivationActionGlobalEquivOfBase hsq sq ci comm_a ha) _)
@@ -259,7 +259,7 @@ the action of [Stacks Project, Tag 0CK2] pins `b (u, v)`, so a derivation carryi
 conjugate of `a'` by `(u, v)` is `b (u, v)`. -/
 theorem eq_conjugationDerivation
     (θ : Stacks.Smooth.pullbackCotangentSheaf h a ⟶ conormalModules i)
-    (hθ : (derivationActionGlobalEquivOfBase hsq sq ci comm_a ha θ).val =
+    (hθ : (derivationActionGlobalEquivOfBase hsq sq ci comm_a ha θ).1 =
       conjugateBaseLift hsq hsqj a' u v comm_i comm_j) :
     θ = conjugationDerivation hsq hsqj sq ci a' comm_a ha u v comm_i comm_j := by
   refine (derivationActionGlobalEquivOfBase hsq sq ci comm_a ha).injective (Subtype.ext ?_)
@@ -293,7 +293,7 @@ theorem conjugationDerivation_add
   refine (eq_conjugationDerivation hsq hsqj sq ci a' comm_a ha (u + u₂) (v + v₂) comm_i comm_j
     _ ?_).symm
   rw [derivationActionGlobalEquivOfBase_apply, Preadditive.comp_add]
-  change derivationActionGlobal hsq
+  show derivationActionGlobal hsq
       (((pullbackCotangentSheafIsoOfBase sq a).hom ≫
           conjugationDerivation hsq hsqj sq ci a' comm_a ha u v comm_i comm_j) +
         ((pullbackCotangentSheafIsoOfBase sq a).hom ≫

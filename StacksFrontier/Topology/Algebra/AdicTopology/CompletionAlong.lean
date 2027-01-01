@@ -141,15 +141,15 @@ private lemma completionMapComponent_injective (I : Ideal R) (N : Submodule R M)
 public lemma completionMap_injective (I : Ideal R) (N : Submodule R M) :
     Function.Injective (completionMap I N) := fun _ _ hfg ↦
   Subtype.ext <| funext fun n ↦
-    completionMapComponent_injective I N n (congr_arg (fun x ↦ x.val n) hfg)
+    completionMapComponent_injective I N n (congr_arg (fun x ↦ x.1 n) hfg)
 
 private lemma range_completionMap_eq (I : Ideal R) (N : Submodule R M) :
-    ((completionMap I N).range : Set (CompletionAlong I N)) = {f | f.val 0 = 0} := by
+    ((completionMap I N).range : Set (CompletionAlong I N)) = {f | f.1 0 = 0} := by
   classical
   ext f
   constructor
   · rintro ⟨g, rfl⟩
-    change completionMapComponent I N 0 (AdicCompletion.eval I N 0 g) = 0
+    show completionMapComponent I N 0 (AdicCompletion.eval I N 0 g) = 0
     obtain ⟨z, hz⟩ := Submodule.Quotient.mk_surjective
       (I ^ 0 • ⊤ : Submodule R N) (AdicCompletion.eval I N 0 g)
     rw [← hz]
@@ -158,10 +158,10 @@ private lemma range_completionMap_eq (I : Ideal R) (N : Submodule R M) :
     simp
   · intro hf
     let x : ∀ n : ℕ, M := fun n ↦ Classical.choose
-      (Submodule.Quotient.mk_surjective (I ^ n • N : Submodule R M) (f.val n))
-    have hx (n : ℕ) : Submodule.Quotient.mk (x n) = f.val n :=
+      (Submodule.Quotient.mk_surjective (I ^ n • N : Submodule R M) (f.1 n))
+    have hx (n : ℕ) : Submodule.Quotient.mk (x n) = f.1 n :=
       Classical.choose_spec
-        (Submodule.Quotient.mk_surjective (I ^ n • N : Submodule R M) (f.val n))
+        (Submodule.Quotient.mk_surjective (I ^ n • N : Submodule R M) (f.1 n))
     have hxN (n : ℕ) : x n ∈ N := by
       have hc := f.property (Nat.zero_le n)
       rw [← hx n, hf] at hc
@@ -218,14 +218,14 @@ public lemma induced_limitTopology_completionMap (I : Ideal R) (N : Submodule R 
   unfold CompletionAlong.limitTopology adicCompletionLimitTopology
   rw [induced_compose, induced_to_pi]
   have hd := induced_to_pi (fun f : AdicCompletion I N ↦
-    (f.val : ∀ n : ℕ, N ⧸ (I ^ n • ⊤ : Submodule R N)))
-  change _ = TopologicalSpace.induced
+    (f.1 : ∀ n : ℕ, N ⧸ (I ^ n • ⊤ : Submodule R N)))
+  show _ = TopologicalSpace.induced
     (fun f : AdicCompletion I N ↦
-      (f.val : ∀ n : ℕ, N ⧸ (I ^ n • ⊤ : Submodule R N))) Pi.topologicalSpace
+      (f.1 : ∀ n : ℕ, N ⧸ (I ^ n • ⊤ : Submodule R N))) Pi.topologicalSpace
   rw [hd]
   apply iInf_congr
   intro n
-  change TopologicalSpace.induced
+  show TopologicalSpace.induced
       (fun f : AdicCompletion I N ↦
         completionMapComponent I N n (AdicCompletion.eval I N n f)) ⊥ =
     TopologicalSpace.induced (fun f : AdicCompletion I N ↦ AdicCompletion.eval I N n f) ⊥
@@ -303,7 +303,7 @@ private lemma adicModuleTopology_nhds_hasBasis
         (((I ^ n : Ideal R) • (⊤ : Submodule R A) : Submodule R A) : Set A)) := by
   let : TopologicalSpace R := I.adicTopology
   let B := I.ringFilterBasis.moduleFilterBasis (I.adic_module_basis A)
-  change (@nhds A B.topology x).HasBasis _ _
+  show (@nhds A B.topology x).HasBasis _ _
   rw [B.toAddGroupFilterBasis.nhds_eq]
   exact B.toAddGroupFilterBasis.hasBasis x |>.to_hasBasis
     (fun U hU => by
@@ -325,15 +325,15 @@ private lemma adicCompletionLimitTopology_eq_adicModuleTopology
   let (n : ℕ) : DiscreteTopology (N ⧸ (I ^ n • (⊤ : Submodule R N))) :=
     discreteTopology_bot _
   have hlim (x : A) : (@nhds A t x).HasBasis (fun J : Set ℕ => J.Finite)
-      (fun J => (fun y : A => y.val) ⁻¹' J.pi (fun n => ({x.val n} : Set _))) := by
-    change (@nhds A (TopologicalSpace.induced Subtype.val
+      (fun J => (fun y : A => y.1) ⁻¹' J.pi (fun n => ({x.1 n} : Set _))) := by
+    show (@nhds A (TopologicalSpace.induced Subtype.val
       (@Pi.topologicalSpace ℕ (fun n => N ⧸ (I ^ n • (⊤ : Submodule R N)))
         (fun _ => ⊥))) x).HasBasis _ _
     rw [nhds_induced, nhds_pi]
     simp only [nhds_discrete]
     have hb := Filter.hasBasis_pi_principal
-      (fun n : ℕ => ({x.val n} : Set (N ⧸ (I ^ n • (⊤ : Submodule R N)))) )
-    simpa only [← Filter.principal_singleton] using hb.comap (fun y : A => y.val)
+      (fun n : ℕ => ({x.1 n} : Set (N ⧸ (I ^ n • (⊤ : Submodule R N)))) )
+    simpa only [← Filter.principal_singleton] using hb.comap (fun y : A => y.1)
   have hfilters (x : A) : @nhds A t x = @nhds A s x := by
     apply (hlim x).ext (adicModuleTopology_nhds_hasBasis I x)
     · intro J hJ
@@ -342,28 +342,28 @@ private lemma adicCompletionLimitTopology_eq_adicModuleTopology
       refine ⟨n, trivial, ?_⟩
       intro y hy
       obtain ⟨z, hz, rfl⟩ := hy
-      have hn : z.val n = 0 :=
+      have hn : z.1 n = 0 :=
         LinearMap.mem_ker.mp ((AdicCompletion.pow_smul_top_eq_ker_eval hI).le hz)
-      change (x + z).val ∈ J.pi (fun j => ({x.val j} : Set _))
+      show (x + z).1 ∈ J.pi (fun j => ({x.1 j} : Set _))
       apply Set.mem_pi.2
       intro i hi
       have hiF : i ∈ F := hJ.mem_toFinset.2 hi
       have hi_le : i ≤ n := by
         simpa only [id_eq] using (Finset.le_sup (s := F) (f := id) hiF)
       have hc := z.property hi_le
-      change AdicCompletion.transitionMap I N hi_le (z.val n) = z.val i at hc
+      change AdicCompletion.transitionMap I N hi_le (z.1 n) = z.1 i at hc
       rw [hn] at hc
-      have hizero : z.val i = 0 := by simpa using hc.symm
-      change x.val i + z.val i = x.val i
+      have hizero : z.1 i = 0 := by simpa using hc.symm
+      show x.1 i + z.1 i = x.1 i
       simp [hizero]
     · intro n _
       refine ⟨{n}, Set.finite_singleton n, ?_⟩
       intro y hy
-      change y.val ∈ ({n} : Set ℕ).pi (fun j => ({x.val j} : Set _)) at hy
-      have heq : y.val n = x.val n := by simpa using (Set.mem_pi.1 hy) n (by simp)
+      change y.1 ∈ ({n} : Set ℕ).pi (fun j => ({x.1 j} : Set _)) at hy
+      have heq : y.1 n = x.1 n := by simpa using (Set.mem_pi.1 hy) n (by simp)
       let z := y - x
       have hzeval : AdicCompletion.eval I N n z = 0 := by
-        change y.val n - x.val n = 0
+        show y.1 n - x.1 n = 0
         rw [heq, sub_self]
       have hzpow : z ∈ I ^ n • (⊤ : Submodule R A) := by
         rw [AdicCompletion.pow_smul_top_eq_ker_eval hI]
@@ -471,7 +471,7 @@ public lemma exists_isOpen_adic_submodule_completionAlong
           (TopologicalRing.CompletionAlong.limitTopology I N)) =
         TopologicalRing.adicCompletionLimitTopology I N := by
       rw [induced_compose]
-      change TopologicalSpace.induced φ (TopologicalRing.CompletionAlong.limitTopology I N) = _
+      show TopologicalSpace.induced φ (TopologicalRing.CompletionAlong.limitTopology I N) = _
       exact TopologicalRing.induced_limitTopology_completionMap I N
     exact (induced_topology_injective_of_injective e e.injective e.surjective
       (I.adicModuleTopology P)
@@ -578,7 +578,7 @@ private lemma ker_evalPow_le_pow_smul_top (I : Ideal R) (hI : I.FG) (N : Submodu
     rw [evalPow, LinearMap.comp_apply] at h0
     have h0' : (Submodule.Quotient.mk (a n) : M ⧸ (I ^ n • ⊤ : Submodule R M)) = 0 := by
       rw [← h0]
-      change _ = Submodule.factor _ (x.val n)
+      show _ = Submodule.factor _ (x.val n)
       rw [← ha n]
       rfl
     rwa [Submodule.Quotient.mk_eq_zero] at h0'
@@ -607,7 +607,7 @@ private lemma ker_evalPow_le_pow_smul_top (I : Ideal R) (hI : I.FG) (N : Submodu
     intro k
     induction k with
     | zero =>
-      change ∑ t ∈ s, t • b₀ t = a n
+      show ∑ t ∈ s, t • b₀ t = a n
       exact hb₀.symm
     | succ j ih =>
       have hsplit' : ∑ t ∈ s, t • B (j + 1) t
@@ -636,7 +636,7 @@ private lemma ker_evalPow_le_pow_smul_top (I : Ideal R) (hI : I.FG) (N : Submodu
           (Submodule.Quotient.mk (B k t) : M ⧸ (I ^ k • N : Submodule R M)) =
         Submodule.Quotient.mk (B m t) := by
     intro t m k h
-    change (Submodule.Quotient.mk (B k t) : M ⧸ (I ^ m • N : Submodule R M)) =
+    show (Submodule.Quotient.mk (B k t) : M ⧸ (I ^ m • N : Submodule R M)) =
       Submodule.Quotient.mk (B m t)
     rw [Submodule.Quotient.eq]
     exact hBdiff m k h t
@@ -696,8 +696,8 @@ public abbrev OpenSubmoduleIndex (R : Type u) [CommRing R] (M : Type v) [AddComm
 /-- The compatible families defining the completion of `M` over all of its open submodules. -/
 public def completionOverOpenSubmodule (R : Type u) [CommRing R] (M : Type v) [AddCommGroup M]
     [Module R M] [TopologicalSpace M] :
-    Submodule R (∀ P : OpenSubmoduleIndex R M, M ⧸ P.val) where
-  carrier := { f | ∀ {P Q : OpenSubmoduleIndex R M} (h : P.val ≤ Q.val),
+    Submodule R (∀ P : OpenSubmoduleIndex R M, M ⧸ P.1) where
+  carrier := { f | ∀ {P Q : OpenSubmoduleIndex R M} (h : P.1 ≤ Q.1),
     Submodule.factor h (f P) = f Q }
   zero_mem' := by simp
   add_mem' := by
@@ -716,7 +716,7 @@ public abbrev CompletionOverOpen (R : Type u) [CommRing R] (M : Type v) [AddComm
 /-- Compatibility of a family in `M^` across an inclusion of open submodules. -/
 public lemma CompletionOverOpen.factor_val {R : Type u} [CommRing R] {M : Type v}
     [AddCommGroup M] [Module R M] [TopologicalSpace M] {P Q : OpenSubmoduleIndex R M}
-    (h : P.val ≤ Q.val) (f : CompletionOverOpen R M) :
+    (h : P.1 ≤ Q.1) (f : CompletionOverOpen R M) :
     Submodule.factor h (f.val P) = f.val Q :=
   f.property h
 
@@ -727,7 +727,7 @@ namespace CompletionOverOpen
 public noncomputable def limitTopology (R : Type u) [CommRing R] (M : Type v) [AddCommGroup M]
     [Module R M] [TopologicalSpace M] : TopologicalSpace (CompletionOverOpen R M) :=
   TopologicalSpace.induced Subtype.val <|
-    @Pi.topologicalSpace (OpenSubmoduleIndex R M) (fun P ↦ M ⧸ P.val) (fun _ ↦ ⊥)
+    @Pi.topologicalSpace (OpenSubmoduleIndex R M) (fun P ↦ M ⧸ P.1) (fun _ ↦ ⊥)
 
 end CompletionOverOpen
 
@@ -775,7 +775,7 @@ public def restrictToPow (I : Ideal R) (N : Submodule R M) (hN : IsOpen (N : Set
     CompletionOverOpen R M →ₗ[R] CompletionAlong I N where
   toFun f := ⟨fun n ↦ f.val (powOpenSubmodule I N hN hAdic n), by
     intro m n h
-    have hle : (powOpenSubmodule I N hN hAdic n).val ≤ (powOpenSubmodule I N hN hAdic m).val :=
+    have hle : (powOpenSubmodule I N hN hAdic n).1 ≤ (powOpenSubmodule I N hN hAdic m).1 :=
       Submodule.smul_mono (Ideal.pow_le_pow_right h) le_rfl
     exact CompletionOverOpen.factor_val hle f⟩
   map_add' _ _ := rfl
@@ -790,8 +790,8 @@ public lemma restrictToPow_injective (I : Ideal R) (N : Submodule R M) (hN : IsO
   intro f g hfg
   apply Subtype.ext
   funext P
-  obtain ⟨n, hn⟩ := exists_pow_smul_le I N hN hAdic P.val P.property
-  have hle : (powOpenSubmodule I N hN hAdic n).val ≤ P.val := hn
+  obtain ⟨n, hn⟩ := exists_pow_smul_le I N hN hAdic P.1 P.2
+  have hle : (powOpenSubmodule I N hN hAdic n).1 ≤ P.1 := hn
   rw [← CompletionOverOpen.factor_val hle f, ← CompletionOverOpen.factor_val hle g]
   exact congrArg (Submodule.factor hle) (congrArg (fun z : CompletionAlong I N ↦ z.val n) hfg)
 
@@ -813,17 +813,17 @@ public lemma restrictToPow_surjective (I : Ideal R) (N : Submodule R M) (hN : Is
     have h3 : a m - a k = (a (max m k) - a k) - (a (max m k) - a m) := by abel
     rw [h3]
     exact Submodule.sub_mem _ (hk h2) (hm h1)
-  have hlev : ∀ P : OpenSubmoduleIndex R M, ∃ n : ℕ, (I ^ n • N : Submodule R M) ≤ P.val :=
-    fun P ↦ exists_pow_smul_le I N hN hAdic P.val P.property
+  have hlev : ∀ P : OpenSubmoduleIndex R M, ∃ n : ℕ, (I ^ n • N : Submodule R M) ≤ P.1 :=
+    fun P ↦ exists_pow_smul_le I N hN hAdic P.1 P.2
   choose lev hlevle using hlev
   refine ⟨⟨fun P ↦ Submodule.Quotient.mk (a (lev P)), ?_⟩, ?_⟩
   · intro P Q h
-    change (Submodule.Quotient.mk (a (lev P)) : M ⧸ Q.val) = Submodule.Quotient.mk (a (lev Q))
+    show (Submodule.Quotient.mk (a (lev P)) : M ⧸ Q.1) = Submodule.Quotient.mk (a (lev Q))
     rw [Submodule.Quotient.eq]
-    exact key _ _ Q.val ((hlevle P).trans h) (hlevle Q)
+    exact key _ _ Q.1 ((hlevle P).trans h) (hlevle Q)
   · apply Subtype.ext
     funext n
-    change (Submodule.Quotient.mk (a (lev (powOpenSubmodule I N hN hAdic n))) :
+    show (Submodule.Quotient.mk (a (lev (powOpenSubmodule I N hN hAdic n))) :
       M ⧸ (I ^ n • N : Submodule R M)) = g.val n
     rw [← ha n, Submodule.Quotient.eq]
     exact key _ _ _ (hlevle (powOpenSubmodule I N hN hAdic n)) le_rfl
@@ -848,20 +848,20 @@ public lemma induced_limitTopology_restrictToPow (I : Ideal R) (N : Submodule R 
     TopologicalSpace.induced (restrictToPow I N hN hAdic) (CompletionAlong.limitTopology I N) =
       CompletionOverOpen.limitTopology R M := by
   let (n : ℕ) : TopologicalSpace (M ⧸ (I ^ n • N : Submodule R M)) := ⊥
-  let (P : OpenSubmoduleIndex R M) : TopologicalSpace (M ⧸ P.val) := ⊥
+  let (P : OpenSubmoduleIndex R M) : TopologicalSpace (M ⧸ P.1) := ⊥
   unfold CompletionAlong.limitTopology CompletionOverOpen.limitTopology
   rw [induced_compose, induced_to_pi, induced_to_pi]
   apply le_antisymm
   · refine le_iInf fun P ↦ ?_
-    obtain ⟨n, hn⟩ := exists_pow_smul_le I N hN hAdic P.val P.property
-    have hle : (powOpenSubmodule I N hN hAdic n).val ≤ P.val := hn
+    obtain ⟨n, hn⟩ := exists_pow_smul_le I N hN hAdic P.1 P.2
+    have hle : (powOpenSubmodule I N hN hAdic n).1 ≤ P.1 := hn
     refine le_trans (iInf_le _ n) ?_
     have hfun : (fun f : CompletionOverOpen R M ↦ f.val P) =
         (Submodule.factor hle) ∘ (fun f : CompletionOverOpen R M ↦
           f.val (powOpenSubmodule I N hN hAdic n)) := by
       funext f
       exact (CompletionOverOpen.factor_val hle f).symm
-    change TopologicalSpace.induced
+    show TopologicalSpace.induced
         (fun f : CompletionOverOpen R M ↦ f.val (powOpenSubmodule I N hN hAdic n)) ⊥ ≤
       TopologicalSpace.induced (fun f : CompletionOverOpen R M ↦ f.val P) ⊥
     rw [hfun, ← induced_compose]

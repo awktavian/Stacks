@@ -24,8 +24,6 @@ model of the small étale ringed site of `h_U` (Stacks 04M0, read on the models)
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleModelRingedSite_functor_isContinuous
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -43,7 +41,7 @@ theorem isDenseSubsite_trans_functor (e₁ : A ≌ B) (e₂ : B ≌ C)
     [e₁.functor.IsDenseSubsite JA JB] [e₂.functor.IsDenseSubsite JB JC] :
     (e₁.trans e₂).functor.IsDenseSubsite JA JC where
   functorPushforward_mem_iff {X S} := by
-    change Sieve.functorPushforward (e₁.functor ⋙ e₂.functor) S ∈
+    show Sieve.functorPushforward (e₁.functor ⋙ e₂.functor) S ∈
       JC (e₂.functor.obj (e₁.functor.obj X)) ↔ _
     rw [Sieve.functorPushforward_comp, Functor.functorPushforward_mem_iff JB JC,
       Functor.functorPushforward_mem_iff JA JB]
@@ -76,7 +74,7 @@ def chartSliceEquiv :
       (smallEtaleModelEquivalence B S hS (yoneda.obj (chartBase B S hS F V))).symm)
 
 /-- The functor of `chartSliceEquiv` is a dense subsite inclusion. -/
-theorem chartSliceEquiv_functor_isDenseSubsite :
+instance chartSliceEquiv_functor_isDenseSubsite :
     (chartSliceEquiv B S hS F hF V).functor.IsDenseSubsite
       ((smallEtaleModelRingedSite B S hS F hF).over V).J (chartSite B S hS F V).J := by
   have : (Over.postEquiv V (smallEtaleModelEquivalence B S hS F)).functor.IsDenseSubsite
@@ -110,14 +108,14 @@ theorem chartSliceEquiv_functor_isDenseSubsite :
     (smallEtaleModelTopology B S hS (yoneda.obj (chartBase B S hS F V))) _ _ inferInstance h₂
 
 /-- The functor of `chartSliceEquiv` is continuous. -/
-theorem chartSliceEquiv_functor_isContinuous :
+instance chartSliceEquiv_functor_isContinuous :
     (chartSliceEquiv B S hS F hF V).functor.IsContinuous
       ((smallEtaleModelRingedSite B S hS F hF).over V).J (chartSite B S hS F V).J :=
   @Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _
     (chartSliceEquiv_functor_isDenseSubsite B S hS F hF V)
 
 /-- The inverse of `chartSliceEquiv` is a dense subsite inclusion. -/
-theorem chartSliceEquiv_inverse_isDenseSubsite :
+instance chartSliceEquiv_inverse_isDenseSubsite :
     (chartSliceEquiv B S hS F hF V).inverse.IsDenseSubsite
       (chartSite B S hS F V).J ((smallEtaleModelRingedSite B S hS F hF).over V).J :=
   haveI : (chartSliceEquiv B S hS F hF V).symm.inverse.IsDenseSubsite
@@ -125,7 +123,12 @@ theorem chartSliceEquiv_inverse_isDenseSubsite :
     chartSliceEquiv_functor_isDenseSubsite B S hS F hF V
   inferInstanceAs ((chartSliceEquiv B S hS F hF V).symm.functor.IsDenseSubsite _ _)
 
-attribute [local instance] AlgebraicGeometry.Space.chartSliceEquiv_inverse_isDenseSubsite
+/-- The inverse of `chartSliceEquiv` is continuous. -/
+instance chartSliceEquiv_inverse_isContinuous :
+    (chartSliceEquiv B S hS F hF V).inverse.IsContinuous
+      (chartSite B S hS F V).J ((smallEtaleModelRingedSite B S hS F hF).over V).J :=
+  @Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _
+    (chartSliceEquiv_inverse_isDenseSubsite B S hS F hF V)
 
 /-- The chart `h_U ⟶ F` underlying `V`, as a morphism of algebraic spaces. -/
 abbrev modelChartMap : (⟨yoneda.obj (chartBase B S hS F V), isAlgebraicSpace_yoneda B S hS _⟩ :
@@ -170,7 +173,7 @@ def chartSliceFunctorIso :
 
 
 /-- The functor `sliceChartProj` is continuous. -/
-theorem sliceChartProj_isContinuous :
+instance sliceChartProj_isContinuous :
     (sliceChartProj B S hS F hF V).IsContinuous
       ((smallEtaleModelRingedSite B S hS F hF).over V).J (smallEtaleRingedSite B S hS F hF).J :=
   @Functor.isContinuous_comp _ _ _ _ _ _ _ _ _ (chartSite B S hS F V).J _
@@ -181,10 +184,8 @@ theorem sliceChartProj_isContinuous :
       (smallEtaleModelRingedSite_functor_isContinuous B S hS _ _)
       (smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS _ _))
 
-attribute [local instance] AlgebraicGeometry.Space.sliceChartProj_isContinuous
-
 /-- The functor `sliceProj` is continuous. -/
-theorem sliceProj_isContinuous :
+instance sliceProj_isContinuous :
     (sliceProj B S hS F hF V).IsContinuous
       ((smallEtaleModelRingedSite B S hS F hF).over V).J (smallEtaleRingedSite B S hS F hF).J :=
   @Functor.isContinuous_comp _ _ _ _ _ _ _ _ ((smallEtaleModelRingedSite B S hS F hF).over V).J
@@ -195,8 +196,6 @@ theorem sliceProj_isContinuous :
         ((smallEtaleModelRingedSite B S hS F hF).over V).J
         (smallEtaleModelRingedSite B S hS F hF).J)
     (smallEtaleModelRingedSite_functor_isContinuous B S hS F hF)
-
-attribute [local instance] AlgebraicGeometry.Space.sliceProj_isContinuous
 
 /-- The structure map of the equivalence `chartSliceEquiv`, in the form produced by
 `chartSliceFunctorIso`: restriction of regular functions along it. -/
@@ -267,7 +266,7 @@ def sliceProjPushforwardIso :
   NatIso.ofComponents (fun _ => Iso.refl _) (fun _ => rfl)
 
 /-- The model equivalence of the chart followed by postcomposition with the chart is continuous. -/
-theorem chartModelPostcomp_isContinuous :
+instance chartModelPostcomp_isContinuous :
     ((smallEtaleModelEquivalence B S hS (yoneda.obj (chartBase B S hS F V))).functor ⋙
       smallEtalePostcomp B S hS (modelChartMap B S hS F hF V)
         (modelChartMap_isEtale B S hS F hF V)).IsContinuous
@@ -277,8 +276,6 @@ theorem chartModelPostcomp_isContinuous :
       (isAlgebraicSpace_yoneda B S hS _)).J _
     (smallEtaleModelRingedSite_functor_isContinuous B S hS _ _)
     (smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS _ _)
-
-attribute [local instance] AlgebraicGeometry.Space.chartModelPostcomp_isContinuous
 
 /-- The structure map of the model equivalence of the chart followed by postcomposition with
 the chart: the identity. -/

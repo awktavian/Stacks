@@ -45,7 +45,7 @@ theorem extReesAmbient_paramPiece (W : X.Opens) : extReesAmbient I (-1) W (param
 /-- The parameter is compatible with restriction. -/
 theorem paramPiece_restrict {W W' : X.Opens} (h : W' ≤ W) :
     (extReesPiece I (-1)).val.map (homOfLE h).op (paramPiece I W) = paramPiece I W' :=
-  (reesUnit I).property (homOfLE h).op
+  (reesUnit I).2 (homOfLE h).op
 
 /-- **Multiplication by `t⁻¹` is the inclusion `ℐ^{max(k+1,0)} ⊆ ℐ^{max(k,0)}`**: in `Γ(X, W)`
 it does not change the underlying section. -/
@@ -79,17 +79,17 @@ theorem toConormalUngradedHom_paramUngraded (W : i.coborderRange.toScheme.Opens)
 in `Γ(U, W)` in `ℐ(W)ⁿ⁺¹`. -/
 theorem reesPieceAmbient_mem_of_pullbackSection_eq_zero (n : ℕ)
     (W : i.coborderRange.toScheme.affineOpens)
-    (x : (reesPiece (coborderIdeal i) (n : ℤ)).val.obj (op W.val))
+    (x : (reesPiece (coborderIdeal i) (n : ℤ)).val.obj (op W.1))
     (hx : Scheme.Modules.pullbackSection i.liftCoborder (reesPiece (coborderIdeal i) (n : ℤ))
-      W.val (i.liftCoborder ⁻¹ᵁ W.val) le_rfl x = 0) :
-    reesPieceAmbient (coborderIdeal i) (n : ℤ) W.val x ∈ (coborderIdeal i).ideal W ^ (n + 1) := by
-  have hker : RingHom.ker (i.liftCoborder.app W.val).hom = (coborderIdeal i).ideal W :=
+      W.1 (i.liftCoborder ⁻¹ᵁ W.1) le_rfl x = 0) :
+    reesPieceAmbient (coborderIdeal i) (n : ℤ) W.1 x ∈ (coborderIdeal i).ideal W ^ (n + 1) := by
+  have hker : RingHom.ker (i.liftCoborder.app W.1).hom = (coborderIdeal i).ideal W :=
     (coborderIdeal_ideal i W).symm
   have h := (reesPullbackSection_eq_zero_iff (coborderIdeal i) n W i.liftCoborder
-    (W.property.preimage i.liftCoborder) hker (i.liftCoborder.app_surjective W.val W.property)
+    (W.2.preimage i.liftCoborder) hker (i.liftCoborder.app_surjective W.1 W.2)
     (reesAffineLinearEquiv (coborderIdeal i) n W x)).1
     (((congrArg (Scheme.Modules.pullbackSection i.liftCoborder
-      (reesPiece (coborderIdeal i) (n : ℤ)) W.val (i.liftCoborder ⁻¹ᵁ W.val) le_rfl)
+      (reesPiece (coborderIdeal i) (n : ℤ)) W.1 (i.liftCoborder ⁻¹ᵁ W.1) le_rfl)
       ((reesAffineLinearEquiv (coborderIdeal i) n W).symm_apply_apply x))).trans hx)
   exact (reesPieceAffineEquiv_coe (coborderIdeal i) (n : ℤ) (Int.natCast_nonneg n) W x) ▸ h
 
@@ -97,15 +97,15 @@ theorem reesPieceAmbient_mem_of_pullbackSection_eq_zero (n : ℕ)
 degree `k` of the extended Rees algebra whose pullback to the conormal algebra vanishes (no
 condition in negative degree) is `t⁻¹` times a section of degree `k + 1`. -/
 theorem exists_incl_eq_param_mul (k : ℤ) (W : i.coborderRange.toScheme.affineOpens)
-    (t : (extReesPiece (coborderIdeal i) k).val.obj (op W.val))
+    (t : (extReesPiece (coborderIdeal i) k).val.obj (op W.1))
     (ht : ∀ _hk : 0 ≤ k, Scheme.Modules.pullbackSection i.liftCoborder
-      (reesPiece (coborderIdeal i) (k.toNat : ℤ)) W.val (i.liftCoborder ⁻¹ᵁ W.val) le_rfl t = 0) :
-    ∃ y : (extReesPiece (coborderIdeal i) (k + 1)).val.obj (op W.val),
+      (reesPiece (coborderIdeal i) (k.toNat : ℤ)) W.1 (i.liftCoborder ⁻¹ᵁ W.1) le_rfl t = 0) :
+    ∃ y : (extReesPiece (coborderIdeal i) (k + 1)).val.obj (op W.1),
       (extReesGradedAlgebra (coborderIdeal i)).toPresheafGradedAlgebra.incl k t =
         (extReesGradedAlgebra (coborderIdeal i)).toPresheafGradedAlgebra.incl (k + 1) y *
           (extReesGradedAlgebra (coborderIdeal i)).toPresheafGradedAlgebra.incl (-1)
-            (paramPiece (coborderIdeal i) W.val) := by
-  have hmem : extReesAmbient (coborderIdeal i) k W.val t ∈
+            (paramPiece (coborderIdeal i) W.1) := by
+  have hmem : extReesAmbient (coborderIdeal i) k W.1 t ∈
       (coborderIdeal i).ideal W ^ (k + 1).toNat := by
     rcases lt_or_ge k 0 with hk | hk
     · rw [show (k + 1).toNat = 0 by omega, pow_zero, Ideal.one_eq_top]
@@ -113,10 +113,10 @@ theorem exists_incl_eq_param_mul (k : ℤ) (W : i.coborderRange.toScheme.affineO
     · have h := reesPieceAmbient_mem_of_pullbackSection_eq_zero i k.toNat W t (ht hk)
       rwa [show k.toNat + 1 = (k + 1).toNat by omega] at h
   let e := reesPieceAffineEquiv (coborderIdeal i) ((k + 1).toNat : ℤ) (Int.natCast_nonneg _) W
-  let y : (extReesPiece (coborderIdeal i) (k + 1)).val.obj (op W.val) :=
-    e.symm ⟨extReesAmbient (coborderIdeal i) k W.val t, by rw [Int.toNat_natCast]; exact hmem⟩
-  have hy : extReesAmbient (coborderIdeal i) (k + 1) W.val y =
-      extReesAmbient (coborderIdeal i) k W.val t := by
+  let y : (extReesPiece (coborderIdeal i) (k + 1)).val.obj (op W.1) :=
+    e.symm ⟨extReesAmbient (coborderIdeal i) k W.1 t, by rw [Int.toNat_natCast]; exact hmem⟩
+  have hy : extReesAmbient (coborderIdeal i) (k + 1) W.1 y =
+      extReesAmbient (coborderIdeal i) k W.1 t := by
     have := reesPieceAffineEquiv_coe (coborderIdeal i) ((k + 1).toNat : ℤ)
       (Int.natCast_nonneg _) W y
     refine this.symm.trans ?_
@@ -124,11 +124,11 @@ theorem exists_incl_eq_param_mul (k : ℤ) (W : i.coborderRange.toScheme.affineO
   refine ⟨y, ?_⟩
   refine Eq.trans ?_ (Stacks.GradedAlgebra.incl_mul_incl _ _ _ _ _).symm
   refine Stacks.GradedAlgebra.incl_eq_incl_of_heq _ (by ring) ?_
-  refine extRees_heq (coborderIdeal i) (by ring) W.val _ _ ?_
-  change extReesAmbient (coborderIdeal i) k W.val t =
-    extReesAmbient (coborderIdeal i) ((k + 1) + -1) W.val
-      ((extReesMul (coborderIdeal i) (k + 1) (-1)).app (op W.val) y
-        (paramPiece (coborderIdeal i) W.val))
+  refine extRees_heq (coborderIdeal i) (by ring) W.1 _ _ ?_
+  show extReesAmbient (coborderIdeal i) k W.1 t =
+    extReesAmbient (coborderIdeal i) ((k + 1) + -1) W.1
+      ((extReesMul (coborderIdeal i) (k + 1) (-1)).app (op W.1) y
+        (paramPiece (coborderIdeal i) W.1))
   rw [extReesAmbient_extReesMul, extReesAmbient_paramPiece, mul_one, hy]
 
 /-- Pulling a section of `ℐⁿ` back to the conormal algebra, as an additive map. -/
@@ -190,7 +190,7 @@ theorem ungradedTotal_eq_unit_toConormalTotal (W : i.coborderRange.toScheme.Open
       DirectSum.map_of _ _ _
     rw [hmap]
     refine (ungradedTotal_incl _ _ _ k (op W) x).trans ?_
-    change toConormalExtAdd i k (op W) x = _
+    show toConormalExtAdd i k (op W) x = _
     rcases lt_or_ge k 0 with hk | hk
     · rw [toConormalExtAdd_of_neg i hk, toConormalPieceAdd_of_neg i hk]
       exact ((congrArg F (Stacks.GradedAlgebra.incl_zero _ _)).trans (map_zero _)).symm
@@ -204,16 +204,15 @@ theorem ungradedTotal_eq_unit_toConormalTotal (W : i.coborderRange.toScheme.Open
 /-- **The kernel of `Ψ` on the direct sum of homogeneous sections over an affine open is the
 ideal generated by `t⁻¹`.** -/
 theorem mem_span_param_of_toConormalTotal_eq_zero (W : i.coborderRange.toScheme.affineOpens)
-    (T : (extReesGradedAlgebra (coborderIdeal i)).toPresheafGradedAlgebra.Total (op W.val))
-    (hT : toConormalTotal i W.val T = 0) :
-    T ∈ Ideal.span
-      {(extReesGradedAlgebra (coborderIdeal i)).toPresheafGradedAlgebra.incl (-1)
-        (paramPiece (coborderIdeal i) W.val)} := by
+    (T : (extReesGradedAlgebra (coborderIdeal i)).toPresheafGradedAlgebra.Total (op W.1))
+    (hT : toConormalTotal i W.1 T = 0) :
+    T ∈ Ideal.span {(extReesGradedAlgebra (coborderIdeal i)).toPresheafGradedAlgebra.incl (-1)
+      (paramPiece (coborderIdeal i) W.1)} := by
   classical
   let T' : DirectSum ℤ fun k =>
-      (((extReesGradedAlgebra (coborderIdeal i)).piece k).val.obj (op W.val) : Type u) := T
-  have hT' : DirectSum.map (fun k => toConormalPieceAdd i k W.val) T' = 0 := hT
-  have hcomp : ∀ k, toConormalPieceAdd i k W.val (T' k) = 0 := fun k => by
+      (((extReesGradedAlgebra (coborderIdeal i)).piece k).val.obj (op W.1) : Type u) := T
+  have hT' : DirectSum.map (fun k => toConormalPieceAdd i k W.1) T' = 0 := hT
+  have hcomp : ∀ k, toConormalPieceAdd i k W.1 (T' k) = 0 := fun k => by
     exact (DirectSum.map_apply _ _ _).symm.trans (congrArg (fun S => S k) hT')
   have hsum : T = ∑ k ∈ T'.support,
       (extReesGradedAlgebra (coborderIdeal i)).toPresheafGradedAlgebra.incl k (T' k) :=
@@ -221,12 +220,12 @@ theorem mem_span_param_of_toConormalTotal_eq_zero (W : i.coborderRange.toScheme.
   rw [hsum]
   refine Ideal.sum_mem _ fun k _ => ?_
   obtain ⟨y, hy⟩ := exists_incl_eq_param_mul i k W (T' k) (fun hk => by
-    have hh := toConormalPieceAdd_heq i hk W.val (T' k)
+    have hh := toConormalPieceAdd_heq i hk W.1 (T' k)
     rw [hcomp k] at hh
     have hz : HEq (0 : ((conormalAlgebra i).algebra.piece k).val.obj
-        (op (i.liftCoborder ⁻¹ᵁ W.val)))
+        (op (i.liftCoborder ⁻¹ᵁ W.1)))
         (0 : ((conormalAlgebra i).algebra.piece (k.toNat : ℤ)).val.obj
-          (op (i.liftCoborder ⁻¹ᵁ W.val))) := by
+          (op (i.liftCoborder ⁻¹ᵁ W.1))) := by
       have e : (k.toNat : ℤ) = k := Int.toNat_of_nonneg hk
       generalize (k.toNat : ℤ) = d at e ⊢
       subst e
@@ -237,35 +236,35 @@ theorem mem_span_param_of_toConormalTotal_eq_zero (W : i.coborderRange.toScheme.
 
 /-- **The kernel of `Ψ` over an affine open is generated by `t⁻¹`.** -/
 theorem ker_toConormalUngradedHom_app (W : i.coborderRange.toScheme.affineOpens) :
-    RingHom.ker ((toConormalUngradedHom i).right.hom.app (op W.val)).hom =
-      Ideal.span {paramUngraded (coborderIdeal i) W.val} := by
+    RingHom.ker ((toConormalUngradedHom i).right.hom.app (op W.1)).hom =
+      Ideal.span {paramUngraded (coborderIdeal i) W.1} := by
   apply le_antisymm
   · intro a ha
     obtain ⟨T, rfl⟩ := (bijective_ungradedCommUnit_of_isAffineOpen i.coborderRange.toScheme
-      (extReesGradedAlgebra (coborderIdeal i)) (extReesGradedAlgebra_mul_comm _) W.property).2 a
-    have h1 : ((toConormalUngradedHom i).right.hom.app (op W.val)).hom
+      (extReesGradedAlgebra (coborderIdeal i)) (extReesGradedAlgebra_mul_comm _) W.2).2 a
+    have h1 : ((toConormalUngradedHom i).right.hom.app (op W.1)).hom
         ((ungradedCommUnit i.coborderRange.toScheme (extReesGradedAlgebra (coborderIdeal i))
-          (extReesGradedAlgebra_mul_comm _) W.val).hom T) =
+          (extReesGradedAlgebra_mul_comm _) W.1).hom T) =
         ungradedTotal (extReesGradedAlgebra (coborderIdeal i))
-          (conormalPushforwardAlgebra i i.liftCoborder) (toConormalUnitalHom i) (op W.val) T :=
+          (conormalPushforwardAlgebra i i.liftCoborder) (toConormalUnitalHom i) (op W.1) T :=
       ConcreteCategory.congr_hom
-        (NatTrans.congr_app (ungradedCommToSheaf_comp_toConormalUngradedHom i) (op W.val)) T
+        (NatTrans.congr_app (ungradedCommToSheaf_comp_toConormalUngradedHom i) (op W.1)) T
     rw [RingHom.mem_ker, h1] at ha
-    have ha' := (ungradedTotal_eq_unit_toConormalTotal i W.val T).symm.trans ha
-    have hT : toConormalTotal i W.val T = 0 :=
+    have ha' := (ungradedTotal_eq_unit_toConormalTotal i W.1 T).symm.trans ha
+    have hT : toConormalTotal i W.1 T = 0 :=
       (bijective_ungradedCommUnit_of_isAffineOpen Z (conormalAlgebra i).algebra
-        (conormalAlgebra i).mul_comm_int (W.property.preimage i.liftCoborder)).1
+        (conormalAlgebra i).mul_comm_int (W.2.preimage i.liftCoborder)).1
         (ha'.trans (map_zero _).symm)
     have hspan := mem_span_param_of_toConormalTotal_eq_zero i W T hT
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hspan
     have hc' : T = c * (extReesGradedAlgebra (coborderIdeal i)).toPresheafGradedAlgebra.incl (-1)
-        (paramPiece (coborderIdeal i) W.val) := hc.symm
+        (paramPiece (coborderIdeal i) W.1) := hc.symm
     rw [hc']
     exact (map_mul (ungradedCommUnit i.coborderRange.toScheme
       (extReesGradedAlgebra (coborderIdeal i)) (extReesGradedAlgebra_mul_comm _)
-        W.val).hom c _).symm ▸ Ideal.mul_mem_left _ _ (Ideal.subset_span rfl)
+        W.1).hom c _).symm ▸ Ideal.mul_mem_left _ _ (Ideal.subset_span rfl)
   · rw [Ideal.span_le, Set.singleton_subset_iff]
-    exact toConormalUngradedHom_paramUngraded i W.val
+    exact toConormalUngradedHom_paramUngraded i W.1
 
 end Stacks.Deformation
 

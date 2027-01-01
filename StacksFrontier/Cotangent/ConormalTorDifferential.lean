@@ -134,11 +134,11 @@ over the standard resolution: in degree `n` it is `Jₙ = ker(Pₙ → B)`. -/
 abbrev augmentationIdealModule : SimplicialModuleOver (standardResolution A B).left where
   obj n := augmentationIdeal A B n
   map f :=
-    { toFun := fun x => ⟨((standardResolution A B).left.map f).hom x.val,
-        map_mem_augmentationIdeal.{u, v} A B f x.val x.property⟩
+    { toFun := fun x => ⟨((standardResolution A B).left.map f).hom x.1,
+        map_mem_augmentationIdeal.{u, v} A B f x.1 x.2⟩
       map_zero' := Subtype.ext (map_zero _)
-      map_add' := fun x y => Subtype.ext (map_add _ x.val y.val) }
-  map_smul f p x := Subtype.ext (map_mul _ p x.val)
+      map_add' := fun x y => Subtype.ext (map_add _ x.1 y.1) }
+  map_smul f p x := Subtype.ext (map_mul _ p x.1)
   map_id n x := Subtype.ext (by simp)
   map_comp f g x := Subtype.ext (by simp)
 
@@ -146,8 +146,8 @@ abbrev augmentationIdealModule : SimplicialModuleOver (standardResolution A B).l
 @[simp]
 theorem augmentationIdealModule_map_val {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m)
     (x : (augmentationIdealModule.{u, v} A B).obj n) :
-    ((augmentationIdealModule.{u, v} A B).map f x).val =
-      ((standardResolution A B).left.map f).hom x.val :=
+    ((augmentationIdealModule.{u, v} A B).map f x).1 =
+      ((standardResolution A B).left.map f).hom x.1 :=
   rfl
 
 /-- The forgetful functor from commutative `A`-algebras to `A`-modules. -/
@@ -168,7 +168,7 @@ def augmentationIdealShortComplex : ShortComplex (SimplicialObject (ModuleCat.{m
   zero := by
     refine NatTrans.ext (funext fun n => ?_)
     ext x
-    exact x.property
+    exact x.2
 
 /-- `0 → Jₙ → Pₙ → B → 0` is exact in every degree, the augmentation being surjective. -/
 theorem augmentationIdealShortComplex_shortExact_app (n : SimplexCategoryᵒᵖ) :
@@ -259,17 +259,20 @@ abbrev coverModule : SimplicialModuleOver (standardResolution A B).left where
   map f := (TensorProduct.map ((standardResolution A B).left.map f).hom.toLinearMap
     ((augmentationIdealDecRed.{u, v} A B).map f).hom).toAddMonoidHom
   map_smul f p t := by
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp
     | tmul q l =>
       simp only [LinearMap.toAddMonoidHom_coe, TensorProduct.smul_tmul', smul_eq_mul,
         TensorProduct.map_tmul, AlgHom.toLinearMap_apply, map_mul]
     | add s t hs ht => simp only [smul_add, map_add, hs, ht]
   map_id n t := by
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp
     | tmul q l => simp
     | add s t hs ht => simp only [map_add, hs, ht]
   map_comp f g t := by
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp
     | tmul q l => simp
     | add s t hs ht => simp only [map_add, hs, ht]
 
@@ -303,7 +306,8 @@ theorem coverHomApp_tmul (n : SimplexCategoryᵒᵖ) (p : (standardResolution A 
 def coverHom : (coverModule.{u, v} A B).Hom (augmentationIdealModule.{u, v} A B) where
   app n := coverHomApp.{u, v} A B n
   naturality f t := by
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp only [map_zero]; try rfl
     | tmul q l =>
       change coverHomApp.{u, v} A B _ (((standardResolution A B).left.map f).hom q ⊗ₜ
           ((augmentationIdealDecRed.{u, v} A B).map f).hom l) = _
@@ -352,9 +356,11 @@ theorem idealTensorCoverEquiv_naturality {n m : SimplexCategoryᵒᵖ} (f : n �
       TensorProduct.map ((augmentationIdealModule.{u, v} A B).mapLinear f)
         ((augmentationIdealDecRed.{u, v} A B).map f).hom
           (idealTensorCoverEquiv.{u, v} A B n t) := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
   | tmul y k =>
-    induction k using TensorProduct.inductionOn with
+    induction k using TensorProduct.induction_on with
+    | zero => simp only [TensorProduct.tmul_zero, map_zero]
     | tmul p l =>
       change idealTensorCoverEquiv.{u, v} A B m ((augmentationIdealModule.{u, v} A B).map f y ⊗ₜ
         (((standardResolution A B).left.map f).hom p ⊗ₜ
@@ -451,16 +457,17 @@ theorem exists_coverKernel_lift
         SimplicialModuleOver.tensorMap (augmentationIdealModule.{u, v} A B)
           (coverModule.{u, v} A B) (SimplexCategory.δ (n := 0) 1).op w =
         LinearMap.lTensor _ (LinearMap.ker (coverHomApp.{u, v} A B (op ⦋0⦌))).subtype z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => exact ⟨0, by simp⟩
   | tmul y k =>
     obtain ⟨u, hu⟩ := augmentationIdeal_exists_δ_sub_δ.{u, v} A B y
-    refine ⟨u ⊗ₜ (coverModule.{u, v} A B).map (SimplexCategory.σ (0 : Fin 1)).op k.val, ?_, ?_⟩
+    refine ⟨u ⊗ₜ (coverModule.{u, v} A B).map (SimplexCategory.σ (0 : Fin 1)).op k.1, ?_, ?_⟩
     · rw [LinearMap.lTensor_tmul]
       have hk : coverHomApp.{u, v} A B (op ⦋0 + 1⦌)
-          ((coverModule.{u, v} A B).map (SimplexCategory.σ (0 : Fin 1)).op k.val) = 0 := by
-        have h := (coverHom.{u, v} A B).naturality (SimplexCategory.σ (0 : Fin 1)).op k.val
+          ((coverModule.{u, v} A B).map (SimplexCategory.σ (0 : Fin 1)).op k.1) = 0 := by
+        have h := (coverHom.{u, v} A B).naturality (SimplexCategory.σ (0 : Fin 1)).op k.1
         change coverHomApp.{u, v} A B _ _ = _ at h
-        rw [h, show (coverHom.{u, v} A B).app (op ⦋0⦌) k.val = 0 from k.property, map_zero]
+        rw [h, show (coverHom.{u, v} A B).app (op ⦋0⦌) k.1 = 0 from k.2, map_zero]
       rw [hk, TensorProduct.tmul_zero]
     · rw [SimplicialModuleOver.tensorMap_tmul, SimplicialModuleOver.tensorMap_tmul,
         SimplicialModuleOver.map_δ_map_σ_zero, SimplicialModuleOver.map_δ_map_σ_zero,
@@ -482,7 +489,7 @@ theorem isZero_homology_zero_coverKernel :
   have hex := lTensor_exact (augmentationIdeal A B (op ⦋0⦌))
     (LinearMap.exact_subtype_ker_map (coverHomApp.{u, v} A B (op ⦋0⦌)))
     (surjective_coverHom_app.{u, v} A B (op ⦋0⦌))
-  obtain ⟨z, hz⟩ := (hex x.val).1 (LinearMap.mem_ker.1 x.property)
+  obtain ⟨z, hz⟩ := (hex x.1).1 (LinearMap.mem_ker.1 x.2)
   obtain ⟨w, hw0, hw⟩ := exists_coverKernel_lift.{u, v} A B z
   exact ⟨⟨w, hw0⟩, Subtype.ext (hw.trans hz)⟩
 
@@ -514,11 +521,11 @@ theorem map_mem_augmentationIdeal_mul {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m
 abbrev augmentationIdealSqModule : SimplicialModuleOver (standardResolution A B).left where
   obj n := ↥(augmentationIdeal A B n * augmentationIdeal A B n)
   map f :=
-    { toFun := fun x => ⟨((standardResolution A B).left.map f).hom x.val,
-        map_mem_augmentationIdeal_mul.{u, v} A B f x.val x.property⟩
+    { toFun := fun x => ⟨((standardResolution A B).left.map f).hom x.1,
+        map_mem_augmentationIdeal_mul.{u, v} A B f x.1 x.2⟩
       map_zero' := Subtype.ext (map_zero _)
-      map_add' := fun x y => Subtype.ext (map_add _ x.val y.val) }
-  map_smul f p x := Subtype.ext (map_mul _ p x.val)
+      map_add' := fun x y => Subtype.ext (map_add _ x.1 y.1) }
+  map_smul f p x := Subtype.ext (map_mul _ p x.1)
   map_id n x := Subtype.ext (by simp)
   map_comp f g x := Subtype.ext (by simp)
 
@@ -526,12 +533,13 @@ abbrev augmentationIdealSqModule : SimplicialModuleOver (standardResolution A B)
 def idealMulHom : (idealTensorIdeal.{u, v} A B).Hom (augmentationIdealSqModule.{u, v} A B) where
   app n := Submodule.mulMap' (augmentationIdeal A B n) (augmentationIdeal A B n)
   naturality f t := by
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp only [map_zero]; try rfl
     | tmul x y =>
       apply Subtype.ext
-      change ((standardResolution A B).left.map f).hom x.val *
-          ((standardResolution A B).left.map f).hom y.val =
-        ((standardResolution A B).left.map f).hom (x.val * y.val)
+      change ((standardResolution A B).left.map f).hom x.1 *
+          ((standardResolution A B).left.map f).hom y.1 =
+        ((standardResolution A B).left.map f).hom (x.1 * y.1)
       rw [map_mul]
     | add s t hs ht => simp only [map_add, hs, ht]
 
@@ -562,12 +570,12 @@ def mulMapKerRestrictIso (n : SimplexCategoryᵒᵖ) :
     (show ↥(LinearMap.ker (Submodule.mulMap' (augmentationIdeal A B n)
         (augmentationIdeal A B n))) ≃ₗ[A]
         ↥(LinearMap.ker (((idealMulHom.{u, v} A B).toSimplicial.app n).hom)) from
-    { toFun := fun x => ⟨x.val, x.property⟩
-      invFun := fun x => ⟨x.val, x.property⟩
+    { toFun := fun x => ⟨x.1, x.2⟩
+      invFun := fun x => ⟨x.1, x.2⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun a x => Subtype.ext
         (algebraMap_smul ((standardResolution A B).left.obj n) a
-          (x.val : augmentationIdeal A B n ⊗[(standardResolution A B).left.obj n]
+          (x.1 : augmentationIdeal A B n ⊗[(standardResolution A B).left.obj n]
             augmentationIdeal A B n))
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl })
@@ -647,7 +655,7 @@ abbrev conormalShortComplexRestrict : ShortComplex (SimplicialObject (ModuleCat.
     refine NatTrans.ext (funext fun n => ?_)
     ext x
     exact (Algebra.Extension.Cotangent.mk_eq_zero_iff (P := conormalExtension.{u, v} A B n)
-      ⟨x.val, Ideal.mul_le_left x.property⟩).2 (by rw [sq]; exact x.property)
+      ⟨x.1, Ideal.mul_le_left x.2⟩).2 (by rw [sq]; exact x.2)
 
 /-- `0 → Jₙ² → Jₙ → Jₙ/Jₙ² → 0` is exact in every degree. -/
 theorem conormalShortComplexRestrict_shortExact_app (n : SimplexCategoryᵒᵖ) :
@@ -659,7 +667,7 @@ theorem conormalShortComplexRestrict_shortExact_app (n : SimplexCategoryᵒᵖ) 
     let y : (conormalExtension.{u, v} A B n).ker := x
     have hx' := (Algebra.Extension.Cotangent.mk_eq_zero_iff y).1 hx
     rw [sq] at hx'
-    exact ⟨(⟨y.val, hx'⟩ : ↥(augmentationIdeal A B n * augmentationIdeal A B n)), rfl⟩
+    exact ⟨(⟨y.1, hx'⟩ : ↥(augmentationIdeal A B n * augmentationIdeal A B n)), rfl⟩
   mono_f := (ModuleCat.mono_iff_injective _).2 fun x y h =>
     Subtype.ext (by have h' := congrArg Subtype.val h; exact h')
   epi_g := (ModuleCat.epi_iff_surjective _).2 Algebra.Extension.Cotangent.mk_surjective

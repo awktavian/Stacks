@@ -80,8 +80,8 @@ theorem basicOpen_sup {e f : Idem Γ(T, ⊤)} :
     rcases IsLocalRing.isUnit_or_isUnit_one_sub_self a with h | h
     · exact Or.inr ((IsIdempotentElem.iff_eq_one_of_isUnit h).mp ha)
     · exact Or.inl (sub_eq_self.mp ((IsIdempotentElem.iff_eq_one_of_isUnit h).mp ha.one_sub))
-  have he := h01 (e.property.map (T.presheaf.germ ⊤ x (Set.mem_univ x)).hom)
-  have hf := h01 (f.property.map (T.presheaf.germ ⊤ x (Set.mem_univ x)).hom)
+  have he := h01 (e.2.map (T.presheaf.germ ⊤ x (Set.mem_univ x)).hom)
+  have hf := h01 (f.2.map (T.presheaf.germ ⊤ x (Set.mem_univ x)).hom)
   rw [show ((e ⊔ f : Idem Γ(T, ⊤)) : Γ(T, ⊤)) = e + f - e * f from rfl, map_sub, map_add,
     map_mul]
   rcases he with he | he <;> rcases hf with hf | hf <;> simp [he, hf]
@@ -93,12 +93,12 @@ theorem basicOpen_top : T.basicOpen ((⊤ : Idem Γ(T, ⊤)) : Γ(T, ⊤)) = ⊤
 variable {T} {C : Type*} [CommRing C] (φ : C →+* Γ(T, ⊤))
 
 /-- The image of an idempotent under a ring map to the global sections. -/
-abbrev idemMap (e : Idem C) : Idem Γ(T, ⊤) := ⟨φ e, e.property.map φ⟩
+abbrev idemMap (e : Idem C) : Idem Γ(T, ⊤) := ⟨φ e, e.2.map φ⟩
 
 /-- Mapping idempotents along `φ` is monotone. -/
 theorem idemMap_mono : Monotone (idemMap φ) := fun e f h => by
   have h' : (e : C) * (f : C) = e := h
-  change φ e * φ f = φ e
+  show φ e * φ f = φ e
   rw [← map_mul, h']
 
 /-- Mapping idempotents along `φ` sends `⊥` to `⊥`. -/
@@ -122,13 +122,13 @@ theorem basicOpen_idemMap_mono : Monotone fun e : Idem C => T.basicOpen (φ e) :
 
 /-- The basic open cut out by the image of the idempotent `⊥ = 0` of `C` is empty. -/
 theorem basicOpen_idemMap_bot : T.basicOpen (φ ((⊥ : Idem C) : C)) = ⊥ := by
-  change T.basicOpen (φ 0) = ⊥
+  show T.basicOpen (φ 0) = ⊥
   rw [map_zero]
   exact Scheme.basicOpen_zero T ⊤
 
 /-- The basic open cut out by the image of the idempotent `⊤ = 1` of `C` is all of `T`. -/
 theorem basicOpen_idemMap_top : T.basicOpen (φ ((⊤ : Idem C) : C)) = ⊤ := by
-  change T.basicOpen (φ 1) = ⊤
+  show T.basicOpen (φ 1) = ⊤
   rw [map_one]
   exact Scheme.basicOpen_one T
 
@@ -161,13 +161,13 @@ theorem range_homOfLE {A W : X.Opens} (h : A ≤ W) :
   ext z
   constructor
   · rintro ⟨a, rfl⟩
-    change (X.homOfLE h ≫ W.ι).base a ∈ A
+    show (X.homOfLE h ≫ W.ι).base a ∈ A
     rw [Scheme.homOfLE_ι]
-    exact a.property
+    exact a.2
   · intro hz
     refine ⟨⟨W.ι.base z, hz⟩, ?_⟩
     apply W.ι.isOpenEmbedding.injective
-    change (X.homOfLE h ≫ W.ι).base _ = _
+    show (X.homOfLE h ≫ W.ι).base _ = _
     rw [Scheme.homOfLE_ι]
     rfl
 
@@ -371,7 +371,7 @@ theorem isAdditiveKernels_restrictKer : IsAdditiveKernels (restrictKer U G q) wh
         rw [← h]
         ext z
         simp only [Set.mem_preimage, SetLike.mem_coe, Set.mem_univ, iff_true]
-        exact z.property) ((smallEtalePullbackAb (U (e ⊔ f)).ι).obj G)
+        exact z.2) ((smallEtalePullbackAb (U (e ⊔ f)).ι).obj G)
       ((smallEtalePullbackAbComp' (X.homOfLE (hle e le_sup_left)) (U (e ⊔ f)).ι (U e).ι
         (Scheme.homOfLE_ι X _).symm).hom.app G)
       ((smallEtalePullbackAbComp' (X.homOfLE (hle f le_sup_right)) (U (e ⊔ f)).ι (U f).ι
@@ -547,7 +547,7 @@ theorem bijective_etaleCohomologyPullback_iff_points {C : Type*} [CommRing C]
       etaleCohomologyPullback_eq_zero_of_range_subset (pullback.fst π (t P hP)) _ q (π ⁻¹ᵁ U e)
         (by
           rintro _ ⟨z, rfl⟩
-          change π.base ((pullback.fst π (t P hP)).base z) ∈ U e
+          show π.base ((pullback.fst π (t P hP)).base z) ∈ U e
           rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply]
           exact ht P hP e he ⟨_, rfl⟩) x hx⟩)
     (fun P hP => etaleCohomologyPullback (pullback.snd π (t P hP))

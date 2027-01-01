@@ -242,7 +242,7 @@ theorem isIntegrallyClosed_maximalIdeal_pow_of_definesRationalSingularity (A : T
     [CommRing A] [IsLocalRing A] [IsNormalDomain A] (hnag : IsNagataRing A)
     (hdim : ringKrullDim A = 2) (hrat : DefinesRationalSingularity A) (n : ℕ) :
     ((IsLocalRing.maximalIdeal A) ^ n).IsIntegrallyClosed := by
-  have _ : IsNoetherianRing A := hnag.isNoetherianRing
+  have _ : IsNoetherianRing A := hnag.1
   exact (rationalSingularitySituationNormalizedBlowUp A hnag hdim
       hrat).isIntegrallyClosed_maximalIdeal_pow
     (RationalSingularitySituation.isLocallyPrincipal_exceptionalIdeal_of_factorsThroughBlowUp _

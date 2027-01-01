@@ -72,16 +72,16 @@ theorem milnorChainComap_pointwiseDivisorDifferential (k : ℤ) :
           (bijective_residueFieldMap_openImmersion j) k 0).comp
         (pointwiseDivisorDifferential C p k) := by
   refine AddMonoidHom.ext fun a ↦ Subtype.ext (funext fun u ↦ ?_)
-  refine (milnorKTheoryZeroAddEquiv ↥(U.residueField u.val)).injective ?_
-  change milnorKTheoryZeroAddEquiv ↥(U.residueField u.val)
+  refine (milnorKTheoryZeroAddEquiv ↥(U.residueField u.1)).injective ?_
+  show milnorKTheoryZeroAddEquiv ↥(U.residueField u.1)
       ((pointwiseDivisorDifferential C (j ≫ p) k
         (milnorChainComap C p j (injective_base_of_isOpenImmersion j)
-          (bijective_residueFieldMap_openImmersion j) (k + 1) 1 a)).val u) =
-    milnorKTheoryZeroAddEquiv ↥(U.residueField u.val)
+          (bijective_residueFieldMap_openImmersion j) (k + 1) 1 a)).1 u) =
+    milnorKTheoryZeroAddEquiv ↥(U.residueField u.1)
       (milnorKTransport
-        ((immersionResidueFieldEquiv j (bijective_residueFieldMap_openImmersion j) u.val :
+        ((immersionResidueFieldEquiv j (bijective_residueFieldMap_openImmersion j) u.1 :
           _ →+* _)) 0
-        ((pointwiseDivisorDifferential C p k a).val
+        ((pointwiseDivisorDifferential C p k a).1
           (immersionPoint C p j (bijective_residueFieldMap_openImmersion j) k u)))
   rw [milnorKTheoryZeroAddEquiv_milnorKTransport,
     pointwiseDivisorDifferential_apply_eq_finsum, pointwiseDivisorDifferential_apply_eq_finsum,
@@ -90,22 +90,22 @@ theorem milnorChainComap_pointwiseDivisorDifferential (k : ℤ) :
       (immersionPoint_injective C p j (injective_base_of_isOpenImmersion j)
         (bijective_residueFieldMap_openImmersion j) (k + 1)) _ ?_]
   · refine finsum_congr fun w ↦ ?_
-    change pointClosureOrd C (j ≫ p) w.val
+    show pointClosureOrd C (j ≫ p) w.1
         ((milnorChainComap C p j (injective_base_of_isOpenImmersion j)
-          (bijective_residueFieldMap_openImmersion j) (k + 1) 1 a).val w) u.val =
-      pointClosureOrd C p (j.base w.val)
-        (a.val (immersionPoint C p j (bijective_residueFieldMap_openImmersion j) (k + 1) w))
-        (j.base u.val)
+          (bijective_residueFieldMap_openImmersion j) (k + 1) 1 a).1 w) u.1 =
+      pointClosureOrd C p (j.base w.1)
+        (a.1 (immersionPoint C p j (bijective_residueFieldMap_openImmersion j) (k + 1) w))
+        (j.base u.1)
     rw [milnorChainComap_apply]
     exact pointClosureOrd_isOpenImmersion C p (j ≫ p) j
-      (bijective_residueFieldMap_openImmersion j) w.val
-      (a.val (immersionPoint C p j (bijective_residueFieldMap_openImmersion j) (k + 1) w)) u.val
+      (bijective_residueFieldMap_openImmersion j) w.1
+      (a.1 (immersionPoint C p j (bijective_residueFieldMap_openImmersion j) (k + 1) w)) u.1
   · intro x hx
-    have hxrange : (x.val : X) ∉ Set.range j.base := fun hcon ↦
+    have hxrange : (x.1 : X) ∉ Set.range j.base := fun hcon ↦
       hx (exists_immersionPoint_eq C p j (bijective_residueFieldMap_openImmersion j) x hcon)
-    change pointClosureOrd C p x.val (a.val x) (j.base u.val) = 0
-    exact pointClosureOrd_eq_zero_of_notMem_closure C p x.val (a.val x)
-      (fun hcon ↦ j.isOpenEmbedding.isOpen_range.not_specializes hxrange ⟨u.val, rfl⟩
+    show pointClosureOrd C p x.1 (a.1 x) (j.base u.1) = 0
+    exact pointClosureOrd_eq_zero_of_notMem_closure C p x.1 (a.1 x)
+      (fun hcon ↦ j.isOpenEmbedding.isOpen_range.not_specializes hxrange ⟨u.1, rfl⟩
         (specializes_iff_mem_closure.mpr hcon))
 
 /-! ### Extension by zero from the closed subscheme -/
@@ -116,20 +116,19 @@ variable (i : Y ⟶ X) [IsClosedImmersion i]
 closure of a point of the closed subscheme lies in it. -/
 theorem pointwiseDivisorDifferential_milnorChainExtend_of_notMem_range (k : ℤ)
     (b : PointwiseKOneGroup C (i ≫ p) k) (x' : pointsOfDimension C p k)
-    (hx' : (x'.val : X) ∉ Set.range i.base) :
-    milnorKTheoryZeroAddEquiv ↥(X.residueField x'.val)
+    (hx' : (x'.1 : X) ∉ Set.range i.base) :
+    milnorKTheoryZeroAddEquiv ↥(X.residueField x'.1)
       ((pointwiseDivisorDifferential C p k
         (milnorChainExtend C p i (injective_base_of_isClosedImmersion i)
-          (bijective_residueFieldMap_closedImmersion i) inferInstance (k + 1) 1 b)).val x')
-              = 0 := by
+          (bijective_residueFieldMap_closedImmersion i) inferInstance (k + 1) 1 b)).1 x') = 0 := by
   rw [pointwiseDivisorDifferential_apply_eq_finsum, finsum_congr fun x ↦ ?_, finsum_zero]
-  by_cases hx : (x.val : X) ∈ Set.range i.base
-  · change pointClosureOrd C p x.val _ x'.val = 0
-    exact pointClosureOrd_eq_zero_of_notMem_closure C p x.val _
+  by_cases hx : (x.1 : X) ∈ Set.range i.base
+  · show pointClosureOrd C p x.1 _ x'.1 = 0
+    exact pointClosureOrd_eq_zero_of_notMem_closure C p x.1 _
       (fun hcon ↦ i.isClosedEmbedding.isClosed_range.not_specializes hx hx'
         (specializes_iff_mem_closure.mpr hcon))
   · have hzero : (milnorChainExtend C p i (injective_base_of_isClosedImmersion i)
-        (bijective_residueFieldMap_closedImmersion i) inferInstance (k + 1) 1 b).val x = 0 := by
+        (bijective_residueFieldMap_closedImmersion i) inferInstance (k + 1) 1 b).1 x = 0 := by
       rw [milnorChainExtend_apply,
         milnorChainExtendAtHom_of_notMem_range C p i
           (bijective_residueFieldMap_closedImmersion i) x hx, AddMonoidHom.zero_apply]
@@ -154,8 +153,8 @@ theorem pointwiseDivisorDifferential_milnorChainExtend (k : ℤ) :
         (pointwiseDivisorDifferential C (i ≫ p) k) := by
   refine AddMonoidHom.ext fun b ↦ Subtype.ext (funext fun x' ↦ ?_)
   rw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
-  refine (milnorKTheoryZeroAddEquiv ↥(X.residueField x'.val)).injective ?_
-  by_cases hx' : (x'.val : X) ∈ Set.range i.base
+  refine (milnorKTheoryZeroAddEquiv ↥(X.residueField x'.1)).injective ?_
+  by_cases hx' : (x'.1 : X) ∈ Set.range i.base
   · obtain ⟨y, rfl⟩ :=
       exists_immersionPoint_eq C p i (bijective_residueFieldMap_closedImmersion i) x' hx'
     rw [milnorChainExtend_apply_immersionPoint C p i (injective_base_of_isClosedImmersion i)
@@ -173,13 +172,13 @@ theorem pointwiseDivisorDifferential_milnorChainExtend (k : ℤ) :
       rw [milnorChainExtend_apply_immersionPoint C p i (injective_base_of_isClosedImmersion i)
           (bijective_residueFieldMap_closedImmersion i) inferInstance (k + 1) 1 b y',
         ← pointClosureOrd_isClosedImmersion C p (i ≫ p) i
-          (bijective_residueFieldMap_closedImmersion i) y'.val _ y.val,
+          (bijective_residueFieldMap_closedImmersion i) y'.1 _ y.1,
         milnorKTransport_milnorKTransport_symm]
     · intro x hx
-      have hxrange : (x.val : X) ∉ Set.range i.base := fun hcon ↦
+      have hxrange : (x.1 : X) ∉ Set.range i.base := fun hcon ↦
         hx (exists_immersionPoint_eq C p i (bijective_residueFieldMap_closedImmersion i) x hcon)
       have hzero : (milnorChainExtend C p i (injective_base_of_isClosedImmersion i)
-          (bijective_residueFieldMap_closedImmersion i) inferInstance (k + 1) 1 b).val x = 0 := by
+          (bijective_residueFieldMap_closedImmersion i) inferInstance (k + 1) 1 b).1 x = 0 := by
         rw [milnorChainExtend_apply,
           milnorChainExtendAtHom_of_notMem_range C p i
             (bijective_residueFieldMap_closedImmersion i) x hxrange, AddMonoidHom.zero_apply]
@@ -187,8 +186,7 @@ theorem pointwiseDivisorDifferential_milnorChainExtend (k : ℤ) :
   · rw [pointwiseDivisorDifferential_milnorChainExtend_of_notMem_range C p i k b x' hx',
       milnorChainExtend_apply,
       milnorChainExtendAtHom_of_notMem_range C p i
-        (bijective_residueFieldMap_closedImmersion i) x' hx', AddMonoidHom.zero_apply]
-    exact (AddEquiv.map_zero _).symm
+        (bijective_residueFieldMap_closedImmersion i) x' hx', AddMonoidHom.zero_apply, map_zero]
 
 end Stacks.Chow
 

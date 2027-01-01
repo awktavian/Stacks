@@ -60,8 +60,8 @@ theorem isLocallyOfFiniteType_of_isCategoricalModuliSpace_of_isFinite_inertia
     (hp : AlgebraicStacks.IsLocallyOfFiniteType B S hS p)
     (M : AlgebraicSpaces B S hS) (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M.obj M.property)
     (hf : IsCategoricalModuliSpace B S hS M f.hom) :
-    (∃! q : M ⟶ Y, Nonempty (f.hom ≫ (associatedMap B S hS q.hom).val ≅ p.hom)) ∧
-      ∀ q : M ⟶ Y, Nonempty (f.hom ≫ (associatedMap B S hS q.hom).val ≅ p.hom) →
+    (∃! q : M ⟶ Y, Nonempty (f.hom ≫ (associatedMap B S hS q.hom).1 ≅ p.hom)) ∧
+      ∀ q : M ⟶ Y, Nonempty (f.hom ≫ (associatedMap B S hS q.hom).1 ≅ p.hom) →
         Space.IsLocallyOfFiniteType B S hS q.hom := by
   refine ⟨hf Y p.hom, fun q hq => ?_⟩
   obtain ⟨ι, 𝒳ᵢ, g, hcov, hwna, hstab, hrep⟩ := exists_isWellNighAffine_etale_cover B S hS 𝒳 hI
@@ -69,10 +69,10 @@ theorem isLocallyOfFiniteType_of_isCategoricalModuliSpace_of_isFinite_inertia
     exists_isUniformCategoricalModuliSpace_of_isFinite_inertia B S hS 𝒳 hI
   have hc₀ := isCategoricalModuliSpace_of_isUniformCategoricalModuliSpace B S hS hu₀
   obtain ⟨e, he⟩ := exists_iso_of_isCategoricalModuliSpace B S hS hc₀ hf
-  have hq₀ : Nonempty (f₀.hom ≫ (associatedMap B S hS (e.hom ≫ q).hom).val ≅ p.hom) := by
+  have hq₀ : Nonempty (f₀.hom ≫ (associatedMap B S hS (e.hom ≫ q).hom).1 ≅ p.hom) := by
     obtain ⟨η⟩ := hq
     refine ⟨?_⟩
-    change f₀.hom ≫ (associatedMap B S hS (e.hom.hom ≫ q.hom)).val ≅ p.hom
+    show f₀.hom ≫ (associatedMap B S hS (e.hom.hom ≫ q.hom)).1 ≅ p.hom
     rw [associatedMap_comp]
     exact (Bicategory.associator _ _ _).symm ≪≫ Bicategory.whiskerRightIso (eqToIso he) _ ≪≫ η
   have h₀ : Space.IsLocallyOfFiniteType B S hS (e.hom ≫ q).hom := by
@@ -86,7 +86,7 @@ theorem isLocallyOfFiniteType_of_isCategoricalModuliSpace_of_isFinite_inertia
   have h := Space.isLocallyOfFiniteType_iso_hom_comp B S hS M.property M₀.property Y.property
     ((ObjectProperty.ι _).mapIso e.symm) (e.hom ≫ q).hom h₀
   convert h using 1
-  change q.hom = e.inv.hom ≫ e.hom.hom ≫ q.hom
+  show q.hom = e.inv.hom ≫ e.hom.hom ≫ q.hom
   rw [← Category.assoc, ← ObjectProperty.FullSubcategory.comp_hom, e.inv_hom_id]
   rfl
 

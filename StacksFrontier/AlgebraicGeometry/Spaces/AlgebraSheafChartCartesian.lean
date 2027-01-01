@@ -116,8 +116,7 @@ lemma characterizing quasi-coherence of a module on an algebraic space by its re
 in the chart-scheme reading, for *algebras*, is proved unconditionally as
 `AlgebraicGeometry.Space.AlgebraSheaf.isQuasicoherent_restrictToChartScheme`.  The invertibility
 of the comparison is the cartesianness of Descent, Proposition 03DX together with the
-identification of the chart restriction with an inverse image, Stacks 03LY.
-Nothing here is registered as 03M0, 03DX or 03LY.
+identification of the chart restriction with an inverse image, Stacks 03LY.  Nothing here is registered as 03M0, 03DX or 03LY.
 
 ## References
 
@@ -269,8 +268,8 @@ statement itself is
 `AlgebraicGeometry.Space.AlgebraSheaf.bijective_sectionsBaseChange_of_isQuasicoherent` at that
 chart morphism. -/
 theorem bijective_sectionsBaseChange_chartOpensRestrict
-    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (hA : A.IsQuasicoherent)
-    {V W : SmallEtale B S hS X.obj} (g : W ⟶ V) (O : (chartScheme V).Opens)
+    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (hA : A.IsQuasicoherent)
+    {V W : SmallEtale B S hS X.1} (g : W ⟶ V) (O : (chartScheme V).Opens)
     (hO : IsAffine (chartScheme ((chartOpens B S hS V).obj O)))
     (hO' : IsAffine
       (chartScheme ((chartOpens B S hS W).obj (chartSchemeMap g ⁻¹ᵁ O)))) :

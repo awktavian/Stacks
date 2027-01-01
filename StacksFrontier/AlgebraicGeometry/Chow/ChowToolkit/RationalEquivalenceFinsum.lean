@@ -11,10 +11,10 @@ public import StacksFrontier.AlgebraicGeometry.Chow.ProperPushforwardChow.Functo
 
 Let `X` be a scheme locally of finite type over the base scheme of chapter 42 of the Stacks
 Project. Stacks 02RZ, proved in
-`StacksFrontier.AlgebraicGeometry.Chow.ChowToolkit.ClosedImmersionCarrier`, sums rational
-equivalences over a locally finite family of **closed subschemes** of `X`. This file extends it to a
-locally finite family of **arbitrary closed immersions** `j i : Z i ⟶ X`, and applies the result to
-close the one gap in the decomposition of the Chow groups along a decomposition
+`StacksFrontier.AlgebraicGeometry.Chow.ChowToolkit.ClosedImmersionCarrier`, sums rational equivalences
+over a locally finite family of **closed subschemes** of `X`. This file extends it to a locally
+finite family of **arbitrary closed immersions** `j i : Z i ⟶ X`, and applies the result to close
+the one gap in the decomposition of the Chow groups along a decomposition
 `X = \coprod_i X_i` into open and closed subschemes.
 
 The extension is free. A closed immersion factors through its scheme-theoretic image
@@ -105,8 +105,8 @@ theorem rationallyEquivalentToZero_finsum_of_isClosedImmersion (C : ChowSituatio
     (a : ∀ i, CycleGroup C (j i ≫ s) k)
     (ha : ∀ i, IsRationallyEquivalentToZero C (j i ≫ s) k (a i))
     (α : CycleGroup C s k)
-    (hα : ∀ x : X, α.val x = ∑ᶠ i : I,
-      (properPushforward C (j i ≫ s) s (j i) rfl k (a i)).val x) :
+    (hα : ∀ x : X, α.1 x = ∑ᶠ i : I,
+      (properPushforward C (j i ≫ s) s (j i) rfl k (a i)).1 x) :
     IsRationallyEquivalentToZero C s k α := by
   have he (i : I) : (j i).toImage ≫ ((j i).ker).subschemeι = j i := (j i).toImage_imageι
   have hcomp (i : I) : (j i).toImage ≫ ((((j i).ker).subschemeι) ≫ s) = j i ≫ s := by
@@ -129,7 +129,7 @@ theorem rationallyEquivalentToZero_finsum_of_isClosedImmersion (C : ChowSituatio
   have hfun := congrFun (properPushforward_comp C (j i ≫ s) ((((j i).ker).subschemeι) ≫ s) s
     (j i).toImage (((j i).ker)).subschemeι (hcomp i) rfl k) (a i)
   simpa only [Function.comp_apply, he, hb] using
-    (congrArg (fun z : CycleGroup C s k ↦ z.val x) hfun).symm
+    (congrArg (fun z : CycleGroup C s k ↦ z.1 x) hfun).symm
 
 /-! ### The pieces of a decomposition into open and closed subschemes -/
 
@@ -141,7 +141,7 @@ namespace IsClopenDecomposition
 family: each is open, and the one containing a point is a neighbourhood of it meeting no other. -/
 theorem locallyFinite_coe (h : IsClopenDecomposition U) :
     LocallyFinite fun i ↦ (U i : Set X) :=
-  Stacks.Topology.locallyFinite_of_disjoint_open_cover _ (fun i ↦ (U i).is_open')
+  Stacks.Topology.locallyFinite_of_disjoint_open_cover _ (fun i ↦ (U i).2)
     (fun x ↦ h.exists_mem x) fun _ _ hij ↦ (Opens.coe_disjoint).2 (h.disjoint _ _ hij)
 
 /-- The ranges of the inclusions of the pieces of a decomposition of `X` into open and closed
@@ -158,8 +158,8 @@ a cycle to `V` has the cycle's own coefficient. This is
 theorem properPushforward_opensRestrict_apply_self (C : ChowSituation.{u}) (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (V : X.Opens) [IsProper V.ι] (k : ℤ) (c : CycleGroup C f k)
     (z : (V : Scheme.{u})) :
-    (properPushforward C (V.ι ≫ f) f V.ι rfl k (cycleGroupOpensRestrict C f V k c)).val
-      (V.ι.base z) = c.val (V.ι.base z) :=
+    (properPushforward C (V.ι ≫ f) f V.ι rfl k (cycleGroupOpensRestrict C f V k c)).1
+      (V.ι.base z) = c.1 (V.ι.base z) :=
   DFunLike.congr_fun
     (opensRestrictCycle_properPushforward_self C f V k (cycleGroupOpensRestrict C f V k c)) z
 
@@ -169,7 +169,7 @@ subscheme `V` of the restriction of a cycle to `V` vanishes. This is
 theorem properPushforward_opensRestrict_apply_of_disjoint (C : ChowSituation.{u}) (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (V W : X.Opens) [IsProper V.ι] (hVW : Disjoint V W) (k : ℤ)
     (c : CycleGroup C f k) (z : (W : Scheme.{u})) :
-    (properPushforward C (V.ι ≫ f) f V.ι rfl k (cycleGroupOpensRestrict C f V k c)).val
+    (properPushforward C (V.ι ≫ f) f V.ι rfl k (cycleGroupOpensRestrict C f V k c)).1
       (W.ι.base z) = 0 :=
   DFunLike.congr_fun
     (opensRestrictCycle_properPushforward_of_disjoint C f V W hVW k
@@ -181,12 +181,12 @@ a decomposition of `X` into open and closed subschemes. At a point `x` only the 
 theorem cycle_eq_finsum_properPushforward_opensRestrict (C : ChowSituation.{u}) (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (h : IsClopenDecomposition U) [∀ i, IsProper (U i).ι] (k : ℤ)
     (c : CycleGroup C f k) (x : X) :
-    c.val x = ∑ᶠ i : I,
+    c.1 x = ∑ᶠ i : I,
       (properPushforward C ((U i).ι ≫ f) f (U i).ι rfl k
-        (cycleGroupOpensRestrict C f (U i) k c)).val x := by
+        (cycleGroupOpensRestrict C f (U i) k c)).1 x := by
   have hvanish (i : I) (hi : i ≠ h.index x) :
       (properPushforward C ((U i).ι ≫ f) f (U i).ι rfl k
-        (cycleGroupOpensRestrict C f (U i) k c)).val x = 0 :=
+        (cycleGroupOpensRestrict C f (U i) k c)).1 x = 0 :=
     properPushforward_opensRestrict_apply_of_disjoint C f (U i) (U (h.index x))
       (h.disjoint _ _ hi) k c ⟨x, h.mem_index x⟩
   rw [finsum_eq_single _ (h.index x) hvanish]

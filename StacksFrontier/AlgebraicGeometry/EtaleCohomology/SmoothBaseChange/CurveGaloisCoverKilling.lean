@@ -41,10 +41,6 @@ the `E'`-point lies on it, and a Galois cover with a section over `x_{E'}` is sp
 * [Stacks Project, Tag 0EYT](https://stacks.math.columbia.edu/tag/0EYT)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -74,7 +70,7 @@ def pointSmallEtaleFiberEquiv (y : GeometricPoint Y) (V : Y.Etale) (hV : IsFinit
     (Scheme.pointSmallEtale y.hom).fiber.obj V ≃
       finiteEtaleFiber y (MorphismProperty.Over.mk ⊤ V.hom ⟨hV, V.prop⟩ : FiniteEtaleOver Y) where
   toFun l := ⟨l.left, Over.w l⟩
-  invFun a := Over.homMk a.val a.property
+  invFun a := Over.homMk a.1 a.2
   left_inv _ := Over.OverMorphism.ext rfl
   right_inv _ := rfl
 
@@ -160,11 +156,11 @@ theorem exists_galoisCover_restriction_eq_zero [GeometricallyConnected f]
   let α₁ : S → (V₁ ⟶ V₁) := fun m => Etale.toFiniteEtaleOverHom hVfin hVfin (α m)
   have hα₁ : ∀ m m', α₁ (m + m') = α₁ m ≫ α₁ m' := fun m m' =>
     MorphismProperty.Over.Hom.ext (by
-      change (α (m + m')).left = (α m).left ≫ (α m').left
+      show (α (m + m')).left = (α m).left ≫ (α m').left
       rw [hα]
       rfl)
   have hα₁0 : α₁ 0 = 𝟙 V₁ := MorphismProperty.Over.Hom.ext (by
-    change (α 0).left = 𝟙 _
+    show (α 0).left = 𝟙 _
     rw [hα0]
     rfl)
   have htors₁ : ∀ (z : GeometricPoint (pullback (spectrumMap k E) f)) (a b : finiteEtaleFiber z V₁),
@@ -176,9 +172,9 @@ theorem exists_galoisCover_restriction_eq_zero [GeometricallyConnected f]
     { residueField := L
       hom := spectrumMap E L ≫ xE }
   obtain ⟨l⟩ := (htors xbar.hom).1.map (pointSmallEtaleFiberEquiv xbar V hVfin)
-  have hl : l.val ≫ V.hom = spectrumMap E L ≫ xE := l.property
+  have hl : l.1 ≫ V.hom = spectrumMap E L ≫ xE := l.2
   obtain ⟨E', hE', t, ht₁, ht₂⟩ := exists_finiteDimensional_factorization_of_isFinite
-    (pullback.snd V.hom xE) (pullback.lift l.val (spectrumMap E L) hl) (pullback.lift_snd _ _ _)
+    (pullback.snd V.hom xE) (pullback.lift l.1 (spectrumMap E L) hl) (pullback.lift_snd _ _ _)
   let a₀ : Spec (.of E') ⟶ V.left := t ≫ pullback.fst _ _
   have ha₀ : a₀ ≫ V.hom = spectrumMap E E' ≫ xE := by
     rw [Category.assoc, pullback.condition, ← Category.assoc, ht₁]
@@ -190,7 +186,7 @@ theorem exists_galoisCover_restriction_eq_zero [GeometricallyConnected f]
   have hα₂ : ∀ m m', α₂ (m + m') = α₂ m ≫ α₂ m' := fun m m' => by
     simp only [α₂, hα₁, Functor.map_comp]
   have hα₂0 : α₂ 0 = 𝟙 V₂ := by
-    change (finiteEtaleBaseChange g).map (α₁ 0) = 𝟙 _
+    show (finiteEtaleBaseChange g).map (α₁ 0) = 𝟙 _
     rw [hα₁0, CategoryTheory.Functor.map_id]
   let xE' := basePoint f E' x hx
   have hg : xE' ≫ g = spectrumMap E E' ≫ xE := basePoint_comp_pullbackSpectrumMap f E E' x hx
@@ -208,7 +204,7 @@ theorem exists_galoisCover_restriction_eq_zero [GeometricallyConnected f]
   have : IsOpenImmersion i.left := IsOpenImmersion.of_flat_of_mono i.left
   have hrange : Set.range a₂.base ⊆ Set.range i.left.base := by
     rintro _ ⟨q, rfl⟩
-    refine ⟨c.val.base default, ?_⟩
+    refine ⟨c.1.base default, ?_⟩
     rw [show q = (spectrumMap E' L).base default from Subsingleton.elim _ _,
       ← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, hc]
   let σ₀ := IsOpenImmersion.lift i.left a₂ hrange

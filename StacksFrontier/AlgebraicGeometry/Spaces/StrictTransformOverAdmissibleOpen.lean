@@ -58,42 +58,29 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-instance (priority := high) hasPullbacks_presheaf_StrictTransformOverAdmissibleOpen
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-instance (priority := high) hasPullback_presheaf_StrictTransformOverAdmissibleOpen
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A)
 
 /-- **The strict transform of a separated morphism is separated.**  The strict transform
 `X' ⟶ A'` is the composite of the closed immersion `X' ⟶ X ×_A A'`, which is separated by
 Stacks 04CH, with the base change `X ×_A A' ⟶ A'` of `f`, which is separated by Stacks 03KL. -/
-theorem isSeparated_strictTransformSpaceToBlowUp (E : Subfunctor A'.obj)
+theorem isSeparated_strictTransformSpaceToBlowUp (E : Subfunctor A'.1)
     (hf : IsSeparated B S hS f.hom) :
     IsSeparated B S hS (strictTransformSpaceToBlowUp B S hS f b E).hom :=
   isSeparated_comp B S hS _ _
-    (isSeparated_of_isClosedImmersion B S hS _ (strictTransform B S hS f b E).property.2)
+    (isSeparated_of_isClosedImmersion B S hS _ (strictTransform B S hS f b E).2.2)
     (isSeparated_pullbackSnd B S hS b.hom hf)
 
 /-- An open subspace whose points avoid those of a closed subspace `Z` is contained in the open
 complement of `Z`. -/
-theorem le_openComplementOfClosedSubspace (Z : ClosedSubspaces B S hS A.obj)
-    (U : OpenSubspaces B S hS A.obj)
-    (hUZ : Disjoint (subspacePointSet B S hS A.obj U.val) (subspacePointSet B S hS A.obj Z.val)) :
-    U.val ≤ (openComplementOfClosedSubspace B S hS A Z).val := by
+theorem le_openComplementOfClosedSubspace (Z : ClosedSubspaces B S hS A.1)
+    (U : OpenSubspaces B S hS A.1)
+    (hUZ : Disjoint (subspacePointSet B S hS A.1 U.1) (subspacePointSet B S hS A.1 Z.1)) :
+    U.1 ≤ (openComplementOfClosedSubspace B S hS A Z).1 := by
   have h : U ≤ openComplementOfClosedSubspace B S hS A Z := by
-    rw [← (openSubspacesOrderIso B S hS A.obj A.property).le_iff_le]
-    change subspacePointSet B S hS A.obj U.val ⊆
-      subspacePointSet B S hS A.obj (openComplementOfClosedSubspace B S hS A Z).val
+    rw [← (openSubspacesOrderIso B S hS A.1 A.2).le_iff_le]
+    show subspacePointSet B S hS A.1 U.1 ⊆
+      subspacePointSet B S hS A.1 (openComplementOfClosedSubspace B S hS A Z).1
     rw [subspacePointSet_openComplement]
     exact hUZ.subset_compl_right
   exact h
@@ -105,12 +92,12 @@ image `b⁻¹(U) ⊆ A'` is contained in the strict transform of `X`.
 That part lies over `U`, hence over the complement of `Z`, along `X ×_A A' ⟶ X ⟶ A`, and the
 part over the complement of the centre is contained in the strict transform by
 `AlgebraicGeometry.Space.preimage_openComplement_le_strictTransform_of_isBlowupAlong`. -/
-theorem range_pullbackFst_preimage_le_strictTransform (Z : ClosedSubspaces B S hS A.obj)
-    (hb : IsBlowupAlong B S hS Z b) (U : OpenSubspaces B S hS A.obj)
-    (hUZ : Disjoint (subspacePointSet B S hS A.obj U.val) (subspacePointSet B S hS A.obj Z.val)) :
+theorem range_pullbackFst_preimage_le_strictTransform (Z : ClosedSubspaces B S hS A.1)
+    (hb : IsBlowupAlong B S hS Z b) (U : OpenSubspaces B S hS A.1)
+    (hUZ : Disjoint (subspacePointSet B S hS A.1 U.1) (subspacePointSet B S hS A.1 Z.1)) :
     Subfunctor.range (pullback.fst (strictTransformPullbackToBlowUp B S hS f b).hom
-        (U.val.preimage b.hom).ι) ≤
-      (strictTransform B S hS f b (Z.val.preimage b.hom)).val := by
+        (U.1.preimage b.hom).ι) ≤
+      (strictTransform B S hS f b (Z.1.preimage b.hom)).1 := by
   refine le_trans ?_ (preimage_openComplement_le_strictTransform_of_isBlowupAlong B S hS f b Z hb)
   have hU := le_openComplementOfClosedSubspace Z U hUZ
   rintro T _ ⟨y, rfl⟩
@@ -118,48 +105,48 @@ theorem range_pullbackFst_preimage_le_strictTransform (Z : ClosedSubspaces B S h
   have hw := (AlgebraicSpaces.isPullback_fiberProduct B S hS f b).w
   have h1 := ConcreteCategory.congr_hom (NatTrans.congr_app (pullback.condition
     (f := (strictTransformPullbackToBlowUp B S hS f b).hom)
-    (g := (U.val.preimage b.hom).ι)) T) y
+    (g := (U.1.preimage b.hom).ι)) T) y
   have h2 := ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg InducedCategory.Hom.hom hw) T)
     ((pullback.fst (strictTransformPullbackToBlowUp B S hS f b).hom
-      (U.val.preimage b.hom).ι).app T y)
-  simp only [NatTrans.comp_app_apply] at h1 h2
-  change f.hom.app T ((pullback.fst f.hom b.hom).app T _) ∈ U.val.obj T
+      (U.1.preimage b.hom).ι).app T y)
+  simp only [FunctorToTypes.comp] at h1 h2
+  show f.hom.app T ((pullback.fst f.hom b.hom).app T _) ∈ U.1.obj T
   rw [show f.hom.app T ((pullback.fst f.hom b.hom).app T ((pullback.fst
-      (strictTransformPullbackToBlowUp B S hS f b).hom (U.val.preimage b.hom).ι).app T y)) =
+      (strictTransformPullbackToBlowUp B S hS f b).hom (U.1.preimage b.hom).ι).app T y)) =
     b.hom.app T ((pullback.snd f.hom b.hom).app T ((pullback.fst
-      (strictTransformPullbackToBlowUp B S hS f b).hom (U.val.preimage b.hom).ι).app T y)) from
+      (strictTransformPullbackToBlowUp B S hS f b).hom (U.1.preimage b.hom).ι).app T y)) from
     h2]
-  change b.hom.app T ((strictTransformPullbackToBlowUp B S hS f b).hom.app T _) ∈ U.val.obj T
+  show b.hom.app T ((strictTransformPullbackToBlowUp B S hS f b).hom.app T _) ∈ U.1.obj T
   rw [h1]
   exact ((pullback.snd (strictTransformPullbackToBlowUp B S hS f b).hom
-    (U.val.preimage b.hom).ι).app T y).property
+    (U.1.preimage b.hom).ι).app T y).2
 
 /-- **The base change `X ×_A A'` is an isomorphism over `b⁻¹(U)` when `X` is one over `U`.**
 For any morphism `b : A' ⟶ A` and any open subspace `U ⊆ A` over which `f : X ⟶ A` is an
 isomorphism, the base change `X ×_A A' ⟶ A'` is an isomorphism over the inverse image
 `b⁻¹(U)`: the part of `X ×_A A'` over `b⁻¹(U)` is `(X ×_A U) ×_U b⁻¹(U)`, a base change of the
 isomorphism `X ×_A U ⟶ U`. -/
-theorem isIso_pullbackSnd_strictTransformPullbackToBlowUp (U : OpenSubspaces B S hS A.obj)
-    (hiso : IsIso (pullback.snd f.hom U.val.ι)) :
+theorem isIso_pullbackSnd_strictTransformPullbackToBlowUp (U : OpenSubspaces B S hS A.1)
+    (hiso : IsIso (pullback.snd f.hom U.1.ι)) :
     IsIso (pullback.snd (strictTransformPullbackToBlowUp B S hS f b).hom
-      (U.val.preimage b.hom).ι) := by
-  set U' := U.val.preimage b.hom
+      (U.1.preimage b.hom).ι) := by
+  set U' := U.1.preimage b.hom
   have sq1 : IsPullback (pullback.fst f.hom b.hom) (pullback.snd f.hom b.hom) f.hom b.hom :=
     IsPullback.of_hasPullback _ _
   have sq2 : IsPullback (pullback.fst (pullback.snd f.hom b.hom) U'.ι)
       (pullback.snd (pullback.snd f.hom b.hom) U'.ι) (pullback.snd f.hom b.hom) U'.ι :=
     IsPullback.of_hasPullback _ _
-  have sq3 := Subfunctor.isPullback_preimage b.hom U.val
-  have sq4 : IsPullback (pullback.fst f.hom U.val.ι) (pullback.snd f.hom U.val.ι) f.hom U.val.ι :=
+  have sq3 := Subfunctor.isPullback_preimage b.hom U.1
+  have sq4 : IsPullback (pullback.fst f.hom U.1.ι) (pullback.snd f.hom U.1.ι) f.hom U.1.ι :=
     IsPullback.of_hasPullback _ _
   have outer := sq2.paste_horiz sq1
   rw [← sq3.w] at outer
   have hw : (pullback.fst (pullback.snd f.hom b.hom) U'.ι ≫ pullback.fst f.hom b.hom) ≫ f.hom =
-      (pullback.snd (pullback.snd f.hom b.hom) U'.ι ≫ U.val.fromPreimage b.hom) ≫ U.val.ι := by
+      (pullback.snd (pullback.snd f.hom b.hom) U'.ι ≫ U.1.fromPreimage b.hom) ≫ U.1.ι := by
     rw [outer.w, Category.assoc]
-  have hs : IsPullback ((pullback.lift _ _ hw) ≫ pullback.fst f.hom U.val.ι)
+  have hs : IsPullback ((pullback.lift _ _ hw) ≫ pullback.fst f.hom U.1.ι)
       (pullback.snd (pullback.snd f.hom b.hom) U'.ι) f.hom
-      (U.val.fromPreimage b.hom ≫ U.val.ι) := by
+      (U.1.fromPreimage b.hom ≫ U.1.ι) := by
     rw [pullback.lift_fst]
     exact outer
   have top := IsPullback.of_right hs (pullback.lift_snd _ _ hw) sq4
@@ -175,21 +162,21 @@ The base change `X ×_A A' ⟶ A'` is an isomorphism over `b⁻¹(U)` by
 `AlgebraicGeometry.Space.isIso_pullbackSnd_strictTransformPullbackToBlowUp`, and over `b⁻¹(U)`
 the strict transform is all of `X ×_A A'` by
 `AlgebraicGeometry.Space.range_pullbackFst_preimage_le_strictTransform`. -/
-theorem isIso_pullbackSnd_strictTransformSpaceToBlowUp (Z : ClosedSubspaces B S hS A.obj)
-    (hb : IsBlowupAlong B S hS Z b) (U : OpenSubspaces B S hS A.obj)
-    (hUZ : Disjoint (subspacePointSet B S hS A.obj U.val) (subspacePointSet B S hS A.obj Z.val))
-    (hiso : IsIso (pullback.snd f.hom U.val.ι)) :
-    IsIso (pullback.snd (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom
-      (U.val.preimage b.hom).ι) := by
-  set U' := U.val.preimage b.hom
+theorem isIso_pullbackSnd_strictTransformSpaceToBlowUp (Z : ClosedSubspaces B S hS A.1)
+    (hb : IsBlowupAlong B S hS Z b) (U : OpenSubspaces B S hS A.1)
+    (hUZ : Disjoint (subspacePointSet B S hS A.1 U.1) (subspacePointSet B S hS A.1 Z.1))
+    (hiso : IsIso (pullback.snd f.hom U.1.ι)) :
+    IsIso (pullback.snd (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom
+      (U.1.preimage b.hom).ι) := by
+  set U' := U.1.preimage b.hom
   set p := (strictTransformPullbackToBlowUp B S hS f b).hom
-  set i := (strictTransform B S hS f b (Z.val.preimage b.hom)).val.ι
+  set i := (strictTransform B S hS f b (Z.1.preimage b.hom)).1.ι
   have hp : IsIso (pullback.snd p U'.ι) :=
     isIso_pullbackSnd_strictTransformPullbackToBlowUp f b U hiso
   have hfac := range_pullbackFst_preimage_le_strictTransform f b Z hb U hUZ
   set h := Subfunctor.lift (pullback.fst p U'.ι) hfac
   have hh : h ≫ i = pullback.fst p U'.ι := Subfunctor.lift_ι _ _
-  change IsIso (pullback.snd (i ≫ p) U'.ι)
+  show IsIso (pullback.snd (i ≫ p) U'.ι)
   have hlift : (inv (pullback.snd p U'.ι) ≫ h) ≫ i ≫ p = 𝟙 _ ≫ U'.ι := by
     rw [Category.assoc, reassoc_of% hh, pullback.condition, IsIso.inv_hom_id_assoc,
       Category.id_comp]
@@ -267,29 +254,28 @@ the trace of `φ⁻¹b⁻¹(U)` on `φ⁻¹(C)` is the inverse image of `U` alon
 This is the remark "Note that `U` is still scheme theoretically dense" in the proofs of
 [Stacks, Tag 087F] and [Stacks, Tag 0GUW], for a `U`-admissible blowup. -/
 theorem isSchemeTheoreticallyDense_preimage_of_isBlowupAlong_of_isSchemeTheoreticallyDense
-    (Z : ClosedSubspaces B S hS A.obj) (hb : IsBlowupAlong B S hS Z b) (U : Subfunctor A.obj)
+    (Z : ClosedSubspaces B S hS A.1) (hb : IsBlowupAlong B S hS Z b) (U : Subfunctor A.1)
     (hU : IsSchemeTheoreticallyDense B S hS U) :
     IsSchemeTheoreticallyDense B S hS (U.preimage b.hom) := by
   set W := openComplementOfClosedSubspace B S hS A Z
-  have hZW : subspacePointSet B S hS A.obj Z.val = (subspacePointSet B S hS A.obj W.val)ᶜ := by
+  have hZW : subspacePointSet B S hS A.1 Z.1 = (subspacePointSet B S hS A.1 W.1)ᶜ := by
     rw [subspacePointSet_openComplement, compl_compl]
-  have hCd : IsSchemeTheoreticallyDense B S hS (W.val.preimage b.hom) :=
+  have hCd : IsSchemeTheoreticallyDense B S hS (W.1.preimage b.hom) :=
     isSchemeTheoreticallyDense_preimage_of_isBlowupAlong W Z hb hZW
-  have hCo : IsOpenSubspace B S hS (W.val.preimage b.hom) :=
-    isOpenSubspace_preimage B S hS b.hom W.val A.property A'.property W.property
-  have hCet : IsEtale B S hS ((W.val.preimage b.hom).ι ≫ b.hom) := by
-    rw [← (Subfunctor.isPullback_preimage b.hom W.val).w]
+  have hCo : IsOpenSubspace B S hS (W.1.preimage b.hom) :=
+    isOpenSubspace_preimage B S hS b.hom W.1 A.2 A'.2 W.2
+  have hCet : IsEtale B S hS ((W.1.preimage b.hom).ι ≫ b.hom) := by
+    rw [← (Subfunctor.isPullback_preimage b.hom W.1).w]
     have := isIso_fromPreimage_openComplement hb
-    exact isEtale_comp B S hS (isEtale_of_isIso B S hS _) (isEtale_ι_of_isOpenSubspace W.property)
+    exact isEtale_comp B S hS (isEtale_of_isIso B S hS _) (isEtale_ι_of_isOpenSubspace W.2)
   intro V hV φ hφ
-  set C := W.val.preimage b.hom
+  set C := W.1.preimage b.hom
   have hVC : IsOpenSubspace B S hS (C.preimage φ) :=
-    isOpenSubspace_preimage B S hS φ C A'.property hV hCo
+    isOpenSubspace_preimage B S hS φ C A'.2 hV hCo
   refine schemeTheoreticClosure_eq_top_of_preimage_open hV (C.preimage φ) hVC (hCd hV φ hφ) _ ?_
   have hψ : IsEtale B S hS ((C.preimage φ).ι ≫ φ ≫ b.hom) := by
     rw [← Category.assoc, ← (Subfunctor.isPullback_preimage φ C).w, Category.assoc]
-    exact isEtale_comp B S hS (isEtale_fromPreimage_of_isOpenSubspace hV A'.property φ hφ C
-        hCo) hCet
+    exact isEtale_comp B S hS (isEtale_fromPreimage_of_isOpenSubspace hV A'.2 φ hφ C hCo) hCet
   have h := hU hVC.1 _ hψ
   rwa [Subfunctor.preimage_comp, Subfunctor.preimage_comp] at h
 
@@ -300,25 +286,24 @@ Let `b : A' ⟶ A` be the blowup of `A` in a closed subspace `Z`, let `U ⊆ A` 
 scheme-theoretically dense open subspace with quasi-compact inclusion whose points avoid those
 of `Z`, and let `f : X ⟶ A` be separated with `f⁻¹(U) ⟶ U` an isomorphism.  If the strict
 transform `X' ⟶ A'` of `X` is flat and locally of finite type, then it is an open immersion. -/
-theorem isOpenImmersion_strictTransformSpaceToBlowUp (Z : ClosedSubspaces B S hS A.obj)
-    (hb : IsBlowupAlong B S hS Z b) (U : OpenSubspaces B S hS A.obj)
-    (hUZ : Disjoint (subspacePointSet B S hS A.obj U.val) (subspacePointSet B S hS A.obj Z.val))
-    (hUqc : IsQuasiCompact B S hS U.val.ι) (hUd : IsSchemeTheoreticallyDense B S hS U.val)
-    (hf : IsSeparated B S hS f.hom) (hiso : IsIso (pullback.snd f.hom U.val.ι))
-    (hflat : IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom)
+theorem isOpenImmersion_strictTransformSpaceToBlowUp (Z : ClosedSubspaces B S hS A.1)
+    (hb : IsBlowupAlong B S hS Z b) (U : OpenSubspaces B S hS A.1)
+    (hUZ : Disjoint (subspacePointSet B S hS A.1 U.1) (subspacePointSet B S hS A.1 Z.1))
+    (hUqc : IsQuasiCompact B S hS U.1.ι) (hUd : IsSchemeTheoreticallyDense B S hS U.1)
+    (hf : IsSeparated B S hS f.hom) (hiso : IsIso (pullback.snd f.hom U.1.ι))
+    (hflat : IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom)
     (hlft : IsLocallyOfFiniteType B S hS
-      (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom) :
+      (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom) :
     IsOpenImmersion B S hS
-      (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom :=
+      (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom :=
   isOpenImmersion_of_isIso_pullback_snd B S hS
-    (strictTransformSpace B S hS f b
-        (Z.val.preimage b.hom)).property A'.property _ (U.val.preimage b.hom)
-    (isOpenSubspace_preimage B S hS b.hom U.val A.property A'.property U.property)
+    (strictTransformSpace B S hS f b (Z.1.preimage b.hom)).2 A'.2 _ (U.1.preimage b.hom)
+    (isOpenSubspace_preimage B S hS b.hom U.1 A.2 A'.2 U.2)
     (isSeparated_strictTransformSpaceToBlowUp f b _ hf) hlft hflat
     (isIso_pullbackSnd_strictTransformSpaceToBlowUp f b Z hb U hUZ hiso)
-    (isQuasiCompact_of_isPullback B S hS (Subfunctor.isPullback_preimage b.hom U.val) hUqc)
+    (isQuasiCompact_of_isPullback B S hS (Subfunctor.isPullback_preimage b.hom U.1) hUqc)
     (isSchemeTheoreticallyDense_preimage_of_isBlowupAlong_of_isSchemeTheoreticallyDense b Z hb
-      U.val hUd)
+      U.1 hUd)
 
 end AlgebraicGeometry.Space
 

@@ -138,7 +138,7 @@ public theorem eq_genericPoint_of_map_eq_genericPoint_of_dim_eq {Z T : Scheme.{u
   have hsum : (Order.height Q : WithBot ℕ∞) + (Order.coheight Q : WithBot ℕ∞) ≤
       topologicalKrullDim Z := by
     have _ : Nonempty (IrreducibleCloseds Z) := ⟨Q⟩
-    change _ ≤ Order.krullDim (IrreducibleCloseds Z)
+    show _ ≤ Order.krullDim (IrreducibleCloseds Z)
     rw [Order.krullDim_eq_iSup_height_add_coheight_of_nonempty]
     exact WithBot.coe_mono
       (le_iSup (fun W : IrreducibleCloseds Z => Order.height W + Order.coheight W) Q)
@@ -187,7 +187,7 @@ private theorem exists_component_isGenericPoint_fibre_unitModule {Z X : Scheme.{
         z ∈ _root_.SheafOfModules.supp (Stacks.Ample.unitModule Z)},
       ∃ W : irreducibleComponents
         (_root_.SheafOfModules.supp (Stacks.Ample.unitModule Z) : Set Z),
-      IsGenericPoint z.val (Subtype.val '' W.val : Set Z) := by
+      IsGenericPoint z.1 (Subtype.val '' W.1 : Set Z) := by
   have hsupp : _root_.SheafOfModules.supp (Stacks.Ample.unitModule Z) = Set.univ :=
     supp_unitModule Z
   have hirr : IrreducibleSpace ↥(_root_.SheafOfModules.supp (Stacks.Ample.unitModule Z)) :=
@@ -199,7 +199,7 @@ private theorem exists_component_isGenericPoint_fibre_unitModule {Z X : Scheme.{
     rfl
   intro z
   refine ⟨⟨Set.univ, hcomp⟩, ?_⟩
-  have hz : z.val = genericPoint Z := hfib z.val z.property.1
+  have hz : z.1 = genericPoint Z := hfib z.1 z.2.1
   have himg : (Subtype.val ''
       (Set.univ : Set ↥(_root_.SheafOfModules.supp (Stacks.Ample.unitModule Z))) : Set Z) =
       Set.univ := by
@@ -227,14 +227,14 @@ private theorem sheafMultiplicity_pushforward_unitModule {Z X : Scheme.{u}} (g :
   let : Unique ↥{z : Z | g.base z = g.base (genericPoint Z) ∧
       z ∈ _root_.SheafOfModules.supp (Stacks.Ample.unitModule Z)} :=
     { default := ⟨genericPoint Z, rfl, hηmem⟩
-      uniq := fun z => Subtype.ext (hfib z.val z.property.1) }
+      uniq := fun z => Subtype.ext (hfib z.1 z.2.1) }
   let : Fintype ↥{z : Z | g.base z = g.base (genericPoint Z) ∧
       z ∈ _root_.SheafOfModules.supp (Stacks.Ample.unitModule Z)} :=
     Fintype.ofSubsingleton ⟨genericPoint Z, rfl, hηmem⟩
   let : ∀ z : ↥{z : Z | g.base z = g.base (genericPoint Z) ∧
         z ∈ _root_.SheafOfModules.supp (Stacks.Ample.unitModule Z)},
       Module (X.presheaf.stalk (g.base (genericPoint Z)))
-        ((Stacks.Ample.unitModule Z).presheaf.stalk z.val) :=
+        ((Stacks.Ample.unitModule Z).presheaf.stalk z.1) :=
     Stacks.Chow.supportFibreStalkModule g (Stacks.Ample.unitModule Z)
       (g.base (genericPoint Z))
   let : Module (X.presheaf.stalk (g.base (genericPoint Z)))
@@ -259,7 +259,7 @@ private theorem sheafMultiplicity_pushforward_unitModule {Z X : Scheme.{u}} (g :
       (((Scheme.Modules.pushforward g).obj (Stacks.Ample.unitModule Z)).presheaf.stalk
         (g.base (genericPoint Z)))).toNat = g.residueDegree (genericPoint Z) := by
     rw [hA, hB, length_unitModule_stalk_genericPoint Z, one_mul]
-  change ((Module.length (X.presheaf.stalk (g.base (genericPoint Z)))
+  show ((Module.length (X.presheaf.stalk (g.base (genericPoint Z)))
       (((Scheme.Modules.pushforward g).obj (Stacks.Ample.unitModule Z)).presheaf.stalk
         (g.base (genericPoint Z)))).toNat : ℤ) = (g.residueDegree (genericPoint Z) : ℤ)
   exact_mod_cast hfin
@@ -271,22 +271,22 @@ open Stacks.SheafOfModules.Invertible in
 exponents: the fold of `AlgebraicGeometry.twistList` is carried along factor by factor, the
 factors being compared by `Stacks.SheafOfModules.Invertible.tensorPowerCongr`. -/
 private def twistListFamilyIso {X : Scheme.{u}} {r : ℕ} (L M : Fin r → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M j)]
     (e : ∀ j, L j ≅ M j) (m : Fin r → ℕ) (l : List (Fin r)) :
     ∀ {F G : X.Modules}, (F ≅ G) →
       (twistList L (fun j => (m j : ℤ)) l F ≅ twistList M (fun j => (m j : ℤ)) l G) := by
   induction l with
   | nil => exact fun ε => ε
   | cons j t ih =>
-    exact fun ε => ih (tensorProductIso X.presheaf X.ringCatSheaf.property ε
-      (tensorPowerCongr X.presheaf X.ringCatSheaf.property (L j) (M j) (e j) (m j)))
+    exact fun ε => ih (tensorProductIso X.presheaf X.ringCatSheaf.2 ε
+      (tensorPowerCongr X.presheaf X.ringCatSheaf.2 (L j) (M j) (e j) (m j)))
 
 /-- **Isomorphic families of invertible modules give isomorphic twisted sheaves**, at
 nonnegative exponents. -/
 private def twistedSheafFamilyIso {X : Scheme.{u}} {r : ℕ} (L M : Fin r → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M j)]
     (e : ∀ j, L j ≅ M j) (m : Fin r → ℕ) {F G : X.Modules} (ε : F ≅ G) :
     twistedSheaf F L (fun j => (m j : ℤ)) ≅ twistedSheaf G M (fun j => (m j : ℤ)) :=
   twistListFamilyIso L M e m (List.finRange r) ε
@@ -328,7 +328,7 @@ integer vectors are the Euler characteristics of its twists. -/
 @[ega "III 2.5.3" "(i), special case", sga "6 X 2.3.1"]
 private noncomputable def twistEulerPolynomial (k : Type u) [Field k] {X : Scheme.{u}}
     (p : X ⟶ Spec (.of k)) [IsProper p] {r : ℕ} (L : Fin r → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (F : X.Modules) [F.IsCoherent] : MvPolynomial (Fin r) ℚ :=
   (exists_eulerPolynomial_twistedSheaf_of_isProper k p L F inferInstance).choose
 
@@ -337,7 +337,7 @@ twists. -/
 @[ega "III 7.9.11" "special case"]
 private theorem twistEulerPolynomial_eval (k : Type u) [Field k] {X : Scheme.{u}}
     (p : X ⟶ Spec (.of k)) [IsProper p] {r : ℕ} (L : Fin r → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (F : X.Modules) [F.IsCoherent] (n : Fin r → ℤ) :
     MvPolynomial.eval (fun j => (n j : ℚ)) (twistEulerPolynomial k p L F) =
       ((eulerCharacteristic k p (twistedSheaf F L n) : ℤ) : ℚ) :=
@@ -347,7 +347,7 @@ private theorem twistEulerPolynomial_eval (k : Type u) [Field k] {X : Scheme.{u}
 support. -/
 private theorem twistEulerPolynomial_degree (k : Type u) [Field k] {X : Scheme.{u}}
     (p : X ⟶ Spec (.of k)) [IsProper p] {r : ℕ} (L : Fin r → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (F : X.Modules) [F.IsCoherent] :
     twistEulerPolynomial k p L F = 0 ∨
       (((twistEulerPolynomial k p L F).totalDegree : ℕ) : WithBot ℕ∞) ≤
@@ -360,7 +360,7 @@ Euler characteristics at the indicator vectors. -/
 @[sga "6 XIII 2.1" "more general"]
 private theorem sum_indicator_eulerCharacteristic_eq_mixedCoeff (k : Type u) [Field k]
     {X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [IsProper p] {d : ℕ} (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (F : X.Modules) [F.IsCoherent]
     (hsupp : topologicalKrullDim (_root_.SheafOfModules.supp F) ≤ (d : WithBot ℕ∞)) :
     ∑ T : Finset (Fin d), (-1 : ℚ) ^ (d - T.card) *
@@ -416,7 +416,7 @@ private instance isCoherent_higherDirectImage {Z T : Scheme.{u}} (h : Z ⟶ T) [
 `R^q h_*(𝒪_Z ⊗ ⨂_j (h^*ι^*𝓛_j)^{⊗ n_j}) ≅ (R^q h_*𝒪_Z) ⊗ ⨂_j (ι^*𝓛_j)^{⊗ n_j}`. -/
 private def higherDirectImageTwistIso {Z T X : Scheme.{u}} (ι : T ⟶ X) (h : Z ⟶ T)
     {d : ℕ} (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (n : Fin d → ℤ) (q : ℕ) :
     (higherDirectImage h q).obj
         (twistedSheaf (Stacks.Ample.unitModule Z)
@@ -470,7 +470,7 @@ direct images `R^q h_*𝒪_Z`. -/
 private theorem eulerCharacteristic_twist_eq_finsum (k : Type u) [Field k]
     {Z T X : Scheme.{u}} (pX : X ⟶ Spec (.of k)) [IsProper pX] (ι : T ⟶ X)
     [IsClosedImmersion ι] (h : Z ⟶ T) [IsProper h] {d : ℕ} (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] (n : Fin d → ℤ) :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] (n : Fin d → ℤ) :
     haveI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian pX
     haveI : IsLocallyNoetherian T := isLocallyNoetherian_of_isClosedImmersion ι
     haveI : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian h
@@ -512,7 +512,7 @@ private theorem intersectionNumber_pullback_eq_sum_mixedCoeff (k : Type u) [Fiel
     [IsProper h] (hfac : h ≫ ι = i ≫ f) (d : ℕ)
     (hd : topologicalKrullDim Z ≤ (d : WithBot ℕ∞))
     (hT : topologicalKrullDim T ≤ (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
     haveI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian pX
     haveI : IsLocallyNoetherian T := isLocallyNoetherian_of_isClosedImmersion ι
     haveI : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian h
@@ -583,7 +583,7 @@ private theorem intersectionNumber_pullback_eq_sum_mixedCoeff (k : Type u) [Fiel
         (fun j => if j ∈ S then 1 else 0)) :=
       isZero_twistedSheaf_of_isZero L hzero' _
     refine hq ?_
-    change (-1 : ℤ) ^ q * eulerCharacteristic k pX
+    show (-1 : ℤ) ^ q * eulerCharacteristic k pX
       (twistedSheaf ((Scheme.Modules.pushforward ι).obj
         ((higherDirectImage h q).obj (Stacks.Ample.unitModule Z))) L
         (fun j => if j ∈ S then 1 else 0)) = 0
@@ -627,11 +627,11 @@ private theorem mem_supp_pushforward_unitModule {Z X : Scheme.{u}} (g : Z ⟶ X)
   let : Unique ↥{z : Z | g.base z = g.base (genericPoint Z) ∧
       z ∈ _root_.SheafOfModules.supp (Stacks.Ample.unitModule Z)} :=
     { default := ⟨genericPoint Z, rfl, hηmem⟩
-      uniq := fun z => Subtype.ext (hfib z.val z.property.1) }
+      uniq := fun z => Subtype.ext (hfib z.1 z.2.1) }
   let : ∀ z : ↥{z : Z | g.base z = g.base (genericPoint Z) ∧
         z ∈ _root_.SheafOfModules.supp (Stacks.Ample.unitModule Z)},
       Module (X.presheaf.stalk (g.base (genericPoint Z)))
-        ((Stacks.Ample.unitModule Z).presheaf.stalk z.val) :=
+        ((Stacks.Ample.unitModule Z).presheaf.stalk z.1) :=
     Stacks.Chow.supportFibreStalkModule g (Stacks.Ample.unitModule Z)
       (g.base (genericPoint Z))
   have hgen := exists_component_isGenericPoint_fibre_unitModule g hfib
@@ -640,10 +640,10 @@ private theorem mem_supp_pushforward_unitModule {Z X : Scheme.{u}} (g : Z ⟶ X)
     (Stacks.Ample.unitStalkEquiv Z (genericPoint Z)).symm.injective.nontrivial
   have : Nontrivial (∀ z : ↥{z : Z | g.base z = g.base (genericPoint Z) ∧
       z ∈ _root_.SheafOfModules.supp (Stacks.Ample.unitModule Z)},
-      (Stacks.Ample.unitModule Z).presheaf.stalk z.val) :=
+      (Stacks.Ample.unitModule Z).presheaf.stalk z.1) :=
     (Equiv.piUnique (fun z : ↥{z : Z | g.base z = g.base (genericPoint Z) ∧
       z ∈ _root_.SheafOfModules.supp (Stacks.Ample.unitModule Z)} =>
-      (Stacks.Ample.unitModule Z).presheaf.stalk z.val)).symm.injective.nontrivial
+      (Stacks.Ample.unitModule Z).presheaf.stalk z.1)).symm.injective.nontrivial
   exact (Stacks.Chow.pushforwardStalkLinearEquivPi g (Stacks.Ample.unitModule Z)
     (_root_.SheafOfModules.isClosed_supp _) (g.base (genericPoint Z))
     (Stacks.Chow.locallyFinite_irreducibleComponents_supp _)
@@ -663,7 +663,7 @@ public theorem intersectionNumber_pullback_eq_zero (k : Type u) [Field k] {Y X Z
     (pY : Y ⟶ Spec (.of k)) (pX : X ⟶ Spec (.of k)) [IsProper pY] [IsProper pX]
     (f : Y ⟶ X) (hf : f ≫ pX = pY) (i : Z ⟶ Y) [IsClosedImmersion i] [IsIntegral Z]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (hIm : topologicalKrullDim (i ≫ f).image < (d : WithBot ℕ∞)) :
     intersectionNumber k pY i d hd (fun j => (Scheme.Modules.pullback f).obj (L j)) = 0 := by
   have := isProper_comp_of_structureMap k pY pX f hf i
@@ -700,7 +700,7 @@ public theorem intersectionNumber_pullback_eq_degreeOver_mul (k : Type u) [Field
     [IsProper pY] [IsProper pX] (f : Y ⟶ X) (hf : f ≫ pX = pY) (i : Z ⟶ Y)
     [IsClosedImmersion i] [IsIntegral Z] (d : ℕ)
     (hZ : topologicalKrullDim Z = (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (hIm : topologicalKrullDim (i ≫ f).image = (d : WithBot ℕ∞)) :
     haveI : IsProper (i ≫ f) := isProper_comp_of_structureMap k pY pX f hf i
     haveI : IsIntegral (i ≫ f).image := Stacks.Chow.isIntegral_image (i ≫ f)
@@ -732,7 +732,7 @@ public theorem intersectionNumber_pullback_eq_degreeOver_mul (k : Type u) [Field
     have h0 : (i ≫ f).toImage.base (genericPoint Z) = genericPoint (i ≫ f).image :=
       map_genericPoint_of_isDominant (i ≫ f).toImage
     conv_lhs => rw [← (i ≫ f).toImage_imageι]
-    change (i ≫ f).imageι.base ((i ≫ f).toImage.base (genericPoint Z)) = _
+    show (i ≫ f).imageι.base ((i ≫ f).toImage.base (genericPoint Z)) = _
     rw [h0]
   have hfibg : ∀ z : Z, (i ≫ f).base z = (i ≫ f).base (genericPoint Z) →
       z = genericPoint Z := by
@@ -785,19 +785,19 @@ public theorem intersectionNumber_pullback_eq_degreeOver_mul (k : Type u) [Field
       ((Scheme.Modules.pushforward (i ≫ f)).obj (Stacks.Ample.unitModule Z)), W = W₀ := by
     intro W
     refine TopDimIntegralSubscheme.val_injective _ ?_
-    have hWsub : (W.val.support : Set X) ⊆ ((i ≫ f).ker.support : Set X) := by
+    have hWsub : (W.1.support : Set X) ⊆ ((i ≫ f).ker.support : Set X) := by
       rw [← hsuppG]
-      exact W.property.2.1
-    change (W.val.support : Set X) = ((i ≫ f).ker.support : Set X)
+      exact W.2.2.1
+    show (W.1.support : Set X) = ((i ≫ f).ker.support : Set X)
     refine Set.Subset.antisymm hWsub ?_
     have hξW : (i ≫ f).imageι.base (genericPoint (i ≫ f).image) ∈
-        (W.val.support : Set X) := by
+        (W.1.support : Set X) := by
       by_contra hnot
       have : IrreducibleSpace ↥((i ≫ f).ker.support : Set X) := Subtype.irreducibleSpace hirrS
       have hA : IsClosed ((Subtype.val : ((i ≫ f).ker.support : Set X) → X) ⁻¹'
-          (W.val.support : Set X)) := W.val.support.isClosed.preimage continuous_subtype_val
+          (W.1.support : Set X)) := W.1.support.isClosed.preimage continuous_subtype_val
       have hAne : ((Subtype.val : ((i ≫ f).ker.support : Set X) → X) ⁻¹'
-          (W.val.support : Set X)) ≠ Set.univ := by
+          (W.1.support : Set X)) ≠ Set.univ := by
         intro he
         refine hnot ?_
         have hmem : ((i ≫ f).imageι.base (genericPoint (i ≫ f).image)) ∈
@@ -809,15 +809,15 @@ public theorem intersectionNumber_pullback_eq_degreeOver_mul (k : Type u) [Field
         exact WithBot.coe_lt_coe.mpr (ENat.natCast_lt_top _)
       have hlt := topologicalKrullDim_lt_of_isClosed_ne_univ hA hAne hfin
       have hpre : topologicalKrullDim ((Subtype.val : ((i ≫ f).ker.support : Set X) → X) ⁻¹'
-          (W.val.support : Set X)) = (d : WithBot ℕ∞) := by
+          (W.1.support : Set X)) = (d : WithBot ℕ∞) := by
         rw [← (subsetInclusionHomeomorph hWsub).isHomeomorph.topologicalKrullDim_eq _,
-          topologicalKrullDim_support_eq, W.property.2.2]
+          topologicalKrullDim_support_eq, W.2.2.2]
         exact hdimG
       rw [hpre, hkd] at hlt
       exact absurd hlt (lt_irrefl _)
     rw [← Stacks.AlgebraicGeometry.CoherentDevissageGlue.isGenericPoint_subschemeι_genericPoint
       (i ≫ f).ker]
-    exact closure_minimal (Set.singleton_subset_iff.mpr hξW) W.val.support.isClosed
+    exact closure_minimal (Set.singleton_subset_iff.mpr hξW) W.1.support.isClosed
   let : Unique (TopDimIntegralSubscheme
       ((Scheme.Modules.pushforward (i ≫ f)).obj (Stacks.Ample.unitModule Z))) :=
     { default := W₀, uniq := huniq }

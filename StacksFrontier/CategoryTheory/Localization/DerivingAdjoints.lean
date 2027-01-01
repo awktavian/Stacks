@@ -588,17 +588,8 @@ two sides: for every index `s : K ⟶ I` of the ind-object defining `RF(K)`, eve
 `t : P ⟶ M` of the pro-object defining `LG(M)` and every `f : P ⟶ F(I)`, a morphism
 `ψ : M ⟶ RF(K)` satisfies `Q'(t) ≫ ψ = Q'(f) ≫ (coprojection at s)` if and only if its image
 satisfies `φ(ψ) ≫ Q(s) = (projection at t) ≫ Q(f^♯)`, where `f^♯ : G(P) ⟶ I` is adjoint
-to `f`.
-
-The source's further assertion that this bijection is functorial in both variables is proved in
-`StacksFrontier.CategoryTheory.Localization.DerivingAdjointsNaturality`, where the bijection is
-named
-`CategoryTheory.Adjunction.derivedHomEquiv`: `derivedHomEquiv_naturality` for morphisms of `𝒟`
-and `𝒟'`, and `derivedHomEquiv_comp_eq_comp`, `derivedHomEquiv_comp_eq_comp_left` for morphisms
-of `S⁻¹𝒟` and `(S')⁻¹𝒟'`. -/
-@[stacks 0FND "the canonical bijection and its characterisation by fractions; its functoriality
-in both variables is `derivedHomEquiv_naturality`, `derivedHomEquiv_comp_eq_comp` and
-`derivedHomEquiv_comp_eq_comp_left`", sga "4 XVII 2.3.7" "outer Hom bijection"]
+to `f`. -/
+@[stacks 0FND, sga "4 XVII 2.3.7" "outer Hom bijection"]
 theorem existsUnique_homEquiv_of_isRightDerivedValueAt
     {D : Type u₁} [Category.{v₁} D] {D' : Type u₂} [Category.{v₂} D']
     {SD : Type u₃} [Category.{v₃} SD] {SD' : Type u₄} [Category.{v₄} SD']

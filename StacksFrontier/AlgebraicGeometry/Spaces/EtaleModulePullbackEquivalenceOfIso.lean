@@ -29,9 +29,6 @@ on unbounded derived categories.
 * `AlgebraicGeometry.Space.isEtale_hom_of_isIso`: an isomorphism of algebraic spaces is étale.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -56,7 +53,7 @@ isomorphism `e : X ≅ Y`, the étale pullback of `𝒪_Y`-modules along `e.hom`
 counit are the composition and unit laws of étale pullback at `e.hom ≫ e.inv = 𝟙` and
 `e.inv ≫ e.hom = 𝟙`. -/
 def etaleModulePullbackEquivalenceOfIso :
-    Modules.{u, m} B S hS Y.obj Y.property ≌ Modules.{u, m} B S hS X.obj X.property :=
+    Modules.{u, m} B S hS Y.1 Y.2 ≌ Modules.{u, m} B S hS X.1 X.2 :=
   CategoryTheory.Equivalence.mk
     (etaleModulePullback B S hS e.hom (isEtale_hom_of_isIso B S hS e.hom))
     (etaleModulePullback B S hS e.inv (isEtale_hom_of_isIso B S hS e.inv))
@@ -84,23 +81,20 @@ lemma etaleModulePullbackEquivalenceOfIso_inverse :
   rfl
 
 /-- The functor of `etaleModulePullbackEquivalenceOfIso` is additive. -/
-theorem additive_etaleModulePullbackEquivalenceOfIso_functor :
+instance additive_etaleModulePullbackEquivalenceOfIso_functor :
     (etaleModulePullbackEquivalenceOfIso.{u, m} B S hS e).functor.Additive :=
   etaleModulePullback_additive B S hS e.hom _
 
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_etaleModulePullbackEquivalenceOfIso_functor
-
-variable [HasDerivedCategory.{w₁} (Modules.{u, u} B S hS Y.obj Y.property)]
-  [HasDerivedCategory.{w₂} (Modules.{u, u} B S hS X.obj X.property)]
+variable [HasDerivedCategory.{w₁} (Modules.{u, u} B S hS Y.1 Y.2)]
+  [HasDerivedCategory.{w₂} (Modules.{u, u} B S hS X.1 X.2)]
 
 /-- **Étale pullback along an isomorphism of algebraic spaces, on derived categories.** For an
 isomorphism `e : X ≅ Y`, the derived functor of étale pullback along `e.hom` is an equivalence
 `D(𝒪_Y) ≌ D(𝒪_X)`, with quasi-inverse the derived functor of étale pullback along `e.inv`; the
 two derived categories may be any models. -/
 def derivedEtaleModulePullbackEquivalenceOfIso :
-    DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ≌
-      DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
+    DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ≌
+      DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
   Stacks.DerivedQCoh.Equivalence.mapDerivedCategory (etaleModulePullbackEquivalenceOfIso B S hS e)
 
 /-- The functor of `derivedEtaleModulePullbackEquivalenceOfIso` is the derived functor of the

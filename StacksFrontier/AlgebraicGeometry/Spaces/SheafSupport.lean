@@ -207,8 +207,8 @@ noncomputable def openChart (U : SmallEtale B S hS X)
     (O : ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS X).obj U)).Opens) :
     SmallEtale B S hS X :=
-  ⟨CostructuredArrow.mk (yoneda.map (openSubHom _ O) ≫ U.obj.hom),
-    etale_comp_of_scheme B S hS _ U.obj.hom (etale_toScheme_map_openSubHom B S hS _ O)
+  ⟨CostructuredArrow.mk (yoneda.map (openSubHom _ O) ≫ U.1.hom),
+    etale_comp_of_scheme B S hS _ U.1.hom (etale_toScheme_map_openSubHom B S hS _ O)
       U.property⟩
 
 /-- The inclusion of `AlgebraicGeometry.Space.openChart` into the ambient étale chart. -/
@@ -247,7 +247,7 @@ theorem eq_zero_of_imageInOpen_zeroImages
   classical
   let I := Σ Z : SmallEtale B S hS X, {g : Z ⟶ U // F.obj.map g.op σ = 0}
   let E₀ : PreZeroHypercover.{u + 1} V :=
-    ⟨I, fun i ↦ pullback f i.2.val, fun i ↦ pullback.fst f i.2.val⟩
+    ⟨I, fun i ↦ pullback f i.2.1, fun i ↦ pullback.fst f i.2.1⟩
   let T := (SmallEtale.toSchemes B S hS X).obj V
   let Ebase := E₀.map (SmallEtale.toSchemes B S hS X)
   have hsurj : ∀ x : B.inclusion.obj T,
@@ -267,7 +267,7 @@ theorem eq_zero_of_imageInOpen_zeroImages
     obtain ⟨w, hwp, -⟩ := exists_points_of_isPullback B S hS hsq qx z hzy.symm
     refine ⟨pointsToScheme B S hS
       ((SmallEtale.toOver B S hS X).obj (pullback f g)) w, ?_⟩
-    change (BigFppfOver.toScheme B S hS).map
+    show (BigFppfOver.toScheme B S hS).map
       ((SmallEtale.toOver B S hS X).map (pullback.fst f g)) _ = _
     rw [← pointsToScheme_pointsMap_yoneda B S hS
       ((SmallEtale.toOver B S hS X).map (pullback.fst f g)) w, hwp]
@@ -287,18 +287,18 @@ theorem eq_zero_of_imageInOpen_zeroImages
     { I₀ := Rfam.I₀
       X j := ⟨CostructuredArrow.mk (yoneda.map
           (Over.homMk (U := Over.mk (Rfam.f j ≫ ((SmallEtale.toOver B S hS X).obj V).hom))
-            (Rfam.f j) rfl : _ ⟶ (SmallEtale.toOver B S hS X).obj V) ≫ V.obj.hom),
-        etale_comp_of_scheme B S hS _ V.obj.hom (hRetale j) V.property⟩
+            (Rfam.f j) rfl : _ ⟶ (SmallEtale.toOver B S hS X).obj V) ≫ V.1.hom),
+        etale_comp_of_scheme B S hS _ V.1.hom (hRetale j) V.property⟩
       f j := ObjectProperty.homMk (CostructuredArrow.homMk
         (Over.homMk (U := Over.mk (Rfam.f j ≫ ((SmallEtale.toOver B S hS X).obj V).hom))
           (Rfam.f j) rfl : _ ⟶ (SmallEtale.toOver B S hS X).obj V) rfl) }
   have hRsmall : SmallEtale.IsCovering B S hS X ⟨V, Rsmall⟩ := by
-    change B.etaleCovering ⟨T, Rsmall.map (SmallEtale.toSchemes B S hS X)⟩
+    show B.etaleCovering ⟨T, Rsmall.map (SmallEtale.toSchemes B S hS X)⟩
     rwa [show Rsmall.map (SmallEtale.toSchemes B S hS X) = Rfam by ext <;> rfl]
   have hzraw : ∀ i : I, F.obj.map (E₀.f i).op (F.obj.map f.op σ) = 0 := fun i ↦ by
     have hzcomp : F.obj.map (E₀.f i ≫ f).op σ = 0 := by
-      rw [show E₀.f i ≫ f = pullback.snd f i.2.val ≫ i.2.val from pullback.condition,
-        map_comp_op_apply, i.2.property, map_zero]
+      rw [show E₀.f i ≫ f = pullback.snd f i.2.1 ≫ i.2.1 from pullback.condition,
+        map_comp_op_apply, i.2.2, map_zero]
     rwa [map_comp_op_apply] at hzcomp
   refine section_zero_of_covering B S hS X F V Rsmall hRsmall (F.obj.map f.op σ) fun j ↦ ?_
   let k : I := α j
@@ -306,7 +306,7 @@ theorem eq_zero_of_imageInOpen_zeroImages
   have hebase : ebase ≫ (E₀.f k).hom.left.left = Rfam.f j := (hf j).symm
   let eover : (Rsmall.X j).obj.left ⟶ (E₀.X k).obj.left :=
     Over.homMk ebase (by
-      change ebase ≫ (E₀.X k).obj.left.hom = Rfam.f j ≫ V.obj.left.hom
+      show ebase ≫ (E₀.X k).obj.left.hom = Rfam.f j ≫ V.obj.left.hom
       rw [← (E₀.f k).hom.left.w, ← Category.assoc, hebase])
   have heover : eover ≫ (E₀.f k).hom.left = (Rsmall.f j).hom.left :=
     Over.OverMorphism.ext hebase
@@ -326,19 +326,19 @@ theorem le_zeroImages_of_forall_imageInOpen
     (W : TopologicalSpace.Opens
       (points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj U))))
     (hW : ∀ (V : SmallEtale B S hS X) (f : V ⟶ U),
-      ImageInOpen B S hS X W.carrier f → F.obj.map f.op σ = 0) :
-    W.carrier ⊆ zeroImages B S hS X F U σ := by
+      ImageInOpen B S hS X W.1 f → F.obj.map f.op σ = 0) :
+    W.1 ⊆ zeroImages B S hS X F U σ := by
   intro x hx
   let A := (SmallEtale.toOver B S hS X).obj U
   let O : ((BigFppfOver.toScheme B S hS).obj A).Opens :=
-    ⟨pointsToScheme B S hS A '' W.carrier,
-      (isOpen_pointTopology_yoneda_iff_isOpen_image B S hS A W.carrier).1 W.is_open'⟩
+    ⟨pointsToScheme B S hS A '' W.1,
+      (isOpen_pointTopology_yoneda_iff_isOpen_image B S hS A W.1).1 W.2⟩
   have hmem : ∀ q : points B S hS (yoneda.obj A),
-      q ∈ W.carrier ↔ pointsToScheme B S hS A q ∈ O := fun q ↦
+      q ∈ W.1 ↔ pointsToScheme B S hS A q ∈ O := fun q ↦
     (injective_pointsToScheme B S hS A).mem_set_image.symm
   let V := openChart B S hS X U O
   let j := openChartInclusion B S hS X U O
-  have himage : ImageInOpen B S hS X W.carrier j := by
+  have himage : ImageInOpen B S hS X W.1 j := by
     intro y
     refine (hmem _).2 ?_
     rw [pointsToScheme_pointsMap_yoneda B S hS
@@ -369,7 +369,7 @@ def largestOpenZeroLocus (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat
 theorem coe_largestOpenZeroLocus
     (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.{v})
     (U : SmallEtale B S hS X) (σ : F.obj.obj (op U)) :
-    (largestOpenZeroLocus B S hS X F U σ).carrier = zeroImages B S hS X F U σ := rfl
+    (largestOpenZeroLocus B S hS X F U σ).1 = zeroImages B S hS X F U σ := rfl
 
 /-- Restriction to an étale chart vanishes exactly when its image lies in the largest open
 zero locus. -/
@@ -378,7 +378,7 @@ theorem largestOpenZeroLocus_restrict_iff
     (U : SmallEtale B S hS X) (σ : F.obj.obj (op U))
     (V : SmallEtale B S hS X) (f : V ⟶ U) :
     F.obj.map f.op σ = 0 ↔
-      ImageInOpen B S hS X (largestOpenZeroLocus B S hS X F U σ).carrier f :=
+      ImageInOpen B S hS X (largestOpenZeroLocus B S hS X F U σ).1 f :=
   ⟨fun hzero y ↦ ⟨V, f, hzero, y, rfl⟩,
     eq_zero_of_imageInOpen_zeroImages B S hS X F U σ V f⟩
 
@@ -390,7 +390,7 @@ theorem largestOpenZeroLocus_maximal
     ∀ W : TopologicalSpace.Opens
         (points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj U))),
       (∀ (V : SmallEtale B S hS X) (f : V ⟶ U),
-        ImageInOpen B S hS X W.carrier f → F.obj.map f.op σ = 0) →
+        ImageInOpen B S hS X W.1 f → F.obj.map f.op σ = 0) →
       W ≤ largestOpenZeroLocus B S hS X F U σ :=
   le_zeroImages_of_forall_imageInOpen B S hS X F U σ
 
@@ -402,11 +402,11 @@ theorem exists_largestOpenZeroLocus
     ∃ W : TopologicalSpace.Opens
         (points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj U))),
       (∀ (V : SmallEtale B S hS X) (f : V ⟶ U),
-        (F.obj.map f.op σ = 0 ↔ ImageInOpen B S hS X W.carrier f)) ∧
+        (F.obj.map f.op σ = 0 ↔ ImageInOpen B S hS X W.1 f)) ∧
       (∀ W' : TopologicalSpace.Opens
           (points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj U))),
         (∀ (V : SmallEtale B S hS X) (f : V ⟶ U),
-          ImageInOpen B S hS X W'.carrier f → F.obj.map f.op σ = 0) → W' ≤ W) :=
+          ImageInOpen B S hS X W'.1 f → F.obj.map f.op σ = 0) → W' ≤ W) :=
   ⟨largestOpenZeroLocus B S hS X F U σ,
     largestOpenZeroLocus_restrict_iff B S hS X F U σ,
     largestOpenZeroLocus_maximal B S hS X F U σ⟩
@@ -418,7 +418,7 @@ to zero. -/
 abbrev supportOfSection (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.{v})
     (U : SmallEtale B S hS X) (σ : F.obj.obj (op U)) :
     Set (points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj U))) :=
-  (largestOpenZeroLocus B S hS X F U σ).carrierᶜ
+  (largestOpenZeroLocus B S hS X F U σ).1ᶜ
 
 /-- A point lies in the support of a section exactly when it is outside the maximal open zero
 locus. -/
@@ -428,7 +428,7 @@ theorem mem_supportOfSection_iff
     (U : SmallEtale B S hS X) (σ : F.obj.obj (op U))
     (x : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj U))) :
     x ∈ supportOfSection B S hS X F U σ ↔
-      x ∉ (largestOpenZeroLocus B S hS X F U σ).carrier :=
+      x ∉ (largestOpenZeroLocus B S hS X F U σ).1 :=
   Set.mem_compl_iff _ _
 
 /-- The support of a section is closed. -/
@@ -437,7 +437,7 @@ theorem isClosed_supportOfSection
     (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.{v})
     (U : SmallEtale B S hS X) (σ : F.obj.obj (op U)) :
     IsClosed (supportOfSection B S hS X F U σ) :=
-  (largestOpenZeroLocus B S hS X F U σ).is_open'.isClosed_compl
+  (largestOpenZeroLocus B S hS X F U σ).2.isClosed_compl
 
 /-! ### Supports and the algebra of sections -/
 
@@ -544,10 +544,10 @@ theorem zeroImages_restrict
   · have hopen : IsOpen (pointsMap B S hS
         (yoneda.obj ((SmallEtale.toOver B S hS X).obj V))
         (yoneda.map ((SmallEtale.toOver B S hS X).map f)) ⁻¹'
-          (largestOpenZeroLocus B S hS X F U σ).carrier) :=
+          (largestOpenZeroLocus B S hS X F U σ).1) :=
       (continuous_pointsMap B S hS
         (yoneda.map ((SmallEtale.toOver B S hS X).map f))).isOpen_preimage _
-        (largestOpenZeroLocus B S hS X F U σ).is_open'
+        (largestOpenZeroLocus B S hS X F U σ).2
     exact largestOpenZeroLocus_maximal B S hS X F V (F.obj.map f.op σ)
       ⟨_, hopen⟩ fun V' g hg ↦ by
         have hzero : F.obj.map (g ≫ f).op σ = 0 :=
@@ -566,7 +566,7 @@ theorem supportOfSection_restrict
         (yoneda.map ((SmallEtale.toOver B S hS X).map f)) ⁻¹'
           supportOfSection B S hS X F U σ :=
   Set.ext fun x ↦ by
-    change x ∉ zeroImages B S hS X F V (F.obj.map f.op σ) ↔
+    show x ∉ zeroImages B S hS X F V (F.obj.map f.op σ) ↔
       pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj V))
         (yoneda.map ((SmallEtale.toOver B S hS X).map f)) x ∉
           zeroImages B S hS X F U σ

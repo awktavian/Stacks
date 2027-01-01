@@ -139,14 +139,14 @@ def conormalKernelLiftSieve {X : C}
         (conormalSequence.{v, u, w, z} J R A₂ B a₂ φ₂).X₁.val.map g.op c
   downward_closed := by
     rintro Y Z g ⟨y, hyd, hyc⟩ k
-    refine ⟨⟨A₁.obj.map k.op (y : A₁.obj.obj (op Y)), map_kernel φ₁.hom k.op y.property⟩, ?_, ?_⟩
+    refine ⟨⟨A₁.obj.map k.op (y : A₁.obj.obj (op Y)), map_kernel φ₁.hom k.op y.2⟩, ?_, ?_⟩
     · refine Eq.trans (tensorDifferential_map.{v, u, w, z} J R A₁ B a₁ φ₁ k.op
         (y : A₁.obj.obj (op Y))) ?_
       refine Eq.trans (congrArg
         ((conormalSequence.{v, u, w, z} J R A₁ B a₁ φ₁).X₂.val.map k.op) hyd) ?_
       exact map_zero ((conormalSequence.{v, u, w, z} J R A₁ B a₁ φ₁).X₂.val.map k.op).hom
     · have hmap := conormalClass_map.{u, v, w, z} J R A₁ B a₁ φ₁ k.op y
-        ⟨A₁.obj.map k.op (y : A₁.obj.obj (op Y)), map_kernel φ₁.hom k.op y.property⟩ rfl
+        ⟨A₁.obj.map k.op (y : A₁.obj.obj (op Y)), map_kernel φ₁.hom k.op y.2⟩ rfl
       have hnat := PresheafOfModules.naturality_apply
         (conormalSheafMapOfFac.{v, u, w, z} J B A₁ A₂ φ₁ φ₂ ψ hψ).val k.op
         (conormalClass.{v, u, w, z} J R A₁ B a₁ φ₁ (op Y) y)
@@ -157,8 +157,9 @@ def conormalKernelLiftSieve {X : C}
         ((conormalSequence.{v, u, w, z} J R A₂ B a₂ φ₂).X₁.val.map k.op) hyc) ?_
       exact ((conormalSequence.{v, u, w, z} J R A₂ B a₂ φ₂).X₁.val.map_comp_apply g.op k.op c).symm
 
-omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-include ha in
+variable [hsh : HasSheafify J AddCommGrpCat.{max w u v z}]
+
+include ha hsh in
 /-- **Local surjectivity of the map on kernels.**  If, for every local section `c` of the conormal
 sheaf of the second presentation killed by the conormal map, the sieve `conormalKernelLiftSieve`
 of `c` is covering, then the map `kernelMapOfFac` from the kernel of the first conormal map to the
@@ -188,7 +189,10 @@ theorem isLocallySurjective_kernelMapOfFac
     have hfy : (conormalSequence.{v, u, w, z} J R A₁ B a₁ φ₁).f.val.app (op Y)
         (conormalClass.{v, u, w, z} J R A₁ B a₁ φ₁ (op Y) y) = 0 :=
       (conormalSequence_f_class.{v, u, w, z} J R A₁ B a₁ φ₁ (op Y) y).trans hyd
-    obtain ⟨k, hk⟩ := Stacks.SheafOfModules.exists_kernel_section
+    obtain ⟨k, hk⟩ := @Stacks.SheafOfModules.exists_kernel_section C _ J
+      (Stacks.SheafOfModules.Tensor.ringSheaf B) hsh
+      (conormalSequence.{v, u, w, z} J R A₁ B a₁ φ₁).X₁
+      (conormalSequence.{v, u, w, z} J R A₁ B a₁ φ₁).X₂
       (conormalSequence.{v, u, w, z} J R A₁ B a₁ φ₁).f (op Y) _ hfy
     refine ⟨k, Stacks.SheafOfModules.injective_app_kernel_ι
       (conormalSequence.{v, u, w, z} J R A₂ B a₂ φ₂).f (op Y) ?_⟩

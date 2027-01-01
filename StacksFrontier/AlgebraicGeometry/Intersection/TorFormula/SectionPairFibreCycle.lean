@@ -66,14 +66,14 @@ theorem cycleAssociatedToClosedSubscheme_sup_sectionKer_eq_intersectionProductCy
     {s : X ⟶ projectiveLineProduct p} (hs : IsPresentedSection C p s)
     (W : (projectiveLineProduct p).IdealSheafData) [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ s.ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt)) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
       LocallyOfFiniteType.isLocallyNoetherian
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
     (cycleAssociatedToClosedSubscheme C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
-        (W ⊔ s.ker).subschemeι k).val =
+        (W ⊔ s.ker).subschemeι k).1 =
       intersectionProductCycle C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY
         (subschemeStructureSheaf W) (subschemeStructureSheaf s.ker)
         (isCoherent_subschemeStructureSheaf W)
@@ -101,7 +101,7 @@ theorem properPushforward_intersectionProductCycle_eq_sectionFiberCycle
     {s : X ⟶ projectiveLineProduct p} (hs : IsPresentedSection C p s)
     (W : (projectiveLineProduct p).IdealSheafData) [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ s.ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt)) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
@@ -125,7 +125,8 @@ theorem properPushforward_intersectionProductCycle_eq_sectionFiberCycle
 
 /-! ### The fibre cycles at a pair of such sections are rationally equivalent -/
 
-omit [Field Kf] [IsAlgClosed Kf] [IsVariety Kf (p ≫ eqToHom hC)] in
+omit [IsAlgClosed Kf] [IsVariety Kf (p ≫ eqToHom hC)] in
+include hC in
 /-- **The two fibre cycles of an integral `W` at a pair of sections presented as points of
 `ℙ¹_S` are rationally equivalent.** This is the content of part (2) for a prime cycle, read on
 the fibre cycles rather than on the intersection products. -/
@@ -134,7 +135,7 @@ theorem sub_cycleAssociatedToClosedSubscheme_comap_mem_rationalEquivalences
     (h₂ : IsPresentedSection C p s₂)
     (W : (projectiveLineProduct p).IdealSheafData) [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
     (hT₁ : ¬ Set.range W.subschemeι ⊆ Set.range s₁)
     (hT₂ : ¬ Set.range W.subschemeι ⊆ Set.range s₂) :
     cycleAssociatedToClosedSubscheme C p (W.comap s₁).subschemeι k -
@@ -160,7 +161,7 @@ theorem sub_properPushforward_intersectionProductCycle_sectionPair_mem_rationalE
     (h₂ : IsPresentedSection C p s₂)
     (W : (projectiveLineProduct p).IdealSheafData) [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
     (hT₁ : ¬ Set.range W.subschemeι ⊆ Set.range s₁)
     (hT₂ : ¬ Set.range W.subschemeι ⊆ Set.range s₂)
     (hWD₁ : schemeDeltaDimension C ((W ⊔ s₁.ker).subschemeι ≫
@@ -194,7 +195,7 @@ theorem sub_properPushforward_intersectionProductCycle_sectionPair_mem_rationalE
   rw [properPushforward_intersectionProductCycle_eq_sectionFiberCycle C p Kf hC hY k h₁ W hDim
       hWD₁,
     properPushforward_intersectionProductCycle_eq_sectionFiberCycle C p Kf hC hY k h₂ W hDim hWD₂]
-  exact sub_cycleAssociatedToClosedSubscheme_comap_mem_rationalEquivalences C p k h₁ h₂ W
+  exact sub_cycleAssociatedToClosedSubscheme_comap_mem_rationalEquivalences C p Kf hC k h₁ h₂ W
     hDim hT₁ hT₂
 
 /-! ### The Tag 0B08 product with the fibre at such a section -/
@@ -246,13 +247,13 @@ include hC in
 theorem torFormulaCycleIntersectionProduct_section_mem_cyclesOfDimension
     {s : X ⟶ projectiveLineProduct p} (hs : IsPresentedSection C p s)
     (α : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1))
-    (hT : ∀ x ∈ Function.support α.val,
+    (hT : ∀ x ∈ Function.support α.1,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range s) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
       LocallyOfFiniteType.isLocallyNoetherian
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
     torFormulaCycleIntersectionProduct C
-        (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
+        (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
         (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ (Classical.decEq _) _
           (s (genericPoint X)) (1 : ℤ)) ∈
       cyclesOfDimension C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) k := by
@@ -276,7 +277,7 @@ theorem properPushforward_eq_sectionFiberCycle_of_coe_eq
       haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
         LocallyOfFiniteType.isLocallyNoetherian
           (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
-      A.val = torFormulaSubvarietyProductTotal C
+      A.1 = torFormulaSubvarietyProductTotal C
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k x (s (genericPoint X))) :
     properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k A =
@@ -296,9 +297,9 @@ theorem sub_properPushforward_torFormulaCycleProduct_sectionPair_mem_rationalEqu
     {s₁ s₂ : X ⟶ projectiveLineProduct p} (h₁ : IsPresentedSection C p s₁)
     (h₂ : IsPresentedSection C p s₂)
     (α : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1))
-    (hT₁ : ∀ x ∈ Function.support α.val,
+    (hT₁ : ∀ x ∈ Function.support α.1,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range s₁)
-    (hT₂ : ∀ x ∈ Function.support α.val,
+    (hT₂ : ∀ x ∈ Function.support α.1,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range s₂) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
       LocallyOfFiniteType.isLocallyNoetherian
@@ -306,7 +307,7 @@ theorem sub_properPushforward_torFormulaCycleProduct_sectionPair_mem_rationalEqu
     properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
         ⟨torFormulaCycleIntersectionProduct C
-            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
+            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
             (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
               (Classical.decEq _) _ (s₁ (genericPoint X)) (1 : ℤ)),
           torFormulaCycleIntersectionProduct_section_mem_cyclesOfDimension C p Kf hC hY k h₁
@@ -314,7 +315,7 @@ theorem sub_properPushforward_torFormulaCycleProduct_sectionPair_mem_rationalEqu
       properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
         ⟨torFormulaCycleIntersectionProduct C
-            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
+            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
             (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
               (Classical.decEq _) _ (s₂ (genericPoint X)) (1 : ℤ)),
           torFormulaCycleIntersectionProduct_section_mem_cyclesOfDimension C p Kf hC hY k h₂
@@ -325,57 +326,53 @@ theorem sub_properPushforward_torFormulaCycleProduct_sectionPair_mem_rationalEqu
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
   have : CompactSpace (projectiveLineProduct p) :=
     compactSpace_projectiveLineProduct Kf C hC p
-  have hα : (Function.support α.val).Finite := finite_support_of_compactSpace α.val
-  have hsupp : ∀ x ∈ hα.toFinset, x ∈ Function.support α.val := fun x hx => hα.mem_toFinset.1 hx
+  have hα : (Function.support α.1).Finite := finite_support_of_compactSpace α.1
+  have hsupp : ∀ x ∈ hα.toFinset, x ∈ Function.support α.1 := fun x hx => hα.mem_toFinset.1 hx
   have hdimpt : ∀ x ∈ hα.toFinset, relativeDimension C.dimensionFunction
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) x = k + 1 := fun x hx =>
     (mem_cyclesOfDimension_iff_forall_point C
-      (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1)
-          α.val).1 α.property x (hsupp x hx)
+      (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1) α.1).1 α.2 x (hsupp x hx)
   obtain ⟨d, hd⟩ := exists_topologicalKrullDim_projectiveLineProduct_le Kf C hC p
   have hdec : ∀ (s : X ⟶ projectiveLineProduct p) (h : IsPresentedSection C p s)
-      (hT : ∀ x ∈ Function.support α.val,
+      (hT : ∀ x ∈ Function.support α.1,
         ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range s),
       (⟨torFormulaCycleIntersectionProduct C
-        (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
+        (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
         (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
           (Classical.decEq _) _ (s (genericPoint X)) (1 : ℤ)),
       torFormulaCycleIntersectionProduct_section_mem_cyclesOfDimension C p Kf hC hY k h α hT⟩ :
       CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) k) =
-      ∑ x ∈ hα.toFinset.attach, α.val x.val •
+      ∑ x ∈ hα.toFinset.attach, α.1 x.1 •
         (⟨torFormulaSubvarietyProductTotal C
-            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k x.val
+            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k x.1
             (s (genericPoint X)),
-          torFormulaSubvarietyProductTotal_section_mem_cyclesOfDimension C p hY k h x.val
-            (hdimpt x.val x.property) (hT x.val (hsupp x.val x.property))⟩ :
+          torFormulaSubvarietyProductTotal_section_mem_cyclesOfDimension C p hY k h x.1
+            (hdimpt x.1 x.2) (hT x.1 (hsupp x.1 x.2))⟩ :
           CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) k) := by
     intro s h hT
     refine Subtype.ext ?_
-    change torFormulaCycleIntersectionProduct C
-        (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
+    show torFormulaCycleIntersectionProduct C
+        (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
         (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
           (Classical.decEq _) _ (s (genericPoint X)) (1 : ℤ)) = _
-    rw [torFormulaCycleIntersectionProduct_point_eq_sum C p hY k (s (genericPoint X)) α.val hα,
-      ← Finset.sum_attach hα.toFinset (fun x => α.val x • torFormulaSubvarietyProductTotal C
+    rw [torFormulaCycleIntersectionProduct_point_eq_sum C p hY k (s (genericPoint X)) α.1 hα,
+      ← Finset.sum_attach hα.toFinset (fun x => α.1 x • torFormulaSubvarietyProductTotal C
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k x (s (genericPoint X)))]
     simp
   rw [hdec s₁ h₁ hT₁, hdec s₂ h₂ hT₂]
   simp only [← properPushforwardHom_apply, map_sum, ← Finset.sum_sub_distrib]
   refine AddSubgroup.sum_mem _ fun x _ => ?_
   rw [map_zsmul, map_zsmul, ← smul_sub, properPushforwardHom_apply, properPushforwardHom_apply,
-    properPushforward_eq_sectionFiberCycle_of_coe_eq C p hY k h₁ d x.val hd
-        (hdimpt x.val x.property)
-      (hT₁ x.val (hsupp x.val x.property)) _ rfl,
-    properPushforward_eq_sectionFiberCycle_of_coe_eq C p hY k h₂ d x.val hd
-        (hdimpt x.val x.property)
-      (hT₂ x.val (hsupp x.val x.property)) _ rfl]
-  have : IsIntegral (integralComponentAt x.val).subscheme := isIntegral_integralComponentAt x.val
+    properPushforward_eq_sectionFiberCycle_of_coe_eq C p hY k h₁ d x.1 hd (hdimpt x.1 x.2)
+      (hT₁ x.1 (hsupp x.1 x.2)) _ rfl,
+    properPushforward_eq_sectionFiberCycle_of_coe_eq C p hY k h₂ d x.1 hd (hdimpt x.1 x.2)
+      (hT₂ x.1 (hsupp x.1 x.2)) _ rfl]
+  have : IsIntegral (integralComponentAt x.1).subscheme := isIntegral_integralComponentAt x.1
   exact AddSubgroup.zsmul_mem _
-    (sub_cycleAssociatedToClosedSubscheme_comap_mem_rationalEquivalences C p k h₁ h₂
-      (integralComponentAt x.val)
-      (relativeDimension_familyBase_integralComponentAt_genericPoints C p x.val
-          (hdimpt x.val x.property))
-      (hT₁ x.val (hsupp x.val x.property)) (hT₂ x.val (hsupp x.val x.property))) _
+    (sub_cycleAssociatedToClosedSubscheme_comap_mem_rationalEquivalences C p Kf hC k h₁ h₂
+      (integralComponentAt x.1)
+      (relativeDimension_familyBase_integralComponentAt_genericPoints C p x.1 (hdimpt x.1 x.2))
+      (hT₁ x.1 (hsupp x.1 x.2)) (hT₂ x.1 (hsupp x.1 x.2))) _
 
 end Cycle
 

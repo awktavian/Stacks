@@ -80,7 +80,7 @@ theorem ker_app_pow_eq_bot_of_isNthOrderThickening {X X' : Scheme.{u}} {i : X �
   have hgerm := X'.presheaf.germ_res_apply (homOfLE hWV) x hxW y
   change (X'.presheaf.germ W x hxW) (ρ.hom y) = _ at hgerm
   rw [hρ, map_zero] at hgerm
-  change _ = (X'.presheaf.germ V x hx) 0
+  show _ = (X'.presheaf.germ V x hx) 0
   rw [map_zero]
   exact hgerm.symm
 
@@ -154,20 +154,20 @@ theorem isNthOrderThickening_of_isPushout {i : Z ⟶ Z'} {f : Z ⟶ Y} {a : Z' �
   refine Scheme.IdealSheafData.ext (funext fun U => ?_)
   simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply, Scheme.Hom.ker_apply,
     Scheme.IdealSheafData.ideal_bot, Pi.bot_apply]
-  have hX : i ⁻¹ᵁ (a ⁻¹ᵁ U.val) = f ⁻¹ᵁ (b ⁻¹ᵁ U.val) := by
+  have hX : i ⁻¹ᵁ (a ⁻¹ᵁ U.1) = f ⁻¹ᵁ (b ⁻¹ᵁ U.1) := by
     rw [← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage, hpo.w]
-  have hsq := isPullback_app_of_isPushout_forgetToLocallyRingedSpace hcol' U.val hX
+  have hsq := isPullback_app_of_isPushout_forgetToLocallyRingedSpace hcol' U.1 hX
   refine ringHomKer_pow_eq_bot_of_isPullback hsq ?_
-  have hV := ker_app_pow_eq_bot_of_isNthOrderThickening hi (a ⁻¹ᵁ U.val)
+  have hV := ker_app_pow_eq_bot_of_isNthOrderThickening hi (a ⁻¹ᵁ U.1)
   have hinj : Function.Injective
       (eqToHom (congrArg (fun V : Z.Opens ↦ Γ(Z, V)) hX)).hom := by
     intro z w hzw
     have := congrArg (eqToHom (congrArg (fun V : Z.Opens ↦ Γ(Z, V)) hX.symm)).hom hzw
     simpa only [← CommRingCat.comp_apply, eqToHom_trans, eqToHom_refl,
       CommRingCat.id_apply] using this
-  have hker : RingHom.ker (i.app (a ⁻¹ᵁ U.val) ≫
+  have hker : RingHom.ker (i.app (a ⁻¹ᵁ U.1) ≫
       eqToHom (congrArg (fun V : Z.Opens ↦ Γ(Z, V)) hX)).hom =
-      RingHom.ker (i.app (a ⁻¹ᵁ U.val)).hom := by
+      RingHom.ker (i.app (a ⁻¹ᵁ U.1)).hom := by
     rw [CommRingCat.hom_comp, RingHom.ker_comp_of_injective _ hinj]
   rw [hker]
   exact hV

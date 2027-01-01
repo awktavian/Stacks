@@ -139,8 +139,8 @@ private lemma pointClosureSubscheme_isIntegral {X : Scheme.{u}} (x : X) :
 /-- The underlying space of a scheme is sober: it is quasi-sober and every generic point is
 unique. -/
 @[sga "4 IV 4.2.1" "partial"]
-public lemma scheme_t0Space_and_quasiSober (T : Scheme.{u}) : T0Space T ∧ QuasiSober T :=
-  ⟨inferInstance, inferInstance⟩
+public lemma scheme_stacksSober (T : Scheme.{u}) : StacksSober T :=
+  stacksSober_iff_t0_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩
 
 /-- On a sober `T0` space the coheight of the closure of a point, in the poset of irreducible
 closed subsets, is its coheight in the specialization order. -/
@@ -173,7 +173,7 @@ private lemma relativeDelta_eq_stalkDimension_of_generic
     rw [hη]
     exact Set.subset_univ _
   have hcod := codim_closure_singleton_eq_delta_diff
-    d (TopologicalSpace.DimensionFunction.isDimensionFunctionForCatenary d)
+    (scheme_stacksSober T) d (TopologicalSpace.DimensionFunction.isDimensionFunctionForCatenary d)
     η y (genericPoint_specializes y)
   have hcod' : IrreducibleClosedsCodim.topCodim
       (closureSingleton y) (closureSingleton η) = Order.coheight y := by
@@ -403,8 +403,8 @@ private lemma pointClosure_genericPoint_eq {X : Scheme.{u}} (x : X) :
   let tx : T := ⟨x, subset_closure (Set.mem_singleton x)⟩
   have htxgen : IsGenericPoint tx (Set.univ : Set T) := by
     refine isGenericPoint_iff_specializes.mpr fun z => ?_
-    have hzsupport : z.val ∈ (I.support : Set X) := z.property
-    have hzmem : z.val ∈ TopologicalSpace.Closeds.closure ({x} : Set X) := by
+    have hzsupport : z.1 ∈ (I.support : Set X) := z.property
+    have hzmem : z.1 ∈ TopologicalSpace.Closeds.closure ({x} : Set X) := by
       simpa [I, Scheme.IdealSheafData.coe_support_vanishingIdeal] using hzsupport
     have hixz : i tx ⤳ i z := by
       have hix : i tx = x := by simpa [i, tx] using I.subschemeι_apply tx

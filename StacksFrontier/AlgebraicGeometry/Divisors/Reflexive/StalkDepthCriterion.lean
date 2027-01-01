@@ -67,7 +67,7 @@ theorem depth_stalk_eq_depth_localizedModule
   let : Module Γ(X, U) N := affineStalkModule F U x hx
   let : Algebra Γ(X, U) T := (X.presheaf.germ U x hx).hom.toAlgebra
   let : IsScalarTower Γ(X, U) T N := IsScalarTower.of_algebraMap_smul fun r z => by
-    change (X.presheaf.germ U x hx).hom r • z = r • z
+    show (X.presheaf.germ U x hx).hom r • z = r • z
     rfl
   let : IsLocalization.AtPrime T p := hU.isLocalization_stalk ⟨x, hx⟩
   let : IsLocalRing T := IsLocalization.AtPrime.isLocalRing T p
@@ -79,7 +79,7 @@ theorem depth_stalk_eq_depth_localizedModule
     e.commutes r
   let : IsScalarTower Γ(X, U) S T := .of_algebraMap_eq fun r => (hcomp r).symm
   let : IsScalarTower Γ(X, U) S N := IsScalarTower.of_algebraMap_smul fun r n => by
-    change algebraMap S T (algebraMap Γ(X, U) S r) • n = algebraMap Γ(X, U) T r • n
+    show algebraMap S T (algebraMap Γ(X, U) S r) • n = algebraMap Γ(X, U) T r • n
     rw [hcomp]
   have hlocM : IsLocalizedModule p.primeCompl (affineGerm F U x hx) :=
     affineGerm_isLocalized F U hU x hx
@@ -92,12 +92,12 @@ theorem depth_stalk_eq_depth_localizedModule
     Module.depth_eq_depth_of_linearEquiv (IsLocalRing.maximalIdeal S) eM'
   have hmax : Ideal.map (algebraMap S T) (IsLocalRing.maximalIdeal S) =
       IsLocalRing.maximalIdeal T := by
-    change Ideal.map e.toRingHom (IsLocalRing.maximalIdeal S) = IsLocalRing.maximalIdeal T
+    show Ideal.map e.toRingHom (IsLocalRing.maximalIdeal S) = IsLocalRing.maximalIdeal T
     exact IsLocalRing.map_ringEquiv_maximalIdeal e.toRingEquiv
   have hdepthST := Module.depth_eq_depth_map_algebraMap
     (A := S) (B := T) e.surjective (IsLocalRing.maximalIdeal S) N
   rw [hmax] at hdepthST
-  change Module.depth T (IsLocalRing.maximalIdeal T) N =
+  show Module.depth T (IsLocalRing.maximalIdeal T) N =
     Module.depth S (IsLocalRing.maximalIdeal S) (LocalizedModule p.primeCompl Γ(F, U))
   rw [← hdepthST, ← hdepthM]
 
@@ -140,7 +140,7 @@ theorem isReflexive_iff_stalk_isReflexive_or_depth_two (X : Scheme.{u}) [IsInteg
     let : Module.Finite Γ(X, U) Γ(F, U) :=
       Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F hU
     refine isReflexive_iff_localized_isReflexive_or_depth_two.2 fun q hq => ?_
-    have hqU : hU.fromSpec ⟨q, hq⟩ ∈ U := (hU.isoSpec.inv ⟨q, hq⟩).property
+    have hqU : hU.fromSpec ⟨q, hq⟩ ∈ U := (hU.isoSpec.inv ⟨q, hq⟩).2
     have hq' : hU.primeIdealOf ⟨hU.fromSpec ⟨q, hq⟩, hqU⟩ = ⟨q, hq⟩ :=
       hU.fromSpec.isOpenEmbedding.injective
         (hU.fromSpec_primeIdealOf ⟨hU.fromSpec ⟨q, hq⟩, hqU⟩)

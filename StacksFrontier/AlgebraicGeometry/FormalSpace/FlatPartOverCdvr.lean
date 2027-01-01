@@ -171,7 +171,7 @@ theorem mem_baseTorsionIdeal {b : B} :
     b ∈ baseTorsionIdeal A B ↔ ∃ a : A, a ≠ 0 ∧ a • b = 0 := by
   constructor
   · rintro ⟨a, ha⟩
-    exact ⟨a.val, nonZeroDivisors.ne_zero a.property, ha⟩
+    exact ⟨a.1, nonZeroDivisors.ne_zero a.2, ha⟩
   · rintro ⟨a, ha, h⟩
     exact ⟨⟨a, mem_nonZeroDivisors_of_ne_zero ha⟩, h⟩
 
@@ -195,7 +195,7 @@ instance isTorsionFree_quotient_baseTorsionIdeal :
   obtain ⟨a', ha', hb⟩ := (mem_baseTorsionIdeal A B).mp (Ideal.Quotient.eq_zero_iff_mem.mp h₁)
   change _ = (0 : B ⧸ baseTorsionIdeal A B)
   refine Ideal.Quotient.eq_zero_iff_mem.mpr ((mem_baseTorsionIdeal A B).mpr
-    ⟨a' * (a : A), mul_ne_zero ha' (nonZeroDivisors.ne_zero a.property), ?_⟩)
+    ⟨a' * (a : A), mul_ne_zero ha' (nonZeroDivisors.ne_zero a.2), ?_⟩)
   rw [mul_smul]
   exact hb
 

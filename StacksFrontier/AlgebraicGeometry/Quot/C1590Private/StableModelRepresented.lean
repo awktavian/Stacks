@@ -56,6 +56,8 @@ The local instance `HasDerivedCategory.standard` in the second half is only ther
 
 open CategoryTheory CategoryTheory.Limits
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
 namespace AlgebraicGeometry.C1590Private
@@ -92,18 +94,18 @@ theorem isIso_structureSharp_schemeSpaceMap {Z W : BigFppfOver B S hS} (f : Z �
   have hV : ∀ V, IsIso (((sheafToPresheaf _ _).map
       (Space.cartesianProjectionSharp B S hS (schemeSpaceMap f) hf)).app V) := by
     intro V
-    change IsIso ((forget₂ CommRingCat.{u} RingCat.{u}).map (Scheme.Γ.map
-      ((BigFppfOver.toScheme B S hS).map (hf.snd V.unop.obj.hom)).op))
+    show IsIso ((forget₂ CommRingCat.{u} RingCat.{u}).map (Scheme.Γ.map
+      ((BigFppfOver.toScheme B S hS).map (hf.snd V.unop.1.hom)).op))
     suffices h : IsIso (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (hf.snd V.unop.obj.hom)).op) from Functor.map_isIso _ _
+        (hf.snd V.unop.1.hom)).op) from Functor.map_isIso _ _
     rw [Scheme.Γ_map_op]
-    obtain ⟨v, hv⟩ : ∃ v : V.unop.obj.left ⟶ W, yoneda.map v = V.unop.obj.hom :=
-      ⟨Yoneda.fullyFaithful.preimage V.unop.obj.hom, Yoneda.fullyFaithful.map_preimage _⟩
-    have hsq : IsPullback (hf.fst' V.unop.obj.hom) (hf.snd V.unop.obj.hom) f v := by
+    obtain ⟨v, hv⟩ : ∃ v : V.unop.1.left ⟶ W, yoneda.map v = V.unop.1.hom :=
+      ⟨Yoneda.fullyFaithful.preimage V.unop.1.hom, Yoneda.fullyFaithful.map_preimage _⟩
+    have hsq : IsPullback (hf.fst' V.unop.1.hom) (hf.snd V.unop.1.hom) f v := by
       rw [← hv]
       exact hf.isPullback_of_map v
     have hve : Etale ((BigFppfOver.toScheme B S hS).map v) :=
-      (Space.presheaf_yoneda_map_etale_iff B S hS v).1 (hv ▸ V.unop.property)
+      (Space.presheaf_yoneda_map_etale_iff B S hS v).1 (hv ▸ V.unop.2)
     have : Flat ((BigFppfOver.toScheme B S hS).map v) := inferInstance
     exact Stacks.Curves.DualizingPullback.isIso_app_of_isIso_unitToPushforwardObjUnit _
       (Scheme.Hom.isIso_unitToPushforwardObjUnit_of_isPullback _
@@ -142,10 +144,10 @@ theorem isZero_firstDirectImage_schemeSpaceMap_of_isAffine {Z W : BigFppfOver B 
     rw [Space.chartScheme_idEtaleChart]
     infer_instance
   have hsurj : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u})
-      (BigFppfOver.toScheme B integerBase hZ)).presheaf A.obj.hom :=
+      (BigFppfOver.toScheme B integerBase hZ)).presheaf A.1.hom :=
     presheaf_id_of_iso B integerBase hZ _ (fun _ _ g hg => by
       have : IsIso g := hg
-      change Surjective ((BigFppfOver.toScheme B integerBase hZ).map g)
+      show Surjective ((BigFppfOver.toScheme B integerBase hZ).map g)
       infer_instance) W
   have hqc := Space.isQuasiCompact_yoneda_map_of_quasiCompact B integerBase hZ f inferInstance
   have hqs := (Space.isQuasiSeparated_yoneda_map_iff B integerBase hZ f).2 inferInstance
@@ -172,14 +174,14 @@ theorem isZero_firstDirectImage_schemeSpaceMap_of_isAffine {Z W : BigFppfOver B 
         ((Stacks.DerivedIndexing.isZero_rightDerived_obj_iff _ 1 _).1 hRg))
   let M := Space.structureSheafModule B integerBase hZ (schemeSpace Z)
   have hM : M.IsQuasicoherentOnSite := SheafOfModules.isQuasicoherentOnSite_unit _
-  have e : Space.restrictToChart B integerBase hZ (schemeSpace Z).property M T ≅
+  have e : Space.restrictToChart B integerBase hZ (schemeSpace Z).2 M T ≅
       SheafOfModules.unit (Space.chartScheme T).ringCatSheaf :=
-    Space.restrictToChartIsoRestrictToChartScheme B integerBase hZ (schemeSpace Z).property M T ≪≫
-      Space.restrictToChartSchemeUnitIso B integerBase hZ _ (schemeSpace Z).property T
-  have := Space.hasInjectiveResolutions_modules B integerBase hZ (schemeSpace Z).obj
-    (schemeSpace Z).property
+    Space.restrictToChartIsoRestrictToChartScheme B integerBase hZ (schemeSpace Z).2 M T ≪≫
+      Space.restrictToChartSchemeUnitIso B integerBase hZ _ (schemeSpace Z).2 T
+  have := Space.hasInjectiveResolutions_modules B integerBase hZ (schemeSpace Z).1
+    (schemeSpace Z).2
   exact Space.isZero_rightDerived_modulePushforward_of_isZero_chart B integerBase hZ
-    (schemeSpaceMap f) hρ hqc hqs A hA hsurj M hM 1
+    (schemeSpaceMap f) hρ hqc hqs A hA hsurj M hM 1 one_pos
     (Space.isZero_rightDerived_evaluation_chartSpace_of_isZero_hgroup_restrictToChart T M hM 1
       one_pos (hH.of_iso ((Hfunctor (Space.chartScheme T).ringCatSheaf ⊤ 1).mapIso e)))
 
@@ -230,13 +232,12 @@ theorem isZero_firstDirectImage_schemeSpaceMap {Z W : BigFppfOver B integerBase 
     IsZero (firstDirectImage B hZ (schemeSpaceMap f)) := by
   let T := BigFppfOver.toScheme B integerBase hZ
   let Wj : (T.obj W).affineOpens → BigFppfOver B integerBase hZ := fun j =>
-    BigFppfOver.siteObjectOver B integerBase hZ W (B.contains_of_mono j.val.ι
-        W.left.property) j.val.ι
+    BigFppfOver.siteObjectOver B integerBase hZ W (B.contains_of_mono j.1.ι W.left.2) j.1.ι
   let gj : ∀ j, Wj j ⟶ W := fun j =>
-    BigFppfOver.siteMapOver B integerBase hZ W (B.contains_of_mono j.val.ι W.left.property) j.val.ι
+    BigFppfOver.siteMapOver B integerBase hZ W (B.contains_of_mono j.1.ι W.left.2) j.1.ι
   have hcov := isEtaleCovering_yoneda_map B integerBase hZ gj
     (fun j => by
-      change Etale j.val.ι
+      show Etale j.1.ι
       infer_instance)
     (fun w => by
       obtain ⟨_, ⟨j, hja, rfl⟩, hwj, -⟩ :=
@@ -249,13 +250,13 @@ theorem isZero_firstDirectImage_schemeSpaceMap {Z W : BigFppfOver B integerBase 
     (fun j => schemeSpaceMap (pullback.snd f (gj j))) hcov (fun j => ?_) (fun j => ?_)
   · refine IsPullback.of_map (ObjectProperty.ι _) (ObjectProperty.hom_ext _ ?_)
       ((IsPullback.of_hasPullback f (gj j)).map yoneda)
-    change yoneda.map (pullback.fst f (gj j)) ≫ yoneda.map f =
+    show yoneda.map (pullback.fst f (gj j)) ≫ yoneda.map f =
       yoneda.map (pullback.snd f (gj j)) ≫ yoneda.map (gj j)
     rw [← Functor.map_comp, ← Functor.map_comp, pullback.condition]
   · have hsq := (IsPullback.of_hasPullback f (gj j)).map T
-    have : IsAffine (T.obj (Wj j)) := j.property
+    have : IsAffine (T.obj (Wj j)) := j.2
     have : Flat (T.map (gj j)) := by
-      change Flat j.val.ι
+      show Flat j.1.ι
       infer_instance
     have : QuasiCompact (T.map (pullback.snd f (gj j))) :=
       MorphismProperty.of_isPullback hsq inferInstance

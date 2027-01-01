@@ -97,9 +97,9 @@ private theorem exists_comp_eq_of_isPullback_yoneda {P Q R' Z : BigFppfOver B S 
 /-- **The base change of a chart square along a morphism of charts.** Given two charts of `X`
 with their cartesian squares over a subfunctor `G` and a morphism `w` of charts, the reductions
 are related by a morphism `m` making `W₂₀ = W₂ ×_{W₁} W₁₀`. -/
-theorem exists_reduction_hom {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
-    {W₁ W₂ W₁₀ W₂₀ : BigFppfOver B S hS} {c₁ : yoneda.obj W₁ ⟶ X.obj}
-    {c₂ : yoneda.obj W₂ ⟶ X.obj} (w : W₂ ⟶ W₁) (hw : yoneda.map w ≫ c₁ = c₂)
+theorem exists_reduction_hom {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+    {W₁ W₂ W₁₀ W₂₀ : BigFppfOver B S hS} {c₁ : yoneda.obj W₁ ⟶ X.1}
+    {c₂ : yoneda.obj W₂ ⟶ X.1} (w : W₂ ⟶ W₁) (hw : yoneda.map w ≫ c₁ = c₂)
     {j₁ : W₁₀ ⟶ W₁} {q₁ : yoneda.obj W₁₀ ⟶ G.toFunctor}
     (h₁ : IsPullback q₁ (yoneda.map j₁) G.ι c₁)
     {j₂ : W₂₀ ⟶ W₂} {q₂ : yoneda.obj W₂₀ ⟶ G.toFunctor}
@@ -121,11 +121,11 @@ surjective étale chart with `V` affine and `U = V ×_X G`. Then every regular f
 `T_G` is the restriction to `U` of a regular function `b` on `V` whose two pullbacks along any
 pair of maps into `V` agreeing over `X` are equal. -/
 theorem exists_lift_invariant_of_isFiniteOrderThickening
-    (X : AlgebraicSpaces B S hS) (G : Subfunctor X.obj) (hG : IsFiniteOrderThickening B S hS X G)
+    (X : AlgebraicSpaces B S hS) (G : Subfunctor X.1) (hG : IsFiniteOrderThickening B S hS X G)
     {TG : BigFppfOver B S hS} (hTG : IsAffine ((BigFppfOver.toScheme B S hS).obj TG))
     (eG : G.toFunctor ≅ yoneda.obj TG)
     {V : BigFppfOver B S hS} (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
-    (φ : yoneda.obj V ⟶ X.obj)
+    (φ : yoneda.obj V ⟶ X.1)
     (hφs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
     (hφe : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -280,7 +280,7 @@ theorem exists_lift_invariant_of_isFiniteOrderThickening
     hKs hKt hL (Scheme.Hom.flat_appTop _) (Scheme.Hom.flat_appTop _) hnil P1 P2 a
   refine ⟨b, hπ, fun W r₁ r₂ hr => ?_⟩
   obtain ⟨h, hh₁, hh₂⟩ := exists_comp_eq_of_isPullback_yoneda B S hS hpb r₁ r₂ hr
-  change ((BigFppfOver.toScheme B S hS).map r₁).appTop.hom b =
+  show ((BigFppfOver.toScheme B S hS).map r₁).appTop.hom b =
     ((BigFppfOver.toScheme B S hS).map r₂).appTop.hom b
   rw [← hh₁, ← hh₂, appTop_hom_comp, appTop_hom_comp, RingHom.comp_apply, RingHom.comp_apply,
     hst]

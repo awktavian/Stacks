@@ -67,7 +67,7 @@ private lemma isMaximal_comap_mapIntegralClosure
     IsScalarTower.of_algebraMap_eq fun x ↦ (f.mapIntegralClosure.commutes x).symm
   let : Algebra.IsIntegral (integralClosure A K) (integralClosure A L) :=
     Algebra.IsIntegral.tower_top A
-  exact Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := integralClosure A K) P
+  exact Ideal.isMaximal_comap_of_isIntegral_of_isMaximal P
 
 /-- The inertia group at a maximal ideal is closed in the Krull topology. -/
 private lemma inertia_isClosed
@@ -90,7 +90,7 @@ private lemma inertia_isClosed
   · intro τ hτ hτI
     have hsmul : τ • b = σ • b := by
       apply Subtype.ext
-      change ((galRestrict A K L (integralClosure A L) τ) b : L) =
+      show ((galRestrict A K L (integralClosure A L) τ) b : L) =
         ((galRestrict A K L (integralClosure A L) σ) b : L)
       exact (algebraMap_galRestrict_apply (A := A) (K := K) (L := L)
         (B := integralClosure A L) τ b).trans
@@ -155,7 +155,7 @@ private lemma finite_tame_properties
   obtain ⟨_, _, _, _, hcard, θcan, _⟩ :=
     IsDiscreteValuationRing.canonicalInertiaCharacter_spec.{_, _, _, 0} A K L P
   have hn : 0 < n := by
-    change 0 < IsDiscreteValuationRing.tameRamificationIndex A L P
+    show 0 < IsDiscreteValuationRing.tameRamificationIndex A L P
     rw [← hcard]
     exact Nat.card_pos
   refine ⟨hn, ?_, ?_⟩
@@ -270,7 +270,7 @@ private lemma inertia_restriction_surjective
   let resI : P.inertia Gal(L/K) →* q.inertia Gal(F/K) :=
     (res.comp (P.inertia Gal(L/K)).subtype).codRestrict _ (by
       intro σ
-      change res (σ : Gal(L/K)) ∈ (q.inertia Gal(F/K) : Set Gal(F/K))
+      show res (σ : Gal(L/K)) ∈ (q.inertia Gal(F/K) : Set Gal(F/K))
       rw [← hImage]
       exact ⟨σ, σ.property, rfl⟩)
   refine ⟨resI, ?_, ?_⟩
@@ -311,7 +311,7 @@ private lemma stabilizer_restriction
   dsimp only
   intro τ
   have hτ : res (τ : Gal(L/K)) ∈ MulAction.stabilizer Gal(F/K) q := by
-    change res (τ : Gal(L/K)) ∈
+    show res (τ : Gal(L/K)) ∈
       (MulAction.stabilizer Gal(F/K) q : Set Gal(F/K))
     rw [← hImage]
     exact ⟨τ, τ.property, rfl⟩
@@ -339,7 +339,7 @@ private lemma mapIntegralClosure_restrict_smul
     IsIntegralClosure.MulSemiringAction A K F (integralClosure A F)
   intro g x
   apply Subtype.ext
-  change algebraMap F L (algebraMap (integralClosure A F) F
+  show algebraMap F L (algebraMap (integralClosure A F) F
       (galRestrict A K F (integralClosure A F)
         (AlgEquiv.restrictNormal g (F : IntermediateField K L)) x)) =
     algebraMap (integralClosure A L) L
@@ -387,7 +387,7 @@ private lemma quotientMap_quotientEquiv
   intro τ τF hτF z
   induction z using Quotient.inductionOn with
   | _ x =>
-      change Ideal.Quotient.mk P ((τ : Gal(L/K)) • f x) =
+      show Ideal.Quotient.mk P ((τ : Gal(L/K)) • f x) =
         Ideal.Quotient.mk P (f ((τF : Gal(F/K)) • x))
       apply congrArg (Ideal.Quotient.mk P)
       symm
@@ -442,7 +442,7 @@ private lemma finite_tame_character_apply
       integralClosure A L ⧸ P) =
       (Ideal.quotientMap P f.toRingHom le_rfl)
         ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q
-          ((inertia_restriction_surjective A K L P F).choose σ)).val.val) := by
+          ((inertia_restriction_surjective A K L P F).choose σ)).1.1) := by
   intro σ
   rfl
 
@@ -472,7 +472,7 @@ private lemma finite_tame_character_pow
     IsIntegralClosure.MulSemiringAction A K F (integralClosure A F)
   let ζ := IsDiscreteValuationRing.canonicalInertiaCharacter A K F q
     ((inertia_restriction_surjective A K L P F).choose σ)
-  change (Units.map (Ideal.quotientMap P f.toRingHom le_rfl).toMonoidHom
+  show (Units.map (Ideal.quotientMap P f.toRingHom le_rfl).toMonoidHom
     (ζ : (integralClosure A F ⧸ q)ˣ)) ^
       IsDiscreteValuationRing.tameRamificationIndex A F q = 1
   rw [← map_pow]
@@ -540,21 +540,21 @@ private lemma finite_tame_character_le
     apply Subtype.ext
     have hσG := (inertia_restriction_surjective A K L P G).choose_spec.2 σ
     have hσF := (inertia_restriction_surjective A K L P F).choose_spec.2 σ
-    change (resI σG : Gal(F/K)) = (σF : Gal(F/K))
+    show (resI σG : Gal(F/K)) = (σF : Gal(F/K))
     rw [hresI σG, hσG, hσF]
     exact (IsScalarTower.AlgEquiv.restrictNormalHom_comp_apply F G
       (σ : Gal(L/K))).symm
   have hlevel :
       (algebraMap (integralClosure A F ⧸ qF) (integralClosure A G ⧸ qG))
-        ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F qF σF).val.val) =
-      ((IsDiscreteValuationRing.canonicalInertiaCharacter A K G qG σG).val.val) ^
+        ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F qF σF).1.1) =
+      ((IsDiscreteValuationRing.canonicalInertiaCharacter A K G qG σG).1.1) ^
         (IsDiscreteValuationRing.tameRamificationIndex A G qG /
           IsDiscreteValuationRing.tameRamificationIndex A F qF) := by
     have he := hroot (IsDiscreteValuationRing.canonicalInertiaCharacter A K G qG σG)
     rw [hchar σG, hσ] at he
     convert he using 1 <;> rfl
   apply Units.ext
-  change ((finite_tame_character A K L P F σ : (integralClosure A L ⧸ P)ˣ) :
+  show ((finite_tame_character A K L P F σ : (integralClosure A L ⧸ P)ˣ) :
       integralClosure A L ⧸ P) =
     ((finite_tame_character A K L P G σ : (integralClosure A L ⧸ P)ˣ) :
       integralClosure A L ⧸ P) ^
@@ -564,20 +564,20 @@ private lemma finite_tame_character_le
   simp only [finite_tame_character_apply A K L P G σ]
   calc
     (Ideal.quotientMap P fFL.toRingHom le_rfl)
-        ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F qF σF).val.val) =
+        ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F qF σF).1.1) =
       (Ideal.quotientMap P fGL.toRingHom le_rfl)
         ((algebraMap (integralClosure A F ⧸ qF) (integralClosure A G ⧸ qG))
-          ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F qF σF).val.val)) := by
+          ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F qF σF).1.1)) := by
             rw [hcomp]
             rfl
     _ = (Ideal.quotientMap P fGL.toRingHom le_rfl)
-        (((IsDiscreteValuationRing.canonicalInertiaCharacter A K G qG σG).val.val) ^
+        (((IsDiscreteValuationRing.canonicalInertiaCharacter A K G qG σG).1.1) ^
           (IsDiscreteValuationRing.tameRamificationIndex A G qG /
             IsDiscreteValuationRing.tameRamificationIndex A F qF)) :=
               congrArg _ hlevel
     _ = _ :=
       map_pow (Ideal.quotientMap P fGL.toRingHom le_rfl)
-        ((IsDiscreteValuationRing.canonicalInertiaCharacter A K G qG σG).val.val)
+        ((IsDiscreteValuationRing.canonicalInertiaCharacter A K G qG σG).1.1)
         (IsDiscreteValuationRing.tameRamificationIndex A G qG /
           IsDiscreteValuationRing.tameRamificationIndex A F qF)
 
@@ -636,16 +636,16 @@ private lemma finite_tame_character_surjective
     (inertia_restriction_surjective A K L P F).choose_spec.1 σF
   have hcan : IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF = ξ ^ i := by
     rw [← hθ σF]
-    change θcan ((QuotientGroup.mk'
+    show θcan ((QuotientGroup.mk'
       (IsDiscreteValuationRing.wildInertiaGroup A K F q)) σF) = ξ ^ i
     rw [hσF, ht]
   refine ⟨σ, ?_⟩
   apply Units.ext
   rw [finite_tame_character_apply A K L P F σ]
-  change φ ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q
-    ((inertia_restriction_surjective A K L P F).choose σ)).val.val) = ζ.val
+  show φ ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q
+    ((inertia_restriction_surjective A K L P F).choose σ)).1.1) = ζ.val
   rw [hσ, hcan]
-  change φ (z ^ i) = ζ.val
+  show φ (z ^ i) = ζ.val
   rw [map_pow]
   exact hzi
 
@@ -685,7 +685,7 @@ private lemma finite_tame_character_eq_one_iff
   have hmap : Function.Injective
       (Units.map (Ideal.quotientMap P f.toRingHom le_rfl).toMonoidHom) :=
     Units.map_injective Ideal.quotientMap_injective
-  change (Units.map (Ideal.quotientMap P f.toRingHom le_rfl).toMonoidHom
+  show (Units.map (Ideal.quotientMap P f.toRingHom le_rfl).toMonoidHom
     (((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q) σF :
       rootsOfUnity (IsDiscreteValuationRing.tameRamificationIndex A F q)
         (integralClosure A F ⧸ q)) : (integralClosure A F ⧸ q)ˣ)) = 1 ↔ _
@@ -812,11 +812,11 @@ private lemma finite_tame_character_conj
   let QF := Ideal.quotientEquiv q q
     ((MulSemiringAction.toRingEquiv Gal(F/K) (integralClosure A F))
       (τF : Gal(F/K))) τF.property.symm
-  change φ ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q ρF).val.val) =
-    QL (φ ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).val.val))
+  show φ ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q ρF).1.1) =
+    QL (φ ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).1.1))
   rw [hcan]
-  change φ (QF ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).val.val)) =
-    QL (φ ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).val.val))
+  show φ (QF ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).1.1)) =
+    QL (φ ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).1.1))
   exact (quotientMap_quotientEquiv A K L P F τ τF hτF _).symm
 
 /-- The wild inertia group at a finite Galois subextension is a normal subgroup of the
@@ -1019,7 +1019,7 @@ private lemma inertia_subgroup_isPGroup_of_wild
     intro σ hσ
     have hfix : ((σ : P.inertia Gal(L/K)) : Gal(L/K)) ∈
         (E.fixingSubgroup : Set Gal(L/K)) := by
-      change ((σ : P.inertia Gal(L/K)) : Gal(L/K)) ∈ E.fixingSubgroup
+      show ((σ : P.inertia Gal(L/K)) : Gal(L/K)) ∈ E.fixingSubgroup
       rw [IntermediateField.mem_fixingSubgroup_iff]
       intro x hx
       have hres := (inertia_restriction_surjective A K L P F).choose_spec.2
@@ -1148,7 +1148,7 @@ private lemma exists_inertia_of_compatible_family
     {σ | finite_tame_character A K L P F σ = c F}
   have hmono (F G : FiniteGaloisIntermediateField K L) (h : F ≤ G) : t G ⊆ t F := by
     intro σ hσ
-    change finite_tame_character A K L P F σ = c F
+    show finite_tame_character A K L P F σ = c F
     rw [finite_tame_character_le A K L P F G h σ]
     rw [show finite_tame_character A K L P G σ = c G from hσ]
     exact hcompat F G h
@@ -1233,12 +1233,12 @@ public theorem exists_tameInertiaCharacter
           letI : q.IsMaximal := hq
           n ∣ IsDiscreteValuationRing.tameRamificationIndex A F q) ∧
       ∃ θ : I →* (∀ _ : S, (B ⧸ P)ˣ),
-        (∀ σ : I, ∀ n : S, (θ σ n) ^ n.val = 1) ∧
-        (∀ σ : I, ∀ n m : S, n.val ∣ m.val →
-          (θ σ m) ^ (m.val / n.val) = θ σ n) ∧
+        (∀ σ : I, ∀ n : S, (θ σ n) ^ n.1 = 1) ∧
+        (∀ σ : I, ∀ n m : S, n.1 ∣ m.1 →
+          (θ σ m) ^ (m.1 / n.1) = θ σ n) ∧
         (∀ f : ∀ _ : S, (B ⧸ P)ˣ,
-          (∀ n : S, (f n) ^ n.val = 1) →
-          (∀ n m : S, n.val ∣ m.val → (f m) ^ (m.val / n.val) = f n) →
+          (∀ n : S, (f n) ^ n.1 = 1) →
+          (∀ n m : S, n.1 ∣ m.1 → (f m) ^ (m.1 / n.1) = f n) →
           ∃ σ : I, θ σ = f) ∧
         (∀ τ : D, ∀ σ : I,
           ∃ ρ : I,
@@ -1271,7 +1271,7 @@ public theorem exists_tameInertiaCharacter
                   ((θ σ ⟨IsDiscreteValuationRing.tameRamificationIndex A F q, hF⟩ :
                     (B ⧸ P)ˣ) : B ⧸ P) =
                     (Ideal.quotientMap P f.toRingHom le_rfl)
-                      ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).val.val)) ∧
+                      ((IsDiscreteValuationRing.canonicalInertiaCharacter A K F q σF).1.1)) ∧
         (∀ σ : I, σ ∈ θ.ker ↔
           ∀ (F : FiniteGaloisIntermediateField K L),
             let C := integralClosure A F
@@ -1330,31 +1330,31 @@ public theorem exists_tameInertiaCharacter
     · exact hF.trans (finite_tame_dvd_of_le A K L P F (F ⊔ G) le_sup_left)
     · exact hG.trans (finite_tame_dvd_of_le A K L P G (F ⊔ G) le_sup_right)
   · let stage (m : S) : FiniteGaloisIntermediateField K L :=
-      Classical.choose m.property.2
-    have hstage (m : S) : m.val ∣ n (stage m) :=
-      Classical.choose_spec m.property.2
+      Classical.choose m.2.2
+    have hstage (m : S) : m.1 ∣ n (stage m) :=
+      Classical.choose_spec m.2.2
     let θ : P.inertia Gal(L/K) →* (∀ m : S, (B ⧸ P)ˣ) := {
       toFun := fun σ m ↦
-        finite_tame_character A K L P (stage m) σ ^ (n (stage m) / m.val)
+        finite_tame_character A K L P (stage m) σ ^ (n (stage m) / m.1)
       map_one' := by
         funext m
         simp
       map_mul' := by
         intro σ τ
         funext m
-        change finite_tame_character A K L P (stage m) (σ * τ) ^
-          (n (stage m) / m.val) =
-          finite_tame_character A K L P (stage m) σ ^ (n (stage m) / m.val) *
-          finite_tame_character A K L P (stage m) τ ^ (n (stage m) / m.val)
+        show finite_tame_character A K L P (stage m) (σ * τ) ^
+          (n (stage m) / m.1) =
+          finite_tame_character A K L P (stage m) σ ^ (n (stage m) / m.1) *
+          finite_tame_character A K L P (stage m) τ ^ (n (stage m) / m.1)
         rw [map_mul]
         exact mul_pow
           (finite_tame_character A K L P (stage m) σ)
           (finite_tame_character A K L P (stage m) τ)
-          (n (stage m) / m.val)
+          (n (stage m) / m.1)
     }
     have hθ_stage (σ : P.inertia Gal(L/K)) (m : S)
-        (F : FiniteGaloisIntermediateField K L) (hm : m.val ∣ n F) :
-        θ σ m = finite_tame_character A K L P F σ ^ (n F / m.val) := by
+        (F : FiniteGaloisIntermediateField K L) (hm : m.1 ∣ n F) :
+        θ σ m = finite_tame_character A K L P F σ ^ (n F / m.1) := by
       let E := stage m ⊔ F
       have hstageE : n (stage m) ∣ n E :=
         finite_tame_dvd_of_le A K L P (stage m) E le_sup_left
@@ -1362,16 +1362,16 @@ public theorem exists_tameInertiaCharacter
         finite_tame_dvd_of_le A K L P F E le_sup_right
       calc
         θ σ m = finite_tame_character A K L P (stage m) σ ^
-            (n (stage m) / m.val) := rfl
+            (n (stage m) / m.1) := rfl
         _ = (finite_tame_character A K L P E σ ^
-            (n E / n (stage m))) ^ (n (stage m) / m.val) := by
+            (n E / n (stage m))) ^ (n (stage m) / m.1) := by
               rw [finite_tame_character_le A K L P (stage m) E le_sup_left σ]
-        _ = finite_tame_character A K L P E σ ^ (n E / m.val) := by
+        _ = finite_tame_character A K L P E σ ^ (n E / m.1) := by
               rw [← pow_mul, ← div_chain (hstage m) hstageE]
         _ = (finite_tame_character A K L P E σ ^ (n E / n F)) ^
-            (n F / m.val) := by
+            (n F / m.1) := by
               rw [← pow_mul, ← div_chain hm hFE]
-        _ = finite_tame_character A K L P F σ ^ (n F / m.val) := by
+        _ = finite_tame_character A K L P F σ ^ (n F / m.1) := by
               rw [finite_tame_character_le A K L P F E le_sup_right σ]
     have hθ_ker_all (σ : P.inertia Gal(L/K)) :
         σ ∈ θ.ker ↔
@@ -1396,16 +1396,16 @@ public theorem exists_tameInertiaCharacter
         simp [hc]
     refine ⟨θ, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro σ m
-      change (finite_tame_character A K L P (stage m) σ ^
-        (n (stage m) / m.val)) ^ m.val = 1
+      show (finite_tame_character A K L P (stage m) σ ^
+        (n (stage m) / m.1)) ^ m.1 = 1
       rw [← pow_mul, Nat.div_mul_cancel (hstage m)]
       exact finite_tame_character_pow A K L P (stage m) σ
     · intro σ m k hmk
-      have hmstage : m.val ∣ n (stage k) := hmk.trans (hstage k)
+      have hmstage : m.1 ∣ n (stage k) := hmk.trans (hstage k)
       rw [hθ_stage σ m (stage k) hmstage]
-      change (finite_tame_character A K L P (stage k) σ ^
-        (n (stage k) / k.val)) ^ (k.val / m.val) =
-          finite_tame_character A K L P (stage k) σ ^ (n (stage k) / m.val)
+      show (finite_tame_character A K L P (stage k) σ ^
+        (n (stage k) / k.1)) ^ (k.1 / m.1) =
+          finite_tame_character A K L P (stage k) σ ^ (n (stage k) / m.1)
       rw [← pow_mul, ← div_chain hmk (hstage k)]
     · intro f hf_pow hf_compat
       let hnF (F : FiniteGaloisIntermediateField K L) : n F ∈ S :=

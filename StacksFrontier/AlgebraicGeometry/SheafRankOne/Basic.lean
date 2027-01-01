@@ -111,8 +111,7 @@ draft copy, so the choice is lossless.
 Both spellings of the structure sheaf of a scheme are served, which matters because instance
 search is syntactic even where the two are definitionally equal. The scheme corollary gives the
 conclusion at `R := X.ringCatSheaf`, the spelling of `AlgebraicGeometry.Scheme.Modules` and of the
-tagged statements; applying the ringed-space theorem to `X.toRingedSpace` with
-`h𝒪 := X.ringCatSheaf.2` gives
+tagged statements; applying the ringed-space theorem to `X.toRingedSpace` with `h𝒪 := X.ringCatSheaf.2` gives
 it at `R := Stacks.SheafOfModules.TensorSheafification.structureSheaf X.presheaf X.ringCatSheaf.2`,
   the spelling in which the
 `InvertibleLocallyFree` bridges to Stacks Tag 05P2's consequences are stated.
@@ -136,12 +135,9 @@ handled with ordinary tactics.
   `implicit` transparency. Consequently `rw [Functor.map_comp]` on it fails. The fix is to avoid
   functoriality of the composite altogether and use multiplicativity of the morphism property:
   `MorphismProperty.comp_mem` matches the goal syntactically and never re-checks the composite.
-  The sheafification unit is written `(tensorLeftFunctorUniversal …).ι.app M`, the unit of the
-  sealed `Stacks.SheafOfModules.Tensor.sheafificationAdjunction`, at the type that composes with
-  `e.hom.val`; it is not Mathlib's unit
-  `Stacks.SheafOfModules.TensorSheafification.toSheafify …`, so the fact that Mathlib's
-  sheafification inverts it comes from the sealed `sheafification_map_unit_isIso` through
-  `Stacks.SheafOfModules.Tensor.isIso_sheafification_map_iff`.
+  The sheafification unit is written `(tensorLeftFunctorUniversal …).ι.app M` rather than
+  `Stacks.SheafOfModules.TensorSheafification.toSheafify …` — the same term, but stated at the type
+    that composes with `e.hom.val`.
 * `(𝟙_ (PresheafOfModulesOfCommRing 𝒪)).obj U` has the carrier of `𝒪.obj U` but is not it
   syntactically, so the numeral `1` does not elaborate at that type; the unit section is written
   `(1 : 𝒪.obj U)` with an explicit ascription.
@@ -152,8 +148,8 @@ the module universe to be `max u v w`, because its dual quantifies over objects 
 the site. That is why the geometric sections are stated for `RingedSpace.{u, u}` — carrier and
 rings in one universe — which is what `Scheme.{u}` provides and what collapses `max u v w` to `u`.
 `RingedSpace` has two universe parameters, so `RingedSpace.{u}` leaves the second free. Whether
-that is fatal depends on how the structure sheaf is then written. At the
-`Stacks.SheafOfModules.TensorSheafification.structureSheaf X.presheaf h𝒪` spelling used here the
+that is fatal depends on how the structure sheaf is then written. At the `Stacks.SheafOfModules.TensorSheafification.structureSheaf
+  X.presheaf h𝒪` spelling used here the
 carrier universe is never mentioned, nothing collapses it, and the sheafification instances for the
 site are indeed not found. At the one-universe `structureSheaf` of
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafHomLeftExact`, which sends a
@@ -309,7 +305,7 @@ theorem eq_zero_of_contract_eq_zero
       ((congrArg (pairLeft η (op W) (L.map g.op (L.map f m))) h0).trans
         (map_zero (pairLeft η (op W) (L.map g.op (L.map f m)))))
   rw [map_zero]
-  change L.map g.op l = 0
+  show L.map g.op l = 0
   exact hum.smul_left_cancel.mp (h1.trans (smul_zero _).symm)
 
 /-- Contraction against a section with a unit value is bijective, over every restriction: the
@@ -377,9 +373,7 @@ theorem exists_localIso_of_isInvertible (L : SheafOfModules.{w} (structureSheaf 
   obtain ⟨M, ⟨e⟩⟩ : ∃ M, Nonempty (F.obj M ≅ SheafOfModules.unit (structureSheaf 𝒪 h𝒪)) :=
     ⟨_, ⟨F.objObjPreimageIso _⟩⟩
   have h1 : IsIso ((sheafify 𝒪 h𝒪).map ((tensorLeftFunctorUniversal 𝒪 h𝒪 L).ι.app M)) :=
-    (Stacks.SheafOfModules.Tensor.isIso_sheafification_map_iff
-      (R := ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩) _).1
-      (Stacks.SheafOfModules.Tensor.sheafification_map_unit_isIso _ _)
+    isIso_sheafify_map_toSheafify 𝒪 h𝒪 (L.val ⊗ M.val)
   have h3 : IsIso ((sheafify 𝒪 h𝒪).map e.hom.val) :=
     inferInstanceAs (IsIso ((sheafify 𝒪 h𝒪).mapIso
       ((SheafOfModules.forget (structureSheaf 𝒪 h𝒪)).mapIso e)).hom)
@@ -388,7 +382,7 @@ theorem exists_localIso_of_isInvertible (L : SheafOfModules.{w} (structureSheaf 
   refine ⟨M.val, (tensorLeftFunctorUniversal 𝒪 h𝒪 L).ι.app M ≫ e.hom.val, ?_⟩
   refine (MorphismProperty.inverseImage_iff J.W
     (PresheafOfModules.toPresheaf (structureRingPresheaf 𝒪)) _).1 ?_
-  change J.W.inverseImage (PresheafOfModules.toPresheaf (structureSheaf 𝒪 h𝒪).obj) _
+  show J.W.inverseImage (PresheafOfModules.toPresheaf (structureSheaf 𝒪 h𝒪).obj) _
   refine MorphismProperty.comp_mem _ _ _ ?_ ?_
   all_goals rw [hEq]
   exacts [h1, h3]
@@ -548,9 +542,9 @@ rings, so the hypothesis of the ringed-space statement is automatic. The structu
 `X.ringCatSheaf`, which is how `AlgebraicGeometry.SheafOfModules.IsInvertible` is applied elsewhere
 in this repository. -/
 theorem isFiniteLocallyFreeOfRank_one_of_isInvertible_scheme (X : Scheme.{u})
-    (M : SheafOfModules.{u} X.ringCatSheaf) [IsInvertible X.presheaf X.ringCatSheaf.property M] :
+    (M : SheafOfModules.{u} X.ringCatSheaf) [IsInvertible X.presheaf X.ringCatSheaf.2 M] :
     IsFiniteLocallyFreeOfRank (R := X.ringCatSheaf) M 1 :=
-  isFiniteLocallyFreeOfRank_one_of_isInvertible (X := X.toRingedSpace) X.ringCatSheaf.property M
+  isFiniteLocallyFreeOfRank_one_of_isInvertible (X := X.toRingedSpace) X.ringCatSheaf.2 M
 
 end Scheme
 

@@ -71,7 +71,7 @@ theorem comap_inf_of_flat (q : T ⟶ Y) [Flat q] (I J : Y.IdealSheafData) :
     (I ⊓ J).comap q = I.comap q ⊓ J.comap q := by
   refine le_antisymm (le_inf (comap_mono q inf_le_left) (comap_mono q inf_le_right)) ?_
   refine le_of_iSup_eq_top
-    (fun p : {p : Y.affineOpens × T.affineOpens // p.2.val ≤ q ⁻¹ᵁ p.1.val} => p.val.2) ?_ ?_
+    (fun p : {p : Y.affineOpens × T.affineOpens // p.2.1 ≤ q ⁻¹ᵁ p.1.1} => p.1.2) ?_ ?_
   · refine eq_top_iff.mpr fun x _ => ?_
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (q x)) isOpen_univ
@@ -80,13 +80,13 @@ theorem comap_inf_of_flat (q : T ⟶ Y) [Flat q] (I J : Y.IdealSheafData) :
         (q ⁻¹ᵁ U).isOpen
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨(⟨U, hU⟩, ⟨V, hV⟩), hVU⟩, hxV⟩
   · rintro ⟨⟨U, V⟩, h⟩
-    change (I.comap q).ideal V ⊓ (J.comap q).ideal V ≤ ((I ⊓ J).comap q).ideal V
+    show (I.comap q).ideal V ⊓ (J.comap q).ideal V ≤ ((I ⊓ J).comap q).ideal V
     rw [Stacks.IdealSheaf.ideal_comap_appLE I q U V h,
       Stacks.IdealSheaf.ideal_comap_appLE J q U V h,
       Stacks.IdealSheaf.ideal_comap_appLE (I ⊓ J) q U V h]
     let := (q.appLE U V h).hom.toAlgebra
-    have : Module.Flat Γ(Y, U.val) Γ(T, V.val) := q.flat_appLE U.property V.property h
-    exact (map_inf_of_flat (S := Γ(T, V.val)) (I.ideal U) (J.ideal U)).ge
+    have : Module.Flat Γ(Y, U.1) Γ(T, V.1) := q.flat_appLE U.2 V.2 h
+    exact (map_inf_of_flat (S := Γ(T, V.1)) (I.ideal U) (J.ideal U)).ge
 
 /-- **The inverse image along a flat morphism commutes with finite infima of sheaves of
 ideals.** -/

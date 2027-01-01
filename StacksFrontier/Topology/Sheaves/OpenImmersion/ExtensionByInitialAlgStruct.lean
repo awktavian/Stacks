@@ -61,19 +61,6 @@ as an open in `X`. -/
 noncomputable def opensFunctor (X : TopCat.{u}) (U : Opens X) : Opens (U : Type _) ⥤ Opens X :=
   IsOpenMap.functor (f := openInclusion X U) U.isOpen.isOpenMap_subtype_val
 
-/-- Pointwise left Kan extensions along `(opensFunctor X U).op` exist when `C` has colimits.
-Stated explicitly: since Lean v4.35.0 the instance search for the `∀ F` form times out. -/
-instance opensFunctor_op_hasPointwiseLeftKanExtension (X : TopCat.{u}) (U : Opens X)
-    {C : Type u} [Category.{u} C] [HasColimits C] (F : (Opens (U : Type _))ᵒᵖ ⥤ C) :
-    (opensFunctor X U).op.HasPointwiseLeftKanExtension F :=
-  fun _ => inferInstance
-
-/-- Left Kan extensions along `(opensFunctor X U).op` exist when `C` has colimits. -/
-instance opensFunctor_op_hasLeftKanExtension (X : TopCat.{u}) (U : Opens X)
-    {C : Type u} [Category.{u} C] [HasColimits C] (F : (Opens (U : Type _))ᵒᵖ ⥤ C) :
-    (opensFunctor X U).op.HasLeftKanExtension F :=
-  Functor.HasLeftKanExtension.mk _ (Functor.pointwiseLeftKanExtensionUnit _ F)
-
 /-- The **presheaf extension by initial** `j_{p!}`.
 
 This is the functor `Presheaf C U ⥤ Presheaf C X` defined as the left Kan extension of a
@@ -328,7 +315,7 @@ private noncomputable def lan_obj_isInitial' (X : TopCat.{u}) (U : Opens X) {C :
     constructor
     intro ⟨W_op, _, f⟩
     obtain ⟨z, -, hz⟩ := leOfHom f.unop hxV
-    exact hxU (hz ▸ z.property)
+    exact hxU (hz ▸ z.2)
   have iso := L.leftKanExtensionObjIsoColimit P (op V)
   set D := CostructuredArrow.proj L (op V) ⋙ P
   have hinit : IsInitial (colimit D) := by
@@ -410,7 +397,7 @@ private lemma sheafIsIso_of_stalkwise_iso' {C : Type u} [Category.{u} C] [HasCol
   let fF : PF ⟶ QF := ObjectProperty.homMk (((Functor.whiskeringRight _ _ _).obj F).map f.hom)
   have hfF_stalk : ∀ x : ↑X, IsIso ((TopCat.Presheaf.stalkFunctor (Type u) x).map fF.hom) := by
     intro x
-    change IsIso (colimMap (Functor.whiskerRight ((OpenNhds.inclusion x).op.whiskerLeft f.hom) F))
+    show IsIso (colimMap (Functor.whiskerRight ((OpenNhds.inclusion x).op.whiskerLeft f.hom) F))
     rw [colimMap_whiskerRight_eq']
     have : IsIso (colimMap ((OpenNhds.inclusion x).op.whiskerLeft f.hom)) := hiso x
     exact IsIso.comp_isIso
@@ -450,14 +437,14 @@ private lemma isIso_sheafPushforwardContinuous_map_counit_hom (S : AlgebraicStru
 `x ∈ U`. -/
 private noncomputable def openNhdsFunctor (X : TopCat.{u}) (U : Opens X) (x : X)
     (hxU : x ∈ (U : Set X)) : @OpenNhds (TopCat.of (U : Type _)) ⟨x, hxU⟩ ⥤ @OpenNhds X x where
-  obj V := ⟨(opensFunctor X U).obj V.val, ⟨⟨x, hxU⟩, V.property, rfl⟩⟩
+  obj V := ⟨(opensFunctor X U).obj V.1, ⟨⟨x, hxU⟩, V.2, rfl⟩⟩
   map f := homOfLE ((opensFunctor X U).monotone (leOfHom f))
 
 /-- `openNhdsFunctor` is initial, being left adjoint to taking preimages along the inclusion. -/
 private instance openNhdsFunctor_initial (X : TopCat.{u}) (U : Opens X) (x : X)
     (hxU : x ∈ (U : Set X)) : (openNhdsFunctor X U x hxU).Initial := by
   let R : @OpenNhds X x ⥤ @OpenNhds (TopCat.of (U : Type _)) ⟨x, hxU⟩ :=
-    { obj := fun W => ⟨(Opens.map (openInclusion X U)).obj W.val, W.property⟩
+    { obj := fun W => ⟨(Opens.map (openInclusion X U)).obj W.1, W.2⟩
       map := fun f => homOfLE ((Opens.map (openInclusion X U)).monotone (leOfHom f)) }
   have adj : openNhdsFunctor X U x hxU ⊣ R :=
     Adjunction.mkOfHomEquiv

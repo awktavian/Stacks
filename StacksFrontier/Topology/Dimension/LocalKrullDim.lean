@@ -84,7 +84,7 @@ theorem topologicalKrullDimAt_eq_localKrullDim (X : Type*) [TopologicalSpace X] 
     (le_iInf fun U => le_iInf fun hU => le_iInf fun hxU =>
       iInf_le (fun V : {V : Set X // x ∈ V ∧ IsOpen V} => topologicalKrullDim (↥V.val))
         ⟨U, hxU, hU⟩)
-    (le_iInf fun U => iInf_le_of_le U.val (iInf_le_of_le U.property.2 (iInf_le _ U.property.1)))
+    (le_iInf fun U => iInf_le_of_le U.1 (iInf_le_of_le U.2.2 (iInf_le _ U.2.1)))
 
 /-- Restriction to an open subset is strictly monotone on irreducible closed subsets that meet it:
 if `Z₁ ⊊ Z₂` and both meet `U`, the restrictions are again strictly nested. Since `Z₁` is a proper

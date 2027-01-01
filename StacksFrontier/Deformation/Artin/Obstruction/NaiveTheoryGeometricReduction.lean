@@ -119,10 +119,10 @@ public theorem exists_affineOpen_isClosed_mapsTo {T S : Scheme.{u}} (f : T ⟶ S
   have hmem : t₀ ∈ T.finiteTypePoints := ht₀
   rw [T.finiteTypePoints_eq_iUnion_affineOpens] at hmem
   obtain ⟨W, x, hxc, rfl⟩ := Set.mem_iUnion.mp hmem
-  have hxO : (x : T) ∈ (W.val ⊓ f ⁻¹ᵁ Λ : T.Opens) := ⟨x.property, hΛ⟩
+  have hxO : (x : T) ∈ (W.1 ⊓ f ⁻¹ᵁ Λ : T.Opens) := ⟨x.2, hΛ⟩
   obtain ⟨-, ⟨V, hVaff, rfl⟩, hxV, hVsub⟩ :=
-    T.isBasis_affineOpens.exists_subset_of_mem_open hxO (W.val ⊓ f ⁻¹ᵁ Λ).isOpen
-  have hVW : V ≤ W.val := fun y hy => (hVsub hy).1
+    T.isBasis_affineOpens.exists_subset_of_mem_open hxO (W.1 ⊓ f ⁻¹ᵁ Λ).isOpen
+  have hVW : V ≤ W.1 := fun y hy => (hVsub hy).1
   have hVΛ : V ≤ f ⁻¹ᵁ Λ := fun y hy => (hVsub hy).2
   refine ⟨V, hxV, hVaff, ?_, hVΛ⟩
   exact mem_closedPoints_iff.mp (preimage_closedPoints_subset
@@ -139,14 +139,14 @@ public theorem isFiniteTypePoint_of_isOpenImmersion {T T' : Scheme.{u}} (f : T' 
   rw [T.finiteTypePoints_eq_iUnion_opens] at hmem
   obtain ⟨V, y, hyc, hyeq⟩ := Set.mem_iUnion.mp hmem
   have htV : t ∈ f ⁻¹ᵁ V := by
-    change f.base t ∈ V
+    show f.base t ∈ V
     rw [← hyeq]
-    exact y.property
-  change t ∈ T'.finiteTypePoints
+    exact y.2
+  show t ∈ T'.finiteTypePoints
   rw [T'.finiteTypePoints_eq_iUnion_opens]
   refine Set.mem_iUnion.mpr ⟨f ⁻¹ᵁ V, ⟨t, htV⟩, ?_, rfl⟩
-  refine isClosed_singleton_of_isOpenEmbedding (g := fun s : (f ⁻¹ᵁ V : T'.Opens) => f.base s.val)
-    (f.isOpenEmbedding.comp (f ⁻¹ᵁ V).isOpen.isOpenEmbedding_subtypeVal) (fun s => s.property)
+  refine isClosed_singleton_of_isOpenEmbedding (g := fun s : (f ⁻¹ᵁ V : T'.Opens) => f.base s.1)
+    (f.isOpenEmbedding.comp (f ⁻¹ᵁ V).isOpen.isOpenEmbedding_subtypeVal) (fun s => s.2)
     ⟨t, htV⟩ ?_
   rw [show (⟨f.base t, htV⟩ : V) = y from Subtype.ext hyeq.symm]
   exact mem_closedPoints_iff.mp hyc
@@ -234,7 +234,7 @@ public def restrictedSiteAlgebra : SiteAlgebra B S hS where
 public theorem toScheme_restrictedSiteAlgebra :
     (restrictedSiteAlgebra B S hS p x hA jA).toScheme =
       jA ≫ B.inclusion.map (p.obj x).hom := by
-  change B.inclusion.map (B.inclusion.preimage (X := B.obj hA) jA ≫ (p.obj x).hom) = _
+  show B.inclusion.map (B.inclusion.preimage (X := B.obj hA) jA ≫ (p.obj x).hom) = _
   rw [B.inclusion.map_comp, B.inclusion.map_preimage]
 
 variable (hmaps : MapsIntoAffineOpen S (jA ≫ B.inclusion.map (p.obj x).hom))
@@ -262,9 +262,9 @@ public theorem toScheme_map_restrictedSiteHom :
 immersion `Spec A ⟶ U`, and the restriction comes with an arrow to `x` whose underlying
 morphism of schemes is that open immersion. -/
 public theorem exists_restrictedLift (hp : p.IsFiberedInGroupoids) :
-    ∃ (obj : p.Fiber (restrictedSiteAlgebra B S hS p x hA jA).over) (ρ : obj.val ⟶ x),
+    ∃ (obj : p.Fiber (restrictedSiteAlgebra B S hS p x hA jA).over) (ρ : obj.1 ⟶ x),
       schemeMap (p ⋙ Over.post B.inclusion)
-        (congrArg ((Over.post B.inclusion).obj) obj.property) rfl ρ = jA := by
+        (congrArg ((Over.post B.inclusion).obj) obj.2) rfl ρ = jA := by
   obtain ⟨y, φ, hφ⟩ := hp.exists_lift (restrictedSiteHom B S hS p x hA jA) x rfl
   have := hφ
   refine ⟨⟨y, IsHomLift.domain_eq p (restrictedSiteHom B S hS p x hA jA) φ⟩, φ, ?_⟩
@@ -272,7 +272,7 @@ public theorem exists_restrictedLift (hp : p.IsFiberedInGroupoids) :
     (congrArg ((Over.post B.inclusion).obj)
       (IsHomLift.domain_eq p (restrictedSiteHom B S hS p x hA jA) φ)) rfl rfl rfl) ?_
   rw [toScheme_map_restrictedSiteHom]
-  change 𝟙 _ ≫ jA ≫ 𝟙 _ = jA
+  show 𝟙 _ ≫ jA ≫ 𝟙 _ = jA
   rw [Category.id_comp, Category.comp_id]
 
 variable (c : AffineChart S) [Algebra c.ring A]
@@ -344,7 +344,7 @@ public theorem exists_chartedData
             immersion := hW.fromSpec
             mapsIntoAffineOpen := ?_
             factorization := ?_ }, w₀, hw₀, hw₀c⟩
-  · change (Spec Γ(B.inclusion.obj (p.obj x).left, W)).size < B.cutoff
+  · show (Spec Γ(B.inclusion.obj (p.obj x).left, W)).size < B.cutoff
     rw [← Scheme.size_congr hW.isoSpec]
     exact (Scheme.size_coe_opens_le _ W).trans_lt hT
   · exact ⟨Λ, hΛ, fun y => hWΛ (fromSpec_base_mem hW y)⟩
@@ -360,7 +360,7 @@ public theorem range_residuePoint_subset {T : Scheme.{u}} (f : T ⟶ S) (t : T)
     Set.range (T.fromSpecResidueField t ≫ f).base ⊆ Set.range iΛ.base := by
   rintro _ ⟨s, rfl⟩
   have hs : (T.fromSpecResidueField t ≫ f).base s = f.base t := by
-    change f.base ((T.fromSpecResidueField t).base s) = f.base t
+    show f.base ((T.fromSpecResidueField t).base s) = f.base t
     rw [Scheme.fromSpecResidueField_apply]
   rw [hs]
   exact h

@@ -31,6 +31,7 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] CategoryTheory.Bicategory.InducedBicategory
+  CategoryTheory.Over.post
 
 variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -209,7 +210,7 @@ theorem exists_lift_of_monicExtension
     rw [hcompMk, hcompMk]
     congr 1
     ext d
-    exact d.property.symm
+    exact d.2.symm
   have hpb : IsPullback ((AlgebraicGeometry.BigAffineFppf.toScheme B S hS).map lAm).appTop
       ((AlgebraicGeometry.BigAffineFppf.toScheme B S hS).map lBm).appTop
       ((AlgebraicGeometry.BigAffineFppf.toScheme B S hS).map gAm).appTop

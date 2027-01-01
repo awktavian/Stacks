@@ -71,7 +71,9 @@ namespace AlgebraicGeometry.RingedSite
 universe u
 
 attribute [local implicit_reducible]
+  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
+  CochainComplex.HomComplex
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'
   PresheafOfModules.pushforward
@@ -131,7 +133,7 @@ theorem compositionMap_over :
   refine tensorTotal_hom_ext (X.over U) fun W t r β γ ↦ ?_
   simp only [HomologicalComplex.comp_f, SheafOfModules.comp_val,
     PresheafOfModules.comp_app, ModuleCat.comp_apply]
-  change ((sheafHomRestrictionComplexIso X U K M).hom.f (t + r)).val.app (op W)
+  show ((sheafHomRestrictionComplexIso X U K M).hom.f (t + r)).val.app (op W)
     (((((SheafOfModules.overFunctor.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).mapHomologicalComplex
       (ComplexShape.up ℤ)).map (compositionMap X K L M)).f (t + r)).val.app (op W)

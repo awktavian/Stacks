@@ -34,13 +34,13 @@ open CategoryTheory.Functor
 `f`. -/
 public theorem isHomLift_fiberUnder_hom {C : Type*} [Category C] {D : Type*} [Category D]
     (q : D ⥤ C) {U V : C} (f : U ⟶ V) (x : q.Fiber U)
-    (t : (Under.post q).Fiber (Under.mk (eqToHom x.property ≫ f))) :
-    q.IsHomLift f t.val.hom := by
-  have hy : q.obj t.val.right = V := congrArg Under.right t.property
-  apply IsHomLift.of_fac q f t.val.hom x.property hy
-  have hw := Under.w (eqToHom t.property)
+    (t : (Under.post q).Fiber (Under.mk (eqToHom x.2 ≫ f))) :
+    q.IsHomLift f t.1.hom := by
+  have hy : q.obj t.1.right = V := congrArg Under.right t.2
+  apply IsHomLift.of_fac q f t.1.hom x.2 hy
+  have hw := Under.w (eqToHom t.2)
   simp only [Under.eqToHom_right] at hw
-  change q.map t.val.hom ≫ eqToHom hy = eqToHom x.property ≫ f at hw
+  change q.map t.1.hom ≫ eqToHom hy = eqToHom x.2 ≫ f at hw
   rw [hw]
   simp
 
@@ -77,51 +77,51 @@ public theorem eq_of_isSquareZeroLiftBaseChange {P Q : ChartedObject B S hS p c}
   obtain ⟨α⟩ := Quotient.exact (ha₁.trans ha₂.symm)
   subst hb₁
   subst hb₂
-  have hβh : p.IsHomLift (𝟙 (P.squareZeroBase M)) α.hom.val.right :=
-    underPost_isHomLift_right p (𝟙 _) α.hom.val α.hom.property
-  have hβi : p.IsHomLift (𝟙 (P.squareZeroBase M)) α.inv.val.right :=
-    underPost_isHomLift_right p (𝟙 _) α.inv.val α.inv.property
-  have hβhi : α.hom.val.right ≫ α.inv.val.right = 𝟙 a₁.val.right :=
-    congrArg (fun m : a₁ ⟶ a₁ => m.val.right) α.hom_inv_id
-  have hβih : α.inv.val.right ≫ α.hom.val.right = 𝟙 a₂.val.right :=
-    congrArg (fun m : a₂ ⟶ a₂ => m.val.right) α.inv_hom_id
-  have hwh : a₁.val.hom ≫ α.hom.val.right = a₂.val.hom := Under.w α.hom.val
-  have hwi : a₂.val.hom ≫ α.inv.val.right = a₁.val.hom := Under.w α.inv.val
-  have hlift₁ : p.IsHomLift g₁ (φ₁ ≫ α.hom.val.right) := inferInstance
-  have hlift₂ : p.IsHomLift g₁ (φ₂ ≫ α.inv.val.right) := inferInstance
-  let ι := Functor.IsCartesian.map p g₁ φ₂ (φ₁ ≫ α.hom.val.right)
-  let ι' := Functor.IsCartesian.map p g₁ φ₁ (φ₂ ≫ α.inv.val.right)
+  have hβh : p.IsHomLift (𝟙 (P.squareZeroBase M)) α.hom.1.right :=
+    underPost_isHomLift_right p (𝟙 _) α.hom.1 α.hom.2
+  have hβi : p.IsHomLift (𝟙 (P.squareZeroBase M)) α.inv.1.right :=
+    underPost_isHomLift_right p (𝟙 _) α.inv.1 α.inv.2
+  have hβhi : α.hom.1.right ≫ α.inv.1.right = 𝟙 a₁.1.right :=
+    congrArg (fun m : a₁ ⟶ a₁ => m.1.right) α.hom_inv_id
+  have hβih : α.inv.1.right ≫ α.hom.1.right = 𝟙 a₂.1.right :=
+    congrArg (fun m : a₂ ⟶ a₂ => m.1.right) α.inv_hom_id
+  have hwh : a₁.1.hom ≫ α.hom.1.right = a₂.1.hom := Under.w α.hom.1
+  have hwi : a₂.1.hom ≫ α.inv.1.right = a₁.1.hom := Under.w α.inv.1
+  have hlift₁ : p.IsHomLift g₁ (φ₁ ≫ α.hom.1.right) := inferInstance
+  have hlift₂ : p.IsHomLift g₁ (φ₂ ≫ α.inv.1.right) := inferInstance
+  let ι := Functor.IsCartesian.map p g₁ φ₂ (φ₁ ≫ α.hom.1.right)
+  let ι' := Functor.IsCartesian.map p g₁ φ₁ (φ₂ ≫ α.inv.1.right)
   have hιlift : p.IsHomLift (𝟙 (Q.squareZeroBase N)) ι :=
     Functor.IsCartesian.map_isHomLift p g₁ φ₂ _
   have hι'lift : p.IsHomLift (𝟙 (Q.squareZeroBase N)) ι' :=
     Functor.IsCartesian.map_isHomLift p g₁ φ₁ _
-  have hιfac : ι ≫ φ₂ = φ₁ ≫ α.hom.val.right := Functor.IsCartesian.fac p g₁ φ₂ _
-  have hι'fac : ι' ≫ φ₁ = φ₂ ≫ α.inv.val.right := Functor.IsCartesian.fac p g₁ φ₁ _
-  have hid₁ : p.IsHomLift (𝟙 (Q.squareZeroBase N)) (𝟙 b₁.val.right) :=
-    IsHomLift.id (congrArg Under.right b₁.property)
-  have hid₂ : p.IsHomLift (𝟙 (Q.squareZeroBase N)) (𝟙 b₂.val.right) :=
-    IsHomLift.id (congrArg Under.right b₂.property)
+  have hιfac : ι ≫ φ₂ = φ₁ ≫ α.hom.1.right := Functor.IsCartesian.fac p g₁ φ₂ _
+  have hι'fac : ι' ≫ φ₁ = φ₂ ≫ α.inv.1.right := Functor.IsCartesian.fac p g₁ φ₁ _
+  have hid₁ : p.IsHomLift (𝟙 (Q.squareZeroBase N)) (𝟙 b₁.1.right) :=
+    IsHomLift.id (congrArg Under.right b₁.2)
+  have hid₂ : p.IsHomLift (𝟙 (Q.squareZeroBase N)) (𝟙 b₂.1.right) :=
+    IsHomLift.id (congrArg Under.right b₂.2)
   have hsa₁ : p.IsHomLift
-      (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N) b₁.val.hom :=
+      (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N) b₁.1.hom :=
     isHomLift_fiberUnder_hom p _ Q.obj.obj b₁
   have hsa₂ : p.IsHomLift
-      (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N) b₂.val.hom :=
+      (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N) b₂.1.hom :=
     isHomLift_fiberUnder_hom p _ Q.obj.obj b₂
-  have hιι' : ι ≫ ι' = 𝟙 b₁.val.right := by
+  have hιι' : ι ≫ ι' = 𝟙 b₁.1.right := by
     refine Functor.IsCartesian.ext p g₁ φ₁ _ _ ?_
     rw [Category.id_comp, Category.assoc, hι'fac, ← Category.assoc, hιfac, Category.assoc,
       hβhi, Category.comp_id]
-  have hι'ι : ι' ≫ ι = 𝟙 b₂.val.right := by
+  have hι'ι : ι' ≫ ι = 𝟙 b₂.1.right := by
     refine Functor.IsCartesian.ext p g₁ φ₂ _ _ ?_
     rw [Category.id_comp, Category.assoc, hιfac, ← Category.assoc, hι'fac, Category.assoc,
       hβih, Category.comp_id]
-  have hunder : b₁.val.hom ≫ ι = b₂.val.hom := by
+  have hunder : b₁.1.hom ≫ ι = b₂.1.hom := by
     refine Functor.IsStronglyCartesian.ext p g₁ φ₂
       (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N) ?_
     rw [Category.assoc, hιfac, ← Category.assoc, hc₁, Category.assoc, hwh, hc₂]
   refine Quotient.sound ⟨Functor.Fiber.isoMk
     (Under.isoMk ⟨ι, ι', hιι', hι'ι⟩ hunder) ?_⟩
-  refine IsHomLift.of_fac' (Under.post p) (𝟙 _) _ b₁.property b₂.property ?_
+  refine IsHomLift.of_fac' (Under.post p) (𝟙 _) _ b₁.2 b₂.2 ?_
   apply Under.UnderMorphism.ext
   simp only [Under.comp_right, Under.eqToHom_right, Under.id_right]
   exact IsHomLift.fac' p (𝟙 (Q.squareZeroBase N)) ι
@@ -181,33 +181,33 @@ include hp hsq in
 `y` over `Spec C[N]`: the chosen strongly cartesian pullback, whose structure arrow out of `y`
 is supplied by the universal property applied to `y ⟶ x ⟶ x'`. -/
 public def squareZeroLiftBaseChange (a : P.liftOver M) :
-    { b : Q.liftOver N // ∃ ρ : b.val.right ⟶ a.val.right,
-      p.IsStronglyCartesian g ρ ∧ b.val.hom ≫ ρ = h.objMap ≫ a.val.hom } := by
+    { b : Q.liftOver N // ∃ ρ : b.1.right ⟶ a.1.right,
+      p.IsStronglyCartesian g ρ ∧ b.1.hom ≫ ρ = h.objMap ≫ a.1.hom } := by
   letI : p.IsFibered := hp.isFibered
   have hha : p.IsHomLift h.alg.specMap h.objMap := h.objMap_isHomLift
   have hah : p.IsHomLift
-      (squareZeroArrow P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem M) a.val.hom :=
+      (squareZeroArrow P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem M) a.1.hom :=
     isHomLift_fiberUnder_hom p _ P.obj.obj a
   have hcomp : p.IsHomLift
       (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N ≫ g)
-      (h.objMap ≫ a.val.hom) := by
+      (h.objMap ≫ a.1.hom) := by
     rw [← hsq]
     exact isHomLift_comp p hha hah
   have hfac : squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N ≫ g =
       squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N ≫ g := rfl
-  let xa : p.Fiber (P.squareZeroBase M) := ⟨a.val.right, congrArg Under.right a.property⟩
+  let xa : p.Fiber (P.squareZeroBase M) := ⟨a.1.right, congrArg Under.right a.2⟩
   let ρ := (Functor.chosenPullbacks p).map g xa
   have hρ : p.IsStronglyCartesian g ρ := (Functor.chosenPullbacks p).isStronglyCartesian g xa
   have hhomlift : p.IsHomLift
       (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N)
-      (Functor.IsStronglyCartesian.map p g ρ hfac (h.objMap ≫ a.val.hom)) :=
+      (Functor.IsStronglyCartesian.map p g ρ hfac (h.objMap ≫ a.1.hom)) :=
     Functor.IsStronglyCartesian.map_isHomLift p g ρ hfac _
-  refine ⟨⟨Under.mk (Functor.IsStronglyCartesian.map p g ρ hfac (h.objMap ≫ a.val.hom)),
-    StructuredArrow.obj_ext _ _ ((Functor.chosenPullbacks p).obj g xa).property ?_⟩,
+  refine ⟨⟨Under.mk (Functor.IsStronglyCartesian.map p g ρ hfac (h.objMap ≫ a.1.hom)),
+    StructuredArrow.obj_ext _ _ ((Functor.chosenPullbacks p).obj g xa).2 ?_⟩,
     ρ, hρ, Functor.IsStronglyCartesian.fac p g ρ hfac _⟩
-  change p.map (Functor.IsStronglyCartesian.map p g ρ hfac (h.objMap ≫ a.val.hom)) ≫
-      eqToHom ((Functor.chosenPullbacks p).obj g xa).property =
-    eqToHom Q.obj.obj.property ≫ squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N
+  change p.map (Functor.IsStronglyCartesian.map p g ρ hfac (h.objMap ≫ a.1.hom)) ≫
+      eqToHom ((Functor.chosenPullbacks p).obj g xa).2 =
+    eqToHom Q.obj.obj.2 ≫ squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N
   rw [IsHomLift.fac' p
     (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N) _,
     Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
@@ -219,11 +219,11 @@ Stacks 07YA on the classes of the two lifts. -/
 public theorem isSquareZeroLiftBaseChange_squareZeroLiftBaseChange
     (hg : IsSquareZeroBaseMap f ψ g) (a : P.liftOver M) :
     IsSquareZeroLiftBaseChange h f ψ (Quotient.mk _ a)
-      (Quotient.mk _ (squareZeroLiftBaseChange hp h g hsq a).val) :=
-  ⟨a, (squareZeroLiftBaseChange hp h g hsq a).val, rfl, rfl, g, hg,
-    (squareZeroLiftBaseChange hp h g hsq a).property.choose,
-    (squareZeroLiftBaseChange hp h g hsq a).property.choose_spec.1,
-    (squareZeroLiftBaseChange hp h g hsq a).property.choose_spec.2⟩
+      (Quotient.mk _ (squareZeroLiftBaseChange hp h g hsq a).1) :=
+  ⟨a, (squareZeroLiftBaseChange hp h g hsq a).1, rfl, rfl, g, hg,
+    (squareZeroLiftBaseChange hp h g hsq a).2.choose,
+    (squareZeroLiftBaseChange hp h g hsq a).2.choose_spec.1,
+    (squareZeroLiftBaseChange hp h g hsq a).2.choose_spec.2⟩
 
 include hp hsq in
 /-- **The transition of Stacks 07YA on lift classes.** Pullback along the morphism
@@ -231,7 +231,7 @@ include hp hsq in
 coefficients, on isomorphism classes of lifts. -/
 public def squareZeroLiftBaseChangeMap (hg : IsSquareZeroBaseMap f ψ g)
     (a : P.liftClasses M) : Q.liftClasses N :=
-  Quotient.lift (fun a' => Quotient.mk _ (squareZeroLiftBaseChange hp h g hsq a').val)
+  Quotient.lift (fun a' => Quotient.mk _ (squareZeroLiftBaseChange hp h g hsq a').1)
     (fun a₁ a₂ hab => eq_of_isSquareZeroLiftBaseChange h f ψ
       (isSquareZeroLiftBaseChange_squareZeroLiftBaseChange hp h f ψ g hsq hg a₁)
       ((Quotient.sound hab ▸
@@ -295,7 +295,7 @@ public theorem specMap_eq_algebraOverMap :
       P.obj.alg.mem Q.obj.alg.mem (specMap_toScheme_comp h f halg) := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change B.inclusion.map h.alg.specMap.left = Spec.map (CommRingCat.ofHom f)
+  show B.inclusion.map h.alg.specMap.left = Spec.map (CommRingCat.ofHom f)
   rw [h.alg.specMap_spec, halg]
 
 include halg in
@@ -426,7 +426,7 @@ public theorem isoFiberCongrBase_surjective :
   refine ⟨⟨CostructuredArrow.mk (u.obj.hom ≫ e.inv),
     show IsIso (u.obj.hom ≫ e.inv) from inferInstance⟩, ?_⟩
   refine IsoFiber.ext rfl (heq_of_eq ?_)
-  change (u.obj.hom ≫ e.inv) ≫ e.hom = u.obj.hom
+  show (u.obj.hom ≫ e.inv) ≫ e.hom = u.obj.hom
   rw [Category.assoc, e.inv_hom_id, Category.comp_id]
 
 /-- Changing the base point of an iso-fibre along an isomorphism is a bijection on isomorphism
@@ -461,7 +461,7 @@ private theorem fiberInclusion_hom_comp_isoFiberArrow {U' V' : C} (f' : U' ⟶ V
     (y : p.Fiber U') (u : IsoFiber (c.pullbackFunctor f') y) :
     Fiber.fiberInclusion.map u.obj.hom ≫ isoFiberArrow p c f' y u = c.map f' u.obj.left := by
   have hu : IsIso u.obj.hom := u.property
-  change Fiber.fiberInclusion.map u.obj.hom ≫
+  show Fiber.fiberInclusion.map u.obj.hom ≫
     Fiber.fiberInclusion.map (inv u.obj.hom) ≫ c.map f' u.obj.left = _
   rw [← Category.assoc, ← Fiber.fiberInclusion.map_comp, IsIso.hom_inv_id,
     Fiber.fiberInclusion.map_id, Category.id_comp]
@@ -481,7 +481,7 @@ private theorem fiberInclusion_eqToIso_fac {m n : U ⟶ Z} (hmn : m = n) (y : p.
     Fiber.fiberInclusion.map ((eqToIso (congrArg c.pullbackFunctor hmn)).hom.app y) ≫
       c.map n y = c.map m y := by
   subst hmn
-  change 𝟙 _ ≫ c.map m y = c.map m y
+  show 𝟙 _ ≫ c.map m y = c.map m y
   exact Category.id_comp _
 
 /-- The comparison isomorphism of a commutative square identifies the two iterated chosen
@@ -585,7 +585,7 @@ comparison, followed by the chosen pullback along the other leg, is `η` followe
 the given lift of `x` over `Z`. -/
 public theorem isoFiberArrow_isoFiberCongrBase_squareLiftEquivalence_fac
     (hE : (fiberSquareComparison p c f g i j h).IsEquivalence) (x : p.Fiber V) (y : p.Fiber U)
-    (η : y.val ⟶ x.val) (hη : p.IsCartesian f η) (t : IsoFiber (c.pullbackFunctor i) x) :
+    (η : y.1 ⟶ x.1) (hη : p.IsCartesian f η) (t : IsoFiber (c.pullbackFunctor i) x) :
     isoFiberArrow p c g y
           ((isoFiberCongrBase (c.pullbackFunctor g)
               (fiberIsoOfCartesian f (c.map f x) η inferInstance hη)).obj
@@ -672,27 +672,27 @@ private theorem bijective_squareZeroLiftBaseChangeMap_of_isEquivalence
     Function.Bijective (squareZeroLiftBaseChangeMap hp h f ψ g hsq hg) := by
   let : p.IsFibered := hp.isFibered
   have hcart : p.IsStronglyCartesian fa
-      ((Functor.chosenPullbacks p).map fa ⟨P.point, P.obj.obj.property⟩) :=
+      ((Functor.chosenPullbacks p).map fa ⟨P.point, P.obj.obj.2⟩) :=
     (Functor.chosenPullbacks p).isStronglyCartesian fa _
   refine bijective_of_isSquareZeroLiftBaseChange hp h f ψ g hsq hg
     (isoFiberUnderClassesEquiv p hp (Functor.chosenPullbacks p)
       (squareZeroArrow P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem M)
-      ⟨P.point, P.obj.obj.property⟩)
+      ⟨P.point, P.obj.obj.2⟩)
     (Equiv.trans
       (Equiv.ofBijective _ (isoClassMap_bijective_of_essSurj
         (squareLiftEquivalence p (Functor.chosenPullbacks p) fa
           (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N)
           (squareZeroArrow P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem M) g hcomm hE
-          ⟨P.point, P.obj.obj.property⟩).functor))
+          ⟨P.point, P.obj.obj.2⟩).functor))
       (Equiv.trans
         (Equiv.ofBijective _ (bijective_isoClassMap_isoFiberCongrBase
           ((Functor.chosenPullbacks p).pullbackFunctor
             (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N))
-          (fiberIsoOfCartesian fa ((Functor.chosenPullbacks p).map fa ⟨P.point, P.obj.obj.property⟩)
+          (fiberIsoOfCartesian fa ((Functor.chosenPullbacks p).map fa ⟨P.point, P.obj.obj.2⟩)
             h.objMap inferInstance hfa)))
         (isoFiberUnderClassesEquiv p hp (Functor.chosenPullbacks p)
           (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N)
-          ⟨Q.point, Q.obj.obj.property⟩)))
+          ⟨Q.point, Q.obj.obj.2⟩)))
     ?_
   intro u
   induction u using Quotient.ind with
@@ -704,7 +704,7 @@ private theorem bijective_squareZeroLiftBaseChangeMap_of_isEquivalence
       isoFiberArrow_isoFiberCongrBase_squareLiftEquivalence_fac p (Functor.chosenPullbacks p)
         fa (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N)
         (squareZeroArrow P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem M) g hcomm hE
-        ⟨P.point, P.obj.obj.property⟩ ⟨Q.point, Q.obj.obj.property⟩ h.objMap hfa t⟩
+        ⟨P.point, P.obj.obj.2⟩ ⟨Q.point, Q.obj.obj.2⟩ h.objMap hfa t⟩
 
 
 /-- **The transition of Stacks 07YA on lift classes is bijective at a semilinear bijection of

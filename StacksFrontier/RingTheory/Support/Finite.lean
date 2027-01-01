@@ -274,7 +274,7 @@ theorem isSimpleModule_of_equiv_quotientPrime {R : Type*} [CommRing R]
     rw [support_eq_zeroLocus_of_equiv_quotient e]
     exact (PrimeSpectrum.mem_zeroLocus _ _).mpr le_rfl
   have hmem : q ∈ ({IsLocalRing.closedPoint R} : Set (PrimeSpectrum R)) :=
-    h ▸ Module.support_subset_of_injective x.subtype x.injective_subtype
+    h ▸ support_submodule_subset x
       (Module.support_subset_of_surjective _ (Submodule.mkQ_surjective _) hqmem)
   have hmax : q.asIdeal.IsMaximal :=
     (Set.mem_singleton_iff.mp hmem) ▸ IsLocalRing.maximalIdeal.isMaximal R

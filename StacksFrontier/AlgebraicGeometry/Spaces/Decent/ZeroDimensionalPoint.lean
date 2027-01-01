@@ -393,8 +393,8 @@ theorem dimensionAtPoint_eq_zero_iff_isQuasiFiniteAt_of_subsingleton
   obtain ⟨w, hw⟩ := (mem_range_pointsMap_locallyQuasiFinitePart_iff B S hS hX
     (isAlgebraicSpace_yoneda B S hS T) g hg x).2
       (hasRelativeDimensionAt_zero_of_dimensionAtPoint_eq_zero B S hS hX T g x hx)
-  exact ⟨(locallyQuasiFinitePart B S hS hX (isAlgebraicSpace_yoneda B S hS T) g hg).val,
-    (locallyQuasiFinitePart B S hS hX (isAlgebraicSpace_yoneda B S hS T) g hg).property, w, hw,
+  exact ⟨(locallyQuasiFinitePart B S hS hX (isAlgebraicSpace_yoneda B S hS T) g hg).1,
+    (locallyQuasiFinitePart B S hS hX (isAlgebraicSpace_yoneda B S hS T) g hg).2, w, hw,
     isLocallyQuasiFinite_locallyQuasiFinitePart B S hS hX
       (isAlgebraicSpace_yoneda B S hS T) g hg⟩
 

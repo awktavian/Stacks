@@ -83,7 +83,7 @@ variable {R : Type u} [CommRing R]
 in degrees at most zero. -/
 private lemma projResComplex_isStrictlyLE (M : ModuleCat.{u} R) :
     (FaithfullyFlat.projResComplex M).IsStrictlyLE 0 := by
-  change CochainComplex.IsStrictlyLE
+  show CochainComplex.IsStrictlyLE
     ((CategoryTheory.ProjectiveResolution.of M).complex.extend
       ComplexShape.embeddingDownNat) 0
   infer_instance
@@ -91,7 +91,7 @@ private lemma projResComplex_isStrictlyLE (M : ModuleCat.{u} R) :
 /-- Every term of the chosen projective resolution of a module is projective. -/
 private lemma projResComplex_projective (M : ModuleCat.{u} R) (i : ℤ) :
     Projective ((FaithfullyFlat.projResComplex M).X i) := by
-  change Projective
+  show Projective
     (((CategoryTheory.ProjectiveResolution.of M).complex.extend
       ComplexShape.embeddingDownNat).X i)
   infer_instance
@@ -106,7 +106,7 @@ private noncomputable abbrev projResComplexπ (M : ModuleCat.{u} R) :
 /-- The augmentation of the chosen projective resolution of a module is a quasi-isomorphism. -/
 private lemma projResComplexπ_quasiIso (M : ModuleCat.{u} R) :
     QuasiIso (projResComplexπ M) := by
-  change QuasiIso
+  show QuasiIso
     (HomologicalComplex.extendMap (CategoryTheory.ProjectiveResolution.of M).π
       ComplexShape.embeddingDownNat ≫ _)
   have : QuasiIso (HomologicalComplex.extendMap
@@ -208,7 +208,7 @@ theorem finiteTorDimensionRingHom_of_faithfullyFlat {R A B : Type u} [CommRing R
     (CochainComplex.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)
   have hflat : (algebraMap A B).Flat := RingHom.flat_algebraMap_iff.mpr inferInstance
   have : PreservesFiniteLimits (ModuleCat.extendScalars (algebraMap A B)) :=
-    ModuleCat.preservesFiniteLimits_extendScalars_of_flat hflat
+    preservesFiniteLimits_extendScalars hflat
   have : (ModuleCat.extendScalars (algebraMap A B)).Additive := additive_extendScalars hflat
   have eExt : (CochainComplex.extendScalars (algebraMap A B)).obj K ≅
       (CochainComplex.singleFunctor (ModuleCat.{u} B) 0).obj (ModuleCat.of B B) :=

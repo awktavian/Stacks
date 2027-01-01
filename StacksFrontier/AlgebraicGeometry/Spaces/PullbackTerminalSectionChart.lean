@@ -52,8 +52,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 diagram `d` of étale scheme charts over `f`, is the pullback of the value of `s` over the target
 chart along the vertical morphism of schemes of the diagram.** -/
 theorem pullbackTerminalSection_hom_app_chartDiagram (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (s : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) ⟶ structureSetSheaf B S hS Y) :
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (s : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) ⟶ structureSetSheaf B S hS Y) :
     (pullbackTerminalSection (smallEtaleRingedToposModulesHom B S hS f) s).hom.app (op d.U)
         (Sheaf.terminalSheafSection _ (op d.U)) =
       (chartDiagramPullback B S hS f d).hom
@@ -63,38 +63,38 @@ theorem pullbackTerminalSection_hom_app_chartDiagram (f : X ⟶ Y)
     StructuredArrow.mk (Y := op d.U) (baseChangeArrowOfChartDiagram B S hS f d).op
   let π := directImageChartProjection B S hS f d.V j
   let adj := g.toToposHom.adj
-  let k := (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
+  let k := (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
     g.fSharpInverseImage
   let m := g.toToposHom.inverseImage.map s ≫ k
   have hm : adj.homEquiv _ _ m = s ≫ structureSharpSet B S hS f := by
     refine (adj.homEquiv_naturality_left _ _).trans ?_
     refine congrArg (fun φ => s ≫ φ) ?_
     refine g.fSharp_adjunct.symm.trans ?_
-    exact congrArg (fun φ => (sheafCompose (SmallEtale.topology B S hS Y.obj)
+    exact congrArg (fun φ => (sheafCompose (SmallEtale.topology B S hS Y.1)
       (forget RingCat.{u})).map φ) (ringFsharp_eq_structureSharp B S hS f)
-  let pt := Sheaf.terminalSheafSection (SmallEtale.topology B S hS Y.obj) (op d.V)
+  let pt := Sheaf.terminalSheafSection (SmallEtale.topology B S hS Y.1) (op d.V)
   have e1 := congrArg (fun φ => π.app (structureSetSheaf B S hS X) (φ.hom.app (op d.V) pt))
     ((adj.homEquiv_unit _ _ _).symm.trans hm)
   have e2 := directImageChartProjection_map B S hS f d.V j m
-    ((adj.unit.app (⊤_ (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)))).hom.app (op d.V) pt)
+    ((adj.unit.app (⊤_ (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)))).hom.app (op d.V) pt)
   have e3 := directImageChartProjection_structureSharpSet_chartDiagram B S hS f d
     (s.hom.app (op d.V) pt)
   have hpt : (g.toToposHom.inverseImageTerminalIso.hom.hom.app (op d.U)
-      (π.app (g.toToposHom.inverseImage.obj (⊤_ (Sheaf (SmallEtale.topology B S hS Y.obj)
+      (π.app (g.toToposHom.inverseImage.obj (⊤_ (Sheaf (SmallEtale.topology B S hS Y.1)
         (Type u))))
-        ((adj.unit.app (⊤_ (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)))).hom.app
+        ((adj.unit.app (⊤_ (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)))).hom.app
           (op d.V) pt))) = Sheaf.terminalSheafSection _ (op d.U) :=
     Sheaf.eq_terminalSheafSection _
   have hTm : g.toToposHom.inverseImageTerminalIso.hom ≫
       pullbackTerminalSection (X := smallEtaleRingedTopos B S hS X)
         (Y := smallEtaleRingedTopos B S hS Y) g s = m := by
-    change g.toToposHom.inverseImageTerminalIso.hom ≫
+    show g.toToposHom.inverseImageTerminalIso.hom ≫
       g.toToposHom.inverseImageTerminalIso.inv ≫ m = m
     exact Iso.hom_inv_id_assoc _ _
   have e4 := congrArg (fun φ => φ.hom.app (op d.U)
-    (π.app (g.toToposHom.inverseImage.obj (⊤_ (Sheaf (SmallEtale.topology B S hS Y.obj)
+    (π.app (g.toToposHom.inverseImage.obj (⊤_ (Sheaf (SmallEtale.topology B S hS Y.1)
         (Type u))))
-      ((adj.unit.app (⊤_ (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)))).hom.app
+      ((adj.unit.app (⊤_ (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)))).hom.app
         (op d.V) pt))) hTm
   refine (congrArg _ hpt).symm.trans (e4.trans ?_)
   exact e2.symm.trans (e1.trans e3)

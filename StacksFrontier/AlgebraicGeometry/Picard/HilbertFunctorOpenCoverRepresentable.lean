@@ -78,7 +78,7 @@ variable {X} {F : Subfunctor (hilbertFunctorOfRank X d)} {H : Over S}
 the underlying morphism of schemes. -/
 theorem totalFamily_mk_homEquiv_eq {T : Scheme.{u}} {t t' : T ⟶ S} (φ : Over.mk t ⟶ H)
     (φ' : Over.mk t' ⟶ H) (h : φ.left = φ'.left) :
-    (⟨t, (R.homEquiv φ).val⟩ : TotalFamily X d T) = ⟨t', (R.homEquiv φ').val⟩ := by
+    (⟨t, (R.homEquiv φ).1⟩ : TotalFamily X d T) = ⟨t', (R.homEquiv φ').1⟩ := by
   obtain rfl : t = t' := by
     have h₁ := Over.w φ
     have h₂ := Over.w φ'
@@ -88,14 +88,14 @@ theorem totalFamily_mk_homEquiv_eq {T : Scheme.{u}} {t t' : T ⟶ S} (φ : Over.
 
 /-- The underlying family of the family classified by a composite. -/
 theorem homEquiv_comp_val {T' T : Over S} (g : T' ⟶ T) (φ : T ⟶ H) :
-    (R.homEquiv (g ≫ φ)).val = baseChange X g (R.homEquiv φ).val := by
+    (R.homEquiv (g ≫ φ)).1 = baseChange X g (R.homEquiv φ).1 := by
   rw [R.homEquiv_comp]
   rfl
 
 /-- The morphism from the functor of points of a representing scheme of a subfunctor of the
 Hilbert functor to the Hilbert functor on all schemes. -/
 def yonedaToTotal : yoneda.obj H.left ⟶ hilbertTotalPresheaf X d where
-  app T := ↾fun a ↦ ⟨a ≫ H.hom, (R.homEquiv (Over.homMk a rfl : Over.mk (a ≫ H.hom) ⟶ H)).val⟩
+  app T := ↾fun a ↦ ⟨a ≫ H.hom, (R.homEquiv (Over.homMk a rfl : Over.mk (a ≫ H.hom) ⟶ H)).1⟩
   naturality T T' g := by
     apply ConcreteCategory.hom_ext
     intro a
@@ -109,12 +109,12 @@ def yonedaToTotal : yoneda.obj H.left ⟶ hilbertTotalPresheaf X d where
 /-- The value of `yonedaToTotal` at a morphism `a`. -/
 theorem yonedaToTotal_app {T : Scheme.{u}} (a : T ⟶ H.left) :
     (yonedaToTotal R).app (op T) a =
-      ⟨a ≫ H.hom, (R.homEquiv (Over.homMk a rfl : Over.mk (a ≫ H.hom) ⟶ H)).val⟩ :=
+      ⟨a ≫ H.hom, (R.homEquiv (Over.homMk a rfl : Over.mk (a ≫ H.hom) ⟶ H)).1⟩ :=
   rfl
 
 /-- `yonedaToTotal` sends the morphism classifying a family to that family. -/
 theorem yonedaToTotal_app_homEquiv_symm {T : Over S} (Z : F.toFunctor.obj (op T)) :
-    (yonedaToTotal R).app (op T.left) (R.homEquiv.symm Z).left = ⟨T.hom, Z.val⟩ := by
+    (yonedaToTotal R).app (op T.left) (R.homEquiv.symm Z).left = ⟨T.hom, Z.1⟩ := by
   rw [yonedaToTotal_app]
   refine (totalFamily_mk_homEquiv_eq R
     (Over.homMk (R.homEquiv.symm Z).left rfl :
@@ -141,7 +141,7 @@ def classifyingMap : Over.mk (V.ι ≫ t) ⟶ H :=
 
 /-- The family classified by `classifyingMap` is the restriction of `Z` to `V`. -/
 theorem homEquiv_classifyingMap_val :
-    (R.homEquiv (classifyingMap R hV)).val =
+    (R.homEquiv (classifyingMap R hV)).1 =
       baseChange X (Over.homMk V.ι rfl : Over.mk (V.ι ≫ t) ⟶ Over.mk t) Z :=
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
@@ -165,16 +165,16 @@ theorem isPullback_yonedaToTotal :
   refine IsPullback.of_forall_isPullback_app fun W ↦ (Types.isPullback_iff _ _ _ _).mpr
     ⟨by simpa using NatTrans.congr_app hw W, fun _ _ ⟨_, h⟩ ↦ (cancel_mono V.ι).mp h, ?_⟩
   intro (β : W.unop ⟶ H.left) (α : W.unop ⟶ T) h
-  change (⟨β ≫ H.hom, (R.homEquiv (Over.homMk β rfl : Over.mk (β ≫ H.hom) ⟶ H)).val⟩ :
+  change (⟨β ≫ H.hom, (R.homEquiv (Over.homMk β rfl : Over.mk (β ≫ H.hom) ⟶ H)).1⟩ :
     TotalFamily X d W.unop) =
       ⟨α ≫ t, baseChange X (Over.homMk α rfl : Over.mk (α ≫ t) ⟶ Over.mk t) Z⟩ at h
   have hβ : β ≫ H.hom = α ≫ t := congrArg Sigma.fst h
   let β' : Over.mk (α ≫ t) ⟶ H := Over.homMk β hβ
-  have h₁ : (R.homEquiv β').val =
+  have h₁ : (R.homEquiv β').1 =
       baseChange X (Over.homMk α rfl : Over.mk (α ≫ t) ⟶ Over.mk t) Z := by
     rw [totalFamily_mk_homEquiv_eq R (Over.homMk β rfl : Over.mk (β ≫ H.hom) ⟶ H) β' rfl] at h
     exact eq_of_heq (Sigma.mk.inj h).2
-  have hmem := (R.homEquiv β').property
+  have hmem := (R.homEquiv β').2
   rw [h₁] at hmem
   have hrange : Set.range α ⊆ Set.range V.ι := by simpa using (hV _ _).mp hmem
   let c : W.unop ⟶ V := IsOpenImmersion.lift V.ι α hrange
@@ -305,7 +305,7 @@ theorem exists_representsHilbertFunctorOfRank_of_isOpenHilbertSubfunctor
         (V (idx y)).ι := by
       refine ⟨(Sigma.ι (fun i ↦ yoneda.obj (H i).left) (idx y)).app _
         (classifyingMap (R (idx y)) (hV (idx y))).left, ?_⟩
-      rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Sigma.ι_comp_desc]
+      rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Sigma.ι_desc]
       exact yonedaToTotal_app_classifyingMap (R (idx y)) (hV (idx y))
     let 𝒰 : T.OpenCover := Scheme.Cover.mkOfCovers T (fun y ↦ (V (idx y)).toScheme)
       (fun y ↦ (V (idx y)).ι) fun y ↦ ⟨y, ⟨y, hidx y⟩, rfl⟩

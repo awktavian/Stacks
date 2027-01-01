@@ -169,7 +169,7 @@ attribute [local instance] pointTopology
 infinitesimal base changes. -/
 theorem InverseSystemExistenceSituation.isTowerRestriction_of_eq
     (s : InverseSystemExistenceSituation.{u})
-    (F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.obj s.X.left.property)
+    (F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.1 s.X.left.2)
     (α : ∀ n : ℕ, (modulePullback s.B (limitBase s.system) s.containsLimitBase
       (spaceProjection s.system s.B s.containsLimitBase s.containsBaseAt s.X n)).obj F ≅
         (s.sheaf n).obj)
@@ -333,22 +333,20 @@ abbrev siteIso := siteChangeIso B (D.space τ.T) τ.toBase
 
 /-- The relocalization of modules on a space over the inverse-limit base. -/
 abbrev relocModules (Y : AlgebraicSpaces B (limitBase τ.ringSystem) τ.contains_limitBase) :=
-  relocalizeModulesEquivalenceSE B (limitBase
-      τ.ringSystem) S τ.contains_limitBase hS τ.baseMor Y.property
-    (relocalizeSpaceSE B (limitBase τ.ringSystem) S τ.contains_limitBase hS τ.baseMor Y).property
+  relocalizeModulesEquivalenceSE B (limitBase τ.ringSystem) S τ.contains_limitBase hS τ.baseMor Y.2
+    (relocalizeSpaceSE B (limitBase τ.ringSystem) S τ.contains_limitBase hS τ.baseMor Y).2
 
 /-- **The transport of modules from `X_T` over `Spec A` to `X_T` over `S`.** -/
 abbrev limitTransport :
-    Modules.{u, u} B (limitBase
-        τ.ringSystem) τ.contains_limitBase τ.siteSpace.obj τ.siteSpace.property ⥤
-      Modules.{u, u} B S hS (D.space τ.T).obj (D.space τ.T).property :=
+    Modules.{u, u} B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteSpace.1 τ.siteSpace.2 ⥤
+      Modules.{u, u} B S hS (D.space τ.T).1 (D.space τ.T).2 :=
   (τ.relocModules τ.siteSpace).functor ⋙ modulePullback B S hS τ.siteIso.inv
 
 /-- The transport of modules on the level `n` to `X_{T_n}`. -/
 abbrev levelTransport (n : ℕ) :
-    Modules.{u, u} B (limitBase τ.ringSystem) τ.contains_limitBase (τ.levelSpace n).obj
-        (τ.levelSpace n).property ⥤
-      Modules.{u, u} B S hS (D.space (τ.ξ.obj n).T).obj (D.space (τ.ξ.obj n).T).property :=
+    Modules.{u, u} B (limitBase τ.ringSystem) τ.contains_limitBase (τ.levelSpace n).1
+        (τ.levelSpace n).2 ⥤
+      Modules.{u, u} B S hS (D.space (τ.ξ.obj n).T).1 (D.space (τ.ξ.obj n).T).2 :=
   (τ.relocModules (τ.levelSpace n)).functor ⋙ modulePullback B S hS (τ.levelIso n).inv
 
 /-- The inverse image along `X_{T_n} ≅ Λ Xₙ`, an equivalence. -/
@@ -417,8 +415,8 @@ def transitionSquare (n : ℕ) :
 /-- **The module at level `n`**: the module of `ξ n`, carried to the infinitesimal base change of
 `X_T` over the inverse-limit base. -/
 abbrev levelModule (n : ℕ) :
-    Modules.{u, u} B (limitBase τ.ringSystem) τ.contains_limitBase (τ.levelSpace n).obj
-      (τ.levelSpace n).property :=
+    Modules.{u, u} B (limitBase τ.ringSystem) τ.contains_limitBase (τ.levelSpace n).1
+      (τ.levelSpace n).2 :=
   (τ.relocModules (τ.levelSpace n)).inverse.obj
     ((modulePullback B S hS (τ.levelIso n).hom).obj (τ.ξ.obj n).F)
 
@@ -474,7 +472,7 @@ theorem isPullback_levelIso (n : ℕ) :
 
 /-- The module at level `n` is flat over the affine base at level `n`. -/
 theorem isFlatOver_levelModule (n : ℕ) :
-    IsFlatOver B (limitBase τ.ringSystem) τ.contains_limitBase (τ.levelSpace n).property
+    IsFlatOver B (limitBase τ.ringSystem) τ.contains_limitBase (τ.levelSpace n).2
       (spaceBaseProjection τ.ringSystem B τ.contains_limitBase τ.contains_baseAt τ.siteOver n).hom
       (τ.levelModule n) :=
   isFlatOver_relocalizeModulesEquivalence_inverseSE B (limitBase τ.ringSystem) S
@@ -493,8 +491,8 @@ theorem isLocallyOfFiniteType_levelBaseProjection (n : ℕ) :
 
 /-- The module at level `n` has closed support, proper over the affine base at level `n`. -/
 theorem hasProperSupport_levelModule (n : ℕ) :
-    HasProperSupport B (limitBase τ.ringSystem) τ.contains_limitBase (τ.levelSpace n).property
-      (schemeSpace (baseObjectAt τ.ringSystem B τ.contains_limitBase τ.contains_baseAt n)).property
+    HasProperSupport B (limitBase τ.ringSystem) τ.contains_limitBase (τ.levelSpace n).2
+      (schemeSpace (baseObjectAt τ.ringSystem B τ.contains_limitBase τ.contains_baseAt n)).2
       (spaceBaseProjection τ.ringSystem B τ.contains_limitBase τ.contains_baseAt τ.siteOver n).hom
       (τ.isLocallyOfFiniteType_levelBaseProjection n)
       ((SheafOfModules.toSheaf _).obj (τ.levelModule n)) := by
@@ -562,7 +560,6 @@ theorem siteIso_inv_comp_relocalize :
         τ.baseMor τ.siteStructure = D.projection τ.T ≫ τ.limitTargetIso.hom := by
   apply ObjectProperty.hom_ext
   have := τ.isIso_limitTargetMap
-  have : Mono τ.limitTargetMap := IsIso.mono_of_iso (f := τ.limitTargetMap)
   rw [← cancel_mono τ.limitTargetMap]
   have e1 : τ.siteIso.inv.hom ≫ τ.siteIso.hom.hom = 𝟙 _ :=
     congrArg (fun k => k.hom) τ.siteIso.inv_hom_id
@@ -577,7 +574,7 @@ theorem siteIso_inv_comp_relocalize :
     rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
   have r : (D.projection τ.T ≫ τ.limitTargetIso.hom).hom ≫ τ.limitTargetMap =
       τ.toBase.hom := by
-    change ((D.projection τ.T).hom ≫ (yoneda.map τ.testIso.inv ≫ inv τ.limitTargetMap)) ≫
+    show ((D.projection τ.T).hom ≫ (yoneda.map τ.testIso.inv ≫ inv τ.limitTargetMap)) ≫
       τ.limitTargetMap = _
     exact (Category.assoc _ _ _).trans (congrArg ((D.projection τ.T).hom ≫ ·) h3)
   exact l.trans r.symm
@@ -590,8 +587,8 @@ theorem isPullback_siteIso_inv :
         τ.siteStructure) τ.limitTargetIso.hom :=
   IsPullback.of_horiz_isIso (CommSq.mk τ.siteIso_inv_comp_relocalize)
 
-variable (F : Modules.{u, u} B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteSpace.obj
-  τ.siteSpace.property)
+variable (F : Modules.{u, u} B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteSpace.1
+  τ.siteSpace.2)
 
 /-- The transport to `X_T` over `S` of a module of finite presentation is of finite
 presentation. -/
@@ -603,30 +600,29 @@ theorem isFinitePresentationOnSite_limitTransport (hF : F.IsFinitePresentationOn
 /-- The transport to `X_T` over `S` of a module of finite presentation, flat over `Spec A`, is flat
 over `T`. -/
 theorem isFlatOver_limitTransport (hF : F.IsFinitePresentationOnSite)
-    (hfl : IsFlatOver B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteSpace.property
+    (hfl : IsFlatOver B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteSpace.2
       τ.siteStructure.hom F) :
-    IsFlatOver B S hS (D.space τ.T).property (D.projection τ.T).hom (τ.limitTransport.obj F) :=
+    IsFlatOver B S hS (D.space τ.T).2 (D.projection τ.T).hom (τ.limitTransport.obj F) :=
   (modulePullbackStabilityOfFinitePresentation B S hS).flat τ.isPullback_siteIso_inv _
     (isFinitePresentationOnSite_relocalizeModulesEquivalence_functor τ.baseMor F hF)
     (isFlatOver_relocalizeModulesEquivalence_functorSE B (limitBase τ.ringSystem) S
-      τ.contains_limitBase hS τ.baseMor τ.siteStructure.hom τ.siteSpace.property _ F hfl)
+      τ.contains_limitBase hS τ.baseMor τ.siteStructure.hom τ.siteSpace.2 _ F hfl)
 
 /-- The transport to `X_T` over `S` of a module of finite presentation with closed support proper
 over `Spec A` has closed support proper over `T`. -/
 theorem properSupport_limitTransport (hF : F.IsFinitePresentationOnSite)
     (hcl : IsClosed (supportOfSheaf B (limitBase τ.ringSystem) τ.contains_limitBase
-      τ.siteSpace.obj ((SheafOfModules.toSheaf _).obj F)))
-    (hprop : IsProperOver B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteSpace.property
-      (schemeSpace (limitBaseObject τ.ringSystem B τ.contains_limitBase)).property
-          τ.siteStructure.hom
+      τ.siteSpace.1 ((SheafOfModules.toSheaf _).obj F)))
+    (hprop : IsProperOver B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteSpace.2
+      (schemeSpace (limitBaseObject τ.ringSystem B τ.contains_limitBase)).2 τ.siteStructure.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B (limitBase τ.ringSystem)
         τ.contains_limitBase τ.isFinitePresentation_siteStructure.1)
-      (supportOfSheaf B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteSpace.obj
+      (supportOfSheaf B (limitBase τ.ringSystem) τ.contains_limitBase τ.siteSpace.1
         ((SheafOfModules.toSheaf _).obj F)) hcl) :
     ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection τ.T).hom)
       (hU : IsClosed (D.support τ.T (τ.limitTransport.obj F))),
-      IsProperOver B S hS (D.space τ.T).property
-        ((schemeSpaceFunctor B S hS).obj τ.T.left).property (D.projection τ.T).hom hp
+      IsProperOver B S hS (D.space τ.T).2
+        ((schemeSpaceFunctor B S hS).obj τ.T.left).2 (D.projection τ.T).hom hp
         (D.support τ.T (τ.limitTransport.obj F)) hU := by
   have hf := isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B (limitBase τ.ringSystem)
     τ.contains_limitBase τ.isFinitePresentation_siteStructure.1
@@ -657,20 +653,16 @@ the module of Stacks 0CXB on `X_T` over `Spec (lim Aₙ)`, transported to `X_T` 
 morphisms from the `ξₙ` forming a cocone. -/
 theorem TowerData.exists_object {D : CoherentSituation B S hS} (τ : D.TowerData)
     (h0CXB : ∀ s : InverseSystemExistenceSituation.{u},
-      ∃ F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
-          s.X.left.property,
+      ∃ F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.1 s.X.left.2,
           F.IsFinitePresentationOnSite ∧
-            IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property
-                s.X.hom.hom F ∧
-            ∃ hcl : IsClosed
-                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
+            IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2 s.X.hom.hom F ∧
+            ∃ hcl : IsClosed (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
                 ((SheafOfModules.toSheaf _).obj F)),
-              IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property
-                (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).property
-                    s.X.hom.hom
+              IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2
+                (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).2 s.X.hom.hom
                 (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation s.B (limitBase s.system)
                   s.containsLimitBase s.finitePresentation.1)
-                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
+                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
                   ((SheafOfModules.toSheaf _).obj F)) hcl ∧
               ∃ α : ∀ n : ℕ, (modulePullback s.B (limitBase s.system) s.containsLimitBase
                   (spaceProjection s.system s.B s.containsLimitBase s.containsBaseAt s.X n)).obj F ≅
@@ -689,13 +681,13 @@ theorem TowerData.exists_object {D : CoherentSituation B S hS} (τ : D.TowerData
                           s.containsBaseAt s.X n)) ≫
                       (α n).hom)
     (hsep : IsSeparated B S hS D.f.hom) :
-    ∃ (G : Modules.{u, u} B S hS (D.space τ.T).obj (D.space τ.T).property)
+    ∃ (G : Modules.{u, u} B S hS (D.space τ.T).1 (D.space τ.T).2)
       (hq : G.IsQuasicoherentOnSite) (hfp : G.IsFinitePresentationOnSite)
-      (hfl : IsFlatOver B S hS (D.space τ.T).property (D.projection τ.T).hom G)
+      (hfl : IsFlatOver B S hS (D.space τ.T).2 (D.projection τ.T).hom G)
       (hps : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection τ.T).hom)
         (hU : IsClosed (D.support τ.T G)),
-        IsProperOver B S hS (D.space τ.T).property
-          ((schemeSpaceFunctor B S hS).obj τ.T.left).property (D.projection τ.T).hom hp
+        IsProperOver B S hS (D.space τ.T).2
+          ((schemeSpaceFunctor B S hS).obj τ.T.left).2 (D.projection τ.T).hom hp
             (D.support τ.T G) hU)
       (ψ : ∀ n, (modulePullback B S hS (D.relativeMap (τ.b n))).obj G ≅ (τ.ξ.obj n).F),
       ∀ n, ((τ.ξ.map (homOfLE (n.le_add_right 1)) : CoherentHom _ _).comp
@@ -737,20 +729,16 @@ separated standing datum. The tower is read on `X_T` over `Spec (lim Aₙ)` (Sta
 over `S` is the object over `T`. -/
 theorem towerExistence_of_existence
     (h0CXB : ∀ s : InverseSystemExistenceSituation.{u},
-      ∃ F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
-          s.X.left.property,
+      ∃ F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.1 s.X.left.2,
           F.IsFinitePresentationOnSite ∧
-            IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property
-                s.X.hom.hom F ∧
-            ∃ hcl : IsClosed
-                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
+            IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2 s.X.hom.hom F ∧
+            ∃ hcl : IsClosed (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
                 ((SheafOfModules.toSheaf _).obj F)),
-              IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property
-                (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).property
-                    s.X.hom.hom
+              IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2
+                (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).2 s.X.hom.hom
                 (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation s.B (limitBase s.system)
                   s.containsLimitBase s.finitePresentation.1)
-                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
+                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
                   ((SheafOfModules.toSheaf _).obj F)) hcl ∧
               ∃ α : ∀ n : ℕ, (modulePullback s.B (limitBase s.system) s.containsLimitBase
                   (spaceProjection s.system s.B s.containsLimitBase s.containsBaseAt s.X n)).obj F ≅

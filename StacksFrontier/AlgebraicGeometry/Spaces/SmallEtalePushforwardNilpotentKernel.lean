@@ -109,7 +109,7 @@ theorem KernelIsLocallyNilpotent.comp_isIso {R R' R'' : Sheaf J CommRingCat.{w}}
   intro U a ha
   refine hφ U a ?_
   have h2 : φ.hom.app U a = (inv e).hom.app U ((φ ≫ e).hom.app U a) := by
-    change _ = ((φ ≫ e) ≫ inv e).hom.app U a
+    show _ = ((φ ≫ e) ≫ inv e).hom.app U a
     rw [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
   rw [h2, ha, map_zero]
 
@@ -120,7 +120,7 @@ theorem KernelIsLocallyNilpotent.of_comp_isIso {R R' R'' : Sheaf J CommRingCat.{
     KernelIsLocallyNilpotent J φ := by
   intro U a ha
   refine h U a ?_
-  change e.hom.app U (φ.hom.app U a) = 0
+  show e.hom.app U (φ.hom.app U a) = 0
   rw [ha, map_zero]
 
 /-- If `φ` is locally surjective and `φ ≫ ψ` has locally nilpotent kernel, so has `ψ`. -/
@@ -132,7 +132,7 @@ theorem KernelIsLocallyNilpotent.of_comp_of_isLocallySurjective
   refine exists_isNilpotent_of_locally b _ (Presheaf.imageSieve_mem J φ.hom b) fun V p hp => ?_
   obtain ⟨a, ha⟩ := hp
   have hker : (φ ≫ ψ).hom.app (op V) a = 0 := by
-    change ψ.hom.app (op V) (φ.hom.app (op V) a) = 0
+    show ψ.hom.app (op V) (φ.hom.app (op V) a) = 0
     rw [ha, hom_app_map_apply, hb, map_zero]
   obtain ⟨T, hT, hTa⟩ := h (op V) a hker
   refine ⟨T, hT, fun W q hq => ?_⟩
@@ -151,23 +151,23 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 attribute [local instance] smallEtaleTopology_subcanonical
 
 /-- The evaluation of a section `x` of `t_*𝒪_X` over `V` at a section `s` of `t⁻¹h_V`. -/
-abbrev pushforwardEval {V : SmallEtale B S hS Y.obj} {U : SmallEtale B S hS X.obj}
+abbrev pushforwardEval {V : SmallEtale B S hS Y.1} {U : SmallEtale B S hS X.1}
     (s : (invRep t V).obj.obj (op U)) :=
   inverseImageSectionRingHom' t V U s
 
 /-- The evaluation at a restricted section is the restriction of the evaluation. -/
-theorem pushforwardEval_restrict {V : SmallEtale B S hS Y.obj} {U U' : SmallEtale B S hS X.obj}
+theorem pushforwardEval_restrict {V : SmallEtale B S hS Y.1} {U U' : SmallEtale B S hS X.1}
     (w : U' ⟶ U) (s : (invRep t V).obj.obj (op U))
     (x : ToType (((pushforwardCommRingFunctor t.toToposHom).obj
       (smallEtaleRingedTopos B S hS X).O).obj.obj (op V))) :
     pushforwardEval t ((invRep t V).obj.map w.op s) x =
       (smallEtaleRingedTopos B S hS X).O.obj.map w.op (pushforwardEval t s x) :=
   ConcreteCategory.congr_hom (((t.toToposHom.adj.homEquiv _ _).symm
-    ((SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm x)).hom.naturality w.op) s
+    ((SmallEtale.topology B S hS Y.1).yonedaEquiv.symm x)).hom.naturality w.op) s
 
 /-- The evaluation of a restriction `x|_{V'}` at a section `s` of `t⁻¹h_{V'}` is the evaluation
 of `x` at the image of `s` in `t⁻¹h_V`. -/
-theorem pushforwardEval_map {V V' : SmallEtale B S hS Y.obj} {U : SmallEtale B S hS X.obj}
+theorem pushforwardEval_map {V V' : SmallEtale B S hS Y.1} {U : SmallEtale B S hS X.1}
     (q : V' ⟶ V) (s : (invRep t V').obj.obj (op U))
     (x : ToType (((pushforwardCommRingFunctor t.toToposHom).obj
       (smallEtaleRingedTopos B S hS X).O).obj.obj (op V))) :
@@ -175,18 +175,18 @@ theorem pushforwardEval_map {V V' : SmallEtale B S hS Y.obj} {U : SmallEtale B S
         ((((pushforwardCommRingFunctor t.toToposHom).obj
           (smallEtaleRingedTopos B S hS X).O).obj.map q.op) x) =
       pushforwardEval t ((t.toToposHom.inverseImage.map
-        ((SmallEtale.topology B S hS Y.obj).yoneda.map q)).hom.app (op U) s) x := by
-  change ((t.toToposHom.adj.homEquiv _ _).symm
-      ((SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm
+        ((SmallEtale.topology B S hS Y.1).yoneda.map q)).hom.app (op U) s) x := by
+  show ((t.toToposHom.adj.homEquiv _ _).symm
+      ((SmallEtale.topology B S hS Y.1).yonedaEquiv.symm
         ((t.toToposHom.pushforward.obj (Sheaf.ringSheaf (ringO X))).obj.map q.op x))).hom.app
         (op U) s = ((t.toToposHom.adj.homEquiv _ _).symm
-      ((SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm x)).hom.app (op U)
+      ((SmallEtale.topology B S hS Y.1).yonedaEquiv.symm x)).hom.app (op U)
         ((t.toToposHom.inverseImage.map
-          ((SmallEtale.topology B S hS Y.obj).yoneda.map q)).hom.app (op U) s)
-  have e1 : (SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm
+          ((SmallEtale.topology B S hS Y.1).yoneda.map q)).hom.app (op U) s)
+  have e1 : (SmallEtale.topology B S hS Y.1).yonedaEquiv.symm
       ((t.toToposHom.pushforward.obj (Sheaf.ringSheaf (ringO X))).obj.map q.op x) =
-      (SmallEtale.topology B S hS Y.obj).yoneda.map q ≫
-        (SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm x :=
+      (SmallEtale.topology B S hS Y.1).yoneda.map q ≫
+        (SmallEtale.topology B S hS Y.1).yonedaEquiv.symm x :=
     GrothendieckTopology.yonedaEquiv_symm_map _ q.op x
   refine (congrArg (fun m => ((t.toToposHom.adj.homEquiv _ _).symm m).hom.app (op U) s)
     e1).trans ?_
@@ -194,25 +194,25 @@ theorem pushforwardEval_map {V V' : SmallEtale B S hS Y.obj} {U : SmallEtale B S
   rfl
 
 /-- A section of `t_*𝒪_X` is determined by its evaluations. -/
-theorem pushforwardEval_ext {V : SmallEtale B S hS Y.obj}
+theorem pushforwardEval_ext {V : SmallEtale B S hS Y.1}
     {x y : ToType (((pushforwardCommRingFunctor t.toToposHom).obj
       (smallEtaleRingedTopos B S hS X).O).obj.obj (op V))}
-    (h : ∀ (U : SmallEtale B S hS X.obj) (s : (invRep t V).obj.obj (op U)),
+    (h : ∀ (U : SmallEtale B S hS X.1) (s : (invRep t V).obj.obj (op U)),
       pushforwardEval t s x = pushforwardEval t s y) : x = y := by
   have h' : (t.toToposHom.adj.homEquiv _ _).symm
-      ((SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm x) =
+      ((SmallEtale.topology B S hS Y.1).yonedaEquiv.symm x) =
       (t.toToposHom.adj.homEquiv _ _).symm
-      ((SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm y) := by
+      ((SmallEtale.topology B S hS Y.1).yonedaEquiv.symm y) := by
     apply Sheaf.hom_ext
     ext ⟨U⟩ s
     exact h U s
-  exact (SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm.injective
+  exact (SmallEtale.topology B S hS Y.1).yonedaEquiv.symm.injective
     ((t.toToposHom.adj.homEquiv _ _).symm.injective h')
 
 /-- Applying `φ` to an evaluation of a section of `t_*𝒪_X` evaluates its image under `t_*φ`. -/
-theorem map_pushforwardEval {R : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
-    (φ : (smallEtaleRingedTopos B S hS X).O ⟶ R) {V : SmallEtale B S hS Y.obj}
-    {U : SmallEtale B S hS X.obj} (s : (invRep t V).obj.obj (op U))
+theorem map_pushforwardEval {R : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
+    (φ : (smallEtaleRingedTopos B S hS X).O ⟶ R) {V : SmallEtale B S hS Y.1}
+    {U : SmallEtale B S hS X.1} (s : (invRep t V).obj.obj (op U))
     (y : ToType (((pushforwardCommRingFunctor t.toToposHom).obj
       (smallEtaleRingedTopos B S hS X).O).obj.obj (op V))) :
     φ.hom.app (op U) (pushforwardEval t s y) =
@@ -224,7 +224,7 @@ theorem map_pushforwardEval {R : Sheaf (SmallEtale.topology B S hS X.obj) CommRi
         ((smallEtaleRingedTopos B S hS X).forgetRing.map φ)).hom.app (op V) y :=
     congrArg (fun m => (m.hom.app (op V)).hom y)
       (Stacks.Sheaves.ToposPullback.forgetCommRingSheaf_map_pullbackCommRingSheafMap
-        (SmallEtale.topology B S hS Y.obj) t.toToposHom.pushforward φ)
+        (SmallEtale.topology B S hS Y.1) t.toToposHom.pushforward φ)
   rw [hmap]
   exact (types_congr_hom ((inverseImageSectionTransport t V U s).naturality
     ((smallEtaleRingedTopos B S hS X).forgetRing.map φ)) y).symm
@@ -233,26 +233,26 @@ theorem map_pushforwardEval {R : Sheaf (SmallEtale.topology B S hS X.obj) CommRi
 kernels.**  If `t_*` is an equivalence and `φ : 𝒪_X ⟶ ℛ` has locally nilpotent kernel, so has
 `t_*φ : t_*𝒪_X ⟶ t_*ℛ`. -/
 theorem kernelIsLocallyNilpotent_pushforward [t.toToposHom.pushforward.IsEquivalence]
-    {R : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {R : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
     (φ : (smallEtaleRingedTopos B S hS X).O ⟶ R)
-    (hφ : KernelIsLocallyNilpotent (SmallEtale.topology B S hS X.obj) φ) :
-    KernelIsLocallyNilpotent (SmallEtale.topology B S hS Y.obj)
+    (hφ : KernelIsLocallyNilpotent (SmallEtale.topology B S hS X.1) φ) :
+    KernelIsLocallyNilpotent (SmallEtale.topology B S hS Y.1)
       ((pushforwardCommRingFunctor t.toToposHom).map φ) := by
   rintro ⟨V⟩ x hx
-  have hker : ∀ (U : SmallEtale B S hS X.obj) (s : (invRep t V).obj.obj (op U)),
+  have hker : ∀ (U : SmallEtale B S hS X.1) (s : (invRep t V).obj.obj (op U)),
       φ.hom.app (op U) (pushforwardEval t s x) = 0 := by
     intro U s
     have h0 := map_pushforwardEval t φ s 0
     simp only [map_zero] at h0
     rw [map_pushforwardEval, hx]
     exact h0.symm
-  let ι := Σ (U : SmallEtale B S hS X.obj),
+  let ι := Σ (U : SmallEtale B S hS X.1),
     {s : (invRep t V).obj.obj (op U) // ∃ n : ℕ, (pushforwardEval t s x) ^ n = 0}
-  have hgen : ∀ (W : SmallEtale B S hS X.obj) (z : (invRep t V).obj.obj (op W)),
-      ∃ T : Sieve W, T ∈ SmallEtale.topology B S hS X.obj W ∧
-        ∀ ⦃W' : SmallEtale B S hS X.obj⦄ (i : W' ⟶ W), T i →
+  have hgen : ∀ (W : SmallEtale B S hS X.1) (z : (invRep t V).obj.obj (op W)),
+      ∃ T : Sieve W, T ∈ SmallEtale.topology B S hS X.1 W ∧
+        ∀ ⦃W' : SmallEtale B S hS X.1⦄ (i : W' ⟶ W), T i →
           ∃ (k : ι) (φ' : W' ⟶ k.1),
-            (invRep t V).obj.map φ'.op k.2.val = (invRep t V).obj.map i.op z := by
+            (invRep t V).obj.map φ'.op k.2.1 = (invRep t V).obj.map i.op z := by
     intro W z
     obtain ⟨T, hT, hTn⟩ := hφ (op W) _ (hker W z)
     refine ⟨T, hT, fun W' i hi => ⟨⟨W', (invRep t V).obj.map i.op z, ?_⟩, 𝟙 W', ?_⟩⟩
@@ -260,35 +260,35 @@ theorem kernelIsLocallyNilpotent_pushforward [t.toToposHom.pushforward.IsEquival
       exact ⟨n, by rwa [pushforwardEval_restrict]⟩
     · simp
   let σ : (t.toToposHom.pushforward.obj (invRep t V)).obj.obj (op V) :=
-    (SmallEtale.topology B S hS Y.obj).yonedaEquiv
-      (t.toToposHom.adj.unit.app ((SmallEtale.topology B S hS Y.obj).yoneda.obj V))
+    (SmallEtale.topology B S hS Y.1).yonedaEquiv
+      (t.toToposHom.adj.unit.app ((SmallEtale.topology B S hS Y.1).yoneda.obj V))
   obtain ⟨T, hT, hTlift⟩ := Sheaf.exists_locally_lift_of_adjunction
     t.toToposHom.pushforward.asEquivalence.toAdjunction (fun k : ι => k.1)
-    (fun k => k.2.val) hgen σ
+    (fun k => k.2.1) hgen σ
   refine ⟨T, hT, fun V' q hq => ?_⟩
   obtain ⟨k, s', hs'⟩ := hTlift q hq
-  obtain ⟨n, hn⟩ := k.2.property
+  obtain ⟨n, hn⟩ := k.2.2
   refine ⟨n, pushforwardEval_ext t fun U s'' => ?_⟩
   rw [map_pow, map_zero, pushforwardEval_map]
   -- the inverse image of `q` factors through the representable sheaf classifying `k`
-  have hfac : t.toToposHom.inverseImage.map ((SmallEtale.topology B S hS Y.obj).yoneda.map q) =
+  have hfac : t.toToposHom.inverseImage.map ((SmallEtale.topology B S hS Y.1).yoneda.map q) =
       (t.toToposHom.adj.homEquiv _ _).symm
-          ((SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm s') ≫
-        (SmallEtale.topology B S hS X.obj).yonedaEquiv.symm k.2.val := by
+          ((SmallEtale.topology B S hS Y.1).yonedaEquiv.symm s') ≫
+        (SmallEtale.topology B S hS X.1).yonedaEquiv.symm k.2.1 := by
     apply (t.toToposHom.adj.homEquiv _ _).injective
     rw [Adjunction.homEquiv_naturality_right, Equiv.apply_symm_apply, Adjunction.homEquiv_unit,
       t.toToposHom.adj.unit_naturality]
-    apply (SmallEtale.topology B S hS Y.obj).yonedaEquiv.injective
+    apply (SmallEtale.topology B S hS Y.1).yonedaEquiv.injective
     rw [GrothendieckTopology.yonedaEquiv_comp, GrothendieckTopology.yonedaEquiv_comp]
     simp only [GrothendieckTopology.yonedaEquiv_yoneda_map]
     convert ((GrothendieckTopology.map_yonedaEquiv _ _ q).symm.trans hs'.symm) using 2 <;>
-      first | rfl | exact Equiv.apply_symm_apply _ _
+      first | rfl | exact Equiv.apply_symm_apply _ _ | exact heq_of_eq (Equiv.apply_symm_apply _ _)
   have hs : (t.toToposHom.inverseImage.map
-      ((SmallEtale.topology B S hS Y.obj).yoneda.map q)).hom.app (op U) s'' =
+      ((SmallEtale.topology B S hS Y.1).yoneda.map q)).hom.app (op U) s'' =
       (invRep t V).obj.map
         (((t.toToposHom.adj.homEquiv _ _).symm
-          ((SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm s')).hom.app (op U) s'').op
-        k.2.val := by
+          ((SmallEtale.topology B S hS Y.1).yonedaEquiv.symm s')).hom.app (op U) s'').op
+        k.2.1 := by
     rw [hfac]
     rfl
   rw [hs, pushforwardEval_restrict, ← map_pow, hn, map_zero]

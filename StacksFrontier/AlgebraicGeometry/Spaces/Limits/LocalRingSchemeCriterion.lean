@@ -344,7 +344,7 @@ theorem isOpenImmersion_toScheme_affineNhdsSiteSystem_map (s : S)
     {i j : (Scheme.AffineNhds S s)ᵒᵖ} (g : i ⟶ j) :
     AlgebraicGeometry.IsOpenImmersion
       ((BigFppfOver.toScheme B S hS).map ((affineNhdsSiteSystem B S hS s).map g)) := by
-  change AlgebraicGeometry.IsOpenImmersion
+  show AlgebraicGeometry.IsOpenImmersion
     (S.homOfLE (show i.unop.opens ≤ j.unop.opens from leOfHom g.unop))
   infer_instance
 
@@ -361,10 +361,10 @@ noncomputable def affineNhdsDescentSituation (s : S) (hX : IsAlgebraicSpace B S 
   algebraicSpace _ := isAlgebraicSpace_baseChangeSiteFunctor_obj B S hS f hX _
   transition_affine := fun {i j} g =>
     isAffineHom_baseChangeSiteFunctor_map B S hS f ((affineNhdsSiteSystem B S hS s).map g)
-      i.unop.property.1 j.unop.property.1
-  quasiCompact i := isQuasiCompactSpace_baseChangeSiteFunctor_obj B S hS f hX hqc _ i.property.1
+      i.unop.2.1 j.unop.2.1
+  quasiCompact i := isQuasiCompactSpace_baseChangeSiteFunctor_obj B S hS f hX hqc _ i.2.1
   quasiSeparated i :=
-    isAbsolutelyQuasiSeparated_baseChangeSiteFunctor_obj B S hS f hX hqs _ i.property.1
+    isAbsolutelyQuasiSeparated_baseChangeSiteFunctor_obj B S hS f hX hqs _ i.2.1
   limitCone := (baseChangeSiteFunctor f).mapCone (affineNhdsSiteConeOfStalkIso T e he)
   isLimit := isLimitBaseChangeAffineNhdsCone f T e he
   limitAlgebraicSpace := isAlgebraicSpace_baseChangeSiteFunctor_obj B S hS f hX T
@@ -391,7 +391,7 @@ theorem schematicLocus_eq_top_of_forall_mem_range_points (hX : IsAlgebraicSpace 
     (𝟙 X)).2 (fun q _ => hcov q)
   refine top_unique fun T x _ => ?_
   have hval : (g.app T x).val = x := congrArg (fun α : X ⟶ X => α.app T x) hg
-  change x ∈ (schematicLocus B S hS X).obj T
+  show x ∈ (schematicLocus B S hS X).obj T
   rw [← hval]
   exact (g.app T x).property
 
@@ -452,12 +452,12 @@ theorem isRepresentable_of_isRepresentable_baseChange_specStalk
       (affineNhdsSiteObject B S hS _ U)
       (isOpenImmersion_yonedaStructure_affineNhdsSiteObject B S hS _ U) hU
     have hfac : (Spec.map (Scheme.stalkClosedPointTo p.toBase) ≫
-        U.opens.fromSpecStalkOfMem _ U.property.2) ≫ U.opens.ι = p.toBase := by
+        U.opens.fromSpecStalkOfMem _ U.2.2) ≫ U.opens.ι = p.toBase := by
       rw [Category.assoc, Scheme.Opens.fromSpecStalkOfMem_ι]
       exact Scheme.Spec_stalkClosedPointTo_fromSpecStalk p.toBase
     let k : p.siteObject ⟶ affineNhdsSiteObject B S hS _ U :=
       Over.homMk (ObjectProperty.homMk (Spec.map (Scheme.stalkClosedPointTo p.toBase) ≫
-        U.opens.fromSpecStalkOfMem _ U.property.2)) (by
+        U.opens.fromSpecStalkOfMem _ U.2.2)) (by
           apply ObjectProperty.hom_ext
           exact hfac)
     let α : yoneda.obj p.siteObject ⟶ X := yonedaEquiv.symm p.value

@@ -133,7 +133,7 @@ private def coefficient (f : A) (C : EtaComplex.Complex.{u, v} A)
     (((EtaComplex.term f C i).subtype.codRestrict
       (LinearMap.range (EtaPow.fpowMap f (C.X i) i))) fun x => by
         rw [← EtaPow.fpowSub_eq_range]
-        exact x.property.1)
+        exact x.2.1)
 
 private theorem fpow_coefficient (f : A) (C : EtaComplex.Complex.{u, v} A)
     (hC : EtaComplex.IsTorsionFree f C) (i : ℤ) (x : EtaComplex.term f C i) :
@@ -276,7 +276,7 @@ private theorem coefficient_mem (f : A) (C : EtaComplex.Complex.{u, v} A)
     (Submodule.Quotient.mk (coefficient f C hC i x) : Bar f C i) ∈ cycles f C i := by
   apply (fpow_mem_term_iff f C hC i _).mp
   rw [fpow_coefficient]
-  exact x.property
+  exact x.2
 
 private def cycleProjection (f : A) (C : EtaComplex.Complex.{u, v} A)
     (hC : EtaComplex.IsTorsionFree f C) (i : ℤ) :
@@ -536,7 +536,7 @@ private theorem cycleProjection_mem_boundaries_iff (f : A)
       (boundaryInclusion f C hC i a + boundaryLift f C hC i b) : Bar f C i) ∈ _
     rw [map_add, cycleProjection_boundaryInclusion, zero_add,
       cycleProjection_boundaryLift]
-    exact b.property
+    exact b.2
 
 private def cohomologyProjection (f : A) (C : EtaComplex.Complex.{u, v} A)
     (hC : EtaComplex.IsTorsionFree f C) (i : ℤ) :
@@ -643,7 +643,7 @@ private theorem boundaryInclusion_representative (f : A)
       boundaries f C (i + 1) := hyx ▸ hy
   have he : (⟨Submodule.Quotient.mk y, hy⟩ : boundaries f C (i + 1)) =
       ⟨barDifferential f C i (i + 1) (Submodule.Quotient.mk x), hb⟩ := Subtype.ext hyx
-  refine ⟨(shiftedEta f C i x).property, ?_⟩
+  refine ⟨(shiftedEta f C i x).2, ?_⟩
   rw [he, boundaryInclusion_apply, boundaryClass_mk]
   rfl
 
@@ -662,7 +662,7 @@ private theorem boundaryLift_representative_next (f : A)
   have hw : (EtaComplex.etaDifferential f C j w : EtaPow.Loc f (C.X (j + 1))) =
       EtaPow.fpowMap f (C.X (j + 1)) (j + 1) ((C.d j (j + 1)).hom z) :=
     locD_fpow f _ _ _
-  refine ⟨hw ▸ (EtaComplex.etaDifferential f C j w).property, ?_⟩
+  refine ⟨hw ▸ (EtaComplex.etaDifferential f C j w).2, ?_⟩
   rw [boundaryLift_next, he, EtaComplex.quotientDifferential_mk]
   exact congrArg Submodule.Quotient.mk (Subtype.ext hw)
 
@@ -713,7 +713,7 @@ theorem exists_boundary_subcomplex_of_etaQuotient
         (∀ i, Function.Surjective (t i)) ∧
         (∀ i, Function.Exact (s i) (t i)) ∧
         (∀ i (bNext : B (i + 1)) (b : B i),
-          t i (s i bNext + s' i b) = ⟨b, hBZ i b.property⟩) ∧
+          t i (s i bNext + s' i b) = ⟨b, hBZ i b.2⟩) ∧
         (∀ i (bNext : B (i + 1)) (b : B i),
           EtaComplex.quotientDifferential f C i (s i bNext + s' i b) =
             s' (i + 1) bNext) ∧
@@ -945,7 +945,8 @@ lemma tensorSingleTermIso_naturality
     (M.X n ◁ g) ≫ (tensorSingleTermIso M P n).hom =
       (tensorSingleTermIso M N n).hom ≫ ((tensorWithCochainComplex M).map g).f n := by
   dsimp [tensorSingleTermIso, tensorWithCochainComplex]
-  simp only [id_tensorHom, Category.assoc, ι_mapBifunctorMap,
+  simp only [tensorIso_hom, Iso.refl_hom, Iso.symm_hom, id_tensorHom,
+    Functor.map₂HomologicalComplex_obj_map, Category.assoc, ι_mapBifunctorMap,
     curriedTensor_obj_obj, id_f, CategoryTheory.Functor.map_id, NatTrans.id_app,
     curriedTensor_obj_map, Category.id_comp]
   rw [single_map_f_self]
@@ -1597,7 +1598,7 @@ private def coefficient (f : A) (M : CochainComplex (ModuleCat.{u} A) ℤ)
       ((EtaComplex.term f M i).subtype.codRestrict
         (LinearMap.range (EtaPow.fpowMap f (M.X i) i)) fun x => by
           rw [← EtaPow.fpowSub_eq_range]
-          exact x.property.1)
+          exact x.2.1)
 
 private lemma fpow_coefficient (f : A) (M : CochainComplex (ModuleCat.{u} A) ℤ)
     (hM : ∀ i, IsSMulRegular (M.X i) f) (i : ℤ) (x : EtaComplex.term f M i) :
@@ -1605,7 +1606,7 @@ private lemma fpow_coefficient (f : A) (M : CochainComplex (ModuleCat.{u} A) ℤ
   congrArg Subtype.val
     ((LinearEquiv.ofInjective (EtaPow.fpowMap f (M.X i) i)
       (fpow_injective f (hM i) i)).apply_symm_apply
-        ⟨x, by rw [← EtaPow.fpowSub_eq_range]; exact x.property.1⟩)
+        ⟨x, by rw [← EtaPow.fpowSub_eq_range]; exact x.2.1⟩)
 
 private lemma coefficient_d (f : A) (M : CochainComplex (ModuleCat.{u} A) ℤ)
     (hM : ∀ i, IsSMulRegular (M.X i) f) (i : ℤ) (x : EtaComplex.term f M i) :
@@ -1918,7 +1919,7 @@ private lemma quotientBocksteinMap_quasiIso
       let c := coefficient f M hM i x
       have hmem : EtaPow.fpowMap f (M.X i) i c ∈ EtaComplex.term f M i := by
         rw [fpow_coefficient]
-        exact x.property
+        exact x.2
       obtain ⟨hz, htz⟩ := htformula i c hmem
       have hex : (⟨EtaPow.fpowMap f (M.X i) i c, hmem⟩ : EtaComplex.term f M i) = x :=
         Subtype.ext (fpow_coefficient f M hM i x)
@@ -2037,7 +2038,7 @@ noncomputable def etaTensorQuotientIso
     (M : CochainComplex (ModuleCat.{u} A) ℤ)
     (hM : ∀ i, IsSMulRegular (M.X i) f) :
     etaTensorMod f M ≅ EtaComplex.quotientObject.{u, u} f M :=
-  (etaBocksteinComparison f hf M hM).val.1
+  (etaBocksteinComparison f hf M hM).1.1
 
 /-- The canonical map from `η_f M/fη_f M` to the Bockstein complex of `M/f`. -/
 noncomputable def etaQuotientToBockstein
@@ -2046,7 +2047,7 @@ noncomputable def etaQuotientToBockstein
     (hM : ∀ i, IsSMulRegular (M.X i) f) :
     EtaComplex.quotientObject.{u, u} f M ⟶
       EtaPow.Bockstein.bocksteinComplex f hf M hM :=
-  (etaBocksteinComparison f hf M hM).val.2
+  (etaBocksteinComparison f hf M hM).1.2
 
 set_option maxHeartbeats 800000 in
 -- Elaborating the component formula unfolds the tensor complex in both occurrences.
@@ -2060,7 +2061,7 @@ theorem etaTensorQuotientIso_f
       (Stacks.EtaComplex.FractionalPowerBockstein.tensorSingleTermIso (EtaComplex.etaObject f M)
         (ModuleCat.of A (A ⧸ Ideal.span {f})) i).inv ≫
           (etaTensorQuotientTermIso f M i).hom :=
-  (etaBocksteinComparison f hf M hM).property.1 i
+  (etaBocksteinComparison f hf M hM).2.1 i
 
 set_option maxHeartbeats 800000 in
 -- Elaborating the representative formula unfolds the tensor complex in both occurrences.
@@ -2076,7 +2077,7 @@ theorem etaTensorQuotientIso_tmul_one
             (ModuleCat.of A (A ⧸ Ideal.span {f})) i).hom
             (x ⊗ₜ[A] Ideal.Quotient.mk (Ideal.span {f}) 1)) =
         Submodule.Quotient.mk x :=
-  (etaBocksteinComparison f hf M hM).property.2.1 i x
+  (etaBocksteinComparison f hf M hM).2.2.1 i x
 
 /-- If `x = fⁱx'`, the comparison sends the class of `x` to the cohomology
 class represented by `x' ⊗ fⁱ`, as in the source. -/
@@ -2089,7 +2090,7 @@ theorem etaQuotientToBockstein_mk
     ∃ hz : IsBocksteinRepresentativeCycle M f i x',
       (etaQuotientToBockstein f hf M hM).f i (Submodule.Quotient.mk x) =
         bocksteinRepresentativeClass M f i x' hz :=
-  (etaBocksteinComparison f hf M hM).property.2.2.1 i x x' hx
+  (etaBocksteinComparison f hf M hM).2.2.2.1 i x x' hx
 
 /-- **Stacks 0F7T.** If `f` is a nonzerodivisor and every term of `M` is
 `f`-torsion-free, the canonical map from `η_f M ⊗_A A/fA` to the Bockstein
@@ -2101,7 +2102,7 @@ theorem etaTensorMod_to_bockstein_quasiIso
     (hM : ∀ i, IsSMulRegular (M.X i) f) :
     QuasiIso
       ((etaTensorQuotientIso f hf M hM).hom ≫ etaQuotientToBockstein f hf M hM) :=
-  (etaBocksteinComparison f hf M hM).property.2.2.2
+  (etaBocksteinComparison f hf M hM).2.2.2.2
 
 end
 
@@ -2561,7 +2562,7 @@ variable {A : Type u} [CommRing A]
 private lemma power_smul_mem (f : A) (M : Type*) [AddCommGroup M] [Module A M]
     (j : ℤ) (x : EtaPow.fpowSub f M j) :
     f • (x : EtaPow.Loc f M) ∈ EtaPow.fpowSub f M (j + 1) := by
-  have hx := x.property
+  have hx := x.2
   rw [EtaPow.mem_fpowSub] at hx ⊢
   obtain ⟨m, hm⟩ := hx
   rw [← hm]
@@ -2591,9 +2592,9 @@ private lemma canonicalAux (f : A) (C : EtaComplex.Complex.{u, v} A) (i : ℤ) :
     ∃ g : EtaComplex.term f C i →ₗ[A]
         (P₀ ⧸ P₁.comap P₀.subtype) × (Q₀ ⧸ Q₁.comap Q₀.subtype),
       (∀ x, g x =
-        (Submodule.Quotient.mk (⟨x.val, x.property.1⟩ : P₀),
+        (Submodule.Quotient.mk (⟨x.1, x.2.1⟩ : P₀),
           Submodule.Quotient.mk
-            (⟨EtaPow.fLoc f (C.d i (i + 1)).hom x.val, x.property.2⟩ : Q₀))) ∧
+            (⟨EtaPow.fLoc f (C.d i (i + 1)).hom x.1, x.2.2⟩ : Q₀))) ∧
       LinearMap.ker g = LinearMap.range
         (EtaComplex.scalarMap f (EtaComplex.term f C i)) := by
   dsimp
@@ -2602,7 +2603,7 @@ private lemma canonicalAux (f : A) (C : EtaComplex.Complex.{u, v} A) (i : ℤ) :
         (EtaPow.fpowSub f (C.X i) (i + 1)).comap
           (EtaPow.fpowSub f (C.X i) i).subtype) :=
     Submodule.mkQ _ ∘ₗ
-      { toFun := fun x => ⟨x.val, x.property.1⟩
+      { toFun := fun x => ⟨x.1, x.2.1⟩
         map_add' := fun _ _ => rfl
         map_smul' := fun _ _ => rfl }
   let r : EtaComplex.term f C i →ₗ[A]
@@ -2611,7 +2612,7 @@ private lemma canonicalAux (f : A) (C : EtaComplex.Complex.{u, v} A) (i : ℤ) :
           (EtaPow.fpowSub f (C.X (i + 1)) (i + 1)).subtype) :=
     Submodule.mkQ _ ∘ₗ
       { toFun := fun x =>
-          ⟨EtaPow.fLoc f (C.d i (i + 1)).hom x.val, x.property.2⟩
+          ⟨EtaPow.fLoc f (C.d i (i + 1)).hom x.1, x.2.2⟩
         map_add' := fun _ _ => Subtype.ext (map_add _ _ _)
         map_smul' := fun _ _ => Subtype.ext (map_smul _ _ _) }
   refine ⟨LinearMap.prod l r, ?_, le_antisymm ?_ ?_⟩
@@ -2619,22 +2620,22 @@ private lemma canonicalAux (f : A) (C : EtaComplex.Complex.{u, v} A) (i : ℤ) :
     rfl
   · intro x hx
     have hx' :
-        (Submodule.Quotient.mk (⟨x.val, x.property.1⟩ : EtaPow.fpowSub f (C.X i) i),
+        (Submodule.Quotient.mk (⟨x.1, x.2.1⟩ : EtaPow.fpowSub f (C.X i) i),
           Submodule.Quotient.mk
-            (⟨EtaPow.fLoc f (C.d i (i + 1)).hom x.val, x.property.2⟩ :
+            (⟨EtaPow.fLoc f (C.d i (i + 1)).hom x.1, x.2.2⟩ :
               EtaPow.fpowSub f (C.X (i + 1)) (i + 1))) = 0 := hx
     have hx0 := congrArg Prod.fst hx'
     have hx1 := congrArg Prod.snd hx'
     change Submodule.Quotient.mk _ = 0 at hx0
     change Submodule.Quotient.mk _ = 0 at hx1
     rw [Submodule.Quotient.mk_eq_zero] at hx0 hx1
-    have hx1' : EtaPow.fLoc f (C.d i (i + 1)).hom x.val ∈
+    have hx1' : EtaPow.fLoc f (C.d i (i + 1)).hom x.1 ∈
         EtaPow.fpowSub f (C.X (i + 1)) (i + 2) := hx1
-    let yval := (Stacks.GradedLaurent.awayUnit f)⁻¹ • x.val
+    let yval := (Stacks.GradedLaurent.awayUnit f)⁻¹ • x.1
     have hy0 : yval ∈ EtaPow.fpowSub f (C.X i) i :=
       inv_smul_mem f _ i hx0
     have hdcomm : EtaPow.fLoc f (C.d i (i + 1)).hom yval =
-        (Stacks.GradedLaurent.awayUnit f)⁻¹ • EtaPow.fLoc f (C.d i (i + 1)).hom x.val :=
+        (Stacks.GradedLaurent.awayUnit f)⁻¹ • EtaPow.fLoc f (C.d i (i + 1)).hom x.1 :=
       Eta.locMap_units_smul (Submonoid.powers f) _ _ _
     have hy1 : EtaPow.fLoc f (C.d i (i + 1)).hom yval ∈
         EtaPow.fpowSub f (C.X (i + 1)) (i + 1) := by
@@ -2642,19 +2643,19 @@ private lemma canonicalAux (f : A) (C : EtaComplex.Complex.{u, v} A) (i : ℤ) :
       apply inv_smul_mem f _ (i + 1)
       rwa [show (i + 1) + 1 = i + 2 by ring]
     let y : EtaComplex.term f C i := ⟨yval, hy0, hy1⟩
-    exact ⟨y, Subtype.ext (f_smul_inv_smul f _ x.val)⟩
+    exact ⟨y, Subtype.ext (f_smul_inv_smul f _ x.1)⟩
   · rintro _ ⟨x, rfl⟩
     apply Prod.ext
     · change Submodule.Quotient.mk _ = 0
       rw [Submodule.Quotient.mk_eq_zero]
-      exact power_smul_mem f _ i ⟨x.val, x.property.1⟩
+      exact power_smul_mem f _ i ⟨x.1, x.2.1⟩
     · change Submodule.Quotient.mk _ = 0
       rw [Submodule.Quotient.mk_eq_zero]
-      change EtaPow.fLoc f (C.d i (i + 1)).hom (f • x.val) ∈
+      change EtaPow.fLoc f (C.d i (i + 1)).hom (f • x.1) ∈
         EtaPow.fpowSub f (C.X (i + 1)) (i + 2)
       rw [map_smul]
       have hh := power_smul_mem f _ (i + 1)
-        (⟨EtaPow.fLoc f (C.d i (i + 1)).hom x.val, x.property.2⟩ :
+        (⟨EtaPow.fLoc f (C.d i (i + 1)).hom x.1, x.2.2⟩ :
           EtaPow.fpowSub f (C.X (i + 1)) (i + 1))
       rw [show (i + 1) + 1 = i + 2 by ring] at hh
       exact hh
@@ -2697,9 +2698,9 @@ theorem etaQuotient_range_eq_prod_of_cyclesReduction_surjective
       (Z : Submodule A leftPowerQuotient) (B : Submodule A rightPowerQuotient),
       (∀ x : EtaComplex.term f C i,
         canonical (Submodule.Quotient.mk x) =
-          (Submodule.Quotient.mk (⟨x.val, x.property.1⟩ : P₀),
+          (Submodule.Quotient.mk (⟨x.1, x.2.1⟩ : P₀),
             Submodule.Quotient.mk
-              (⟨EtaPow.fLoc f (C.d i (i + 1)).hom x.val, x.property.2⟩ : Q₀))) ∧
+              (⟨EtaPow.fLoc f (C.d i (i + 1)).hom x.1, x.2.2⟩ : Q₀))) ∧
       Function.Injective canonical ∧ LinearMap.range canonical = Z.prod B := by
   dsimp
   intro hlift
@@ -2720,7 +2721,7 @@ theorem etaQuotient_range_eq_prod_of_cyclesReduction_surjective
     rw [eq_top_iff]
     intro q _
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ q
-    obtain ⟨m, hm⟩ := EtaPow.mem_fpowSub.mp x.property.1
+    obtain ⟨m, hm⟩ := EtaPow.mem_fpowSub.mp x.2.1
     have hmcycle : Submodule.mapQ
         (LinearMap.range
           ({ toFun := fun z : C.X i => (f ^ 1) • z
@@ -2741,7 +2742,7 @@ theorem etaQuotient_range_eq_prod_of_cyclesReduction_surjective
         (Submodule.Quotient.mk m) = 0 := by
       change Submodule.Quotient.mk ((C.d i (i + 1)).hom m) = 0
       rw [Submodule.Quotient.mk_eq_zero]
-      obtain ⟨n, hn⟩ := EtaPow.mem_fpowSub.mp x.property.2
+      obtain ⟨n, hn⟩ := EtaPow.mem_fpowSub.mp x.2.2
       refine ⟨n, ?_⟩
       apply EtaPow.toLoc_injective_of_isSMulRegular
         (EtaPow.isSMulRegular_of_smul_eq_zero (hC (i + 1)))
@@ -2801,7 +2802,7 @@ theorem etaQuotient_range_eq_prod_of_cyclesReduction_surjective
       rw [show canonical q' = g x' by rfl,
         show canonical (Submodule.Quotient.mk x) = g x by rfl, hg, hg]
       rw [Submodule.Quotient.eq, Submodule.mem_comap]
-      change EtaPow.fpowMap f (C.X i) i m' - x.val ∈
+      change EtaPow.fpowMap f (C.X i) i m' - x.1 ∈
         EtaPow.fpowSub f (C.X i) (i + 1)
       rw [EtaPow.fpowMap_apply, ← hm, ← smul_sub, ← map_sub]
       change Submodule.Quotient.mk m' = Submodule.Quotient.mk m at hyred

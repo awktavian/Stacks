@@ -169,7 +169,7 @@ theorem mul_comm_of_mem_grade_two_mul {X : (SmoothProjectiveScheme k).FullSubcat
   induction y using DirectSum.Decomposition.inductionOn (W.grade X) with
   | zero => simp
   | @homogeneous j y =>
-    rw [W.graded_comm X (2 * n) j x _ hx y.property, Int.negOnePow_even _ ⟨n * j, by ring⟩]
+    rw [W.graded_comm X (2 * n) j x _ hx y.2, Int.negOnePow_even _ ⟨n * j, by ring⟩]
     simp
   | add y y' hy hy' => rw [mul_add, add_mul, hy, hy']
 
@@ -237,11 +237,10 @@ theorem blockAct_spec' (hA : W.PerfectPairing) {X Y : (SmoothProjectiveScheme k)
     by_cases hm : m = 2 * e - i
     · subst hm
       exact blockAct_spec hA hX hY z a b
-    · rw [W.traceProj_of_mem_ne Y e hY
-        (SetLike.GradedMul.mul_mem (W.blockAct hA hX hY z i a).property
-          b.property) (by omega),
+    · rw [W.traceProj_of_mem_ne Y e hY (SetLike.GradedMul.mul_mem (W.blockAct hA hX hY z i a).2
+          b.2) (by omega),
         W.traceProj_of_mem_ne _ _ _ (SetLike.GradedMul.mul_mem (SetLike.GradedMul.mul_mem hz
-          (W.pull_grade _ i _ a.property)) (W.pull_grade _ m _ b.property)) (by push_cast; omega)]
+          (W.pull_grade _ i _ a.2)) (W.pull_grade _ m _ b.2)) (by push_cast; omega)]
 
 /-- The action is characterised by its trace equation. -/
 theorem eq_blockAct_iff (hA : W.PerfectPairing) {X Y : (SmoothProjectiveScheme k).FullSubcategory}
@@ -306,7 +305,8 @@ theorem traceProj_pull_fst_mul_eq (hA : W.PerfectPairing) (hBa : W.KunnethIsomor
         (isNonemptyEquidimensional_prod (isNonemptyEquidimensional_prod hX hY) hZ)
         (W.pull (fst (prod X Y) Z) (z * W.pull (fst X Y) a) * W.pull (prodPr₂₃ X Y Z) v) := by
   obtain ⟨t, rfl⟩ := (hBa Y Z).2 v
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp
   | add t t' ht ht' => rw [map_add, mul_add, map_add, ht, ht', map_add, mul_add, map_add]
   | tmul y c =>
     have hXY := isNonemptyEquidimensional_prod hX hY
@@ -446,7 +446,7 @@ theorem traceProj_tensorPr (hA : W.PoincareDuality) (hB : W.Kunneth)
   | add x y hx hy => rw [map_add, map_add, hx, hy, map_add]
   | @homogeneous m x =>
     obtain ⟨x, hxm⟩ := x
-    change W.traceProj _ _ _ (W.pull _ x) = W.traceProj _ _ hP x
+    show W.traceProj _ _ _ (W.pull _ x) = W.traceProj _ _ hP x
     by_cases hm : m = 2 * ((d + e + (d' + e') : ℕ) : ℤ)
     · subst hm
       have h := W.trace_pullTw_of_isIso hA hB hC (prodTensorShuffle X X' Y Y') h₄ hP
@@ -489,8 +489,7 @@ theorem blockAct_tensor (hA : W.PoincareDuality) (hB : W.Kunneth)
         (isNonemptyEquidimensional_prod hY hY')
         (W.pull (prodTensorPr₁₃ X X' Y Y') z * W.pull (prodTensorPr₂₄ X X' Y Y') z') (i + i')
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          SetLike.GradedMul.mul_mem (W.pull_grade _ i _ a.property)
-              (W.pull_grade _ i' _ a'.property)⟩ :
+          SetLike.GradedMul.mul_mem (W.pull_grade _ i _ a.2) (W.pull_grade _ i' _ a'.2)⟩ :
         W.H (prod Y Y')) =
       W.pull (fst Y Y') (W.blockAct hA.perfectPairing hX hY z i a) *
         W.pull (snd Y Y') (W.blockAct hA.perfectPairing hX' hY' z' i' a') := by
@@ -499,8 +498,8 @@ theorem blockAct_tensor (hA : W.PoincareDuality) (hB : W.Kunneth)
     have := SetLike.GradedMul.mul_mem (W.pull_grade (prodTensorPr₁₃ X X' Y Y') _ _ hz)
       (W.pull_grade (prodTensorPr₂₄ X X' Y Y') _ _ hz')
     rwa [show 2 * (d : ℤ) + 2 * d' = 2 * ((d + d' : ℕ) : ℤ) by push_cast; ring] at this
-  have hu := (W.blockAct hA.perfectPairing hX hY z i a).property
-  have hu' := (W.blockAct hA.perfectPairing hX' hY' z' i' a').property
+  have hu := (W.blockAct hA.perfectPairing hX hY z i a).2
+  have hu' := (W.blockAct hA.perfectPairing hX' hY' z' i' a').2
   have hr : W.pull (fst Y Y') (W.blockAct hA.perfectPairing hX hY z i a : W.H Y) *
       W.pull (snd Y Y') (W.blockAct hA.perfectPairing hX' hY' z' i' a' : W.H Y') ∈
       W.grade (prod Y Y') (i + i') :=
@@ -515,7 +514,8 @@ theorem blockAct_tensor (hA : W.PoincareDuality) (hB : W.Kunneth)
   rw [← ht']
   clear ht' b
   dsimp only
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => simp
   | add t t' h₁ h₂ => rw [map_add, mul_add, map_add, h₁, h₂, map_add, mul_add, map_add]
   | tmul y y' =>
     induction y using DirectSum.Decomposition.inductionOn (W.grade Y) with
@@ -524,7 +524,7 @@ theorem blockAct_tensor (hA : W.PoincareDuality) (hB : W.Kunneth)
       rw [TensorProduct.add_tmul, map_add, mul_add, map_add, h₁, h₂, map_add, mul_add, map_add]
     | @homogeneous p y =>
       obtain ⟨y, hyp⟩ := y
-      change W.traceProj _ _ _ (_ * W.kunnethMap Y Y' (y ⊗ₜ y')) =
+      show W.traceProj _ _ _ (_ * W.kunnethMap Y Y' (y ⊗ₜ y')) =
         W.traceProj _ _ _ (_ * _ * W.pull _ (W.kunnethMap Y Y' (y ⊗ₜ y')))
       rw [kunnethMap_tmul, pull_fst_mul_pull_snd_mul Y Y' _ hu' hyp, map_zsmul,
         traceProj_pull_fst_mul_pull_snd hB.kunnethTrace hY hY',
@@ -532,7 +532,7 @@ theorem blockAct_tensor (hA : W.PoincareDuality) (hB : W.Kunneth)
         ← traceProj_tensorPr hA hB hC hX hX' hY hY', ← map_zsmul]
       congr 1
       have h₁ := W.pull_grade (prodTensorPr₂₄ X X' Y Y') _ _ hz'
-      have h₂ := W.pull_grade (fst (prod X X') (prod Y Y') ≫ snd X X') _ _ a'.property
+      have h₂ := W.pull_grade (fst (prod X X') (prod Y Y') ≫ snd X X') _ _ a'.2
       have h₃ := W.pull_grade (snd (prod X X') (prod Y Y') ≫ fst Y Y') _ _ hyp
       simp only [map_mul, pull_pull, prodTensorPr₁₃_fst, prodTensorPr₁₃_snd, prodTensorPr₂₄_fst,
         prodTensorPr₂₄_snd]

@@ -91,8 +91,7 @@ def elementsPullbackIso (w : pF ≫ α = pG ≫ β) (X : P.Elementsᵒᵖ) :
   (Functor.Elements.isoMk
     (x := (NatTrans.mapElements β).obj ((NatTrans.mapElements pG).obj X.unop))
     (y := (NatTrans.mapElements α).obj ((NatTrans.mapElements pF).obj X.unop)) (Iso.refl _) (by
-      simpa using (ConcreteCategory.congr_hom (NatTrans.congr_app w X.unop.obj)
-          X.unop.val).symm)).op
+      simpa using (ConcreteCategory.congr_hom (NatTrans.congr_app w X.unop.1) X.unop.2).symm)).op
 
 variable (h : IsPullback pF pG α β)
 
@@ -102,7 +101,7 @@ comparison isomorphism. -/
 @[simps! obj_base obj_x obj_y map_hbase map_a map_b]
 def elementsPullback : P.Elementsᵒᵖ ⥤ ElementsPullback α β where
   obj X :=
-    { base := X.unop.obj.unop
+    { base := X.unop.1.unop
       x := (NatTrans.mapElements pF).op.obj X
       y := (NatTrans.mapElements pG).op.obj X
       hx := rfl
@@ -150,22 +149,22 @@ instance : (elementsPullback h).Faithful where
 /-- The comparison functor out of the category of elements of a pullback is full. -/
 instance : (elementsPullback h).Full where
   map_surjective {X Y} φ := by
-    have ha : φ.a.unop.hom = φ.hbase.op := congrArg Quiver.Hom.op
+    have ha : φ.a.unop.1 = φ.hbase.op := congrArg Quiver.Hom.op
       (@IsHomLift.eq_of_isHomLift _ _ _ _ (Functor.Elements.π F).leftOp
         ((NatTrans.mapElements pF).op.obj X) ((NatTrans.mapElements pF).op.obj Y)
         φ.hbase φ.a φ.ha).symm
-    have hb : φ.b.unop.hom = φ.hbase.op := congrArg Quiver.Hom.op
+    have hb : φ.b.unop.1 = φ.hbase.op := congrArg Quiver.Hom.op
       (@IsHomLift.eq_of_isHomLift _ _ _ _ (Functor.Elements.π G).leftOp
         ((NatTrans.mapElements pG).op.obj X) ((NatTrans.mapElements pG).op.obj Y)
         φ.hbase φ.b φ.hb).symm
-    have hu : P.map φ.hbase.op Y.unop.val = X.unop.val := by
-      refine Types.ext_of_isPullback (h.app X.unop.obj) ?_ ?_
-      · refine (NatTrans.naturality_apply pF φ.hbase.op Y.unop.val).trans ?_
+    have hu : P.map φ.hbase.op Y.unop.2 = X.unop.2 := by
+      refine Types.ext_of_isPullback (h.app X.unop.1) ?_ ?_
+      · refine (NatTrans.naturality_apply pF φ.hbase.op Y.unop.2).trans ?_
         rw [← ha]
-        exact φ.a.unop.map_val
-      · refine (NatTrans.naturality_apply pG φ.hbase.op Y.unop.val).trans ?_
+        exact φ.a.unop.2
+      · refine (NatTrans.naturality_apply pG φ.hbase.op Y.unop.2).trans ?_
         rw [← hb]
-        exact φ.b.unop.map_val
+        exact φ.b.unop.2
     refine ⟨Quiver.Hom.op ⟨φ.hbase.op, hu⟩, ?_⟩
     refine Hom.ext' ?_ ?_ <;> apply Quiver.Hom.unop_inj <;> ext
     · exact congrArg Quiver.Hom.unop ha.symm
@@ -184,12 +183,12 @@ instance : (elementsPullback h).EssSurj where
     subst hx
     change U' = U at hy
     subst hy
-    have hval : i.hom.unop.hom = 𝟙 (op U') := congrArg Quiver.Hom.op
+    have hval : i.hom.unop.1 = 𝟙 (op U') := congrArg Quiver.Hom.op
       (@IsHomLift.eq_of_isHomLift _ _ _ _ (Functor.Elements.π H).leftOp
         ((NatTrans.mapElements α).op.obj (op (Functor.elementsMk F (op U') s)))
         ((NatTrans.mapElements β).op.obj (op (Functor.elementsMk G (op U') t))) (𝟙 U') i.hom hi).symm
     have hst : α.app (op U') s = β.app (op U') t := by
-      have h₂ : H.map i.hom.unop.hom (β.app (op U') t) = α.app (op U') s := i.hom.unop.map_val
+      have h₂ : H.map i.hom.unop.1 (β.app (op U') t) = α.app (op U') s := i.hom.unop.2
       rw [hval] at h₂
       exact h₂.symm.trans (Functor.map_id_apply H _ _)
     obtain ⟨z, rfl, rfl⟩ := Types.exists_of_isPullback (h.app (op U')) s t hst
@@ -197,7 +196,7 @@ instance : (elementsPullback h).EssSurj where
       (IsHomLift.id rfl) (IsHomLift.id rfl) ?_⟩⟩
     apply Quiver.Hom.unop_inj
     apply Functor.Elements.hom_ext
-    change i.hom.unop.hom ≫ 𝟙 (op U') = 𝟙 (op U') ≫ 𝟙 (op U')
+    change i.hom.unop.1 ≫ 𝟙 (op U') = 𝟙 (op U') ≫ 𝟙 (op U')
     rw [hval]
 
 /-- **The category of elements of a fibre product of presheaves of sets is the 2-fibre product
@@ -235,7 +234,7 @@ comparison isomorphism. -/
 @[simps! obj_base obj_x obj_y map_hbase map_a map_b]
 def elementsProd : P.Elementsᵒᵖ ⥤ ElementsProd F G where
   obj X :=
-    { base := X.unop.obj.unop
+    { base := X.unop.1.unop
       x := (NatTrans.mapElements pF).op.obj X
       y := (NatTrans.mapElements pG).op.obj X
       hx := rfl
@@ -283,22 +282,22 @@ include h
 /-- The comparison functor out of the category of elements of a product is full. -/
 theorem full_elementsProd : (elementsProd pF pG).Full where
   map_surjective {X Y} φ := by
-    have ha : φ.a.unop.hom = φ.hbase.op := congrArg Quiver.Hom.op
+    have ha : φ.a.unop.1 = φ.hbase.op := congrArg Quiver.Hom.op
       (@IsHomLift.eq_of_isHomLift _ _ _ _ (Functor.Elements.π F).leftOp
         ((NatTrans.mapElements pF).op.obj X) ((NatTrans.mapElements pF).op.obj Y)
         φ.hbase φ.a φ.ha).symm
-    have hb : φ.b.unop.hom = φ.hbase.op := congrArg Quiver.Hom.op
+    have hb : φ.b.unop.1 = φ.hbase.op := congrArg Quiver.Hom.op
       (@IsHomLift.eq_of_isHomLift _ _ _ _ (Functor.Elements.π G).leftOp
         ((NatTrans.mapElements pG).op.obj X) ((NatTrans.mapElements pG).op.obj Y)
         φ.hbase φ.b φ.hb).symm
-    have hu : P.map φ.hbase.op Y.unop.val = X.unop.val := by
-      refine Types.ext_of_isPullback (isPullback_app_of_isLimit_binaryFan h X.unop.obj) ?_ ?_
-      · refine (NatTrans.naturality_apply pF φ.hbase.op Y.unop.val).trans ?_
+    have hu : P.map φ.hbase.op Y.unop.2 = X.unop.2 := by
+      refine Types.ext_of_isPullback (isPullback_app_of_isLimit_binaryFan h X.unop.1) ?_ ?_
+      · refine (NatTrans.naturality_apply pF φ.hbase.op Y.unop.2).trans ?_
         rw [← ha]
-        exact φ.a.unop.map_val
-      · refine (NatTrans.naturality_apply pG φ.hbase.op Y.unop.val).trans ?_
+        exact φ.a.unop.2
+      · refine (NatTrans.naturality_apply pG φ.hbase.op Y.unop.2).trans ?_
         rw [← hb]
-        exact φ.b.unop.map_val
+        exact φ.b.unop.2
     refine ⟨Quiver.Hom.op ⟨φ.hbase.op, hu⟩, ?_⟩
     refine Hom.ext' ?_ ?_ <;> apply Quiver.Hom.unop_inj <;> ext
     · exact congrArg Quiver.Hom.unop ha.symm

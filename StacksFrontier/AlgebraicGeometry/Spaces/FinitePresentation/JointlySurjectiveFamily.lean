@@ -62,23 +62,23 @@ theorem limitPreserving_jointRange {ι : Type*} {G : Cᵒᵖ ⥤ Type v} {F : ι
   have hFc : ∀ i, IsColimit ((F i).mapCocone c.op) := fun i => (hF i I D c hc hD hC).some
   refine nonempty_isColimit_mapCocone_of_exists_of_eventually_eq _ D c ?_ ?_
   · intro s
-    obtain ⟨i, x, hx⟩ := (hmem s.val).1 s.property
+    obtain ⟨i, x, hx⟩ := (hmem s.1).1 s.2
     obtain ⟨j, y, rfl⟩ := exists_eq_map_of_isColimit_mapCocone (F i) D c (hFc i) x
     refine ⟨j, ⟨(f i).app _ y, (hmem _).2 ⟨i, y, rfl⟩⟩, Subtype.ext ?_⟩
-    change G.map (c.π.app j).op ((f i).app _ y) = s.val
+    show G.map (c.π.app j).op ((f i).app _ y) = s.1
     rw [← hx]
     exact (NatTrans.naturality_apply (f i) _ y).symm
   · intro k a b hab
-    obtain ⟨i, x, hx⟩ := (hmem a.val).1 a.property
-    obtain ⟨j, x', hx'⟩ := (hmem b.val).1 b.property
-    have hab' : G.map (c.π.app k).op a.val = G.map (c.π.app k).op b.val := congrArg Subtype.val hab
+    obtain ⟨i, x, hx⟩ := (hmem a.1).1 a.2
+    obtain ⟨j, x', hx'⟩ := (hmem b.1).1 b.2
+    have hab' : G.map (c.π.app k).op a.1 = G.map (c.π.app k).op b.1 := congrArg Subtype.val hab
     obtain ⟨l, g, y, hy, hfy⟩ := hlift i j I D c hc hD hC k ((F i).map (c.π.app k).op x) x'
       (by rw [NatTrans.naturality_apply, hx, hx', hab'])
     obtain ⟨m, gm, hm⟩ := eventually_eq_of_isColimit_mapCocone (F i) D c (hFc i) l
       y ((F i).map (D.map g).op x) (by
         rw [hy, ← Functor.map_comp_apply, ← op_comp, c.w])
     refine ⟨m, gm ≫ g, Subtype.ext ?_⟩
-    change G.map (D.map (gm ≫ g)).op a.val = G.map (D.map (gm ≫ g)).op b.val
+    show G.map (D.map (gm ≫ g)).op a.1 = G.map (D.map (gm ≫ g)).op b.1
     rw [← hx, ← hx', D.map_comp, op_comp, Functor.map_comp_apply, Functor.map_comp_apply,
       ← NatTrans.naturality_apply, ← NatTrans.naturality_apply, ← hm, NatTrans.naturality_apply,
       hfy]
@@ -100,7 +100,7 @@ theorem exists_lift_of_isPullback {G Fi Fj P : Cᵒᵖ ⥤ Type v} {fi : Fi ⟶ 
       Fi.map (c.π.app l).op y = x ∧ fi.app _ y = G.map (D.map g).op (fj.app _ x') := by
   have hPV := hP.map ((evaluation _ _).obj (op c.pt))
   obtain ⟨r, hr₁, hr₂⟩ := Types.exists_of_isPullback hPV x (Fj.map (c.π.app k).op x') (by
-    change fi.app (op c.pt) x = fj.app (op c.pt) (Fj.map (c.π.app k).op x')
+    show fi.app (op c.pt) x = fj.app (op c.pt) (Fj.map (c.π.app k).op x')
     rw [NatTrans.naturality_apply, hx])
   obtain ⟨l₀, r', rfl⟩ := exists_eq_map_of_isColimit_mapCocone P D c (hPl I D c hc hD hC).some r
   let l₁ := IsCofiltered.min k l₀

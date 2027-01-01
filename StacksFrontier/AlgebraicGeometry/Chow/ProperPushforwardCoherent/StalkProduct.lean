@@ -165,13 +165,13 @@ theorem eq_zero_of_forall_fibreStalkComparison_eq_zero (f : X ⟶ Y) [Universall
   obtain ⟨U, hyU, s, rfl⟩ := G.presheaf.exists_germ_eq t
   let P (W : X.Opens) : Prop := ∃ h : W ≤ f ⁻¹ᵁ U,
     F.presheaf.map (homOfLE h).op s = 0
-  let A : X.Opens := ⨆ W : {W : X.Opens // P W}, W.val
+  let A : X.Opens := ⨆ W : {W : X.Opens // P W}, W.1
   have hA (x : X) (hxy : f x = y) (hx : x ∈ SheafOfModules.supp F) : x ∈ A := by
     have hxU : x ∈ f ⁻¹ᵁ U := show f x ∈ U by rw [hxy]; exact hyU
     have hg : F.presheaf.germ (f ⁻¹ᵁ U) x hxU s = F.presheaf.germ (f ⁻¹ᵁ U) x hxU 0 := by
       rw [map_zero, ← fibreStalkComparison_germ f F y x hxy U hyU s, ht x hxy hx]
     obtain ⟨W, hxW, iW, _, he⟩ := F.presheaf.germ_eq x hxU hxU s 0 hg
-    exact (le_iSup (fun W : {W : X.Opens // P W} => W.val)
+    exact (le_iSup (fun W : {W : X.Opens // P W} => W.1)
       ⟨W, leOfHom iW, by change F.presheaf.map iW.op s = 0; simpa only [map_zero] using he⟩) hxW
   obtain ⟨V₀, hV₀, hV₀A⟩ := exists_opens_supp_preimage_subset f F hclosed A
   let V : Y.Opens := U ⊓ V₀
@@ -184,7 +184,7 @@ theorem eq_zero_of_forall_fibreStalkComparison_eq_zero (f : X ⟶ Y) [Universall
     by_cases hxF : x ∈ SheafOfModules.supp F
     · have hxA : x ∈ A := hV₀A x hxF (show f x ∈ V from hx).2
       obtain ⟨W, hxW⟩ := Opens.mem_iSup.mp hxA
-      obtain ⟨hW, he⟩ := W.property
+      obtain ⟨hW, he⟩ := W.2
       rw [map_zero, F.presheaf.germ_res_apply (homOfLE hpre) x hx s,
         ← F.presheaf.germ_res_apply (homOfLE hW) x hxW s, he, map_zero]
     · have := subsingleton_stalk_of_notMem_supp F hxF
@@ -194,7 +194,7 @@ theorem eq_zero_of_forall_fibreStalkComparison_eq_zero (f : X ⟶ Y) [Universall
         G.presheaf.germ V y hyV (G.presheaf.map (homOfLE hVU).op s) :=
       (G.presheaf.germ_res_apply (homOfLE hVU) y hyV s).symm
     _ = 0 := by
-      change G.presheaf.germ V y hyV (F.presheaf.map (homOfLE hpre).op s) = 0
+      show G.presheaf.germ V y hyV (F.presheaf.map (homOfLE hpre).op s) = 0
       rw [hres]
       exact map_zero _
 
@@ -253,7 +253,7 @@ theorem exists_fibreStalkComparison_eq (f : X ⟶ Y) [UniversallyClosed f] (F : 
   rw [fibreStalkComparison_germ]
   have hxO : x a ∈ O (some a) := ⟨show f (x a) ∈ V from (hxy a) ▸ hyV, hxU a⟩
   rw [← F.presheaf.germ_res_apply (homOfLE (hOV (some a))) (x a) hxO t, ht (some a)]
-  change F.presheaf.germ (O (some a)) (x a) hxO
+  show F.presheaf.germ (O (some a)) (x a) hxO
     (F.presheaf.map (homOfLE inf_le_right).op (s a)) = m a
   rw [F.presheaf.germ_res_apply, hs]
 
@@ -262,36 +262,36 @@ family, are separated by opens meeting the support only in their own component. 
 theorem exists_disjoint_opens_of_isGenericPoint_components (F : X.Modules)
     (hclosed : IsClosed (SheafOfModules.supp F))
     (hloc : LocallyFinite (fun Z : irreducibleComponents (SheafOfModules.supp F : Set X) =>
-      (Subtype.val '' Z.val : Set X)))
+      (Subtype.val '' Z.1 : Set X)))
     {ι : Type u} (x : ι → X) (hinj : Function.Injective x)
     (hgen : ∀ a, ∃ Z : irreducibleComponents (SheafOfModules.supp F : Set X),
-      IsGenericPoint (x a) (Subtype.val '' Z.val : Set X)) :
+      IsGenericPoint (x a) (Subtype.val '' Z.1 : Set X)) :
     ∃ E : ι → X.Opens, (∀ a, x a ∈ E a) ∧
       ∀ a b, a ≠ b → ∀ z, z ∈ E a → z ∈ E b → z ∉ SheafOfModules.supp F := by
   classical
   let T := SheafOfModules.supp F
   let Comp := irreducibleComponents (T : Set X)
-  let Z : Comp → Set X := fun I => Subtype.val '' I.val
+  let Z : Comp → Set X := fun I => Subtype.val '' I.1
   have hc (I : Comp) : IsClosed (Z I) :=
     hclosed.isClosedEmbedding_subtypeVal.isClosedMap _
-      (isClosed_of_mem_irreducibleComponents I.val I.property)
+      (isClosed_of_mem_irreducibleComponents I.1 I.2)
   choose I hI using hgen
   have huniq (a : ι) (J : Comp) (ha : x a ∈ Z J) : I a = J := by
     have hsub : Z (I a) ⊆ Z J := by
-      change Subtype.val '' (I a).val ⊆ Z J
+      show Subtype.val '' (I a).1 ⊆ Z J
       rw [← (hI a).def]
       exact closure_minimal (Set.singleton_subset_iff.mpr ha) (hc J)
     refine Subtype.ext (le_antisymm (fun z hz => ?_) ?_)
     · obtain ⟨w, hw, he⟩ := hsub ⟨z, hz, rfl⟩
       simpa [show w = z from Subtype.ext he] using hw
-    · refine (I a).property.2 J.property.1 fun z hz => ?_
+    · refine (I a).2.2 J.2.1 fun z hz => ?_
       obtain ⟨w, hw, he⟩ := hsub ⟨z, hz, rfl⟩
       simpa [show w = z from Subtype.ext he] using hw
-  let E (a : ι) : X.Opens := ⟨(⋃ J : {J : Comp // J ≠ I a}, Z J.val)ᶜ,
-    ((hloc.comp_injective Subtype.val_injective).isClosed_iUnion fun J => hc J.val).isOpen_compl⟩
+  let E (a : ι) : X.Opens := ⟨(⋃ J : {J : Comp // J ≠ I a}, Z J.1)ᶜ,
+    ((hloc.comp_injective Subtype.val_injective).isClosed_iUnion fun J => hc J.1).isOpen_compl⟩
   refine ⟨E, fun a ha => ?_, fun a b hab z hza hzb hz => ?_⟩
   · obtain ⟨J, hJ⟩ := Set.mem_iUnion.mp ha
-    exact J.property (huniq a J.val hJ).symm
+    exact J.2 (huniq a J.1 hJ).symm
   · let J : Comp := ⟨irreducibleComponent (⟨z, hz⟩ : T),
       irreducibleComponent_mem_irreducibleComponents _⟩
     have hzJ : z ∈ Z J := ⟨⟨z, hz⟩, mem_irreducibleComponent, rfl⟩
@@ -304,7 +304,7 @@ scalars along the stalk map of `f`. -/
 @[instance_reducible]
 def supportFibreStalkModule (f : X ⟶ Y) (F : X.Modules) (y : Y)
     (x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F}) :
-    Module (Y.presheaf.stalk y) (F.presheaf.stalk x.val) := by
+    Module (Y.presheaf.stalk y) (F.presheaf.stalk x.1) := by
   rcases x with ⟨x, hxy, hxF⟩
   subst hxy
   exact Module.compHom _ (f.stalkMap x).hom
@@ -315,7 +315,7 @@ def supportFibreStalkLinearMap (f : X ⟶ Y) (F : X.Modules) (y : Y)
     (x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F}) :
     letI := supportFibreStalkModule f F y x
     ((Scheme.Modules.pushforward f).obj F).presheaf.stalk y →ₗ[Y.presheaf.stalk y]
-      F.presheaf.stalk x.val := by
+      F.presheaf.stalk x.1 := by
   rcases x with ⟨x, hxy, hxF⟩
   subst hxy
   exact stalkLinearMapOverBase f F x
@@ -326,7 +326,7 @@ theorem supportFibreStalkLinearMap_apply (f : X ⟶ Y) (F : X.Modules) (y : Y)
     (x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F})
     (t : ((Scheme.Modules.pushforward f).obj F).presheaf.stalk y) :
     letI := supportFibreStalkModule f F y x
-    supportFibreStalkLinearMap f F y x t = fibreStalkComparison f F y x.val x.property.1 t := by
+    supportFibreStalkLinearMap f F y x t = fibreStalkComparison f F y x.1 x.2.1 t := by
   rcases x with ⟨x, hxy, hxF⟩
   subst hxy
   rfl
@@ -338,17 +338,17 @@ support, then the stalk of `f_* F` at `y` is the product of the stalks of `F` al
 def pushforwardStalkLinearEquivPi (f : X ⟶ Y) [UniversallyClosed f] (F : X.Modules)
     (hclosed : IsClosed (SheafOfModules.supp F)) (y : Y)
     (hloc : LocallyFinite (fun Z : irreducibleComponents (SheafOfModules.supp F : Set X) =>
-      (Subtype.val '' Z.val : Set X)))
+      (Subtype.val '' Z.1 : Set X)))
     (hgen : ∀ x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F},
       ∃ Z : irreducibleComponents (SheafOfModules.supp F : Set X),
-        IsGenericPoint x.val (Subtype.val '' Z.val : Set X)) :
+        IsGenericPoint x.1 (Subtype.val '' Z.1 : Set X)) :
     letI : ∀ x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F},
-        Module (Y.presheaf.stalk y) (F.presheaf.stalk x.val) :=
+        Module (Y.presheaf.stalk y) (F.presheaf.stalk x.1) :=
       supportFibreStalkModule f F y
     ((Scheme.Modules.pushforward f).obj F).presheaf.stalk y ≃ₗ[Y.presheaf.stalk y]
-      (∀ x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F}, F.presheaf.stalk x.val) := by
+      (∀ x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F}, F.presheaf.stalk x.1) := by
   letI : ∀ x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F},
-      Module (Y.presheaf.stalk y) (F.presheaf.stalk x.val) :=
+      Module (Y.presheaf.stalk y) (F.presheaf.stalk x.1) :=
     supportFibreStalkModule f F y
   refine LinearEquiv.ofBijective (LinearMap.pi (supportFibreStalkLinearMap f F y)) ⟨?_, ?_⟩
   · intro s t hst
@@ -361,9 +361,9 @@ def pushforwardStalkLinearEquivPi (f : X ⟶ Y) [UniversallyClosed f] (F : X.Mod
     rw [fibreStalkComparison_sub f F y z hzy s t, he, sub_self]
   · intro m
     obtain ⟨E, hE, hdis⟩ := exists_disjoint_opens_of_isGenericPoint_components F hclosed hloc
-      (fun x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F} => x.val) Subtype.val_injective hgen
+      (fun x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F} => x.1) Subtype.val_injective hgen
     obtain ⟨t, ht⟩ := exists_fibreStalkComparison_eq f F hclosed y
-      (fun x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F} => x.val) (fun x => x.property.1)
+      (fun x : ↥{x : X | f x = y ∧ x ∈ SheafOfModules.supp F} => x.1) (fun x => x.2.1)
       (fun z hz hzy => ⟨⟨z, hzy, hz⟩, rfl⟩) E hE hdis m
     exact ⟨t, funext fun a => (supportFibreStalkLinearMap_apply f F y a t).trans (ht a)⟩
 
@@ -395,7 +395,7 @@ theorem length_stalk_restrictScalars_toNat (f : X ⟶ Y) (F : X.Modules) (x : X)
     refine Algebra.algebra_ext _ _ fun a => ?_
     obtain ⟨b, rfl⟩ := Y.residue_surjective (f x) a
     rfl
-  change @Module.finrank (Y.residueField (f x)) (X.residueField x) _ _
+  show @Module.finrank (Y.residueField (f x)) (X.residueField x) _ _
     (inferInstance : Algebra (Y.residueField (f x)) (X.residueField x)).toModule = _
   rw [hA]
   rfl

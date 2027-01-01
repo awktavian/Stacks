@@ -186,10 +186,6 @@ def moduleCohomologyIso (n : ℕ) :
         (Stacks.DenseSubsiteModules.ringRestriction J K G R) n ≅
       (Stacks.DenseSubsiteModules.moduleRestrictionEquivalence J K G R).inverse ⋙
         Stacks.Cohomology.BiggerSiteModules.moduleFunctorH.{max u₁ v₁, v₂, u₂} K R n :=
-  haveI := Stacks.SheafOfModules.coefficientSheafification.{u₁, v₁, max u₁ v₁ u₂ v₂} J
-  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u₁, v₁, max u₁ v₁ u₂ v₂} J
-  haveI := Stacks.SheafOfModules.coefficientSheafification.{u₂, v₂, max u₁ v₁ u₂ v₂} K
-  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u₂, v₂, max u₁ v₁ u₂ v₂} K
   letI E := Stacks.DenseSubsiteModules.moduleRestrictionEquivalence J K G R
   haveI : E.functor.Additive := Functor.additive_of_preserves_binary_products _
   haveI : E.inverse.PreservesInjectiveObjects :=
@@ -301,15 +297,15 @@ section Modules
 variable (hτ : τ ≤ B.topology)
 
 /-- **The structure sheaf of rings of the big `τ`-site of a scheme**, with its rings lifted to the
-universe `max v (u + 1)`. Its ring of sections over `V → T` is `Γ(V, O_V)`, transported through
-`ULift`; at `v := max v w` the lift is the one `AlgebraicGeometry.Stack.ringStructureSheaf`
-applies to the structure sheaf of `𝒳`, so that, by Stacks 06W9, restricting this sheaf along the
-localization equivalence of Stacks 06W0 gives the restriction of the structure sheaf of `𝒳` to the
-slice at `x` on the nose (`AlgebraicGeometry.Stack.ringRestriction_baseRingStructureSheafLift`). -/
+universe `max v w (u + 1)`. Its ring of sections over `V → T` is `Γ(V, O_V)`, transported through
+`ULift`; the lift is the one `AlgebraicGeometry.Stack.ringStructureSheaf` applies to the structure
+sheaf of `𝒳`, so that, by Stacks 06W9, restricting this sheaf along the localization equivalence
+of Stacks 06W0 gives the restriction of the structure sheaf of `𝒳` to the slice at `x` on the
+nose (`AlgebraicGeometry.Stack.ringRestriction_baseRingStructureSheafLift`). -/
 noncomputable def baseRingStructureSheafLift (T : Scheme.{u}) (hT : B.Contains T) :
-    Sheaf (τ.over (B.obj hT)) RingCat.{max u v (u + 1)} := by
-  let F : RingCat.{u} ⥤ RingCat.{max u v (u + 1)} :=
-    { obj R := RingCat.of (ULift.{max v (u + 1)} R)
+    Sheaf (τ.over (B.obj hT)) RingCat.{max u v w (u + 1)} := by
+  let F : RingCat.{u} ⥤ RingCat.{max u v w (u + 1)} :=
+    { obj R := RingCat.of (ULift.{max v w (u + 1)} R)
       map f := RingCat.ofHom
         (ULift.ringEquiv.symm.toRingHom.comp
           (f.hom.comp ULift.ringEquiv.toRingHom)) }
@@ -317,12 +313,12 @@ noncomputable def baseRingStructureSheafLift (T : Scheme.{u}) (hT : B.Contains T
   refine ⟨O.obj ⋙ F, ?_⟩
   let : PreservesLimitsOfSize.{u, u + 1} (forget RingCat.{u}) :=
     preservesLimits_of_natIso ringForgetIsoCoyoneda
-  let : PreservesLimitsOfSize.{u, u + 1} (forget RingCat.{max u v (u + 1)}) :=
+  let : PreservesLimitsOfSize.{u, u + 1} (forget RingCat.{max u v w (u + 1)}) :=
     preservesLimits_of_natIso ringForgetIsoCoyoneda
-  let : ReflectsLimitsOfSize.{u, u + 1} (forget RingCat.{max u v (u + 1)}) :=
+  let : ReflectsLimitsOfSize.{u, u + 1} (forget RingCat.{max u v w (u + 1)}) :=
     reflectsLimits_of_reflectsIsomorphisms
-  apply Presheaf.isSheaf_of_isSheaf_comp _ _ (forget RingCat.{max u v (u + 1)})
-  change Presheaf.IsSheaf _ ((O.obj ⋙ forget RingCat.{u}) ⋙ uliftFunctor.{max v (u + 1)})
+  apply Presheaf.isSheaf_of_isSheaf_comp _ _ (forget RingCat.{max u v w (u + 1)})
+  change Presheaf.IsSheaf _ ((O.obj ⋙ forget RingCat.{u}) ⋙ uliftFunctor.{max v w (u + 1)})
   exact Presheaf.isSheaf_comp_of_isSheaf _ _ _ (Presheaf.isSheaf_comp_of_isSheaf _ _ _ O.property)
 
 include hp in
@@ -333,8 +329,7 @@ theorem ringRestriction_baseRingStructureSheafLift :
     haveI := isDenseSubsite_overPost B S hS p hp τ x
     Stacks.DenseSubsiteModules.ringRestriction ((associatedTopology B S hS p τ).over x)
         (τ.over (p.obj x).left) (Over.post (X := x) (p ⋙ Over.forget (B.obj hS)))
-        (baseRingStructureSheafLift.{u, max v w} B τ hτ (p.obj x).left.obj
-          (p.obj x).left.property) =
+        (baseRingStructureSheafLift.{u, v, w} B τ hτ (p.obj x).left.1 (p.obj x).left.2) =
       (ringStructureSheaf.{u, v, w, u + 1} B S hS p hp τ hτ).over x :=
   rfl
 
@@ -350,15 +345,13 @@ noncomputable abbrev objectModuleInverseImage :
     haveI := isDenseSubsite_overPost B S hS p hp τ x
     SheafOfModules.{max u v w (u + 1)} (ringStructureSheaf.{u, v, w, u + 1} B S hS p hp τ hτ) ⥤
       SheafOfModules.{max u v w (u + 1)}
-        (baseRingStructureSheafLift.{u, max v w} B τ hτ (p.obj x).left.obj
-          (p.obj x).left.property) :=
+        (baseRingStructureSheafLift.{u, v, w} B τ hτ (p.obj x).left.1 (p.obj x).left.2) :=
   haveI := isDenseSubsite_overPost B S hS p hp τ x
   SheafOfModules.overFunctor (ringStructureSheaf.{u, v, w, u + 1} B S hS p hp τ hτ) x ⋙
     (Stacks.DenseSubsiteModules.moduleRestrictionEquivalence
       ((associatedTopology B S hS p τ).over x) (τ.over (p.obj x).left)
       (Over.post (X := x) (p ⋙ Over.forget (B.obj hS)))
-      (baseRingStructureSheafLift.{u, max v w} B τ hτ (p.obj x).left.obj
-        (p.obj x).left.property)).inverse
+      (baseRingStructureSheafLift.{u, v, w} B τ hτ (p.obj x).left.1 (p.obj x).left.2)).inverse
 
 /-- **Stacks 075F, for sheaves of `O_𝒳`-modules.** Let `p : 𝒳 ⥤ (Sch/S)_{fppf}` be a category
 fibred in groupoids, `τ` a topology on the underlying category of schemes coarser than the fppf
@@ -386,13 +379,12 @@ def moduleCohomologyOverObjectIso (n : ℕ) :
       objectModuleInverseImage B S hS p hp τ x hτ ⋙
         Stacks.Cohomology.BiggerSiteModules.moduleFunctorH.{max v w, u, u + 1}
           (τ.over (p.obj x).left)
-          (baseRingStructureSheafLift.{u, max v w} B τ hτ (p.obj x).left.obj
-            (p.obj x).left.property) n :=
+          (baseRingStructureSheafLift.{u, v, w} B τ hτ (p.obj x).left.1 (p.obj x).left.2) n :=
   haveI := isDenseSubsite_overPost B S hS p hp τ x
   Functor.isoWhiskerLeft _
     (Stacks.Cohomology.SiteEquivalence.moduleCohomologyIso ((associatedTopology B S hS p τ).over x)
       (τ.over (p.obj x).left) (Over.post (X := x) (p ⋙ Over.forget (B.obj hS)))
-      (baseRingStructureSheafLift.{u, max v w} B τ hτ (p.obj x).left.obj (p.obj x).left.property) n)
+      (baseRingStructureSheafLift.{u, v, w} B τ hτ (p.obj x).left.1 (p.obj x).left.2) n)
 
 end Modules
 

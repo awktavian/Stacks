@@ -58,7 +58,7 @@ The one degreewise input is the composition law of [Stacks, Tag 03EL] for the pu
 isomorphism is built from; that is
 `AlgebraicGeometry.RingedToposHom.pullbackTensorIso_hom_app_comp_toModulesHom`.
 
-Both ringed topoi are at `RingedSite.{u, u, u}`, the universes at which the derived tensor
+Both ringed topoi are at `RingedTopos.{u, u, u}`, the universes at which the derived tensor
 product of [Stacks, Tag 06YU] exists; this is inherited from
 `Stacks.Sheaves.DerivedPullback.OfToposHom.derivedPullbackTensorIso`.
 
@@ -95,7 +95,7 @@ attribute [local instance]
 
 section ComparisonComposite
 
-variable {X Y Z : RingedSite.{u, u, u}}
+variable {X Y Z : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [Z.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -135,23 +135,6 @@ def pullbackComplexCompIso :
   Functor.mapHomologicalComplexCompIso
     (AlgebraicGeometry.RingedToposHom.pullbackModulesCompIso f g).symm (ComplexShape.up ℤ)
 
-omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] [HasSheafify Z.J (Type u)]
-  [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.O).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.O).obj M).Additive]
-  [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O) (ComplexShape.up ℤ)]
-  [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)]
-  [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.O) (ComplexShape.up ℤ)] in
 /-- The composition isomorphism on complexes, in a single degree. -/
 lemma pullbackComplexCompIso_hom_app_f
     (M : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)) ℤ)
@@ -160,21 +143,6 @@ lemma pullbackComplexCompIso_hom_app_f
       (AlgebraicGeometry.RingedToposHom.pullbackModulesCompIso f g).symm.hom.app (M.X n) :=
   rfl
 
-omit [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.O).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.O).obj M).Additive]
-  [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O) (ComplexShape.up ℤ)]
-  [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)]
-  [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.O) (ComplexShape.up ℤ)] in
 /-- **The composition law for the comparison `Lf^*(QM) ⟶ Q(f^*M)` of Stacks 06YY.**  For an
 arbitrary cochain complex `M` of `𝒪''`-modules, the composition isomorphism of Stacks 0D6D
 followed by the comparison for `g ∘ f` is the comparison for `g` pushed forward by `Lf^*`, then
@@ -209,7 +177,7 @@ end ComparisonComposite
 
 section Square
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -283,11 +251,6 @@ lemma toTensor_square_of_kFlat
     Iso.inv_hom_id_assoc]
   rfl
 
-omit [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O) (ComplexShape.up ℤ)] in
 /-- The comparison `Lf^*(QK) ⟶ Q(f^*K)` is invertible at a K-flat complex with flat terms. -/
 lemma isIso_pullbackComparisonQ_of_kFlat (f : AlgebraicGeometry.RingedToposHom X Y)
     (K : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
@@ -342,7 +305,7 @@ end Square
 
 section TotalComposite
 
-variable {X Y Z : RingedSite.{u, u, u}}
+variable {X Y Z : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [Z.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -404,23 +367,6 @@ def pullbackComplexCompIsoApp' (M : CochainComplex
           |>.mapHomologicalComplex (ComplexShape.up ℤ)).obj M :=
   (pullbackComplexCompIso f g).hom.app M
 
-omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] [HasSheafify Z.J (Type u)]
-  [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.O).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
-  [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.O).obj M).Additive]
-  [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O) (ComplexShape.up ℤ)]
-  [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)]
-  [∀ (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.O) (ComplexShape.up ℤ)] in
 /-- `pullbackComplexCompIsoApp'` in a single degree. -/
 lemma pullbackComplexCompIsoApp'_f (M : CochainComplex
     (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)) ℤ) (n : ℤ) :
@@ -428,7 +374,6 @@ lemma pullbackComplexCompIsoApp'_f (M : CochainComplex
       (AlgebraicGeometry.RingedToposHom.pullbackModulesCompIso f g).symm.hom.app (M.X n) :=
   rfl
 
-omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] [HasSheafify Z.J (Type u)] in
 /-- **The comparison of total tensor complexes of Stacks 03EL is compatible with composition of
 morphisms of ringed topoi**, for arbitrary cochain complexes `P`, `N` of `𝒪''`-modules: the
 comparison for `g`, then the comparison for `f`, then the degreewise composition isomorphism in
@@ -472,7 +417,6 @@ theorem pullbackTensorTotalIso_comp
     (ι_pullbackTensorTotalIso_hom' (AlgebraicGeometry.RingedToposHom.comp (X := X) g f))
     (pullbackComplexCompIsoApp' f g) (pullbackComplexCompIsoApp'_f f g)
 
-omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] [HasSheafify Z.J (Type u)] in
 /-- **The composition law of Stacks 03EL for the comparison of total tensor complexes, carried
 along `CategoryTheory.DerivedCategory.Q`**, with the comparison written through
 `pullbackTensorComplexIso`.  This is the shape the model-level composition law below consumes. -/
@@ -516,7 +460,7 @@ end TotalComposite
 
 section Composite
 
-variable {X Y Z : RingedSite.{u, u, u}}
+variable {X Y Z : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [Z.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

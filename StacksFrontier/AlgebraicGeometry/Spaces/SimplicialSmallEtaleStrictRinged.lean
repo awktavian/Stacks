@@ -54,7 +54,7 @@ def strictStructureSheaf : Sheaf (strictSituation X).totalTopology CommRingCat.{
     (strictSimplicialSite X).totalTopology (topology X)).obj (structureSheaf X)
 
 /-- The total ringed topos of the strict components of `X`. -/
-abbrev strictRingedTopos : RingedSite.{u + 1, u + 1, u + 1} :=
+abbrev strictRingedTopos : RingedTopos.{u + 1, u + 1, u + 1} :=
   (strictSituation X).totalRingedTopos (strictStructureSheaf X)
 
 /-- The comparison with `X_{spaces,étale}` is a morphism of sites, being a dense subsite. -/
@@ -79,13 +79,10 @@ instance strictRingedToposHom_isIso_fSharp : IsIso (strictRingedToposHom X).fSha
       Iso.hom_inv_id _⟩⟩
 
 /-- The direct image of `strictRingedToposHom X` is an equivalence of sheaf categories. -/
-theorem strictRingedToposHom_pushforward_isEquivalence :
+instance strictRingedToposHom_pushforward_isEquivalence :
     (strictRingedToposHom X).toToposHom.pushforward.IsEquivalence :=
   inferInstanceAs ((strictTotalComparison X).sheafPushforwardContinuous (Type (u + 1))
     (strictSimplicialSite X).totalTopology (topology X)).IsEquivalence
-
-attribute [local instance]
-  AlgebraicGeometry.Space.SimplicialSpacesEtaleSite.strictRingedToposHom_pushforward_isEquivalence
 
 /-- The inverse equivalence of ringed topoi `(Sh(total), 𝒪) ⟶ (Sh(X_{spaces,étale}), 𝒪_X)`. -/
 def strictRingedToposHomInverse : RingedToposHom (strictRingedTopos X) (ringedTopos X) :=
@@ -172,25 +169,20 @@ def strictComponentRingedToposHom (n : SimplexCategory) :
       (componentRealize X n) (SpacesEtale.structureSheaf B S hS (X.obj (op n)))).inv
 
 /-- The structure map of `strictComponentRingedToposHom X n` is an isomorphism. -/
-theorem strictComponentRingedToposHom_isIso_fSharp (n : SimplexCategory) :
+instance strictComponentRingedToposHom_isIso_fSharp (n : SimplexCategory) :
     IsIso (strictComponentRingedToposHom X n).fSharp :=
   Iso.isIso_hom ((strictComponentStructureIso X n).symm ≪≫
     (Stacks.Sheaves.ToposPullback.restrictionCommRingIso
       ((strictSituation X).componentTopology n) (SpacesEtale.topology B S hS (X.obj (op n)))
       (componentRealize X n) (SpacesEtale.structureSheaf B S hS (X.obj (op n)))).symm)
 
-attribute [local instance]
-  AlgebraicGeometry.Space.SimplicialSpacesEtaleSite.strictComponentRingedToposHom_isIso_fSharp
-
 /-- The direct image of `strictComponentRingedToposHom X n` is an equivalence of sheaf
 categories. -/
-theorem strictComponentRingedToposHom_pushforward_isEquivalence (n : SimplexCategory) :
+instance strictComponentRingedToposHom_pushforward_isEquivalence (n : SimplexCategory) :
     (strictComponentRingedToposHom X n).toToposHom.pushforward.IsEquivalence :=
   inferInstanceAs ((componentRealize X n).sheafPushforwardContinuous (Type (u + 1))
     ((strictSituation X).componentTopology n)
     (SpacesEtale.topology B S hS (X.obj (op n)))).IsEquivalence
-
-attribute [local instance] strictComponentRingedToposHom_pushforward_isEquivalence
 
 /-- The inverse degree-`n` comparison `(Sh(C_n), 𝒪_n) ⟶ (Sh((X_n)_{spaces,étale}), 𝒪_{X_n})`. -/
 def strictComponentRingedToposHomInverse (n : SimplexCategory) :

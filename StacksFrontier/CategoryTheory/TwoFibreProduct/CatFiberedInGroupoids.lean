@@ -115,8 +115,7 @@ with apex the 2-fibre product over the base. -/
 def twoFibreProductSquare (f : X ⟶ Z) (g : Y ⟶ Z) : Bicategory.TwoCommSq f g where
   pt := ⟨BasedCategory.ofFunctor (TwoFibreProductOver.structureFunctor X.val.p Y.val.p Z.val.p
     f.hom.toFunctor g.hom.toFunctor),
-    TwoFibreProductOver.isFiberedInGroupoids _ _ _ _ _ X.property Y.property Z.property
-        f.hom.w g.hom.w⟩
+    TwoFibreProductOver.isFiberedInGroupoids _ _ _ _ _ X.2 Y.2 Z.2 f.hom.w g.hom.w⟩
   fst := Bicategory.InducedBicategory.mkHom
     { toFunctor := TwoFibreProductOver.fst _ _ _ _ _, w := TwoFibreProductOver.fst_comp_eq }
   snd := Bicategory.InducedBicategory.mkHom

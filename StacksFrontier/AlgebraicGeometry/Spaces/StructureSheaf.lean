@@ -366,9 +366,9 @@ theorem injective_sections_apply_of_presheafSurjective
     (V : SmallEtale B S hS F)
     (hV : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) V.obj.hom) :
+      (BigFppfOver.toScheme B S hS))) V.1.hom) :
     Function.Injective (fun s : (structurePresheaf B S hS F ⋙
-      CategoryTheory.forget CommRingCat.{u}).sections ↦ s.val (op V)) := by
+      CategoryTheory.forget CommRingCat.{u}).sections ↦ s.1 (op V)) := by
   classical
   intro s t hst
   let O := structurePresheaf B S hS F
@@ -380,7 +380,7 @@ theorem injective_sections_apply_of_presheafSurjective
   -- every arrow of which still factors through it.
   obtain ⟨E, hE, hfactor⟩ : ∃ E : PreZeroHypercover W,
       E.presieve₀ ∈ (SmallEtale.precoverage B S hS F) W ∧
-      ∀ i, s.val (op (E.X i)) = t.val (op (E.X i)) := by
+      ∀ i, s.1 (op (E.X i)) = t.1 (op (E.X i)) := by
     let C₀ := BigFppfOver B S hS
     let T := BigFppfOver.toScheme B S hS
     let Q := MorphismProperty.inverseImage
@@ -401,44 +401,44 @@ theorem injective_sections_apply_of_presheafSurjective
     let : Q.IsStableUnderBaseChange := by
       constructor
       intro X Y Y' T' f g f' g' hs hg
-      change AlgebraicGeometry.Etale (T.map g')
+      show AlgebraicGeometry.Etale (T.map g')
       exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
         (P := (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})) (hs.map T) hg
-    have hVQ : Q.presheaf V.obj.hom := V.property
+    have hVQ : Q.presheaf V.1.hom := V.2
     let R := hVQ.1
-    let a := R.fst' W.obj.hom
-    let q := R.snd W.obj.hom
-    have hPB := R.isPullback' W.obj.hom
+    let a := R.fst' W.1.hom
+    let q := R.snd W.1.hom
+    have hPB := R.isPullback' W.1.hom
     have hqEtale : AlgebraicGeometry.Etale (T.map q) :=
-      hVQ.property W.obj.hom (yoneda.map a) q hPB
+      hVQ.property W.1.hom (yoneda.map a) q hPB
     have hqSurjective : AlgebraicGeometry.Surjective (T.map q) :=
-      hV.property W.obj.hom (yoneda.map a) q hPB
+      hV.property W.1.hom (yoneda.map a) q hPB
     have haEtale : AlgebraicGeometry.Etale (T.map a) :=
-      W.property.property V.obj.hom (yoneda.map q) a hPB.flip
+      W.2.property V.1.hom (yoneda.map q) a hPB.flip
     -- Precomposing a chart with an étale morphism of schemes gives a chart.
     have hchart : ∀ {A : C₀} {Z : C₀} (x : A ⟶ Z) (z : yoneda.obj Z ⟶ F),
         AlgebraicGeometry.Etale (T.map x) → Q.presheaf z → Q.presheaf (yoneda.map x ≫ z) :=
       fun x z hx hz ↦ MorphismProperty.comp_mem _ _ _
         ((MorphismProperty.relative_map_iff (P := Q)).2 hx) hz
-    have hP₀chart : Q.presheaf (yoneda.map a ≫ V.obj.hom) := hchart a _ haEtale hVQ
+    have hP₀chart : Q.presheaf (yoneda.map a ≫ V.1.hom) := hchart a _ haEtale hVQ
     let Pchart : SmallEtale B S hS F :=
-      ⟨CostructuredArrow.mk (yoneda.map a ≫ V.obj.hom), hP₀chart⟩
+      ⟨CostructuredArrow.mk (yoneda.map a ≫ V.1.hom), hP₀chart⟩
     let qchart : Pchart ⟶ W :=
       ObjectProperty.homMk (CostructuredArrow.homMk q (by
-        change yoneda.map q ≫ W.obj.hom = yoneda.map a ≫ V.obj.hom
+        show yoneda.map q ≫ W.1.hom = yoneda.map a ≫ V.1.hom
         exact hPB.w.symm))
     let TS := SmallEtale.toSchemes B S hS F
     let qS := TS.map qchart
     have hqS_eq : qS = (BigFppfOver.forget B S hS).map q := rfl
     have hqS_etale : AlgebraicGeometry.Etale (B.inclusion.map qS) := by
-      change AlgebraicGeometry.Etale (T.map q)
+      show AlgebraicGeometry.Etale (T.map q)
       exact hqEtale
     have hqS_surjective : AlgebraicGeometry.Surjective (B.inclusion.map qS) := by
-      change AlgebraicGeometry.Surjective (T.map q)
+      show AlgebraicGeometry.Surjective (T.map q)
       exact hqSurjective
     let E₀ : Covering B.Schemes := ⟨TS.obj W, PreZeroHypercover.singleton qS⟩
     have hE₀ : IsEtaleCovering E₀ := by
-      change (PreZeroHypercover.singleton (B.inclusion.map qS)).presieve₀ ∈
+      show (PreZeroHypercover.singleton (B.inclusion.map qS)).presieve₀ ∈
         Scheme.precoverage (@AlgebraicGeometry.Etale) (B.inclusion.obj (TS.obj W))
       rw [PreZeroHypercover.presieve₀_singleton,
         Scheme.singleton_mem_precoverage_iff (P := @AlgebraicGeometry.Etale)]
@@ -466,28 +466,28 @@ theorem injective_sections_apply_of_presheafSurjective
     have chartArrow_fac (i : E'.I₀) : E'.f i = chartArrow i ≫ qS :=
       (singletonFactor i).eq_eqToHom_comp_hom_idx
     let Ui (i : E'.I₀) : C₀ := Over.mk (E'.f i ≫ Wover.hom)
-    let liftToPullback (i : E'.I₀) : Ui i ⟶ R.pullback W.obj.hom :=
+    let liftToPullback (i : E'.I₀) : Ui i ⟶ R.pullback W.1.hom :=
       Over.homMk (chartArrow i) (by
-        change chartArrow i ≫ (R.pullback W.obj.hom).hom = E'.f i ≫ Wover.hom
+        show chartArrow i ≫ (R.pullback W.1.hom).hom = E'.f i ≫ Wover.hom
         calc
-          chartArrow i ≫ (R.pullback W.obj.hom).hom
+          chartArrow i ≫ (R.pullback W.1.hom).hom
               = chartArrow i ≫ (q.left ≫ Wover.hom) := by
             rw [← Over.w q]
             rfl
           _ = (chartArrow i ≫ q.left) ≫ Wover.hom := by rw [← Category.assoc]
           _ = E'.f i ≫ Wover.hom := by
             congr 1
-            change chartArrow i ≫ qS = E'.f i
+            show chartArrow i ≫ qS = E'.f i
             exact (chartArrow_fac i).symm)
     have liftToPullback_comp (i : E'.I₀) :
         liftToPullback i ≫ q = Over.homMk (E'.f i) := by
       apply Over.OverMorphism.ext
-      change chartArrow i ≫ (BigFppfOver.forget B S hS).map q = E'.f i
+      show chartArrow i ≫ (BigFppfOver.forget B S hS).map q = E'.f i
       rw [← hqS_eq, chartArrow_fac i]
     let familyObj : ∀ i : E'.I₀, SmallEtale B S hS F := fun i ↦ by
       have hriEtale : AlgebraicGeometry.Etale (T.map (liftToPullback i)) := by
         have hcomp : T.map (liftToPullback i) ≫ T.map q = B.inclusion.map (E'.f i) := by
-          change B.inclusion.map (chartArrow i ≫
+          show B.inclusion.map (chartArrow i ≫
             (BigFppfOver.forget B S hS).map q) = _
           rw [← hqS_eq, chartArrow_fac i]
         let : AlgebraicGeometry.Etale (T.map q) := hqEtale
@@ -496,19 +496,19 @@ theorem injective_sections_apply_of_presheafSurjective
           exact hEtale i
         exact AlgebraicGeometry.Etale.of_comp (f := T.map (liftToPullback i)) (T.map q)
       exact ⟨CostructuredArrow.mk
-        (yoneda.map (liftToPullback i) ≫ (yoneda.map a ≫ V.obj.hom)),
+        (yoneda.map (liftToPullback i) ≫ (yoneda.map a ≫ V.1.hom)),
         hchart _ _ hriEtale hP₀chart⟩
     let familyMap : ∀ i : E'.I₀, familyObj i ⟶ W := fun i ↦
       ObjectProperty.homMk <| CostructuredArrow.homMk (Over.homMk (E'.f i)) (by
-        change yoneda.map (Over.homMk (E'.f i)) ≫ W.obj.hom =
-          yoneda.map (liftToPullback i) ≫ (yoneda.map a ≫ V.obj.hom)
+        show yoneda.map (Over.homMk (E'.f i)) ≫ W.1.hom =
+          yoneda.map (liftToPullback i) ≫ (yoneda.map a ≫ V.1.hom)
         calc
-          yoneda.map (Over.homMk (E'.f i)) ≫ W.obj.hom =
-              (yoneda.map (liftToPullback i) ≫ yoneda.map q) ≫ W.obj.hom := by
+          yoneda.map (Over.homMk (E'.f i)) ≫ W.1.hom =
+              (yoneda.map (liftToPullback i) ≫ yoneda.map q) ≫ W.1.hom := by
             rw [← Functor.map_comp]
-            exact congrArg (fun g => yoneda.map g ≫ W.obj.hom)
+            exact congrArg (fun g => yoneda.map g ≫ W.1.hom)
               (liftToPullback_comp i).symm
-          _ = yoneda.map (liftToPullback i) ≫ (yoneda.map a ≫ V.obj.hom) := by
+          _ = yoneda.map (liftToPullback i) ≫ (yoneda.map a ≫ V.1.hom) := by
             rw [Category.assoc, hPB.w.symm])
     let Esmall : PreZeroHypercover W := ⟨E'.I₀, familyObj, familyMap⟩
     have hmap : Esmall.map TS = E' := by
@@ -519,21 +519,21 @@ theorem injective_sections_apply_of_presheafSurjective
         rfl
       · apply heq_of_eq
         funext i
-        change TS.map (familyMap i) = E'.f i
+        show TS.map (familyMap i) = E'.f i
         apply B.inclusion.map_injective
         simp [TS, SmallEtale.toSchemes, SmallEtale.toOver, familyMap]
     have hcover : SmallEtale.IsCovering B S hS F ⟨W, Esmall⟩ := by
-      change B.etaleCovering ⟨TS.obj W, Esmall.map TS⟩
+      show B.etaleCovering ⟨TS.obj W, Esmall.map TS⟩
       rw [hmap]
       exact hE'cover
     refine ⟨Esmall, ⟨Esmall, rfl, hcover⟩, ?_⟩
     intro i
-    change s.val (op (familyObj i)) = t.val (op (familyObj i))
+    show s.1 (op (familyObj i)) = t.1 (op (familyObj i))
     let hi : familyObj i ⟶ V :=
       ObjectProperty.homMk <| CostructuredArrow.homMk
         (liftToPullback i ≫ a) (by
-          change yoneda.map (liftToPullback i ≫ a) ≫ V.obj.hom =
-            yoneda.map (liftToPullback i) ≫ (yoneda.map a ≫ V.obj.hom)
+          show yoneda.map (liftToPullback i ≫ a) ≫ V.1.hom =
+            yoneda.map (liftToPullback i) ≫ (yoneda.map a ≫ V.1.hom)
           simp [Functor.map_comp, Category.assoc])
     exact (s.property hi.op).symm.trans
       ((congrArg (O.map hi.op).hom hst).trans (t.property hi.op))
@@ -557,10 +557,10 @@ theorem exists_surjective_etale_chart_injective_sections
     ∃ V : SmallEtale B S hS F,
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS))) V.obj.hom ∧
+        (BigFppfOver.toScheme B S hS))) V.1.hom ∧
       P ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj V)) ∧
       Function.Injective (fun s : (structurePresheaf B S hS F ⋙
-        CategoryTheory.forget CommRingCat.{u}).sections ↦ s.val (op V)) := by
+        CategoryTheory.forget CommRingCat.{u}).sections ↦ s.1 (op V)) := by
   obtain ⟨U, f, hsurj, hetale, hPU⟩ := hP
   exact ⟨⟨CostructuredArrow.mk f, hetale⟩, hsurj, hPU,
     injective_sections_apply_of_presheafSurjective B S hS F _ hsurj⟩

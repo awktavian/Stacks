@@ -157,7 +157,7 @@ theorem exists_isAffineObject_cover_nonempty_hom_associatedTopology
         ∃ R ∈ τ.over (B.obj hS) U,
           ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
             ∃ (x : 𝒵.val.val.obj)
-              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.val),
+              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.1),
               𝒳.val.val.p.IsHomLift k α) :
     ∃ x : 𝒳.val.val.obj, IsAffineObject B S hS 𝒳.val.val.p x ∧
       ∀ z : 𝒳.val.val.obj, ∃ T ∈ associatedTopology B S hS 𝒳.val.val.p τ z,
@@ -174,7 +174,7 @@ theorem exists_isAffineObject_cover_nonempty_hom_associatedTopology
   refine ⟨F.obj (Over.mk (𝟙 U₀)), ?_, ?_⟩
   · have hproj : 𝒳.val.val.p.obj (F.obj (Over.mk (𝟙 U₀))) = U₀ :=
       Functor.congr_obj hw (Over.mk (𝟙 U₀))
-    change IsAffine ((BigFppfOver.toScheme B S hS).obj
+    show IsAffine ((BigFppfOver.toScheme B S hS).obj
       (𝒳.val.val.p.obj (F.obj (Over.mk (𝟙 U₀)))))
     rwa [hproj]
   · intro z
@@ -182,7 +182,7 @@ theorem exists_isAffineObject_cover_nonempty_hom_associatedTopology
       (𝒳.val.val.p.obj z) (Functor.Fiber.mk (a := z) rfl)
     have hch : ∀ i : Σ V : BigFppfOver B S hS, {k : V ⟶ 𝒳.val.val.p.obj z // R.arrows k},
         ∃ (a : (schemeFibredCategory B S hS U₀).val.obj) (φ : F.obj a ⟶ z),
-          𝒳.val.val.p.IsHomLift i.2.val φ := fun i => hlift i.2.property
+          𝒳.val.val.p.IsHomLift i.2.1 φ := fun i => hlift i.2.2
     choose a φ hφ using hch
     refine ⟨Sieve.ofArrows (fun i => F.obj (a i)) φ, ?_, ?_⟩
     · rw [associatedTopology, Functor.inheritedTopology_eq]
@@ -214,7 +214,7 @@ private theorem exists_fppfCovering_fibre_lift_of_isSmooth
     (hsm : AlgebraicStacks.IsSmooth B S hS f) (U : BigFppfOver B S hS) (y : 𝒴.val.val.p.Fiber U) :
     ∃ R ∈ B.topology.over (B.obj hS) U,
       ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-        ∃ (x : 𝒵.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.val),
+        ∃ (x : 𝒵.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.1),
           𝒴.val.val.p.IsHomLift k α :=
   exists_fppfCovering_fibre_lift B S hS f hsurj
     (AlgebraicStacks.isFlat_of_isSmooth B S hS f hsm)
@@ -300,7 +300,7 @@ theorem exists_isAffineObject_isLocallySurjective_terminal_from_associatedTopolo
         ∃ R ∈ τ.over (B.obj hS) U,
           ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
             ∃ (x : 𝒵.val.val.obj)
-              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.val),
+              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.1),
               𝒳.val.val.p.IsHomLift k α) :
     ∃ x : 𝒳.val.val.obj, IsAffineObject B S hS 𝒳.val.val.p x ∧
       Sheaf.IsLocallySurjective (terminal.from

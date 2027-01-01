@@ -17,10 +17,6 @@ of `Ext^n` with morphisms `G ⟶ H[n]` of the derived category.
 * `AlgebraicGeometry.Space.moduleFinite_ext_of_isProper`.
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Abelian
@@ -32,6 +28,8 @@ namespace AlgebraicGeometry.Space
 attribute [local instance 10000] smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] modulesLinear
 

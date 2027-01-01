@@ -48,12 +48,12 @@ theorem residueMap_coordBase (z : (coordBase (Λ := Λ) V : Type u)) :
 /-- A global function in the ideal of the closed point has vanishing first coordinate. -/
 theorem fst_ΓSpecIso_of_mem_ker
     (a : RingHom.ker (topComorphism (residueSpecMap (coordBase (Λ := Λ) V)).toLRSHom.toShHom)) :
-    TrivSqZeroExt.fst ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom a.val) =
+    TrivSqZeroExt.fst ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom a.1) =
       0 := by
-  have h := specIso_topComorphism (coordBase (Λ := Λ) V) a.val
+  have h := specIso_topComorphism (coordBase (Λ := Λ) V) a.1
   have h0 : (Scheme.ΓSpecIso (CommRingCat.of k)).commRingCatIsoToRingEquiv
-      (topComorphism (residueSpecMap (coordBase (Λ := Λ) V)).toLRSHom.toShHom a.val) = 0 :=
-    (RingEquiv.map_eq_zero_iff _).2 a.property
+      (topComorphism (residueSpecMap (coordBase (Λ := Λ) V)).toLRSHom.toShHom a.1) = 0 :=
+    (RingEquiv.map_eq_zero_iff _).2 a.2
   rw [← residueMap_coordBase]
   exact h.symm.trans h0
 
@@ -69,7 +69,7 @@ noncomputable abbrev tildeCoeff :
 noncomputable def kerTopEquivV :
     RingHom.ker (topComorphism (residueSpecMap (coordBase (Λ := Λ) V)).toLRSHom.toShHom) ≃+ V where
   toFun a :=
-    TrivSqZeroExt.snd ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom a.val)
+    TrivSqZeroExt.snd ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom a.1)
   invFun v := ⟨(Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).inv.hom
       (TrivSqZeroExt.inr v), by
     have h := specIso_topComorphism (coordBase (Λ := Λ) V)
@@ -88,14 +88,14 @@ noncomputable def kerTopEquivV :
     apply Subtype.ext
     change (Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).inv.hom
       (TrivSqZeroExt.inr (TrivSqZeroExt.snd
-        ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom a.val))) = a.val
+        ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom a.1))) = a.1
     have hfst := fst_ΓSpecIso_of_mem_ker V a
     have e : TrivSqZeroExt.inr (TrivSqZeroExt.snd
-        ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom a.val)) =
-        (Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom a.val :=
+        ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom a.1)) =
+        (Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom a.1 :=
       TrivSqZeroExt.ext hfst.symm rfl
     rw [e]
-    exact congrArg (fun f => f.hom a.val)
+    exact congrArg (fun f => f.hom a.1)
       (Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom_inv_id
   right_inv v := by
     change TrivSqZeroExt.snd ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom
@@ -106,7 +106,7 @@ noncomputable def kerTopEquivV :
     exact (congrArg TrivSqZeroExt.snd h2).trans (TrivSqZeroExt.snd_inr _ _)
   map_add' a b := by
     change TrivSqZeroExt.snd ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom
-      (a.val + b.val)) = _
+      (a.1 + b.1)) = _
     rw [map_add]
     rfl
 
@@ -116,7 +116,7 @@ residue. -/
 theorem snd_mul_of_fst_eq_zero (x y : (coordBase (Λ := Λ) V : Type u))
     (hy : TrivSqZeroExt.fst y = 0) :
     TrivSqZeroExt.snd (x * y) = TrivSqZeroExt.fst x • TrivSqZeroExt.snd y := by
-  change (TrivSqZeroExt.fst x • TrivSqZeroExt.snd y + TrivSqZeroExt.fst y • TrivSqZeroExt.snd x :
+  show (TrivSqZeroExt.fst x • TrivSqZeroExt.snd y + TrivSqZeroExt.fst y • TrivSqZeroExt.snd x :
     V) = _
   rw [hy, zero_smul, add_zero]
 
@@ -135,7 +135,7 @@ noncomputable def kerTopLinearEquiv :
       TrivSqZeroExt.fst ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom r)
     have hL : kerTopEquivV V (r • a) = c • kerTopEquivV V a := by
       change TrivSqZeroExt.snd ((Scheme.ΓSpecIso (CommRingCat.of (coordBase (Λ := Λ) V))).hom.hom
-        (r * a.val)) = _
+        (r * a.1)) = _
       rw [map_mul]
       exact snd_mul_of_fst_eq_zero V _ _ (fst_ΓSpecIso_of_mem_ker V a)
     have hc : topComorphism (residueSpecMap (coordBase (Λ := Λ) V)).toLRSHom.toShHom r =

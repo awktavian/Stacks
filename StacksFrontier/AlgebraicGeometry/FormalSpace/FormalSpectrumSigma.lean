@@ -95,16 +95,16 @@ quotient of the product ring. -/
 private theorem spec_quotientMap_evalRingHom (k : K)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex (∀ k, A k))
     (L : TopologicalRing.WeakIdealOfDefinitionIndex (A k))
-    (h : J.val ≤ L.val.comap (Pi.evalRingHom A k))
+    (h : J.1 ≤ L.1.comap (Pi.evalRingHom A k))
     (hJk : OrderDual.toDual L ⟶ (weakIdealsPiProj A hA k).obj (OrderDual.toDual J)) :
-    Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.val (Pi.evalRingHom A k) h)) =
+    Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.1 (Pi.evalRingHom A k) h)) =
       (BigAffineFppf.toScheme B S hS).map ((E k).diagram.map hJk) ≫
         (BigAffineFppf.toScheme B S hS).map (BigAffineFppf.sigmaIncl B S hS
           (fun k ↦ (E k).diagram.obj ((weakIdealsPiProj A hA k).obj (OrderDual.toDual J))) k) ≫
         ((sigmaFormalSpectrumPresentation B S hS A hA E).quotientIso
           (OrderDual.toDual J)).hom := by
-  have hJk' : (OrderDual.toDual J).val.map (Pi.evalRingHom A k) ≤ L.val := leOfHom hJk
-  have h' : (OrderDual.toDual J).val ≤ L.val.comap (Pi.evalRingHom A k) := h
+  have hJk' : (OrderDual.toDual J).1.map (Pi.evalRingHom A k) ≤ L.1 := leOfHom hJk
+  have h' : (OrderDual.toDual J).1 ≤ L.1.comap (Pi.evalRingHom A k) := h
   have e1 : (sigmaFormalSpectrumPresentation B S hS A hA E).quotientIso (OrderDual.toDual J) =
       sigmaWeakIdealQuotientIso B S hS A hA _
         (fun k ↦ (E k).weakIdealColimitPresentation.quotientIso) (OrderDual.toDual J) := rfl
@@ -113,29 +113,29 @@ private theorem spec_quotientMap_evalRingHom (k : K)
   have e2 : (BigAffineFppf.toScheme B S hS).map (BigAffineFppf.sigmaIncl B S hS
         (fun k ↦ (E k).diagram.obj ((weakIdealsPiProj A hA k).obj (OrderDual.toDual J))) k) ≫
       (BigAffineFppf.sigmaObjIsoSpecPi B S hS (Equiv.refl K)
-        (fun k ↦ .of (A k ⧸ (OrderDual.toDual J).val.map (Pi.evalRingHom A k)))
+        (fun k ↦ .of (A k ⧸ (OrderDual.toDual J).1.map (Pi.evalRingHom A k)))
         (fun k ↦ (E k).weakIdealColimitPresentation.quotientIso
           ((weakIdealsPiProj A hA k).obj (OrderDual.toDual J)))).hom =
       𝟙 _ ≫ Spec.map (CommRingCat.ofHom (Pi.evalRingHom
-        (fun k ↦ (A k ⧸ (OrderDual.toDual J).val.map (Pi.evalRingHom A k) : Type u)) k)) :=
+        (fun k ↦ (A k ⧸ (OrderDual.toDual J).1.map (Pi.evalRingHom A k) : Type u)) k)) :=
     BigAffineFppf.toScheme_map_sigmaIncl_sigmaObjIsoSpecPi_hom B S hS
       (Equiv.refl K)
       (A := fun k ↦ (E k).diagram.obj ((weakIdealsPiProj A hA k).obj (OrderDual.toDual J)))
-      (fun k ↦ .of (A k ⧸ (OrderDual.toDual J).val.map (Pi.evalRingHom A k)))
+      (fun k ↦ .of (A k ⧸ (OrderDual.toDual J).1.map (Pi.evalRingHom A k)))
       (fun k ↦ (E k).weakIdealColimitPresentation.quotientIso
         ((weakIdealsPiProj A hA k).obj (OrderDual.toDual J))) k
-  have hring : Ideal.quotientMap L.val (Pi.evalRingHom A k) h' =
+  have hring : Ideal.quotientMap L.1 (Pi.evalRingHom A k) h' =
       ((Ideal.Quotient.factor hJk').comp (Pi.evalRingHom
-          (fun k ↦ (A k ⧸ (OrderDual.toDual J).val.map (Pi.evalRingHom A k) : Type u)) k)).comp
-        (quotPiEvalEquiv A (OrderDual.toDual J).val : _ →+* _) :=
-    quotientMap_evalRingHom_eq A k (OrderDual.toDual J).val L.val h' hJk'
-  have hlhs : Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.val (Pi.evalRingHom A k) h)) =
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.val (Pi.evalRingHom A k) h')) := rfl
-  have key : Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.val (Pi.evalRingHom A k) h')) =
+          (fun k ↦ (A k ⧸ (OrderDual.toDual J).1.map (Pi.evalRingHom A k) : Type u)) k)).comp
+        (quotPiEvalEquiv A (OrderDual.toDual J).1 : _ →+* _) :=
+    quotientMap_evalRingHom_eq A k (OrderDual.toDual J).1 L.1 h' hJk'
+  have hlhs : Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.1 (Pi.evalRingHom A k) h)) =
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.1 (Pi.evalRingHom A k) h')) := rfl
+  have key : Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.1 (Pi.evalRingHom A k) h')) =
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hJk')) ≫
         (𝟙 _ ≫ Spec.map (CommRingCat.ofHom (Pi.evalRingHom
-          (fun k ↦ (A k ⧸ (OrderDual.toDual J).val.map (Pi.evalRingHom A k) : Type u)) k))) ≫
-        Spec.map (CommRingCat.ofHom (quotPiEvalEquiv A (OrderDual.toDual J).val : _ →+* _)) := by
+          (fun k ↦ (A k ⧸ (OrderDual.toDual J).1.map (Pi.evalRingHom A k) : Type u)) k))) ≫
+        Spec.map (CommRingCat.ofHom (quotPiEvalEquiv A (OrderDual.toDual J).1 : _ →+* _)) := by
     rw [Category.id_comp, hring, CommRingCat.ofHom_comp, CommRingCat.ofHom_comp, Spec.map_comp,
       Spec.map_comp, Category.assoc]
   rw [e1, sigmaWeakIdealQuotientIso_hom, e3, hlhs, key, ← e2]
@@ -157,8 +157,8 @@ system. -/
 theorem piProj_overS (k : K)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex (∀ k, A k))
     (L : TopologicalRing.WeakIdealOfDefinitionIndex (A k))
-    (h : J.val ≤ L.val.comap (Pi.evalRingHom A k)) :
-    Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.val (Pi.evalRingHom A k) h)) ≫
+    (h : J.1 ≤ L.1.comap (Pi.evalRingHom A k)) :
+    Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.1 (Pi.evalRingHom A k) h)) ≫
         (sigmaFormalSpectrumPresentation B S hS A hA E).quotientSystem.overS J =
       (E k).overS L := by
   have hJk : OrderDual.toDual L ⟶ (weakIdealsPiProj A hA k).obj (OrderDual.toDual J) :=
@@ -211,12 +211,12 @@ theorem ι_sigmaWeakIdealColimitIso_hom
   let hfin : ∀ k, (weakIdealsPiProj A hA k).Final := final_weakIdealsPiProj A hA
   dsimp only [sigmaWeakIdealColimitIso]
   simp only [Iso.trans_hom, Iso.symm_hom]
-  rw [HasColimit.ι_isoOfNatIso_inv_assoc, Discrete.natIso_inv_app, Iso.trans_inv, Iso.trans_inv,
+  rw [HasColimit.isoOfNatIso_ι_inv_assoc, Discrete.natIso_inv_app, Iso.trans_inv, Iso.trans_inv,
     Iso.symm_inv, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
-    Functor.Final.ι_colimitIso_inv_assoc, HasColimit.ι_isoOfNatIso_inv_assoc,
+    Functor.Final.ι_colimitIso_inv_assoc, HasColimit.isoOfNatIso_ι_inv_assoc,
     sigmaWeakIdealSheafFamilyObjIso_inv_app]
   refine (Category.id_comp _).trans ?_
-  rw [colimitFlipCompColimIsoColimitCompColim_ι_ι_inv_assoc, HasColimit.ι_isoOfNatIso_hom]
+  rw [colimitFlipCompColimIsoColimitCompColim_ι_ι_inv_assoc, HasColimit.isoOfNatIso_ι_hom]
   exact ι_sigmaWeakIdealStageIso_hom_assoc B S hS A hA D J k _
 
 /-- **The inclusions of a finite coproduct of formal spectra are the formal spectra of the
@@ -267,7 +267,7 @@ theorem ι_sigmaFormalSpectrumIso_hom (k : K) :
   have hr := formalSpectrumMap_spec (TopologicalRing.isWeaklyAdmissible_pi A hA)
     (piProjContinuousHom B S hS A hA E k) (OrderDual.ofDual J)
     (OrderDual.ofDual ((weakIdealsPiProj A hA k).obj J)) Ideal.le_comap_map
-  have hn := HasColimit.ι_isoOfNatIso_hom (Functor.isoWhiskerRight P.diagramIso G) J
+  have hn := HasColimit.isoOfNatIso_ι_hom (Functor.isoWhiskerRight P.diagramIso G) J
   have hG : G.map (BigAffineFppf.sigmaIncl B S hS
         (fun k ↦ (E k).diagram.obj ((weakIdealsPiProj A hA k).obj J)) k) ≫
       G.map (P.stageIso J).hom =

@@ -93,8 +93,8 @@ abbrev HasSurjectiveEtaleSmoothDiagramOver
     (b : algebraicSpaceStack.{u, w} B S hS V hV ⟶ 𝒴)
     (c : algebraicSpaceStack.{u, w} B S hS W hW ⟶ 𝒵)
     (h : U ⟶ V) (k : V ⟶ W)
-    (η : (associatedMap B S hS h).val ≫ b.hom ≅ a.hom ≫ f.hom)
-    (θ : (associatedMap B S hS (h ≫ k)).val ≫ c.hom ≅ a.hom ≫ (f ≫ g).hom),
+    (η : (associatedMap B S hS h).1 ≫ b.hom ≅ a.hom ≫ f.hom)
+    (θ : (associatedMap B S hS (h ≫ k)).1 ≫ c.hom ≅ a.hom ≫ (f ≫ g).hom),
       IsSurjective B S hS a ∧
       IsRelativelySmooth B S hS b.hom ∧
       IsRelativelySmooth B S hS c.hom ∧

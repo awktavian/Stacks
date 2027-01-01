@@ -108,7 +108,7 @@ def etaleOpenInclusion :
     (etaleTransitionOpen f e).ι (by
       rintro _ ⟨z, rfl⟩
       rw [Scheme.Opens.range_ι]
-      exact z.property)
+      exact z.2)
 
 omit [Flat f] [LocallyOfFinitePresentation f] [Flat (e ≫ f)]
   [LocallyOfFinitePresentation (e ≫ f)] in

@@ -24,9 +24,6 @@ together with an isomorphism `i` from the chart underlying `V` to `c`.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.sliceProj_isContinuous
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleModelRingedSite_functor_isContinuous
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -82,7 +79,7 @@ instance overMapIso_functor_isDenseSubsite {C : Type*} [Category C] (J : Grothen
   Equivalence.isDenseSubsite_functor_of_isCocontinuous _ _ _
 
 /-- The functor of `chartSliceEquivOfIso` is a dense subsite inclusion. -/
-theorem chartSliceEquivOfIso_functor_isDenseSubsite :
+instance chartSliceEquivOfIso_functor_isDenseSubsite :
     (chartSliceEquivOfIso B S hS F hF V c i).functor.IsDenseSubsite
       ((smallEtaleModelRingedSite B S hS F hF).over V).J (etaleChartSite B S hS F c).J := by
   have : (Over.postEquiv V (smallEtaleModelEquivalence B S hS F)).functor.IsDenseSubsite
@@ -119,14 +116,14 @@ theorem chartSliceEquivOfIso_functor_isDenseSubsite :
     (smallEtaleModelTopology B S hS (yoneda.obj (etaleChartBase B S hS F c))) _ _ inferInstance h₃
 
 /-- The functor of `chartSliceEquivOfIso` is continuous. -/
-theorem chartSliceEquivOfIso_functor_isContinuous :
+instance chartSliceEquivOfIso_functor_isContinuous :
     (chartSliceEquivOfIso B S hS F hF V c i).functor.IsContinuous
       ((smallEtaleModelRingedSite B S hS F hF).over V).J (etaleChartSite B S hS F c).J :=
   @Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _
     (chartSliceEquivOfIso_functor_isDenseSubsite B S hS F hF V c i)
 
 /-- The inverse of `chartSliceEquivOfIso` is a dense subsite inclusion. -/
-theorem chartSliceEquivOfIso_inverse_isDenseSubsite :
+instance chartSliceEquivOfIso_inverse_isDenseSubsite :
     (chartSliceEquivOfIso B S hS F hF V c i).inverse.IsDenseSubsite
       (etaleChartSite B S hS F c).J ((smallEtaleModelRingedSite B S hS F hF).over V).J :=
   haveI : (chartSliceEquivOfIso B S hS F hF V c i).symm.inverse.IsDenseSubsite
@@ -134,7 +131,12 @@ theorem chartSliceEquivOfIso_inverse_isDenseSubsite :
     chartSliceEquivOfIso_functor_isDenseSubsite B S hS F hF V c i
   inferInstanceAs ((chartSliceEquivOfIso B S hS F hF V c i).symm.functor.IsDenseSubsite _ _)
 
-attribute [local instance] AlgebraicGeometry.Space.chartSliceEquivOfIso_inverse_isDenseSubsite
+/-- The inverse of `chartSliceEquivOfIso` is continuous. -/
+instance chartSliceEquivOfIso_inverse_isContinuous :
+    (chartSliceEquivOfIso B S hS F hF V c i).inverse.IsContinuous
+      (etaleChartSite B S hS F c).J ((smallEtaleModelRingedSite B S hS F hF).over V).J :=
+  @Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _
+    (chartSliceEquivOfIso_inverse_isDenseSubsite B S hS F hF V c i)
 
 /-- The chart equivalence followed by the model equivalence of the chart and postcomposition with
 the chart. -/
@@ -168,7 +170,7 @@ def chartSliceFunctorIsoOfIso :
     Iso.refl _
 
 /-- The functor `sliceChartProjOfIso` is continuous. -/
-theorem sliceChartProjOfIso_isContinuous :
+instance sliceChartProjOfIso_isContinuous :
     (sliceChartProjOfIso B S hS F hF V c i).IsContinuous
       ((smallEtaleModelRingedSite B S hS F hF).over V).J (smallEtaleRingedSite B S hS F hF).J :=
   @Functor.isContinuous_comp _ _ _ _ _ _ _ _ _ (etaleChartSite B S hS F c).J _
@@ -178,8 +180,6 @@ theorem sliceChartProjOfIso_isContinuous :
         (isAlgebraicSpace_yoneda B S hS _)).J _
       (smallEtaleModelRingedSite_functor_isContinuous B S hS _ _)
       (smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS _ _))
-
-attribute [local instance] AlgebraicGeometry.Space.sliceChartProjOfIso_isContinuous
 
 /-- The structure map of the equivalence `chartSliceEquivOfIso`, in the form produced by
 `chartSliceFunctorIsoOfIso`: restriction of regular functions along it. -/
@@ -244,7 +244,7 @@ def chartSlicePushforwardIsoOfIso :
     (𝟙 _) (chartSliceFunctorIsoOfIso B S hS F hF V c i)
 
 /-- The model equivalence of the chart followed by postcomposition with the chart is continuous. -/
-theorem chartModelPostcomp_isContinuousOfIso :
+instance chartModelPostcomp_isContinuousOfIso :
     ((smallEtaleModelEquivalence B S hS (yoneda.obj (etaleChartBase B S hS F c))).functor ⋙
       smallEtalePostcomp B S hS (etaleChartMap B S hS F hF c)
         (etaleChartMap_isEtale B S hS F hF c)).IsContinuous
@@ -254,8 +254,6 @@ theorem chartModelPostcomp_isContinuousOfIso :
       (isAlgebraicSpace_yoneda B S hS _)).J _
     (smallEtaleModelRingedSite_functor_isContinuous B S hS _ _)
     (smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS _ _)
-
-attribute [local instance] AlgebraicGeometry.Space.chartModelPostcomp_isContinuousOfIso
 
 /-- The structure map of the model equivalence of the chart followed by postcomposition with
 the chart: the identity. -/

@@ -118,7 +118,7 @@ private theorem geometricallyIrreducible_nilradical_of_irreducibleSpace
   have h := geometricallyIrreducible_irreducibleComponent_of_identity k G.left G.hom Z
     fun x _ => Set.mem_univ x
   have hZtop :
-      (⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩ :
+      (⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩ :
         TopologicalSpace.Closeds G.left) = ⊤ := by
     ext x
     simp [Z]

@@ -59,13 +59,11 @@ import closure and then fails on the universe constraint.  Both attributes are `
 * [Stacks Project, Tag 03KL](https://stacks.math.columbia.edu/tag/03KL)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -81,14 +79,14 @@ algebraic spaces over a scheme `S`, and let `F` be a quasi-coherent `𝒪_X`-mod
 @[stacks 0720]
 theorem isQuasicoherentOnSite_rightDerived_modulePushforward' {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     (((modulePushforward B S hS f).rightDerived i).obj F).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_rightDerived_of_forall_affine_chart' B S hS f hfqc hfqs F i
     fun V hV hqc hqs _ ↦
       isQuasicoherentOnSite_rightDerived_modulePushforward_of_isAffineSpace_target B S hS
         (chartBaseChangeProjection B S hS f V)
-        (isAffineSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj V) hV) hqc hqs i _
+        (isAffineSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj V) hV) hqc hqs i _
         (isQuasicoherentOnSite_etaleModulePullback B S hS
           (chartBaseChangeInclusion B S hS f V)
           (isEtale_chartBaseChangeInclusion B S hS f V) F inferInstance)

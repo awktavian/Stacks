@@ -115,34 +115,34 @@ representing scheme of `V`, presented on `AlgebraicGeometry.Space.residueFieldOb
 
 Its class as a point of `|yoneda.obj V|` is `AlgebraicGeometry.Space.presheafPoint`, and its
 underlying morphism of schemes is `Scheme.fromSpecResidueField`, both by definition. -/
-def residueFieldMapPoint (V : BigFppfOver B S hS) (e : V.left.obj)
-    (hu : B.Contains (Spec (.of (V.left.obj.residueField e)))) :
+def residueFieldMapPoint (V : BigFppfOver B S hS) (e : V.left.1)
+    (hu : B.Contains (Spec (.of (V.left.1.residueField e)))) :
     FieldValuedPoint B S hS (yoneda.obj V) where
-  carrier := V.left.obj.residueField e
+  carrier := V.left.1.residueField e
   contained := hu
-  toBase := V.left.obj.fromSpecResidueField e ≫ V.hom.hom
+  toBase := V.left.1.fromSpecResidueField e ≫ V.hom.1
   value := residueFieldMap B S hS V e hu
 
 /-- The class of `AlgebraicGeometry.Space.residueFieldMapPoint` is the point of the represented
 presheaf that `e` names. -/
-theorem class_residueFieldMapPoint (V : BigFppfOver B S hS) (e : V.left.obj)
-    (hu : B.Contains (Spec (.of (V.left.obj.residueField e)))) :
+theorem class_residueFieldMapPoint (V : BigFppfOver B S hS) (e : V.left.1)
+    (hu : B.Contains (Spec (.of (V.left.1.residueField e)))) :
     (residueFieldMapPoint B S hS V e hu).class B S hS (yoneda.obj V) =
       presheafPoint B S hS V e hu := rfl
 
 /-- The point of the representing scheme underlying
 `AlgebraicGeometry.Space.residueFieldMapPoint` is the point one started from. -/
-theorem pointsToScheme_class_residueFieldMapPoint (V : BigFppfOver B S hS) (e : V.left.obj)
-    (hu : B.Contains (Spec (.of (V.left.obj.residueField e)))) :
+theorem pointsToScheme_class_residueFieldMapPoint (V : BigFppfOver B S hS) (e : V.left.1)
+    (hu : B.Contains (Spec (.of (V.left.1.residueField e)))) :
     pointsToScheme B S hS V
         ((residueFieldMapPoint B S hS V e hu).class B S hS (yoneda.obj V)) = e := by
-  change V.left.obj.fromSpecResidueField e (IsLocalRing.closedPoint _) = e
+  show V.left.1.fromSpecResidueField e (IsLocalRing.closedPoint _) = e
   exact Scheme.fromSpecResidueField_apply e _
 
 /-- A point of the representing scheme of an étale chart is a chart point above its image. -/
 theorem chartPoint_residueFieldMapPoint {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (V : BigFppfOver B S hS) (c : yoneda.obj V ⟶ F) (e : V.left.obj)
-    (hu : B.Contains (Spec (.of (V.left.obj.residueField e))))
+    (V : BigFppfOver B S hS) (c : yoneda.obj V ⟶ F) (e : V.left.1)
+    (hu : B.Contains (Spec (.of (V.left.1.residueField e))))
     {x : points B S hS F}
     (hx : pointsMap B S hS (yoneda.obj V) c (presheafPoint B S hS V e hu) = x) :
     ChartPoint B S hS V c e x := by
@@ -163,9 +163,9 @@ underlying morphism of `AlgebraicGeometry.Space.residueFieldMapPoint` being
 `AlgebraicGeometry.isReduced_fiber_of_isField_stalk`. -/
 theorem isReduced_toScheme_obj_representedFibreObject_residueFieldMapPoint
     {W V : BigFppfOver B S hS} (α : W ⟶ V)
-    [IsReduced ((BigFppfOver.toScheme B S hS).obj W)] (e : V.left.obj)
-    (hu : B.Contains (Spec (.of (V.left.obj.residueField e))))
-    (hv : IsField ((V.left.obj).presheaf.stalk e)) :
+    [IsReduced ((BigFppfOver.toScheme B S hS).obj W)] (e : V.left.1)
+    (hu : B.Contains (Spec (.of (V.left.1.residueField e))))
+    (hv : IsField ((V.left.1).presheaf.stalk e)) :
     IsReduced ((BigFppfOver.toScheme B S hS).obj
       (representedFibreObject B S hS α (residueFieldMapPoint B S hS V e hu))) := by
   have hsq : IsPullback
@@ -174,14 +174,14 @@ theorem isReduced_toScheme_obj_representedFibreObject_residueFieldMapPoint
       ((BigFppfOver.toScheme B S hS).map
         (pullback.snd α (FieldValuedPoint.siteHom B S hS (residueFieldMapPoint B S hS V e hu))))
       ((BigFppfOver.toScheme B S hS).map α)
-      ((V.left.obj).fromSpecResidueField e) :=
+      ((V.left.1).fromSpecResidueField e) :=
     isPullback_toScheme_representedFibre B S hS α (residueFieldMapPoint B S hS V e hu)
   have key : IsReduced (((BigFppfOver.toScheme B S hS).map α).fiber e) :=
     isReduced_fiber_of_isField_stalk ((BigFppfOver.toScheme B S hS).map α) e hv
   have hfib : IsPullback (((BigFppfOver.toScheme B S hS).map α).fiberι e)
       (((BigFppfOver.toScheme B S hS).map α).fiberToSpecResidueField e)
       ((BigFppfOver.toScheme B S hS).map α)
-      ((V.left.obj).fromSpecResidueField e) := IsPullback.of_hasPullback _ _
+      ((V.left.1).fromSpecResidueField e) := IsPullback.of_hasPullback _ _
   exact @isReduced_of_isOpenImmersion _ _ (hsq.isoIsPullback _ _ hfib).hom _ key
 
 /-! ### The two presentations of the fibre -/
@@ -211,10 +211,10 @@ for the chart morphism `X ×_Y V ⟶ V` on top of `Functor.relativelyRepresentab
 the isomorphism `g` off that bottom edge. No commutative algebra enters. -/
 theorem isPullback_residueFieldMorphism_chartFibre {p : X ⟶ Y}
     (hrep : yoneda.relativelyRepresentable p) (hdecY : IsDecentSpace B S hS Y)
-    (ξ : points B S hS Y) {V : BigFppfOver B S hS} (c : yoneda.obj V ⟶ Y) (e : V.left.obj)
-    (hu : B.Contains (Spec (.of (V.left.obj.residueField e))))
+    (ξ : points B S hS Y) {V : BigFppfOver B S hS} (c : yoneda.obj V ⟶ Y) (e : V.left.1)
+    (hu : B.Contains (Spec (.of (V.left.1.residueField e))))
     (g : (residueFieldMapPoint B S hS V e hu).siteObject B S hS (yoneda.obj V) ⟶
-      (residueFieldRepresentative B S hS Y hdecY ξ).val.siteObject B S hS Y)
+      (residueFieldRepresentative B S hS Y hdecY ξ).1.siteObject B S hS Y)
     (hgiso : IsIso g)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hdecY ξ =
       yoneda.map (residueFieldMap B S hS V e hu) ≫ c) :
@@ -247,10 +247,10 @@ at `ξ`: two cartesian squares over the same cospan have isomorphic apices, and 
 faithful, so the isomorphism is one of the site. -/
 def chartFibreResidueFibreIso {p : X ⟶ Y} (hrep : yoneda.relativelyRepresentable p)
     (hdecY : IsDecentSpace B S hS Y) (ξ : points B S hS Y) {V : BigFppfOver B S hS}
-    (c : yoneda.obj V ⟶ Y) (e : V.left.obj)
-    (hu : B.Contains (Spec (.of (V.left.obj.residueField e))))
+    (c : yoneda.obj V ⟶ Y) (e : V.left.1)
+    (hu : B.Contains (Spec (.of (V.left.1.residueField e))))
     (g : (residueFieldMapPoint B S hS V e hu).siteObject B S hS (yoneda.obj V) ⟶
-      (residueFieldRepresentative B S hS Y hdecY ξ).val.siteObject B S hS Y)
+      (residueFieldRepresentative B S hS Y hdecY ξ).1.siteObject B S hS Y)
     (hgiso : IsIso g)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hdecY ξ =
       yoneda.map (residueFieldMap B S hS V e hu) ≫ c) :
@@ -266,15 +266,15 @@ def chartFibreResidueFibreIso {p : X ⟶ Y} (hrep : yoneda.relativelyRepresentab
 representing scheme of `V` at `e` is a field. -/
 theorem isReduced_toScheme_obj_pullback_residueFieldMorphism_of_chart {p : X ⟶ Y}
     (hrep : yoneda.relativelyRepresentable p) (hdecY : IsDecentSpace B S hS Y)
-    (ξ : points B S hS Y) {V : BigFppfOver B S hS} (c : yoneda.obj V ⟶ Y) (e : V.left.obj)
-    (hu : B.Contains (Spec (.of (V.left.obj.residueField e))))
+    (ξ : points B S hS Y) {V : BigFppfOver B S hS} (c : yoneda.obj V ⟶ Y) (e : V.left.1)
+    (hu : B.Contains (Spec (.of (V.left.1.residueField e))))
     (g : (residueFieldMapPoint B S hS V e hu).siteObject B S hS (yoneda.obj V) ⟶
-      (residueFieldRepresentative B S hS Y hdecY ξ).val.siteObject B S hS Y)
+      (residueFieldRepresentative B S hS Y hdecY ξ).1.siteObject B S hS Y)
     (hgiso : IsIso g)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hdecY ξ =
       yoneda.map (residueFieldMap B S hS V e hu) ≫ c)
     [IsReduced ((BigFppfOver.toScheme B S hS).obj (hrep.pullback c))]
-    (hv : IsField ((V.left.obj).presheaf.stalk e)) :
+    (hv : IsField ((V.left.1).presheaf.stalk e)) :
     IsReduced ((BigFppfOver.toScheme B S hS).obj
       (hrep.pullback (residueFieldMorphism B S hS Y hdecY ξ))) :=
   have := isReduced_toScheme_obj_representedFibreObject_residueFieldMapPoint B S hS
@@ -341,7 +341,7 @@ theorem localRingDimension_genericPoint_eq_zero {F : (BigFppfOver B S hS)ᵒᵖ 
     localRingDimension B S hS (genericPoint B S hS hF hint) = 0 := by
   let : IrreducibleSpace (points B S hS F) := hint.2.2
   refine (mem_genericPoints_iff_localRingDimension_eq_zero B S hS hF hint.2.1 _).1 ?_
-  change closure {genericPoint B S hS hF hint} ∈ irreducibleComponents (points B S hS F)
+  show closure {genericPoint B S hS hF hint} ∈ irreducibleComponents (points B S hS F)
   rw [isGenericPoint_genericPoint B S hS hF hint, irreducibleComponents_eq_singleton]
   exact rfl
 

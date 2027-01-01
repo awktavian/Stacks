@@ -95,25 +95,14 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-private instance (priority := high) hasPullbacks_presheaf_cohenMacaulaySlice :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-private instance (priority := high) hasPullback_presheaf_cohenMacaulaySlice
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_cohenMacaulaySlice B S hS).has_limit _
-
 /-! ### The defining ideal of `V(f₁, …, f_r)` on an affine étale chart -/
 
 /-- The defining ideal of `V(f₁, …, f_r)` on an affine étale chart is the ideal generated there by
 the restrictions of the functions. -/
 theorem definingIdealAt_vanishingSubspace_eq_vanishingIdealAt (X : AlgebraicSpaces B S hS)
     {r : ℕ} (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS X)).sections)
-    (U : SmallEtale B S hS X.obj)
-    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj) :
+    (U : SmallEtale B S hS X.1)
+    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1) :
     definingIdealAt B S hS X (vanishingSubspace B S hS X f) (op U) =
       vanishingIdealAt B S hS X f U := by
   obtain ⟨Z, -, hZid⟩ := exists_vanishingSubfunctor_eq B S hS X f
@@ -125,14 +114,14 @@ theorem definingIdealAt_vanishingSubspace_eq_vanishingIdealAt (X : AlgebraicSpac
 generated. -/
 theorem fg_vanishingIdealAt (X : AlgebraicSpaces B S hS) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS X)).sections)
-    (U : SmallEtale B S hS X.obj) : (vanishingIdealAt B S hS X f U).FG :=
+    (U : SmallEtale B S hS X.1) : (vanishingIdealAt B S hS X f U).FG :=
   Submodule.fg_span (Set.finite_range _)
 
 /-- The defining ideal of `V(f₁, …, f_r)` on an affine étale chart is finitely generated. -/
 theorem fg_definingIdealAt_vanishingSubspace (X : AlgebraicSpaces B S hS) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS X)).sections)
-    (U : SmallEtale B S hS X.obj)
-    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj) :
+    (U : SmallEtale B S hS X.1)
+    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1) :
     (definingIdealAt B S hS X (vanishingSubspace B S hS X f) (op U)).FG := by
   rw [definingIdealAt_vanishingSubspace_eq_vanishingIdealAt B S hS X f U hU]
   exact fg_vanishingIdealAt B S hS X f U
@@ -141,10 +130,10 @@ theorem fg_definingIdealAt_vanishingSubspace (X : AlgebraicSpaces B S hS) {r : �
 
 /-- The inclusion of the whole of an algebraic space is locally of finite presentation. -/
 theorem isLocallyOfFinitePresentation_ι_top (X : AlgebraicSpaces B S hS) :
-    IsLocallyOfFinitePresentation B S hS (⊤ : Subfunctor X.obj).ι := by
+    IsLocallyOfFinitePresentation B S hS (⊤ : Subfunctor X.1).ι := by
   intro U V a b k ha hb hsq
   have := etale_of_comp_etale_chart B S hS
-    (MorphismProperty.RespectsIso.postcomp _ (⊤ : Subfunctor X.obj).ι a ha) hb hsq
+    (MorphismProperty.RespectsIso.postcomp _ (⊤ : Subfunctor X.1).ι a ha) hb hsq
   infer_instance
 
 /-- The empty family of functions cuts out a subspace whose inclusion is locally of finite
@@ -161,7 +150,7 @@ surjective étale chart whose underlying scheme is affine. -/
 theorem isLocallyOfFinitePresentation_ι_vanishingSubfunctor_of_affineEtaleChart
     (X : AlgebraicSpaces B S hS) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS X)).sections)
-    {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.obj}
+    {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.1}
     (hVaff : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     (hbEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
@@ -175,7 +164,7 @@ theorem isLocallyOfFinitePresentation_ι_vanishingSubfunctor_of_affineEtaleChart
       (⟨(vanishingSubfunctor B S hS X f).toFunctor,
         (vanishingSubfunctor_isClosedSubspace B S hS X f).1⟩ : AlgebraicSpaces B S hS) ⟶ X)
     (vanishingSubfunctor_isClosedSubspace B S hS X f).2 hbEtale hbSurj).2 fun A ↦ ?_).1
-  set U : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk b, hbEtale⟩
+  set U : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk b, hbEtale⟩
   rw [ker_chartBaseChangeHom B S hS X (vanishingSubspace B S hS X f) U hVaff]
   exact (fg_definingIdealAt_vanishingSubspace B S hS X f U hVaff).map _
 
@@ -183,9 +172,9 @@ theorem isLocallyOfFinitePresentation_ι_vanishingSubfunctor_of_affineEtaleChart
 theorem isLocallyOfFinitePresentation_ι_vanishingSubfunctor (X : AlgebraicSpaces B S hS)
     {r : ℕ} (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS X)).sections) :
     IsLocallyOfFinitePresentation B S hS (vanishingSubfunctor B S hS X f).ι := by
-  obtain ⟨I, W, hcov, hchart⟩ := exists_zariski_cover_affine_etale_atlas B S hS X.obj X.property
+  obtain ⟨I, W, hcov, hchart⟩ := exists_zariski_cover_affine_etale_atlas B S hS X.1 X.2
   refine isLocallyOfFinitePresentation_of_zariskiCover B S hS
-    (vanishingSubfunctor_isClosedSubspace B S hS X f).1 X.property _ hcov fun idx ↦ ?_
+    (vanishingSubfunctor_isClosedSubspace B S hS X f).1 X.2 _ hcov fun idx ↦ ?_
   obtain ⟨_Wobj, bchart, _Vopen, hWaff, hbSurj, hbEtale, _, _⟩ := hchart idx
   have hres := isLocallyOfFinitePresentation_ι_vanishingSubfunctor_of_affineEtaleChart B S hS
     (⟨(W idx).toFunctor, (hcov.1 idx).1⟩ : AlgebraicSpaces B S hS)
@@ -199,15 +188,14 @@ theorem isLocallyOfFinitePresentation_ι_vanishingSubfunctor (X : AlgebraicSpace
     (definingIdealAt_vanishingSubspace_eq_vanishingIdealAt B S hS X f),
     ObjectProperty.homMk_hom] at hres
   have hsq := Subfunctor.isPullback_preimage (W idx).ι (vanishingSubfunctor B S hS X f)
-  have hpre := (isClosedSubspace_preimage B S hS (W idx).ι (vanishingSubfunctor B S hS X f)
-      X.property
+  have hpre := (isClosedSubspace_preimage B S hS (W idx).ι (vanishingSubfunctor B S hS X f) X.2
     (hcov.1 idx).1 (vanishingSubfunctor_isClosedSubspace B S hS X f)).1
   rw [show pullback.snd (vanishingSubfunctor B S hS X f).ι (W idx).ι =
       hsq.isoPullback.inv ≫ ((vanishingSubfunctor B S hS X f).preimage (W idx).ι).ι from
     hsq.isoPullback_inv_snd.symm]
   exact isLocallyOfFinitePresentation_comp B S hS
     (isAlgebraicSpace_pullback B S hS (vanishingSubfunctor B S hS X f).ι (W idx).ι
-      (vanishingSubfunctor_isClosedSubspace B S hS X f).1 (hcov.1 idx).1 X.property)
+      (vanishingSubfunctor_isClosedSubspace B S hS X f).1 (hcov.1 idx).1 X.2)
     hpre (hcov.1 idx).1 _ _
     (isLocallyOfFinitePresentation_of_isEtale B S hS
       (isEtale_of_isIso B S hS hsq.isoPullback.inv)) hres
@@ -215,12 +203,12 @@ theorem isLocallyOfFinitePresentation_ι_vanishingSubfunctor (X : AlgebraicSpace
 /-- If `X ⟶ Y` is locally of finite presentation then so is `V(f₁, …, f_r) ⟶ Y` for the closed
 subspace `V(f₁, …, f_r) ⊆ X` cut out by finitely many global regular functions. -/
 theorem isLocallyOfFinitePresentation_vanishingSubfunctor_comp_unconditional
-    (X Y : AlgebraicSpaces B S hS) (g : X.obj ⟶ Y.obj) {r : ℕ}
+    (X Y : AlgebraicSpaces B S hS) (g : X.1 ⟶ Y.1) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS X)).sections)
     (hg : IsLocallyOfFinitePresentation B S hS g) :
     IsLocallyOfFinitePresentation B S hS ((vanishingSubfunctor B S hS X f).ι ≫ g) :=
   isLocallyOfFinitePresentation_comp B S hS
-    (vanishingSubfunctor_isClosedSubspace B S hS X f).1 X.property Y.property _ g
+    (vanishingSubfunctor_isClosedSubspace B S hS X f).1 X.2 Y.2 _ g
     (isLocallyOfFinitePresentation_ι_vanishingSubfunctor B S hS X f) hg
 
 /-- If `X ⟶ Y` is locally of finite presentation and the closed immersion of the subspace
@@ -228,31 +216,31 @@ theorem isLocallyOfFinitePresentation_vanishingSubfunctor_comp_unconditional
 presentation, then so is `V(f₁, …, f_r) ⟶ Y`. -/
 @[stacks 06LW "locally of finite presentation, given it for V(f₁,…,f_r) ⟶ X"]
 theorem isLocallyOfFinitePresentation_vanishingSubfunctor_comp (X Y : AlgebraicSpaces B S hS)
-    (g : X.obj ⟶ Y.obj) {r : ℕ}
+    (g : X.1 ⟶ Y.1) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS X)).sections)
     (hslice : IsLocallyOfFinitePresentation B S hS (vanishingSubfunctor B S hS X f).ι)
     (hg : IsLocallyOfFinitePresentation B S hS g) :
     IsLocallyOfFinitePresentation B S hS ((vanishingSubfunctor B S hS X f).ι ≫ g) :=
   isLocallyOfFinitePresentation_comp B S hS
-    (vanishingSubfunctor_isClosedSubspace B S hS X f).1 X.property Y.property _ g hslice hg
+    (vanishingSubfunctor_isClosedSubspace B S hS X f).1 X.2 Y.2 _ g hslice hg
 
 /-- If `X ⟶ Y` is locally of finite presentation, then for every open subspace `V ⊆ X` the
 restriction `V(f₁, …, f_r) ∩ V ⟶ V ⟶ Y` is locally of finite presentation. -/
 theorem isLocallyOfFinitePresentation_ι_preimage_vanishingSubfunctor_comp
-    (X Y : AlgebraicSpaces B S hS) (g : X.obj ⟶ Y.obj) {r : ℕ}
+    (X Y : AlgebraicSpaces B S hS) (g : X.1 ⟶ Y.1) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS X)).sections)
-    (V : Subfunctor X.obj) (hV : IsOpenSubspace B S hS V)
+    (V : Subfunctor X.1) (hV : IsOpenSubspace B S hS V)
     (hg : IsLocallyOfFinitePresentation B S hS g) :
     IsLocallyOfFinitePresentation B S hS
       (((vanishingSubfunctor B S hS X f).preimage V.ι).ι ≫ V.ι ≫ g) := by
   have hsq := Subfunctor.isPullback_preimage V.ι (vanishingSubfunctor B S hS X f)
-  have hpre := (isClosedSubspace_preimage B S hS V.ι (vanishingSubfunctor B S hS X f) X.property
+  have hpre := (isClosedSubspace_preimage B S hS V.ι (vanishingSubfunctor B S hS X f) X.2
     hV.1 (vanishingSubfunctor_isClosedSubspace B S hS X f)).1
-  refine isLocallyOfFinitePresentation_comp B S hS hpre hV.1 Y.property _ _ ?_ ?_
+  refine isLocallyOfFinitePresentation_comp B S hS hpre hV.1 Y.2 _ _ ?_ ?_
   · exact holdsOnEveryEtaleChart_of_isPullback B S hS hsq.flip
       (presheaf_etale_of_isOpenImmersion B S hS hV.2)
       (isLocallyOfFinitePresentation_ι_vanishingSubfunctor B S hS X f)
-  · exact isLocallyOfFinitePresentation_comp B S hS hV.1 X.property Y.property _ g
+  · exact isLocallyOfFinitePresentation_comp B S hS hV.1 X.2 Y.2 _ g
       (isLocallyOfFinitePresentation_of_isOpenImmersion B S hS hV.2) hg
 
 /-! ### Stacks 06LW in the shape the source states it -/
@@ -264,13 +252,13 @@ neighbourhood of `p(z)`, pushed into `𝒪_{F, z̄}` by the canonical homomorphi
 rings of Stacks 04NG. -/
 abbrev FibreIsRegularSequenceAt (X : AlgebraicSpaces B S hS) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS X)).sections)
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F) (p : F ⟶ X.obj)
+    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F) (p : F ⟶ X.1)
     (z : GeometricPoint B S hS F) : Prop :=
   ∀ N : SmallEtaleNeighborhood (geometricPointMap p z),
     RingTheory.Sequence.IsRegular (etaleLocalRing B S hS F z)
       (List.ofFn fun i : Fin r =>
         etaleLocalRingMap hF p z
-          (etaleLocalRingGerm B S hS X.obj (geometricPointMap p z) (op N)
+          (etaleLocalRingGerm B S hS X.1 (geometricPointMap p z) (op N)
             ((f i).eval (op N.chart))))
 
 /-- Let `X ⟶ Y` be flat and locally of finite presentation, let a cartesian square exhibit `F`
@@ -280,21 +268,21 @@ as the fibre `X ×_Y Spec(k)` over a field-valued point of `Y`, and let `z` be a
 presentation. -/
 @[stacks 06LW]
 theorem exists_openSubspace_isFlat_isLocallyOfFinitePresentation_vanishingSubfunctor
-    (X Y : AlgebraicSpaces B S hS) (g : X.obj ⟶ Y.obj) (pt : FieldValuedPoint B S hS Y.obj)
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F) (p : F ⟶ X.obj)
-    (q : F ⟶ yoneda.obj (FieldValuedPoint.siteObject B S hS Y.obj pt))
+    (X Y : AlgebraicSpaces B S hS) (g : X.1 ⟶ Y.1) (pt : FieldValuedPoint B S hS Y.1)
+    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F) (p : F ⟶ X.1)
+    (q : F ⟶ yoneda.obj (FieldValuedPoint.siteObject B S hS Y.1 pt))
     (hcart : IsPullback p q g (yonedaEquiv.symm pt.value)) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS X)).sections)
     (hflat : IsFlat B S hS g) (hg : IsLocallyOfFinitePresentation B S hS g)
     (z : GeometricPoint B S hS F)
     (hreg : FibreIsRegularSequenceAt B S hS X f hF p z) :
-    ∃ (V : Subfunctor X.obj) (_ : IsOpenSubspace B S hS V),
+    ∃ (V : Subfunctor X.1) (_ : IsOpenSubspace B S hS V),
       pointsMap B S hS F p z.image ∈ Set.range (pointsMap B S hS V.toFunctor V.ι) ∧
         IsFlat B S hS (((vanishingSubfunctor B S hS X f).preimage V.ι).ι ≫ V.ι ≫ g) ∧
           IsLocallyOfFinitePresentation B S hS
             (((vanishingSubfunctor B S hS X f).preimage V.ι).ι ≫ V.ι ≫ g) := by
   classical
-  obtain ⟨Vobj, cY, hcYSurj, hcYEt⟩ := Y.property.exists_atlas
+  obtain ⟨Vobj, cY, hcYSurj, hcYEt⟩ := Y.2.exists_atlas
   obtain ⟨z', c, ρ, d, hc, hρ, hd⟩ :=
     exists_geometricPoint_factorThroughChart_dominates B S hS Vobj cY hcYSurj
       pt.contained pt.toBase (yonedaEquiv.symm pt.value) q z.val
@@ -312,10 +300,9 @@ theorem exists_openSubspace_isFlat_isLocallyOfFinitePresentation_vanishingSubfun
     rw [hρ]
     exact (sq1.flip.paste_vert hcart.flip).flip
   obtain ⟨Uobj, gUV, aX, N, cU, v, φ, haXSurj, haXEt, hUVcomm, hv, hNcomm, e, hm⟩ :=
-    exists_smallEtaleNeighborhood_fiberBaseChange_compatible B S hS X.property Y.property hF' g Vobj
-      cY hcYSurj
+    exists_smallEtaleNeighborhood_fiberBaseChange_compatible B S hS X.2 Y.2 hF' g Vobj cY hcYSurj
       hcYEt z'.val.contained z'.val.toBase ρ sq w
-  set U : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk aX, haXEt⟩
+  set U : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk aX, haXEt⟩
   have hNcomm' : N.chart.obj.hom ≫
       (ObjectProperty.homMk (pullback.fst q (yoneda.map c) ≫ p) :
         (⟨pullback q (yoneda.map c), hF'⟩ : AlgebraicSpaces B S hS) ⟶ X).hom =
@@ -367,7 +354,7 @@ theorem exists_openSubspace_isFlat_isLocallyOfFinitePresentation_vanishingSubfun
             (yoneda.obj N.chart.obj.left) :=
     (canonicalSiteFieldPoint_class_eq B S hS N.chart.obj.left (chartFieldValuedPoint N) _
       rfl).symm
-  have hchain3 : chartSchemeToPoints B S hS X.obj U
+  have hchain3 : chartSchemeToPoints B S hS X.1 U
       ((BigFppfOver.toScheme B S hS).map cU
         (chartPoint B S hS (pullback q (yoneda.map c)) N))
       = pointsMap B S hS F p z.image := by
@@ -375,13 +362,13 @@ theorem exists_openSubspace_isFlat_isLocallyOfFinitePresentation_vanishingSubfun
       pointsMap_yoneda_map_class_canonicalSiteFieldPoint]
     rfl
   have hopen := (isOpenSubspace_etale_surjective_lift_openSubspaceOfPoints_range_yoneda B S hS
-    X.property _ _ (openChart B S hS X.obj U O.val).property).1
+    X.2 _ _ (openChart B S hS X.1 U O.1).property).1
   refine ⟨_, hopen, ?_, hfl, ?_⟩
   · rw [range_pointsMap_ι_openSubspaceOfPoints]
-    refine ⟨(canonicalSiteFieldPoint B S hS _ (⟨_, hxO⟩ : ↥O.val)).class B S hS _, ?_⟩
+    refine ⟨(canonicalSiteFieldPoint B S hS _ (⟨_, hxO⟩ : ↥O.1)).class B S hS _, ?_⟩
     refine Eq.trans ?_ hchain3
-    refine Eq.trans (chartSchemeToPoints_map B S hS X.obj
-      (openChartInclusion B S hS X.obj U O.val) (⟨_, hxO⟩ : ↥O.val)).symm ?_
+    refine Eq.trans (chartSchemeToPoints_map B S hS X.1
+      (openChartInclusion B S hS X.1 U O.1) (⟨_, hxO⟩ : ↥O.1)).symm ?_
     congr 1
     rw [toScheme_map_toOver_map_openChartInclusion]
     rfl

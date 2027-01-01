@@ -105,7 +105,7 @@ private noncomputable def supportOpen' (B : BigEtaleSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
     (F : smallEtaleTopos.{u, max u v} B S hS) : S.Opens :=
   ⨆ i : SupportIndex' B S hS F,
-    smallEtaleImageOpen B S hS i.val
+    smallEtaleImageOpen B S hS i.1
 
 private theorem supportOpen_contains_map_range' (B : BigEtaleSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
@@ -168,26 +168,26 @@ private noncomputable abbrev supportSchemeCoverFamily' (B : BigEtaleSite.{u})
     (F : smallEtaleTopos.{u, max u v} B S hS) :
     PreZeroHypercover.{u + 1} (supportOpen' B S hS F : Scheme) where
   I₀ := SupportIndex' B S hS F
-  X i := (SmallEtale.toScheme B S hS).obj i.val
-  f i := (supportSectionArrow' B S hS F i.val (Classical.choice i.property)).left
+  X i := (SmallEtale.toScheme B S hS).obj i.1
+  f i := (supportSectionArrow' B S hS F i.1 (Classical.choice i.2)).left
 
 private theorem supportSchemeCoverFamily_etale' (B : BigEtaleSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
     (F : smallEtaleTopos.{u, max u v} B S hS) :
     (supportSchemeCoverFamily' B S hS F).presieve₀ ∈
       Scheme.etalePrecoverage (supportOpen' B S hS F) := by
-  change Presieve.ofArrows _ _ ∈
+  show Presieve.ofArrows _ _ ∈
     Scheme.precoverage (@Etale : MorphismProperty Scheme) (supportOpen' B S hS F)
   apply (Scheme.ofArrows_mem_precoverage_iff
     (@Etale : MorphismProperty Scheme)).2
   have hfac : ∀ i : SupportIndex' B S hS F,
-      (supportSectionArrow' B S hS F i.val (Classical.choice i.property)).left ≫
-        (supportOpen' B S hS F).ι = smallEtaleMap B S hS i.val :=
+      (supportSectionArrow' B S hS F i.1 (Classical.choice i.2)).left ≫
+        (supportOpen' B S hS F).ι = smallEtaleMap B S hS i.1 :=
     fun i => Over.w _
   constructor
   · intro x
     obtain ⟨i, hx⟩ := (TopologicalSpace.Opens.mem_iSup.mp x.property)
-    change x.val ∈ Set.range (smallEtaleMap B S hS i.val).base at hx
+    change x.val ∈ Set.range (smallEtaleMap B S hS i.1).base at hx
     obtain ⟨y, hy⟩ := hx
     refine ⟨i, ⟨y, ?_⟩⟩
     apply Subtype.ext
@@ -196,26 +196,26 @@ private theorem supportSchemeCoverFamily_etale' (B : BigEtaleSite.{u})
   · intro i
     have hW : Etale (supportOpen' B S hS F).ι := inferInstance
     apply MorphismProperty.of_postcomp @Etale
-      (supportSectionArrow' B S hS F i.val (Classical.choice i.property)).left
+      (supportSectionArrow' B S hS F i.1 (Classical.choice i.2)).left
       (supportOpen' B S hS F).ι hW
     rw [hfac i]
-    exact i.val.property
+    exact i.1.property
 
 private noncomputable abbrev supportFamilyMap' (B : BigEtaleSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
     (F : smallEtaleTopos.{u, max u v} B S hS)
     (i : SupportIndex' B S hS F) :
-    i.val.obj.left ⟶ supportBaseObject' B S hS F := by
-  let s := Classical.choice i.property
+    i.1.obj.left ⟶ supportBaseObject' B S hS F := by
+  let s := Classical.choice i.2
   exact ObjectProperty.homMk
-    (supportSectionArrow' B S hS F i.val s).left
+    (supportSectionArrow' B S hS F i.1 s).left
 
 private noncomputable abbrev supportCoverFamily' (B : BigEtaleSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
     (F : smallEtaleTopos.{u, max u v} B S hS) :
     PreZeroHypercover.{u + 1} (supportBaseObject' B S hS F) where
   I₀ := SupportIndex' B S hS F
-  X i := i.val.obj.left
+  X i := i.1.obj.left
   f i := supportFamilyMap' B S hS F i
 
 private theorem supportCoverFamily_etale' (B : BigEtaleSite.{u})
@@ -223,7 +223,7 @@ private theorem supportCoverFamily_etale' (B : BigEtaleSite.{u})
     (F : smallEtaleTopos.{u, max u v} B S hS) :
     IsEtaleCovering
       ⟨supportBaseObject' B S hS F, supportCoverFamily' B S hS F⟩ := by
-  change ((supportCoverFamily' B S hS F).map B.inclusion).presieve₀ ∈
+  show ((supportCoverFamily' B S hS F).map B.inclusion).presieve₀ ∈
     Scheme.etalePrecoverage _
   exact supportSchemeCoverFamily_etale' B S hS F
 
@@ -332,13 +332,13 @@ private theorem supportRepSmallFamily_isCovering' (B : BigEtaleSite.{u})
     (F : smallEtaleTopos.{u, max u v} B S hS) :
     SmallEtale.IsCovering B S hS
       ⟨supportRepSmallTarget' B S hS F, supportRepSmallFamily' B S hS F⟩ := by
-  change B.IsCovering
+  show B.IsCovering
     ⟨(Over.forget (B.obj S hS)).obj
         ((SmallEtale.inclusion B S hS).obj
           (supportRepSmallTarget' B S hS F)),
       (supportRepSmallFamily' B S hS F).map
         (SmallEtale.inclusion B S hS ⋙ Over.forget (B.obj S hS))⟩
-  change B.IsCovering (supportCoveringRep' B S hS F)
+  show B.IsCovering (supportCoveringRep' B S hS F)
   exact supportCoveringRep_isCovering' B S hS F
 
 /-- Transport of an index of a pre-`0`-hypercover along an equality of its target, read back in
@@ -384,11 +384,11 @@ private theorem supportFamilyMap_fac' (B : BigEtaleSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
     (F : smallEtaleTopos.{u, max u v} B S hS)
     (i : SupportIndex' B S hS F) :
-    supportFamilyMap' B S hS F i ≫ (supportObject' B S hS F).obj.hom = i.val.obj.hom := by
+    supportFamilyMap' B S hS F i ≫ (supportObject' B S hS F).obj.hom = i.1.obj.hom := by
   apply B.inclusion.map_injective
-  let s := Classical.choice i.property
-  have hfac := Over.w (supportSectionArrow' B S hS F i.val s)
-  change B.inclusion.map (supportFamilyMap' B S hS F i) ≫
+  let s := Classical.choice i.2
+  have hfac := Over.w (supportSectionArrow' B S hS F i.1 s)
+  show B.inclusion.map (supportFamilyMap' B S hS F i) ≫
       B.inclusion.map ((supportObject' B S hS F).obj.hom) = _
   simpa [supportFamilyMap', supportObject', smallEtaleMap, Functor.map_comp] using hfac
 
@@ -397,7 +397,7 @@ private noncomputable def supportRepComponentIso' (B : BigEtaleSite.{u})
     (F : smallEtaleTopos.{u, max u v} B S hS)
     (i : (supportCoveringRep' B S hS F).2.I₀) :
     supportRepSmallComponent' B S hS F i ≅
-      (supportRepComponentIndex' B S hS F i).val := by
+      (supportRepComponentIndex' B S hS F i).1 := by
   let h := supportCoveringRep_targetEq' B S hS F
   let j := (Classical.choose (supportCoveringRep_comb' B S hS F).2) i
   let idx := transportedIndex h (supportCoverFamily' B S hS F) j
@@ -418,9 +418,9 @@ private noncomputable def supportRepComponentIso' (B : BigEtaleSite.{u})
     dsimp only [idx]
     simp [supportFamilyMap', Category.assoc, eqToHom_trans, eqToHom_refl]
   have htriangle :
-      eqToHom hcomp ≫ idx.val.obj.hom =
+      eqToHom hcomp ≫ idx.1.obj.hom =
         (supportRepSmallComponent' B S hS F i).obj.hom := by
-    change eqToHom hcomp ≫ idx.val.obj.hom =
+    change eqToHom hcomp ≫ idx.1.obj.hom =
       (supportCoveringRep' B S hS F).2.f i ≫ eqToHom h.symm ≫
         (supportObject' B S hS F).obj.hom
     rw [← supportFamilyMap_fac' B S hS F idx]
@@ -450,7 +450,7 @@ private theorem supportSection_on_open' (B : BigEtaleSite.{u})
         (Sieve.generate E.presieve₀) hgen
   let localSection : (i : E.I₀) → F.obj.obj (op (E.X i)) := fun i =>
     F.obj.map (supportRepComponentIso' B S hS F i).hom.op
-      (Classical.choice (supportRepComponentIndex' B S hS F i).property)
+      (Classical.choice (supportRepComponentIndex' B S hS F i).2)
   let family : Presieve.FamilyOfElements F.obj E.presieve₀ := fun {V} f hf => by
     have hm : ∃ i, ∃ e : V ≅ E.X i, e.hom ≫ E.f i = f := by
       cases hf with
@@ -563,7 +563,7 @@ private theorem representableArrow_map' (B : BigEtaleSite.{u})
       B.inclusion.obj (supportObject' B S hS F).obj.left := eqToHom hobj.symm
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
-  change B.inclusion.preimage (X := V.obj.left)
+  show B.inclusion.preimage (X := V.obj.left)
       (Y := supportBaseObject' B S hS F)
       (B.inclusion.map (Over.Hom.left f.unop.hom) ≫
         (Over.Hom.left x.down ≫ cast)) =
@@ -637,7 +637,7 @@ public theorem openRepresentable_obj_subsingleton.{u₁, v₁}
     (B : BigEtaleSite.{u₁}) (S : Scheme.{u₁}) (hS : B.Contains S)
     (W : S.Opens) (U : SmallEtale B S hS) :
     Subsingleton ((openRepresentable'.{u₁, v₁} B S hS W).obj (op U)) := by
-  change Subsingleton (ULift (Over.mk (smallEtaleMap B S hS U) ⟶ Over.mk W.ι))
+  show Subsingleton (ULift (Over.mk (smallEtaleMap B S hS U) ⟶ Over.mk W.ι))
   refine ⟨fun x y => ?_⟩
   apply ULift.ext
   apply Over.OverMorphism.ext
@@ -685,7 +685,7 @@ public theorem openRepresentable_range_subset'.{u₁, v₁}
   change x.down.left ≫ W.ι = smallEtaleMap B S hS U at hcomm
   have hpt : W.ι (x.down.left z) = (smallEtaleMap B S hS U) z := by
     simpa only [Scheme.Hom.comp_apply] using congrArg (fun f => f z) hcomm
-  change (smallEtaleMap B S hS U).base z ∈ W
+  show (smallEtaleMap B S hS U).base z ∈ W
   rw [← hpt]
   exact (x.down.left z).property
 
@@ -837,8 +837,8 @@ public theorem existsUnique_open_of_isSubterminal'
     exact supportOpen_contains_map_range' B S hS F U (e'.inv.hom.app (op U) p)
       (by rwa [hU])
   · refine iSup_le fun i => ?_
-    obtain ⟨s⟩ := i.property
-    exact openRepresentable_range_subset' B S hS W i.val (e'.hom.hom.app (op i.val) s)
+    obtain ⟨s⟩ := i.2
+    exact openRepresentable_range_subset' B S hS W i.1 (e'.hom.hom.app (op i.1) s)
 
 end AlgebraicGeometry
 

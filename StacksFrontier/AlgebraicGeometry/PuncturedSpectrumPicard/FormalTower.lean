@@ -96,6 +96,7 @@ universe u
 
 namespace Stacks.PuncturedSpectrumPicard
 
+attribute [local implicit_reducible] TopCat.Sheaf
 
 /-- `Ext`-groups of abelian sheaves on a topological space are computed in the universe of the
 sections, because the category of abelian sheaves has enough injectives.  This is the local

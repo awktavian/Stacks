@@ -64,11 +64,11 @@ theorem eq_bot_of_stalk_eq_bot (I : X.IdealSheafData)
     (h : ∀ x : X, IdealSheafData.stalk I x = ⊥) : I = ⊥ := by
   refine le_antisymm ?_ bot_le
   intro U a ha
-  change a ∈ (⊥ : X.IdealSheafData).ideal U
+  show a ∈ (⊥ : X.IdealSheafData).ideal U
   rw [Scheme.IdealSheafData.ideal_bot, Pi.bot_apply, Ideal.mem_bot]
-  refine TopCat.Presheaf.section_ext X.sheaf U.val a 0 fun x hx => ?_
-  change X.presheaf.germ U.val x hx a = X.presheaf.germ U.val x hx 0
-  have hmem : X.presheaf.germ U.val x hx a ∈ IdealSheafData.stalk I x := by
+  refine TopCat.Presheaf.section_ext X.sheaf U.1 a 0 fun x hx => ?_
+  show X.presheaf.germ U.1 x hx a = X.presheaf.germ U.1 x hx 0
+  have hmem : X.presheaf.germ U.1 x hx a ∈ IdealSheafData.stalk I x := by
     rw [IdealSheafData.stalk_eq_map_germ I x U hx]
     exact Ideal.mem_map_of_mem _ ha
   rw [h x, Ideal.mem_bot] at hmem
@@ -104,19 +104,18 @@ the value `1` at `s|_V`. -/
 theorem exists_linearForm_eq_one [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} F]
     (s : Γ(F, ⊤)) {x : X} (hx : x ∉ (zeroSchemeOfSection X F s).supportSet) {W : X.Opens}
     (hxW : x ∈ W) :
-    ∃ V : X.affineOpens, x ∈ V.val ∧ V.val ≤ W ∧
-      ∃ l : Γ(F, V.val) →ₗ[Γ(X, V.val)] Γ(X, V.val),
-          l (F.presheaf.map (homOfLE le_top).op s) = 1 := by
+    ∃ V : X.affineOpens, x ∈ V.1 ∧ V.1 ≤ W ∧
+      ∃ l : Γ(F, V.1) →ₗ[Γ(X, V.1)] Γ(X, V.1), l (F.presheaf.map (homOfLE le_top).op s) = 1 := by
   obtain ⟨V₀, hxV₀, htop₀⟩ :=
     Stacks.CartierAffineLocalConverse.exists_affineOpen_ideal_eq_top _ hx
-  obtain ⟨f, hfle, hxf⟩ := V₀.property.exists_basicOpen_le (V := W ⊓ V₀.val) ⟨x, hxW, hxV₀⟩ hxV₀
+  obtain ⟨f, hfle, hxf⟩ := V₀.2.exists_basicOpen_le (V := W ⊓ V₀.1) ⟨x, hxW, hxV₀⟩ hxV₀
   let V : X.affineOpens := X.affineBasicOpen f
   have htop : (zeroSchemeOfSection X F s).ideal V = ⊤ := by
-    change (zeroSchemeOfSection X F s).ideal (X.affineBasicOpen f) = ⊤
+    show (zeroSchemeOfSection X F s).ideal (X.affineBasicOpen f) = ⊤
     rw [← (zeroSchemeOfSection X F s).map_ideal_basicOpen V₀ f, htop₀, Ideal.map_top]
     rfl
   refine ⟨V, hxf, fun y hy => (hfle hy).1, ?_⟩
-  have h1 : (1 : Γ(X, V.val)) ∈ (zeroSchemeOfSection X F s).ideal V := by simp [htop]
+  have h1 : (1 : Γ(X, V.1)) ∈ (zeroSchemeOfSection X F s).ideal V := by simp [htop]
   rw [zeroSchemeOfSection_ideal F s V, mem_span_eval_iff] at h1
   exact h1.imp fun _ => Eq.symm
 

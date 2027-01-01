@@ -33,8 +33,8 @@ field. This is the form in which a proper integral curve has no nonconstant func
 * `AlgebraicGeometry.Scheme.exists_globalSection_of_forall_mem_range_stalk`: an element of the
   function field lying in every local ring is a global function.
 * `AlgebraicGeometry.Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord`: at a point of
-  codimension one of a normal locally Noetherian integral scheme, an element of `K` lies in the
-  local ring exactly when its order of vanishing there is nonnegative.
+  codimension one of a normal locally Noetherian integral scheme, a nonzero element of `K` lies
+  in the local ring exactly when its order of vanishing there is nonnegative.
 * `AlgebraicGeometry.Scheme.valuationAt`, `valuationAt_le_one_iff`,
   `valuationAt_algebraMap_lt_one_iff`: the valuation of the function field at a point of
   codimension one, and membership in the local ring and its maximal ideal read off from it.
@@ -106,7 +106,7 @@ theorem exists_globalSection_of_forall_mem_range_stalk [IsIntegral X] {z : X.fun
   have hgen (W : X.Opens) (hW : Nonempty W) : genericPoint X ∈ W :=
     ((genericPoint_spec X).mem_open_set_iff W.isOpen).mpr (by simpa using hW)
   choose c hc using h
-  choose V hxV r hr using fun x => X.presheaf.exists_germ_eq (x := x) (c x)
+  choose V hxV r hr using fun x => X.presheaf.germ_exist (x := x) (c x)
   have hne (x : X) : Nonempty (V x) := ⟨⟨x, hxV x⟩⟩
   have hs : ∀ x : X, X.germToFunctionField (V x) (r x) = z := fun x => by
     have := hne x
@@ -138,15 +138,19 @@ private theorem mem_range_algebraMap_iff_valuation_le_one {R K : Type*} [CommRin
   ⟨by rintro ⟨a, rfl⟩; exact IsDedekindDomain.HeightOneSpectrum.valuation_le_one _ a,
     IsDiscreteValuationRing.exists_lift_of_le_one⟩
 
-/-- At a point of codimension one of a normal locally Noetherian integral scheme, an element of
-the function field lies in the local ring exactly when its order of vanishing there is
-nonnegative: the local ring is a discrete valuation ring, where this is Mathlib's
-`AlgebraicGeometry.Scheme.exists_algebraMap_eq_iff_ord_nonneg`. -/
+/-- At a point of codimension one of a normal locally Noetherian integral scheme, a nonzero
+element of the function field lies in the local ring exactly when its order of vanishing there is
+nonnegative. -/
 theorem mem_range_algebraMap_stalk_iff_zero_le_ord [IsIntegral X] [IsLocallyNoetherian X]
-    [IsNormal X] {y : X} (hy : coheight y = 1) {z : X.functionField} :
+    [IsNormal X] {y : X} (hy : coheight y = 1) {z : X.functionField} (hz : z ≠ 0) :
     z ∈ (algebraMap (X.presheaf.stalk y) X.functionField).range ↔ 0 ≤ ord z y := by
-  have := Stacks.AlgebraicGeometry.UnitsNormalProper.isDiscreteValuationRing_stalk hy
-  exact RingHom.mem_range.trans (exists_algebraMap_eq_iff_ord_nonneg z)
+  have : IsDiscreteValuationRing (X.presheaf.stalk y) :=
+    Stacks.AlgebraicGeometry.UnitsNormalProper.isDiscreteValuationRing_stalk hy
+  have : Ring.KrullDimLE 1 (X.presheaf.stalk y) := krullDimLE_of_coheight_le hy.le
+  rw [le_ord_iff hy hz, show ordHom y hy z = Ring.ordFrac (X.presheaf.stalk y) z from rfl,
+    ofAdd_zero, WithZero.coe_one, Ring.ordFrac_eq_valuation_inv]
+  rw [one_le_inv₀ (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hz))]
+  exact mem_range_algebraMap_iff_valuation_le_one z
 
 /-- The valuation of the function field at a point of codimension one of a normal locally
 Noetherian integral scheme: the local ring there is a discrete valuation ring, and this is the
@@ -208,7 +212,7 @@ theorem mem_range_algebraMap_stalk_of_forall_coheight_eq_one [IsIntegral X]
   have hqp : q ≤ p := by
     change Q.asIdeal.comap _ ≤ p.asIdeal
     rw [← IsLocalization.AtPrime.under_maximalIdeal (X.presheaf.stalk xU) p.asIdeal]
-    exact Ideal.comap_mono (IsLocalRing.le_maximalIdeal Q.isPrime.ne_top)
+    exact Ideal.comap_mono (IsLocalRing.le_maximalIdeal Q.2.ne_top)
   let q' : ↥(Spec Γ(X, U)) := q
   have hround : hU.isoSpec.hom.base (hU.isoSpec.inv.base q') = q := by
     rw [← Scheme.Hom.comp_apply, hU.isoSpec.inv_hom_id]
@@ -227,9 +231,9 @@ theorem mem_range_algebraMap_stalk_of_forall_coheight_eq_one [IsIntegral X]
   obtain ⟨a, hae⟩ := h u hch hsp
   have hloc := hU.isLocalization_stalk u
   obtain ⟨⟨b, s⟩, hbs⟩ := IsLocalization.mk'_surjective (hU.primeIdealOf u).asIdeal.primeCompl a
-  have hs : s.val ∉ q.asIdeal := hpq ▸ s.property
+  have hs : s.1 ∉ q.asIdeal := hpq ▸ s.2
   refine ⟨algebraMap Γ(X, U) (X.presheaf.stalk xU) b,
-    algebraMap Γ(X, U) (X.presheaf.stalk xU) s.val, hs, ?_⟩
+    algebraMap Γ(X, U) (X.presheaf.stalk xU) s.1, hs, ?_⟩
   have hbs' : IsLocalization.mk' (X.presheaf.stalk (u : X)) b s = a := hbs
   have hspec := IsLocalization.mk'_spec (X.presheaf.stalk (u : X)) b s
   rw [hbs'] at hspec
@@ -237,19 +241,19 @@ theorem mem_range_algebraMap_stalk_of_forall_coheight_eq_one [IsIntegral X]
   rw [map_mul, hae] at hcg
   rwa [← IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk xU) X.functionField,
     ← IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk xU) X.functionField,
-    IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk (u : X)) X.functionField s.val,
+    IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk (u : X)) X.functionField s.1,
     IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk (u : X)) X.functionField b]
 
 /-- **Algebraic Hartogs at a point**, read through orders of vanishing. On a normal locally
-Noetherian integral scheme, an element of the function field whose order of vanishing is
+Noetherian integral scheme, a nonzero element of the function field whose order of vanishing is
 nonnegative at every point of codimension one specializing to `x` lies in the local ring at
 `x`. -/
 theorem mem_range_algebraMap_stalk_of_forall_zero_le_ord [IsIntegral X] [IsLocallyNoetherian X]
-    [IsNormal X] (x : X) {z : X.functionField}
+    [IsNormal X] (x : X) {z : X.functionField} (hz : z ≠ 0)
     (h : ∀ y : X, coheight y = 1 → y ⤳ x → 0 ≤ ord z y) :
     z ∈ (algebraMap (X.presheaf.stalk x) X.functionField).range :=
   mem_range_algebraMap_stalk_of_forall_coheight_eq_one x fun y hy hyx =>
-    (mem_range_algebraMap_stalk_iff_zero_le_ord hy).mpr (h y hy hyx)
+    (mem_range_algebraMap_stalk_iff_zero_le_ord hy hz).mpr (h y hy hyx)
 
 /-! ### Global sections of a proper integral scheme over a field -/
 

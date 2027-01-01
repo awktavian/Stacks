@@ -63,6 +63,7 @@ universe u v w
 
 attribute [local instance] HasDerivedCategory.standard
 
+set_option backward.defeqAttrib.useBackward true in
 public lemma isRightKanExtension_iff_precomp_of_fullyFaithful_whiskeringLeft
     {C C' D H : Type*} [Category* C] [Category* C']
     [Category* D] [Category* H] (q : C' ⥤ C)

@@ -107,7 +107,7 @@ theorem exists_isFinitePresentation_pullback_ι_of_henselian {X S : Scheme.{u}} 
     have hmem : c x ∈ pullback.fst f b₁ ⁻¹' {x} := h1
     rw [hfib] at hmem
     rw [hmem]
-    exact v₁.property
+    exact v₁.2
   let V₀ : X.Opens := c ⁻¹ᵁ V₁ ⊓ V
   refine ⟨V₀, inf_le_right, ⟨hcx, hxV⟩, ?_⟩
   let c' : V₀.toScheme ⟶ V₁.toScheme := c.resLE V₁ V₀ inf_le_left
@@ -157,7 +157,7 @@ theorem exists_isAffineOpen_projective_sections_of_henselian {X S : Scheme.{u}} 
   have hjx : j x'' = x := by rw [Scheme.Hom.comp_apply, hx''fst]; rfl
   refine ⟨j ''ᵁ W, hWaff.image_of_isOpenImmersion j, ⟨x'', hx''W, hjx⟩, ?_, ?_⟩
   · rintro _ ⟨y, -, rfl⟩
-    exact hV₀V (pullback.fst (V₀.ι ≫ f) (ρ₂ ≫ N₂.toBase) y).property
+    exact hV₀V (pullback.fst (V₀.ι ≫ f) (ρ₂ ≫ N₂.toBase) y).2
   · let : Module Γ(S, ⊤) Γ(F, j ''ᵁ W) :=
       Module.compHom _ (f.appLE ⊤ (j ''ᵁ W) (by simp)).hom
     set q := pullback.snd (V₀.ι ≫ f) (ρ₂ ≫ N₂.toBase) with hq
@@ -178,7 +178,7 @@ theorem exists_isAffineOpen_projective_sections_of_henselian {X S : Scheme.{u}} 
     let E₂' : Γ((Scheme.Modules.pullback j).obj F, W) ≃ₗ[Γ(S, ⊤)] Γ(G, W) :=
       { E₂ with
         map_smul' := fun r a => by
-          change E₂ (((j ≫ f).appLE ⊤ W (by simp)).hom r • a) =
+          show E₂ (((j ≫ f).appLE ⊤ W (by simp)).hom r • a) =
             (q.appLE ⊤ W (by simp)).hom r • E₂ a
           rw [E₂.map_smul, hring] }
     exact Module.Projective.of_equiv ((sectionsPullbackOpenImmersionLinearEquiv j f F W).trans

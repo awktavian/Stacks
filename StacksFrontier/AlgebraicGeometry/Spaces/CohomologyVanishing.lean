@@ -85,13 +85,13 @@ structure CohomologyVanishingSituation where
   /-- The algebraic space over the base. -/
   space : AlgebraicSpaces site base containsBase
   /-- The space is quasi-compact. -/
-  quasiCompact : IsQuasiCompactSpace site base containsBase space.obj
+  quasiCompact : IsQuasiCompactSpace site base containsBase space.1
   /-- The space is quasi-separated. -/
   quasiSeparated :
-    IsAbsolutelyQuasiSeparated site base containsBase containsTerminal space.obj
+    IsAbsolutelyQuasiSeparated site base containsBase containsTerminal space.1
   /-- Every quasi-coherent module has vanishing first cohomology. -/
   firstCohomologyVanishing :
-    ∀ M : QuasicoherentSheaves.{u, max (u + 1) m} site base containsBase space.obj space.property,
+    ∀ M : QuasicoherentSheaves.{u, max (u + 1) m} site base containsBase space.1 space.2,
       IsZero ((Stacks.Cohomology.SiteModules.globalModuleCohomology.{u + 1, u, u, m}
         (structureRingSheaf site base containsBase space) 1).obj M.obj)
 
@@ -110,13 +110,12 @@ abbrev globalFunctions :=
 Only `mul_comm` is added to the subring's `Ring` instance `Subring.toRing`, so the ring
 operations remain syntactically those over which `ModuleCat` and the `𝒪_X`-modules are
 linear. -/
-@[instance_reducible]
-def instCommRingGlobalFunctions : CommRing T.globalFunctions :=
+instance instCommRingGlobalFunctions : CommRing T.globalFunctions :=
   letI r : Ring T.globalFunctions := inferInstance
   { r with
     mul_comm := fun a b => Subtype.ext (funext fun U =>
-      mul_comm (G := (structurePresheaf T.site T.base T.containsBase T.space.obj).obj U)
-        (a.val U) (b.val U)) }
+      mul_comm (G := (structurePresheaf T.site T.base T.containsBase T.space.1).obj U)
+        (a.1 U) (b.1 U)) }
 
 end CohomologyVanishingSituation
 

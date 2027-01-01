@@ -143,6 +143,8 @@ namespace Stacks.AlgebraicGeometry.ProjectiveSpaceSections
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable (k W : Type u) [CommRing k] [AddCommGroup W] [Module k W]
 
@@ -169,14 +171,14 @@ theorem structureMorphism_appTop_val (c : k) (x : ProjectiveSpectrum.top (gradin
     (hx : x ∈ (⊤ : Opens (ProjectiveSpectrum.top (grading k W)))) :
     HomogeneousLocalization.val
         (((projectiveSpaceOfModuleToSpec k W).appTop
-          ((Scheme.ΓSpecIso (CommRingCat.of k)).inv c)).val ⟨x, hx⟩) =
+          ((Scheme.ΓSpecIso (CommRingCat.of k)).inv c)).1 ⟨x, hx⟩) =
       algebraMap (SymmetricAlgebra k W)
         (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) (algebraMap k _ c) := by
   have h := DFunLike.congr_fun
     (CommRingCat.hom_ext_iff.mp (ΓSpecIso_inv_comp_structureMorphism_appTop k W)) c
   refine Eq.trans (congrArg
     (fun s : Γ(AlgebraicGeometry.Proj (grading k W), ⊤) =>
-      HomogeneousLocalization.val (s.val ⟨x, hx⟩)) h) ?_
+      HomogeneousLocalization.val (s.1 ⟨x, hx⟩)) h) ?_
   refine Eq.trans (toSpecZero_appTop_val (grading k W) (algebraMap k (grading k W 0) c) x) ?_
   rw [SetLike.GradeZero.coe_algebraMap]
 
@@ -186,7 +188,7 @@ theorem degreeZeroRingToGlobalSections_val (z : grading k W 0)
     (x : ProjectiveSpectrum.top (grading k W))
     (hx : x ∈ (⊤ : Opens (ProjectiveSpectrum.top (grading k W)))) :
     HomogeneousLocalization.val
-        ((degreeZeroRingToGlobalSections (grading k W) z).val ⟨x, hx⟩) =
+        ((degreeZeroRingToGlobalSections (grading k W) z).1 ⟨x, hx⟩) =
       algebraMap (SymmetricAlgebra k W)
         (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) (z : SymmetricAlgebra k W) := by
   rw [← Proj.stalkIso'_germ (grading k W) ⊤ x hx
@@ -243,7 +245,7 @@ theorem degreeSection_smul_of_coe_eq_mul (n : ℕ) (z : 𝒮 0) (a b : 𝒮 n)
       z • (⟨(a : S), mem_twistGrading_zero 𝒮 a⟩ :
         twistGrading (S := S) 𝒮 (n : ℤ) 0) :=
     Subtype.ext (show (b : S) = (z : S) • (a : S) by rw [hb, smul_eq_mul])
-  change degreeZeroToGlobalSections 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))
+  show degreeZeroToGlobalSections 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))
       ⟨(b : S), mem_twistGrading_zero 𝒮 b⟩ = _
   rw [h]
   exact map_smul (degreeZeroToGlobalSections 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))) z _
@@ -275,7 +277,7 @@ def degreeSectionLinear (n : ℕ) :
     { toFun := AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection (grading k W) n
       map_add' a b := map_add (degreeSectionHom (grading k W) n) a b
       map_smul' c a := by
-        change AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection (grading k W) n (c • a) = _
+        show AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection (grading k W) n (c • a) = _
         rw [degreeSection_smul, ← smul_twistGlobalSections]
         rfl }
 
@@ -332,19 +334,18 @@ def tensorGlobalSections (F : (projectiveSpaceOfModule k W).Modules) (n : ℤ) :
   LinearMap.compr₂
     (TensorProduct.mk (globalFunctions k W) (globalSections k W F)
       (globalSections k W (twistStructureSheaf k W n)))
-    (ModuleCat.Hom.hom (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-      (ProjectiveSpectrum.Proj.structureSheaf (grading k W))).unit.app
-        (PresheafOfModules.tensorObj (O := structurePresheaf k W) F.val
-          (twistingSheaf (grading k W) n).val)).app (op ⊤)))
+    (ModuleCat.Hom.hom ((toSheafify (structurePresheaf k W) (isSheaf_structurePresheaf k W)
+      ((PresheafOfModules.tensorObj (O := (structurePresheaf k W)) (F.val)
+        ((twistingSheaf (grading k W) n).val)))).app (op ⊤)))
 
 /-- **A twist of a quasi-coherent module on `𝐏(W)` is quasi-coherent**, by Tag 0GQM: the twisting
 sheaf is quasi-coherent by Tag 01MB and the twist is a tensor product with it. -/
 instance isQuasicoherent_twist (F : (projectiveSpaceOfModule k W).Modules)
     [hF : F.IsQuasicoherent] (n : ℤ) : (twistObj k W F n).IsQuasicoherent :=
-  letI : SheafOfModules.IsQuasicoherent.{u, u, u}
+  letI h₁ : SheafOfModules.IsQuasicoherent.{u, u, u}
       (show SheafOfModules.{u} (structureSheaf (structurePresheaf k W)
         (isSheaf_structurePresheaf k W)) from F) := hF
-  letI : SheafOfModules.IsQuasicoherent.{u, u, u}
+  letI h₂ : SheafOfModules.IsQuasicoherent.{u, u, u}
       (show SheafOfModules.{u} (structureSheaf (structurePresheaf k W)
         (isSheaf_structurePresheaf k W)) from twistingSheaf (grading k W) n) :=
     associatedModuleSheaf_isQuasicoherent (grading k W) (twistGrading (grading k W) n)
@@ -418,14 +419,14 @@ def sectionPairing : W →ₗ[k] V →ₗ[k]
   map_add' w w' := by
     refine LinearMap.ext fun v => ?_
     rw [LinearMap.add_apply]
-    change tensorGlobalSections k W (constantModule k W V) ((1 : ℕ) : ℤ)
+    show tensorGlobalSections k W (constantModule k W V) ((1 : ℕ) : ℤ)
         (constantSection k W V v) (twistSection k W (w + w')) = _
     rw [twistSection_add, map_add]
     rfl
   map_smul' c w := by
     refine LinearMap.ext fun v => ?_
     rw [RingHom.id_apply, LinearMap.smul_apply]
-    change tensorGlobalSections k W (constantModule k W V) ((1 : ℕ) : ℤ)
+    show tensorGlobalSections k W (constantModule k W V) ((1 : ℕ) : ℤ)
         (constantSection k W V v) (twistSection k W (c • w)) = _
     rw [twistSection_smul, map_smul]
     exact (smul_eq_scalarSection k W
@@ -442,6 +443,8 @@ open Stacks.AlgebraicGeometry.ProjectiveSpaceSections
 open Stacks.SymGraded
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable (k V : Type u) [Field k] [AddCommGroup V] [Module k V] [Module.Finite k V]
 

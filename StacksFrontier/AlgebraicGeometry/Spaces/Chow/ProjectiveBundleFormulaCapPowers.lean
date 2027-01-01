@@ -79,9 +79,9 @@ variable (D : BaseSpaceDimensionSituation.{u})
 exponents, equal target dimensions and equal underlying coefficient functions give equal
 underlying coefficient functions. -/
 theorem coe_firstChernCapPowCycleMap_congr {s s' : ℕ} {m m' : ℤ} (hs : s = s') (hm : m = m')
-    (α : CycleGroup D sX (m + s)) (α' : CycleGroup D sX (m' + s')) (hα : α.val = α'.val) :
-    (firstChernCapPowCycleMap D sX hX L hL s m α).val =
-      (firstChernCapPowCycleMap D sX hX L hL s' m' α').val := by
+    (α : CycleGroup D sX (m + s)) (α' : CycleGroup D sX (m' + s')) (hα : α.1 = α'.1) :
+    (firstChernCapPowCycleMap D sX hX L hL s m α).1 =
+      (firstChernCapPowCycleMap D sX hX L hL s' m' α').1 := by
   subst hs hm
   rw [Subtype.ext hα]
 
@@ -95,7 +95,7 @@ theorem firstChernCapPowCycleMap_firstChernCapPowCycleMap (s i : ℕ) (m : ℤ)
   induction s generalizing m with
   | zero =>
     refine Subtype.ext ?_
-    change (firstChernCapPowCycleMap D sX hX L hL i (m + (0 : ℕ)) α).val = _
+    show (firstChernCapPowCycleMap D sX hX L hL i (m + (0 : ℕ)) α).1 = _
     exact coe_firstChernCapPowCycleMap_congr D sX hX L hL (by simp) (by simp) _ _ rfl
   | succ s ih =>
     refine Subtype.ext ?_

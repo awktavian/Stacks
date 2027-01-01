@@ -55,7 +55,7 @@ and its inverse gives a left inverse of `f'`, so `f'` is invertible with inverse
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.isPullback_unitsSquare_of_isIso`: the units square of an
+* `AlgebraicGeometry.RingedTopos.isPullback_unitsSquare_of_isIso`: the units square of an
   isomorphism of sheaves of commutative rings is cartesian.
 * `AlgebraicGeometry.RingedToposHom.isLocallyRinged_of_isIso_fSharpInverseImage`: a morphism of
   ringed topoi whose inverse-image structure map `g⁻¹𝒪_Y ⟶ 𝒪_X` is an isomorphism is locally
@@ -82,15 +82,15 @@ units is locally ringed — reads its nilpotency hypothesis at the **fibres** of
 site, while a square-zero perturbation of a structure map (Stacks 0618, Stacks 04D0) presents
 itself at the **sections**.  The following close that gap.
 
-* `AlgebraicGeometry.RingedSite.isNilpotent_sub_sheafFiber_map_of_sections`: **the bridge.**
+* `AlgebraicGeometry.RingedTopos.isNilpotent_sub_sheafFiber_map_of_sections`: **the bridge.**
   Two morphisms of sheaves of commutative rings whose difference is nilpotent on every section
   have fibres whose difference is nilpotent on every element, at every point of the site.  Every
   element of the fibre is a germ, the fibre of a morphism carries a germ to the germ of the image
   section, and the germ map is a ring homomorphism, so the difference of the fibre values is the
   germ of the difference of the section values.
-* `AlgebraicGeometry.RingedSite.reflectsUnitsObj_sheafFiber_of_isNilpotent_sub_sections`: the
+* `AlgebraicGeometry.RingedTopos.reflectsUnitsObj_sheafFiber_of_isNilpotent_sub_sections`: the
   reflection-of-units transfer at one point with its hypothesis at the sections.
-* `AlgebraicGeometry.RingedSite.isNilpotent_sub_app_apply_of_forgetCommRingSheaf`: the same
+* `AlgebraicGeometry.RingedTopos.isNilpotent_sub_app_apply_of_forgetCommRingSheaf`: the same
   hypothesis read on the underlying sheaves of rings, where the square-zero machinery proves it.
 * `AlgebraicGeometry.RingedToposHom.isLocallyRinged_of_isNilpotent_sub_sections_family`,
   `AlgebraicGeometry.RingedToposHom.isLocallyRinged_of_isNilpotent_sub_ringSections_family` and
@@ -101,8 +101,7 @@ itself at the **sections**.  The following close that gap.
   site.  The family-indexed form is what admits a discharged conservativity hypothesis.
 * `AlgebraicGeometry.Space.isLocallyRinged_of_isNilpotent_sub_sections_smallEtale`: that
   statement at the small étale ringed topoi of two algebraic spaces, with the conservativity
-  hypothesis **discharged** by
-  `AlgebraicGeometry.Space.isConservativeFamilyOfPoints_etaleSitePoint`.
+  hypothesis **discharged** by `AlgebraicGeometry.Space.isConservativeFamily_etaleSitePoint`.
 
 The square-zero form is the one Stacks 0618 and Stacks 04D0 supply: the difference of a
 structure map and its modification by a derivation is `ι ∘ D ∘ q`, a section of a square-zero
@@ -121,9 +120,9 @@ carries the conormal ideal onto the site of `X'` and instantiates
 
 ## Implementation notes
 
-`AlgebraicGeometry.RingedSite.unitsMapOf` is made functorial first
-(`AlgebraicGeometry.RingedSite.unitsMapOf_id` and
-`AlgebraicGeometry.RingedSite.unitsMapOf_comp`, both of which hold on sections), so that it
+`AlgebraicGeometry.RingedTopos.unitsMapOf` is made functorial first
+(`AlgebraicGeometry.RingedTopos.unitsMapOf_id` and
+`AlgebraicGeometry.RingedTopos.unitsMapOf_comp`, both of which hold on sections), so that it
 carries an isomorphism to an isomorphism.
 
 An isomorphism of ringed topoi is spelled, as everywhere in this development, as a morphism of
@@ -152,7 +151,7 @@ open CategoryTheory CategoryTheory.Limits
 
 universe w v u v' u'
 
-namespace AlgebraicGeometry.RingedSite
+namespace AlgebraicGeometry.RingedTopos
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {O₁ O₂ O₃ : Sheaf J CommRingCat.{w}}
@@ -193,7 +192,7 @@ reflects units for `ψ` as well.
 
 Nothing is proved here.  Reflection of units by the set-valued fibre functor is locality of the
 fibre ring map, in both directions, by
-`AlgebraicGeometry.RingedSite.isLocalHom_sheafFiber_iff_reflectsUnitsObj`; and a ring map
+`AlgebraicGeometry.RingedTopos.isLocalHom_sheafFiber_iff_reflectsUnitsObj`; and a ring map
 differing from a local one by nilpotents is local, by
 `Stacks.Thickenings.SquareZeroPerturbation.isLocalHom_of_isNilpotent_sub`, whose content is that
 a unit plus a nilpotent is a unit.  The statement is the composite of those two, and it is the
@@ -237,7 +236,7 @@ theorem isNilpotent_sub_sheafFiber_map_of_sections (Φ : J.Point.{w}) (φ ψ : O
   obtain ⟨U, z, p, hp⟩ := Φ.toPresheafFiber_jointly_surjective (P := O₁.obj)
     (show ToType ((Φ.presheafFiber (A := CommRingCat.{w})).obj O₁.obj) from a)
   subst hp
-  change IsNilpotent
+  show IsNilpotent
       (((Φ.presheafFiber (A := CommRingCat.{w})).map φ.hom).hom
           ((Φ.toPresheafFiber U z O₁.obj).hom p) -
         ((Φ.presheafFiber (A := CommRingCat.{w})).map ψ.hom).hom
@@ -251,7 +250,7 @@ theorem isNilpotent_sub_sheafFiber_map_of_sections (Φ : J.Point.{w}) (φ ψ : O
 
 /-- **Reflection of units at a point is unchanged by a perturbation which is nilpotent on
 sections.**  The hypothesis of
-`AlgebraicGeometry.RingedSite.reflectsUnitsObj_sheafFiber_of_isNilpotent_sub` read at the
+`AlgebraicGeometry.RingedTopos.reflectsUnitsObj_sheafFiber_of_isNilpotent_sub` read at the
 sections rather than at the fibres, which is the form in which a square-zero perturbation of a
 morphism of sheaves of rings presents itself. -/
 theorem reflectsUnitsObj_sheafFiber_of_isNilpotent_sub_sections (Φ : J.Point.{w})
@@ -281,11 +280,11 @@ theorem isNilpotent_sub_app_apply_of_forgetCommRingSheaf (φ ψ : O₁ ⟶ O₂)
 
 end NilpotentSub
 
-end AlgebraicGeometry.RingedSite
+end AlgebraicGeometry.RingedTopos
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -299,12 +298,12 @@ isomorphism is a morphism of locally ringed topoi.**
 
 By Stacks 04KR the units square of Stacks 04HA is the units square of that morphism of sheaves
 of commutative rings on the site of the source, and
-`AlgebraicGeometry.RingedSite.isPullback_unitsSquare_of_isIso` makes the latter cartesian.
+`AlgebraicGeometry.RingedTopos.isPullback_unitsSquare_of_isIso` makes the latter cartesian.
 Nothing is assumed of the underlying morphism of topoi. -/
 theorem isLocallyRinged_of_isIso_fSharpInverseImage [IsIso f.fSharpInverseImage] :
     f.IsLocallyRinged := by
-  have hsq := RingedSite.isPullback_unitsSquare_of_isIso f.fSharpInverseImage
-  refine ⟨f.unitsComparison.hom ≫ RingedSite.unitsMapOf f.fSharpInverseImage, ?_⟩
+  have hsq := RingedTopos.isPullback_unitsSquare_of_isIso f.fSharpInverseImage
+  refine ⟨f.unitsComparison.hom ≫ RingedTopos.unitsMapOf f.fSharpInverseImage, ?_⟩
   refine hsq.of_iso f.unitsComparison.symm (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
   · exact (Category.comp_id _).trans (Iso.inv_hom_id_assoc _ _).symm
   · exact (Category.comp_id _).trans (unitsComparison_inv_comp f).symm
@@ -342,24 +341,24 @@ supplies from a locally ringed morphism whose underlying morphism of topoi is th
 `g.toToposHom`; for two morphisms of ringed topoi whose underlying morphisms of topoi are merely
 equal the two spellings of `g⁻¹𝒪_Y` differ, and no transport is made here.  `hcons` is the
 conservativity of the family of all points of the site of `X`, taken as a hypothesis in the form
-it is used, as in `AlgebraicGeometry.RingedSite.isPullback_unitsSquare_of_family`. -/
+it is used, as in `AlgebraicGeometry.RingedTopos.isPullback_unitsSquare_of_family`. -/
 @[sga "4 IV 13.9" "c)"]
 theorem isLocallyRinged_of_isNilpotent_sub_fSharpInverseImage [LocallySmall.{w} X.C]
     (φ : (Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor
         f.toToposHom).obj Y.O ⟶ X.O)
     (hφ : ∀ Φ : X.J.Point.{w},
-      RingedSite.ReflectsUnitsObj (Φ.sheafFiber (A := Type w)) φ)
+      RingedTopos.ReflectsUnitsObj (Φ.sheafFiber (A := Type w)) φ)
     (hnil : ∀ (Φ : X.J.Point.{w}) a,
       IsNilpotent (((Φ.sheafFiber (A := CommRingCat.{w})).map φ).hom a -
         ((Φ.sheafFiber (A := CommRingCat.{w})).map f.fSharpInverseImage).hom a))
-    [HasPullback (RingedSite.unitsιOf X.O)
-      (RingedSite.forgetRingMap f.fSharpInverseImage)]
+    [HasPullback (RingedTopos.unitsιOf X.O)
+      (RingedTopos.forgetRingMap f.fSharpInverseImage)]
     (hcons : ∀ {F G : Sheaf X.J (Type w)} (θ : F ⟶ G),
       (∀ Φ : X.J.Point.{w}, IsIso ((Φ.sheafFiber (A := Type w)).map θ)) → IsIso θ) :
     f.IsLocallyRinged :=
   isLocallyRinged_of_reflectsUnitsObj f (fun Φ : X.J.Point.{w} ↦ Φ.sheafFiber (A := Type w))
     (fun _ ↦ inferInstance) hcons
-    fun Φ ↦ RingedSite.reflectsUnitsObj_sheafFiber_of_isNilpotent_sub Φ φ
+    fun Φ ↦ RingedTopos.reflectsUnitsObj_sheafFiber_of_isNilpotent_sub Φ φ
       f.fSharpInverseImage (hnil Φ) (hφ Φ)
 
 /-- **A morphism of ringed topoi whose structure map differs by a nilpotent *on sections* from
@@ -373,7 +372,7 @@ points of the site, so that a proved conservativity statement for a specific fam
 small étale site of an algebraic space, the geometric points — can discharge `hcons`.
 
 The passage from sections to fibres is
-`AlgebraicGeometry.RingedSite.isNilpotent_sub_sheafFiber_map_of_sections`; note that the
+`AlgebraicGeometry.RingedTopos.isNilpotent_sub_sheafFiber_map_of_sections`; note that the
 sections hypothesis does not mention the point, so one hypothesis serves every member of the
 family.
 
@@ -386,19 +385,19 @@ theorem isLocallyRinged_of_isNilpotent_sub_sections_family [LocallySmall.{w} X.C
     {ι : Type*} (pt : ι → X.J.Point.{w})
     (φ : (Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor
         f.toToposHom).obj Y.O ⟶ X.O)
-    (hφ : ∀ i, RingedSite.ReflectsUnitsObj ((pt i).sheafFiber (A := Type w)) φ)
+    (hφ : ∀ i, RingedTopos.ReflectsUnitsObj ((pt i).sheafFiber (A := Type w)) φ)
     (hnil : ∀ (V : X.Cᵒᵖ) (x : ToType
         (((Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor
           f.toToposHom).obj Y.O).obj.obj V)),
       IsNilpotent (φ.hom.app V x - f.fSharpInverseImage.hom.app V x))
-    [HasPullback (RingedSite.unitsιOf X.O)
-      (RingedSite.forgetRingMap f.fSharpInverseImage)]
+    [HasPullback (RingedTopos.unitsιOf X.O)
+      (RingedTopos.forgetRingMap f.fSharpInverseImage)]
     (hcons : ∀ {F G : Sheaf X.J (Type w)} (θ : F ⟶ G),
       (∀ i, IsIso (((pt i).sheafFiber (A := Type w)).map θ)) → IsIso θ) :
     f.IsLocallyRinged :=
   isLocallyRinged_of_reflectsUnitsObj f (fun i ↦ (pt i).sheafFiber (A := Type w))
     (fun _ ↦ inferInstance) hcons
-    fun i ↦ RingedSite.reflectsUnitsObj_sheafFiber_of_isNilpotent_sub_sections (pt i) φ
+    fun i ↦ RingedTopos.reflectsUnitsObj_sheafFiber_of_isNilpotent_sub_sections (pt i) φ
       f.fSharpInverseImage hnil (hφ i)
 
 /-- **The same with the nilpotency read on the underlying sheaves of rings.**  The sections of a
@@ -420,19 +419,19 @@ theorem isLocallyRinged_of_isNilpotent_sub_ringSections_family [LocallySmall.{w}
     {ι : Type*} (pt : ι → X.J.Point.{w})
     (φ : (Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor
         f.toToposHom).obj Y.O ⟶ X.O)
-    (hφ : ∀ i, RingedSite.ReflectsUnitsObj ((pt i).sheafFiber (A := Type w)) φ)
+    (hφ : ∀ i, RingedTopos.ReflectsUnitsObj ((pt i).sheafFiber (A := Type w)) φ)
     (hnil : ∀ (V : X.Cᵒᵖ) (x : ToType ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)
         ((Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor
           f.toToposHom).obj Y.O)).obj.obj V)),
       IsNilpotent (((Stacks.forgetCommRingSheaf X.J).map φ).hom.app V x -
         ((Stacks.forgetCommRingSheaf X.J).map f.fSharpInverseImage).hom.app V x))
-    [HasPullback (RingedSite.unitsιOf X.O)
-      (RingedSite.forgetRingMap f.fSharpInverseImage)]
+    [HasPullback (RingedTopos.unitsιOf X.O)
+      (RingedTopos.forgetRingMap f.fSharpInverseImage)]
     (hcons : ∀ {F G : Sheaf X.J (Type w)} (θ : F ⟶ G),
       (∀ i, IsIso (((pt i).sheafFiber (A := Type w)).map θ)) → IsIso θ) :
     f.IsLocallyRinged :=
   isLocallyRinged_of_isNilpotent_sub_sections_family f pt φ hφ
-    (fun V x ↦ RingedSite.isNilpotent_sub_app_apply_of_forgetCommRingSheaf φ
+    (fun V x ↦ RingedTopos.isNilpotent_sub_app_apply_of_forgetCommRingSheaf φ
       f.fSharpInverseImage V x (hnil V x)) hcons
 
 /-- **A morphism of ringed topoi whose structure map agrees with a units-reflecting one modulo a
@@ -446,13 +445,13 @@ theorem isLocallyRinged_of_sq_eq_zero_sub_sections_family [LocallySmall.{w} X.C]
     {ι : Type*} (pt : ι → X.J.Point.{w})
     (φ : (Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor
         f.toToposHom).obj Y.O ⟶ X.O)
-    (hφ : ∀ i, RingedSite.ReflectsUnitsObj ((pt i).sheafFiber (A := Type w)) φ)
+    (hφ : ∀ i, RingedTopos.ReflectsUnitsObj ((pt i).sheafFiber (A := Type w)) φ)
     (hsq : ∀ (V : X.Cᵒᵖ) (x : ToType
         (((Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor
           f.toToposHom).obj Y.O).obj.obj V)),
       (φ.hom.app V x - f.fSharpInverseImage.hom.app V x) ^ 2 = 0)
-    [HasPullback (RingedSite.unitsιOf X.O)
-      (RingedSite.forgetRingMap f.fSharpInverseImage)]
+    [HasPullback (RingedTopos.unitsιOf X.O)
+      (RingedTopos.forgetRingMap f.fSharpInverseImage)]
     (hcons : ∀ {F G : Sheaf X.J (Type w)} (θ : F ⟶ G),
       (∀ i, IsIso (((pt i).sheafFiber (A := Type w)).map θ)) → IsIso θ) :
     f.IsLocallyRinged :=
@@ -488,9 +487,9 @@ This is
 small étale site of an algebraic space, where the conservativity hypothesis `hcons` **is
 discharged** rather than carried: the geometric points of an algebraic space are a conservative
 family of points of its small étale site, by
-`AlgebraicGeometry.Space.isConservativeFamilyOfPoints_etaleSitePoint`.  That is why the
-family-indexed form of the transfer theorem is the one proved: conservativity is proved for the
-geometric-point family, not for the family of *all* points of the site.
+`AlgebraicGeometry.Space.isConservativeFamily_etaleSitePoint`.  That is why the family-indexed
+form of the transfer theorem is the one proved: conservativity is proved for the geometric-point
+family, not for the family of *all* points of the site.
 
 The hypothesis `hφ` is what
 `AlgebraicGeometry.RingedToposHom.reflectsUnitsObj_of_isLocallyRinged` supplies at each
@@ -506,20 +505,19 @@ theorem isLocallyRinged_of_isNilpotent_sub_sections_smallEtale
     (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
     (φ : (Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor g.toToposHom).obj
         (smallEtaleRingedTopos B S hS Y).O ⟶ (smallEtaleRingedTopos B S hS X).O)
-    (hφ : ∀ x : GeometricPoint B S hS X.obj,
-      RingedSite.ReflectsUnitsObj
-        ((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := Type u)) φ)
-    (hnil : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ) (s : ToType
+    (hφ : ∀ x : GeometricPoint B S hS X.1,
+      RingedTopos.ReflectsUnitsObj
+        ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := Type u)) φ)
+    (hnil : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ) (s : ToType
         (((Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor
           g.toToposHom).obj (smallEtaleRingedTopos B S hS Y).O).obj.obj V)),
       IsNilpotent (φ.hom.app V s - g.fSharpInverseImage.hom.app V s))
-    [HasPullback (RingedSite.unitsιOf (smallEtaleRingedTopos B S hS X).O)
-      (RingedSite.forgetRingMap g.fSharpInverseImage)] :
+    [HasPullback (RingedTopos.unitsιOf (smallEtaleRingedTopos B S hS X).O)
+      (RingedTopos.forgetRingMap g.fSharpInverseImage)] :
     g.IsLocallyRinged :=
   RingedToposHom.isLocallyRinged_of_isNilpotent_sub_sections_family g
-    (fun x ↦ etaleSitePoint B S hS X.obj x X.property) φ hφ hnil
-    fun θ h ↦ (GrothendieckTopology.isConservativeFamilyOfPoints_ofObj_iff _).1
-      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.obj X.property) θ h
+    (fun x ↦ etaleSitePoint B S hS X.1 x X.2) φ hφ hnil
+    fun θ h ↦ isConservativeFamily_etaleSitePoint B S hS X.1 X.2 θ h
 
 /-! ### The inverse of an isomorphism of small étale ringed topoi -/
 
@@ -586,24 +584,20 @@ theorem comp_eq_id_of_twoIso_inverse
 
 /-- The inverse of an isomorphism of small étale ringed topoi is an isomorphism of ringed
 topoi: its direct image is the inverse image of `g`, an equivalence. -/
-theorem isEquivalence_inverse_pushforward
+instance isEquivalence_inverse_pushforward
     (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
     [g.toToposHom.pushforward.IsEquivalence] [IsIso g.fSharp] :
     g.inverse.toToposHom.pushforward.IsEquivalence :=
   MorphismOfTopoi.isEquivalence_inverseImage g.toToposHom
 
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_inverse_pushforward
-
 /-- The structure map of the inverse of an isomorphism of small étale ringed topoi is an
 isomorphism: it is the inverse of `g⁻¹𝒪_Y ⟶ 𝒪_X`. -/
-theorem isIso_inverse_fSharp
+instance isIso_inverse_fSharp
     (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
     [g.toToposHom.pushforward.IsEquivalence] [IsIso g.fSharp] :
     IsIso g.inverse.fSharp :=
   have := RingedToposHom.isIso_fSharpInverseImage g
   inferInstanceAs (IsIso (inv g.fSharpInverseImage))
-
-attribute [local instance] AlgebraicGeometry.Space.isIso_inverse_fSharp
 
 /-- **A morphism of algebraic spaces inducing an isomorphism of small étale ringed topoi is an
 isomorphism**, as soon as the inverse of `(g, g♯)` and the inverse of that are induced by
@@ -629,10 +623,6 @@ theorem isIso_of_twoIso_of_inverse
   exact ⟨f', h₃ ▸ h₂, h₁⟩
 
 end Inverse
-
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_inverse_pushforward
-
-attribute [local instance] AlgebraicGeometry.Space.isIso_inverse_fSharp
 
 /-! ### Stacks 05YZ -/
 

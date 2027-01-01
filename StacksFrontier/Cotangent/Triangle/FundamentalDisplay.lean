@@ -32,8 +32,8 @@ implementation notes for where each of them lives.
 
 Only the vertices of the display are named here. The first two displayed morphisms, which exist
 canonically for arbitrary `A → B → C`, are `CommAlgCat.fundamentalMor₁` and
-`CommAlgCat.fundamentalMor₂` of `StacksFrontier/Cotangent/Triangle/DisplayMorphisms.lean`; the
-third, `L_{C/B} ⟶ (L_{B/A} ⊗^𝐋_B C)⟦1⟧`, is `CommAlgCat.productFundamentalMor₃` of
+`CommAlgCat.fundamentalMor₂` of `StacksFrontier/Cotangent/Triangle/DisplayMorphisms.lean`; the third,
+`L_{C/B} ⟶ (L_{B/A} ⊗^𝐋_B C)⟦1⟧`, is `CommAlgCat.productFundamentalMor₃` of
 `StacksFrontier/Cotangent/Triangle/ProductDescent.lean`. That the three vertices and those three
 morphisms form a *distinguished* triangle for arbitrary `A → B → C` is Proposition 08QX, which is
 `CommAlgCat.productFundamentalTriangle_distinguished` of the same file.
@@ -44,8 +44,7 @@ that site, its functors, its structure sheaves and those morphisms, none of whic
 about the display itself.
 
 The third vertex reads `C` as a `B`-algebra, so the three rings are bound as plain types with a
-scalar tower, as in `StacksFrontier.Cotangent.TensorProduct`, rather than as objects of
-`CommAlgCat`.
+scalar tower, as in `StacksFrontier.Cotangent.TensorProduct`, rather than as objects of `CommAlgCat`.
 
 ## References
 
@@ -93,10 +92,8 @@ The third vertex `L_{C/B}` of the displayed triangle, as an object of `D(C)`. -/
 @[stacks 08QS "the third vertex of the displayed triangle, `L_{C/B}`, the target of the second \
   displayed morphism `CommAlgCat.fundamentalMor₂` and the source of the third, \
   `CommAlgCat.productFundamentalMor₃`, which lands in `(L_{B/A} ⊗^𝐋_B C)[1]`"]
-noncomputable abbrev fundamentalVertex₃ (B : Type u) [CommRing B] (C : Type u) [CommRing C]
-    [Algebra B C] [HasDerivedCategory.{wC} (ModuleCat.{u} C)] :
-    DerivedCategory (ModuleCat.{u} C) :=
-  cotangentComplexDerived.{u, u, wC} B (CommAlgCat.of B C)
+noncomputable abbrev fundamentalVertex₃ : DerivedCategory (ModuleCat.{max u v} C) :=
+  cotangentComplexDerived.{max u v, max u v, wC} B (CommAlgCat.of B C)
 
 end Display
 

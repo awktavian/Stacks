@@ -137,7 +137,7 @@ theorem forall_mem_image_iff_of_forall_mem_iff {Z T : Scheme.{u}} (π : Z ⟶ T)
         y (IsLocalRing.closedPoint K) ∈ U ∧ Q K fV) := by
   intro K _ V y q fV sq
   have hU : y (IsLocalRing.closedPoint K) ∈ U.ι ''ᵁ U' → y (IsLocalRing.closedPoint K) ∈ U :=
-    fun ⟨u, _, hyu⟩ => hyu ▸ u.property
+    fun ⟨u, _, hyu⟩ => hyu ▸ u.2
   suffices H : y (IsLocalRing.closedPoint K) ∈ U →
       (y (IsLocalRing.closedPoint K) ∈ U.ι ''ᵁ U' ↔ Q K fV) from
     ⟨fun h => ⟨hU h, (H (hU h)).mp h⟩, fun ⟨hyU, hQ⟩ => (H hyU).mpr hQ⟩
@@ -156,7 +156,7 @@ theorem isStableCurveOfGenusOverField_iff (K : Type u) [Field K] {V : Scheme.{u}
     (fV : V ⟶ Spec (CommRingCat.of K)) [IsProper fV] (g : ℕ) :
     (IsAtWorstNodalOfRelativeDimensionOne fV ∧ GeometricallyConnected fV ∧
       eulerSum K fV (_root_.SheafOfModules.unit V.ringCatSheaf) = 1 - (g : ℤ) ∧
-      ∃ _ : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.property
+      ∃ _ : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2
         (Stacks.Duality.dualizingSheafOverField fV),
         Stacks.Ample.IsAmple V (Stacks.Duality.dualizingSheafOverField fV)) ↔
       IsStableCurveOfGenusOverField K fV g := by
@@ -225,7 +225,7 @@ private theorem isInvertible_dualizingSheafOverField_of_isPullback {X S : Scheme
     (hf : IsAtWorstNodalOfRelativeDimensionOne f) [hgc : GeometricallyConnected f]
     (K : Type u) [Field K] (X' : Scheme.{u}) (y : Spec (CommRingCat.of K) ⟶ S) (g' : X' ⟶ X)
     (f' : X' ⟶ Spec (CommRingCat.of K)) [IsProper f'] (sq : IsPullback g' f' f y) :
-    SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
+    SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f') := by
   have hnodX := IsAtWorstNodalOfRelativeDimensionOne.of_isPullback sq hf
   have : ConnectedSpace X' := hgc.geometrically_connectedSpace y g' f' sq
@@ -278,7 +278,7 @@ private theorem exists_opens_forall_mem_iff_eulerSum_eq_and_isAmple_dualizingShe
       (q : V ⟶ X) (fV : V ⟶ Spec (CommRingCat.of K)), IsPullback q fV f y →
       (y (IsLocalRing.closedPoint K) ∈ W ↔
         eulerSum K fV (_root_.SheafOfModules.unit V.ringCatSheaf) = 1 - (g : ℤ) ∧
-        ∃ hP : IsProper fV, ∃ _ : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.property
+        ∃ hP : IsProper fV, ∃ _ : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2
           (@Stacks.Duality.dualizingSheafOverField K _ V fV hP),
           Stacks.Ample.IsAmple V (@Stacks.Duality.dualizingSheafOverField K _ V fV hP)) := by
   have hfp : FinitePresentation f := ⟨inferInstance, inferInstance, inferInstance⟩
@@ -298,7 +298,7 @@ private theorem exists_opens_forall_mem_iff_eulerSum_eq_and_isAmple_dualizingShe
       (isInvertible_dualizingSheafOverField_of_isPullback hnod₂)
   let Q₃ : ∀ (K : Type u) [Field K] {V : Scheme.{u}} (_ : V ⟶ Spec (CommRingCat.of K)), Prop :=
     fun K _ V fV => ∃ hP : IsProper fV,
-      ∃ _ : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.property
+      ∃ _ : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2
         (@Stacks.Duality.dualizingSheafOverField K _ V fV hP),
         Stacks.Ample.IsAmple V (@Stacks.Duality.dualizingSheafOverField K _ V fV hP)
   have L₃ : ∀ (K : Type u) [Field K] (V : Scheme.{u}) (y : Spec (CommRingCat.of K) ⟶ U₂)
@@ -312,7 +312,7 @@ private theorem exists_opens_forall_mem_iff_eulerSum_eq_and_isAmple_dualizingShe
   refine ⟨U₂.ι ''ᵁ U₃, fun K _ V y q fV sq => ?_⟩
   rw [forall_mem_image_iff_of_forall_mem_iff f U₂ U₃ Q₃ L₃ K V y q fV sq]
   refine and_congr_left' ?_
-  change fibreEulerCharacteristic f O _ = _ ↔ _
+  show fibreEulerCharacteristic f O _ = _ ↔ _
   rw [fibreEulerCharacteristic_unit_eq_eulerSum f sq]
 
 open ProperFlatFibreEulerCharacteristic in
@@ -338,7 +338,7 @@ theorem exists_opens_forall_mem_iff_isStableCurveOfGenusOverField {Z T : Scheme.
     exists_opens_forall_mem_iff_eulerSum_eq_and_isAmple_dualizingSheafOverField π₁ hnod₁ g
   let Q : ∀ (K : Type u) [Field K] {V : Scheme.{u}} (_ : V ⟶ Spec (CommRingCat.of K)), Prop :=
     fun K _ V fV => eulerSum K fV (_root_.SheafOfModules.unit V.ringCatSheaf) = 1 - (g : ℤ) ∧
-      ∃ hP : IsProper fV, ∃ _ : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.property
+      ∃ hP : IsProper fV, ∃ _ : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2
         (@Stacks.Duality.dualizingSheafOverField K _ V fV hP),
         Stacks.Ample.IsAmple V (@Stacks.Duality.dualizingSheafOverField K _ V fV hP)
   have L₁ : ∀ (K : Type u) [Field K] (V : Scheme.{u}) (y : Spec (CommRingCat.of K) ⟶ U₀)

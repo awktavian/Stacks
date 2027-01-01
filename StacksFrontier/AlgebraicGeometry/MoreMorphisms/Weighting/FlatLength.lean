@@ -144,7 +144,7 @@ private lemma fiberGlobalSectionsMap_finite {X Y : Scheme.{u}}
     RingHom.Finite.of_surjective _
       (ConcreteCategory.bijective_of_isIso
         (Scheme.ΓSpecIso (.of (Y.residueField y))).inv).surjective
-  change (α.appTop.hom.comp _).Finite
+  show (α.appTop.hom.comp _).Finite
   exact RingHom.Finite.comp hα hΓ
 
 /-- The global sections of the fibre form a finite module over the residue field. -/
@@ -166,7 +166,7 @@ private lemma fiberGlobalSectionsMap_flat {X Y : Scheme.{u}}
   have hΓ : ((Scheme.ΓSpecIso (.of (Y.residueField y))).inv.hom).Flat :=
     RingHom.Flat.of_bijective
       (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of (Y.residueField y))).inv)
-  change (α.appTop.hom.comp _).Flat
+  show (α.appTop.hom.comp _).Flat
   exact RingHom.Flat.comp hΓ hα
 
 private lemma fiber_isoSpec_comp_SpecMap {X Y : Scheme.{u}}
@@ -176,11 +176,11 @@ private lemma fiber_isoSpec_comp_SpecMap {X Y : Scheme.{u}}
       f.fiberToSpecResidueField y := by
   let F := f.fiber y
   let α := f.fiberToSpecResidueField y
-  change F.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom (fiberGlobalSectionsMap f y)) = α
+  show F.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom (fiberGlobalSectionsMap f y)) = α
   dsimp [fiberGlobalSectionsMap]
   rw [Spec.map_comp]
   have hn := Scheme.isoSpec_hom_naturality α
-  change (f.fiber y).isoSpec.hom ≫ Spec.map α.appTop ≫
+  show (f.fiber y).isoSpec.hom ≫ Spec.map α.appTop ≫
     Spec.map (Scheme.ΓSpecIso (.of (Y.residueField y))).inv = α
   calc
     _ = (α ≫ (Spec (Y.residueField y)).isoSpec.hom) ≫
@@ -251,8 +251,7 @@ private noncomputable def specResidueFieldAlgEquiv
       ((Scheme.ΓSpecIso (.of B)).inv ≫ (Spec (.of B)).Γevaluation r) b := by
     have hh := congrArg (fun m => m b)
       (Scheme.Spec.algebraMap_residueFieldIso_inv (.of B) r)
-    convert hh using 1
-    rfl
+    convert hh using 1 <;> rfl
   calc
     e (algebraMap B ((Spec (.of B)).residueField r) b) =
         e (i.inv (algebraMap B r.asIdeal.ResidueField b)) := by
@@ -266,41 +265,41 @@ private lemma field_algebra_rank_sum
     {k B : Type*} [Field k] [CommRing B] [Algebra k B]
     [Module.Finite k B] [Module.Flat k B] [IsArtinianRing B]
     [Algebra.QuasiFinite k B] [Fintype ((⊥ : Ideal k).primesOver B)] :
-    ∑ q : (⊥ : Ideal k).primesOver B, q.val.ramificationIdx k * q.val.inertiaDeg k =
+    ∑ q : (⊥ : Ideal k).primesOver B, q.1.ramificationIdx k * q.1.inertiaDeg k =
       Module.finrank k B := by
   rw [Ideal.sum_ramification_inertia_eq_finrank_fiber]
   exact Ideal.finrank_fiber_eq_finrank (R := k) (M := B) (p := ⊥)
 @[instance_reducible] private noncomputable def fiberPrimeResidueFieldAlgebra
     {k B : Type*} [Field k] [CommRing B] [Algebra k B]
-    (q : (⊥ : Ideal k).primesOver B) : Algebra k q.val.ResidueField := by
+    (q : (⊥ : Ideal k).primesOver B) : Algebra k q.1.ResidueField := by
   let p : Ideal k := ⊥
   let : p.IsMaximal := Ideal.bot_isMaximal
-  let hq : q.val.LiesOver p := Ideal.primesOver.liesOver p q
+  let hq : q.1.LiesOver p := Ideal.primesOver.liesOver p q
   let epk : p.ResidueField ≃+* k := p.algEquivResidueFieldOfField.toRingEquiv.symm
-  let ψ := Ideal.ResidueField.map p q.val (algebraMap k B) hq.over
+  let ψ := Ideal.ResidueField.map p q.1 (algebraMap k B) hq.over
   exact (ψ.comp epk.symm.toRingHom).toAlgebra
 
 private theorem fiberPrimeResidueField_isScalarTower
     {k B : Type*} [Field k] [CommRing B] [Algebra k B]
     (q : (⊥ : Ideal k).primesOver B) :
-    let : Algebra B q.val.ResidueField := (algebraMap B q.val.ResidueField).toAlgebra
-    let : Algebra k q.val.ResidueField := fiberPrimeResidueFieldAlgebra q
-    IsScalarTower k B q.val.ResidueField := by
+    let : Algebra B q.1.ResidueField := (algebraMap B q.1.ResidueField).toAlgebra
+    let : Algebra k q.1.ResidueField := fiberPrimeResidueFieldAlgebra q
+    IsScalarTower k B q.1.ResidueField := by
   let p : Ideal k := ⊥
   let : p.IsMaximal := Ideal.bot_isMaximal
-  let hq : q.val.LiesOver p := Ideal.primesOver.liesOver p q
+  let hq : q.1.LiesOver p := Ideal.primesOver.liesOver p q
   let epk : p.ResidueField ≃+* k := p.algEquivResidueFieldOfField.toRingEquiv.symm
-  let ψ := Ideal.ResidueField.map p q.val (algebraMap k B) hq.over
-  let : Algebra B q.val.ResidueField := (algebraMap B q.val.ResidueField).toAlgebra
-  let : Algebra k q.val.ResidueField := fiberPrimeResidueFieldAlgebra q
+  let ψ := Ideal.ResidueField.map p q.1 (algebraMap k B) hq.over
+  let : Algebra B q.1.ResidueField := (algebraMap B q.1.ResidueField).toAlgebra
+  let : Algebra k q.1.ResidueField := fiberPrimeResidueFieldAlgebra q
   apply IsScalarTower.of_algebraMap_eq
   intro a
   have he : epk.symm a = algebraMap k p.ResidueField a := by simp [epk]
   calc
-    algebraMap k q.val.ResidueField a = ψ (epk.symm a) := rfl
+    algebraMap k q.1.ResidueField a = ψ (epk.symm a) := rfl
     _ = ψ (algebraMap k p.ResidueField a) := by rw [he]
-    _ = algebraMap B q.val.ResidueField (algebraMap k B a) :=
-      Ideal.ResidueField.map_algebraMap p q.val (algebraMap k B) hq.over a
+    _ = algebraMap B q.1.ResidueField (algebraMap k B a) :=
+      Ideal.ResidueField.map_algebraMap p q.1 (algebraMap k B) hq.over a
 
 private lemma weightedFiberSum_eq_fiber_sum
     {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f] [LocallyQuasiFinite f]
@@ -319,7 +318,7 @@ private lemma weightedFiberSum_eq_fiber_sum
     ((f.fiberHomeo y).finite_iff.mp (inferInstance : Finite (f.fiber y)))
   let : Fintype (f.fiber y) := Fintype.ofFinite _
   let : Finite {x : X // p x} := by
-    change Finite (↑s)
+    show Finite (↑s)
     exact hs
   let : Fintype {x : X // p x} := Fintype.ofFinite _
   let e : {x : X // p x} ≃ f.fiber y := (f.fiberHomeo y).toEquiv.symm
@@ -341,11 +340,11 @@ private lemma weightedFiberSum_eq_fiber_sum
     simp [F, hnot] at hFx
   have hsum := finsum_eq_sum_of_support_subset F hsupport
   have hsub : (∑ x ∈ hs.toFinset, F x) =
-      ∑ x : {x : X // p x}, F x.val := by
+      ∑ x : {x : X // p x}, F x.1 := by
     apply Finset.sum_subtype hs.toFinset
     intro x
     rw [hs.mem_toFinset]
-  have hpoint (x : {x : X // p x}) : F x.val = g (e x) := by
+  have hpoint (x : {x : X // p x}) : F x.1 = g (e x) := by
     rcases x with ⟨x, hx⟩
     change f x ∈ ({y} : Set Y) at hx
     simp only [Set.mem_singleton_iff] at hx
@@ -368,16 +367,16 @@ private lemma weightedFiberSum_eq_fiber_sum
     rw [he]
     dsimp [g]
     rw [Scheme.Hom.fiberι_asFiber, ← hdeg]
-  have htransport : (∑ᶠ x : {x : X // p x}, F x.val) = ∑ᶠ z : f.fiber y, g z := by
+  have htransport : (∑ᶠ x : {x : X // p x}, F x.1) = ∑ᶠ z : f.fiber y, g z := by
     apply finsum_eq_of_bijective e e.bijective
     exact hpoint
-  have hsub_finsum : (∑ x : {x : X // p x}, F x.val) =
-      ∑ᶠ x : {x : X // p x}, F x.val := by rw [finsum_eq_sum_of_fintype]
+  have hsub_finsum : (∑ x : {x : X // p x}, F x.1) =
+      ∑ᶠ x : {x : X // p x}, F x.1 := by rw [finsum_eq_sum_of_fintype]
   have hfiber_finsum : (∑ z : f.fiber y, g z) = ∑ᶠ z : f.fiber y, g z := by
     rw [finsum_eq_sum_of_fintype]
-  have htransport' : (∑ x : {x : X // p x}, F x.val) = ∑ z : f.fiber y, g z := by
+  have htransport' : (∑ x : {x : X // p x}, F x.1) = ∑ z : f.fiber y, g z := by
     calc
-      _ = ∑ᶠ x : {x : X // p x}, F x.val := hsub_finsum
+      _ = ∑ᶠ x : {x : X // p x}, F x.1 := hsub_finsum
       _ = ∑ᶠ z : f.fiber y, g z := htransport
       _ = _ := hfiber_finsum.symm
   unfold separableDegreeWeightedFiberSum
@@ -418,7 +417,7 @@ private lemma under_isoSpec_eq_bot {X Y : Scheme.{u}}
     letI := (fiberGlobalSectionsMap f y).toAlgebra
     Ideal.under (Y.residueField y) ((f.fiber y).isoSpec.hom z).asIdeal = ⊥ :=
   (Ideal.eq_bot_or_top _).resolve_right
-    (Ideal.comap_ne_top _ ((f.fiber y).isoSpec.hom z).isPrime.ne_top)
+    (Ideal.comap_ne_top _ ((f.fiber y).isoSpec.hom z).2.ne_top)
 
 private noncomputable def fiberPrimeOver {X Y : Scheme.{u}}
     (f : X ⟶ Y) [IsFinite f] (y : Y) (z : f.fiber y) :
@@ -445,9 +444,9 @@ private noncomputable def fiberPrimeResidueFieldAlgEquiv
       ((Scheme.ΓSpecIso (.of k)).inv ≫ (f.fiberToSpecResidueField y).appTop ≫
         F.Γevaluation z).hom.toAlgebra
     let q := fiberPrimeOver f y z
-    let : Algebra B q.val.ResidueField := (algebraMap B q.val.ResidueField).toAlgebra
-    let : Algebra k q.val.ResidueField := fiberPrimeResidueFieldAlgebra q
-    q.val.ResidueField ≃ₐ[k] F.residueField z := by
+    let : Algebra B q.1.ResidueField := (algebraMap B q.1.ResidueField).toAlgebra
+    let : Algebra k q.1.ResidueField := fiberPrimeResidueFieldAlgebra q
+    q.1.ResidueField ≃ₐ[k] F.residueField z := by
   let k := Y.residueField y
   let F := f.fiber y
   let B := Γ(F, ⊤)
@@ -457,12 +456,12 @@ private noncomputable def fiberPrimeResidueFieldAlgEquiv
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (f.fiberToSpecResidueField y).appTop ≫
       F.Γevaluation z).hom.toAlgebra
   let q := fiberPrimeOver f y z
-  let : Algebra B q.val.ResidueField := (algebraMap B q.val.ResidueField).toAlgebra
-  let : Algebra k q.val.ResidueField := fiberPrimeResidueFieldAlgebra q
-  let : IsScalarTower k B q.val.ResidueField := fiberPrimeResidueField_isScalarTower q
+  let : Algebra B q.1.ResidueField := (algebraMap B q.1.ResidueField).toAlgebra
+  let : Algebra k q.1.ResidueField := fiberPrimeResidueFieldAlgebra q
+  let : IsScalarTower k B q.1.ResidueField := fiberPrimeResidueField_isScalarTower q
   let r : PrimeSpectrum B := F.isoSpec.hom z
-  let : r.asIdeal.IsPrime := r.isPrime
-  let : q.val.IsPrime := q.property.1
+  let : r.asIdeal.IsPrime := r.2
+  let : q.1.IsPrime := q.2.1
   let : Algebra B ((Spec (.of B)).residueField r) :=
     ((Scheme.ΓSpecIso (.of B)).inv ≫ (Spec (.of B)).Γevaluation r).hom.toAlgebra
   let : Algebra B r.asIdeal.ResidueField := (algebraMap B r.asIdeal.ResidueField).toAlgebra
@@ -499,8 +498,8 @@ private noncomputable def fiberPrimeResidueFieldAlgEquiv
       (fiber_isoSpec_comp_SpecMap f y) z
   let e₂ : (Spec (.of B)).residueField r ≃ₐ[B] r.asIdeal.ResidueField :=
     specResidueFieldAlgEquiv r
-  let e₂' : (Spec (.of B)).residueField r ≃ₐ[B] q.val.ResidueField := e₂
-  let : IsScalarTower k B q.val.ResidueField := by
+  let e₂' : (Spec (.of B)).residueField r ≃ₐ[B] q.1.ResidueField := e₂
+  let : IsScalarTower k B q.1.ResidueField := by
     exact fiberPrimeResidueField_isScalarTower q
   exact e₂'.symm.restrictScalars k |>.trans e₁
 
@@ -510,7 +509,7 @@ private lemma fiberStalkLength_eq_ramificationIdx {X Y : Scheme.{u}}
      let B := Γ(f.fiber y, ⊤)
      let : Algebra k B := (fiberGlobalSectionsMap f y).toAlgebra
      Module.length ((f.fiber y).presheaf.stalk z)
-       ((f.fiber y).presheaf.stalk z) = (fiberPrimeOver f y z).val.ramificationIdx k) := by
+       ((f.fiber y).presheaf.stalk z) = (fiberPrimeOver f y z).1.ramificationIdx k) := by
   let F := f.fiber y
   let k := Y.residueField y
   let B := Γ(F, ⊤)
@@ -527,7 +526,7 @@ private lemma fiberStalkLength_eq_ramificationIdx {X Y : Scheme.{u}}
     (Spec.stalkIso (.of B) r).commRingCatIsoToRingEquiv
   have : IsArtinianRing (Localization.AtPrime r.asIdeal) :=
     IsArtinianRing.localization_artinian r.asIdeal.primeCompl _
-  change Module.length (F.presheaf.stalk z) (F.presheaf.stalk z) =
+  show Module.length (F.presheaf.stalk z) (F.presheaf.stalk z) =
     r.asIdeal.ramificationIdx k
   rw [length_ringEquiv_self (e₁.trans e₂)]
   rw [Ideal.ramificationIdx_eq (p := (⊥ : Ideal k)) r.asIdeal, Ideal.map_bot]
@@ -549,12 +548,12 @@ private lemma fiber_point_eq_asFiber {X Y : Scheme.{u}} (f : X ⟶ Y)
   let x := f.fiberι y z
   have hxy : f x = y := by
     have hh := congrArg (fun a : f.fiber y ⟶ Y => a z) (f.fiber_fac y)
-    change f x = y
+    show f x = y
     simpa [x] using hh
   refine ⟨hxy, ?_⟩
   apply (f.fiberHomeo y).injective
   apply Subtype.ext
-  change f.fiberι y z = f.fiberι y (hxy ▸ f.asFiber x)
+  show f.fiberι y z = f.fiberι y (hxy ▸ f.asFiber x)
   rw [fiberι_cast_asFiber]
 
 private noncomputable def residueFieldMap_equiv_of_closedImmersion {X Y : Scheme.{u}}
@@ -603,34 +602,34 @@ private noncomputable def fiberResidueFieldEquiv {X Y : Scheme.{u}}
 private lemma inertiaDeg_eq_finSepDegree_mul_finInsepDegree
     {k B : Type*} [Field k] [CommRing B] [Algebra k B] [Module.Finite k B]
     (q : (⊥ : Ideal k).primesOver B) :
-    (letI : Algebra k q.val.ResidueField := fiberPrimeResidueFieldAlgebra q;
-     q.val.inertiaDeg k =
-      Field.finSepDegree k q.val.ResidueField * Field.finInsepDegree k q.val.ResidueField) := by
+    (letI : Algebra k q.1.ResidueField := fiberPrimeResidueFieldAlgebra q;
+     q.1.inertiaDeg k =
+      Field.finSepDegree k q.1.ResidueField * Field.finInsepDegree k q.1.ResidueField) := by
   let p : Ideal k := ⊥
   let : p.IsMaximal := Ideal.bot_isMaximal
-  let : Algebra (Localization.AtPrime p) (Localization.AtPrime q.val) :=
-    Localization.AtPrime.algebraOfLiesOver p q.val
-  let : IsScalarTower k (Localization.AtPrime p) (Localization.AtPrime q.val) := inferInstance
-  let : Algebra k q.val.ResidueField := fiberPrimeResidueFieldAlgebra q
+  let : Algebra (Localization.AtPrime p) (Localization.AtPrime q.1) :=
+    Localization.AtPrime.algebraOfLiesOver p q.1
+  let : Localization.AtPrime.IsLiesOverAlgebra p q.1 := inferInstance
+  let : Algebra k q.1.ResidueField := fiberPrimeResidueFieldAlgebra q
   let epk : p.ResidueField ≃+* k :=
     p.algEquivResidueFieldOfField.toRingEquiv.symm
-  let hq : q.val.LiesOver p := Ideal.primesOver.liesOver p q
-  let ψ := Ideal.ResidueField.map p q.val (algebraMap k B) hq.over
-  let : Module k q.val.ResidueField := (fiberPrimeResidueFieldAlgebra q).toModule
-  have hcompat : (algebraMap k q.val.ResidueField).comp epk.toRingHom =
-      algebraMap p.ResidueField q.val.ResidueField := by
+  let hq : q.1.LiesOver p := Ideal.primesOver.liesOver p q
+  let ψ := Ideal.ResidueField.map p q.1 (algebraMap k B) hq.over
+  let : Module k q.1.ResidueField := (fiberPrimeResidueFieldAlgebra q).toModule
+  have hcompat : (algebraMap k q.1.ResidueField).comp epk.toRingHom =
+      algebraMap p.ResidueField q.1.ResidueField := by
     apply RingHom.ext
     intro a
-    change ψ (epk.symm (epk a)) = ψ a
+    show ψ (epk.symm (epk a)) = ψ a
     simp
   have hfin := Algebra.finrank_eq_of_equiv_equiv epk (RingEquiv.refl _)
     hcompat
-  rw [Ideal.inertiaDeg_eq (p := p) q.val]
+  rw [Ideal.inertiaDeg_eq (p := p) q.1]
   calc
-    Module.finrank p.ResidueField q.val.ResidueField = Module.finrank k q.val.ResidueField := by
+    Module.finrank p.ResidueField q.1.ResidueField = Module.finrank k q.1.ResidueField := by
       convert hfin using 1
-    _ = Field.finSepDegree k q.val.ResidueField * Field.finInsepDegree k q.val.ResidueField :=
-      (Field.finSepDegree_mul_finInsepDegree k q.val.ResidueField).symm
+    _ = Field.finSepDegree k q.1.ResidueField * Field.finInsepDegree k q.1.ResidueField :=
+      (Field.finSepDegree_mul_finInsepDegree k q.1.ResidueField).symm
 
 private lemma flatWeightTerm_eq_ramificationInertia
     {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f] [IsFinite f] (y : Y)
@@ -649,8 +648,8 @@ private lemma flatWeightTerm_eq_ramificationInertia
       (Field.finInsepDegree (Y.residueField (f x)) (X.residueField x) : ℤ) *
         (Field.finSepDegree (Y.residueField y)
           ((f.fiber y).residueField (hxy ▸ f.asFiber x)) : ℤ) =
-      (fiberPrimeOver f y (hxy ▸ f.asFiber x)).val.ramificationIdx (Y.residueField y) *
-      (fiberPrimeOver f y (hxy ▸ f.asFiber x)).val.inertiaDeg (Y.residueField y)) := by
+      (fiberPrimeOver f y (hxy ▸ f.asFiber x)).1.ramificationIdx (Y.residueField y) *
+      (fiberPrimeOver f y (hxy ▸ f.asFiber x)).1.inertiaDeg (Y.residueField y)) := by
   classical
   cases hxy
   let k := Y.residueField (f x)
@@ -659,39 +658,39 @@ private lemma flatWeightTerm_eq_ramificationInertia
   let q := fiberPrimeOver f (f x) z
   let : Algebra k (Γ(F, ⊤)) := (fiberGlobalSectionsMap f (f x)).toAlgebra
   let : Module.Finite k (Γ(F, ⊤)) := fiberGlobalSectionsMap_moduleFinite f (f x)
-  let : Algebra (Γ(F, ⊤)) q.val.ResidueField :=
-    (algebraMap (Γ(F, ⊤)) q.val.ResidueField).toAlgebra
-  let : Algebra k q.val.ResidueField := fiberPrimeResidueFieldAlgebra q
-  let : IsScalarTower k (Γ(F, ⊤)) q.val.ResidueField :=
+  let : Algebra (Γ(F, ⊤)) q.1.ResidueField :=
+    (algebraMap (Γ(F, ⊤)) q.1.ResidueField).toAlgebra
+  let : Algebra k q.1.ResidueField := fiberPrimeResidueFieldAlgebra q
+  let : IsScalarTower k (Γ(F, ⊤)) q.1.ResidueField :=
     fiberPrimeResidueField_isScalarTower q
   let : Algebra k (X.residueField x) := (f.residueFieldMap x).hom.toAlgebra
   let : Algebra k (F.residueField z) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (f.fiberToSpecResidueField (f x)).appTop ≫
       F.Γevaluation z).hom.toAlgebra
-  let e₁ : q.val.ResidueField ≃ₐ[k] F.residueField z :=
+  let e₁ : q.1.ResidueField ≃ₐ[k] F.residueField z :=
     fiberPrimeResidueFieldAlgEquiv f (f x) z
   let e₂ : F.residueField z ≃ₐ[k] X.residueField x :=
     fiberResidueFieldAlgEquiv f x
-  have hsep : Field.finSepDegree k q.val.ResidueField =
+  have hsep : Field.finSepDegree k q.1.ResidueField =
       Field.finSepDegree k (F.residueField z) :=
     Field.finSepDegree_eq_of_equiv _ _ _ e₁
-  have hinsep : Field.finInsepDegree k q.val.ResidueField =
+  have hinsep : Field.finInsepDegree k q.1.ResidueField =
       Field.finInsepDegree k (X.residueField x) :=
     Field.finInsepDegree_eq_of_equiv _ _ _ (e₁.trans e₂)
   have hlen : Module.length (X.presheaf.stalk x)
       ((X.presheaf.stalk x) ⧸ Ideal.map (f.stalkMap x).hom
         (IsLocalRing.maximalIdeal (Y.presheaf.stalk (f x)))) =
-      q.val.ramificationIdx k := by
+      q.1.ramificationIdx k := by
     rw [localFiberLength_eq_fiberStalkLength f x]
     exact fiberStalkLength_eq_ramificationIdx f (f x) z
   have hlenNat : (Module.length (X.presheaf.stalk x)
       ((X.presheaf.stalk x) ⧸ Ideal.map (f.stalkMap x).hom
         (IsLocalRing.maximalIdeal (Y.presheaf.stalk (f x))))).toNat =
-      q.val.ramificationIdx k := by
+      q.1.ramificationIdx k := by
     rw [hlen]
     simp
   have hInertia := inertiaDeg_eq_finSepDegree_mul_finInsepDegree q
-  change ((Module.length (X.presheaf.stalk x)
+  show ((Module.length (X.presheaf.stalk x)
       ((X.presheaf.stalk x) ⧸ Ideal.map (f.stalkMap x).hom
         (IsLocalRing.maximalIdeal (Y.presheaf.stalk (f x))))).toNat : ℤ) *
       (Field.finInsepDegree k (X.residueField x) : ℤ) *
@@ -735,7 +734,7 @@ private lemma localFiberLength_eq_of_etale_square {X Y U V : Scheme.{u}}
   have hxy : f (h u) = g (π u) := by
     simpa only [Scheme.Hom.comp_apply] using congrArg (fun q : U ⟶ Y => q u) comm
   have hpoint : (h ≫ f) u = (π ≫ g) u := by
-    change f (h u) = g (π u)
+    show f (h u) = g (π u)
     exact hxy
   let eY : Y.presheaf.stalk (f (h u)) ≅ Y.presheaf.stalk (g (π u)) :=
     Y.presheaf.stalkCongr (.of_eq hxy)
@@ -748,7 +747,7 @@ private lemma localFiberLength_eq_of_etale_square {X Y U V : Scheme.{u}}
   have hflat : Module.Flat A B := Flat.stalkMap h u
   let : Module.Flat A B := hflat
   let : IsLocalHom (algebraMap A B) := by
-    change IsLocalHom (h.stalkMap u).hom
+    show IsLocalHom (h.stalkMap u).hom
     infer_instance
   have hmax : Ideal.map (algebraMap A B) (IsLocalRing.maximalIdeal A) =
       IsLocalRing.maximalIdeal B := map_maximalIdeal_stalkMap_eq h u
@@ -771,7 +770,7 @@ private lemma localFiberLength_eq_of_etale_square {X Y U V : Scheme.{u}}
       have hh := IsLocalRing.map_ringEquiv_maximalIdeal eY.commRingCatIsoToRingEquiv
       change Ideal.map eY.commRingCatIsoToRingEquiv.toRingHom
           (IsLocalRing.maximalIdeal (Y.presheaf.stalk (f (h u)))) = _ at hh
-      change Ideal.map eY.commRingCatIsoToRingEquiv.toRingHom
+      show Ideal.map eY.commRingCatIsoToRingEquiv.toRingHom
           (IsLocalRing.maximalIdeal (Y.presheaf.stalk (f (h u)))) = _
       exact hh
     rw [← Ideal.map_map, hiso]
@@ -781,7 +780,7 @@ private lemma localFiberLength_eq_of_etale_square {X Y U V : Scheme.{u}}
           (IsLocalRing.maximalIdeal (Y.presheaf.stalk (f (h u))))) =
       Ideal.map (π.stalkMap u).hom
       (IsLocalRing.maximalIdeal (V.presheaf.stalk (π u))) := by
-    change Ideal.map (h.stalkMap u).hom
+    show Ideal.map (h.stalkMap u).hom
         (Ideal.map (f.stalkMap (h u)).hom
           (IsLocalRing.maximalIdeal (Y.presheaf.stalk (f (h u))))) = _
     calc
@@ -794,7 +793,7 @@ private lemma localFiberLength_eq_of_etale_square {X Y U V : Scheme.{u}}
             (IsLocalRing.maximalIdeal (Y.presheaf.stalk (f (h u))))) := by rw [Ideal.map_map]
       _ = Ideal.map (π.stalkMap u).hom
           (IsLocalRing.maximalIdeal (V.presheaf.stalk (π u))) := by rw [hbase]
-  change Module.length B (B ⧸ Ideal.map (π.stalkMap u).hom
+  show Module.length B (B ⧸ Ideal.map (π.stalkMap u).hom
       (IsLocalRing.maximalIdeal (V.presheaf.stalk (π u)))) =
     Module.length A (A ⧸ Ideal.map (f.stalkMap (h u)).hom
       (IsLocalRing.maximalIdeal (Y.presheaf.stalk (f (h u)))))
@@ -870,7 +869,7 @@ lemma finInsepDegree_residueField_eq_of_etale_square
       apply Algebra.algebra_ext
       intro a
       obtain ⟨r, rfl⟩ := IsLocalRing.residue_surjective (R := C) a
-      change IsLocalRing.residue D ((g.stalkMap (π u)).hom r) =
+      show IsLocalRing.residue D ((g.stalkMap (π u)).hom r) =
         IsLocalRing.ResidueField.map (g.stalkMap (π u)).hom (IsLocalRing.residue C r)
       rw [IsLocalRing.ResidueField.map_residue]
     let : Algebra (IsLocalRing.ResidueField C) (IsLocalRing.ResidueField D) := a₀
@@ -889,11 +888,11 @@ lemma finInsepDegree_residueField_eq_of_etale_square
         RingHom.comp e₂ (algebraMap (IsLocalRing.ResidueField C)
           (IsLocalRing.ResidueField D)) := by
       ext a
-      change (g.residueFieldMap (π u)).hom (eK.hom (e₁ a)) =
+      show (g.residueFieldMap (π u)).hom (eK.hom (e₁ a)) =
         algebraMap (IsLocalRing.ResidueField C) (IsLocalRing.ResidueField D) a
       rw [hmap]
       have hk : eK.hom (e₁ a) = a := by
-        change eK.commRingCatIsoToRingEquiv (e₁ a) = a
+        show eK.commRingCatIsoToRingEquiv (e₁ a) = a
         exact eK.commRingCatIsoToRingEquiv.apply_symm_apply a
       rw [hk]
       rfl
@@ -908,8 +907,9 @@ lemma finInsepDegree_residueField_eq_of_etale_square
       congr 1
     rw [← heK] at hc'
     convert hc' using 1
-    ext a
-    rfl
+    all_goals
+      ext a
+      rfl
   let : Algebra K L' :=
     ((h.residueFieldMap u).hom.comp (f.residueFieldMap (h u)).hom).toAlgebra
   have hT₁ : IsScalarTower K K' L' := by
@@ -995,27 +995,27 @@ private lemma flatQuasiFiniteWeight_fiberSum_eq_finrank
   let Q := (⊥ : Ideal k).primesOver B
   let e : F ≃ Q := {
     toFun := fun z ↦ fiberPrimeOver f y z
-    invFun := fun q ↦ F.isoSpec.inv ⟨q.val, q.property.1⟩
+    invFun := fun q ↦ F.isoSpec.inv ⟨q.1, q.2.1⟩
     left_inv := by
       intro z
-      change F.isoSpec.inv (F.isoSpec.hom z) = z
+      show F.isoSpec.inv (F.isoSpec.hom z) = z
       simp
     right_inv := by
       intro q
       apply Subtype.ext
-      change (F.isoSpec.hom (F.isoSpec.inv ⟨q.val, q.property.1⟩)).asIdeal = q.val
+      show (F.isoSpec.hom (F.isoSpec.inv ⟨q.1, q.2.1⟩)).asIdeal = q.1
       have hp := F.isoSpec.schemeIsoToHomeo.apply_symm_apply
-        (⟨q.val, q.property.1⟩ : Spec (.of B))
-      have hp' : F.isoSpec.hom (F.isoSpec.inv ⟨q.val, q.property.1⟩) =
-          ⟨q.val, q.property.1⟩ := by
-        change F.isoSpec.schemeIsoToHomeo
-          (F.isoSpec.schemeIsoToHomeo.symm ⟨q.val, q.property.1⟩) = _
+        (⟨q.1, q.2.1⟩ : Spec (.of B))
+      have hp' : F.isoSpec.hom (F.isoSpec.inv ⟨q.1, q.2.1⟩) =
+          ⟨q.1, q.2.1⟩ := by
+        show F.isoSpec.schemeIsoToHomeo
+          (F.isoSpec.schemeIsoToHomeo.symm ⟨q.1, q.2.1⟩) = _
         exact hp
       exact congrArg PrimeSpectrum.asIdeal hp' }
   let : Fintype Q := Fintype.ofEquiv F e
   let : IsArtinianRing B := inferInstance
   let : Algebra.QuasiFinite k B := inferInstance
-  have hsumN : ∑ q : Q, q.val.ramificationIdx k * q.val.inertiaDeg k =
+  have hsumN : ∑ q : Q, q.1.ramificationIdx k * q.1.inertiaDeg k =
       Module.finrank k B := field_algebra_rank_sum
   have hrank : Module.finrank k B = f.finrank y := by
     let β : Spec (.of B) ⟶ Spec (.of k) := Spec.map (CommRingCat.ofHom φ)
@@ -1026,7 +1026,7 @@ private lemma flatQuasiFiniteWeight_fiberSum_eq_finrank
     have hβ : (Spec.map (CommRingCat.ofHom φ)).finrank = φ.finrank :=
       Scheme.Hom.finrank_SpecMap_eq_finrank hfiniteφ hflatφ
     have hmodule : φ.finrank (IsLocalRing.closedPoint k) = Module.finrank k B := by
-      change Module.rankAtStalk B (IsLocalRing.closedPoint k) = Module.finrank k B
+      show Module.rankAtStalk B (IsLocalRing.closedPoint k) = Module.finrank k B
       exact congrFun (Module.rankAtStalk_eq_finrank_of_free (R := k) (M := B))
         (IsLocalRing.closedPoint k)
     calc
@@ -1050,7 +1050,7 @@ private lemma flatQuasiFiniteWeight_fiberSum_eq_finrank
           (f.fiberToSpecResidueField y).appTop ≫ F.Γevaluation z).hom.toAlgebra
         flatQuasiFiniteWeight f (f.fiberι y z) *
           (Field.finSepDegree k (F.residueField z) : ℤ)) =
-      ∑ q : Q, (q.val.ramificationIdx k : ℤ) * (q.val.inertiaDeg k : ℤ) := by
+      ∑ q : Q, (q.1.ramificationIdx k : ℤ) * (q.1.inertiaDeg k : ℤ) := by
         apply Fintype.sum_equiv e
         intro z
         let x := f.fiberι y z
@@ -1087,7 +1087,7 @@ theorem flatQuasiFiniteWeight_pos {X Y : Scheme.{u}} (f : X ⟶ Y)
     finite_residueField_of_locallyQuasiFinite f x
   have hinsep_pos : 0 < Field.finInsepDegree (Y.residueField (f x)) (X.residueField x) :=
     Nat.pos_iff_ne_zero.mpr (NeZero.ne _)
-  change 0 < ((Module.length (X.presheaf.stalk x) Q).toNat : ℤ) *
+  show 0 < ((Module.length (X.presheaf.stalk x) Q).toNat : ℤ) *
     (Field.finInsepDegree (Y.residueField (f x)) (X.residueField x) : ℤ)
   exact_mod_cast mul_pos hlen_nat_pos hinsep_pos
 
@@ -1134,7 +1134,6 @@ the dimension of the fibre over the residue field of its image.
 This is the fibre-sum identity which `AlgebraicGeometry.flatQuasiFiniteWeight_isWeighting`
 consumes internally to conclude local constancy; stated on its own it is the degree of a fibre
 of a finite flat morphism, which is what the push-pull formula of Stacks 02RH needs. -/
-alias separableDegreeWeightedFiberSum_flatQuasiFiniteWeight :=
-  flatQuasiFiniteWeight_fiberSum_eq_finrank
+alias separableDegreeWeightedFiberSum_flatQuasiFiniteWeight := flatQuasiFiniteWeight_fiberSum_eq_finrank
 
 end AlgebraicGeometry

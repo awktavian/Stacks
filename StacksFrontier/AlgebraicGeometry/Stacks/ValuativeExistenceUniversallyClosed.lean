@@ -184,13 +184,13 @@ theorem schemeMapOfFunctor_eq_of_basedNatTrans {W U : BigFppfOver B S hS}
   have hfac : (η.toNatTrans.app (Over.mk (𝟙 W))).left
       = eqToHom (F.w_obj (Over.mk (𝟙 W))) ≫ 𝟙 W ≫ eqToHom (G.w_obj (Over.mk (𝟙 W))).symm :=
     IsHomLift.fac' (Over.forget U) (𝟙 W) (η.toNatTrans.app (Over.mk (𝟙 W)))
-  change eqToHom (F.w_obj (Over.mk (𝟙 W))).symm ≫ (F.obj (Over.mk (𝟙 W))).hom = _
+  show eqToHom (F.w_obj (Over.mk (𝟙 W))).symm ≫ (F.obj (Over.mk (𝟙 W))).hom = _
   refine Eq.trans (congrArg
     (fun k => eqToHom (F.w_obj (Over.mk (𝟙 W))).symm ≫ k) hw.symm) ?_
   refine Eq.trans (congrArg
     (fun k => eqToHom (F.w_obj (Over.mk (𝟙 W))).symm ≫ k ≫ (G.obj (Over.mk (𝟙 W))).hom)
     hfac) ?_
-  change _ = eqToHom (G.w_obj (Over.mk (𝟙 W))).symm ≫ (G.obj (Over.mk (𝟙 W))).hom
+  show _ = eqToHom (G.w_obj (Over.mk (𝟙 W))).symm ≫ (G.obj (Over.mk (𝟙 W))).hom
   exact eqToHom_id_fac _ _ _ _
 
 /-- The morphism of the site underlying a 1-morphism *postcomposed* with the one induced by a
@@ -232,8 +232,8 @@ theorem pointsHomeomorphScheme_eq_schemePoint (U : BigFppfOver B S hS)
 
 /-- The closed point of a represented spectrum, read as a point of the category fibred in
 groupoids it represents, has the closed point as its underlying scheme point. -/
-theorem schemePoint_closedPointFieldValuedPoint (U : BigFppfOver B S hS) (z : U.left.obj)
-    (hz : B.Contains (Spec (.of (U.left.obj.residueField z)))) :
+theorem schemePoint_closedPointFieldValuedPoint (U : BigFppfOver B S hS) (z : U.left.1)
+    (hz : B.Contains (Spec (.of (U.left.1.residueField z)))) :
     schemePoint B S hS U (pointClass B S hS (schemeFibredCategory B S hS U).val
       (schemeFibredCategory B S hS U).property
       (closedPointFieldValuedPoint B S hS U z hz)) = z :=

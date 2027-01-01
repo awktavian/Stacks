@@ -81,8 +81,7 @@ private lemma ker_mvPolynomialMap {R : Type u} [CommRing R] (I : Ideal R) (ι : 
       Ideal.map (MvPolynomial.C : R →+* MvPolynomial ι R) I := by
   ext p
   simp only [RingHom.mem_ker, MvPolynomial.mem_map_C_iff, MvPolynomial.ext_iff,
-    MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
-    Ideal.Quotient.eq_zero_iff_mem]
+    MvPolynomial.coeff_map, MvPolynomial.coeff_zero, Ideal.Quotient.eq_zero_iff_mem]
 
 /-- The fibre of a polynomial ring over a maximal ideal of the coefficient ring is a polynomial
 ring over a field, hence a regular ring. -/
@@ -133,7 +132,7 @@ private lemma isRegularLocalRing_quotient_map {B : Type u} [CommRing B] (J : Ide
       IsLocalization.mk'_surjective (Ideal.map (Ideal.Quotient.mk J) q).primeCompl z
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective d
     obtain ⟨c, hc⟩ := Ideal.Quotient.mk_surjective (u : B ⧸ J)
-    have hcq : c ∈ q.primeCompl := fun hcq' => u.property (hc ▸ Ideal.mem_map_of_mem _ hcq')
+    have hcq : c ∈ q.primeCompl := fun hcq' => u.2 (hc ▸ Ideal.mem_map_of_mem _ hcq')
     refine ⟨IsLocalization.mk' (M := q.primeCompl) S b ⟨c, hcq⟩, ?_⟩
     rw [IsLocalization.map_mk']
     exact IsLocalization.mk'_eq_of_eq' (by simp [hc])
@@ -194,7 +193,7 @@ theorem isRegularRing_of_quotient_away {R : Type u} [CommRing R] [IsRegularRing 
       refine ⟨⟨fun s => ?_, fun z => ?_, fun {r r'} h => ⟨1, ?_⟩⟩⟩
       · rw [halg]
         exact IsLocalization.map_units (M := q.primeCompl) (Localization.AtPrime q)
-          ⟨algebraMap R B (s : R), fun hs => s.property hs⟩
+          ⟨algebraMap R B (s : R), fun hs => s.2 hs⟩
       · obtain ⟨⟨b, u⟩, hbu⟩ := IsLocalization.surj q.primeCompl z
         obtain ⟨n, a, hb⟩ := hfrac b
         obtain ⟨k, c, hc⟩ := hfrac (u : B)
@@ -203,7 +202,7 @@ theorem isRegularRing_of_quotient_away {R : Type u} [CommRing R] [IsRegularRing 
           have hcq' : algebraMap R B c ∈ q := hcq
           rw [← hc] at hcq'
           rcases hq.mem_or_mem hcq' with h' | h'
-          · exact u.property h'
+          · exact u.2 h'
           · exact hmem (hq.mem_of_pow_mem _ h')
         refine ⟨⟨a * x ^ k, ⟨c * x ^ n, mul_mem hcp (pow_mem hxp n)⟩⟩, ?_⟩
         have hXu : algebraMap R B (c * x ^ n) = (u : B) * algebraMap R B x ^ (k + n) := by
@@ -212,7 +211,7 @@ theorem isRegularRing_of_quotient_away {R : Type u} [CommRing R] [IsRegularRing 
         have hXb : algebraMap R B (a * x ^ k) = b * algebraMap R B x ^ (n + k) := by
           rw [map_mul, map_pow, ← hb, pow_add]
           ring
-        change z * algebraMap R (Localization.AtPrime q) (c * x ^ n) =
+        show z * algebraMap R (Localization.AtPrime q) (c * x ^ n) =
           algebraMap R (Localization.AtPrime q) (a * x ^ k)
         rw [halg, halg, hXu, hXb, map_mul, map_mul, map_pow, map_pow, ← hbu]
         ring
@@ -287,7 +286,7 @@ private lemma exists_mul_pow_eq_algebraMap (hx : x ∈ maximalIdeal R) :
   have hinv : IsLocalization.Away.invSelf x * algebraMap R (Localization.Away x) x = 1 :=
     (mul_comm _ _).trans (IsLocalization.Away.mul_invSelf x)
   intro b
-  obtain ⟨n, a, -, hb⟩ := (mem_affineBlowup_iff (maximalIdeal R) x hx).mp b.property
+  obtain ⟨n, a, -, hb⟩ := (mem_affineBlowup_iff (maximalIdeal R) x hx).mp b.2
   refine ⟨n, a, Subtype.ext ?_⟩
   have hcoe : ((b * algebraMap R (affineBlowupAlgebraAway (maximalIdeal R) x) x ^ n :
         affineBlowupAlgebraAway (maximalIdeal R) x) : Localization.Away x) =
@@ -443,13 +442,13 @@ end Chart
 /-- The ring of sections of the image of an affine blowup chart is the affine blowup algebra. -/
 private lemma isRegularRing_sections_chart {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (a : I.ideal U)
-    (h : IsRegularRing (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.val))
-      (Localization.Away (a : X.presheaf.obj (op U.val))))) :
+    (h : IsRegularRing (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.1))
+      (Localization.Away (a : X.presheaf.obj (op U.1))))) :
     IsRegularRing Γ(blowUp I, blowupChartι I U a ''ᵁ ⊤) := by
   have := h
   have : IsRegularRing Γ(Spec (CommRingCat.of
-      (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.val))
-        (Localization.Away (a : X.presheaf.obj (op U.val))))), ⊤) :=
+      (affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (op U.1))
+        (Localization.Away (a : X.presheaf.obj (op U.1))))), ⊤) :=
     IsRegularRing.of_ringEquiv (Scheme.ΓSpecIso _).commRingCatIsoToRingEquiv.symm
   exact IsRegularRing.of_ringEquiv
     ((blowupChartι I U a).appIso ⊤).commRingCatIsoToRingEquiv.symm
@@ -457,9 +456,9 @@ private lemma isRegularRing_sections_chart {X : Scheme.{u}} (I : X.IdealSheafDat
 /-- **A blowup is regular as soon as the charts attached to a generating family of the centre
 over one affine open covering the base are regular rings.** -/
 private theorem isRegular_blowUp_of_charts {X : Scheme.{u}} (I : X.IdealSheafData)
-    (U : X.affineOpens) (hUtop : ∀ z : X, z ∈ U.val) {ι : Type*}
-    (f : ι → X.presheaf.obj (op U.val)) (hg : ∀ j, f j ∈ I.ideal U)
-    (hspan : (I.ideal U : Ideal (X.presheaf.obj (op U.val))) ≤ Ideal.span (Set.range f))
+    (U : X.affineOpens) (hUtop : ∀ z : X, z ∈ U.1) {ι : Type*}
+    (f : ι → X.presheaf.obj (op U.1)) (hg : ∀ j, f j ∈ I.ideal U)
+    (hspan : (I.ideal U : Ideal (X.presheaf.obj (op U.1))) ≤ Ideal.span (Set.range f))
     (hchart : ∀ j, IsRegularRing (affineBlowupAlgebra (I.ideal U) (f j)
       (Localization.Away (f j)))) :
     IsRegular (blowUp I) := by
@@ -516,7 +515,7 @@ public theorem isRegular_blowUp_maximalIdeal (A : Type u) [CommRing A] [IsRegula
   classical
   let U : (Spec (CommRingCat.of A)).affineOpens :=
     ⟨⊤, isAffineOpen_top (Spec (CommRingCat.of A))⟩
-  let R := (Spec (CommRingCat.of A)).presheaf.obj (op U.val)
+  let R := (Spec (CommRingCat.of A)).presheaf.obj (op U.1)
   let I : (Spec (CommRingCat.of A)).IdealSheafData := Scheme.IdealSheafData.ofIdealTop
     (Ideal.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom (maximalIdeal A))
   let φ : A ≃+* R := (Scheme.ΓSpecIso (CommRingCat.of A)).symm.commRingCatIsoToRingEquiv

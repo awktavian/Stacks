@@ -53,9 +53,9 @@ Let `adj₁ : L₁ ⊣ R₁` and `adj₂ : L₂ ⊣ R₂` have invertible counit
 `α : R₁ ⋙ G ⟶ H ⋙ R₂` be invertible. If `G ⋙ L₂` and `L₁ ⋙ H` are isomorphic by any natural
 isomorphism, then the mate `G ⋙ L₂ ⟶ L₁ ⋙ H` of `α` is invertible. -/
 public theorem isIso_mateEquiv_symm_of_isIso_counit (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
-    [IsIso adj₁.counit] [IsIso adj₂.counit] (α : TwoSquare R₁ H G R₂) [IsIso α]
+    [IsIso adj₁.counit] [IsIso adj₂.counit] (α : TwoSquare R₁ H G R₂) [IsIso α.natTrans]
     (ρ : G ⋙ L₂ ≅ L₁ ⋙ H) :
-    IsIso ((mateEquiv adj₁ adj₂).symm α) := by
+    IsIso ((mateEquiv adj₁ adj₂).symm α).natTrans := by
   refine (NatTrans.isIso_iff_isIso_app _).2 fun a => ?_
   have hL : IsIso (L₁.map (adj₁.unit.app a)) := by
     have h := adj₁.left_triangle_components a
@@ -71,8 +71,8 @@ public theorem isIso_mateEquiv_symm_of_isIso_counit (adj₁ : L₁ ⊣ R₁) (ad
       exact (Iso.eq_comp_inv (ρ.app _)).2 hnat
     rw [hrw]
     infer_instance
-  have hcomp : ((mateEquiv adj₁ adj₂).symm α).app a =
-      L₂.map (G.map (adj₁.unit.app a)) ≫ L₂.map (α.app (L₁.obj a)) ≫
+  have hcomp : ((mateEquiv adj₁ adj₂).symm α).natTrans.app a =
+      L₂.map (G.map (adj₁.unit.app a)) ≫ L₂.map (α.natTrans.app (L₁.obj a)) ≫
         adj₂.counit.app (H.obj (L₁.obj a)) := by
     simp [mateEquiv]
   rw [hcomp]
@@ -93,12 +93,7 @@ public def etaleAbelianDirectImageFullyFaithfulOfIsOpenImmersion {U X : Scheme.{
 immersion is invertible. -/
 public instance isIso_etaleAbelianInverseImageDirectImageAdj_counit {U X : Scheme.{u}}
     (j : U ⟶ X) [IsOpenImmersion j] :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    IsIso (etaleAbelianInverseImageDirectImageAdj.{u, v} j).counit :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    IsIso (etaleAbelianInverseImageDirectImageAdj.{u, v} j).counit := by
   have := (etaleAbelianDirectImageFullyFaithfulOfIsOpenImmersion.{u, v} j).full
   have := (etaleAbelianDirectImageFullyFaithfulOfIsOpenImmersion.{u, v} j).faithful
   infer_instance
@@ -109,10 +104,6 @@ cartesian square with `g` and `g'` étale. -/
 public def etaleAbelianDirectImageInverseImageIsoOfIsPullback {X X' Y Y' : Scheme.{u}}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {g' : X' ⟶ X} {f' : X' ⟶ Y'} (sq : IsPullback g' f' f g)
     [Etale g] [Etale g'] :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     etaleAbelianDirectImage.{u, v} f ⋙ etaleAbelianInverseImage.{u, v} g ≅
       etaleAbelianInverseImage.{u, v} g' ⋙ etaleAbelianDirectImage.{u, v} f' :=
   Functor.isoWhiskerLeft _ (etaleAbelianInverseImageRestrictionIso.{u, v} g) ≪≫

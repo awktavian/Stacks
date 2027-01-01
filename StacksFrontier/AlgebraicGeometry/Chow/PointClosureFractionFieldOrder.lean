@@ -26,8 +26,8 @@ element.
 ## Restatements of private results of the base
 
 * `Stacks.Chow.ordFrac_ringEquiv` restates `ordFrac_eq_of_ringEquiv` of
-  `StacksFrontier.AlgebraicGeometry.Chow.DivisorTransport.Order`, which is `private` and so cannot
-  be named from another module. That file's only public export,
+  `StacksFrontier.AlgebraicGeometry.Chow.DivisorTransport.Order`, which is `private` and so cannot be
+  named from another module. That file's only public export,
   `Stacks.Chow.ord_functionFieldRingEquivOfIso`, is for an isomorphism of *schemes* and does not
   apply to a bare pair of ring isomorphisms. The proof is the same, except that the `Ring.ord`
   half is taken from the public `Ring.ord_ringEquiv` of
@@ -146,7 +146,7 @@ theorem ordFrac_algebraMap_eq_ofAdd {r : R} (hr : r ≠ 0) :
   have hnz : r ∈ nonZeroDivisors R := mem_nonZeroDivisors_iff_ne_zero.mpr hr
   have hn : Ring.ord R r = (((Ring.ord R r).toNat : ℕ) : ℕ∞) :=
     (ENat.natCast_toNat (Ring.ord_ne_top hnz)).symm
-  rw [Ring.ordFrac_eq_ord R, Ring.ordMonoidWithZeroHom_eq_coe R hnz hn]
+  rw [Ring.ordFrac_eq_ord R hr, Ring.ordMonoidWithZeroHom_eq_coe R hnz hn]
 
 /-- Equal nonzero values of `Ring.ordFrac` have equal integer logarithms: the two witnesses of
 nonvanishing play no part, since they prove the same proposition. -/
@@ -187,15 +187,15 @@ the intermediate point.
 This is the explicit comparison of the two phrasings: the summand of the local algebraic
 reciprocity of Stacks 0EAX is written with the first, and the geometric divisor on the closure of
 a point with the second. -/
-theorem residueUnitOrder_eq_ord {q : {q : Ideal A // q.IsPrime ∧ q.height = 1}} [q.val.IsPrime]
-    (hquot : Ring.KrullDimLE 1 (A ⧸ q.val)) (d : q.val.ResidueFieldˣ) (r : A ⧸ q.val) (hr : r ≠ 0)
-    (hd : (d : q.val.ResidueField) = algebraMap (A ⧸ q.val) q.val.ResidueField r) :
-    residueUnitOrder (q := q) hquot d = ((Ring.ord (A ⧸ q.val) r).toNat : ℤ) := by
-  have hne : Ring.ordFrac (A ⧸ q.val) (algebraMap (A ⧸ q.val) q.val.ResidueField r) ≠ 0 := by
+theorem residueUnitOrder_eq_ord {q : {q : Ideal A // q.IsPrime ∧ q.height = 1}} [q.1.IsPrime]
+    (hquot : Ring.KrullDimLE 1 (A ⧸ q.1)) (d : q.1.ResidueFieldˣ) (r : A ⧸ q.1) (hr : r ≠ 0)
+    (hd : (d : q.1.ResidueField) = algebraMap (A ⧸ q.1) q.1.ResidueField r) :
+    residueUnitOrder (q := q) hquot d = ((Ring.ord (A ⧸ q.1) r).toNat : ℤ) := by
+  have hne : Ring.ordFrac (A ⧸ q.1) (algebraMap (A ⧸ q.1) q.1.ResidueField r) ≠ 0 := by
     rw [← hd]
-    exact ((Units.isUnit d).map (Ring.ordFrac (A ⧸ q.val))).ne_zero
+    exact ((Units.isUnit d).map (Ring.ordFrac (A ⧸ q.1))).ne_zero
   exact Eq.trans (toAdd_unzero_congr _ hne (by rw [hd]))
-    (toAdd_unzero_ordFrac_algebraMap (K := q.val.ResidueField) hr hne)
+    (toAdd_unzero_ordFrac_algebraMap (K := q.1.ResidueField) hr hne)
 
 end ResidueUnitOrder
 
@@ -283,16 +283,16 @@ formed at `Localization.AtPrime 𝔮`, becomes a summand formed at the local rin
 intermediate point, which is where the first differential of Stacks 0GU9 forms it. -/
 def stalkLocalizationAtPrimeEquiv (x'' : W)
     (q : {q : Ideal ↥(W.presheaf.stalk x'') // q.IsPrime ∧ q.height = 1}) :
-    letI : q.val.IsPrime := q.property.1
-    Localization.AtPrime q.val ≃+*
+    letI : q.1.IsPrime := q.2.1
+    Localization.AtPrime q.1 ≃+*
       ↥(W.presheaf.stalk (intermediatePointOfHeightOnePrime x'' q)) :=
-  letI : q.val.IsPrime := q.property.1
+  letI : q.1.IsPrime := q.2.1
   letI : Algebra ↥(W.presheaf.stalk x'')
       ↥(W.presheaf.stalk (intermediatePointOfHeightOnePrime x'' q)) :=
     (W.presheaf.stalkSpecializes
       (specializes_intermediatePointOfHeightOnePrime x'' q)).hom.toAlgebra
   have _ := isLocalization_stalk_heightOnePrime x'' q
-  (IsLocalization.algEquiv q.val.primeCompl (Localization.AtPrime q.val)
+  (IsLocalization.algEquiv q.1.primeCompl (Localization.AtPrime q.1)
     ↥(W.presheaf.stalk (intermediatePointOfHeightOnePrime x'' q))).toRingEquiv
 
 /-- **The identification of localizations is one over `𝒪_{W, x''}`.** The image of a germ at
@@ -302,18 +302,18 @@ Stacks 02Q1. -/
 theorem stalkLocalizationAtPrimeEquiv_algebraMap (x'' : W)
     (q : {q : Ideal ↥(W.presheaf.stalk x'') // q.IsPrime ∧ q.height = 1})
     (a : ↥(W.presheaf.stalk x'')) :
-    letI : q.val.IsPrime := q.property.1
+    letI : q.1.IsPrime := q.2.1
     stalkLocalizationAtPrimeEquiv x'' q
-        (algebraMap ↥(W.presheaf.stalk x'') (Localization.AtPrime q.val) a) =
+        (algebraMap ↥(W.presheaf.stalk x'') (Localization.AtPrime q.1) a) =
       (W.presheaf.stalkSpecializes
         (specializes_intermediatePointOfHeightOnePrime x'' q)).hom a := by
-  have _ : q.val.IsPrime := q.property.1
+  have _ : q.1.IsPrime := q.2.1
   let _ : Algebra ↥(W.presheaf.stalk x'')
       ↥(W.presheaf.stalk (intermediatePointOfHeightOnePrime x'' q)) :=
     (W.presheaf.stalkSpecializes
       (specializes_intermediatePointOfHeightOnePrime x'' q)).hom.toAlgebra
   have _ := isLocalization_stalk_heightOnePrime x'' q
-  exact (IsLocalization.algEquiv q.val.primeCompl (Localization.AtPrime q.val)
+  exact (IsLocalization.algEquiv q.1.primeCompl (Localization.AtPrime q.1)
     ↥(W.presheaf.stalk (intermediatePointOfHeightOnePrime x'' q))).commutes a
 
 end StalkLocalization

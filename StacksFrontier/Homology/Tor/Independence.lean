@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Homology.HomotopyCategory.KProjective
+public import Mathlib.CategoryTheory.GuitartExact.KanExtension
 public import StacksFrontier.Algebra.Homology.DerivedCategory.UnboundedComplexes
 public import StacksFrontier.Homology.ExtendScalars.Flat
 public import StacksFrontier.Homology.HomologyColimit
@@ -290,16 +291,16 @@ public theorem isIso_torExtensionMap_of_flat_sameUniverse
       commutes' r := by simp [B₁] }
   have ha' : a'.toRingHom.Flat := flat_lift_swap fA _ hA'
   have hb' : b'.toRingHom.Flat := hB'
-  let := S.val.action R A B i
-  let := S.val.action R' A₁ B₁ i
-  let := S.val.action R' A' B' i
+  let := S.1.action R A B i
+  let := S.1.action R' A₁ B₁ i
+  let := S.1.action R' A' B' i
   let g := TorChangeOfRings.tensorProductMap R R' A B A₁ B₁ a b
   let g' := TorChangeOfRings.tensorProductMap R' R' A₁ B₁ A' B' a' b'
-  let e := S.val.extensionMap R R' A B A₁ B₁ i a b
-  let e' := S.val.extensionMap R' R' A₁ B₁ A' B' i a' b'
+  let e := S.1.extensionMap R R' A B A₁ B₁ i a b
+  let e' := S.1.extensionMap R' R' A₁ B₁ A' B' i a' b'
   have : Module.Flat R R' := RingHom.flat_algebraMap_iff.mp hR'
-  have : IsIso e := S.property.flat_baseChange R R' A B i
-  have : IsIso e' := S.property.flat_algebra_extension R' A₁ B₁ A' B' a' b' ha' hb' i
+  have : IsIso e := S.2.flat_baseChange R R' A B i
+  have : IsIso e' := S.2.flat_algebra_extension R' A₁ B₁ A' B' a' b' ha' hb' i
   have hg : TorChangeOfRings.tensorProductMap R R' A B A' B' fA fB = g'.comp g := by
     ext x <;> simp [g, g', TorChangeOfRings.tensorProductMap, a, b, a', b', A₁, B₁]
   let M := ModuleCat.of (A ⊗[R] B) (TorChangeOfRings.torObj R i A B)
@@ -310,18 +311,18 @@ public theorem isIso_torExtensionMap_of_flat_sameUniverse
   have hfA : (a'.restrictScalars R).comp a = fA := by ext x; simp [a', a, A₁]
   have hfB : (b'.restrictScalars R).comp b = fB := by ext x; simp [b', b, B₁]
   have hmap (x : TorChangeOfRings.torObj R i A B) :
-      S.val.map R R' A B A' B' i fA fB x =
-        S.val.map R' R' A₁ B₁ A' B' i a' b' (S.val.map R R' A B A₁ B₁ i a b x) := by
+      S.1.map R R' A B A' B' i fA fB x =
+        S.1.map R' R' A₁ B₁ A' B' i a' b' (S.1.map R R' A B A₁ B₁ i a b x) := by
     calc
-      _ = S.val.map R R' A B A' B' i ((a'.restrictScalars R).comp a)
+      _ = S.1.map R R' A B A' B' i ((a'.restrictScalars R).comp a)
           ((b'.restrictScalars R).comp b) x :=
         congrArg₂ (fun (fa : A →ₐ[R] A') (fb : B →ₐ[R] B') ↦
-          S.val.map R R' A B A' B' i fa fb x) hfA.symm hfB.symm
-      _ = _ := S.property.map_comp R R' R' A B A₁ B₁ A' B' i a b a' b' x
-  change IsIso (S.val.extensionMap R R' A B A' B' i fA fB)
-  generalize hd : S.val.extensionMap R R' A B A' B' i fA fB = d
+          S.1.map R R' A B A' B' i fa fb x) hfA.symm hfB.symm
+      _ = _ := S.2.map_comp R R' R' A B A₁ B₁ A' B' i a b a' b' x
+  show IsIso (S.1.extensionMap R R' A B A' B' i fA fB)
+  generalize hd : S.1.extensionMap R R' A B A' B' i fA fB = d
   have hdgen (x : TorChangeOfRings.torObj R i A B) :=
-    S.property.extension_one_tmul R R' A B A' B' i fA fB x
+    S.2.extension_one_tmul R R' A B A' B' i fA fB x
   simp only [hd, hmap] at hdgen
   clear hd
   revert d hdgen
@@ -334,10 +335,10 @@ public theorem isIso_torExtensionMap_of_flat_sameUniverse
     dsimp only [E]
     rw [ModuleCat.comp_apply, ModuleCat.extendScalarsComp_hom_app_one_tmul,
       ModuleCat.comp_apply]
-    change S.val.map R' R' A₁ B₁ A' B' i a' b' (S.val.map R R' A B A₁ B₁ i a b x) =
+    show S.1.map R' R' A₁ B₁ A' B' i a' b' (S.1.map R R' A B A₁ B₁ i a b x) =
       e' ((1 : A' ⊗[R'] B') ⊗ₜ[R' ⊗[R] A ⊗[R'] (R' ⊗[R] B)]
         (e ((1 : A₁ ⊗[R'] B₁) ⊗ₜ[A ⊗[R] B] x)))
-    rw [S.property.extension_one_tmul, S.property.extension_one_tmul]
+    rw [S.2.extension_one_tmul, S.2.extension_one_tmul]
   rw [heq]
   exact hE
 
@@ -555,7 +556,7 @@ private theorem flat_lift_includeLeft (R R' X : Type*) [CommRing R] [CommRing R'
       AlgHom.id R (X ⊗[R] R') := by
     refine Algebra.TensorProduct.ext' fun a r => ?_
     rw [Algebra.TensorProduct.lift_tmul]
-    change (a ⊗ₜ[R] 1) * (1 ⊗ₜ[R] r) = a ⊗ₜ[R] r
+    show (a ⊗ₜ[R] 1) * (1 ⊗ₜ[R] r) = a ⊗ₜ[R] r
     rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
   rw [he]
   exact RingHom.Flat.id _
@@ -574,7 +575,7 @@ public theorem torIndependent_tensorProduct_of_flat
     TorIndependent R' (A ⊗[R] R') (B ⊗[R] R') := by
   let : Algebra R' (A ⊗[R] R') := Algebra.TensorProduct.rightAlgebra
   let : Algebra R' (B ⊗[R] R') := Algebra.TensorProduct.rightAlgebra
-  change TorIndependent R' (A ⊗[R] R') (B ⊗[R] R')
+  show TorIndependent R' (A ⊗[R] R') (B ⊗[R] R')
   let fA : A →ₐ[R] A ⊗[R] R' := Algebra.TensorProduct.includeLeft
   let fB : B →ₐ[R] B ⊗[R] R' := Algebra.TensorProduct.includeLeft
   have hA := flat_lift_includeLeft R R' A
@@ -603,7 +604,7 @@ public theorem torIndependent_tensorProduct_of_flat
     (isZero_tor_changeUniverse M₀ N₀ _ _ _ eR₀ eA₀ eB₀ i).mpr (h i hi)
   have hbig := (asIso e).isZero_iff.mp
     ((ModuleCat.extendScalars _).map_isZero (by
-      rw [ModuleCat.isZero_iff_subsingleton] at hsourceBase ⊢; assumption))
+      rwa [ModuleCat.isZero_iff_subsingleton] at hsourceBase ⊢))
   let RS := ULift.{max uS uA uB} R'
   let AS := ULift.{max uS uA uB} (A ⊗[R] R')
   let BS := ULift.{max uS uA uB} (B ⊗[R] R')
@@ -616,7 +617,7 @@ public theorem torIndependent_tensorProduct_of_flat
   have hbigBase : IsZero (((Tor (ModuleCat (ULift.{max uR uS uA uB} R')) i).obj
       (ModuleCat.of _ (ULift.{max uR uS uA uB} (A ⊗[R] R')))).obj
         (ModuleCat.of _ (ULift.{max uR uS uA uB} (B ⊗[R] R')))) := by
-    rw [ModuleCat.isZero_iff_subsingleton] at hbig ⊢; assumption
+    rwa [ModuleCat.isZero_iff_subsingleton] at hbig ⊢
   exact (isZero_tor_changeUniverse M N _ _ _ eR eA eB i).mp hbigBase
 
 end
@@ -663,8 +664,8 @@ private theorem isIso_torExtensionMap_atPrime
     [p.asIdeal.LiesOver r.asIdeal] [q.asIdeal.LiesOver r.asIdeal]
     [Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal)]
     [Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal)]
-    [IsScalarTower R (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal)]
-    [IsScalarTower R (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal)] (i : ℕ) :
+    [Localization.AtPrime.IsLiesOverAlgebra r.asIdeal p.asIdeal]
+    [Localization.AtPrime.IsLiesOverAlgebra r.asIdeal q.asIdeal] (i : ℕ) :
     IsIso (TorChangeOfRings.extensionMap TorChangeOfRings.canonicalSystem_nonempty
       R (Localization.AtPrime r.asIdeal) A B
       (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal) i
@@ -683,7 +684,8 @@ private theorem subsingleton_localizedModule_of_tensorProduct
     Subsingleton (LocalizedModule U M) := by
   have : Subsingleton (Localization U ⊗[R] M) := by
     refine (subsingleton_iff_forall_eq 0).mpr fun x => ?_
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => rfl
     | tmul s m =>
       have hm : (1 : Localization U) ⊗ₜ[R] m = 0 := by
         simpa using congrArg (TensorProduct.map f.toLinearMap (LinearMap.id : M →ₗ[R] M))
@@ -733,7 +735,7 @@ public theorem torIndependent_localizations_tfae
       Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
     let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
       Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
-    change TorIndependent _ _ _
+    show TorIndependent _ _ _
     rw [torIndependent_iff_subsingleton_tor] at h ⊢
     intro i hi
     let : Subsingleton (TorChangeOfRings.torObj R i A B) := h i hi
@@ -752,11 +754,11 @@ public theorem torIndependent_localizations_tfae
     let p := PrimeSpectrum.comap (Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] B).toRingHom s
     let q := PrimeSpectrum.comap (Algebra.TensorProduct.includeRight : B →ₐ[R] A ⊗[R] B).toRingHom s
     have hp : r.asIdeal = p.asIdeal.comap (algebraMap R A) := by
-      change s.asIdeal.comap _ = (s.asIdeal.comap _).comap _
+      show s.asIdeal.comap _ = (s.asIdeal.comap _).comap _
       rw [Ideal.comap_comap]
       congr 1
     have hq : r.asIdeal = q.asIdeal.comap (algebraMap R B) := by
-      change s.asIdeal.comap _ = (s.asIdeal.comap _).comap _
+      show s.asIdeal.comap _ = (s.asIdeal.comap _).comap _
       rw [Ideal.comap_comap]
       congr 1
       ext b
@@ -793,12 +795,13 @@ public theorem torIndependent_localizations_tfae
     have hg : g.comp f = algebraMap (A ⊗[R] B) (Localization.AtPrime s.asIdeal) := by
       apply RingHom.ext
       intro x
-      induction x using TensorProduct.inductionOn with
+      induction x using TensorProduct.induction_on with
+      | zero => simp
       | tmul a b =>
         have hf : f (a ⊗ₜ[R] b) = fA a ⊗ₜ[Localization.AtPrime r.asIdeal] fB b := by
           simp [f, TorChangeOfRings.tensorProductMap, Algebra.TensorProduct.tmul_mul_tmul]
         rw [RingHom.comp_apply, hf]
-        change gA (fA a) * gB (fB b) = _
+        show gA (fA a) * gB (fB b) = _
         simp [gA, gB, fA, fB, Localization.localAlgHom, Localization.localRingHom_to_map,
           ← map_mul, Algebra.TensorProduct.tmul_mul_tmul]
       | add x y hx hy => simp_all only [map_add]
@@ -836,6 +839,7 @@ variable {C₁ C₂ D H H' : Type*} [Category* C₁] [Category* C₂]
   [Category* D] [Category* H] [Category* H']
   {W₁ : MorphismProperty C₁} {W₂ : MorphismProperty C₂}
   (Φ : LocalizerMorphism W₁ W₂) [Φ.IsLeftDerivabilityStructure]
+  [Φ.IsLocalizedEquivalence]
   {Q : C₂ ⥤ D} [Q.IsLocalization W₂]
   {F : C₂ ⥤ H} (hF : Φ.Derives F)
   (LF : D ⥤ H) (α : Q ⋙ LF ⟶ F) [LF.IsLeftDerivedFunctor α W₂]
@@ -844,11 +848,23 @@ include hF in
 private lemma isLeftDerivedFunctor_postcomp (G : H ⥤ H') :
     (LF ⋙ G).IsLeftDerivedFunctor
       ((Functor.associator _ _ _).inv ≫ whiskerRight α G) W₂ := by
-  have hFG : Φ.Derives (F ⋙ G) := MorphismProperty.IsInvertedBy.of_comp _ _ hF G
-  refine hFG.isLeftDerivedFunctor_of_isIso _ fun X₁ ↦ ?_
-  have := hF.isIso' α X₁
-  simp only [NatTrans.comp_app, associator_inv_app, whiskerRight_app, Category.id_comp]
-  infer_instance
+  have := LeftDerivedByResolutions.hasPointwiseLeftDerivedFunctor_of_derives Φ F hF
+  let w := ((Φ.catCommSq W₁.Q Q).iso).inv
+  let E := (RightExtension.mk LF α).compTwoSquare w
+  have hE : E.IsPointwiseRightKanExtension :=
+    (LF.isPointwiseRightKanExtensionOfHasPointwiseLeftDerivedFunctor α W₂).compTwoSquare w
+  have : E.left.IsLeftDerivedFunctor E.hom W₁ := ⟨hE.isRightKanExtension⟩
+  have he : IsIso E.hom := isIso_of_isLeftDerivedFunctor_of_inverts E.left E.hom hF
+  let E' := RightExtension.mk (LF ⋙ G) ((Functor.associator _ _ _).inv ≫ whiskerRight α G)
+  have he' : IsIso (E'.compTwoSquare w).hom := by
+    rw [NatTrans.isIso_iff_isIso_app]
+    intro X
+    have : IsIso (G.map (E.hom.app X)) := inferInstance
+    convert this using 1 <;>
+      simp [E, E', RightExtension.compTwoSquare, map_comp]
+  exact ⟨(E'.isPointwiseRightKanExtensionOfCompTwoSquare w
+    ((E'.compTwoSquare w).isPointwiseRightKanExtensionOfIsIsoOfIsLocalization
+      W₁)).isRightKanExtension⟩
 end
 
 end Resolutions
@@ -898,6 +914,8 @@ private lemma isLeftDerivedFunctor_mapHomotopyCategory_postcomp
     simpa using h.homologyMap_eq n
   have := hasLeftResolutions_cellularLocalizerMorphism P hsum hcover
   have := isLeftDerivabilityStructure_cellularLocalizerMorphism P inferInstance
+  have := LeftDerivedByResolutions.isLocalizedEquivalence_inclusionLocalizerMorphism
+    (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) (cellular P)
   exact isLeftDerivedFunctor_postcomp (cellularLocalizerMorphism P)
     (derives_cellularLocalizerMorphism F P hsum hcover hFP) LF α G
 

@@ -133,7 +133,7 @@ public theorem injective_of_forall_flat_localizedModule_genericFibre
     have h0 : (LocalizedModule.map (q.under R).primeCompl (alpha.restrictScalars R))
         (LocalizedModule.mk x 1) = 0 := by
       rw [LocalizedModule.map_mk]
-      change LocalizedModule.mk (alpha x) 1 = 0
+      show LocalizedModule.mk (alpha x) 1 = 0
       rw [hx]
       simp
     have hx0 : (LocalizedModule.mkLinearMap (q.under R).primeCompl (Fin n → S)) x = 0 := by
@@ -142,7 +142,7 @@ public theorem injective_of_forall_flat_localizedModule_genericFibre
       exact h0
     obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff (q.under R).primeCompl
       (LocalizedModule.mkLinearMap (q.under R).primeCompl (Fin n → S))).mp hx0
-    exact s.property (hunder.ge (hIm ((hmem _).2 hs)))
+    exact s.2 (hunder.ge (hIm ((hmem _).2 hs)))
   simpa using (hmem 1).1 (hItop ▸ Submodule.mem_top)
 
 /-- **A surjective free map which is an isomorphism at the generic point of every fibre is

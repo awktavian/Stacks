@@ -91,7 +91,7 @@ private abbrev PointedFlatDiagram.bStack (d : PointedFlatDiagram B S hS f x) :
 /-- The top horizontal 1-morphism of a diagram, in the 2-category of algebraic stacks. -/
 private abbrev PointedFlatDiagram.hStack (d : PointedFlatDiagram B S hS f x) :
     d.sourceStack ⟶ d.targetStack :=
-  Bicategory.InducedBicategory.mkHom (Stack.associatedMap B S hS d.h).val
+  Bicategory.InducedBicategory.mkHom (Stack.associatedMap B S hS d.h).1
 
 /-- The filler of a diagram, in the 2-category of algebraic stacks. -/
 private def PointedFlatDiagram.isoStack (d : PointedFlatDiagram B S hS f x) :
@@ -447,7 +447,7 @@ private theorem chartToSlice_comp
     (𝒞 := e.targetStack.val) B S hS W e.U e.V eW
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
-    (k ≫ (refineSquare d e).fst).hom (Stack.associatedMap B S hS e.h).val
+    (k ≫ (refineSquare d e).fst).hom (Stack.associatedMap B S hS e.h).1
   have h4 := Stack.representingMap_associatedMap B S hS e.U e.V e.h
   have h5 := Stack.representingMap_congr_twoIso (𝒜 := 𝒲.val) (𝒞 := e.targetStack.val) B S hS
     W e.V eW (StacksRepresentableCFG.EquivalenceOver.refl _)
@@ -528,7 +528,7 @@ private theorem isFlatAt_sliceToTarget (hd : Space.IsFlatAt B S hS d.h d.u)
     Stack.representingMap_associatedMap B S hS d.U d.V d.h
   refine isFlatAt_of_isPullback_presheaf B S hS hZ d.algebraicU hT d.algebraicV
     (hm ▸ hpb.flip) z ?_
-  change Space.IsFlatAt B S hS d.h (Space.pointsMap B S hS Z (sliceToSource d e Z eZ) z)
+  show Space.IsFlatAt B S hS d.h (Space.pointsMap B S hS Z (sliceToSource d e Z eZ) z)
   rw [hz]
   exact hd
 

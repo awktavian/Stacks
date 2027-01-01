@@ -400,13 +400,13 @@ theorem modules_hom_ext_of_isBasis {Y : Scheme.{u}} {A B : Y.Modules} {ι : Type
     (h : ∀ (i : ι) (a : Γ(A, V i)), φ.app (V i) a = ψ.app (V i) a) : φ = ψ := by
   refine Scheme.Modules.hom_ext _ _ fun U => ?_
   ext a
-  have hcover : U ≤ iSup (fun p : {i : ι // V i ≤ U} => V p.val) := by
+  have hcover : U ≤ iSup (fun p : {i : ι // V i ≤ U} => V p.1) := by
     intro x hx
     rw [Opens.mem_iSup]
     obtain ⟨W, ⟨i, rfl⟩, hxW, hWU⟩ := Opens.isBasis_iff_nbhd.mp hV hx
     exact ⟨⟨i, hWU⟩, hxW⟩
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨_, B.isSheaf⟩
-    (fun p : {i : ι // V i ≤ U} => V p.val) U (fun p => homOfLE p.property) hcover _ _ fun p => ?_
+    (fun p : {i : ι // V i ≤ U} => V p.1) U (fun p => homOfLE p.2) hcover _ _ fun p => ?_
   obtain ⟨i, hle⟩ := p
   have hφ := Stacks.Tag01VSPullbackTensor.homApp_presheaf_map φ (homOfLE hle) a
   have hψ := Stacks.Tag01VSPullbackTensor.homApp_presheaf_map ψ (homOfLE hle) a
@@ -520,9 +520,9 @@ variable [IsOpenImmersion (projHomOfIsAmple L hL)]
 /-- The chart `X_s`, read in `U(ψ)`. -/
 theorem image_glued_preimage_chartOpen (c : GoodChart L hL) :
     (canonicalSections L).coveringOpen.ι ''ᵁ ((canonicalSections L).glued ⁻¹ᵁ chartOpen L hL c) =
-      nvOpen L c.val.val :=
-  ((canonicalSections L).chartOpen_eq (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-    c.val.deg_pos).trans
+      nvOpen L c.1.val :=
+  ((canonicalSections L).chartOpen_eq (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+    c.1.deg_pos).trans
     (Stacks.SectionRingGluedComparison.nonvanishingOpen_canonicalSections_of L _ _ _)
 
 omit [IsOpenImmersion (projHomOfIsAmple L hL)] in
@@ -542,12 +542,12 @@ theorem glued_image_preimage_chartOpen (c : GoodChart L hL) :
   have := isOpenImmersion_glued_canonicalSections L hL
   rw [Scheme.Hom.image_preimage_eq_opensRange_inf]
   refine inf_eq_right.mpr fun y hy => ?_
-  have hy' : y ∈ projHomOfIsAmple L hL ''ᵁ nvOpen L c.val.val := by
+  have hy' : y ∈ projHomOfIsAmple L hL ''ᵁ nvOpen L c.1.val := by
     rwa [Stacks.SectionRingProjQuasicoherent.image_nvOpen L hL c]
   obtain ⟨x, hx, rfl⟩ := hy'
   have hxU : x ∈ (canonicalSections L).coveringOpen :=
     ((canonicalSections L).nonvanishingOpenAt_le_coveringOpen_of_pos
-      (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos)
+      (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos)
       (by rwa [Stacks.SectionRingGluedComparison.nonvanishingOpen_canonicalSections_of])
   exact ⟨⟨x, hxU⟩, (glued_apply L hL _).trans (by simp)⟩
 
@@ -562,12 +562,12 @@ theorem isBasis_glued_preimage_chartOpen :
     (show (canonicalSections L).coveringOpen.ι.base x ∈
       (canonicalSections L).coveringOpen.ι ''ᵁ O from ⟨x, hx, rfl⟩)
   have hmem : ∀ z, z ∈ (canonicalSections L).glued ⁻¹ᵁ chartOpen L hL c ↔
-      (canonicalSections L).coveringOpen.ι.base z ∈ nvOpen L c.val.val := fun z => by
+      (canonicalSections L).coveringOpen.ι.base z ∈ nvOpen L c.1.val := fun z => by
     rw [← image_glued_preimage_chartOpen L hL c]
     exact ((canonicalSections L).coveringOpen.ι.isOpenEmbedding.injective.mem_set_image).symm
   refine ⟨_, ⟨c, rfl⟩, (hmem x).2 hxW, fun y hy => ?_⟩
   obtain ⟨z, hz, hzy⟩ := hWO (show (canonicalSections L).coveringOpen.ι.base y ∈
-    (fun c : GoodChart L hL => nvOpen L c.val.val) c from (hmem y).1 hy)
+    (fun c : GoodChart L hL => nvOpen L c.1.val) c from (hmem y).1 hy)
   rwa [(canonicalSections L).coveringOpen.ι.isOpenEmbedding.injective hzy] at hz
 
 /-- **Clause (2) of Tag 01PZ on a pulled-back section over a chart**: the chart formula of
@@ -577,42 +577,40 @@ theorem projThetaApp_app_pullbackSection (n : ℤ) (c : GoodChart L hL)
     Scheme.Modules.Hom.app (projThetaApp L n) ((canonicalSections L).glued ⁻¹ᵁ chartOpen L hL c)
         (Scheme.Modules.pullbackSection (canonicalSections L).glued (twistY L n)
           (chartOpen L hL c) ((canonicalSections L).glued ⁻¹ᵁ chartOpen L hL c) le_rfl s) =
-      intChartSection (canonicalSections L) (Stacks.ExternalGrading.of_mem_summand c.val.deg
-          c.val.val)
-        ((canonicalSections L).chartOpen_eq
-            (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-          c.val.deg_pos).le c.val.deg_pos n
+      intChartSection (canonicalSections L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+        ((canonicalSections L).chartOpen_eq (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+          c.1.deg_pos).le c.1.deg_pos n
         (sectionsTwistEquivGradedPiece (grading L)
-          (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos n s) :=
+          (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos n s) :=
   Stacks.AlgebraicGeometry.ProjChartGradedTriple.app_pullbackSection_eq_intChartSection
     (Stacks.AlgebraicGeometry.ProjChartGradedTriple.isClauseTwo_theta (canonicalSections L))
-    (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos
-    ((canonicalSections L).chartOpen_eq (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-      c.val.deg_pos).le n s
+    (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos
+    ((canonicalSections L).chartOpen_eq (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+      c.1.deg_pos).le n s
 
 /-- **Tag 01QJ's comparison on a pulled-back fraction, over an open inside a chart.** -/
 theorem pullbackTildeComparison_app_pullbackSection_le (F : X.Modules) (c : GoodChart L hL)
-    {V : X.Opens} (hV : V ≤ nvOpen L c.val.val)
+    {V : X.Opens} (hV : V ≤ nvOpen L c.1.val)
     (y : Γ((tildeFunctor L).obj F, chartOpen L hL c)) :
     ((pullbackTildeComparison L hL).app F).app V
         (Scheme.Modules.pullbackSection (projHomOfIsAmple L hL) ((tildeFunctor L).obj F)
           (chartOpen L hL c) V (hV.trans (nvOpen_le_preimage L hL c)) y) =
-      localDivision L F c.val.val hV
+      localDivision L F c.1.val hV
         (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
-          (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-          c.val.deg_pos y) := by
+          (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+          c.1.deg_pos y) := by
   have h1 := Stacks.AlgebraicGeometry.ProjChartRatioPullback.map_pullbackSectionHom
-    (projHomOfIsAmple L hL) ((tildeFunctor L).obj F) (chartOpen L hL c) (nvOpen L c.val.val) V
+    (projHomOfIsAmple L hL) ((tildeFunctor L).obj F) (chartOpen L hL c) (nvOpen L c.1.val) V
     (homOfLE hV) (nvOpen_le_preimage L hL c) (hV.trans (nvOpen_le_preimage L hL c)) y
   have h2 := Stacks.Tag01VSPullbackTensor.homApp_presheaf_map
     ((pullbackTildeComparison L hL).app F) (homOfLE hV)
     (Scheme.Modules.pullbackSection (projHomOfIsAmple L hL) ((tildeFunctor L).obj F)
-      (chartOpen L hL c) (nvOpen L c.val.val) (nvOpen_le_preimage L hL c) y)
+      (chartOpen L hL c) (nvOpen L c.1.val) (nvOpen_le_preimage L hL c) y)
   have h3 := pullbackTildeComparison_app_pullbackSection L hL F c y
-  have h4 := Stacks.SectionRingProjQuasicoherent.map_localDivision L F c.val.val le_rfl (homOfLE hV)
+  have h4 := Stacks.SectionRingProjQuasicoherent.map_localDivision L F c.1.val le_rfl (homOfLE hV)
     (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
-      (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-      c.val.deg_pos y)
+      (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+      c.1.deg_pos y)
   refine (congrArg (fun z => ((pullbackTildeComparison L hL).app F).app V z) h1.symm).trans ?_
   refine h2.trans ?_
   exact (congrArg (fun z => F.presheaf.map (homOfLE hV).op z) h3).trans h4
@@ -659,15 +657,13 @@ theorem twistThetaInt_app_pullbackSection_chart (n : ℤ) (c : GoodChart L hL)
           ((canonicalSections L).coveringOpen.ι ''ᵁ
             ((canonicalSections L).glued ⁻¹ᵁ chartOpen L hL c))
           (image_le_preimage_chartOpen L hL c) s) =
-      intChartSection (canonicalSections L) (Stacks.ExternalGrading.of_mem_summand c.val.deg
-          c.val.val)
-        ((canonicalSections L).chartOpen_eq
-            (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-          c.val.deg_pos).le c.val.deg_pos n
+      intChartSection (canonicalSections L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+        ((canonicalSections L).chartOpen_eq (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+          c.1.deg_pos).le c.1.deg_pos n
         (sectionsTwistEquivGradedPiece (grading L)
-          (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos n s) := by
+          (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos n s) := by
   have hV : ((canonicalSections L).coveringOpen.ι ''ᵁ
-      ((canonicalSections L).glued ⁻¹ᵁ chartOpen L hL c)) ≤ nvOpen L c.val.val :=
+      ((canonicalSections L).glued ⁻¹ᵁ chartOpen L hL c)) ≤ nvOpen L c.1.val :=
     le_of_eq (image_glued_preimage_chartOpen L hL c)
   have e5 := Scheme.Modules.pullbackSection_naturality (projHomOfIsAmple L hL)
     (twistPowIdent L n).hom (chartOpen L hL c)
@@ -675,9 +671,9 @@ theorem twistThetaInt_app_pullbackSection_chart (n : ℤ) (c : GoodChart L hL)
     (image_le_preimage_chartOpen L hL c) s
   have e6 := pullbackTildeComparison_app_pullbackSection_le L hL (tensorPowerModule X L n) c hV
     ((twistPowIdent L n).hom.val.app (op (chartOpen L hL c)) s)
-  have e7 := localDivision_eq_intChartSection L n c.val.val c.val.deg_pos hV
-    ((canonicalSections L).chartOpen_eq (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-      c.val.deg_pos).le s
+  have e7 := localDivision_eq_intChartSection L n c.1.val c.1.deg_pos hV
+    ((canonicalSections L).chartOpen_eq (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+      c.1.deg_pos).le s
   exact (congrArg (fun z => ((Stacks.SectionRingProjQuasicoherent.pullbackTildeComparison L hL).app
     (tensorPowerModule X L n)).val.app (op ((canonicalSections L).coveringOpen.ι ''ᵁ
       ((canonicalSections L).glued ⁻¹ᵁ chartOpen L hL c))) z) e5).trans (e6.trans e7)
@@ -696,13 +692,11 @@ theorem cmp_twistThetaInt_app_pullbackSection (n : ℤ) (c : GoodChart L hL)
       (tensorPowerModule X L n)) ((canonicalSections L).glued ⁻¹ᵁ chartOpen L hL c)
         (Scheme.Modules.pullbackSection (canonicalSections L).glued (twistY L n)
           (chartOpen L hL c) ((canonicalSections L).glued ⁻¹ᵁ chartOpen L hL c) le_rfl s) =
-      intChartSection (canonicalSections L) (Stacks.ExternalGrading.of_mem_summand c.val.deg
-          c.val.val)
-        ((canonicalSections L).chartOpen_eq
-            (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
-          c.val.deg_pos).le c.val.deg_pos n
+      intChartSection (canonicalSections L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+        ((canonicalSections L).chartOpen_eq (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
+          c.1.deg_pos).le c.1.deg_pos n
         (sectionsTwistEquivGradedPiece (grading L)
-          (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos n s) :=
+          (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos n s) :=
   (twistThetaGlued_app_pullbackSection L hL n c s).trans
     (twistThetaInt_app_pullbackSection_chart L hL n c s)
 

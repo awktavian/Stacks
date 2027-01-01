@@ -48,7 +48,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The unit law for the direct image of `𝒪`-modules attached to the morphism of small étale
 ringed topoi of `𝟙 X`: that direct image is the identity functor. -/
 def pushforwardModulesIsoIdSmallEtale (X : AlgebraicSpaces B S hS) :
-    𝟭 (Modules.{u, u} B S hS X.obj X.property) ≅
+    𝟭 (Modules.{u, u} B S hS X.1 X.2) ≅
       (smallEtaleRingedToposHom B S hS (𝟙 X)).pushforwardModules :=
   RingedToposHom.pushforwardModulesIsoId (smallEtaleRingedToposHom B S hS (𝟙 X))
     (smallEtaleDirectImageIdIso B S hS X).symm
@@ -69,19 +69,17 @@ theorem modulePushforwardIdIso_eq (X : AlgebraicSpaces B S hS) :
 `AlgebraicGeometry.Space.smallEtaleDirectImageIdIso` of the direct image of sheaves of sets along
 an identity with the identity functor.** -/
 theorem moduleSheafFunctor_map_pushforwardModulesIsoIdSmallEtale_hom_app
-    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.obj X.property) :
+    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         ((pushforwardModulesIsoIdSmallEtale B S hS X).hom.app M) =
       (smallEtaleDirectImageIdIso B S hS X).inv.app
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj M) :=
   rfl
 
-set_option maxHeartbeats 1000000 in
--- The kernel's check of the defeq of the underlying sheaves of sets exceeds the default.
 /-- The identification of `AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward` at an
 identity is the identity on underlying sheaves of sets. -/
 theorem moduleSheafFunctor_map_eqToHom_pushforwardModules_eq_id_app
-    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.obj X.property)
+    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2)
     (h : (smallEtaleRingedToposHom B S hS (𝟙 X)).pushforwardModules =
       modulePushforward B S hS (𝟙 X)) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map ((eqToHom h).app M) =
@@ -100,7 +98,7 @@ attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSit
 /-- The unit law for the direct image of `𝒪`-modules, componentwise, split into the unit law of
 the direct image attached to the morphism of ringed topoi and the transport. -/
 theorem modulePushforwardIdIso_inv_app_eq (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     (modulePushforwardIdIso B S hS X).inv.app M =
       (pushforwardModulesIsoIdSmallEtale B S hS X).hom.app M ≫
         (eqToIso (pushforwardModules_eq_modulePushforward B S hS (𝟙 X)).symm).inv.app M := by
@@ -109,7 +107,7 @@ theorem modulePushforwardIdIso_inv_app_eq (X : AlgebraicSpaces B S hS)
 /-- **On underlying sheaves of sets the unit law for the direct image of `𝒪`-modules along an
 identity is the unit law for the direct image of sheaves of sets.** -/
 theorem moduleSheafFunctor_map_modulePushforwardIdIso_inv_app (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         ((modulePushforwardIdIso B S hS X).inv.app M) =
       (smallEtaleDirectImageIdIso B S hS X).inv.app
@@ -123,8 +121,7 @@ end Reducible
 
 /-- The unit law for the direct image of `𝒪`-modules along an identity, read on a section. -/
 theorem modulePushforwardIdIso_inv_app_val_app_apply (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj
-        X.property) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (m : M.val.obj U) :
+    (M : Modules.{u, u} B S hS X.1 X.2) (U : (SmallEtale B S hS X.1)ᵒᵖ) (m : M.val.obj U) :
     (((modulePushforwardIdIso B S hS X).inv.app M).val.app U).hom m =
       ((smallEtaleDirectImageIdIso B S hS X).inv.app
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj M)).hom.app U m :=
@@ -146,7 +143,7 @@ theorem modulePullbackIdIso_eq (X : AlgebraicSpaces B S hS) :
 /-- **The adjoint transpose of the unit law `(𝟙 X)^* ≅ 𝟭` of Stacks 03LU is the inverse of the
 unit law `(𝟙 X)_* ≅ 𝟭`.** -/
 theorem homEquiv_modulePullbackIdIso_hom_app (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     (modulePullbackAdjunction B S hS (𝟙 X)).homEquiv M M
         ((modulePullbackIdIso B S hS X).hom.app M) =
       (modulePushforwardIdIso B S hS X).inv.app M := by
@@ -174,7 +171,7 @@ theorem pushforwardUniversalDerivationHom_id_eq (p : X ⟶ Y) :
 the universal differential of that section, carried along the identification of the direct image
 along an identity with the identity functor. -/
 theorem pushforwardUniversalDerivationHom_id_app (p : X ⟶ Y)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (t : (structureRingSheaf B S hS X).obj.obj U) :
     (pushforwardUniversalDerivationHom B S hS (𝟙 X) p).hom.app U t =
       ((smallEtaleDirectImageIdIso B S hS X).inv.app
           ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj

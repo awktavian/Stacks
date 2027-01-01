@@ -52,13 +52,13 @@ private lemma supportDim_quotient_eq_one_of_minimal_support
     rw [Module.support_eq_zeroLocus, Ideal.annihilator_quotient] at hr
     exact Module.mem_support_mono hr hq.1
   have hle : Module.supportDim R (R ⧸ q.asIdeal) ≤ 1 := by
-    change Order.krullDim (Module.support R (R ⧸ q.asIdeal)) ≤ 1
+    show Order.krullDim (Module.support R (R ⧸ q.asIdeal)) ≤ 1
     exact (Order.krullDim_le_of_strictMono (Set.inclusion hsub) (fun _ _ h => h)).trans hM.le
   have hlt : q < IsLocalRing.closedPoint R :=
     lt_of_le_of_ne (IsLocalRing.le_maximalIdeal q.isPrime.ne_top)
       ((Set.ext_iff.mp (minimal_support_eq_nonclosed hM) q).mp hq).2
   have hpos : 0 < Module.supportDim R (R ⧸ q.asIdeal) := by
-    change 0 < Order.krullDim (Module.support R (R ⧸ q.asIdeal))
+    show 0 < Order.krullDim (Module.support R (R ⧸ q.asIdeal))
     apply Order.krullDim_pos_iff.mpr
     have hqQ : q ∈ Module.support R (R ⧸ q.asIdeal) := by
       rw [Module.support_eq_zeroLocus, Ideal.annihilator_quotient]
@@ -84,7 +84,7 @@ private lemma supportDim_quotient_eq_one_of_minimal_support
       have hnle : n ≤ 1 := by exact_mod_cast hle'
       have hnpos : 0 < n := by exact_mod_cast hpos'
       have hn : n = 1 := by omega
-      change ((n : ℕ∞) : WithBot ℕ∞) = ((1 : ℕ) : WithBot ℕ∞)
+      show ((n : ℕ∞) : WithBot ℕ∞) = ((1 : ℕ) : WithBot ℕ∞)
       exact congrArg (fun k : ℕ => ((k : ℕ∞) : WithBot ℕ∞)) hn
 
 /-- The residue field has zero-dimensional support. -/
@@ -142,7 +142,7 @@ private lemma supportDim_le_zero_of_exact
     exact Set.union_subset
       (support_subset_closed_of_supportDim_le_zero hA)
       (support_subset_closed_of_supportDim_le_zero hC)
-  change Order.krullDim (Module.support R B) ≤ 0
+  show Order.krullDim (Module.support R B) ≤ 0
   have : Subsingleton (Module.support R B) := ⟨fun x y => Subtype.ext <|
     (Set.mem_singleton_iff.mp (hsup x.property)).trans
       (Set.mem_singleton_iff.mp (hsup y.property)).symm⟩
@@ -411,25 +411,25 @@ theorem moduleSymbol_eq_finprod_minimal_support
     (a b : A) (ha : IsSMulRegular M a) (hb : IsSMulRegular M b)
     (hdim : Module.supportDim A M = 1) :
     ∃ (haq : ∀ q : {q : PrimeSpectrum A // Minimal (· ∈ Module.support A M) q},
-        IsSMulRegular (A ⧸ q.val.asIdeal) a),
+        IsSMulRegular (A ⧸ q.1.asIdeal) a),
     ∃ (hbq : ∀ q : {q : PrimeSpectrum A // Minimal (· ∈ Module.support A M) q},
-        IsSMulRegular (A ⧸ q.val.asIdeal) b),
+        IsSMulRegular (A ⧸ q.1.asIdeal) b),
     ∃ (hdimq : ∀ q : {q : PrimeSpectrum A // Minimal (· ∈ Module.support A M) q},
-        Module.supportDim A (A ⧸ q.val.asIdeal) = 1),
+        Module.supportDim A (A ⧸ q.1.asIdeal) = 1),
       moduleSymbol a b ha hb hdim =
         ∏ᶠ q : {q : PrimeSpectrum A // Minimal (· ∈ Module.support A M) q},
-          (moduleSymbol (M := A ⧸ q.val.asIdeal) a b
+          (moduleSymbol (M := A ⧸ q.1.asIdeal) a b
             (haq q) (hbq q) (hdimq q)) ^
-            (Module.length (Localization.AtPrime q.val.asIdeal)
-              (LocalizedModule q.val.asIdeal.primeCompl M)).toNat := by
+            (Module.length (Localization.AtPrime q.1.asIdeal)
+              (LocalizedModule q.1.asIdeal.primeCompl M)).toNat := by
   classical
   let Q := {q : PrimeSpectrum A // Minimal (· ∈ Module.support A M) q}
-  let haq : ∀ q : Q, IsSMulRegular (A ⧸ q.val.asIdeal) a :=
-    fun q => regular_quotient_of_minimal_support a ha q.val q.property
-  let hbq : ∀ q : Q, IsSMulRegular (A ⧸ q.val.asIdeal) b :=
-    fun q => regular_quotient_of_minimal_support b hb q.val q.property
-  let hdimq : ∀ q : Q, Module.supportDim A (A ⧸ q.val.asIdeal) = 1 :=
-    fun q => supportDim_quotient_eq_one_of_minimal_support hdim q.val q.property
+  let haq : ∀ q : Q, IsSMulRegular (A ⧸ q.1.asIdeal) a :=
+    fun q => regular_quotient_of_minimal_support a ha q.1 q.2
+  let hbq : ∀ q : Q, IsSMulRegular (A ⧸ q.1.asIdeal) b :=
+    fun q => regular_quotient_of_minimal_support b hb q.1 q.2
+  let hdimq : ∀ q : Q, Module.supportDim A (A ⧸ q.1.asIdeal) = 1 :=
+    fun q => supportDim_quotient_eq_one_of_minimal_support hdim q.1 q.2
   refine ⟨haq, hbq, hdimq, ?_⟩
   obtain ⟨s, hhead, hlast⟩ :=
     IsNoetherianRing.exists_relSeries_isQuotientEquivQuotientPrime A M
@@ -469,9 +469,9 @@ theorem moduleSymbol_eq_finprod_minimal_support
     moduleSymbol a b (haq q) (hbq q) (hdimq q)
   have hfiber (q : Q) :
       ∏ i ∈ Finset.univ.filter (fun i : Fin s.length => φ i = some q), f i =
-        qSym q ^ (Module.length (Localization.AtPrime q.val.asIdeal)
-          (LocalizedModule q.val.asIdeal.primeCompl M)).toNat := by
-    have hpq : ∀ i, φ i = some q → p i = q.val := by
+        qSym q ^ (Module.length (Localization.AtPrime q.1.asIdeal)
+          (LocalizedModule q.1.asIdeal.primeCompl M)).toNat := by
+    have hpq : ∀ i, φ i = some q → p i = q.1 := by
       intro i hφ
       by_cases hmin : Minimal (· ∈ Module.support A M) (p i)
       · simp only [φ, dite_eq_left hmin] at hφ
@@ -479,7 +479,7 @@ theorem moduleSymbol_eq_finprod_minimal_support
         exact congrArg Subtype.val hsub
       · simp [φ, hmin] at hφ
     let F : Finset (Fin s.length) := Finset.univ.filter (fun i => φ i = some q)
-    let S : Set (Fin s.length) := {i | p i = q.val}
+    let S : Set (Fin s.length) := {i | p i = q.1}
     let : Fintype S := Fintype.ofFinite S
     have hFS : F = S.toFinset := by
       ext i
@@ -487,17 +487,17 @@ theorem moduleSymbol_eq_finprod_minimal_support
       constructor
       · exact hpq i
       · intro hEq
-        have hmin : Minimal (· ∈ Module.support A M) (p i) := hEq ▸ q.property
+        have hmin : Minimal (· ∈ Module.support A M) (p i) := hEq ▸ q.2
         dsimp [φ]
         rw [dite_eq_left hmin]
         exact congrArg some (Subtype.ext hEq)
     have hcard : F.card = S.ncard := (congrArg Finset.card hFS).trans
       (Set.ncard_eq_toFinset_card' S).symm
     have hlength := (Module.setOf_minimal_range_eq_setOf_minimal_support_and_ncard_eq_length
-      N p hle hp hbot htop).2 q.val q.property
+      N p hle hp hbot htop).2 q.1 q.2
     have hcount : S.ncard =
-        (Module.length (Localization.AtPrime q.val.asIdeal)
-          (LocalizedModule q.val.asIdeal.primeCompl M)).toNat := by
+        (Module.length (Localization.AtPrime q.1.asIdeal)
+          (LocalizedModule q.1.asIdeal.primeCompl M)).toNat := by
       simpa only [ENat.toNat_natCast] using congrArg ENat.toNat hlength
     calc
       ∏ i ∈ Finset.univ.filter (fun i : Fin s.length => φ i = some q), f i =
@@ -508,11 +508,11 @@ theorem moduleSymbol_eq_finprod_minimal_support
             unfold f qSym
             rw [hpi]
             unfold primeFactorSymbol
-            rw [dite_eq_left q.property]
+            rw [dite_eq_left q.2]
       _ = qSym q ^ S.ncard := by simp [F, hcard]
       _ = qSym q ^
-          (Module.length (Localization.AtPrime q.val.asIdeal)
-            (LocalizedModule q.val.asIdeal.primeCompl M)).toNat := by rw [hcount]
+          (Module.length (Localization.AtPrime q.1.asIdeal)
+            (LocalizedModule q.1.asIdeal.primeCompl M)).toNat := by rw [hcount]
   have hnone :
       ∏ i ∈ Finset.univ.filter (fun i : Fin s.length => φ i = none), f i = 1 := by
     apply Finset.prod_eq_one
@@ -525,8 +525,8 @@ theorem moduleSymbol_eq_finprod_minimal_support
   have hgroup :
       (∏ i : Fin s.length, f i) =
         ∏ q : Q, qSym q ^
-          (Module.length (Localization.AtPrime q.val.asIdeal)
-            (LocalizedModule q.val.asIdeal.primeCompl M)).toNat := by
+          (Module.length (Localization.AtPrime q.1.asIdeal)
+            (LocalizedModule q.1.asIdeal.primeCompl M)).toNat := by
     rw [← hfiberwise, Fintype.prod_option]
     simp only [hnone, one_mul]
     apply Finset.prod_congr rfl

@@ -83,7 +83,7 @@ theorem map_obstructionIdeal_restrict (C : AffineChart S)
       (C.restrict V hle).obstructionIdeal := by
   let φ := (S.X.presheaf.map (homOfLE hle).op).hom
   let : Algebra Γ(S.X, C.U) Γ(S.X, V) := φ.toAlgebra
-  have hoi := isOpenImmersion_SpecMap_presheaf_map C.U.property V.property hle
+  have hoi := isOpenImmersion_SpecMap_presheaf_map C.U.2 V.2 hle
   have : Module.Flat Γ(S.X, C.U) Γ(S.X, V) := AlgebraicGeometry.Flat.SpecMap_iff.1 inferInstance
   -- the restriction of `D` read on the two quotients is the reduction of `φ` modulo `f`
   have hsq : (S.D.subscheme.presheaf.map
@@ -93,7 +93,7 @@ theorem map_obstructionIdeal_restrict (C : AffineChart S)
         (quotientSpanMap φ C.f : _ →+*
           Γ(S.X, (C.restrict V hle).U) ⧸ Ideal.span {(C.restrict V hle).f}) := by
     refine Ideal.Quotient.ringHom_ext (RingHom.ext fun a => ?_)
-    change (S.D.subscheme.presheaf.map (homOfLE (S.D.subschemeι.preimage_mono hle)).op).hom
+    show (S.D.subscheme.presheaf.map (homOfLE (S.D.subschemeι.preimage_mono hle)).op).hom
         (C.divisorQuotEquiv.symm (Ideal.Quotient.mk _ a)) =
       (C.restrict V hle).divisorQuotEquiv.symm (Ideal.Quotient.mk _ (φ a))
     rw [divisorQuotEquiv_symm_mk C a, divisorQuotEquiv_symm_mk (C.restrict V hle) (φ a)]
@@ -104,7 +104,7 @@ theorem map_obstructionIdeal_restrict (C : AffineChart S)
     map_etaDirectSumIdeal_eq_baseChange (B := Γ(S.X, V)) C.complex C.f C.regular hI i
   have hJ : etaTotalDirectSumIdeal (C.restrict V hle).complex (C.restrict V hle).f =
       (etaTotalDirectSumIdeal C.complex C.f).map (quotientSpanMap φ C.f) := by
-    change etaTotalDirectSumIdeal (C.complex.baseChange φ) (φ C.f) = _
+    show etaTotalDirectSumIdeal (C.complex.baseChange φ) (φ C.f) = _
     rw [etaTotalDirectSumIdeal, etaTotalDirectSumIdeal, Ideal.map_iSup]
     exact iSup_congr fun i => (key i).symm
   rw [obstructionIdeal, obstructionIdeal, Ideal.map_map, hJ]
@@ -118,7 +118,7 @@ private theorem exists_unit_mul_eq_of_span_eq {R : Type*} [CommRing R] {f g : R}
     g ∈ Ideal.span {f})
   obtain ⟨b, hb⟩ := Ideal.mem_span_singleton'.mp (h.symm ▸ Ideal.mem_span_singleton_self f :
     f ∈ Ideal.span {g})
-  have hab : b * a = 1 := hf.right (show b * a * f = 1 * f by rw [one_mul, mul_assoc, ha, hb])
+  have hab : b * a = 1 := hf.2 (show b * a * f = 1 * f by rw [one_mul, mul_assoc, ha, hb])
   exact ⟨⟨a, b, by rw [mul_comm, hab], hab⟩, ha.symm⟩
 
 /-- **The obstruction ideal of a chart depends only on its affine open.**  Two affine charts of a
@@ -138,7 +138,7 @@ theorem obstructionIdeal_heq_of_U_eq (C C' : AffineChart S)
   apply heq_of_eq
   let C : AffineChart S := ⟨U, f, hf, hD, M, hM⟩
   let C' : AffineChart S := ⟨U, f', hf', hD', M', hM'⟩
-  have hiso := Stacks.Duality.nonempty_iso_of_nonempty_iso_tilde U.property
+  have hiso := Stacks.Duality.nonempty_iso_of_nonempty_iso_tilde U.2
     (representsDerivedIso C) (representsDerivedIso C')
   obtain ⟨v, rfl⟩ := exists_unit_mul_eq_of_span_eq hf (hD.symm.trans hD')
   have hI' : ∀ i : ℤ, (idealI M' f i).IsPrincipal := fun i =>
@@ -149,10 +149,10 @@ theorem obstructionIdeal_heq_of_U_eq (C C' : AffineChart S)
   have hsq : (C'.divisorQuotEquiv.symm.toRingHom).comp (quotSpanUnitMulEquiv f v : _ →+* _) =
       C.divisorQuotEquiv.symm.toRingHom := by
     refine Ideal.Quotient.ringHom_ext (RingHom.ext fun a => ?_)
-    change C'.divisorQuotEquiv.symm (Ideal.Quotient.mk _ a) =
+    show C'.divisorQuotEquiv.symm (Ideal.Quotient.mk _ a) =
       C.divisorQuotEquiv.symm (Ideal.Quotient.mk _ a)
     rw [divisorQuotEquiv_symm_mk, divisorQuotEquiv_symm_mk]
-  change (etaTotalDirectSumIdeal M f).map C.divisorQuotEquiv.symm.toRingHom =
+  show (etaTotalDirectSumIdeal M f).map C.divisorQuotEquiv.symm.toRingHom =
     (etaTotalDirectSumIdeal M' ((v : Γ(S.X, U)) * f)).map C'.divisorQuotEquiv.symm.toRingHom
   rw [etaTotalDirectSumIdeal_unit_mul M' hf hI' v, Ideal.map_map, hsq, hJ]
 
@@ -164,17 +164,17 @@ restricted charts share their affine open `V` (`obstructionIdeal_heq_of_U_eq`). 
 theorem map_germ_obstructionIdeal_eq (C₁ C₂ : AffineChart S)
     (hI₁ : ∀ i : ℤ, (C₁.determinantalIdeal i).IsPrincipal)
     (hI₂ : ∀ i : ℤ, (C₂.determinantalIdeal i).IsPrincipal) (z : S.D.subscheme)
-    (h₁ : z ∈ S.D.subschemeι ⁻¹ᵁ C₁.U.val) (h₂ : z ∈ S.D.subschemeι ⁻¹ᵁ C₂.U.val) :
+    (h₁ : z ∈ S.D.subschemeι ⁻¹ᵁ C₁.U.1) (h₂ : z ∈ S.D.subschemeι ⁻¹ᵁ C₂.U.1) :
     C₁.obstructionIdeal.map (S.D.subscheme.presheaf.germ _ z h₁).hom =
       C₂.obstructionIdeal.map (S.D.subscheme.presheaf.germ _ z h₂).hom := by
   obtain ⟨-, ⟨V, hVaff, rfl⟩, hzV, hVsub⟩ :=
     S.X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show S.D.subschemeι z ∈ ((C₁.U.val ⊓ C₂.U.val : S.X.Opens) : Set S.X) from ⟨h₁, h₂⟩)
-      (C₁.U.val ⊓ C₂.U.val).isOpen
+      (show S.D.subschemeι z ∈ ((C₁.U.1 ⊓ C₂.U.1 : S.X.Opens) : Set S.X) from ⟨h₁, h₂⟩)
+      (C₁.U.1 ⊓ C₂.U.1).isOpen
   let V' : S.X.affineOpens := ⟨V, hVaff⟩
   have hz : z ∈ S.D.subschemeι ⁻¹ᵁ (V' : S.X.Opens) := hzV
-  have hle₁ : (V' : S.X.Opens) ≤ C₁.U.val := fun x hx => (hVsub hx).1
-  have hle₂ : (V' : S.X.Opens) ≤ C₂.U.val := fun x hx => (hVsub hx).2
+  have hle₁ : (V' : S.X.Opens) ≤ C₁.U.1 := fun x hx => (hVsub hx).1
+  have hle₂ : (V' : S.X.Opens) ≤ C₂.U.1 := fun x hx => (hVsub hx).2
   rw [← map_germ_map_presheaf_map (S.D.subschemeι.preimage_mono hle₁) _ z hz,
     ← map_germ_map_presheaf_map (S.D.subschemeι.preimage_mono hle₂) _ z hz,
     map_obstructionIdeal_restrict C₁ hI₁ V' hle₁, map_obstructionIdeal_restrict C₂ hI₂ V' hle₂,
@@ -190,11 +190,11 @@ open is checked on stalks (`AlgebraicGeometry.IsAffineOpen.ideal_ext_iff`), wher
 theorem map_obstructionIdeal_eq_of_le_affineOpen (C₁ C₂ : AffineChart S)
     (hI₁ : ∀ i : ℤ, (C₁.determinantalIdeal i).IsPrincipal)
     (hI₂ : ∀ i : ℤ, (C₂.determinantalIdeal i).IsPrincipal) (W : S.D.subscheme.affineOpens)
-    (h₁ : (W : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C₁.U.val)
-    (h₂ : (W : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C₂.U.val) :
+    (h₁ : (W : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C₁.U.1)
+    (h₂ : (W : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C₂.U.1) :
     C₁.obstructionIdeal.map (S.D.subscheme.presheaf.map (homOfLE h₁).op).hom =
       C₂.obstructionIdeal.map (S.D.subscheme.presheaf.map (homOfLE h₂).op).hom := by
-  refine W.property.ideal_ext_iff.mpr fun z hz => ?_
+  refine W.2.ideal_ext_iff.mpr fun z hz => ?_
   rw [map_germ_map_presheaf_map, map_germ_map_presheaf_map]
   exact map_germ_obstructionIdeal_eq C₁ C₂ hI₁ hI₂ z (h₁ hz) (h₂ hz)
 
@@ -208,7 +208,7 @@ variable (S : ComplexAndDivisorSituation.{u, d})
 an affine chart `(U, A, f, M^•)` all of whose determinantal ideals are principal. -/
 def IsUnderGoodChart (W : S.D.subscheme.affineOpens) : Prop :=
   ∃ C : AffineChart S, (∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) ∧
-    (W : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C.U.val
+    (W : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C.U.1
 
 /-- The obstruction ideal over an affine open of the divisor: the restriction of the obstruction
 ideal `J(M^•, f)` of any good chart lying over it.  It is written as the infimum over all such
@@ -216,8 +216,8 @@ charts, so that no chart has to be chosen; by `obstructionFamily_eq` the infimum
 members. -/
 def obstructionFamily (W : S.D.subscheme.affineOpens) : Ideal Γ(S.D.subscheme, W) :=
   ⨅ (C : {C : AffineChart S // ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal})
-    (h : (W : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C.val.U.val),
-    C.val.obstructionIdeal.map (S.D.subscheme.presheaf.map (homOfLE h).op).hom
+    (h : (W : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C.1.U.1),
+    C.1.obstructionIdeal.map (S.D.subscheme.presheaf.map (homOfLE h).op).hom
 
 variable {S}
 
@@ -225,13 +225,13 @@ variable {S}
 restriction of the obstruction ideal of that chart. -/
 theorem obstructionFamily_eq (C : AffineChart S)
     (hI : ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) (W : S.D.subscheme.affineOpens)
-    (h : (W : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C.U.val) :
+    (h : (W : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C.U.1) :
     S.obstructionFamily W =
       C.obstructionIdeal.map (S.D.subscheme.presheaf.map (homOfLE h).op).hom :=
   le_antisymm
     (iInf₂_le (⟨C, hI⟩ : {C : AffineChart S // ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal}) h)
     (le_iInf₂ fun C' h' =>
-      (AffineChart.map_obstructionIdeal_eq_of_le_affineOpen C C'.val hI C'.property W h h').le)
+      (AffineChart.map_obstructionIdeal_eq_of_le_affineOpen C C'.1 hI C'.2 W h h').le)
 
 /-- The obstruction family is compatible with restriction between affine opens lying under good
 charts. -/
@@ -265,7 +265,7 @@ every affine chart `(U, A, f, M^•)` of the good triple with principal determin
 theorem ideal_obstructionIdealSheaf (hS : S.IsGoodTriple) (C : AffineChart S)
     (hI : ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) :
     (S.obstructionIdealSheaf hS).ideal C.divisorAffineOpen = C.obstructionIdeal := by
-  have hle : (C.divisorAffineOpen : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C.U.val :=
+  have hle : (C.divisorAffineOpen : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ C.U.1 :=
     fun _ hx => hx
   have hid : S.D.subscheme.presheaf.map (homOfLE hle).op = 𝟙 _ :=
     S.D.subscheme.presheaf.map_id _

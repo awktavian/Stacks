@@ -147,7 +147,7 @@ theorem canonicalPrincipalDivisorCycleAt_one {k : ℤ}
     (hk : deltaDimensionClosed D sY hY Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt)) :
     canonicalPrincipalDivisorCycleAt D sY hY hintY 1 hk = 0 := by
   refine Subtype.ext (funext fun P => ?_)
-  change (canonicalPrincipalDivisorCycleAt D sY hY hintY 1 hk).val P = 0
+  show (canonicalPrincipalDivisorCycleAt D sY hY hintY 1 hk).1 P = 0
   by_cases hP : codimension
       (integralClosedSubspaceSupport D.site D.base D.base_mem hY.1 P) = 1
   · rw [canonicalPrincipalDivisorCycleAt_apply_of_codimension_eq_one D sY hY hintY 1 hk P hP]
@@ -156,7 +156,7 @@ theorem canonicalPrincipalDivisorCycleAt_one {k : ℤ}
       (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sY hY)).ord_one _
   · unfold canonicalPrincipalDivisorCycleAt
     simp only
-    rw [principalDivisorCycleCoefficients, dite_eq_right hP]
+    rw [principalDivisorCycleCoefficients, dif_neg hP]
 
 end PrincipalOne
 
@@ -218,12 +218,12 @@ theorem cycleFamilySum_eq_cycleFamilySum_subtype (sX : X ⟶ D.space) (hX : D.Is
     (k : ℤ) (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ sX) k) (P : J → Prop)
     (hvanish : ∀ j, ¬ P j → c j = 0) :
     cycleFamilySum D sX hX W hWfin k c =
-      cycleFamilySum D sX hX (fun j : {j : J // P j} => W j.val)
-        (hWfin.comp_injective Subtype.val_injective) k (fun j => c j.val) := by
+      cycleFamilySum D sX hX (fun j : {j : J // P j} => W j.1)
+        (hWfin.comp_injective Subtype.val_injective) k (fun j => c j.1) := by
   refine Subtype.ext (funext fun Z => ?_)
   rw [cycleFamilySum_apply, cycleFamilySum_apply]
   set h : J → ℤ :=
-    fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z with hh
+    fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z with hh
   have hzero : ∀ j, ¬ P j → h j = 0 := by
     intro j hj
     rw [hh]
@@ -277,10 +277,10 @@ theorem keyFormulaTameSum_eq_cycleFamilySum_subtype (P : I → Prop)
     keyFormulaTameSum D sX hX hint L hL s hs N hN t ht hn Zf hfin v w =
       cycleFamilySum D sX hX
         (fun j : {i : I // P i} =>
-          (Zf j.val).toIntegralClosedSubspace D.site D.base D.base_mem)
+          (Zf j.1).toIntegralClosedSubspace D.site D.base D.base_mem)
         (hfin.comp_injective Subtype.val_injective) k
-        (fun j => (Zf j.val).keyFormulaTameCycle D sX hX hint L hL s hs N hN t ht hn
-          (v j.val) (w j.val)) :=
+        (fun j => (Zf j.1).keyFormulaTameCycle D sX hX hint L hL s hs N hN t ht hn
+          (v j.1) (w j.1)) :=
   cycleFamilySum_eq_cycleFamilySum_subtype D sX hX _ hfin k _ P fun i hi =>
     (Zf i).keyFormulaTameCycle_eq_zero D sX hX hint L hL s hs N hN t ht hn (v i) (w i) (hP i hi)
 
@@ -309,16 +309,16 @@ theorem isRationallyEquivalentToZeroWithin_keyFormulaDivisorSum
     IsRationallyEquivalentToZeroWithin.{v} D sX hX k
       (keyFormulaDivisorSum D sX hX hint L hL s hs N hN t ht hn Zf hfin v w) T := by
   refine ⟨{i : I // P i},
-    fun j => (Zf j.val).toIntegralClosedSubspace D.site D.base D.base_mem,
+    fun j => (Zf j.1).toIntegralClosedSubspace D.site D.base D.base_mem,
     hfin.comp_injective Subtype.val_injective,
-    fun j => (Zf j.val).keyFormulaTameCycle D sX hX hint L hL s hs N hN t ht hn (v j.val) (w j.val),
-    fun j => hT j.val j.property,
+    fun j => (Zf j.1).keyFormulaTameCycle D sX hX hint L hL s hs N hN t ht hn (v j.1) (w j.1),
+    fun j => hT j.1 j.2,
     fun j => (deltaDimension_toIntegralClosedSubspace D sX hX hint
       (deltaDimensionFunction D sX hX) (deltaDimensionFunction_apply D sX hX) hn
-      (Zf j.val)).trans (add_sub_cancel_right _ _),
+      (Zf j.1)).trans (add_sub_cancel_right _ _),
     fun j => isPrincipalDivisorCycle_canonicalPrincipalDivisorCycleAt D _
       (isGood_integralClosedSubspace D sX hX _)
-      ((Zf j.val).toIntegralClosedSubspace D.site D.base D.base_mem).isIntegralSpace _ _, ?_⟩
+      ((Zf j.1).toIntegralClosedSubspace D.site D.base D.base_mem).isIntegralSpace _ _, ?_⟩
   rw [keyFormulaDivisorSum_eq_keyFormulaTameSum D sX hX hint L hL s hs N hN t ht hn Zf v w
       hfin hinj hcov,
     keyFormulaTameSum_eq_cycleFamilySum_subtype D sX hX hint L hL s hs N hN t ht hn Zf hfin
@@ -346,7 +346,7 @@ theorem exists_isRationallyEquivalentToZeroWithin_keyFormulaDivisorSum_of_sectio
   refine ⟨fun i => if hi : P i then 1 else (hgen i hi).choose_spec.1.unit, fun wN => ?_⟩
   refine isRationallyEquivalentToZeroWithin_keyFormulaDivisorSum D sX hX hint L hL s hs N hN t ht
     hn Zf hfin _ wN hinj hcov P (fun i hi => ?_) T hT
-  rw [dite_eq_right hi, IsUnit.unit_spec]
+  rw [dif_neg hi, IsUnit.unit_spec]
   exact (hgen i hi).choose_spec.2
 
 end Carrier

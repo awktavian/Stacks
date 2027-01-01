@@ -30,16 +30,6 @@ is local over a basis.
 * [Stacks Project, Lemma 60.26.3, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite TopologicalSpace
@@ -101,7 +91,7 @@ theorem exists_hasFiniteBasis_app_localDegree07Q9 {X' X : Scheme.{u}} {f : X' �
   refine ⟨U.ι ''ᵁ V, hV.image_of_isOpenImmersion U.ι, ⟨⟨x, hxU⟩, hyV, rfl⟩, ?_,
     hasFiniteBasis_app_image_localDegree07Q9 f U V q hb⟩
   rintro _ ⟨y, -, rfl⟩
-  exact y.property
+  exact y.2
 
 end AlgebraicGeometry
 
@@ -149,10 +139,8 @@ theorem ChainConeAnnihilation.pow_le_localDegree07Q9
 
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology (overSituation T f)) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology T) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat (overSituation T f);
-    HasDerivedCategory.{w'} (Sheaf (opensTopology (overSituation T f)) AddCommGrpCat.{u + 1})]
-  [haveI := instHasSheafifyOpensAddCommGrpCat T;
-    HasDerivedCategory.{w'} (Sheaf (opensTopology T) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology (overSituation T f)) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w'} (Sheaf (opensTopology T) AddCommGrpCat.{u + 1})]
 
 /-- **[Stacks, Tag 07Q9] for a locally bounded degree, reduced to the chain opens.**  If around
 every point the restriction of `f` has constant degree `p ^ n` for some `n ≤ D`, and over every
@@ -185,15 +173,17 @@ sheaves killed by `p ^ D`.
 This is the proof of [Stacks, Tag 07Q9] run with a locally constant instead of a constant degree:
 the conclusion is local on `X`, and over an open over which `f` is a chain of `n ≤ D` successive
 `α_p`-extensions the cone is killed by `p ^ n`.  The hypothesis `p ∈ I` of the source is not used
-by the argument, so it is not taken here: what the `α_p`-extension step uses is that `p` is
-nilpotent on `X`, which is part of the situation. -/
+by the argument: what the `α_p`-extension step uses is that `p` is nilpotent on `X`, which is part
+of the situation. -/
 theorem annihilation07Q9_of_isIteratedAlphaPCover_localDegree
+    (hpI : (T.p : Γ(T.S.scheme, ⊤)) ∈ T.S.ideal.obj (op ⊤))
     (hf : IsIteratedAlphaPCover T.p f) (D : ℕ)
     (hD : ∀ x : T.X, ∃ U : T.X.Opens, x ∈ U ∧ ∃ n ≤ D, HasConstantDegree (f ∣_ U) (T.p ^ n))
     (F : SheafOfModules.{u} (structureSheaf T)) (hF : IsQuasiCoherentCrystal T F) :
     Annihilation07Q9 T (T.p ^ D)
       (moduleComparison07Q9 (overSituation T f) T (𝟙 T.S) f (overSituation_compat T f)
         ((moduleULift T).obj F)) := by
+  clear hpI
   exact annihilation07Q9_of_chainConeAnnihilation_localDegree07Q9 hf hD _ fun _ _ hW =>
     chainConeAnnihilation_isChainOpen07Q9 T f F hF hW
 

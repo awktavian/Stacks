@@ -208,7 +208,7 @@ private theorem projective_sections_restrictBasicOpen {X S : Scheme.{u}} (f : X 
       (LocalizedModule (Submonoid.powers a)
         Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤)) :=
     IsScalarTower.of_algebraMap_smul fun r m => by
-      change ε (algebraMap Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤) r) • m = r • m
+      show ε (algebraMap Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤) r) • m = r • m
       rw [show ε (algebraMap Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤) r) =
           algebraMap Γ(V.scheme, ⊤) (Localization.Away a) r from
         (IsLocalization.algEquiv (Submonoid.powers a)
@@ -265,7 +265,7 @@ theorem exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt
   let F' : O.toScheme.Modules := (Scheme.Modules.pullback O.ι).obj F
   have hF't : F'.IsFiniteType := SheafOfModules.pullback_isFiniteType O.ι.toLRSHom.toShHom F
   have hflat' : IsFlatOver (O.ι ≫ f).toLRSHom.toShHom F' := fun y =>
-    (isFlatOverAt_iff_modulePullback_isFlatOverAt O.ι f F y (Flat.stalkMap O.ι y)).mp y.property
+    (isFlatOverAt_iff_modulePullback_isFlatOverAt O.ι f F y (Flat.stalkMap O.ι y)).mp y.2
   obtain ⟨V, U₀, h, hVel, hU₀el, hsq, hpt, hU₀aff, hVaff, hfth, hGq, hGt, hD⟩ :=
     exists_affine_elementaryEtaleNeighborhood_completeDevissageAt_globalSections
       (O.ι ≫ f) F' ⟨x, hxO⟩
@@ -291,7 +291,7 @@ theorem exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt
   cases D with
   | empty hzero =>
     refine ⟨V, P.comp U₀, h, hVel, hPel.comp hU₀el, ?_, hpt, hU₀aff, hVaff, ?_⟩
-    · change h ≫ V.toBase = (U₀.toBase ≫ O.ι) ≫ f
+    · show h ≫ V.toBase = (U₀.toBase ≫ O.ι) ≫ f
       rw [Category.assoc]
       exact hsq
     · have hsub : Subsingleton Γ((Scheme.Modules.pullback U₀.toBase).obj F', ⊤) := hzero
@@ -330,7 +330,7 @@ theorem exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt
     refine ⟨V.restrictOpen (V.scheme.basicOpen a) hbV,
       P.comp (U₀.restrictOpen (U₀.scheme.basicOpen (h.appTop.hom a)) hbU),
       restrictBasicOpenHom h a, hV'el, hPel.comp hU₀'el, ?_, hpt', hU₀'aff, hV'aff, ?_⟩
-    · change restrictBasicOpenHom h a ≫ (V.scheme.basicOpen a).ι ≫ V.toBase =
+    · show restrictBasicOpenHom h a ≫ (V.scheme.basicOpen a).ι ≫ V.toBase =
         (((U₀.scheme.basicOpen (h.appTop.hom a)).ι ≫ U₀.toBase) ≫ O.ι) ≫ f
       rw [Category.assoc]
       exact hsq'

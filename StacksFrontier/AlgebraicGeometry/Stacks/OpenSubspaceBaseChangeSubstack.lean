@@ -46,9 +46,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : AlgebraicStacks.{u, w} B S hS) {P : ObjectProperty 𝒳.val.val.obj}
   (hP : ∀ {a b : 𝒳.val.val.obj}, (a ⟶ b) → P b → P a)
   (hopen : ∀ (V : BigFppfOver B S hS)
-    (z : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.val.obj)
+    (z : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.val.obj)
     (_hz : z ⋙ 𝒳.val.val.p = Over.map V.hom),
-    Space.IsOpenSubspace B V.left.obj V.left.property (fullSubcategoryBaseChangeSubfunctor 𝒳 hP z))
+    Space.IsOpenSubspace B V.left.1 V.left.2 (fullSubcategoryBaseChangeSubfunctor 𝒳 hP z))
 
 include hopen in
 /-- If every base change subfunctor of `P` is an open subspace, the inclusion of the full
@@ -122,7 +122,7 @@ theorem prop_of_hom_of_isFieldObject {r c : 𝒳.val.val.obj}
   obtain ⟨z, hz, ξ, hξ⟩ := StacksRepresentableCFG.exists_pointOverMap_of_obj p hfib V c rfl
   have hT' : (Over.map V.hom).obj (Over.mk (𝟙 V.left)) = V := Functor.overMap_obj_mkId V
   let t : p.obj r ⟶ V := p.map m
-  let a : BigFppfOver B V.left.obj V.left.property := Over.mk t.left
+  let a : BigFppfOver B V.left.1 V.left.2 := Over.mk t.left
   let ta : a ⟶ Over.mk (𝟙 V.left) := Over.homMk t.left (Category.comp_id _)
   have hlift : p.IsHomLift ((Over.map V.hom).map ta ≫ eqToHom hT') (z.map ta ≫ ξ.hom) := by
     have : p.IsHomLift ((Over.map V.hom).map ta) (z.map ta) :=
@@ -130,7 +130,7 @@ theorem prop_of_hom_of_isFieldObject {r c : 𝒳.val.val.obj}
     have := hξ
     infer_instance
   let e : (Over.map V.hom).obj a ⟶ p.obj r := Over.homMk (𝟙 _) (by
-    change 𝟙 _ ≫ _ = t.left ≫ V.hom
+    show 𝟙 _ ≫ _ = t.left ≫ V.hom
     rw [Category.id_comp, Over.w t])
   have he : (Over.map V.hom).map ta ≫ eqToHom hT' = e ≫ t := by
     ext
@@ -141,20 +141,20 @@ theorem prop_of_hom_of_isFieldObject {r c : 𝒳.val.val.obj}
   have hza : P (z.obj a) := hP k hPr
   let Sub := fullSubcategoryBaseChangeSubfunctor 𝒳 hP z
   obtain ⟨x⟩ := hr
-  obtain ⟨q, -⟩ := Space.exists_fieldValuedPoint_schemePoint_eq B V.left.obj V.left.property a x
-  let w : Space.points B V.left.obj V.left.property Sub.toFunctor :=
-    Space.pointsMap B V.left.obj V.left.property (yoneda.obj a) (yonedaEquiv.symm ⟨ta, hza⟩)
-      (q.class B V.left.obj V.left.property (yoneda.obj a))
-  have hsub : Subsingleton ((BigFppfOver.toScheme B V.left.obj V.left.property).obj
+  obtain ⟨q, -⟩ := Space.exists_fieldValuedPoint_schemePoint_eq B V.left.1 V.left.2 a x
+  let w : Space.points B V.left.1 V.left.2 Sub.toFunctor :=
+    Space.pointsMap B V.left.1 V.left.2 (yoneda.obj a) (yonedaEquiv.symm ⟨ta, hza⟩)
+      (q.class B V.left.1 V.left.2 (yoneda.obj a))
+  have hsub : Subsingleton ((BigFppfOver.toScheme B V.left.1 V.left.2).obj
       (Over.mk (𝟙 V.left))) := by
     obtain ⟨k, hk, ⟨i⟩⟩ := hc
     let : Field k := hk
     exact i.hom.homeomorph.injective.subsingleton
   have hle : (⊤ : Subfunctor (yoneda.obj (Over.mk (𝟙 V.left)) :
-      (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)) ≤ Sub := by
-    refine Space.le_of_range_pointsMap_ι_subset B V.left.obj V.left.property (hopen V z hz) ?_
+      (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)) ≤ Sub := by
+    refine Space.le_of_range_pointsMap_ι_subset B V.left.1 V.left.2 (hopen V z hz) ?_
     rintro _ ⟨w', rfl⟩
-    exact ⟨w, Space.injective_pointsToScheme B V.left.obj V.left.property _ (Subsingleton.elim _ _)⟩
+    exact ⟨w, Space.injective_pointsToScheme B V.left.1 V.left.2 _ (Subsingleton.elim _ _)⟩
   exact hP ξ.inv (hle _ (Set.mem_univ (𝟙 (Over.mk (𝟙 V.left)))))
 
 include hopen in

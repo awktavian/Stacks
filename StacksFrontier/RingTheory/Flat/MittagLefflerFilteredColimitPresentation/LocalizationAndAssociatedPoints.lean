@@ -131,7 +131,7 @@ private lemma flat_of_ringEquiv
   let : Algebra R S := e.toRingHom.toAlgebra
   let : Algebra S R := e.symm.toRingHom.toAlgebra
   have : IsScalarTower R S M := IsScalarTower.of_algebraMap_smul fun r m => by
-    change e r • m = r • m
+    show e r • m = r • m
     simpa using hsmul (e r) m
   have : IsScalarTower S R M :=
     IsScalarTower.of_algebraMap_smul fun s m => (hsmul s m).symm
@@ -142,10 +142,10 @@ private lemma flat_of_ringEquiv
   have : IsScalarTower R S N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower R S P := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower S R N := IsScalarTower.of_algebraMap_smul fun s n => by
-    change e (e.symm s) • n = s • n
+    show e (e.symm s) • n = s • n
     simp
   have : IsScalarTower S R P := IsScalarTower.of_algebraMap_smul fun s p => by
-    change e (e.symm s) • p = s • p
+    show e (e.symm s) • p = s • p
     simp
   let fR : N →ₗ[R] P := f.restrictScalars R
   have hflat := Module.Flat.rTensor_preserves_injective_linearMap (M := M) fR hf
@@ -154,7 +154,8 @@ private lemma flat_of_ringEquiv
   let dP : (P ⊗[S] M) ≃ₗ[S] (P ⊗[R] M) :=
     TensorProduct.equivOfCompatibleSMul R S S P M
   have hcomm (z : N ⊗[S] M) : dP ((f.rTensor M) z) = (fR.rTensor M) (dN z) := by
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => simp [hx, hy]
     | tmul n m => rfl
   intro x y hxy
@@ -182,7 +183,7 @@ private lemma isUnit_algebraMap_end_of_isUnit_algebraMap
   }
   have heq : algebraMap R (Module.End R M) r = μ (algebraMap R S r) := by
     ext m
-    change r • m = algebraMap R S r • m
+    show r • m = algebraMap R S r • m
     exact (IsScalarTower.algebraMap_smul (R := R) (A := S) r m).symm
   rw [heq]
   exact hr.map μ
@@ -231,15 +232,15 @@ private lemma localized_submodule_of_spanning
           obtain ⟨t, m, hm⟩ := hy
           obtain ⟨u, n, hn⟩ := hz
           refine ⟨u * t, ⟨(u : R) • m + (t : R) • n, ?_⟩, ?_⟩
-          · exact add_mem (M₀.smul_mem _ m.property) (M₀.smul_mem _ n.property)
-          · change ((u : R) * (t : R)) • (y + z) = _
+          · exact add_mem (M₀.smul_mem _ m.2) (M₀.smul_mem _ n.2)
+          · show ((u : R) * (t : R)) • (y + z) = _
             rw [mul_smul, smul_add, smul_add, hm]
             rw [smul_comm (u : R) (t : R) z, hn]
       | smul a y _ hy =>
           obtain ⟨⟨b, t⟩, hbt⟩ := IsLocalization.surj T a
           obtain ⟨u, m, hm⟩ := hy
-          refine ⟨t * u, ⟨(b : R) • m, M₀.smul_mem _ m.property⟩, ?_⟩
-          change ((t * u : T) : R) • (a • y) = _
+          refine ⟨t * u, ⟨(b : R) • m, M₀.smul_mem _ m.2⟩, ?_⟩
+          show ((t * u : T) : R) • (a • y) = _
           calc
             ((t * u : T) : R) • (a • y) =
                 algebraMap R S ((t : R) * (u : R)) • (a • y) := by
@@ -275,10 +276,10 @@ private lemma localizedModule_of_localUnits
   refine ⟨fun r => (Module.End.isUnit_iff _).2 (hunit r), ?_, ?_⟩
   · intro y
     obtain ⟨⟨x, s⟩, hs⟩ := IsLocalizedModule.surj S f y
-    exact ⟨⟨x, ⟨s, hS s.property⟩⟩, hs⟩
+    exact ⟨⟨x, ⟨s, hS s.2⟩⟩, hs⟩
   · intro x y hxy
     obtain ⟨s, hs⟩ := IsLocalizedModule.exists_of_eq (S := S) (f := f) hxy
-    exact ⟨⟨s, hS s.property⟩, hs⟩
+    exact ⟨⟨s, hS s.2⟩, hs⟩
 
 private lemma isLocalizedModule_of_bijective_smul
     {R : Type*} [CommRing R] {M M' : Type*} [AddCommGroup M] [Module R M]
@@ -319,12 +320,12 @@ private lemma maximalIdeal_smul_top_restrictScalars_of_surjective
       exact hs
     · exact fun x y hx hy => Submodule.add_mem _ hx hy
   · intro hm
-    change m ∈ maximalIdeal S • (⊤ : Submodule S M)
+    show m ∈ maximalIdeal S • (⊤ : Submodule S M)
     refine Submodule.smul_induction_on hm ?_ ?_
     · intro r hr n hn
       rw [← IsScalarTower.algebraMap_smul S r n]
       apply Submodule.smul_mem_smul _ (Submodule.mem_top)
-      change r ∈ (maximalIdeal S).comap (algebraMap R S)
+      show r ∈ (maximalIdeal S).comap (algebraMap R S)
       rw [IsLocalRing.maximalIdeal_comap]
       exact hr
     · exact fun x y hx hy => Submodule.add_mem _ hx hy
@@ -346,7 +347,7 @@ private lemma injective_mapQ_restrictScalars_of_surjective
   have heq := maximalIdeal_smul_top_restrictScalars_of_surjective (M := M) hsurj
   rw [← heq] at hm ⊢
   change f m ∈ maximalIdeal S • (⊤ : Submodule S M) at hm
-  change m ∈ maximalIdeal S • (⊤ : Submodule S M)
+  show m ∈ maximalIdeal S • (⊤ : Submodule S M)
   apply (Submodule.Quotient.mk_eq_zero _).mp
   apply hf
   simpa using (Submodule.Quotient.mk_eq_zero
@@ -371,7 +372,7 @@ private lemma exists_open_mem_avoiding_finite_specializations {X : Type*}
     let V : TopologicalSpace.Opens X := ⟨{z | z ∉ closure ({a} : Set X)},
       isOpen_compl_iff.mpr isClosed_closure⟩
     have hxV : x ∈ V := by
-      change x ∉ closure ({a} : Set X)
+      show x ∉ closure ({a} : Set X)
       intro hxcl
       apply hbad a (by simp)
       exact (specializes_iff_mem_closure).mpr hxcl
@@ -493,7 +494,7 @@ private lemma germ_injective_of_associatedPoints_specialize
     convert heq using 1 <;> congr 2
   exact AlgebraicGeometry.restriction_injective_of_associatedPoints_subset X F W hass heq'
 
-lemma fiber_sections_smul_injective
+private lemma fiber_sections_smul_injective
     {X S : Scheme.{u}} (f : X ⟶ S) (s : S)
     [IsLocallyNoetherian (f.fiber s)] (G : (f.fiber s).Modules) [G.IsQuasicoherent]
     (x : X) (hx : f x = s)

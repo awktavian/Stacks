@@ -135,11 +135,6 @@ instances `AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over` and
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -153,13 +148,6 @@ attribute [local instance] pointTopology
 namespace ModuleMapSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, supplied directly: instance search
-for them now times out. -/
-local instance (priority := high) hasLimit_cospan_presheaf_ModuleMapLociLimitPreservingUnconditional
-    {Z₁ Z₂ Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : Z₁ ⟶ Z) (f : Z₂ ⟶ Z) :
-    HasLimit (cospan g f) :=
-  @HasLimitsOfShape.has_limit _ _ _ _ functorCategoryHasLimitsOfShape _
 
 /-! ### Clause (2) -/
 
@@ -285,10 +273,10 @@ theorem isFiniteTypeOnSite_kernelSituation_F (D : ModuleMapSituation.{u, u} B S 
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
     (hGfp : SheafOfModules.IsFinitePresentationOnSite D.G) :
     SheafOfModules.IsFiniteTypeOnSite (D.kernelSituation).F :=
-  have : ∀ (U : (smallEtaleRingedSite B S hS D.X.obj D.X.property).C)
+  have : ∀ (U : (smallEtaleRingedSite B S hS D.X.1 D.X.2).C)
       (N : SheafOfModules.{u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS D.X.obj D.X.property).O).over U)), Small.{u} N.sections :=
+          (smallEtaleRingedSite B S hS D.X.1 D.X.2).O).over U)), Small.{u} N.sections :=
     fun _ N => SheafOfModules.small_sections_of_isTerminal Over.mkIdTerminal N
   Stacks.SheafOfModules.isFiniteTypeOnSite_kernel_of_isFinitePresentationOnSite_of_small
     D.u hGfp hFft
@@ -305,15 +293,15 @@ quasi-compact over `T₀`". -/
 theorem isCompact_supportOfSheaf_kernelSituation_F (D : ModuleMapSituation.{u, u} B S hS)
     (hKft : SheafOfModules.IsFiniteTypeOnSite (D.kernelSituation).F)
     (hFcompact : IsCompact
-      (supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F))) :
-    IsCompact (supportOfSheaf B S hS (D.kernelSituation).X.obj
+      (supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F))) :
+    IsCompact (supportOfSheaf B S hS (D.kernelSituation).X.1
       ((SheafOfModules.toSheaf _).obj (D.kernelSituation).F)) := by
   have : SheafOfModules.IsFiniteTypeOnSite (kernel D.u) := hKft
   have hmono : Mono ((SheafOfModules.toSheaf _).map (kernel.ι D.u)) :=
     preserves_mono_of_preservesLimit _ _
   exact hFcompact.of_isClosed_subset
-    (isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS D.X.obj D.X.property (kernel D.u))
-    (@supportOfSheaf_subset_of_mono B S hS D.X.obj D.X.property _ _
+    (isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS D.X.1 D.X.2 (kernel D.u))
+    (@supportOfSheaf_subset_of_mono B S hS D.X.1 D.X.2 _ _
       ((SheafOfModules.toSheaf _).map (kernel.ι D.u)) hmono)
 
 /-- **Being an isomorphism at a test scheme over `T₀` is the same condition for the situation and
@@ -353,7 +341,7 @@ theorem limitPreserving_isoFunctor_of_epi_of_isCompact_of_eq
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
     (hGfp : SheafOfModules.IsFinitePresentationOnSite D.G)
     (hFcompact : IsCompact
-      (supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F))) :
+      (supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F))) :
     LimitPreserving.{u, u, u, u} D.testScheme
       (D.isoFunctor (modulePullbackSystem B S hS)) :=
   have hKft := D.isFiniteTypeOnSite_kernelSituation_F hFft hGfp
@@ -442,7 +430,7 @@ theorem limitPreserving_isoFunctor (D : ModuleMapSituation.{u, u} B S hS)
   have hc0 : IsIso (D.baseChangeHom (modulePullbackSystem B S hS) c.pt) := hiso
   obtain ⟨i₀, hi₀⟩ := (D.limitPreserving_surjFunctor_iff (modulePullbackSystem B S hS)).mp
     (D.limitPreserving_surjFunctor hGft hGqc) I E c hc hE hpt (by
-      change Epi (D.baseChangeHom (modulePullbackSystem B S hS) c.pt)
+      show Epi (D.baseChangeHom (modulePullbackSystem B S hS) c.pt)
       infer_instance)
   have hepi := D.epi_u_baseChangeTestScheme _ hi₀
   have hlp :=
@@ -508,7 +496,7 @@ theorem hasQuasiCompactSupportOverTarget_of_isQuasiCompact_schemeTheoreticSuppor
   intro T hT
   obtain ⟨hZ, -⟩ := exists_isClosedSubspace_schemeTheoreticSupport B S hS D.X D.F
     D.quasicoherent_F (Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite D.F hFft)
-  let Zc : ClosedSubspaces B S hS D.X.obj := ⟨schemeTheoreticSupport B S hS D.X D.F, hZ⟩
+  let Zc : ClosedSubspaces B S hS D.X.1 := ⟨schemeTheoreticSupport B S hS D.X D.F, hZ⟩
   let i := closedSubspaceInclusion B S hS D.X Zc
   let pr := D.baseChangeTargetProjection T.hom
   have sq₁ := AlgebraicSpaces.isPullback_fiberProduct B S hS i pr
@@ -516,18 +504,18 @@ theorem hasQuasiCompactSupportOverTarget_of_isQuasiCompact_schemeTheoreticSuppor
   have hqc := isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq)
     hZqc
   have haff : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left) := hT
-  have hPqc : IsQuasiCompactSpace B S hS (AlgebraicSpaces.fiberProduct B S hS i pr).obj :=
+  have hPqc : IsQuasiCompactSpace B S hS (AlgebraicSpaces.fiberProduct B S hS i pr).1 :=
     isQuasiCompactSpace_source_of_isQuasiCompact B S hS (isAlgebraicSpace_yoneda B S hS T.left)
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS T.left haff) hqc
   have hPc := (isQuasiCompactSpace_iff_compactSpace_points B S hS _
-    (AlgebraicSpaces.fiberProduct B S hS i pr).property).mp hPqc
-  have hK : IsCompact (Set.range (pointsMap B S hS (AlgebraicSpaces.fiberProduct B S hS i pr).obj
+    (AlgebraicSpaces.fiberProduct B S hS i pr).2).mp hPqc
+  have hK : IsCompact (Set.range (pointsMap B S hS (AlgebraicSpaces.fiberProduct B S hS i pr).1
       (pullback.snd i.hom pr.hom))) :=
     isCompact_range (continuous_pointsMap B S hS _)
-  have hclosed : IsClosed (pointsMap B S hS (D.baseChangeTestScheme T).X.obj pr.hom ⁻¹'
-      supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F)) := by
+  have hclosed : IsClosed (pointsMap B S hS (D.baseChangeTestScheme T).X.1 pr.hom ⁻¹'
+      supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F)) := by
     have := hFft
-    exact (isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS D.X.obj D.X.property D.F).preimage
+    exact (isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS D.X.1 D.X.2 D.F).preimage
       (continuous_pointsMap B S hS _)
   refine hK.of_isClosed_subset hclosed ?_
   intro x hx

@@ -110,7 +110,7 @@ lemma mem_contSections_iff_of_isAffine {V : (base K).ProEt} [IsAffine V.left]
 def contPresheaf : (base K).ProEtᵒᵖ ⥤ ModuleCat.{max (u + 1) r w} Λ where
   obj V := ModuleCat.of Λ (ULift.{max (u + 1) r} (contSections Λ ρ V.unop))
   map {V W} h := ModuleCat.ofHom
-    { toFun a := ⟨⟨a.down.val ∘ GeomPt.map h.unop, mem_contSections_comp h.unop a.down.property⟩⟩
+    { toFun a := ⟨⟨a.down.1 ∘ GeomPt.map h.unop, mem_contSections_comp h.unop a.down.2⟩⟩
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
   map_id V := by
@@ -124,7 +124,7 @@ def contPresheaf : (base K).ProEtᵒᵖ ⥤ ModuleCat.{max (u + 1) r w} Λ where
 geometric points. -/
 lemma contPresheaf_map_apply {V W : (base K).ProEtᵒᵖ} (h : V ⟶ W)
     (a : (contPresheaf Λ ρ).obj V) (φ : GeomPt K W.unop) :
-    ((contPresheaf Λ ρ).map h a).down.val φ = a.down.val (GeomPt.map h.unop φ) := rfl
+    ((contPresheaf Λ ρ).map h a).down.1 φ = a.down.1 (GeomPt.map h.unop φ) := rfl
 
 /-- **The presheaf of continuous equivariant functions is a sheaf.** -/
 theorem isSheaf_contPresheaf :
@@ -138,36 +138,36 @@ theorem isSheaf_contPresheaf :
   -- values of the family at geometric points do not depend on the chosen lift
   have key : ∀ {W₁ W₂ : (base K).ProEt} (f₁ : W₁ ⟶ V) (f₂ : W₂ ⟶ V) (h₁ : S f₁) (h₂ : S f₂)
       (ψ₁ : GeomPt K W₁) (ψ₂ : GeomPt K W₂), GeomPt.map f₁ ψ₁ = GeomPt.map f₂ ψ₂ →
-        (x f₁ h₁).down.val ψ₁ = (x f₂ h₂).down.val ψ₂ := by
+        (x f₁ h₁).down.1 ψ₁ = (x f₂ h₂).down.1 ψ₂ := by
     intro W₁ W₂ f₁ f₂ h₁ h₂ ψ₁ ψ₂ heq
     simpa [contPresheaf_map_apply] using
-      congrArg (fun a : (contPresheaf Λ ρ).obj (op (pointObj K)) ↦ a.down.val GeomPt.unitPt)
+      congrArg (fun a : (contPresheaf Λ ρ).obj (op (pointObj K)) ↦ a.down.1 GeomPt.unitPt)
         (hx (GeomPt.toHom ψ₁) (GeomPt.toHom ψ₂) h₁ h₂
           (MorphismProperty.Over.Hom.ext (congrArg CommaMorphism.left heq)))
   choose W f hf ψ hψ using fun φ ↦ GeomPt.exists_map_eq_of_mem_topology S hS φ
-  let t : GeomPt K V → Y := fun φ ↦ (x (f φ) (hf φ)).down.val (ψ φ)
+  let t : GeomPt K V → Y := fun φ ↦ (x (f φ) (hf φ)).down.1 (ψ φ)
   have ht : ∀ {W' : (base K).ProEt} (f' : W' ⟶ V) (h' : S f') (ψ' : GeomPt K W'),
-      t (GeomPt.map f' ψ') = (x f' h').down.val ψ' := fun f' h' ψ' ↦
+      t (GeomPt.map f' ψ') = (x f' h').down.1 ψ' := fun f' h' ψ' ↦
     key _ _ _ _ _ _ (hψ _)
   have htmem : t ∈ contSections Λ ρ V := by
     refine ⟨fun g φ ↦ ?_, fun A a _ ↦ ?_⟩
-    · have h1 : t (g • φ) = (x (f φ) (hf φ)).down.val (g • ψ φ) := by
+    · have h1 : t (g • φ) = (x (f φ) (hf φ)).down.1 (g • ψ φ) := by
         rw [← ht (f φ) (hf φ) (g • ψ φ), GeomPt.map_smul, hψ]
-      rw [h1, (x (f φ) (hf φ)).down.property.1 g (ψ φ)]
+      rw [h1, (x (f φ) (hf φ)).down.2.1 g (ψ φ)]
     · obtain ⟨E, hfin, haff, hle, hsurj⟩ :=
         GeomPt.exists_finite_affine_cover (S.pullback a)
           (GrothendieckTopology.pullback_stable _ a hS)
       refine GeomPt.continuous_of_finite_cover E.X E.f hsurj _ fun i ↦ ?_
       have hi : S (E.f i ≫ a) := hle _ ⟨_, 𝟙 _, E.f i, ⟨i⟩, Category.id_comp _⟩
-      have heq : (t ∘ GeomPt.map a) ∘ GeomPt.map (E.f i) = (x _ hi).down.val :=
+      have heq : (t ∘ GeomPt.map a) ∘ GeomPt.map (E.f i) = (x _ hi).down.1 :=
         funext fun ψ' ↦ by simpa only [Function.comp_apply, ← GeomPt.map_comp] using ht _ hi ψ'
       rw [heq]
-      exact ((mem_contSections_iff_of_isAffine _).1 (x _ hi).down.property).2
+      exact ((mem_contSections_iff_of_isAffine _).1 (x _ hi).down.2).2
   refine ⟨⟨⟨t, htmem⟩⟩, fun W' f' h' ↦ ?_, fun t' ht' ↦ ?_⟩
-  · exact ULift.ext (Subtype.ext (funext (ht f' h')))
-  · refine ULift.ext (Subtype.ext (funext fun φ ↦ ?_))
+  · exact ULift.ext _ _ (Subtype.ext (funext (ht f' h')))
+  · refine ULift.ext _ _ (Subtype.ext (funext fun φ ↦ ?_))
     simpa [contPresheaf_map_apply, hψ] using
-      congrArg (fun a : (contPresheaf Λ ρ).obj (op (W φ)) ↦ a.down.val (ψ φ)) (ht' (f φ) (hf φ))
+      congrArg (fun a : (contPresheaf Λ ρ).obj (op (W φ)) ↦ a.down.1 (ψ φ)) (ht' (f φ) (hf φ))
 
 /-- **The sheaf of continuous equivariant functions on geometric points.** -/
 def contSheaf : Sheaf (Scheme.ProEt.topology (base K)) (ModuleCat.{max (u + 1) r w} Λ) :=
@@ -184,8 +184,8 @@ def contPresheafMap (φ : Y →ₗ[Λ] Y') (hφ : Continuous φ)
     (heq : ∀ (g : galoisGroup K) y, φ (ρ g y) = ρ' g (φ y)) :
     contPresheaf Λ ρ ⟶ contPresheaf Λ ρ' where
   app V := ModuleCat.ofHom
-    { toFun a := ⟨⟨φ ∘ a.down.val, fun g ψ ↦ by simp [a.down.property.1 g ψ, heq],
-        fun A f hA ↦ hφ.comp (a.down.property.2 A f hA)⟩⟩
+    { toFun a := ⟨⟨φ ∘ a.down.1, fun g ψ ↦ by simp [a.down.2.1 g ψ, heq],
+        fun A f hA ↦ hφ.comp (a.down.2.2 A f hA)⟩⟩
       map_add' _ _ := by ext; simp
       map_smul' _ _ := by ext; simp }
   naturality _ _ _ := rfl

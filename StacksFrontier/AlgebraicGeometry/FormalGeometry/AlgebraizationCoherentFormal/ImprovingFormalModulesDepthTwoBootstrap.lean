@@ -83,7 +83,7 @@ theorem levelEquiv_transitionMap (G : Stacks.Coherent.CoherentAdicSystems I) {m 
     (G.obj.map (homOfLE h).op).app U (levelEquiv G hU n z) =
       levelEquiv G hU m (AdicCompletion.transitionMap _ _ (Nat.succ_le_succ h) z) := by
   obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective _ z
-  change (G.obj.map (homOfLE h).op).app U (limit.π (G.obj ⋙ sectionsOver U) (op n) x) =
+  show (G.obj.map (homOfLE h).op).app U (limit.π (G.obj ⋙ sectionsOver U) (op n) x) =
     limit.π (G.obj ⋙ sectionsOver U) (op m) x
   rw [← limit.w (G.obj ⋙ sectionsOver U) (homOfLE h).op]
   rfl
@@ -103,17 +103,17 @@ public def depthTwoBootstrapSituation
     (hcd : letI : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
       Stacks.LocalCohomology.cohomologicalDimension Γ(X, U) (I.ideal ⟨U, hU⟩)
         (Ideal.fg_of_isNoetherianRing _) ≤ d)
-    (hc : ∀ x : U, x.val ∈ T' → ∀ p : PrimeSpectrum (completedLocalRing I x.val),
-      ¬ completedLocalIdeal I x.val ≤ p.asIdeal →
-      adicClosedFibreThrough I x.val p ≠ {completedMaximalIdeal I x.val} →
-      1 ≤ completedStalkDepth I G x.val p ∨
-        enatToEInt (completedStalkDepth I G x.val p) +
-            krullDimToEInt (ringKrullDim (completedLocalRing I x.val ⧸ p.asIdeal)) >
+    (hc : ∀ x : U, x.1 ∈ T' → ∀ p : PrimeSpectrum (completedLocalRing I x.1),
+      ¬ completedLocalIdeal I x.1 ≤ p.asIdeal →
+      adicClosedFibreThrough I x.1 p ≠ {completedMaximalIdeal I x.1} →
+      1 ≤ completedStalkDepth I G x.1 p ∨
+        enatToEInt (completedStalkDepth I G x.1 p) +
+            krullDimToEInt (ringKrullDim (completedLocalRing I x.1 ⧸ p.asIdeal)) >
           ((1 + d : ℤ) : EInt))
-    (hd : ∀ x : U, x.val ∈ T' → ∀ p : PrimeSpectrum (completedLocalRing I x.val),
-      p.asIdeal ≠ completedMaximalIdeal I x.val →
-      adicClosedFibreThrough I x.val p = {completedMaximalIdeal I x.val} →
-      ((1 : ℕ) : ℕ∞) < completedStalkDepth I G x.val p) :
+    (hd : ∀ x : U, x.1 ∈ T' → ∀ p : PrimeSpectrum (completedLocalRing I x.1),
+      p.asIdeal ≠ completedMaximalIdeal I x.1 →
+      adicClosedFibreThrough I x.1 p = {completedMaximalIdeal I x.1} →
+      ((1 : ℕ) : ℕ∞) < completedStalkDepth I G x.1 p) :
     BootstrapSituation.{u, u, u} :=
   letI : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   haveI := finite_completedFormalSections hU G
@@ -162,17 +162,17 @@ public theorem isEssentiallyConstantPro_completedFormalSectionsTower
     (hcd : letI : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
       Stacks.LocalCohomology.cohomologicalDimension Γ(X, U) (I.ideal ⟨U, hU⟩)
         (Ideal.fg_of_isNoetherianRing _) ≤ d)
-    (hc : ∀ x : U, x.val ∈ T' → ∀ p : PrimeSpectrum (completedLocalRing I x.val),
-      ¬ completedLocalIdeal I x.val ≤ p.asIdeal →
-      adicClosedFibreThrough I x.val p ≠ {completedMaximalIdeal I x.val} →
-      1 ≤ completedStalkDepth I G x.val p ∨
-        enatToEInt (completedStalkDepth I G x.val p) +
-            krullDimToEInt (ringKrullDim (completedLocalRing I x.val ⧸ p.asIdeal)) >
+    (hc : ∀ x : U, x.1 ∈ T' → ∀ p : PrimeSpectrum (completedLocalRing I x.1),
+      ¬ completedLocalIdeal I x.1 ≤ p.asIdeal →
+      adicClosedFibreThrough I x.1 p ≠ {completedMaximalIdeal I x.1} →
+      1 ≤ completedStalkDepth I G x.1 p ∨
+        enatToEInt (completedStalkDepth I G x.1 p) +
+            krullDimToEInt (ringKrullDim (completedLocalRing I x.1 ⧸ p.asIdeal)) >
           ((1 + d : ℤ) : EInt))
-    (hd : ∀ x : U, x.val ∈ T' → ∀ p : PrimeSpectrum (completedLocalRing I x.val),
-      p.asIdeal ≠ completedMaximalIdeal I x.val →
-      adicClosedFibreThrough I x.val p = {completedMaximalIdeal I x.val} →
-      ((1 : ℕ) : ℕ∞) < completedStalkDepth I G x.val p) :
+    (hd : ∀ x : U, x.1 ∈ T' → ∀ p : PrimeSpectrum (completedLocalRing I x.1),
+      p.asIdeal ≠ completedMaximalIdeal I x.1 →
+      adicClosedFibreThrough I x.1 p = {completedMaximalIdeal I x.1} →
+      ((1 : ℕ) : ℕ∞) < completedStalkDepth I G x.1 p) :
     letI : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
     CategoryTheory.EssentiallyConstantPro.IsEssentiallyConstantPro
       (completedFormalSectionsTower hU G ⋙

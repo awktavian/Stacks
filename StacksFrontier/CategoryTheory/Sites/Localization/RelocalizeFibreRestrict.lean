@@ -101,7 +101,7 @@ theorem isPullback_fibreOfSectionι :
   rw [Limits.Types.isPullback_iff]
   refine ⟨?_, ?_, ?_⟩
   · ext s
-    exact s.property
+    exact s.2
   · rintro s s' ⟨h, -⟩
     exact Subtype.ext h
   · intro s _ hs

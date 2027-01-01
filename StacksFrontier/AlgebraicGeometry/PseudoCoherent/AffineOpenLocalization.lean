@@ -49,9 +49,8 @@ beyond the gluing.
 
 It is assembled from Mathlib's `AlgebraicGeometry.Scheme.Modules.restrictFunctorComp`,
 `restrictFunctorCongr` and `restrictFunctorId` at the level of functors, and carried to derived
-categories by `CategoryTheory.Functor.mapDerivedCategoryCompIsoOfCompIso`. One fact about
-restriction along an isomorphism `k` is needed that Mathlib does not state: that `k_*` is
-restriction along `k⁻¹`,
+categories by `CategoryTheory.Functor.mapDerivedCategoryCompIso`. One fact about restriction along
+an isomorphism `k` is needed that Mathlib does not state: that `k_*` is restriction along `k⁻¹`,
 equivalently that `restrictFunctor k ⋙ pushforward k ≅ 𝟭`. Mathlib has the *other* composite,
 `AlgebraicGeometry.Scheme.Modules.restrictFunctorAdjCounitIso`, for any open immersion; whiskering
 it with `AlgebraicGeometry.Scheme.Modules.restrictFunctorCompInvIso` turns it into this one, with
@@ -125,15 +124,14 @@ public theorem exists_fin_basicOpen_le_cover {X : Scheme.{u}} [IsAffine X] (A : 
       (⨆ j, A.ι ⁻¹ᵁ X.basicOpen (b j)) = ⊤ := by
   classical
   have hcover : (Set.univ : Set A.toScheme) ⊆
-      ⋃ b : {b : Γ(X, ⊤) // X.basicOpen b ≤ A}, (A.ι ⁻¹ᵁ X.basicOpen b.val).carrier := by
+      ⋃ b : {b : Γ(X, ⊤) // X.basicOpen b ≤ A}, (A.ι ⁻¹ᵁ X.basicOpen b.1).1 := by
     intro x _
     obtain ⟨b, hbA, hxb⟩ := (isAffineOpen_top X).exists_basicOpen_le (V := A) x (Opens.mem_top _)
     exact Set.mem_iUnion.2 ⟨⟨b, hbA⟩, hxb⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun b : {b : Γ(X, ⊤) // X.basicOpen b ≤ A} => (A.ι ⁻¹ᵁ X.basicOpen b.val).carrier)
-    (fun b => (A.ι ⁻¹ᵁ X.basicOpen b.val).is_open') hcover
-  refine ⟨t.card, fun j => (t.equivFin.symm j).val.val,
-      fun j => (t.equivFin.symm j).val.property, ?_⟩
+    (fun b : {b : Γ(X, ⊤) // X.basicOpen b ≤ A} => (A.ι ⁻¹ᵁ X.basicOpen b.1).1)
+    (fun b => (A.ι ⁻¹ᵁ X.basicOpen b.1).2) hcover
+  refine ⟨t.card, fun j => (t.equivFin.symm j).1.1, fun j => (t.equivFin.symm j).1.2, ?_⟩
   refine eq_top_iff.mpr fun x _ => ?_
   obtain ⟨i, hi, hx⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
   exact Opens.mem_iSup.mpr ⟨t.equivFin ⟨i, hi⟩, by simpa using hx⟩
@@ -190,18 +188,18 @@ public def restrictFunctorOfLEIso {X : Scheme.{u}} {A W : X.Opens} (h : W ≤ A)
 
 /-- `AlgebraicGeometry.Scheme.Modules.restrictFunctorOfLEIso` at an object of the derived
 category. The functor isomorphism is carried across by
-`CategoryTheory.Functor.mapDerivedCategoryCompIsoOfCompIso`, used twice: once at the identity
-isomorphism, to split the induced functor of a composite, and once at the comparison itself. -/
+`CategoryTheory.Functor.mapDerivedCategoryCompIso`, used twice: once at the identity isomorphism,
+to split the induced functor of a composite, and once at the comparison itself. -/
 public def derivedRestrictOfLEObjIso {X : Scheme.{u}} {A W : X.Opens} (h : W ≤ A)
     (E : DerivedCategory X.Modules) :
     (pushforward (Scheme.Opens.isoOfLE h).hom).mapDerivedCategory.obj
         ((restrictFunctor (A.ι ⁻¹ᵁ W).ι).mapDerivedCategory.obj
           ((restrictFunctor A.ι).mapDerivedCategory.obj E)) ≅
       (restrictFunctor W.ι).mapDerivedCategory.obj E :=
-  (Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl (restrictFunctor (A.ι ⁻¹ᵁ W).ι ⋙
+  (Functor.mapDerivedCategoryCompIso (Iso.refl (restrictFunctor (A.ι ⁻¹ᵁ W).ι ⋙
       pushforward (Scheme.Opens.isoOfLE h).hom))).app
       ((restrictFunctor A.ι).mapDerivedCategory.obj E) ≪≫
-    (Functor.mapDerivedCategoryCompIsoOfCompIso (restrictFunctorOfLEIso h)).app E
+    (Functor.mapDerivedCategoryCompIso (restrictFunctorOfLEIso h)).app E
 
 /-- **The local condition of Stacks 09UI transported from `W` to `ι_A⁻¹W`.** Let `W ≤ A` be opens
 of `X` and let `l : W ⟶ Y` be a closed immersion. If the derived pushforward of `E|_W` along `l`
@@ -245,18 +243,18 @@ the corresponding open of `U`; and Stacks 09VE
 (`Scheme.Modules.exists_isPseudoCoherentFromAfterPushforward_of_forall_basicOpen`)
 glues them. -/
 public theorem exists_isPseudoCoherentFromAfterPushforward_affineOpen {S X : Scheme.{u}}
-    [IsAffine S] [IsAffine X] (V : S.affineOpens) (f : X ⟶ (V.val : Scheme.{u}))
+    [IsAffine S] [IsAffine X] (V : S.affineOpens) (f : X ⟶ (V.1 : Scheme.{u}))
     [LocallyOfFiniteType f] [QuasiCompact f]
-    (hOV : ∀ (N : ℕ) (a : Γ(AffineSpace (ULift.{u} (Fin N)) (V.val : Scheme.{u}), ⊤)),
-      PushforwardStructureSheafPseudoCoherent (V.val : Scheme.{u})
-        ((AffineSpace (ULift.{u} (Fin N)) (V.val : Scheme.{u})).basicOpen a).toScheme)
-    (hOS : ∀ (n N : ℕ) (p : AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u}) ⟶
+    (hOV : ∀ (N : ℕ) (a : Γ(AffineSpace (ULift.{u} (Fin N)) (V.1 : Scheme.{u}), ⊤)),
+      PushforwardStructureSheafPseudoCoherent (V.1 : Scheme.{u})
+        ((AffineSpace (ULift.{u} (Fin N)) (V.1 : Scheme.{u})).basicOpen a).toScheme)
+    (hOS : ∀ (n N : ℕ) (p : AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u}) ⟶
         AffineSpace (ULift.{u} (Fin N)) S), IsClosedImmersion p →
       RingedSpace.IsPseudoCoherent (X := (AffineSpace (ULift.{u} (Fin N)) S).toRingedSpace)
         ((DerivedCategory.singleFunctor (AffineSpace (ULift.{u} (Fin N)) S).Modules 0).obj
           ((pushforward p).obj
             (SheafOfModules.unit
-              (AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})).ringCatSheaf))))
+              (AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).ringCatSheaf))))
     (hO : ∀ {a b : ℕ}
       (p : AffineSpace (ULift.{u} (Fin a)) S ⟶ AffineSpace (ULift.{u} (Fin b)) S)
       [IsClosedImmersion p],
@@ -268,25 +266,25 @@ public theorem exists_isPseudoCoherentFromAfterPushforward_affineOpen {S X : Sch
       PushforwardStructureSheafPseudoCoherent S
         ((AffineSpace (ULift.{u} (Fin N)) S).basicOpen a).toScheme)
     (U : X.affineOpens) (E : DerivedCategory X.Modules) (m : ℤ)
-    (h : ∃ (n : ℕ) (i : X ⟶ AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})),
+    (h : ∃ (n : ℕ) (i : X ⟶ AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})),
       IsClosedImmersion i ∧
-        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom = f ∧
+        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom = f ∧
           IsPseudoCoherentFromAfterPushforward i E m) :
-    ∃ (n : ℕ) (i : (U.val : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) S),
+    ∃ (n : ℕ) (i : (U.1 : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) S),
       IsClosedImmersion i ∧
-        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) S).hom = U.val.ι ≫ f ≫ V.val.ι ∧
+        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) S).hom = U.1.ι ≫ f ≫ V.1.ι ∧
           IsPseudoCoherentFromAfterPushforward i
-            ((restrictFunctor U.val.ι).mapDerivedCategory.obj E) m := by
-  have hUaff : IsAffine (U.val : Scheme.{u}) := U.property
-  have hVaff : IsAffine (V.val : Scheme.{u}) := V.property
-  obtain ⟨N, b, hbU, hbcov⟩ := exists_fin_basicOpen_le_cover U.val
-  have hpre : ∀ j, U.val.ι ⁻¹ᵁ X.basicOpen (b j) =
-      (U.val : Scheme.{u}).basicOpen (U.val.ι.appTop (b j)) :=
-    fun j => Scheme.preimage_basicOpen_top U.val.ι (b j)
-  have hcov : (⨆ j, (U.val : Scheme.{u}).basicOpen (U.val.ι.appTop (b j))) = ⊤ :=
+            ((restrictFunctor U.1.ι).mapDerivedCategory.obj E) m := by
+  have hUaff : IsAffine (U.1 : Scheme.{u}) := U.2
+  have hVaff : IsAffine (V.1 : Scheme.{u}) := V.2
+  obtain ⟨N, b, hbU, hbcov⟩ := exists_fin_basicOpen_le_cover U.1
+  have hpre : ∀ j, U.1.ι ⁻¹ᵁ X.basicOpen (b j) =
+      (U.1 : Scheme.{u}).basicOpen (U.1.ι.appTop (b j)) :=
+    fun j => Scheme.preimage_basicOpen_top U.1.ι (b j)
+  have hcov : (⨆ j, (U.1 : Scheme.{u}).basicOpen (U.1.ι.appTop (b j))) = ⊤ :=
     (iSup_congr fun j => hpre j).symm.trans hbcov
   refine exists_isPseudoCoherentFromAfterPushforward_of_forall_basicOpen
-    (U.val.ι ≫ f ≫ V.val.ι) hO hOb _ m (fun j => U.val.ι.appTop (b j))
+    (U.1.ι ≫ f ≫ V.1.ι) hO hOb _ m (fun j => U.1.ι.appTop (b j))
     ((Scheme.isStandardOpenCoverOfSpectrum_iff_iSup_basicOpen_eq_top _).mpr hcov) fun j => ?_
   obtain ⟨k, l, hl, hlo, hlpc⟩ :=
     exists_isPseudoCoherentFromAfterPushforward_basicOpen_of_affineOpen V f hOV hOS E m (b j) h

@@ -148,7 +148,7 @@ private lemma pairing_res {V W : Opens X} (k : op V ⟶ op W) (m : L.val.obj (op
         (PresheafOfModules.naturality_apply (a.ι.app N) k
           (m ⊗ₜ[X.presheaf.obj (op V)] nV))).symm.trans
       (congrArg (fun z => (e.hom.val.app (op W)).hom (((a.ι.app N).app (op W)).hom z))
-        (PresheafOfModulesOfCommRing.Monoidal.tensorObj_map_tmul k m nV)))
+        (PresheafOfModules.Monoidal.tensorObj_map_tmul k m nV)))
 
 /-- The germ of a global section at `y` is the germ of its restriction to any open around `y`. -/
 private lemma germ_eval_eq_Γgerm (s : L.sections) {V : Opens X} (y : X) (hyV : y ∈ V) :
@@ -374,7 +374,7 @@ theorem isOpen_nonvanishingLocus
     exact hcon i (IsLocalRing.notMem_maximalIdeal.mp hn)
   exact Filter.mem_of_superset
     (IsOpen.mem_nhds (X.basicOpen (pairing X L N e U (s.eval (op U))
-      (res N (𝟙 (op U)) (tU i)))).is_open' ((X.mem_basicOpen _ x hxU).mpr hi)) fun y hy =>
+      (res N (𝟙 (op U)) (tU i)))).2 ((X.mem_basicOpen _ x hxU).mpr hi)) fun y hy =>
     notMem_smul_of_isUnit_pairing_germ N e y (X.basicOpen_le _ hy)
     (res N (𝟙 (op U)) (tU i)) s ((X.mem_basicOpen _ y (X.basicOpen_le _ hy)).mp hy)
 

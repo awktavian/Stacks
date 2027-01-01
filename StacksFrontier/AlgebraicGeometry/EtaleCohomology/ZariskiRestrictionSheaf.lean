@@ -106,16 +106,16 @@ public theorem coverPreserving_opensToEtale (X : Scheme.{u}) :
     refine (Scheme.smallEtaleTopology X).superset_covering
       (S := Sieve.ofArrows
         (fun i : Σ V : X.Opens, {h : V ⟶ U // S.arrows h} => (opensToEtale X).obj i.1)
-        (fun i => (opensToEtale X).map i.2.val)) ?_ ?_
+        (fun i => (opensToEtale X).map i.2.1)) ?_ ?_
     · refine (Sieve.generate_le_iff _ _).2 ?_
       rintro Z g ⟨i⟩
-      exact Sieve.image_mem_functorPushforward (F := opensToEtale X) S i.2.property
+      exact Sieve.image_mem_functorPushforward (F := opensToEtale X) S i.2.2
     · rw [Scheme.ofArrows_mem_smallEtaleTopology_iff]
       ext y
       simp only [Set.mem_iUnion, Set.mem_range, Set.mem_univ, iff_true]
-      obtain ⟨V, h, hSh, hyV⟩ := hS y.val y.property
-      refine ⟨⟨V, h, hSh⟩, ⟨y.val, hyV⟩, Subtype.ext ?_⟩
-      change Subtype.val ((X.homOfLE h.le).base ⟨y.val, hyV⟩) = y.val
+      obtain ⟨V, h, hSh, hyV⟩ := hS y.1 y.2
+      refine ⟨⟨V, h, hSh⟩, ⟨y.1, hyV⟩, Subtype.ext ?_⟩
+      show Subtype.val ((X.homOfLE h.le).base ⟨y.1, hyV⟩) = y.1
       rw [Scheme.homOfLE_base]
       rfl
 

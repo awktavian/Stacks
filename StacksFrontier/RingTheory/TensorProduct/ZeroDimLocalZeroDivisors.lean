@@ -4,7 +4,6 @@ public import StacksFrontier.RingTheory.Flat.UniversalInjectivity05U9
 public import StacksFrontier.RingTheory.GeometricallyNormal.Separable
 public import StacksFrontier.RingTheory.GeometricallyNormal.TensorProduct
 public import StacksFrontier.RingTheory.FormallySmooth.Field
-public import Mathlib.RingTheory.Noetherian.Nilpotent
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!
@@ -22,7 +21,7 @@ finite type and uses that the tensor product of two such is Cohen–Macaulay (EG
 extensions.  In characteristic zero a shorter route is available, and it is the one taken here.
 
 * The tensor product `λ ⊗[k] κ` of the residue fields is a normal ring, every field extension
-  being separable in characteristic zero (`Algebra.isTranscendentalSeparable_of_charZero_and_tfae`),
+  being separable in characteristic zero (`Algebra.isSeparableExtension_of_charZero_and_tfae`),
   hence geometrically normal (Stacks 0C30), and the base change of a geometrically normal algebra
   to a field being normal (`Algebra.IsGeometricallyNormal.isNormalRing_tensorProduct_of_field`).
   So its local rings are domains.
@@ -275,10 +274,10 @@ theorem isNilpotent_of_not_mem_nonZeroDivisors_of_isNilpotent_maximalIdeal
   classical
   let : Field (K ⧸ maximalIdeal K) := Ideal.Quotient.field _
   let : Field (L ⧸ maximalIdeal L) := Ideal.Quotient.field _
-  have : Algebra.IsTranscendentalSeparable k (K ⧸ maximalIdeal K) :=
-    (Algebra.isTranscendentalSeparable_of_charZero_and_tfae k (K ⧸ maximalIdeal K)).1 inferInstance
+  have : Algebra.IsSeparableExtension k (K ⧸ maximalIdeal K) :=
+    (Algebra.isSeparableExtension_of_charZero_and_tfae k (K ⧸ maximalIdeal K)).1 inferInstance
   have : Algebra.IsGeometricallyNormal k (K ⧸ maximalIdeal K) :=
-    Algebra.IsGeometricallyNormal.of_isTranscendentalSeparable
+    Algebra.IsGeometricallyNormal.of_isSeparableExtension
   have hnorm : IsNormalRing ((L ⧸ maximalIdeal L) ⊗[k] (K ⧸ maximalIdeal K)) :=
     Algebra.IsGeometricallyNormal.isNormalRing_tensorProduct_of_field
       (A := K ⧸ maximalIdeal K) (L ⧸ maximalIdeal L)
@@ -374,7 +373,7 @@ noncomputable def localAdjoinHom (F : Finset K) : localAdjoin k F →ₐ[k] K :=
   IsLocalization.liftAlgHom (M := (adjoinPrime k F).primeCompl)
     (f := (adjoinFinset k F).val) fun y => by
       by_contra h
-      exact y.property ((IsLocalRing.mem_maximalIdeal _).2 h)
+      exact y.2 ((IsLocalRing.mem_maximalIdeal _).2 h)
 
 /-- `localAdjoinHom` restricts to the inclusion of the subalgebra. -/
 theorem localAdjoinHom_algebraMap (F : Finset K) (a : adjoinFinset k F) :
@@ -427,7 +426,8 @@ theorem exists_finset_mem_range (x : K ⊗[k] L) :
       FL ⊆ FL' → x ∈ (Algebra.TensorProduct.map (adjoinFinset k FK').val
         (adjoinFinset k FL').val).range := by
   classical
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => exact ⟨∅, ∅, fun _ _ _ _ => Subalgebra.zero_mem _⟩
   | tmul a b =>
     refine ⟨{a}, {b}, fun FK' FL' hK hL => ?_⟩
     have ha : a ∈ adjoinFinset k FK' :=

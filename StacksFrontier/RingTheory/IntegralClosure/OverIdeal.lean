@@ -226,74 +226,9 @@ reesAlgebra I. The converse half of the equivalence is not formalized."]
 theorem isIntegralElem_of_isIntegralOverIdeal (φ : R →+* S) (I : Ideal R) (s : S)
     (h : IsIntegralOverIdeal φ I s) :
     (reesToPolyS φ I).IsIntegralElem (C s * X) := by
-  obtain ⟨p, hp, hcoeff, heval⟩ := h
-  have hc : ∀ i, i < p.natDegree → p.coeff i ∈ I ^ (p.natDegree - i) := fun i _ => hcoeff i
-  rcases Nat.eq_zero_or_pos p.natDegree with h0 | hn
-  · rw [hp.natDegree_eq_zero.mp h0, Polynomial.eval₂_one] at heval
-    have hs : s = 0 := by rw [← mul_one s, heval, mul_zero]
-    refine ⟨X, monic_X, ?_⟩
-    rw [Polynomial.eval₂_X, hs, Polynomial.C_0, zero_mul]
-  · refine ⟨forwardWitness I p hc, forwardWitness_monic I p hc hn, ?_⟩
-    rw [forwardWitness_eval₂_factor φ I p s hp hc, heval, Polynomial.C_0, zero_mul]
-
-/-! ### Converse direction -/
-
-/-- If `C s · X ∈ S[X]` is integral over the Rees subalgebra `reesAlgebra I`, viewed inside `S[X]`
-along the coefficientwise extension of `φ`, then `s` is integral over `I`.
-
-Let `Q` be a monic witness of degree `d` with coefficients `Q_i ∈ reesAlgebra I`. The
-coefficient of `X ^ d` in `Q (C s · X) = 0` is `∑_{i ≤ d} φ (Q_i)_{d - i} · s ^ i = 0`, and
-`(Q_i)_{d - i} ∈ I ^ (d - i)` by definition of the Rees algebra, while `(Q_d)_0 = 1`. So
-`∑_{i ≤ d} (Q_i)_{d - i} X ^ i` witnesses that `s` is integral over `I`. -/
-theorem isIntegralElemOverIdeal_of_isIntegralElem (φ : R →+* S) (I : Ideal R) (s : S)
-    (h : (reesToPolyS φ I).IsIntegralElem (C s * X)) :
-    φ.IsIntegralElemOverIdeal I s := by
-  rcases subsingleton_or_nontrivial R with _ | _
-  · exact ⟨0, Subsingleton.elim _ _, fun j => by rw [coeff_zero]; exact Submodule.zero_mem _,
-      Polynomial.eval₂_zero _ _⟩
-  obtain ⟨p, hp, e⟩ := h
-  let q : R[X] := ∑ i ∈ Finset.range (p.natDegree + 1),
-    C ((p.coeff i : R[X]).coeff (p.natDegree - i)) * X ^ i
-  have hqc : ∀ i, q.coeff i =
-      if i ≤ p.natDegree then (p.coeff i : R[X]).coeff (p.natDegree - i) else 0 := by
-    intro i
-    simp only [q, finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range,
-      Nat.lt_succ_iff]
-  have hq1 : q.coeff p.natDegree = 1 := by
-    rw [hqc, ite_eq_left le_rfl, Nat.sub_self, hp.coeff_natDegree]
-    simp
-  have hq : q.natDegree = p.natDegree := by
-    refine natDegree_eq_of_le_of_coeff_ne_zero (natDegree_sum_le_of_forall_le _ _ ?_) ?_
-    · exact fun i hi => (natDegree_C_mul_X_pow_le _ _).trans
-        (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
-    · rw [hq1]
-      exact one_ne_zero
-  refine ⟨q, ?_, fun j => ?_, ?_⟩
-  · rw [Monic, leadingCoeff, hq, hq1]
-  · rw [hq, hqc]
-    split_ifs
-    · exact (p.coeff j).property (p.natDegree - j)
-    · exact Submodule.zero_mem _
-  · replace e := congr(($e).coeff p.natDegree)
-    rw [eval₂_eq_sum_range, finsetSum_coeff, coeff_zero] at e
-    rw [eval₂_eq_sum_range, hq]
-    refine (Finset.sum_congr rfl fun i hi => ?_).trans e
-    have hi : i ≤ p.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-    rw [hqc, ite_eq_left hi, mul_pow, ← mul_assoc, ← Polynomial.C_pow, coeff_mul_X_pow',
-      ite_eq_left hi, coeff_mul_C]
-    simp [reesToPolyS, coeff_map]
-
-/-- **[Stacks, Tag 00H3].** Let `φ : R →+* S` be a ring map and `I ⊆ R` an ideal, and let
-`A = reesAlgebra I = ∑ Iⁿ Xⁿ ⊆ R[X]`, mapped to `S[X]` along the coefficientwise extension of `φ`.
-An element `s : S` is integral over `I` if and only if `C s · X ∈ S[X]` is integral over `A`.
-
-Both directions are proved: `isIntegralElem_of_isIntegralOverIdeal` (forward) and
-`isIntegralElemOverIdeal_of_isIntegralElem` (converse, by taking the `X ^ d` coefficient). -/
-@[stacks 00H3]
-theorem isIntegralElemOverIdeal_iff_isIntegralElem (φ : R →+* S) (I : Ideal R) (s : S) :
-    φ.IsIntegralElemOverIdeal I s ↔ (reesToPolyS φ I).IsIntegralElem (C s * X) :=
-  ⟨isIntegralElem_of_isIntegralOverIdeal φ I s,
-    isIntegralElemOverIdeal_of_isIntegralElem φ I s⟩
+  obtain ⟨p, hp, hn, hcoeff, heval⟩ := h
+  refine ⟨forwardWitness I p hcoeff, forwardWitness_monic I p hcoeff hn, ?_⟩
+  rw [forwardWitness_eval₂_factor φ I p s hp hcoeff, heval, Polynomial.C_0, zero_mul]
 
 end
 

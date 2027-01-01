@@ -54,14 +54,6 @@ The epimorphism criterion of step 1 is local surjectivity on sections
 * [Stacks Project, Tag 0H98](https://stacks.math.columbia.edu/tag/0H98)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -166,7 +158,7 @@ theorem exists_family_isFinitePresentation (M : Modules.{u, u} B S hS X hX) :
   let E := equivSmallModel.{u} (SmallEtale B S hS X)
   let A := Σ T₀ : SmallModel.{u} (SmallEtale B S hS X),
     {x : M.val.obj (op (E.inverse.obj T₀)) // LiftsToFinitePresentation B S hS hX M x}
-  choose G hG ψ t ht using fun a : A => a.2.property
+  choose G hG ψ t ht using fun a : A => a.2.2
   refine ⟨A, G, hG, ψ, fun T x hx => ?_⟩
   let i : T ≅ E.inverse.obj (E.functor.obj T) := E.unitIso.app T
   let a : A := ⟨E.functor.obj T, ⟨M.val.map i.inv.op x, hx.map B S hS hX i.inv⟩⟩
@@ -207,7 +199,7 @@ theorem exists_isColimit_epi_of_isLocallyFpGenerated (M : Modules.{u, u} B S hS 
     ⟨L.cocone.ι.app ⟨a⟩, L.isColimit.fac (Cofan.mk M ψ) ⟨a⟩⟩
   refine ⟨Finset (Discrete A), inferInstance, inferInstance, H, colimit.cocone H, e,
     fun s => ?_, ⟨colimit.isColimit H⟩, ?_, ?_⟩
-  · exact isFinitePresentation_sigma _ fun x => hG x.val.as
+  · exact isFinitePresentation_sigma _ fun x => hG x.1.as
   · refine epi_of_forall_lift B S hS hX hM e fun T x hx => ?_
     obtain ⟨a, t, ht⟩ := hlift T x hx
     obtain ⟨j, hje⟩ := hj a
@@ -234,7 +226,7 @@ theorem essentiallySmall_index {E : Type (u + 1)} [Category.{u + 1} E] [LocallyS
     small_map (β := Σ (i : I) (j : J), {α : G.obj j ⟶ H.obj i //
         α ≫ cH.ι.app i = cG.ι.app j ≫ w})
       { toFun := fun x => ⟨x.i, x.j, x.α, x.compat⟩
-        invFun := fun y => ⟨y.1, y.2.1, y.2.2.val, y.2.2.property⟩
+        invFun := fun y => ⟨y.1, y.2.1, y.2.2.1, y.2.2.2⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
   exact essentiallySmall_of_small_of_locallySmall _
@@ -282,7 +274,7 @@ theorem exists_isFilteredColimit_isFinitePresentation_essentiallySmall
   have hcok := Abelian.epiIsCokernelOfKernel
     (KernelFork.ofι (kernel.ι e) (kernel.condition e)) (kernelIsKernel e)
   have hiso : c.pt ≅ F :=
-    cokernelEpiComp (kernel.ι e) e' ≪≫
+    cokernelEpiComp e' (kernel.ι e) ≪≫
       IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel (kernel.ι e)) hcok
   refine ⟨_, inferInstance,
     Stacks.CategoryTheory.FilteredColimitCokernelPresentation.isFiltered_index cH cG w hcolH
@@ -293,7 +285,7 @@ theorem exists_isFilteredColimit_isFinitePresentation_essentiallySmall
   intro k
   have := hHfp k.i
   have := hGfp k.j
-  change (cokernel k.α).IsFinitePresentation
+  show (cokernel k.α).IsFinitePresentation
   infer_instance
 
 end AlgebraicGeometry.Space

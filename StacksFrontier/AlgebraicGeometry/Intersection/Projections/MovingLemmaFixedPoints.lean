@@ -52,7 +52,7 @@ variable {k : Type u} [Field k] {M N : Type u} [AddCommGroup M] [Module k M] [Ad
 public theorem mapOfLinearEquiv_hom_comp_toSpec (e : M ≃ₗ[k] N) :
     (mapOfLinearEquiv e).hom ≫ projectiveSpaceOfModuleToSpec k M =
       projectiveSpaceOfModuleToSpec k N := by
-  change Proj.map _ _ ≫ _ = _
+  show Proj.map _ _ ≫ _ = _
   rw [projectiveSpaceOfModuleToSpec, projectiveSpaceOfModuleToSpec, ← Category.assoc,
     Proj.map_toSpecZero, Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   congr 3
@@ -64,7 +64,7 @@ public theorem mapOfLinearEquiv_hom_linearFunctionalPoint (e : M ≃ₗ[k] N)
     (mapOfLinearEquiv e).hom.base (linearFunctionalPoint k N μ hμ) =
       linearFunctionalPoint k M (μ ∘ₗ e.toLinearMap) hμe := by
   refine ProjectiveSpectrum.ext (HomogeneousIdeal.ext (Ideal.ext fun z => ?_))
-  change SymPow.symAlgMap e.toLinearMap z ∈ (linearFunctionalPoint k N μ hμ).asHomogeneousIdeal ↔
+  show SymPow.symAlgMap e.toLinearMap z ∈ (linearFunctionalPoint k N μ hμ).asHomogeneousIdeal ↔
     z ∈ (linearFunctionalPoint k M (μ ∘ₗ e.toLinearMap) hμe).asHomogeneousIdeal
   rw [linearFunctionalPoint_mem, linearFunctionalPoint_mem, SymPow.symAlgMap_comp_apply]
 
@@ -176,7 +176,7 @@ public theorem exists_movingFamily_of_subvariety_fixed
         topologicalKrullDim (projectiveSpaceOfModule k V) ≤
       topologicalKrullDim ↥(C : Set (projectiveSpaceOfModule k V)) + topologicalKrullDim ↥X)
     {ι : Type*} [Finite ι] (T : ι → Set (projectiveSpaceOfModule k V))
-    (hTX : ∀ i, T i ⊆ X) (hTc : ∀ i, IsClosed {x : X | x.val ∈ T i})
+    (hTX : ∀ i, T i ⊆ X) (hTc : ∀ i, IsClosed {x : X | x.1 ∈ T i})
     (hTirr : ∀ i, IsIrreducible (T i))
     (W : Type u) [AddCommGroup W] [Module k W] [FiniteDimensional k W] [Nontrivial W]
     (hW : Module.finrank k W = 2) (zero infty : projectiveSpaceOfModule k W)
@@ -258,7 +258,7 @@ public theorem exists_movingFamily_of_subvariety_fixed
       refine Set.image_congr fun z _ => ?_
       rw [hhψ, ← Scheme.Hom.comp_apply, hψline]
       rfl
-    change closure ((lineProductLine k V W).base '' (h '' (Cfam' : Set _))) = Set.univ
+    show closure ((lineProductLine k V W).base '' (h '' (Cfam' : Set _))) = Set.univ
     rw [himg, ← Homeomorph.image_closure, h1,
       Set.image_univ_of_surjective (Homeomorph.surjective _)]
   · -- clause (2)
@@ -277,7 +277,7 @@ public theorem exists_movingFamily_of_subvariety_fixed
       rw [hconst', Set.image_inter_preimage]
     have hconstW : lineProductConstant k V W X = h '' lineProductConstant k V W' X := by
       rw [hconst', Set.image_preimage_eq _ h.surjective]
-    change topologicalKrullDim ↥(h '' (Cfam' : Set _) ∩ lineProductConstant k V W X) + _ ≤
+    show topologicalKrullDim ↥(h '' (Cfam' : Set _) ∩ lineProductConstant k V W X) + _ ≤
       topologicalKrullDim ↥(h '' (Cfam' : Set _)) + _
     rw [hinter, topologicalKrullDim_image_homeomorph, topologicalKrullDim_image_homeomorph,
       hconstW, topologicalKrullDim_image_homeomorph,
@@ -290,7 +290,7 @@ public theorem exists_movingFamily_of_subvariety_fixed
         lineProductFibre k V W' _ (linearFunctionalPoint_isClosed k W' μ₁ hμ₁) (Cfam' : Set _) := by
       rw [lineProductFibre, lineProductFibre, ← hsec μ₁ hμ₁ ν₁ hν₁ he₁, Scheme.Hom.comp_base,
         TopCat.coe_comp, Set.preimage_comp, hpre]
-    change topologicalKrullDim ↥(lineProductFibre k V W _ _ (h '' (Cfam' : Set _)) ∩ T i) + _ ≤
+    show topologicalKrullDim ↥(lineProductFibre k V W _ _ (h '' (Cfam' : Set _)) ∩ T i) + _ ≤
       topologicalKrullDim ↥(lineProductFibre k V W _ _ (h '' (Cfam' : Set _))) + _
     rw [hfib]
     exact h4 i

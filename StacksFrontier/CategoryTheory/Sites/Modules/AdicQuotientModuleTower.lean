@@ -210,6 +210,7 @@ end Stacks.SheafOfModules
 
 namespace Stacks.Sites
 
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {X : RingedSite.{u, v, w}}
 

@@ -6,7 +6,6 @@ public import StacksFrontier.AlgebraicGeometry.Constructions.ProjInvertibleTwist
 public import StacksFrontier.AlgebraicGeometry.PullbackSections.Affine
 public import StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsBaseRing
 public import StacksFrontier.AlgebraicGeometry.RelativeProjTwists.RingedSite
-import StacksFrontier.AlgebraicGeometry.Modules.IsoTransApp
 
 /-!
 # The homogeneous-section map of the pulled-back twists, on the charts
@@ -40,6 +39,8 @@ universe u w w'
 
 namespace Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### Two generic inputs -/
 
@@ -59,12 +60,12 @@ theorem twistMap_pullbackSection_top (φ : 𝒜 →+*ᵍ ℬ) (k : ℕ) (a : �
         (pullbackSection (mapHom 𝒜 ℬ φ) (twistingSheaf 𝒜 (k : ℤ)) ⊤ ⊤ (fun _ _ => trivial)
           (degreeSection 𝒜 k a)) =
       pullbackSection (mapDomain 𝒜 ℬ φ).ι (twistingSheaf ℬ (k : ℤ)) ⊤ ⊤ (fun _ _ => trivial)
-        (degreeSection ℬ k ⟨φ a, φ.map_mem a.property⟩) := by
+        (degreeSection ℬ k ⟨φ a, φ.map_mem a.2⟩) := by
   refine Eq.trans (congrArg _ (Scheme.Modules.pullbackSection_top (mapHom 𝒜 ℬ φ)
     (twistingSheaf 𝒜 (k : ℤ)) (fun _ _ => trivial) (degreeSection 𝒜 k a))) ?_
   refine Eq.trans (ProjTwistTheta.twistMap_degreeSection 𝒜 ℬ φ k a) ?_
   exact (Scheme.Modules.pullbackSection_top (mapDomain 𝒜 ℬ φ).ι (twistingSheaf ℬ (k : ℤ))
-    (fun _ _ => trivial) (degreeSection ℬ k ⟨φ a, φ.map_mem a.property⟩)).symm
+    (fun _ _ => trivial) (degreeSection ℬ k ⟨φ a, φ.map_mem a.2⟩)).symm
 
 /-- The restriction maps of a twisting sheaf, read in the category of modules of `Proj`. -/
 theorem twistingSheaf_val_map_modules (n : ℤ) {U V : (AlgebraicGeometry.Proj 𝒜).Opens}
@@ -418,10 +419,9 @@ theorem chartTwistIso_pullbackSection_psi (V : baseChangeBasis g) (k : ℕ)
           ((Stacks.AlgebraicGeometry.RelativeProj.relativeProj A).toBase ⁻¹ᵁ (baseOpen V).toOpens)
           _ le_rfl (((GluedTwistAlgebra.twistDataOfGradedAlgebra A).ψ k).val.app
             (op (baseOpen V).toOpens) a)) =
-      (twistingSheaf (A.grading (affOf V).val) (k : ℤ)).val.map (homOfLE le_top).op
-        (degreeSection (A.grading (affOf V).val) k
-          ⟨DirectSum.of (A.sectionPieces (affOf V).val) k a,
-              A.of_mem_grading (affOf V).val a⟩) := by
+      (twistingSheaf (A.grading (affOf V).1) (k : ℤ)).val.map (homOfLE le_top).op
+        (degreeSection (A.grading (affOf V).1) k
+          ⟨DirectSum.of (A.sectionPieces (affOf V).1) k a, A.of_mem_grading (affOf V).1 a⟩) := by
   have h' : chartU A g V ''ᵁ (chartU A g V ⁻¹ᵁ
       ((Stacks.AlgebraicGeometry.RelativeProj.relativeProj A).toBase ⁻¹ᵁ (baseOpen V).toOpens)) ≤
       (Stacks.AlgebraicGeometry.RelativeProj.relativeProj A).toBase ⁻¹ᵁ (baseOpen V).toOpens :=
@@ -431,25 +431,18 @@ theorem chartTwistIso_pullbackSection_psi (V : baseChangeBasis g) (k : ℕ)
     ((Stacks.AlgebraicGeometry.RelativeProj.relativeProj A).toBase ⁻¹ᵁ (baseOpen V).toOpens)
     _ le_rfl h' (((GluedTwistAlgebra.twistDataOfGradedAlgebra A).ψ k).val.app
       (op (baseOpen V).toOpens) a)
-  have h2 := RelativeInvertibleTwist.chartIso_hom_psi A (affOf V).property k a _ h'
-  rw [← Iso.app_inv, ← Iso.symm_hom] at h1
-  exact (Scheme.Modules.hom_val_app_apply_eq_of_eq_trans
-    (α := ((Scheme.Modules.restrictFunctorIsoPullback (chartU A g V)).app
-      (relativeTwist A (k : ℤ))).symm)
-    (β := (GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso (affOf V).val
-      (affOf V).property k)
-    (chartTwistIso.eq_1 A (k : ℤ) (affOf V)) _ _).trans
-    ((congrArg (((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso (affOf V).val
-      (affOf V).property k).hom.val.app _) h1).trans h2)
+  have h2 := RelativeInvertibleTwist.chartIso_hom_psi A (affOf V).2 k a _ h'
+  exact (congrArg (((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso (affOf V).1
+    (affOf V).2 k).hom.val.app _) h1).trans h2
 
 /-- The preimage of `V` in `Proj_{S'}(g^*A)` lies in the preimage under the base-change
 morphism of the preimage of `baseOpen V` in `Proj_S(A)`. -/
 theorem preimage_le_baseChangeHom (V : baseChangeBasis g) :
-    (Stacks.AlgebraicGeometry.RelativeProj.relativeProj (A.pullback g)).toBase ⁻¹ᵁ V.val ≤
+    (Stacks.AlgebraicGeometry.RelativeProj.relativeProj (A.pullback g)).toBase ⁻¹ᵁ V.1 ≤
       baseChangeHom A g ⁻¹ᵁ ((Stacks.AlgebraicGeometry.RelativeProj.relativeProj A).toBase ⁻¹ᵁ
         (baseOpen V).toOpens) := by
   intro x hx
-  change ((baseChangeHom A g ≫
+  show ((baseChangeHom A g ≫
     (Stacks.AlgebraicGeometry.RelativeProj.relativeProj A).toBase)) x ∈ (baseOpen V).toOpens
   rw [baseChangeHom_comp_toBase]
   exact le_baseOpen V hx

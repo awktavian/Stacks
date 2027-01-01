@@ -85,11 +85,6 @@ category of sheaves of modules.
 * [Stacks Project, Tag 0EDJ](https://stacks.math.columbia.edu/tag/0EDJ)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory
@@ -134,8 +129,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 `𝒪_Z`-modules on the small étale site of `Z`, for the tensor product of the small étale ringed
 topos. -/
 noncomputable abbrev tensorRightModules (Z : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS Z.obj Z.property) :
-    Modules.{u, u} B S hS Z.obj Z.property ⥤ Modules.{u, u} B S hS Z.obj Z.property :=
+    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    Modules.{u, u} B S hS Z.1 Z.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2 :=
   Stacks.ProjectionFormula.tensorRightOf
     (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
       (smallEtaleRingedTopos B S hS Z).O)) M
@@ -143,39 +138,30 @@ noncomputable abbrev tensorRightModules (Z : AlgebraicSpaces B S hS)
 /-- **Tensoring on the right by an invertible module is an equivalence** (Stacks 01CS): this is
 `Stacks.SheafOfModules.isEquivalence_tensorRightFunctor_of_stacksIsInvertible`, read through
 `CategoryTheory.Functor.tensorRightOfUncurryIso`. -/
-theorem isEquivalence_tensorRightModules (Z : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS Z.obj Z.property)
-    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O).property M] :
+instance isEquivalence_tensorRightModules (Z : AlgebraicSpaces B S hS)
+    (M : Modules.{u, u} B S hS Z.1 Z.2)
+    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property M] :
     (tensorRightModules B S hS Z M).IsEquivalence :=
   @Functor.isEquivalence_of_iso _ _ _ _ _ _
     (Functor.tensorRightOfUncurryIso
-      (Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O) M).symm
+      (Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS Z.1 Z.2).O) M).symm
     (@Stacks.SheafOfModules.isEquivalence_tensorRightFunctor_of_stacksIsInvertible
-      (smallEtaleRingedSite B S hS Z.obj Z.property).C _
-          (smallEtaleRingedSite B S hS Z.obj Z.property).J
-      (structurePresheaf B S hS Z.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O).property
+      (smallEtaleRingedSite B S hS Z.1 Z.2).C _ (smallEtaleRingedSite B S hS Z.1 Z.2).J
+      (structurePresheaf B S hS Z.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property
       _ _ M hM)
-
-attribute [local instance] AlgebraicGeometry.Space.isEquivalence_tensorRightModules
 
 /-- **Stacks 0B8P** at the spelling `Stacks.SheafOfModules.IsInvertible` of the twists: the inverse
 image of an invertible `𝒪_Y`-module is invertible. This is
 `AlgebraicGeometry.Space.isInvertible_modulePullback_obj`, stated for the other class, between the
 two conversions `Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry` and
 `Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry`. -/
-theorem stacksIsInvertible_modulePullback_obj (f : X ⟶
-    Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
-    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).property M] :
-    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).property
+theorem stacksIsInvertible_modulePullback_obj (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property M] :
+    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
       ((modulePullback B S hS f).obj M) :=
   Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _
     (isInvertible_modulePullback_obj B S hS f M
@@ -184,8 +170,7 @@ theorem stacksIsInvertible_modulePullback_obj (f : X ⟶
 /-- **The projection formula map** `f_*𝒢 ⊗ ℳ ⟶ f_*(𝒢 ⊗ f^*ℳ)` of Stacks 0FZE, as a natural
 transformation in `𝒢`: `Stacks.ProjectionFormula.adjunctionTensorRightNatTrans` for the
 adjunction `f^* ⊣ f_*` and the comparison of Stacks 03EL. -/
-noncomputable def pushforwardTensorRightNatTrans (f : X ⟶
-    Y) (M : Modules.{u, u} B S hS Y.obj Y.property) :
+noncomputable def pushforwardTensorRightNatTrans (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2) :
     modulePushforward B S hS f ⋙ tensorRightModules B S hS Y M ⟶
       tensorRightModules B S hS X ((modulePullback B S hS f).obj M) ⋙ modulePushforward B S hS f :=
   Stacks.ProjectionFormula.adjunctionTensorRightNatTrans (modulePullbackAdjunction B S hS f) _ _
@@ -194,12 +179,10 @@ noncomputable def pushforwardTensorRightNatTrans (f : X ⟶
 /-- **The projection formula map is invertible for an invertible module**: tensoring by `ℳ` and
 by `f^*ℳ` are equivalences and the comparison of Stacks 03EL is an isomorphism, so the abstract
 projection formula `Stacks.ProjectionFormula.isIso_adjunctionTensorMap` applies. -/
-theorem isIso_pushforwardTensorRightNatTrans_app (f : X ⟶
-    Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
-    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).property M]
-    (G : Modules.{u, u} B S hS X.obj X.property) :
+theorem isIso_pushforwardTensorRightNatTrans_app (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property M]
+    (G : Modules.{u, u} B S hS X.1 X.2) :
     IsIso ((pushforwardTensorRightNatTrans B S hS f M).app G) := by
   have := stacksIsInvertible_modulePullback_obj B S hS f M
   exact @Stacks.ProjectionFormula.isIso_adjunctionTensorRightNatTrans_app _ _ _ _ _ _
@@ -211,10 +194,9 @@ theorem isIso_pushforwardTensorRightNatTrans_app (f : X ⟶
 
 /-- **The projection formula in degree zero for an invertible module**, naturally in the module on
 the source: `(- ⊗ f^*ℳ) ⋙ f_* ≅ f_* ⋙ (- ⊗ ℳ)`. -/
-noncomputable def pushforwardTensorRightIso (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).property M] :
+noncomputable def pushforwardTensorRightIso (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property M] :
     tensorRightModules B S hS X ((modulePullback B S hS f).obj M) ⋙ modulePushforward B S hS f ≅
       modulePushforward B S hS f ⋙ tensorRightModules B S hS Y M :=
   haveI := isIso_pushforwardTensorRightNatTrans_app B S hS f M
@@ -227,29 +209,22 @@ section Twists
 
 /-- A twisting step at exponent `1` is tensoring by the module itself: the first tensor power is
 identified with the module by `Stacks.SheafOfModules.Invertible.tensorPowerOneIso`. -/
-noncomputable def twistStepOneIso (Z : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS Z.obj
-    Z.property)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O).property L]
-    (M : Modules.{u, u} B S hS Z.obj Z.property) :
-    twistStep B S hS Z.obj Z.property L 1 M ≅
-      ((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj
+noncomputable def twistStepOneIso (Z : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS Z.1 Z.2)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property L]
+    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    twistStep B S hS Z.1 Z.2 L 1 M ≅
+      ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj
         M).obj L :=
   @Stacks.SheafOfModules.Invertible.tensorProductIso.{u, u + 1, u}
-    (smallEtaleRingedSite B S hS Z.obj Z.property).C _ (smallEtaleRingedSite B S hS Z.obj
-        Z.property).J
-    (structurePresheaf B S hS Z.obj)
-    (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Z.obj Z.property).O).property
+    (smallEtaleRingedSite B S hS Z.1 Z.2).C _ (smallEtaleRingedSite B S hS Z.1 Z.2).J
+    (structurePresheaf B S hS Z.1)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property
     _ _ _ _ _ _ (Iso.refl M)
     (@Stacks.SheafOfModules.Invertible.tensorPowerOneIso.{u, u + 1, u}
-      (smallEtaleRingedSite B S hS Z.obj Z.property).C _
-          (smallEtaleRingedSite B S hS Z.obj Z.property).J
-      (structurePresheaf B S hS Z.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O).property
+      (smallEtaleRingedSite B S hS Z.1 Z.2).C _ (smallEtaleRingedSite B S hS Z.1 Z.2).J
+      (structurePresheaf B S hS Z.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property
       _ _ L (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L hL))
 
 /-- **Carrying a twist along a functor which carries each twisting step.** If `Φ` takes the
@@ -257,79 +232,73 @@ twisting step by `L' j` at exponent `n j` to the twisting step by `L j`, for eve
 every module, then it takes the twist `M ⊗ L'₁^{⊗ n₁} ⊗ ⋯` to the twist
 `Φ M ⊗ L₁^{⊗ n₁} ⊗ ⋯`. -/
 noncomputable def twistedModuleMapIso {d : ℕ}
-    (Φ : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property)
-    (L' : Fin d → Modules.{u, u} B S hS X.obj X.property)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).property
+    (Φ : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2)
+    (L' : Fin d → Modules.{u, u} B S hS X.1 X.2)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
         (L' j)]
-    (L : Fin d → Modules.{u, u} B S hS Y.obj Y.property)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).property
+    (L : Fin d → Modules.{u, u} B S hS Y.1 Y.2)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property
         (L j)]
     (n : Fin d → ℤ)
-    (step : ∀ (j : Fin d) (N : Modules.{u, u} B S hS X.obj X.property),
-      Φ.obj (twistStep B S hS X.obj X.property (L' j) (n j) N) ≅
-        twistStep B S hS Y.obj Y.property (L j) (n j) (Φ.obj N))
-    (M : Modules.{u, u} B S hS X.obj X.property) :
-    Φ.obj (twistedModule B S hS X.obj X.property M L' n) ≅
-      twistedModule B S hS Y.obj Y.property (Φ.obj M) L n := by
-  suffices h : ∀ (l : List (Fin d)) (M : Modules.{u, u} B S hS X.obj X.property),
-      Nonempty (Φ.obj (l.foldl (fun N j => twistStep B S hS X.obj X.property (L' j) (n j) N) M) ≅
-        l.foldl (fun N j => twistStep B S hS Y.obj Y.property (L j) (n j) N) (Φ.obj M)) from
+    (step : ∀ (j : Fin d) (N : Modules.{u, u} B S hS X.1 X.2),
+      Φ.obj (twistStep B S hS X.1 X.2 (L' j) (n j) N) ≅
+        twistStep B S hS Y.1 Y.2 (L j) (n j) (Φ.obj N))
+    (M : Modules.{u, u} B S hS X.1 X.2) :
+    Φ.obj (twistedModule B S hS X.1 X.2 M L' n) ≅
+      twistedModule B S hS Y.1 Y.2 (Φ.obj M) L n := by
+  suffices h : ∀ (l : List (Fin d)) (M : Modules.{u, u} B S hS X.1 X.2),
+      Nonempty (Φ.obj (l.foldl (fun N j => twistStep B S hS X.1 X.2 (L' j) (n j) N) M) ≅
+        l.foldl (fun N j => twistStep B S hS Y.1 Y.2 (L j) (n j) N) (Φ.obj M)) from
     (h (List.finRange d) M).some
   intro l
   induction l with
   | nil => exact fun M => ⟨Iso.refl _⟩
   | cons j t ih =>
-    exact fun M => ⟨(ih (twistStep B S hS X.obj X.property (L' j) (n j) M)).some ≪≫
-      foldlTwistStepIso B S hS Y.obj Y.property L n t (step j M)⟩
+    exact fun M => ⟨(ih (twistStep B S hS X.1 X.2 (L' j) (n j) M)).some ≪≫
+      foldlTwistStepIso B S hS Y.1 Y.2 L n t (step j M)⟩
 
 /-- A twisting step at exponent `0` or `1` depends on the invertible module only up to
 isomorphism. -/
 noncomputable def twistStepCongrIndicatorIso (Z : AlgebraicSpaces B S hS)
-    {L L' : Modules.{u, u} B S hS Z.obj Z.property}
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O).property L]
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O).property L']
-    (e : L ≅ L') (b : Prop) [Decidable b] (N : Modules.{u, u} B S hS Z.obj Z.property) :
-    twistStep B S hS Z.obj Z.property L (if b then 1 else 0) N ≅
-      twistStep B S hS Z.obj Z.property L' (if b then 1 else 0) N := by
+    {L L' : Modules.{u, u} B S hS Z.1 Z.2}
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property L]
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property L']
+    (e : L ≅ L') (b : Prop) [Decidable b] (N : Modules.{u, u} B S hS Z.1 Z.2) :
+    twistStep B S hS Z.1 Z.2 L (if b then 1 else 0) N ≅
+      twistStep B S hS Z.1 Z.2 L' (if b then 1 else 0) N := by
   by_cases h : b
-  · simp only [ite_eq_left h]
+  · simp only [if_pos h]
     exact twistStepOneIso B S hS Z L N ≪≫
-      ((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj
+      ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj
         N).mapIso e ≪≫ (twistStepOneIso B S hS Z L' N).symm
-  · simp only [ite_eq_right h]
-    exact twistStepZeroIso B S hS Z.obj Z.property L N ≪≫ (twistStepZeroIso B S hS Z.obj Z.property
-        L' N).symm
+  · simp only [if_neg h]
+    exact twistStepZeroIso B S hS Z.1 Z.2 L N ≪≫ (twistStepZeroIso B S hS Z.1 Z.2 L' N).symm
 
 /-- A twist at an indicator exponent depends on the family of invertible modules only up to
 isomorphism. -/
 noncomputable def twistedModuleCongrIndicatorIso {d : ℕ} (Z : AlgebraicSpaces B S hS)
-    {L L' : Fin d → Modules.{u, u} B S hS Z.obj Z.property}
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O).property
+    {L L' : Fin d → Modules.{u, u} B S hS Z.1 Z.2}
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property
         (L j)]
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Z.obj Z.property).O).property
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property
         (L' j)]
-    (e : ∀ j, L j ≅ L' j) (T : Finset (Fin d)) (N : Modules.{u, u} B S hS Z.obj Z.property) :
-    twistedModule B S hS Z.obj Z.property N L (fun j => if j ∈ T then 1 else 0) ≅
-      twistedModule B S hS Z.obj Z.property N L' (fun j => if j ∈ T then 1 else 0) :=
+    (e : ∀ j, L j ≅ L' j) (T : Finset (Fin d)) (N : Modules.{u, u} B S hS Z.1 Z.2) :
+    twistedModule B S hS Z.1 Z.2 N L (fun j => if j ∈ T then 1 else 0) ≅
+      twistedModule B S hS Z.1 Z.2 N L' (fun j => if j ∈ T then 1 else 0) :=
   twistedModuleMapIso B S hS (X := Z) (Y := Z) (𝟭 _) L L' _
     (fun j N => twistStepCongrIndicatorIso B S hS Z (e j) (j ∈ T) N) N
 
 end Twists
 
 section Derived
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **Stacks 01E8, the higher direct image clause, for an invertible module on the small étale
 sites of algebraic spaces.** For a morphism `f : X ⟶ Y` of algebraic spaces, an `𝒪_X`-module `𝒢`
@@ -342,28 +311,23 @@ out of the right derived functors of `f_*` on the source side; tensoring by `ℳ
 may be pulled out on the target side; and in degree zero the two composites agree by
 `AlgebraicGeometry.Space.pushforwardTensorRightIso`. -/
 noncomputable def rightDerivedModulePushforwardTensorRightIso (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.obj Y.property)
-    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).property M]
-    (G : Modules.{u, u} B S hS X.obj X.property) (q : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    (M : Modules.{u, u} B S hS Y.1 Y.2)
+    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property M]
+    (G : Modules.{u, u} B S hS X.1 X.2) (q : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     ((modulePushforward B S hS f).rightDerived q).obj
         ((tensorRightModules B S hS X ((modulePullback B S hS f).obj M)).obj G) ≅
       (tensorRightModules B S hS Y M).obj
         (((modulePushforward B S hS f).rightDerived q).obj G) := by
   intro _
   haveI := stacksIsInvertible_modulePullback_obj B S hS f M (hM := hM)
-  haveI : Limits.HasFiniteProducts (Modules.{u, u} B S hS X.obj
-      X.property) := Abelian.has_finite_products
-  haveI : Limits.HasFiniteProducts (Modules.{u, u} B S hS Y.obj
-      Y.property) := Abelian.has_finite_products
-  haveI : Limits.HasBinaryProducts (Modules.{u, u} B S hS X.obj X.property) :=
-    Limits.hasLimitsOfShape_discrete (C :=
-        Modules.{u, u} B S hS X.obj X.property) Limits.WalkingPair
-  haveI : Limits.HasBinaryProducts (Modules.{u, u} B S hS Y.obj Y.property) :=
-    Limits.hasLimitsOfShape_discrete (C :=
-        Modules.{u, u} B S hS Y.obj Y.property) Limits.WalkingPair
+  haveI : Limits.HasFiniteProducts (Modules.{u, u} B S hS X.1 X.2) := Abelian.has_finite_products
+  haveI : Limits.HasFiniteProducts (Modules.{u, u} B S hS Y.1 Y.2) := Abelian.has_finite_products
+  haveI : Limits.HasBinaryProducts (Modules.{u, u} B S hS X.1 X.2) :=
+    Limits.hasLimitsOfShape_discrete (C := Modules.{u, u} B S hS X.1 X.2) Limits.WalkingPair
+  haveI : Limits.HasBinaryProducts (Modules.{u, u} B S hS Y.1 Y.2) :=
+    Limits.hasLimitsOfShape_discrete (C := Modules.{u, u} B S hS Y.1 Y.2) Limits.WalkingPair
   haveI : (tensorRightModules B S hS X ((modulePullback B S hS f).obj M)).Additive :=
     Functor.additive_of_preserves_binary_products _
   haveI : (tensorRightModules B S hS Y M).Additive :=
@@ -387,47 +351,42 @@ noncomputable def rightDerivedModulePushforwardTensorRightIso (f : X ⟶ Y)
 `AlgebraicGeometry.Space.rightDerivedModulePushforwardTensorRightIso`, with the tensor products
 written as those of the small étale ringed sites, as in `AlgebraicGeometry.Space.twistStep`. -/
 noncomputable def rightDerivedModulePushforwardSheafTensorIso (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.obj Y.property)
-    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).property M]
-    (G : Modules.{u, u} B S hS X.obj X.property) (q : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    (M : Modules.{u, u} B S hS Y.1 Y.2)
+    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property M]
+    (G : Modules.{u, u} B S hS X.1 X.2) (q : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     ((modulePushforward B S hS f).rightDerived q).obj
-        (((Stacks.SheafOfModules.Tensor.sheafTensor
-            (smallEtaleRingedSite B S hS X.obj X.property).O).obj
+        (((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).obj
           G).obj ((modulePullback B S hS f).obj M)) ≅
-      ((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj
+      ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj
           (((modulePushforward B S hS f).rightDerived q).obj G)).obj M :=
   rightDerivedModulePushforwardTensorRightIso B S hS f M G q
 
 /-- **The projection formula for one twisting step at exponent `0` or `1`, in every degree.** -/
 noncomputable def rightDerivedTwistStepIndicatorIso (f : X ⟶ Y)
-    (L : Modules.{u, u} B S hS Y.obj Y.property)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).property L]
-    (b : Prop) [Decidable b] (N : Modules.{u, u} B S hS X.obj X.property) (q : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    (L : Modules.{u, u} B S hS Y.1 Y.2)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property L]
+    (b : Prop) [Decidable b] (N : Modules.{u, u} B S hS X.1 X.2) (q : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     letI := stacksIsInvertible_modulePullback_obj B S hS f L (hM := hL)
     ((modulePushforward B S hS f).rightDerived q).obj
-        (twistStep B S hS X.obj X.property ((modulePullback B S hS f).obj L)
-            (if b then 1 else 0) N) ≅
-      twistStep B S hS Y.obj Y.property L (if b then 1 else 0)
+        (twistStep B S hS X.1 X.2 ((modulePullback B S hS f).obj L) (if b then 1 else 0) N) ≅
+      twistStep B S hS Y.1 Y.2 L (if b then 1 else 0)
         (((modulePushforward B S hS f).rightDerived q).obj N) := by
   intro _
   haveI := stacksIsInvertible_modulePullback_obj B S hS f L (hM := hL)
   by_cases h : b
-  · simp only [ite_eq_left h]
+  · simp only [if_pos h]
     exact ((modulePushforward B S hS f).rightDerived q).mapIso
         (twistStepOneIso B S hS X ((modulePullback B S hS f).obj L) N) ≪≫
       @rightDerivedModulePushforwardSheafTensorIso B S hS _ _ f L hL N q ≪≫
       (twistStepOneIso B S hS Y L _).symm
-  · simp only [ite_eq_right h]
+  · simp only [if_neg h]
     exact ((modulePushforward B S hS f).rightDerived q).mapIso
-        (twistStepZeroIso B S hS X.obj X.property ((modulePullback B S hS f).obj L) N) ≪≫
-      (twistStepZeroIso B S hS Y.obj Y.property L _).symm
+        (twistStepZeroIso B S hS X.1 X.2 ((modulePullback B S hS f).obj L) N) ≪≫
+      (twistStepZeroIso B S hS Y.1 Y.2 L _).symm
 
 /-- **The projection formula for a twist at an indicator exponent, in every degree.** For a
 morphism `f : X ⟶ Y`, invertible `𝒪_Y`-modules `L₁, …, L_d`, a subset `T ⊆ {1, …, d}` and an
@@ -438,18 +397,17 @@ morphism `f : X ⟶ Y`, invertible `𝒪_Y`-modules `L₁, …, L_d`, a subset `
 the twists being those of `AlgebraicGeometry.Space.twistedModule` at the indicator function of
 `T`. These are the twists the intersection number of Stacks 0EDF is defined from. -/
 noncomputable def rightDerivedTwistedModuleIndicatorIso {d : ℕ} (f : X ⟶ Y)
-    (L : Fin d → Modules.{u, u} B S hS Y.obj Y.property)
-    [hL : ∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).property
+    (L : Fin d → Modules.{u, u} B S hS Y.1 Y.2)
+    [hL : ∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property
         (L j)]
-    (T : Finset (Fin d)) (N : Modules.{u, u} B S hS X.obj X.property) (q : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    (T : Finset (Fin d)) (N : Modules.{u, u} B S hS X.1 X.2) (q : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     letI := fun j => stacksIsInvertible_modulePullback_obj B S hS f (L j) (hM := hL j)
     ((modulePushforward B S hS f).rightDerived q).obj
-        (twistedModule B S hS X.obj X.property N (fun j => (modulePullback B S hS f).obj (L j))
+        (twistedModule B S hS X.1 X.2 N (fun j => (modulePullback B S hS f).obj (L j))
           fun j => if j ∈ T then 1 else 0) ≅
-      twistedModule B S hS Y.obj Y.property (((modulePushforward B S hS f).rightDerived q).obj N) L
+      twistedModule B S hS Y.1 Y.2 (((modulePushforward B S hS f).rightDerived q).obj N) L
         fun j => if j ∈ T then 1 else 0 := by
   intro _
   haveI := fun j => stacksIsInvertible_modulePullback_obj B S hS f (L j) (hM := hL j)
@@ -458,43 +416,39 @@ noncomputable def rightDerivedTwistedModuleIndicatorIso {d : ℕ} (f : X ⟶ Y)
 
 /-- **The projection formula for one twisting step at exponent `0` or `1`, in degree zero.** -/
 noncomputable def pushforwardTwistStepIndicatorIso (f : X ⟶ Y)
-    (L : Modules.{u, u} B S hS Y.obj Y.property)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).property L]
-    (b : Prop) [Decidable b] (N : Modules.{u, u} B S hS X.obj X.property) :
+    (L : Modules.{u, u} B S hS Y.1 Y.2)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property L]
+    (b : Prop) [Decidable b] (N : Modules.{u, u} B S hS X.1 X.2) :
     letI := stacksIsInvertible_modulePullback_obj B S hS f L (hM := hL)
     (modulePushforward B S hS f).obj
-        (twistStep B S hS X.obj X.property ((modulePullback B S hS f).obj L)
-            (if b then 1 else 0) N) ≅
-      twistStep B S hS Y.obj Y.property L (if
-          b then 1 else 0) ((modulePushforward B S hS f).obj N) := by
+        (twistStep B S hS X.1 X.2 ((modulePullback B S hS f).obj L) (if b then 1 else 0) N) ≅
+      twistStep B S hS Y.1 Y.2 L (if b then 1 else 0) ((modulePushforward B S hS f).obj N) := by
   haveI := stacksIsInvertible_modulePullback_obj B S hS f L (hM := hL)
   by_cases h : b
-  · simp only [ite_eq_left h]
+  · simp only [if_pos h]
     exact (modulePushforward B S hS f).mapIso
         (twistStepOneIso B S hS X ((modulePullback B S hS f).obj L) N) ≪≫
       (@pushforwardTensorRightIso B S hS _ _ f L hL).app N ≪≫
       (twistStepOneIso B S hS Y L _).symm
-  · simp only [ite_eq_right h]
+  · simp only [if_neg h]
     exact (modulePushforward B S hS f).mapIso
-        (twistStepZeroIso B S hS X.obj X.property ((modulePullback B S hS f).obj L) N) ≪≫
-      (twistStepZeroIso B S hS Y.obj Y.property L _).symm
+        (twistStepZeroIso B S hS X.1 X.2 ((modulePullback B S hS f).obj L) N) ≪≫
+      (twistStepZeroIso B S hS Y.1 Y.2 L _).symm
 
 /-- **The projection formula for a twist at an indicator exponent, in degree zero**:
 `f_*(𝒩 ⊗ ⨂_{j ∈ T} f^*L_j) ≅ f_*𝒩 ⊗ ⨂_{j ∈ T} L_j`. -/
 noncomputable def pushforwardTwistedModuleIndicatorIso {d : ℕ} (f : X ⟶ Y)
-    (L : Fin d → Modules.{u, u} B S hS Y.obj Y.property)
-    [hL : ∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O).property
+    (L : Fin d → Modules.{u, u} B S hS Y.1 Y.2)
+    [hL : ∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property
         (L j)]
-    (T : Finset (Fin d)) (N : Modules.{u, u} B S hS X.obj X.property) :
+    (T : Finset (Fin d)) (N : Modules.{u, u} B S hS X.1 X.2) :
     letI := fun j => stacksIsInvertible_modulePullback_obj B S hS f (L j) (hM := hL j)
     (modulePushforward B S hS f).obj
-        (twistedModule B S hS X.obj X.property N (fun j => (modulePullback B S hS f).obj (L j))
+        (twistedModule B S hS X.1 X.2 N (fun j => (modulePullback B S hS f).obj (L j))
           fun j => if j ∈ T then 1 else 0) ≅
-      twistedModule B S hS Y.obj Y.property ((modulePushforward B S hS f).obj N) L
+      twistedModule B S hS Y.1 Y.2 ((modulePushforward B S hS f).obj N) L
         fun j => if j ∈ T then 1 else 0 := by
   haveI := fun j => stacksIsInvertible_modulePullback_obj B S hS f (L j) (hM := hL j)
   exact twistedModuleMapIso B S hS (modulePushforward B S hS f) _ L _

@@ -14,7 +14,6 @@ import StacksFrontier.CategoryTheory.Sites.LocallySurjectiveBaseChange
 import StacksFrontier.CategoryTheory.Sites.Stack.StackBridge.ReverseEffective
 import all StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupSpaces.StackOfSheafTorsors
 import all StacksFrontier.CategoryTheory.Sites.Glueing.GlueingSheaves
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Effectivity of descent for torsors for a group object over a sheaf
@@ -200,14 +199,14 @@ private def fiberMapOver
     (g : Q.left ⟶ P.left) (hg : g ≫ P.hom = Q.hom ≫ yoneda.map f) :
     OverShriek.fiber (𝟙 (yoneda.obj V)) Q.hom ⟶
       (Over.map f).op ⋙ OverShriek.fiber (𝟙 (yoneda.obj U)) P.hom where
-  app W := ↾fun s => ⟨g.app _ s.val, by
-    change P.hom.app _ (g.app _ s.val) = W.unop.hom ≫ f
-    exact (congrArg (fun k => k.app (Opposite.op W.unop.left) s.val) hg).trans
-      (congrArg (· ≫ f) s.property)⟩
+  app W := ↾fun s => ⟨g.app _ s.1, by
+    change P.hom.app _ (g.app _ s.1) = W.unop.hom ≫ f
+    exact (congrArg (fun k => k.app (Opposite.op W.unop.left) s.1) hg).trans
+      (congrArg (· ≫ f) s.2)⟩
   naturality {W W'} k := by
     ext s
     apply Subtype.ext
-    exact g.naturality_apply k.unop.left.op s.val
+    exact g.naturality_apply k.unop.left.op s.1
 
 private theorem fiberMapOver_bijective
     {C : Type u₁} [Category.{v₁} C] {U V : C} (f : V ⟶ U)
@@ -216,8 +215,8 @@ private theorem fiberMapOver_bijective
     (W : (Over V)ᵒᵖ) : Function.Bijective ((fiberMapOver f P Q g hg.w).app W) := by
   let E := (evaluation Cᵒᵖ (Type v₁)).obj (Opposite.op W.unop.left)
   refine ⟨fun x y h => Subtype.ext (Types.ext_of_isPullback (hg.map E)
-    (congrArg Subtype.val h) (x.property.trans y.property.symm)), fun s => ?_⟩
-  obtain ⟨t, ht, ht'⟩ := Types.exists_of_isPullback (hg.map E) s.val W.unop.hom s.property
+    (congrArg Subtype.val h) (x.2.trans y.2.symm)), fun s => ?_⟩
+  obtain ⟨t, ht, ht'⟩ := Types.exists_of_isPullback (hg.map E) s.1 W.unop.hom s.2
   exact ⟨⟨t, ht'⟩, Subtype.ext ht⟩
 
 private noncomputable def fiberIsoOfPullback
@@ -707,11 +706,11 @@ section FiberSheaves
 open Opposite
 private def torsorFiberOver (U : AlgebraicGeometry.BigFppfOver 𝒞 S hS) :
     (projection G).Fiber U ⥤ Over (yoneda.obj U) where
-  obj T := Over.mk (normalizedProjection G T.val T.property)
-  map {T T'} φ := Over.homMk φ.val.map (by
-    have := φ.property
-    have hφ := CategoryTheory.IsHomLift.fac' (projection G) (𝟙 U) φ.val
-    have hp := hom_normalized_isPullback G T.property T'.property φ.val (𝟙 U) hφ
+  obj T := Over.mk (normalizedProjection G T.1 T.2)
+  map {T T'} φ := Over.homMk φ.1.map (by
+    have := φ.2
+    have hφ := CategoryTheory.IsHomLift.fac' (projection G) (𝟙 U) φ.1
+    have hp := hom_normalized_isPullback G T.2 T'.2 φ.1 (𝟙 U) hφ
     simpa using hp.w)
   map_id _ := by ext; rfl
   map_comp _ _ := by ext; rfl
@@ -720,7 +719,7 @@ private def torsorFiberSheaf (U : AlgebraicGeometry.BigFppfOver 𝒞 S hS) :
     (projection G).Fiber U ⥤
       Sheaf ((AlgebraicGeometry.BigFppfOver.topology 𝒞 S hS).over U) (Type u) :=
   ObjectProperty.lift _ (torsorFiberOver G U ⋙ OverShriek.fiberFunctor (𝟙 (yoneda.obj U)))
-    (fun T => torsorFiberPresheaf_isSheaf G T.val T.property)
+    (fun T => torsorFiberPresheaf_isSheaf G T.1 T.2)
 
 
 private def torsorFiberSheafPullbackIso
@@ -730,13 +729,13 @@ private def torsorFiberSheafPullbackIso
     (torsorFiberSheaf G V).obj (Functor.pullbackFiber (projection G) T f) ≅
       ((AlgebraicGeometry.BigFppfOver.topology 𝒞 S hS).overMapPullback (Type u) f).obj
         ((torsorFiberSheaf G U).obj T) := by
-  let φ := Functor.IsPreFibered.pullbackMap T.property f
+  let φ := Functor.IsPreFibered.pullbackMap T.2 f
   have hφ := CategoryTheory.IsHomLift.fac' (projection G) f φ
   have hp := hom_normalized_isPullback G
-    (Functor.IsPreFibered.pullbackObj_proj T.property f) T.property φ f hφ
+    (Functor.IsPreFibered.pullbackObj_proj T.2 f) T.2 φ f hφ
   let e := fiberIsoOfPullback f
-    (Over.mk (normalizedProjection G T.val T.property))
-    (Over.mk (normalizedProjection G _ (Functor.IsPreFibered.pullbackObj_proj T.property f)))
+    (Over.mk (normalizedProjection G T.1 T.2))
+    (Over.mk (normalizedProjection G _ (Functor.IsPreFibered.pullbackObj_proj T.2 f)))
     φ.map hp
   exact ⟨⟨e.hom⟩, ⟨e.inv⟩, Sheaf.hom_ext e.hom_inv_id, Sheaf.hom_ext e.inv_hom_id⟩
 
@@ -769,7 +768,7 @@ private theorem torsorFiberSheafPullbackIso_naturality
   ext W s
   apply Subtype.ext
   have hg := congrArg (fun φ => φ.map) (Functor.pullbackFiberHom_fac α f)
-  exact (congrArg (fun k => k s.val) (NatTrans.congr_app hg (op W.unop.left))).symm
+  exact (congrArg (fun k => k s.1) (NatTrans.congr_app hg (op W.unop.left))).symm
 
 private theorem torsorFiberSheafPullbackIso_comp
     [(projection G).IsFibered]
@@ -789,11 +788,11 @@ private theorem torsorFiberSheafPullbackIso_comp
   apply Subtype.ext
   have h := Functor.pullbackFiberCompIso'_hom_fac T f g (g ≫ f) rfl
   have hg := congrArg (fun φ => φ.map) h
-  have hs := congrArg (fun k => k s.val) (NatTrans.congr_app hg (op Z.unop.left))
-  change _ = T.val.total.left.map (𝟙 (op Z.unop.left))
+  have hs := congrArg (fun k => k s.1) (NatTrans.congr_app hg (op Z.unop.left))
+  change _ = T.1.total.left.map (𝟙 (op Z.unop.left))
     ((Functor.IsPreFibered.pullbackMap
-      (Functor.pullbackFiber (projection G) T f).property g ≫
-      Functor.IsPreFibered.pullbackMap T.property f).map.app (op Z.unop.left) s.val)
+      (Functor.pullbackFiber (projection G) T f).2 g ≫
+      Functor.IsPreFibered.pullbackMap T.2 f).map.app (op Z.unop.left) s.1)
   rw [CategoryTheory.Functor.map_id]
   exact hs
 
@@ -1028,7 +1027,7 @@ private theorem small_subcover
   let E : K.ZeroHypercover U := ⟨R.preZeroHypercover, by simpa using hR⟩
   let E' := E.restrictIndexOfSmall.{u₂}
   have he (j : E'.I₀) : Sieve.ofArrows V f (E'.f j) :=
-    hRf _ _ (Precoverage.ZeroHypercover.Small.restrictFun E j).property
+    hRf _ _ (Precoverage.ZeroHypercover.Small.restrictFun E j).2
   have hh (j : E'.I₀) : ∃ (i : I) (g : E'.X j ⟶ V i), g ≫ f i = E'.f j := by
     rcases he j with ⟨Y, g, k, ⟨i⟩, hk⟩
     exact ⟨i, g, hk⟩

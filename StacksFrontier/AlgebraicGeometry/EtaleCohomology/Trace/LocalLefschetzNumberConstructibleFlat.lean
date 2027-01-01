@@ -190,12 +190,6 @@ public def derivedRationalPointFrobenius (hcard : Fintype.card k = p ^ q)
   derivedEtaleModuleStalkEndo B X Λ (Stacks.Frobenius.rationalGeometricPoint kbar x)
     (rationalPointFrobeniusStalkFunctor.{u, w, r} B X Λ kbar p q hcard x)
 
-omit [∀ (S T : B.Scheme) (g : T ⟶ S),
-    ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous (ModuleCat.{w} Λ)
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{w} Λ)] in
 /-- On the class of a cochain complex of coefficient sheaves the Frobenius action on the derived
 stalk is the degreewise geometric Frobenius of the stalk complex. -/
 public theorem derivedRationalPointFrobenius_app_Q (hcard : Fintype.card k = p ^ q)
@@ -233,11 +227,11 @@ public def ctfStalkDatum (hcard : Fintype.card k = p ^ q)
     FrobeniusActionOnStalks.{r, w, u} Λ (rationalPoints f) where
   stalk x :=
     ⟨(derivedEtaleModuleStalkFunctor B X Λ
-        (Stacks.Frobenius.rationalGeometricPoint kbar x.val)).obj K,
+        (Stacks.Frobenius.rationalGeometricPoint kbar x.1)).obj K,
       derivedEtaleModuleStalk_isPerfect_of_isRepresentedByConstructibleFlatComplex
         B X Λ K hK _⟩
   frobeniusAction x :=
-    (derivedRationalPointFrobenius.{u, w, r} B X Λ kbar p q hcard x.val).app K
+    (derivedRationalPointFrobenius.{u, w, r} B X Λ kbar p q hcard x.1).app K
 
 /-- **Stacks, Tag 03TY: the local Lefschetz number of `K`.**  For a finite field `k` with `p ^ q`
 elements, an algebraically closed extension `k̄` of `k`, a scheme `X` over `k` with structure
@@ -287,10 +281,10 @@ public theorem localLefschetzNumberOfCtf_eq_sum (hcard : Fintype.card k = p ^ q)
     localLefschetzNumberOfCtf.{u, w, r} B X Λ kbar p q hcard f K hK =
       ∑ x : rationalPoints f, CategoryTheory.FilteredDerived.perfectDerivedTrace Λ
         ⟨(derivedEtaleModuleStalkFunctor B X Λ
-            (Stacks.Frobenius.rationalGeometricPoint kbar x.val)).obj K,
+            (Stacks.Frobenius.rationalGeometricPoint kbar x.1)).obj K,
           derivedEtaleModuleStalk_isPerfect_of_isRepresentedByConstructibleFlatComplex
             B X Λ K hK _⟩
-        ((derivedRationalPointFrobenius.{u, w, r} B X Λ kbar p q hcard x.val).app K) :=
+        ((derivedRationalPointFrobenius.{u, w, r} B X Λ kbar p q hcard x.1).app K) :=
   rfl
 
 end Stacks.EtaleCohomology

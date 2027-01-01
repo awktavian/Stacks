@@ -111,6 +111,7 @@ end SymmetricAlgebra
 
 namespace Stacks.SymTwistChart
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {X : Scheme.{u}} (E L : X.Modules)
 

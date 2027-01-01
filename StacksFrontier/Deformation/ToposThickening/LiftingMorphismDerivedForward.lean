@@ -34,7 +34,7 @@ records how it interacts with the base changes of **Stacks 08TX**: the rectangle
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.Sheaves.RingedToposModules (inverseImageModules)
 open Stacks.Cohomology.DerivedPullbackOfToposHom
@@ -48,7 +48,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace Deformation.ToposThickening.LiftingMorphismDerived
 
-variable {X Y : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
+variable {X Y : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
@@ -170,9 +170,9 @@ theorem liftConormalMap_comp_kernelConormalToModule :
     (compatibleHom_square g QC QD c h).symm U x
   have e₂ := Stacks.Sites.Conormal.conormalDesc_toAssociatedModule QD.reduction
     (ofTrivialBase (f.comp g) G).G QD.kernelIdentification U
-    ⟨h.hom.hom.app U x.val,
+    ⟨h.hom.hom.app U x.1,
       Stacks.Sites.Conormal.kernelIdeal_le_comap_square _ _ _ _
-        (Stacks.Sites.Conormal.hom_of_square (compatibleHom_square g QC QD c h).symm) U x.property⟩
+        (Stacks.Sites.Conormal.hom_of_square (compatibleHom_square g QC QD c h).symm) U x.2⟩
   have e₃ := Stacks.Sites.Conormal.conormalDesc_toAssociatedModule
     ((invImage g).map QC.reduction) (restrictedIdeal g G) (prescribedRestriction QC g c) U x
   refine ((congrArg (fun t ↦ QD.kernelConormalToModule.val.app U t) e₁).trans e₂).trans
@@ -284,7 +284,7 @@ private theorem transpose_single {𝒜 ℬ 𝒞 : Type*} [Category 𝒜] [Preadd
       HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
       HomologicalComplex.singleMapHomologicalComplex_inv_app_self,
       HomologicalComplex.singleMapHomologicalComplex_hom_app_self]
-    change (adj.homEquiv _ _).symm (_ ≫
+    show (adj.homEquiv _ _).symm (_ ≫
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) (-1)).map _).f (-1) ≫ _) =
       _ ≫ ((HomologicalComplex.single _ (ComplexShape.up ℤ) (-1)).map x).f (-1)
     rw [HomologicalComplex.single_map_f_self, HomologicalComplex.single_map_f_self]

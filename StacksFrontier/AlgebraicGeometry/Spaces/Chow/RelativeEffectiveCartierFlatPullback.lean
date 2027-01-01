@@ -121,80 +121,78 @@ pushed forward to `X`, the sum over the irreducible components of `Z` of δ-dime
 being reindexed by their images in `X`. -/
 theorem cycleClosedPushforward_vanishingLocus_eq_finsum_closedSubspaceCycle_mul
     (hs : AlgebraicGeometry.IsRegularSection
-      (structureCommRings D.site D.base D.base_mem ⟨Z.val.toFunctor, Z.property.1⟩)
-      (structureRingSheaf D.site D.base D.base_mem ⟨Z.val.toFunctor, Z.property.1⟩).property
-          s) {k : ℤ}
-    (hdim : deltaDimensionSubspace D sX hX Z.val Z.property ≤ ((k + 1 : ℤ) : EInt))
+      (structureCommRings D.site D.base D.base_mem ⟨Z.1.toFunctor, Z.2.1⟩)
+      (structureRingSheaf D.site D.base D.base_mem ⟨Z.1.toFunctor, Z.2.1⟩).property s) {k : ℤ}
+    (hdim : deltaDimensionSubspace D sX hX Z.1 Z.2 ≤ ((k + 1 : ℤ) : EInt))
     (F : IntegralClosedSubspace D.site D.base D.base_mem X →
       IntegralClosedSubspace D.site D.base D.base_mem X → ℤ)
-    (hF : ∀ V : IntegralClosedSubspace D.site D.base D.base_mem Z.val.toFunctor,
-      (closedSubspaceCycle D sX hX Z.val Z.property (k + 1) hdim).val
-          (closedSubspaceComponentImage D sX hX Z.val Z.property V) ≠ 0 →
-        F (closedSubspaceComponentImage D sX hX Z.val Z.property V) =
-          cycleClosedPushforward D hX.1 Z.property.1 (D.isDecentSpace_of_isGood sX hX) Z.property.2
-            (componentZeroCycleCoeff D (Z.val.ι ≫ sX) (isGood_closedSubspace D sX hX Z)
+    (hF : ∀ V : IntegralClosedSubspace D.site D.base D.base_mem Z.1.toFunctor,
+      (closedSubspaceCycle D sX hX Z.1 Z.2 (k + 1) hdim).1
+          (closedSubspaceComponentImage D sX hX Z.1 Z.2 V) ≠ 0 →
+        F (closedSubspaceComponentImage D sX hX Z.1 Z.2 V) =
+          cycleClosedPushforward D hX.1 Z.2.1 (D.isDecentSpace_of_isGood sX hX) Z.2.2
+            (componentZeroCycleCoeff D (Z.1.ι ≫ sX) (isGood_closedSubspace D sX hX Z)
               (closedSubspaceModuleRestrict D sX hX L Z) s k V
               (canonicalGeometricPoint D.site D.base D.base_mem _)))
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    cycleClosedPushforward D hX.1 Z.property.1 (D.isDecentSpace_of_isGood sX hX) Z.property.2
-        (cycleCoeffOfClosedSubspace D (Z.val.ι ≫ sX) (isGood_closedSubspace D sX hX Z)
-          (vanishingLocus D (Z.val.ι ≫ sX) (isGood_closedSubspace D sX hX Z)
-            (closedSubspaceModuleRestrict D sX hX L Z) s).val
-          (vanishingLocus D (Z.val.ι ≫ sX) (isGood_closedSubspace D sX hX Z)
-            (closedSubspaceModuleRestrict D sX hX L Z) s).property k
+    cycleClosedPushforward D hX.1 Z.2.1 (D.isDecentSpace_of_isGood sX hX) Z.2.2
+        (cycleCoeffOfClosedSubspace D (Z.1.ι ≫ sX) (isGood_closedSubspace D sX hX Z)
+          (vanishingLocus D (Z.1.ι ≫ sX) (isGood_closedSubspace D sX hX Z)
+            (closedSubspaceModuleRestrict D sX hX L Z) s).1
+          (vanishingLocus D (Z.1.ι ≫ sX) (isGood_closedSubspace D sX hX Z)
+            (closedSubspaceModuleRestrict D sX hX L Z) s).2 k
           (canonicalGeometricPoint D.site D.base D.base_mem _)) T =
       ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        (closedSubspaceCycle D sX hX Z.val Z.property (k + 1) hdim).val W * F W T := by
+        (closedSubspaceCycle D sX hX Z.1 Z.2 (k + 1) hdim).1 W * F W T := by
   classical
   have hXdec := D.isDecentSpace_of_isGood sX hX
   have hZg := isGood_closedSubspace D sX hX Z
   have hinvZ := isInvertible_modulePullback_obj D.site D.base D.base_mem
-    (closedSubspaceHom D.site D.base D.base_mem hX.1 Z.val Z.property) L
+    (closedSubspaceHom D.site D.base D.base_mem hX.1 Z.1 Z.2) L
     (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL)
   have hdimZ := deltaDimensionClosed_univ_closedSubspace_le D sX hX Z _ hdim
-  set α := closedSubspaceCycle D sX hX Z.val Z.property (k + 1) hdim with hα
-  set g : ComponentsOfDeltaDimension D (Z.val.ι ≫ sX) hZg (k + 1) →
+  set α := closedSubspaceCycle D sX hX Z.1 Z.2 (k + 1) hdim with hα
+  set g : ComponentsOfDeltaDimension D (Z.1.ι ≫ sX) hZg (k + 1) →
       IntegralClosedSubspace D.site D.base D.base_mem X :=
-    fun V => closedSubspaceComponentImage D sX hX Z.val Z.property V.val with hg
+    fun V => closedSubspaceComponentImage D sX hX Z.1 Z.2 V.1 with hg
   have hginj : Function.Injective g := fun V V' h => Subtype.ext
-    (IntegralClosedSubspace.injective_pushforward D.site D.base D.base_mem hX.1 Z.property.1 hXdec
-      Z.property.2 h)
+    (IntegralClosedSubspace.injective_pushforward D.site D.base D.base_mem hX.1 Z.2.1 hXdec
+      Z.2.2 h)
   -- the multiplicity of a component in `[Z]_{k+1}` read on `Z` and on `X`
-  have hn : ∀ V : ComponentsOfDeltaDimension D (Z.val.ι ≫ sX) hZg (k + 1),
-      fundamentalCycleCoeff D (Z.val.ι ≫ sX) hZg (k + 1)
-          (canonicalGeometricPoint D.site D.base D.base_mem _) V.val = α.val (g V) := fun V => by
+  have hn : ∀ V : ComponentsOfDeltaDimension D (Z.1.ι ≫ sX) hZg (k + 1),
+      fundamentalCycleCoeff D (Z.1.ι ≫ sX) hZg (k + 1)
+          (canonicalGeometricPoint D.site D.base D.base_mem _) V.1 = α.1 (g V) := fun V => by
     rw [hα, hg, closedSubspaceCycle_apply_closedSubspaceComponentImage,
       deltaDimension_closedSubspaceComponentImage]
     rfl
   rw [cycleCoeffOfClosedSubspace_vanishingLocus_eq_componentZeroCycleSumCoeff_of_isRegularSection
-    D (Z.val.ι ≫ sX) hZg _ s k hinvZ hs hdimZ]
-  refine (cycleClosedPushforward_finsum_mul D hX.1 Z.property.1 hXdec Z.property.2
-    (fun V : ComponentsOfDeltaDimension D (Z.val.ι ≫ sX) hZg (k + 1) =>
-      fundamentalCycleCoeff D (Z.val.ι ≫ sX) hZg (k + 1)
-        (canonicalGeometricPoint D.site D.base D.base_mem _) V.val)
-    (fun V => componentZeroCycleCoeff D (Z.val.ι ≫ sX) hZg
-      (closedSubspaceModuleRestrict D sX hX L Z) s k V.val
+    D (Z.1.ι ≫ sX) hZg _ s k hinvZ hs hdimZ]
+  refine (cycleClosedPushforward_finsum_mul D hX.1 Z.2.1 hXdec Z.2.2
+    (fun V : ComponentsOfDeltaDimension D (Z.1.ι ≫ sX) hZg (k + 1) =>
+      fundamentalCycleCoeff D (Z.1.ι ≫ sX) hZg (k + 1)
+        (canonicalGeometricPoint D.site D.base D.base_mem _) V.1)
+    (fun V => componentZeroCycleCoeff D (Z.1.ι ≫ sX) hZg
+      (closedSubspaceModuleRestrict D sX hX L Z) s k V.1
       (canonicalGeometricPoint D.site D.base D.base_mem _)) T).trans ?_
   -- reindex the sum over the components of `Z` by their images in `X`
-  rw [← finsum_mem_univ (fun W => α.val W * F W T),
-    finsum_mem_inter_support_eq' (fun W => α.val W * F W T) Set.univ (Set.range g) ?_,
+  rw [← finsum_mem_univ (fun W => α.1 W * F W T),
+    finsum_mem_inter_support_eq' (fun W => α.1 W * F W T) Set.univ (Set.range g) ?_,
     finsum_mem_range hginj]
   · refine finsum_congr fun V => ?_
     rw [hn V]
-    by_cases h0 : α.val (g V) = 0
+    by_cases h0 : α.1 (g V) = 0
     · rw [h0, zero_mul, zero_mul]
-    · rw [hF V.val h0]
+    · rw [hF V.1 h0]
   · intro W hW
     simp only [Set.mem_univ, true_iff]
-    have hW0 : α.val W ≠ 0 := left_ne_zero_of_mul hW
-    obtain ⟨V, hV⟩ : ∃ V, closedSubspaceComponentImage D sX hX Z.val Z.property V = W := by
+    have hW0 : α.1 W ≠ 0 := left_ne_zero_of_mul hW
+    obtain ⟨V, hV⟩ : ∃ V, closedSubspaceComponentImage D sX hX Z.1 Z.2 V = W := by
       by_contra h
       push Not at h
-      exact hW0 (closedSubspaceCycle_apply_eq_zero_of_forall_ne D sX hX Z.val Z.property (k + 1)
-          hdim W h)
-    have hVk : deltaDimension D (Z.val.ι ≫ sX) V = k + 1 := by
-      rw [← deltaDimension_closedSubspaceComponentImage D sX hX Z.val Z.property V, hV]
-      exact α.property.2 W hW0
+      exact hW0 (closedSubspaceCycle_apply_eq_zero_of_forall_ne D sX hX Z.1 Z.2 (k + 1) hdim W h)
+    have hVk : deltaDimension D (Z.1.ι ≫ sX) V = k + 1 := by
+      rw [← deltaDimension_closedSubspaceComponentImage D sX hX Z.1 Z.2 V, hV]
+      exact α.2.2 W hW0
     exact ⟨⟨V, isIrreducibleComponent_of_deltaDimension_eq D sX hX Z hdim V hVk, hVk⟩, hV⟩
 
 end AmbientZeroCycle
@@ -217,9 +215,9 @@ theorem isEffectiveCartierDivisor_preimage_ι_preimage
     IsEffectiveCartierDivisor D.site D.base D.base_mem
       ⟨(W.subspace.preimage p).toFunctor,
         (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY p W).1⟩
-      ⟨E.val.preimage (W.subspace.preimage p).ι,
-        isClosedSubspace_preimage D.site D.base D.base_mem _ E.val hX.1
-          (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY p W).1 E.property⟩ := by
+      ⟨E.1.preimage (W.subspace.preimage p).ι,
+        isClosedSubspace_preimage D.site D.base D.base_mem _ E.1 hX.1
+          (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY p W).1 E.2⟩ := by
   have hsq : IsPullback
       (ObjectProperty.homMk (W.subspace.fromPreimage p) :
         (⟨(W.subspace.preimage p).toFunctor,
@@ -276,19 +274,18 @@ components `W'` of `p^{-1}(W)`, none of which lies in `E`; its left-hand side is
 `E ∩ p^{-1}(W) = (p|_E)^{-1}(W)`. Both sides are compared after pushing forward to `X`. -/
 theorem finsum_flatPullbackMult_mul_gysinComponentCycle_sectionGysinRule (k : ℤ)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) (hW : deltaDimension D sY W = k + 1)
-    (T : IntegralClosedSubspace D.site D.base D.base_mem
-        (vanishingLocus D sX hX L s).val.toFunctor) :
+    (T : IntegralClosedSubspace D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor) :
     ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X,
         flatPullbackMult D sX hX sY hY p hbase (r + 1) hflat hr W W' *
           (gysinComponentCycle D sX (vanishingLocus D sX hX L s)
             (isGood_vanishingLocus D sX hX L s) (k + r + 1)
-            (sectionGysinRule D sX hX L s (k + r + 1) hL) W').val T =
-      flatPullbackMult D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
-        (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).val.ι ≫ p)
+            (sectionGysinRule D sX hX L s (k + r + 1) hL) W').1 T =
+      flatPullbackMult D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+        (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).1.ι ≫ p)
         (comp_structureMorphism_eq D _ sX sY _ p rfl hbase) r hE.2
         (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr _ hE) W T := by
   classical
-  have hEg : D.IsGood ((vanishingLocus D sX hX L s).val.ι ≫ sX) := isGood_vanishingLocus D sX hX L s
+  have hEg : D.IsGood ((vanishingLocus D sX hX L s).1.ι ≫ sX) := isGood_vanishingLocus D sX hX L s
   have hXdec := D.isDecentSpace_of_isGood sX hX
   have hLm : IsInvertibleModule (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) L :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL
@@ -298,107 +295,103 @@ theorem finsum_flatPullbackMult_mul_gysinComponentCycle_sectionGysinRule (k : �
   set Zc : ClosedSubspaces D.site D.base D.base_mem X :=
     ⟨W.subspace.preimage p, isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY p W⟩
     with hZcdef
-  have hZg : D.IsGood (Zc.val.ι ≫ sX) := isGood_closedSubspace D sX hX Zc
-  have hdim : deltaDimensionSubspace D sX hX Zc.val Zc.property ≤ (((k + r + 1) +
-      1 : ℤ) : EInt) := by
+  have hZg : D.IsGood (Zc.1.ι ≫ sX) := isGood_closedSubspace D sX hX Zc
+  have hdim : deltaDimensionSubspace D sX hX Zc.1 Zc.2 ≤ (((k + r + 1) + 1 : ℤ) : EInt) := by
     have h := deltaDimensionSubspace_preimage_integralClosedSubspace_le D sX hX sY hY p hbase
       (r + 1) hflat hr W
     rwa [hW, heq] at h
   set sZ : (closedSubspaceModuleRestrict D sX hX L Zc).sections :=
     modulePullbackSections D.site D.base D.base_mem
-      (closedSubspaceHom D.site D.base D.base_mem hX.1 Zc.val Zc.property) L s with hsZdef
-  have hZ0 : vanishingLocus D (Zc.val.ι ≫ sX) hZg (closedSubspaceModuleRestrict D sX hX L Zc) sZ =
-      ⟨(vanishingLocus D sX hX L s).val.preimage Zc.val.ι,
-        isClosedSubspace_preimage D.site D.base D.base_mem _ (vanishingLocus D sX hX L s).val hX.1
-          Zc.property.1 (vanishingLocus D sX hX L s).property⟩ :=
+      (closedSubspaceHom D.site D.base D.base_mem hX.1 Zc.1 Zc.2) L s with hsZdef
+  have hZ0 : vanishingLocus D (Zc.1.ι ≫ sX) hZg (closedSubspaceModuleRestrict D sX hX L Zc) sZ =
+      ⟨(vanishingLocus D sX hX L s).1.preimage Zc.1.ι,
+        isClosedSubspace_preimage D.site D.base D.base_mem _ (vanishingLocus D sX hX L s).1 hX.1
+          Zc.2.1 (vanishingLocus D sX hX L s).2⟩ :=
     zeroScheme_modulePullbackSections D.site D.base D.base_mem ⟨X, hX.1⟩
-      ⟨Zc.val.toFunctor,
-          Zc.property.1⟩ L hL s (closedSubspaceHom D.site D.base D.base_mem hX.1 Zc.val Zc.property)
+      ⟨Zc.1.toFunctor, Zc.2.1⟩ L hL s (closedSubspaceHom D.site D.base D.base_mem hX.1 Zc.1 Zc.2)
   have hinvZ := isInvertible_modulePullback_obj D.site D.base D.base_mem
-    (closedSubspaceHom D.site D.base D.base_mem hX.1 Zc.val Zc.property) L hL
+    (closedSubspaceHom D.site D.base D.base_mem hX.1 Zc.1 Zc.2) L hL
   have hs : AlgebraicGeometry.IsRegularSection
-      (structureCommRings D.site D.base D.base_mem ⟨Zc.val.toFunctor, Zc.property.1⟩)
-      (structureRingSheaf D.site D.base D.base_mem
-          ⟨Zc.val.toFunctor, Zc.property.1⟩).property sZ := by
-    have hC : IsEffectiveCartierDivisor D.site D.base D.base_mem ⟨Zc.val.toFunctor, Zc.property.1⟩
-        (vanishingLocus D (Zc.val.ι ≫ sX) hZg (closedSubspaceModuleRestrict D sX hX L Zc) sZ) := by
+      (structureCommRings D.site D.base D.base_mem ⟨Zc.1.toFunctor, Zc.2.1⟩)
+      (structureRingSheaf D.site D.base D.base_mem ⟨Zc.1.toFunctor, Zc.2.1⟩).property sZ := by
+    have hC : IsEffectiveCartierDivisor D.site D.base D.base_mem ⟨Zc.1.toFunctor, Zc.2.1⟩
+        (vanishingLocus D (Zc.1.ι ≫ sX) hZg (closedSubspaceModuleRestrict D sX hX L Zc) sZ) := by
       rw [hZ0]
       exact isEffectiveCartierDivisor_preimage_ι_preimage D sX hX sY hY p _ hE W
     exact isRegularSection_of_isEffectiveCartierDivisor_zeroScheme D.site D.base D.base_mem
-      ⟨Zc.val.toFunctor, Zc.property.1⟩ _ sZ hinvZ hC
+      ⟨Zc.1.toFunctor, Zc.2.1⟩ _ sZ hinvZ hC
   -- the multiplicities of `p^*[W]` are the coefficients of `[p^{-1}(W)]_{k+r+2}`
   have hm : ∀ W', flatPullbackMult D sX hX sY hY p hbase (r + 1) hflat hr W W' =
-      (closedSubspaceCycle D sX hX Zc.val Zc.property (k + r + 1 + 1) hdim).val W' := by
+      (closedSubspaceCycle D sX hX Zc.1 Zc.2 (k + r + 1 + 1) hdim).1 W' := by
     intro W'
-    change cycleCoeffOfClosedSubspace D sX hX (W.subspace.preimage p) _
+    show cycleCoeffOfClosedSubspace D sX hX (W.subspace.preimage p) _
         (deltaDimension D sY W + ((r + 1 : ℕ) : ℤ)) _ W' =
       cycleCoeffOfClosedSubspace D sX hX (W.subspace.preimage p) _ (k + r + 1 + 1) _ W'
     rw [hW, heq]
   -- the multiplicities of `(p|_E)^*[W]` are the coefficients of `[E ∩ p^{-1}(W)]_{k+r+1}`
-  have hmE : ∀ T', flatPullbackMult D ((vanishingLocus D sX hX L s).val.ι ≫ sX) hEg sY hY
-      ((vanishingLocus D sX hX L s).val.ι ≫ p)
+  have hmE : ∀ T', flatPullbackMult D ((vanishingLocus D sX hX L s).1.ι ≫ sX) hEg sY hY
+      ((vanishingLocus D sX hX L s).1.ι ≫ p)
       (comp_structureMorphism_eq D _ sX sY _ p rfl hbase) r hE.2
       (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr _ hE) W T' =
-      cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).val.ι ≫ sX) hEg
-        (Zc.val.preimage (vanishingLocus D sX hX L s).val.ι)
-        (isClosedSubspace_preimage D.site D.base D.base_mem _ Zc.val hX.1 hEg.1 Zc.property)
+      cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).1.ι ≫ sX) hEg
+        (Zc.1.preimage (vanishingLocus D sX hX L s).1.ι)
+        (isClosedSubspace_preimage D.site D.base D.base_mem _ Zc.1 hX.1 hEg.1 Zc.2)
         (k + r + 1) (canonicalGeometricPoint D.site D.base D.base_mem _) T' := by
     intro T'
-    change cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).val.ι ≫ sX) hEg
-        (W.subspace.preimage ((vanishingLocus D sX hX L s).val.ι ≫ p)) _
+    show cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).1.ι ≫ sX) hEg
+        (W.subspace.preimage ((vanishingLocus D sX hX L s).1.ι ≫ p)) _
         (deltaDimension D sY W + (r : ℤ)) _ T' = _
     rw [hW, heq']
     rfl
   -- it suffices to compare the pushforwards to `X`
-  suffices key : cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).property.1 hXdec
-      (vanishingLocus D sX hX L s).property.2
+  suffices key : cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).2.1 hXdec
+      (vanishingLocus D sX hX L s).2.2
       (fun T' => ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X,
         flatPullbackMult D sX hX sY hY p hbase (r + 1) hflat hr W W' *
           (gysinComponentCycle D sX (vanishingLocus D sX hX L s) hEg (k + r + 1)
-            (sectionGysinRule D sX hX L s (k + r + 1) hL) W').val T') =
-      cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).property.1 hXdec
-        (vanishingLocus D sX hX L s).property.2
-        (cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).val.ι ≫ sX) hEg
-          (Zc.val.preimage (vanishingLocus D sX hX L s).val.ι)
-          (isClosedSubspace_preimage D.site D.base D.base_mem _ Zc.val hX.1 hEg.1 Zc.property)
+            (sectionGysinRule D sX hX L s (k + r + 1) hL) W').1 T') =
+      cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).2.1 hXdec
+        (vanishingLocus D sX hX L s).2.2
+        (cycleCoeffOfClosedSubspace D ((vanishingLocus D sX hX L s).1.ι ≫ sX) hEg
+          (Zc.1.preimage (vanishingLocus D sX hX L s).1.ι)
+          (isClosedSubspace_preimage D.site D.base D.base_mem _ Zc.1 hX.1 hEg.1 Zc.2)
           (k + r + 1) (canonicalGeometricPoint D.site D.base D.base_mem _)) by
     have h := congrFun key
       (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
-        (vanishingLocus D sX hX L s).property.1 hXdec (vanishingLocus D sX hX L s).property.2 T)
+        (vanishingLocus D sX hX L s).2.1 hXdec (vanishingLocus D sX hX L s).2.2 T)
     rw [cycleClosedPushforward_apply_pushforward, cycleClosedPushforward_apply_pushforward] at h
     rw [h, hmE]
   funext T'
-  rw [cycleClosedPushforward_finsum_mul D hX.1 (vanishingLocus D sX hX L s).property.1 hXdec
-      (vanishingLocus D sX hX L s).property.2]
+  rw [cycleClosedPushforward_finsum_mul D hX.1 (vanishingLocus D sX hX L s).2.1 hXdec
+      (vanishingLocus D sX hX L s).2.2]
   simp_rw [hm]
   rw [← cycleClosedPushforward_vanishingLocus_eq_finsum_closedSubspaceCycle_mul D sX hX L hLm Zc sZ
-    hs hdim (fun W' => cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).property.1 hXdec
-      (vanishingLocus D sX hX L s).property.2
-          (gysinComponentCycle D sX (vanishingLocus D sX hX L s) hEg
-        (k + r + 1) (sectionGysinRule D sX hX L s (k + r + 1) hL) W').val) ?_ T']
+    hs hdim (fun W' => cycleClosedPushforward D hX.1 (vanishingLocus D sX hX L s).2.1 hXdec
+      (vanishingLocus D sX hX L s).2.2 (gysinComponentCycle D sX (vanishingLocus D sX hX L s) hEg
+        (k + r + 1) (sectionGysinRule D sX hX L s (k + r + 1) hL) W').1) ?_ T']
   · -- the cycle of `E ∩ p^{-1}(W)`, read on `p^{-1}(W)` and on `E`
-    have hd₁ : deltaDimensionSubspace D (Zc.val.ι ≫ sX) hZg
-        ((vanishingLocus D sX hX L s).val.preimage Zc.val.ι)
-        (isClosedSubspace_preimage D.site D.base D.base_mem _ (vanishingLocus D sX hX L s).val hX.1
-          Zc.property.1 (vanishingLocus D sX hX L s).property) ≤ ((k + r + 1 : ℤ) : EInt) := by
+    have hd₁ : deltaDimensionSubspace D (Zc.1.ι ≫ sX) hZg
+        ((vanishingLocus D sX hX L s).1.preimage Zc.1.ι)
+        (isClosedSubspace_preimage D.site D.base D.base_mem _ (vanishingLocus D sX hX L s).1 hX.1
+          Zc.2.1 (vanishingLocus D sX hX L s).2) ≤ ((k + r + 1 : ℤ) : EInt) := by
       have h := deltaDimensionSubspace_vanishingLocus_closedSubspaceModuleRestrict_le D sX hX L Zc
         hLm sZ hs hdim
       rw [hZ0] at h
       exact h
-    have hd₂ : deltaDimensionSubspace D ((vanishingLocus D sX hX L s).val.ι ≫ sX) hEg
-        (Zc.val.preimage (vanishingLocus D sX hX L s).val.ι)
-        (isClosedSubspace_preimage D.site D.base D.base_mem _ Zc.val hX.1 hEg.1 Zc.property) ≤
+    have hd₂ : deltaDimensionSubspace D ((vanishingLocus D sX hX L s).1.ι ≫ sX) hEg
+        (Zc.1.preimage (vanishingLocus D sX hX L s).1.ι)
+        (isClosedSubspace_preimage D.site D.base D.base_mem _ Zc.1 hX.1 hEg.1 Zc.2) ≤
           ((k + r + 1 : ℤ) : EInt) := by
       have h := deltaDimensionSubspace_preimage_integralClosedSubspace_le D
-        ((vanishingLocus D sX hX L s).val.ι ≫ sX) hEg sY hY ((vanishingLocus D sX hX L s).val.ι ≫ p)
+        ((vanishingLocus D sX hX L s).1.ι ≫ sX) hEg sY hY ((vanishingLocus D sX hX L s).1.ι ≫ p)
         (comp_structureMorphism_eq D _ sX sY _ p rfl hbase) r hE.2
         (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr _ hE) W
       rwa [hW, heq'] at h
     have key := congrFun (congrArg Subtype.val
-      (cycleGroupClosedPushforward_closedSubspaceCycle_eq_of_iso D sX hX Zc.property.2
-        (vanishingLocus D sX hX L s).property.2 _ hZg _ hEg rfl rfl _ _ _ _
-        (Subfunctor.preimageιIso Zc.val (vanishingLocus D sX hX L s).val)
-        (Subfunctor.preimageιIso_hom_comp_ι Zc.val (vanishingLocus D sX hX L s).val) (k + r + 1)
+      (cycleGroupClosedPushforward_closedSubspaceCycle_eq_of_iso D sX hX Zc.2.2
+        (vanishingLocus D sX hX L s).2.2 _ hZg _ hEg rfl rfl _ _ _ _
+        (Subfunctor.preimageιIso Zc.1 (vanishingLocus D sX hX L s).1)
+        (Subfunctor.preimageιIso_hom_comp_ι Zc.1 (vanishingLocus D sX hX L s).1) (k + r + 1)
         hd₁ hd₂)) T'
     refine Eq.trans ?_ key
     rw [cycleCoeffOfClosedSubspace_congr_subfunctor D _ hZg _ _ _ (congrArg Subtype.val hZ0)]
@@ -406,17 +399,16 @@ theorem finsum_flatPullbackMult_mul_gysinComponentCycle_sectionGysinRule (k : �
   · -- the summand of Stacks 0EQL at a component is the Gysin component of its image
     intro V hV
     have hmW : flatPullbackMult D sX hX sY hY p hbase (r + 1) hflat hr W
-        (closedSubspaceComponentImage D sX hX Zc.val Zc.property V) ≠ 0 := by
+        (closedSubspaceComponentImage D sX hX Zc.1 Zc.2 V) ≠ 0 := by
       rw [hm]
       exact hV
     have hWE := not_le_of_flatPullbackMult_ne_zero D sX hX sY hY p hbase r hflat hr _ hE W _ hmW
-    have hW'd : deltaDimension D sX (closedSubspaceComponentImage D sX hX Zc.val Zc.property V) =
-        k + r + 1 + 1 := (closedSubspaceCycle D sX hX Zc.val Zc.property (k + r + 1 + 1)
-            hdim).property.2 _ hV
+    have hW'd : deltaDimension D sX (closedSubspaceComponentImage D sX hX Zc.1 Zc.2 V) =
+        k + r + 1 + 1 := (closedSubspaceCycle D sX hX Zc.1 Zc.2 (k + r + 1 + 1) hdim).2.2 _ hV
     rw [gysinComponentCycle_of_not_le D sX (vanishingLocus D sX hX L s) hEg (k + r + 1) _ hW'd hWE]
-    change (closedSubspaceCyclePushforward D sX hX (vanishingLocus D sX hX L s) (k + r + 1)
+    show (closedSubspaceCyclePushforward D sX hX (vanishingLocus D sX hX L s) (k + r + 1)
       (gysinIntersectionCycle D sX hX (vanishingLocus D sX hX L s) hEg (k + r + 1) _ hW'd
-        hWE)).val = _
+        hWE)).1 = _
     rw [← integralClosedSubspacePushforward_closedSubspaceCycle_preimage_eq_gysinIntersectionCycle
       D sX hX (vanishingLocus D sX hX L s) hEg _ (isGood_integralClosedSubspace D sX hX _)
         (k + r + 1) hW'd hWE,
@@ -426,15 +418,15 @@ theorem finsum_flatPullbackMult_mul_gysinComponentCycle_sectionGysinRule (k : �
       (cycleCoeffOfClosedSubspace_congr_subfunctor D _ _ _ _ _ ?_)
     have h1 := congrArg Subtype.val
       (zeroScheme_closedSubspaceComponentImageSection D sX hX L Zc hLm sZ V)
-    have hι : (closedSubspaceComponentImageHom D sX hX Zc V).hom ≫ Zc.val.ι =
-        (closedSubspaceComponentImage D sX hX Zc.val Zc.property V).subspace.ι :=
+    have hι : (closedSubspaceComponentImageHom D sX hX Zc V).hom ≫ Zc.1.ι =
+        (closedSubspaceComponentImage D sX hX Zc.1 Zc.2 V).subspace.ι :=
       congrArg (fun m => m.hom)
         (closedSubspaceComponentImageHom_comp_closedSubspaceHom D sX hX Zc V)
     refine Eq.trans ?_ h1.symm
-    change _ = (vanishingLocus D (Zc.val.ι ≫ sX) hZg (closedSubspaceModuleRestrict D sX hX L Zc)
-      sZ).val.preimage (closedSubspaceComponentImageHom D sX hX Zc V).hom
+    show _ = (vanishingLocus D (Zc.1.ι ≫ sX) hZg (closedSubspaceModuleRestrict D sX hX L Zc)
+      sZ).1.preimage (closedSubspaceComponentImageHom D sX hX Zc V).hom
     rw [hZ0]
-    change _ = ((vanishingLocus D sX hX L s).val.preimage Zc.val.ι).preimage
+    show _ = ((vanishingLocus D sX hX L s).1.preimage Zc.1.ι).preimage
         (closedSubspaceComponentImageHom D sX hX Zc V).hom
     rw [← Subfunctor.preimage_comp, hι]
 
@@ -447,8 +439,8 @@ theorem gysinCycleMap_sectionGysinRule_flatPullbackMap (k : ℤ) (α : CycleGrou
         (k + r + 1) (sectionGysinRule D sX hX L s (k + r + 1) hL)
         (flatPullbackMap D sX hX sY hY p hbase (r + 1) hflat hr (k + 1) (k + r + 1 + 1)
           (by push_cast; ring) α) =
-      flatPullbackMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
-        (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).val.ι ≫ p)
+      flatPullbackMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+        (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).1.ι ≫ p)
         (comp_structureMorphism_eq D _ sX sY _ p rfl hbase) r hE.2
         (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr _ hE) (k + 1) (k + r + 1)
         (by ring) α :=
@@ -463,10 +455,10 @@ theorem sectionRefinedGysin_flatPullbackMap (k : ℤ) (α : CycleGroup D sY (k +
     sectionRefinedGysin.{v} D sX hX L s (k + r + 1) hL
         (flatPullbackMap D sX hX sY hY p hbase (r + 1) hflat hr (k + 1) (k + r + 1 + 1)
           (by push_cast; ring) α) =
-      chowClass.{v} D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
+      chowClass.{v} D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
         (isGood_vanishingLocus D sX hX L s) (k + r + 1)
-        (flatPullbackMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
-          (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).val.ι ≫ p)
+        (flatPullbackMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+          (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).1.ι ≫ p)
           (comp_structureMorphism_eq D _ sX sY _ p rfl hbase) r hE.2
           (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr _ hE) (k + 1) (k + r + 1)
           (by ring) α) :=
@@ -481,12 +473,12 @@ theorem canonicalFirstChernCap_flatPullbackMap (k : ℤ) (α : CycleGroup D sY (
         (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL) (k + r + 1)
         (flatPullbackMap D sX hX sY hY p hbase (r + 1) hflat hr (k + 1) (k + r + 1 + 1)
           (by push_cast; ring) α) =
-      chowGroupClosedPushforward.{max (u + 1) v} D sX hX (vanishingLocus D sX hX L s).val
-        (vanishingLocus D sX hX L s).property (k + r + 1)
-        (chowClass.{max (u + 1) v} D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
+      chowGroupClosedPushforward.{max (u + 1) v} D sX hX (vanishingLocus D sX hX L s).1
+        (vanishingLocus D sX hX L s).2 (k + r + 1)
+        (chowClass.{max (u + 1) v} D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s) (k + r + 1)
-          (flatPullbackMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
-            (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).val.ι ≫ p)
+          (flatPullbackMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+            (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).1.ι ≫ p)
             (comp_structureMorphism_eq D _ sX sY _ p rfl hbase) r hE.2
             (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr _ hE) (k + 1) (k + r + 1)
             (by ring) α)) := by
@@ -498,16 +490,16 @@ embeddings of Stacks 0ENK: the class of the identity of cycles
 `AlgebraicGeometry.Space.gysinCycleMap_sectionGysinRule_flatPullbackMap`. -/
 theorem chowClassCanonical_gysinCycleMap_sectionGysinRule_flatPullbackMap (k : ℤ)
     (α : CycleGroup D sY (k + 1)) :
-    chowClassCanonical.{v} D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
+    chowClassCanonical.{v} D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
         (isGood_vanishingLocus D sX hX L s) (k + r + 1)
         (gysinCycleMap D sX (vanishingLocus D sX hX L s) (isGood_vanishingLocus D sX hX L s)
           (k + r + 1) (sectionGysinRule D sX hX L s (k + r + 1) hL)
           (flatPullbackMap D sX hX sY hY p hbase (r + 1) hflat hr (k + 1) (k + r + 1 + 1)
             (by push_cast; ring) α)) =
-      chowClassCanonical.{v} D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
+      chowClassCanonical.{v} D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
         (isGood_vanishingLocus D sX hX L s) (k + r + 1)
-        (flatPullbackMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
-          (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).val.ι ≫ p)
+        (flatPullbackMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+          (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).1.ι ≫ p)
           (comp_structureMorphism_eq D _ sX sY _ p rfl hbase) r hE.2
           (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr _ hE) (k + 1) (k + r + 1)
           (by ring) α) :=
@@ -530,8 +522,8 @@ theorem chowClassCanonical_firstChernCapCycleMap_flatPullbackMap (k : ℤ)
             (by push_cast; ring) α)) =
       chowClassCanonical.{max (u + 1) v} D sX hX (k + r + 1)
         (closedSubspaceCyclePushforward D sX hX (vanishingLocus D sX hX L s) (k + r + 1)
-          (flatPullbackMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
-            (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).val.ι ≫ p)
+          (flatPullbackMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+            (isGood_vanishingLocus D sX hX L s) sY hY ((vanishingLocus D sX hX L s).1.ι ≫ p)
             (comp_structureMorphism_eq D _ sX sY _ p rfl hbase) r hE.2
             (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr _ hE) (k + 1) (k + r + 1)
             (by ring) α)) := by
@@ -622,8 +614,8 @@ theorem canonicalFirstChernCap_canonicalSection_flatPullbackMap (k : ℤ)
       chowGroupClosedPushforward.{max (u + 1) v} D sX hX
         (vanishingLocus D sX hX
           (associatedInvertibleSheaf D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)
-          (canonicalSection D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)).val
-        (vanishingLocus D sX hX _ _).property (k + r + 1)
+          (canonicalSection D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)).1
+        (vanishingLocus D sX hX _ _).2 (k + r + 1)
         (chowClass.{max (u + 1) v} D (_ ≫ sX) (isGood_vanishingLocus D sX hX _ _) (k + r + 1)
           (flatPullbackMap D (_ ≫ sX) (isGood_vanishingLocus D sX hX _ _) sY hY (_ ≫ p)
             (comp_structureMorphism_eq D _ sX sY _ p rfl hbase) r
@@ -732,7 +724,7 @@ Chow groups of that locus being zero. -/
 theorem sectionRefinedGysin_eq_zero_of_isEmpty_points
     (L : Modules.{u, u} D.site D.base D.base_mem X hX.1) (s : L.sections)
     (hL : IsInvertibleSheaf D sX hX L)
-    [IsEmpty (points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)] (k : ℤ)
+    [IsEmpty (points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)] (k : ℤ)
     (β : CycleGroup D sX (k + 1)) : sectionRefinedGysin.{v} D sX hX L s k hL β = 0 := by
   refine (sectionRefinedGysin_apply D sX hX L s k hL β).1.trans ?_
   rw [CycleGroup.eq_zero_of_isEmpty_points D _ inferInstance (gysinCycleMap _ _ _ _ _ _ β),
@@ -748,10 +740,10 @@ private theorem isEmpty_points_and_cycleGroup_canonicalSection_eq_zero
         ⟨Y, hY.1⟩) Dv) :
     IsEmpty (points D.site D.base D.base_mem (vanishingLocus D sX hX
         (associatedInvertibleSheaf D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)
-        (canonicalSection D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)).val.toFunctor) ∧
+        (canonicalSection D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)).1.toFunctor) ∧
     ∀ (n : ℤ) (β : CycleGroup D ((vanishingLocus D sX hX
         (associatedInvertibleSheaf D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)
-        (canonicalSection D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)).val.ι ≫ sX) n), β = 0 := by
+        (canonicalSection D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)).1.ι ≫ sX) n), β = 0 := by
   have := isEmpty_points_of_isRelativeEffectiveCartierDivisor D.site D.base D.base_mem _
     (isLocallyOfFiniteType_of_comp D.site D.base D.base_mem hX.1 hY.1 D.isAlgebraicSpace p sY
       (hbase ▸ hX.2.2)) hr₀ _
@@ -772,7 +764,7 @@ theorem flatPullbackMap_canonicalSection_eq_zero_of_hasRelativeDimension_zero
         ⟨Y, hY.1⟩) Dv) (k : ℤ) (α : CycleGroup D sY (k + 1)) :
     (∀ (n : ℤ) (β : CycleGroup D ((vanishingLocus D sX hX
         (associatedInvertibleSheaf D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)
-        (canonicalSection D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)).val.ι ≫ sX) n), β = 0) ∧
+        (canonicalSection D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)).1.ι ≫ sX) n), β = 0) ∧
     sectionRefinedGysin.{v} D sX hX
         (associatedInvertibleSheaf D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)
         (canonicalSection D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1) k
@@ -817,7 +809,7 @@ theorem chowClassCanonical_flatPullbackMap_canonicalSection_eq_zero_of_hasRelati
         ⟨Y, hY.1⟩) Dv) (k : ℤ) (α : CycleGroup D sY (k + 1)) :
     (∀ (n : ℤ) (β : CycleGroup D ((vanishingLocus D sX hX
         (associatedInvertibleSheaf D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)
-        (canonicalSection D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)).val.ι ≫ sX) n), β = 0) ∧
+        (canonicalSection D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)).1.ι ≫ sX) n), β = 0) ∧
     chowClassCanonical.{v} D (_ ≫ sX) (isGood_vanishingLocus D sX hX _ _) k
         (gysinCycleMap D sX (vanishingLocus D sX hX
             (associatedInvertibleSheaf D.site D.base D.base_mem ⟨X, hX.1⟩ Dv hDv.1)

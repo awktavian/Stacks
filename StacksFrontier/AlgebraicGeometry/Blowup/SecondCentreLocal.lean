@@ -57,58 +57,58 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 `Z'`, and write the pullback of `a` to the chart at `b` as `h · b` and the pullback of `x` as
 `bᵐ · w`. Then a power of `h` carries `w` into `Z'`. -/
 theorem exists_pow_mul_mem_ideal_of_chart (Z' : (blowUp I).IdealSheafData)
-    (U : X.affineOpens) (a b : I.ideal U) {m : ℕ} {x : Γ(X, U.val)}
-    {y : Γ(blowUp I, (blowUpChartOpen I U a).val)}
+    (U : X.affineOpens) (a b : I.ideal U) {m : ℕ} {x : Γ(X, U.1)}
+    {y : Γ(blowUp I, (blowUpChartOpen I U a).1)}
     (hy : y ∈ Z'.ideal (blowUpChartOpen I U a))
-    (hxy : y * (blowUpChartMap I U a).hom (a : Γ(X, U.val)) ^ m = (blowUpChartMap I U a).hom x)
-    (h w : Γ(blowUp I, (blowUpChartOpen I U b).val))
-    (hh : (blowUpChartMap I U b).hom (a : Γ(X, U.val))
-      = h * (blowUpChartMap I U b).hom (b : Γ(X, U.val)))
+    (hxy : y * (blowUpChartMap I U a).hom (a : Γ(X, U.1)) ^ m = (blowUpChartMap I U a).hom x)
+    (h w : Γ(blowUp I, (blowUpChartOpen I U b).1))
+    (hh : (blowUpChartMap I U b).hom (a : Γ(X, U.1))
+      = h * (blowUpChartMap I U b).hom (b : Γ(X, U.1)))
     (hw : (blowUpChartMap I U b).hom x
-      = (blowUpChartMap I U b).hom (b : Γ(X, U.val)) ^ m * w) :
+      = (blowUpChartMap I U b).hom (b : Γ(X, U.1)) ^ m * w) :
     ∃ N : ℕ, h ^ N * w ∈ Z'.ideal (blowUpChartOpen I U b) := by
   classical
-  have hDWb : (blowUp I).basicOpen h ≤ (blowUpChartOpen I U b).val := (blowUp I).basicOpen_le h
-  have hDWa : (blowUp I).basicOpen h ≤ (blowUpChartOpen I U a).val :=
+  have hDWb : (blowUp I).basicOpen h ≤ (blowUpChartOpen I U b).1 := (blowUp I).basicOpen_le h
+  have hDWa : (blowUp I).basicOpen h ≤ (blowUpChartOpen I U a).1 :=
     basicOpen_le_blowUpChartOpen I U b a h hh
-  have hDaff : IsAffineOpen ((blowUp I).basicOpen h) := (blowUpChartOpen I U b).property.basicOpen h
+  have hDaff : IsAffineOpen ((blowUp I).basicOpen h) := (blowUpChartOpen I U b).2.basicOpen h
   set rb := (blowUp I).presheaf.map (homOfLE hDWb).op
   set ra := (blowUp I).presheaf.map (homOfLE hDWa).op
-  have hcompat : ∀ r : Γ(X, U.val), rb.hom ((blowUpChartMap I U b).hom r)
+  have hcompat : ∀ r : Γ(X, U.1), rb.hom ((blowUpChartMap I U b).hom r)
       = ra.hom ((blowUpChartMap I U a).hom r) := by
     intro r
     have e1 : blowUpChartMap I U b ≫ rb
-        = (blowUpToBase I).appLE U.val ((blowUp I).basicOpen h)
+        = (blowUpToBase I).appLE U.1 ((blowUp I).basicOpen h)
           (hDWb.trans (blowUpChartOpen_le I U b)) := Scheme.Hom.appLE_map _ _ _
     have e2 : blowUpChartMap I U a ≫ ra
-        = (blowUpToBase I).appLE U.val ((blowUp I).basicOpen h)
+        = (blowUpToBase I).appLE U.1 ((blowUp I).basicOpen h)
           (hDWb.trans (blowUpChartOpen_le I U b)) := Scheme.Hom.appLE_map _ _ _
     exact congrArg (fun φ => φ.hom r) (e1.trans e2.symm)
-  have hkey : rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.val))) ^ m * rb.hom w
-      = rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.val))) ^ m
+  have hkey : rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.1))) ^ m * rb.hom w
+      = rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.1))) ^ m
         * (rb.hom h ^ m * ra.hom y) := by
-    have hleft : rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.val))) ^ m * rb.hom w
+    have hleft : rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.1))) ^ m * rb.hom w
         = ra.hom ((blowUpChartMap I U a).hom x) := by
       rw [← map_pow, ← map_mul, ← hw, hcompat]
-    have hright : rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.val))) ^ m
+    have hright : rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.1))) ^ m
           * (rb.hom h ^ m * ra.hom y)
         = ra.hom ((blowUpChartMap I U a).hom x) := by
-      have hstep : rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.val))) ^ m * rb.hom h ^ m
-          = ra.hom ((blowUpChartMap I U a).hom (a : Γ(X, U.val))) ^ m := by
+      have hstep : rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.1))) ^ m * rb.hom h ^ m
+          = ra.hom ((blowUpChartMap I U a).hom (a : Γ(X, U.1))) ^ m := by
         rw [← mul_pow, ← map_mul,
-          mul_comm ((blowUpChartMap I U b).hom (b : Γ(X, U.val))) h, ← hh, hcompat]
+          mul_comm ((blowUpChartMap I U b).hom (b : Γ(X, U.1))) h, ← hh, hcompat]
       rw [← hxy, map_mul, map_pow, ← hstep]
       ring
     rw [hleft, hright]
   have : IsLocalization.Away h Γ(blowUp I, (blowUp I).basicOpen h) :=
-    (blowUpChartOpen I U b).property.isLocalization_basicOpen h
-  have hnzd : rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.val)))
+    (blowUpChartOpen I U b).2.isLocalization_basicOpen h
+  have hnzd : rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.1)))
       ∈ nonZeroDivisors Γ(blowUp I, (blowUp I).basicOpen h) :=
     IsLocalization.map_nonZeroDivisors_le (Submonoid.powers h) _
       ⟨_, blowUpChartMap_self_mem_nonZeroDivisors I U b, rfl⟩
   have hcancel : rb.hom w = rb.hom h ^ m * ra.hom y := by
     have hsub : (rb.hom w - (rb.hom h ^ m * ra.hom y))
-        * rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.val))) ^ m = 0 := by
+        * rb.hom ((blowUpChartMap I U b).hom (b : Γ(X, U.1))) ^ m = 0 := by
       rw [sub_mul, mul_comm (rb.hom w), mul_comm (rb.hom h ^ m * ra.hom y), hkey, sub_self]
     exact sub_eq_zero.mp ((mem_nonZeroDivisors_iff.mp (pow_mem hnzd m)).2 _ hsub)
   have hyD : ra.hom y ∈ Z'.ideal ⟨(blowUp I).basicOpen h, hDaff⟩ := by
@@ -130,18 +130,18 @@ generator with the ideal of `Z'`. -/
 theorem ideal_exceptionalPow_mul (Z' : (blowUp I).IdealSheafData) (U : X.affineOpens)
     (b : I.ideal U) (d : ℕ) :
     ((exceptionalIdeal I) ^ d * Z').ideal (blowUpChartOpen I U b)
-      = Ideal.span {(blowUpChartMap I U b).hom (b : Γ(X, U.val)) ^ d}
+      = Ideal.span {(blowUpChartMap I U b).hom (b : Γ(X, U.1)) ^ d}
         * Z'.ideal (blowUpChartOpen I U b) := by
-  change ((exceptionalIdeal I).ideal (blowUpChartOpen I U b)) ^ d
+  show ((exceptionalIdeal I).ideal (blowUpChartOpen I U b)) ^ d
       * Z'.ideal (blowUpChartOpen I U b) = _
   rw [ideal_exceptionalIdeal_blowUpChartOpen, Ideal.span_singleton_pow]
 
 /-- The pullback of a section of the centre to a chart lies in the ideal generated by the
 exceptional generator there. -/
-theorem blowUpChartMap_mem_span (U : X.affineOpens) (b : I.ideal U) (r : Γ(X, U.val))
+theorem blowUpChartMap_mem_span (U : X.affineOpens) (b : I.ideal U) (r : Γ(X, U.1))
     (hr : r ∈ I.ideal U) :
     (blowUpChartMap I U b).hom r
-      ∈ Ideal.span {(blowUpChartMap I U b).hom (b : Γ(X, U.val))} := by
+      ∈ Ideal.span {(blowUpChartMap I U b).hom (b : Γ(X, U.1))} := by
   rw [← ideal_exceptionalIdeal_blowUpChartOpen I U b,
     show (exceptionalIdeal I).ideal (blowUpChartOpen I U b)
       = (I.ideal U).map (blowUpChartMap I U b).hom from
@@ -154,23 +154,23 @@ pullback to the chart at `a` is `aᵈ · y` and whose pullback to the chart at a
 prescribed finite family lies in `Eᵈ · Z'`. -/
 theorem exists_secondCentreGenerator (Z' : (blowUp I).IdealSheafData) (U : X.affineOpens)
     (A : Finset (I.ideal U)) (a : I.ideal U)
-    (y : Γ(blowUp I, (blowUpChartOpen I U a).val))
+    (y : Γ(blowUp I, (blowUpChartOpen I U a).1))
     (hy : y ∈ Z'.ideal (blowUpChartOpen I U a)) :
-    ∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d → ∃ t : Γ(X, U.val), t ∈ (I.ideal U) ^ d ∧
+    ∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d → ∃ t : Γ(X, U.1), t ∈ (I.ideal U) ^ d ∧
       (blowUpChartMap I U a).hom t
-        = (blowUpChartMap I U a).hom (a : Γ(X, U.val)) ^ d * y ∧
+        = (blowUpChartMap I U a).hom (a : Γ(X, U.1)) ^ d * y ∧
       ∀ b ∈ A, (blowUpChartMap I U b).hom t ∈
         ((exceptionalIdeal I) ^ d * Z').ideal (blowUpChartOpen I U b) := by
   classical
   obtain ⟨m, x, hx, hxy⟩ := exists_mem_pow_mul_eq_blowUpChartMap I U a y
-  have hdata : ∀ b : I.ideal U, ∃ (N : ℕ) (h w : Γ(blowUp I, (blowUpChartOpen I U b).val)),
-      (blowUpChartMap I U b).hom (a : Γ(X, U.val))
-          = h * (blowUpChartMap I U b).hom (b : Γ(X, U.val)) ∧
+  have hdata : ∀ b : I.ideal U, ∃ (N : ℕ) (h w : Γ(blowUp I, (blowUpChartOpen I U b).1)),
+      (blowUpChartMap I U b).hom (a : Γ(X, U.1))
+          = h * (blowUpChartMap I U b).hom (b : Γ(X, U.1)) ∧
         (blowUpChartMap I U b).hom x
-          = (blowUpChartMap I U b).hom (b : Γ(X, U.val)) ^ m * w ∧
+          = (blowUpChartMap I U b).hom (b : Γ(X, U.1)) ^ m * w ∧
         h ^ N * w ∈ Z'.ideal (blowUpChartOpen I U b) := by
     intro b
-    obtain ⟨h, hh⟩ := Ideal.mem_span_singleton'.mp (blowUpChartMap_mem_span I U b _ a.property)
+    obtain ⟨h, hh⟩ := Ideal.mem_span_singleton'.mp (blowUpChartMap_mem_span I U b _ a.2)
     obtain ⟨w, hw⟩ := exists_mul_eq_blowUpChartMap_of_mem_pow I U b hx
     obtain ⟨N, hN⟩ := exists_pow_mul_mem_ideal_of_chart I Z' U a b hy hxy h w hh.symm hw
     exact ⟨N, h, w, hh.symm, hw, hN⟩
@@ -178,13 +178,13 @@ theorem exists_secondCentreGenerator (Z' : (blowUp I).IdealSheafData) (U : X.aff
   refine ⟨m + A.sup N, fun d hd => ?_⟩
   have hsplit : ∀ {R : Type u} [CommRing R] (z : R), z ^ d = z ^ (d - m) * z ^ m :=
     fun z => (pow_sub_mul_pow z (by omega)).symm
-  refine ⟨(a : Γ(X, U.val)) ^ (d - m) * x, ?_, ?_, fun b hb => ?_⟩
-  · have := Ideal.mul_mem_mul (Ideal.pow_mem_pow a.property (d - m)) hx
+  refine ⟨(a : Γ(X, U.1)) ^ (d - m) * x, ?_, ?_, fun b hb => ?_⟩
+  · have := Ideal.mul_mem_mul (Ideal.pow_mem_pow a.2 (d - m)) hx
     rwa [← pow_add, Nat.sub_add_cancel (by omega)] at this
   · rw [map_mul, map_pow, ← hxy, hsplit]
     ring
-  · have hmul : (blowUpChartMap I U b).hom ((a : Γ(X, U.val)) ^ (d - m) * x)
-        = (blowUpChartMap I U b).hom (b : Γ(X, U.val)) ^ d * (h b ^ (d - m) * w b) := by
+  · have hmul : (blowUpChartMap I U b).hom ((a : Γ(X, U.1)) ^ (d - m) * x)
+        = (blowUpChartMap I U b).hom (b : Γ(X, U.1)) ^ d * (h b ^ (d - m) * w b) := by
       rw [map_mul, map_pow, hh b, hw b, mul_pow, hsplit]
       ring
     rw [hmul, ideal_exceptionalPow_mul]
@@ -199,14 +199,14 @@ with `y` a section of `Z'` on the chart at `a`. -/
 private theorem exists_secondCentreGenerators_of_finset (Z' : (blowUp I).IdealSheafData)
     (U : X.affineOpens)
     (A : Finset (I.ideal U))
-    (J : Finset ((a : I.ideal U) × Γ(blowUp I, (blowUpChartOpen I U a).val)))
+    (J : Finset ((a : I.ideal U) × Γ(blowUp I, (blowUpChartOpen I U a).1)))
     (hJ : ∀ j ∈ J, j.2 ∈ Z'.ideal (blowUpChartOpen I U j.1)) :
-    ∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d → ∃ G : Finset Γ(X, U.val),
+    ∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d → ∃ G : Finset Γ(X, U.1),
       (∀ t ∈ G, t ∈ (I.ideal U) ^ d) ∧
       (∀ b ∈ A, ∀ t ∈ G, (blowUpChartMap I U b).hom t ∈
         ((exceptionalIdeal I) ^ d * Z').ideal (blowUpChartOpen I U b)) ∧
-      (∀ j ∈ J, (blowUpChartMap I U j.1).hom (j.1 : Γ(X, U.val)) ^ d * j.2 ∈
-        Ideal.span ((fun t => (blowUpChartMap I U j.1).hom t) '' (G : Set Γ(X, U.val)))) := by
+      (∀ j ∈ J, (blowUpChartMap I U j.1).hom (j.1 : Γ(X, U.1)) ^ d * j.2 ∈
+        Ideal.span ((fun t => (blowUpChartMap I U j.1).hom t) '' (G : Set Γ(X, U.1)))) := by
   classical
   induction J using Finset.induction_on with
   | empty => exact ⟨0, fun d _ => ⟨∅, by simp, by simp, by simp⟩⟩
@@ -237,20 +237,20 @@ degrees `d` there is a finite set of sections of `Iᵈ` over `U` whose pullbacks
 on every chart of a prescribed finite family, and generate `Eᵈ · Z'` on each of them. -/
 theorem exists_secondCentreGenerators (Z' : (blowUp I).IdealSheafData) (hZ' : Z'.IsFiniteType)
     (U : X.affineOpens) (A : Finset (I.ideal U)) :
-    ∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d → ∃ G : Finset Γ(X, U.val),
+    ∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d → ∃ G : Finset Γ(X, U.1),
       (∀ t ∈ G, t ∈ (I.ideal U) ^ d) ∧
       (∀ b ∈ A, ∀ t ∈ G, (blowUpChartMap I U b).hom t ∈
         ((exceptionalIdeal I) ^ d * Z').ideal (blowUpChartOpen I U b)) ∧
       (∀ b ∈ A, ((exceptionalIdeal I) ^ d * Z').ideal (blowUpChartOpen I U b) ≤
-        Ideal.span ((fun t => (blowUpChartMap I U b).hom t) '' (G : Set Γ(X, U.val)))) := by
+        Ideal.span ((fun t => (blowUpChartMap I U b).hom t) '' (G : Set Γ(X, U.1)))) := by
   classical
-  have hgen : ∀ b : I.ideal U, ∃ Y : Finset Γ(blowUp I, (blowUpChartOpen I U b).val),
-      Ideal.span (Y : Set Γ(blowUp I, (blowUpChartOpen I U b).val))
+  have hgen : ∀ b : I.ideal U, ∃ Y : Finset Γ(blowUp I, (blowUpChartOpen I U b).1),
+      Ideal.span (Y : Set Γ(blowUp I, (blowUpChartOpen I U b).1))
         = Z'.ideal (blowUpChartOpen I U b) := fun b => hZ' _
   choose Y hY using hgen
   obtain ⟨d₀, hd₀⟩ := exists_secondCentreGenerators_of_finset I Z' U A
     (A.biUnion fun b => (Y b).image fun y => (⟨b, y⟩ :
-      (a : I.ideal U) × Γ(blowUp I, (blowUpChartOpen I U a).val))) (by
+      (a : I.ideal U) × Γ(blowUp I, (blowUpChartOpen I U a).1))) (by
     intro j hj
     obtain ⟨b, hb, hj'⟩ := Finset.mem_biUnion.mp hj
     obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hj'
@@ -268,16 +268,16 @@ theorem exists_secondCentreGenerators (Z' : (blowUp I).IdealSheafData) (hZ' : Z'
 /-- A finite generating family of the centre over an affine open, containing the zero section. -/
 theorem exists_finset_span_eq (hI : I.IsFiniteType) (U : X.affineOpens) :
     ∃ A : Finset (I.ideal U), (0 : I.ideal U) ∈ A ∧
-      Ideal.span ((fun a : I.ideal U => (a : Γ(X, U.val))) '' (A : Set (I.ideal U)))
+      Ideal.span ((fun a : I.ideal U => (a : Γ(X, U.1))) '' (A : Set (I.ideal U)))
         = I.ideal U := by
   classical
   obtain ⟨s, hs⟩ := hI U
   have hsub : ∀ z ∈ s, z ∈ I.ideal U := fun z hz => by rw [← hs]; exact Ideal.subset_span hz
-  refine ⟨insert 0 (s.attach.image fun x => (⟨x.val, hsub x.val x.property⟩ : I.ideal U)),
+  refine ⟨insert 0 (s.attach.image fun x => (⟨x.1, hsub x.1 x.2⟩ : I.ideal U)),
     Finset.mem_insert_self _ _, le_antisymm ?_ ?_⟩
   · refine Ideal.span_le.mpr ?_
     rintro z ⟨c, hc, rfl⟩
-    exact c.property
+    exact c.2
   · refine hs.ge.trans (Ideal.span_le.mpr fun z hz => ?_)
     refine Ideal.subset_span ⟨⟨z, hsub z hz⟩, ?_, rfl⟩
     exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨⟨z, hz⟩, Finset.mem_attach _ _, rfl⟩)

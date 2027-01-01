@@ -41,7 +41,7 @@ open CategoryTheory CategoryTheory.Limits
 
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberCategory
-  CategoryTheory.Functor.Fiber.fiberInclusion
+  CategoryTheory.Functor.Fiber.fiberInclusion CategoryTheory.Limits.PullbackCone.mk
   CategoryTheory.Limits.CategoricalPullback.CatCommSqOver.toFunctorToCategoricalPullback
   PushforwardFunctor.toFunctor SquareComparisonFunctor.toFunctor
 
@@ -51,7 +51,7 @@ universe u v w u₁ v₁
 private noncomputable def fiberIsoOfCocartesian
     {X : Type u₁} [Category.{v₁} X] {C : Type u} [Category.{v} C] {q : X ⥤ C}
     {A B : C} {x : q.Fiber A} {y z : q.Fiber B}
-    (f : A ⟶ B) (a : x.val ⟶ y.val) (b : x.val ⟶ z.val)
+    (f : A ⟶ B) (a : x.1 ⟶ y.1) (b : x.1 ⟶ z.1)
     (ha : q.IsStronglyCocartesian f a) (hb : q.IsStronglyCocartesian f b) : y ≅ z := by
   haveI : q.IsStronglyCocartesian f a := ha
   haveI : q.IsStronglyCocartesian f b := hb
@@ -118,7 +118,7 @@ private noncomputable def map_cone_isLimit {x₁ x₂ x : X} {f₁ : x₁ ⟶ x}
 private noncomputable def pushforwardChoiceOfCofibered
     (hp : IsCofiberedInGroupoids p) {A B : C} (f : A ⟶ B) : PushforwardChoice p f := by
   classical
-  choose y a ha using fun x : p.Fiber A => exists_pushforward hp f x.val x.property
+  choose y a ha using fun x : p.Fiber A => exists_pushforward hp f x.1 x.2
   exact ⟨fun x => ⟨y x, IsHomLift.codomain_eq p f (a x)⟩, a,
     fun x => isStronglyCocartesian_of_isCofiberedInGroupoids hp f (a x) (ha x)⟩
 
@@ -128,16 +128,16 @@ private lemma exists_pushforwardFunctor (hp : IsCofiberedInGroupoids p) {A B : C
   exact ⟨Q.source⟩
 
 private lemma fiber_ext_of_cocartesian
-    {A B : C} {z : X} {x y : p.Fiber B} (f : A ⟶ B) (a : z ⟶ x.val)
-    (ha : p.IsStronglyCocartesian f a) (g h : x ⟶ y) (heq : a ≫ g.val = a ≫ h.val) : g = h := by
-  have := g.property
-  have := h.property
-  exact Functor.Fiber.hom_ext (Functor.IsCocartesian.ext p f a g.val h.val heq)
+    {A B : C} {z : X} {x y : p.Fiber B} (f : A ⟶ B) (a : z ⟶ x.1)
+    (ha : p.IsStronglyCocartesian f a) (g h : x ⟶ y) (heq : a ≫ g.1 = a ≫ h.1) : g = h := by
+  have := g.2
+  have := h.2
+  exact Functor.Fiber.hom_ext (Functor.IsCocartesian.ext p f a g.1 h.1 heq)
 
 private lemma fiber_iso_exists (hp : IsCofiberedInGroupoids p)
     {A B : C} {z : X} {x y : p.Fiber B} (f : A ⟶ B)
-    (a : z ⟶ x.val) (b : z ⟶ y.val) [p.IsHomLift f a] [p.IsHomLift f b] :
-    ∃ e : x ≅ y, a ≫ e.hom.val = b := by
+    (a : z ⟶ x.1) (b : z ⟶ y.1) [p.IsHomLift f a] [p.IsHomLift f b] :
+    ∃ e : x ≅ y, a ≫ e.hom.1 = b := by
   have ha := isStronglyCocartesian_of_isCofiberedInGroupoids hp f a inferInstance
   have hb := isStronglyCocartesian_of_isCofiberedInGroupoids hp f b inferInstance
   exact ⟨fiberIsoOfCocartesian (x := ⟨z, IsHomLift.domain_eq p f a⟩) f a b ha hb,
@@ -159,8 +159,8 @@ variable {C : Type u} [Category.{v} C] {X : Type u₁} [Category.{v₁} X]
 private lemma comparison_w (y : p.Fiber P)
     (t : CategoricalPullback Qf₁.toFunctor Qf₂.toFunctor)
     (a : P₁.obj y ⟶ t.fst) (b : P₂.obj y ⟶ t.snd)
-    (h : (P₁.inclusion y ≫ a.val) ≫ (F₁.inclusion t.fst ≫ t.iso.hom.val) =
-      (P₂.inclusion y ≫ b.val) ≫ F₂.inclusion t.snd) :
+    (h : (P₁.inclusion y ≫ a.1) ≫ (F₁.inclusion t.fst ≫ t.iso.hom.1) =
+      (P₂.inclusion y ≫ b.1) ≫ F₂.inclusion t.snd) :
     Qf₁.map a ≫ t.iso.hom = K.squareIso.hom.app y ≫ Qf₂.map b := by
   have := P₁.cocartesian y
   have := F₁.cocartesian (P₁.obj y)
@@ -176,10 +176,10 @@ private lemma comparison_w (y : p.Fiber P)
       (Functor.Fiber.fiberInclusion.map (K.squareIso.hom.app y) ≫
         Functor.Fiber.fiberInclusion.map (Qf₂.map b))
   calc
-    _ = (P₁.inclusion y ≫ a.val) ≫ (F₁.inclusion t.fst ≫ t.iso.hom.val) := by
+    _ = (P₁.inclusion y ≫ a.1) ≫ (F₁.inclusion t.fst ≫ t.iso.hom.1) := by
       simpa only [Category.assoc, Functor.Fiber.fiberInclusion] using
-        congrArg (fun q => P₁.inclusion y ≫ q ≫ t.iso.hom.val) ha
-    _ = (P₂.inclusion y ≫ b.val) ≫ F₂.inclusion t.snd := h
+        congrArg (fun q => P₁.inclusion y ≫ q ≫ t.iso.hom.1) ha
+    _ = (P₂.inclusion y ≫ b.1) ≫ F₂.inclusion t.snd := h
     _ = (P₂.inclusion y ≫ F₂.inclusion (P₂.obj y)) ≫
         Functor.Fiber.fiberInclusion.map (Qf₂.map b) := by
       simpa only [Category.assoc, Functor.Fiber.fiberInclusion] using
@@ -192,9 +192,9 @@ private lemma comparison_w (y : p.Fiber P)
 
 private lemma comparison_obj_iso_of_cone (hp : IsCofiberedInGroupoids p)
     (y : p.Fiber P) (t : CategoricalPullback Qf₁.toFunctor Qf₂.toFunctor)
-    (a : y.val ⟶ t.fst.val) (b : y.val ⟶ t.snd.val)
+    (a : y.1 ⟶ t.fst.1) (b : y.1 ⟶ t.snd.1)
     [p.IsHomLift p₁ a] [p.IsHomLift p₂ b]
-    (h : a ≫ (F₁.inclusion t.fst ≫ t.iso.hom.val) = b ≫ F₂.inclusion t.snd) :
+    (h : a ≫ (F₁.inclusion t.fst ≫ t.iso.hom.1) = b ≫ F₂.inclusion t.snd) :
     Nonempty (K.toFunctor.obj y ≅ t) := by
   have := P₁.cocartesian y
   have := P₂.cocartesian y
@@ -206,13 +206,13 @@ private lemma comparison_obj_iso_of_cone (hp : IsCofiberedInGroupoids p)
 /-- The cone of the fibre inclusions over `y` maps to a limit cone under `p`. -/
 private lemma comparison_map_cone_isLimit (hP : IsPullback p₁ p₂ f₁ f₂) (y : p.Fiber P) :
     Nonempty (IsLimit ((PullbackCone.mk (P₁.inclusion y) (P₂.inclusion y) (K.compatibility y) :
-      PullbackCone (F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).val)
+      PullbackCone (F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).1)
         (F₂.inclusion (P₂.obj y))).map p)) := by
   have := (P₁.cocartesian y).toIsHomLift
   have := (P₂.cocartesian y).toIsHomLift
   have := (F₁.cocartesian (P₁.obj y)).toIsHomLift
   have := (F₂.cocartesian (P₂.obj y)).toIsHomLift
-  have : p.IsHomLift (𝟙 A) (K.squareIso.hom.app y).val := (K.squareIso.hom.app y).property
+  have : p.IsHomLift (𝟙 A) (K.squareIso.hom.app y).1 := (K.squareIso.hom.app y).2
   exact ⟨map_cone_isLimit _ (map_isPullback_of_lifts hP (P₁.inclusion y) (P₂.inclusion y) _ _)⟩
 
 end Comparison
@@ -232,11 +232,11 @@ private lemma comparison_cone_isLimit_of_satisfiesRS
     {Qf₁ : PushforwardFunctor F₁} {Qf₂ : PushforwardFunctor F₂}
     (K : SquareComparisonFunctor p p₁ p₂ f₁ f₂ P₁ P₂ F₁ F₂ Qp₁ Qp₂ Qf₁ Qf₂) (y : p.Fiber P) :
     Nonempty (IsLimit (PullbackCone.mk (P₁.inclusion y) (P₂.inclusion y) (K.compatibility y) :
-      PullbackCone (F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).val)
+      PullbackCone (F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).1)
         (F₂.inclusion (P₂.obj y)))) := by
   have := (F₁.cocartesian (P₁.obj y)).toIsHomLift
   have := (F₂.cocartesian (P₂.obj y)).toIsHomLift
-  have : p.IsHomLift (𝟙 A) (K.squareIso.hom.app y).val := (K.squareIso.hom.app y).property
+  have : p.IsHomLift (𝟙 A) (K.squareIso.hom.app y).1 := (K.squareIso.hom.app y).2
   exact isLimit_of_map_isLimit hRS _ _ _
     (surjective_map_of_lift p f₂ (F₂.inclusion (P₂.obj y)) hf₂) (comparison_map_cone_isLimit K hP y)
 
@@ -261,12 +261,12 @@ private lemma comparison_fullFaithful_of_satisfiesRS
     have hP₂ : p.IsHomLift p₂ (P₂.inclusion y) := (P₂.cocartesian y).toIsHomLift
     obtain ⟨hc⟩ := comparison_cone_isLimit_of_satisfiesRS hRS hP hf₂ K y
     obtain ⟨hcbase⟩ := comparison_map_cone_isLimit K hP y
-    let d₁ := F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).val
+    let d₁ := F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).1
     let d₂ := F₂.inclusion (P₂.obj y)
     let c : PullbackCone d₁ d₂ :=
       PullbackCone.mk (P₁.inclusion y) (P₂.inclusion y) (K.compatibility y)
-    let l₁ : x.val ⟶ (P₁.obj y).val := P₁.inclusion x ≫ i₁.map g.fst
-    let l₂ : x.val ⟶ (P₂.obj y).val := P₂.inclusion x ≫ i₂.map g.snd
+    let l₁ : x.1 ⟶ (P₁.obj y).1 := P₁.inclusion x ≫ i₁.map g.fst
+    let l₂ : x.1 ⟶ (P₂.obj y).1 := P₂.inclusion x ≫ i₂.map g.snd
     have hl : l₁ ≫ d₁ = l₂ ≫ d₂ := by
       dsimp only [l₁, l₂, d₁, d₂]
       have hn₁ : F₁.inclusion (P₁.obj x) ≫ iA.map (Qf₁.map g.fst) =
@@ -289,33 +289,32 @@ private lemma comparison_fullFaithful_of_satisfiesRS
     have hlift₁ : p.IsHomLift p₁ l₁ := by
       dsimp only [l₁]
       exact @IsHomLift.comp_lift_id_right' _ _ _ _ p _ _ _ _ _ p₁
-        (P₁.inclusion x) (P₁.cocartesian x).toIsHomLift A₁ (i₁.map g.fst) g.fst.property
+        (P₁.inclusion x) (P₁.cocartesian x).toIsHomLift A₁ (i₁.map g.fst) g.fst.2
     have hlift₂ : p.IsHomLift p₂ l₂ := by
       dsimp only [l₂]
       exact @IsHomLift.comp_lift_id_right' _ _ _ _ p _ _ _ _ _ p₂
-        (P₂.inclusion x) (P₂.cocartesian x).toIsHomLift A₂ (i₂.map g.snd) g.snd.property
-    have hm_base : p.map m = eqToHom (x.property.trans y.property.symm) := by
+        (P₂.inclusion x) (P₂.cocartesian x).toIsHomLift A₂ (i₂.map g.snd) g.snd.2
+    have hm_base : p.map m = eqToHom (x.2.trans y.2.symm) := by
       apply PullbackCone.IsLimit.hom_ext hcbase
       · change p.map m ≫ p.map (P₁.inclusion y) =
-          eqToHom (x.property.trans y.property.symm) ≫ p.map (P₁.inclusion y)
+          eqToHom (x.2.trans y.2.symm) ≫ p.map (P₁.inclusion y)
         calc
           p.map m ≫ p.map (P₁.inclusion y) = p.map (m ≫ P₁.inclusion y) :=
             (Functor.map_comp p m (P₁.inclusion y)).symm
           _ = p.map l₁ := congrArg p.map hm₁
-          _ = eqToHom (x.property.trans y.property.symm) ≫ p.map (P₁.inclusion y) := by
+          _ = eqToHom (x.2.trans y.2.symm) ≫ p.map (P₁.inclusion y) := by
             rw [IsHomLift.fac' p p₁ l₁, IsHomLift.fac' p p₁ (P₁.inclusion y)]
             simp
       · change p.map m ≫ p.map (P₂.inclusion y) =
-          eqToHom (x.property.trans y.property.symm) ≫ p.map (P₂.inclusion y)
+          eqToHom (x.2.trans y.2.symm) ≫ p.map (P₂.inclusion y)
         calc
           p.map m ≫ p.map (P₂.inclusion y) = p.map (m ≫ P₂.inclusion y) :=
             (Functor.map_comp p m (P₂.inclusion y)).symm
           _ = p.map l₂ := congrArg p.map hm₂
-          _ = eqToHom (x.property.trans y.property.symm) ≫ p.map (P₂.inclusion y) := by
+          _ = eqToHom (x.2.trans y.2.symm) ≫ p.map (P₂.inclusion y) := by
             rw [IsHomLift.fac' p p₂ l₂, IsHomLift.fac' p p₂ (P₂.inclusion y)]
             simp
-    have : p.IsHomLift (𝟙 P) m :=
-      IsHomLift.of_fac' p (𝟙 P) m x.property y.property (by rw [hm_base]; simp)
+    have : p.IsHomLift (𝟙 P) m := IsHomLift.of_fac' p (𝟙 P) m x.2 y.2 (by rw [hm_base]; simp)
     let m₀ : x ⟶ y := Functor.Fiber.homMk p P m
     refine ⟨m₀, ?_⟩
     apply CategoricalPullback.Hom.ext
@@ -338,38 +337,37 @@ private lemma exists_fiber_cone
     {P A₁ A₂ A : C} {p₁ : P ⟶ A₁} {p₂ : P ⟶ A₂} {f₁ : A₁ ⟶ A} {f₂ : A₂ ⟶ A}
     (hP : IsPullback p₁ p₂ f₁ f₂)
     {x₁ : p.Fiber A₁} {x₂ : p.Fiber A₂} {x : p.Fiber A}
-    (d₁ : x₁.val ⟶ x.val) (d₂ : x₂.val ⟶ x.val) [p.IsHomLift f₁ d₁] [p.IsHomLift f₂ d₂]
+    (d₁ : x₁.1 ⟶ x.1) (d₂ : x₂.1 ⟶ x.1) [p.IsHomLift f₁ d₁] [p.IsHomLift f₂ d₂]
     (c : PullbackCone d₁ d₂) (hc : IsLimit (c.map p)) :
-    ∃ (y : p.Fiber P) (a : y.val ⟶ x₁.val) (b : y.val ⟶ x₂.val),
+    ∃ (y : p.Fiber P) (a : y.1 ⟶ x₁.1) (b : y.1 ⟶ x₂.1),
       p.IsHomLift p₁ a ∧ p.IsHomLift p₂ b ∧ a ≫ d₁ = b ≫ d₂ := by
   classical
-  have hc' : IsPullback (p.map c.fst ≫ eqToHom x₁.property) (p.map c.snd ≫ eqToHom x₂.property)
-      f₁ f₂ := by
-    apply (IsPullback.of_isLimit hc).of_iso (Iso.refl _) (eqToIso x₁.property)
-      (eqToIso x₂.property) (eqToIso x.property)
+  have hc' : IsPullback (p.map c.fst ≫ eqToHom x₁.2) (p.map c.snd ≫ eqToHom x₂.2) f₁ f₂ := by
+    apply (IsPullback.of_isLimit hc).of_iso (Iso.refl _) (eqToIso x₁.2)
+      (eqToIso x₂.2) (eqToIso x.2)
     · simp
     · simp
-    · change p.map d₁ ≫ eqToHom x.property = eqToHom x₁.property ≫ f₁
-      rw [map_lift_eq f₁ d₁ x₁.property x.property]
+    · change p.map d₁ ≫ eqToHom x.2 = eqToHom x₁.2 ≫ f₁
+      rw [map_lift_eq f₁ d₁ x₁.2 x.2]
       simp
-    · change p.map d₂ ≫ eqToHom x.property = eqToHom x₂.property ≫ f₂
-      rw [map_lift_eq f₂ d₂ x₂.property x.property]
+    · change p.map d₂ ≫ eqToHom x.2 = eqToHom x₂.2 ≫ f₂
+      rw [map_lift_eq f₂ d₂ x₂.2 x.2]
       simp
   let e := hc'.isoIsPullback _ _ hP
   obtain ⟨y, hy, β, hβ⟩ := exists_iso_lift_of_cofibered hp e
   refine ⟨⟨y, hy⟩, β.inv ≫ c.fst, β.inv ≫ c.snd, ?_, ?_, ?_⟩
-  · apply IsHomLift.of_fac' p p₁ _ hy x₁.property
+  · apply IsHomLift.of_fac' p p₁ _ hy x₁.2
     rw [p.map_comp, map_lift_eq e.inv β.inv hy rfl]
-    have he : e.inv ≫ p.map c.fst ≫ eqToHom x₁.property = p₁ := by
+    have he : e.inv ≫ p.map c.fst ≫ eqToHom x₁.2 = p₁ := by
       simpa only [e, Category.assoc] using IsPullback.isoIsPullback_inv_fst _ _ hc' hP
     simpa [Category.assoc] using
-      congrArg (fun t => eqToHom hy ≫ t ≫ eqToHom x₁.property.symm) he
-  · apply IsHomLift.of_fac' p p₂ _ hy x₂.property
+      congrArg (fun t => eqToHom hy ≫ t ≫ eqToHom x₁.2.symm) he
+  · apply IsHomLift.of_fac' p p₂ _ hy x₂.2
     rw [p.map_comp, map_lift_eq e.inv β.inv hy rfl]
-    have he : e.inv ≫ p.map c.snd ≫ eqToHom x₂.property = p₂ := by
+    have he : e.inv ≫ p.map c.snd ≫ eqToHom x₂.2 = p₂ := by
       simpa only [e, Category.assoc] using IsPullback.isoIsPullback_inv_snd _ _ hc' hP
     simpa [Category.assoc] using
-      congrArg (fun t => eqToHom hy ≫ t ≫ eqToHom x₂.property.symm) he
+      congrArg (fun t => eqToHom hy ≫ t ≫ eqToHom x₂.2.symm) he
   · simpa only [Category.assoc] using congrArg (fun t => β.inv ≫ t) c.condition
 
 private lemma comparison_essSurj_of_satisfiesRS
@@ -385,12 +383,12 @@ private lemma comparison_essSurj_of_satisfiesRS
     K.toFunctor.EssSurj := by
   classical
   refine ⟨fun t => ?_⟩
-  let d₁ : t.fst.val ⟶ (F₂.obj t.snd).val := F₁.inclusion t.fst ≫ t.iso.hom.val
+  let d₁ : t.fst.1 ⟶ (F₂.obj t.snd).1 := F₁.inclusion t.fst ≫ t.iso.hom.1
   let d₂ := F₂.inclusion t.snd
   have := F₁.cocartesian t.fst
   have := F₂.cocartesian t.snd
   have hinc : p.IsHomLift f₁ (F₁.inclusion t.fst) := (F₁.cocartesian t.fst).toIsHomLift
-  have hiso : p.IsHomLift (𝟙 A) t.iso.hom.val := t.iso.hom.property
+  have hiso : p.IsHomLift (𝟙 A) t.iso.hom.1 := t.iso.hom.2
   have hd₁ : p.IsHomLift f₁ d₁ := by
     dsimp only [d₁]
     infer_instance
@@ -414,9 +412,9 @@ private lemma comparison_isPullback (hp : IsCofiberedInGroupoids p)
     (hP : IsPullback p₁ p₂ f₁ f₂) [K.toFunctor.Full] [K.toFunctor.Faithful]
     (y : p.Fiber P) :
     IsPullback (P₁.inclusion y) (P₂.inclusion y)
-      (F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).val) (F₂.inclusion (P₂.obj y)) := by
+      (F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).1) (F₂.inclusion (P₂.obj y)) := by
   classical
-  let d₁ := F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).val
+  let d₁ := F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).1
   let d₂ := F₂.inclusion (P₂.obj y)
   let c : PullbackCone d₁ d₂ :=
     PullbackCone.mk (P₁.inclusion y) (P₂.inclusion y) (K.compatibility y)
@@ -424,7 +422,7 @@ private lemma comparison_isPullback (hp : IsCofiberedInGroupoids p)
   have := P₂.cocartesian y
   have := F₁.cocartesian (P₁.obj y)
   have := F₂.cocartesian (P₂.obj y)
-  have hiso : p.IsHomLift (𝟙 A) (K.squareIso.hom.app y).val := (K.squareIso.hom.app y).property
+  have hiso : p.IsHomLift (𝟙 A) (K.squareIso.hom.app y).1 := (K.squareIso.hom.app y).2
   have hd₁ : p.IsHomLift f₁ d₁ := by
     dsimp only [d₁]
     infer_instance
@@ -439,14 +437,14 @@ private lemma comparison_isPullback (hp : IsCofiberedInGroupoids p)
       PullbackCone.IsLimit.lift_fst hcbase _ _ _
     have hf₂ : f ≫ p.map (P₂.inclusion y) = p.map s.snd :=
       PullbackCone.IsLimit.lift_snd hcbase _ _ _
-    let h := f ≫ eqToHom y.property
+    let h := f ≫ eqToHom y.2
     have hs₁ : p.IsHomLift (h ≫ p₁) s.fst := by
-      apply IsHomLift.of_fac' p _ _ rfl (P₁.obj y).property
-      rw [← hf₁, map_lift_eq p₁ (P₁.inclusion y) y.property (P₁.obj y).property]
+      apply IsHomLift.of_fac' p _ _ rfl (P₁.obj y).2
+      rw [← hf₁, map_lift_eq p₁ (P₁.inclusion y) y.2 (P₁.obj y).2]
       simp [h, Category.assoc]
     have hs₂ : p.IsHomLift (h ≫ p₂) s.snd := by
-      apply IsHomLift.of_fac' p _ _ rfl (P₂.obj y).property
-      rw [← hf₂, map_lift_eq p₂ (P₂.inclusion y) y.property (P₂.obj y).property]
+      apply IsHomLift.of_fac' p _ _ rfl (P₂.obj y).2
+      rw [← hf₂, map_lift_eq p₂ (P₂.inclusion y) y.2 (P₂.obj y).2]
       simp [h, Category.assoc]
     obtain ⟨z, q, hq⟩ := exists_pushforward hp h s.pt rfl
     have := isStronglyCocartesian_of_isCofiberedInGroupoids hp h q hq
@@ -467,22 +465,22 @@ private lemma comparison_isPullback (hp : IsCofiberedInGroupoids p)
       ⟨e₁.hom, e₂.hom, comparison_w K zf (K.toFunctor.obj y) e₁.hom e₂.hom
         (by rw [he₁, he₂]; exact hab)⟩
     let n₀ := K.toFunctor.preimage g
-    have hn₀₁ : n₀.val ≫ P₁.inclusion y = a := by
+    have hn₀₁ : n₀.1 ≫ P₁.inclusion y = a := by
       have hg : Qp₁.map n₀ = e₁.hom :=
         congrArg CategoricalPullback.Hom.fst (K.toFunctor.map_preimage g)
       have hn := Qp₁.inclusion_naturality n₀
       rw [hg] at hn
       exact hn.symm.trans he₁
-    have hn₀₂ : n₀.val ≫ P₂.inclusion y = b := by
+    have hn₀₂ : n₀.1 ≫ P₂.inclusion y = b := by
       have hg : Qp₂.map n₀ = e₂.hom :=
         congrArg CategoricalPullback.Hom.snd (K.toFunctor.map_preimage g)
       have hn := Qp₂.inclusion_naturality n₀
       rw [hg] at hn
       exact hn.symm.trans he₂
-    refine ⟨q ≫ n₀.val, ?_, ?_, ?_⟩
-    · change (q ≫ n₀.val) ≫ P₁.inclusion y = s.fst
+    refine ⟨q ≫ n₀.1, ?_, ?_, ?_⟩
+    · change (q ≫ n₀.1) ≫ P₁.inclusion y = s.fst
       rw [Category.assoc, hn₀₁, hqa]
-    · change (q ≫ n₀.val) ≫ P₂.inclusion y = s.snd
+    · change (q ≫ n₀.1) ≫ P₂.inclusion y = s.snd
       rw [Category.assoc, hn₀₂, hqb]
     · intro m hm₁ hm₂
       change m ≫ P₁.inclusion y = s.fst at hm₁
@@ -494,19 +492,19 @@ private lemma comparison_isPullback (hp : IsCofiberedInGroupoids p)
         · change p.map m ≫ p.map (P₂.inclusion y) = f ≫ p.map (P₂.inclusion y)
           rw [← p.map_comp, hm₂, hf₂]
       have hmlift : p.IsHomLift h m := by
-        apply IsHomLift.of_fac' p h m rfl y.property
+        apply IsHomLift.of_fac' p h m rfl y.2
         simp [h, hm]
       let n : zf ⟶ y := ⟨Functor.IsCocartesian.map p h q m, inferInstance⟩
-      have hqn : q ≫ n.val = m := Functor.IsCocartesian.fac p h q m
-      have hn₁ : n.val ≫ P₁.inclusion y = a := by
-        have : p.IsHomLift (𝟙 P) n.val := n.property
-        have : p.IsHomLift p₁ (n.val ≫ P₁.inclusion y) :=
+      have hqn : q ≫ n.1 = m := Functor.IsCocartesian.fac p h q m
+      have hn₁ : n.1 ≫ P₁.inclusion y = a := by
+        have : p.IsHomLift (𝟙 P) n.1 := n.2
+        have : p.IsHomLift p₁ (n.1 ≫ P₁.inclusion y) :=
           IsHomLift.comp_lift_id_left' p P _ p₁ _
         apply Functor.IsStronglyCocartesian.ext p h q p₁
         rw [← Category.assoc, hqn, hm₁, hqa]
-      have hn₂ : n.val ≫ P₂.inclusion y = b := by
-        have : p.IsHomLift (𝟙 P) n.val := n.property
-        have : p.IsHomLift p₂ (n.val ≫ P₂.inclusion y) :=
+      have hn₂ : n.1 ≫ P₂.inclusion y = b := by
+        have : p.IsHomLift (𝟙 P) n.1 := n.2
+        have : p.IsHomLift p₂ (n.1 ≫ P₂.inclusion y) :=
           IsHomLift.comp_lift_id_left' p P _ p₂ _
         apply Functor.IsStronglyCocartesian.ext p h q p₂
         rw [← Category.assoc, hqn, hm₂, hqb]
@@ -539,8 +537,8 @@ private lemma isPullback_of_comparison_iso (hp : IsCofiberedInGroupoids p)
     (hP : IsPullback p₁ p₂ f₁ f₂) [K.toFunctor.Full] [K.toFunctor.Faithful]
     (y : p.Fiber P) (t : CategoricalPullback Qf₁.toFunctor Qf₂.toFunctor)
     (e : K.toFunctor.obj y ≅ t) :
-    IsPullback (P₁.inclusion y ≫ e.hom.fst.val) (P₂.inclusion y ≫ e.hom.snd.val)
-      (F₁.inclusion t.fst ≫ t.iso.hom.val) (F₂.inclusion t.snd) := by
+    IsPullback (P₁.inclusion y ≫ e.hom.fst.1) (P₂.inclusion y ≫ e.hom.snd.1)
+      (F₁.inclusion t.fst ≫ t.iso.hom.1) (F₂.inclusion t.snd) := by
   let e₁ := (CategoricalPullback.π₁ _ _).mapIso e
   let e₂ := (CategoricalPullback.π₂ _ _).mapIso e
   apply (comparison_isPullback K hp hP y).of_iso (Iso.refl _)
@@ -549,15 +547,15 @@ private lemma isPullback_of_comparison_iso (hp : IsCofiberedInGroupoids p)
     (Functor.Fiber.fiberInclusion.mapIso (Qf₂.toFunctor.mapIso e₂))
   · exact (Category.id_comp _).symm
   · exact (Category.id_comp _).symm
-  · change (F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).val) ≫
-        (Qf₂.map e.hom.snd).val = e.hom.fst.val ≫ (F₁.inclusion t.fst ≫ t.iso.hom.val)
+  · change (F₁.inclusion (P₁.obj y) ≫ (K.squareIso.hom.app y).1) ≫
+        (Qf₂.map e.hom.snd).1 = e.hom.fst.1 ≫ (F₁.inclusion t.fst ≫ t.iso.hom.1)
     have hw := congrArg Functor.Fiber.fiberInclusion.map e.hom.w
-    change (Qf₁.map e.hom.fst).val ≫ t.iso.hom.val =
-      (K.squareIso.hom.app y).val ≫ (Qf₂.map e.hom.snd).val at hw
+    change (Qf₁.map e.hom.fst).1 ≫ t.iso.hom.1 =
+      (K.squareIso.hom.app y).1 ≫ (Qf₂.map e.hom.snd).1 at hw
     rw [Category.assoc, ← hw, ← Category.assoc]
     have hn := Qf₁.inclusion_naturality e.hom.fst
-    change F₁.inclusion (P₁.obj y) ≫ (Qf₁.map e.hom.fst).val =
-      e.hom.fst.val ≫ F₁.inclusion t.fst at hn
+    change F₁.inclusion (P₁.obj y) ≫ (Qf₁.map e.hom.fst).1 =
+      e.hom.fst.1 ≫ F₁.inclusion t.fst at hn
     rw [hn, Category.assoc]
   · exact Qf₂.inclusion_naturality e.hom.snd
 
@@ -565,7 +563,7 @@ private lemma exists_pullback_of_comparison_isEquivalence
     (hp : IsCofiberedInGroupoids p) (hP : IsPullback p₁ p₂ f₁ f₂)
     [K.toFunctor.IsEquivalence]
     (x₁ : p.Fiber A₁) (x₂ : p.Fiber A₂) (x : p.Fiber A)
-    (d₁ : x₁.val ⟶ x.val) (d₂ : x₂.val ⟶ x.val) [p.IsHomLift f₁ d₁] [p.IsHomLift f₂ d₂] :
+    (d₁ : x₁.1 ⟶ x.1) (d₂ : x₂.1 ⟶ x.1) [p.IsHomLift f₁ d₁] [p.IsHomLift f₂ d₂] :
     ∃ c : PullbackCone d₁ d₂, Nonempty (IsLimit c) ∧ Nonempty (IsLimit (c.map p)) := by
   classical
   have := F₁.cocartesian x₁
@@ -575,22 +573,22 @@ private lemma exists_pullback_of_comparison_isEquivalence
   let t : CategoricalPullback Qf₁.toFunctor Qf₂.toFunctor := ⟨x₁, x₂, j₁ ≪≫ j₂.symm⟩
   let y := K.toFunctor.objPreimage t
   let e := K.toFunctor.objObjPreimageIso t
-  let a := P₁.inclusion y ≫ e.hom.fst.val
-  let b := P₂.inclusion y ≫ e.hom.snd.val
+  let a := P₁.inclusion y ≫ e.hom.fst.1
+  let b := P₂.inclusion y ≫ e.hom.snd.1
   have hc : IsPullback a b d₁ d₂ := by
     apply (isPullback_of_comparison_iso K hp hP y t e).of_iso
       (Iso.refl _) (Iso.refl _) (Iso.refl _) (Functor.Fiber.fiberInclusion.mapIso j₂)
     · simp [a]
     · simp [b]
-    · have hj : j₂.inv.val ≫ j₂.hom.val = 𝟙 _ :=
+    · have hj : j₂.inv.1 ≫ j₂.hom.1 = 𝟙 _ :=
         congrArg Functor.Fiber.fiberInclusion.map j₂.inv_hom_id
-      change (F₁.inclusion x₁ ≫ (j₁.hom.val ≫ j₂.inv.val)) ≫ j₂.hom.val = 𝟙 _ ≫ d₁
+      change (F₁.inclusion x₁ ≫ (j₁.hom.1 ≫ j₂.inv.1)) ≫ j₂.hom.1 = 𝟙 _ ≫ d₁
       simp only [Category.assoc, hj, Category.comp_id, Category.id_comp, hj₁]
     · simpa [t, Functor.Fiber.fiberInclusion] using hj₂
   have := P₁.cocartesian y
   have := P₂.cocartesian y
-  have hef : p.IsHomLift (𝟙 A₁) e.hom.fst.val := e.hom.fst.property
-  have hes : p.IsHomLift (𝟙 A₂) e.hom.snd.val := e.hom.snd.property
+  have hef : p.IsHomLift (𝟙 A₁) e.hom.fst.1 := e.hom.fst.2
+  have hes : p.IsHomLift (𝟙 A₂) e.hom.snd.1 := e.hom.snd.2
   have ha : p.IsHomLift p₁ a := IsHomLift.comp_lift_id_right' p p₁ _ A₁ _
   have hb : p.IsHomLift p₂ b := IsHomLift.comp_lift_id_right' p p₂ _ A₂ _
   exact ⟨hc.cone, ⟨hc.isLimit⟩,

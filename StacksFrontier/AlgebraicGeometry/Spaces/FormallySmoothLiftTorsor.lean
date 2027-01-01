@@ -122,7 +122,7 @@ abbrev liftingProblemAmbient (T' : BigFppfOver B S hS) : AlgebraicSpaces B S hS 
 closed subspace of the algebraic space `T'` represents.  This is
 `AlgebraicGeometry.Space.isFirstOrderThickening_range_yoneda_map`. -/
 abbrev liftingProblemThickening (i : T ⟶ T') (hi : IsSquareZeroClosedImmersion B S hS i) :
-    ClosedSubspaces B S hS (liftingProblemAmbient B S hS T').obj :=
+    ClosedSubspaces B S hS (liftingProblemAmbient B S hS T').1 :=
   ⟨Subfunctor.range (yoneda.map i), (isFirstOrderThickening_range_yoneda_map B S hS i hi).1.1⟩
 
 /-- **The image of the Yoneda map of a square-zero closed immersion is the representable
@@ -130,7 +130,7 @@ presheaf of its source.**  A closed immersion of schemes is a monomorphism, the 
 schemes is faithful and the Yoneda embedding preserves monomorphisms, so
 `CategoryTheory.Subfunctor.toRange` is an isomorphism. -/
 def squareZeroRangeIso (i : T ⟶ T') (hi : IsSquareZeroClosedImmersion B S hS i) :
-    yoneda.obj T ≅ (liftingProblemThickening B S hS i hi).val.toFunctor :=
+    yoneda.obj T ≅ (liftingProblemThickening B S hS i hi).1.toFunctor :=
   haveI : _root_.AlgebraicGeometry.IsClosedImmersion
     ((BigFppfOver.toScheme B S hS).map i) := hi.1
   haveI : Mono i := (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
@@ -140,7 +140,7 @@ def squareZeroRangeIso (i : T ⟶ T') (hi : IsSquareZeroClosedImmersion B S hS i
 /-- The isomorphism of `AlgebraicGeometry.Space.squareZeroRangeIso` followed by the inclusion of
 the image is the Yoneda map itself. -/
 theorem squareZeroRangeIso_hom_ι (i : T ⟶ T') (hi : IsSquareZeroClosedImmersion B S hS i) :
-    (squareZeroRangeIso B S hS i hi).hom ≫ (liftingProblemThickening B S hS i hi).val.ι =
+    (squareZeroRangeIso B S hS i hi).hom ≫ (liftingProblemThickening B S hS i hi).1.ι =
       yoneda.map i :=
   Subfunctor.toRange_ι _
 
@@ -148,7 +148,7 @@ theorem squareZeroRangeIso_hom_ι (i : T ⟶ T') (hi : IsSquareZeroClosedImmersi
 theorem isFirstOrderThickening_liftingProblemThickening (i : T ⟶ T')
     (hi : IsSquareZeroClosedImmersion B S hS i) :
     IsFirstOrderThickening B S hS (liftingProblemAmbient B S hS T')
-      (liftingProblemThickening B S hS i hi).val :=
+      (liftingProblemThickening B S hS i hi).1 :=
   isFirstOrderThickening_range_yoneda_map B S hS i hi
 
 /-! ### The lifting problem as a lifting problem into an undeformed target -/
@@ -171,8 +171,8 @@ abbrev liftingProblemBase (y : G.obj (op T')) :
 the inverse of `AlgebraicGeometry.Space.squareZeroRangeIso` followed by `x`. -/
 abbrev liftingProblemRestriction (i : T ⟶ T') (hi : IsSquareZeroClosedImmersion B S hS i)
     (x : F.obj (op T)) :
-    (⟨(liftingProblemThickening B S hS i hi).val.toFunctor,
-        (liftingProblemThickening B S hS i hi).property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨(liftingProblemThickening B S hS i hi).1.toFunctor,
+        (liftingProblemThickening B S hS i hi).2.1⟩ : AlgebraicSpaces B S hS) ⟶
       (⟨F, hF⟩ : AlgebraicSpaces B S hS) :=
   ObjectProperty.homMk ((squareZeroRangeIso B S hS i hi).inv ≫ yonedaEquiv.symm x)
 
@@ -209,14 +209,14 @@ theorem subspaceInclusion_comp_eq_iff (i : T ⟶ T')
       liftingProblemRestriction B S hS hF i hi x ↔ F.map i.op z = x := by
   have hι := squareZeroRangeIso_hom_ι B S hS i hi
   rw [ObjectProperty.hom_ext_iff]
-  change (liftingProblemThickening B S hS i hi).val.ι ≫ yonedaEquiv.symm z =
+  show (liftingProblemThickening B S hS i hi).1.ι ≫ yonedaEquiv.symm z =
       (squareZeroRangeIso B S hS i hi).inv ≫ yonedaEquiv.symm x ↔ _
   refine ⟨fun hh => yonedaEquiv.symm.injective ?_, fun hh => ?_⟩
   · rw [← yonedaEquiv_symm_naturality_left, ← hι, Category.assoc, hh, Iso.hom_inv_id_assoc]
   · have key : yoneda.map i ≫ yonedaEquiv.symm z = yonedaEquiv.symm x := by
       rw [yonedaEquiv_symm_naturality_left, hh]
     rw [← Iso.inv_hom_id_assoc (squareZeroRangeIso B S hS i hi)
-      ((liftingProblemThickening B S hS i hi).val.ι ≫ yonedaEquiv.symm z),
+      ((liftingProblemThickening B S hS i hi).1.ι ≫ yonedaEquiv.symm z),
       ← Category.assoc (squareZeroRangeIso B S hS i hi).hom, hι, key]
 
 /-- **The second clause of the lifting condition is the clause over the target.**  A morphism out
@@ -228,7 +228,7 @@ theorem comp_liftingProblemMap_eq_iff (f : F ⟶ G) (y : G.obj (op T')) (z : F.o
         liftingProblemMap B S hS hF hG f =
       liftingProblemBase B S hS hG y ↔ f.app (op T') z = y := by
   rw [ObjectProperty.hom_ext_iff]
-  change yonedaEquiv.symm z ≫ f = yonedaEquiv.symm y ↔ _
+  show yonedaEquiv.symm z ≫ f = yonedaEquiv.symm y ↔ _
   rw [yonedaEquiv_symm_naturality_right]
   exact yonedaEquiv.symm.apply_eq_iff_eq
 

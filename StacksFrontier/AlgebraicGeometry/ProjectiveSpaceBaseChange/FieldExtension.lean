@@ -219,13 +219,13 @@ public theorem isInvertible_pullback_projectiveSpaceAtUniverseTwistingSheaf
     {R : Type u} [CommRing R] (n : ℕ) (d : ℤ) :
     SheafOfModules.IsInvertible
       (projectiveSpaceOverRing n (.of R)).presheaf
-      (projectiveSpaceOverRing n (.of R)).ringCatSheaf.property
+      (projectiveSpaceOverRing n (.of R)).ringCatSheaf.2
       ((Scheme.Modules.pullback
         (projectiveSpaceOver.toIntegralAtUniverse n (Spec (.of R)))).obj
         (projectiveSpaceAtUniverseTwistingSheaf n d)) := by
   have h0 : SheafOfModules.IsInvertible
       (projectiveSpaceAtUniverse.{u} n).presheaf
-      (projectiveSpaceAtUniverse.{u} n).ringCatSheaf.property
+      (projectiveSpaceAtUniverse.{u} n).ringCatSheaf.2
       (projectiveSpaceAtUniverseTwistingSheaf n d) := by
     dsimp [projectiveSpaceAtUniverseTwistingSheaf, projectiveSpaceAtUniverse]
     exact ProjectiveSpectrum.Proj.projectiveSpace_isInvertible_twistingSheaf

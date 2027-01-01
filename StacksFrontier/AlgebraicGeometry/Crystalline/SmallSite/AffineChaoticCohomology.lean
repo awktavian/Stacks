@@ -93,13 +93,6 @@ vanish.
 * [Stacks Project, Tag 07GE](https://stacks.math.columbia.edu/tag/07GE)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -125,13 +118,8 @@ abbrev completedChaoticTopology :
     GrothendieckTopology ((CompletedCrystallineThickening.{u, v, w} s)ᵒᵖ) := ⊥
 
 /-- Abelian presheaves on `𝒞` admit sheafification, at the coefficient universe
-`max u v (w + 1)` of the affine side.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-theorem hasSheafify_littleChaotic :
+`max u v (w + 1)` of the affine side. -/
+instance hasSheafify_littleChaotic :
     HasSheafify (littleChaoticTopology.{u, v, w} s) Ab.{max u v (w + 1)} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{max u v (w + 1), w, max u v (w + 1)} _
 
@@ -158,13 +146,8 @@ instance hasExt_sheaf_littleChaotic :
   hasExt_of_enoughInjectives.{max u v (w + 1)} _
 
 /-- Abelian presheaves on `𝒞^∧` admit sheafification, at the coefficient universe
-`max u v (w + 1)` of the affine side.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-theorem hasSheafify_completedChaotic :
+`max u v (w + 1)` of the affine side. -/
+instance hasSheafify_completedChaotic :
     HasSheafify (completedChaoticTopology.{u, v, w} s) Ab.{max u v (w + 1)} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{max u v (w + 1), w, max u v (w + 1)} _
 

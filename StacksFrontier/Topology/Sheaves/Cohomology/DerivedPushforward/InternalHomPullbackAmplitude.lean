@@ -34,10 +34,6 @@ All declarations live in the namespace `Stacks.Cohomology.DerivedInternalHomPull
 * `isIso_derivedPullbackSheafHomMap_of_isPseudoCoherent_of_amplitude`
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -53,7 +49,8 @@ variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (h : X ⟶ Y)
 
 section Def
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- `Lh^*` lowers lower bounds on cohomology by at most `d`: an object of `D(𝒪_Y)` whose
 cohomology vanishes below `a` is carried to one whose cohomology vanishes below `a - d`. -/
@@ -90,7 +87,8 @@ theorem exists_isGE_restriction (V : TopologicalSpace.Opens Y)
 
 section Restriction
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **The amplitude of `Lh^*` bounds that of its restriction over an open subspace of the
 target.**  An object `N'` of `D(𝒪_V)` is the restriction of its extension by zero `j_!N'`, which
@@ -109,7 +107,7 @@ theorem HasDerivedPullbackAmplitude.restrictedMorphism {d : ℤ}
       (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
         (Stacks.Cohomology.HigherDirectImage.restrictedMorphism h V)
         (openSubspaceInclusion Y V)).app N ≪≫
-      eqToIso (congrArg (fun (q : _ ⟶ Y) => (derivedPullbackFunctor q).obj N) hsq.symm) ≪≫
+      eqToIso (congrArg (fun q => (derivedPullbackFunctor q).obj N) hsq.symm) ≪≫
       ((Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
         (openSubspaceInclusion X (preimageOpen h V)) h).app N).symm
   have := isGE_derivedPullback_obj_of_isFlat _
@@ -120,7 +118,8 @@ end Restriction
 
 section Truncation
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- A triangulated functor between derived categories carries the second morphism of a
 distinguished triangle to an isomorphism on cohomology in every degree `i` with `i + 1 < n`, when
@@ -189,10 +188,8 @@ theorem isIso_homologyMap_derivedPullbackSheafHomMap_of_distTriang_of_amplitude 
     ((derivedPullbackFunctor h).obj M) (a - d) (hd M a hM) j (by omega)
   have hPY := isIso_homologyMap_derivedPullback_map_derivedSheafHom_of_amplitude h hd T hT n hC M
     a hM j hj
-  -- In term mode: `rw [Functor.map_comp] at hsq` traverses the instance terms of `hsq`.
-  have hsq := ((DerivedCategory.homologyFunctor _ j).map_comp _ _).symm.trans
-    ((congrArg (DerivedCategory.homologyFunctor _ j).map sq).trans
-      ((DerivedCategory.homologyFunctor _ j).map_comp _ _))
+  have hsq := congrArg (DerivedCategory.homologyFunctor _ j).map sq
+  rw [Functor.map_comp, Functor.map_comp] at hsq
   have hrhs : IsIso ((DerivedCategory.homologyFunctor _ j).map
       (derivedPullbackSheafHomMap h T.obj₂ M) ≫ (DerivedCategory.homologyFunctor _ j).map
         (((Stacks.SheafOfModules.derivedSheafHom X.sheaf).map

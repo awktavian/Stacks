@@ -25,8 +25,12 @@ out of the complex concentrated in degree `0`, natural in `ℱ`.
 ## Implementation notes
 
 The general construction asks for `CategoryTheory.Limits.HasZeroObject` on the `𝒪`-modules,
-which `CategoryTheory.HomologicalComplex.single` needs.  It is supplied here by Mathlib's
-abelian structure `SheafOfModules.instAbelian`.
+which `CategoryTheory.HomologicalComplex.single` needs.  It is supplied here by
+`CategoryTheory.SheafOfModules.instAbelian`, raised to a local instance at the priority
+documented in `AlgebraicGeometry.SmallEtale.enoughInjectives_smallEtaleModules`: with the
+module-universe-`max u v r w` instances in the import closure, instance search for `Abelian` on
+the modules at module universe `u` commits to them and then fails on the universe constraint.
+The raise is `local`, so no global instance is declared.
 
 **This is the augmentation; the quasi-isomorphism statement is elsewhere.**  Nothing in *this*
 file asserts the augmentation to be a quasi-isomorphism, because that needs the family to cover
@@ -48,14 +52,11 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-/-- Products of `𝒪`-modules on the small étale site, supplied directly: instance search for
-them times out under Lean v4.35.0. -/
-local instance : HasProducts.{u} (SheafOfModules.{u} (structureSheaf B S hS)) :=
-  ⟨fun J => SheafOfModules.hasLimitsOfShape (Discrete J) _⟩
 
 /-- **The augmentation of the sheaf-level Čech complex of a family of morphisms of the small
 étale site**: for an `𝒪`-module `ℱ`, the morphism of cochain complexes of `𝒪`-modules from the

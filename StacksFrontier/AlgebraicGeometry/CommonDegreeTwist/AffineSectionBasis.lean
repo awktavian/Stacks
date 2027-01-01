@@ -115,6 +115,7 @@ theorem mem_nonvanishingLocus_sectionsOfTop_iff' {X : Scheme.{u}} (M : X.Modules
 section Proj
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -159,7 +160,7 @@ theorem nonvanishingLocus_restrictedDegreeSection
     (twistingSheaf 𝒮 ((n * C.degree : ℕ) : ℤ)) (degreeSection 𝒮 (n * C.degree) f)).symm ?_
   refine Set.ext fun z => ?_
   exact mem_nonvanishingLocus_degreeSection_iff' 𝒮 C.degree n f
-    (le_whereInvertible 𝒮 Y C z.property)
+    (le_whereInvertible 𝒮 Y C z.2)
 
 /-! ### Stacks Tag 01MW (6) and (7) -/
 
@@ -194,7 +195,7 @@ theorem isBasis_affineNonvanishing_restrictedTwist
   have hxcov : Y.ι.base x ∈
       ⨆ g ∈ C.sections, AlgebraicGeometry.Proj.basicOpen 𝒮 g ⊓ Y := by
     rw [C.iSup_basicOpen_inf_eq]
-    exact x.property
+    exact x.2
   obtain ⟨g, hgcov⟩ := Opens.mem_iSup.mp hxcov
   obtain ⟨hg, hxg⟩ := Opens.mem_iSup.mp hgcov
   have hpdeg : GradedRing.proj 𝒮 i r ∈ 𝒮 i := by
@@ -285,7 +286,7 @@ theorem exists_degree_forall (Y : (AlgebraicGeometry.Proj 𝒮).Opens)
     (hY : IsCompact (Y : Set (AlgebraicGeometry.Proj 𝒮))) :
     ∃ d : ℕ, 1 ≤ d ∧
       Y ≤ whereInvertible 𝒮 d ∧
-      (∀ n : ℤ, SheafOfModules.IsInvertible Y.toScheme.presheaf Y.toScheme.ringCatSheaf.property
+      (∀ n : ℤ, SheafOfModules.IsInvertible Y.toScheme.presheaf Y.toScheme.ringCatSheaf.2
         ((Scheme.Modules.pullback Y.ι).obj (twistingSheaf 𝒮 ((d : ℤ) * n)))) ∧
       (∀ n m : ℤ, IsIso ((Scheme.Modules.restrictFunctor Y.ι).map
         (twistMultiplicationMap 𝒮 ((d : ℤ) * n) m))) ∧

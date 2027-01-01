@@ -125,10 +125,6 @@ fails on the universe constraint.  Both attributes are `local`.
 * [Stacks Project, Tag 02YU](https://stacks.math.columbia.edu/tag/02YU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
@@ -136,6 +132,8 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -211,17 +209,17 @@ theorem relativelyRepresentable_hom (D : ProjectiveSpaceImmersion B S hS n hP X 
 /-- The hyperplane sheaf `O_{P^n_Y}(1)`: the inverse image of the hyperplane sheaf of `P^n_S`
 along the homogeneous coordinates. -/
 noncomputable def twistOne (D : ProjectiveSpaceImmersion B S hS n hP X Y) :
-    Modules.{u, u} B S hS D.projSpace.obj D.projSpace.property :=
+    Modules.{u, u} B S hS D.projSpace.1 D.projSpace.2 :=
   (modulePullback B S hS D.coord).obj
     ((representedAssociatedModule B S hS (projectiveSpaceSiteObj B S hS n hP)
-        (schemeSpace (projectiveSpaceSiteObj B S hS n hP)).property).obj
+        (schemeSpace (projectiveSpaceSiteObj B S hS n hP)).2).obj
       (Stacks.AmpleProjectiveImmersion.projectiveSpaceTwistingSheaf n S))
 
 /-- **The twist `L = i^* O_{P^n_Y}(1)` of Stacks 08AQ**: the inverse image of the hyperplane
 sheaf of `P^n_S` along `X ⟶ P^n_Y ⟶ P^n_S`. -/
 @[stacks 08AQ "the twist L = i^* O_{P^n_Y}(1) of the statement"]
 noncomputable def twist (D : ProjectiveSpaceImmersion B S hS n hP X Y) :
-    Modules.{u, u} B S hS X.obj X.property :=
+    Modules.{u, u} B S hS X.1 X.2 :=
   (modulePullback B S hS D.imm).obj D.twistOne
 
 end ProjectiveSpaceImmersion
@@ -231,8 +229,8 @@ end ProjectiveSpaceImmersion
 /-- The tensor powers `L^{⊗ d}` of an `𝒪_Z`-module on an algebraic space, for the tensor
 product of Stacks 01CA.  The zeroth power is `𝒪_Z`, the tensor unit, and the first is `L`. -/
 noncomputable def tensorPow {Z : AlgebraicSpaces B S hS}
-    (L : Modules.{u, u} B S hS Z.obj Z.property) : ℕ → Modules.{u, u} B S hS Z.obj Z.property
-  | 0 => 𝟙_ (Modules.{u, u} B S hS Z.obj Z.property)
+    (L : Modules.{u, u} B S hS Z.1 Z.2) : ℕ → Modules.{u, u} B S hS Z.1 Z.2
+  | 0 => 𝟙_ (Modules.{u, u} B S hS Z.1 Z.2)
   | 1 => L
   | (d + 2) => tensorPow L (d + 1) ⊗ L
 
@@ -248,7 +246,7 @@ Over the chart the base is a scheme, so this is the situation of Stacks 02O1; se
 implementation notes of this file for what discharging it would take. -/
 def ChartwiseEventualTwistVanishing {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (F L : Modules.{u, u} B S hS X.obj X.property) : Prop :=
+    (F L : Modules.{u, u} B S hS X.1 X.2) : Prop :=
   ∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d → ∀ p : ℕ, 0 < p →
     ChartwiseIsZeroHigherDirectImage B S hS f hf (F ⊗ tensorPow B S hS L d) p
 
@@ -279,15 +277,15 @@ theorem exists_isZero_rightDerived_modulePushforward_tensor_twist
     (hZ : B.Contains (⊤_ Scheme.{u})) (n : ℕ)
     (hP : B.Contains (projectiveSpaceOver n S)) {X Y : AlgebraicSpaces B S hS}
     (D : ProjectiveSpaceImmersion B S hS n hP X Y)
-    (hY : IsNoetherian B S hS hZ Y.obj) (F : Modules.{u, u} B S hS X.obj X.property)
-    (hF : IsCoherent B S hS X.obj X.property F)
+    (hY : IsNoetherian B S hS hZ Y.1) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hF : IsCoherent B S hS X.1 X.2 F)
     (h02O1 : ChartwiseEventualTwistVanishing B S hS D.hom D.relativelyRepresentable_hom F
       D.twist) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
     ∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d → ∀ p : ℕ, 0 < p →
       IsZero (((modulePushforward B S hS D.hom).rightDerived p).obj
         (F ⊗ tensorPow B S hS D.twist d)) := by
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
   have := hY
   have := hF
   obtain ⟨d₀, h⟩ := h02O1

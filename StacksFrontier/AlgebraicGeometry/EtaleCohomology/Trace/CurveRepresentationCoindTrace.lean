@@ -73,8 +73,8 @@ theorem exists_finiteEtaleOver_transitive_stabilizer_eq
   have hψ : ∀ (σ : G) (w : (finiteEtaleFiberFunctor x).obj W), ψ (σ • w) = σ • ψ w := by
     intro σ w
     have h : ConcreteCategory.hom c.hom.hom.hom
-        (ConcreteCategory.hom ((E.functor.obj W).obj.ρ σ).asHom w) =
-          ConcreteCategory.hom (Q.obj.ρ σ).asHom (ConcreteCategory.hom c.hom.hom.hom w) :=
+        (ConcreteCategory.hom ((E.functor.obj W).obj.ρ σ) w) =
+          ConcreteCategory.hom (Q.obj.ρ σ) (ConcreteCategory.hom c.hom.hom.hom w) :=
       ConcreteCategory.congr_hom (c.hom.hom.comm σ) w
     rwa [finiteEtaleEquivalenceOfIsGaloisCategory_rho_apply] at h
   have hψ' : ∀ (σ : G) q, σ • ψ' q = ψ' (σ • q) := fun σ q ↦ by
@@ -88,7 +88,7 @@ theorem exists_finiteEtaleOver_transitive_stabilizer_eq
   have hstabQ : ∀ σ : G, σ • q₀ = q₀ ↔ σ ∈ H := by
     intro σ
     have key : σ • q₀ = q₀ ↔ σ • (⟦1⟧ : G ⧸ H.toSubgroup) = ⟦1⟧ := by
-      change (FintypeCat.uSwitch.map (Q0.obj.ρ σ).asHom) q₀ = q₀ ↔ _
+      show (FintypeCat.uSwitch.map (Q0.obj.ρ σ)) q₀ = q₀ ↔ _
       rw [← e.apply_eq_iff_eq, ← FintypeCat.uSwitchEquiv_naturality, hq]
       rfl
     rw [key, MulAction.Quotient.smul_mk, smul_eq_mul, mul_one, QuotientGroup.eq]
@@ -103,9 +103,9 @@ end Galois
 
 section Trivial
 
-variable (B : BigEtaleSite.{u}) {X V : B.Scheme} (φ : V ⟶ X) [ConnectedSpace X.obj]
-  [ConnectedSpace V.obj] (Λ : Type) [Ring Λ] [Finite Λ] (v : GeometricPoint V.obj)
-  (H : OpenSubgroup (EtaleFundamentalGroup X.obj (v.map φ.hom)))
+variable (B : BigEtaleSite.{u}) {X V : B.Scheme} (φ : V ⟶ X) [ConnectedSpace X.1]
+  [ConnectedSpace V.1] (Λ : Type) [Ring Λ] [Finite Λ] (v : GeometricPoint V.1)
+  (H : OpenSubgroup (EtaleFundamentalGroup X.1 (v.map φ.hom)))
   (hφ : ∀ g, etaleFundamentalGroupMap φ.hom v g ∈ H)
   (hH : ∀ h ∈ H, ∃ g, etaleFundamentalGroupMap φ.hom v g = h)
 
@@ -114,10 +114,10 @@ connected schemes, a geometric point `v` of `V` and `H` the image of `π₁(V, v
 the sheaf of the induced module `N[π/H] = Coind_H N` of a finite `Λ`-module `N` (with trivial
 action) is the direct image of the constant sheaf `N_V`. -/
 def representationSheafCoindTrivialIso [IsFinite φ.hom] [Etale φ.hom] :
-    finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.obj (v.map φ.hom)) ⋙
+    finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.1 (v.map φ.hom)) ⋙
         finiteTypeContinuousModuleCoind Λ H ⋙ representationSheaf B X (v.map φ.hom) Λ ≅
       ObjectProperty.ι _ ⋙ ModuleCat.uliftFunctor.{0, u + 1} Λ ⋙
-        constantSheaf V.obj.smallEtaleTopology (ModuleCat.{u + 1} Λ) ⋙
+        constantSheaf V.1.smallEtaleTopology (ModuleCat.{u + 1} Λ) ⋙
         etaleModuleDirectImage.{u, 0} Λ φ.hom :=
   Functor.isoWhiskerLeft _ (representationSheafCoindIso B φ Λ v H hφ hH) ≪≫
     Functor.isoWhiskerRight (representationSheafTrivialIsoConstant B X (v.map φ.hom) Λ)
@@ -135,12 +135,12 @@ section Curve
 derived category. -/
 attribute [local instance] HasDerivedCategory.standard etaleModulesEnoughInjectivesZero
 
-variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.obj] (y : GeometricPoint U.obj)
-  (H : OpenSubgroup (EtaleFundamentalGroup U.obj y))
+variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.1] (y : GeometricPoint U.1)
+  (H : OpenSubgroup (EtaleFundamentalGroup U.1 y))
   {K : Type u} [Field K] [IsAlgClosed K] {C : Scheme.{u}} (q : C ⟶ Spec (.of K))
   [IsCurve K q] [Smooth q] [IsProper q] (Λ : Type) [Ring Λ] [Fintype Λ]
   (hn : IsUnit ((Fintype.card Λ : ℕ) : K)) {ζ : K} (hζ : IsPrimitiveRoot ζ (Fintype.card Λ))
-  (jC : U.obj ⟶ C) [IsOpenImmersion jC]
+  (jC : U.1 ⟶ C) [IsOpenImmersion jC]
 
 include q hn hζ in
 /-- **`H²(C, j_! ℱ_{N[π/H]}) ≃ N`** for an open `j : U ⟶ C` of a smooth proper curve over an
@@ -159,23 +159,23 @@ theorem nonempty_curveExtensionByZeroCoindTrace
   have hf : finiteEtale W.hom := W.prop
   have : IsFinite W.hom := W.prop.1
   have : Etale W.hom := W.prop.2
-  let Vb : B.Scheme := ⟨W.left, contains_of_locallyOfFiniteType_of_quasiCompact B W.hom U.property⟩
+  let Vb : B.Scheme := ⟨W.left, contains_of_locallyOfFiniteType_of_quasiCompact B W.hom U.2⟩
   let g : Vb ⟶ U := ObjectProperty.homMk W.hom
-  have : ConnectedSpace Vb.obj := inferInstanceAs (ConnectedSpace W.left)
+  have : ConnectedSpace Vb.1 := inferInstanceAs (ConnectedSpace W.left)
   have : IsFinite g.hom := inferInstanceAs (IsFinite W.hom)
   have : Etale g.hom := inferInstanceAs (Etale W.hom)
-  let t : GeometricPoint Vb.obj := ⟨y.residueField, w.val⟩
+  let t : GeometricPoint Vb.1 := ⟨y.residueField, w.1⟩
   have hy : t.map g.hom = y := by
-    change (⟨y.residueField, w.val ≫ W.hom⟩ : GeometricPoint U.obj) = y
-    rw [w.property]
+    show (⟨y.residueField, w.1 ≫ W.hom⟩ : GeometricPoint U.1) = y
+    rw [w.2]
   have : Module.Finite Λ N.obj := N.property
   have : Finite N.obj := Module.finite_of_finite Λ
   have : Finite ((ModuleCat.uliftFunctor.{0, u + 1} Λ).obj ((ModuleCat.isFG Λ).ι.obj N)) :=
     inferInstanceAs (Finite (ULift N.obj))
   -- generalize the base point, so that it can be substituted by `t.map g`
-  suffices key : ∀ (y' : GeometricPoint U.obj) (_ : t.map g.hom = y')
-      (H' : OpenSubgroup (EtaleFundamentalGroup U.obj y')) (w' : (finiteEtaleFiberFunctor y').obj W)
-      (_ : HEq w'.val w.val) (_ : ∀ σ : EtaleFundamentalGroup U.obj y', σ • w' = w' ↔ σ ∈ H'),
+  suffices key : ∀ (y' : GeometricPoint U.1) (_ : t.map g.hom = y')
+      (H' : OpenSubgroup (EtaleFundamentalGroup U.1 y')) (w' : (finiteEtaleFiberFunctor y').obj W)
+      (_ : HEq w'.1 w.1) (_ : ∀ σ : EtaleFundamentalGroup U.1 y', σ • w' = w' ↔ σ ∈ H'),
       Nonempty (((etaleModuleGlobalSections.{u, 0} Λ C).rightDerivedPlus ((2 : ℕ) : ℤ)).obj
         ((etaleModuleExtensionByZero.{u, 0} Λ jC).obj
           ((representationSheaf B U y' Λ).obj ((finiteTypeContinuousModuleCoind Λ H').obj

@@ -73,7 +73,7 @@ public noncomputable def Scheme.AffineCover.ofFaithfullyFlat {R S : CommRingCat.
   X _ := S
   f _ := Spec.map f
   idx _ := ⟨⟩
-  covers x := hs.surj x
+  covers x := hs.1 x
   map_prop _ := hf
 
 /-- `AlgebraicGeometry.Scheme.AffineCover.ofFaithfullyFlat` has a single member, so finitely

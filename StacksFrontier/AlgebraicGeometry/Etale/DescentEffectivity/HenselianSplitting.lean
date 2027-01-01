@@ -69,7 +69,7 @@ private lemma exists_isIdempotentElem_lift_of_henselianPair
       InducesBijectionOnIdempotents (I.map (algebraMap A C)) :=
     ((henselianPair_tfae.{u, u} A I).out 1 4).mp hI
   obtain ⟨b, hb⟩ := (hall B).2 ⟨e, he⟩
-  exact ⟨b.val, b.property, congrArg Subtype.val hb⟩
+  exact ⟨b.1, b.2, congrArg Subtype.val hb⟩
 
 /-- A nonempty closed subset of an affine scheme contains a closed point, and the prime of a
 closed point contains every ideal contained in the Jacobson radical. -/
@@ -85,7 +85,7 @@ private lemma exists_isMaximal_mem_of_isClosed
     obtain ⟨x, hx⟩ := hne
     rw [hK] at hx
     have hx' : x.asIdeal = ⊤ := by simpa [PrimeSpectrum.zeroLocus] using hx
-    exact x.isPrime.ne_top hx'
+    exact x.2.ne_top hx'
   obtain ⟨m, hm, hKm⟩ := (Ideal.ne_top_iff_exists_maximal).mp hKne
   have : m.IsMaximal := hm
   refine ⟨m, hm, ?_, hJ.trans (Ring.jacobson_le_of_isMaximal m)⟩
@@ -169,7 +169,7 @@ lemma exists_coprod_isOpenImmersion_isFinite_etale_and_isEmpty_closedFiber
   have hePfst : eP.hom ≫ Spec.map
       (CommRingCat.ofHom (algebraMap B (TensorProduct A B (A ⧸ I)))) =
       pullback.fst (Spec.map (CommRingCat.ofHom α)) z := by
-    change (pullbackSpecIso A B (A ⧸ I)).hom ≫ Spec.map
+    show (pullbackSpecIso A B (A ⧸ I)).hom ≫ Spec.map
         (CommRingCat.ofHom (algebraMap B (TensorProduct A B (A ⧸ I)))) =
       pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap A B)))
         (Spec.map (CommRingCat.ofHom (algebraMap A (A ⧸ I))))
@@ -180,7 +180,7 @@ lemma exists_coprod_isOpenImmersion_isFinite_etale_and_isEmpty_closedFiber
       (CommRingCat.ofHom (algebraMap B (TensorProduct A B (A ⧸ I)))) ⁻¹ᵁ D_b = D₀ := by
     apply TopologicalSpace.Opens.ext
     ext p
-    change b ∉ Ideal.comap (algebraMap B (TensorProduct A B (A ⧸ I))) p.asIdeal ↔
+    show b ∉ Ideal.comap (algebraMap B (TensorProduct A B (A ⧸ I))) p.asIdeal ↔
       e₀ ∉ p.asIdeal
     simp [he₀b]
   have hqOpen : (jZ ≫ eP.hom).opensRange = D₀ := TopologicalSpace.Opens.ext hq
@@ -201,7 +201,7 @@ lemma exists_coprod_isOpenImmersion_isFinite_etale_and_isEmpty_closedFiber
   have hk : IsOpenImmersion k := inferInstance
   have hjZfst : jZ ≫ pullback.fst (Spec.map (CommRingCat.ofHom α)) z = pullback.fst f z ≫ k := by
     dsimp [jZ, k]
-    simp
+    simp [pullback.lift_fst]
   have hkfst : ∀ xZ, k (pullback.fst f z xZ) =
       pullback.fst (Spec.map (CommRingCat.ofHom α)) z (jZ xZ) := fun xZ ↦ by
     simpa only [Scheme.Hom.comp_apply] using (congrArg (fun g => g xZ) hjZfst).symm
@@ -222,11 +222,11 @@ lemma exists_coprod_isOpenImmersion_isFinite_etale_and_isEmpty_closedFiber
       have hmmax : m.IsMaximal := by simpa using hm
       have : m.IsMaximal := hmmax
       have hmc : (m.comap (algebraMap A B)).IsMaximal :=
-        Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) m
+        Ideal.isMaximal_comap_of_isIntegral_of_isMaximal m
       exact Ideal.map_le_iff_le_comap.mpr
         (hIA.trans (Ring.jacobson_le_of_isMaximal (m.comap (algebraMap A B))))
     obtain ⟨m, hm, hp, hJm⟩ := exists_isMaximal_mem_of_isClosed s hsClosed
-      (Set.ne_empty_iff_nonempty.mp hne) (I.map (algebraMap A B)) hJ
+      (Set.nonempty_iff_ne_empty.mpr hne) (I.map (algebraMap A B)) hJ
     have : m.IsMaximal := hm
     let p : Spec (.of B) := ⟨m, hm.isPrime⟩
     have hbp : b ∉ m := by simpa [p] using (PrimeSpectrum.mem_basicOpen b p).mp hp.1
@@ -238,13 +238,13 @@ lemma exists_coprod_isOpenImmersion_isFinite_etale_and_isEmpty_closedFiber
       PrimeSpectrum.comap ρ ⟨⊥, inferInstance⟩
     let qRaw : PrimeSpectrum (TensorProduct A B (A ⧸ I)) :=
       PrimeSpectrum.comap qEquiv.symm.toRingHom qbar
-    let q : Spec (.of (TensorProduct A B (A ⧸ I))) := ⟨qRaw.asIdeal, qRaw.isPrime⟩
+    let q : Spec (.of (TensorProduct A B (A ⧸ I))) := ⟨qRaw.asIdeal, qRaw.2⟩
     have hqD₀ : q ∈ D₀ := by
-      change e₀ ∉ q.asIdeal
-      change eMod ∉ qbar.asIdeal
-      change ρ eMod ∉ (⊥ : Ideal (B ⧸ m))
+      show e₀ ∉ q.asIdeal
+      show eMod ∉ qbar.asIdeal
+      show ρ eMod ∉ (⊥ : Ideal (B ⧸ m))
       rw [← hred]
-      change Ideal.Quotient.mk m b ≠ 0
+      show Ideal.Quotient.mk m b ≠ 0
       intro hz
       exact hbp (Ideal.Quotient.eq_zero_iff_mem.mp hz)
     have hmap : q ∈ Spec.map
@@ -254,29 +254,29 @@ lemma exists_coprod_isOpenImmersion_isFinite_etale_and_isEmpty_closedFiber
     have hproj : (pullback.fst (Spec.map (CommRingCat.ofHom α)) z) y =
         Spec.map (CommRingCat.ofHom (algebraMap B (TensorProduct A B (A ⧸ I)))) q := by
       rw [← hePfst]
-      change (eP.inv ≫ eP.hom ≫ Spec.map (CommRingCat.ofHom
+      show (eP.inv ≫ eP.hom ≫ Spec.map (CommRingCat.ofHom
         (algebraMap B (TensorProduct A B (A ⧸ I))))) q = _
       rw [Iso.inv_hom_id_assoc]
     have hy : y ∈ (pullback.fst (Spec.map (CommRingCat.ofHom α)) z) ⁻¹ᵁ D_b := by
-      change (pullback.fst (Spec.map (CommRingCat.ofHom α)) z) y ∈ D_b
+      show (pullback.fst (Spec.map (CommRingCat.ofHom α)) z) y ∈ D_b
       rw [hproj]
       exact hmap
     obtain ⟨xZ, hxZ⟩ := Scheme.Hom.mem_opensRange.mp (hFiber ▸ hy)
     have hxbase : (pullback.fst (Spec.map (CommRingCat.ofHom α)) z) y = p := by
       rw [hproj]
       apply PrimeSpectrum.ext
-      change Ideal.comap (algebraMap B (TensorProduct A B (A ⧸ I))) q.asIdeal = m
+      show Ideal.comap (algebraMap B (TensorProduct A B (A ⧸ I))) q.asIdeal = m
       ext a
-      change (algebraMap B (TensorProduct A B (A ⧸ I)) a) ∈ q.asIdeal ↔ a ∈ m
-      change (qEquiv.symm (algebraMap B (TensorProduct A B (A ⧸ I)) a)) ∈ qbar.asIdeal ↔ a ∈ m
+      show (algebraMap B (TensorProduct A B (A ⧸ I)) a) ∈ q.asIdeal ↔ a ∈ m
+      show (qEquiv.symm (algebraMap B (TensorProduct A B (A ⧸ I)) a)) ∈ qbar.asIdeal ↔ a ∈ m
       dsimp only [qbar, PrimeSpectrum.comap]
-      change ρ (qEquiv.symm (algebraMap B (TensorProduct A B (A ⧸ I)) a)) ∈
+      show ρ (qEquiv.symm (algebraMap B (TensorProduct A B (A ⧸ I)) a)) ∈
           (⊥ : Ideal (B ⧸ m)) ↔ a ∈ m
       rw [show algebraMap B (TensorProduct A B (A ⧸ I)) a = a ⊗ₜ[A] (1 : A ⧸ I) by simp]
       have hone : (1 : A ⧸ I) = Ideal.Quotient.mk I 1 := rfl
       rw [hone, Algebra.TensorProduct.quotIdealMapEquivTensorQuot_symm_tmul]
       simp only [ρ, one_smul, Ideal.mem_bot]
-      change Ideal.Quotient.mk m a = 0 ↔ a ∈ m
+      show Ideal.Quotient.mk m a = 0 ↔ a ∈ m
       exact Ideal.Quotient.eq_zero_iff_mem
     have hxrange : p ∈ Set.range k.base := by
       refine ⟨(pullback.fst f z) xZ, ?_⟩
@@ -303,17 +303,17 @@ lemma exists_coprod_isOpenImmersion_isFinite_etale_and_isEmpty_closedFiber
     ext x
     constructor
     · rintro ⟨u, rfl⟩
-      refine ⟨⟨j u.val, ?_⟩, rfl⟩
-      have huD : k u.val ∈ D_b := u.property
-      change T.isoSpec.hom (j u.val) ∈ D_b
+      refine ⟨⟨j u.1, ?_⟩, rfl⟩
+      have huD : k u.1 ∈ D_b := u.2
+      show T.isoSpec.hom (j u.1) ∈ D_b
       simpa only [k, Scheme.Hom.comp_apply] using huD
     · rintro ⟨x, rfl⟩
-      have hxD : T.isoSpec.hom x.val ∈ D_b := x.property
-      obtain ⟨u, hu⟩ := hDsubset (T.isoSpec.hom x.val) hxD
-      have hu' : k u = T.isoSpec.hom x.val := by simpa using hu
-      have hju : j u = x.val := T.isoSpec.hom.injective hu'
+      have hxD : T.isoSpec.hom x.1 ∈ D_b := x.2
+      obtain ⟨u, hu⟩ := hDsubset (T.isoSpec.hom x.1) hxD
+      have hu' : k u = T.isoSpec.hom x.1 := by simpa using hu
+      have hju : j u = x.1 := T.isoSpec.hom.injective hu'
       refine ⟨⟨u, ?_⟩, hju⟩
-      change k u ∈ D_b
+      show k u ∈ D_b
       rw [hu']
       exact hxD
   have hTfinClosedImmersion : IsClosedImmersion Tfin.ι :=
@@ -348,17 +348,17 @@ lemma exists_coprod_isOpenImmersion_isFinite_etale_and_isEmpty_closedFiber
       { hom := coprod.desc iFin iAway
         w := by
           rintro ⟨_ | _⟩
-          · change coprod.inl ≫ coprod.desc iFin iAway = iFin
+          · show coprod.inl ≫ coprod.desc iFin iAway = iFin
             exact coprod.inl_desc iFin iAway
-          · change coprod.inr ≫ coprod.desc iFin iAway = iAway
+          · show coprod.inr ≫ coprod.desc iFin iAway = iAway
             exact coprod.inr_desc iFin iAway }
     have : IsIso φ := IsColimit.hom_isIso (coprodIsCoprod _ _) hc φ
     exact (inferInstance : IsIso ((Cocone.forget _).map φ))
   have hfibreSub : Set.range (pullback.fst f z) ⊆ (UfinO : Set U) := by
     rintro x ⟨xZ, rfl⟩
-    change k (pullback.fst f z xZ) ∈ D_b
+    show k (pullback.fst f z xZ) ∈ D_b
     have hxD : pullback.fst (Spec.map (CommRingCat.ofHom α)) z (jZ xZ) ∈ D_b := by
-      change jZ xZ ∈ (pullback.fst (Spec.map (CommRingCat.ofHom α)) z) ⁻¹ᵁ D_b
+      show jZ xZ ∈ (pullback.fst (Spec.map (CommRingCat.ofHom α)) z) ⁻¹ᵁ D_b
       rw [hFiber]
       exact ⟨xZ, rfl⟩
     rw [hkfst]

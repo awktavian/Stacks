@@ -42,10 +42,9 @@ of an intersection of the `d ^ 2` opens on which the images of the matrix units 
 compared.
 
 The two results quoted from
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/BrauerGroupScheme/EndomorphismAlgebra.lean`
-require the base ring, the module and the index type to lie in a single universe, whereas here the
-base ring `Γ(X, U)` lies in `Type u` and `Fin d` in `Type 0`. The module is not lifted:
-`Fin d → R` is given
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/BrauerGroupScheme/EndomorphismAlgebra.lean` require
+the base ring, the module and the index type to lie in a single universe, whereas here the base ring
+`Γ(X, U)` lies in `Type u` and `Fin d` in `Type 0`. The module is not lifted: `Fin d → R` is given
 the basis `uliftBasisFun` indexed by `ULift.{u} (Fin d)`, so only the index type moves, which is all
 those results need. `algEquivMatrix'` translates between that basis and matrices, and
 `uliftBasisFun_coord_apply` together with `algEquivMatrix'_uliftBasisFun_rankOne` record the only
@@ -105,9 +104,9 @@ theorem exists_units_conj_eq_of_conjAlgEquiv {R : Type u} [CommRing R] {n : Type
     ∃ u : (Matrix n n R)ˣ, ∀ M : Matrix n n R,
       α M = (u : Matrix n n R) * M * ((u⁻¹ : (Matrix n n R)ˣ) : Matrix n n R) := by
   have h1 : T.toLinearMap * T.symm.toLinearMap = (1 : Module.End R (n → R)) :=
-    LinearMap.ext fun y => by simp [mul_apply_eq_comp]
+    LinearMap.ext fun y => by simp [Module.End.mul_apply]
   have h2 : T.symm.toLinearMap * T.toLinearMap = (1 : Module.End R (n → R)) :=
-    LinearMap.ext fun y => by simp [mul_apply_eq_comp]
+    LinearMap.ext fun y => by simp [Module.End.mul_apply]
   obtain ⟨u, hu1, hu2⟩ : ∃ u : (Matrix n n R)ˣ,
       (u : Matrix n n R) = algEquivMatrix' T.toLinearMap ∧
         ((u⁻¹ : (Matrix n n R)ˣ) : Matrix n n R) = algEquivMatrix' T.symm.toLinearMap :=

@@ -51,7 +51,7 @@ it is `φ|_{I'} + δ`, which is the omitted calculation of the source.
 
 ## Implementation notes
 
-The source ringed topos is `AlgebraicGeometry.RingedSite.{u, u, u}`: the square-zero pushout and
+The source ringed topos is `AlgebraicGeometry.RingedTopos.{u, u, u}`: the square-zero pushout and
 the trivial square-zero extension under it are available for a small site whose sheaves of
 rings have sections in the universe of the site, as in
 `StacksFrontier/Deformation/ToposThickening/TrivialSquareZeroSolution.lean`.
@@ -66,7 +66,7 @@ rings have sections in the universe of the site, as in
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.Sites.FreeAlgebra Stacks.Sites.Conormal
 
@@ -86,31 +86,30 @@ def IdealRestriction.ofConormal {R A₁ : Sheaf J CommRingCat.{w₀}} (a : R ⟶
     (h : conormalSheaf.{v₀, u₀, w₀, z₀} J A B φ ⟶ G) : IdealRestriction (ι ≫ φ) G where
   app X :=
     { toFun := fun g => h.val.app X (conormalClass.{v₀, u₀, w₀, z₀} J R A B a φ X
-        ⟨ι.hom.app X g, g.property⟩)
+        ⟨ι.hom.app X g, g.2⟩)
       map_zero' := by
         have e : (⟨ι.hom.app X ((0 : kernelIdeal (ι ≫ φ).hom X) : A₁.obj.obj X),
-            (0 : kernelIdeal (ι ≫ φ).hom X).property⟩ : kernelIdeal φ.hom X) = 0 :=
+            (0 : kernelIdeal (ι ≫ φ).hom X).2⟩ : kernelIdeal φ.hom X) = 0 :=
           Subtype.ext (map_zero (ι.hom.app X).hom)
         exact (congrArg (fun y => h.val.app X (conormalClass.{v₀, u₀, w₀, z₀} J R A B a φ X y))
           e).trans ((congrArg (h.val.app X).hom (conormalClass_zero J R A B a φ X)).trans
             (map_zero (h.val.app X).hom))
       map_add' := fun g g' => by
         have e : (⟨ι.hom.app X ((g + g' : kernelIdeal (ι ≫ φ).hom X) : A₁.obj.obj X),
-            (g + g').property⟩ : kernelIdeal φ.hom X) =
-              ⟨ι.hom.app X g, g.property⟩ + ⟨ι.hom.app X g', g'.property⟩ :=
+            (g + g').2⟩ : kernelIdeal φ.hom X) = ⟨ι.hom.app X g, g.2⟩ + ⟨ι.hom.app X g', g'.2⟩ :=
           Subtype.ext (map_add (ι.hom.app X).hom _ _)
         exact (congrArg (fun y => h.val.app X (conormalClass.{v₀, u₀, w₀, z₀} J R A B a φ X y))
           e).trans ((congrArg (h.val.app X).hom (conormalClass_add J R A B a φ X _ _)).trans
             (map_add (h.val.app X).hom _ _)) }
   app_smul X r g := by
     have e : (⟨ι.hom.app X ((r • g : kernelIdeal (ι ≫ φ).hom X) : A₁.obj.obj X),
-        (r • g).property⟩ : kernelIdeal φ.hom X) = ι.hom.app X r • ⟨ι.hom.app X g, g.property⟩ :=
+        (r • g).2⟩ : kernelIdeal φ.hom X) = ι.hom.app X r • ⟨ι.hom.app X g, g.2⟩ :=
       Subtype.ext (map_mul (ι.hom.app X).hom _ _)
     exact (congrArg (fun y => h.val.app X (conormalClass.{v₀, u₀, w₀, z₀} J R A B a φ X y))
       e).trans ((congrArg (h.val.app X).hom (conormalClass_smul J R A B a φ X _ _)).trans
         ((h.val.app X).hom.map_smul _ _))
   app_map {X Y} f g := (congrArg (h.val.app Y).hom
-    (conormalClass_map J R A B a φ f ⟨ι.hom.app X g, g.property⟩ _
+    (conormalClass_map J R A B a φ f ⟨ι.hom.app X g, g.2⟩ _
       (NatTrans.naturality_apply ι.hom f (g : A₁.obj.obj X)))).trans
     (PresheafOfModules.naturality_apply h.val f _)
 
@@ -120,7 +119,7 @@ omit [HasWeakSheafify J CommRingCat] in
     (ι : A₁ ⟶ A) (h : conormalSheaf.{v₀, u₀, w₀, z₀} J A B φ ⟶ G) (X : Cᵒᵖ)
     (g : kernelIdeal (ι ≫ φ).hom X) :
     (IdealRestriction.ofConormal φ a ι h).app X g =
-      h.val.app X (conormalClass.{v₀, u₀, w₀, z₀} J R A B a φ X ⟨ι.hom.app X g, g.property⟩) :=
+      h.val.app X (conormalClass.{v₀, u₀, w₀, z₀} J R A B a φ X ⟨ι.hom.app X g, g.2⟩) :=
   rfl
 
 /-- The sum of two restriction data. -/
@@ -140,7 +139,7 @@ omit [HasWeakSheafify J CommRingCat] [J.HasSheafCompose (forget₂ CommRingCat R
     (IdealRestriction.add ρ σ).app X g = ρ.app X g + σ.app X g :=
   rfl
 
-omit [HasWeakSheafify J CommRingCat] [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
+omit [HasWeakSheafify J CommRingCat] in
 /-- **A map out of `ℐ/ℐ²` is determined on the classes of the sections of `ℐ'`**, the kernel of
 `ι ≫ φ`, when `ι` is locally surjective: a local section of `ℐ` is locally the image under `ι` of
 a section, which then lies in `ℐ'`. -/
@@ -149,8 +148,8 @@ theorem conormal_hom_ext_of_comp {R A₁ : Sheaf J CommRingCat.{w₀}} (a : R �
     [J.HasSheafCompose (forget AddCommGrpCat.{max w₀ u₀ v₀ z₀})]
     {g₁ g₂ : conormalSheaf.{v₀, u₀, w₀, z₀} J A B φ ⟶ G}
     (h : ∀ (V : Cᵒᵖ) (p : kernelIdeal (ι ≫ φ).hom V),
-      g₁.val.app V (conormalClass.{v₀, u₀, w₀, z₀} J R A B a φ V ⟨ι.hom.app V p, p.property⟩) =
-        g₂.val.app V (conormalClass.{v₀, u₀, w₀, z₀} J R A B a φ V ⟨ι.hom.app V p, p.property⟩)) :
+      g₁.val.app V (conormalClass.{v₀, u₀, w₀, z₀} J R A B a φ V ⟨ι.hom.app V p, p.2⟩) =
+        g₂.val.app V (conormalClass.{v₀, u₀, w₀, z₀} J R A B a φ V ⟨ι.hom.app V p, p.2⟩)) :
     g₁ = g₂ := by
   refine conormal_hom_ext _ G fun X x => ?_
   have hG : Presieve.IsSheaf J (G.val.presheaf ⋙ forget AddCommGrpCat) :=
@@ -160,7 +159,7 @@ theorem conormal_hom_ext_of_comp {R A₁ : Sheaf J CommRingCat.{w₀}} (a : R �
     fun Y f ⟨p, hp⟩ => ?_
   have hp' : (p : A₁.obj.obj (Opposite.op Y)) ∈ kernelIdeal (ι ≫ φ).hom (Opposite.op Y) := by
     change φ.hom.app _ (ι.hom.app _ p) = 0
-    rw [hp, NatTrans.naturality_apply, x.property, map_zero]
+    rw [hp, NatTrans.naturality_apply, x.2, map_zero]
   have hc : ∀ g : conormalSheaf.{v₀, u₀, w₀, z₀} J A B φ ⟶ G,
       (G.val.presheaf ⋙ forget AddCommGrpCat).map f.op (g.val.app X
         (conormalClass.{v₀, u₀, w₀, z₀} J R A B a φ X x)) =
@@ -192,7 +191,7 @@ def IdealRestriction.toPushoutData (ρ : IdealRestriction φ G) :
   app_map f g := ρ.app_map f g
   smul_eq_zero X g m := by
     change (φ.hom.app X).hom (g : A.obj.obj X) • (show G.val.obj X from m) = 0
-    rw [show (φ.hom.app X).hom (g : A.obj.obj X) = 0 from g.property, zero_smul]
+    rw [show (φ.hom.app X).hom (g : A.obj.obj X) = 0 from g.2, zero_smul]
 
 end Stacks.Sites.Conormal
 
@@ -269,7 +268,7 @@ end Stacks.Sites.SqZeroPushout
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -429,9 +428,9 @@ def pushoutSolution : S.CompatibleFirstOrderThickening where
     refine (congrArg (S.c.val.app U a + ·) ?_).trans (add_zero _)
     change (δ.val.app U).hom (conormalClass X.J _ _ X.O (freeAlgebraSheafCoefficientMap X.J _ E)
       (Q.reducedPresentation E β) U ⟨(baseChange X.J S.baseReductionInverseImage E).hom.app U g,
-        g.property⟩) = 0
+        g.2⟩) = 0
     refine (congrArg (δ.val.app U).hom ?_).trans (map_zero (δ.val.app U).hom)
-    have h0 : (⟨(baseChange X.J S.baseReductionInverseImage E).hom.app U g, g.property⟩ :
+    have h0 : (⟨(baseChange X.J S.baseReductionInverseImage E).hom.app U g, g.2⟩ :
         kernelIdeal (Q.reducedPresentation E β).hom U) = 0 :=
       Subtype.ext hb
     rw [h0]
@@ -479,7 +478,7 @@ theorem incl_pushoutSolution (U : X.Cᵒᵖ) (p : kernelIdeal (Q.thickenedPresen
     (Q.pushoutSolution E β δ).incl ((Q.liftRestriction E β).app U p +
         δ.val.app U (conormalClass X.J ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) _
           X.O (freeAlgebraSheafCoefficientMap X.J _ E) (Q.reducedPresentation E β) U
-          ⟨(baseChange X.J S.baseReductionInverseImage E).hom.app U p, p.property⟩)) =
+          ⟨(baseChange X.J S.baseReductionInverseImage E).hom.app U p, p.2⟩)) =
       ((Q.pushoutSolution E β δ).presentationLift E (Q.pushoutGenerators E β δ)).hom.app U p := by
   rw [presentationLift_pushoutSolution]
   exact (congrArg (pushoutInr _ _ (Q.pushoutDatum E β δ) U) rfl).trans
@@ -595,7 +594,6 @@ def twistFunctional : (Stacks.SheafOfModules.presentationConormalSequence.{u, u,
       (twistGenerators (S := S) ξ) (twistGeneratorsMap (S := S) ξ)).X₁ ⟶ S.G :=
   (exists_twistDatum (S := S) ξ).choose_spec.choose_spec.choose_spec.choose_spec.choose
 
-omit [X.J.WEqualsLocallyBijective CommRingCat] in
 /-- `ξ`, read on the presentation of Tag 08UJ, is the class of `twistFunctional ξ`. -/
 theorem comparison_comp_eq_twistFunctional :
     DerivedCategory.Q.map (Stacks.SheafOfModules.naiveCotangentComplexComparison.{u, u, u, u}

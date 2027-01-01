@@ -40,8 +40,7 @@ X.ringCatSheaf.property)`, which is definitionally but not syntactically `X.Modu
 instance search is syntactic. So the `Γ(X, 𝒪_X)`-module structure on its global sections is not
 found, and a statement about it has to carry the structure explicitly as
 `letI : Module Γ(X, ⊤) _ := (…).isModule`, which is how the Chapter 33 decomposition of
-Tag 0CDX and `StacksFrontier/AlgebraicGeometry/PicardBaseChange/InverseSections.lean` state the
-invertibility clauses. That
+Tag 0CDX and `StacksFrontier/AlgebraicGeometry/PicardBaseChange/InverseSections.lean` state the invertibility clauses. That
 ascription is enough for an invertibility *statement*, but not for a tensor product: `→ₗ` over
 the tensor product needs an `AddCommMonoid` on a space of linear maps, hence the `Module`
 instance on the *domain*, and the `letI` is not seen there. `tensorPowerModule` is the `abbrev`
@@ -54,9 +53,8 @@ lever appears anywhere below.
 `Γ(X, L) ⊗ Γ(X, L^{⊗ -1}) --(α ⊗ id)--> Γ(X, L^{⊗ 1}) ⊗ Γ(X, L^{⊗ -1})`
 `  --β--> Γ(X, T) --γ--> Γ(X, 𝒪_X)`
 
-— with `α` the identification `L ≅ L^{⊗ 1}`, `β` the unit of `structureSheafificationAdjunction`
-(the sealed sheafification that is the last factor of the sheaf tensor product) at the tensor
-presheaf, and `γ` the multiplication isomorphism `tensorPowerMulIsoNegOne` — makes bilinearity a
+— with `α` the identification `L ≅ L^{⊗ 1}`, `β` the sheafification unit of the tensor presheaf
+and `γ` the multiplication isomorphism `tensorPowerMulIsoNegOne` — makes bilinearity a
 consequence of the construction, and `globalSectionsMulNegOneLinear_tmul` is `rfl`. Proving
 bilinearity instead, from the same three maps, requires rewriting with
 `TensorProduct.tmul_add`/`tmul_smul` inside the goal, and those rewrites do not fire: the
@@ -68,10 +66,8 @@ synthesize `RingHomCompTriple` for the three definitionally-equal spellings of t
 
 **What this is for, and what is still owed.** With this map as its `μ`, the multiplication
 clause of Tag 0CDX reduces — under `Module.Invertible.exists_mulEquiv_of_lTensor_surjective`
-of `StacksFrontier/AlgebraicGeometry/PicardBaseChange/Basic.lean`, whose two `Module.Invertible`
-hypotheses are the clauses
-proved in `StacksFrontier/AlgebraicGeometry/PicardBaseChange/Sections.lean` and
-`StacksFrontier/AlgebraicGeometry/PicardBaseChange/InverseSections.lean`
+of `StacksFrontier/AlgebraicGeometry/PicardBaseChange/Basic.lean`, whose two `Module.Invertible` hypotheses are the clauses
+proved in `StacksFrontier/AlgebraicGeometry/PicardBaseChange/Sections.lean` and `StacksFrontier/AlgebraicGeometry/PicardBaseChange/InverseSections.lean`
 — to the single goal
 
 `Function.Surjective (LinearMap.lTensor Γ(X_B, 𝒪_{X_B}) globalSectionsMulNegOneLinear)`,
@@ -119,8 +115,7 @@ map out of the tensor product of the two modules of global sections.** This is t
 [Stacks, Tag 0CDX] asserts to be an isomorphism.
 
 It is the composition of the identification `L ≅ L^{⊗ 1}` in the first factor, the
-unit of the sealed sheafification `structureSheafificationAdjunction` at the tensor presheaf,
-and the multiplication isomorphism
+sheafification unit of the tensor presheaf, and the multiplication isomorphism
 `Stacks.SheafOfModules.Invertible.tensorPowerMulIsoNegOne`; being a composition of linear maps,
 it needs no bilinearity verification. -/
 def globalSectionsMulNegOneLinear :
@@ -134,9 +129,9 @@ def globalSectionsMulNegOneLinear :
     ((tensorPowerMulIsoNegOne X.presheaf X.ringCatSheaf.property L).hom.val.app (.op ⊤)).hom
   let β : Γ(tensorPowerModule L 1, ⊤) ⊗[Γ(X, ⊤)] Γ(tensorPowerModule L (-1), ⊤) →ₗ[Γ(X, ⊤)]
       Γ(T, ⊤) :=
-    (((structureSheafificationAdjunction X.presheaf X.ringCatSheaf.property).unit.app
-      (PresheafOfModules.tensorObj (O := X.presheaf) ((tensorPowerModule L 1).val)
-        ((tensorPowerModule L (-1)).val))).app (.op ⊤)).hom
+    ((Stacks.SheafOfModules.TensorSheafification.toSheafify X.presheaf X.ringCatSheaf.property
+      ((PresheafOfModules.tensorObj (O := X.presheaf) ((tensorPowerModule L
+        1).val) ((tensorPowerModule L (-1)).val)))).app (.op ⊤)).hom
   let α : Γ(L, ⊤) →ₗ[Γ(X, ⊤)] Γ(tensorPowerModule L 1, ⊤) :=
     ((tensorPowerOneIso X.presheaf X.ringCatSheaf.property L).inv.val.app (.op ⊤)).hom
   (γ.comp β).comp (TensorProduct.map α LinearMap.id)

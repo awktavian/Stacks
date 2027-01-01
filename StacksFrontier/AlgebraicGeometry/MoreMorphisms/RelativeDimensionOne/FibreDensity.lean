@@ -44,8 +44,8 @@ variable {X Y : Scheme.{u}}
 
 /-- Density in a scheme-theoretic fibre is density in the set-theoretic fibre. -/
 theorem dense_preimage_fiberι_iff (f : X ⟶ Y) (y : Y) (A : Set X) :
-    Dense ((f.fiberι y) ⁻¹' A) ↔ Dense {x : (f : X → Y) ⁻¹' {y} | x.val ∈ A} := by
-  have h : (f.fiberι y) ⁻¹' A = (f.fiberHomeo y) ⁻¹' {x : (f : X → Y) ⁻¹' {y} | x.val ∈ A} := by
+    Dense ((f.fiberι y) ⁻¹' A) ↔ Dense {x : (f : X → Y) ⁻¹' {y} | x.1 ∈ A} := by
+  have h : (f.fiberι y) ⁻¹' A = (f.fiberHomeo y) ⁻¹' {x : (f : X → Y) ⁻¹' {y} | x.1 ∈ A} := by
     ext x
     simp [Scheme.Hom.fiberHomeo_apply]
   rw [h]
@@ -93,14 +93,14 @@ theorem dense_preimage_fiberι_of_surjective {T V : Scheme.{u}} (p : X ⟶ V) (t
     Dense ((p.fiberι s) ⁻¹' W) := by
   rw [dense_preimage_fiberι_iff]
   intro x
-  obtain ⟨y, hy⟩ := ν.surjective x.val
+  obtain ⟨y, hy⟩ := ν.surjective x.1
   have hpt : ∀ y' : Y, p (ν y') = t (q y') := fun y' => by
     rw [← Scheme.Hom.comp_apply, hcomm, Scheme.Hom.comp_apply]
-  have hys : t (q y) = s := by rw [← hpt, hy]; exact x.property
+  have hys : t (q y) = s := by rw [← hpt, hy]; exact x.2
   let φ : (q : Y → T) ⁻¹' {q y} → (p : X → V) ⁻¹' {s} := fun y' =>
-    ⟨ν y'.val, by
-      change p (ν y'.val) = s
-      rw [hpt, show q y'.val = q y from y'.property, hys]⟩
+    ⟨ν y'.1, by
+      show p (ν y'.1) = s
+      rw [hpt, show q y'.1 = q y from y'.2, hys]⟩
   rw [← show φ ⟨y, rfl⟩ = x from Subtype.ext hy]
   exact map_mem_closure ((ν.continuous.comp continuous_subtype_val).subtype_mk _)
     ((dense_preimage_fiberι_iff q (q y) _).mp (hdense (q y)) ⟨y, rfl⟩) fun _ h => h

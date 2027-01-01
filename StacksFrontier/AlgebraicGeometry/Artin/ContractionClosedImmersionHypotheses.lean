@@ -90,7 +90,7 @@ theorem subsingleton_obj_of_mono_completionSheaf_terminal
     (isSheaf_terminal_comp_uliftFunctor (B := B) (S := S) (hS := hS))
   have := subsingleton_terminal_obj (B := B) (S := S) (hS := hS) V
   have : Subsingleton (((⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)) ⋙ uliftFunctor.{u + 1}).obj V) :=
-    ⟨fun a b => ULift.ext (Subsingleton.elim _ _)⟩
+    ⟨fun a b => ULift.ext _ _ (Subsingleton.elim _ _)⟩
   have : Subsingleton ((Space.sheafifiedULift B S hS
       (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u))).obj.obj V) :=
     Equiv.subsingleton (e.app V).symm.toEquiv
@@ -136,7 +136,7 @@ theorem exists_cover_of_completionSheaf (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
     Presheaf.imageSieve_mem (BigFppfOver.topology B S hS)
       ((BigFppfOver.topology B S hS).toSheafify P) s, ?_⟩
   rintro V' g ⟨t, -⟩
-  exact ⟨t.val.down, (Space.hasImageIn_iff_range_subset B S hS T _ _).1 t.property⟩
+  exact ⟨t.1.down, (Space.hasImageIn_iff_range_subset B S hS T _ _).1 t.2⟩
 
 /-- A section of `X` with points in `T` gives a section of the completion `X_{/T}`. -/
 theorem nonempty_completionSheaf_of_range_subset {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -154,8 +154,8 @@ theorem mem_of_nonempty (G : Subfunctor (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     (h : Nonempty (G.toFunctor.obj V)) : s ∈ G.obj V := by
   obtain ⟨y⟩ := h
   have := subsingleton_terminal_obj (B := B) (S := S) (hS := hS) V
-  rw [Subsingleton.elim s y.val]
-  exact y.property
+  rw [Subsingleton.elim s y.1]
+  exact y.2
 
 /-! ### Affine opens lying over affine opens of `S` -/
 
@@ -185,20 +185,20 @@ variable (V : BigFppfOver B S hS) (i : (BigFppfOver.affineSubordinateCover B S h
 instance isAffine_affineSubordinateCover_X :
     IsAffine ((BigFppfOver.toScheme B S hS).obj
       ((BigFppfOver.affineSubordinateCover B S hS V).X i)) :=
-  i.down.1.property
+  i.down.1.2
 
 /-- Each member of the affine subordinate cover of an object has its image in the affine open
 of `S` attached to it. -/
 theorem range_affineSubordinateCover_X_hom_subset :
     Set.range ((BigFppfOver.affineSubordinateCover B S hS V).X i).hom.hom ⊆
-      ((i.down.2.val : S.affineOpens) : Set S) := by
+      ((i.down.2.1 : S.affineOpens) : Set S) := by
   rintro _ ⟨y, rfl⟩
-  exact i.down.2.property y.property
+  exact i.down.2.2 y.2
 
 /-- The morphism from a member of the affine subordinate cover to the chart of its affine open
 of `S`. -/
 noncomputable def memberChart :
-    (BigFppfOver.affineSubordinateCover B S hS V).X i ⟶ chartOf (hS := hS) i.down.2.val :=
+    (BigFppfOver.affineSubordinateCover B S hS V).X i ⟶ chartOf (hS := hS) i.down.2.1 :=
   chartLift _ _ (range_affineSubordinateCover_X_hom_subset V i)
 
 end Member
@@ -255,7 +255,7 @@ theorem subsingleton_W (V : (BigFppfOver B S hS)ᵒᵖ) : Subsingleton (c.W.obj.
   subsingleton_obj_of_mono_completionSheaf_terminal h.Z h.w V
 
 /-- The set `T = X ∩ Z` of points of `X`. -/
-noncomputable abbrev subspaceT : Set (Space.points B S hS h.subspace.toFunctor) :=
+abbrev subspaceT : Set (Space.points B S hS h.subspace.toFunctor) :=
   Space.pointsMap B S hS h.subspace.toFunctor h.subspace.ι ⁻¹' h.Z
 
 /-- The completion `X_{/T}` of `X` along `T = X ∩ Z` has subsingleton values. -/
@@ -306,7 +306,7 @@ theorem mem_U' {V : BigFppfOver B S hS} (x : c.X'.obj (Opposite.op V))
     (hV : Set.range (Space.pointsMap B S hS (yoneda.obj V) (terminal.from (yoneda.obj V))) ⊆
       h.Zᶜ) :
     x ∈ c.U'.obj (Opposite.op V) := by
-  change Set.range (Space.pointsMap B S hS (yoneda.obj V) (yonedaEquiv.symm x)) ⊆ c.T'ᶜ
+  show Set.range (Space.pointsMap B S hS (yoneda.obj V) (yonedaEquiv.symm x)) ⊆ c.T'ᶜ
   rw [← h.hT', ← Set.preimage_compl]
   exact (range_subset_preimage_iff _ h.Zᶜ x).2 hV
 
@@ -342,7 +342,7 @@ theorem selfChartHom_appTop (y : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
     ((BigFppfOver.toScheme B S hS).map (selfChartHom V)).appTop y =
       (Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)).inv y := by
   let X := (BigFppfOver.toScheme B S hS).obj V
-  change X.isoSpec.inv.appTop y = _
+  show X.isoSpec.inv.appTop y = _
   have h1 : (Scheme.ΓSpecIso Γ(X, ⊤)).hom ≫ X.isoSpec.inv.appTop = 𝟙 _ := by
     rw [← Scheme.toSpecΓ_appTop, ← Scheme.Hom.comp_appTop,
       show X.isoSpec.inv ≫ X.toSpecΓ = 𝟙 _ from X.isoSpec.inv_hom_id, Scheme.Hom.id_appTop]
@@ -417,7 +417,7 @@ theorem range_le_subspace : Subfunctor.range (terminal.from c.X') ≤ h.subspace
       fun i => ?_
     have : IsOpenImmersion ((BigFppfOver.toScheme B S hS).map
         ((BigFppfOver.affineSubordinateCover B S hS Ua).f i)) :=
-      inferInstanceAs (IsOpenImmersion (i.down.1.val.ι))
+      inferInstanceAs (IsOpenImmersion (i.down.1.1.ι))
     have : _root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj
         ((BigFppfOver.affineSubordinateCover B S hS Ua).X i)) :=
       isLocallyNoetherian_of_isOpenImmersion
@@ -461,7 +461,7 @@ theorem subspace_inf_compl :
     have := subsingleton_terminal_obj (B := B) (S := S) (hS := hS) (Opposite.op V)
     exact ⟨y, Subsingleton.elim _ _⟩
   · rintro ⟨y, rfl⟩
-    refine ⟨mem_of_nonempty _ _ ?_, (h.u.app _ y).property⟩
+    refine ⟨mem_of_nonempty _ _ ?_, (h.u.app _ y).2⟩
     exact nonempty_of_affineSubordinateCover h.isSheaf_subspace h.subsingleton_subspace V
       fun i => h.nonempty_subspace_of_isGoodPoint _ (memberChart V i)
         (Or.inl ⟨c.U'.toFunctor.map ((BigFppfOver.affineSubordinateCover B S hS V).f i).op y⟩)

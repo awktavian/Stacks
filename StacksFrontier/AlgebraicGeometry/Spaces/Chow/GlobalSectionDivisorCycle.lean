@@ -101,20 +101,20 @@ hence so does its closure `|Z|`, and `Z` is the image of an integral closed subs
 theorem PrimeDivisor.exists_closedSubspaceComponentImage_of_map_ne_top
     (Y : ClosedSubspaces D.site D.base D.base_mem X) (Z : PrimeDivisor D.site D.base D.base_mem X)
     (hne : Ideal.map
-        ((Z.genericChart D.site D.base D.base_mem hX.1 hint.2.1).scheme.left.obj.presheaf.germ ⊤
+        ((Z.genericChart D.site D.base D.base_mem hX.1 hint.2.1).scheme.left.1.presheaf.germ ⊤
           (Z.genericChart D.site D.base D.base_mem hX.1 hint.2.1).point trivial).hom
         (definingIdealAt D.site D.base D.base_mem ⟨X, hX.1⟩ Y
           (op (Z.genericEtaleChart D.site D.base D.base_mem hX.1 hint.2.1))) ≠ ⊤) :
-    ∃ Zc : IntegralClosedSubspace D.site D.base D.base_mem Y.val.toFunctor,
-      closedSubspaceComponentImage D sX hX Y.val Y.property Zc =
+    ∃ Zc : IntegralClosedSubspace D.site D.base D.base_mem Y.1.toFunctor,
+      closedSubspaceComponentImage D sX hX Y.1 Y.2 Zc =
         Z.toIntegralClosedSubspace D.site D.base D.base_mem := by
   set U := Z.genericChart D.site D.base D.base_mem hX.1 hint.2.1 with hU
   have : IsAffine ((BigFppfOver.toScheme D.site D.base D.base_mem).obj
-      (Z.genericEtaleChart D.site D.base D.base_mem hX.1 hint.2.1).obj.left) :=
+      (Z.genericEtaleChart D.site D.base D.base_mem hX.1 hint.2.1).1.left) :=
     Z.isAffine_genericChart D.site D.base D.base_mem hX.1 hint.2.1
   -- the marked point lies in the zero locus of the defining ideal
   have hzero : U.point ∈ ((BigFppfOver.toScheme D.site D.base D.base_mem).obj
-      (Z.genericEtaleChart D.site D.base D.base_mem hX.1 hint.2.1).obj.left).zeroLocus
+      (Z.genericEtaleChart D.site D.base D.base_mem hX.1 hint.2.1).1.left).zeroLocus
         {k | k ∈ definingIdealAt D.site D.base D.base_mem ⟨X, hX.1⟩ Y
           (op (Z.genericEtaleChart D.site D.base D.base_mem hX.1 hint.2.1))} := by
     refine (Scheme.mem_zeroLocus_iff _ _ _).2 fun k hk hku => hne ?_
@@ -123,18 +123,16 @@ theorem PrimeDivisor.exists_closedSubspaceComponentImage_of_map_ne_top
   have hrange := range_rep_snd_eq_zeroLocus_definingIdealAt D.site D.base D.base_mem ⟨X, hX.1⟩ Y
     (Z.genericEtaleChart D.site D.base D.base_mem hX.1 hint.2.1)
   have hz' : U.point ∈ Set.range ((BigFppfOver.toScheme D.site D.base D.base_mem).map
-      (Y.property.2.rep.snd
-          (Z.genericEtaleChart D.site D.base D.base_mem hX.1 hint.2.1).obj.hom)) :=
+      (Y.2.2.rep.snd (Z.genericEtaleChart D.site D.base D.base_mem hX.1 hint.2.1).1.hom)) :=
     Eq.mpr (congrArg (fun T => U.point ∈ T) hrange) hzero
   -- so the generic point lies in the image of `|Y|`
   have hξ : Z.genericPoint D.site D.base D.base_mem X ∈
-      Set.range (pointsMap D.site D.base D.base_mem Y.val.toFunctor Y.val.ι) := by
+      Set.range (pointsMap D.site D.base D.base_mem Y.1.toFunctor Y.1.ι) := by
     rw [← U.map_point, mem_range_pointsMap_ι_iff D.site D.base D.base_mem ⟨X, hX.1⟩ Y U.toSpace,
       pointsToScheme_presheafPoint]
     exact hz'
-  have hYi : IsClosedImmersion D.site D.base D.base_mem Y.val.ι := Y.property.2
-  have hclosed : IsClosed (Set.range
-      (pointsMap D.site D.base D.base_mem Y.val.toFunctor Y.val.ι)) :=
+  have hYi : IsClosedImmersion D.site D.base D.base_mem Y.1.ι := Y.2.2
+  have hclosed : IsClosed (Set.range (pointsMap D.site D.base D.base_mem Y.1.toFunctor Y.1.ι)) :=
     (isClosedEmbedding_pointsMap_of_isClosedImmersion D.site D.base D.base_mem hX.1
       hYi).isClosed_range
   have : T0Space (points D.site D.base D.base_mem X) :=
@@ -143,9 +141,9 @@ theorem PrimeDivisor.exists_closedSubspaceComponentImage_of_map_ne_top
   have hsub := ((Z.toIntegralClosedSubspace D.site D.base D.base_mem
     ).isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX.1 |>.mem_closed_set_iff
       hclosed).1 (hW ▸ hξ)
-  exact IntegralClosedSubspace.exists_pushforward_eq D.site D.base D.base_mem hX.1 Y.property.1
+  exact IntegralClosedSubspace.exists_pushforward_eq D.site D.base D.base_mem hX.1 Y.2.1
     (D.isDecentSpace_of_isGood sX hX) (isDecentSpace_of_isClosedSubspace D.site D.base D.base_mem
-      (D.isDecentSpace_of_isGood sX hX) Y.property) hYi _ hsub
+      (D.isDecentSpace_of_isGood sX hX) Y.2) hYi _ hsub
 
 /-! ### The coefficient at a prime divisor -/
 
@@ -170,8 +168,8 @@ multiplicity is the colength of that extended ideal when `Z ⊆ Z(s)`. When `Z �
 multiplicity is zero and the extended ideal is the unit ideal, so `a` is a unit. -/
 theorem invertibleDivisorCoefficients_globalSection_toIntegralClosedSubspace
     {s : L.sections} (hs : s ≠ 0)
-    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor →
-      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
+    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor →
+      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
     (hγ : ∀ x, (γ x).LiesOver x) (W : PrimeDivisor D.site D.base D.base_mem X) :
     invertibleDivisorCoefficients D sX hX hint L hL
         (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L s)
@@ -187,12 +185,12 @@ theorem invertibleDivisorCoefficients_globalSection_toIntegralClosedSubspace
   have hleft : invertibleDivisorCoefficients D sX hX hint L hL
       (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L s)
       (W.toIntegralClosedSubspace D.site D.base D.base_mem) =
-      ((Ring.ord ↥(U.scheme.left.obj.presheaf.stalk U.point) a).toNat : ℤ) :=
+      ((Ring.ord ↥(U.scheme.left.1.presheaf.stalk U.point) a).toNat : ℤ) :=
     (sectionWeilDivisor_apply_toIntegralClosedSubspace D sX hX hint L hL hn _ hσ W).trans
       (W.orderOfVanishingSection_globalSectionMeromorphic D.site D.base D.base_mem hX.1 hint.2.1
         L hLm hint hN hs)
   -- the germ generates the extended defining ideal of the zero scheme
-  have hideal : Ideal.map (U.scheme.left.obj.presheaf.germ ⊤ U.point trivial).hom
+  have hideal : Ideal.map (U.scheme.left.1.presheaf.germ ⊤ U.point trivial).hom
       (definingIdealAt D.site D.base D.base_mem ⟨X, hX.1⟩ (vanishingLocus D sX hX L s)
         (op (W.genericEtaleChart D.site D.base D.base_mem hX.1 hint.2.1))) =
       Ideal.span {a} := by
@@ -202,20 +200,20 @@ theorem invertibleDivisorCoefficients_globalSection_toIntegralClosedSubspace
     exact (W.span_globalSectionGerm_eq_map D.site D.base D.base_mem hX.1 hint.2.1 L hLm s).symm
   rw [hleft]
   by_cases hc : ∃ Zc : IntegralClosedSubspace D.site D.base D.base_mem
-      (vanishingLocus D sX hX L s).val.toFunctor,
-      closedSubspaceComponentImage D sX hX (vanishingLocus D sX hX L s).val
-          (vanishingLocus D sX hX L s).property Zc =
+      (vanishingLocus D sX hX L s).1.toFunctor,
+      closedSubspaceComponentImage D sX hX (vanishingLocus D sX hX L s).1
+          (vanishingLocus D sX hX L s).2 Zc =
         W.toIntegralClosedSubspace D.site D.base D.base_mem
   · obtain ⟨Zc, hZc⟩ := hc
     -- the representative of the generic point of the component lies over `ξ`
     have hlies : (geometricPointMap (closedSubspaceHom D.site D.base D.base_mem hX.1
-          (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property).hom
+          (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2).hom
           (γ (Zc.ambientGenericPoint D.site D.base D.base_mem))).LiesOver
         (W.genericPoint D.site D.base D.base_mem X) := by
       have : T0Space (points D.site D.base D.base_mem X) :=
         t0Space_points_of_isDecentSpace D.site D.base D.base_mem hX.1 hint.2.1
       have hW := ambientGenericPoint_toIntegralClosedSubspace_eq D sX hX W
-      change pointsMap D.site D.base D.base_mem _ _
+      show pointsMap D.site D.base D.base_mem _ _
         (γ (Zc.ambientGenericPoint D.site D.base D.base_mem)).image = _
       rw [hγ, ← hW, ← hZc, IntegralClosedSubspace.ambientGenericPoint_pushforward]
       rfl
@@ -231,33 +229,33 @@ theorem invertibleDivisorCoefficients_globalSection_toIntegralClosedSubspace
     have hcoeff : zeroSchemeCycleCoeff D sX hX L s (n - 1) γ
         (W.toIntegralClosedSubspace D.site D.base D.base_mem) =
         ((geometricLength D.site D.base D.base_mem
-          ⟨(vanishingLocus D sX hX L s).val.toFunctor, (vanishingLocus D sX hX L s).property.1⟩
+          ⟨(vanishingLocus D sX hX L s).1.toFunctor, (vanishingLocus D sX hX L s).2.1⟩
           (γ (Zc.ambientGenericPoint D.site D.base D.base_mem))
           (SheafOfModules.unit _)).toNat : ℤ) := by
       rw [zeroSchemeCycleCoeff, ← hZc,
         cycleCoeffOfClosedSubspace_closedSubspaceComponentImage D sX hX
-          (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property (n - 1) γ Zc,
-        ite_eq_left (hZc ▸ hdelta)]
+          (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 (n - 1) γ Zc,
+        if_pos (hZc ▸ hdelta)]
     have hlen := geometricLength_unit_eq_length_quotient_definingIdealAt D.site D.base
-      D.base_mem hX.1 (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property
+      D.base_mem hX.1 (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2
       (γ (Zc.ambientGenericPoint D.site D.base D.base_mem))
       (U.smallEtaleNeighborhood _ hlies) (W.isAffine_genericChart D.site D.base D.base_mem
         hX.1 hint.2.1) U.point
       ((chartPoint_baseChange D.site D.base D.base_mem
-        (closedSubspaceHom D.site D.base D.base_mem hX.1 (vanishingLocus D sX hX L s).val
-          (vanishingLocus D sX hX L s).property) (vanishingLocus D sX hX L s).property.2.rep
+        (closedSubspaceHom D.site D.base D.base_mem hX.1 (vanishingLocus D sX hX L s).1
+          (vanishingLocus D sX hX L s).2) (vanishingLocus D sX hX L s).2.2.rep
         (γ (Zc.ambientGenericPoint D.site D.base D.base_mem))
         (U.smallEtaleNeighborhood _ hlies)).trans
         (chartPoint_smallEtaleNeighborhood _ _ _ _ _ U _ hlies))
     rw [hcoeff, hlen]
     exact congrArg (fun m : ℕ∞ => (m.toNat : ℤ))
-      (congrArg (fun I : Ideal ↥(U.scheme.left.obj.presheaf.stalk U.point) =>
-        Module.length ↥(U.scheme.left.obj.presheaf.stalk U.point)
-          (↥(U.scheme.left.obj.presheaf.stalk U.point) ⧸ I)) hideal).symm
+      (congrArg (fun I : Ideal ↥(U.scheme.left.1.presheaf.stalk U.point) =>
+        Module.length ↥(U.scheme.left.1.presheaf.stalk U.point)
+          (↥(U.scheme.left.1.presheaf.stalk U.point) ⧸ I)) hideal).symm
   · -- `Z ⊄ Z(s)`: the multiplicity vanishes and the germ is a unit
     push Not at hc
     rw [zeroSchemeCycleCoeff, cycleCoeffOfClosedSubspace_eq_zero D sX hX
-      (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property (n - 1) γ _ hc]
+      (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 (n - 1) γ _ hc]
     have htop : Ideal.span {a} = ⊤ := by
       by_contra hne
       obtain ⟨Zc, hZc⟩ := W.exists_closedSubspaceComponentImage_of_map_ne_top D sX hX hint
@@ -277,8 +275,8 @@ on one side and by Stacks 0EPZ — the subspace then has δ-dimension other than
 other. -/
 theorem zeroSchemeCycleCoeff_eq_invertibleDivisorCoefficients_globalSection
     {s : L.sections} (hs : s ≠ 0)
-    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor →
-      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
+    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor →
+      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
     (hγ : ∀ x, (γ x).LiesOver x) :
     zeroSchemeCycleCoeff D sX hX L s (n - 1) γ =
       invertibleDivisorCoefficients D sX hX hint L hL
@@ -308,20 +306,20 @@ theorem zeroSchemeCycleCoeff_eq_invertibleDivisorCoefficients_globalSection
 include hint hL hn in
 /-- **`[Z(s)]_{n-1}` is an `(n-1)`-cycle**: its coefficient family is that of `div_ℒ(s)`. -/
 theorem zeroSchemeCycleCoeff_globalSection_mem_cyclesOfDimension {s : L.sections} (hs : s ≠ 0)
-    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor →
-      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
+    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor →
+      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
     (hγ : ∀ x, (γ x).LiesOver x) :
     zeroSchemeCycleCoeff D sX hX L s (n - 1) γ ∈ cyclesOfDimension D sX (n - 1) := by
   rw [zeroSchemeCycleCoeff_eq_invertibleDivisorCoefficients_globalSection D sX hX hint L hL hn hs
     γ hγ]
   exact (sectionWeilDivisor D sX hX hint L hL hn _
-    (globalSectionMeromorphic_ne_zero_of_isInvertibleSheaf D sX hX L hL hs)).property
+    (globalSectionMeromorphic_ne_zero_of_isInvertibleSheaf D sX hX L hL hs)).2
 
 include hint hL hn in
 /-- **The coefficients of `[Z(s)]_{n-1}` are locally finite**, as those of `div_ℒ(s)` are. -/
 theorem locallyFinite_zeroSchemeCycleCoeff_globalSection {s : L.sections} (hs : s ≠ 0)
-    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor →
-      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
+    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor →
+      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
     (hγ : ∀ x, (γ x).LiesOver x) :
     LocallyFinite fun Z : IntegralClosedSubspace D.site D.base D.base_mem X =>
       if zeroSchemeCycleCoeff D sX hX L s (n - 1) γ Z = 0 then ∅
@@ -342,8 +340,8 @@ multiplicities of `[Z(s)]_{n-1}` read at any family `γ` of geometric representa
 the points they represent. -/
 theorem sectionWeilDivisor_eq_zeroSchemeCycle_and_weilDivisorOfInvertibleSheaf_eq_of_liesOver
     {s : L.sections} (hs : s ≠ 0)
-    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor →
-      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
+    (γ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor →
+      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
     (hγ : ∀ x, (γ x).LiesOver x) :
     sectionWeilDivisor D sX hX hint L hL hn
         (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L s)
@@ -378,11 +376,7 @@ any representatives lying over the points give the same cycle, and
 `sectionWeilDivisor_eq_zeroSchemeCycle_and_weilDivisorOfInvertibleSheaf_eq_of_liesOver` states
 the identities for all of them. That `[Z(s)]_{n-1}` is an `(n-1)`-cycle is part of the
 conclusion: its coefficients are those of `div_ℒ(s)`. -/
-@[stacks 0EQF "both identities: div_ℒ(s) = [Z(s)]_{n-1} in Z_{n-1}(X) and c₁(ℒ) ∩ [X] = \
-  [Z(s)]_{n-1} in CH_{n-1}(X), for X/B good and integral with n = dim_δ(X), ℒ invertible and s a \
-  nonzero global section; div_ℒ(s) and c₁(ℒ) ∩ [X] are Stacks 0EQE parts (1) and (2) with every \
-  ingredient constructed, CH_{n-1}(X) is Stacks 0EQ6, [Z(s)]_{n-1} is Stacks 0EE9 of the zero \
-  scheme of Stacks 0845 at the canonical geometric representatives; nothing carried"]
+@[stacks 0EQF "both identities: div_ℒ(s) = [Z(s)]_{n-1} in Z_{n-1}(X) and c₁(ℒ) ∩ [X] = [Z(s)]_{n-1} in CH_{n-1}(X), for X/B good and integral with n = dim_δ(X), ℒ invertible and s a nonzero global section; div_ℒ(s) and c₁(ℒ) ∩ [X] are Stacks 0EQE parts (1) and (2) with every ingredient constructed, CH_{n-1}(X) is Stacks 0EQ6, [Z(s)]_{n-1} is Stacks 0EE9 of the zero scheme of Stacks 0845 at the canonical geometric representatives; nothing carried"]
 theorem sectionWeilDivisor_eq_zeroSchemeCycle_and_weilDivisorOfInvertibleSheaf_eq
     {s : L.sections} (hs : s ≠ 0) :
     sectionWeilDivisor D sX hX hint L hL hn
@@ -390,13 +384,13 @@ theorem sectionWeilDivisor_eq_zeroSchemeCycle_and_weilDivisorOfInvertibleSheaf_e
         (globalSectionMeromorphic_ne_zero_of_isInvertibleSheaf D sX hX L hL hs) =
       zeroSchemeCycle D sX hX L s (n - 1)
         (canonicalGeometricPoint D.site D.base D.base_mem
-          (vanishingLocus D sX hX L s).val.toFunctor)
+          (vanishingLocus D sX hX L s).1.toFunctor)
         (locallyFinite_zeroSchemeCycleCoeff_globalSection D sX hX hint L hL hn hs _
           (canonicalGeometricPoint_liesOver D _)) ∧
     weilDivisorOfInvertibleSheaf.{v} D sX hX hint L hL hn =
       chowClass.{v} D sX hX (n - 1) (zeroSchemeCycle D sX hX L s (n - 1)
         (canonicalGeometricPoint D.site D.base D.base_mem
-          (vanishingLocus D sX hX L s).val.toFunctor)
+          (vanishingLocus D sX hX L s).1.toFunctor)
         (locallyFinite_zeroSchemeCycleCoeff_globalSection D sX hX hint L hL hn hs _
           (canonicalGeometricPoint_liesOver D _))) :=
   sectionWeilDivisor_eq_zeroSchemeCycle_and_weilDivisorOfInvertibleSheaf_eq_of_liesOver D sX hX

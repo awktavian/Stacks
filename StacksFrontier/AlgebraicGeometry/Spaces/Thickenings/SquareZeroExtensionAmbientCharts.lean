@@ -51,7 +51,7 @@ theorem exists_lift_of_isPullback_etale {T₀ T A B C : Scheme.{u}} (i : T₀ �
   let B' : T.Etale := MorphismProperty.Over.mk ⊤ q ‹_›
   let m : F.obj A' ⟶ F.obj B' :=
     MorphismProperty.Over.homMk (hA.isoPullback.inv ≫ hB.isoPullback.hom) (by
-      change (hA.isoPullback.inv ≫ hB.isoPullback.hom) ≫ pullback.snd q i = pullback.snd p i
+      show (hA.isoPullback.inv ≫ hB.isoPullback.hom) ≫ pullback.snd q i = pullback.snd p i
       rw [Category.assoc, IsPullback.isoPullback_hom_snd, IsPullback.isoPullback_inv_snd])
   let ψ' : A' ⟶ B' := F.preimage m
   have hm : F.map ψ' = m := F.map_preimage m
@@ -97,21 +97,21 @@ theorem ambRep : yoneda.relativelyRepresentable i.hom :=
   (isThickeningHom_ambientMap i hi).isClosedImmersion.rep
 
 /-- The base change to `X` of an étale chart of the ambient space. -/
-abbrev chartX (V : SmallEtale B S hS (ambient E C hcU hcR).obj) : SmallEtale B S hS X.obj :=
+abbrev chartX (V : SmallEtale B S hS (ambient E C hcU hcR).1) : SmallEtale B S hS X.1 :=
   (smallBaseChange B S hS i (ambRep i hi)).obj V
 
 /-- The cartesian projection of the base-changed chart to the chart. -/
-abbrev chartXProj (V : SmallEtale B S hS (ambient E C hcU hcR).obj) :
-    (chartX i hi V).obj.left ⟶ V.obj.left :=
-  (ambRep i hi).snd V.obj.hom
+abbrev chartXProj (V : SmallEtale B S hS (ambient E C hcU hcR).1) :
+    (chartX i hi V).1.left ⟶ V.1.left :=
+  (ambRep i hi).snd V.1.hom
 
 /-- A factorization of an étale chart of the ambient space through the thickened presenting
 chart. -/
-structure ChartFactor (V : SmallEtale B S hS (ambient E C hcU hcR).obj) where
+structure ChartFactor (V : SmallEtale B S hS (ambient E C hcU hcR).1) where
   /-- The factoring morphism. -/
-  v : V.obj.left ⟶ ambU E C hcU
+  v : V.1.left ⟶ ambU E C hcU
   /-- It factors the structure morphism of the chart. -/
-  fac : yoneda.map v ≫ ambQuot E C hcU hcR = V.obj.hom
+  fac : yoneda.map v ≫ ambQuot E C hcU hcR = V.1.hom
   /-- It is étale. -/
   etale : _root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map v)
 
@@ -119,36 +119,35 @@ variable {i hi}
 
 /-- The morphism of the base-changed chart to the presenting chart of `X` induced by a
 factorization. -/
-def ChartFactor.lift {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F : ChartFactor V) :
-    (chartX i hi V).obj.left ⟶ C.P.U :=
+def ChartFactor.lift {V : SmallEtale B S hS (ambient E C hcU hcR).1} (F : ChartFactor V) :
+    (chartX i hi V).1.left ⟶ C.P.U :=
   yoneda.preimage ((isPullback_chart_ambient i hi).lift
-    (yoneda.map (chartXProj i hi V ≫ F.v)) ((ambRep i hi).fst V.obj.hom) (by
+    (yoneda.map (chartXProj i hi V ≫ F.v)) ((ambRep i hi).fst V.1.hom) (by
       rw [Functor.map_comp, Category.assoc, F.fac]
-      exact ((ambRep i hi).isPullback V.obj.hom).w.symm))
+      exact ((ambRep i hi).isPullback V.1.hom).w.symm))
 
 /-- The lift followed by the inclusion of the presenting chart is the cartesian projection
 followed by the factoring morphism. -/
-theorem ChartFactor.lift_incU {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem ChartFactor.lift_incU {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F : ChartFactor V) : F.lift (hi := hi) ≫ incU E C hcU = chartXProj i hi V ≫ F.v := by
   refine yoneda.map_injective ?_
   rw [Functor.map_comp, ChartFactor.lift, Functor.map_preimage]
   exact IsPullback.lift_fst _ _ _ _
 
 /-- The lift lies over the structure morphism of the base-changed chart to `X`. -/
-theorem ChartFactor.lift_toSpace {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
-    (F : ChartFactor V) : yoneda.map (F.lift (hi := hi)) ≫ C.P.toSpace = (chartX i hi
-        V).obj.hom := by
+theorem ChartFactor.lift_toSpace {V : SmallEtale B S hS (ambient E C hcU hcR).1}
+    (F : ChartFactor V) : yoneda.map (F.lift (hi := hi)) ≫ C.P.toSpace = (chartX i hi V).1.hom := by
   rw [ChartFactor.lift, Functor.map_preimage]
   exact IsPullback.lift_snd _ _ _ _
 
 /-- The factorization as a morphism of étale charts of `X`. -/
-def ChartFactor.hom {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F : ChartFactor V) :
+def ChartFactor.hom {V : SmallEtale B S hS (ambient E C hcU hcR).1} (F : ChartFactor V) :
     chartX i hi V ⟶ presentationChart C.P :=
   ObjectProperty.homMk (CostructuredArrow.homMk (F.lift (hi := hi)) (F.lift_toSpace (hi := hi)))
 
 /-- **The base-changed chart is the base change of the chart along the thickening of the
 presenting chart.** -/
-theorem ChartFactor.isPullback {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem ChartFactor.isPullback {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F : ChartFactor V) :
     IsPullback ((BigFppfOver.toScheme B S hS).map (chartXProj i hi V))
       ((BigFppfOver.toScheme B S hS).map (F.lift (hi := hi)))
@@ -158,18 +157,18 @@ theorem ChartFactor.isPullback {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
       (yoneda.map F.v) (yoneda.map (incU E C hcU)) := by
     refine IsPullback.of_bot ?_ ?_ (isPullback_chart_ambient i hi)
     · rw [F.lift_toSpace, F.fac]
-      exact ((ambRep i hi).isPullback V.obj.hom).flip
+      exact ((ambRep i hi).isPullback V.1.hom).flip
     · rw [← Functor.map_comp, ← Functor.map_comp, F.lift_incU]
   exact (IsPullback.of_map_of_faithful yoneda hY).map (BigFppfOver.toScheme B S hS)
 
 /-- The thickened base-changed chart admits a morphism to the chart, over the thickened
 presenting chart and extending the cartesian projection. -/
-theorem exists_thickenHom {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F : ChartFactor V) :
-    ∃ ψ : chartThickening B S hS E (chartX i hi V) ⟶ (BigFppfOver.toScheme B S hS).obj V.obj.left,
+theorem exists_thickenHom {V : SmallEtale B S hS (ambient E C hcU hcR).1} (F : ChartFactor V) :
+    ∃ ψ : chartThickening B S hS E (chartX i hi V) ⟶ (BigFppfOver.toScheme B S hS).obj V.1.left,
       ψ ≫ (BigFppfOver.toScheme B S hS).map F.v = chartThickeningMap B S hS E (F.hom (hi := hi)) ∧
       chartImmersion B S hS E (chartX i hi V) ≫ ψ =
         (BigFppfOver.toScheme B S hS).map (chartXProj i hi V) := by
-  have hFe : _root_.AlgebraicGeometry.Etale (show (BigFppfOver.toScheme B S hS).obj V.obj.left ⟶
+  have hFe : _root_.AlgebraicGeometry.Etale (show (BigFppfOver.toScheme B S hS).obj V.1.left ⟶
       chartThickening B S hS E (presentationChart C.P) from
         (BigFppfOver.toScheme B S hS).map F.v) := F.etale
   have := etale_chartThickeningMap B S hS E (F.hom (hi := hi))
@@ -183,32 +182,32 @@ theorem exists_thickenHom {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F :
 
 /-- **The thickened base-changed chart maps to the chart**, over the thickened presenting chart
 and extending the cartesian projection. -/
-def ChartFactor.thickenHom {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F : ChartFactor V) :
-    chartThickening B S hS E (chartX i hi V) ⟶ (BigFppfOver.toScheme B S hS).obj V.obj.left :=
+def ChartFactor.thickenHom {V : SmallEtale B S hS (ambient E C hcU hcR).1} (F : ChartFactor V) :
+    chartThickening B S hS E (chartX i hi V) ⟶ (BigFppfOver.toScheme B S hS).obj V.1.left :=
   (exists_thickenHom F).choose
 
 /-- `ChartFactor.thickenHom` lies over the thickening of `ChartFactor.hom`. -/
-theorem ChartFactor.thickenHom_comp {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem ChartFactor.thickenHom_comp {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F : ChartFactor V) :
     F.thickenHom (hi := hi) ≫ (BigFppfOver.toScheme B S hS).map F.v =
       chartThickeningMap B S hS E (F.hom (hi := hi)) :=
   (exists_thickenHom F).choose_spec.1
 
 /-- `ChartFactor.thickenHom` restricts to the cartesian projection on the base-changed chart. -/
-theorem ChartFactor.immersion_thickenHom {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem ChartFactor.immersion_thickenHom {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F : ChartFactor V) :
     chartImmersion B S hS E (chartX i hi V) ≫ F.thickenHom (hi := hi) =
       (BigFppfOver.toScheme B S hS).map (chartXProj i hi V) :=
   (exists_thickenHom F).choose_spec.2
 
 /-- **The thickened base-changed chart is the chart.** -/
-instance ChartFactor.isIso_thickenHom {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+instance ChartFactor.isIso_thickenHom {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F : ChartFactor V) : IsIso (F.thickenHom (hi := hi)) := by
-  have hFe : _root_.AlgebraicGeometry.Etale (show (BigFppfOver.toScheme B S hS).obj V.obj.left ⟶
+  haveI hFe : _root_.AlgebraicGeometry.Etale (show (BigFppfOver.toScheme B S hS).obj V.1.left ⟶
       chartThickening B S hS E (presentationChart C.P) from
         (BigFppfOver.toScheme B S hS).map F.v) := F.etale
-  have := etale_chartThickeningMap B S hS E (F.hom (hi := hi))
-  have := (isFirstOrderThickening_chartImmersion B S hS E (presentationChart C.P)).1
+  haveI := etale_chartThickeningMap B S hS E (F.hom (hi := hi))
+  haveI := (isFirstOrderThickening_chartImmersion B S hS E (presentationChart C.P)).1
   refine isIso_of_isPullback_of_isPullback_of_surjective_isClosedImmersion
     (chartImmersion B S hS E (presentationChart C.P))
     (isFirstOrderThickening_chartImmersion B S hS E (presentationChart C.P)).isThickening.2
@@ -220,20 +219,20 @@ instance ChartFactor.isIso_thickenHom {V : SmallEtale B S hS (ambient E C hcU hc
   exact F.isPullback (hi := hi)
 
 /-- The morphism of relation schemes attached to two factorizations of a chart. -/
-def relLift {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F F' : ChartFactor V) :
-    V.obj.left ⟶ ambR E C hcR :=
+def relLift {V : SmallEtale B S hS (ambient E C hcU hcR).1} (F F' : ChartFactor V) :
+    V.1.left ⟶ ambR E C hcR :=
   yoneda.preimage ((ambQuot_isPullback E C hcU hcR).lift (yoneda.map F.v) (yoneda.map F'.v)
     (F.fac.trans F'.fac.symm))
 
 /-- The target of `relLift F F'` is the factoring morphism of `F`. -/
-theorem relLift_target {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F F' : ChartFactor V) :
+theorem relLift_target {V : SmallEtale B S hS (ambient E C hcU hcR).1} (F F' : ChartFactor V) :
     relLift F F' ≫ ambTarget E C hcU hcR = F.v :=
   yoneda.map_injective (by
     rw [Functor.map_comp, relLift, Functor.map_preimage]
     exact IsPullback.lift_fst _ _ _ _)
 
 /-- The source of `relLift F F'` is the factoring morphism of `F'`. -/
-theorem relLift_source {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F F' : ChartFactor V) :
+theorem relLift_source {V : SmallEtale B S hS (ambient E C hcU hcR).1} (F F' : ChartFactor V) :
     relLift F F' ≫ ambSource E C hcU hcR = F'.v :=
   yoneda.map_injective (by
     rw [Functor.map_comp, relLift, Functor.map_preimage]
@@ -241,13 +240,13 @@ theorem relLift_source {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F F' :
 
 /-- The morphism of the base-changed chart to the relation chart attached to two
 factorizations. -/
-def relChartLift {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F F' : ChartFactor V) :
-    (chartX i hi V).obj.left ⟶ C.P.R :=
+def relChartLift {V : SmallEtale B S hS (ambient E C hcU hcR).1} (F F' : ChartFactor V) :
+    (chartX i hi V).1.left ⟶ C.P.R :=
   yoneda.preimage (C.P.isPullback.lift (yoneda.map (F.lift (hi := hi)))
     (yoneda.map (F'.lift (hi := hi))) ((F.lift_toSpace).trans (F'.lift_toSpace).symm))
 
 /-- The target of `relChartLift F F'` is the lift of `F`. -/
-theorem relChartLift_target {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem relChartLift_target {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F F' : ChartFactor V) :
     relChartLift (hi := hi) F F' ≫ C.P.target = F.lift (hi := hi) :=
   yoneda.map_injective (by
@@ -255,7 +254,7 @@ theorem relChartLift_target {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
     exact IsPullback.lift_fst _ _ _ _)
 
 /-- The source of `relChartLift F F'` is the lift of `F'`. -/
-theorem relChartLift_source {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem relChartLift_source {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F F' : ChartFactor V) :
     relChartLift (hi := hi) F F' ≫ C.P.source = F'.lift (hi := hi) :=
   yoneda.map_injective (by
@@ -263,27 +262,27 @@ theorem relChartLift_source {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
     exact IsPullback.lift_snd _ _ _ _)
 
 /-- The same, as a morphism of étale charts of `X`. -/
-def relChartHom {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F F' : ChartFactor V) :
+def relChartHom {V : SmallEtale B S hS (ambient E C hcU hcR).1} (F F' : ChartFactor V) :
     chartX i hi V ⟶ presentationRelationChart C.P :=
   ObjectProperty.homMk (CostructuredArrow.homMk (relChartLift (hi := hi) F F') (by
     change yoneda.map (relChartLift (hi := hi) F F') ≫ yoneda.map C.P.source ≫ C.P.toSpace = _
     rw [← Category.assoc, ← Functor.map_comp, relChartLift_source, F'.lift_toSpace]))
 
 /-- The target of `relChartHom F F'` is `F.hom`. -/
-theorem relChartHom_target {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem relChartHom_target {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F F' : ChartFactor V) :
     relChartHom (hi := hi) F F' ≫ presentationRelationTargetHom C.P = F.hom (hi := hi) :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (relChartLift_target F F'))
 
 /-- The source of `relChartHom F F'` is `F'.hom`. -/
-theorem relChartHom_source {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem relChartHom_source {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F F' : ChartFactor V) :
     relChartHom (hi := hi) F F' ≫ presentationRelationSourceHom C.P = F'.hom (hi := hi) :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (relChartLift_source F F'))
 
 /-- The cartesian projection followed by `relLift F F'` is `relChartLift F F'` followed by the
 inclusion of the relation chart. -/
-theorem chartXProj_relLift {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem chartXProj_relLift {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F F' : ChartFactor V) :
     chartXProj i hi V ≫ relLift F F' = relChartLift (hi := hi) F F' ≫ incR E C hcR := by
   refine yoneda.map_injective ((ambQuot_isPullback E C hcU hcR).hom_ext ?_ ?_)
@@ -294,7 +293,7 @@ theorem chartXProj_relLift {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
 
 /-- Morphisms from the thickened base-changed chart to a formally unramified scheme agree if they
 agree on the base-changed chart and after composition. -/
-private theorem thickening_chartX_hom_ext {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+private theorem thickening_chartX_hom_ext {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     {T M : Scheme.{u}} (e : T ⟶ M) (he : _root_.AlgebraicGeometry.FormallyUnramified e)
     {a b : chartThickening B S hS E (chartX i hi V) ⟶ T}
     (h₁ : chartImmersion B S hS E (chartX i hi V) ≫ a =
@@ -305,7 +304,7 @@ private theorem thickening_chartX_hom_ext {V : SmallEtale B S hS (ambient E C hc
 
 /-- **The comparison does not depend on the factorization**: for any other factorization, the
 comparison of the first lies over the second. -/
-theorem ChartFactor.thickenHom_comp_of {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem ChartFactor.thickenHom_comp_of {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F F' : ChartFactor V) :
     F.thickenHom (hi := hi) ≫ (BigFppfOver.toScheme B S hS).map F'.v =
       chartThickeningMap B S hS E (F'.hom (hi := hi)) := by
@@ -321,7 +320,7 @@ theorem ChartFactor.thickenHom_comp_of {V : SmallEtale B S hS (ambient E C hcU h
       refine ((BigFppfOver.toScheme B S hS).map_comp _ _).trans ?_
       exact (chartImmersion_comp_chartThickeningMap B S hS E (relChartHom (hi := hi) F F')).symm
     · refine (Category.assoc _ _ _).trans ?_
-      change F.thickenHom (hi := hi) ≫ (BigFppfOver.toScheme B S hS).map (relLift F F') ≫
+      show F.thickenHom (hi := hi) ≫ (BigFppfOver.toScheme B S hS).map (relLift F F') ≫
           (BigFppfOver.toScheme B S hS).map (ambTarget E C hcU hcR) = _
       rw [← Functor.map_comp, relLift_target, F.thickenHom_comp, ← chartThickeningMap_comp,
         relChartHom_target]
@@ -330,42 +329,41 @@ theorem ChartFactor.thickenHom_comp_of {V : SmallEtale B S hS (ambient E C hcU h
         (BigFppfOver.toScheme B S hS).map (ambSource E C hcU hcR) := by
     rw [← Functor.map_comp, relLift_source]
   rw [e1, ← Category.assoc, key]
-  change chartThickeningMap B S hS E (relChartHom (hi := hi) F F') ≫
+  show chartThickeningMap B S hS E (relChartHom (hi := hi) F F') ≫
     chartThickeningMap B S hS E (presentationRelationSourceHom C.P) = _
   rw [← chartThickeningMap_comp, relChartHom_source]
 
 /-- The factoring morphism on underlying schemes. -/
-abbrev ChartFactor.vS {V : SmallEtale B S hS (ambient E C hcU hcR).obj} (F : ChartFactor V) :
-    (BigFppfOver.toScheme B S
-        hS).obj V.obj.left ⟶ chartThickening B S hS E (presentationChart C.P) :=
+abbrev ChartFactor.vS {V : SmallEtale B S hS (ambient E C hcU hcR).1} (F : ChartFactor V) :
+    (BigFppfOver.toScheme B S hS).obj V.1.left ⟶ chartThickening B S hS E (presentationChart C.P) :=
   (BigFppfOver.toScheme B S hS).map F.v
 
 /-- The factoring morphism on underlying schemes is étale. -/
-instance ChartFactor.etale_vS {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+instance ChartFactor.etale_vS {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F : ChartFactor V) : _root_.AlgebraicGeometry.Etale F.vS := F.etale
 
 /-- **The comparison of a chart with the thickening of its base change does not depend on the
 factorization.** -/
-theorem ChartFactor.thickenHom_eq {V : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem ChartFactor.thickenHom_eq {V : SmallEtale B S hS (ambient E C hcU hcR).1}
     (F F' : ChartFactor V) : F.thickenHom (hi := hi) = F'.thickenHom (hi := hi) :=
   thickening_chartX_hom_ext F'.vS inferInstance
     (F.immersion_thickenHom.trans F'.immersion_thickenHom.symm)
     ((F.thickenHom_comp_of F').trans F'.thickenHom_comp.symm)
 
 /-- A factorization restricted along a morphism of charts. -/
-def ChartFactor.precomp {V₁ V₂ : SmallEtale B S hS (ambient E C hcU hcR).obj} (g : V₁ ⟶ V₂)
+def ChartFactor.precomp {V₁ V₂ : SmallEtale B S hS (ambient E C hcU hcR).1} (g : V₁ ⟶ V₂)
     (F : ChartFactor V₂) : ChartFactor V₁ where
   v := g.hom.left ≫ F.v
   fac := by rw [Functor.map_comp, Category.assoc, F.fac]; exact CostructuredArrow.w g.hom
   etale := by
-    have := SmallEtale.etale_map B S hS _ g
+    haveI := SmallEtale.etale_map B S hS _ g
     rw [Functor.map_comp]
     exact inferInstanceAs (_root_.AlgebraicGeometry.Etale
       ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS _).map g) ≫ F.vS))
 
 /-- The lift of a restricted factorization is the base change of the morphism of charts
 followed by the lift of the original factorization. -/
-theorem ChartFactor.precomp_lift {V₁ V₂ : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem ChartFactor.precomp_lift {V₁ V₂ : SmallEtale B S hS (ambient E C hcU hcR).1}
     (g : V₁ ⟶ V₂) (F : ChartFactor V₂) :
     (F.precomp g).lift (hi := hi) =
       ((smallBaseChange B S hS i (ambRep i hi)).map g).hom.left ≫ F.lift (hi := hi) := by
@@ -379,14 +377,14 @@ theorem ChartFactor.precomp_lift {V₁ V₂ : SmallEtale B S hS (ambient E C hcU
     exact (CostructuredArrow.w ((smallBaseChange B S hS i (ambRep i hi)).map g).hom).symm
 
 /-- `ChartFactor.hom` is natural with respect to restriction along a morphism of charts. -/
-theorem ChartFactor.map_hom {V₁ V₂ : SmallEtale B S hS (ambient E C hcU hcR).obj} (g : V₁ ⟶ V₂)
+theorem ChartFactor.map_hom {V₁ V₂ : SmallEtale B S hS (ambient E C hcU hcR).1} (g : V₁ ⟶ V₂)
     (F : ChartFactor V₂) :
     (smallBaseChange B S hS i (ambRep i hi)).map g ≫ F.hom (hi := hi) =
       (F.precomp g).hom (hi := hi) :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (F.precomp_lift g).symm)
 
 /-- **Naturality of the comparison in the chart.** -/
-theorem ChartFactor.thickenHom_naturality {V₁ V₂ : SmallEtale B S hS (ambient E C hcU hcR).obj}
+theorem ChartFactor.thickenHom_naturality {V₁ V₂ : SmallEtale B S hS (ambient E C hcU hcR).1}
     (g : V₁ ⟶ V₂) (F : ChartFactor V₂) :
     chartThickeningMap B S hS E ((smallBaseChange B S hS i (ambRep i hi)).map g) ≫
         F.thickenHom (hi := hi) =

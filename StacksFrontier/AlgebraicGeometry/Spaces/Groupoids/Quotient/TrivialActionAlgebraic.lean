@@ -6,7 +6,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Quotient.Trivial
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuotientStack
 public import StacksFrontier.AlgebraicGeometry.Spaces.Support.GroupSpaceTranslation
 public import StacksFrontier.AlgebraicGeometry.Stacks.AlgebraicStack
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Algebraicity of the quotient by a trivial action (Stacks 06PL)

@@ -81,7 +81,7 @@ theorem isFlatOverInDimensionsGE_of_isZero {X S : Scheme.{u}} (f : X ⟶ S)
     (n : ℕ) : IsFlatOverInDimensionsGE f F n := by
   intro s
   have : IsEmpty ↥{y : f.fiber s | ¬ IsFlatOverAt f.toLRSHom.toShHom F (f.fiberι s y)} :=
-    ⟨fun y ↦ y.property (isFlatOver_of_isZero f F hF _)⟩
+    ⟨fun y ↦ y.2 (isFlatOver_of_isZero f F hF _)⟩
   rw [(topologicalKrullDim_eq_bot_iff_isEmpty _).mpr inferInstance]
   exact WithBot.bot_lt_coe _
 
@@ -356,7 +356,7 @@ theorem exists_open_of_charts (E : FlatDimensionSituation.{u}) [IsAffine E.S]
   have hVV₀ : V ≤ V₀ := inf_le_left
   have hsV : s ∈ V := by
     refine ⟨hsV₀, ?_⟩
-    change s ∈ ((⨅ i, W i : E.S.Opens) : Set E.S)
+    show s ∈ ((⨅ i, W i : E.S.Opens) : Set E.S)
     rw [TopologicalSpace.Opens.coe_iInf]
     exact Set.mem_iInter.mpr hsW
   refine ⟨V, hsV, ?_⟩
@@ -364,7 +364,7 @@ theorem exists_open_of_charts (E : FlatDimensionSituation.{u}) [IsAffine E.S]
       (E.etaleChart (h i)).IsFlatInDimensionsGEAfterBaseChange ((Over.map V.ι).obj T)) := by
     refine ((hW i).baseChange (E.S.homOfLE (hVW i))).of_iff fun T ↦ ?_
     refine (E.etaleChart (h i)).isFlat_mk_congr ?_
-    change (T.hom ≫ E.S.homOfLE (hVW i)) ≫ (W i).ι = T.hom ≫ V.ι
+    show (T.hom ≫ E.S.homOfLE (hVW i)) ≫ (W i).ι = T.hom ≫ V.ι
     rw [Category.assoc, Scheme.homOfLE_ι]
   refine (IsCutOutByMonoFP.finite_inf hchart).of_iff fun T ↦
     ⟨fun hT ↦ E.isFlat_of_forall_etaleChart h _ ?_ hT,
@@ -372,7 +372,7 @@ theorem exists_open_of_charts (E : FlatDimensionSituation.{u}) [IsAffine E.S]
   rintro x hx ⟨t, ht⟩
   have hxV : E.f x ∈ V₀ := by
     rw [← ht]
-    exact hVV₀ (T.hom t).property
+    exact hVV₀ (T.hom t).2
   exact Set.mem_iUnion.mp (hV₀ x hx hxV)
 
 /-- **The key case of Stacks 05UG**: if `F` is flat in dimensions

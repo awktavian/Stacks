@@ -1,6 +1,7 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.ReducedExtensionByZeroStatements
+public import
+ StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.ReducedExtensionByZeroStatements
 public import StacksFrontier.RingTheory.Smooth.GeometricallyReducedFibres
 
 /-!
@@ -42,10 +43,6 @@ The constant sheaf is taken with value any abelian group `E` cyclic of order `â„
 * [Stacks Project, Tag 0A5B](https://stacks.math.columbia.edu/tag/0A5B)
 * [Stacks Project, Tag 0A3Q](https://stacks.math.columbia.edu/tag/0A3Q)
 -/
-
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
 
 @[expose] public section
 

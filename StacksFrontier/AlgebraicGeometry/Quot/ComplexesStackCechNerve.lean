@@ -52,6 +52,8 @@ that hypercovering:
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
 open Stacks.CategoryTheory.Hypercovering
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -67,7 +69,7 @@ over the big fppf site of schemes `B`: the chosen representative of the one-memb
 combinatorially equivalent to it, so it has the same presieve. -/
 theorem singleton_mem_pretopologyBigFppfPretopology_of_isFppfCovering
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsFppfCovering B S hS (fun _ : Unit => Y.obj) (fun _ => f.hom)) :
+    (hf : IsFppfCovering B S hS (fun _ : Unit => Y.1) (fun _ => f.hom)) :
     Presieve.singleton f ∈
       (bigFppfSpaceSiteOfSchemeSite B S hS).pretopologyBigFppfPretopology X := by
   let T := bigFppfSpaceSiteOfSchemeSite B S hS
@@ -244,7 +246,7 @@ def isLimitVertexFanSchemeCechNerve (n : ℕ) :
           (schemeSpaceFunctor B S hS).map q = s.pt.hom := fun s i =>
     (Category.assoc _ _ _).trans
       ((congrArg _ (schemeCechNerve_hom_app_zero q).symm).trans (Over.w (s.proj i)))
-  refine Fan.IsLimit.mk _ (fun s => Over.homMk (schemeCechNerveLift q s.pt.hom _ (hw s))
+  refine mkFanLimit _ (fun s => Over.homMk (schemeCechNerveLift q s.pt.hom _ (hw s))
     (schemeCechNerveLift_base q _ _ _)) (fun s i => ?_) (fun s m hm => ?_)
   · refine Over.OverMorphism.ext ?_
     change schemeCechNerveLift q s.pt.hom _ (hw s) ≫ (schemeCechNerve q).vertexMap n i =

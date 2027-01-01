@@ -173,7 +173,7 @@ omit hi in
 theorem idealSheafι_injective (V : (Opens X'.carrier)ᵒᵖ) :
     Function.Injective ((kernel.ι (structureSheafModuleHom i)).val.app V) := by
   apply (ModuleCat.mono_iff_injective _).mp
-  change Mono ((SheafOfModules.evaluation (R := structureSheafRing X') V).map
+  show Mono ((SheafOfModules.evaluation (R := structureSheafRing X') V).map
     (kernel.ι (structureSheafModuleHom i)))
   infer_instance
 
@@ -206,7 +206,7 @@ section `x` of `Ker(i^♯)` over `V`. -/
 theorem thickeningExtension_incl (V : Opens X'.carrier) (x : RingHom.ker (i.hom.c.app (op V)).hom) :
     (thickeningExtension hi h k hk G ψ).incl (op ((Opens.map i.hom.base).obj V))
       (ψ.hom.val.app _ (baseIdealSectionsEquiv hi V x)) =
-        (inverseImageUnit i).hom.app (op V) x.val :=
+        (inverseImageUnit i).hom.app (op V) x.1 :=
   (thickeningExtension hi h k hk G ψ).incl_ideal _ ⟨_, _⟩
 
 /-- `thickeningIdealIso` on sections: it is `κ`, read through `t_*𝒥 ≅ Ker(i^♯)`. -/
@@ -220,7 +220,7 @@ theorem thickeningIdealIso_hom_app
     (fun φ => φ.val.app (op V) ((baseIdealPushforwardIso hi).inv.val.app (op V) y))
     (modulePushforward_map_thickeningIdealIso_hom hi G κ)
   refine h1.trans ?_
-  change κ.hom.val.app (op V) (((baseIdealPushforwardIso hi).inv ≫
+  show κ.hom.val.app (op V) (((baseIdealPushforwardIso hi).inv ≫
     (baseIdealPushforwardIso hi).hom).val.app (op V) y) = _
   rw [Iso.inv_hom_id]
   rfl

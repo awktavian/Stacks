@@ -401,7 +401,7 @@ ambient shift `[1]`, given a proof that `D'` is preserved by `[1]`. -/
 def inducedShiftFunctor (P : ObjectProperty C)
     (h : ∀ X : C, P X → P ((shiftFunctor C (1 : ℤ)).obj X)) :
     P.FullSubcategory ⥤ P.FullSubcategory :=
-  ObjectProperty.lift P (P.ι ⋙ shiftFunctor C (1 : ℤ)) (fun X => h X.obj X.property)
+  ObjectProperty.lift P (P.ι ⋙ shiftFunctor C (1 : ℤ)) (fun X => h X.1 X.2)
 
 /-- Definition 3(1): `D'` is *preserved under* the shift `[1]` and the *induced*
 functor `[1] : D' → D'` is an auto-equivalence (a categorical equivalence). This

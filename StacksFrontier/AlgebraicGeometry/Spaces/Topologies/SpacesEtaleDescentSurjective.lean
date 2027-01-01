@@ -170,7 +170,7 @@ theorem isEquivalence_toDescentData_singleton_of_isFlat
   let π : X' ⟶ X := ObjectProperty.homMk a
   have haet : IsEtale B S hS a := (isEtale_iff_presheaf_of_yoneda B S hS a).2 haetale
   have hasurj' : IsSurjective B S hS a :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U a).mp hasurj
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.property U a).mp hasurj
   have haflat : IsFlat B S hS a := isFlat_of_isEtale B S hS haet
   have hafp : IsLocallyOfFinitePresentation B S hS a :=
     isLocallyOfFinitePresentation_of_isEtale B S hS haet

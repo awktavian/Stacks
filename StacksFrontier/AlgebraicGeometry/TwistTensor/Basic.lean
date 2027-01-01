@@ -54,6 +54,10 @@ universe u w
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
+
 /-! ### Rank-one freeness recognizes isomorphisms out of a tensor product -/
 
 section Abstract
@@ -134,8 +138,8 @@ lemma twistMultiplicationMap_tmul (a b : ℤ) (W : Opens (ProjectiveSpectrum.top
     ((((twistMultiplicationMap 𝒮 a b).val.app (op W)).hom
       (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection (AlgebraicGeometry.Proj
         𝒮).toRingedSpace
-        (twistingSheaf 𝒮 a) (twistingSheaf 𝒮 b) (op W) (ς ⊗ₜ[_] τ))).val x)
-      = ς.val x * τ.val x := by
+        (twistingSheaf 𝒮 a) (twistingSheaf 𝒮 b) (op W) (ς ⊗ₜ[_] τ))).1 x)
+      = ς.1 x * τ.1 x := by
   let _ := tensorGrading_decomposition (S := S) 𝒮 (twistGrading (S := S) 𝒮 a)
     (twistGrading (S := S) 𝒮 b)
   let _ := tensorGrading_gradedSMul (S := S) 𝒮 (twistGrading (S := S) 𝒮 a)
@@ -178,7 +182,7 @@ lemma ratioEquiv_one (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ}
     (hc : (n : ℤ) * d = c) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) :
     ratioEquiv 𝒮 hp hq hc hW 1 = ratioSection 𝒮 hp hq hc hW := by
-  change ratioHom 𝒮 hp hq hc hW 1 = _
+  show ratioHom 𝒮 hp hq hc hW 1 = _
   rw [ratioHom, LinearMap.toSpanSingleton_apply, one_smul]
 
 /-- On every open `W ⊆ D₊(pq)`, the sheafification unit followed by the multiplication map is a
@@ -196,9 +200,9 @@ lemma bijective_twistMultiplicationMap_toTensorSheafSection
   refine bijective_of_tmul_generators (ratioEquiv 𝒮 hp hq ha hW) (ratioEquiv 𝒮 hp hq hb hW)
     (ratioEquiv 𝒮 hp hq hab hW) _ (fun r x y => ?_) ?_
   · refine Subtype.ext (funext fun z => ?_)
-    calc _ = (r • x).val z * y.val z := twistMultiplicationMap_tmul 𝒮 a b W (r • x) y z
-      _ = HomogeneousLocalization.val (r.val z) * (x.val z * y.val z) := mul_assoc _ _ _
-      _ = _ := congrArg (fun t => HomogeneousLocalization.val (r.val z) * t)
+    calc _ = (r • x).1 z * y.1 z := twistMultiplicationMap_tmul 𝒮 a b W (r • x) y z
+      _ = HomogeneousLocalization.val (r.1 z) * (x.1 z * y.1 z) := mul_assoc _ _ _
+      _ = _ := congrArg (fun t => HomogeneousLocalization.val (r.1 z) * t)
         (twistMultiplicationMap_tmul 𝒮 a b W x y z).symm
   · rw [ratioEquiv_one, ratioEquiv_one, ratioEquiv_one]
     refine Subtype.ext (funext fun x => ?_)
@@ -210,36 +214,18 @@ lemma bijective_twistMultiplicationMap_toTensorSheafSection
 lemma imF_obj_le {Y : TopCat} (U : Opens Y)
     (V : Opens ((Opens.toTopCat Y).obj U)) : (TopCat.Presheaf.imF U).obj V ≤ U := by
   rintro y ⟨v, -, rfl⟩
-  exact v.property
+  exact v.2
 
-
-/-- On a topological space, the unit of the sheafification adjunction behind `sheafTensor` is an
-isomorphism on the stalks of the underlying presheaves of abelian groups: it is Mathlib's
-sheafification unit `toSheafify` followed by two isomorphisms. -/
-private lemma isIso_stalkFunctor_map_sheafificationForgetAdjunction_unit {T : TopCat.{u}}
-    (R : Sheaf (Opens.grothendieckTopology T) CommRingCat.{u}) (x : T)
-    (P : PresheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf R).obj) :
-    IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
-      ((PresheafOfModules.toPresheaf (Stacks.SheafOfModules.Tensor.ringSheaf R).obj).map
-        ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction R).unit.app P))) := by
-  rw [Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app,
-    ← Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app, Functor.map_comp,
-    Functor.map_comp, Functor.map_comp, Functor.map_comp,
-    PresheafOfModules.toPresheaf_map_sheafificationAdjunction_unit_app]
-  exact IsIso.comp_isIso' (IsIso.comp_isIso'
-    (TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x AddCommGrpCat.{u} P.presheaf)
-    inferInstance) inferInstance
 
 /-- The sheafification unit of the presheaf tensor product of two twists, read on the underlying
 presheaves of abelian groups. -/
 noncomputable def twistUnitAb (a b : ℤ) :=
   (PresheafOfModules.toPresheaf.{u} (Stacks.SheafOfModules.TensorStalkRingedSpace.O
     (AlgebraicGeometry.Proj 𝒮).toRingedSpace)).map
-    ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-      (⟨(AlgebraicGeometry.Proj 𝒮).toRingedSpace.presheaf,
-        (AlgebraicGeometry.Proj 𝒮).toRingedSpace.IsSheaf⟩ : Sheaf _ CommRingCat.{u})).unit.app
-      (PresheafOfModules.tensorObj (O := (AlgebraicGeometry.Proj 𝒮).toRingedSpace.presheaf)
-        (twistingSheaf 𝒮 a).val (twistingSheaf 𝒮 b).val))
+    (Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit (AlgebraicGeometry.Proj
+      𝒮).toRingedSpace ((PresheafOfModules.tensorObj
+        (O := (AlgebraicGeometry.Proj 𝒮).toRingedSpace.presheaf)
+        (twistingSheaf 𝒮 a).val (twistingSheaf 𝒮 b).val)))
 
 /-- The multiplication map `𝒪(a) ⊗ 𝒪(b) → 𝒪(a+b)`, read on the underlying presheaves of abelian
 groups. -/
@@ -278,7 +264,8 @@ lemma isIso_stalkFunctor_map_twistMultiplication
   rw [h4] at h3
   have hηiso : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
       (U.inclusion' ⟨x, hx⟩)).map (twistUnitAb 𝒮 a b)) :=
-    isIso_stalkFunctor_map_sheafificationForgetAdjunction_unit _ _ _
+    Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMap_sheafifyUnit_isIso (AlgebraicGeometry.Proj
+      𝒮).toRingedSpace _ _
   exact (@isIso_comp_left_iff _ _ _ _ _ _ _ hηiso).mp h3
 
 /-- The multiplication map is bijective on the sections over every open contained in
@@ -303,8 +290,8 @@ abelian groups. -/
 private lemma isIso_of_isIso_toSheaf_map {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}} {M N : SheafOfModules.{u} R}
     (f : M ⟶ N) (h : IsIso ((SheafOfModules.toSheaf.{u} R).map f)) : IsIso f :=
-  haveI := h
-  isIso_of_reflects_iso f (SheafOfModules.toSheaf.{u} R)
+  @isIso_of_reflects_iso _ _ _ _ _ _ f (SheafOfModules.toSheaf.{u} R) h
+    PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf_1
 
 /-- For `p` homogeneous of degree `e + d` and `q` homogeneous of degree `e`,
 the multiplication map `𝒪(a) ⊗ 𝒪(b) → 𝒪(a+b)` between two `d`-divisible twists becomes an
@@ -345,8 +332,7 @@ theorem isGoodOpen_basicOpen_mul (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) :
 theorem ratioLocus_le_whereInvertible (k : ℕ) :
     Stacks.AlgebraicGeometry.ProjShared.ratioLocus 𝒮 k ≤ whereInvertible 𝒮 k :=
   ratioLocus_le_whereInvertible_of_isIso_mul 𝒮 k fun _ f g n m =>
-    isIso_twistMultiplicationMap_over_basicOpen_mul 𝒮 f.property g.property (mul_comm
-        (n : ℤ) (k : ℤ))
+    isIso_twistMultiplicationMap_over_basicOpen_mul 𝒮 f.2 g.2 (mul_comm (n : ℤ) (k : ℤ))
       (mul_comm (m : ℤ) (k : ℤ))
 
 /-! ### A conditional global form -/
@@ -370,8 +356,7 @@ theorem isIso_twistMultiplicationMap_of_ratioLocus_eq_top {k : ℕ}
     obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hx
     obtain ⟨f, hf⟩ := Opens.mem_iSup.mp hj
     obtain ⟨g, hg⟩ := Opens.mem_iSup.mp hf
-    exact isIso_stalkFunctor_map_twistMultiplication 𝒮 f.property g.property (mul_comm
-        (n : ℤ) (k : ℤ))
+    exact isIso_stalkFunctor_map_twistMultiplication 𝒮 f.2 g.2 (mul_comm (n : ℤ) (k : ℤ))
       (mul_comm (m : ℤ) (k : ℤ)) hg
   have h := TopCat.Presheaf.isIso_of_stalkFunctor_map_iso
     ((SheafOfModules.toSheaf.{u} (structureSheafRing

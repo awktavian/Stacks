@@ -90,8 +90,8 @@ public def SplitsAsCohomology
     (∀ n : ℤ, n ∉ Set.Icc a b →
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).obj M)) ∧
     Nonempty (M ≅ ∐ fun n : Set.Icc a b =>
-      (DerivedCategory.singleFunctor (ModuleCat.{u} R) n.val).obj
-        ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) n.val).obj M))
+      (DerivedCategory.singleFunctor (ModuleCat.{u} R) n.1).obj
+        ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) n.1).obj M))
 
 /-- A finite product decomposition of the ring such that the cohomology in each indexed degree
 is the restriction of scalars of an invertible module over the corresponding factor. -/
@@ -104,7 +104,7 @@ public def HasInvertibleCohomologyDecomposition
       (L : ∀ n, ModuleCat.{u} (Rn n)),
       (∀ n, Module.Invertible (Rn n) (L n)) ∧
         (∀ n, Nonempty
-          (((DerivedCategory.homologyFunctor (ModuleCat.{u} R) n.val).obj M) ≅
+          (((DerivedCategory.homologyFunctor (ModuleCat.{u} R) n.1).obj M) ≅
             (ModuleCat.restrictScalars
               ((Pi.evalRingHom Rn n).comp e.toRingHom)).obj (L n))) ∧
         ∀ n : ℤ, n ∉ I →
@@ -139,7 +139,7 @@ private theorem isCompactObject_map_equivalence
   have hec : IsColimit ec :=
     (IsColimit.precomposeHomEquiv (Discrete.natIso
         (F := Discrete.functor (fun j => F.obj (K j)))
-        (G := Discrete.functor E) (fun j => e j.as)) _).invFun
+        (G := Discrete.functor E) (fun j => e j.as)) _).2
       (coproductIsCoproduct E)
   let t := hc.coconePointUniqueUpToIso hec
   have ht (j : J) : F.map (Sigma.ι K j) ≫ t.hom = (e j).hom ≫ Sigma.ι E j :=
@@ -194,7 +194,7 @@ private theorem isPerfect_of_isInvertible (M : DerivedCategory (ModuleCat.{u} R)
   have : IsCompactObject.{u} (𝟙_ D) :=
     StacksDraft.Perfect.isCompactObject_of_iso_of_preadditive j.symm
   let E := h.tensorLeftEquivalence
-  have : E.functor.Additive := CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+  have : E.functor.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
     (by change PreservesFiniteColimits _; infer_instance)
   have : IsCompactObject.{u} (M ⊗ (𝟙_ D)) :=
     isCompactObject_map_equivalence E (𝟙_ D)
@@ -319,8 +319,8 @@ private theorem nonempty_iso_coproduct_singleFunctor_obj_homology
     (hproj : ∀ n : ℤ, Module.Projective R
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).obj M)) :
     Nonempty (M ≅ ∐ fun n : Set.Icc a b =>
-      (DerivedCategory.singleFunctor (ModuleCat.{u} R) n.val).obj
-        ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) n.val).obj M)) := by
+      (DerivedCategory.singleFunctor (ModuleCat.{u} R) n.1).obj
+        ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) n.1).obj M)) := by
   obtain ⟨j⟩ :=
     DerivedCategory.nonempty_iso_biproduct_singleFunctor_obj_homology_of_forall_ext_eq_zero
       M a b (fun i _ p _ hp x => by
@@ -334,8 +334,8 @@ private theorem nonempty_iso_coproduct_singleFunctor_obj_homology
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   let G := fun n : Set.Icc a b =>
-    (DerivedCategory.singleFunctor (ModuleCat.{u} R) n.val).obj
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) n.val).obj M)
+    (DerivedCategory.singleFunctor (ModuleCat.{u} R) n.1).obj
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) n.1).obj M)
   exact ⟨j ≪≫ biproduct.whiskerEquiv (g := G) q (fun _ => Iso.refl _) ≪≫
     biproduct.isoCoproduct G⟩
 
@@ -495,12 +495,12 @@ private theorem simple_singleFunctor_obj_field (k : Type u) [Field k] (n : ℤ) 
   apply simple_of_endomorphism_eq_zero_or_isIso
   · intro hz
     have : (𝟙 U : U ⟶ U) = 0 := F.map_injective (by simpa using hz)
-    exact CategoryTheory.id_ne_zero U this
+    exact CategoryTheory.id_nonzero U this
   · intro f
     obtain ⟨g, rfl⟩ := F.map_surjective f
     by_cases hg : g = 0
     · exact Or.inl (by simp [hg])
-    · have : IsIso g := (CategoryTheory.isIso_iff_ne_zero g).mpr hg
+    · have : IsIso g := (CategoryTheory.isIso_iff_nonzero g).mpr hg
       exact Or.inr inferInstance
 
 private theorem simple_of_isInvertible_field (k : Type u) [Field k]
@@ -528,8 +528,8 @@ private theorem exists_finrank_homology_eq_ite_of_isInvertible_field
   obtain ⟨a, b, _, ⟨e⟩⟩ := splitsAsCohomology_of_isPerfect_of_projective_homology M
     (isPerfect_of_isInvertible M hM) (fun _ => inferInstance)
   let G := fun n : Set.Icc a b =>
-    (DerivedCategory.singleFunctor (ModuleCat.{u} k) n.val).obj
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) n.val).obj M)
+    (DerivedCategory.singleFunctor (ModuleCat.{u} k) n.1).obj
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) n.1).obj M)
   have : Simple (∐ G) := Simple.of_iso e.symm
   have hex : ∃ n, Sigma.ι G n ≠ 0 := by
     by_contra! h
@@ -541,11 +541,11 @@ private theorem exists_finrank_homology_eq_ite_of_isInvertible_field
   obtain ⟨n, hn⟩ := hex
   have : IsSplitMono (Sigma.ι G n) := IsSplitMono.mk'
     ⟨Sigma.desc (Pi.single n (𝟙 (G n))), by simp⟩
-  have : IsIso (Sigma.ι G n) := isIso_of_mono_of_ne_zero hn
+  have : IsIso (Sigma.ι G n) := isIso_of_mono_of_nonzero hn
   let j : M ≅ G n := e ≪≫ (asIso (Sigma.ι G n)).symm
   have : Simple (G n) := Simple.of_iso j.symm
-  let H := (DerivedCategory.homologyFunctor (ModuleCat.{u} k) n.val).obj M
-  let F := DerivedCategory.singleFunctor (ModuleCat.{u} k) n.val
+  let H := (DerivedCategory.homologyFunctor (ModuleCat.{u} k) n.1).obj M
+  let F := DerivedCategory.singleFunctor (ModuleCat.{u} k) n.1
   have : F.PreservesMonomorphisms := by
     constructor
     intro X Y f hf
@@ -557,8 +557,8 @@ private theorem exists_finrank_homology_eq_ite_of_isInvertible_field
     infer_instance
   have : Simple H := F.simple_of_simple_obj H
   have hrank : Module.finrank k H = 1 := isSimpleModule_iff_finrank_eq_one.mp inferInstance
-  refine ⟨n.val, fun i => ?_⟩
-  by_cases hi : i = n.val
+  refine ⟨n.1, fun i => ?_⟩
+  by_cases hi : i = n.1
   · subst i
     rw [ite_eq_left rfl]
     exact hrank
@@ -681,7 +681,7 @@ private theorem exists_completeOrthogonalIdempotents_of_clopen_partition
       IsIdempotentElem.zero
     apply TopologicalSpace.Opens.ext
     rw [PrimeSpectrum.basicOpen_mul]
-    change (PrimeSpectrum.basicOpen (e i) : Set (PrimeSpectrum R)) ∩
+    show (PrimeSpectrum.basicOpen (e i) : Set (PrimeSpectrum R)) ∩
       (PrimeSpectrum.basicOpen (e j) : Set (PrimeSpectrum R)) = _
     rw [← hUe i, ← hUe j, Set.disjoint_iff_inter_eq_empty.mp (hdisj hij)]
     simp
@@ -690,7 +690,7 @@ private theorem exists_completeOrthogonalIdempotents_of_clopen_partition
     IsIdempotentElem.one
   apply TopologicalSpace.Opens.ext
   ext p
-  change (∑ i, e i) ∉ p.asIdeal ↔ (1 : R) ∉ p.asIdeal
+  show (∑ i, e i) ∉ p.asIdeal ↔ (1 : R) ∉ p.asIdeal
   simp only [Ideal.one_notMem, not_false_eq_true, iff_true]
   obtain ⟨i, hi⟩ := hcover p
   have hei : e i ∉ p.asIdeal := by
@@ -744,7 +744,7 @@ private theorem exists_rankAtStalk_homology_eq_ite_in_Icc
     (p : PrimeSpectrum R) :
     ∃ n : Set.Icc a b, ∀ i : ℤ,
       Module.rankAtStalk ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj M) p =
-        if i = n.val then 1 else 0 := by
+        if i = n.1 then 1 else 0 := by
   obtain ⟨n, hn⟩ := exists_rankAtStalk_homology_eq_ite_of_isLocallyShiftedUnit M hM p
   have hnI : n ∈ Set.Icc a b := by
     by_contra h
@@ -772,9 +772,9 @@ private theorem hasInvertibleCohomologyDecomposition_of_isLocallyShiftedUnit
   have hpres (i : ℤ) : Module.FinitePresentation R (H i) :=
     Module.finitePresentation_of_projective R (H i)
   have hrank (p : PrimeSpectrum R) : ∃ n : I, ∀ i : ℤ,
-      Module.rankAtStalk (H i) p = if i = n.val then 1 else 0 :=
+      Module.rankAtStalk (H i) p = if i = n.1 then 1 else 0 :=
     exists_rankAtStalk_homology_eq_ite_in_Icc M hM a b hvan p
-  let U (i : I) := {p : PrimeSpectrum R | Module.rankAtStalk (H i.val) p = 1}
+  let U (i : I) := {p : PrimeSpectrum R | Module.rankAtStalk (H i.1) p = 1}
   have hU (i : I) : IsClopen (U i) :=
     Module.isLocallyConstant_rankAtStalk.isClopen_fiber 1
   have hdisj : Pairwise (fun i j : I => Disjoint (U i) (U j)) := by
@@ -785,13 +785,13 @@ private theorem hasInvertibleCohomologyDecomposition_of_isLocallyShiftedUnit
     have huniq (k : I) (hk : p ∈ U k) : k = n := by
       apply Subtype.ext
       by_contra h
-      have := hn k.val
+      have := hn k.1
       simp only [ite_eq_right h] at this
       exact Nat.zero_ne_one (this.symm.trans hk)
     exact hij ((huniq i hi).trans (huniq j hj).symm)
   have hcover (p : PrimeSpectrum R) : ∃ i, p ∈ U i := by
     obtain ⟨i, hi⟩ := hrank p
-    exact ⟨i, by simpa [U] using hi i.val⟩
+    exact ⟨i, by simpa [U] using hi i.1⟩
   obtain ⟨e, he, hUe⟩ :=
     exists_completeOrthogonalIdempotents_of_clopen_partition U hU hdisj hcover
   let A (i : I) := R ⧸ Ideal.span {1 - e i}
@@ -799,22 +799,22 @@ private theorem hasInvertibleCohomologyDecomposition_of_isLocallyShiftedUnit
     IsLocalization.Away.quotient_of_isIdempotentElem (he.idem i)
   let E : R ≃+* ∀ i, A i := RingEquiv.ofBijective
     (RingHom.pi fun i => Ideal.Quotient.mk (Ideal.span {1 - e i})) he.bijective_pi
-  have hfac (i : I) : Module.Invertible (A i) (A i ⊗[R] H i.val) ∧
-      Nonempty (H i.val ≃ₗ[R] A i ⊗[R] H i.val) := by
-    apply invertible_baseChange_of_idempotent_support (H i.val) (he.idem i)
+  have hfac (i : I) : Module.Invertible (A i) (A i ⊗[R] H i.1) ∧
+      Nonempty (H i.1 ≃ₗ[R] A i ⊗[R] H i.1) := by
+    apply invertible_baseChange_of_idempotent_support (H i.1) (he.idem i)
     · rw [← hUe i]
       intro p hp
-      have hp' : Module.rankAtStalk (H i.val) p ≠ 0 :=
+      have hp' : Module.rankAtStalk (H i.1) p ≠ 0 :=
         Nat.ne_of_gt ((Module.rankAtStalk_pos_iff_mem_support p).mpr hp)
       obtain ⟨n, hn⟩ := hrank p
-      have hi : i.val = n.val := by
+      have hi : i.1 = n.1 := by
         by_contra h
-        exact hp' ((hn i.val).trans (ite_eq_right h))
-      exact (hn i.val).trans (ite_eq_left hi)
+        exact hp' ((hn i.1).trans (ite_eq_right h))
+      exact (hn i.1).trans (ite_eq_left hi)
     · intro p hp
       exact ((hUe i).symm ▸ hp : p ∈ U i)
   refine ⟨a, b, A, inferInstance, E,
-    (fun i => ModuleCat.of (A i) (A i ⊗[R] H i.val)),
+    (fun i => ModuleCat.of (A i) (A i ⊗[R] H i.1)),
     (fun i => (hfac i).1), (fun i => ?_), hvan⟩
   obtain ⟨j⟩ := (hfac i).2
   exact ⟨j.toModuleIso⟩
@@ -920,16 +920,16 @@ private theorem nonempty_iso_cohomologyComplex
     exact Module.Projective.of_equiv' (qH i).toLinearEquiv.symm
   obtain ⟨j⟩ := nonempty_iso_coproduct_singleFunctor_obj_homology (DerivedCategory.Q.obj K) a b hp
   exact ⟨eM ≪≫ (j ≪≫ Sigma.mapIso
-    (fun i => (DerivedCategory.singleFunctor _ i.val).mapIso (qH i.val))).symm⟩
+    (fun i => (DerivedCategory.singleFunctor _ i.1).mapIso (qH i.1))).symm⟩
 
 private def cochainZeroEquivPiEnd (K : CochainComplex (ModuleCat.{u} R) ℤ)
     (a b : ℤ) (hvan : ∀ i, i ∉ Set.Icc a b → IsZero (K.X i)) :
     CochainComplex.HomComplex.Cochain K K 0 ≃ₗ[R]
-      ∀ i : Set.Icc a b, Module.End R (K.X i.val) := by
+      ∀ i : Set.Icc a b, Module.End R (K.X i.1) := by
   classical
   let f : CochainComplex.HomComplex.Cochain K K 0 →ₗ[R]
-      ∀ i : Set.Icc a b, Module.End R (K.X i.val) :=
-    { toFun := fun z i => (z.v i.val i.val (add_zero _)).hom
+      ∀ i : Set.Icc a b, Module.End R (K.X i.1) :=
+    { toFun := fun z i => (z.v i.1 i.1 (add_zero _)).hom
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   refine LinearEquiv.ofBijective f ⟨fun z z' h => ?_, fun z => ?_⟩
@@ -943,7 +943,7 @@ private def cochainZeroEquivPiEnd (K : CochainComplex (ModuleCat.{u} R) ℤ)
     funext i
     change ((CochainComplex.HomComplex.Cochain.ofHoms
       (fun j => if hj : j ∈ Set.Icc a b then ModuleCat.ofHom (z ⟨j, hj⟩) else 0)).v
-        i.val i.val (add_zero _)).hom = z i
+        i.1 i.1 (add_zero _)).hom = z i
     rw [CochainComplex.HomComplex.Cochain.ofHoms_v, dite_eq_left i.property]
     rfl
 
@@ -962,37 +962,37 @@ private theorem cohomologyComplex_linearMap_eq_zero
   have hi' := (Module.rankAtStalk_pos_iff_mem_support p).mpr hi
   have hj' := (Module.rankAtStalk_pos_iff_mem_support p).mpr hj
   have hrank : ∃ n : Set.Icc a b, ∀ i : ℤ,
-      Module.rankAtStalk ((cohomologyComplex M).X i) p = if i = n.val then 1 else 0 :=
+      Module.rankAtStalk ((cohomologyComplex M).X i) p = if i = n.1 then 1 else 0 :=
     exists_rankAtStalk_homology_eq_ite_in_Icc M hM a b hvan p
   obtain ⟨n, hn⟩ := hrank
   rw [hn i] at hi'
   rw [hn j] at hj'
-  have hin : i = n.val := by split_ifs at hi' with h <;> omega
-  have hjn : j = n.val := by split_ifs at hj' with h <;> omega
+  have hin : i = n.1 := by split_ifs at hi' with h <;> omega
+  have hjn : j = n.1 := by split_ifs at hj' with h <;> omega
   exact hij (hin.trans hjn.symm)
 
 private theorem module_invertible_pi_cohomologyComplex
     (M : DerivedCategory (ModuleCat.{u} R)) (hM : IsLocallyShiftedUnit M) (a b : ℤ)
     (hvan : ∀ i, i ∉ Set.Icc a b →
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj M)) :
-    Module.Invertible R (∀ i : Set.Icc a b, (cohomologyComplex M).X i.val) := by
+    Module.Invertible R (∀ i : Set.Icc a b, (cohomologyComplex M).X i.1) := by
   classical
   have (i : ℤ) : Module.Finite R ((cohomologyComplex M).X i) :=
     (finite_projective_homology_of_isLocallyShiftedUnit M hM i).1
   have (i : ℤ) : Module.Projective R ((cohomologyComplex M).X i) :=
     (finite_projective_homology_of_isLocallyShiftedUnit M hM i).2
-  have : Module.Projective R (∀ i : Set.Icc a b, (cohomologyComplex M).X i.val) :=
+  have : Module.Projective R (∀ i : Set.Icc a b, (cohomologyComplex M).X i.1) :=
     Module.Projective.of_equiv' (DFinsupp.linearEquivFunOnFintype (R := R))
   apply module_invertible_of_rankAtStalk_eq_one
   intro p
   have hrank : ∃ n : Set.Icc a b, ∀ i : ℤ,
-      Module.rankAtStalk ((cohomologyComplex M).X i) p = if i = n.val then 1 else 0 :=
+      Module.rankAtStalk ((cohomologyComplex M).X i) p = if i = n.1 then 1 else 0 :=
     exists_rankAtStalk_homology_eq_ite_in_Icc M hM a b hvan p
   obtain ⟨n, hn⟩ := hrank
   rw [Module.rankAtStalk_pi, finsum_eq_sum_of_fintype, Finset.sum_eq_single n]
-  · simpa using hn n.val
+  · simpa using hn n.1
   · intro i _ hin
-    rw [hn i.val, ite_eq_right (fun h => hin (Subtype.ext h))]
+    rw [hn i.1, ite_eq_right (fun h => hin (Subtype.ext h))]
   · simp
 
 private theorem isZero_homComplexR_cohomologyComplex
@@ -1034,15 +1034,15 @@ private theorem nonempty_homComplexR_cohomologyComplex_iso_unit
       𝟙_ (CochainComplex (ModuleCat.{u} R) ℤ)) := by
   classical
   let K := cohomologyComplex M
-  let V := ∀ i : Set.Icc a b, K.X i.val
+  let V := ∀ i : Set.Icc a b, K.X i.1
   have : Module.Invertible R V := module_invertible_pi_cohomologyComplex M hM a b hvan
   let S := CochainComplex.HomComplexR R K K
   have := homComplexR_cohomologyComplex_isStrictlyGE M hM a b hvan
   have := homComplexR_cohomologyComplex_isStrictlyLE M hM a b hvan
   let e0 : S.X 0 ≅ ModuleCat.of R R :=
     ((cochainZeroEquivPiEnd K a b hvan) ≪≫ₗ
-      piEndEquiv (fun i : Set.Icc a b => K.X i.val)
-        (fun i j hij => cohomologyComplex_linearMap_eq_zero M hM a b hvan i.val j.val
+      piEndEquiv (fun i : Set.Icc a b => K.X i.1)
+        (fun i j hij => cohomologyComplex_linearMap_eq_zero M hM a b hvan i.1 j.1
           (fun h => hij (Subtype.ext h))) ≪≫ₗ
       endEquivSelf_of_invertible V).toModuleIso
   obtain ⟨L, ⟨eS⟩⟩ := S.exists_iso_single 0

@@ -55,23 +55,24 @@ than the tag's "is an isomorphism" is stated.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.DescentSituation.isHomColimit_of_ringModel`: the conclusion of
-  Stacks 09RI from a ring-level model of the system of homomorphism groups.  Stacks 09RI itself,
-  both clauses with no such input, is `AlgebraicGeometry.Space.DescentSituation`'s
-  `isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_of_mk_lt_cof_ord`
-  of `StacksFrontier/AlgebraicGeometry/Spaces/Perfect/LimitDerivedHomPerfectQcohLeaf.lean`.
+* `AlgebraicGeometry.Space.DescentSituation.isHomColimit_of_ringModel` is **Stacks 09RI**, with
+  the ring-level model of the system of homomorphism groups carried as a hypothesis.
 
 ## The carried hypothesis
 
 The source proves 09RI by the induction principle of Stacks 08GP, using Mayer–Vietoris for
 homomorphisms in the derived category (Stacks 08H9) at the union step, and reducing the affine
 case to the scheme-level Stacks 09RE through the comparison of the small étale and the Zariski
-site (Stacks 071Q, 08HE, 08HF, 08HG).  That route is carried out in
-`StacksFrontier/AlgebraicGeometry/Spaces/Perfect/LimitDerivedHomPerfectQcohLeaf.lean`.
+site (Stacks 071Q, 08HE, 08HF, 08HG).  Of that chain this library has only the ring-level heart,
+`Stacks.FilteredColimitHom.exists_descends_derived` and
+`Stacks.FilteredColimitHom.exists_le_eq_of_eq_derived` — the clause labels of those tagged
+theorems record that their own sheaf-level reduction is not included — while Stacks 08HE and
+08HG are available only in one direction and conditionally on the left exactness of the slice
+inverse images (Stacks 08HF is available in both directions, on the `Type u`-presented model of
+the small étale ringed topos).
 
-The theorem of this file instead starts from the *dictionary* that the affine case of the
-source's proof produces, `AlgebraicGeometry.Space.DescentSituation.RingModel`: a ring `R`, a bounded
-complex
+What is carried here is therefore the *dictionary* that the affine case of the source's proof
+produces, `AlgebraicGeometry.Space.DescentSituation.RingModel`: a ring `R`, a bounded complex
 `cx` of finitely presented projective `R`-modules, a directed system `N` of complexes of
 `R`-modules whose degreewise filtered colimit is a complex `P`, and bijections
 
@@ -83,8 +84,7 @@ hypothesis as `AlgebraicGeometry.RelativeDescentSituation.AffineRingTranslation`
 theorem of `StacksFrontier/AlgebraicGeometry/Perfect/RelativeDescentCapstone.lean` for Stacks 0DI7,
 the relative scheme-level analogue of this tag.
 
-Starting from it does not turn the statement into a restatement of its own conclusion.  A
-`RingModel`
+Carrying it does not turn the statement into a restatement of its own conclusion.  A `RingModel`
 asserts no colimit property of any system of homomorphism groups.  Its colimit clauses, `hsurj`
 and `hzero`, are assertions about the *modules* in each single degree — every element of `P.X n`
 comes from some `N i` and an element of `N i` dying in `P` dies at a later stage — which is the
@@ -143,10 +143,6 @@ ambient index is.
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
-
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -218,8 +214,8 @@ abbrev Stages := {i : I // D.base ≤ i}
 /-- The stages at or beyond the chosen index are directed, the ambient index being directed. -/
 instance isDirectedStages : IsDirected D.Stages (· ≤ ·) where
   directed i j := by
-    obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.val j.val
-    exact ⟨⟨k, i.property.trans hik⟩, hik, hjk⟩
+    obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.1 j.1
+    exact ⟨⟨k, i.2.trans hik⟩, hik, hjk⟩
 
 /-- The stage `X_i` of Situation 09RH, as an object of the category of algebraic spaces over the
 base. -/
@@ -243,7 +239,7 @@ whichever proof of `i ≤ k` is at hand. -/
 theorem transition_comp {i j k : I} (hij : i ≤ j) (hjk : j ≤ k) (hik : i ≤ k) :
     D.transition hjk ≫ D.transition hij = D.transition hik := by
   apply ObjectProperty.hom_ext
-  change D.system.map (homOfLE hjk).op ≫ D.system.map (homOfLE hij).op
+  show D.system.map (homOfLE hjk).op ≫ D.system.map (homOfLE hij).op
       = D.system.map (homOfLE hik).op
   rw [← D.system.map_comp]
   rfl
@@ -253,7 +249,7 @@ theorem transition_comp {i j k : I} (hij : i ≤ j) (hjk : j ≤ k) (hik : i ≤
 theorem projection_comp_transition {i j : I} (h : i ≤ j) :
     D.projection j ≫ D.transition h = D.projection i := by
   apply ObjectProperty.hom_ext
-  change D.limitCone.π.app (op j) ≫ D.system.map (homOfLE h).op = D.limitCone.π.app (op i)
+  show D.limitCone.π.app (op j) ≫ D.system.map (homOfLE h).op = D.limitCone.π.app (op i)
   exact D.limitCone.w (homOfLE h).op
 
 /-! ### The system of derived pullbacks -/
@@ -273,12 +269,12 @@ notes of this file: both the existence of `Lf^*` on the small étale site and it
 pseudofunctoriality are open in this library. -/
 structure DerivedPullbackSystem where
   /-- `Lf_{i0}^* : D(𝒪_{X₀}) ⥤ D(𝒪_{X_i})`. -/
-  stagePullback : ∀ i : D.Stages, DerivedModulePullback B S hS (D.transition i.property)
+  stagePullback : ∀ i : D.Stages, DerivedModulePullback B S hS (D.transition i.2)
   /-- `Lf_{ji}^* : D(𝒪_{X_i}) ⥤ D(𝒪_{X_j})`. -/
   transPullback : ∀ (i j : D.Stages) (h : i ≤ j),
-    DerivedModulePullback B S hS (D.transition (show i.val ≤ j.val from h))
+    DerivedModulePullback B S hS (D.transition (show i.1 ≤ j.1 from h))
   /-- `Lf_i^* : D(𝒪_{X_i}) ⥤ D(𝒪_X)`. -/
-  projPullback : ∀ i : D.Stages, DerivedModulePullback B S hS (D.projection i.val)
+  projPullback : ∀ i : D.Stages, DerivedModulePullback B S hS (D.projection i.1)
   /-- `Lf_0^* : D(𝒪_{X₀}) ⥤ D(𝒪_X)`. -/
   limitPullback : DerivedModulePullback B S hS (D.projection D.base)
   /-- The comparison `Lf_{i0}^* ⋙ Lf_{ji}^* ≅ Lf_{j0}^*` of the factorisation
@@ -294,7 +290,7 @@ variable {D} (sys : D.DerivedPullbackSystem)
 
 /-- **The object `E_i = Lf_{i0}^*E₀` of Stacks 09RI.** -/
 def stageObj (i : D.Stages) :
-    DerivedCategory (Modules.{u, u} B S hS (D.stage i.val).obj (D.stage i.val).property) :=
+    DerivedCategory (Modules.{u, u} B S hS (D.stage i.1).obj (D.stage i.1).property) :=
   (sys.stagePullback i).functor.obj E₀
 
 /-- **The object `E = Lf_0^*E₀` of Stacks 09RI.** -/
@@ -406,8 +402,11 @@ lies in `D_QCoh(𝒪_{X₀})` and has finite Tor dimension, then
 
 `colim_{i ≥ 0} Hom_{D(𝒪_{X_i})}(E_i, K_i) ⟶ Hom_{D(𝒪_X)}(E, K)`
 
-is an isomorphism.  Stacks 09RI itself, with no such model, is
-`isHomColimit_canonicalDerivedPullbackSystem_of_isPerfect_or_isPseudoCoherent_of_mk_lt_cof_ord`.
+is an isomorphism.
+
+The affine translation dictionary `model` is carried as an explicit hypothesis rather than
+discharged; see "The carried hypothesis" in this file's module documentation for what it is and
+why it is an input of the source's proof and not its conclusion.
 
 The three clauses are read off the ring-level colimit computation of Stacks 09RE, which this
 library proves: surjectivity is

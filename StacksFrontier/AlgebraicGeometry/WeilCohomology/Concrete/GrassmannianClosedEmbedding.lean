@@ -66,10 +66,10 @@ theorem exists_closedImmersion_grassmannian (X : (SmoothProjectiveScheme k).Full
     (pullback.lift_fst _ _ _).trans (Category.comp_id _)
   refine ⟨n + 1, n + 2, Nat.succ_pos n, Nat.lt_succ_self _,
     SmoothProjectiveScheme.homMk (j ≫ e) ?_, ?_⟩
-  · change (j ≫ e) ≫ pullback.fst _ _ = X.obj.hom
+  · show (j ≫ e) ≫ pullback.fst _ _ = X.obj.hom
     rw [Category.assoc, hef]
     exact hjf
-  · change IsClosedImmersion (j ≫ e)
+  · show IsClosedImmersion (j ≫ e)
     infer_instance
 
 end Stacks.WeilCohomology.SmoothProjectiveScheme

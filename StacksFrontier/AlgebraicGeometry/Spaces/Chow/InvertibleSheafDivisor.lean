@@ -362,7 +362,7 @@ theorem divisorCycleOfSection_coe
     (d : DimensionFunction (points D.site D.base D.base_mem X))
     (hd : ∀ x, d x = D.deltaValue sX x) {n : ℤ}
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (n : EInt)) :
-    (divisorCycleOfSection D sX hX hdec L s ratio hfin hint d hd hn).val =
+    (divisorCycleOfSection D sX hX hdec L s ratio hfin hint d hd hn).1 =
       divisorCycleCoefficients D sX hX hdec L s ratio :=
   rfl
 
@@ -512,7 +512,7 @@ theorem firstChernClassCapFundamental_eq
     (hprincipal : ∃ (Y : IntegralClosedSubspace D.site D.base D.base_mem X)
       (c : CycleGroup D (Y.subspace.ι ≫ sX) (n - 1)), c ∈ chow.principalDivisors Y ∧
         ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-          (integralClosedSubspacePushforward D sX hX Y (n - 1) c).val Z =
+          (integralClosedSubspacePushforward D sX hX Y (n - 1) c).1 Z =
             principalDivisorCycleCoefficients D sX hX hdec emb f hf Z) :
     firstChernClassCapFundamental D sX hX hdec L chow s ratio hfin hint d hd hn =
       firstChernClassCapFundamental D sX hX hdec L chow s' ratio hfin' hint d hd hn := by

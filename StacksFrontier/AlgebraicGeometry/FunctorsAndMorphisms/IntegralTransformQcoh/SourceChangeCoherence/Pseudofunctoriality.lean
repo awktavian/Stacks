@@ -57,8 +57,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
-  structureSheafRing
+attribute [local implicit_reducible] TopCat.Sheaf
+  AlgebraicGeometry.Scheme.Modules CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf structureSheafRing
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
   AlgebraicGeometry.Scheme.Modules.instCategory AlgebraicGeometry.Scheme.Modules.Hom
 
@@ -165,8 +166,7 @@ theorem integralTransformFormulaSourceChangeIso_hom (R : Type u) [CommRing R]
             (Functor.whiskerLeft (Scheme.Modules.pushforward (sourceChangeMap R X X' Y f))
                 (Functor.whiskerRight
                   ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-                      ((pullback X.hom Y.hom)).presheaf
-                          ((pullback X.hom Y.hom)).ringCatSheaf.property
+                      ((pullback X.hom Y.hom)).presheaf ((pullback X.hom Y.hom)).ringCatSheaf.2
                       (K.obj))).hom
                   (Scheme.Modules.pushforward (pullback.snd X.hom Y.hom))) ≫
               Functor.whiskerRight
@@ -174,8 +174,7 @@ theorem integralTransformFormulaSourceChangeIso_hom (R : Type u) [CommRing R]
                 (Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)) ≫
               Functor.whiskerRight
                 ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-                    ((pullback X'.hom Y.hom)).presheaf
-                        ((pullback X'.hom Y.hom)).ringCatSheaf.property
+                    ((pullback X'.hom Y.hom)).presheaf ((pullback X'.hom Y.hom)).ringCatSheaf.2
                     (((Scheme.Modules.pullback (sourceChangeMap R X X' Y f)).obj K.obj)))).inv
                 (Scheme.Modules.pushforward (sourceChangeMap R X X' Y f) ⋙
                   Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)) ≫
@@ -378,13 +377,13 @@ private theorem sourceChangeChain_integralTransformFormula
             (Scheme.Modules.pushforward (sourceChangeMap R X X' Y f')) (Functor.whiskerRight
             ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
                 ((Limits.pullback X.hom Y.hom)).presheaf
-                ((Limits.pullback X.hom Y.hom)).ringCatSheaf.property (K.obj))).hom
+                ((Limits.pullback X.hom Y.hom)).ringCatSheaf.2 (K.obj))).hom
             (Scheme.Modules.pushforward (pullback.snd X.hom Y.hom))) ≫
             Functor.whiskerRight (projectionFormulaSourceNatTrans (sourceChangeMap R X X' Y f')
                 K.obj) (Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)) ≫
             Functor.whiskerRight ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
                 ((Limits.pullback X'.hom Y.hom)).presheaf
-                ((Limits.pullback X'.hom Y.hom)).ringCatSheaf.property (((Scheme.Modules.pullback
+                ((Limits.pullback X'.hom Y.hom)).ringCatSheaf.2 (((Scheme.Modules.pullback
                 (sourceChangeMap R X X' Y f')).obj K.obj)))).inv
                 ((Scheme.Modules.pushforward (sourceChangeMap R X X' Y f')) ⋙
                 (Scheme.Modules.pushforward (pullback.snd X.hom Y.hom))) ≫
@@ -405,7 +404,7 @@ private theorem sourceChangeChain_integralTransformFormula
             (Functor.whiskerLeft (Scheme.Modules.pushforward (sourceChangeMap R X' X'' Y f''))
             (Functor.whiskerRight ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
                 ((Limits.pullback X'.hom Y.hom)).presheaf
-                ((Limits.pullback X'.hom Y.hom)).ringCatSheaf.property (((Scheme.Modules.pullback
+                ((Limits.pullback X'.hom Y.hom)).ringCatSheaf.2 (((Scheme.Modules.pullback
                 (sourceChangeMap R X X' Y f')).obj K.obj)))).hom
             (Scheme.Modules.pushforward (pullback.snd X'.hom Y.hom))) ≫
           Functor.whiskerRight (projectionFormulaSourceNatTrans (sourceChangeMap R X' X'' Y f'')
@@ -413,7 +412,7 @@ private theorem sourceChangeChain_integralTransformFormula
               (Scheme.Modules.pushforward (pullback.snd X'.hom Y.hom)) ≫ Functor.whiskerRight
               ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
                   ((Limits.pullback X''.hom Y.hom)).presheaf
-                  ((Limits.pullback X''.hom Y.hom)).ringCatSheaf.property (((Scheme.Modules.pullback
+                  ((Limits.pullback X''.hom Y.hom)).ringCatSheaf.2 (((Scheme.Modules.pullback
                   (sourceChangeMap R X' X'' Y f'')).obj
                     (sourceChangeKernel R X X' Y f' K).obj)))).inv
               ((Scheme.Modules.pushforward (sourceChangeMap R X' X'' Y f''))
@@ -442,13 +441,13 @@ private theorem sourceChangeChain_integralTransformFormula
             (Functor.whiskerLeft (Scheme.Modules.pushforward (sourceChangeMap R X X'' Y (f'' ≫ f')))
               (Functor.whiskerRight ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
                 ((Limits.pullback X.hom Y.hom)).presheaf
-                ((Limits.pullback X.hom Y.hom)).ringCatSheaf.property (K.obj))).hom
+                ((Limits.pullback X.hom Y.hom)).ringCatSheaf.2 (K.obj))).hom
                 (Scheme.Modules.pushforward (pullback.snd X.hom Y.hom))) ≫
           Functor.whiskerRight (projectionFormulaSourceNatTrans (sourceChangeMap R X X'' Y (f'' ≫
               f')) K.obj) (Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)) ≫
               Functor.whiskerRight ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
                   ((Limits.pullback X''.hom Y.hom)).presheaf
-                  ((Limits.pullback X''.hom Y.hom)).ringCatSheaf.property (((Scheme.Modules.pullback
+                  ((Limits.pullback X''.hom Y.hom)).ringCatSheaf.2 (((Scheme.Modules.pullback
                   (sourceChangeMap R X X'' Y (f'' ≫ f'))).obj K.obj)))).inv
               ((Scheme.Modules.pushforward (sourceChangeMap R X X'' Y (f'' ≫ f'))) ⋙
               (Scheme.Modules.pushforward (pullback.snd X.hom Y.hom))) ≫
@@ -472,21 +471,19 @@ private theorem sourceChangeChain_integralTransformFormula
     (Q' := (Scheme.Modules.pushforward (pullback.snd X'.hom Y.hom)))
     (Q'' := (Scheme.Modules.pushforward (pullback.snd X''.hom Y.hom)))
     ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-        ((Limits.pullback X.hom Y.hom)).presheaf
-            ((Limits.pullback X.hom Y.hom)).ringCatSheaf.property
+        ((Limits.pullback X.hom Y.hom)).presheaf ((Limits.pullback X.hom Y.hom)).ringCatSheaf.2
         (K.obj)))
     ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-        ((Limits.pullback X'.hom Y.hom)).presheaf
-            ((Limits.pullback X'.hom Y.hom)).ringCatSheaf.property
+        ((Limits.pullback X'.hom Y.hom)).presheaf ((Limits.pullback X'.hom Y.hom)).ringCatSheaf.2
         (((Scheme.Modules.pullback (sourceChangeMap R X X' Y f')).obj K.obj))))
     ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
         ((Limits.pullback X''.hom Y.hom)).presheaf
-        ((Limits.pullback X''.hom Y.hom)).ringCatSheaf.property
+        ((Limits.pullback X''.hom Y.hom)).ringCatSheaf.2
         (((Scheme.Modules.pullback (sourceChangeMap R X' X'' Y f'')).obj
           (sourceChangeKernel R X X' Y f' K).obj))))
     ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
         ((Limits.pullback X''.hom Y.hom)).presheaf
-        ((Limits.pullback X''.hom Y.hom)).ringCatSheaf.property
+        ((Limits.pullback X''.hom Y.hom)).ringCatSheaf.2
         (((Scheme.Modules.pullback (sourceChangeMap R X X'' Y (f'' ≫ f'))).obj K.obj))))
     (projectionFormulaSourceNatTrans (sourceChangeMap R X X' Y f') K.obj)
         (projectionFormulaSourceNatTrans (sourceChangeMap R X' X'' Y f'') ((Scheme.Modules.pullback

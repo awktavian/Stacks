@@ -59,7 +59,7 @@ abbrev strictHenselizationDirectedLimitCone :
 def isLimitStrictHenselizationDirectedLimitCone :
     IsLimit (strictHenselizationDirectedLimitCone B S hS s U hU f) :=
   IsLimit.ofIsoLimit (isLimitEtaleNeighborhoodDirectedBaseChangeCone B S hS s U hU f)
-    (Cone.ext (etaleNeighborhoodDirectedBaseChangeConePtIso B S hS s U hU f) (fun _ => by simp))
+    (Cones.ext (etaleNeighborhoodDirectedBaseChangeConePtIso B S hS s U hU f) (fun _ => by simp))
 
 /-- The projection from `X ×_S Spec(𝒪^{sh}_{S,s})` to `X_U`. -/
 abbrev strictHenselizationToSourceOverOpen :
@@ -96,7 +96,7 @@ instance etale_etaleNeighborhoodDirectedSystem_hom
     change Etale (etaleNeighborhoodToOpen B S hS s U _ ≫ U.ι)
     rw [etaleNeighborhoodToOpen_ι]
     exact ((etaleNeighborhoodOpenInclusion B S hS s U).obj
-      ((etaleNeighborhoodDirectedFunctor B S hS s U hU).obj a)).obj.property
+      ((etaleNeighborhoodDirectedFunctor B S hS s U hU).obj a)).1.property
   exact Etale.of_comp _ U.ι
 
 /-- The projection of a level `Z_a ×_U X_U` to `X_U` is étale, a base change of the étale

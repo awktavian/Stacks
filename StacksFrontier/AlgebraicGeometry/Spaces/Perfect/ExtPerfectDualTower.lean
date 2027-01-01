@@ -33,15 +33,6 @@ with these identifications: since `L'` lies in `D_QCoh(𝒪_Y)`, the Yoneda argu
 * [Stacks Project, Tag 08JN](https://stacks.math.columbia.edu/tag/08JN)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -109,12 +100,16 @@ theorem CategoryTheory.natural_comp_commShiftIso_comp_shift_delta {C D : Type*} 
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
 
 section AbelianPriority
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- The derived category `D(𝒪_Z)` of modules on the small étale site of `Z`, in the model
 `HasDerivedCategory.standard`; an abbreviation, which keeps the elaboration of statements with
@@ -145,13 +140,13 @@ abbrev smallEtaleModulesHomology (Z : AlgebraicSpaces B S hS) (j : ℤ) :
 /-- Perfectness of an object of `D(𝒪_Z)` (an abbreviation fixing the spelling of the model). -/
 abbrev SmallEtaleIsPerfect {Z : AlgebraicSpaces B S hS}
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))) : Prop :=
-  (smallEtaleRingedSite B S hS Z.obj Z.property).IsPerfect E
+  (smallEtaleRingedSite B S hS Z.1 Z.2).IsPerfect E
 
 /-- Pseudo-coherence of an object of `D(𝒪_Z)` (an abbreviation fixing the spelling of the
 model). -/
 abbrev SmallEtaleIsPseudoCoherent {Z : AlgebraicSpaces B S hS}
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))) : Prop :=
-  (smallEtaleRingedSite B S hS Z.obj Z.property).IsPseudoCoherent E
+  (smallEtaleRingedSite B S hS Z.1 Z.2).IsPseudoCoherent E
 
 /-- The hypotheses of Stacks 0DKJ on a complex `𝒢^•` (an abbreviation fixing the spelling). -/
 abbrev SmallEtaleFlatProperSupport (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
@@ -184,7 +179,7 @@ theorem smallEtaleDualHomAddEquiv_naturality
     smallEtaleDualHomAddEquiv B S hS K hK M' (g ≫ q) =
       smallEtaleDualHomAddEquiv B S hS K hK M g ≫
         ((smallEtaleDerivedTensor B S hS Y).obj K).map q := by
-  change smallEtaleHomAddEquivUnitTensorDual B S hS Y _ _ M' (g ≫ q) ≫ _ =
+  show smallEtaleHomAddEquivUnitTensorDual B S hS Y _ _ M' (g ≫ q) ≫ _ =
     (smallEtaleHomAddEquivUnitTensorDual B S hS Y _ _ M g ≫ _) ≫ _
   rw [smallEtaleHomAddEquivUnitTensorDual_naturality, Category.assoc, Category.assoc,
     NatTrans.naturality]
@@ -192,7 +187,7 @@ theorem smallEtaleDualHomAddEquiv_naturality
 section Comparison
 
 variable (hTop : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-  (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.obj)
+  (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.1)
   (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
   (hE : SmallEtaleIsPerfect B S hS E)
   (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
@@ -387,7 +382,7 @@ theorem extPerfectDualExtEquiv_comp (τ : ExtPerfectCoefficientComparison B S hS
 /-- The dual `L = K^∨` of `K = Rf_* RSheafHom(E, 𝒢^•)` is perfect. -/
 private theorem isPerfect_extPerfectDualObj
     (hTop : B.Contains (⊤_ Scheme.{u})) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsNoetherian B S hS hTop Y.obj) (hE : SmallEtaleIsPerfect B S hS E)
+    (hY : IsNoetherian B S hS hTop Y.1) (hE : SmallEtaleIsPerfect B S hS E)
     (hG : SmallEtaleFlatProperSupport B S hS f hf G) :
     SmallEtaleIsPerfect B S hS (extPerfectDualObj B S hS f E G) :=
   isPerfect_smallEtaleDerivedDual B S hS Y _
@@ -400,7 +395,7 @@ end AbelianPriority
 section Tower
 
 variable (hTop : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-  (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.obj)
+  (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.1)
   (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
   (hE : SmallEtaleIsPerfect B S hS E)
   (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
@@ -440,8 +435,8 @@ theorem exists_extPerfectDualTowerMap (n : ℕ) :
 /-- **The tower `L₀ ⟶ L₁ ⟶ ⋯` of the proof of Stacks 08JR (B)**: `Lₙ` is the dual of
 `Rf_* RSheafHom(tEₙ, 𝒢^•)` (`AlgebraicGeometry.Space.extPerfectDualObj`), and `Lₙ ⟶ Lₙ₊₁` is
 the map of `AlgebraicGeometry.Space.exists_extPerfectDualTowerMap`. -/
-def extPerfectDualTower : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) :=
-  Functor.ofSequence (C := DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+def extPerfectDualTower : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) :=
+  Functor.ofSequence (C := DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
     (X := fun n => extPerfectDualObj B S hS f (tE.obj n) G)
     (fun n => (exists_extPerfectDualTowerMap B S hS hTop f hf hfqs hY G hG tE htE n).choose)
 
@@ -454,13 +449,13 @@ theorem extPerfectDualTower_obj (n : ℕ) :
 
 /-- Every object of `AlgebraicGeometry.Space.extPerfectDualTower` is perfect. -/
 theorem isPerfect_extPerfectDualTower_obj (n : ℕ) :
-    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect
+    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect
       ((extPerfectDualTower B S hS hTop f hf hfqs hY G hG tE htE).obj n) :=
   isPerfect_extPerfectDualObj B S hS f hf _ G hTop hfqs hY (htE n) hG
 
 /-- The functor `ℱ ↦ 𝒢^• ⊗ f^*ℱ`, from `𝒪_Y`-modules in the spelling `Modules`. -/
 abbrev extPerfectCoefficientModulesFunctor :
-    Modules.{u, u} B S hS Y.obj Y.property ⥤ smallEtaleModulesDerived B S hS X :=
+    Modules.{u, u} B S hS Y.1 Y.2 ⥤ smallEtaleModulesDerived B S hS X :=
   extPerfectCoefficientSingleFunctor B S hS f G
 
 /-- `AlgebraicGeometry.Space.extPerfectDualExtEquiv` at the `n`-th stage of the tower. -/
@@ -468,9 +463,9 @@ def extPerfectDualTowerExt
     (τ : ExtPerfectCoefficientComparison B S hS f G)
     (hτ : ∀ F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y),
       IsIso (extPerfectCoefficientComparison B S hS f G τ F))
-    (n : ℕ) (F : Modules.{u, u} B S hS Y.obj Y.property) (hF : F.IsQuasicoherentOnSite) (i : ℤ) :
+    (n : ℕ) (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : F.IsQuasicoherentOnSite) (i : ℤ) :
     ((extPerfectDualTower B S hS hTop f hf hfqs hY G hG tE htE).obj n ⟶
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj F)⟦i⟧) ≃+
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj F)⟦i⟧) ≃+
       (tE.obj n ⟶ ((extPerfectCoefficientModulesFunctor B S hS f G).obj F)⟦i⟧) :=
   extPerfectDualExtEquiv B S hS hTop f hf hfqs hY (tE.obj n) (htE n) G hG τ F hF (hτ F) i
 
@@ -479,14 +474,13 @@ theorem extPerfectDualTowerExt_naturality
     (τ : ExtPerfectCoefficientComparison B S hS f G)
     (hτ : ∀ F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y),
       IsIso (extPerfectCoefficientComparison B S hS f G τ F))
-    (n : ℕ) {F F' : Modules.{u, u} B S hS Y.obj Y.property} (hF : F.IsQuasicoherentOnSite)
+    (n : ℕ) {F F' : Modules.{u, u} B S hS Y.1 Y.2} (hF : F.IsQuasicoherentOnSite)
     (hF' : F'.IsQuasicoherentOnSite)
     (q : F ⟶ F') (i : ℤ)
     (e : (extPerfectDualTower B S hS hTop f hf hfqs hY G hG tE htE).obj n ⟶
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj F)⟦i⟧) :
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj F)⟦i⟧) :
     extPerfectDualTowerExt B S hS hTop f hf hfqs hY G hG tE htE τ hτ n F' hF' i
-        (e ≫ ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).map
-            q)⟦i⟧') =
+        (e ≫ ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).map q)⟦i⟧') =
       extPerfectDualTowerExt B S hS hTop f hf hfqs hY G hG tE htE τ hτ n F hF i e ≫
         ((extPerfectCoefficientModulesFunctor B S hS f G).map q)⟦i⟧' :=
   extPerfectDualExtEquiv_naturality B S hS hTop f hf hfqs hY (tE.obj n) (htE n) G hG τ hF hF'
@@ -498,16 +492,16 @@ theorem extPerfectDualTowerExt_trans
     (τ : ExtPerfectCoefficientComparison B S hS f G)
     (hτ : ∀ F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y),
       IsIso (extPerfectCoefficientComparison B S hS f G τ F))
-    (n : ℕ) (F : Modules.{u, u} B S hS Y.obj Y.property) (hF : F.IsQuasicoherentOnSite) (i : ℤ)
+    (n : ℕ) (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : F.IsQuasicoherentOnSite) (i : ℤ)
     (e : (extPerfectDualTower B S hS hTop f hf hfqs hY G hG tE htE).obj (n + 1) ⟶
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj F)⟦i⟧) :
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj F)⟦i⟧) :
     extPerfectDualTowerExt B S hS hTop f hf hfqs hY G hG tE htE τ hτ n F hF i
         ((extPerfectDualTower B S hS hTop f hf hfqs hY G hG tE htE).map
           (homOfLE (Nat.le_succ n)) ≫ e) =
       tE.map (homOfLE (Nat.le_succ n)) ≫
         extPerfectDualTowerExt B S hS hTop f hf hfqs hY G hG tE htE τ hτ (n + 1) F hF i e := by
   have hm := Functor.ofSequence_map_homOfLE_succ
-    (C := DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (C := DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
     (X := fun n => extPerfectDualObj B S hS f (tE.obj n) G)
     (fun n => (exists_extPerfectDualTowerMap B S hS hTop f hf hfqs hY G hG tE htE n).choose) n
   refine (congrArg (extPerfectDualTowerExt B S hS hTop f hf hfqs hY G hG tE htE τ hτ n F hF i)
@@ -524,7 +518,7 @@ def extPerfectCoefficientModulesDelta
       T.ShortExact → ((T.map (HomologicalComplex.single
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (ComplexShape.up ℤ) 0)).map
           (tensorPullbackComplex f G)).ShortExact)
-    (T : ShortComplex (Modules.{u, u} B S hS Y.obj Y.property)) (hT : T.ShortExact) :
+    (T : ShortComplex (Modules.{u, u} B S hS Y.1 Y.2)) (hT : T.ShortExact) :
     (extPerfectCoefficientModulesFunctor B S hS f G).obj T.X₃ ⟶
       ((extPerfectCoefficientModulesFunctor B S hS f G).obj T.X₁)⟦(1 : ℤ)⟧ :=
   extPerfectCoefficientDelta B S hS f G T (hex T hT)
@@ -547,10 +541,10 @@ theorem extPerfectDualTowerExt_delta
         (extPerfectCoefficientComparison B S hS f G τ T.X₁)⟦(1 : ℤ)⟧' =
       extPerfectCoefficientComparison B S hS f G τ T.X₃ ≫
         extPerfectCoefficientDelta B S hS f G T (hex T hT))
-    (n : ℕ) (T : ShortComplex (Modules.{u, u} B S hS Y.obj Y.property)) (hT : T.ShortExact)
+    (n : ℕ) (T : ShortComplex (Modules.{u, u} B S hS Y.1 Y.2)) (hT : T.ShortExact)
     (h₁ : T.X₁.IsQuasicoherentOnSite) (h₃ : T.X₃.IsQuasicoherentOnSite) (i : ℤ)
     (e : ShiftedHom ((extPerfectDualTower B S hS hTop f hf hfqs hY G hG tE htE).obj n)
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj T.X₃) i) :
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj T.X₃) i) :
     extPerfectDualTowerExt B S hS hTop f hf hfqs hY G hG tE htE τ hτ n T.X₁ h₁ (i + 1)
         (e.comp hT.singleδ (add_comm 1 i)) =
       (show ShiftedHom (tE.obj n) ((extPerfectCoefficientModulesFunctor B S hS f G).obj T.X₃) i
@@ -591,37 +585,32 @@ theorem exists_isPseudoCoherent_extPerfectDual_of_coefficient
     (hcEcomp : ∀ n, tE.map (homOfLE (Nat.le_succ n)) ≫ cE (n + 1) = cE n)
     (hcE : ∀ (n : ℕ) (j : ℤ), -((n : ℤ) + 2) < j →
       IsIso ((smallEtaleModulesHomology B S hS X j).map (cE n))) :
-    ∃ (Linf : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    ∃ (Linf : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
       (ι : ∀ n, (extPerfectDualTower B S hS hTop f hf hfqs hY G hG tE htE).obj n ⟶ Linf)
       (_ : ∀ n, (extPerfectDualTower B S hS hTop f hf hfqs hY G hG tE htE).map
         (homOfLE (Nat.le_succ n)) ≫ ι (n + 1) = ι n)
       (_ : ∀ (n : ℕ) (j : ℤ), -((n : ℤ) + a) < j →
-        IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property)
-            j).map (ι n)))
-      (_ : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent Linf)
-      (Φ : ∀ (F : Modules.{u, u} B S hS Y.obj Y.property) (_ : F.IsQuasicoherentOnSite) (i : ℤ),
-        (Linf ⟶ ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj
-            F)⟦i⟧) ≃+
+        IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) j).map (ι n)))
+      (_ : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent Linf)
+      (Φ : ∀ (F : Modules.{u, u} B S hS Y.1 Y.2) (_ : F.IsQuasicoherentOnSite) (i : ℤ),
+        (Linf ⟶ ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj F)⟦i⟧) ≃+
           (E₀ ⟶ ((extPerfectCoefficientModulesFunctor B S hS f G).obj F)⟦i⟧)),
-      (∀ (F : Modules.{u, u} B S hS Y.obj Y.property) (hF : F.IsQuasicoherentOnSite) (i : ℤ)
-        (e : Linf ⟶
-            ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj F)⟦i⟧)
+      (∀ (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : F.IsQuasicoherentOnSite) (i : ℤ)
+        (e : Linf ⟶ ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj F)⟦i⟧)
         (n : ℕ),
         cE n ≫ Φ F hF i e =
           extPerfectDualTowerExt B S hS hTop f hf hfqs hY G hG tE htE τ hτ n F hF i (ι n ≫ e)) ∧
-      (∀ {F F' : Modules.{u, u} B S hS Y.obj Y.property} (hF : F.IsQuasicoherentOnSite)
+      (∀ {F F' : Modules.{u, u} B S hS Y.1 Y.2} (hF : F.IsQuasicoherentOnSite)
         (hF' : F'.IsQuasicoherentOnSite) (q : F ⟶ F') (i : ℤ)
-        (e : Linf ⟶
-            ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj F)⟦i⟧),
+        (e : Linf ⟶ ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj F)⟦i⟧),
         Φ F' hF' i
-            (e ≫ ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).map
-                q)⟦i⟧') =
+            (e ≫ ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).map q)⟦i⟧') =
           Φ F hF i e ≫ ((extPerfectCoefficientModulesFunctor B S hS f G).map q)⟦i⟧') ∧
-      (∀ (T : ShortComplex (Modules.{u, u} B S hS Y.obj Y.property)) (hT : T.ShortExact)
-        (h₁ : T.X₁.IsQuasicoherentOnSite), T.X₂.IsQuasicoherentOnSite →
-        ∀ (h₃ : T.X₃.IsQuasicoherentOnSite) (i : ℤ)
+      (∀ (T : ShortComplex (Modules.{u, u} B S hS Y.1 Y.2)) (hT : T.ShortExact)
+        (h₁ : T.X₁.IsQuasicoherentOnSite) (h₂ : T.X₂.IsQuasicoherentOnSite)
+        (h₃ : T.X₃.IsQuasicoherentOnSite) (i : ℤ)
         (e : ShiftedHom Linf
-          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj T.X₃) i),
+          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj T.X₃) i),
         Φ T.X₁ h₁ (i + 1) (e.comp hT.singleδ (add_comm 1 i)) =
           (show ShiftedHom E₀ ((extPerfectCoefficientModulesFunctor B S hS f G).obj T.X₃) i from
             Φ T.X₃ h₃ i e).comp (extPerfectCoefficientModulesDelta B S hS f G hex T hT)

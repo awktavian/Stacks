@@ -102,8 +102,6 @@ Nothing here raises a compiler limit or disables a linter.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -125,13 +123,13 @@ This is `AlgebraicGeometry.Space.isIso_of_bijective_app` of
 `StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsBaseChange.lean`, which is not in this
 file's import closure. -/
 private theorem isIso_of_bijective_val_app {Z : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.obj Z.property} (c : M ⟶ N)
-    (hbij : ∀ V : (SmallEtale B S hS Z.obj)ᵒᵖ, Function.Bijective (c.val.app V).hom) :
+    {M N : Modules.{u, u} B S hS Z.1 Z.2} (c : M ⟶ N)
+    (hbij : ∀ V : (SmallEtale B S hS Z.1)ᵒᵖ, Function.Bijective (c.val.app V).hom) :
     IsIso c := by
   rw [← isIso_iff_of_reflects_iso c
-      (SheafOfModules.toSheaf (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)),
+      (SheafOfModules.toSheaf (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)),
     ← isIso_iff_of_reflects_iso _
-      (sheafToPresheaf (smallEtaleRingedSite B S hS Z.obj Z.property).J AddCommGrpCat.{u}),
+      (sheafToPresheaf (smallEtaleRingedSite B S hS Z.1 Z.2).J AddCommGrpCat.{u}),
     NatTrans.isIso_iff_isIso_app]
   intro V
   rw [ConcreteCategory.isIso_iff_bijective]
@@ -150,7 +148,7 @@ private theorem bijective_comp_isIso {C : Type*} [Category C] {A A' : C} (c : A 
 section Comp
 
 variable {X' : AlgebraicSpaces B S hS} (pU : X' ⟶ X) (f : X ⟶ Y)
-    (hU : IsEtale B S hS pU.hom) (N : Modules.{u, u} B S hS X'.obj X'.property)
+    (hU : IsEtale B S hS pU.hom) (N : Modules.{u, u} B S hS X'.1 X'.2)
 
 /-- **The composite of the two chart projections, as a linear map of sections along
 `p_U ≫ f`.**  At a chart diagram `e` over `p_U ≫ f` it is the chart projection of the direct
@@ -218,7 +216,7 @@ noncomputable def modulePushforwardEtaleCompHom :
 /-- **The defining property of the comparison**: its chart projection at `p_U ≫ f` is the
 composite of the two chart projections. -/
 theorem modulePushforwardCounitApp_modulePushforwardEtaleCompHom
-    (e : ChartDiagram B S hS X'.obj Y.obj (pU ≫ f).hom)
+    (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom)
     (y : ((modulePushforward B S hS f).obj
       ((modulePushforward B S hS pU).obj N)).val.obj (op e.V)) :
     modulePushforwardCounitApp B S hS (pU ≫ f) N e
@@ -238,7 +236,7 @@ set-level chart correspondence of Stacks 03G4 attaches to the underlying `f`-map
 definition of `AlgebraicGeometry.Space.moduleFMapSetHom`, isolated so that it is unfolded once
 rather than inside a unification. -/
 private theorem moduleFMapSetHom_eq {Z W : AlgebraicSpaces B S hS} (g : Z ⟶ W)
-    (F : Modules.{u, u} B S hS Z.obj Z.property) (G : Modules.{u, u} B S hS W.obj W.property)
+    (F : Modules.{u, u} B S hS Z.1 Z.2) (G : Modules.{u, u} B S hS W.1 W.2)
     (ξ : ModuleFMap B S hS g F G) :
     moduleFMapSetHom B S hS g F G ξ =
       fmapDirectImageEquiv B S hS g (moduleSetSheaf B S hS Z F) (moduleSetSheaf B S hS W G)
@@ -248,7 +246,7 @@ private theorem moduleFMapSetHom_eq {Z W : AlgebraicSpaces B S hS} (g : Z ⟶ W)
 to the `f`-map underlying a counit of a direct image of modules is the identity: the counit is
 the chartwise transpose of the identity. -/
 theorem fmapDirectImageEquiv_toFMap_modulePushforwardCounit {Z W : AlgebraicSpaces B S hS}
-    (g : Z ⟶ W) (F : Modules.{u, u} B S hS Z.obj Z.property) :
+    (g : Z ⟶ W) (F : Modules.{u, u} B S hS Z.1 Z.2) :
     fmapDirectImageEquiv B S hS g (moduleSetSheaf B S hS Z F)
         (moduleSetSheaf B S hS W ((modulePushforward B S hS g).obj F))
         (ModuleFMap.toFMap B S hS (modulePushforwardCounit B S hS g F)) =
@@ -367,9 +365,9 @@ This is the defining property of the comparison, read through the two chart corr
 is the chart formula the hypothesis of
 `AlgebraicGeometry.Space.ModuleFMapEtaleSourceCompCorrespondence` asks for. -/
 theorem modulePushforwardHomFMap_comp_modulePushforwardEtaleCompHom
-    (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (M : Modules.{u, u} B S hS Y.1 Y.2)
     (a : M ⟶ (modulePushforward B S hS f).obj ((modulePushforward B S hS pU).obj N))
-    (e : ChartDiagram B S hS X'.obj Y.obj (pU ≫ f).hom) (s : M.val.obj (op e.V)) :
+    (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom) (s : M.val.obj (op e.V)) :
     (modulePushforwardHomFMap B S hS (pU ≫ f) N M
         (a ≫ modulePushforwardEtaleCompHom B S hS pU f hU N)).app e s =
       (modulePushforwardCounit B S hS pU N).app (ChartDiagram.etaleUnit B S hS pU hU e.U)
@@ -386,8 +384,8 @@ end Comp
 sections over every chart.** -/
 theorem bijective_modulePullbackEtaleSourceComparison_val_app'
     {X' : AlgebraicSpaces B S hS} (pU : X' ⟶ X) (f : X ⟶ Y) (hU : IsEtale B S hS pU.hom)
-    (M : Modules.{u, u} B S hS Y.obj Y.property) (k : X' ⟶ Y) (hk : pU ≫ f = k)
-    (W : SmallEtale B S hS X'.obj) :
+    (M : Modules.{u, u} B S hS Y.1 Y.2) (k : X' ⟶ Y) (hk : pU ≫ f = k)
+    (W : SmallEtale B S hS X'.1) :
     Function.Bijective
       ((modulePullbackEtaleSourceComparison B S hS pU f hU k hk M).val.app (op W)) :=
   bijective_modulePullbackEtaleSourceComparison_val_app B S hS pU f hU M
@@ -401,7 +399,7 @@ This is the hypothesis of
 no hypothesis of its own: neither quasi-coherence of `M` nor affineness of the two charts is
 needed for it. -/
 theorem bijective_modulePullbackEtaleSquareComparison_val_app_idChart (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.obj Y.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    (M : Modules.{u, u} B S hS Y.1 Y.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     Function.Bijective
       ((modulePullbackEtaleSquareComparison B S hS f (chartSpaceMapOver B S hS d.g)
         (chartToSpace B S hS X d.U) (chartToSpace B S hS Y d.V)
@@ -412,7 +410,7 @@ theorem bijective_modulePullbackEtaleSquareComparison_val_app_idChart (f : X ⟶
     (chartSpaceMapOver B S hS d.g) (chartToSpace B S hS X d.U) (chartToSpace B S hS Y d.V)
     (isEtale_chartToSpace B S hS X d.U) (isEtale_chartToSpace B S hS Y d.V)
     (chartSpaceMapOver_comp_chartToSpace B S hS f d.g d.comm.symm) M
-    (Functor.relativelyRepresentable.of_diag Y.property.diagonal_representable
+    (Functor.relativelyRepresentable.of_diag Y.2.diagonal_representable
       (chartToSpace B S hS Y d.V).hom)
     (chartSpaceIdChartDiagram B S hS f d).U).2
     (bijective_modulePullbackEtaleSourceComparison_val_app' B S hS

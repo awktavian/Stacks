@@ -454,7 +454,7 @@ This is the domain of `AlgebraicGeometry.Stack.restrictSheafPullbackComparisonNa
 noncomputable abbrev restrictSheafPullbackComparisonSource :
     SheafOfModules.{m} (ringStructureSheafCore B S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B)) ⥤
-      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.obj
+      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.1
         (contains_base B E h S hS p x)) :=
   restrictSheafToSmallEtale.{u, v, w, m} B E h S hS p hp y ⋙
     sheafifiedPullbackComparisonUnivLE B E h S hS p hp (etaleTopology B)
@@ -525,7 +525,7 @@ theorem isIso_restrictSheafPullbackComparison_of_shortExact
       inferInstance inferInstance
   have he : Epi (η.app T.X₂) :=
     ShortComplex.epi_of_epi_of_epi_of_epi (T.mapNatTrans η) hΨex hΦepi
-      (IsIso.epi_of_iso _) (IsIso.epi_of_iso _)
+      inferInstance inferInstance
   exact isIso_of_mono_of_epi (η.app T.X₂)
 
 end Extension

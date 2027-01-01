@@ -109,7 +109,7 @@ public theorem twoChartCoords_match (u : (X.presheaf.obj (op (U₀ ⊓ U₁)))ˣ
         (twoChartCoords u h₀ h₁ s).1 := by
   have hP : U₀ ⊓ U₁ ≤ W ⊓ twoChartFamily U₀ U₁ ⟨false⟩ ⊓ (W ⊓ twoChartFamily U₀ U₁ ⟨true⟩) :=
     le_inf (le_inf (inf_le_left.trans h₀) inf_le_left) (le_inf (inf_le_right.trans h₁) inf_le_right)
-  have hs := congrArg (X.presheaf.map (homOfLE hP).op).hom (s.property ⟨false⟩ ⟨true⟩)
+  have hs := congrArg (X.presheaf.map (homOfLE hP).op).hom (s.2 ⟨false⟩ ⟨true⟩)
   rw [map_mul, map_map_apply, map_map_apply] at hs
   have hu := congrArg Units.val ((twoChartCocycle u).restrict (i := ⟨false⟩) (j := ⟨true⟩)
     (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right) hP)
@@ -117,7 +117,7 @@ public theorem twoChartCoords_match (u : (X.presheaf.obj (op (U₀ ⊓ U₁)))ˣ
   rw [hu] at hs
   change (X.presheaf.map (homOfLE _).op).hom u.val * _ = _ at hs
   rw [map_self_apply] at hs
-  change (X.presheaf.map (homOfLE inf_le_right).op).hom
+  show (X.presheaf.map (homOfLE inf_le_right).op).hom
       ((X.presheaf.map (homOfLE _).op).hom _) =
     u.val * (X.presheaf.map (homOfLE inf_le_left).op).hom ((X.presheaf.map (homOfLE _).op).hom _)
   rw [map_map_apply, map_map_apply]
@@ -154,7 +154,7 @@ public theorem exists_twoChartCoords_eq (u : (X.presheaf.obj (op (U₀ ⊓ U₁)
       (overlapUnit u V hV).val * (X.presheaf.map (homOfLE (hV.trans inf_le_left)).op).hom c.1 =
         (X.presheaf.map (homOfLE (hV.trans inf_le_right)).op).hom c.2 := by
     intro V hV
-    change (X.presheaf.map (homOfLE hV).op).hom u.val * _ = _
+    show (X.presheaf.map (homOfLE hV).op).hom u.val * _ = _
     rw [← map_map_apply (inf_le_left : U₀ ⊓ U₁ ≤ U₀) hV, ← map_mul, ← hc, map_map_apply]
   let cc : (i : ULift.{u} Bool) → X.presheaf.obj (op (twoChartFamily U₀ U₁ i)) := fun i =>
     match i with
@@ -163,15 +163,15 @@ public theorem exists_twoChartCoords_eq (u : (X.presheaf.obj (op (U₀ ⊓ U₁)
   refine ⟨⟨fun i => (X.presheaf.map (homOfLE (inf_le_right :
       W ⊓ twoChartFamily U₀ U₁ i ≤ twoChartFamily U₀ U₁ i)).op).hom (cc i), ?_⟩, ?_⟩
   · rintro ⟨_ | _⟩ ⟨_ | _⟩
-    · change (1 : (X.presheaf.obj (op _))ˣ).val * _ = _
+    · show (1 : (X.presheaf.obj (op _))ˣ).val * _ = _
       rw [Units.val_one, one_mul]
-    · change (overlapUnit u _ _).val * _ = _
+    · show (overlapUnit u _ _).val * _ = _
       rw [map_map_apply, map_map_apply]
       exact key _ _
-    · change ((overlapUnit u _ _)⁻¹).val * _ = _
+    · show ((overlapUnit u _ _)⁻¹).val * _ = _
       rw [map_map_apply, map_map_apply, Units.inv_mul_eq_iff_eq_mul]
       exact (key _ _).symm
-    · change (1 : (X.presheaf.obj (op _))ˣ).val * _ = _
+    · show (1 : (X.presheaf.obj (op _))ˣ).val * _ = _
       rw [Units.val_one, one_mul]
   · refine Prod.ext ?_ ?_ <;> exact (map_map_apply _ _ _).trans (map_self_apply _ _)
 
@@ -182,7 +182,7 @@ public theorem UnitTransitionCocycle.chartLinearEquiv_sectionsMap {ι : Type u}
     (h : P ≤ W) (hP : P ≤ U i) (s : D.sectionsSubmodule W) :
     D.chartLinearEquiv i hP (D.sectionsMap h s) =
       (X.presheaf.map (homOfLE (le_inf h hP : P ≤ W ⊓ U i)).op).hom (s.val i) := by
-  change (X.presheaf.map (homOfLE (le_inf le_rfl hP)).op).hom ((D.sectionsMap h s).val i) = _
+  show (X.presheaf.map (homOfLE (le_inf le_rfl hP)).op).hom ((D.sectionsMap h s).val i) = _
   rw [UnitTransitionCocycle.sectionsMap_val, map_map_apply]
 
 end Stacks.SheafOfModules
@@ -292,7 +292,7 @@ public def levelSectionsCoords (n : ℕ) :
 /-- The overlap unit is the transition element, read as a section over the overlap. -/
 public theorem levelOverlapUnit_val (n : ℕ) :
     (levelOverlapUnit k a φ n).val = levelOverlapRingEquiv k n (transitionElement k a φ n) := by
-  change levelOverlapRingEquiv k n ((isUnit_transitionElement k a φ n).unit.val) = _
+  show levelOverlapRingEquiv k n ((isUnit_transitionElement k a φ n).unit.val) = _
   rw [IsUnit.unit_spec]
 
 /-- Restriction from the chart of `x̄` to the overlap, on chart coordinates. -/
@@ -380,7 +380,7 @@ public theorem levelCoord_sectionsMap (n : ℕ) (r : AmbientRing k) (i : ULift.{
     levelCoord k a φ n r i hle hri hW
         ((Stacks.SheafOfModules.twoChartCocycle (levelOverlapUnit k a φ n)).sectionsMap h σ) =
       levelCoord k a φ n r i hle hri (hW.trans h) σ := by
-  change (levelChartRingEquiv k r n hle).symm (((levelOpen k n).toScheme.presheaf.map _).hom
+  show (levelChartRingEquiv k r n hle).symm (((levelOpen k n).toScheme.presheaf.map _).hom
       (((Stacks.SheafOfModules.twoChartCocycle (levelOverlapUnit k a φ n)).sectionsMap h σ).val i))
     = _
   rw [Stacks.SheafOfModules.UnitTransitionCocycle.sectionsMap_val,
@@ -396,7 +396,7 @@ public theorem levelSectionsCoords_levelTransitionOnOpen (n : ℕ)
     levelSectionsCoords k a φ n ((levelTransitionOnOpen k a φ n).app ⊤ σ) =
       (chartReduction k (xVar k) n (levelSectionsCoords k a φ (n + 1) σ).1,
         chartReduction k (yVar k) n (levelSectionsCoords k a φ (n + 1) σ).2) := by
-  change levelSectionsCoords k a φ n
+  show levelSectionsCoords k a φ n
       ((Stacks.SheafOfModules.twoChartCocycle (levelOverlapUnit k a φ n)).sectionsMap
         (le_top : (⊤ : (levelOpen k n).toScheme.Opens) ≤ levelOpenMap k n ⁻¹ᵁ ⊤)
         ((levelTransition k a φ n).val.app (op ⊤) σ)) = _
@@ -419,7 +419,7 @@ public theorem levelCoord_smul (n : ℕ) (r : AmbientRing k) (i : ULift.{u} Bool
       (levelChartRingEquiv k r n hle).symm
           (((levelOpen k n).toScheme.presheaf.map (homOfLE (hri.trans hW)).op).hom c) *
         levelCoord k a φ n r i hle hri hW σ := by
-  change (levelChartRingEquiv k r n hle).symm (((levelOpen k n).toScheme.presheaf.map _).hom
+  show (levelChartRingEquiv k r n hle).symm (((levelOpen k n).toScheme.presheaf.map _).hom
       (((levelOpen k n).toScheme.presheaf.map
         (homOfLE (inf_le_left : W ⊓ (chartFam n) i ≤ W)).op).hom c * σ.val i)) = _
   rw [map_mul, Stacks.SheafOfModules.map_map_apply, map_mul]
@@ -457,7 +457,7 @@ public def levelSectionsAddEquiv (m : ℕ) :
         gluedSections k (m + 1) (transitionElement k a φ (m + 1)))
     ⟨fun σ τ h => levelSectionsCoords_injective k a φ (m + 1) (congrArg Subtype.val h),
       fun v => by
-        obtain ⟨σ, hσ⟩ := exists_levelSectionsCoords_eq k a φ (m + 1) v.val v.property
+        obtain ⟨σ, hσ⟩ := exists_levelSectionsCoords_eq k a φ (m + 1) v.1 v.2
         exact ⟨σ, Subtype.ext hσ⟩⟩
 
 /-- The identification of `H⁰(U, 𝓛ₘ₊₁)` with glued pairs is the pair of chart coordinates. -/
@@ -500,12 +500,12 @@ public theorem levelSectionsAddEquiv_map (m : ℕ)
         (((globalSectionsSystem (situation k) (levelCoherentAdicSystem k a φ)).map
           (homOfLE (Nat.le_succ m)).op).hom σ) :
         chartRing k (xVar k) (m + 1) × chartRing k (yVar k) (m + 1)) =
-      (chartReduction k (xVar k) (m + 1) (levelSectionsAddEquiv k a φ (m + 1) σ).val.1,
-        chartReduction k (yVar k) (m + 1) (levelSectionsAddEquiv k a φ (m + 1) σ).val.2) := by
+      (chartReduction k (xVar k) (m + 1) (levelSectionsAddEquiv k a φ (m + 1) σ).1.1,
+        chartReduction k (yVar k) (m + 1) (levelSectionsAddEquiv k a φ (m + 1) σ).1.2) := by
   have h : (((globalSectionsSystem (situation k) (levelCoherentAdicSystem k a φ)).map
       (homOfLE (Nat.le_succ m)).op).hom σ) =
       ((levelTransitionOnOpen k a φ (m + 1)).app ⊤).hom σ := by
-    change ((((levelSystem k a φ).map (homOfLE (Nat.le_succ m)).op).app ⊤).hom σ) = _
+    show ((((levelSystem k a φ).map (homOfLE (Nat.le_succ m)).op).app ⊤).hom σ) = _
     rw [levelSystem_map_succ]
     rfl
   rw [coe_levelSectionsAddEquiv, h]
@@ -519,7 +519,7 @@ public instance moduleSituationSectionsLimit : Module (situation k).A (sectionsL
 /-- The `n`-th term of a compatible system of glued pairs. -/
 public def sectionsLimitProj (n : ℕ) :
     sectionsLimit k a φ →+ gluedSections k n (transitionElement k a φ n) where
-  toFun s := ⟨s.val n, s.property.1 n⟩
+  toFun s := ⟨s.1 n, s.2.1 n⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -541,8 +541,8 @@ public def sectionsLimitπ (m : ℕ) :
 `(m + 1)`-st term of the system. -/
 public theorem levelSectionsAddEquiv_sectionsLimitπ (m : ℕ) (s : sectionsLimit k a φ) :
     (levelSectionsAddEquiv k a φ m (sectionsLimitπ k a φ m s) :
-        chartRing k (xVar k) (m + 1) × chartRing k (yVar k) (m + 1)) = s.val (m + 1) := by
-  change ((levelSectionsAddEquiv k a φ m ((levelSectionsAddEquiv k a φ m).symm _) :
+        chartRing k (xVar k) (m + 1) × chartRing k (yVar k) (m + 1)) = s.1 (m + 1) := by
+  show ((levelSectionsAddEquiv k a φ m ((levelSectionsAddEquiv k a φ m).symm _) :
     chartRing k (xVar k) (m + 1) × chartRing k (yVar k) (m + 1))) = _
   rw [AddEquiv.apply_symm_apply]
   rfl
@@ -570,7 +570,7 @@ public def sectionsLimitCone :
           (homOfLE (Nat.le_succ m)).op).hom (sectionsLimitπ k a φ (m + 1) s))
     rw [levelSectionsAddEquiv_map, levelSectionsAddEquiv_sectionsLimitπ,
       levelSectionsAddEquiv_sectionsLimitπ]
-    exact (s.property.2 (m + 1)).symm)
+    exact (s.2.2 (m + 1)).symm)
 
 /-- The chart rings modulo `t⁰` are zero. -/
 public instance subsingleton_chartRing_zero (r : AmbientRing k) :
@@ -612,7 +612,7 @@ public theorem bijective_sectionsLimitLift :
       refine ⟨fun n => ?_, fun n => ?_⟩
       · rcases n with _ | m
         · exact Submodule.zero_mem _
-        · exact (levelSectionsAddEquiv k a φ m ((limit.π G (op m)).hom ℓ)).property
+        · exact (levelSectionsAddEquiv k a φ m ((limit.π G (op m)).hom ℓ)).2
       · rcases n with _ | m
         · exact Subsingleton.elim _ _
         · have hw := congrArg (fun x => (levelSectionsAddEquiv k a φ m x :
@@ -659,7 +659,7 @@ public theorem subsingleton_limitGlobalSections (ha : ∀ m : ℕ, 2 ≤ m → a
   have hz : ∀ v ∈ sectionsLimit k a φ, v = 0 := fun v hv =>
     (Submodule.mem_bot _).mp (hbot.le hv)
   have : Subsingleton (sectionsLimit k a φ) := ⟨fun x y => Subtype.ext <|
-    (hz _ x.property).trans (hz _ y.property).symm⟩
+    (hz _ x.2).trans (hz _ y.2).symm⟩
   exact (sectionsLimitLinearEquiv k a φ).symm.toEquiv.subsingleton
 
 end Stacks.Algebraization.NonAlgebraizableExample

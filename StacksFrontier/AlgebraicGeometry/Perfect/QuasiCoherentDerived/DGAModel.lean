@@ -68,9 +68,6 @@ the differential graded modules of `D(E, d)`.
   noncommutative geometry*.
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
-attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -99,20 +96,14 @@ alias isWeakSerre_isQuasicoherent :=
   Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isQuasicoherent_isWeakSerre
 
 /-- `D_QCoh(O_X)` at the standard model is closed under isomorphisms. -/
-theorem isClosedUnderIsomorphisms_qcohDerivedProperty
-    (X : Scheme.{u}) : (qcohDerivedProperty X).IsClosedUnderIsomorphisms :=
+instance (X : Scheme.{u}) : (qcohDerivedProperty X).IsClosedUnderIsomorphisms :=
   @DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms X.Modules _ _
     (HasDerivedCategory.standard X.Modules) _ (isWeakSerre_isQuasicoherent X)
 
-attribute [local instance] AlgebraicGeometry.isClosedUnderIsomorphisms_qcohDerivedProperty
-
 /-- `D_QCoh(O_X)` at the standard model is a triangulated subcategory. -/
-theorem isTriangulated_qcohDerivedProperty
-    (X : Scheme.{u}) : (qcohDerivedProperty X).IsTriangulated :=
+instance (X : Scheme.{u}) : (qcohDerivedProperty X).IsTriangulated :=
   @DerivedCategoryB.derivedCategoryB_isTriangulated X.Modules _ _
     (HasDerivedCategory.standard X.Modules) _ (isWeakSerre_isQuasicoherent X)
-
-attribute [local instance] AlgebraicGeometry.isTriangulated_qcohDerivedProperty
 
 /-- The scheme read as a ringed site. -/
 local notation "𝒮" X => Stacks.AlgebraicGeometry.ReflexiveModules.schemeRingedSite X
@@ -157,7 +148,7 @@ theorem isCompactObject_stdDerived (X : Scheme.{u}) [CompactSpace X] [QuasiSepar
     (G : stdDerived X) (hG : IsPerfectStd (show Dstd X from G))
     (hGP : qcohDerivedProperty X G) :
     IsCompactObject.{u} (⟨G, hGP⟩ : (qcohDerivedProperty X).FullSubcategory) := by
-  change IsCompactObject.{u}
+  show IsCompactObject.{u}
     (⟨G, hGP⟩ : @Stacks.Duality.quasiCoherentDerivedCategory X
       (HasDerivedCategory.standard X.Modules))
   let e := Stacks.Duality.StandardModel.quasiCoherentModelEquiv X

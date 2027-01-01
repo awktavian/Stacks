@@ -515,7 +515,7 @@ lemma derivedQuasicoherent_Q_obj_mapHomologicalComplex_tilde
         (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N)) :=
   fun n => (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).prop_of_iso
     ((DerivedCategory.homologyFunctor (Spec R).Modules n).mapIso ((derivedTildeFactors R).app N))
-    (((derivedTilde R).obj (DerivedCategory.Q.obj N)).property n)
+    (((derivedTilde R).obj (DerivedCategory.Q.obj N)).2 n)
 
 /-- **The comparison whose normalization is the content of the degree-zero clause of Stacks
 06Z0.** For a complex `K` of `𝒪_{Spec R}`-modules with quasi-coherent cohomology, the composite
@@ -639,7 +639,7 @@ lemma globalSectionsHomologyComparison_tilde (n : ℤ) (N : CochainComplex (Modu
   have hun := homologyFunctor_map_unit_comp_derivedGlobalSectionsQuasicoherentCompHomologyIso
     R n (DerivedCategory.Q.obj N)
   rw [derivedTildeQuasicoherentAdjunction_unit_app] at hun
-  have hnorm := (derivedTildeGlobalSectionsAdjunction R).property N
+  have hnorm := (derivedTildeGlobalSectionsAdjunction R).2 N
   have hAD : (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).map
           ((derivedTildeGlobalSectionsAdjunction R).val.unit.app (DerivedCategory.Q.obj N)) ≫
         (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).map
@@ -758,7 +758,7 @@ theorem globalSectionsCyclesToHomology_comp_derivedGlobalSectionsHomologyZeroIso
         (globalSectionsOver (𝟙 (Spec R))).map
           ((DerivedCategory.homologyFunctorFactors (Spec R).Modules 0).hom.app K) =
       (globalSectionsOver (𝟙 (Spec R))).map (K.homologyπ 0) := by
-  change globalSectionsCyclesToHomology (𝟙 (Spec R)) K 0 ≫
+  show globalSectionsCyclesToHomology (𝟙 (Spec R)) K 0 ≫
     globalSectionsHomologyComparison R 0 K hK = _
   rw [globalSectionsCyclesToHomology_eq, globalSectionsHomologyComparison_eq, Category.assoc]
   exact mapCycles_comp_homologyπ_comp_homologyToMapHomology _ _ _

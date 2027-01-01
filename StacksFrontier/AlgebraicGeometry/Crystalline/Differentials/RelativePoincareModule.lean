@@ -52,13 +52,6 @@ becomes `1_M ⊗ ψ` (`Crystalline.DividedPowerPolynomial.polyTermEquiv_polyComp
 * [Stacks Project, Tag 07PY](https://stacks.math.columbia.edu/tag/07PY)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -428,7 +421,8 @@ theorem polyTermEquiv_polyComparison
       exact hx (b • m)
   suffices hFG : ∀ y, F y = G y from hFG y
   intro y
-  induction y using TensorProduct.inductionOn with
+  induction y using TensorProduct.induction_on with
+  | zero => exact (map_zero F).trans (map_zero G).symm
   | add a b ha hb =>
     exact (map_add F a b).trans ((congrArg₂ (· + ·) ha hb).trans (map_add G a b).symm)
   | tmul m eta => exact hspan eta m

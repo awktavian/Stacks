@@ -212,20 +212,19 @@ theorem IsCoproductDecomposition.mem_invariantRing_iff (h : IsCoproductDecomposi
     (a : Γ(G.objects.left, ⊤)) :
     a ∈ invariantRing G ↔ F₁.mapObjects.left.appTop.hom a ∈ invariantRing G₁ ∧
       F₂.mapObjects.left.appTop.hom a ∈ invariantRing G₂ := by
-  refine ⟨fun ha =>
-      ⟨(invariantRingMap F₁ ⟨a, ha⟩).property, (invariantRingMap F₂ ⟨a, ha⟩).property⟩,
+  refine ⟨fun ha => ⟨(invariantRingMap F₁ ⟨a, ha⟩).2, (invariantRingMap F₂ ⟨a, ha⟩).2⟩,
     fun ⟨h₁, h₂⟩ => ?_⟩
   have hs₁ := RingHom.congr_fun (mapArrows_appTop_comp_sourceMap F₁) a
   have ht₁ := RingHom.congr_fun (mapArrows_appTop_comp_targetMap F₁) a
   have hs₂ := RingHom.congr_fun (mapArrows_appTop_comp_sourceMap F₂) a
   have ht₂ := RingHom.congr_fun (mapArrows_appTop_comp_targetMap F₂) a
   simp only [RingHom.coe_comp, Function.comp_apply] at hs₁ ht₁ hs₂ ht₂
-  change sourceMap G a = targetMap G a
+  show sourceMap G a = targetMap G a
   refine h.bijective_arrows.1 (Prod.ext ?_ ?_)
-  · change F₁.mapArrows.left.appTop.hom (sourceMap G a) = _
+  · show F₁.mapArrows.left.appTop.hom (sourceMap G a) = _
     rw [hs₁, h₁]
     exact ht₁.symm
-  · change F₂.mapArrows.left.appTop.hom (sourceMap G a) = _
+  · show F₂.mapArrows.left.appTop.hom (sourceMap G a) = _
     rw [hs₂, h₂]
     exact ht₂.symm
 
@@ -282,7 +281,7 @@ theorem IsCoproductDecomposition.bijective_invariantRingProdHom
       congrArg Prod.fst ha
     have ha₂ : F₂.mapObjects.left.appTop.hom a = (p.2 : Γ(G₂.objects.left, ⊤)) :=
       congrArg Prod.snd ha
-    exact ⟨⟨a, (h.mem_invariantRing_iff a).2 ⟨ha₁ ▸ p.1.property, ha₂ ▸ p.2.property⟩⟩,
+    exact ⟨⟨a, (h.mem_invariantRing_iff a).2 ⟨ha₁ ▸ p.1.2, ha₂ ▸ p.2.2⟩⟩,
       Prod.ext (Subtype.ext ha₁) (Subtype.ext ha₂)⟩
 
 /-- **The invariant ring of a disjoint union is a product.** For a decomposition of a groupoid

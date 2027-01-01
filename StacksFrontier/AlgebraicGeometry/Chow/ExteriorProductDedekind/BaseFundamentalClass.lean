@@ -232,7 +232,7 @@ theorem BivariantChowClass.cap_integral_eq_zero_of_cap_baseFundamentalChowClass_
     have hker : (Stacks.Divisors.zeroScheme C.S L σ).subschemeι.ker ≤ g.ker := by
       rw [Scheme.IdealSheafData.ker_subschemeι, hσ, Scheme.Hom.ker_eq_vanishingIdeal_closure_range]
       refine Scheme.IdealSheafData.vanishingIdeal_antimono ?_
-      change closure (Set.range g.base) ⊆ {g.base (genericPoint T)}
+      show closure (Set.range g.base) ⊆ {g.base (genericPoint T)}
       exact closure_minimal hrange hscl
     set a := IsClosedImmersion.lift (Stacks.Divisors.zeroScheme C.S L σ).subschemeι g hker with had
     have ha : a ≫ (Stacks.Divisors.zeroScheme C.S L σ).subschemeι = g :=
@@ -362,27 +362,27 @@ def BaseSummandData (x : X) : Prop :=
   ∃ A : CycleGroup C ((dedekindPointFibre sX (𝟙 C.S) x).subschemeι ≫
       (pullback.fst sX (𝟙 C.S) ≫ sX)) (n + 1 - 1),
     (∀ z, (properPushforward C _ (pullback.fst sX (𝟙 C.S) ≫ sX)
-      (dedekindPointFibre sX (𝟙 C.S) x).subschemeι rfl (n + 1 - 1) A).val z =
+      (dedekindPointFibre sX (𝟙 C.S) x).subschemeι rfl (n + 1 - 1) A).1 z =
         ∑ᶠ y : C.S, exteriorProductDedekindTerm C sX (𝟙 C.S) n 1 a₀
           (fundamentalCycle C (𝟙 C.S) 1) z (x, y)) ∧
-    A - a₀.val x • fundamentalCycle C _ (n + 1 - 1) ∈ rationalEquivalences C _ (n + 1 - 1)
+    A - a₀.1 x • fundamentalCycle C _ (n + 1 - 1) ∈ rationalEquivalences C _ (n + 1 - 1)
 
 include hC in
 /-- At a dominating point lying over a point where `δ = 1` the summand is exactly
 `α(x) [closure {x} ×_S S]`: the flat pullback of the fundamental cycle of the base is the
 fundamental cycle. -/
-theorem baseSummandData_of_dominates (x : X) (hx : a₀.val x ≠ 0)
+theorem baseSummandData_of_dominates (x : X) (hx : a₀.1 x ≠ 0)
     (hdom : DominatesBaseComponent C sX x) (hδ : C.dimensionFunction (sX.base x) = 1) :
     BaseSummandData sX n a₀ x := by
   classical
   obtain ⟨hflat, r, hr, hrel⟩ := exists_relativeDimension_dedekindPointFibre C sX (𝟙 C.S) hC x hdom
-  have hn := (mem_cyclesOfDimension_iff_forall_point C sX n a₀.val).1 a₀.property x hx
+  have hn := (mem_cyclesOfDimension_iff_forall_point C sX n a₀.1).1 a₀.2 x hx
   have hdeg : 1 + (r : ℤ) = n + 1 - 1 := by omega
   have hbase : ((dedekindPointFibre sX (𝟙 C.S) x).subschemeι ≫ pullback.snd sX (𝟙 C.S)) ≫ 𝟙 C.S =
       (dedekindPointFibre sX (𝟙 C.S) x).subschemeι ≫ (pullback.fst sX (𝟙 C.S) ≫ sX) := by
     rw [Category.assoc, ← pullback.condition]
   refine ⟨hdeg ▸ flatPullback C _ (𝟙 C.S) _ hbase r hr 1
-      (a₀.val x • fundamentalCycle C (𝟙 C.S) 1),
+      (a₀.1 x • fundamentalCycle C (𝟙 C.S) 1),
     properPushforward_flatPullback_of_dominates C sX (𝟙 C.S) n 1 a₀ _ x hdom r hr hdeg _
       (val_cycleGroup_cast C _ hdeg _), ?_⟩
   rw [map_zsmul, flatPullback_fundamentalCycle C _ (𝟙 C.S) _ hbase r hr 1
@@ -393,7 +393,7 @@ include hC in
 /-- At a point over a closed point `s` the summand is rationally equivalent to
 `α(x) [closure {x} ×_S S]`: the Gysin map of `s` sends `[S]₁` to `[s]₀`, whose flat pullback is
 the fundamental class. -/
-theorem baseSummandData_of_not_dominates (x : X) (hx : a₀.val x ≠ 0)
+theorem baseSummandData_of_not_dominates (x : X) (hx : a₀.1 x ≠ 0)
     (hnd : ¬ DominatesBaseComponent C sX x) : BaseSummandData sX n a₀ x := by
   classical
   have hs : closure ({sX.base x} : Set C.S) ∉ irreducibleComponents C.S := hnd
@@ -411,7 +411,7 @@ theorem baseSummandData_of_not_dominates (x : X) (hx : a₀.val x ≠ 0)
       (dedekindPointFibre sX (𝟙 C.S) x).subschemeι ≫ (pullback.fst sX (𝟙 C.S) ≫ sX) := by
     rw [← Category.assoc, hw, Category.assoc, ← pullback.condition]
   refine ⟨cycleOfDegreeEq _ hdeg (flatPullback C _ _ w hwbase r hwrel (1 - 1)
-      (a₀.val x • gysinCycleMap C (𝟙 C.S) (1 - 1) _ _ htrivY
+      (a₀.1 x • gysinCycleMap C (𝟙 C.S) (1 - 1) _ _ htrivY
         (cycleOfDegreeEq (𝟙 C.S) h11 (fundamentalCycle C (𝟙 C.S) 1)))),
     properPushforward_flatPullback_gysin_of_not_dominates C sX (𝟙 C.S) n 1 hC x hnd L σ hσ a₀
       (fundamentalCycle C (𝟙 C.S) 1) _ _ htrivY hDY w hw r hwrel hdeg _ rfl _ rfl, ?_⟩
@@ -432,7 +432,7 @@ theorem baseSummandData_of_not_dominates (x : X) (hx : a₀.val x ≠ 0)
         exact schemeDeltaDimension_le_zero_of_support_eq hC hscl _ hDYsupp)
   refine (QuotientAddGroup.eq_zero_iff _).1 ?_
   rw [QuotientAddGroup.mk_sub, sub_eq_zero]
-  change QuotientAddGroup.mk' (rationalEquivalences C _ (n + 1 - 1)) _ =
+  show QuotientAddGroup.mk' (rationalEquivalences C _ (n + 1 - 1)) _ =
     QuotientAddGroup.mk' (rationalEquivalences C _ (n + 1 - 1)) _
   apply eq_of_heq
   refine (mk_heq_of_val_eq _ hdeg.symm _ _ rfl).trans ?_
@@ -457,7 +457,7 @@ base.** Over a Dedekind base, let `α` be an `n`-cycle on `X` whose components d
 irreducible component of the base lie over points where `δ = 1`. Then the exterior product
 `α × [S]₁`, pushed forward along `X ×_S S ≅ X`, is rationally equivalent to `α`. -/
 theorem mk_properPushforward_exteriorProductDedekindCycles_fundamentalCycle_of_dimensionFunction
-    (hδ : ∀ x, a₀.val x ≠ 0 → DominatesBaseComponent C sX x → C.dimensionFunction (sX.base x) = 1) :
+    (hδ : ∀ x, a₀.1 x ≠ 0 → DominatesBaseComponent C sX x → C.dimensionFunction (sX.base x) = 1) :
     QuotientAddGroup.mk' (rationalEquivalences C sX (n + 1 - 1))
         (properPushforward C (pullback.fst sX (𝟙 C.S) ≫ sX) sX (pullback.fst sX (𝟙 C.S)) rfl
           (n + 1 - 1)
@@ -465,53 +465,52 @@ theorem mk_properPushforward_exteriorProductDedekindCycles_fundamentalCycle_of_d
       QuotientAddGroup.mk' (rationalEquivalences C sX (n + 1 - 1))
         (cycleOfDegreeEq sX (by ring) a₀) := by
   classical
-  have hsum : ∀ x : a₀.val.support, BaseSummandData sX n a₀ x.val := fun x ↦ by
-    by_cases hdom : DominatesBaseComponent C sX x.val
-    · exact baseSummandData_of_dominates hC sX n a₀ x.val x.property hdom (hδ x.val x.property hdom)
-    · exact baseSummandData_of_not_dominates hC sX n a₀ x.val x.property hdom
+  have hsum : ∀ x : a₀.1.support, BaseSummandData sX n a₀ x.1 := fun x ↦ by
+    by_cases hdom : DominatesBaseComponent C sX x.1
+    · exact baseSummandData_of_dominates hC sX n a₀ x.1 x.2 hdom (hδ x.1 x.2 hdom)
+    · exact baseSummandData_of_not_dominates hC sX n a₀ x.1 x.2 hdom
   choose A hA1 hA2 using hsum
-  have hfinK : LocallyFinite fun x : a₀.val.support ↦
-      Set.range (dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι :=
-    (locallyFinite_dedekindPointFibre sX (𝟙 C.S) a₀.val).subset fun x ↦ by
+  have hfinK : LocallyFinite fun x : a₀.1.support ↦
+      Set.range (dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι :=
+    (locallyFinite_dedekindPointFibre sX (𝟙 C.S) a₀.1).subset fun x ↦ by
       rw [Scheme.IdealSheafData.range_subschemeι]
-  have hfinX : LocallyFinite fun x : a₀.val.support ↦
-      Set.range ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫ pullback.fst sX (𝟙 C.S)) := by
+  have hfinX : LocallyFinite fun x : a₀.1.support ↦
+      Set.range ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫ pullback.fst sX (𝟙 C.S)) := by
     refine (locallyFinite_support_integralComponentAt a₀).subset fun x ↦ ?_
     rintro _ ⟨w, rfl⟩
-    have hw := Set.mem_range_self (f := (dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι.base) w
+    have hw := Set.mem_range_self (f := (dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι.base) w
     rw [Scheme.IdealSheafData.range_subschemeι] at hw
     have hw' : (pullback.fst sX (𝟙 C.S)).base
-        ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι.base w) ∈ closure ({x.val} : Set X) := by
+        ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι.base w) ∈ closure ({x.1} : Set X) := by
       simpa [Scheme.IdealSheafData.support_comap,
         Scheme.IdealSheafData.coe_support_vanishingIdeal] using hw
     rw [coe_support_integralComponentAt, Scheme.Hom.comp_apply]
     exact hw'
   have hE := exteriorProductDedekindCycles_apply_eq_finsum C sX (𝟙 C.S) n 1 a₀ _ A hA1
   -- the pushforward of a summand of `α(x) [closure {x} ×_S S]` is `α(x) [closure {x}]`
-  have hprime : ∀ (x : a₀.val.support) (z : X),
-      (properPushforward C _ sX ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫
+  have hprime : ∀ (x : a₀.1.support) (z : X),
+      (properPushforward C _ sX ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫
           pullback.fst sX (𝟙 C.S)) (Category.assoc _ _ _) (n + 1 - 1)
-        (a₀.val x • fundamentalCycle C ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫
-          (pullback.fst sX (𝟙 C.S) ≫ sX)) (n + 1 - 1))).val z =
-        a₀.val x * (cycleAssociatedToClosedSubscheme C sX
-            (integralComponentAt x.val).subschemeι n).val z
+        (a₀.1 x • fundamentalCycle C ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫
+          (pullback.fst sX (𝟙 C.S) ≫ sX)) (n + 1 - 1))).1 z =
+        a₀.1 x * (cycleAssociatedToClosedSubscheme C sX (integralComponentAt x.1).subschemeι n).1 z
       := by
     intro x z
-    let I := Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.val} : Set X))
-    have hcomp : ((pointClosureFibreIso sX (𝟙 C.S) x.val) ≪≫
+    let I := Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.1} : Set X))
+    have hcomp : ((pointClosureFibreIso sX (𝟙 C.S) x.1) ≪≫
         asIso (pullback.fst (I.subschemeι ≫ sX) (𝟙 C.S))).hom ≫ I.subschemeι =
-        (dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫ pullback.fst sX (𝟙 C.S) := by
+        (dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫ pullback.fst sX (𝟙 C.S) := by
       rw [Iso.trans_hom, asIso_hom, Category.assoc]
-      exact pointClosureFibreIso_hom_fst sX (𝟙 C.S) x.val
+      exact pointClosureFibreIso_hom_fst sX (𝟙 C.S) x.1
     have hpush := map_zsmul (properPushforwardHom C _ sX ((dedekindPointFibre sX (𝟙 C.S)
-      x.val).subschemeι ≫ pullback.fst sX (𝟙 C.S)) (Category.assoc _ _ _) (n + 1 - 1)) (a₀.val x)
-      (fundamentalCycle C ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫
+      x.1).subschemeι ≫ pullback.fst sX (𝟙 C.S)) (Category.assoc _ _ _) (n + 1 - 1)) (a₀.1 x)
+      (fundamentalCycle C ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫
           (pullback.fst sX (𝟙 C.S) ≫ sX)) (n + 1 - 1))
-    change (properPushforwardHom C _ sX ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫
-      pullback.fst sX (𝟙 C.S)) (Category.assoc _ _ _) (n + 1 - 1) _).val z = _
+    show (properPushforwardHom C _ sX ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫
+      pullback.fst sX (𝟙 C.S)) (Category.assoc _ _ _) (n + 1 - 1) _).1 z = _
     rw [hpush]
-    change a₀.val x * (properPushforward C _ sX ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫
-      pullback.fst sX (𝟙 C.S)) (Category.assoc _ _ _) (n + 1 - 1) _).val z = _
+    show a₀.1 x * (properPushforward C _ sX ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫
+      pullback.fst sX (𝟙 C.S)) (Category.assoc _ _ _) (n + 1 - 1) _).1 z = _
     rw [properPushforward_fundamentalCycle_of_isClosedImmersion,
       cycleAssociatedToClosedSubscheme_eq_of_iso C sX _ _ _ hcomp, show n + 1 - 1 = n by ring]
     rfl
@@ -519,54 +518,54 @@ theorem mk_properPushforward_exteriorProductDedekindCycles_fundamentalCycle_of_d
   rw [← sub_eq_zero, ← map_sub]
   refine (QuotientAddGroup.eq_zero_iff _).2 ?_
   refine mem_rationalEquivalences_of_finsum_isClosedImmersion sX (n + 1 - 1)
-    (fun x : a₀.val.support ↦ (dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫
+    (fun x : a₀.1.support ↦ (dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫
       pullback.fst sX (𝟙 C.S)) hfinX
-    (fun x ↦ (dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫ (pullback.fst sX (𝟙 C.S) ≫ sX))
+    (fun x ↦ (dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫ (pullback.fst sX (𝟙 C.S) ≫ sX))
     (fun _ ↦ Category.assoc _ _ _)
-    (fun x ↦ A x - a₀.val x • fundamentalCycle C _ (n + 1 - 1)) hA2 _ (fun z ↦ ?_)
-  have hfinz : ∀ e : ∀ x : a₀.val.support, CycleGroup C
-      ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫ (pullback.fst sX (𝟙 C.S) ≫ sX))
+    (fun x ↦ A x - a₀.1 x • fundamentalCycle C _ (n + 1 - 1)) hA2 _ (fun z ↦ ?_)
+  have hfinz : ∀ e : ∀ x : a₀.1.support, CycleGroup C
+      ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫ (pullback.fst sX (𝟙 C.S) ≫ sX))
         (n + 1 - 1),
-      (Function.support fun x : a₀.val.support ↦ (properPushforward C _ sX
-        ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫ pullback.fst sX (𝟙 C.S))
-        (Category.assoc _ _ _) (n + 1 - 1) (e x)).val z).Finite := fun e ↦
+      (Function.support fun x : a₀.1.support ↦ (properPushforward C _ sX
+        ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫ pullback.fst sX (𝟙 C.S))
+        (Category.assoc _ _ _) (n + 1 - 1) (e x)).1 z).Finite := fun e ↦
     (hfinX.point_finite z).subset fun x hx ↦
       support_properPushforward_subset C _ _ _ _ (n + 1 - 1) (e x) hx
   have hmap := algebraicCycle_map_finsum_apply (pullback.fst sX (𝟙 C.S))
     (relativeDimension C.dimensionFunction (pullback.fst sX (𝟙 C.S) ≫ sX))
     (relativeDimension C.dimensionFunction sX)
-    (fun x : a₀.val.support ↦ Set.range (dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι) hfinK
-    (fun x ↦ (properPushforward C _ _ (dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι rfl
-      (n + 1 - 1) (A x)).val)
+    (fun x : a₀.1.support ↦ Set.range (dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι) hfinK
+    (fun x ↦ (properPushforward C _ _ (dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι rfl
+      (n + 1 - 1) (A x)).1)
     (fun x ↦ support_properPushforward_subset C _ _ _ _ _ _)
-    (exteriorProductDedekindCycles C sX (𝟙 C.S) n 1 a₀ (fundamentalCycle C (𝟙 C.S) 1)).val hE z
+    (exteriorProductDedekindCycles C sX (𝟙 C.S) n 1 a₀ (fundamentalCycle C (𝟙 C.S) 1)).1 hE z
+  show (properPushforward C (pullback.fst sX (𝟙 C.S) ≫ sX) sX (pullback.fst sX (𝟙 C.S)) rfl
+    (n + 1 - 1) (exteriorProductDedekindCycles C sX (𝟙 C.S) n 1 a₀
+      (fundamentalCycle C (𝟙 C.S) 1))).1 z - a₀.1 z = _
   change (properPushforward C (pullback.fst sX (𝟙 C.S) ≫ sX) sX (pullback.fst sX (𝟙 C.S)) rfl
     (n + 1 - 1) (exteriorProductDedekindCycles C sX (𝟙 C.S) n 1 a₀
-      (fundamentalCycle C (𝟙 C.S) 1))).val z - a₀.val z = _
-  change (properPushforward C (pullback.fst sX (𝟙 C.S) ≫ sX) sX (pullback.fst sX (𝟙 C.S)) rfl
-    (n + 1 - 1) (exteriorProductDedekindCycles C sX (𝟙 C.S) n 1 a₀
-      (fundamentalCycle C (𝟙 C.S) 1))).val z = _ at hmap
+      (fundamentalCycle C (𝟙 C.S) 1))).1 z = _ at hmap
   rw [hmap, cycle_eq_finsum_primeCycles a₀ z]
-  have hP : ∀ x : a₀.val.support, AlgebraicCycle.map (pullback.fst sX (𝟙 C.S))
+  have hP : ∀ x : a₀.1.support, AlgebraicCycle.map (pullback.fst sX (𝟙 C.S))
       (relativeDimension C.dimensionFunction (pullback.fst sX (𝟙 C.S) ≫ sX))
       (relativeDimension C.dimensionFunction sX)
-      (properPushforward C _ _ (dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι rfl
-        (n + 1 - 1) (A x)).val z =
-      (properPushforward C _ sX ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫
-          pullback.fst sX (𝟙 C.S)) (Category.assoc _ _ _) (n + 1 - 1) (A x)).val z := by
+      (properPushforward C _ _ (dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι rfl
+        (n + 1 - 1) (A x)).1 z =
+      (properPushforward C _ sX ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫
+          pullback.fst sX (𝟙 C.S)) (Category.assoc _ _ _) (n + 1 - 1) (A x)).1 z := by
     intro x
-    change (properPushforward C (pullback.fst sX (𝟙 C.S) ≫ sX) sX (pullback.fst sX (𝟙 C.S)) rfl
-      (n + 1 - 1) (properPushforward C _ _ (dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι rfl
-        (n + 1 - 1) (A x))).val z = _
+    show (properPushforward C (pullback.fst sX (𝟙 C.S) ≫ sX) sX (pullback.fst sX (𝟙 C.S)) rfl
+      (n + 1 - 1) (properPushforward C _ _ (dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι rfl
+        (n + 1 - 1) (A x))).1 z = _
     rw [properPushforward_properPushforward]
   simp_rw [hP]
-  rw [show (∑ᶠ x : {x // a₀.val x ≠ 0}, a₀.val x.val *
-      (cycleAssociatedToClosedSubscheme C sX (integralComponentAt x.val).subschemeι n).val z) =
-      ∑ᶠ x : a₀.val.support, (properPushforward C _ sX
-        ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫ pullback.fst sX (𝟙 C.S))
+  rw [show (∑ᶠ x : {x // a₀.1 x ≠ 0}, a₀.1 x.1 *
+      (cycleAssociatedToClosedSubscheme C sX (integralComponentAt x.1).subschemeι n).1 z) =
+      ∑ᶠ x : a₀.1.support, (properPushforward C _ sX
+        ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫ pullback.fst sX (𝟙 C.S))
         (Category.assoc _ _ _) (n + 1 - 1)
-        (a₀.val x • fundamentalCycle C ((dedekindPointFibre sX (𝟙 C.S) x.val).subschemeι ≫
-          (pullback.fst sX (𝟙 C.S) ≫ sX)) (n + 1 - 1))).val z from
+        (a₀.1 x • fundamentalCycle C ((dedekindPointFibre sX (𝟙 C.S) x.1).subschemeι ≫
+          (pullback.fst sX (𝟙 C.S) ≫ sX)) (n + 1 - 1))).1 z from
       finsum_congr fun x ↦ (hprime x z).symm,
     ← finsum_sub_distrib (hfinz _) (hfinz _)]
   refine finsum_congr fun x ↦ ?_

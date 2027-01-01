@@ -49,13 +49,6 @@ term short exact (Stacks 0G6R), and the restrictions to the degrees detect monom
 * [Stacks Project, Tag 0D9T](https://stacks.math.columbia.edu/tag/0D9T)
 -/
 
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -70,9 +63,8 @@ every summand does.** If `G ≅ ⨁ F` and each `F i` carries `u` to a monomorph
 `G`: a map `h` with `h ≫ G.map u = 0` has every projection `h ≫ π_i` killed by the monomorphism
 `F_i.map u`, and `h` is the sum of those projections followed by the inclusions. -/
 theorem mono_map_of_iso_biproduct {A B : Type*} [Category* A] [Category* B] [Preadditive B]
-    {ι : Type} [Finite ι] {G : A ⥤ B} {F : ι → A ⥤ B} [HasBiproduct F] (e : G ≅ ⨁ F)
+    {ι : Type} [Fintype ι] {G : A ⥤ B} {F : ι → A ⥤ B} [HasBiproduct F] (e : G ≅ ⨁ F)
     {X Y : A} (u : X ⟶ Y) (hu : ∀ i, Mono ((F i).map u)) : Mono (G.map u) := by
-  have := Fintype.ofFinite ι
   refine Preadditive.mono_of_cancel_zero _ fun {Z} h hh => ?_
   have key : ∀ i, h ≫ (e.hom ≫ biproduct.π F i).app X = 0 := fun i => by
     have := hu i
@@ -115,14 +107,11 @@ instance componentModulesLowerShriek_additive (n : SimplexCategory) :
   (S.componentModulesLowerShriekAdjunction O n).left_adjoint_additive
 
 /-- Lower shriek `g_{n!}` from the degree-`n` component preserves finite colimits. -/
-theorem componentModulesLowerShriek_preservesFiniteColimits (n : SimplexCategory) :
+instance componentModulesLowerShriek_preservesFiniteColimits (n : SimplexCategory) :
     PreservesFiniteColimits (S.componentModulesLowerShriek O n) :=
   letI : PreservesColimitsOfSize.{0, 0} (S.componentModulesLowerShriek O n) :=
     (S.componentModulesLowerShriekAdjunction O n).leftAdjoint_preservesColimits
   inferInstance
-
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesLowerShriek_preservesFiniteColimits
 
 /-- **`g_{n!}` carries a morphism to a monomorphism when every transition pullback out of degree
 `n` does.** The restriction of `g_{n!}` to a degree `m` is the direct sum of the transition
@@ -267,16 +256,13 @@ def componentModuleLowerShriekLeftDerivedComparison (n : SimplexCategory) :
 
 /-- `Lg_{n!}`, with the comparison `Lg_{n!} ⟶ g_{n!}`, is a left derived functor of degreewise
 `g_{n!}` followed by localization with respect to the quasi-isomorphisms. -/
-theorem isLeftDerivedFunctor_componentModuleLowerShriekLeftDerived (n : SimplexCategory) :
+instance isLeftDerivedFunctor_componentModuleLowerShriekLeftDerived (n : SimplexCategory) :
     (S.componentModuleLowerShriekLeftDerived O n).IsLeftDerivedFunctor
       (S.componentModuleLowerShriekLeftDerivedComparison O n)
       (HomotopyCategory.quasiIso (S.componentRingedTopos O n).Modules (ComplexShape.up ℤ)) := by
   let := S.componentModulesLowerShriek_hasPointwiseLeftDerivedFunctor O n
   delta componentModuleLowerShriekLeftDerived componentModuleLowerShriekLeftDerivedComparison
   infer_instance
-
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.isLeftDerivedFunctor_componentModuleLowerShriekLeftDerived
 
 /-- **`Lg_{n!}` is computed degreewise on K-flat complexes with flat terms.** -/
 theorem isIso_componentModuleLowerShriekLeftDerivedComparison_app (n : SimplexCategory)

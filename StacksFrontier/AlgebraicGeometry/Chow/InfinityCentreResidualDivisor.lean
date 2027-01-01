@@ -107,7 +107,7 @@ theorem comap_ι_eq_top_of_le_support_compl {X : Scheme.{u}} (I : X.IdealSheafDa
   rw [← support_eq_bot_iff]
   apply SetLike.coe_injective
   rw [support_comap, TopologicalSpace.Closeds.coe_preimage]
-  exact Set.eq_empty_iff_forall_notMem.2 fun x hx => hU x.property hx
+  exact Set.eq_empty_iff_forall_notMem.2 fun x hx => hU x.2 hx
 
 end AlgebraicGeometry.Scheme.IdealSheafData
 
@@ -352,7 +352,7 @@ theorem fibreComplAtInfinity_eq_preimage (ℐ : X.IdealSheafData) :
     fibreComplAtInfinity ℐ =
       blowupAtInfinityToLine ℐ ⁻¹ᵁ (lineInfinityDivisor X).support.compl := by
   refine TopologicalSpace.Opens.ext ?_
-  change ((fibreIdealAtInfinity ℐ).support : Set (blowupAtInfinity ℐ))ᶜ =
+  show ((fibreIdealAtInfinity ℐ).support : Set (blowupAtInfinity ℐ))ᶜ =
     (blowupAtInfinityToLine ℐ).base ⁻¹' ((lineInfinityDivisor X).support : Set _)ᶜ
   rw [fibreIdealAtInfinity, Scheme.IdealSheafData.support_comap]
   rfl

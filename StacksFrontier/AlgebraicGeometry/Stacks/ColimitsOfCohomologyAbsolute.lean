@@ -322,7 +322,7 @@ theorem exists_fin_affineObjects_isLocallySurjective_prodLift_associatedTopology
         ∃ R ∈ τ.over (B.obj hS) U,
           ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
             ∃ (a : 𝒵.val.val.obj)
-              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj a ⟶ z.val),
+              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj a ⟶ z.1),
               𝒲.val.val.p.IsHomLift k α) :
     ∀ U ∈ affineObjects B S hS 𝒳.val, ∀ U' ∈ affineObjects B S hS 𝒳.val,
       ∃ (m : ℕ) (V : Fin m → 𝒳.val.val.obj),
@@ -556,7 +556,7 @@ theorem exists_affine_dominating_absolute (hZ : B.Contains (⊤_ Scheme.{u}))
         ∃ R ∈ τ.over (B.obj hS) U,
           ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
             ∃ (c : 𝒵.val.val.obj)
-              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj c ⟶ z.val),
+              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj c ⟶ z.1),
               𝒲.val.val.p.IsHomLift k α) :
     ∀ {x x' : 𝒳.val.val.obj} (a b : x ⟶ x'),
       x ∈ affineObjects B S hS 𝒳.val → x' ∈ affineObjects B S hS 𝒳.val →
@@ -625,7 +625,7 @@ theorem exists_fin_affineObjects_isLocallySurjective_equalizerLift_associatedTop
         ∃ R ∈ τ.over (B.obj hS) U,
           ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
             ∃ (c : 𝒵.val.val.obj)
-              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj c ⟶ z.val),
+              (α : (CatFiberedInGroupoids.homFunctor f.hom).obj c ⟶ z.1),
               𝒲.val.val.p.IsHomLift k α) :
     ∀ {x x' : 𝒳.val.val.obj} (a b : x ⟶ x'),
       x ∈ affineObjects B S hS 𝒳.val → x' ∈ affineObjects B S hS 𝒳.val →

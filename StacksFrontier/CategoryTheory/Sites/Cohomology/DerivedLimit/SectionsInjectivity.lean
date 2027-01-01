@@ -247,7 +247,7 @@ theorem cohomology_derivedLimit_projection_mono_on_sections (X : RingedSite.{u, 
           (DerivedCategory (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
     (V : X.C) (m : ℤ) (N : ℕ)
     (Cov : CofinalCoveringSystem X.J V)
-    (hlimOne : ∀ 𝒰 : PreZeroHypercover.{max u v} V, 𝒰 ∈ Cov.cov →
+    (hlimOne : ∀ 𝒰 : PreZeroHypercover.{max u v} V, Cov.cov 𝒰 →
       ∀ i : 𝒰.I₀,
         let F := K ⋙ derivedSectionsPresheaf X ⋙
           DerivedCategory.homologyFunctor
@@ -258,7 +258,7 @@ theorem cohomology_derivedLimit_projection_mono_on_sections (X : RingedSite.{u, 
           Pi.π (fun n : ℕ ↦ F.obj ⟨n⟩) n -
             Pi.π (fun n : ℕ ↦ F.obj ⟨n⟩) (n + 1) ≫
               F.map (homOfLE (Nat.le_succ n)).op)))
-    (hinj : ∀ 𝒰 : PreZeroHypercover.{max u v} V, 𝒰 ∈ Cov.cov →
+    (hinj : ∀ 𝒰 : PreZeroHypercover.{max u v} V, Cov.cov 𝒰 →
       ∀ i : 𝒰.I₀,
         let F := K ⋙ derivedSectionsPresheaf X ⋙
           DerivedCategory.homologyFunctor
@@ -283,7 +283,7 @@ theorem cohomology_derivedLimit_projection_mono_on_sections (X : RingedSite.{u, 
   let φ := p ≫ Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) N
   let H := R ⋙ DerivedCategory.homologyFunctor P m
   obtain ⟨δ, hδ⟩ := hL
-  have hmono : ∀ 𝒰 ∈ Cov.cov, ∀ i : 𝒰.I₀,
+  have hmono : ∀ 𝒰, Cov.cov 𝒰 → ∀ i : 𝒰.I₀,
       Mono ((H.map φ).app (.op (𝒰.X i))) := by
     intro 𝒰 h𝒰 i
     let E := PresheafOfModules.evaluation.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj

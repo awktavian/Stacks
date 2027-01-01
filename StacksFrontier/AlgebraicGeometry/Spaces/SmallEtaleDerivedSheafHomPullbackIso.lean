@@ -39,16 +39,13 @@ Stacks 07A4 along `g` to the one along `g_m`
 * [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Opposite
 open scoped CategoryTheory.Prod
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 
 universe u
 
@@ -61,17 +58,15 @@ attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The identification `smallEtaleModelDerivedTensorIso` of the derived tensor products of `Z`
-and of its model, with the derived tensor product of the model spelled at
-`(smallEtaleModelRingedSite B S hS Z.1 Z.2).toRingedTopos` (the identity
-`AlgebraicGeometry.RingedSite.toRingedTopos`), which is the spelling of the comparisons of
-Stacks 07A4 along morphisms of models. -/
+and of its model, with the derived tensor product of the model spelled at the ringed site of its
+ringed topos, which is the spelling of the comparisons of Stacks 07A4 along morphisms of models. -/
 def smallEtaleModelDerivedTensorIsoTopos (Z : AlgebraicSpaces B S hS) :
     Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Z) ⋙
         (smallEtaleModelDerivedEquivalence B S hS Z).functor ≅
       (smallEtaleModelDerivedEquivalence B S hS Z).functor.prod
           (smallEtaleModelDerivedEquivalence B S hS Z).functor ⋙
         Functor.uncurry.obj (Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleModelRingedSite B S hS Z.obj Z.property).toRingedTopos) :=
+          (smallEtaleModelRingedSite B S hS Z.1 Z.2).toRingedTopos.toRingedSite) :=
   smallEtaleModelDerivedTensorIso B S hS Z
 
 /-- **The derived internal Hom of an algebraic space, read on its model, is an internal Hom**
@@ -81,12 +76,11 @@ identification of the derived tensor products. -/
 theorem bijective_smallEtaleModelEvaluation (Z : AlgebraicSpaces B S hS)
     (P M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)))
     (W : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleModelRingedSite B S hS Z.obj Z.property).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS Z.1 Z.2).O))) :
     Function.Bijective fun x : W ⟶ (smallEtaleModelDerivedEquivalence B S hS Z).functor.obj
         (((smallEtaleDerivedSheafHom B S hS Z).obj (op P)).obj M) =>
       ((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleModelRingedSite B S hS Z.obj Z.property).toRingedTopos).map x).app
+          (smallEtaleModelRingedSite B S hS Z.1 Z.2).toRingedTopos.toRingedSite).map x).app
           ((smallEtaleModelDerivedEquivalence B S hS Z).functor.obj P) ≫
         (smallEtaleModelDerivedTensorIsoTopos Z).inv.app
           (((smallEtaleDerivedSheafHom B S hS Z).obj (op P)).obj M, P) ≫
@@ -253,20 +247,20 @@ morphisms of models. -/
 theorem smallEtaleModelPullbackSquare_tensor {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
     (A A' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
     (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback
-        (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
-      (Y := (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)
+        (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
+      (Y := (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos)
       (smallEtaleModelPullbackRingedToposHom g)).map
           ((smallEtaleModelDerivedTensorIsoTopos Y).hom.app (A, A')) ≫
       (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso
         (smallEtaleModelPullbackRingedToposHom g)
         (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-            (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
+            (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.toRingedSite)
         (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-            (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)).hom.app
+            (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos.toRingedSite)).hom.app
             ((smallEtaleModelDerivedEquivalence B S hS Y).functor.obj A,
             (smallEtaleModelDerivedEquivalence B S hS Y).functor.obj A') ≫
       (Functor.uncurry.obj (Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)).map
+          (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.toRingedSite)).map
         ((smallEtaleModelDerivedPullbackSquareIso g).hom.app A ×ₘ
             (smallEtaleModelDerivedPullbackSquareIso g).hom.app A') =
     (smallEtaleModelDerivedPullbackSquareIso g).hom.app
@@ -306,28 +300,23 @@ theorem smallEtaleDerivedTensor_map_app_comp_counit {X Y : AlgebraicSpaces B S h
 /-- The derived pullback along `g_m`, the morphism of models of `g`. -/
 def smallEtaleModelPullbackFunctor {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
     DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleModelRingedSite B S hS Y.obj Y.property).O)) ⥤
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS Y.1 Y.2).O)) ⥤
           DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleModelRingedSite B S hS X.obj X.property).O)) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O)) :=
   (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback
-      (X := (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
-      (Y := (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)
+      (X := (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos)
+      (Y := (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos)
       (smallEtaleModelPullbackRingedToposHom g))
 
 /-- The derived tensor product of `Stacks.SheafOfModules` on the model of `Z`. -/
 def smallEtaleModelTensorOne (Z : AlgebraicSpaces B S hS) : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleModelRingedSite B S hS Z.obj Z.property).O)) ⥤
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS Z.1 Z.2).O)) ⥤
           DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleModelRingedSite B S hS Z.obj Z.property).O)) ⥤
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS Z.1 Z.2).O)) ⥤
           DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleModelRingedSite B S hS Z.obj Z.property).O)) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS Z.1 Z.2).O)) :=
   Stacks.SheafOfModules.derivedTensorProductFunctor
-      (smallEtaleModelRingedSite B S hS Z.obj Z.property).toRingedTopos
+      (smallEtaleModelRingedSite B S hS Z.1 Z.2).toRingedTopos.toRingedSite
 
 /-- The identification of the derived tensor products of `Z` and of its model. -/
 def smallEtaleModelTensorTransport (Z : AlgebraicSpaces B S hS) :
@@ -346,9 +335,9 @@ def smallEtaleModelPullbackTensorOne {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y
   Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso
     (smallEtaleModelPullbackRingedToposHom g)
     (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)
+        (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.toRingedSite)
     (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)
+        (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos.toRingedSite)
 
 /-- The comparison of the derived pullbacks along `g_m` and `g` across the models. -/
 def smallEtaleModelPullbackComparison {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) :
@@ -413,7 +402,7 @@ algebraic spaces, `P` a perfect and `M` an arbitrary object of `D(𝒪_Y)`. A mo
 the comparison of Stacks 07A4 followed by `Lg^*` of the evaluation is an isomorphism. -/
 theorem isIso_of_homEquiv_symm_eq_pullbackTensorIso {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
     (P M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hP : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect P)
+    (hP : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect P)
     (ψ : (smallEtaleDerivedModulePullback B S hS g).obj
         (((smallEtaleDerivedSheafHom B S hS Y).obj (op P)).obj M) ⟶
         (((smallEtaleDerivedSheafHom B S hS X).obj
@@ -427,24 +416,24 @@ theorem isIso_of_homEquiv_symm_eq_pullbackTensorIso {X Y : AlgebraicSpaces B S h
           ((smallEtaleDerivedTensorSheafHomAdjunction B S hS Y P).counit.app M)) :
     IsIso ψ := by
   obtain ⟨pair, -, -⟩ := RingedSite.exists_exactPairing_derivedDual
-    (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos
+    (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos.toRingedSite
         ((smallEtaleModelDerivedEquivalence B S hS Y).functor.obj P)
     (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS Y P hP)
   have hφ := isIso_comp_map_of_evaluation_chase
     (Stacks.SheafOfModules.DerivedMonoidal.derivedTensorMonoidalIso
-      (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos.O
+      (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos.O
       (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
         (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-          (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos)))
+          (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos.toRingedSite)))
     (Stacks.SheafOfModules.DerivedMonoidal.canonicalUnitIso
-      (smallEtaleModelRingedSite B S hS Y.obj Y.property).toRingedTopos.O)
+      (smallEtaleModelRingedSite B S hS Y.1 Y.2).toRingedTopos.O)
     (Stacks.SheafOfModules.DerivedMonoidal.derivedTensorMonoidalIso
-      (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos.O
+      (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.O
       (Stacks.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
         (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-          (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos)))
+          (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.toRingedSite)))
     (Stacks.SheafOfModules.DerivedMonoidal.canonicalUnitIso
-      (smallEtaleModelRingedSite B S hS X.obj X.property).toRingedTopos.O)
+      (smallEtaleModelRingedSite B S hS X.1 X.2).toRingedTopos.O)
     (Stacks.Sheaves.DerivedPullback.OfToposHom.derivedPullbackTensorMonoidal
       (smallEtaleModelPullbackRingedToposHom g))
     (smallEtaleModelTensorTransport Y) (smallEtaleModelTensorTransport X)
@@ -479,7 +468,7 @@ theorem isIso_of_homEquiv_symm_eq_pullbackTensorIso_of_eq {X Y : AlgebraicSpaces
       F.prod F ⋙ Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X))
     (hα : HEq α (smallEtaleDerivedPullbackTensorIso g))
     (P M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hP : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect P)
+    (hP : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect P)
     (ψ : F.obj (((smallEtaleDerivedSheafHom B S hS Y).obj (op P)).obj M) ⟶
       ((smallEtaleDerivedSheafHom B S hS X).obj (op (F.obj P))).obj (F.obj M))
     (hψ : ((smallEtaleDerivedTensorSheafHomAdjunction B S hS X (F.obj P)).homEquiv _ _).symm ψ =

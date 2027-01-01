@@ -55,9 +55,9 @@ inner `Iso.trans` has a middle object whose sheaf condition is a projection of t
 which is not type-correct at `implicit` transparency and so blocks `rw` and `simp` on
 `CategoryTheory.Iso.trans_hom`.
 
-`tensorProductIso_tensorSection` is naturality of the unit of the sealed sheafification
-`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`, the last factor of both the tensor
-product of isomorphisms and the tensor product of sections (`sheafificationMap_unit_apply`).
+`tensorProductIso_tensorSection` is naturality of the sheafification unit, which is why
+`Stacks.SheafOfModules.toSheafifyVal_naturality` is the only import beyond the Picard
+development.
 
 ## References
 
@@ -82,19 +82,19 @@ variable (X : RingedSite.{u, v, w})
 
 /-- The `k`-th tensor power, as a sheaf of modules over the ring sheaf of the site. -/
 noncomputable abbrev tpow (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (k : ℕ) :
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (k : ℕ) :
     SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
-  tensorPower X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L (k : ℤ)
+  tensorPower X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L (k : ℤ)
 
 /-- The successor comparison for natural tensor powers. -/
 noncomputable def tpowSuccIso (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (k : ℕ) :
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (k : ℕ) :
     tensorSheafOfModules X (tpow X L k) L ≅ tpow X L (k + 1) :=
-  tensorPowerSuccIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L (k : ℤ)
+  tensorPowerSuccIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L (k : ℤ)
 
 /-- The `k`-th tensor power of a section. -/
 noncomputable def powerSection (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (U : X.C)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (U : X.C)
     (s : L.val.obj (op U)) :
     (k : ℕ) → (tpow X L k).val.obj (op U)
   | 0 => (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
@@ -103,7 +103,7 @@ noncomputable def powerSection (L : SheafOfModules.{w} (Stacks.SheafOfModules.Te
 
 /-- The tensor power of a section at a successor exponent. -/
 theorem powerSection_succ (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (U : X.C)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (U : X.C)
     (s : L.val.obj (op U)) (k : ℕ) :
     powerSection X L U s (k + 1) =
       (tpowSuccIso X L k).hom.val.app (op U)
@@ -111,12 +111,12 @@ theorem powerSection_succ (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.
 
 /-- Scaling a section scales its `k`-th tensor power by the `k`-th power of the scalar. -/
 theorem powerSection_smul (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (U : X.C)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (U : X.C)
     (r : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
     (s : L.val.obj (op U)) :
     (k : ℕ) → powerSection X L U (r • s) k = r ^ k • powerSection X L U s k
   | 0 => by
-      change (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U)) =
+      show (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U)) =
         r ^ 0 • (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
       rw [pow_zero, one_smul]
   | k + 1 => by
@@ -126,13 +126,13 @@ theorem powerSection_smul (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.
 
 /-- Tensor powers of sections commute with restriction. -/
 theorem powerSection_restrict (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] {U V : X.C}
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] {U V : X.C}
     (f : V ⟶ U) (s : L.val.obj (op U)) :
     (k : ℕ) →
       (tpow X L k).val.restrictₛₗ f.op (powerSection X L U s k) =
         powerSection X L V (L.val.restrictₛₗ f.op s) k
   | 0 => by
-      change ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map f.op)
+      show ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map f.op)
           (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U)) =
         (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op V))
       exact map_one _
@@ -148,7 +148,7 @@ theorem powerSection_restrict (L : SheafOfModules.{w} (Stacks.SheafOfModules.Ten
 /-- The `k`-th tensor power of a local generator is a local generator. -/
 noncomputable def generatorPowerSection
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (U : X.C)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (U : X.C)
     (s : GeneratorSections' X L U) :
     (k : ℕ) → GeneratorSections' X (tpow X L k) U
   | 0 => ⟨(1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U)), by
@@ -171,7 +171,7 @@ noncomputable def generatorPowerSection
 underlying section. -/
 theorem generatorPowerSection_val
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (U : X.C)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (U : X.C)
     (s : GeneratorSections' X L U) :
     (k : ℕ) → (generatorPowerSection X L U s k).val = powerSection X L U s.val k
   | 0 => rfl
@@ -179,17 +179,21 @@ theorem generatorPowerSection_val
       (tensorSection X (tpow X L k) L U z s.val)) (generatorPowerSection_val L U s k)
 
 
-/-- Naturality of the unit of the sealed sheafification, read on a section. -/
-theorem sheafificationMap_unit_apply
-    {P Q : PresheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj}
+/-- Naturality of the sheafification unit, read on a section. -/
+theorem sheafifyMap_toSheafify_apply
+    {P Q : PresheafOfModules.{w}
+      (Stacks.SheafOfModules.TensorSheafification.structureSheaf X.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2).obj}
     (phi : P ⟶ Q) (V : X.Cᵒᵖ) (x : P.obj V) :
-    (((Stacks.SheafOfModules.Tensor.sheafification X.O).map phi).val.app V).hom
-        ((((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app P).app
-          V).hom x) =
-      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app Q).app
-        V).hom ((phi.app V).hom x) :=
+    (((Stacks.SheafOfModules.TensorSheafification.sheafify X.O.obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2).map phi).val.app V).hom
+        (((Stacks.SheafOfModules.TensorSheafification.toSheafify X.O.obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 P).app V).hom x) =
+      (((Stacks.SheafOfModules.TensorSheafification.toSheafify X.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 Q).app V).hom) ((phi.app V).hom x) :=
   congrArg (fun α => ((PresheafOfModules.Hom.app α V).hom) x)
-    ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.naturality phi).symm
+    (Stacks.SheafOfModules.toSheafifyVal_naturality X.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 phi)
 
 /-- The tensor product of two isomorphisms carries the tensor product of two sections to the
 tensor product of their images. -/
@@ -197,10 +201,10 @@ theorem tensorProductIso_tensorSection
     {L L' N N' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
     (e : L ≅ L') (f : N ≅ N') (U : X.C) (s : L.val.obj (op U)) (t : N.val.obj (op U)) :
     ((tensorProductIso X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property e f).hom.val.app (op U)).hom
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 e f).hom.val.app (op U)).hom
         (tensorSection X L N U s t) =
       tensorSection X L' N' U ((e.hom.val.app (op U)).hom s) ((f.hom.val.app (op U)).hom t) := by
-  refine (sheafificationMap_unit_apply X
+  refine (sheafifyMap_toSheafify_apply X
     (P := PresheafOfModules.tensorObj L.val N.val) _
     (op U) (s ⊗ₜ[X.O.obj.obj (op U)] t)).trans ?_
   rfl
@@ -217,23 +221,21 @@ theorem sheafIso_inv_app_hom_app
 
 /-- The `k`-th tensor power of an isomorphism of invertible modules. -/
 noncomputable def powerMap {L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (e : L ≅ M) :
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (e : L ≅ M) :
     (k : ℕ) → tpow X L k ≅ tpow X M k
   | 0 => Iso.refl _
   | k + 1 => ((tpowSuccIso X L k).symm ≪≫
-      tensorProductIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
-          (powerMap e k) e) ≪≫
+      tensorProductIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 (powerMap e k) e) ≪≫
       tpowSuccIso X M k
 
 /-- The tensor power of an isomorphism at a successor exponent. -/
 theorem powerMap_succ {L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (e : L ≅ M)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (e : L ≅ M)
     (k : ℕ) :
     powerMap X e (k + 1) = ((tpowSuccIso X L k).symm ≪≫
-      tensorProductIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
-          (powerMap X e k) e) ≪≫
+      tensorProductIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 (powerMap X e k) e) ≪≫
       tpowSuccIso X M k := rfl
 
 omit [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify X.J AddCommGrpCat.{w}] in
@@ -247,8 +249,8 @@ theorem comp_val_app_apply
 /-- The `k`-th tensor power of an isomorphism carries the `k`-th tensor power of a section to
 the `k`-th tensor power of its image. -/
 theorem powerSection_map {L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (e : L ≅ M)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (e : L ≅ M)
     (U : X.C) (s : L.val.obj (op U)) :
     (k : ℕ) → ((powerMap X e k).hom.val.app (op U)).hom (powerSection X L U s k) =
         powerSection X M U ((e.hom.val.app (op U)).hom s) k
@@ -257,7 +259,7 @@ theorem powerSection_map {L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor
       have h0 : ((powerMap X e (k + 1)).hom.val.app (op U)).hom
             (powerSection X L U s (k + 1)) =
           ((tpowSuccIso X M k).hom.val.app (op U)).hom
-            (((tensorProductIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
+            (((tensorProductIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2
                 (powerMap X e k) e).hom.val.app
                 (op U)).hom
               (((tpowSuccIso X L k).inv.val.app (op U)).hom

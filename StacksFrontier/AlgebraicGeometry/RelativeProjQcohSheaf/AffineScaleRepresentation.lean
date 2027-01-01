@@ -104,7 +104,7 @@ theorem classifyingHom_eq_of_family (hd : 0 < d)
     classifyingHom 𝒜 hd ψ hgen = classifyingHom 𝒜 hd ψ' hgen' := by
   refine classifyingHom_eq_of_isoFamily 𝒜 hd hgen hgen'
     ((unitorPow L).symm ≪≫ c 1 ≪≫ unitorPow L') c (fun y => ?_) hc
-  change (unitorPow L').hom.app ⊤ ((c 1).hom.app ⊤ y)
+  show (unitorPow L').hom.app ⊤ ((c 1).hom.app ⊤ y)
     = ((unitorPow L).inv ≫ (c 1).hom ≫ (unitorPow L').hom).app ⊤
         ((unitorPow L).hom.app ⊤ y)
   rw [Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply,
@@ -284,7 +284,7 @@ theorem toProj_classifyingHom_twistingScale [IsAffine S] (hd : 0 < d) {a : ℕ} 
       (fun n => ProjVeroneseRestrict.powVeroneseIso L a n ≪≫ scaleCompare L a n)
       (fun n x => ?_)
     have hx' : ((x : B.sectionRing ⊤)) ∈ B.grading (⊤ : S.Opens) (a * n * d) :=
-      ProjVeroneseRestrict.mem_graded_of_eq (B.grading (⊤ : S.Opens)) (by ring) x.property
+      ProjVeroneseRestrict.mem_graded_of_eq (B.grading (⊤ : S.Opens)) (by ring) x.2
     exact (congrArg ((scaleCompare L a n).hom.app ⊤)
         (ProjTripleVeroneseMorphism.powVeroneseIso_hom_app_veroneseRestrict
           (B.grading (⊤ : S.Opens)) (veroneseSections ψ) a n x ⟨_, hx'⟩ rfl)).trans

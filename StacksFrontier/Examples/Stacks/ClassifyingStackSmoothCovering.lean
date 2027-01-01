@@ -136,17 +136,17 @@ theorem isFiniteType_of_smoothSchemeCovering_classifyingStack
           (classifyingStack C hk G).val),
         IsRepresentableByAlgebraicSpaces C (Spec (.of k)) hk f ∧
           ∀ (V : BigFppfOver C (Spec (.of k)) hk)
-            (y : BigFppfOver C V.left.obj V.left.property ⥤ (classifyingStack C hk G).val.obj)
+            (y : BigFppfOver C V.left.1 V.left.2 ⥤ (classifyingStack C hk G).val.obj)
             (_hy : y ⋙ (classifyingStack C hk G).val.p = Over.map V.hom)
-            (F : (BigFppfOver C V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-            (hF : IsAlgebraicSpace C V.left.obj V.left.property F),
+            (F : (BigFppfOver C V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+            (hF : IsAlgebraicSpace C V.left.1 V.left.2 F),
             Nonempty (StacksRepresentableCFG.EquivalenceOver
               (TwoFibreProductOver.fst (Over.map V.hom)
                 (schemeFibredCategory C (Spec (.of k)) hk U).val.p
                 (classifyingStack C hk G).val.p y f.toFunctor)
               (presheafOfCategories (F ⋙ typeToCat)).p) →
               (let g := (algebraicSpaceMap C (Spec (.of k)) hk V
-                ((spacesOverSmallerBaseFunctor C V.left.obj (Spec (.of k)) V.left.property hk
+                ((spacesOverSmallerBaseFunctor C V.left.1 (Spec (.of k)) V.left.2 hk
                   V.hom).obj ⟨F, hF⟩)).hom
                Space.IsSurjective C (Spec (.of k)) hk g ∧
                  Space.IsSmooth C (Spec (.of k)) hk g)) :

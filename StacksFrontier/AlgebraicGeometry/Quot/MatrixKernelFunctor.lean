@@ -102,6 +102,8 @@ end CategoryTheory.PullbackData
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
@@ -186,14 +188,14 @@ def kerCoord (T : SchemesOver ((schemeSpaceFunctor B S hS).obj c))
       ((schemesOverCone ((schemeSpaceFunctor B S hS).obj c)).leg T)).inv ≫
     ((toposModulePullbackData B S hS).relKerFunctorObjEquiv
         (toposModulePullbackData_isCoherent B S hS)
-      _ _ _ T α).val ≫
+      _ _ _ T α).1 ≫
     (pullFreeIso ((schemesOverCone ((schemeSpaceFunctor B S hS).obj c)).leg T) r).hom)
 
 /-- The zero global section of `𝒪_T^n` corresponds to the zero `n`-tuple of functions. -/
 theorem freePointEquiv_zero (T : BigFppfOver B S hS) (n : ℕ) :
     freePointEquiv T n 0 = 0 := by
   funext j
-  change unitEndValueHom T ((0 : unitT T ⟶ freeObj (unitT T) n) ≫ biproduct.π _ j) = 0
+  show unitEndValueHom T ((0 : unitT T ⟶ freeObj (unitT T) n) ≫ biproduct.π _ j) = 0
   rw [zero_comp, map_zero]
 
 /-- The matrix of a matrix of functions pulled back to a test scheme. -/
@@ -224,7 +226,7 @@ theorem kerCoord_mem (T : SchemesOver ((schemeSpaceFunctor B S hS).obj c))
   rw [← freePointEquiv_comp_matMap, ← pull_matMap_eq, ← freePointEquiv_zero T.left m]
   congr 1
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  rw [← Category.assoc a.val, a.property, zero_comp, comp_zero]
+  rw [← Category.assoc a.1, a.2, zero_comp, comp_zero]
 
 /-- A coordinate of a section of the kernel functor of a matrix, as a value of an endomorphism of
 the structure sheaf. -/
@@ -237,9 +239,9 @@ theorem kerCoord_apply (T : SchemesOver ((schemeSpaceFunctor B S hS).obj c))
       ((schemesOverCone ((schemeSpaceFunctor B S hS).obj c)).leg T)
       ((toposModulePullbackData B S hS).relKerFunctorObjEquiv
           (toposModulePullbackData_isCoherent B S hS)
-        _ _ _ T α).val (biproduct.π (fun _ : Fin r => unitT c) j)) := by
+        _ _ _ T α).1 (biproduct.π (fun _ : Fin r => unitT c) j)) := by
   unfold unitCoord
-  change unitEndValueHom T.left (_ ≫ biproduct.π (fun _ : Fin r => unitT T.left) j) = _
+  show unitEndValueHom T.left (_ ≫ biproduct.π (fun _ : Fin r => unitT T.left) j) = _
   have hπ := Functor.freeObjIso_hom_π ((toposModulePullbackData B S hS).pull
     ((schemesOverCone ((schemeSpaceFunctor B S hS).obj c)).leg T))
     (modulePullbackUnitIsoS ((schemesOverCone ((schemeSpaceFunctor B S hS).obj c)).leg T)) r j
@@ -282,7 +284,7 @@ theorem kerCoord_surjective (T : SchemesOver ((schemeSpaceFunctor B S hS).obj c)
   · rw [Category.assoc, Category.assoc, hmat, ← Category.assoc β, hβ, zero_comp, comp_zero]
   · unfold kerCoord
     rw [Equiv.apply_symm_apply]
-    change freePointEquiv T.left r (e.inv ≫ (e.hom ≫ β ≫ F.inv) ≫ F.hom) = v
+    show freePointEquiv T.left r (e.inv ≫ (e.hom ≫ β ≫ F.inv) ≫ F.hom) = v
     rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc,
       Equiv.apply_symm_apply]
 
@@ -320,7 +322,7 @@ theorem kerCoord_map {T T' : SchemesOver ((schemeSpaceFunctor B S hS).obj c)} (f
     ((schemesOverCone ((schemeSpaceFunctor B S hS).obj c)).leg T)
     ((schemesOverCone ((schemeSpaceFunctor B S hS).obj c)).w f.unop)
     ((toposModulePullbackData B S hS).relKerFunctorObjEquiv
-      (toposModulePullbackData_isCoherent B S hS) _ _ _ T α).val
+      (toposModulePullbackData_isCoherent B S hS) _ _ _ T α).1
     (biproduct.π (fun _ : Fin r => unitT c) j)
   have e1 := PullbackData.relKerFunctorObjEquiv_map_coe (toposModulePullbackData B S hS)
     (toposModulePullbackData_isCoherent B S hS) _ _ _ f α

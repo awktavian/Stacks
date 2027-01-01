@@ -59,7 +59,7 @@ lemma kernelApp_exact {C : Type u₁} [Category.{v₁} C]
 
 /-- Adequacy descends from the universe lift of a module-valued functor. -/
 private lemma isAdequate_of_ulift {A : Type u} [CommRing A]
-    (F : PresheafOfModules.{w} (algebraRingDiagram.{v} A))
+    (F : ModuleValuedFunctor.{w, v} A)
     (h : IsAdequate (𝟭 _)
       ((presheafOfModulesUliftFunctor.{u}
         (algebraRingDiagram.{v} A)).obj F)) :
@@ -75,7 +75,7 @@ private lemma isAdequate_of_ulift {A : Type u} [CommRing A]
 
 /-- Adequacy is preserved by restriction of the base ring. -/
 private lemma isAdequate_restrict {A A' : Type u} [CommRing A] [CommRing A']
-    (f : A →+* A') (F : PresheafOfModules.{w} (algebraRingDiagram.{v} A))
+    (f : A →+* A') (F : ModuleValuedFunctor.{w, v} A)
     (hF : IsAdequate (𝟭 _) F) :
     IsAdequate (𝟭 _) ((restrictFunctor.{w, v} f).obj F) :=
   isAdequate_of_ulift _ (IsAdequate.restrict f F hF)
@@ -148,7 +148,7 @@ lemma piAlgFactorAlgEquiv_apply (n : ℕ) (A : Fin n → Type u)
   let : Algebra (∀ i, A i) (∀ i, A i) := Algebra.id _
   let : CommRing (B : Type (max u v)) := B.commRing
   let : Algebra (∀ i, A i) (B : Type (max u v)) := B.algebra
-  change Algebra.TensorProduct.piRight (∀ i, A i) (∀ i, A i)
+  show Algebra.TensorProduct.piRight (∀ i, A i) (∀ i, A i)
       (B : Type (max u v)) A (b ⊗ₜ[∀ i, A i] (1 : ∀ i, A i)) i = _
   rw [Algebra.TensorProduct.piRight_tmul]
   rfl
@@ -189,7 +189,8 @@ def factorAlgFunctor (n : ℕ) (A : Fin n → Type u) [∀ i, CommRing (A i)] :
     apply CommAlgCat.hom_ext
     apply AlgHom.ext
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp [factorAlgMap]
     | tmul b a => simp [factorAlgMap]
     | add x y hx hy => simp [hx, hy]
   map_comp {B C D} f g := by
@@ -206,7 +207,8 @@ def factorAlgFunctor (n : ℕ) (A : Fin n → Type u) [∀ i, CommRing (A i)] :
     apply CommAlgCat.hom_ext
     apply AlgHom.ext
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp [factorAlgMap]
     | tmul b a => simp [factorAlgMap]
     | add x y hx hy => simp [hx, hy]
 
@@ -256,8 +258,8 @@ private lemma evalAlgFunctor_obj_underlying (n : ℕ) (A : Fin n → Type u)
 factor. -/
 def restrictModuleFunctor (n : ℕ) (A : Fin n → Type u)
     [∀ i, CommRing (A i)] (i : Fin n) :
-    PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i)) ⥤
-      PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)) where
+    ModuleValuedFunctor.{w, v} (∀ i, A i) ⥤
+      ModuleValuedFunctor.{w, v} (A i) where
   obj F := {
     obj X := F.obj (((evalAlgFunctor n A i).op.op).obj X)
     map f := F.map (((evalAlgFunctor n A i).op.op).map f)
@@ -279,7 +281,7 @@ def restrictModuleFunctor (n : ℕ) (A : Fin n → Type u)
 /-- Restriction to the `i`-th factor preserves adequacy. -/
 lemma isAdequate_restrictModuleFunctor (n : ℕ) (A : Fin n → Type u)
     [∀ i, CommRing (A i)] (i : Fin n)
-    (F : PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i)))
+    (F : ModuleValuedFunctor.{w, v} (∀ i, A i))
     (hF : IsAdequate (𝟭 _) F) :
     IsAdequate (𝟭 _) ((restrictModuleFunctor n A i).obj F) :=
   IsAdequate.of_iso (isAdequate_restrict (Pi.evalRingHom A i) F hF)
@@ -290,10 +292,10 @@ product of the categories of adequate functors. -/
 def adequateRestrictionFunctor (n : ℕ) (A : Fin n → Type u)
     [∀ i, CommRing (A i)] :
     (ObjectProperty.FullSubcategory
-      (fun F : PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i)) =>
+      (fun F : ModuleValuedFunctor.{w, v} (∀ i, A i) =>
         IsAdequate (𝟭 _) F)) ⥤
       (∀ i : Fin n, ObjectProperty.FullSubcategory
-        (fun F : PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)) =>
+        (fun F : ModuleValuedFunctor.{w, v} (A i) =>
           IsAdequate (𝟭 _) F)) where
   obj F i := ⟨(restrictModuleFunctor n A i).obj F.obj,
     isAdequate_restrictModuleFunctor n A i F.obj F.property⟩
@@ -309,61 +311,61 @@ def adequateRestrictionFunctor (n : ℕ) (A : Fin n → Type u)
 
 /-- A module over the product ring is the product of its base changes to the factors. -/
 private noncomputable def piModuleFactorEquiv (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v} (∀ i, A i)) :
-    (M : Type (max u v)) ≃ₗ[∀ i, A i]
-      (∀ i, TensorProduct (∀ i, A i) (M : Type (max u v)) (A i)) := by
+    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v w} (∀ i, A i)) :
+    (M : Type (max u v w)) ≃ₗ[∀ i, A i]
+      (∀ i, TensorProduct (∀ i, A i) (M : Type (max u v w)) (A i)) := by
   let R := ∀ i, A i
   letI : Algebra R R := Algebra.id R
   letI (i : Fin n) : Algebra R (A i) := (Pi.evalRingHom A i).toAlgebra
   letI : Module R R := Pi.module (Fin n) A R
-  exact (TensorProduct.rid R (M : Type (max u v))).symm.trans
-    (TensorProduct.piRight R R (M : Type (max u v)) A)
+  exact (TensorProduct.rid R (M : Type (max u v w))).symm.trans
+    (TensorProduct.piRight R R (M : Type (max u v w)) A)
 
 /-- The product-of-factors identification of a module is computed on elements by base
 change. -/
 private lemma piModuleFactorEquiv_apply (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v} (∀ i, A i))
+    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v w} (∀ i, A i))
     (m : M) (i : Fin n) :
-    piModuleFactorEquiv.{v, u} n A M m i = m ⊗ₜ[∀ i, A i] (1 : A i) := by
-  change TensorProduct.piRight (∀ i, A i) (∀ i, A i) (M : Type (max u v)) A
+    piModuleFactorEquiv.{w, v, u} n A M m i = m ⊗ₜ[∀ i, A i] (1 : A i) := by
+  show TensorProduct.piRight (∀ i, A i) (∀ i, A i) (M : Type (max u v w)) A
       (m ⊗ₜ[∀ i, A i] (1 : ∀ i, A i)) i = _
   rfl
 
 /-- The module decomposition commutes with maps after extension to every factor. -/
 private lemma piModuleFactorEquiv_natural (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M N : ModuleCat.{max u v} (∀ i, A i))
+    [∀ i, CommRing (A i)] (M N : ModuleCat.{max u v w} (∀ i, A i))
     (f : M ⟶ N) (m : M) (i : Fin n) :
     TensorProduct.map f.hom (LinearMap.id (R := ∀ i, A i) (M := A i))
-        (piModuleFactorEquiv.{v, u} n A M m i) =
-      piModuleFactorEquiv.{v, u} n A N (f.hom m) i := by
+        (piModuleFactorEquiv.{w, v, u} n A M m i) =
+      piModuleFactorEquiv.{w, v, u} n A N (f.hom m) i := by
   rw [piModuleFactorEquiv_apply, piModuleFactorEquiv_apply]
   simp
 
 /-- The product of a family of modules over the factors, as a module over the product ring. -/
 abbrev piModuleFamily (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M : ∀ i, ModuleCat.{max u v} (A i)) :
-    ModuleCat.{max u v} (∀ i, A i) := by
+    [∀ i, CommRing (A i)] (M : ∀ i, ModuleCat.{max u v w} (A i)) :
+    ModuleCat.{max u v w} (∀ i, A i) := by
   let R := ∀ i, A i
-  letI (i : Fin n) : Module R (M i) := Module.compHom (M i : Type (max u v))
+  letI (i : Fin n) : Module R (M i) := Module.compHom (M i : Type (max u v w))
     (Pi.evalRingHom A i)
-  letI : Module R (∀ i, (M i : Type (max u v))) := Pi.module (Fin n)
-    (fun i => (M i : Type (max u v))) R
-  exact ModuleCat.of R (∀ i, (M i : Type (max u v)))
+  letI : Module R (∀ i, (M i : Type (max u v w))) := Pi.module (Fin n)
+    (fun i => (M i : Type (max u v w))) R
+  exact ModuleCat.of R (∀ i, (M i : Type (max u v w)))
 
 /-- The product of a family of linear maps of factor modules. -/
 private def piModuleFamilyMap (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M N : ∀ i, ModuleCat.{max u v} (A i))
+    [∀ i, CommRing (A i)] (M N : ∀ i, ModuleCat.{max u v w} (A i))
     (f : ∀ i, M i ⟶ N i) :
-    piModuleFamily.{v, u} n A M ⟶ piModuleFamily.{v, u} n A N := by
+    piModuleFamily.{w, v, u} n A M ⟶ piModuleFamily.{w, v, u} n A N := by
   let R := ∀ i, A i
-  letI (i : Fin n) : Module R (M i) := Module.compHom (M i : Type (max u v))
+  letI (i : Fin n) : Module R (M i) := Module.compHom (M i : Type (max u v w))
     (Pi.evalRingHom A i)
-  letI (i : Fin n) : Module R (N i) := Module.compHom (N i : Type (max u v))
+  letI (i : Fin n) : Module R (N i) := Module.compHom (N i : Type (max u v w))
     (Pi.evalRingHom A i)
-  letI : Module R (∀ i, (M i : Type (max u v))) := Pi.module (Fin n)
-    (fun i => (M i : Type (max u v))) R
-  letI : Module R (∀ i, (N i : Type (max u v))) := Pi.module (Fin n)
-    (fun i => (N i : Type (max u v))) R
+  letI : Module R (∀ i, (M i : Type (max u v w))) := Pi.module (Fin n)
+    (fun i => (M i : Type (max u v w))) R
+  letI : Module R (∀ i, (N i : Type (max u v w))) := Pi.module (Fin n)
+    (fun i => (N i : Type (max u v w))) R
   exact ModuleCat.ofHom {
     toFun := fun x i => (f i).hom (x i)
     map_add' := by intro x y; funext i; exact map_add (f i).hom (x i) (y i)
@@ -375,9 +377,9 @@ private def piModuleFamilyMap (n : ℕ) (A : Fin n → Type u)
 /-- Taking the product of a family of factor modules, as a functor. -/
 private def piModuleFamilyFunctor (n : ℕ) (A : Fin n → Type u)
     [∀ i, CommRing (A i)] :
-  (∀ i, ModuleCat.{max u v} (A i)) ⥤ ModuleCat.{max u v} (∀ i, A i) where
-  obj := piModuleFamily.{v, u} n A
-  map := fun {M N} f => piModuleFamilyMap.{v, u} n A M N f
+  (∀ i, ModuleCat.{max u v w} (A i)) ⥤ ModuleCat.{max u v w} (∀ i, A i) where
+  obj := piModuleFamily.{w, v, u} n A
+  map := fun {M N} f => piModuleFamilyMap.{w, v, u} n A M N f
   map_id M := by
     apply ModuleCat.hom_ext
     ext i x
@@ -389,19 +391,19 @@ private def piModuleFamilyFunctor (n : ℕ) (A : Fin n → Type u)
 
 /-- The base change to the `i`-th factor of a module over the product ring. -/
 private abbrev factorModule (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v} (∀ i, A i)) (i : Fin n) :
-    ModuleCat.{max u v} (A i) := by
+    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v w} (∀ i, A i)) (i : Fin n) :
+    ModuleCat.{max u v w} (A i) := by
   let R := ∀ i, A i
   letI : Algebra R (A i) := (Pi.evalRingHom A i).toAlgebra
-  letI : Module (A i) (TensorProduct R (A i) (M : Type (max u v))) :=
+  letI : Module (A i) (TensorProduct R (A i) (M : Type (max u v w))) :=
     TensorProduct.leftModule
-  exact ModuleCat.of (A i) (TensorProduct R (A i) (M : Type (max u v)))
+  exact ModuleCat.of (A i) (TensorProduct R (A i) (M : Type (max u v w)))
 
 /-- The map of `i`-th factor modules induced by a map of modules over the product ring. -/
 private def factorModuleMap (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M N : ModuleCat.{max u v} (∀ i, A i))
-    (f : M ⟶ N) (i : Fin n) : factorModule.{v, u} n A M i ⟶
-      factorModule.{v, u} n A N i := by
+    [∀ i, CommRing (A i)] (M N : ModuleCat.{max u v w} (∀ i, A i))
+    (f : M ⟶ N) (i : Fin n) : factorModule.{w, v, u} n A M i ⟶
+      factorModule.{w, v, u} n A N i := by
   let R := ∀ i, A i
   letI : Algebra R (A i) := (Pi.evalRingHom A i).toAlgebra
   exact ModuleCat.ofHom (f.hom.baseChange (A i))
@@ -410,9 +412,9 @@ private def factorModuleMap (n : ℕ) (A : Fin n → Type u)
 categories. -/
 private def factorModuleFunctor (n : ℕ) (A : Fin n → Type u)
     [∀ i, CommRing (A i)] :
-    ModuleCat.{max u v} (∀ i, A i) ⥤ (∀ i, ModuleCat.{max u v} (A i)) where
-  obj M i := factorModule.{v, u} n A M i
-  map f i := factorModuleMap.{v, u} n A _ _ f i
+    ModuleCat.{max u v w} (∀ i, A i) ⥤ (∀ i, ModuleCat.{max u v w} (A i)) where
+  obj M i := factorModule.{w, v, u} n A M i
+  map f i := factorModuleMap.{w, v, u} n A _ _ f i
   map_id M := by
     funext i
     change ModuleCat.ofHom ((LinearMap.id (R := ∀ j, A j) (M := M)).baseChange (A i)) = _
@@ -426,99 +428,99 @@ private def factorModuleFunctor (n : ℕ) (A : Fin n → Type u)
 /-- The product-of-factors identification of a module, with the factor written on the left of
 the tensor product. -/
 private noncomputable def piModuleFactorEquiv' (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v} (∀ i, A i)) :
-    (M : Type (max u v)) ≃ₗ[∀ i, A i]
-      (∀ i, TensorProduct (∀ j, A j) (A i) (M : Type (max u v))) := by
+    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v w} (∀ i, A i)) :
+    (M : Type (max u v w)) ≃ₗ[∀ i, A i]
+      (∀ i, TensorProduct (∀ j, A j) (A i) (M : Type (max u v w))) := by
   let R := ∀ i, A i
   letI : Module R R := Pi.module (Fin n) A R
   letI (i : Fin n) : Algebra R (A i) := (Pi.evalRingHom A i).toAlgebra
-  letI (i : Fin n) : Module R (TensorProduct R (M : Type (max u v)) (A i)) :=
+  letI (i : Fin n) : Module R (TensorProduct R (M : Type (max u v w)) (A i)) :=
     TensorProduct.leftModule
-  letI : Module R (∀ i, TensorProduct R (M : Type (max u v)) (A i)) :=
-    Pi.module (Fin n) (fun i => TensorProduct R (M : Type (max u v)) (A i)) R
-  letI (i : Fin n) : Module R (TensorProduct R (A i) (M : Type (max u v))) :=
+  letI : Module R (∀ i, TensorProduct R (M : Type (max u v w)) (A i)) :=
+    Pi.module (Fin n) (fun i => TensorProduct R (M : Type (max u v w)) (A i)) R
+  letI (i : Fin n) : Module R (TensorProduct R (A i) (M : Type (max u v w))) :=
     Module.compHom _ (Pi.evalRingHom A i)
-  letI : Module R (∀ i, TensorProduct R (A i) (M : Type (max u v))) :=
-    Pi.module (Fin n) (fun i => TensorProduct R (A i) (M : Type (max u v))) R
-  let e₁ := piModuleFactorEquiv.{v, u} n A M
+  letI : Module R (∀ i, TensorProduct R (A i) (M : Type (max u v w))) :=
+    Pi.module (Fin n) (fun i => TensorProduct R (A i) (M : Type (max u v w))) R
+  let e₁ := piModuleFactorEquiv.{w, v, u} n A M
   let e₂ := LinearEquiv.piCongrRight fun i =>
-    TensorProduct.comm R (M : Type (max u v)) (A i)
+    TensorProduct.comm R (M : Type (max u v w)) (A i)
   exact e₁.trans e₂
 
 /-- The left-handed product-of-factors identification is computed on elements by base
 change. -/
 private lemma piModuleFactorEquiv'_apply (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v} (∀ i, A i))
+    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v w} (∀ i, A i))
     (m : M) (i : Fin n) :
-    piModuleFactorEquiv'.{v, u} n A M m i =
+    piModuleFactorEquiv'.{w, v, u} n A M m i =
       (1 : A i) ⊗ₜ[∀ j, A j] m := by
-  change TensorProduct.comm (∀ j, A j) (M : Type (max u v)) (A i)
-      (piModuleFactorEquiv.{v, u} n A M m i) = _
+  show TensorProduct.comm (∀ j, A j) (M : Type (max u v w)) (A i)
+      (piModuleFactorEquiv.{w, v, u} n A M m i) = _
   rw [piModuleFactorEquiv_apply, TensorProduct.comm_tmul]
 
 /-- The product-of-factors identification of a module, as an isomorphism of module objects. -/
 private noncomputable def piModuleFactorIso (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v} (∀ i, A i)) :
-    M ≅ (piModuleFamilyFunctor.{v, u} n A).obj
-      ((factorModuleFunctor.{v, u} n A).obj M) := by
+    [∀ i, CommRing (A i)] (M : ModuleCat.{max u v w} (∀ i, A i)) :
+    M ≅ (piModuleFamilyFunctor.{w, v, u} n A).obj
+      ((factorModuleFunctor.{w, v, u} n A).obj M) := by
   let R := ∀ i, A i
   letI : Algebra R R := Algebra.id R
   letI : Module R R := Pi.module (Fin n) A R
   letI (i : Fin n) : Algebra R (A i) := (Pi.evalRingHom A i).toAlgebra
-  letI (i : Fin n) : Module R (TensorProduct R (M : Type (max u v)) (A i)) :=
+  letI (i : Fin n) : Module R (TensorProduct R (M : Type (max u v w)) (A i)) :=
     TensorProduct.leftModule
   letI (i : Fin n) : Module R
-      (TensorProduct R (A i) (M : Type (max u v))) :=
+      (TensorProduct R (A i) (M : Type (max u v w))) :=
     Module.compHom _ (Pi.evalRingHom A i)
-  letI : Module R (∀ i, TensorProduct R (A i) (M : Type (max u v))) :=
-    Pi.module (Fin n) (fun i => TensorProduct R (A i) (M : Type (max u v))) R
-  exact (piModuleFactorEquiv'.{v, u} n A M).toModuleIso
+  letI : Module R (∀ i, TensorProduct R (A i) (M : Type (max u v w))) :=
+    Pi.module (Fin n) (fun i => TensorProduct R (A i) (M : Type (max u v w))) R
+  exact (piModuleFactorEquiv'.{w, v, u} n A M).toModuleIso
 
 /-- The left-handed product-of-factors identification is natural. -/
 private lemma piModuleFactorEquiv'_natural (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M N : ModuleCat.{max u v} (∀ i, A i))
+    [∀ i, CommRing (A i)] (M N : ModuleCat.{max u v w} (∀ i, A i))
     (f : M ⟶ N) (m : M) (i : Fin n) :
-    f.hom.baseChange (A i) (piModuleFactorEquiv'.{v, u} n A M m i) =
-      piModuleFactorEquiv'.{v, u} n A N (f.hom m) i := by
+    f.hom.baseChange (A i) (piModuleFactorEquiv'.{w, v, u} n A M m i) =
+      piModuleFactorEquiv'.{w, v, u} n A N (f.hom m) i := by
   rw [piModuleFactorEquiv'_apply, piModuleFactorEquiv'_apply]
   simp
 
 /-- The product-of-factors isomorphism of modules is natural. -/
 private lemma piModuleFactorIso_natural (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M N : ModuleCat.{max u v} (∀ i, A i))
+    [∀ i, CommRing (A i)] (M N : ModuleCat.{max u v w} (∀ i, A i))
     (f : M ⟶ N) :
-    (piModuleFactorIso.{v, u} n A M).hom ≫
-        (piModuleFamilyFunctor.{v, u} n A).map
-          ((factorModuleFunctor.{v, u} n A).map f) =
-      f ≫ (piModuleFactorIso.{v, u} n A N).hom := by
+    (piModuleFactorIso.{w, v, u} n A M).hom ≫
+        (piModuleFamilyFunctor.{w, v, u} n A).map
+          ((factorModuleFunctor.{w, v, u} n A).map f) =
+      f ≫ (piModuleFactorIso.{w, v, u} n A N).hom := by
   apply ModuleCat.hom_ext
   ext m
-  change (fun i : Fin n => f.hom.baseChange (A i)
-      (piModuleFactorEquiv'.{v, u} n A M m i)) =
-    fun i : Fin n => piModuleFactorEquiv'.{v, u} n A N (f.hom m) i
+  show (fun i : Fin n => f.hom.baseChange (A i)
+      (piModuleFactorEquiv'.{w, v, u} n A M m i)) =
+    fun i : Fin n => piModuleFactorEquiv'.{w, v, u} n A N (f.hom m) i
   funext i
-  exact piModuleFactorEquiv'_natural.{v, u} n A M N f m i
+  exact piModuleFactorEquiv'_natural.{w, v, u} n A M N f m i
 
 /-- The `i`-th factor of a product of factor modules is the `i`-th member of the family. -/
 noncomputable def piModuleFamilyFactorEquiv (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M : ∀ i, ModuleCat.{max u v} (A i)) (i : Fin n) :
-    TensorProduct (∀ j, A j) (A i) (∀ j, (M j : Type (max u v))) ≃ₗ[A i]
-      (M i : Type (max u v)) := by
+    [∀ i, CommRing (A i)] (M : ∀ i, ModuleCat.{max u v w} (A i)) (i : Fin n) :
+    TensorProduct (∀ j, A j) (A i) (∀ j, (M j : Type (max u v w))) ≃ₗ[A i]
+      (M i : Type (max u v w)) := by
   let R := ∀ j, A j
-  letI (j : Fin n) : Module R (M j) := Module.compHom (M j : Type (max u v))
+  letI (j : Fin n) : Module R (M j) := Module.compHom (M j : Type (max u v w))
     (Pi.evalRingHom A j)
-  letI : Module R (∀ j, (M j : Type (max u v))) :=
+  letI : Module R (∀ j, (M j : Type (max u v w))) :=
     inferInstance
   letI : Algebra R (A i) := (Pi.evalRingHom A i).toAlgebra
-  letI : Module R (M i : Type (max u v)) := Module.compHom (M i : Type (max u v))
+  letI : Module R (M i : Type (max u v w)) := Module.compHom (M i : Type (max u v w))
     (Pi.evalRingHom A i)
-  letI : IsScalarTower R (A i) (M i : Type (max u v)) := IsScalarTower.of_compHom R (A i)
-    (M i : Type (max u v))
-  letI : TensorProduct.CompatibleSMul R R (A i) (∀ j, (M j : Type (max u v))) :=
+  letI : IsScalarTower R (A i) (M i : Type (max u v w)) := IsScalarTower.of_compHom R (A i)
+    (M i : Type (max u v w))
+  letI : TensorProduct.CompatibleSMul R R (A i) (∀ j, (M j : Type (max u v w))) :=
     ⟨fun r a x => Quotient.sound' <| AddConGen.Rel.of _ _ <|
       TensorProduct.Eqv.of_smul _ _ _⟩
-  let f : (A i) →ₗ[A i] (∀ j, (M j : Type (max u v))) →ₗ[R]
-      (M i : Type (max u v)) := {
+  let f : (A i) →ₗ[A i] (∀ j, (M j : Type (max u v w))) →ₗ[R]
+      (M i : Type (max u v w)) := {
     toFun := fun a => {
       toFun := fun x => a • x i
       map_add' x y := by simp [Pi.add_apply]
@@ -528,18 +530,18 @@ noncomputable def piModuleFamilyFactorEquiv (n : ℕ) (A : Fin n → Type u)
     map_add' a b := LinearMap.ext fun x => by simp [add_smul]
     map_smul' a b := LinearMap.ext fun x => by simp [mul_smul] }
   let e := TensorProduct.AlgebraTensorModule.lift f
-  let g : (M i : Type (max u v)) →ₗ[A i]
-      TensorProduct R (A i) (∀ j, (M j : Type (max u v))) := {
+  let g : (M i : Type (max u v w)) →ₗ[A i]
+      TensorProduct R (A i) (∀ j, (M j : Type (max u v w))) := {
     toFun := fun x => (1 : A i) ⊗ₜ[R]
-      (Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i x)
+      (Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i x)
     map_add' x y := by rw [Pi.single_add, TensorProduct.tmul_add]
     map_smul' := by
       intro a x
       let r : R := Pi.single (M := fun j : Fin n => A j) i a
-      have hsingle : (Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i (a • x) :
-          ∀ j : Fin n, (M j : Type (max u v))) =
+      have hsingle : (Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i (a • x) :
+          ∀ j : Fin n, (M j : Type (max u v w))) =
           (Pi.single (M := fun j : Fin n => A j) i a) •
-            Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i x := by
+            Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i x := by
         ext j
         by_cases h : j = i
         · subst j
@@ -547,17 +549,17 @@ noncomputable def piModuleFamilyFactorEquiv (n : ℕ) (A : Fin n → Type u)
         · simp [Pi.single_eq_of_ne h]
       calc
         (1 : A i) ⊗ₜ[R]
-            (Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i (a • x) :
-              ∀ j, (M j : Type (max u v))) =
+            (Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i (a • x) :
+              ∀ j, (M j : Type (max u v w))) =
             (1 : A i) ⊗ₜ[R] (r •
-              Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i x) := by congr 1
+              Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i x) := by congr 1
         _ = r • ((1 : A i) ⊗ₜ[R]
-            Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i x) := by
+            Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i x) := by
               rw [TensorProduct.tmul_smul]
         _ = a • ((1 : A i) ⊗ₜ[R]
-            Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i x) := by
+            Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i x) := by
           change (r i) • ((1 : A i) ⊗ₜ[R]
-            Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i x) = _
+            Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i x) = _
           simp [r] }
   refine {
     toFun := e
@@ -567,13 +569,16 @@ noncomputable def piModuleFamilyFactorEquiv (n : ℕ) (A : Fin n → Type u)
     map_add' := e.map_add
     map_smul' := e.map_smul }
   · intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero =>
+      change g (e (0 : TensorProduct R (A i) (∀ j, (M j : Type (max u v w))))) = 0
+      simp [e, g]
     | tmul a y =>
       simp only [e, g, LinearMap.coe_mk,
         AddHom.coe_mk]
       let r : R := Pi.single (M := fun j : Fin n => A j) i a
-      have hsingle : (Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i
-            (a • y i) : ∀ j : Fin n, (M j : Type (max u v))) =
+      have hsingle : (Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i
+            (a • y i) : ∀ j : Fin n, (M j : Type (max u v w))) =
           (Pi.single (M := fun j : Fin n => A j) i a) • y := by
         ext j
         by_cases h : j = i
@@ -582,7 +587,7 @@ noncomputable def piModuleFamilyFactorEquiv (n : ℕ) (A : Fin n → Type u)
         · simp [Pi.single_eq_of_ne h]
       calc
         (1 : A i) ⊗ₜ[R]
-            (Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i (a • y i)) =
+            (Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i (a • y i)) =
             (1 : A i) ⊗ₜ[R] (r • y) := by rw [hsingle]
         _ = r • ((1 : A i) ⊗ₜ[R] y) := by rw [TensorProduct.tmul_smul]
         _ = a ⊗ₜ[R] y := by
@@ -593,43 +598,43 @@ noncomputable def piModuleFamilyFactorEquiv (n : ℕ) (A : Fin n → Type u)
   · intro x
     change (TensorProduct.AlgebraTensorModule.lift f)
       ((1 : A i) ⊗ₜ[R]
-        (Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i x)) = x
+        (Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i x)) = x
     rw [TensorProduct.AlgebraTensorModule.lift_tmul]
     change (1 : A i) •
-      (Pi.single (M := fun j : Fin n => (M j : Type (max u v))) i x) i = x
+      (Pi.single (M := fun j : Fin n => (M j : Type (max u v w))) i x) i = x
     rw [Pi.single_eq_same]
     exact one_smul _ _
 
 /-- The factor identification sends `a ⊗ x` to `a • x i`. -/
 lemma piModuleFamilyFactorEquiv_tmul (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M : ∀ i, ModuleCat.{max u v} (A i)) (i : Fin n)
-    (a : A i) (x : ∀ j, (M j : Type (max u v))) :
-    piModuleFamilyFactorEquiv.{v, u} n A M i (a ⊗ₜ[∀ j, A j] x) = a • x i := by
+    [∀ i, CommRing (A i)] (M : ∀ i, ModuleCat.{max u v w} (A i)) (i : Fin n)
+    (a : A i) (x : ∀ j, (M j : Type (max u v w))) :
+    piModuleFamilyFactorEquiv.{w, v, u} n A M i (a ⊗ₜ[∀ j, A j] x) = a • x i := by
   let R := ∀ j, A j
-  let (j : Fin n) : Module R (M j) := Module.compHom (M j : Type (max u v))
+  let (j : Fin n) : Module R (M j) := Module.compHom (M j : Type (max u v w))
     (Pi.evalRingHom A j)
-  let : Module R (∀ j, (M j : Type (max u v))) := inferInstance
+  let : Module R (∀ j, (M j : Type (max u v w))) := inferInstance
   let : Algebra R (A i) := (Pi.evalRingHom A i).toAlgebra
-  let : Module R (M i : Type (max u v)) := Module.compHom (M i : Type (max u v))
+  let : Module R (M i : Type (max u v w)) := Module.compHom (M i : Type (max u v w))
     (Pi.evalRingHom A i)
-  let : IsScalarTower R (A i) (M i : Type (max u v)) :=
-    IsScalarTower.of_compHom R (A i) (M i : Type (max u v))
-  let : TensorProduct.CompatibleSMul R R (A i) (∀ j, (M j : Type (max u v))) :=
+  let : IsScalarTower R (A i) (M i : Type (max u v w)) :=
+    IsScalarTower.of_compHom R (A i) (M i : Type (max u v w))
+  let : TensorProduct.CompatibleSMul R R (A i) (∀ j, (M j : Type (max u v w))) :=
     ⟨fun r a x => Quotient.sound' <| AddConGen.Rel.of _ _ <|
       TensorProduct.Eqv.of_smul _ _ _⟩
   unfold piModuleFamilyFactorEquiv
-  change (TensorProduct.AlgebraTensorModule.lift _) (a ⊗ₜ[∀ j, A j] x) = _
+  show (TensorProduct.AlgebraTensorModule.lift _) (a ⊗ₜ[∀ j, A j] x) = _
   rw [TensorProduct.AlgebraTensorModule.lift_tmul]
   rfl
 
 /-- The factor identification is compatible with a family of linear maps. -/
 private lemma piModuleFamilyFactorEquiv_map_tmul (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M N : ∀ i, ModuleCat.{max u v} (A i))
+    [∀ i, CommRing (A i)] (M N : ∀ i, ModuleCat.{max u v w} (A i))
     (f : ∀ i, M i ⟶ N i) (i : Fin n) (a : A i)
-    (x : ∀ j, (M j : Type (max u v))) :
-    piModuleFamilyFactorEquiv.{v, u} n A N i
+    (x : ∀ j, (M j : Type (max u v w))) :
+    piModuleFamilyFactorEquiv.{w, v, u} n A N i
         (a ⊗ₜ[∀ j, A j] (fun j => (f j).hom (x j))) =
-      (f i).hom (piModuleFamilyFactorEquiv.{v, u} n A M i
+      (f i).hom (piModuleFamilyFactorEquiv.{w, v, u} n A M i
         (a ⊗ₜ[∀ j, A j] x)) := by
   rw [piModuleFamilyFactorEquiv_tmul, piModuleFamilyFactorEquiv_tmul]
   exact (f i).hom.map_smul a (x i) |>.symm
@@ -637,33 +642,40 @@ private lemma piModuleFamilyFactorEquiv_map_tmul (n : ℕ) (A : Fin n → Type u
 /-- The `i`-th factor of a product of factor modules is the `i`-th member of the family, as an
 isomorphism of module objects. -/
 private noncomputable def piModuleFamilyFactorIso (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M : ∀ i, ModuleCat.{max u v} (A i)) (i : Fin n) :
-    (factorModuleFunctor.{v, u} n A).obj
-      ((piModuleFamilyFunctor.{v, u} n A).obj M) i ≅ M i :=
-  (piModuleFamilyFactorEquiv.{v, u} n A M i).toModuleIso
+    [∀ i, CommRing (A i)] (M : ∀ i, ModuleCat.{max u v w} (A i)) (i : Fin n) :
+    (factorModuleFunctor.{w, v, u} n A).obj
+      ((piModuleFamilyFunctor.{w, v, u} n A).obj M) i ≅ M i :=
+  (piModuleFamilyFactorEquiv.{w, v, u} n A M i).toModuleIso
 
 /-- The factor isomorphism of a product of modules is natural. -/
 private lemma piModuleFamilyFactorIso_natural (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (M N : ∀ i, ModuleCat.{max u v} (A i))
+    [∀ i, CommRing (A i)] (M N : ∀ i, ModuleCat.{max u v w} (A i))
     (f : ∀ i, M i ⟶ N i) (i : Fin n) :
-    ((factorModuleFunctor.{v, u} n A).map
-      ((piModuleFamilyFunctor.{v, u} n A).map f) i) ≫
-        (piModuleFamilyFactorIso.{v, u} n A N i).hom =
-      (piModuleFamilyFactorIso.{v, u} n A M i).hom ≫ f i := by
+    ((factorModuleFunctor.{w, v, u} n A).map
+      ((piModuleFamilyFunctor.{w, v, u} n A).map f) i) ≫
+        (piModuleFamilyFactorIso.{w, v, u} n A N i).hom =
+      (piModuleFamilyFactorIso.{w, v, u} n A M i).hom ≫ f i := by
   apply ModuleCat.hom_ext
   ext x
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero =>
+    exact (map_zero (ModuleCat.Hom.hom
+      ((factorModuleFunctor.{w, v, u} n A).map
+        ((piModuleFamilyFunctor.{w, v, u} n A).map f) i ≫
+        (piModuleFamilyFactorIso.{w, v, u} n A N i).hom))).trans
+      (map_zero (ModuleCat.Hom.hom
+        ((piModuleFamilyFactorIso.{w, v, u} n A M i).hom ≫ f i))).symm
   | tmul a y =>
-    change piModuleFamilyFactorEquiv.{v, u} n A N i
+    show piModuleFamilyFactorEquiv.{w, v, u} n A N i
         ((a ⊗ₜ[∀ j, A j] fun j => (f j).hom (y j))) = _
-    exact piModuleFamilyFactorEquiv_map_tmul.{v, u} n A M N f i a y
+    exact piModuleFamilyFactorEquiv_map_tmul.{w, v, u} n A M N f i a y
   | add x y hx hy =>
     let L := ModuleCat.Hom.hom
-      ((factorModuleFunctor.{v, u} n A).map
-        ((piModuleFamilyFunctor.{v, u} n A).map f) i ≫
-        (piModuleFamilyFactorIso.{v, u} n A N i).hom)
+      ((factorModuleFunctor.{w, v, u} n A).map
+        ((piModuleFamilyFunctor.{w, v, u} n A).map f) i ≫
+        (piModuleFamilyFactorIso.{w, v, u} n A N i).hom)
     let R := ModuleCat.Hom.hom
-      ((piModuleFamilyFactorIso.{v, u} n A M i).hom ≫ f i)
+      ((piModuleFamilyFactorIso.{w, v, u} n A M i).hom ≫ f i)
     calc
       L (x + y) = L x + L y := map_add L x y
       _ = R x + R y := by rw [hx, hy]
@@ -673,13 +685,13 @@ private lemma piModuleFamilyFactorIso_natural (n : ℕ) (A : Fin n → Type u)
 the factors. -/
 private noncomputable def moduleProductEquivalence (n : ℕ) (A : Fin n → Type u)
     [∀ i, CommRing (A i)] :
-    ModuleCat.{max u v} (∀ i, A i) ≌ (∀ i, ModuleCat.{max u v} (A i)) :=
-  CategoryTheory.Equivalence.mk (factorModuleFunctor.{v, u} n A)
-    (piModuleFamilyFunctor.{v, u} n A)
-    (NatIso.ofComponents (piModuleFactorIso.{v, u} n A)
-      (by intros M N f; exact (piModuleFactorIso_natural.{v, u} n A M N f).symm))
+    ModuleCat.{max u v w} (∀ i, A i) ≌ (∀ i, ModuleCat.{max u v w} (A i)) :=
+  CategoryTheory.Equivalence.mk (factorModuleFunctor.{w, v, u} n A)
+    (piModuleFamilyFunctor.{w, v, u} n A)
+    (NatIso.ofComponents (piModuleFactorIso.{w, v, u} n A)
+      (by intros M N f; exact (piModuleFactorIso_natural.{w, v, u} n A M N f).symm))
     (NatIso.ofComponents
-      (fun M => CategoryTheory.Pi.isoMk (piModuleFamilyFactorIso.{v, u} n A M))
-      (by intros M N f; funext i; exact piModuleFamilyFactorIso_natural.{v, u} n A M N f i))
+      (fun M => CategoryTheory.Pi.isoMk (piModuleFamilyFactorIso.{w, v, u} n A M))
+      (by intros M N f; funext i; exact piModuleFamilyFactorIso_natural.{w, v, u} n A M N f i))
 
 end AdequateFunctor

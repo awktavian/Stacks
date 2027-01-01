@@ -107,7 +107,7 @@ structure WellNighAffineChart (𝒳 : AlgebraicStacks.{u, w} B S hS) where
     yoneda.map s ≫ φ = yoneda.map t ≫ φ →
       ∃ g : 𝒳.val.val ⥤ᵇ (fibredCategory B S hS W.obj).val,
         BasedFunctor.comp chart.hom.hom g =
-          BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS φ).val.hom
+          BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS φ).1.hom
 
 variable {B S hS}
 
@@ -204,9 +204,9 @@ theorem nonempty_wellNighAffineChart (𝒳 : AlgebraicStacks.{u, w} B S hS)
     exact isFiniteLocallyFree_of_yonedaMap B S hS g
   -- lifting of the identity along the inverse of the comparison to the chart
   have hv : ∀ z : (schemeFibredCategory B S hS U).val.obj,
-      𝒳.val.val.p.IsHomLift (𝟙 z.left) (P.extends_f.val.inv.app z) := fun z => by
-    have : 𝒳.val.val.p.IsHomLift (𝟙 z.left) (P.extends_f.val.app z).hom := P.extends_f.property z
-    exact IsHomLift.lift_id_inv 𝒳.val.val.p z.left (P.extends_f.val.app z)
+      𝒳.val.val.p.IsHomLift (𝟙 z.left) (P.extends_f.1.inv.app z) := fun z => by
+    have : 𝒳.val.val.p.IsHomLift (𝟙 z.left) (P.extends_f.1.app z).hom := P.extends_f.2 z
+    exact IsHomLift.lift_id_inv 𝒳.val.val.p z.left (P.extends_f.1.app z)
   -- the projection to the quotient stack takes `eqToHom` to a lift of the identity
   have hqe : ∀ {x y : (fibredCategory B S hS P.groupoid.objects.obj).val.obj} (h : x = y) {T},
       (fibredCategory B S hS P.groupoid.objects.obj).val.p.obj x = T →
@@ -242,24 +242,23 @@ theorem nonempty_wellNighAffineChart (𝒳 : AlgebraicStacks.{u, w} B S hS)
       ⟨r.left, Discrete.mk r.hom⟩
     have h₁ : P.sourcePresentation.hom.functor.obj
         ((schemeFibredCategoryMap B S hS s).hom.obj r) =
-        (associatedMap B S hS P.groupoid.source.hom).val.hom.obj a := by
+        (associatedMap B S hS P.groupoid.source.hom).1.hom.obj a := by
       rw [hsG]
       rfl
-    have h₂ : (associatedMap B S hS P.groupoid.target.hom).val.hom.obj a =
+    have h₂ : (associatedMap B S hS P.groupoid.target.hom).1.hom.obj a =
         P.sourcePresentation.hom.functor.obj
           ((schemeFibredCategoryMap B S hS t).hom.obj r) := by
       rw [htG]
       rfl
-    refine ⟨P.extends_f.val.inv.app _ ≫
+    refine ⟨P.extends_f.1.inv.app _ ≫
       P.canonicalMap.toFunctor.map ((Stack.quotientStackProjection P.groupoid).toFunctor.map
           (eqToHom h₁) ≫
         (quotientStackTwoArrow P.groupoid).app a ≫
         (Stack.quotientStackProjection P.groupoid).toFunctor.map (eqToHom h₂)) ≫
-      P.extends_f.val.hom.app _, ?_⟩
+      P.extends_f.1.hom.app _, ?_⟩
     let z₁ := (schemeFibredCategoryMap B S hS s).hom.obj r
     let z₂ := (schemeFibredCategoryMap B S hS t).hom.obj r
-    have hv₃ : 𝒳.val.val.p.IsHomLift (𝟙 r.left) (P.extends_f.val.hom.app
-        z₂) := P.extends_f.property z₂
+    have hv₃ : 𝒳.val.val.p.IsHomLift (𝟙 r.left) (P.extends_f.1.hom.app z₂) := P.extends_f.2 z₂
     have hq₂ : (Stack.quotientStack P.groupoid).p.IsHomLift (𝟙 r.left)
         ((quotientStackTwoArrow P.groupoid).app a) :=
       (quotientStackTwoArrow P.groupoid).isHomLift' a
@@ -276,7 +275,7 @@ theorem nonempty_wellNighAffineChart (𝒳 : AlgebraicStacks.{u, w} B S hS)
           (quotientStackTwoArrow P.groupoid).app a ≫
           (Stack.quotientStackProjection P.groupoid).toFunctor.map (eqToHom h₂))) :=
       Functor.isHomLift_map_of_comp_eq P.canonicalMap.w (𝟙 r.left) _
-    change 𝒳.val.val.p.IsHomLift (𝟙 r.left) _
+    show 𝒳.val.val.p.IsHomLift (𝟙 r.left) _
     exact @IsHomLift.comp_of_lift_id _ _ _ _ 𝒳.val.val.p r.left _ _ _ _ _ (hv z₁)
       (@IsHomLift.comp_of_lift_id _ _ _ _ 𝒳.val.val.p r.left _ _ _ _ _ hc hv₃)
   · -- descent along the canonical morphism, an equivalence by Stacks 04WY, and Stacks 0DUH
@@ -284,7 +283,7 @@ theorem nonempty_wellNighAffineChart (𝒳 : AlgebraicStacks.{u, w} B S hS)
     let φ' : P.groupoid.objects ⟶ W := ObjectProperty.homMk φ
     have hφ' : P.groupoid.target ≫ φ' = P.groupoid.source ≫ φ' := by
       apply ObjectProperty.hom_ext
-      change P.groupoid.target.hom ≫ φ = P.groupoid.source.hom ≫ φ
+      show P.groupoid.target.hom ≫ φ = P.groupoid.source.hom ≫ φ
       rw [hsG, htG]
       exact hφ.symm
     let D := quotientStackOfInvariant P.groupoid φ' hφ'
@@ -295,7 +294,7 @@ theorem nonempty_wellNighAffineChart (𝒳 : AlgebraicStacks.{u, w} B S hS)
     refine Functor.IsFiberedInSets.eq_of_obj_eq _ _ _ _
       (BasedFunctor.comp f.hom.hom (BasedFunctor.comp ⟨E.inv, E.inv_over⟩ D)).w
       (BasedFunctor.comp (sliceElementsComparison B S hS U)
-        (associatedMap B S hS φ).val.hom).w (fun z => ?_)
+        (associatedMap B S hS φ).1.hom).w (fun z => ?_)
     have hproj := congrArg
       (fun L : (fibredCategory B S hS P.groupoid.objects.obj).val ⥤ᵇ
           (fibredCategory B S hS W.obj).val => L.obj (P.sourcePresentation.hom.functor.obj z))
@@ -304,18 +303,18 @@ theorem nonempty_wellNighAffineChart (𝒳 : AlgebraicStacks.{u, w} B S hS)
     let y := (Stack.quotientStackProjection P.groupoid).toFunctor.obj
       (P.sourcePresentation.hom.functor.obj z)
     have h₁ : (Stack.quotientStack P.groupoid).p.IsHomLift (𝟙 z.left)
-        (E.inv.map (P.extends_f.val.inv.app z)) :=
+        (E.inv.map (P.extends_f.1.inv.app z)) :=
       Functor.isHomLift_map_of_comp_eq E.inv_over (𝟙 z.left) _
     have hx : (Stack.quotientStack P.groupoid).p.obj
         ((P.canonicalMap.toFunctor ⋙ E.inv).obj y) = z.left := by
-      change ((P.canonicalMap.toFunctor ⋙ E.inv) ⋙ (Stack.quotientStack P.groupoid).p).obj y = _
+      show ((P.canonicalMap.toFunctor ⋙ E.inv) ⋙ (Stack.quotientStack P.groupoid).p).obj y = _
       rw [Functor.assoc, E.inv_over, P.canonicalMap.w]
       rfl
     have h₂ : (Stack.quotientStack P.groupoid).p.IsHomLift (𝟙 z.left) (E.unitIso.app y).hom :=
       (congrArg (fun T => (Stack.quotientStack P.groupoid).p.IsHomLift (𝟙 T)
         (E.unitIso.app y).hom) hx).mp (E.unit_vertical y)
     exact obj_eq_of_isHomLift_id_fibredCategory D
-      (E.inv.map (P.extends_f.val.inv.app z) ≫ (E.unitIso.app y).hom) (T := z.left)
+      (E.inv.map (P.extends_f.1.inv.app z) ≫ (E.unitIso.app y).hom) (T := z.left)
       (@IsHomLift.comp_of_lift_id _ _ _ _ (Stack.quotientStack P.groupoid).p z.left _ _ _ _ _
         h₁ h₂)
 

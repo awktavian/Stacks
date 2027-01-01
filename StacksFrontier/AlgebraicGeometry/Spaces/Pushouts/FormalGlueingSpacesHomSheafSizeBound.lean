@@ -62,16 +62,6 @@ namespace AlgebraicGeometry.Space.FormalGlueingSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Discrete limits of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasLimitsOfShape_discrete_presheaf_HomSheafSizeBound
-    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-local instance (priority := high) hasBinaryProducts_presheaf_HomSheafSizeBound :
-    HasBinaryProducts ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  hasLimitsOfShape_discrete_presheaf_HomSheafSizeBound _
-
 /-! ### The affine line over `S` in the site -/
 
 section AffineLine
@@ -133,22 +123,22 @@ theorem hom_ext_of_restrictions (D : FormalGlueingSituation B S hS)
   have hR : (restrictionDiagram D).map a'.hom = (restrictionDiagram D).map b'.hom := by
     refine Comma.hom_ext _ _ (Over.OverMorphism.ext (pullback.hom_ext ?_ ?_))
       (Over.OverMorphism.ext (pullback.hom_ext ?_ ?_))
-    · change ((Over.pullback D.U.ι).map a'.hom).left ≫ _ =
+    · show ((Over.pullback D.U.ι).map a'.hom).left ≫ _ =
         ((Over.pullback D.U.ι).map b'.hom).left ≫ _
       rw [overPullback_map_left_comp_fst, overPullback_map_left_comp_fst]
       refine prod.hom_ext ?_ ?_
       · simpa [a', b', X₁, X₂] using hU
       · simp [a', b', X₁, X₂]
-    · change ((Over.pullback D.U.ι).map a'.hom).left ≫ _ =
+    · show ((Over.pullback D.U.ι).map a'.hom).left ≫ _ =
         ((Over.pullback D.U.ι).map b'.hom).left ≫ _
       rw [overPullback_map_left_comp_snd, overPullback_map_left_comp_snd]
-    · change ((Over.pullback D.f).map a'.hom).left ≫ _ =
+    · show ((Over.pullback D.f).map a'.hom).left ≫ _ =
         ((Over.pullback D.f).map b'.hom).left ≫ _
       rw [overPullback_map_left_comp_fst, overPullback_map_left_comp_fst]
       refine prod.hom_ext ?_ ?_
       · simpa [a', b', X₁, X₂] using hY
       · simp [a', b', X₁, X₂]
-    · change ((Over.pullback D.f).map a'.hom).left ≫ _ =
+    · show ((Over.pullback D.f).map a'.hom).left ≫ _ =
         ((Over.pullback D.f).map b'.hom).left ≫ _
       rw [overPullback_map_left_comp_snd, overPullback_map_left_comp_snd]
   have key : a' = b' := by
@@ -206,7 +196,7 @@ theorem exists_legBound (D : FormalGlueingSituation B S hS)
   obtain ⟨A, c, hcs, hce⟩ := hQ.exists_atlas
   let r : yoneda.obj A ⟶ P := c ≫ pullback.fst π j
   obtain ⟨M, m₁, m₂, hM⟩ := exists_isPullback_yoneda D.algebraicSpace_X x (r ≫ π)
-  refine ⟨((BigFppfOver.toScheme B S hS).obj M).size, M.left.property, ?_⟩
+  refine ⟨((BigFppfOver.toScheme B S hS).obj M).size, M.left.2, ?_⟩
   intro V v hv W p q hpb
   obtain ⟨E, f₁, s, hE⟩ := exists_isPullback_yoneda D.algebraicSpace_X (yoneda.map v ≫ x) (r ≫ π)
   -- the object `E` maps to `W`, and is `W ×_P A`

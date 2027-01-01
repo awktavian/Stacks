@@ -17,8 +17,7 @@ Y' --g--> Y
 be a cartesian square of algebraic spaces over a scheme `S` contained in a big fppf site `B`,
 with `g` étale.  The two sides of the ordinary statement of Stacks 03LX for the direct image of
 modules are transports of `𝒪_X`-modules along the two composite functors of sheaves of sets
-around the square, and
-`StacksFrontier/AlgebraicGeometry/Spaces/ModulePushforwardEtaleBaseChange.lean`
+around the square, and `StacksFrontier/AlgebraicGeometry/Spaces/ModulePushforwardEtaleBaseChange.lean`
 reduces that statement to a single compatibility of the structure maps of Stacks 03G8: that
 `(f')^♯` corresponds, under the sheaf-of-sets base-change isomorphism of Stacks 03LR, part (1),
 to the étale restriction of `f^♯`.  It carries that compatibility as the named hypothesis
@@ -150,7 +149,7 @@ restriction of the inverse counit of the comparison equivalence of Stacks 03G1: 
 the associator and the comparison of the two composite restriction functors all have identity
 components. -/
 theorem smallEtaleSetRestrictionConjIso_hom_app (h : U ⟶ V) (hh : IsEtale B S hS h.hom)
-    (P : Sheaf (SmallEtale.topology B S hS V.obj) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS V.1) (Type u)) :
     (smallEtaleSetRestrictionConjIso B S hS h hh).hom.app P =
       (smallEtaleSetRestriction B S hS h hh).map
         ((smallEtaleComparisonRestriction B S hS V).asEquivalence.counitIso.inv.app P) := rfl
@@ -158,7 +157,7 @@ theorem smallEtaleSetRestrictionConjIso_hom_app (h : U ⟶ V) (hh : IsEtale B S 
 /-- The inverse comparison is restriction of the counit of the comparison equivalence of
 Stacks 03G1. -/
 theorem smallEtaleSetRestrictionConjIso_inv_app (h : U ⟶ V) (hh : IsEtale B S hS h.hom)
-    (P : Sheaf (SmallEtale.topology B S hS V.obj) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS V.1) (Type u)) :
     (smallEtaleSetRestrictionConjIso B S hS h hh).inv.app P =
       (smallEtaleSetRestriction B S hS h hh).map
         ((smallEtaleComparisonRestriction B S hS V).asEquivalence.counitIso.hom.app P) := rfl
@@ -181,7 +180,7 @@ recorded, because neither is used below — what is used is its single component
 supply that lemma as `CategoryTheory.unit_mateEquiv_symm`; the term below is not definitionally
 the mate so adopting it means redoing that proof. -/
 noncomputable def smallEtaleSetRestrictionConjMate (h : U ⟶ V) (hh : IsEtale B S hS h.hom)
-    (P : Sheaf (SmallEtale.topology B S hS V.obj) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS V.1) (Type u)) :
     (smallEtaleComparisonRestriction B S hS U).asEquivalence.inverse.obj
         ((smallEtaleSetRestriction B S hS h hh).obj P) ⟶
       (spacesEtaleSetRestriction B S hS h hh).obj
@@ -202,7 +201,7 @@ obtained from a chart `U'` of `U`, it is the identity of the sections of `P`.  T
 naturality of the counit at `U` together with the triangle identity, the remaining factor being
 `AlgebraicGeometry.Space.smallEtaleSetRestrictionConjIso_hom_app`. -/
 theorem smallEtaleSetRestrictionConjMate_counit (h : U ⟶ V) (hh : IsEtale B S hS h.hom)
-    (P : Sheaf (SmallEtale.topology B S hS V.obj) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS V.1) (Type u)) :
     (smallEtaleComparisonRestriction B S hS U).map
           (smallEtaleSetRestrictionConjMate B S hS h hh P) ≫
         (smallEtaleSetRestriction B S hS h hh).map
@@ -246,7 +245,7 @@ end Conj
 /-- The counit of the comparison equivalence of Stacks 03G1 is injective on sections: it is an
 isomorphism of sheaves of sets. -/
 theorem counitIso_app_injective (X : AlgebraicSpaces B S hS)
-    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (T : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (T : (SmallEtale B S hS X.1)ᵒᵖ)
     {a b : ((smallEtaleComparisonRestriction B S hS X).obj
         ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj P)).obj.obj T}
     (hab : ((smallEtaleComparisonRestriction B S hS X).asEquivalence.counitIso.hom.app
@@ -275,7 +274,7 @@ This is `AlgebraicGeometry.Space.chartProjection_structureMapApp` transported fr
 Kan-extension form of the direct image to the form the structure map is stated in, by
 `AlgebraicGeometry.Space.restriction_map_ranIso_inv_comp_counitIso`. -/
 theorem counitIso_hom_app_structureSharpSet {U V : AlgebraicSpaces B S hS} (h : U ⟶ V)
-    (W : SmallEtale B S hS V.obj)
+    (W : SmallEtale B S hS V.1)
     (j : StructuredArrow (op (chartBaseChange B S hS h W)) (comparisonFunctor B S hS U).op)
     (x : (structureSetSheaf B S hS V).obj.obj (op W)) :
     ((smallEtaleComparisonRestriction B S hS U).asEquivalence.counitIso.hom.app
@@ -374,7 +373,7 @@ cartesian projections agree by
 `AlgebraicGeometry.Space.spacesEtaleBaseChangeSquare_projection`, and spaces-étale
 postcomposition leaves the underlying algebraic spaces and morphisms unchanged. -/
 theorem chartBaseChangeMap_baseChangeSquare (sq : IsPullback i f' f g)
-    (hg : IsEtale B S hS g.hom) (hi : IsEtale B S hS i.hom) (V : SmallEtale B S hS Y'.obj)
+    (hg : IsEtale B S hS g.hom) (hi : IsEtale B S hS i.hom) (V : SmallEtale B S hS Y'.1)
     (k : StructuredArrow (op (chartBaseChange B S hS f' V))
       (comparisonFunctor B S hS X').op) :
     chartBaseChangeMap B S hS f ((smallEtalePostcomp B S hS g hg).obj V)
@@ -409,7 +408,7 @@ theorem chartBaseChangeMap_baseChangeSquare (sq : IsPullback i f' f g)
 /-- Pullback of regular functions along the two chart morphisms of
 `AlgebraicGeometry.Space.chartBaseChangeMap_baseChangeSquare` agree. -/
 theorem chartPullback_baseChangeSquare (sq : IsPullback i f' f g)
-    (hg : IsEtale B S hS g.hom) (hi : IsEtale B S hS i.hom) (V : SmallEtale B S hS Y'.obj)
+    (hg : IsEtale B S hS g.hom) (hi : IsEtale B S hS i.hom) (V : SmallEtale B S hS Y'.1)
     (k : StructuredArrow (op (chartBaseChange B S hS f' V))
       (comparisonFunctor B S hS X').op)
     (x : (structureSetSheaf B S hS Y').obj.obj (op V)) :
@@ -449,7 +448,7 @@ theorem spacesSetPushforwardBaseChangeIso_hom_app (sq : IsPullback i f' f g)
 cancel: they are the restriction along small étale postcomposition with `g` of the two sides of
 the triangle identity of the comparison equivalence of Stacks 03G1 at `Y`. -/
 theorem smallEtaleSetRestrictionConjIso_unit_cancel (hg : IsEtale B S hS g.hom)
-    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     (spacesEtaleSetRestriction B S hS g hg ⋙
           smallEtaleComparisonRestriction B S hS Y').map
         ((smallEtaleComparisonRestriction B S hS Y).asEquivalence.unitIso.hom.app
@@ -478,7 +477,7 @@ its conjugate.  Composition and `CategoryTheory.Category.assoc` are pointwise in
 categories, so this holds by `rfl`. -/
 theorem smallEtaleSetPushforwardBaseChangeIso_hom_app_split (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom) (hi : IsEtale B S hS i.hom)
-    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     (smallEtaleSetPushforwardBaseChangeIso B S hS i f' f g sq hg).hom.app P =
       ((smallEtaleDirectImage B S hS f').map
             ((smallEtaleSetRestrictionConjIso B S hS i hi).hom.app P) ≫
@@ -509,7 +508,7 @@ The two conjugation comparisons at `Y` cancel against the comparison of the rest
 factors are, on sections, exactly that comparison followed by the spaces-étale statement. -/
 theorem smallEtaleSetPushforwardBaseChangeIso_hom_app (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom) (hi : IsEtale B S hS i.hom)
-    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS Y'.obj)
+    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y'.1)
     (w : ((smallEtaleSetRestriction B S hS i hi ⋙
         smallEtaleDirectImage B S hS f').obj P).obj.obj (op V)) :
     ((smallEtaleSetPushforwardBaseChangeIso B S hS i f' f g sq hg).hom.app P).hom.app
@@ -687,17 +686,17 @@ variable {X X' Y Y' : AlgebraicSpaces B S hS}
 /-- The comparison of the étale restriction of the structure sheaf with the structure sheaf is
 the identity on underlying sheaves of sets. -/
 theorem ringSheafMap_etaleStructureRingIso_inv (hi : IsEtale B S hS i.hom) :
-    (sheafCompose (SmallEtale.topology B S hS X'.obj) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS X'.1) (forget RingCat.{u})).map
         (etaleStructureRingIso B S hS i hi).inv =
       𝟙 (structureSetSheaf B S hS X') := rfl
 
 /-- The comparison of `f'_*𝒪_{X'}` with the iterated transport of `𝒪_X` is the identity on
 underlying sheaves of sets: it is the direct image of the previous comparison. -/
 theorem ringSheafMap_etaleBaseChangeRingComparison_inv (hi : IsEtale B S hS i.hom) :
-    (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map
         (etaleBaseChangeRingComparison B S hS i f' hi).inv =
       𝟙 ((smallEtaleDirectImage B S hS f').obj (structureSetSheaf B S hS X')) :=
-  (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS Y'.obj)
+  (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS Y'.1)
     (smallEtaleDirectImage B S hS f')
     (etaleStructureRingIso B S hS i hi).inv).trans
     ((congrArg (smallEtaleDirectImage B S hS f').map
@@ -707,7 +706,7 @@ theorem ringSheafMap_etaleBaseChangeRingComparison_inv (hi : IsEtale B S hS i.ho
 /-- The comparison of the iterated transport of `𝒪_X` with the transport along the composite is
 the identity on underlying sheaves of sets. -/
 theorem ringSheafMap_etaleBaseChangeRingCompIso_hom (hi : IsEtale B S hS i.hom) :
-    (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map
         (etaleBaseChangeRingCompIso B S hS i f' hi).hom =
       𝟙 ((smallEtaleDirectImage B S hS f').obj (structureSetSheaf B S hS X')) :=
   Sheaf.hom_ext_sections fun _ _ ↦ rfl
@@ -716,20 +715,20 @@ theorem ringSheafMap_etaleBaseChangeRingCompIso_hom (hi : IsEtale B S hS i.hom) 
 underlying sheaves of sets the two ring comparisons it is composed of are identities, so it is
 `AlgebraicGeometry.Space.structureSharpSet` of `f'`. -/
 theorem ringSheafMap_baseChangeStructureSharp (hi : IsEtale B S hS i.hom) :
-    (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map
         (baseChangeStructureSharp B S hS i f' hi) =
       structureSharpSet B S hS f' :=
-  ((sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map_comp
+  ((sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map_comp
       (structureSharp B S hS f' ≫ (etaleBaseChangeRingComparison B S hS i f' hi).inv)
       (etaleBaseChangeRingCompIso B S hS i f' hi).hom).trans
-    (((congrArg (fun m ↦ (sheafCompose (SmallEtale.topology B S hS Y'.obj)
+    (((congrArg (fun m ↦ (sheafCompose (SmallEtale.topology B S hS Y'.1)
             (forget RingCat.{u})).map
           (structureSharp B S hS f' ≫ (etaleBaseChangeRingComparison B S hS i f' hi).inv) ≫ m)
         (ringSheafMap_etaleBaseChangeRingCompIso_hom B S hS i f' hi)).trans
-      (Category.comp_id ((sheafCompose (SmallEtale.topology B S hS Y'.obj)
+      (Category.comp_id ((sheafCompose (SmallEtale.topology B S hS Y'.1)
         (forget RingCat.{u})).map
         (structureSharp B S hS f' ≫ (etaleBaseChangeRingComparison B S hS i f' hi).inv)))).trans
-      (((sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map_comp
+      (((sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map_comp
           (structureSharp B S hS f') (etaleBaseChangeRingComparison B S hS i f' hi).inv).trans
         ((congrArg (fun m ↦ structureSharpSet B S hS f' ≫ m)
             (ringSheafMap_etaleBaseChangeRingComparison_inv B S hS i f' hi)).trans
@@ -769,18 +768,18 @@ theorem baseChangeStructureSharp_comp_baseChangeRingMap (sq : IsPullback i f' f 
           (isEtale_of_isPullback B S hS f' i g f sq.flip hg) ≫
         baseChangeRingMap B S hS i f' f g sq hg =
       (smallEtaleRingRestriction B S hS g hg).map (structureSharp B S hS f) := by
-  apply (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map_injective
-  refine Eq.trans ((sheafCompose (SmallEtale.topology B S hS Y'.obj)
+  apply (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map_injective
+  refine Eq.trans ((sheafCompose (SmallEtale.topology B S hS Y'.1)
     (forget RingCat.{u})).map_comp
       (baseChangeStructureSharp B S hS i f'
         (isEtale_of_isPullback B S hS f' i g f sq.flip hg))
       (baseChangeRingMap B S hS i f' f g sq hg)) ?_
-  refine Eq.trans (congrArg (fun p ↦ p ≫ (sheafCompose (SmallEtale.topology B S hS Y'.obj)
+  refine Eq.trans (congrArg (fun p ↦ p ≫ (sheafCompose (SmallEtale.topology B S hS Y'.1)
       (forget RingCat.{u})).map (baseChangeRingMap B S hS i f' f g sq hg))
     (ringSheafMap_baseChangeStructureSharp B S hS i f'
       (isEtale_of_isPullback B S hS f' i g f sq.flip hg))) ?_
   refine Eq.trans (congrArg (fun q ↦ structureSharpSet B S hS f' ≫ q)
-    (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y'.obj)
+    (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y'.1)
       (structureRingSheaf B S hS X)
       (smallEtaleSetPushforwardBaseChangeIso B S hS i f' f g sq hg).hom)) ?_
   exact structureSharpSet_comp_smallEtaleSetPushforwardBaseChangeIso B S hS i f' f g sq hg

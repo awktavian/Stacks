@@ -45,6 +45,8 @@ quasi-separated algebraic space does ([Stacks, Tag 073E]) — so
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
 open Stacks.Cohomology.SiteModules
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 attribute [local instance] HasDerivedCategory.standard
 
 universe u
@@ -74,21 +76,20 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
   {A : Type u} [CommRing A]
   (φ : A →+* RingCat.sectionsSubring
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
 
 include φ
 
 /-- The ring map `A ⟶ 𝒪_X(U)` obtained by restricting the global functions `φ(a)` to an étale
 chart `U`. -/
-abbrev chartRingHomOfGlobal (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
+abbrev chartRingHomOfGlobal (U : (SmallEtale B S hS X.1)ᵒᵖ) :
     A →+*
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj U :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj U :=
   (globalSectionEval _ U).comp φ
 
 /-- The sections of an `𝒪_X`-module `ℱ`, as a presheaf of `A`-modules through `φ`. -/
-def moduleSectionsOverRing (F : Modules.{u, u} B S hS X.obj X.property) :
-    (SmallEtale B S hS X.obj)ᵒᵖ ⥤ ModuleCat.{u} A where
+def moduleSectionsOverRing (F : Modules.{u, u} B S hS X.1 X.2) :
+    (SmallEtale B S hS X.1)ᵒᵖ ⥤ ModuleCat.{u} A where
   obj U := (ModuleCat.restrictScalars (chartRingHomOfGlobal B S hS X φ U)).obj (F.val.obj U)
   map {U V} f := ModuleCat.ofHom
     (X := (ModuleCat.restrictScalars (chartRingHomOfGlobal B S hS X φ U)).obj (F.val.obj U))
@@ -96,8 +97,8 @@ def moduleSectionsOverRing (F : Modules.{u, u} B S hS X.obj X.property) :
     { toFun := fun x => (F.val.map f).hom x
       map_add' := fun x y => (F.val.map f).hom.map_add x y
       map_smul' := fun a x =>
-        (F.val.map_smul f ((φ a).val U) x).trans
-          (congrArg (· • (F.val.map f).hom x) ((φ a).property f)) }
+        (F.val.map_smul f ((φ a).1 U) x).trans
+          (congrArg (· • (F.val.map f).hom x) ((φ a).2 f)) }
   map_id U := ModuleCat.hom_ext (LinearMap.ext fun x =>
     congrArg (fun g => g.hom x) (F.val.map_id U))
   map_comp f g := ModuleCat.hom_ext (LinearMap.ext fun x =>
@@ -105,8 +106,8 @@ def moduleSectionsOverRing (F : Modules.{u, u} B S hS X.obj X.property) :
 
 /-- **The abelian sheaf `ℱ ⊗_A N`**, functorially in the `A`-module `N`: the sheafification of
 `U ↦ ℱ(U) ⊗_A N`, with sections raised to the universe `u + 1`. -/
-def sectionsTensorSheaf (F : Modules.{u, u} B S hS X.obj X.property) :
-    ModuleCat.{u} A ⥤ Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} :=
+def sectionsTensorSheaf (F : Modules.{u, u} B S hS X.1 X.2) :
+    ModuleCat.{u} A ⥤ Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} :=
   tensoringRight (ModuleCat.{u} A) ⋙
     (Functor.whiskeringLeft _ _ _).obj (moduleSectionsOverRing B S hS X φ F) ⋙
     (Functor.whiskeringRight _ _ _).obj
@@ -114,7 +115,7 @@ def sectionsTensorSheaf (F : Modules.{u, u} B S hS X.obj X.property) :
     presheafToSheaf _ _
 
 /-- `ℱ ⊗_A N` commutes with colimits in `N` indexed by a category in the universe `u`. -/
-theorem sectionsTensorSheaf_preservesColimitsOfShape (F : Modules.{u, u} B S hS X.obj X.property)
+theorem sectionsTensorSheaf_preservesColimitsOfShape (F : Modules.{u, u} B S hS X.1 X.2)
     (K : Type u) [SmallCategory K] :
     PreservesColimitsOfShape K (sectionsTensorSheaf B S hS X φ F) := by
   have h1 : PreservesColimitsOfShape K (tensoringRight (ModuleCat.{u} A)) :=
@@ -127,7 +128,7 @@ theorem sectionsTensorSheaf_preservesColimitsOfShape (F : Modules.{u, u} B S hS 
   infer_instance
 
 /-- `ℱ ⊗_A N` is additive in `N`. -/
-instance sectionsTensorSheaf_additive (F : Modules.{u, u} B S hS X.obj X.property) :
+instance sectionsTensorSheaf_additive (F : Modules.{u, u} B S hS X.1 X.2) :
     (sectionsTensorSheaf B S hS X φ F).Additive := by
   have : (tensoringRight (ModuleCat.{u} A)).Additive :=
     ⟨fun {N N' f g} => by
@@ -138,7 +139,7 @@ instance sectionsTensorSheaf_additive (F : Modules.{u, u} B S hS X.obj X.propert
 
 /-- **`ℱ ⊗_A A ≅ ℱ`**: tensoring with `A` itself recovers the underlying abelian sheaf of `ℱ`,
 with its sections raised to `u + 1`. -/
-def sectionsTensorSheafUnitIso (F : Modules.{u, u} B S hS X.obj X.property) :
+def sectionsTensorSheafUnitIso (F : Modules.{u, u} B S hS X.1 X.2) :
     (sectionsTensorSheaf B S hS X φ F).obj (ModuleCat.of A A) ≅
       (moduleToAbelianSheaf B S hS X).obj F :=
   (presheafToSheaf _ _).mapIso
@@ -149,39 +150,39 @@ def sectionsTensorSheafUnitIso (F : Modules.{u, u} B S hS X.obj X.property) :
         forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u})
       (G := ((moduleToAbelianSheaf B S hS X).obj F).obj) (fun _ => Iso.refl _)
       (fun _ => rfl)) ≪≫
-    asIso ((sheafificationAdjunction (SmallEtale.topology B S hS X.obj)
+    asIso ((sheafificationAdjunction (SmallEtale.topology B S hS X.1)
       AddCommGrpCat.{u + 1}).counit.app ((moduleToAbelianSheaf B S hS X).obj F))
 
 /-- The functor `N ↦ H^p(X, ℱ ⊗_A N)` is additive. -/
-instance cohomologySectionsTensor_additive (F : Modules.{u, u} B S hS X.obj X.property) (p : ℕ) :
+instance cohomologySectionsTensor_additive (F : Modules.{u, u} B S hS X.1 X.2) (p : ℕ) :
     (sectionsTensorSheaf B S hS X φ F ⋙
-      (Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}).rightDerived p).Additive :=
-  have : (Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}).Additive :=
-    smallEtaleGamma_additive B S hS X.obj
-  have : ((Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}).rightDerived
+      (Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).rightDerived p).Additive :=
+  have : (Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).Additive :=
+    smallEtaleGamma_additive B S hS X.1
+  have : ((Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).rightDerived
       p).Additive :=
     (Stacks.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives
-      (Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1})).additive p
+      (Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1})).additive p
   Functor.instAdditiveComp _ _
 
 /-- The functor `N ↦ H^p(X, ℱ ⊗_A N)` from `A`-modules to abelian groups. -/
-abbrev cohomologySectionsTensor (F : Modules.{u, u} B S hS X.obj X.property) (p : ℕ) :
+abbrev cohomologySectionsTensor (F : Modules.{u, u} B S hS X.1 X.2) (p : ℕ) :
     ModuleCat.{u} A ⥤ AddCommGrpCat.{u + 1} :=
   sectionsTensorSheaf B S hS X φ F ⋙
-    (Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}).rightDerived p
+    (Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).rightDerived p
 
 /-- On a quasi-compact and quasi-separated algebraic space, `N ↦ H^p(X, ℱ ⊗_A N)` commutes with
 filtered colimits: `ℱ ⊗_A N` does, and so does cohomology ([Stacks, Tag 073E]). -/
 theorem preservesFilteredColimits_cohomologySectionsTensor (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hqc : IsQuasiCompactSpace B S hS X.obj) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-    (F : Modules.{u, u} B S hS X.obj X.property) (p : ℕ) :
+    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (F : Modules.{u, u} B S hS X.1 X.2) (p : ℕ) :
     PreservesFilteredColimitsOfSize.{u, u} (cohomologySectionsTensor B S hS X φ F p) := by
   refine ⟨fun K _ _ => ?_⟩
   have := sectionsTensorSheaf_preservesColimitsOfShape B S hS X φ F K
   have : PreservesColimitsOfShape K
-      ((Sheaf.Γ (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}).rightDerived p) :=
+      ((Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).rightDerived p) :=
     ⟨fun {D} => by
-      have := isIso_colimit_post_rightDerived_globalSections B S hS hZ X.obj X.property hqc hqs p D
+      have := isIso_colimit_post_rightDerived_globalSections B S hS hZ X.1 X.2 hqc hqs p D
       exact preservesColimit_of_isIso_post _ _⟩
   exact comp_preservesColimitsOfShape _ _
 
@@ -191,8 +192,8 @@ tensor products**: for a flat `A`-module `N` the comparison
 functoriality, and `ℱ ⊗_A A` is `ℱ` (`sectionsTensorSheafUnitIso`). -/
 theorem bijective_tensorUnitComparison_cohomologySectionsTensor
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hqc : IsQuasiCompactSpace B S hS X.obj) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-    (F : Modules.{u, u} B S hS X.obj X.property) (p : ℕ) (N : ModuleCat.{u} A) [Module.Flat A N] :
+    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (F : Modules.{u, u} B S hS X.1 X.2) (p : ℕ) (N : ModuleCat.{u} A) [Module.Flat A N] :
     letI := Functor.unitObjModule.{u + 1, u} (cohomologySectionsTensor B S hS X φ F p)
     Function.Bijective (Functor.tensorUnitComparison.{u + 1, u}
       (cohomologySectionsTensor B S hS X φ F p)

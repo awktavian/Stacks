@@ -101,20 +101,20 @@ theorem app_injective_of_app_basicOpen_injective {M N : (Spec R).Modules} (α : 
     Function.Injective (α.app U) := by
   have hbasis : ∀ x : Spec R,
       Function.Injective ((TopCat.Presheaf.stalkFunctor (ModuleCat.{u} R) x).map
-        (modulesSpecToSheaf.map α).hom) := by
+        (modulesSpecToSheaf.map α).1) := by
     refine fun x => TopCat.Presheaf.stalkFunctor_map_injective_of_isBasis
       PrimeSpectrum.isBasis_basic_opens ?_ x
     rintro V ⟨f, rfl⟩
     exact h f
   exact TopCat.Presheaf.app_injective_of_stalkFunctor_map_injective
-    (modulesSpecToSheaf.map α).hom U fun x _ => hbasis x
+    (modulesSpecToSheaf.map α).1 U fun x _ => hbasis x
 
 /-- An injection `M ⟶ N` of `R`-modules induces an injection on the sections of `M^~` and `N^~`
 over every basic open. -/
 theorem tilde_map_app_basicOpen_injective {M N : ModuleCat.{u} R} (φ : M ⟶ N)
     (hφ : Function.Injective φ) (r : R) :
     Function.Injective ((tilde.map φ).app (PrimeSpectrum.basicOpen r)) := by
-  have key : ((modulesSpecToSheaf.map (tilde.map φ)).hom.app
+  have key : ((modulesSpecToSheaf.map (tilde.map φ)).1.app
         (op (PrimeSpectrum.basicOpen r))).hom =
       IsLocalizedModule.map (Submonoid.powers r)
         (tilde.toOpen M (PrimeSpectrum.basicOpen r)).hom
@@ -124,7 +124,7 @@ theorem tilde_map_app_basicOpen_injective {M N : ModuleCat.{u} R} (φ : M ⟶ N)
       (tilde.toOpen N (PrimeSpectrum.basicOpen r)).hom ?_
     rw [IsLocalizedModule.map_comp]
     exact congr(ModuleCat.Hom.hom $(tilde.toOpen_map_app φ (PrimeSpectrum.basicOpen r)))
-  change Function.Injective ((modulesSpecToSheaf.map (tilde.map φ)).hom.app
+  show Function.Injective ((modulesSpecToSheaf.map (tilde.map φ)).1.app
     (op (PrimeSpectrum.basicOpen r))).hom
   rw [key]
   exact IsLocalizedModule.map_injective _ _ _ _ hφ
@@ -142,7 +142,7 @@ The component `α.app U` is linear over `Γ(Spec R, U)`; this restricts the scal
 `algebraMap R Γ(Spec R, U)`. -/
 def appLinearMap {M N : (Spec R).Modules} (α : M ⟶ N) (U : (Spec R).Opens) :
     Γ(M, U) →ₗ[R] Γ(N, U) :=
-  ((modulesSpecToSheaf.map α).hom.app (op U)).hom
+  ((modulesSpecToSheaf.map α).1.app (op U)).hom
 
 /-- `Stacks.LocalCohomology.appLinearMap α U` is the component `α.app U`. -/
 @[simp]

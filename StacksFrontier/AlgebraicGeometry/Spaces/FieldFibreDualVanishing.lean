@@ -67,17 +67,6 @@ wins and the chart model's statements no longer elaborate).
 * [Stacks Project, Tag 064T](https://stacks.math.columbia.edu/tag/064T)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -225,6 +214,8 @@ end Algebra
 
 /-! ### The chart model of a derived category of modules -/
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -286,7 +277,7 @@ theorem not_isZero_structureObject_specFppfOver {k : Type u} [Field k]
   let χ : R.obj.obj (Opposite.op (idChart B S hS T)) ⟶ RingCat.of k :=
     (forget₂ CommRingCat RingCat).map (Scheme.ΓSpecIso (.of k)).hom
   have hψχ : ∀ x : k, χ (ψ x) = x := fun x => by
-    change (Scheme.ΓSpecIso (.of k)).hom ((Scheme.ΓSpecIso (.of k)).inv x) = x
+    show (Scheme.ΓSpecIso (.of k)).hom ((Scheme.ΓSpecIso (.of k)).inv x) = x
     simp
   exact zero_ne_one (α := k) ((hψχ 0).symm.trans
     ((congrArg χ (Subsingleton.elim (ψ 0) (ψ 1))).trans (hψχ 1)))
@@ -428,12 +419,12 @@ top degree. -/
 theorem fieldFibreDualVanishingIsLE : FieldFibreDualVanishingIsLE B S hS := by
   intro Y L hL hfib
   refine isLE_of_isLE_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (SmallEtale.coversTop_affineCharts B S hS Y.obj) L 0 fun ⟨V, hV⟩ => ?_
-  let U := (SmallEtale.toOver B S hS Y.obj).obj V
+    (SmallEtale.coversTop_affineCharts B S hS Y.1) L 0 fun ⟨V, hV⟩ => ?_
+  let U := (SmallEtale.toOver B S hS Y.1).obj V
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U) := hV
   let e := ((BigFppfOver.toScheme B S hS).obj U).isoSpec
   have hA : B.Contains (Spec (CommRingCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) :=
-    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact e.inv) U.left.property
+    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact e.inv) U.left.2
   let gA : B.obj hA ⟶ B.obj hS := ObjectProperty.homMk e.inv ≫ U.hom
   let eV : specFppfOver B S hS hA gA ≅ U :=
     Over.isoMk (B.inclusion.preimageIso e.symm) (B.inclusion.map_injective (by
@@ -465,7 +456,7 @@ theorem fieldFibreDualVanishingIsLE : FieldFibreDualVanishingIsLE B S hS := by
     exact DerivedCategory.TStructure.t.isLE_of_iso (e₁.symm ≪≫ eP).symm 0
   have hc : representedSpaceMap B S hS eV.inv ≫ φ = c := by
     refine ObjectProperty.hom_ext _ ?_
-    change yoneda.map eV.inv ≫ yoneda.map eV.hom ≫ c.hom = c.hom
+    show yoneda.map eV.inv ≫ yoneda.map eV.hom ≫ c.hom = c.hom
     exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ c.hom)
       ((yoneda.map_comp _ _).symm.trans ((congrArg yoneda.map eV.inv_hom_id).trans
         (yoneda.map_id _)))).trans (Category.id_comp _))
@@ -509,11 +500,11 @@ The hypothesis `h0DKY` is Stacks 0DKY, not yet proved here. -/
 theorem negativeExtVanishesOfFibres_of_quasiCompact_of_quasiSeparated_of_dualExists
     (h0DKY : RelativeDerivedHomDualExists B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hqc : IsQuasiCompactSpace B S hS Y.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) (hp : IsProper B S hS f.hom)
+    (hqc : IsQuasiCompactSpace B S hS Y.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hp : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (K E : derivedModules B S hS X)
-    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K)
+    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E)
     (hfib : ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left → HasNoNegativeExtAt f K E T₀)
     (V : Over Y) (i : ℤ) (hi : i < 0) :

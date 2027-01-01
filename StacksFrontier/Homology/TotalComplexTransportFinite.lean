@@ -58,7 +58,7 @@ theorem preservesColimit_discrete_of_finite_support (G : C ⥤ D) [G.Additive] {
     fac t jj := ?_
     uniq t m hm := ?_ }⟩
   · obtain ⟨j⟩ := jj
-    change G.map (c.ι.app ⟨j⟩) ≫ _ = _
+    show G.map (c.ι.app ⟨j⟩) ≫ _ = _
     rw [comp_sum]
     simp_rw [← assoc, ← G.map_comp, hp]
     exact sum_map_dite_comp G X s hs (fun i => t.ι.app ⟨i⟩) j
@@ -83,7 +83,7 @@ variable {D : Type*} {D' : Type*} [Category D] [Category D']
 finite support.** -/
 theorem isIso_totalMap_of_finite_support
     (h : ∀ n : I₁₂, ∃ s : Finset ↥(ComplexShape.π c₁ c₂ c₁₂ ⁻¹' {n}),
-      ∀ i ∉ s, IsZero ((K.X i.val.1).X i.val.2)) :
+      ∀ i ∉ s, IsZero ((K.X i.1.1).X i.1.2)) :
     IsIso (totalMap (c₁₂ := c₁₂) Φ K) := by
   have : ∀ n, IsIso ((totalMap (c₁₂ := c₁₂) Φ K).f n) := fun n => by
     obtain ⟨s, hs⟩ := h n

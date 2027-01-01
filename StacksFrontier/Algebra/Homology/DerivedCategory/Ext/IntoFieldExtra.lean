@@ -1,7 +1,6 @@
 module
 
 public import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.IntoField
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
 
 /-!
 # Maps into an injective single complex, at an arbitrary model of the derived category
@@ -181,7 +180,7 @@ theorem homologyMapToInjectiveEquivAnyModel_naturality
     homologyMapToInjectiveEquivAnyModel X' I i (g ≫ α) =
       ((DerivedCategory.homologyFunctor (ModuleCat.{v} k) (-i)).map g) ≫
         homologyMapToInjectiveEquivAnyModel X I i α := by
-  change (DerivedCategory.homologyFunctor (ModuleCat.{v} k) 0).shiftMap
+  show (DerivedCategory.homologyFunctor (ModuleCat.{v} k) 0).shiftMap
       (g ≫ α) (-i) 0 (by omega) ≫ _ =
     ((DerivedCategory.homologyFunctor (ModuleCat.{v} k) 0).shift (-i)).map g ≫
       ((DerivedCategory.homologyFunctor (ModuleCat.{v} k) 0).shiftMap
@@ -210,12 +209,12 @@ theorem homologyMapToInjectiveEquivAnyModel_postcomp
     dsimp [H, eK]
     simp only [DerivedCategory.shift_homologyFunctor]
     exact (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{v} k) 0).hom.naturality m
-  change ((DerivedCategory.homologyFunctor (ModuleCat.{v} k) 0).shiftMap
+  show ((DerivedCategory.homologyFunctor (ModuleCat.{v} k) 0).shiftMap
       (α ≫ β) a 0 (by omega)) ≫ eK.hom =
     (((DerivedCategory.homologyFunctor (ModuleCat.{v} k) 0).shiftMap
       α a 0 (by omega)) ≫ eK.hom) ≫ m
   rw [Functor.shiftMap_comp']
-  change (H.shift a).map α ≫ (H.shift a).map β ≫
+  show (H.shift a).map α ≫ (H.shift a).map β ≫
       ((H.shiftIso i a 0 (by omega)).hom.app Y) ≫ eK.hom =
     (H.shift a).map α ≫ ((H.shiftIso i a 0 (by omega)).hom.app Y) ≫ eK.hom ≫ m
   have hshift : (H.shift a).map β ≫ (H.shiftIso i a 0 (by omega)).hom.app Y =

@@ -89,7 +89,7 @@ private theorem schemeStalkMap_smul {R : CommRingCat.{u}} (M N : ModuleCat R)
   let : Module ((structurePresheafInCommRingCat (↑R)).stalk x)
       ((tilde N).presheaf.stalk x) :=
     AlgebraicGeometry.Scheme.Modules.moduleStalkPresheaf (tilde N) x
-  change schemeStalkMap (tilde.map f) x
+  show schemeStalkMap (tilde.map f) x
       (CommRingCat.Hom.hom (StructureSheaf.toStalk (↑R) x) r • m) =
     CommRingCat.Hom.hom (StructureSheaf.toStalk (↑R) x) r • schemeStalkMap (tilde.map f) x m
   exact schemeStalkMap_ringSmul (tilde M) (tilde N) (tilde.map f) x
@@ -145,7 +145,7 @@ over a standard open induced by a module map is its localization. -/
 @[stacks 01HV "functorial_identifications"]
 theorem basicOpen_map {R : CommRingCat.{u}} {M N : ModuleCat.{u} R}
     (f : M ⟶ N) (a : R) (m : LocalizedModule.Away (R := R) a M) :
-    ((modulesSpecToSheaf.map (tilde.map f)).hom.app
+    ((modulesSpecToSheaf.map (tilde.map f)).1.app
         (.op (PrimeSpectrum.basicOpen a)))
       ((IsLocalizedModule.iso (Submonoid.powers a)
         (tilde.toOpen M (PrimeSpectrum.basicOpen a)).hom) m) =
@@ -158,7 +158,7 @@ theorem basicOpen_map {R : CommRingCat.{u}} {M N : ModuleCat.{u} R}
   let S := Submonoid.powers a
   let iM := IsLocalizedModule.iso S (tilde.toOpen M U).hom
   let iN := IsLocalizedModule.iso S (tilde.toOpen N U).hom
-  let q := ((modulesSpecToSheaf.map (tilde.map f)).hom.app (.op U)).hom
+  let q := ((modulesSpecToSheaf.map (tilde.map f)).1.app (.op U)).hom
   have hmaps := eq_map_of_comp_apply (S := S) (LocalizedModule.mkLinearMap S M)
     (LocalizedModule.mkLinearMap S N) f.hom (iN.symm.toLinearMap ∘ₗ q ∘ₗ iM.toLinearMap)
     (fun y => by

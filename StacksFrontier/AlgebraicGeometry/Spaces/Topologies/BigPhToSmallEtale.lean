@@ -92,8 +92,8 @@ chart is by construction the restriction of `CategoryTheory.Over.pullback f` to 
 
 This is the algebraic-space analogue of the scheme-level
 `AlgebraicGeometry.bigPHSmallEtale_pushforwardCommIso` (**Stacks 0DDX**) in
-`StacksFrontier.AlgebraicGeometry.Topologies.ChangeOfSites.PhToEtaleSquares`; there the étale site
-is *constructed* from the ph one, which is why no compatibility hypothesis appears there. It is also
+`StacksFrontier.AlgebraicGeometry.Topologies.ChangeOfSites.PhToEtaleSquares`; there the étale site is
+*constructed* from the ph one, which is why no compatibility hypothesis appears there. It is also
 the ph analogue of `AlgebraicGeometry.BigFppfSpaceSite.bigFppfSmallEtale_pushforwardCommIso`
 (**Stacks 0DGI**), whose proof it follows step for step, the only change being the covering
 comparison that makes the change-of-topology functor continuous.
@@ -125,7 +125,7 @@ is built on. It is the identity on objects and on morphisms, which the two `HEq`
 record. -/
 def canonicalSpaceEquivalence :
     { G : P.Spaces ≌ E.Spaces //
-      (∀ X : P.Spaces, HEq X.obj (G.functor.obj X).obj) ∧
+      (∀ X : P.Spaces, HEq X.1 (G.functor.obj X).1) ∧
       (∀ {X Y : P.Spaces} (f : X ⟶ Y), HEq f.hom (G.functor.map f).hom) } := by
   cases E with
   | mk eSchemeSite eSchemeMem eFppfSite eFppfMem eInitial eInitialSmall eInitialEtale eBound
@@ -136,18 +136,18 @@ def canonicalSpaceEquivalence :
 
 /-- An algebraic space of the big ph site, read as one of the big étale site. -/
 abbrev etaleSpace (X : P.Spaces) : E.Spaces :=
-  (canonicalSpaceEquivalence P E h).val.functor.obj X
+  (canonicalSpaceEquivalence P E h).1.functor.obj X
 
 /-- A morphism of algebraic spaces of the big ph site, read as one of the big étale site. -/
 abbrev etaleMap {X Y : P.Spaces} (f : X ⟶ Y) : etaleSpace P E h X ⟶ etaleSpace P E h Y :=
-  (canonicalSpaceEquivalence P E h).val.functor.map f
+  (canonicalSpaceEquivalence P E h).1.functor.map f
 
 /-- The identity-on-spaces functor from the big étale slice at `X` to the big ph slice at `X` is
 continuous: every big étale covering sieve is a big ph covering sieve, since a chosen étale
 covering family is a ph covering family (**Stacks 0DFH**) and the chosen ph representative of it
 generates the same sieve. -/
 instance phToBigEtale_isContinuous (X : P.Spaces) :
-    ((Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).inverse).IsContinuous
+    ((Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).inverse).IsContinuous
       (E.bigEtaleTopology (etaleSpace P E h X)) (BigPHSpaceOver.topology P X) := by
   cases P with
   | mk pSchemeSite pSchemeMem pFppfSite pFppfMem pCutoffEq pInitial pInitialSmall pInitialPH
@@ -194,7 +194,7 @@ def phToBigEtaleMorphism (X : P.Spaces) :
       (Sheaf (E.bigEtaleTopology (etaleSpace P E h X)) (Type (u + 1))) :=
   letI := phToBigEtale_isContinuous P E h X
   (Functor.isMorphismOfSites_of_representablyFlat
-    ((Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).inverse)
+    ((Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).inverse)
     (E.bigEtaleTopology (etaleSpace P E h X))
     (BigPHSpaceOver.topology P X)).morphismOfTopoi
 
@@ -202,7 +202,7 @@ def phToBigEtaleMorphism (X : P.Spaces) :
 categories, on the nose. -/
 def phToBigEtale_pushforwardIso (X : P.Spaces) :
     (phToBigEtaleMorphism P E h X).pushforward ≅
-      ((Over.postEquiv (canonicalSpaceEquivalence P E h).val
+      ((Over.postEquiv (canonicalSpaceEquivalence P E h).1
         (X := X)).inverse).sheafPushforwardContinuous (Type (u + 1))
         (E.bigEtaleTopology (etaleSpace P E h X)) (BigPHSpaceOver.topology P X) :=
   Iso.refl _
@@ -211,8 +211,8 @@ def phToBigEtale_pushforwardIso (X : P.Spaces) :
 slice categories. -/
 def pullbackChangeOfTopologyIso {X Y : P.Spaces} (f : Y ⟶ X) :
     Over.pullback (etaleMap P E h f) ⋙
-        (Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := Y)).inverse ≅
-      (Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).inverse ⋙
+        (Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := Y)).inverse ≅
+      (Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).inverse ⋙
         Over.pullback f := by
   cases P with
   | mk pSchemeSite pSchemeMem pFppfSite pFppfMem pCutoffEq pInitial pInitialSmall pInitialPH
@@ -256,8 +256,8 @@ def bigPHBigEtale_pushforwardCommIso {X Y : P.Spaces} (f : Y ⟶ X) :
       let JeY := E'.topology.over Y
       let JpX := P'.topology.over X
       let JpY := P'.topology.over Y
-      let eX := (Over.postEquiv (canonicalSpaceEquivalence P' E' rfl).val (X := X)).inverse
-      let eY := (Over.postEquiv (canonicalSpaceEquivalence P' E' rfl).val (X := Y)).inverse
+      let eX := (Over.postEquiv (canonicalSpaceEquivalence P' E' rfl).1 (X := X)).inverse
+      let eY := (Over.postEquiv (canonicalSpaceEquivalence P' E' rfl).1 (X := Y)).inverse
       let be := Over.pullback (etaleMap P' E' rfl f)
       let bp := Over.pullback f
       haveI heX : eX.IsContinuous JeX JpX := phToBigEtale_isContinuous P' E' rfl X
@@ -344,7 +344,7 @@ when the family itself does not satisfy the site's cardinal bound: the chosen re
 it is combinatorially equivalent to it, hence generates the same sieve. -/
 private theorem phCovering_generates_covering_sieve {X : P.Spaces}
     (F : PreZeroHypercover.{u + 2} X)
-    (hF : Space.IsPHCovering P.fppfSite S P.fppf_mem (fun i ↦ (F.X i).obj)
+    (hF : Space.IsPHCovering P.fppfSite S P.fppf_mem (fun i ↦ (F.X i).1)
       (fun i ↦ (F.f i).hom)) :
     Sieve.generate F.presieve₀ ∈ P.topology X := by
   obtain ⟨F', hF', hX, hcomb⟩ := P.covering_representative ⟨X, F⟩ hF
@@ -380,12 +380,12 @@ private theorem spacesEtale_precoverage_le_comap (X : P.Spaces) :
       congrArg (fun R ↦ R.map inc) (F.presieve₀_reindex e).symm
   rw [hpre]
   let G := F'.map (inc ⋙ Over.forget X)
-  have hEt : Space.IsEtaleCovering B S P.fppf_mem (fun i ↦ (G.X i).obj)
+  have hEt : Space.IsEtaleCovering B S P.fppf_mem (fun i ↦ (G.X i).1)
       (fun i ↦ (G.f i).hom) := by
     refine ⟨((inc ⋙ Over.forget X).obj U).property, fun i ↦ (G.X i).property,
       fun i ↦ Space.isEtale_of_isEtale_over B S P.fppf_mem
         (G.X i).property ((inc ⋙ Over.forget X).obj U).property X.property (G.f i).hom
-        (F'.X i).obj.hom.hom U.obj.hom.hom (F'.X i).property U.property
+        (F'.X i).1.hom.hom U.1.hom.hom (F'.X i).property U.property
         (congrArg (fun q ↦ q.hom) ((inc.map (F'.f i)).w)),
       Set.eq_univ_of_forall fun x ↦ ?_⟩
     obtain ⟨i, y, hy⟩ := hF' x
@@ -412,7 +412,7 @@ instance spacesEtale_inclusion_isContinuous (X : P.Spaces) :
 /-- The scheme charts of the small étale site of `X`, viewed in the big ph slice at `X`: a
 scheme étale over `X` is an algebraic space étale over `X`. -/
 abbrev smallEtaleToPH (X : P.Spaces) :
-    Space.SmallEtale P.fppfSite S P.fppf_mem X.obj ⥤ Over X :=
+    Space.SmallEtale P.fppfSite S P.fppf_mem X.1 ⥤ Over X :=
   Space.comparisonFunctor P.fppfSite S P.fppf_mem X ⋙
     Space.SpacesEtale.inclusion P.fppfSite S P.fppf_mem X
 
@@ -421,10 +421,10 @@ composite of the comparison functor of **Stacks 03G1** with the inclusion of the
 site. -/
 instance smallEtaleToPH_isContinuous (X : P.Spaces) :
     (smallEtaleToPH P X).IsContinuous
-      (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.obj) (BigPHSpaceOver.topology P X) :=
+      (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.1) (BigPHSpaceOver.topology P X) :=
   Functor.isContinuous_comp (Space.comparisonFunctor P.fppfSite S P.fppf_mem X)
     (Space.SpacesEtale.inclusion P.fppfSite S P.fppf_mem X)
-    (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.obj)
+    (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.1)
     (Space.SpacesEtale.topology P.fppfSite S P.fppf_mem X) (BigPHSpaceOver.topology P X)
 
 /-- **Stacks 0DGW**, the second diagram, for the presentation of the small étale topos by the
@@ -434,16 +434,16 @@ restriction along the chart functor `smallEtaleToPH`. No big étale site interve
 @[stacks 0DGW "the big ph–small étale square, for the small étale site of scheme charts"]
 def bigPHSmallEtaleCharts_pushforwardCommIso {X Y : P.Spaces} (f : X ⟶ Y) :
     ((smallEtaleToPH P X).sheafPushforwardContinuous (Type (u + 1))
-        (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.obj)
+        (Space.SmallEtale.topology P.fppfSite S P.fppf_mem X.1)
         (BigPHSpaceOver.topology P X)) ⋙
       (Space.smallToposMorphism P.fppfSite S P.fppf_mem f).pushforward ≅
     (bigPHMorphism P f).pushforward ⋙
       (smallEtaleToPH P Y).sheafPushforwardContinuous (Type (u + 1))
-        (Space.SmallEtale.topology P.fppfSite S P.fppf_mem Y.obj)
+        (Space.SmallEtale.topology P.fppfSite S P.fppf_mem Y.1)
         (BigPHSpaceOver.topology P Y) := by
   let B := P.fppfSite
-  let Jex := Space.SmallEtale.topology B S P.fppf_mem X.obj
-  let Jey := Space.SmallEtale.topology B S P.fppf_mem Y.obj
+  let Jex := Space.SmallEtale.topology B S P.fppf_mem X.1
+  let Jey := Space.SmallEtale.topology B S P.fppf_mem Y.1
   let Jsx := Space.SpacesEtale.topology B S P.fppf_mem X
   let Jsy := Space.SpacesEtale.topology B S P.fppf_mem Y
   let Jpx := P.topology.over X
@@ -476,7 +476,7 @@ def bigPHSmallEtaleCharts_pushforwardCommIso {X Y : P.Spaces} (f : X ⟶ Y) :
   -- on the nose.
   let bcIso : bx ⋙ ix ≅ iy ⋙ py :=
     ObjectProperty.liftCompιIso (Space.IsEtaleOver B S P.fppf_mem X) (iy ⋙ py)
-      (fun V ↦ Space.isEtaleOver_overPullback B S P.fppf_mem f V.obj V.property)
+      (fun V ↦ Space.isEtaleOver_overPullback B S P.fppf_mem f V.1 V.property)
   change ((cx ⋙ ix).sheafPushforwardContinuous A Jex Jpx ⋙ s.pushforward) ≅
     ((bigPHMorphism P f).pushforward ⋙ ky)
   exact

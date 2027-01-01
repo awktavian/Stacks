@@ -53,10 +53,9 @@ instance : Nonempty (GeIndex i₀) := ⟨⟨i₀, le_rfl⟩⟩
 /-- The indices above `i₀` form a directed set. -/
 instance : IsDirected (GeIndex i₀) (· ≤ ·) :=
   ⟨fun a b => by
-    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
-    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩⟩
+    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
+    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩⟩
 
-omit [IsDirected I (· ≤ ·)] in
 /-- The inclusion of the indices above `i₀` into `I` is monotone. -/
 theorem geIndex_val_monotone : Monotone (Subtype.val : GeIndex i₀ → I) := fun _ _ h => h
 

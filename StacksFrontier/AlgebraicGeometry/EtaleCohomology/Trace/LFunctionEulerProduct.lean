@@ -320,16 +320,16 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} {f : X ⟶ Spec (.of k)} {Λ : 
 
 /-- The local Euler factor `det(1 - π_x^* T ^ (deg x)) ⁻¹` at a closed point. -/
 public def localFactor (x : closedPoints X) : PowerSeries Λ :=
-  localEulerFactor (D.matrix x) (residueDegree f x.val)
+  localEulerFactor (D.matrix x) (residueDegree f x.1)
 
 /-- The local Euler factors at the closed points of `X`, as an Euler system indexed by `|X|`
 and graded by the residue degree. -/
 public def eulerSystem [Finite k] [LocallyOfFiniteType f] [QuasiCompact f] :
     EulerSystem Λ (closedPoints X) where
   factor := D.localFactor
-  deg := fun x => residueDegree f x.val
+  deg := fun x => residueDegree f x.1
   dvd_factor_sub_one := fun x =>
-    X_pow_dvd_localEulerFactor_sub_one (D.matrix x) (residueDegree_pos f x.val x.property).ne'
+    X_pow_dvd_localEulerFactor_sub_one (D.matrix x) (residueDegree_pos f x.1 x.2).ne'
   finite_degLE := finite_setOf_closedPoints_residueDegree_le f
 
 /-- The L-function `∏_{x ∈ |X|} det(1 - π_x^* T ^ (deg x)) ⁻¹` of a family of Frobenius
@@ -369,12 +369,12 @@ public theorem coeff_lFunction_eq [Finite k] [LocallyOfFiniteType f] [QuasiCompa
 /-- The L-function has constant coefficient `1`. -/
 public theorem constantCoeff_lFunction [Finite k] [LocallyOfFiniteType f] [QuasiCompact f] :
     PowerSeries.constantCoeff D.lFunction = 1 :=
-  D.eulerSystem.constantCoeff_eulerProduct fun x => residueDegree_pos f x.val x.property
+  D.eulerSystem.constantCoeff_eulerProduct fun x => residueDegree_pos f x.1 x.2
 
 /-- The L-function is a unit of `Λ⟦T⟧`. -/
 public theorem isUnit_lFunction [Finite k] [LocallyOfFiniteType f] [QuasiCompact f] :
     IsUnit D.lFunction :=
-  D.eulerSystem.isUnit_eulerProduct fun x => residueDegree_pos f x.val x.property
+  D.eulerSystem.isUnit_eulerProduct fun x => residueDegree_pos f x.1 x.2
 
 end FrobeniusMatrices
 

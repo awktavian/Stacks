@@ -136,7 +136,7 @@ theorem deRhamAbelianPushforwardMapPlus_comp_divisorDeRhamPlusAbelianIso :
       ((_root_.SheafOfModules.toSheaf _).mapHomologicalComplex (ComplexShape.up ℕ)).map
         (divisorRestrictionBase p Y) :=
     (Iso.comp_inv_eq _).2 (toSheaf_divisorRestrictionBase_comp_divisorDeRhamAbIso p Y).symm
-  change ((ComplexShape.embeddingUpNat.extendFunctor _).map
+  show ((ComplexShape.embeddingUpNat.extendFunctor _).map
         (deRhamAbelianPushforwardMap Y.subschemeι p (Y.subschemeι ≫ p) (𝟙 S) (by simp)) ≫
       (HomologicalComplex.mapHomologicalComplexExtendIso _ _ ComplexShape.embeddingUpNat).hom) ≫
       ((HomologicalComplex.mapHomologicalComplexExtendIso _ _ ComplexShape.embeddingUpNat).inv ≫
@@ -193,13 +193,13 @@ theorem deRhamCohomologyCup_firstChernClass_eq_zero (hlog : p.HasLogPolesDeRhamC
     (SheafOfModules.deRhamDifferential (deRhamAlgebras p)) (divisorRestrictionPlus p Y)
     (divisorDeRhamPlusAbelianIso p Y) _
     (deRhamAbelianPushforwardMapPlus_comp_divisorDeRhamPlusAbelianIso p Y) m _ hr
-  replace h0 := (congrArg (fun z => ModuleCat.Hom.hom _ z) hbb).trans h0
+  rw [← hbb] at h0
   let cupB := AddMonoidHom.mk' (fun ξ => SheafOfModules.deRhamCohomologyCup (deRhamAlgebras p)
       (SheafOfModules.deRhamDifferential (deRhamAlgebras p)) 2 m ξ b)
     (fun x y => SheafOfModules.deRhamCohomologyCup_add_left _ _ 2 m x y b)
-  change cupB _ = 0
+  show cupB _ = 0
   rw [SheafOfModules.deRhamCohomologyFirstChernClass_invertibleSheaf, map_neg, neg_eq_zero]
-  change SheafOfModules.deRhamCohomologyCup _ _ 2 m _ b = 0
+  show SheafOfModules.deRhamCohomologyCup _ _ 2 m _ b = 0
   rw [SheafOfModules.deRhamCohomologyCup_eq_deRhamClassMorphism,
     ← Stacks.LineBundle.Situation.residueShiftedSequence_boundary_eq_deRhamClassMorphism
       (Stacks.LineBundle.idealSituation p Y)]

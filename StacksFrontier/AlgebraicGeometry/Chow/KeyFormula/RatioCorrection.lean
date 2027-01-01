@@ -92,7 +92,7 @@ theorem exists_isUnit_mul_eq_of_isCoordinateAt {z : X} (hL : IsTrivializedNear L
   obtain ⟨m', hm', hsa'⟩ := ha'
   obtain ⟨u, hu, hmu⟩ := exists_isUnit_smul_eq hm hm'
   refine ⟨u, hu, (hm.toGenericStalk hL).injective ?_⟩
-  change a • toGenericStalk L z m =
+  show a • toGenericStalk L z m =
     (algebraMap (X.presheaf.stalk z) X.functionField u * a') • toGenericStalk L z m
   rw [mul_comm, mul_smul, ← toGenericStalk_smul, ← hmu, ← hsa', hsa]
 
@@ -105,9 +105,9 @@ theorem exists_isUnit_localization_mul_eq_of_isCoordinateAt {x : X}
     {s : L.presheaf.stalk (genericPoint X)} {a a' : X.functionField}
     (ha : IsCoordinateAt L (pointOfHeightOnePrime 𝔮) s a)
     (ha' : IsCoordinateAt L (pointOfHeightOnePrime 𝔮) s a') :
-    ∃ w : Localization.AtPrime 𝔮.val.asIdeal, IsUnit w ∧
+    ∃ w : Localization.AtPrime 𝔮.1.asIdeal, IsUnit w ∧
       functionFieldEquivFractionRing x a =
-        algebraMap (Localization.AtPrime 𝔮.val.asIdeal) (FractionRing (X.presheaf.stalk x)) w *
+        algebraMap (Localization.AtPrime 𝔮.1.asIdeal) (FractionRing (X.presheaf.stalk x)) w *
           functionFieldEquivFractionRing x a' := by
   obtain ⟨u, hu, hau⟩ := exists_isUnit_mul_eq_of_isCoordinateAt hL ha ha'
   obtain ⟨w, hw, hwu⟩ := exists_isUnit_algebraMap_localization_eq 𝔮 hu
@@ -152,9 +152,9 @@ private theorem exists_isUnit_localization_mul_eq_of_pointOfHeightOnePrime_eq {x
       X.ringCatSheaf.property M]
     {s : M.presheaf.stalk (genericPoint X)} {a a' : X.functionField}
     (ha : IsCoordinateAt M z s a) (ha' : IsCoordinateAt M z s a') :
-    ∃ w : Localization.AtPrime 𝔮.val.asIdeal, IsUnit w ∧
+    ∃ w : Localization.AtPrime 𝔮.1.asIdeal, IsUnit w ∧
       functionFieldEquivFractionRing x a =
-        algebraMap (Localization.AtPrime 𝔮.val.asIdeal) (FractionRing (X.presheaf.stalk x)) w *
+        algebraMap (Localization.AtPrime 𝔮.1.asIdeal) (FractionRing (X.presheaf.stalk x)) w *
           functionFieldEquivFractionRing x a' := by
   subst hz
   have := isInvertible_presheaf M
@@ -166,27 +166,27 @@ the correcting unit of `𝒪_{X, ξ_i}` is a unit of the localization of `A = �
 height-one prime `𝔮_i` that `Z_i` cuts out. -/
 theorem exists_isUnit_localization_mul_eq_ratioL {x : X}
     (i : {i : ℱ.Index // ℱ.componentPoint i ⤳ x}) {a : X.functionField}
-    (ha : IsCoordinateAt L (ℱ.componentPoint i.val) ℱ.sectionL a) :
-    ∃ w : Localization.AtPrime (ℱ.componentHeightOnePrime i).val.asIdeal, IsUnit w ∧
-      functionFieldEquivFractionRing x (ℱ.ratioL i.val) =
-        algebraMap (Localization.AtPrime (ℱ.componentHeightOnePrime i).val.asIdeal)
+    (ha : IsCoordinateAt L (ℱ.componentPoint i.1) ℱ.sectionL a) :
+    ∃ w : Localization.AtPrime (ℱ.componentHeightOnePrime i).1.asIdeal, IsUnit w ∧
+      functionFieldEquivFractionRing x (ℱ.ratioL i.1) =
+        algebraMap (Localization.AtPrime (ℱ.componentHeightOnePrime i).1.asIdeal)
             (FractionRing (X.presheaf.stalk x)) w *
           functionFieldEquivFractionRing x a :=
   exists_isUnit_localization_mul_eq_of_pointOfHeightOnePrime_eq _
-    (ℱ.pointOfHeightOnePrime_componentHeightOnePrime i) (ℱ.isCoordinateAt_ratioL i.val) ha
+    (ℱ.pointOfHeightOnePrime_componentHeightOnePrime i) (ℱ.isCoordinateAt_ratioL i.1) ha
 
 /-- **`g_i = v b` with `v` a unit of `A_{𝔮_i}`**, as in
 `Stacks.Chow.KeyFormulaSituation.exists_isUnit_localization_mul_eq_ratioL`. -/
 theorem exists_isUnit_localization_mul_eq_ratioN {x : X}
     (i : {i : ℱ.Index // ℱ.componentPoint i ⤳ x}) {b : X.functionField}
-    (hb : IsCoordinateAt N (ℱ.componentPoint i.val) ℱ.sectionN b) :
-    ∃ w : Localization.AtPrime (ℱ.componentHeightOnePrime i).val.asIdeal, IsUnit w ∧
-      functionFieldEquivFractionRing x (ℱ.ratioN i.val) =
-        algebraMap (Localization.AtPrime (ℱ.componentHeightOnePrime i).val.asIdeal)
+    (hb : IsCoordinateAt N (ℱ.componentPoint i.1) ℱ.sectionN b) :
+    ∃ w : Localization.AtPrime (ℱ.componentHeightOnePrime i).1.asIdeal, IsUnit w ∧
+      functionFieldEquivFractionRing x (ℱ.ratioN i.1) =
+        algebraMap (Localization.AtPrime (ℱ.componentHeightOnePrime i).1.asIdeal)
             (FractionRing (X.presheaf.stalk x)) w *
           functionFieldEquivFractionRing x b :=
   exists_isUnit_localization_mul_eq_of_pointOfHeightOnePrime_eq _
-    (ℱ.pointOfHeightOnePrime_componentHeightOnePrime i) (ℱ.isCoordinateAt_ratioN i.val) hb
+    (ℱ.pointOfHeightOnePrime_componentHeightOnePrime i) (ℱ.isCoordinateAt_ratioN i.1) hb
 
 end KeyFormulaSituation
 
@@ -204,25 +204,25 @@ the quotient, so the summand is
 
 `ord_{A/𝔮}(∂_{A_𝔮}(w, c/d)) = (length(A_𝔮/c) - length(A_𝔮/d)) · ord_{A/𝔮}(w̄)`. -/
 theorem fracTameSymbolOrderAt_isUnit_left (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
-    {w : Localization.AtPrime p.val.asIdeal} (hw : IsUnit w)
+    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    {w : Localization.AtPrime p.1.asIdeal} (hw : IsUnit w)
     {W G : (FractionRing A)ˣ}
     (hW : (W : FractionRing A) =
-      algebraMap (Localization.AtPrime p.val.asIdeal) (FractionRing A) w)
-    (c d : nonZeroDivisors (Localization.AtPrime p.val.asIdeal))
+      algebraMap (Localization.AtPrime p.1.asIdeal) (FractionRing A) w)
+    (c d : nonZeroDivisors (Localization.AtPrime p.1.asIdeal))
     (hG : G = regularFractionUnit c * (regularFractionUnit (Q := FractionRing A) d)⁻¹) :
     fracTameSymbolOrderAt hdim p symb W G =
-      ((Ring.ord (Localization.AtPrime p.val.asIdeal)
-            (c : Localization.AtPrime p.val.asIdeal)).toNat -
-          (Ring.ord (Localization.AtPrime p.val.asIdeal)
-            (d : Localization.AtPrime p.val.asIdeal)).toNat : ℤ) *
+      ((Ring.ord (Localization.AtPrime p.1.asIdeal)
+            (c : Localization.AtPrime p.1.asIdeal)).toNat -
+          (Ring.ord (Localization.AtPrime p.1.asIdeal)
+            (d : Localization.AtPrime p.1.asIdeal)).toNat : ℤ) *
         heightOneOrd hdim p
-          (Units.map (IsLocalRing.residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom
+          (Units.map (IsLocalRing.residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom
             hw.unit) := by
-  have hwz : w ∈ nonZeroDivisors (Localization.AtPrime p.val.asIdeal) := hw.mem_nonZeroDivisors
+  have hwz : w ∈ nonZeroDivisors (Localization.AtPrime p.1.asIdeal) := hw.mem_nonZeroDivisors
   have hWp : W = regularFractionUnit (Q := FractionRing A) ⟨w, hwz⟩ *
       (regularFractionUnit (Q := FractionRing A)
-        (1 : nonZeroDivisors (Localization.AtPrime p.val.asIdeal)))⁻¹ := by
+        (1 : nonZeroDivisors (Localization.AtPrime p.1.asIdeal)))⁻¹ := by
     rw [map_one, inv_one, mul_one]
     exact Units.ext (by rw [hW, regularFractionUnit_val])
   rw [fracTameSymbolOrderAt_eq_heightOneOrd,
@@ -247,18 +247,18 @@ tame-symbol orders. Vanishing needs *both* arguments to come from units of the l
 which is `Stacks.Chow.fracTameSymbolOrderAt_eq_zero_of_isUnit`. -/
 theorem exists_isUnit_fracTameSymbolOrderAt_ne_zero (k : Type u) [Field k] :
     ∃ (p : HeightOnePrime (MvPolynomial (Fin 2) k))
-      (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
-      (w : Localization.AtPrime p.val.asIdeal) (W G : (FractionRing (MvPolynomial (Fin 2) k))ˣ),
+      (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+      (w : Localization.AtPrime p.1.asIdeal) (W G : (FractionRing (MvPolynomial (Fin 2) k))ˣ),
       IsUnit w ∧
       (W : FractionRing (MvPolynomial (Fin 2) k)) =
-        algebraMap (Localization.AtPrime p.val.asIdeal)
+        algebraMap (Localization.AtPrime p.1.asIdeal)
           (FractionRing (MvPolynomial (Fin 2) k)) w ∧
       fracTameSymbolOrderAt (MvPolynomial.ringKrullDim_fin_two k) p symb W G ≠ 0 := by
   refine ⟨mvPolynomialHeightOnePrimeX k 0, normalHeightOneSymbol _,
-    toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k 0).val.asIdeal
+    toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k 0).1.asIdeal
       (mvPolynomialX k 1),
     regularFractionUnit (mvPolynomialX k 1), regularFractionUnit (mvPolynomialX k 0),
-    isUnit_toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k 0).val.asIdeal
+    isUnit_toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k 0).1.asIdeal
       (mvPolynomialX k 1) (notMem_span_mvPolynomialX k (by decide : (0 : Fin 2) ≠ 1)), ?_, ?_⟩
   · rw [← regularFractionUnit_toLocalizationNonZeroDivisor
       (mvPolynomialHeightOnePrimeX k 0) (mvPolynomialX k 1), regularFractionUnit_val]
@@ -291,16 +291,16 @@ zero in general (`Stacks.Chow.exists_isUnit_fracTameSymbolOrderAt_ne_zero`). -/
 theorem fracTameSymbolOrderAt_ratioL_eq_add [IsLocallyNoetherian X] {x : X}
     (hdim : ringKrullDim (X.presheaf.stalk x) = 2)
     (i : {i : ℱ.Index // ℱ.componentPoint i ⤳ x})
-    (symb : RegularTameSymbol (Localization.AtPrime (ℱ.componentHeightOnePrime i).val.asIdeal))
-    {a : X.functionField} (ha : IsCoordinateAt L (ℱ.componentPoint i.val) ℱ.sectionL a)
+    (symb : RegularTameSymbol (Localization.AtPrime (ℱ.componentHeightOnePrime i).1.asIdeal))
+    {a : X.functionField} (ha : IsCoordinateAt L (ℱ.componentPoint i.1) ℱ.sectionL a)
     {F Fr G : (FractionRing (X.presheaf.stalk x))ˣ}
     (hF : (F : FractionRing (X.presheaf.stalk x)) = functionFieldEquivFractionRing x a)
     (hFr : (Fr : FractionRing (X.presheaf.stalk x)) =
-      functionFieldEquivFractionRing x (ℱ.ratioL i.val)) :
+      functionFieldEquivFractionRing x (ℱ.ratioL i.1)) :
     ∃ (W : (FractionRing (X.presheaf.stalk x))ˣ)
-      (w : Localization.AtPrime (ℱ.componentHeightOnePrime i).val.asIdeal), IsUnit w ∧
+      (w : Localization.AtPrime (ℱ.componentHeightOnePrime i).1.asIdeal), IsUnit w ∧
       (W : FractionRing (X.presheaf.stalk x)) =
-        algebraMap (Localization.AtPrime (ℱ.componentHeightOnePrime i).val.asIdeal)
+        algebraMap (Localization.AtPrime (ℱ.componentHeightOnePrime i).1.asIdeal)
           (FractionRing (X.presheaf.stalk x)) w ∧
       Fr = W * F ∧
       fracTameSymbolOrderAt hdim (ℱ.componentHeightOnePrime i) symb Fr G =
@@ -317,16 +317,16 @@ argument of the symbol. -/
 theorem fracTameSymbolOrderAt_ratioN_eq_add [IsLocallyNoetherian X] {x : X}
     (hdim : ringKrullDim (X.presheaf.stalk x) = 2)
     (i : {i : ℱ.Index // ℱ.componentPoint i ⤳ x})
-    (symb : RegularTameSymbol (Localization.AtPrime (ℱ.componentHeightOnePrime i).val.asIdeal))
-    {b : X.functionField} (hb : IsCoordinateAt N (ℱ.componentPoint i.val) ℱ.sectionN b)
+    (symb : RegularTameSymbol (Localization.AtPrime (ℱ.componentHeightOnePrime i).1.asIdeal))
+    {b : X.functionField} (hb : IsCoordinateAt N (ℱ.componentPoint i.1) ℱ.sectionN b)
     {F G Gr : (FractionRing (X.presheaf.stalk x))ˣ}
     (hG : (G : FractionRing (X.presheaf.stalk x)) = functionFieldEquivFractionRing x b)
     (hGr : (Gr : FractionRing (X.presheaf.stalk x)) =
-      functionFieldEquivFractionRing x (ℱ.ratioN i.val)) :
+      functionFieldEquivFractionRing x (ℱ.ratioN i.1)) :
     ∃ (V : (FractionRing (X.presheaf.stalk x))ˣ)
-      (v : Localization.AtPrime (ℱ.componentHeightOnePrime i).val.asIdeal), IsUnit v ∧
+      (v : Localization.AtPrime (ℱ.componentHeightOnePrime i).1.asIdeal), IsUnit v ∧
       (V : FractionRing (X.presheaf.stalk x)) =
-        algebraMap (Localization.AtPrime (ℱ.componentHeightOnePrime i).val.asIdeal)
+        algebraMap (Localization.AtPrime (ℱ.componentHeightOnePrime i).1.asIdeal)
           (FractionRing (X.presheaf.stalk x)) v ∧
       Gr = V * G ∧
       fracTameSymbolOrderAt hdim (ℱ.componentHeightOnePrime i) symb F Gr =

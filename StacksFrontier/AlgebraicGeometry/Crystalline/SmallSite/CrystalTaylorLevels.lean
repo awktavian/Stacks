@@ -30,13 +30,6 @@ thickenings `...SmallSite.wholeSpaceSystem` with `n = 0, 1, 2`.
 * [Stacks Project, Lemma 60.17.5, Tag 07L2](https://stacks.math.columbia.edu/tag/07L2)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry Simplicial
@@ -90,13 +83,13 @@ theorem envelopeTaylorCoeff_zero (y : (tensorPowerEnvelope s f 0).object) :
     (envReindex s f (SimplexCategory.σ (n := 0) 0)).toAddMonoidHom
     (fun r y ↦ map_mul (envReindex s f (SimplexCategory.σ (n := 0) 0)) r y)
     (fun m ↦ by
-      change (envelopeReindex s f _).val ((envelopeReindex s f _).val m) = m
+      show (envelopeReindex s f _).1 ((envelopeReindex s f _).1 m) = m
       rw [← envelopeReindex_comp, δ_one_comp_σ_zero', envelopeReindex_id])
     (fun m ↦ by
-      change (envelopeReindex s f _).val ((envelopeReindex s f _).val m) = m
+      show (envelopeReindex s f _).1 ((envelopeReindex s f _).1 m) = m
       rw [← envelopeReindex_comp, δ_zero_comp_σ_zero', envelopeReindex_id])
     (by
-      change envReindex s f _ (envelopeTaylorMonomial s f 0) = 1
+      show envReindex s f _ (envelopeTaylorMonomial s f 0) = 1
       rw [envelopeTaylorMonomial_zero, map_one])
     (fun K hK ↦ envReindex_degeneracy_envelopeTaylorMonomial s f hK) y
   exact h
@@ -182,7 +175,6 @@ def wsCompletionMap (n : ℕ) :
   algebraMap (wsEnvelope hp n) (AdicCompletion (Ideal.span {((S.p : ℕ) : wsEnvelope hp n)})
     (wsEnvelope hp n))
 
-omit [IsAffine S.X] [IsAffine S.S.scheme] in
 /-- The cosimplicial structure maps of the completions extend the reindexings of the
 envelopes. -/
 theorem wholeSpaceEnvelopeRing_map_wsCompletionMap {m n : ℕ}
@@ -320,12 +312,10 @@ variable (F : SheafOfModules.{u} (structureSheaf S)) {A A' : CrystallineThickeni
 def crysRestrictHom : F.val.obj (op A) →+ F.val.obj (op A') :=
   AddMonoidHom.mk' (crysRestrict F k) (map_add _)
 
-omit [IsAffine S.X] [IsAffine S.S.scheme] in
 /-- `crysRestrictHom F k` is the restriction `crysRestrict F k`. -/
 @[simp] theorem crysRestrictHom_apply (x : F.val.obj (op A)) :
     crysRestrictHom F k x = crysRestrict F k x := rfl
 
-omit [IsAffine S.X] [IsAffine S.S.scheme] in
 /-- **The sections of a crystal over the source of `k` are free over those over its target on a
 family of scalars on which the section ring of the source is free.**  This is the crystal base
 change `...SmallSite.bijective_crysBaseChangeAlong` combined with the freeness of the ring. -/
@@ -343,7 +333,7 @@ theorem bijective_taylorSum_crysRestrictHom [IsAffine A.obj.thickening.target.sc
     funext g
     rw [Finsupp.linearCombination_apply, taylorSum_apply]
     refine Finsupp.sum_congr fun K _ ↦ ?_
-    change crysSheafRingMap k.hom (g K) * xi K = xi K * sheafRingMap k (g K)
+    show crysSheafRingMap k.hom (g K) * xi K = xi K * sheafRingMap k (g K)
     exact mul_comm _ _
   have hb : Function.Bijective (Finsupp.linearCombination (crysSheafRing S A.obj) xi') := by
     rw [hlin]
@@ -398,14 +388,14 @@ variable (F : SheafOfModules.{u} (structureSheaf S))
 theorem wholeSpaceTrans_comp {l m n : ℕ} (φ : (⦋l⦌ : SimplexCategory) ⟶ ⦋m⦌)
     (ψ : (⦋m⦌ : SimplexCategory) ⟶ ⦋n⦌) (e : ℕ) :
     wholeSpaceTrans hp ψ e ≫ wholeSpaceTrans hp φ e = wholeSpaceTrans hp (φ ≫ ψ) e := by
-  change _ = ((wholeSpaceSystem S hp).map (φ ≫ ψ).op).app e
+  show _ = ((wholeSpaceSystem S hp).map (φ ≫ ψ).op).app e
   rw [op_comp, Functor.map_comp]
   rfl
 
 /-- The cosimplicial transition along an identity is the identity. -/
 theorem wholeSpaceTrans_id (n e : ℕ) :
     wholeSpaceTrans hp (𝟙 (⦋n⦌ : SimplexCategory)) e = 𝟙 _ := by
-  change ((wholeSpaceSystem S hp).map (𝟙 _).op).app e = _
+  show ((wholeSpaceSystem S hp).map (𝟙 _).op).app e = _
   rw [op_id, CategoryTheory.Functor.map_id]
   rfl
 
@@ -494,16 +484,16 @@ theorem levelTheta_zero (e : ℕ) (m : Fc.obj.val.obj (op (levelObj hp 0 e))) :
     (crysRestrictHom Fc.obj (wholeSpaceTrans hp (SimplexCategory.σ (n := 0) 0) e))
     (fun r y ↦ map_smulₛₗ (crysRestrict Fc.obj _) r y)
     (fun m ↦ by
-      change crysRestrict Fc.obj _ (crysRestrict Fc.obj _ m) = m
+      show crysRestrict Fc.obj _ (crysRestrict Fc.obj _ m) = m
       rw [crysRestrict_wholeSpaceTrans_comp, δ_one_comp_σ_zero, crysRestrict_wholeSpaceTrans_id])
     (fun m ↦ by
-      change crysRestrict Fc.obj _ (crysRestrict Fc.obj _ m) = m
+      show crysRestrict Fc.obj _ (crysRestrict Fc.obj _ m) = m
       rw [crysRestrict_wholeSpaceTrans_comp, δ_zero_comp_σ_zero, crysRestrict_wholeSpaceTrans_id])
     (by
-      change sheafRingMap _ (envLevelMap hp 1 e (envelopeTaylorMonomial _ _ 0)) = 1
+      show sheafRingMap _ (envLevelMap hp 1 e (envelopeTaylorMonomial _ _ 0)) = 1
       rw [envelopeTaylorMonomial_zero, map_one, map_one])
     (fun K hK ↦ by
-      change sheafRingMap _ (envLevelMap hp 1 e (envelopeTaylorMonomial _ _ K)) = 0
+      show sheafRingMap _ (envLevelMap hp 1 e (envelopeTaylorMonomial _ _ K)) = 0
       rw [envLevelMap_restriction, envReindex_degeneracy_envelopeTaylorMonomial _ _ hK, map_zero])
     m
 
@@ -534,13 +524,13 @@ theorem levelTheta_levelTheta (e : ℕ) (K L : wholeSpaceIndex S hp →₀ ℕ)
       (by rw [δ_one_comp_δ_one]; rfl)
   · exact crysRestrict_wholeSpaceTrans_comp_eq hp Fc.obj δ_one_comp_δ_zero e m
   · exact crysRestrict_wholeSpaceTrans_comp_eq hp Fc.obj δ_zero_comp_δ_zero e m
-  · change sheafRingMap _ (envLevelMap hp 1 e _) = envLevelMap hp 2 e _
+  · show sheafRingMap _ (envLevelMap hp 1 e _) = envLevelMap hp 2 e _
     rw [envLevelMap_restriction, envReindex_delta_two_envelopeTaylorMonomial]
-  · change sheafRingMap _ (envLevelMap hp 1 e _) = envLevelMap hp 2 e _
+  · show sheafRingMap _ (envLevelMap hp 1 e _) = envLevelMap hp 2 e _
     rw [envLevelMap_restriction, envReindex_delta_zero_envelopeTaylorMonomial]
-  · change sheafRingMap _ (envLevelMap hp 1 e _) = ∑ x ∈ _, envLevelMap hp 2 e _
+  · show sheafRingMap _ (envLevelMap hp 1 e _) = ∑ x ∈ _, envLevelMap hp 2 e _
     rw [envLevelMap_restriction, envReindex_delta_one_envelopeTaylorMonomial, map_sum]
-  · change envLevelMap hp 2 e _ * envLevelMap hp 2 e _ = envLevelMap hp 2 e _
+  · show envLevelMap hp 2 e _ * envLevelMap hp 2 e _ = envLevelMap hp 2 e _
     rw [← map_mul, envelopeTaylorMonomial₂_mul]
 
 /-- **The operators `θ_K` are compatible with the restrictions between the levels.** -/
@@ -554,8 +544,7 @@ theorem levelTheta_levelRestrict {e e' : ℕ} (h : e ⟶ e') (K : wholeSpaceInde
     (crysRestrictHom Fc.obj (((wholeSpaceSystem S hp).obj (op ⦋1⦌)).map h))
     (sheafRingMap (((wholeSpaceSystem S hp).obj (op ⦋1⦌)).map h))
     (fun r y ↦ map_smulₛₗ (crysRestrict Fc.obj _) r y)
-    (fun K ↦ envLevelMap_levelMap hp 1 h
-      (envelopeTaylorMonomial (affineSituation S hp) (wholeSpacePresentation S hp) K))
+    (fun K ↦ envLevelMap_levelMap hp 1 h _)
     (fun m ↦ crysRestrict_wholeSpaceTrans_level hp Fc.obj _ h m)
     (fun m ↦ crysRestrict_wholeSpaceTrans_level hp Fc.obj _ h m) K m
 
@@ -564,7 +553,6 @@ def crystalSectionsHom {Fc Gc : QuasiCoherentCrystal S} (psi : Fc ⟶ Gc)
     (A : CrystallineThickening S) : Fc.obj.val.obj (op A) →+ Gc.obj.val.obj (op A) :=
   (PresheafOfModules.Hom.app ((quasiCoherentCrystalι S).map psi).val (op A)).hom.toAddMonoidHom
 
-omit [IsAffine S.X] [IsAffine S.S.scheme] in
 /-- `crystalSectionsHom psi A` is the component at `A` of the morphism of presheaves of modules
 underlying `psi`. -/
 theorem crystalSectionsHom_apply {Fc Gc : QuasiCoherentCrystal S} (psi : Fc ⟶ Gc)
@@ -572,7 +560,6 @@ theorem crystalSectionsHom_apply {Fc Gc : QuasiCoherentCrystal S} (psi : Fc ⟶ 
     crystalSectionsHom psi A x =
       (PresheafOfModules.Hom.app ((quasiCoherentCrystalι S).map psi).val (op A)).hom x := rfl
 
-omit [IsAffine S.X] [IsAffine S.S.scheme] in
 /-- A morphism of crystals commutes with the restrictions. -/
 theorem crystalSectionsHom_crysRestrict {Fc Gc : QuasiCoherentCrystal S} (psi : Fc ⟶ Gc)
     {A B : CrystallineThickening S} (k : A ⟶ B) (x : Fc.obj.val.obj (op B)) :
@@ -589,8 +576,7 @@ theorem levelTheta_naturality {Fc Gc : QuasiCoherentCrystal S} (psi : Fc ⟶ Gc)
     (crystalSectionsHom psi (levelObj hp 0 e)) (crystalSectionsHom psi (levelObj hp 1 e))
     (RingHom.id _) (fun r y ↦ map_smul (PresheafOfModules.Hom.app
       ((quasiCoherentCrystalι S).map psi).val (op (levelObj hp 1 e))).hom r y)
-    (fun K ↦ RingHom.id_apply (levelTaylorMonomial hp e K))
-    (fun m ↦ crystalSectionsHom_crysRestrict psi _ m)
+    (fun K ↦ rfl) (fun m ↦ crystalSectionsHom_crysRestrict psi _ m)
     (fun m ↦ crystalSectionsHom_crysRestrict psi _ m) K m
 
 /-- **The Leibniz rule at a level**: for `f` the reduction of `y ∈ E(0)`,
@@ -607,7 +593,7 @@ theorem levelTheta_single_smul (e : ℕ) (y : wsEnvelope hp 0) (i : wholeSpaceIn
     (fun a m ↦ map_smulₛₗ (crysRestrict Fc.obj _) a m)
     (fun a m ↦ map_smulₛₗ (crysRestrict Fc.obj _) a m)
     (fun K L ↦ by
-      change envLevelMap hp 1 e _ * envLevelMap hp 1 e _ = _ * envLevelMap hp 1 e _
+      show envLevelMap hp 1 e _ * envLevelMap hp 1 e _ = _ * envLevelMap hp 1 e _
       rw [← map_mul, envelopeTaylorMonomial_mul, map_mul, map_natCast])
     (envLevelMap hp 0 e y)
     ((envelopeTaylorCoeff _ _ y).mapRange (envLevelMap hp 0 e) (map_zero _))
@@ -617,11 +603,11 @@ theorem levelTheta_single_smul (e : ℕ) (y : wsEnvelope hp 0) (i : wholeSpaceIn
         (wholeSpacePresentation S hp)).taylorSum_coeffs y
       rw [envelopeTaylorExpansion_coeffs, taylorSum_apply] at hT
       rw [envLevelMap_restriction]
-      change envLevelMap hp 1 e ((envelopeTaylorExpansion (affineSituation S hp)
+      show envLevelMap hp 1 e ((envelopeTaylorExpansion (affineSituation S hp)
         (wholeSpacePresentation S hp)).a₁ y) = _
       rw [← hT, map_finsuppSum, Finsupp.sum_mapRange_index (fun _ ↦ by rw [map_zero, zero_mul])]
       refine Finsupp.sum_congr fun K _ ↦ ?_
-      change envLevelMap hp 1 e (envelopeTaylorMonomial _ _ K * envReindex _ _ _ _) = _
+      show envLevelMap hp 1 e (envelopeTaylorMonomial _ _ K * envReindex _ _ _ _) = _
       rw [map_mul, ← envLevelMap_restriction, mul_comm]
       rfl)
     i m
@@ -685,7 +671,7 @@ theorem crystalTheta_crystalTheta (K L : wholeSpaceIndex S hp →₀ ℕ)
 `T(1)_e` is a finite sum. -/
 theorem finite_crystalTheta_ne_zero (m : wholeSpaceSections hp Fc ⦋0⦌) (e : ℕ) :
     {K | wholeSpaceSectionsVal hp Fc (crystalTheta hp Fc K m) e ≠ 0}.Finite :=
-  ((levelTaylorExpansion hp Fc e).coeffs (wholeSpaceSectionsVal hp Fc m e)).hasFiniteSupport
+  ((levelTaylorExpansion hp Fc e).coeffs (wholeSpaceSectionsVal hp Fc m e)).finite_support
 
 end TaylorOnLimit
 

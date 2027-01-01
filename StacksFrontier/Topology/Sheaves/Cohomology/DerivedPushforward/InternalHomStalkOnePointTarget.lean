@@ -1,6 +1,7 @@
 module
 
-public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomStalkPresentationFromTheStalk
+public import
+ StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomStalkPresentationFromTheStalk
 
 /-!
 # The stalk of a derived internal hom, through the one-point space
@@ -78,6 +79,9 @@ end Composites
 variable (X : RingedSpace.{u, u}) (x : X.carrier)
 
 attribute [local instance] stalkCommRing
+
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-! ### `RHom` over the local ring, computed on the one-point space -/
 

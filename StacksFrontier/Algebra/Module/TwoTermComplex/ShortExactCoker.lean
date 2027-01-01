@@ -68,7 +68,7 @@ include hβ hex₁ in
 /-- For `p ∈ W`, the element `dP p` lies in the image of `α₁`. -/
 theorem dP_mem_range (p : liftSpace (dQ := dQ) (β₀ := β₀)) :
     dP p ∈ LinearMap.range α₁ :=
-  (hex₁ _).1 ((LinearMap.congr_fun hβ p).symm.trans p.property)
+  (hex₁ _).1 ((LinearMap.congr_fun hβ p).symm.trans p.2)
 
 /-- `W ⟶ M₁`, `p ↦ α₁⁻¹ (dP p)`. -/
 def liftToM : liftSpace (dQ := dQ) (β₀ := β₀) →ₗ[R] M₁ :=
@@ -85,7 +85,7 @@ theorem α₁_liftToM (p : liftSpace (dQ := dQ) (β₀ := β₀)) :
 /-- `W ⟶ ker dQ`, `p ↦ β₀ p`. -/
 def liftToQ : liftSpace (dQ := dQ) (β₀ := β₀) →ₗ[R] LinearMap.ker dQ :=
   (β₀ ∘ₗ (liftSpace (dQ := dQ) (β₀ := β₀)).subtype).codRestrict (LinearMap.ker dQ)
-    (fun p => p.property)
+    (fun p => p.2)
 
 include hβ hex₁ hdP in
 /-- If `dP` is surjective, the map `liftToM : W ⟶ M₁` is surjective. -/
@@ -107,7 +107,7 @@ theorem surjective_liftToQ : Function.Surjective (liftToQ (dQ := dQ) (β₀ := �
   obtain ⟨p, hp⟩ := hβ₀ q
   have hW : p ∈ liftSpace (dQ := dQ) (β₀ := β₀) := by
     rw [LinearMap.mem_ker, LinearMap.coe_comp, Function.comp_apply, hp]
-    exact q.property
+    exact q.2
   exact ⟨⟨p, hW⟩, Subtype.ext hp⟩
 
 include hα hex₀ in

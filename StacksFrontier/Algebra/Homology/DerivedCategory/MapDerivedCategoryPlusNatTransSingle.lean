@@ -71,7 +71,7 @@ private theorem mapHomotopyCategory_app_single_comp_mapHomotopyCategoryPlusObjSi
       (S.mapHomotopyCategoryPlusObjSingleIso n X).hom.hom =
       (T.mapHomotopyCategoryPlusObjSingleIso n X).hom.hom ≫
         ((HomotopyCategory.Plus.singleFunctor B n).map (τ.app X)).hom := by
-  change (HomotopyCategory.quotient B (ComplexShape.up ℤ)).map
+  show (HomotopyCategory.quotient B (ComplexShape.up ℤ)).map
         ((NatTrans.mapHomologicalComplex τ (ComplexShape.up ℤ)).app
           ((HomologicalComplex.single A (ComplexShape.up ℤ) n).obj X)) ≫
       (HomotopyCategory.Plus.ι B).map (S.mapHomotopyCategoryPlusObjSingleIso n X).hom =
@@ -156,7 +156,7 @@ theorem mapDerivedCategoryPlusNatTrans_app_single (τ : T ⟶ S) (X : A) :
   refine DerivedCategory.Plus.ι.map_injective ?_
   simp only [Functor.map_comp, Category.assoc]
   rw [← reassoc_of% H1, reassoc_of% h2]
-  refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_)
+  refine congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ?_))
   exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) h3')).trans
     ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) H4))
 

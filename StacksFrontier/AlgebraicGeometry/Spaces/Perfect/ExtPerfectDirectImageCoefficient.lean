@@ -26,14 +26,6 @@ boundary maps to boundary maps.
 * `AlgebraicGeometry.Space.exists_extPerfectCohomologyIso`: Stacks 08JN.
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -47,6 +39,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
@@ -56,7 +51,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 theorem FlatProperSupportComplex.isFlatOverAtGeometricPoint {f : X ⟶ Y}
     {hf : IsLocallyOfFiniteType B S hS f.hom}
     {G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ}
-    (hG : FlatProperSupportComplex B S hS f hf G) (n : ℤ) (x : GeometricPoint B S hS X.obj) :
+    (hG : FlatProperSupportComplex B S hS f hf G) (n : ℤ) (x : GeometricPoint B S hS X.1) :
     IsFlatOverAtGeometricPoint B S hS f (G.X n) x := by
   have := (hG.isCoherent n).toIsQuasicoherentOnSite
   exact (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS f (G.X n)).1 (hG.isFlatOver n) x
@@ -95,9 +90,9 @@ tensor product of the small étale site, Stacks 08J8); it is perfect by
 @[stacks 08JN]
 theorem exists_extPerfectCohomologyIso (hTop : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsNoetherian B S hS hTop Y.obj)
+    (hY : IsNoetherian B S hS hTop Y.1)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
+    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hG : FlatProperSupportComplex B S hS f hf G) :
     ∃ c : ∀ (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)),
@@ -105,11 +100,10 @@ theorem exists_extPerfectCohomologyIso (hTop : B.Contains (⊤_ Scheme.{u})) (f 
         extPerfectBaseCohomology B S hS f E G F i ≅ extPerfectExtGroup B S hS f E G F i,
       (∀ (F F' : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
           (hF : F.IsQuasicoherentOnSite) (hF' : F'.IsQuasicoherentOnSite) (q : F ⟶ F') (i : ℤ),
-          (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
+          (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
               AddCommGrpCat.{u + 1}).map (((DerivedCategory.homologyFunctor
-                (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
-                    0).shift i).map
-              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).map
+                (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).shift i).map
+              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).map
                 (((smallEtaleDerivedTensor B S hS Y).obj
                   (extPerfectDirectImageObj B S hS f E G)).map (extPerfectSingleMap B S hS q)))) ≫
             (c F' hF' i).hom =

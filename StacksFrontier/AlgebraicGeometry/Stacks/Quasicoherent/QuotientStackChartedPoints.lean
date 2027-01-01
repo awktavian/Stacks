@@ -84,12 +84,12 @@ variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
 /-- The 1-morphism `s : 𝒮_R ⟶ 𝒮_U` attached to the source of the groupoid (Stacks 0458). -/
 noncomputable abbrev quotientStackSourceLeg : (fibredCategory C S hS G.arrows.obj).val.obj ⥤
     (fibredCategory C S hS G.objects.obj).val.obj :=
-  (associatedMap C S hS G.source.hom).val.hom.toFunctor
+  (associatedMap C S hS G.source.hom).1.hom.toFunctor
 
 /-- The 1-morphism `t : 𝒮_R ⟶ 𝒮_U` attached to the target of the groupoid (Stacks 0458). -/
 noncomputable abbrev quotientStackTargetLeg : (fibredCategory C S hS G.arrows.obj).val.obj ⥤
     (fibredCategory C S hS G.objects.obj).val.obj :=
-  (associatedMap C S hS G.target.hom).val.hom.toFunctor
+  (associatedMap C S hS G.target.hom).1.hom.toFunctor
 
 /-- The canonical projection `x : 𝒮_U ⟶ [U/R]` of Stacks 044R, as a functor. -/
 noncomputable abbrev quotientStackProj := (quotientStackProjection G).toFunctor
@@ -105,7 +105,7 @@ theorem isFibredOneMorphism_quotientStackSourceProj :
     (fibredCategory C S hS G.arrows.obj).val.p.IsFibredOneMorphism (quotientStack G).p
       (quotientStackSourceLeg G ⋙ quotientStackProj G) :=
   (isFiberedInGroupoids_quotientStack G).isFibredOneMorphism
-    (BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom (quotientStackProjection G)).w
+    (BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom (quotientStackProjection G)).w
 
 /-- Through the tautological presentations of `𝒮_R` and `𝒮_U` by scheme charts, the 1-morphism
 `s` is postcomposition with the source map; the comparison is an identity. -/
@@ -310,13 +310,13 @@ theorem isCoverDense_chartedPointFunctor :
   refine ⟨fun y => ?_⟩
   rw [Functor.mem_inheritedTopology_iff_functorPushforward (quotientStack G).p
     (BigFppfOver.baseOverTopology C S hS .fppf) (isFiberedInGroupoids_quotientStack G)]
-  change _ ∈ BigFppfOver.topology C S hS _
+  show _ ∈ BigFppfOver.topology C S hS _
   obtain ⟨R, hR, hess⟩ := essImage_toQuotientStack G ((quotientStack G).p.obj y) ⟨y, rfl⟩
   refine (BigFppfOver.topology C S hS).superset_covering ?_
     ((BigFppfOver.topology C S hS).bind_covering
-      (R := fun V k hk => Sieve.pullback (eqToHom (hess hk).choose.property.symm)
+      (R := fun V k hk => Sieve.pullback (eqToHom (hess hk).choose.2.symm)
         (Sieve.generate (Space.affineChartPresieve C S hS G.objects
-          (prestackObjDown G (hess hk).choose.val).fiber))) hR
+          (prestackObjDown G (hess hk).choose.1).fiber))) hR
       (fun V k hk => (BigFppfOver.topology C S hS).pullback_stable _
         (Space.generate_affineChartPresieve_mem C S hS G.objects _)))
   intro Y f hf
@@ -333,15 +333,15 @@ theorem isCoverDense_chartedPointFunctor :
   let m₁ : (chartedPointFunctor G).obj c ⟶ (toQuotientStack G).obj w :=
     (pointwiseToQuotientStack G).map (pointwiseSpecial G h a)
   let m : (chartedPointFunctor G).obj c ⟶ y :=
-    m₁ ≫ iso.hom.val ≫ Functor.IsPreFibered.pullbackMap (p := (quotientStack G).p)
+    m₁ ≫ iso.hom.1 ≫ Functor.IsPreFibered.pullbackMap (p := (quotientStack G).p)
       (rfl : (quotientStack G).p.obj y = _) k
   refine ⟨_, m, e, ⟨{ obj := c, lift := 𝟙 _, map := m, fac := Category.id_comp _ }⟩, ?_⟩
   have h₁ : (quotientStack G).p.IsHomLift h m₁ :=
     isHomLift_pointwiseToQuotientStack_map G (pointwiseSpecial G h a)
-  have h₂ : (quotientStack G).p.IsHomLift (𝟙 V) iso.hom.val := iso.hom.property
+  have h₂ : (quotientStack G).p.IsHomLift (𝟙 V) iso.hom.1 := iso.hom.2
   have h₃ : (quotientStack G).p.map m = h ≫ eqToHom hwV ≫ k := by
     simp only [m, Functor.map_comp, IsHomLift.fac' (quotientStack G).p h m₁,
-      IsHomLift.fac' (quotientStack G).p (𝟙 V) iso.hom.val,
+      IsHomLift.fac' (quotientStack G).p (𝟙 V) iso.hom.1,
       IsHomLift.fac' (quotientStack G).p k (Functor.IsPreFibered.pullbackMap _ k)]
     simp only [eqToHom_trans_assoc, Category.id_comp, eqToHom_refl, Category.assoc]
     exact Category.id_comp _
@@ -378,7 +378,7 @@ theorem pointwiseSections_ext
   obtain ⟨f', ⟨-, hf'⟩, -⟩ := @Functor.IsStronglyCartesian.universal_property' _ _ _ _
     (quotientStack G).p _ _ _ _ k m
     ((isFiberedInGroupoids_quotientStack G).isStronglyCartesian_homLift k m) z e f hl
-  change H.val.map f.op σ = H.val.map f.op τ
+  show H.val.map f.op σ = H.val.map f.op τ
   rw [← hf']
   exact (H.val.map_comp_apply m.op f'.op σ).trans
     ((congrArg (H.val.map f'.op) (h k hk)).trans (H.val.map_comp_apply m.op f'.op τ).symm)
@@ -404,8 +404,8 @@ private theorem etaleChartStructureHom_apply_heq {U : AlgebraicSpaces C S hS} {�
     [Category 𝒰] [Category 𝒳] (p : 𝒰 ⥤ BigFppfOver C S hS) (r : 𝒳 ⥤ BigFppfOver C S hS)
     (hp : p.IsFiberedInGroupoids) (hr : r.IsFiberedInGroupoids)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
-    (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f) (W : Space.SmallEtale C S hS U.obj)
+      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f) (W : Space.SmallEtale C S hS U.1)
     (c : (Space.structureRingSheaf C S hS U).obj.obj (op W)) :
     HEq ((Space.etaleChartStructureHom C S hS p r hp hr eU f hf).hom.app (op W) c) c := by
   rw [Space.etaleChartStructureHom_app]
@@ -453,7 +453,7 @@ noncomputable def ChartedPoint.restrict (c : ChartedPoint G) {T' : BigFppfOver C
   W := c.W
   hW := c.hW
   g := k ≫ c.g
-  hpt := by rw [c.hpt, op_comp, Functor.map_comp_apply]
+  hpt := by rw [c.hpt, op_comp, FunctorToTypes.map_comp_apply]
 
 /-- The point of a restricted charted point is the restricted point. -/
 theorem ChartedPoint.restrict_toPoint (c : ChartedPoint G) {T' : BigFppfOver C S hS}
@@ -468,9 +468,9 @@ theorem ChartedPoint.special_restrict (c : ChartedPoint G) {T' : BigFppfOver C S
   · rfl
   · refine (pointwiseComp_arrow_of_left_identity G.toGroupoidInFunctors _ _ ?_).trans ?_
     · exact evaluationArrow_eqToHom_identity G.toGroupoidInFunctors _ rfl
-    · change G.toGroupoidInFunctors.arrows.map k.op
-          (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ (eqToHom c.hpt)).val =
-        (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ (eqToHom (c.restrict k hT').hpt)).val
+    · show G.toGroupoidInFunctors.arrows.map k.op
+          (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ (eqToHom c.hpt)).1 =
+        (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ (eqToHom (c.restrict k hT').hpt)).1
       refine (congrArg (G.toGroupoidInFunctors.arrows.map k.op)
         (evaluationArrow_eqToHom_identity G.toGroupoidInFunctors _ c.hpt)).trans ?_
       refine (Deformation.evalMap_identity G.toGroupoidInFunctors k.op c.pt).trans ?_
@@ -480,9 +480,9 @@ variable (G)
 
 /-- The point of a chart of `X` mapped by `a : X ⟶ U` is the restriction of the point of a chart
 of `U`, for a commutative square of charts. -/
-theorem chartDiagram_point_eq {X : AlgebraicSpaces C S hS} (a : X.obj ⟶ G.objects.obj)
-    (V : Space.SmallEtale C S hS X.obj) (W : Space.SmallEtale C S hS G.objects.obj)
-    (g : (Space.SmallEtale.toOver C S hS X.obj).obj V ⟶
+theorem chartDiagram_point_eq {X : AlgebraicSpaces C S hS} (a : X.1 ⟶ G.objects.obj)
+    (V : Space.SmallEtale C S hS X.1) (W : Space.SmallEtale C S hS G.objects.obj)
+    (g : (Space.SmallEtale.toOver C S hS X.1).obj V ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj W)
     (hg : V.obj.hom ≫ a = yoneda.map g ≫ W.obj.hom) :
     a.app _ (yonedaEquiv V.obj.hom) = G.objects.obj.map g.op (yonedaEquiv W.obj.hom) := by
@@ -490,12 +490,12 @@ theorem chartDiagram_point_eq {X : AlgebraicSpaces C S hS} (a : X.obj ⟶ G.obje
 
 /-- The arrow of the pointwise groupoid fibration underlying a commutative square of étale charts
 over `a : X ⟶ U`: it lies over the vertical morphism and its arrow is an identity. -/
-noncomputable def chartDiagramPoint {X : AlgebraicSpaces C S hS} (a : X.obj ⟶ G.objects.obj)
-    (V : Space.SmallEtale C S hS X.obj) (W : Space.SmallEtale C S hS G.objects.obj)
-    (g : (Space.SmallEtale.toOver C S hS X.obj).obj V ⟶
+noncomputable def chartDiagramPoint {X : AlgebraicSpaces C S hS} (a : X.1 ⟶ G.objects.obj)
+    (V : Space.SmallEtale C S hS X.1) (W : Space.SmallEtale C S hS G.objects.obj)
+    (g : (Space.SmallEtale.toOver C S hS X.1).obj V ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj W)
     (hg : V.obj.hom ≫ a = yoneda.map g ≫ W.obj.hom) :
-    (⟨(Space.SmallEtale.toOver C S hS X.obj).obj V, a.app _ (yonedaEquiv V.obj.hom)⟩ :
+    (⟨(Space.SmallEtale.toOver C S hS X.1).obj V, a.app _ (yonedaEquiv V.obj.hom)⟩ :
       PointwiseFibration G) ⟶ chartPoint G W :=
   ⟨g, eqToHom (chartDiagram_point_eq G a V W g hg)⟩
 
@@ -513,7 +513,7 @@ theorem quotientStackSource_comparisonMorphism (d : Space.ChartDiagram C S hS G.
     (pointwiseToQuotientStack G).map (chartDiagramPoint G G.source.hom d.U d.V d.g d.comm) := by
   unfold Space.comparisonMorphism Space.comparisonChartHom
   simp only [Iso.refl_inv, NatTrans.id_app, Category.id_comp]
-  change (pointwiseToQuotientStack G).map ((pointwiseObjectInclusion G).map _) = _
+  show (pointwiseToQuotientStack G).map ((pointwiseObjectInclusion G).map _) = _
   congr 1
 
 /-- **The comparison morphism of the triangle through the target**, on a commutative square of
@@ -526,7 +526,7 @@ theorem quotientStackTarget_comparisonMorphism (d : Space.ChartDiagram C S hS G.
         ⟨(Space.SmallEtale.toOver C S hS G.arrows.obj).obj d.U,
           G.target.hom.app _ (yonedaEquiv d.U.obj.hom)⟩,
       g.base = 𝟙 _ ∧
-      (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ g.fiber).val = yonedaEquiv d.U.obj.hom ∧
+      (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ g.fiber).1 = yonedaEquiv d.U.obj.hom ∧
       Space.comparisonMorphism C S hS (fibredCategory C S hS G.arrows.obj).val.p
         (fibredCategory C S hS G.objects.obj).val.p
         (StacksRepresentableCFG.EquivalenceOver.refl _)

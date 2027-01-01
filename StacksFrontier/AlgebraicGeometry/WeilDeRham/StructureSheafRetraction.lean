@@ -94,10 +94,6 @@ All derived categories are taken at the standard model, fixed by the scope
 * [Stacks Project, Tag 066Y](https://stacks.math.columbia.edu/tag/066Y)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -140,7 +136,7 @@ theorem isIso_of_comp_eq_id_of_iso_self {M N : ModuleCat.{u} B} (i : M ⟶ N) (r
     simpa using this
   have hqj : q ≫ j = 𝟙 _ := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-    change j.hom (q.hom x) = x
+    show j.hom (q.hom x) = x
     rw [hlin j, hlin q, mul_assoc, mul_comm (q.hom 1), ← hlin q (j.hom 1), h1, mul_one]
   have : IsIso j := ⟨q, hjq, hqj⟩
   have hi : i = eM.hom ≫ j ≫ eN.inv := by simp [j]
@@ -356,7 +352,7 @@ theorem nonempty_localizationAway_cone_iso {B : Type u} [CommRing B] (g : B)
           (StacksDraft.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso F 0) u).2
           (by change IsIso (F.map _); infer_instance)
       have h2 := isIso_homologyFunctor_map_biprod_fst N P 0 hP
-      change IsIso ((DerivedCategory.homologyFunctor _ 0).map (L.map u ≫ eL.hom ≫ biprod.fst))
+      show IsIso ((DerivedCategory.homologyFunctor _ 0).map (L.map u ≫ eL.hom ≫ biprod.fst))
       rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp]
       infer_instance
     · intro n hn
@@ -425,7 +421,7 @@ theorem comp_eq_self_of_localization_split {B : Type u} [CommRing B]
     refine Submodule.span_mono ?_ ht1
     rintro x hx
     exact ⟨⟨x, hx⟩, rfl⟩
-  choose P b hP hPb e using fun i : {x // x ∈ t} => hts i.property
+  choose P b hP hPb e using fun i : {x // x ∈ t} => hts i.2
   obtain ⟨c, hc⟩ := Finite.bddAbove_range b
   have hamp : StacksDraft.ProjectiveAmplitude.HasProjectiveAmplitude C 1 c := by
     refine hasProjectiveAmplitude_of_localizationSpan _ htspan C 1 c fun i => ?_
@@ -602,7 +598,7 @@ theorem exists_localizationAway_derivedGlobalSectionsOver_iso_biprod {A : Type u
             N ⊞ P) := by
   obtain ⟨G, hpG, r, b, H⟩ := exists_nhds_globalFunctions_finiteEtale_and_split f p
   obtain ⟨_, ⟨g, rfl⟩, hpg, hgG⟩ :=
-    PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hpG G.is_open'
+    PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hpG G.2
   let ι : Spec (.of (Localization.Away g)) ⟶ Spec (.of A) :=
     Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away g)))
   let V := ι.opensRange

@@ -79,7 +79,7 @@ private theorem smallFamilyPlusEquiv_equivShrink_mk
     (x : FamilyPlusValue J F U) :
     smallFamilyPlusEquiv J F U (equivShrink (FamilyPlusValue J F U) x) =
       familyPlusEquiv J F U x := by
-  change familyPlusEquiv J F U
+  show familyPlusEquiv J F U
     ((equivShrink (FamilyPlusValue J F U)).symm
       (equivShrink (FamilyPlusValue J F U) x)) = familyPlusEquiv J F U x
   rw [Equiv.symm_apply_apply]
@@ -154,7 +154,7 @@ private lemma plus_mk_identityCover (x : F.obj (op U)) :
   let h : (⊤ : J.Cover U) ⟶ familyCover J U E := homOfLE (fun V f hf => by
     apply (Sieve.mem_ofArrows_iff E.toPreZeroHypercover.X E.toPreZeroHypercover.f f).2
     refine ⟨PUnit.unit, f, ?_⟩
-    change f = f ≫ 𝟙 U
+    show f = f ≫ 𝟙 U
     simp)
   apply (GrothendieckTopology.Plus.eq_mk_iff_exists
     (Meq.mk (J := J) ⊤ x)
@@ -163,16 +163,16 @@ private lemma plus_mk_identityCover (x : F.obj (op U)) :
   apply Meq.ext
   intro I
   rw [Meq.refine_apply, Meq.refine_apply]
-  change F.map I.f.op x =
+  show F.map I.f.op x =
     familyMatchingFamily J F U E (identityH0 J F U x)
       ⟨I.Y, I.f, (leOfHom h) _ I.hf⟩
   have heq : I.f = I.f ≫ E.toPreZeroHypercover.f PUnit.unit := by
-    change I.f = I.f ≫ 𝟙 U
+    show I.f = I.f ≫ 𝟙 U
     simp
   rw [Meq.congr_apply _ heq ((leOfHom h) _ I.hf)]
-  have hid : (identityH0 J F U x).val PUnit.unit = x := by
+  have hid : (identityH0 J F U x).1 PUnit.unit = x := by
     dsimp [identityH0, identityCover, Precoverage.ZeroHypercover.singleton]
-    change F.map (𝟙 (op U)) x = x
+    show F.map (𝟙 (op U)) x = x
     exact F.map_id_apply _ _
   exact (congrArg (F.map I.f.op) hid.symm).trans (familyMatchingFamily_factor (J := J) (F := F)
     (U := U) E (identityH0 J F U x) PUnit.unit I.f).symm
@@ -185,14 +185,13 @@ theorem exists_common_refinement
       Nonempty (H.toPreZeroHypercover.Hom E.toPreZeroHypercover) ∧
         Nonempty (H.toPreZeroHypercover.Hom G.toPreZeroHypercover) := by
   let W : Sieve U := (familyCover J U E : Sieve U) ⊓ (familyCover J U G : Sieve U)
-  have hW : W ∈ J U := J.intersection_covering (familyCover J U E).property (familyCover J U
-      G).property
+  have hW : W ∈ J U := J.intersection_covering (familyCover J U E).2 (familyCover J U G).2
   let H : J.toPrecoverage.ZeroHypercover.{u} U :=
     ⟨W.arrows.preZeroHypercover, by
       simpa using (GrothendieckTopology.arrows_mem_toPrecoverage_iff J W).2 hW⟩
   have hWE : W ≤ E.toPreZeroHypercover.sieve₀ := inf_le_left
   have hWG : W ≤ G.toPreZeroHypercover.sieve₀ := inf_le_right
-  have hmem (i : H.toPreZeroHypercover.I₀) : W (H.toPreZeroHypercover.f i) := i.property
+  have hmem (i : H.toPreZeroHypercover.I₀) : W (H.toPreZeroHypercover.f i) := i.2
   let witnessesE (i : H.toPreZeroHypercover.I₀) :=
     (Sieve.mem_ofArrows_iff E.toPreZeroHypercover.X E.toPreZeroHypercover.f _).1
       (hWE _ (hmem i))
@@ -238,7 +237,7 @@ end SmallModel
 theorem toFamilyPlusNatTrans_app (x : F.obj (op U)) :
     (toFamilyPlusNatTrans J F).app (op U) x = toSmallFamilyPlus J F U x := by
   apply (smallFamilyPlusEquiv J F U).injective
-  change (smallFamilyPlusEquiv J F U)
+  show (smallFamilyPlusEquiv J F U)
       ((smallFamilyPlusEquiv J F U).symm ((J.toPlus F).app (op U) x)) =
     (smallFamilyPlusEquiv J F U)
       (equivShrink (FamilyPlusValue J F U) (toFamilyPlus J F U x))

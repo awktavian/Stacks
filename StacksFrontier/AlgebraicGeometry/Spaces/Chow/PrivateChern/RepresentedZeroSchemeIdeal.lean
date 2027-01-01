@@ -74,16 +74,16 @@ theorem schemeSpaceIdeal_zeroScheme
   rw [Stacks.Divisors.zeroScheme_ideal]
   have hL := ideal_ker_closedSubspaceBaseChangeChartProj_zeroScheme B S hS (schemeSpace T)
     N hinv τ (selfChart B S hS T) O
-  change (closedSubspaceBaseChangeChartProj B S hS (isAlgebraicSpace_yoneda B S hS T)
-      (zeroScheme B S hS (schemeSpace T) N τ).val
-      (zeroScheme B S hS (schemeSpace T) N τ).property (selfChart B S hS T)).ker.ideal O = _
+  show (closedSubspaceBaseChangeChartProj B S hS (isAlgebraicSpace_yoneda B S hS T)
+      (zeroScheme B S hS (schemeSpace T) N τ).1
+      (zeroScheme B S hS (schemeSpace T) N τ).2 (selfChart B S hS T)).ker.ideal O = _
   refine hL.trans ?_
-  set A := openChart B S hS (schemeSpace T).obj (selfChart B S hS T) O.val
+  set A := openChart B S hS (schemeSpace T).obj (selfChart B S hS T) O.1
   set x := τ.eval (op A)
-  set c := chartSectionsToRestrict (schemeSpace T) N (selfChart B S hS T) O.val
-  set ρ := openChartTopRingHom B S hS (schemeSpace T) (selfChart B S hS T) O.val
+  set c := chartSectionsToRestrict (schemeSpace T) N (selfChart B S hS T) O.1
+  set ρ := openChartTopRingHom B S hS (schemeSpace T) (selfChart B S hS T) O.1
   set ρ' := ((chartSchemeRestrictionRingHom B S hS (schemeSpace T).obj
-    (selfChart B S hS T)).app (op O.val)).hom
+    (selfChart B S hS T)).app (op O.1)).hom
   have hpre : ∀ {U V : (((BigFppfOver.toScheme B S hS).obj T).Opens)ᵒᵖ} (f : U ⟶ V) (g : V ⟶ U)
       (r : ((BigFppfOver.toScheme B S hS).obj T).presheaf.obj V),
       ((BigFppfOver.toScheme B S hS).obj T).presheaf.map f
@@ -93,17 +93,17 @@ theorem schemeSpaceIdeal_zeroScheme
     simp
   have hρρ' : ∀ r, ρ (ρ' r) = r := fun r => hpre _ _ r
   have hρ'ρ : ∀ a, ρ' (ρ a) = a := fun a => hpre _ _ a
-  have hρρ'' : ∀ r : Γ((BigFppfOver.toScheme B S hS).obj T, O.val), ρ (ρ' r) = r :=
+  have hρρ'' : ∀ r : Γ((BigFppfOver.toScheme B S hS).obj T, O.1), ρ (ρ' r) = r :=
     fun r => hpre _ _ r
   have hσ : (representedRestriction B S hS T N).presheaf.map (homOfLE le_top).op
       (representedRestrictionSection B S hS T N τ) = c x := by
     have h := chartSectionsToRestrict_naturality (schemeSpace T) N (selfChart B S hS T)
-      (homOfLE (le_top : O.val ≤ ⊤)) (τ.eval (op (openChart B S hS (yoneda.obj T)
+      (homOfLE (le_top : O.1 ≤ ⊤)) (τ.eval (op (openChart B S hS (yoneda.obj T)
         (selfChart B S hS T) ⊤)))
     refine h.trans (congrArg c ?_)
     exact PresheafOfModules.sections_property τ _
-  have hbij := bijective_chartSectionsToRestrict (schemeSpace T) N (selfChart B S hS T) O.val
-  have hsmul := chartSectionsToRestrict_smul (schemeSpace T) N (selfChart B S hS T) O.val
+  have hbij := bijective_chartSectionsToRestrict (schemeSpace T) N (selfChart B S hS T) O.1
+  have hsmul := chartSectionsToRestrict_smul (schemeSpace T) N (selfChart B S hS T) O.1
   let e := AddEquiv.ofBijective c hbij
   have he : ∀ y, c (e.symm y) = y := fun y => e.apply_symm_apply y
   have hes : ∀ r y, e.symm (r • y) = (show chartRing B S hS (schemeSpace T).obj
@@ -115,15 +115,15 @@ theorem schemeSpaceIdeal_zeroScheme
   · refine Ideal.map_le_of_le_comap ?_
     refine Ideal.span_le.2 ?_
     rintro _ ⟨l, rfl⟩
-    let φ : (representedRestriction B S hS T N).val.obj (op O.val)
-        →ₗ[Γ((BigFppfOver.toScheme B S hS).obj T, O.val)]
-        Γ((BigFppfOver.toScheme B S hS).obj T, O.val) :=
+    let φ : (representedRestriction B S hS T N).val.obj (op O.1)
+        →ₗ[Γ((BigFppfOver.toScheme B S hS).obj T, O.1)]
+        Γ((BigFppfOver.toScheme B S hS).obj T, O.1) :=
       { toFun := fun y => ρ (l (e.symm y))
         map_add' := fun y y' =>
           (congrArg (fun t => ρ (l t)) (e.symm.map_add y y')).trans
             ((congrArg ρ (l.map_add _ _)).trans (ρ.map_add _ _))
         map_smul' := fun r y => by
-          change ρ (l (e.symm (r • y))) = _
+          show ρ (l (e.symm (r • y))) = _
           refine (congrArg (fun t => ρ (l t)) (hes r y)).trans ?_
           refine (congrArg ρ (l.map_smul _ _)).trans ?_
           refine (ρ.map_mul (ρ' r) (l (e.symm y))).trans ?_
@@ -131,7 +131,7 @@ theorem schemeSpaceIdeal_zeroScheme
           rfl }
     refine Ideal.mem_comap.2 (Ideal.subset_span ⟨φ, ?_⟩)
     rw [hσ]
-    change ρ (l x) = ρ (l (e.symm (c x)))
+    show ρ (l x) = ρ (l (e.symm (c x)))
     rw [show e.symm (c x) = x from e.symm_apply_apply x]
   · refine Ideal.span_le.2 ?_
     rintro _ ⟨φ, rfl⟩
@@ -143,10 +143,10 @@ theorem schemeSpaceIdeal_zeroScheme
           (congrArg (fun t => ρ' (φ t)) (c.map_add z z')).trans
             ((congrArg ρ' (φ.map_add _ _)).trans (ρ'.map_add _ _))
         map_smul' := fun a z => by
-          change ρ' (φ (c (a • z))) = _
+          show ρ' (φ (c (a • z))) = _
           have ha := hsmul (ρ a) z
           have hca : c (a • z) = (show (chartScheme (selfChart B S hS T)).ringCatSheaf.obj.obj
-              (op O.val) from ρ a) • c z := by
+              (op O.1) from ρ a) • c z := by
             rw [← ha]
             exact congrArg c (congrArg (· • z) (hρ'ρ a).symm)
           refine (congrArg (fun t => ρ' (φ t)) hca).trans ?_
@@ -166,7 +166,7 @@ theorem exists_representedRestrictionSection_eq
   have hA : IsTerminal (openChart B S hS (yoneda.obj T) (selfChart B S hS T) ⊤) :=
     (isTerminal_idChart B S hS T).ofIso (openChartTopIso B S hS _ (selfChart B S hS T)).symm
   refine ⟨(Stacks.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal N hA).symm x, ?_⟩
-  change chartSectionsToRestrict (schemeSpace T) N (selfChart B S hS T) ⊤
+  show chartSectionsToRestrict (schemeSpace T) N (selfChart B S hS T) ⊤
     ((Stacks.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal N hA)
       ((Stacks.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal N hA).symm x)) = σ
   exact (congrArg (chartSectionsToRestrict (schemeSpace T) N (selfChart B S hS T) ⊤)

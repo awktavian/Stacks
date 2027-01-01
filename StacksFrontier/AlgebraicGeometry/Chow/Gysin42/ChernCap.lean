@@ -63,8 +63,8 @@ That is precisely the case the source proves: "Let `W ⊆ X` be an integral clos
 dimension `k`. Let us prove the equality in case `α = [W]`", after which the general case follows
 by the component formula. The source's proof of that case uses Stacks 02SU, 02TJ and 02TM, none of
 which is available here in the form it needs — Stacks 02SU is carried as a hypothesis in
-`StacksFrontier.AlgebraicGeometry.Chow.ChernCapPushforward`, and Stacks 02TM and 02TJ rest on the
-key formula of Stacks 0AYC and on Stacks 02SJ. Granting the key formula, Stacks 02TM is available
+`StacksFrontier.AlgebraicGeometry.Chow.ChernCapPushforward`, and Stacks 02TM and 02TJ rest on the key
+formula of Stacks 0AYC and on Stacks 02SJ. Granting the key formula, Stacks 02TM is available
 after pushforward along the divisor, as
 `Stacks.Chow.effectiveCartierIntersection_eq_firstChernClassCap_of_keyFormula`, which is too weak
 for the component comparison here.
@@ -148,10 +148,10 @@ theorem extendCoeff_extendCycle_apply {X Y Z : Type*} [TopologicalSpace X] [Topo
   have hL : ∀ y : Y, G₁.extendCycle hi₁ α y * G₂.cycle y z =
       ∑ᶠ x : X, α x * (G₁.cycle x y * G₂.cycle y z) := by
     intro y
-    change (∑ᶠ x : X, α x * G₁.cycle x y) * G₂.cycle y z = _
+    show (∑ᶠ x : X, α x * G₁.cycle x y) * G₂.cycle y z = _
     rw [finsum_mul]
     exact finsum_congr fun x ↦ mul_assoc _ _ _
-  change (∑ᶠ y : Y, G₁.extendCycle hi₁ α y * G₂.cycle y z) = _
+  show (∑ᶠ y : Y, G₁.extendCycle hi₁ α y * G₂.cycle y z) = _
   rw [← finsum_mem_univ fun y : Y ↦ G₁.extendCycle hi₁ α y * G₂.cycle y z,
     finsum_mem_congr rfl fun y _ ↦ hL y, key]
   refine finsum_congr fun x ↦ ?_
@@ -231,18 +231,18 @@ theorem gysinRule_extendCycleGroup_firstChernCapRule_extendCycleGroup
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
   have hLHS := ComponentRule.extendCoeff_extendCycle_apply
     (firstChernCapRule C p (k + 1) chernN).toComponentRule (𝟙 X : X ⟶ X).continuous
-    (gysinRule C p k L s chern).toComponentRule α.val y
+    (gysinRule C p k L s chern).toComponentRule α.1 y
   have hRHS := ComponentRule.extendCoeff_extendCycle_apply
     (gysinRule C p (k + 1) L s chernUp).toComponentRule
     (Stacks.Divisors.zeroScheme X L s).subschemeι.continuous
     (IntegralComponentRule.toComponentRule
-      (firstChernCapRule C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k chernD)) α.val y
+      (firstChernCapRule C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k chernD)) α.1 y
   refine (hLHS.trans (Eq.trans ?_ hRHS.symm))
   refine finsum_congr fun x ↦ ?_
-  by_cases hx : α.val x = 0
+  by_cases hx : α.1 x = 0
   · simp [hx]
-  · exact congrArg (α.val x * ·) (congrArg (fun β ↦ β.val y)
-      (hcomp x ((mem_cyclesOfDimension_iff_forall_point C p (k + 1 + 1) α.val).1 α.property x hx)))
+  · exact congrArg (α.1 x * ·) (congrArg (fun β ↦ β.1 y)
+      (hcomp x ((mem_cyclesOfDimension_iff_forall_point C p (k + 1 + 1) α.1).1 α.2 x hx)))
 
 /-- **Stacks 0B72.** Gysin pullback through the zero scheme of a section commutes with capping
 with a first Chern class: `i^*(c₁(N) ∩ α) = c₁(i^*N) ∩ i^*α` in `A_k(D)` for every
@@ -267,7 +267,7 @@ theorem gysinHomomorphismOnChow_firstChernClassCapOnChow
         hchernD (gysinHomomorphismOnChow C p (k + 1) L s chernUp hgysinUp α) := by
   induction α using QuotientAddGroup.induction_on with
   | H β =>
-    change QuotientAddGroup.mk ((gysinRule C p k L s chern).extendCycleGroup
+    show QuotientAddGroup.mk ((gysinRule C p k L s chern).extendCycleGroup
       ((firstChernCapRule C p (k + 1) chernN).extendCycleGroup β)) = _
     rw [gysinRule_extendCycleGroup_firstChernCapRule_extendCycleGroup C p k L s chern chernUp
       chernN chernD hcomp β]

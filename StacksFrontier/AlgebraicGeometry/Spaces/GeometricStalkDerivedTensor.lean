@@ -54,16 +54,16 @@ descended by `CategoryTheory.Localization.lift₂NatIso`.
 * [Stacks Project, Tag 04K0](https://stacks.math.columbia.edu/tag/04K0)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 universe u v w d
+
+/- A module imported here brings the global instance
+`Stacks.Cohomology.SiteModules.moduleSheavesAbelian` into scope; it gives `Abelian` for these
+categories of modules at a universe join that is never the one used here. -/
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace Stacks.SheafOfModules.SitePointStalkSheafify.LocallySmall
 
@@ -83,16 +83,8 @@ lemma stalkSheafTensorIso_naturality_left
       (stalkSheafTensorIso Φ O A B).hom ≫
         ((curriedTensor (ModuleCat.{w} (Stacks.ringFiber Φ O.obj))).map
           ((Stacks.sheafModuleFiberOfCommRing Φ O).map f)).app
-            ((Stacks.sheafModuleFiberOfCommRing Φ O).obj B) := by
-  have he := (Functor.whiskerRight (eqToHom (Stacks.SheafOfModules.Tensor.sheafification_def O))
-    (SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf O) ⋙
-      Stacks.presheafModuleFiberOfCommRing Φ O.obj)).naturality_assoc
-      (((curriedTensor (PresheafOfModules.{w}
-        (O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}))).map f.val).app B.val)
-      (tensorSheafifyIso Φ O A'.val B.val).hom
-  rw [stalkSheafTensorIso_hom, stalkSheafTensorIso_hom]
-  apply he.trans ((congrArg (_ ≫ ·)
-    (tensorSheafifyIso_naturality_left Φ O (φ := f.val) B.val)).trans (Category.assoc _ _ _).symm)
+            ((Stacks.sheafModuleFiberOfCommRing Φ O).obj B) :=
+  tensorSheafifyIso_naturality_left Φ O (φ := f.val) B.val
 
 end Stacks.SheafOfModules.SitePointStalkSheafify.LocallySmall
 
@@ -184,7 +176,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (x : GeometricPoint B S hS X.obj)
+  (x : GeometricPoint B S hS X.1)
 
 attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_sheafTensor_smallEtaleRingedTopos
 
@@ -193,23 +185,23 @@ attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_sheafTensor_s
 abbrev geometricStalkModuleFunctor :
     SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X) ⥤
       ModuleCat.{u} (geometricStalkRing B S hS x) :=
-  Stacks.sheafModuleFiberOfCommRing.{u} (etaleSitePoint B S hS X.obj x X.property)
+  Stacks.sheafModuleFiberOfCommRing.{u} (etaleSitePoint B S hS X.1 x X.2)
     (smallEtaleRingedTopos B S hS X).O
 
 /-- The stalk functor at `x̄` is additive. -/
 instance : (geometricStalkModuleFunctor x).Additive :=
   Stacks.instAdditiveSheafModuleFiberOfCommRing
-    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O
+    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O
 
 /-- The stalk functor at `x̄` preserves finite limits. -/
 instance : PreservesFiniteLimits (geometricStalkModuleFunctor x) :=
   Stacks.preservesFiniteLimits_sheafModuleFiberOfCommRing
-    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O
+    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O
 
 /-- The stalk functor at `x̄` preserves finite colimits. -/
 instance : PreservesFiniteColimits (geometricStalkModuleFunctor x) :=
   Stacks.instPreservesFiniteColimitsSheafModuleFiberOfCommRing
-    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O
+    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O
 
 variable (X) in
 /-- The total tensor complex of complexes of `𝒪_X`-modules, Stacks 06YU's
@@ -218,7 +210,7 @@ abbrev smallEtaleTensorComplex :
     CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ ⥤
       CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ ⥤
         CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ :=
-  Stacks.SheafOfModules.Tensor.tensorComplex (smallEtaleRingedSite B S hS X.obj X.property).O
+  Stacks.SheafOfModules.Tensor.tensorComplex (smallEtaleRingedSite B S hS X.1 X.2).O
 
 /-- **The complexes which are K-flat with K-flat stalk complex at `x̄`**, as a property of the
 homotopy category of `𝒪_X`-modules. -/
@@ -339,7 +331,7 @@ instance preservesColimitsOfShape_antidiagonal_sheafModuleFiber (n : ℤ) :
       (geometricStalkModuleFunctor x) := by
   have : PreservesColimitsOfSize.{0, 0} (geometricStalkModuleFunctor x) :=
     Stacks.preservesColimits_sheafModuleFiberOfCommRing
-      (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O
+      (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O
   infer_instance
 
 /-- **The stalk at `x̄` of the total tensor complex** of two complexes of `𝒪_X`-modules is the
@@ -360,13 +352,13 @@ def stalkTensorComplexNatIso :
     (curriedTensor (ModuleCat.{u} (geometricStalkRing B S hS x)))
     (geometricStalkModuleFunctor x) (geometricStalkModuleFunctor x) (geometricStalkModuleFunctor x)
     (Stacks.SheafOfModules.SitePointStalkSheafify.LocallySmall.stalkSheafTensorIso
-      (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O)
+      (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O)
     (fun f N =>
       Stacks.SheafOfModules.SitePointStalkSheafify.LocallySmall.stalkSheafTensorIso_naturality_left
-        (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O f N)
+        (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O f N)
     (fun M _ _ g =>
       Stacks.SheafOfModules.SitePointStalkSheafify.LocallySmall.stalkSheafTensorIso_naturality_right
-        (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O M g)
+        (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O M g)
 
 /-! ### The comparison on complexes K-flat with K-flat stalk complex -/
 

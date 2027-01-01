@@ -80,11 +80,11 @@ clause.
 * [Stacks Project, Tag 07XL](https://stacks.math.columbia.edu/tag/07XL)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -547,7 +547,7 @@ def isLimitStageCone [IsCofiltered I]
   let c₂ : Cone (Over.forget i ⋙ Dg ⋙ BigAffineFppf.toScheme B S hS) :=
     (CostructuredArrow.proj (schemeSpaceFunctor B S hS) D.Y ⋙
       BigFppfOver.toScheme B S hS).mapCone (D.stageCone Dg c i g A hA hg)
-  h₁.ofIsoLimit (Cone.ext (c' := c₂)
+  h₁.ofIsoLimit (Cones.ext (c' := c₂)
     ((BigFppfOver.toScheme B S hS).mapIso (eqToIso hA.symm)) (fun j => by
       change (BigFppfOver.toScheme B S hS).map
           ((BigAffineFppf.inclusion B S hS).map (c.π.app j.left)) =
@@ -567,29 +567,29 @@ omit [IsCofiltered I] in
 /-- The element of `Y(U)` of a composite `U ⟶ V ⟶ Y` is the restriction of that of `V ⟶ Y`. -/
 theorem yonedaEquiv_map_comp {U V : BigFppfOver B S hS} (f : U ⟶ V)
     (g : (schemeSpaceFunctor B S hS).obj V ⟶ D.Y) :
-    yonedaEquiv (X := U) (F := D.Y.obj) ((schemeSpaceFunctor B S hS).map f ≫ g).hom =
-      D.Y.obj.map f.op (yonedaEquiv (X := V) (F := D.Y.obj) g.hom) :=
-  (yonedaEquiv_naturality (X := V) (F := D.Y.obj) g.hom f).symm
+    yonedaEquiv (X := U) (F := D.Y.1) ((schemeSpaceFunctor B S hS).map f ≫ g).hom =
+      D.Y.1.map f.op (yonedaEquiv (X := V) (F := D.Y.1) g.hom) :=
+  (yonedaEquiv_naturality (X := V) (F := D.Y.1) g.hom f).symm
 
 omit [IsCofiltered I] in
 /-- Two morphisms to `Y` are equal as soon as their elements of the functor of points are. -/
 theorem hom_ext_yonedaEquiv {U : BigFppfOver B S hS}
     {g g' : (schemeSpaceFunctor B S hS).obj U ⟶ D.Y}
-    (h : yonedaEquiv (X := U) (F := D.Y.obj) g.hom = yonedaEquiv (X := U) (F := D.Y.obj) g'.hom) :
+    (h : yonedaEquiv (X := U) (F := D.Y.1) g.hom = yonedaEquiv (X := U) (F := D.Y.1) g'.hom) :
     g = g' :=
   ObjectProperty.hom_ext _ (yonedaEquiv.injective h)
 
 /-- **Stacks 05N0 at an inverse system of affine schemes.**  If `Y` is locally of finite
 presentation over `S`, then `Y(lim Tᵢ) = colim Y(Tᵢ)`. -/
 theorem nonempty_isColimit_mapCocone_Y
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
     (hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c)) :
-    Nonempty (IsColimit (D.Y.obj.mapCocone ((BigAffineFppf.inclusion B S hS).mapCone c).op)) :=
-  (isLocallyOfFinitePresentation_terminal_iff_limitPreserving B S hS D.Y.property).1 hY I
-    (Dg ⋙ BigAffineFppf.inclusion B S hS) _ hc (fun i => (Dg.obj i).property) c.pt.property
+    Nonempty (IsColimit (D.Y.1.mapCocone ((BigAffineFppf.inclusion B S hS).mapCone c).op)) :=
+  (isLocallyOfFinitePresentation_terminal_iff_limitPreserving B S hS D.Y.2).1 hY I
+    (Dg ⋙ BigAffineFppf.inclusion B S hS) _ hc (fun i => (Dg.obj i).2) c.pt.2
 
 /-- A morphism from the vertex of the system to `Y` factors through a stage. -/
-theorem exists_stage_factor (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
+theorem exists_stage_factor (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
     (hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c)) (U : BigFppfOver B S hS)
     (hU : U = (BigAffineFppf.inclusion B S hS).obj c.pt)
     (h : (schemeSpaceFunctor B S hS).obj U ⟶ D.Y) :
@@ -600,18 +600,18 @@ theorem exists_stage_factor (hY : IsLocallyOfFinitePresentation B S hS (terminal
   obtain ⟨hcol⟩ := nonempty_isColimit_mapCocone_Y hY hc
   subst hU
   obtain ⟨j, v, hv⟩ := Types.jointly_surjective_of_isColimit hcol
-    (yonedaEquiv (X := (BigAffineFppf.inclusion B S hS).obj c.pt) (F := D.Y.obj) h.hom)
+    (yonedaEquiv (X := (BigAffineFppf.inclusion B S hS).obj c.pt) (F := D.Y.1) h.hom)
   refine ⟨j.unop, ObjectProperty.homMk (yonedaEquiv.symm v), hom_ext_yonedaEquiv ?_⟩
   rw [yonedaEquiv_map_comp, eqToHom_refl]
   refine hv.symm.trans ?_
-  change D.Y.obj.map ((BigAffineFppf.inclusion B S hS).map (c.π.app j.unop)).op v =
-    D.Y.obj.map (𝟙 _ ≫ (BigAffineFppf.inclusion B S hS).map (c.π.app j.unop)).op
+  show D.Y.1.map ((BigAffineFppf.inclusion B S hS).map (c.π.app j.unop)).op v =
+    D.Y.1.map (𝟙 _ ≫ (BigAffineFppf.inclusion B S hS).map (c.π.app j.unop)).op
       (yonedaEquiv (yonedaEquiv.symm v))
   rw [Equiv.apply_symm_apply, Category.id_comp]
 
 /-- Two morphisms from a stage to `Y` which agree on the vertex of the system agree on a later
 stage. -/
-theorem exists_stage_eq (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
+theorem exists_stage_eq (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
     (hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c)) (i : I)
     (g g' : (schemeSpaceFunctor B S hS).obj
       ((BigAffineFppf.inclusion B S hS).obj (Dg.obj i)) ⟶ D.Y)
@@ -621,7 +621,7 @@ theorem exists_stage_eq (hY : IsLocallyOfFinitePresentation B S hS (terminal.fro
       (schemeSpaceFunctor B S hS).map ((BigAffineFppf.inclusion B S hS).map (Dg.map s)) ≫ g =
         (schemeSpaceFunctor B S hS).map ((BigAffineFppf.inclusion B S hS).map (Dg.map s)) ≫ g' := by
   obtain ⟨hcol⟩ := nonempty_isColimit_mapCocone_Y hY hc
-  have h' := congrArg (fun m => yonedaEquiv (F := D.Y.obj) m.hom) h
+  have h' := congrArg (fun m => yonedaEquiv (F := D.Y.1) m.hom) h
   simp only [yonedaEquiv_map_comp] at h'
   obtain ⟨k, f, f', hk⟩ :=
     (Types.FilteredColimit.isColimit_eq_iff _ hcol (i := op i) (j := op i)).1 h'
@@ -669,7 +669,7 @@ theorem exists_fieldPoint (T : SchemesOver D.Y) (t : (BigFppfOver.toScheme B S h
       t ∈ Set.range ((BigFppfOver.toScheme B S hS).map y.left).base := by
   let X := (BigFppfOver.toScheme B S hS).obj T.left
   have hl : B.Contains (Spec (.of (X.residueField t))) :=
-    B.residueField_spec_contains T.left.left.property t
+    B.residueField_spec_contains T.left.left.2 t
   let ρ : B.obj hl ⟶ T.left.left := ObjectProperty.homMk (X.fromSpecResidueField t)
   let U : BigFppfOver B S hS := Over.mk (ρ ≫ T.left.hom)
   let v : U ⟶ T.left := Over.homMk ρ rfl
@@ -686,20 +686,20 @@ is a section over `Z` of an open subspace `W` of `A` exactly when it lands in th
 which represents `W`. -/
 theorem exists_opens_mem_iff {A : BigFppfOver B S hS} (W : OpenSubspaces B S hS (yoneda.obj A)) :
     ∃ U : ((BigFppfOver.toScheme B S hS).obj A).Opens, ∀ (Z : BigFppfOver B S hS) (a : Z ⟶ A),
-      a ∈ W.val.obj (op Z) ↔ Set.range ((BigFppfOver.toScheme B S hS).map a) ⊆ U := by
-  have hW := W.property.2
+      a ∈ W.1.obj (op Z) ↔ Set.range ((BigFppfOver.toScheme B S hS).map a) ⊆ U := by
+  have hW := W.2.2
   let hrep := hW.rep
   let j := hrep.snd (𝟙 (yoneda.obj A))
   have hj : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map j) :=
     hW.property_snd (𝟙 _)
   have hpb := hrep.isPullback (𝟙 (yoneda.obj A))
   refine ⟨((BigFppfOver.toScheme B S hS).map j).opensRange, fun Z a => ⟨fun ha => ?_, fun ha => ?_⟩⟩
-  · let x : W.val.toFunctor.obj (op Z) := ⟨a, ha⟩
-    let w : yoneda.obj Z ⟶ W.val.toFunctor := yonedaEquiv.symm x
-    have hw : w ≫ W.val.ι = yoneda.map a := by
+  · let x : W.1.toFunctor.obj (op Z) := ⟨a, ha⟩
+    let w : yoneda.obj Z ⟶ W.1.toFunctor := yonedaEquiv.symm x
+    have hw : w ≫ W.1.ι = yoneda.map a := by
       apply yonedaEquiv.injective
       rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map]
-      change W.val.ι.app _ (yonedaEquiv (yonedaEquiv.symm x)) = a
+      show W.1.ι.app _ (yonedaEquiv (yonedaEquiv.symm x)) = a
       rw [Equiv.apply_symm_apply]
       rfl
     let l := hpb.lift w (yoneda.map a) (by rw [hw, Category.comp_id])
@@ -719,14 +719,14 @@ theorem exists_opens_mem_iff {A : BigFppfOver B S hS} (W : OpenSubspaces B S hS 
         have h₁ := congrArg B.inclusion.map (Over.w j)
         have h₂ := congrArg B.inclusion.map (Over.w a)
         simp only [Functor.map_comp] at h₁ h₂ ⊢
-        change lift ≫ _ = _
+        show lift ≫ _ = _
         rw [← h₁, ← Category.assoc]
         exact (congrArg (· ≫ _) hlift).trans h₂)
     have hl' : l' ≫ j = a := (BigFppfOver.toScheme B S hS).map_injective hlift
-    have e : ((hrep.fst (𝟙 (yoneda.obj A))).app (op Z) l').val = a := by
+    have e : ((hrep.fst (𝟙 (yoneda.obj A))).app (op Z) l').1 = a := by
       have h := congrArg (fun m => m.app (op Z) l') hpb.w
       exact (by simpa using h : _ = l' ≫ j).trans hl'
-    exact e ▸ ((hrep.fst (𝟙 (yoneda.obj A))).app (op Z) l').property
+    exact e ▸ ((hrep.fst (𝟙 (yoneda.obj A))).app (op Z) l').2
 
 /-- The vanishing of a negative self-extension on a fibre does not depend on the model of the
 fibre. -/
@@ -785,7 +785,7 @@ variable {D} {I : Type u} [Category.{u} I] [IsCofiltered I] {Dg : I ⥤ BigAffin
   {c : Cone Dg}
 
 /-- **Descent of objects.** -/
-theorem descentObj (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
+theorem descentObj (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
     (h0DKW : D.RelativelyPerfectColimit) (h0DLC : D.FibreExtLocusIsOpen)
     (hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c)) :
     Deformation.Artin.DescentObj (complexesFunctor D) (Dg ⋙ BigAffineFppf.inclusion B S hS)
@@ -798,9 +798,9 @@ theorem descentObj (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y
   let F := D.stageDiagram Dg i g
   let d := D.stageCone Dg c i g A.T rfl hg
   have hd := D.isLimitStageCone Dg hc i g A.T rfl hg
-  obtain ⟨hobj, -, -⟩ := h0DKW (Over i) F d hd (fun j => (Dg.obj j.left).property) c.pt.property
+  obtain ⟨hobj, -, -⟩ := h0DKW (Over i) F d hd (fun j => (Dg.obj j.left).2) c.pt.2
   obtain ⟨k, Ek, hEk, ⟨e⟩⟩ := hobj E hperf
-  obtain ⟨W, hW⟩ := h0DLC (F.obj k) Ek (Dg.obj k.left).property hEk
+  obtain ⟨W, hW⟩ := h0DLC (F.obj k) Ek (Dg.obj k.left).2 hEk
   have hTW : ((BigAffineFppf.toScheme B S hS).mapCone c).π.app k.left ⁻¹ᵁ W = ⊤ := by
     refine top_unique (fun t _ => ?_)
     obtain ⟨T₀, y, hT₀, ⟨t₀, rfl⟩⟩ := D.exists_fieldPoint A.T t
@@ -810,14 +810,14 @@ theorem descentObj (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y
     have e₁ : (BigFppfOver.toScheme B S hS).map (y ≫ d.π.app k).left =
         (BigFppfOver.toScheme B S hS).map y.left ≫
           ((BigAffineFppf.toScheme B S hS).mapCone c).π.app k.left := by
-      change (BigFppfOver.toScheme B S hS).map (y.left ≫ eqToHom rfl ≫ _) = _
+      show (BigFppfOver.toScheme B S hS).map (y.left ≫ eqToHom rfl ≫ _) = _
       simp only [eqToHom_refl, Functor.map_comp]
       rfl
-    change ((BigFppfOver.toScheme B S hS).map y.left ≫
+    show ((BigFppfOver.toScheme B S hS).map y.left ≫
       ((BigAffineFppf.toScheme B S hS).mapCone c).π.app k.left) t₀ ∈ W
     rw [← e₁]
     exact hsub ⟨t₀, rfl⟩
-  have : ∀ j, IsAffine ((Dg ⋙ BigAffineFppf.toScheme B S hS).obj j) := fun j => (Dg.obj j).property
+  have : ∀ j, IsAffine ((Dg ⋙ BigAffineFppf.toScheme B S hS).obj j) := fun j => (Dg.obj j).2
   have : ∀ j, CompactSpace ((Dg ⋙ BigAffineFppf.toScheme B S hS).obj j) := fun j =>
     (inferInstance : CompactSpace ((BigAffineFppf.toScheme B S hS).obj (Dg.obj j)))
   have : ∀ {j j' : I} (f : j ⟶ j'),
@@ -838,7 +838,7 @@ theorem descentObj (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y
   let δ : ComplexesHom A xj :=
     ⟨d.π.app j', (D.coneStageComparison d s' Ek ≪≫ e).hom, Iso.isIso_hom _⟩
   refine ⟨j, ⟨xj, rfl⟩, (δ : A ⟶ xj), IsHomLift.of_fac' _ _ _ rfl rfl ?_⟩
-  change eqToHom rfl ≫ _ = eqToHom rfl ≫ _ ≫ eqToHom rfl
+  show eqToHom rfl ≫ _ = eqToHom rfl ≫ _ ≫ eqToHom rfl
   simp only [eqToHom_refl]
   exact (Category.id_comp _).trans (Category.comp_id _).symm
 
@@ -871,7 +871,7 @@ theorem comp_eq_of_pull_map_eq {A A' A'' : ComplexesObject D} (m : ComplexesHom 
       ((smallEtaleDerivedPullbackData B S hS).pull (D.relativeMap m.base)).map f') :
     m.comp ⟨b, f, hf⟩ = m.comp ⟨b, f', hf'⟩ := by
   refine complexesHom_eq_of_heq (rfl : m.base ≫ b = m.base ≫ b) (heq_of_eq ?_)
-  change Functor.fibreComp (D.compComparison m.base b) m.fibre f =
+  show Functor.fibreComp (D.compComparison m.base b) m.fibre f =
     Functor.fibreComp (D.compComparison m.base b) m.fibre f'
   rw [Functor.fibreComp, Functor.fibreComp, h]
 
@@ -887,7 +887,7 @@ theorem comp_eq_of_fibre {X A A' : ComplexesObject D} (m : ComplexesHom X A) (b 
   change m.base ≫ b = nb at hb
   subst hb
   refine complexesHom_eq_of_heq (rfl : m.base ≫ b = m.base ≫ b) (heq_of_eq ?_)
-  change Functor.fibreComp (D.compComparison m.base b) m.fibre c = nf
+  show Functor.fibreComp (D.compComparison m.base b) m.fibre c = nf
   rw [tri_rfl] at hf
   exact hf
 
@@ -935,17 +935,17 @@ theorem descentEq (h0DKW : D.RelativelyPerfectColimit)
   have hd := D.isLimitStageCone Dg hc i gx ⟨_, xr, xh⟩ rfl hg
   let o : Over i := Over.mk (𝟙 i)
   let mx : F.obj o ⟶ ⟨_, xir, gx⟩ := CostructuredArrow.homMk (𝟙 _) (by
-    change (schemeSpaceFunctor B S hS).map (𝟙 _) ≫ gx = (schemeSpaceFunctor B S hS).map
+    show (schemeSpaceFunctor B S hS).map (𝟙 _) ≫ gx = (schemeSpaceFunctor B S hS).map
       ((BigAffineFppf.inclusion B S hS).map (Dg.map (𝟙 i))) ≫ gx
     simp only [CategoryTheory.Functor.map_id]
     rfl)
   have hδm : d.π.app o ≫ mx = (δ : ComplexesHom _ _).base := by
     refine CostructuredArrow.hom_ext _ _ ?_
-    rw [CostructuredArrow.comp_left, hδb]
-    change (eqToHom rfl ≫ _) ≫ 𝟙 _ = _
+    rw [Comma.comp_left, hδb]
+    show (eqToHom rfl ≫ _) ≫ 𝟙 _ = _
     rw [eqToHom_refl]
     exact (Category.comp_id _).trans (Category.id_comp _)
-  obtain ⟨-, -, heq⟩ := h0DKW (Over i) F d hd (fun j => (Dg.obj j.left).property) c.pt.property
+  obtain ⟨-, -, heq⟩ := h0DKW (Over i) F d hd (fun j => (Dg.obj j.left).2) c.pt.2
   have hfib := pull_map_eq_of_comp_eq (δ : ComplexesHom _ _) f f' hf hf' hδψ
   have hfib' := D.pull_map_eq_of_tri' hδm hfib
   obtain ⟨k, t, hkt⟩ := heq o
@@ -960,13 +960,13 @@ theorem descentEq (h0DKW : D.RelativelyPerfectColimit)
   let dx := pullbackHom (⟨⟨_, xir, gx⟩, xiE, xiP, xiN⟩ : ComplexesObject D) hx'
     (D.relativelyPerfectBaseChange hx' xiE xiP)
   refine ⟨k.left, t.left, ⟨xk, rfl⟩, (dx : xk ⟶ _), IsHomLift.of_fac' _ _ _ rfl rfl ?_, ?_⟩
-  · change (BigAffineFppf.inclusion B S hS).map (Dg.map t.left) ≫ 𝟙 _ =
+  · show (BigAffineFppf.inclusion B S hS).map (Dg.map t.left) ≫ 𝟙 _ =
         𝟙 _ ≫ (BigAffineFppf.inclusion B S hS).map (Dg.map t.left) ≫ 𝟙 _
     exact (Category.comp_id _).trans ((Category.id_comp _).trans (Category.comp_id _)).symm
   · exact comp_eq_of_pull_map_eq dx f f' hf hf' (D.pull_map_eq_of_tri'' rfl hkt)
 
 /-- **Descent of vertical morphisms.** -/
-theorem descentHom (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
+theorem descentHom (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
     (h0DKW : D.RelativelyPerfectColimit)
     (hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c)) :
     Deformation.Artin.DescentHom (complexesFunctor D) (Dg ⋙ BigAffineFppf.inclusion B S hS)
@@ -998,7 +998,7 @@ theorem descentHom (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y
   let F := D.stageDiagram Dg i gx
   let d := D.stageCone Dg c i gx ⟨_, xr, xh⟩ rfl hgx
   have hd := D.isLimitStageCone Dg hc i gx ⟨_, xr, xh⟩ rfl hgx
-  obtain ⟨-, hhom, heq⟩ := h0DKW (Over i) F d hd (fun j => (Dg.obj j.left).property) c.pt.property
+  obtain ⟨-, hhom, heq⟩ := h0DKW (Over i) F d hd (fun j => (Dg.obj j.left).2) c.pt.2
   let o : Over i := Over.mk s₀
   let mx : F.obj o ⟶ ⟨_, xir, gx⟩ := CostructuredArrow.homMk
       ((BigAffineFppf.inclusion B S hS).map (Dg.map s₀)) rfl
@@ -1009,13 +1009,12 @@ theorem descentHom (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y
       (BigAffineFppf.inclusion B S hS).map (c.π.app i) := by
     rw [eqToHom_refl, Category.id_comp, ← Functor.map_comp, c.w s₀]
   have hδm : d.π.app o ≫ mx = (δ : ComplexesHom _ _).base :=
-    CostructuredArrow.hom_ext _ _ (by rw [CostructuredArrow.comp_left, hδb]; exact hπ)
+    CostructuredArrow.hom_ext _ _ (by rw [Comma.comp_left, hδb]; exact hπ)
   let φε := (φ : ComplexesHom _ _).comp (ε : ComplexesHom _ _)
   have hφε : φε.base = (φ : ComplexesHom _ _).base ≫ (ε : ComplexesHom _ _).base := rfl
   have hεm : d.π.app o ≫ my = φε.base :=
     CostructuredArrow.hom_ext _ _ (by
-      rw [hφε, CostructuredArrow.comp_left, CostructuredArrow.comp_left, hφb, hεb,
-        Category.id_comp]; exact hπ)
+      rw [hφε, Comma.comp_left, Comma.comp_left, hφb, hεb, Category.id_comp]; exact hπ)
   let eδ := @asIso _ _ _ _ (δ : ComplexesHom _ _).fibre (δ : ComplexesHom _ _).isIso_fibre
   let eφε := @asIso _ _ _ _ φε.fibre φε.isIso_fibre
   let Φ := (D.triApp hεm yiE).symm ≪≫ eφε ≪≫ eδ.symm ≪≫ D.triApp hδm xiE
@@ -1062,15 +1061,15 @@ theorem descentHom (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y
   · exact IsHomLift.of_fac' _ _ _ rfl rfl hfac
   · exact IsHomLift.of_fac' _ _ _ rfl rfl hfac
   · refine IsHomLift.of_fac' _ _ _ rfl rfl ?_
-    change eqToHom rfl ≫ _ = eqToHom rfl ≫ _ ≫ eqToHom rfl
+    show eqToHom rfl ≫ _ = eqToHom rfl ≫ _ ≫ eqToHom rfl
     simp only [eqToHom_refl]
     exact (Category.id_comp _).trans (Category.comp_id _).symm
   · refine IsHomLift.of_fac' _ _ _ rfl rfl ?_
-    change ψc.base.left = 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _
+    show ψc.base.left = 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _
     rw [hψcb]
     exact ((Category.id_comp _).trans (Category.id_comp _)).symm
   · exact D.comp_eq_of_fibre δk _ _ _ _ hb₁ (D.fibre_identity₁' (d.w t) rfl hb₁ hδm xiE _)
-  · change δk.comp (ψc.comp dy) = φε
+  · show δk.comp (ψc.comp dy) = φε
     rw [hψc]
     refine D.comp_eq_of_fibre δk _ _ _ _ hb₂ (D.fibre_identity₂' (d.w t) hδm hεm hq' hb₂
       (δ : ComplexesHom _ _).fibre eδ.inv eδ.inv_hom_id φε.fibre ψ.hom ?_)
@@ -1086,7 +1085,7 @@ variable {D}
 
 /-- **Stacks 0DLJ, reduced to Stacks 0DKW and Stacks 0DLC (1).** -/
 theorem isLimitPreserving_of_fibreExtLocusIsOpen
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
     (h0DKW : D.RelativelyPerfectColimit) (h0DLC : D.FibreExtLocusIsOpen) :
     Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B S hS
       (CatFiberedInGroupoids.mk (complexesBasedCategory D)
@@ -1109,7 +1108,7 @@ part (1) of Stacks 0DLC in the shape `AlgebraicGeometry.Space.ExistsNegativeExtL
 pending on Stacks 0DKY, not yet proved here).  This is the hypothesis `h0DLJ` of
 `AlgebraicGeometry.Space.ComplexesSituation.isAlgebraicStack_of_artinCriterion`. -/
 theorem isLimitPreserving_of_existsNegativeExtLocus
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj))
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1))
     (h0DKW : D.RelativelyPerfectColimit) (h0DLC : ExistsNegativeExtLocus B S hS) :
     Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B S hS
       (CatFiberedInGroupoids.mk (complexesBasedCategory D)

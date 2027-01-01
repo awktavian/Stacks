@@ -67,18 +67,20 @@ universe v u v' u' v'' u'' w
 
 namespace AlgebraicGeometry
 
-/-- A site-level variant of a morphism of ringed topoi `X ⟶ Y`: a continuous functor
-`u : Y.C ⥤ X.C` between the underlying sites, in the opposite direction as in the source's
-convention for a morphism of sites, together with a map of sheaves of commutative rings
-`O_Y ⟶ u_* O_X`.
+/-- **Stacks 01D3, part (2).** A morphism of ringed topoi `X ⟶ Y`: a morphism of topoi
+between the underlying topoi together with a map of sheaves of commutative rings
+`O_Y ⟶ f_* O_X`.
 
-Continuity of `u` alone does not make `(u_s, u^s)` a morphism of topoi (the inverse image need
-not be left exact), so this structure is a morphism of ringed topoi in the sense of Stacks 01D3
-only under the additional hypothesis `u.IsMorphismOfSites Y.J X.J`, in which case
-`RingedToposSiteHom.toToposHom` gives the underlying morphism of topoi (Stacks 00XC). The
-notion of Stacks 01D3 itself is `AlgebraicGeometry.RingedToposHom`. This is the generality in
-which Mathlib's pullback of sheaves of modules, used for Stacks 03D6, is available. -/
-structure RingedToposSiteHom (X : RingedSite.{u, v, w}) (Y : RingedSite.{u', v', w}) where
+The geometric morphism is presented by a continuous functor `u : Y.C ⥤ X.C` between the
+underlying sites in the opposite direction, as in the source's convention for a morphism of
+sites; `RingedToposSiteHom.toToposHom` produces the morphism of topoi itself as soon as `u` is a
+morphism of sites. This is the generality in which the pullback of sheaves of modules of
+Stacks 03D6 is available. -/
+@[stacks 01D3 "part (2): morphisms of ringed topoi, with the geometric morphism presented by
+a continuous functor between the underlying sites rather than by an arbitrary adjoint pair;
+`RingedToposHom.toToposHom` produces the underlying morphism of topoi once that functor is a
+morphism of sites"]
+structure RingedToposSiteHom (X : RingedTopos.{v, u, w}) (Y : RingedTopos.{v', u', w}) where
   /-- The continuous functor between the underlying sites, in the opposite direction. -/
   u : Y.C ⥤ X.C
   /-- The functor `u` is continuous, so that it induces a pushforward on sheaves. -/
@@ -90,8 +92,8 @@ attribute [instance] RingedToposSiteHom.isContinuous
 
 namespace RingedToposSiteHom
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
-  {Z : RingedSite.{u'', v'', w}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+  {Z : RingedTopos.{v'', u'', w}}
 
 /-- **Stacks 01D3, part (3).** Composition of morphisms of ringed topoi: the underlying
 continuous functors compose, and the structure map is
@@ -148,7 +150,7 @@ end
 
 section Pullback
 
-variable {X Y : RingedSite.{w, w, w}}
+variable {X Y : RingedTopos.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasWeakSheafify X.J AddCommGrpCat.{w}]

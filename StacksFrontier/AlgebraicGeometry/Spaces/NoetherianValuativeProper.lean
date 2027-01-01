@@ -119,9 +119,9 @@ theorem hasLift_of_pullback_lift_of_chowCover
     rw [yoneda.map_comp, hm]
     exact M.generic_comm
   refine ⟨⟨(BigFppfOver.toScheme B S hS).map m, ?_, ?_⟩⟩
-  · change (BigFppfOver.toScheme B S hS).map ι ≫ (BigFppfOver.toScheme B S hS).map m = D.i₁
+  · show (BigFppfOver.toScheme B S hS).map ι ≫ (BigFppfOver.toScheme B S hS).map m = D.i₁
     rw [← Functor.map_comp, hmι, hk]
-  · change (BigFppfOver.toScheme B S hS).map m ≫ (BigFppfOver.toScheme B S hS).map ψ = D.i₂
+  · show (BigFppfOver.toScheme B S hS).map m ≫ (BigFppfOver.toScheme B S hS).map ψ = D.i₂
     rw [← Functor.map_comp, hmψ, haT]
 
 /-- A valuative square over a discrete valuation ring for the scheme morphism underlying `ψ`,
@@ -195,14 +195,14 @@ theorem hasLift_toScheme_map_of_chowCover
       X' :=
     Over.homMk (ObjectProperty.homMk D.i₁ : B.obj hK ⟶ X'.left) (by
       apply ObjectProperty.hom_ext
-      change D.i₁ ≫ (B.inclusion).map X'.hom =
+      show D.i₁ ≫ (B.inclusion).map X'.hom =
         Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ D.i₂ ≫ a
       rw [hX'hom, ← Category.assoc D.i₁, D.commSq.w, Category.assoc])
   refine hasLift_of_valuativeSquare_lift_of_chowCover B S hS A hA a hlift hXT hp hpψ D hDVR hR hK
     (Over.homMk (ObjectProperty.homMk D.i₂ : B.obj hR ⟶ B.obj hA) rfl) k rfl rfl ?_
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ D.i₂ =
+  show Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ D.i₂ =
     D.i₁ ≫ (BigFppfOver.toScheme B S hS).map ψ
   exact D.commSq.w.symm
 
@@ -256,7 +256,7 @@ theorem universallyClosed_pullback_fst_of_chowCover
     rw [hpψ]
     exact universallyClosed_yoneda_map B S hS ψ
       (_root_.AlgebraicGeometry.universallyClosed_of_contained_discreteValuativeCriterion
-        B _ X'.left.property fun D hDVR hR hK ↦
+        B _ X'.left.2 fun D hDVR hR hK ↦
           hasLift_toScheme_map_of_chowCover B S hS A hA a hlift hXT hp hpψ D hDVR hR hK)
   exact universallyClosed_of_isSurjective_comp B S hS hX' hXT hT p (pullback.fst φ f)
     hucSpace hpsurj

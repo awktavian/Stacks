@@ -124,16 +124,7 @@ theorem commonToTarget_comp_targetRestriction :
   simp only [commonToTarget, commonToAmbient, pullback.lift_snd]
 
 /-- The canonical isomorphism between the two ways of restricting a module on `V'` to `U`: via
-`V` and via `U'`.
-
-Its middle factor transports along `commonToTarget_comp_targetRestriction`, an equality of two
-morphisms that are not definitionally equal. When two different spellings of the same argument
-meet under a component of this isomorphism inside a composite (two instances of
-`HasPushout i f`, or a module written both `M` and `(FlatQuasicoherent g).ι.obj M'` with
-`M = M'.obj`), the kernel tries to reduce that transport, comparing the two routes round the
-square down to the points of the schemes: about 200 000 heartbeats each time. The statements
-that use it therefore keep one spelling: the section's `[HasPushout i f]`, and the modules of the
-triples of `Stacks.Pushout.flatBaseChangeTripleFunctor` as `(FlatQuasicoherent g).ι.obj M`. -/
+`V` and via `U'`. -/
 noncomputable def overlapComparison :
     Scheme.Modules.pullback (targetRestriction i f g) ⋙
         Scheme.Modules.pullback (commonToTarget i f g) ≅
@@ -143,20 +134,6 @@ noncomputable def overlapComparison :
     Scheme.Modules.pullbackCongr (commonToTarget_comp_targetRestriction i f g) ≪≫
       (Scheme.Modules.pullbackComp (commonToAmbient i f g)
         (ambientRestriction i f g)).symm
-
-/-- `Stacks.Pushout.overlapComparison`, unfolded, with the `HasPullback` instances spelled as at
-the uses. Lean abstracts the instance proofs in the body of a definition into auxiliary theorems,
-so the equation lemma of `overlapComparison` spells them differently. The kernel identifies the
-two spellings cheaply when it compares the isomorphisms, as here, but under `NatTrans.app` it
-evaluates both sides instead: rewrite with this lemma rather than unfolding
-`overlapComparison`. -/
-theorem overlapComparison_eq :
-    overlapComparison i f g =
-      Scheme.Modules.pullbackComp (commonToTarget i f g) (targetRestriction i f g) ≪≫
-        Scheme.Modules.pullbackCongr (commonToTarget_comp_targetRestriction i f g) ≪≫
-          (Scheme.Modules.pullbackComp (commonToAmbient i f g)
-            (ambientRestriction i f g)).symm :=
-  rfl
 
 /-- A gluing triple: a module on `V`, a module on `U'`, and an isomorphism of their two
 restrictions to `U`. -/
@@ -196,24 +173,27 @@ noncomputable instance : Category (GluingTriple i f g) where
 
 variable (i f g)
 
+open Stacks.Thickenings in
+omit [HasPushout i f] in
 /-- The comparison functor, sending a module on `V'` to its two restrictions to `V` and to `U'`
 together with the canonical isomorphism `Stacks.Pushout.overlapComparison` between their
-restrictions to `U`.
-
-It is defined for any pushout `Y'`; in the situation of the tag, a thickening `i` and an affine
-`f`, the pushout exists by `Stacks.Pushout.hasPushout_of_isThickening_of_isAffineHom`. -/
+restrictions to `U`. -/
 @[stacks 08KU "the comparison functor of the tag, on all modules on V'"]
-noncomputable def baseChangeTripleFunctor : V'.Modules ⥤ GluingTriple i f g where
-  obj M :=
-    { target := (Scheme.Modules.pullback (targetRestriction i f g)).obj M
-      ambient := (Scheme.Modules.pullback (ambientRestriction i f g)).obj M
-      comparison := (overlapComparison i f g).app M }
-  map φ :=
-    { target := (Scheme.Modules.pullback (targetRestriction i f g)).map φ
-      ambient := (Scheme.Modules.pullback (ambientRestriction i f g)).map φ
-      comm := (overlapComparison i f g).hom.naturality φ }
-  map_id M := by congr 1 <;> simp
-  map_comp φ ψ := by congr 1 <;> simp
+noncomputable def baseChangeTripleFunctor (hi : IsThickening i) [IsAffineHom f] :
+    letI := hasPushout_of_isThickening_of_isAffineHom forall_isAffine_of_isThickening i f hi
+    ∀ g : V' ⟶ pushout i f, V'.Modules ⥤ GluingTriple i f g :=
+  letI := hasPushout_of_isThickening_of_isAffineHom forall_isAffine_of_isThickening i f hi
+  fun g ↦
+  { obj := fun M ↦
+      { target := (Scheme.Modules.pullback (targetRestriction i f g)).obj M
+        ambient := (Scheme.Modules.pullback (ambientRestriction i f g)).obj M
+        comparison := (overlapComparison i f g).app M }
+    map := fun φ ↦
+      { target := (Scheme.Modules.pullback (targetRestriction i f g)).map φ
+        ambient := (Scheme.Modules.pullback (ambientRestriction i f g)).map φ
+        comm := (overlapComparison i f g).hom.naturality φ }
+    map_id := fun M ↦ by congr 1 <;> simp
+    map_comp := fun φ ψ ↦ by congr 1 <;> simp }
 
 open Stacks.Thickenings in
 omit [HasPushout i f] in
@@ -223,8 +203,8 @@ restrictions to `V` and to `U'`, are of finite type. -/
 theorem isFiniteType_baseChangeTripleFunctor_obj (hi : IsThickening i) [IsAffineHom f] :
     letI := hasPushout_of_isThickening_of_isAffineHom forall_isAffine_of_isThickening i f hi
     ∀ (g : V' ⟶ pushout i f) (M : V'.Modules) [M.IsFiniteType],
-      ((baseChangeTripleFunctor i f g).obj M).target.IsFiniteType ∧
-        ((baseChangeTripleFunctor i f g).obj M).ambient.IsFiniteType :=
+      ((baseChangeTripleFunctor i f hi g).obj M).target.IsFiniteType ∧
+        ((baseChangeTripleFunctor i f hi g).obj M).ambient.IsFiniteType :=
   let := hasPushout_of_isThickening_of_isAffineHom forall_isAffine_of_isThickening i f hi
   fun g M _ ↦
   ⟨AlgebraicGeometry.SheafOfModules.pullback_isFiniteType
@@ -240,8 +220,8 @@ triple, its restrictions to `V` and to `U'`, are of finite presentation. -/
 theorem isFinitePresentation_baseChangeTripleFunctor_obj (hi : IsThickening i) [IsAffineHom f] :
     letI := hasPushout_of_isThickening_of_isAffineHom forall_isAffine_of_isThickening i f hi
     ∀ (g : V' ⟶ pushout i f) (M : V'.Modules) [M.IsFinitePresentation],
-      ((baseChangeTripleFunctor i f g).obj M).target.IsFinitePresentation ∧
-        ((baseChangeTripleFunctor i f g).obj M).ambient.IsFinitePresentation :=
+      ((baseChangeTripleFunctor i f hi g).obj M).target.IsFinitePresentation ∧
+        ((baseChangeTripleFunctor i f hi g).obj M).ambient.IsFinitePresentation :=
   let := hasPushout_of_isThickening_of_isAffineHom forall_isAffine_of_isThickening i f hi
   fun g M hM ↦
   ⟨@_root_.Stacks.SheafOfModules.modulePullback_isFinitePresentation _ _
@@ -284,9 +264,10 @@ abbrev FlatGluingTriple := (IsFlatQuasicoherentTriple i f g).FullSubcategory
 
 /-- The comparison triple of a quasi-coherent module on `V'` flat over `Y'` consists of
 quasi-coherent modules flat over `Y` and over `X'`. -/
-theorem isFlatQuasicoherentTriple_baseChangeTripleFunctor_obj (M : V'.Modules)
+theorem isFlatQuasicoherentTriple_baseChangeTripleFunctor_obj
+    (hi : Stacks.Thickenings.IsThickening i) [IsAffineHom f] (M : V'.Modules)
     (hM : FlatQuasicoherent g M) :
-    IsFlatQuasicoherentTriple i f g ((baseChangeTripleFunctor i f g).obj M) := by
+    IsFlatQuasicoherentTriple i f g ((baseChangeTripleFunctor i f hi g).obj M) := by
   obtain ⟨hqc, hflat⟩ := hM
   have hV : IsPullback (targetRestriction i f g) (targetBase i f g) g (pushout.inr i f) :=
     (IsPullback.of_hasPullback (pushout.inr i f) g).flip
@@ -302,22 +283,20 @@ theorem isFlatQuasicoherentTriple_baseChangeTripleFunctor_obj (M : V'.Modules)
 
 /-- The restriction of `Stacks.Pushout.baseChangeTripleFunctor` to quasi-coherent modules flat
 over `Y'` on the one side and to triples of quasi-coherent modules flat over `Y` and over `X'` on
-the other.
-
-The source of the lift is spelled as the source of `(FlatQuasicoherent g).ι`, so that the module
-of the triple of `M` is `(FlatQuasicoherent g).ι.obj M` exactly as the statements below write it
-(see `Stacks.Pushout.overlapComparison`). -/
-noncomputable def flatBaseChangeTripleFunctor :
+the other. -/
+noncomputable def flatBaseChangeTripleFunctor (hi : Stacks.Thickenings.IsThickening i)
+    [IsAffineHom f] :
     FlatQuasicoherentModule g ⥤ FlatGluingTriple i f g :=
-  (IsFlatQuasicoherentTriple i f g).lift (C := (FlatQuasicoherent g).FullSubcategory)
-    ((FlatQuasicoherent g).ι ⋙ baseChangeTripleFunctor i f g)
-    fun M ↦ isFlatQuasicoherentTriple_baseChangeTripleFunctor_obj i f g M.obj M.property
+  (IsFlatQuasicoherentTriple i f g).lift
+    ((FlatQuasicoherent g).ι ⋙ baseChangeTripleFunctor i f hi g)
+    fun M ↦ isFlatQuasicoherentTriple_baseChangeTripleFunctor_obj i f g hi M.obj M.property
 
 /-- The restricted comparison functor followed by the inclusion of `FlatGluingTriple` is the
 inclusion of `FlatQuasicoherentModule g` followed by the comparison functor. -/
-theorem flatBaseChangeTripleFunctor_comp_ι :
-    flatBaseChangeTripleFunctor i f g ⋙ (IsFlatQuasicoherentTriple i f g).ι =
-      (FlatQuasicoherent g).ι ⋙ baseChangeTripleFunctor i f g :=
+theorem flatBaseChangeTripleFunctor_comp_ι (hi : Stacks.Thickenings.IsThickening i)
+    [IsAffineHom f] :
+    flatBaseChangeTripleFunctor i f g hi ⋙ (IsFlatQuasicoherentTriple i f g).ι =
+      (FlatQuasicoherent g).ι ⋙ baseChangeTripleFunctor i f hi g :=
   rfl
 
 /-! ### Finite type -/
@@ -577,9 +556,9 @@ private theorem isFiniteType_of_components (hi : IsThickening i) [IsAffineHom f]
     (hX' : ((Scheme.Modules.pullback (ambientRestriction i f g)).obj M.obj).IsFiniteType) :
     M.obj.IsFiniteType := by
   classical
-  let I := {p : V'.affineOpens × (pushout i f).affineOpens // p.1.val ≤ g ⁻¹ᵁ p.2.val}
+  let I := {p : V'.affineOpens × (pushout i f).affineOpens // p.1.1 ≤ g ⁻¹ᵁ p.2.1}
   let cov : V'.OpenCover := Scheme.Cover.mkOfCovers I
-    (fun j ↦ Spec Γ(V', j.val.1.val)) (fun j ↦ j.val.1.property.fromSpec) (by
+    (fun j ↦ Spec Γ(V', j.1.1.1)) (fun j ↦ j.1.1.2.fromSpec) (by
       intro x
       obtain ⟨W, hW, hxW, -⟩ := exists_isAffineOpen_mem_and_subset
         (X := pushout i f) (x := g x) (U := ⊤) (by trivial)
@@ -587,15 +566,14 @@ private theorem isFiniteType_of_components (hi : IsThickening i) [IsAffineHom f]
         (X := V') (x := x) (U := g ⁻¹ᵁ W) hxW
       obtain ⟨y, hy⟩ : x ∈ Set.range hU.fromSpec.base := by rwa [hU.range_fromSpec]
       exact ⟨⟨(⟨U, hU⟩, ⟨W, hW⟩), hUW⟩, y, hy⟩)
-    (fun j ↦ j.val.1.property.isOpenImmersion_fromSpec)
+    (fun j ↦ j.1.1.2.isOpenImmersion_fromSpec)
   apply AlgebraicGeometry.isFiniteType_of_pullback_fpqc M.obj M.property.1 cov.X cov.f
     (Scheme.zariskiPrecoverage_le_fpqcPrecoverage _ cov.mem₀)
   intro j
-  have : IsOpenImmersion j.val.1.property.fromSpec := j.val.1.property.isOpenImmersion_fromSpec
+  have : IsOpenImmersion j.1.1.2.fromSpec := j.1.1.2.isOpenImmersion_fromSpec
   exact finiteType_of_iso
-    ((Scheme.Modules.restrictFunctorIsoPullback j.val.1.property.fromSpec).app M.obj)
-    (finiteType_restrict_affine i f g hi M j.val.1.val j.val.1.property j.val.2.val
-      j.val.2.property j.property hV hX')
+    ((Scheme.Modules.restrictFunctorIsoPullback j.1.1.2.fromSpec).app M.obj)
+    (finiteType_restrict_affine i f g hi M j.1.1.1 j.1.1.2 j.1.2.1 j.1.2.2 j.2 hV hX')
 
 open Stacks.Thickenings in
 omit [HasPushout i f] in
@@ -606,8 +584,8 @@ theorem isFiniteType_iff_baseChangeTripleFunctor_obj (hi : IsThickening i) [IsAf
     letI := hasPushout_of_isThickening_of_isAffineHom forall_isAffine_of_isThickening i f hi
     ∀ (g : V' ⟶ pushout i f) (M : FlatQuasicoherentModule g),
       M.obj.IsFiniteType ↔
-        ((baseChangeTripleFunctor i f g).obj M.obj).target.IsFiniteType ∧
-          ((baseChangeTripleFunctor i f g).obj M.obj).ambient.IsFiniteType := by
+        ((baseChangeTripleFunctor i f hi g).obj M.obj).target.IsFiniteType ∧
+          ((baseChangeTripleFunctor i f hi g).obj M.obj).ambient.IsFiniteType := by
   let := hasPushout_of_isThickening_of_isAffineHom forall_isAffine_of_isThickening i f hi
   intro g M
   refine ⟨fun hM ↦ ?_, fun hT ↦ isFiniteType_of_components i f g hi M hT.1 hT.2⟩
@@ -683,13 +661,8 @@ private instance isRightAdjoint_sheafToPresheaf_opensOverOver {T : Type u} [Topo
       AddCommGrpCat.{u}).IsRightAdjoint := inferInstance
 
 /-- On the iterated slice of the opens site of a topological space, sheafification of
-abelian-group-valued presheaves inverts exactly the locally bijective maps.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-private theorem wEqualsLocallyBijective_opensOverOver {T : Type u} [TopologicalSpace T]
+abelian-group-valued presheaves inverts exactly the locally bijective maps. -/
+private instance wEqualsLocallyBijective_opensOverOver {T : Type u} [TopologicalSpace T]
     (W : TopologicalSpace.Opens T) (Q : CategoryTheory.Over W) :
     (((_root_.Opens.grothendieckTopology T).over W).over Q).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
@@ -706,9 +679,9 @@ private theorem over_isFinitePresentation_of_finite_global
   constructor
   intro j
   refine ⟨⟨?_⟩, ⟨?_⟩⟩
-  · change Finite Q.generators.I
+  · show Finite Q.generators.I
     exact hQ.isFiniteType_generators.finite
-  · change Finite Q.relations.I
+  · show Finite Q.relations.I
     exact hQ.isFiniteType_relations.finite
 
 /-- Finite presentation is local: a module of finite presentation on each member of a covering
@@ -807,7 +780,7 @@ private theorem flat_restrictScalars_ringEquiv
   let : Module R M := Module.compHom M φ
   let : Module S M := Module.compHom M (φ.comp e.toRingHom)
   let : IsScalarTower S R M := ⟨fun s r m ↦ by
-    change (φ (e s * r)) • m = φ (e s) • (φ r • m)
+    show (φ (e s * r)) • m = φ (e s) • (φ r • m)
     rw [map_mul, mul_smul]⟩
   let eL : S ≃ₗ[S] R := LinearEquiv.ofBijective (Algebra.linearMap S R) e.bijective
   let : Module.Flat S R := Module.Flat.of_linearEquiv eL.symm
@@ -954,7 +927,7 @@ private noncomputable abbrev fibreProductScalarExtension
     ({ toBase with commutes' := fun _ ↦ rfl } : B →ₐ[base.fibreProduct] A)
     ({ surjection with
         commutes' := fun r ↦ by
-          change surjection r.val.2 = toBase r.val.1
+          change surjection r.1.2 = toBase r.1.1
           exact r.property.symm } : A' →ₐ[base.fibreProduct] A)
 
 /-- The two components of the relative scalar extension of a module flat over the fibre product
@@ -1055,13 +1028,13 @@ private theorem moduleFinitePresentation_of_affine_fibreProduct_baseChange
   let fromD'' : D'' →+* D' := φ.toRingHom
   have hfac : fromD''.comp toD'' = s.toD' := by
     ext r
-    change φ (algebraMap base.fibreProduct D'' r) = s.toD' r
+    show φ (algebraMap base.fibreProduct D'' r) = s.toD' r
     exact φ.commutes r
   have hD''flat : @Module.Flat base.fibreProduct D'' _ _ (Module.compHom D'' toD'') := by
     have hmod : Module.compHom D'' toD'' = AddMonoidAlgebra.instModule :=
       Module.ext' (Module.compHom D'' toD'') AddMonoidAlgebra.instModule
         (fun r x ↦ by
-          change @SMul.smul base.fibreProduct D''
+          show @SMul.smul base.fibreProduct D''
               (Module.compHom D'' toD'').toDistribMulAction.toSMul r x =
             @SMul.smul base.fibreProduct D''
               AddMonoidAlgebra.instModule.toDistribMulAction.toSMul r x
@@ -1160,9 +1133,9 @@ private theorem isFinitePresentation_of_components (hi : IsThickening i) [IsAffi
   have : M.obj.IsQuasicoherent := M.property.1
   have hlocal (x : V') : ∃ T : V'.Opens, x ∈ T ∧ (M.obj.over T).IsFinitePresentation := by
     obtain ⟨-, ⟨W, hW, rfl⟩, hxW, -⟩ := (pushout i f).isBasis_affineOpens.exists_subset_of_mem_open
-      (show g x ∈ (⊤ : (pushout i f).Opens) from trivial) (⊤ : (pushout i f).Opens).isOpen
+      (show g x ∈ (⊤ : (pushout i f).Opens) from trivial) (⊤ : (pushout i f).Opens).2
     obtain ⟨-, ⟨U, hU, rfl⟩, hxU, hUW⟩ := V'.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ g ⁻¹ᵁ W from hxW) (g ⁻¹ᵁ W).isOpen
+      (show x ∈ g ⁻¹ᵁ W from hxW) (g ⁻¹ᵁ W).2
     refine ⟨U, hxU, ?_⟩
     have h := finitePresentation_of_affineSections M.obj hU
       (finitePresentation_sections_of_components i f g hi hg M hV hX' hW hU hUW)
@@ -1188,8 +1161,8 @@ theorem isFinitePresentation_iff_baseChangeTripleFunctor_obj (hi : IsThickening 
     ∀ (g : V' ⟶ pushout i f), LocallyOfFinitePresentation g →
       ∀ M : FlatQuasicoherentModule g,
         M.obj.IsFinitePresentation ↔
-          ((baseChangeTripleFunctor i f g).obj M.obj).target.IsFinitePresentation ∧
-            ((baseChangeTripleFunctor i f g).obj M.obj).ambient.IsFinitePresentation := by
+          ((baseChangeTripleFunctor i f hi g).obj M.obj).target.IsFinitePresentation ∧
+            ((baseChangeTripleFunctor i f hi g).obj M.obj).ambient.IsFinitePresentation := by
   let := hasPushout_of_isThickening_of_isAffineHom forall_isAffine_of_isThickening i f hi
   intro g hg M
   refine ⟨fun hM ↦ ?_, fun hT ↦ isFinitePresentation_of_components i f g hi hg M hT.1 hT.2⟩

@@ -106,15 +106,11 @@ and left in place it is reached first and leaves the module universe unsolved.
 * [Stacks Project, Tag 08KB](https://stacks.math.columbia.edu/tag/08KB)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u v₁ u₁ v₂ u₂
 
@@ -238,14 +234,14 @@ spaces, at the spelling of the localized ringed site. -/
 local instance (priority := 2000) inverseImageRingedSite_hasWeakSheafify_over
     {Z W : AlgebraicSpaces B S hS} (f : Z ⟶ W) (U : (inverseImageRingedSite B S hS f).C) :
     HasWeakSheafify ((inverseImageRingedSite B S hS f).over U).J AddCommGrpCat.{u} :=
-  smallEtaleRingedSite_hasWeakSheafify_over B S hS Z.obj Z.property U
+  smallEtaleRingedSite_hasWeakSheafify_over B S hS Z.1 Z.2 U
 
 /-- Local bijectivity of the weak equivalences on the slices of the inverse-image ringed site, at
 the spelling of the localized ringed site. -/
 local instance (priority := 2000) inverseImageRingedSite_wEqualsLocallyBijective_over
     {Z W : AlgebraicSpaces B S hS} (f : Z ⟶ W) (U : (inverseImageRingedSite B S hS f).C) :
     ((inverseImageRingedSite B S hS f).over U).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  smallEtaleRingedSite_wEqualsLocallyBijective_over B S hS Z.obj Z.property U
+  smallEtaleRingedSite_wEqualsLocallyBijective_over B S hS Z.1 Z.2 U
 
 /-- The derived category of the modules over the inverse image of the structure sheaf. -/
 local instance inverseImageRingedSite_hasDerivedCategory {Z W : AlgebraicSpaces B S hS}
@@ -806,20 +802,20 @@ variable (D)
 theorem isGroupoid_fiber_complexesFunctor (T : BigFppfOver B S hS) :
     IsGroupoid ((complexesFunctor D).Fiber T) where
   all_isIso {a b} φ := by
-    have hφ : (complexesFunctor D).IsHomLift (𝟙 T) φ.val := φ.property
-    have hb : IsIso (φ.val : ComplexesHom a.val b.val).base.left := by
-      have h := IsHomLift.fac' (complexesFunctor D) (𝟙 T) φ.val
+    have hφ : (complexesFunctor D).IsHomLift (𝟙 T) φ.1 := φ.2
+    have hb : IsIso (φ.1 : ComplexesHom a.1 b.1).base.left := by
+      have h := IsHomLift.fac' (complexesFunctor D) (𝟙 T) φ.1
       rw [complexesFunctor_map, Category.id_comp, eqToHom_trans] at h
       rw [h]
-      exact (eqToIso (IsHomLift.domain_eq (complexesFunctor D) (𝟙 T) φ.val |>.trans
-        (IsHomLift.codomain_eq (complexesFunctor D) (𝟙 T) φ.val).symm)).isIso_hom
+      exact (eqToIso (IsHomLift.domain_eq (complexesFunctor D) (𝟙 T) φ.1 |>.trans
+        (IsHomLift.codomain_eq (complexesFunctor D) (𝟙 T) φ.1).symm)).isIso_hom
     have : IsIso ((CostructuredArrow.proj (schemeSpaceFunctor B S hS) D.Y).map
-        (φ.val : ComplexesHom a.val b.val).base) := hb
-    have : IsIso (φ.val : ComplexesHom a.val b.val).base :=
+        (φ.1 : ComplexesHom a.1 b.1).base) := hb
+    have : IsIso (φ.1 : ComplexesHom a.1 b.1).base :=
       isIso_of_reflects_iso _ (CostructuredArrow.proj (schemeSpaceFunctor B S hS) D.Y)
-    have : IsIso φ.val := isIso_of_isIso_base φ.val
-    exact ⟨⟨⟨inv φ.val, inferInstance⟩, Subtype.ext (IsIso.hom_inv_id φ.val),
-      Subtype.ext (IsIso.inv_hom_id φ.val)⟩⟩
+    have : IsIso φ.1 := isIso_of_isIso_base φ.1
+    exact ⟨⟨⟨inv φ.1, inferInstance⟩, Subtype.ext (IsIso.hom_inv_id φ.1),
+      Subtype.ext (IsIso.inv_hom_id φ.1)⟩⟩
 
 end Groupoid
 

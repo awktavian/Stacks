@@ -1,13 +1,10 @@
 module
 
 public import Mathlib.Algebra.Category.Grp.AB
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Mathlib.CategoryTheory.Limits.ExactFunctor
 public import Mathlib.CategoryTheory.Sites.Abelian
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ExtensionByZero.Formula
-public import Mathlib.Algebra.Homology.ShortComplex.Exact
-public import Mathlib.CategoryTheory.Abelian.Exact
 
 /-!
 # Exactness properties of restriction, direct image and extension by zero
@@ -49,6 +46,9 @@ open CategoryTheory CategoryTheory.Limits
 open AlgebraicGeometry AlgebraicGeometry.Scheme
 
 universe u v w w'
+
+attribute [local instance] AlgebraicGeometry.Etale.isStableUnderComposition
+attribute [local instance] AlgebraicGeometry.Etale.instIsMultiplicativeScheme
 
 namespace AlgebraicGeometry.Scheme.Etale
 
@@ -143,7 +143,7 @@ theorem mono_sigmaMap {ι : Type w} {A B : ι → AddCommGrpCat.{max w w'}}
       fun Z : Discrete ι => p Z.as).app Z) := fun ⟨i⟩ => hp i
   have : Mono (Discrete.natTrans (F := Discrete.functor A) (G := Discrete.functor B)
       fun Z : Discrete ι => p Z.as) := NatTrans.mono_of_mono_app _
-  change Mono ((colim (J := Discrete ι) (C := AddCommGrpCat.{max w w'})).map
+  show Mono ((colim (J := Discrete ι) (C := AddCommGrpCat.{max w w'})).map
     (Discrete.natTrans (F := Discrete.functor A) (G := Discrete.functor B)
       fun Z : Discrete ι => p Z.as))
   infer_instance
@@ -155,7 +155,7 @@ private theorem ι_comp_sectionIso_hom
     Limits.Sigma.ι
         (fun ψ : V ⟶ smallEtaleSource j => F.obj (Opposite.op (sourceDescend j ψ))) φ ≫
       (extensionByZeroPresheafSectionIso j F V).hom = extensionByZeroSummandInclusion j F φ :=
-  Limits.Sigma.ι_comp_desc (fun ψ => extensionByZeroSummandInclusion j F ψ) φ
+  Limits.Sigma.ι_desc (fun ψ => extensionByZeroSummandInclusion j F ψ) φ
 
 /-- The direct-sum formula of Stacks Tag 0F4K is natural in the presheaf: the map induced on the
 sections of `j_{p!}` over `V` by a map `α : F ⟶ F'` of presheaves is the coproduct of the
@@ -165,8 +165,8 @@ theorem extensionByZeroPresheafSectionIso_naturality
     (extensionByZeroPresheafSectionIso j F V).hom ≫
         ((smallEtaleCompose j).op.lan.map α).app (Opposite.op V) =
       Limits.Sigma.map
-          (g := fun φ : V ⟶ smallEtaleSource j => F.obj (Opposite.op (sourceDescend j φ)))
-          (f := fun φ : V ⟶ smallEtaleSource j => F'.obj (Opposite.op (sourceDescend j φ)))
+          (f := fun φ : V ⟶ smallEtaleSource j => F.obj (Opposite.op (sourceDescend j φ)))
+          (g := fun φ : V ⟶ smallEtaleSource j => F'.obj (Opposite.op (sourceDescend j φ)))
           (fun φ => α.app (Opposite.op (sourceDescend j φ))) ≫
         (extensionByZeroPresheafSectionIso j F' V).hom := by
   refine Limits.Sigma.hom_ext _ _ fun φ => ?_

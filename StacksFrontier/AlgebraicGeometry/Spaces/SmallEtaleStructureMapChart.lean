@@ -86,7 +86,7 @@ right Kan extension along the comparison functor of Stacks 03G1: the comparison 
 an equivalence, and the Kan extension is its quasi-inverse by
 `AlgebraicGeometry.Space.smallEtaleComparisonRanIso`. -/
 noncomputable def comparisonRanPresentation (Z : AlgebraicSpaces B S hS)
-    (P : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS Z.1) (Type u)) :
     P ≅ (smallEtaleComparisonRestriction B S hS Z).obj
       ((smallEtaleComparisonRan B S hS Z).obj P) :=
   ((smallEtaleComparisonRestriction B S hS Z).asEquivalence.counitIso.app P).symm ≪≫
@@ -97,7 +97,7 @@ noncomputable def comparisonRanPresentation (Z : AlgebraicSpaces B S hS)
 adjunction, so restriction along the presentation is the chart projection
 `AlgebraicGeometry.Space.ranProj`. -/
 theorem comparisonRanPresentation_inv (Z : AlgebraicSpaces B S hS)
-    (P : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS Z.1) (Type u)) :
     (comparisonRanPresentation B S hS Z P).inv =
       (comparisonAdjunction B S hS Z).counit.app P :=
   restriction_map_ranIso_inv_comp_counitIso B S hS Z P
@@ -110,7 +110,7 @@ sides are the direct image of the quasi-inverse comparison
 `AlgebraicGeometry.Space.smallEtaleComparisonRanIso`; the unit of the comparison equivalence
 cancels against its counit. -/
 theorem pushforward_map_comparisonRanPresentation
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
           (comparisonRanPresentation B S hS X F).hom ≫
         (smallEtaleRingedToposHom_pushforward B S hS f).hom.app
@@ -155,7 +155,7 @@ theorem pushforward_map_comparisonRanPresentation
     exact ((Category.assoc _ _ _).symm.trans
       (congrArg (fun m ↦ m ≫ (smallEtaleComparisonRanIso B S hS X).hom.app F) htri)).trans
       (Category.id_comp _)
-  change (spacesDirectImage B S hS f ⋙ smallEtaleComparisonRestriction B S hS Y).map
+  show (spacesDirectImage B S hS f ⋙ smallEtaleComparisonRestriction B S hS Y).map
       ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.map
         (comparisonRanPresentation B S hS X F).hom) ≫
     ((spacesDirectImage B S hS f ⋙ smallEtaleComparisonRestriction B S hS Y).map
@@ -175,7 +175,7 @@ theorem pushforward_map_comparisonRanPresentation
 correspondence: the chartwise family of maps of sections that
 `AlgebraicGeometry.Space.smallEtaleRingedToposHom_chart` computes. -/
 noncomputable def structureFMap :
-    FMap B S hS X.obj Y.obj f.hom (structureSetSheaf B S hS X).obj
+    FMap B S hS X.1 Y.1 f.hom (structureSetSheaf B S hS X).obj
       (structureSetSheaf B S hS Y).obj :=
   (fMapEquivPushforwardHom_ringUniverse B S hS f (structureSetSheaf B S hS X)
       (structureSetSheaf B S hS Y)).symm
@@ -212,9 +212,9 @@ above `X ×_Y V`, read through the counit of the Kan-extension adjunction, is pu
 regular functions along the induced morphism of charts.  This is
 `AlgebraicGeometry.Space.chartProjection_structureMapApp` with the chart projection unfolded to
 the counit, which is how the chart correspondence sees it. -/
-theorem counit_app_structureMapApp (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
+theorem counit_app_structureMapApp (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (k : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V)
-    (g : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (g : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
     (hkg : chartBaseChangeMap B S hS f V (StructuredArrow.mk (Y := op U) k.op) = g)
     (s : (structureSetSheaf B S hS Y).obj.obj (op V)) :
     ((comparisonAdjunction B S hS X).counit.app (structureSetSheaf B S hS X)).hom.app (op U)
@@ -226,7 +226,7 @@ theorem counit_app_structureMapApp (U : SmallEtale B S hS X.obj) (V : SmallEtale
 
 /-- The structure map, read as an `f`-map through the chart correspondence, is pullback of
 regular functions along the vertical morphism of schemes of the diagram of charts. -/
-theorem structureFMap_app (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+theorem structureFMap_app (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (s : (structureSetSheaf B S hS Y).obj.obj (op d.V)) :
     (structureFMap B S hS f).app d s =
       Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) s := by
@@ -267,7 +267,7 @@ chart correspondence as an `f`-map, the structure map of the morphism of small �
 topoi sends a regular function on an étale scheme chart `V` of `Y` to its pullback along the
 vertical morphism of schemes of any commutative diagram of étale scheme charts over `f` with
 lower chart `V`. -/
-theorem smallEtaleRingedToposHom_chart (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+theorem smallEtaleRingedToposHom_chart (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (s : ((smallEtaleRingedTopos B S hS Y).forgetRing.obj
       (smallEtaleRingedTopos B S hS Y).O).obj.obj (op d.V)) :
     let RX := smallEtaleRingedTopos B S hS X

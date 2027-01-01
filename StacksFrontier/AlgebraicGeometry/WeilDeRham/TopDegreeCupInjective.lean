@@ -75,10 +75,6 @@ formula is restated at its witnesses `cupEdgeLeft` and `cupEdgeRight`, with the 
 * [Stacks Project, Tag 0FLQ](https://stacks.math.columbia.edu/tag/0FLQ)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
@@ -108,7 +104,8 @@ theorem injective_tensorMap_of_span_eq_top {M₁ M₂ N : Type u} [AddCommGroup 
     Function.Injective (TensorProduct.map φ₁ φ₂) := by
   have hsurj : ∀ τ : M₁ ⊗[R] M₂, ∃ m : M₁, m ⊗ₜ[R] e = τ := by
     intro τ
-    induction τ using TensorProduct.inductionOn with
+    induction τ using TensorProduct.induction_on with
+    | zero => exact ⟨0, TensorProduct.zero_tmul _ _⟩
     | tmul m y =>
       have hy : y ∈ Submodule.span R {e} := he ▸ Submodule.mem_top
       obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.1 hy
@@ -294,8 +291,12 @@ theorem pullbackSections_eq_zero_of_homology_map_tensor_eq_zero (a : X ⟶ S) (�
       (kunnethGlobalMapCanonical a a q p g hq hp K O))).2 w
   subst hd
   -- naturality in the second variable and the Künneth map at `(K, K)`
-  have hnat := kunnethGlobalMap_naturality_right a a q p g hq hp (globalCupProductCanonical S) K t
-  simp only [← kunnethGlobalMapCanonical_eq] at hnat
+  have hnat : ((tensorBase S).obj ((sectionsOverBase a).obj K)).map ((sectionsOverBase a).map t) ≫
+      kunnethGlobalMapCanonical a a q p g hq hp K K =
+      kunnethGlobalMapCanonical a a q p g hq hp K O ≫
+        (sectionsOverBase g).map (((derivedTensorProductFunctor W.sheaf).obj
+          ((derivedPullback q).obj K)).map ((derivedPullback p).map t)) :=
+    kunnethGlobalMap_naturality_right a a q p g hq hp (globalCupProductCanonical S) K t
   have h₂ := map_hom_eq_zero_of_comp _ _ _ _ hκK hnat ((map_comp_hom_apply _ _ _ d).trans hw)
   -- the vanishing
   have hex := exists_comp_pullbackSections_section_eq_id a σ hσ O OS _ e ea E
@@ -378,7 +379,8 @@ open Stacks.DerivedTensor.RingedSite (canonicalDerivedTensorProduct)
 open _root_.Stacks.DerivedCategory _root_.AlgebraicGeometry.DerivedCategory
   _root_.CategoryTheory.DerivedCategory
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
   Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat
@@ -512,7 +514,7 @@ theorem isIso_cupEdgeRight (G L : _root_.SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.sheaf))
     (hL : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) L) :
     IsIso (cupEdgeRight G L) := by
-  have hK : Stacks.SheafOfModules.KFlat X.sheaf
+  have hK : Stacks.SheafOfModules.KFlat.KFlat X.sheaf
       ((singleNat L 0).extend ComplexShape.embeddingUpNat) :=
     CochainComplex.KFlatBifunctor.KFlat.of_iso (sheafTensor.{u, u, u, u, u} X.sheaf)
       (Stacks.SheafOfModules.KFlatResolution.kFlat_single_of_isFlat X.sheaf L hL 0)
@@ -542,7 +544,8 @@ section Forms
 open AlgebraicGeometry.Scheme.Hom
 open Stacks.DeRham.CohomologicalGysin Stacks.DeRham.GysinCupHodge
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
   Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat

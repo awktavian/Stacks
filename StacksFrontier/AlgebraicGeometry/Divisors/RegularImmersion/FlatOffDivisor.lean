@@ -71,7 +71,8 @@ theorem flat_of_flat_quotient_and_localization
     have hcomm (z : TensorProduct A B I) :
         eB.symm (LinearMap.rTensor I f z) =
           (LinearMap.lTensor I f) (eB.symm z) := by
-      refine TensorProduct.inductionOn z ?_ ?_
+      refine TensorProduct.induction_on z ?_ ?_ ?_
+      · simp
       · intro b i
         rfl
       · intro z₁ z₂ hz₁ hz₂
@@ -80,7 +81,8 @@ theorem flat_of_flat_quotient_and_localization
   have hmul : ∀ z : TensorProduct A B I,
       LinearMap.rTensor I f z = t • z := by
     intro z
-    refine TensorProduct.inductionOn z ?_ ?_
+    refine TensorProduct.induction_on z ?_ ?_ ?_
+    · simp
     · intro b i
       simp [hft, TensorProduct.smul_tmul']
     · intro x y hx hy
@@ -107,8 +109,9 @@ theorem flat_of_flat_quotient_and_localization
   let locA : B →ₗ[A] L := loc.restrictScalars A
   have hnat : (I.subtype.rTensor L) (eL.symm (locI z)) = 0 := by
     have hloc : eL.symm (locI z) = locA.lTensor I (x - y) := by
-      change eL.symm (locI (eB (x - y))) = locA.lTensor I (x - y)
-      refine TensorProduct.inductionOn (x - y) ?_ ?_
+      show eL.symm (locI (eB (x - y))) = locA.lTensor I (x - y)
+      refine TensorProduct.induction_on (x - y) ?_ ?_ ?_
+      · simp [locI]
       · intro i b
         simp [locI, eB, eL, locA, loc]
       · intro a b ha hb
@@ -131,7 +134,7 @@ theorem flat_of_flat_quotient_and_localization
     have hzL : eL.symm (locI z) = 0 := hIinj hnat
     exact eL.symm.injective hzL
   obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff (S := Submonoid.powers t) locI).mp hloczero
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff s.val t).mp s.property
+  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff s.1 t).mp s.2
   have hs' : t ^ n • z = 0 := by simpa [Submonoid.smul_def, hn] using hs
   have hz : z = 0 := hpow n z hs'
   have hsub : x - y = 0 := eB.injective (by simpa [z] using hz)
@@ -152,7 +155,7 @@ theorem flat_restrict_open_of_flatAt
     {X S : Scheme.{u}} (f : X ⟶ S) (U : X.Opens)
     (hU : ∀ x : X, x ∈ U → IsFlatAt f.toLRSHom.toShHom x) :
     Flat (U.ι ≫ f) :=
-  Flat.of_stalkMap _ fun y => flat_stalkMap_comp_of_isOpenImmersion U.ι f y (hU y.val y.property)
+  Flat.of_stalkMap _ fun y => flat_stalkMap_comp_of_isOpenImmersion U.ι f y (hU y.1 y.2)
 
 /-- **The basic open of a local equation misses the divisor.** If on an affine open `U` the divisor
 `I` is presented as the vanishing locus of `t ∈ Γ(X, U)`, then no point of `X.basicOpen t` lies in
@@ -197,14 +200,14 @@ theorem notMem_supportSet_of_mem_basicOpen_of_chart
     exact Ideal.subset_span (by simp)
   have hqOpen : hU.primeIdealOf xU ∈ PrimeSpectrum.basicOpen t := by
     rw [← hU.fromSpec_preimage_basicOpen t]
-    change hU.fromSpec (hU.primeIdealOf xU) ∈ X.basicOpen t
+    show hU.fromSpec (hU.primeIdealOf xU) ∈ X.basicOpen t
     rwa [hU.fromSpec_primeIdealOf]
   have htNot : t ∉ (hU.primeIdealOf xU).asIdeal :=
     (PrimeSpectrum.mem_basicOpen t (hU.primeIdealOf xU)).mp hqOpen
   have htmem' : t ∈ (hU.primeIdealOf xU).asIdeal := by
-    change t ∈ (hU.isoSpec.hom xU).asIdeal
+    show t ∈ (hU.isoSpec.hom xU).asIdeal
     rw [← hqIdeal]
-    change m t ∈ q.asIdeal
+    show m t ∈ q.asIdeal
     rw [htq]
     exact q.asIdeal.zero_mem
   exact htNot htmem'
@@ -226,7 +229,7 @@ theorem flat_of_flat_off_relativeEffectiveCartierDivisor
     let j : Y.toScheme ⟶ X := Y.ι
     let IY : Y.toScheme.IdealSheafData := I.comap j
     have hIY : IsEffectiveCartierDivisor IY := by
-      change IsPullbackDefined j I
+      show IsPullbackDefined j I
       exact isPullbackDefined_of_flat j I hI.1
     have hsupp : ∀ z : Y.toScheme, j z ∈ I.supportSet → z ∈ IY.supportSet := fun z hz =>
       Scheme.IdealSheafData.mem_supportSet_iff_mem_support.mpr (by
@@ -273,8 +276,8 @@ theorem flat_of_flat_off_relativeEffectiveCartierDivisor
       flat_restrict_open_of_flatAt gS Z hflatgS
     have hYV : (⊤ : (Y.toScheme).Opens) ≤ gS ⁻¹ᵁ V := by
       intro z hz
-      change f (j z) ∈ V
-      exact z.property
+      show f (j z) ∈ V
+      exact z.2
     have hZV : Z ≤ gS ⁻¹ᵁ V := le_trans (by simp) hYV
     let A := Γ(S, V)
     let B := Γ(Y.toScheme, U)
@@ -285,14 +288,14 @@ theorem flat_of_flat_off_relativeEffectiveCartierDivisor
       have hflatφ :
           (((Z.ι ≫ gS).appLE V ⊤ (by
             intro z hz
-            exact hZV z.property)).hom).Flat :=
+            exact hZV z.2)).hom).Flat :=
         Flat.flat_appLE (Z.ι ≫ gS) hV (isAffineOpen_top Z.toScheme) (by
           intro z hz
-          exact hZV z.property)
+          exact hZV z.2)
       have hmap : Z.topIso.symm.hom.hom.comp ψ =
           ((Z.ι ≫ gS).appLE V ⊤ (by
             intro z hz
-            exact hZV z.property)).hom := by
+            exact hZV z.2)).hom := by
         dsimp [ψ]
         have htop : Z.topIso.inv = Z.ι.appLE Z ⊤ (by simp) := by
           ext s
@@ -326,7 +329,7 @@ theorem flat_of_flat_off_relativeEffectiveCartierDivisor
       e.inv ≫ pullback.fst IY.subschemeι U.ι ≫ IY.subschemeι ≫ j ≫ f
     have hgQV : ⊤ ≤ gQ ⁻¹ᵁ V := by
       intro z hz
-      change gS (IY.subschemeι ((pullback.fst IY.subschemeι U.ι) (e.inv z))) ∈ V
+      show gS (IY.subschemeι ((pullback.fst IY.subschemeι U.ι) (e.inv z))) ∈ V
       exact hYV (Set.mem_univ _)
     have hρchart :
         e.inv ≫ pullback.snd IY.subschemeι U.ι ≫ hU.isoSpec.hom =
@@ -341,7 +344,7 @@ theorem flat_of_flat_off_relativeEffectiveCartierDivisor
         intro z hz
         exact hYV (Set.mem_univ z))
     have hβspec : Spec.map βcat = Spec.map ρcat ≫ Spec.map αcat := by
-      change Spec.map (CommRingCat.ofHom (ρ.comp α)) =
+      show Spec.map (CommRingCat.ofHom (ρ.comp α)) =
         Spec.map (CommRingCat.ofHom ρ) ≫ Spec.map (CommRingCat.ofHom α)
       rw [CommRingCat.ofHom_comp, ← Spec.map_comp]
     have hρlift : Spec.map ρcat ≫ hU.fromSpec ≫ gS = gQ := by
@@ -377,7 +380,7 @@ theorem flat_of_flat_off_relativeEffectiveCartierDivisor
     let : Flat gQ := hflatQ
     let : Flat gV := by dsimp [gV]; infer_instance
     have hQflat : Module.Flat A Q := by
-      change β.Flat
+      show β.Flat
       apply (Flat.SpecMap_iff (f := βcat)).mp
       have heq : Spec.map βcat = gV ≫ hV.isoSpec.hom := by
         rw [hG]
@@ -387,7 +390,7 @@ theorem flat_of_flat_off_relativeEffectiveCartierDivisor
     let : Module.Flat A Q := hQflat
     let : Module.Flat A L := hLflat
     have : IsScalarTower A B L := IsScalarTower.of_algebraMap_eq' (by
-      change ψ = (algebraMap B L).comp α
+      show ψ = (algebraMap B L).comp α
       exact (congrArg CommRingCat.Hom.hom
         (gS.appLE_map (show U ≤ gS ⁻¹ᵁ V from fun z _ => hYV (Set.mem_univ z))
           (homOfLE (Y.toScheme.basicOpen_le t)).op)).symm)

@@ -109,14 +109,13 @@ theorem exists_mem_nhds_finite_topDimension (F : X.Modules)
     relativeDimension C.dimensionFunction f y = k ∧ y ∈ t} with hpoints
   have hgen (y : points) :
       ∃ Z : irreducibleComponents (SheafOfModules.supp F : Set X),
-        IsGenericPoint y.val (Subtype.val '' Z.val : Set X) :=
-    isGenericPoint_component_supp_of_relativeDimension_eq C f F k y.val hFk' y.property.1
-        y.property.2.1
+        IsGenericPoint y.1 (Subtype.val '' Z.1 : Set X) :=
+    isGenericPoint_component_supp_of_relativeDimension_eq C f F k y.1 hFk' y.2.1 y.2.2.1
   set K : Set (irreducibleComponents (SheafOfModules.supp F : Set X)) :=
-    {Z | ((Subtype.val '' Z.val : Set X) ∩ t).Nonempty} with hK
+    {Z | ((Subtype.val '' Z.1 : Set X) ∩ t).Nonempty} with hK
   have : Finite K := hfin.to_subtype
   have hinj : Function.Injective fun y : points ↦
-      (⟨(hgen y).choose, ⟨y.val, (hgen y).choose_spec.mem, y.property.2.2⟩⟩ : K) := by
+      (⟨(hgen y).choose, ⟨y.1, (hgen y).choose_spec.mem, y.2.2.2⟩⟩ : K) := by
     intro y z hyz
     have hcomp : (hgen y).choose = (hgen z).choose := congrArg Subtype.val hyz
     exact Subtype.ext ((hgen y).choose_spec.eq (hcomp ▸ (hgen z).choose_spec))
@@ -206,8 +205,7 @@ theorem exists_free_comparison_at [IsLocallyNoetherian X] (G : X.Modules)
   have hbase : (integralComponentAt x).subschemeι.base
       (genericPoint (integralComponentAt x).subscheme) = x := by
     have h1 : closure {(integralComponentAt x).subschemeι.base
-                        (genericPoint (integralComponentAt x).subscheme)} =
-        closure ({x} : Set X) := by
+        (genericPoint (integralComponentAt x).subscheme)} = closure ({x} : Set X) := by
       rw [← range_eq_closure_singleton, Scheme.IdealSheafData.range_subschemeι,
         coe_support_integralComponentAt]
     exact IsGenericPoint.eq h1 isGenericPoint_closure
@@ -235,7 +233,7 @@ theorem exists_zero_comparison_at (G : X.Modules) (x : X) :
   refine ⟨∐ fun _ : Fin 0 ↦ integralComponentStructureSheaf x,
     AlgebraicGeometry.CoherentAbelian.isCoherent_of_stacksIsCoherent
       (Stacks.SheafOfModules.isCoherent_of_isZero hzero), 𝟙 _, 0, ?_⟩
-  exact Set.eq_empty_of_subset ((supp_coproduct_subset_of_finite _).trans
+  exact Set.subset_eq_empty ((supp_coproduct_subset_of_finite _).trans
     (Set.iUnion_subset fun j ↦ Fin.elim0 j)) rfl
 
 /-! ### The top-dimensional points of a support, and their closures -/
@@ -450,8 +448,8 @@ theorem dimensionLayerClassMemRange_of_stalkKilled (G : X.Modules)
       (notMem_topDimensionClosure_of_ne C f k G hy) (V y) (hisoT y hy).1 (hisoT y hy).2.2
   have hAB := of_eq_of_isIso_near_topDimension C f k (dimLEObj C f k (∐ M) hAc hAdim)
     (dimLEObj C f k _ hBc hBdim)
-    (CategoryTheory.Limits.Sigma.map (g := M)
-      (f := fun x : X ↦ ∐ fun _ : Fin (r x) ↦ integralComponentStructureSheaf x) jm)
+    (CategoryTheory.Limits.Sigma.map (f := M)
+      (g := fun x : X ↦ ∐ fun _ : Fin (r x) ↦ integralComponentStructureSheaf x) jm)
     (topDimensionPoints C f k G) hAtop hBtop
     fun y hy ↦ exists_isIso_restrict_sigmaMap M _ (topDimensionClosure C f k G) hsuppM hsuppQ
       hTcl hTlf jm y y (notMem_topDimensionClosure_of_ne C f k G hy) (V y) (hisoT y hy).1

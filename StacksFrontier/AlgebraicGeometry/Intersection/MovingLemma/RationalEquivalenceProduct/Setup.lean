@@ -47,7 +47,7 @@ theorem mem_ratCycles_iff (m : ℤ) (γ : AlgebraicCycle X ℤ) :
         (⟨γ, h⟩ : CycleGroup C p m) ∈ rationalEquivalences C p m := by
   constructor
   · rintro ⟨δ, hδ, rfl⟩
-    exact ⟨δ.property, hδ⟩
+    exact ⟨δ.2, hδ⟩
   · rintro ⟨h, hγ⟩
     exact ⟨⟨γ, h⟩, hγ, rfl⟩
 

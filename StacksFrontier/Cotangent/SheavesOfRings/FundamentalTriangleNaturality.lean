@@ -151,7 +151,7 @@ def sectionwiseFundamentalShortComplexBaseMap :
   τ₁ := sectionwiseBaseChangedBaseMap J k g h
   τ₂ := sectionwiseTowerBaseMap J k g h
   τ₃ := cokernel.map _ _ (sectionwiseBaseChangedBaseMap J k g h)
-    (sectionwiseTowerBaseMap J k g h) (sectionwiseTowerBaseChangeComplexMap_naturality J k g h).symm
+    (sectionwiseTowerBaseMap J k g h) (sectionwiseTowerBaseChangeComplexMap_naturality J k g h)
   comm₁₂ := (sectionwiseTowerBaseChangeComplexMap_naturality J k g h).symm
   comm₂₃ := (cokernel.π_desc _ _ _).symm
 
@@ -171,17 +171,13 @@ def baseChangedCotangentBaseMap :
 section Injective
 
 variable (hinj : ∀ U, Function.Injective (h.hom.app U).hom)
-  [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
-    HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
+  [HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
 
 /-- **The identifications of the third vertices are compatible with change of base**: the
 identification `coker ≅ L_{D/B}` of the tower `A₁ ⟶ B ⟶ D`, `towerThirdVertexIso`, is that of
 `A₂ ⟶ B ⟶ D` composed with the sheafified map of cokernels. This is the input of Remark 08SE
 that the naturality of the connecting morphism needs. -/
 def TowerThirdVertexNatural : Prop :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (towerThirdVertexIso J (k ≫ g) h hinj).inv ≫
       DerivedCategory.Q.map ((sheafifyTowerComplex J D).map
         (sectionwiseFundamentalShortComplexBaseMap J k g h).τ₃) =
@@ -191,13 +187,9 @@ def TowerThirdVertexNatural : Prop :=
 carries the connecting morphism of `A₁ ⟶ B ⟶ D` to that of `A₂ ⟶ B ⟶ D`, given the compatibility
 of the third-vertex identifications. -/
 theorem towerConnectingOfInjective_naturality (h₃ : TowerThirdVertexNatural J k g h hinj) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     towerConnectingOfInjective J (k ≫ g) h hinj ≫
         (DerivedCategory.Q.map (baseChangedCotangentBaseMap J k g h))⟦(1 : ℤ)⟧' =
       towerConnectingOfInjective J g h hinj := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have hn := DerivedCategory.triangleOfSESδ_naturality
     (sectionwiseFundamentalShortComplex_map_sheafify_shortExact J (k ≫ g) h hinj)
     (sectionwiseFundamentalShortComplex_map_sheafify_shortExact J g h hinj)
@@ -219,7 +211,7 @@ theorem towerConnectingOfInjective_naturality (h₃ : TowerThirdVertexNatural J 
         DerivedCategory.triangleOfSESδ
           (sectionwiseFundamentalShortComplex_map_sheafify_shortExact J g h hinj) := hn
   unfold towerConnectingOfInjective
-  change ((towerThirdVertexIso J (k ≫ g) h hinj).inv ≫
+  show ((towerThirdVertexIso J (k ≫ g) h hinj).inv ≫
       DerivedCategory.triangleOfSESδ
         (sectionwiseFundamentalShortComplex_map_sheafify_shortExact J (k ≫ g) h hinj) ≫
         (DerivedCategory.Q.map (sheafifiedSectionwiseBaseChangedCotangentComplexIso J
@@ -259,16 +251,12 @@ end Injective
 
 section General
 
-variable [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
-    HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
+variable [HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
 
 /-- **The first-vertex identifications of the product-graph reduction are compatible with change
 of base**: `towerProdFirstVertexIso` carries the map of first vertices of the towers
 `A ⟶ B ⟶ B × D` to that of the towers `A ⟶ B ⟶ D`. -/
 def TowerProdFirstVertexNatural : Prop :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   letI := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
   (prodSndSummand.{u, v, w} J (B := B) (D := D)).mapDerivedCategory.map
       (DerivedCategory.Q.map (baseChangedCotangentBaseMap J k g (prodGraph J h))) ≫
@@ -281,18 +269,12 @@ connecting morphism of the fundamental triangle of `A₁ ⟶ B ⟶ D` to that of
 the compatibility of the third-vertex identifications of the towers `Aᵢ ⟶ B ⟶ B × D` and of the
 first-vertex identifications of the product-graph reduction. -/
 theorem towerConnecting_naturality
-    (h₃ : haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-      haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
-      letI := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
+    (h₃ : letI := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
       TowerThirdVertexNatural J k g (prodGraph J h) (injective_prodGraph J h))
     (h₁ : TowerProdFirstVertexNatural.{t} J k g h) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     towerConnecting J (k ≫ g) h ≫
         (DerivedCategory.Q.map (baseChangedCotangentBaseMap J k g h))⟦(1 : ℤ)⟧' =
       towerConnecting J g h := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   let := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
   let Φ := (prodSndSummand.{u, v, w} J (B := B) (D := D)).mapDerivedCategory
   have hinj := towerConnectingOfInjective_naturality J k g (prodGraph J h)
@@ -304,7 +286,7 @@ theorem towerConnecting_naturality
       (towerProdFirstVertexIso J (k ≫ g) h).hom ≫
         DerivedCategory.Q.map (baseChangedCotangentBaseMap J k g h) := h₁
   unfold towerConnecting
-  change ((towerProdThirdVertexIso J h).inv ≫
+  show ((towerProdThirdVertexIso J h).inv ≫
       (Φ.map (towerConnectingOfInjective J (k ≫ g) (prodGraph J h) (injective_prodGraph J h)) ≫
         (Φ.commShiftIso (1 : ℤ)).hom.app _) ≫
       (towerProdFirstVertexIso J (k ≫ g) h).hom⟦(1 : ℤ)⟧') ≫

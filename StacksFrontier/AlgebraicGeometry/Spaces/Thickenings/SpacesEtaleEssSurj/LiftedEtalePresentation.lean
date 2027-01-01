@@ -7,11 +7,11 @@ import StacksCore.Tactic.EgaSgaAttribute
 /-!
 # Lifted étale presentations and essential surjectivity at a surjective closed immersion
 
-Part of `StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.SpacesEtaleEssSurj`. Unique descent
-along a surjective étale chart, the lifted-presentation datum `LiftedEtalePresentation` and its
-quotient, the existence of a lifted étale presentation from the charts, and essential surjectivity
-and the equivalence of spaces-étale sites along a surjective closed immersion and along the
-inclusion of a first-order thickening.
+Part of `StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.SpacesEtaleEssSurj`. Unique descent along
+a surjective étale chart, the lifted-presentation datum `LiftedEtalePresentation` and its quotient,
+the existence of a lifted étale presentation from the charts, and essential surjectivity and the
+equivalence of spaces-étale sites along a surjective closed immersion and along the inclusion of a
+first-order thickening.
 -/
 
 @[expose] public section
@@ -26,16 +26,6 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {X Y : AlgebraicSpaces B S hS}
-
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_LiftedEtalePresentation :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_LiftedEtalePresentation
-    {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ H) (g : G ⟶ H) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-! ### Unique descent along a surjective étale chart -/
 
@@ -103,9 +93,9 @@ structure LiftedEtalePresentation {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
   /-- The base change of `W` along `f`, which is the kernel pair of that chart. -/
   R : BigFppfOver B S hS
   /-- The structure morphism of `V` over `Y`. -/
-  v : yoneda.obj V ⟶ Y.obj
+  v : yoneda.obj V ⟶ Y.1
   /-- The structure morphism of `W` over `Y`. -/
-  w : yoneda.obj W ⟶ Y.obj
+  w : yoneda.obj W ⟶ Y.1
   /-- `V` is étale over `Y`. -/
   isEtale_v : IsEtale B S hS v
   /-- `W` is étale over `Y`. -/
@@ -121,7 +111,7 @@ structure LiftedEtalePresentation {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
   /-- The relation is an étale equivalence relation. -/
   isEtaleEquivalenceRelation : Stacks.Groupoids.IsEtaleEquivalenceRelation (relation B S hS k₁ k₂)
   /-- The chart of `C`. -/
-  c : yoneda.obj U ⟶ C.obj.left.obj
+  c : yoneda.obj U ⟶ C.1.left.1
   /-- The chart is étale. -/
   isEtale_c : IsEtale B S hS c
   /-- The chart is surjective. -/
@@ -136,7 +126,7 @@ structure LiftedEtalePresentation {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
   /-- The second projection of the kernel pair of the chart. -/
   t : R ⟶ U
   /-- `U` is the base change of `V` along `f`. -/
-  isPullback_a : IsPullback (yoneda.map a) (c ≫ C.obj.hom.hom) v f.hom
+  isPullback_a : IsPullback (yoneda.map a) (c ≫ C.1.hom.hom) v f.hom
   /-- `R` is the base change of `W` along `f`, as a space over `U`. -/
   isPullback_b : IsPullback (yoneda.map b) (yoneda.map t) (yoneda.map k₁) (yoneda.map a)
   /-- The second projection is compatible with the second map of the relation. -/
@@ -197,15 +187,15 @@ universally injective and surjective `f` admits a lifted étale presentation of 
 theorem nonempty_liftedEtalePresentation_of_charts (f : X ⟶ Y)
     (hint : IsIntegralHom B S hS f.hom) (hui : UniversallyInjective B S hS f.hom)
     (hsurj : IsSurjective B S hS f.hom) (C : SpacesEtale B S hS X)
-    {V W U R : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.obj} {w : yoneda.obj W ⟶ Y.obj}
-    {c : yoneda.obj U ⟶ C.obj.left.obj} {a : U ⟶ V} {b : R ⟶ W} {s t : R ⟶ U}
+    {V W U R : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.1} {w : yoneda.obj W ⟶ Y.1}
+    {c : yoneda.obj U ⟶ C.1.left.1} {a : U ⟶ V} {b : R ⟶ W} {s t : R ⟶ U}
     (hv : IsEtale B S hS v) (hw : IsEtale B S hS w) (hc : IsEtale B S hS c)
     (hcS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) c)
-    (hA : IsPullback (yoneda.map a) (c ≫ C.obj.hom.hom) v f.hom)
+    (hA : IsPullback (yoneda.map a) (c ≫ C.1.hom.hom) v f.hom)
     (hC : IsPullback (yoneda.map t) (yoneda.map s) c c)
-    (hB : IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.obj.hom.hom) w f.hom) :
+    (hB : IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.1.hom.hom) w f.hom) :
     Nonempty (LiftedEtalePresentation B S hS f C) := by
   have hVas := isAlgebraicSpace_yoneda B S hS V
   have hWas := isAlgebraicSpace_yoneda B S hS W
@@ -244,16 +234,15 @@ theorem nonempty_liftedEtalePresentation_of_charts (f : X ⟶ Y)
     etale_of_comp_etale_chart B S hS hwP hvP hκ₁v
   have hk₂E : _root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map k₂) :=
     etale_of_comp_etale_chart B S hS hwP hvP hκ₂v
-  have hQex : ∀ (T : BigFppfOver B S hS) (z : yoneda.obj T ⟶ Y.obj),
-      ∃ (Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (πQ : Q ⟶ yoneda.obj T) (qQ : Q ⟶ X.obj),
+  have hQex : ∀ (T : BigFppfOver B S hS) (z : yoneda.obj T ⟶ Y.1),
+      ∃ (Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (πQ : Q ⟶ yoneda.obj T) (qQ : Q ⟶ X.1),
         IsAlgebraicSpace B S hS Q ∧ IsPullback πQ qQ z f.hom := fun T z =>
     ⟨_, _, _, isAlgebraicSpace_pullback B S hS _ f.hom
       (isAlgebraicSpace_yoneda B S hS T) X.property Y.property,
       IsPullback.of_hasPullback _ _⟩
-  have hleg : ∀ {Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (qQ : Q ⟶ X.obj) (ξ : Q ⟶ yoneda.obj R)
+  have hleg : ∀ {Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (qQ : Q ⟶ X.1) (ξ : Q ⟶ yoneda.obj R)
       (p : R ⟶ U), yoneda.map p ≫ c = yoneda.map t ≫ c →
-      ξ ≫ (yoneda.map t ≫ c ≫ C.obj.hom.hom) = qQ → (ξ ≫
-          yoneda.map p) ≫ c ≫ C.obj.hom.hom = qQ := by
+      ξ ≫ (yoneda.map t ≫ c ≫ C.1.hom.hom) = qQ → (ξ ≫ yoneda.map p) ≫ c ≫ C.1.hom.hom = qQ := by
     intro Q qQ ξ p hpc hξX
     rw [← hξX]
     simp only [Category.assoc, reassoc_of% hpc]
@@ -381,8 +370,8 @@ theorem nonempty_liftedEtalePresentation_of_charts (f : X ⟶ Y)
   obtain ⟨ζ, hζt, hζs⟩ : ∃ ζ : Q ⟶ yoneda.obj R,
       ζ ≫ yoneda.map t = ζ₂ ≫ yoneda.map t ∧ ζ ≫ yoneda.map s = ζ₁ ≫ yoneda.map s :=
     ⟨hC.lift _ _ hzc, hC.lift_fst _ _ hzc, hC.lift_snd _ _ hzc⟩
-  have hζx : ζ ≫ yoneda.map t ≫ c ≫ C.obj.hom.hom = qQ := by
-    rw [← Category.assoc ζ (yoneda.map t) (c ≫ C.obj.hom.hom), hζt, Category.assoc]
+  have hζx : ζ ≫ yoneda.map t ≫ c ≫ C.1.hom.hom = qQ := by
+    rw [← Category.assoc ζ (yoneda.map t) (c ≫ C.1.hom.hom), hζt, Category.assoc]
     exact hζ₂x
   have hdt : (ζ ≫ yoneda.map b) ≫ w = πQ ≫ yoneda.map (pullback.fst k₁ k₂) ≫ w := by
     rw [Category.assoc, hB.w, ← Category.assoc, hζx]
@@ -494,9 +483,9 @@ theorem exists_iso_functor_obj_of_liftedEtalePresentation
     etalePresheaf_of_isEtale_yonedaDomain B S hS P.c P.isEtale_c
   obtain ⟨d, hd, -⟩ := existsUnique_desc_of_surjectiveEtale B S hS P.toQuotient P.k₂ P.k₁
     P.isPullback_toQuotient P.isAlgebraicSpace_quotient P.surjective_toQuotient
-    P.etale_toQuotient Y.property.isSheaf P.v (by rw [P.comp_k₁, P.comp_k₂])
+    P.etale_toQuotient Y.2.isSheaf P.v (by rw [P.comp_k₁, P.comp_k₂])
   have hdEtale : IsEtale B S hS d := by
-    refine (isEtale_iff_exists_source_chart B S hS P.isAlgebraicSpace_quotient Y.property d).2
+    refine (isEtale_iff_exists_source_chart B S hS P.isAlgebraicSpace_quotient Y.2 d).2
       ⟨P.V, P.toQuotient, P.surjective_toQuotient, P.etale_toQuotient, ?_⟩
     rw [hd]
     exact P.isEtale_v
@@ -505,16 +494,16 @@ theorem exists_iso_functor_obj_of_liftedEtalePresentation
   set D : SpacesEtale B S hS Y := ⟨Over.mk (ObjectProperty.homMk d :
     (⟨P.quotient, P.isAlgebraicSpace_quotient⟩ : AlgebraicSpaces B S hS) ⟶ Y), hdEtale⟩ with hD
   set FD := (spacesBaseChange B S hS f).functor.obj D with hFD
-  have hDpb : IsPullback ((spacesBaseChange B S hS f).projection.app D).hom FD.obj.hom.hom
+  have hDpb : IsPullback ((spacesBaseChange B S hS f).projection.app D).hom FD.1.hom.hom
       d f.hom :=
     AlgebraicSpaces.isPullback_hom B S hS ((spacesBaseChange B S hS f).isPullback D)
-  have hlift : (yoneda.map P.a ≫ P.toQuotient) ≫ d = (P.c ≫ C.obj.hom.hom) ≫ f.hom := by
+  have hlift : (yoneda.map P.a ≫ P.toQuotient) ≫ d = (P.c ≫ C.1.hom.hom) ≫ f.hom := by
     rw [Category.assoc, hd]
     exact P.isPullback_a.w
-  set aC := hDpb.lift (yoneda.map P.a ≫ P.toQuotient) (P.c ≫ C.obj.hom.hom) hlift with haC
+  set aC := hDpb.lift (yoneda.map P.a ≫ P.toQuotient) (P.c ≫ C.1.hom.hom) hlift with haC
   have haCfst : aC ≫ ((spacesBaseChange B S hS f).projection.app D).hom
       = yoneda.map P.a ≫ P.toQuotient := hDpb.lift_fst _ _ _
-  have haCsnd : aC ≫ FD.obj.hom.hom = P.c ≫ C.obj.hom.hom := hDpb.lift_snd _ _ _
+  have haCsnd : aC ≫ FD.1.hom.hom = P.c ≫ C.1.hom.hom := hDpb.lift_snd _ _ _
   have hAC : IsPullback (yoneda.map P.a) aC P.toQuotient
       ((spacesBaseChange B S hS f).projection.app D).hom := by
     refine IsPullback.of_bot ?_ haCfst.symm hDpb
@@ -541,20 +530,18 @@ theorem exists_iso_functor_obj_of_liftedEtalePresentation
   have hkerAC : IsPullback (yoneda.map P.t) (yoneda.map P.s) aC aC :=
     IsPullback.of_bot hstep hp hAC.flip
   obtain ⟨e, he, -⟩ := existsUnique_desc_of_surjectiveEtale B S hS P.c P.t P.s P.isPullback_c
-    C.obj.left.property P.surjective_c hcP FD.obj.left.property.isSheaf aC hp
+    C.1.left.2 P.surjective_c hcP FD.1.left.2.isSheaf aC hp
   obtain ⟨e', he', -⟩ := existsUnique_desc_of_surjectiveEtale B S hS aC P.t P.s hkerAC
-    FD.obj.left.property haCsurj haCetale C.obj.left.property.isSheaf P.c P.isPullback_c.w
+    FD.1.left.2 haCsurj haCetale C.1.left.2.isSheaf P.c P.isPullback_c.w
   have hee' : e ≫ e' = 𝟙 _ :=
-    hom_ext_of_surjectiveEtale B S hS P.c P.t P.s P.isPullback_c C.obj.left.property
-      P.surjective_c hcP
-      C.obj.left.property.isSheaf _ _ (by rw [← Category.assoc, he, he', Category.comp_id])
+    hom_ext_of_surjectiveEtale B S hS P.c P.t P.s P.isPullback_c C.1.left.2 P.surjective_c hcP
+      C.1.left.2.isSheaf _ _ (by rw [← Category.assoc, he, he', Category.comp_id])
   have he'e : e' ≫ e = 𝟙 _ :=
-    hom_ext_of_surjectiveEtale B S hS aC P.t P.s hkerAC FD.obj.left.property haCsurj haCetale
-      FD.obj.left.property.isSheaf _ _ (by rw [← Category.assoc, he', he, Category.comp_id])
-  have hcomm : e ≫ FD.obj.hom.hom = C.obj.hom.hom :=
-    hom_ext_of_surjectiveEtale B S hS P.c P.t P.s P.isPullback_c C.obj.left.property
-      P.surjective_c hcP
-      X.property.isSheaf _ _ (by rw [← Category.assoc, he, haCsnd])
+    hom_ext_of_surjectiveEtale B S hS aC P.t P.s hkerAC FD.1.left.2 haCsurj haCetale
+      FD.1.left.2.isSheaf _ _ (by rw [← Category.assoc, he', he, Category.comp_id])
+  have hcomm : e ≫ FD.1.hom.hom = C.1.hom.hom :=
+    hom_ext_of_surjectiveEtale B S hS P.c P.t P.s P.isPullback_c C.1.left.2 P.surjective_c hcP
+      X.2.isSheaf _ _ (by rw [← Category.assoc, he, haCsnd])
   exact ⟨(ObjectProperty.isoMk _ (Over.isoMk
     (ObjectProperty.isoMk _ ⟨e, e', hee', he'e⟩) (ObjectProperty.hom_ext _ hcomm))).symm⟩
 

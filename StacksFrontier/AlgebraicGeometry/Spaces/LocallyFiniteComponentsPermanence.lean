@@ -63,7 +63,7 @@ theorem Scheme.finite_irreducibleComponents_normalizationScheme {X : Scheme.{u}}
   have : ∀ i, IrreducibleSpace (Y i) := fun i => inferInstance
   let h : X.normalizationScheme hX ≃ₜ (∐ Y : Scheme.{u}) := e.hom.homeomorph
   let V' : (∐ Y : Scheme.{u}).Opens := ⟨h '' (V : Set (X.normalizationScheme hX)),
-    h.isOpenMap _ V.is_open'⟩
+    h.isOpenMap _ V.2⟩
   have hV' : IsCompact (V' : Set (∐ Y : Scheme.{u})) := hV.image h.continuous
   have hfin := finite_irreducibleComponents_of_isCompact_sigma Y V' hV'
   exact finite_irreducibleComponents_of_image h (V : Set (X.normalizationScheme hX)) hfin
@@ -81,7 +81,7 @@ theorem isIrreducible_preimage_subtypeVal_of_isOpen {C O : Set X} (hC : IsIrredu
   obtain ⟨U', hU', rfl⟩ := isOpen_induced_iff.1 hU
   obtain ⟨V', hV', rfl⟩ := isOpen_induced_iff.1 hV
   obtain ⟨d, hdC, ⟨hdU, hdO⟩, hdV, -⟩ := hC.2 (U' ∩ O) (V' ∩ O) (hU'.inter hO) (hV'.inter hO)
-    ⟨a.val, haC, haU, a.property⟩ ⟨b.val, hbC, hbV, b.property⟩
+    ⟨a.1, haC, haU, a.2⟩ ⟨b.1, hbC, hbV, b.2⟩
   exact ⟨⟨d, hdO⟩, hdC, hdU, hdV⟩
 
 /-- **A space covered by finitely many open subsets, each with finitely many irreducible
@@ -199,7 +199,7 @@ theorem hasLocallyFiniteIrreducibleComponents_of_isEtale_cover
   -- a neighbourhood of each of its points: the image of an affine open of an atlas
   have hnbhd : ∀ p : Vq', ∃ (j : ι) (A : ((BigFppfOver.toScheme B S hS).obj (C j)).Opens),
       IsCompact (A : Set ((BigFppfOver.toScheme B S hS).obj (C j))) ∧
-        p.val ∈ pointsMap B S hS _ (μ j) ''
+        p.1 ∈ pointsMap B S hS _ (μ j) ''
           ((schemePointsHomeomorph B S hS (C j)).symm ''
             (A : Set ((BigFppfOver.toScheme B S hS).obj (C j)))) ∧
         pointsMap B S hS _ (μ j) ''
@@ -209,7 +209,7 @@ theorem hasLocallyFiniteIrreducibleComponents_of_isEtale_cover
     obtain ⟨j, q, hq⟩ := hsurj p
     set hC := schemePointsHomeomorph B S hS (C j)
     have hopen : IsOpen (hC '' (pointsMap B S hS _ (μ j) ⁻¹' Vq')) :=
-      hC.isOpenMap _ ((hU.symm.isOpenMap _ Vq.is_open').preimage (continuous_pointsMap B S hS _))
+      hC.isOpenMap _ ((hU.symm.isOpenMap _ Vq.2).preimage (continuous_pointsMap B S hS _))
     obtain ⟨_, ⟨A, hA, rfl⟩, hqA, hAsub⟩ :=
       ((BigFppfOver.toScheme B S hS).obj (C j)).isBasis_affineOpens.exists_subset_of_mem_open
         (⟨q, (by rw [Set.mem_preimage, hq]; exact hp), rfl⟩ :
@@ -225,22 +225,22 @@ theorem hasLocallyFiniteIrreducibleComponents_of_isEtale_cover
       (A p : Set ((BigFppfOver.toScheme B S hS).obj (C (j p)))))
   have hOopen : ∀ p, IsOpen (O p) := fun p =>
     isOpenMap_pointsMap_of_isEtale B S hS _ (isAlgebraicSpace_yoneda B S hS _) hUalg (hμ (j p))
-      _ ((schemePointsHomeomorph B S hS (C (j p))).symm.isOpenMap _ (A p).is_open')
+      _ ((schemePointsHomeomorph B S hS (C (j p))).symm.isOpenMap _ (A p).2)
   obtain ⟨t, ht⟩ := hVq'c.elim_finite_subcover O hOopen fun p hp => Set.mem_iUnion.2
     ⟨⟨p, hp⟩, hpA ⟨p, hp⟩⟩
   -- the finitely many neighbourhoods cover `Vq'` and have finitely many components each
   have hfinVq' : (irreducibleComponents Vq').Finite := by
     refine finite_irreducibleComponents_of_isOpen_cover (ι := t)
-      (fun p => Subtype.val ⁻¹' O p.val) (fun p => (hOopen p.val).preimage continuous_subtype_val)
+      (fun p => Subtype.val ⁻¹' O p.1) (fun p => (hOopen p.1).preimage continuous_subtype_val)
       (fun x => ?_) (fun p => ?_)
-    · obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.1 (ht x.property)
+    · obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.1 (ht x.2)
       exact ⟨⟨p, hp⟩, hxp⟩
     · refine (ncard_irreducibleComponents_le_of_surjective
-        (X := (A p.val : Set ((BigFppfOver.toScheme B S hS).obj (C (j p.val)))))
-        (fun a => ⟨⟨pointsMap B S hS _ (μ (j p.val))
-            ((schemePointsHomeomorph B S hS (C (j p.val))).symm a.val),
-          hAsub p.val ⟨_, ⟨a.val, a.property, rfl⟩, rfl⟩⟩, ⟨_, ⟨a.val, a.property, rfl⟩, rfl⟩⟩)
-        ?_ ?_ (hCfin (j p.val) (A p.val) (hAc p.val))).1
+        (X := (A p.1 : Set ((BigFppfOver.toScheme B S hS).obj (C (j p.1)))))
+        (fun a => ⟨⟨pointsMap B S hS _ (μ (j p.1))
+            ((schemePointsHomeomorph B S hS (C (j p.1))).symm a.1),
+          hAsub p.1 ⟨_, ⟨a.1, a.2, rfl⟩, rfl⟩⟩, ⟨_, ⟨a.1, a.2, rfl⟩, rfl⟩⟩)
+        ?_ ?_ (hCfin (j p.1) (A p.1) (hAc p.1))).1
       · exact Continuous.subtype_mk (Continuous.subtype_mk ((continuous_pointsMap B S hS _).comp
           ((schemePointsHomeomorph B S hS _).symm.continuous.comp continuous_subtype_val)) _) _
       · rintro ⟨⟨x, hx⟩, hxO⟩
@@ -250,14 +250,14 @@ theorem hasLocallyFiniteIrreducibleComponents_of_isEtale_cover
         apply Subtype.ext
         exact hxa
   -- back to the scheme
-  have hmem : ∀ x : Vq', hU x.val ∈ (Vq : Set ((BigFppfOver.toScheme B S hS).obj U)) := by
+  have hmem : ∀ x : Vq', hU x.1 ∈ (Vq : Set ((BigFppfOver.toScheme B S hS).obj U)) := by
     rintro ⟨_, y, hy, rfl⟩
     rw [hU.apply_symm_apply]
     exact hy
   exact (ncard_irreducibleComponents_le_of_surjective
-    (fun x : Vq' => (⟨hU x.val, hmem x⟩ : (Vq : Set ((BigFppfOver.toScheme B S hS).obj U))))
+    (fun x : Vq' => (⟨hU x.1, hmem x⟩ : (Vq : Set ((BigFppfOver.toScheme B S hS).obj U))))
     (Continuous.subtype_mk (hU.continuous.comp continuous_subtype_val) hmem)
-    (fun y => ⟨⟨hU.symm y.val, y.val, y.property, rfl⟩, Subtype.ext (hU.apply_symm_apply _)⟩)
+    (fun y => ⟨⟨hU.symm y.1, y.1, y.2, rfl⟩, Subtype.ext (hU.apply_symm_apply _)⟩)
     hfinVq').1
 
 /-- **The conditions of Stacks 0BB1 are étale local**, for two étale morphisms which are jointly

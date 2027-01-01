@@ -3,7 +3,6 @@ module
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafHom
 public import StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyComparison
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
 # The internal Hom of sheaves of `A`-modules out of a fixed sheaf, and its left adjoint

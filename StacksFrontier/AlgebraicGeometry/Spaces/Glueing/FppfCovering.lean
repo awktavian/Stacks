@@ -92,7 +92,7 @@ theorem generate_ofArrows_mem_topology_of_openCover {A : BigFppfOver B S hS}
     Sieve.generate (Presieve.ofArrows W j) ∈ BigFppfOver.topology B S hS A := by
   rw [BigFppfOver.topology, GrothendieckTopology.mem_over_iff, Sieve.overEquiv_generate,
     ← Sieve.overEquiv_generate, Sieve.overEquiv_ofArrows]
-  exact open_cover_mem_bigFppf_topology B A.left.property (fun i ↦ (W i).left) (fun i ↦ (j i).left)
+  exact open_cover_mem_bigFppf_topology B A.left.2 (fun i ↦ (W i).left) (fun i ↦ (j i).left)
     hopen hsurj
 
 /-- Every point of an object of the big fppf category over `S` is in the image of some arrow
@@ -206,11 +206,11 @@ theorem open_cover_jointly_surjective
     apply J.superset_covering _ hR
     intro W b hb
     obtain ⟨i, w, hw⟩ := hr b hb
-    change F.map (b ≫ a).op (yonedaEquiv t) ∈ A.obj (Opposite.op W)
+    show F.map (b ≫ a).op (yonedaEquiv t) ∈ A.obj (Opposite.op W)
     rw [Subfunctor.iSup_obj]
     apply Set.mem_iUnion.mpr
     refine ⟨i, w, ?_⟩
-    change g.app _ ((ι i).hom.app _ w) = _
+    show g.app _ ((ι i).hom.app _ w) = _
     rw [hw, NatTrans.naturality_apply, hz, ← Functor.map_comp_apply]
     rfl
   obtain ⟨V, a, ha, z, hz⟩ := exists_preimage_of_covering_sieve B S hS hA x

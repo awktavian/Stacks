@@ -108,7 +108,7 @@ private theorem bijective_app_of_isIso {Cc : Type uu} [Category.{vv} Cc]
   exact ⟨Function.LeftInverse.injective hleft, fun y => ⟨_, hright y⟩⟩
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
 
 /-! ### The unit on the sections over a chart -/
 
@@ -118,9 +118,9 @@ sections over every étale chart of `X`.**  It is an isomorphism of sheaves of r
 
 So every sheaf of rings on the small étale site of `X` is, chart by chart, the sections of its
 inverse image over the chart of `Z` lying under it. -/
-theorem bijective_ringUnit_app_of_isThickening (hZ : IsThickening B S hS X Z.val)
-    (O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u})
-    (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
+theorem bijective_ringUnit_app_of_isThickening (hZ : IsThickening B S hS X Z.1)
+    (O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u})
+    (V : (SmallEtale B S hS X.1)ᵒᵖ) :
     Function.Bijective ((ringUnit (smallToposMorphismTypeU B S hS
       (subspaceInclusion B S hS X Z)) O).hom.app V) :=
   let := isIso_ringUnit_of_isThickening B S hS Z hZ O
@@ -133,8 +133,8 @@ This is the inverse-image counterpart of the definitional identification
 `𝒪_X(V) = Γ(V, ⊤)` which `AlgebraicGeometry.Space.chartRestrict_eq_appTop` records for the
 restriction maps; for the inverse image no such identification is definitional, the sections of
 an inverse image being a sheafified colimit. -/
-theorem bijective_thickeningRingUnit_app (hZ : IsThickening B S hS X Z.val)
-    (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
+theorem bijective_thickeningRingUnit_app (hZ : IsThickening B S hS X Z.1)
+    (V : (SmallEtale B S hS X.1)ᵒᵖ) :
     Function.Bijective ((thickeningRingUnit B S hS Z).hom.app V) :=
   bijective_ringUnit_app_of_isThickening B S hS Z hZ (structureRingSheaf B S hS X) V
 
@@ -148,7 +148,7 @@ morphisms agreeing on a thickening are compared — the target of
 `c_*𝒪_X`, whose sections over a chart the development reads by
 `AlgebraicGeometry.Space.chartProjection`. -/
 theorem isIso_map_thickeningRingUnit {W : AlgebraicSpaces B S hS} (c : X ⟶ W)
-    (hZ : IsThickening B S hS X Z.val) :
+    (hZ : IsThickening B S hS X Z.1) :
     IsIso ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS c)).map
       (thickeningRingUnit B S hS Z)) :=
   let := isIso_thickeningRingUnit B S hS Z hZ
@@ -157,7 +157,7 @@ theorem isIso_map_thickeningRingUnit {W : AlgebraicSpaces B S hS} (c : X ⟶ W)
 /-- **The direct image along any morphism of the unit of a thickening is bijective on the
 sections over every étale chart of the target.** -/
 theorem bijective_map_thickeningRingUnit_app {W : AlgebraicSpaces B S hS} (c : X ⟶ W)
-    (hZ : IsThickening B S hS X Z.val) (V : (SmallEtale B S hS W.obj)ᵒᵖ) :
+    (hZ : IsThickening B S hS X Z.1) (V : (SmallEtale B S hS W.1)ᵒᵖ) :
     Function.Bijective (((pushforwardRingFunctor (smallToposMorphismTypeU B S hS c)).map
       (thickeningRingUnit B S hS Z)).hom.app V) :=
   let := isIso_map_thickeningRingUnit B S hS Z c hZ
@@ -174,7 +174,7 @@ applied to that function.
 This is `AlgebraicGeometry.Space.ringUnit_comp_map_structureSharpRingInverseImage` on the
 sections over one object of the site. -/
 theorem app_ringUnit_comp_map_structureSharpRingInverseImage
-    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (V : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : ToType ((structureRingSheaf B S hS X).obj.obj V)) :
     ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
           (subspaceInclusion B S hS X Z))).map
@@ -182,7 +182,7 @@ theorem app_ringUnit_comp_map_structureSharpRingInverseImage
         ((ringUnit (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z))
           (structureRingSheaf B S hS X)).hom.app V x) =
       (structureSharp B S hS (subspaceInclusion B S hS X Z)).hom.app V x := by
-  change (ringUnit (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z))
+  show (ringUnit (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z))
         (structureRingSheaf B S hS X) ≫
       (pushforwardRingFunctor (smallToposMorphismTypeU B S hS
           (subspaceInclusion B S hS X Z))).map
@@ -197,7 +197,7 @@ structure map, through the identification of the unit, exactly when it lies in t
 ideal of the thickening at that chart.**  The two forms of the structure map agree through the
 identification, and the defining ideal is by definition the kernel of the direct-image form. -/
 theorem app_structureSharpRingInverseImage_ringUnit_app_eq_zero_iff
-    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (V : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : ToType ((structureRingSheaf B S hS X).obj.obj V)) :
     ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
           (subspaceInclusion B S hS X Z))).map
@@ -220,7 +220,7 @@ Together with
 identifies the sections of the conormal module of a first-order thickening over `V` with the
 module `Stacks.Thickenings.conormalModuleAlong` of the scheme-level deformation theory. -/
 theorem app_structureSharpRingInverseImage_ringUnit_app_eq_zero_iff_appTop
-    (V : SmallEtale B S hS X.obj)
+    (V : SmallEtale B S hS X.1)
     (x : ToType ((structureRingSheaf B S hS X).obj.obj (op V))) :
     ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
           (subspaceInclusion B S hS X Z))).map
@@ -228,7 +228,7 @@ theorem app_structureSharpRingInverseImage_ringUnit_app_eq_zero_iff_appTop
         ((ringUnit (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z))
           (structureRingSheaf B S hS X)).hom.app (op V) x) = 0 ↔
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (Z.property.2.rep.snd V.obj.hom)).op).hom x = 0 := by
+        (Z.2.2.rep.snd V.1.hom)).op).hom x = 0 := by
   refine (app_structureSharpRingInverseImage_ringUnit_app_eq_zero_iff B S hS Z (op V) x).trans ?_
   rw [definingIdealAt_eq_ker B S hS X Z V]
   exact RingHom.mem_ker
@@ -238,7 +238,7 @@ of `X`, a value killed by the inverse-image form of the structure map.**  Its va
 defining ideal of the thickening at that chart, by
 `AlgebraicGeometry.Space.range_firstOrderConormalModuleι_app`. -/
 theorem app_structureSharpRingInverseImage_ringUnit_app_firstOrderConormalModuleι_app
-    (hZ : IsFirstOrderThickening B S hS X Z.val) (V : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (hZ : IsFirstOrderThickening B S hS X Z.1) (V : (SmallEtale B S hS X.1)ᵒᵖ)
     (c : ((modulePullback B S hS (subspaceInclusion B S hS X Z) ⋙
         modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
       (definingIdealSheaf B S hS X Z).toSheafOfModules).val.obj V) :

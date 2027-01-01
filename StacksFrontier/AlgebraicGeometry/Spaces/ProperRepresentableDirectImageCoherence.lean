@@ -101,11 +101,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 proper morphism of schemes.** -/
 theorem isProper_toScheme_smallBaseChangeProjection (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (hfp : IsProper B S hS f.hom)
-    (A : SmallEtale B S hS Y.obj) :
+    (A : SmallEtale B S hS Y.1) :
     _root_.AlgebraicGeometry.IsProper
       ((BigFppfOver.toScheme B S hS).map ((smallBaseChangeProjection B S hS f hf).app A)) :=
-  ((presheaf_isProper_iff B S hS f.hom X.property Y.property hf).1
-      hfp).property _ _ _ (hf.isPullback A.obj.hom)
+  ((presheaf_isProper_iff B S hS f.hom X.2 Y.2 hf).1 hfp).property _ _ _ (hf.isPullback A.1.hom)
 
 /-- **The sections of the direct image along a proper representable morphism over an affine
 chart of the target are finite.**  Let `f : X ⟶ Y` be representable and proper, with `Y` locally
@@ -113,10 +112,10 @@ Noetherian, and let `𝓕` be coherent.  Then for every étale chart `A` of `Y` 
 sections of `f_*𝓕` over `A` form a finite module over the functions on `A`. -/
 theorem moduleFinite_modulePushforward_val_obj_of_isProper (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (hfp : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M)
-    (A : SmallEtale B S hS Y.obj) (hA : IsAffine (chartScheme A)) :
-    Module.Finite (chartRing B S hS Y.obj Y.property A)
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M)
+    (A : SmallEtale B S hS Y.1) (hA : IsAffine (chartScheme A)) :
+    Module.Finite (chartRing B S hS Y.1 Y.2 A)
       (((modulePushforward B S hS f).obj M).val.obj (op A)) := by
   refine Stacks.SheafOfModules.moduleFinite_sections_of_iso
     ((modulePushforwardChartIso B S hS f hf).app M) A ?_
@@ -128,8 +127,7 @@ theorem moduleFinite_modulePushforward_val_obj_of_isProper (f : X ⟶ Y)
   have : (chartSchemeModule B S hS X M hM.toIsQuasicoherentOnSite T').IsCoherent :=
     isCoherent_chartSchemeModule_of_isLocallyNoetherian B S hS X M hM T'
       (isLocallyNoetherian_chart B S hS
-        (isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property Y.property f.hom
-            hfp.2.1.1 hY) T')
+        (isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 Y.2 f.hom hfp.2.1.1 hY) T')
   have h₀ : Module.Finite Γ(chartScheme A, ⊤) ((ModuleCat.restrictScalars g₀.appTop.hom).obj
       ((SheafOfModules.evaluation _ (op ⊤)).obj
         (chartSchemeModule B S hS X M hM.toIsQuasicoherentOnSite T'))) :=
@@ -140,7 +138,7 @@ theorem moduleFinite_modulePushforward_val_obj_of_isProper (f : X ⟶ Y)
       ((SheafOfModules.evaluation _ (op ⊤)).mapIso
         ((restrictToChartIsoChartSchemeModule B S hS X M hM.toIsQuasicoherentOnSite T').symm ≪≫
           restrictToChartIsoChartRestrictionSheaf B S hS X M T'))
-  let R₂ := (smallEtaleRingSheaf B S hS Y.obj Y.property).obj.obj (op A)
+  let R₂ := (smallEtaleRingSheaf B S hS Y.1 Y.2).obj.obj (op A)
   let Yt := (ModuleCat.restrictScalars g₀.appTop.hom).obj
     ((chartRestrictionSheaf B S hS X M T').val.obj (op ⊤))
   let : Module R₂ Yt := (inferInstance : Module Γ(chartScheme A, ⊤) Yt)
@@ -149,8 +147,8 @@ theorem moduleFinite_modulePushforward_val_obj_of_isProper (f : X ⟶ Y)
     (isIso_chartOpensTopHom B S hS X T')).op
   let φ : ((smallBaseChangeModulePushforward B S hS f hf).obj M).val.obj (op A) →ₗ[R₂] Yt :=
     { toFun := fun x => ULift.up (M.val.map (chartOpensTopHom B S hS X T').op x)
-      map_add' := fun x y => congrArg ULift.up (map_add _ x y)
-      map_smul' := fun a x => congrArg ULift.up (PresheafOfModules.map_smul _ _ _ _) }
+      map_add' := fun x y => ULift.ext _ _ (map_add _ x y)
+      map_smul' := fun a x => ULift.ext _ _ (PresheafOfModules.map_smul _ _ _ _) }
   exact (Module.Finite.equiv (LinearEquiv.ofBijective φ
     (Equiv.ulift.symm.bijective.comp ι.addCommGroupIsoToAddEquiv.bijective)).symm :
     Module.Finite R₂ (((smallBaseChangeModulePushforward B S hS f hf).obj M).val.obj (op A)))
@@ -167,11 +165,11 @@ over every affine étale chart of `Y` are finite by
 criterion of Stacks 07UB applies. -/
 theorem isCoherent_modulePushforward_of_isProper (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (hfp : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M) :
-    IsCoherent B S hS Y.obj Y.property ((modulePushforward B S hS f).obj M) :=
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M) :
+    IsCoherent B S hS Y.1 Y.2 ((modulePushforward B S hS f).obj M) :=
   have : M.IsQuasicoherentOnSite := hM.toIsQuasicoherentOnSite
-  isCoherent_of_isQuasicoherentOnSite_of_forall_affine_moduleFinite B S hS Y.obj Y.property hY _
+  isCoherent_of_isQuasicoherentOnSite_of_forall_affine_moduleFinite B S hS Y.1 Y.2 hY _
     (isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS f hfp.2.1.2
       (isQuasiSeparated_of_isSeparated B S hS hfp.1) M this)
     (fun A hA => moduleFinite_modulePushforward_val_obj_of_isProper B S hS f hf hfp hY M hM A hA)
@@ -189,12 +187,12 @@ A finite morphism is affine, hence representable
 Stacks 07UH is `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_isFinite`. -/
 @[stacks 07UH "coherence of the direct image"]
 theorem isCoherent_modulePushforward_of_isFinite' (f : X ⟶ Y) (hf : IsFinite B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M) :
-    IsCoherent B S hS Y.obj Y.property ((modulePushforward B S hS f).obj M) :=
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M) :
+    IsCoherent B S hS Y.1 Y.2 ((modulePushforward B S hS f).obj M) :=
   isCoherent_modulePushforward_of_isProper B S hS f
     (relativelyRepresentable_of_isAffineHom B S hS f hf.isAffineHom)
-    ((isFinite_iff_isAffineHom_and_isProper B S hS X.property Y.property f.hom).1 hf).2 hY M hM
+    ((isFinite_iff_isAffineHom_and_isProper B S hS X.2 Y.2 f.hom).1 hf).2 hY M hM
 
 end AlgebraicGeometry.Space
 

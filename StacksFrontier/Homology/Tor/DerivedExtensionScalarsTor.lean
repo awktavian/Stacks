@@ -128,7 +128,7 @@ theorem projectiveResolutionIsoSingle_hom_naturality {M N : ModuleCat.{u} R} (g 
       (projectiveResolutionIsoSingle P).hom ≫
         (DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).map g := by
   dsimp only [projectiveResolutionIsoSingle, asIso_hom]
-  change DerivedCategory.Q.map ψ ≫ DerivedCategory.Q.map P'.π' =
+  show DerivedCategory.Q.map ψ ≫ DerivedCategory.Q.map P'.π' =
     DerivedCategory.Q.map P.π' ≫
       DerivedCategory.Q.map ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).map g)
   rw [← Functor.map_comp, ← Functor.map_comp, hψ]
@@ -146,6 +146,10 @@ theorem projectiveResolutionIsoSingle_inv_naturality {M N : ModuleCat.{u} R} (g 
 
 /-! ### From the extension of a cochain complex to the extension of a chain complex -/
 
+/-- The embedding of `ℕ`-indexed chain complexes into `ℤ`-indexed cochain complexes sends `i`
+to `-i`. -/
+theorem embeddingDownNat_f (i : ℕ) : ComplexShape.embeddingDownNat.f i = -(i : ℤ) := rfl
+
 /-- Termwise extension of scalars commutes with extending a chain complex to a cochain
 complex. -/
 def extendComplexIso (f : R →+* R') (K : ChainComplex (ModuleCat.{u} R) ℕ) (n : ℤ) :
@@ -157,7 +161,6 @@ def extendComplexIso (f : R →+* R') (K : ChainComplex (ModuleCat.{u} R) ℕ) (
     (HomologicalComplex.mapHomologicalComplexExtendIso (ModuleCat.extendScalars.{u, u, u} f)
       K ComplexShape.embeddingDownNat).symm n
 
-omit [HasDerivedCategory.{w} (ModuleCat.{u} R)] [HasDerivedCategory.{w} (ModuleCat.{u} R')] in
 /-- `extendComplexIso` is natural in the chain complex. -/
 theorem extendComplexIso_hom_naturality (f : R →+* R')
     {K K' : ChainComplex (ModuleCat.{u} R) ℕ} (φ : K ⟶ K') (n : ℤ) :
@@ -187,7 +190,6 @@ def isoLeftDerivedObjHomology (f : R →+* R') {M : ModuleCat.{u} R} (P : Projec
       ((ModuleCat.extendScalars.{u, u, u} f).leftDerived i).obj M :=
   (P.isoLeftDerivedObj (ModuleCat.extendScalars.{u, u, u} f) i).symm
 
-omit [HasDerivedCategory.{w} (ModuleCat.{u} R)] [HasDerivedCategory.{w} (ModuleCat.{u} R')] in
 /-- `isoLeftDerivedObjHomology` is natural in `M`, along a morphism `φ` of projective resolutions
 lifting `g : M ⟶ N`. -/
 theorem isoLeftDerivedObjHomology_hom_naturality (f : R →+* R') {M N : ModuleCat.{u} R}
@@ -223,7 +225,7 @@ def singleDerivedExtensionIsoLeftDerivedOfResolution (f : R →+* R') {M : Modul
     HomologicalComplex.extendHomologyIso
       (((ModuleCat.extendScalars.{u, u, u} f).mapHomologicalComplex
         (ComplexShape.down ℕ)).obj P.complex) ComplexShape.embeddingDownNat
-      (ComplexShape.embeddingDownNat_f i) ≪≫
+      (embeddingDownNat_f i) ≪≫
     isoLeftDerivedObjHomology f P i
 
 /-- The composite identification is natural in `M`, along any lift of `g` to the two chosen
@@ -270,15 +272,13 @@ theorem singleDerivedExtensionIsoLeftDerivedOfResolution_hom_naturality (f : R �
   have k4 := extendComplexIso_hom_naturality f φ (-(i : ℤ))
   have k5 := HomologicalComplex.extendHomologyIso_hom_naturality
     (((ModuleCat.extendScalars.{u, u, u} f).mapHomologicalComplex
-      (ComplexShape.down ℕ)).map φ) ComplexShape.embeddingDownNat
-      (ComplexShape.embeddingDownNat_f i)
+      (ComplexShape.down ℕ)).map φ) ComplexShape.embeddingDownNat (embeddingDownNat_f i)
   have k6 := isoLeftDerivedObjHomology_hom_naturality f g P P' φ comm i
   dsimp only [singleDerivedExtensionIsoLeftDerivedOfResolution, Iso.trans_hom,
     Functor.mapIso_hom, Iso.symm_hom]
   simp only [Category.assoc]
   rw [reassoc_of% k1, reassoc_of% k2, reassoc_of% k3, reassoc_of% k4, reassoc_of% k5, k6]
 
-omit [HasDerivedCategory.{w} (ModuleCat.{u} R)] in
 /-- The canonical lift of `g` to the chosen projective resolutions, extended to cochain
 complexes, is compatible with the two quasi-isomorphisms to `M[0]` and `N[0]`. -/
 theorem extendMap_lift_comp_π' {M N : ModuleCat.{u} R} (g : M ⟶ N)
@@ -288,7 +288,7 @@ theorem extendMap_lift_comp_π' {M N : ModuleCat.{u} R} (g : M ⟶ N)
       P.π' ≫ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).map g :=
   have comm : (ProjectiveResolution.lift g P P').f 0 ≫ P'.π.f 0 =
       P.π.f 0 ≫ ((ChainComplex.single₀ (ModuleCat.{u} R)).map g).f 0 := by
-    simp
+    simpa using ProjectiveResolution.lift_commutes_zero g P P'
   ProjectiveResolution.Hom.hom'_comp_π'
     (⟨ProjectiveResolution.lift g P P', comm⟩ : ProjectiveResolution.Hom P P' g)
 

@@ -38,8 +38,6 @@ homomorphisms.
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -104,13 +102,13 @@ attribute [local irreducible] modulePullback
 
 section HomEquiv
 
-variable {Y : AlgebraicSpaces B S hS} (A C : Modules.{u, u} B S hS Y.obj Y.property)
+variable {Y : AlgebraicSpaces B S hS} (A C : Modules.{u, u} B S hS Y.1 Y.2)
 
 /-- **Morphisms of the restrictions to the slice at a chart are morphisms of the pullbacks to the
 chart**: the comparison of Stacks 04M0 (`AlgebraicGeometry.Space.chartModuleSliceEquiv`) is an
 equivalence, read through the identification of the pullback of Stacks 03LU to the chart with the
 restriction to the slice (`AlgebraicGeometry.Space.chartModuleRestrictionSliceIso`). -/
-def chartHomEquiv (T : SmallEtale B S hS Y.obj) :
+def chartHomEquiv (T : SmallEtale B S hS Y.1) :
     ((SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj A ⟶
         (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj C) ≃
       ((modulePullback B S hS (chartToSpace B S hS Y T)).obj A ⟶
@@ -121,7 +119,7 @@ def chartHomEquiv (T : SmallEtale B S hS Y.obj) :
 
 /-- `AlgebraicGeometry.Space.chartHomEquiv` sends `β` to its image under the reindexing to the
 chart, conjugated by `AlgebraicGeometry.Space.chartModuleRestrictionSliceIso`. -/
-theorem chartHomEquiv_apply (T : SmallEtale B S hS Y.obj)
+theorem chartHomEquiv_apply (T : SmallEtale B S hS Y.1)
     (β : (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj A ⟶
       (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj C) :
     chartHomEquiv B S hS A C T β =
@@ -132,7 +130,7 @@ theorem chartHomEquiv_apply (T : SmallEtale B S hS Y.obj)
 
 /-- Restriction of a morphism of restrictions along a morphism of slices, through
 `SheafOfModules.overFunctorMap`. -/
-def chartSliceHomRestrict {T' T : SmallEtale B S hS Y.obj} (f : T' ⟶ T)
+def chartSliceHomRestrict {T' T : SmallEtale B S hS Y.1} (f : T' ⟶ T)
     (β : (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj A ⟶
       (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj C) :
     (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T').obj A ⟶
@@ -144,7 +142,7 @@ def chartSliceHomRestrict {T' T : SmallEtale B S hS Y.obj} (f : T' ⟶ T)
 /-- The comparison of Stacks 03LU at a factorization `g ≫ p = v` is the inverse of the composition
 comparison followed by the transport along the factorization. -/
 theorem pullbackComparison_eq_symm {P T Z : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ Z)
-    (v : T ⟶ Z) (hv : g ≫ p = v) (M : Modules.{u, u} B S hS Z.obj Z.property) :
+    (v : T ⟶ Z) (hv : g ≫ p = v) (M : Modules.{u, u} B S hS Z.1 Z.2) :
     QuasiCoherentDescent.pullbackComparison B S hS g p v hv M =
       ((modulePullbackCompIso B S hS g p ≪≫
         eqToIso (congrArg (fun k => modulePullback B S hS k) hv)).app M).symm := by
@@ -154,8 +152,8 @@ theorem pullbackComparison_eq_symm {P T Z : AlgebraicSpaces B S hS} (g : T ⟶ P
 
 /-- The comparison of Stacks 03LU at the factorization `chartMap f ≫ φ_T = φ_{T'}` is the inverse
 of the comparison `AlgebraicGeometry.Space.chartModuleRestrictionComp` of Stacks 03LY. -/
-theorem pullbackComparison_chartMap {T' T : SmallEtale B S hS Y.obj} (f : T' ⟶ T)
-    (M : Modules.{u, u} B S hS Y.obj Y.property) :
+theorem pullbackComparison_chartMap {T' T : SmallEtale B S hS Y.1} (f : T' ⟶ T)
+    (M : Modules.{u, u} B S hS Y.1 Y.2) :
     QuasiCoherentDescent.pullbackComparison B S hS (chartMap B S hS Y f)
         (chartToSpace B S hS Y T) (chartToSpace B S hS Y T') (chartMap_comp_chartToSpace B S hS Y f)
         M = ((chartModuleRestrictionComp B S hS Y f).app M).symm :=
@@ -163,7 +161,7 @@ theorem pullbackComparison_chartMap {T' T : SmallEtale B S hS Y.obj} (f : T' ⟶
 
 /-- **The reading of morphisms through Stacks 04M0 is natural**: restriction to a smaller slice
 is the restricted reading of Stacks 03LU along the morphism of charts. -/
-theorem chartHomEquiv_sliceRestrict {T' T : SmallEtale B S hS Y.obj} (f : T' ⟶ T)
+theorem chartHomEquiv_sliceRestrict {T' T : SmallEtale B S hS Y.1} (f : T' ⟶ T)
     (β : (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj A ⟶
       (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj C) :
     chartHomEquiv B S hS A C T' (chartSliceHomRestrict B S hS A C f β) =
@@ -197,27 +195,27 @@ theorem chartHomEquiv_sliceRestrict {T' T : SmallEtale B S hS Y.obj} (f : T' ⟶
 
 /-- Restriction of morphisms of restrictions along a morphism of slices is the restriction map
 of the internal Hom of Stacks 03EM. -/
-theorem chartSliceHomRestrict_val {T' T : SmallEtale B S hS Y.obj} (f : T' ⟶ T)
+theorem chartSliceHomRestrict_val {T' T : SmallEtale B S hS Y.1} (f : T' ⟶ T)
     (β : (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj A ⟶
       (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj C) :
     (chartSliceHomRestrict B S hS A C f β).val =
-      homRestr (smallEtaleStructurePresheaf B S hS Y.obj Y.property) A.val C.val f β.val := by
+      homRestr (smallEtaleStructurePresheaf B S hS Y.1 Y.2) A.val C.val f β.val := by
   ext U x
   rfl
 
 /-- **A function on a chart as a global function on the chart space**: `r ∈ 𝒪_Y(T)` restricted
 to every étale chart of `T`, through the comparison of Stacks 04M0. -/
-def chartRingMap (T : SmallEtale B S hS Y.obj) :
-    (structureRingSheaf B S hS Y).obj.obj (op T) →+*
-      globalFunctions' B S hS (chartSpace B S hS Y T).obj where
-  toFun r := ⟨fun T'' => fRestr (smallEtaleStructurePresheaf B S hS Y.obj Y.property) T r
-      (op ((SmallEtale.chartLocalization B S hS Y.obj T).obj T''.unop)), fun {T₁ T₂} g => by
-    change ((structureRingSheaf B S hS Y).obj.map
-        ((SmallEtale.chartLocalization B S hS Y.obj T).map g.unop).left.op).hom
-        (((structureRingSheaf B S hS Y).obj.map
-          ((SmallEtale.chartLocalization B S hS Y.obj T).obj T₁.unop).hom.op).hom r) =
-      ((structureRingSheaf B S hS Y).obj.map
-        ((SmallEtale.chartLocalization B S hS Y.obj T).obj T₂.unop).hom.op).hom r
+def chartRingMap (T : SmallEtale B S hS Y.1) :
+    (structureRingSheaf B S hS Y).val.obj (op T) →+*
+      globalFunctions' B S hS (chartSpace B S hS Y T).1 where
+  toFun r := ⟨fun T'' => fRestr (smallEtaleStructurePresheaf B S hS Y.1 Y.2) T r
+      (op ((SmallEtale.chartLocalization B S hS Y.1 T).obj T''.unop)), fun {T₁ T₂} g => by
+    change ((structureRingSheaf B S hS Y).val.map
+        ((SmallEtale.chartLocalization B S hS Y.1 T).map g.unop).left.op).hom
+        (((structureRingSheaf B S hS Y).val.map
+          ((SmallEtale.chartLocalization B S hS Y.1 T).obj T₁.unop).hom.op).hom r) =
+      ((structureRingSheaf B S hS Y).val.map
+        ((SmallEtale.chartLocalization B S hS Y.1 T).obj T₂.unop).hom.op).hom r
     rw [← RingCat.comp_apply, ← Functor.map_comp, ← op_comp, Over.w]⟩
   map_one' := by ext T''; exact map_one _
   map_mul' a b := by ext T''; exact map_mul _ a b
@@ -225,12 +223,12 @@ def chartRingMap (T : SmallEtale B S hS Y.obj) :
   map_add' a b := by ext T''; exact map_add _ a b
 
 /-- **The reading of morphisms through Stacks 04M0 is linear.** -/
-theorem chartHomEquiv_smul (T : SmallEtale B S hS Y.obj)
-    (r : (structureRingSheaf B S hS Y).obj.obj (op T))
+theorem chartHomEquiv_smul (T : SmallEtale B S hS Y.1)
+    (r : (structureRingSheaf B S hS Y).val.obj (op T))
     (β : (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj A ⟶
       (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj C) :
     chartHomEquiv B S hS A C T
-        (β ≫ ⟨multEndoHom (smallEtaleStructurePresheaf B S hS Y.obj Y.property) C.val T r⟩) =
+        (β ≫ ⟨multEndoHom (smallEtaleStructurePresheaf B S hS Y.1 Y.2) C.val T r⟩) =
       chartHomEquiv B S hS A C T β ≫ globalFunctionsSmul B S hS (chartRingMap B S hS T r)
         ((modulePullback B S hS (chartToSpace B S hS Y T)).obj C) := by
   ext U x
@@ -240,7 +238,7 @@ theorem chartHomEquiv_smul (T : SmallEtale B S hS Y.obj)
       ((((chartModuleRestrictionSliceIso B S hS Y T).app A).hom.val.app U) x))
 
 /-- **The reading of morphisms through Stacks 04M0 is additive.** -/
-theorem chartHomEquiv_add (T : SmallEtale B S hS Y.obj)
+theorem chartHomEquiv_add (T : SmallEtale B S hS Y.1)
     (β β' : (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj A ⟶
       (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj C) :
     chartHomEquiv B S hS A C T (β + β') =
@@ -249,7 +247,7 @@ theorem chartHomEquiv_add (T : SmallEtale B S hS Y.obj)
   exact map_add (((chartModuleRestrictionSliceIso B S hS Y T).app C).inv.val.app U).hom _ _
 
 /-- The inverse of the reading of morphisms through Stacks 04M0 is additive. -/
-theorem chartHomEquiv_symm_add (T : SmallEtale B S hS Y.obj)
+theorem chartHomEquiv_symm_add (T : SmallEtale B S hS Y.1)
     (ψ ψ' : (modulePullback B S hS (chartToSpace B S hS Y T)).obj A ⟶
       (modulePullback B S hS (chartToSpace B S hS Y T)).obj C) :
     (chartHomEquiv B S hS A C T).symm (ψ + ψ') =
@@ -258,21 +256,21 @@ theorem chartHomEquiv_symm_add (T : SmallEtale B S hS Y.obj)
 
 /-- The inverse of the reading of morphisms through Stacks 04M0 sends multiplication by the global
 function `chartRingMap r` to multiplication by `r`. -/
-theorem chartHomEquiv_symm_comp_smul (T : SmallEtale B S hS Y.obj)
-    (r : (structureRingSheaf B S hS Y).obj.obj (op T))
+theorem chartHomEquiv_symm_comp_smul (T : SmallEtale B S hS Y.1)
+    (r : (structureRingSheaf B S hS Y).val.obj (op T))
     (ψ : (modulePullback B S hS (chartToSpace B S hS Y T)).obj A ⟶
       (modulePullback B S hS (chartToSpace B S hS Y T)).obj C) :
     (chartHomEquiv B S hS A C T).symm (ψ ≫ globalFunctionsSmul B S hS (chartRingMap B S hS T r)
         ((modulePullback B S hS (chartToSpace B S hS Y T)).obj C)) =
       (chartHomEquiv B S hS A C T).symm ψ ≫
-        (⟨multEndoHom (smallEtaleStructurePresheaf B S hS Y.obj Y.property) C.val T r⟩ :
+        (⟨multEndoHom (smallEtaleStructurePresheaf B S hS Y.1 Y.2) C.val T r⟩ :
           (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj C ⟶
             (SheafOfModules.overFunctor (structureRingSheaf B S hS Y) T).obj C) := by
   rw [Equiv.symm_apply_eq, chartHomEquiv_smul, Equiv.apply_symm_apply]
 
 /-- The inverse of the reading of morphisms through Stacks 04M0 sends the restricted reading of
 Stacks 03LU along a morphism of charts to restriction to the smaller slice. -/
-theorem chartHomEquiv_symm_restrictForm {T' T : SmallEtale B S hS Y.obj} (f : T' ⟶ T)
+theorem chartHomEquiv_symm_restrictForm {T' T : SmallEtale B S hS Y.1} (f : T' ⟶ T)
     (ψ : (modulePullback B S hS (chartToSpace B S hS Y T)).obj A ⟶
       (modulePullback B S hS (chartToSpace B S hS Y T)).obj C) :
     (chartHomEquiv B S hS A C T').symm
@@ -285,16 +283,16 @@ end HomEquiv
 
 section Reading
 
-variable {Y : AlgebraicSpaces B S hS} (A C : Modules.{u, u} B S hS Y.obj Y.property)
+variable {Y : AlgebraicSpaces B S hS} (A C : Modules.{u, u} B S hS Y.1 Y.2)
   (F : SheafOfModules.{u + 1} (structureRingSheaf B S hS Y))
-  (e : ∀ T : SmallEtale B S hS Y.obj, F.val.obj (op T) ≃+
+  (e : ∀ T : SmallEtale B S hS Y.1, F.val.obj (op T) ≃+
     ((modulePullback B S hS (chartToSpace B S hS Y T)).obj A ⟶
       (modulePullback B S hS (chartToSpace B S hS Y T)).obj C))
-  (hnat : ∀ {T' T : SmallEtale B S hS Y.obj} (f : T' ⟶ T) (s : F.val.obj (op T)),
+  (hnat : ∀ {T' T : SmallEtale B S hS Y.1} (f : T' ⟶ T) (s : F.val.obj (op T)),
     e T' (F.val.map f.op s) =
       QuasiCoherentDescent.restrictForm B S hS (chartMap B S hS Y f) (chartToSpace B S hS Y T)
         (chartToSpace B S hS Y T') (chartMap_comp_chartToSpace B S hS Y f) (e T s))
-  (hlin : ∀ (T : SmallEtale B S hS Y.obj) (r : (structureRingSheaf B S hS Y).obj.obj (op T))
+  (hlin : ∀ (T : SmallEtale B S hS Y.1) (r : (structureRingSheaf B S hS Y).val.obj (op T))
     (s : F.val.obj (op T)),
     e T (r • s) = e T s ≫ globalFunctionsSmul B S hS (chartRingMap B S hS T r)
       ((modulePullback B S hS (chartToSpace B S hS Y T)).obj C))
@@ -302,21 +300,20 @@ variable {Y : AlgebraicSpaces B S hS} (A C : Modules.{u, u} B S hS Y.obj Y.prope
 /-- The internal Hom `𝓗om_{𝒪_Y}(A, C)` of Stacks 03EM on the small étale site of `Y`, read as a
 sheaf of `𝒪_Y`-modules indexed by `AlgebraicGeometry.Space.structureRingSheaf`. -/
 def chartInternalHom : SheafOfModules.{u + 1} (structureRingSheaf B S hS Y) where
-  val := internalHom (smallEtaleStructurePresheaf B S hS Y.obj Y.property) A.val C.val
-  isSheaf := (RingedSite.internalHomSheaf (smallEtaleRingedSite B S hS Y.obj Y.property) A
-      C).isSheaf
+  val := internalHom (smallEtaleStructurePresheaf B S hS Y.1 Y.2) A.val C.val
+  isSheaf := (RingedSite.internalHomSheaf (smallEtaleRingedSite B S hS Y.1 Y.2) A C).isSheaf
 
 /-- `AlgebraicGeometry.Space.chartInternalHom` is the internal Hom of the small étale ringed
 site. -/
 def chartInternalHomIso :
     chartInternalHom B S hS A C ≅
-      RingedSite.internalHomSheaf (smallEtaleRingedSite B S hS Y.obj Y.property) A C :=
+      RingedSite.internalHomSheaf (smallEtaleRingedSite B S hS Y.1 Y.2) A C :=
   Iso.refl _
 
 include hlin in
 /-- The sections of `F` over a chart, as sections of the internal Hom, linearly. -/
-def chartReadingLinearEquiv (T : SmallEtale B S hS Y.obj) :
-    F.val.obj (op T) ≃ₗ[(structureRingSheaf B S hS Y).obj.obj (op T)]
+def chartReadingLinearEquiv (T : SmallEtale B S hS Y.1) :
+    F.val.obj (op T) ≃ₗ[(structureRingSheaf B S hS Y).val.obj (op T)]
       (chartInternalHom B S hS A C).val.obj (op T) where
   toFun s := ((chartHomEquiv B S hS A C T).symm (e T s)).val
   invFun γ := (e T).symm (chartHomEquiv B S hS A C T ⟨γ⟩)
@@ -336,21 +333,21 @@ def chartReadingLinearEquiv (T : SmallEtale B S hS Y.obj) :
   map_smul' r s := by
     change ((chartHomEquiv B S hS A C T).symm (e T (r • s))).val =
       ((chartHomEquiv B S hS A C T).symm (e T s)).val ≫
-        multEndoHom (smallEtaleStructurePresheaf B S hS Y.obj Y.property) C.val T r
+        multEndoHom (smallEtaleStructurePresheaf B S hS Y.1 Y.2) C.val T r
     rw [hlin, chartHomEquiv_symm_comp_smul]
     rfl
 
 /-- The restriction maps of the internal Hom are the restrictions of Stacks 03EM. -/
-theorem chartInternalHom_map_apply {T₁ T₂ : (SmallEtale B S hS Y.obj)ᵒᵖ} (f : T₁ ⟶ T₂)
+theorem chartInternalHom_map_apply {T₁ T₂ : (SmallEtale B S hS Y.1)ᵒᵖ} (f : T₁ ⟶ T₂)
     (γ : (chartInternalHom B S hS A C).val.obj T₁) :
     (chartInternalHom B S hS A C).val.map f γ =
-      homRestr (smallEtaleStructurePresheaf B S hS Y.obj Y.property) A.val C.val f.unop γ :=
+      homRestr (smallEtaleStructurePresheaf B S hS Y.1 Y.2) A.val C.val f.unop γ :=
   internalHom_map_apply_eq_homRestr _ A.val C.val f γ
 
 include hnat in
 /-- `AlgebraicGeometry.Space.chartReadingLinearEquiv` commutes with the restriction maps of `F`
 and of the internal Hom. -/
-theorem chartReadingLinearEquiv_naturality {T₁ T₂ : (SmallEtale B S hS Y.obj)ᵒᵖ} (f : T₁ ⟶ T₂)
+theorem chartReadingLinearEquiv_naturality {T₁ T₂ : (SmallEtale B S hS Y.1)ᵒᵖ} (f : T₁ ⟶ T₂)
     (s : F.val.obj T₁) :
     chartReadingLinearEquiv B S hS A C F e hlin T₂.unop (F.val.map f s) =
       (chartInternalHom B S hS A C).val.map f
@@ -377,26 +374,26 @@ end Reading
 linearly, with the morphisms of the pullbacks to the chart of an `𝒪_Y`-module `A` of finite
 presentation and of a quasi-coherent `𝒪_Y`-module `C`, is quasi-coherent. -/
 theorem isQuasicoherentOnSite_of_chartReading {Y : AlgebraicSpaces B S hS}
-    (A C : Modules.{u, u} B S hS Y.obj Y.property) (hA : A.IsQuasicoherentOnSite)
+    (A C : Modules.{u, u} B S hS Y.1 Y.2) (hA : A.IsQuasicoherentOnSite)
     (hfp : A.IsFinitePresentationOnSite) (hC : C.IsQuasicoherentOnSite)
     (F : SheafOfModules.{u + 1} (structureRingSheaf B S hS Y))
-    (e : ∀ T : SmallEtale B S hS Y.obj, F.val.obj (op T) ≃+
+    (e : ∀ T : SmallEtale B S hS Y.1, F.val.obj (op T) ≃+
       ((modulePullback B S hS (chartToSpace B S hS Y T)).obj A ⟶
         (modulePullback B S hS (chartToSpace B S hS Y T)).obj C))
-    (hnat : ∀ {T' T : SmallEtale B S hS Y.obj} (f : T' ⟶ T) (s : F.val.obj (op T)),
+    (hnat : ∀ {T' T : SmallEtale B S hS Y.1} (f : T' ⟶ T) (s : F.val.obj (op T)),
       e T' (F.val.map f.op s) =
         QuasiCoherentDescent.restrictForm B S hS (chartMap B S hS Y f) (chartToSpace B S hS Y T)
           (chartToSpace B S hS Y T') (chartMap_comp_chartToSpace B S hS Y f) (e T s))
-    (hlin : ∀ (T : SmallEtale B S hS Y.obj) (r : (structureRingSheaf B S hS Y).obj.obj (op T))
+    (hlin : ∀ (T : SmallEtale B S hS Y.1) (r : (structureRingSheaf B S hS Y).val.obj (op T))
       (s : F.val.obj (op T)),
       e T (r • s) = e T s ≫ globalFunctionsSmul B S hS (chartRingMap B S hS T r)
         ((modulePullback B S hS (chartToSpace B S hS Y T)).obj C)) :
     F.IsQuasicoherentOnSite := by
-  let := smallEtaleRingedSite_essentiallySmall B S hS Y.obj Y.property
-  have h₁ := isQuasicoherentOnSite_internalHomSheafSmall B S hS Y.obj Y.property A C hA hC hfp
+  let := smallEtaleRingedSite_essentiallySmall B S hS Y.1 Y.2
+  have h₁ := isQuasicoherentOnSite_internalHomSheafSmall B S hS Y.1 Y.2 A C hA hC hfp
   have h₂ := SheafOfModules.isQuasicoherentOnSite_uliftForPresentation'.{u + 1, u, u, u, u + 1} h₁
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
-    ((RingedSite.internalHomSheafSmallIso (smallEtaleRingedSite B S hS Y.obj Y.property) A C) ≪≫
+    ((RingedSite.internalHomSheafSmallIso (smallEtaleRingedSite B S hS Y.1 Y.2) A C) ≪≫
       (chartInternalHomIso B S hS A C).symm ≪≫ (chartReadingIso B S hS A C F e hnat hlin).symm) h₂
 
 section Iso
@@ -406,8 +403,7 @@ variable {P Q Z : AlgebraicSpaces B S hS}
 /-- **The inverse image along an isomorphism of algebraic spaces is an equivalence**, with the
 inverse image along the inverse as inverse (Stacks 03LU). -/
 def modulePullbackEquivalenceOfInv (c : P ⟶ Q) (d : Q ⟶ P) (hcd : c ≫ d = 𝟙 P)
-    (hdc : d ≫ c =
-        𝟙 Q) : Modules.{u, u} B S hS Q.obj Q.property ≌ Modules.{u, u} B S hS P.obj P.property :=
+    (hdc : d ≫ c = 𝟙 Q) : Modules.{u, u} B S hS Q.1 Q.2 ≌ Modules.{u, u} B S hS P.1 P.2 :=
   CategoryTheory.Equivalence.mk (modulePullback B S hS c) (modulePullback B S hS d)
     ((modulePullbackIdIso B S hS Q).symm ≪≫
       eqToIso (congrArg (fun k => modulePullback B S hS k) hdc.symm) ≪≫
@@ -418,7 +414,7 @@ def modulePullbackEquivalenceOfInv (c : P ⟶ Q) (d : Q ⟶ P) (hcd : c ≫ d = 
 /-- **The restricted reading of Stacks 03LU along an isomorphism is bijective.** -/
 theorem restrictForm_bijective_of_inv (c : P ⟶ Q) (d : Q ⟶ P) (hcd : c ≫ d = 𝟙 P)
     (hdc : d ≫ c = 𝟙 Q) (k : Q ⟶ Z) (r : P ⟶ Z) (hr : c ≫ k = r)
-    (M N : Modules.{u, u} B S hS Z.obj Z.property) :
+    (M N : Modules.{u, u} B S hS Z.1 Z.2) :
     Function.Bijective (QuasiCoherentDescent.restrictForm B S hS c k r hr (M := M) (N := N)) := by
   have hmap : Function.Bijective (fun w : (modulePullback B S hS k).obj M ⟶
       (modulePullback B S hS k).obj N => (modulePullback B S hS c).map w) :=
@@ -431,7 +427,7 @@ theorem restrictForm_bijective_of_inv (c : P ⟶ Q) (d : Q ⟶ P) (hcd : c ≫ d
 
 /-- The restricted reading depends on the restricting morphism only through its value. -/
 theorem restrictForm_congr_left {k : Q ⟶ Z} {p p' : P ⟶ Q} (hp : p = p') (r : P ⟶ Z)
-    (hr : p ≫ k = r) (hr' : p' ≫ k = r) {M N : Modules.{u, u} B S hS Z.obj Z.property}
+    (hr : p ≫ k = r) (hr' : p' ≫ k = r) {M N : Modules.{u, u} B S hS Z.1 Z.2}
     (w : (modulePullback B S hS k).obj M ⟶ (modulePullback B S hS k).obj N) :
     QuasiCoherentDescent.restrictForm B S hS p k r hr w =
       QuasiCoherentDescent.restrictForm B S hS p' k r hr' w := by
@@ -440,7 +436,7 @@ theorem restrictForm_congr_left {k : Q ⟶ Z} {p p' : P ⟶ Q} (hp : p = p') (r 
 
 /-- **The restricted reading of Stacks 03LU is additive.** -/
 theorem restrictForm_add (p : P ⟶ Q) (k : Q ⟶ Z) (r : P ⟶ Z) (hr : p ≫ k = r)
-    {M N : Modules.{u, u} B S hS Z.obj Z.property}
+    {M N : Modules.{u, u} B S hS Z.1 Z.2}
     (w w' : (modulePullback B S hS k).obj M ⟶ (modulePullback B S hS k).obj N) :
     QuasiCoherentDescent.restrictForm B S hS p k r hr (w + w') =
       QuasiCoherentDescent.restrictForm B S hS p k r hr w +
@@ -459,8 +455,8 @@ section Composite
 variable {Y X : AlgebraicSpaces B S hS}
 
 /-- The reading of Stacks 03LU at the factorization `φ_T ≫ j`, as an additive equivalence. -/
-def factorFormAddEquiv (T : SmallEtale B S hS Y.obj) (j : Y ⟶ X)
-    (A C : Modules.{u, u} B S hS X.obj X.property) :
+def factorFormAddEquiv (T : SmallEtale B S hS Y.1) (j : Y ⟶ X)
+    (A C : Modules.{u, u} B S hS X.1 X.2) :
     ((modulePullback B S hS (chartToSpace B S hS Y T)).obj ((modulePullback B S hS j).obj A) ⟶
       (modulePullback B S hS (chartToSpace B S hS Y T)).obj ((modulePullback B S hS j).obj C)) ≃+
     ((modulePullback B S hS (chartToSpace B S hS Y T ≫ j)).obj A ⟶
@@ -479,10 +475,10 @@ def factorFormAddEquiv (T : SmallEtale B S hS Y.obj) (j : Y ⟶ X)
 
 /-- The reading of Stacks 03LU commutes with multiplication by a global function. -/
 theorem factorForm_comp_globalFunctionsSmul {P Q Z : AlgebraicSpaces B S hS} (p : P ⟶ Q) (k : Q ⟶ Z)
-    (r : P ⟶ Z) (hr : p ≫ k = r) {M N : Modules.{u, u} B S hS Z.obj Z.property}
+    (r : P ⟶ Z) (hr : p ≫ k = r) {M N : Modules.{u, u} B S hS Z.1 Z.2}
     (w : (modulePullback B S hS p).obj ((modulePullback B S hS k).obj M) ⟶
       (modulePullback B S hS p).obj ((modulePullback B S hS k).obj N))
-    (t : globalFunctions' B S hS P.obj) :
+    (t : globalFunctions' B S hS P.1) :
     QuasiCoherentDescent.factorForm B S hS p k r hr
         (w ≫ globalFunctionsSmul B S hS t _) =
       QuasiCoherentDescent.factorForm B S hS p k r hr w ≫
@@ -494,20 +490,19 @@ theorem factorForm_comp_globalFunctionsSmul {P Q Z : AlgebraicSpaces B S hS} (p 
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_of_chartReading` in which the sections over a
 chart `T` of `Y` are read as morphisms of the pullbacks along `φ_T ≫ j` of modules `A`, `C` on
 `X`, for an étale `j : Y ⟶ X`. -/
-theorem isQuasicoherentOnSite_of_chartReading_comp (j : Y ⟶
-    X) (A C : Modules.{u, u} B S hS X.obj X.property)
+theorem isQuasicoherentOnSite_of_chartReading_comp (j : Y ⟶ X) (A C : Modules.{u, u} B S hS X.1 X.2)
     (hA : A.IsQuasicoherentOnSite) (hfp : A.IsFinitePresentationOnSite)
     (hC : C.IsQuasicoherentOnSite)
     (F : SheafOfModules.{u + 1} (structureRingSheaf B S hS Y))
-    (e : ∀ T : SmallEtale B S hS Y.obj, F.val.obj (op T) ≃+
+    (e : ∀ T : SmallEtale B S hS Y.1, F.val.obj (op T) ≃+
       ((modulePullback B S hS (chartToSpace B S hS Y T ≫ j)).obj A ⟶
         (modulePullback B S hS (chartToSpace B S hS Y T ≫ j)).obj C))
-    (hnat : ∀ {T' T : SmallEtale B S hS Y.obj} (f : T' ⟶ T) (s : F.val.obj (op T)),
+    (hnat : ∀ {T' T : SmallEtale B S hS Y.1} (f : T' ⟶ T) (s : F.val.obj (op T)),
       e T' (F.val.map f.op s) =
         QuasiCoherentDescent.restrictForm B S hS (chartMap B S hS Y f)
           (chartToSpace B S hS Y T ≫ j) (chartToSpace B S hS Y T' ≫ j)
           (by rw [← Category.assoc, chartMap_comp_chartToSpace]) (e T s))
-    (hlin : ∀ (T : SmallEtale B S hS Y.obj) (r : (structureRingSheaf B S hS Y).obj.obj (op T))
+    (hlin : ∀ (T : SmallEtale B S hS Y.1) (r : (structureRingSheaf B S hS Y).val.obj (op T))
       (s : F.val.obj (op T)),
       e T (r • s) = e T s ≫ globalFunctionsSmul B S hS (chartRingMap B S hS T r)
         ((modulePullback B S hS (chartToSpace B S hS Y T ≫ j)).obj C)) :
@@ -520,7 +515,7 @@ theorem isQuasicoherentOnSite_of_chartReading_comp (j : Y ⟶
     (fun T => (e T).trans (factorFormAddEquiv B S hS T j A C).symm) (fun {T' T} f s => ?_)
     (fun T r s => ?_)
   · apply (factorFormAddEquiv B S hS T' j A C).injective
-    change QuasiCoherentDescent.factorForm B S hS _ j _ rfl
+    show QuasiCoherentDescent.factorForm B S hS _ j _ rfl
         ((factorFormAddEquiv B S hS T' j A C).symm (e T' (F.val.map f.op s))) =
       QuasiCoherentDescent.factorForm B S hS _ j _ rfl
         (QuasiCoherentDescent.restrictForm B S hS (chartMap B S hS Y f) (chartToSpace B S hS Y T)

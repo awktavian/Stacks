@@ -60,8 +60,6 @@ along the diagonal.
 * [Stacks Project, Tag 0779](https://stacks.math.columbia.edu/tag/0779)
 -/
 
-attribute [local instance] AlgebraicGeometry.Stack.AlgebraicStacks.essentiallySmall_ringedSite
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonObj Opposite
@@ -167,6 +165,8 @@ end AlgebraicGeometry.RingedSite
 
 namespace AlgebraicGeometry.Stack.AlgebraicStacks
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 : AlgebraicStacks.{u, w} B S hS}
 
@@ -261,6 +261,8 @@ end AlgebraicGeometry.Stack.AlgebraicStacks
 
 namespace AlgebraicGeometry.Stack.FlatFppf
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 : Stack.AlgebraicStacks.{u, w} B S hS}
 
@@ -288,7 +290,7 @@ theorem injective_map_of_faithfullyFlat
     have : IsScalarTower (fibredSectionRing B S hS 𝒳.val.val.p y)
         (fibredSectionRing B S hS 𝒳.val.val.p y') (M.val.obj (op y')) :=
       IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-    change LinearMap.liftBaseChange _ (fibredSectionsRestrict 𝒳.val.isFiberedInGroupoids M f)
+    show LinearMap.liftBaseChange _ (fibredSectionsRestrict 𝒳.val.isFiberedInGroupoids M f)
       ((1 : fibredSectionRing B S hS 𝒳.val.val.p y') ⊗ₜ m) = _
     rw [LinearMap.liftBaseChange_tmul, one_smul]
     rfl
@@ -306,6 +308,8 @@ theorem injective_map_of_faithfullyFlat
 end AlgebraicGeometry.Stack.FlatFppf
 
 namespace AlgebraicGeometry.Stack
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -384,7 +388,7 @@ theorem exists_dual_evaluation_epi (𝒳 : AlgebraicStacks.{u, w} B S hS)
     have hn := congrArg (fun φ ↦ φ (1 : fibredSectionRing B S hS p y))
       (congrArg ConcreteCategory.hom (c'.hom.val.naturality f.op))
     refine hn.symm.trans ?_
-    change c'.hom.val.app (op z)
+    show c'.hom.val.app (op z)
       ((FibredSite.ringStructureSheafCore B S hS p hp .fppf).obj.map f.op
         (1 : fibredSectionRing B S hS p y)) = _
     exact congrArg (fun x ↦ c'.hom.val.app (op z) x)
@@ -415,7 +419,7 @@ theorem exists_dual_evaluation_epi (𝒳 : AlgebraicStacks.{u, w} B S hS)
     have hcr : ((λ_ 𝓓).inv ≫ s ▷ 𝓓 ≫ ev).hom.val.app (op y') r =
         (1 : fibredSectionRing B S hS p y') := by
       rw [hc]
-      change AlgebraicStacks.fppfInternalHomEval 𝓕.obj O (op y') (c.val.app (op y') r) _ = _
+      show AlgebraicStacks.fppfInternalHomEval 𝓕.obj O (op y') (c.val.app (op y') r) _ = _
       rw [hr, hk]
       exact (congrArg ρ (hev hsi (op y') (1 : fibredSectionRing B S hS p y'))).trans hρ
     have key' : a.hom.val.app (op y') (1 : fibredSectionRing B S hS p y') =

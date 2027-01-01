@@ -59,7 +59,8 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.RelativeDerivedHomDual
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 

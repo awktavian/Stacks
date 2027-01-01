@@ -134,7 +134,7 @@ public theorem topologicalKrullDim_lt_of_forall_notMem {S A : Set X} {ι : Type*
     Order.finiteDimensionalOrder_iff_krullDim_ne_bot_and_top.mpr
       ⟨Order.krullDim_ne_bot_iff.mpr inferInstance, ne_of_lt hfin⟩
   rw [← topologicalKrullDim_preimage_val S A hAS]
-  change Order.krullDim (IrreducibleCloseds ↥((Subtype.val : ↥S → X) ⁻¹' A)) <
+  show Order.krullDim (IrreducibleCloseds ↥((Subtype.val : ↥S → X) ⁻¹' A)) <
     Order.krullDim (IrreducibleCloseds ↥S)
   rw [Order.krullDim_eq_length_of_finiteDimensionalOrder (α := IrreducibleCloseds ↥S)]
   refine Order.krullDim_lt_coe_iff.mpr fun l ↦ ?_
@@ -157,7 +157,7 @@ public theorem topologicalKrullDim_lt_of_forall_notMem {S A : Set X} {ι : Type*
     rintro _ ⟨z, hz, rfl⟩
     rw [hlastval] at hz
     obtain ⟨w, -, rfl⟩ := hz
-    exact w.property
+    exact w.2
   have hBmem : ∀ z ∈ (((l.map e e.strictMono).last : IrreducibleCloseds ↥S) : Set ↥S),
       (z : X) ∈ B := fun z hz => hBeq ▸ ⟨z, hz, rfl⟩
   -- `B` carries none of the chosen points, so it is not maximal: something is strictly larger
@@ -195,9 +195,9 @@ public theorem exists_finite_isClosed_forall_maximal_exists_mem [JacobsonSpace X
   have hpoint : ∀ A : ↥(irreducibleComponents ↥S),
       ∃ z ∈ Subtype.val '' (A : Set ↥S), IsClosed ({z} : Set X) := by
     intro A
-    refine exists_isClosed_singleton_mem (A.property.1.nonempty.image _) ?_
+    refine exists_isClosed_singleton_mem (A.2.1.nonempty.image _) ?_
     exact hScl.isClosedEmbedding_subtypeVal.isClosedMap _
-      (isClosed_of_mem_irreducibleComponents _ A.property)
+      (isClosed_of_mem_irreducibleComponents _ A.2)
   choose y hymem hyclosed using hpoint
   refine ⟨Set.range y, Set.finite_range y, ?_, ?_, ?_⟩
   · rintro _ ⟨A, rfl⟩

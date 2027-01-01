@@ -164,7 +164,7 @@ theorem condition_of_baseRankLocus_eq (r : ℕ) (T : Over D.S) (V : T.left.Opens
   rw [D.condition_iff_baseRankLocus_eq_univ, Set.eq_univ_iff_forall]
   intro v
   refine D.preimage_baseRankLocus_subset r (Over.homMk V.ι : Over.mk (V.ι ≫ T.hom) ⟶ T) ?_
-  exact hV ▸ v.property
+  exact hV ▸ v.2
 
 /-- **Local surjectivity.** A point of `T` at which `F_T` is flat over `T` in dimensions `≥ d`
 has an open neighbourhood over which the generic-point condition of some rank `r ≤ c` holds

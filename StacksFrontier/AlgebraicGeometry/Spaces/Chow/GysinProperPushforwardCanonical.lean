@@ -111,16 +111,16 @@ variable (D : BaseSpaceDimensionSituation.{u})
 image `f^{-1}(E)` by `AlgebraicGeometry.Space.pullbackDivisor_eq_vanishingLocus`, followed by the
 projection of the inverse image onto `E`. -/
 def pullbackVanishingLocusProjection (hL : IsInvertibleSheaf D p hp L) :
-    (pullbackSectionVanishingLocus D p hp p' hp' f L s).val.toFunctor ⟶
-      (vanishingLocus D p hp L s).val.toFunctor :=
+    (pullbackSectionVanishingLocus D p hp p' hp' f L s).1.toFunctor ⟶
+      (vanishingLocus D p hp L s).1.toFunctor :=
   Subfunctor.homOfLe
       (congrArg Subtype.val (pullbackDivisor_eq_vanishingLocus D p hp p' hp' f L s hL)).ge ≫
     pullbackDivisorProjection D p hp p' hp' f L s
 
 /-- **Stacks 0ER3.** The diagram commutes: `g ≫ i = i' ≫ f`. -/
 theorem pullbackVanishingLocusProjection_comm (hL : IsInvertibleSheaf D p hp L) :
-    pullbackVanishingLocusProjection D p hp p' hp' f L s hL ≫ (vanishingLocus D p hp L s).val.ι =
-      (pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ f.hom := by
+    pullbackVanishingLocusProjection D p hp p' hp' f L s hL ≫ (vanishingLocus D p hp L s).1.ι =
+      (pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ f.hom := by
   rw [pullbackVanishingLocusProjection, Category.assoc, pullbackDivisor_comm, ← Category.assoc,
     Subfunctor.homOfLe_ι]
 
@@ -128,8 +128,8 @@ theorem pullbackVanishingLocusProjection_comm (hL : IsInvertibleSheaf D p hp L) 
 theorem pullbackVanishingLocusProjection_comp_structure (hL : IsInvertibleSheaf D p hp L)
     (hf : f.hom ≫ p = p') :
     pullbackVanishingLocusProjection D p hp p' hp' f L s hL ≫
-        ((vanishingLocus D p hp L s).val.ι ≫ p) =
-      (pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p' := by
+        ((vanishingLocus D p hp L s).1.ι ≫ p) =
+      (pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p' := by
   rw [← Category.assoc, pullbackVanishingLocusProjection_comm, Category.assoc, hf]
 
 /-- The inclusion of a closed subspace of an algebraic space is proper. -/
@@ -137,8 +137,8 @@ private theorem isProper_closedSubspaces_ι
     {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace D.site D.base D.base_mem X)
     (Z : ClosedSubspaces D.site D.base D.base_mem X) :
-    IsProper D.site D.base D.base_mem Z.val.ι :=
-  isProper_of_isClosedImmersion D.site D.base D.base_mem Z.property.1 hX _ Z.property.2
+    IsProper D.site D.base D.base_mem Z.1.ι :=
+  isProper_of_isClosedImmersion D.site D.base D.base_mem Z.2.1 hX _ Z.2.2
 
 /-- **The projection `g : E' ⟶ E` is proper**, `f` being proper: `g ≫ i = i' ≫ f` is proper,
 and `i` is a closed immersion, hence separated (Stacks 04NX). -/
@@ -146,15 +146,13 @@ theorem isProper_pullbackVanishingLocusProjection (hL : IsInvertibleSheaf D p hp
     (hf : IsProper D.site D.base D.base_mem f.hom) :
     IsProper D.site D.base D.base_mem (pullbackVanishingLocusProjection D p hp p' hp' f L s hL) :=
   isProper_of_comp_of_isSeparated D.site D.base D.base_mem
-    (pullbackSectionVanishingLocus D p hp p' hp' f L s).property.1 (vanishingLocus D p hp L
-        s).property.1 hp.1 _ _
+    (pullbackSectionVanishingLocus D p hp p' hp' f L s).2.1 (vanishingLocus D p hp L s).2.1 hp.1 _ _
     (by
       rw [pullbackVanishingLocusProjection_comm]
       exact isProper_comp D.site D.base D.base_mem
-        (pullbackSectionVanishingLocus D p hp p' hp' f L s).property.1
+        (pullbackSectionVanishingLocus D p hp p' hp' f L s).2.1
         hp'.1 hp.1 _ _ (isProper_closedSubspaces_ι D hp'.1 _) hf)
-    (isSeparated_of_isClosedImmersion D.site D.base D.base_mem _
-        (vanishingLocus D p hp L s).property.2)
+    (isSeparated_of_isClosedImmersion D.site D.base D.base_mem _ (vanishingLocus D p hp L s).2.2)
 
 end Diagram
 
@@ -185,46 +183,45 @@ theorem isRationallyEquivalentToZeroWithinCanonical_properPushforward_firstChern
     (hC : ∀ W, C W ⊆ subspacePointSet D.site D.base D.base_mem Y
       (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
         (D.isDecentSpace_of_isGood sY hY) p W).subspace)
-    (hdefect : ∀ W, α.val W ≠ 0 →
+    (hdefect : ∀ W, α.1 W ≠ 0 →
       IsRationallyEquivalentToZeroWithinCanonical.{u + 1} D sY hY k
-        (α.val W • properPushforwardChernDefect D hX hY hpB hp k chernX chernY W) (C W)) :
+        (α.1 W • properPushforwardChernDefect D hX hY hpB hp k chernX chernY W) (C W)) :
     IsRationallyEquivalentToZeroWithinCanonical.{u + 1} D sY hY k
       (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 k
           (firstChernCapCycleMap D sX hX k chernX α) -
         firstChernCapCycleMap D sY hY k chernY
           (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 (k + 1) α))
-      (⋃ j : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0}, C j.val) := by
+      (⋃ j : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0}, C j.1) := by
   classical
-  let J := {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0}
+  let J := {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0}
   have hlf := (locallyFinite_closure_image_pointsMap D sX hX sY hY hpB hp.2.1.2
-    (fun j : J => subspacePointSet D.site D.base D.base_mem X j.val.subspace)
-    (fun j => isClosed_range_pointsMap_integralClosedSubspace D.site D.base D.base_mem hX.1 j.val)
+    (fun j : J => subspacePointSet D.site D.base D.base_mem X j.1.subspace)
+    (fun j => isClosed_range_pointsMap_integralClosedSubspace D.site D.base D.base_mem hX.1 j.1)
     (locallyFinite_cycleSupport α)).1
   have hE : (fun j : J => closure (pointsMap D.site D.base D.base_mem X p ''
-      subspacePointSet D.site D.base D.base_mem X j.val.subspace)) = fun j : J =>
+      subspacePointSet D.site D.base D.base_mem X j.1.subspace)) = fun j : J =>
       subspacePointSet D.site D.base D.base_mem Y
         (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
-          (D.isDecentSpace_of_isGood sY hY) p j.val).subspace :=
+          (D.isDecentSpace_of_isGood sY hY) p j.1).subspace :=
     funext fun j => (IntegralClosedSubspace.subspacePointSet_closureImage D.site D.base
-      D.base_mem hY.1 (D.isDecentSpace_of_isGood sY hY) p j.val).symm
+      D.base_mem hY.1 (D.isDecentSpace_of_isGood sY hY) p j.1).symm
   rw [hE] at hlf
   refine isRationallyEquivalentToZeroWithinCanonical_finsum.{u + 1} D sY hY k (J := J)
-    (fun j => α.val j.val • properPushforwardChernDefect D hX hY hpB hp k chernX chernY j.val)
-    (fun j => C j.val) (hlf.subset fun j => hC j.val) (fun j =>
-        hdefect j.val j.property) fun T => ?_
+    (fun j => α.1 j.1 • properPushforwardChernDefect D hX hY hpB hp k chernX chernY j.1)
+    (fun j => C j.1) (hlf.subset fun j => hC j.1) (fun j => hdefect j.1 j.2) fun T => ?_
   rw [properPushforward_firstChernCapCycleMap_sub_apply (hp := hp)]
-  have hj : ∀ j : J, ((α.val j.val • properPushforwardChernDefect D hX hY hpB hp k chernX chernY
-      j.val : CycleGroup D sY k) : IntegralClosedSubspace D.site D.base D.base_mem Y → ℤ) T =
-      α.val j.val * (properPushforwardChernDefect D hX hY hpB hp k chernX chernY j.val).val T :=
+  have hj : ∀ j : J, ((α.1 j.1 • properPushforwardChernDefect D hX hY hpB hp k chernX chernY
+      j.1 : CycleGroup D sY k) : IntegralClosedSubspace D.site D.base D.base_mem Y → ℤ) T =
+      α.1 j.1 * (properPushforwardChernDefect D hX hY hpB hp k chernX chernY j.1).1 T :=
     fun j => zsmul_cycleGroup_apply D sY k _ _ T
   rw [finsum_congr hj]
   refine Eq.trans ?_ (finsum_subtype_eq_finsum_cond
-    (f := fun W => α.val W * (properPushforwardChernDefect D hX hY hpB hp k chernX chernY W).val T)
-    (fun W => α.val W ≠ 0)).symm
+    (f := fun W => α.1 W * (properPushforwardChernDefect D hX hY hpB hp k chernX chernY W).1 T)
+    (fun W => α.1 W ≠ 0)).symm
   refine finsum_congr fun W => ?_
-  by_cases hW : α.val W = 0
-  · rw [hW, zero_mul, finsum_eq_if, ite_eq_right (not_not.2 rfl)]
-  · rw [finsum_eq_if, ite_eq_left hW]
+  by_cases hW : α.1 W = 0
+  · rw [hW, zero_mul, finsum_eq_if, if_neg (not_not.2 rfl)]
+  · rw [finsum_eq_if, if_pos hW]
 
 end Carrier
 
@@ -248,9 +245,9 @@ abbrev sectionGysinChernRule : FirstChernComponentCycleRule D p k :=
 /-- The pushforward to `X` of the Gysin map of Stacks 0ER1 is the cap product at
 `AlgebraicGeometry.Space.sectionGysinChernRule`. -/
 theorem cycleGroupClosedPushforward_sectionGysin_eq (α : CycleGroup D p (k + 1)) :
-    cycleGroupClosedPushforward D hp.1 (vanishingLocus D p hp L s).property.1
-        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).property.2 p hp.2.2
-        ((vanishingLocus D p hp L s).val.ι ≫ p) rfl k
+    cycleGroupClosedPushforward D hp.1 (vanishingLocus D p hp L s).2.1
+        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).2.2 p hp.2.2
+        ((vanishingLocus D p hp L s).1.ι ≫ p) rfl k
         (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
           (sectionGysinRule D p hp L s k hL) α) =
       firstChernCapCycleMap D p hp k (sectionGysinChernRule D p hp L s hL k) α :=
@@ -271,7 +268,7 @@ Then `i^* f_* α' = g_* (i')^* α'` in `CH_k(E)` for every `α' ∈ Z_{k+1}(X')`
 theorem chowClassCanonical_gysin_properPushforward_eq_of_defects
     (hnot : ∀ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
       deltaDimension D p' W' = k + 1 →
-      ¬ W'.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).val →
+      ¬ W'.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).1 →
       properPushforwardChernDefect D hp' hp hfbase hf k
         (sectionGysinChernRule D p' hp' (pullbackSheaf D p hp p' hp' f L)
           (pullbackGlobalSection D p hp p' hp' f L s)
@@ -279,7 +276,7 @@ theorem chowClassCanonical_gysin_properPushforward_eq_of_defects
         (sectionGysinChernRule D p hp L s hL k) W' = 0)
     (hle : ∀ W' : IntegralClosedSubspace D.site D.base D.base_mem X',
       deltaDimension D p' W' = k + 1 →
-      W'.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).val → ∀ a : ℤ,
+      W'.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).1 → ∀ a : ℤ,
       IsRationallyEquivalentToZeroWithinCanonical.{u + 1} D p hp k
         (a • properPushforwardChernDefect D hp' hp hfbase hf k
           (sectionGysinChernRule D p' hp' (pullbackSheaf D p hp p' hp' f L)
@@ -290,15 +287,15 @@ theorem chowClassCanonical_gysin_properPushforward_eq_of_defects
           (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
             (D.isDecentSpace_of_isGood p hp) f.hom W').subspace))
     (α' : CycleGroup D p' (k + 1)) :
-    chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L s).val.ι ≫ p)
+    chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L s).1.ι ≫ p)
         (isGood_vanishingLocus D p hp L s) k
         (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
           (sectionGysinRule D p hp L s k hL)
           (properCyclePushforward D p' hp' p hp hfbase hf.2.1.2 (k + 1) α')) =
-      chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L s).val.ι ≫ p)
+      chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L s).1.ι ≫ p)
         (isGood_vanishingLocus D p hp L s) k
-        (properCyclePushforward D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
-          (isGood_vanishingLocus D p' hp' _ _) ((vanishingLocus D p hp L s).val.ι ≫ p)
+        (properCyclePushforward D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
+          (isGood_vanishingLocus D p' hp' _ _) ((vanishingLocus D p hp L s).1.ι ≫ p)
           (isGood_vanishingLocus D p hp L s)
           (pullbackVanishingLocusProjection_comp_structure D p hp p' hp' f L s hL hfbase)
           (isProper_pullbackVanishingLocusProjection D p hp p' hp' f L s hL hf).2.1.2 k
@@ -317,33 +314,32 @@ theorem chowClassCanonical_gysin_properPushforward_eq_of_defects
   have hgP := isProper_pullbackVanishingLocusProjection D p hp p' hp' f L s hL hf
   have hgB := pullbackVanishingLocusProjection_comp_structure D p hp p' hp' f L s hL hfbase
   have hE := isGood_vanishingLocus D p hp L s
-  have hE' : D.IsGood (E'.val.ι ≫ p') := isGood_vanishingLocus D p' hp' L' s'
+  have hE' : D.IsGood (E'.1.ι ≫ p') := isGood_vanishingLocus D p' hp' L' s'
   set γ := gysinCycleMap D p' E' hE' k (sectionGysinRule D p' hp' L' s' k hL') α'
   rw [chowClassCanonical_eq_iff_rationallyEquivalentCanonical]
-  refine isRationallyEquivalentToZeroCanonical_of_withinCanonical_cycleGroupClosedPushforward
-    D p hp E.val E.property k ?_
+  refine isRationallyEquivalentToZeroCanonical_of_isRationallyEquivalentToZeroWithinCanonical_closedPushforward
+    D p hp E.1 E.2 k ?_
   -- the pushforward of the right-hand side to `X`
   have hEι := isProper_closedSubspaces_ι D hp.1 E
   have hE'ι := isProper_closedSubspaces_ι D hp'.1 E'
-  have hrhs : cycleGroupClosedPushforward D hp.1 E.property.1 (D.isDecentSpace_of_isGood p
-      hp) E.property.2 p
-      hp.2.2 (E.val.ι ≫ p) rfl k
-      (properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgB hgP.2.1.2 k γ) =
+  have hrhs : cycleGroupClosedPushforward D hp.1 E.2.1 (D.isDecentSpace_of_isGood p hp) E.2.2 p
+      hp.2.2 (E.1.ι ≫ p) rfl k
+      (properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgB hgP.2.1.2 k γ) =
       properCyclePushforward D p' hp' p hp hfbase hf.2.1.2 k
         (firstChernCapCycleMap D p' hp' k (sectionGysinChernRule D p' hp' L' s' hL' k) α') := by
     rw [← cycleGroupClosedPushforward_sectionGysin_eq D p' hp' L' s' hL' k α',
-      ← properCyclePushforward_ι_eq_cycleGroupClosedPushforward D p hp E.val E.property k,
-      ← properCyclePushforward_ι_eq_cycleGroupClosedPushforward D p' hp' E'.val E'.property k,
-      properCyclePushforward_comp D (E'.val.ι ≫ p') (E.val.ι ≫ p) p hE' hE hp hgB rfl hgP hEι,
-      properCyclePushforward_comp D (E'.val.ι ≫ p') p' p hE' hp' hp rfl hfbase hE'ι hf]
-    exact properCyclePushforward_congr D (E'.val.ι ≫ p') hE' p hp
+      ← properCyclePushforward_ι_eq_cycleGroupClosedPushforward D p hp E.1 E.2 k,
+      ← properCyclePushforward_ι_eq_cycleGroupClosedPushforward D p' hp' E'.1 E'.2 k,
+      properCyclePushforward_comp D (E'.1.ι ≫ p') (E.1.ι ≫ p) p hE' hE hp hgB rfl hgP hEι,
+      properCyclePushforward_comp D (E'.1.ι ≫ p') p' p hE' hp' hp rfl hfbase hE'ι hf]
+    exact properCyclePushforward_congr D (E'.1.ι ≫ p') hE' p hp
       (pullbackVanishingLocusProjection_comm D p hp p' hp' f L s hL) _ _ _ _ k γ
   rw [map_sub, cycleGroupClosedPushforward_sectionGysin_eq D p hp L s hL k, hrhs, ← neg_sub]
   refine IsRationallyEquivalentToZeroWithinCanonical.neg
     (IsRationallyEquivalentToZeroWithinCanonical.mono
       (isRationallyEquivalentToZeroWithinCanonical_properPushforward_firstChernCapCycleMap_sub D
         hp' hp hfbase hf k _ _ α'
-        (fun W' => if W'.subspace ≤ E'.val then subspacePointSet D.site D.base D.base_mem X
+        (fun W' => if W'.subspace ≤ E'.1 then subspacePointSet D.site D.base D.base_mem X
             (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
               (D.isDecentSpace_of_isGood p hp) f.hom W').subspace else ∅)
         (fun W' => by
@@ -353,16 +349,16 @@ theorem chowClassCanonical_gysin_properPushforward_eq_of_defects
           · exact Set.empty_subset _)
         (fun W' hW' => ?_)) ?_)
   · dsimp only
-    by_cases hle' : W'.subspace ≤ E'.val
-    · rw [ite_eq_left hle']
-      exact hle W' (α'.property.2 W' hW') hle' _
-    · rw [ite_eq_right hle', hnot W' (α'.property.2 W' hW') hle', smul_zero]
+    by_cases hle' : W'.subspace ≤ E'.1
+    · rw [if_pos hle']
+      exact hle W' (α'.2.2 W' hW') hle' _
+    · rw [if_neg hle', hnot W' (α'.2.2 W' hW') hle', smul_zero]
       exact isRationallyEquivalentToZeroWithinCanonical_zero D p hp k ∅
   · refine Set.iUnion_subset fun j => ?_
     dsimp only
     split_ifs with hle'
     · exact subspacePointSet_mono_of_le D (closureImage_le_of_le D p hp f.hom E E' g
-        (pullbackVanishingLocusProjection_comm D p hp p' hp' f L s hL) j.val hle')
+        (pullbackVanishingLocusProjection_comm D p hp p' hp' f L s hL) j.1 hle')
     · exact Set.empty_subset _
 
 end Reduction

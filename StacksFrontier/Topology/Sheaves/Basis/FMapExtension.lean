@@ -265,7 +265,7 @@ noncomputable def appOnBasis
   refine F.property.amalgamateOfArrows
     (S := (Opens.comap f.hom) V)
     (I := {U : Opens X // U ∈ BX ∧ U ≤ (Opens.comap f.hom) V})
-    (X := fun U => U.val)
+    (X := fun U => U.1)
     (f := fun ⟨_, _, hfU⟩ => homOfLE hfU)
     ?_
     (fun ⟨U, hU, hfU⟩ => Φ.φ V hV U hU hfU)
@@ -297,7 +297,7 @@ lemma appOnBasis_restrict
       = Φ.φ V hV U hU hfU := by
   unfold appOnBasis
   exact F.property.amalgamateOfArrows_map
-    (X := fun U : {U : Opens X // U ∈ BX ∧ U ≤ (Opens.comap f.hom) V} => U.val)
+    (X := fun U : {U : Opens X // U ∈ BX ∧ U ≤ (Opens.comap f.hom) V} => U.1)
     (f := fun ⟨_, _, hfU⟩ => homOfLE hfU) _
     (fun ⟨U, hU, hfU⟩ => Φ.φ V hV U hU hfU) _ ⟨U, hU, hfU⟩
 
@@ -342,10 +342,10 @@ noncomputable def basisNatTrans
     (inducedFunctor (Subtype.val : ↥BY → Opens Y)).op ⋙ G.obj ⟶
       (inducedFunctor (Subtype.val : ↥BY → Opens Y)).op ⋙
         ((TopCat.Sheaf.pushforward C f).obj F).obj where
-  app V := appOnBasis hBX Φ V.unop.val V.unop.property
+  app V := appOnBasis hBX Φ V.unop.1 V.unop.2
   naturality V V' i := by
-    have hle : V'.unop.val ≤ V.unop.val := leOfHom i.unop.hom
-    exact appOnBasis_naturality hBX Φ V.unop.val V'.unop.val V.unop.property V'.unop.property hle
+    have hle : V'.unop.1 ≤ V.unop.1 := leOfHom i.unop.hom
+    exact appOnBasis_naturality hBX Φ V.unop.1 V'.unop.1 V.unop.2 V'.unop.2 hle
 
 /-- The existence part of Stacks 009X. -/
 lemma exists_fmap_extending
@@ -367,7 +367,7 @@ lemma exists_fmap_extending
     TopCat.Sheaf.extend_hom_app G.obj
       ((TopCat.Sheaf.pushforward C f).obj F) hBY_range α ⟨V, hV⟩
   rw [hext]
-  change Φ.φ V hV U hU hfU = appOnBasis hBX Φ V hV ≫ F.obj.map (homOfLE hfU).op
+  show Φ.φ V hV U hU hfU = appOnBasis hBX Φ V hV ≫ F.obj.map (homOfLE hfU).op
   rw [appOnBasis_restrict hBX Φ V hV U hU hfU]
 
 end Existence

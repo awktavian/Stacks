@@ -78,6 +78,9 @@ pattern.  This is the idiom recorded in the implementation notes of
 
 @[expose] public section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
+
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open Stacks.RingedSpace (pullbackFunctor commStalkGermMap commStalkBaseChange
@@ -107,7 +110,8 @@ theorem psiEquiv_comp_baseChange_toLoc (r : A) (N : Type u) [AddCommGroup N] [Mo
         (LinearMap.baseChange B (EtaPow.toLoc r N)) =
       EtaPow.toLoc (algebraMap A B r) (B ⊗[A] N) := by
   refine LinearMap.ext fun z => ?_
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp
   | tmul c m =>
       have hc : (c ⊗ₜ[A] (EtaPow.toLoc r N m) : B ⊗[A] EtaPow.Loc r N) =
           c • ((1 : B) ⊗ₜ[A] (EtaPow.toLoc r N m)) := by

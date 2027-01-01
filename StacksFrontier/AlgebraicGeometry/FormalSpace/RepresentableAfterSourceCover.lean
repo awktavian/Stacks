@@ -76,21 +76,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 private theorem isOpenImmersion_map_openSubobjectHom (T : BigFppfOver B S hS)
     (a : ((BigFppfOver.toScheme B S hS).obj T).affineOpens) :
     AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map
-      (Space.openSubobjectHom B S hS T a.val.ι inferInstance)) := by
+      (Space.openSubobjectHom B S hS T a.1.ι inferInstance)) := by
   rw [Space.toScheme_map_openSubobjectHom]
-  exact (inferInstance : AlgebraicGeometry.IsOpenImmersion a.val.ι)
+  exact (inferInstance : AlgebraicGeometry.IsOpenImmersion a.1.ι)
 
 /-- The affine opens of an object `T` of the site, pulled back along `z : W ⟶ T`, cover `W`. -/
 theorem ofArrows_pullback_affineOpens_mem {W T : BigFppfOver B S hS} (z : W ⟶ T) :
     Sieve.ofArrows
       (fun a : ((BigFppfOver.toScheme B S hS).obj T).affineOpens ↦
-        pullback (Space.openSubobjectHom B S hS T a.val.ι inferInstance) z)
-      (fun a ↦ pullback.snd (Space.openSubobjectHom B S hS T a.val.ι inferInstance) z) ∈
+        pullback (Space.openSubobjectHom B S hS T a.1.ι inferInstance) z)
+      (fun a ↦ pullback.snd (Space.openSubobjectHom B S hS T a.1.ι inferInstance) z) ∈
       BigFppfOver.topology B S hS W := by
   let A := BigFppfOver.toScheme B S hS
-  let k (a : (A.obj T).affineOpens) := Space.openSubobjectHom B S hS T a.val.ι inferInstance
-  have hk (a : (A.obj T).affineOpens) : A.map (k a) = a.val.ι :=
-    Space.toScheme_map_openSubobjectHom B S hS T a.val.ι _
+  let k (a : (A.obj T).affineOpens) := Space.openSubobjectHom B S hS T a.1.ι inferInstance
+  have hk (a : (A.obj T).affineOpens) : A.map (k a) = a.1.ι :=
+    Space.toScheme_map_openSubobjectHom B S hS T a.1.ι _
   have hr (a : (A.obj T).affineOpens) : AlgebraicGeometry.IsOpenImmersion
       (pullback.snd (k a) z).left.hom :=
     MorphismProperty.of_isPullback ((IsPullback.of_hasPullback (k a) z).map A)
@@ -134,16 +134,16 @@ theorem isAlgebraicSpaceULift_of_etaleFamily
   let A := AlgebraicGeometry.BigFppfOver.toScheme B S hS
   let K := Σ i, (A.obj (Ui i)).affineOpens
   let V : K → C := fun p =>
-    AlgebraicGeometry.Space.openSubobject B S hS (Ui p.1) p.2.val.ι inferInstance
+    AlgebraicGeometry.Space.openSubobject B S hS (Ui p.1) p.2.1.ι inferInstance
   let k : ∀ p : K, V p ⟶ Ui p.1 := fun p =>
-    AlgebraicGeometry.Space.openSubobjectHom B S hS (Ui p.1) p.2.val.ι inferInstance
+    AlgebraicGeometry.Space.openSubobjectHom B S hS (Ui p.1) p.2.1.ι inferInstance
   have hgk (p : K) : (AlgebraicGeometry.Space.etaleOnSite B S hS).relative Yo
       (Yo.map (k p) ≫ gi p.1) := by
     have := isOpenImmersion_map_openSubobjectHom B S hS (Ui p.1) p.2
     exact MorphismProperty.comp_mem _ _ _
       (AlgebraicGeometry.Space.relative_uliftYoneda_map B S hS _ (k p) inferInstance) (hgi p.1)
   refine isAlgebraicSpaceULift_of_affineEtaleFamily B S hS X U t' ht' V
-    (fun p => p.2.property) (fun p => Yo.map (k p) ≫ gi p.1) hgk ?_
+    (fun p => p.2.2) (fun p => Yo.map (k p) ≫ gi p.1) hgk ?_
   refine J.transitive hcov _ fun W g hg ↦ ?_
   simp only [iSup, Sieve.sSup_apply, Set.mem_range] at hg
   obtain ⟨_, ⟨i, rfl⟩, z, hz⟩ := hg
@@ -156,7 +156,7 @@ theorem isAlgebraicSpaceULift_of_etaleFamily
     (?_ : Presheaf.imageSieve (Yo.map (k ⟨i, a⟩) ≫ gi i) (uliftYonedaEquiv t')
       (pullback.snd (k ⟨i, a⟩) zz ≫ g))
   refine ⟨ULift.up (pullback.fst (k ⟨i, a⟩) zz), ?_⟩
-  change (gi i).app (op (Limits.pullback (k ⟨i, a⟩) zz))
+  show (gi i).app (op (Limits.pullback (k ⟨i, a⟩) zz))
     (ULift.up (pullback.fst (k ⟨i, a⟩) zz ≫ k ⟨i, a⟩)) = _
   rw [pullback.condition, op_comp, Functor.map_comp, types_comp_apply, ← hz]
   exact NatTrans.naturality_apply (gi i) (pullback.snd (k ⟨i, a⟩) zz).op z

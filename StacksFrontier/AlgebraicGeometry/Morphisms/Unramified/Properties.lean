@@ -133,7 +133,7 @@ public theorem quasiFiniteAt_of_unramifiedAt (f : X ⟶ S) {x : X} (h : Unramifi
   refine ⟨⟨⟨V, hV⟩, ⟨U, hU⟩, hxU, e, hft⟩, ?_⟩
   have hcomap : (hV.primeIdealOf ⟨f x, e hxU⟩).asIdeal =
       Ideal.comap (f.appLE V U e).hom (hU.primeIdealOf ⟨x, hxU⟩).asIdeal :=
-    congr($(IsAffineOpen.comap_primeIdealOf_appLE V hV U hU e hxU).asIdeal).symm
+    congr($(IsAffineOpen.comap_primeIdealOf_appLE V hV U hU e hxU).1).symm
   have hiso := IsAffineOpen.arrowStalkMapIso f V hV U hU e hxU
   have hess : (f.stalkMap x).hom.EssFiniteType :=
     (RingHom.EssFiniteType.respectsIso.arrow_mk_iso_iff hiso).mpr <|
@@ -173,7 +173,7 @@ private lemma algebraUnramified_iff_ringHom {R T : Type u} [CommRing R] [CommRin
     letI : Algebra R T := g.toAlgebra
     Algebra.Unramified R T ↔ (g.FiniteType ∧ g.FormallyUnramified) := by
   let : Algebra R T := g.toAlgebra
-  change Algebra.Unramified R T ↔
+  show Algebra.Unramified R T ↔
     (RingHom.FiniteType (algebraMap R T) ∧ RingHom.FormallyUnramified (algebraMap R T))
   rw [RingHom.finiteType_algebraMap, RingHom.formallyUnramified_algebraMap]
   exact ⟨fun h => ⟨h.finiteType, h.formallyUnramified⟩, fun h => ⟨h.2, h.1⟩⟩
@@ -183,7 +183,7 @@ private lemma algebraGUnramified_iff_ringHom {R T : Type u} [CommRing R] [CommRi
     letI : Algebra R T := g.toAlgebra
     Algebra.GUnramified R T ↔ (g.FinitePresentation ∧ g.FormallyUnramified) := by
   let : Algebra R T := g.toAlgebra
-  change Algebra.GUnramified R T ↔
+  show Algebra.GUnramified R T ↔
     (RingHom.FinitePresentation (algebraMap R T) ∧ RingHom.FormallyUnramified (algebraMap R T))
   rw [RingHom.finitePresentation_algebraMap, RingHom.formallyUnramified_algebraMap]
   exact ⟨fun h => ⟨h.finitePresentation, h.formallyUnramified⟩, fun h => ⟨h.2, h.1⟩⟩

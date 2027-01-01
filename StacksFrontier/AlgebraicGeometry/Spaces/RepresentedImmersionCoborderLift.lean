@@ -209,7 +209,7 @@ theorem immersionCoborderLiftLeft_comp_left (j : R ⟶ V)
         (openSubHom V ((BigFppfOver.toScheme B S hS).map j).coborderRange).left = j.left := by
   apply B.inclusion.map_injective
   rw [B.inclusion.map_comp]
-  change _ ≫ (BigFppfOver.toScheme B S hS).map
+  show _ ≫ (BigFppfOver.toScheme B S hS).map
       (openSubHom V ((BigFppfOver.toScheme B S hS).map j).coborderRange) =
     (BigFppfOver.toScheme B S hS).map j
   rw [toScheme_map_openSubHom]
@@ -326,7 +326,7 @@ theorem range_pointsMap_ι_immersionAmbient_eq_openSubHom_coborder (j : R ⟶ V)
         (immersionAmbient B S hS (isAlgebraicSpace_yoneda B S hS V)
             (isAlgebraicSpace_yoneda B S hS R) (yoneda.map j)
             ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS
-              (@AlgebraicGeometry.IsImmersion.{u} : MorphismProperty Scheme.{u}) j).2 hj)).obj
+              (@AlgebraicGeometry.IsImmersion.{u} : MorphismProperty Scheme.{u}) j).2 hj)).1
         (boundaryComplement B S hS (yoneda.obj V)
           (Set.range (pointsMap B S hS (yoneda.obj R) (yoneda.map j)))).ι) =
       Set.range (pointsMap B S hS (yoneda.obj (immersionCoborderObj B S hS j))

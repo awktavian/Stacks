@@ -100,8 +100,6 @@ projections of `AlgebraicGeometry.Space.smallEtaleRingedSite`, which is the patt
   [Tag 01V1](https://stacks.math.columbia.edu/tag/01V1), the two statements for schemes.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -128,26 +126,23 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The `𝒪_F`-modules on the small étale site of an algebraic space have binary biproducts:
 the category is preadditive and has binary products. -/
-theorem smallEtaleModules_hasBinaryBiproducts
+instance smallEtaleModules_hasBinaryBiproducts
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) :
     HasBinaryBiproducts (Modules.{u, u} B S hS F hF) :=
   HasBinaryBiproducts.of_hasBinaryProducts
-
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleModules_hasBinaryBiproducts
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS}
 
 /-- A morphism of `𝒪_X`-modules on the small étale site of an algebraic space which is
 bijective on the sections over every étale chart is an isomorphism. -/
-theorem isIso_of_bijective_app {M N : Modules.{u, u} B S hS X.obj X.property} (c : M ⟶ N)
-    (hbij : ∀ U : (SmallEtale B S hS X.obj)ᵒᵖ, Function.Bijective (c.val.app U).hom) :
+theorem isIso_of_bijective_app {M N : Modules.{u, u} B S hS X.1 X.2} (c : M ⟶ N)
+    (hbij : ∀ U : (SmallEtale B S hS X.1)ᵒᵖ, Function.Bijective (c.val.app U).hom) :
     IsIso c := by
   rw [← isIso_iff_of_reflects_iso c
       (SheafOfModules.toSheaf
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.obj X.property).O))),
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))),
     ← isIso_iff_of_reflects_iso _
-      (sheafToPresheaf (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u}),
+      (sheafToPresheaf (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}),
     NatTrans.isIso_iff_isIso_app]
   intro U
   rw [ConcreteCategory.isIso_iff_bijective]
@@ -168,7 +163,7 @@ def IsEtaleLocalBaseChangeMap (g' : X' ⟶ X) (p' : X' ⟶ Y') (p : X ⟶ Y) (g 
     (_h : IsPullback g' p' p g)
     (c : (modulePullback B S hS g').obj (sheafOfDifferentials B S hS p) ⟶
       sheafOfDifferentials B S hS p') : Prop :=
-  ∀ U : (SmallEtale B S hS X'.obj)ᵒᵖ,
+  ∀ U : (SmallEtale B S hS X'.1)ᵒᵖ,
     ∃ (Z' Z W' W : Scheme.{u}) (k : Z' ⟶ Z) (r' : Z' ⟶ W') (r : Z ⟶ W) (l : W' ⟶ W)
       (hk : IsPullback k r' r l) (V : Z'.Opens)
       (α : ((modulePullback B S hS g').obj (sheafOfDifferentials B S hS p)).val.obj U ≃+
@@ -187,7 +182,7 @@ def IsEtaleLocalFibreProductMap {W T : AlgebraicSpaces B S hS} (p : W ⟶ X) (q 
     (c : ((modulePullback B S hS p).obj (sheafOfDifferentials B S hS f) ⊞
         (modulePullback B S hS q).obj (sheafOfDifferentials B S hS g)) ⟶
       sheafOfDifferentials B S hS (p ≫ f)) : Prop :=
-  ∀ U : (SmallEtale B S hS W.obj)ᵒᵖ,
+  ∀ U : (SmallEtale B S hS W.1)ᵒᵖ,
     ∃ (Z Z₁ Z₂ Zb : Scheme.{u}) (k₁ : Z ⟶ Z₁) (k₂ : Z ⟶ Z₂) (r₁ : Z₁ ⟶ Zb) (r₂ : Z₂ ⟶ Zb)
       (hk : IsPullback k₁ k₂ r₁ r₂) (V : Z.Opens)
       (α : (((modulePullback B S hS p).obj (sheafOfDifferentials B S hS f) ⊞

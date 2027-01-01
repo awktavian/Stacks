@@ -35,7 +35,7 @@ variable {F : Type u₁} [Category.{v₁} F]
 variable (p : F ⥤ ArtinianLocalAlgCat.{u, w, w} Λ k)
 variable (U : ArtinianLocalAlgCat.{u, w, w} Λ k ⥤ Type uU)
 variable (f : BasedFunctor
-    (BasedCategory.ofFunctor (Functor.Elements.π U))
+    (BasedCategory.ofFunctor (CategoryOfElements.π U))
     (BasedCategory.ofFunctor p))
 
 /-- The canonical quotient morphism associated to a smooth presentation is an equivalence if
@@ -46,7 +46,7 @@ theorem presentationMorphism_isEquivalence_of_isSmooth_of_fiber_essSurj
     (hf : IsSmooth f)
     (h₀ : (fiberFunctor f (residueFieldObject Λ k)).EssSurj) :
     (presentationMorphism p U f.toFunctor f.w
-      (presentationGroupoid p U f.toFunctor f.w hp)).val.IsEquivalence :=
+      (presentationGroupoid p U f.toFunctor f.w hp)).1.IsEquivalence :=
   (presentationMorphism_isEquivalence_iff p U f.toFunctor f.w
       (presentationGroupoid p U f.toFunctor f.w hp) hp).2
     (essSurj_of_isSmooth_of_fiber_essSurj f hp hf h₀)

@@ -179,10 +179,6 @@ search exhausts the `synthInstance` budget.
 * [Stacks Project, Tag 02UX](https://stacks.math.columbia.edu/tag/02UX)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -197,7 +193,7 @@ abbrev Chain : Type u := Topology.WithLowerSet (ULift.{u} ℕ)
 
 /-- The open subset `{i | i ≤ n}` of `Chain`. -/
 def basicOpen (n : ℕ) : Opens Chain.{u} :=
-  ⟨Set.Iic (ULift.up n), Topology.IsLowerSet.isOpen_iff_isLowerSet.2 (IsLowerSet.Iic _)⟩
+  ⟨Set.Iic (ULift.up n), Topology.IsLowerSet.isOpen_iff_isLowerSet.2 (isLowerSet_Iic _)⟩
 
 /-- A point `x` of `Chain` lies in `basicOpen n` if and only if `x ≤ n`. -/
 @[simp]
@@ -248,7 +244,7 @@ lemma eq_bot_or_eq_top_or_eq_basicOpen (W : Opens Chain.{u}) :
   · refine Or.inl (Opens.ext (Set.eq_empty_iff_forall_notMem.2 fun x hx => ?_))
     exact absurd ((hmem_iff x).1 hx) (by omega)
   · refine Or.inr (Or.inr ⟨Nat.find hex - 1, Opens.ext (Set.ext fun x => ?_)⟩)
-    change x ∈ W ↔ x.down ≤ Nat.find hex - 1
+    show x ∈ W ↔ x.down ≤ Nat.find hex - 1
     exact (hmem_iff x).trans (by omega)
 
 /-! ### A basis of quasi-compact opens, and the failure of quasi-compactness -/
@@ -300,8 +296,8 @@ abbrev Index (W : Opens Chain.{u}) : Type := {n : ℕ // basicOpen.{u} n ≤ W}
 
 /-- The compatible families of elements of `A` indexed by the basic opens contained in `W`.
 This is the group of sections over `W` of the sheaf attached to the inverse system `A`. -/
-def towerSections (W : Opens Chain.{u}) : AddSubgroup (∀ n : Index.{u} W, A.obj (op n.val)) where
-  carrier := {s | ∀ (m n : Index.{u} W) (h : m.val ≤ n.val), trans A h (s n) = s m}
+def towerSections (W : Opens Chain.{u}) : AddSubgroup (∀ n : Index.{u} W, A.obj (op n.1)) where
+  carrier := {s | ∀ (m n : Index.{u} W) (h : m.1 ≤ n.1), trans A h (s n) = s m}
   add_mem' {s t} hs ht m n h := by
     change trans A h (s n + t n) = s m + t m
     rw [map_add, hs m n h, ht m n h]
@@ -316,8 +312,8 @@ def towerSections (W : Opens Chain.{u}) : AddSubgroup (∀ n : Index.{u} W, A.ob
 def towerPresheaf : (Opens Chain.{u})ᵒᵖ ⥤ AddCommGrpCat.{u} where
   obj W := AddCommGrpCat.of (towerSections A W.unop)
   map {_ _} f := AddCommGrpCat.ofHom
-    { toFun := fun s => ⟨fun n => s.val ⟨n.val, le_trans n.property (leOfHom f.unop)⟩,
-        fun m n h => s.property ⟨m.val, _⟩ ⟨n.val, _⟩ h⟩
+    { toFun := fun s => ⟨fun n => s.1 ⟨n.1, le_trans n.2 (leOfHom f.unop)⟩,
+        fun m n h => s.2 ⟨m.1, _⟩ ⟨n.1, _⟩ h⟩
       map_zero' := rfl
       map_add' _ _ := rfl }
   map_id _ := rfl
@@ -328,11 +324,11 @@ set. -/
 @[simp]
 lemma towerPresheaf_map_apply_coe {W W' : (Opens Chain.{u})ᵒᵖ} (f : W ⟶ W')
     (s : towerSections A W.unop) (n : Index.{u} W'.unop) :
-    (((towerPresheaf A).map f) s).val n = s.val ⟨n.val, le_trans n.property (leOfHom f.unop)⟩ := rfl
+    (((towerPresheaf A).map f) s).1 n = s.1 ⟨n.1, le_trans n.2 (leOfHom f.unop)⟩ := rfl
 
 /-- Sections of `towerPresheaf A` over an open `W` are determined by their coordinates. -/
 lemma towerSections_ext {W : Opens Chain.{u}} {s t : towerSections A W}
-    (h : ∀ n : Index.{u} W, s.val n = t.val n) : s = t :=
+    (h : ∀ n : Index.{u} W, s.1 n = t.1 n) : s = t :=
   Subtype.ext (funext h)
 
 /-- **The presheaf of compatible families is a sheaf.** A basic open contained in a union of
@@ -345,27 +341,27 @@ lemma isSheaf_towerPresheaf :
   intro ι V sf hsf
   -- The coordinates of the given sections agree wherever two of them are both defined.
   have hwd : ∀ (k : ℕ) (i j : ι) (hi : basicOpen.{u} k ≤ V i) (hj : basicOpen.{u} k ≤ V j),
-      (sf i).val ⟨k, hi⟩ = (sf j).val ⟨k, hj⟩ := by
+      (sf i).1 ⟨k, hi⟩ = (sf j).1 ⟨k, hj⟩ := by
     intro k i j hi hj
-    have h2 : (((towerPresheaf A).map (Opens.infLELeft (V i) (V j)).op) (sf i)).val
+    have h2 : (((towerPresheaf A).map (Opens.infLELeft (V i) (V j)).op) (sf i)).1
           ⟨k, le_inf hi hj⟩ =
-        (((towerPresheaf A).map (Opens.infLERight (V i) (V j)).op) (sf j)).val
+        (((towerPresheaf A).map (Opens.infLERight (V i) (V j)).op) (sf j)).1
           ⟨k, le_inf hi hj⟩ := by
       rw [hsf i j]
     exact h2
-  have hchoice : ∀ n : Index.{u} (⨆ i, V i), ∃ i, basicOpen.{u} n.val ≤ V i :=
-    fun n => exists_basicOpen_le_of_le_iSup V n.property
+  have hchoice : ∀ n : Index.{u} (⨆ i, V i), ∃ i, basicOpen.{u} n.1 ≤ V i :=
+    fun n => exists_basicOpen_le_of_le_iSup V n.2
   choose idx hidx using hchoice
-  refine ⟨⟨fun n => (sf (idx n)).val ⟨n.val, hidx n⟩, fun m n h => ?_⟩, fun i => ?_, fun t ht => ?_⟩
-  · have hle : basicOpen.{u} m.val ≤ V (idx n) := le_trans (monotone_basicOpen h) (hidx n)
-    rw [(sf (idx n)).property ⟨m.val, hle⟩ ⟨n.val, hidx n⟩ h]
-    exact hwd m.val (idx n) (idx m) hle (hidx m)
+  refine ⟨⟨fun n => (sf (idx n)).1 ⟨n.1, hidx n⟩, fun m n h => ?_⟩, fun i => ?_, fun t ht => ?_⟩
+  · have hle : basicOpen.{u} m.1 ≤ V (idx n) := le_trans (monotone_basicOpen h) (hidx n)
+    rw [(sf (idx n)).2 ⟨m.1, hle⟩ ⟨n.1, hidx n⟩ h]
+    exact hwd m.1 (idx n) (idx m) hle (hidx m)
   · refine towerSections_ext A fun k => ?_
-    have hle : basicOpen.{u} k.val ≤ ⨆ i, V i := le_trans k.property (le_iSup V i)
-    exact hwd k.val (idx ⟨k.val, hle⟩) i (hidx ⟨k.val, hle⟩) k.property
+    have hle : basicOpen.{u} k.1 ≤ ⨆ i, V i := le_trans k.2 (le_iSup V i)
+    exact hwd k.1 (idx ⟨k.1, hle⟩) i (hidx ⟨k.1, hle⟩) k.2
   · refine towerSections_ext A fun n => ?_
-    have h3 : (((towerPresheaf A).map (Opens.leSupr V (idx n)).op) t).val ⟨n.val, hidx n⟩ =
-        (sf (idx n)).val ⟨n.val, hidx n⟩ := by rw [ht (idx n)]
+    have h3 : (((towerPresheaf A).map (Opens.leSupr V (idx n)).op) t).1 ⟨n.1, hidx n⟩ =
+        (sf (idx n)).1 ⟨n.1, hidx n⟩ := by rw [ht (idx n)]
     exact h3
 
 /-- The sheaf attached to an inverse system of abelian groups. -/
@@ -384,28 +380,27 @@ lemma trans_refl (n : ℕ) : trans A (le_refl n) = 𝟙 (A.obj (op n)) := A.map_
 /-- The section of `towerSheaf A` over the basic open `U k` determined by an element of `Aₖ`:
 its coordinate at `n ≤ k` is the image of the element under the transition map. -/
 def mkBasicOpenSection (k : ℕ) (a : A.obj (op k)) : towerSections A (basicOpen.{u} k) :=
-  ⟨fun n => trans A (basicOpen_le_basicOpen_iff.1 n.property) a, fun m n h => by
+  ⟨fun n => trans A (basicOpen_le_basicOpen_iff.1 n.2) a, fun m n h => by
     have := ConcreteCategory.congr_hom
-      (trans_comp_trans A h (basicOpen_le_basicOpen_iff.1 n.property)) a
+      (trans_comp_trans A h (basicOpen_le_basicOpen_iff.1 n.2)) a
     simpa using this⟩
 
 /-- The coordinate at `n ≤ k` of `mkBasicOpenSection A k a` is the image of `a` under the
 transition map `Aₖ ⟶ Aₙ`. -/
 @[simp]
 lemma mkBasicOpenSection_coe (k : ℕ) (a : A.obj (op k)) (n : Index.{u} (basicOpen.{u} k)) :
-    (mkBasicOpenSection A k a).val n = trans A (basicOpen_le_basicOpen_iff.1 n.property) a := rfl
+    (mkBasicOpenSection A k a).1 n = trans A (basicOpen_le_basicOpen_iff.1 n.2) a := rfl
 
 /-- Evaluating a section over `U k` at the index `k` recovers the element it came from. -/
 lemma mkBasicOpenSection_eval (k : ℕ) (a : A.obj (op k)) :
-    (mkBasicOpenSection A k a).val ⟨k, le_rfl⟩ = a := by
+    (mkBasicOpenSection A k a).1 ⟨k, le_rfl⟩ = a := by
   have : trans A (le_refl k) a = a := by rw [trans_refl]; rfl
   exact this
 
 /-- A section over `U k` is the one determined by its coordinate at `k`. -/
 lemma eq_mkBasicOpenSection (k : ℕ) (s : towerSections A (basicOpen.{u} k)) :
-    s = mkBasicOpenSection A k (s.val ⟨k, le_rfl⟩) :=
-  towerSections_ext A fun n =>
-    (s.property n ⟨k, le_rfl⟩ (basicOpen_le_basicOpen_iff.1 n.property)).symm
+    s = mkBasicOpenSection A k (s.1 ⟨k, le_rfl⟩) :=
+  towerSections_ext A fun n => (s.2 n ⟨k, le_rfl⟩ (basicOpen_le_basicOpen_iff.1 n.2)).symm
 
 end Tower
 
@@ -424,16 +419,15 @@ lemma trans_naturality {m n : ℕ} (h : m ≤ n) (a : A.obj (op n)) :
 systems. -/
 def towerPresheafMap : towerPresheaf A ⟶ towerPresheaf B where
   app W := AddCommGrpCat.ofHom
-    { toFun := fun s => ⟨fun n => f.app (op n.val) (s.val n), fun m n h => by
-        rw [← trans_naturality f h (s.val n), s.property m n h]⟩
+    { toFun := fun s => ⟨fun n => f.app (op n.1) (s.1 n), fun m n h => by
+        rw [← trans_naturality f h (s.1 n), s.2 m n h]⟩
       map_zero' := by
         refine towerSections_ext B fun n => ?_
-        change f.app (op n.val) 0 = 0
+        change f.app (op n.1) 0 = 0
         rw [map_zero]
       map_add' s t := by
         refine towerSections_ext B fun n => ?_
-        change f.app (op n.val) (s.val n + t.val n) =
-          f.app (op n.val) (s.val n) + f.app (op n.val) (t.val n)
+        change f.app (op n.1) (s.1 n + t.1 n) = f.app (op n.1) (s.1 n) + f.app (op n.1) (t.1 n)
         rw [map_add] }
   naturality _ _ _ := rfl
 
@@ -441,7 +435,7 @@ def towerPresheafMap : towerPresheaf A ⟶ towerPresheaf B where
 @[simp]
 lemma towerPresheafMap_app_coe (W : (Opens Chain.{u})ᵒᵖ) (s : towerSections A W.unop)
     (n : Index.{u} W.unop) :
-    (((towerPresheafMap f).app W) s).val n = f.app (op n.val) (s.val n) := rfl
+    (((towerPresheafMap f).app W) s).1 n = f.app (op n.1) (s.1 n) := rfl
 
 /-- The morphism of sheaves attached to a morphism of inverse systems. -/
 def towerSheafMap : towerSheaf A ⟶ towerSheaf B := ⟨towerPresheafMap f⟩
@@ -455,17 +449,17 @@ lemma isLocallySurjective_towerPresheafMap
   imageSieve_mem {W} x := by
     rw [Opens.mem_grothendieckTopology]
     intro p hp
-    obtain ⟨b, hb⟩ := hf p.down (x.val ⟨p.down, basicOpen_le_of_mem hp⟩)
+    obtain ⟨b, hb⟩ := hf p.down (x.1 ⟨p.down, basicOpen_le_of_mem hp⟩)
     refine ⟨basicOpen.{u} p.down, homOfLE (basicOpen_le_of_mem hp),
       ⟨mkBasicOpenSection A p.down b, towerSections_ext B fun n => ?_⟩, self_mem_basicOpen p⟩
-    have hn : basicOpen.{u} n.val ≤ basicOpen.{u} p.down := n.property
-    have hnp : n.val ≤ p.down := basicOpen_le_basicOpen_iff.1 hn
+    have hn : basicOpen.{u} n.1 ≤ basicOpen.{u} p.down := n.2
+    have hnp : n.1 ≤ p.down := basicOpen_le_basicOpen_iff.1 hn
     have hL : (((towerPresheafMap f).app (op (basicOpen.{u} p.down)))
-          (mkBasicOpenSection A p.down b)).val n = f.app (op n.val) (trans A hnp b) := rfl
-    have hR : (((towerPresheaf B).map (homOfLE (basicOpen_le_of_mem hp)).op) x).val n =
-        x.val ⟨n.val, le_trans hn (basicOpen_le_of_mem hp)⟩ := rfl
+          (mkBasicOpenSection A p.down b)).1 n = f.app (op n.1) (trans A hnp b) := rfl
+    have hR : (((towerPresheaf B).map (homOfLE (basicOpen_le_of_mem hp)).op) x).1 n =
+        x.1 ⟨n.1, le_trans hn (basicOpen_le_of_mem hp)⟩ := rfl
     rw [hL, hR, trans_naturality f, hb]
-    exact x.property ⟨n.val, le_trans hn (basicOpen_le_of_mem hp)⟩
+    exact x.2 ⟨n.1, le_trans hn (basicOpen_le_of_mem hp)⟩
       ⟨p.down, basicOpen_le_of_mem hp⟩ hnp
 
 /-- A morphism of inverse systems surjective in every degree induces an epimorphism of sheaves
@@ -501,18 +495,18 @@ def sheafTower : ℕᵒᵖ ⥤ AddCommGrpCat.{u} where
 /-- The comparison map `ℱ(W) ⟶ lim_{Uₙ ⊆ W} ℱ(Uₙ)`: restriction to the basic opens inside `W`. -/
 def towerComparison : F.obj ⟶ towerPresheaf (sheafTower F) where
   app W := AddCommGrpCat.ofHom
-    { toFun := fun s => ⟨fun n => F.obj.map (homOfLE n.property).op s, fun m n h =>
-        ConcreteCategory.congr_hom (map_comp_map F (monotone_basicOpen h) n.property) s⟩
+    { toFun := fun s => ⟨fun n => F.obj.map (homOfLE n.2).op s, fun m n h =>
+        ConcreteCategory.congr_hom (map_comp_map F (monotone_basicOpen h) n.2) s⟩
       map_zero' := towerSections_ext _ fun _ => map_zero _
       map_add' s t := towerSections_ext _ fun _ => map_add _ s t }
   naturality _ _ f := by
     refine AddCommGrpCat.ext fun s => towerSections_ext _ fun n => ?_
-    exact ConcreteCategory.congr_hom (map_comp_map F n.property (leOfHom f.unop)) s
+    exact ConcreteCategory.congr_hom (map_comp_map F n.2 (leOfHom f.unop)) s
 
 /-- The basic opens of the points of an open `W` of `Chain` cover `W`. -/
 lemma iSup_basicOpen_eq (W : Opens Chain.{u}) :
-    (⨆ x : {x : Chain.{u} // x ∈ W}, basicOpen.{u} x.val.down) = W :=
-  le_antisymm (iSup_le fun x => basicOpen_le_of_mem x.property)
+    (⨆ x : {x : Chain.{u} // x ∈ W}, basicOpen.{u} x.1.down) = W :=
+  le_antisymm (iSup_le fun x => basicOpen_le_of_mem x.2)
     fun y hy => Opens.mem_iSup.2 ⟨⟨y, hy⟩, self_mem_basicOpen y⟩
 
 /-- **An abelian sheaf on `Chain` is the same thing as an inverse system of abelian groups.**
@@ -523,37 +517,37 @@ opens. In particular `Γ(X, ℱ) = lim ℱ(Uₙ)`. -/
 U_n; the clause `Γ(X, ℱ) = lim A_n` is globalSectionsAddEquiv"]
 lemma bijective_towerComparison_app (W : (Opens Chain.{u})ᵒᵖ) :
     Function.Bijective ((towerComparison F).app W) := by
-  have hiUV : ∀ x : {x : Chain.{u} // x ∈ W.unop}, basicOpen.{u} x.val.down ≤ W.unop :=
-    fun x => basicOpen_le_of_mem x.property
-  have hcover : W.unop ≤ ⨆ x : {x : Chain.{u} // x ∈ W.unop}, basicOpen.{u} x.val.down :=
+  have hiUV : ∀ x : {x : Chain.{u} // x ∈ W.unop}, basicOpen.{u} x.1.down ≤ W.unop :=
+    fun x => basicOpen_le_of_mem x.2
+  have hcover : W.unop ≤ ⨆ x : {x : Chain.{u} // x ∈ W.unop}, basicOpen.{u} x.1.down :=
     (iSup_basicOpen_eq W.unop).ge
   refine ⟨fun s t hst => ?_, fun y => ?_⟩
   · exact TopCat.Sheaf.eq_of_locally_eq' (X := chainSpace.{u}) (F := F)
-      (fun x : {x : Chain.{u} // x ∈ W.unop} => basicOpen.{u} x.val.down) W.unop
+      (fun x : {x : Chain.{u} // x ∈ W.unop} => basicOpen.{u} x.1.down) W.unop
       (fun x => homOfLE (hiUV x)) hcover s t fun x =>
-        congrArg (fun z : towerSections (sheafTower F) W.unop => z.val ⟨x.val.down, hiUV x⟩) hst
+        congrArg (fun z : towerSections (sheafTower F) W.unop => z.1 ⟨x.1.down, hiUV x⟩) hst
   · have hcompat : TopCat.Presheaf.IsCompatible (X := chainSpace.{u}) F.obj
-        (fun x : {x : Chain.{u} // x ∈ W.unop} => basicOpen.{u} x.val.down)
-        (fun x => y.val ⟨x.val.down, hiUV x⟩) := by
+        (fun x : {x : Chain.{u} // x ∈ W.unop} => basicOpen.{u} x.1.down)
+        (fun x => y.1 ⟨x.1.down, hiUV x⟩) := by
       intro x z
-      have hle : (basicOpen.{u} x.val.down ⊓ basicOpen.{u} z.val.down : Opens Chain.{u}) ≤
-          basicOpen.{u} (min x.val.down z.val.down) :=
+      have hle : (basicOpen.{u} x.1.down ⊓ basicOpen.{u} z.1.down : Opens Chain.{u}) ≤
+          basicOpen.{u} (min x.1.down z.1.down) :=
         fun _ hw => mem_basicOpen.2 (le_min hw.1 hw.2)
-      have hkW : basicOpen.{u} (min x.val.down z.val.down) ≤ W.unop :=
+      have hkW : basicOpen.{u} (min x.1.down z.1.down) ≤ W.unop :=
         le_trans (monotone_basicOpen (min_le_left _ _)) (hiUV x)
       -- Restricting `y` at `a` to `U (min a b)` agrees with its coordinate at `min a b`.
-      have key : ∀ a : {x : Chain.{u} // x ∈ W.unop}, ∀ h : min x.val.down z.val.down ≤ a.val.down,
-          F.obj.map (homOfLE (hle.trans (monotone_basicOpen h))).op (y.val ⟨a.val.down, hiUV a⟩) =
-            F.obj.map (homOfLE hle).op (y.val ⟨min x.val.down z.val.down, hkW⟩) := fun a h => by
-        rw [← y.property ⟨min x.val.down z.val.down, hkW⟩ ⟨a.val.down, hiUV a⟩ h]
+      have key : ∀ a : {x : Chain.{u} // x ∈ W.unop}, ∀ h : min x.1.down z.1.down ≤ a.1.down,
+          F.obj.map (homOfLE (hle.trans (monotone_basicOpen h))).op (y.1 ⟨a.1.down, hiUV a⟩) =
+            F.obj.map (homOfLE hle).op (y.1 ⟨min x.1.down z.1.down, hkW⟩) := fun a h => by
+        rw [← y.2 ⟨min x.1.down z.1.down, hkW⟩ ⟨a.1.down, hiUV a⟩ h]
         exact (ConcreteCategory.congr_hom (map_comp_map F hle (monotone_basicOpen h))
-          (y.val ⟨a.val.down, hiUV a⟩)).symm
+          (y.1 ⟨a.1.down, hiUV a⟩)).symm
       exact (key x (min_le_left _ _)).trans (key z (min_le_right _ _)).symm
     obtain ⟨s, hs, -⟩ := TopCat.Sheaf.existsUnique_gluing' (X := chainSpace.{u}) (F := F)
-      (fun x : {x : Chain.{u} // x ∈ W.unop} => basicOpen.{u} x.val.down) W.unop
-      (fun x => homOfLE (hiUV x)) hcover (fun x => y.val ⟨x.val.down, hiUV x⟩) hcompat
+      (fun x : {x : Chain.{u} // x ∈ W.unop} => basicOpen.{u} x.1.down) W.unop
+      (fun x => homOfLE (hiUV x)) hcover (fun x => y.1 ⟨x.1.down, hiUV x⟩) hcompat
     exact ⟨s, towerSections_ext _ fun n =>
-      hs ⟨ULift.up n.val, n.property (self_mem_basicOpen.{u} (ULift.up n.val))⟩⟩
+      hs ⟨ULift.up n.1, n.2 (self_mem_basicOpen (ULift.up n.1))⟩⟩
 
 /-- **`Γ(X, ℱ) = lim ℱ(Uₙ)`.** Global sections of an abelian sheaf on `Chain` are the inverse
 limit of its inverse system of sections over the basic opens. -/
@@ -629,7 +623,7 @@ lemma surjective_dyadicProjection_app (n : ℕ) :
 
 /-- Sections of the constant inverse system `ℤ` are constant families. -/
 lemma constIntTower_sections_eq {W : Opens Chain.{u}} (s : towerSections constIntTower.{u} W)
-    (m n : Index.{u} W) (h : m.val ≤ n.val) : s.val n = s.val m := s.property m n h
+    (m n : Index.{u} W) (h : m.1 ≤ n.1) : s.1 n = s.1 m := s.2 m n h
 
 /-! ### A `2`-adic integer which is not an integer -/
 
@@ -643,7 +637,7 @@ lemma three_mul_dyadicPartialSum (n : ℕ) : 3 * dyadicPartialSum n = 4 ^ n - 1 
   induction n with
   | zero => simp [dyadicPartialSum]
   | succ n ih =>
-    change 3 * (dyadicPartialSum n + 4 ^ n) = 4 ^ (n + 1) - 1
+    show 3 * (dyadicPartialSum n + 4 ^ n) = 4 ^ (n + 1) - 1
     rw [mul_add, ih]
     ring
 
@@ -655,7 +649,7 @@ lemma dvd_sub_dyadicPartialSum {m n : ℕ} (h : m ≤ n) :
   | succ n hmn ih =>
     have h4 : (2 : ℤ) ^ m ∣ 4 ^ n :=
       (pow_dvd_pow 2 (by omega)).trans (pow_dvd_pow_of_dvd (by norm_num) n)
-    change (2 : ℤ) ^ m ∣ dyadicPartialSum n + 4 ^ n - dyadicPartialSum m
+    show (2 : ℤ) ^ m ∣ dyadicPartialSum n + 4 ^ n - dyadicPartialSum m
     have hrw : dyadicPartialSum n + 4 ^ n - dyadicPartialSum m =
         dyadicPartialSum n - dyadicPartialSum m + 4 ^ n := by ring
     rw [hrw]
@@ -664,14 +658,14 @@ lemma dvd_sub_dyadicPartialSum {m n : ℕ} (h : m ≤ n) :
 /-- The `2`-adic integer `1 + 4 + 4² + ⋯ = -1/3`, as a global section of the sheaf of the
 inverse system `ℤ/2ⁿℤ`. -/
 def dyadicWitness : towerSections dyadicTower.{u} ⊤ :=
-  ⟨fun n => ULift.up ((dyadicPartialSum n.val : ZMod (2 ^ n.val))), fun m n h => by
+  ⟨fun n => ULift.up ((dyadicPartialSum n.1 : ZMod (2 ^ n.1))), fun m n h => by
     refine congrArg ULift.up ?_
     have hcast := map_intCast
-      (ZMod.castHom (pow_dvd_pow 2 h) (ZMod (2 ^ m.val))) (dyadicPartialSum n.val)
+      (ZMod.castHom (pow_dvd_pow 2 h) (ZMod (2 ^ m.1))) (dyadicPartialSum n.1)
     refine hcast.trans ?_
-    have hz : ((dyadicPartialSum n.val - dyadicPartialSum m.val : ℤ) : ZMod (2 ^ m.val)) = 0 := by
+    have hz : ((dyadicPartialSum n.1 - dyadicPartialSum m.1 : ℤ) : ZMod (2 ^ m.1)) = 0 := by
       refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 ?_
-      have := dvd_sub_dyadicPartialSum (m := m.val) (n := n.val) h
+      have := dvd_sub_dyadicPartialSum (m := m.1) (n := n.1) h
       push_cast
       exact this
     rw [Int.cast_sub, sub_eq_zero] at hz
@@ -713,11 +707,11 @@ lemma not_surjective_dyadicProjection_app_top :
     ¬ Function.Surjective ((towerPresheafMap dyadicProjection.{u}).app (op ⊤)) := by
   intro hsurj
   obtain ⟨s, hs⟩ := hsurj dyadicWitness.{u}
-  refine not_congr_dyadicPartialSum ((s.val ⟨0, le_top⟩).down) fun n => ?_
-  have hconst : s.val ⟨n, le_top⟩ = s.val ⟨0, le_top⟩ :=
+  refine not_congr_dyadicPartialSum ((s.1 ⟨0, le_top⟩).down) fun n => ?_
+  have hconst : s.1 ⟨n, le_top⟩ = s.1 ⟨0, le_top⟩ :=
     constIntTower_sections_eq s ⟨0, le_top⟩ ⟨n, le_top⟩ (Nat.zero_le n)
   rw [← hconst]
-  exact congrArg (fun y : towerSections dyadicTower.{u} ⊤ => (y.val ⟨n, le_top⟩).down) hs
+  exact congrArg (fun y : towerSections dyadicTower.{u} ⊤ => (y.1 ⟨n, le_top⟩).down) hs
 
 /-! ### Conditions (2) and (3) of [Stacks, Tag 02UX] -/
 
@@ -953,17 +947,16 @@ lemma isFlasque_towerSheaf_of_const {G : AddCommGrpCat.{u}} {A : ℕᵒᵖ ⥤ A
     intro t
     rcases eq_bot_or_eq_top_or_eq_basicOpen V.unop with hV | hV | ⟨k, hV⟩
     · refine ⟨0, towerSections_ext A fun n => ?_⟩
-      exact absurd (le_of_le_of_eq n.property hV) (not_basicOpen_le_bot n.val)
+      exact absurd (le_of_le_of_eq n.2 hV) (not_basicOpen_le_bot n.1)
     · have hle : ∀ m : ℕ, basicOpen.{u} m ≤ V.unop := fun m => le_of_le_of_eq le_top hV.symm
-      exact ⟨⟨fun n => t.val ⟨n.val, hle n.val⟩,
-        fun m n h => t.property ⟨m.val, hle m.val⟩ ⟨n.val, hle n.val⟩ h⟩,
-            towerSections_ext A fun _ => rfl⟩
-    · obtain ⟨g, hg⟩ := hπ k (t.val ⟨k, le_of_eq hV.symm⟩)
+      exact ⟨⟨fun n => t.1 ⟨n.1, hle n.1⟩,
+        fun m n h => t.2 ⟨m.1, hle m.1⟩ ⟨n.1, hle n.1⟩ h⟩, towerSections_ext A fun _ => rfl⟩
+    · obtain ⟨g, hg⟩ := hπ k (t.1 ⟨k, le_of_eq hV.symm⟩)
       refine ⟨((towerPresheafMap π).app U) (constTowerSection g U.unop),
         towerSections_ext A fun n => ?_⟩
-      have hn : n.val ≤ k := basicOpen_le_basicOpen_iff.1 (le_of_le_of_eq n.property hV)
-      change π.app (op n.val) g = t.val n
-      rw [← t.property n ⟨k, le_of_eq hV.symm⟩ hn, ← hg, ← trans_naturality π hn g, trans_const]
+      have hn : n.1 ≤ k := basicOpen_le_basicOpen_iff.1 (le_of_le_of_eq n.2 hV)
+      show π.app (op n.1) g = t.1 n
+      rw [← t.2 n ⟨k, le_of_eq hV.symm⟩ hn, ← hg, ← trans_naturality π hn g, trans_const]
 
 /-- **The constant sheaf of an abelian group is flasque on `Chain`**, in its inverse-system
 spelling: the identity of a constant system is levelwise surjective. -/
@@ -1032,7 +1025,7 @@ def cotruncTower (n : ℕ) : ℕᵒᵖ ⥤ AddCommGrpCat.{u} where
 /-- In the degrees `≤ n` the system `cotruncTower n` is the zero group. -/
 lemma subsingleton_cotruncTower_obj {n k : ℕ} (h : k ≤ n) :
     Subsingleton ((cotruncTower.{u} n).obj (op k)) := by
-  change Subsingleton (ULift.{u} (ZMod (cotruncMod n k)))
+  show Subsingleton (ULift.{u} (ZMod (cotruncMod n k)))
   rw [cotruncMod_eq_one h]
   infer_instance
 
@@ -1042,7 +1035,7 @@ its sheaf would be zero, the kernel `𝒦ₙ` would be the whole constant sheaf 
 proved for `𝒦ₙ` would be a statement about the wrong sheaf. -/
 lemma not_subsingleton_cotruncTower_obj {n k : ℕ} (h : n < k) :
     ¬ Subsingleton ((cotruncTower.{u} n).obj (op k)) := by
-  change ¬ Subsingleton (ULift.{u} (ZMod (cotruncMod n k)))
+  show ¬ Subsingleton (ULift.{u} (ZMod (cotruncMod n k)))
   rw [cotruncMod_eq_zero h]
   intro hsub
   have h01 : (ULift.up (0 : ZMod 0) : ULift.{u} (ZMod 0)) = ULift.up (1 : ZMod 0) :=
@@ -1067,7 +1060,7 @@ lemma injective_trans_cotruncTower {n m k : ℕ} (hm : n < m) (h : m ≤ k) :
   have hdown : (ZMod.castHom (cotruncMod_dvd (n := n) h) (ZMod (cotruncMod n m))) x.down =
       (ZMod.castHom (cotruncMod_dvd (n := n) h) (ZMod (cotruncMod n m))) y.down :=
     congrArg ULift.down hxy
-  refine ULift.ext ?_
+  refine ULift.ext _ _ ?_
   rw [← hretract x.down, ← hretract y.down, hdown]
 
 /-- The reduction of the constant system `ℤ` onto `cotruncTower n`. -/
@@ -1118,14 +1111,14 @@ lemma surjective_towerPresheafMap_cotruncProjection_app_top (n : ℕ) :
     Function.Surjective ((towerPresheafMap (cotruncProjection.{u} n)).app
       (op (⊤ : Opens Chain.{u}))) := by
   intro t
-  obtain ⟨z, hz⟩ := surjective_cotruncProjection_app.{u} n (n + 1) (t.val ⟨n + 1, le_top⟩)
+  obtain ⟨z, hz⟩ := surjective_cotruncProjection_app.{u} n (n + 1) (t.1 ⟨n + 1, le_top⟩)
   refine ⟨constTowerSection z ⊤, towerSections_ext _ fun m => ?_⟩
-  change (cotruncProjection.{u} n).app (op m.val) z = t.val m
-  rcases le_or_gt m.val n with hm | hm
+  show (cotruncProjection.{u} n).app (op m.1) z = t.1 m
+  rcases le_or_gt m.1 n with hm | hm
   · exact (subsingleton_cotruncTower_obj.{u} hm).elim _ _
   · refine injective_trans_cotruncTower.{u} (Nat.lt_succ_self n) hm ?_
     exact ((trans_cotruncProjection.{u} hm z).trans hz).trans
-      (t.property ⟨n + 1, le_top⟩ m hm).symm
+      (t.2 ⟨n + 1, le_top⟩ m hm).symm
 
 end CotruncTower
 
@@ -1289,16 +1282,16 @@ lemma towerSheafMap_kerIncl_comp (n : ℕ) :
   refine CategoryTheory.Sheaf.hom_ext
     (NatTrans.ext (funext fun W => AddCommGrpCat.ext fun s => ?_))
   refine towerSections_ext _ fun p => ?_
-  change (cotruncProjection.{u} n).app (op p.val) ((kerIncl.{u} n).app (op p.val) (s.val p)) = 0
-  exact congrArg ULift.up (mem_cotruncKer.1 (s.val p).down.property)
+  show (cotruncProjection.{u} n).app (op p.1) ((kerIncl.{u} n).app (op p.1) (s.1 p)) = 0
+  exact congrArg ULift.up (mem_cotruncKer.1 (s.1 p).down.2)
 
 /-- On sections over every open, the morphism of sheaves induced by `kerIncl n` is injective. -/
 lemma injective_towerSheafMap_kerIncl_app (n : ℕ) (W : (Opens Chain.{u})ᵒᵖ) :
     Function.Injective ((towerSheafMap (kerIncl.{u} n)).hom.app W) := by
   intro s t hst
   refine towerSections_ext _ fun p => ?_
-  have h := congrArg (fun z : towerSections constIntTower.{u} W.unop => (z.val p).down) hst
-  exact ULift.ext (Subtype.ext h)
+  have h := congrArg (fun z : towerSections constIntTower.{u} W.unop => (z.1 p).down) hst
+  exact ULift.ext _ _ (Subtype.ext h)
 
 /-- The inclusion `𝒦ₙ ⟶ ℤ` is injective on sections over every open: it is a monomorphism of
 sheaves, and `sheafToPresheaf` preserves limits, hence monomorphisms. -/
@@ -1323,13 +1316,13 @@ noncomputable def kerComparisonData (n : ℕ) :
 
 /-- The comparison map of sheaves `towerSheaf (kerTower n) ⟶ 𝒦ₙ`. -/
 noncomputable def kerComparison (n : ℕ) : kerSheaf.{u} n ⟶ (cotruncSequence.{u} n).X₁ :=
-  (kerComparisonData.{u} n).val
+  (kerComparisonData.{u} n).1
 
 /-- The composite of `kerComparison n` with the kernel inclusion `𝒦ₙ ⟶ ℤ` is the morphism of
 sheaves induced by `kerIncl n`. -/
 lemma kerComparison_comp_f (n : ℕ) :
     kerComparison.{u} n ≫ (cotruncSequence.{u} n).f = towerSheafMap (kerIncl.{u} n) :=
-  (kerComparisonData.{u} n).property
+  (kerComparisonData.{u} n).2
 
 /-- On sections, `kerComparison n` followed by the inclusion `𝒦ₙ ⟶ ℤ` is the map induced by
 `kerIncl n`. -/
@@ -1355,16 +1348,16 @@ instance mono_kerComparison (n : ℕ) : Mono (kerComparison.{u} n) :=
 reduction onto `cotruncTower n`: that is the defining property of the kernel, read on sections. -/
 lemma cotruncProjection_app_cotruncSequence_f (n : ℕ) (W : (Opens Chain.{u})ᵒᵖ)
     (s : (cotruncSequence.{u} n).X₁.obj.obj W) (p : Index.{u} W.unop) :
-    (cotruncProjection.{u} n).app (op p.val)
-      ((((cotruncSequence.{u} n).f).hom.app W s).val p) = 0 :=
-  congrArg (fun y : towerSections (cotruncTower.{u} n) W.unop => y.val p)
+    (cotruncProjection.{u} n).app (op p.1)
+      ((((cotruncSequence.{u} n).f).hom.app W s).1 p) = 0 :=
+  congrArg (fun y : towerSections (cotruncTower.{u} n) W.unop => y.1 p)
     (congrArg (fun φ : (cotruncSequence.{u} n).X₁ ⟶ towerSheaf (cotruncTower.{u} n) =>
       (φ.hom.app W) s) (cotruncSequence.{u} n).zero)
 
 /-- The coordinate at `p` of the image in `ℤ` of a section of `𝒦ₙ` lies in `cotruncKer n p`. -/
 lemma mem_cotruncKer_cotruncSequence_f (n : ℕ) (W : (Opens Chain.{u})ᵒᵖ)
     (s : (cotruncSequence.{u} n).X₁.obj.obj W) (p : Index.{u} W.unop) :
-    (((((cotruncSequence.{u} n).f).hom.app W s).val p).down : ℤ) ∈ cotruncKer n p.val :=
+    (((((cotruncSequence.{u} n).f).hom.app W s).1 p).down : ℤ) ∈ cotruncKer n p.1 :=
   mem_cotruncKer.2 (congrArg ULift.down
     (cotruncProjection_app_cotruncSequence_f.{u} n W s p))
 
@@ -1387,7 +1380,7 @@ lemma isLocallySurjective_kerComparison (n : ℕ) :
     refine injective_cotruncSequence_f_app.{u} n (op (basicOpen.{u} x.down)) ?_
     refine (cotruncSequence_f_app_kerComparison_app.{u} n _ _).trans ?_
     refine towerSections_ext _ fun p => ?_
-    have hp : p.val ≤ x.down := basicOpen_le_basicOpen_iff.1 p.property
+    have hp : p.1 ≤ x.down := basicOpen_le_basicOpen_iff.1 p.2
     exact (constIntTower_sections_eq
       ((((cotruncSequence.{u} n).f).hom.app (op (basicOpen.{u} x.down)))
         ((cotruncSequence.{u} n).X₁.obj.map (homOfLE (basicOpen_le_of_mem hx)).op s))
@@ -1423,9 +1416,9 @@ instance preirreducibleSpace_basicOpenSpace (n : ℕ) :
     obtain ⟨B', hB', rfl⟩ := isOpen_induced_iff.1 hb
     refine ⟨⟨ULift.up 0, mem_basicOpen.2 (Nat.zero_le n)⟩, Set.mem_univ _, ?_, ?_⟩
     · exact (Topology.IsLowerSet.isOpen_iff_isLowerSet.1 hA')
-        (Nat.zero_le (y.val : Chain.{u}).down) hy
+        (Nat.zero_le (y.1 : Chain.{u}).down) hy
     · exact (Topology.IsLowerSet.isOpen_iff_isLowerSet.1 hB')
-        (Nat.zero_le (z.val : Chain.{u}).down) hz
+        (Nat.zero_le (z.1 : Chain.{u}).down) hz
 
 /-- The image in `Chain` of an open of the space `U n`; the sections over it are the sections of
 the restriction to `U n` of a sheaf on `Chain`. -/
@@ -1434,8 +1427,8 @@ noncomputable abbrev imageOpen (n : ℕ) (W : Opens ↥(basicOpen.{u} n)) : Open
 
 /-- A point of `W` sits in the image of `W`, so its basic open is an index of that image. -/
 lemma basicOpen_le_imageOpen (n : ℕ) {W : Opens ↥(basicOpen.{u} n)} {y : ↥(basicOpen.{u} n)}
-    (hy : y ∈ W) : basicOpen.{u} (y.val : Chain.{u}).down ≤ imageOpen.{u} n W :=
-  basicOpen_le_of_mem (⟨y, hy, rfl⟩ : (y.val : Chain.{u}) ∈ imageOpen.{u} n W)
+    (hy : y ∈ W) : basicOpen.{u} (y.1 : Chain.{u}).down ≤ imageOpen.{u} n W :=
+  basicOpen_le_of_mem (⟨y, hy, rfl⟩ : (y.1 : Chain.{u}) ∈ imageOpen.{u} n W)
 
 /-- Conversely an index of the image of `W` exhibits a point of `W`. -/
 lemma exists_mem_of_index (n : ℕ) {W : Opens ↥(basicOpen.{u} n)} {p : ℕ}
@@ -1454,11 +1447,11 @@ lemma le_of_index_imageOpen (n : ℕ) {W : Opens ↥(basicOpen.{u} n)} {p : ℕ}
 the transition maps being inclusions of subgroups of `ℤ`. -/
 lemma kerTower_sections_down_eq (n : ℕ) {V : Opens Chain.{u}}
     (σ : towerSections (kerTower.{u} n) V) (p q : Index.{u} V) :
-    ((σ.val p).down : ℤ) = ((σ.val q).down : ℤ) := by
-  have hr : basicOpen.{u} (min p.val q.val) ≤ V :=
-    le_trans (monotone_basicOpen (min_le_left _ _)) p.property
-  have hp := σ.property ⟨min p.val q.val, hr⟩ p (min_le_left _ _)
-  have hq := σ.property ⟨min p.val q.val, hr⟩ q (min_le_right _ _)
+    ((σ.1 p).down : ℤ) = ((σ.1 q).down : ℤ) := by
+  have hr : basicOpen.{u} (min p.1 q.1) ≤ V :=
+    le_trans (monotone_basicOpen (min_le_left _ _)) p.2
+  have hp := σ.2 ⟨min p.1 q.1, hr⟩ p (min_le_left _ _)
+  have hq := σ.2 ⟨min p.1 q.1, hr⟩ q (min_le_right _ _)
   exact (congrArg (fun w => ((w.down : ℤ))) hp).trans
     (congrArg (fun w => ((w.down : ℤ))) hq).symm
 
@@ -1472,14 +1465,14 @@ noncomputable def modelToKerSheaf (n : ℕ) :
         (AddCommGrpCat.of (ULift.{u} ℤ)) ⟶
       (Opens.sheafRestrict (X := chainSpace.{u}) (basicOpen.{u} n)).obj (kerSheaf.{u} n) :=
   ⟨{ app := fun _ => AddCommGrpCat.ofHom
-      { toFun := fun s => ⟨fun p => ULift.up ⟨(s ⟨exists_mem_of_index n p.property⟩).down,
-            mem_cotruncKer_of_le (le_of_index_imageOpen n p.property) _⟩,
-          fun _ _ _ => ULift.ext (Subtype.ext
+      { toFun := fun s => ⟨fun p => ULift.up ⟨(s ⟨exists_mem_of_index n p.2⟩).down,
+            mem_cotruncKer_of_le (le_of_index_imageOpen n p.2) _⟩,
+          fun _ _ _ => ULift.ext _ _ (Subtype.ext
             (congrArg (fun w => (s w).down) (Subsingleton.elim _ _)))⟩
         map_zero' := towerSections_ext _ fun _ => rfl
         map_add' := fun _ _ => towerSections_ext _ fun _ => rfl }
      naturality := fun _ _ _ => AddCommGrpCat.ext fun s =>
-       towerSections_ext _ fun _ => ULift.ext (Subtype.ext
+       towerSections_ext _ fun _ => ULift.ext _ _ (Subtype.ext
          (congrArg (fun w => (s w).down) (Subsingleton.elim _ _))) }⟩
 
 /-- That map is bijective on sections over every open `W` of `U n`: over a nonempty `W` both sides
@@ -1490,21 +1483,21 @@ lemma bijective_modelToKerSheaf_app (n : ℕ) (W : (Opens ↥(basicOpen.{u} n))�
   refine ⟨fun s t hst => ?_, fun σ => ?_⟩
   · funext w
     obtain ⟨y, hy⟩ := w.down
-    have hp : basicOpen.{u} (y.val : Chain.{u}).down ≤ imageOpen.{u} n W.unop :=
+    have hp : basicOpen.{u} (y.1 : Chain.{u}).down ≤ imageOpen.{u} n W.unop :=
       basicOpen_le_imageOpen n hy
     have h := congrArg (fun σ : towerSections (kerTower.{u} n) (imageOpen.{u} n W.unop) =>
-      ((σ.val ⟨(y.val : Chain.{u}).down, hp⟩).down : ℤ)) hst
-    exact ULift.ext <|
+      ((σ.1 ⟨(y.1 : Chain.{u}).down, hp⟩).down : ℤ)) hst
+    exact ULift.ext _ _ <|
       (congrArg (fun z => (s z).down) (Subsingleton.elim w ⟨exists_mem_of_index n hp⟩)).trans
       (h.trans (congrArg (fun z => (t z).down)
         (Subsingleton.elim ⟨exists_mem_of_index n hp⟩ w)))
   · by_cases hW : ∃ y : basicOpenSpace.{u} n, y ∈ W.unop
     · obtain ⟨y, hy⟩ := hW
-      refine ⟨fun _ => ULift.up ((σ.val ⟨(y.val : Chain.{u}).down,
+      refine ⟨fun _ => ULift.up ((σ.1 ⟨(y.1 : Chain.{u}).down,
         basicOpen_le_imageOpen n hy⟩).down : ℤ), towerSections_ext _ fun p => ?_⟩
-      exact ULift.ext (Subtype.ext (kerTower_sections_down_eq n σ
-        ⟨(y.val : Chain.{u}).down, basicOpen_le_imageOpen n hy⟩ p))
-    · exact ⟨0, towerSections_ext _ fun p => absurd (exists_mem_of_index n p.property) hW⟩
+      exact ULift.ext _ _ (Subtype.ext (kerTower_sections_down_eq n σ
+        ⟨(y.1 : Chain.{u}).down, basicOpen_le_imageOpen n hy⟩ p))
+    · exact ⟨0, towerSections_ext _ fun p => absurd (exists_mem_of_index n p.2) hW⟩
 
 /-- **The restriction of `𝒦ₙ` to `U n` is the constant sheaf `ℤ` of the space `U n`.** -/
 noncomputable def integerConstantSheafIsoRestrict (n : ℕ) :
@@ -1518,7 +1511,7 @@ noncomputable def integerConstantSheafIsoRestrict (n : ℕ) :
       AddCommGrpCat.{u}).map (modelToKerSheaf.{u} n)) := hhom
   letI hiso : IsIso (modelToKerSheaf.{u} n) :=
     isIso_of_fully_faithful (sheafToPresheaf _ _) _
-  exact Stacks.CohomologyVanishing.constantSheafIsoIrreducibleModel.{u, u} _ _ ≪≫
+  exact Stacks.CohomologyVanishing.constantSheafIsoIrreducibleModel _ _ ≪≫
     @asIso _ _ _ _ (modelToKerSheaf.{u} n) hiso ≪≫
     (Opens.sheafRestrict (X := chainSpace.{u}) (basicOpen.{u} n)).mapIso (kerSheafIso.{u} n)
 
@@ -1528,11 +1521,11 @@ lemma subsingleton_cotruncSequence_X₁_app (n m : ℕ) (h : n < m) :
     Subsingleton ((cotruncSequence.{u} n).X₁.obj.obj (op (basicOpen.{u} m))) := by
   have key : ∀ σ : (cotruncSequence.{u} n).X₁.obj.obj (op (basicOpen.{u} m)),
       ∀ p : Index.{u} (basicOpen.{u} m),
-      ((((cotruncSequence.{u} n).f).hom.app (op (basicOpen.{u} m))) σ).val p = 0 := by
+      ((((cotruncSequence.{u} n).f).hom.app (op (basicOpen.{u} m))) σ).1 p = 0 := by
     intro σ p
     refine (constIntTower_sections_eq
       ((((cotruncSequence.{u} n).f).hom.app (op (basicOpen.{u} m))) σ)
-      p ⟨m, le_rfl⟩ (basicOpen_le_basicOpen_iff.1 p.property)).symm.trans (ULift.ext ?_)
+      p ⟨m, le_rfl⟩ (basicOpen_le_basicOpen_iff.1 p.2)).symm.trans (ULift.ext _ _ ?_)
     exact eq_zero_of_mem_cotruncKer h
       (mem_cotruncKer_cotruncSequence_f.{u} n (op (basicOpen.{u} m)) σ ⟨m, le_rfl⟩)
   refine ⟨fun s t => injective_cotruncSequence_f_app.{u} n _ (towerSections_ext _ fun p => ?_)⟩
@@ -1591,7 +1584,7 @@ lemma not_subsingleton_kerSheaf_app (n : ℕ) :
     (mkBasicOpenSection (kerTower.{u} n) n (ULift.up ⟨0, h0⟩))
     (mkBasicOpenSection (kerTower.{u} n) n (ULift.up ⟨1, h1⟩))
   have hcoord := congrArg
-    (fun σ : towerSections (kerTower.{u} n) (basicOpen.{u} n) => ((σ.val ⟨n, le_rfl⟩).down : ℤ)) hEq
+    (fun σ : towerSections (kerTower.{u} n) (basicOpen.{u} n) => ((σ.1 ⟨n, le_rfl⟩).down : ℤ)) hEq
   have h01 : (0 : ℤ) = 1 := hcoord
   exact absurd h01 (by norm_num)
 
@@ -1637,7 +1630,7 @@ lemma isZero_integerExtensionByZero_bot :
       (⊥ : Opens Chain.{u})) := by
   rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
   intro x
-  change IsZero ((Stacks.Sheaves.ConstantIntegerSubsheaves.integerExtensionByZero chainSpace.{u}
+  show IsZero ((Stacks.Sheaves.ConstantIntegerSubsheaves.integerExtensionByZero chainSpace.{u}
     (⊥ : Opens Chain.{u})).presheaf.stalk x)
   exact TopCat.Presheaf.isZero_stalk_extendByInitialSheafify (X := chainSpace.{u})
     (⊥ : Opens Chain.{u})

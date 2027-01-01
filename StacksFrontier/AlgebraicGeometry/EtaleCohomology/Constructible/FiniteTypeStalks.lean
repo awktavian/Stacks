@@ -66,9 +66,6 @@ private theorem isFG_of_iso {E E' : ModuleCat.{max (u + 1) r} Λ} (e : E ≅ E')
 
 variable (X : B.Scheme) [IsNoetherianRing Λ]
 
-attribute [local instance] SmallEtale.isRightAdjointPushforward_moduleCat
-  SmallEtale.hasWeakSheafifyOver_moduleCat
-
 omit [IsNoetherianRing Λ] in
 /-- **The geometric stalks of a constructible sheaf of `Λ`-modules are finitely generated.** Let
 `Λ` be a Noetherian ring and `F` a constructible sheaf of `Λ`-modules on the small étale site of a
@@ -84,7 +81,7 @@ public theorem isFG_etaleStalk_of_isConstructibleModuleSheaf
     (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ))
     (hF : IsConstructibleModuleSheaf B X Λ F) (t : GeometricPoint X.obj) :
     ModuleCat.isFG Λ (etaleStalk B X.obj X.property t F.obj) := by
-  obtain ⟨U, hU⟩ : ∃ U : X.obj.affineOpens, t.hom default ∈ (U.val : Set X.obj) := by
+  obtain ⟨U, hU⟩ : ∃ U : X.obj.affineOpens, t.hom default ∈ (U.1 : Set X.obj) := by
     have h : t.hom default ∈ (⊤ : X.obj.Opens) := trivial
     rw [← iSup_affineOpens_eq_top X.obj] at h
     obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp h
@@ -98,13 +95,13 @@ public theorem isFG_etaleStalk_of_isConstructibleModuleSheaf
     exact ⟨i, z, hz⟩
   set t' := GeometricPoint.ofPoint (s.piece i).obj z with ht'
   have hbase : (t'.map (B.inclusion.map (s.inclusion i))).hom default = t.hom default := by
-    change (B.inclusion.map (s.inclusion i)).base (t'.hom default) = t.hom default
+    show (B.inclusion.map (s.inclusion i)).base (t'.hom default) = t.hom default
     rw [show t'.hom default = z from GeometricPoint.ofPoint_liesOver (s.piece i).obj z]
     exact hz
   have hfg := isFG_etaleStalk_of_isFiniteTypeLocallyConstantModuleSheaf B (s.piece i).obj
     (s.piece i).property Λ _ (hs i) t'
   refine isFG_of_iso.{u, r} Λ ?_ hfg
-  let : HasProducts.{u} (ModuleCat.{max (u + 1) r} Λ) := ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
+  let : HasProducts.{u} (ModuleCat.{max (u + 1) r} Λ) := fun _ => ModuleCat.hasLimitsOfShape
   exact (smallEtalePullbackSheafFiberIso B (s.inclusion i) t'
       (ModuleCat.{max (u + 1) r} Λ)).app F ≪≫
     (etaleStalkPresheafFunctorIsoOfEqBase B X.obj X.property hbase

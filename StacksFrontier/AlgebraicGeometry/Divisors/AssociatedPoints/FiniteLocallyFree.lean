@@ -78,7 +78,7 @@ theorem IsAssociatedPrimeStacks.of_free {R N : Type*} [CommRing R] [AddCommGroup
     · rw [Finsupp.smul_apply, Finsupp.notMem_support_iff.mp hi, smul_zero, Finsupp.zero_apply]
   let J : _ → Ideal R := fun i => (⊥ : Submodule R R).colon (Submodule.span R {c i})
   have hJ : ∀ i (r : R), r ∈ J i ↔ r * c i = 0 := fun i r => by
-    simp [J]
+    simp [J, Submodule.mem_colon_span_singleton]
   have hinf : c.support.inf J ≤ p := fun r hr => by
     rw [Submodule.mem_finsetInf] at hr
     exact (hmem r).2 fun i hi => (hJ i r).1 (hr i hi)
@@ -158,7 +158,7 @@ theorem isAssociatedPrimeStacks_of_mem_associatedPoints_complementZeroLocus (A :
     [CommRing A] [IsNoetherianRing A] (a : Ideal A)
     (F : (complementZeroLocus A a : Scheme).Modules)
     (hF : Scheme.Modules.IsFiniteLocallyFree F) {x : complementZeroLocus A a}
-    (hx : x ∈ associatedPoints F) : IsAssociatedPrimeStacks A A x.val.asIdeal :=
+    (hx : x ∈ associatedPoints F) : IsAssociatedPrimeStacks A A x.1.asIdeal :=
   isAssociatedPrimeStacks_of_mem_schemeAssociatedPoints (complementZeroLocus A a).ι
     (associatedPoints_subset_schemeAssociatedPoints_of_isFiniteLocallyFree F hF hx)
 

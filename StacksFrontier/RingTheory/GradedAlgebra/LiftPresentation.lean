@@ -127,9 +127,8 @@ theorem coe_decompose_map (f : M →+ N) (hmem : ∀ (i : ι) (x : M), x ∈ ℳ
     ((decompose 𝒩 (f z)) i : N) = f ((decompose ℳ z) i : M) := by
   refine Decomposition.inductionOn ℳ (by simp) (fun {j} m => ?_) (fun m m' ih ih' => ?_) z
   · rcases eq_or_ne j i with rfl | h
-    · rw [decompose_of_mem_same ℳ m.property, decompose_of_mem_same 𝒩 (hmem j m m.property)]
-    · rw [decompose_of_mem_ne ℳ m.property h, decompose_of_mem_ne 𝒩 (hmem j m m.property) h,
-        map_zero]
+    · rw [decompose_of_mem_same ℳ m.2, decompose_of_mem_same 𝒩 (hmem j m m.2)]
+    · rw [decompose_of_mem_ne ℳ m.2 h, decompose_of_mem_ne 𝒩 (hmem j m m.2) h, map_zero]
   · simp [ih, ih']
 
 /-- A degree-preserving additive surjection between graded additive monoids is surjective on
@@ -139,7 +138,7 @@ theorem exists_mem_map_eq_of_surjective (f : M →+ N)
     (hmem : ∀ (i : ι) (x : M), x ∈ ℳ i → f x ∈ 𝒩 i) (hf : Function.Surjective f)
     {i : ι} {y : N} (hy : y ∈ 𝒩 i) : ∃ x ∈ ℳ i, f x = y := by
   obtain ⟨z, rfl⟩ := hf y
-  exact ⟨_, (decompose ℳ z i).property,
+  exact ⟨_, (decompose ℳ z i).2,
     by rw [← coe_decompose_map f hmem i z, decompose_of_mem_same 𝒩 hy]⟩
 
 end Decompose
@@ -165,7 +164,7 @@ theorem coe_decompose_mem_smul_grading {I : Ideal A} {z : M}
     (hz : z ∈ I • (⊤ : Submodule A M)) (i : ι) : ((decompose ℳ z) i : M) ∈ I • ℳ i := by
   refine Submodule.smul_induction_on hz (fun a ha u _ => ?_) (fun u v hu hv => ?_)
   · rw [coe_decompose_smul]
-    exact Submodule.smul_mem_smul ha (decompose ℳ u i).property
+    exact Submodule.smul_mem_smul ha (decompose ℳ u i).2
   · have h : ((decompose ℳ (u + v)) i : M) =
         ((decompose ℳ u) i : M) + ((decompose ℳ v) i : M) := by simp
     rw [h]
@@ -287,7 +286,7 @@ theorem ker_eq_bot_of_ker_le_smul_top_of_flat [Module.Flat A Q] {I : Ideal A} (h
     | zero => rw [map_zero, map_zero]
     | tmul b κ =>
         rw [LinearMap.lTensor_tmul, idealTensorSmul_tmul]
-        exact Submodule.smul_eq_zero_of_mem_smul_top_of_mul_eq_bot hI b.property (hker κ.property)
+        exact Submodule.smul_eq_zero_of_mem_smul_top_of_mul_eq_bot hI b.2 (hker κ.2)
     | add u v hu hv => simp only [map_add, hu, hv, add_zero]
   rw [eq_bot_iff]
   intro n hn
@@ -327,7 +326,7 @@ lies in `I • ⊤`, because the scalar can be moved across. -/
 theorem tmul_eq_zero_of_mem_smul_top {I : Ideal A} (hI : I * I = ⊥) (b : ↥I) {z : N}
     (hz : z ∈ I • (⊤ : Submodule A N)) : (b ⊗ₜ[A] z : (↥I) ⊗[A] N) = 0 := by
   refine Submodule.smul_induction_on hz (fun a ha y _ => ?_) (fun u v hu hv => ?_)
-  · have hab : a • b = 0 := Subtype.ext (mul_eq_zero_of_mem_of_mul_eq_bot hI ha b.property)
+  · have hab : a • b = 0 := Subtype.ext (mul_eq_zero_of_mem_of_mul_eq_bot hI ha b.2)
     rw [← TensorProduct.smul_tmul, hab, TensorProduct.zero_tmul]
   · rw [TensorProduct.tmul_add, hu, hv, add_zero]
 
@@ -339,7 +338,7 @@ theorem smul_eq_augmentation_smul {I : Ideal A} (hI : I * I = ⊥) (ε : A →�
     a • b = (ε a) • b := by
   refine Subtype.ext ?_
   have h : (a - algebraMap k A (ε a)) * (b : A) = 0 :=
-    mul_eq_zero_of_mem_of_mul_eq_bot hI (hIker a) b.property
+    mul_eq_zero_of_mem_of_mul_eq_bot hI (hIker a) b.2
   have hmul : (a : A) * (b : A) = algebraMap k A (ε a) * (b : A) := by
     rw [sub_mul, sub_eq_zero] at h
     exact h
@@ -435,7 +434,7 @@ theorem exists_addMonoidHom_tmul_smul (ε : A →ₐ[k] k) (π : N →+ M) (I : 
     | tmul b m =>
         show LinearMap.idealTensorSmul I N (Φ (b ⊗ₜ[k] m)) ∈ _
         rw [hΦtmul, LinearMap.idealTensorSmul_tmul]
-        exact Submodule.smul_mem_smul b.property Submodule.mem_top
+        exact Submodule.smul_mem_smul b.2 Submodule.mem_top
     | add u v hu hv => rw [map_add]; exact Submodule.add_mem _ hu hv
   · intro z hz
     refine Submodule.smul_induction_on hz (fun a ha y _ => ?_) ?_

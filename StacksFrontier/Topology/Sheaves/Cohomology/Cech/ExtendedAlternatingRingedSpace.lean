@@ -121,8 +121,8 @@ instance interFunctor_isContinuous (W : Opens X) :
 /-- Shrinking the ambient open shrinks every Čech intersection. -/
 lemma inter_mono_of_le (U : I → Opens X) {V W : Opens X} (h : W ≤ V) {p : ℕ}
     (s : CechCochains.OrdIndex (I := I) p) :
-    CechCochains.inter (fun i => W ⊓ U i) s.val ≤
-      CechCochains.inter (fun i => V ⊓ U i) s.val :=
+    CechCochains.inter (fun i => W ⊓ U i) s.1 ≤
+      CechCochains.inter (fun i => V ⊓ U i) s.1 :=
   iInf_mono fun _ => inf_le_inf_right _ h
 
 /-- The presheaf of degree-`p` ordered Čech cochains of the family `fun i => V ⊓ U i`,
@@ -168,14 +168,14 @@ lemma cechCochainPresheaf_map_apply (U : I → Opens X)
 /-- A Čech intersection of the shrunk family is the shrinking of the Čech intersection. -/
 lemma inter_inf_eq (U : I → Opens X) {p : ℕ} (s : CechCochains.OrdIndex (I := I) p)
     (V : Opens X) :
-    CechCochains.inter (fun i => V ⊓ U i) s.val = V ⊓ CechCochains.inter U s.val := by
+    CechCochains.inter (fun i => V ⊓ U i) s.1 = V ⊓ CechCochains.inter U s.1 := by
   simp only [CechCochains.inter]
-  exact (inf_iInf (f := fun k => U (s.val k)) (a := V)).symm
+  exact (inf_iInf (f := fun k => U (s.1 k)) (a := V)).symm
 
 /-- The presheaf `V ↦ ℱ(V ⊓ U_{i₀…i_p})`, one summand of the degree-`p` Čech cochains. -/
 def cechComponentPresheaf (U : I → Opens X) (ℱ : TopCat.Presheaf AddCommGrpCat.{u} X) {p : ℕ}
     (s : CechCochains.OrdIndex (I := I) p) : (Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u} where
-  obj V := ℱ.obj (op (CechCochains.inter (fun i => V.unop ⊓ U i) s.val))
+  obj V := ℱ.obj (op (CechCochains.inter (fun i => V.unop ⊓ U i) s.1))
   map {_ _} f := ℱ.map (homOfLE (inter_mono_of_le U (leOfHom f.unop) s)).op
   map_id V := by
     rw [show (homOfLE (inter_mono_of_le U (leOfHom (𝟙 V).unop) s)) = 𝟙 _ from
@@ -187,11 +187,11 @@ def cechComponentPresheaf (U : I → Opens X) (ℱ : TopCat.Presheaf AddCommGrpC
 def cechComponentIso (U : I → Opens X) (ℱ : TopCat.Presheaf AddCommGrpCat.{u} X) {p : ℕ}
     (s : CechCochains.OrdIndex (I := I) p) :
     cechComponentPresheaf U ℱ s ≅
-      (interFunctor (CechCochains.inter U s.val)).op ⋙ ℱ :=
+      (interFunctor (CechCochains.inter U s.1)).op ⋙ ℱ :=
   NatIso.ofComponents
     (fun V => ℱ.mapIso (eqToIso (congrArg op
-      (by rw [interFunctor_obj, inter_inf_eq] : CechCochains.inter (fun i => V.unop ⊓ U i) s.val =
-        (interFunctor (CechCochains.inter U s.val)).obj V.unop))))
+      (by rw [interFunctor_obj, inter_inf_eq] : CechCochains.inter (fun i => V.unop ⊓ U i) s.1 =
+        (interFunctor (CechCochains.inter U s.1)).obj V.unop))))
     (fun {V W} _ => by
       dsimp [cechComponentPresheaf]
       rw [← ℱ.map_comp, ← ℱ.map_comp]
@@ -260,13 +260,13 @@ variable {O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
 
 /-- A Čech intersection lies inside the ambient open. -/
 lemma cechInter_le (U : I → Opens X) {p : ℕ} (s : CechCochains.OrdIndex (I := I) p)
-    (V : Opens X) : CechCochains.inter (fun i => V ⊓ U i) s.val ≤ V :=
+    (V : Opens X) : CechCochains.inter (fun i => V ⊓ U i) s.1 ≤ V :=
   le_trans (iInf_le _ (0 : Fin (p + 1))) inf_le_left
 
 /-- Restriction of scalars from the ambient open to a Čech intersection. -/
 def cechScalarRes (U : I → Opens X) (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
     {p : ℕ} (s : CechCochains.OrdIndex (I := I) p) (V : (Opens X)ᵒᵖ) :
-    O.obj.obj V ⟶ O.obj.obj (op (CechCochains.inter (fun i => V.unop ⊓ U i) s.val)) :=
+    O.obj.obj V ⟶ O.obj.obj (op (CechCochains.inter (fun i => V.unop ⊓ U i) s.1)) :=
   O.obj.map (homOfLE (cechInter_le U s V.unop)).op
 
 /-- The `𝒪(V)`-module structure on degree-`p` Čech cochains over `V`: a scalar acts on each
@@ -276,7 +276,7 @@ instance cechCochainModule (U : I → Opens X) (F : SheafOfModules.{u} O) (p : �
     Module (O.obj.obj V) ((cechCochainPresheaf U F.val.presheaf p).obj V) :=
   letI : ∀ s : CechCochains.OrdIndex (I := I) p,
       Module (O.obj.obj V)
-        (F.val.presheaf.obj (op (CechCochains.inter (fun i => V.unop ⊓ U i) s.val))) :=
+        (F.val.presheaf.obj (op (CechCochains.inter (fun i => V.unop ⊓ U i) s.1))) :=
     fun s => Module.compHom _ (cechScalarRes U O s V).hom
   Pi.module _ _ _
 
@@ -350,10 +350,10 @@ lemma cechTerm_obj (U : I → Opens X) (F : SheafOfModules.{u} O) (p : ℕ)
 lemma restr_cechScalarRes_smul (U : I → Opens X) (F : SheafOfModules.{u} O) {p q : ℕ}
     (s : CechCochains.OrdIndex (I := I) p) (t : CechCochains.OrdIndex (I := I) q)
     (V : (Opens X)ᵒᵖ)
-    (h : CechCochains.inter (fun i => V.unop ⊓ U i) t.val ≤
-      CechCochains.inter (fun i => V.unop ⊓ U i) s.val)
+    (h : CechCochains.inter (fun i => V.unop ⊓ U i) t.1 ≤
+      CechCochains.inter (fun i => V.unop ⊓ U i) s.1)
     (r : O.obj.obj V)
-    (y : F.val.presheaf.obj (op (CechCochains.inter (fun i => V.unop ⊓ U i) s.val))) :
+    (y : F.val.presheaf.obj (op (CechCochains.inter (fun i => V.unop ⊓ U i) s.1))) :
     CechCochains.restr F.val.presheaf h ((cechScalarRes U O s V).hom r • y) =
       (cechScalarRes U O t V).hom r • CechCochains.restr F.val.presheaf h y :=
   (PresheafOfModules.map_smul F.val _ _ _).trans
@@ -369,10 +369,9 @@ private theorem sum_restr_cechInter_le_eq_zero (U : I → Opens X)
     (ℱ : TopCat.Presheaf AddCommGrpCat.{u} X) (V : Opens X) (x : ℱ.obj (op V))
     (t : CechCochains.OrdIndex (I := I) 1) :
     ∑ j : Fin 2, ((-1 : ℤ) ^ (j : ℕ)) •
-      CechCochains.restr ℱ (CechCochains.inter_le_omit (fun i => V ⊓ U i) t.val j)
+      CechCochains.restr ℱ (CechCochains.inter_le_omit (fun i => V ⊓ U i) t.1 j)
         (CechCochains.restr ℱ
-          (cechInter_le U ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩ V)
-              x) = 0 := by
+          (cechInter_le U ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩ V) x) = 0 := by
   simp only [CechCochains.restr_restr, Fin.sum_univ_two, Fin.isValue, Fin.val_zero, pow_zero,
     one_smul, Fin.val_one, pow_one, neg_smul, add_neg_cancel]
 
@@ -386,14 +385,14 @@ def cechDiffPresheaf (U : I → Opens X) (ℱ : TopCat.Presheaf AddCommGrpCat.{u
     intro x
     funext t
     change ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
-        CechCochains.restr ℱ (CechCochains.inter_le_omit (fun i => W.unop ⊓ U i) t.val j)
+        CechCochains.restr ℱ (CechCochains.inter_le_omit (fun i => W.unop ⊓ U i) t.1 j)
           (CechCochains.restr ℱ (inter_mono_of_le U (leOfHom f.unop)
-            ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩)
-            (x ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩)) =
+            ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩)
+            (x ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩)) =
       CechCochains.restr ℱ (inter_mono_of_le U (leOfHom f.unop) t)
         (∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
-          CechCochains.restr ℱ (CechCochains.inter_le_omit (fun i => V.unop ⊓ U i) t.val j)
-            (x ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩))
+          CechCochains.restr ℱ (CechCochains.inter_le_omit (fun i => V.unop ⊓ U i) t.1 j)
+            (x ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩))
     rw [map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_zsmul, CechCochains.restr_restr, CechCochains.restr_restr]
@@ -407,21 +406,21 @@ def cechDiff (U : I → Opens X) (F : SheafOfModules.{u} O) (p : ℕ) :
     funext t
     change ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
         CechCochains.restr F.val.presheaf
-            (CechCochains.inter_le_omit (fun i => V.unop ⊓ U i) t.val j)
-          ((cechScalarRes U O ⟨t.val ∘ j.succAbove,
-              CechCochains.strictMono_omit t.property j⟩ V).hom r •
-            m ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩) =
+            (CechCochains.inter_le_omit (fun i => V.unop ⊓ U i) t.1 j)
+          ((cechScalarRes U O ⟨t.1 ∘ j.succAbove,
+              CechCochains.strictMono_omit t.2 j⟩ V).hom r •
+            m ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩) =
       (cechScalarRes U O t V).hom r •
         ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
           CechCochains.restr F.val.presheaf
-            (CechCochains.inter_le_omit (fun i => V.unop ⊓ U i) t.val j)
-            (m ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩)
+            (CechCochains.inter_le_omit (fun i => V.unop ⊓ U i) t.1 j)
+            (m ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩)
     refine Eq.trans (Finset.sum_congr rfl fun j _ => ?_) Finset.smul_sum.symm
     exact (congrArg (fun z => ((-1 : ℤ) ^ (j : ℕ)) • z)
         (restr_cechScalarRes_smul U F
-          ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩ t V
-          (CechCochains.inter_le_omit (fun i => V.unop ⊓ U i) t.val j) r
-          (m ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩))).trans
+          ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩ t V
+          (CechCochains.inter_le_omit (fun i => V.unop ⊓ U i) t.1 j) r
+          (m ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩))).trans
       (smul_comm _ _ _))
 
 /-- The augmentation `F ⟶ Č⁰`, restriction of a section to each member of the family. -/
@@ -663,7 +662,7 @@ lemma stalkExact_of_sectionExact (K : CochainComplex (SheafOfModules.{u} O) ℕ)
     have hsplit : P₃.map iAV.op = P₃.map iW₀V.op ≫ P₃.map iAW₀.op := by
       rw [← P₃.map_comp, ← op_comp]
     rw [hsplit]
-    change P₃.map iAW₀.op (P₃.map iW₀V.op (S.g.val.app (op V) s)) = 0
+    show P₃.map iAW₀.op (P₃.map iW₀V.op (S.g.val.app (op V) s)) = 0
     rw [hs0]
     simp
   have hsA : (L.sc n).g sA = 0 :=
@@ -674,7 +673,7 @@ lemma stalkExact_of_sectionExact (K : CochainComplex (SheafOfModules.{u} O) ℕ)
   refine ⟨P₁.germ A x hxA tA', ?_⟩
   refine Eq.trans (TopCat.Presheaf.stalkFunctor_map_germ_apply A x hxA
     ((PresheafOfModules.toPresheaf O.obj).map S.f.val) tA') ?_
-  change P₂.germ A x hxA ((S.f.val.app (op A)) tA') = z
+  show P₂.germ A x hxA ((S.f.val.app (op A)) tA') = z
   rw [htA'']
   exact (P₂.germ_res_apply iAV x hxA s).trans hs
 
@@ -713,7 +712,7 @@ theorem extendedCechComplex_acyclic_restrict (U : I → Opens X) (F : SheafOfMod
   apply (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact
     (Stacks.SheafOfModules.restrictSheafOfRings (⨆ i, U i).isOpenEmbedding O) _).2
   intro y
-  obtain ⟨i, hyi⟩ := Opens.mem_iSup.mp y.property
+  obtain ⟨i, hyi⟩ := Opens.mem_iSup.mp y.2
   have hOrig : (AlgebraicGeometry.SheafOfModules.stalkShortComplex O
       ((extendedCechComplex U F).sc n) ((⨆ i, U i).inclusion' y)).Exact := by
     refine stalkExact_of_sectionExact (extendedCechComplex U F) _ (U i) hyi ?_ n

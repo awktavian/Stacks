@@ -94,10 +94,10 @@ the base that it covers.** The chart is an open immersion whose image is exactly
 its section map differs from the identity by a restriction along an equality of opens. -/
 public theorem isIso_chart_app (s : RelativeSpecSituation.{u}) (U : s.base.affineOpens) :
     have := isOpenImmersion_chart s U
-    IsIso (((gluedSpectrum s).chart U).app ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)) := by
+    IsIso (((gluedSpectrum s).chart U).app ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)) := by
   have := isOpenImmersion_chart s U
   set k := (gluedSpectrum s).chart U with hk
-  set O : (gluedSpectrum s).scheme.Opens := (gluedSpectrum s).toBase ⁻¹ᵁ U.val with hO
+  set O : (gluedSpectrum s).scheme.Opens := (gluedSpectrum s).toBase ⁻¹ᵁ U.1 with hO
   have himg : k ''ᵁ (k ⁻¹ᵁ O) = O := by
     rw [k.image_preimage_eq_opensRange_inf, show k.opensRange = O from chart_opensRange s U]
     exact inf_idem O
@@ -163,9 +163,9 @@ public theorem underInvOfIsIsoRight {T : Type*} [Category T] {Z : T} {a b : Unde
     rw [← Under.w m, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
   refine ⟨Under.homMk (inv m.right) hw, Under.UnderMorphism.ext ?_,
     Under.UnderMorphism.ext ?_⟩
-  · change m.right ≫ inv m.right = Under.Hom.right (𝟙 a)
+  · show m.right ≫ inv m.right = Under.Hom.right (𝟙 a)
     rw [IsIso.hom_inv_id, Under.id_right]
-  · change inv m.right ≫ m.right = Under.Hom.right (𝟙 b)
+  · show inv m.right ≫ m.right = Under.Hom.right (𝟙 b)
     rw [IsIso.inv_hom_id, Under.id_right]
 
 /-! ### Two criteria for a morphism of schemes to be an isomorphism -/
@@ -175,12 +175,12 @@ the sections over the inverse images of the affine opens of that base.** Being a
 Zariski-local at the target, and those inverse images cover. -/
 public theorem isIso_of_isIso_app_affineOpens {T Y X : Scheme.{u}} (f : T ⟶ Y) (r : Y ⟶ X)
     [IsAffineHom r] [IsAffineHom (f ≫ r)]
-    (h : ∀ W : X.affineOpens, IsIso (f.app (r ⁻¹ᵁ W.val))) : IsIso f := by
+    (h : ∀ W : X.affineOpens, IsIso (f.app (r ⁻¹ᵁ W.1))) : IsIso f := by
   have : IsAffineHom f := IsAffineHom.of_comp f r
   apply IsZariskiLocalAtTarget.of_iSup_eq_top (P := MorphismProperty.isomorphisms Scheme)
-    (fun W : X.affineOpens => r ⁻¹ᵁ W.val)
+    (fun W : X.affineOpens => r ⁻¹ᵁ W.1)
   · rw [← Scheme.Hom.preimage_iSup, iSup_affineOpens_eq_top, Scheme.Hom.preimage_top]
-  · exact fun W => (isIso_morphismRestrict_iff_isIso_app f (W.property.preimage r)).mpr (h W)
+  · exact fun W => (isIso_morphismRestrict_iff_isIso_app f (W.2.preimage r)).mpr (h W)
 
 /-- **An open immersion into a locally Noetherian scheme whose complement consists of points of
 depth at least two induces an isomorphism on the sections over every open.** This is
@@ -286,11 +286,11 @@ public theorem extendedEtale_unique {U X V Y' : Scheme.{u}}
   let comparison : Under.mk f'.c ⟶ Under.mk (π ≫ j).c := algebraMap ≫ transport.hom
   let cinv : Under.mk (π ≫ j).c ⟶ Under.mk f'.c := transport.inv ≫ algebraInv
   have hcc1 : comparison ≫ cinv = 𝟙 (Under.mk f'.c) := by
-    change (algebraMap ≫ transport.hom) ≫ transport.inv ≫ algebraInv = _
+    show (algebraMap ≫ transport.hom) ≫ transport.inv ≫ algebraInv = _
     rw [Category.assoc, ← Category.assoc transport.hom transport.inv algebraInv,
       transport.hom_inv_id, Category.id_comp, hai1]
   have hcc2 : cinv ≫ comparison = 𝟙 (Under.mk (π ≫ j).c) := by
-    change (transport.inv ≫ algebraInv) ≫ algebraMap ≫ transport.hom = _
+    show (transport.inv ≫ algebraInv) ≫ algebraMap ≫ transport.hom = _
     rw [Category.assoc, ← Category.assoc algebraInv algebraMap transport.hom, hai2,
       Category.id_comp, transport.inv_hom_id]
   -- the classifying morphism of the competing extension
@@ -303,12 +303,12 @@ public theorem extendedEtale_unique {U X V Y' : Scheme.{u}}
   have hcover : g' ≫ ext = extendedEtaleCoverMap j π hdepth := by
     refine (relativeSpecRepresentableBy s).homEquiv.injective ?_
     rw [Functor.RepresentableBy.homEquiv_comp, hpair, extendedEtaleCoverMap_homEquiv]
-    change RelativeSpecPair.pullback g' (⟨f', cinv⟩ : RelativeSpecPair s Y') =
+    show RelativeSpecPair.pullback g' (⟨f', cinv⟩ : RelativeSpecPair s Y') =
       (⟨π ≫ j, 𝟙 _⟩ : RelativeSpecPair s V)
     rw [Stacks.RelativeSpec.RelativeSpecPair.pullback_eq]
     have hmap : cinv ≫ algebraMap = eqToHom (congrArg
         (fun morphism : V ⟶ X => Under.mk morphism.c) hg'.w.symm.symm) := by
-      change (transport.inv ≫ algebraInv) ≫ algebraMap = _
+      show (transport.inv ≫ algebraInv) ≫ algebraMap = _
       rw [Category.assoc, hai2, Category.comp_id]
       rfl
     exact (congrArg
@@ -330,35 +330,35 @@ public theorem extendedEtale_unique {U X V Y' : Scheme.{u}}
       (relativeSpecRepresentableBy_homEquiv s ext).symm.trans hpair
     have hfst : (RelativeSpecPair.pullback ext
         (⟨(gluedSpectrum s).toBase, universalAlgebraMap s⟩ :
-          RelativeSpecPair s (gluedSpectrum s).scheme)).1 ⁻¹ᵁ W.val = f' ⁻¹ᵁ W.val :=
-      congrArg (fun morphism : Y' ⟶ X => morphism ⁻¹ᵁ W.val) hbase
-    let pairApp : {p : RelativeSpecPair s Y' // p.1 ⁻¹ᵁ W.val = f' ⁻¹ᵁ W.val} →
-        (s.algebra.right.obj.obj (.op W.val) ⟶ Y'.presheaf.obj (.op (f' ⁻¹ᵁ W.val))) :=
-      fun p => p.val.2.right.app (.op W.val) ≫ Y'.presheaf.map (eqToHom p.property.symm).op
+          RelativeSpecPair s (gluedSpectrum s).scheme)).1 ⁻¹ᵁ W.1 = f' ⁻¹ᵁ W.1 :=
+      congrArg (fun morphism : Y' ⟶ X => morphism ⁻¹ᵁ W.1) hbase
+    let pairApp : {p : RelativeSpecPair s Y' // p.1 ⁻¹ᵁ W.1 = f' ⁻¹ᵁ W.1} →
+        (s.algebra.right.obj.obj (.op W.1) ⟶ Y'.presheaf.obj (.op (f' ⁻¹ᵁ W.1))) :=
+      fun p => p.1.2.right.app (.op W.1) ≫ Y'.presheaf.map (eqToHom p.2.symm).op
     have hmaps : pairApp ⟨_, hfst⟩ = pairApp ⟨⟨f', cinv⟩, rfl⟩ :=
       congrArg pairApp (Subtype.ext hPP)
-    have hsplit : (universalAlgebraMap s).right.app (.op W.val) ≫
-        ext.app ((gluedSpectrum s).toBase ⁻¹ᵁ W.val) ≫
-          Y'.presheaf.map (eqToHom hfst.symm).op = cinv.right.app (.op W.val) := by
+    have hsplit : (universalAlgebraMap s).right.app (.op W.1) ≫
+        ext.app ((gluedSpectrum s).toBase ⁻¹ᵁ W.1) ≫
+          Y'.presheaf.map (eqToHom hfst.symm).op = cinv.right.app (.op W.1) := by
       refine Eq.trans ?_ (hmaps.trans ?_)
       · rfl
-      · exact (congrArg (fun m => cinv.right.app (.op W.val) ≫ m)
-          (map_eqToHom_op_self (Z := Y') (W := f' ⁻¹ᵁ W.val) _)).trans (Category.comp_id _)
+      · exact (congrArg (fun m => cinv.right.app (.op W.1) ≫ m)
+          (map_eqToHom_op_self (Z := Y') (W := f' ⁻¹ᵁ W.1) _)).trans (Category.comp_id _)
     have hrestrict : IsIso (Y'.presheaf.map (eqToHom hfst.symm).op) := inferInstance
-    have hcinv : IsIso (cinv.right.app (.op W.val)) := by
-      refine ⟨comparison.right.app (.op W.val), ?_, ?_⟩
+    have hcinv : IsIso (cinv.right.app (.op W.1)) := by
+      refine ⟨comparison.right.app (.op W.1), ?_, ?_⟩
       · rw [← NatTrans.comp_app, ← Under.comp_right, hcc2, Under.id_right, NatTrans.id_app]
       · rw [← NatTrans.comp_app, ← Under.comp_right, hcc1, Under.id_right, NatTrans.id_app]
     have huniv := isIso_universalAlgebraMap_app s W
-    have hwhole : IsIso ((universalAlgebraMap s).right.app (.op W.val) ≫
-        ext.app ((gluedSpectrum s).toBase ⁻¹ᵁ W.val) ≫
+    have hwhole : IsIso ((universalAlgebraMap s).right.app (.op W.1) ≫
+        ext.app ((gluedSpectrum s).toBase ⁻¹ᵁ W.1) ≫
           Y'.presheaf.map (eqToHom hfst.symm).op) := hsplit ▸ hcinv
-    have hcomp : IsIso (ext.app ((gluedSpectrum s).toBase ⁻¹ᵁ W.val) ≫
+    have hcomp : IsIso (ext.app ((gluedSpectrum s).toBase ⁻¹ᵁ W.1) ≫
         Y'.presheaf.map (eqToHom hfst.symm).op) :=
       @IsIso.of_isIso_comp_left _ _ _ _ _
-        ((universalAlgebraMap s).right.app (.op W.val)) _ huniv hwhole
+        ((universalAlgebraMap s).right.app (.op W.1)) _ huniv hwhole
     exact @IsIso.of_isIso_comp_right _ _ _ _ _
-      (ext.app ((gluedSpectrum s).toBase ⁻¹ᵁ W.val))
+      (ext.app ((gluedSpectrum s).toBase ⁻¹ᵁ W.1))
       (Y'.presheaf.map (eqToHom hfst.symm).op) hrestrict hcomp
   -- existence and uniqueness
   have hpullback : ∀ m : Y' ⟶ (gluedSpectrum s).scheme,

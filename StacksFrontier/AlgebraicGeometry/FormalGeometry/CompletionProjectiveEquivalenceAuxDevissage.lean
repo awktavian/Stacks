@@ -61,7 +61,7 @@ transfer of finite type across it is
 That transfer is what makes the theorem above worth stating over an arbitrary `𝓟`: a graded
 `𝓑`-module enters the induction as a graded `𝓟`-module with literally the same pieces, so the
 conclusion needs no transport back. The two steps are taken in
-`StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionProjectiveEquivalenceAuxPresentation`.
+`StacksFrontier/AlgebraicGeometry/FormalGeometry/CompletionProjectiveEquivalenceAuxPresentation.lean`.
 
 ## Implementation notes
 
@@ -245,13 +245,13 @@ For the associated graded algebra of an ideal sheaf `hP` is
 `Stacks.Coherent.hasAssociatedGradedTwistVanishing_of_devissage`. The dévissage itself is not
 available at that algebra — its pieces are not free — so the hypothesis is discharged after
 restricting scalars to an auxiliary graded algebra, in
-`StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionProjectiveEquivalenceAuxPresentation`.
+`StacksFrontier/AlgebraicGeometry/FormalGeometry/CompletionProjectiveEquivalenceAuxPresentation.lean`.
 -/
 public theorem exists_isZero_Hgroup_piece_tensorPowModule_of_devissage
     (A : Type u) [CommRing A] [IsNoetherianRing A] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of A)) [IsProper f] (L : X.Modules) [IsInvertibleModule X L]
     {P : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf}
-    (hP : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.val) Γ(algPiece P m, U.val))
+    (hP : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.1) Γ(algPiece P m, U.1))
     (hdev : ∀ M : SheafOfModules.GradedModule P,
       (∀ n : ℤ, (M.piece n).IsQuasicoherent) → IsFiniteTypeOnAffine M → ∀ p : ℕ, 0 < p →
       ∃ (R : SheafOfModules.GradedModule P) (S : ℤ → ShortComplex X.Modules),

@@ -70,21 +70,21 @@ namespace Stacks.AlgebraicGeometry.Normalization
 /-- The coproduct of the spectra of the residue fields at the generic points of the irreducible
 components of `X`.  This is the scheme denoted `⨿_{η ∈ X⁰} Spec κ(η)` in the source. -/
 public noncomputable abbrev genericPointResidueSpectrum (X : Scheme.{u}) : Scheme.{u} :=
-  ∐ fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))
+  ∐ fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))
 
 /-- The canonical morphism from the spectra of the residue fields at the generic points of `X`
 to `X`, assembled from the morphisms `Spec κ(η) ⟶ X`. -/
 public noncomputable def fromGenericPointResidueFields (X : Scheme.{u}) :
     genericPointResidueSpectrum X ⟶ X :=
-  Sigma.desc fun η : genericPoints X ↦ X.fromSpecResidueField η.val
+  Sigma.desc fun η : genericPoints X ↦ X.fromSpecResidueField η.1
 
 /-- The canonical morphism from the generic-point residue fields restricts on the summand
 indexed by `η` to the residue-field morphism at `η`. -/
 @[simp, reassoc]
 public theorem ι_fromGenericPointResidueFields (X : Scheme.{u}) (η : genericPoints X) :
-    Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))) η ≫
-      fromGenericPointResidueFields X = X.fromSpecResidueField η.val :=
-  Sigma.ι_comp_desc _ _
+    Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))) η ≫
+      fromGenericPointResidueFields X = X.fromSpecResidueField η.1 :=
+  Sigma.ι_desc _ _
 
 /-- The canonical morphism from the generic-point residue fields is dominant: its range is the
 set of generic points of `X`, and that set is dense because a scheme is quasi-sober. -/
@@ -92,7 +92,7 @@ public instance isDominant_fromGenericPointResidueFields (X : Scheme.{u}) :
     IsDominant (fromGenericPointResidueFields X) := by
   refine ⟨Dense.mono (fun η hη ↦ ?_) (dense_iff_closure_eq.mpr genericPoints.closure)⟩
   obtain ⟨p⟩ : Nonempty (Spec (CommRingCat.of (X.residueField η))) := inferInstance
-  refine ⟨(Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val)))
+  refine ⟨(Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1)))
     ⟨η, hη⟩).base p, ?_⟩
   rw [← Scheme.Hom.comp_apply, ι_fromGenericPointResidueFields]
   exact X.fromSpecResidueField_apply _ _
@@ -110,7 +110,7 @@ public theorem quasiCompact_fromGenericPointResidueFields (X : Scheme.{u})
     QuasiCompact (fromGenericPointResidueFields X) := by
   refine ⟨fun U hU hUc ↦ ?_⟩
   unfold fromGenericPointResidueFields
-  let e := sigmaMk (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val)))
+  let e := sigmaMk (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1)))
   apply e.isCompact_preimage.mp
   convert Set.isCompact_sigma (finite_genericPoints_mem X ⟨U, hU⟩ hUc hX)
     (fun _ _ ↦ isCompact_univ) using 1
@@ -118,8 +118,8 @@ public theorem quasiCompact_fromGenericPointResidueFields (X : Scheme.{u})
     obtain ⟨η, z⟩ := z
     simp only [Set.mem_preimage, Set.mem_sigma_iff, Set.mem_ofPred_eq, Set.mem_univ, and_true]
     rw [show e ⟨η, z⟩ =
-      Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))) η z by simp [e]]
-    rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc, X.fromSpecResidueField_apply]
+      Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))) η z by simp [e]]
+    rw [← Scheme.Hom.comp_apply, Sigma.ι_desc, X.fromSpecResidueField_apply]
     rfl
   · intro η _
     infer_instance
@@ -128,7 +128,7 @@ public theorem quasiCompact_fromGenericPointResidueFields (X : Scheme.{u})
 is a coproduct of affine schemes, hence a quasi-separated space. -/
 public instance quasiSeparated_fromGenericPointResidueFields (X : Scheme.{u}) :
     QuasiSeparated (fromGenericPointResidueFields X) := by
-  let F := fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))
+  let F := fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))
   have : QuasiSeparatedSpace (genericPointResidueSpectrum X) := by
     refine Scheme.quasiSeparatedSpace_of_isOpenCover (fun η ↦ (Sigma.ι F η).opensRange)
       (sigmaOpenCover F).isOpenCover_opensRange (fun η ↦ isAffineOpen_opensRange _) fun η ξ ↦ ?_
@@ -163,8 +163,8 @@ public theorem isLocallyNoetherianSpace_of_isNagataScheme (X : Scheme.{u})
     (hX : IsNagataScheme X) : IsLocallyNoetherianSpace X := by
   intro x
   obtain ⟨U, hxU, hU⟩ := hX x
-  have : IsNoetherianRing Γ(X, U.val) := hU.isNoetherianRing
-  exact ⟨(U.val : Set X), U.val.isOpen, hxU, noetherianSpace_of_isAffineOpen U.val U.property⟩
+  have : IsNoetherianRing Γ(X, U.1) := hU.1
+  exact ⟨(U.1 : Set X), U.1.isOpen, hxU, noetherianSpace_of_isAffineOpen U.1 U.2⟩
 
 /-- A Nagata scheme satisfies the finiteness hypothesis used to construct its normalization: a
 quasi-compact open of a locally Noetherian space is a Noetherian space, and a Noetherian space

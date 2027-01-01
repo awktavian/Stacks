@@ -51,26 +51,50 @@ with the rest.
 
 *The chart is produced, not assumed.* Mathlib proves that a standard smooth algebra factors
 through a polynomial algebra with étale second map, as
-`RingHom.IsStandardSmooth.exists_etale_mvPolynomial`, which is exactly the source's
-"we can factor `A → B` as `A → A[x_1, …, x_n] → B` with `A[x_1, …, x_n] → B` étale". The
-`Fin n` of Mathlib's statement is transported to `ULift (Fin n)` by `MvPolynomial.renameEquiv`
-to meet the universe of `Algebra.IsPolynomialAlgebra`.
+`Algebra.IsStandardSmoothOfRelativeDimension.exists_etale_mvPolynomial` (and for a ring map,
+`RingHom.IsStandardSmooth.exists_etale_mvPolynomial`), which is exactly the source's
+"we can factor `A → B` as `A → A[x_1, …, x_n] → B` with `A[x_1, …, x_n] → B` étale". So the
+chart hypothesis of the first result is discharged in the second, and the second assumes only
+`Algebra.IsStandardSmooth A B`. The `Fin n` of Mathlib's statement is transported to
+`ULift (Fin n)` by `MvPolynomial.renameEquiv` to meet the universe of
+`Algebra.IsPolynomialAlgebra`.
 
-*The smooth case.* The localization step of the source's proof is carried out in
-`StacksFrontier.Cotangent.SmoothVanishing`, through Lemma 00TA
-(`Algebra.Smooth.exists_span_eq_top_isStandardSmooth`) and the vanishing of the cohomology of
-`L_{B/A}` being local on `Spec(B)`.
+*What still separates this from the smooth case.* Lemma 00TA is available, as
+`Algebra.Smooth.exists_span_eq_top_isStandardSmooth_and_syntomic` in
+`StacksFrontier.RingTheory.Smooth.Syntomic`, and it produces for a smooth `A → B` a set `s` with
+`Ideal.span s = ⊤` such that `Algebra.IsStandardSmooth A (Localization.Away g)` for every
+`g ∈ s`. Combined with the second result below that already gives the conclusion of Lemma 08R5
+for each `B_g`. Two steps are then missing, and neither is a matter of assembly.
 
-*The triangle parameters.* They are all instances of Proposition 08QX — that the three vertices
-of the display of Equation 92.7.0.1 form a distinguished triangle for arbitrary ring maps
-`A → B → C`. This file is upstream of its proof,
-`CommAlgCat.productFundamentalTriangle_distinguished` of
-`StacksFrontier.Cotangent.Triangle.ProductDescent`, which
-`StacksFrontier.Cotangent.SmoothUnconditional`
-applies. The first result takes two specific instances, as
-`CommAlgCat.isZero_cotangentComplexDerived_of_etale` already does; the second takes the
-proposition in the quantified form `CommAlgCat.HasFundamentalTriangles`, because the chart it
-builds is not in scope when the statement is read.
+1. `L_{B_g/A} = (L_{B/A})_g` is Lemma 08R3 for the tower `A → B → B_g` together with
+   `L_{B_g/B} = 0`, which is Lemma 08R2 item (3) — a localization is a flat epimorphism. The
+   implementation notes of `StacksFrontier.Cotangent.EtaleVanishing` record that item (3) is *not*
+   claimed there: flatness is Mathlib's `IsLocalization.flat`, but no declaration in this library
+   or in Mathlib makes a localization an epimorphism of rings, which is what
+   `CommAlgCat.isZero_cotangentComplexDerived_of_flat_of_bijective` consumes.
+2. Even granting that, passing from the local statements over a standard open cover of `Spec(B)`
+   to one isomorphism in `D(B)` is a descent statement for objects of a derived category along a
+   Zariski cover, and this library has nothing of the kind for `L_{B/A}`.
+
+Neither result below is therefore the full smooth case, and neither is a weakening of the
+conclusion: the conclusion is the source's, in the spelling Tag 08QH uses.
+
+*The carried hypotheses.* All of them are instances of, or the whole of, Proposition 08QX — that
+the three vertices of the display of Equation 92.7.0.1 form a distinguished triangle for
+arbitrary ring maps `A → B → C`. It is not formalized in this library; see the
+`No @[stacks 08QX]` section of `StacksFrontier.Cotangent.Triangle.Distinguished` for the three steps
+that are missing. No `@[stacks 08QX]` attribute is claimed here. The first result carries two
+specific instances, in the shape Proposition 08QX gives them and exactly as
+`CommAlgCat.isIso_of_isZero_fundamentalVertex₃` and
+`CommAlgCat.isZero_cotangentComplexDerived_of_etale` already do; the second carries the
+proposition itself, as `CommAlgCat.HasFundamentalTriangles`, because the chart it builds is not
+in scope when the statement is read and so no particular instance can be named in it. Neither
+can be avoided: the triangle for `A → P → B` is the input to Lemma 08R3, and the triangle for
+`B → B ⊗_P B → B` is the input Lemma 08R2 item (5) passes on to Lemma 08R1. The other form of
+Lemma 08R3 in `StacksFrontier.Cotangent.Triangle.VanishingVertex`, which carries no triangle, needs
+`P → B` injective and reads the vanishing hypothesis at the third vertex of the triangle of Tag
+08SD rather than at `L_{B/P}`; identifying the two is the "key fact" of Tag 08SD, which rests on
+Tag 08RX and is unavailable, so it is no cheaper here.
 
 *The remark that opens the section.* Before the lemma the source calls a surjection `C → B` with
 kernel `I` "weakly quasi-regular" when `I/I²` is flat over `B` and `Tor_*^C(B, B)` is the
@@ -123,8 +147,8 @@ def HasFundamentalTriangles : Prop :=
   ∀ (R : Type u) [CommRing R] (S : Type u) [CommRing S] (T : Type u) [CommRing T]
     [Algebra R S] [Algebra R T] [Algebra S T] [IsScalarTower R S T],
     ∃ (α : fundamentalVertex₁.{u, u} R S T ⟶ fundamentalVertex₂.{u, u} R T)
-      (β : fundamentalVertex₂.{u, u} R T ⟶ fundamentalVertex₃.{u} S T)
-      (γ : fundamentalVertex₃.{u} S T ⟶ (fundamentalVertex₁.{u, u} R S T)⟦(1 : ℤ)⟧),
+      (β : fundamentalVertex₂.{u, u} R T ⟶ fundamentalVertex₃.{u, u} S T)
+      (γ : fundamentalVertex₃.{u, u} S T ⟶ (fundamentalVertex₁.{u, u} R S T)⟦(1 : ℤ)⟧),
       Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{u} T))
 
 section Chart
@@ -204,12 +228,12 @@ isomorphism in `D(B)` in the same spelling as Tag 08QH"]
 theorem nonempty_cotangentComplexDerived_iso_kaehlerDifferential_of_etale
     (hP : Algebra.IsPolynomialAlgebra A P) [Algebra.Etale P B]
     {α : fundamentalVertex₁.{u, u} A P B ⟶ fundamentalVertex₂.{u, u} A B}
-    {β : fundamentalVertex₂.{u, u} A B ⟶ fundamentalVertex₃.{u} P B}
-    {γ : fundamentalVertex₃.{u} P B ⟶ (fundamentalVertex₁.{u, u} A P B)⟦(1 : ℤ)⟧}
+    {β : fundamentalVertex₂.{u, u} A B ⟶ fundamentalVertex₃.{u, u} P B}
+    {γ : fundamentalVertex₃.{u, u} P B ⟶ (fundamentalVertex₁.{u, u} A P B)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{u} B)))
     {α' : fundamentalVertex₁.{u, u} B (B ⊗[P] B) B ⟶ fundamentalVertex₂.{u, u} B B}
-    {β' : fundamentalVertex₂.{u, u} B B ⟶ fundamentalVertex₃.{u} (B ⊗[P] B) B}
-    {γ' : fundamentalVertex₃.{u} (B ⊗[P] B) B ⟶
+    {β' : fundamentalVertex₂.{u, u} B B ⟶ fundamentalVertex₃.{u, u} (B ⊗[P] B) B}
+    {γ' : fundamentalVertex₃.{u, u} (B ⊗[P] B) B ⟶
       (fundamentalVertex₁.{u, u} B (B ⊗[P] B) B)⟦(1 : ℤ)⟧}
     (hT' : Triangle.mk α' β' γ' ∈ distTriang (DerivedCategory (ModuleCat.{u} B))) :
     Nonempty
@@ -217,7 +241,7 @@ theorem nonempty_cotangentComplexDerived_iso_kaehlerDifferential_of_etale
         (DerivedCategory.singleFunctor (ModuleCat.{u} B) 0).obj
           (ModuleCat.of B (KaehlerDifferential A B))) := by
   -- Lemma 08R2 item (5): `L_{B/P} = 0`, `P → B` being étale.
-  have hzero : IsZero (fundamentalVertex₃.{u} P B) :=
+  have hzero : IsZero (fundamentalVertex₃.{u, u} P B) :=
     isZero_cotangentComplexDerived_of_etale P B hT'
   -- Lemma 08R3: a vanishing third vertex makes the first arrow invertible.
   obtain ⟨e₁⟩ :=

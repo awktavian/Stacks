@@ -38,14 +38,6 @@ hypothesis on `E` is used.
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasMapBifunctor_sheafTensor
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_obj_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
@@ -74,7 +66,7 @@ theorem isZero_sheafFiber_sheafTensor_of_right
     have : Subsingleton ((((curriedTensor (ModuleCat.{w} (ringFiber Φ O.obj))).obj
         ((sheafModuleFiberOfCommRing Φ O).obj M)).obj
         ((sheafModuleFiberOfCommRing Φ O).obj N)) : Type w) := by
-      change Subsingleton (TensorProduct _ _ _)
+      show Subsingleton (TensorProduct _ _ _)
       infer_instance
     exact (tensorSheafModuleFiberIso Φ O M N).toLinearEquiv.toEquiv.subsingleton_congr.2 this
   exact AddCommGrpCat.isZero_iff_subsingleton.2 hT
@@ -84,6 +76,7 @@ end Stacks
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] smallEtaleRingedSite_essentiallySmall
   Stacks.hasSheafCompose_forget₂_commRingCat
 
@@ -91,93 +84,92 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 
 /-- The stalk at a point of the small étale site, read on the underlying abelian sheaf of a
 module, as a functor on modules. -/
-abbrev moduleSheafFiber (p : GeometricPoint B S hS X.obj) :
-    Modules.{u, u} B S hS X.obj X.property ⥤ AddCommGrpCat.{u} :=
-  SheafOfModules.toSheaf _ ⋙ (etaleSitePoint B S hS X.obj p X.property).sheafFiber
+abbrev moduleSheafFiber (p : GeometricPoint B S hS X.1) :
+    Modules.{u, u} B S hS X.1 X.2 ⥤ AddCommGrpCat.{u} :=
+  SheafOfModules.toSheaf _ ⋙ (etaleSitePoint B S hS X.1 p X.2).sheafFiber
 
 /-- The stalk functor `moduleSheafFiber B S hS X p` preserves finite limits. -/
-instance (p : GeometricPoint B S hS X.obj) : PreservesFiniteLimits (moduleSheafFiber B S hS
-    X p) := by
+instance (p : GeometricPoint B S hS X.1) : PreservesFiniteLimits (moduleSheafFiber B S hS X p) := by
   have : AB5OfSize.{u, u} AddCommGrpCat.{u} := inferInstance
-  have h1 : PreservesFiniteLimits ((etaleSitePoint B S hS X.obj p X.property).sheafFiber
+  have h1 : PreservesFiniteLimits ((etaleSitePoint B S hS X.1 p X.2).sheafFiber
     (A := AddCommGrpCat.{u})) := inferInstance
   have h2 : PreservesFiniteLimits (SheafOfModules.toSheaf.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) :=
     inferInstance
   exact @comp_preservesFiniteLimits _ _ _ _ _ _ _ _ h2 h1
 
 /-- The stalk functor `moduleSheafFiber B S hS X p` preserves colimits indexed by categories in
 the lowest universe. -/
-instance (p : GeometricPoint B S hS X.obj) :
+instance (p : GeometricPoint B S hS X.1) :
     PreservesColimitsOfSize.{0, 0} (moduleSheafFiber B S hS X p) := by
   have h0 : PreservesColimitsOfSize.{0, 0}
       (SheafOfModules.toSheaf.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O)) :=
+        (smallEtaleRingedSite B S hS X.1 X.2).O)) :=
     have hsize : PreservesColimitsOfSize.{max (u + 1) u, u}
         (SheafOfModules.toSheaf.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O)) := inferInstance
+          (smallEtaleRingedSite B S hS X.1 X.2).O)) := inferInstance
     @preservesSmallestColimits_of_preservesColimits _ _ _ _ _ hsize
-  have h1 : PreservesColimitsOfSize.{0, 0} ((etaleSitePoint B S hS X.obj p X.property).sheafFiber
+  have h1 : PreservesColimitsOfSize.{0, 0} ((etaleSitePoint B S hS X.1 p X.2).sheafFiber
       (A := AddCommGrpCat.{u})) :=
-    have hsize : PreservesColimitsOfSize.{u, u} ((etaleSitePoint B S hS X.obj p
-        X.property).sheafFiber
+    have hsize : PreservesColimitsOfSize.{u, u} ((etaleSitePoint B S hS X.1 p X.2).sheafFiber
         (A := AddCommGrpCat.{u})) := inferInstance
     @preservesSmallestColimits_of_preservesColimits _ _ _ _ _ hsize
   exact @comp_preservesColimits _ _ _ _ _ _ _ _ h0 h1
 
-/-- The stalk functor `moduleSheafFiber B S hS X p` is additive. -/
-theorem additive_moduleSheafFiber
-    (p : GeometricPoint B S hS X.obj) : (moduleSheafFiber B S hS X p).Additive :=
-  Functor.additive_of_preserves_binary_products _
+/-- The stalk functor `moduleSheafFiber B S hS X p` preserves finite colimits. -/
+instance (p : GeometricPoint B S hS X.1) :
+    PreservesFiniteColimits (moduleSheafFiber B S hS X p) :=
+  PreservesColimitsOfSize.preservesFiniteColimits _
 
-attribute [local instance] AlgebraicGeometry.Space.additive_moduleSheafFiber
+/-- The stalk functor `moduleSheafFiber B S hS X p` is additive. -/
+instance (p : GeometricPoint B S hS X.1) : (moduleSheafFiber B S hS X p).Additive :=
+  Functor.additive_of_preserves_binary_products _
 
 /-- The stalk of a module on `X` at a geometric point lying over a point outside its support
 vanishes. -/
-theorem isZero_moduleSheafFiber_of_notMem (M : Modules.{u, u} B S hS X.obj X.property)
-    (x : points B S hS X.obj) (hx : x ∉
-        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M))
-    (p : GeometricPoint B S hS X.obj) (hp : p.LiesOver x) :
+theorem isZero_moduleSheafFiber_of_notMem (M : Modules.{u, u} B S hS X.1 X.2)
+    (x : points B S hS X.1) (hx : x ∉ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M))
+    (p : GeometricPoint B S hS X.1) (hp : p.LiesOver x) :
     IsZero ((moduleSheafFiber B S hS X p).obj M) :=
-  (notMem_supportOfSheaf_iff_forall_isZero_sheafFiber B S hS X.obj X.property _ x).1 hx p hp
+  (notMem_supportOfSheaf_iff_forall_isZero_sheafFiber B S hS X.1 X.2 _ x).1 hx p hp
 
 /-- **The support clause of Stacks 0DKJ.**  If every term of `𝒢` has support in `T`, then
 `E ⊗^L_{𝒪_X} 𝒢` is supported on `T` (Stacks 08GF), for every object `E` of `D(𝒪_X)`. -/
 theorem cohomologySupportedOn_derivedTensor
     (T : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, u + 1}
-      (smallEtaleRingedSite B S hS X.obj X.property))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (Z : Set (points B S hS X.obj))
-    (hG : ∀ q : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z) :
-    CohomologySupportedOn.{u, u} B S hS X.obj X.property Z
+      (smallEtaleRingedSite B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (Z : Set (points B S hS X.1))
+    (hG : ∀ q : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z) :
+    CohomologySupportedOn.{u, u} B S hS X.1 X.2 Z
       ((T.tensor.obj E).obj (DerivedCategory.Q.obj G)) := by
   intro i x hx
   by_contra hxZ
   obtain ⟨A, a, hA, hqa⟩ := Stacks.SheafOfModules.KFlatResolution.exists_kFlat_quasiIso_ofSize
-    (smallEtaleRingedSite B S hS X.obj X.property).O (DerivedCategory.Q.objPreimage E)
+    (smallEtaleRingedSite B S hS X.1 X.2).O (DerivedCategory.Q.objPreimage E)
   let eA : DerivedCategory.Q.obj A ≅ E :=
     asIso (DerivedCategory.Q.map a) ≪≫ DerivedCategory.Q.objObjPreimageIso E
   let Tot := ((Stacks.SheafOfModules.Tensor.tensorComplex
-    (smallEtaleRingedSite B S hS X.obj X.property).O).obj A).obj G
+    (smallEtaleRingedSite B S hS X.1 X.2).O).obj A).obj G
   let e : (DerivedCategory.homologyFunctor _ i).obj
       ((T.tensor.obj E).obj (DerivedCategory.Q.obj G)) ≅ Tot.homology i :=
     (DerivedCategory.homologyFunctor _ i).mapIso
         (((T.tensor.mapIso eA).app _).symm ≪≫ T.comparisonLeft A G hA) ≪≫
       (DerivedCategory.homologyFunctorFactors _ i).app Tot
-  refine (notMem_supportOfSheaf_iff_forall_isZero_sheafFiber B S hS X.obj X.property _ x).2
+  refine (notMem_supportOfSheaf_iff_forall_isZero_sheafFiber B S hS X.1 X.2 _ x).2
     (fun p hp => ?_) hx
   let Φ := moduleSheafFiber B S hS X p
   have hterm : IsZero (Φ.obj (Tot.X i)) := by
     have heq : Tot.X i = ∐ (((Stacks.SheafOfModules.Tensor.sheafTensor
-        (smallEtaleRingedSite B S hS X.obj X.property).O).mapBifunctorHomologicalComplex
+        (smallEtaleRingedSite B S hS X.1 X.2).O).mapBifunctorHomologicalComplex
           (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj A |>.obj G).toGradedObject.mapObjFun
           (ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)) i := rfl
     rw [heq]
     refine IsZero.of_iso (Stacks.ShiftedSum.isZero_coproduct _
       fun j => ?_) (PreservesCoproduct.iso Φ _)
     obtain ⟨⟨p', q⟩, -⟩ := j
-    exact Stacks.isZero_sheafFiber_sheafTensor_of_right (etaleSitePoint B S hS X.obj p X.property)
-      (smallEtaleRingedSite B S hS X.obj X.property).O (A.X p') (G.X q)
+    exact Stacks.isZero_sheafFiber_sheafTensor_of_right (etaleSitePoint B S hS X.1 p X.2)
+      (smallEtaleRingedSite B S hS X.1 X.2).O (A.X p') (G.X q)
       (isZero_moduleSheafFiber_of_notMem B S hS X (G.X q) x (fun h => hxZ (hG q h)) p hp)
   exact (IsZero.of_iso (ShortComplex.isZero_homology_of_isZero_X₂ _ hterm)
     ((Tot.sc i).mapHomologyIso Φ).symm).of_iso (Φ.mapIso e)

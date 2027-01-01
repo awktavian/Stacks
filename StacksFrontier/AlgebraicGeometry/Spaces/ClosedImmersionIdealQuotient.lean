@@ -87,9 +87,6 @@ available.
 * [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -107,12 +104,12 @@ contain every product of a section of `𝓘` with a section of `𝓕`.
 
 This is `Stacks.Sites.idealSmul` at the kernel ideal of the structure map, equivalently the
 `n = 1` case of `AlgebraicGeometry.Space.idealPowSubmodule`. -/
-abbrev kerIdealSmul (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property) : F.Submodule :=
+abbrev kerIdealSmul (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) : F.Submodule :=
   idealPowSubmodule (SheafOfModules.kerIdeal (structureSharp B S hS i)) 1 F
 
 /-- `𝓘𝓕` is the product of the ideal with all of `𝓕`, in the spelling of
 `Stacks.Sites.idealSmul`. -/
-theorem kerIdealSmul_eq_idealSmul (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property) :
+theorem kerIdealSmul_eq_idealSmul (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) :
     kerIdealSmul B S hS i F =
       Stacks.Sites.idealSmul (SheafOfModules.kerIdeal (structureSharp B S hS i))
         (⊤ : F.Submodule) :=
@@ -120,8 +117,8 @@ theorem kerIdealSmul_eq_idealSmul (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.obj
 
 /-- A product of a section of the ideal `𝓘 = ker(i♯)` with a section of `𝓕` over the same étale
 chart is a section of `𝓘𝓕` there. -/
-theorem smul_mem_kerIdealSmul (i : Z ⟶ X) {F : Modules.{u, u} B S hS X.obj X.property}
-    {U : (SmallEtale B S hS X.obj)ᵒᵖ} {a : (structureRingSheaf B S hS X).obj.obj U}
+theorem smul_mem_kerIdealSmul (i : Z ⟶ X) {F : Modules.{u, u} B S hS X.1 X.2}
+    {U : (SmallEtale B S hS X.1)ᵒᵖ} {a : (structureRingSheaf B S hS X).obj.obj U}
     (ha : a ∈ (SheafOfModules.kerIdeal (structureSharp B S hS i)).obj U) (m : F.val.obj U) :
     letI : Module ((structureRingSheaf B S hS X).obj.obj U) (F.val.obj U) :=
       (F.val.obj U).isModule
@@ -136,30 +133,30 @@ The ideal annihilates every direct image
 product `a · m` with `a` a section of `𝓘` to `a · η_𝓕(m) = 0`; the kernel of a morphism is a
 submodule with local membership, and `𝓘𝓕` is the smallest one containing those products. -/
 theorem idealSmul_kerIdeal_le_ker_modulePullbackAdjunction_unit (i : Z ⟶ X)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     kerIdealSmul B S hS i F ≤
       SheafOfModules.Submodule.ker ((modulePullbackAdjunction B S hS i).unit.app F) := by
   refine idealPowSubmodule_le _ 1 fun U a ha m => ?_
   have ha' : a ∈ (SheafOfModules.kerIdeal (structureSharp B S hS i)).obj U :=
     (Stacks.Sites.idealPow_one (SheafOfModules.kerIdeal (structureSharp B S hS i))).le U ha
-  change ((modulePullbackAdjunction B S hS i).unit.app F).val.app U (a • m) = 0
+  show ((modulePullbackAdjunction B S hS i).unit.app F).val.app U (a • m) = 0
   rw [map_smul]
   exact annihilatedByKerIdeal_modulePushforward B S hS i ((modulePullback B S hS i).obj F) U a ha'
     _
 
 /-- **The quotient `𝓕/𝓘𝓕`** of an `𝒪_X`-module by the ideal cutting out a closed subspace: the
 cokernel of the inclusion of `AlgebraicGeometry.Space.kerIdealSmul`. -/
-abbrev kerIdealSmulQuotient (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property) :
-    Modules.{u, u} B S hS X.obj X.property :=
+abbrev kerIdealSmulQuotient (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) :
+    Modules.{u, u} B S hS X.1 X.2 :=
   cokernel (kerIdealSmul B S hS i F).ι
 
 /-- **The map `𝓕/𝓘𝓕 ⟶ i_*i^*𝓕` induced by the unit** of the adjunction of Stacks 03LU.  It
 exists because the unit kills `𝓘𝓕`. -/
-def kerIdealSmulQuotientUnitMap (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property) :
+def kerIdealSmulQuotientUnitMap (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) :
     kerIdealSmulQuotient B S hS i F ⟶
       (modulePushforward B S hS i).obj ((modulePullback B S hS i).obj F) :=
   cokernel.desc _ ((modulePullbackAdjunction B S hS i).unit.app F)
-    ((submodule_ι_comp_eq_zero_iff B S hS X.obj X.property (kerIdealSmul B S hS i F)
+    ((submodule_ι_comp_eq_zero_iff B S hS X.1 X.2 (kerIdealSmul B S hS i F)
       ((modulePullbackAdjunction B S hS i).unit.app F)).2
       (idealSmul_kerIdeal_le_ker_modulePullbackAdjunction_unit B S hS i F))
 
@@ -167,7 +164,7 @@ def kerIdealSmulQuotientUnitMap (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.obj X
 the quotient with it gives back the unit. -/
 @[reassoc (attr := simp)]
 theorem cokernel_π_comp_kerIdealSmulQuotientUnitMap (i : Z ⟶ X)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     cokernel.π (kerIdealSmul B S hS i F).ι ≫ kerIdealSmulQuotientUnitMap B S hS i F =
       (modulePullbackAdjunction B S hS i).unit.app F :=
   cokernel.π_desc _ _ _
@@ -182,7 +179,7 @@ and therefore dies in the quotient
 (`AlgebraicGeometry.Space.cokernel_π_app_eq_zero_iff`).  A sheaf is separated, so the product was
 already zero over the chart itself. -/
 theorem annihilatedByKerIdeal_kerIdealSmulQuotient (i : Z ⟶ X)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     AnnihilatedByKerIdeal B S hS i (kerIdealSmulQuotient B S hS i F) := by
   intro U a ha m
   obtain ⟨T, hT, hsec⟩ :=
@@ -200,7 +197,7 @@ theorem annihilatedByKerIdeal_kerIdealSmulQuotient (i : Z ⟶ X)
   rw [hm]
   refine (((cokernel.π (kerIdealSmul B S hS i F).ι).val.app (op W)).hom.map_smul
     ((structureRingSheaf B S hS X).obj.map g.op a) t).symm.trans ?_
-  exact (cokernel_π_app_eq_zero_iff B S hS X.obj X.property (kerIdealSmul B S hS i F) (op W) _).2
+  exact (cokernel_π_app_eq_zero_iff B S hS X.1 X.2 (kerIdealSmul B S hS i F) (op W) _).2
     (smul_mem_kerIdealSmul B S hS i
       ((SheafOfModules.kerIdeal (structureSharp B S hS i)).map_mem g.op ha) t)
 
@@ -214,9 +211,9 @@ hypothesis is `AlgebraicGeometry.Space.essImage_modulePushforward_iff`), and a
 monomorphism because the unit at `𝓕/𝓘𝓕` is invertible — that quotient being annihilated by `𝓘`
 — and naturality exhibits the induced map as a left factor of it. -/
 theorem isIso_kerIdealSmulQuotientUnitMap (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     IsIso (kerIdealSmulQuotientUnitMap B S hS i F) := by
-  have hunit : ∀ G : Modules.{u, u} B S hS X.obj X.property,
+  have hunit : ∀ G : Modules.{u, u} B S hS X.1 X.2,
       Epi ((modulePullbackAdjunction B S hS i).unit.app G) :=
     epi_modulePullbackAdjunction_unit_of_essImage_of_annihilated B S hS i hi
       fun M hM => essImage_modulePushforward_of_annihilatedByKerIdeal B S hS i hi M hM
@@ -237,11 +234,10 @@ theorem isIso_kerIdealSmulQuotientUnitMap (i : Z ⟶ X) (hi : IsClosedImmersion 
       (modulePullbackAdjunction B S hS i).unit.app (kerIdealSmulQuotient B S hS i F) := by
     refine (cancel_epi (cokernel.π (kerIdealSmul B S hS i F).ι)).1 ?_
     rw [← Category.assoc, cokernel_π_comp_kerIdealSmulQuotientUnitMap]
-    exact (modulePullbackAdjunction B S hS i).unit_naturality
-      (cokernel.π (kerIdealSmul B S hS i F).ι)
+    exact ((modulePullbackAdjunction B S hS i).unit.naturality
+      (cokernel.π (kerIdealSmul B S hS i F).ι)).symm
   have hmono : Mono (kerIdealSmulQuotientUnitMap B S hS i F) :=
-    have : Mono ((modulePullbackAdjunction B S hS i).unit.app
-        (kerIdealSmulQuotient B S hS i F)) := IsIso.mono_of_iso _
+    have := hQ
     mono_of_mono_fac hfac
   exact isIso_of_mono_of_epi _
 
@@ -254,7 +250,7 @@ The isomorphism is the one the adjunction gives: `cokernel.π ≫ e.hom` is the 
 @[stacks 04CJ "part (1): the unit identifies the quotient by the defining ideal with the direct \
 image of the inverse image"]
 def kerIdealSmulQuotientUnitIso (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) :
+    (F : Modules.{u, u} B S hS X.1 X.2) :
     kerIdealSmulQuotient B S hS i F ≅
       (modulePushforward B S hS i).obj ((modulePullback B S hS i).obj F) :=
   have := isIso_kerIdealSmulQuotientUnitMap B S hS i hi F
@@ -265,7 +261,7 @@ the adjunction of Stacks 03LU, that is, composing the projection `𝓕 ⟶ 𝓕/
 unit. -/
 @[stacks 04CJ "part (1): the isomorphism is the one induced by the unit of the adjunction"]
 theorem cokernel_π_comp_kerIdealSmulQuotientUnitIso_hom (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (hi : IsClosedImmersion B S hS i.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
     cokernel.π (kerIdealSmul B S hS i F).ι ≫
         (kerIdealSmulQuotientUnitIso B S hS i hi F).hom =
       (modulePullbackAdjunction B S hS i).unit.app F :=

@@ -175,7 +175,7 @@ theorem decompose_ι (x : Γ(E, V)) :
       DirectSum.of (fun m : ℕ => (SymPow.symmetricPower m Γ(X, V) Γ(E, V) : Type u)) 1
         (symGen E x) :=
   DirectSum.decompose_of_mem (fun n : ℕ => SymPow.symmetricPower n Γ(X, V) Γ(E, V))
-    (symGen E x).property
+    (symGen E x).2
 
 /-- **The identification of the sections of `Sym(ℰ)` over an affine open carries
 `SymmetricAlgebra.ι` to the degree-one generator of the algebra sheaf.** -/
@@ -207,7 +207,7 @@ theorem ungradedSymSectionsMvPolynomialEquiv_incl_gen {r : ℕ}
           ((Scheme.Modules.symmetricAlgebraGen X E).val.app (op V) (b i))) =
       MvPolynomial.X i := by
   rw [← ungradedSymSectionsRingEquiv_ι E hV (b i)]
-  change (SymmetricAlgebra.equivMvPolynomial b)
+  show (SymmetricAlgebra.equivMvPolynomial b)
       ((ungradedSymSectionsRingEquiv E hV).symm
         (ungradedSymSectionsRingEquiv E hV
           (SymmetricAlgebra.ι Γ(X, V) Γ(E, V) (b i)))) = _
@@ -286,9 +286,8 @@ theorem ker_constantCoeff_fin_one (B : Type u) [CommRing B] :
 theorem eq_zero_of_X_mul_eq_zero (B : Type u) [CommRing B] (p : MvPolynomial (Fin 1) B)
     (h : MvPolynomial.X 0 * p = 0) : p = 0 := by
   refine MvPolynomial.ext _ _ fun m => ?_
-  have hc := congrArg (fun q : MvPolynomial (Fin 1) B => q.coeff (Finsupp.single 0 1 + m)) h
-  simp only [MvPolynomial.coeff_X_mul, AddMonoidAlgebra.coeff_zero] at hc
-  exact hc
+  have hc := congrArg (MvPolynomial.coeff (Finsupp.single 0 1 + m)) h
+  rwa [MvPolynomial.coeff_X_mul, MvPolynomial.coeff_zero] at hc
 
 /-- Two elements of a commutative ring generating the same principal ideal differ by a unit,
 provided one of them is not a zero divisor. -/
@@ -322,80 +321,80 @@ instance Situation.isAffineHom_totalSpaceToBase : IsAffineHom D.totalSpaceToBase
 
 /-- **The preimage of an affine open under the structure morphism of a total space is affine.** -/
 theorem Situation.isAffineOpen_preimage_totalSpaceToBase :
-    IsAffineOpen (D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens)) :=
-  V.property.preimage D.totalSpaceToBase
+    IsAffineOpen (D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens)) :=
+  V.2.preimage D.totalSpaceToBase
 
 /-- **The chart of the total space over an affine open `V` of the base**: the universal algebra
 map of the relative spectrum identifies the sections of `Sym(L)` over `V` with the sections of
 the structure sheaf of the total space over `p^{-1}V`. -/
 def Situation.chartRingEquiv :
-    Stacks.RelativeSpec.AlgebraSheaf.sections D.algebraSheaf V.val ≃+*
-      Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens)) :=
+    Stacks.RelativeSpec.AlgebraSheaf.sections D.algebraSheaf V.1 ≃+*
+      Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens)) :=
   haveI := Stacks.RelativeSpec.isIso_universalAlgebraMap_app D.relativeSpecSituation V
   (asIso ((universalAlgebraMap D.relativeSpecSituation).right.app
-    (op (V.val : D.X.Opens)))).commRingCatIsoToRingEquiv
+    (op (V.1 : D.X.Opens)))).commRingCatIsoToRingEquiv
 
 /-- The chart is the universal algebra map on sections. -/
 theorem Situation.chartRingEquiv_apply
-    (x : Stacks.RelativeSpec.AlgebraSheaf.sections D.algebraSheaf V.val) :
+    (x : Stacks.RelativeSpec.AlgebraSheaf.sections D.algebraSheaf V.1) :
     D.chartRingEquiv V x =
       ((universalAlgebraMap D.relativeSpecSituation).right.app
-        (op (V.val : D.X.Opens))).hom x :=
+        (op (V.1 : D.X.Opens))).hom x :=
   rfl
 
 /-- **The chart carries the structure map of `Sym(L)` to the comorphism of the structure
 morphism of the total space.** -/
-theorem Situation.chartRingEquiv_structureMap (b : Γ(D.X, (V.val : D.X.Opens))) :
-    D.chartRingEquiv V ((D.algebraSheaf.hom.hom.app (op (V.val : D.X.Opens))).hom b) =
-      (D.totalSpaceToBase.app (V.val : D.X.Opens)).hom b :=
+theorem Situation.chartRingEquiv_structureMap (b : Γ(D.X, (V.1 : D.X.Opens))) :
+    D.chartRingEquiv V ((D.algebraSheaf.hom.hom.app (op (V.1 : D.X.Opens))).hom b) =
+      (D.totalSpaceToBase.app (V.1 : D.X.Opens)).hom b :=
   (congrArg
-    (fun φ : Γ(D.X, (V.val : D.X.Opens)) ⟶
-        Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens)) => φ.hom b)
-    (Stacks.RelativeSpec.toBase_app D.relativeSpecSituation (V.val : D.X.Opens))).symm
+    (fun φ : Γ(D.X, (V.1 : D.X.Opens)) ⟶
+        Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens)) => φ.hom b)
+    (Stacks.RelativeSpec.toBase_app D.relativeSpecSituation (V.1 : D.X.Opens))).symm
 
 /-- **The chart carries the degree-one section attached to a local section of `L` to the value
 of the degree-one inclusion `L ⟶ p_* 𝒪` on it.** -/
-theorem Situation.chartRingEquiv_algebraSheafIncl (x : Γ(D.L, (V.val : D.X.Opens))) :
-    D.chartRingEquiv V (D.algebraSheafIncl 1 (V.val : D.X.Opens)
-        (Hom.app D.symmetricAlgebraGen.val (op (V.val : D.X.Opens)) x)) =
-      Hom.app D.genToPushforward.val (op (V.val : D.X.Opens)) x :=
+theorem Situation.chartRingEquiv_algebraSheafIncl (x : Γ(D.L, (V.1 : D.X.Opens))) :
+    D.chartRingEquiv V (D.algebraSheafIncl 1 (V.1 : D.X.Opens)
+        (Hom.app D.symmetricAlgebraGen.val (op (V.1 : D.X.Opens)) x)) =
+      Hom.app D.genToPushforward.val (op (V.1 : D.X.Opens)) x :=
   ((congrArg (fun z => (D.underlyingModuleIsoPushforward.hom.val.app
-          (op (V.val : D.X.Opens))).hom z)
-        (D.algebraSheafGen_val_app (V.val : D.X.Opens) x)).trans
-      (D.underlyingModuleIsoPushforward_hom_val_app (V.val : D.X.Opens)
-        (D.algebraSheafIncl 1 (V.val : D.X.Opens)
-          (Hom.app D.symmetricAlgebraGen.val (op (V.val : D.X.Opens)) x)))).symm
+          (op (V.1 : D.X.Opens))).hom z)
+        (D.algebraSheafGen_val_app (V.1 : D.X.Opens) x)).trans
+      (D.underlyingModuleIsoPushforward_hom_val_app (V.1 : D.X.Opens)
+        (D.algebraSheafIncl 1 (V.1 : D.X.Opens)
+          (Hom.app D.symmetricAlgebraGen.val (op (V.1 : D.X.Opens)) x)))).symm
 
 variable {r : ℕ}
-  (b : Module.Basis (Fin r) Γ(D.X, (V.val : D.X.Opens)) Γ(D.L, (V.val : D.X.Opens)))
+  (b : Module.Basis (Fin r) Γ(D.X, (V.1 : D.X.Opens)) Γ(D.L, (V.1 : D.X.Opens)))
 
 /-- **The polynomial chart of the total space**: over an affine open `V` of the base on which
 `Γ(L, V)` is free with a basis indexed by `Fin r`, the sections of the structure sheaf of the
 total space over `p^{-1}V` form a polynomial ring in `r` variables over `Γ(X, V)`. -/
 def Situation.chartEquiv :
-    Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens)) ≃+*
-      MvPolynomial (Fin r) Γ(D.X, (V.val : D.X.Opens)) :=
+    Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens)) ≃+*
+      MvPolynomial (Fin r) Γ(D.X, (V.1 : D.X.Opens)) :=
   (D.chartRingEquiv V).symm.trans
-    (Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv D.L V.property b)
+    (Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv D.L V.2 b)
 
 /-- **The polynomial chart carries the comorphism of the structure morphism to the constants.**
 So it is an isomorphism of `Γ(X, V)`-algebras. -/
-theorem Situation.chartEquiv_app (s : Γ(D.X, (V.val : D.X.Opens))) :
-    D.chartEquiv V b ((D.totalSpaceToBase.app (V.val : D.X.Opens)).hom s) = MvPolynomial.C s := by
+theorem Situation.chartEquiv_app (s : Γ(D.X, (V.1 : D.X.Opens))) :
+    D.chartEquiv V b ((D.totalSpaceToBase.app (V.1 : D.X.Opens)).hom s) = MvPolynomial.C s := by
   refine Eq.trans (congrArg (Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv
-      D.L V.property b) ?_) (Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv_app
-        D.L V.property b s)
+      D.L V.2 b) ?_) (Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv_app
+        D.L V.2 b s)
   exact (D.chartRingEquiv V).symm_apply_eq.mpr (D.chartRingEquiv_structureMap V s).symm
 
 /-- **The polynomial chart carries the value of the degree-one inclusion on the `i`-th basis
 vector to the `i`-th variable.** This is the fibre coordinate in the chart, before it is read as
 a section of `p^* L` rather than of the structure sheaf. -/
 theorem Situation.chartEquiv_genToPushforward (i : Fin r) :
-    D.chartEquiv V b (Hom.app D.genToPushforward.val (op (V.val : D.X.Opens)) (b i)) =
+    D.chartEquiv V b (Hom.app D.genToPushforward.val (op (V.1 : D.X.Opens)) (b i)) =
       MvPolynomial.X i := by
   refine Eq.trans (congrArg (Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv
-      D.L V.property b) ?_)
-    (Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv_incl_gen D.L V.property b i)
+      D.L V.2 b) ?_)
+    (Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv_incl_gen D.L V.2 b i)
   exact (D.chartRingEquiv V).symm_apply_eq.mpr (D.chartRingEquiv_algebraSheafIncl V (b i)).symm
 
 end Chart
@@ -409,51 +408,51 @@ variable (D : Situation.{u}) (V : D.X.affineOpens)
 /-- The zero section pulls the chart back to the affine open it sits over: `o^{-1}p^{-1}V = V`,
 because `o` is a section of `p`. -/
 theorem Situation.zeroSection_preimage :
-    D.zeroSection ⁻¹ᵁ (D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens)) = (V.val : D.X.Opens) := by
+    D.zeroSection ⁻¹ᵁ (D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens)) = (V.1 : D.X.Opens) := by
   rw [← Scheme.Hom.comp_preimage, D.zeroSection_comp_totalSpaceToBase, Scheme.Hom.id_preimage]
 
 /-- **The comorphism of the zero section, read on the chart**: the ring map
 `Γ(Tot(L), p^{-1}V) ⟶ Γ(X, V)` cutting out the image of the zero section. -/
 def Situation.zeroSectionChartMap :
-    Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens)) ⟶ Γ(D.X, (V.val : D.X.Opens)) :=
-  D.zeroSection.app (D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens)) ≫
+    Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens)) ⟶ Γ(D.X, (V.1 : D.X.Opens)) :=
+  D.zeroSection.app (D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens)) ≫
     D.X.presheaf.map (eqToHom (D.zeroSection_preimage V).symm).op
 
 /-- **The comorphism of the zero section is a retraction of the comorphism of the structure
 morphism**, because `o ≫ p = 𝟙`. -/
 theorem Situation.app_comp_zeroSectionChartMap :
-    D.totalSpaceToBase.app (V.val : D.X.Opens) ≫ D.zeroSectionChartMap V =
-      𝟙 Γ(D.X, (V.val : D.X.Opens)) := by
-  have h1 : (𝟙 Γ(D.X, (V.val : D.X.Opens)) ≫
+    D.totalSpaceToBase.app (V.1 : D.X.Opens) ≫ D.zeroSectionChartMap V =
+      𝟙 Γ(D.X, (V.1 : D.X.Opens)) := by
+  have h1 : (𝟙 Γ(D.X, (V.1 : D.X.Opens)) ≫
         D.X.presheaf.map (eqToHom (D.zeroSection_preimage V)).op) ≫
       D.X.presheaf.map (eqToHom (D.zeroSection_preimage V).symm).op =
-      𝟙 Γ(D.X, (V.val : D.X.Opens)) := by
+      𝟙 Γ(D.X, (V.1 : D.X.Opens)) := by
     rw [Category.id_comp, ← Functor.map_comp]
     simp
   rw [Situation.zeroSectionChartMap, ← Category.assoc, ← Scheme.Hom.comp_app,
-    Scheme.Hom.congr_app D.zeroSection_comp_totalSpaceToBase (V.val : D.X.Opens)]
+    Scheme.Hom.congr_app D.zeroSection_comp_totalSpaceToBase (V.1 : D.X.Opens)]
   exact h1
 
 /-- **The comorphism of the zero section kills the degree-one part**: the augmentation of the
 symmetric algebra vanishes in positive degrees, so the module component of the zero section
 under the functor of points is zero. -/
-theorem Situation.zeroSectionChartMap_genToPushforward (x : Γ(D.L, (V.val : D.X.Opens))) :
+theorem Situation.zeroSectionChartMap_genToPushforward (x : Γ(D.L, (V.1 : D.X.Opens))) :
     (D.zeroSectionChartMap V).hom
-        (Hom.app D.genToPushforward.val (op (V.val : D.X.Opens)) x) = 0 := by
+        (Hom.app D.genToPushforward.val (op (V.1 : D.X.Opens)) x) = 0 := by
   have h0 : (D.totalSpaceHomEquiv D.X D.zeroSection).2 = 0 :=
     (D.factorsThrough_zeroSection_iff D.zeroSection).mp ⟨𝟙 D.X, Category.id_comp _⟩
   have h2 : D.genToPushforward ≫ Stacks.RelativeSpec.AlgebraSheaf.underlyingModuleMap
       (Stacks.AffineAlgebraEquivalence.pushforwardAlgebraMapAux D.totalSpaceToBase
         D.zeroSection) = 0 :=
     (D.totalSpaceHomEquiv_snd D.zeroSection).symm.trans h0
-  have h3 : (D.zeroSection.app (D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens))).hom
-      (Hom.app D.genToPushforward.val (op (V.val : D.X.Opens)) x) = 0 :=
+  have h3 : (D.zeroSection.app (D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens))).hom
+      (Hom.app D.genToPushforward.val (op (V.1 : D.X.Opens)) x) = 0 :=
     congrArg
       (fun φ : D.L ⟶ (Scheme.Modules.pushforward
           (D.zeroSection ≫ D.totalSpaceToBase)).obj (SheafOfModules.unit D.X.ringCatSheaf) =>
-        Hom.app φ.val (op (V.val : D.X.Opens)) x) h2
-  change (D.X.presheaf.map (eqToHom (D.zeroSection_preimage V).symm).op).hom
-    ((D.zeroSection.app (D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens))).hom _) = 0
+        Hom.app φ.val (op (V.1 : D.X.Opens)) x) h2
+  show (D.X.presheaf.map (eqToHom (D.zeroSection_preimage V).symm).op).hom
+    ((D.zeroSection.app (D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens))).hom _) = 0
   rw [h3, map_zero]
 
 /-- The comorphism of the zero section on the chart has the same kernel as the comorphism at the
@@ -461,43 +460,43 @@ chart's open: the two differ by the restriction along an equality of opens, whic
 isomorphism. -/
 theorem Situation.ker_zeroSectionChartMap_eq :
     RingHom.ker (D.zeroSectionChartMap V).hom =
-      RingHom.ker (D.zeroSection.app (D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens))).hom := by
+      RingHom.ker (D.zeroSection.app (D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens))).hom := by
   exact RingHom.ker_comp_of_injective _
     (ConcreteCategory.bijective_of_isIso
       (D.X.presheaf.map (eqToHom (D.zeroSection_preimage V).symm).op)).1
 
-variable (b : Module.Basis (Fin 1) Γ(D.X, (V.val : D.X.Opens)) Γ(D.L, (V.val : D.X.Opens)))
+variable (b : Module.Basis (Fin 1) Γ(D.X, (V.1 : D.X.Opens)) Γ(D.L, (V.1 : D.X.Opens)))
 
 /-- **The comorphism of the zero section is the constant coefficient in the polynomial chart.**
 It kills the variable, by the vanishing of the augmentation in positive degrees, and fixes the
 constants, because it is a retraction of the structure morphism; a ring map out of a polynomial
 ring is determined by those two. -/
 theorem Situation.zeroSectionChartMap_chartEquiv_symm
-    (p : MvPolynomial (Fin 1) Γ(D.X, (V.val : D.X.Opens))) :
+    (p : MvPolynomial (Fin 1) Γ(D.X, (V.1 : D.X.Opens))) :
     (D.zeroSectionChartMap V).hom ((D.chartEquiv V b).symm p) =
       MvPolynomial.constantCoeff p := by
   have key : RingHom.comp (D.zeroSectionChartMap V).hom
       (D.chartEquiv V b).symm.toRingHom = MvPolynomial.constantCoeff := by
     refine MvPolynomial.ringHom_ext (fun s => ?_) (fun i => ?_)
     · have h : (D.chartEquiv V b).symm (MvPolynomial.C s) =
-          (D.totalSpaceToBase.app (V.val : D.X.Opens)).hom s :=
+          (D.totalSpaceToBase.app (V.1 : D.X.Opens)).hom s :=
         (D.chartEquiv V b).symm_apply_eq.mpr (D.chartEquiv_app V b s).symm
-      change (D.zeroSectionChartMap V).hom ((D.chartEquiv V b).symm (MvPolynomial.C s)) = _
+      show (D.zeroSectionChartMap V).hom ((D.chartEquiv V b).symm (MvPolynomial.C s)) = _
       rw [h, MvPolynomial.constantCoeff_C]
-      exact congrArg (fun φ : Γ(D.X, (V.val : D.X.Opens)) ⟶ Γ(D.X, (V.val : D.X.Opens)) => φ.hom s)
+      exact congrArg (fun φ : Γ(D.X, (V.1 : D.X.Opens)) ⟶ Γ(D.X, (V.1 : D.X.Opens)) => φ.hom s)
         (D.app_comp_zeroSectionChartMap V)
     · have h : (D.chartEquiv V b).symm (MvPolynomial.X i) =
-          Hom.app D.genToPushforward.val (op (V.val : D.X.Opens)) (b i) :=
+          Hom.app D.genToPushforward.val (op (V.1 : D.X.Opens)) (b i) :=
         (D.chartEquiv V b).symm_apply_eq.mpr (D.chartEquiv_genToPushforward V b i).symm
-      change (D.zeroSectionChartMap V).hom ((D.chartEquiv V b).symm (MvPolynomial.X i)) = _
+      show (D.zeroSectionChartMap V).hom ((D.chartEquiv V b).symm (MvPolynomial.X i)) = _
       rw [h, MvPolynomial.constantCoeff_X]
       exact D.zeroSectionChartMap_genToPushforward V (b i)
-  exact congrArg (fun φ : MvPolynomial (Fin 1) Γ(D.X, (V.val : D.X.Opens)) →+*
-    Γ(D.X, (V.val : D.X.Opens)) => φ p) key
+  exact congrArg (fun φ : MvPolynomial (Fin 1) Γ(D.X, (V.1 : D.X.Opens)) →+*
+    Γ(D.X, (V.1 : D.X.Opens)) => φ p) key
 
 /-- **The variable of the chart is not a zero divisor.** -/
 theorem Situation.eq_zero_of_chartEquiv_symm_X_mul_eq_zero
-    (t : Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens)))
+    (t : Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens)))
     (h : (D.chartEquiv V b).symm (MvPolynomial.X 0) * t = 0) : t = 0 := by
   have h1 : MvPolynomial.X (0 : Fin 1) * D.chartEquiv V b t = 0 := by
     have h2 := congrArg (D.chartEquiv V b) h
@@ -540,15 +539,15 @@ conclusions here keeps the basis — whose type mentions the sections of `L` as 
 sections of the structure sheaf, a spelling instance search does not reach at a *concrete*
 situation — inside a statement proved for a situation variable. -/
 theorem Situation.exists_chartEquiv (D : Situation.{u}) (V : D.X.affineOpens)
-    (e : Γ(D.L, (V.val : D.X.Opens)) ≃ₗ[Γ(D.X, (V.val : D.X.Opens))]
-      Γ(D.X, (V.val : D.X.Opens))) :
-    ∃ ψ : Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens)) ≃+*
-        MvPolynomial (Fin 1) Γ(D.X, (V.val : D.X.Opens)),
-      (∀ s : Γ(D.X, (V.val : D.X.Opens)),
-          ψ ((D.totalSpaceToBase.app (V.val : D.X.Opens)).hom s) = MvPolynomial.C s) ∧
+    (e : Γ(D.L, (V.1 : D.X.Opens)) ≃ₗ[Γ(D.X, (V.1 : D.X.Opens))]
+      Γ(D.X, (V.1 : D.X.Opens))) :
+    ∃ ψ : Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens)) ≃+*
+        MvPolynomial (Fin 1) Γ(D.X, (V.1 : D.X.Opens)),
+      (∀ s : Γ(D.X, (V.1 : D.X.Opens)),
+          ψ ((D.totalSpaceToBase.app (V.1 : D.X.Opens)).hom s) = MvPolynomial.C s) ∧
       RingHom.ker (D.zeroSectionChartMap V).hom =
         Ideal.span {ψ.symm (MvPolynomial.X 0)} ∧
-      ∀ t : Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.val : D.X.Opens)),
+      ∀ t : Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ (V.1 : D.X.Opens)),
         ψ.symm (MvPolynomial.X 0) * t = 0 → t = 0 :=
   ⟨D.chartEquiv V (Module.Basis.ofEquivFun
       (e.trans (LinearEquiv.funUnique (Fin 1) _ _).symm)),
@@ -566,7 +565,7 @@ include hM in
 /-- **The preimage of an affine open under the structure morphism of the line bundle of an
 invertible module is affine.** -/
 theorem isAffineOpen_preimage_lineBundleProj (V : Y.affineOpens) :
-    IsAffineOpen (lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)) :=
+    IsAffineOpen (lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)) :=
   (inverseSituation Y M).isAffineOpen_preimage_totalSpaceToBase V
 
 include hM in
@@ -584,26 +583,26 @@ This is what an equation in the fibre coordinates is read by: the third clause e
 `Z(fibreCoordinate)` as the principal closed subscheme `(z)` of `Spec Γ(Y, V)[z]`, and the
 second says the fibre coordinate itself — not merely its zero scheme — is the variable. -/
 theorem exists_fibreCoordinateChart (y : Y) :
-    ∃ V : Y.affineOpens, y ∈ V.val ∧
-      ∃ ψ : Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)) ≃+*
-          MvPolynomial (Fin 1) Γ(Y, (V.val : Y.Opens)),
-        (∀ s : Γ(Y, (V.val : Y.Opens)),
-            ψ (((lineBundleProj Y M).app (V.val : Y.Opens)).hom s) = MvPolynomial.C s) ∧
+    ∃ V : Y.affineOpens, y ∈ V.1 ∧
+      ∃ ψ : Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)) ≃+*
+          MvPolynomial (Fin 1) Γ(Y, (V.1 : Y.Opens)),
+        (∀ s : Γ(Y, (V.1 : Y.Opens)),
+            ψ (((lineBundleProj Y M).app (V.1 : Y.Opens)).hom s) = MvPolynomial.C s) ∧
         (AlgebraicGeometry.zeroScheme (lineBundleSpace Y M) (lineBundlePullback Y M)
               (fibreCoordinate Y M)).ideal
-            ⟨lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens),
+            ⟨lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens),
               isAffineOpen_preimage_lineBundleProj Y M V⟩ =
           Ideal.span {ψ.symm (MvPolynomial.X 0)} ∧
-        ∃ e : Γ(lineBundlePullback Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)) ≃ₗ[
-              Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens))]
-            Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)),
+        ∃ e : Γ(lineBundlePullback Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)) ≃ₗ[
+              Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens))]
+            Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)),
           e ((lineBundlePullback Y M).presheaf.map (homOfLE le_top).op (fibreCoordinate Y M)) =
             ψ.symm (MvPolynomial.X 0) := by
   have hqc : M.IsQuasicoherent := Stacks.Divisors.isQuasicoherent_of_isInvertible M
   obtain ⟨W, hyW, hWtriv⟩ := Stacks.Tag0C6KZeroSchemeAnnihilation.exists_local_section_linearEquiv
     (inverseSituation Y M).X (inverseSituation Y M).L y
   obtain ⟨V, hyV, hVW, heM⟩ := AlgebraicGeometry.exists_affineOpens_linearEquiv_le Y M y W hyW
-  obtain ⟨eN⟩ := hWtriv (V.val : (inverseSituation Y M).X.Opens) hVW
+  obtain ⟨eN⟩ := hWtriv (V.1 : (inverseSituation Y M).X.Opens) hVW
   obtain ⟨ψ, hψC, hψker, hψreg⟩ := (inverseSituation Y M).exists_chartEquiv V eN
   have hzs : AlgebraicGeometry.zeroScheme (lineBundleSpace Y M) (lineBundlePullback Y M)
         (fibreCoordinate Y M) = (inverseSituation Y M).zeroSection.ker :=
@@ -611,8 +610,8 @@ theorem exists_fibreCoordinateChart (y : Y) :
       ((zeroScheme_tautologicalSectionBase (inverseSituation Y M)).trans
         (inverseSituation Y M).zeroScheme_tautologicalSectionBase_eq_ker_zeroSection)
   let W : (lineBundleSpace Y M).affineOpens :=
-    ⟨lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens), isAffineOpen_preimage_lineBundleProj Y M V⟩
-  let s : Γ(lineBundlePullback Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)) :=
+    ⟨lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens), isAffineOpen_preimage_lineBundleProj Y M V⟩
+  let s : Γ(lineBundlePullback Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)) :=
     (lineBundlePullback Y M).presheaf.map (homOfLE le_top).op (fibreCoordinate Y M)
   have hideal : (AlgebraicGeometry.zeroScheme (lineBundleSpace Y M) (lineBundlePullback Y M)
       (fibreCoordinate Y M)).ideal W = Ideal.span {ψ.symm (MvPolynomial.X 0)} :=
@@ -624,7 +623,7 @@ theorem exists_fibreCoordinateChart (y : Y) :
   refine ⟨V, hyV, ψ, hψC, hideal, ?_⟩
   -- the fibre coordinate itself is the variable, in a suitable trivialization
   obtain ⟨e₀⟩ := Stacks.Modules.nonempty_linearEquiv_sections_pullback (lineBundleProj Y M) M
-    V.property W.property heM
+    V.2 W.2 heM
   have hA : (AlgebraicGeometry.zeroScheme (lineBundleSpace Y M) (lineBundlePullback Y M)
       (fibreCoordinate Y M)).ideal W = Ideal.span {e₀ s} :=
     Stacks.Divisors.zeroScheme_ideal_of_trivialization (lineBundleSpace Y M)
@@ -632,7 +631,7 @@ theorem exists_fibreCoordinateChart (y : Y) :
   obtain ⟨c, hc⟩ := exists_unit_of_span_eq (e₀ s) (ψ.symm (MvPolynomial.X 0)) hψreg
     (hA.symm.trans hideal)
   refine ⟨e₀.trans (LinearEquiv.smulOfUnit c⁻¹), ?_⟩
-  change ((c⁻¹ : _ˣ) : Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens))) • e₀ s = _
+  show ((c⁻¹ : _ˣ) : Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens))) • e₀ s = _
   rw [smul_eq_mul, hc]
   exact Units.inv_mul_cancel_left c _
 

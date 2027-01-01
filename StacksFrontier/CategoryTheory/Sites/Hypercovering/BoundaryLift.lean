@@ -3,7 +3,6 @@ module
 public import StacksFrontier.AlgebraicTopology.SimplicialSet.BoundaryColimits
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Construction.PresheafObjects
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.JoinCovering
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Filling the boundary of a simplex of a hypercovering of the final presheaf
@@ -111,7 +110,7 @@ theorem boundaryLiftSieve_mem (J : Pretopology C) (H : HypercoveringOfTerminal.{
     rw [hA.homEquiv_comp, hA.homEquiv_comp, Equiv.apply_symm_apply,
       Equiv.apply_symm_apply] at h₁
     refine Eq.trans ?_ h₁
-    change _ = ((SSet.boundary (n + 2)).ι ≫ (representableByStdSimplex L (n + 2)).homEquiv
+    show _ = ((SSet.boundary (n + 2)).ι ≫ (representableByStdSimplex L (n + 2)).homEquiv
       (𝟙 (L.obj (op ⦋n + 2⦌)))) ≫ Functor.whiskerLeft L (coyoneda.map t.op)
     rw [Category.assoc]
     congr 1

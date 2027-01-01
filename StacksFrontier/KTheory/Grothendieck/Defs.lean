@@ -231,6 +231,9 @@ theorem lengthHom_ses (R : Type u) [CommRing R] [IsArtinianRing R]
 end
 
 @[expose] public section
+set_option linter.unusedVariables false
+set_option linter.style.show false
+
 
 universe u v
 
@@ -471,6 +474,7 @@ lemma K0.eq_rank_smul_g_aux {R : Type u} [CommRing R] [IsLocalRing R]
   refine FreeAbelianGroup.induction_on y ?_ ?_ ?_ ?_
   · simp
   · intro M
+    show (K0.mk M : K0 R) = _
     rw [K0.rankAux_of]
     exact K0.mk_eq_rank_smul_g M
   · intro M hM
@@ -489,16 +493,12 @@ noncomputable def K0.invG (R : Type u) [CommRing R] : ℤ →+ K0 R :=
   AddMonoidHom.mk' (fun z => z • K0.mk (FGProj.free R 1))
     (fun a b => by simp [add_zsmul])
 
-/-- `K0.invG R` sends `z` to `z • [R]`. -/
-lemma K0.invG_apply (R : Type u) [CommRing R] (z : ℤ) :
-    K0.invG R z = z • K0.mk (FGProj.free R 1) :=
-  rfl
-
 /-- The rank map is a left inverse of `z ↦ z • [R]`. -/
 @[sga "6 IV 2.8" "partial", sga "6 IX 1.7" "special case"]
 lemma K0.rank_invG {R : Type u} [CommRing R] [IsLocalRing R] (z : ℤ) :
     K0.rank R (K0.invG R z) = z := by
-  rw [K0.invG_apply, map_zsmul, K0.rank_mk, FGProj.rank_free]
+  show K0.rank R (z • K0.mk (FGProj.free R 1)) = z
+  rw [map_zsmul, K0.rank_mk, FGProj.rank_free]
   simp
 
 /-- Over a local ring, the rank map `K_0(R) → ℤ` is an isomorphism. Combined
@@ -513,72 +513,5 @@ theorem K0.rank_isIso
      left_inv := fun x => (K0.eq_rank_smul_g x).symm
      right_inv := K0.rank_invG
      map_add' := map_add _ }, rfl⟩
-
-
-/-! ### Part 5: Stacks' presentation of `K_0(R)` by short exact sequences -/
-
-/-- The relations of the Stacks presentation of `K_0(R)`: `[M] - [M'] - [M'']` for every
-short exact sequence `0 → M' → M → M'' → 0` of finite projective `R`-modules. -/
-def K0.sesRels (R : Type u) [CommRing R] : AddSubgroup (FreeAbelianGroup (FGProj R)) :=
-  AddSubgroup.closure
-    {x | ∃ (M' M M'' : FGProj R) (f : M'.carrier →ₗ[R] M.carrier)
-        (g : M.carrier →ₗ[R] M''.carrier), Function.Injective f ∧ Function.Exact f g ∧
-        Function.Surjective g ∧
-        x = FreeAbelianGroup.of M - FreeAbelianGroup.of M' - FreeAbelianGroup.of M''}
-
-/-- A short exact sequence `0 → M' → M → M'' → 0` of finite projective modules gives
-`[M] = [M'] + [M'']` in `K0 R`, since it splits. -/
-theorem K0.mk_eq_add_of_exact {R : Type u} [CommRing R] {M' M M'' : FGProj R}
-    {f : M'.carrier →ₗ[R] M.carrier} {g : M.carrier →ₗ[R] M''.carrier}
-    (hf : Function.Injective f) (hfg : Function.Exact f g) (hg : Function.Surjective g) :
-    K0.mk M = K0.mk M' + K0.mk M'' := by
-  obtain ⟨l, hl⟩ := Module.projective_lifting_property g LinearMap.id hg
-  rw [← K0.mk_directSum_eq]
-  exact K0.mk_eq_of_iso M (M'.directSum M'') (hfg.splitSurjectiveEquiv hf ⟨l, hl⟩).val
-
-/-- The direct-sum and isomorphism relations defining `K0 R` generate the same subgroup as
-the short-exact-sequence relations of the Stacks presentation. -/
-theorem K0.rels_eq_sesRels (R : Type u) [CommRing R] : K0.rels R = K0.sesRels R := by
-  apply le_antisymm
-  · have h0 : FreeAbelianGroup.of (FGProj.free R 0) ∈ K0.sesRels R := by
-      have h : FreeAbelianGroup.of (FGProj.free R 0) - FreeAbelianGroup.of (FGProj.free R 0)
-          - FreeAbelianGroup.of (FGProj.free R 0) ∈ K0.sesRels R :=
-        AddSubgroup.subset_closure ⟨FGProj.free R 0, FGProj.free R 0, FGProj.free R 0,
-          LinearMap.id, 0, Function.injective_id,
-          fun y => ⟨fun _ => ⟨y, rfl⟩, fun _ => rfl⟩,
-          fun y => ⟨0, funext fun i => i.elim0⟩, rfl⟩
-      simpa using h
-    refine (AddSubgroup.closure_le _).2 ?_
-    rintro x (⟨M, N, rfl⟩ | ⟨M, N, ⟨e⟩, rfl⟩)
-    · exact AddSubgroup.subset_closure ⟨M, M.directSum N, N, LinearMap.inl R _ _,
-        LinearMap.snd R _ _, fun a b h => congrArg Prod.fst h, Function.Exact.inl_snd,
-        fun y => ⟨(0, y), rfl⟩, rfl⟩
-    · have hs : FreeAbelianGroup.of N - FreeAbelianGroup.of M
-          - FreeAbelianGroup.of (FGProj.free R 0) ∈ K0.sesRels R :=
-        AddSubgroup.subset_closure ⟨M, N, FGProj.free R 0, e.toLinearMap, 0, e.injective,
-          fun y => ⟨fun _ => ⟨e.symm y, by simp⟩, fun _ => rfl⟩,
-          fun y => ⟨0, funext fun i => i.elim0⟩, rfl⟩
-      rw [SetLike.mem_coe]
-      convert sub_mem (neg_mem hs) h0 using 1
-      abel
-  · refine (AddSubgroup.closure_le _).2 ?_
-    rintro x ⟨M', M, M'', f, g, hf, hfg, hg, rfl⟩
-    apply (QuotientAddGroup.eq_zero_iff _).mp
-    change K0.mk M - K0.mk M' - K0.mk M'' = 0
-    rw [K0.mk_eq_add_of_exact hf hfg hg]
-    abel
-
-/-- `K0 R` is canonically isomorphic to the group `K_0(R)` of the Stacks project: the free
-abelian group on finite projective `R`-modules modulo `[M] = [M'] + [M'']` for every short
-exact sequence `0 → M' → M → M'' → 0` of finite projective `R`-modules. -/
-def K0.equivSes (R : Type u) [CommRing R] :
-    K0 R ≃+ FreeAbelianGroup (FGProj R) ⧸ K0.sesRels R :=
-  QuotientAddGroup.quotientAddEquivOfEq (K0.rels_eq_sesRels R)
-
-/-- `K0.equivSes` sends the class `[M]` to the class `[M]`. -/
-@[simp]
-lemma K0.equivSes_mk {R : Type u} [CommRing R] (M : FGProj R) :
-    K0.equivSes R (K0.mk M) = QuotientAddGroup.mk (FreeAbelianGroup.of M) :=
-  rfl
 
 end

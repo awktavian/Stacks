@@ -97,7 +97,7 @@ theorem Situation.isBasis_chartOpens : Opens.IsBasis D.chartOpens := by
   obtain ⟨V, hV, hxV, -⟩ :=
     Opens.isBasis_iff_nbhd.1 D.S.isBasis_affineOpens (show D.f x ∈ (⊤ : D.S.Opens) from trivial)
   obtain ⟨U, hU, hxU, hUW⟩ := Opens.isBasis_iff_nbhd.1 D.X.isBasis_affineOpens
-    (show x ∈ W ⊓ U₀.val ⊓ D.f ⁻¹ᵁ V from ⟨⟨hxW, hxU₀⟩, hxV⟩)
+    (show x ∈ W ⊓ U₀.1 ⊓ D.f ⁻¹ᵁ V from ⟨⟨hxW, hxU₀⟩, hxV⟩)
   refine ⟨U, ⟨hU, ⟨V, hV, fun y hy => (hUW hy).2⟩, ⟨D.trivializationBasis U
     (Stacks.SheafOfModules.isoUnitOverOfHom D.L (homOfLE fun y hy => (hUW hy).1.2) t)⟩⟩,
     hxU, fun y hy => (hUW hy).1.1⟩
@@ -243,7 +243,7 @@ theorem Situation.isIso_Q_map_deRhamAbelianPushforwardMapPlus :
     (HomologicalComplex.quasiIso_extendMap_iff _ _).2 inferInstance
   have hq : QuasiIso (Scheme.Hom.deRhamAbelianPushforwardMapPlus D.totalSpaceToBase D.f
       (D.totalSpaceToBase ≫ D.f) (𝟙 D.S) D.totalSpaceToBase_comp).hom := by
-    change QuasiIso (HomologicalComplex.extendMap D.deRhamPushforward
+    show QuasiIso (HomologicalComplex.extendMap D.deRhamPushforward
       ComplexShape.embeddingUpNat ≫ _)
     have h₂ := quasiIso_of_isIso (HomologicalComplex.mapHomologicalComplexExtendIso
       (abelianPushforward.{u, u} D.totalSpaceToBase.base)

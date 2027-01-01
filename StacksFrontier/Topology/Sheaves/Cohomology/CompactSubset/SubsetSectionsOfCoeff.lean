@@ -60,8 +60,7 @@ of open neighbourhoods
 `Stacks.Topology.OpenNhdsSet` and its cofilteredness are taken from that file rather than
 restated. The two comparison maps are built from the two units — the sheaf-level adjunction unit
 there, the presheaf-level one followed by sheafification here — the latter being the route along
-which the germ computation of
-`StacksFrontier/Topology/Sheaves/Functors/Pullback/SectionsAndStalks.lean` is available.
+which the germ computation of `StacksFrontier/Topology/Sheaves/Functors/Pullback/SectionsAndStalks.lean` is available.
 
 Several identities are applied as terms rather than by `rw`. In these goals one object has two
 definitionally but not syntactically equal spellings (`(unop U).obj` versus
@@ -95,7 +94,7 @@ variable {X : TopCat.{v}}
 /-- The whole of a subset lies in the inverse image of any of its open neighbourhoods. -/
 theorem top_le_map_openNhdsSet {Z : Set X} (U : OpenNhdsSet Z) :
     (⊤ : Opens (TopCat.of Z)) ≤ (Opens.map (Stacks.subsetInclusion X Z)).obj U.obj :=
-  fun z _ ↦ U.property z.property
+  fun z _ ↦ U.property z.2
 
 /-- Sections of a sheaf over the open neighbourhoods of a subset. -/
 def neighborhoodSections (F : X.Sheaf C) (Z : Set X) : (OpenNhdsSet Z)ᵒᵖ ⥤ C :=
@@ -208,7 +207,7 @@ theorem exists_ambient_repr_of_subset (F : X.Sheaf C) (Z : Set X) {W : Opens (To
   obtain ⟨W₀, hzW₀, iW₁, iW₂, heq⟩ :=
     ((TopCat.Sheaf.pullback C (Stacks.subsetInclusion X Z)).obj F).presheaf.germ_eq
       z hz hzW _ _ h1
-  obtain ⟨O, hO, hOW⟩ := isOpen_induced_iff.mp W₀.is_open'
+  obtain ⟨O, hO, hOW⟩ := isOpen_induced_iff.mp W₀.2
   have hmem : ∀ (w : X) (hwZ : w ∈ Z), w ∈ O → (⟨w, hwZ⟩ : TopCat.of Z) ∈ W₀ := by
     intro w hwZ hwO
     have h : (⟨w, hwZ⟩ : TopCat.of Z) ∈ Subtype.val ⁻¹' O := hwO
@@ -216,7 +215,7 @@ theorem exists_ambient_repr_of_subset (F : X.Sheaf C) (Z : Set X) {W : Opens (To
   have hzO : (z : X) ∈ O := by
     have h : z ∈ Subtype.val ⁻¹' O := by rw [hOW]; exact hzW₀
     exact h
-  refine ⟨N₀ ⊓ ⟨O, hO⟩, ⟨hzN₀, hzO⟩, fun w hw ↦ iW₂.le (hmem w.val w.property hw.2),
+  refine ⟨N₀ ⊓ ⟨O, hO⟩, ⟨hzN₀, hzO⟩, fun w hw ↦ iW₂.le (hmem w.1 w.2 hw.2),
     F.presheaf.map (homOfLE (inf_le_left : N₀ ⊓ ⟨O, hO⟩ ≤ N₀)).op a₀, ?_⟩
   intro w hwZ hwN
   exact ((((congrArg (ambientStalkHom (Stacks.subsetInclusion X Z) F ⟨w, hwZ⟩)
@@ -255,14 +254,14 @@ theorem surjective_subsetSectionsMap (F : X.Sheaf C) {Z : Set X} (hZ : IsCompact
     (subsetSectionsMap_ι F Z (op (⟨⨆ z, V z, hZV⟩ : OpenNhdsSet Z)) b).trans ?_⟩
   refine TopCat.Presheaf.section_ext
     ((TopCat.Sheaf.pullback C (Stacks.subsetInclusion X Z)).obj F) ⊤ _ _ fun z _ ↦ ?_
-  obtain ⟨z', hz'⟩ := Opens.mem_iSup.1 (hZV z.property)
+  obtain ⟨z', hz'⟩ := Opens.mem_iSup.1 (hZV z.2)
   refine (germ_ambientSection (Stacks.subsetInclusion X Z) F
       (top_le_map_openNhdsSet (⟨⨆ z, V z, hZV⟩ : OpenNhdsSet Z)) z _root_.trivial b).trans ?_
   refine (congrArg (ambientStalkHom (Stacks.subsetInclusion X Z) F z)
     ((((F.presheaf.germ_res_apply (Opens.leSupr V z') (z : X) hz' b).symm).trans
         (congrArg (F.presheaf.germ (V z') (z : X) hz') (hb z'))).trans
       (F.presheaf.germ_res_apply (iVN z') (z : X) hz' (a z')))).trans ?_
-  exact ha z' (z : X) z.property ((iVN z').le hz')
+  exact ha z' (z : X) z.2 ((iVN z').le hz')
 
 /-- **The degree-zero comparison of [Stacks, Tag 09V3] at arbitrary coefficients.** For a
 quasi-compact subset `Z` whose distinct points have disjoint open neighbourhoods in the ambient

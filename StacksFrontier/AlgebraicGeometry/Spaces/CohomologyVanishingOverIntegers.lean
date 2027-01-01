@@ -34,9 +34,6 @@ global functions of `X` (`AlgebraicGeometry.Space.SmallEtale.relocalizeEquivalen
 * [Stacks Project, Tag 03I5](https://stacks.math.columbia.edu/tag/03I5)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.CohomologyVanishingSituation.instCommRingGlobalFunctions
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -53,10 +50,10 @@ variable (T : CohomologyVanishingSituation.{u, m})
 functions of `AlgebraicGeometry.Space.CohomologyVanishingSituation.spaceOverIntegers` is
 `A = Γ(X, 𝒪_X)`, by restriction along the equivalence of small étale sites. -/
 def spaceOverIntegersGlobalFunctionsEquiv :
-    Space.globalFunctions T.site (⊤_ Scheme.{u}) T.containsTerminal T.spaceOverIntegers.obj ≃+*
+    Space.globalFunctions T.site (⊤_ Scheme.{u}) T.containsTerminal T.spaceOverIntegers.1 ≃+*
       T.globalFunctions :=
   globalFunctionsRelocalizeEquiv T.site T.base (⊤_ Scheme.{u}) T.containsBase T.containsTerminal
-    ⟨terminal.from T.base⟩ T.space.obj
+    ⟨terminal.from T.base⟩ T.space.1
 
 end CohomologyVanishingSituation
 

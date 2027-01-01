@@ -137,7 +137,7 @@ private theorem finite_quotient_pow_of_finite_quotient
       exact Ideal.Quotient.eq_zero_iff_mem.mpr hb
   have hkerNil : RingHom.ker f.toRingHom ≤ nilradical (B ⧸ q ^ (n + 1)) := by
     intro x hx
-    change x ∈ (⊥ : Ideal (B ⧸ q ^ (n + 1))).radical
+    show x ∈ (⊥ : Ideal (B ⧸ q ^ (n + 1))).radical
     refine Ideal.mem_radical_iff.mpr ⟨n + 1, ?_⟩
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective x
     have hb : b ∈ q := Ideal.Quotient.eq_zero_iff_mem.mp
@@ -152,7 +152,7 @@ private theorem surjective_of_dense_finite_module
     {A P N : Type*} [CommRing A] [CommRing P] [CommRing N]
     [Algebra A P] [Algebra A N] [Module.Finite A N]
     (I : Ideal A) (f : P →ₐ[A] N)
-    (hI : I ≤ Ring.jacobson A)
+    (hI : I ≤ (⊥ : Ideal A).jacobson)
     (happrox : ∀ x : N, ∃ p : P, x - f p ∈ I • (⊤ : Submodule A N)) :
     Function.Surjective f := by
   let F : P →ₗ[A] N := f.toLinearMap
@@ -161,9 +161,9 @@ private theorem surjective_of_dense_finite_module
     obtain ⟨y, rfl⟩ := Submodule.mkQ_surjective (I • (⊤ : Submodule A N)) x
     obtain ⟨p, hp⟩ := happrox y
     refine ⟨p, ?_⟩
-    change (I • (⊤ : Submodule A N)).mkQ (F p) = (I • (⊤ : Submodule A N)).mkQ y
+    show (I • (⊤ : Submodule A N)).mkQ (F p) = (I • (⊤ : Submodule A N)).mkQ y
     rw [← sub_eq_zero, ← map_sub]
-    change Submodule.Quotient.mk (F p - y) = 0
+    show Submodule.Quotient.mk (F p - y) = 0
     rw [Submodule.Quotient.mk_eq_zero, ← neg_sub]
     exact Submodule.neg_mem _ hp
   exact LinearMap.surjective_of_surjective_comp_mkQ F I hI hquot
@@ -246,7 +246,7 @@ ring by `q ^ (n + 1)` is a finite `A`-module, then the polynomial ring surjects 
 quotient. -/
 private theorem polynomial_quotient_surjective
     {A : Type*} [CommRing A] [IsNoetherianRing A] (I : Ideal A)
-    (hIjac : I ≤ Ring.jacobson A)
+    (hIjac : I ≤ (⊥ : Ideal A).jacobson)
     (σ : Type*) [Finite σ] (q : Ideal (RestrictedPowerSeries I σ)) (n : ℕ)
     (hfinite : Module.Finite A (RestrictedPowerSeries I σ ⧸ q ^ (n + 1))) :
     Function.Surjective fun p : MvPolynomial σ A ↦
@@ -268,8 +268,8 @@ private theorem polynomial_quotient_surjective
       rw [← hmap, ← Ideal.map_map]
       exact Ideal.mem_map_of_mem _ hmem
     refine ⟨p, ?_⟩
-    change Ideal.Quotient.mk Q b - Ideal.Quotient.mk Q (f p) ∈ I • (⊤ : Submodule A N)
-    rw [← (Ideal.Quotient.mk Q).map_sub, Ideal.smul_top_eq_map]
+    show Ideal.Quotient.mk Q b - Ideal.Quotient.mk Q (f p) ∈ I • (⊤ : Submodule A N)
+    rw [← map_sub, Ideal.smul_top_eq_map]
     exact hquot
   let ψ : P →ₐ[A] N :=
     { toRingHom := (Ideal.Quotient.mk Q).comp f
@@ -320,7 +320,7 @@ private lemma map_maximalIdeal_of_surjective_quotient_sq
     have he : f r - x ∈ q ^ 2 := (Ideal.Quotient.mk_eq_mk_iff_sub_mem _ _).mp hr
     have heq : f r - x ∈ q := Ideal.pow_le_self (by decide) he
     have hrq : r ∈ q.comap f := by
-      change f r ∈ q
+      show f r ∈ q
       simpa using q.add_mem heq hx
     exact Submodule.mem_sup.mpr ⟨f r, (q.comap f).mem_map_of_mem f hrq, x - f r,
       by simpa only [neg_sub] using (q ^ 2).neg_mem he, by ring⟩
@@ -333,8 +333,8 @@ private lemma map_maximalIdeal_of_surjective_quotient_sq
       ← Ideal.map_map]
   apply le_antisymm (IsLocalRing.map_maximalIdeal_le l)
   rw [hmap]
-  apply Submodule.le_of_le_smul_of_le_jacobson (Ideal.fg_of_isNoetherianRing m)
-    (IsLocalRing.ringJacobson_eq_maximalIdeal T).ge
+  apply Submodule.le_of_le_smul_of_le_jacobson_bot (Ideal.fg_of_isNoetherianRing m)
+    (show m ≤ (⊥ : Ideal T).jacobson by rw [IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top])
   have hh := Ideal.map_mono (f := g) hq
   rw [Ideal.map_sup, Ideal.map_pow,
     show q.map g = m from IsLocalization.AtPrime.map_eq_maximalIdeal q T] at hh
@@ -358,9 +358,9 @@ private lemma residueFieldMap_surjective_of_quotient_surjective
     intro s
     obtain ⟨r, hr⟩ := h (Ideal.Quotient.mk q s)
     refine ⟨r, ?_⟩
-    change residue S' (l (algebraMap R R' r)) = g s
+    show residue S' (l (algebraMap R R' r)) = g s
     rw [Localization.localRingHom_to_map]
-    change g (f r) = g s
+    show g (f r) = g s
     rw [← sub_eq_zero, ← map_sub]
     refine (residue_eq_zero_iff _).mpr ?_
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal q]
@@ -396,15 +396,15 @@ private lemma adicCompletionMap_eq_of_comp_algebraMap
   have hker : RingHom.ker (AdicCompletion.evalₐ J n).toRingHom ≤ RingHom.ker h := by
     rw [AdicCompletion.ker_evalₐ J hJ, ← Ideal.map_pow, Ideal.map_le_iff_le_comap]
     intro r hr
-    change AdicCompletion.evalₐ I n (g (algebraMap R (AdicCompletion J R) r)) = 0
+    show AdicCompletion.evalₐ I n (g (algebraMap R (AdicCompletion J R) r)) = 0
     rw [hg]
-    change Ideal.Quotient.mk (I ^ n) (f r) = 0
+    show Ideal.Quotient.mk (I ^ n) (f r) = 0
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (hpow hr)
   obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ J n x)
   have hsub : x - algebraMap R (AdicCompletion J R) r ∈
       RingHom.ker (AdicCompletion.evalₐ J n).toRingHom := by
     rw [RingHom.mem_ker, map_sub]
-    change AdicCompletion.evalₐ J n x - Ideal.Quotient.mk (J ^ n) r = 0
+    show AdicCompletion.evalₐ J n x - Ideal.Quotient.mk (J ^ n) r = 0
     rw [hr, sub_self]
   have hh := hker hsub
   rw [RingHom.mem_ker, map_sub, sub_eq_zero] at hh
@@ -412,7 +412,7 @@ private lemma adicCompletionMap_eq_of_comp_algebraMap
     AdicCompletion.evalₐ I n (g (algebraMap R (AdicCompletion J R) r)) at hh
   rw [hg] at hh
   rw [adicCompletionMap, AdicCompletion.evalₐ_liftRingHom]
-  change Ideal.quotientMap (I ^ n) f hpow (AdicCompletion.evalₐ J n x) = _
+  show Ideal.quotientMap (I ^ n) f hpow (AdicCompletion.evalₐ J n x) = _
   rw [← hr, Ideal.quotientMap_mk, hh]
   rfl
 
@@ -439,7 +439,7 @@ private lemma adicCompletionMap_localRingHom_bijective_of_flat
     ⟨RingHom.injective _, residueFieldMap_surjective_of_quotient_surjective f q h₁⟩
   obtain ⟨e, he⟩ := exists_adicCompletion_ringEquiv_of_flat
     (A := R') (B := S') (Ideal.fg_of_isNoetherianRing _) hmax hres
-  change Function.Bijective (adicCompletionMap l _ _ _)
+  show Function.Bijective (adicCompletionMap l _ _ _)
   rw [adicCompletionMap_eq_of_comp_algebraMap l _ _ _
     (Ideal.fg_of_isNoetherianRing _) e.toRingHom he]
   exact e.bijective
@@ -529,7 +529,7 @@ public theorem adicCompletionMap_localRingHom_bijective
   have hABfinite : Module.Finite A (B ⧸ q) := Module.Finite.trans (A ⧸ q.comap φ) (B ⧸ q)
   let : Module.Finite A (B ⧸ q) := hABfinite
   have hsurj (n : ℕ) : Function.Surjective ((Ideal.Quotient.mk (q ^ (n + 1))).comp f) :=
-    polynomial_quotient_surjective I (IsAdicComplete.le_jacobson I) σ q n
+    polynomial_quotient_surjective I (IsAdicComplete.le_jacobson_bot I) σ q n
       (finite_quotient_pow_of_finite_quotient q n)
   have hflat : f.Flat := by
     let J : Ideal P := I.map (MvPolynomial.C : A →+* P)
@@ -537,7 +537,7 @@ public theorem adicCompletionMap_localRingHom_bijective
     have he : f = e.symm.toRingHom.comp (algebraMap P (AdicCompletion J P)) := by
       refine RingHom.ext fun p ↦ ?_
       refine e.injective ?_
-      change e (f p) = e (e.symm (algebraMap P (AdicCompletion J P) p))
+      show e (f p) = e (e.symm (algebraMap P (AdicCompletion J P) p))
       rw [e.apply_symm_apply]
       exact adicCompletionEquiv_polynomialRingHom I σ p
     rw [he]

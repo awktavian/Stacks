@@ -198,7 +198,7 @@ public instance : IsTopologicalGroup (Gamma (inverseCharacter q)) :=
 
 /-- The class `σ^k F^d` attached to an orbit `x ∈ S_d`, `k ∈ x`. -/
 public def orbitElement (d : ℕ) (x : Necklace.Orbits q d) : Gamma (inverseCharacter q) :=
-  elt _ (((Quotient.out x).val.val : ℕ) : RestrictedProfiniteIntegers q) * frobenius _ ^ d
+  elt _ (((Quotient.out x).1.val : ℕ) : RestrictedProfiniteIntegers q) * frobenius _ ^ d
 
 end Inverse
 
@@ -387,13 +387,13 @@ public def commutativeExample_abstractTraceFormula_inverse :
       rw [ZMod.val_mul, ZMod.val_natCast, Nat.mod_mul_mod, hH₀mod, hH₀q]
     have hterm : ∀ d (hd : d ∈ n.divisors) (x : Necklace.Orbits q d),
         actionTrace Λ M (g d x ^ (n / d)) =
-          H (Necklace.iota (Nat.dvd_of_mem_divisors hd) (Quotient.out x).val) := by
+          H (Necklace.iota (Nat.dvd_of_mem_divisors hd) (Quotient.out x).1) := by
       intro d hd x
       have hdpos : 0 < d := Nat.pos_of_mem_divisors hd
       have hdn := Nat.dvd_of_mem_divisors hd
       have : NeZero (Necklace.R q d) := ⟨(Necklace.R_pos hdpos).ne'⟩
       obtain ⟨c, hc⟩ := isConj_iff.1 (ConjClasses.mk_eq_mk_iff_isConj.1 (hg d x))
-      set k := (Quotient.out x).val.val
+      set k := (Quotient.out x).1.val
       set m := n / d
       have hdm : d * m = n := Nat.mul_div_cancel' hdn
       have h1 : actionTrace Λ M (g d x ^ m) = actionTrace Λ M (orbitElement q d x ^ m) := by
@@ -415,7 +415,7 @@ public def commutativeExample_abstractTraceFormula_inverse :
       rw [← hTq (d * (m - 1)), ← mul_assoc, mul_comm _ ((k : ℕ) : RestrictedProfiniteIntegers q),
         mul_assoc, Finset.mul_sum, hgeom]
       simp only [hHdef]
-      rw [← ZMod.natCast_zmod_val (Quotient.out x).val, Necklace.iota_natCast, ZMod.val_natCast,
+      rw [← ZMod.natCast_zmod_val (Quotient.out x).1, Necklace.iota_natCast, ZMod.val_natCast,
         hH₀mod]
       simp only [hH₀]
       push_cast
@@ -430,12 +430,12 @@ public def commutativeExample_abstractTraceFormula_inverse :
       rw [← Finset.sum_attach n.divisors]
       have hnk := Necklace.sum_eq_sum_divisors_orbits hn H hHq
       rw [hsumZ] at hnk
-      have : ∑ d ∈ n.divisors.attach, d.val • ∑ x : Necklace.Orbits q d.val,
-          actionTrace Λ M (g d.val x ^ (n / d.val)) = ∑ d ∈ n.divisors.attach, d.val •
-            ∑ x : Necklace.Orbits q d.val, H (Necklace.iota (Nat.dvd_of_mem_divisors d.property)
-              (Quotient.out x).val) :=
+      have : ∑ d ∈ n.divisors.attach, d.1 • ∑ x : Necklace.Orbits q d.1,
+          actionTrace Λ M (g d.1 x ^ (n / d.1)) = ∑ d ∈ n.divisors.attach, d.1 •
+            ∑ x : Necklace.Orbits q d.1, H (Necklace.iota (Nat.dvd_of_mem_divisors d.2)
+              (Quotient.out x).1) :=
         Finset.sum_congr rfl fun d _ => by
-          rw [Finset.sum_congr rfl fun x _ => hterm d.val d.property x]
+          rw [Finset.sum_congr rfl fun x _ => hterm d.1 d.2 x]
       rw [this, ← hnk, hS]
       conv_lhs => rw [← Nat.div_mul_cancel hGR]
       exact sum_range_mul_of_periodic H₀ G _ hH₀G
@@ -604,9 +604,8 @@ attribute [local instance] compactSpace_gamma totallyDisconnectedSpace_gamma
 extension `1 → Ẑ^{(q)} → Γ → Ẑ → 1` with `F x F⁻¹ = q⁻¹ x` (so `u = q⁻¹` and `qu = a = 1`) has an
 abstract trace formula with integer `q`; its sets `S_d` are the orbits of exact size `d` of
 multiplication by `q` on `ℤ/(q^d - 1)`, and `#S_1 = q - 1`, `#S_2 = ((q² - 1) - (q - 1))/2`. -/
-@[stacks 03VQ "the special case a = 1 does occur: Γ = Ẑ^(q) ⋊ Ẑ with F x F⁻¹ = q⁻¹ x has an \
-abstract trace formula with integer q, with #S₁ = q - 1 and \
-#S₂ = ((q² - 1) - (q - 1))/2"]
+@[stacks 03VQ "the special case a = 1 does occur: Γ = Ẑ^(q) ⋊ Ẑ with F x F⁻¹ = q⁻¹ x has an abstract \
+trace formula with integer q, with #S₁ = q - 1 and #S₂ = ((q² - 1) - (q - 1))/2"]
 public theorem commutativeExample_hasAbstractTraceFormula_inverse :
     ∃ T : AbstractTraceFormula (Gamma (inverseCharacter q)) (degree _) (continuous_degree _)
         (degree_surjective _),

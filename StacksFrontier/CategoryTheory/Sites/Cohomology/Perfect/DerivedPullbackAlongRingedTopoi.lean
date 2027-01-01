@@ -194,9 +194,6 @@ private theorem hasStrictlyPerfectModel_of_hom
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).mapDerivedCategoryFactors.app
       (X.restrictComplex K' V) ≪≫ DerivedCategory.Q.mapIso hcmp
 
-omit hXlim hYlim hulim
-  [∀ U : X.C, (X.J.over U).HasSheafCompose (forget₂ CommRingCat.{0} RingCat.{0})]
-  [∀ U : Y.C, (Y.J.over U).HasSheafCompose (forget₂ CommRingCat.{0} RingCat.{0})] in
 /-- **The pullback of a strictly perfect model is a strictly perfect model over the image
 object.** If `K` carries a strictly perfect derived model over `W`, then a complex
 representative `K'` of `Lf^* E` carries one over `u(W)`.
@@ -248,15 +245,8 @@ private theorem hasStrictlyPerfectModel_image
       (derivedPullback (f.localized W).toRingedToposSiteHom).mapIso
         (α ≪≫ restrictComplexIsoOfIso Y e W) ≪≫ eTot⟩⟩
 
-omit hXlim hYlim hulim
-  [∀ U : X.C, (X.J.over U).HasSheafCompose (forget₂ CommRingCat.{0} RingCat.{0})]
-  [∀ U : Y.C, (Y.J.over U).HasSheafCompose (forget₂ CommRingCat.{0} RingCat.{0})] in
-/-- **Stacks 08H6.** Let `f : (C, O_C) ⟶ (D, O_D)` be a morphism of ringed sites and let `E` be
-an object of `D(O_D)`. If `E` is perfect, then `Lf^* E` is perfect in `D(O_C)`.
-
-The morphism of ringed sites is the one of Stacks 00X1: a continuous functor `u : D ⥤ C` whose
-`u_s` is exact. Neither site is assumed to have finite limits and `u` is not assumed to preserve
-them.
+/-- **Stacks 08H6.** The derived pullback along a morphism of ringed sites of a perfect object of
+`D(O')` is perfect.
 
 Stacks 08H2 makes the objects `u(W)` cover the final object of `Sh(C)`, and
 `CategoryTheory.GrothendieckTopology.coversTop_obj_subtype` refines that covering to the `u(W)`
@@ -297,23 +287,6 @@ theorem Hom.isPerfect_derivedPullback
   obtain ⟨P, hP, ⟨γ⟩⟩ := hasStrictlyPerfectModel_of_hom K' k
     (hasStrictlyPerfectModel_image f E K e K' e' W hW)
   exact ⟨P, hP, ⟨γ ≪≫ restrictComplexIsoOfIso X e' V⟩⟩
-
-omit [∀ U : Y.C, (Y.J.over U).HasSheafCompose (forget₂ CommRingCat.{0} RingCat.{0})] in
-/-- The derived pullback along a morphism of ringed sites of a perfect object of `D(O')` is
-perfect, for sites with finite limits and a functor `u` preserving them. This special case of
-Stacks 08H6 is `AlgebraicGeometry.RingedSite.Hom.isPerfect_derivedPullback_of_isPerfect`, which
-needs none of the three finite-limit classes. -/
-theorem Hom.isPerfect_derivedPullback
-    (E : DerivedCategory
-      (SheafOfModules.{0} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Y).O)))
-    (hE : Y.IsPerfect E) :
-    X.IsPerfect ((derivedPullback f.toRingedToposSiteHom).obj E) :=
-  -- The finite-limit classes and the slice sheaf condition are kept in this statement as it was
-  -- first registered; the proof of `isPerfect_derivedPullback_of_isPerfect` needs none of them.
-  have : (HasFiniteLimits X.C ∧ HasFiniteLimits Y.C ∧ PreservesFiniteLimits f.u) ∧
-      ∀ U : X.C, (X.J.over U).HasSheafCompose (forget₂ CommRingCat.{0} RingCat.{0}) :=
-    ⟨⟨hXlim, hYlim, hulim⟩, inferInstance⟩
-  f.isPerfect_derivedPullback_of_isPerfect E hE
 
 end Main
 

@@ -59,7 +59,7 @@ private lemma associatedPoints_inter_affine_finite {X : Scheme.{u}} [IsLocallyNo
   refine (hpre.image Subtype.val).subset ?_
   rintro x ⟨hxAss, hxU⟩
   refine ⟨⟨x, hxU⟩, ?_, rfl⟩
-  change p ⟨x, hxU⟩ ∈ associatedPrimes Γ(X, U) Γ(F, U)
+  show p ⟨x, hxU⟩ ∈ associatedPrimes Γ(X, U) Γ(F, U)
   rw [← isAssociatedPrimeStacks_iff_mem_associatedPrimes]
   exact (isAssociatedPrime_sections_iff_isAssociatedPoint_of_isLocallyNoetherian F U hU hxU).mpr
     ((Stacks.Divisors.mem_associatedPoints_iff F x).mp hxAss)
@@ -74,7 +74,7 @@ theorem associatedPoints_inter_finite {X : Scheme.{u}} [IsLocallyNoetherian X] (
   obtain ⟨Us, hUs, hUs_finite, hUs_sup⟩ := X.isBasis_affineOpens.exists_finite_of_isCompact hU
   have : Fintype Us := hUs_finite.fintype
   refine (Set.finite_iUnion fun i : Us =>
-    associatedPoints_inter_affine_finite F i.val (hUs i.property)).subset ?_
+    associatedPoints_inter_affine_finite F i.1 (hUs i.2)).subset ?_
   rintro x ⟨hxAss, hxU⟩
   rw [hUs_sup, sSup_eq_iSup] at hxU
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hxU

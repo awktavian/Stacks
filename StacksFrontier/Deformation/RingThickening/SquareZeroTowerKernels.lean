@@ -53,7 +53,7 @@ abbrev towerProjection (n : ℕᵒᵖ) : R.obj n →+* R.obj (op 0) :=
 `Rₘ → R₀`. -/
 theorem towerProjection_comp {m n : ℕᵒᵖ} (f : m ⟶ n) :
     (towerProjection R n).comp (R.map f).hom.toRingHom = towerProjection R m := by
-  change ((R.map f ≫ R.map (homOfLE (Nat.zero_le n.unop)).op).hom.toRingHom) = _
+  show ((R.map f ≫ R.map (homOfLE (Nat.zero_le n.unop)).op).hom.toRingHom) = _
   rw [← R.map_comp]
   rfl
 
@@ -64,28 +64,28 @@ def towerKernelSystem : ℕᵒᵖ ⥤ ModuleCat.{u} (R.obj (op 0)) where
     (towerProjection R m) (hsurj _) (hsq _) (R.map f).hom.toRingHom (towerProjection_comp R f)
   map_id n := by
     ext x
-    exact Subtype.ext (congrArg (fun φ : R.obj n ⟶ R.obj n => φ.hom x.val) (R.map_id n))
+    exact Subtype.ext (congrArg (fun φ : R.obj n ⟶ R.obj n => φ.hom x.1) (R.map_id n))
   map_comp {l m n} f g := by
     ext x
-    exact Subtype.ext (congrArg (fun φ : R.obj l ⟶ R.obj n => φ.hom x.val) (R.map_comp f g))
+    exact Subtype.ext (congrArg (fun φ : R.obj l ⟶ R.obj n => φ.hom x.1) (R.map_comp f g))
 
 /-- **The transition maps `I_{n+1} ⟶ Iₙ` of the kernels are surjective**: a preimage in `R_{n+1}`
 of an element of `Iₙ` lies in `I_{n+1}`. -/
 theorem surjective_towerKernelSystem_map (n : ℕ) :
     Function.Surjective ((towerKernelSystem R hsurj hsq).map (homOfLE (Nat.le_succ n)).op) := by
   intro x
-  obtain ⟨y, hy⟩ := hsurj (homOfLE (Nat.le_succ n)).op x.val
+  obtain ⟨y, hy⟩ := hsurj (homOfLE (Nat.le_succ n)).op x.1
   refine ⟨⟨y, ?_⟩, Subtype.ext hy⟩
   rw [RingHom.mem_ker, ← towerProjection_comp R (homOfLE (Nat.le_succ n)).op, RingHom.comp_apply]
-  change towerProjection R (op n) ((R.map (homOfLE (Nat.le_succ n)).op).hom y) = 0
+  show towerProjection R (op n) ((R.map (homOfLE (Nat.le_succ n)).op).hom y) = 0
   rw [hy]
-  exact x.property
+  exact x.2
 
 /-- The forgetful functor of commutative algebras preserves limits, through the equivalence with
 commutative rings under the base ring. -/
 theorem forget_preservesLimitsOfShape_nat :
     PreservesLimitsOfShape ℕᵒᵖ (forget (CommAlgCat.{u} Λ)) := by
-  change PreservesLimitsOfShape ℕᵒᵖ ((commAlgCatEquivUnder (CommRingCat.of Λ)).functor ⋙
+  show PreservesLimitsOfShape ℕᵒᵖ ((commAlgCatEquivUnder (CommRingCat.of Λ)).functor ⋙
     Under.forget (CommRingCat.of Λ) ⋙ forget CommRingCat)
   infer_instance
 
@@ -104,7 +104,7 @@ theorem surjective_towerLimit_π_zero : Function.Surjective (towerLimitProjectio
 projection of `c`. -/
 private theorem towerProjection_π_apply (n : ℕᵒᵖ) (c : cR.pt) :
     towerProjection R n ((cR.π.app n).hom c) = towerLimitProjection cR c := by
-  change (cR.π.app n ≫ R.map (homOfLE (Nat.zero_le n.unop)).op) c = _
+  show (cR.π.app n ≫ R.map (homOfLE (Nat.zero_le n.unop)).op) c = _
   rw [cR.w]
   rfl
 
@@ -125,7 +125,7 @@ theorem ker_towerLimit_π_zero_sq_eq_bot :
     exact (towerProjection_π_apply cR n c).trans hc
   have h := Ideal.mul_mem_mul (hmem a ha) (hmem b hb)
   rw [← pow_two, hsq, Ideal.mem_bot] at h
-  change (cR.π.app n).hom (a * b) = (cR.π.app n).hom 0
+  show (cR.π.app n).hom (a * b) = (cR.π.app n).hom 0
   rw [map_mul, map_zero]
   exact h
 
@@ -145,7 +145,7 @@ def towerKernelCone : Cone (towerKernelSystem R hsurj hsq) where
       naturality {m n} f := by
         ext x
         refine Subtype.ext ?_
-        change (cR.π.app n).hom x.val = (R.map f).hom ((cR.π.app m).hom x.val)
+        change (cR.π.app n).hom x.1 = (R.map f).hom ((cR.π.app m).hom x.1)
         rw [← cR.w f]
         rfl }
 
@@ -157,17 +157,17 @@ def isLimitTowerKernelCone : IsLimit (towerKernelCone hsurj hsq cR hcR) := by
   let hT := isLimitOfPreserves (forget (CommAlgCat.{u} Λ)) hcR
   let lift₀ (s : Cone (towerKernelSystem R hsurj hsq)) (x : s.pt) : cR.pt :=
     (Types.isLimitEquivSections hT).symm
-      ⟨fun n => ((s.π.app n).hom x).val, fun {m n} f => by
-        have := congrArg (fun φ => (φ.hom x).val) (s.w f)
+      ⟨fun n => ((s.π.app n).hom x).1, fun {m n} f => by
+        have := congrArg (fun φ => (φ.hom x).1) (s.w f)
         exact this⟩
   have hlift₀ (s : Cone (towerKernelSystem R hsurj hsq)) (x : s.pt) (n : ℕᵒᵖ) :
-      (cR.π.app n).hom (lift₀ s x) = ((s.π.app n).hom x).val :=
+      (cR.π.app n).hom (lift₀ s x) = ((s.π.app n).hom x).1 :=
     Types.isLimitEquivSections_symm_apply hT _ n
   have hker (s : Cone (towerKernelSystem R hsurj hsq)) (x : s.pt) :
       lift₀ s x ∈ RingHom.ker (towerLimitProjection cR) := by
     rw [RingHom.mem_ker]
     refine (hlift₀ s x (op 0)).trans ?_
-    have h0 := ((s.π.app (op 0)).hom x).property
+    have h0 := ((s.π.app (op 0)).hom x).2
     rw [RingHom.mem_ker] at h0
     simpa [towerProjection] using h0
   refine
@@ -184,7 +184,7 @@ def isLimitTowerKernelCone : IsLimit (towerKernelCone hsurj hsq cR hcR) := by
             have e1 : towerLimitProjection cR a = towerProjection R n ((cR.π.app n).hom a) :=
               (RingHom.congr_fun (towerProjection_comp_π cR n) a).symm
             have hL : (cR.π.app n).hom (lift₀ s (towerLimitProjection cR a • x)) =
-                (cR.π.app n).hom a * ((s.π.app n).hom x).val := by
+                (cR.π.app n).hom a * ((s.π.app n).hom x).1 := by
               rw [hlift₀, map_smul, e1]
               exact RingHom.squareZeroKerModule_smul (towerProjection R n) (hsurj _) (hsq _) _ _
             refine hL.trans ?_

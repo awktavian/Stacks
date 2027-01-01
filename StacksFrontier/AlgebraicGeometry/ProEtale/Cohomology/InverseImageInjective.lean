@@ -209,7 +209,7 @@ def IsAffineIndEtaleOverEtale : ObjectProperty X.ProEt := fun V ↦
 lemma isAffineIndEtaleOverEtale_etaleToProetale_obj (U₀ : X.Etale) [IsAffine U₀.left] :
     IsAffineIndEtaleOverEtale X (X.etaleToProetale.obj U₀) :=
   ⟨inferInstanceAs (IsAffine U₀.left), U₀, 𝟙 _, inferInstance, by
-    change MorphismProperty.ind.{u} CommRingCat.etale (Scheme.Hom.appTop (𝟙 U₀.left))
+    show MorphismProperty.ind.{u} CommRingCat.etale (Scheme.Hom.appTop (𝟙 U₀.left))
     rw [Scheme.Hom.id_appTop]
     exact indEtale_of_isIso _⟩
 
@@ -220,7 +220,7 @@ lemma IsAffineIndEtaleOverEtale.of_hom {U V : X.ProEt} (hU : IsAffineIndEtaleOve
     IsAffineIndEtaleOverEtale X V := by
   obtain ⟨-, U₀, g, hU₀, hg⟩ := hU
   refine ⟨inferInstance, U₀, f ≫ g, hU₀, ?_⟩
-  change MorphismProperty.ind.{u} CommRingCat.etale (f.left ≫ g.left).appTop
+  show MorphismProperty.ind.{u} CommRingCat.etale (f.left ≫ g.left).appTop
   rw [Scheme.Hom.comp_appTop]
   exact CommRingCat.ind_etale_comp _ _ hg hf
 
@@ -240,11 +240,11 @@ theorem IsAffineIndEtaleOverEtale.exists_isLimit {V : X.ProEt}
   let Ub : A ⥤ X.Etale := MorphismProperty.Over.systemOver (@Etale) U₀ D d hd
   let πU : (Functor.const A).obj V ⟶ Ub ⋙ X.etaleToProetale :=
     { app a := MorphismProperty.Over.homMk (p.app a) (by
-          change p.app a ≫ d.app a ≫ U₀.hom = V.hom
+          show p.app a ≫ d.app a ≫ U₀.hom = V.hom
           exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ U₀.hom) (hpd a))).trans
             (MorphismProperty.Over.w g)) trivial
       naturality {a b} f := MorphismProperty.Over.Hom.ext (by
-          change 𝟙 _ ≫ p.app b = p.app a ≫ D.map f
+          show 𝟙 _ ≫ p.app b = p.app a ≫ D.map f
           simpa using p.naturality f) }
   exact ⟨A, inferInstance, inferInstance, Ub, πU, hDa, ⟨hc⟩⟩
 
@@ -278,7 +278,7 @@ theorem generate_isAffineIndEtaleOverEtale_mem (V : X.ProEt) :
   let ι (k : 𝒰.I₀) : W k ⟶ V := MorphismProperty.Over.homMk (𝒰.f k) rfl trivial
   have hT : Sieve.generate (Presieve.ofArrows W ι) ∈ Scheme.ProEt.topology X V := by
     refine Precoverage.generate_mem_toGrothendieck ?_
-    change Presieve.map (Scheme.ProEt.forget X ⋙ Over.forget X) (Presieve.ofArrows W ι) ∈
+    show Presieve.map (Scheme.ProEt.forget X ⋙ Over.forget X) (Presieve.ofArrows W ι) ∈
       Scheme.proetalePrecoverage _
     rw [Presieve.map_ofArrows]
     have : MorphismProperty.ContainsIdentities (@WeaklyEtale : MorphismProperty Scheme.{u}) :=
@@ -295,7 +295,7 @@ theorem generate_isAffineIndEtaleOverEtale_mem (V : X.ProEt) :
   let h : (W ⟨i, j⟩).left ⟶ X.affineCover.X i :=
     (pullback V.hom (X.affineCover.f i)).affineCover.f j ≫ pullback.snd _ _
   have hh : h ≫ X.affineCover.f i = (W ⟨i, j⟩).hom := by
-    change _ = ((pullback V.hom (X.affineCover.f i)).affineCover.f j ≫ pullback.fst _ _) ≫ V.hom
+    show _ = ((pullback V.hom (X.affineCover.f i)).affineCover.f j ≫ pullback.fst _ _) ≫ V.hom
     simp only [h, Category.assoc, pullback.condition]
     rfl
   have hhwe : WeaklyEtale h := by
@@ -313,7 +313,7 @@ theorem generate_isAffineIndEtaleOverEtale_mem (V : X.ProEt) :
     have : Etale (X.affineCover.f i) := inferInstance
     refine ⟨hW'a, Scheme.Etale.mk (X.affineCover.f i),
       MorphismProperty.Over.homMk (q ≫ h) (by
-        change (q ≫ h) ≫ X.affineCover.f i = q ≫ (W ⟨i, j⟩).hom
+        show (q ≫ h) ≫ X.affineCover.f i = q ≫ (W ⟨i, j⟩).hom
         rw [Category.assoc, hh]) trivial, hXi, hind⟩
   refine (Scheme.ProEt.topology X).superset_covering ?_ (?_ : Sieve.generate
     (Presieve.singleton qo) ∈ Scheme.ProEt.topology X (W ⟨i, j⟩))
@@ -367,7 +367,7 @@ theorem exists_cofilteredSystem_of_indEtale {U : X.ProEt} (E : PreZeroHypercover
     fun k ↦ Functor.whiskerLeft (Pi.eval Ak k) (cM k), fun k j ↦ ?_,
     ⟨isLimitConstCone Λ U.left⟩, fun k ↦ ⟨?_⟩, fun k j ↦ hDa k (j k), fun k j ↦ hde k (j k)⟩
   · refine MorphismProperty.Over.Hom.ext ?_
-    change (pk k).app (j k) ≫ (d k).app (j k) = (E.f k).left ≫ 𝟙 U.left
+    show (pk k).app (j k) ≫ (d k).app (j k) = (E.f k).left ≫ 𝟙 U.left
     rw [hpd, Category.comp_id]
   · exact (Functor.Initial.isLimitWhiskerEquiv (Pi.eval Ak k)
       (Cone.mk (E.X k).left (pk k))).symm (hlim k).some
@@ -596,7 +596,7 @@ theorem exists_isLimit_baseChange_of_isPullback {U : X.ProEt} {A : Type u} [Smal
     (baseChangeDiagram D b₀ (Y k)) (baseChangeStructureMap D b₀ (Y k)) (hd k)
   let met (k : E.I₀) : Met k ⟶ Over.forget b₀ ⋙ Ub :=
     { app a := MorphismProperty.Over.homMk (pullback.fst (D.map a.hom) (w' k)) (by
-        change pullback.fst (D.map a.hom) (w' k) ≫ (Ub.obj a.left).hom =
+        show pullback.fst (D.map a.hom) (w' k) ≫ (Ub.obj a.left).hom =
           (pullback.snd (D.map a.hom) (w' k) ≫ w' k) ≫ (Ub.obj b₀).hom
         have h₁ : pullback.fst (D.map a.hom) (w' k) ≫ D.map a.hom =
             pullback.snd (D.map a.hom) (w' k) ≫ w' k := pullback.condition
@@ -638,10 +638,10 @@ theorem exists_isLimit_baseChange_of_isPullback {U : X.ProEt} {A : Type u} [Smal
     (comp_comp_eq_comp _ _ _ _ _ _ (hbc_fst k a) (hiso_fst k)), fun k ↦ ⟨?_⟩,
     fun k a ↦ ?_, fun k a ↦ ?_, fun k a a' f ↦ ?_⟩
   · exact IsLimit.ofIsoLimit (baseChangeConeIsLimit D hUlim b₀ (Y k))
-      (Cone.ext (iso k).symm fun a ↦ (Iso.inv_hom_id_assoc (iso k) _).symm)
+      (Cones.ext (iso k).symm fun a ↦ (Iso.inv_hom_id_assoc (iso k) _).symm)
   · have : IsAffine (Y k).left := inferInstanceAs (IsAffine (W k))
     exact isAffine_baseChangeDiagram_obj D b₀ (Y k) a
-  · change Etale (pullback.fst (D.map a.hom) (w' k))
+  · show Etale (pullback.fst (D.map a.hom) (w' k))
     exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (IsPullback.of_hasPullback (D.map a.hom) (w' k)).flip inferInstance
   · have hf : D.map f.left ≫ D.map a'.hom = D.map a.hom := by rw [← D.map_comp, Over.w f]
@@ -693,7 +693,7 @@ theorem isZero_cechCohomology_of_isPullback {U : X.ProEt} {A : Type u} [SmallCat
   have hB : IsLimit (q.mapCone (Cone.mk U πB)) :=
     IsLimit.ofIsoLimit ((Functor.Initial.isLimitWhiskerEquiv (Over.forget b₀)
       (q.mapCone (Cone.mk U πU))).symm hUlim)
-      (Cone.ext (Iso.refl _) fun _ ↦ (Category.id_comp _).symm)
+      (Cones.ext (Iso.refl _) fun _ ↦ (Category.id_comp _).symm)
   have := fun j ↦ preservesLimit_overPost_forget (stageFamily E B M m j)
   have hS (n : ℕ) (t : Fin (n + 1) → E.I₀) (j : Over b₀) :=
     have : QuasiSeparatedSpace (B.obj j).left := inferInstanceAs
@@ -783,19 +783,15 @@ by affine objects ind-étale over them: these coverings are cofinal
 products are again of this kind, and the Čech complexes of `ε⁻¹ℐ` along them are acyclic in
 positive degrees (`AlgebraicGeometry.ProEtale.isZero_cechCohomology_of_indEtale`). -/
 theorem subsingleton_ext_proetaleInverseImage_of_injective
-    [haveI := hasSheafify_proetale.{u, v} X;
-      HasExt.{w} (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v})]
+    [HasExt.{w} (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v})]
     {V : X.ProEt} (hV : IsAffineIndEtaleOverEtale X V) (p : ℕ) (hp : 0 < p) :
-    haveI := hasSheafify_proetale.{u, v} X
     Subsingleton (Abelian.Ext ((presheafToSheaf (Scheme.ProEt.topology X)
       AddCommGrpCat.{max (u + 1) v}).obj (uliftYoneda.{max (u + 1) v}.obj V ⋙
-        AddCommGrpCat.free)) (L.obj I) p) :=
-  haveI := hasSheafify_proetale.{u, v} X
-  by
+        AddCommGrpCat.free)) (L.obj I) p) := by
   refine subsingleton_ext_of_cechCohomology_isZero.{w, v, u, u, u + 1} (Scheme.ProEt.topology X)
-    (Set.ofPred (IsAffineIndEtaleOverEtale X))
-    (fun U ↦ {E | Finite E.val.I₀ ∧ IsAffineIndEtaleOverEtale X U ∧ ∀ k, IsAffine (E.val.X k).left ∧
-      MorphismProperty.ind.{u} CommRingCat.etale (E.val.f k).left.appTop})
+    (setOf (IsAffineIndEtaleOverEtale X))
+    (fun U ↦ {E | Finite E.1.I₀ ∧ IsAffineIndEtaleOverEtale X U ∧ ∀ k, IsAffine (E.1.X k).left ∧
+      MorphismProperty.ind.{u} CommRingCat.etale (E.1.f k).left.appTop})
     (fun _ _ _ _ ↦ inferInstance) ?_ ?_ (L.obj I) ?_ V hV p hp
   · rintro U ⟨E, hEJ⟩ ⟨hfin, hU, hE⟩
     have : ∀ k, IsAffine (E.X k).left := fun k ↦ (hE k).1
@@ -820,13 +816,8 @@ constant sheaf `ℤ` is the free abelian sheaf on the final object `X` of `X_pro
 affine object ind-étale over the affine étale `X`-scheme `X`, so this is
 `AlgebraicGeometry.ProEtale.subsingleton_ext_proetaleInverseImage_of_injective` at `X`. -/
 theorem subsingleton_sheafH_proetaleInverseImage_of_injective [IsAffine X]
-    [haveI := hasSheafify_proetale.{u, v} X;
-      HasExt.{w} (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v})] (p : ℕ)
-    (hp : 0 < p) :
-    haveI := hasSheafify_proetale.{u, v} X
-    Subsingleton (Sheaf.H (L.obj I) p) :=
-  haveI := hasSheafify_proetale.{u, v} X
-  by
+    [HasExt.{w} (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v})] (p : ℕ)
+    (hp : 0 < p) : Subsingleton (Sheaf.H (L.obj I) p) := by
   let : MorphismProperty.ContainsIdentities (@WeaklyEtale : MorphismProperty Scheme.{u}) :=
     ⟨fun _ ↦ inferInstance⟩
   let T : X.ProEt := X.etaleToProetale.obj (Scheme.Etale.mk (𝟙 X))

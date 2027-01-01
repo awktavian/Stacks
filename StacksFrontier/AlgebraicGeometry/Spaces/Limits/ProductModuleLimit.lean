@@ -44,7 +44,7 @@ open QuasiCoherentDescent
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X₀ : AlgebraicSpaces B S hS)
   {I : Type u} [Category.{u} I] (T : I ⥤ BigFppfOver B S hS) (i₀ : I)
-  {U₀ : BigFppfOver B S hS} (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ (T.obj i₀)).obj)
+  {U₀ : BigFppfOver B S hS} (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ (T.obj i₀)).1)
 
 /-! ### The charts as morphisms of algebraic spaces -/
 
@@ -86,10 +86,9 @@ theorem isEtaleCovering_productChartSpaceMap
       (BigFppfOver.toScheme B S hS)).presheaf a₀)
     (hs₀ : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a₀) (k : Over i₀) :
-    IsEtaleCovering B S hS (fun _ : Unit =>
-        (schemeSpace ((productChartSystem X₀ T i₀ a₀).obj k)).obj)
+    IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace ((productChartSystem X₀ T i₀ a₀).obj k)).1)
       (fun _ => (productChartSpaceMap X₀ T i₀ a₀ k).hom) :=
-  isEtaleCovering_atlas B S hS (productSpace X₀ (T.obj k.left)).property
+  isEtaleCovering_atlas B S hS (productSpace X₀ (T.obj k.left)).2
     (productChartMap_surjective X₀ hs₀ (T.map k.hom)) (productChartMap_etale X₀ ha₀ (T.map k.hom))
 
 variable (c : Cone T)
@@ -129,9 +128,9 @@ theorem isEtaleCovering_productChartConeSpaceMap
       (BigFppfOver.toScheme B S hS)).presheaf a₀)
     (hs₀ : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a₀) :
-    IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace (productChartCone X₀ T i₀ a₀ c).pt).obj)
+    IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace (productChartCone X₀ T i₀ a₀ c).pt).1)
       (fun _ => (productChartConeSpaceMap X₀ T i₀ a₀ c).hom) :=
-  isEtaleCovering_atlas B S hS (productSpace X₀ c.pt).property
+  isEtaleCovering_atlas B S hS (productSpace X₀ c.pt).2
     (productChartMap_surjective X₀ hs₀ (V := c.pt) (c.π.app i₀))
     (productChartMap_etale X₀ ha₀ (V := c.pt) (c.π.app i₀))
 
@@ -172,7 +171,7 @@ theorem productSpaceMap_cone_comp (k : Over i₀) :
 section PairMap
 
 variable {R₀ : BigFppfOver B S hS} (g : R₀ ⟶ U₀)
-  (a₁ : yoneda.obj R₀ ⟶ (productSpace X₀ (T.obj i₀)).obj) (hg : yoneda.map g ≫ a₀ = a₁)
+  (a₁ : yoneda.obj R₀ ⟶ (productSpace X₀ (T.obj i₀)).1) (hg : yoneda.map g ≫ a₀ = a₁)
 
 /-- The morphism of charts `R₀ ×_{T i₀} T j ⟶ U₀ ×_{T i₀} T j` induced by `g : R₀ ⟶ U₀`. -/
 noncomputable def productChartSpacePairMap (k : Over i₀) :
@@ -292,9 +291,8 @@ faithfulness clause of Stacks 07V7, for the limit situation `h_{T j} ⨯ X₀`).
 theorem exists_productSpaceMap_map_eq_of_isLimit [IsCofiltered I]
     [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))]
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c))
-    (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj i₀)).obj)
-    {G H : Modules.{u, u} B S hS (productSpace X₀ (T.obj i₀)).obj (productSpace X₀
-        (T.obj i₀)).property}
+    (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj i₀)).1)
+    {G H : Modules.{u, u} B S hS (productSpace X₀ (T.obj i₀)).1 (productSpace X₀ (T.obj i₀)).2}
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite)
     (hH : H.IsQuasicoherentOnSite) (hHfp : H.IsFinitePresentationOnSite) (ψ₁ ψ₂ : G ⟶ H)
     (h : (modulePullback B S hS (productSpaceConeMap X₀ T c i₀)).map ψ₁ =
@@ -303,7 +301,7 @@ theorem exists_productSpaceMap_map_eq_of_isLimit [IsCofiltered I]
       (modulePullback B S hS (productSpaceMap X₀ (T.map e))).map ψ₂ := by
   obtain ⟨U₀, a₀, hU₀, hs₀, ha₀'⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _
-      (productSpace X₀ (T.obj i₀)).property).mp hqc
+      (productSpace X₀ (T.obj i₀)).2).mp hqc
   have ha₀ := (isEtale_iff_presheaf_of_yoneda B S hS a₀).mp ha₀'
   have : CompactSpace ((BigFppfOver.toScheme B S hS).obj
       ((productChartSystem X₀ T i₀ a₀).obj (Over.mk (𝟙 i₀)))) :=
@@ -350,10 +348,9 @@ theorem exists_homTransport_productSpaceMap_eq_of_kernelPair [IsCofiltered I]
       (BigFppfOver.toScheme B S hS)).presheaf a₀)
     {R₀ : BigFppfOver B S hS} [CompactSpace ((BigFppfOver.toScheme B S hS).obj R₀)]
     {s₀ t₀ : R₀ ⟶ U₀} (hk : IsPullback (yoneda.map s₀) (yoneda.map t₀) a₀ a₀)
-    (a₁ : yoneda.obj R₀ ⟶ (productSpace X₀ (T.obj i₀)).obj) (hs : yoneda.map s₀ ≫ a₀ = a₁)
+    (a₁ : yoneda.obj R₀ ⟶ (productSpace X₀ (T.obj i₀)).1) (hs : yoneda.map s₀ ≫ a₀ = a₁)
     (ht : yoneda.map t₀ ≫ a₀ = a₁)
-    {G H : Modules.{u, u} B S hS (productSpace X₀ (T.obj i₀)).obj (productSpace X₀
-        (T.obj i₀)).property}
+    {G H : Modules.{u, u} B S hS (productSpace X₀ (T.obj i₀)).1 (productSpace X₀ (T.obj i₀)).2}
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite)
     (hH : H.IsQuasicoherentOnSite) (hHfp : H.IsFinitePresentationOnSite)
     (φ : (modulePullback B S hS (productSpaceConeMap X₀ T c i₀)).obj G ⟶
@@ -387,13 +384,6 @@ theorem exists_homTransport_productSpaceMap_eq_of_kernelPair [IsCofiltered I]
       (productChartConeSpacePairMap_comp_chart X₀ T i₀ a₀ t₀ a₁ ht c).symm)
     (isPullback_productChartSpacePairMap X₀ T i₀ a₀ a₁ hk hs ht) hG hGfp hH hHfp φ
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_productModuleLimit
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **A morphism of inverse images to the limit of base changes descends to a stage** (the
 fullness clause of Stacks 07V7, for the limit situation `h_{T j} ⨯ X₀` with `h_{T i₀} ⨯ X₀`
 quasi-compact and quasi-separated): a morphism `φ` between the inverse images to
@@ -403,10 +393,9 @@ some `e : j ⟶ i₀`, the inverse image of a morphism between their inverse ima
 theorem exists_homTransport_productSpaceMap_eq_of_isLimit [IsCofiltered I]
     [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))]
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c)) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj i₀)).obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (productSpace X₀ (T.obj i₀)).obj)
-    {G H : Modules.{u, u} B S hS (productSpace X₀ (T.obj i₀)).obj (productSpace X₀
-        (T.obj i₀)).property}
+    (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj i₀)).1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (productSpace X₀ (T.obj i₀)).1)
+    {G H : Modules.{u, u} B S hS (productSpace X₀ (T.obj i₀)).1 (productSpace X₀ (T.obj i₀)).2}
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite)
     (hH : H.IsQuasicoherentOnSite) (hHfp : H.IsFinitePresentationOnSite)
     (φ : (modulePullback B S hS (productSpaceConeMap X₀ T c i₀)).obj G ⟶
@@ -417,11 +406,11 @@ theorem exists_homTransport_productSpaceMap_eq_of_isLimit [IsCofiltered I]
         φ := by
   obtain ⟨U₀, a₀, hU₀, hs₀, ha₀'⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _
-      (productSpace X₀ (T.obj i₀)).property).mp hqc
+      (productSpace X₀ (T.obj i₀)).2).mp hqc
   have ha₀ := (isEtale_iff_presheaf_of_yoneda B S hS a₀).mp ha₀'
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀) := hU₀
   obtain ⟨W, hW, ⟨eW⟩⟩ := (isAbsolutelyQuasiSeparated_iff_compactSpace_pullback_affine B S hS hZ _
-    (productSpace X₀ (T.obj i₀)).property).mp hqs U₀ U₀ a₀ a₀ hU₀ hU₀
+    (productSpace X₀ (T.obj i₀)).2).mp hqs U₀ U₀ a₀ a₀ hU₀ hU₀
   have : CompactSpace ((BigFppfOver.toScheme B S hS).obj W) := hW
   have hk : IsPullback (yoneda.map (Yoneda.fullyFaithful.preimage (eW.hom ≫ pullback.fst a₀ a₀)))
       (yoneda.map (Yoneda.fullyFaithful.preimage (eW.hom ≫ pullback.snd a₀ a₀))) a₀ a₀ := by

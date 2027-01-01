@@ -69,8 +69,8 @@ quasi-coherence (`SheafOfModules.IsQuasicoherentOnSite.of_iso`) and for finite t
 
 **The module universe is `{u, u}`**, the universe of the coefficient rings, as in
 `AlgebraicGeometry.Space.IsResolutionBlowupStratified` and in every resolution-property
-result of this library.  Here it is forced rather than chosen: the three transport results are
-stated for a sheaf of modules whose sections live in the universe of its sheaf of rings.
+result of this library.  Here it is forced rather than chosen: the three transport results are stated
+for a sheaf of modules whose sections live in the universe of its sheaf of rings.
 
 **The algebraicity of `Λ X` is not a hypothesis.**  It is derived from that of `X` by
 `AlgebraicGeometry.Space.isAlgebraicSpace_relocalize'` (Stacks 03I5 (2)).  Since
@@ -162,7 +162,7 @@ theorem hasResolutionProperty_relocalize_iff :
       (isFiniteTypeOnSite_relocalizeModulesEquivalence_iff B hT hS g X hX _).1
         (Stacks.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_of_iso
           ((relocalizeModulesEquivalence B hT hS g X hX).unitIso.app N.obj) hNft)
-    obtain ⟨E, hE, f, hf⟩ := hΛ.exists_finiteLocallyFree_quotient
+    obtain ⟨E, hE, f, hf⟩ := hΛ.1
       (⟨(relocalizeModulesEquivalence B hT hS g X hX).functor.obj N.obj, hqc⟩ :
         QuasicoherentSheaves.{u, u} B S hS ((OverShriek.relocalizePresheafFunctor g).obj X)
           (isAlgebraicSpace_relocalize' B hT hS g X hX))
@@ -173,7 +173,7 @@ theorem hasResolutionProperty_relocalize_iff :
   · have hft : SheafOfModules.IsFiniteTypeOnSite
         ((relocalizeModulesEquivalence B hT hS g X hX).inverse.obj M.obj) :=
       (isFiniteTypeOnSite_relocalizeModulesEquivalence_iff B hT hS g X hX M.obj).2 hMft
-    obtain ⟨E, hE, f, hf⟩ := hXres.exists_finiteLocallyFree_quotient
+    obtain ⟨E, hE, f, hf⟩ := hXres.1
       (⟨(relocalizeModulesEquivalence B hT hS g X hX).inverse.obj M.obj,
         (isQuasicoherentOnSite_relocalizeModulesEquivalence_iff B hT hS g X hX M.obj).2
           M.property⟩ : QuasicoherentSheaves.{u, u} B T hT X hX)

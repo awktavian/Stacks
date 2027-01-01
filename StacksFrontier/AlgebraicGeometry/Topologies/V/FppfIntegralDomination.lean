@@ -172,7 +172,7 @@ theorem exists_integralChart_of_finiteLocallyFreeRefinement
   refine ⟨A, a, haint, hasurj, Z, d, hdopen, ?_, ?_⟩
   · intro p hp
     rw [hdrange]
-    change a.base p ∈ Ω
+    show a.base p ∈ Ω
     rw [hp]
     exact hxΩ
   · intro ζ
@@ -182,11 +182,11 @@ theorem exists_integralChart_of_finiteLocallyFreeRefinement
         (Θ : Set Z) ⊆ (e ⁻¹ᵁ ((𝒲 j).f k).opensRange : Set Z) := by
       obtain ⟨_, ⟨Θ₀, hΘ₀, rfl⟩, h₁, h₂⟩ :=
         Z.isBasis_affineOpens.exists_subset_of_mem_open hζopen
-          (e ⁻¹ᵁ ((𝒲 j).f k).opensRange).is_open'
+          (e ⁻¹ᵁ ((𝒲 j).f k).opensRange).2
       exact ⟨Θ₀, hΘ₀, h₁, h₂⟩
     obtain ⟨θk, hθk⟩ := exists_comp_eq_of_range_subset ((𝒲 j).f k) (Θ.ι ≫ e) (by
       rintro _ ⟨p, rfl⟩
-      exact hΘle p.property)
+      exact hΘle p.2)
     have hΘaffine : IsAffine Θ.toScheme := hΘaff
     refine ⟨(Θ.ι ≫ d).opensRange, ⟨⟨ζ, hζΘ⟩, rfl⟩,
       quasiCompact_ι_of_isCompact (Θ.ι ≫ d).opensRange
@@ -227,9 +227,9 @@ theorem exists_factorization_of_integralChart {I : Type v} {S : Scheme.{u}}
     rintro _ ⟨p, rfl⟩
     have hb : b (((pA ⁻¹ᵁ V).ι ≫ pB) p) = pA ((pA ⁻¹ᵁ V).ι p) := by
       rw [← Scheme.Hom.comp_apply, Category.assoc, hpB, Scheme.Hom.comp_apply]
-    change b (((pA ⁻¹ᵁ V).ι ≫ pB) p) ∈ V
+    show b (((pA ⁻¹ᵁ V).ι ≫ pB) p) ∈ V
     rw [hb]
-    exact p.property
+    exact p.2
   obtain ⟨loc, hloc⟩ := exists_comp_eq_of_range_subset dd _ hrange
   refine ⟨loc ≫ l, ?_⟩
   rw [Category.assoc, hl, ← reassoc_of% hddcomp, reassoc_of% hloc, reassoc_of% hpB, hpA]
@@ -315,7 +315,7 @@ theorem exists_integral_surjective_refinement_of_mem_fppfPrecoverage
   · rw [Scheme.ofArrows_mem_precoverage_iff (P := @IsOpenImmersion)]
     refine ⟨fun z => ⟨z, ?_⟩, fun z => inferInstance⟩
     rw [Scheme.Opens.range_ι]
-    change (pC (g.base z) ≫ c (g.base z)) z ∈ V (g.base z) (ζPick z)
+    show (pC (g.base z) ≫ c (g.base z)) z ∈ V (g.base z) (ζPick z)
     rw [← hζPick z]
     exact hVmem _ _
   · intro z

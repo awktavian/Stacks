@@ -73,17 +73,17 @@ variable (V) in
 /-- Postcomposition with the structure morphism of `V ×_Y V`, from the spaces-étale site of
 `V ×_Y V` to that of `Y`. -/
 noncomputable abbrev pairPostcomp :
-    SpacesEtale B S hS (pairObj V).obj.left ⥤ SpacesEtale B S hS Y :=
-  spacesEtalePostcomp B S hS (pairObj V).obj.hom (pairObj V).property
+    SpacesEtale B S hS (pairObj V).1.left ⥤ SpacesEtale B S hS Y :=
+  spacesEtalePostcomp B S hS (pairObj V).1.hom (pairObj V).property
 
 variable (V) in
 /-- An object étale over `V ×_Y V`, read in the spaces-étale site of `Y`, maps to `V ×_Y V`. -/
-noncomputable def toPair (U : SpacesEtale B S hS (pairObj V).obj.left) :
+noncomputable def toPair (U : SpacesEtale B S hS (pairObj V).1.left) :
     (pairPostcomp V).obj U ⟶ pairObj V :=
-  ObjectProperty.homMk (Over.homMk U.obj.hom rfl)
+  ObjectProperty.homMk (Over.homMk U.1.hom rfl)
 
 /-- The maps `toPair` are natural in the object étale over `V ×_Y V`. -/
-theorem pairPostcomp_map_toPair {U U' : SpacesEtale B S hS (pairObj V).obj.left} (f : U ⟶ U') :
+theorem pairPostcomp_map_toPair {U U' : SpacesEtale B S hS (pairObj V).1.left} (f : U ⟶ U') :
     (pairPostcomp V).map f ≫ toPair V U' = toPair V U :=
   ObjectProperty.hom_ext _ (Over.OverMorphism.ext (Over.w f.hom))
 
@@ -92,7 +92,7 @@ variable (s : G.obj.obj (op V))
 /-- The subterminal subfunctor of the spaces-étale site of `V ×_Y V` on which the two pullbacks
 of the section `s` of `G` agree. -/
 noncomputable def agreeSubfunctor :
-    Subfunctor (spacesEtaleTerminalSheaf B S hS (pairObj V).obj.left) where
+    Subfunctor (spacesEtaleTerminalSheaf B S hS (pairObj V).1.left) where
   obj U := {_x | G.obj.map (toPair V U.unop ≫ pullback.fst _ _).op s =
     G.obj.map (toPair V U.unop ≫ pullback.snd _ _).op s}
   map {U U'} f := by
@@ -102,7 +102,7 @@ noncomputable def agreeSubfunctor :
     have key : ∀ c : (pairPostcomp V).obj U.unop ⟶ V,
         G.obj.map ((pairPostcomp V).map f.unop ≫ c).op s =
           G.obj.map ((pairPostcomp V).map f.unop).op (G.obj.map c.op s) := fun c => by
-      rw [op_comp, Functor.map_comp_apply]
+      rw [op_comp, FunctorToTypes.map_comp_apply]
     rw [← pairPostcomp_map_toPair f.unop, Category.assoc, Category.assoc, key, key]
     exact congrArg _ hx
 
@@ -110,11 +110,11 @@ noncomputable def agreeSubfunctor :
 private theorem map_comp_op_apply {P Q T : SpacesEtale B S hS Y} (f : P ⟶ Q) (c : Q ⟶ T)
     (t : G.obj.obj (op T)) :
     G.obj.map (f ≫ c).op t = G.obj.map f.op (G.obj.map c.op t) := by
-  rw [op_comp, Functor.map_comp_apply]
+  rw [op_comp, FunctorToTypes.map_comp_apply]
 
 /-- The two pullbacks of `s` to an object `W` étale over `V ×_Y V` are the restrictions along
 `W ⟶ U` of their pullbacks to `U`. -/
-theorem map_toPair_comp {U W : SpacesEtale B S hS (pairObj V).obj.left} (g : W ⟶ U)
+theorem map_toPair_comp {U W : SpacesEtale B S hS (pairObj V).1.left} (g : W ⟶ U)
     (c : pairObj V ⟶ V) :
     G.obj.map ((pairPostcomp V).map g).op (G.obj.map (toPair V U ≫ c).op s) =
       G.obj.map (toPair V W ≫ c).op s := by
@@ -124,16 +124,16 @@ theorem map_toPair_comp {U W : SpacesEtale B S hS (pairObj V).obj.left} (g : W �
 structure morphism of `V ×_Y V` is continuous, so `G` restricts to a sheaf on the spaces-étale
 site of `V ×_Y V`, and that sheaf is separated. -/
 theorem isSheaf_agreeSubfunctor :
-    Presheaf.IsSheaf (SpacesEtale.topology B S hS (pairObj V).obj.left)
+    Presheaf.IsSheaf (SpacesEtale.topology B S hS (pairObj V).1.left)
       (agreeSubfunctor s).toFunctor := by
   rw [isSheaf_iff_isSheaf_of_type]
   intro U T hT x _
   have hsh := (pairPostcomp V).op_comp_isSheaf_of_types
-    (SpacesEtale.topology B S hS (pairObj V).obj.left) (SpacesEtale.topology B S hS Y) G
+    (SpacesEtale.topology B S hS (pairObj V).1.left) (SpacesEtale.topology B S hS Y) G
   have heq : G.obj.map (toPair V U ≫ pullback.fst _ _).op s =
       G.obj.map (toPair V U ≫ pullback.snd _ _).op s := by
     refine (hsh T hT).isSeparatedFor.ext (fun W g hg => ?_)
-    change G.obj.map ((pairPostcomp V).map g).op _ = G.obj.map ((pairPostcomp V).map g).op _
+    show G.obj.map ((pairPostcomp V).map g).op _ = G.obj.map ((pairPostcomp V).map g).op _
     rw [map_toPair_comp, map_toPair_comp]
     exact (x g hg).property
   exact ⟨⟨PUnit.unit, heq⟩, fun _ _ _ => Subtype.ext rfl, fun _ _ => Subtype.ext rfl⟩
@@ -141,7 +141,7 @@ theorem isSheaf_agreeSubfunctor :
 /-- **Stacks 04K8 applied to the agreement subfunctor**: the open subspace of `V ×_Y V` whose
 étale neighbourhoods are exactly those on which the two pullbacks of `s` agree. -/
 noncomputable def agreeOpen :
-    {W : Subfunctor (pairObj V).obj.left.obj // IsOpenSubspace B S hS W} :=
+    {W : Subfunctor (pairObj V).1.left.1 // IsOpenSubspace B S hS W} :=
   (existsUnique_openSubspace_of_subterminalSheaf B S hS _ (agreeSubfunctor s)
     (isSheaf_agreeSubfunctor s)).exists.choose
 
@@ -155,17 +155,17 @@ variable {s} in
 /-- An object `T` of the spaces-étale site of `Y` with a map `z` to `V ×_Y V`, read as an object
 étale over `V ×_Y V`. -/
 noncomputable def liftObj {T : SpacesEtale B S hS Y} (z : T ⟶ pairObj V) :
-    SpacesEtale B S hS (pairObj V).obj.left :=
+    SpacesEtale B S hS (pairObj V).1.left :=
   ⟨Over.mk z.hom.left, SpacesEtale.isEtale_toSpaces_map B S hS Y z⟩
 
 /-- The object `T` is recovered from `liftObj z` by postcomposing with `V ×_Y V ⟶ Y`. -/
 noncomputable def liftIso {T : SpacesEtale B S hS Y} (z : T ⟶ pairObj V) :
     T ≅ (pairPostcomp V).obj (liftObj z) where
-  hom := ObjectProperty.homMk (Over.homMk (𝟙 T.obj.left) (by
-    change 𝟙 T.obj.left ≫ z.hom.left ≫ (pairObj V).obj.hom = T.obj.hom
+  hom := ObjectProperty.homMk (Over.homMk (𝟙 T.1.left) (by
+    change 𝟙 T.1.left ≫ z.hom.left ≫ (pairObj V).1.hom = T.1.hom
     rw [Category.id_comp]; exact Over.w z.hom))
-  inv := ObjectProperty.homMk (Over.homMk (𝟙 T.obj.left) (by
-    change 𝟙 T.obj.left ≫ T.obj.hom = z.hom.left ≫ (pairObj V).obj.hom
+  inv := ObjectProperty.homMk (Over.homMk (𝟙 T.1.left) (by
+    change 𝟙 T.1.left ≫ T.1.hom = z.hom.left ≫ (pairObj V).1.hom
     rw [Category.id_comp]; exact (Over.w z.hom).symm))
   hom_inv_id := ObjectProperty.hom_ext _ (Over.OverMorphism.ext (Category.id_comp _))
   inv_hom_id := ObjectProperty.hom_ext _ (Over.OverMorphism.ext (Category.id_comp _))
@@ -174,20 +174,19 @@ noncomputable def liftIso {T : SpacesEtale B S hS Y} (z : T ⟶ pairObj V) :
 theorem liftIso_hom_toPair {T : SpacesEtale B S hS Y} (z : T ⟶ pairObj V) :
     (liftIso z).hom ≫ toPair V (liftObj z) = z :=
   ObjectProperty.hom_ext _ (Over.OverMorphism.ext (by
-    change 𝟙 _ ≫ z.hom.left = z.hom.left
+    show 𝟙 _ ≫ z.hom.left = z.hom.left
     exact Category.id_comp _))
 
 /-- The two pullbacks of `s` agree along `z : T ⟶ V ×_Y V` exactly when the underlying morphism
 of `z` factors through the open subspace `agreeOpen s`. -/
 theorem map_eq_iff_factors {T : SpacesEtale B S hS Y} (z : T ⟶ pairObj V) :
     G.obj.map (z ≫ pullback.fst _ _).op s = G.obj.map (z ≫ pullback.snd _ _).op s ↔
-      ∃ g : T.obj.left.obj ⟶ (agreeOpen s).val.toFunctor, g ≫ (agreeOpen
-          s).val.ι = z.hom.left.hom := by
+      ∃ g : T.1.left.1 ⟶ (agreeOpen s).1.toFunctor, g ≫ (agreeOpen s).1.ι = z.hom.left.hom := by
   have hmem : PUnit.unit ∈ (agreeSubfunctor s).obj (op (liftObj z)) ↔
       PUnit.unit ∈ (openSubspaceSheaf B S hS _ (agreeOpen s)).obj (op (liftObj z)) := by
     rw [agreeSubfunctor_eq]
   refine Iff.trans ?_ hmem
-  change _ ↔ G.obj.map (toPair V (liftObj z) ≫ pullback.fst _ _).op s =
+  show _ ↔ G.obj.map (toPair V (liftObj z) ≫ pullback.fst _ _).op s =
     G.obj.map (toPair V (liftObj z) ≫ pullback.snd _ _).op s
   have hz : ∀ c : pairObj V ⟶ V, G.obj.map (z ≫ c).op s =
       G.obj.map (liftIso z).hom.op (G.obj.map (toPair V (liftObj z) ≫ c).op s) := fun c => by
@@ -212,10 +211,10 @@ theorem map_eq_iff_exists_lift {T : SpacesEtale B S hS Y} (z : T ⟶ pairObj V) 
   rw [map_eq_iff_factors]
   constructor
   · rintro ⟨g, hg⟩
-    have hw : (ObjectProperty.homMk g : T.obj.left ⟶ (relObj s).obj.left) ≫ (relObj s).obj.hom =
-        T.obj.hom := by
+    have hw : (ObjectProperty.homMk g : T.1.left ⟶ (relObj s).1.left) ≫ (relObj s).1.hom =
+        T.1.hom := by
       refine ObjectProperty.hom_ext _ ?_
-      change g ≫ (agreeOpen s).val.ι ≫ (pairObj V).obj.hom.hom = T.obj.hom.hom
+      show g ≫ (agreeOpen s).1.ι ≫ (pairObj V).1.hom.hom = T.1.hom.hom
       rw [← Category.assoc, hg]
       exact congrArg (fun k => k.hom) (Over.w z.hom)
     refine ⟨ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk g) hw), ?_⟩
@@ -227,7 +226,7 @@ theorem map_eq_iff_exists_lift {T : SpacesEtale B S hS Y} (z : T ⟶ pairObj V) 
 instance mono_relι : Mono (relι s) where
   right_cancellation r₁ r₂ h := by
     refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_))
-    exact (cancel_mono (agreeOpen s).val.ι).1 (congrArg (fun k => k.hom.left.hom) h)
+    exact (cancel_mono (agreeOpen s).1.ι).1 (congrArg (fun k => k.hom.left.hom) h)
 
 /-- **The fibre product `h_V ×_G h_V` is represented by the relation object.** For the map
 `h_V ⟶ G` given by the section `s`, the square
@@ -259,9 +258,9 @@ theorem isPullback_relObj :
       obtain ⟨r, hr⟩ := (map_eq_iff_exists_lift s z).1 (by
         simpa only [z, pullback.lift_fst, pullback.lift_snd] using hxy)
       refine ⟨r, ?_, ?_⟩
-      · change r ≫ relι s ≫ pullback.fst _ _ = x
+      · show r ≫ relι s ≫ pullback.fst _ _ = x
         rw [← Category.assoc, hr, pullback.lift_fst]
-      · change r ≫ relι s ≫ pullback.snd _ _ = y
+      · show r ≫ relι s ≫ pullback.snd _ _ = y
         rw [← Category.assoc, hr, pullback.lift_snd]
   exact IsPullback.of_map (sheafToPresheaf _ _) (Sheaf.hom_ext hpre.w) hpre
 
@@ -280,7 +279,7 @@ theorem isEquivalenceRelation_relObj :
 object is the structure morphism. -/
 theorem toSpaces_map_from_final (W : SpacesEtale B S hS Y) :
     (SpacesEtale.toSpaces B S hS Y).map ((SpacesEtale.final_isTerminal B S hS Y).from W) =
-      W.obj.hom :=
+      W.1.hom :=
   (Category.comp_id _).symm.trans (Over.w ((SpacesEtale.final_isTerminal B S hS Y).from W).hom)
 
 variable (V) in
@@ -292,7 +291,7 @@ theorem isPullback_pairObj :
       ((SpacesEtale.toSpaces B S hS Y).map (pullback.snd
         ((SpacesEtale.final_isTerminal B S hS Y).from V)
         ((SpacesEtale.final_isTerminal B S hS Y).from V))).hom
-      V.obj.hom.hom V.obj.hom.hom := by
+      V.1.hom.hom V.1.hom.hom := by
   have h := AlgebraicSpaces.isPullback_hom B S hS
     ((IsPullback.of_hasPullback ((SpacesEtale.final_isTerminal B S hS Y).from V)
       ((SpacesEtale.final_isTerminal B S hS Y).from V)).map (SpacesEtale.toSpaces B S hS Y))
@@ -305,14 +304,14 @@ theorem isEquivalenceRelation_relObj_hom :
       ((SpacesEtale.toSpaces B S hS Y).map (relι s ≫ pullback.snd _ _)).hom := by
   let Φ := SpacesEtale.toSpaces B S hS Y ⋙ (algebraicSpaceProperty B S hS).ι
   obtain ⟨e⟩ := (isEquivalenceRelation_relObj s).nonempty_equivalenceRelation
-  have hι : Φ.map (relι s) = (agreeOpen s).val.ι := rfl
+  have hι : Φ.map (relι s) = (agreeOpen s).1.ι := rfl
   have : JointlyMono₂ (Φ.map (relι s ≫ pullback.fst _ _)) (Φ.map (relι s ≫ pullback.snd _ _)) :=
     ⟨fun T a b h₁ h₂ => by
       rw [Functor.map_comp, ← Category.assoc, ← Category.assoc] at h₁ h₂
       have h := (isPullback_pairObj V).hom_ext h₁ h₂
       rw [hι] at h
-      have := mono_of_isOpenImmersion B S hS _ (agreeOpen s).property.2
-      exact (cancel_mono (agreeOpen s).val.ι).1 h⟩
+      have := mono_of_isOpenImmersion B S hS _ (agreeOpen s).2.2
+      exact (cancel_mono (agreeOpen s).1.ι).1 h⟩
   exact EquivalenceRelation.isEquivalenceRelation
     { __ := e.toReflexiveRelation.map Φ
       __ := e.toSymmetricRelation.map Φ
@@ -320,34 +319,34 @@ theorem isEquivalenceRelation_relObj_hom :
 
 section Chart
 
-variable (V₀ : SmallEtale B S hS Y.obj)
+variable (V₀ : SmallEtale B S hS Y.1)
 
 /-- For a scheme chart `V₀` of `Y`, the fibre product `V₀ ×_Y V₀` is represented by the chosen
 representing object of the base change of the chart along itself. -/
 noncomputable def pairIso :
-    (pairObj ((comparisonFunctor B S hS Y).obj V₀)).obj.left.obj ≅
-      yoneda.obj (V₀.property.rep.pullback V₀.obj.hom) :=
-  (isPullback_pairObj _).isoIsPullback _ _ (V₀.property.rep.isPullback V₀.obj.hom)
+    (pairObj ((comparisonFunctor B S hS Y).obj V₀)).1.left.obj ≅
+      yoneda.obj (V₀.2.rep.pullback V₀.1.hom) :=
+  (isPullback_pairObj _).isoIsPullback _ _ (V₀.2.rep.isPullback V₀.1.hom)
 
 variable {V₀} (s : G.obj.obj (op ((comparisonFunctor B S hS Y).obj V₀)))
 
 /-- The scheme representing the relation object: an open subspace of the representable
 `V₀ ×_Y V₀` is representable. -/
 noncomputable def relRep : BigFppfOver B S hS :=
-  (agreeOpen s).property.2.rep.pullback (pairIso V₀).inv
+  (agreeOpen s).2.2.rep.pullback (pairIso V₀).inv
 
 /-- The relation object is represented by `relRep s`. -/
-noncomputable def relIso : (agreeOpen s).val.toFunctor ≅ yoneda.obj (relRep s) :=
-  haveI := ((agreeOpen s).property.2.rep.isPullback (pairIso V₀).inv).isIso_fst_of_isIso
-  (asIso ((agreeOpen s).property.2.rep.fst (pairIso V₀).inv)).symm
+noncomputable def relIso : (agreeOpen s).1.toFunctor ≅ yoneda.obj (relRep s) :=
+  haveI := ((agreeOpen s).2.2.rep.isPullback (pairIso V₀).inv).isIso_fst_of_isIso
+  (asIso ((agreeOpen s).2.2.rep.fst (pairIso V₀).inv)).symm
 
 /-- The target map `R ⟶ V₀` of the relation, on representing schemes. -/
-noncomputable def relTarget : relRep s ⟶ (SmallEtale.toOver B S hS Y.obj).obj V₀ :=
+noncomputable def relTarget : relRep s ⟶ (SmallEtale.toOver B S hS Y.1).obj V₀ :=
   yoneda.preimage ((relIso s).inv ≫
     ((SpacesEtale.toSpaces B S hS Y).map (relι s ≫ pullback.fst _ _)).hom)
 
 /-- The source map `R ⟶ V₀` of the relation, on representing schemes. -/
-noncomputable def relSource : relRep s ⟶ (SmallEtale.toOver B S hS Y.obj).obj V₀ :=
+noncomputable def relSource : relRep s ⟶ (SmallEtale.toOver B S hS Y.1).obj V₀ :=
   yoneda.preimage ((relIso s).inv ≫
     ((SpacesEtale.toSpaces B S hS Y).map (relι s ≫ pullback.snd _ _)).hom)
 
@@ -363,14 +362,14 @@ theorem yoneda_map_relSource : yoneda.map (relSource s) = (relIso s).inv ≫
 
 /-- The target map is the first projection of the relation object, through `relIso s`. -/
 theorem relIso_hom_yoneda_map_relTarget : (relIso s).hom ≫ yoneda.map (relTarget s) =
-    (show (agreeOpen s).val.toFunctor ⟶ _ from
+    (show (agreeOpen s).1.toFunctor ⟶ _ from
       ((SpacesEtale.toSpaces B S hS Y).map (relι s ≫ pullback.fst _ _)).hom) := by
   rw [yoneda_map_relTarget]
   exact Iso.hom_inv_id_assoc _ _
 
 /-- The source map is the second projection of the relation object, through `relIso s`. -/
 theorem relIso_hom_yoneda_map_relSource : (relIso s).hom ≫ yoneda.map (relSource s) =
-    (show (agreeOpen s).val.toFunctor ⟶ _ from
+    (show (agreeOpen s).1.toFunctor ⟶ _ from
       ((SpacesEtale.toSpaces B S hS Y).map (relι s ≫ pullback.snd _ _)).hom) := by
   rw [yoneda_map_relSource]
   exact Iso.hom_inv_id_assoc _ _
@@ -406,44 +405,43 @@ theorem isAlgebraicSpace_quot : IsAlgebraicSpace B S hS (quot s) :=
 /-- The chart `V₀ ⟶ V₀ / R` factors the chart `V₀ ⟶ Y`: the latter identifies the two maps
 `R ⇉ V₀`, and `V₀ ⟶ V₀ / R` is the coequalizer of its kernel pair by Stacks 0262. -/
 theorem exists_quot_desc :
-    ∃ δ : quot s ⟶ Y.obj, quotientMap B S hS (relSource s) (relTarget s) ≫ δ = V₀.obj.hom := by
+    ∃ δ : quot s ⟶ Y.1, quotientMap B S hS (relSource s) (relTarget s) ≫ δ = V₀.1.hom := by
   have := isEtaleEquivalenceRelation_rel s
   obtain ⟨hRsh, hUsh, ⟨hc⟩⟩ := isCoequalizer_of_surjectiveEtale B S hS
     (quotientMap B S hS (relSource s) (relTarget s)) (relTarget s) (relSource s)
     (quotientMap_isPullback B S hS (relSource s) (relTarget s)) (isAlgebraicSpace_quot s)
     (quotientMap_surjective_unconditional B S hS (relSource s) (relTarget s))
     (quotientMap_etale_unconditional B S hS (relSource s) (relTarget s))
-  have hk : yoneda.map (relTarget s) ≫ V₀.obj.hom = yoneda.map (relSource s) ≫ V₀.obj.hom := by
-    have : Epi (relIso s).hom := IsIso.epi_of_iso _
+  have hk : yoneda.map (relTarget s) ≫ V₀.1.hom = yoneda.map (relSource s) ≫ V₀.1.hom := by
     rw [← cancel_epi (relIso s).hom, ← Category.assoc, ← Category.assoc,
       relIso_hom_yoneda_map_relTarget, relIso_hom_yoneda_map_relSource]
     simp only [Functor.map_comp]
     exact congrArg (_ ≫ ·) (isPullback_pairObj ((comparisonFunctor B S hS Y).obj V₀)).w
-  let k : (⟨yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V₀), hUsh⟩ :
-      Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶ ⟨Y.obj, Y.property.isSheaf⟩ := ⟨V₀.obj.hom⟩
+  let k : (⟨yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V₀), hUsh⟩ :
+      Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶ ⟨Y.1, Y.2.isSheaf⟩ := ⟨V₀.1.hom⟩
   refine ⟨(Cofork.IsColimit.desc hc k (Sheaf.hom_ext hk)).hom, ?_⟩
   have h := Cofork.IsColimit.π_desc' hc k (Sheaf.hom_ext hk)
-  exact congrArg (fun f : _ ⟶ (⟨Y.obj, Y.property.isSheaf⟩ :
+  exact congrArg (fun f : _ ⟶ (⟨Y.1, Y.2.isSheaf⟩ :
     Sheaf (BigFppfOver.topology B S hS) (Type u)) => f.hom) h
 
 /-- The map `V₀ / R ⟶ Y` induced by the chart `V₀ ⟶ Y`. -/
-noncomputable def quotDesc : quot s ⟶ Y.obj := (exists_quot_desc s).choose
+noncomputable def quotDesc : quot s ⟶ Y.1 := (exists_quot_desc s).choose
 
 /-- The map `V₀ / R ⟶ Y` restricts to the chart `V₀ ⟶ Y`. -/
 theorem quotientMap_quotDesc :
-    quotientMap B S hS (relSource s) (relTarget s) ≫ quotDesc s = V₀.obj.hom :=
+    quotientMap B S hS (relSource s) (relTarget s) ≫ quotDesc s = V₀.1.hom :=
   (exists_quot_desc s).choose_spec
 
 /-- The map `V₀ / R ⟶ Y` is étale, by Stacks 03FS: its composite with the surjective étale
 chart `V₀ ⟶ V₀ / R` of Stacks 02WW is the étale chart `V₀ ⟶ Y`. -/
 theorem isEtale_quotDesc : IsEtale B S hS (quotDesc s) := by
   have := isEtaleEquivalenceRelation_rel s
-  refine (isEtale_iff_exists_source_chart B S hS (isAlgebraicSpace_quot s) Y.property _).2
+  refine (isEtale_iff_exists_source_chart B S hS (isAlgebraicSpace_quot s) Y.2 _).2
     ⟨_, quotientMap B S hS (relSource s) (relTarget s),
       quotientMap_surjective_unconditional B S hS (relSource s) (relTarget s),
       quotientMap_etale_unconditional B S hS (relSource s) (relTarget s), ?_⟩
   rw [quotientMap_quotDesc]
-  exact (isEtale_iff_presheaf_of_yoneda B S hS _).2 V₀.property
+  exact (isEtale_iff_presheaf_of_yoneda B S hS _).2 V₀.2
 
 /-- The quotient `V₀ / R`, as an algebraic space étale over `Y`. -/
 noncomputable def quotObj : SpacesEtale B S hS Y :=
@@ -527,7 +525,7 @@ set-theoretic condition of Stacks 0GF6). Then `G` is isomorphic to the sheaf rep
 algebraic space étale over `Y`, namely the quotient `V / R` of Stacks 02WW by the étale
 equivalence relation `R = h_V ×_G h_V`. -/
 theorem exists_iso_yoneda_of_epi (G : Sheaf (SpacesEtale.topology B S hS Y) (Type (u + 1)))
-    (V : SmallEtale B S hS Y.obj)
+    (V : SmallEtale B S hS Y.1)
     (e : (presheafToSheaf (SpacesEtale.topology B S hS Y) (Type (u + 1))).obj
       (yoneda.obj ((comparisonFunctor B S hS Y).obj V)) ⟶ G) [Epi e] :
     ∃ W : SpacesEtale B S hS Y,

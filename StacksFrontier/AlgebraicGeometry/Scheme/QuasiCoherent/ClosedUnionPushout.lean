@@ -71,12 +71,12 @@ private theorem exists_quotientInf_lift_pair (I J : Ideal R) (x : R ⧸ I) (y : 
   refine ⟨Ideal.Quotient.mk (I ⊓ J) (a - i), ?_, ?_⟩
   · simp only [quotientInfToI, Ideal.quotientMap_mk, RingHom.id_apply]
     apply Ideal.Quotient.eq.mpr
-    change (a - i) - a ∈ I
+    show (a - i) - a ∈ I
     rw [show (a - i) - a = -i by ring]
     simpa using I.neg_mem hi
   · simp only [quotientInfToJ, Ideal.quotientMap_mk, RingHom.id_apply]
     apply Ideal.Quotient.eq.mpr
-    change (a - i) - b ∈ J
+    show (a - i) - b ∈ J
     rwa [show a - i - b = j by linear_combination -hij]
 
 private theorem existsUnique_function_of_cover
@@ -95,7 +95,7 @@ private theorem existsUnique_function_of_cover
   have hA (x : A) : h (a x) = f x := by
     have hx : a x ∈ Set.range a := ⟨x, rfl⟩
     have hxchoose : Classical.choose hx = x := ha (Classical.choose_spec hx)
-    change (if hz : a x ∈ Set.range a then f (Classical.choose hz) else _) = f x
+    show (if hz : a x ∈ Set.range a then f (Classical.choose hz) else _) = f x
     rw [dite_eq_left hx, hxchoose]
   have hB (y : B) : h (b y) = g y := by
     dsimp [h]
@@ -247,10 +247,10 @@ private theorem topSubschemeRestriction_compat {S : Scheme.{u}} [IsAffine S]
       simpa using h U))
   have : Epi qI := ConcreteCategory.epi_of_surjective _ Ideal.Quotient.mk_surjective
   have hIapp : I.subschemeι.appTop = qI ≫ (topSubschemeIso I).inv := by
-    change I.subschemeι.app (⊤ : S.Opens) = _
+    show I.subschemeι.app (⊤ : S.Opens) = _
     simpa [qI, topSubschemeIso, U] using I.subschemeι_app U
   have hJapp : J.subschemeι.appTop = qJ ≫ (topSubschemeIso J).inv := by
-    change J.subschemeι.app (⊤ : S.Opens) = _
+    show J.subschemeι.app (⊤ : S.Opens) = _
     simpa [qJ, topSubschemeIso, U] using J.subschemeι_app U
   apply (cancel_epi qI).mp
   calc
@@ -411,8 +411,8 @@ private theorem affineTarget_existsUnique {S T : Scheme.{u}} [IsAffine S] [IsAff
 
 private theorem factors_through_affineOpen {X T : Scheme.{u}} (U : T.affineOpens)
     (f : X ⟶ T) (h : ∀ x, f x ∈ (U : T.Opens)) :
-    ∃ g : X ⟶ U.val.toScheme, g ≫ U.val.ι = f :=
-  ⟨IsOpenImmersion.lift U.val.ι f (by simpa [Set.range_subset_iff] using h),
+    ∃ g : X ⟶ U.1.toScheme, g ≫ U.1.ι = f :=
+  ⟨IsOpenImmersion.lift U.1.ι f (by simpa [Set.range_subset_iff] using h),
     IsOpenImmersion.lift_fac _ _ _⟩
 
 private theorem support_inf_eq_sup {S : Scheme.{u}} (I J : S.IdealSheafData) :
@@ -422,10 +422,10 @@ private theorem support_inf_eq_sup {S : Scheme.{u}} (I J : S.IdealSheafData) :
     apply Scheme.IdealSheafData.support_antitone
     apply le_inf
     · intro U
-      change I.ideal U * J.ideal U ≤ I.ideal U
+      show I.ideal U * J.ideal U ≤ I.ideal U
       exact Ideal.mul_le_left
     · intro U
-      change I.ideal U * J.ideal U ≤ J.ideal U
+      show I.ideal U * J.ideal U ≤ J.ideal U
       exact Ideal.mul_le_right
   · exact sup_le (Scheme.IdealSheafData.support_antitone inf_le_left)
       (Scheme.IdealSheafData.support_antitone inf_le_right)
@@ -465,10 +465,10 @@ private theorem affineOpenTarget_existsUnique {S T : Scheme.{u}} [IsAffine S]
   have hcompat' :
       (Scheme.IdealSheafData.inclusion (I := I) (J := I ⊔ J) le_sup_left) ≫ f' =
         (Scheme.IdealSheafData.inclusion (I := J) (J := I ⊔ J) le_sup_right) ≫ g' := by
-    apply (cancel_mono U.val.ι).mp
+    apply (cancel_mono U.1.ι).mp
     rwa [Category.assoc, hf', Category.assoc, hg']
   obtain ⟨k', ⟨hkI, hkJ⟩, hk_unique⟩ := affineTarget_existsUnique I J f' g' hcompat'
-  refine ⟨k' ≫ U.val.ι, ⟨by rw [← Category.assoc, hkI, hf'], by rw [← Category.assoc, hkJ, hg']⟩,
+  refine ⟨k' ≫ U.1.ι, ⟨by rw [← Category.assoc, hkI, hf'], by rw [← Category.assoc, hkJ, hg']⟩,
     fun l hl => ?_⟩
   have hlrange (x) : l x ∈ (U : T.Opens) := by
     rcases exists_inclusion_eq_or I J x with ⟨y, rfl⟩ | ⟨y, rfl⟩
@@ -479,11 +479,11 @@ private theorem affineOpenTarget_existsUnique {S T : Scheme.{u}} [IsAffine S]
   obtain ⟨l', hl'⟩ := factors_through_affineOpen U l hlrange
   have hlI :
       (Scheme.IdealSheafData.inclusion (I := I ⊓ J) (J := I) inf_le_left) ≫ l' = f' := by
-    apply (cancel_mono U.val.ι).mp
+    apply (cancel_mono U.1.ι).mp
     rw [Category.assoc, hl', hl.1, hf']
   have hlJ :
       (Scheme.IdealSheafData.inclusion (I := I ⊓ J) (J := J) inf_le_right) ≫ l' = g' := by
-    apply (cancel_mono U.val.ι).mp
+    apply (cancel_mono U.1.ι).mp
     rw [Category.assoc, hl', hl.2, hg']
   rw [← hl', hk_unique l' ⟨hlI, hlJ⟩]
 
@@ -492,8 +492,8 @@ private theorem comap_inf_of_isOpenImmersion {X Y : Scheme.{u}}
     (I ⊓ J).comap f = I.comap f ⊓ J.comap f := by
   apply Scheme.IdealSheafData.ext
   funext U
-  let V : Y.affineOpens := ⟨f ''ᵁ (U : X.Opens), U.property.image_of_isOpenImmersion f⟩
-  change ((I ⊓ J).comap f).ideal U = (I.comap f ⊓ J.comap f).ideal U
+  let V : Y.affineOpens := ⟨f ''ᵁ (U : X.Opens), U.2.image_of_isOpenImmersion f⟩
+  show ((I ⊓ J).comap f).ideal U = (I.comap f ⊓ J.comap f).ideal U
   rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion (I := I ⊓ J) f U]
   have h₁ : (I ⊓ J).ideal V = I.ideal V ⊓ J.ideal V :=
     congrArg (fun F => F V) (Scheme.IdealSheafData.ideal_inf (I := I) (J := J))
@@ -533,13 +533,13 @@ private theorem branchMaps_agree_on_overlap {S T : Scheme.{u}}
     exact hC
   obtain ⟨z, hz⟩ := hCrange
   have hzI' : I.subschemeι (cI z) = I.subschemeι x := by
-    change ((cI ≫ I.subschemeι) z) = I.subschemeι x
+    show ((cI ≫ I.subschemeι) z) = I.subschemeι x
     rw [Scheme.IdealSheafData.inclusion_subschemeι]
     exact hz
   have hzI : cI z = x :=
     (IsClosedImmersion.isClosedEmbedding I.subschemeι).injective hzI'
   have hzJ' : J.subschemeι (cJ z) = J.subschemeι y := by
-    change ((cJ ≫ J.subschemeι) z) = J.subschemeι y
+    show ((cJ ≫ J.subschemeι) z) = J.subschemeι y
     rw [Scheme.IdealSheafData.inclusion_subschemeι]
     exact hz.trans hS
   have hzJ : cJ z = y :=
@@ -582,7 +582,7 @@ private theorem exists_affineOpen_neighborhood_in_open {X Y : Scheme.{u}}
   let V' : Y.Opens := hInd.functorObj U
   have hxV' : i x ∈ V' := (hInd.mem_functorObj_iff U).2 hx
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hxV' V'.is_open'
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hxV' V'.2
   exact ⟨⟨V, hV⟩, hxV, fun y hy => (hInd.mem_functorObj_iff U).1 (hVU hy)⟩
 
 private theorem exists_affineChart_neighborhood {X S T : Scheme.{u}}
@@ -592,19 +592,19 @@ private theorem exists_affineChart_neighborhood {X S T : Scheme.{u}}
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, _⟩ :=
     T.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ (h x)) isOpen_univ
-  let W : X.Opens := ⟨h ⁻¹' (U : Set T), U.is_open'.preimage hh⟩
+  let W : X.Opens := ⟨h ⁻¹' (U : Set T), U.2.preimage hh⟩
   obtain ⟨V, hxV, hVW⟩ := exists_affineOpen_neighborhood_in_open i W x hxU
   exact ⟨⟨U, hU⟩, V, hxV, hVW⟩
 
 private noncomputable def restrictSubschemeToAffine {S : Scheme.{u}} (I : S.IdealSheafData)
-    (V : S.affineOpens) : (I.comap V.val.ι).subscheme ⟶ I.subscheme :=
-  (I.comapIso V.val.ι).hom ≫ pullback.snd V.val.ι I.subschemeι
+    (V : S.affineOpens) : (I.comap V.1.ι).subscheme ⟶ I.subscheme :=
+  (I.comapIso V.1.ι).hom ≫ pullback.snd V.1.ι I.subschemeι
 
 @[reassoc]
 private theorem restrictSubschemeToAffine_subschemeι {S : Scheme.{u}}
     (I : S.IdealSheafData) (V : S.affineOpens) :
     restrictSubschemeToAffine I V ≫ I.subschemeι =
-      (I.comap V.val.ι).subschemeι ≫ V.val.ι := by
+      (I.comap V.1.ι).subschemeι ≫ V.1.ι := by
   dsimp [restrictSubschemeToAffine]
   rw [Scheme.IdealSheafData.comapIso_hom_snd,
     Scheme.IdealSheafData.subschemeMap_subschemeι]
@@ -619,13 +619,13 @@ private theorem restrictedBranchMaps_compatible {S T : Scheme.{u}}
       Scheme.IdealSheafData.inclusion (I := I) (J := I ⊔ J) le_sup_left ≫ f =
         Scheme.IdealSheafData.inclusion (I := J) (J := I ⊔ J) le_sup_right ≫ g) :
     Scheme.IdealSheafData.inclusion
-        (I := I.comap V.val.ι) (J := I.comap V.val.ι ⊔ J.comap V.val.ι) le_sup_left ≫
+        (I := I.comap V.1.ι) (J := I.comap V.1.ι ⊔ J.comap V.1.ι) le_sup_left ≫
         (restrictSubschemeToAffine I V ≫ f) =
       Scheme.IdealSheafData.inclusion
-        (I := J.comap V.val.ι) (J := I.comap V.val.ι ⊔ J.comap V.val.ι) le_sup_right ≫
+        (I := J.comap V.1.ι) (J := I.comap V.1.ι ⊔ J.comap V.1.ι) le_sup_right ≫
         (restrictSubschemeToAffine J V ≫ g) := by
-  let IV := I.comap V.val.ι
-  let JV := J.comap V.val.ι
+  let IV := I.comap V.1.ι
+  let JV := J.comap V.1.ι
   let PV := IV ⊔ JV
   let lI := Scheme.IdealSheafData.inclusion (I := IV) (J := PV) le_sup_left
   let lJ := Scheme.IdealSheafData.inclusion (I := JV) (J := PV) le_sup_right
@@ -637,11 +637,11 @@ private theorem restrictedBranchMaps_compatible {S T : Scheme.{u}}
     calc
       pI ≫ I.subschemeι = lI ≫ (rI ≫ I.subschemeι) := by
         simp [pI, Category.assoc]
-      _ = lI ≫ (IV.subschemeι ≫ V.val.ι) := by
+      _ = lI ≫ (IV.subschemeι ≫ V.1.ι) := by
         rw [restrictSubschemeToAffine_subschemeι]
-      _ = PV.subschemeι ≫ V.val.ι := by
+      _ = PV.subschemeι ≫ V.1.ι := by
         simp [lI]
-      _ = lJ ≫ (JV.subschemeι ≫ V.val.ι) := by
+      _ = lJ ≫ (JV.subschemeι ≫ V.1.ι) := by
         simp [lJ]
       _ = lJ ≫ (rJ ≫ J.subschemeι) := by
         rw [restrictSubschemeToAffine_subschemeι]
@@ -754,25 +754,25 @@ private lemma union_hom_ext {S T : Scheme.{u}} (I J : S.IdealSheafData)
   intro x
   obtain ⟨U, V, hxV, hVU⟩ :=
     exists_affineChart_neighborhood (I ⊓ J).subschemeι k k.continuous x
-  let W := (I ⊓ J).subschemeι ⁻¹ᵁ V.val
-  let e := unionOpenIso I J V.val
+  let W := (I ⊓ J).subschemeι ⁻¹ᵁ V.1
+  let e := unionOpenIso I J V.1
   let k' := e.hom ≫ W.ι ≫ k
   let l' := e.hom ≫ W.ι ≫ l
   let a := Scheme.IdealSheafData.inclusion
-    (I := I.comap V.val.ι ⊓ J.comap V.val.ι) (J := I.comap V.val.ι) inf_le_left
+    (I := I.comap V.1.ι ⊓ J.comap V.1.ι) (J := I.comap V.1.ι) inf_le_left
   let b := Scheme.IdealSheafData.inclusion
-    (I := I.comap V.val.ι ⊓ J.comap V.val.ι) (J := J.comap V.val.ι) inf_le_right
+    (I := I.comap V.1.ι ⊓ J.comap V.1.ι) (J := J.comap V.1.ι) inf_le_right
   have hI' : a ≫ k' = a ≫ l' := by
     simpa [a, k', l', e, W] using
-      congrArg (fun t => (subschemeOpenIso I V.val).hom ≫
-        (I.subschemeι ⁻¹ᵁ V.val).ι ≫ t) hI
+      congrArg (fun t => (subschemeOpenIso I V.1).hom ≫
+        (I.subschemeι ⁻¹ᵁ V.1).ι ≫ t) hI
   have hJ' : b ≫ k' = b ≫ l' := by
     simpa [b, k', l', e, W] using
-      congrArg (fun t => (subschemeOpenIso J V.val).hom ≫
-        (J.subschemeι ⁻¹ᵁ V.val).ι ≫ t) hJ
+      congrArg (fun t => (subschemeOpenIso J V.1).hom ≫
+        (J.subschemeι ⁻¹ᵁ V.1).ι ≫ t) hJ
   have hk' (z) : k' z ∈ (U : T.Opens) := hVU _ (e.hom z).property
   obtain ⟨t, ht, huniq⟩ := affineOpenTarget_existsUnique
-    (I.comap V.val.ι) (J.comap V.val.ι) U (a ≫ k') (b ≫ k')
+    (I.comap V.1.ι) (J.comap V.1.ι) U (a ≫ k') (b ≫ k')
     (by simp [a, b, Scheme.IdealSheafData.inclusion_comp_assoc])
     (fun z => hk' (a z)) (fun z => hk' (b z))
   have heq : k' = l' := (huniq k' ⟨rfl, rfl⟩).trans
@@ -806,43 +806,43 @@ private lemma exists_unionOpen_lift {S T : Scheme.{u}} (I J : S.IdealSheafData)
       Scheme.IdealSheafData.inclusion (I := J) (J := I ⊔ J) le_sup_right ≫ g)
     (x : (I ⊓ J).subscheme) :
     ∃ V : S.affineOpens, (I ⊓ J).subschemeι x ∈ (V : S.Opens) ∧
-      ∃ k : ((I ⊓ J).subschemeι ⁻¹ᵁ V.val).toScheme ⟶ T,
-        subschemeOpenInclusion (I := I ⊓ J) (J := I) inf_le_left V.val ≫ k =
-          (I.subschemeι ⁻¹ᵁ V.val).ι ≫ f ∧
-        subschemeOpenInclusion (I := I ⊓ J) (J := J) inf_le_right V.val ≫ k =
-          (J.subschemeι ⁻¹ᵁ V.val).ι ≫ g := by
+      ∃ k : ((I ⊓ J).subschemeι ⁻¹ᵁ V.1).toScheme ⟶ T,
+        subschemeOpenInclusion (I := I ⊓ J) (J := I) inf_le_left V.1 ≫ k =
+          (I.subschemeι ⁻¹ᵁ V.1).ι ≫ f ∧
+        subschemeOpenInclusion (I := I ⊓ J) (J := J) inf_le_right V.1 ≫ k =
+          (J.subschemeι ⁻¹ᵁ V.1).ι ≫ g := by
   obtain ⟨b, ⟨hb, hbI, hbJ⟩, _⟩ := existsUnique_continuous_unionBase I J f g hcompat
   obtain ⟨U, V, hxV, hVU⟩ :=
     exists_affineChart_neighborhood (I ⊓ J).subschemeι b hb x
-  let f' := (subschemeOpenIso I V.val).hom ≫ (I.subschemeι ⁻¹ᵁ V.val).ι ≫ f
-  let g' := (subschemeOpenIso J V.val).hom ≫ (J.subschemeι ⁻¹ᵁ V.val).ι ≫ g
+  let f' := (subschemeOpenIso I V.1).hom ≫ (I.subschemeι ⁻¹ᵁ V.1).ι ≫ f
+  let g' := (subschemeOpenIso J V.1).hom ≫ (J.subschemeι ⁻¹ᵁ V.1).ι ≫ g
   have hcompat' :
       Scheme.IdealSheafData.inclusion
-          (I := I.comap V.val.ι) (J := I.comap V.val.ι ⊔ J.comap V.val.ι) le_sup_left ≫ f' =
+          (I := I.comap V.1.ι) (J := I.comap V.1.ι ⊔ J.comap V.1.ι) le_sup_left ≫ f' =
         Scheme.IdealSheafData.inclusion
-          (I := J.comap V.val.ι) (J := I.comap V.val.ι ⊔ J.comap V.val.ι) le_sup_right ≫ g' := by
+          (I := J.comap V.1.ι) (J := I.comap V.1.ι ⊔ J.comap V.1.ι) le_sup_right ≫ g' := by
     simpa [f', g', restrictSubschemeToAffine, Category.assoc] using
       restrictedBranchMaps_compatible I J V f g hcompat
   have hmem {K : S.IdealSheafData} (hK : I ⊓ J ≤ K) (φ : K.subscheme ⟶ T)
       (hb : ∀ y, b (Scheme.IdealSheafData.inclusion hK y) = φ y) (z) :
-      ((subschemeOpenIso K V.val).hom ≫ (K.subschemeι ⁻¹ᵁ V.val).ι ≫ φ) z ∈ (U : T.Opens) := by
-    let y := (K.subschemeι ⁻¹ᵁ V.val).ι ((subschemeOpenIso K V.val).hom z)
-    change φ y ∈ (U : T.Opens)
+      ((subschemeOpenIso K V.1).hom ≫ (K.subschemeι ⁻¹ᵁ V.1).ι ≫ φ) z ∈ (U : T.Opens) := by
+    let y := (K.subschemeι ⁻¹ᵁ V.1).ι ((subschemeOpenIso K V.1).hom z)
+    show φ y ∈ (U : T.Opens)
     rw [← hb y]
     apply hVU
     rw [← Scheme.Hom.comp_apply, Scheme.IdealSheafData.inclusion_subschemeι]
-    change K.subschemeι ((K.subschemeι ⁻¹ᵁ V.val).ι ((subschemeOpenIso K V.val).hom z)) ∈ V.val
-    rw [Scheme.Opens.ι_apply _ ((subschemeOpenIso K V.val).hom z)]
-    exact ((subschemeOpenIso K V.val).hom z).property
+    show K.subschemeι ((K.subschemeι ⁻¹ᵁ V.1).ι ((subschemeOpenIso K V.1).hom z)) ∈ V.1
+    rw [Scheme.Opens.ι_apply _ ((subschemeOpenIso K V.1).hom z)]
+    exact ((subschemeOpenIso K V.1).hom z).property
   have hf' (z) : f' z ∈ (U : T.Opens) := hmem inf_le_left f hbI z
   have hg' (z) : g' z ∈ (U : T.Opens) := hmem inf_le_right g hbJ z
   obtain ⟨k, hkI, hkJ⟩ := (affineOpenTarget_existsUnique
-    (I.comap V.val.ι) (J.comap V.val.ι) U f' g' hcompat' hf' hg').exists
-  refine ⟨V, hxV, (unionOpenIso I J V.val).inv ≫ k, ?_, ?_⟩
-  · apply (cancel_epi (subschemeOpenIso I V.val).hom).mp
+    (I.comap V.1.ι) (J.comap V.1.ι) U f' g' hcompat' hf' hg').exists
+  refine ⟨V, hxV, (unionOpenIso I J V.1).inv ≫ k, ?_, ?_⟩
+  · apply (cancel_epi (subschemeOpenIso I V.1).hom).mp
     rw [← unionOpenIso_inclusion_left_assoc]
     simpa [f'] using hkI
-  · apply (cancel_epi (subschemeOpenIso J V.val).hom).mp
+  · apply (cancel_epi (subschemeOpenIso J V.1).hom).mp
     rw [← unionOpenIso_inclusion_right_assoc]
     simpa [g'] using hkJ
 
@@ -856,7 +856,7 @@ private lemma union_exists_lift {S T : Scheme.{u}} (I J : S.IdealSheafData)
   classical
   choose V hV k hkI hkJ using exists_unionOpen_lift I J f g hcompat
   have hcover (K : S.IdealSheafData) (hK : I ⊓ J ≤ K) :
-      TopologicalSpace.IsOpenCover (fun x : (I ⊓ J).subscheme => K.subschemeι ⁻¹ᵁ (V x).val) := by
+      TopologicalSpace.IsOpenCover (fun x : (I ⊓ J).subscheme => K.subschemeι ⁻¹ᵁ (V x).1) := by
     apply TopologicalSpace.IsOpenCover.mk
     apply top_unique
     intro z _
@@ -872,19 +872,19 @@ private lemma union_exists_lift {S T : Scheme.{u}} (I J : S.IdealSheafData)
       pullback.fst (D.f x) (D.f y) ≫ k x = pullback.snd (D.f x) (D.f y) ≫ k y := by
     intro x y
     change (I ⊓ J).subscheme at x y
-    change pullback.fst ((I ⊓ J).subschemeι ⁻¹ᵁ (V x).val).ι
-        ((I ⊓ J).subschemeι ⁻¹ᵁ (V y).val).ι ≫ k x =
-      pullback.snd ((I ⊓ J).subschemeι ⁻¹ᵁ (V x).val).ι
-        ((I ⊓ J).subschemeι ⁻¹ᵁ (V y).val).ι ≫ k y
+    show pullback.fst ((I ⊓ J).subschemeι ⁻¹ᵁ (V x).1).ι
+        ((I ⊓ J).subschemeι ⁻¹ᵁ (V y).1).ι ≫ k x =
+      pullback.snd ((I ⊓ J).subschemeι ⁻¹ᵁ (V x).1).ι
+        ((I ⊓ J).subschemeι ⁻¹ᵁ (V y).1).ι ≫ k y
     let hx := isPullback_opens_inf
-      ((I ⊓ J).subschemeι ⁻¹ᵁ (V x).val) ((I ⊓ J).subschemeι ⁻¹ᵁ (V y).val)
+      ((I ⊓ J).subschemeι ⁻¹ᵁ (V x).1) ((I ⊓ J).subschemeι ⁻¹ᵁ (V y).1)
     apply (cancel_epi hx.isoPullback.hom).mp
     rw [hx.isoPullback_hom_fst_assoc, hx.isoPullback_hom_snd_assoc]
     have key : (I ⊓ J).subscheme.homOfLE ((I ⊓ J).subschemeι.preimage_mono
-          (inf_le_left : (V x).val ⊓ (V y).val ≤ (V x).val)) ≫ k x =
+          (inf_le_left : (V x).1 ⊓ (V y).1 ≤ (V x).1)) ≫ k x =
         (I ⊓ J).subscheme.homOfLE ((I ⊓ J).subschemeι.preimage_mono
-          (inf_le_right : (V x).val ⊓ (V y).val ≤ (V y).val)) ≫ k y := by
-      apply unionOpen_hom_ext I J ((V x).val ⊓ (V y).val)
+          (inf_le_right : (V x).1 ⊓ (V y).1 ≤ (V y).1)) ≫ k y := by
+      apply unionOpen_hom_ext I J ((V x).1 ⊓ (V y).1)
       · rw [subschemeOpenInclusion_map_assoc inf_le_left inf_le_left, hkI x,
           subschemeOpenInclusion_map_assoc inf_le_left inf_le_right, hkI y]
         simp
@@ -893,15 +893,15 @@ private lemma union_exists_lift {S T : Scheme.{u}} (I J : S.IdealSheafData)
         simp
     exact key
   have glue_incl {K : S.IdealSheafData} (hK : I ⊓ J ≤ K) (φ : K.subscheme ⟶ T)
-      (hφ : ∀ x, subschemeOpenInclusion hK (V x).val ≫ k x = (K.subschemeι ⁻¹ᵁ (V x).val).ι ≫ φ) :
+      (hφ : ∀ x, subschemeOpenInclusion hK (V x).1 ≫ k x = (K.subschemeι ⁻¹ᵁ (V x).1).ι ≫ φ) :
       Scheme.IdealSheafData.inclusion hK ≫ D.glueMorphisms k hglue = φ := by
     apply (C K hK).hom_ext
     intro x
     change (I ⊓ J).subscheme at x
-    change (K.subschemeι ⁻¹ᵁ (V x).val).ι ≫ _ = _
+    show (K.subschemeι ⁻¹ᵁ (V x).1).ι ≫ _ = _
     rw [← subschemeOpenInclusion_ι_assoc]
-    change subschemeOpenInclusion hK (V x).val ≫ D.f x ≫ D.glueMorphisms k hglue = _
-    exact (congrArg (fun t => subschemeOpenInclusion hK (V x).val ≫ t)
+    show subschemeOpenInclusion hK (V x).1 ≫ D.f x ≫ D.glueMorphisms k hglue = _
+    exact (congrArg (fun t => subschemeOpenInclusion hK (V x).1 ≫ t)
       (D.ι_glueMorphisms k hglue x)).trans (hφ x)
   exact ⟨D.glueMorphisms k hglue, glue_incl inf_le_left f hkI, glue_incl inf_le_right g hkJ⟩
 

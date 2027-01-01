@@ -73,10 +73,6 @@ tag is not complete until all of them are in the library; clause 8 is still unpr
 * [Stacks Project, Tag 0DCU](https://stacks.math.columbia.edu/tag/0DCU)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace TopCat
@@ -126,7 +122,6 @@ theorem isSoft_and_shortExact_map_sections_univLE
     (hS : S.ShortExact) (h₁ : isSoftPropertyUnivLE.{t} Z S.X₁)
     (h₂ : isSoftPropertyUnivLE.{t} Z S.X₂) :
     isSoftPropertyUnivLE.{t} Z S.X₃ ∧ (S.map (sectionsFunctorUnivLE.{t} Z)).ShortExact := by
-  have := hasSheafify_opens.{t} Z
   refine ⟨IsSoft.of_shortExact_univLE.{t} hS h₁ h₂, ?_⟩
   obtain ⟨hExact, hMono⟩ :=
     (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono
@@ -134,13 +129,11 @@ theorem isSoft_and_shortExact_map_sections_univLE
   refine { exact := hExact, mono_f := hMono, epi_g := ?_ }
   exact (AddCommGrpCat.epi_iff_surjective _).2 (surjective_sections_of_isSoft_univLE.{t} hS h₁)
 
-variable [haveI := hasSheafify_opens.{t} Z;
-    HasDerivedCategory.{w} (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{t})]
+variable [HasDerivedCategory.{w} (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{t})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{t}]
-  [haveI := hasSheafify_opens.{t} Z;
-    ((sectionsFunctorUnivLE.{t} Z).mapHomotopyCategoryPlus ⋙
-      DerivedCategory.Plus.Qh).HasRightDerivedFunctor
-      (HomotopyCategory.Plus.quasiIso (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{t}))]
+  [((sectionsFunctorUnivLE.{t} Z).mapHomotopyCategoryPlus ⋙
+    DerivedCategory.Plus.Qh).HasRightDerivedFunctor
+    (HomotopyCategory.Plus.quasiIso (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{t}))]
 
 /-- **A soft sheaf on a compact Hausdorff space is acyclic for global sections, at a coefficient
 universe independent of the space.** Its higher cohomology therefore vanishes.
@@ -151,9 +144,7 @@ sheaf to a quasi-compact subset with separated points, in the universes the deri
 @[sga "4 V 4.13" "special case", sga "6 II 2.3.1" "special case"]
 theorem rightAcyclic_sections_of_isSoft_univLE
     (F : Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{t}) (hF : IsSoft F) :
-    haveI := hasSheafify_opens.{t} Z
     (sectionsFunctorUnivLE.{t} Z).rightAcyclic F :=
-  haveI := hasSheafify_opens.{t} Z
   have _hei : EnoughInjectives (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{t}) :=
     enoughInjectives_sheafOpens.{t} Z
   Functor.le_rightAcyclic (sectionsFunctorUnivLE.{t} Z) (isSoftPropertyUnivLE.{t} Z)
@@ -176,8 +167,8 @@ theorem sectionsFunctorUnivLE_eq_sectionsFunctor :
 variable [CompactSpace Z] [T2Space Z]
 
 /-- **Nothing is weakened: at `t := s` the patching theorem of `SoftSheaves.lean` is the
-statement `surjective_sections_of_isSoft_univLE` it is proved from** — the same statement about
-the same map, in the `TopCat.Sheaf` spelling, with exactly the original's hypotheses. -/
+statement `surjective_sections_of_isSoft_univLE` it is proved from** — the same statement about the same map, in
+the `TopCat.Sheaf` spelling, with exactly the original's hypotheses. -/
 theorem surjective_sections_of_isSoft_of_univLE
     {S : ShortComplex (Sheaf AddCommGrpCat.{s} Z)} (hS : S.ShortExact) (hsoft : IsSoft S.X₁) :
     Function.Surjective (ConcreteCategory.hom (S.g.hom.app (op (⊤ : Opens Z)))) :=

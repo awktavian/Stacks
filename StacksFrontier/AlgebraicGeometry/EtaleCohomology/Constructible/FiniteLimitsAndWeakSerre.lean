@@ -36,20 +36,13 @@ Part (3)'s ring `Λ` is a `Ring` and not a `CommRing`, which is more general tha
 it lives in its own universe `r`. The three hypotheses `Λ`, `Ring Λ` and `IsNoetherianRing Λ`
 belong to part (3) alone: parts (1) and (2) do not mention `Λ` and are proved without it. No
 hypothesis beyond those is assumed — in particular there is no hypothesis on the scheme `X`, and
-no instance that the source does not name. The coefficient condition of part (2), that the direct
-images along small étale base change are right adjoints, is a theorem,
-`AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat`, which the
-statement names: instance search does not find it in the quantified form the predicate takes.
+no instance that the source does not name.
 
 ## References
 
 * [Stacks Project, Tag 03RZ](https://stacks.math.columbia.edu/tag/03RZ)
 * [Stacks Project, Tag 0754](https://stacks.math.columbia.edu/tag/0754)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -58,9 +51,6 @@ open CategoryTheory CategoryTheory.Limits
 namespace AlgebraicGeometry
 
 universe v u w r
-
-attribute [local instance] SmallEtale.isRightAdjointPushforward_moduleCat
-  SmallEtale.hasWeakSheafifyOver_moduleCat
 
 /-- **Stacks 03RZ.** Let `X` be a scheme of a big étale site and `Λ` a Noetherian ring. Then
 
@@ -91,7 +81,6 @@ and its Noetherian hypothesis is used by part (3) alone. The four component regi
 retained.", sga "4 IX 2.6"]
 public theorem isConstructibleSetSheaf_limit_colimit_and_isWeakSerreClass_abelian_and_module
     (B : BigEtaleSite.{u}) (X : B.Scheme) (Λ : Type r) [Ring Λ] [IsNoetherianRing Λ] :
-    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     (∀ (I : Type v) [SmallCategory I] [FinCategory I]
         (F : I ⥤ Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))),
         (∀ i, IsConstructibleSetSheaf B X (F.obj i)) →
@@ -103,7 +92,6 @@ public theorem isConstructibleSetSheaf_limit_colimit_and_isWeakSerreClass_abelia
       ObjectProperty.IsWeakSerreClass
         (fun F : Sheaf (SmallEtale.topology B X.obj X.property)
           (ModuleCat.{max (u + 1) w} Λ) => IsConstructibleModuleSheaf B X Λ F) :=
-  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   ⟨fun _ _ _ F hF =>
       ⟨isConstructibleSetSheaf_limit B X F hF, isConstructibleSetSheaf_colimit B X F hF⟩,
     constructibleAbelianSheaf_isWeakSerreClass B X,

@@ -60,7 +60,7 @@ theorem kerCechDOne_powerQuotient_zero_eq_zero {R : Type u} [CommRing R] {r : �
     (z : LinearMap.ker (Cech.cechD fam ((powerQuotientShortComplex f M 0).X₃ : Type u) 1)) :
     z = 0 := by
   have : Subsingleton ((powerQuotientShortComplex f M 0).X₃ : Type u) := by
-    change Subsingleton ((M : Type u) ⧸ Stacks.LocalCohomology.powerSmulTop f M 0)
+    show Subsingleton ((M : Type u) ⧸ Stacks.LocalCohomology.powerSmulTop f M 0)
     rw [Submodule.Quotient.subsingleton_iff, Stacks.LocalCohomology.powerSmulTop,
       pow_zero, Ideal.one_eq_top, Submodule.top_smul]
   have hloc : ∀ (t : Finset (Fin r))
@@ -68,7 +68,7 @@ theorem kerCechDOne_powerQuotient_zero_eq_zero {R : Type u} [CommRing R] {r : �
     intro t w
     induction w using LocalizedModule.induction_on with
     | h m u => rw [Subsingleton.elim m 0, LocalizedModule.zero_mk]
-  exact Subtype.ext (DFinsupp.ext fun t ↦ hloc t.val _)
+  exact Subtype.ext (DFinsupp.ext fun t ↦ hloc t.1 _)
 
 variable {X : Scheme.{u}} (L : X.Modules) [Stacks.Ample.IsInvertibleModule X L]
 

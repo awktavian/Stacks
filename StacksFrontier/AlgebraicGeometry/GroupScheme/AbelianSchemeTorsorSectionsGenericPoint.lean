@@ -97,9 +97,9 @@ public def torsorSectionsRestrictGenericPoint [IrreducibleSpace W]
     (hK : B.Contains (Spec W.functionField))
     (G : Over W) [GrpObj G] [IsCommMonObj G] (hG : B.Contains G.left)
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (pointsSheaf B W hW G hG)) :
-    F.val.presheaf.obj (op (Over.mk (𝟙 (B.obj hW)))) →
-      F.val.presheaf.obj (op (genericPointObj B W hW hK)) :=
-  F.val.presheaf.map (genericPointToBase B W hW hK).op
+    F.1.presheaf.obj (op (Over.mk (𝟙 (B.obj hW)))) →
+      F.1.presheaf.obj (op (genericPointObj B W hW hK)) :=
+  F.1.presheaf.map (genericPointToBase B W hW hK).op
 
 /-- **A torsor with a section over the generic point onto which the sections over `W` surject is
 trivial.** The surjection produces a section over `W`, which is a section over the terminal
@@ -110,11 +110,11 @@ public theorem isTrivial_of_nonempty_sections_genericPoint_of_surjective [Irredu
     (G : Over W) [GrpObj G] [IsCommMonObj G] (hG : B.Contains G.left)
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (pointsSheaf B W hW G hG))
     (hsurj : Function.Surjective (torsorSectionsRestrictGenericPoint B W hW hK G hG F))
-    (hne : Nonempty (F.val.presheaf.obj (op (genericPointObj B W hW hK)))) :
-    F.val.IsTrivial := by
+    (hne : Nonempty (F.1.presheaf.obj (op (genericPointObj B W hW hK)))) :
+    F.1.IsTrivial := by
   obtain ⟨x⟩ := hne
   obtain ⟨y, -⟩ := hsurj x
-  exact PseudoTorsor.isTrivial_of_terminal_section Over.mkIdTerminal F.val y
+  exact PseudoTorsor.isTrivial_of_terminal_section Over.mkIdTerminal F.1 y
 
 /-- **The restriction map `G(W) → G(K)` on the points of a proper group scheme over an integral
 scheme is injective**: two sections of `G ⟶ W` whose composites with the canonical morphism
@@ -136,7 +136,7 @@ public theorem injective_torsorSectionsRestrictGenericPoint_trivialTorsor
   have hιleft : ((Over.post (X := B.obj hW) B.inclusion).map
         (genericPointToBase B W hW hK)).left =
       W.fromSpecStalk (genericPoint (W : Type u)) := by
-    change B.inclusion.map (genericPointToBase B W hW hK).left = _
+    show B.inclusion.map (genericPointToBase B W hW hK).left = _
     rw [hι]
     rfl
   have hd : IsDominant ((Over.post (X := B.obj hW) B.inclusion).map
@@ -173,9 +173,9 @@ public theorem injective_torsorSectionsRestrictGenericPoint
     (G : Over W) [GrpObj G] [IsAbelianScheme G] (hG : B.Contains G.left)
     (F : Stacks.Cohomology.Torsors.AbelianTorsor (pointsSheaf B W hW G hG)) :
     Function.Injective (torsorSectionsRestrictGenericPoint B W hW hK G hG F) := by
-  by_cases hne : Nonempty (F.val.presheaf.obj (op (Over.mk (𝟙 (B.obj hW)))))
+  by_cases hne : Nonempty (F.1.presheaf.obj (op (Over.mk (𝟙 (B.obj hW)))))
   · obtain ⟨x⟩ := hne
-    obtain ⟨φ, hφ⟩ := PseudoTorsor.isTrivial_of_terminal_section Over.mkIdTerminal F.val x
+    obtain ⟨φ, hφ⟩ := PseudoTorsor.isTrivial_of_terminal_section Over.mkIdTerminal F.1 x
     have hiso : IsIso φ.hom := hφ
     have hbij : ∀ X, Function.Bijective (φ.hom.app X) :=
       fun X => (isIso_iff_bijective _).mp inferInstance
@@ -236,7 +236,7 @@ public theorem fppfH1_restriction_genericPoint_injective_of_isTrivial
     [HasSheafify (BigFppfOver.topology B W hW) AddCommGrpCat.{u}]
     [HasExt.{w} (Sheaf (BigFppfOver.topology B W hW) AddCommGrpCat.{u})]
     (htrivial : ∀ F : Stacks.Cohomology.Torsors.AbelianTorsor (pointsSheaf B W hW G hG),
-      Nonempty (F.val.presheaf.obj (op (genericPointObj B W hW hK))) → F.val.IsTrivial) :
+      Nonempty (F.1.presheaf.obj (op (genericPointObj B W hW hK))) → F.1.IsTrivial) :
     Function.Injective (((pointsSheaf B W hW G hG).cohomologyPresheaf 1).map
       (genericPointToBase B W hW hK).op) :=
   Stacks.Cohomology.Torsors.injective_cohomologyPresheaf_map_of_isTrivial

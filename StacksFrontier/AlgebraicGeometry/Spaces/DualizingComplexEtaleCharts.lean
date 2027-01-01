@@ -50,12 +50,10 @@ dualizing complex on `X` by these equivalent conditions.
 categories (`AlgebraicGeometry.Space.representedChartDerivedRestriction`); the small étale site of
 `h_U` is that of the scheme of `U`, and `ε^*` is
 `AlgebraicGeometry.Space.representedDerivedAssociatedModule`. Both are in
-`StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAssociatedModuleEtalePullback.lean`,
-together with
+`StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAssociatedModuleEtalePullback.lean`, together with
 the two facts the proof uses about them: `ε^*` commutes with étale pullback
 (`AlgebraicGeometry.Space.representedDerivedAssociatedModulePullbackIso`), and, by Stacks 071Q,
-every object with quasi-coherent cohomology is `ε^*` of one
-(`exists_representedDerivedAssociatedModule_iso`)
+every object with quasi-coherent cohomology is `ε^*` of one (`exists_representedDerivedAssociatedModule_iso`)
 while `ε^*` reflects isomorphisms there (`nonempty_iso_of_representedDerivedAssociatedModule_iso`).
 
 **The proof of 0E4Y.** Given a surjective étale chart `φ : h_U ⟶ X` with `K|_U ≅ ε^*ω_U` and an
@@ -87,10 +85,6 @@ base change of `φ`, and `W ⟶ X` is again an étale chart by Stacks 03EC. Loca
 * [Stacks Project, Tag 0E4Z](https://stacks.math.columbia.edu/tag/0E4Z)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -99,6 +93,8 @@ open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat
   AlgebraicGeometry.preservesFiniteColimits_modulesPullback AlgebraicGeometry.pullback_additive

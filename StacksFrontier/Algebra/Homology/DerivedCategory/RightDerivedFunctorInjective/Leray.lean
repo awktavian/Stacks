@@ -5,7 +5,6 @@ import all Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import StacksCore.Tactic.EgaSgaAttribute
 public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorInjective.Exactness
-import StacksFrontier.Algebra.Homology.Embedding.StupidTruncHomology
 
 /-!
 # Right acyclicity in short exact sequences and Leray's acyclicity lemma
@@ -84,6 +83,7 @@ private lemma ι_mapTriangle_obj_singleTrianglePlus (hS : S.ShortExact) :
   exact congrArg (Triangle.mk ((singleFunctor C 0).map S.f) ((singleFunctor C 0).map S.g))
     (Category.comp_id hS.singleδ)
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma singleTrianglePlus_distinguished (hS : S.ShortExact) :
     singleTrianglePlus hS ∈ distTriang (DerivedCategory.Plus C) := by
   change Plus.ι.mapTriangle.obj (singleTrianglePlus hS) ∈ distTriang (DerivedCategory C)
@@ -396,6 +396,10 @@ open HomologicalComplex ComplexShape
 variable {A : Type*} [Category* A] [Preadditive A] [HasZeroObject A]
   (K : CochainComplex A ℤ) (n : ℤ)
 
+public lemma embeddingUpIntGE_f' (p : ℤ) (k : ℕ) : (embeddingUpIntGE p).f k = p + (k : ℤ) := rfl
+
+public lemma embeddingUpIntLE_f' (p : ℤ) (k : ℕ) : (embeddingUpIntLE p).f k = p - (k : ℤ) := rfl
+
 /-- The stupid truncations of a cochain complex form a short exact sequence
 `0 → σ_{≥ n + 1}K ⟶ K ⟶ σ_{≤ n}K → 0`, [Stacks, Tag 0118]. It is termwise split, see
 `stupidTruncSplitting`, hence gives a distinguished triangle of `K(A)` through
@@ -409,7 +413,7 @@ public noncomputable def stupidTruncShortComplex : ShortComplex (CochainComplex 
       by_cases hi' : ∃ i : ℕ, (embeddingUpIntGE (n + 1)).f i = i'
       · obtain ⟨i, hi⟩ := hi'
         refine (K.isZero_stupidTrunc_X (embeddingUpIntLE n) i' ?_).eq_of_tgt _ _
-        rw [notMem_range_embeddingUpIntLE_iff, ← hi, ComplexShape.embeddingUpIntGE_f]
+        rw [notMem_range_embeddingUpIntLE_iff, ← hi, embeddingUpIntGE_f']
         omega
       · exact (K.isZero_stupidTrunc_X (embeddingUpIntGE (n + 1)) i'
           (by simpa using hi')).eq_of_src _ _)
@@ -422,14 +426,30 @@ public noncomputable def stupidTruncSplitting (i' : ℤ) :
   by_cases h : n < i'
   · exact ShortComplex.Splitting.ofIsIsoOfIsZero _
       (isIso_ιStupidTrunc_f K (embeddingUpIntGE (n + 1)) (i := (i' - (n + 1)).toNat)
-        (by rw [ComplexShape.embeddingUpIntGE_f]; omega))
+        (by rw [embeddingUpIntGE_f']; omega))
       (K.isZero_stupidTrunc_X (embeddingUpIntLE n) i'
         (by rw [notMem_range_embeddingUpIntLE_iff]; omega))
   · exact ShortComplex.Splitting.ofIsZeroOfIsIso _
       (K.isZero_stupidTrunc_X (embeddingUpIntGE (n + 1)) i'
         (by rw [notMem_range_embeddingUpIntGE_iff]; omega))
       (isIso_πStupidTrunc_f K (embeddingUpIntLE n) (i := (n - i').toNat)
-        (by rw [ComplexShape.embeddingUpIntLE_f]; omega))
+        (by rw [embeddingUpIntLE_f']; omega))
+
+public lemma isStrictlyGE_stupidTruncGE :
+    CochainComplex.IsStrictlyGE (K.stupidTrunc (embeddingUpIntGE n)) n := by
+  rw [CochainComplex.isStrictlyGE_iff]
+  intro i hi
+  refine K.isZero_stupidTrunc_X (embeddingUpIntGE n) i ?_
+  rw [notMem_range_embeddingUpIntGE_iff]
+  omega
+
+private lemma isStrictlyLE_stupidTruncLE :
+    CochainComplex.IsStrictlyLE (K.stupidTrunc (embeddingUpIntLE n)) n := by
+  rw [CochainComplex.isStrictlyLE_iff]
+  intro i hi
+  refine K.isZero_stupidTrunc_X (embeddingUpIntLE n) i ?_
+  rw [notMem_range_embeddingUpIntLE_iff]
+  omega
 
 end StupidTruncCochain
 
@@ -466,7 +486,7 @@ variable {A : Type*} [Category* A] [Abelian A] (K : CochainComplex A ℤ) (n : �
 
 public lemma plus_stupidTruncGE (m : ℤ) :
     CochainComplex.plus A (K.stupidTrunc (embeddingUpIntGE m)) :=
-  ⟨m, inferInstance⟩
+  ⟨m, isStrictlyGE_stupidTruncGE K m⟩
 
 public lemma plus_stupidTruncLE (hK : CochainComplex.plus A K) (m : ℤ) :
     CochainComplex.plus A (K.stupidTrunc (embeddingUpIntLE m)) := by
@@ -524,9 +544,15 @@ public lemma stupidTruncTrianglehPlus_distinguished (hK : CochainComplex.plus A 
         (stupidTruncTrianglehPlus K n hK)).mor₃ ≫ g) h).trans
       ((Category.comp_id _).trans (h₂.trans (Category.id_comp _).symm))
 
+public lemma isZero_stupidTruncGE_X_of_lt (m i : ℤ) (hi : i < m) :
+    IsZero ((K.stupidTrunc (embeddingUpIntGE m)).X i) := by
+  have := isStrictlyGE_stupidTruncGE K m
+  exact CochainComplex.isZero_of_isStrictlyGE _ m i hi
+
 public lemma isZero_stupidTruncLE_X_of_lt (m i : ℤ) (hi : m < i) :
-    IsZero ((K.stupidTrunc (embeddingUpIntLE m)).X i) :=
-  CochainComplex.isZero_of_isStrictlyLE _ m i hi
+    IsZero ((K.stupidTrunc (embeddingUpIntLE m)).X i) := by
+  have := isStrictlyLE_stupidTruncLE K m
+  exact CochainComplex.isZero_of_isStrictlyLE _ m i hi
 
 end StupidTruncPlus
 
@@ -580,6 +606,8 @@ variable {C H : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
   (RF : DerivedCategory.Plus C ⥤ H) (α : Φ ⟶ DerivedCategory.Plus.Qh ⋙ RF)
   [RF.CommShift ℤ] [NatTrans.CommShift α ℤ]
 
+set_option backward.defeqAttrib.useBackward true in
+set_option backward.isDefEq.respectTransparency false in
 /-- The unit `α` of a right derived functor, read at a triangle `T` of `K⁺(𝒜)` as a morphism of
 triangles from `Φ(T)` to `RF(Qh(T))`. Its three components are the components of `α`, and the
 third square commutes because `α` commutes with the shift. -/
@@ -737,7 +765,7 @@ private lemma isIso_app_of_isZero_outside_aux (m : ℕ) : ∀ (a : ℤ) (K : Coc
       refine ih (a + 1) _ (plus_stupidTruncGE K (a + 1)) (fun i hi ↦ ?_)
         (fun i ↦ rightAcyclic_stupidTrunc F _ K hacyclic i)
       rcases hi with hi | hi
-      · exact K.isZero_X_stupidTrunc_embeddingUpIntGE (a + 1) i hi
+      · exact isZero_stupidTruncGE_X_of_lt K (a + 1) i hi
       · exact isZero_stupidTrunc_X_of_isZero K _ i
           (hab i (Or.inr (by push_cast at hi ⊢; omega)))
     have h₃ : IsIso (((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
@@ -830,7 +858,7 @@ lemma isIso_app_of_plus
   have hT := stupidTruncTrianglehPlus_distinguished K (i + 1) hK
   have hgeGE : CochainComplex.IsStrictlyGE
       (K.stupidTrunc (ComplexShape.embeddingUpIntGE (i + 1 + 1))) (i + 1 + 1) :=
-    inferInstance
+    isStrictlyGE_stupidTruncGE K (i + 1 + 1)
   -- `H ⁱ` of the second map of `Φ(T)` is an isomorphism, since `Φ(σ_{≥ i + 2}K)` is `≥ i + 2`
   have h₁ : IsIso ((DerivedCategory.Plus.homologyFunctor D i).map
       ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).mapTriangle.obj

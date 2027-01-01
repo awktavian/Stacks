@@ -151,8 +151,8 @@ theorem isBijective_canonicalMap {U V W T : 𝒜} (a : V ⟶ U) (b : W ⟶ U)
     Function.Bijective (canonicalMap a b c (T := T)) := by
   constructor
   · intro h₁ h₂ heq
-    have e1 : h₁ ≫ c.fst = h₂ ≫ c.fst := congrArg (fun p => p.val.1) heq
-    have e2 : h₁ ≫ c.snd = h₂ ≫ c.snd := congrArg (fun p => p.val.2) heq
+    have e1 : h₁ ≫ c.fst = h₂ ≫ c.fst := congrArg (fun p => p.1.1) heq
+    have e2 : h₁ ≫ c.snd = h₂ ≫ c.snd := congrArg (fun p => p.1.2) heq
     exact PullbackCone.IsLimit.hom_ext hc e1 e2
   · rintro ⟨⟨f, g⟩, hfg⟩
     obtain ⟨l, hl1, hl2⟩ := PullbackCone.IsLimit.lift' hc f g hfg

@@ -88,7 +88,7 @@ theorem exists_basis_fin_range {K V ι : Type*} [Field K] [AddCommGroup V] [Modu
   let B : Module.Basis s K V := Module.Basis.mk hli (by rw [Subtype.range_coe, hspan, hs])
   have hmem : ∀ i : Fin (Fintype.card s), (B.reindex (Fintype.equivFin s)) i ∈ Set.range v := by
     intro i
-    simpa [B] using hss ((Fintype.equivFin s).symm i).property
+    simpa [B] using hss ((Fintype.equivFin s).symm i).2
   choose w hw using hmem
   exact ⟨Fintype.card s, B.reindex (Fintype.equivFin s), w, fun i => (hw i).symm⟩
 
@@ -134,8 +134,7 @@ private theorem span_image_derivation_eq_top {k K : Type*} [Field k] [Field K] [
 theorem span_derivation_eq_top_of_adjoin_eq {k K : Type*} [Field k] [Field K]
     [Algebra k K] (G : IntermediateField k K) (U : Set K) (hUG : U ⊆ (G : Set K))
     (hU : IntermediateField.adjoin k U = G) :
-    Submodule.span G (Set.range
-        fun u : U => KaehlerDifferential.D k G ⟨(u : K), hUG u.property⟩) = ⊤ := by
+    Submodule.span G (Set.range fun u : U => KaehlerDifferential.D k G ⟨(u : K), hUG u.2⟩) = ⊤ := by
   set U' : Set G := {x : G | (x : K) ∈ U}
   have himage : (Subtype.val : G → K) '' U' = U := by
     ext y
@@ -145,10 +144,9 @@ theorem span_derivation_eq_top_of_adjoin_eq {k K : Type*} [Field k] [Field K]
     rw [IntermediateField.lift_adjoin, himage, hU, IntermediateField.lift_top]
   have hspan := span_image_derivation_eq_top (k := k) (K := G) U' htop
   have hset : (KaehlerDifferential.D k G) '' U' =
-      Set.range fun u : U => KaehlerDifferential.D k G ⟨(u : K), hUG u.property⟩ := by
+      Set.range fun u : U => KaehlerDifferential.D k G ⟨(u : K), hUG u.2⟩ := by
     ext y
-    exact ⟨fun ⟨x, hx, hxy⟩ => ⟨⟨(x : K), hx⟩, hxy⟩,
-      fun ⟨u, hu⟩ => ⟨⟨(u : K), hUG u.property⟩, u.property, hu⟩⟩
+    exact ⟨fun ⟨x, hx, hxy⟩ => ⟨⟨(x : K), hx⟩, hxy⟩, fun ⟨u, hu⟩ => ⟨⟨(u : K), hUG u.2⟩, u.2, hu⟩⟩
   rwa [hset] at hspan
 
 /-- A finitely generated field extension whose module of Kähler differentials vanishes is finite
@@ -352,7 +350,7 @@ theorem isLocalHom_localization {L P A : Type*} [CommRing L] [IsLocalRing L]
     [IsScalarTower P A L]
     [IsLocalization.AtPrime A (Ideal.comap (algebraMap P L) (maximalIdeal L))] :
     IsLocalHom (algebraMap A L) :=
-  ((local_hom_tfae (algebraMap A L)).out 3 1 rfl rfl).mp (by
+  ((local_hom_TFAE (algebraMap A L)).out 3 1 rfl rfl).mp (by
     rw [map_maximalIdeal_localization (P := P)]
     exact Ideal.map_le_iff_le_comap.mpr le_rfl)
 
@@ -468,7 +466,7 @@ theorem isEssentiallySmooth_of_finite_flat {R D : Type u} [CommRing R] [IsLocalR
     (algebraMap R D).IsEssentiallySmooth := by
   have hlies : (maximalIdeal D).LiesOver (maximalIdeal R) := by
     have hlocal : IsLocalHom (algebraMap R D) :=
-      ((local_hom_tfae (algebraMap R D)).out 3 1 rfl rfl).mp hmax.le
+      ((local_hom_TFAE (algebraMap R D)).out 3 1 rfl rfl).mp hmax.le
     exact ⟨(maximalIdeal_comap (algebraMap R D)).symm⟩
   have hfp : Algebra.FinitePresentation R D :=
     Algebra.FinitePresentation.of_finiteType.mp (Module.Finite.finiteType D)
@@ -491,7 +489,8 @@ theorem isEssentiallySmooth_of_finite_flat {R D : Type u} [CommRing R] [IsLocalR
   have hflat : Module.Flat (Localization.AtPrime (maximalIdeal R))
       (Localization.AtPrime (maximalIdeal D)) := by
     rw [← RingHom.flat_algebraMap_iff,
-      Localization.AtPrime.algebraMap_eq (maximalIdeal R) (maximalIdeal D),
+      Localization.AtPrime.IsLiesOverAlgebra.algebraMap_eq (p := maximalIdeal R)
+        (P := maximalIdeal D),
       ← RingHom.Flat.comp_iff_of_bijective_right hbijR, hsq,
       RingHom.Flat.comp_iff_of_bijective_left hbijD, RingHom.flat_algebraMap_iff]
     infer_instance
@@ -736,10 +735,10 @@ theorem exists_coefficientStage_basis_kaehlerDifferential {k Λ R : Type*} [Fiel
   obtain ⟨t, b, wmap, hb⟩ := exists_basis_fin_range _ hspanD
   have hmem : ∀ j, ∃ y : R, y ∈ Y ∧ residue Λ (q y) = ((wmap j : ResidueField Λ)) := by
     intro j
-    obtain ⟨y, hy, hyeq⟩ := (wmap j).property
+    obtain ⟨y, hy, hyeq⟩ := (wmap j).2
     exact ⟨y, hy, hyeq⟩
   choose lam hlamY hlameq using hmem
-  have hlam : ∀ j, residue Λ (q (lam j)) ∈ F := fun j => (hlameq j) ▸ hUF (wmap j).property
+  have hlam : ∀ j, residue Λ (q (lam j)) ∈ F := fun j => (hlameq j) ▸ hUF (wmap j).2
   refine ⟨Y, σ, d, x, F, t, lam, hlam, hSY, hlamY, hσ, hspan, hFeq, hFfg, hk, hqY, hres,
     b, fun j => ?_⟩
   rw [hb j]

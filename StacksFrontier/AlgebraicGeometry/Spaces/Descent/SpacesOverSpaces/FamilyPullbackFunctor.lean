@@ -2,7 +2,6 @@ module
 
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Descent.SpacesOverSpaces.FamilyPullback
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The pullback functor on descent data for families of algebraic spaces

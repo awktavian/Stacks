@@ -108,12 +108,12 @@ public theorem idealPowerMultiple_sheafHom_eq_bot_of_source {X : Scheme.{u}}
     idealPowerMultiple I n ((sheafHomFunctor X G).obj N) = ⊥ := by
   refine le_antisymm ((idealPowerMultiple_le_iff I n _ ⊥).2 fun U => ?_) bot_le
   refine Submodule.smul_le.2 fun r hr α _ => ?_
-  refine (SheafOfModules.Submodule.bot_obj _ (op U.val)).ge ((Submodule.mem_bot _).mpr ?_)
+  refine (SheafOfModules.Submodule.bot_obj _ (op U.1)).ge ((Submodule.mem_bot _).mpr ?_)
   apply PresheafOfModules.hom_ext
   intro V
   ext x
   refine Eq.trans
-    (Stacks.SheafOfModules.internalHom_smul_app_apply X.presheaf G.val N.val U.val r α V x) ?_
+    (Stacks.SheafOfModules.internalHom_smul_app_apply X.presheaf G.val N.val U.1 r α V x) ?_
   refine Eq.trans ((α.app V).hom.map_smul _ _).symm
     (Eq.trans (congrArg (α.app V).hom ?_) (Eq.trans (map_zero _) rfl))
   · apply section_eq_zero_of_affine G
@@ -122,9 +122,9 @@ public theorem idealPowerMultiple_sheafHom_eq_bot_of_source {X : Scheme.{u}}
     have hrW : (X.presheaf.map (i ≫ V.unop.hom).op).hom r ∈ I.ideal W ^ n := by
       rw [← I.map_ideal' (i ≫ V.unop.hom).op, ← Ideal.map_pow]
       exact Ideal.mem_map_of_mem _ hr
-    have hcomp : (X.presheaf.map i.op).hom (fRestr X.presheaf U.val r V) =
+    have hcomp : (X.presheaf.map i.op).hom (fRestr X.presheaf U.1 r V) =
         (X.presheaf.map (i ≫ V.unop.hom).op).hom r := by
-      change (X.presheaf.map i.op).hom ((X.presheaf.map V.unop.hom.op).hom r) = _
+      show (X.presheaf.map i.op).hom ((X.presheaf.map V.unop.hom.op).hom r) = _
       rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
       rfl
     rw [hcomp]

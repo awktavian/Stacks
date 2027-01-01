@@ -68,7 +68,7 @@ theorem surjective_siteMap_of_isSurjective {U V : BigFppfOver B S hS}
   refine ⟨pointsHomeomorphScheme B S hS U w, ?_⟩
   rw [← pointsHomeomorphScheme_naturality]
   have hpts := AlgebraicStacks.pointsMap_eq_of_iso B S hS (schemeStackMapIso B S hS c)
-  change (pointsHomeomorphScheme B S hS V)
+  show (pointsHomeomorphScheme B S hS V)
     (AlgebraicStacks.pointsMap B S hS (schemeStackMap.{u, w} B S hS (siteMap B S hS c)) w) = t
   rw [← hpts, hw, Homeomorph.apply_symm_apply]⟩
 
@@ -161,7 +161,7 @@ theorem exists_keelMoriCover_isSmall (𝒳 : AlgebraicStacks.{u, w} B S hS) {ι 
       rep := fun v => hrep (idx v)
       separated := fun v => hsep (idx v)
       etale := fun v => het (idx v) }
-  have hT₀ : T₀.size < B.cutoff := U₀.left.property
+  have hT₀ : T₀.size < B.cutoff := U₀.left.2
   refine ⟨C, (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ T₀.size,
     T₀.aleph0_le_size.trans ((cantor _).le.trans (cantor _).le),
     B.cutoff_isStrongPrelimit (B.cutoff_isStrongPrelimit hT₀),

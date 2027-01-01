@@ -55,7 +55,7 @@ namespace AlgebraicGeometry.Space
 section Sharp
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (U : AlgebraicSpaces B S hS) (W : (smallEtaleRingedSite B S hS U.obj U.property).C)
+  (U : AlgebraicSpaces B S hS) (W : (smallEtaleRingedSite B S hS U.1 U.2).C)
 
 /-- **The structure comparison of the chart-scheme identification**: the identity, the two
 structure sheaves being equal by
@@ -66,13 +66,12 @@ This is the pair of identity edges of the square of
 noncomputable abbrev chartSchemeEquivSharp :
     chartSchemeSiteStructureSheaf B S hS U W ⟶
       (@Functor.sheafPushforwardContinuous (chartSchemeSite B S hS U W) _
-        ((smallEtaleRingedSite B S hS U.obj U.property).over W).C _
+        ((smallEtaleRingedSite B S hS U.1 U.2).over W).C _
         (chartSchemeIdentification B S hS U W).functor RingCat.{u} _
         (chartSchemeTopology B S hS U W)
-        ((smallEtaleRingedSite B S hS U.obj U.property).over W).J
+        ((smallEtaleRingedSite B S hS U.1 U.2).over W).J
         (isContinuous_chartSchemeIdentification_functor B S hS U W)).obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            ((smallEtaleRingedSite B S hS U.obj U.property).over W).O) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS U.1 U.2).over W).O) :=
   𝟙 _
 
 end Sharp
@@ -80,7 +79,7 @@ end Sharp
 section Telescope
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {Z : AlgebraicSpaces B S hS} (A : SmallEtale B S hS Z.obj)
+  {Z : AlgebraicSpaces B S hS} (A : SmallEtale B S hS Z.1)
 
 /-- The chart-scheme identification carries a morphism of étale schemes over the chart scheme to
 a morphism of charts with the same underlying morphism of schemes. -/
@@ -111,14 +110,14 @@ theorem chartReprEquivalence_unitInv_app_left
 morphism of charts with the same underlying morphism of the big fppf category over `S`. -/
 theorem chartLocalizationEquivalence_functor_map_left
     {M M' : SmallEtale B S hS (yoneda.obj (chartOverObject B S hS Z A))} (m : M ⟶ M') :
-    ((SmallEtale.chartLocalizationEquivalence B S hS Z.obj A).functor.map m).left.hom.left =
+    ((SmallEtale.chartLocalizationEquivalence B S hS Z.1 A).functor.map m).left.hom.left =
       m.hom.left := rfl
 
 end Telescope
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-  (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
+  (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
 
 attribute [local implicit_reducible] smallEtaleRingedSite smallBaseChange
 
@@ -127,18 +126,18 @@ chartLocalizationBaseChangeObjIso` is compatible with the projections to the cha
 underlying morphisms of the bounded category of schemes. -/
 @[reassoc]
 theorem chartLocalizationBaseChangeObjIso_hom_left_comp_snd
-    (A : SmallEtale B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V))) :
+    (A : SmallEtale B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V))) :
     (chartLocalizationBaseChangeObjIso B S hS f hrep V A).hom.left ≫
-        ((chartProjectionRepresentable B S hS f hrep V).snd A.obj.hom).left =
-      (hrep.snd (A.obj.hom ≫ V.obj.hom)).left := by
+        ((chartProjectionRepresentable B S hS f hrep V).snd A.1.hom).left =
+      (hrep.snd (A.1.hom ≫ V.1.hom)).left := by
   rw [← Over.comp_left, chartLocalizationBaseChangeObjIso_hom_comp_snd']
 
 /-- Base change of charts along `f` is compatible with the projections to the charts of `Y`,
 read on underlying morphisms of the bounded category of schemes. -/
 @[reassoc]
-theorem smallBaseChange_map_left_comp_snd {A A' : SmallEtale B S hS Y.obj} (k : A ⟶ A') :
-    ((smallBaseChange B S hS f hrep).map k).hom.left.left ≫ (hrep.snd A'.obj.hom).left =
-      (hrep.snd A.obj.hom).left ≫ k.hom.left.left := by
+theorem smallBaseChange_map_left_comp_snd {A A' : SmallEtale B S hS Y.1} (k : A ⟶ A') :
+    ((smallBaseChange B S hS f hrep).map k).hom.left.left ≫ (hrep.snd A'.1.hom).left =
+      (hrep.snd A.1.hom).left ≫ k.hom.left.left := by
   rw [← Over.comp_left, smallBaseChange_map_snd, Over.comp_left]
 
 /-- Base change of the small étale sites of the two chart schemes is compatible with the
@@ -267,8 +266,7 @@ object is spelled through the chart localization.  Ruled out, with the evidence 
 `simp` and `simp only` in any lemma set; `rw` of either content lemma; `show`; and
 `implicit_reducible` on any of the definitions named above.
 
-`AlgebraicGeometry.Space.chartSchemeEquivalenceBaseChangeIso` itself is proved, and so is every
-piece the assembly of Stacks 0610 needs on top of this square:
+`AlgebraicGeometry.Space.chartSchemeEquivalenceBaseChangeIso` itself is proved, and so is every piece the assembly of Stacks 0610 needs on top of this square:
 `AlgebraicGeometry.Space.over_smallBaseChangeModulePushforward_obj` (Stacks 04CF),
 `AlgebraicGeometry.Space.isFinitePresentation_chartSchemeModule_iff`,
 `AlgebraicGeometry.Space.restrictModulePushforwardIso`,

@@ -59,7 +59,7 @@ private theorem exists_quasiIdempotent_approx_aux {A : Type u} [CommRing A] [IsN
         E * E = algebraMap A (AdicCompletion J D) (a ^ c) • E →
         ∃ E₀ : Matrix (Fin N) (Fin N) (henselization D J),
           E₀ * E₀ = algebraMap D (henselization D J) (algebraMap A D (a ^ c)) • E₀ ∧
-          ∀ i j, (henselizationToAdicCompletion D J).val (E₀ i j) - E i j ∈
+          ∀ i j, (henselizationToAdicCompletion D J).1 (E₀ i j) - E i j ∈
             (J.map (algebraMap D (AdicCompletion J D))) ^ (n - c') := by
   classical
   obtain ⟨g, hg, hEt, e, -, -⟩ := (qlift a N c).exists_isEtaleOutside_away
@@ -149,8 +149,8 @@ private theorem exists_quasiIdempotent_approx_aux {A : Type u} [CommRing A] [IsN
     exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ haJ)
   have hunit : IsUnit (μ₁ g) := by
     have h0 : μ₁ (g - 1) ∈ J.map (algebraMap D (AdicCompletion J D)) := hle hg
-    rw [μ₁.map_sub, μ₁.map_one] at h0
-    exact Ideal.isUnit_of_sub_one_mem_jacobson _ (IsAdicComplete.le_jacobson _ h0)
+    rw [map_sub, map_one] at h0
+    exact Ideal.isUnit_of_sub_one_mem_jacobson_bot _ (IsAdicComplete.le_jacobson_bot _ h0)
   let μ : Localization.Away g →+* AdicCompletion J D := IsLocalization.Away.lift g hunit
   have hμ : ∀ w, μ (algebraMap (qlift a N c).W (Localization.Away g) w) = μ₁ w :=
     IsLocalization.Away.lift_eq g hunit
@@ -209,7 +209,7 @@ theorem exists_quasiIdempotent_approx {A : Type u} [CommRing A] [IsNoetherianRin
         ∃ E₀ : Matrix (Fin N) (Fin N) (henselization D ((Ideal.span {a}).map (algebraMap A D))),
           E₀ * E₀ = algebraMap D (henselization D ((Ideal.span {a}).map (algebraMap A D)))
             (algebraMap A D (a ^ c)) • E₀ ∧
-          ∀ i j, (henselizationToAdicCompletion D ((Ideal.span {a}).map (algebraMap A D))).val
+          ∀ i j, (henselizationToAdicCompletion D ((Ideal.span {a}).map (algebraMap A D))).1
               (E₀ i j) - E i j ∈
             (((Ideal.span {a}).map (algebraMap A D)).map
               (algebraMap D (AdicCompletion ((Ideal.span {a}).map (algebraMap A D)) D))) ^

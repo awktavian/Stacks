@@ -155,26 +155,26 @@ theorem boxOp_slice (e : Chart a b) (s₀ : Γ(pullback a b, c.ι.opensRange))
     (hle : e.ι.opensRange ≤ c.ι.opensRange)
     (he : (pullback a b).basicOpen s₀ = e.ι.opensRange)
     (hleft : e.left ≤ c.left) (hright : e.right ≤ c.right) :
-    (c.boxOp F F' G k D hD).val.slice (Over.mk (homOfLE hle)) =
-      (e.boxOp F F' G k D hD).val := by
+    (c.boxOp F F' G k D hD).1.slice (Over.mk (homOfLE hle)) =
+      (e.boxOp F F' G k D hD).1 := by
   have hV₁ : e.ι.opensRange ≤ pullback.fst a b ⁻¹ᵁ c.left := hle.trans c.opensRange_le_fst_left
   have hV₂ : e.ι.opensRange ≤ pullback.snd a b ⁻¹ᵁ c.right := hle.trans c.opensRange_le_snd_right
   refine Chart.rawOp_ext_of_restriction c e s₀ hle he _ _ k
-    ⟨_, DiffOp.RawOp.isDiffOpOfOrder_slice _ k _ (c.boxOp F F' G k D hD).property _⟩
+    ⟨_, DiffOp.RawOp.isDiffOpOfOrder_slice _ k _ (c.boxOp F F' G k D hD).2 _⟩
     (e.boxOp F F' G k D hD) fun x ↦ ?_
-  refine Eq.trans (DFunLike.congr_fun (rawOp_apply_hom_eq (c.boxOp F F' G k D hD).val _
+  refine Eq.trans (DFunLike.congr_fun (rawOp_apply_hom_eq (c.boxOp F F' G k D hD).1 _
     (homOfLE hle)) _) ?_
   refine c.ext_of_externalTensorSection_opensRange F G
-    (((c.boxOp F F' G k D hD).val (Over.mk (homOfLE hle))).comp
+    (((c.boxOp F F' G k D hD).1 (Over.mk (homOfLE hle))).comp
       ((externalTensorProduct a b F G).presheaf.map (homOfLE hle).op).hom)
-    (((e.boxOp F F' G k D hD).val (Over.mk (𝟙 _))).comp
+    (((e.boxOp F F' G k D hD).1 (Over.mk (𝟙 _))).comp
       ((externalTensorProduct a b F G).presheaf.map (homOfLE hle).op).hom)
     (fun s t ↦ ?_) x
-  change (c.boxOp F F' G k D hD).val (Over.mk (homOfLE hle))
+  show (c.boxOp F F' G k D hD).1 (Over.mk (homOfLE hle))
         ((externalTensorProduct a b F G).presheaf.map (homOfLE hle).op
           (externalTensorSection a b F G s t c.ι.opensRange c.opensRange_le_fst_left
             c.opensRange_le_snd_right)) =
-      (e.boxOp F F' G k D hD).val (Over.mk (𝟙 _))
+      (e.boxOp F F' G k D hD).1 (Over.mk (𝟙 _))
         ((externalTensorProduct a b F G).presheaf.map (homOfLE hle).op
           (externalTensorSection a b F G s t c.ι.opensRange c.opensRange_le_fst_left
             c.opensRange_le_snd_right))
@@ -182,7 +182,7 @@ theorem boxOp_slice (e : Chart a b) (s₀ : Γ(pullback a b, c.ι.opensRange))
   refine Eq.trans (c.apply_externalTensorSection_boxOp F F' G k D hD le_rfl le_rfl s t
     e.ι.opensRange hle hV₁ hV₂) ?_
   refine Eq.trans ?_ (DFunLike.congr_fun (rawOp_apply_hom_eq
-    (e.boxOp F F' G k D hD).val (homOfLE le_rfl) (𝟙 _)) _)
+    (e.boxOp F F' G k D hD).1 (homOfLE le_rfl) (𝟙 _)) _)
   exact (e.apply_externalTensorSection_boxOp F F' G k D hD hleft hright s t
     e.ι.opensRange le_rfl hV₁ hV₂).symm
 
@@ -194,17 +194,17 @@ theorem boxOp_apply_of_le (e : Chart a b) (s₀ : Γ(pullback a b, c.ι.opensRan
     (he : (pullback a b).basicOpen s₀ = e.ι.opensRange)
     (hleft : e.left ≤ c.left) (hright : e.right ≤ c.right)
     {W : (pullback a b).Opens} (hWc : W ≤ c.ι.opensRange) (hWe : W ≤ e.ι.opensRange) :
-    (c.boxOp F F' G k D hD).val (Over.mk (homOfLE hWc)) =
-      (e.boxOp F F' G k D hD).val (Over.mk (homOfLE hWe)) :=
-  (rawOp_apply_hom_eq (c.boxOp F F' G k D hD).val (homOfLE hWc)
+    (c.boxOp F F' G k D hD).1 (Over.mk (homOfLE hWc)) =
+      (e.boxOp F F' G k D hD).1 (Over.mk (homOfLE hWe)) :=
+  (rawOp_apply_hom_eq (c.boxOp F F' G k D hD).1 (homOfLE hWc)
       (homOfLE hWe ≫ homOfLE hle)).trans
     (congrFun (c.boxOp_slice F F' G k D hD e s₀ hle he hleft hright) (Over.mk (homOfLE hWe)))
 
 /-- **The chart base changes of `D` agree on an open contained in two charts.** -/
 theorem boxOp_apply_eq (c₁ c₂ : Chart a b) {W : (pullback a b).Opens}
     (hi : W ≤ c₁.ι.opensRange) (hj : W ≤ c₂.ι.opensRange) :
-    (c₁.boxOp F F' G k D hD).val (Over.mk (homOfLE hi)) =
-      (c₂.boxOp F F' G k D hD).val (Over.mk (homOfLE hj)) := by
+    (c₁.boxOp F F' G k D hD).1 (Over.mk (homOfLE hi)) =
+      (c₂.boxOp F F' G k D hD).1 (Over.mk (homOfLE hj)) := by
   refine AddMonoidHom.ext fun x ↦ ?_
   refine TopCat.Presheaf.IsSheaf.section_ext
     (F := (externalTensorProduct a b F' G).val.presheaf)
@@ -217,10 +217,10 @@ theorem boxOp_apply_eq (c₁ c₂ : Chart a b) {W : (pullback a b).Opens}
     heq.le.trans (c₂.opensRange_basicOpenChart_le f' g')
   refine ⟨W ⊓ (c₁.basicOpenChart f g).ι.opensRange, inf_le_left, ⟨hp, hpe⟩, ?_⟩
   have hsub : W ⊓ (c₁.basicOpenChart f g).ι.opensRange ≤ W := inf_le_left
-  have hnat₁ := rawOp_presheaf_map (pullback.snd a b) (c₁.boxOp F F' G k D hD).val
-    (c₁.boxOp F F' G k D hD).property hi (hsub.trans hi) (homOfLE hsub) x
-  have hnat₂ := rawOp_presheaf_map (pullback.snd a b) (c₂.boxOp F F' G k D hD).val
-    (c₂.boxOp F F' G k D hD).property hj (hsub.trans hj) (homOfLE hsub) x
+  have hnat₁ := rawOp_presheaf_map (pullback.snd a b) (c₁.boxOp F F' G k D hD).1
+    (c₁.boxOp F F' G k D hD).2 hi (hsub.trans hi) (homOfLE hsub) x
+  have hnat₂ := rawOp_presheaf_map (pullback.snd a b) (c₂.boxOp F F' G k D hD).1
+    (c₂.boxOp F F' G k D hD).2 hj (hsub.trans hj) (homOfLE hsub) x
   refine hnat₁.symm.trans (Eq.trans ?_ hnat₂)
   exact DFunLike.congr_fun
     ((c₁.boxOp_apply_of_le F F' G k D hD (c₁.basicOpenChart f g) (c₁.basicOpenSection f g)
@@ -236,7 +236,7 @@ theorem boxOp_apply_eq (c₁ c₂ : Chart a b) {W : (pullback a b).Opens}
 /-- **The chart base changes of `D` agree on the opens contained in two charts.** -/
 theorem agreeOnCover_boxOp :
     DiffOp.AgreeOnCover (fun c : Chart a b ↦ (Chart.ι c).opensRange)
-      (fun c ↦ (c.boxOp F F' G k D hD).val) :=
+      (fun c ↦ (c.boxOp F F' G k D hD).1) :=
   fun c₁ c₂ _ hi hj ↦ boxOp_apply_eq F F' G k D hD c₁ c₂ hi hj
 
 /-- **An operator restricting on every chart to the chart base change of `D` is characterised on
@@ -246,7 +246,7 @@ section of `F' ⊠ G` attached to `D s` and `t`. -/
 theorem apply_externalTensorSection_of_restrict
     (E : DiffOp.GlobalOp (externalTensorProduct a b F G) (externalTensorProduct a b F' G))
     (hEnat : (E.restrict ⊤).IsNatural)
-    (hErestrict : ∀ c : Chart a b, E.restrict c.ι.opensRange = (c.boxOp F F' G k D hD).val)
+    (hErestrict : ∀ c : Chart a b, E.restrict c.ι.opensRange = (c.boxOp F F' G k D hD).1)
     {U' : X.Opens} {V' : Y.Opens} (s : Γ(F, U')) (t : Γ(G, V')) (W : (pullback a b).Opens)
     (hW₁ : W ≤ pullback.fst a b ⁻¹ᵁ U') (hW₂ : W ≤ pullback.snd a b ⁻¹ᵁ V') :
     E (op W) (externalTensorSection a b F G s t W hW₁ hW₂) =
@@ -300,7 +300,7 @@ theorem existsUnique_globalDiffOp_externalTensorProduct {X Y S : Scheme.{u}} (a 
           E (op W) (externalTensorSection a b F G s t W hW₁ hW₂) =
             externalTensorSection a b F' G (D (op U') s) t W hW₁ hW₂ := by
   obtain ⟨E, ⟨hEord, hErestrict⟩, -⟩ := existsUnique_globalDiffOp_of_charts a b k
-    (fun c ↦ (c.boxOp F F' G k D hD).val) (fun c ↦ (c.boxOp F F' G k D hD).property)
+    (fun c ↦ (c.boxOp F F' G k D hD).1) (fun c ↦ (c.boxOp F F' G k D hD).2)
     (Chart.agreeOnCover_boxOp F F' G k D hD)
   have hEnat : (E.restrict ⊤).IsNatural :=
     DiffOp.RawOp.isNatural_of_isDiffOpOfOrder _ k _ (hEord ⊤)

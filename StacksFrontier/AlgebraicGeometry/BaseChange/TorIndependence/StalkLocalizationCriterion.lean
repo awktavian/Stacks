@@ -149,7 +149,7 @@ theorem exists_point_primeIdealOf {U : X.Opens} (hU : IsAffineOpen U)
     ∃ (x : X) (hx : x ∈ U), hU.primeIdealOf ⟨x, hx⟩ = p := by
   obtain ⟨y, hy⟩ :=
     (ConcreteCategory.bijective_of_isIso (Scheme.forgetToTop.map hU.isoSpec.hom)).2 p
-  exact ⟨y.val, y.property, hy⟩
+  exact ⟨y.1, y.2, hy⟩
 
 /-- **The localization of the map on sections is the map on stalks.** -/
 theorem isLocalizedModule_map_eq_stalkMapₗ {K L : X.Modules} (ψ : K ⟶ L) {U : X.Opens}
@@ -163,7 +163,7 @@ theorem isLocalizedModule_map_eq_stalkMapₗ {K L : X.Modules} (ψ : K ⟶ L) {U
   intro _ _
   refine IsLocalizedModule.linearMap_ext S (germₗ K hx) (germₗ L hx) ?_
   ext m
-  change IsLocalizedModule.map S (germₗ K hx) (germₗ L hx) (appₗ ψ U) (germₗ K hx m) = _
+  show IsLocalizedModule.map S (germₗ K hx) (germₗ L hx) (appₗ ψ U) (germₗ K hx m) = _
   rw [IsLocalizedModule.map_apply]
   exact (stalkMapₗ_germₗ ψ hx m).symm
 

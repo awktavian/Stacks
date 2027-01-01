@@ -12,8 +12,7 @@ public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFreeRank.RingEquiv
 
 Stacks tag 0ESU asserts that the graded piece `Fⁱ/Fⁱ⁻¹` of the increasing filtration of `ℱ` is
 finite locally free *of rank `i`* on the effective Cartier divisor `D_i`. In the indexing of
-`StacksFrontier.AlgebraicGeometry.DivisorSum.FittingDivisors`, where `D j` is the source's
-`D_{j+1}`,
+`StacksFrontier.AlgebraicGeometry.DivisorSum.FittingDivisors`, where `D j` is the source's `D_{j+1}`,
 that is the assertion about the graded piece of `AlgebraicGeometry.fittingIncr` between degrees
 `i` and `i + 1`: it is finite locally free of rank `i + 1` on `D i`.
 
@@ -139,10 +138,10 @@ piece in degree `i + 1`, so the rank `i + 1` is the source's rank `i` on `D_i` r
 `i ↦ i + 1`. -/
 theorem exists_isFiniteLocallyFreeOfRank_submoduleGraded_fittingIncr [F.IsFiniteType]
     [F.IsQuasicoherent] {D : ℕ → X.IdealSheafData} (hD : IsLocallyFiniteFamily D)
-    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.val : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.val)),
+    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.1 : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.1)),
       (∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
       (∀ j, N ≤ j → (D j).ideal V = ⊤) ∧
-      (∀ j, e j ∈ nonZeroDivisors Γ(X, V.val)) ∧
+      (∀ j, e j ∈ nonZeroDivisors Γ(X, V.1)) ∧
       (∀ j, N < j → IsUnit (e j)) ∧
       (∀ k : ℕ, (fittingIdeal F (k : ℤ)).ideal V =
         ∏ j ∈ Finset.Icc (k + 1) N, Ideal.span {e j} ^ (j - k)))
@@ -153,7 +152,7 @@ theorem exists_isFiniteLocallyFreeOfRank_submoduleGraded_fittingIncr [F.IsFinite
           (Scheme.Modules.pushforward (D i).subschemeι).obj G) := by
   have := isQuasicoherent_fittingIncr D F i
   have := isQuasicoherent_fittingIncr D F (i + 1)
-  have hweak : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.val : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.val)),
+  have hweak : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.1 : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.1)),
       (∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
       (∀ j, N ≤ j → (D j).ideal V = ⊤) := fun x => by
     obtain ⟨V, hxV, N, e, hlow, htop, -, -, -⟩ := hchart x
@@ -170,9 +169,9 @@ theorem exists_isFiniteLocallyFreeOfRank_submoduleGraded_fittingIncr [F.IsFinite
   rw [← Scheme.Modules.isFiniteLocallyFreeOfRank_iff]
   refine Stacks.Modules.isFiniteLocallyFreeOfRank_of_module_affineOpens _ (i + 1) fun y => ?_
   obtain ⟨V, hxV, N, e, hlow, htop, hmem, hunit, hprod⟩ := hchart ((D i).subschemeι.base y)
-  refine ⟨⟨(D i).subschemeι ⁻¹ᵁ V.val, V.property.preimage (D i).subschemeι⟩, hxV, ?_⟩
-  have : Module.Finite Γ(X, V.val) Γ(F, V.val) := moduleFinite_sections_on_affine F V.val V.property
-  have hprodM : ∀ k : ℕ, _root_.fittingIdeal (R := Γ(X, V.val)) (M := Γ(F, V.val)) (k : ℤ) =
+  refine ⟨⟨(D i).subschemeι ⁻¹ᵁ V.1, V.2.preimage (D i).subschemeι⟩, hxV, ?_⟩
+  have : Module.Finite Γ(X, V.1) Γ(F, V.1) := moduleFinite_sections_on_affine F V.1 V.2
+  have hprodM : ∀ k : ℕ, _root_.fittingIdeal (R := Γ(X, V.1)) (M := Γ(F, V.1)) (k : ℤ) =
       ∏ j ∈ Finset.Icc (k + 1) N, Ideal.span {e j} ^ (j - k) := fun k => by
     rw [← fittingIdeal_ideal F (k : ℤ) V]
     exact hprod k
@@ -185,32 +184,32 @@ theorem exists_isFiniteLocallyFreeOfRank_submoduleGraded_fittingIncr [F.IsFinite
   have hsec := sectionsSubmodule_fittingIncr (F := F) hD V hlow htop
   have hT := isTorsionBySet_gradedQuot_incr_of_eq (hsec i) (hsec (i + 1))
   let := hT.module
-  have hFLF : Module.IsFiniteLocallyFreeOfRank (Γ(X, V.val) ⧸ Ideal.span {e (i + 1)})
-      (gradedQuot (sectionsSubmodule (fittingIncr D F i) V.val)
-        (sectionsSubmodule (fittingIncr D F (i + 1)) V.val)) (i + 1) :=
+  have hFLF : Module.IsFiniteLocallyFreeOfRank (Γ(X, V.1) ⧸ Ideal.span {e (i + 1)})
+      (gradedQuot (sectionsSubmodule (fittingIncr D F i) V.1)
+        (sectionsSubmodule (fittingIncr D F (i + 1)) V.1)) (i + 1) :=
     isFiniteLocallyFreeOfRank_gradedQuot_incr_of_eq hmem hunit hprodM (hsec i) (hsec (i + 1))
   -- The sections of the graded piece over `V`, read on the divisor.
-  let eval : Γ(submoduleGraded hle, V.val) ≃ₗ[Γ(X, V.val)]
+  let eval : Γ(submoduleGraded hle, V.1) ≃ₗ[Γ(X, V.1)]
       Γ((Scheme.Modules.pushforward (D i).subschemeι).obj
-        ((Scheme.Modules.pullback (D i).subschemeι).obj (submoduleGraded hle)), V.val) :=
-    ((SheafOfModules.evaluation _ (op V.val)).mapIso iso).toLinearEquiv
-  let eSec : gradedQuot (sectionsSubmodule (fittingIncr D F i) V.val)
-      (sectionsSubmodule (fittingIncr D F (i + 1)) V.val) ≃ₗ[Γ(X, V.val)]
+        ((Scheme.Modules.pullback (D i).subschemeι).obj (submoduleGraded hle)), V.1) :=
+    ((SheafOfModules.evaluation _ (op V.1)).mapIso iso).toLinearEquiv
+  let eSec : gradedQuot (sectionsSubmodule (fittingIncr D F i) V.1)
+      (sectionsSubmodule (fittingIncr D F (i + 1)) V.1) ≃ₗ[Γ(X, V.1)]
       Γ((Scheme.Modules.pushforward (D i).subschemeι).obj
-        ((Scheme.Modules.pullback (D i).subschemeι).obj (submoduleGraded hle)), V.val) :=
+        ((Scheme.Modules.pullback (D i).subschemeι).obj (submoduleGraded hle)), V.1) :=
     (submoduleGradedSectionsEquiv hle V).trans eval
   -- The sections of the direct image over `V` are the sections over `(D i).subschemeι ⁻¹ᵁ V`.
-  let eAdd : gradedQuot (sectionsSubmodule (fittingIncr D F i) V.val)
-      (sectionsSubmodule (fittingIncr D F (i + 1)) V.val) ≃+
+  let eAdd : gradedQuot (sectionsSubmodule (fittingIncr D F i) V.1)
+      (sectionsSubmodule (fittingIncr D F (i + 1)) V.1) ≃+
       Γ((Scheme.Modules.pullback (D i).subschemeι).obj (submoduleGraded hle),
-        (D i).subschemeι ⁻¹ᵁ V.val) := eSec.toAddEquiv
+        (D i).subschemeι ⁻¹ᵁ V.1) := eSec.toAddEquiv
   -- The two presentations of the ring of functions on the divisor.
-  let eRing : (Γ(X, V.val) ⧸ Ideal.span {e (i + 1)}) ≃+*
-      Γ((D i).subscheme, (D i).subschemeι ⁻¹ᵁ V.val) :=
+  let eRing : (Γ(X, V.1) ⧸ Ideal.span {e (i + 1)}) ≃+*
+      Γ((D i).subscheme, (D i).subschemeι ⁻¹ᵁ V.1) :=
     (Ideal.quotEquivOfEq hDi.symm).trans
       ((D i).subschemeObjIso V).commRingCatIsoToRingEquiv.symm
-  have hRing : ∀ a : Γ(X, V.val), eRing (Ideal.Quotient.mk _ a) =
-      ((D i).subschemeι.app V.val).hom a := by
+  have hRing : ∀ a : Γ(X, V.1), eRing (Ideal.Quotient.mk _ a) =
+      ((D i).subschemeι.app V.1).hom a := by
     intro a
     change ((D i).subschemeObjIso V).commRingCatIsoToRingEquiv.symm
       ((Ideal.quotEquivOfEq hDi.symm) (Ideal.Quotient.mk _ a)) = _

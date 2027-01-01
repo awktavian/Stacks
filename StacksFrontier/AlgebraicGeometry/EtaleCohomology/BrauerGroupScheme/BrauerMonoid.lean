@@ -202,18 +202,18 @@ lemma one_eq_brauerClass_one (S : Scheme.{u}) :
 product of sheaves of algebras. -/
 theorem BrauerGroup.mul_assoc (x y z : BrauerGroup S) : x * y * z = x * (y * z) := by
   refine Quotient.inductionOn₃ x y z fun A B C ↦ ?_
-  exact Quotient.sound (IsSimilar.of_iso (α_ A.val B.val C.val))
+  exact Quotient.sound (IsSimilar.of_iso (α_ A.1 B.1 C.1))
 
 /-- **The operation of the Brauer group is commutative**, by the symmetry of the tensor product
 of sheaves of algebras. -/
 theorem BrauerGroup.mul_comm (x y : BrauerGroup S) : x * y = y * x := by
   refine Quotient.inductionOn₂ x y fun A B ↦ ?_
-  exact Quotient.sound (IsSimilar.of_iso (β_ A.val B.val))
+  exact Quotient.sound (IsSimilar.of_iso (β_ A.1 B.1))
 
 /-- **The class of `Mat_1(𝒪_S)` is a left unit** for the operation of the Brauer group. -/
 theorem BrauerGroup.one_mul (x : BrauerGroup S) : 1 * x = x := by
   refine Quotient.inductionOn x fun A ↦ ?_
-  exact Quotient.sound (isSimilar_matrixAlgebraOne_tensor A.val)
+  exact Quotient.sound (isSimilar_matrixAlgebraOne_tensor A.1)
 
 /-- **The Brauer group of a scheme is a commutative monoid** for the operation of Tag 0A2J,
 with the class of `Mat_1(𝒪_S)` as neutral element. -/
@@ -227,7 +227,7 @@ instance : CommMonoid (BrauerGroup S) where
 
 /-- **An Azumaya algebra sheaf with trivial Brauer class has class the neutral element of
 `Br(S)`.** -/
-theorem brauerClass_eq_one_of_isTrivialClass (A : Azumaya S) (h : IsTrivialClass A.val) :
+theorem brauerClass_eq_one_of_isTrivialClass (A : Azumaya S) (h : IsTrivialClass A.1) :
     brauerClass A = 1 :=
   Quotient.sound (isSimilar_matrixAlgebraOne_of_isTrivialClass h)
 
@@ -244,19 +244,19 @@ theorem brauerClass_tensorPow (A : Azumaya S) (n : ℕ) :
   induction n with
   | zero => rw [pow_zero]; rfl
   | succ n ih =>
-    change brauerClass (Azumaya.tensor A (A.tensorPow n)) = _
+    show brauerClass (Azumaya.tensor A (A.tensorPow n)) = _
     rw [brauerClass_tensor, ih, pow_succ']
 
 /-- **The monoidal `n`-fold tensor power of an Azumaya algebra sheaf is similar to its
 Azumaya-packaged power.** The two differ only in the zeroth term — the unit algebra sheaf
 `𝒪_S` against `Mat_1(𝒪_S)` — and those are similar. -/
 theorem isSimilar_natTensorPow (A : Azumaya S) (n : ℕ) :
-    IsSimilar (Stacks.TensorPowers.natTensorPow A.val n) (A.tensorPow n).val := by
+    IsSimilar (Stacks.TensorPowers.natTensorPow A.1 n) (A.tensorPow n).1 := by
   induction n with
   | zero => exact isSimilar_tensorUnit_matrixAlgebraOne S
   | succ n ih =>
-    refine IsSimilar.trans (IsSimilar.tensor ih (IsSimilar.refl A.val)) ?_
-    exact IsSimilar.of_iso (β_ (A.tensorPow n).val A.val)
+    refine IsSimilar.trans (IsSimilar.tensor ih (IsSimilar.refl A.1)) ?_
+    exact IsSimilar.of_iso (β_ (A.tensorPow n).1 A.1)
 
 /-- **A positive tensor power of an Azumaya algebra sheaf is Azumaya.** The zeroth power is the
 unit algebra sheaf, for which the Azumaya condition is not available here; see the
@@ -278,7 +278,7 @@ that `A` is locally free of rank `d ^ 2`, and its proof produces a finite locall
 modules `H` of positive rank with `A^{⊗ d} ≅ 𝓗om(H, H)`, which is exactly
 `IsTrivialClass (A^{⊗ d})`. -/
 theorem brauerClass_pow_eq_one_of_isTrivialClass_natTensorPow (A : Azumaya S) (d : ℕ)
-    (h : IsTrivialClass (Stacks.TensorPowers.natTensorPow A.val d)) :
+    (h : IsTrivialClass (Stacks.TensorPowers.natTensorPow A.1 d)) :
     brauerClass A ^ d = 1 := by
   rw [← brauerClass_tensorPow]
   exact Quotient.sound (IsSimilar.trans (isSimilar_natTensorPow A d).symm

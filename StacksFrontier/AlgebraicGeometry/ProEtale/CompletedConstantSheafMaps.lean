@@ -70,10 +70,6 @@ unit of sheafification.
 * [Stacks Project, Tag 09BZ](https://stacks.math.columbia.edu/tag/09BZ)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.ProEtale.completedConstantCoefficientSheafFunctor_additive
-attribute [local instance] AlgebraicGeometry.ProEtale.constantCoefficientRingMap_isLocallyInjective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite DerivedCompleteRecurrence
@@ -130,7 +126,7 @@ theorem idealPowerProductOfSize_cokernel_eq_top_of_epi
   have e : (N.ι.val.app U) ((inv N.ι).val.app U x) = x :=
     congrArg (fun g => (PresheafOfModules.Hom.app g.val U) x) (IsIso.inv_hom_id N.ι)
   rw [← e]
-  exact ((inv N.ι).val.app U x).property
+  exact ((inv N.ι).val.app U x).2
 
 end AlgebraicGeometry.RingedSite
 
@@ -405,6 +401,15 @@ def isLimitCompletedConstantSectionsCone (W : X.ProEt) :
     IsLimit (completedConstantSectionsCone X I W) :=
   (IsLimit.postcomposeHomEquiv _ _).symm (isLimitOfPreserves _ (limit.isLimit _))
 
+/-- The ring of sections over `W` of the structure sheaf of the constant coefficient site is
+commutative. -/
+private instance isMulCommutative_sections_constantCoefficientRingedSite (W : X.ProEt) :
+    IsMulCommutative ((Stacks.SheafOfModules.Tensor.ringSheaf
+      (constantCoefficientRingedSite.{u, max (u + 1) w, w} X Λ).O).obj.obj (op W)) := by
+  change IsMulCommutative ((constantCoefficientRingedSite.{u, max (u + 1) w, w} X Λ).O.obj.obj
+    (op W))
+  infer_instance
+
 variable [IsNoetherianRing Λ]
 
 /-- **Maps from `Γ(W, \underline{Λ}^∧)` into a derived complete module.** For every object `W`
@@ -496,15 +501,11 @@ def moduleSheafOverConstantCoefficientsUnit
       ((Stacks.PresheafOfModules.ofFunctor (ULift.{max (u + 1) w} Λ)).obj
         (uliftCoefficients X P).obj)
 
-omit [IsNoetherianRing Λ] in
 /-- The comparison `moduleSheafOverConstantCoefficientsUnit X P` is an isomorphism. -/
-theorem isIso_moduleSheafOverConstantCoefficientsUnit
-    (P : Sheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) w} Λ)) :
+instance (P : Sheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) w} Λ)) :
     IsIso (moduleSheafOverConstantCoefficientsUnit X P) :=
   Stacks.ConstantRingModules.isIso_sheafificationAdjunction_unit_app_ofFunctor
     _ _ (constantCoefficientRingMap.{u, max (u + 1) w, w} X Λ) (uliftCoefficients X P)
-
-attribute [local instance] AlgebraicGeometry.ProEtale.isIso_moduleSheafOverConstantCoefficientsUnit
 
 /-- The sections over `W` of a sheaf of `Λ`-modules are those of the sheaf of modules over
 `\underline{Λ}` it defines. -/

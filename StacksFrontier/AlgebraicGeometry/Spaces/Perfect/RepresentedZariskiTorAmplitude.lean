@@ -32,16 +32,6 @@ The small étale site of the algebraic space `yoneda.obj T` is the small étale 
   amplitude in `[a, b]` exactly when `E_x` has it over `𝒪_{Y, y}`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiModulePullback
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedZariskiModulePullback
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiModulePullback
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
@@ -49,6 +39,9 @@ attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preserves
 open CategoryTheory CategoryTheory.Limits Opposite StacksDraft.TorAmplitude
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -63,7 +56,7 @@ theorem representedSpaceMap_chart_comm :
     (yonedaIdentityNeighborhood T x).chart.obj.hom ≫ (representedSpaceMap B S hS g).hom =
       yoneda.map g ≫ (yonedaIdentityNeighborhood T'
         (geometricPointMap (representedSpaceMap B S hS g).hom x)).chart.obj.hom := by
-  change 𝟙 _ ≫ yoneda.map g = yoneda.map g ≫ 𝟙 _
+  show 𝟙 _ ≫ yoneda.map g = yoneda.map g ≫ 𝟙 _
   simp
 
 /-- The identity chart of `yoneda.obj T'`, pointed by the image of the lift of `x̄`. -/
@@ -125,7 +118,7 @@ theorem faithfullyFlat_representedStalkBaseChangeMap :
       etaleLocalRing B S hS (yoneda.obj T) x :=
     { p.toAddEquiv with
       map_smul' := fun r z => by
-        change p ((representedStalkBaseChangeMap x) r * z) = c r * p z
+        show p ((representedStalkBaseChangeMap x) r * z) = c r * p z
         rw [map_mul]
         exact congrArg (· * p z) (p.apply_symm_apply (c r)) }
   exact Module.FaithfullyFlat.of_linearEquiv
@@ -215,7 +208,7 @@ theorem exists_representedPoint_eq
     Spec.map (CommRingCat.ofHom (algebraMap κ (AlgebraicClosure κ))) ≫
       (representedSchemeRepresentedZariskiRingedToposHom B S hS T).fromSpecResidueField y
   refine ⟨geometricPointOfSpecHom B S hS T hΩ (σ ≫ B.inclusion.map T.hom) σ rfl, ?_⟩
-  change σ.base (IsLocalRing.closedPoint (AlgebraicClosure κ)) = y
+  show σ.base (IsLocalRing.closedPoint (AlgebraicClosure κ)) = y
   exact closedPoint_algebraicClosure_residueField_map y
 
 /-- **The étale side of Stacks 0DK7, at the geometric points.**  An object of `D(h⁻¹𝒪)` has Tor
@@ -323,18 +316,18 @@ def representedChartToIdentity (V : SmallEtale B S hS (yoneda.obj T)) : V ⟶ id
 chart to the defining section of the geometric point. -/
 theorem geometricFiber_comp_representedChartMap {V : SmallEtale B S hS (yoneda.obj T)}
     (p : GeometricFiber B S hS (yoneda.obj T) x V) :
-    p.val ≫ representedChartMap V = x.val.value := by
-  calc p.val ≫ representedChartMap V
-      = (yoneda.map (representedChartMap V)).app (op x.val.siteObject) p.val := rfl
-    _ = V.obj.hom.app (op x.val.siteObject) p.val := by rw [Functor.map_preimage]
-    _ = x.val.value := p.property
+    p.1 ≫ representedChartMap V = x.val.value := by
+  calc p.1 ≫ representedChartMap V
+      = (yoneda.map (representedChartMap V)).app (op x.val.siteObject) p.1 := rfl
+    _ = V.obj.hom.app (op x.val.siteObject) p.1 := by rw [Functor.map_preimage]
+    _ = x.val.value := p.2
 
 /-- The point under a geometric point lifting to an étale chart is the image of the point of the
 chart. -/
 theorem representedPoint_eq_of_geometricFiber {V : SmallEtale B S hS (yoneda.obj T)}
     (p : GeometricFiber B S hS (yoneda.obj T) x V) :
     representedPoint x = (representedChartSchemeMap V).base
-      (chartPoint B S hS (yoneda.obj T) (⟨V, p.val, p.property⟩ : SmallEtaleNeighborhood x)) := by
+      (chartPoint B S hS (yoneda.obj T) (⟨V, p.1, p.2⟩ : SmallEtaleNeighborhood x)) := by
   have h := congrArg (fun k : x.val.siteObject ⟶ T => ((BigFppfOver.toScheme B S hS).map k).base
     (IsLocalRing.closedPoint (chartGeometricPoint (yonedaIdentityNeighborhood T x)).residueField))
     (geometricFiber_comp_representedChartMap x p)
@@ -342,14 +335,14 @@ theorem representedPoint_eq_of_geometricFiber {V : SmallEtale B S hS (yoneda.obj
       representedSchemeRepresentedZariskiRingedToposHom B S hS T => k.base
         (IsLocalRing.closedPoint
           (chartGeometricPoint (yonedaIdentityNeighborhood T x)).residueField))
-    ((BigFppfOver.toScheme B S hS).map_comp p.val (representedChartMap V))
+    ((BigFppfOver.toScheme B S hS).map_comp p.1 (representedChartMap V))
 
 /-- Every point of an étale chart of `yoneda.obj T` is the point of the chart under a lift of a
 geometric point. -/
 theorem exists_geometricFiber_chartPoint_eq (V : SmallEtale B S hS (yoneda.obj T))
     (v : chartScheme V) :
     ∃ (x : GeometricPoint B S hS (yoneda.obj T)) (p : GeometricFiber B S hS (yoneda.obj T) x V),
-      chartPoint B S hS (yoneda.obj T) (⟨V, p.val, p.property⟩ : SmallEtaleNeighborhood x) = v := by
+      chartPoint B S hS (yoneda.obj T) (⟨V, p.1, p.2⟩ : SmallEtaleNeighborhood x) = v := by
   let κ := (chartScheme V).residueField v
   have hΩ : B.Contains (Spec (.of (AlgebraicClosure κ))) :=
     B.contains_spec_algebraicClosure (B.residueField_spec_contains V.obj.left.left.property v)
@@ -360,7 +353,7 @@ theorem exists_geometricFiber_chartPoint_eq (V : SmallEtale B S hS (yoneda.obj T
   let x := geometricPointOfSpecHom B S hS T hΩ tb (σ ≫ representedChartSchemeMap V) rfl
   let p₁ : x.val.siteObject ⟶ V.obj.left := Over.homMk (ObjectProperty.homMk σ) (by
     apply ObjectProperty.hom_ext
-    change σ ≫ (V.obj.left.hom).hom = (σ ≫ representedChartSchemeMap V) ≫ (T.hom).hom
+    show σ ≫ (V.obj.left.hom).hom = (σ ≫ representedChartSchemeMap V) ≫ (T.hom).hom
     rw [Category.assoc]
     exact congrArg (fun k => σ ≫ k.hom) (Over.w (representedChartMap V)).symm)
   have hp : V.obj.hom.app (op x.val.siteObject) p₁ = x.val.value := by

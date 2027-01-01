@@ -140,19 +140,19 @@ theorem spacesEtaleDescentOverRepresentable_of_smallEtale (Q : MorphismProperty 
     SpacesEtaleDescentOverRepresentable B S hS
       (MorphismProperty.inverseImage Q (BigFppfOver.toScheme B S hS)).presheaf := by
   intro X' Y' f' hY hQ
-  let a : yoneda.obj Y'.obj.reprX ≅ Y'.obj := Y'.obj.reprW
+  let a : yoneda.obj Y'.1.reprX ≅ Y'.1 := Y'.1.reprW
   have hrep := hQ.rep
-  let m : hrep.pullback a.hom ⟶ Y'.obj.reprX := hrep.snd a.hom
+  let m : hrep.pullback a.hom ⟶ Y'.1.reprX := hrep.snd a.hom
   have hm : Q ((BigFppfOver.toScheme B S hS).map m) := hQ.property_snd a.hom
   have hsq : IsPullback (hrep.fst a.hom) (yoneda.map m) f'.hom a.hom := hrep.isPullback a.hom
   let eX : (schemeSpaceFunctor B S hS).obj (hrep.pullback a.hom) ≅ X' :=
     ObjectProperty.isoMk _ (@asIso _ _ _ _ (hrep.fst a.hom) hsq.isIso_fst_of_isIso)
-  let eY : Y' ≅ (schemeSpaceFunctor B S hS).obj Y'.obj.reprX := ObjectProperty.isoMk _ a.symm
+  let eY : Y' ≅ (schemeSpaceFunctor B S hS).obj Y'.1.reprX := ObjectProperty.isoMk _ a.symm
   refine Pseudofunctor.isEquivalence_toDescentData_singleton_of_arrowIso _
     ((schemeSpaceFunctor B S hS).map m) f' eX eY ?_
     (isEquivalence_toDescentData_schemeSpaceFunctor_map B S hS m (hdesc _ hm))
   apply ObjectProperty.hom_ext
-  change hrep.fst a.hom ≫ f'.hom ≫ a.inv = yoneda.map m
+  show hrep.fst a.hom ≫ f'.hom ≫ a.inv = yoneda.map m
   rw [← Category.assoc, hsq.w, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-- Effective descent of small étale sheaves along a surjective flat morphism locally of finite

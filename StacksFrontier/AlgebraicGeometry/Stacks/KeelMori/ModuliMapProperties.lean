@@ -96,7 +96,7 @@ theorem liftsLocally_diagonalMapDiag
               (twoFibreProductSquareAlgebraicStacks B S hS f
                 (pieceMap hE v j)).snd.hom.hom).val.obj)
             (φ : (CatFiberedInGroupoids.homFunctor
-              (diagonalMapDiag B S hS f (pieceMap hE v j))).obj z ⟶ y.val),
+              (diagonalMapDiag B S hS f (pieceMap hE v j))).obj z ⟶ y.1),
             (twoFibreProduct B S hS (algebraicSpaceStack.{u, w} B S hS E hE).val 𝒳.val 𝒳.val
               f.hom.hom f.hom.hom).val.p.IsHomLift k φ := by
   rintro U ⟨y, rfl⟩
@@ -228,7 +228,7 @@ theorem exists_cover_lift_point {T : BigFppfOver B S hS} (m : (Mq hC).obj (op T)
     have h₁ := congrArg yonedaEquiv key
     rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map, yonedaEquiv_yoneda_map] at h₁
     refine h₁.trans ?_
-    change m'.app (op V) (l ≫ w i) = (Mq hC).map (l ≫ w i).op m
+    show m'.app (op V) (l ≫ w i) = (Mq hC).map (l ≫ w i).op m
     exact yonedaEquiv_symm_app_apply m (op V) (l ≫ w i)
 
 /-- The 1-morphism of algebraic stacks `M i ⟶ M`. -/

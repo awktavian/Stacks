@@ -3,7 +3,6 @@ module
 public import StacksFrontier.Algebra.Homology.DerivedCategory.Basic
 public import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.Basic
 import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
 public import StacksFrontier.Homology.Tor.DerivedChangeOfRingsAdjunction
 public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
 public import StacksCore.Tactic.StacksAttribute
@@ -301,6 +300,8 @@ noncomputable def homologyMapToInjectiveEquiv
       have hmor₂ : (eqToHom hobj2'.symm ≫ T'.mor₂) ≫ eqToHom hobj3 = inc := by
         dsimp [T', Triangle.invRotate, inc]
         simp
+      have h2id : eqToHom hobj2'.symm ≫ eqToHom hobj2' = 𝟙 _ := by
+        simp
       have h3f : eqToHom hobj3 ≫ (eqToHom hobj3.symm ≫ fT) = fT := by
         simp
       let f : X ⟶ Y⟦i⟧ := e₂.inv ≫ eqToHom hobj3.symm ≫ fT
@@ -319,7 +320,8 @@ noncomputable def homologyMapToInjectiveEquiv
                 simp only [Category.assoc, h3f]
           _ = eqToHom hobj2'.symm ≫ gL' := by rw [hf]
           _ = gL := by
-                simp [gL']
+                dsimp [gL']
+                rw [← Category.assoc, h2id, Category.id_comp]
       have hcomp := hgL
       rw [← hf'] at hcomp
       change (H.shiftMap (incX ≫ f) a 0 (by dsimp [a]; omega)) ≫ eK.hom = _ at hcomp
@@ -436,7 +438,7 @@ theorem derivedExtRestrictionEquiv_postcomp
     calc
       _ = (shiftFunctor (DerivedCategory (ModuleCat.{max v uA uk} A)) i).map
             ((DerivedCategory.singleFunctor (ModuleCat.{max v uA uk} A) 0).map (S.map m)) := by
-          rw [Iso.inv_hom_id_map]; exact Category.comp_id _
+          rw [Iso.map_inv_hom_id]; exact Category.comp_id _
       _ = (shiftFunctor (DerivedCategory (ModuleCat.{max v uA uk} A)) i).map
             (e₀.inv ≫ R.map mK ≫ e₀.hom) :=
           congrArg ((shiftFunctor (DerivedCategory (ModuleCat.{max v uA uk} A)) i).map) h₀
@@ -527,28 +529,28 @@ private theorem adjunction_comp_right_mate
       rw [S.map_comp]
       simpa only [Functor.comp_map, Category.assoc] using congrArg
         (fun t => h ≫ S.map (a.unit.app Y) ≫ t) (e.hom.naturality ((a.homEquiv Y Z).symm q))
-  simp only [Category.assoc]
+  all_goals simp only [Category.assoc]
 
 /-- Ext into a field is the linear dual of the cohomology of canonical derived base change. -/
 @[stacks 07YK "equivalence"]
 public noncomputable def extIntoFieldEquivDualBaseChangeHomology
     {A : Type uA} {k : Type uk} [CommRing A] [Field k] (f : A →+* k)
     (E : DerivedCategory.Minus (ModuleCat.{max v uA uk} A)) (i : ℤ) :
-    DerivedCategory.Ext E.obj
+    DerivedCategory.Ext E.1
         ((DerivedCategory.singleFunctor (ModuleCat.{max v uA uk} A) 0).obj
           ((ModuleCat.restrictScalars f).obj (ModuleCat.of k (ULift.{max v uA} k)))) i ≃+
       ((DerivedCategory.homologyFunctor (ModuleCat.{max v uA uk} k) (-i)).obj
         ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{uA, uk, v}
-          f).functor.obj E.obj) ⟶ ModuleCat.of k (ULift.{max v uA} k)) :=
+          f).functor.obj E.1) ⟶ ModuleCat.of k (ULift.{max v uA} k)) :=
   by
    letI : Module.Injective k (ULift.{max v uA} k) :=
      Module.injective_of_isSemisimpleRing k _
    letI : CategoryTheory.Injective (ModuleCat.of k (ULift.{max v uA} k)) :=
      Module.injective_object_of_injective_module k _
-   exact (derivedExtRestrictionEquiv f E.obj i).trans
+   exact (derivedExtRestrictionEquiv f E.1 i).trans
     (homologyMapToInjectiveEquiv
       ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars
-        (f := f)).functor.obj E.obj)
+        (f := f)).functor.obj E.1)
       (ModuleCat.of k (ULift.{max v uA} k)) i)
 
 /-- The Ext/base-change duality equivalence respects the intrinsic scalar action of `k`. -/
@@ -556,7 +558,7 @@ public noncomputable def extIntoFieldEquivDualBaseChangeHomology
 public theorem extIntoFieldEquivDualBaseChangeHomology_smul
     {A : Type uA} {k : Type uk} [CommRing A] [Field k] (f : A →+* k)
     (E : DerivedCategory.Minus (ModuleCat.{max v uA uk} A)) (i : ℤ)
-    (x : k) (α : DerivedCategory.Ext E.obj
+    (x : k) (α : DerivedCategory.Ext E.1
       ((DerivedCategory.singleFunctor (ModuleCat.{max v uA uk} A) 0).obj
         ((ModuleCat.restrictScalars f).obj (ModuleCat.of k (ULift.{max v uA} k)))) i) :
   extIntoFieldEquivDualBaseChangeHomology f E i (x • α) =
@@ -583,8 +585,8 @@ public theorem extIntoFieldEquivDualBaseChangeHomology_smul
 public theorem extIntoFieldEquivDualBaseChangeHomology_naturality
     {A : Type uA} {k : Type uk} [CommRing A] [Field k] (f : A →+* k)
     (E E' : DerivedCategory.Minus (ModuleCat.{max v uA uk} A)) (i : ℤ)
-    (g : E'.obj ⟶ E.obj)
-    (α : DerivedCategory.Ext E.obj
+    (g : E'.1 ⟶ E.1)
+    (α : DerivedCategory.Ext E.1
       ((DerivedCategory.singleFunctor (ModuleCat.{max v uA uk} A) 0).obj
         ((ModuleCat.restrictScalars f).obj (ModuleCat.of k (ULift.{max v uA} k)))) i) :
     extIntoFieldEquivDualBaseChangeHomology f E' i (g ≫ α) =
@@ -604,25 +606,25 @@ public theorem extIntoFieldEquivDualBaseChangeHomology_restrictScalars
     [CommRing A] [CommRing B] [Field k] (f : A →+* B) (g : B →+* k)
     (E : DerivedCategory.Minus (ModuleCat.{max v uA uB uk} A))
     (F : DerivedCategory.Minus (ModuleCat.{max v uA uB uk} B))
-    (h : E.obj ⟶ (ModuleCat.restrictScalars f).mapDerivedCategory.obj F.obj) (i : ℤ)
-    (α : DerivedCategory.Ext F.obj
+    (h : E.1 ⟶ (ModuleCat.restrictScalars f).mapDerivedCategory.obj F.1) (i : ℤ)
+    (α : DerivedCategory.Ext F.1
       ((DerivedCategory.singleFunctor (ModuleCat.{max v uA uB uk} B) 0).obj
         ((ModuleCat.restrictScalars g).obj (ModuleCat.of k (ULift.{max v uA uB} k)))) i) :
     extIntoFieldEquivDualBaseChangeHomology.{uA, uk, max v uB} (g.comp f) E i
-        (extIntoFieldRestriction.{uA, uk, v, uB} f g E.obj F.obj h i α) =
+        (extIntoFieldRestriction.{uA, uk, v, uB} f g E.1 F.1 h i α) =
         (DerivedCategory.homologyFunctor (ModuleCat.{max v uA uB uk} k) (-i)).map
-        (derivedBaseChangeMap.{uA, uk, v, uB} f g E.obj F.obj h) ≫
+        (derivedBaseChangeMap.{uA, uk, v, uB} f g E.1 F.1 h) ≫
         extIntoFieldEquivDualBaseChangeHomology.{uB, uk, max v uA} g F i α :=
   by
     let : Module.Injective k (ULift.{max v uA uB} k) :=
       Module.injective_of_isSemisimpleRing k _
     let : CategoryTheory.Injective (ModuleCat.of k (ULift.{max v uA uB} k)) :=
       Module.injective_object_of_injective_module k _
-    let b := derivedBaseChangeMap.{uA, uk, v, uB} f g E.obj F.obj h
+    let b := derivedBaseChangeMap.{uA, uk, v, uB} f g E.1 F.1 h
     have hbridge :
-        derivedExtRestrictionEquiv.{uA, uk, max v uB} (g.comp f) E.obj i
-            (extIntoFieldRestriction f g E.obj F.obj h i α) =
-          b ≫ derivedExtRestrictionEquiv.{uB, uk, max v uA} g F.obj i α := by
+        derivedExtRestrictionEquiv.{uA, uk, max v uB} (g.comp f) E.1 i
+            (extIntoFieldRestriction f g E.1 F.1 h i α) =
+          b ≫ derivedExtRestrictionEquiv.{uB, uk, max v uA} g F.1 i α := by
       let K := ModuleCat.of k (ULift.{max v uA uB} k)
       let Y₀ := (DerivedCategory.singleFunctor (ModuleCat.{max v uA uB uk} k) 0).obj K
       let Y := Y₀⟦i⟧
@@ -656,7 +658,7 @@ public theorem extIntoFieldEquivDualBaseChangeHomology_restrictScalars
         (shiftFunctor _ i).mapIso ((G.mapDerivedCategorySingleFunctor 0).app K)
       let eh := (H.mapDerivedCategory.commShiftIso i).app Y₀ ≪≫
         (shiftFunctor _ i).mapIso ((H.mapDerivedCategorySingleFunctor 0).app K)
-      let q : F.obj ⟶ G.mapDerivedCategory.obj Y := α ≫ eg.inv
+      let q : F.1 ⟶ G.mapDerivedCategory.obj Y := α ≫ eg.inv
       let C := (CochainComplex.singleFunctor
         (ModuleCat.{max v uA uB uk} k) 0).obj K
       have hc :
@@ -668,7 +670,7 @@ public theorem extIntoFieldEquivDualBaseChangeHomology_restrictScalars
           (Functor.mapHomologicalComplexCompIso
               (ModuleCat.restrictScalarsComp f g).symm (ComplexShape.up ℤ)).hom.app C ≫
             (H.mapCochainComplexSingleFunctor 0).hom.app K := by
-        refine HomologicalComplex.hom_ext _ _ fun n => ?_
+        ext n
         by_cases hn : n = 0
         · subst n
           simp [Functor.mapCochainComplexSingleFunctor,
@@ -744,13 +746,13 @@ public theorem extIntoFieldEquivDualBaseChangeHomology_restrictScalars
           (ModuleCat.{max v uA uB uk} A) 0).inv.app (H.obj K)
         have hqc' := congrArg (fun t => P ≫ t ≫ z) hqc
         convert hqc' using 1 <;> simp only [P, z, Category.assoc] <;> try rfl
-        simp [Functor.mapHomologicalComplexCompIso]
-        simp only [H, C, ← Category.assoc, Iso.inv_hom_id_app]
-        simp only [Category.assoc]
-        simp []
-        simp [Functor.mapCochainComplexSingleFunctor,
+        all_goals simp [Functor.mapHomologicalComplexCompIso]
+        all_goals simp only [H, C, ← Category.assoc, Iso.inv_hom_id_app]
+        all_goals simp only [Category.assoc]
+        all_goals simp []
+        all_goals simp [Functor.mapCochainComplexSingleFunctor,
           HomologicalComplex.singleMapHomologicalComplex]
-        congr 1
+        all_goals congr 1
       have : NatTrans.CommShift e.hom ℤ := by
         let := hτ
         have hlift : ∀ (F : DerivedCategory (ModuleCat.{max v uA uB uk} k) ⥤
@@ -775,7 +777,7 @@ public theorem extIntoFieldEquivDualBaseChangeHomology_restrictScalars
         exact Stacks.DerivedCategoryComparisons.localization_liftNatTrans_commShift
           _ _ _ _ _ _ τ
       have hcoef :
-          extIntoFieldRestriction f g E.obj F.obj h i α ≫ eh.inv =
+          extIntoFieldRestriction f g E.1 F.1 h i α ≫ eh.inv =
             h ≫ S.mapDerivedCategory.map q ≫ e.hom.app Y := by
         let T := (DerivedCategory.singleFunctor (ModuleCat.{max v uA uB uk} B) 0).obj
           (G.obj K)
@@ -823,6 +825,7 @@ public theorem extIntoFieldEquivDualBaseChangeHomology_restrictScalars
           have hh : e.hom.app Y₀ ≫ uH.hom ≫ uH.inv = e.hom.app Y₀ := by
             simp []
           rw [hh]
+          try simp only [Category.assoc] at hs' ⊢
           dsimp only [Y₀, Functor.comp_obj] at hs' ⊢
           rw [hs']
           simp [Category.assoc]
@@ -835,22 +838,22 @@ public theorem extIntoFieldEquivDualBaseChangeHomology_restrictScalars
         B k _ _ g _ _ Dg.functor Dg.comparison Dg.isLeftDerived
       let agf := @derivedExtensionScalarsAdjunction.{uA, uk, max v uB}
         A k _ _ (g.comp f) _ _ Dgf.functor Dgf.comparison Dgf.isLeftDerived
-      change (agf.homEquiv E.obj Y).symm
-          (extIntoFieldRestriction f g E.obj F.obj h i α ≫ eh.inv) =
-        (agf.homEquiv E.obj (Dg.functor.obj F.obj)).symm
-          (h ≫ S.mapDerivedCategory.map (ag.unit.app F.obj) ≫
-            e.hom.app (Dg.functor.obj F.obj)) ≫
-          (ag.homEquiv F.obj Y).symm q
+      change (agf.homEquiv E.1 Y).symm
+          (extIntoFieldRestriction f g E.1 F.1 h i α ≫ eh.inv) =
+        (agf.homEquiv E.1 (Dg.functor.obj F.1)).symm
+          (h ≫ S.mapDerivedCategory.map (ag.unit.app F.1) ≫
+            e.hom.app (Dg.functor.obj F.1)) ≫
+          (ag.homEquiv F.1 Y).symm q
       rw [hcoef]
       exact adjunction_comp_right_mate ag agf e h q
     simp only [extIntoFieldEquivDualBaseChangeHomology, AddEquiv.trans_apply]
     rw [hbridge]
     exact homologyMapToInjectiveEquiv_naturality.{uk, max v uA uB uk}
       ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars
-        (f := g)).functor.obj F.obj)
+        (f := g)).functor.obj F.1)
       ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars
-        (f := g.comp f)).functor.obj E.obj)
+        (f := g.comp f)).functor.obj E.1)
       (ModuleCat.of k (ULift.{max v uA uB} k)) i b
-      (derivedExtRestrictionEquiv.{uB, uk, max v uA} g F.obj i α)
+      (derivedExtRestrictionEquiv.{uB, uk, max v uA} g F.1 i α)
 
 end DerivedCategory

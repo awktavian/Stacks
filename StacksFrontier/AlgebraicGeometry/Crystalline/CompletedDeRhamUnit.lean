@@ -52,13 +52,6 @@ No `@[stacks …]` attribute is placed: this is a step inside the proof of
 * [Stacks Project, Tag 07JC](https://stacks.math.columbia.edu/tag/07JC)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open DividedPowers
@@ -149,7 +142,8 @@ theorem differential_differential_unitConnection_toCompletedTensor
     differential p D Om wedge deRham D (unitConnection p D (Om 1) dmap hadd hmul) hleib (i + 1)
       (differential p D Om wedge deRham D (unitConnection p D (Om 1) dmap hadd hmul) hleib i
         (toCompletedTensor p D (Om i) D y)) = 0 := by
-  induction y using TensorProduct.inductionOn with
+  induction y using TensorProduct.induction_on with
+  | zero => simp
   | tmul m ω =>
     exact differential_differential_unitConnection_tmul p D Om wedge deRham dmap hadd hmul hleib
       hext hone hclosed i m ω

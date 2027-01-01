@@ -46,18 +46,18 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The tower of levels of `g⁻¹F` is the inverse image of the tower of levels of `F`**, for a
 morphism `g : X' ⟶ X` of the big étale site. -/
-public def LAdicSheaf.padicTowerInverseImageIso {X X' : B.Scheme} [IsNoetherian X.obj]
-    [IsNoetherian X'.obj] (g : X' ⟶ X)
+public def LAdicSheaf.padicTowerInverseImageIso {X X' : B.Scheme} [IsNoetherian X.1]
+    [IsNoetherian X'.1] (g : X' ⟶ X)
     (F : LAdicSheaf.{u, u + 1} B X ℓ) :
     LAdicSheaf.padicTower B X ℓ F ⋙ etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map g) ≅
       LAdicSheaf.padicTower B X' ℓ (LAdicSheaf.inverseImage g F) :=
@@ -75,9 +75,9 @@ public def LAdicSheaf.padicTowerInverseImageIso {X X' : B.Scheme} [IsNoetherian 
         exact (inferInstance : IsIso (padicLevelInverseImageIso B g ℓ n (F.level n)).hom))
   asIso α
 
-variable {X : B.Scheme} [IsNoetherian X.obj]
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
-  [QuasiCompact f]
+variable {X : B.Scheme} [IsNoetherian X.1]
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
@@ -96,18 +96,15 @@ lemma comp_trans_hom {𝒞 : Type*} [Category* 𝒞] {A₁ A₂ A₃ : 𝒞} (e�
     (h₂ : a₂ ≫ e₂.hom = e₂.hom ≫ a₃) : a₁ ≫ (e₁ ≪≫ e₂).hom = (e₁ ≪≫ e₂).hom ≫ a₃ := by
   rw [Iso.trans_hom, reassoc_of% h₁, h₂, Category.assoc]
 
-namespace LAdicSheaf
-
 /-- **Excision for the weights of `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)`.**  For an open immersion `j_U : U ⟶ X`
 with complementary closed immersion `i : Z ⟶ X`, compactified by the compactifications induced
 by `j`: if the complex roots, read along `ι`, of the characteristic polynomials of the geometric
 Frobenius on `Hⁱ_c(U_k̄, F|_U ⊗ ℚ_ℓ)` and on `Hⁱ_c(Z_k̄, F|_Z ⊗ ℚ_ℓ)` have absolute values
 `q' ^ (w / 2)` with `w ≤ b`, so do those on `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)`.  The groups
 `Hⁱ_c(X_k̄, j_{U!} F|_U,ₙ)` at the finite levels are assumed finite. -/
-public theorem
-    isCharpolyNormMixedOfWeightLE_rationalGeometricCompactlySupportedFrobenius_of_openClosed
-    (F : LAdicSheaf.{u, u + 1} B X ℓ) (i : ℤ) {U Z : B.Scheme} [IsNoetherian U.obj]
-    [IsNoetherian Z.obj] (jU : U ⟶ X) (iZ : Z ⟶ X) [IsOpenImmersion (B.inclusion.map jU)]
+public theorem LAdicSheaf.isCharpolyNormMixedOfWeightLE_rationalGeometricCompactlySupportedFrobenius_of_openClosed
+    (F : LAdicSheaf.{u, u + 1} B X ℓ) (i : ℤ) {U Z : B.Scheme} [IsNoetherian U.1]
+    [IsNoetherian Z.1] (jU : U ⟶ X) (iZ : Z ⟶ X) [IsOpenImmersion (B.inclusion.map jU)]
     [IsClosedImmersion (B.inclusion.map iZ)] [QuasiCompact (B.inclusion.map jU ≫ f)]
     (hij : Set.range (B.inclusion.map jU).base = (Set.range (B.inclusion.map iZ).base)ᶜ)
     (hfin : ∀ n, Finite ((compactSupportSheafCohomology ℤ_[ℓ] f j kbar i).obj
@@ -190,8 +187,6 @@ public theorem
     exact comp_trans_hom _ _ _ _ _
       (towerClosedPartCohomologyIso_hom_frobenius f j kbar p q hcard iZ' T i)
       (whiskerLeft_comp_isoWhiskerRight_hom eZ _)
-
-end LAdicSheaf
 
 end Stacks.EtaleCohomology
 

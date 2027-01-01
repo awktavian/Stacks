@@ -58,7 +58,7 @@ private theorem comparisonFunctor_oneHypercoverDense
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) :
     Functor.IsOneHypercoverDense.{0} (comparisonFunctor B S hS X)
-      (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS X.1)
       (SpacesEtale.topology B S hS X) := by
   let C := comparisonFunctor B S hS X
   let := comparisonFunctor_full B S hS X
@@ -76,7 +76,7 @@ private theorem comparisonFunctor_oneHypercoverDense
     p₁ := fun {_ _} _ => C.preimage p
     p₂ := fun {_ _} _ => C.preimage q
     w := fun {_ _} _ => by
-      change C.map _ ≫ a = C.map _ ≫ a
+      show C.map _ ≫ a = C.map _ ≫ a
       simpa only [C.map_preimage] using hpq.w
     mem₀ := ?_
     mem₁₀ := ?_ }⟩
@@ -90,8 +90,8 @@ private theorem comparisonFunctor_oneHypercoverDense
     · rintro ⟨⟩
       exact ⟨()⟩
   · intro i j Z p₁ p₂ hw
-    apply (SmallEtale.topology B S hS X.obj).superset_covering
-      (S := ⊤) _ ((SmallEtale.topology B S hS X.obj).top_mem Z)
+    apply (SmallEtale.topology B S hS X.1).superset_covering
+      (S := ⊤) _ ((SmallEtale.topology B S hS X.1).top_mem Z)
     intro Q r hr
     refine ⟨(), r ≫ C.preimage (hpq.lift (C.map p₁) (C.map p₂) hw), ?_, ?_⟩
     · apply C.map_injective
@@ -103,11 +103,11 @@ private theorem comparisonFunctor_oneHypercoverDense
 private def spacesModuleSections
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) :
-    Modules.{u, u} B S hS X.obj X.property ⥤
+    Modules.{u, u} B S hS X.1 X.2 ⥤
       Sheaf (SpacesEtale.topology B S hS X) AddCommGrpCat.{u} := by
   letI := comparisonFunctor_isContinuous B S hS X
   let R := (comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u}
-    (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS X.1)
     (SpacesEtale.topology B S hS X)
   letI : R.IsEquivalence := comparisonFunctor_sheafEquivalence B S hS X _
   exact SheafOfModules.toSheaf _ ⋙ R.inv
@@ -118,11 +118,11 @@ private def spacesModuleSectionsIso
     letI := comparisonFunctor_isContinuous B S hS X
     spacesModuleSections B S hS X ⋙
       (comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u}
-        (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS X.1)
         (SpacesEtale.topology B S hS X) ≅ SheafOfModules.toSheaf _ := by
   letI := comparisonFunctor_isContinuous B S hS X
   let R := (comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u}
-    (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS X.1)
     (SpacesEtale.topology B S hS X)
   letI : R.IsEquivalence := comparisonFunctor_sheafEquivalence B S hS X _
   exact Functor.isoWhiskerLeft (SheafOfModules.toSheaf _) R.asEquivalence.counitIso
@@ -130,11 +130,11 @@ private def spacesModuleSectionsIso
 private theorem spacesModuleSections_map_zero
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    (F G : Modules.{u, u} B S hS X.obj X.property) :
+    (F G : Modules.{u, u} B S hS X.1 X.2) :
     (spacesModuleSections B S hS X).map (0 : F ⟶ G) = 0 := by
   let := comparisonFunctor_isContinuous B S hS X
   let R := (comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u}
-    (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS X.1)
     (SpacesEtale.topology B S hS X)
   let : R.IsEquivalence := comparisonFunctor_sheafEquivalence B S hS X _
   apply R.map_injective
@@ -143,7 +143,7 @@ private theorem spacesModuleSections_map_zero
   apply (cancel_mono ((spacesModuleSectionsIso B S hS X).hom.app G)).1
   refine ((spacesModuleSectionsIso B S hS X).hom.naturality (0 : F ⟶ G)).trans ?_
   ext U s
-  change 0 = ((spacesModuleSectionsIso B S hS X).hom.app G).hom.app U 0
+  show 0 = ((spacesModuleSectionsIso B S hS X).hom.app G).hom.app U 0
   exact (map_zero _).symm
 
 /-- The zero map of `𝒪_X`-modules induces the zero map on sections over any object of the
@@ -151,7 +151,7 @@ spaces-étale site. -/
 private theorem spacesModuleSections_map_zero_app
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    (G : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS X.1 X.2)
     (A : SpacesEtale B S hS X)
     (x : ((spacesModuleSections B S hS X).obj G).obj.obj (op A)) :
     ((spacesModuleSections B S hS X).map (0 : G ⟶ G)).hom.app (op A) x = 0 := by
@@ -166,35 +166,34 @@ private def pushforwardSpacesSectionsIso
     letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
     ((smallEtaleRingedToposHom B S hS f).pushforwardModules) ⋙
       Sheaf.moduleSheafFunctor
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O)) ≅
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) ≅
     spacesModuleSections B S hS X ⋙
       sheafCompose (SpacesEtale.topology B S hS X) (forget AddCommGrpCat.{u}) ⋙
       (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
         (SpacesEtale.topology B S hS Y)
         (SpacesEtale.topology B S hS X) ⋙
       (comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.obj)
+        (SmallEtale.topology B S hS Y.1)
         (SpacesEtale.topology B S hS Y) := by
   letI := comparisonFunctor_isContinuous B S hS X
   letI := comparisonFunctor_isContinuous B S hS Y
   letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
-  let FX := sheafCompose (SmallEtale.topology B S hS X.obj)
+  let FX := sheafCompose (SmallEtale.topology B S hS X.1)
     (forget AddCommGrpCat.{u})
   let H := spacesModuleSections B S hS X ⋙
     sheafCompose (SpacesEtale.topology B S hS X) (forget AddCommGrpCat.{u})
   let RX := (comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-    (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS X.1)
     (SpacesEtale.topology B S hS X)
   let RX' := (comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-    (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS X.1)
     (SpacesEtale.topology B S hS X)
   let Q := (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
   let b := (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
     (SpacesEtale.topology B S hS Y)
     (SpacesEtale.topology B S hS X)
   let i : H ⋙ RX ≅ Sheaf.moduleSheafFunctor
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) :=
     Functor.isoWhiskerRight (spacesModuleSectionsIso B S hS X) FX
   exact (smallEtaleRingedToposHom B S hS f).pushforwardModulesUnderlyingIso ≪≫
     Functor.isoWhiskerRight i.symm Q ≪≫
@@ -208,7 +207,7 @@ private theorem exists_chart_cover
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
     (U : SpacesEtale B S hS X) :
-    ∃ (V W : SmallEtale B S hS X.obj)
+    ∃ (V W : SmallEtale B S hS X.1)
       (a : (comparisonFunctor B S hS X).obj V ⟶ U)
       (p q : (comparisonFunctor B S hS X).obj W ⟶ (comparisonFunctor B S hS X).obj V),
       Sieve.generate (Presieve.singleton a) ∈ SpacesEtale.topology B S hS X U ∧
@@ -250,7 +249,7 @@ private theorem range_of_restriction_mem_range
   have hcompat : F.obj.map p.op t = F.obj.map q.op t := by
     apply hm W
     simp only [← ConcreteCategory.comp_apply, m.hom.naturality]
-    change G.obj.map p.op (m.hom.app (op V) t) = G.obj.map q.op (m.hom.app (op V) t)
+    show G.obj.map p.op (m.hom.app (op V) t) = G.obj.map q.op (m.hom.app (op V) t)
     rw [ht]
     simpa only [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp] using
       congrArg (fun k : W ⟶ U => G.obj.map k.op s) hpq.w
@@ -269,8 +268,8 @@ private theorem range_of_restriction_mem_range
 private def spacesSectionsChartIso
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    (Q : SmallEtale B S hS X.obj) :
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    (Q : SmallEtale B S hS X.1) :
     ((spacesModuleSections B S hS X).obj F).obj.obj
         (op ((comparisonFunctor B S hS X).obj Q)) ≅
       F.val.presheaf.obj (op Q) := by
@@ -281,8 +280,8 @@ private def spacesSectionsChartIso
 private theorem spacesSectionsChartIso_naturality
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    {F G : Modules.{u, u} B S hS X.obj X.property} (m : F ⟶ G)
-    (Q : SmallEtale B S hS X.obj)
+    {F G : Modules.{u, u} B S hS X.1 X.2} (m : F ⟶ G)
+    (Q : SmallEtale B S hS X.1)
     (s : ((spacesModuleSections B S hS X).obj F).obj.obj
       (op ((comparisonFunctor B S hS X).obj Q))) :
     (spacesSectionsChartIso B S hS X G Q).hom
@@ -296,8 +295,8 @@ private theorem spacesSectionsChartIso_naturality
 private theorem spacesSectionsChartIso_map
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    {Q Q' : SmallEtale B S hS X.obj} (a : Q' ⟶ Q)
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    {Q Q' : SmallEtale B S hS X.1} (a : Q' ⟶ Q)
     (s : ((spacesModuleSections B S hS X).obj F).obj.obj
       (op ((comparisonFunctor B S hS X).obj Q))) :
     (spacesSectionsChartIso B S hS X F Q').hom
@@ -311,7 +310,7 @@ private theorem spacesSectionsChartIso_map
 private theorem spacesModuleSections_injective
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    {F G : Modules.{u, u} B S hS X.obj X.property} (m : F ⟶ G)
+    {F G : Modules.{u, u} B S hS X.1 X.2} (m : F ⟶ G)
     (hm : ∀ Q, Function.Injective (m.val.app (op Q)))
     (A : SpacesEtale B S hS X) :
     Function.Injective (((spacesModuleSections B S hS X).map m).hom.app (op A)) := by
@@ -379,22 +378,22 @@ private theorem range_pointsMap_pullback
     {X Y Z P : AlgebraicSpaces B S hS}
     {f : X ⟶ Y} {g : Z ⟶ Y} {p : P ⟶ X} {q : P ⟶ Z}
     (hsq : IsPullback p q f g) :
-    Set.range (pointsMap B S hS P.obj p.hom) =
-      (pointsMap B S hS X.obj f.hom) ⁻¹'
-        Set.range (pointsMap B S hS Z.obj g.hom) := by
+    Set.range (pointsMap B S hS P.1 p.hom) =
+      (pointsMap B S hS X.1 f.hom) ⁻¹'
+        Set.range (pointsMap B S hS Z.1 g.hom) := by
   ext x
   constructor
   · rintro ⟨w, rfl⟩
-    change pointsMap B S hS X.obj f.hom
-        (pointsMap B S hS P.obj p.hom w) ∈
-          Set.range (pointsMap B S hS Z.obj g.hom)
+    show pointsMap B S hS X.1 f.hom
+        (pointsMap B S hS P.1 p.hom w) ∈
+          Set.range (pointsMap B S hS Z.1 g.hom)
     have h := congrArg
-      (fun k : P ⟶ Y => pointsMap B S hS P.obj k.hom w) hsq.w
-    change pointsMap B S hS P.obj (p.hom ≫ f.hom) w =
-      pointsMap B S hS P.obj (q.hom ≫ g.hom) w at h
+      (fun k : P ⟶ Y => pointsMap B S hS P.1 k.hom w) hsq.w
+    change pointsMap B S hS P.1 (p.hom ≫ f.hom) w =
+      pointsMap B S hS P.1 (q.hom ≫ g.hom) w at h
     rw [pointsMap_comp B S hS _ p.hom f.hom,
       pointsMap_comp B S hS _ q.hom g.hom] at h
-    exact ⟨pointsMap B S hS P.obj q.hom w, h.symm⟩
+    exact ⟨pointsMap B S hS P.1 q.hom w, h.symm⟩
   · rintro ⟨z, hz⟩
     obtain ⟨w, _, hwp⟩ := exists_point_of_isPullback B S hS hsq.flip z x hz
     exact ⟨w, hwp⟩
@@ -432,47 +431,47 @@ private theorem etaleChart_comp_open
 private theorem chart_complement_pullback
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (T : Set (points B S hS Y.obj))
-    (W U : SmallEtale B S hS Y.obj) (i : U ⟶ W)
+    (T : Set (points B S hS Y.1))
+    (W U : SmallEtale B S hS Y.1) (i : U ⟶ W)
     (hiOpen : IsOpenImmersion B S hS (yoneda.map i.hom.left))
     (hi : Set.range (pointsMap B S hS _ (yoneda.map i.hom.left)) =
-      pointsMap B S hS _ W.obj.hom ⁻¹' Tᶜ)
-    (Q : SmallEtale B S hS X.obj)
+      pointsMap B S hS _ W.1.hom ⁻¹' Tᶜ)
+    (Q : SmallEtale B S hS X.1)
     (a : (comparisonFunctor B S hS X).obj Q ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS Y).obj W)) :
-    ∃ (E : SmallEtale B S hS X.obj) (e : E ⟶ Q)
+    ∃ (E : SmallEtale B S hS X.1) (e : E ⟶ Q)
       (b : (comparisonFunctor B S hS X).obj E ⟶
         (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS Y).obj U)),
       (comparisonFunctor B S hS X).map e ≫ a = b ≫
         (spacesBaseChange B S hS f).functor.map ((comparisonFunctor B S hS Y).map i) ∧
       Set.range (pointsMap B S hS _ (yoneda.map e.hom.left)) =
-        pointsMap B S hS _ Q.obj.hom ⁻¹'
-          (pointsMap B S hS X.obj f.hom ⁻¹' T)ᶜ := by
+        pointsMap B S hS _ Q.1.hom ⁻¹'
+          (pointsMap B S hS X.1 f.hom ⁻¹' T)ᶜ := by
   let KX := comparisonFunctor B S hS X
   let KY := comparisonFunctor B S hS Y
   let C := spacesBaseChange B S hS f
-  let g : Q.obj.left ⟶ W.obj.left :=
+  let g : Q.1.left ⟶ W.1.left :=
     yoneda.preimage (a.hom.left.hom ≫ (C.projection.app (KY.obj W)).hom)
   have hg : yoneda.map g = a.hom.left.hom ≫ (C.projection.app (KY.obj W)).hom :=
     yoneda.map_preimage _
-  have hc : yoneda.map g ≫ W.obj.hom = Q.obj.hom ≫ f.hom := by
+  have hc : yoneda.map g ≫ W.1.hom = Q.1.hom ≫ f.hom := by
     have h := congrArg (fun k => k.hom) (C.isPullback (KY.obj W)).w
-    change (C.projection.app (KY.obj W)).hom ≫ W.obj.hom =
-      (C.functor.obj (KY.obj W)).obj.hom.hom ≫ f.hom at h
-    have e1 : yoneda.map g ≫ W.obj.hom =
-        (a.hom.left.hom ≫ (C.projection.app (KY.obj W)).hom) ≫ W.obj.hom :=
-      congrArg (fun k => k ≫ W.obj.hom) hg
-    have e2 : (a.hom.left.hom ≫ (C.projection.app (KY.obj W)).hom) ≫ W.obj.hom =
-        a.hom.left.hom ≫ ((C.projection.app (KY.obj W)).hom ≫ W.obj.hom) :=
+    change (C.projection.app (KY.obj W)).hom ≫ W.1.hom =
+      (C.functor.obj (KY.obj W)).1.hom.hom ≫ f.hom at h
+    have e1 : yoneda.map g ≫ W.1.hom =
+        (a.hom.left.hom ≫ (C.projection.app (KY.obj W)).hom) ≫ W.1.hom :=
+      congrArg (fun k => k ≫ W.1.hom) hg
+    have e2 : (a.hom.left.hom ≫ (C.projection.app (KY.obj W)).hom) ≫ W.1.hom =
+        a.hom.left.hom ≫ ((C.projection.app (KY.obj W)).hom ≫ W.1.hom) :=
       Category.assoc _ _ _
-    have e3 : a.hom.left.hom ≫ ((C.projection.app (KY.obj W)).hom ≫ W.obj.hom) =
-        a.hom.left.hom ≫ ((C.functor.obj (KY.obj W)).obj.hom.hom ≫ f.hom) :=
+    have e3 : a.hom.left.hom ≫ ((C.projection.app (KY.obj W)).hom ≫ W.1.hom) =
+        a.hom.left.hom ≫ ((C.functor.obj (KY.obj W)).1.hom.hom ≫ f.hom) :=
       congrArg (fun k => a.hom.left.hom ≫ k) h
-    have e4 : a.hom.left.hom ≫ ((C.functor.obj (KY.obj W)).obj.hom.hom ≫ f.hom) =
-        (a.hom.left.hom ≫ (C.functor.obj (KY.obj W)).obj.hom.hom) ≫ f.hom :=
+    have e4 : a.hom.left.hom ≫ ((C.functor.obj (KY.obj W)).1.hom.hom ≫ f.hom) =
+        (a.hom.left.hom ≫ (C.functor.obj (KY.obj W)).1.hom.hom) ≫ f.hom :=
       (Category.assoc _ _ _).symm
-    have e5 : (a.hom.left.hom ≫ (C.functor.obj (KY.obj W)).obj.hom.hom) ≫ f.hom =
-        Q.obj.hom ≫ f.hom :=
+    have e5 : (a.hom.left.hom ≫ (C.functor.obj (KY.obj W)).1.hom.hom) ≫ f.hom =
+        Q.1.hom ≫ f.hom :=
       congrArg (fun k => k.hom ≫ f.hom) a.hom.w
     exact e1.trans (e2.trans (e3.trans (e4.trans e5)))
   let E₀ := pullback g i.hom.left
@@ -482,31 +481,32 @@ private theorem chart_complement_pullback
       (yoneda.map i.hom.left) := Functor.map_isPullback yoneda (IsPullback.of_hasPullback _ _)
   let ES : AlgebraicSpaces B S hS :=
     ⟨yoneda.obj E₀, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS E₀⟩
-  let pp : ES ⟶ (KX.obj Q).obj.left := ObjectProperty.homMk (yoneda.map p₀)
-  let qq : ES ⟶ (KY.obj U).obj.left := ObjectProperty.homMk (yoneda.map q₀)
-  let gg : (KX.obj Q).obj.left ⟶ (KY.obj W).obj.left := ObjectProperty.homMk (yoneda.map g)
+  let pp : ES ⟶ (KX.obj Q).1.left := ObjectProperty.homMk (yoneda.map p₀)
+  let qq : ES ⟶ (KY.obj U).1.left := ObjectProperty.homMk (yoneda.map q₀)
+  let gg : (KX.obj Q).1.left ⟶ (KY.obj W).1.left := ObjectProperty.homMk (yoneda.map g)
   have hsq : IsPullback pp qq gg ((KY.map i).hom.left) := by
     apply IsPullback.of_map_of_faithful (ObjectProperty.ι _)
     exact hpq
   have hpOpen := isOpenImmersion_of_isPullback B S hS hsq.flip hiOpen
-  let E : SmallEtale B S hS X.obj :=
-    ⟨CostructuredArrow.mk (yoneda.map p₀ ≫ Q.obj.hom),
-      etaleChart_comp_open B S hS _ _ hpOpen Q.property⟩
+  let E : SmallEtale B S hS X.1 :=
+    ⟨CostructuredArrow.mk (yoneda.map p₀ ≫ Q.1.hom),
+      etaleChart_comp_open B S hS _ _ hpOpen Q.2⟩
   let e : E ⟶ Q := ⟨CostructuredArrow.homMk p₀ rfl⟩
-  have hbcomm : qq ≫ (KY.obj U).obj.hom =
-      (KX.obj E).obj.hom ≫ f := by
+  have hbcomm : qq ≫ (KY.obj U).1.hom =
+      (KX.obj E).1.hom ≫ f := by
     apply ObjectProperty.hom_ext
-    change yoneda.map q₀ ≫ U.obj.hom = (yoneda.map p₀ ≫ Q.obj.hom) ≫ f.hom
+    show yoneda.map q₀ ≫ U.1.hom = (yoneda.map p₀ ≫ Q.1.hom) ≫ f.hom
     rw [Category.assoc, ← hc, ← Category.assoc, hpq.w, Category.assoc, i.hom.w]
+    simp
   let b : KX.obj E ⟶ C.functor.obj (KY.obj U) :=
-    ⟨Over.homMk ((C.isPullback (KY.obj U)).lift qq (KX.obj E).obj.hom hbcomm)
+    ⟨Over.homMk ((C.isPullback (KY.obj U)).lift qq (KX.obj E).1.hom hbcomm)
       ((C.isPullback (KY.obj U)).lift_snd _ _ _)⟩
   refine ⟨E, e, b, ?_, ?_⟩
   · apply ObjectProperty.hom_ext
     apply Over.OverMorphism.ext
     apply (C.isPullback (KY.obj W)).hom_ext
     · have hn := C.projection.naturality (KY.map i)
-      change pp ≫ a.hom.left ≫ C.projection.app (KY.obj W) =
+      show pp ≫ a.hom.left ≫ C.projection.app (KY.obj W) =
         b.hom.left ≫ (C.functor.map (KY.map i)).hom.left ≫ C.projection.app (KY.obj W)
       change (C.functor.map (KY.map i)).hom.left ≫ C.projection.app (KY.obj W) =
         C.projection.app (KY.obj U) ≫ (KY.map i).hom.left at hn
@@ -519,7 +519,7 @@ private theorem chart_complement_pullback
         ((congrArg (fun k => yoneda.map p₀ ≫ k) hg).symm.trans hpq.w)
     · exact (KX.map e ≫ a).hom.w.trans (b ≫ C.functor.map (KY.map i)).hom.w.symm
   · have hr := range_pointsMap_pullback B S hS hsq
-    change Set.range (pointsMap B S hS _ (yoneda.map p₀)) = _
+    show Set.range (pointsMap B S hS _ (yoneda.map p₀)) = _
     change Set.range (pointsMap B S hS _ (yoneda.map p₀)) =
       pointsMap B S hS _ (yoneda.map g) ⁻¹'
         Set.range (pointsMap B S hS _ (yoneda.map i.hom.left)) at hr
@@ -532,45 +532,45 @@ private theorem chart_complement_pullback
 private theorem range_submodule_inclusion
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    (M : Modules B S hS X.obj X.property) (N : M.Submodule)
-    (U : SmallEtale B S hS X.obj) :
+    (M : Modules B S hS X.1 X.2) (N : M.Submodule)
+    (U : SmallEtale B S hS X.1) :
     Set.range ((N.ι).val.app (op U)) =
       {s : ↑(M.val.obj (op U)) | s ∈ N.toSubmodule.obj (op U)} := by
   ext s
   constructor
   · rintro ⟨t, rfl⟩
-    exact t.property
+    exact t.2
   · exact fun hs => ⟨⟨s, hs⟩, rfl⟩
 
 private theorem range_supportedSectionsSubmodule
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS X.obj))
-    (F : Modules B S hS X.obj X.property)
-    (W : SmallEtale B S hS X.obj) :
-    Set.range (((supportedSectionsSubmodule B S hS X.obj X.property T F).ι).val.app
+    (T : Set (points B S hS X.1))
+    (F : Modules B S hS X.1 X.2)
+    (W : SmallEtale B S hS X.1) :
+    Set.range (((supportedSectionsSubmodule B S hS X.1 X.2 T F).ι).val.app
       (op W)) =
     {s : ↑(F.val.obj (op W)) |
-      SectionSupportedIn B S hS X.obj X.property T F W s} := by
+      SectionSupportedIn B S hS X.1 X.2 T F W s} := by
   rw [range_submodule_inclusion B S hS X F _ W]
   ext s
-  exact (supportedSectionsSubmoduleData B S hS X.obj X.property T F).property W s
+  exact (supportedSectionsSubmoduleData B S hS X.1 X.2 T F).2 W s
 
 private theorem spaces_supported_range_iff
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS X.obj))
-    (F : Modules.{u, u} B S hS X.obj X.property)
+    (T : Set (points B S hS X.1))
+    (F : Modules.{u, u} B S hS X.1 X.2)
     (A : SpacesEtale B S hS X)
     (s : ((spacesModuleSections B S hS X).obj F).obj.obj (op A)) :
     s ∈ Set.range (((spacesModuleSections B S hS X).map
-      (supportedSectionsSubmodule B S hS X.obj X.property T F).ι).hom.app (op A)) ↔
-    ∀ (Q : SmallEtale B S hS X.obj)
+      (supportedSectionsSubmodule B S hS X.1 X.2 T F).ι).hom.app (op A)) ↔
+    ∀ (Q : SmallEtale B S hS X.1)
       (a : (comparisonFunctor B S hS X).obj Q ⟶ A),
-      SectionSupportedIn B S hS X.obj X.property T F Q
+      SectionSupportedIn B S hS X.1 X.2 T F Q
         ((spacesSectionsChartIso B S hS X F Q).hom
           (((spacesModuleSections B S hS X).obj F).obj.map a.op s)) := by
-  let N := supportedSectionsSubmodule B S hS X.obj X.property T F
+  let N := supportedSectionsSubmodule B S hS X.1 X.2 T F
   let H := spacesModuleSections B S hS X
   have hm (Q) : Function.Injective (N.ι.val.app (op Q)) := Subtype.val_injective
   constructor
@@ -580,15 +580,15 @@ private theorem spaces_supported_range_iff
         (H.map N.ι).hom.app (op ((comparisonFunctor B S hS X).obj Q))
           ((H.obj N.toSheafOfModules).obj.map a.op t) := hnat.symm
     rw [hnat', spacesSectionsChartIso_naturality]
-    exact (supportedSectionsSubmoduleData B S hS X.obj X.property T F).property Q _ |>.mp
+    exact (supportedSectionsSubmoduleData B S hS X.1 X.2 T F).2 Q _ |>.mp
       ((spacesSectionsChartIso B S hS X N.toSheafOfModules Q).hom
-        ((H.obj N.toSheafOfModules).obj.map a.op t)).property
+        ((H.obj N.toSheafOfModules).obj.map a.op t)).2
   · intro hs
     obtain ⟨Q, Q', a, p, q, ha, hpq⟩ := exists_chart_cover B S hS X A
     apply range_of_restriction_mem_range (H.map N.ι)
       (spacesModuleSections_injective B S hS X N.ι hm) a p q ha hpq
     have ht := hs Q a
-    change _ ∈ {s | SectionSupportedIn B S hS X.obj X.property T F Q s} at ht
+    change _ ∈ {s | SectionSupportedIn B S hS X.1 X.2 T F Q s} at ht
     rw [← range_supportedSectionsSubmodule B S hS X T F Q] at ht
     obtain ⟨t, ht⟩ := ht
     refine ⟨(spacesSectionsChartIso B S hS X N.toSheafOfModules Q).inv t, ?_⟩
@@ -604,167 +604,166 @@ private theorem spaces_supported_range_iff
 private theorem supportedOn_iff_zeroOnOpenChart
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : AlgebraicSpaces B S hS}
-    (T : Set (points B S hS X.obj))
-    (F : Modules B S hS X.obj X.property)
-    (W U : SmallEtale B S hS X.obj) (i : U ⟶ W)
+    (T : Set (points B S hS X.1))
+    (F : Modules B S hS X.1 X.2)
+    (W U : SmallEtale B S hS X.1) (i : U ⟶ W)
     (s : F.val.obj (op W))
     (hi : Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))
-      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map i))) =
+      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
+      (yoneda.map ((SmallEtale.toOver B S hS X.1).map i))) =
       (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) W.obj.hom) ⁻¹' Tᶜ) :
-    SectionSupportedIn B S hS X.obj X.property T F W s ↔
+        (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) W.1.hom) ⁻¹' Tᶜ) :
+    SectionSupportedIn B S hS X.1 X.2 T F W s ↔
       F.val.map i.op s = 0 := by
-  let H : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat :=
+  let H : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat :=
     (SheafOfModules.toSheaf
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O))).obj F
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).obj F
   let sH : H.obj.obj (op W) := s
-  let Z := largestOpenZeroLocus B S hS X.obj H W sH
+  let Z := largestOpenZeroLocus B S hS X.1 H W sH
   let : TopologicalSpace (points B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W))) :=
+      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W))) :=
     pointTopology B S hS _
-  change supportOfSection B S hS X.obj H W sH ⊆
+  show supportOfSection B S hS X.1 H W sH ⊆
         (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) W.obj.hom) ⁻¹' T ↔ _
+          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) W.1.hom) ⁻¹' T ↔ _
   have hmap : (F.val.map i.op) s = H.obj.map i.op sH := rfl
-  have hzero : F.val.map i.op s = 0 ↔ ImageInOpen B S hS X.obj Z.carrier i := by
+  have hzero : F.val.map i.op s = 0 ↔ ImageInOpen B S hS X.1 Z.1 i := by
     rw [hmap]
-    exact largestOpenZeroLocus_restrict_iff B S hS X.obj H W sH U i
+    exact largestOpenZeroLocus_restrict_iff B S hS X.1 H W sH U i
   constructor
   · intro hs
     apply hzero.mpr
     intro y
     have hpoint : pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))
-        (yoneda.map ((SmallEtale.toOver B S hS X.obj).map i)) y ∈
+        (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
+        (yoneda.map ((SmallEtale.toOver B S hS X.1).map i)) y ∈
         Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))
-          (yoneda.map ((SmallEtale.toOver B S hS X.obj).map i))) := ⟨y, rfl⟩
+          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
+          (yoneda.map ((SmallEtale.toOver B S hS X.1).map i))) := ⟨y, rfl⟩
     rw [hi] at hpoint
     have hyZ : pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))
-        (yoneda.map ((SmallEtale.toOver B S hS X.obj).map i)) y ∈ Z.carrier := by
+        (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
+        (yoneda.map ((SmallEtale.toOver B S hS X.1).map i)) y ∈ Z.1 := by
       by_contra hz
       have hsupp : pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))
-          (yoneda.map ((SmallEtale.toOver B S hS X.obj).map i)) y ∈
-            supportOfSection B S hS X.obj H W sH := by
+          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
+          (yoneda.map ((SmallEtale.toOver B S hS X.1).map i)) y ∈
+            supportOfSection B S hS X.1 H W sH := by
         simpa [supportOfSection] using hz
       exact hpoint (hs hsupp)
     exact hyZ
   · intro hz x hx
     by_contra hxT
     have hxrange : x ∈ Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))
-        (yoneda.map ((SmallEtale.toOver B S hS X.obj).map i))) := by
+        (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
+        (yoneda.map ((SmallEtale.toOver B S hS X.1).map i))) := by
       rw [hi]
       exact hxT
     rcases hxrange with ⟨y, hy⟩
     have hyZ := hzero.mp hz y
-    have hxZ : x ∈ Z.carrier := by simpa [← hy] using hyZ
-    have hxnotZ : x ∉ Z.carrier := by
+    have hxZ : x ∈ Z.1 := by simpa [← hy] using hyZ
+    have hxnotZ : x ∉ Z.1 := by
       simpa [supportOfSection] using hx
     exact hxnotZ hxZ
 
 private theorem sectionSupportedIn_iff_restrict_eq_zero
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS X.obj))
-    (hT : @IsClosed _ (pointTopology B S hS X.obj) T)
-    (F : Modules B S hS X.obj X.property)
-    (W : SmallEtale B S hS X.obj) (s : F.val.obj (op W)) :
-    SectionSupportedIn B S hS X.obj X.property T F W s ↔
-      ∀ (U : SmallEtale B S hS X.obj) (i : U ⟶ W),
-        ImageInOpen B S hS X.obj
-          (pointsMap B S hS _ W.obj.hom ⁻¹' Tᶜ) i →
+    (T : Set (points B S hS X.1))
+    (hT : @IsClosed _ (pointTopology B S hS X.1) T)
+    (F : Modules B S hS X.1 X.2)
+    (W : SmallEtale B S hS X.1) (s : F.val.obj (op W)) :
+    SectionSupportedIn B S hS X.1 X.2 T F W s ↔
+      ∀ (U : SmallEtale B S hS X.1) (i : U ⟶ W),
+        ImageInOpen B S hS X.1
+          (pointsMap B S hS _ W.1.hom ⁻¹' Tᶜ) i →
         F.val.map i.op s = 0 := by
   classical
   let H := (SheafOfModules.toSheaf _).obj F
-  let A := (SmallEtale.toOver B S hS X.obj).obj W
-  let := pointTopology B S hS X.obj
+  let A := (SmallEtale.toOver B S hS X.1).obj W
+  let := pointTopology B S hS X.1
   let := pointTopology B S hS (yoneda.obj A)
   let O : TopologicalSpace.Opens (points B S hS (yoneda.obj A)) :=
-    ⟨pointsMap B S hS _ W.obj.hom ⁻¹' Tᶜ,
+    ⟨pointsMap B S hS _ W.1.hom ⁻¹' Tᶜ,
       hT.isOpen_compl.preimage ((pointTopologyFamily B S hS).continuous
-        (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS A) X.property W.obj.hom)⟩
-  let Z := largestOpenZeroLocus B S hS X.obj H W s
+        (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS A) X.2 W.1.hom)⟩
+  let Z := largestOpenZeroLocus B S hS X.1 H W s
   constructor
   · intro hs U i hi
-    apply (largestOpenZeroLocus_restrict_iff B S hS X.obj H W s U i).2
+    apply (largestOpenZeroLocus_restrict_iff B S hS X.1 H W s U i).2
     intro x
     by_contra hx
     exact hi x (hs hx)
   · intro hs x hx
     by_contra hxt
-    exact hx (largestOpenZeroLocus_maximal B S hS X.obj H W s O hs hxt)
+    exact hx (largestOpenZeroLocus_maximal B S hS X.1 H W s O hs hxt)
 
 private theorem chart_over_complement
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (T : Set (points B S hS Y.obj))
-    (W U : SmallEtale B S hS Y.obj) (i : U ⟶ W)
+    (T : Set (points B S hS Y.1))
+    (W U : SmallEtale B S hS Y.1) (i : U ⟶ W)
     (hi : Set.range (pointsMap B S hS _ (yoneda.map i.hom.left)) =
-      pointsMap B S hS _ W.obj.hom ⁻¹' Tᶜ)
-    (Q : SmallEtale B S hS X.obj)
+      pointsMap B S hS _ W.1.hom ⁻¹' Tᶜ)
+    (Q : SmallEtale B S hS X.1)
     (b : (comparisonFunctor B S hS X).obj Q ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS Y).obj U))
-    (x : points B S hS (yoneda.obj Q.obj.left)) :
-    pointsMap B S hS _ Q.obj.hom x ∈
-      (pointsMap B S hS X.obj f.hom ⁻¹' T)ᶜ := by
+    (x : points B S hS (yoneda.obj Q.1.left)) :
+    pointsMap B S hS _ Q.1.hom x ∈
+      (pointsMap B S hS X.1 f.hom ⁻¹' T)ᶜ := by
   let C := spacesBaseChange B S hS f
   let V := (comparisonFunctor B S hS Y).obj U
-  have hU (z : points B S hS (yoneda.obj U.obj.left)) :
-      pointsMap B S hS _ U.obj.hom z ∈ Tᶜ := by
+  have hU (z : points B S hS (yoneda.obj U.1.left)) :
+      pointsMap B S hS _ U.1.hom z ∈ Tᶜ := by
     have hz : pointsMap B S hS _ (yoneda.map i.hom.left) z ∈
-        pointsMap B S hS _ W.obj.hom ⁻¹' Tᶜ := by
+        pointsMap B S hS _ W.1.hom ⁻¹' Tᶜ := by
       rw [← hi]
       exact ⟨z, rfl⟩
-    have hw : yoneda.map i.hom.left ≫ W.obj.hom = U.obj.hom := by simp
+    have hw : yoneda.map i.hom.left ≫ W.1.hom = U.1.hom := by simp
     rw [← hw, pointsMap_comp]
     exact hz
-  have hc : Q.obj.hom ≫ f.hom =
-      b.hom.left.hom ≫ (C.projection.app V).hom ≫ U.obj.hom := by
+  have hc : Q.1.hom ≫ f.hom =
+      b.hom.left.hom ≫ (C.projection.app V).hom ≫ U.1.hom := by
     have h := congrArg (fun k => k.hom) (C.isPullback V).w
-    change (C.projection.app V).hom ≫ U.obj.hom =
-      (C.functor.obj V).obj.hom.hom ≫ f.hom at h
+    change (C.projection.app V).hom ≫ U.1.hom =
+      (C.functor.obj V).1.hom.hom ≫ f.hom at h
     rw [h, ← Category.assoc]
     exact (congrArg (fun k => k.hom ≫ f.hom) b.hom.w).symm
-  have key : pointsMap B S hS _ (Q.obj.hom ≫ f.hom) x =
-      pointsMap B S hS _ (b.hom.left.hom ≫ (C.projection.app V).hom ≫ U.obj.hom) x :=
+  have key : pointsMap B S hS _ (Q.1.hom ≫ f.hom) x =
+      pointsMap B S hS _ (b.hom.left.hom ≫ (C.projection.app V).hom ≫ U.1.hom) x :=
     congrArg (fun k => pointsMap B S hS _ k x) hc
-  have hl : pointsMap B S hS _ (Q.obj.hom ≫ f.hom) x =
-      pointsMap B S hS X.obj f.hom (pointsMap B S hS _ Q.obj.hom x) :=
-    congrFun (pointsMap_comp B S hS _ Q.obj.hom f.hom) x
-  have hr : pointsMap B S hS _ (b.hom.left.hom ≫ (C.projection.app V).hom ≫ U.obj.hom) x =
-      pointsMap B S hS _ ((C.projection.app V).hom ≫ U.obj.hom)
+  have hl : pointsMap B S hS _ (Q.1.hom ≫ f.hom) x =
+      pointsMap B S hS X.1 f.hom (pointsMap B S hS _ Q.1.hom x) :=
+    congrFun (pointsMap_comp B S hS _ Q.1.hom f.hom) x
+  have hr : pointsMap B S hS _ (b.hom.left.hom ≫ (C.projection.app V).hom ≫ U.1.hom) x =
+      pointsMap B S hS _ ((C.projection.app V).hom ≫ U.1.hom)
         (pointsMap B S hS _ b.hom.left.hom x) :=
     congrFun (pointsMap_comp B S hS _ b.hom.left.hom
-      ((C.projection.app V).hom ≫ U.obj.hom)) x
-  have hr2 : pointsMap B S hS _ ((C.projection.app V).hom ≫ U.obj.hom)
+      ((C.projection.app V).hom ≫ U.1.hom)) x
+  have hr2 : pointsMap B S hS _ ((C.projection.app V).hom ≫ U.1.hom)
         (pointsMap B S hS _ b.hom.left.hom x) =
-      pointsMap B S hS _ U.obj.hom
+      pointsMap B S hS _ U.1.hom
         (pointsMap B S hS _ (C.projection.app V).hom
           (pointsMap B S hS _ b.hom.left.hom x)) :=
-    congrFun (pointsMap_comp B S hS _ (C.projection.app V).hom U.obj.hom) _
-  change pointsMap B S hS X.obj f.hom
-    (pointsMap B S hS _ Q.obj.hom x) ∈ Tᶜ
+    congrFun (pointsMap_comp B S hS _ (C.projection.app V).hom U.1.hom) _
+  show pointsMap B S hS X.1 f.hom
+    (pointsMap B S hS _ Q.1.hom x) ∈ Tᶜ
   rw [← hl, key, hr, hr2]
   exact hU _
 
 private theorem spaces_supported_range_eq_zero
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (T : Set (points B S hS Y.obj))
-    (hT : @IsClosed _ (pointTopology B S hS Y.obj) T)
-    (F : Modules B S hS X.obj X.property)
-    (W U : SmallEtale B S hS Y.obj) (i : U ⟶ W)
+    (T : Set (points B S hS Y.1))
+    (hT : @IsClosed _ (pointTopology B S hS Y.1) T)
+    (F : Modules B S hS X.1 X.2)
+    (W U : SmallEtale B S hS Y.1) (i : U ⟶ W)
     (hiOpen : IsOpenImmersion B S hS (yoneda.map i.hom.left))
     (hi : Set.range (pointsMap B S hS _ (yoneda.map i.hom.left)) =
-      pointsMap B S hS _ W.obj.hom ⁻¹' Tᶜ) :
+      pointsMap B S hS _ W.1.hom ⁻¹' Tᶜ) :
     Set.range (((spacesModuleSections B S hS X).map
-      (supportedSectionsSubmodule B S hS X.obj X.property
-        (pointsMap B S hS X.obj f.hom ⁻¹' T) F).ι).hom.app
+      (supportedSectionsSubmodule B S hS X.1 X.2
+        (pointsMap B S hS X.1 f.hom ⁻¹' T) F).ι).hom.app
           (op ((spacesBaseChange B S hS f).functor.obj
             ((comparisonFunctor B S hS Y).obj W)))) =
       {s | ((spacesModuleSections B S hS X).obj F).obj.map
@@ -773,11 +772,11 @@ private theorem spaces_supported_range_eq_zero
   let C := spacesBaseChange B S hS f
   let K := comparisonFunctor B S hS Y
   let H := (spacesModuleSections B S hS X).obj F
-  let Tx := pointsMap B S hS X.obj f.hom ⁻¹' T
-  let := pointTopology B S hS X.obj
-  let := pointTopology B S hS Y.obj
-  have hTx : @IsClosed _ (pointTopology B S hS X.obj) Tx :=
-    hT.preimage ((pointTopologyFamily B S hS).continuous X.property Y.property f.hom)
+  let Tx := pointsMap B S hS X.1 f.hom ⁻¹' T
+  let := pointTopology B S hS X.1
+  let := pointTopology B S hS Y.1
+  have hTx : @IsClosed _ (pointTopology B S hS X.1) Tx :=
+    hT.preimage ((pointTopologyFamily B S hS).continuous X.2 Y.2 f.hom)
   ext s
   rw [spaces_supported_range_iff]
   constructor
@@ -789,8 +788,8 @@ private theorem spaces_supported_range_eq_zero
     have hz := (sectionSupportedIn_iff_restrict_eq_zero B S hS X Tx hTx F Q _).mp hsup
       Q (𝟙 Q) (by
         intro x
-        change pointsMap B S hS _ (yoneda.map (𝟙 Q.obj.left)) x ∈
-          pointsMap B S hS _ Q.obj.hom ⁻¹' Txᶜ
+        show pointsMap B S hS _ (yoneda.map (𝟙 Q.1.left)) x ∈
+          pointsMap B S hS _ Q.1.hom ⁻¹' Txᶜ
         rw [yoneda.map_id, pointsMap_id]
         exact chart_over_complement B S hS f T W U i hi Q b x)
     change F.val.presheaf.map (𝟙 (op Q)) _ = 0 at hz
@@ -819,47 +818,47 @@ private theorem spaces_supported_range_eq_zero
 private theorem exists_openSubchart
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    (W : SmallEtale B S hS X.obj)
+    (W : SmallEtale B S hS X.1)
     (O : Set (points B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W))))
+      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W))))
     (hO : @IsOpen _ (pointTopology B S hS _) O) :
-    ∃ (U : SmallEtale B S hS X.obj) (i : U ⟶ W),
+    ∃ (U : SmallEtale B S hS X.1) (i : U ⟶ W),
       IsOpenImmersion B S hS (yoneda.map i.hom.left) ∧
       Set.range (pointsMap B S hS _
-        (yoneda.map ((SmallEtale.toOver B S hS X.obj).map i))) = O := by
+        (yoneda.map ((SmallEtale.toOver B S hS X.1).map i))) = O := by
   classical
-  let A := (SmallEtale.toOver B S hS X.obj).obj W
+  let A := (SmallEtale.toOver B S hS X.1).obj W
   let hA := AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS A
   let := pointTopology B S hS (yoneda.obj A)
   let e := openSubspacesOrderIso B S hS (yoneda.obj A) hA
   let V := e.symm ⟨O, hO⟩
-  have hV : Set.range (pointsMap B S hS V.val.toFunctor V.val.ι) = O := by
+  have hV : Set.range (pointsMap B S hS V.1.toFunctor V.1.ι) = O := by
     rw [← openSubspacesOrderIso_apply B S hS
       (yoneda.obj A) hA V]
-    exact congrArg (fun z : TopologicalSpace.Opens _ => z.carrier) (e.apply_symm_apply ⟨O, hO⟩)
-  obtain ⟨C, q, p, hpq⟩ := V.property.2.rep (𝟙 (yoneda.obj A))
+    exact congrArg (fun z : TopologicalSpace.Opens _ => z.1) (e.apply_symm_apply ⟨O, hO⟩)
+  obtain ⟨C, q, p, hpq⟩ := V.2.2.rep (𝟙 (yoneda.obj A))
   let AS : AlgebraicSpaces B S hS := ⟨yoneda.obj A, hA⟩
   let CS : AlgebraicSpaces B S hS :=
     ⟨yoneda.obj C, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS C⟩
-  let VS : AlgebraicSpaces B S hS := ⟨V.val.toFunctor, V.property.1⟩
+  let VS : AlgebraicSpaces B S hS := ⟨V.1.toFunctor, V.2.1⟩
   let q' : CS ⟶ AS := ObjectProperty.homMk (yoneda.map q)
   let p' : CS ⟶ VS := ObjectProperty.homMk p
-  let j : VS ⟶ AS := ObjectProperty.homMk V.val.ι
+  let j : VS ⟶ AS := ObjectProperty.homMk V.1.ι
   have hsq : IsPullback q' p' (𝟙 AS) j := by
     apply IsPullback.of_map_of_faithful (ObjectProperty.ι _)
     exact hpq.flip
   have hq : IsOpenImmersion B S hS (yoneda.map q) :=
-    isOpenImmersion_of_isPullback B S hS hsq.flip V.property.2
-  let U : SmallEtale B S hS X.obj :=
-    ⟨CostructuredArrow.mk (yoneda.map q ≫ W.obj.hom),
-      etaleChart_comp_open B S hS _ _ hq W.property⟩
+    isOpenImmersion_of_isPullback B S hS hsq.flip V.2.2
+  let U : SmallEtale B S hS X.1 :=
+    ⟨CostructuredArrow.mk (yoneda.map q ≫ W.1.hom),
+      etaleChart_comp_open B S hS _ _ hq W.2⟩
   let i : U ⟶ W := ⟨CostructuredArrow.homMk q (by rfl)⟩
   refine ⟨U, i, hq, ?_⟩
   have h := range_pointsMap_pullback B S hS hsq
-  change Set.range (pointsMap B S hS (yoneda.obj C) (yoneda.map q)) = O
+  show Set.range (pointsMap B S hS (yoneda.obj C) (yoneda.map q)) = O
   change Set.range (pointsMap B S hS (yoneda.obj C) (yoneda.map q)) =
     pointsMap B S hS (yoneda.obj A) (𝟙 _) ⁻¹'
-      Set.range (pointsMap B S hS V.val.toFunctor V.val.ι) at h
+      Set.range (pointsMap B S hS V.1.toFunctor V.1.ι) at h
   simpa only [pointsMap_id, Set.preimage_id, hV] using h
 
 /-- The component of `AlgebraicGeometry.Space.pushforwardSpacesSectionsIso` over an étale chart
@@ -868,7 +867,7 @@ inverse image of `Q` on the spaces-étale site. -/
 private def pushforwardChartComparison
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS X.obj X.property) (Q : SmallEtale B S hS Y.obj) :
+    (G : Modules.{u, u} B S hS X.1 X.2) (Q : SmallEtale B S hS Y.1) :
     letI := comparisonFunctor_isContinuous B S hS Y
     letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
     (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj G).val.obj (op Q) →
@@ -883,7 +882,7 @@ private def pushforwardChartComparison
 private theorem pushforwardChartComparison_bijective
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS X.obj X.property) (Q : SmallEtale B S hS Y.obj) :
+    (G : Modules.{u, u} B S hS X.1 X.2) (Q : SmallEtale B S hS Y.1) :
     Function.Bijective (pushforwardChartComparison B S hS f G Q) := by
   let := comparisonFunctor_isContinuous B S hS Y
   let := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
@@ -894,8 +893,8 @@ private theorem pushforwardChartComparison_bijective
 private theorem pushforwardChartComparison_naturality
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {G G' : Modules.{u, u} B S hS X.obj X.property} (m : G ⟶ G')
-    (Q : SmallEtale B S hS Y.obj)
+    {G G' : Modules.{u, u} B S hS X.1 X.2} (m : G ⟶ G')
+    (Q : SmallEtale B S hS Y.1)
     (t : (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj G).val.obj (op Q)) :
     pushforwardChartComparison B S hS f G' Q
         ((((smallEtaleRingedToposHom B S hS f).pushforwardModules).map m).val.app (op Q) t) =
@@ -912,7 +911,7 @@ private theorem pushforwardChartComparison_naturality
 private theorem pushforwardChartComparison_zero
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS X.obj X.property) (Q : SmallEtale B S hS Y.obj) :
+    (G : Modules.{u, u} B S hS X.1 X.2) (Q : SmallEtale B S hS Y.1) :
     pushforwardChartComparison B S hS f G Q 0 = 0 :=
   have hzero : (((smallEtaleRingedToposHom B S hS f).pushforwardModules).map
       (0 : G ⟶ G)).val.app (op Q) 0 = 0 := map_zero _
@@ -925,8 +924,8 @@ the target. -/
 private theorem pushforwardChartComparison_restrict
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS X.obj X.property)
-    {Q Q' : SmallEtale B S hS Y.obj} (i : Q' ⟶ Q)
+    (G : Modules.{u, u} B S hS X.1 X.2)
+    {Q Q' : SmallEtale B S hS Y.1} (i : Q' ⟶ Q)
     (s : (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj G).val.obj (op Q)) :
     pushforwardChartComparison B S hS f G Q'
         ((((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj G).val.map i.op s) =
@@ -945,8 +944,8 @@ direct image of the source exactly when its comparison image comes from the sour
 private theorem pushforwardChartComparison_mem_range_iff
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {G G' : Modules.{u, u} B S hS X.obj X.property} (m : G ⟶ G')
-    (Q : SmallEtale B S hS Y.obj)
+    {G G' : Modules.{u, u} B S hS X.1 X.2} (m : G ⟶ G')
+    (Q : SmallEtale B S hS Y.1)
     (s : (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj G').val.obj (op Q)) :
     (∃ t, (((smallEtaleRingedToposHom B S hS f).pushforwardModules).map m).val.app (op Q) t =
         s) ↔
@@ -966,8 +965,8 @@ the chart comparison. -/
 private theorem pushforwardChartComparison_restrict_eq_zero_iff
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS X.obj X.property)
-    {Q Q' : SmallEtale B S hS Y.obj} (i : Q' ⟶ Q)
+    (G : Modules.{u, u} B S hS X.1 X.2)
+    {Q Q' : SmallEtale B S hS Y.1} (i : Q' ⟶ Q)
     (s : (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj G).val.obj (op Q)) :
     ((spacesModuleSections B S hS X).obj G).obj.map
         ((spacesBaseChange B S hS f).functor.map
@@ -987,22 +986,22 @@ subchart `i : U ⟶ W` representing the part of `W` lying over the complement of
 private theorem pushforward_sectionSupportedIn_iff_of_subchart
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (T : Set (points B S hS Y.obj))
-    (hT : @IsClosed _ (pointTopology B S hS Y.obj) T)
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    (W U : SmallEtale B S hS Y.obj) (i : U ⟶ W)
+    (T : Set (points B S hS Y.1))
+    (hT : @IsClosed _ (pointTopology B S hS Y.1) T)
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    (W U : SmallEtale B S hS Y.1) (i : U ⟶ W)
     (hiOpen : IsOpenImmersion B S hS (yoneda.map i.hom.left))
     (hi : Set.range (pointsMap B S hS _ (yoneda.map i.hom.left)) =
-      pointsMap B S hS _ W.obj.hom ⁻¹' Tᶜ)
+      pointsMap B S hS _ W.1.hom ⁻¹' Tᶜ)
     (s : (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F).val.obj (op W)) :
     (∃ t, (((smallEtaleRingedToposHom B S hS f).pushforwardModules).map
-        (supportedSectionsSubmodule B S hS X.obj X.property
-          (pointsMap B S hS X.obj f.hom ⁻¹' T) F).ι).val.app (op W) t = s) ↔
-      SectionSupportedIn B S hS Y.obj Y.property T
+        (supportedSectionsSubmodule B S hS X.1 X.2
+          (pointsMap B S hS X.1 f.hom ⁻¹' T) F).ι).val.app (op W) t = s) ↔
+      SectionSupportedIn B S hS Y.1 Y.2 T
         (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F) W s :=
   (pushforwardChartComparison_mem_range_iff B S hS f
-      (supportedSectionsSubmodule B S hS X.obj X.property
-        (pointsMap B S hS X.obj f.hom ⁻¹' T) F).ι W s).trans
+      (supportedSectionsSubmodule B S hS X.1 X.2
+        (pointsMap B S hS X.1 f.hom ⁻¹' T) F).ι W s).trans
     ((Set.ext_iff.mp (spaces_supported_range_eq_zero B S hS f T hT F W U i hiOpen hi)
         (pushforwardChartComparison B S hS f F W s)).trans
       ((pushforwardChartComparison_restrict_eq_zero_iff B S hS f F i s).trans
@@ -1014,17 +1013,17 @@ a subchart `i : U ⟶ W` that represents the part of `W` lying over the compleme
 private theorem pushforward_supportedSections_range_eq_of_subchart
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (T : Set (points B S hS Y.obj))
-    (hT : @IsClosed _ (pointTopology B S hS Y.obj) T)
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    (W U : SmallEtale B S hS Y.obj) (i : U ⟶ W)
+    (T : Set (points B S hS Y.1))
+    (hT : @IsClosed _ (pointTopology B S hS Y.1) T)
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    (W U : SmallEtale B S hS Y.1) (i : U ⟶ W)
     (hiOpen : IsOpenImmersion B S hS (yoneda.map i.hom.left))
     (hi : Set.range (pointsMap B S hS _ (yoneda.map i.hom.left)) =
-      pointsMap B S hS _ W.obj.hom ⁻¹' Tᶜ) :
+      pointsMap B S hS _ W.1.hom ⁻¹' Tᶜ) :
     Set.range ((((smallEtaleRingedToposHom B S hS f).pushforwardModules).map
-      (supportedSectionsSubmodule B S hS X.obj X.property
-        (pointsMap B S hS X.obj f.hom ⁻¹' T) F).ι).val.app (op W)) =
-    Set.range (((supportedSectionsSubmodule B S hS Y.obj Y.property T
+      (supportedSectionsSubmodule B S hS X.1 X.2
+        (pointsMap B S hS X.1 f.hom ⁻¹' T) F).ι).val.app (op W)) =
+    Set.range (((supportedSectionsSubmodule B S hS Y.1 Y.2 T
       (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F)).ι).val.app (op W)) := by
   rw [range_supportedSectionsSubmodule B S hS Y T
     (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F) W]
@@ -1039,21 +1038,21 @@ canonical inclusions into `f_*F` have the same image over every étale chart of 
 theorem pushforward_supportedSectionsSubmodule_range_eq
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (T : Set (points B S hS Y.obj))
-    (hT : @IsClosed _ (pointTopology B S hS Y.obj) T)
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    (W : SmallEtale B S hS Y.obj) :
+    (T : Set (points B S hS Y.1))
+    (hT : @IsClosed _ (pointTopology B S hS Y.1) T)
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    (W : SmallEtale B S hS Y.1) :
     Set.range ((((smallEtaleRingedToposHom B S hS f).pushforwardModules).map
-      (supportedSectionsSubmodule B S hS X.obj X.property
-        (pointsMap B S hS X.obj f.hom ⁻¹' T) F).ι).val.app (op W)) =
-    Set.range (((supportedSectionsSubmodule B S hS Y.obj Y.property T
+      (supportedSectionsSubmodule B S hS X.1 X.2
+        (pointsMap B S hS X.1 f.hom ⁻¹' T) F).ι).val.app (op W)) =
+    Set.range (((supportedSectionsSubmodule B S hS Y.1 Y.2 T
       (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F)).ι).val.app (op W)) := by
-  let := pointTopology B S hS Y.obj
-  let A := W.obj.left
+  let := pointTopology B S hS Y.1
+  let A := W.1.left
   let := pointTopology B S hS (yoneda.obj A)
-  have hO : IsOpen (pointsMap B S hS (yoneda.obj A) W.obj.hom ⁻¹' Tᶜ) :=
+  have hO : IsOpen (pointsMap B S hS (yoneda.obj A) W.1.hom ⁻¹' Tᶜ) :=
     hT.isOpen_compl.preimage ((pointTopologyFamily B S hS).continuous
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS A) Y.property W.obj.hom)
+      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS A) Y.2 W.1.hom)
   exact (exists_openSubchart B S hS Y W _ hO).elim fun U hU => hU.elim fun i hiU =>
     pushforward_supportedSections_range_eq_of_subchart B S hS f T hT F W U i hiU.1 hiU.2
 

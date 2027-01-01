@@ -128,7 +128,7 @@ theorem bijective_tmul_right {R A B : Type u} [CommRing R] [AddCommGroup A] [Mod
   let Ψ : A ≃ₗ[R] TensorProduct R A B :=
     (TensorProduct.rid R A).symm.trans (TensorProduct.congr (LinearEquiv.refl R A) e)
   have hΨ : ∀ x : A, Ψ x = x ⊗ₜ[R] b := fun x => by
-    change TensorProduct.congr (LinearEquiv.refl R A) e ((TensorProduct.rid R A).symm x) = _
+    show TensorProduct.congr (LinearEquiv.refl R A) e ((TensorProduct.rid R A).symm x) = _
     rw [TensorProduct.rid_symm_apply, TensorProduct.congr_tmul, he]
     rfl
   exact (funext hΨ : ⇑Ψ = fun x : A => x ⊗ₜ[R] b) ▸ Ψ.bijective
@@ -146,7 +146,7 @@ theorem secRestr_secRestr (F : PresheafOfModules.{u} (O X)) {U V W : Opens X.car
     (h₁ : V ≤ W) (h₂ : U ≤ V) (a : F.obj (op W)) :
     ((F).restrictₛₗ ((homOfLE (h₂.trans h₁)).op)) a
       = ((F).restrictₛₗ ((homOfLE h₂).op)) (((F).restrictₛₗ ((homOfLE h₁).op)) a) := by
-  change (F.map (homOfLE (h₂.trans h₁)).op).hom a
+  show (F.map (homOfLE (h₂.trans h₁)).op).hom a
     = (F.map (homOfLE h₂).op).hom ((F.map (homOfLE h₁).op).hom a)
   rw [← PresheafOfModules.map_comp_apply]
   exact F.congr_map_apply (Subsingleton.elim _ _) a
@@ -162,8 +162,7 @@ theorem toTensorSheafSection_map (F H : SheafOfModules.{u} (structureSheafRing X
       = ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
           (F)).obj (H))).val.map f (toTensorSheafSection X F H U t) :=
   PresheafOfModules.naturality_apply
-    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction ⟨X.presheaf, X.IsSheaf⟩).unit.app
-      (PresheafOfModules.tensorObj (O := X.presheaf) F.val H.val)) f t
+    (sheafifyUnit X ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (H.val)))) f t
 
 /-! ### The stalk of the comparison morphism -/
 
@@ -385,7 +384,7 @@ pair of sections and
 germ. -/
 theorem exists_germ_basis_of_isInvertible
     (M : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] (x : X) :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] (x : X) :
     ∃ (W : X.Opens) (hx : x ∈ W) (a : M.val.obj (op W)),
       Function.Bijective fun c : ringStalk X.toRingedSpace x =>
         c • grpGerm X.toRingedSpace M.val x W hx a := by
@@ -410,7 +409,7 @@ theorem exists_germ_basis_of_isInvertible
 theorem nonempty_tensorModulesIso_of_topologicalKrullDim_supp_le_zero [IsLocallyNoetherian X]
     (G : X.Modules) [G.IsCoherent]
     (hG : topologicalKrullDim (SheafOfModules.supp G) ≤ 0) (M : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] :
     Nonempty (tensorModules G M ≅ G) := by
   classical
   choose N hxN hN using fun x : ↥(SheafOfModules.supp G) =>
@@ -458,13 +457,13 @@ the support to be at most zero, because a scheme proper over a field has finite 
 noncomputable def tensorInvertibleIso_of_natDimSupp (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (G : X.Modules)
     (hG : SheafOfModules.IsCoherent G) (hG0 : natDimSupp G = 0) (M : X.Modules)
-    (hM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M) :
+    (hM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M) :
     ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-          (X.ringCatSheaf.property)⟩).obj (G)).obj (M)) :
+          (X.ringCatSheaf.2)⟩).obj (G)).obj (M)) :
       X.Modules) ≅ G := by
   have : G.IsCoherent := hG
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M := hM
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M := hM
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have hdim : topologicalKrullDim (SheafOfModules.supp G) ≤ 0 := by
     by_cases hsupp : SheafOfModules.supp G = ∅
@@ -486,7 +485,7 @@ remaining hypothesis `hstep` is the source's own first-difference identity, whic
 from a regular meromorphic section of `𝓛_i` and its ideal of denominators. -/
 theorem exists_eulerPolynomial_twistedSheaf_of_hstep (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] {r : ℕ} (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
     (hstep : ∀ (G : X.Modules) (hG : SheafOfModules.IsCoherent G), natDimSupp G ≠ 0 →
       ∀ i : Fin r,
       ∃ (G₁ G₂ : X.Modules) (hG₁ : SheafOfModules.IsCoherent G₁)

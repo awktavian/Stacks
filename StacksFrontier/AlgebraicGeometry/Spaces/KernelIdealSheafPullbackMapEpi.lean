@@ -91,10 +91,10 @@ along the vertical morphism of `d`. -/
 def IsInducedByPullback (i : Z ⟶ X) (i' : Z' ⟶ X') (g : X ⟶ X') (n : ℤ)
     (φ : (modulePullback B S hS g).obj (kernelIdealSheafZPow B S hS i' n).toSheafOfModules ⟶
       (kernelIdealSheafZPow B S hS i n).toSheafOfModules) : Prop :=
-  ∀ (d : ChartDiagram B S hS X.obj X'.obj g.hom)
+  ∀ (d : ChartDiagram B S hS X.1 X'.1 g.hom)
     (s : (kernelIdealSheafZPow B S hS i' n).toSheafOfModules.val.obj (op d.V)),
-    (φ.val.app (op d.U) (modulePullbackUnitSection B S hS g _ d s)).val =
-      (chartDiagramPullback B S hS g d).hom s.val
+    (φ.val.app (op d.U) (modulePullbackUnitSection B S hS g _ d s)).1 =
+      (chartDiagramPullback B S hS g d).hom s.1
 
 section Surjectivity
 
@@ -112,12 +112,12 @@ theorem mem_range_of_isInducedByPullback (sq : IsPullback i f g i')
     (φ : (modulePullback B S hS g).obj (kernelIdealSheafZPow B S hS i' n).toSheafOfModules ⟶
       (kernelIdealSheafZPow B S hS i n).toSheafOfModules)
     (hφ : IsInducedByPullback B S hS i i' g n φ)
-    (T : SmallEtale B S hS (immersionAmbientPreimage B S hS i' hi' g).obj)
+    (T : SmallEtale B S hS (immersionAmbientPreimage B S hS i' hi' g).1)
     (hT : HasAffineChartDiagram B S hS (immersionAmbientPreimageMap B S hS i' hi' g) T)
     (y : (kernelIdealSheafZPow B S hS i n).toSheafOfModules.val.obj
       (op ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
         (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj T)))
-    (hy : y.val ∈ SheafOfModules.idealAt (kernelIdealSheaf B S hS i)
+    (hy : y.1 ∈ SheafOfModules.idealAt (kernelIdealSheaf B S hS i)
       (op ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
         (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj T)) ^ n) :
     y ∈ LinearMap.range (φ.val.app
@@ -125,17 +125,17 @@ theorem mem_range_of_isInducedByPullback (sq : IsPullback i f g i')
         (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj T))).hom := by
   obtain ⟨hTaff, V, q, hq, hVaff⟩ := hT
   have hcomm : ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
-        (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj T).obj.hom ≫ g.hom =
+        (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj T).1.hom ≫ g.hom =
       yoneda.map q ≫ ((smallEtalePostcomp B S hS (immersionAmbientι B S hS i' hi')
-        (isEtale_immersionAmbientι B S hS i' hi')).obj V).obj.hom := by
+        (isEtale_immersionAmbientι B S hS i' hi')).obj V).1.hom := by
     have h₁ : (immersionAmbientPreimageMap B S hS i' hi' g).hom ≫
         (immersionAmbientι B S hS i' hi').hom =
         (immersionAmbientPreimageι B S hS i' hi' g).hom ≫ g.hom :=
       congrArg (fun k => k.hom) (immersionAmbientPreimageMap_comp_immersionAmbientι B S hS i' hi' g)
-    change (T.obj.hom ≫ (immersionAmbientPreimageι B S hS i' hi' g).hom) ≫ g.hom =
-      yoneda.map q ≫ V.obj.hom ≫ (immersionAmbientι B S hS i' hi').hom
+    show (T.1.hom ≫ (immersionAmbientPreimageι B S hS i' hi' g).hom) ≫ g.hom =
+      yoneda.map q ≫ V.1.hom ≫ (immersionAmbientι B S hS i' hi').hom
     rw [Category.assoc, ← h₁, ← Category.assoc, ← hq, Category.assoc]
-  let d : ChartDiagram B S hS X.obj X'.obj g.hom :=
+  let d : ChartDiagram B S hS X.1 X'.1 g.hom :=
     ⟨(smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
         (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj T,
       (smallEtalePostcomp B S hS (immersionAmbientι B S hS i' hi')
@@ -144,7 +144,7 @@ theorem mem_range_of_isInducedByPullback (sq : IsPullback i f g i')
       Ideal.map (chartDiagramPullback B S hS g d).hom
         (SheafOfModules.idealAt (kernelIdealSheaf B S hS i') (op d.V)) :=
     kernelIdealSheaf_obj_eq_map_of_isPullback B S hS i' hi' g sq T V q hq
-  have hy' : y.val ∈ Ideal.map (chartDiagramPullback B S hS g d).hom
+  have hy' : y.1 ∈ Ideal.map (chartDiagramPullback B S hS g d).hom
       (SheafOfModules.idealAt (kernelIdealSheaf B S hS i') (op d.V) ^ n) :=
     (Ideal.map_pow (chartDiagramPullback B S hS g d).hom
       (SheafOfModules.idealAt (kernelIdealSheaf B S hS i') (op d.V)) n).ge (hK ▸ hy)
@@ -175,7 +175,7 @@ theorem mem_range_of_isInducedByPullback (sq : IsPullback i f g i')
     | zero => exact fun _ => Submodule.zero_mem _
     | add b c hb hc ihb ihc => exact fun _ => Submodule.add_mem _ (ihb (hle hb)) (ihc (hle hc))
     | smul r b hb ih => exact fun _ => Submodule.smul_mem _ r (ih (hle hb))
-  exact aux y.val hy' y.property
+  exact aux y.1 hy' y.2
 
 /-- **At a chart of `X` landing in `U = g⁻¹(X' ∖ ∂Z')`, every section of `𝓘ⁿ` lying in the
 `n`-th power of the ideal of sections lifts locally along `φ`.**  The chart is a chart of `U`,
@@ -188,19 +188,19 @@ theorem imageSieve_mem_of_isPullback (sq : IsPullback i f g i')
     (φ : (modulePullback B S hS g).obj (kernelIdealSheafZPow B S hS i' n).toSheafOfModules ⟶
       (kernelIdealSheafZPow B S hS i n).toSheafOfModules)
     (hφ : IsInducedByPullback B S hS i i' g n φ)
-    (T : SmallEtale B S hS (immersionAmbientPreimage B S hS i' hi' g).obj)
+    (T : SmallEtale B S hS (immersionAmbientPreimage B S hS i' hi' g).1)
     (x : ToType (((PresheafOfModules.toPresheaf _).obj
       (kernelIdealSheafZPow B S hS i n).toSheafOfModules.val).obj
         (op ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
           (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj T))))
     (hx : (x : (kernelIdealSheafZPow B S hS i n).toSheafOfModules.val.obj
         (op ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
-          (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj T))).val ∈
+          (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj T))).1 ∈
       SheafOfModules.idealAt (kernelIdealSheaf B S hS i)
         (op ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
           (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj T)) ^ n) :
     Presheaf.imageSieve ((PresheafOfModules.toPresheaf _).map φ.val) x ∈
-      SmallEtale.topology B S hS X.obj
+      SmallEtale.topology B S hS X.1
         ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
           (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj T) := by
   have hpush := (SmallEtale.coverPreserving_smallEtalePostcomp B S hS
@@ -212,7 +212,7 @@ theorem imageSieve_mem_of_isPullback (sq : IsPullback i f g i')
         (isEtale_immersionAmbientPreimageι B S hS i' hi' g))
         (Presheaf.imageSieve ((PresheafOfModules.toPresheaf _).map φ.val) x))
       (fun {T₀} b hb => ?_))
-  · refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ hpush
+  · refine (SmallEtale.topology B S hS X.1).superset_covering ?_ hpush
     rintro T₁ c ⟨T₀, b, c', hb, hc⟩
     rw [hc]
     exact (Presheaf.imageSieve ((PresheafOfModules.toPresheaf _).map φ.val) x).downward_closed
@@ -235,8 +235,8 @@ theorem isLocallySurjectiveAt_of_isPullback (sq : IsPullback i f g i')
     (φ : (modulePullback B S hS g).obj (kernelIdealSheafZPow B S hS i' n).toSheafOfModules ⟶
       (kernelIdealSheafZPow B S hS i n).toSheafOfModules)
     (hφ : IsInducedByPullback B S hS i i' g n φ)
-    (W : SmallEtale B S hS (immersionAmbientPreimage B S hS i' hi' g).obj) :
-    Stacks.SheafOfModules.IsLocallySurjectiveAt (SmallEtale.topology B S hS X.obj) φ.val
+    (W : SmallEtale B S hS (immersionAmbientPreimage B S hS i' hi' g).1) :
+    Stacks.SheafOfModules.IsLocallySurjectiveAt (SmallEtale.topology B S hS X.1) φ.val
       ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
         (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj W) := by
   intro s
@@ -245,8 +245,8 @@ theorem isLocallySurjectiveAt_of_isPullback (sq : IsPullback i f g i')
   have hs : SheafOfModules.powSieve (kernelIdealSheaf B S hS i) n
       (s : (kernelIdealSheafZPow B S hS i n).toSheafOfModules.val.obj
         (op ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
-          (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj W))).val ∈
-        SmallEtale.topology B S hS X.obj ((smallEtalePostcomp B S hS
+          (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj W))).1 ∈
+        SmallEtale.topology B S hS X.1 ((smallEtalePostcomp B S hS
           (immersionAmbientPreimageι B S hS i' hi' g)
           (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj W) := by
     have hmem : ∀ (y : ToType ((structureRingSheaf B S hS X).obj.obj
@@ -256,7 +256,7 @@ theorem isLocallySurjectiveAt_of_isPullback (sq : IsPullback i f g i')
           (op ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
             (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj W)) →
         SheafOfModules.powSieve (kernelIdealSheaf B S hS i) n y ∈
-          SmallEtale.topology B S hS X.obj ((smallEtalePostcomp B S hS
+          SmallEtale.topology B S hS X.1 ((smallEtalePostcomp B S hS
             (immersionAmbientPreimageι B S hS i' hi' g)
             (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj W) := by
       intro y hy
@@ -264,10 +264,10 @@ theorem isLocallySurjectiveAt_of_isPullback (sq : IsPullback i f g i')
         SheafOfModules.mem_idealSheafPow_iff] at hy
     exact hmem _ (s : (kernelIdealSheafZPow B S hS i n).toSheafOfModules.val.obj
         (op ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
-          (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj W))).property
-  refine (SmallEtale.topology B S hS X.obj).transitive hs _ (fun {T} a ha => ?_)
+          (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj W))).2
+  refine (SmallEtale.topology B S hS X.1).transitive hs _ (fun {T} a ha => ?_)
   rw [Presheaf.pullback_imageSieve]
-  have hTU : Subfunctor.range T.obj.hom ≤ immersionAmbientPreimageSubfunctor B S hS i' g :=
+  have hTU : Subfunctor.range T.1.hom ≤ immersionAmbientPreimageSubfunctor B S hS i' g :=
     range_le_of_hom B S hS _ a (range_smallEtalePostcomp_le B S hS _ hUo
       (isEtale_immersionAmbientPreimageι B S hS i' hi' g) W)
   exact imageSieve_mem_of_isPullback B S hS sq hi' n φ hφ
@@ -315,21 +315,21 @@ private theorem modulePullbackHomFMap_comp_ι_app (n : ℤ)
     (φ : (modulePullback B S hS g).obj (kernelIdealSheafZPow B S hS i' n).toSheafOfModules ⟶
       (kernelIdealSheafZPow B S hS i n).toSheafOfModules)
     (hφ : IsInducedByPullback B S hS i i' g n φ)
-    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
+    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
     (s : (kernelIdealSheafZPow B S hS i' n).toSheafOfModules.val.obj (op d.V)) :
     (modulePullbackHomFMap B S hS g _ _ (φ ≫ (kernelIdealSheafZPow B S hS i n).ι)).app d s =
-      (chartDiagramPullback B S hS g d).hom s.val :=
+      (chartDiagramPullback B S hS g d).hom s.1 :=
   (modulePullbackHomFMap_app B S hS g _ _ _ d s).trans (hφ d s)
 
 /-- The chartwise transpose of the inverse image of the embedding `(𝓘')ⁿ ⊆ 𝒪_{X'}` followed by
 `g^*𝒪_{X'} ⟶ 𝒪_X` is pullback of regular functions. -/
 private theorem modulePullbackHomFMap_map_ι_comp_app (n : ℤ)
-    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
+    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
     (s : (kernelIdealSheafZPow B S hS i' n).toSheafOfModules.val.obj (op d.V)) :
     (modulePullbackHomFMap B S hS g _ _
         ((modulePullback B S hS g).map (kernelIdealSheafZPow B S hS i' n).ι ≫
           structureSheafMap B S hS g)).app d s =
-      (chartDiagramPullback B S hS g d).hom s.val := by
+      (chartDiagramPullback B S hS g d).hom s.1 := by
   refine (modulePullbackHomFMap_app B S hS g _ _ _ d s).trans ?_
   refine (congrArg (fun t => (structureSheafMap B S hS g).val.app (op d.U) t)
     (modulePullbackUnitSection_naturality_module B S hS g
@@ -407,15 +407,14 @@ theorem isIso_modulePullback_map_of_isPullback_of_isFlat (sq : IsPullback i f g 
     @Functor.map_mono _ _ _ _ _ (preservesMonomorphisms_modulePullback_of_isFlat B S hS _
       (isFlat_of_isEtale B S hS (isEtale_immersionAmbientPreimageι B S hS i' hi' g))) _ _ _
       (mono_of_isInducedByPullback_of_isFlat B S hS hg n φ hφ)
-  have hbal : Balanced (Modules.{u, u} B S hS (immersionAmbientPreimage B S hS i' hi' g).obj
-      (immersionAmbientPreimage B S hS i' hi' g).property) := by
-    let : Abelian (Modules.{u, u} B S hS (immersionAmbientPreimage B S hS i' hi' g).obj
-        (immersionAmbientPreimage B S hS i' hi' g).property) :=
+  have hbal : Balanced (Modules.{u, u} B S hS (immersionAmbientPreimage B S hS i' hi' g).1
+      (immersionAmbientPreimage B S hS i' hi' g).2) := by
+    let : Abelian (Modules.{u, u} B S hS (immersionAmbientPreimage B S hS i' hi' g).1
+        (immersionAmbientPreimage B S hS i' hi' g).2) :=
       @SheafOfModules.instAbelian _ _ _ _
-        (smallEtaleRingedSite_hasSheafify B S hS _
-            (immersionAmbientPreimage B S hS i' hi' g).property)
+        (smallEtaleRingedSite_hasSheafify B S hS _ (immersionAmbientPreimage B S hS i' hi' g).2)
         (smallEtaleRingedSite_wEqualsLocallyBijective B S hS _
-          (immersionAmbientPreimage B S hS i' hi' g).property)
+          (immersionAmbientPreimage B S hS i' hi' g).2)
     exact Stacks.SheafOfModules.ImageSubsheaf.balanced_of_abelian
   have h := isIso_modulePullback_comp_map B S hS (immersionAmbientPreimageLift B S hS i' hi' g sq)
     (immersionAmbientPreimageι B S hS i' hi' g) φ (@isIso_of_mono_of_epi _ _ hbal _ _ _ hm he)

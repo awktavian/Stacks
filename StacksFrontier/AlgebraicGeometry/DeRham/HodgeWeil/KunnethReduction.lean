@@ -139,7 +139,7 @@ def hodgeComponentPullbackOverFieldEquiv (e : X' ≅ X) (w : e.hom ≫ fX = fX' 
     (q : ℤ) :
     hodgeCohomologyComponent (formsAlgebras fX) p q ≃ₗ[k]
       hodgeCohomologyComponent (formsAlgebras fX') p q :=
-  LinearEquiv.ofLinearMap (hodgeComponentPullbackOverField e.hom fX fX' w p q)
+  LinearEquiv.ofLinear (hodgeComponentPullbackOverField e.hom fX fX' w p q)
     (hodgeComponentPullbackOverField e.inv fX' fX (hodgeSquare_iso_inv fX fX' e w) p q)
     (hodgeComponentPullbackOverField_hom_comp_inv fX fX' e w _ p q)
     (hodgeComponentPullbackOverField_hom_comp_inv fX' fX e.symm
@@ -233,25 +233,25 @@ theorem hodgeSchemeExternalCup_apply (ab cd : ℕ × ℕ)
 `ξ ⊗ ζ ↦ p^*ξ ∪ q^*ζ`. -/
 def hodgeKunnethBidegreeMapOfSquares (rs : ℕ × ℕ) :
     (DirectSum {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} fun x =>
-      hodgeCohomologyComponent (formsAlgebras fX) x.val.1.1 (x.val.1.2 : ℤ) ⊗[k]
-        hodgeCohomologyComponent (formsAlgebras fY) x.val.2.1 (x.val.2.2 : ℤ)) →ₗ[k]
+      hodgeCohomologyComponent (formsAlgebras fX) x.1.1.1 (x.1.1.2 : ℤ) ⊗[k]
+        hodgeCohomologyComponent (formsAlgebras fY) x.1.2.1 (x.1.2.2 : ℤ)) →ₗ[k]
       hodgeCohomologyComponent (formsAlgebras fP) rs.1 (rs.2 : ℤ) :=
   DirectSum.toModule k _ _ fun x =>
-    hodgeComponentCastOverField fP x.property ∘ₗ
-      TensorProduct.lift (hodgeSchemeExternalCup fX fY fP p q wp wq x.val.1 x.val.2)
+    hodgeComponentCastOverField fP x.2 ∘ₗ
+      TensorProduct.lift (hodgeSchemeExternalCup fX fY fP p q wp wq x.1.1 x.1.2)
 
 /-- The Künneth map on a pure tensor of a summand is the external cup product, read in the
 bidegree `(r, s)`. -/
 theorem hodgeKunnethBidegreeMapOfSquares_lof_tmul (rs : ℕ × ℕ)
     (x : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs})
-    (ξ : hodgeCohomologyComponent (formsAlgebras fX) x.val.1.1 (x.val.1.2 : ℤ))
-    (ζ : hodgeCohomologyComponent (formsAlgebras fY) x.val.2.1 (x.val.2.2 : ℤ)) :
+    (ξ : hodgeCohomologyComponent (formsAlgebras fX) x.1.1.1 (x.1.1.2 : ℤ))
+    (ζ : hodgeCohomologyComponent (formsAlgebras fY) x.1.2.1 (x.1.2.2 : ℤ)) :
     hodgeKunnethBidegreeMapOfSquares fX fY fP p q wp wq rs
         (DirectSum.lof k {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs}
-          (fun x => hodgeCohomologyComponent (formsAlgebras fX) x.val.1.1 (x.val.1.2 : ℤ) ⊗[k]
-            hodgeCohomologyComponent (formsAlgebras fY) x.val.2.1 (x.val.2.2 : ℤ)) x (ξ ⊗ₜ ζ)) =
-      hodgeComponentCastOverField fP x.property
-        (hodgeSchemeExternalCup fX fY fP p q wp wq x.val.1 x.val.2 ξ ζ) := by
+          (fun x => hodgeCohomologyComponent (formsAlgebras fX) x.1.1.1 (x.1.1.2 : ℤ) ⊗[k]
+            hodgeCohomologyComponent (formsAlgebras fY) x.1.2.1 (x.1.2.2 : ℤ)) x (ξ ⊗ₜ ζ)) =
+      hodgeComponentCastOverField fP x.2
+        (hodgeSchemeExternalCup fX fY fP p q wp wq x.1.1 x.1.2 ξ ζ) := by
   rw [hodgeKunnethBidegreeMapOfSquares, DirectSum.toModule_lof]
   rfl
 
@@ -318,8 +318,8 @@ theorem hodgeSchemeSquare_snd (h : p ≫ fX = q ≫ fY) :
 `ξ ⊗ ζ ↦ p^*ξ ∪ q^*ζ`. -/
 def hodgeSchemeKunnethMap (h : p ≫ fX = q ≫ fY) (rs : ℕ × ℕ) :
     (DirectSum {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} fun x =>
-      hodgeCohomologyComponent (formsAlgebras fX) x.val.1.1 (x.val.1.2 : ℤ) ⊗[k]
-        hodgeCohomologyComponent (formsAlgebras fY) x.val.2.1 (x.val.2.2 : ℤ)) →ₗ[k]
+      hodgeCohomologyComponent (formsAlgebras fX) x.1.1.1 (x.1.1.2 : ℤ) ⊗[k]
+        hodgeCohomologyComponent (formsAlgebras fY) x.1.2.1 (x.1.2.2 : ℤ)) →ₗ[k]
       hodgeCohomologyComponent (formsAlgebras (p ≫ fX)) rs.1 (rs.2 : ℤ) :=
   hodgeKunnethBidegreeMapOfSquares fX fY (p ≫ fX) p q (Category.comp_id _).symm
     (hodgeSchemeSquare_snd h) rs
@@ -331,8 +331,8 @@ theorem hodgeSchemeKunnethMap_lof_tmul (h : p ≫ fX = q ≫ fY) (ab cd : ℕ ×
     (ζ : hodgeCohomologyComponent (formsAlgebras fY) cd.1 (cd.2 : ℤ)) :
     hodgeSchemeKunnethMap fX fY p q h (hodgeBidegreeAdd (ab, cd))
         (DirectSum.lof k {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = hodgeBidegreeAdd (ab, cd)}
-          (fun x => hodgeCohomologyComponent (formsAlgebras fX) x.val.1.1 (x.val.1.2 : ℤ) ⊗[k]
-            hodgeCohomologyComponent (formsAlgebras fY) x.val.2.1 (x.val.2.2 : ℤ)) ⟨(ab, cd), rfl⟩
+          (fun x => hodgeCohomologyComponent (formsAlgebras fX) x.1.1.1 (x.1.1.2 : ℤ) ⊗[k]
+            hodgeCohomologyComponent (formsAlgebras fY) x.1.2.1 (x.1.2.2 : ℤ)) ⟨(ab, cd), rfl⟩
           (ξ ⊗ₜ ζ)) =
       reindexHodgeDeg (formsAlgebras (p ≫ fX)) (Nat.cast_add ab.2 cd.2).symm
         (hodgeCohomologyCup (formsAlgebras (p ≫ fX)) ab.1 cd.1 (ab.2 : ℤ) (cd.2 : ℤ)
@@ -354,7 +354,7 @@ theorem bijective_hodgeSchemeKunnethMap_iso_iff (h : p ≫ fX = q ≫ fY) (e : P
     (Category.comp_id _).symm (hodgeSchemeSquare_snd h) ((e.hom ≫ p) ≫ fX) e.hom we
     (Category.comp_id _).symm (hodgeSchemeSquare_snd (by rw [Category.assoc, Category.assoc, h]))
     rs
-  change Function.Bijective (hodgeKunnethBidegreeMapOfSquares fX fY ((e.hom ≫ p) ≫ fX)
+  show Function.Bijective (hodgeKunnethBidegreeMapOfSquares fX fY ((e.hom ≫ p) ≫ fX)
     (e.hom ≫ p) (e.hom ≫ q) _ _ rs) ↔ _
   rw [hcomp, LinearMap.coe_comp]
   exact Function.Bijective.of_comp_iff' (hodgeComponentPullbackOverFieldEquiv (p ≫ fX)

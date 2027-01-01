@@ -45,7 +45,7 @@ already in the library:
   instance that the abelian `i_!` of `SmallSite/LowerShriekAbelianExact.lean` runs on;
 * `(topology S).WEqualsLocallyBijective AddCommGrpCat.{u + 1}` is
   `instWEqualsLocallyBijectiveBigAddCommGrpCat` below, the big-site twin of
-  `...SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat`;
+  `...SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat` and the same one-line instance;
 * the four `UnivLE`s are `UnivLE.{u, u + 1}` for the ring and the two morphism universes and
   `UnivLE.{u + 1, u + 1}` for the objects of `Cris(X/S)`, which lie in `Type (u + 1)`.
 
@@ -72,9 +72,9 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 
 ## Main results
 
-* `instIsGrothendieckAbelianBigModuleSheaf`, `instEnoughInjectivesBigModuleSheaf` — the modules
-  on the big crystalline site form a Grothendieck abelian category with enough injectives, which
-  the library did not record; the abelian structure is Mathlib's `SheafOfModules.instAbelian`.
+* `instAbelianBigModuleSheaf`, `instIsGrothendieckAbelianBigModuleSheaf`,
+  `instEnoughInjectivesBigModuleSheaf` — the modules on the big crystalline site form a
+  Grothendieck abelian category with enough injectives, which the library did not record.
 * `crisRestrictModules_eq_inverseImage` and `inverseImageRing_eq_structureSheaf` — restriction of
   modules along `i` *is* the inverse image of the general construction, and the restricted
   structure sheaf *is* `𝒪_{X/S}` on the small site, both on the nose.
@@ -178,15 +178,6 @@ attribute; no `@[stacks 07MU]` attribute is placed.
 * [Stacks Project, Tag 07MJ](https://stacks.math.columbia.edu/tag/07MJ)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -210,17 +201,16 @@ abbrev BigModuleSheaf := SheafOfModules.{u + 1} (crystallineStructureSheaf S)
 /-- Sheafification of abelian presheaves on the **big** crystalline site inverts exactly the
 locally bijective morphisms, with the coefficients at the universe `u + 1` of the objects of the
 site.  Together with `...SmallSite.instHasSheafifyBigAddCommGrpCat` this is what makes the
-module-level lower shriek exist, and what makes `BigModuleSheaf` abelian.
-
-Not an instance: the crystalline files answer this goal with the ruled diagonal theorem
-`CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal`, which they
-install before their per-site line (see
-`Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat`), so that the
-abelian structures built on it have one elaborated form; use it by name only where a term is
-wanted. -/
-theorem instWEqualsLocallyBijectiveBigAddCommGrpCat :
+module-level lower shriek exist, and what makes `BigModuleSheaf` abelian. -/
+instance instWEqualsLocallyBijectiveBigAddCommGrpCat :
     (topology S).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat.{u + 1, u, u + 1} _
+
+/-- **Sheaves of `𝒪_{X/S}`-modules on the big crystalline site form an abelian category** at the
+raised module universe, exactly as on the small site. -/
+instance instAbelianBigModuleSheaf : Abelian (BigModuleSheaf S) :=
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian.{u + 1, u, u, u}
+    (crystallineStructureSheaf S)
 
 /-- **Sheaves of `𝒪_{X/S}`-modules on the big crystalline site form a Grothendieck abelian
 category** at the universe `u + 1`. -/
@@ -450,7 +440,7 @@ module docstring. -/
 instance crisModulePullback_preservesFiniteColimits (f : S.S ⟶ S'.S) (g : S.X ⟶ S'.X)
     (h : S.toClosedFiber ≫ DividedPowerScheme.closedFiberMap f = g ≫ S'.toClosedFiber) :
     PreservesFiniteColimits (crisModulePullback.{u + 1} f g h) :=
-  (SheafOfModules.exactFunctor_pushforward_of_isCocontinuous.{_, _, _, _, _, u + 1}
+  (SheafOfModules.exactFunctor_pushforward_of_isCocontinuous
     (CrystallineThickening.ι S ⋙ changeBase S S' f g h)
     (crisChangeBaseStructureHom f g h)).2
 

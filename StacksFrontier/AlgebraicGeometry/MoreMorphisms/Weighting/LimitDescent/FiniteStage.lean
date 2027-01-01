@@ -155,15 +155,14 @@ private lemma factor_finite_range_function
     hk (Finset.mem_image.mpr ⟨n, hn, rfl⟩)
   let a (n : ℤ) (hn : n ∈ t) : k ⟶ i n := Classical.choice (hik n hn)
   let Eₖ : {n : ℤ // n ∈ t} → Set (D.F.obj k) := fun n =>
-    (D.F.map (a n.val n.property)).hom ⁻¹' E n.val
+    (D.F.map (a n.1 n.2)).hom ⁻¹' E n.1
   have hEₖ (n : {n : ℤ // n ∈ t}) : Topology.IsConstructible (Eₖ n) := by
-    exact isConstructible_preimage_of_isSpectralMap (D.isSpectralMap
-        (a n.val n.property)) (hE n.val)
+    exact isConstructible_preimage_of_isSpectralMap (D.isSpectralMap (a n.1 n.2)) (hE n.1)
   have hEq (n : {n : ℤ // n ∈ t}) :
-      D.projFun k ⁻¹' Eₖ n = {x | f x = n.val} := by
-    exact (preimage_projFun_preimage_map D (a n.val n.property) (E n.val)).trans (hdesc n.val)
+      D.projFun k ⁻¹' Eₖ n = {x | f x = n.1} := by
+    exact (preimage_projFun_preimage_map D (a n.1 n.2) (E n.1)).trans (hdesc n.1)
   let g : ({n : ℤ // n ∈ t} → Bool) → ℤ := fun p ↦
-    if hp : ∃ n, p n = true then (Classical.choose hp).val else 0
+    if hp : ∃ n, p n = true then (Classical.choose hp).1 else 0
   let fᵢ : D.F.obj k → ℤ := fun x ↦ g (fun n ↦ decide (x ∈ Eₖ n))
   refine ⟨k, fᵢ, ?_, ?_, ?_⟩
   · apply (Set.finite_range g).subset
@@ -174,16 +173,16 @@ private lemma factor_finite_range_function
     have hmem : ∃ n : {n : ℤ // n ∈ t}, decide (D.projFun k x ∈ Eₖ n) = true := by
       refine ⟨⟨f x, hfinite.mem_toFinset.mpr (Set.mem_range_self x)⟩, ?_⟩
       apply decide_eq_true
-      change x ∈ D.projFun k ⁻¹' Eₖ ⟨f x, _⟩
+      show x ∈ D.projFun k ⁻¹' Eₖ ⟨f x, _⟩
       rw [hEq]
       rfl
     have hn : D.projFun k x ∈ Eₖ (Classical.choose hmem) :=
       of_decide_eq_true (Classical.choose_spec hmem)
-    have hnval : f x = (Classical.choose hmem).val := by
+    have hnval : f x = (Classical.choose hmem).1 := by
       change x ∈ D.projFun k ⁻¹' Eₖ (Classical.choose hmem) at hn
       rw [hEq] at hn
       exact hn
-    change f x = g (fun n ↦ decide (D.projFun k x ∈ Eₖ n))
+    show f x = g (fun n ↦ decide (D.projFun k x ∈ Eₖ n))
     dsimp only [g]
     rw [dite_eq_left hmem]
     exact hnval
@@ -274,7 +273,7 @@ private lemma isClopen_constructibleTopology_of_isConstructible
     {E : Set X} (hE : Topology.IsConstructible E) :
     @IsClopen X (constructibleTopology X) E := by
   induction hE using Topology.IsConstructible.empty_union_induction with
-  | open_retrocompact U hU hUc => exact hUc.isCompact.isClopen_constructibleTopology_of_isOpen hU
+  | open_retrocompact U hU hUc => exact hUc.isCompact.isClopen_constructibleTopology hU
   | union s _ t _ hs ht => exact @IsClopen.union X (constructibleTopology X) s t hs ht
   | compl s _ hs => exact @IsClopen.compl X (constructibleTopology X) s hs
 
@@ -558,7 +557,7 @@ theorem eventually_exists_weighting_baseChange
       · simp only [Category.assoc, p, q, pullback.lift_snd, pullback.lift_snd_assoc]
         rw [c.w (homOfLE hji).op]
     refine ⟨wⱼ ∘ q, IsWeighting.comp_of_isPullback hwⱼ hq, ?_⟩
-    change w = (wⱼ ∘ q) ∘ p i hi
+    show w = (wⱼ ∘ q) ∘ p i hi
     rw [hpⱼ]
     funext x
     simp only [Function.comp_apply, ← Scheme.Hom.comp_apply, hpp]
@@ -566,7 +565,7 @@ theorem eventually_exists_weighting_baseChange
   let cQ := pullbackCone D (op i₀) f₀ c
   have hcQ : IsLimit cQ := pullbackCone_isLimit D (op i₀) f₀ c hc
   have hQ (j : Over (op i₀)) : IsAffine (Q.obj j) := by
-    change IsAffine (pullback (D.map j.hom) f₀)
+    show IsAffine (pullback (D.map j.hom) f₀)
     exact Scheme.Pullback.isAffine_of_isAffine_isAffine_isAffine _ _
   let e : cQ.pt ≅ pullback f₀ (c.π.app (op i₀)) :=
     pullbackSymmetry (c.π.app (op i₀)) f₀
@@ -592,7 +591,7 @@ theorem eventually_exists_weighting_baseChange
     eᵢ.hom.isConstructible_preimage (hwjlevels n)
   have hcomm : p i hj ≫ eᵢ.hom = e.inv ≫ cQ.π.app j := by
     cases (Subsingleton.elim j.hom (homOfLE hj).op)
-    change p i hj ≫ eᵢ.hom = e.inv ≫
+    show p i hj ≫ eᵢ.hom = e.inv ≫
       pullback.lift
         (pullback.fst (c.π.app (op i₀)) f₀ ≫ c.π.app j.left)
         (pullback.snd (c.π.app (op i₀)) f₀)
@@ -609,7 +608,7 @@ theorem eventually_exists_weighting_baseChange
         pullback.fst (c.π.app (op i₀)) f₀ ≫ c.π.app j.left := by
       have hpt : ((Over.conePost D (op i₀)).obj c).pt.hom =
           c.π.app (op i₀) := rfl
-      change pullback.lift
+      show pullback.lift
           (pullback.fst (c.π.app (op i₀)) f₀ ≫ c.π.app j.left)
           (pullback.snd (c.π.app (op i₀)) f₀) _ ≫
           pullback.fst (D.map j.hom) f₀ = _
@@ -618,7 +617,7 @@ theorem eventually_exists_weighting_baseChange
         pullback.snd (c.π.app (op i₀)) f₀ := by
       have hpt : ((Over.conePost D (op i₀)).obj c).pt.hom =
           c.π.app (op i₀) := rfl
-      change pullback.lift
+      show pullback.lift
           (pullback.fst (c.π.app (op i₀)) f₀ ≫ c.π.app j.left)
           (pullback.snd (c.π.app (op i₀)) f₀) _ ≫
           pullback.snd (D.map j.hom) f₀ = _
@@ -639,7 +638,7 @@ theorem eventually_exists_weighting_baseChange
     have hesnd : e.inv ≫ pullback.snd (c.π.app (op i₀)) f₀ =
         pullback.fst f₀ (c.π.app (op i₀)) := pullbackSymmetry_inv_comp_snd ..
     apply pullback.hom_ext
-    · change (p i hj ≫ eᵢ.hom) ≫ pullback.fst (D.map j.hom) f₀ =
+    · show (p i hj ≫ eᵢ.hom) ≫ pullback.fst (D.map j.hom) f₀ =
         (e.inv ≫ cQ.π.app j) ≫ pullback.fst (D.map j.hom) f₀
       calc
         (p i hj ≫ eᵢ.hom) ≫ pullback.fst (D.map j.hom) f₀ =
@@ -657,7 +656,7 @@ theorem eventually_exists_weighting_baseChange
           (Category.assoc _ _ _).trans (congrArg (fun m ↦ e.inv ≫ m) hfst.symm)
         _ = (e.inv ≫ cQ.π.app j) ≫ pullback.fst (D.map j.hom) f₀ :=
           (Category.assoc _ _ _).symm
-    · change (p i hj ≫ eᵢ.hom) ≫ pullback.snd (D.map j.hom) f₀ =
+    · show (p i hj ≫ eᵢ.hom) ≫ pullback.snd (D.map j.hom) f₀ =
         (e.inv ≫ cQ.π.app j) ≫ pullback.snd (D.map j.hom) f₀
       calc
         (p i hj ≫ eᵢ.hom) ≫ pullback.snd (D.map j.hom) f₀ =
@@ -745,7 +744,7 @@ theorem eventually_exists_weighting_baseChange
     · simp only [Category.assoc, q, pullback.lift_snd, p, pullback.lift_snd_assoc]
       rw [c.w a]
   refine ⟨k, h0k, wₖ, hwₖ, ?_⟩
-  change w = (wᵢ ∘ q) ∘ p k h0k
+  show w = (wᵢ ∘ q) ∘ p k h0k
   rw [hwdesc]
   funext x
   simp only [Function.comp_apply, ← Scheme.Hom.comp_apply, hpq]

@@ -19,7 +19,7 @@ global regular functions of an algebraic space étale over `X` is, as written, a
 The site is essentially small at `u` (`AlgebraicGeometry.Space.essentiallySmall_spacesEtale`) and
 every ring of global functions is `u`-small (`AlgebraicGeometry.Space.small_globalFunctions`), so
 the ringed site has a model in which objects, morphisms and rings of sections all lie in `Type u`:
-an `AlgebraicGeometry.RingedSite.{u, u, u}`.
+an `AlgebraicGeometry.RingedTopos.{u, u, u}`.
 
 The point of this model, as opposed to the model
 `AlgebraicGeometry.Space.smallEtaleModelRingedTopos` of the small étale site of *schemes* étale
@@ -38,7 +38,7 @@ compatibility of Stacks 07A4 and the projection formula map of Stacks 0B56 are a
 * `AlgebraicGeometry.Space.SpacesEtale.smallStructureSheaf`: the structure sheaf of the
   spaces-étale site with values in `CommRingCat.{u}`.
 * `AlgebraicGeometry.Space.spacesEtaleModelRingedTopos`: **the model**, a
-  `RingedSite.{u, u, u}`.
+  `RingedTopos.{u, u, u}`.
 * `AlgebraicGeometry.Space.spacesEtaleModelHom`: the morphism of models induced by a morphism of
   algebraic spaces: base change on the sites and pullback of regular functions along the
   cartesian projections on the structure sheaves.
@@ -127,18 +127,18 @@ theorem isSheaf_shrinkCommRingPresheaf {J : GrothendieckTopology C}
       invFun := fun g => CommRingCat.ofHom ((Shrink.ringEquiv (P.obj (op X))).toRingHom.comp
         (g.hom.comp (ULift.ringEquiv (R := E)).toRingHom))
       left_inv := fun g => CommRingCat.hom_ext (RingHom.ext fun x => by
-        change Shrink.ringEquiv (P.obj (op X)) ((Shrink.ringEquiv (P.obj (op X))).symm
+        show Shrink.ringEquiv (P.obj (op X)) ((Shrink.ringEquiv (P.obj (op X))).symm
           (g.hom ((ULift.ringEquiv (R := E)).symm (ULift.ringEquiv.{m, max m t} x)))) = g.hom x
         simp only [RingEquiv.apply_symm_apply, RingEquiv.symm_apply_apply])
       right_inv := fun g => CommRingCat.hom_ext (RingHom.ext fun x => by
-        change (Shrink.ringEquiv (P.obj (op X))).symm (Shrink.ringEquiv (P.obj (op X))
+        show (Shrink.ringEquiv (P.obj (op X))).symm (Shrink.ringEquiv (P.obj (op X))
           (g.hom (ULift.ringEquiv.{m, max m t} ((ULift.ringEquiv (R := E)).symm x)))) = g.hom x
         rw [RingEquiv.apply_symm_apply]
         exact (Shrink.ringEquiv (P.obj (op X))).symm_apply_apply (g.hom x)) })
     (fun X Y f x => ?_) (hP _)
   refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)
   apply (Shrink.ringEquiv (P.obj (op X))).injective
-  change Shrink.ringEquiv (P.obj (op X)) ((Shrink.ringEquiv (P.obj (op X))).symm
+  show Shrink.ringEquiv (P.obj (op X)) ((Shrink.ringEquiv (P.obj (op X))).symm
       ((P.map f.op).hom (x.hom ((ULift.ringEquiv.{m, max m t} (R := E)).symm r)))) =
     Shrink.ringEquiv (P.obj (op X)) ((Shrink.ringEquiv (P.obj (op X))).symm ((P.map f.op).hom
       (Shrink.ringEquiv (P.obj (op Y)) ((Shrink.ringEquiv (P.obj (op Y))).symm
@@ -187,7 +187,7 @@ abbrev spacesEtaleModelStructureSheaf :
 /-- **The `Type u`-presented model of the ringed spaces-étale site of `X`.**  Its site is the
 small model of `X_{spaces,étale}` with the induced topology and its structure sheaf the
 `u`-small structure sheaf restricted to it. -/
-def spacesEtaleModelRingedTopos : RingedSite.{u, u, u} where
+def spacesEtaleModelRingedTopos : RingedTopos.{u, u, u} where
   C := SmallModel.{u} (SpacesEtale B S hS X)
   J := smallModelTopology B S hS X
   O := spacesEtaleModelStructureSheaf B S hS X
@@ -316,7 +316,7 @@ variable (X) in
 /-- The comparison functor of Stacks 03G1, an étale scheme chart of `X` being an algebraic space
 étale over `X`, transported to the two small models. -/
 abbrev spacesEtaleModelComparison :
-    SmallModel.{u} (SmallEtale B S hS X.obj) ⥤ SmallModel.{u} (SpacesEtale B S hS X) :=
+    SmallModel.{u} (SmallEtale B S hS X.1) ⥤ SmallModel.{u} (SpacesEtale B S hS X) :=
   (smallEtaleModelEquiv B S hS X).inverse ⋙ comparisonFunctor B S hS X ⋙
     (equivSmallModel.{u} (SpacesEtale B S hS X)).functor
 
@@ -325,13 +325,13 @@ variable (X) in
 the model of its spaces-étale site: the comparison is a composite of two equivalences with the
 dense inclusion of the small étale site into the spaces-étale site. -/
 instance isDenseSubsite_spacesEtaleModelComparison :
-    (spacesEtaleModelComparison B S hS X).IsDenseSubsite (smallEtaleModelTopology B S hS X.obj)
+    (spacesEtaleModelComparison B S hS X).IsDenseSubsite (smallEtaleModelTopology B S hS X.1)
       (smallModelTopology B S hS X) :=
   have : (comparisonFunctor B S hS X ⋙
       (equivSmallModel.{u} (SpacesEtale B S hS X)).functor).IsDenseSubsite
-      (SmallEtale.topology B S hS X.obj) (smallModelTopology B S hS X) :=
+      (SmallEtale.topology B S hS X.1) (smallModelTopology B S hS X) :=
     Functor.isDenseSubsite_comp _ (SpacesEtale.topology B S hS X) _ _ _
-  Functor.isDenseSubsite_comp _ (SmallEtale.topology B S hS X.obj) _ _ _
+  Functor.isDenseSubsite_comp _ (SmallEtale.topology B S hS X.1) _ _ _
 
 end AlgebraicGeometry.Space
 

@@ -142,6 +142,11 @@ theorem extAcyclic_biprod (adj : F ⊣ G) {X Y : MC} (hX : adj.extAcyclic X)
   adj.extAcyclic_of_iso (biprod.isoCoprod X Y).symm
     (adj.extAcyclic_coproduct (pairFunction X Y) (fun j => by cases j <;> assumption))
 
+omit [HasExt.{v} AC] [HasExt.{v} AD] [EnoughInjectives AD] [EnoughInjectives MC] in
+/-- The `Ext`-acyclic class of an adjunction contains a zero object. -/
+instance containsZero_extAcyclic (adj : F ⊣ G) : (adj.extAcyclic).ContainsZero :=
+  ⟨_, isZero_zero MC, adj.extAcyclic_of_isZero (isZero_zero MC)⟩
+
 end Adjunction
 
 variable {M : Type u₁} [Category.{v} M] [Preadditive M] {A : Type u₂} [Category.{v} A]

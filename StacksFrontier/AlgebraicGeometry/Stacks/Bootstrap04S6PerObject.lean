@@ -46,17 +46,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_Bootstrap04S6PerObject :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_Bootstrap04S6PerObject
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_Bootstrap04S6PerObject B S hS).has_limit _
-
 /-- If a property of scheme morphisms is preserved by precomposition with étale morphisms, a
 morphism of presheaves with the property after every represented base change has it on every
 étale chart of each of its represented base changes. -/
@@ -103,10 +92,10 @@ variable (C : BigFppfSite.{u}) (S : Scheme.{u}) (hS : C.Contains S)
 object of the big fppf site over `S`, then `AlgebraicGeometry.Stack.Bootstrap04S6` holds. -/
 theorem bootstrap04S6_of_isBootstrapAlgebraicSpaceAlongFlatSurjection
     (h : ∀ T : BigFppfOver C S hS,
-      Space.IsBootstrapAlgebraicSpaceAlongFlatSurjection C T.left.obj T.left.property) :
+      Space.IsBootstrapAlgebraicSpaceAlongFlatSurjection C T.left.1 T.left.2) :
     Bootstrap04S6 C S hS := by
   intro T F' hF' G' hG' g hg hgP
-  have hrep : Space.IsRepresentableByAlgebraicSpaces C T.left.obj T.left.property g :=
+  have hrep : Space.IsRepresentableByAlgebraicSpaces C T.left.1 T.left.2 g :=
     Space.IsRepresentableByAlgebraicSpaces.of_relativelyRepresentable hg
   exact h T g hF' hG' hrep
     (Space.hasProperty_surjectiveMorphismProperty_of_presheaf _ _ _ g
@@ -121,10 +110,10 @@ algebraic spaces is an algebraic space over every object of the big fppf site ov
 `AlgebraicGeometry.Stack.Bootstrap04S6` holds. -/
 theorem bootstrap04S6_of_quotientSheaf
     (h04S6 : ∀ T : BigFppfOver C S hS,
-      Space.Bootstrap04S6QuotientSheaf C T.left.obj T.left.property) :
+      Space.Bootstrap04S6QuotientSheaf C T.left.1 T.left.2) :
     Bootstrap04S6 C S hS :=
   bootstrap04S6_of_isBootstrapAlgebraicSpaceAlongFlatSurjection C S hS fun T =>
-    Space.isBootstrapAlgebraicSpaceAlongFlatSurjection_of_quotientSheaf C T.left.obj T.left.property
+    Space.isBootstrapAlgebraicSpaceAlongFlatSurjection_of_quotientSheaf C T.left.1 T.left.2
       (h04S6 T)
 
 end AlgebraicGeometry.Stack

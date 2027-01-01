@@ -134,7 +134,7 @@ determined by its two projections, and the projection to the canonical open is d
 because the open inclusion is a monomorphism. -/
 public theorem eq_covarianceOpenMap (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val)
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1)
     (a : openCovarianceSupportObject B (j ≫ f) V E ⟶
       (smallEtaleBaseChange B j).obj (openCovarianceSupportObject B f V D))
     (ha : (SmallEtale.toScheme B X'.obj X'.property).map a ≫
@@ -159,9 +159,7 @@ comparison of canonical support opens is the same as restricting it along the co
 canonical opens over the source and then comparing the two descriptions of restriction. -/
 public theorem unit_comp_covarianceOpenMap (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
     (((smallEtaleBaseChange B j).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
           (SmallEtale.topology B X.obj X.property)
           (SmallEtale.topology B X'.obj X'.property)).unit.app F).hom.app
@@ -169,9 +167,7 @@ public theorem unit_comp_covarianceOpenMap (V : SmallEtale B Y.obj Y.property)
       ((openRestriction B j).obj F).obj.map (covarianceOpenMap B j f V E D hD).op =
     F.obj.map (covarianceTargetOpenMap B j f V E D hD).op ≫
       ((openRestrictionIso.{u, v} B j).hom.app F).hom.app
-        (op (openCovarianceSupportObject B (j ≫ f) V E)) :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
-  by
+        (op (openCovarianceSupportObject B (j ≫ f) V E)) := by
   have hunit : F.obj.map ((openPostcomposeAdjunction B j).counit.app
           (openCovarianceSupportObject B f V D)).op ≫
         ((openRestrictionIso.{u, v} B j).hom.app F).hom.app
@@ -238,20 +234,16 @@ public theorem sheafIso_app_injective {C : Type w₁} [Category.{w₂} C]
 canonical support opens is injective on sections supported on the image support. -/
 public theorem unit_covarianceOpenMap_injective (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
-    Function.Injective (fun t : supportedSections B X.obj X.property F (baseChange B f V) D.val
+    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
+    Function.Injective (fun t : supportedSections B X.obj X.property F (baseChange B f V) D.1
       (finiteSupport_isLocallyClosed B f V D) =>
         ((openRestriction B j).obj F).obj.map (covarianceOpenMap B j f V E D hD).op
           ((((smallEtaleBaseChange B j).sheafAdjunctionContinuous
             AddCommGrpCat.{max (u + 1) v}
             (SmallEtale.topology B X.obj X.property)
             (SmallEtale.topology B X'.obj X'.property)).unit.app F).hom.app
-              (op (openCovarianceSupportObject B f V D)) t.val)) :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
-  by
-  have key (t : supportedSections B X.obj X.property F (baseChange B f V) D.val
+              (op (openCovarianceSupportObject B f V D)) t.val)) := by
+  have key (t : supportedSections B X.obj X.property F (baseChange B f V) D.1
       (finiteSupport_isLocallyClosed B f V D)) :
       ((openRestriction B j).obj F).obj.map (covarianceOpenMap B j f V E D hD).op
           ((((smallEtaleBaseChange B j).sheafAdjunctionContinuous
@@ -471,10 +463,6 @@ along the composite open immersion gives canonically isomorphic sheaves. -/
 public def openRestrictionCompIso :
     openRestriction.{u, v} B (j ≫ k) ≅
       openRestriction.{u, v} B k ⋙ openRestriction.{u, v} B j :=
-  haveI :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X''.obj X''.property
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
   (smallEtaleSheafPullbackCompIso B X'' X' X j k AddCommGrpCat.{max (u + 1) v}).symm
 
 variable (f : X ⟶ Y) [LocallyOfFiniteType (B.inclusion.map f)]
@@ -503,7 +491,6 @@ public theorem openFiniteSupportCompIso_hom_app
 public def openShriekCompIso :
     openShriekPushforward.{u, v} B (j ≫ k) f ≅
       openRestriction.{u, v} B k ⋙ openShriekPushforward.{u, v} B j (k ≫ f) :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   Functor.isoWhiskerRight (openFiniteSupportCompIso.{u, v} B j k f)
       (presheafToSheaf (SmallEtale.topology B Y.obj Y.property)
         AddCommGrpCat.{max (u + 1) v}) ≪≫
@@ -523,10 +510,6 @@ pulled back through the units of the restriction adjunctions: restricting in two
 comparing is the same as restricting in one step. -/
 public theorem openRestrictionCompIso_unit (W : SmallEtale B X.obj X.property)
     (t : F.obj.obj (op W)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X''.obj X''.property
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     ((openRestriction.{u, v} B j).obj ((openRestriction.{u, v} B k).obj F)).obj.map
         ((smallEtaleBaseChange_compIso B X'' X' X j k).val.app W).inv.op
         ((((smallEtaleBaseChange B j).sheafAdjunctionContinuous
@@ -544,12 +527,7 @@ public theorem openRestrictionCompIso_unit (W : SmallEtale B X.obj X.property)
         ((((smallEtaleBaseChange B (j ≫ k)).sheafAdjunctionContinuous
             AddCommGrpCat.{max (u + 1) v}
             (SmallEtale.topology B X.obj X.property)
-            (SmallEtale.topology B X''.obj X''.property)).unit.app F).hom.app (op W) t) :=
-  haveI :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X''.obj X''.property
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
-  by
+            (SmallEtale.topology B X''.obj X''.property)).unit.app F).hom.app (op W) t) := by
   have hcoh := CategoryTheory.unit_conjugateEquiv
     (((smallEtaleBaseChange B k).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
         (SmallEtale.topology B X.obj X.property)
@@ -640,10 +618,6 @@ public theorem comp_restrict_unit
     {W : SmallEtale B X.obj X.property}
     (aj : A ⟶ (smallEtaleBaseChange B j).obj Wj)
     (ak : Wj ⟶ (smallEtaleBaseChange B k).obj W) (t : F.obj.obj (op W)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X''.obj X''.property
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     ((openRestrictionCompIso.{u, v} B j k).hom.app F).hom.app (op A)
         (((openRestriction.{u, v} B (j ≫ k)).obj F).obj.map
           (aj ≫ (smallEtaleBaseChange B j).map ak ≫
@@ -662,12 +636,7 @@ public theorem comp_restrict_unit
             ((((smallEtaleBaseChange B k).sheafAdjunctionContinuous
                 AddCommGrpCat.{max (u + 1) v}
                 (SmallEtale.topology B X.obj X.property)
-                (SmallEtale.topology B X'.obj X'.property)).unit.app F).hom.app (op W) t))) :=
-  haveI :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X''.obj X''.property
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
-  by
+                (SmallEtale.topology B X'.obj X'.property)).unit.app F).hom.app (op W) t))) := by
   have hiso : (smallEtaleBaseChange_compIso B X'' X' X j k).val.hom.app W ≫
       ((smallEtaleBaseChange_compIso B X'' X' X j k).val.app W).inv = 𝟙 _ :=
     (smallEtaleBaseChange_compIso B X'' X' X j k).val.hom_inv_id_app W
@@ -780,9 +749,9 @@ public def compCovarianceGeneratorData (E : FiniteSupport B ((j ≫ k) ≫ f) V)
           ((openBaseChangeHom B j (k ≫ f) V).base x) =
         (openBaseChangeHom B (j ≫ k) f V).base x :=
       fun x => congrArg (fun m => m.base x) (openBaseChangeHom_trans B j k f V)
-    have hcomp : (openBaseChangeHom B (j ≫ k) f V).base '' E.val =
+    have hcomp : (openBaseChangeHom B (j ≫ k) f V).base '' E.1 =
         (openBaseChangeHom B k f V).base ''
-          ((openBaseChangeHom B j (k ≫ f) V).base '' E.val) := by
+          ((openBaseChangeHom B j (k ≫ f) V).base '' E.1) := by
       refine Set.Subset.antisymm ?_ ?_
       · rintro y ⟨x, hx, rfl⟩
         exact ⟨(openBaseChangeHom B j (k ≫ f) V).base x, ⟨x, hx, rfl⟩, hpt x⟩
@@ -793,7 +762,7 @@ public def compCovarianceGeneratorData (E : FiniteSupport B ((j ≫ k) ≫ f) V)
   sectionMap := dk.sectionMap.comp (dj.sectionMap.comp
     (supportedSectionsSheafMap B X''.obj X''.property
       ((openRestrictionCompIso.{u, v} B j k).hom.app F)
-      (baseChange B ((j ≫ k) ≫ f) V) E.val
+      (baseChange B ((j ≫ k) ≫ f) V) E.1
       (finiteSupport_isLocallyClosed B ((j ≫ k) ≫ f) V E)))
   openMap := dj.openMap ≫ (smallEtaleBaseChange B j).map dk.openMap ≫
     (smallEtaleBaseChange_compIso B X'' X' X j k).val.hom.app
@@ -864,9 +833,6 @@ public def compCovarianceGeneratorData (E : FiniteSupport B ((j ≫ k) ≫ f) V)
         (openObjectι_map B X''.obj X''.property (baseChange B ((j ≫ k) ≫ f) V)
           (openCovarianceSupportOpen B ((j ≫ k) ≫ f) V E))))
   sectionMap_apply := by
-    have :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X''.obj X''.property
-    have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     intro s
     refine sheafIso_app_injective ((openRestrictionCompIso.{u, v} B j k).app F)
       (op (openCovarianceSupportObject B ((j ≫ k) ≫ f) V E)) ?_
@@ -882,7 +848,7 @@ public def compCovarianceGeneratorData (E : FiniteSupport B ((j ≫ k) ≫ f) V)
         (dk.sectionMap_apply (dj.sectionMap
           (supportedSectionsSheafMap B X''.obj X''.property
             ((openRestrictionCompIso.{u, v} B j k).hom.app F)
-            (baseChange B ((j ≫ k) ≫ f) V) E.val
+            (baseChange B ((j ≫ k) ≫ f) V) E.1
             (finiteSupport_isLocallyClosed B ((j ≫ k) ≫ f) V E) s)))).trans
       (dj.sectionMap_apply _)
 
@@ -914,7 +880,7 @@ public theorem openCovariancePresheafMap_comp :
         ((openRestrictionCompIso.{u, v} B j k).hom.app G)).app (op W) ≫
       covariancePresheafApp B j (k ≫ f) ((openRestriction.{u, v} B k).obj G) W ≫
       covariancePresheafApp B k f G W := by
-    change ((openFiniteSupportCompIso.{u, v} B j k f).hom.app G).app (op W) ≫
+    show ((openFiniteSupportCompIso.{u, v} B j k f).hom.app G).app (op W) ≫
         covariancePresheafApp B j (k ≫ f) ((openRestriction.{u, v} B k).obj G) W ≫
         covariancePresheafApp B k f G W = _
     rw [openFiniteSupportCompIso_hom_app]
@@ -962,9 +928,7 @@ public theorem openCovarianceShriekMap_comp :
         Functor.whiskerLeft (openRestriction.{u, v} B k)
           (openCovarianceShriekMap.{u, v} B j (k ≫ f)) ≫
         openCovarianceShriekMap.{u, v} B k f =
-      openCovarianceShriekMap.{u, v} B (j ≫ k) f :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
-  by
+      openCovarianceShriekMap.{u, v} B (j ≫ k) f := by
   apply NatTrans.ext
   funext G
   have hG := congrArg (fun φ => (presheafToSheaf (SmallEtale.topology B Y.obj Y.property)

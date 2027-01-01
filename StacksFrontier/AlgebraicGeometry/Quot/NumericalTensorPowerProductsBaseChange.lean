@@ -58,15 +58,6 @@ along the isomorphism `ι`.
 * [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -76,21 +67,9 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
-
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_NumericalTensorPowerProductsBaseChange
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_NumericalTensorPowerProductsBaseChange
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_NumericalTensorPowerProductsBaseChange B S hS).has_limit _
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (D₀ : CoherentSituation B S hS)
   {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ D₀.Y)
@@ -106,20 +85,20 @@ end CoherentSituation
 namespace NumericalSituation
 
 variable (hf₀ : IsSeparated B S hS D₀.f.hom) (hf : IsSeparated B S hS (D₀.baseChange g).f.hom)
-  {r : ℕ} (E₀ : Fin r → DerivedCategory (Modules.{u, u} B S hS D₀.X.obj D₀.X.property))
-  (hE₀ : ∀ j, (smallEtaleRingedSite B S hS D₀.X.obj D₀.X.property).IsPerfect (E₀ j))
+  {r : ℕ} (E₀ : Fin r → DerivedCategory (Modules.{u, u} B S hS D₀.X.1 D₀.X.2))
+  (hE₀ : ∀ j, (smallEtaleRingedSite B S hS D₀.X.1 D₀.X.2).IsPerfect (E₀ j))
   (P : (Fin r → ℤ) → ℤ)
 
 /-- The perfect objects `E_j = Lp^*E_{j,0}` on the base-changed source. -/
-abbrev baseChangeObjects : Fin r → DerivedCategory (Modules.{u, u} B S hS (D₀.baseChange g).X.obj
-    (D₀.baseChange g).X.property) :=
+abbrev baseChangeObjects : Fin r → DerivedCategory (Modules.{u, u} B S hS (D₀.baseChange g).X.1
+    (D₀.baseChange g).X.2) :=
   fun j => (smallEtaleDerivedModulePullback B S hS (D₀.baseChangeSourceProjection g)).obj (E₀ j)
 
 omit hf₀ hf in
 include hE₀ in
 /-- The objects `E_j = Lp^*E_{j,0}` are perfect (Stacks 08H6). -/
 theorem isPerfect_baseChangeObjects (j : Fin r) :
-    (smallEtaleRingedSite B S hS (D₀.baseChange g).X.obj (D₀.baseChange g).X.property).IsPerfect
+    (smallEtaleRingedSite B S hS (D₀.baseChange g).X.1 (D₀.baseChange g).X.2).IsPerfect
       (baseChangeObjects D₀ g E₀ j) :=
   isPerfect_smallEtaleDerivedModulePullback _ _ (hE₀ j)
 
@@ -166,10 +145,9 @@ def numericalDirectImageBaseChangeIso (A : CoherentObject (D₀.baseChange g)) (
       (numericalTensorBaseChangeIso D₀ g hf₀ hf E₀ hE₀ P A n) ≪≫
     (eqToIso (congrArg (fun k => (Stacks.DerivedFunctor.totalRightDerived
       (modulePushforward B S hS k) : DerivedCategory (Modules.{u, u} B S hS
-        (baseChangeSpace (D₀.baseChange g).f A.T).obj
-            (baseChangeSpace (D₀.baseChange g).f A.T).property) ⥤
-          DerivedCategory (Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).obj
-            ((schemeSpaceFunctor B S hS).obj A.T.left).property)))
+        (baseChangeSpace (D₀.baseChange g).f A.T).1 (baseChangeSpace (D₀.baseChange g).f A.T).2) ⥤
+          DerivedCategory (Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj A.T.left).1
+            ((schemeSpaceFunctor B S hS).obj A.T.left).2)))
       (D₀.baseChangeSpaceIso_hom_inclusion g A.T).symm)).app _ ≪≫
     derivedModulePushforwardCompPullbackIsoOfIso (D₀.baseChangeSpaceIso g A.T)
       (D₀.projection ((D₀.overBase g).obj A.T)) _

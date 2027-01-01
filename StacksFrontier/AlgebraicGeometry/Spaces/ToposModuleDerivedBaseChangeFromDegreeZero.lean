@@ -36,8 +36,7 @@ hypotheses at all.
 
 *That claim is about three names and not about the mathematics.*  The implementation notes of
 `StacksFrontier/AlgebraicGeometry/Spaces/CohomologyFlatBaseChange.lean` and of
-`StacksFrontier/AlgebraicGeometry/Spaces/ToposModuleDerivedBaseChangeChartwise.lean` say that
-nothing
+`StacksFrontier/AlgebraicGeometry/Spaces/ToposModuleDerivedBaseChangeChartwise.lean` say that nothing
 in the development asserts invertibility of `toposModuleDerivedBaseChangeMap`, of
 `Stacks.Cohomology.ToposBaseChange.baseChangeMap` or of
 `AlgebraicGeometry.Space.BaseChangeDiagram.baseChangeMap` under any hypothesis.  That is true of
@@ -126,12 +125,6 @@ lemma.  No `@[stacks 073K]` attribute is carried here.
 * [Stacks Project, Tag 04JC](https://stacks.math.columbia.edu/tag/04JC)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
-attribute [local instance] AlgebraicGeometry.Space.additive_toposModulePushforward
-attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -140,6 +133,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard enoughInjectives_modules
 
 /-- A natural transformation invertible at an object is invertible at every isomorphic object:
@@ -213,29 +207,28 @@ itself defined against;  for flat morphisms they are **Stacks 04JC**, through
 theorem isIso_toposModuleDerivedBaseChangeMap_app_of_isIso_toposModuleBaseChangeMap_app_injective
     (comm : g' ≫ f = f' ≫ g)
     [(modulePullback B S hS g').PreservesInjectiveObjects]
-    (hcomp : ∀ N : Modules.{u, u} B S hS X.obj X.property, Injective N →
+    (hcomp : ∀ N : Modules.{u, u} B S hS X.1 X.2, Injective N →
       IsIso ((toposModuleBaseChangeMap f g f' g' comm).app N))
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property)) :
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
     IsIso ((toposModuleDerivedBaseChangeMap f g f' g' comm).app M) := by
-  obtain ⟨n, hn⟩ := M.property
+  obtain ⟨n, hn⟩ := M.2
   have hMn : M.IsGE n := (DerivedCategory.Plus.isGE_ι_obj_iff M n).1 hn
   obtain ⟨L, hL, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso M n
   refine isIso_app_of_iso _ (Stacks.InjectiveModel.plusQhIsoPlusQ
-    ((InjectiveObject.ι (Modules.{u, u} B S hS X.obj X.property)).mapCochainComplexPlus.obj
-        L) ≪≫ e) ?_
+    ((InjectiveObject.ι (Modules.{u, u} B S hS X.1 X.2)).mapCochainComplexPlus.obj L) ≪≫ e) ?_
   have hinj : ∀ i : ℤ, Injective (((HomotopyCategory.Plus.quotient
-      (Modules.{u, u} B S hS X.obj X.property)).obj
-      ((InjectiveObject.ι (Modules.{u, u} B S hS X.obj X.property)).mapCochainComplexPlus.obj
+      (Modules.{u, u} B S hS X.1 X.2)).obj
+      ((InjectiveObject.ι (Modules.{u, u} B S hS X.1 X.2)).mapCochainComplexPlus.obj
         L)).obj.as.X i) := fun _ => inferInstance
   refine Stacks.Cohomology.BaseChange.isIso_derived_app_Qh_of_acyclic
     (toposModulePushforward f) (toposModulePushforward f') (modulePullback B S hS g)
     (modulePullback B S hS g') (toposModuleBaseChangeMap f g f' g' comm)
-    (asIso (modulePullback B S hS g).rightDerivedFunctorPlusUnith) _ ?_ ?_ ?_ ?_
+    (asIso (modulePullback B S hS g).rightDerivedFunctorPlusUnit) _ ?_ ?_ ?_ ?_
   · infer_instance
   · infer_instance
   · have hinj' : ∀ i : ℤ, Injective ((((modulePullback B S hS g').mapHomotopyCategoryPlus).obj
-        ((HomotopyCategory.Plus.quotient (Modules.{u, u} B S hS X.obj X.property)).obj
-          ((InjectiveObject.ι (Modules.{u, u} B S hS X.obj X.property)).mapCochainComplexPlus.obj
+        ((HomotopyCategory.Plus.quotient (Modules.{u, u} B S hS X.1 X.2)).obj
+          ((InjectiveObject.ι (Modules.{u, u} B S hS X.1 X.2)).mapCochainComplexPlus.obj
             L))).obj.as.X i) := fun i =>
       Functor.injective_obj_of_injective (modulePullback B S hS g') (hinj i)
     infer_instance
@@ -252,7 +245,7 @@ theorem isIso_toposModuleDerivedBaseChangeMap_app_of_isIso_toposModuleBaseChange
     (comm : g' ≫ f = f' ≫ g)
     [(modulePullback B S hS g').PreservesInjectiveObjects]
     (hcomp : IsIso (toposModuleBaseChangeMap f g f' g' comm))
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property)) :
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
     IsIso ((toposModuleDerivedBaseChangeMap f g f' g' comm).app M) := by
   refine isIso_toposModuleDerivedBaseChangeMap_app_of_isIso_toposModuleBaseChangeMap_app_injective
     f g f' g' comm (fun N _ => ?_) M
@@ -275,7 +268,7 @@ and is drawn as
 theorem isIso_toposModuleDerivedBaseChangeMap_app_of_isEtale_source (comm : g' ≫ f = f' ≫ g)
     (hg' : IsEtale B S hS g'.hom)
     (hcomp : IsIso (toposModuleBaseChangeMap f g f' g' comm))
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property)) :
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
     IsIso ((toposModuleDerivedBaseChangeMap f g f' g' comm).app M) :=
   have := preservesInjectiveObjects_modulePullback_of_isEtale g' hg'
   isIso_toposModuleDerivedBaseChangeMap_app_of_isIso_toposModuleBaseChangeMap f g f' g' comm

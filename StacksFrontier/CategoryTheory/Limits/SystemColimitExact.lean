@@ -2,10 +2,8 @@ module
 
 public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 public import Mathlib.CategoryTheory.Abelian.DiagramLemmas.Four
-public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 public import StacksFrontier.CategoryTheory.Limits.SystemColimitMono
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The four lemmas for colimits of systems in an abelian category
@@ -215,7 +213,7 @@ theorem mono_colimitDesc_of_exact (htu : ∀ i, t i ≫ u i = 0) (huv : ∀ i, u
   Abelian.mono_of_epi_of_mono_of_mono'
     (rowHom hT₁ hT₂ hT₃ hT₄ hψ₁ hψ₂ hψ₃ hψ₄ t u v ht hu hv t' u' v' ht' hu' hv')
     (by
-      change colim.map _ ≫ colim.map _ = 0
+      show colim.map _ ≫ colim.map _ = 0
       rw [← Functor.map_comp, liftNatTrans_comp_eq_zero hT₁ hT₂ hT₃ t u ht hu htu,
         Functor.map_zero])
     (exact_colim_map_liftNatTrans hT₂ hT₃ hT₄ u v hu hv huv hA).exact_toComposableArrows

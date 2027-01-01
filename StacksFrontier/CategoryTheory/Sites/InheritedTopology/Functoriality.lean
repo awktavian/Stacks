@@ -3,7 +3,6 @@ module
 public import StacksFrontier.CategoryTheory.FibredOneMorphism
 public import StacksFrontier.CategoryTheory.Sites.Stack.InheritedSite
 public import Mathlib.CategoryTheory.Sites.CoverLifting
-public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
@@ -249,10 +248,6 @@ public theorem IsFibredOneMorphism.isContinuous_and_isCocontinuous_inheritedTopo
 `F` induces a morphism of topoi `f : Sh(𝒳) ⟶ Sh(𝒴)` with `f_* = {}_sF = {}_pF` the right Kan
 extension along `F.op`, `f⁻¹ = F^s = F^p` plain restriction along `F.op`, and
 `f⁻¹(𝒢)(x) = 𝒢(F x)`. Here `A` is any category of coefficients.
-
-The declarations of this section assume `[HasPullbacks 𝒞]`, which Stacks 06NW does not; the
-forms without it are in
-`StacksFrontier/CategoryTheory/Sites/InheritedTopology/OneMorphismTopoi.lean`.
 -/
 
 universe v₄ u₄

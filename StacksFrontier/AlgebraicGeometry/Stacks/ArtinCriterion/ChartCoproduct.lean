@@ -97,11 +97,11 @@ public abbrev IsSizeBounded
       (AlgebraicGeometry.BigFppfOver B S hS)) : Prop :=
   ∃ T : AlgebraicGeometry.BigFppfOver B S hS,
     ∀ (U : AlgebraicGeometry.BigFppfOver B S hS) (k : Type u) [Field k],
-      U.left.obj = Spec (.of k) →
+      U.left.1 = Spec (.of k) →
       Deformation.Artin.IsFiniteTypeOver B S hS U →
       Cardinal.lift.{u, uX}
           (Cardinal.mk (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber U)))) ≤
-        Cardinal.lift.{uX, u} T.left.obj.size
+        Cardinal.lift.{uX, u} T.left.1.size
 
 section BoundedFields
 
@@ -163,7 +163,7 @@ open AlgebraicGeometry CategoryTheory
 private abbrev fieldBaseData (S : Scheme.{u}) :=
   Σ U : S.affineOpens,
     Σ I : {I : Ideal (FreeCommRing S.size.out) // I.IsMaximal},
-      Γ(S, U.val) →+* (FreeCommRing S.size.out ⧸ I.val)
+      Γ(S, U.1) →+* (FreeCommRing S.size.out ⧸ I.1)
 
 private theorem fieldBaseData_cardinal_le (S : Scheme.{u}) :
     #(fieldBaseData S) ≤ 2 ^ S.size := by
@@ -172,16 +172,16 @@ private theorem fieldBaseData_cardinal_le (S : Scheme.{u}) :
     fun U => sigma_cardinal_le _ hκ
       (maximalIdeals_freeCommRing_cardinal_le S.size S.aleph0_le_size) fun I =>
         ringHom_cardinal_le_two_power S.size S.aleph0_le_size _ _ (S.mk_sections_le_size U)
-          (quotient_freeCommRing_cardinal_le S.size S.aleph0_le_size I.val)
+          (quotient_freeCommRing_cardinal_le S.size S.aleph0_le_size I.1)
 
 private def fieldBaseMap (S : Scheme.{u}) (d : fieldBaseData S) :
-    Spec (.of (FreeCommRing S.size.out ⧸ d.2.1.val)) ⟶ S :=
-  Spec.map (CommRingCat.ofHom d.2.2) ≫ d.1.property.fromSpec
+    Spec (.of (FreeCommRing S.size.out ⧸ d.2.1.1)) ⟶ S :=
+  Spec.map (CommRingCat.ofHom d.2.2) ≫ d.1.2.fromSpec
 
 private theorem exists_fieldBaseMap
     (S : Scheme.{u}) (k : Type u) [Field k] (f : Spec (.of k) ⟶ S)
     [LocallyOfFiniteType f] [QuasiCompact f] :
-    ∃ (d : fieldBaseData S) (e : (FreeCommRing S.size.out ⧸ d.2.1.val) ≃+* k),
+    ∃ (d : fieldBaseData S) (e : (FreeCommRing S.size.out ⧸ d.2.1.1) ≃+* k),
       Spec.map (CommRingCat.ofHom e.toRingHom) ≫ fieldBaseMap S d = f := by
   have hk : #k ≤ S.size := by
     have h := Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact f
@@ -193,7 +193,7 @@ private theorem exists_fieldBaseMap
   have hrange : Set.range f ⊆ Set.range hU.fromSpec := by
     rw [hU.range_fromSpec]
     rintro _ ⟨x, rfl⟩
-    change f x ∈ U
+    show f x ∈ U
     rw [Subsingleton.elim x (IsLocalRing.closedPoint k)]
     exact hx
   let g : Spec (.of k) ⟶ Spec Γ(S, U) := IsOpenImmersion.lift hU.fromSpec f hrange
@@ -202,7 +202,7 @@ private theorem exists_fieldBaseMap
   let φ := e.symm.toRingHom.comp ψ
   let d : fieldBaseData S := ⟨⟨U, hU⟩, ⟨I, hI⟩, φ⟩
   refine ⟨d, e, ?_⟩
-  change Spec.map (CommRingCat.ofHom e.toRingHom) ≫
+  show Spec.map (CommRingCat.ofHom e.toRingHom) ≫
     (Spec.map (CommRingCat.ofHom φ) ≫ hU.fromSpec) = f
   rw [← Category.assoc, ← Spec.map_comp]
   have hφ : CommRingCat.ofHom φ ≫ CommRingCat.ofHom e.toRingHom =
@@ -217,18 +217,18 @@ private abbrev finiteTypeFieldBaseData (S : Scheme.{u}) :=
     QuasiCompact (fieldBaseMap S d)}
 
 @[instance_reducible] private def fieldBaseField (S : Scheme.{u}) (d : fieldBaseData S) :
-    Field (FreeCommRing S.size.out ⧸ d.2.1.val) := by
-  haveI : d.2.1.val.IsMaximal := d.2.1.property
-  exact Ideal.Quotient.field d.2.1.val
+    Field (FreeCommRing S.size.out ⧸ d.2.1.1) := by
+  haveI : d.2.1.1.IsMaximal := d.2.1.2
+  exact Ideal.Quotient.field d.2.1.1
 
 private theorem fieldBase_spec_mem
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (d : fieldBaseData S) :
-    B.Contains (Spec (.of (FreeCommRing S.size.out ⧸ d.2.1.val))) := by
-  change (Spec (.of (FreeCommRing S.size.out ⧸ d.2.1.val))).size < B.cutoff
+    B.Contains (Spec (.of (FreeCommRing S.size.out ⧸ d.2.1.1))) := by
+  show (Spec (.of (FreeCommRing S.size.out ⧸ d.2.1.1))).size < B.cutoff
   rw [Scheme.size_Spec]
   exact (max_le S.aleph0_le_size
-    (quotient_freeCommRing_cardinal_le S.size S.aleph0_le_size d.2.1.val)).trans_lt hS
+    (quotient_freeCommRing_cardinal_le S.size S.aleph0_le_size d.2.1.1)).trans_lt hS
 
 private def fieldBaseOver
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -240,11 +240,11 @@ private theorem exists_finiteTypeFieldBaseMap
     (S : Scheme.{u}) (k : Type u) [Field k] (f : Spec (.of k) ⟶ S)
     [LocallyOfFiniteType f] [QuasiCompact f] :
     ∃ (d : finiteTypeFieldBaseData S)
-      (e : (FreeCommRing S.size.out ⧸ d.val.2.1.val) ≃+* k),
-      Spec.map (CommRingCat.ofHom e.toRingHom) ≫ fieldBaseMap S d.val = f := by
+      (e : (FreeCommRing S.size.out ⧸ d.1.2.1.1) ≃+* k),
+      Spec.map (CommRingCat.ofHom e.toRingHom) ≫ fieldBaseMap S d.1 = f := by
   obtain ⟨d, e, he⟩ := exists_fieldBaseMap S k f
   have : IsIso (Spec.map (CommRingCat.ofHom e.toRingHom)) := by
-    change IsIso (Scheme.Spec.map e.toCommRingCatIso.hom.op)
+    show IsIso (Scheme.Spec.map e.toCommRingCatIso.hom.op)
     infer_instance
   have hbase : fieldBaseMap S d = inv (Spec.map (CommRingCat.ofHom e.toRingHom)) ≫ f := by
     rw [← he, IsIso.inv_hom_id_assoc]
@@ -270,33 +270,33 @@ private theorem exists_bounded_fieldFiber_index
     (hsize : IsSizeBounded B S hS 𝒳) :
     ∃ I : Type u, Cardinal.mk I < B.cutoff ∧
       Nonempty (I ≃ (Σ d : finiteTypeFieldBaseData S,
-        Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.val))))) := by
+        Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.1))))) := by
   classical
   obtain ⟨T, hT⟩ := hsize
   have hbound (d : finiteTypeFieldBaseData S) :
       ∃ h : Small.{u}
-          (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.val)))),
+          (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.1)))),
         have := h
         Cardinal.mk (Shrink.{u}
-          (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.val))))) ≤
-          T.left.obj.size := by
-    let : Field (FreeCommRing S.size.out ⧸ d.val.2.1.val) := fieldBaseField S d.val
-    apply small_cardinal_of_lift_le _ T.left.obj.size
-    exact hT (fieldBaseOver B S hS d.val) (FreeCommRing S.size.out ⧸ d.val.2.1.val)
-      rfl ⟨d.property.1, d.property.2⟩
+          (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.1))))) ≤
+          T.left.1.size := by
+    let : Field (FreeCommRing S.size.out ⧸ d.1.2.1.1) := fieldBaseField S d.1
+    apply small_cardinal_of_lift_le _ T.left.1.size
+    exact hT (fieldBaseOver B S hS d.1) (FreeCommRing S.size.out ⧸ d.1.2.1.1)
+      rfl ⟨d.2.1, d.2.2⟩
   let hsmall (d : finiteTypeFieldBaseData S) := (hbound d).choose
   have hcard (d : finiteTypeFieldBaseData S) := (hbound d).choose_spec
   let (d : finiteTypeFieldBaseData S) :
       Small.{u} (Quotient (isIsomorphicSetoid
-        (𝒳.val.p.Fiber (fieldBaseOver B S hS d.val)))) := hsmall d
+        (𝒳.val.p.Fiber (fieldBaseOver B S hS d.1)))) := hsmall d
   let I := Σ d : finiteTypeFieldBaseData S,
-    Shrink.{u} (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.val))))
+    Shrink.{u} (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.1))))
   let e : I ≃ (Σ d : finiteTypeFieldBaseData S,
-      Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.val)))) :=
+      Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.1)))) :=
     { toFun := fun i => ⟨i.1, (equivShrink
-        (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS i.1.val))))).symm i.2⟩
+        (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS i.1.1))))).symm i.2⟩
       invFun := fun i => ⟨i.1, equivShrink
-        (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS i.1.val)))) i.2⟩
+        (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS i.1.1)))) i.2⟩
       left_inv := by
         rintro ⟨d, x⟩
         exact congrArg (Sigma.mk d) ((equivShrink _).apply_symm_apply x)
@@ -304,12 +304,12 @@ private theorem exists_bounded_fieldFiber_index
         rintro ⟨d, x⟩
         exact congrArg (Sigma.mk d) ((equivShrink _).symm_apply_apply x) }
   refine ⟨I, ?_, ⟨e⟩⟩
-  let κ := max (2 ^ S.size) T.left.obj.size
-  have hκ : Cardinal.aleph0 ≤ κ := T.left.obj.aleph0_le_size.trans (le_max_right _ _)
+  let κ := max (2 ^ S.size) T.left.1.size
+  have hκ : Cardinal.aleph0 ≤ κ := T.left.1.aleph0_le_size.trans (le_max_right _ _)
   have hI : Cardinal.mk I ≤ κ := sigma_cardinal_le _ hκ
     (((Cardinal.mk_subtype_le _).trans (fieldBaseData_cardinal_le S)).trans (le_max_left _ _))
     fun d => (hcard d).trans (le_max_right _ _)
-  exact hI.trans_lt (max_lt (B.cutoff_isStrongPrelimit hS) T.left.property)
+  exact hI.trans_lt (max_lt (B.cutoff_isStrongPrelimit hS) T.left.2)
 
 private theorem eq_univ_of_isOpen_of_finiteTypePoints_subset
     {X : Scheme.{u}} {U : Set X} (hU : IsOpen U)
@@ -334,12 +334,12 @@ private theorem isFiniteTypePoint_image_of_specField
       ⟨s, CommRingCat.ofHom (RingHom.id (S.residueField s))⟩ := by
     apply (Scheme.SpecToEquivOfField (S.residueField s) S).symm.injective
     rw [(Scheme.SpecToEquivOfField (S.residueField s) S).symm_apply_apply]
-    change g = Spec.map (𝟙 (.of (S.residueField s))) ≫ S.fromSpecResidueField s
+    show g = Spec.map (𝟙 (.of (S.residueField s))) ≫ S.fromSpecResidueField s
     rw [Spec.map_id, Category.id_comp]
   apply ((AlgebraicGeometry.finiteType_specField_tfae (k := S.residueField s) g).out 4 1).mp
   have hxs : (x : S) = s := hx
-  have hmem : g (IsLocalRing.closedPoint (S.residueField s)) ∈ U.val := by
-    change ((Scheme.SpecToEquivOfField (S.residueField s) S) g).1 ∈ U.val
+  have hmem : g (IsLocalRing.closedPoint (S.residueField s)) ∈ U.1 := by
+    show ((Scheme.SpecToEquivOfField (S.residueField s) S) g).1 ∈ U.1
     rw [hspec, ← hxs]
     exact x.property
   refine ⟨U, (Scheme.preimage_eq_top_of_closedPoint_mem g hmem).ge, x, ?_,
@@ -347,7 +347,7 @@ private theorem isFiniteTypePoint_image_of_specField
   · rw [hspec]
     exact hxs
   · rw [hspec]
-    change Module.Finite (S.residueField s) (S.residueField s)
+    show Module.Finite (S.residueField s) (S.residueField s)
     infer_instance
 
 open CategoryTheory.Limits
@@ -356,7 +356,7 @@ private theorem contains_coproduct_of_finiteType {ι : Type u}
     (U : ι → AlgebraicGeometry.BigFppfOver B S hS)
     (hι : Cardinal.mk ι < B.cutoff)
     (hU : ∀ i, Deformation.Artin.IsFiniteTypeOver B S hS (U i)) :
-    B.Contains (∐ fun i => (U i).left.obj) := by
+    B.Contains (∐ fun i => (U i).left.1) := by
   let κ := max (Cardinal.mk ι) S.size
   have hκ : κ < B.cutoff := max_lt hι hS
   apply lt_of_le_of_lt (schemeSize_coproduct_le _ κ
@@ -380,9 +380,9 @@ private def finiteTypeCoproductι {ι : Type u}
     (hι : Cardinal.mk ι < B.cutoff)
     (hU : ∀ i, Deformation.Artin.IsFiniteTypeOver B S hS (U i)) (i : ι) :
     U i ⟶ finiteTypeCoproduct B S hS U hι hU :=
-  Over.homMk (ObjectProperty.homMk (Sigma.ι (fun j => (U j).left.obj) i)) (by
+  Over.homMk (ObjectProperty.homMk (Sigma.ι (fun j => (U j).left.1) i)) (by
     apply ObjectProperty.hom_ext
-    exact Sigma.ι_comp_desc _ _)
+    exact Sigma.ι_desc _ _)
 
 private theorem finiteTypeCoproductι_isOpenImmersion {ι : Type u}
     (U : ι → AlgebraicGeometry.BigFppfOver B S hS)
@@ -390,21 +390,21 @@ private theorem finiteTypeCoproductι_isOpenImmersion {ι : Type u}
     (hU : ∀ i, Deformation.Artin.IsFiniteTypeOver B S hS (U i)) (i : ι) :
     AlgebraicGeometry.IsOpenImmersion ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
       (finiteTypeCoproductι B S hS U hι hU i)) := by
-  change AlgebraicGeometry.IsOpenImmersion (Sigma.ι (fun j => (U j).left.obj) i)
+  show AlgebraicGeometry.IsOpenImmersion (Sigma.ι (fun j => (U j).left.1) i)
   infer_instance
 
 private theorem finiteTypeCoproductι_jointly_surjective {ι : Type u}
     (U : ι → AlgebraicGeometry.BigFppfOver B S hS)
     (hι : Cardinal.mk ι < B.cutoff)
     (hU : ∀ i, Deformation.Artin.IsFiniteTypeOver B S hS (U i))
-    (x : (finiteTypeCoproduct B S hS U hι hU).left.obj) :
-    ∃ (i : ι) (y : (U i).left.obj),
+    (x : (finiteTypeCoproduct B S hS U hι hU).left.1) :
+    ∃ (i : ι) (y : (U i).left.1),
       ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
         (finiteTypeCoproductι B S hS U hι hU i)) y = x := by
-  obtain ⟨⟨i, y⟩, h⟩ := (sigmaMk (fun i => (U i).left.obj)).surjective x
+  obtain ⟨⟨i, y⟩, h⟩ := (sigmaMk (fun i => (U i).left.1)).surjective x
   refine ⟨i, y, ?_⟩
-  change Sigma.ι (fun j => (U j).left.obj) i y = x
-  exact (sigmaMk_mk (fun j => (U j).left.obj) i y).symm.trans h
+  show Sigma.ι (fun j => (U j).left.1) i y = x
+  exact (sigmaMk_mk (fun j => (U j).left.1) i y).symm.trans h
 
 section DisjointCover
 universe t
@@ -418,7 +418,7 @@ private theorem fiber_homs_of_empty_cover
     (hp : p.IsStackInGroupoids.{t} J) {U : C} (hU : ⊥ ∈ J U)
     (x y : p.Fiber U) : Nonempty (x ≅ y) ∧ Subsingleton (x ⟶ y) := by
   have hg := hp.isFiberedInGroupoids.fiber_isGroupoid U
-  have h := hp.isom_isSheaf x.val y.val x.property y.property
+  have h := hp.isom_isSheaf x.1 y.1 x.2 y.2
     (fun e : PEmpty.{t + 1} => e.elim) (fun e => e.elim)
     (by simpa only [Sieve.ofArrows, Presieve.ofArrows_of_isEmpty, Sieve.generate_bot] using hU)
     (fun e _ => e.elim) (fun e _ => e.elim) (fun e _ => e.elim)
@@ -429,9 +429,9 @@ private theorem fiber_homs_of_empty_cover
   refine ⟨⟨fibreIsoMk hf.1 hf.2.1⟩, ⟨?_⟩⟩
   intro a b
   apply Fiber.hom_ext
-  have ha := huniq a.val ⟨fibreHom_of_fiberHom a,
+  have ha := huniq a.1 ⟨fibreHom_of_fiberHom a,
     inferInstanceAs (IsIso (Fiber.fiberInclusion.map a)), fun e => e.elim⟩
-  have hb := huniq b.val ⟨fibreHom_of_fiberHom b,
+  have hb := huniq b.1 ⟨fibreHom_of_fiberHom b,
     inferInstanceAs (IsIso (Fiber.fiberInclusion.map b)), fun e => e.elim⟩
   exact ha.trans hb.symm
 
@@ -446,8 +446,8 @@ private def disjointRestrictionIso
     (xs : ∀ i, p.Fiber (V i))
     {W : C} (i j : I) (a : W ⟶ V i) (b : W ⟶ V j)
     (hab : a ≫ f i = b ≫ f j)
-    (xr : Restriction p a (xs i).val (xs i).property)
-    (yr : Restriction p b (xs j).val (xs j).property) :
+    (xr : Restriction p a (xs i).1 (xs i).2)
+    (yr : Restriction p b (xs j).1 (xs j).2) :
     (Fiber.mk xr.hpt : p.Fiber W) ≅ (Fiber.mk yr.hpt : p.Fiber W) := by
   classical
   by_cases hij : i = j
@@ -468,15 +468,15 @@ private theorem disjointRestrictionIso_self_fac
       a ≫ f i = b ≫ f j → ⊥ ∈ J W)
     (xs : ∀ i, p.Fiber (V i))
     {W : C} (i : I) (a b : W ⟶ V i) (hab : a ≫ f i = b ≫ f i)
-    (xr : Restriction p a (xs i).val (xs i).property)
-    (yr : Restriction p b (xs i).val (xs i).property) :
-    (disjointRestrictionIso hp V U f hm hd xs i i a b hab xr yr).hom.val ≫ yr.hom =
+    (xr : Restriction p a (xs i).1 (xs i).2)
+    (yr : Restriction p b (xs i).1 (xs i).2) :
+    (disjointRestrictionIso hp V U f hm hd xs i i a b hab xr yr).hom.1 ≫ yr.hom =
       xr.hom := by
   have : Mono (f i) := hm i
   have hab' : a = b := (cancel_mono (f i)).mp hab
   subst b
   simp only [disjointRestrictionIso, dite_eq_left, Iso.trans_hom, Iso.symm_hom]
-  change (Fiber.fiberInclusion.map xr.fiberIso.inv ≫
+  show (Fiber.fiberInclusion.map xr.fiberIso.inv ≫
     Fiber.fiberInclusion.map yr.fiberIso.hom) ≫ yr.hom = _
   rw [Category.assoc]
   rw [Restriction.fiberIso_hom_fac, Restriction.fiberIso_inv_fac]
@@ -494,25 +494,25 @@ private theorem disjointRestrictionIso_restrict
     (hab : a ≫ f i = b ≫ f j)
     (g : Z ⟶ W) (c : Z ⟶ V i) (d : Z ⟶ V j)
     (hc : c = g ≫ a) (hd' : d = g ≫ b) (hcd : c ≫ f i = d ≫ f j)
-    (xr : Restriction p a (xs i).val (xs i).property)
-    (yr : Restriction p b (xs j).val (xs j).property)
-    (xz : Restriction p c (xs i).val (xs i).property)
-    (yz : Restriction p d (xs j).val (xs j).property) :
+    (xr : Restriction p a (xs i).1 (xs i).2)
+    (yr : Restriction p b (xs j).1 (xs j).2)
+    (xz : Restriction p c (xs i).1 (xs i).2)
+    (yz : Restriction p d (xs j).1 (xs j).2) :
     IsRestrictionOf p g hc hd' xr yr xz yz
-      (disjointRestrictionIso hp V U f hm hd xs i j a b hab xr yr).hom.val
-      (disjointRestrictionIso hp V U f hm hd xs i j c d hcd xz yz).hom.val := by
+      (disjointRestrictionIso hp V U f hm hd xs i j a b hab xr yr).hom.1
+      (disjointRestrictionIso hp V U f hm hd xs i j c d hcd xz yz).hom.1 := by
   let e := disjointRestrictionIso hp V U f hm hd xs i j a b hab xr yr
   let e' := disjointRestrictionIso hp V U f hm hd xs i j c d hcd xz yz
-  have he : p.IsHomLift (𝟙 W) e.hom.val := e.hom.property
-  have he' : p.IsHomLift (𝟙 Z) e'.hom.val := e'.hom.property
+  have he : p.IsHomLift (𝟙 W) e.hom.1 := e.hom.2
+  have he' : p.IsHomLift (𝟙 Z) e'.hom.1 := e'.hom.2
   have hcx := Restriction.isHomLift_compTo g a hc xr xz
   have hcy := Restriction.isHomLift_compTo g b hd' yr yz
-  have hleft : p.IsHomLift g (e'.hom.val ≫ Restriction.compTo p g b hd' yr yz) :=
+  have hleft : p.IsHomLift g (e'.hom.1 ≫ Restriction.compTo p g b hd' yr yz) :=
     isHomLift_of_eq (n := 𝟙 Z ≫ g) inferInstance (Category.id_comp _)
-  have hright : p.IsHomLift g (Restriction.compTo p g a hc xr xz ≫ e.hom.val) :=
+  have hright : p.IsHomLift g (Restriction.compTo p g a hc xr xz ≫ e.hom.1) :=
     isHomLift_of_eq (n := g ≫ 𝟙 W) inferInstance (Category.comp_id _)
-  change e'.hom.val ≫ Restriction.compTo p g b hd' yr yz =
-    Restriction.compTo p g a hc xr xz ≫ e.hom.val
+  show e'.hom.1 ≫ Restriction.compTo p g b hd' yr yz =
+    Restriction.compTo p g a hc xr xz ≫ e.hom.1
   by_cases hij : i = j
   · subst j
     have hcart := yr.isStronglyCartesian_hom
@@ -534,21 +534,21 @@ private theorem disjointRestrictionIso_cocycle
     (xs : ∀ i, p.Fiber (V i))
     {W : C} (i j k : I) (a : W ⟶ V i) (b : W ⟶ V j) (c : W ⟶ V k)
     (hab : a ≫ f i = b ≫ f j) (hbc : b ≫ f j = c ≫ f k)
-    (xr : Restriction p a (xs i).val (xs i).property)
-    (yr : Restriction p b (xs j).val (xs j).property)
-    (zr : Restriction p c (xs k).val (xs k).property) :
-    (disjointRestrictionIso hp V U f hm hd xs i k a c (hab.trans hbc) xr zr).hom.val =
-      (disjointRestrictionIso hp V U f hm hd xs i j a b hab xr yr).hom.val ≫
-        (disjointRestrictionIso hp V U f hm hd xs j k b c hbc yr zr).hom.val := by
+    (xr : Restriction p a (xs i).1 (xs i).2)
+    (yr : Restriction p b (xs j).1 (xs j).2)
+    (zr : Restriction p c (xs k).1 (xs k).2) :
+    (disjointRestrictionIso hp V U f hm hd xs i k a c (hab.trans hbc) xr zr).hom.1 =
+      (disjointRestrictionIso hp V U f hm hd xs i j a b hab xr yr).hom.1 ≫
+        (disjointRestrictionIso hp V U f hm hd xs j k b c hbc yr zr).hom.1 := by
   let e := disjointRestrictionIso hp V U f hm hd xs i k a c (hab.trans hbc) xr zr
   let e₁ := disjointRestrictionIso hp V U f hm hd xs i j a b hab xr yr
   let e₂ := disjointRestrictionIso hp V U f hm hd xs j k b c hbc yr zr
-  have he : p.IsHomLift (𝟙 W) e.hom.val := e.hom.property
-  have he₁ : p.IsHomLift (𝟙 W) e₁.hom.val := e₁.hom.property
-  have he₂ : p.IsHomLift (𝟙 W) e₂.hom.val := e₂.hom.property
-  have hecomp : p.IsHomLift (𝟙 W) (e₁.hom.val ≫ e₂.hom.val) :=
+  have he : p.IsHomLift (𝟙 W) e.hom.1 := e.hom.2
+  have he₁ : p.IsHomLift (𝟙 W) e₁.hom.1 := e₁.hom.2
+  have he₂ : p.IsHomLift (𝟙 W) e₂.hom.1 := e₂.hom.2
+  have hecomp : p.IsHomLift (𝟙 W) (e₁.hom.1 ≫ e₂.hom.1) :=
     isHomLift_of_eq (n := 𝟙 W ≫ 𝟙 W) inferInstance (Category.id_comp _)
-  change e.hom.val = e₁.hom.val ≫ e₂.hom.val
+  show e.hom.1 = e₁.hom.1 ≫ e₂.hom.1
   by_cases hij : i = j
   · subst j
     by_cases hik : i = k
@@ -566,9 +566,9 @@ private theorem disjointRestrictionIso_cocycle
 
 private def chosenRestriction {C : Type u} [Category C]
     {D : Type w} [Category.{v} D] (p : D ⥤ C) [p.IsFibered]
-    {U V : C} (x : p.Fiber U) (f : V ⟶ U) : Restriction p f x.val x.property :=
-  Restriction.ofCartesian (pullbackFiber p x f).property x.property
-    (IsPreFibered.pullbackMap x.property f) inferInstance
+    {U V : C} (x : p.Fiber U) (f : V ⟶ U) : Restriction p f x.1 x.2 :=
+  Restriction.ofCartesian (pullbackFiber p x f).2 x.2
+    (IsPreFibered.pullbackMap x.2 f) inferInstance
 
 private theorem exists_fiber_of_disjoint_cover
     {C : Type u} [Category C] [HasPullbacks C] {D : Type w} [Category.{v} D]
@@ -620,19 +620,19 @@ private theorem exists_fiber_of_disjoint_cover
   have hs₃ i j k : s₁₃ i j k ≫ pr₂ i k = q₃ i j k := pullback.lift_snd _ _ _
   let dat : CategoryTheory.Functor.DescentDatum p V f Vij pr₁ pr₂ hij Vijk s₁₂ s₂₃ hijk q₁ q₂ q₃
       (fun _ _ _ => rfl) (fun _ _ _ => rfl) (fun _ _ _ => rfl) :=
-    { x := fun i => (xs i).val
-      hx := fun i => (xs i).property
+    { x := fun i => (xs i).1
+      hx := fun i => (xs i).2
       xrij := xr
       xrji := yr
-      φ := fun i j => (φ i j).hom.val
+      φ := fun i j => (φ i j).hom.1
       φ_fibreHom := fun i j => fibreHom_of_fiberHom (φ i j).hom
       φ_iso := fun i j => inferInstanceAs (IsIso (Fiber.fiberInclusion.map (φ i j).hom))
       wi := wi
       wj := wj
       wk := wk
-      αij := fun i j k => (αij i j k).hom.val
-      αjk := fun i j k => (αjk i j k).hom.val
-      αik := fun i j k => (αik i j k).hom.val
+      αij := fun i j k => (αij i j k).hom.1
+      αjk := fun i j k => (αjk i j k).hom.1
+      αik := fun i j k => (αik i j k).hom.1
       αij_restr := fun i j k => disjointRestrictionIso_restrict hp V U f hm hd xs
         i j _ _ _ _ _ _ rfl rfl _ _ _ _ _
       αjk_restr := fun i j k => disjointRestrictionIso_restrict hp V U f hm hd xs
@@ -666,7 +666,7 @@ private lemma sieve_mem_of_etale
     rw [hf i]
     exact D.sieve₀.downward_closed (D.sieve₀_f (β i)) (eqToHom (hX i))
   apply ((AlgebraicGeometry.etaleTopology B).mem_over_iff E.sieve₀).mpr
-  change Sieve.overEquiv V (Sieve.ofArrows E.X E.f) ∈ _
+  show Sieve.overEquiv V (Sieve.ofArrows E.X E.f) ∈ _
   rw [Sieve.overEquiv_ofArrows]
   exact (AlgebraicGeometry.etaleTopology B).superset_covering hle
     (Precoverage.generate_mem_toGrothendieck ⟨D', rfl, hD'⟩)
@@ -722,11 +722,11 @@ private lemma coproduct_etale_cover
         obtain ⟨t, rfl⟩ := e.hom.homeomorph.surjective t
         obtain ⟨⟨i, x⟩, rfl⟩ := (sigmaMk A).surjective t
         refine ⟨ULift.up i, x, ?_⟩
-        change T.map (j i) x = _
+        show T.map (j i) x = _
         rw [← he i, Scheme.Hom.comp_apply, sigmaMk_mk]
         rfl
       · intro i
-        change Etale (T.map (j i.down))
+        show Etale (T.map (j i.down))
         rw [← he i.down]
         infer_instance
     have hh := sieve_mem_of_etale B S hS E hE
@@ -742,7 +742,7 @@ private theorem schemeBelow_closed_under_isomorphisms (B : AlgebraicGeometry.Big
     (AlgebraicGeometry.schemeSizeBelow B.cutoff).IsClosedUnderIsomorphisms :=
   ⟨by
     intro X Y e h
-    change Y.size < B.cutoff
+    show Y.size < B.cutoff
     rwa [← Scheme.size_congr e]⟩
 
 private theorem schemeBelow_closed_under_pullbacks (B : AlgebraicGeometry.BigFppfSite.{u}) :
@@ -751,7 +751,7 @@ private theorem schemeBelow_closed_under_pullbacks (B : AlgebraicGeometry.BigFpp
     schemeBelow_closed_under_isomorphisms B
   exact .mk' (by
     rintro _ ⟨F, hF⟩
-    change (limit F).size < B.cutoff
+    show (limit F).size < B.cutoff
     rw [Scheme.size_congr (HasLimit.isoOfNatIso (diagramIsoCospan F))]
     exact Scheme.size_pullback_lt _ _ (hF .left) (hF .right))
 
@@ -778,7 +778,7 @@ private theorem exists_fiber_of_coproduct
     rwa [show Sieve.ofArrows X' j' = Sieve.ofArrows X j from ofArrows_ulift_eq X j]
   obtain ⟨x, hx⟩ := exists_fiber_of_disjoint_cover hp X' j' hj'
     (fun i => hm i.down) (fun {i k} hik {Y} a b hab =>
-      hd (fun hh => hik (ULift.ext hh)) a b hab) (fun i => xs i.down)
+      hd (fun hh => hik (ULift.ext _ _ hh)) a b hab) (fun i => xs i.down)
   exact ⟨x, fun i => hx (ULift.up i)⟩
 
 end DisjointCover

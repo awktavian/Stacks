@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Order.SuccPred.ENat
+public import Mathlib.Data.ENat.SuccOrder
 public import Mathlib.Topology.GDelta.Basic
 public import Mathlib.Topology.NoetherianSpace
 public import StacksCore.Topology.NowhereDense.Defs
@@ -104,7 +104,7 @@ theorem IsClosed.isNowhereDense_iff_forall_irreducibleComponents_not_subset [Noe
   · intro h
     rw [IsNowhereDense, hclosed.closure_eq]
     by_contra hne
-    obtain ⟨x, hx⟩ := Set.ne_empty_iff_nonempty.mp hne
+    obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hne
     refine h (irreducibleComponent x) (irreducibleComponent_mem_irreducibleComponents x) ?_
     have hmeet : (irreducibleComponent x ∩ interior S).Nonempty :=
       ⟨x, mem_irreducibleComponent, hx⟩
@@ -149,7 +149,7 @@ theorem IsNowhereDense.topologicalKrullDim_add_one_le [NoetherianSpace X] {S : S
     with hFdef
   have hlast : (F p.last : Set X) ⊆ S := by
     rw [hFdef, IrreducibleCloseds.coe_map]
-    exact hclosed.closure_subset_iff.mpr (by rintro x ⟨y, -, rfl⟩; exact y.property)
+    exact hclosed.closure_subset_iff.mpr (by rintro x ⟨y, -, rfl⟩; exact y.2)
   obtain ⟨Z, hZ⟩ := not_isMax_iff.mp (hnd.not_isMax_of_subset hclosed (F p.last) hlast)
   have hheight : (n : ℕ∞) ≤ height (F p.last) := by
     have hq := length_le_height_last (p := p.map F hstrict)

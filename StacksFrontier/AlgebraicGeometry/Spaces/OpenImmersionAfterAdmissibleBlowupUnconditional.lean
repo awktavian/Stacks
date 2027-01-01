@@ -26,7 +26,7 @@ separated morphism.
 
 ## Main results
 
-* `Space.exists_isBlowupAlong_isOpenImmersion_strictTransformSpaceToBlowUp_unconditional`:
+* `AlgebraicGeometry.Space.exists_isBlowupAlong_isOpenImmersion_strictTransformSpaceToBlowUp_unconditional`:
   the corrected statement of Stacks 087F.
 
 ## Implementation notes
@@ -67,18 +67,18 @@ Without separatedness the statement is false; see the module documentation. -/
 doubled origin over 𝐀¹, with U = 𝐀¹ minus the origin)"]
 theorem exists_isBlowupAlong_isOpenImmersion_strictTransformSpaceToBlowUp_unconditional
     (hZ : B.Contains (⊤_ Scheme.{u})) {A X : AlgebraicSpaces B S hS} (f : X ⟶ A)
-    (U : OpenSubspaces B S hS A.obj)
-    (hAqc : IsQuasiCompactSpace B S hS A.obj) (hAqs : IsAbsolutelyQuasiSeparated B S hS hZ A.obj)
-    (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
+    (U : OpenSubspaces B S hS A.1)
+    (hAqc : IsQuasiCompactSpace B S hS A.1) (hAqs : IsAbsolutelyQuasiSeparated B S hS hZ A.1)
+    (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
     (hft : IsFiniteType B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
-    (hiso : IsIso (pullback.snd f.hom U.val.ι)) :
-    ∃ (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A) (Z : ClosedSubspaces B S hS A.obj),
-      IsFinitePresentation B S hS Z.val.ι ∧
-        Disjoint (subspacePointSet B S hS A.obj U.val) (subspacePointSet B S hS A.obj Z.val) ∧
+    (hiso : IsIso (pullback.snd f.hom U.1.ι)) :
+    ∃ (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A) (Z : ClosedSubspaces B S hS A.1),
+      IsFinitePresentation B S hS Z.1.ι ∧
+        Disjoint (subspacePointSet B S hS A.1 U.1) (subspacePointSet B S hS A.1 Z.1) ∧
           IsBlowupAlong B S hS Z b ∧
-            IsSchemeTheoreticallyDense B S hS (U.val.preimage b.hom) ∧
+            IsSchemeTheoreticallyDense B S hS (U.1.preimage b.hom) ∧
               IsOpenImmersion B S hS
-                (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom :=
+                (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom :=
   exists_isBlowupAlong_isOpenImmersion_strictTransformSpaceToBlowUp hZ f U hAqc hAqs hUqc hft hsep
     hiso
     (fun g hX hY hf hqc hqs => exists_integralFiniteSystem_isClosedImmersion_of_isFinite g hX hY hf

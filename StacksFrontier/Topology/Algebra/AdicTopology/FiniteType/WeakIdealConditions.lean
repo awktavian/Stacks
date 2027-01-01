@@ -105,60 +105,60 @@ private theorem taut_of_presentation (φ : B →+* A) :
     simpa [ψ, q, c] using hcompat
   let idx := { J : Ideal B // IsOpen (J : Set B) }
   let L : idx → Ideal R := fun J =>
-    Ideal.closure (Ideal.map p (J.val.map (MvPolynomial.C : B →+* P)))
+    Ideal.closure (Ideal.map p (J.1.map (MvPolynomial.C : B →+* P)))
   let M : idx → Ideal Q := fun J => Ideal.map q (L J)
   have hLset (J : idx) : (L J : Set R) =
-      closure ((p : P → R) '' (J.val.map (MvPolynomial.C : B →+* P) : Set P)) :=
+      closure ((p : P → R) '' (J.1.map (MvPolynomial.C : B →+* P) : Set P)) :=
     idealClosure_map_eq_closure_image_of_denseRange p
-      UniformSpace.Completion.denseRange_coe (J.val.map (MvPolynomial.C : B →+* P))
+      UniformSpace.Completion.denseRange_coe (J.1.map (MvPolynomial.C : B →+* P))
   have hLmem (J : idx) : (L J : Set R) ∈ nhds (0 : R) := by
     rw [hLset J]
     exact (restrictedPowerSeries_nhds_hasBasis B (Fin n)).mem_of_mem (show True from trivial)
   have hLopen (J : idx) : IsOpen (L J : Set R) :=
     (L J).toAddSubgroup.isOpen_of_mem_nhds (g := (0 : R)) (by simpa using hLmem J)
   have hMset (J : idx) : (M J : Set Q) = q '' (L J : Set R) := by
-    change (Ideal.map q (L J) : Set Q) = q '' (L J : Set R)
+    show (Ideal.map q (L J) : Set Q) = q '' (L J : Set R)
     exact Ideal.map_eq_image_of_surjective q (fun x => Ideal.Quotient.mk_surjective x)
   have hMopen (J : idx) : IsOpen (M J : Set Q) := by
     rw [hMset J]
     exact (QuotientRing.isOpenMap_coe K) _ (hLopen J)
   have hMclosed (J : idx) : IsClosed (M J : Set Q) :=
     (M J).toAddSubgroup.isClosed_of_isOpen (hMopen J)
-  have hM_eq (J : idx) : closure (Ideal.map ψ J.val : Set Q) = (M J : Set Q) := by
-    have hNle : Ideal.map ψ J.val ≤ M J := by
+  have hM_eq (J : idx) : closure (Ideal.map ψ J.1 : Set Q) = (M J : Set Q) := by
+    have hNle : Ideal.map ψ J.1 ≤ M J := by
       apply Ideal.map_le_iff_le_comap.mpr
       intro b hb
-      have hCb : MvPolynomial.C b ∈ J.val.map (MvPolynomial.C : B →+* P) :=
+      have hCb : MvPolynomial.C b ∈ J.1.map (MvPolynomial.C : B →+* P) :=
         Ideal.mem_map_of_mem _ hb
       have hc : c b ∈ L J := subset_closure (Ideal.mem_map_of_mem p hCb)
-      change q (c b) ∈ M J
+      show q (c b) ∈ M J
       exact Ideal.mem_map_of_mem q hc
-    have hmapIdeals : (J.val.map (MvPolynomial.C : B →+* P)).map (q.comp p) =
-        J.val.map ψ := by
+    have hmapIdeals : (J.1.map (MvPolynomial.C : B →+* P)).map (q.comp p) =
+        J.1.map ψ := by
       rw [Ideal.map_map]
       congr 1
     have hmaps : Set.MapsTo (q : R → Q)
-        (p '' (J.val.map (MvPolynomial.C : B →+* P) : Set P))
-        (Ideal.map ψ J.val : Set Q) := by
+        (p '' (J.1.map (MvPolynomial.C : B →+* P) : Set P))
+        (Ideal.map ψ J.1 : Set Q) := by
       rintro y ⟨x, hx, rfl⟩
       have hy : q (p x) ∈
-          (J.val.map (MvPolynomial.C : B →+* P)).map (q.comp p) :=
+          (J.1.map (MvPolynomial.C : B →+* P)).map (q.comp p) :=
         Ideal.mem_map_of_mem (q.comp p) hx
       rw [hmapIdeals] at hy
       exact hy
-    have hsub : (M J : Set Q) ⊆ closure (Ideal.map ψ J.val : Set Q) := by
+    have hsub : (M J : Set Q) ⊆ closure (Ideal.map ψ J.1 : Set Q) := by
       rw [hMset J]
       rintro y ⟨x, hx, rfl⟩
       rw [hLset J] at hx
       exact map_mem_closure continuous_quot_mk hx hmaps
     exact (closure_minimal hNle (hMclosed J)).antisymm hsub
-  have hφmap (J : idx) : J.val.map φ = (J.val.map ψ).map e.toRingHom := by
+  have hφmap (J : idx) : J.1.map φ = (J.1.map ψ).map e.toRingHom := by
     rw [← hcompat', Ideal.map_map]
   have hIset (J : idx) :
-      (Ideal.closure (J.val.map φ) : Set A) = eH '' (M J : Set Q) := by
+      (Ideal.closure (J.1.map φ) : Set A) = eH '' (M J : Set Q) := by
     rw [Ideal.coe_closure, hφmap]
-    rw [show (Ideal.map e.toRingHom (J.val.map ψ) : Set A) =
-        eH '' (Ideal.map ψ J.val : Set Q) by
+    rw [show (Ideal.map e.toRingHom (J.1.map ψ) : Set A) =
+        eH '' (Ideal.map ψ J.1 : Set Q) by
           rw [Ideal.map_eq_image_of_surjective e.toRingHom e.surjective]
           rfl]
     rw [← eH.image_closure, hM_eq J]
@@ -172,7 +172,7 @@ private theorem taut_of_presentation (φ : B →+* A) :
   have hABasis' : (nhds (0 : A)).HasBasis (fun J : idx => True)
       (fun J => eH '' (M J : Set Q)) := by
     have hz : eH (0 : Q) = (0 : A) := by
-      change e 0 = 0
+      show e 0 = 0
       simp
     rw [← hz, ← eH.map_nhds_eq (0 : Q)]
     exact hQbasis.map eH
@@ -184,7 +184,7 @@ private theorem taut_of_presentation (φ : B →+* A) :
     constructor
     · intro hU
       obtain ⟨J, hJ, hJU⟩ := hABasis'.mem_iff.mp hU
-      exact ⟨J.val, J.property, hIset J ▸ hJU⟩
+      exact ⟨J.1, J.2, hIset J ▸ hJU⟩
     · rintro ⟨J, hJ, hJU⟩
       exact hABasis'.mem_iff.mpr ⟨⟨J, hJ⟩, trivial, (hIset ⟨J, hJ⟩).symm ▸ hJU⟩
   refine ⟨fun J hJ => ?_, hABasis⟩
@@ -270,7 +270,7 @@ theorem isTopologicallyOfFiniteType_of_finiteTypeModuloEveryWeakIdeal'
     -- surjectivity of `(R ⧸ I')[x] → S ⧸ J(I')` modulo the extended ideal
     have hext : _root_.extendedIdeal N (S ⧸ Ideal.closure (I'.map φ)) =
         (I.map φ).map (Ideal.Quotient.mk (Ideal.closure (I'.map φ))) := by
-      change Ideal.map (algebraMap (R ⧸ I') (S ⧸ Ideal.closure (I'.map φ)))
+      show Ideal.map (algebraMap (R ⧸ I') (S ⧸ Ideal.closure (I'.map φ)))
         (I.map (Ideal.Quotient.mk I')) = _
       rw [Ideal.map_map, Ideal.map_map]
       congr 1
@@ -324,7 +324,7 @@ theorem isTopologicallyOfFiniteType_of_finiteTypeModuloEveryWeakIdeal'
 
 omit [IsTopologicalRing B] [IsLinearTopology B B] [IsLinearTopology A A] in
 theorem finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType
-    (φ : B →+* A) (hTaut : RingHom.IsTaut φ) :
+    (φ : B →+* A) (hφ : Continuous φ) (hTaut : RingHom.IsTaut φ) :
     TopologicalRing.IsTopologicallyOfFiniteType φ → FiniteTypeModuloEveryWeakIdeal φ := by
   rintro ⟨n, f, hfcomp, hfdense⟩
   refine ⟨hTaut, fun J hJ => ?_⟩
@@ -335,7 +335,7 @@ theorem finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType
   let qB : B →+* B ⧸ J := Ideal.Quotient.mk J
   let qbar : B ⧸ J →+* A ⧸ I := Ideal.quotientMap I φ
     (Ideal.map_le_iff_le_comap.mp hJI)
-  change qbar.FiniteType
+  show qbar.FiniteType
   let : DiscreteTopology (A ⧸ I) := QuotientAddGroup.discreteTopology_iff.mpr hIopen
   let qP : Ideal (MvPolynomial (Fin n) B) :=
     J.map (MvPolynomial.C : B →+* MvPolynomial (Fin n) B)
@@ -350,11 +350,11 @@ theorem finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType
   have hqPker : qP ≤ RingHom.ker F := by
     apply Ideal.map_le_iff_le_comap.mpr
     intro b hb
-    change F (MvPolynomial.C b) = 0
+    show F (MvPolynomial.C b) = 0
     have hmem : φ b ∈ I := by
-      change φ b ∈ closure (J.map φ : Set A)
+      show φ b ∈ closure (J.map φ : Set A)
       exact subset_closure (Ideal.mem_map_of_mem φ hb)
-    change Ideal.Quotient.mk I (f (MvPolynomial.C b)) = 0
+    show Ideal.Quotient.mk I (f (MvPolynomial.C b)) = 0
     rw [show f (MvPolynomial.C b) = φ b by
       exact DFunLike.congr_fun hfcomp b]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr hmem
@@ -371,13 +371,13 @@ theorem finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType
     intro y
     obtain ⟨x, rfl⟩ := hFsurj y
     refine ⟨Ideal.Quotient.mk qP x, ?_⟩
-    change Ideal.Quotient.lift qP F hqPker' (Ideal.Quotient.mk qP x) = F x
+    show Ideal.Quotient.lift qP F hqPker' (Ideal.Quotient.mk qP x) = F x
     rw [Ideal.Quotient.lift_mk]
   have hfbar : Function.Surjective fbar := hlift.comp eqv.surjective
   have hfbarC : fbar.comp (MvPolynomial.C : B ⧸ J →+*
       MvPolynomial (Fin n) (B ⧸ J)) = qbar := by
     ext b
-    change lift (eqv (MvPolynomial.C (qB b))) = qA (φ b)
+    show lift (eqv (MvPolynomial.C (qB b))) = qA (φ b)
     have heqv : eqv (MvPolynomial.C (qB b)) =
         Ideal.Quotient.mk qP (MvPolynomial.C b) := by
       calc
@@ -388,17 +388,17 @@ theorem finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType
           rw [← Ideal.Quotient.mk_algebraMap (R₁ := B) qP b]
           simp [MvPolynomial.algebraMap_eq]
     rw [heqv]
-    change Ideal.Quotient.lift qP F hqPker'
+    show Ideal.Quotient.lift qP F hqPker'
       (Ideal.Quotient.mk qP (MvPolynomial.C b)) = qA (φ b)
     rw [Ideal.Quotient.lift_mk]
-    change qA (f (MvPolynomial.C b)) = qA (φ b)
+    show qA (f (MvPolynomial.C b)) = qA (φ b)
     have hconst : f (MvPolynomial.C b) = φ b := DFunLike.congr_fun hfcomp b
     rw [hconst]
   let : Algebra (B ⧸ J) (A ⧸ I) := qbar.toAlgebra
   let fbarAlg : MvPolynomial (Fin n) (B ⧸ J) →ₐ[B ⧸ J] A ⧸ I :=
     { toRingHom := fbar
       commutes' := fun b => DFunLike.congr_fun hfbarC b }
-  change Algebra.FiniteType (B ⧸ J) (A ⧸ I)
+  show Algebra.FiniteType (B ⧸ J) (A ⧸ I)
   exact Algebra.FiniteType.of_surjective fbarAlg hfbar
 
 omit [IsTopologicalRing B] [IsLinearTopology B B] [IsLinearTopology A A] in
@@ -410,8 +410,7 @@ No countability assumption is involved. The converse,
 `TopologicalRing.isTopologicallyOfFiniteType_of_finiteTypeModuloEveryWeakIdeal`, needs only
 that the source be weakly pre-admissible, so the two conditions are equivalent outright and
 `TopologicalRing.finiteType_tfae` is not the only route between them. -/
-alias finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType' :=
-  finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType
+alias finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType' := finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType
 
 omit [IsTopologicalRing B] [IsLinearTopology B B] [IsTopologicalRing A]
   [IsLinearTopology A A] in
@@ -428,7 +427,7 @@ private theorem topologicallyOfFiniteType_of_presentation (φ : B →+* A) :
   let g : R →+* A := e.toRingHom.comp q
   let f : P →+* A := g.comp p
   refine ⟨n, f, ?_, ?_⟩
-  · change (e.toRingHom.comp q).comp (p.comp MvPolynomial.C) = φ
+  · show (e.toRingHom.comp q).comp (p.comp MvPolynomial.C) = φ
     rw [RingHom.comp_assoc]
     simpa [q, p, coeffToRestrictedPowerSeries] using hcompat
   · have hqcont : Continuous q := continuous_quot_mk
@@ -437,12 +436,12 @@ private theorem topologicallyOfFiniteType_of_presentation (φ : B →+* A) :
       intro a
       obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (e.symm a)
       refine ⟨x, ?_⟩
-      change e (Ideal.Quotient.mk K x) = a
+      show e (Ideal.Quotient.mk K x) = a
       rw [hx, e.apply_symm_apply]
     have hp : DenseRange p := by
-      change DenseRange ((↑) : P → UniformSpace.Completion P)
+      show DenseRange ((↑) : P → UniformSpace.Completion P)
       exact UniformSpace.Completion.denseRange_coe
-    change DenseRange (fun x : P => g (p x))
+    show DenseRange (fun x : P => g (p x))
     exact hgsurj.denseRange.comp hp hgcont
 
 omit [IsLinearTopology A A] in
@@ -454,7 +453,7 @@ theorem finiteTypeModuloEveryWeakIdeal_to_cofinal
   obtain ⟨J₀, hJ₀⟩ := (show ∃ J : Ideal B, TopologicalRing.IsWeakIdealOfDefinition J from hB.1)
   obtain ⟨U, hU⟩ := (isCountablyGenerated_iff_exists_antitone_basis.mp hBcount)
   let hb := (isLinearTopology_iff_hasBasis_open_ideal (R := B)).mp inferInstance
-  have hUm (m : ℕ) : U m ∈ nhds (0 : B) := hU.toHasBasis.mem_of_mem trivial
+  have hUm (m : ℕ) : U m ∈ nhds (0 : B) := hU.1.mem_of_mem trivial
   choose I hIopen hIle using fun m => (hb.mem_iff.mp (hUm m))
   let J : ℕ → Ideal B := fun m => J₀ ⊓ I m
   have hweak : ∀ m, TopologicalRing.IsWeakIdealOfDefinition (J m) := by
@@ -466,7 +465,7 @@ theorem finiteTypeModuloEveryWeakIdeal_to_cofinal
   have hcofinal : ∀ K : Ideal B, TopologicalRing.IsWeakIdealOfDefinition K →
       ∃ m, J m ≤ K := by
     intro K hK
-    obtain ⟨m, _, hUK⟩ := hU.toHasBasis.mem_iff.mp (hK.1.mem_nhds (zero_mem K))
+    obtain ⟨m, _, hUK⟩ := hU.1.mem_iff.mp (hK.1.mem_nhds (zero_mem K))
     refine ⟨m, ?_⟩
     intro x hx
     exact hUK (hIle m hx.2)
@@ -481,7 +480,7 @@ theorem exists_fundamental_weak_ideal_sequence
   obtain ⟨J₀, hJ₀⟩ := hB.1
   obtain ⟨U, hU⟩ := (isCountablyGenerated_iff_exists_antitone_basis.mp hBcount)
   let hb := (isLinearTopology_iff_hasBasis_open_ideal (R := B)).mp inferInstance
-  have hUm (m : ℕ) : U m ∈ nhds (0 : B) := hU.toHasBasis.mem_of_mem trivial
+  have hUm (m : ℕ) : U m ∈ nhds (0 : B) := hU.1.mem_of_mem trivial
   choose I hIopen hIle using fun m => (hb.mem_iff.mp (hUm m))
   let J : ℕ → Ideal B := Nat.rec (J₀ ⊓ I 0) (fun m K => K ⊓ I (m + 1))
   have hJopen (m : ℕ) : IsOpen {x : B | x ∈ J m} := by
@@ -499,46 +498,24 @@ theorem exists_fundamental_weak_ideal_sequence
     intro V
     constructor
     · intro hV
-      obtain ⟨m, _, hm⟩ := hU.toHasBasis.mem_iff.mp hV
+      obtain ⟨m, _, hm⟩ := hU.1.mem_iff.mp hV
       exact ⟨m, trivial, fun x hx => hm (hIle m (hJleI m hx))⟩
     · rintro ⟨m, _, hm⟩
       exact Filter.mem_of_superset ((hJopen m).mem_nhds (J m).zero_mem) hm
   exact ⟨J, hJweak, hJanti, hJbasis⟩
 
-/-- **Stacks 0ANJ**, (a) ⇔ (b) as stated: for a continuous arrow `B → A` of weakly admissible
-linearly topologized rings with `B` having a countable fundamental system of neighbourhoods of
-zero, `B → A` is taut if and only if for every decreasing fundamental sequence `J n` of weak
-ideals of definition of `B` there is a commutative diagram of discrete rings `Aₙ` over
-`B → B ⧸ J n` with `Aₙ₊₁ ⧸ J n Aₙ₊₁ = Aₙ` and `A = lim Aₙ` as topological rings. -/
-@[stacks 0ANJ "(a) ⇔ (b)"]
-theorem isTaut_iff_forall_exists_isQuotientDiagram {A B : Type u}
-    [CommRing A] [TopologicalSpace A] [IsTopologicalRing A] [IsLinearTopology A A]
-    [CommRing B] [TopologicalSpace B] [IsTopologicalRing B] [IsLinearTopology B B]
-    (f : B →+* A)
-    (hA : TopologicalRing.IsWeaklyAdmissible A) (hB : TopologicalRing.IsWeaklyAdmissible B)
-    (hBcount : (nhds (0 : B)).IsCountablyGenerated) :
-    RingHom.IsTaut f ↔
-      ∀ (J : ℕ → Ideal B) (hJ : RingHom.QuotientDiagram.IsFundamentalSequence J),
-        ∃ (Aₙ : ℕ → Type u) (_ : ∀ n, CommRing (Aₙ n)) (_ : ∀ n, TopologicalSpace (Aₙ n))
-          (π : ∀ n, A →+* Aₙ n) (t : ∀ n, Aₙ (n + 1) →+* Aₙ n) (σ : ∀ n, B ⧸ J n →+* Aₙ n),
-          RingHom.QuotientDiagram.IsQuotientDiagram f J hJ.2.1 π t σ := by
-  refine ⟨fun ht J hJ ↦
-    (RingHom.QuotientDiagram.isTaut_iff_exists_isQuotientDiagram f hA J hJ).mp ht,
-    fun h ↦ ?_⟩
-  obtain ⟨J, hJ⟩ := exists_fundamental_weak_ideal_sequence B hB hBcount
-  exact (RingHom.QuotientDiagram.isTaut_iff_exists_isQuotientDiagram f hA J hJ).mpr (h J hJ)
-
 theorem finiteTypeModuloEveryWeakIdeal_to_topologicallyOfFiniteType
-    (φ : B →+* A)
+    (φ : B →+* A) (hφ : Continuous φ)
     (hB : TopologicalRing.IsWeaklyAdmissible B) (hA : TopologicalRing.IsWeaklyAdmissible A)
     (hBcount : (nhds (0 : B)).IsCountablyGenerated)
+    (hAcount : (nhds (0 : A)).IsCountablyGenerated)
     (hFT : FiniteTypeModuloEveryWeakIdeal φ) :
     TopologicalRing.IsTopologicallyOfFiniteType φ := by
   classical
   obtain ⟨J, hJ⟩ := exists_fundamental_weak_ideal_sequence B hB hBcount
   have hdiag : RingHom.QuotientDiagram.HasQuotientDiagram φ J hJ.2.1 :=
     (RingHom.QuotientDiagram.isTaut_iff_hasQuotientDiagram
-      φ hA J hJ).mp hFT.1
+      φ hφ hA hB J hJ).mp hFT.1
   let I : ℕ → Ideal A := fun m =>
     RingHom.QuotientDiagram.targetIdeal φ J m
   let qA : (m : ℕ) → A →+* A ⧸ I m := fun m => Ideal.Quotient.mk (I m)
@@ -562,18 +539,18 @@ theorem finiteTypeModuloEveryWeakIdeal_to_topologicallyOfFiniteType
       { toRingHom := stage m
         commutes' := by
           intro r
-          change MvPolynomial.eval₂Hom (ψ m) (fun i => qA m (a i)) (MvPolynomial.C r) = ψ m r
+          show MvPolynomial.eval₂Hom (ψ m) (fun i => qA m (a i)) (MvPolynomial.C r) = ψ m r
           simp [MvPolynomial.eval₂Hom_C] }
   have hstage0 : stage 0 = f₀.toRingHom := by
     apply MvPolynomial.ringHom_ext
     · intro b
-      change MvPolynomial.eval₂Hom (ψ 0) (fun i => qA 0 (a i)) (MvPolynomial.C b) = _
+      show MvPolynomial.eval₂Hom (ψ 0) (fun i => qA 0 (a i)) (MvPolynomial.C b) = _
       rw [MvPolynomial.eval₂Hom_C]
-      change algebraMap (B ⧸ J 0) (A ⧸ I 0) b =
+      show algebraMap (B ⧸ J 0) (A ⧸ I 0) b =
         f₀ (algebraMap (B ⧸ J 0) (MvPolynomial (Fin n) (B ⧸ J 0)) b)
       exact (f₀.commutes b).symm
     · intro i
-      change MvPolynomial.eval₂Hom (ψ 0) (fun i => qA 0 (a i)) (MvPolynomial.X i) = _
+      show MvPolynomial.eval₂Hom (ψ 0) (fun i => qA 0 (a i)) (MvPolynomial.X i) = _
       rw [MvPolynomial.eval₂Hom_X']
       exact ha i
   have hstageSurj : ∀ m, Function.Surjective (stage m) := by
@@ -620,17 +597,17 @@ theorem finiteTypeModuloEveryWeakIdeal_to_topologicallyOfFiniteType
         · intro r
           simp only [RingHom.comp_apply]
           simp only [MvPolynomial.map_C]
-          change eS.toRingHom (Ideal.Quotient.mk M (stage (m + 1) (MvPolynomial.C r))) =
+          show eS.toRingHom (Ideal.Quotient.mk M (stage (m + 1) (MvPolynomial.C r))) =
             stage m (MvPolynomial.C (qB r))
           rw [MvPolynomial.eval₂Hom_C, heS_mk, MvPolynomial.eval₂Hom_C]
           exact DFunLike.congr_fun hcomm r
         · intro i
           simp only [RingHom.comp_apply]
           simp only [MvPolynomial.map_X]
-          change eS.toRingHom (Ideal.Quotient.mk M (stage (m + 1) (MvPolynomial.X i))) =
+          show eS.toRingHom (Ideal.Quotient.mk M (stage (m + 1) (MvPolynomial.X i))) =
             stage m (MvPolynomial.X i)
           rw [MvPolynomial.eval₂Hom_X', heS_mk, MvPolynomial.eval₂Hom_X']
-          change Ideal.Quotient.factor
+          show Ideal.Quotient.factor
               (show I (m + 1) ≤ I m from
                 closure_mono (Ideal.map_mono (hJ.2.1 (Nat.le_succ m))))
               (Ideal.Quotient.mk (I (m + 1)) (a i)) =
@@ -648,7 +625,7 @@ theorem finiteTypeModuloEveryWeakIdeal_to_topologicallyOfFiniteType
       have hftnext : Algebra.FiniteType R S := hftStage (m + 1)
       have hmodsurj' : Function.Surjective
           ((Ideal.Quotient.mk (extendedIdeal N S)).comp (stageAlg (m + 1)).toRingHom) := by
-        change Function.Surjective ((Ideal.Quotient.mk M).comp (stage (m + 1)))
+        show Function.Surjective ((Ideal.Quotient.mk M).comp (stage (m + 1)))
         exact hmodsurj
       exact surjective_of_surjective_mod_locallyNilpotent
         N hNnil (stageAlg (m + 1)) hmodsurj'
@@ -682,7 +659,7 @@ theorem finiteTypeModuloCofinal_to_every (φ : B →+* A) :
   let Im : Ideal A := Ideal.closure ((J m).map φ)
   let IK : Ideal A := Ideal.closure (K.map φ)
   have hImle : Im ≤ IK := by
-    change closure ((J m).map φ : Set A) ⊆ closure (K.map φ : Set A)
+    show closure ((J m).map φ : Set A) ⊆ closure (K.map φ : Set A)
     exact closure_mono (Ideal.map_mono hle)
   let qB : B ⧸ J m →+* B ⧸ K := Ideal.Quotient.factor hle
   let qA : A ⧸ Im →+* A ⧸ IK := Ideal.Quotient.factor hImle
@@ -701,10 +678,11 @@ theorem finiteTypeModuloCofinal_to_every (φ : B →+* A) :
 
 omit [IsTopologicalRing B] [IsLinearTopology B B] [IsLinearTopology A A] in
 @[ega "0 7.5.5" "(c), (c) ⇒ (a)"]
-theorem finiteTypeModuloEveryWeakIdeal_of_presentation (φ : B →+* A) :
+theorem finiteTypeModuloEveryWeakIdeal_of_presentation (φ : B →+* A)
+    (hφ : Continuous φ) :
     HasRestrictedPowerSeriesPresentation φ → FiniteTypeModuloEveryWeakIdeal φ := by
   intro hp
-  exact finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType φ
+  exact finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType φ hφ
     (taut_of_presentation φ hp) (topologicallyOfFiniteType_of_presentation φ hp)
 
 end

@@ -56,23 +56,13 @@ an arbitrary right derived functor `Rf_*` of the direct image of all modules.
 * [Stacks Project, Tag 08FA](https://stacks.math.columbia.edu/tag/08FA)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.quasicoherentPushforwardExtension_isRightDerivedFunctor
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 attribute [local instance 2000] HasDerivedCategory.standard
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -83,12 +73,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The direct image along a morphism of Noetherian algebraic spaces preserves quasi-coherence:
 the morphism is quasi-compact and quasi-separated (Stacks 073B), so Stacks 03M9 applies. -/
 theorem pushforwardPreservesQuasicoherence_of_isNoetherian (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} (hX : IsNoetherian B S hS hZ X.obj)
-    (hY : IsNoetherian B S hS hZ Y.obj) (f : X ⟶ Y) :
+    {X Y : AlgebraicSpaces B S hS} (hX : IsNoetherian B S hS hZ X.1)
+    (hY : IsNoetherian B S hS hZ Y.1) (f : X ⟶ Y) :
     PushforwardPreservesQuasicoherence B S hS f := fun F hF =>
   isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS f
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hY.2.1 hX.1 f.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hX.2.1 f.hom) F hF
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hY.2.1 hX.1 f.hom)
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hX.2.1 f.hom) F hF
 
 /-- **Complexes of injective quasi-coherent modules compute the derived direct image** along a
 morphism of Noetherian algebraic spaces: for every right derived functor `Rf_*` of the direct
@@ -96,24 +86,24 @@ image of all modules, the comparison `f_* I ⟶ Rf_* I` is invertible at every c
 quasi-coherent `𝒪_X`-modules whose terms are injective objects of `QCoh(𝒪_X)`. -/
 theorem isIso_app_quotient_of_termwise_injective_of_isNoetherian
     (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS}
-    (hX : IsNoetherian B S hS hZ X.obj) (hY : IsNoetherian B S hS hZ Y.obj) (f : X ⟶ Y)
-    (RF : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hX : IsNoetherian B S hS hZ X.1) (hY : IsNoetherian B S hS hZ Y.1) (f : X ⟶ Y)
+    (RF : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
     (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
-    (K : CochainComplex (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) ℤ)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+    (K : CochainComplex (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) ℤ)
     (hK : ∀ n, Injective (K.X n)) :
-    IsIso (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.obj X.property)
+    IsIso (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
       (ComplexShape.up ℤ)).obj
         (((quasicoherentSheavesι B S hS X).mapHomologicalComplex (ComplexShape.up ℤ)).obj K))) := by
   obtain ⟨N, hN⟩ := exists_isLE_rightDerivedFunctor_obj_modulePushforward B S hS f hZ hX.1 hX.2.1
     hY.1 hY.2.1
   have := preservesFiniteLimits_modulePushforward B S hS f
-  have := hasInjectiveResolutions_modules B S hS X.obj X.property
-  have := enoughInjectives_modules B S hS X.obj X.property
-  refine isIso_to_rightDerived_of_termwise_acyclic B S hS f _ (fun n => (K.X n).property)
+  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := enoughInjectives_modules B S hS X.1 X.2
+  refine isIso_to_rightDerived_of_termwise_acyclic B S hS f _ (fun n => (K.X n).2)
     (fun n => ?_) RF α N (fun E d hE hd => hN RF α inferInstance E hE d hd)
   refine (Stacks.DerivedIndexing.rightAcyclic_iff_forall_nat _ _).2 fun m hm => ?_
   obtain ⟨p, rfl⟩ : ∃ p, m = p + 1 := ⟨m - 1, by omega⟩
@@ -130,31 +120,30 @@ commutes: for every right derived functor `Rf_*` of the direct image of all modu
 composites `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_Y) ⊆ D(𝒪_Y)` are isomorphic. -/
 @[stacks 09TM]
 theorem exists_quasicoherentPushforwardExtension_comparison (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} (hX : IsNoetherian B S hS hZ X.obj)
-    (hY : IsNoetherian B S hS hZ Y.obj) (f : X ⟶ Y) :
+    {X Y : AlgebraicSpaces B S hS} (hX : IsNoetherian B S hS hZ X.1)
+    (hY : IsNoetherian B S hS hZ Y.1) (f : X ⟶ Y) :
     ∃ hpush : PushforwardPreservesQuasicoherence B S hS f,
       (quasicoherentPushforwardExtension B S hS f hpush).IsRightDerivedFunctor
           (quasicoherentPushforwardExtensionUnit B S hS f hpush)
-          (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+          (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
             (ComplexShape.up ℤ)) ∧
-        ∀ (RF : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
-            DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+        ∀ (RF : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+            DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
           (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
             DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF),
           RF.IsRightDerivedFunctor α
-              (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property)
-                  (ComplexShape.up ℤ)) →
-            Nonempty (quasicoherentDerivedComparisonSchemeUniverse B S hS X.obj X.property ⋙
+              (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) →
+            Nonempty (quasicoherentDerivedComparisonSchemeUniverse B S hS X.1 X.2 ⋙
                 (DerivedCategoryB.derivedCategoryB
                   (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
                     (Stacks.SheafOfModules.Tensor.ringSheaf
-                      (smallEtaleRingedSite B S hS X.obj X.property).O))).ι ⋙ RF ≅
+                      (smallEtaleRingedSite B S hS X.1 X.2).O))).ι ⋙ RF ≅
               quasicoherentPushforwardExtension B S hS f hpush ⋙
-                quasicoherentDerivedComparisonSchemeUniverse B S hS Y.obj Y.property ⋙
+                quasicoherentDerivedComparisonSchemeUniverse B S hS Y.1 Y.2 ⋙
                   (DerivedCategoryB.derivedCategoryB
                     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
                       (Stacks.SheafOfModules.Tensor.ringSheaf
-                        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).ι) := by
+                        (smallEtaleRingedSite B S hS Y.1 Y.2).O))).ι) := by
   refine ⟨pushforwardPreservesQuasicoherence_of_isNoetherian B S hS hZ hX hY f, inferInstance,
     fun RF α _ => ⟨quasicoherentPushforwardExtensionComparison B S hS f _ RF α
       (isIso_app_quotient_of_termwise_injective_of_isNoetherian B S hS hZ hX hY f RF α)⟩⟩

@@ -23,8 +23,6 @@ public import Mathlib.RingTheory.Flat.Equalizer
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import StacksCore.CategoryTheory.Abelian.DeltaFunctor.Effaceable
 public import StacksCore.Tactic.StacksAttribute
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import Mathlib.CategoryTheory.Abelian.Exact
 
 /-!
 # Cohomology of sheaves of modules and of their underlying abelian sheaves
@@ -125,7 +123,7 @@ public lemma lTensor_injective_of_exact_of_isTorsionFree
   apply LinearMap.lTensor_injective_of_exact_of_flat g.rangeRestrict
     g.surjective_rangeRestrict f hf
   intro x
-  change (g.rangeRestrict x = 0) ↔ x ∈ Set.range f
+  show (g.rangeRestrict x = 0) ↔ x ∈ Set.range f
   rw [Subtype.ext_iff]
   exact h x
 
@@ -185,7 +183,7 @@ public lemma exists_isTorsionFree_epi (F : Sheaf K Ab.{u}) :
         apply AddCommGrpCat.hom_ext
         apply FreeAbelianGroup.lift_ext
         intro x
-        change FreeAbelianGroup.lift (fun x => x)
+        show FreeAbelianGroup.lift (fun x => x)
             (FreeAbelianGroup.map (F.obj.map f) (FreeAbelianGroup.of x)) =
           F.obj.map f (FreeAbelianGroup.lift (fun x => x) (FreeAbelianGroup.of x))
         simp }
@@ -221,7 +219,8 @@ public def tensorPresheafRestrict (F : Dᵒᵖ ⥤ Ab.{u}) {X Y : Dᵒᵖ} (f : 
     (F.map f).hom.toIntLinearMap
   map_add' := map_add _
   map_smul' r x := by
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => simp only [smul_add, map_add, hx, hy]
     | tmul a x => simp [TensorProduct.smul_tmul', smul_eq_mul]
 
@@ -308,7 +307,7 @@ public lemma tensorPresheafUnit_comp_lift {F : Dᵒᵖ ⥤ Ab.{u}}
     tensorPresheafUnit R F ≫ (PresheafOfModules.toPresheaf R).map
       (tensorPresheafLift R f) = f := by
   ext X x
-  change (tensorPresheafLift R f).app X (1 ⊗ₜ[ℤ] x) = f.app X x
+  show (tensorPresheafLift R f).app X (1 ⊗ₜ[ℤ] x) = f.app X x
   rw [tensorPresheafLift_app_tmul, one_smul]
 
 public lemma tensorPresheafUnit_naturality {F G : Dᵒᵖ ⥤ Ab.{u}} (f : F ⟶ G) :
@@ -317,6 +316,7 @@ public lemma tensorPresheafUnit_naturality {F G : Dᵒᵖ ⥤ Ab.{u}} (f : F ⟶
   ext X x
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The tensor presheaf represents additive maps from the original abelian presheaf. -/
 public def tensorPresheafHomAddEquiv (F : Dᵒᵖ ⥤ Ab.{u})
     (M : PresheafOfModules.{u} R) :
@@ -552,6 +552,10 @@ variable {A : Type u} [Category.{v} A] [Abelian A] [HasExt.{w} A]
   {B : Type u'} [Category.{v'} B] [Abelian B]
   (F : B ⥤ A) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F] (X : A)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 400000 in
+-- Exactness is transported through both the Ext functor and the given exact functor.
+set_option backward.defeqAttrib.useBackward true in
 /-- Ext in the second variable, precomposed with an exact functor, is a delta functor. -/
 @[sga "4 V 2.1.1" "more general"]
 public def extDeltaFunctor : DeltaFunctor B Ab.{w} where
@@ -623,6 +627,7 @@ universe v u u'
 variable {A : Type u} [Category.{v} A] [Abelian A] [HasExt.{v} A]
   {B : Type u'} [Category.{v} B] [Abelian B] [HasExt.{v} B]
 
+set_option backward.isDefEq.respectTransparency false in
 public def extZeroIsoCoyoneda (X : A) :
     extFunctorObj X 0 ≅ preadditiveCoyoneda.obj (op X) :=
   NatIso.ofComponents (fun Y => Ext.addEquiv₀.toAddCommGrpIso) (by
@@ -633,6 +638,7 @@ public def extZeroIsoCoyoneda (X : A) :
     simp only [AddEquiv.symm_apply_apply, Ext.addEquiv₀_symm_apply,
       ← Ext.mk₀_comp_mk₀, Ext.mk₀_addEquiv₀_apply])
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`Ext` out of a fixed object transported along an exact functor, from acyclicity.** Let
 `F : B ⥤ A` be exact, let `X : A` and `Y : B`, and suppose `Hom_B(Y, -)` is isomorphic to
 `Hom_A(X, F -)`. If `F` carries every injective object of `B` to an object with no positive
@@ -800,7 +806,7 @@ public lemma exists_extension_of_isTorsionFree
   refine ⟨⟨tensorPresheafUnit R.obj S.X₂.obj ≫
     (PresheafOfModules.toPresheaf R.obj).map g⟩, ?_⟩
   apply Sheaf.hom_ext
-  change S.f.hom ≫ tensorPresheafUnit R.obj S.X₂.obj ≫
+  show S.f.hom ≫ tensorPresheafUnit R.obj S.X₂.obj ≫
     (PresheafOfModules.toPresheaf R.obj).map g = f.hom
   rw [← Category.assoc, tensorPresheafUnit_naturality, Category.assoc,
     ← CategoryTheory.Functor.map_comp]
@@ -928,7 +934,7 @@ public lemma tensorSheafHomIso_naturality (R : Sheaf J RingCat.{u})
   ext element
   change ((PresheafOfModules.sheafification (𝟙 R.obj)).obj (tensorPresheaf R.obj P') ⟶ M)
     at element
-  change ((sheafificationAdjunction J Ab.{u}).homEquiv P
+  show ((sheafificationAdjunction J Ab.{u}).homEquiv P
         ((SheafOfModules.toSheaf R).obj M)).symm
         ((tensorPresheafHomAddEquiv R.obj P
           ((SheafOfModules.forget R ⋙ PresheafOfModules.restrictScalars (𝟙 R.obj)).obj M))
@@ -952,7 +958,7 @@ public lemma tensorSheafHomIso_naturality (R : Sheaf J RingCat.{u})
         ((PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)).homEquiv
           (tensorPresheaf R.obj P') M element) := by
     rw [Adjunction.homEquiv_naturality_left]
-    change tensorPresheafUnit R.obj P ≫ (PresheafOfModules.toPresheaf R.obj).map
+    show tensorPresheafUnit R.obj P ≫ (PresheafOfModules.toPresheaf R.obj).map
         (tensorPresheafMap R.obj p ≫ _) =
       p ≫ tensorPresheafUnit R.obj P' ≫ (PresheafOfModules.toPresheaf R.obj).map _
     rw [Functor.map_comp]
@@ -983,6 +989,7 @@ private theorem represented_succ_comparison (R : Sheaf J RingCat.{u})
   exact ext_eq_zero_of_isTorsionFree J R injectiveObject _
     (isTorsionFree_sheafify J P hP) index extension
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Global sections of abelian sheaves are corepresented by the constant sheaf on `ℤ`. -/
 public def globalSectionsRepresentation :
     Sheaf.Γ J Ab.{u} ≅ preadditiveCoyoneda.obj
@@ -1014,13 +1021,10 @@ public def freeEvaluationHomAddEquiv {C : Type u'} [Category.{u} C] (U : C) (F :
         apply AddCommGrpCat.hom_ext
         apply FreeAbelianGroup.lift_ext
         intro generator
-        change FreeAbelianGroup.lift (fun arrow' : target.unop ⟶ U => F.map arrow'.op element)
-            (FreeAbelianGroup.of (arrow.unop ≫ generator)) =
-          F.map arrow
-            (FreeAbelianGroup.lift (fun arrow' : source.unop ⟶ U => F.map arrow'.op element)
-              (FreeAbelianGroup.of generator))
-        rw [FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of, op_comp,
-          Quiver.Hom.op_unop, Functor.map_comp, ConcreteCategory.comp_apply] }
+        change FreeAbelianGroup.lift _
+          (FreeAbelianGroup.map _ (FreeAbelianGroup.of generator)) =
+            F.map arrow (FreeAbelianGroup.lift _ (FreeAbelianGroup.of generator))
+        simp }
   left_inv map := by
     apply NatTrans.ext
     funext point
@@ -1043,6 +1047,7 @@ public def freeEvaluationHomAddEquiv {C : Type u'} [Category.{u} C] (U : C) (F :
     simp
   map_add' first second := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Sections of abelian sheaves over `U` are corepresented by the sheafification of the free
 abelian presheaf on `yoneda.obj U`. -/
 public def evaluationRepresentation (U : C) :
@@ -1106,7 +1111,7 @@ public theorem moduleSheafCohomologyIsoUnderlying (R : Sheaf J RingCat.{u}) :
     (represented_succ_comparison J R
       ((Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{u} ℤ)))
       (fun _ => by
-        change Module.IsTorsionFree ℤ (ULift.{u} ℤ)
+        show Module.IsTorsionFree ℤ (ULift.{u} ℤ)
         exact Module.Flat.isTorsionFree) (Sheaf.Γ J Ab.{u}) (globalSectionsRepresentation J))
   refine ⟨eSite, heSite, ?_⟩
   intro U

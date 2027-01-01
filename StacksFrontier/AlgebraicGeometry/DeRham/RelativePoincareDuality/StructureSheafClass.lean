@@ -31,10 +31,6 @@ the last map being `Rf_*` of multiplication by `g`. This is the identification
 * [Stacks Project, Tag 0G8I](https://stacks.math.columbia.edu/tag/0G8I)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
@@ -61,7 +57,7 @@ theorem eq_smulHom_unit
   refine (SheafOfModules.unitHomEquiv _).injective (Subtype.ext (funext fun U => ?_))
   have := PresheafOfModules.naturality_apply φ.val (homOfLE (le_top : U.unop ≤ ⊤)).op
     (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj.obj (op ⊤))
-  change φ.val.app U (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj.obj U) =
+  show φ.val.app U (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj.obj U) =
     (globalRes (φ.val.app (op ⊤)
       (1 : (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj.obj (op ⊤)))
       U.unop : (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj.obj U) * 1

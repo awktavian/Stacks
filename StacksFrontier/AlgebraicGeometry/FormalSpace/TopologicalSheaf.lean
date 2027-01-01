@@ -150,23 +150,23 @@ private noncomputable def topologicalSubfunctor
     (P : Cᵒᵖ ⥤ TopCat.{w}) (H : Subfunctor (P ⋙ CategoryTheory.forget TopCat)) :
   Cᵒᵖ ⥤ TopCat.{w} where
   obj U := topologicalSubfunctorObj P H U
-  map {U V} f := TopCat.ofHom ⟨fun x => ⟨(P.map f).hom x.val, H.map f x.property⟩,
+  map {U V} f := TopCat.ofHom ⟨fun x => ⟨(P.map f).hom x.1, H.map f x.2⟩,
     Continuous.subtype_mk ((P.map f).hom.continuous.comp continuous_subtype_val) _⟩
   map_id U := by
     ext x
-    change (P.map (𝟙 U)).hom x.val = x.val
+    change (P.map (𝟙 U)).hom x.1 = x.1
     simp
   map_comp f g := by
     ext x
-    change (P.map (f ≫ g)).hom x.val = (P.map g).hom ((P.map f).hom x.val)
+    change (P.map (f ≫ g)).hom x.1 = (P.map g).hom ((P.map f).hom x.1)
     simp
 
 private noncomputable def topologicalSubfunctorInclusion
     (P : Cᵒᵖ ⥤ TopCat.{w}) (H : Subfunctor (P ⋙ CategoryTheory.forget TopCat)) :
     topologicalSubfunctor P H ⟶ P where
-  app U := TopCat.ofHom ⟨fun x : (topologicalSubfunctorObj P H U : Type w) => x.val,
+  app U := TopCat.ofHom ⟨fun x : (topologicalSubfunctorObj P H U : Type w) => x.1,
     (continuous_subtype_val : Continuous
-      (fun x : (topologicalSubfunctorObj P H U : Type w) => x.val))⟩
+      (fun x : (topologicalSubfunctorObj P H U : Type w) => x.1))⟩
   naturality {_ _} _ := rfl
 
 private theorem mono_topologicalSubfunctorInclusion_app
@@ -235,7 +235,7 @@ private theorem generatedSection_card_le_witness
   let P := G.obj ⋙ CategoryTheory.forget TopCat
   let g : ∀ Y, F.obj (op Y) → P.obj (op Y) := fun Y a => (f.app (op Y)).hom a
   choose witness hwitness using fun s : (generatedSubfunctor F G f).obj (op X) =>
-    exists_boundedWitness_eval hP g X s.property
+    exists_boundedWitness_eval hP g X s.2
   have hinj : Function.Injective witness := fun s t hst =>
     Subtype.ext (by simpa [hwitness] using congrArg (BoundedWitness.eval hP g) hst)
   have hinj' : Function.Injective
@@ -408,8 +408,8 @@ public noncomputable instance hasWeakSheafify_topCat :
     obtain ⟨κ, hκ⟩ := exists_bounded_subsheaf_factorization (J := J) F
     let ι : Type (max u v w) := Σ S : SmallPresheafCode (C := C) κ,
       {f : F ⟶ S.toPresheaf // Presheaf.IsSheaf J S.toPresheaf}
-    let B : ι → Sheaf J TopCat.{max u v w} := fun i => ⟨i.1.toPresheaf, i.2.property⟩
-    let f₀ : ∀ i, F ⟶ G.obj (B i) := fun i => i.2.val
+    let B : ι → Sheaf J TopCat.{max u v w} := fun i => ⟨i.1.toPresheaf, i.2.2⟩
+    let f₀ : ∀ i, F ⟶ G.obj (B i) := fun i => i.2.1
     refine ⟨ι, B, f₀, fun H f => ?_⟩
     obtain ⟨H', m, hm, hsize, f', hf'⟩ := hκ H f
     have hsections (U : C) : Cardinal.mk (H'.obj.obj (op U)) ≤ κ := by

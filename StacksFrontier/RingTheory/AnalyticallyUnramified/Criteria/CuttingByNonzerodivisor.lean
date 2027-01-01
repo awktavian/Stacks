@@ -129,7 +129,7 @@ private theorem exists_isDiscreteValuationRing_localization_atPrime {R : Type*} 
     intro h
     obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff p.primeCompl _ x).mp h
     have hs0 : (s : R) = 0 := (mul_right_mem_nonZeroDivisors_eq_zero_iff hx).mp hs
-    exact s.property (hs0 ▸ p.zero_mem)
+    exact s.2 (hs0 ▸ p.zero_mem)
   have hmne : maximalIdeal (Localization.AtPrime p) ≠ ⊥ := by
     intro h
     refine hxA0 ?_
@@ -214,11 +214,11 @@ private theorem exists_isDomain_localization_atPrime_of_mem_associatedPrimes {R 
     simp
   have e :
     (AdicCompletion (maximalIdeal R) R ⧸
-        Ideal.span {(algebraMap R (AdicCompletion (maximalIdeal R) R)) x}) ≃ₗ[
-          AdicCompletion (maximalIdeal R) R]
+        Ideal.span {algebraMap R (AdicCompletion (maximalIdeal R) R)
+              x}) ≃ₗ[AdicCompletion (maximalIdeal R) R]
       (AdicCompletion (maximalIdeal R) R) ⊗[R] (R ⧸ Ideal.span {x}) :=
     (Submodule.quotEquivOfEq _ _ hspan).trans
-      (Ideal.quotMapEquivTensorQuot (AdicCompletion (maximalIdeal R) R))
+      (Ideal.qoutMapEquivTensorQout (AdicCompletion (maximalIdeal R) R))
   rw [LinearEquiv.AssociatedPrimes.eq e, ← mem_setOf_colon_iff_mem_associatedPrimes,
     (associatedPrimes.tensorProduct_of_flat (R := R) (S := AdicCompletion (maximalIdeal R) R) (M :=
           R ⧸ Ideal.span {x}) (N := AdicCompletion (maximalIdeal R) R)).2
@@ -236,7 +236,7 @@ private theorem exists_isDomain_localization_atPrime_of_mem_associatedPrimes {R 
     Submodule.quotEquivOfEq _ _ (by simp [smul_eq_mul])
   rw [mem_setOf_colon_iff_mem_associatedPrimes, LinearEquiv.AssociatedPrimes.eq e2] at hq'
   -- unpack the hypotheses at `p`
-  have hpp : p.IsPrime := hpass.toIsPrime
+  have hpp : p.IsPrime := hpass.1
   have hpne : p ≠ ⊤ := hpp.ne_top
   have hploc : IsLocalRing (R ⧸ p) := isLocalRing_quotient hpne
   obtain ⟨hreg, hunr⟩ := hp p hpass
@@ -339,7 +339,7 @@ public theorem solution {R : Type*} [CommRing R] [IsNoetherianRing R] [IsLocalRi
       maximalIdeal (AdicCompletion (maximalIdeal R) R) := by
     rw [AdicCompletion.maximalIdeal_eq_map]
     exact Ideal.mem_map_of_mem _ hxm
-  change IsReduced (AdicCompletion (maximalIdeal R) R)
+  show IsReduced (AdicCompletion (maximalIdeal R) R)
   refine isReduced_of_forall_mul_self_eq_zero ?_
   -- the divisibility step, with the square-zero condition carried along
   have core :

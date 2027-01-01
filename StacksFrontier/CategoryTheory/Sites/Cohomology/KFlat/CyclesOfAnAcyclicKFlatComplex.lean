@@ -75,7 +75,7 @@ two orders.
 
 **Universes.**  The object universe `u`, the morphism universe `v` and the ring-and-module
 universe `w` of the site are independent, so Tag 0G7C applies at an
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}` — the shape of
+`AlgebraicGeometry.RingedTopos.{u, u + 1, u}` — the shape of
 `AlgebraicGeometry.Space.smallEtaleRingedTopos`, whose site is a `Type (u + 1)` while its
 structure sheaf has sections in `Type u`.
 
@@ -326,7 +326,7 @@ theorem mono_sheafTensor_map_kernel_ι_app
 /-- **Stacks Tag 0G7C.**  Let `K` be a K-flat, acyclic complex of `O`-modules on a ringed site
 whose terms are flat.  Then the kernel of `d^n : K^n ⟶ K^{n + 1}` is a flat `O`-module.
 
-The hypothesis is K-flatness in the sense of Tag 06YN (`Stacks.SheafOfModules.KFlat`, which
+The hypothesis is K-flatness in the sense of Tag 06YN (`Stacks.SheafOfModules.KFlat.KFlat`, which
 is `Iff.rfl` to the bifunctor-relative predicate written here). -/
 @[stacks 0G7C]
 theorem isFlat_kernel_d_of_kFlat_of_acyclic

@@ -30,9 +30,6 @@ in `D(Aₙ)`, then `τₙ` is an isomorphism.
 * [Stacks Project, Tag 03H6](https://stacks.math.columbia.edu/tag/03H6)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -42,7 +39,10 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-namespace SeparatedDerivedExistenceSystem
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
+namespace DerivedExistenceSystem
 
 variable (D : DerivedExistenceSystem.{u})
 
@@ -59,7 +59,7 @@ theorem isIso_coheratorLimitPullbackMap_of_isIso_etaleStage (n : ℕ)
     {U : AlgebraicSpaces D.B (limitBase D.system) D.containsLimitBase} (j : U ⟶ D.X.left)
     (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom)
     (hjs : IsSurjective D.B (limitBase D.system) D.containsLimitBase j.hom)
-    (hU : IsAffineSpace D.B (limitBase D.system) D.containsLimitBase U.obj)
+    (hU : IsAffineSpace D.B (limitBase D.system) D.containsLimitBase U.1)
     (h : IsIso ((representedAffineDerivedSections D.B (limitBase D.system) D.containsLimitBase
         (baseObjectAt D.system D.B D.containsLimitBase D.containsBaseAt n)).map
       ((derivedModulePushforward D.B (limitBase D.system) D.containsLimitBase
@@ -92,7 +92,7 @@ is an isomorphism. -/
 theorem isIso_coheratorLimitPullbackMap_of_forall_isAffineSpace
     (h : ∀ (n : ℕ) (U : AlgebraicSpaces D.B (limitBase D.system) D.containsLimitBase)
       (j : U ⟶ D.X.left), IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom →
-      IsAffineSpace D.B (limitBase D.system) D.containsLimitBase U.obj →
+      IsAffineSpace D.B (limitBase D.system) D.containsLimitBase U.1 →
       IsIso ((representedAffineDerivedSections D.B (limitBase D.system) D.containsLimitBase
           (baseObjectAt D.system D.B D.containsLimitBase D.containsBaseAt n)).map
         ((derivedModulePushforward D.B (limitBase D.system) D.containsLimitBase
@@ -102,13 +102,13 @@ theorem isIso_coheratorLimitPullbackMap_of_forall_isAffineSpace
     (n : ℕ) : IsIso (D.coheratorLimitPullbackMap DQ adj n) := by
   obtain ⟨U, f, hUaff, hfsurj, hfet⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover D.B (limitBase D.system)
-      D.containsLimitBase D.X.left.obj D.X.left.property).mp D.isQuasiCompactSpace_X
+      D.containsLimitBase D.X.left.1 D.X.left.2).mp D.isQuasiCompactSpace_X
   let j : schemeSpace U ⟶ D.X.left := ObjectProperty.homMk f
-  have hU : IsAffineSpace D.B (limitBase D.system) D.containsLimitBase (schemeSpace U).obj :=
+  have hU : IsAffineSpace D.B (limitBase D.system) D.containsLimitBase (schemeSpace U).1 :=
     isAffineSpace_yoneda D.B (limitBase D.system) D.containsLimitBase U hUaff
   exact D.isIso_coheratorLimitPullbackMap_of_isIso_etaleStage DQ adj n j hfet
     ((presheafSurjective_iff_isSurjective_yoneda D.B (limitBase D.system) D.containsLimitBase
-      D.X.left.obj D.X.left.property U f).1 hfsurj) hU (h n _ j hfet hU)
+      D.X.left.1 D.X.left.2 U f).1 hfsurj) hU (h n _ j hfet hU)
 
 end Coherator
 

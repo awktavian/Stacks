@@ -70,7 +70,7 @@ along it. -/
 noncomputable abbrev comparisonAdjunction (X : AlgebraicSpaces B S hS) :
     smallEtaleComparisonRestriction B S hS X ⊣ smallEtaleComparisonRan B S hS X :=
   (comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
 
 /-- The projection of the right Kan extension at a spaces-étale object to an étale scheme chart
 above it, as a natural transformation of sections functors. -/
@@ -78,22 +78,22 @@ noncomputable def ranProj (X : AlgebraicSpaces B S hS) (A : SpacesEtale B S hS X
     (j : StructuredArrow (op A) (comparisonFunctor B S hS X).op) :
     smallEtaleComparisonRan B S hS X ⋙
         sectionsFunctor (SpacesEtale.topology B S hS X) (op A) ⟶
-      sectionsFunctor (SmallEtale.topology B S hS X.obj) j.right :=
+      sectionsFunctor (SmallEtale.topology B S hS X.1) j.right :=
   Functor.whiskerLeft (smallEtaleComparisonRan B S hS X) (sectionsRestrict j.hom) ≫
     Functor.whiskerRight (comparisonAdjunction B S hS X).counit
-      (sectionsFunctor (SmallEtale.topology B S hS X.obj) j.right)
+      (sectionsFunctor (SmallEtale.topology B S hS X.1) j.right)
 
 /-- The sections of the right Kan extension at a spaces-étale object are the limit of the sections
 over the étale scheme charts above it. -/
 noncomputable def ranIsLimit (X : AlgebraicSpaces B S hS) (A : SpacesEtale B S hS X)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     IsLimit ((Functor.RightExtension.mk _
       ((comparisonFunctor B S hS X).op.ranCounit.app F.obj)).coneAt (op A)) :=
   (comparisonFunctor B S hS X).op.isPointwiseRightKanExtensionRanCounit F.obj (op A)
 
 /-- The projection natural transformation is the projection of the limit cone. -/
 theorem ranProj_app_apply (X : AlgebraicSpaces B S hS) (A : SpacesEtale B S hS X)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (j : StructuredArrow (op A) (comparisonFunctor B S hS X).op)
     (a : ((comparisonFunctor B S hS X).op.ran.obj F.obj).obj (op A)) :
     (ranProj B S hS X A j).app F a =
@@ -102,7 +102,7 @@ theorem ranProj_app_apply (X : AlgebraicSpaces B S hS) (A : SpacesEtale B S hS X
   have h : ((comparisonAdjunction B S hS X).counit.app F).hom =
       (comparisonFunctor B S hS X).op.ranCounit.app F.obj := by
     rw [Functor.sheafAdjunctionCocontinuous_counit_app_hom, Functor.ranAdjunction_counit]
-  change ((comparisonAdjunction B S hS X).counit.app F).hom.app j.right
+  show ((comparisonAdjunction B S hS X).counit.app F).hom.app j.right
       (((comparisonFunctor B S hS X).op.ran.obj F.obj).map j.hom a) = _
   rw [h]
   rfl
@@ -110,7 +110,7 @@ theorem ranProj_app_apply (X : AlgebraicSpaces B S hS) (A : SpacesEtale B S hS X
 /-- Two sections of the right Kan extension over a spaces-étale object agree as soon as all their
 chart projections agree. -/
 theorem ranProj_ext (X : AlgebraicSpaces B S hS) (A : SpacesEtale B S hS X)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     {a b : ((comparisonFunctor B S hS X).op.ran.obj F.obj).obj (op A)}
     (h : ∀ j, (ranProj B S hS X A j).app F a = (ranProj B S hS X A j).app F b) :
     a = b := by
@@ -121,7 +121,7 @@ theorem ranProj_ext (X : AlgebraicSpaces B S hS) (A : SpacesEtale B S hS X)
 /-- Restricting a section of the right Kan extension and projecting to a chart is projecting
 along the composite. -/
 theorem ranProj_map (X : AlgebraicSpaces B S hS) {A A' : SpacesEtale B S hS X} (n : A ⟶ A')
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (j : StructuredArrow (op A) (comparisonFunctor B S hS X).op)
     (a : ((comparisonFunctor B S hS X).op.ran.obj F.obj).obj (op A')) :
     (ranProj B S hS X A j).app F
@@ -136,7 +136,7 @@ theorem ranProj_map (X : AlgebraicSpaces B S hS) {A A' : SpacesEtale B S hS X} (
 /-- The chart projection `AlgebraicGeometry.Space.chartProjection` is the projection of the right
 Kan extension at the cartesian spaces-étale chart. -/
 theorem chartProjection_eq_ranProj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.obj)
+    (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     chartProjection B S hS f V j = ranProj B S hS X (chartBaseChange B S hS f V) j := rfl
 
@@ -182,7 +182,7 @@ noncomputable def comparisonUnitIso (Q : Sheaf (SpacesEtale.topology B S hS X) (
 /-- The isomorphism is the unit of the Kan-extension adjunction. -/
 theorem comparisonUnitIso_hom (Q : Sheaf (SpacesEtale.topology B S hS X) (Type u)) :
     (comparisonUnitIso B S hS X Q).hom = (comparisonAdjunction B S hS X).unit.app Q := by
-  change (smallEtaleComparisonRestriction B S hS X).asEquivalence.toAdjunction.unit.app Q ≫
+  show (smallEtaleComparisonRestriction B S hS X).asEquivalence.toAdjunction.unit.app Q ≫
     _ = _
   exact Adjunction.unit_rightAdjointUniq_hom_app
     (smallEtaleComparisonRestriction B S hS X).asEquivalence.toAdjunction
@@ -223,19 +223,19 @@ form. -/
 noncomputable abbrev structureSharpRanSet (f : X ⟶ Y) :
     structureSetSheaf B S hS Y ⟶
       (smallEtaleDirectImageRan B S hS f).obj (structureSetSheaf B S hS X) :=
-  (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
+  (sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
     (structureSharpRan B S hS f)
 
 /-- The structure map at the level of sheaves of sets. -/
 noncomputable abbrev structureSharpSet (f : X ⟶ Y) :
     structureSetSheaf B S hS Y ⟶
       (smallEtaleDirectImage B S hS f).obj (structureSetSheaf B S hS X) :=
-  (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
+  (sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
     (structureSharp B S hS f)
 
 /-- On sections over an étale scheme chart, the Kan-extension form of the structure map is the
 chartwise family of pullbacks of regular functions. -/
-theorem structureSharpRanSet_app (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem structureSharpRanSet_app (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (x : (structureSetSheaf B S hS Y).obj.obj (op V)) :
     (structureSharpRanSet B S hS f).hom.app (op V) x = structureMapApp B S hS f V x := rfl
 
@@ -245,7 +245,7 @@ theorem structureSharpSet_eq (f : X ⟶ Y) :
       structureSharpRanSet B S hS f ≫
         (smallEtaleDirectImageRanIso B S hS f).inv.app (structureSetSheaf B S hS X) :=
   congrArg (fun m ↦ structureSharpRanSet B S hS f ≫ m)
-    (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
+    (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
       (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).inv)
 
 /-- The two forms of the structure map agree through the Kan-extension comparison. -/
@@ -298,7 +298,7 @@ theorem restriction_map_unitIso_inv (W : AlgebraicSpaces B S hS)
 /-- Restricting the inverse Kan-extension comparison, followed by the counit of the comparison
 equivalence, is the counit of the Kan-extension adjunction. -/
 theorem restriction_map_ranIso_inv_comp_counitIso (W : AlgebraicSpaces B S hS)
-    (F : Sheaf (SmallEtale.topology B S hS W.obj) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS W.1) (Type u)) :
     (smallEtaleComparisonRestriction B S hS W).map
           ((smallEtaleComparisonRanIso B S hS W).inv.app F) ≫
         (smallEtaleComparisonRestriction B S hS W).asEquivalence.counitIso.hom.app F =
@@ -347,7 +347,7 @@ theorem restriction_map_structureSharpSpaces (f : X ⟶ Y) :
 
 /-- On sections over an étale scheme chart, the spaces-étale structure map is the chartwise
 family of pullbacks of regular functions. -/
-theorem structureSharpSpaces_app_chart (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+theorem structureSharpSpaces_app_chart (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (q : ((smallEtaleComparisonRan B S hS Y).obj (structureSetSheaf B S hS Y)).obj.obj
       (op ((comparisonFunctor B S hS Y).obj V))) :
     (structureSharpSpaces B S hS f).hom.app
@@ -368,7 +368,7 @@ variable {X Y Z : AlgebraicSpaces B S hS}
 /-- The chart of `X` above `X ×_Z W` determined by a chart `V` of `Y` above `Y ×_Z W`: base
 change of the structure morphism of `V`, followed by the composition comparison of base
 changes. -/
-noncomputable def chartBaseChangeComp (f : X ⟶ Y) (g : Y ⟶ Z) (W : SmallEtale B S hS Z.obj)
+noncomputable def chartBaseChangeComp (f : X ⟶ Y) (g : Y ⟶ Z) (W : SmallEtale B S hS Z.1)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op) :
     chartBaseChange B S hS f j.right.unop ⟶ chartBaseChange B S hS (f ≫ g) W :=
   (spacesBaseChange B S hS f).functor.map j.hom.unop ≫
@@ -376,7 +376,7 @@ noncomputable def chartBaseChangeComp (f : X ⟶ Y) (g : Y ⟶ Z) (W : SmallEtal
 
 /-- The chart morphism of a composite: pulling back from a chart `W` of `Z` to a chart of `X`
 above `X ×_Z W` obtained from a chart `V` of `Y` above `Y ×_Z W` is pulling back through `V`. -/
-theorem chartBaseChangeMap_comp_chart (f : X ⟶ Y) (g : Y ⟶ Z) (W : SmallEtale B S hS Z.obj)
+theorem chartBaseChangeMap_comp_chart (f : X ⟶ Y) (g : Y ⟶ Z) (W : SmallEtale B S hS Z.1)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op) :
@@ -406,7 +406,7 @@ theorem chartBaseChangeMap_comp_chart (f : X ⟶ Y) (g : Y ⟶ Z) (W : SmallEtal
 
 /-- Pulling a regular function back from a chart of `Z` to a chart of `X` in one step is pulling
 it back through a chart of `Y`. -/
-theorem chartPullback_comp_chart (f : X ⟶ Y) (g : Y ⟶ Z) (W : SmallEtale B S hS Z.obj)
+theorem chartPullback_comp_chart (f : X ⟶ Y) (g : Y ⟶ Z) (W : SmallEtale B S hS Z.1)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op)
@@ -531,8 +531,8 @@ theorem forgetRing_map_fSharp {W W' : AlgebraicSpaces B S hS} (h : W ⟶ W') :
     (smallEtaleRingedTopos B S hS W').forgetRing.map
         (smallEtaleRingedToposHom B S hS h).fSharp =
       structureSharpSet B S hS h := by
-  change (sheafCompose (SmallEtale.topology B S hS W'.obj) (forget RingCat.{u})).map
-    ((sheafCompose (SmallEtale.topology B S hS W'.obj)
+  show (sheafCompose (SmallEtale.topology B S hS W'.1) (forget RingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS W'.1)
       (forget₂ CommRingCat.{u} RingCat.{u})).map
         (smallEtaleRingedToposHom B S hS h).fSharp) = _
   rw [forgetCommRingSheaf_map_fSharp]
@@ -572,7 +572,7 @@ theorem smallEtaleRingedToposHom_comp_fSharp (f : X ⟶ Y) (g : Y ⟶ Z) :
         (smallEtaleRingedTopos B S hS X).O) =
       (smallToposMorphismTypeU_comp B S hS f g).hom.app (structureSetSheaf B S hS X) :=
     underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-      (SmallEtale.topology B S hS Z.obj) _ (smallToposMorphismTypeU_comp B S hS f g)
+      (SmallEtale.topology B S hS Z.1) _ (smallToposMorphismTypeU_comp B S hS f g)
   refine Eq.trans ((CategoryTheory.Functor.map_comp _ _ _).trans
     (congrArg₂ (fun p q ↦ p ≫ q)
       (h1.trans (congrArg₂ (fun p q ↦ p ≫ q) (forgetRing_map_fSharp B S hS g)

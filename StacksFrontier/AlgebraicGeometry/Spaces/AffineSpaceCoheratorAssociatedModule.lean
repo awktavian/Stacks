@@ -81,10 +81,6 @@ sections functor, both right adjoints of the same inclusion.
 * [Stacks Project, Tag 01BH](https://stacks.math.columbia.edu/tag/01BH)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_affineChartAssociatedModuleEquivalence_functor
-attribute [local instance] AlgebraicGeometry.Space.additive_affineChartGlobalSections
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -172,23 +168,18 @@ def affineSpaceAssociatedModuleAdjunction :
     (affineSpaceAffineChartIso B S hS F hAffine)
 
 /-- `Γ(X, -)` is additive. -/
-theorem additive_affineSpaceGlobalSections :
+instance additive_affineSpaceGlobalSections :
     (affineSpaceGlobalSections B S hS F hF hAffine).Additive :=
   inferInstanceAs ((affineChartGlobalSections B S hS F hF _
     (isAffine_affineSpaceAffineChart B S hS F hAffine)
     (affineSpaceAffineChartIso B S hS F hAffine)).Additive)
 
-attribute [local instance] AlgebraicGeometry.Space.additive_affineSpaceGlobalSections
-
 /-- The associated-module functor `M ↦ M^~` is additive. -/
-theorem additive_affineSpaceAssociatedModuleEquivalence_functor :
+instance additive_affineSpaceAssociatedModuleEquivalence_functor :
     (affineSpaceAssociatedModuleEquivalence B S hS F hF hAffine).functor.Additive :=
   inferInstanceAs ((affineChartAssociatedModuleEquivalence B S hS F hF _
     (isAffine_affineSpaceAffineChart B S hS F hAffine)
     (affineSpaceAffineChartIso B S hS F hAffine)).functor.Additive)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_affineSpaceAssociatedModuleEquivalence_functor
 
 /-! ### Stacks 08H0 (1) -/
 

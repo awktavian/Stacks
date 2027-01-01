@@ -125,8 +125,8 @@ immersion of `AlgebraicGeometry.Space.chartBaseChangeHom`.**  Both are the image
 `AlgebraicGeometry.BigFppfOver.toScheme` of the second projection of the representability datum
 of the inclusion of the closed subspace. -/
 theorem closedSubspaceBaseChangeChartProj_eq_chartBaseChangeHom (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj) :
-    closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V =
+    (Z : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1) :
+    closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V =
       chartBaseChangeHom B S hS X Z V :=
   rfl
 
@@ -134,17 +134,17 @@ theorem closedSubspaceBaseChangeChartProj_eq_chartBaseChangeHom (X : AlgebraicSp
 closed subspace.**  This is the identification of the two closed subschemes of the chart, read on
 ideal sheaves. -/
 theorem ker_closedSubspaceBaseChangeChartProj (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj) :
-    (closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V).ker =
+    (Z : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1) :
+    (closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V).ker =
       chartKer B S hS X Z V.obj.hom :=
   rfl
 
 /-- The closed subscheme cut out by the chart ideal sheaf has that ideal sheaf as the kernel of
 its inclusion, which is the kernel of the projection of the chart base change. -/
 theorem ker_subschemeι_chartKer_eq (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj) :
+    (Z : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1) :
     (chartKer B S hS X Z V.obj.hom).subschemeι.ker =
-      (closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V).ker :=
+      (closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V).ker :=
   (Scheme.IdealSheafData.ker_subschemeι _).trans
     (ker_closedSubspaceBaseChangeChartProj B S hS X Z V).symm
 
@@ -153,37 +153,36 @@ chart ideal sheaf**, as a closed subscheme of the chart: the two closed immersio
 scheme have the same kernel, so a closed immersion with a prescribed kernel identifies their
 sources. -/
 def closedSubspaceBaseChangeChartIsoChartKer (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj) :
-    chartScheme (closedSubspaceBaseChangeChart B S hS X.property Z.val Z.property V) ≅
+    (Z : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1) :
+    chartScheme (closedSubspaceBaseChangeChart B S hS X.2 Z.1 Z.2 V) ≅
       (chartKer B S hS X Z V.obj.hom).subscheme :=
-  haveI := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V
+  haveI := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V
   haveI := IsClosedImmersion.isIso_lift (chartKer B S hS X Z V.obj.hom).subschemeι
-    (closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V)
+    (closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V)
     (ker_subschemeι_chartKer_eq B S hS X Z V)
   asIso (IsClosedImmersion.lift (chartKer B S hS X Z V.obj.hom).subschemeι
-    (closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V)
+    (closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V)
     (ker_subschemeι_chartKer_eq B S hS X Z V).le)
 
 /-- The identification of the chart base change with the closed subscheme of the chart ideal
 sheaf is an identification *over the chart*. -/
 theorem closedSubspaceBaseChangeChartIsoChartKer_hom_subschemeι (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj) :
+    (Z : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1) :
     (closedSubspaceBaseChangeChartIsoChartKer B S hS X Z V).hom ≫
         (chartKer B S hS X Z V.obj.hom).subschemeι =
-      closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V :=
-  have := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V
+      closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V :=
+  have := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V
   IsClosedImmersion.lift_fac _ _ _
 
 /-- The identification of the two closed subschemes of the chart carries a generic point of the
 chart base change to a point with the same image in the chart. -/
 theorem subschemeι_genericPointsIso_closedSubspaceBaseChangeChartIsoChartKer
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj)
-    (ξ : genericPoints
-        (chartScheme (closedSubspaceBaseChangeChart B S hS X.property Z.val Z.property V))) :
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1)
+    (ξ : genericPoints (chartScheme (closedSubspaceBaseChangeChart B S hS X.2 Z.1 Z.2 V))) :
     (chartKer B S hS X Z V.obj.hom).subschemeι
         (Stacks.Chow.genericPointsIso
-          (closedSubspaceBaseChangeChartIsoChartKer B S hS X Z V) ξ).val =
-      closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V ξ.val := by
+          (closedSubspaceBaseChangeChartIsoChartKer B S hS X Z V) ξ).1 =
+      closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V ξ.1 := by
   conv_rhs =>
     rw [← closedSubspaceBaseChangeChartIsoChartKer_hom_subschemeι B S hS X Z V]
   rfl
@@ -195,17 +194,15 @@ subscheme of the chart.**  The multiplicity of a component of the chart base cha
 read through its projection to the chart, is the multiplicity of the corresponding component of
 the closed subscheme cut out by the chart ideal sheaf of `Z`. -/
 theorem componentMultiplicity_closedSubspaceBaseChangeChartProj_eq_chartKer
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj)
-    (ξ : genericPoints
-        (chartScheme (closedSubspaceBaseChangeChart B S hS X.property Z.val Z.property V))) :
-    haveI :=
-      isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1)
+    (ξ : genericPoints (chartScheme (closedSubspaceBaseChangeChart B S hS X.2 Z.1 Z.2 V))) :
+    haveI := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V
     Stacks.Chow.componentMultiplicity
-        (closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V) ξ =
+        (closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V) ξ =
       Stacks.Chow.componentMultiplicity (chartKer B S hS X Z V.obj.hom).subschemeι
         (Stacks.Chow.genericPointsIso
           (closedSubspaceBaseChangeChartIsoChartKer B S hS X Z V) ξ) := by
-  have := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V
+  have := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V
   rw [← Stacks.Chow.componentMultiplicity_eq_of_iso (chartKer B S hS X Z V.obj.hom).subschemeι
     (closedSubspaceBaseChangeChartIsoChartKer B S hS X Z V) ξ]
   exact Stacks.Chow.componentMultiplicity_congr
@@ -219,21 +216,20 @@ consumes. -/
 theorem closedSubspaceMultiplicity_eq_componentMultiplicity_chartKer
     (C : BaseSpaceDimensionSituation.{u})
     (X : AlgebraicSpaces C.site C.base C.base_mem)
-    (Z : ClosedSubspaces C.site C.base C.base_mem X.obj)
-    (V : SmallEtale C.site C.base C.base_mem X.obj)
-    (W : IntegralClosedSubspace C.site C.base C.base_mem Z.val.toFunctor)
+    (Z : ClosedSubspaces C.site C.base C.base_mem X.1)
+    (V : SmallEtale C.site C.base C.base_mem X.1)
+    (W : IntegralClosedSubspace C.site C.base C.base_mem Z.1.toFunctor)
     (ξ : genericPoints (chartScheme
-      (closedSubspaceBaseChangeChart C.site C.base C.base_mem X.property Z.val Z.property V)))
-    (hξ : chartSchemeToPoints C.site C.base C.base_mem Z.val.toFunctor
-        (closedSubspaceBaseChangeChart C.site C.base C.base_mem X.property Z.val Z.property
-            V) ξ.val =
+      (closedSubspaceBaseChangeChart C.site C.base C.base_mem X.2 Z.1 Z.2 V)))
+    (hξ : chartSchemeToPoints C.site C.base C.base_mem Z.1.toFunctor
+        (closedSubspaceBaseChangeChart C.site C.base C.base_mem X.2 Z.1 Z.2 V) ξ.1 =
       W.ambientGenericPoint C.site C.base C.base_mem) :
-    closedSubspaceMultiplicity C Z.val Z.property W =
+    closedSubspaceMultiplicity C Z.1 Z.2 W =
       Stacks.Chow.componentMultiplicity
         (chartKer C.site C.base C.base_mem X Z V.obj.hom).subschemeι
         (Stacks.Chow.genericPointsIso
           (closedSubspaceBaseChangeChartIsoChartKer C.site C.base C.base_mem X Z V) ξ) :=
-  (closedSubspaceMultiplicity_eq_componentMultiplicity C X.property Z.val Z.property V W ξ hξ).trans
+  (closedSubspaceMultiplicity_eq_componentMultiplicity C X.2 Z.1 Z.2 V W ξ hξ).trans
     (componentMultiplicity_closedSubspaceBaseChangeChartProj_eq_chartKer
       C.site C.base C.base_mem X Z V ξ)
 
@@ -252,23 +248,21 @@ This is `Stacks.Chow.ord_eq_componentMultiplicity` read through the identificati
 closed subschemes of the chart.  Integrality of the chart scheme is a hypothesis: an étale chart
 of an integral algebraic space need not be integral. -/
 theorem ord_eq_componentMultiplicity_closedSubspaceBaseChangeChartProj
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS X.1)
     [AlgebraicGeometry.IsIntegral (chartScheme V)]
     [AlgebraicGeometry.IsLocallyNoetherian (chartScheme V)]
-    (ξ : genericPoints
-        (chartScheme (closedSubspaceBaseChangeChart B S hS X.property Z.val Z.property V)))
+    (ξ : genericPoints (chartScheme (closedSubspaceBaseChangeChart B S hS X.2 Z.1 Z.2 V)))
     (v : chartScheme V)
-    (hv : closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V ξ.val = v)
+    (hv : closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V ξ.1 = v)
     (hco : Order.coheight v = 1) {O : (chartScheme V).Opens} [Nonempty O] (hvO : v ∈ O)
     (t : Γ(chartScheme V, O)) (ht : t ≠ 0)
     (hZt : AlgebraicGeometry.IdealSheafData.stalk (chartKer B S hS X Z V.obj.hom) v =
       Ideal.span {((chartScheme V).presheaf.germ O v hvO).hom t}) :
-    haveI :=
-      isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V
+    haveI := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V
     (chartScheme V).ord ((chartScheme V).germToFunctionField O t) v =
       Stacks.Chow.componentMultiplicity
-        (closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V) ξ := by
-  have := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V
+        (closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V) ξ := by
+  have := isClosedImmersion_closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V
   have : AlgebraicGeometry.IsIntegral ((BigFppfOver.toScheme B S hS).obj V.obj.left) :=
     inferInstanceAs (AlgebraicGeometry.IsIntegral (chartScheme V))
   have : AlgebraicGeometry.IsLocallyNoetherian
@@ -276,7 +270,7 @@ theorem ord_eq_componentMultiplicity_closedSubspaceBaseChangeChartProj
     inferInstanceAs (AlgebraicGeometry.IsLocallyNoetherian (chartScheme V))
   have hv' : (chartKer B S hS X Z V.obj.hom).subschemeι
       (Stacks.Chow.genericPointsIso
-        (closedSubspaceBaseChangeChartIsoChartKer B S hS X Z V) ξ).val = v :=
+        (closedSubspaceBaseChangeChartIsoChartKer B S hS X Z V) ξ).1 = v :=
     (subschemeι_genericPointsIso_closedSubspaceBaseChangeChartIsoChartKer
       B S hS X Z V ξ).trans hv
   subst hv'
@@ -300,52 +294,51 @@ multiplicity are identified by
 `AlgebraicGeometry.Space.closedSubspaceMultiplicity_eq_componentMultiplicity`. -/
 theorem ord_eq_closedSubspaceMultiplicity_zeroScheme (C : BaseSpaceDimensionSituation.{u})
     (X : AlgebraicSpaces C.site C.base C.base_mem)
-    (L : Modules.{u, u} C.site C.base C.base_mem X.obj X.property)
+    (L : Modules.{u, u} C.site C.base C.base_mem X.1 X.2)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible
       (structureCommRings C.site C.base C.base_mem X)
       (structureRingSheaf C.site C.base C.base_mem X).property L)
-    (s : L.sections) (V : SmallEtale C.site C.base C.base_mem X.obj)
+    (s : L.sections) (V : SmallEtale C.site C.base C.base_mem X.1)
     [IsAffine (chartScheme V)] [AlgebraicGeometry.IsIntegral (chartScheme V)]
     [AlgebraicGeometry.IsLocallyNoetherian (chartScheme V)]
     (b : ToType (L.val.obj (op V)))
     (l₀ : Module.Dual ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite C.site C.base C.base_mem X.obj X.property).O).obj.obj (op V))
+        (smallEtaleRingedSite C.site C.base C.base_mem X.1 X.2).O).obj.obj (op V))
       (L.val.obj (op V)))
     (hb : ∀ x, l₀ x • b = x)
     (W : IntegralClosedSubspace C.site C.base C.base_mem
-      (zeroScheme C.site C.base C.base_mem X L s).val.toFunctor)
-    (ξ : genericPoints
-        (chartScheme (closedSubspaceBaseChangeChart C.site C.base C.base_mem X.property
-      (zeroScheme C.site C.base C.base_mem X L s).val
-      (zeroScheme C.site C.base C.base_mem X L s).property V)))
+      (zeroScheme C.site C.base C.base_mem X L s).1.toFunctor)
+    (ξ : genericPoints (chartScheme (closedSubspaceBaseChangeChart C.site C.base C.base_mem X.2
+      (zeroScheme C.site C.base C.base_mem X L s).1
+      (zeroScheme C.site C.base C.base_mem X L s).2 V)))
     (hξ : chartSchemeToPoints C.site C.base C.base_mem
-        (zeroScheme C.site C.base C.base_mem X L s).val.toFunctor
-        (closedSubspaceBaseChangeChart C.site C.base C.base_mem X.property
-          (zeroScheme C.site C.base C.base_mem X L s).val
-          (zeroScheme C.site C.base C.base_mem X L s).property V) ξ.val =
+        (zeroScheme C.site C.base C.base_mem X L s).1.toFunctor
+        (closedSubspaceBaseChangeChart C.site C.base C.base_mem X.2
+          (zeroScheme C.site C.base C.base_mem X L s).1
+          (zeroScheme C.site C.base C.base_mem X L s).2 V) ξ.1 =
       W.ambientGenericPoint C.site C.base C.base_mem)
     (v : chartScheme V)
-    (hv : closedSubspaceBaseChangeChartProj C.site C.base C.base_mem X.property
-      (zeroScheme C.site C.base C.base_mem X L s).val
-      (zeroScheme C.site C.base C.base_mem X L s).property V ξ.val = v)
+    (hv : closedSubspaceBaseChangeChartProj C.site C.base C.base_mem X.2
+      (zeroScheme C.site C.base C.base_mem X L s).1
+      (zeroScheme C.site C.base C.base_mem X L s).2 V ξ.1 = v)
     (hco : Order.coheight v = 1)
     (ht : l₀ (s.eval (op V)) ≠ 0) :
     haveI : Nonempty ((⊤ : (chartScheme V).Opens) : Type u) := ⟨⟨v, trivial⟩⟩
     (chartScheme V).ord
         ((chartScheme V).germToFunctionField ⊤ (l₀ (s.eval (op V)))) v =
-      closedSubspaceMultiplicity C (zeroScheme C.site C.base C.base_mem X L s).val
-        (zeroScheme C.site C.base C.base_mem X L s).property W := by
+      closedSubspaceMultiplicity C (zeroScheme C.site C.base C.base_mem X L s).1
+        (zeroScheme C.site C.base C.base_mem X L s).2 W := by
   have : Nonempty ((⊤ : (chartScheme V).Opens) : Type u) := ⟨⟨v, trivial⟩⟩
   rw [ord_eq_componentMultiplicity_closedSubspaceBaseChangeChartProj C.site C.base C.base_mem
       X (zeroScheme C.site C.base C.base_mem X L s) V ξ v hv hco (O := ⊤) trivial
       (l₀ (s.eval (op V))) ht
       (hv ▸ stalk_chartKer_zeroScheme_eq_span_germ C.site C.base C.base_mem X L hinv s V b l₀ hb
-        (closedSubspaceBaseChangeChartProj C.site C.base C.base_mem X.property
-          (zeroScheme C.site C.base C.base_mem X L s).val
-          (zeroScheme C.site C.base C.base_mem X L s).property V ξ.val))]
-  exact (closedSubspaceMultiplicity_eq_componentMultiplicity C X.property
-    (zeroScheme C.site C.base C.base_mem X L s).val
-    (zeroScheme C.site C.base C.base_mem X L s).property V W ξ hξ).symm
+        (closedSubspaceBaseChangeChartProj C.site C.base C.base_mem X.2
+          (zeroScheme C.site C.base C.base_mem X L s).1
+          (zeroScheme C.site C.base C.base_mem X L s).2 V ξ.1))]
+  exact (closedSubspaceMultiplicity_eq_componentMultiplicity C X.2
+    (zeroScheme C.site C.base C.base_mem X L s).1
+    (zeroScheme C.site C.base C.base_mem X L s).2 V W ξ hξ).symm
 
 end AlgebraicGeometry.Space
 

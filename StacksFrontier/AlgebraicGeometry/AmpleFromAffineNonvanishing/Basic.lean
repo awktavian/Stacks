@@ -60,16 +60,27 @@ noncomputable def tensorSections (F G : _root_.SheafOfModules.{u} (structureShea
   PresheafOfModules.sectionsMk
     (fun U => Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X F G U
       (s.eval U ⊗ₜ[X.presheaf.obj U] t.eval U))
-    (fun U V f =>
-      (PresheafOfModules.naturality_apply
-        ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction ⟨X.presheaf, X.IsSheaf⟩).unit.app
-          (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)) f
-        (s.eval U ⊗ₜ[X.presheaf.obj U] t.eval U)).symm.trans
-        (congrArg (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X F G V)
-          ((ModuleCat.tensorRestrictMap_tmul (X.presheaf.map f).hom (F.val.restrictₛₗ f)
-            (G.val.restrictₛₗ f) _ _).trans
-            (congrArg₂ (· ⊗ₜ[X.presheaf.obj V] ·) (PresheafOfModules.sections_property s f)
-              (PresheafOfModules.sections_property t f)))))
+    (by
+      intro U V f
+      have hs := PresheafOfModules.sections_property s f
+      have ht := PresheafOfModules.sections_property t f
+      have h := PresheafOfModules.naturality_apply
+        (Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
+          ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val)))) f
+        (s.eval U ⊗ₜ[X.presheaf.obj U] t.eval U)
+      change Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X F G V
+          (((F.val).restrictₛₗ (f)) (s.eval U)
+            ⊗ₜ[X.presheaf.obj V]
+            ((G.val).restrictₛₗ (f)) (t.eval U)) =
+        ConcreteCategory.hom
+          ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj F).obj
+            G).val.map f)
+          (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X F G U
+            (s.eval U ⊗ₜ[X.presheaf.obj U] t.eval U)) at h
+      change ((F.val).restrictₛₗ (f)) (s.eval U) = _ at hs
+      change ((G.val).restrictₛₗ (f)) (t.eval U) = _ at ht
+      rw [hs, ht] at h
+      exact h.symm)
 
 /-- Over an open `U`, `tensorSections F G s t` is the image of `s.eval U ⊗ t.eval U` in the
 sheafified tensor product. -/
@@ -132,13 +143,13 @@ theorem tmul_notMem_maximalIdeal_smul_top_iff {R M N : Type*} [CommRing R]
   let e : ((M ⊗[R] N) ⧸ P) ≃ (K ⊗[R] M) ⊗[K] (K ⊗[R] N) := e₁.toEquiv.trans e₂.toEquiv
   have he : e (Submodule.Quotient.mk (m ⊗ₜ[R] n)) =
       ((1 : K) ⊗ₜ[R] m) ⊗ₜ[K] ((1 : K) ⊗ₜ[R] n) := by
-    change TensorProduct.AlgebraTensorModule.distribBaseChange R K M N
+    show TensorProduct.AlgebraTensorModule.distribBaseChange R K M N
       (1 ⊗ₜ[R] (m ⊗ₜ[R] n)) = _
     rw [TensorProduct.AlgebraTensorModule.distribBaseChange_tmul]
   have hz : e (Submodule.Quotient.mk (m ⊗ₜ[R] n)) = (0 : (K ⊗[R] M) ⊗[K] (K ⊗[R] N)) ↔
       Submodule.Quotient.mk (m ⊗ₜ[R] n) = (0 : (M ⊗[R] N) ⧸ P) := by
     refine ⟨fun h => e.injective ?_, fun h => by simp [e, h]⟩
-    change e (Submodule.Quotient.mk (m ⊗ₜ[R] n)) = e 0
+    show e (Submodule.Quotient.mk (m ⊗ₜ[R] n)) = e 0
     simpa [e] using h
   have hpure : (((1 : K) ⊗ₜ[R] m) ⊗ₜ[K] ((1 : K) ⊗ₜ[R] n) ≠ 0) ↔
       ((1 : K) ⊗ₜ[R] m ≠ 0) ∧ ((1 : K) ⊗ₜ[R] n ≠ 0) :=
@@ -323,7 +334,7 @@ theorem nonvanishingLocus_finiteTensorSection (n : ℕ) :
   | succ n ih =>
       intro L s
       have h := ih (fun i => L i.succ) (fun i => s i.succ)
-      change nonvanishingLocus
+      show nonvanishingLocus
           (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj (L 0)).obj
             (finiteTensor n fun i => L i.succ))
           (tensorSections (L 0) (finiteTensor n fun i => L i.succ) (s 0)
@@ -360,7 +371,7 @@ theorem isAffineOpen_inf_nonvanishingOpen_finiteTensor {X : Scheme.{u}} (n : ℕ
               (isInvertible_finiteTensor n _ (fun i => hL i.succ))
               (finiteTensorSection n (fun i => L i.succ) (fun i => s i.succ)) := by
         refine TopologicalSpace.Opens.ext ?_
-        change (U : Set X) ∩ nonvanishingLocus (finiteTensor (n + 1) L)
+        show (U : Set X) ∩ nonvanishingLocus (finiteTensor (n + 1) L)
             (finiteTensorSection (n + 1) L s) = _
         rw [show nonvanishingLocus (X := X.toRingedSpace) (finiteTensor (n + 1) L)
               (finiteTensorSection (n + 1) L s) =
@@ -421,7 +432,7 @@ public theorem exists_isAmple_of_globallyGenerated_affine_nonvanishing (Y : Sche
   set V : Y → Y.Opens := fun y =>
     @nonvanishingOpen Y.toRingedSpace _ (M y) (hM y) (t y) with hVdef
   obtain ⟨S, hS⟩ := (isCompact_univ : IsCompact (Set.univ : Set Y)).elim_finite_subcover
-    (fun y : Y => ((V y : Y.Opens) : Set Y)) (fun y => (V y).is_open')
+    (fun y : Y => ((V y : Y.Opens) : Set Y)) (fun y => (V y).2)
     (fun y _ => Set.mem_iUnion.mpr ⟨y, hmem y⟩)
   have hαne : Nonempty {y : Y // y ∈ S} := by
     obtain ⟨y, hyS, -⟩ := Set.mem_iUnion₂.mp (hS (Set.mem_univ (Classical.choice hne)))

@@ -146,7 +146,7 @@ private theorem aeval_isHomogeneous_of_mem_weightedHomogeneousSubmodule
     (hf : f ∈ MvPolynomial.weightedHomogeneousSubmodule E.k m n) :
     (MvPolynomial.aeval g f).IsHomogeneous n := by
   classical
-  change MvPolynomial.aeval g f ∈ MvPolynomial.homogeneousSubmodule (Fin 3) E.k n
+  show MvPolynomial.aeval g f ∈ MvPolynomial.homogeneousSubmodule (Fin 3) E.k n
   rw [MvPolynomial.as_sum f, map_sum]
   refine Submodule.sum_mem _ fun d hd => ?_
   have hw : Finsupp.weight m d = n := hf (MvPolynomial.mem_support_iff.mp hd)
@@ -209,7 +209,7 @@ degree-`i` component of an element to the degree-`i` component of its image. -/
 public theorem isHomogeneous_ker_collapseHom :
     (RingHom.ker (collapseHom E : E.S →+* E.S)).IsHomogeneous (projectiveGrading E) := by
   intro i r hr
-  change collapseHom E ((DirectSum.decompose (projectiveGrading E) r i : E.S)) = 0
+  show collapseHom E ((DirectSum.decompose (projectiveGrading E) r i : E.S)) = 0
   rw [(collapseHom E).map_directSumDecompose (x := r) (i := i),
     show collapseHom E r = 0 from hr]
   simp
@@ -367,7 +367,7 @@ public theorem mem_preimage_basicOpen_iff_mem_nonvanishingLocus {d : ℕ} (_hd :
     (y : (mapDomain E.naturalGrading (projectiveGrading E) (coverHom E)).toScheme) :
     (mapHom E.naturalGrading (projectiveGrading E) (coverHom E)).base y ∈
         AlgebraicGeometry.Proj.basicOpen E.naturalGrading f ↔
-      (y.val : ProjectiveSpectrum (projectiveGrading E)) ∈
+      (y.1 : ProjectiveSpectrum (projectiveGrading E)) ∈
         Stacks.Ample.nonvanishingLocus (X := AlgebraicGeometry.Proj (projectiveGrading E))
           (twistingSheaf (projectiveGrading E) (d : ℤ))
           (degreeSection (projectiveGrading E) d
@@ -376,7 +376,7 @@ public theorem mem_preimage_basicOpen_iff_mem_nonvanishingLocus {d : ℕ} (_hd :
       ((notMem_mapHom_base_iff E.naturalGrading (projectiveGrading E) (coverHom E) y hf).trans
         (AlgebraicGeometry.Proj.mem_basicOpen (projectiveGrading E) _ _).symm)).trans
     (mem_nonvanishingLocus_degreeSection_iff_mem_basicOpen E d
-      ⟨coverHom E f, coverAlgHom_mem_projectiveGrading E hf⟩ y.val).symm
+      ⟨coverHom E f, coverAlgHom_mem_projectiveGrading E hf⟩ y.1).symm
 
 /-! ### The image leaves the invertible locus -/
 

@@ -100,8 +100,7 @@ def relativeDualizingComplexQCoh (h : UpperShriekStructureSheafCharts f j) :
 theorem isPerfectRelativeTo_relativeDualizingComplex_of_charts
     (h : UpperShriekStructureSheafCharts f j) :
     letI := locallyOfFinitePresentation_left f
-    f.left.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage Y.left.toRingedSpace f.left.base))
+    f.left.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
       (relativeDualizingComplexObj f j) :=
   isPerfectRelativeTo_of_isShriekOfStructureSheafOnCharts f (relativeDualizingComplexQCoh f j h)
     (isShriekOfStructureSheafOnCharts_of_upperShriekStructureSheafCharts f j h)
@@ -123,8 +122,7 @@ isomorphism. -/
 theorem upperShriek_structureSheaf_isPerfectRelativeTo_and_isIso_homothety :
     (letI := locallyOfFinitePresentation_left f;
       Scheme.Hom.IsPerfectRelativeTo.{u + 1, u + 1} f.left
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage Y.left.toRingedSpace f.left.base))
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
         (relativeDualizingComplexObj f j)) ∧
       IsIso (Stacks.SheafOfModules.derivedSheafHomothety X.left.sheaf
         (relativeDualizingComplexObj f j)) :=

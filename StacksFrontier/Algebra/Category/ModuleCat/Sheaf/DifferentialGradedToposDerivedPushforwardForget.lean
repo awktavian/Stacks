@@ -203,9 +203,7 @@ theorem bijective_Qh_map_of_isUnitFlat
     refine ⟨q.map g, ?_⟩
     have : IsIso (DerivedCategory.Qh.map (q.map s)) := Localization.inverts _ W _ hs
     have := isIso_Qh_map_quotient_map t ht
-    have : Epi (DerivedCategory.Qh.map (q.map s)) := IsIso.epi_of_iso _
-    have : Epi (DerivedCategory.Qh.map (q.map t)) := IsIso.epi_of_iso _
-    change DerivedCategory.Qh.map (q.map g) =
+    show DerivedCategory.Qh.map (q.map g) =
       inv (DerivedCategory.Qh.map (q.map s)) ≫ DerivedCategory.Qh.map (q.map f)
     rw [← cancel_epi (DerivedCategory.Qh.map (q.map s)), IsIso.hom_inv_id_assoc,
       ← cancel_epi (DerivedCategory.Qh.map (q.map t))]
@@ -315,10 +313,10 @@ section Topos
 open Stacks.Sheaves.RingedToposModules
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
-  AlgebraicGeometry.RingedSite.hasSheafify_addCommGrpCat
-  AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_addCommGrpCat
+  AlgebraicGeometry.RingedTopos.hasSheafify_addCommGrpCat
+  AlgebraicGeometry.RingedTopos.wEqualsLocallyBijective_addCommGrpCat
 
-variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 
@@ -363,7 +361,7 @@ flat, and two morphisms out of a pullback are homotopic exactly when their trans
 theorem quotient_map_eq_zero_of_isGoodToposBaseChange
     {K : CochainComplex (SheafOfModules.{u} (toRingCat X.J X.O)) ℤ}
     (hK : ∀ T : DifferentialGradedModule.{u, u, u} (unitDGAlgebra X.O),
-      IsUnitFlat (X := X) T →
+      IsUnitFlat (X := X.toRingedSite) T →
       ∀ g : T.complex ⟶ K, (_root_.HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map g = 0)
     {P : DifferentialGradedModule.{u, u, u} (unitDGAlgebra Y.O)}
     (hP : IsGoodToposBaseChange.{u, u, u} P)
@@ -381,7 +379,7 @@ theorem quotient_map_eq_zero_of_isGoodToposBaseChange
   have hb : Homotopic (e.homEquiv.symm a') (e.homEquiv.symm (0 : P ⟶ F.obj (ofComplex K))) := by
     rw [h0]
     refine (HomotopyCategory.quotient_map_eq_iff _ _).1 ?_
-    refine (structure_quotient_map_eq_iff (X := X) _ _).1 ?_
+    refine (structure_quotient_map_eq_iff (X := X.toRingedSite) _ _).1 ?_
     exact (hK T (hT T e) _).trans (Functor.map_zero _ _ _).symm
   obtain ⟨H⟩ := (homotopic_homEquiv_symm_iff G _ (isUnital_toposUnitAlgebraHom f) e a'
     (0 : P ⟶ F.obj (ofComplex K))).1 hb
@@ -404,7 +402,7 @@ theorem quasiIso_mapHomologicalComplex_map_of_isDGInjective
       (CochainComplex.mappingCone t) |>.Acyclic :=
     acyclic_of_forall_isGoodToposBaseChange _ fun _ hP a =>
       quotient_map_eq_zero_of_isGoodToposBaseChange
-        (fun _ hT g => eq_zero_of_isUnitFlat_mappingCone (X := X) A hI hI' t ht hT
+        (fun _ hT g => eq_zero_of_isUnitFlat_mappingCone (X := X.toRingedSite) A hI hI' t ht hT
           ((_root_.HomotopyCategory.quotient _ _).map g)) hP a
   rw [← CochainComplex.mappingCone.acyclic_iff_quasiIso]
   exact fun n => (hE n).of_iso (CochainComplex.mappingCone.mapHomologicalComplexIso t _)
@@ -563,7 +561,7 @@ theorem isIso_homotopyForgetPushforwardComparison_app {I : HomotopyCategory.{u, 
     (hI : IsKInjective I.as ∧ GradedInjective I.as) :
     IsIso ((homotopyForgetPushforwardComparison f A B φ hφ).app I) := by
   have := isIso_derivedModulePushforwardUnit_app_of_isDGInjective (f := f) hI.1 hI.2
-  change IsIso ((complexPushforwardComparison f).app I.as.complex)
+  show IsIso ((complexPushforwardComparison f).app I.as.complex)
   simp only [complexPushforwardComparison, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app]
   infer_instance
@@ -625,9 +623,9 @@ section Tag
 open Stacks.Sheaves.RingedToposModules
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
-  AlgebraicGeometry.RingedSite.hasSheafify_addCommGrpCat
-  AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_addCommGrpCat
-  AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat HasDerivedCategory.standard
+  AlgebraicGeometry.RingedTopos.hasSheafify_addCommGrpCat
+  AlgebraicGeometry.RingedTopos.wEqualsLocallyBijective_addCommGrpCat
+  AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat HasDerivedCategory.standard
 
 /-- **Stacks Project, Tag 0FTW.** Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of
 ringed topoi, let `A` be a sheaf of differential graded `O_C`-algebras, `B` one of
@@ -644,7 +642,7 @@ followed by forgetting the action, and the isomorphism is the one compatible wit
 comparison maps. -/
 @[stacks 0FTW]
 noncomputable def derivedToposPushforwardForgetIsoTopos
-    {X Y : AlgebraicGeometry.RingedSite.{u, u, u}} (f : RingedToposHom X Y)
+    {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
     (A : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O))
     (B : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O))
     (φ : B ⟶ toposPushforwardAlgebra (Osharp := X.O) (Psharp := Y.O)

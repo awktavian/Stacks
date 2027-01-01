@@ -31,7 +31,8 @@ open AlgebraicGeometry HomologicalComplex Stacks.ChainComplex
 
 universe u
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.RegularSequence.KoszulChainData
 

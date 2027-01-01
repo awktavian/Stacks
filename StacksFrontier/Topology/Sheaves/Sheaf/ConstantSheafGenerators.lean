@@ -117,8 +117,8 @@ noncomputable def jpExtend (G : TopCat.Presheaf (Type u) (subspace X U)) :
     TopCat.Presheaf (Type u) X where
   obj V := JpSection X U G V.unop
   map {V W} i := TypeCat.ofHom (fun (p : JpSection X U G V.unop) =>
-    (⟨G.map ((Opens.map U.inclusion').op.map i) p.val,
-        le_trans (leOfHom i.unop) p.property⟩ : JpSection X U G W.unop))
+    (⟨G.map ((Opens.map U.inclusion').op.map i) p.1,
+        le_trans (leOfHom i.unop) p.2⟩ : JpSection X U G W.unop))
   map_id V := by
     ext p
     simp only [CategoryTheory.Functor.map_id]
@@ -155,7 +155,7 @@ theorem jExtend_stalk_isEmpty_of_not_mem
   -- SANITY CHECK PASSED (no counterexample; faithful encoding of Stacks 00A3(3), empty-stalk case)
   have : IsEmpty ((jpExtend X U G.presheaf).stalk x) := ⟨fun t => by
     obtain ⟨V, m, s, _⟩ := TopCat.Presheaf.exists_germ_eq (jpExtend X U G.presheaf) t
-    exact hx (s.property m)⟩
+    exact hx (s.2 m)⟩
   exact Function.isEmpty
     ((TopCat.Presheaf.sheafifyStalkIso (jpExtend X U G.presheaf) x).hom)
 
@@ -164,15 +164,14 @@ private theorem exists_le_map_inclusion'_eq (W : Opens (subspace X U)) :
     ∃ V : Opens X, V ≤ U ∧ (Opens.map U.inclusion').obj V = W ∧
       ∀ (z : subspace X U), (Subtype.val z : X) ∈ V ↔ z ∈ W := by
   have hmemV : ∀ (z : subspace X U), (Subtype.val z : X) ∈
-      (⟨Subtype.val '' W.carrier, U.isOpenEmbedding'.isOpenMap W.carrier W.is_open'⟩ : Opens X) ↔
+      (⟨Subtype.val '' W.carrier, U.isOpenEmbedding'.isOpenMap W.carrier W.2⟩ : Opens X) ↔
         z ∈ W := by
     intro z
-    change (Subtype.val z) ∈ Subtype.val '' W.carrier ↔ z ∈ W
+    show (Subtype.val z) ∈ Subtype.val '' W.carrier ↔ z ∈ W
     exact Subtype.val_injective.mem_set_image
-  refine ⟨⟨Subtype.val '' W.carrier, U.isOpenEmbedding'.isOpenMap W.carrier W.is_open'⟩, ?_,
-      ?_, hmemV⟩
+  refine ⟨⟨Subtype.val '' W.carrier, U.isOpenEmbedding'.isOpenMap W.carrier W.2⟩, ?_, ?_, hmemV⟩
   · rintro _ ⟨b, -, rfl⟩
-    exact b.property
+    exact b.2
   · ext z
     exact hmemV z
 
@@ -183,23 +182,23 @@ private noncomputable def jpExtendStalkCocone (G : TopCat.Presheaf (Type u) (sub
   pt := G.stalk (⟨x, hx⟩ : subspace X U)
   ι :=
   { app := fun (W : (OpenNhds x)ᵒᵖ) =>
-      TypeCat.ofHom (fun (p : JpSection X U G W.unop.val) =>
-        G.germ ((Opens.map U.inclusion').obj W.unop.val) ⟨x, hx⟩ W.unop.property p.val)
+      TypeCat.ofHom (fun (p : JpSection X U G W.unop.1) =>
+        G.germ ((Opens.map U.inclusion').obj W.unop.1) ⟨x, hx⟩ W.unop.2 p.1)
     naturality := by
       intro W W' i
       ext p
       change (CategoryTheory.ConcreteCategory.hom
-              (G.germ ((Opens.map U.inclusion').obj W'.unop.val) ⟨x, hx⟩ W'.unop.property))
-          (((jpExtend X U G).map ((OpenNhds.inclusion x).op.map i) p).val)
+              (G.germ ((Opens.map U.inclusion').obj W'.unop.1) ⟨x, hx⟩ W'.unop.2))
+          (((jpExtend X U G).map ((OpenNhds.inclusion x).op.map i) p).1)
           = (CategoryTheory.ConcreteCategory.hom
-              (G.germ ((Opens.map U.inclusion').obj W.unop.val) ⟨x, hx⟩ W.unop.property)) p.val
-      rw [show ((jpExtend X U G).map ((OpenNhds.inclusion x).op.map i) p).val
+              (G.germ ((Opens.map U.inclusion').obj W.unop.1) ⟨x, hx⟩ W.unop.2)) p.1
+      rw [show ((jpExtend X U G).map ((OpenNhds.inclusion x).op.map i) p).1
           = (CategoryTheory.ConcreteCategory.hom (G.map
-              ((Opens.map U.inclusion').map ((OpenNhds.inclusion x).map i.unop)).op)) p.val from
+              ((Opens.map U.inclusion').map ((OpenNhds.inclusion x).map i.unop)).op)) p.1 from
                   rfl]
       exact TopCat.Presheaf.germ_res_apply G
-        ((Opens.map U.inclusion').map ((OpenNhds.inclusion x).map i.unop)) ⟨x, hx⟩ W'.unop.property
-        p.val }
+        ((Opens.map U.inclusion').map ((OpenNhds.inclusion x).map i.unop)) ⟨x, hx⟩ W'.unop.2
+        p.1 }
 
 /-- The map from the stalk of `jpExtend X U G` at `x ∈ U` to the stalk of `G` at `x`. -/
 private noncomputable def jpExtendStalkToStalk (G : TopCat.Presheaf (Type u) (subspace X U))
@@ -212,7 +211,7 @@ private theorem jpExtendStalkToStalk_germ (G : TopCat.Presheaf (Type u) (subspac
     (CategoryTheory.ConcreteCategory.hom (jpExtendStalkToStalk X U G x hx))
       ((CategoryTheory.ConcreteCategory.hom ((jpExtend X U G).germ V x hxV)) p)
     = (CategoryTheory.ConcreteCategory.hom
-        (G.germ ((Opens.map U.inclusion').obj V) ⟨x, hx⟩ hxV)) p.val := by
+        (G.germ ((Opens.map U.inclusion').obj V) ⟨x, hx⟩ hxV)) p.1 := by
   have happ := congrArg (fun (g : (jpExtend X U G).obj (op V) ⟶ G.stalk ⟨x, hx⟩) =>
     (CategoryTheory.ConcreteCategory.hom g) p)
     (colimit.ι_desc (jpExtendStalkCocone X U G x hx) (op (⟨V, hxV⟩ : OpenNhds x)))
@@ -229,7 +228,7 @@ private theorem jpExtendStalkToStalk_injective (G : TopCat.Presheaf (Type u) (su
   obtain ⟨Vb, hxVb, pb, rfl⟩ := TopCat.Presheaf.exists_germ_eq (jpExtend X U G) b
   rw [jpExtendStalkToStalk_germ X U G x hx Va hxVa pa,
     jpExtendStalkToStalk_germ X U G x hx Vb hxVb pb] at hab
-  obtain ⟨W, hyW, iU, iV, heq⟩ := TopCat.Presheaf.germ_eq G y hxVa hxVb pa.val pb.val hab
+  obtain ⟨W, hyW, iU, iV, heq⟩ := TopCat.Presheaf.germ_eq G y hxVa hxVb pa.1 pb.1 hab
   obtain ⟨V, hVU, rfl, hmem⟩ := exists_le_map_inclusion'_eq X U W
   have hxV : x ∈ V := (hmem y).mpr hyW
   have hle : ∀ {Vc : Opens X}
@@ -244,10 +243,10 @@ private theorem jpExtendStalkToStalk_injective (G : TopCat.Presheaf (Type u) (su
     ← TopCat.Presheaf.germ_res_apply (jpExtend X U G) (homOfLE hVb) x hxV pb]
   congr 1
   apply Subtype.ext
-  change (CategoryTheory.ConcreteCategory.hom (G.map
-          ((Opens.map U.inclusion').op.map (homOfLE hVa).op)) pa.val)
+  show (CategoryTheory.ConcreteCategory.hom (G.map
+          ((Opens.map U.inclusion').op.map (homOfLE hVa).op)) pa.1)
       = (CategoryTheory.ConcreteCategory.hom (G.map
-          ((Opens.map U.inclusion').op.map (homOfLE hVb).op)) pb.val)
+          ((Opens.map U.inclusion').op.map (homOfLE hVb).op)) pb.1)
   rw [e1, e2]
   exact heq
 
@@ -295,7 +294,7 @@ theorem stalkFunctor_map_toSheafify_isIso (P : TopCat.Presheaf (Type u) X) (x : 
     apply TopCat.Presheaf.stalk_hom_ext
     intro U hxU
     ext s
-    change (CategoryTheory.ConcreteCategory.hom (P.stalkToFiber x))
+    show (CategoryTheory.ConcreteCategory.hom (P.stalkToFiber x))
         ((CategoryTheory.ConcreteCategory.hom
             ((TopCat.Presheaf.stalkFunctor (Type u) x).map P.toSheafify))
           ((CategoryTheory.ConcreteCategory.hom (P.germ U x hxU)) s)) =
@@ -441,11 +440,11 @@ theorem exists_jExtendConst_hom_germ
   -- The presheaf morphism fp : P ⟶ F.presheaf, sending the generator over W ≤ V to σ|_W.
   set fp : P ⟶ F.presheaf :=
     { app := fun W => TypeCat.ofHom (fun (p : JpSection X V G W.unop) =>
-        F.presheaf.map (homOfLE p.property).op σ)
+        F.presheaf.map (homOfLE p.2).op σ)
       naturality := by
         intro W W' i
         ext p
-        change F.presheaf.map (homOfLE _).op σ
+        show F.presheaf.map (homOfLE _).op σ
             = (CategoryTheory.ConcreteCategory.hom (F.presheaf.map i.unop.op))
                 (F.presheaf.map (homOfLE _).op σ)
         rw [← CategoryTheory.ConcreteCategory.comp_apply, ← F.presheaf.map_comp]
@@ -462,7 +461,7 @@ theorem exists_jExtendConst_hom_germ
   -- the stalk element t = germ of (toSheafify p₀) at x
   refine ⟨ψ, P.sheafify.presheaf.germ V x hx (P.toSheafify.app (op V) p₀), ?_⟩
   -- compute the stalk map
-  change (CategoryTheory.ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor (Type u) x).map ψ.hom))
+  show (CategoryTheory.ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor (Type u) x).map ψ.hom))
       ((CategoryTheory.ConcreteCategory.hom (P.sheafify.presheaf.germ V x hx))
         (CategoryTheory.ConcreteCategory.hom (P.toSheafify.app (op V)) p₀)) = _
   rw [TopCat.Presheaf.stalkFunctor_map_germ_apply]
@@ -474,8 +473,8 @@ theorem exists_jExtendConst_hom_germ
       hlift
   rw [happ]
   -- fp.app (op V) p₀ = F.map (homOfLE (le_refl V)).op σ ; germ of that = germ σ
-  change (CategoryTheory.ConcreteCategory.hom (F.presheaf.germ V x hx))
-      (CategoryTheory.ConcreteCategory.hom (F.presheaf.map (homOfLE p₀.property).op) σ) = _
+  show (CategoryTheory.ConcreteCategory.hom (F.presheaf.germ V x hx))
+      (CategoryTheory.ConcreteCategory.hom (F.presheaf.map (homOfLE p₀.2).op) σ) = _
   rw [TopCat.Presheaf.germ_res_apply]
 
 /-! ## Main Statement -/
@@ -530,9 +529,9 @@ theorem exists_epi_from_coproduct_jExtendConst
       (TopCat.Presheaf.stalkFunctor (Type u) x).map (ψ ⟨x, s⟩).hom := by
     rw [← Functor.map_comp]
     congr 1
-    change (Limits.Sigma.ι (fun i => jExtendConst X (U i) PUnit.{u + 1}) ⟨x, s⟩ ≫
+    show (Limits.Sigma.ι (fun i => jExtendConst X (U i) PUnit.{u + 1}) ⟨x, s⟩ ≫
         Limits.Sigma.desc ψ).hom = (ψ ⟨x, s⟩).hom
-    rw [Limits.Sigma.ι_comp_desc]
+    rw [Limits.Sigma.ι_desc]
   have happ := congrArg (fun (g : (jExtendConst X (U ⟨x, s⟩) PUnit.{u + 1}).presheaf.stalk x ⟶ _)
       => (CategoryTheory.ConcreteCategory.hom g) (t ⟨x, s⟩)) key
   simp only [CategoryTheory.ConcreteCategory.comp_apply] at happ

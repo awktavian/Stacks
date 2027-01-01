@@ -124,7 +124,7 @@ noncomputable def ofRingEquiv (e : S ≃+* R) (he : ∀ (s : S) (m : M), e s •
   classical
   have h1 : (Module.Basis.ofRingEquiv e he b).repr (b i) = Finsupp.single i (1 : R) := by
     refine Finsupp.ext fun j => ?_
-    change e (b.repr (b i) j) = (Finsupp.single i (1 : R)) j
+    show e (b.repr (b i) j) = (Finsupp.single i (1 : R)) j
     rw [b.repr_self, Finsupp.single_apply, Finsupp.single_apply]
     by_cases hij : i = j
     · simp [hij]
@@ -149,9 +149,8 @@ theorem toTensorSheafSection_sub (U : (TopologicalSpace.Opens X.carrier)ᵒᵖ)
     (t t' : TensorProduct (X.presheaf.obj U) (F.val.obj U) (G.val.obj U)) :
     toTensorSheafSection X F G U (t - t')
       = toTensorSheafSection X F G U t - toTensorSheafSection X F G U t' :=
-  map_sub (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-    (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).unit.app
-      (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).app U).hom t t'
+  map_sub ((sheafifyUnit X ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val)))).app
+      U).hom t t'
 
 /-- Restricting a section of `F ⊗ G` that comes from the presheaf tensor product is the image of
 the restriction: the sheafification unit `toTensorSheafSection` is natural. -/
@@ -162,9 +161,8 @@ theorem map_toTensorSheafSection {U V : (TopologicalSpace.Opens X.carrier)ᵒᵖ
         (toTensorSheafSection X F G U t)
       = toTensorSheafSection X F G V ((((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val)
           (G.val))).map f).hom t) :=
-  congrArg (fun q => q.hom t) (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-    (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).unit.app
-      (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).naturality f).symm
+  congrArg (fun q => q.hom t) ((sheafifyUnit X ((PresheafOfModules.tensorObj (O := (X).presheaf)
+      (F.val) (G.val)))).naturality f).symm
 
 /-- The global section `m ⊗ n` of `F ⊗ G` determined by global sections `m` of `F` and `n` of
 `G`: over an open `U` it is the image of `m|_U ⊗ n|_U` under the canonical map
@@ -287,7 +285,7 @@ theorem stalkMapL_pi_freeGerm (g : L.GeneratingSections) (x : X.carrier) (i : g.
 theorem stalkMapL_id (x : X.carrier) :
     stalkMapL X L.val L.val (𝟙 L : L ⟶ L).val x = LinearMap.id := by
   ext m
-  change stalkMap X L.val L.val (𝟙 L.val) x m = m
+  show stalkMap X L.val L.val (𝟙 L.val) x m = m
   unfold stalkMap
   rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
   rfl
@@ -484,7 +482,7 @@ theorem toTensorSheafSection_tmul_antisymm_eq_zero
         ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).obj (L)).obj (L))).isSheaf⟩ U _ 0
         fun x hx => ?_
-  change grpGerm X ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+  show grpGerm X ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).obj (L)).obj (L))).val x U hx _ =
       grpGerm X ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).obj (L)).obj (L))).val x U hx 0
@@ -551,7 +549,7 @@ theorem koszulHom_comp_tensorSheafMap (g : L.GeneratingSections) (i j : g.I) :
       (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).obj (L)).obj
       (L))).unitHomEquiv.symm_apply_eq).mpr ?_
   ext U
-  change ((((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+  show ((((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u}))).map
       ((g.π, (𝟙 L)) : (_root_.SheafOfModules.free (R := structureSheafRing X) g.I, L) ⟶
       (L, L)))).val.app U).hom ((koszulSection X L g i j).eval U)

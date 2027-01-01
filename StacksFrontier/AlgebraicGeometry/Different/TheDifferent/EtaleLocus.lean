@@ -107,7 +107,7 @@ theorem cokerSpanIdeal_traceElement_eq_top_iff
   rw [hself, cokerSpanIdeal_eq_top_iff]
   have hsmul (c : C) : c • (Algebra.traceForm K C 1) = Algebra.traceForm K C c := by
     ext x
-    change Algebra.traceForm K C 1 (c * x) = Algebra.traceForm K C c x
+    show Algebra.traceForm K C 1 (c * x) = Algebra.traceForm K C c x
     simp [Algebra.traceForm_apply]
   have hspan : Submodule.span C {Algebra.traceForm K C 1} = ⊤ ↔
       Function.Surjective (Algebra.traceForm K C) := by
@@ -135,7 +135,7 @@ theorem zeroLocus_cokerSpanIdeal_traceElement_of_field
       (Algebra.unramifiedLocus K C)ᶜ := by
   ext q
   rw [PrimeSpectrum.mem_zeroLocus, Set.mem_compl_iff]
-  change (cokerSpanIdeal C (dualizingModule.traceElement F) : Set C) ⊆ q.asIdeal ↔
+  show (cokerSpanIdeal C (dualizingModule.traceElement F) : Set C) ⊆ q.asIdeal ↔
     ¬ Algebra.IsUnramifiedAt K q.asIdeal
   have key (g : C) : (cokerSpanIdeal C (dualizingModule.traceElement F)).map
       (algebraMap C (Localization.Away g)) = ⊤ ↔
@@ -150,7 +150,7 @@ theorem zeroLocus_cokerSpanIdeal_traceElement_of_field
         (cokerSpanIdeal C (dualizingModule.traceElement F) : Set C) := by
       rw [Set.disjoint_left]
       rintro x ⟨n, rfl⟩ hx
-      exact hgq (q.isPrime.mem_of_pow_mem n (hJ hx))
+      exact hgq (q.2.mem_of_pow_mem n (hJ hx))
     exact (IsLocalization.map_algebraMap_ne_top_iff_disjoint (Submonoid.powers g)
       (Localization.Away g) _).2 hdisj ((key g).mpr hur.formallyUnramified)
   · by_contra hJ
@@ -181,7 +181,7 @@ theorem zeroLocus_cokerSpanIdeal_traceElement (F : FiniteOpenFactorization.{u, u
   have hΩ : Module.Finite B Ω[B⁄A] := inferInstance
   rw [Algebra.unramifiedLocus_eq_compl_support, compl_compl]
   ext q
-  have hqp : q.asIdeal.IsPrime := q.isPrime
+  have hqp : q.asIdeal.IsPrime := q.2
   set p : Ideal A := q.asIdeal.comap (algebraMap A B)
   have hp : p.IsPrime := Ideal.comap_isPrime (algebraMap A B) q.asIdeal
   have hover : q.asIdeal.LiesOver p := ⟨rfl⟩
@@ -246,9 +246,9 @@ theorem unramifiedAt_iff_mem_unramifiedLocus (f : X ⟶ S) [LocallyOfFiniteType 
     (R := Γ(S, V)) (hU.primeIdealOf ⟨x, hx⟩).asIdeal
   have hrle : X.basicOpen r ≤ f ⁻¹ᵁ V := (X.basicOpen_le r).trans hUV
   refine ⟨X.basicOpen r, hU.basicOpen r, ?_, V, hV, hrle, ?_⟩
-  · change (⟨x, hx⟩ : U).val ∈ X.basicOpen r
+  · show (⟨x, hx⟩ : U).1 ∈ X.basicOpen r
     rw [← hU.fromSpec_primeIdealOf ⟨x, hx⟩]
-    change hU.primeIdealOf ⟨x, hx⟩ ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen r
+    show hU.primeIdealOf ⟨x, hx⟩ ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen r
     rw [hU.fromSpec_preimage_basicOpen]
     exact hr
   · let _ : Algebra Γ(S, V) Γ(X, X.basicOpen r) :=
@@ -296,22 +296,21 @@ theorem mem_support_differentIdealSheaf_iff_not_unramifiedAt
     (ω : RelativeDualizingModuleData f) (τ : RelativeTraceSection ω) (y : Y) :
     y ∈ (differentIdealSheaf ω τ).support ↔ ¬ UnramifiedAt f y := by
   obtain ⟨U, hyU, -⟩ := exists_affine_subset (f y) ⊤ trivial
-  obtain ⟨V, hyV, hVU⟩ := exists_affine_subset y (f ⁻¹ᵁ U.val) hyU
+  obtain ⟨V, hyV, hVU⟩ := exists_affine_subset y (f ⁻¹ᵁ U.1) hyU
   obtain ⟨F⟩ := ω.factorization U V hVU
-  let _ : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
-  have _ : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-  have _ : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
-  have _ : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
-  have _ : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
-        V.property hVU)
-  have _ : Algebra.FiniteType Γ(X, U.val) Γ(Y, V.val) :=
-    RingHom.finiteType_algebraMap.mp (f.finiteType_appLE U.property V.property hVU)
+  let _ : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
+  have _ : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  have _ : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
+  have _ : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
+  have _ : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+  have _ : Algebra.FiniteType Γ(X, U.1) Γ(Y, V.1) :=
+    RingHom.finiteType_algebraMap.mp (f.finiteType_appLE U.2 V.2 hVU)
   rw [mem_support_iff_primeIdealOf (differentIdealSheaf ω τ) V y hyV,
     differentIdealSheaf_ideal_eq_cokerSpanIdeal ω τ U V hVU F,
     zeroLocus_cokerSpanIdeal_traceElement F, Set.mem_compl_iff,
-    ← unramifiedAt_iff_mem_unramifiedLocus f U.val U.property V.val V.property hVU hyV]
+    ← unramifiedAt_iff_mem_unramifiedLocus f U.1 U.2 V.1 V.2 hVU hyV]
 
 /-- The underlying set of the closed subscheme cut out by the different is the set of points at
 which `f` is not étale. -/

@@ -64,7 +64,7 @@ theorem notMem_of_surjective_of_isLocalizedModule {A : Type u} [CommRing A]
   have e3 : k ((s : A) - a * t) = 0 := by rw [map_sub, ← e2, e1, sub_self]
   obtain ⟨s', hs'⟩ := (IsLocalizedModule.eq_zero_iff q.primeCompl k).mp e3
   rw [Submonoid.smul_def, smul_eq_mul, mul_sub, sub_eq_zero] at hs'
-  have hns : (s' : A) * (s : A) ∈ q.primeCompl := mul_mem s'.property s.property
+  have hns : (s' : A) * (s : A) ∈ q.primeCompl := mul_mem s'.2 s.2
   exact hns (by rw [hs']; exact q.mul_mem_left _ (q.mul_mem_left _ ht))
 
 /-! ### Primes of the local ring and points specializing to the point -/
@@ -206,7 +206,7 @@ theorem isIso_stalk_of_forall_ne {F G : X.Modules} [F.IsQuasicoherent] [G.IsQuas
       (IsLocalizedModule.of_linearEquiv_right _ _ _)
       (IsLocalizedModule.of_linearEquiv_right _ _ _)
       (stalkSpecializesMapₗ φ hspec) (fun a ↦ ?_) ?_
-    · change AlgebraicGeometry.stalkMapLinear F.val G.val φ.val _
+    · show AlgebraicGeometry.stalkMapLinear F.val G.val φ.val _
           ((F.presheaf.stalkSpecializes hspec).hom (d.symm a))
         = (G.presheaf.stalkSpecializes hspec).hom (e.symm (a * e (ψ 1)))
       rw [show e.symm (a * e (ψ 1)) = ψ a from by rw [← hψapp a, e.symm_apply_apply]]

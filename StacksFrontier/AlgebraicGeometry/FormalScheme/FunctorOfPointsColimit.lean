@@ -116,9 +116,9 @@ noncomputable def spfQuotientDiagram :
       (Ideal.Quotient.factor (leOfHom (𝟙 I)))) = 𝟙 _
     simp [Ideal.Quotient.factor_eq]
   map_comp {I J K} f g := by
-    have hf : J.ofDual.val ≤ I.ofDual.val := leOfHom f
-    have hg : K.ofDual.val ≤ J.ofDual.val := leOfHom g
-    have hfg : K.ofDual.val ≤ I.ofDual.val := hg.trans hf
+    have hf : J.ofDual.1 ≤ I.ofDual.1 := leOfHom f
+    have hg : K.ofDual.1 ≤ J.ofDual.1 := leOfHom g
+    have hfg : K.ofDual.1 ≤ I.ofDual.1 := hg.trans hf
     change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hfg)) =
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hf)) ≫
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hg))
@@ -159,7 +159,7 @@ The ideals-of-definition case of `spfQuotientPointOn`. -/
 
 /-- The morphisms `Spec (A/I) → Spf A` are compatible with the transition maps
 `Spec (A/J) → Spec (A/I)` of the system of quotients. -/
-theorem schemeToLTRSHom_comp_spfPointOn {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+theorem schemeToLTRSHom_comp_spfPointOn {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
     schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫
       spfPointOn A I = spfPointOn A J :=
   PresheafedSpace.hext _ _ rfl (heq_of_eq (NatTrans.ext (funext fun V => Subtype.ext
@@ -169,7 +169,7 @@ theorem schemeToLTRSHom_comp_spfPointOn {I J : SpfIndex A P} (h : I.val ≤ J.va
 `Spec (A/J) → Spec (A/I)` of the system of quotients.
 
 The ideals-of-definition case of `schemeToLTRSHom_comp_spfPointOn`. -/
-theorem schemeToLTRSHom_comp_spfPoint {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+theorem schemeToLTRSHom_comp_spfPoint {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
     schemeToLTRSHom (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) ≫
       spfPoint A I = spfPoint A J :=
   schemeToLTRSHom_comp_spfPointOn (A := A) (P := IsIdealOfDefinition) (I := I) (J := J) (h := h)
@@ -179,7 +179,7 @@ the map the point induces on global sections, read through the canonical map
 `A → Γ(Spf A, 𝒪_{Spf A})`. -/
 noncomputable def spfPointGammaHomOn {I₀ : SpfIndex A P} {T : Scheme.{u}}
     (g : schemeToLTRSObj T ⟶ spfLTRSOn A P I₀) : CommRingCat.of A ⟶ Γ(T, ⊤) :=
-  CommRingCat.ofHom (spfGammaHomOn A P ≫ ltrsGlobalSectionsMap g).val
+  CommRingCat.ofHom (spfGammaHomOn A P ≫ ltrsGlobalSectionsMap g).1
 
 /-- The ring homomorphism `A → Γ(T, 𝒪_T)` attached to a point of `Spf A` over a scheme `T`:
 the map the point induces on global sections, read through the canonical map
@@ -200,13 +200,13 @@ theorem spfPointGammaHomOn_comp_spfQuotientPointOn (I₀ : SpfIndex A P)
       = spfGammaComponentHomOn A I ≫ a.appTop := by
   apply CommRingCat.hom_ext
   refine RingHom.ext fun x => ?_
-  have hx : ((spfProjectionOn A I).app (op ⊤)).val ((spfGammaHomOn A P).val x)
+  have hx : ((spfProjectionOn A I).app (op ⊤)).1 ((spfGammaHomOn A P).1 x)
       = (spfGammaComponentHomOn A I).hom x :=
     congrArg (fun k : TopCommRingCat.of A ⟶
-        ((spfDiagramOn A P ⋙ pseudoDiscreteFunctor).obj I).obj (op ⊤) => k.val x)
+        ((spfDiagramOn A P ⋙ pseudoDiscreteFunctor).obj I).obj (op ⊤) => k.1 x)
       (spfGammaHomOn_comp_spfProjection_app_top A I)
-  change (Scheme.Hom.appTop a).hom
-    (((spfProjectionOn A I).app (op ⊤)).val ((spfGammaHomOn A P).val x)) = _
+  show (Scheme.Hom.appTop a).hom
+    (((spfProjectionOn A I).app (op ⊤)).1 ((spfGammaHomOn A P).1 x)) = _
   rw [hx]
   rfl
 
@@ -281,10 +281,10 @@ intersection of two ideals of definition is an ideal of definition. -/
 theorem isFilteredOrEmpty_orderDual_idealsOfDefinition :
     IsFilteredOrEmpty (OrderDual (IdealsOfDefinition A)) where
   cocone_objs I J :=
-    ⟨OrderDual.toDual ⟨I.ofDual.val ⊓ J.ofDual.val,
-        IsIdealOfDefinition.inf I.ofDual.property J.ofDual.property⟩,
-      homOfLE (show I.ofDual.val ⊓ J.ofDual.val ≤ I.ofDual.val from inf_le_left),
-      homOfLE (show I.ofDual.val ⊓ J.ofDual.val ≤ J.ofDual.val from inf_le_right), trivial⟩
+    ⟨OrderDual.toDual ⟨I.ofDual.1 ⊓ J.ofDual.1,
+        IsIdealOfDefinition.inf I.ofDual.2 J.ofDual.2⟩,
+      homOfLE (show I.ofDual.1 ⊓ J.ofDual.1 ≤ I.ofDual.1 from inf_le_left),
+      homOfLE (show I.ofDual.1 ⊓ J.ofDual.1 ≤ J.ofDual.1 from inf_le_right), trivial⟩
   cocone_maps _ J _ _ := ⟨J, 𝟙 _, Subsingleton.elim _ _⟩
 
 /-- **Stacks 0AIE.** The comparison map of the colimit formula is injective on the points over
@@ -317,12 +317,12 @@ theorem injective_spfQuotientPointsColimitMap_app [IsLinearTopology A A] (hA : I
       ← spfPointGammaHomOn_comp_spfQuotientPointOn A (preAdmissibleSpfIndex A hA.1) J.ofDual b]
     exact congrArg (spfPointGammaHomOn A) hltrs
   let K : IdealsOfDefinition A :=
-    ⟨I.ofDual.val ⊓ J.ofDual.val, IsIdealOfDefinition.inf I.ofDual.property J.ofDual.property⟩
-  have hKI : K.val ≤ I.ofDual.val := inf_le_left
-  have hKJ : K.val ≤ J.ofDual.val := inf_le_right
+    ⟨I.ofDual.1 ⊓ J.ofDual.1, IsIdealOfDefinition.inf I.ofDual.2 J.ofDual.2⟩
+  have hKI : K.1 ≤ I.ofDual.1 := inf_le_left
+  have hKJ : K.1 ≤ J.ofDual.1 := inf_le_right
   have hepi : Epi (spfGammaComponentHomOn A K) := by
     rw [spfGammaComponentHomOn]
-    have : Epi (CommRingCat.ofHom (Ideal.Quotient.mk K.val)) :=
+    have : Epi (CommRingCat.ofHom (Ideal.Quotient.mk K.1)) :=
       ConcreteCategory.epi_of_surjective _ Ideal.Quotient.mk_surjective
     infer_instance
   have hcancel : Scheme.Hom.appTop
@@ -337,7 +337,7 @@ theorem injective_spfQuotientPointsColimitMap_app [IsLinearTopology A A] (hA : I
     ext_of_isAffine hcancel
   refine (Types.FilteredColimit.isColimit_eq_iff _ hcol).2
     ⟨OrderDual.toDual K, homOfLE hKI, homOfLE hKJ, ?_⟩
-  change schemeToFormalScheme.map a ≫
+  show schemeToFormalScheme.map a ≫
       schemeToFormalScheme.map ((spfQuotientDiagram A).map (homOfLE hKI)) =
     schemeToFormalScheme.map b ≫
       schemeToFormalScheme.map ((spfQuotientDiagram A).map (homOfLE hKJ))

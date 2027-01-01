@@ -90,20 +90,16 @@ def stalkOneTmul (n : ℤ)
 `1 ⊗ m` to the stalk of the unit `L_{B/A} ⟶ L_{B/A} ⊗_B D` applied to `m`. -/
 theorem stalkBaseChangedCotangentComplexIso_inv_one_tmul (n : ℤ)
     (m : (Stacks.sheafModuleFiberOfCommRing Φ B).obj ((cotangentComplex J g).X n)) :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (stalkBaseChangedCotangentComplexIso Φ g h).inv.f n (stalkOneTmul J g h Φ n m) =
       (show (((Stacks.sheafModuleFiberOfCommRing Φ D).mapHomologicalComplex (ComplexShape.up ℤ)).obj
           (baseChangedCotangentComplex.{u, v, w} J g h)).X n from
         (Stacks.sheafModuleFiberOfCommRing Φ B).map ((towerCotangentUnit.{u, v, w} J g h).f n)
           m) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have e₁ := Stacks.Sheaves.StalkPullback.unit_square_app Φ h.hom
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).property
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).property
     ((cotangentComplex J g).X n) m
-  change (Stacks.sheafModuleFiberOfCommRing Φ D).map
+  show (Stacks.sheafModuleFiberOfCommRing Φ D).map
       ((towerExtendScalarsCotangentComplexIso.{u, v, w} J g h).hom.f n)
       ((Stacks.Sheaves.StalkPullback.extendScalarsSheafStalkNatIso Φ h.hom
         (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).property
@@ -132,8 +128,6 @@ theorem pointStalkCotangentComplexIso_towerCotangentBaseChange_one_tmul (n : ℤ
             (stalkOneTmul J g h Φ n (pointCotangentGerm J Φ g n U x s)))) =
       (CommAlgCat.cotangentComplexAbMap (pointStalkSquare J Φ g (𝟙 A) h (by simp))).f n
         ((CommAlgCat.cotangentComplexAbMap (pointGermSquare J Φ g U x)).f n s) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [stalkBaseChangedCotangentComplexIso_inv_one_tmul]
   have e₁ := congrArg (fun φ => HomologicalComplex.Hom.f φ n)
     (towerCotangentUnit_comp_towerCotangentBaseChange.{u, v, w} J g h)
@@ -179,7 +173,7 @@ theorem pointStalkSquare_id_eq_idSquare :
     pointStalkSquare J Φ g (𝟙 A) h (Category.id_comp _).symm =
       CommAlgCat.idSquare (pointStalkAlgHom J g h Φ) := by
   refine (CommAlgCat.AlgebraSquare.mk.injEq _ _ _ _ _ _).mpr ⟨?_, rfl⟩
-  change ((Φ.presheafFiber (A := CommRingCat)).map (𝟙 A.obj)).hom = RingHom.id _
+  show ((Φ.presheafFiber (A := CommRingCat)).map (𝟙 A.obj)).hom = RingHom.id _
   rw [Functor.map_id]
   rfl
 
@@ -189,11 +183,8 @@ the triangle of Tag 08SZ is the functoriality map `D_Φ ⊗_{B_Φ} L_{B_Φ/A_Φ}
 Tag 08PN after extension of scalars, the first displayed morphism of the fundamental triangle of
 the stalk rings `A_Φ → B_Φ → D_Φ`. -/
 theorem stalk_towerCotangentBaseChange :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     letI : Algebra ((Φ.presheafFiber (A := CommRingCat)).obj A.obj)
-        (pointStalkAlgebra J Φ (g ≫ h)) :=
-      CommAlgCat.algebra _
+        (pointStalkAlgebra J Φ (g ≫ h)) := CommAlgCat.algebra _
     (stalkBaseChangedCotangentComplexIso Φ g h).inv ≫
         ((Stacks.sheafModuleFiberOfCommRing Φ D).mapHomologicalComplex (ComplexShape.up ℤ)).map
           (towerCotangentBaseChange.{u, v, w} J g h) ≫
@@ -205,8 +196,6 @@ theorem stalk_towerCotangentBaseChange :
           (A := (Φ.presheafFiber (A := CommRingCat)).obj A.obj)
           (A' := (Φ.presheafFiber (A := CommRingCat)).obj A.obj) (B := pointStalkAlgebra J Φ g)
           (B' := pointStalkAlgebra J Φ (g ≫ h)) (pointStalkAlgHom J g h Φ).hom := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   refine HomologicalComplex.hom_ext _ _ fun n => ModuleCat.ExtendScalars.hom_ext fun m => ?_
   obtain ⟨U, x, s, rfl⟩ := exists_pointCotangentGerm_eq J Φ g n m
   refine (pointStalkCotangentComplexIso_towerCotangentBaseChange_one_tmul J g h Φ n U x s).trans ?_

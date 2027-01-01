@@ -88,8 +88,7 @@ variable (B : BigFppfSite.{u}) (X : B.Schemes)
 @[sga "4 VII 4.0" "special case"]
 abbrev fppfSmallEtaleAbelianPushforward :
     Sheaf (B.topology.over X) AddCommGrpCat.{u + 1} ⥤
-      Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj
-          X.property) AddCommGrpCat.{u + 1} :=
+      Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1} :=
   fppfBigEtaleAbelianPushforward B X ⋙ fppfEtaleProjectionRestriction B X
 
 /-- The adjunction `a_X^{-1} ⊣ a_{X,*}` on abelian sheaves, the composite of the projection
@@ -104,8 +103,7 @@ because `π_X^{-1}` is fully faithful (Stacks 0DDI), followed by `π_{X,*}` of t
 `ε_X^{-1} ⊣ ε_{X,*}` at `π_X^{-1}F`, invertible because `π_X^{-1}F` is an fppf sheaf
 (Stacks 0DDL). -/
 theorem isIso_fppfSmallEtaleAbelianAdjunction_unit_app
-    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
-        AddCommGrpCat.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1}) :
     IsIso ((fppfSmallEtaleAbelianAdjunction B X).unit.app F) := by
   have := isIso_fppfBigEtaleAbelianAdjunction_unit_app_projectionPullback B X F
   rw [fppfSmallEtaleAbelianAdjunction, Adjunction.comp_unit_app]
@@ -120,15 +118,14 @@ instance isIso_fppfSmallEtaleAbelianAdjunction_unit :
 section Descent
 
 variable [HasDerivedCategory
-    (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property) AddCommGrpCat.{u + 1})]
+    (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory (Sheaf (B.topology.over X) AddCommGrpCat.{u + 1})]
 
 /-- **The map `K ⟶ Ra_{X,*}a_X^{-1}K`** of Stacks 0DDT, for `K` in `D⁺(X_étale)`: the derived unit
 of `a_X^{-1} ⊣ a_{X,*}`, with `a_X^{-1}` acting degreewise because it is exact. -/
 def fppfSmallEtaleAdjunctionDerivedUnit :
     𝟭 (DerivedCategory.Plus
-        (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
-            AddCommGrpCat.{u + 1})) ⟶
+        (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1})) ⟶
       (fppfSmallEtaleAbelianPullback B X).mapDerivedCategoryPlus ⋙
         (fppfSmallEtaleAbelianPushforward B X).rightDerivedFunctorPlus :=
   Stacks.LerayPullbackComparison.derivedUnit (fppfSmallEtaleAbelianAdjunction B X)
@@ -149,8 +146,7 @@ injective objects and `π_{X,*}` is exact, so acyclicity for `a_{X,*} = π_{X,*}
 acyclicity for `ε_{X,*}`, which is the vanishing `R^iε_{X,*}(a_X^{-1}F) = 0` of Stacks 0DDS (1).
 This stands in for the Leray spectral sequence of the source's proof. -/
 theorem rightAcyclic_fppfSmallEtaleAbelianPushforward_of_finite
-    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
-        AddCommGrpCat.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1}) :
     (fppfSmallEtaleAbelianPushforward B X).rightAcyclic
       ((fppfSmallEtaleAbelianPullback B X).obj F) := by
   -- A model for the derived category of the intermediate big étale sheaves, through which the
@@ -177,8 +173,7 @@ given the two inputs of Situation 0EZ3 for the fppf and étale topologies. Every
 theorem isIso_fppfSmallEtaleAdjunctionDerivedUnit_of_finite :
     IsIso (fppfSmallEtaleAdjunctionDerivedUnit B X) := by
   have hQh : ∀ L : HomotopyCategory.Plus
-      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
-          AddCommGrpCat.{u + 1}),
+      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1}),
       IsIso ((fppfSmallEtaleAdjunctionDerivedUnit B X).app (DerivedCategory.Plus.Qh.obj L)) := by
     intro L
     rw [fppfSmallEtaleAdjunctionDerivedUnit, Stacks.LerayPullbackComparison.derivedUnit_app_Qh]
@@ -187,7 +182,7 @@ theorem isIso_fppfSmallEtaleAdjunctionDerivedUnit_of_finite :
       have : IsIso ((fppfSmallEtaleAbelianAdjunction B X).mapHomotopyCategoryPlus.unit.app L) :=
         Adjunction.isIso_mapHomotopyCategoryPlus_unit_app _ L
       infer_instance
-    have h₂ : IsIso ((fppfSmallEtaleAbelianPushforward B X).rightDerivedFunctorPlusUnith.app
+    have h₂ : IsIso ((fppfSmallEtaleAbelianPushforward B X).rightDerivedFunctorPlusUnit.app
         ((fppfSmallEtaleAbelianPullback B X).mapHomotopyCategoryPlus.obj L)) :=
       Functor.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic _ _ fun n ↦
         rightAcyclic_fppfSmallEtaleAbelianPushforward_of_finite hex hbc (L.obj.as.X n)

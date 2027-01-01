@@ -52,8 +52,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
-  structureSheafRing
+attribute [local implicit_reducible] TopCat.Sheaf
+  AlgebraicGeometry.Scheme.Modules CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf structureSheafRing
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
   AlgebraicGeometry.Scheme.Modules.instCategory AlgebraicGeometry.Scheme.Modules.Hom
 
@@ -157,6 +158,7 @@ section VerticalPaste
 
 open Stacks.AlgebraicGeometry.AffinePushforward
 
+attribute [local implicit_reducible] CategoryTheory.TwoSquare
 
 /-- The associator of three functors is the identity. -/
 private theorem associator_hom_eq_id {C D E E' : Type*} [Category C] [Category D] [Category E]
@@ -174,7 +176,7 @@ private theorem hComp_eq {C₁ C₂ C₃ C₄ C₅ C₆ : Type*} [Category C₁]
     {B : C₃ ⥤ C₄} {T' : C₂ ⥤ C₅} {R' : C₅ ⥤ C₆} {B' : C₄ ⥤ C₆}
     (x : TwoSquare T L R B) (y : TwoSquare T' R R' B') :
     TwoSquare.hComp x y =
-      Functor.whiskerLeft T y ≫ Functor.whiskerRight x B' := by
+      Functor.whiskerLeft T y.natTrans ≫ Functor.whiskerRight x.natTrans B' := by
   simp [TwoSquare.hComp, associator_hom_eq_id, associator_inv_eq_id]
 
 /-- The vertical composite of two 2-squares, with the associators written out. -/
@@ -183,7 +185,7 @@ private theorem vComp_eq {C₁ C₂ C₃ C₄ C₇ C₈ : Type*} [Category C₁]
     {B : C₃ ⥤ C₄} {L' : C₃ ⥤ C₇} {R'' : C₄ ⥤ C₈} {B'' : C₇ ⥤ C₈}
     (x : TwoSquare T L R B) (y : TwoSquare B L' R'' B'') :
     TwoSquare.vComp x y =
-      Functor.whiskerRight x R'' ≫ Functor.whiskerLeft L y := by
+      Functor.whiskerRight x.natTrans R'' ≫ Functor.whiskerLeft L y.natTrans := by
   simp [TwoSquare.vComp, associator_hom_eq_id, associator_inv_eq_id]
 
 section Mates
@@ -348,6 +350,7 @@ end VerticalPaste
 
 section ProjectionComp
 
+attribute [local implicit_reducible] CategoryTheory.TwoSquare
 
 /-- A chain of morphisms whose middle factor is cancelled by two whiskerings of an isomorphism
 of functors. -/
@@ -381,7 +384,7 @@ theorem projectionFormulaSourceNatTrans_comp_norm {X₂ X₁ X₀ : Scheme.{u}} 
           (Scheme.Modules.pushforward (g ≫ k)) := by
   rw [projectionFormulaSourceNatTrans_comp g k H]
   simp only [TwoSquare.whiskerLeft, TwoSquare.whiskerTop, TwoSquare.whiskerBottom,
-    TwoSquare.hComp, pushforwardCompNatIso,
+    TwoSquare.hComp, TwoSquare.mk, TwoSquare.natTrans, pushforwardCompNatIso,
     pullbackCompNatIso, Iso.symm_inv, Category.assoc]
   rfl
 

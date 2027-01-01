@@ -10,7 +10,8 @@ public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.EmbeddedReso
 public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.EmbeddedResolution.CartierDescent.LocalCentre
 public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.EmbeddedResolution.CartierDescent.StalkDetection
 public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.EmbeddedResolution.CartierDescent.SurfaceCharts
-public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.FactorizationBirationalMaps
+public import
+  StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.FactorizationBirationalMaps
 public import StacksFrontier.RingTheory.Support.Finite
 
 /-!
@@ -366,14 +367,14 @@ public theorem pointBlowupColengthDescent_of_local (hlocal : LocalColengthSplitt
   set T' : Finset (blowUp (M.comap (Y.fromSpecStalk y))) :=
     T.filter (fun z => z ∈ (J₀.support : Set _)) with hT'
   set P : Finset (blowUp M) := T'.image q.base with hPdef
-  set Q : Finset (blowUp M) := (W.erase y).attach.image (fun w => σ w.val w.property) with hQdef
+  set Q : Finset (blowUp M) := (W.erase y).attach.image (fun w => σ w.1 w.2) with hQdef
   have hmemP : ∀ z ∈ P, ∃ z₀ ∈ T', q.base z₀ = z := by
     intro z hz; rw [hPdef] at hz; exact Finset.mem_image.mp hz
   have hmemQ : ∀ z ∈ Q, ∃ w, ∃ hw : w ∈ W.erase y, σ w hw = z := by
     intro z hz
     rw [hQdef] at hz
     obtain ⟨w, -, hwz⟩ := Finset.mem_image.mp hz
-    exact ⟨w.val, w.property, hwz⟩
+    exact ⟨w.1, w.2, hwz⟩
   have hQmem : ∀ (w : Y) (hw : w ∈ W.erase y), σ w hw ∈ Q := by
     intro w hw
     rw [hQdef]

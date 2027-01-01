@@ -104,15 +104,6 @@ exactness of the module-level `i_!`
 * [Stacks Project, Tag 07N5](https://stacks.math.columbia.edu/tag/07N5)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -159,7 +150,7 @@ a functor. -/
 def changeBaseSectionRingHom :
     ↥(SmallSite.bigCrystallineSectionRing S') →+* ↥(SmallSite.bigCrystallineSectionRing S) where
   toFun a := ⟨fun A => a.val (op ((changeBase S S' f g h).obj A.unop)),
-    fun {_ _} k => a.property ((changeBase S S' f g h).op.map k)⟩
+    fun {_ _} k => a.2 ((changeBase S S' f g h).op.map k)⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -172,7 +163,7 @@ plain restriction along `u`, `changeBaseModulePullback`. -/
 def changeBaseSections (N : SheafOfModules.{u} (crystallineStructureSheaf S'))
     (x : N.sections) : ((changeBaseModulePullback S S' f g h).obj N).sections :=
   ⟨fun A => x.val (op ((changeBase S S' f g h).obj A.unop)),
-    fun {_ _} k => x.property ((changeBase S S' f g h).op.map k)⟩
+    fun {_ _} k => x.2 ((changeBase S S' f g h).op.map k)⟩
 
 variable {S S' f g h}
 
@@ -248,7 +239,7 @@ theorem changeBaseSectionRingHom_comp_bigBaseRingHom :
     (changeBaseSectionRingHom S S' f g h).comp (SmallSite.bigBaseRingHom S') =
       (SmallSite.bigBaseRingHom S).comp (SmallSite.baseChangeRingHom f) := by
   refine RingHom.ext fun a => Subtype.ext (funext fun A => ?_)
-  change (Scheme.Γ.map (A.unop.toBase ≫ f).hom.op).hom a =
+  show (Scheme.Γ.map (A.unop.toBase ≫ f).hom.op).hom a =
     (Scheme.Γ.map A.unop.toBase.hom.op).hom ((Scheme.Γ.map f.hom.op).hom a)
   rw [DividedPowerScheme.Hom.comp_hom, op_comp, Functor.map_comp]
   rfl

@@ -30,9 +30,6 @@ because those maps are maps out of `(f ≫ i)^*𝓘`, which is quasi-coherent.
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -42,14 +39,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 attribute [local instance] HasDerivedCategory.standard
-
-/-- The inverse image of a morphism of topoi preserves finite products, read off directly from
-its left exactness (instance search through the presheaf limits times out). -/
-local instance (priority := high) preservesFiniteProducts_inverseImage_thickenedBaseIdeal
-    {E : Type*} [Category E] {F : Type*} [Category F] (g : MorphismOfTopoi E F) :
-    PreservesFiniteProducts g.inverseImage :=
-  ⟨fun n ↦ g.preservesFiniteLimits.preservesFiniteLimits (Discrete (Fin n))⟩
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X D D' : AlgebraicSpaces B S hS} (f : X ⟶ D) (i : D ⟶ D')
@@ -59,40 +51,40 @@ sheaves of sets: the ideal is the fibre of `i♯ : 𝒪_{D'} ⟶ i_*𝒪_D` over
 theorem isPullback_kernelIdealSheaf :
     IsPullback ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS D')).map
         (kernelIdealSheaf B S hS i).ι) (terminal.from _)
-      ((sheafCompose (SmallEtale.topology B S hS D'.obj) (forget RingCat.{u})).map
+      ((sheafCompose (SmallEtale.topology B S hS D'.1) (forget RingCat.{u})).map
         (structureSharp B S hS i))
       (Sheaf.ringZeroHom _) := by
   refine Stacks.Sheaves.ToposPullback.isPullback_terminal_of_sections _ _ _ ?_
     (fun U b b' h => Subtype.ext h) fun U a ha => ⟨⟨a, ha⟩, rfl⟩
   refine Sheaf.hom_ext_sections fun U b => ?_
   rw [(Sheaf.sectionsFunctor _ U).map_comp_apply]
-  exact b.property
+  exact b.2
 
 /-- The counit of the inverse image and direct image of sheaves of commutative rings along a
 closed immersion is an isomorphism: the direct image of sheaves of sets is fully faithful. -/
 theorem isIso_commRingImageAdjunction_counit (hi : IsClosedImmersion B S hS i.hom)
-    (O : Sheaf (SmallEtale.topology B S hS D.obj) CommRingCat.{u}) :
+    (O : Sheaf (SmallEtale.topology B S hS D.1) CommRingCat.{u}) :
     IsIso ((Stacks.Sheaves.ToposPushforward.commRingImageAdjunction
       (smallEtaleRingedToposHom B S hS i).toToposHom).counit.app O) := by
   have hff := fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS i hi
   have : (smallEtaleRingedToposHom B S hS i).toToposHom.pushforward.Full := hff.full
   have : (smallEtaleRingedToposHom B S hS i).toToposHom.pushforward.Faithful := hff.faithful
-  have : IsIso ((sheafCompose (SmallEtale.topology B S hS D.obj) (forget CommRingCat.{u})).map
+  have : IsIso ((sheafCompose (SmallEtale.topology B S hS D.1) (forget CommRingCat.{u})).map
       ((Stacks.Sheaves.ToposPushforward.commRingImageAdjunction
         (smallEtaleRingedToposHom B S hS i).toToposHom).counit.app O)) := by
     have e := Stacks.Sheaves.ToposPushforward.commRingImageAdjunction_counit_forget
       (smallEtaleRingedToposHom B S hS i).toToposHom O
     have h : IsIso ((smallEtaleRingedToposHom B S hS i).toToposHom.adj.counit.app
-        ((sheafCompose (SmallEtale.topology B S hS D.obj) (forget CommRingCat.{u})).obj O)) :=
+        ((sheafCompose (SmallEtale.topology B S hS D.1) (forget CommRingCat.{u})).obj O)) :=
       inferInstance
     exact (congrArg IsIso e).mpr h
-  exact isIso_of_reflects_iso _ (sheafCompose (SmallEtale.topology B S hS D.obj)
+  exact isIso_of_reflects_iso _ (sheafCompose (SmallEtale.topology B S hS D.1)
     (forget CommRingCat.{u}))
 
 /-- **The reduction of the thickened base, read on `X`, factors through the inverse image of
 `i♯ : 𝒪_{D'} ⟶ i_*𝒪_D` along `f ≫ i`**, followed by the comparison
 `(f ≫ i)⁻¹i_*𝒪_D ≅ f⁻¹i⁻¹i_*𝒪_D` and the inverse image of the counit `i⁻¹i_*𝒪_D ⟶ 𝒪_D`. -/
-theorem thickenedBaseIso_hom_comp_map {𝒜 : Sheaf (SmallEtale.topology B S hS D.obj) CommRingCat.{u}}
+theorem thickenedBaseIso_hom_comp_map {𝒜 : Sheaf (SmallEtale.topology B S hS D.1) CommRingCat.{u}}
     (e : 𝒜 ≅ (smallEtaleInverseImageRing B S hS i).obj (smallEtaleRingedTopos B S hS D').O)
     (r : 𝒜 ⟶ (smallEtaleRingedTopos B S hS D).O)
     (hr : e.hom ≫ (smallEtaleRingedToposHom B S hS i).fSharpInverseImage = r) :
@@ -147,16 +139,16 @@ def compInverseImageKernelIdealι :
       (smallEtaleRingedToposModulesHom B S hS (f ≫ i)).toToposHom
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS D').O)).map
         (kernelIdealSheaf B S hS i).ι ≫
-    (Stacks.Sheaves.ToposPullback.pullbackModuleUnitIso (SmallEtale.topology B S hS X.obj)
+    (Stacks.Sheaves.ToposPullback.pullbackModuleUnitIso (SmallEtale.topology B S hS X.1)
       (smallEtaleRingedToposModulesHom B S hS (f ≫ i)).toToposHom.inverseImage
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS D').O)).inv
 
 /-- The inverse image of the inclusion of `𝓘`, on sections: the inverse image of the inclusion of
 sheaves of sets. -/
-theorem compInverseImageKernelIdealι_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem compInverseImageKernelIdealι_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (m : (compInverseImageKernelIdeal B S hS f i).val.obj U) :
     (compInverseImageKernelIdealι B S hS f i).val.app U m =
-      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
+      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
         ((smallEtaleRingedToposModulesHom B S hS (f ≫ i)).toToposHom.inverseImage.map
           ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS D')).map
             (kernelIdealSheaf B S hS i).ι)) m :=
@@ -168,28 +160,28 @@ abbrev inverseImageStructureSharp :=
 
 /-- On sections, `inverseImageStructureSharp` is the map of underlying sheaves of
 `Stacks.Sheaves.ToposPullback.pullbackRingSheafMap` applied to `i♯` along `f ≫ i`. -/
-theorem inverseImageStructureSharp_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem inverseImageStructureSharp_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (a : ((smallEtaleInverseImageRing B S hS (f ≫ i)).obj
       (smallEtaleRingedTopos B S hS D').O).obj.obj U) :
     (inverseImageStructureSharp B S hS f i).hom.app U a =
-      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
-        ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
-          (Stacks.Sheaves.ToposPullback.pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
+      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+        ((sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+          (Stacks.Sheaves.ToposPullback.pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
             (smallEtaleRingedToposModulesHom B S hS (f ≫ i)).toToposHom.inverseImage
             (structureSharp B S hS i))) a := by
   have e1 := congrArg (fun m => (Sheaf.sectionsFunctor _ U).map m a)
     (Stacks.Sheaves.ToposPullback.underlyingRingSheaf_map_pullbackCommRingSheafMap
-      (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS X.1)
       (smallEtaleRingedToposModulesHom B S hS (f ≫ i)).toToposHom.inverseImage
       (smallEtaleRingedToposHom B S hS i).fSharp)
   have e2 := congrArg (fun m => (Sheaf.sectionsFunctor _ U).map m a)
     (Stacks.Sheaves.ToposPullback.ringSheafMap_pullbackRingSheafMap
-      (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS X.1)
       (smallEtaleRingedToposModulesHom B S hS (f ≫ i)).toToposHom.inverseImage
       (structureSharp B S hS i))
-  have hX : (sheafCompose (SmallEtale.topology B S hS D'.obj) (forget CommRingCat.{u})).map
+  have hX : (sheafCompose (SmallEtale.topology B S hS D'.1) (forget CommRingCat.{u})).map
         (smallEtaleRingedToposHom B S hS i).fSharp =
-      (sheafCompose (SmallEtale.topology B S hS D'.obj) (forget RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS D'.1) (forget RingCat.{u})).map
         (structureSharp B S hS i) := by
     rw [← forgetCommRingSheaf_map_fSharp]
     exact Sheaf.hom_ext_sections fun _ _ => rfl
@@ -198,7 +190,7 @@ theorem inverseImageStructureSharp_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
   exact e1.trans (e3.trans e2.symm)
 
 /-- The inverse image of `𝓘` lands in the kernel of the inverse image of `i♯`. -/
-theorem inverseImageStructureSharp_ι (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem inverseImageStructureSharp_ι (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (m : (compInverseImageKernelIdeal B S hS f i).val.obj U) :
     (inverseImageStructureSharp B S hS f i).hom.app U
       (show ((smallEtaleInverseImageRing B S hS (f ≫ i)).obj
@@ -206,13 +198,13 @@ theorem inverseImageStructureSharp_ι (U : (SmallEtale B S hS X.obj)ᵒᵖ)
           (compInverseImageKernelIdealι B S hS f i).val.app U m) = 0 := by
   refine (inverseImageStructureSharp_app B S hS f i U _).trans ?_
   exact Stacks.Sheaves.ToposPullback.sections_comp_eq_zero_of_isPullback
-    (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS X.1)
     (smallEtaleRingedToposModulesHom B S hS (f ≫ i)).toToposHom.inverseImage
     (structureSharp B S hS i) _ (isPullback_kernelIdealSheaf B S hS i) U m
 
 /-- **Every section of `(f ≫ i)⁻¹𝒪_{D'}` killed by the inverse image of `i♯` comes from
 `(f ≫ i)⁻¹𝓘`**: the inverse image is left exact. -/
-theorem exists_inverseImageKernelIdealι (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem exists_inverseImageKernelIdealι (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (a : ((smallEtaleInverseImageRing B S hS (f ≫ i)).obj
       (smallEtaleRingedTopos B S hS D').O).obj.obj U)
     (ha : (inverseImageStructureSharp B S hS f i).hom.app U a = 0) :
@@ -222,7 +214,7 @@ theorem exists_inverseImageKernelIdealι (U : (SmallEtale B S hS X.obj)ᵒᵖ)
           (compInverseImageKernelIdealι B S hS f i).val.app U m) = a := by
   have ha' := (inverseImageStructureSharp_app B S hS f i U a).symm.trans ha
   have hEU := Stacks.Sheaves.ToposPullback.existsUnique_sections_of_isPullback
-    (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS X.1)
     (smallEtaleRingedToposModulesHom B S hS (f ≫ i)).toToposHom.inverseImage
     (structureSharp B S hS i) _ (isPullback_kernelIdealSheaf B S hS i) U _ ha'
   exact ⟨hEU.exists.choose, (compInverseImageKernelIdealι_app B S hS f i U _).trans
@@ -238,11 +230,11 @@ private theorem sheaf_hom_app_app_of_comp_eq_id {C : Type*} [Category C]
 inverse image of `i♯ : 𝒪_{D'} ⟶ i_*𝒪_D` along `f ≫ i`, for a closed immersion `i`: the two maps
 differ by an isomorphism. -/
 theorem thickenedBaseReduction_app_eq_zero_iff (hi : IsClosedImmersion B S hS i.hom)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS D.obj) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS D.1) CommRingCat.{u}}
     (e : 𝒜 ≅ (smallEtaleInverseImageRing B S hS i).obj (smallEtaleRingedTopos B S hS D').O)
     (r : 𝒜 ⟶ (smallEtaleRingedTopos B S hS D).O)
     (hr : e.hom ≫ (smallEtaleRingedToposHom B S hS i).fSharpInverseImage = r)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (a : ((smallEtaleInverseImageRing B S hS (f ≫ i)).obj
       (smallEtaleRingedTopos B S hS D').O).obj.obj U) :
     ((smallEtaleInverseImageRing B S hS f).map r).hom.app U
@@ -272,7 +264,7 @@ over `f : X ⟶ D` whose thickened base is `i⁻¹𝒪_{D'}` along a closed imme
 qcqs and `DQ_X(ℱ) ⟶ DQ_X(𝒢)` is an isomorphism. The base ideal is covered by `(f ≫ i)⁻¹𝓘`, and
 maps out of it are maps out of the quasi-coherent `(f ≫ i)^*𝓘`. -/
 theorem baseIdeal_comp_injective_of_isIso_coherator_map (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXc : IsQuasiCompactSpace B S hS X.obj) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (hXc : IsQuasiCompactSpace B S hS X.1) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hi : IsClosedImmersion B S hS i.hom)
     (P : RingedToposExtensionProblem (smallEtaleRingedTopos B S hS X)
       (smallEtaleRingedTopos B S hS D))
@@ -281,19 +273,18 @@ theorem baseIdeal_comp_injective_of_isIso_coherator_map (hZ : B.Contains (⊤_ S
       (smallEtaleInverseImageRing B S hS i).obj (smallEtaleRingedTopos B S hS D').O)
     (heBase : eBase.hom ≫ (smallEtaleRingedToposHom B S hS i).fSharpInverseImage =
       P.baseReduction)
-    {M N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))}
+    {M N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))}
     (φ : M ⟶ N)
-    (hDQ : letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.obj
-             X.property hXc hXs
+    (hDQ : letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.1 X.2 hXc hXs
       IsIso ((qcohDerivedProp B S hS X).ι.rightAdjoint.map
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ)))
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ)))
     (d₁ d₂ : P.I ⟶ (SheafOfModules.restrictScalars ((sheafCompose
-        (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
+        (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
           P.f.fSharpInverseImage)).obj M)
-    (h : d₁ ≫ (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.obj)
+    (h : d₁ ≫ (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.1)
           (forget₂ CommRingCat.{u} RingCat.{u})).map P.f.fSharpInverseImage)).map φ =
-        d₂ ≫ (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.obj)
+        d₂ ≫ (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.1)
           (forget₂ CommRingCat.{u} RingCat.{u})).map P.f.fSharpInverseImage)).map φ) :
     d₁ = d₂ := by
   cases P with
@@ -315,7 +306,7 @@ theorem baseIdeal_comp_injective_of_isIso_coherator_map (hZ : B.Contains (⊤_ S
       U r = P.f.fSharpInverseImage.hom.app U
         (((inverseImageCommRingFunctor P.f.toToposHom).map P.baseReduction).hom.app U
           (θ.hom.hom.app U r)) := fun U r =>
-    (congrArg (fun k : inverseImageBase B S hS (f ≫ i) ⟶ structureSheaf B S hS X.obj X.property =>
+    (congrArg (fun k : inverseImageBase B S hS (f ≫ i) ⟶ structureSheaf B S hS X.1 X.2 =>
       k.hom.app U r) (thickenedBaseIso_hom_comp B S hS f i eBase red heBase)).symm
   have hsurj : ∀ U (a : ((smallEtaleInverseImageRing B S hS f).obj baseExt).obj.obj U),
       ((smallEtaleInverseImageRing B S hS f).map red).hom.app U a = 0 →

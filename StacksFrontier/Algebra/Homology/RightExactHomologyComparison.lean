@@ -89,7 +89,7 @@ theorem isIso_cyclesComparison_of_isLimit_rightExactHomologyComparison
   have hl' : l ≫ G.map (X.iCycles n) = Y.iCycles n := hl
   refine ⟨l, ?_, ?_⟩
   · refine Fork.IsLimit.hom_ext hG ?_
-    change (G.cyclesComparisonRightExactHomologyComparison X n ≫ l) ≫ G.map (X.iCycles n) =
+    show (G.cyclesComparisonRightExactHomologyComparison X n ≫ l) ≫ G.map (X.iCycles n) =
       𝟙 _ ≫ G.map (X.iCycles n)
     rw [Category.assoc, hl', cyclesComparison_comp_iCycles, Category.id_comp]
   · apply (cancel_mono (Y.iCycles n)).mp
@@ -98,7 +98,7 @@ theorem isIso_cyclesComparison_of_isLimit_rightExactHomologyComparison
 /-- **A split kernel is preserved**: if the differential `X^n ⟶ X^{n+1}` has a kernel split by
 `u, v, w`, the comparison on cycles is an isomorphism for every additive `G`. -/
 theorem isIso_cyclesComparison_of_splitting_rightExactHomologyComparison {K : C} (u : K ⟶ X.X n)
-    (v : X.X n ⟶ K) (w : X.X (n + 1) ⟶ X.X n) (h₂ : u ≫ X.d n (n + 1) = 0)
+    (v : X.X n ⟶ K) (w : X.X (n + 1) ⟶ X.X n) (h₁ : u ≫ v = 𝟙 K) (h₂ : u ≫ X.d n (n + 1) = 0)
     (h₃ : X.d n (n + 1) ≫ w + v ≫ u = 𝟙 _) :
     IsIso (G.cyclesComparisonRightExactHomologyComparison X n) := by
   let k := X.liftCycles u (n + 1) (by simp) h₂
@@ -129,7 +129,7 @@ def homologyComparisonRightExactHomologyComparison :
     (G.cyclesComparisonRightExactHomologyComparison X n ≫
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj X).homologyπ n)
     (by rw [← Category.assoc, map_toCycles_comp_cyclesComparison_rightExactHomologyComparison,
-      HomologicalComplex.toCycles_comp_homologyπ])).val
+      HomologicalComplex.toCycles_comp_homologyπ])).1
 
 /-- `G(Z^n(X) ⟶ H^n(X))` followed by the comparison is the comparison on cycles followed by
 `Z^n(G(X)) ⟶ H^n(G(X))`. -/
@@ -139,7 +139,7 @@ theorem map_homologyπ_comp_homologyComparison_rightExactHomologyComparison :
       G.cyclesComparisonRightExactHomologyComparison X n ≫
         ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj X).homologyπ n :=
   (CokernelCofork.IsColimit.desc'
-    (G.homologyIsCokernelMapRightExactHomologyComparison X n) _ _).property
+    (G.homologyIsCokernelMapRightExactHomologyComparison X n) _ _).2
 
 /-- Two morphisms out of `G(H^n(X))` agree if they agree after composing with
 `G(Z^n(X) ⟶ H^n(X))`. -/

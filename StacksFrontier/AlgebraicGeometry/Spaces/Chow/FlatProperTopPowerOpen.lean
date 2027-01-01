@@ -89,7 +89,7 @@ theorem exists_closureImage_eq_top_of_isOpenImmersion
         IntegralClosedSubspace.top D.site D.base D.base_mem hX.1 hint := by
   set T := IntegralClosedSubspace.top D.site D.base D.base_mem hX.1 hint
   have hmem : u₀ ∈ T.preimagePointSet D.site D.base D.base_mem j := by
-    change pointsMap D.site D.base D.base_mem U j u₀ ∈
+    show pointsMap D.site D.base D.base_mem U j u₀ ∈
       subspacePointSet D.site D.base D.base_mem X T.subspace
     rw [subspacePointSet, IntegralClosedSubspace.range_pointsMap_top]
     exact Set.mem_univ _
@@ -136,7 +136,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_top_of_i
   set z := properCyclePushforward D sP hP sX hX hπB hp.2.1.2 k
     (firstChernCapPowCycleMap D sP hP L hL n k
       (flatPullbackMap D sP hP sX hX π hπB n hflat hrel k (k + n) rfl (integralCycle D sX k T hk)))
-  have hz : z = (z.val T) • integralCycle D sX k T hk :=
+  have hz : z = (z.1 T) • integralCycle D sX k T hk :=
     properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_integralCycle D sX hX sP hP π
       hπB hp.2.1.2 n hflat hrel L hL k T hk
   have hbc := flatPullback_properPushforward_unconditional D sPU hPU sP hP sU hU sX hX hj'B hπUB hπB
@@ -153,10 +153,10 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_top_of_i
       flatPullbackMap D sPU hPU sU hU πU hπUB n hπUf.2.1 hπUf.2.2 k (k + n) rfl
         (ρ (integralCycle D sX k T hk)) := by
     refine Subtype.ext ?_
-    have h1 := congrArg (fun φ => (φ (integralCycle D sX k T hk)).val)
+    have h1 := congrArg (fun φ => (φ (integralCycle D sX k T hk)).1)
       (flatPullbackMap_comp D sPU hPU sP hP sX hX j' π hj'B hπB 0 n hj'f.2.1 hj'f.2.2 hflat hrel k
         (k + n) (by push_cast; ring))
-    have h2 := congrArg (fun φ => (φ (integralCycle D sX k T hk)).val)
+    have h2 := congrArg (fun φ => (φ (integralCycle D sX k T hk)).1)
       (flatPullbackMap_comp D sPU hPU sU hU sX hX πU j hπUB hjB n 0 hπUf.2.1 hπUf.2.2 hjf.1 hjf.2 k
         (k + n) (by push_cast; ring))
     simp only [AddMonoidHom.comp_apply] at h1 h2
@@ -176,13 +176,13 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_top_of_i
     (fun W => (deltaDimension_le_of_isOpenImmersion_of_isIntegralSpace D sX hX sU hU hj hjB hint
       W).trans hk.le) hclass
   obtain ⟨W, hW⟩ := exists_closureImage_eq_top_of_isOpenImmersion D sX hX sU hU hj hint u₀
-  have hρT : (ρ (integralCycle D sX k T hk)).val W = 1 := by
+  have hρT : (ρ (integralCycle D sX k T hk)).1 W = 1 := by
     rw [flatPullbackMap_eq_cycleGroupRestrict D sX hX sU hU hj hjB k k (by simp),
       cycleGroupRestrict_apply, hW, integralCycle_coe, integralCycleCoeff_self]
-  have hd : z.val T = 1 := by
-    have h := congrArg (fun c : CycleGroup D sU k => c.val W) heq
+  have hd : z.1 T = 1 := by
+    have h := congrArg (fun c : CycleGroup D sU k => c.1 W) heq
     rw [hz, map_zsmul] at h
-    change z.val T * (ρ (integralCycle D sX k T hk)).val W = _ at h
+    change z.1 T * (ρ (integralCycle D sX k T hk)).1 W = _ at h
     rwa [hρT, mul_one] at h
   rw [hz, hd, one_smul]
 

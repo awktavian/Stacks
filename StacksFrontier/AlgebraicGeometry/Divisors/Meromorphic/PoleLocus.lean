@@ -136,12 +136,12 @@ theorem PrimeDivisor.exists_irreducibleComponents_image_eq_support [IsIntegral X
     (hZU : Z.genericPoint ∉ (U : Set X)) :
     ∃ C : irreducibleComponents
         (Scheme.IdealSheafData.vanishingIdeal
-          (⟨(U : Set X)ᶜ, U.is_open'.isClosed_compl⟩ : Closeds X)).subscheme,
+          (⟨(U : Set X)ᶜ, U.2.isClosed_compl⟩ : Closeds X)).subscheme,
       (Scheme.IdealSheafData.vanishingIdeal
-          (⟨(U : Set X)ᶜ, U.is_open'.isClosed_compl⟩ : Closeds X)).subschemeι '' (C : Set _) =
+          (⟨(U : Set X)ᶜ, U.2.isClosed_compl⟩ : Closeds X)).subschemeι '' (C : Set _) =
         Z.support := by
   set I := Scheme.IdealSheafData.vanishingIdeal
-    (⟨(U : Set X)ᶜ, U.is_open'.isClosed_compl⟩ : Closeds X) with hI
+    (⟨(U : Set X)ᶜ, U.2.isClosed_compl⟩ : Closeds X) with hI
   have hIsupp : (I.support : Set X) = (U : Set X)ᶜ := by
     rw [hI, Scheme.IdealSheafData.coe_support_vanishingIdeal]
     rfl
@@ -165,17 +165,16 @@ theorem locallyFinite_primeDivisors_not_representedAt [IsLocallyNoetherian X] [I
     (L : X.Modules)
     [L.IsQuasicoherent] (s : MeromorphicSection X.sheaf L) :
     LocallyFinite
-      (fun Z : { Z : PrimeDivisor X // ¬ IsRepresentedAt L s Z.genericPoint } =>
-          Z.val.support) := by
+      (fun Z : { Z : PrimeDivisor X // ¬ IsRepresentedAt L s Z.genericPoint } => Z.1.support) := by
   classical
   obtain ⟨U, e, hηU, hEq⟩ := isRepresentedAt_genericPoint L s
   have hU : (U : Set X).Nonempty := ⟨genericPoint X, hηU⟩
   set I := Scheme.IdealSheafData.vanishingIdeal
-    (⟨(U : Set X)ᶜ, U.is_open'.isClosed_compl⟩ : Closeds X) with hI
+    (⟨(U : Set X)ᶜ, U.2.isClosed_compl⟩ : Closeds X) with hI
   have hex : ∀ Z : { Z : PrimeDivisor X // ¬ IsRepresentedAt L s Z.genericPoint },
       ∃ C : irreducibleComponents I.subscheme, I.subschemeι '' (C : Set I.subscheme) =
-        Z.val.support := fun Z =>
-    Z.val.exists_irreducibleComponents_image_eq_support U hU fun hZ => Z.property ⟨U, e, hZ, hEq⟩
+        Z.1.support := fun Z =>
+    Z.1.exists_irreducibleComponents_image_eq_support U hU fun hZ => Z.2 ⟨U, e, hZ, hEq⟩
   choose c hcspec using hex
   have hinj : Function.Injective c := fun Z W hZW => Subtype.ext
     (PrimeDivisor.eq_of_support_eq
@@ -204,7 +203,7 @@ theorem locallyFinite_primeDivisors_orderOfVanishingMeromorphic_ne_zero :
   have hL : Stacks.SheafOfModules.IsInvertible X.presheaf
       (structureSheafRing X.toRingedSpace).property L :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).2 ‹_›
-  change (fun Z => orderOfVanishingMeromorphic X L s hs Z) ∈ WeilDivisor X
+  show (fun Z => orderOfVanishingMeromorphic X L s hs Z) ∈ WeilDivisor X
   refine mem_weilDivisor_of_forall_exists_open fun x => ?_
   obtain ⟨W, hxW, t, ht⟩ :=
     Stacks.SheafOfModules.exists_bijective_smul_of_isInvertible (X := X.toRingedSpace) L x
@@ -224,7 +223,7 @@ theorem locallyFinite_primeDivisors_orderOfVanishingMeromorphic_ne_zero :
   have hcoord : ∀ Z : PrimeDivisor X, Z.genericPoint ∈ W →
       orderOfVanishingMeromorphic X L s hs Z = X.ord a Z.genericPoint := by
     intro Z hZW
-    refine (orderOfVanishingMeromorphicData X L s hs Z).property.2
+    refine (orderOfVanishingMeromorphicData X L s hs Z).2.2
       (L.presheaf.germ W Z.genericPoint hZW t) (hspan _ hZW) a ?_
     exact hv.trans (congrArg (constantGenericStalkModuleSection X L ⊤)
       (by rw [hgerm Z hZW]; exact ha.symm))

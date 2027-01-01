@@ -74,6 +74,11 @@ theorem CategoryTheory.Iso.eq_hom_comp_comp_inv_of_conj {C : Type*} [Category C]
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -186,7 +191,7 @@ theorem pullbackUnitEndEquiv_factorHom_symm {V'' : BigFppfOver B S hS}
     (representedAffineUnitPullbackIso B S hS k p) (representedAffineUnitPullbackIso B S hS f p)
     (representedAffineUnitSmul B S hS V' p ψ)
   have key' := key.trans (representedAffineUnitPullbackIso_conj B S hS f p ψ)
-  change Functor.conjHom ((DerivedPullbackComposition.canonical B S hS).toPullbackData.triangle h)
+  show Functor.conjHom ((DerivedPullbackComposition.canonical B S hS).toPullbackData.triangle h)
       ((representedAffineUnitPullbackIso B S hS g p).hom ≫ representedAffineUnitSmul B S hS V' p ψ ≫
         (representedAffineUnitPullbackIso B S hS g p).inv) =
     (representedAffineUnitPullbackIso B S hS k p).hom ≫

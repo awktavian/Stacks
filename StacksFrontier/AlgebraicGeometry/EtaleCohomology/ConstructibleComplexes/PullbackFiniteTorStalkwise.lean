@@ -113,8 +113,7 @@ The source's own proof of Tag 0963 goes through Tag 03TT instead, reducing to fi
 flat constructible sheaves; that route is not the one taken here. The direction (2) ⟹ (1) of
 03TT is available, as
 `Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryOfConstructibleFlatComplex` of
-`ConstructibleFlatFiniteTor.lean` in
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/ConstructibleComplexes/`,
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/ConstructibleComplexes/ConstructibleFlatFiniteTor.lean`,
 and taking the source's route would want two further things: the direction (1) ⟹ (2) of 03TT on
 `Y`, and the stability of `AlgebraicGeometry.IsConstructibleFlatModuleSheaf` under inverse
 image.
@@ -181,12 +180,10 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) (Λ : Type r) [Co
     HasDerivedCategory.{d} (RingedSite.Modules.{u + 1, u, max (u + 1) w r}
       ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).over U))]
   [∀ U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).C,
-    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r,
-        max (u + 1) w r}
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r, max (u + 1) w r}
       ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).over U).O).Additive]
   [∀ (U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).C) M,
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r,
-        max (u + 1) w r}
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r, max (u + 1) w r}
       ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).over U).O).obj M).Additive]
   [∀ (U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).C)
     (K L : CochainComplex (RingedSite.Modules.{u + 1, u, max (u + 1) w r}
@@ -196,12 +193,10 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) (Λ : Type r) [Co
         ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).over U).O)
       (ComplexShape.up ℤ)]
   [∀ U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).C,
-    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r,
-        max (u + 1) w r}
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r, max (u + 1) w r}
       ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).over U).O).Additive]
   [∀ (U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).C) M,
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r,
-        max (u + 1) w r}
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r, max (u + 1) w r}
       ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).over U).O).obj M).Additive]
   [∀ (U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).C)
     (K L : CochainComplex (RingedSite.Modules.{u + 1, u, max (u + 1) w r}
@@ -226,9 +221,6 @@ attribute [local instance] AlgebraicGeometry.SheafOfModules.hasSheafify_commRing
   Stacks.SheafOfModules.DerivedTensorProduct.sliceDerived
 
 open Stacks.DerivedCategoryComparisons in
-omit [IsNoetherianRing Λ] [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
-      (ModuleCat.{max (u + 1) w} Λ)] in
 /-- **The finite-Tor-dimension half of Stacks 0963**, at an arbitrary morphism `f : X ⟶ Y` of
 `B.Scheme`. If the image under the change of coefficients of Tag 03TR of an object `K` of
 `D(Y_étale, Λ)` locally has finite Tor dimension against the family `T` of derived tensor
@@ -270,10 +262,10 @@ public theorem pullbackPreservesLocallyFiniteTorDimension
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, max (u + 1) w r, d}
         ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).over U)) :
     PullbackPreservesLocallyFiniteTorDimension.{u, w, r, d} B f Λ T T' := by
-  let : HasProducts.{u} (ModuleCat.{max (u + 1) w} Λ) := ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
-  let : LocallySmall.{max (u + 1) w r} (SmallEtale B X.obj X.property) :=
+  letI : HasProducts.{u} (ModuleCat.{max (u + 1) w} Λ) := fun _ => ModuleCat.hasLimitsOfShape
+  letI : LocallySmall.{max (u + 1) w r} (SmallEtale B X.obj X.property) :=
     ⟨fun _ _ => small_max.{max (u + 1) w r} _⟩
-  let : LocallySmall.{max (u + 1) w r} (SmallEtale B Y.obj Y.property) :=
+  letI : LocallySmall.{max (u + 1) w r} (SmallEtale B Y.obj Y.property) :=
     ⟨fun _ _ => small_max.{max (u + 1) w r} _⟩
   intro K hK
   refine Stacks.SheafOfModules.DerivedTensorProduct.locallyHasFiniteTorDimension_of_stalkwise_family
@@ -282,7 +274,7 @@ public theorem pullbackPreservesLocallyFiniteTorDimension
         (geometricSitePoint B X (.ofPoint X.obj z)).ulift.{max (u + 1) w r})).FullSubcategory,
       Φ.obj.fiber.obj V)
     (fun V ψ => ψ.1.obj.over ψ.2)
-    (fun V => isConservativeFamilyOfPoints_uliftGeometricSitePoint_over.{u, max w r}
+    (fun V => isConservativeFamilyOfPoints_uliftGeometricSitePoint_over.{u, max (u + 1) w, r}
       B X V) ?_
   intro U'
   obtain ⟨S₀, hS₀, hbound⟩ := hK (SmallEtale.final B Y.obj Y.property)
@@ -421,20 +413,17 @@ public theorem pullbackPreservesLocallyFiniteTorDimension
         y)
     K
 
-omit [IsNoetherianRing Λ] in
-/-- **Stacks 0963.** Let `Λ` be a Noetherian ring and `f : X ⟶ Y` a morphism of schemes. Then
-`Lf^*` maps `D_{ctf}(Y_étale, Λ)` into `D_{ctf}(X_étale, Λ)`: if an object `K` of the derived
-category of étale sheaves of `Λ`-modules on `Y` has constructible cohomology sheaves and its image
-under the change of coefficients of Tag 03TR locally has finite Tor dimension against `T`, then
-its derived inverse image `Lf^*K` has constructible cohomology sheaves and its image locally has
-finite Tor dimension against `T'`.
+/-- **Stacks 0963.** Let `Λ` be a Noetherian ring and `f : X ⟶ Y` a morphism of schemes. The
+derived inverse image of an object of `D_{ctf}(Y_étale, Λ)` is an object of
+`D_{ctf}(X_étale, Λ)`.
 
-The membership condition is that of Tag 03TQ,
-`Stacks.EtaleCohomology.ConstructibleFiniteTorDerivedCategory`. Constructibility of the
-cohomology sheaves of `Lf^*K` is Tag 095Y,
-`Stacks.EtaleCohomology.isConstructible_derivedPullback`; locally finite Tor dimension of its
-image is
-`Stacks.EtaleCohomology.pullbackPreservesLocallyFiniteTorDimension`. -/
+Constructibility of the cohomology sheaves of `Lf^*K` is Tag 095Y, which is
+`Stacks.EtaleCohomology.constructibleDerivedCategoryPullback`. Locally finite Tor dimension of
+its image under the change of coefficients is
+`Stacks.EtaleCohomology.pullbackPreservesLocallyFiniteTorDimension`.
+
+`Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryPullback` is the same statement
+taking the finite-Tor-dimension half as a hypothesis, which this one discharges. -/
 @[stacks 0963 "the constructible-cohomology half by Tag 095Y, the finite-Tor-dimension half by \
 Tag 0DJJ read at the stalks on the slices of the constant coefficient ringed sites",
   sga "5 III 1.2" "more general",
@@ -450,25 +439,6 @@ public def constructibleFiniteTorDerivedCategoryPullback_unconditional
     ConstructibleFiniteTorDerivedCategory.{u, max (u + 1) w, r, d} B X Λ T' :=
   ⟨constructibleDerivedCategoryPullback B Λ f K.obj,
     pullbackPreservesLocallyFiniteTorDimension.{u, w, r, d} B f Λ T T' K.obj.obj K.property⟩
-
-omit [IsNoetherianRing Λ] in
-/-- The underlying object of
-`Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryPullback_unconditional` at `K` is
-the derived inverse image `Lf^*K` of the underlying object of `K`. -/
-public theorem constructibleFiniteTorDerivedCategoryPullback_unconditional_obj
-    (T : ∀ U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).C,
-      Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, max (u + 1) w r, d}
-        ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).over U))
-    (T' : ∀ U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).C,
-      Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, max (u + 1) w r, d}
-        ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).over U))
-    (K : ConstructibleFiniteTorDerivedCategory.{u, max (u + 1) w, r, d} B Y Λ T) :
-    (constructibleFiniteTorDerivedCategoryPullback_unconditional.{u, w, r, d} B f Λ T T'
-        K).obj.obj =
-      ((smallEtaleBaseChange B f).sheafPullback (ModuleCat.{max (u + 1) w} Λ)
-        (SmallEtale.topology B Y.obj Y.property)
-        (SmallEtale.topology B X.obj X.property)).mapDerivedCategory.obj K.obj.obj :=
-  rfl
 
 /-- **Part (1) of Stacks 0962.** Let `Λ` be a Noetherian ring and `f : X ⟶ Y` an étale morphism
 of schemes — the source's `j : U ⟶ X`, with `X` here in the rôle of its `U` and `Y` in the rôle

@@ -178,8 +178,7 @@ local instance hasProductsOfShape_nat_derivedCategory_sheaves (X : RingedSite.{u
 /-- Sheaves of modules are linear over the centre of their own category, which is the linear
 structure the derived-completeness predicate of [Stacks, Tag 0999] uses. Named apart from the
 `linearCatCenterRingSheaf` of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedHomAdditive.lean`, which states
-the
+`StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedHomAdditive.lean`, which states the
 same thing in a closure disjoint from this one: a `local instance` still occupies a global name, so
 two modules declaring it under one name cannot both be imported. -/
 local instance linearCatCenterRingSheafGlobalSections (X : RingedSite.{u, u, u}) :
@@ -196,7 +195,7 @@ sheaves of `𝒪`-modules. This is the scalar at which the Milnor condition on `
 abbrev globalSectionScalar (x : A) :
     CatCenter (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :=
   Stacks.SheafOfModules.globalSectionToEnd ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    ⟨(ρ x).val, (ρ x).property⟩
+    ⟨(ρ x).1, (ρ x).2⟩
 
 /-- **`Γ(𝒞, -)` intertwines multiplication by `ρ x` with multiplication by `x`.** The `A`-action
 on `Γ(𝒞, M) = Hom_𝒪(𝒪, M)` is precomposition with multiplication by `ρ x` on the source `𝒪`,
@@ -206,16 +205,8 @@ theorem map_globalSectionScalar_moduleGlobalSectionsOver (x : A)
     (P : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     (moduleGlobalSectionsOver X A ρ).map ((globalSectionScalar X A ρ x).app P) =
       x • 𝟙 ((moduleGlobalSectionsOver X A ρ).obj P) :=
-  ModuleCat.hom_ext <| LinearMap.ext fun g ↦ by
-    let g' : SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⟶ P := g
-    have h1 : ((moduleGlobalSectionsOver X A ρ).map ((globalSectionScalar X A ρ x).app P)).hom g =
-        g' ≫ (globalSectionScalar X A ρ x).app P := rfl
-    have h2 : (x • 𝟙 ((moduleGlobalSectionsOver X A ρ).obj P)).hom g =
-        (globalSectionScalar X A ρ x).app _ ≫ g' := by
-      rw [ModuleCat.hom_smul, ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
-      exact smul_moduleGlobalSectionsOver X A ρ P x g
-    rw [h1, h2]
-    exact (globalSectionScalar X A ρ x).naturality g'
+  ModuleCat.hom_ext <| LinearMap.ext fun g ↦ (globalSectionScalar X A ρ x).naturality
+    (show SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⟶ P from g)
 
 /-- **The Milnor condition transports from the global section `ρ x` to the scalar `x`.** If
 `T(K, ρ x) = 0` in `D(𝒪)` then `T(RΓ(𝒞, K), x) = 0` in `D(A)`.

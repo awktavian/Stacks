@@ -34,13 +34,14 @@ direct sums (Stacks 08FB).
 * [Stacks Project, Tag 08FB](https://stacks.math.columbia.edu/tag/08FB)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -59,20 +60,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A module on an algebraic space is zero as soon as its restriction to every affine étale chart
 is zero: its sections over the affine charts vanish, and the affine charts cover. -/
 theorem isZero_of_forall_isAffineChart (Y : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS Y.obj Y.property)
-    (h : ∀ A : SmallEtale B S hS Y.obj, IsAffineChart B S hS Y.obj A →
+    (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (h : ∀ A : SmallEtale B S hS Y.1, IsAffineChart B S hS Y.1 A →
       IsZero ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y A)
         (isEtale_chartToSpace B S hS Y A)).obj M)) :
     IsZero M := by
-  let K := (HomologicalComplex.single (Modules.{u, u} B S hS Y.obj Y.property)
-      (ComplexShape.up ℤ) 0).obj M
+  let K := (HomologicalComplex.single (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ) 0).obj M
   have hK : K.ExactAt 0 := by
-    refine exactAt_of_forall_isAffineChart B S hS Y.obj Y.property K 0 fun A hA => ?_
+    refine exactAt_of_forall_isAffineChart B S hS Y.1 Y.2 K 0 fun A hA => ?_
     let F := Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
-      (smallEtaleRingedSite B S hS Y.obj Y.property) A
+      (smallEtaleRingedSite B S hS Y.1 Y.2) A
     have hz : IsZero (F.obj M) := by
       have := (SheafOfModules.isZero_iff_forall_isZero_obj _ _).mp (h A hA)
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj A))
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj A))
       exact Functor.map_isZero (forget₂ _ AddCommGrpCat) this
     refine HomologicalComplex.ExactAt.of_iso ?_
       ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).app M).symm
@@ -104,8 +104,8 @@ and `Hom(𝒪_Y[n], Rf_* -) = Hom(𝒪_X[n], -)` by adjunction, with `𝒪_X[0]`
 `D_QCoh(𝒪_X)` since `X` is quasi-compact and quasi-separated. -/
 theorem preservesColimit_derivedModulePushforward_of_isAffineSpace (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsAffineSpace B S hS Y.obj) {I : Type u}
-    (E : I → DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hY : IsAffineSpace B S hS Y.1) {I : Type u}
+    (E : I → DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : ∀ i, QcohDerived B S hS X (E i)) :
     PreservesColimit (Discrete.functor E) (derivedModulePushforward B S hS f) := by
   classical
@@ -129,7 +129,7 @@ theorem preservesColimit_derivedModulePushforward_of_isAffineSpace (f : X ⟶ Y)
   let σ := sigmaComparison R E
   let b : K₁ ⟶ K₂ := ObjectProperty.homMk σ
   have hgen := (isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent
-    (X := Y.obj) (hX := Y.property) hY).2
+    (X := Y.1) (hX := Y.2) hY).2
   have hb : IsIso b := hgen.isIso_of_bijective_comp b fun Q hQ => by
     obtain ⟨Q₀, a, eQ, hQ₀⟩ := hQ
     obtain rfl := (ObjectProperty.singleton_iff _ _).1 hQ₀
@@ -181,13 +181,13 @@ isomorphism on every affine étale chart `V` of `Y`, where Stacks 08GE identifie
 comparison map of the base change `V ×_Y X ⟶ V`, over the affine target `V`. -/
 theorem preservesColimit_derivedModulePushforward (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) {I : Type u}
-    (E : I → DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : I → DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : ∀ i, QcohDerived B S hS X (E i)) :
     PreservesColimit (Discrete.functor E) (derivedModulePushforward B S hS f) := by
   let R := derivedModulePushforward B S hS f
   suffices IsIso (sigmaComparison R E) from PreservesCoproduct.of_iso_comparison R E
   refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (SmallEtale.coversTop_affineCharts B S hS Y.obj) _ fun ⟨A, hA⟩ => ?_
+    (SmallEtale.coversTop_affineCharts B S hS Y.1) _ fun ⟨A, hA⟩ => ?_
   have hj := isEtale_chartToSpace B S hS Y A
   refine (NatIso.isIso_map_iff (smallEtaleDerivedModulePullbackIsoEtale B S hS _ hj) _).2 ?_
   have sq := isPullback_chartBaseChangeInclusion B S hS f A
@@ -220,7 +220,7 @@ theorem preservesColimit_derivedModulePushforward (f : X ⟶ Y)
       sigmaComparison Gj (fun i => R.obj (E i)) ≫ Gj.map (sigmaComparison R E) := by
     refine Sigma.hom_ext _ _ fun i => ?_
     rw [ι_comp_sigmaComparison]
-    change Gj.map (R.map (Sigma.ι E i)) = Sigma.ι (fun b => Gj.obj (R.obj (E b))) i ≫ _
+    show Gj.map (R.map (Sigma.ι E i)) = Sigma.ι (fun b => Gj.obj (R.obj (E b))) i ≫ _
     rw [ι_comp_sigmaComparison_assoc, ← Gj.map_comp, ι_comp_sigmaComparison]
   have h₁ : IsIso (sigmaComparison (R ⋙ Gj) E) := inferInstance
   have h₂ : IsIso (sigmaComparison Gj fun i => R.obj (E i)) := inferInstance
@@ -235,7 +235,7 @@ theorem preservesCoproducts_quasicoherentDerivedPushforward (f : X ⟶ Y)
   have := isClosedUnderColimitsOfShape_qcohDerived B S hS X I
   have := isClosedUnderColimitsOfShape_qcohDerived B S hS Y I
   refine ⟨fun {K} => ?_⟩
-  suffices ∀ E : I → QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
+  suffices ∀ E : I → QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
       PreservesColimit (Discrete.functor E)
         (quasicoherentDerivedPushforward B S hS f hfqc hfqs) from
     preservesColimit_of_iso_diagram _ Discrete.natIsoFunctor.symm

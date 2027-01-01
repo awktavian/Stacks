@@ -72,8 +72,8 @@ noncomputable def chartComp {X : SmallEtale B S hS F} {Y : B.Schemes}
     (hf : AlgebraicGeometry.Etale (B.inclusion.map f)) : SmallEtale B S hS F :=
   ⟨CostructuredArrow.mk
       (yoneda.map (Over.homMk f (by rfl) :
-          (Over.mk (f ≫ X.obj.left.hom) : BigFppfOver B S hS) ⟶ X.obj.left) ≫ X.obj.hom),
-    etale_comp_of_scheme B S hS _ X.obj.hom hf X.property⟩
+          (Over.mk (f ≫ X.1.left.hom) : BigFppfOver B S hS) ⟶ X.1.left) ≫ X.1.hom),
+    etale_comp_of_scheme B S hS _ X.1.hom hf X.property⟩
 
 /-- The structure morphism of `AlgebraicGeometry.Space.chartComp` to the chart it was built
 over. -/
@@ -83,7 +83,7 @@ noncomputable def chartCompHom {X : SmallEtale B S hS F} {Y : B.Schemes}
     chartComp B S hS F f hf ⟶ X :=
   ObjectProperty.homMk (CostructuredArrow.homMk
     (Over.homMk f (by rfl) :
-      (Over.mk (f ≫ X.obj.left.hom) : BigFppfOver B S hS) ⟶ X.obj.left) (by rfl))
+      (Over.mk (f ≫ X.1.left.hom) : BigFppfOver B S hS) ⟶ X.1.left) (by rfl))
 
 /-- A family of étale morphisms into the scheme of a chart `X`, read as a family of charts over
 `X`. -/
@@ -118,19 +118,19 @@ theorem chartFamily_factor {X : SmallEtale B S hS F} {I : Type w} {I' : Type w'}
     (i : I) (j : I') (g : Y i ⟶ Y' j) (hg : g ≫ f' j = f i) :
     ∃ φ : (chartFamily B S hS F Y f hf).X i ⟶ (chartFamily B S hS F Y' f' hf').X j,
       φ ≫ (chartFamily B S hS F Y' f' hf').f j = (chartFamily B S hS F Y f hf).f i := by
-  have hcomm : g ≫ (Over.mk (f' j ≫ X.obj.left.hom) : BigFppfOver B S hS).hom =
-      (Over.mk (f i ≫ X.obj.left.hom) : BigFppfOver B S hS).hom := by
-    change g ≫ f' j ≫ X.obj.left.hom = f i ≫ X.obj.left.hom
+  have hcomm : g ≫ (Over.mk (f' j ≫ X.1.left.hom) : BigFppfOver B S hS).hom =
+      (Over.mk (f i ≫ X.1.left.hom) : BigFppfOver B S hS).hom := by
+    show g ≫ f' j ≫ X.1.left.hom = f i ≫ X.1.left.hom
     rw [← Category.assoc, hg]
-  let ψ : (Over.mk (f i ≫ X.obj.left.hom) : BigFppfOver B S hS) ⟶
-      Over.mk (f' j ≫ X.obj.left.hom) := Over.homMk g hcomm
+  let ψ : (Over.mk (f i ≫ X.1.left.hom) : BigFppfOver B S hS) ⟶
+      Over.mk (f' j ≫ X.1.left.hom) := Over.homMk g hcomm
   have key : ψ ≫ (Over.homMk (f' j) (by rfl) :
-      (Over.mk (f' j ≫ X.obj.left.hom) : BigFppfOver B S hS) ⟶ X.obj.left) =
+      (Over.mk (f' j ≫ X.1.left.hom) : BigFppfOver B S hS) ⟶ X.1.left) =
       (Over.homMk (f i) (by rfl) :
-        (Over.mk (f i ≫ X.obj.left.hom) : BigFppfOver B S hS) ⟶ X.obj.left) :=
+        (Over.mk (f i ≫ X.1.left.hom) : BigFppfOver B S hS) ⟶ X.1.left) :=
     Over.OverMorphism.ext (by simpa [ψ] using hg)
   refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk ψ ?_), ?_⟩
-  · exact (Category.assoc _ _ _).symm.trans (congrArg (fun m => yoneda.map m ≫ X.obj.hom) key)
+  · exact (Category.assoc _ _ _).symm.trans (congrArg (fun m => yoneda.map m ≫ X.1.hom) key)
   · exact ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ key)
 
 /-- **The small étale topology of an algebraic space has enough affine charts.**  Every étale
@@ -170,7 +170,7 @@ theorem hasEnoughObjects_isAffineChart :
   -- its members are affine charts
   have haff : ∀ j, IsAffineChart B S hS F (Ea.X j) := by
     intro j
-    change IsAffine (A.openCover.X j)
+    show IsAffine (A.openCover.X j)
     exact Scheme.isAffine_affineOpenCover _ A j
   -- the same family at index universe `u + 1`, as an open cover of `T`
   let Ul : (B.inclusion.obj T).OpenCover.{u + 1} :=

@@ -68,23 +68,25 @@ the canonical identification `Stacks.Cohomology.Torsors.rightDerivedSectionsOneE
 the right derived sections with `Sheaf.H (G.over U) 1`. -/
 def cechH1ToSliceH (hE : E.sieve₀ ∈ K U) (G : Sheaf K AddCommGrpCat.{max a u v w}) :
     cechH1 E G.obj →+ Sheaf.H (G.over U) 1 :=
-  (rightDerivedSectionsOneEquivSliceH.{max a w} K U G).toAddMonoidHom.comp
+  (rightDerivedSectionsOneEquivSliceH.{a, w} K U G).toAddMonoidHom.comp
     (cechH1ToCohomology.{a} K E hE G)
 
 /-- The comparison `Stacks.CechSite.cechH1ToSliceH : Ȟ¹(𝒰, G) → H¹(U, G)` is injective. -/
 theorem cechH1ToSliceH_injective (hE : E.sieve₀ ∈ K U) (G : Sheaf K AddCommGrpCat.{max a u v w}) :
     Function.Injective (cechH1ToSliceH.{a} K E hE G) :=
-  (rightDerivedSectionsOneEquivSliceH.{max a w} K U G).injective.comp
+  (rightDerivedSectionsOneEquivSliceH.{a, w} K U G).injective.comp
     (injective_cechH1ToCohomology.{a} K E hE G)
+
+variable [HasExt.{max a u v w} (Sheaf K AddCommGrpCat.{max a u v w})]
 
 /-- **The bijection of Stacks 03AJ on a torsor trivial over the members of `𝒰` is the image of its
 Čech class under the comparison `Ȟ¹(𝒰, G) → H¹(U, G)`.** -/
 theorem torsorIsoClassesEquivH1_eq_cechH1ToSliceH_cechClass (hE : E.sieve₀ ∈ K U)
     (G : Sheaf K AddCommGrpCat.{max a u v w}) (c : LocallyTrivialClass E G) :
-    torsorIsoClassesEquivH1.{max a u v w} (G.over U) c.val =
+    torsorIsoClassesEquivH1.{max a u v w} (G.over U) c.1 =
       cechH1ToSliceH.{a} K E hE G (cechClass E G c) := by
   obtain ⟨_, F, rfl, hF⟩ := c
-  let s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i))) := fun i ↦ Classical.choice (hF i)
+  let s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i))) := fun i ↦ Classical.choice (hF i)
   rw [cechClass_mk E G F hF s]
   let S : ShortComplex (Sheaf K AddCommGrpCat.{max a u v w}) :=
     ShortComplex.mk (Injective.ι G) (cokernel.π (Injective.ι G)) (cokernel.condition _)
@@ -98,8 +100,8 @@ theorem torsorIsoClassesEquivH1_eq_cechH1ToSliceH_cechClass (hE : E.sieve₀ ∈
     (pushCocycles1 E S.f.hom z)
   obtain ⟨q, hq⟩ := exists_cechAugmentationPre_eq_pushCochain.{a, w, v, u} E hE S z b hb
   have hA := cechCohomologyToCohomology_one_cls_eq_rightDerivedPlusδ.{a} K E hE S hS z b hb q hq
-  have hΦ := rightDerivedSectionsOneEquivSliceH_δ.{max a w} K U S hS q
-  have hX := mk₀_comp_extClass_map_overPullback_eq.{a, w, v, u} E hE S hS z b hb q hq
+  have hΦ := rightDerivedSectionsOneEquivSliceH_δ.{a, w} K U S hS q
+  have hX := mk₀_comp_extClass_map_overPullback_eq.{max a u v w, a, w, v, u} E hE S hS z b hb q hq
   have hT := torsorIsoClassesEquivH1_cocycleTorsor.{max a u v w} E S hS hE z b hb
   let T := cocycleTorsor E S hS hE z b hb
   have hiso : Quotient.mk (torsorSetoid (G.over U)) F = Quotient.mk (torsorSetoid (G.over U)) T :=
@@ -110,7 +112,7 @@ theorem torsorIsoClassesEquivH1_eq_cechH1ToSliceH_cechClass (hE : E.sieve₀ ∈
       ((cechClass_mk E G F hF s).trans (cechClass_cocycleTorsor E S hS hE _ b hb).symm))
   exact (congrArg (torsorIsoClassesEquivH1.{max a u v w} (G.over U)) hiso).trans
     (hT.trans (hX.symm.trans (hΦ.symm.trans
-      (congrArg (rightDerivedSectionsOneEquivSliceH.{max a w} K U G) hA.symm))))
+      (congrArg (rightDerivedSectionsOneEquivSliceH.{a, w} K U G) hA.symm))))
 
 /-- **Stacks 0A6G with the sheafification, injectives and `Ext` instances as parameters**; the
 registered form, `Stacks.CechSite.cechH1ToSliceH_injective_and_range_eq`, constructs them. -/
@@ -119,7 +121,7 @@ theorem injective_cechH1ToSliceH_and_range_eq (hE : E.sieve₀ ∈ K U)
     Function.Injective (cechH1ToSliceH.{a} K E hE G) ∧
       (∀ c : LocallyTrivialClass E G,
         cechH1ToSliceH.{a} K E hE G (cechClass E G c) =
-          torsorIsoClassesEquivH1.{max a u v w} (G.over U) c.val) ∧
+          torsorIsoClassesEquivH1.{max a u v w} (G.over U) c.1) ∧
       Set.range (cechH1ToSliceH.{a} K E hE G) =
         torsorIsoClassesEquivH1.{max a u v w} (G.over U) ''
           {c | ∃ F : AbelianTorsor (G.over U),
@@ -129,9 +131,9 @@ theorem injective_cechH1ToSliceH_and_range_eq (hE : E.sieve₀ ∈ K U)
   ext y
   constructor
   · rintro ⟨x, rfl⟩
-    obtain ⟨c, rfl⟩ := cechClass_surjective.{a, w, v, u} E hE G x
-    obtain ⟨F, hFc, hF⟩ := c.property
-    exact ⟨c.val, ⟨F, hFc, (isTrivialOnMembers_iff E G F).2 hF⟩,
+    obtain ⟨c, rfl⟩ := cechClass_surjective.{max a u v w, a, w, v, u} E hE G x
+    obtain ⟨F, hFc, hF⟩ := c.2
+    exact ⟨c.1, ⟨F, hFc, (isTrivialOnMembers_iff E G F).2 hF⟩,
       torsorIsoClassesEquivH1_eq_cechH1ToSliceH_cechClass.{a} K E hE G c⟩
   · rintro ⟨_, ⟨F, rfl, hF⟩, rfl⟩
     exact ⟨cechClass E G ⟨_, F, rfl, (isTrivialOnMembers_iff E G F).1 hF⟩,
@@ -179,7 +181,7 @@ theorem cechH1ToSliceH_injective_and_range_eq (hE : E.sieve₀ ∈ K U)
     Function.Injective (cechH1ToSliceH.{a} K E hE G) ∧
       (∀ c : LocallyTrivialClass E G,
         cechH1ToSliceH.{a} K E hE G (cechClass E G c) =
-          torsorIsoClassesEquivH1.{max a u v w} (G.over U) c.val) ∧
+          torsorIsoClassesEquivH1.{max a u v w} (G.over U) c.1) ∧
       Set.range (cechH1ToSliceH.{a} K E hE G) =
         torsorIsoClassesEquivH1.{max a u v w} (G.over U) ''
           {c | ∃ F : AbelianTorsor (G.over U),

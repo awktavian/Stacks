@@ -57,13 +57,13 @@ private theorem rationalFunctions_residueField_algebraMap
   let : Algebra k (Stacks.Chow.rationalFunctions X) :=
     ((Stacks.Chow.ofSectionRingHom X ⟨⊤, dense_univ⟩).comp
       ((Scheme.ΓSpecIso (.of k)).inv ≫ sX.appTop).hom).toAlgebra
-  change (Stacks.Chow.rationalFunctionsEquivResidueField X).val
+  show (Stacks.Chow.rationalFunctionsEquivResidueField X).val
       (((Stacks.Chow.ofSectionRingHom X ⟨⊤, dense_univ⟩).comp
         ((Scheme.ΓSpecIso (.of k)).inv ≫ sX.appTop).hom) a) = _
   rw [RingHom.comp_apply, Stacks.Chow.ofSectionRingHom_apply,
     (Stacks.Chow.rationalFunctionsEquivResidueField X).property
       ⟨⊤, dense_univ⟩ _ (by simp)]
-  change (sX.appTop ≫ X.Γevaluation (genericPoint X))
+  show (sX.appTop ≫ X.Γevaluation (genericPoint X))
       (((Scheme.ΓSpecIso (.of k)).inv).hom a) =
     (((Spec (.of k)).Γevaluation (sX (genericPoint X))) ≫
       sX.residueFieldMap (genericPoint X))
@@ -100,7 +100,7 @@ private theorem spec_Γevaluation_surjective
     simpa [e, q, Scheme.Γevaluation, Scheme.evaluation, RingHom.comp_assoc] using
       (congrArg CommRingCat.Hom.hom
         (Scheme.Spec.algebraMap_residueFieldIso_inv (.of k) p)).symm
-  change Function.Surjective (fun a : k =>
+  show Function.Surjective (fun a : k =>
     (((Scheme.ΓSpecIso (.of k)).inv ≫ (Spec (.of k)).Γevaluation p).hom) a)
   rw [heq]
   exact e.commRingCatIsoToRingEquiv.symm.surjective.comp hq
@@ -136,7 +136,7 @@ private theorem functionField_algEquiv_of_birationalOver
     (((Scheme.ΓSpecIso (.of k)).inv).hom a)
   refine ⟨AlgEquiv.ofRingEquiv (f := eR) ?_⟩
   intro a
-  change eY.symm (eK (eX (algebraMap k (Stacks.Chow.rationalFunctions X) a))) =
+  show eY.symm (eK (eX (algebraMap k (Stacks.Chow.rationalFunctions X) a))) =
     algebraMap k (Stacks.Chow.rationalFunctions Y) a
   apply eY.injective
   simp only [RingEquiv.apply_symm_apply]
@@ -194,7 +194,7 @@ private theorem birationalOver_of_functionField_algEquiv
       sY.residueFieldMap (genericPoint Y) (cY a) := by
     rw [← rationalFunctions_residueField_algebraMap k sX a,
       ← rationalFunctions_residueField_algebraMap k sY a]
-    change eY (e (eX.symm (eX (algebraMap k (Stacks.Chow.rationalFunctions X) a)))) =
+    show eY (e (eX.symm (eX (algebraMap k (Stacks.Chow.rationalFunctions X) a)))) =
       eY (algebraMap k (Stacks.Chow.rationalFunctions Y) a)
     simpa only [RingEquiv.symm_apply_apply] using congrArg eY (e.commutes a)
   calc
@@ -290,7 +290,7 @@ public theorem birationalOver_tfae_functionField
       rw [hfS]
       infer_instance
     have : LocallyOfFiniteType f := locallyOfFiniteType_of_comp f sY
-    exact (U.birationalOver_of_dense sX (U.is_open'.dense hU)).symm.trans
+    exact (U.birationalOver_of_dense sX (U.2.dense hU)).symm.trans
       (birationalOver_of_isBirational (U.ι ≫ sX) sY f hf hfS
         (Or.inl ⟨inferInstance, inferInstance⟩))
   tfae_have 1 ↔ 2 :=

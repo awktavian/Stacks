@@ -62,18 +62,6 @@ All in the namespace `Stacks.EtaleCohomology.EtaleCoefficients`.
 * [Stacks Project, Tag 0F11](https://stacks.math.columbia.edu/tag/0F11)
 -/
 
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.additive_modulesEquivOfSepClosed
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.hasMapBifunctor_sheafTensor
-attribute [local instance]
-  Stacks.EtaleCohomology.EtaleCoefficients.preservesColimitsOfShape_pullback
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullbackCommShift
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullback_isTriangulated
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pushforwardCommShift
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_additive
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_obj_additive
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -160,8 +148,10 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 /-- `f⁻¹(Λ̲[0]⟦m⟧) ≅ Λ̲[0]⟦m⟧`: `f⁻¹` commutes with the shift and carries the structure sheaf to
 the structure sheaf. -/
 def pullbackUnitShiftIso (m : ℤ) :
-    (pullback Λ f).obj ((Stacks.DerivedTensor.RingedSite.unitObject (ringedTopos Λ Y))⟦m⟧) ≅
-      (Stacks.DerivedTensor.RingedSite.unitObject (ringedTopos Λ X))⟦m⟧ :=
+    (pullback Λ f).obj ((Stacks.DerivedTensor.RingedSite.unitObject
+        ⟨(ringedTopos Λ Y).C, (ringedTopos Λ Y).J, (ringedTopos Λ Y).O⟩)⟦m⟧) ≅
+      (Stacks.DerivedTensor.RingedSite.unitObject
+        ⟨(ringedTopos Λ X).C, (ringedTopos Λ X).J, (ringedTopos Λ X).O⟩)⟦m⟧ :=
   ((pullback Λ f).commShiftIso m).app _ ≪≫
     (shiftFunctor _ m).mapIso (Stacks.Sheaves.DerivedPullback.derivedPullbackUnitIso
       (ringedToposHom Λ f) (isMorphismOfSites_ringedToposHom Λ f))
@@ -171,7 +161,7 @@ any morphism of schemes and for every `E ∈ D(X_étale, Λ)`: tensoring with `�
 equivalence on both sides, so the abstract projection formula applies. -/
 theorem isIso_projectionFormulaMap_unitShift (E : DerivedModules Λ X) (m : ℤ) :
     IsIso (projectionFormulaMap Λ f E ((Stacks.DerivedTensor.RingedSite.unitObject
-        (ringedTopos Λ Y))⟦m⟧)) := by
+        ⟨(ringedTopos Λ Y).C, (ringedTopos Λ Y).J, (ringedTopos Λ Y).O⟩)⟦m⟧)) := by
   let := HasDerivedCategory.standard (SheafOfModules.{u + 1}
     (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ X).O))
   let := HasDerivedCategory.standard (SheafOfModules.{u + 1}
@@ -214,7 +204,7 @@ separably closed field, `f : X ⟶ Spec k` a quasi-compact and quasi-separated m
 `D((Spec k)_étale, Λ)`. -/
 @[sga "4 XVIII 2.13" "special case"]
 theorem isIso_projectionFormulaMap_of_isSepClosed (f : X ⟶ Spec (.of k)) [QuasiCompact f]
-    [QuasiSeparated f] (hcd : f.etaleCohomologicalDimension < ⊤) (hΛ : IsAddTorsion Λ)
+    [QuasiSeparated f] (hcd : f.etaleCohomologicalDimension < ⊤) (hΛ : AddMonoid.IsTorsion Λ)
     (E : DerivedModules Λ X) (K : DerivedModules Λ (Spec (.of k))) :
     IsIso (projectionFormulaMap Λ f E K) := by
   let := HasDerivedCategory.standard (SheafOfModules.{u + 1}

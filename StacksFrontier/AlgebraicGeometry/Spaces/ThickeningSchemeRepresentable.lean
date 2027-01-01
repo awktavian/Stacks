@@ -94,7 +94,7 @@ presentation. None is the universally quantified form of this conclusion: the fi
 conclude about inverse systems and the third about affineness of a target, while this \
 concludes representability of a presheaf"]
 theorem isRepresentable_of_isRepresentable_thickening {X' : AlgebraicSpaces B S hS}
-    {G : Subfunctor X'.obj} (hG : IsThickening B S hS X' G)
+    {G : Subfunctor X'.1} (hG : IsThickening B S hS X' G)
     (hGrep : G.toFunctor.IsRepresentable)
     (h09YA : ∀ {Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : Y ⟶ Z),
       IsAlgebraicSpace B S hS Y → IsAlgebraicSpace B S hS Z → IsIntegralHom B S hS g →
@@ -109,7 +109,7 @@ theorem isRepresentable_of_isRepresentable_thickening {X' : AlgebraicSpaces B S 
       IsAlgebraicSpace B S hS Y → IsAlgebraicSpace B S hS Z → IsFinite B S hS g →
       IsFinitePresentation B S hS g → IsSurjective B S hS g → IsAffineSpace B S hS Y →
       IsAffineSpace B S hS Z) :
-    X'.obj.IsRepresentable :=
+    X'.1.IsRepresentable :=
   isRepresentable_of_isIntegralHom_of_bijective B S hS hG.1.1 X'.property G.ι
     (isIntegralHom_ι_of_isThickening B S hS hG)
     ⟨pointsMap_injective_of_mono B S hS G.ι, hG.2⟩ hGrep h09YA h07SQ hFinitePresentation
@@ -132,7 +132,7 @@ finite presentation. None is the universally quantified form of this conclusion:
 two conclude about inverse systems and the third about affineness of a target, while this \
 concludes representability of a presheaf"]
 theorem isRepresentable_of_isThickeningHom {X X' : AlgebraicSpaces B S hS} (i : X ⟶ X')
-    (hi : IsThickeningHom B S hS i) (hXrep : X.obj.IsRepresentable)
+    (hi : IsThickeningHom B S hS i) (hXrep : X.1.IsRepresentable)
     (h09YA : ∀ {Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : Y ⟶ Z),
       IsAlgebraicSpace B S hS Y → IsAlgebraicSpace B S hS Z → IsIntegralHom B S hS g →
       IsQuasiCompactSpace B S hS Z →
@@ -146,7 +146,7 @@ theorem isRepresentable_of_isThickeningHom {X X' : AlgebraicSpaces B S hS} (i : 
       IsAlgebraicSpace B S hS Y → IsAlgebraicSpace B S hS Z → IsFinite B S hS g →
       IsFinitePresentation B S hS g → IsSurjective B S hS g → IsAffineSpace B S hS Y →
       IsAffineSpace B S hS Z) :
-    X'.obj.IsRepresentable := by
+    X'.1.IsRepresentable := by
   have := hi.mono
   exact isRepresentable_of_isIntegralHom_of_bijective B S hS X.property X'.property i.hom
     (isIntegralHom_of_isClosedImmersion B S hS i.hom hi.isClosedImmersion)

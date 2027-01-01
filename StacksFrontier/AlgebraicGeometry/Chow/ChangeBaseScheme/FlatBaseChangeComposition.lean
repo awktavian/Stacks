@@ -58,11 +58,10 @@ private theorem quasiSober_fiber {X Y : Scheme.{u}} (h : X ⟶ Y) (y : Y) :
 is equal to it. -/
 private theorem eq_of_specializes_of_mem_genericPoints_fiber {X Z : Scheme.{u}} (h : X ⟶ Z)
     (s : Z) (s'' : genericPoints (h ⁻¹' {s} : Set X)) (w : X) (hw : h w = s)
-    (hsp : w ⤳ s''.val.val) : w = s''.val.val := by
+    (hsp : w ⤳ s''.1.1) : w = s''.1.1 := by
   have := quasiSober_fiber h s
   exact congrArg Subtype.val ((TopologicalSpace.mem_genericPoints_iff_forall_specializes_eq
-    s''.val).1 s''.property (⟨w, hw⟩ : (h ⁻¹' {s} : Set X))
-        ((subtype_specializes_iff _ s''.val).2 hsp))
+    s''.1).1 s''.2 (⟨w, hw⟩ : (h ⁻¹' {s} : Set X)) ((subtype_specializes_iff _ s''.1).2 hsp))
 
 /-- A generic point of an irreducible component of a fibre of a composite `g ∘ g'` is a generic
 point of an irreducible component of the corresponding fibre of `g'`: a strict generalization
@@ -71,15 +70,15 @@ it lies inside the fibre of the composite, where no strict generalization exists
 @[ega "0 2.1.8" "partial, special case"]
 private theorem mem_genericPoints_fiber_second {X Y Z : Scheme.{u}} (g : Y ⟶ Z) (g' : X ⟶ Y)
     (s : Z) (s'' : genericPoints ((g' ≫ g) ⁻¹' {s} : Set X)) :
-    (⟨s''.val.val, rfl⟩ : (g' ⁻¹' {g' s''.val.val} : Set X)) ∈
-      genericPoints (g' ⁻¹' {g' s''.val.val} : Set X) := by
-  have := quasiSober_fiber g' (g' s''.val.val)
+    (⟨s''.1.1, rfl⟩ : (g' ⁻¹' {g' s''.1.1} : Set X)) ∈
+      genericPoints (g' ⁻¹' {g' s''.1.1} : Set X) := by
+  have := quasiSober_fiber g' (g' s''.1.1)
   refine (TopologicalSpace.mem_genericPoints_iff_forall_specializes_eq _).2 fun z hz ↦ ?_
-  have hzsp : (z : X) ⤳ s''.val.val := (subtype_specializes_iff z ⟨s''.val.val, rfl⟩).1 hz
+  have hzsp : (z : X) ⤳ s''.1.1 := (subtype_specializes_iff z ⟨s''.1.1, rfl⟩).1 hz
   have hzMem : (g' ≫ g) (z : X) = s := by
-    rw [Scheme.Hom.comp_apply, show g' (z : X) = g' s''.val.val from z.property,
-      ← Scheme.Hom.comp_apply g' g s''.val.val]
-    exact s''.val.property
+    rw [Scheme.Hom.comp_apply, show g' (z : X) = g' s''.1.1 from z.2,
+      ← Scheme.Hom.comp_apply g' g s''.1.1]
+    exact s''.1.2
   exact Subtype.ext (eq_of_specializes_of_mem_genericPoints_fiber (g' ≫ g) s s'' z hzMem hzsp)
 
 /-! ### Base change on cycle groups along an arbitrary cartesian square -/
@@ -101,8 +100,8 @@ theorem baseChangeCyclePullbackSquare_apply_isoPullback (B : FlatBaseChangeSitua
     {X Y : Scheme.{u}} (f : X ⟶ B.base.S) [LocallyOfFiniteType f] {p : Y ⟶ X}
     {q : Y ⟶ B.baseChange.S} [LocallyOfFiniteType q] (sq : IsPullback p q f B.g) (k : ℤ)
     (z : CycleGroup B.base f k) (y : Y) :
-    (baseChangeCyclePullbackSquare B f sq k z).val y =
-      (baseChangeCyclePullback B f k z).val (sq.isoPullback.hom.base y) := by
+    (baseChangeCyclePullbackSquare B f sq k z).1 y =
+      (baseChangeCyclePullback B f k z).1 (sq.isoPullback.hom.base y) := by
   have hy : sq.isoPullback.inv.base (sq.isoPullback.hom.base y) = y :=
     congrArg (fun m : Y ⟶ Y ↦ m.base y) sq.isoPullback.hom_inv_id
   have hmain := properPushforward_apply_of_isIso B.baseChange (pullback.snd f B.g) q
@@ -117,8 +116,8 @@ theorem baseChangeCyclePullbackSquare_apply (B : FlatBaseChangeSituation.{u})
     {X Y : Scheme.{u}} (f : X ⟶ B.base.S) [LocallyOfFiniteType f] {p : Y ⟶ X}
     {q : Y ⟶ B.baseChange.S} [LocallyOfFiniteType q] (sq : IsPullback p q f B.g) (k : ℤ)
     (z : CycleGroup B.base f k) (y : Y) :
-    (baseChangeCyclePullbackSquare B f sq k z).val y =
-      z.val (p.base y) * flatPullbackWeight B.baseChange q p (k + B.c) y := by
+    (baseChangeCyclePullbackSquare B f sq k z).1 y =
+      z.1 (p.base y) * flatPullbackWeight B.baseChange q p (k + B.c) y := by
   have hpt : (pullback.fst f B.g).base (sq.isoPullback.hom.base y) = p.base y := by
     simpa only [Scheme.Hom.comp_apply] using
       congrArg (fun m : Y ⟶ X ↦ m.base y) sq.isoPullback_hom_fst
@@ -153,7 +152,7 @@ theorem baseChangeCyclePullbackSquare_cycleAssociatedToClosedSubscheme
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
   rw [baseChangeCyclePullbackSquare_apply_isoPullback B f sq k _ y,
     baseChangeCyclePullback_cycleAssociatedToClosedSubscheme B f ι k hW]
-  change closedSubschemeCycleCoeff B.baseChange (pullback.snd f B.g)
+  show closedSubschemeCycleCoeff B.baseChange (pullback.snd f B.g)
       (pullback.snd ι (pullback.fst f B.g)) (k + B.c) (sq.isoPullback.hom.base y) =
     closedSubschemeCycleCoeff B.baseChange q (pullback.snd ι p) (k + B.c) y
   rw [closedSubschemeCycleCoeff_of_isIso_ambient B.baseChange q (pullback.snd f B.g)
@@ -165,7 +164,7 @@ theorem baseChangeCyclePullbackSquare_cycleAssociatedToClosedSubscheme
 variable (B : FlatBaseChangeSituation.{u}) (C : ChowSituation.{u}) (g' : C.S ⟶ B.baseChange.S)
   [Flat g'] (c' : ℤ)
   (hg' : ∀ (s' : B.baseChange.S) (s'' : genericPoints (g' ⁻¹' {s'} : Set C.S)),
-    C.dimensionFunction s''.val.val = B.baseChange.dimensionFunction s' + c')
+    C.dimensionFunction s''.1.1 = B.baseChange.dimensionFunction s' + c')
 
 /-- The second of two composable flat base changes of Chow situations: the base is the base
 change of the first. -/
@@ -209,23 +208,23 @@ with dimension shifts `B.c` and `c'`, every generic point `s''` of the fibre of 
 @[stacks 0FVP "part (1): the composite dimension shift is the sum of the two shifts"]
 theorem composed_dimensionFunction_eq_add (s : B.base.S)
     (s'' : genericPoints ((g' ≫ B.g) ⁻¹' {s} : Set C.S)) :
-    C.dimensionFunction s''.val.val = B.base.dimensionFunction s + (B.c + c') := by
+    C.dimensionFunction s''.1.1 = B.base.dimensionFunction s + (B.c + c') := by
   have := quasiSober_fiber B.g s
-  have hmem : B.g (g' s''.val.val) = s := by
-    rw [← Scheme.Hom.comp_apply g' B.g s''.val.val]
-    exact s''.val.property
-  have hB : (⟨g' s''.val.val, hmem⟩ : (B.g ⁻¹' {s} : Set B.baseChange.S)) ∈
+  have hmem : B.g (g' s''.1.1) = s := by
+    rw [← Scheme.Hom.comp_apply g' B.g s''.1.1]
+    exact s''.1.2
+  have hB : (⟨g' s''.1.1, hmem⟩ : (B.g ⁻¹' {s} : Set B.baseChange.S)) ∈
       genericPoints (B.g ⁻¹' {s} : Set B.baseChange.S) := by
     refine (TopologicalSpace.mem_genericPoints_iff_forall_specializes_eq _).2 fun z hz ↦ ?_
     obtain ⟨w', hw'sp, hw'eq⟩ :=
-      Flat.generalizingMap g' ((subtype_specializes_iff z ⟨g' s''.val.val, hmem⟩).1 hz)
+      Flat.generalizingMap g' ((subtype_specializes_iff z ⟨g' s''.1.1, hmem⟩).1 hz)
     have hw'mem : (g' ≫ B.g) w' = s := by
       rw [Scheme.Hom.comp_apply, hw'eq]
-      exact z.property
+      exact z.2
     have hww := eq_of_specializes_of_mem_genericPoints_fiber (g' ≫ B.g) s s'' w' hw'mem hw'sp
     exact Subtype.ext (by rw [← hw'eq, hww])
-  rw [hg' (g' s''.val.val) ⟨⟨s''.val.val, rfl⟩, mem_genericPoints_fiber_second B.g g' s s''⟩,
-    B.dimensionFunction_eq_add s ⟨⟨g' s''.val.val, hmem⟩, hB⟩, add_assoc]
+  rw [hg' (g' s''.1.1) ⟨⟨s''.1.1, rfl⟩, mem_genericPoints_fiber_second B.g g' s s''⟩,
+    B.dimensionFunction_eq_add s ⟨⟨g' s''.1.1, hmem⟩, hB⟩, add_assoc]
 
 /-- The composite of two composable flat base changes of Chow situations, with dimension shift
 the sum of the two shifts. -/
@@ -298,8 +297,8 @@ theorem cycleAssociatedToClosedSubscheme_iterated_pullback (D : ChowSituation.{u
 /-- Cycle groups of equal delta-dimension are the same group. -/
 def cycleGroupCongrDegree (D : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ D.S)
     [LocallyOfFiniteType f] {j k : ℤ} (h : j = k) : CycleGroup D f j ≃+ CycleGroup D f k where
-  toFun z := ⟨z.val, h ▸ z.property⟩
-  invFun z := ⟨z.val, h ▸ z.property⟩
+  toFun z := ⟨z.1, h ▸ z.2⟩
+  invFun z := ⟨z.1, h ▸ z.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -308,7 +307,7 @@ def cycleGroupCongrDegree (D : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ D.
 @[simp]
 theorem cycleGroupCongrDegree_apply_coe (D : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ D.S)
     [LocallyOfFiniteType f] {j k : ℤ} (h : j = k) (z : CycleGroup D f j) :
-    (cycleGroupCongrDegree D f h z).val = z.val :=
+    (cycleGroupCongrDegree D f h z).1 = z.1 :=
   rfl
 
 /-- Chow groups of equal delta-dimension are the same group. -/
@@ -349,7 +348,7 @@ theorem baseChangeChowPullbackSquare_mk (B : FlatBaseChangeSituation.{u}) {X Y :
         (QuotientAddGroup.mk' (rationalEquivalences B.base f k) z) =
       QuotientAddGroup.mk' (rationalEquivalences B.baseChange q (k + B.c))
         (baseChangeCyclePullbackSquare B f sq k z) := by
-  change chowPushforwardOfIso B.baseChange (pullback.snd f B.g) q sq.isoPullback.inv
+  show chowPushforwardOfIso B.baseChange (pullback.snd f B.g) q sq.isoPullback.inv
       (isoPullback_inv_comp_snd B f sq) (k + B.c)
     (baseChangeChowPullback B f k
       (QuotientAddGroup.mk' (rationalEquivalences B.base f k) z)) = _
@@ -371,9 +370,9 @@ private theorem comp_cycleAssociatedToClosedSubscheme_coeff {W : Scheme.{u}} (ι
     (y : Y'') :
     (baseChangeCyclePullbackSquare (FlatBaseChangeSituation.second B C g' c' hg') q sq' (k + B.c)
         (baseChangeCyclePullbackSquare B f sq k
-          (cycleAssociatedToClosedSubscheme B.base f ι k))).val y =
+          (cycleAssociatedToClosedSubscheme B.base f ι k))).1 y =
       (baseChangeCyclePullbackSquare (FlatBaseChangeSituation.comp B C g' c' hg') f
-        (sq'.paste_horiz sq) k (cycleAssociatedToClosedSubscheme B.base f ι k)).val y := by
+        (sq'.paste_horiz sq) k (cycleAssociatedToClosedSubscheme B.base f ι k)).1 y := by
   rw [baseChangeCyclePullbackSquare_cycleAssociatedToClosedSubscheme B f sq ι k hW,
     baseChangeCyclePullbackSquare_cycleAssociatedToClosedSubscheme
       (FlatBaseChangeSituation.second B C g' c' hg') q sq' (pullback.snd ι p) (k + B.c)
@@ -396,9 +395,9 @@ the two factors agree by
 @[stacks 0FVP "part (2): pullback on cycle groups respects composition, coefficientwise"]
 theorem baseChangeCyclePullbackSquare_comp_apply (k : ℤ) (z : CycleGroup B.base f k) (y : Y'') :
     (baseChangeCyclePullbackSquare (FlatBaseChangeSituation.second B C g' c' hg') q sq' (k + B.c)
-        (baseChangeCyclePullbackSquare B f sq k z)).val y =
+        (baseChangeCyclePullbackSquare B f sq k z)).1 y =
       (baseChangeCyclePullbackSquare (FlatBaseChangeSituation.comp B C g' c' hg') f
-        (sq'.paste_horiz sq) k z).val y := by
+        (sq'.paste_horiz sq) k z).1 y := by
   classical
   have hpt : (p' ≫ p).base y = p.base (p'.base y) := Scheme.Hom.comp_apply p' p y
   rw [baseChangeCyclePullbackSquare_apply
@@ -413,7 +412,7 @@ theorem baseChangeCyclePullbackSquare_comp_apply (k : ℤ) (z : CycleGroup B.bas
         ((integralComponentAt (p.base (p'.base y))).subschemeι ≫ f) = (k : EInt) :=
       schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq B.base f _ hdim
     have hone : (cycleAssociatedToClosedSubscheme B.base f
-        (integralComponentAt (p.base (p'.base y))).subschemeι k).val
+        (integralComponentAt (p.base (p'.base y))).subschemeι k).1
           (p.base (p'.base y)) = 1 :=
       cycleAssociatedToClosedSubscheme_integralComponentAt_self B.base f
         (p.base (p'.base y)) hWdim
@@ -426,9 +425,9 @@ theorem baseChangeCyclePullbackSquare_comp_apply (k : ℤ) (z : CycleGroup B.bas
         (FlatBaseChangeSituation.comp B C g' c' hg') f (sq'.paste_horiz sq) k _ y,
       hpt, hone, one_mul, one_mul] at hgen
     rw [mul_assoc, hgen]
-  · have hz : z.val (p.base (p'.base y)) = 0 := by
+  · have hz : z.1 (p.base (p'.base y)) = 0 := by
       by_contra hne
-      exact hdim ((mem_cyclesOfDimension_iff_forall_point B.base f k z.val).1 z.property _ hne)
+      exact hdim ((mem_cyclesOfDimension_iff_forall_point B.base f k z.1).1 z.2 _ hne)
     rw [hz, zero_mul, zero_mul, zero_mul]
 
 include hg' in

@@ -65,13 +65,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Abelian sheaves on an essentially small site admit sheafification.
-
-Not an instance: instance search finds this through Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
-the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
-elaborated form; use it by name only where a term is wanted. -/
-private theorem hasSheafifyAbSite
+/-- Abelian sheaves on an essentially small site admit sheafification. -/
+private noncomputable instance hasSheafifyAbSite
     {C : Type (u + 1)} [Category.{u + 1} C] (J : GrothendieckTopology C) :
     HasSheafify J Ab.{u + 1} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{u + 1, u + 1, u + 1} J

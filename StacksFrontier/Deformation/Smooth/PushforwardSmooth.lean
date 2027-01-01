@@ -63,8 +63,8 @@ variable {𝓖 : BasedCategory.{v₂, u₂} (ArtinianLocalAlgCat.{u, v, w} Λ k)
 fibre it lies in. -/
 public lemma exists_fiberIso_of_isHomLift_id
     (h𝓖 : IsCofiberedInGroupoids 𝓖.p) {S : ArtinianLocalAlgCat.{u, v, w} Λ k}
-    (b c : 𝓖.p.Fiber S) (v : b.val ⟶ c.val) (hv : 𝓖.p.IsHomLift (𝟙 S) v) :
-    ∃ e : b ≅ c, e.hom.val = v := by
+    (b c : 𝓖.p.Fiber S) (v : b.1 ⟶ c.1) (hv : 𝓖.p.IsHomLift (𝟙 S) v) :
+    ∃ e : b ≅ c, e.hom.1 = v := by
   have hiso : IsIso v := isIso_of_isHomLift_id h𝓖 v hv
   have hinv : 𝓖.p.IsHomLift (𝟙 S) (inv v) := IsHomLift.lift_id_inv_isIso 𝓖.p S v
   refine ⟨⟨⟨v, hv⟩, ⟨inv v, hinv⟩, ?_, ?_⟩, rfl⟩
@@ -76,12 +76,12 @@ their composites with that arrow agree. -/
 public lemma fiber_hom_ext_of_cocartesian
     {F : Type u₁} [Category.{v₁} F] {p : F ⥤ ArtinianLocalAlgCat.{u, v, w} Λ k}
     {B A : ArtinianLocalAlgCat.{u, v, w} Λ k} (f : B ⟶ A)
-    (a : p.Fiber B) (b c : p.Fiber A) (u : a.val ⟶ b.val)
+    (a : p.Fiber B) (b c : p.Fiber A) (u : a.1 ⟶ b.1)
     (hu : p.IsStronglyCocartesian f u) (s t : b ⟶ c)
-    (h : u ≫ s.val = u ≫ t.val) : s = t := by
-  have := s.property
-  have := t.property
-  exact Functor.Fiber.hom_ext (Functor.IsCocartesian.ext p f u s.val t.val h)
+    (h : u ≫ s.1 = u ≫ t.1) : s = t := by
+  have := s.2
+  have := t.2
+  exact Functor.Fiber.hom_ext (Functor.IsCocartesian.ext p f u s.1 t.1 h)
 
 /-- **Stacks Project, Tag 06HI.** For a smooth morphism of categories cofibered in groupoids,
 the functor to the 2-fibre product determined by any choice of pushforwards along a surjection
@@ -99,10 +99,10 @@ public lemma essSurj_inducedFunctorToPullback_of_isSmooth
   set S := pushforwardSquareOfChoices 𝓕.p 𝓖.p h𝓖 φ.toFunctor φ.w PF PG
   refine ⟨fun z => ?_⟩
   -- the lifting problem attached to the structural isomorphism of `z`
-  have hg : 𝓖.p.IsHomLift f (PG.inclusion z.snd ≫ z.iso.inv.val) :=
+  have hg : 𝓖.p.IsHomLift f (PG.inclusion z.snd ≫ z.iso.inv.1) :=
     homLift_inclusion_comp PG z.snd z.iso.inv
   obtain ⟨x', l, α, hl, hα, hfac⟩ :=
-    hsm f hf z.snd.val z.fst.val (PG.inclusion z.snd ≫ z.iso.inv.val) hg
+    hsm f hf z.snd.1 z.fst.1 (PG.inclusion z.snd ≫ z.iso.inv.1) hg
   have hx' : 𝓕.p.obj x' = B := IsHomLift.domain_eq 𝓕.p f l
   let xx : 𝓕.p.Fiber B := ⟨x', hx'⟩
   -- the isomorphism of the first components, from the universal property of the pushforward
@@ -111,37 +111,37 @@ public lemma essSurj_inducedFunctorToPullback_of_isSmooth
   let eₗ : PF.obj xx ≅ z.fst :=
     cocartesianComparison 𝓕.p f xx (PF.obj xx) z.fst (PF.inclusion xx) l
       (PF.cocartesian xx) hlc
-  have heₗ : PF.inclusion xx ≫ eₗ.hom.val = l :=
+  have heₗ : PF.inclusion xx ≫ eₗ.hom.1 = l :=
     cocartesianComparison_hom_fac 𝓕.p f xx (PF.obj xx) z.fst (PF.inclusion xx) l
       (PF.cocartesian xx) hlc
   -- the isomorphism of the second components, from the vertical arrow produced by smoothness
   obtain ⟨eᵣ, heᵣ⟩ := exists_fiberIso_of_isHomLift_id h𝓖
     ((fiberFunctorOver φ.toFunctor φ.w B).obj xx) z.snd α hα
   -- the 2-cell of the determined square is compatible with the chosen arrows
-  have hcomm : φ.map (PF.inclusion xx) ≫ (S.comm.app xx).hom.val =
+  have hcomm : φ.map (PF.inclusion xx) ≫ (S.comm.app xx).hom.1 =
       PG.inclusion ((fiberFunctorOver φ.toFunctor φ.w B).obj xx) :=
     pushforwardComparison_hom_fac 𝓕.p 𝓖.p h𝓖 φ.toFunctor φ.w PF PG xx
   have hκ : 𝓖.p.IsStronglyCocartesian f (φ.map (PF.inclusion xx)) := by
     have := (PF.cocartesian xx).toIsHomLift
     exact mapped_cocartesian 𝓕.p 𝓖.p h𝓖 φ.toFunctor φ.w (PF.inclusion xx)
-  have hinvhom : z.iso.inv.val ≫ z.iso.hom.val = 𝟙 _ :=
+  have hinvhom : z.iso.inv.1 ≫ z.iso.hom.1 = 𝟙 _ :=
     (Functor.Fiber.fiberInclusion.mapIso z.iso).inv_hom_id
-  have hmc : φ.map (PF.inclusion xx) ≫ φ.map eₗ.hom.val =
-      α ≫ (PG.inclusion z.snd ≫ z.iso.inv.val) := by
-    have h1 : φ.map (PF.inclusion xx) ≫ φ.map eₗ.hom.val =
-        φ.map (PF.inclusion xx ≫ eₗ.hom.val) := (φ.toFunctor.map_comp _ _).symm
+  have hmc : φ.map (PF.inclusion xx) ≫ φ.map eₗ.hom.1 =
+      α ≫ (PG.inclusion z.snd ≫ z.iso.inv.1) := by
+    have h1 : φ.map (PF.inclusion xx) ≫ φ.map eₗ.hom.1 =
+        φ.map (PF.inclusion xx ≫ eₗ.hom.1) := (φ.toFunctor.map_comp _ _).symm
     rw [h1, heₗ]
     exact hfac
   have hnat : PG.inclusion ((fiberFunctorOver φ.toFunctor φ.w B).obj xx) ≫
-      (S.target.map eᵣ.hom).val = eᵣ.hom.val ≫ PG.inclusion z.snd :=
+      (S.target.map eᵣ.hom).1 = eᵣ.hom.1 ≫ PG.inclusion z.snd :=
     S.target.inclusion_naturality eᵣ.hom
-  have hL : φ.map (PF.inclusion xx) ≫ (φ.map eₗ.hom.val ≫ z.iso.hom.val) =
+  have hL : φ.map (PF.inclusion xx) ≫ (φ.map eₗ.hom.1 ≫ z.iso.hom.1) =
       α ≫ PG.inclusion z.snd := by
     erw [← Category.assoc, hmc]
     erw [Category.assoc, Category.assoc, hinvhom, Category.comp_id]
     rfl
   have hR : φ.map (PF.inclusion xx) ≫
-        ((S.comm.app xx).hom.val ≫ (S.target.map eᵣ.hom).val) =
+        ((S.comm.app xx).hom.1 ≫ (S.target.map eᵣ.hom).1) =
       α ≫ PG.inclusion z.snd := by
     erw [← Category.assoc, hcomm, hnat]
     exact congrArg (· ≫ PG.inclusion z.snd) heᵣ
@@ -178,29 +178,29 @@ public lemma exists_lift_of_inducedFunctorToPullback_essSurj
   let i : (fiberFunctorOver φ.toFunctor φ.w A).obj a ≅ PG.obj b :=
     cocartesianComparison 𝓖.p f b ((fiberFunctorOver φ.toFunctor φ.w A).obj a) (PG.obj b)
       g (PG.inclusion b) hgc (PG.cocartesian b)
-  have hi : g ≫ i.hom.val = PG.inclusion b :=
+  have hi : g ≫ i.hom.1 = PG.inclusion b :=
     cocartesianComparison_hom_fac 𝓖.p f b
       ((fiberFunctorOver φ.toFunctor φ.w A).obj a) (PG.obj b)
       g (PG.inclusion b) hgc (PG.cocartesian b)
-  obtain ⟨xx, ⟨e⟩⟩ := hes.mem_essImage ⟨a, b, i⟩
-  have hcomm : φ.map (PF.inclusion xx) ≫ (S.comm.app xx).hom.val =
+  obtain ⟨xx, ⟨e⟩⟩ := (hes PF PG).mem_essImage ⟨a, b, i⟩
+  have hcomm : φ.map (PF.inclusion xx) ≫ (S.comm.app xx).hom.1 =
       PG.inclusion ((fiberFunctorOver φ.toFunctor φ.w B).obj xx) :=
     pushforwardComparison_hom_fac 𝓕.p 𝓖.p h𝓖 φ.toFunctor φ.w PF PG xx
-  have hwL : φ.map e.hom.fst.val ≫ i.hom.val =
-      (S.comm.app xx).hom.val ≫ (S.target.map e.hom.snd).val :=
+  have hwL : φ.map e.hom.fst.1 ≫ i.hom.1 =
+      (S.comm.app xx).hom.1 ≫ (S.target.map e.hom.snd).1 :=
     congrArg (fun t => Functor.Fiber.fiberInclusion.map t) e.hom.w
   have hnat : PG.inclusion ((fiberFunctorOver φ.toFunctor φ.w B).obj xx) ≫
-      (S.target.map e.hom.snd).val = e.hom.snd.val ≫ PG.inclusion b :=
+      (S.target.map e.hom.snd).1 = e.hom.snd.1 ≫ PG.inclusion b :=
     S.target.inclusion_naturality e.hom.snd
-  refine ⟨xx.val, PF.inclusion xx ≫ e.hom.fst.val, e.hom.snd.val, ?_, e.hom.snd.property, ?_⟩
+  refine ⟨xx.1, PF.inclusion xx ≫ e.hom.fst.1, e.hom.snd.1, ?_, e.hom.snd.2, ?_⟩
   · exact homLift_inclusion_comp PF xx e.hom.fst
-  · have hLHS : φ.map (PF.inclusion xx ≫ e.hom.fst.val) ≫ i.hom.val =
-        e.hom.snd.val ≫ PG.inclusion b := by
+  · have hLHS : φ.map (PF.inclusion xx ≫ e.hom.fst.1) ≫ i.hom.1 =
+        e.hom.snd.1 ≫ PG.inclusion b := by
       erw [Functor.map_comp, Category.assoc, hwL, ← Category.assoc, hcomm, hnat]
-    have hRHS : (e.hom.snd.val ≫ g) ≫ i.hom.val = e.hom.snd.val ≫ PG.inclusion b := by
+    have hRHS : (e.hom.snd.1 ≫ g) ≫ i.hom.1 = e.hom.snd.1 ≫ PG.inclusion b := by
       erw [Category.assoc, hi]
-    have : IsIso i.hom.val := (Functor.Fiber.fiberInclusion.mapIso i).isIso_hom
-    exact (cancel_mono i.hom.val).mp (hLHS.trans hRHS.symm)
+    have : IsIso i.hom.1 := (Functor.Fiber.fiberInclusion.mapIso i).isIso_hom
+    exact (cancel_mono i.hom.1).mp (hLHS.trans hRHS.symm)
 
 /-- **Stacks Project, Tag 06HI.** A morphism of categories cofibered in groupoids over `𝒞_Λ`
 is smooth if and only if, for every surjection `B → A` of the base and every choice of

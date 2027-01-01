@@ -63,9 +63,7 @@ public theorem exact_of_forall_etaleStalkSheafFiber_exact
     (h : ∀ s : GeometricPoint S,
       (T.map ((geometricPointSitePoint B S hS s).sheafFiber
         (A := AddCommGrpCat.{max (u + 1) v}))).Exact) :
-    T.Exact :=
-  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S hS
-  by
+    T.Exact := by
   have : AB5OfSize.{u, u} AddCommGrpCat.{max (u + 1) v} :=
     AB5OfSize_of_univLE.{u, u, max (u + 1) v, max (u + 1) v} _
   rw [T.exact_iff_isZero_homology, IsZero.iff_id_eq_zero]
@@ -93,9 +91,7 @@ public theorem acyclic_of_etaleStalk_exact
 hence binary biproducts. -/
 public theorem additive_etaleStalkSheafFiber (s : GeometricPoint S) :
     ((geometricPointSitePoint B S hS s).sheafFiber
-      (A := AddCommGrpCat.{max (u + 1) v})).Additive :=
-  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S hS
-  by
+      (A := AddCommGrpCat.{max (u + 1) v})).Additive := by
   have : AB5OfSize.{u, u} AddCommGrpCat.{max (u + 1) v} :=
     AB5OfSize_of_univLE.{u, u, max (u + 1) v, max (u + 1) v} _
   have hbip : PreservesBinaryBiproducts ((geometricPointSitePoint B S hS s).sheafFiber

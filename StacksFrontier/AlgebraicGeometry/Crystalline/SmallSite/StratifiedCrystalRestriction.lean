@@ -35,13 +35,6 @@ All names are in the namespace `Crystalline.GlobalCrystallineSituation.SmallSite
 * [Stacks Project, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry Simplicial
@@ -87,7 +80,8 @@ theorem evalEquiv_stratSectionsEquiv_crystalPointMap {A : AffineCrystallineThick
       ((crystalPointMap hp (stratCrystal E) h.hom).toAddMonoidHom.comp
         (LinearMap.lTensor _ (stratLimitEquiv E hM).symm.toLinearMap).toAddMonoidHom))
   change Φ z = z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => exact map_zero Φ
   | tmul b m =>
     have hs : Φ (b ⊗ₜ m) = b.val • E.evalEquiv h (stratSectionsEquiv E A
         (crysRestrict (stratCrystal E).obj h.hom

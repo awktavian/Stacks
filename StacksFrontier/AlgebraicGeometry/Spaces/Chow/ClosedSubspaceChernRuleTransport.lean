@@ -108,10 +108,10 @@ theorem cycleClosedPushforward_firstChernComponentCycle_closedSubspaceChernRule
     (T : IntegralClosedSubspace D.site D.base D.base_mem Y.toFunctor) :
     cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
         (firstChernComponentCycle D (Y.ι ≫ sX) (isGood_ι_of_isClosedSubspace D sX hX Y hY) k
-          (closedSubspaceChernRule D sX hX Y hY k chern) T).val =
+          (closedSubspaceChernRule D sX hX Y hY k chern) T).1 =
       (firstChernComponentCycle D sX hX k chern
         (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
-          (D.isDecentSpace_of_isGood sX hX) hY.2 T)).val := by
+          (D.isDecentSpace_of_isGood sX hX) hY.2 T)).1 := by
   have hYgood := isGood_ι_of_isClosedSubspace D sX hX Y hY
   by_cases hT : deltaDimension D (Y.ι ≫ sX) T = k + 1
   · rw [firstChernComponentCycle_of_deltaDimension_eq D (Y.ι ≫ sX) hYgood k _ hT,
@@ -164,18 +164,18 @@ theorem cycleGroupClosedPushforward_firstChernCapCycleMap
   refine Subtype.ext (funext fun V => ?_)
   rw [firstChernCapCycleMap_cycleGroupClosedPushforward_apply D sX hX hY.1 hY.2 (Y.ι ≫ sX) rfl
     k chern β V]
-  change cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
+  show cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
       (firstChernCapCycleMap D (Y.ι ≫ sX) hYgood k
-        (closedSubspaceChernRule D sX hX Y hY k chern) β).val V = _
+        (closedSubspaceChernRule D sX hX Y hY k chern) β).1 V = _
   rw [show (firstChernCapCycleMap D (Y.ι ≫ sX) hYgood k
-        (closedSubspaceChernRule D sX hX Y hY k chern) β).val =
+        (closedSubspaceChernRule D sX hX Y hY k chern) β).1 =
       fun T₀ => ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem Y.toFunctor,
-        β.val T * (firstChernComponentCycle D (Y.ι ≫ sX) hYgood k
-          (closedSubspaceChernRule D sX hX Y hY k chern) T).val T₀ from rfl,
+        β.1 T * (firstChernComponentCycle D (Y.ι ≫ sX) hYgood k
+          (closedSubspaceChernRule D sX hX Y hY k chern) T).1 T₀ from rfl,
     cycleClosedPushforward_finsum_mul D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
-      (fun T : IntegralClosedSubspace D.site D.base D.base_mem Y.toFunctor => β.val T)
+      (fun T : IntegralClosedSubspace D.site D.base D.base_mem Y.toFunctor => β.1 T)
       (fun T T₀ => (firstChernComponentCycle D (Y.ι ≫ sX) hYgood k
-        (closedSubspaceChernRule D sX hX Y hY k chern) T).val T₀) V]
+        (closedSubspaceChernRule D sX hX Y hY k chern) T).1 T₀) V]
   exact finsum_congr fun T => by
     rw [cycleClosedPushforward_firstChernComponentCycle_closedSubspaceChernRule D sX hX Y hY k
       chern T]

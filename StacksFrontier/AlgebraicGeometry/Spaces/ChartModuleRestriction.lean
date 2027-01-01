@@ -126,7 +126,7 @@ theorem openSubSchemeHomOfLE_comp_left (A : BigFppfOver B S hS)
     openSubSchemeHomOfLE A h ≫ (openSubHom A O').left = (openSubHom A O).left := by
   apply B.inclusion.map_injective
   rw [B.inclusion.map_comp]
-  change B.inclusion.map (openSubSchemeHomOfLE A h) ≫
+  show B.inclusion.map (openSubSchemeHomOfLE A h) ≫
       (BigFppfOver.toScheme B S hS).map (openSubHom A O') =
       (BigFppfOver.toScheme B S hS).map (openSubHom A O)
   rw [toScheme_map_openSubHom, toScheme_map_openSubHom,
@@ -178,8 +178,8 @@ noncomputable def openChartHomOfLE (U : SmallEtale B S hS F)
     (openSubHomOfLE ((SmallEtale.toOver B S hS F).obj U) h)
     (by
       change yoneda.map (openSubHomOfLE ((SmallEtale.toOver B S hS F).obj U) h) ≫
-          yoneda.map (openSubHom ((SmallEtale.toOver B S hS F).obj U) O') ≫ U.obj.hom =
-          yoneda.map (openSubHom ((SmallEtale.toOver B S hS F).obj U) O) ≫ U.obj.hom
+          yoneda.map (openSubHom ((SmallEtale.toOver B S hS F).obj U) O') ≫ U.1.hom =
+          yoneda.map (openSubHom ((SmallEtale.toOver B S hS F).obj U) O) ≫ U.1.hom
       rw [← Category.assoc, ← yoneda.map_comp,
         openSubHomOfLE_comp_openSubHom ((SmallEtale.toOver B S hS F).obj U) h]))
 

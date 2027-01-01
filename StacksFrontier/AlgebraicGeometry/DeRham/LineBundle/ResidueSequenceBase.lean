@@ -69,6 +69,7 @@ open scoped ZeroObject
 
 universe u
 
+attribute [local implicit_reducible] TopCat.Sheaf
 
 namespace Stacks.LineBundle
 
@@ -195,7 +196,7 @@ theorem Situation.inclusionBaseMap_comp_residueBaseMap :
         D.inclusionMap_comp_residueMap
       simp only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] at h
       exact h
-    change (Scheme.Hom.toBaseModules D.f).map (D.pullbackHom (p + 1)) ≫
+    show (Scheme.Hom.toBaseModules D.f).map (D.pullbackHom (p + 1)) ≫
       (Scheme.Hom.toBaseModules D.f).map (D.residueHom p) = 0
     rw [← Functor.map_comp, h0, Functor.map_zero]
 

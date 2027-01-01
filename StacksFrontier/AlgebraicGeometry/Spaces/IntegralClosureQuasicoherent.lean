@@ -84,6 +84,7 @@ theorem coe_toIntegralClosure (z : S ⊗[R] integralClosure R M) :
     ((TensorProduct.toIntegralClosure R S M z : integralClosure S (S ⊗[R] M)) : S ⊗[R] M) =
       LinearMap.lTensor S (integralClosure R M).val.toLinearMap z := by
   induction z with
+  | zero => simp
   | add x y hx hy => rw [map_add, map_add, ← hx, ← hy]; rfl
   | tmul t a => rfl
 
@@ -101,7 +102,7 @@ theorem isIntegral_iff_mem_range_lTensor [Algebra.Smooth R S]
         map_add' := fun p q => Subtype.ext (map_add ι p q)
         map_smul' := fun r p => Subtype.ext (map_smul ι r p) }
     have hι'surj : Function.Surjective ι' := fun z =>
-      (((hι z.val).1 ((mem_integralClosure_iff R M).1 z.property)).imp fun _ h => Subtype.ext h)
+      (((hι z.1).1 ((mem_integralClosure_iff R M).1 z.2)).imp fun _ h => Subtype.ext h)
     have hcomp : (integralClosure R M).val.toLinearMap ∘ₗ ι' = ι := rfl
     rw [← hcomp, LinearMap.lTensor_comp, LinearMap.range_comp,
       LinearMap.range_eq_top.2 (LinearMap.lTensor_surjective S hι'surj), Submodule.map_top]
@@ -112,8 +113,7 @@ theorem isIntegral_iff_mem_range_lTensor [Algebra.Smooth R S]
     exact ⟨z, by rw [← coe_toIntegralClosure, hz]⟩
   · rintro ⟨z, rfl⟩
     rw [← coe_toIntegralClosure]
-    exact (mem_integralClosure_iff S (S ⊗[R] M)).1 (TensorProduct.toIntegralClosure R S M
-        z).property
+    exact (mem_integralClosure_iff S (S ⊗[R] M)).1 (TensorProduct.toIntegralClosure R S M z).2
 
 /-- **Integrality descends along a finite faithfully flat family of smooth base changes.**  If
 the product of the structure maps of a finite family of smooth `R`-algebras `T i` is faithfully
@@ -178,7 +178,8 @@ theorem bijective_of_isIntegral_range {T D P Q : Type*}
     Function.Bijective l := by
   have hl : ∀ z, ιQ (l z) = g (LinearMap.lTensor T ιP z) := by
     intro z
-    induction z with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | add x y hx hy => simp [hx, hy]
     | tmul t p => simpa using hl t p
   refine ⟨fun z z' h => ?_, fun q => ?_⟩
@@ -257,7 +258,8 @@ theorem chartSectionsBaseChangeAlgHom_apply (A : AlgebraSheaf.{u, u} B S hS F hF
   let _ := chartSectionsAlgebra A U
   let _ := chartSectionsAlgebra A V
   intro z
-  induction z with
+  induction z using TensorProduct.induction_on with
+  | zero => exact (map_zero _).trans (map_zero _).symm
   | add x y hx hy =>
       exact (map_add _ x y).trans ((congrArg₂ (· + ·) hx hy).trans (map_add _ x y).symm)
   | tmul b x => exact (chartBaseChange_tmul A.underlyingModule f b x).symm
@@ -310,7 +312,7 @@ theorem range_locallyIntegralSectionsInclusion (A : AlgebraSheaf.{u, u} B S hS F
     letI := chartSectionsAlgebra A U
     x ∈ LinearMap.range (locallyIntegralSectionsInclusion A U) ↔
       x ∈ A.locallyIntegralSections (op U) :=
-  ⟨fun ⟨a, ha⟩ => ha ▸ a.property, fun h => ⟨⟨x, h⟩, rfl⟩⟩
+  ⟨fun ⟨a, ha⟩ => ha ▸ a.2, fun h => ⟨⟨x, h⟩, rfl⟩⟩
 
 /-- **Over an affine étale chart a locally integral section of a quasi-coherent algebra sheaf is
 integral over the structure sheaf.** -/

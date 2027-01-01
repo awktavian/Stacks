@@ -60,7 +60,7 @@ namespace Stacks.EtaleCohomology
 section Perm
 
 variable {B : BigEtaleSite.{u}} {X Y : B.Scheme} (π : X ⟶ Y) [IsFinite (B.inclusion.map π)]
-  {y : GeometricPoint Y.obj} (a : GeometricPoint.Hom y y) [Epi a.hom]
+  {y : GeometricPoint Y.1} (a : GeometricPoint.Hom y y) [Epi a.hom]
 
 /-- An endomorphism of `ȳ` with epimorphic underlying morphism acts on the lifts of `ȳ`
 by `x̄ ↦ a ≫ x̄`, a permutation: injective as `a` is an epimorphism, and the lifts are finite. -/
@@ -92,12 +92,12 @@ variable {B : BigEtaleSite.{u}} {X Y : B.Scheme} (π : X ⟶ Y) [IsFinite (B.inc
   [IsNoetherian X.obj] [IsNoetherian Y.obj]
   (F : LAdicSheaf.{u, u + 1} B X ℓ)
   (hF : ∀ n, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (n + 1)))
-    (SmallEtale.topology B X.obj X.property) (F.level n))
+    (SmallEtale.topology B X.1 X.property) (F.level n))
 
 /-! ### Finite levels -/
 
 /-- The level-`n` component at a lift `x̄` of the stalk of `π_* F` at `ȳ`. -/
-public abbrev directImageLevelStalkLift (y : GeometricPoint Y.obj) (n : ℕ)
+public abbrev directImageLevelStalkLift (y : GeometricPoint Y.1) (n : ℕ)
     (x : GeometricLifts B π y) :
     finiteLevelStalk B Y ℓ (SmallEtale.LAdicSheaf.directImage π F hF) y n ⟶
       finiteLevelStalk B X ℓ F (geometricPointLift (B.inclusion.map π) y x) n :=
@@ -113,7 +113,7 @@ private theorem ι_colimMap_preservesColimitIso_inv {C D J : Type*} [Category C]
   rw [colimit.ι_map_assoc, ι_preservesColimitIso_inv]
 
 /-- The level components commute with the transitions. -/
-public theorem directImageLevelStalkLift_comp_transition (y : GeometricPoint Y.obj) (n : ℕ)
+public theorem directImageLevelStalkLift_comp_transition (y : GeometricPoint Y.1) (n : ℕ)
     (x : GeometricLifts B π y) :
     directImageLevelStalkLift π F hF y (n + 1) x ≫
         finiteLevelStalkTransition B X ℓ F (geometricPointLift (B.inclusion.map π) y x) n =
@@ -124,17 +124,17 @@ public theorem directImageLevelStalkLift_comp_transition (y : GeometricPoint Y.o
   intro U
   let R := ModuleCat.restrictScalars (finiteLevelRingHom ℓ n)
   let L := op (liftedEtaleNeighborhood B π y x U.unop)
-  let E := (Functor.Elements.π (geometricPointFiber B X.obj X.property
+  let E := (CategoryOfElements.π (geometricPointFiber B X.1 X.property
     (geometricPointLift (B.inclusion.map π) y x))).op ⋙ (F.level n).obj
-  let E' := (Functor.Elements.π (geometricPointFiber B X.obj X.property
+  let E' := (CategoryOfElements.π (geometricPointFiber B X.1 X.property
     (geometricPointLift (B.inclusion.map π) y x))).op ⋙ (F.level (n + 1)).obj
-  let D := (Functor.Elements.π (geometricPointFiber B Y.obj Y.property y)).op ⋙
+  let D := (CategoryOfElements.π (geometricPointFiber B Y.1 Y.property y)).op ⋙
     ((SmallEtale.LAdicSheaf.directImage π F hF).level n).obj
-  let D' := (Functor.Elements.π (geometricPointFiber B Y.obj Y.property y)).op ⋙
+  let D' := (CategoryOfElements.π (geometricPointFiber B Y.1 Y.property y)).op ⋙
     ((SmallEtale.LAdicSheaf.directImage π F hF).level (n + 1)).obj
-  let w := Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B X.obj X.property
+  let w := Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B X.1 X.property
     (geometricPointLift (B.inclusion.map π) y x))).op (F.transition n).hom
-  let wP := Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B Y.obj Y.property y)).op
+  let wP := Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B Y.1 Y.property y)).op
     ((SmallEtale.LAdicSheaf.directImage π F hF).transition n).hom
   have hl : colimit.ι D' U ≫ directImageLevelStalkLift π F hF y (n + 1) x = colimit.ι E' L :=
     ι_finitePushforwardStalkLiftHom B π y (ZMod (ℓ ^ (n + 1 + 1))) (F.level (n + 1)) x U
@@ -153,7 +153,7 @@ public theorem directImageLevelStalkLift_comp_transition (y : GeometricPoint Y.o
     ((Category.assoc _ _ _).trans (congrArg (colimit.ι D' U ≫ ·) rfl))
 
 /-- The level components commute with the transitions, on elements. -/
-public theorem stalkTransition_directImageLevelStalkLift (y : GeometricPoint Y.obj) (n : ℕ)
+public theorem stalkTransition_directImageLevelStalkLift (y : GeometricPoint Y.1) (n : ℕ)
     (x : GeometricLifts B π y)
     (v : finiteLevelStalk B Y ℓ (SmallEtale.LAdicSheaf.directImage π F hF) y (n + 1)) :
     LAdicSheaf.stalkTransition B X ℓ F _ n ((directImageLevelStalkLift π F hF y (n + 1) x).hom v) =
@@ -165,50 +165,50 @@ public theorem stalkTransition_directImageLevelStalkLift (y : GeometricPoint Y.o
 
 /-- **The component at a lift of the stalk of `π_* F`**: the `ℤ_ℓ`-linear map
 `(π_* F)_ȳ ⟶ F_x̄`, level by level. -/
-public def LAdicSheaf.directImageStalkLift (y : GeometricPoint Y.obj) (x : GeometricLifts B π y) :
+public def LAdicSheaf.directImageStalkLift (y : GeometricPoint Y.1) (x : GeometricLifts B π y) :
     LAdicSheaf.stalk B Y ℓ (SmallEtale.LAdicSheaf.directImage π F hF) y →ₗ[PadicInt ℓ]
       LAdicSheaf.stalk B X ℓ F (geometricPointLift (B.inclusion.map π) y x) where
-  toFun v := ⟨fun n => (directImageLevelStalkLift π F hF y n x).hom (v.val n), fun n => by
-    rw [stalkTransition_directImageLevelStalkLift π F hF y n x (v.val (n + 1)), v.property n]⟩
+  toFun v := ⟨fun n => (directImageLevelStalkLift π F hF y n x).hom (v.1 n), fun n => by
+    rw [stalkTransition_directImageLevelStalkLift π F hF y n x (v.1 (n + 1)), v.2 n]⟩
   map_add' v w := Subtype.ext (funext fun n => map_add _ _ _)
   map_smul' c v := Subtype.ext (funext fun n =>
-    map_smul (directImageLevelStalkLift π F hF y n x).hom (PadicInt.toZModPow (n + 1) c) (v.val n))
+    map_smul (directImageLevelStalkLift π F hF y n x).hom (PadicInt.toZModPow (n + 1) c) (v.1 n))
 
 /-- Level `n` of the component of `v` at the lift `x̄` is the level-`n` stalk map applied to
 level `n` of `v`. -/
-public theorem LAdicSheaf.directImageStalkLift_apply_coe (y : GeometricPoint Y.obj)
+public theorem LAdicSheaf.directImageStalkLift_apply_coe (y : GeometricPoint Y.1)
     (x : GeometricLifts B π y)
     (v : LAdicSheaf.stalk B Y ℓ (SmallEtale.LAdicSheaf.directImage π F hF) y) (n : ℕ) :
-    (LAdicSheaf.directImageStalkLift π F hF y x v).val n =
-      (directImageLevelStalkLift π F hF y n x).hom (v.val n) :=
+    (LAdicSheaf.directImageStalkLift π F hF y x v).1 n =
+      (directImageLevelStalkLift π F hF y n x).hom (v.1 n) :=
   rfl
 
 /-- **Tag 03QP for the ℓ-adic stalk of `π_* F`**: the components at the lifts are jointly
 bijective, since they are at every level and commute with the transitions. -/
-public theorem LAdicSheaf.bijective_directImageStalkLift (y : GeometricPoint Y.obj) :
+public theorem LAdicSheaf.bijective_directImageStalkLift (y : GeometricPoint Y.1) :
     Function.Bijective (fun (v : LAdicSheaf.stalk B Y ℓ
         (SmallEtale.LAdicSheaf.directImage π F hF) y)
       (x : GeometricLifts B π y) => LAdicSheaf.directImageStalkLift π F hF y x v) := by
   have hb := fun n => bijective_finitePushforwardStalkLiftHom B π y (ZMod (ℓ ^ (n + 1)))
     (F.level n)
   refine ⟨fun v w hvw => Subtype.ext (funext fun n => (hb n).1 (funext fun x => ?_)), fun t => ?_⟩
-  · exact congrArg (fun z : LAdicSheaf.stalk B X ℓ F _ => z.val n) (congrFun hvw x)
-  · choose v hv using fun n => (hb n).2 (fun x => (t x).val n)
+  · exact congrArg (fun z : LAdicSheaf.stalk B X ℓ F _ => z.1 n) (congrFun hvw x)
+  · choose v hv using fun n => (hb n).2 (fun x => (t x).1 n)
     refine ⟨⟨v, fun n => (hb n).1 (funext fun x => ?_)⟩, funext fun x => Subtype.ext
       (funext fun n => congrFun (hv n) x)⟩
-    change (directImageLevelStalkLift π F hF y n x).hom
+    show (directImageLevelStalkLift π F hF y n x).hom
         (LAdicSheaf.stalkTransition B Y ℓ _ y n (v (n + 1))) =
       (directImageLevelStalkLift π F hF y n x).hom (v n)
     refine (stalkTransition_directImageLevelStalkLift π F hF y n x (v (n + 1))).symm.trans ?_
     have h1 := congrFun (hv (n + 1)) x
     have h2 := congrFun (hv n) x
-    change (directImageLevelStalkLift π F hF y (n + 1) x).hom (v (n + 1)) = (t x).val (n + 1) at h1
-    change (directImageLevelStalkLift π F hF y n x).hom (v n) = (t x).val n at h2
+    change (directImageLevelStalkLift π F hF y (n + 1) x).hom (v (n + 1)) = (t x).1 (n + 1) at h1
+    change (directImageLevelStalkLift π F hF y n x).hom (v n) = (t x).1 n at h2
     rw [h1, h2]
-    exact (t x).property n
+    exact (t x).2 n
 
 /-- **The stalk of `π_* F` at `ȳ` is the product of the stalks of `F` at the lifts of `ȳ`.** -/
-public def LAdicSheaf.directImageStalkEquiv (y : GeometricPoint Y.obj) :
+public def LAdicSheaf.directImageStalkEquiv (y : GeometricPoint Y.1) :
     LAdicSheaf.stalk B Y ℓ (SmallEtale.LAdicSheaf.directImage π F hF) y ≃ₗ[PadicInt ℓ]
       (∀ x : GeometricLifts B π y,
         LAdicSheaf.stalk B X ℓ F (geometricPointLift (B.inclusion.map π) y x)) :=
@@ -217,7 +217,7 @@ public def LAdicSheaf.directImageStalkEquiv (y : GeometricPoint Y.obj) :
 
 /-- The component at `x̄` of the image of `v` under `directImageStalkEquiv` is
 `directImageStalkLift` at `x̄` applied to `v`. -/
-public theorem LAdicSheaf.directImageStalkEquiv_apply (y : GeometricPoint Y.obj)
+public theorem LAdicSheaf.directImageStalkEquiv_apply (y : GeometricPoint Y.1)
     (v : LAdicSheaf.stalk B Y ℓ (SmallEtale.LAdicSheaf.directImage π F hF) y)
     (x : GeometricLifts B π y) :
     LAdicSheaf.directImageStalkEquiv π F hF y v x = LAdicSheaf.directImageStalkLift π F hF y x v :=
@@ -227,7 +227,7 @@ public theorem LAdicSheaf.directImageStalkEquiv_apply (y : GeometricPoint Y.obj)
 
 section Action
 
-variable {y : GeometricPoint Y.obj} (a : GeometricPoint.Hom y y)
+variable {y : GeometricPoint Y.1} (a : GeometricPoint.Hom y y)
 
 /-- The action of `a` on `(π_* F)_ȳ` followed by the component at `a ≫ x̄` vanishes on the
 kernel of the component at `x̄`. -/
@@ -237,17 +237,17 @@ public theorem LAdicSheaf.directImageStalkLift_comap_stalkEnd_eq_zero (x : Geome
     LAdicSheaf.directImageStalkLift π F hF y (GeometricLifts.comap B π a x)
       (LAdicSheaf.stalkEnd B Y ℓ (SmallEtale.LAdicSheaf.directImage π F hF) a v) = 0 := by
   refine Subtype.ext (funext fun n => ?_)
-  have h := congrArg (fun g => g.hom (v.val n))
+  have h := congrArg (fun g => g.hom (v.1 n))
     (geometricPointStalkMap_comp_finitePushforwardStalkLiftHom B π a (ZMod (ℓ ^ (n + 1)))
       (F.level n) x)
-  have hv' : (directImageLevelStalkLift π F hF y n x).hom (v.val n) = 0 :=
-    congrArg (fun z : LAdicSheaf.stalk B X ℓ F _ => z.val n) hv
-  change (directImageLevelStalkLift π F hF y n (GeometricLifts.comap B π a x)).hom
-      ((finiteLevelStalkEnd B Y ℓ (SmallEtale.LAdicSheaf.directImage π F hF) a n).hom (v.val n)) = 0
+  have hv' : (directImageLevelStalkLift π F hF y n x).hom (v.1 n) = 0 :=
+    congrArg (fun z : LAdicSheaf.stalk B X ℓ F _ => z.1 n) hv
+  show (directImageLevelStalkLift π F hF y n (GeometricLifts.comap B π a x)).hom
+      ((finiteLevelStalkEnd B Y ℓ (SmallEtale.LAdicSheaf.directImage π F hF) a n).hom (v.1 n)) = 0
   refine h.trans ?_
-  change ((geometricPointStalkMap B X.obj X.property (GeometricLifts.liftHom B π a x)
+  show ((geometricPointStalkMap B X.1 X.property (GeometricLifts.liftHom B π a x)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).app (F.level n).obj).hom
-      ((directImageLevelStalkLift π F hF y n x).hom (v.val n)) = 0
+      ((directImageLevelStalkLift π F hF y n x).hom (v.1 n)) = 0
   rw [hv']
   exact map_zero _
 
@@ -255,7 +255,7 @@ public theorem LAdicSheaf.directImageStalkLift_comap_stalkEnd_eq_zero (x : Geome
 `a ≫ x̄ = x̄` and `b` is the endomorphism of the geometric point `x̄` with underlying morphism
 that of `a`, then the component at `x̄` intertwines the actions of `a` and `b`. -/
 public theorem LAdicSheaf.directImageStalkLift_stalkEnd_of_fixed (x : GeometricLifts B π y)
-    (hx : a.hom ≫ x.val = x.val)
+    (hx : a.hom ≫ x.1 = x.1)
     (b : GeometricPoint.Hom (geometricPointLift (B.inclusion.map π) y x)
       (geometricPointLift (B.inclusion.map π) y x)) (hb : b.hom = a.hom)
     (v : LAdicSheaf.stalk B Y ℓ (SmallEtale.LAdicSheaf.directImage π F hF) y) :
@@ -263,7 +263,7 @@ public theorem LAdicSheaf.directImageStalkLift_stalkEnd_of_fixed (x : GeometricL
         (LAdicSheaf.stalkEnd B Y ℓ (SmallEtale.LAdicSheaf.directImage π F hF) a v) =
       LAdicSheaf.stalkEnd B X ℓ F b (LAdicSheaf.directImageStalkLift π F hF y x v) := by
   refine Subtype.ext (funext fun n => ?_)
-  exact congrArg (fun g => g.hom (v.val n))
+  exact congrArg (fun g => g.hom (v.1 n))
     (geometricPointStalkMap_comp_finitePushforwardStalkLiftHom_of_eq B π a (ZMod (ℓ ^ (n + 1)))
       (F.level n) x x hx.symm b hb)
 
@@ -273,7 +273,7 @@ end Action
 
 section Rational
 
-variable (y : GeometricPoint Y.obj)
+variable (y : GeometricPoint Y.1)
 
 /-- The rational projection onto the summand of a lift. -/
 public def LAdicSheaf.directImageRationalPr (x : GeometricLifts B π y) :
@@ -328,8 +328,6 @@ theorem LAdicSheaf.directImageStalkLift_comp_inc_of_ne {x x' : GeometricLifts B 
     rw [LinearMap.comp_apply, LAdicSheaf.directImageStalkLift_inc, Pi.single_eq_of_ne h]
     rfl
 
-set_option synthInstance.maxHeartbeats 100000 in
--- module instances on the stalks of `π_* F` and their finite products take a deep search
 /-- The integral inclusions and components decompose the stalk of `π_* F`:
 `∑ x̄, inc x̄ ∘ lift x̄ = id`. -/
 theorem LAdicSheaf.sum_directImageStalkInc_comp_lift [Fintype (GeometricLifts B π y)] :
@@ -354,7 +352,7 @@ public theorem LAdicSheaf.directImageRational_sum [Fintype (GeometricLifts B π 
   refine (map_sum (LinearMap.baseChangeHom (PadicInt ℓ) (Padic ℓ) _ _)
     (fun x => LAdicSheaf.directImageStalkInc π F hF y x ∘ₗ
       LAdicSheaf.directImageStalkLift π F hF y x) Finset.univ).symm.trans ?_
-  change (∑ x, LAdicSheaf.directImageStalkInc π F hF y x ∘ₗ
+  show (∑ x, LAdicSheaf.directImageStalkInc π F hF y x ∘ₗ
     LAdicSheaf.directImageStalkLift π F hF y x).baseChange (Padic ℓ) = _
   rw [LAdicSheaf.sum_directImageStalkInc_comp_lift]
   exact LinearMap.baseChange_id
@@ -384,7 +382,7 @@ end Rational
 
 section RationalAction
 
-variable {y : GeometricPoint Y.obj} (a : GeometricPoint.Hom y y) [Epi a.hom]
+variable {y : GeometricPoint Y.1} (a : GeometricPoint.Hom y y) [Epi a.hom]
   [DecidableEq (GeometricLifts B π y)]
 
 omit [AlgebraicGeometry.Etale (B.inclusion.map π)] [AlgebraicGeometry.IsNoetherian X.obj]
@@ -451,7 +449,7 @@ public theorem LAdicSheaf.directImageRationalPr_comp_rationalStalkEnd_pow_comp_i
           (e + 1)) ∘ₗ
           LAdicSheaf.directImageRationalInc π F hF y x =
       LAdicSheaf.rationalStalkEnd B X ℓ F b := by
-  have hfix : (a.iterate e).hom ≫ x.val = x.val := by
+  have hfix : (a.iterate e).hom ≫ x.1 = x.1 := by
     have := congrArg Subtype.val hx
     rwa [geometricLiftsPerm_pow_succ_apply] at this
   have hZ : LAdicSheaf.directImageStalkLift π F hF y x ∘ₗ

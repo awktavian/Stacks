@@ -155,15 +155,15 @@ This is the shape in which the consequences of the uniqueness of blowups need it
 proved for one blowup of `X` in a closed subspace crosses
 `AlgebraicGeometry.Space.IsBlowupAlong.exists_iso` to any other. -/
 theorem isPullbackDefined_of_iso_over {X Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y')
-    {f : Y ⟶ X} {g : Y' ⟶ X} (he : e.hom ≫ g = f) (D : ClosedSubspaces B S hS X.obj)
+    {f : Y ⟶ X} {g : Y' ⟶ X} (he : e.hom ≫ g = f) (D : ClosedSubspaces B S hS X.1)
     (hD : IsPullbackDefined B S hS g D) :
     IsPullbackDefined B S hS f D := by
   have hpull : IsPullbackDefined B S hS e.hom (preimageClosedSubspace g D) :=
     isPullbackDefined_of_isFlat B S hS e.hom _ hD
       (isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS e.hom.hom))
   refine isEffectiveCartierDivisor_of_subfunctor_eq ?_ hpull
-  change D.val.preimage f.hom = (D.val.preimage g.hom).preimage e.hom.hom
-  rw [← Subfunctor.preimage_comp D.val e.hom.hom g.hom,
+  show D.1.preimage f.hom = (D.1.preimage g.hom).preimage e.hom.hom
+  rw [← Subfunctor.preimage_comp D.1 e.hom.hom g.hom,
     ← ObjectProperty.FullSubcategory.comp_hom, he]
 
 /-! ### Stacks 085X -/
@@ -215,22 +215,21 @@ theorem isPullbackDefined_blowUpAlongHom (D : ClosedSubspaces B S hS X.obj)
       (reesChartSituation (centreIdeal Z)
         (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProjToBase := rfl
   have hker : ((BigFppfOver.toScheme B S hS).map
-        ((preimageClosedSubspace (blowUpAlongHom Z P hcU hcR heq) D).property.2.rep.snd
-            d.chart)).ker =
-      ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd (d.chart ≫ d.toBase))).ker :=
+        ((preimageClosedSubspace (blowUpAlongHom Z P hcU hcR heq) D).2.2.rep.snd d.chart)).ker =
+      ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd (d.chart ≫ d.toBase))).ker :=
     schemeKer_snd_preimage B S hS (blowUpAlongHom Z P hcU hcR heq) D
       ⟨CostructuredArrow.mk d.chart, hchartE⟩
   rw [d.chart_comp_toBase, schemeKer_snd_comp B S hS D d.presentation.toSpace d.projChartHom,
     hproj] at hker
   have hDU : Stacks.Divisors.IsEffectiveCartierDivisor
-      ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd d.presentation.toSpace)).ker :=
+      ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd d.presentation.toSpace)).ker :=
     (isSchemeEffectiveCartierPullback_iff B S hS X D d.presentation.U
       d.presentation.toSpace).1
       (hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B S hS X D hD
         d.presentation.U d.presentation.toSpace
         (isEtale_of_presheaf_etale B S hS d.presentation.etale))
   have hcartier : Stacks.Divisors.IsEffectiveCartierDivisor
-      ((((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd d.presentation.toSpace)).ker).comap
+      ((((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd d.presentation.toSpace)).ker).comap
         ((reesChartSituation (centreIdeal Z)
           (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProjToBase)) :=
     Stacks.Blowup.isEffectiveCartierDivisor_comap_relativeProjToBase

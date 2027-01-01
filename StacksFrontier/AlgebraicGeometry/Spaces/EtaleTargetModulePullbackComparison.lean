@@ -69,10 +69,6 @@ Nothing here raises a compiler limit or disables a linter.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -87,7 +83,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Comparison
 
 variable (a : X ⟶ Y) (p : Y ⟶ Z) (hp : IsEtale B S hS p.hom)
-    (hrep : yoneda.relativelyRepresentable p.hom) (M : Modules.{u, u} B S hS Z.obj Z.property)
+    (hrep : yoneda.relativelyRepresentable p.hom) (M : Modules.{u, u} B S hS Z.1 Z.2)
 
 /-- **The comparison of the pullback of an étale restriction with the pullback along the
 composite**: the morphism
@@ -116,7 +112,7 @@ theorem modulePullbackHomFMap_modulePullbackEtaleTargetComparison :
 /-- **The defining property of the comparison: it carries the chart section of `a` to the chart
 section of `a ≫ p`.** -/
 theorem modulePullbackEtaleTargetComparison_chartSection
-    (e : ChartDiagram B S hS X.obj Y.obj a.hom)
+    (e : ChartDiagram B S hS X.1 Y.1 a.hom)
     (s : ((etaleModulePullback B S hS p hp).obj M).val.obj (op e.V)) :
     (modulePullbackEtaleTargetComparison B S hS a p hp M).val.app (op e.U)
         (modulePullbackChartSection B S hS a
@@ -138,7 +134,7 @@ sides are read on a chart diagram over `a` through
 `AlgebraicGeometry.Space.modulePullbackHomFMap_app`, and the defining property of the comparison
 identifies them. -/
 theorem modulePullbackFMapEquiv_comp_modulePullbackEtaleTargetComparison
-    (N : Modules.{u, u} B S hS X.obj X.property) (u : (modulePullback B S hS (a ≫ p)).obj M ⟶ N) :
+    (N : Modules.{u, u} B S hS X.1 X.2) (u : (modulePullback B S hS (a ≫ p)).obj M ⟶ N) :
     modulePullbackFMapEquiv B S hS a N ((etaleModulePullback B S hS p hp).obj M)
         (modulePullbackEtaleTargetComparison B S hS a p hp M ≫ u) =
       moduleFMapEtaleRestrict B S hS a p hp N M
@@ -167,7 +163,7 @@ by the two chartwise transposes of Stacks 03D7, to the restriction of linear map
 which is a bijection by
 `AlgebraicGeometry.Space.bijective_moduleFMapEtaleRestrict`. -/
 theorem bijective_comp_modulePullbackEtaleTargetComparison
-    (N : Modules.{u, u} B S hS X.obj X.property) :
+    (N : Modules.{u, u} B S hS X.1 X.2) :
     Function.Bijective (fun u : (modulePullback B S hS (a ≫ p)).obj M ⟶ N ↦
       modulePullbackEtaleTargetComparison B S hS a p hp M ≫ u) := by
   have hR := bijective_moduleFMapEtaleRestrict B S hS a p hp hrep N M
@@ -194,7 +190,7 @@ theorem isIso_modulePullbackEtaleTargetComparison :
   refine ⟨v, hv', ?_⟩
   refine (bijective_comp_modulePullbackEtaleTargetComparison B S hS a p hp hrep M
     ((modulePullback B S hS (a ≫ p)).obj M)).1 ?_
-  change modulePullbackEtaleTargetComparison B S hS a p hp M ≫ v ≫
+  show modulePullbackEtaleTargetComparison B S hS a p hp M ≫ v ≫
       modulePullbackEtaleTargetComparison B S hS a p hp M =
     modulePullbackEtaleTargetComparison B S hS a p hp M ≫ 𝟙 _
   rw [← Category.assoc, hv', Category.id_comp, Category.comp_id]
@@ -202,7 +198,7 @@ theorem isIso_modulePullbackEtaleTargetComparison :
 include hrep in
 /-- **The comparison is bijective on the sections over every chart.** -/
 theorem bijective_modulePullbackEtaleTargetComparison_val_app
-    (U : SmallEtale B S hS X.obj) :
+    (U : SmallEtale B S hS X.1) :
     Function.Bijective
       ((modulePullbackEtaleTargetComparison B S hS a p hp M).val.app (op U)) :=
   have := isIso_modulePullbackEtaleTargetComparison B S hS a p hp hrep M
@@ -216,10 +212,9 @@ and the comparison is linear on sections, so this is the defining property
 product.  The two tensor products are the same: postcomposing the chart of `Y` with `p` changes
 neither the structure rings, nor the algebra structure, nor the sections of the module. -/
 theorem modulePullbackEtaleTargetComparison_baseChange
-    (e : ChartDiagram B S hS X.obj Y.obj a.hom) :
+    (e : ChartDiagram B S hS X.1 Y.1 a.hom) :
     letI := chartDiagramAlgebra B S hS a e
-    ∀ z : TensorProduct (chartRing B S hS Y.obj Y.property e.V) (chartRing B S hS X.obj
-        X.property e.U)
+    ∀ z : TensorProduct (chartRing B S hS Y.1 Y.2 e.V) (chartRing B S hS X.1 X.2 e.U)
         (((etaleModulePullback B S hS p hp).obj M).val.obj (op e.V)),
       (modulePullbackEtaleTargetComparison B S hS a p hp M).val.app (op e.U)
           (modulePullbackChartBaseChange B S hS a
@@ -227,7 +222,10 @@ theorem modulePullbackEtaleTargetComparison_baseChange
         modulePullbackChartBaseChange B S hS (a ≫ p) M (e.postcompTarget B S hS a p hp) z := by
   let _ := chartDiagramAlgebra B S hS a e
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero =>
+    simp only [map_zero]
+    exact (map_zero _).symm
   | tmul b s =>
     refine Eq.trans ?_ (modulePullbackChartBaseChange_tmul B S hS (a ≫ p) M
       (e.postcompTarget B S hS a p hp) b s).symm
@@ -245,7 +243,7 @@ bijective as soon as the one at the given diagram is.**  The first is a factor o
 through `AlgebraicGeometry.Space.modulePullbackEtaleTargetComparison_baseChange`, and the
 comparison is bijective on sections. -/
 theorem bijective_modulePullbackChartBaseChange_postcompTarget
-    (e : ChartDiagram B S hS X.obj Y.obj a.hom)
+    (e : ChartDiagram B S hS X.1 Y.1 a.hom)
     (hb : letI := chartDiagramAlgebra B S hS a e
       Function.Bijective (modulePullbackChartBaseChange B S hS a
         ((etaleModulePullback B S hS p hp).obj M) e)) :
@@ -280,10 +278,10 @@ across the comparison, which is an isomorphism.
 The morphism this is stated for is the structure morphism of the chart `d.U` followed by `f`, by
 `AlgebraicGeometry.Space.chartSpaceMapOver_comp_chartToSpace`. -/
 theorem bijective_modulePullbackChartBaseChange_chartSpaceSource {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartDiagramAlgebra B S hS
       (chartSpaceMapOver B S hS d.g ≫ chartToSpace B S hS Y d.V)
       ((chartSpaceIdChartDiagram B S hS f d).postcompTarget B S hS
@@ -299,7 +297,7 @@ theorem bijective_modulePullbackChartBaseChange_chartSpaceSource {X Y : Algebrai
   exact bijective_modulePullbackChartBaseChange_postcompTarget B S hS
     (chartSpaceMapOver B S hS d.g) (chartToSpace B S hS Y d.V)
     (isEtale_chartToSpace B S hS Y d.V)
-    (Functor.relativelyRepresentable.of_diag Y.property.diagonal_representable
+    (Functor.relativelyRepresentable.of_diag Y.2.diagonal_representable
       (chartToSpace B S hS Y d.V).hom) M (chartSpaceIdChartDiagram B S hS f d)
     (bijective_modulePullbackChartBaseChange B S hS (chartSpaceMapOver B S hS d.g)
       ((etaleModulePullback B S hS (chartToSpace B S hS Y d.V)

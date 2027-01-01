@@ -32,8 +32,8 @@ charts, so a surjective such square — produced from an atlas of the target by
 `AlgebraicGeometry.Space.exists_surjective_etale_presentation_lift` — comes with its morphism of
 schemes *smooth*, and a smooth morphism of schemes is affine-locally formally smooth by
 `Stacks.Smooth.smooth_iff_formallySmoothAffineLocally`, which is Tag 02H6 in affine-local form
-and is in the library.  That is precisely the data that the proof of Tag 061I consumes: the
-hypothesis `AlgebraicGeometry.Space.FormallySmooth` enters that proof only through
+and is in the library.  That is precisely the data that the proof of Tag 061I consumes: the hypothesis
+`AlgebraicGeometry.Space.FormallySmooth` enters that proof only through
 `AlgebraicGeometry.Space.holdsOnSurjectiveEtaleChart_formallySmoothAffineLocally`, which
 produces such a square and nothing else.
 
@@ -70,29 +70,29 @@ projective.**  This is the conclusion of [Stacks Project, Tag 061I] under the hy
 smoothness to formal smoothness of [Stacks Project, Tag 04AM] can supply. -/
 theorem isLocallyProjective_sheafOfDifferentials_of_isSmooth {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsSmooth B S hS f.hom) :
-    IsLocallyProjective B S hS X.property
+    IsLocallyProjective B S hS X.2
       ⟨sheafOfDifferentials B S hS f, isQuasicoherentOnSite_sheafOfDifferentials B S hS f⟩ := by
-  obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.property.exists_atlas
+  obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.2.exists_atlas
   obtain ⟨U, a, α, hcomm, haSurj, haEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V b hbSurj hbEtale
+    exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V b hbSurj hbEtale
   have hα : Stacks.Smooth.FormallySmoothAffineLocally
       ((BigFppfOver.toScheme B S hS).map α) :=
     ((Stacks.Smooth.smooth_iff_formallySmoothAffineLocally
       ((BigFppfOver.toScheme B S hS).map α)).mp
         (hf U V a b α haEtale hbEtale hcomm.symm)).1
-  set A : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk a, haEtale⟩ with hA
+  set A : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk a, haEtale⟩ with hA
   have hchart : Scheme.Modules.IsLocallyProjective
-      (restrictToChartScheme B S hS X.obj X.property (sheafOfDifferentials B S hS f) A) :=
+      (restrictToChartScheme B S hS X.1 X.2 (sheafOfDifferentials B S hS f) A) :=
     Scheme.Modules.isLocallyProjective_of_iso
       (restrictToChartSchemeSheafOfDifferentialsIso B S hS f U V a b α haEtale hbEtale
         hcomm.symm).symm
       (Stacks.Smooth.isLocallyProjective_relativeDifferentials_of_formallySmoothAffineLocally
         ((BigFppfOver.toScheme B S hS).map α) hα)
-  have hall := (exists_surjective_isLocallyProjective_iff_forall B S hS X.obj X.property
+  have hall := (exists_surjective_isLocallyProjective_iff_forall B S hS X.1 X.2
     (sheafOfDifferentials B S hS f) (isQuasicoherentOnSite_sheafOfDifferentials B S hS f)).1
     ⟨A, isSurjective_of_presheafSurjective B S hS a haSurj, hchart⟩
   exact fun W => Scheme.Modules.isLocallyProjective_of_iso
-    (restrictToChartIsoRestrictToChartScheme B S hS X.property _ W).symm (hall W)
+    (restrictToChartIsoRestrictToChartScheme B S hS X.2 _ W).symm (hall W)
 
 end AlgebraicGeometry.Space
 

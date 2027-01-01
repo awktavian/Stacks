@@ -118,7 +118,7 @@ private lemma surjective_and_ker_sq_of_eq_iso_comp
         (RingHom.ker f.hom.toRingHom).comap e₁.hom.hom.toRingHom := by
       ext a
       simp only [RingHom.mem_ker, Ideal.mem_comap]
-      change r.hom a = 0 ↔ f.hom (e₁.hom.hom a) = 0
+      show r.hom a = 0 ↔ f.hom (e₁.hom.hom a) = 0
       rw [hval]
       refine ⟨fun ha => (bijective_hom_of_iso e₂).1 (by simpa using ha), fun ha => ?_⟩
       rw [ha, map_zero]
@@ -402,7 +402,7 @@ private lemma isFirstOrderThickening_map_arrow {Λ k : Type u} [CommRing Λ] [Fi
       ((BigFppfOver.toScheme B S hS).map (𝒴.val.p.map m.arrow)) := by
   have hiSpec := Stacks.Smooth.isFirstOrderThickening_specMap
     (CommRingCat.ofHom m.ringHom.hom.toRingHom) (by simpa using hsurj) (by simpa using hker)
-  change IsFirstOrderThickening
+  show IsFirstOrderThickening
     (((𝒴.val.p ⋙ Over.post B.inclusion).map m.arrow).left)
   rw [map_arrow_left_eq B S hS 𝒴 m]
   exact isFirstOrderThickening_eqToHom_conj _ _ _ hiSpec
@@ -450,23 +450,23 @@ private theorem pullbackMap_fac_of_compare {U U' : BigFppfOver B S hS} (i : U �
         (CatFiberedInGroupoids.homFunctor_comp_p p) U).obj
           (Functor.pullbackFiber 𝒳.val.p x' i)}
     (hcmp : Functor.Fiber.fiberInclusion.map cmp.hom ≫
-        (CatFiberedInGroupoids.homFunctor p).map (Functor.IsPreFibered.pullbackMap x'.property i) =
+        (CatFiberedInGroupoids.homFunctor p).map (Functor.IsPreFibered.pullbackMap x'.2 i) =
       Functor.IsPreFibered.pullbackMap
         ((Functor.Fiber.mapOfComp 𝒳.val.p 𝒴.val.p (CatFiberedInGroupoids.homFunctor p)
-          (CatFiberedInGroupoids.homFunctor_comp_p p) U').obj x').property i)
+          (CatFiberedInGroupoids.homFunctor_comp_p p) U').obj x').2 i)
     (hsq : (cmp.hom ≫
         (Functor.Fiber.mapOfComp 𝒳.val.p 𝒴.val.p (CatFiberedInGroupoids.homFunctor p)
           (CatFiberedInGroupoids.homFunctor_comp_p p) U).map β.hom) ≫ γ.hom =
       Functor.pullbackFiberHom (p := 𝒴.val.p) γ'.hom i) :
     Functor.Fiber.fiberInclusion.map γ.hom ≫
-        Functor.IsPreFibered.pullbackMap y'.property i =
+        Functor.IsPreFibered.pullbackMap y'.2 i =
       (CatFiberedInGroupoids.homFunctor p).map
           (Functor.Fiber.fiberInclusion.map β.inv ≫
-            Functor.IsPreFibered.pullbackMap x'.property i) ≫
+            Functor.IsPreFibered.pullbackMap x'.2 i) ≫
         Functor.Fiber.fiberInclusion.map γ'.hom := by
   set F := CatFiberedInGroupoids.homFunctor p with hFdef
-  set pbY := Functor.IsPreFibered.pullbackMap y'.property i with hpbY
-  set pbX := Functor.IsPreFibered.pullbackMap x'.property i with hpbX
+  set pbY := Functor.IsPreFibered.pullbackMap y'.2 i with hpbY
+  set pbX := Functor.IsPreFibered.pullbackMap x'.2 i with hpbX
   have hsqMap := congrArg Functor.Fiber.fiberInclusion.map hsq
   have h := congrArg (fun t => t ≫ pbY) hsqMap
   rw [Functor.Fiber.fiberInclusion.map_comp, Functor.Fiber.fiberInclusion.map_comp] at h
@@ -613,7 +613,7 @@ public theorem isSmoothOnPredeformationCategories_of_isFormallySmoothOnObjects
     let : 𝒴.val.p.IsStronglyCartesian i m.arrow :=
       𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift i m.arrow
     let targetCompare : Functor.pullbackFiber 𝒴.val.p yFiber i ≅ ⟨dFx.point, rfl⟩ :=
-      Functor.fiberIsoOfCartesian i (Functor.IsPreFibered.pullbackMap yFiber.property i) m.arrow
+      Functor.fiberIsoOfCartesian i (Functor.IsPreFibered.pullbackMap yFiber.2 i) m.arrow
         inferInstance inferInstance
     let gamma : pU.obj xFiber ≅ Functor.pullbackFiber 𝒴.val.p yFiber i :=
       eqToIso hmapObj ≪≫ targetCompare.symm
@@ -621,7 +621,7 @@ public theorem isSmoothOnPredeformationCategories_of_isFormallySmoothOnObjects
         IsAffine ((BigFppfOver.toScheme B S hS).obj (𝒴.val.p.obj d.point)) := by
       have hbase : (BigFppfOver.toScheme B S hS).obj (𝒴.val.p.obj d.point) =
           Spec (.of (↑d.algebra)) := by
-        change B.inclusion.obj (𝒴.val.p.obj d.point).left = _
+        show B.inclusion.obj (𝒴.val.p.obj d.point).left = _
         simpa [qY, BigFppfOver.toScheme, BigFppfOver.forget] using
           congrArg (fun z => z.left) d.base
       exact hbase ▸ (inferInstance : IsAffine (Spec (.of (↑d.algebra))))
@@ -632,21 +632,21 @@ public theorem isSmoothOnPredeformationCategories_of_isFormallySmoothOnObjects
     unfold Stack.IsFormallySmoothOnObjects at hp
     obtain ⟨x', β, γ', hsq⟩ := hp U U' i hUaff hU'aff hi xFiber yFiber gamma
     -- The lifted arrow upstairs and its base.
-    let pbXMap := Functor.IsPreFibered.pullbackMap x'.property i
-    let liftArrow : dx.point ⟶ x'.val := Functor.Fiber.fiberInclusion.map β.inv ≫ pbXMap
+    let pbXMap := Functor.IsPreFibered.pullbackMap x'.2 i
+    let liftArrow : dx.point ⟶ x'.1 := Functor.Fiber.fiberInclusion.map β.inv ≫ pbXMap
     have hpbX : 𝒳.val.p.IsHomLift i pbXMap :=
-      (Functor.IsPreFibered.pullbackMap.IsCartesian x'.property i).toIsHomLift
+      (Functor.IsPreFibered.pullbackMap.IsCartesian x'.2 i).toIsHomLift
     have hLift : 𝒳.val.p.IsHomLift i liftArrow := by
       have hcomp := @IsHomLift.comp _ _ _ _ 𝒳.val.p U U U'
-        xFiber.val (Functor.pullbackFiber 𝒳.val.p x' i).val x'.val
-        (𝟙 U) i (Functor.Fiber.fiberInclusion.map β.inv) pbXMap β.inv.property hpbX
+        xFiber.1 (Functor.pullbackFiber 𝒳.val.p x' i).1 x'.1
+        (𝟙 U) i (Functor.Fiber.fiberInclusion.map β.inv) pbXMap β.inv.2 hpbX
       simpa [liftArrow, Category.id_comp, Functor.Fiber.fiberInclusion] using hcomp
     let : 𝒳.val.p.IsHomLift i liftArrow := hLift
-    have hnewBase : qX.obj x'.val =
+    have hnewBase : qX.obj x'.1 =
         Over.mk (Spec.map (CommRingCat.ofHom (algebraMap Λ dy.algebra)) ≫ iΛ) := by
       calc
-        qX.obj x'.val = (Over.post B.inclusion).obj U' :=
-          congrArg (Over.post B.inclusion).obj x'.property
+        qX.obj x'.1 = (Over.post B.inclusion).obj U' :=
+          congrArg (Over.post B.inclusion).obj x'.2
         _ = qY.obj dy.point := rfl
         _ = Over.mk (Spec.map (CommRingCat.ofHom (algebraMap Λ dy.algebra)) ≫ iΛ) := dy.base
     have hSpecAlg : Spec (.of (↑dFx.algebra)) = Spec (.of (↑dx.algebra)) :=
@@ -654,8 +654,8 @@ public theorem isSmoothOnPredeformationCategories_of_isFormallySmoothOnObjects
     have hpostEq : qX.map liftArrow = (Over.post B.inclusion).map
         (eqToHom (IsHomLift.domain_eq 𝒳.val.p i liftArrow) ≫ i ≫
           eqToHom (IsHomLift.codomain_eq 𝒳.val.p i liftArrow).symm) := by
-      change (Over.post B.inclusion).map (𝒳.val.p.map liftArrow) = _
-      exact congrArg (fun t : 𝒳.val.p.obj dx.point ⟶ 𝒳.val.p.obj x'.val =>
+      show (Over.post B.inclusion).map (𝒳.val.p.map liftArrow) = _
+      exact congrArg (fun t : 𝒳.val.p.obj dx.point ⟶ 𝒳.val.p.obj x'.1 =>
         (Over.post B.inclusion).map t) (IsHomLift.fac' 𝒳.val.p i liftArrow)
     have hmleft := map_arrow_left_eq B S hS 𝒴 m
     have hLiftBase :
@@ -683,9 +683,9 @@ public theorem isSmoothOnPredeformationCategories_of_isFormallySmoothOnObjects
       exact hLiftBase
     -- The new deformation and the morphism down to the given one.
     let newDeformation : DeformationObject iΛ qX x₀ hx₀' :=
-      dx.extend dy.algebra (m.ringHom ≫ eqToHom hAlg) x'.val liftArrow hnewBase hLiftBase'
+      dx.extend dy.algebra (m.ringHom ≫ eqToHom hAlg) x'.1 liftArrow hnewBase hLiftBase'
     let liftDataNew : DeformationMorphism iΛ qX x₀ hx₀' newDeformation dx :=
-      dx.extendHom dy.algebra (m.ringHom ≫ eqToHom hAlg) x'.val liftArrow hnewBase hLiftBase'
+      dx.extendHom dy.algebra (m.ringHom ≫ eqToHom hAlg) x'.1 liftArrow hnewBase hLiftBase'
     let xNew : Cx.carrier := Cx.objects.symm newDeformation
     have hxNew : Cx.objects xNew = newDeformation := Cx.objects.apply_symm_apply _
     let liftData : DeformationMorphism iΛ qX x₀ hx₀' (Cx.objects xNew) dx :=
@@ -712,20 +712,20 @@ public theorem isSmoothOnPredeformationCategories_of_isFormallySmoothOnObjects
     have himage : eqToHom hpoint.symm ≫ m.arrow =
         F.map liftArrow ≫ Functor.Fiber.fiberInclusion.map γ'.hom := by
       have htc : Functor.Fiber.fiberInclusion.map targetCompare.inv ≫
-          Functor.IsPreFibered.pullbackMap yFiber.property i = m.arrow :=
+          Functor.IsPreFibered.pullbackMap yFiber.2 i = m.arrow :=
         Functor.fiberIsoOfCartesian_inv_fac (p := 𝒴.val.p) (b := i) (a := dy.point)
           (z := Functor.pullbackFiber 𝒴.val.p yFiber i) (z' := ⟨dFx.point, rfl⟩)
-          (φ := Functor.IsPreFibered.pullbackMap yFiber.property i) (φ' := m.arrow)
+          (φ := Functor.IsPreFibered.pullbackMap yFiber.2 i) (φ' := m.arrow)
           (hφ := Functor.IsPreFibered.pullbackMap.IsCartesian _ _) (hφ' := inferInstance)
       have hfac : Functor.Fiber.fiberInclusion.map gamma.hom ≫
-          Functor.IsPreFibered.pullbackMap yFiber.property i =
+          Functor.IsPreFibered.pullbackMap yFiber.2 i =
             F.map (Functor.Fiber.fiberInclusion.map β.inv ≫ pbXMap) ≫
               Functor.Fiber.fiberInclusion.map γ'.hom := by
         refine pullbackMap_fac_of_compare B S hS 𝒳 𝒴 p i ?_ hsq
         apply Functor.fiberIsoOfCartesian_hom_fac
       calc
         eqToHom hpoint.symm ≫ m.arrow = Functor.Fiber.fiberInclusion.map gamma.hom ≫
-            Functor.IsPreFibered.pullbackMap yFiber.property i := by
+            Functor.IsPreFibered.pullbackMap yFiber.2 i := by
           rw [← hEqPoint]
           dsimp only [gamma]
           rw [Iso.trans_hom, Iso.symm_hom, Functor.Fiber.fiberInclusion.map_comp,
@@ -735,9 +735,9 @@ public theorem isSmoothOnPredeformationCategories_of_isFormallySmoothOnObjects
         _ = F.map liftArrow ≫ Functor.Fiber.fiberInclusion.map γ'.hom := rfl
     -- The comparison morphism `G xNew ⟶ y`.
     let dFNew := Cy.objects (G.toFunctor.obj xNew)
-    have hpointCx : (Cx.objects xNew).point = x'.val :=
+    have hpointCx : (Cx.objects xNew).point = x'.1 :=
       congrArg DeformationObject.point hxNew
-    have hpointNew : dFNew.point = F.obj x'.val :=
+    have hpointNew : dFNew.point = F.obj x'.1 :=
       (G.object_point xNew).trans (congrArg F.obj hpointCx)
     have hcastPoint : eqToHom (congrArg F.obj hpointCx).symm ≫
         eqToHom (G.object_point xNew).symm = eqToHom hpointNew.symm := by
@@ -786,7 +786,7 @@ public theorem isSmoothOnPredeformationCategories_of_isFormallySmoothOnObjects
             _ = dFNew.arrow := hnewArrow.symm
         arrow_base :=
           arrow_base_of_isHomLift_id B S hS 𝒴 (Functor.Fiber.fiberInclusion.map γ'.inv)
-            γ'.inv.property hpointNew.symm hAlgImage dy.base dFNew.base }
+            γ'.inv.2 hpointNew.symm hAlgImage dy.base dFNew.base }
     let a : G.toFunctor.obj xNew ⟶ y := (Cy.morphisms (G.toFunctor.obj xNew) y).symm aData
     have ha : Cy.morphisms (G.toFunctor.obj xNew) y a = aData :=
       (Cy.morphisms (G.toFunctor.obj xNew) y).apply_symm_apply _

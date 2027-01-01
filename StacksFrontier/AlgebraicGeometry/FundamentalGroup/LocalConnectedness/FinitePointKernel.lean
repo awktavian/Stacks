@@ -184,7 +184,7 @@ theorem ker_etaleFundamentalGroupMap_comp_isIso {A B C : Scheme.{u}} [ConnectedS
     MonoidHom.ker (etaleFundamentalGroupMap (a ≫ b) p).toMonoidHom =
       MonoidHom.ker (etaleFundamentalGroupMap a p).toMonoidHom := by
   ext σ
-  change etaleFundamentalGroupMap (a ≫ b) p σ = 1 ↔ etaleFundamentalGroupMap a p σ = 1
+  show etaleFundamentalGroupMap (a ≫ b) p σ = 1 ↔ etaleFundamentalGroupMap a p σ = 1
   rw [← map_eq_one_iff _ (etaleFundamentalGroupMulEquiv (fiberFunctorMapCompIso a b p)).injective,
     etaleFundamentalGroupMulEquiv_mapCompIso]
   exact map_eq_one_iff _ (injective_etaleFundamentalGroupMap_of_isIso b (p.map a))
@@ -244,7 +244,7 @@ theorem ker_etaleFundamentalGroupMap_of_iso
         = etaleFundamentalGroupMulEquiv (fiberFunctorTransportIso sV t)
             (etaleFundamentalGroupMap sV ((z.map r).map θ.inv) σ) :=
       (etaleFundamentalGroupMulEquiv_transportIso sV t σ).symm
-    change etaleFundamentalGroupMap sV v (etaleFundamentalGroupChange t σ) = 1 ↔
+    show etaleFundamentalGroupMap sV v (etaleFundamentalGroupChange t σ) = 1 ↔
       etaleFundamentalGroupMap sV ((z.map r).map θ.inv) σ = 1
     rw [hint]
     exact map_eq_one_iff _ (etaleFundamentalGroupMulEquiv
@@ -355,7 +355,7 @@ theorem chainIncl_comp_ι (j : ℕ) :
   induction j with
   | zero => exact Category.id_comp _
   | succ j ih =>
-    change (chainIncl (chainStep x hclosed) j ≫ chainStep x hclosed j) ≫ _ = _
+    show (chainIncl (chainStep x hclosed) j ≫ chainStep x hclosed j) ≫ _ = _
     rw [Category.assoc, chainStep_comp_ι]
     exact ih
 
@@ -392,7 +392,7 @@ theorem preimage_chainRemoved_eq_singleton (hinj : Function.Injective x) (i : Fi
   · obtain ⟨k, hk, hxk⟩ := Set.mem_preimage.mp hp
     simp only [Set.mem_ofPred_eq] at hk
     have hp2 : (chainOpen x hclosed ((i : ℕ) + 1)).ι.base p ∉
-        chainRemoved x ((i : ℕ) + 1) := p.property
+        chainRemoved x ((i : ℕ) + 1) := p.2
     have hki : (k : ℕ) = (i : ℕ) := by
       by_contra hne
       exact hp2 ⟨k, by simp only [Set.mem_ofPred_eq]; omega, hxk⟩
@@ -535,7 +535,7 @@ theorem range_chainLocal_subset_range_chainOpen_zero :
   refine range_comp_ι_subset_range_chainOpen_zero x hclosed hinj i _ (fun a ↦ ?_) (fun a ↦ ?_)
   · have h : (chainLocalHom x hclosed hinj i Ash).base
         ((chainLocalPunctured x hclosed hinj i Ash).ι.base a) ∈
-        puncturedOpen (isClosed_chainRemovedPoint x hclosed hinj i) := a.property
+        puncturedOpen (isClosed_chainRemovedPoint x hclosed hinj i) := a.2
     rw [Scheme.Hom.comp_apply]
     simpa [puncturedOpen] using h
   · have hm : ((chainLocalPunctured x hclosed hinj i Ash).ι ≫
@@ -779,7 +779,7 @@ theorem ker_etaleFundamentalGroupMap_eq_closedNormalClosure_biUnion_range
     have hcomp := etaleFundamentalGroupMulEquiv_mapCompIso
       (chainLocalRes x hclosed hinj ⟨j, hj⟩ (Ash ⟨j, hj⟩))
       (chainStepIso x hclosed hinj ⟨j, hj⟩).inv (w ⟨j, hj⟩) σ
-    change etaleFundamentalGroupMulEquiv
+    show etaleFundamentalGroupMulEquiv
         ((fiberFunctorMapCompIso (chainLocalRes x hclosed hinj ⟨j, hj⟩ (Ash ⟨j, hj⟩))
           (chainStepIso x hclosed hinj ⟨j, hj⟩).inv (w ⟨j, hj⟩)).symm ≪≫ t')
         (etaleFundamentalGroupMap (chainStepIso x hclosed hinj ⟨j, hj⟩).inv

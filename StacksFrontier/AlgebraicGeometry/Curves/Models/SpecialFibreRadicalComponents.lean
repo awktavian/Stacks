@@ -108,7 +108,7 @@ theorem prod_dvd_of_forall_dvd_of_prime {R : Type*} [CommRing R] [IsDomain R] {�
       have hpi : Prime (f i) := hp i hi
       have hnot : ¬ f i ∣ ∏ j ∈ t, f j := by
         intro h
-        obtain ⟨j, hj, hji⟩ := (hpi.dvd_finsetProd_iff f).mp h
+        obtain ⟨j, hj, hji⟩ := (hpi.dvd_finset_prod_iff f).mp h
         refine hassoc i hi j (hmem j hj) (fun hij => hit (hij ▸ hj)) ?_
         exact (hpi.dvd_prime_iff_associated (hp j (hmem j hj))).mp hji
       have hdy : f i ∣ y := by
@@ -168,8 +168,8 @@ neighbourhood keeps them principal, because the ideal cut out on a smaller affin
 image of the ideal cut out on the larger one. -/
 theorem exists_affineOpen_forall_ideal_eq_span {ι : Type*} (s : Finset ι)
     (C : ι → X.IdealSheafData) (hC : ∀ i ∈ s, IsEffectiveCartierDivisor (C i)) (x : X) :
-    ∃ U : X.affineOpens, x ∈ (U.val : Set X) ∧
-      ∃ f : ι → Γ(X, U.val), ∀ i ∈ s, (C i).ideal U = Ideal.span {f i} := by
+    ∃ U : X.affineOpens, x ∈ (U.1 : Set X) ∧
+      ∃ f : ι → Γ(X, U.1), ∀ i ∈ s, (C i).ideal U = Ideal.span {f i} := by
   classical
   induction s using Finset.cons_induction with
   | empty =>
@@ -182,8 +182,8 @@ theorem exists_affineOpen_forall_ideal_eq_span {ι : Type*} (s : Finset ι)
           (hC i (Finset.mem_cons_self ..)) x
       obtain ⟨-, ⟨A, hA, rfl⟩, hxA, hsub⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open
-          (show x ∈ (W.val : Set X) ∩ (V : Set X) from ⟨hxW, hxV⟩)
-          ((W.val : X.Opens).isOpen.inter V.isOpen)
+          (show x ∈ (W.1 : Set X) ∩ (V : Set X) from ⟨hxW, hxV⟩)
+          ((W.1 : X.Opens).isOpen.inter V.isOpen)
       have hAW : (⟨A, hA⟩ : X.affineOpens) ≤ W := fun z hz => (hsub hz).1
       have hAV : (⟨A, hA⟩ : X.affineOpens) ≤ (⟨V, hV⟩ : X.affineOpens) :=
         fun z hz => (hsub hz).2
@@ -216,8 +216,8 @@ omit [IsIntegral X] in
 /-- **Away from its support a sheaf of ideals is the unit ideal.**  The zero locus of the ideal
 cut out on an affine open is the part of the support lying over that open. -/
 theorem ideal_eq_top_of_support_inter_eq_empty (D : X.IdealSheafData) (U : X.affineOpens)
-    (hempty : ((D.support : Closeds X) : Set X) ∩ (U.val : Set X) = ∅) : D.ideal U = ⊤ := by
-  have h1 : (U.property.fromSpec : _ → X) ⁻¹' D.supportSet = ∅ := by
+    (hempty : ((D.support : Closeds X) : Set X) ∩ (U.1 : Set X) = ∅) : D.ideal U = ⊤ := by
+  have h1 : (U.2.fromSpec : _ → X) ⁻¹' D.supportSet = ∅ := by
     have h2 := fromSpec_image_preimage U D.supportSet
     rw [show D.supportSet = ((D.support : Closeds X) : Set X) from rfl, hempty] at h2
     exact Set.image_eq_empty.mp h2
@@ -236,13 +236,13 @@ theorem radical_prod_eq_prod_of_pairwise_ne {ι : Type*} (s : Finset ι)
   classical
   refine le_antisymm ?_ (Scheme.IdealSheafData.le_radical _)
   -- the inequality is local, so it is enough to produce a good chart around every point
-  have key : ∀ x : X, ∃ U : X.affineOpens, x ∈ (U.val : Set X) ∧
+  have key : ∀ x : X, ∃ U : X.affineOpens, x ∈ (U.1 : Set X) ∧
       ((∏ i ∈ s, C i).radical).ideal U ≤ (∏ i ∈ s, C i).ideal U := by
     intro x
     obtain ⟨U, hxU, f, hf⟩ := exists_affineOpen_forall_ideal_eq_span s C hC x
     refine ⟨U, hxU, ?_⟩
-    have : Nonempty U.val := ⟨⟨x, hxU⟩⟩
-    have : IsDomain Γ(X, U.val) := IsIntegral.component_integral U.val
+    have : Nonempty U.1 := ⟨⟨x, hxU⟩⟩
+    have : IsDomain Γ(X, U.1) := IsIntegral.component_integral U.1
     -- each component is the reduced structure on its irreducible support
     have hvan : ∀ i ∈ s, C i = Scheme.IdealSheafData.vanishingIdeal (C i).support := by
       intro i hi
@@ -255,10 +255,10 @@ theorem radical_prod_eq_prod_of_pairwise_ne {ι : Type*} (s : Finset ι)
       exact isIrreducible_support_of_isIntegral_subscheme (C i)
     -- a proper ideal on the chart means the support meets the chart
     have hmeet : ∀ i ∈ s, (C i).ideal U ≠ ⊤ →
-        ((((C i).support : Closeds X) : Set X) ∩ (U.val : Set X)).Nonempty := by
+        ((((C i).support : Closeds X) : Set X) ∩ (U.1 : Set X)).Nonempty := by
       intro i _ hprop
       rcases Set.eq_empty_or_nonempty
-        ((((C i).support : Closeds X) : Set X) ∩ (U.val : Set X)) with hemp | h
+        ((((C i).support : Closeds X) : Set X) ∩ (U.1 : Set X)) with hemp | h
       · exact absurd (ideal_eq_top_of_support_inter_eq_empty (C i) U hemp) hprop
       · exact h
     -- and then it is prime
@@ -270,14 +270,14 @@ theorem radical_prod_eq_prod_of_pairwise_ne {ι : Type*} (s : Finset ι)
     have hsupp : ∀ i ∈ s, ∀ j ∈ s, (C i).ideal U ≠ ⊤ → (C i).ideal U = (C j).ideal U →
         (((C i).support : Closeds X) : Set X) ⊆ (((C j).support : Closeds X) : Set X) := by
       intro i hi j hj hprop heq
-      have hset : (((C i).support : Closeds X) : Set X) ∩ (U.val : Set X) =
-          (((C j).support : Closeds X) : Set X) ∩ (U.val : Set X) := by
+      have hset : (((C i).support : Closeds X) : Set X) ∩ (U.1 : Set X) =
+          (((C j).support : Closeds X) : Set X) ∩ (U.1 : Set X) := by
         rw [show (((C i).support : Closeds X) : Set X) = (C i).supportSet from rfl,
           show (((C j).support : Closeds X) : Set X) = (C j).supportSet from rfl,
           ← fromSpec_image_preimage U (C i).supportSet,
           ← fromSpec_image_preimage U (C j).supportSet,
           preimage_fromSpec_supportSet, preimage_fromSpec_supportSet, heq]
-      have hdense := subset_closure_inter_of_isIrreducible (hirr i hi) (U.val).isOpen
+      have hdense := subset_closure_inter_of_isIrreducible (hirr i hi) (U.1).isOpen
         (hmeet i hi hprop)
       rw [hset] at hdense
       exact hdense.trans (closure_minimal Set.inter_subset_left

@@ -172,7 +172,7 @@ instance guitartExact_constForgetTwoSquare : (constForgetTwoSquare f).GuitartExa
   intro X₂ X₃ g
   have : Nonempty ((constForgetTwoSquare f).StructuredArrowRightwards g) := ⟨canonicalObj g⟩
   exact zigzag_isConnected fun j₁ j₂ ↦
-    (zigzag_canonicalObj j₁).trans (zigzag_symm.symm _ _ (zigzag_canonicalObj j₂))
+    (zigzag_canonicalObj j₁).trans (zigzag_symmetric.symm _ _ (zigzag_canonicalObj j₂))
 
 /-- **Stacks 0DE7.** The direct image of forgetting the degree commutes with base change:
 `ε_{Z₂,*} ∘ c⁻¹ ≅ f⁻¹ ∘ ε_{Z₁,*}` on sheaves of sets, i.e.

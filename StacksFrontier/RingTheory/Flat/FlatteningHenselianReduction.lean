@@ -67,12 +67,12 @@ theorem Algebra.EssFiniteType.exists_finiteType_isLocalization_atPrime (A : Type
     exact hc (Ideal.mem_comap.mpr ((mem_maximalIdeal _).mpr h))
   · obtain ⟨⟨y, t⟩, h⟩ := IsLocalization.surj (Algebra.EssFiniteType.submonoid A B) b
     obtain ⟨y', hy'⟩ := hf y
-    obtain ⟨t', ht'⟩ := hf t.val
+    obtain ⟨t', ht'⟩ := hf t.1
     refine ⟨⟨Ideal.Quotient.mk _ y', ⟨Ideal.Quotient.mk _ t', fun hm => ?_⟩⟩, ?_⟩
     · have hm' : algebraMap _ B (Ideal.Quotient.mk (RingHom.ker ψ) t') ∈ maximalIdeal B := hm
       rw [hψ', hmk, ht'] at hm'
-      exact (mem_maximalIdeal _).mp hm' t.property
-    · change b * ψ' (Ideal.Quotient.mk _ t') = ψ' (Ideal.Quotient.mk _ y')
+      exact (mem_maximalIdeal _).mp hm' t.2
+    · show b * ψ' (Ideal.Quotient.mk _ t') = ψ' (Ideal.Quotient.mk _ y')
       rwa [hmk, hmk, ht', hy']
   · exact ⟨1, by rw [Ideal.kerLiftAlg_injective ψ h]⟩
 
@@ -105,7 +105,7 @@ theorem Module.exists_finite_isLocalizedModule {C : Type u} [CommRing C] {B : Ty
     obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples P Finset.univ c
     choose d hd using fun i => hb i (Finset.mem_univ i)
     refine ⟨⟨Submodule.Quotient.mk (Finsupp.equivFunOnFinite.symm d), b⟩, ?_⟩
-    change (b : C) • y = φ (Finsupp.equivFunOnFinite.symm d)
+    show (b : C) • y = φ (Finsupp.equivFunOnFinite.symm d)
     rw [← hc, Finset.smul_sum, Finsupp.linearCombination_apply, Finsupp.sum_fintype _ _
       (fun i => zero_smul C (m i))]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -187,7 +187,7 @@ theorem Module.FlatAtPointSituation.exists_devissage_isFlatAtPrimesAbove
       simp only [RingHom.comp_apply] at hcomm
       calc ((algebraMap S.A C).comp eR.toRingHom).comp (algebraMap E.R' L) y
           = algebraMap C₀ C (algebraMap S.A C₀ (σ y)) := by
-            change algebraMap S.A C (eR (algebraMap E.R' L y)) = _
+            show algebraMap S.A C (eR (algebraMap E.R' L y)) = _
             rw [heR]
             rfl
         _ = algebraMap E.S' C (algebraMap E.R' E.S' (algebraMap S.A E.R' (σ y))) := by

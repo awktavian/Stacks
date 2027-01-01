@@ -33,8 +33,7 @@ Lemma 01V0 in derivation form — and whose comparison `Φ` is
 
 ## How it is proved
 
-By `PresheafOfModulesOfCommRing.Derivation.ext` the identity is one of values over the Zariski opens
-`W` of
+By `PresheafOfModules.Derivation.ext` the identity is one of values over the Zariski opens `W` of
 the scheme `U`, and both sides are then read by existing lemmas:
 
 * the left-hand side is `Φ` on sections over `W`,
@@ -104,8 +103,7 @@ site of `yoneda.obj U'` against the structure sheaf of the small étale site of 
 across `AlgebraicGeometry.Space.representedSmallEtaleEquivalence` — is the expensive type check
 here, and it has to happen once rather than once per factor.  Composing
 `AlgebraicGeometry.Space.schemeZariskiDerivationEquiv_d` with
-`PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply` *at the concrete open and section of the
-square*
+`PresheafOfModules.Derivation.postcomp_d_apply` *at the concrete open and section of the square*
 exhausts the 200000-heartbeat budget at `whnf`; the same composition at a variable open and a
 variable section (`AlgebraicGeometry.Space.schemeZariskiDerivationEquiv_postcomp_d`) costs a
 fraction of it, and the concrete instance is then an instantiation rather than a unification.
@@ -288,9 +286,8 @@ This is `Equiv.apply_symm_apply` for the `Equiv.ofBijective` built from the univ
 `AlgebraicGeometry.Space.schemeZariskiDerivationEquiv` followed by the `.symm` of that
 `Equiv.ofBijective`, so its value is a `Function.surjInv` and nothing reduces through it. -/
 theorem postcomp_schemeZariskiHomEquiv {T T' : BigFppfOver B S hS} (α : T ⟶ T')
-    (G : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property)
-    (D : PresheafOfModulesOfCommRing.Derivation' G.val
-      (structureSharpInverseImage B S hS (schemeSpaceMap α)).hom) :
+    (G : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)
+    (D : G.val.Derivation' (structureSharpInverseImage B S hS (schemeSpaceMap α)).hom) :
     (Scheme.Hom.universalRelativeDerivation
           (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
             α.left)).postcomp (schemeZariskiHomEquiv B S hS α G D).val =
@@ -307,15 +304,14 @@ variable {V V' : BigFppfOver B S hS} (r : U ⟶ V) (r' : U' ⟶ V') (l : V' ⟶ 
 functions of the open subscheme `W`.
 
 This is `AlgebraicGeometry.Space.schemeZariskiDerivationEquiv_d` and
-`PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply` composed, and it is kept in a declaration
-of its
+`PresheafOfModules.Derivation.postcomp_d_apply` composed, and it is kept in a declaration of its
 own **at a variable open and a variable section**: that is where the sections of the structure
 sheaf of the small étale site of `yoneda.obj U'` over `inverse_{U'}(W)` are reconciled with the
 sections of the structure sheaf of the small étale site of the scheme `U'` over `W`, and the same
 composition carried out at the concrete open and section of the square exhausts the heartbeat
 budget. -/
 theorem schemeZariskiDerivationEquiv_postcomp_d
-    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property)
+    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2)
     (g : sheafOfDifferentials B S hS (schemeSpaceMap r') ⟶ C)
     (W : ((BigFppfOver.toScheme B S hS).obj U').Opens)
     (b : Γ((BigFppfOver.toScheme B S hS).obj U', W)) :
@@ -329,7 +325,7 @@ theorem schemeZariskiDerivationEquiv_postcomp_d
             ((BigFppfOver.toScheme B S hS).obj U') U'.left.property).hom.app (op W)).hom b)) := by
   refine Eq.trans (schemeZariskiDerivationEquiv_d B S hS r' C
     ((universalDerivation B S hS (schemeSpaceMap r')).postcomp g.val) b) ?_
-  exact PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply
+  exact PresheafOfModules.Derivation.postcomp_d_apply
     (universalDerivation B S hS (schemeSpaceMap r')) g.val _
 
 /-- **The right-hand vertical and the top horizontal of the square, on sections over an open `W`
@@ -346,7 +342,7 @@ theorem restrictRelativeDerivation_schemeZariskiHomEquiv_d
         _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) r.left =
       _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) r'.left ≫
         _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) l.left)
-    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property)
+    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2)
     (g : sheafOfDifferentials B S hS (schemeSpaceMap r') ⟶ C)
     (W : ((BigFppfOver.toScheme B S hS).obj U).Opens)
     (a : Γ((BigFppfOver.toScheme B S hS).obj U, W)) :
@@ -373,12 +369,12 @@ theorem restrictRelativeDerivation_schemeZariskiHomEquiv_d
   refine Eq.trans (Scheme.Hom.restrictRelativeDerivation_d
     (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) k.left) _ _ _ hs
     _ _ W a) ?_
-  refine Eq.trans (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply
+  refine Eq.trans (PresheafOfModules.Derivation.postcomp_d_apply
     (Scheme.Hom.universalRelativeDerivation
       (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) r'.left))
     (schemeZariskiHomEquiv B S hS r' C
       ((universalDerivation B S hS (schemeSpaceMap r')).postcomp g.val)).val _).symm ?_
-  refine Eq.trans (PresheafOfModulesOfCommRing.Derivation.congr_d
+  refine Eq.trans (PresheafOfModules.Derivation.congr_d
     (postcomp_schemeZariskiHomEquiv B S hS r' C
       ((universalDerivation B S hS (schemeSpaceMap r')).postcomp g.val)) _) ?_
   exact schemeZariskiDerivationEquiv_postcomp_d B S hS r' C g
@@ -390,9 +386,8 @@ theorem restrictRelativeDerivation_schemeZariskiHomEquiv_d
 Stated with the morphism, the module and the derivation all variables, which is what makes it
 affordable where the morphism is `Φ`. -/
 theorem schemeZariskiDerivationEquiv_postcomp_val_d {T T' : BigFppfOver B S hS} (α : T ⟶ T')
-    (G : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property)
-    (D : PresheafOfModulesOfCommRing.Derivation' G.val
-      (structureSharpInverseImage B S hS (schemeSpaceMap α)).hom)
+    (G : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)
+    (D : G.val.Derivation' (structureSharpInverseImage B S hS (schemeSpaceMap α)).hom)
     {N : ((BigFppfOver.toScheme B S hS).obj T).Modules}
     (ψ : (_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
           ((BigFppfOver.toScheme B S hS).obj T) T.left.property).obj
@@ -406,23 +401,22 @@ theorem schemeZariskiDerivationEquiv_postcomp_val_d {T T' : BigFppfOver B S hS} 
               ((BigFppfOver.toScheme B S hS).obj T) T.left.property).obj W)))
           (((_root_.AlgebraicGeometry.SmallEtale.commRingStructureMap (associatedBigEtaleSite B)
             ((BigFppfOver.toScheme B S hS).obj T) T.left.property).hom.app (op W)).hom a)) := by
-  refine Eq.trans (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply
+  refine Eq.trans (PresheafOfModules.Derivation.postcomp_d_apply
     (schemeZariskiDerivationEquiv B S hS α G D) ψ.val a) ?_
   exact congrArg _ (schemeZariskiDerivationEquiv_d B S hS α G D a)
 
 /-- **Restriction past a morphism out of the sheaf of differentials and past the universal
 derivation.**  Naturality of the morphism moves the restriction inside, and a derivation commutes
-with restriction (`PresheafOfModulesOfCommRing.Derivation.d_map`), so the restriction lands on the
-regular
+with restriction (`PresheafOfModules.Derivation.d_map`), so the restriction lands on the regular
 function.  Stated with the morphism of the small étale site and the section variables. -/
 theorem map_hom_app_universalDerivation_d {X Y : AlgebraicSpaces B S hS} (p' : X ⟶ Y)
-    (C : Modules.{u, u} B S hS X.obj X.property) (g : sheafOfDifferentials B S hS p' ⟶ C)
-    {A₁ A₂ : SmallEtale B S hS X.obj} (m : A₁ ⟶ A₂)
-    (x : (structurePresheaf B S hS X.obj).obj (op A₂)) :
+    (C : Modules.{u, u} B S hS X.1 X.2) (g : sheafOfDifferentials B S hS p' ⟶ C)
+    {A₁ A₂ : SmallEtale B S hS X.1} (m : A₁ ⟶ A₂)
+    (x : (structurePresheaf B S hS X.1).obj (op A₂)) :
     (C.val.map m.op).hom ((g.val.app (op A₂)).hom
         ((universalDerivation B S hS p').d x)) =
       (g.val.app (op A₁)).hom ((universalDerivation B S hS p').d
-        (((structurePresheaf B S hS X.obj).map m.op).hom x)) := by
+        (((structurePresheaf B S hS X.1).map m.op).hom x)) := by
   refine Eq.trans (PresheafOfModules.naturality_apply g.val m.op
     ((universalDerivation B S hS p').d x)).symm ?_
   exact congrArg (g.val.app (op A₁)).hom
@@ -432,11 +426,11 @@ theorem map_hom_app_universalDerivation_d {X Y : AlgebraicSpaces B S hS} (p' : X
 along the cartesian projection, which is the form
 `AlgebraicGeometry.Space.modulePushforwardChartIso_restrictDerivation_d` produces. -/
 theorem chartPullback_chartBaseChangeArrow_apply {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
     (t : (structureSetSheaf B S hS Y).obj.obj (op V)) :
     chartPullback B S hS f V (chartBaseChangeArrow B S hS f hf V) t =
       (forget CommRingCat.{u}).map (Scheme.Γ.map
-        ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op) t := by
+        ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op) t := by
   rw [chartPullback, chartBaseChangeMap_chartBaseChangeArrow]
   rfl
 
@@ -456,18 +450,18 @@ theorem representedSquareOpensNat_gammaPullback
     _root_.AlgebraicGeometry.SmallEtale.pullbackSection (associatedBigEtaleSite B)
         U'.left.property
         (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) k.left) W a =
-      ((structurePresheaf B S hS (schemeSpace U').obj).map
+      ((structurePresheaf B S hS (schemeSpace U').1).map
         (representedSquareOpensNat B S hS k (relativelyRepresentable_yoneda_map B S hS k) W).op).hom
         ((forget CommRingCat.{u}).map (Scheme.Γ.map
           ((BigFppfOver.toScheme B S hS).map
             ((relativelyRepresentable_yoneda_map B S hS k).snd
               ((representedSmallEtaleEquivalence B S hS U).inverse.obj
       ((_root_.AlgebraicGeometry.SmallEtale.opensToSmallEtale (associatedBigEtaleSite B)
-        ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj W)).obj.hom)).op)
+        ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj W)).1.hom)).op)
           (((_root_.AlgebraicGeometry.SmallEtale.commRingStructureMap (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U) U.left.property).hom.app (op W)).hom a)) :=
   Eq.trans (representedSquareOpensNat_chartPullback B S hS k W a).symm
-    (congrArg ((structurePresheaf B S hS (schemeSpace U').obj).map
+    (congrArg ((structurePresheaf B S hS (schemeSpace U').1).map
       (representedSquareOpensNat B S hS k
         (relativelyRepresentable_yoneda_map B S hS k) W).op).hom
       (chartPullback_chartBaseChangeArrow_apply B S hS (schemeSpaceMap k)
@@ -492,10 +486,10 @@ theorem representedSquareChartComparison_restrictDerivation_d
     {V V' : BigFppfOver B S hS} (r : U ⟶ V) (r' : U' ⟶ V') (l : V' ⟶ V)
     (hkr : representedSpaceMap B S hS k ≫ schemeSpaceMap r =
       schemeSpaceMap r' ≫ schemeSpaceMap l)
-    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property)
+    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2)
     (g : sheafOfDifferentials B S hS (schemeSpaceMap r') ⟶ C)
-    (T : SmallEtale B S hS (schemeSpace U).obj)
-    (t : (structurePresheaf B S hS (schemeSpace U).obj).obj (op T)) :
+    (T : SmallEtale B S hS (schemeSpace U).1)
+    (t : (structurePresheaf B S hS (schemeSpace U).1).obj (op T)) :
     (representedSquareChartComparison B S hS k
           (relativelyRepresentable_yoneda_map B S hS k) C).val.app (op T)
         ((restrictDerivation B S hS (representedSpaceMap B S hS k) (schemeSpaceMap r)
@@ -505,7 +499,7 @@ theorem representedSquareChartComparison_restrictDerivation_d
         ((universalDerivation B S hS (schemeSpaceMap r')).d
           ((forget CommRingCat.{u}).map (Scheme.Γ.map
             ((BigFppfOver.toScheme B S hS).map
-              ((relativelyRepresentable_yoneda_map B S hS k).snd T.obj.hom)).op) t)) := by
+              ((relativelyRepresentable_yoneda_map B S hS k).snd T.1.hom)).op) t)) := by
   refine Eq.trans (congrArg (fun m ↦ m.val.app (op T)
       ((restrictDerivation B S hS (representedSpaceMap B S hS k) (schemeSpaceMap r)
         (schemeSpaceMap r') (schemeSpaceMap l) hkr C g).d t))
@@ -528,23 +522,23 @@ reconciliations here off the concrete instance of the square. -/
 theorem representedSquareChartComparison_restrict_restrictDerivation_d
     (hkr : representedSpaceMap B S hS k ≫ schemeSpaceMap r =
       schemeSpaceMap r' ≫ schemeSpaceMap l)
-    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property)
+    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2)
     (g : sheafOfDifferentials B S hS (schemeSpaceMap r') ⟶ C)
-    (T : SmallEtale B S hS (schemeSpace U).obj)
-    {A : SmallEtale B S hS (schemeSpace U').obj}
+    (T : SmallEtale B S hS (schemeSpace U).1)
+    {A : SmallEtale B S hS (schemeSpace U').1}
     (m : A ⟶ (smallBaseChange B S hS (representedSpaceMap B S hS k)
       (relativelyRepresentable_yoneda_map B S hS k)).obj T)
-    (t : (structurePresheaf B S hS (schemeSpace U).obj).obj (op T)) :
+    (t : (structurePresheaf B S hS (schemeSpace U).1).obj (op T)) :
     C.val.map m.op
         ((representedSquareChartComparison B S hS k
             (relativelyRepresentable_yoneda_map B S hS k) C).val.app (op T)
           ((restrictDerivation B S hS (representedSpaceMap B S hS k) (schemeSpaceMap r)
             (schemeSpaceMap r') (schemeSpaceMap l) hkr C g).d t)) =
       (g.val.app (op A)).hom ((universalDerivation B S hS (schemeSpaceMap r')).d
-        (((structurePresheaf B S hS (schemeSpace U').obj).map m.op).hom
+        (((structurePresheaf B S hS (schemeSpace U').1).map m.op).hom
           ((forget CommRingCat.{u}).map (Scheme.Γ.map
             ((BigFppfOver.toScheme B S hS).map
-              ((relativelyRepresentable_yoneda_map B S hS k).snd T.obj.hom)).op) t))) := by
+              ((relativelyRepresentable_yoneda_map B S hS k).snd T.1.hom)).op) t))) := by
   refine Eq.trans (congrArg (fun y ↦ C.val.map m.op y)
     (representedSquareChartComparison_restrictDerivation_d B S hS k r r' l hkr C g T t)) ?_
   exact map_hom_app_universalDerivation_d B S hS (schemeSpaceMap r') C g m _
@@ -567,7 +561,7 @@ already accounts for most of it. -/
 theorem representedSquareComparison_postcomp_d
     (hkr : representedSpaceMap B S hS k ≫ schemeSpaceMap r =
       schemeSpaceMap r' ≫ schemeSpaceMap l)
-    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property)
+    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2)
     (g : sheafOfDifferentials B S hS (schemeSpaceMap r') ⟶ C)
     (W : ((BigFppfOver.toScheme B S hS).obj U).Opens)
     (a : Γ((BigFppfOver.toScheme B S hS).obj U, W)) :
@@ -583,7 +577,7 @@ theorem representedSquareComparison_postcomp_d
             (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
               k.left ⁻¹ᵁ W))))).hom
         ((universalDerivation B S hS (schemeSpaceMap r')).d
-          (((structurePresheaf B S hS (schemeSpace U').obj).map
+          (((structurePresheaf B S hS (schemeSpace U').1).map
             (representedSquareOpensNat B S hS k
               (relativelyRepresentable_yoneda_map B S hS k) W).op).hom
             ((forget CommRingCat.{u}).map (Scheme.Γ.map
@@ -591,7 +585,7 @@ theorem representedSquareComparison_postcomp_d
               ((relativelyRepresentable_yoneda_map B S hS k).snd
                 ((representedSmallEtaleEquivalence B S hS U).inverse.obj
       ((_root_.AlgebraicGeometry.SmallEtale.opensToSmallEtale (associatedBigEtaleSite B)
-        ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj W)).obj.hom)).op)
+        ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj W)).1.hom)).op)
           (((_root_.AlgebraicGeometry.SmallEtale.commRingStructureMap (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U) U.left.property).hom.app (op W)).hom a)))) := by
   refine Eq.trans (schemeZariskiDerivationEquiv_postcomp_val_d B S hS r
@@ -626,7 +620,7 @@ over `inverse_{U'}(k⁻¹W)` with the sections of the structure sheaf of the sma
 scheme `U'` over `k⁻¹W` costs a sizeable fraction of it at this concrete object, and
 `AlgebraicGeometry.Space.representedSquareComparison_postcomp_d` has already spent the rest. -/
 theorem universalDerivation_d_representedSquareOpensNat (r' : U' ⟶ V')
-    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property)
+    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2)
     (g : sheafOfDifferentials B S hS (schemeSpaceMap r') ⟶ C)
     (W : ((BigFppfOver.toScheme B S hS).obj U).Opens)
     (a : Γ((BigFppfOver.toScheme B S hS).obj U, W)) :
@@ -636,7 +630,7 @@ theorem universalDerivation_d_representedSquareOpensNat (r' : U' ⟶ V')
             (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
               k.left ⁻¹ᵁ W))))).hom
         ((universalDerivation B S hS (schemeSpaceMap r')).d
-          (((structurePresheaf B S hS (schemeSpace U').obj).map
+          (((structurePresheaf B S hS (schemeSpace U').1).map
             (representedSquareOpensNat B S hS k
               (relativelyRepresentable_yoneda_map B S hS k) W).op).hom
             ((forget CommRingCat.{u}).map (Scheme.Γ.map
@@ -644,7 +638,7 @@ theorem universalDerivation_d_representedSquareOpensNat (r' : U' ⟶ V')
               ((relativelyRepresentable_yoneda_map B S hS k).snd
                 ((representedSmallEtaleEquivalence B S hS U).inverse.obj
       ((_root_.AlgebraicGeometry.SmallEtale.opensToSmallEtale (associatedBigEtaleSite B)
-        ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj W)).obj.hom)).op)
+        ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj W)).1.hom)).op)
           (((_root_.AlgebraicGeometry.SmallEtale.commRingStructureMap (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U) U.left.property).hom.app (op W)).hom a)))) =
       (g.val.app (op ((representedSmallEtaleEquivalence B S hS U').inverse.obj
@@ -679,7 +673,7 @@ theorem representedSquareDerivation_restrictRelativeDerivation_d
         _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) r.left =
       _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) r'.left ≫
         _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) l.left)
-    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property)
+    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2)
     (g : sheafOfDifferentials B S hS (schemeSpaceMap r') ⟶ C)
     (W : ((BigFppfOver.toScheme B S hS).obj U).Opens)
     (a : Γ((BigFppfOver.toScheme B S hS).obj U, W)) :
@@ -712,7 +706,7 @@ derivations along the morphism of schemes underlying `k` — Morphisms, Lemma 01
 form — applied to the morphism out of `Ω_{U'/V'}` attached to `g` by
 `AlgebraicGeometry.Space.schemeZariskiHomEquiv`.
 
-By `PresheafOfModulesOfCommRing.Derivation.ext` this is the identity of values
+By `PresheafOfModules.Derivation.ext` this is the identity of values
 `AlgebraicGeometry.Space.representedSquareDerivation_restrictRelativeDerivation_d` over the
 Zariski opens of `U`.
 
@@ -728,7 +722,7 @@ theorem representedSquareDerivation_restrictRelativeDerivation
         _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) r.left =
       _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) r'.left ≫
         _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) l.left)
-    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property)
+    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2)
     (g : sheafOfDifferentials B S hS (schemeSpaceMap r') ⟶ C) :
     (schemeZariskiDerivationEquiv B S hS r
             ((modulePushforward B S hS (representedSpaceMap B S hS k)).obj C)
@@ -745,7 +739,7 @@ theorem representedSquareDerivation_restrictRelativeDerivation
           ((representedModuleRestriction B S hS U').obj C))
         (schemeZariskiHomEquiv B S hS r' C
           ((universalDerivation B S hS (schemeSpaceMap r')).postcomp g.val)) :=
-  PresheafOfModulesOfCommRing.Derivation.ext (funext fun W ↦ AddMonoidHom.ext fun a ↦
+  PresheafOfModules.Derivation.ext (funext fun W ↦ AddMonoidHom.ext fun a ↦
     representedSquareDerivation_restrictRelativeDerivation_d B S hS k r r' l hkr hs C g W.unop a)
 
 
@@ -766,7 +760,7 @@ theorem representedSquareDerivation_restrictRelativeDerivation_schemeSpace
         _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) r.left =
       _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) r'.left ≫
         _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) l.left)
-    (C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property)
+    (C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2)
     (g : sheafOfDifferentials B S hS (schemeSpaceMap r') ⟶ C) :
     (schemeZariskiDerivationEquiv B S hS r
             ((modulePushforward B S hS (schemeSpaceMap k)).obj C)

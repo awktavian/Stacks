@@ -237,7 +237,7 @@ theorem chartLocalApp_apply (hf : f ∈ 𝒜 e) (he : 0 < e) (n : ℤ)
       (chartSectionsIso 𝒜 (ψ.pushLaurent n) hf he).hom z)
     (chartRestrictHom_app_top 𝒜 ψ hf he n
       ((chartSectionsIso 𝒜 (twistM 𝒜 n) hf he).inv s))) ?_
-  change (chartSectionsIso 𝒜 (ψ.pushLaurent n) hf he).hom
+  show (chartSectionsIso 𝒜 (ψ.pushLaurent n) hf he).hom
       ((chartSectionsIso 𝒜 (ψ.pushLaurent n) hf he).inv
         ((ψ.chartTargetIso n f).inv
           (intChartSectionHom ψ hf (ψ.chartOpen_eq hf he).le he n
@@ -361,7 +361,7 @@ theorem intChartSection_res {e d' : ℕ} {f X : A} (hf : f ∈ 𝒜 e) (he : 0 <
     rw [← Localization.mk_one_eq_algebraMap, LocalizedModule.mk_smul_mk, one_mul, smul_eq_mul]
   rw [hsm] at hcan
   obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.1 hcan
-  obtain ⟨m, hm⟩ := u.property
+  obtain ⟨m, hm⟩ := u.2
   simp only [Submonoid.smul_def, smul_eq_mul, OneMemClass.coe_one, one_mul] at hu
   rw [← hm] at hu
   rw [Stacks.AlgebraicGeometry.ProjChartGradedDivision.map_intChartSection]
@@ -495,16 +495,16 @@ abbrev Idx : Type u := {p : (m : ℕ) × ↥(𝒜 m) // 0 < p.1}
 
 /-- The affine chart of a member of the cover. -/
 abbrev chartSpec (p : Idx 𝒜) : Scheme.{u} :=
-  Spec (CommRingCat.of (HomogeneousLocalization.Away 𝒜 (p.val.2 : A)))
+  Spec (CommRingCat.of (HomogeneousLocalization.Away 𝒜 (p.1.2 : A)))
 
 /-- The open immersion of the chart of a member of the cover. -/
 abbrev chartIncl (p : Idx 𝒜) : chartSpec 𝒜 p ⟶ AlgebraicGeometry.Proj 𝒜 :=
-  AlgebraicGeometry.Proj.awayι 𝒜 (p.val.2 : A) p.val.2.property p.property
+  AlgebraicGeometry.Proj.awayι 𝒜 (p.1.2 : A) p.1.2.2 p.2
 
 /-- The product of two members of the cover, again a member. -/
 abbrev prodIdx (p q : Idx 𝒜) : Idx 𝒜 :=
-  ⟨⟨p.val.1 + q.val.1, ⟨(p.val.2 : A) * (q.val.2 : A),
-    SetLike.mul_mem_graded p.val.2.property q.val.2.property⟩⟩, Nat.add_pos_left p.property _⟩
+  ⟨⟨p.1.1 + q.1.1, ⟨(p.1.2 : A) * (q.1.2 : A),
+    SetLike.mul_mem_graded p.1.2.2 q.1.2.2⟩⟩, Nat.add_pos_left p.2 _⟩
 
 /-- One member of the cover refines another when its chart factors through the other's. -/
 def Refines (p q : Idx 𝒜) : Prop :=
@@ -513,18 +513,14 @@ def Refines (p q : Idx 𝒜) : Prop :=
 
 /-- A member of the cover whose element is `p * q` is refined by the chart of `p`: the chart of the
 product factors through the chart of `p` by the open immersion `Spec (awayMap)`. -/
-private theorem refines_of_mul_eq (p q r : Idx 𝒜) (hx : (r.val.2 : A) = (p.val.2 : A) *
-    (q.val.2 : A)) :
+private theorem refines_of_mul_eq (p q r : Idx 𝒜) (hx : (r.1.2 : A) = (p.1.2 : A) * (q.1.2 : A)) :
     Refines 𝒜 p r := by
-  refine ⟨Spec.map
-      (CommRingCat.ofHom (HomogeneousLocalization.awayMap 𝒜 q.val.2.property hx)), ?_, ?_⟩
-  · have h :=
-      AlgebraicGeometry.Proj.SpecMap_awayMap_awayι 𝒜 p.val.2.property p.property q.val.2.property hx
+  refine ⟨Spec.map (CommRingCat.ofHom (HomogeneousLocalization.awayMap 𝒜 q.1.2.2 hx)), ?_, ?_⟩
+  · have h := AlgebraicGeometry.Proj.SpecMap_awayMap_awayι 𝒜 p.1.2.2 p.2 q.1.2.2 hx
     have : IsOpenImmersion (Spec.map (CommRingCat.ofHom (HomogeneousLocalization.awayMap 𝒜
-        q.val.2.property hx)) ≫ chartIncl 𝒜 p) := h ▸ inferInstance
+        q.1.2.2 hx)) ≫ chartIncl 𝒜 p) := h ▸ inferInstance
     exact AlgebraicGeometry.IsOpenImmersion.of_comp _ (chartIncl 𝒜 p)
-  · exact AlgebraicGeometry.Proj.SpecMap_awayMap_awayι 𝒜 p.val.2.property p.property
-      q.val.2.property hx
+  · exact AlgebraicGeometry.Proj.SpecMap_awayMap_awayι 𝒜 p.1.2.2 p.2 q.1.2.2 hx
 
 /-- The product member `prodIdx 𝒜 p q` refines `p`: the chart of the product factors through the
 chart of `p` by an open immersion. -/
@@ -539,8 +535,8 @@ theorem refines_prodIdx_right (p q : Idx 𝒜) : Refines 𝒜 q (prodIdx 𝒜 p 
 /-- **The standard opens of the homogeneous elements of positive degree cover `Proj 𝒜`.** -/
 theorem iSup_chartIncl_image_eq_top :
     ⨆ p : Idx 𝒜, chartIncl 𝒜 p ''ᵁ (⊤ : (chartSpec 𝒜 p).Opens) = ⊤ := by
-  refine Eq.trans (iSup_congr fun p => awayι_image_top 𝒜 p.val.2.property p.property) ?_
-  refine AlgebraicGeometry.Proj.iSup_basicOpen_eq_top 𝒜 (fun p : Idx 𝒜 => (p.val.2 : A)) ?_
+  refine Eq.trans (iSup_congr fun p => awayι_image_top 𝒜 p.1.2.2 p.2) ?_
+  refine AlgebraicGeometry.Proj.iSup_basicOpen_eq_top 𝒜 (fun p : Idx 𝒜 => (p.1.2 : A)) ?_
   classical
   intro z hz
   rw [← DirectSum.sum_support_decompose 𝒜 z]
@@ -554,7 +550,7 @@ theorem iSup_chartIncl_image_eq_top :
 /-- The chart datum of `θ` in degree `n` at a member of the cover. -/
 abbrev chartTheta (p : Idx 𝒜) (n : ℤ) :
     (twistM 𝒜 n).restrict (chartIncl 𝒜 p) ⟶ (ψ.pushLaurent n).restrict (chartIncl 𝒜 p) :=
-  chartRestrictHom 𝒜 ψ p.val.2.property p.property n
+  chartRestrictHom 𝒜 ψ p.1.2.2 p.2 n
 
 /-- **The chart data agree wherever two members of the cover see the same open.** -/
 theorem localApp_chartTheta_eq (n : ℤ) (p q : Idx 𝒜) (W₁ : (chartSpec 𝒜 p).Opens)
@@ -573,15 +569,12 @@ theorem localApp_chartTheta_eq (n : ℤ) (p q : Idx 𝒜) (W₁ : (chartSpec �
     refine le_trans ?_ (le_iSup
       (fun _ : PUnit.{u + 1} => chartIncl 𝒜 (prodIdx 𝒜 r r') ''ᵁ
         (⊤ : (chartSpec 𝒜 (prodIdx 𝒜 r r')).Opens)) PUnit.unit)
-    rw [awayι_image_top 𝒜 r.val.2.property r.property,
-        awayι_image_top 𝒜 r'.val.2.property r'.property,
-      awayι_image_top 𝒜 (prodIdx 𝒜 r r').val.2.property (prodIdx 𝒜 r r').property]
-    exact (AlgebraicGeometry.Proj.basicOpen_mul 𝒜 (r.val.2 : A) (r'.val.2 : A)).ge
+    rw [awayι_image_top 𝒜 r.1.2.2 r.2, awayι_image_top 𝒜 r'.1.2.2 r'.2,
+      awayι_image_top 𝒜 (prodIdx 𝒜 r r').1.2.2 (prodIdx 𝒜 r r').2]
+    exact (AlgebraicGeometry.Proj.basicOpen_mul 𝒜 (r.1.2 : A) (r'.1.2 : A)).ge
   · rintro r r' ⟨k, hk, hkeq⟩ V' W' W'' e₁ e₂
     exact localApp_eq_of_nested (chartIncl 𝒜 r) k hkeq _ _
-      (fun _ _ e e' =>
-          nested_localApp_eq 𝒜 ψ r.val.2.property r.property r'.val.2.property r'.property n e
-          e') e₁ e₂
+      (fun _ _ e e' => nested_localApp_eq 𝒜 ψ r.1.2.2 r.2 r'.1.2.2 r'.2 n e e') e₁ e₂
 
 /-- **The degreewise component of `θ`, in its pushforward form**: the unique morphism
 `𝒪_X(n) ⟶ (r_{L, ψ})_*(L ^⊗ n|_{U(ψ)})` restricting on each standard open to the chart datum. -/
@@ -608,20 +601,19 @@ theorem restrictFunctor_map_pushTheta (n : ℤ) (p : Idx 𝒜) :
 /-- **The degree-`n` component of `θ` acts on the sections over `D₊(f)` by the chart
 comparison of the tag.** -/
 theorem pushTheta_app_basicOpen (n : ℤ) (p : Idx 𝒜)
-    (s : Γ(twistM 𝒜 n, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))) :
-    (pushTheta 𝒜 ψ n).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) s
-      = (ψ.chartTargetIso n (p.val.2 : A)).inv
-          (intChartSection ψ p.val.2.property (ψ.chartOpen_eq p.val.2.property p.property).le
-              p.property n
-            (sectionsTwistEquivGradedPiece 𝒜 p.val.2.property p.property n s)) := by
+    (s : Γ(twistM 𝒜 n, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))) :
+    (pushTheta 𝒜 ψ n).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) s
+      = (ψ.chartTargetIso n (p.1.2 : A)).inv
+          (intChartSection ψ p.1.2.2 (ψ.chartOpen_eq p.1.2.2 p.2).le p.2 n
+            (sectionsTwistEquivGradedPiece 𝒜 p.1.2.2 p.2 n s)) := by
   have h1 := Stacks.AlgebraicGeometry.ModuleHomGlue.localApp_restrictFunctor_map
-    (chartIncl 𝒜 p) (pushTheta 𝒜 ψ n) (awayι_image_top 𝒜 p.val.2.property p.property)
+    (chartIncl 𝒜 p) (pushTheta 𝒜 ψ n) (awayι_image_top 𝒜 p.1.2.2 p.2)
   rw [restrictFunctor_map_pushTheta] at h1
   exact Eq.trans (congrArg
-    (fun φ : Γ(twistM 𝒜 n, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) ⟶
-        Γ(ψ.pushLaurent n, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) =>
+    (fun φ : Γ(twistM 𝒜 n, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) ⟶
+        Γ(ψ.pushLaurent n, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) =>
       ConcreteCategory.hom φ s) h1.symm)
-    (chartLocalApp_apply 𝒜 ψ p.val.2.property p.property n s)
+    (chartLocalApp_apply 𝒜 ψ p.1.2.2 p.2 n s)
 
 end Glue
 
@@ -711,36 +703,35 @@ theorem target_mul_apply (i k : ℤ) (f : A)
 
 /-- **`θ` is multiplicative on the sections over a standard open.** -/
 theorem pushTheta_mul_basicOpen (i k : ℤ) (p : Idx 𝒜)
-    (x : Γ(twistM 𝒜 i, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)))
-    (y : Γ(twistM 𝒜 k, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))) :
-    (pushTheta 𝒜 ψ (i + k)).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))
+    (x : Γ(twistM 𝒜 i, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)))
+    (y : Γ(twistM 𝒜 k, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))) :
+    (pushTheta 𝒜 ψ (i + k)).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))
         (((Stacks.AlgebraicGeometry.ProjConeTwist.integerTwistAlgebra 𝒜).mul i k).app
-          (op (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))) x y)
+          (op (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))) x y)
       = ((Stacks.RingedSpace.pushforwardAlgebra ψ.glued.toLRSHom.toShHom
             (laurentRestrict 𝒜 ψ)).mul i k).app
-          (op (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)))
-          ((pushTheta 𝒜 ψ i).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) x)
-          ((pushTheta 𝒜 ψ k).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) y) := by
-  have hval : ∀ (m : ℤ) (z : Γ(twistM 𝒜 m, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))),
-      (pushTheta 𝒜 ψ m).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) z
-        = intChartSection ψ p.val.2.property (ψ.chartOpen_eq p.val.2.property
-            p.property).le p.property m
-            (sectionsTwistEquivGradedPiece 𝒜 p.val.2.property p.property m z) :=
+          (op (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)))
+          ((pushTheta 𝒜 ψ i).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) x)
+          ((pushTheta 𝒜 ψ k).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) y) := by
+  have hval : ∀ (m : ℤ) (z : Γ(twistM 𝒜 m, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))),
+      (pushTheta 𝒜 ψ m).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) z
+        = intChartSection ψ p.1.2.2 (ψ.chartOpen_eq p.1.2.2 p.2).le p.2 m
+            (sectionsTwistEquivGradedPiece 𝒜 p.1.2.2 p.2 m z) :=
     fun m z => Eq.trans (pushTheta_app_basicOpen 𝒜 ψ m p z)
-      (chartTargetIso_inv_apply 𝒜 ψ m (p.val.2 : A) _)
+      (chartTargetIso_inv_apply 𝒜 ψ m (p.1.2 : A) _)
   refine Eq.trans (Eq.trans (hval (i + k) _)
-    (Stacks.AlgebraicGeometry.ProjChartGradedDivision.intChartSection_mul ψ p.val.2.property
-      (ψ.chartOpen_eq p.val.2.property p.property).le p.property i k
-      (sectionsTwistEquivGradedPiece 𝒜 p.val.2.property p.property i x)
-      (sectionsTwistEquivGradedPiece 𝒜 p.val.2.property p.property k y) _
+    (Stacks.AlgebraicGeometry.ProjChartGradedDivision.intChartSection_mul ψ p.1.2.2
+      (ψ.chartOpen_eq p.1.2.2 p.2).le p.2 i k
+      (sectionsTwistEquivGradedPiece 𝒜 p.1.2.2 p.2 i x)
+      (sectionsTwistEquivGradedPiece 𝒜 p.1.2.2 p.2 k y) _
       (Stacks.AlgebraicGeometry.ProjTwistAwayPiece.coe_sectionsTwistEquivGradedPiece_mul
-        𝒜 p.val.2.property p.property i k x y))) ?_
-  refine Eq.trans ?_ (target_mul_apply 𝒜 ψ i k (p.val.2 : A)
-    ((pushTheta 𝒜 ψ i).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) x)
-    ((pushTheta 𝒜 ψ k).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) y)).symm
+        𝒜 p.1.2.2 p.2 i k x y))) ?_
+  refine Eq.trans ?_ (target_mul_apply 𝒜 ψ i k (p.1.2 : A)
+    ((pushTheta 𝒜 ψ i).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) x)
+    ((pushTheta 𝒜 ψ k).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) y)).symm
   exact congrArg₂
-    (fun (a : Γ(tensorPowerModule T L i, ψ.chartOpen (p.val.2 : A)))
-        (b : Γ(tensorPowerModule T L k, ψ.chartOpen (p.val.2 : A))) =>
+    (fun (a : Γ(tensorPowerModule T L i, ψ.chartOpen (p.1.2 : A)))
+        (b : Γ(tensorPowerModule T L k, ψ.chartOpen (p.1.2 : A))) =>
       Stacks.TensorPowerDivision.localMul L a b) (hval i x).symm (hval k y).symm
 
 
@@ -757,38 +748,36 @@ theorem pushTheta_mul (i k : ℤ) (U : (Opens (AlgebraicGeometry.Proj 𝒜).carr
           ((pushTheta 𝒜 ψ i).val.app U x) ((pushTheta 𝒜 ψ k).val.app U y) := by
   obtain ⟨U⟩ := U
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (ψ.pushLaurent (i + k)).isSheaf
-    (ι := {p : Idx 𝒜 // AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A) ≤ U})
-    (fun a => AlgebraicGeometry.Proj.basicOpen 𝒜 (a.val.val.2 : A)) (fun a => a.property) ?_ ?_
+    (ι := {p : Idx 𝒜 // AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A) ≤ U})
+    (fun a => AlgebraicGeometry.Proj.basicOpen 𝒜 (a.1.1.2 : A)) (fun a => a.2) ?_ ?_
   · intro z hz
     obtain ⟨m, g, hm, hg, hzg, hgU⟩ :=
       Stacks.AlgebraicGeometry.ProjShared.exists_basicOpen_homogeneous_le 𝒜 hz
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨⟨m, ⟨g, hg⟩⟩, hm⟩, hgU⟩, hzg⟩
   · intro a
     have hres := Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map
-      (pushTheta 𝒜 ψ (i + k)) a.property
+      (pushTheta 𝒜 ψ (i + k)) a.2
       (((Stacks.AlgebraicGeometry.ProjConeTwist.integerTwistAlgebra 𝒜).mul i k).app (op U) x y)
     refine Eq.trans hres ?_
     have hnatA :=
       ((Stacks.AlgebraicGeometry.ProjConeTwist.integerTwistAlgebra 𝒜).mul i k).naturality
-        (homOfLE a.property).op x y
+        (homOfLE a.2).op x y
     refine Eq.trans (congrArg
       ((pushTheta 𝒜 ψ (i + k)).app
-        (AlgebraicGeometry.Proj.basicOpen 𝒜 (a.val.val.2 : A))) hnatA) ?_
-    refine Eq.trans (pushTheta_mul_basicOpen 𝒜 ψ i k a.val _ _) ?_
+        (AlgebraicGeometry.Proj.basicOpen 𝒜 (a.1.1.2 : A))) hnatA) ?_
+    refine Eq.trans (pushTheta_mul_basicOpen 𝒜 ψ i k a.1 _ _) ?_
     have hnatB := ((Stacks.RingedSpace.pushforwardAlgebra ψ.glued.toLRSHom.toShHom
-      (laurentRestrict 𝒜 ψ)).mul i k).naturality (homOfLE a.property).op
+      (laurentRestrict 𝒜 ψ)).mul i k).naturality (homOfLE a.2).op
       ((pushTheta 𝒜 ψ i).val.app (op U) x) ((pushTheta 𝒜 ψ k).val.app (op U) y)
     refine Eq.trans ?_ hnatB.symm
     exact congrArg₂
-      (fun (p : Γ(ψ.pushLaurent i, AlgebraicGeometry.Proj.basicOpen 𝒜 (a.val.val.2 : A)))
-          (q : Γ(ψ.pushLaurent k, AlgebraicGeometry.Proj.basicOpen 𝒜 (a.val.val.2 : A))) =>
+      (fun (p : Γ(ψ.pushLaurent i, AlgebraicGeometry.Proj.basicOpen 𝒜 (a.1.1.2 : A)))
+          (q : Γ(ψ.pushLaurent k, AlgebraicGeometry.Proj.basicOpen 𝒜 (a.1.1.2 : A))) =>
         ((Stacks.RingedSpace.pushforwardAlgebra ψ.glued.toLRSHom.toShHom
           (laurentRestrict 𝒜 ψ)).mul i k).app
-          (op (AlgebraicGeometry.Proj.basicOpen 𝒜 (a.val.val.2 : A))) p q)
-      (Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map (pushTheta 𝒜 ψ i)
-          a.property x).symm
-      (Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map (pushTheta 𝒜 ψ k)
-          a.property y).symm
+          (op (AlgebraicGeometry.Proj.basicOpen 𝒜 (a.1.1.2 : A))) p q)
+      (Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map (pushTheta 𝒜 ψ i) a.2 x).symm
+      (Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map (pushTheta 𝒜 ψ k) a.2 y).symm
 
 end Target
 
@@ -916,22 +905,21 @@ theorem glued_theta_chart_facts :
           = nonvanishingOpen T (natTensorPow L e) (ψ.toFun e ⟨f, hf⟩))
       ∧ theta 𝒜 ψ = transposeHom ψ.glued.toLRSHom.toShHom (pushThetaHom 𝒜 ψ)
       ∧ (∀ (n : ℤ) (p : Idx 𝒜)
-          (s : Γ(twistM 𝒜 n, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))),
-          (pushTheta 𝒜 ψ n).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) s
-            = (ψ.chartTargetIso n (p.val.2 : A)).inv
-                (intChartSection ψ p.val.2.property (ψ.chartOpen_eq p.val.2.property p.property).le
-                    p.property n
-                  (sectionsTwistEquivGradedPiece 𝒜 p.val.2.property p.property n s)))
+          (s : Γ(twistM 𝒜 n, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))),
+          (pushTheta 𝒜 ψ n).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) s
+            = (ψ.chartTargetIso n (p.1.2 : A)).inv
+                (intChartSection ψ p.1.2.2 (ψ.chartOpen_eq p.1.2.2 p.2).le p.2 n
+                  (sectionsTwistEquivGradedPiece 𝒜 p.1.2.2 p.2 n s)))
       ∧ (∀ (d : ℕ) {a : A} (ha : a ∈ 𝒜 d),
           ∃! s : Γ(natTensorPow L d, ψ.coveringOpen),
             ∀ p : (k : ℕ) × 𝒜 (k + 1),
               (natTensorPow L d).presheaf.map
                   (homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen p.1 p.2)).op s
-                = chartSection ψ p.2.property (le_refl _) d
-                    (sectionsTwistEquivGradedPiece 𝒜 p.2.property (Nat.succ_pos p.1) (d : ℤ)
+                = chartSection ψ p.2.2 (le_refl _) d
+                    (sectionsTwistEquivGradedPiece 𝒜 p.2.2 (Nat.succ_pos p.1) (d : ℤ)
                       ((twistingSheaf 𝒜 (d : ℤ)).val.map
                         (homOfLE (le_top :
-                          ProjectiveSpectrum.basicOpen 𝒜 (p.2.val : A) ≤ ⊤)).op
+                          ProjectiveSpectrum.basicOpen 𝒜 (p.2.1 : A) ≤ ⊤)).op
                         (degreeSection 𝒜 d ⟨a, ha⟩))))
       ∧ (∀ {Φ : ψ.coveringOpen.toScheme ⟶ AlgebraicGeometry.Proj 𝒜},
           (∀ (e : ℕ) (f : A) (hf : f ∈ 𝒜 e) (he : 0 < e),
@@ -956,7 +944,7 @@ theorem glued_theta_chart_facts :
               (y : Stacks.GradedLocalization.gradedPiece 𝒜
                 (AlgebraicGeometry.ProjectiveSpectrum.Proj.integerGrading (S := A) 𝒜) f (d : ℤ)),
               F ⟨HomogeneousLocalization.val r • (y : LocalizedModule.Away f A),
-                  smul_mem_gradedPiece 𝒜 _ hf (d : ℤ) r y.property⟩
+                  smul_mem_gradedPiece 𝒜 _ hf (d : ℤ) r y.2⟩
                 = (ψ.homogeneousRatios hf hV).lift hd r • F y) →
           (∀ y : Stacks.GradedLocalization.gradedPiece 𝒜
                 (AlgebraicGeometry.ProjectiveSpectrum.Proj.integerGrading (S := A) 𝒜) f (d : ℤ),

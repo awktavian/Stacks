@@ -95,7 +95,7 @@ private theorem injective_of_localized_injective_of_associatedPrimes_subset
   intro x y hxy
   let K := LinearMap.ker φ
   have hxK : x - y ∈ K := by
-    change φ (x - y) = 0
+    show φ (x - y) = 0
     rw [map_sub, hxy, sub_self]
   by_contra hne
   have hK : Nontrivial K :=
@@ -171,7 +171,7 @@ private theorem spanPrefix_update_add
       have hy : x i + t ∈ spanPrefix (R := R) y n :=
         Submodule.subset_span ⟨i, hj, Function.update_self _ _ _⟩
       have ht' : t ∈ spanPrefix (R := R) y n := spanPrefix_mono y hj.le (hbefore ht)
-      change x i ∈ spanPrefix (R := R) y n
+      show x i ∈ spanPrefix (R := R) y n
       simpa only [add_sub_cancel_right] using Submodule.sub_mem _ hy ht'
     · exact Submodule.subset_span ⟨j, hj, Function.update_of_ne hji _ _⟩
 
@@ -180,30 +180,30 @@ leaves the sequence admissible. -/
 private theorem admissible_update_add
     {R : Type*} [CommRing R] [IsLocalRing R] {M : Type*}
     [AddCommGroup M] [Module R M] (e : AdmissibleSequence R M)
-    (i : Fin (moduleLength R M)) (t : M) (ht : t ∈ spanBefore (R := R) e.val i) :
-    IsAdmissibleSequence (R := R) (Function.update e.val i (e.val i + t)) := by
+    (i : Fin (moduleLength R M)) (t : M) (ht : t ∈ spanBefore (R := R) e.1 i) :
+    IsAdmissibleSequence (R := R) (Function.update e.1 i (e.1 i + t)) := by
   classical
   intro j r hr
-  rw [spanBefore_eq_spanPrefix, spanPrefix_update_add e.val i t ht]
+  rw [spanBefore_eq_spanPrefix, spanPrefix_update_add e.1 i t ht]
   by_cases hji : j = i
   · subst j
     rw [Function.update_self, smul_add]
-    exact Submodule.add_mem _ (e.property i r hr) (Submodule.smul_mem _ _ ht)
+    exact Submodule.add_mem _ (e.2 i r hr) (Submodule.smul_mem _ _ ht)
   · rw [Function.update_of_ne hji]
-    exact e.property j r hr
+    exact e.2 j r hr
 
 /-- If `e'` is obtained from `e` by replacing the entry `i` with a predecessor-modulo unit
 multiple of itself, the symbols differ by the residue of that unit. -/
 private theorem symbol_eq_residue_smul_of_update
     {R : Type*} [CommRing R] [IsLocalRing R] {M : Type*}
     [AddCommGroup M] [Module R M] (e e' : AdmissibleSequence R M)
-    (i : Fin (moduleLength R M)) (u : Rˣ) (t : M) (he : e.val i = (u : R) • e'.val i + t)
-    (ht : t ∈ spanBefore (R := R) e.val i) (hupd : Function.update e.val i (e'.val i) = e'.val) :
+    (i : Fin (moduleLength R M)) (u : Rˣ) (t : M) (he : e.1 i = (u : R) • e'.1 i + t)
+    (ht : t ∈ spanBefore (R := R) e.1 i) (hupd : Function.update e.1 i (e'.1 i) = e'.1) :
     symbol e = IsLocalRing.residue R u • symbol e' := by
-  have hadm : IsAdmissibleSequence (R := R) (Function.update e.val i (e'.val i)) := by
+  have hadm : IsAdmissibleSequence (R := R) (Function.update e.1 i (e'.1 i)) := by
     rw [hupd]
-    exact e'.property
-  have h := symbol_unitChange e i u (e'.val i) t he ht hadm
+    exact e'.2
+  have h := symbol_unitChange e i u (e'.1 i) t he ht hadm
   rwa [show (⟨_, hadm⟩ : AdmissibleSequence R M) = e' from Subtype.ext hupd] at h
 
 /-- Adding to one entry of an admissible sequence an element of the span of its predecessors
@@ -211,15 +211,15 @@ leaves its symbol unchanged. -/
 private theorem symbol_update_add
     {R : Type*} [CommRing R] [IsLocalRing R] {M : Type*}
     [AddCommGroup M] [Module R M] (e : AdmissibleSequence R M)
-    (i : Fin (moduleLength R M)) (t : M) (ht : t ∈ spanBefore (R := R) e.val i) :
-    symbol ⟨Function.update e.val i (e.val i + t), admissible_update_add e i t ht⟩ = symbol e := by
+    (i : Fin (moduleLength R M)) (t : M) (ht : t ∈ spanBefore (R := R) e.1 i) :
+    symbol ⟨Function.update e.1 i (e.1 i + t), admissible_update_add e i t ht⟩ = symbol e := by
   classical
   let e' : AdmissibleSequence R M :=
-    ⟨Function.update e.val i (e.val i + t), admissible_update_add e i t ht⟩
+    ⟨Function.update e.1 i (e.1 i + t), admissible_update_add e i t ht⟩
   have h := symbol_eq_residue_smul_of_update e' e i 1 t (by simp [e'])
     (by
-      change t ∈ spanPrefix (R := R) (Function.update e.val i (e.val i + t)) i.val
-      rw [spanPrefix_update_add e.val i t ht]
+      show t ∈ spanPrefix (R := R) (Function.update e.1 i (e.1 i + t)) i.val
+      rw [spanPrefix_update_add e.1 i t ht]
       exact ht) (by simp [e', Function.update_idem])
   simpa only [Units.val_one, map_one, one_smul] using h
 
@@ -255,11 +255,11 @@ private theorem admissible_swap_adjacent
     [AddCommGroup M] [Module R M] (e : AdmissibleSequence R M)
     (a b : Fin (moduleLength R M)) (hba : b.val + 1 = a.val)
     (ha : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.val a ∈ spanBefore (R := R) e.val b) :
-    IsAdmissibleSequence (R := R) (e.val ∘ Equiv.swap a b) := by
+      r • e.1 a ∈ spanBefore (R := R) e.1 b) :
+    IsAdmissibleSequence (R := R) (e.1 ∘ Equiv.swap a b) := by
   classical
-  have hbefore : spanPrefix (R := R) (e.val ∘ Equiv.swap a b) b.val =
-      spanPrefix (R := R) e.val b.val := spanPrefix_swap e.val a b b.val (by omega)
+  have hbefore : spanPrefix (R := R) (e.1 ∘ Equiv.swap a b) b.val =
+      spanPrefix (R := R) e.1 b.val := spanPrefix_swap e.1 a b b.val (by omega)
   intro j r hr
   rw [spanBefore_eq_spanPrefix]
   by_cases hjb : j = b
@@ -269,13 +269,13 @@ private theorem admissible_swap_adjacent
   by_cases hja : j = a
   · subst j
     rw [Function.comp_apply, Equiv.swap_apply_left]
-    apply spanPrefix_mono (e.val ∘ Equiv.swap a b) (by omega : b.val ≤ a.val)
+    apply spanPrefix_mono (e.1 ∘ Equiv.swap a b) (by omega : b.val ≤ a.val)
     rw [hbefore]
-    exact e.property b r hr
+    exact e.2 b r hr
   have hval : j.val ≠ a.val := fun h => hja (Fin.ext h)
   rw [Function.comp_apply, Equiv.swap_apply_of_ne_of_ne hja hjb,
-    spanPrefix_swap e.val a b j.val (by omega)]
-  exact e.property j r hr
+    spanPrefix_swap e.1 a b j.val (by omega)]
+  exact e.2 j r hr
 
 /-- Transposing two adjacent entries of an admissible sequence negates its symbol, under the
 same hypothesis. -/
@@ -284,11 +284,11 @@ private theorem symbol_swap_adjacent
     [AddCommGroup M] [Module R M] (e : AdmissibleSequence R M)
     (a b : Fin (moduleLength R M)) (hba : b.val + 1 = a.val)
     (ha : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.val a ∈ spanBefore (R := R) e.val b) :
-    symbol e = -symbol ⟨e.val ∘ Equiv.swap a b, admissible_swap_adjacent e a b hba ha⟩ := by
+      r • e.1 a ∈ spanBefore (R := R) e.1 b) :
+    symbol e = -symbol ⟨e.1 ∘ Equiv.swap a b, admissible_swap_adjacent e a b hba ha⟩ := by
   classical
-  have heq : Function.update (Function.update e.val b (e.val a)) a (e.val b) =
-      e.val ∘ Equiv.swap a b := by
+  have heq : Function.update (Function.update e.1 b (e.1 a)) a (e.1 b) =
+      e.1 ∘ Equiv.swap a b := by
     have hab : a ≠ b := by intro h; subst a; omega
     funext j
     by_cases hja : j = a
@@ -299,13 +299,13 @@ private theorem symbol_swap_adjacent
       simp [hab.symm]
     simp [hja, hjb, Equiv.swap_apply_of_ne_of_ne hja hjb]
   have hadm : IsAdmissibleSequence (R := R)
-      (Function.update (Function.update e.val b (e.val a)) a (e.val b)) := by
+      (Function.update (Function.update e.1 b (e.1 a)) a (e.1 b)) := by
     rw [heq]
     exact admissible_swap_adjacent e a b hba ha
   have h := symbol_swap e a b hba ha hadm
-  have he : (⟨Function.update (Function.update e.val b (e.val a)) a (e.val b), hadm⟩ :
+  have he : (⟨Function.update (Function.update e.1 b (e.1 a)) a (e.1 b), hadm⟩ :
       AdmissibleSequence R M) =
-        ⟨e.val ∘ Equiv.swap a b, admissible_swap_adjacent e a b hba ha⟩ := Subtype.ext heq
+        ⟨e.1 ∘ Equiv.swap a b, admissible_swap_adjacent e a b hba ha⟩ := Subtype.ext heq
   rw [he] at h
   exact h
 
@@ -317,7 +317,7 @@ private theorem spanPrefix_scale_suffix_le
       spanPrefix (R := R) x n := by
   apply Submodule.span_le.mpr
   rintro _ ⟨i, hi, rfl⟩
-  change (if i.val < k then x i else a • x i) ∈ spanPrefix (R := R) x n
+  show (if i.val < k then x i else a • x i) ∈ spanPrefix (R := R) x n
   split_ifs
   · exact Submodule.subset_span ⟨i, hi, rfl⟩
   · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, hi, rfl⟩)
@@ -333,7 +333,7 @@ private theorem smul_mem_spanPrefix_scale_suffix
   have h : spanPrefix (R := R) x n ≤ P.comap (a • LinearMap.id) := by
     apply Submodule.span_le.mpr
     rintro _ ⟨i, hi, rfl⟩
-    change a • x i ∈ P
+    show a • x i ∈ P
     have hxi : (if i.val < k then x i else a • x i) ∈ P :=
       Submodule.subset_span ⟨i, hi, rfl⟩
     by_cases hik : i.val < k
@@ -554,7 +554,7 @@ private theorem length_coker_eq_add_of_quotient_injective
   let φU := (φ.domRestrict U).codRestrict V (fun x => hUV x.property)
   have hf : LinearMap.range φU ≤ (LinearMap.range φ).comap V.subtype := by
     rintro _ ⟨x, rfl⟩
-    exact ⟨x.val, rfl⟩
+    exact ⟨x.1, rfl⟩
   let f := (LinearMap.range φU).mapQ (LinearMap.range φ) V.subtype hf
   have hg : LinearMap.range φ ≤ (LinearMap.range φbar).comap V.mkQ := by
     rintro _ ⟨x, rfl⟩
@@ -564,15 +564,15 @@ private theorem length_coker_eq_add_of_quotient_injective
   · rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
     intro z hz
     obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective (LinearMap.range φU) z
-    change (LinearMap.range φ).mkQ x.val = 0 at hz
+    change (LinearMap.range φ).mkQ x.1 = 0 at hz
     obtain ⟨m, hm⟩ := (Submodule.Quotient.mk_eq_zero _).mp hz
     have hbar0 : φbar (U.mkQ m) = 0 := by
-      change V.mkQ (φ m) = 0
+      show V.mkQ (φ m) = 0
       rw [hm]
       exact (Submodule.Quotient.mk_eq_zero _).mpr x.property
     have hmU : m ∈ U := (Submodule.Quotient.mk_eq_zero _).mp
       (hbar (hbar0.trans (map_zero φbar).symm))
-    change (LinearMap.range φU).mkQ x = 0
+    show (LinearMap.range φU).mkQ x = 0
     apply (Submodule.Quotient.mk_eq_zero _).mpr
     exact ⟨⟨m, hmU⟩, Subtype.ext hm⟩
   · intro w
@@ -588,13 +588,13 @@ private theorem length_coker_eq_add_of_quotient_injective
       obtain ⟨m, rfl⟩ := Submodule.mkQ_surjective U z
       have hnm : n - φ m ∈ V := (Submodule.Quotient.eq V).mp hz.symm
       refine ⟨(LinearMap.range φU).mkQ ⟨n - φ m, hnm⟩, ?_⟩
-      change (LinearMap.range φ).mkQ (n - φ m) = (LinearMap.range φ).mkQ n
+      show (LinearMap.range φ).mkQ (n - φ m) = (LinearMap.range φ).mkQ n
       apply (Submodule.Quotient.eq _).mpr
       exact ⟨-m, by simp⟩
     · rintro _ ⟨z, rfl⟩
       obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective (LinearMap.range φU) z
-      change (LinearMap.range φbar).mkQ (V.mkQ x.val) = 0
-      rw [show V.mkQ x.val = 0 from (Submodule.Quotient.mk_eq_zero _).mpr x.property, map_zero]
+      show (LinearMap.range φbar).mkQ (V.mkQ x.1) = 0
+      rw [show V.mkQ x.1 = 0 from (Submodule.Quotient.mk_eq_zero _).mpr x.property, map_zero]
 
 /-- Rescaling the entries of a family by units does not change the submodule they span. -/
 private theorem span_units_smul
@@ -608,7 +608,7 @@ private theorem span_units_smul
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, hi, rfl⟩)
   · apply Submodule.span_le.mpr
     rintro _ ⟨i, hi, rfl⟩
-    change x i ∈ Submodule.span R ((fun i => (a i : R) • x i) '' s)
+    show x i ∈ Submodule.span R ((fun i => (a i : R) • x i) '' s)
     have h := (Submodule.span R ((fun i => (a i : R) • x i) '' s)).smul_mem
       (↑(a i)⁻¹ : R) (Submodule.subset_span ⟨i, hi, rfl⟩)
     simpa only [smul_smul, Units.inv_mul, one_smul] using h
@@ -630,13 +630,13 @@ private theorem symbol_units_smul
     {R : Type*} [CommRing R] [IsLocalRing R] {M : Type*}
     [AddCommGroup M] [Module R M] (e : AdmissibleSequence R M)
     (a : Fin (moduleLength R M) → Rˣ) :
-    symbol ⟨fun i => (a i : R) • e.val i, admissible_units_smul e.val e.property a⟩ =
+    symbol ⟨fun i => (a i : R) • e.1 i, admissible_units_smul e.1 e.2 a⟩ =
       (∏ i, IsLocalRing.residue R (a i)) • symbol e := by
   classical
   let u (s : Finset (Fin (moduleLength R M))) (i : Fin (moduleLength R M)) : Rˣ :=
     if i ∈ s then a i else 1
   let es (s : Finset (Fin (moduleLength R M))) : AdmissibleSequence R M :=
-    ⟨fun i => (u s i : R) • e.val i, admissible_units_smul e.val e.property (u s)⟩
+    ⟨fun i => (u s i : R) • e.1 i, admissible_units_smul e.1 e.2 (u s)⟩
   have h (s : Finset (Fin (moduleLength R M))) :
       symbol (es s) = (∏ i ∈ s, IsLocalRing.residue R (a i)) • symbol e := by
     induction s using Finset.induction with
@@ -647,7 +647,7 @@ private theorem symbol_units_smul
         simp [es, u]
       simp [he]
     | @insert i s hi ih =>
-      have hupdate : Function.update (es (insert i s)).val i ((es s).val i) = (es s).val := by
+      have hupdate : Function.update (es (insert i s)).1 i ((es s).1 i) = (es s).1 := by
         funext j
         by_cases hji : j = i
         · subst j
@@ -658,7 +658,7 @@ private theorem symbol_units_smul
       rw [ih, smul_smul] at hsym
       simpa only [Finset.prod_insert hi] using hsym
   have he : es Finset.univ =
-      ⟨fun i => (a i : R) • e.val i, admissible_units_smul e.val e.property a⟩ := by
+      ⟨fun i => (a i : R) • e.1 i, admissible_units_smul e.1 e.2 a⟩ := by
     apply Subtype.ext
     funext i
     simp [es, u]

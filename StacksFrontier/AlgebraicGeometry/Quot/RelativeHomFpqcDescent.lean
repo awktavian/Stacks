@@ -173,13 +173,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance (priority := high) hasPullback_presheaf_RelativeHomFpqcDescent
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Restriction of a homomorphism of inverse images -/
 
 section Restrict
@@ -207,7 +200,7 @@ theorem modulePullbackTriangle_assoc' {f : V ⟶ W} {g : W ⟶ X} {p : X ⟶ Z} 
 `a : V ⟶ Z` with `a ≫ p = q`, a homomorphism `p^*M ⟶ p^*N` has an inverse image along `a`, read
 through the comparison `q^* ≅ a^* ∘ p^*` of Stacks 03LU as a homomorphism `q^*M ⟶ q^*N`. -/
 def restrictPullbackHom {p : Z ⟶ W} {q : V ⟶ W} (a : V ⟶ Z) (ha : a ≫ p = q)
-    {M N : Modules.{u, u} B S hS W.obj W.property}
+    {M N : Modules.{u, u} B S hS W.1 W.2}
     (α : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
     (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N :=
   Functor.conjHom (modulePullbackTriangle B S hS ha) α
@@ -217,7 +210,7 @@ along the composite `b ≫ a`.  This is the associativity coherence of Stacks 03
 hypothesis. -/
 theorem restrictPullbackHom_comp {p : Z ⟶ W} {q : V ⟶ W} {r : V' ⟶ W} (a : V ⟶ Z)
     (ha : a ≫ p = q) (b : V' ⟶ V) (hb : b ≫ q = r) (hba : (b ≫ a) ≫ p = r)
-    {M N : Modules.{u, u} B S hS W.obj W.property}
+    {M N : Modules.{u, u} B S hS W.1 W.2}
     (α : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
     restrictPullbackHom (b ≫ a) hba α =
       restrictPullbackHom b hb (restrictPullbackHom a ha α) :=
@@ -228,7 +221,7 @@ theorem restrictPullbackHom_comp {p : Z ⟶ W} {q : V ⟶ W} {r : V' ⟶ W} (a :
 /-- Restriction along equal morphisms is the same restriction: the proof that the composite is
 the given morphism plays no part, by proof irrelevance. -/
 theorem restrictPullbackHom_congr {p : Z ⟶ W} {q : V ⟶ W} {a a' : V ⟶ Z} (haa : a = a')
-    (ha : a ≫ p = q) (ha' : a' ≫ p = q) {M N : Modules.{u, u} B S hS W.obj W.property}
+    (ha : a ≫ p = q) (ha' : a' ≫ p = q) {M N : Modules.{u, u} B S hS W.1 W.2}
     (α : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
     restrictPullbackHom a ha α = restrictPullbackHom a' ha' α := by
   subst haa
@@ -237,7 +230,7 @@ theorem restrictPullbackHom_congr {p : Z ⟶ W} {q : V ⟶ W} {a a' : V ⟶ Z} (
 /-- The inverse image of a homomorphism under a morphism along which its restriction is taken
 is determined by that restriction. -/
 theorem modulePullback_map_eq_of_restrictPullbackHom_eq {p : Z ⟶ W} {q : V ⟶ W} (a : V ⟶ Z)
-    (ha : a ≫ p = q) {M N : Modules.{u, u} B S hS W.obj W.property}
+    (ha : a ≫ p = q) {M N : Modules.{u, u} B S hS W.1 W.2}
     (α β : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N)
     (h : restrictPullbackHom a ha α = restrictPullbackHom a ha β) :
     (modulePullback B S hS a).map α = (modulePullback B S hS a).map β :=
@@ -251,7 +244,7 @@ theorem eq_of_restrictPullbackHom_eq_of_isFpqcCovering
     (hrepr : QuasiCoherentDescent.ReprFpqcHomInjective.{u, v} B S hS) {I : Type v}
     {Zi : I → AlgebraicSpaces B S hS} {p : Z ⟶ W} {r : ∀ i, Zi i ⟶ W} (c : ∀ i, Zi i ⟶ Z)
     (hr : ∀ i, c i ≫ p = r i) (hc : IsFpqcCovering B S hS fun i ↦ (c i).hom)
-    {M N : Modules.{u, u} B S hS W.obj W.property}
+    {M N : Modules.{u, u} B S hS W.1 W.2}
     (α β : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N)
     (h : ∀ i, restrictPullbackHom (c i) (hr i) α = restrictPullbackHom (c i) (hr i) β) :
     α = β :=
@@ -264,7 +257,7 @@ private theorem restrictPullbackHom_eq_of_comp_eq {Z₁ Z₂ W : AlgebraicSpaces
     {p₁ : Z₁ ⟶ W} {p₂ : Z₂ ⟶ W} {q : V ⟶ W} {r : V' ⟶ W} (a₁ : V ⟶ Z₁) (ha₁ : a₁ ≫ p₁ = q)
     (a₂ : V ⟶ Z₂) (ha₂ : a₂ ≫ p₂ = q) (m : V' ⟶ V) (hm : m ≫ q = r) {e₁ : V' ⟶ Z₁}
     {e₂ : V' ⟶ Z₂} (he₁ : m ≫ a₁ = e₁) (he₂ : m ≫ a₂ = e₂) (he₁' : e₁ ≫ p₁ = r)
-    (he₂' : e₂ ≫ p₂ = r) {M N : Modules.{u, u} B S hS W.obj W.property}
+    (he₂' : e₂ ≫ p₂ = r) {M N : Modules.{u, u} B S hS W.1 W.2}
     (α₁ : (modulePullback B S hS p₁).obj M ⟶ (modulePullback B S hS p₁).obj N)
     (α₂ : (modulePullback B S hS p₂).obj M ⟶ (modulePullback B S hS p₂).obj N)
     (h : restrictPullbackHom a₁ ha₁ α₁ = restrictPullbackHom a₂ ha₂ α₂) :
@@ -327,7 +320,7 @@ the restrictions of `α i` and `α j` to `Z i ×_W Z j` are the same homomorphis
 
 This is the equalizer condition of Stacks 08JV and of Stacks 08K3. -/
 def RestrictionsAgree (w : W ⟶ X) (c : ∀ i, Zi i ⟶ W) (q : ∀ i, Zi i ⟶ X)
-    (hq : ∀ i, c i ≫ w = q i) {F G : Modules.{u, u} B S hS X.obj X.property}
+    (hq : ∀ i, c i ≫ w = q i) {F G : Modules.{u, u} B S hS X.1 X.2}
     (α : ∀ i, (modulePullback B S hS (q i)).obj F ⟶ (modulePullback B S hS (q i)).obj G) :
     Prop :=
   ∀ i j, restrictPullbackHom (overlapFst c i j) (rfl : overlapFst c i j ≫ q i = _) (α i) =
@@ -343,7 +336,7 @@ theorem restrictionsAgree_of_refinement
     {K : I → I → Type v} {D : ∀ i j, K i j → AlgebraicSpaces B S hS}
     (d : ∀ i j (k : K i j), D i j k ⟶ overlapSpace c i j)
     (hd : ∀ i j, IsFpqcCovering B S hS fun k ↦ (d i j k).hom)
-    {F G : Modules.{u, u} B S hS X.obj X.property}
+    {F G : Modules.{u, u} B S hS X.1 X.2}
     (α : ∀ i, (modulePullback B S hS (q i)).obj F ⟶ (modulePullback B S hS (q i)).obj G)
     (hα : ∀ i j k, restrictPullbackHom (d i j k ≫ overlapFst c i j)
         (rfl : (d i j k ≫ overlapFst c i j) ≫ q i = _) (α i) =
@@ -384,7 +377,7 @@ def GluesModuleHomAlongFpqcCovering (B : BigFppfSite.{u}) (S : Scheme.{u})
   ∀ {I : Type v} {X W : AlgebraicSpaces B S hS} {Zi : I → AlgebraicSpaces B S hS}
     (w : W ⟶ X) (c : ∀ i, Zi i ⟶ W) (q : ∀ i, Zi i ⟶ X) (hq : ∀ i, c i ≫ w = q i),
     IsFpqcCovering B S hS (fun i ↦ (c i).hom) →
-    ∀ F G : Modules.{u, u} B S hS X.obj X.property,
+    ∀ F G : Modules.{u, u} B S hS X.1 X.2,
       ((modulePullback B S hS w).obj F).IsQuasicoherentOnSite →
       ((modulePullback B S hS w).obj G).IsQuasicoherentOnSite →
     ∀ α : ∀ i, (modulePullback B S hS (q i)).obj F ⟶ (modulePullback B S hS (q i)).obj G,
@@ -397,7 +390,7 @@ open QuasiCoherentDescent in
 restricted reading through the comparison of Stacks 03LU. -/
 theorem restrictPullbackHom_eq_restrictForm_of_comp_eq {V Z W : AlgebraicSpaces B S hS}
     {p : Z ⟶ W} {q : V ⟶ W} (a : V ⟶ Z) (ha : a ≫ p = q)
-    {M N : Modules.{u, u} B S hS W.obj W.property}
+    {M N : Modules.{u, u} B S hS W.1 W.2}
     (α : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
     restrictPullbackHom a ha α = restrictForm B S hS a p q ha α := by
   subst ha
@@ -1071,8 +1064,8 @@ homomorphism.  The base-changed modules `F_T`, `G_T` are quasi-coherent by Stack
 @[stacks 08K3 "the first arrow is injective with image the equalizer of the other two"]
 theorem existsUnique_sourceHom_of_tripleRestrictionsAgree
     (hrepr : QuasiCoherentDescent.ReprFpqcHomInjective.{u, v} B S hS)
-    (ha : IsFppfCovering B S hS (fun i ↦ (Xi i).obj) fun i ↦ (a i).hom)
-    (hb : ∀ i j, IsFppfCovering B S hS (fun k ↦ (Xijk i j k).obj) fun k ↦ (b i j k).hom)
+    (ha : IsFppfCovering B S hS (fun i ↦ (Xi i).1) fun i ↦ (a i).hom)
+    (hb : ∀ i j, IsFppfCovering B S hS (fun k ↦ (Xijk i j k).1) fun k ↦ (b i j k).hom)
     (α : ∀ i, (modulePullback B S hS (s.memberToSource a T i)).obj s.F ⟶
       (modulePullback B S hS (s.memberToSource a T i)).obj s.G)
     (hα : s.TripleRestrictionsAgree a T b α) :

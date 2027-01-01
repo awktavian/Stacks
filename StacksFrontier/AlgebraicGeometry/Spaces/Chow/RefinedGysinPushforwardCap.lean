@@ -135,7 +135,7 @@ nonzero.** If `s|_W = 0` then the inclusion `W → X` factors through `Z(s)` by 
 part (2), so `W ⊆ Z(s)`. -/
 theorem integralClosedSubspaceRestrictSection_ne_zero_of_not_le
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
     integralClosedSubspaceRestrictSection D p hp L s W ≠ 0 := by
   intro h0
   obtain ⟨g, hg⟩ := (modulePullbackSections_eq_zero_iff_exists_comp_eq_zeroScheme D.site D.base
@@ -153,12 +153,11 @@ The zero scheme of `s|_W` is `W ×_X Z(s)` (Stacks 0846 part (2)), and Stacks 0E
 identifies its cycle with `div_{ℒ|_W}(s|_W)`. -/
 theorem closedSubspaceCycle_preimage_vanishingLocus_eq_canonicalDivisorCycleAt (k : ℤ)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X} (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
     closedSubspaceCycle D (W.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp W)
-        ((vanishingLocus D p hp L s).val.preimage W.subspace.ι)
+        ((vanishingLocus D p hp L s).1.preimage W.subspace.ι)
         (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι
-          (vanishingLocus D p hp L s).val hp.1 W.isClosedSubspace.1
-              (vanishingLocus D p hp L s).property)
+          (vanishingLocus D p hp L s).1 hp.1 W.isClosedSubspace.1 (vanishingLocus D p hp L s).2)
         k (deltaDimensionSubspace_preimage_integralClosedSubspace_le_of_not_le D p hp
           (vanishingLocus D p hp L s) W (isGood_integralClosedSubspace D p hp W) k hW hWE) =
       canonicalDivisorCycleAt D (W.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp W)
@@ -185,10 +184,10 @@ theorem closedSubspaceCycle_preimage_vanishingLocus_eq_canonicalDivisorCycleAt (
     rw [deltaDimensionClosed_univ_integralClosedSubspace D p hp W, hW]
   have hZ : vanishingLocus D (W.subspace.ι ≫ p) hWg (integralClosedSubspaceRestrict D p hp L W)
       (integralClosedSubspaceRestrictSection D p hp L s W) =
-      ⟨(vanishingLocus D p hp L s).val.preimage W.subspace.ι,
+      ⟨(vanishingLocus D p hp L s).1.preimage W.subspace.ι,
         isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι
-          (vanishingLocus D p hp L s).val hp.1 W.isClosedSubspace.1
-          (vanishingLocus D p hp L s).property⟩ :=
+          (vanishingLocus D p hp L s).1 hp.1 W.isClosedSubspace.1
+          (vanishingLocus D p hp L s).2⟩ :=
     zeroScheme_modulePullbackSections D.site D.base D.base_mem ⟨X, hp.1⟩
       ⟨W.subspace.toFunctor, W.isClosedSubspace.1⟩ L hL s
       (closedSubspaceHom D.site D.base D.base_mem hp.1 W.subspace W.isClosedSubspace)
@@ -201,19 +200,19 @@ theorem closedSubspaceCycle_preimage_vanishingLocus_eq_canonicalDivisorCycleAt (
   refine Eq.trans ?_ h0EQF
   rw [add_sub_cancel_right]
   have key : ∀ Y : ClosedSubspaces D.site D.base D.base_mem W.subspace.toFunctor,
-      Y = ⟨(vanishingLocus D p hp L s).val.preimage W.subspace.ι,
+      Y = ⟨(vanishingLocus D p hp L s).1.preimage W.subspace.ι,
         isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι
-          (vanishingLocus D p hp L s).val hp.1 W.isClosedSubspace.1
-          (vanishingLocus D p hp L s).property⟩ →
-      cycleCoeffOfClosedSubspace D (W.subspace.ι ≫ p) hWg Y.val Y.property k
-          (canonicalGeometricPoint D.site D.base D.base_mem Y.val.toFunctor) =
+          (vanishingLocus D p hp L s).1 hp.1 W.isClosedSubspace.1
+          (vanishingLocus D p hp L s).2⟩ →
+      cycleCoeffOfClosedSubspace D (W.subspace.ι ≫ p) hWg Y.1 Y.2 k
+          (canonicalGeometricPoint D.site D.base D.base_mem Y.1.toFunctor) =
         cycleCoeffOfClosedSubspace D (W.subspace.ι ≫ p) hWg
-          ((vanishingLocus D p hp L s).val.preimage W.subspace.ι)
+          ((vanishingLocus D p hp L s).1.preimage W.subspace.ι)
           (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι
-            (vanishingLocus D p hp L s).val hp.1 W.isClosedSubspace.1
-            (vanishingLocus D p hp L s).property) k
+            (vanishingLocus D p hp L s).1 hp.1 W.isClosedSubspace.1
+            (vanishingLocus D p hp L s).2) k
           (canonicalGeometricPoint D.site D.base D.base_mem
-            ((vanishingLocus D p hp L s).val.preimage W.subspace.ι).toFunctor) := by
+            ((vanishingLocus D p hp L s).1.preimage W.subspace.ι).toFunctor) := by
     rintro Y rfl
     rfl
   exact (key _ hZ).symm
@@ -256,7 +255,7 @@ theorem cycleFamilySum_comp_equiv {J : Type w} {J' : Type w'} (e : J' ≃ J)
       cycleFamilySum D sY hY W hWfin k c :=
   Subtype.ext (funext fun Z =>
     finsum_comp_equiv e (f := fun j => (integralClosedSubspacePushforward D sY hY (W j) k
-      (c j)).val Z))
+      (c j)).1 Z))
 
 end Reindex
 
@@ -326,10 +325,9 @@ theorem chowClassCanonical_closedSubspaceCyclePushforward_gysinCycleMap_sectionG
     (restrictedDivisorCycle D p hp L k hL) (fun _ _ _ => rfl)
     (fun W hW hWE => closedSubspaceCycle D (W.subspace.ι ≫ p)
       (isGood_integralClosedSubspace D p hp W)
-      ((vanishingLocus D p hp L s).val.preimage W.subspace.ι)
+      ((vanishingLocus D p hp L s).1.preimage W.subspace.ι)
       (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι
-        (vanishingLocus D p hp L s).val hp.1 W.isClosedSubspace.1
-            (vanishingLocus D p hp L s).property)
+        (vanishingLocus D p hp L s).1 hp.1 W.isClosedSubspace.1 (vanishingLocus D p hp L s).2)
       k (deltaDimensionSubspace_preimage_integralClosedSubspace_le_of_not_le D p hp
         (vanishingLocus D p hp L s) W (isGood_integralClosedSubspace D p hp W) k hW hWE))
     (fun W hW hWE =>
@@ -343,14 +341,14 @@ theorem chowClassCanonical_closedSubspaceCyclePushforward_gysinCycleMap_sectionG
       canonicalFirstChernRule D p hp L hLm k W hW)
     (restrictedDivisorCycle D p hp L k hL) (fun _ _ => (add_sub_cancel _ _).symm) α
   have hfin : LocallyFinite fun W : {W : IntegralClosedSubspace D.site D.base D.base_mem X //
-      α.val W ≠ 0} => subspacePointSet D.site D.base D.base_mem X W.val.subspace :=
-    (α.property.1.comp_injective Subtype.val_injective).subset fun W => by
-      simp only [Function.comp_apply, ite_eq_right W.property, subset_refl]
+      α.1 W ≠ 0} => subspacePointSet D.site D.base D.base_mem X W.1.subspace :=
+    (α.2.1.comp_injective Subtype.val_injective).subset fun W => by
+      simp only [Function.comp_apply, if_neg W.2, subset_refl]
   have hC := firstChernCapCycleMap_eq_cycleFamilySum D p hp k
     (fun W hW => restrictedDivisorCycle D p hp L k hL W hW -
       canonicalFirstChernRule D p hp L hLm k W hW) α
-    (fun W : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0} => W.val)
-    Subtype.val_injective hfin (fun W => α.property.2 W.val W.property) fun W hW => ⟨⟨W, hW⟩, rfl⟩
+    (fun W : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0} => W.1)
+    Subtype.val_injective hfin (fun W => α.2.2 W.1 W.2) fun W hW => ⟨⟨W, hW⟩, rfl⟩
   rw [← sub_eq_zero, ← map_sub, ← sub_add_cancel
       (closedSubspaceCyclePushforward D p hp (vanishingLocus D p hp L s) k
         (gysinCycleMap D p (vanishingLocus D p hp L s) hE k (sectionGysinRule D p hp L s k hL) α))
@@ -362,20 +360,20 @@ theorem chowClassCanonical_closedSubspaceCyclePushforward_gysinCycleMap_sectionG
     abel
   refine key _ _ _
     (chowClassCanonical_cycleFamilySum_ulift_eq_zero D p hp k _ _ _
-      (fun j => α.property.2 _ j.property.1) fun j => ?_)
+      (fun j => α.2.2 _ j.2.1) fun j => ?_)
     (chowClassCanonical_cycleFamilySum_ulift_eq_zero D p hp k _ _ _
-      (fun j => α.property.2 _ j.property) fun j => ?_)
+      (fun j => α.2.2 _ j.2) fun j => ?_)
   · rw [closedSubspaceCycle_preimage_vanishingLocus_eq_canonicalDivisorCycleAt D p hp L hL s k
-        (α.property.2 j.val j.property.1) j.property.2,
+        (α.2.2 j.1 j.2.1) j.2.2,
       restrictedDivisorCycle_eq_canonicalDivisorCycleAt D p hp L hL k
-        (α.property.2 j.val j.property.1)]
+        (α.2.2 j.1 j.2.1)]
     exact isPrincipalDivisorCycleOfGood_zsmul_canonicalDivisorCycleAt_sub D _
-      (isGood_integralClosedSubspace D p hp j.val) j.val.isIntegralSpace
+      (isGood_integralClosedSubspace D p hp j.1) j.1.isIntegralSpace
       _ _ _ _ _ _ _ _
   · rw [restrictedDivisorCycle_eq_canonicalDivisorCycleAt D p hp L hL k
-      (α.property.2 j.val j.property)]
+      (α.2.2 j.1 j.2)]
     exact isPrincipalDivisorCycleOfGood_zsmul_canonicalDivisorCycleAt_sub D _
-      (isGood_integralClosedSubspace D p hp j.val) j.val.isIntegralSpace
+      (isGood_integralClosedSubspace D p hp j.1) j.1.isIntegralSpace
       _ _ _ _ _ _ _ _
 
 /-- Stacks 0ER4 on representatives, in the Chow group `AlgebraicGeometry.Space.chowGroup` whose
@@ -407,9 +405,8 @@ along the closed immersion (`AlgebraicGeometry.Space.chowGroupClosedPushforward`
 `c₁(ℒ) ∩ -` is the cap product of Stacks 0EQJ (`AlgebraicGeometry.Space.canonicalFirstChernCap`),
 all with values in the Chow groups of Stacks 0EQ6. -/
 theorem chowGroupClosedPushforward_sectionRefinedGysin (k : ℤ) (α : CycleGroup D p (k + 1)) :
-    chowGroupClosedPushforward.{max (u + 1) v} D p hp (vanishingLocus D p hp L s).val
-        (vanishingLocus D p hp L s).property k (sectionRefinedGysin.{max (u + 1) v} D p hp L s
-            k hL α) =
+    chowGroupClosedPushforward.{max (u + 1) v} D p hp (vanishingLocus D p hp L s).1
+        (vanishingLocus D p hp L s).2 k (sectionRefinedGysin.{max (u + 1) v} D p hp L s k hL α) =
       canonicalFirstChernCap.{u, max (u + 1) v} D p hp L
         (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL) k α :=
   chowClass_closedSubspaceCyclePushforward_gysinCycleMap_sectionGysinRule.{v} D p hp L hL s k α

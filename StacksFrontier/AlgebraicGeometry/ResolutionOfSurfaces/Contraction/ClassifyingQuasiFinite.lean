@@ -134,7 +134,7 @@ public theorem exists_ne_blowUpToBase_eq_of_ringKrullDim_eq_two {Y : Scheme.{u}}
     rfl
   obtain ⟨l, hl⟩ : ∃ l : LTSeries (PrimeSpectrum (Y.presheaf.stalk y)), l.length = 2 := by
     apply (Order.le_krullDim_iff (n := 2)).mp
-    change ((2 : ℕ) : WithBot ℕ∞) ≤ ringKrullDim (Y.presheaf.stalk y)
+    show ((2 : ℕ) : WithBot ℕ∞) ≤ ringKrullDim (Y.presheaf.stalk y)
     rw [hdim]
     rfl
   have h01 : l 0 < l 1 := l.rel_of_lt (by simp [Fin.lt_def, hl])
@@ -190,8 +190,7 @@ public theorem exists_quasiFiniteAt_blowUpClassifying_of_steinSetup_of_eq {X Y :
   have := hsetup.isProper
   have := hsetup.isIso_c
   have := hsetup.geometricallyConnected
-  have : IsProper (g ≫ blowUpToBase I) := hg ▸ inferInstance
-  have : IsProper g := .of_comp g (blowUpToBase I)
+  have : IsProper g := isProper_of_isProper_of_isSeparated g (blowUpToBase I) f hg
   have hsupp : ∀ x ∈ (D.support : Set X), f.base x = y :=
     (D.forall_subschemeι_base_eq_iff_forall_mem_support f y).1 hsetup.base_eq
   have hbg : ∀ x : X, blowUpToBase I (g x) = f x := fun x ↦ by rw [← hg]; rfl
@@ -206,14 +205,14 @@ public theorem exists_quasiFiniteAt_blowUpClassifying_of_steinSetup_of_eq {X Y :
     intro v hv
     obtain ⟨x', hx'⟩ := (Scheme.homeoOfIso (asIso (g ∣_ (blowUpToBase I ⁻¹ᵁ W)))).surjective
       ⟨v, hv⟩
-    exact ⟨x'.val, (morphismRestrict_base_coe g _ x').symm.trans (congrArg Subtype.val hx')⟩
+    exact ⟨x'.1, (morphismRestrict_base_coe g _ x').symm.trans (congrArg Subtype.val hx')⟩
   have hgenW : genericPoints (blowUp I) ⊆
       ((blowUpToBase I ⁻¹ᵁ W : (blowUp I).Opens) : Set (blowUp I)) := fun v hv ↦ by
     have hv' : blowUpToBase I v ≠ y :=
       base_ne_of_mem_genericPoints_of_isEffectiveCartierDivisor_comap _ _
         (Stacks.Blowup.isEffectiveCartierDivisor_exceptionalIdeal _) y
         (hI ▸ supportSet_vanishingIdeal_singleton hy) hv
-    change blowUpToBase I v ∈ (W : Set Y)
+    show blowUpToBase I v ∈ (W : Set Y)
     rw [hWc]
     exact hv'
   have hgsurj : Function.Surjective g.base := by

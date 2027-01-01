@@ -131,7 +131,7 @@ private theorem isClosed_compl_range_pointsMap_of_isOpenSubspace
     (U : Subfunctor F) (hU : IsOpenSubspace B S hS U) :
     IsClosed (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ := by
   rw [isClosed_compl_iff, ← openSubspacesOrderIso_apply B S hS F hF ⟨U, hU⟩]
-  exact (openSubspacesOrderIso B S hS F hF ⟨U, hU⟩).is_open'
+  exact (openSubspacesOrderIso B S hS F hF ⟨U, hU⟩).2
 
 /-- A reduced closed subspace supported on the complement of an open subspace, over which an
 étale morphism restricts to an isomorphism, exhibits an elementary distinguished square. -/
@@ -176,7 +176,7 @@ noncomputable def siteOpenObjectInclusion (B : BigFppfSite.{u}) (S : Scheme.{u})
     (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
     siteOpenObject B S hS T W ⟶ T := by
   let Vbase : B.Schemes := ⟨(↑W : Scheme),
-    lt_of_le_of_lt (Scheme.size_coe_opens_le _ W) T.left.property⟩
+    lt_of_le_of_lt (Scheme.size_coe_opens_le _ W) T.left.2⟩
   let fscheme : B.inclusion.obj Vbase ⟶ B.inclusion.obj T.left := W.ι
   let fbase : Vbase ⟶ T.left := B.inclusion.preimage fscheme
   exact Over.homMk fbase
@@ -229,9 +229,9 @@ theorem openSubspace_eq_of_pointsMap_range_eq
     apply SetLike.ext
     intro x
     change x ∈ (openSubspacesOrderIso B S hS F hF
-      ⟨U, hU⟩).carrier ↔
+      ⟨U, hU⟩).1 ↔
       x ∈ (openSubspacesOrderIso B S hS F hF
-        ⟨V, hV⟩).carrier
+        ⟨V, hV⟩).1
     rw [openSubspacesOrderIso_apply, openSubspacesOrderIso_apply]
     exact Set.ext_iff.mp h x
   exact congrArg Subtype.val ((openSubspacesOrderIso B S hS F hF).injective hEq)
@@ -243,7 +243,7 @@ def siteObjectOfEtaleMap (B : BigFppfSite.{u})
     (X : AlgebraicSpaces B S hS)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hF : IsAlgebraicSpace B S hS F)
-    (g : F ⟶ X.obj) (hg : IsEtale B S hS g) :
+    (g : F ⟶ X.1) (hg : IsEtale B S hS g) :
     SpacesEtale B S hS X := by
   let Fobj : AlgebraicSpaces B S hS := ⟨F, hF⟩
   exact ⟨Over.mk (ObjectProperty.homMk g : Fobj ⟶ X), hg⟩
@@ -296,7 +296,7 @@ private theorem open_identity_isElementaryDistinguishedSquare
       (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ hclosed
     have (T : BigFppfOver B S hS) : IsIso ((D.fromPreimage (𝟙 F)).app (Opposite.op T)) :=
       (isIso_iff_bijective _).2 ⟨fun x y hxy => Subtype.ext (congrArg Subtype.val hxy),
-        fun y => ⟨⟨y.val, by simp⟩, Subtype.ext rfl⟩⟩
+        fun y => ⟨⟨y.val, by simpa using y.property⟩, Subtype.ext rfl⟩⟩
     exact NatIso.isIso_of_isIso_app (D.fromPreimage (𝟙 F))
 
 /-- An open subspace together with the identity morphism is an elementary distinguished
@@ -546,7 +546,7 @@ noncomputable def openEtaleObject (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
     (T : BigFppfOver B S hS)
-    (g : yoneda.obj T ⟶ X.obj) (hg : IsEtale B S hS g)
+    (g : yoneda.obj T ⟶ X.1) (hg : IsEtale B S hS g)
     (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
     SpacesEtale B S hS X := by
   let j := siteOpenObjectInclusion B S hS T W

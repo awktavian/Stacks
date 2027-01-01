@@ -173,7 +173,7 @@ theorem isEquivalence_restrictComparison
             (ObjectProperty.homMk t.iso.inv :
               ((restrictComparison p q F hF P Q hPQ).obj ⟨t.y, hPt⟩).x ⟶ t.x)
             (Functor.congr_obj hF t.y) t.hx ?_
-          change q.map t.iso.inv = _
+          show q.map t.iso.inv = _
           rw [IsHomLift.fac' q (𝟙 t.base) t.iso.inv]
           simp only [Category.id_comp, eqToHom_trans]
         hb := by
@@ -270,12 +270,12 @@ This is Stacks 050H part (4) at a cospan whose two sources are algebraic spaces.
 @[stacks 0CPL "part (1): unramified"]
 theorem isUnramified_mapBase_of_isDM (hf : Stack.IsDM B S hS f) :
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.obj U.left.property ⥤
+      (z : BigFppfOver B U.left.1 U.left.2 ⥤
         (AlgebraicStacks.twoFibreProduct B S hS (x₁ ≫ f) (x₂ ≫ f)).val.val.obj)
       (_hz : z ⋙ (AlgebraicStacks.twoFibreProduct B S hS (x₁ ≫ f) (x₂ ≫ f)).val.val.p =
         Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (AlgebraicStacks.twoFibreProduct B S hS x₁ x₂).val.val.p
@@ -284,8 +284,7 @@ theorem isUnramified_mapBase_of_isDM (hf : Stack.IsDM B S hS f) :
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsUnramified B S hS
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-                ⟨F, hF⟩)).hom :=
+            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom :=
   AlgebraicStacks.isUnramified_mapBase_of_isDM B S hS x₁ x₂ f hf
 
 end Points
@@ -404,12 +403,12 @@ isomorphism spaces**, for an arbitrary property `P` of morphisms of algebraic sp
 the map on isomorphism spaces is a base change of the comparison. -/
 theorem prop_isomMap_of_prop_mapBase (P : MorphismProperty (AlgebraicSpaces B S hS))
     (hP : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤
         (AlgebraicStacks.twoFibreProduct B S hS (x₁ ≫ f) (x₂ ≫ f)).val.val.obj)
       (_hy : y ⋙ (AlgebraicStacks.twoFibreProduct B S hS (x₁ ≫ f) (x₂ ≫ f)).val.val.p =
         Over.map U.hom)
-      (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
+      (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (AlgebraicStacks.twoFibreProduct B S hS x₁ x₂).val.val.p
@@ -417,13 +416,13 @@ theorem prop_isomMap_of_prop_mapBase (P : MorphismProperty (AlgebraicSpaces B S 
             (CatFiberedInGroupoids.homFunctor (AlgebraicStacks.mapBase B S hS x₁ x₂ f).hom))
           (presheafOfCategories (G ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨G, hG⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.obj U.left.property ⥤
+      (z : BigFppfOver B U.left.1 U.left.2 ⥤
         (isomStack B S hS T hT (x₁ ≫ f) (x₂ ≫ f)).val.obj)
       (_hz : z ⋙ (isomStack B S hS T hT (x₁ ≫ f) (x₂ ≫ f)).val.p = Over.map U.hom)
-      (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
+      (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (isomStack B S hS T hT x₁ x₂).val.p
@@ -431,7 +430,7 @@ theorem prop_isomMap_of_prop_mapBase (P : MorphismProperty (AlgebraicSpaces B S 
             (CatFiberedInGroupoids.homFunctor (isomMap B S hS f T hT x₁ x₂)))
           (presheafOfCategories (G ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨G, hG⟩)) :=
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)) :=
   prop_baseChange_of_isTwoFibreProduct.{u, u, u} B S hS P
     (AlgebraicStacks.twoFibreProduct B S hS x₁ x₂).val
     (AlgebraicStacks.twoFibreProduct B S hS (x₁ ≫ f) (x₂ ≫ f)).val
@@ -480,11 +479,11 @@ Stacks 04XB. -/
 @[stacks 0CPL "part (2): unramified"]
 theorem isUnramified_isomMap_of_isDM (hf : Stack.IsDM B S hS f) :
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.obj U.left.property ⥤
+      (z : BigFppfOver B U.left.1 U.left.2 ⥤
         (isomStack B S hS T hT (x₁ ≫ f) (x₂ ≫ f)).val.obj)
       (_hz : z ⋙ (isomStack B S hS T hT (x₁ ≫ f) (x₂ ≫ f)).val.p = Over.map U.hom)
-      (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
+      (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (isomStack B S hS T hT x₁ x₂).val.p
@@ -493,8 +492,7 @@ theorem isUnramified_isomMap_of_isDM (hf : Stack.IsDM B S hS f) :
           (presheafOfCategories (G ⋙ typeToCat)).p) →
         Space.IsUnramified B S hS
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-                ⟨G, hG⟩)).hom :=
+            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)).hom :=
   prop_isomMap_of_prop_mapBase B S hS f T hT x₁ x₂
     (fun _ _ m => Space.IsUnramified B S hS m.hom)
     (isUnramified_mapBase_of_isDM B S hS f T T hT hT x₁ x₂ hf)
@@ -514,11 +512,11 @@ theorem prop_isomMap_of_prop_relativeDiagonal
     (x : algebraicSpaceStack.{u, w} B S hS T hT ⟶ 𝒳)
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     (hP : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤
         (AlgebraicStacks.twoFibreProduct B S hS f f).val.val.obj)
       (_hy : y ⋙ (AlgebraicStacks.twoFibreProduct B S hS f f).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
             (AlgebraicStacks.twoFibreProduct B S hS f f).val.val.p y
@@ -526,13 +524,13 @@ theorem prop_isomMap_of_prop_relativeDiagonal
               (Stack.relativeDiagonal.{u, u, u + 1} B S hS 𝒳.val 𝒴.val f.hom)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.obj U.left.property ⥤
+      (z : BigFppfOver B U.left.1 U.left.2 ⥤
         (isomStack B S hS T hT (x ≫ f) (x ≫ f)).val.obj)
       (_hz : z ⋙ (isomStack B S hS T hT (x ≫ f) (x ≫ f)).val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (isomStack B S hS T hT x x).val.p
@@ -540,7 +538,7 @@ theorem prop_isomMap_of_prop_relativeDiagonal
             (CatFiberedInGroupoids.homFunctor (isomMap B S hS f T hT x x)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) :=
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) :=
   prop_isomMap_of_prop_mapBase B S hS f T hT x x P
     (AlgebraicStacks.prop_mapBase_of_prop_relativeDiagonal B S hS x x f P hP)
 

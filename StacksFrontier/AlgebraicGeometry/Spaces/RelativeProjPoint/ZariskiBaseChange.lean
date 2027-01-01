@@ -106,7 +106,7 @@ which is a subobject of the terminal sheaf, morphisms into the chart of an open 
 inverse images are left exact. -/
 theorem subsingleton_inverseImage_selfOpens {T : BigFppfOver B S hS}
     {P : AlgebraicSpaces B S hS} (φ : P ⟶ yonedaSpace B S hS T)
-    (O : (chartScheme (idEtaleChart B S hS T)).Opens) (Q : (SmallEtale B S hS P.obj)ᵒᵖ) :
+    (O : (chartScheme (idEtaleChart B S hS T)).Opens) (Q : (SmallEtale B S hS P.1)ᵒᵖ) :
     Subsingleton (((smallEtaleRingedToposHom B S hS φ).toToposHom.inverseImage.obj
       ((presheafToSheaf (SmallEtale.topology B S hS (yoneda.obj T)) (Type u)).obj
         (smallYoneda.{u} ((selfOpensFunctor B S hS T).obj O)))).obj.obj Q) := by
@@ -155,7 +155,7 @@ theorem baseChangeSelfOpensIso_inv_snd_counit {T T' : BigFppfOver B S hS} (τ : 
   (O : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
     (BigFppfOver.toScheme B S hS).map (baseChangeSelfOpensIso τ O).inv.hom.left ≫
     (BigFppfOver.toScheme B S hS).map ((relativelyRepresentable_yoneda_map B S hS τ).snd
-        ((selfOpensFunctor B S hS T).obj O).obj.hom) ≫
+        ((selfOpensFunctor B S hS T).obj O).1.hom) ≫
       (associatedBigEtaleSite B).inclusion.map
         ((representedSmallEtaleEquivalence B S hS T).counit.app
           (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
@@ -173,7 +173,7 @@ theorem baseChangeSelfOpensIso_inv_snd_counit {T T' : BigFppfOver B S hS} (τ : 
             (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
               ((BigFppfOver.toScheme B S hS).obj U) U.left.property W)).hom.left ≫ W.ι =
         (BigFppfOver.toScheme B S hS).map
-          (yonedaEquiv ((selfOpensFunctor B S hS U).obj W).obj.hom) := by
+          (yonedaEquiv ((selfOpensFunctor B S hS U).obj W).1.hom) := by
     intro U W
     exact ((associatedBigEtaleSite B).inclusion.map_comp _ _).symm.trans
       (congrArg (associatedBigEtaleSite B).inclusion.map
@@ -181,31 +181,31 @@ theorem baseChangeSelfOpensIso_inv_snd_counit {T T' : BigFppfOver B S hS} (τ : 
           (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
             ((BigFppfOver.toScheme B S hS).obj U) U.left.property W)).hom))
   have hsq : yonedaEquiv ((relativelyRepresentable_yoneda_map B S hS τ).fst
-        ((selfOpensFunctor B S hS T).obj O).obj.hom) ≫ τ =
+        ((selfOpensFunctor B S hS T).obj O).1.hom) ≫ τ =
       (relativelyRepresentable_yoneda_map B S hS τ).snd
-        ((selfOpensFunctor B S hS T).obj O).obj.hom ≫
-        yonedaEquiv ((selfOpensFunctor B S hS T).obj O).obj.hom := by
+        ((selfOpensFunctor B S hS T).obj O).1.hom ≫
+        yonedaEquiv ((selfOpensFunctor B S hS T).obj O).1.hom := by
     have := congrArg yonedaEquiv
-      ((relativelyRepresentable_yoneda_map B S hS τ).w ((selfOpensFunctor B S hS T).obj O).obj.hom)
+      ((relativelyRepresentable_yoneda_map B S hS τ).w ((selfOpensFunctor B S hS T).obj O).1.hom)
     rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map] at this
     exact this
   have hκ : (baseChangeSelfOpensIso τ O).inv.hom.left ≫
       yonedaEquiv ((relativelyRepresentable_yoneda_map B S hS τ).fst
-        ((selfOpensFunctor B S hS T).obj O).obj.hom) =
-      yonedaEquiv ((selfOpensFunctor B S hS T').obj (preimageOpens τ O)).obj.hom :=
+        ((selfOpensFunctor B S hS T).obj O).1.hom) =
+      yonedaEquiv ((selfOpensFunctor B S hS T').obj (preimageOpens τ O)).1.hom :=
     (yonedaEquiv_naturality _ _).trans
       (congrArg yonedaEquiv (CostructuredArrow.w (baseChangeSelfOpensIso τ O).inv.hom))
   have h1 := ha T O
   have h2 := ha T' (preimageOpens τ O)
   have e1 : ((BigFppfOver.toScheme B S hS).map (baseChangeSelfOpensIso τ O).inv.hom.left ≫
       (BigFppfOver.toScheme B S hS).map ((relativelyRepresentable_yoneda_map B S hS τ).snd
-        ((selfOpensFunctor B S hS T).obj O).obj.hom) ≫
+        ((selfOpensFunctor B S hS T).obj O).1.hom) ≫
       (associatedBigEtaleSite B).inclusion.map
         ((representedSmallEtaleEquivalence B S hS T).counit.app
           (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
             ((BigFppfOver.toScheme B S hS).obj T) T.left.property O)).hom.left) ≫ O.ι =
       (BigFppfOver.toScheme B S hS).map
-        (yonedaEquiv ((selfOpensFunctor B S hS T').obj (preimageOpens τ O)).obj.hom ≫ τ) := by
+        (yonedaEquiv ((selfOpensFunctor B S hS T').obj (preimageOpens τ O)).1.hom ≫ τ) := by
     refine (Category.assoc _ _ _).trans ((congrArg _ ((Category.assoc _ _ _).trans
       (congrArg _ h1))).trans ?_)
     refine ((congrArg _ ((BigFppfOver.toScheme B S hS).map_comp _ _).symm).trans
@@ -238,11 +238,11 @@ theorem directImageSelfOpensSection_structureSharp {T T' : BigFppfOver B S hS} (
   refine (congrArg ((Sheaf.ringSheaf (Stacks.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedTopos B S hS (yonedaSpace B S hS T')).O)).obj.map
         (baseChangeSelfOpensIso τ O).inv.op) h).trans ?_
-  change Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+  show Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
         (baseChangeSelfOpensIso τ O).inv.hom.left).op
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
         ((relativelyRepresentable_yoneda_map B S hS τ).snd
-          ((selfOpensFunctor B S hS T).obj O).obj.hom)).op
+          ((selfOpensFunctor B S hS T).obj O).1.hom)).op
         (Scheme.Γ.map ((associatedBigEtaleSite B).inclusion.map
           ((representedSmallEtaleEquivalence B S hS T).counit.app
             (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)

@@ -30,8 +30,7 @@ one is the rational point, in three steps.
   its restriction along the point, by
   `Stacks.Picard.existsUnique_sectionPullback_mapIso`.
 * The family normalised against the trivialisation is a cocycle,
-  `Stacks.Picard.twistNormalizedIso_mul` of
-  `StacksFrontier/AlgebraicGeometry/Picard/GaloisDescent/NormalizedPullback.lean`. The point is
+  `Stacks.Picard.twistNormalizedIso_mul` of `StacksFrontier/AlgebraicGeometry/Picard/GaloisDescent/NormalizedPullback.lean`. The point is
   equivariant — the twist `id_X × Spec(σ)` moves it by `Spec σ` — which is what puts the
   normalisation in the shape that lemma takes.
 
@@ -97,13 +96,13 @@ namespace Stacks.Picard
 this is Tag 0BDA. -/
 theorem nonempty_iso_unitModule_spec (E : Type u) [Field E] (L : (Spec (.of E)).Modules)
     (hL : Stacks.SheafOfModules.IsInvertible (Spec (.of E)).presheaf
-      (Spec (.of E)).ringCatSheaf.property L) :
+      (Spec (.of E)).ringCatSheaf.2 L) :
     Nonempty (L ≅ Scheme.unitModule (Spec (.of E))) := by
   have hsub := Stacks.ProjectiveSpace.PicardChart.subsingleton_picardGroup_spectrum E
   have hU : Stacks.SheafOfModules.IsInvertible (Spec (.of E)).presheaf
-      (Spec (.of E)).ringCatSheaf.property (Scheme.unitModule (Spec (.of E))) :=
+      (Spec (.of E)).ringCatSheaf.2 (Scheme.unitModule (Spec (.of E))) :=
     inferInstanceAs (Stacks.SheafOfModules.IsInvertible (Spec (.of E)).presheaf
-      (Spec (.of E)).ringCatSheaf.property (SheafOfModules.unit (Spec (.of E)).ringCatSheaf))
+      (Spec (.of E)).ringCatSheaf.2 (SheafOfModules.unit (Spec (.of E)).ringCatSheaf))
   exact (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ hL hU).1 (Subsingleton.elim _ _)
 
 /-- **`f_* 𝒪 = 𝒪` for a morphism to the spectrum of a field with invariant global sections.**
@@ -159,8 +158,8 @@ end RationalPoint
 
 /-- The pullback of an invertible module along a morphism of schemes is invertible. -/
 private theorem isInvertible_pullback_obj {Y Z : Scheme.{u}} (g : Y ⟶ Z) (M : Z.Modules)
-    (hM : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property M) :
-    Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+    (hM : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 M) :
+    Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       ((Scheme.Modules.pullback g).obj M) :=
   Stacks.RingedSpace.modulePullback_isInvertible_of g.toLRSHom.toShHom _ hM
 
@@ -206,11 +205,11 @@ theorem exists_isInvertible_pullback_iso_of_forall_nonempty_iso_galoisTwist
     (pt : Spec (.of k) ⟶ X.left) (hpt : pt ≫ X.hom = 𝟙 (Spec (.of k)))
     (L : (SchemeOver.baseChange k K X).Modules)
     (hL : Stacks.SheafOfModules.IsInvertible (SchemeOver.baseChange k K X).presheaf
-      (SchemeOver.baseChange k K X).ringCatSheaf.property L)
+      (SchemeOver.baseChange k K X).ringCatSheaf.2 L)
     (hiso : ∀ σ : K ≃ₐ[k] K,
       Nonempty (L ≅ (Scheme.Modules.pullback (galoisTwist k K X σ)).obj L)) :
     ∃ N : X.left.Modules,
-      Stacks.SheafOfModules.IsInvertible X.left.presheaf X.left.ringCatSheaf.property N ∧
+      Stacks.SheafOfModules.IsInvertible X.left.presheaf X.left.ringCatSheaf.2 N ∧
         Nonempty ((Scheme.Modules.pullback
           (pullback.fst X.hom (spectrumMap k K))).obj N ≅ L) := by
   classical
@@ -219,7 +218,7 @@ theorem exists_isInvertible_pullback_iso_of_forall_nonempty_iso_galoisTwist
     isIso_c_of_isIso_appTop_spec K _ hΓ
   have hLinst : Stacks.SheafOfModules.IsInvertible
       (pullback X.hom (spectrumMap k K)).presheaf
-      (pullback X.hom (spectrumMap k K)).ringCatSheaf.property L := hL
+      (pullback X.hom (spectrumMap k K)).ringCatSheaf.2 L := hL
   -- the trivialisation of the restriction to the rational point
   obtain ⟨t⟩ := nonempty_iso_unitModule_spec K
     ((Scheme.Modules.pullback (baseChangePoint X pt hpt)).obj L)
@@ -234,7 +233,7 @@ theorem exists_isInvertible_pullback_iso_of_forall_nonempty_iso_galoisTwist
     intro σ
     have : Stacks.SheafOfModules.IsInvertible
         (pullback X.hom (spectrumMap k K)).presheaf
-        (pullback X.hom (spectrumMap k K)).ringCatSheaf.property
+        (pullback X.hom (spectrumMap k K)).ringCatSheaf.2
         ((Scheme.Modules.pullback (galoisTwist k K X σ)).obj L) :=
       isInvertible_pullback_obj _ _ hL
     obtain ⟨e⟩ := hiso σ

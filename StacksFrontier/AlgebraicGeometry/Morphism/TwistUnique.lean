@@ -55,7 +55,9 @@ open Stacks.AlgebraicGeometry.RelativeProjTwists
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- **Multiplication by the section of `c` is injective over `D₊(c)`**, on the absolute twists. -/
 theorem eq_of_degreeSectionOn_mul_eq (k : ℕ) {c : S} (hc : c ∈ 𝒜 k) (n : ℤ)
@@ -67,7 +69,7 @@ theorem eq_of_degreeSectionOn_mul_eq (k : ℕ) {c : S} (hc : c ∈ 𝒜 k) (n : 
   have hy := ((absoluteTwistProduct_apply 𝒜 (k : ℤ) n V _ a y).symm.trans
     ((twist_val_congr 𝒜 h y).trans (absoluteTwistProduct_apply 𝒜 (k : ℤ) n V _ b y)))
   rw [degreeSectionOn_apply] at hy
-  exact eq_of_mkOne_mul_eq _ (hV y.property) hy
+  exact eq_of_mkOne_mul_eq _ (hV y.2) hy
 
 end Stacks.AlgebraicGeometry.TwistRigidity
 
@@ -195,10 +197,10 @@ theorem ι_image_relativeMapHom_preimage_le {A B : SheafGradedAlgebra S}
   have hyV : (relativeProj B).toBase (ψ.relativeMapDomain.ι y) ∈ V := by
     rw [← Scheme.Hom.comp_apply, ← relativeMapHom_comp_toBase, Scheme.Hom.comp_apply, ← hzy,
       toBase_chart_apply]
-    exact (projInclusionToOpen A V hV z).property
+    exact (projInclusionToOpen A V hV z).2
   obtain ⟨p, rfl⟩ : y ∈ (pieceIncl ψ U).opensRange := by
-    rw [Scheme.opensRange_homOfLE]
-    exact (chartImage_eq_inf ψ U).ge ⟨y.property, hyV⟩
+    rw [opensRange_homOfLE]
+    exact (chartImage_eq_inf ψ U).ge ⟨y.2, hyV⟩
   let w := (chartDomainIso ψ U).inv p
   have hr : relativeMapHom ψ (pieceIncl ψ U p) =
       (relativeProj A).chart V hV (mapHom (A.grading V) (B.grading V) (ψ.sectionHom V) w) := by
@@ -213,7 +215,7 @@ theorem ι_image_relativeMapHom_preimage_le {A B : SheafGradedAlgebra S}
     ((relativeProj A).chart V hV).isOpenEmbedding.injective (hr.symm.trans hzy.symm)
   have hw : w ∈ mapHom (A.grading V) (B.grading V) (ψ.sectionHom V) ⁻¹ᵁ
       AlgebraicGeometry.Proj.basicOpen (A.grading V) g := by
-    change mapHom (A.grading V) (B.grading V) (ψ.sectionHom V) w ∈
+    show mapHom (A.grading V) (B.grading V) (ψ.sectionHom V) w ∈
       AlgebraicGeometry.Proj.basicOpen (A.grading V) g
     rwa [hmz]
   rw [mapHom_preimage_basicOpen _ _ _ g e hg he] at hw
@@ -440,15 +442,15 @@ theorem MapsPsi.eq {θ₁ θ₂ : SheafOfModules.GradedAlgebra.Hom
   refine SheafOfModules.GradedAlgebra.Hom.ext fun n => ?_
   refine Stacks.AlgebraicGeometry.ModuleLimits.hom_ext_of_pullbackSection (relativeMapHom ψ)
     fun O s => ?_
-  let ι := {p : (Σ V : S.affineOpens, ℕ × A.sectionRing V.val) //
-    p.2.2 ∈ A.grading p.1.val p.2.1 ∧ 0 < p.2.1 ∧
-      (relativeProj A).chart p.1.val p.1.property ''ᵁ
-        AlgebraicGeometry.Proj.basicOpen (A.grading p.1.val) p.2.2 ≤ O}
+  let ι := {p : (Σ V : S.affineOpens, ℕ × A.sectionRing V.1) //
+    p.2.2 ∈ A.grading p.1.1 p.2.1 ∧ 0 < p.2.1 ∧
+      (relativeProj A).chart p.1.1 p.1.2 ''ᵁ
+        AlgebraicGeometry.Proj.basicOpen (A.grading p.1.1) p.2.2 ≤ O}
   let Wk : ι → ψ.relativeMapDomain.toScheme.Opens := fun k => relativeMapHom ψ ⁻¹ᵁ
-    ((relativeProj A).chart k.val.1.val k.val.1.property ''ᵁ
-      AlgebraicGeometry.Proj.basicOpen (A.grading k.val.1.val) k.val.2.2)
+    ((relativeProj A).chart k.1.1.1 k.1.1.2 ''ᵁ
+      AlgebraicGeometry.Proj.basicOpen (A.grading k.1.1.1) k.1.2.2)
   have hk : ∀ k, Wk k ≤ relativeMapHom ψ ⁻¹ᵁ O := fun k =>
-    (relativeMapHom ψ).preimage_mono k.property.2.2
+    (relativeMapHom ψ).preimage_mono k.2.2.2
   have hcov : relativeMapHom ψ ⁻¹ᵁ O ≤ ⨆ k, Wk k := by
     intro y hy
     obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset
@@ -457,7 +459,7 @@ theorem MapsPsi.eq {θ₁ θ₂ : SheafOfModules.GradedAlgebra.Hom
       rwa [Stacks.AlgebraicGeometry.RelativeProjTwistGlue.chart_image_top]
     obtain ⟨z, -, hz⟩ := hx
     have hzO : z ∈ (relativeProj A).chart V hV ⁻¹ᵁ O := by
-      change (relativeProj A).chart V hV z ∈ O
+      show (relativeProj A).chart V hV z ∈ O
       rwa [show (relativeProj A).chart V hV z = relativeMapHom ψ y from hz]
     obtain ⟨d, f, hd, hf, hzf, hfO⟩ :=
       Stacks.AlgebraicGeometry.ProjShared.exists_basicOpen_homogeneous_le (A.grading V) hzO
@@ -466,8 +468,8 @@ theorem MapsPsi.eq {θ₁ θ₂ : SheafOfModules.GradedAlgebra.Hom
     refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨⟨V, hV⟩, (d, f)⟩, hf, hd, hle⟩, ?_⟩
     exact ⟨z, hzf, hz⟩
   refine Stacks.AlgebraicGeometry.TwistMulLeg.eq_of_restrict_cover Wk hk hcov fun k => ?_
-  have hW' : (relativeProj A).chart k.val.1.val k.val.1.property ''ᵁ
-      AlgebraicGeometry.Proj.basicOpen (A.grading k.val.1.val) k.val.2.2 ≤ O := k.property.2.2
+  have hW' : (relativeProj A).chart k.1.1.1 k.1.1.2 ''ᵁ
+      AlgebraicGeometry.Proj.basicOpen (A.grading k.1.1.1) k.1.2.2 ≤ O := k.2.2.2
   have hres : ∀ θ : SheafOfModules.GradedAlgebra.Hom
       (Stacks.RingedSpace.pullbackGradedAlgebra (relativeMapHom ψ).toLRSHom.toShHom
         (twistAlgebra A))
@@ -485,8 +487,7 @@ theorem MapsPsi.eq {θ₁ θ₂ : SheafOfModules.GradedAlgebra.Hom
     exact (Stacks.AlgebraicGeometry.ModuleLimits.pullbackSection_shrink _ _ _ _ _ le_rfl
       (hk k) (hk k) s).trans (pullbackSection_map _ _ hW' _ le_rfl s).symm
   refine (hres θ₁).trans (Eq.trans ?_ (hres θ₂).symm)
-  exact MapsPsi.app_eq_of_basicOpen ψ h₁ h₂ k.val.1.val k.val.1.property k.property.1
-    k.property.2.1 n _
+  exact MapsPsi.app_eq_of_basicOpen ψ h₁ h₂ k.1.1.1 k.1.1.2 k.2.1 k.2.2.1 n _
 
 /-- **The map `θ` of Tag 07ZG is the only map of graded algebras with condition (1).** -/
 theorem eq_relativeTwistAlgebraHom_of_mapsPsi {θ' : SheafOfModules.GradedAlgebra.Hom

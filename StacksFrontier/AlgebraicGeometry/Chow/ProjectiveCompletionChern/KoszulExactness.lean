@@ -38,6 +38,7 @@ variable {X : Scheme.{u}} (𝒞 : X.Modules)
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} 𝒞] {V : X.Opens}
   (hV : IsAffineOpen V)
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- The basis `(b_j, T)` of the sections of `𝒞 ⊕ 𝒪_X` over `V` given by a basis `b` of the
 sections of `𝒞`. -/
@@ -237,7 +238,7 @@ theorem mem_chartD_or_exists_mem_basicOpen {r : ℕ} (b : Module.Basis (Fin r) �
       ((chartE 𝒞 (b k) : (symAlg 𝒞).grading V 1) : (symAlg 𝒞).sectionRing V) := by
   have hcov := AlgebraicGeometry.Proj.iSup_basicOpen_eq_top' ((symAlg 𝒞).grading V)
     (ι := (symAlg 𝒞).grading V 1) (fun a => (a : (symAlg 𝒞).sectionRing V))
-    (fun a => ⟨1, a.property⟩) (by
+    (fun a => ⟨1, a.2⟩) (by
       rw [Subtype.range_coe_subtype]
       exact adjoin_grading_one_eq_top (module 𝒞) V (bundlePieces (module 𝒞)) hV)
   have hx : x ∈ (⊤ : (AlgebraicGeometry.Proj ((symAlg 𝒞).grading V)).Opens) := trivial
@@ -251,8 +252,7 @@ theorem mem_chartD_or_exists_mem_basicOpen {r : ℕ} (b : Module.Basis (Fin r) �
   rw [AlgebraicGeometry.Proj.mem_basicOpen] at ha
   apply ha
   have hmem : chartRingHom 𝒞 hV (a : (symAlg 𝒞).sectionRing V) ∈
-      SymPow.symmetricPower 1 Γ(X,
-          V) (Γ(𝒞, V) × Γ(X, V)) := (chartGradedHom 𝒞 hV).map_mem a.property
+      SymPow.symmetricPower 1 Γ(X, V) (Γ(𝒞, V) × Γ(X, V)) := (chartGradedHom 𝒞 hV).map_mem a.2
   rw [SymPow.symmetricPower, pow_one] at hmem
   obtain ⟨p, hp⟩ := hmem
   have hpdec : SymmetricAlgebra.ι Γ(X, V) (Γ(𝒞, V) × Γ(X, V)) p =
@@ -285,7 +285,7 @@ theorem exists_contraction_stalkDual_eq {r : ℕ}
     ∃ w, exteriorPower.contraction (Stacks.KoszulStalk.stalkDual (Osharp := (space 𝒞).sheaf)
       (M := kernelModule 𝒞) (koszulMap 𝒞) ξ) (n + 1) w = z := by
   have : 𝒞.IsQuasicoherent :=
-    Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree.{u} _
+    Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree _
   have hex : ∃ V : X.Opens, IsAffineOpen V ∧ (proj 𝒞).base ξ ∈ V ∧
       Nonempty (Module.Basis (Fin r) Γ(X, V) Γ(𝒞, V)) :=
     exists_isAffineOpen_basis_sections 𝒞 r ((proj 𝒞).base ξ)

@@ -45,6 +45,9 @@ results genuinely cannot be stated with Situation 0GT4's hypothesis in place of 
 
 @[expose] public section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
+
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 universe u
@@ -177,7 +180,7 @@ private lemma homotopyEquivalences_le_torsionFreeQuasiIso {I : SheafOfModules.{u
     exact ((torsionFreeHomotopy X ι).mapIso (@asIso _ _ _ _ _ h1)).isIso_hom
   have h3 := (HomologicalComplex.isIso_quotient_map_iff_homotopyEquivalences
     ((torsionFreeComplex X ι).map f)).1 h2
-  change QuasiIso ((torsionFreeComplex X ι).map f)
+  show QuasiIso ((torsionFreeComplex X ι).map f)
   exact _root_.homotopyEquivalences_le_quasiIso _ _ _ h3
 
 /-- **The derived category is the localization of complexes of `I`-torsion-free modules.**
@@ -216,14 +219,14 @@ public lemma isLocalization_torsionFreeHomotopy {I : SheafOfModules.{u} Oₓ} (�
     dsimp only [a]
     refine (HomotopyCategory.quasiIso _ _).comp_mem _ _ ?_
       ((HomotopyCategory.quotient_map_mem_quasiIso_iff q).2 hq)
-    change W (𝟙 _)
+    show W (𝟙 _)
     exact W.id_mem _
   have hΦ :=
     (P.isSaturated_and_isCompatibleWithTriangulation_inverseImage_ι_and_isLocalizedEquivalence
       W hW).2.2
   let _ : Φ.IsLocalizedEquivalence := hΦ inferInstance
   let _ : (P.ι ⋙ DerivedCategory.Qh).IsLocalization (W.inverseImage P.ι) := by
-    change (Φ.functor ⋙ DerivedCategory.Qh).IsLocalization (W.inverseImage P.ι)
+    show (Φ.functor ⋙ DerivedCategory.Qh).IsLocalization (W.inverseImage P.ι)
     exact CategoryTheory.LocalizerMorphism.IsLocalizedEquivalence.isLocalization
       Φ DerivedCategory.Qh
   let E : HomotopyCategory (TorsionFreeModule X ι) (ComplexShape.up ℤ) ≌ P.FullSubcategory :=
@@ -243,7 +246,7 @@ public lemma isLocalization_torsionFreeHomotopy {I : SheafOfModules.{u} Oₓ} (�
       exact (W.arrow_mk_iso_iff
         (((Functor.mapArrowFunctor _ _).mapIso J).app (Arrow.mk g))).2 hg
     · intro Y Z g hg
-      change IsIso (DerivedCategory.Qh.map (Iot.map g))
+      show IsIso (DerivedCategory.Qh.map (Iot.map g))
       exact Localization.inverts DerivedCategory.Qh W _ hg
     · exact CategoryTheory.Functor.isoWhiskerRight J DerivedCategory.Qh
   exact hLoc
@@ -264,7 +267,7 @@ public lemma hasLeftCalculusOfFractions_torsionFreeHomotopyQuasiIso
       (MorphismProperty.isomorphisms (DerivedCategory (SheafOfModules.{u} Oₓ))).inverseImage
         (torsionFreeHomotopy X ι ⋙ DerivedCategory.Qh) := by
     ext source target morphism
-    change HomotopyCategory.quasiIso (SheafOfModules.{u} Oₓ) (ComplexShape.up ℤ)
+    show HomotopyCategory.quasiIso (SheafOfModules.{u} Oₓ) (ComplexShape.up ℤ)
         ((torsionFreeHomotopy X ι).map morphism) ↔
       IsIso (DerivedCategory.Qh.map ((torsionFreeHomotopy X ι).map morphism))
     exact (DerivedCategory.isIso_Qh_map_iff _).symm
@@ -289,7 +292,7 @@ public lemma isLocalization_torsionFreeToDerived {I : SheafOfModules.{u} Oₓ} (
     · rw [← MorphismProperty.IsInvertedBy.iff_of_iso _ (torsionFreeFactors X ι)]
       intro Y Z f hf
       have hq : QuasiIso ((torsionFreeComplex X ι).map f) := hf
-      change IsIso (DerivedCategory.Q.map ((torsionFreeComplex X ι).map f))
+      show IsIso (DerivedCategory.Q.map ((torsionFreeComplex X ι).map f))
       infer_instance
     · intro Y Z f hf
       obtain ⟨g, rfl⟩ := (HomotopyCategory.quotient (TorsionFreeModule X ι)
@@ -320,7 +323,7 @@ public lemma etaFunctor_inverts (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪) 
       (torsionFreeComplex_torsionFree X ι Y) (torsionFreeComplex_torsionFree X ι Z)) :=
     quasiIso_etaMap X I ι ((torsionFreeComplex X ι).map f)
       (torsionFreeComplex_torsionFree X ι Y) (torsionFreeComplex_torsionFree X ι Z) hq
-  change IsIso (DerivedCategory.Q.map ((etaFunctor X I ι).map f))
+  show IsIso (DerivedCategory.Q.map ((etaFunctor X I ι).map f))
   have h' : QuasiIso ((etaFunctor X I ι).map f) := h
   infer_instance
 
@@ -419,8 +422,7 @@ the pullback of `I` along a morphism of ringed spaces, and in the comparison of 
 public noncomputable def derivedEtaOfRegular (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪) [Mono ι]
     (hregl : IsLocallyGeneratedByRegular X ι) :
     DerivedCategory (SheafOfModules.{u} Oₓ) ⥤ DerivedCategory (SheafOfModules.{u} Oₓ) :=
-  let : Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I :=
-    Stacks.IdealTorsion.isInvertible_of_isLocallyGeneratedByRegular X ι hregl
+  let := Stacks.IdealTorsion.isInvertible_of_isLocallyGeneratedByRegular X ι hregl
   derivedEta X I ι (torsionFreeResolutions_of_isLocallyGeneratedByRegular X I ι hregl)
 
 /-- **Stacks Project, Tag 0F8Q.**  In Situation 0GT4, on an object of `D(O_X)` represented by a
@@ -430,12 +432,10 @@ assumes the torsion-free resolutions is `derivedEta_iso`. -/
 @[stacks 0F8Q "the comparison with the chain-level décalage"]
 public noncomputable def derivedEtaOfRegular_iso (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪)
     [Mono ι] (hregl : IsLocallyGeneratedByRegular X ι) :
-    letI : Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I :=
-      Stacks.IdealTorsion.isInvertible_of_isLocallyGeneratedByRegular X ι hregl
+    letI := Stacks.IdealTorsion.isInvertible_of_isLocallyGeneratedByRegular X ι hregl
     torsionFreeToDerived X ι ⋙ derivedEtaOfRegular X I ι hregl ≅
       etaFunctor X I ι ⋙ DerivedCategory.Q :=
-  let : Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I :=
-    Stacks.IdealTorsion.isInvertible_of_isLocallyGeneratedByRegular X ι hregl
+  let := Stacks.IdealTorsion.isInvertible_of_isLocallyGeneratedByRegular X ι hregl
   derivedEta_iso X I ι (torsionFreeResolutions_of_isLocallyGeneratedByRegular X I ι hregl)
 
 /-- **Stacks Project, Tag 0F8Q.**  In Situation 0GT4 the derived décalage is additive.  The
@@ -444,8 +444,7 @@ form of this statement that assumes the torsion-free resolutions is `derivedEta_
 public instance derivedEtaOfRegular_additive (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪) [Mono ι]
     (hregl : IsLocallyGeneratedByRegular X ι) :
     (derivedEtaOfRegular X I ι hregl).Additive :=
-  let : Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I :=
-    Stacks.IdealTorsion.isInvertible_of_isLocallyGeneratedByRegular X ι hregl
+  let := Stacks.IdealTorsion.isInvertible_of_isLocallyGeneratedByRegular X ι hregl
   derivedEta_additive X I ι (torsionFreeResolutions_of_isLocallyGeneratedByRegular X I ι hregl)
 
 end Stacks.IdealTorsion.Eta

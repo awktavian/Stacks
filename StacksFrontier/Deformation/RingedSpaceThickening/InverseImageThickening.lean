@@ -134,7 +134,7 @@ theorem ringedSpaceStructureMap_comp_eq :
     (g ≫ f).hom.base).map (ringedSpaceStructureMap g))
     (homEquiv_ringedSpaceStructureMap (inverseImageSpaceHom f g))).symm
   apply Sheaf.hom_ext
-  change f.hom.c ≫ (TopCat.Presheaf.pushforward CommRingCat.{u} f.hom.base).map g.hom.c =
+  show f.hom.c ≫ (TopCat.Presheaf.pushforward CommRingCat.{u} f.hom.base).map g.hom.c =
     (f.hom.c ≫ (TopCat.Presheaf.pushforward CommRingCat.{u} f.hom.base).map
       ((adjP g.hom.base).unit.app X.sheaf).hom) ≫
       (TopCat.Presheaf.pushforward CommRingCat.{u} f.hom.base).map
@@ -308,7 +308,7 @@ theorem inverseImageBase_comp_inverseImageReduction :
       ((congrArg _ P.base_comp_reduction).trans (homEquiv_ringedSpaceStructureMap f))
   let Hf := TopCat.Sheaf.pushforward CommRingCat.{u} f.hom.base
   let Hg := TopCat.Sheaf.pushforward CommRingCat.{u} g.hom.base
-  change (adjP f.hom.base).homEquiv _ _ P.base ≫ Hf.map ((adjP g.hom.base).unit.app P.sheaf) ≫
+  show (adjP f.hom.base).homEquiv _ _ P.base ≫ Hf.map ((adjP g.hom.base).unit.app P.sheaf) ≫
       Hf.map (Hg.map (inverseImageReduction (g := g) P)) = _
   refine (congrArg (_ ≫ ·) (Hf.map_comp _ _).symm).trans ?_
   refine (congrArg (fun t => (adjP f.hom.base).homEquiv _ _ P.base ≫ Hf.map t) hu.symm).trans ?_
@@ -337,7 +337,7 @@ theorem moduleSection_ext {T : RingedSpace.{u, u}} (M : SheafOfModules.{u} (stru
     (h : ∀ y ∈ V, ∃ (W : Opens T.carrier) (_ : y ∈ W) (i : W ⟶ V),
       M.val.map i.op t = M.val.map i.op t') : t = t' := by
   let Msh : TopCat.Sheaf AddCommGrpCat.{u} T.carrier := ⟨M.val.presheaf, M.isSheaf⟩
-  choose W hW i hi using fun y : V => h y.val y.property
+  choose W hW i hi using fun y : V => h y.1 y.2
   exact Msh.eq_of_locally_eq' W V i (fun y hy => Opens.mem_iSup.2 ⟨⟨y, hy⟩, hW ⟨y, hy⟩⟩) t t' hi
 
 /-- `c(ρ(a)) ∈ 𝒢(g⁻¹U)` for a local section `a` of the ideal of `𝒪_{X'}`, `ρ` the identification
@@ -349,8 +349,8 @@ def idealValue (U : Opens X.carrier) (a : kernelIdeal P.reduction.hom (op U)) :
 /-- `idealValue` commutes with restriction. -/
 theorem idealValue_map {U U' : Opens X.carrier} (i : U' ⟶ U)
     (a : kernelIdeal P.reduction.hom (op U)) :
-    idealValue P G c U' ⟨(P.sheaf.obj.map i.op).hom a.val,
-        Stacks.Sites.Conormal.map_kernel P.reduction.hom i.op a.property⟩ =
+    idealValue P G c U' ⟨(P.sheaf.obj.map i.op).hom a.1,
+        Stacks.Sites.Conormal.map_kernel P.reduction.hom i.op a.2⟩ =
       G.val.map ((Opens.map g.hom.base).map i).op (idealValue P G c U a) := by
   unfold idealValue
   rw [P.ideal.app_map]
@@ -371,7 +371,7 @@ structure LocalRep (V : Opens Y.carrier) (s : (inverseImageRing (g := g) P).obj.
   a : kernelIdeal P.reduction.hom (op U)
   /-- On `W`, `s` is the image of `a`. -/
   eq : ((inverseImageRing (g := g) P).obj.map (homOfLE le_V).op).hom s =
-    ((inverseImageRing (g := g) P).obj.map (homOfLE le_U).op).hom (unitSec g P.sheaf U a.val)
+    ((inverseImageRing (g := g) P).obj.map (homOfLE le_U).op).hom (unitSec g P.sheaf U a.1)
 
 variable {P G c}
 
@@ -407,13 +407,12 @@ theorem idealValue_eq_of_unitSec_eq {U₁ U₂ : Opens X.carrier}
     (a₁ : kernelIdeal P.reduction.hom (op U₁)) (a₂ : kernelIdeal P.reduction.hom (op U₂))
     {W : Opens Y.carrier} (h₁ : W ≤ (Opens.map g.hom.base).obj U₁)
     (h₂ : W ≤ (Opens.map g.hom.base).obj U₂)
-    (h : ((inverseImageRing (g := g) P).obj.map (homOfLE h₁).op).hom (unitSec g P.sheaf U₁ a₁.val) =
-      ((inverseImageRing (g := g) P).obj.map (homOfLE h₂).op).hom (unitSec g P.sheaf U₂ a₂.val)) :
+    (h : ((inverseImageRing (g := g) P).obj.map (homOfLE h₁).op).hom (unitSec g P.sheaf U₁ a₁.1) =
+      ((inverseImageRing (g := g) P).obj.map (homOfLE h₂).op).hom (unitSec g P.sheaf U₂ a₂.1)) :
     G.val.map (homOfLE h₁).op (idealValue P G c U₁ a₁) =
       G.val.map (homOfLE h₂).op (idealValue P G c U₂ a₂) := by
   refine moduleSection_ext (V := W) G _ _ fun y hy => ?_
-  obtain ⟨U, hU, i₁, i₂, hU'⟩ := exists_eq_of_germ_unitSec_eq g P.sheaf a₁.val a₂.val y (h₁
-      hy) (h₂ hy)
+  obtain ⟨U, hU, i₁, i₂, hU'⟩ := exists_eq_of_germ_unitSec_eq g P.sheaf a₁.1 a₂.1 y (h₁ hy) (h₂ hy)
     (germ_eq_of_map_eq _ (homOfLE h₁) (homOfLE h₂) hy _ _ h)
   refine ⟨W ⊓ (Opens.map g.hom.base).obj U, ⟨hy, hU⟩, homOfLE inf_le_left, ?_⟩
   rw [moduleMap_map G (homOfLE h₁) (homOfLE inf_le_left) (homOfLE (inf_le_left.trans h₁)),
@@ -450,14 +449,14 @@ theorem exists_localRep (V : Opens Y.carrier) (s : (inverseImageRing (g := g) P)
     refine (NatTrans.naturality_apply π' iU.op _).symm.trans ?_
     refine (congrArg (π'.app (op W)).hom hab.symm).trans ?_
     refine (NatTrans.naturality_apply π' iV.op s).trans ?_
-    change (R₁.map iV.op).hom ((π'.app (op V)).hom s) = 0
+    show (R₁.map iV.op).hom ((π'.app (op V)).hom s) = 0
     rw [show (π'.app (op V)).hom s = 0 from hs, map_zero]
   have h0 : (R₁.map iU.op).hom (unitSec g X.sheaf U 0) = 0 :=
     (congrArg (R₁.map iU.op).hom (map_zero (unitSec g X.sheaf U))).trans (map_zero _)
   obtain ⟨U', hU', i₁, i₂, hU''⟩ := exists_eq_of_germ_unitSec_eq g X.sheaf _ _ y hgy hgy
     (germ_eq_of_map_eq _ iU iU hyW _ _ (hzero.trans h0.symm))
   have ha' : (P.sheaf.obj.map i₁.op).hom a ∈ kernelIdeal P.reduction.hom (op U') := by
-    change (P.reduction.hom.app (op U')).hom ((P.sheaf.obj.map i₁.op).hom a) = 0
+    show (P.reduction.hom.app (op U')).hom ((P.sheaf.obj.map i₁.op).hom a) = 0
     rw [NatTrans.naturality_apply P.reduction.hom i₁.op a]
     refine hU''.trans ?_
     exact map_zero _
@@ -478,7 +477,7 @@ theorem exists_glued_value (V : Opens Y.carrier) (s : (inverseImageRing (g := g)
       obtain ⟨r, hr⟩ := exists_localRep (P := P) V s hs y hy
       exact Opens.mem_iSup.2 ⟨r, hr⟩) (fun r => r.value P G c) (by
       intro r₁ r₂
-      change G.val.map (homOfLE inf_le_left).op (r₁.value P G c) =
+      show G.val.map (homOfLE inf_le_left).op (r₁.value P G c) =
         G.val.map (homOfLE inf_le_right).op (r₂.value P G c)
       unfold LocalRep.value
       rw [moduleMap_map G _ _ (homOfLE (inf_le_left.trans r₁.le_U)),
@@ -520,7 +519,7 @@ theorem LocalRep.map_eq {V : Opens Y.carrier} {s : (inverseImageRing (g := g) P)
     (r : LocalRep P V s) {W : Opens Y.carrier} (hW : W ≤ r.W) :
     ((inverseImageRing (g := g) P).obj.map (homOfLE (hW.trans r.le_V)).op).hom s =
       ((inverseImageRing (g := g) P).obj.map (homOfLE (hW.trans r.le_U)).op).hom
-        (unitSec g P.sheaf r.U r.a.val) := by
+        (unitSec g P.sheaf r.U r.a.1) := by
   rw [← ringMap_map _ (homOfLE r.le_V) (homOfLE hW), r.eq, ringMap_map]
 
 /-- A local representation restricts to every smaller open, on the side of `𝒢`. -/
@@ -546,8 +545,8 @@ theorem map_unitSec_map {U U' : Opens X.carrier} (i : U' ⟶ U) (a : P.sheaf.obj
 theorem map_idealValue_map {U U' : Opens X.carrier} (i : U' ⟶ U)
     (a : kernelIdeal P.reduction.hom (op U)) {W : Opens Y.carrier}
     (hW : W ≤ (Opens.map g.hom.base).obj U') :
-    G.val.map (homOfLE hW).op (idealValue P G c U' ⟨(P.sheaf.obj.map i.op).hom a.val,
-        Stacks.Sites.Conormal.map_kernel P.reduction.hom i.op a.property⟩) =
+    G.val.map (homOfLE hW).op (idealValue P G c U' ⟨(P.sheaf.obj.map i.op).hom a.1,
+        Stacks.Sites.Conormal.map_kernel P.reduction.hom i.op a.2⟩) =
       G.val.map (homOfLE (hW.trans ((Opens.map g.hom.base).map i).le)).op
         (idealValue P G c U a) := by
   rw [idealValue_map, moduleMap_map]
@@ -559,8 +558,8 @@ private theorem localRep_map_eq_restrict {V : Opens Y.carrier}
     (hWU : W ≤ (Opens.map g.hom.base).obj U) :
     ((inverseImageRing (g := g) P).obj.map (homOfLE (hW.trans r.le_V)).op).hom s =
       ((inverseImageRing (g := g) P).obj.map (homOfLE hWU).op).hom
-        (unitSec g P.sheaf U ((P.sheaf.obj.map i.op).hom r.a.val)) :=
-  (r.map_eq hW).trans (map_unitSec_map i r.a.val hWU).symm
+        (unitSec g P.sheaf U ((P.sheaf.obj.map i.op).hom r.a.1)) :=
+  (r.map_eq hW).trans (map_unitSec_map i r.a.1 hWU).symm
 
 /-- Restricting a local representation along `U ⟶ r.U`, on the side of `𝒢`. -/
 private theorem idealMapValue_map_restrict {V : Opens Y.carrier}
@@ -569,8 +568,8 @@ private theorem idealMapValue_map_restrict {V : Opens Y.carrier}
     (r : LocalRep P V s) {U : Opens X.carrier} (i : U ⟶ r.U) {W : Opens Y.carrier}
     (hW : W ≤ r.W) (hWU : W ≤ (Opens.map g.hom.base).obj U) :
     G.val.map (homOfLE (hW.trans r.le_V)).op (idealMapValue P G c V s hs) =
-      G.val.map (homOfLE hWU).op (idealValue P G c U ⟨(P.sheaf.obj.map i.op).hom r.a.val,
-        Stacks.Sites.Conormal.map_kernel P.reduction.hom i.op r.a.property⟩) :=
+      G.val.map (homOfLE hWU).op (idealValue P G c U ⟨(P.sheaf.obj.map i.op).hom r.a.1,
+        Stacks.Sites.Conormal.map_kernel P.reduction.hom i.op r.a.2⟩) :=
   (idealMapValue_map_of_le hs r hW).trans (map_idealValue_map i r.a hWU).symm
 
 /-- `idealValue` is additive. -/
@@ -586,9 +585,9 @@ theorem idealValue_zero (U : Opens X.carrier) : idealValue P G c U 0 = 0 := by
 
 /-- On the image of a section `a` of the ideal of `𝒪_{X'}`, `idealMapValue` is `c(a)`. -/
 theorem idealMapValue_unitSec (U : Opens X.carrier) (a : kernelIdeal P.reduction.hom (op U))
-    (ha : unitSec g P.sheaf U a.val ∈
+    (ha : unitSec g P.sheaf U a.1 ∈
       kernelIdeal (inverseImageReduction (g := g) P).hom (op ((Opens.map g.hom.base).obj U))) :
-    idealMapValue P G c _ (unitSec g P.sheaf U a.val) ha = idealValue P G c U a := by
+    idealMapValue P G c _ (unitSec g P.sheaf U a.1) ha = idealValue P G c U a := by
   refine (eq_idealMapValue _ _ ha _ fun y hy => ⟨⟨_, le_rfl, U, le_rfl, a, rfl⟩, hy, rfl⟩).symm
 
 /-- The value of the map `g⁻¹ℱ ⟶ 𝒢` vanishes on `0`. -/
@@ -619,13 +618,13 @@ theorem idealMapValue_add (V : Opens Y.carrier)
   let i₁ : U ⟶ r₁.U := homOfLE inf_le_left
   let i₂ : U ⟶ r₂.U := homOfLE inf_le_right
   let a : kernelIdeal P.reduction.hom (op U) :=
-    ⟨(P.sheaf.obj.map i₁.op).hom r₁.a.val, Stacks.Sites.Conormal.map_kernel P.reduction.hom
-        i₁.op r₁.a.property⟩ +
-      ⟨(P.sheaf.obj.map i₂.op).hom r₂.a.val, Stacks.Sites.Conormal.map_kernel P.reduction.hom
-        i₂.op r₂.a.property⟩
+    ⟨(P.sheaf.obj.map i₁.op).hom r₁.a.1, Stacks.Sites.Conormal.map_kernel P.reduction.hom
+        i₁.op r₁.a.2⟩ +
+      ⟨(P.sheaf.obj.map i₂.op).hom r₂.a.1, Stacks.Sites.Conormal.map_kernel P.reduction.hom
+        i₂.op r₂.a.2⟩
   refine ⟨⟨W, inf_le_left.trans r₁.le_V, U, hWU, a, ?_⟩, ⟨hr₁, hr₂⟩, ?_⟩
-  · change (A'.map _).hom (s₁ + s₂) = (A'.map (homOfLE hWU).op).hom (unitSec g P.sheaf U
-      ((P.sheaf.obj.map i₁.op).hom r₁.a.val + (P.sheaf.obj.map i₂.op).hom r₂.a.val))
+  · show (A'.map _).hom (s₁ + s₂) = (A'.map (homOfLE hWU).op).hom (unitSec g P.sheaf U
+      ((P.sheaf.obj.map i₁.op).hom r₁.a.1 + (P.sheaf.obj.map i₂.op).hom r₂.a.1))
     rw [map_add, map_add, map_add, ← localRep_map_eq_restrict r₁ i₁ (inf_le_left : W ≤ r₁.W) hWU,
       ← localRep_map_eq_restrict r₂ i₂ (inf_le_right : W ≤ r₂.W) hWU]
   · exact (map_add _ _ _).trans ((congrArg₂ (· + ·)
@@ -645,7 +644,7 @@ theorem idealMapValue_map {V V' : Opens Y.carrier} (i : V' ⟶ V)
   refine (eq_idealMapValue V' _ hs' _ fun y hy => ?_).symm
   obtain ⟨r, hr⟩ := exists_localRep (P := P) V s hs y (i.le hy)
   refine ⟨⟨r.W ⊓ V', inf_le_right, r.U, inf_le_left.trans r.le_U, r.a, ?_⟩, ⟨hr, hy⟩, ?_⟩
-  · change (A'.map (homOfLE inf_le_right).op).hom ((A'.map i.op).hom s) = _
+  · show (A'.map (homOfLE inf_le_right).op).hom ((A'.map i.op).hom s) = _
     rw [ringMap_map A' i (homOfLE inf_le_right) (homOfLE (inf_le_left.trans r.le_V))]
     exact r.map_eq inf_le_left
   · exact (moduleMap_map G i (homOfLE inf_le_right) (homOfLE (inf_le_left.trans r.le_V)) _).trans
@@ -695,15 +694,15 @@ theorem idealMapValue_mul (V : Opens Y.carrier)
   let i₁ : U ⟶ r.U := homOfLE inf_le_left
   let i₂ : U ⟶ U₂ := homOfLE inf_le_right
   let a₁ : kernelIdeal P.reduction.hom (op U) :=
-    ⟨(P.sheaf.obj.map i₁.op).hom r.a.val, Stacks.Sites.Conormal.map_kernel P.reduction.hom
-        i₁.op r.a.property⟩
+    ⟨(P.sheaf.obj.map i₁.op).hom r.a.1, Stacks.Sites.Conormal.map_kernel P.reduction.hom
+        i₁.op r.a.2⟩
   let b₁ := (P.sheaf.obj.map i₂.op).hom b₀
   have hb' : (A'.map (homOfLE (inf_le_right.trans iV₂.le) : W ⟶ V).op).hom b =
       (A'.map (homOfLE hWU).op).hom (unitSec g P.sheaf U b₁) := by
     exact restrict_eq_unitSec_map iV₂ iU₂ b₀ hb i₂ inf_le_right hWU
   refine ⟨⟨W, inf_le_left.trans r.le_V, U, hWU, b₁ • a₁, ?_⟩, ⟨hr, hyW₂⟩, ?_⟩
-  · change (A'.map _).hom (b * s) = (A'.map (homOfLE hWU).op).hom (unitSec g P.sheaf U
-      (b₁ * (P.sheaf.obj.map i₁.op).hom r.a.val))
+  · show (A'.map _).hom (b * s) = (A'.map (homOfLE hWU).op).hom (unitSec g P.sheaf U
+      (b₁ * (P.sheaf.obj.map i₁.op).hom r.a.1))
     refine (map_mul _ b s).trans ((congrArg₂ (· * ·) hb'
       (localRep_map_eq_restrict r i₁ (inf_le_left : W ≤ r.W) hWU)).trans ?_)
     exact (map_mul _ _ _).symm.trans (congrArg _ (map_mul _ _ _).symm)
@@ -714,7 +713,7 @@ theorem idealMapValue_mul (V : Opens Y.carrier)
         ((structureSheafRing Y).obj.map (homOfLE hWU).op).hom
           (show (structureSheafRing Y).obj.obj (op ((Opens.map g.hom.base).obj U)) from
             (g.hom.c.app (op U)).hom ((P.reduction.hom.app (op U)).hom b₁)) := by
-      change (Y.sheaf.obj.map _).hom _ = (Y.sheaf.obj.map _).hom _
+      show (Y.sheaf.obj.map _).hom _ = (Y.sheaf.obj.map _).hom _
       refine (NatTrans.naturality_apply σ (homOfLE (inf_le_left.trans r.le_V) : W ⟶ V).op
         _).symm.trans ?_
       refine (congrArg (σ.app (op W)).hom (NatTrans.naturality_apply π' _ b).symm).trans ?_
@@ -744,23 +743,23 @@ by this since such images generate the kernel locally (`exists_localRep`). -/
 def idealMap : Stacks.Sites.Conormal.IdealRestriction.{u, u, u, u}
     (inverseImageReduction (g := g) P) (restrictedModule g G) where
   app V :=
-    { toFun := fun s => idealMapValue P G c V.unop s.val s.property
+    { toFun := fun s => idealMapValue P G c V.unop s.1 s.2
       map_zero' := idealMapValue_zero _ _
-      map_add' := fun s₁ s₂ => idealMapValue_add _ _ _ s₁.property s₂.property _ }
-  app_smul _ r s := idealMapValue_mul _ r s.val s.property (r • s).property
-  app_map f s := idealMapValue_map f.unop s.val s.property
-    (Stacks.Sites.Conormal.map_kernel (inverseImageReduction (g := g) P).hom f s.property)
+      map_add' := fun s₁ s₂ => idealMapValue_add _ _ _ s₁.2 s₂.2 _ }
+  app_smul _ r s := idealMapValue_mul _ r s.1 s.2 (r • s).2
+  app_map f s := idealMapValue_map f.unop s.1 s.2
+    (Stacks.Sites.Conormal.map_kernel (inverseImageReduction (g := g) P).hom f s.2)
 
 /-- `idealMap` on sections. -/
 theorem idealMap_app (V : Opens Y.carrier)
     (s : kernelIdeal (inverseImageReduction (g := g) P).hom (op V)) :
-    (idealMap P G c).app (op V) s = idealMapValue P G c V s.val s.property := rfl
+    (idealMap P G c).app (op V) s = idealMapValue P G c V s.1 s.2 := rfl
 
 /-- **On the image of a section of the ideal `ℱ ⊆ 𝒪_{X'}`, `idealMap` is `c`.** -/
 theorem idealMap_app_unitSec (U : Opens X.carrier) (a : kernelIdeal P.reduction.hom (op U))
-    (ha : unitSec g P.sheaf U a.val ∈
+    (ha : unitSec g P.sheaf U a.1 ∈
       kernelIdeal (inverseImageReduction (g := g) P).hom (op ((Opens.map g.hom.base).obj U))) :
-    (idealMap P G c).app (op _) ⟨unitSec g P.sheaf U a.val, ha⟩ =
+    (idealMap P G c).app (op _) ⟨unitSec g P.sheaf U a.1, ha⟩ =
       c.val.app (op U) (P.ideal.app (op U) a) :=
   idealMapValue_unitSec (G := G) (c := c) U a ha
 

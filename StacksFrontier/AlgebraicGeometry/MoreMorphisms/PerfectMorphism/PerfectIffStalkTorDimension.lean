@@ -130,7 +130,7 @@ private theorem hasFlatRepresentative_single_of_0DJF
       ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj M) a b := by
   let P := FaithfullyFlat.projResComplex M
   have hPle : P.IsStrictlyLE 0 := by
-    change CochainComplex.IsStrictlyLE
+    show CochainComplex.IsStrictlyLE
       ((CategoryTheory.ProjectiveResolution.of M).complex.extend
         ComplexShape.embeddingDownNat) 0
     infer_instance
@@ -140,7 +140,7 @@ private theorem hasFlatRepresentative_single_of_0DJF
     (CategoryTheory.ProjectiveResolution.of M).π'
   have hq : QuasiIso q := by
     dsimp [q]
-    change QuasiIso
+    show QuasiIso
       (HomologicalComplex.extendMap (CategoryTheory.ProjectiveResolution.of M).π
         ComplexShape.embeddingDownNat ≫ _)
     have hπ' : QuasiIso (HomologicalComplex.extendMap
@@ -402,7 +402,7 @@ theorem hasTorAmplitudeCanonical_atPrime_of_hasTorAmplitudeAt
           (ModuleCat.of B B))
         (TensorProduct.AlgebraTensorModule.rid B (Localization.AtPrime q)
           (Localization.AtPrime q))).toModuleIso
-    change restr.obj (ext.obj (ModuleCat.of B B)) ≅
+    show restr.obj (ext.obj (ModuleCat.of B B)) ≅
       restr.obj (ModuleCat.of (Localization.AtPrime q) (Localization.AtPrime q))
     exact restr.mapIso eExt
   have hamp2 : FaithfullyFlat.HasTorAmplitude
@@ -523,7 +523,7 @@ theorem hasFiniteTorDimensionCanonical_stalk {X S : Scheme.{u}} (f : X ⟶ S) [P
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open
     (Set.mem_univ (f.base x)) isOpen_univ
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-    hxV (f ⁻¹ᵁ V).is_open'
+    hxV (f ⁻¹ᵁ V).2
   obtain ⟨a, b, hamp⟩ := exists_hasTorAmplitudeCanonical_stalk_of_affineOpen f U hU V hV hUV
   exact (hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical
     (S.presheaf.stalk (f.base x)) _).mpr ⟨a, b, hamp x hxU⟩

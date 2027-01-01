@@ -10,7 +10,7 @@ public import StacksFrontier.Topology.Sheaves.Cohomology.CechTotalComplex.Coveri
 `Stacks.CechTotalComplex.CoveringResolution.coveringComplex` of an open covering `U` of a ringed
   space `(X, R)` with values in
 the direct images of the restrictions of a sheaf of modules, and discharges the `complex` and
-`hasHomology` fields of `Stacks.CechTotalComplex.CoveringResolution`. This file
+`hasHomology` fields of `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution`. This file
   supplies the four
 *coordinate* fields, which identify the sections of the degree-`p` term with the product
 `Stacks.CechTotalComplex.CoveringResolution.cechSections` of the sections of `F` over the multiple
@@ -31,13 +31,13 @@ differential and the restrictions in those coordinates.
 * `termIso X R U F p V` is the resulting linear identification of the sections of the
   degree-`p` term with `Stacks.CechTotalComplex.CoveringResolution.cechSections X R U F p V`.
 * `coveringResolutionOfAugmentation` assembles a term of
-  `Stacks.CechTotalComplex.CoveringResolution` from
+  `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution` from
   an augmentation with its degree-zero formula and the quasi-isomorphism property; every
   other field is supplied here.
 
 ## Main results
 
-The four coordinate fields of `Stacks.CechTotalComplex.CoveringResolution`, in
+The four coordinate fields of `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution`, in
   the statements of that structure:
 
 * `termIso_restriction`: the coordinates commute with restriction to a smaller open set;
@@ -66,12 +66,6 @@ both ways (`coordFactorIso`), which have the computational advantage of acting o
 `F.val.map` of an inclusion of open sets; every coherence then reduces to `Subsingleton.elim`
 in the thin category `Opens X`.
 
-The Čech machinery takes products of sheaves of modules in the enlarged universe, which
-instance search does not find: the declarations below that mention the Čech complex, its
-projections or its differential directly take
-`Stacks.CechTotalComplex.CoveringResolution.hasProducts_enlarged` explicitly, with `haveI` in
-statements and values and `have` in proofs.
-
 `coordFactor` and `coordPt` are `@[reducible]` on purpose. The Čech machinery states its
 degreewise description as a `Fan` over the family `fun s ↦ P.obj (op (inter U s))`, and
 matching a `Discrete.functor` applied to an object against a named abbreviation of that
@@ -80,14 +74,14 @@ elaborate.
 
 ## What is not proved here
 
-Three fields of `Stacks.CechTotalComplex.CoveringResolution` remain, and they
+Three fields of `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution` remain, and they
   are exactly the hypotheses of
 `coveringResolutionOfAugmentation`:
 
 * `augmentation` and `augmentation_f_zero`.
   `Stacks.CechTotalComplex.CoveringResolution.coveringAugmentation` is a map out of
-  `Stacks.CechTotalComplex.CoveringResolution.infPushforward X R F (⊤_ (Opens X))`; what the
-    structure asks for is a natural
+  `Stacks.CechTotalComplex.CoveringResolution.infPushforward X R F (⊤_ (Opens X))`; what the structure
+    asks for is a natural
   transformation out of `Stacks.CechTotalComplex.CoveringResolution.moduleUniverseLift X R ⋙
     HomologicalComplex.single _ _ 0`,
   so what is owed is an isomorphism between those two sheaves of modules, natural in `F`,
@@ -148,6 +142,10 @@ theorem evaluation_map_app {C : Type uC} [Category.{vC} C] {J : GrothendieckTopo
     {S : Sheaf J RingCat.{uR}} (Y : Cᵒᵖ) {M N : SheafOfModules.{vM} S} (m : M ⟶ N) :
     (SheafOfModules.evaluation.{vM} S Y).map m = m.val.app Y := rfl
 
+/-- Composition of morphisms of modules, on an element. -/
+theorem moduleCat_comp_apply {S : Type uR} [Ring S] {M N P : ModuleCat.{vM} S} (f : M ⟶ N)
+    (g : N ⟶ P) (m : M) : (f ≫ g) m = g (f m) := rfl
+
 /-- An integer multiple of a morphism of modules, on an element. -/
 theorem moduleCat_zsmul_apply {S : Type uR} [Ring S] {M N : ModuleCat.{vM} S} (n : ℤ)
     (f : M ⟶ N) (m : M) : (n • f) m = n • f m := rfl
@@ -175,7 +173,6 @@ along `R(V) ⟶ R(V ⊓ W)`. This is one factor of
 /-- The sections over `V` of the degree-`p` term of the covering complex. -/
 @[reducible] noncomputable def coordPt (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X) :
     ModuleCat.{max u v w t} (R.obj.obj (op V)) :=
-  haveI := hasProducts_enlarged.{u, v, w, t} X R
   (SheafOfModules.evaluation.{max u v w t} R (op V)).obj
     (((cechComplexFunctor U).obj (infPushforwardOpens.{u, v, w, t} X R F)).X p)
 
@@ -263,14 +260,12 @@ noncomputable def coordπ (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X)
     (s : Fin (p + 1) → ι) :
     coordPt.{u, v, w, t} X R U F p V ⟶
       coordFactor.{u, v, w, t} X R F V (cechIntersection X U p s) :=
-  haveI := hasProducts_enlarged.{u, v, w, t} X R
   (SheafOfModules.evaluation.{max u v w t} R (op V)).map
       (π U (infPushforwardOpens.{u, v, w, t} X R F) p s) ≫
     (coordFactorIso.{u, v, w, t} X R F V (inter_eq_cechIntersection X U p s).symm).hom
 
 /-- `coordπ` unfolded: the Čech projection followed by `coordFactorMap`. -/
 theorem coordπ_eq (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X) (s : Fin (p + 1) → ι) :
-    haveI := hasProducts_enlarged.{u, v, w, t} X R
     coordπ.{u, v, w, t} X R U F p V s =
       (SheafOfModules.evaluation.{max u v w t} R (op V)).map
           (π U (infPushforwardOpens.{u, v, w, t} X R F) p s) ≫
@@ -279,7 +274,6 @@ theorem coordπ_eq (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X) (s : Fin (
 /-- `coordπ`, elementwise. -/
 theorem coordπ_apply (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X) (s : Fin (p + 1) → ι)
     (x : coordPt.{u, v, w, t} X R U F p V) :
-    haveI := hasProducts_enlarged.{u, v, w, t} X R
     coordπ.{u, v, w, t} X R U F p V s x =
       ULift.up (F.val.map
         (homOfLE (inf_le_inf_left V (inter_eq_cechIntersection X U p s).ge)).op
@@ -290,7 +284,6 @@ factors indexed by the `(p+1)`-tuples of members of the covering. -/
 noncomputable def coordFan (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X) :
     Fan (fun s : Fin (p + 1) → ι =>
       coordFactor.{u, v, w, t} X R F V (cechIntersection X U p s)) :=
-  haveI := hasProducts_enlarged.{u, v, w, t} X R
   (Cone.postcompose (Discrete.natIso (fun j => coordFactorIso.{u, v, w, t} X R F V
       (inter_eq_cechIntersection X U p j.as).symm)).hom).obj
     (Fan.mk (coordPt.{u, v, w, t} X R U F p V)
@@ -309,12 +302,11 @@ theorem coordFan_π (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X) (s : Fin 
 `coordπ` as the projections. This is what the evaluation functor preserving limits buys. -/
 noncomputable def coordFanIsLimit (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X) :
     IsLimit (coordFan.{u, v, w, t} X R U F p V) :=
-  haveI := hasProducts_enlarged.{u, v, w, t} X R
   (IsLimit.postcomposeHomEquiv _ _).symm
     (isLimitFanMkObjOfIsLimit (SheafOfModules.evaluation.{max u v w t} R (op V)) _
       (π U (infPushforwardOpens.{u, v, w, t} X R F) p) (isLimitFan U _ p))
 
-/-- **The `termIso` field of `Stacks.CechTotalComplex.CoveringResolution`.** The
+/-- **The `termIso` field of `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution`.** The
   sections over `V` of the
 degree-`p` term of the covering complex, identified with the product
 `Stacks.CechTotalComplex.CoveringResolution.cechSections X R U F p V` of the sections of `F` over
@@ -341,7 +333,6 @@ theorem termIso_hom_apply (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X)
 private theorem termIso_hom_eq (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X)
     (x : (((coveringComplex.{u, v, w, t} X R U).obj F).X p).val.obj (op V))
     (s : Fin (p + 1) → ι) :
-    haveI := hasProducts_enlarged.{u, v, w, t} X R
     (termIso.{u, v, w, t} X R U F p V).hom x s =
       ULift.up (F.val.map
         (homOfLE (inf_le_inf_left V (inter_eq_cechIntersection X U p s).ge)).op
@@ -353,7 +344,6 @@ private theorem termIso_hom_eq (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X
 theorem termIso_down (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X)
     (x : (((coveringComplex.{u, v, w, t} X R U).obj F).X p).val.obj (op V))
     (s : Fin (p + 1) → ι) :
-    haveI := hasProducts_enlarged.{u, v, w, t} X R
     ((termIso.{u, v, w, t} X R U F p V).hom x s).down =
       F.val.map (homOfLE (inf_le_inf_left V (inter_eq_cechIntersection X U p s).ge)).op
         (((π U (infPushforwardOpens.{u, v, w, t} X R F) p s).val.app (op V) x).down) :=
@@ -362,7 +352,7 @@ theorem termIso_down (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X)
 /-! ### The coordinate fields of the covering-resolution structure -/
 
 /-- **The `termIso_restriction` field of
-  `Stacks.CechTotalComplex.CoveringResolution`.** The product
+  `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution`.** The product
 coordinates commute with restriction to a smaller open set. -/
 theorem termIso_restriction (F : SheafOfModules.{w} R) (p : ℕ) {V W : Opens X} (h : W ≤ V)
     (x : (((coveringComplex.{u, v, w, t} X R U).obj F).X p).val.obj (op V))
@@ -371,7 +361,6 @@ theorem termIso_restriction (F : SheafOfModules.{w} R) (p : ℕ) {V W : Opens X}
         ((((coveringComplex.{u, v, w, t} X R U).obj F).X p).val.map (homOfLE h).op x) s =
       ULift.up (F.val.map (homOfLE (inf_le_inf_right (cechIntersection X U p s) h)).op
         (((termIso.{u, v, w, t} X R U F p V).hom x s).down)) := by
-  have := hasProducts_enlarged.{u, v, w, t} X R
   refine (termIso_hom_eq.{u, v, w, t} X R U F p W _ s).trans (congrArg ULift.up ?_)
   have hL : ((π U (infPushforwardOpens.{u, v, w, t} X R F) p s).val.app (op W)
         ((((coveringComplex.{u, v, w, t} X R U).obj F).X p).val.map (homOfLE h).op x)).down =
@@ -387,19 +376,18 @@ theorem termIso_restriction (F : SheafOfModules.{w} R) (p : ℕ) {V W : Opens X}
             (inter_eq_cechIntersection X U p s).ge)).op a) := fun a => by
     rw [← F.val.map_comp_apply, ← F.val.map_comp_apply]
     exact F.val.congr_map_apply (Subsingleton.elim _ _) _
-  simp only [hL, termIso_down.{u, v, w, t} X R U F p V x s]
+  rw [hL, termIso_down.{u, v, w, t} X R U F p V x s]
   exact key _
 
 /-- The Čech projections are natural in the coefficient presheaf. -/
 theorem map_f_comp_π {P Q : (Opens X)ᵒᵖ ⥤ SheafOfModules.{max u v w t} R} (ψ : P ⟶ Q) (n : ℕ)
     (y : Fin (n + 1) → ι) :
-    haveI := hasProducts_enlarged.{u, v, w, t} X R
     ((cechComplexFunctor U).map ψ).f n ≫ π U Q n y =
       π U P n y ≫ ψ.app (op (inter U y)) :=
   Pi.map_π (fun x : Fin (n + 1) → ι => ψ.app (op (inter U x))) y
 
 /-- **The `termIso_naturality` field of
-  `Stacks.CechTotalComplex.CoveringResolution`.** A morphism of
+  `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution`.** A morphism of
 sheaves of modules acts on the product by its maps on sections. -/
 theorem termIso_naturality {F G : SheafOfModules.{w} R} (φ : F ⟶ G) (p : ℕ) (V : Opens X)
     (x : (((coveringComplex.{u, v, w, t} X R U).obj F).X p).val.obj (op V))
@@ -408,7 +396,6 @@ theorem termIso_naturality {F G : SheafOfModules.{w} R} (φ : F ⟶ G) (p : ℕ)
         ((((coveringComplex.{u, v, w, t} X R U).map φ).f p).val.app (op V) x) s =
       ULift.up (φ.val.app (op (V ⊓ cechIntersection X U p s))
         (((termIso.{u, v, w, t} X R U F p V).hom x s).down)) := by
-  have := hasProducts_enlarged.{u, v, w, t} X R
   refine (termIso_hom_eq.{u, v, w, t} X R U G p V _ s).trans (congrArg ULift.up ?_)
   have hL : ((π U (infPushforwardOpens.{u, v, w, t} X R G) p s).val.app (op V)
         ((((coveringComplex.{u, v, w, t} X R U).map φ).f p).val.app (op V) x)).down =
@@ -417,7 +404,7 @@ theorem termIso_naturality {F G : SheafOfModules.{w} R} (φ : F ⟶ G) (p : ℕ)
     congrArg ULift.down (ConcreteCategory.congr_hom
       (congrArg (fun m => (SheafOfModules.Hom.val m).app (op V))
         (map_f_comp_π.{u, v, w, t} X R U ((cechDiagram.{u, v, w, t} X R).map φ) p s)) x)
-  simp only [hL, termIso_down.{u, v, w, t} X R U F p V x s]
+  rw [hL, termIso_down.{u, v, w, t} X R U F p V x s]
   exact (PresheafOfModules.naturality_apply φ.val
     (homOfLE (inf_le_inf_left V (inter_eq_cechIntersection X U p s).ge)).op _).symm
 
@@ -430,7 +417,6 @@ theorem cechIntersection_le_succAbove (p : ℕ) (s : Fin (p + 2) → ι) (j : Fi
 
 /-- **Equation 01EE in the product coordinates, as an identity of morphisms.** -/
 theorem coordπ_d (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X) (s : Fin (p + 2) → ι) :
-    haveI := hasProducts_enlarged.{u, v, w, t} X R
     (SheafOfModules.evaluation.{max u v w t} R (op V)).map
           (((cechComplexFunctor U).obj
             (infPushforwardOpens.{u, v, w, t} X R F)).d p (p + 1)) ≫
@@ -438,23 +424,21 @@ theorem coordπ_d (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X) (s : Fin (p
       ∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
         (coordπ.{u, v, w, t} X R U F p V (s ∘ j.succAbove) ≫
           coordFactorMap.{u, v, w, t} X R F V (cechIntersection_le_succAbove X U p s j)) := by
-  have := hasProducts_enlarged.{u, v, w, t} X R
-  rw [coordπ_eq, ← Category.assoc, ← Functor.map_comp]
-  simp only [d_comp_π U (infPushforwardOpens.{u, v, w, t} X R F) p s, Functor.map_sum,
+  rw [coordπ_eq, ← Category.assoc, ← Functor.map_comp,
+    d_comp_π U (infPushforwardOpens.{u, v, w, t} X R F) p s, Functor.map_sum,
     Preadditive.sum_comp]
   refine Finset.sum_congr rfl fun j _ => ?_
-  simp only [Functor.map_zsmul, Preadditive.zsmul_comp, Functor.map_comp, Category.assoc,
-    coordπ_eq]
+  rw [Functor.map_zsmul, Preadditive.zsmul_comp, Functor.map_comp, Category.assoc, coordπ_eq,
+    Category.assoc]
   refine congrArg (fun z => (-1 : ℤ) ^ (j : ℕ) •
     ((SheafOfModules.evaluation.{max u v w t} R (op V)).map
       (π U (infPushforwardOpens.{u, v, w, t} X R F) p (s ∘ j.succAbove)) ≫ z)) ?_
-  simp only [coordFactorMap_eq, evaluation_map_app]
+  rw [coordFactorMap_eq, coordFactorMap_eq, coordFactorMap_eq, evaluation_map_app]
   exact restrOpens_eq_comp.{u, v, w, t} X R F V _ _ _ _
 
 /-- **Equation 01EE in the product coordinates, elementwise.** -/
 theorem coordπ_d_apply (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X)
     (s : Fin (p + 2) → ι) (x : coordPt.{u, v, w, t} X R U F p V) :
-    haveI := hasProducts_enlarged.{u, v, w, t} X R
     coordπ.{u, v, w, t} X R U F (p + 1) V s
         ((SheafOfModules.evaluation.{max u v w t} R (op V)).map
           (((cechComplexFunctor U).obj
@@ -463,10 +447,10 @@ theorem coordπ_d_apply (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X)
         coordFactorMap.{u, v, w, t} X R F V (cechIntersection_le_succAbove X U p s j)
           (coordπ.{u, v, w, t} X R U F p V (s ∘ j.succAbove) x) := by
   have h := ConcreteCategory.congr_hom (coordπ_d.{u, v, w, t} X R U F p V s) x
-  simpa only [ModuleCat.comp_apply, moduleCat_sum_apply, moduleCat_zsmul_apply] using h
+  simpa only [moduleCat_comp_apply, moduleCat_sum_apply, moduleCat_zsmul_apply] using h
 
 /-- **The `differential` field of
-  `Stacks.CechTotalComplex.CoveringResolution`.** Equation 01EE: in the
+  `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution`.** Equation 01EE: in the
 product coordinates the differential is the alternating sum of the restrictions along the
 face inclusions. -/
 theorem differential_field (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X)
@@ -483,7 +467,7 @@ theorem differential_field (F : SheafOfModules.{w} R) (p : ℕ) (V : Opens X)
 
 /-! ### Assembling the covering-resolution structure -/
 
-/-- **Six of the nine fields of `Stacks.CechTotalComplex.CoveringResolution`,
+/-- **Six of the nine fields of `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution`,
   discharged.** The `complex`
 field is `Stacks.CechTotalComplex.CoveringResolution.coveringComplex`, the four coordinate fields
   are the theorems above, and
@@ -508,7 +492,7 @@ noncomputable def coveringResolutionOfAugmentation
       haveI : ∀ q : ℕ, ((coveringComplex.{u, v, w, t} X R U).obj F).HasHomology q :=
         fun q => hasHomology_of_enlarged.{u, v, max w t} X R _ q
       QuasiIso (aug.app F)) :
-    Stacks.CechTotalComplex.CoveringResolution.{u, v, w, t} X R U where
+    CoveringResolution.{u, v, w, t} X R U where
   complex := coveringComplex.{u, v, w, t} X R U
   augmentation := aug
   termIso := termIso.{u, v, w, t} X R U

@@ -155,7 +155,7 @@ variable {𝒳' 𝒳 : AlgebraicStacks.{u, w} B S hS} (ν : 𝒳' ⟶ 𝒳)
   (g : algebraicSpaceStack.{u, w} B S hS W hW ⟶ 𝒳)
   (DW : Space.NormalizationData B S hS W)
   (a : algebraicSpaceStack.{u, w} B S hS DW.space DW.isAlgebraicSpace ⟶ 𝒳')
-  (θ : (Bicategory.InducedBicategory.mkHom (associatedMap B S hS DW.hom).val :
+  (θ : (Bicategory.InducedBicategory.mkHom (associatedMap B S hS DW.hom).1 :
       algebraicSpaceStack.{u, w} B S hS DW.space DW.isAlgebraicSpace ⟶
         algebraicSpaceStack.{u, w} B S hS W hW) ≫ g ≅ a ≫ ν)
 

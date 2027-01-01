@@ -103,11 +103,11 @@ theorem size_stage_le_of_hasLargeSite (E : QuotientSystem B S hS C)
     ((BigFppfOver.toScheme B S hS).obj
         ((BigAffineFppf.inclusion B S hS).obj (E.stage K))).size ≤
       (∐ fun J : { J : Ideal C // TopologicalRing.IsWeakIdealOfDefinition J } =>
-        Spec (.of (C ⧸ J.val))).size := by
-  change (Spec (.of (C ⧸ K.val))).size ≤ _
+        Spec (.of (C ⧸ J.1))).size := by
+  show (Spec (.of (C ⧸ K.1))).size ≤ _
   exact Scheme.size_le_of_mono_locallyOfFinitePresentation
     (Sigma.ι (fun J : { J : Ideal C // TopologicalRing.IsWeakIdealOfDefinition J } =>
-      Spec (.of (C ⧸ J.val))) K)
+      Spec (.of (C ⧸ J.1))) K)
 
 /-- **The base change over a point factoring through a stage, with its size.** Let `φ : A ⟶ C`
 be a taut continuous homomorphism of weakly admissible topological rings over `S`, let `I` be a
@@ -212,7 +212,7 @@ theorem isRepresentableByAlgebraicSpacesULift_formalSpectrumMap_of_isTaut
   let _ : (BigFppfOver.topology B S hS).Subcanonical := bigFppfOver_subcanonical B S hS
   set μ : Cardinal.{u} :=
     (∐ fun J : { J : Ideal C // TopologicalRing.IsWeakIdealOfDefinition J } =>
-      Spec (.of (C ⧸ J.val))).size
+      Spec (.of (C ⧸ J.1))).size
   have hμ := size_stage_le_of_hasLargeSite B S hS E
   refine isRepresentable_of_forall_surjective_etale_cover B S hS _ fun T ξ => ?_
   obtain ⟨ι, X, V, j, q, hXaff, hιsize, hXsize, hqsurj, hqetale, -, ⟨hsheaf⟩⟩ :=

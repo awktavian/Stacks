@@ -106,7 +106,7 @@ namespace SheafOfModules.DifferentialGradedModule
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
 
-variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{u})]
@@ -135,7 +135,7 @@ theorem acyclic_cone_toposPullbackFunctor_map_iff {M M₂ : DifferentialGradedMo
     (cone ((toposPullbackFunctor f).map ψ)).complex.Acyclic ↔
       ((toposPullbackFunctor f).obj (cone ψ)).complex.Acyclic := by
   rw [(conePackage ((toposPullbackFunctor f).map ψ)).cone_complex]
-  change _ ↔ (((toposInverseImageModules.{u, u, u, u, u} f).mapHomologicalComplex _).obj
+  show _ ↔ (((toposInverseImageModules.{u, u, u, u, u} f).mapHomologicalComplex _).obj
     (cone ψ).complex).Acyclic
   rw [(conePackage ψ).cone_complex]
   let e := CochainComplex.mappingCone.mapHomologicalComplexIso ψ.toHomologicalComplex
@@ -185,7 +185,6 @@ abbrev goodDerivedSource :
     HomotopyCategory.{u, u, u} B ⥤ derivedCategory.{u, u, u} A' :=
   HomotopyCategory.descend F hF ⋙ toDerivedCategory A'
 
-omit [X.J.HasSheafCompose (CategoryTheory.forget RingCat)] in
 include hq in
 /-- If the functor carries quasi-isomorphisms of good modules to quasi-isomorphisms, then on
 homotopy categories followed by the localization it inverts the quasi-isomorphisms between good
@@ -208,7 +207,6 @@ theorem exists_isGoodObj_quasiIso (Z : HomotopyCategory.{u, u, u} B) :
 
 attribute [local instance] quasiIsomorphisms_hasRightCalculusOfFractions_topos
 
-omit [X.J.HasSheafCompose (CategoryTheory.forget RingCat)] in
 include hq in
 /-- **Tag 0FTF, existence, for a functor inverting quasi-isomorphisms of good modules.** It has a
 pointwise left derived functor with respect to the quasi-isomorphisms of `K(Mod(B, d))`: the good
@@ -220,7 +218,6 @@ theorem hasPointwiseLeftDerivedFunctor_goodDerivedSource :
     (quasiIsomorphisms.{u, u, u} B) IsGoodObj (exists_isGoodObj_quasiIso (B := B)) _
     (fun s hs hZ hZ' => isIso_goodDerivedSource_map F hF hq s hs hZ hZ')
 
-omit [X.J.HasSheafCompose (CategoryTheory.forget RingCat)] in
 include hq in
 /-- A functor inverting quasi-isomorphisms of good modules has a left derived functor with respect
 to the quasi-isomorphisms of `K(Mod(B, d))`. -/
@@ -243,7 +240,6 @@ def goodLeftDerivedCounit :
   Functor.totalLeftDerivedCounit (goodDerivedSource F hF) (toDerivedCategory B)
     (quasiIsomorphisms.{u, u, u} B)
 
-omit [X.J.HasSheafCompose (CategoryTheory.forget RingCat)] in
 /-- The left derived extension, with its comparison map, is the left derived functor. -/
 theorem isLeftDerivedFunctor_goodLeftDerived :
     (goodLeftDerived F hF hq).IsLeftDerivedFunctor (goodLeftDerivedCounit F hF hq)
@@ -254,7 +250,6 @@ theorem isLeftDerivedFunctor_goodLeftDerived :
       (Functor.totalLeftDerivedCounit (goodDerivedSource F hF) (toDerivedCategory B)
         (quasiIsomorphisms.{u, u, u} B)) (quasiIsomorphisms.{u, u, u} B))
 
-omit [X.J.HasSheafCompose (CategoryTheory.forget RingCat)] in
 /-- **Tag 0FTF, the value on a good module.** The comparison map of the left derived extension is
 invertible at a good right differential graded `B`-module. -/
 theorem isIso_goodLeftDerivedCounit_app {P : DifferentialGradedModule.{u, u, u} B}
@@ -319,7 +314,7 @@ theorem isGradedFlat_and_isKFlat_toposDGPullback_obj
 quasi-isomorphism: the cone is flat, K-flat and acyclic, and its tensor product is the cone of the
 tensored homomorphism. -/
 private theorem quasiIso_tensorFunctorData_map_of_isGradedFlat_and_isKFlat
-    {X : AlgebraicGeometry.RingedSite.{u, u, u}}
+    {X : AlgebraicGeometry.RingedTopos.{u, u, u}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{u})]
     {𝒜 𝒜' : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)}
@@ -521,9 +516,9 @@ end DGPullback
 
 section Tags
 
-attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
+attribute [local instance] AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
 
-variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}} (f : RingedToposHom X Y)
+variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
   {A : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)}
   {B : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O)}
   (φ : B ⟶ toposPushforwardAlgebra (Osharp := X.O) (Psharp := Y.O)

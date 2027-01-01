@@ -112,19 +112,19 @@ public lemma idealPowerMultiple_le_comap {X : Scheme.{u}} (I : X.IdealSheafData)
   intro U
   let J := I.ideal U ^ n
   let fU : Γ(M, U) →ₗ[Γ(X, U)] Γ(N, U) :=
-    ModuleCat.Hom.hom (f.val.app (op U.val))
-  have hqU : J • (⊤ : Submodule Γ(X, U) Γ(N, U)) ≤ Q.toSubmodule.obj (op U.val) :=
+    ModuleCat.Hom.hom (f.val.app (op U.1))
+  have hqU : J • (⊤ : Submodule Γ(X, U) Γ(N, U)) ≤ Q.toSubmodule.obj (op U.1) :=
     (idealPowerMultiple_le_iff I n N Q).mp hq U
   have hgen : J • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤
-      (Q.toSubmodule.obj (op U.val)).comap fU := by
+      (Q.toSubmodule.obj (op U.1)).comap fU := by
     calc
       J • (⊤ : Submodule Γ(X, U) Γ(M, U)) =
           J • ((⊤ : Submodule Γ(X, U) Γ(N, U)).comap fU) := by simp
       _ ≤ (J • (⊤ : Submodule Γ(X, U) Γ(N, U))).comap fU :=
         Submodule.smul_comap_le_comap_smul fU _ _
-      _ ≤ (Q.toSubmodule.obj (op U.val)).comap fU := Submodule.comap_mono hqU
-  change I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤
-    (Q.toSubmodule.obj (op U.val)).comap fU
+      _ ≤ (Q.toSubmodule.obj (op U.1)).comap fU := Submodule.comap_mono hqU
+  show I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤
+    (Q.toSubmodule.obj (op U.1)).comap fU
   simpa [J] using hgen
 
 /-- The zeroth ideal-power multiple of `M` is all of `M`. -/

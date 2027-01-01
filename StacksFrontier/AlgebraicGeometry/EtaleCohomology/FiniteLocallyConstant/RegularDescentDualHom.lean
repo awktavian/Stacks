@@ -59,35 +59,35 @@ variable {n Λ ρ}
 `n ∈ M^*`. -/
 def dualHomValue {W : X.Etale} (c : G.equivariantMaps Λ M ρ W) (φ : Dual n ρ) :
     G.RegularSections n W :=
-  ⟨c.val.map fun m ↦ ULift.up (ofM m φ), fun h z ↦ by
-    change ULift.up (ofM (c.val ((G.pullbackAct W h).base z)) φ) =
-      ULift.up (ofM (c.val z) φ * single h⁻¹ 1)
-    rw [c.property h z, ofM_rho]⟩
+  ⟨c.1.map fun m ↦ ULift.up (ofM m φ), fun h z ↦ by
+    change ULift.up (ofM (c.1 ((G.pullbackAct W h).base z)) φ) =
+      ULift.up (ofM (c.1 z) φ * single h⁻¹ 1)
+    rw [c.2 h z, ofM_rho]⟩
 
 omit [NeZero n] [Finite M] in
 /-- The value of `dualHomValue c φ` at `z` is `∑_g φ(g c(z)) g`. -/
 @[simp]
 lemma dualHomValue_apply {W : X.Etale} (c : G.equivariantMaps Λ M ρ W) (φ : Dual n ρ)
-    (z : G.fiberProd W) : ((G.dualHomValue c φ).val z).down = ofM (c.val z) φ := rfl
+    (z : G.fiberProd W) : ((G.dualHomValue c φ).1 z).down = ofM (c.1 z) φ := rfl
 
 /-- The `A[H]`-linear map `M^* → D(A[H])(W)` attached to `c ∈ D(M)(W)`. -/
 def dualHomOfSection {W : X.Etale} (c : G.equivariantMaps Λ M ρ W) :
     ModuleCat.BimoduleHom.Obj (MonoidAlgebra (ZMod n) H) (Dual n ρ) (G.RegularSections n W) :=
   (ModuleCat.BimoduleHom.toLinearMap _).symm
     { toFun := G.dualHomValue c
-      map_add' φ ψ := Subtype.ext (LocallyConstant.ext fun z ↦ ULift.ext (by
-        change ofM (c.val z) (φ + ψ) = ofM (c.val z) φ + ofM (c.val z) ψ
+      map_add' φ ψ := Subtype.ext (LocallyConstant.ext fun z ↦ ULift.ext _ _ (by
+        change ofM (c.1 z) (φ + ψ) = ofM (c.1 z) φ + ofM (c.1 z) ψ
         exact map_add _ _ _))
-      map_smul' r φ := Subtype.ext (LocallyConstant.ext fun z ↦ ULift.ext (by
-        change ofM (c.val z) (r • φ) = r * ofM (c.val z) φ
+      map_smul' r φ := Subtype.ext (LocallyConstant.ext fun z ↦ ULift.ext _ _ (by
+        change ofM (c.1 z) (r • φ) = r * ofM (c.1 z) φ
         exact map_smul _ _ _)) }
 
 omit [NeZero n] [Finite M] in
 /-- The value at `φ` and `z` of `dualHomOfSection c` is `∑_g φ(g c(z)) g`. -/
 lemma dualHomOfSection_apply {W : X.Etale} (c : G.equivariantMaps Λ M ρ W) (φ : Dual n ρ)
     (z : G.fiberProd W) :
-    ((ModuleCat.BimoduleHom.toLinearMap _ (G.dualHomOfSection c) φ).val z).down =
-      ofM (c.val z) φ := rfl
+    ((ModuleCat.BimoduleHom.toLinearMap _ (G.dualHomOfSection c) φ).1 z).down =
+      ofM (c.1 z) φ := rfl
 
 variable (n Λ ρ) in
 /-- `c ↦ (φ ↦ (z ↦ ∑_g φ(g c(z)) g))`, as a `Λ`-linear map
@@ -97,19 +97,19 @@ def dualHomLinear (W : X.Etale) :
       ModuleCat.BimoduleHom.Obj (MonoidAlgebra (ZMod n) H) (Dual n ρ) (G.RegularSections n W) where
   toFun := G.dualHomOfSection
   map_add' c c' := (ModuleCat.BimoduleHom.ext_iff' _).2 fun φ ↦ Subtype.ext
-    (LocallyConstant.ext fun z ↦ ULift.ext (by
-      change ofM (c.val z + c'.val z) φ = ofM (c.val z) φ + ofM (c'.val z) φ
+    (LocallyConstant.ext fun z ↦ ULift.ext _ _ (by
+      change ofM (c.1 z + c'.1 z) φ = ofM (c.1 z) φ + ofM (c'.1 z) φ
       rw [ofM_add, LinearMap.add_apply]))
   map_smul' l c := (ModuleCat.BimoduleHom.ext_iff' _).2 fun φ ↦ Subtype.ext
-    (LocallyConstant.ext fun z ↦ ULift.ext (by
-      change ofM (l • c.val z) φ = ofM (c.val z) (MulOpposite.op l • φ)
+    (LocallyConstant.ext fun z ↦ ULift.ext _ _ (by
+      change ofM (l • c.1 z) φ = ofM (c.1 z) (MulOpposite.op l • φ)
       rw [ofM_smul]))
 
 /-- The values over a point `z` of an `A[H]`-linear map `M^* → D(A[H])(W)`. -/
 def pointEval {W : X.Etale}
     (Ψ : ModuleCat.BimoduleHom.Obj (MonoidAlgebra (ZMod n) H) (Dual n ρ) (G.RegularSections n W))
     (z : G.fiberProd W) : Dual n ρ →ₗ[MonoidAlgebra (ZMod n) H] MonoidAlgebra (ZMod n) H where
-  toFun φ := ((ModuleCat.BimoduleHom.toLinearMap _ Ψ φ).val z).down
+  toFun φ := ((ModuleCat.BimoduleHom.toLinearMap _ Ψ φ).1 z).down
   map_add' φ ψ := by rw [map_add]; rfl
   map_smul' r φ := by rw [map_smul]; rfl
 
@@ -120,7 +120,7 @@ lemma isLocallyConstant_pointEval {W : X.Etale}
     IsLocallyConstant (G.pointEval Ψ) := by
   refine (IsLocallyConstant.iff_exists_open _).2 fun z ↦ ?_
   let f : Dual n ρ → LocallyConstant (G.fiberProd W) (ULift.{u + 1} (MonoidAlgebra (ZMod n) H)) :=
-    fun φ ↦ (ModuleCat.BimoduleHom.toLinearMap _ Ψ φ).val
+    fun φ ↦ (ModuleCat.BimoduleHom.toLinearMap _ Ψ φ).1
   refine ⟨⋂ φ, f φ ⁻¹' {f φ z},
     isOpen_iInter_of_finite fun φ ↦ (f φ).isLocallyConstant.isOpen_fiber _,
     Set.mem_iInter.2 fun φ ↦ rfl, fun z' hz' ↦ LinearMap.ext fun φ ↦ ?_⟩
@@ -130,7 +130,7 @@ lemma isLocallyConstant_pointEval {W : X.Etale}
 lemma dualHomLinear_bijective (W : X.Etale) : Function.Bijective (G.dualHomLinear n Λ ρ W) := by
   refine ⟨fun c c' h ↦ Subtype.ext (LocallyConstant.ext fun z ↦ ofM_injective (n := n) (ρ := ρ)
       (LinearMap.ext fun φ ↦ ?_)), fun Ψ ↦ ?_⟩
-  · exact congrArg (fun Ψ ↦ ((ModuleCat.BimoduleHom.toLinearMap _ Ψ φ).val z).down) h
+  · exact congrArg (fun Ψ ↦ ((ModuleCat.BimoduleHom.toLinearMap _ Ψ φ).1 z).down) h
   · let e := Equiv.ofBijective _ (ofM_bijective (n := n) (ρ := ρ))
     let c₀ : LocallyConstant (G.fiberProd W) M :=
       ⟨fun z ↦ e.symm (G.pointEval Ψ z), (G.isLocallyConstant_pointEval Ψ).comp _⟩
@@ -138,9 +138,9 @@ lemma dualHomLinear_bijective (W : X.Etale) : Function.Bijective (G.dualHomLinea
     refine ⟨⟨c₀, fun h z ↦ ofM_injective (n := n) (ρ := ρ) ?_⟩, ?_⟩
     · refine LinearMap.ext fun φ ↦ ?_
       rw [ofM_rho, hc₀, hc₀]
-      exact congrArg ULift.down ((ModuleCat.BimoduleHom.toLinearMap _ Ψ φ).property h z)
+      exact congrArg ULift.down ((ModuleCat.BimoduleHom.toLinearMap _ Ψ φ).2 h z)
     · refine (ModuleCat.BimoduleHom.ext_iff' _).2 fun φ ↦ Subtype.ext
-        (LocallyConstant.ext fun z ↦ ULift.ext ?_)
+        (LocallyConstant.ext fun z ↦ ULift.ext _ _ ?_)
       change ofM (c₀ z) φ = G.pointEval Ψ z φ
       rw [hc₀]
 
@@ -163,16 +163,15 @@ def dualHomDescentIso :
         ext Ψ : 2
         apply (G.dualHomLinearEquiv (n := n) (ρ := ρ) W'.unop).injective
         refine (ModuleCat.BimoduleHom.ext_iff' _).2 fun φ ↦ Subtype.ext
-          (LocallyConstant.ext fun z ↦ ULift.ext ?_)
+          (LocallyConstant.ext fun z ↦ ULift.ext _ _ ?_)
         rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply]
-        refine (congrArg (fun Ψ' ↦ ((ModuleCat.BimoduleHom.toLinearMap _ Ψ' φ).val z).down)
+        refine (congrArg (fun Ψ' ↦ ((ModuleCat.BimoduleHom.toLinearMap _ Ψ' φ).1 z).down)
           ((G.dualHomLinearEquiv (n := n) (ρ := ρ) W'.unop).apply_symm_apply _)).trans ?_
-        change ((ModuleCat.BimoduleHom.toLinearMap _ Ψ φ).val
-            ((G.pullbackMap g.unop).base z)).down =
-          ofM (n := n) (ρ := ρ) (((G.dualHomLinearEquiv (n := n) (ρ := ρ) W.unop).symm Ψ).val
+        change ((ModuleCat.BimoduleHom.toLinearMap _ Ψ φ).1 ((G.pullbackMap g.unop).base z)).down =
+          ofM (n := n) (ρ := ρ) (((G.dualHomLinearEquiv (n := n) (ρ := ρ) W.unop).symm Ψ).1
             ((G.pullbackMap g.unop).base z)) φ
         rw [← G.dualHomOfSection_apply]
-        exact congrArg (fun Ψ' ↦ ((ModuleCat.BimoduleHom.toLinearMap _ Ψ' φ).val
+        exact congrArg (fun Ψ' ↦ ((ModuleCat.BimoduleHom.toLinearMap _ Ψ' φ).1
           ((G.pullbackMap g.unop).base z)).down)
           ((G.dualHomLinearEquiv (n := n) (ρ := ρ) W.unop).apply_symm_apply Ψ).symm)
 

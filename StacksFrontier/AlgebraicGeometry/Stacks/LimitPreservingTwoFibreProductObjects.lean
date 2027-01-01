@@ -135,12 +135,12 @@ between cartesian pullbacks of `a` and `b` to that stage. -/
 private theorem exists_stage_vertical_map_of_full (p : X ⥤ 𝒞) [p.IsFibered]
     {I : Type v} [Category.{w} I] [IsCofiltered I] (E : I ⥤ 𝒞) (d : Cone E)
     (hfull : (Deformation.Artin.colimitComparison p E d).Full)
-    (m : I) (a b : p.Fiber (E.obj m)) {A Bo : X} (α : A ⟶ a.val) (β : Bo ⟶ b.val)
+    (m : I) (a b : p.Fiber (E.obj m)) {A Bo : X} (α : A ⟶ a.1) (β : Bo ⟶ b.1)
     (hα : p.IsStronglyCartesian (d.π.app m) α) (hβ : p.IsStronglyCartesian (d.π.app m) β)
     (χ : A ⟶ Bo) (hχ : p.IsHomLift (𝟙 d.pt) χ) :
     ∃ (n : I) (r : n ⟶ m) (an bn : p.Fiber (E.obj n))
-      (αn : an.val ⟶ a.val) (βn : bn.val ⟶ b.val) (φ : an.val ⟶ bn.val)
-      (A' : A ⟶ an.val) (B' : Bo ⟶ bn.val),
+      (αn : an.1 ⟶ a.1) (βn : bn.1 ⟶ b.1) (φ : an.1 ⟶ bn.1)
+      (A' : A ⟶ an.1) (B' : Bo ⟶ bn.1),
       p.IsStronglyCartesian (E.map r) αn ∧ p.IsStronglyCartesian (E.map r) βn ∧
         p.IsHomLift (𝟙 (E.obj n)) φ ∧ p.IsHomLift (d.π.app n) A' ∧
         p.IsHomLift (d.π.app n) B' ∧ A' ≫ αn = α ∧ B' ≫ βn = β ∧ A' ≫ φ = χ ≫ B' := by
@@ -166,23 +166,23 @@ private theorem exists_stage_vertical_map_of_full (p : X ⥤ 𝒞) [p.IsFibered]
     simpa using hβ
   let eA : Functor.pullbackFiber p a (d.π.app m ≫ 𝟙 (E.obj m)) ≅ Af :=
     Functor.fiberIsoOfCartesian (d.π.app m ≫ 𝟙 (E.obj m))
-      (Functor.IsPreFibered.pullbackMap a.property (d.π.app m ≫ 𝟙 (E.obj m))) α
+      (Functor.IsPreFibered.pullbackMap a.2 (d.π.app m ≫ 𝟙 (E.obj m))) α
       inferInstance inferInstance
   let eB : Functor.pullbackFiber p b (d.π.app m ≫ 𝟙 (E.obj m)) ≅ Bf :=
     Functor.fiberIsoOfCartesian (d.π.app m ≫ 𝟙 (E.obj m))
-      (Functor.IsPreFibered.pullbackMap b.property (d.π.app m ≫ 𝟙 (E.obj m))) β
+      (Functor.IsPreFibered.pullbackMap b.2 (d.π.app m ≫ 𝟙 (E.obj m))) β
       inferInstance inferInstance
   have hAinv : Functor.Fiber.fiberInclusion.map eA.inv ≫
-      Functor.IsPreFibered.pullbackMap a.property (d.π.app m ≫ 𝟙 (E.obj m)) = α :=
+      Functor.IsPreFibered.pullbackMap a.2 (d.π.app m ≫ 𝟙 (E.obj m)) = α :=
     Functor.fiberIsoOfCartesian_inv_fac (p := p) (d.π.app m ≫ 𝟙 (E.obj m))
       (z := Functor.pullbackFiber p a (d.π.app m ≫ 𝟙 (E.obj m))) (z' := Af)
-      (Functor.IsPreFibered.pullbackMap a.property (d.π.app m ≫ 𝟙 (E.obj m))) α
+      (Functor.IsPreFibered.pullbackMap a.2 (d.π.app m ≫ 𝟙 (E.obj m))) α
       inferInstance inferInstance
   have hBinv : Functor.Fiber.fiberInclusion.map eB.inv ≫
-      Functor.IsPreFibered.pullbackMap b.property (d.π.app m ≫ 𝟙 (E.obj m)) = β :=
+      Functor.IsPreFibered.pullbackMap b.2 (d.π.app m ≫ 𝟙 (E.obj m)) = β :=
     Functor.fiberIsoOfCartesian_inv_fac (p := p) (d.π.app m ≫ 𝟙 (E.obj m))
       (z := Functor.pullbackFiber p b (d.π.app m ≫ 𝟙 (E.obj m))) (z' := Bf)
-      (Functor.IsPreFibered.pullbackMap b.property (d.π.app m ≫ 𝟙 (E.obj m))) β
+      (Functor.IsPreFibered.pullbackMap b.2 (d.π.app m ≫ 𝟙 (E.obj m))) β
       inferInstance inferInstance
   let χf : Af ⟶ Bf := ⟨χ, hχ⟩
   let ψ : K.obj ((colimit.ι FY (op m)).toFunctor.obj aSmall) ⟶
@@ -205,37 +205,37 @@ private theorem exists_stage_vertical_map_of_full (p : X ⥤ 𝒞) [p.IsFibered]
   have efb : Functor.pullbackFiber p b (d.π.app n ≫ E.map rop.unop ≫ 𝟙 (E.obj m)) =
       Functor.pullbackFiber p b (d.π.app m ≫ 𝟙 (E.obj m)) :=
     congrArg (fun g => Functor.pullbackFiber p b g) hbase.symm
-  have e1 : (Functor.pullbackFiber p a (d.π.app m ≫ 𝟙 (E.obj m))).val =
-      (Functor.pullbackFiber p a (d.π.app n ≫ E.map rop.unop ≫ 𝟙 (E.obj m))).val :=
-    congrArg (fun z : p.Fiber d.pt => z.val) ef.symm
-  have e1b : (Functor.pullbackFiber p b (d.π.app m ≫ 𝟙 (E.obj m))).val =
-      (Functor.pullbackFiber p b (d.π.app n ≫ E.map rop.unop ≫ 𝟙 (E.obj m))).val :=
-    congrArg (fun z : p.Fiber d.pt => z.val) efb.symm
+  have e1 : (Functor.pullbackFiber p a (d.π.app m ≫ 𝟙 (E.obj m))).1 =
+      (Functor.pullbackFiber p a (d.π.app n ≫ E.map rop.unop ≫ 𝟙 (E.obj m))).1 :=
+    congrArg (fun z : p.Fiber d.pt => z.1) ef.symm
+  have e1b : (Functor.pullbackFiber p b (d.π.app m ≫ 𝟙 (E.obj m))).1 =
+      (Functor.pullbackFiber p b (d.π.app n ≫ E.map rop.unop ≫ 𝟙 (E.obj m))).1 :=
+    congrArg (fun z : p.Fiber d.pt => z.1) efb.symm
   -- the comparison morphisms asked for
-  let A' : A ⟶ (Functor.pullbackFiber p a (E.map rop.unop ≫ 𝟙 (E.obj m))).val :=
+  let A' : A ⟶ (Functor.pullbackFiber p a (E.map rop.unop ≫ 𝟙 (E.obj m))).1 :=
     Functor.Fiber.fiberInclusion.map eA.inv ≫ eqToHom e1 ≫
       Functor.pullbackFiberProj a (E.map rop.unop ≫ 𝟙 (E.obj m)) (d.π.app n)
   have hβn : p.IsStronglyCartesian (E.map rop.unop ≫ 𝟙 (E.obj m))
-      (Functor.IsPreFibered.pullbackMap b.property (E.map rop.unop ≫ 𝟙 (E.obj m))) := inferInstance
+      (Functor.IsPreFibered.pullbackMap b.2 (E.map rop.unop ≫ 𝟙 (E.obj m))) := inferInstance
   have hβ₀ : p.IsHomLift (d.π.app m ≫ 𝟙 (E.obj m)) β := hβc.toIsHomLift
-  let B' : Bo ⟶ (Functor.pullbackFiber p b (E.map rop.unop ≫ 𝟙 (E.obj m))).val :=
+  let B' : Bo ⟶ (Functor.pullbackFiber p b (E.map rop.unop ≫ 𝟙 (E.obj m))).1 :=
     Functor.IsStronglyCartesian.map p (E.map rop.unop ≫ 𝟙 (E.obj m))
-      (Functor.IsPreFibered.pullbackMap b.property (E.map rop.unop ≫ 𝟙 (E.obj m))) hbase β
-  have hB'fac : B' ≫ Functor.IsPreFibered.pullbackMap b.property
+      (Functor.IsPreFibered.pullbackMap b.2 (E.map rop.unop ≫ 𝟙 (E.obj m))) hbase β
+  have hB'fac : B' ≫ Functor.IsPreFibered.pullbackMap b.2
       (E.map rop.unop ≫ 𝟙 (E.obj m)) = β :=
     Functor.IsStronglyCartesian.fac p (E.map rop.unop ≫ 𝟙 (E.obj m))
-      (Functor.IsPreFibered.pullbackMap b.property (E.map rop.unop ≫ 𝟙 (E.obj m))) hbase β
+      (Functor.IsPreFibered.pullbackMap b.2 (E.map rop.unop ≫ 𝟙 (E.obj m))) hbase β
   have hB'lift : p.IsHomLift (d.π.app n) B' :=
     Functor.IsStronglyCartesian.map_isHomLift p (E.map rop.unop ≫ 𝟙 (E.obj m))
-      (Functor.IsPreFibered.pullbackMap b.property (E.map rop.unop ≫ 𝟙 (E.obj m))) hbase β
+      (Functor.IsPreFibered.pullbackMap b.2 (E.map rop.unop ≫ 𝟙 (E.obj m))) hbase β
   have hφlift : p.IsHomLift (𝟙 (E.obj n))
       (Functor.Fiber.fiberInclusion.map (Functor.SplitFiber.toFiberHom α₀)) :=
-    (Functor.SplitFiber.toFiberHom α₀).property
+    (Functor.SplitFiber.toFiberHom α₀).2
   have heqlift : p.IsHomLift (𝟙 d.pt) (eqToHom e1) :=
     IsHomLift.eqToHom_domain_lift_id e1
-      (Functor.pullbackFiber p a (d.π.app m ≫ 𝟙 (E.obj m))).property
+      (Functor.pullbackFiber p a (d.π.app m ≫ 𝟙 (E.obj m))).2
   have hA'lift : p.IsHomLift (d.π.app n) A' := by
-    have h₁ : p.IsHomLift (𝟙 d.pt) (Functor.Fiber.fiberInclusion.map eA.inv) := eA.inv.property
+    have h₁ : p.IsHomLift (𝟙 d.pt) (Functor.Fiber.fiberInclusion.map eA.inv) := eA.inv.2
     have h₃ : p.IsHomLift (d.π.app n)
         (Functor.pullbackFiberProj a (E.map rop.unop ≫ 𝟙 (E.obj m)) (d.π.app n)) :=
       inferInstance
@@ -267,20 +267,20 @@ private theorem exists_stage_vertical_map_of_full (p : X ⥤ 𝒞) [p.IsFibered]
     simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
   have hfac : Functor.Fiber.fiberInclusion.map
         (Functor.SplitFiber.restrictHom (d.π.app n) (Functor.SplitFiber.toFiberHom α₀)) ≫
-      Functor.IsPreFibered.pullbackMap b.property (d.π.app n ≫ E.map rop.unop ≫ 𝟙 (E.obj m)) =
+      Functor.IsPreFibered.pullbackMap b.2 (d.π.app n ≫ E.map rop.unop ≫ 𝟙 (E.obj m)) =
       Functor.pullbackFiberProj a (E.map rop.unop ≫ 𝟙 (E.obj m)) (d.π.app n) ≫
         Functor.Fiber.fiberInclusion.map (Functor.SplitFiber.toFiberHom α₀) ≫
-        Functor.IsPreFibered.pullbackMap b.property (E.map rop.unop ≫ 𝟙 (E.obj m)) :=
+        Functor.IsPreFibered.pullbackMap b.2 (E.map rop.unop ≫ 𝟙 (E.obj m)) :=
     Functor.SplitFiber.restrictHom_fac (d.π.app n) (Functor.SplitFiber.toFiberHom α₀)
   have hmain : Functor.pullbackFiberProj a (E.map rop.unop ≫ 𝟙 (E.obj m)) (d.π.app n) ≫
       Functor.Fiber.fiberInclusion.map (Functor.SplitFiber.toFiberHom α₀) ≫
-      Functor.IsPreFibered.pullbackMap b.property (E.map rop.unop ≫ 𝟙 (E.obj m)) =
+      Functor.IsPreFibered.pullbackMap b.2 (E.map rop.unop ≫ 𝟙 (E.obj m)) =
       eqToHom e1.symm ≫ Functor.Fiber.fiberInclusion.map eA.hom ≫ χ ≫ β := by
     rw [← hfac, hE1']
     simp only [Functor.map_comp, eqToHom_map, Category.assoc]
     rw [Functor.eqToHom_comp_pullbackMap b hbase e1b, hBinv]
     rfl
-  have hA'fac : A' ≫ Functor.IsPreFibered.pullbackMap a.property
+  have hA'fac : A' ≫ Functor.IsPreFibered.pullbackMap a.2
       (E.map rop.unop ≫ 𝟙 (E.obj m)) = α := by
     dsimp only [A']
     simp only [Category.assoc]
@@ -294,7 +294,7 @@ private theorem exists_stage_vertical_map_of_full (p : X ⥤ 𝒞) [p.IsFibered]
     have h₂ : p.IsHomLift (d.π.app n) (χ ≫ B') := by
       simpa using (inferInstance : p.IsHomLift (𝟙 d.pt ≫ d.π.app n) (χ ≫ B'))
     refine Functor.IsStronglyCartesian.ext p (E.map rop.unop ≫ 𝟙 (E.obj m))
-      (Functor.IsPreFibered.pullbackMap b.property (E.map rop.unop ≫ 𝟙 (E.obj m))) (d.π.app n) ?_
+      (Functor.IsPreFibered.pullbackMap b.2 (E.map rop.unop ≫ 𝟙 (E.obj m))) (d.π.app n) ?_
     simp only [Category.assoc, hB'fac]
     dsimp only [A']
     simp only [Category.assoc]
@@ -303,18 +303,17 @@ private theorem exists_stage_vertical_map_of_full (p : X ⥤ 𝒞) [p.IsFibered]
     rw [← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
       Category.id_comp]
   have hαnc : p.IsStronglyCartesian (E.map rop.unop)
-      (Functor.IsPreFibered.pullbackMap a.property (E.map rop.unop ≫ 𝟙 (E.obj m))) := by
+      (Functor.IsPreFibered.pullbackMap a.2 (E.map rop.unop ≫ 𝟙 (E.obj m))) := by
     have h : p.IsStronglyCartesian (E.map rop.unop ≫ 𝟙 (E.obj m))
-        (Functor.IsPreFibered.pullbackMap a.property
-            (E.map rop.unop ≫ 𝟙 (E.obj m))) := inferInstance
+        (Functor.IsPreFibered.pullbackMap a.2 (E.map rop.unop ≫ 𝟙 (E.obj m))) := inferInstance
     simpa using h
   have hβnc : p.IsStronglyCartesian (E.map rop.unop)
-      (Functor.IsPreFibered.pullbackMap b.property (E.map rop.unop ≫ 𝟙 (E.obj m))) := by
+      (Functor.IsPreFibered.pullbackMap b.2 (E.map rop.unop ≫ 𝟙 (E.obj m))) := by
     simpa using hβn
   exact ⟨n, rop.unop, Functor.pullbackFiber p a (E.map rop.unop ≫ 𝟙 (E.obj m)),
     Functor.pullbackFiber p b (E.map rop.unop ≫ 𝟙 (E.obj m)),
-    Functor.IsPreFibered.pullbackMap a.property (E.map rop.unop ≫ 𝟙 (E.obj m)),
-    Functor.IsPreFibered.pullbackMap b.property (E.map rop.unop ≫ 𝟙 (E.obj m)),
+    Functor.IsPreFibered.pullbackMap a.2 (E.map rop.unop ≫ 𝟙 (E.obj m)),
+    Functor.IsPreFibered.pullbackMap b.2 (E.map rop.unop ≫ 𝟙 (E.obj m)),
     Functor.Fiber.fiberInclusion.map (Functor.SplitFiber.toFiberHom α₀), A', B',
     hαnc, hβnc, hφlift, hA'lift, hB'lift, hA'fac, hB'fac, hsquare⟩
 
@@ -331,32 +330,32 @@ object.** The target being the base itself, the comparison in the target asked f
 is forced by the morphism of the base it lies over, and the commuting square is automatic. -/
 private theorem exists_descent_datum_of_descent (p : X ⥤ 𝒞) [p.IsFibered]
     {I : Type v} [Category.{w} I] (E : I ⥤ 𝒞) (d : Cone E)
-    (i : I) (y : (𝟭 𝒞).Fiber (E.obj i)) (x : p.Fiber d.pt) (γ : p.obj x.val ⟶ y.val)
+    (i : I) (y : (𝟭 𝒞).Fiber (E.obj i)) (x : p.Fiber d.pt) (γ : p.obj x.1 ⟶ y.1)
     (hγ : (𝟭 𝒞).IsStronglyCartesian (d.π.app i) γ)
     (i' : I) (j : i' ⟶ i) (x' : p.Fiber (E.obj i')) (xU : p.Fiber d.pt)
-    (δ : xU.val ⟶ x'.val) (β : xU.val ⟶ x.val)
+    (δ : xU.1 ⟶ x'.1) (β : xU.1 ⟶ x.1)
     (hδ : p.IsStronglyCartesian (d.π.app i') δ) (hβ : p.IsHomLift (𝟙 d.pt) β)
     (hβi : IsIso β) :
     ∃ (i' : I) (j : i' ⟶ i) (x' : p.Fiber (E.obj i')) (xU : p.Fiber d.pt)
-      (δ : xU.val ⟶ x'.val) (β : xU.val ⟶ x.val) (γ' : p.obj x'.val ⟶ y.val),
+      (δ : xU.1 ⟶ x'.1) (β : xU.1 ⟶ x.1) (γ' : p.obj x'.1 ⟶ y.1),
       p.IsStronglyCartesian (d.π.app i') δ ∧ p.IsHomLift (𝟙 d.pt) β ∧ IsIso β ∧
         (𝟭 𝒞).IsStronglyCartesian (E.map j) γ' ∧ p.map δ ≫ γ' = p.map β ≫ γ := by
-  have hγ' : (𝟭 𝒞).IsHomLift (E.map j) (eqToHom x'.property ≫ E.map j ≫ eqToHom y.property.symm) :=
-    IsHomLift.of_fac' (𝟭 𝒞) (E.map j) _ x'.property y.property rfl
-  refine ⟨i', j, x', xU, δ, β, eqToHom x'.property ≫ E.map j ≫ eqToHom y.property.symm,
+  have hγ' : (𝟭 𝒞).IsHomLift (E.map j) (eqToHom x'.2 ≫ E.map j ≫ eqToHom y.2.symm) :=
+    IsHomLift.of_fac' (𝟭 𝒞) (E.map j) _ x'.2 y.2 rfl
+  refine ⟨i', j, x', xU, δ, β, eqToHom x'.2 ≫ E.map j ≫ eqToHom y.2.symm,
     hδ, hβ, hβi, ?_, ?_⟩
   · exact Functor.isFiberedInGroupoids_id.isStronglyCartesian_homLift _ _
   · refine eq_of_isHomLift_id (d.π.app i) _ _ ?_ ?_
     · have h₁ : (𝟭 𝒞).IsHomLift (d.π.app i') (p.map δ) :=
         have := hδ.toIsHomLift
-        IsHomLift.of_fac' (𝟭 𝒞) (d.π.app i') _ xU.property x'.property
+        IsHomLift.of_fac' (𝟭 𝒞) (d.π.app i') _ xU.2 x'.2
           (IsHomLift.fac' p (d.π.app i') δ)
       have hcomp : (𝟭 𝒞).IsHomLift (d.π.app i' ≫ E.map j)
-          (p.map δ ≫ eqToHom x'.property ≫ E.map j ≫ eqToHom y.property.symm) := inferInstance
+          (p.map δ ≫ eqToHom x'.2 ≫ E.map j ≫ eqToHom y.2.symm) := inferInstance
       rwa [d.w j] at hcomp
     · have h₃ : (𝟭 𝒞).IsHomLift (𝟙 d.pt) (p.map β) :=
         have := hβ
-        IsHomLift.of_fac' (𝟭 𝒞) (𝟙 d.pt) _ xU.property x.property (IsHomLift.fac' p (𝟙 d.pt) β)
+        IsHomLift.of_fac' (𝟭 𝒞) (𝟙 d.pt) _ xU.2 x.2 (IsHomLift.fac' p (𝟙 d.pt) β)
       have h₄ : (𝟭 𝒞).IsHomLift (d.π.app i) γ := hγ.toIsHomLift
       exact IsHomLift.comp_lift_id_left' (𝟭 𝒞) d.pt _ _ _
 
@@ -366,48 +365,46 @@ statement that the object is a cartesian pullback of an object at a stage domina
 prescribed index, up to a vertical isomorphism. -/
 private theorem exists_descent_of_descent_datum (p : X ⥤ 𝒞) [p.IsFibered]
     {I : Type v} [Category.{w} I] (E : I ⥤ 𝒞) (d : Cone E)
-    (h : ∀ (i : I) (y : (𝟭 𝒞).Fiber (E.obj i)) (x : p.Fiber d.pt) (γ : p.obj x.val ⟶ y.val),
+    (h : ∀ (i : I) (y : (𝟭 𝒞).Fiber (E.obj i)) (x : p.Fiber d.pt) (γ : p.obj x.1 ⟶ y.1),
       (𝟭 𝒞).IsStronglyCartesian (d.π.app i) γ →
       ∃ (i' : I) (j : i' ⟶ i) (x' : p.Fiber (E.obj i')) (xU : p.Fiber d.pt)
-        (δ : xU.val ⟶ x'.val) (β : xU.val ⟶ x.val) (γ' : p.obj x'.val ⟶ y.val),
+        (δ : xU.1 ⟶ x'.1) (β : xU.1 ⟶ x.1) (γ' : p.obj x'.1 ⟶ y.1),
         p.IsStronglyCartesian (d.π.app i') δ ∧ p.IsHomLift (𝟙 d.pt) β ∧ IsIso β ∧
           (𝟭 𝒞).IsStronglyCartesian (E.map j) γ' ∧ p.map δ ≫ γ' = p.map β ≫ γ)
     (i : I) (x : p.Fiber d.pt) :
     ∃ (i' : I) (_ : i' ⟶ i) (x' : p.Fiber (E.obj i')) (xU : p.Fiber d.pt)
-      (δ : xU.val ⟶ x'.val) (β : xU.val ⟶ x.val),
+      (δ : xU.1 ⟶ x'.1) (β : xU.1 ⟶ x.1),
       p.IsStronglyCartesian (d.π.app i') δ ∧ p.IsHomLift (𝟙 d.pt) β ∧ IsIso β := by
-  have hlift : (𝟭 𝒞).IsHomLift (d.π.app i) (eqToHom x.property ≫ d.π.app i) :=
-    IsHomLift.of_fac' (𝟭 𝒞) (d.π.app i) (eqToHom x.property ≫ d.π.app i) x.property rfl (by simp)
+  have hlift : (𝟭 𝒞).IsHomLift (d.π.app i) (eqToHom x.2 ≫ d.π.app i) :=
+    IsHomLift.of_fac' (𝟭 𝒞) (d.π.app i) (eqToHom x.2 ≫ d.π.app i) x.2 rfl (by simp)
   have := hlift
-  have hSC : (𝟭 𝒞).IsStronglyCartesian (d.π.app i) (eqToHom x.property ≫ d.π.app i) :=
+  have hSC : (𝟭 𝒞).IsStronglyCartesian (d.π.app i) (eqToHom x.2 ≫ d.π.app i) :=
     Functor.isFiberedInGroupoids_id.isStronglyCartesian_homLift _ _
   obtain ⟨i', j, x', xU, δ, β, _, hδ, hβ, hβi, _, _⟩ :=
-    h i ⟨E.obj i, rfl⟩ x (eqToHom x.property ≫ d.π.app i) hSC
+    h i ⟨E.obj i, rfl⟩ x (eqToHom x.2 ≫ d.π.app i) hSC
   exact ⟨i', j, x', xU, δ, β, hδ, hβ, hβi⟩
 
 /-- A strongly cartesian morphism over a composite `π ≫ g` factors through the pullback along `g`
 by a strongly cartesian morphism over `π`. -/
 private theorem exists_stronglyCartesian_factor_pullback (p : X ⥤ 𝒞) [p.IsFibered]
     {a b c : 𝒞} (g : b ⟶ c) (π : a ⟶ b) (π' : a ⟶ c) (hfac : π' = π ≫ g)
-    (x : p.Fiber c) {U : X} (δ : U ⟶ x.val) (hδ : p.IsStronglyCartesian π' δ) :
-    ∃ δ' : U ⟶ (Functor.pullbackFiber p x g).val,
-      δ' ≫ Functor.IsPreFibered.pullbackMap x.property g = δ ∧ p.IsHomLift π δ' ∧
+    (x : p.Fiber c) {U : X} (δ : U ⟶ x.1) (hδ : p.IsStronglyCartesian π' δ) :
+    ∃ δ' : U ⟶ (Functor.pullbackFiber p x g).1,
+      δ' ≫ Functor.IsPreFibered.pullbackMap x.2 g = δ ∧ p.IsHomLift π δ' ∧
         p.IsStronglyCartesian π δ' := by
   have := hδ.toIsHomLift
-  refine ⟨Functor.IsStronglyCartesian.map p g
-      (Functor.IsPreFibered.pullbackMap x.property g) hfac δ,
-    Functor.IsStronglyCartesian.fac p g (Functor.IsPreFibered.pullbackMap x.property g) hfac δ,
-    Functor.IsStronglyCartesian.map_isHomLift p g
-        (Functor.IsPreFibered.pullbackMap x.property g) hfac δ,
+  refine ⟨Functor.IsStronglyCartesian.map p g (Functor.IsPreFibered.pullbackMap x.2 g) hfac δ,
+    Functor.IsStronglyCartesian.fac p g (Functor.IsPreFibered.pullbackMap x.2 g) hfac δ,
+    Functor.IsStronglyCartesian.map_isHomLift p g (Functor.IsPreFibered.pullbackMap x.2 g) hfac δ,
     ?_⟩
   have hlift := Functor.IsStronglyCartesian.map_isHomLift p g
-    (Functor.IsPreFibered.pullbackMap x.property g) hfac δ
+    (Functor.IsPreFibered.pullbackMap x.2 g) hfac δ
   have hcs : p.IsStronglyCartesian (π ≫ g)
-      (Functor.IsStronglyCartesian.map p g (Functor.IsPreFibered.pullbackMap x.property g) hfac δ ≫
-        Functor.IsPreFibered.pullbackMap x.property g) := by
+      (Functor.IsStronglyCartesian.map p g (Functor.IsPreFibered.pullbackMap x.2 g) hfac δ ≫
+        Functor.IsPreFibered.pullbackMap x.2 g) := by
     rw [Functor.IsStronglyCartesian.fac, ← hfac]; exact hδ
   exact Functor.IsStronglyCartesian.of_comp p (f := π) (g := g) (φ := _)
-    (ψ := Functor.IsPreFibered.pullbackMap x.property g)
+    (ψ := Functor.IsPreFibered.pullbackMap x.2 g)
 
 /-- The image under a functor compatible with the projections of an object over `c` lies over
 `c`. -/
@@ -462,21 +459,21 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
   -- the two hypotheses, in the shape of a descent of objects
   have hdX : ∀ (i₀ : I) (x : 𝒳.val.p.Fiber d.pt),
       ∃ (i' : I) (_ : i' ⟶ i₀) (x' : 𝒳.val.p.Fiber (E.obj i'))
-        (xU : 𝒳.val.p.Fiber d.pt) (δ : xU.val ⟶ x'.val) (β : xU.val ⟶ x.val),
+        (xU : 𝒳.val.p.Fiber d.pt) (δ : xU.1 ⟶ x'.1) (β : xU.1 ⟶ x.1),
         𝒳.val.p.IsStronglyCartesian (d.π.app i') δ ∧
           𝒳.val.p.IsHomLift (𝟙 d.pt) β ∧ IsIso β :=
     fun i₀ x => exists_descent_of_descent_datum 𝒳.val.p E d (h𝒳 I D c hc) i₀ x
   have hdZ : ∀ (i₀ : I) (z : 𝒵.val.p.Fiber d.pt),
       ∃ (i' : I) (_ : i' ⟶ i₀) (z' : 𝒵.val.p.Fiber (E.obj i'))
-        (zU : 𝒵.val.p.Fiber d.pt) (δ : zU.val ⟶ z'.val) (β : zU.val ⟶ z.val),
+        (zU : 𝒵.val.p.Fiber d.pt) (δ : zU.1 ⟶ z'.1) (β : zU.1 ⟶ z.1),
         𝒵.val.p.IsStronglyCartesian (d.π.app i') δ ∧
           𝒵.val.p.IsHomLift (𝟙 d.pt) β ∧ IsIso β :=
     fun i₀ z => exists_descent_of_descent_datum 𝒵.val.p E d (h𝒵 I D c hc) i₀ z
   have hfull : (Deformation.Artin.colimitComparison 𝒴.val.p E d).Full := (h𝒴 I D c hc).full
   -- the components of the given object of the 2-fibre product over the limit
-  have hW : W.val.base = d.pt := W.property
-  let x0 : 𝒳.val.p.Fiber d.pt := ⟨W.val.x, W.val.hx.trans hW⟩
-  let z0 : 𝒵.val.p.Fiber d.pt := ⟨W.val.y, W.val.hy.trans hW⟩
+  have hW : W.1.base = d.pt := W.2
+  let x0 : 𝒳.val.p.Fiber d.pt := ⟨W.1.x, W.1.hx.trans hW⟩
+  let z0 : 𝒵.val.p.Fiber d.pt := ⟨W.1.y, W.1.hy.trans hW⟩
   obtain ⟨i₁, j₁, x₁, xU, δx, βx, hδx, hβx, hβxi⟩ := hdX i x0
   obtain ⟨i₂, j₂, z₂, zU, δz, βz, hδz, hβz, hβzi⟩ := hdZ i₁ z0
   -- bring the first component to the same stage as the second
@@ -485,12 +482,12 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
   obtain ⟨δx₂, -, -, hδx₂⟩ := exists_stronglyCartesian_factor_pullback 𝒳.val.p (E.map j₂)
     (d.π.app i₂) _ hfac1 x₁ δx hδx
   -- the two objects of `𝒴` at that stage, and the vertical comparison over the limit
-  let aF : 𝒴.val.p.Fiber (E.obj i₂) := ⟨Fp.obj x₂.val, obj_eq_of_comp_eq hFcomp x₂.property⟩
-  let bG : 𝒴.val.p.Fiber (E.obj i₂) := ⟨Gq.obj z₂.val, obj_eq_of_comp_eq hGcomp z₂.property⟩
-  have hWiso : 𝒴.val.p.IsHomLift (𝟙 d.pt) W.val.iso.hom := by
-    rw [← hW]; exact W.val.vertical
-  let χIso : Fp.obj xU.val ≅ Gq.obj zU.val :=
-    Fp.mapIso (asIso βx) ≪≫ W.val.iso ≪≫ (Gq.mapIso (asIso βz)).symm
+  let aF : 𝒴.val.p.Fiber (E.obj i₂) := ⟨Fp.obj x₂.1, obj_eq_of_comp_eq hFcomp x₂.2⟩
+  let bG : 𝒴.val.p.Fiber (E.obj i₂) := ⟨Gq.obj z₂.1, obj_eq_of_comp_eq hGcomp z₂.2⟩
+  have hWiso : 𝒴.val.p.IsHomLift (𝟙 d.pt) W.1.iso.hom := by
+    rw [← hW]; exact W.1.vertical
+  let χIso : Fp.obj xU.1 ≅ Gq.obj zU.1 :=
+    Fp.mapIso (asIso βx) ≪≫ W.1.iso ≪≫ (Gq.mapIso (asIso βz)).symm
   have hFβx : 𝒴.val.p.IsStronglyCartesian (𝟙 d.pt) (Fp.map βx) :=
     CatFiberedInGroupoids.isStronglyCartesian_map pf (𝟙 d.pt) βx
   have hGβz : 𝒴.val.p.IsStronglyCartesian (𝟙 d.pt) (Gq.map (inv βz)) := by
@@ -500,7 +497,7 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
     have h1 : 𝒴.val.p.IsHomLift (𝟙 d.pt) (Fp.map βx) := hFβx.toIsHomLift
     have h3 : 𝒴.val.p.IsHomLift (𝟙 d.pt) (Gq.map (inv βz)) := hGβz.toIsHomLift
     have h : 𝒴.val.p.IsHomLift (𝟙 d.pt ≫ 𝟙 d.pt ≫ 𝟙 d.pt)
-        (Fp.map βx ≫ W.val.iso.hom ≫ Gq.map (inv βz)) := inferInstance
+        (Fp.map βx ≫ W.1.iso.hom ≫ Gq.map (inv βz)) := inferInstance
     rwa [Category.id_comp, Category.id_comp] at h
   have hα : 𝒴.val.p.IsStronglyCartesian (d.π.app i₂) (Fp.map δx₂) := by
     have := hδx₂.toIsHomLift
@@ -515,16 +512,16 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
   -- the two components at the final stage
   have hfac2 : d.π.app i₂ = d.π.app n ≫ E.map rr := (d.w rr).symm
   let xn : 𝒳.val.p.Fiber (E.obj n) := Functor.pullbackFiber 𝒳.val.p x₂ (E.map rr)
-  let ζx' : xn.val ⟶ x₂.val := Functor.IsPreFibered.pullbackMap x₂.property (E.map rr)
+  let ζx' : xn.1 ⟶ x₂.1 := Functor.IsPreFibered.pullbackMap x₂.2 (E.map rr)
   let zn : 𝒵.val.p.Fiber (E.obj n) := Functor.pullbackFiber 𝒵.val.p z₂ (E.map rr)
-  let ζz' : zn.val ⟶ z₂.val := Functor.IsPreFibered.pullbackMap z₂.property (E.map rr)
+  let ζz' : zn.1 ⟶ z₂.1 := Functor.IsPreFibered.pullbackMap z₂.2 (E.map rr)
   obtain ⟨δxn, hδxnfac, hδxnlift, hδxnSC⟩ := exists_stronglyCartesian_factor_pullback
     𝒳.val.p (E.map rr) (d.π.app n) _ hfac2 x₂ δx₂ hδx₂
   obtain ⟨δzn, hδznfac, hδznlift, hδznSC⟩ := exists_stronglyCartesian_factor_pullback
     𝒵.val.p (E.map rr) (d.π.app n) _ hfac2 z₂ δz hδz
   -- comparing the descended objects with the ones the fullness datum produced
-  let xnF : 𝒴.val.p.Fiber (E.obj n) := ⟨Fp.obj xn.val, obj_eq_of_comp_eq hFcomp xn.property⟩
-  let znG : 𝒴.val.p.Fiber (E.obj n) := ⟨Gq.obj zn.val, obj_eq_of_comp_eq hGcomp zn.property⟩
+  let xnF : 𝒴.val.p.Fiber (E.obj n) := ⟨Fp.obj xn.1, obj_eq_of_comp_eq hFcomp xn.2⟩
+  let znG : 𝒴.val.p.Fiber (E.obj n) := ⟨Gq.obj zn.1, obj_eq_of_comp_eq hGcomp zn.2⟩
   have hFζx : 𝒴.val.p.IsStronglyCartesian (E.map rr) (Fp.map ζx') := by
     have : 𝒳.val.p.IsHomLift (E.map rr) ζx' :=
       (inferInstance : 𝒳.val.p.IsStronglyCartesian (E.map rr) ζx').toIsHomLift
@@ -547,7 +544,7 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
       (Gq.map ζz') βn inferInstance inferInstance
   have hφiso : IsIso (⟨φ, hφ⟩ : an ⟶ bn) :=
     (𝒴.isFiberedInGroupoids.fiber_isGroupoid (E.obj n)).all_isIso _
-  let Wiso : Fp.obj xn.val ≅ Gq.obj zn.val :=
+  let Wiso : Fp.obj xn.1 ≅ Gq.obj zn.1 :=
     Functor.Fiber.fiberInclusion.mapIso
       (u ≪≫ asIso (⟨φ, hφ⟩ : an ⟶ bn) ≪≫ v.symm)
   -- the comparison between the two descended objects restricts to the given one
@@ -558,7 +555,7 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
         have := hδxnlift
         exact Functor.isHomLift_map_of_comp_eq hFcomp (d.π.app n) δxn
       have hr : 𝒴.val.p.IsHomLift (𝟙 (E.obj n))
-          (Functor.Fiber.fiberInclusion.map u.hom) := u.hom.property
+          (Functor.Fiber.fiberInclusion.map u.hom) := u.hom.2
       have := hl
       have := hr
       have h : 𝒴.val.p.IsHomLift (d.π.app n ≫ 𝟙 (E.obj n))
@@ -571,7 +568,7 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
     have := Functor.isHomLift_map_of_comp_eq hFcomp (d.π.app n) δxn
     have := Functor.isHomLift_map_of_comp_eq hGcomp (d.π.app n) δzn
     have : 𝒴.val.p.IsHomLift (𝟙 (E.obj n)) Wiso.hom :=
-      (u ≪≫ asIso (⟨φ, hφ⟩ : an ⟶ bn) ≪≫ v.symm).hom.property
+      (u ≪≫ asIso (⟨φ, hφ⟩ : an ⟶ bn) ≪≫ v.symm).hom.2
     have : 𝒴.val.p.IsHomLift (d.π.app n) (χIso.hom ≫ Gq.map δzn) := by
       simpa using (inferInstance :
         𝒴.val.p.IsHomLift (𝟙 d.pt ≫ d.π.app n) (χIso.hom ≫ Gq.map δzn))
@@ -580,7 +577,7 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
       rw [Category.assoc, ← Functor.map_comp, hδznfac]
     have hWisohom : Wiso.hom = Functor.Fiber.fiberInclusion.map u.hom ≫ φ ≫
         Functor.Fiber.fiberInclusion.map v.inv := by
-      change Functor.Fiber.fiberInclusion.map
+      show Functor.Fiber.fiberInclusion.map
         (u.hom ≫ (⟨φ, hφ⟩ : an ⟶ bn) ≫ v.inv) = _
       rw [Functor.map_comp, Functor.map_comp]
       rfl
@@ -591,20 +588,20 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
   -- the two objects of the 2-fibre product and the two morphisms between them
   let WU : TwoFibreProductOver 𝒳.val.p 𝒵.val.p 𝒴.val.p Fp Gq :=
     { base := d.pt
-      x := xU.val
-      y := zU.val
-      hx := xU.property
-      hy := zU.property
+      x := xU.1
+      y := zU.1
+      hx := xU.2
+      hy := zU.2
       iso := χIso
       vertical := hχ }
   let W' : TwoFibreProductOver 𝒳.val.p 𝒵.val.p 𝒴.val.p Fp Gq :=
     { base := E.obj n
-      x := xn.val
-      y := zn.val
-      hx := xn.property
-      hy := zn.property
+      x := xn.1
+      y := zn.1
+      hx := xn.2
+      hy := zn.2
       iso := Wiso
-      vertical := (u ≪≫ asIso (⟨φ, hφ⟩ : an ⟶ bn) ≪≫ v.symm).hom.property }
+      vertical := (u ≪≫ asIso (⟨φ, hφ⟩ : an ⟶ bn) ≪≫ v.symm).hom.2 }
   let Δ : WU ⟶ W' :=
     { hbase := d.π.app n
       a := δxn
@@ -612,7 +609,7 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
       ha := hδxnlift
       hb := hδznlift
       w := hsquareW }
-  let Β : WU ⟶ W.val :=
+  let Β : WU ⟶ W.1 :=
     { hbase := eqToHom hW.symm
       a := βx
       b := βz
@@ -623,8 +620,8 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
         simpa using (inferInstance :
           𝒵.val.p.IsHomLift (𝟙 d.pt ≫ eqToHom hW.symm) βz)
       w := by
-        change Fp.map βx ≫ W.val.iso.hom =
-          (Fp.map βx ≫ W.val.iso.hom ≫ Gq.map (inv βz)) ≫ Gq.map βz
+        show Fp.map βx ≫ W.1.iso.hom =
+          (Fp.map βx ≫ W.1.iso.hom ≫ Gq.map (inv βz)) ≫ Gq.map βz
         rw [Category.assoc, Category.assoc, ← Functor.map_comp, IsIso.inv_hom_id,
           CategoryTheory.Functor.map_id, Category.comp_id] }
   have hΔlift : T.IsHomLift (d.π.app n) Δ := IsHomLift.map T Δ
@@ -635,7 +632,7 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_twoFibreProduct
       (d.π.app n) Δ hΔlift hδxnSC hδznSC
   have hΒlift : T.IsHomLift (𝟙 d.pt) Β := by
     apply IsHomLift.of_commsq T (𝟙 d.pt) Β rfl hW
-    change eqToHom hW.symm ≫ eqToHom hW = eqToHom rfl ≫ 𝟙 d.pt
+    show eqToHom hW.symm ≫ eqToHom hW = eqToHom rfl ≫ 𝟙 d.pt
     simp
   have hΒiso : IsIso Β := TwoFibreProductOver.isIso_of_components Β
   exact exists_descent_datum_of_descent T E d i y W γ hγ n (rr ≫ j₂ ≫ j₁)
@@ -692,20 +689,20 @@ theorem isLimitPreservingOnObjects_of_toTerminalCFG
   -- pull the target object `y` back to that stage, and factor `γ` through the pullback
   have hfac1 : d.π.app i = d.π.app i₁ ≫ E.map j₁ := (d.w j₁).symm
   let y₁ : 𝒴.val.p.Fiber (E.obj i₁) := Functor.pullbackFiber 𝒴.val.p y (E.map j₁)
-  let ηy : y₁.val ⟶ y.val := Functor.IsPreFibered.pullbackMap y.property (E.map j₁)
+  let ηy : y₁.1 ⟶ y.1 := Functor.IsPreFibered.pullbackMap y.2 (E.map j₁)
   have hηy : 𝒴.val.p.IsStronglyCartesian (E.map j₁) ηy := inferInstance
   have := hγ.toIsHomLift
   have := hηy
-  let γ₁ : Fp.obj x.val ⟶ y₁.val :=
+  let γ₁ : Fp.obj x.1 ⟶ y₁.1 :=
     Functor.IsStronglyCartesian.map 𝒴.val.p (E.map j₁) ηy hfac1 γ
   have hγ₁fac : γ₁ ≫ ηy = γ :=
     Functor.IsStronglyCartesian.fac 𝒴.val.p (E.map j₁) ηy hfac1 γ
   have hγ₁lift : 𝒴.val.p.IsHomLift (d.π.app i₁) γ₁ :=
     Functor.IsStronglyCartesian.map_isHomLift 𝒴.val.p (E.map j₁) ηy hfac1 γ
   -- the three objects of `𝒴` the descent of the comparison is read on
-  let aF : 𝒴.val.p.Fiber (E.obj i₁) := ⟨Fp.obj x₁.val, obj_eq_of_comp_eq hFcomp x₁.property⟩
-  let xUF : 𝒴.val.p.Fiber d.pt := ⟨Fp.obj xU.val, obj_eq_of_comp_eq hFcomp xU.property⟩
-  let xF : 𝒴.val.p.Fiber d.pt := ⟨Fp.obj x.val, obj_eq_of_comp_eq hFcomp x.property⟩
+  let aF : 𝒴.val.p.Fiber (E.obj i₁) := ⟨Fp.obj x₁.1, obj_eq_of_comp_eq hFcomp x₁.2⟩
+  let xUF : 𝒴.val.p.Fiber d.pt := ⟨Fp.obj xU.1, obj_eq_of_comp_eq hFcomp xU.2⟩
+  let xF : 𝒴.val.p.Fiber d.pt := ⟨Fp.obj x.1, obj_eq_of_comp_eq hFcomp x.2⟩
   have hFδx : 𝒴.val.p.IsHomLift (d.π.app i₁) (Fp.map δx) := by
     have := hδx.toIsHomLift
     exact Functor.isHomLift_map_of_comp_eq hFcomp (d.π.app i₁) δx
@@ -720,25 +717,25 @@ theorem isLimitPreservingOnObjects_of_toTerminalCFG
   -- the descended object of `𝒳` at that further stage
   have hfac2 : d.π.app i₁ = d.π.app k ≫ E.map s := (d.w s).symm
   let xk' : 𝒳.val.p.Fiber (E.obj k) := Functor.pullbackFiber 𝒳.val.p x₁ (E.map s)
-  let ζx : xk'.val ⟶ x₁.val := Functor.IsPreFibered.pullbackMap x₁.property (E.map s)
+  let ζx : xk'.1 ⟶ x₁.1 := Functor.IsPreFibered.pullbackMap x₁.2 (E.map s)
   have hζx : 𝒳.val.p.IsStronglyCartesian (E.map s) ζx := inferInstance
   have := hδx.toIsHomLift
   have := hζx
   obtain ⟨δxk, hδxkfac, hδxklift, hδxkSC⟩ := exists_stronglyCartesian_factor_pullback
     𝒳.val.p (E.map s) (d.π.app k) _ hfac2 x₁ δx hδx
   -- its image in `𝒴` is identified with the object the descent of the comparison produced
-  let xkF : 𝒴.val.p.Fiber (E.obj k) := ⟨Fp.obj xk'.val, obj_eq_of_comp_eq hFcomp xk'.property⟩
+  let xkF : 𝒴.val.p.Fiber (E.obj k) := ⟨Fp.obj xk'.1, obj_eq_of_comp_eq hFcomp xk'.2⟩
   have hFζx : 𝒴.val.p.IsStronglyCartesian (E.map s) (Fp.map ζx) := by
     have := hζx.toIsHomLift
     exact CatFiberedInGroupoids.isStronglyCartesian_map f (E.map s) ζx
   let u : xkF ≅ xk :=
     Functor.fiberIsoOfCartesian (p := 𝒴.val.p) (E.map s) (z := xkF) (z' := xk)
       (Fp.map ζx) dx inferInstance inferInstance
-  let uh : Fp.obj xk'.val ⟶ xk.val := Functor.Fiber.fiberInclusion.map u.hom
+  let uh : Fp.obj xk'.1 ⟶ xk.1 := Functor.Fiber.fiberInclusion.map u.hom
   have huhfac : uh ≫ dx = Fp.map ζx :=
     Functor.fiberIsoOfCartesian_hom_fac (p := 𝒴.val.p) (E.map s) (z := xkF) (z' := xk)
       (Fp.map ζx) dx inferInstance inferInstance
-  have huhlift : 𝒴.val.p.IsHomLift (𝟙 (E.obj k)) uh := u.hom.property
+  have huhlift : 𝒴.val.p.IsHomLift (𝟙 (E.obj k)) uh := u.hom.2
   -- through that identification the two comparisons over the limit agree
   have hkey : Fp.map δxk ≫ uh = δk := by
     have h₁ : 𝒴.val.p.IsHomLift (d.π.app k) (Fp.map δxk ≫ uh) := by

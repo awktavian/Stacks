@@ -78,13 +78,6 @@ phrase "`E` is given by a single flat module" is read that way.
 * [Stacks Project, Tag 08H5](https://stacks.math.columbia.edu/tag/08H5)
 -/
 
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.hasMapBifunctor_sheafTensor
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullbackCommShift
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullback_isTriangulated
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pushforwardCommShift
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_additive
-attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_obj_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -95,9 +88,7 @@ universe u
 namespace Stacks.EtaleCohomology.EtaleCoefficients
 
 -- `derivedPullback` (`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/
--- StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/
--- AdjunctionForRingedTopoi.lean:394`)
--- is stated for the standard model of the derived category.
+-- StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/AdjunctionForRingedTopoi.lean:394`) is stated for the standard model of the derived category.
 attribute [local instance] HasDerivedCategory.standard
 
 variable (Λ : Type (u + 1)) [CommRing Λ]
@@ -201,7 +192,7 @@ theorem isIso_tensorBaseChangeMap_of_isIso_single
     IsIso (tensorBaseChangeMap Λ f' g h e w ((pullback Λ p).obj E) F) := by
   obtain ⟨K, hK, hflat, hzero, ⟨eK⟩⟩ :=
     (Stacks.SheafOfModules.hasTorAmplitudeGE_iff_exists_kFlatRepresentative
-      (X := (ringedTopos Λ X)) E a).1 hE
+      (X := (ringedTopos Λ X).toRingedSite) E a).1 hE
   have hQ := isIso_tensorBaseChangeMap_pullback_Q_obj_of_isIso_singleFunctor_left Λ p f' g h e w
     F b hF K a hK hflat hzero (fun i k =>
       isIso_tensorBaseChangeMap_of_isIso_singleFunctor_right Λ f' g h e w _ k

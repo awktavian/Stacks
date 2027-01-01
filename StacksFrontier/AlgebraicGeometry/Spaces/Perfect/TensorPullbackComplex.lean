@@ -33,8 +33,6 @@ naturally in `M`: Stacks 03EL in each bidegree
   isomorphism of functors.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -45,6 +43,8 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X X' Y : AlgebraicSpaces B S hS}
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over

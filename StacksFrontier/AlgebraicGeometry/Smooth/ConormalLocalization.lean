@@ -106,7 +106,7 @@ theorem isUnit_algebraMap_end_ker (r : A') (hr : IsUnit (algebraMap A' A'g r)) :
     exact Subtype.ext (hr.mul_left_cancel h)
   · obtain ⟨u, hu⟩ := hr
     refine ⟨⟨(↑u⁻¹ : A'g) * (y : A'g), ?_⟩, Subtype.ext ?_⟩
-    · rw [RingHom.mem_ker, map_mul, RingHom.mem_ker.mp y.property, mul_zero]
+    · rw [RingHom.mem_ker, map_mul, RingHom.mem_ker.mp y.2, mul_zero]
     · rw [Module.algebraMap_end_apply, coe_smul_ker, ← hu, ← mul_assoc, u.mul_inv, one_mul]
 
 /-- **The kernel of a ring map localizes.** Let `π : A' →+* A` be a ring map and `g : A'`, let
@@ -131,7 +131,7 @@ theorem isLocalizedModule_ker_of_isLocalization_away [IsLocalization.Away g A'g]
   · intro y
     obtain ⟨k, x, hx⟩ := IsLocalization.Away.surj g (y : A'g)
     have hx0 : algebraMap A Ac (π x) = algebraMap A Ac 0 := by
-      rw [map_zero, ← hcomm x, ← hx, map_mul, RingHom.mem_ker.mp y.property, zero_mul]
+      rw [map_zero, ← hcomm x, ← hx, map_mul, RingHom.mem_ker.mp y.2, zero_mul]
     obtain ⟨m, hm⟩ := IsLocalization.Away.exists_of_eq (S := Ac) (x := π g) hx0
     refine ⟨⟨⟨g ^ m * x, ?_⟩, ⟨g ^ (m + k), m + k, rfl⟩⟩, ?_⟩
     · rw [RingHom.mem_ker, map_mul, map_pow]
@@ -139,7 +139,7 @@ theorem isLocalizedModule_ker_of_isLocalization_away [IsLocalization.Away g A'g]
     · rw [Submonoid.smul_def]
       refine Subtype.ext ?_
       rw [hψ, coe_smul_ker]
-      change algebraMap A' A'g (g ^ (m + k)) * (y : A'g) = algebraMap A' A'g (g ^ m * x)
+      show algebraMap A' A'g (g ^ (m + k)) * (y : A'g) = algebraMap A' A'g (g ^ m * x)
       rw [map_mul, ← hx, map_pow, map_pow, pow_add]
       ring
   · intro x z hxz
@@ -266,7 +266,7 @@ noncomputable def conormalRestrict :
     (RingHom.ker (i ∣_ T'.basicOpen g).appTop.hom)
   { toFun := fun x ↦ ⟨(T'.basicOpen g).ι.appTop.hom (x : Γ(T', (⊤ : T'.Opens))), by
       rw [RingHom.mem_ker, appTop_morphismRestrict_comm i (T'.basicOpen g),
-        RingHom.mem_ker.mp x.property, map_zero]⟩
+        RingHom.mem_ker.mp x.2, map_zero]⟩
     map_add' := fun x y ↦ Subtype.ext (map_add _ _ _)
     map_smul' := fun c x ↦ Subtype.ext (by
       obtain ⟨r, hr⟩ := surjective_appTop_of_isFirstOrderThickening hi c

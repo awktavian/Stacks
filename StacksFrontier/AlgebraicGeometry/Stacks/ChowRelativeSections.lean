@@ -80,7 +80,7 @@ theorem isQuasiCompactSpace_inf {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     let k : (U₀ ⊓ U₁).toFunctor ⟶ (U₁.preimage U₀.ι).toFunctor :=
       Subfunctor.lift (Subfunctor.homOfLe inf_le_left) (by
         rintro T _ ⟨y, rfl⟩
-        exact y.property.2)
+        exact y.2.2)
     refine ⟨pointsMap B S hS _ k z, ?_⟩
     rw [← pointsMap_comp_apply]
     rfl
@@ -88,7 +88,7 @@ theorem isQuasiCompactSpace_inf {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     let k : (U₁.preimage U₀.ι).toFunctor ⟶ (U₀ ⊓ U₁).toFunctor :=
       Subfunctor.lift ((U₁.preimage U₀.ι).ι ≫ U₀.ι) (by
         rintro T _ ⟨y, rfl⟩
-        exact ⟨y.val.property, y.property⟩)
+        exact ⟨y.1.2, y.2⟩)
     refine ⟨pointsMap B S hS _ k z, ?_⟩
     rw [← pointsMap_comp_apply]
     rfl
@@ -103,27 +103,27 @@ theorem isIso_fromPreimage_ι_of_le {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} 
 point of `b⁻¹(V)`. The centre misses `V`, so `V` lies in the complement of the centre, over which
 the blowup is an isomorphism (Stacks 085T). -/
 theorem range_pointsMap_subset_image_of_isAdmissibleBlowup {X X' : AlgebraicSpaces B S hS}
-    (V : OpenSubspaces B S hS X.obj) {b : X' ⟶ X} (hb : IsAdmissibleBlowup B S hS V b) :
-    Set.range (pointsMap B S hS V.val.toFunctor V.val.ι) ⊆
-      pointsMap B S hS X'.obj b.hom '' Set.range
-        (pointsMap B S hS (V.val.preimage b.hom).toFunctor (V.val.preimage b.hom).ι) := by
+    (V : OpenSubspaces B S hS X.1) {b : X' ⟶ X} (hb : IsAdmissibleBlowup B S hS V b) :
+    Set.range (pointsMap B S hS V.1.toFunctor V.1.ι) ⊆
+      pointsMap B S hS X'.1 b.hom '' Set.range
+        (pointsMap B S hS (V.1.preimage b.hom).toFunctor (V.1.preimage b.hom).ι) := by
   obtain ⟨Z, -, hdisj, hbl⟩ := hb
   let C := openComplementOfClosedSubspace B S hS X Z
-  have hVC : Set.range (pointsMap B S hS V.val.toFunctor V.val.ι) ⊆
-      Set.range (pointsMap B S hS C.val.toFunctor C.val.ι) := by
+  have hVC : Set.range (pointsMap B S hS V.1.toFunctor V.1.ι) ⊆
+      Set.range (pointsMap B S hS C.1.toFunctor C.1.ι) := by
     intro y hy
-    change y ∈ subspacePointSet B S hS X.obj C.val
+    show y ∈ subspacePointSet B S hS X.1 C.1
     rw [subspacePointSet_openComplement B S hS X Z]
     exact fun hz => Set.disjoint_left.1 hdisj hy hz
   have := isIso_fromPreimage_openComplement hbl
   intro y hy
   obtain ⟨c, hc⟩ := hVC hy
-  let c' := pointsMap B S hS _ (inv (C.val.fromPreimage b.hom)) c
-  have hc' : pointsMap B S hS _ (C.val.fromPreimage b.hom) c' = c := by
+  let c' := pointsMap B S hS _ (inv (C.1.fromPreimage b.hom)) c
+  have hc' : pointsMap B S hS _ (C.1.fromPreimage b.hom) c' = c := by
     rw [← pointsMap_comp_apply, IsIso.inv_hom_id, pointsMap_id]
     rfl
-  let y' := pointsMap B S hS _ (C.val.preimage b.hom).ι c'
-  have hy' : pointsMap B S hS X'.obj b.hom y' = y := by
+  let y' := pointsMap B S hS _ (C.1.preimage b.hom).ι c'
+  have hy' : pointsMap B S hS X'.1 b.hom y' = y := by
     rw [← pointsMap_comp_apply, ← Subfunctor.fromPreimage_ι, pointsMap_comp_apply, hc', hc]
   refine ⟨y', ?_, hy'⟩
   rwa [range_pointsMap_preimage_ι, Set.mem_preimage, hy']
@@ -269,7 +269,7 @@ theorem exists_hom_of_two_le {Z U₀ U₁ : Subfunctor T} (hZ : Space.IsOpenSubs
   let c : ((U₀.preimage Z.ι) ⊓ (U₁.preimage Z.ι)).toFunctor ⟶ (U₀ ⊓ U₁).toFunctor :=
     Subfunctor.lift (((U₀.preimage Z.ι) ⊓ (U₁.preimage Z.ι)).ι ≫ Z.ι) (by
       rintro V _ ⟨y, rfl⟩
-      exact y.property)
+      exact y.2)
   have hc₀ : Subfunctor.homOfLe inf_le_left ≫ e₀ = c ≫ Subfunctor.homOfLe inf_le_left := rfl
   have hc₁ : Subfunctor.homOfLe inf_le_right ≫ e₁ = c ≫ Subfunctor.homOfLe inf_le_right := rfl
   let ψ' : (algebraicSpaceStackFunctor.{u, w} B S hS).map

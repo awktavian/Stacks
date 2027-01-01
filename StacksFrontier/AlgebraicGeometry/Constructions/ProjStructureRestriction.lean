@@ -63,13 +63,13 @@ private theorem val_mapId {P Q : Submonoid S} (h : P ≤ Q)
     (HomogeneousLocalization.mapId 𝒰 h a).val =
       IsLocalization.map (M := P) (T := Q) _ (RingHom.id S) h a.val := by
   obtain ⟨c, rfl⟩ := HomogeneousLocalization.mk_surjective a
-  change (HomogeneousLocalization.map (GradedRingHom.id 𝒰)
+  show (HomogeneousLocalization.map (GradedRingHom.id 𝒰)
       (show P ≤ Q.comap (GradedRingHom.id 𝒰) from h)
       (HomogeneousLocalization.mk c)).val = _
   rw [HomogeneousLocalization.map_mk]
   simp only [HomogeneousLocalization.val_mk, GradedRingHom.id_apply]
   have hh : P ≤ Q.comap (RingHom.id S) := fun _ hx => h hx
-  change Localization.mk _ _ =
+  show Localization.mk _ _ =
     IsLocalization.map (Localization Q) (RingHom.id S) hh (Localization.mk _ _)
   rw [Localization.mk_eq_mk', Localization.mk_eq_mk', IsLocalization.map_mk' (M := P)
     (S := Localization P) (T := Q) (Q := Localization Q) (hy := hh)]
@@ -101,26 +101,26 @@ public theorem basicOpenIsoAway_restrict (f g : S) (d e : ℕ)
             ⟨d, hd, hf⟩ ⟨e, he, hg⟩ hfg).toRingHom a)).val y) =
       HomogeneousLocalization.val
         (((ProjectiveSpectrum.Proj.awayToSection 𝒰 f).hom a).val
-          ⟨y.val, hfg y.property⟩)
+          ⟨y.1, hfg y.2⟩)
   dsimp [AlgebraicGeometry.Proj.awayToSection, ProjectiveSpectrum.Proj.awayToSection]
   change
-    (HomogeneousLocalization.mapId 𝒰 (Submonoid.powers_le.mpr y.property)
+    (HomogeneousLocalization.mapId 𝒰 (Submonoid.powers_le.mpr y.2)
       ((ProjectiveSpectrum.degreeZeroRingMap 𝒰 f g
         ⟨d, hd, hf⟩ ⟨e, he, hg⟩ hfg) a)).val =
     (HomogeneousLocalization.mapId 𝒰
-      (Submonoid.powers_le.mpr (hfg y.property)) a).val
+      (Submonoid.powers_le.mpr (hfg y.2)) a).val
   rw [val_mapId, val_mapId, ProjectiveSpectrum.val_degreeZeroRingMap]
   have hmap :
       (IsLocalization.map (M := Submonoid.powers g)
-        (T := y.val.asHomogeneousIdeal.toIdeal.primeCompl)
-        (Localization y.val.asHomogeneousIdeal.toIdeal.primeCompl) (RingHom.id S)
-        (Submonoid.powers_le.mpr y.property)).comp
+        (T := y.1.asHomogeneousIdeal.toIdeal.primeCompl)
+        (Localization y.1.asHomogeneousIdeal.toIdeal.primeCompl) (RingHom.id S)
+        (Submonoid.powers_le.mpr y.2)).comp
           (ProjectiveSpectrum.localizedRingMap 𝒰 f g
             ⟨d, hd, hf⟩ ⟨e, he, hg⟩ hfg).toRingHom =
         IsLocalization.map (M := Submonoid.powers f)
-          (T := y.val.asHomogeneousIdeal.toIdeal.primeCompl)
-          (Localization y.val.asHomogeneousIdeal.toIdeal.primeCompl) (RingHom.id S)
-          (Submonoid.powers_le.mpr (hfg y.property)) := by
+          (T := y.1.asHomogeneousIdeal.toIdeal.primeCompl)
+          (Localization y.1.asHomogeneousIdeal.toIdeal.primeCompl) (RingHom.id S)
+          (Submonoid.powers_le.mpr (hfg y.2)) := by
     apply IsLocalization.ringHom_ext (M := Submonoid.powers f)
     ext z
     simp [RingHom.comp_apply]

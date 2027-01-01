@@ -88,10 +88,10 @@ public theorem degreeOpen_one_eq_top (hgen : IsGeneratedInDegreeOne A) :
   refine le_antisymm le_top ?_
   rw [← RelativeProjTwistGlue.iSup_toBase_preimage_eq_top P]
   refine iSup_le fun U => ?_
-  have h1 : AlgebraicGeometry.Proj.degreeOpen (A.grading (U.val : S.Opens)) 1 = ⊤ :=
-    ProjDegreeOneRepresents.degreeOpen_one_eq_top _ (hgen U.val U.property)
-  have h2 := P.chart_image_degreeOpen_le (U.val : S.Opens) U.property 1
-  rwa [h1, RelativeProjTwistGlue.chart_image_top P (U.val : S.Opens) U.property] at h2
+  have h1 : AlgebraicGeometry.Proj.degreeOpen (A.grading (U.1 : S.Opens)) 1 = ⊤ :=
+    ProjDegreeOneRepresents.degreeOpen_one_eq_top _ (hgen U.1 U.2)
+  have h2 := P.chart_image_degreeOpen_le (U.1 : S.Opens) U.2 1
+  rwa [h1, RelativeProjTwistGlue.chart_image_top P (U.1 : S.Opens) U.2] at h2
 
 /-- The inclusion of the relative degree-one open into relative `Proj` is an isomorphism, for an
 algebra generated in degree one. -/
@@ -149,7 +149,7 @@ public theorem bijective_classifyingHom (hgen : IsGeneratedInDegreeOne A) (W : S
     obtain ⟨ξ, hξ⟩ := (Fd.degreeOpenEquiv A P (k := 1) Nat.one_pos W).surjective
       (g ≫ inv (P.degreeOpen 1).ι)
     refine ⟨ξ, ?_⟩
-    change Fd.homDegreeOpen A P (k := 1) Nat.one_pos ξ ≫ (P.degreeOpen 1).ι = g
+    show Fd.homDegreeOpen A P (k := 1) Nat.one_pos ξ ≫ (P.degreeOpen 1).ι = g
     rw [show Fd.homDegreeOpen A P (k := 1) Nat.one_pos ξ = g ≫ inv (P.degreeOpen 1).ι from hξ,
       Category.assoc, IsIso.inv_hom_id, Category.comp_id]
 
@@ -174,11 +174,11 @@ public def quadrupleClassEquiv (hgen : IsGeneratedInDegreeOne A) {W : Scheme.{u}
         (bijective_classifyingHom A P hgen W).1 (congrArg Subtype.val hq)
       exact eq_of_heq (Sigma.mk.injEq .. ▸ h).2,
      fun g => by
-      obtain ⟨ξ, hξ⟩ := (bijective_classifyingHom A P hgen W).2 g.val
+      obtain ⟨ξ, hξ⟩ := (bijective_classifyingHom A P hgen W).2 g.1
       obtain ⟨f', q'⟩ := ξ
       have hf : f' = f :=
         (classifyingHom_comp_toBase A P (⟨f', q'⟩ : Fd (situationAlgebra A) (1 : ℤ) W)).symm.trans
-          (by rw [hξ]; exact g.property)
+          (by rw [hξ]; exact g.2)
       subst hf
       exact ⟨q', Subtype.ext hξ⟩⟩
 
@@ -187,7 +187,7 @@ quadruple class. -/
 @[simp]
 public theorem quadrupleClassEquiv_apply (hgen : IsGeneratedInDegreeOne A) {W : Scheme.{u}}
     (f : W ⟶ S) (q : Quotient (Quadruple.setoid f (situationAlgebra A) (1 : ℤ))) :
-    (quadrupleClassEquiv A P hgen f q).val = classifyingHom A P ⟨f, q⟩ :=
+    (quadrupleClassEquiv A P hgen f q).1 = classifyingHom A P ⟨f, q⟩ :=
   rfl
 
 /-- **The relative universal property at degree one is natural in the test scheme.** -/
@@ -195,7 +195,7 @@ public theorem quadrupleClassEquiv_naturality (hgen : IsGeneratedInDegreeOne A)
     {W W' : Scheme.{u}} (h : W' ⟶ W) (f : W ⟶ S)
     (q : Quotient (Quadruple.setoid f (situationAlgebra A) (1 : ℤ))) :
     classifyingHom A P (Fd.pullback h (⟨f, q⟩ : Fd (situationAlgebra A) (1 : ℤ) W)) =
-      h ≫ (quadrupleClassEquiv A P hgen f q).val :=
+      h ≫ (quadrupleClassEquiv A P hgen f q).1 :=
   classifyingHom_pullback A P h ⟨f, q⟩
 
 end Stacks.AlgebraicGeometry.ProjRepresentsF1

@@ -164,33 +164,33 @@ section of `𝒪_X` over `i⁻¹U` differs from the image of a section of `𝒪_
 -/
 public theorem Scheme.Hom.IsClosedImmersionOnReductions.exists_isNilpotent_sub_app
     {X Y : Scheme.{u}} {i : X ⟶ Y} (hred : i.IsClosedImmersionOnReductions)
-    (U : Y.affineOpens) (b : Γ(X, i ⁻¹ᵁ U.val)) :
-    ∃ a : Γ(Y, U.val), IsNilpotent (b - (i.app U.val).hom a) := by
+    (U : Y.affineOpens) (b : Γ(X, i ⁻¹ᵁ U.1)) :
+    ∃ a : Γ(Y, U.1), IsNilpotent (b - (i.app U.1).hom a) := by
   have : IsAffineHom i := hred.isAffineHom
   obtain ⟨j, _, hji⟩ := hred
-  have hpre : (j ≫ Y.nilradical.subschemeι) ⁻¹ᵁ U.val =
-      (X.nilradical.subschemeι ≫ i) ⁻¹ᵁ U.val := by rw [hji]
+  have hpre : (j ≫ Y.nilradical.subschemeι) ⁻¹ᵁ U.1 =
+      (X.nilradical.subschemeι ≫ i) ⁻¹ᵁ U.1 := by rw [hji]
   have hδ := ConcreteCategory.bijective_of_isIso
     (X.nilradical.subscheme.presheaf.map (eqToHom hpre).op)
-  have hcs : Function.Surjective ((j ≫ Y.nilradical.subschemeι).app U.val) :=
-    (j ≫ Y.nilradical.subschemeι).app_surjective U.val U.property
-  rw [Scheme.Hom.congr_app hji U.val] at hcs
-  have hsurj : Function.Surjective ((X.nilradical.subschemeι ≫ i).app U.val) := by
+  have hcs : Function.Surjective ((j ≫ Y.nilradical.subschemeι).app U.1) :=
+    (j ≫ Y.nilradical.subschemeι).app_surjective U.1 U.2
+  rw [Scheme.Hom.congr_app hji U.1] at hcs
+  have hsurj : Function.Surjective ((X.nilradical.subschemeι ≫ i).app U.1) := by
     intro y
     obtain ⟨x, hx⟩ := hcs (X.nilradical.subscheme.presheaf.map (eqToHom hpre).op y)
     rw [CommRingCat.comp_apply] at hx
     exact ⟨x, hδ.1 hx⟩
-  obtain ⟨a, ha⟩ := hsurj (X.nilradical.subschemeι.app (i ⁻¹ᵁ U.val) b)
+  obtain ⟨a, ha⟩ := hsurj (X.nilradical.subschemeι.app (i ⁻¹ᵁ U.1) b)
   refine ⟨a, ?_⟩
-  have hb : X.nilradical.subschemeι.app (i ⁻¹ᵁ U.val) ((i.app U.val).hom a) =
-      X.nilradical.subschemeι.app (i ⁻¹ᵁ U.val) b := ha
-  have hker : b - (i.app U.val).hom a ∈
-      X.nilradical.ideal ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩ := by
-    rw [← X.nilradical.ker_subschemeι_app ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩]
-    change X.nilradical.subschemeι.app (i ⁻¹ᵁ U.val) (b - (i.app U.val).hom a) = 0
+  have hb : X.nilradical.subschemeι.app (i ⁻¹ᵁ U.1) ((i.app U.1).hom a) =
+      X.nilradical.subschemeι.app (i ⁻¹ᵁ U.1) b := ha
+  have hker : b - (i.app U.1).hom a ∈
+      X.nilradical.ideal ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩ := by
+    rw [← X.nilradical.ker_subschemeι_app ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩]
+    show X.nilradical.subschemeι.app (i ⁻¹ᵁ U.1) (b - (i.app U.1).hom a) = 0
     rw [map_sub, hb, sub_self]
   rw [← mem_nilradical]
-  change b - (i.app U.val).hom a ∈ (⊥ : Ideal Γ(X, i ⁻¹ᵁ U.val)).radical
+  show b - (i.app U.1).hom a ∈ (⊥ : Ideal Γ(X, i ⁻¹ᵁ U.1)).radical
   simpa [Scheme.nilradical] using hker
 
 /-! ### Being a closed immersion on reductions is strictly stronger -/
@@ -389,7 +389,7 @@ private theorem isPseudoCoherentFromAfterPushforward_comp_iff_pushforward {X T P
         ((pushforward b).mapDerivedCategory.obj ((pushforward a).mapDerivedCategory.obj E)) m := by
   have := preservesFiniteColimits_pushforward_of_isClosedEmbedding (a ≫ b) (hb.comp ha)
   rw [isPseudoCoherentFromAfterPushforward_iff_of_exact (a ≫ b) E m]
-  have e := (Functor.mapDerivedCategoryCompIsoOfCompIso (pushforwardComp a b)).app E
+  have e := (Functor.mapDerivedCategoryCompIso (pushforwardComp a b)).app E
   exact ⟨fun h => h.of_iso e.symm, fun h => h.of_iso e⟩
 
 /-- If `a : X ⟶ T` and `b : T ⟶ P` are closed embeddings on spaces and `b_*𝒪_T` is pseudo-coherent,
@@ -591,7 +591,7 @@ public theorem exists_isClosedImmersion_affineSpace_of_surjective_iterated (S : 
   have he : Spec.map (CommRingCat.ofHom p.toRingHom) ≫ eS.hom =
       Spec.map (CommRingCat.ofHom ((p.restrictScalars Γ(S, ⊤)).comp e.toAlgHom).toRingHom) := by
     rw [heS]
-    change Spec.map (CommRingCat.ofHom p.toRingHom) ≫
+    show Spec.map (CommRingCat.ofHom p.toRingHom) ≫
       Spec.map (CommRingCat.ofHom e.toRingEquiv.toRingHom) = _
     rw [← Spec.map_comp]
     rfl
@@ -705,10 +705,10 @@ public theorem exists_isClosedImmersion_affineSpace_comparison {X Y S : Scheme.{
   have : IsScalarTower P.Ring Γ(Y, ⊤) Γ(X, ⊤) := IsScalarTower.of_algebraMap_eq' rfl
   have : IsScalarTower Γ(S, ⊤) P.Ring Γ(X, ⊤) :=
     IsScalarTower.of_algebraMap_eq fun x => by
-      change i.appTop.hom (g.appTop.hom x) =
+      show i.appTop.hom (g.appTop.hom x) =
         i.appTop.hom (algebraMap P.Ring Γ(Y, ⊤) (MvPolynomial.C x))
       refine congrArg i.appTop.hom ?_
-      change algebraMap Γ(S, ⊤) Γ(Y, ⊤) x =
+      show algebraMap Γ(S, ⊤) Γ(Y, ⊤) x =
         algebraMap P.Ring Γ(Y, ⊤) (algebraMap Γ(S, ⊤) P.Ring x)
       exact IsScalarTower.algebraMap_apply Γ(S, ⊤) P.Ring Γ(Y, ⊤) x
   obtain ⟨r, p, hp, hpc⟩ :=
@@ -735,11 +735,11 @@ public theorem exists_isClosedImmersion_affineSpace_comparison {X Y S : Scheme.{
   refine ⟨n, r + n, X.isoSpec.hom ≫ a, Y.isoSpec.hom ≫ b, inferInstance, inferInstance, ?_, ?_,
     fun E m => ?_⟩
   · rw [Category.assoc, hac]
-    change X.isoSpec.hom ≫ Spec.map (g.appTop ≫ i.appTop) ≫ S.isoSpec.inv = _
+    show X.isoSpec.hom ≫ Spec.map (g.appTop ≫ i.appTop) ≫ S.isoSpec.inv = _
     rw [← Scheme.Hom.comp_appTop, Scheme.isoSpec_hom_naturality_assoc, Iso.hom_inv_id,
       Category.comp_id]
   · rw [Category.assoc, hbc]
-    change Y.isoSpec.hom ≫ Spec.map g.appTop ≫ S.isoSpec.inv = g
+    show Y.isoSpec.hom ≫ Spec.map g.appTop ≫ S.isoSpec.inv = g
     rw [Scheme.isoSpec_hom_naturality_assoc, Iso.hom_inv_id, Category.comp_id]
   · have hx := Scheme.Modules.isPseudoCoherentFromAfterPushforward_precomp_iff_of_isClosedEmbedding
       X.isoSpec.hom a X.isoSpec.hom.isClosedEmbedding ha.isClosedEmbedding E m
@@ -775,10 +775,10 @@ public def Scheme.Modules.restrictPushforwardMapDerivedCategoryIso {X Y : Scheme
         (Scheme.Modules.restrictFunctor V.ι).mapDerivedCategory ≅
       (Scheme.Modules.restrictFunctor (i ⁻¹ᵁ V).ι).mapDerivedCategory ⋙
         (Scheme.Modules.pushforward (i ∣_ V)).mapDerivedCategory :=
-  Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _) ≪≫
+  Functor.mapDerivedCategoryCompIso (Iso.refl _) ≪≫
     Functor.mapDerivedCategoryCongr
       (Stacks.AlgebraicGeometry.AffinePushforward.restrictPushforwardIso i V) ≪≫
-    (Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _)).symm
+    (Functor.mapDerivedCategoryCompIso (Iso.refl _)).symm
 
 /-- Let `i : X ⟶ Y` be a closed embedding on spaces, let `U` be an open of `Y` and let `b : U ⟶ Z`
 be a closed embedding on spaces. Then the local condition
@@ -810,60 +810,59 @@ public theorem exists_isClosedImmersion_affineSpace_comparison_on_affineOpens {X
     (i : X ⟶ Y) (g : Y ⟶ S) [LocallyOfFiniteType i] [LocallyOfFiniteType g]
     (hred : i.IsClosedImmersionOnReductions)
     [PreservesFiniteColimits (Scheme.Modules.pushforward i)] (U : Y.affineOpens)
-    (V : S.affineOpens) (hUV : U.val ≤ g ⁻¹ᵁ V.val) (E : DerivedCategory X.Modules) (m : ℤ) :
-    ∃ (n k : ℕ) (a : (i ⁻¹ᵁ U.val).toScheme ⟶ AffineSpace (ULift.{u} (Fin k)) V.val.toScheme)
-      (b : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.val.toScheme),
+    (V : S.affineOpens) (hUV : U.1 ≤ g ⁻¹ᵁ V.1) (E : DerivedCategory X.Modules) (m : ℤ) :
+    ∃ (n k : ℕ) (a : (i ⁻¹ᵁ U.1).toScheme ⟶ AffineSpace (ULift.{u} (Fin k)) V.1.toScheme)
+      (b : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.1.toScheme),
       IsClosedImmersion a ∧ IsClosedImmersion b ∧
-      a ≫ (AffineSpace.over (ULift.{u} (Fin k)) V.val.toScheme).hom =
-        (i ≫ g).resLE V.val (i ⁻¹ᵁ U.val) ((Opens.map i.base).monotone hUV) ∧
-      b ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom = g.resLE V.val U.val hUV ∧
+      a ≫ (AffineSpace.over (ULift.{u} (Fin k)) V.1.toScheme).hom =
+        (i ≫ g).resLE V.1 (i ⁻¹ᵁ U.1) ((Opens.map i.base).monotone hUV) ∧
+      b ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom = g.resLE V.1 U.1 hUV ∧
       (Scheme.Modules.IsPseudoCoherentFromAfterPushforward a
-          ((Scheme.Modules.restrictFunctor (i ⁻¹ᵁ U.val).ι).mapDerivedCategory.obj E) m ↔
+          ((Scheme.Modules.restrictFunctor (i ⁻¹ᵁ U.1).ι).mapDerivedCategory.obj E) m ↔
         Scheme.Modules.IsPseudoCoherentFromAfterPushforward b
-          ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.obj
+          ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.obj
             ((Scheme.Modules.pushforward i).mapDerivedCategory.obj E)) m) := by
   have : IsAffineHom i := hred.isAffineHom
   have hi : Topology.IsClosedEmbedding i.base := hred.isClosedEmbedding
-  have hWaff : IsAffine (i ⁻¹ᵁ U.val).toScheme := U.property.preimage i
-  have hUaff : IsAffine U.val.toScheme := U.property
-  have hVaff : IsAffine V.val.toScheme := V.property
-  have hjemb := isClosedEmbedding_morphismRestrict_base i hi U.val
+  have hWaff : IsAffine (i ⁻¹ᵁ U.1).toScheme := U.2.preimage i
+  have hUaff : IsAffine U.1.toScheme := U.2
+  have hVaff : IsAffine V.1.toScheme := V.2
+  have hjemb := isClosedEmbedding_morphismRestrict_base i hi U.1
   have := Scheme.Modules.preservesFiniteColimits_pushforward_of_isClosedEmbedding _ hjemb
-  have hnil : ∀ b : Γ((i ⁻¹ᵁ U.val).toScheme, ⊤), ∃ a : Γ(U.val.toScheme, ⊤),
-      IsNilpotent (b - (i ∣_ U.val).appTop.hom a) := by
+  have hnil : ∀ b : Γ((i ⁻¹ᵁ U.1).toScheme, ⊤), ∃ a : Γ(U.1.toScheme, ⊤),
+      IsNilpotent (b - (i ∣_ U.1).appTop.hom a) := by
     intro b
-    obtain ⟨a, ha⟩ := hred.exists_isNilpotent_sub_app U ((i ⁻¹ᵁ U.val).topIso.hom b)
-    refine ⟨U.val.topIso.inv a, ?_⟩
-    have hh := ha.map (i ⁻¹ᵁ U.val).topIso.inv.hom
-    have htop : (i ∣_ U.val).appTop =
-        U.val.topIso.hom ≫ i.app U.val ≫ (i ⁻¹ᵁ U.val).topIso.inv := by
+    obtain ⟨a, ha⟩ := hred.exists_isNilpotent_sub_app U ((i ⁻¹ᵁ U.1).topIso.hom b)
+    refine ⟨U.1.topIso.inv a, ?_⟩
+    have hh := ha.map (i ⁻¹ᵁ U.1).topIso.inv.hom
+    have htop : (i ∣_ U.1).appTop =
+        U.1.topIso.hom ≫ i.app U.1 ≫ (i ⁻¹ᵁ U.1).topIso.inv := by
       rw [← Scheme.Hom.resLE_eq_morphismRestrict]
-      change (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl).app ⊤ = _
+      show (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl).app ⊤ = _
       rw [Scheme.Hom.resLE_app_top, Scheme.Hom.appLE_eq_app]
     rw [htop]
-    change IsNilpotent (b - (i ⁻¹ᵁ U.val).topIso.inv
-      ((i.app U.val) (U.val.topIso.hom (U.val.topIso.inv a))))
-    change IsNilpotent ((i ⁻¹ᵁ U.val).topIso.inv
-      ((i ⁻¹ᵁ U.val).topIso.hom b - (i.app U.val) a)) at hh
+    show IsNilpotent (b - (i ⁻¹ᵁ U.1).topIso.inv
+      ((i.app U.1) (U.1.topIso.hom (U.1.topIso.inv a))))
+    change IsNilpotent ((i ⁻¹ᵁ U.1).topIso.inv
+      ((i ⁻¹ᵁ U.1).topIso.hom b - (i.app U.1) a)) at hh
     simpa only [map_sub, Iso.hom_inv_id_apply, Iso.inv_hom_id_apply] using hh
   obtain ⟨n, k, a, b, ha, hb, hac, hbc, hpc⟩ :=
-    exists_isClosedImmersion_affineSpace_comparison (i ∣_ U.val) (g.resLE V.val U.val
-        hUV) hjemb hnil
+    exists_isClosedImmersion_affineSpace_comparison (i ∣_ U.1) (g.resLE V.1 U.1 hUV) hjemb hnil
   refine ⟨n, k, a, b, ha, hb, ?_, hbc, ?_⟩
   · rw [← Scheme.Hom.resLE_eq_morphismRestrict] at hac
     exact hac.trans (i.resLE_comp_resLE le_rfl g hUV)
   · exact (hpc _ m).trans
       (Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff_of_iso b
-        ((Scheme.Modules.restrictPushforwardMapDerivedCategoryIso i U.val).app E).symm m)
+        ((Scheme.Modules.restrictPushforwardMapDerivedCategoryIso i U.1).app E).symm m)
 
 /-! ### Relative pseudo-coherence of the pushforward, granted a comparison of charts -/
 
 /-- The affine opens contained in an open `W` of a scheme cover `W`. -/
 public theorem iSup_affineOpens_le_eq (X : Scheme.{u}) (W : X.Opens) :
-    (⨆ U : {U : X.affineOpens // U.val ≤ W}, U.val.val) = W := by
+    (⨆ U : {U : X.affineOpens // U.1 ≤ W}, U.val.1) = W := by
   refine le_antisymm (iSup_le fun U => U.property) fun x hx => ?_
   obtain ⟨O, hOa, hxO, hOW⟩ := (Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens) hx
-  exact (le_iSup (fun U : {U : X.affineOpens // U.val ≤ W} => U.val.val) ⟨⟨O, hOa⟩, hOW⟩) hxO
+  exact (le_iSup (fun U : {U : X.affineOpens // U.1 ≤ W} => U.val.1) ⟨⟨O, hOa⟩, hOW⟩) hxO
 
 /-- Let `f : X ⟶ S` and `g : Y ⟶ S` be morphisms of schemes locally of finite type and let
 `i : X ⟶ Y` be a morphism over `S` which induces a homeomorphism of `X` with a closed subset of
@@ -878,17 +877,17 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_iff_derivedPushforward_of_chartCo
     (hi : i ≫ g = f) (hemb : Topology.IsClosedEmbedding i.base)
     [PreservesFiniteColimits (Scheme.Modules.pushforward i)]
     (E : DerivedCategory X.Modules) (m : ℤ)
-    (hcomp : ∀ (U : Y.affineOpens) (V : S.affineOpens) (hUV : U.val ≤ g ⁻¹ᵁ V.val),
-      ∃ (n k : ℕ) (a : (i ⁻¹ᵁ U.val).toScheme ⟶ AffineSpace (ULift.{u} (Fin k)) V.val.toScheme)
-        (b : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.val.toScheme),
+    (hcomp : ∀ (U : Y.affineOpens) (V : S.affineOpens) (hUV : U.1 ≤ g ⁻¹ᵁ V.1),
+      ∃ (n k : ℕ) (a : (i ⁻¹ᵁ U.1).toScheme ⟶ AffineSpace (ULift.{u} (Fin k)) V.1.toScheme)
+        (b : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.1.toScheme),
         IsClosedImmersion a ∧ IsClosedImmersion b ∧
-        a ≫ (AffineSpace.over (ULift.{u} (Fin k)) V.val.toScheme).hom =
-          (i ≫ g).resLE V.val (i ⁻¹ᵁ U.val) ((Opens.map i.base).monotone hUV) ∧
-        b ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom = g.resLE V.val U.val hUV ∧
+        a ≫ (AffineSpace.over (ULift.{u} (Fin k)) V.1.toScheme).hom =
+          (i ≫ g).resLE V.1 (i ⁻¹ᵁ U.1) ((Opens.map i.base).monotone hUV) ∧
+        b ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom = g.resLE V.1 U.1 hUV ∧
         (Scheme.Modules.IsPseudoCoherentFromAfterPushforward a
-            ((Scheme.Modules.restrictFunctor (i ⁻¹ᵁ U.val).ι).mapDerivedCategory.obj E) m ↔
+            ((Scheme.Modules.restrictFunctor (i ⁻¹ᵁ U.1).ι).mapDerivedCategory.obj E) m ↔
           Scheme.Modules.IsPseudoCoherentFromAfterPushforward b
-            ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.obj
+            ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.obj
               ((Scheme.Modules.pushforward i).mapDerivedCategory.obj E)) m)) :
     Scheme.Hom.IsPseudoCoherentFrom f E m ↔
       Scheme.Hom.IsPseudoCoherentFrom g
@@ -910,23 +909,23 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_iff_derivedPushforward_of_chartCo
   · intro hE
     refine (Scheme.Hom.isPseudoCoherentFrom_iff_forall_affinePair g _ m).2 fun U V hUV => ?_
     obtain ⟨n, k, a, b, ha, hb, hac, hbc, hpc⟩ := hcomp U V hUV
-    have hUX : i ⁻¹ᵁ U.val ≤ f ⁻¹ᵁ V.val := by
+    have hUX : i ⁻¹ᵁ U.1 ≤ f ⁻¹ᵁ V.1 := by
       rw [← hi]
       exact (Opens.map i.base).monotone hUV
-    have hac' : a ≫ (AffineSpace.over (ULift.{u} (Fin k)) V.val.toScheme).hom =
-        f.resLE V.val (i ⁻¹ᵁ U.val) hUX := by simpa [hi] using hac
+    have hac' : a ≫ (AffineSpace.over (ULift.{u} (Fin k)) V.1.toScheme).hom =
+        f.resLE V.1 (i ⁻¹ᵁ U.1) hUX := by simpa [hi] using hac
     refine ⟨n, b, hb, hbc, hpc.1 ?_⟩
     exact Scheme.Hom.IsPseudoCoherentFromOnAffinePair.forall_isClosedImmersion f
       ((Scheme.Hom.isPseudoCoherentFrom_iff_forall_affinePair f E m).1 hE
-        ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩ V hUX) k a ha hac'
+        ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩ V hUX) k a ha hac'
   · intro hE
     refine ⟨S.affineOpens, id, iSup_affineOpens_eq_top S, fun V => ?_⟩
-    refine ⟨{U : Y.affineOpens // U.val ≤ g ⁻¹ᵁ V.val},
-      fun U => ⟨i ⁻¹ᵁ U.val.val, U.val.property.preimage i⟩, ?_, fun U => ?_⟩
-    · change (⨆ U : {U : Y.affineOpens // U.val ≤ g ⁻¹ᵁ V.val}, i ⁻¹ᵁ U.val.val) = f ⁻¹ᵁ V.val
+    refine ⟨{U : Y.affineOpens // U.1 ≤ g ⁻¹ᵁ V.1},
+      fun U => ⟨i ⁻¹ᵁ U.val.1, U.val.2.preimage i⟩, ?_, fun U => ?_⟩
+    · show (⨆ U : {U : Y.affineOpens // U.1 ≤ g ⁻¹ᵁ V.1}, i ⁻¹ᵁ U.val.1) = f ⁻¹ᵁ V.1
       rw [← Scheme.Hom.preimage_iSup, iSup_affineOpens_le_eq, ← Scheme.Hom.comp_preimage, hi]
     · obtain ⟨n, k, a, b, ha, hb, hac, hbc, hpc⟩ := hcomp U.val V U.property
-      have hUX : i ⁻¹ᵁ U.val.val ≤ f ⁻¹ᵁ V.val := by
+      have hUX : i ⁻¹ᵁ U.val.1 ≤ f ⁻¹ᵁ V.1 := by
         rw [← hi]
         exact (Opens.map i.base).monotone U.property
       refine ⟨hUX, k, a, ha, ?_, hpc.2 ?_⟩
@@ -987,27 +986,27 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_iff_derivedPushforward_of_structu
     (f : X ⟶ S) (g : Y ⟶ S) [LocallyOfFiniteType f] [LocallyOfFiniteType g] (i : X ⟶ Y)
     (hi : i ≫ g = f) (hemb : Topology.IsClosedEmbedding i.base)
     [PreservesFiniteColimits (Scheme.Modules.pushforward i)]
-    (hOX : ∀ (U : Y.affineOpens) (V : S.affineOpens) (hUV : U.val ≤ g ⁻¹ᵁ V.val),
-      ∃ (k : ℕ) (a : (i ⁻¹ᵁ U.val).toScheme ⟶ AffineSpace (ULift.{u} (Fin k)) V.val.toScheme),
+    (hOX : ∀ (U : Y.affineOpens) (V : S.affineOpens) (hUV : U.1 ≤ g ⁻¹ᵁ V.1),
+      ∃ (k : ℕ) (a : (i ⁻¹ᵁ U.1).toScheme ⟶ AffineSpace (ULift.{u} (Fin k)) V.1.toScheme),
         IsClosedImmersion a ∧
-        a ≫ (AffineSpace.over (ULift.{u} (Fin k)) V.val.toScheme).hom =
-          (i ≫ g).resLE V.val (i ⁻¹ᵁ U.val) ((Opens.map i.base).monotone hUV) ∧
+        a ≫ (AffineSpace.over (ULift.{u} (Fin k)) V.1.toScheme).hom =
+          (i ≫ g).resLE V.1 (i ⁻¹ᵁ U.1) ((Opens.map i.base).monotone hUV) ∧
         RingedSpace.IsPseudoCoherent
-          (X := (AffineSpace (ULift.{u} (Fin k)) V.val.toScheme).toRingedSpace)
+          (X := (AffineSpace (ULift.{u} (Fin k)) V.1.toScheme).toRingedSpace)
           ((DerivedCategory.singleFunctor
-              (AffineSpace (ULift.{u} (Fin k)) V.val.toScheme).Modules 0).obj
+              (AffineSpace (ULift.{u} (Fin k)) V.1.toScheme).Modules 0).obj
             ((Scheme.Modules.pushforward a).obj
-              (SheafOfModules.unit (i ⁻¹ᵁ U.val).toScheme.ringCatSheaf))))
-    (hOY : ∀ (U : Y.affineOpens) (V : S.affineOpens) (hUV : U.val ≤ g ⁻¹ᵁ V.val),
-      ∃ (n : ℕ) (b : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.val.toScheme),
+              (SheafOfModules.unit (i ⁻¹ᵁ U.1).toScheme.ringCatSheaf))))
+    (hOY : ∀ (U : Y.affineOpens) (V : S.affineOpens) (hUV : U.1 ≤ g ⁻¹ᵁ V.1),
+      ∃ (n : ℕ) (b : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.1.toScheme),
         IsClosedImmersion b ∧
-        b ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom = g.resLE V.val U.val hUV ∧
+        b ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom = g.resLE V.1 U.1 hUV ∧
         RingedSpace.IsPseudoCoherent
-          (X := (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme).toRingedSpace)
+          (X := (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme).toRingedSpace)
           ((DerivedCategory.singleFunctor
-              (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme).Modules 0).obj
-            ((Scheme.Modules.pushforward ((i ∣_ U.val) ≫ b)).obj
-              (SheafOfModules.unit (i ⁻¹ᵁ U.val).toScheme.ringCatSheaf))))
+              (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme).Modules 0).obj
+            ((Scheme.Modules.pushforward ((i ∣_ U.1) ≫ b)).obj
+              (SheafOfModules.unit (i ⁻¹ᵁ U.1).toScheme.ringCatSheaf))))
     (E : DerivedCategory X.Modules) (m : ℤ) :
     Scheme.Hom.IsPseudoCoherentFrom f E m ↔
       Scheme.Hom.IsPseudoCoherentFrom g
@@ -1017,13 +1016,13 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_iff_derivedPushforward_of_structu
     E m fun U V hUV => ?_
   obtain ⟨k, a, ha, hac, hOa⟩ := hOX U V hUV
   obtain ⟨n, b, hb, hbc, hOb⟩ := hOY U V hUV
-  have hjemb := isClosedEmbedding_morphismRestrict_base i hemb U.val
+  have hjemb := isClosedEmbedding_morphismRestrict_base i hemb U.1
   exact ⟨n, k, a, b, ha, hb, hac, hbc,
     (Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff_of_isPseudoCoherent_unit a
-        ((i ∣_ U.val) ≫ b) ha.isClosedEmbedding (hb.isClosedEmbedding.comp hjemb) hOa hOb
-        ((Scheme.Modules.restrictFunctor (i ⁻¹ᵁ U.val).ι).mapDerivedCategory.obj E) m).trans
+        ((i ∣_ U.1) ≫ b) ha.isClosedEmbedding (hb.isClosedEmbedding.comp hjemb) hOa hOb
+        ((Scheme.Modules.restrictFunctor (i ⁻¹ᵁ U.1).ι).mapDerivedCategory.obj E) m).trans
       (Scheme.Modules.isPseudoCoherentFromAfterPushforward_restrict_pushforward_iff i hemb
-        U.val b hb.isClosedEmbedding E m).symm⟩
+        U.1 b hb.isClosedEmbedding E m).symm⟩
 
 end AlgebraicGeometry
 

@@ -3,8 +3,10 @@ module
 public import Mathlib.RingTheory.LocalRing.Length
 public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.ModificationATorsion
 public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.SeparableGoUpFiniteCase
-public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.SeparableGoUpFirstCohomologyInjective
-public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.RationalSingularities.CompletionVanishingDescends
+public import
+StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.SeparableGoUpFirstCohomologyInjective
+public import
+StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.RationalSingularities.CompletionVanishingDescends
 public import StacksFrontier.AlgebraicGeometry.BirationalDenseOpenIso.Basic
 public import StacksFrontier.AlgebraicGeometry.NormalizationBaseChangeBirational.Basic
 
@@ -93,8 +95,8 @@ theorem length_restrictScalars_torsionBy_le {A B : Type u} [CommRing A] [CommRin
   rw [← IsLocalRing.length_restrictScalars A B N]
   refine LinearEquiv.length_eq ?_
   exact
-    { toFun := fun x => ⟨x.val, x.property⟩
-      invFun := fun x => ⟨x.val, x.property⟩
+    { toFun := fun x => ⟨x.1, x.2⟩
+      invFun := fun x => ⟨x.1, x.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl

@@ -227,7 +227,7 @@ lemma transition_pull {Y Y' : C} (g : Y' ⟶ Y) (q : Y ⟶ S) (q' : Y' ⟶ S)
         (by rw [← hgb, Category.assoc, hb, hq]) := by
   cases first <;> cases second
   all_goals try obtain rfl := eq_of_comp_arrows_eq (ha.trans hb.symm)
-  all_goals obtain rfl : ga = g ≫ a := hga.symm
+  all_goals try obtain rfl : ga = g ≫ a := hga.symm
   all_goals try obtain rfl : gb = g ≫ a := hgb.symm
   all_goals try
     simp only [transition, eqToHom_refl]
@@ -467,7 +467,7 @@ noncomputable def puncturedCover (hs : IsClosed ({s} : Set S))
       | true => localOpen
     apply IsCompactOpenCovered.of_finite (fun index : Bool => index) opens
     · rintro (_ | _)
-      · exact hW.isCompact.preimage_of_isOpen (puncturedOpen hs).ι.isSpectralMap W.is_open'
+      · exact hW.isCompact.preimage_of_isOpen (puncturedOpen hs).ι.isSpectralMap W.2
       · dsimp only [opens, localOpen]
         split
         · exact isCompact_univ
@@ -483,11 +483,11 @@ noncomputable def puncturedCover (hs : IsClosed ({s} : Set S))
             simp [opens, localOpen, hsW] at hy
           have hmem : S.fromSpecStalk s y ∈ Set.range (S.fromSpecStalk s) := ⟨y, rfl⟩
           rw [Scheme.range_fromSpecStalk] at hmem
-          exact hmem.mem_open W.is_open' hsW
+          exact hmem.mem_open W.2 hsW
       · intro hx
         obtain rfl | hxs := eq_or_ne x s
         · refine ⟨true, IsLocalRing.closedPoint _, ?_, Scheme.fromSpecStalk_closedPoint⟩
-          simp only [opens, localOpen, ite_eq_left (show x ∈ W from hx)]
+          simp only [opens, localOpen, if_pos (show x ∈ W from hx)]
           trivial
         · exact ⟨false, ⟨x, hxs⟩, hx, rfl⟩
   exact cover.ofQuasiCompactCover

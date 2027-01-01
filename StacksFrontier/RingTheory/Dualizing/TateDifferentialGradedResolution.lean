@@ -82,8 +82,8 @@ theorem subsingleton_cohomology_of_grading_eq_bot (E : DifferentialGradedAlgebra
     {k : ℤ} (hk : E.grading k = ⊥) : Subsingleton (E.Cohomology k) := by
   constructor
   refine Quotient.ind₂ fun a b => ?_
-  have ha : (a.val : E.A) = 0 := (Submodule.eq_bot_iff _).mp hk _ a.val.property
-  have hb : (b.val : E.A) = 0 := (Submodule.eq_bot_iff _).mp hk _ b.val.property
+  have ha : (a.1 : E.A) = 0 := (Submodule.eq_bot_iff _).mp hk _ a.1.2
+  have hb : (b.1 : E.A) = 0 := (Submodule.eq_bot_iff _).mp hk _ b.1.2
   exact (Cohomology.mk_eq_mk_iff E k a b).mpr ⟨0, by simp [ha, hb]⟩
 
 /-- **A degree in which every cocycle is a coboundary carries no cohomology.** -/
@@ -92,10 +92,8 @@ theorem subsingleton_cohomology_of_exact (E : DifferentialGradedAlgebra.{u, u} R
     Subsingleton (E.Cohomology k) := by
   constructor
   refine Quotient.ind₂ fun a b => ?_
-  obtain ⟨c, hc, hdc⟩ := h ((a.val : E.A) -
-      b.val) (Submodule.sub_mem _ a.val.property b.val.property) (by
-    rw [map_sub, show E.d (a.val : E.A) = 0 from a.property, show E.d (b.val : E.A) = 0 from
-      b.property, sub_zero])
+  obtain ⟨c, hc, hdc⟩ := h ((a.1 : E.A) - b.1) (Submodule.sub_mem _ a.1.2 b.1.2) (by
+    rw [map_sub, show E.d (a.1 : E.A) = 0 from a.2, show E.d (b.1 : E.A) = 0 from b.2, sub_zero])
   exact (Cohomology.mk_eq_mk_iff E k a b).mpr ⟨⟨c, hc⟩, hdc.symm⟩
 
 /-- A homomorphism between differential graded algebras without cohomology in a given degree is
@@ -120,7 +118,7 @@ is determined by the underlying element. -/
 theorem degreeZero_cocycle_eq_of_cohomology_mk_eq (k : ℤ)
     {a b : (degreeZero R S).Cocycle k}
     (h : (Quotient.mk _ a : (degreeZero R S).Cohomology k) = Quotient.mk _ b) :
-    (a.val : (degreeZero R S).A) = (b.val : (degreeZero R S).A) := by
+    (a.1 : (degreeZero R S).A) = (b.1 : (degreeZero R S).A) := by
   obtain ⟨c, hc⟩ := (Cohomology.mk_eq_mk_iff (degreeZero R S) k a b).mp h
   have h0 : (degreeZero R S).d (c : (degreeZero R S).A) = 0 := rfl
   rw [h0] at hc
@@ -130,7 +128,7 @@ theorem degreeZero_cocycle_eq_of_cohomology_mk_eq (k : ℤ)
 the same cohomology class. -/
 theorem degreeZero_cohomology_mk_eq_of_cocycle_eq (k : ℤ)
     {a b : (degreeZero R S).Cocycle k}
-    (h : (a.val : (degreeZero R S).A) = (b.val : (degreeZero R S).A)) :
+    (h : (a.1 : (degreeZero R S).A) = (b.1 : (degreeZero R S).A)) :
     (Quotient.mk _ a : (degreeZero R S).Cohomology k) = Quotient.mk _ b :=
   (Cohomology.mk_eq_mk_iff (degreeZero R S) k a b).mpr ⟨0, by simp [h]⟩
 
@@ -148,12 +146,11 @@ theorem Hom.bijective_cohomologyMap_degreeZero {E : DifferentialGradedAlgebra.{u
     rw [Hom.cohomologyMap_mk, Hom.cohomologyMap_mk] at hab
     have hval := degreeZero_cocycle_eq_of_cohomology_mk_eq 0 hab
     rw [Hom.cocycleMap_val, Hom.cocycleMap_val] at hval
-    obtain ⟨c, hc, hdc⟩ := hexact ((a.val : E.A) -
-        b.val) (Submodule.sub_mem _ a.val.property b.val.property) (by
+    obtain ⟨c, hc, hdc⟩ := hexact ((a.1 : E.A) - b.1) (Submodule.sub_mem _ a.1.2 b.1.2) (by
       rw [map_sub, hval, sub_self])
     exact (Cohomology.mk_eq_mk_iff E 0 a b).mpr ⟨⟨c, hc⟩, hdc.symm⟩
   · refine Quotient.ind fun b => ?_
-    obtain ⟨a, hamem, hda, ha⟩ := hsurj (b.val : (degreeZero R S).A)
+    obtain ⟨a, hamem, hda, ha⟩ := hsurj (b.1 : (degreeZero R S).A)
     refine ⟨Quotient.mk _ ⟨⟨a, hamem⟩, hda⟩, ?_⟩
     rw [Hom.cohomologyMap_mk]
     exact degreeZero_cohomology_mk_eq_of_cocycle_eq 0 (by rwa [Hom.cocycleMap_val])
@@ -202,7 +199,7 @@ theorem exists_mem_grade_zero_augmentation_eq
     (hsurj : Function.Surjective ε) (s : S) : ∃ a ∈ 𝒜 0, ε a = s := by
   classical
   obtain ⟨x, rfl⟩ := hsurj s
-  refine ⟨((DirectSum.decompose 𝒜 x 0 : 𝒜 0) : A), (DirectSum.decompose 𝒜 x 0).property, ?_⟩
+  refine ⟨((DirectSum.decompose 𝒜 x 0 : 𝒜 0) : A), (DirectSum.decompose 𝒜 x 0).2, ?_⟩
   have hx : (∑ i ∈ (DirectSum.decompose 𝒜 x).support,
       ((DirectSum.decompose 𝒜 x i : 𝒜 i) : A)) = x :=
     DirectSum.sum_support_decompose 𝒜 x
@@ -212,7 +209,7 @@ theorem exists_mem_grade_zero_augmentation_eq
   rw [← hsum]
   symm
   refine Finset.sum_eq_single 0 (fun i _ hi => ?_) (fun h0 => ?_)
-  · exact hpos i _ (by omega) (DirectSum.decompose 𝒜 x i).property
+  · exact hpos i _ (by omega) (DirectSum.decompose 𝒜 x i).2
   · simp [DFinsupp.notMem_support_iff.mp h0]
 
 /-- A step of exactness in homological degree `n` is a step of exactness in cohomological degree
@@ -245,7 +242,7 @@ theorem bijective_cohomologyMap_regradedAugmentationHom
     · intro s
       obtain ⟨a, hamem, ha⟩ := exists_mem_grade_zero_augmentation_eq 𝒜 ε hpos hsurj s
       refine ⟨a, ?_, ?_, ha⟩
-      · change a ∈ cohomologicalGrade 𝒜 0
+      · show a ∈ cohomologicalGrade 𝒜 0
         rwa [cohomologicalGrade_zero]
       · exact IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (d := d) hamem
     · intro a ha hεa

@@ -95,7 +95,7 @@ public theorem exists_geometricPoint_map_hom_base_eq_of_surjective {X Y : Scheme
   obtain ⟨z, hz⟩ := hf (s.hom default)
   refine ⟨GeometricPoint.ofPoint X z, ?_⟩
   have h : (GeometricPoint.ofPoint X z).hom default = z := GeometricPoint.ofPoint_liesOver X z
-  change f.base ((GeometricPoint.ofPoint X z).hom default) = s.hom default
+  show f.base ((GeometricPoint.ofPoint X z).hom default) = s.hom default
   rw [h]
   exact hz
 
@@ -141,10 +141,10 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
 /-- Inverse image of sheaves of sets along a morphism of the big étale site, as a functor
 between the small étale topoi, at the coefficient universe of the site. -/
 public abbrev smallEtaleSetPullbackFunctor :
-    Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1)) ⥤
-      Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) :=
+    Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1)) ⥤
+      Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1)) :=
   (smallEtaleBaseChange B f).sheafPullback (Type (u + 1))
-    (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property)
+    (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)
 
 /-- **Inverse image along a surjective morphism reflects local surjectivity of maps of sheaves
 of sets.** Let `f : X ⟶ Y` be surjective and `α` a map of sheaves of sets on `Y_étale`. If
@@ -155,17 +155,17 @@ local surjectivity of `f⁻¹α` gives surjectivity of `α` on the stalks at all
 of the form `f ∘ x̄`; those suffice because `f` is surjective. -/
 public theorem isLocallySurjective_of_isLocallySurjective_smallEtalePullback
     (hf : Function.Surjective (B.inclusion.map f).base)
-    {F G : Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1))} (α : F ⟶ G)
-    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B X.obj X.property)
+    {F G : Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1))} (α : F ⟶ G)
+    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B X.1 X.property)
       ((smallEtaleSetPullbackFunctor B f).map α).hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B Y.obj Y.property) α.hom := by
+    Presheaf.IsLocallySurjective (SmallEtale.topology B Y.1 Y.property) α.hom := by
   have := hα
   refine isLocallySurjective_of_surjective_pullback_etaleStalkMap_type B Y.property
     (B.inclusion.map f) hf α fun x => ?_
   have hX : Function.Surjective
       ((smallEtaleSetPullbackFunctor B f ⋙
-        etaleStalkFunctor.{u, u + 1} B X.obj X.property x).map α) :=
-    (geometricPointSitePoint B X.obj X.property x).toPresheafFiber_map_surjective
+        etaleStalkFunctor.{u, u + 1} B X.1 X.property x).map α) :=
+    (geometricPointSitePoint B X.1 X.property x).toPresheafFiber_map_surjective
       ((smallEtaleSetPullbackFunctor B f).map α).hom
   exact surjective_map_of_natIso (smallEtalePullbackStalkIso B f x).symm α hX
 
@@ -174,9 +174,9 @@ public theorem isLocallySurjective_of_isLocallySurjective_smallEtalePullback
 itself an epimorphism. Together with the preservation of epimorphisms by the left adjoint `f⁻¹`,
 this says that `f⁻¹` creates epimorphisms. -/
 public theorem epi_of_epi_smallEtalePullback (hf : Function.Surjective (B.inclusion.map f).base)
-    {F G : Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1))} (α : F ⟶ G)
+    {F G : Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1))} (α : F ⟶ G)
     (hα : Epi ((smallEtaleSetPullbackFunctor B f).map α)) : Epi α := by
-  have h₁ : Presheaf.IsLocallySurjective (SmallEtale.topology B X.obj X.property)
+  have h₁ : Presheaf.IsLocallySurjective (SmallEtale.topology B X.1 X.property)
       ((smallEtaleSetPullbackFunctor B f).map α).hom :=
     (Sheaf.isLocallySurjective_iff_epi ((smallEtaleSetPullbackFunctor B f).map α)).2 hα
   have := isLocallySurjective_of_isLocallySurjective_smallEtalePullback B f hf α h₁
@@ -210,27 +210,27 @@ variable {X Y : B.Scheme} (f : X ⟶ Y)
 /-- Inverse image of abelian sheaves along a morphism of the big étale site, as a functor
 between the small étale topoi, at the coefficient universe of the site. -/
 public abbrev smallEtaleAbelianPullbackFunctor :
-    Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{u + 1} ⥤
-      Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1} :=
+    Sheaf (SmallEtale.topology B Y.1 Y.property) AddCommGrpCat.{u + 1} ⥤
+      Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1} :=
   (smallEtaleBaseChange B f).sheafPullback AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property)
+    (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)
 
 /-- **Inverse image along a surjective morphism reflects local surjectivity of maps of abelian
 sheaves.** Let `f : X ⟶ Y` be surjective and `α` a map of abelian sheaves on `Y_étale`. If
 `f⁻¹α` is locally surjective then so is `α`. -/
 public theorem isLocallySurjective_of_isLocallySurjective_smallEtalePullback_abelian
     (hf : Function.Surjective (B.inclusion.map f).base)
-    {F G : Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{u + 1}} (α : F ⟶ G)
-    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B X.obj X.property)
+    {F G : Sheaf (SmallEtale.topology B Y.1 Y.property) AddCommGrpCat.{u + 1}} (α : F ⟶ G)
+    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B X.1 X.property)
       ((smallEtaleAbelianPullbackFunctor B f).map α).hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B Y.obj Y.property) α.hom := by
+    Presheaf.IsLocallySurjective (SmallEtale.topology B Y.1 Y.property) α.hom := by
   have := hα
   refine isLocallySurjective_of_surjective_pullback_etaleStalkMap_abelian B Y.property
     (B.inclusion.map f) hf α fun x => ?_
   have hX : Function.Surjective
       ((smallEtaleAbelianPullbackFunctor B f ⋙
-        etaleStalkFunctorAbelian B X.obj X.property x).map α) :=
-    surjective_etaleStalkMap_of_isLocallySurjective B X.obj X.property
+        etaleStalkFunctorAbelian B X.1 X.property x).map α) :=
+    surjective_etaleStalkMap_of_isLocallySurjective B X.1 X.property
       ((smallEtaleAbelianPullbackFunctor B f).map α) x
   exact surjective_of_natIso (smallEtalePullbackStalkIsoAbelian B f x).symm α hX
 

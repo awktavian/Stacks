@@ -69,8 +69,7 @@ All in the namespace `Stacks.Cohomology.DerivedLowerShriek.FreeRingUniverse`.
 ## Implementation notes
 
 `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` and its two companions are switched off, as
-in `StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/ModuleRingUniverseFree.lean`; see the
-implementation notes there.
+in `StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/ModuleRingUniverseFree.lean`; see the implementation notes there.
 
 The derived adjunction is `Stacks.Cohomology.UnboundedComplexes.derivedAdjunction`, Stacks 09T5
 with absoluteness of the right derived functor already discharged from Grothendieck abelianness.
@@ -96,6 +95,10 @@ flat-fppf sites, which is the point of the file.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CategoryTheory.Abelian
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 universe m t r v₁ u₁ v₂ u₂
 
@@ -335,10 +338,10 @@ theorem isIso_derivedLowerShriekAdjunction_unit
       (ComplexShape.up ℤ)).app X
     have : ∀ n, IsIso (v.f n) := by
       intro n
-      change IsIso ((adjunctionModules.{m} J K f O).unit.app (X.X n))
+      show IsIso ((adjunctionModules.{m} J K f O).unit.app (X.X n))
       infer_instance
     have : IsIso v := HomologicalComplex.Hom.isIso_of_components _
-    change IsIso ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map v)
+    show IsIso ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map v)
     infer_instance
   have : IsIso adjh.unit := NatIso.isIso_of_isIso_app _
   have : IsIso β := by rw [hβ]; infer_instance
@@ -577,12 +580,12 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     Set { E : PreZeroHypercover.{max u₁ u₂ v₁ v₂ r t} U // E.sieve₀ ∈ J U })
   (hProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{max u₁ u₂ v₁ v₂ r t} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-      HasProduct (fun a ↦ Over.mk (E.val.f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+      HasProduct (fun a ↦ Over.mk (E.1.f (i a))))
   (hImageProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{max u₁ u₂ v₁ v₂ r t} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.val.map f).I₀),
-      HasProduct (fun a ↦ Over.mk ((E.val.map f).f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.1.map f).I₀),
+      HasProduct (fun a ↦ Over.mk ((E.1.map f).f (i a))))
 
 /-- **Stacks 0D6X for an injective module, at the lower-shriek spellings and with the ring
 universe free of the module universe.** Let `u : C ⥤ D` be a continuous functor of sites,
@@ -608,22 +611,22 @@ theorem subsingleton_ext_restrictionModules_toSheaf
     (hCovObjects : ∀ {U : C}
       (E : { E : PreZeroHypercover.{max u₁ u₂ v₁ v₂ r t} U // E.sieve₀ ∈ J U })
       (hE : E ∈ Cov U),
-      U ∈ B ∧ (∀ i, E.val.X i ∈ B) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
-            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B)
+      U ∈ B ∧ (∀ i, E.1.X i ∈ B) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
+            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
+          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B)
     (hCovCofinal : ∀ U ∈ B, ∀ R ∈ J U,
       ∃ (E : { E : PreZeroHypercover.{max u₁ u₂ v₁ v₂ r t} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.val.sieve₀ ≤ R)
+        E ∈ Cov U ∧ E.1.sieve₀ ≤ R)
     (hComparison : ∀ {U : C}
       (E : { E : PreZeroHypercover.{max u₁ u₂ v₁ v₂ r t} U // E.sieve₀ ∈ J U })
-      (hE : E ∈ Cov U) (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
-          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map f).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.val.map f).f (j a))) := hImageProducts E hE
-        IsIso (Stacks.CechSite.cechProductMapOfFunctor f E.val p i))
+      (hE : E ∈ Cov U) (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
+          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map f).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.1.map f).f (j a))) := hImageProducts E hE
+        IsIso (Stacks.CechSite.cechProductMapOfFunctor f E.1 p i))
     (I : SheafOfModules.{max u₁ u₂ v₁ v₂ r t}
       (Stacks.SheafOfModules.Tensor.ringSheaf Ocomm)) [Injective I]
     (U : C) (hU : U ∈ B) (n : ℕ) (hn : 0 < n) :
@@ -672,15 +675,15 @@ but on the statements it is an input of. -/
 theorem lowerShriekModules_acyclic_of_cech
     (hCovCofinal : ∀ (U : C), ∀ R ∈ J U,
       ∃ (E : { E : PreZeroHypercover.{max u₁ u₂ v₁ v₂ r t} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.val.sieve₀ ≤ R)
+        E ∈ Cov U ∧ E.1.sieve₀ ≤ R)
     (hComparison : ∀ {U : C}
       (E : { E : PreZeroHypercover.{max u₁ u₂ v₁ v₂ r t} U // E.sieve₀ ∈ J U })
-      (hE : E ∈ Cov U) (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
-          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map f).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.val.map f).f (j a))) := hImageProducts E hE
-        IsIso (Stacks.CechSite.cechProductMapOfFunctor f E.val p i))
+      (hE : E ∈ Cov U) (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
+          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map f).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.1.map f).f (j a))) := hImageProducts E hE
+        IsIso (Stacks.CechSite.cechProductMapOfFunctor f E.1 p i))
     (a : ℤ)
     (L : CochainComplex (SheafOfModules.{max u₁ u₂ v₁ v₂ r t}
       (Stacks.SheafOfModules.inverseImageRing J K f

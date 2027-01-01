@@ -45,6 +45,9 @@ open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -70,7 +73,7 @@ end Pullback
 section Conormal
 
 variable {W : AlgebraicSpaces B S hS} {T' : BigFppfOver B S hS} (g : W ⟶ schemeSpace T')
-  (Z : ClosedSubspaces B S hS (schemeSpace T').obj)
+  (Z : ClosedSubspaces B S hS (schemeSpace T').1)
 
 /-- **The conormal module of `g⁻¹(Z) ⊆ W` is `𝒪_{g⁻¹(Z)} ⊗_{R'} I`** for a flat morphism
 `g : W ⟶ T'` to an affine object `T'` of the site, `R' = Γ(T', 𝒪_{T'})` and `I ⊆ R'` the ideal
@@ -93,9 +96,8 @@ variable {T : BigFppfOver B S hS} (j : T ⟶ T')
 /-- **The projection `g⁻¹(T) ⟶ T`** of the inverse image of the closed subscheme cut out by a
 closed immersion `j : T ⟶ T'`: the projection onto the range of `j`, read on `T`. -/
 def preimageRangeProjection :
-    (⟨(preimageSubspace B S hS g (rangeSubspace B S hS j hj)).val.toFunctor,
-        (preimageSubspace B S hS g (rangeSubspace B S hS j hj)).property.1⟩ : AlgebraicSpaces
-            B S hS) ⟶
+    (⟨(preimageSubspace B S hS g (rangeSubspace B S hS j hj)).1.toFunctor,
+        (preimageSubspace B S hS g (rangeSubspace B S hS j hj)).2.1⟩ : AlgebraicSpaces B S hS) ⟶
       schemeSpace T :=
   preimageProjection B S hS g (rangeSubspace B S hS j hj) ≫ (rangeSpaceIso B S hS j hj).inv
 
@@ -110,7 +112,7 @@ theorem preimageRangeProjection_comp :
   refine (Category.assoc _ _ _).trans ((congrArg (preimageProjection B S hS g
     (rangeSubspace B S hS j hj) ≫ ·) h).trans ?_)
   exact ObjectProperty.hom_ext _
-    (Subfunctor.isPullback_preimage g.hom (rangeSubspace B S hS j hj).val).w.symm
+    (Subfunctor.isPullback_preimage g.hom (rangeSubspace B S hS j hj).1).w.symm
 
 /-- **The conormal module of `g⁻¹(T) ⊆ W` is `𝒪_{g⁻¹(T)} ⊗_{R₁} N`.** Let `g : W ⟶ T'` be flat
 with `T'` affine, `j : T ⟶ T'` a closed immersion, `R' = Γ(T', 𝒪_{T'})`, `R₁ = Γ(T, 𝒪_T)`,

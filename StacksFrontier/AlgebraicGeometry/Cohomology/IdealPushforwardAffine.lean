@@ -80,37 +80,36 @@ private theorem appLE_hom_heq {X Y : Scheme.{u}} (f : Y ⟶ X)
 /-- The top-open map of a restricted morphism is the map on the open it was restricted to. -/
 private theorem morphismRestrict_appTop_heq {X Y : Scheme.{u}} (f : Y ⟶ X)
     (U : X.affineOpens) :
-    HEq ((f ∣_ U.val).appTop).hom (f.app U.val).hom := by
-  have h1 : HEq ((f ∣_ U.val).appTop).hom
-      (f.appLE (U.val.ι ''ᵁ ⊤) ((f ⁻¹ᵁ U.val).ι ''ᵁ ⊤)
-        (image_morphismRestrict_preimage f U.val ⊤).le).hom := by
+    HEq ((f ∣_ U.1).appTop).hom (f.app U.1).hom := by
+  have h1 : HEq ((f ∣_ U.1).appTop).hom
+      (f.appLE (U.1.ι ''ᵁ ⊤) ((f ⁻¹ᵁ U.1).ι ''ᵁ ⊤)
+        (image_morphismRestrict_preimage f U.1 ⊤).le).hom := by
     rw [morphismRestrict_appTop]
     rfl
   simpa [Scheme.Hom.appLE] using h1.trans
-    (appLE_hom_heq f (image_morphismRestrict_preimage f U.val ⊤).le
-      (Scheme.Opens.ι_image_top U.val) (Scheme.Opens.ι_image_top (f ⁻¹ᵁ U.val)))
+    (appLE_hom_heq f (image_morphismRestrict_preimage f U.1 ⊤).le
+      (Scheme.Opens.ι_image_top U.1) (Scheme.Opens.ι_image_top (f ⁻¹ᵁ U.1)))
 
 /-- For an affine morphism, the inverse-image ideal sheaf on the preimage of an affine open is
 the `Ideal.map` along `f.app U` of the ideal on that open. -/
 private theorem ideal_comap_affine {X Y : Scheme.{u}} (f : Y ⟶ X)
     [IsAffineHom f] (I : X.IdealSheafData) (U : X.affineOpens) :
-    (I.comap f).ideal ⟨f ⁻¹ᵁ U.val, U.property.preimage f⟩ =
-      Ideal.map (f.app U.val).hom (I.ideal U) := by
-  let V : Y.affineOpens := ⟨f ⁻¹ᵁ U.val, U.property.preimage f⟩
-  have : IsAffine U.val := U.property
-  have : IsAffine V.val := V.property
-  have hcomp : (I.comap f).comap V.val.ι = (I.comap U.val.ι).comap (f ∣_ U.val) := by
+    (I.comap f).ideal ⟨f ⁻¹ᵁ U.1, U.2.preimage f⟩ =
+      Ideal.map (f.app U.1).hom (I.ideal U) := by
+  let V : Y.affineOpens := ⟨f ⁻¹ᵁ U.1, U.2.preimage f⟩
+  have : IsAffine U.1 := U.2
+  have : IsAffine V.1 := V.2
+  have hcomp : (I.comap f).comap V.1.ι = (I.comap U.1.ι).comap (f ∣_ U.1) := by
     rw [← Scheme.IdealSheafData.comap_comp, ← Scheme.IdealSheafData.comap_comp,
       morphismRestrict_ι]
   have htarget := Stacks.Divisors.ideal_comap_top_heq (I.comap f) V
   have hΓ (Z : Scheme.{u}) (W : Z.Opens) : Γ(W, ⊤) = Γ(Z, W) := by
-    change Γ(Z, (Scheme.Hom.opensFunctor W.ι).obj ⊤) = Γ(Z, W)
+    show Γ(Z, (Scheme.Hom.opensFunctor W.ι).obj ⊤) = Γ(Z, W)
     rw [Scheme.Opens.ι_image_top]
   rw [hcomp] at htarget
   exact eq_of_heq ((htarget.symm.trans (heq_of_eq
-    (Stacks.IdealSheaf.ideal_comap_top_of_isAffine (I.comap U.val.ι) (f ∣_ U.val)))).trans
-    (Stacks.AlgebraicGeometry.ideal_map_heq (hΓ X U.val) (hΓ Y V.val)
-        (morphismRestrict_appTop_heq f U)
+    (Stacks.IdealSheaf.ideal_comap_top_of_isAffine (I.comap U.1.ι) (f ∣_ U.1)))).trans
+    (Stacks.AlgebraicGeometry.ideal_map_heq (hΓ X U.1) (hΓ Y V.1) (morphismRestrict_appTop_heq f U)
       (Stacks.Divisors.ideal_comap_top_heq I U)))
 
 end
@@ -134,7 +133,7 @@ def pullbackIdealMultiplePushforwardSections (f : Y ⟶ X) [IsAffineHom f]
     Set Γ((Scheme.Modules.pushforward f).obj F, U) :=
   { s | Equiv.cast
       (congrArg (fun M ↦ ↑M) (Scheme.Modules.pushforward_obj_obj f F U)) s ∈
-      (I.comap f).ideal ⟨f ⁻¹ᵁ U, U.property.preimage f⟩ •
+      (I.comap f).ideal ⟨f ⁻¹ᵁ U, U.2.preimage f⟩ •
         (⊤ : Submodule Γ(Y, f ⁻¹ᵁ U) Γ(F, f ⁻¹ᵁ U)) }
 
 /-- **Stacks Project, Tag 01YP.** If `f : Y ⟶ X` is affine, `F` is a quasi-coherent
@@ -149,9 +148,9 @@ theorem ideal_smul_pushforward_sections_eq (f : Y ⟶ X) [IsAffineHom f]
     pushforwardIdealMultipleSections f I F U =
       pullbackIdealMultiplePushforwardSections f I F U := by
   ext s
-  change s ∈ (I.ideal U • (⊤ : Submodule Γ(X, U) Γ((Scheme.Modules.pushforward f).obj F, U))) ↔
+  show s ∈ (I.ideal U • (⊤ : Submodule Γ(X, U) Γ((Scheme.Modules.pushforward f).obj F, U))) ↔
     (Equiv.cast (congrArg (fun M ↦ ↑M) (Scheme.Modules.pushforward_obj_obj f F U))) s ∈
-      (I.comap f).ideal ⟨f ⁻¹ᵁ U, U.property.preimage f⟩ •
+      (I.comap f).ideal ⟨f ⁻¹ᵁ U, U.2.preimage f⟩ •
         (⊤ : Submodule Γ(Y, f ⁻¹ᵁ U) Γ(F, f ⁻¹ᵁ U))
   rw [ideal_comap_affine f I U]
   let : Algebra Γ(X, U) Γ(Y, f ⁻¹ᵁ U) := (f.app U).hom.toAlgebra
@@ -162,7 +161,7 @@ theorem ideal_smul_pushforward_sections_eq (f : Y ⟶ X) [IsAffineHom f]
   have h := Submodule.restrictScalars_map_smul_eq (R := Γ(Y, f ⁻¹ᵁ U))
     (S := Γ(X, U)) (M := Γ(F, f ⁻¹ᵁ U)) (I.ideal U)
     (⊤ : Submodule Γ(Y, f ⁻¹ᵁ U) Γ(F, f ⁻¹ᵁ U))
-  change s ∈ (I.ideal U • (⊤ : Submodule Γ(X, U) Γ(F, f ⁻¹ᵁ U))) ↔
+  show s ∈ (I.ideal U • (⊤ : Submodule Γ(X, U) Γ(F, f ⁻¹ᵁ U))) ↔
     s ∈ Ideal.map (f.app U).hom (I.ideal U) •
       (⊤ : Submodule Γ(Y, f ⁻¹ᵁ U) Γ(F, f ⁻¹ᵁ U))
   convert (Iff.of_eq (congrArg (fun N : Submodule Γ(X, U) Γ(F, f ⁻¹ᵁ U) => s ∈ N)
@@ -171,6 +170,7 @@ theorem ideal_smul_pushforward_sections_eq (f : Y ⟶ X) [IsAffineHom f]
         (⊤ : Submodule Γ(Y, f ⁻¹ᵁ U) Γ(F, f ⁻¹ᵁ U)))
       (show Γ(F, f ⁻¹ᵁ U) from s)) using 1
   · simp only [Submodule.restrictScalars_top]
+  · rfl
 
 end Stacks.AlgebraicGeometry.AffineIdealPushforward
 

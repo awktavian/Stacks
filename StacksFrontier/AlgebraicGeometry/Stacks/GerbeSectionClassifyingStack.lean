@@ -392,7 +392,7 @@ theorem exists_grpObj_nonempty_equivalenceOver_quotientStackOfAction_of_section_
     Stack.isomSpaceToRelationSpace_comp_relationSourceMap B S hS Z hZ x eR
   -- the stabilizer of the self-intersection groupoid, a group algebraic space over `Z`
   let hGrp : GrpObj (GroupoidInAlgebraicSpaces.stabilizer 𝒢) :=
-    (GroupoidInAlgebraicSpaces.stabilizerGroupStructure 𝒢).val
+    (GroupoidInAlgebraicSpaces.stabilizerGroupStructure 𝒢).1
   let : ModObj (GroupoidInAlgebraicSpaces.stabilizer 𝒢) (𝟙_ (Over 𝒢.objects.obj)) :=
     ModObj.trivialAction _ _
   have hpart1 := Stack.nonempty_equivalenceOver_quotientStack_of_iso

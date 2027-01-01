@@ -69,6 +69,9 @@ universe u
 
 namespace Stacks.ProjectionFormula
 
+attribute [local implicit_reducible] TopCat.Sheaf TopCat.Presheaf.IsSheaf
+  AlgebraicGeometry.SheafedSpace.sheaf
+
 /-! ### The projection formula for an invertible module -/
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)

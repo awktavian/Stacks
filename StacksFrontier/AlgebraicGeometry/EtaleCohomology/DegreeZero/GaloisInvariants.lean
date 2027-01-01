@@ -53,7 +53,7 @@ namespace CategoryTheory
 fixed by every element of the monoid. -/
 def Action.addInvariants {G : Type*} [Monoid G] (M : Action AddCommGrpCat.{w} G) :
     AddSubgroup (M.V : Type w) where
-  carrier := {x | ∀ σ : G, ConcreteCategory.hom (M.ρ σ).asHom x = x}
+  carrier := {x | ∀ σ : G, ConcreteCategory.hom (M.ρ σ) x = x}
   zero_mem' := fun _ ↦ map_zero _
   add_mem' := fun ha hb σ ↦ by rw [map_add, ha σ, hb σ]
   neg_mem' := fun ha σ ↦ by rw [map_neg, ha σ]
@@ -62,7 +62,7 @@ def Action.addInvariants {G : Type*} [Monoid G] (M : Action AddCommGrpCat.{w} G)
 of the monoid fixes it. -/
 theorem Action.mem_addInvariants {G : Type*} [Monoid G] (M : Action AddCommGrpCat.{w} G)
     (x : (M.V : Type w)) :
-    x ∈ M.addInvariants ↔ ∀ σ : G, ConcreteCategory.hom (M.ρ σ).asHom x = x :=
+    x ∈ M.addInvariants ↔ ∀ σ : G, ConcreteCategory.hom (M.ρ σ) x = x :=
   Iff.rfl
 
 end CategoryTheory
@@ -96,7 +96,7 @@ def etaleGaloisModuleAddEquivStalk :
 section, taken in the underlying sheaf of sets, to its germ taken in abelian groups. -/
 theorem etaleGaloisModuleAddEquivStalk_germ
     (U : (geometricPointFiber B (Spec (.of K)) hK sbar).Elements)
-    (t : ((sheafToPresheaf _ _).obj F).obj (op U.obj)) :
+    (t : ((sheafToPresheaf _ _).obj F).obj (op U.1)) :
     etaleGaloisModuleAddEquivStalk.{u, v} B K hK sbar F
         (etaleStalkGerm.{u, v} B (Spec (.of K)) hK sbar
           (abelianEtaleSheafOfSets.{u, v} B K hK F) U t) =
@@ -107,7 +107,7 @@ theorem etaleGaloisModuleAddEquivStalk_germ
 the underlying sheaf of sets. -/
 private theorem etaleGaloisModuleAddEquivStalk_symm_abelianEtaleStalkGerm
     (U : (geometricPointFiber B (Spec (.of K)) hK sbar).Elements)
-    (t : ((sheafToPresheaf _ _).obj F).obj (op U.obj)) :
+    (t : ((sheafToPresheaf _ _).obj F).obj (op U.1)) :
     (etaleGaloisModuleAddEquivStalk.{u, v} B K hK sbar F).symm
         (abelianEtaleStalkGerm.{u, v} B (Spec (.of K)) hK sbar F U t) =
       etaleStalkGerm.{u, v} B (Spec (.of K)) hK sbar
@@ -119,7 +119,7 @@ private theorem etaleGaloisModuleAddEquivStalk_symm_abelianEtaleStalkGerm
 underlying sheaf of sets. -/
 theorem etaleGaloisModule_rho_apply (σ : GeometricPoint.absoluteGaloisGroup sbar)
     (x : ((etaleGaloisModule.{u, v} B K hK sbar F).obj.obj.V : _)) :
-    ConcreteCategory.hom ((etaleGaloisModule.{u, v} B K hK sbar F).obj.obj.ρ σ).asHom x =
+    ConcreteCategory.hom ((etaleGaloisModule.{u, v} B K hK sbar F).obj.obj.ρ σ) x =
       ConcreteCategory.hom (etaleStalkSmul.{u, v} B K hK sbar
         (abelianEtaleSheafOfSets.{u, v} B K hK F) σ) x :=
   rfl
@@ -132,20 +132,20 @@ the germ of the same section at the Galois translate of the lift. -/
 theorem etaleGaloisModuleAddEquivStalk_rho_abelianEtaleStalkGerm
     (σ : GeometricPoint.absoluteGaloisGroup sbar)
     (U : (geometricPointFiber B (Spec (.of K)) hK sbar).Elements)
-    (t : ((sheafToPresheaf _ _).obj F).obj (op U.obj)) :
+    (t : ((sheafToPresheaf _ _).obj F).obj (op U.1)) :
     etaleGaloisModuleAddEquivStalk.{u, v} B K hK sbar F
-        (ConcreteCategory.hom ((etaleGaloisModule.{u, v} B K hK sbar F).obj.obj.ρ σ).asHom
+        (ConcreteCategory.hom ((etaleGaloisModule.{u, v} B K hK sbar F).obj.obj.ρ σ)
           ((etaleGaloisModuleAddEquivStalk.{u, v} B K hK sbar F).symm
             (abelianEtaleStalkGerm.{u, v} B (Spec (.of K)) hK sbar F U t))) =
       abelianEtaleStalkGerm.{u, v} B (Spec (.of K)) hK sbar F
-        (Functor.elementsMk _ U.obj (galoisFiberAction B K hK sbar σ U.val)) t := by
+        ⟨U.1, galoisFiberAction B K hK sbar σ U.2⟩ t := by
   rw [etaleGaloisModuleAddEquivStalk_symm_abelianEtaleStalkGerm]
   exact (congrArg (etaleGaloisModuleAddEquivStalk.{u, v} B K hK sbar F)
       ((etaleGaloisModule_rho_apply.{u, v} B K hK sbar F σ _).trans
         (etaleStalkSmul_germ.{u, v} B K hK sbar
           (abelianEtaleSheafOfSets.{u, v} B K hK F) σ U t))).trans
     (etaleGaloisModuleAddEquivStalk_germ.{u, v} B K hK sbar F
-      (Functor.elementsMk _ U.obj (galoisFiberAction B K hK sbar σ U.val)) t)
+      ⟨U.1, galoisFiberAction B K hK sbar σ U.2⟩ t)
 
 /-- **The Galois invariants `M ^ G` of the module attached to an abelian étale sheaf over a
 field**: the elements of the module on which every element of the absolute Galois group acts as
@@ -160,7 +160,7 @@ theorem mem_etaleStalkGaloisInvariants
     (x : ((etaleGaloisModule.{u, v} B K hK sbar F).obj.obj.V : _)) :
     x ∈ etaleStalkGaloisInvariants.{u, v} B K hK sbar F ↔
       ∀ σ : GeometricPoint.absoluteGaloisGroup sbar,
-        ConcreteCategory.hom ((etaleGaloisModule.{u, v} B K hK sbar F).obj.obj.ρ σ).asHom x = x :=
+        ConcreteCategory.hom ((etaleGaloisModule.{u, v} B K hK sbar F).obj.obj.ρ σ) x = x :=
   Action.mem_addInvariants _ x
 
 /-- **The germ at the geometric point of a global section of an abelian étale sheaf over a
@@ -172,7 +172,7 @@ def etaleGlobalSectionAbelianGerm :
       ((etaleGaloisModule.{u, v} B K hK sbar F).obj.obj.V : _) :=
   (etaleGaloisModuleAddEquivStalk.{u, v} B K hK sbar F).symm.toAddMonoidHom.comp
     (ConcreteCategory.hom (colimit.ι
-      ((Functor.Elements.π (geometricPointFiber B (Spec (.of K)) hK sbar)).op ⋙
+      ((CategoryOfElements.π (geometricPointFiber B (Spec (.of K)) hK sbar)).op ⋙
         (sheafToPresheaf _ _).obj F) (op (finalPointedNeighborhood B K hK sbar))))
 
 /-- The additive germ map is the germ map of the underlying sheaf of sets. -/
@@ -208,8 +208,8 @@ theorem bijective_etaleGlobalSectionAbelianGerm :
   · exact ((etaleGlobalSectionAbelianGerm_apply.{u, v} B K hK sbar F t).symm.trans
       (congrArg Subtype.val htt')).trans
         (etaleGlobalSectionAbelianGerm_apply.{u, v} B K hK sbar F t')
-  · obtain ⟨t, ht⟩ := h.2 ⟨y.val, fun σ ↦
-      (mem_etaleStalkGaloisInvariants.{u, v} B K hK sbar F y.val).mp y.property σ⟩
+  · obtain ⟨t, ht⟩ := h.2 ⟨y.1, fun σ ↦
+      (mem_etaleStalkGaloisInvariants.{u, v} B K hK sbar F y.1).mp y.2 σ⟩
     exact ⟨t, Subtype.ext ((etaleGlobalSectionAbelianGerm_apply.{u, v} B K hK sbar F t).trans
       (congrArg Subtype.val ht))⟩
 
@@ -244,7 +244,7 @@ theorem etaleH0AddEquivGaloisInvariants_coe
     [HasSheafify (SmallEtale.topology B (Spec (.of K)) hK) AddCommGrpCat.{max u v}]
     [HasExt.{w} (Sheaf (SmallEtale.topology B (Spec (.of K)) hK) AddCommGrpCat.{max u v})]
     (x : Sheaf.H.{w, max u v} F 0) :
-    (etaleH0AddEquivGaloisInvariants B K hK sbar F x).val =
+    (etaleH0AddEquivGaloisInvariants B K hK sbar F x).1 =
       etaleGlobalSectionGerm.{u, v} B K hK sbar (abelianEtaleSheafOfSets.{u, v} B K hK F)
         (Sheaf.H.equiv₀ F (SmallEtale.finalIsTerminal B (Spec (.of K)) hK) x) :=
   etaleGlobalSectionAbelianGerm_apply.{u, v} B K hK sbar F _
@@ -258,7 +258,7 @@ theorem etaleH0AddEquivGaloisInvariants_abelianEtaleStalkGerm
     [HasExt.{w} (Sheaf (SmallEtale.topology B (Spec (.of K)) hK) AddCommGrpCat.{max u v})]
     (x : Sheaf.H.{w, max u v} F 0) :
     etaleGaloisModuleAddEquivStalk.{u, v} B K hK sbar F
-        (etaleH0AddEquivGaloisInvariants B K hK sbar F x).val =
+        (etaleH0AddEquivGaloisInvariants B K hK sbar F x).1 =
       abelianEtaleStalkGerm.{u, v} B (Spec (.of K)) hK sbar F
         (finalPointedNeighborhood B K hK sbar)
         (Sheaf.H.equiv₀ F (SmallEtale.finalIsTerminal B (Spec (.of K)) hK) x) := by

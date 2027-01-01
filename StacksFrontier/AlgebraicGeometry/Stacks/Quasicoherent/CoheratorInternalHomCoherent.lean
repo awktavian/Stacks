@@ -70,7 +70,7 @@ theorem bijective_liftBaseChange_of_homEquiv {A B M N KZ Mw Nw KW : Type*} [Comm
       refine TensorProduct.AlgebraTensorModule.ext fun b m ↦ ?_
       rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
         LinearEquiv.arrowCongr_apply, LinearEquiv.symm_apply_apply, LinearMap.baseChange_tmul]
-      change Ew (rK k) (rM.liftBaseChange B (b ⊗ₜ m)) = rN.liftBaseChange B (b ⊗ₜ Ez k m)
+      show Ew (rK k) (rM.liftBaseChange B (b ⊗ₜ m)) = rN.liftBaseChange B (b ⊗ₜ Ez k m)
       rw [LinearMap.liftBaseChange_tmul, LinearMap.liftBaseChange_tmul, map_smul, hc]
     refine LinearMap.ext fun m' ↦ ?_
     obtain ⟨t, rfl⟩ := cF.surjective m'
@@ -78,7 +78,7 @@ theorem bijective_liftBaseChange_of_homEquiv {A B M N KZ Mw Nw KW : Type*} [Comm
   have key : Ew.toLinearMap ∘ₗ rK.liftBaseChange B = Φ.toLinearMap := by
     refine TensorProduct.AlgebraTensorModule.ext fun b k ↦ ?_
     rw [LinearMap.comp_apply, LinearMap.liftBaseChange_tmul, LinearEquiv.coe_coe, map_smul, hk]
-    change _ = (cF.arrowCongr cG) (e1 (b ⊗ₜ Ez k))
+    show _ = (cF.arrowCongr cG) (e1 (b ⊗ₜ Ez k))
     rw [IsBaseChange.equiv_tmul, map_smul]
     rfl
   have hb : Function.Bijective (Ew.toLinearMap ∘ₗ rK.liftBaseChange B) := by
@@ -117,14 +117,14 @@ namespace AlgebraicGeometry.Stack.FlatFppf
 
 universe u w
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 : Stack.AlgebraicStacks.{u, w} B S hS}
 
 /-- The ringed fppf site of an algebraic stack is essentially small. -/
-theorem essentiallySmall_priority : EssentiallySmall.{u} (fppfRingedSite B S hS 𝒳).C :=
+instance (priority := low) : EssentiallySmall.{u} (fppfRingedSite B S hS 𝒳).C :=
   essentiallySmall_obj_algebraicStack B S hS 𝒳
-
-attribute [local instance 100] AlgebraicGeometry.Stack.FlatFppf.essentiallySmall_priority
 
 /-- An object of `𝒳`, read as an object of its ringed fppf site. -/
 abbrev siteObj (z : 𝒳.val.val.obj) : (fppfRingedSite B S hS 𝒳).C := z
@@ -151,7 +151,7 @@ returns the same section. -/
 theorem fRestr_id (z : (fppfRingedSite B S hS 𝒳).C)
     (r : (Oforget (fppfRingedSite B S hS 𝒳).O.obj).obj (op z)) :
     fRestr (fppfRingedSite B S hS 𝒳).O.obj z r (op (Over.mk (𝟙 z))) = r := by
-  change ((Oforget (fppfRingedSite B S hS 𝒳).O.obj).map (𝟙 z).op).hom r = r
+  show ((Oforget (fppfRingedSite B S hS 𝒳).O.obj).map (𝟙 z).op).hom r = r
   rw [op_id, CategoryTheory.Functor.map_id]
   rfl
 
@@ -171,7 +171,7 @@ theorem sheafHomEval_smul (F G : _root_.SheafOfModules.{u} (ambientRingStructure
     (α.app (op (Over.mk (𝟙 (siteObj z))))) m) h
   refine h2.trans ?_
   let := fibredSectionsModule 𝒳.val.isFiberedInGroupoids G z
-  change (show fibredSectionRing B S hS 𝒳.val.val.p z from
+  show (show fibredSectionRing B S hS 𝒳.val.val.p z from
     fRestr (fppfRingedSite B S hS 𝒳).O.obj (siteObj z) r (op (Over.mk (𝟙 (siteObj z))))) •
     sheafHomEval F G z k m = _
   congr 1
@@ -209,14 +209,14 @@ theorem exists_sheafHomEval_eq
   obtain ⟨α, hα⟩ := Stacks.SheafOfModules.FreeSheafification.exists_hom_of_terminal
     (Over.mk (𝟙 z)) (Over.isTerminalMkId z) (F.over z) (F.val.obj (op z))
     (Module.BaseChange.Relations (fibredSectionRing B S hS 𝒳.val.val.p z) (F.val.obj (op z)))
-    (fun i ↦ i) (fun k ↦ k.val) (fun k ↦ k.property)
+    (fun i ↦ i) (fun k ↦ k.1) (fun k ↦ k.2)
     (hgen_over_of_isCartesianBetweenAffines B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids F hF hz)
     (hrel_over_of_isCartesianBetweenAffines B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids F hF hz)
     (G.over z) (fun i ↦ ψ i) (fun k ↦ by
-      change (k.val.sum fun i r ↦ r • ψ i) = 0
-      calc (k.val.sum fun i r ↦ r • ψ i) = ψ (k.val.sum fun i r ↦ r • i) := by
+      show (k.1.sum fun i r ↦ r • ψ i) = 0
+      calc (k.1.sum fun i r ↦ r • ψ i) = ψ (k.1.sum fun i r ↦ r • i) := by
             rw [map_finsuppSum]; exact Finset.sum_congr rfl fun i _ ↦ (ψ.map_smul _ _).symm
-        _ = 0 := by rw [k.property, map_zero])
+        _ = 0 := by rw [k.2, map_zero])
   obtain ⟨k, hk⟩ := (sheafHomEquiv F G z).surjective α.val
   exact ⟨k, fun m ↦ (congrArg (fun β : (restrFun (fppfRingedSite B S hS 𝒳).O.obj
     (siteObj z)).obj F.val ⟶ (restrFun (fppfRingedSite B S hS 𝒳).O.obj (siteObj z)).obj G.val ↦
@@ -393,10 +393,10 @@ theorem isFinitelyPresentedByGlobalSections_restrictedModuleRestrictionAlong_of_
   have haffV : ∀ V : FlatFppf B S hS 𝒵,
       IsAffine ((BigFppfOver.toScheme B S hS).obj (𝒵.val.val.p.obj V.obj)) →
       IsAffine ((p ⋙ BigFppfOver.toScheme B S hS).obj (Fn.obj V)) := fun V hV ↦ by
-    change IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (Fn.obj V)))
+    show IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (Fn.obj V)))
     rw [hpobj V]; exact hV
   have hy₀aff : IsAffine ((p ⋙ BigFppfOver.toScheme B S hS).obj (Fn.obj t)) := by
-    change IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (Fn.obj t)))
+    show IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (Fn.obj t)))
     rw [hpobj t]; exact hyaff
   have hflat : ∀ V : FlatFppf B S hS 𝒵,
       IsAffine ((BigFppfOver.toScheme B S hS).obj (𝒵.val.val.p.obj V.obj)) →
@@ -412,7 +412,7 @@ theorem isFinitelyPresentedByGlobalSections_restrictedModuleRestrictionAlong_of_
     exact Scheme.Hom.flat_appTop _
   let A := fibredSectionRing B S hS p (Fn.obj t)
   have : IsNoetherianRing A := by
-    change IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj (p.obj (Fn.obj t)), ⊤)
+    show IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj (p.obj (Fn.obj t)), ⊤)
     rw [hpobj t]; exact hnoeth
   let := fibredSectionsModule hp K (Fn.obj t)
   have : Module.FinitePresentation A (K.val.obj (op (Fn.obj t))) := hfpK _ hy₀aff inferInstance
@@ -526,7 +526,7 @@ theorem isCoherent_coheratorInternalHom
   have hGc := isCartesianBetweenAffines_of_isQuasicoherentOnSite _ G hG.1.1
   refine (isCoherent_iff_isCoherentModule B S hS 𝒳 h𝒳 _).2 ⟨fun U ↦ ?_⟩
   refine ⟨Σ w : 𝒳.val.val.obj, {g : w ⟶ U // noetherianFlatSieve 𝒳 U g}, fun i ↦ i.1,
-    fun i ↦ i.2.val, ?_, fun i ↦ ?_⟩
+    fun i ↦ i.2.1, ?_, fun i ↦ ?_⟩
   · refine GrothendieckTopology.superset_covering _ ?_ (noetherianFlatSieve_mem 𝒳 h𝒳 U)
     intro Y h hh
     exact ⟨Y, 𝟙 Y, h, Presieve.ofArrows.mk (⟨Y, h, hh⟩ :

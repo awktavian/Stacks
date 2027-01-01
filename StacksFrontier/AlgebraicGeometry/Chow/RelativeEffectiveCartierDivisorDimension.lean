@@ -164,10 +164,11 @@ theorem topologicalKrullDim_irreducibleComponents_of_isEffectiveCartierDivisor
     · intro x z h
       rw [← hdX x, ← hdX z]
       exact dX.step_immediate h
+  have hSober : StacksSober X := stacksSober_iff_t0_and_quasiSober.2 ⟨inferInstance, inferInstance⟩
   have hcomponents : ∀ W : Set D.subscheme, W ∈ irreducibleComponents D.subscheme →
       topologicalKrullDim W = ((n - 1 : ℕ) : WithBot ℕ∞) := by
     intro W hW
-    set ξ : D.subscheme := (genericPoints.ofComponent ⟨W, hW⟩).val with hξdef
+    set ξ : D.subscheme := (genericPoints.ofComponent ⟨W, hW⟩).1 with hξdef
     have hξ : IsGenericPoint ξ W := genericPoints.isGenericPoint_ofComponent ⟨W, hW⟩
     set y : X := D.subschemeι.base ξ with hydef
     have hcoheight : Order.coheight y = (1 : ℕ∞) := by
@@ -177,7 +178,7 @@ theorem topologicalKrullDim_irreducibleComponents_of_isEffectiveCartierDivisor
       exact_mod_cast hcartier
     obtain ⟨A, hA, hyA⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
       (closure ({y} : Set X)) isIrreducible_singleton.closure
-    set η : X := (genericPoints.ofComponent ⟨A, hA⟩).val with hηdef
+    set η : X := (genericPoints.ofComponent ⟨A, hA⟩).1 with hηdef
     have hηA : IsGenericPoint η A := genericPoints.isGenericPoint_ofComponent ⟨A, hA⟩
     have hηy : η ⤳ y := hηA.specializes (hyA (subset_closure rfl))
     set T : IrreducibleCloseds X :=
@@ -208,7 +209,7 @@ theorem topologicalKrullDim_irreducibleComponents_of_isEffectiveCartierDivisor
         rw [← hhead]
         exact Order.length_le_coheight_head
       simpa [hcoheightV] using hlen
-    have hformula := (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction X
+    have hformula := (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction X hSober
       (relativeDimension C.dimensionFunction f) hdDim).2 η y hηy
     rw [hTeq] at hformula
     have hnot : η ≠ y := by
@@ -307,7 +308,7 @@ theorem relativeDimension_of_isRelativeEffectiveCartierDivisor {X Y : Scheme.{u}
   have : JacobsonSpace (Stacks.Chow.fieldChowSituation ↥(Y.residueField s)).S :=
     inferInstanceAs (JacobsonSpace (Spec (.of ↥(Y.residueField s))))
   have : LocallyOfFiniteType (p.fiberToSpecResidueField s) := by
-    change LocallyOfFiniteType (pullback.snd p (Y.fromSpecResidueField s))
+    show LocallyOfFiniteType (pullback.snd p (Y.fromSpecResidueField s))
     infer_instance
   have hdrop := Stacks.Chow.topologicalKrullDim_irreducibleComponents_of_isEffectiveCartierDivisor
     (Stacks.Chow.fieldChowSituation ↥(Y.residueField s))

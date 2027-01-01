@@ -162,7 +162,7 @@ theorem exists_sections_eval_eq_smul_of_affineCover
     intro i j V hVi hVj
     refine (Stacks.SheafOfModules.bijective_smul_eval_of_le_nonvanishingOpen
       (X := Y.toRingedSpace) Mpow[N] (σ i) V (le_trans hVi (le_of_eq (hT i)))).injective ?_
-    change (res[hVi, g i j] * res[hVj, g j i₀]) • (σ i).eval (op V) = _
+    show (res[hVi, g i j] * res[hVj, g j i₀]) • (σ i).eval (op V) = _
     rw [mul_comm, mul_smul, hgres i j V hVi, hgres j i₀ V hVj, hgres i i₀ V hVi]
   -- `c` restricted to the overlap, and the affine extension of it over `T i`
   have hle : ∀ i : ι, Y.basicOpen (g i i₀) ≤ T i₀ := fun i => by
@@ -259,7 +259,7 @@ theorem exists_sections_eval_eq_smul_of_affineCover
     rw [hWg i, sectionMul'_eval, hpow i i₀ V hV E', sectionMulOver_smul_left]
   have hcompat : TopCat.Presheaf.IsCompatible Mpow[(N * E' + N * E)].val.presheaf T Ug := by
     intro i j
-    change Mpow[(N * E' + N * E)].val.map (homOfLE (hIi i j)).op (Ug i)
+    show Mpow[(N * E' + N * E)].val.map (homOfLE (hIi i j)).op (Ug i)
       = Mpow[(N * E' + N * E)].val.map (homOfLE (hIj i j)).op (Ug j)
     rw [hures i _ (hIi i j), hures j _ (hIj i j), hWres i j _ (hIi i j),
       hWfac i _ (hIi i j)]
@@ -277,7 +277,7 @@ theorem exists_sections_eval_eq_smul_of_affineCover
         nonvanishingLocus_sectionPow' M (σ i₀) E' hE'1,
         nonvanishingLocus_sectionPow' M (σ i₀) E hE1, Set.inter_self]
     intro x hx
-    change x ∈ Stacks.SheafOfModules.nonvanishingLocus Mpow[(N * E' + N * E)] _
+    show x ∈ Stacks.SheafOfModules.nonvanishingLocus Mpow[(N * E' + N * E)] _
     rw [hloc]
     exact (hT i₀ ▸ hx : x ∈ NV[N, σ i₀])
   · have hcover : T i₀ ≤ ⨆ i, Y.basicOpen (g i i₀) := by
@@ -343,24 +343,23 @@ theorem exists_affineCover_of_isAmple
     (fun x : Y => ((NV[nn x, ss x] : Opens Y.toRingedSpace.carrier) : Set Y))
     (fun x => (NV[nn x, ss x]).isOpen) fun x _ => Set.mem_iUnion.2 ⟨x, hmem x⟩
   have hNpos : 0 < ∏ x ∈ t, nn x := Finset.prod_pos fun x _ => hnn x
-  have hdvd : ∀ (i : {x : Y // x ∈ t}), nn i.val ∣ ∏ x ∈ t, nn x := fun i =>
-    Finset.dvd_prod_of_mem _ i.property
-  have hq : ∀ (i : {x : Y // x ∈ t}), 1 ≤ (∏ x ∈ t, nn x) / nn i.val := fun i =>
-    (Nat.one_le_div_iff (hnn i.val)).2 (Nat.le_of_dvd hNpos (hdvd i))
+  have hdvd : ∀ (i : {x : Y // x ∈ t}), nn i.1 ∣ ∏ x ∈ t, nn x := fun i =>
+    Finset.dvd_prod_of_mem _ i.2
+  have hq : ∀ (i : {x : Y // x ∈ t}), 1 ≤ (∏ x ∈ t, nn x) / nn i.1 := fun i =>
+    (Nat.one_le_div_iff (hnn i.1)).2 (Nat.le_of_dvd hNpos (hdvd i))
   have hloc : ∀ i : {x : Y // x ∈ t},
       NV[∏ x ∈ t, nn x, sectionsCongr Y.toRingedSpace.presheaf
           (structureSheafRing Y.toRingedSpace).property M (Nat.mul_div_cancel' (hdvd i))
-          (sectionPow' M (ss i.val) ((∏ x ∈ t, nn x) / nn i.val))]
-        = NV[nn i.val, ss i.val] := fun i =>
+          (sectionPow' M (ss i.1) ((∏ x ∈ t, nn x) / nn i.1))]
+        = NV[nn i.1, ss i.1] := fun i =>
     Opens.ext ((nonvanishingLocus_sectionsCongr M _ _).trans
-      (nonvanishingLocus_sectionPow' M (ss i.val) _ (hq i)))
+      (nonvanishingLocus_sectionPow' M (ss i.1) _ (hq i)))
   refine ⟨t, ∏ x ∈ t, nn x, hNpos, fun i =>
     sectionsCongr Y.toRingedSpace.presheaf (structureSheafRing Y.toRingedSpace).property M
-      (Nat.mul_div_cancel' (hdvd i))
-          (sectionPow' M (ss i.val) ((∏ x ∈ t, nn x) / nn i.val)), ?_, ?_⟩
+      (Nat.mul_div_cancel' (hdvd i)) (sectionPow' M (ss i.1) ((∏ x ∈ t, nn x) / nn i.1)), ?_, ?_⟩
   · intro i
     rw [hloc]
-    exact haff i.val
+    exact haff i.1
   · refine Opens.ext (Set.eq_univ_of_univ_subset ?_)
     refine le_trans ht ?_
     rw [Opens.coe_iSup]

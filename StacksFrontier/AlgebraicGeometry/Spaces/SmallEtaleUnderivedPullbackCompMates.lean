@@ -29,9 +29,6 @@ compositor is the degreewise action of `AlgebraicGeometry.RingedToposHom.pullbac
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_smallEtaleRingedToposHom_pushforwardModules
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

@@ -108,7 +108,7 @@ theorem finite_residueField_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z
         CommRingCat.of (X.residueField x) => φ.hom a) (Scheme.residueFieldMap_comp f g x)
   let _ : Module.Finite (Z.residueField (g (f x))) (Y.residueField (f x)) := hg
   let _ : Module.Finite (Y.residueField (f x)) (X.residueField x) := hf
-  change Module.Finite (Z.residueField (g (f x))) (X.residueField x)
+  show Module.Finite (Z.residueField (g (f x))) (X.residueField x)
   exact Module.Finite.trans (Y.residueField (f x)) (X.residueField x)
 
 /-- If the residue field extension of a composite is finite, so is that of the second factor at
@@ -152,7 +152,7 @@ theorem etaleAt_of_etaleAt_generizations_of_ringKrullDim_stalk_eq_two
     (etaleAt_of_etaleAt_outside_closure_of_ringKrullDim_eq_two hA (U.ι ≫ f)
       (⟨x, hxU⟩ : U.toScheme) hn hd ?_)
   intro z hz
-  refine etaleAt_comp_of_etale U.ι f z (hUet z.val z.property fun hcl ↦ hz ?_)
+  refine etaleAt_comp_of_etale U.ι f z (hUet z.1 z.2 fun hcl ↦ hz ?_)
   exact specializes_iff_mem_closure.mp (U.ι.isEmbedding.specializes_iff.mp
     (specializes_iff_mem_closure.mpr hcl))
 
@@ -179,7 +179,7 @@ theorem etaleAt_of_etaleAt_codimensionOne_over_excellent
   obtain ⟨d, hd⟩ :=
     Stacks.ApproximationProperty.exists_natCast_eq_ringKrullDim (X.presheaf.stalk x)
   induction d using Nat.strong_induction_on generalizing A X with
-  | ind d ih =>
+  | h d ih =>
     by_cases hdim : ringKrullDim (X.presheaf.stalk x) = 1
     · exact hetale x (specializes_refl x) hdim
     have hpunctured : ∀ z : X, z ⤳ x → z ≠ x → EtaleAt f z := by
@@ -323,7 +323,7 @@ theorem etaleAt_of_etaleAt_codimensionOne_over_excellent
       have hdnds : dn ≤ ds := by exact_mod_cast hle
       omega
     have hpoint : (n ≫ j₂) x₃ = x₀ := by
-      change j₂ (n x₃) = _
+      show j₂ (n x₃) = _
       rw [hx₃, hx₂]
     have he₃ : EtaleAt (n ≫ f₂) x₃ := by
       refine ih dn hdnd hC (n ≫ f₂) x₃ hn₃
@@ -331,7 +331,7 @@ theorem etaleAt_of_etaleAt_codimensionOne_over_excellent
       intro w hw hdw
       refine etaleAt_normalization_pullback_codimensionOne f₀ q
         (isRegularLocalRing_stalk_spec C) hcomponents x₃ hdim₃ ?_ w hw hdw
-      change ∀ y : (pullback f g : Scheme.{u}), y ⤳ (n ≫ j₂) x₃ →
+      show ∀ y : (pullback f g : Scheme.{u}), y ⤳ (n ≫ j₂) x₃ →
         y ≠ (n ≫ j₂) x₃ → EtaleAt f₀ y
       rw [hpoint]
       exact hpunctured₀
@@ -386,7 +386,7 @@ theorem etaleAt_of_etaleAt_codimensionOne
   obtain ⟨d, hd⟩ :=
     Stacks.ApproximationProperty.exists_natCast_eq_ringKrullDim (X.presheaf.stalk x)
   induction d using Nat.strong_induction_on generalizing X Y with
-  | ind d ih =>
+  | h d ih =>
     by_cases hdim : ringKrullDim (X.presheaf.stalk x) = 1
     · exact hetale x (specializes_refl x) hdim
     have hpunctured : ∀ x' : X, x' ⤳ x → x' ≠ x → EtaleAt f x' := by

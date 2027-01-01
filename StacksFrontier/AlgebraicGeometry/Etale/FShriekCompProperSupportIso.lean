@@ -96,16 +96,16 @@ public theorem finite_setOf_comp_eq_of_isImmersion (h : A ⟶ C) [LocallyOfFinit
       (pullback.snd i (pullback.fst h c) ≫ pullback.snd h c) (IsLocalRing.closedPoint K)).subset
         fun _ _ => Subsingleton.elim _ _)
   have hlift : ∀ e : {e : Spec (.of K) ⟶ A //
-      e ≫ h = c ∧ e (IsLocalRing.closedPoint K) ∈ Set.range i}, e.val ≫ h = 𝟙 _ ≫ c := fun e =>
-    e.property.1.trans (Category.id_comp c).symm
+      e ≫ h = c ∧ e (IsLocalRing.closedPoint K) ∈ Set.range i}, e.1 ≫ h = 𝟙 _ ≫ c := fun e =>
+    e.2.1.trans (Category.id_comp c).symm
   let φ : {e : Spec (.of K) ⟶ A // e ≫ h = c ∧ e (IsLocalRing.closedPoint K) ∈ Set.range i} →
       Set.range (pullback.snd i (pullback.fst h c)) := fun e =>
-    ⟨(hRsq.lift e.val (𝟙 _) (hlift e)) (IsLocalRing.closedPoint K), by
-      obtain ⟨z, hz⟩ := e.property.2
-      have he : (pullback.fst h c) ((hRsq.lift e.val (𝟙 _) (hlift e))
-          (IsLocalRing.closedPoint K)) = e.val (IsLocalRing.closedPoint K) :=
+    ⟨(hRsq.lift e.1 (𝟙 _) (hlift e)) (IsLocalRing.closedPoint K), by
+      obtain ⟨z, hz⟩ := e.2.2
+      have he : (pullback.fst h c) ((hRsq.lift e.1 (𝟙 _) (hlift e))
+          (IsLocalRing.closedPoint K)) = e.1 (IsLocalRing.closedPoint K) :=
         congrArg (fun m => m.base (IsLocalRing.closedPoint K))
-          (hRsq.lift_fst e.val (𝟙 _) (hlift e))
+          (hRsq.lift_fst e.1 (𝟙 _) (hlift e))
       obtain ⟨w, -, hw⟩ := Scheme.Pullback.exists_preimage_pullback (f := i)
         (g := pullback.fst h c) z _ (hz.trans he.symm)
       exact ⟨w, hw⟩⟩
@@ -114,11 +114,11 @@ public theorem finite_setOf_comp_eq_of_isImmersion (h : A ⟶ C) [LocallyOfFinit
   have hinj : Function.Injective φ := by
     intro e₁ e₂ h12
     have heq := ext_of_apply_closedPoint_eq (pullback.snd h c)
-      (hRsq.lift_snd e₁.val (𝟙 _) (hlift e₁))
-      (hRsq.lift_snd e₂.val (𝟙 _) (hlift e₂)) (congrArg Subtype.val h12)
+      (hRsq.lift_snd e₁.1 (𝟙 _) (hlift e₁))
+      (hRsq.lift_snd e₂.1 (𝟙 _) (hlift e₂)) (congrArg Subtype.val h12)
     apply Subtype.ext
-    rw [← hRsq.lift_fst e₁.val (𝟙 _) (hlift e₁),
-      ← hRsq.lift_fst e₂.val (𝟙 _) (hlift e₂), heq]
+    rw [← hRsq.lift_fst e₁.1 (𝟙 _) (hlift e₁),
+      ← hRsq.lift_fst e₂.1 (𝟙 _) (hlift e₂), heq]
   exact Set.finite_coe_iff.mp (Finite.of_injective φ hinj)
 
 /-- A quasi-compact morphism locally of finite type whose residue field extensions are all finite
@@ -131,7 +131,7 @@ public theorem finite_preimage_singleton_of_finite_residueFieldMap (h : A ⟶ C)
     rintro x rfl
     exact (isClosed_asFiber_iff_finite_residueField h x).2 (hres x)
   have : T1Space (h.fiber c) := ⟨fun z => by
-    have hz : h (h.fiberι c z) = c := (h.fiberHomeo c z).property
+    have hz : h (h.fiberι c z) = c := (h.fiberHomeo c z).2
     have H := hcl (h.fiberι c z) hz
     have he : (⟨h.fiberι c z, hz⟩ : h ⁻¹' {c}) = h.fiberHomeo c z := Subtype.ext rfl
     rwa [he, Homeomorph.symm_apply_apply] at H⟩
@@ -187,7 +187,7 @@ variable {B : BigEtaleSite.{u}} {X Y : B.Scheme} (f : X ⟶ Y)
 /-- The image in `V` of a support of `X_V` finite over `V`. -/
 public abbrev finiteSupportImage (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) :
     Set ((SmallEtale.toScheme B Y.obj Y.property).obj V) :=
-  (B.inclusion.map (baseChangeObjProjection B f V)).base '' E.val
+  (B.inclusion.map (baseChangeObjProjection B f V)).base '' E.1
 
 omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The image in `V` of a support finite over `V` is closed. -/
@@ -202,16 +202,12 @@ public theorem isClosed_finiteSupportImage (V : SmallEtale B Y.obj Y.property)
 of their supports. -/
 public theorem supportSection_sum_generator_subset (V : SmallEtale B Y.obj Y.property) {n : ℕ}
     (E : Fin n → FiniteSupport B f V) (a : ∀ i, (finiteSupportDiagram B f F V).obj (E i)) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     supportSection B Y.obj Y.property ((fShriekFunctor.{u, v} B f).obj F) V
         (∑ i, (finiteSupportPushforwardGenerator B f F V (E i) ≫
           (toSheafify (SmallEtale.topology B Y.obj Y.property)
             ((finiteSupportPushforward.{u, max (u + 1) v} B f
               (fun _ => inferInstance)).val.obj F)).app (op V)) (a i)) ⊆
       ⋃ i, finiteSupportImage f V (E i) := by
-  have :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   refine Finset.sum_induction _ (fun z => supportSection B Y.obj Y.property
     ((fShriekFunctor.{u, v} B f).obj F) V z ⊆ ⋃ i, finiteSupportImage f V (E i)) ?_ ?_ ?_
   · exact fun z z' hz hz' => (supportSection_add_subset B Y.obj Y.property _ V z z').trans
@@ -232,8 +228,6 @@ finite over `U`. -/
 public theorem exists_affine_presentation (V : SmallEtale B Y.obj Y.property)
     (t : ((fShriekFunctor.{u, v} B f).obj F).obj.obj (op V))
     (p : (SmallEtale.toScheme B Y.obj Y.property).obj V) :
-    haveI :=
-      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     ∃ (U : SmallEtale B Y.obj Y.property) (j : U ⟶ V)
       (q : (SmallEtale.toScheme B Y.obj Y.property).obj U),
       AlgebraicGeometry.IsAffine ((SmallEtale.toScheme B Y.obj Y.property).obj U) ∧
@@ -245,8 +239,6 @@ public theorem exists_affine_presentation (V : SmallEtale B Y.obj Y.property)
             (toSheafify (SmallEtale.topology B Y.obj Y.property)
               ((finiteSupportPushforward.{u, max (u + 1) v} B f
                 (fun _ => inferInstance)).val.obj F)).app (op U)) (a i) := by
-  have :=
-    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   let J := SmallEtale.topology B Y.obj Y.property
   let P := (finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj F
   have := GrothendieckTopology.preservesSheafification_forget_addCommGrpCat.{max (u + 1) v} J
@@ -260,10 +252,10 @@ public theorem exists_affine_presentation (V : SmallEtale B Y.obj Y.property)
     (geometricPointOfEtalePoint B Y.obj Y.property V p) _
     (Presheaf.imageSieve_mem J (toSheafify J P) (U := op V) t)
     (geometricPointOfEtalePointLift B Y.obj Y.property V p)
-  let u₁ := q₁.val.base default
+  let u₁ := q₁.1.base default
   have hu₁ : (SmallEtale.toScheme B Y.obj Y.property).map j₁ u₁ = p := by
-    have h : (q₁.val ≫ (SmallEtale.toScheme B Y.obj Y.property).map j₁).base default =
-        (geometricPointOfEtalePointLift B Y.obj Y.property V p).val.base default :=
+    have h : (q₁.1 ≫ (SmallEtale.toScheme B Y.obj Y.property).map j₁).base default =
+        (geometricPointOfEtalePointLift B Y.obj Y.property V p).1.base default :=
       congrArg (fun m : (geometricPointOfEtalePoint B Y.obj Y.property V p).source ⟶
         (SmallEtale.toScheme B Y.obj Y.property).obj V => m.base default)
         (congrArg Subtype.val hq₁)
@@ -363,7 +355,7 @@ public theorem isFiniteSupport_properSupportSection (W : SmallEtale B Z.obj Z.pr
   have := locallyOfFiniteType_baseChangeProjection B g W
   let T : Closeds ((SmallEtale.toScheme B Y.obj Y.property).obj (baseChange B g W)) :=
     ⟨_, isClosed_supportSection B Y.obj Y.property _ _ (properSupportSection B g _ W τ)⟩
-  have hP : IsProperOver (B.inclusion.map (pullback.fst W.obj.hom g)) T := τ.property
+  have hP : IsProperOver (B.inclusion.map (pullback.fst W.obj.hom g)) T := τ.2
   refine ⟨_, (Scheme.IdealSheafData.vanishingIdeal T).subschemeι, inferInstance,
     isFinite_of_isProperOver_of_finite_residueFieldMap (B.inclusion.map
       (pullback.fst W.obj.hom g)) T hP fun t ht =>
@@ -406,12 +398,12 @@ neighbourhood `(W, w)` of `s` is the lift of the point of the geometric fibre of
 public theorem exists_fiberPointLift_eq (s : GeometricPoint Z.obj)
     (W : SmallEtale B Z.obj Z.property) (w : (geometricPointFiber B Z.obj Z.property s).obj W)
     (q : s.source ⟶ (SmallEtale.toScheme B Y.obj Y.property).obj (baseChange B g W))
-    (hq : q ≫ B.inclusion.map (pullback.fst W.obj.hom g) = w.val) :
+    (hq : q ≫ B.inclusion.map (pullback.fst W.obj.hom g) = w.1) :
     ∃ y : GeometricFiberPoint B g s, fiberPointLift B g s W w y = q := by
   have hpb := (IsPullback.of_hasPullback W.obj.hom g).map B.inclusion
   refine ⟨⟨q ≫ B.inclusion.map (pullback.snd W.obj.hom g), ?_⟩, ?_⟩
   · exact (Category.assoc _ _ _).trans ((congrArg (q ≫ ·) hpb.w.symm).trans
-      ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hq).trans w.property)))
+      ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hq).trans w.2)))
   · refine hpb.hom_ext ?_ ?_
     · exact (fiberPointLift_comp_fst B g s W w _).trans hq.symm
     · exact fiberPointLift_comp_snd B g s W w _
@@ -434,13 +426,13 @@ public theorem properSupportStalkEval_injective (s : GeometricPoint Z.obj)
   obtain ⟨Zs, i, hi, hfin, hrange⟩ := isFiniteSupport_properSupportSection f g F W t
   have : IsImmersion i := hi
   have : IsFinite (i ≫ π) := hfin
-  have hnot : ∀ z : Zs, (i ≫ π) z ≠ w.val (IsLocalRing.closedPoint s.residueField) := by
+  have hnot : ∀ z : Zs, (i ≫ π) z ≠ w.1 (IsLocalRing.closedPoint s.residueField) := by
     intro z hz
-    obtain ⟨e, he⟩ := exists_comp_eq_of_isFinite s (i ≫ π) w.val z hz
+    obtain ⟨e, he⟩ := exists_comp_eq_of_isFinite s (i ≫ π) w.1 z hz
     obtain ⟨y, hy⟩ := exists_fiberPointLift_eq g s W w (e ≫ i) ((Category.assoc _ _ _).trans he)
     have h0 := h y
     rw [properSupportStalkEval_germ, etaleGerm_eq_zero_iff_mem_zeroOpen] at h0
-    have hmem : (fiberPointElement B g s W w y).val default ∈
+    have hmem : (fiberPointElement B g s W w y).1 default ∈
         supportSection B Y.obj Y.property G (baseChange B g W)
           (properSupportSection B g G W t) := by
       change (fiberPointLift B g s W w y) default ∈ _
@@ -449,9 +441,9 @@ public theorem properSupportStalkEval_injective (s : GeometricPoint Z.obj)
     exact hmem h0
   let W₀ : ((SmallEtale.toScheme B Z.obj Z.property).obj W).Opens :=
     ⟨_, (i ≫ π).isClosedMap.isClosed_range.isOpen_compl⟩
-  have hw : w.val default ∈ (W₀ : Set _) := by
+  have hw : w.1 default ∈ (W₀ : Set _) := by
     rintro ⟨z, hz⟩
-    exact hnot z (hz.trans (congrArg w.val (Subsingleton.elim _ _)))
+    exact hnot z (hz.trans (congrArg w.1 (Subsingleton.elim _ _)))
   let ι₀ := openObjectι B Z.obj Z.property W W₀
   have h0 : ((properSupportFunctor.{u, max (u + 1) v} B g).obj G).obj.map ι₀.op t = 0 := by
     apply Subtype.ext
@@ -494,7 +486,7 @@ public theorem finite_properSupportStalkEval_ne_zero (s : GeometricPoint Z.obj)
   have : IsImmersion i := hi
   have : IsFinite (i ≫ π) := hfin
   refine Set.Finite.of_finite_image (f := fun y => fiberPointLift B g s W w y)
-    ((finite_setOf_comp_eq_of_isImmersion π i w.val).subset ?_) ?_
+    ((finite_setOf_comp_eq_of_isImmersion π i w.1).subset ?_) ?_
   · rintro _ ⟨y, hy, rfl⟩
     refine ⟨fiberPointLift_comp_fst B g s W w y, ?_⟩
     by_contra hn
@@ -524,7 +516,7 @@ public abbrev sepCompShriekStalkMap (s : GeometricPoint Z.obj) :
     ↑(etaleStalk B Z.obj Z.property s ((fShriekFunctor.{u, v} B (f ≫ g)).obj F).obj) →+
       ↑(etaleStalk B Z.obj Z.property s ((properSupportFunctor.{u, max (u + 1) v} B g).obj
         ((fShriekFunctor.{u, v} B f).obj F)).obj) :=
-  (colim.map (Functor.whiskerLeft (Functor.Elements.π
+  (colim.map (Functor.whiskerLeft (CategoryOfElements.π
     (geometricPointFiber B Z.obj Z.property s)).op (sepCompShriekMap B f g F).hom)).hom
 
 /-- The stalk map of `c'` is injective: the stalk decomposition of an element is read off from
@@ -558,7 +550,7 @@ public theorem sepCompShriekStalkMap_surjective (s : GeometricPoint Z.obj) :
   have hfin := finite_properSupportStalkEval_ne_zero f g F s τ
   classical
   let η : fiberStalks.{u, max (u + 1) v} B g s G :=
-    DFinsupp.mk hfin.toFinset fun y => properSupportStalkEval B g G s y.val τ
+    DFinsupp.mk hfin.toFinset fun y => properSupportStalkEval B g G s y.1 τ
   have hη : ∀ y, η y = properSupportStalkEval B g G s y τ := by
     intro y
     by_cases hy : y ∈ hfin.toFinset
@@ -580,7 +572,6 @@ public theorem sepCompShriekStalkMap_surjective (s : GeometricPoint Z.obj) :
 
 /-- `c'` is an isomorphism: it is bijective on every geometric stalk. -/
 public instance isIso_sepCompShriekMap : IsIso (sepCompShriekMap B f g F) := by
-  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
   have : ∀ s : GeometricPoint Z.obj, IsIso (((geometricPointSitePoint B Z.obj Z.property
       s).sheafFiber (A := AddCommGrpCat.{max (u + 1) v})).map (sepCompShriekMap B f g F)) :=
     fun s => (ConcreteCategory.isIso_iff_bijective _).2

@@ -113,19 +113,19 @@ namespace AlgebraicGeometry
 /-- The map to the base inverts the canonical map from the sections of the structure sheaf: a
 function `r` becomes the degree-zero section `r · 1`, whose affine identification is `r`. -/
 theorem reesToBase_sectionRingBaseMap {X : Scheme.{u}} (I : X.IdealSheafData)
-    (U : X.affineOpens) (r : X.ringCatSheaf.obj.obj (op U.val)) :
-    reesToBase I U ((reesSituation I).sectionRingBaseMap U.val r) =
-      (show X.presheaf.obj (op U.val) from r) := by
+    (U : X.affineOpens) (r : X.ringCatSheaf.obj.obj (op U.1)) :
+    reesToBase I U ((reesSituation I).sectionRingBaseMap U.1 r) =
+      (show X.presheaf.obj (op U.1) from r) := by
   let P := (reesAlgebraData I).algebra.piece 0
-  let M := P.val.obj (op U.val)
-  let : Module (X.ringCatSheaf.obj.obj (op U.val)) M := M.isModule
-  rw [show (reesSituation I).sectionRingBaseMap U.val r =
-      DirectSum.of ((reesSituation I).sectionPieces U.val) 0
-        (r • (reesSituation I).algebra.one.eval (op U.val)) from
-    (Stacks.RelativeProj.Situation.sectionRingStructure (reesSituation I)).baseMap_apply U.val r,
+  let M := P.val.obj (op U.1)
+  let : Module (X.ringCatSheaf.obj.obj (op U.1)) M := M.isModule
+  rw [show (reesSituation I).sectionRingBaseMap U.1 r =
+      DirectSum.of ((reesSituation I).sectionPieces U.1) 0
+        (r • (reesSituation I).algebra.one.eval (op U.1)) from
+    (Stacks.RelativeProj.Situation.sectionRingStructure (reesSituation I)).baseMap_apply U.1 r,
     reesToBase_of]
-  change ((reesAlgebraData I).pieceEquiv (0 : ℤ) (by omega) U
-    (r • (reesAlgebraData I).algebra.one.eval (op U.val)) : X.presheaf.obj (.op U.val)) = _
+  show ((reesAlgebraData I).pieceEquiv (0 : ℤ) (by omega) U
+    (r • (reesAlgebraData I).algebra.one.eval (op U.1)) : X.presheaf.obj (.op U.1)) = _
   rw [(reesAlgebraData I).pieceEquiv_smul, (reesAlgebraData I).pieceEquiv_one, mul_one]
 
 /-- **Scheme-theoretic density is inherited by the inverse image along an open immersion.** An
@@ -144,7 +144,7 @@ theorem Scheme.Opens.isSchemeTheoreticallyDense_preimage_of_isOpenImmersion
   intro V
   have hdom : IsSchemeTheoreticallyDominant ((q ''ᵁ V).ι ⁻¹ᵁ U).ι := hU (q ''ᵁ V)
   have hpre : V.ι ⁻¹ᵁ (q ⁻¹ᵁ U) = (q.isoImage V).hom ⁻¹ᵁ ((q ''ᵁ V).ι ⁻¹ᵁ U) := by
-    change (V.ι ≫ q) ⁻¹ᵁ U = ((q.isoImage V).hom ≫ (q ''ᵁ V).ι) ⁻¹ᵁ U
+    show (V.ι ≫ q) ⁻¹ᵁ U = ((q.isoImage V).hom ≫ (q ''ᵁ V).ι) ⁻¹ᵁ U
     rw [Scheme.Hom.isoImage_hom_ι]
   rw [hpre]
   have hrestr : ((q.isoImage V).hom ⁻¹ᵁ ((q ''ᵁ V).ι ⁻¹ᵁ U)).ι =
@@ -163,52 +163,51 @@ variable (s : Situation.{u}) (U : s.base.affineOpens) {W : Scheme.{u}}
 /-- The degree-zero part of a ring map out of the graded ring of local sections is the ring map
 `Γ(S, U) ⟶ Γ(W, ⊤)` obtained by precomposing with
 `Stacks.RelativeProj.Situation.sectionRingBaseMap`. -/
-theorem sectionRingZeroMap_comp_ofHom (w : W ⟶ U.val.toScheme)
-    (ψ : s.sectionRing U.val →+* Γ(W, ⊤))
-    (hzero : ∀ r, ψ (s.sectionRingBaseMap U.val r) =
-      Stacks.Blowup.specHomRingHom (w ≫ U.property.isoSpec.hom) r) :
-    s.sectionRingZeroMap U.val ≫
+theorem sectionRingZeroMap_comp_ofHom (w : W ⟶ U.1.toScheme)
+    (ψ : s.sectionRing U.1 →+* Γ(W, ⊤))
+    (hzero : ∀ r, ψ (s.sectionRingBaseMap U.1 r) =
+      Stacks.Blowup.specHomRingHom (w ≫ U.2.isoSpec.hom) r) :
+    s.sectionRingZeroMap U.1 ≫
         CommRingCat.ofHom
-          (ψ.comp (algebraMap (↥(s.sectionRingGrading U.val 0)) (s.sectionRing U.val))) =
-      CommRingCat.ofHom (Stacks.Blowup.specHomRingHom (w ≫ U.property.isoSpec.hom)) := by
+          (ψ.comp (algebraMap (↥(s.sectionRingGrading U.1 0)) (s.sectionRing U.1))) =
+      CommRingCat.ofHom (Stacks.Blowup.specHomRingHom (w ≫ U.2.isoSpec.hom)) := by
   apply CommRingCat.hom_ext
   apply RingHom.ext
   intro r
-  change ψ (algebraMap (↥(s.sectionRingGrading U.val 0)) (s.sectionRing U.val)
-    (GradedRing.projZeroRingHom' (s.sectionRingGrading U.val) (s.sectionRingBaseMap U.val r))) = _
-  rw [show GradedRing.projZeroRingHom' (s.sectionRingGrading U.val) (s.sectionRingBaseMap U.val r) =
-      ⟨s.sectionRingBaseMap U.val r, sectionRingBaseMap_mem_zero s U.val r⟩ from
-    GradedRing.projZeroRingHom'_apply_coe _ ⟨_, sectionRingBaseMap_mem_zero s U.val r⟩]
+  show ψ (algebraMap (↥(s.sectionRingGrading U.1 0)) (s.sectionRing U.1)
+    (GradedRing.projZeroRingHom' (s.sectionRingGrading U.1) (s.sectionRingBaseMap U.1 r))) = _
+  rw [show GradedRing.projZeroRingHom' (s.sectionRingGrading U.1) (s.sectionRingBaseMap U.1 r) =
+      ⟨s.sectionRingBaseMap U.1 r, sectionRingBaseMap_mem_zero s U.1 r⟩ from
+    GradedRing.projZeroRingHom'_apply_coe _ ⟨_, sectionRingBaseMap_mem_zero s U.1 r⟩]
   exact hzero r
 
 /-- The morphism into the chart built from a ring map is a morphism over the affine open: the
 composite with the chart's structure morphism is the morphism the ring map came from. -/
-theorem fromOfGlobalSections_comp_projInclusionToOpen (w : W ⟶ U.val.toScheme)
-    (ψ : s.sectionRing U.val →+* Γ(W, ⊤))
-    (hψ : (HomogeneousIdeal.irrelevant (s.sectionRingGrading U.val)).toIdeal.map ψ = ⊤)
-    (hzero : ∀ r, ψ (s.sectionRingBaseMap U.val r) =
-      Stacks.Blowup.specHomRingHom (w ≫ U.property.isoSpec.hom) r) :
-    AlgebraicGeometry.Proj.fromOfGlobalSections (s.sectionRingGrading U.val) ψ hψ ≫
-        projInclusionToOpen s U.val U.property = w := by
-  have h1 : AlgebraicGeometry.Proj.fromOfGlobalSections (s.sectionRingGrading U.val) ψ hψ ≫
-      AlgebraicGeometry.Proj.toSpecZero (s.sectionRingGrading U.val) ≫
-        Spec.map (s.sectionRingZeroMap U.val) =
+theorem fromOfGlobalSections_comp_projInclusionToOpen (w : W ⟶ U.1.toScheme)
+    (ψ : s.sectionRing U.1 →+* Γ(W, ⊤))
+    (hψ : (HomogeneousIdeal.irrelevant (s.sectionRingGrading U.1)).toIdeal.map ψ = ⊤)
+    (hzero : ∀ r, ψ (s.sectionRingBaseMap U.1 r) =
+      Stacks.Blowup.specHomRingHom (w ≫ U.2.isoSpec.hom) r) :
+    AlgebraicGeometry.Proj.fromOfGlobalSections (s.sectionRingGrading U.1) ψ hψ ≫
+        projInclusionToOpen s U.1 U.2 = w := by
+  have h1 : AlgebraicGeometry.Proj.fromOfGlobalSections (s.sectionRingGrading U.1) ψ hψ ≫
+      AlgebraicGeometry.Proj.toSpecZero (s.sectionRingGrading U.1) ≫
+        Spec.map (s.sectionRingZeroMap U.1) =
       W.toSpecΓ ≫
         Spec.map (CommRingCat.ofHom
-          (Stacks.Blowup.specHomRingHom (w ≫ U.property.isoSpec.hom))) := by
+          (Stacks.Blowup.specHomRingHom (w ≫ U.2.isoSpec.hom))) := by
     rw [← Category.assoc, AlgebraicGeometry.Proj.fromOfGlobalSections_toSpecZero,
       Category.assoc, ← Spec.map_comp, sectionRingZeroMap_comp_ofHom s U w ψ hzero]
-  calc AlgebraicGeometry.Proj.fromOfGlobalSections (s.sectionRingGrading U.val) ψ hψ ≫
-        projInclusionToOpen s U.val U.property
-      = (AlgebraicGeometry.Proj.fromOfGlobalSections (s.sectionRingGrading U.val) ψ hψ ≫
-          AlgebraicGeometry.Proj.toSpecZero (s.sectionRingGrading U.val) ≫
-            Spec.map (s.sectionRingZeroMap U.val)) ≫ U.property.isoSpec.inv := by
+  calc AlgebraicGeometry.Proj.fromOfGlobalSections (s.sectionRingGrading U.1) ψ hψ ≫
+        projInclusionToOpen s U.1 U.2
+      = (AlgebraicGeometry.Proj.fromOfGlobalSections (s.sectionRingGrading U.1) ψ hψ ≫
+          AlgebraicGeometry.Proj.toSpecZero (s.sectionRingGrading U.1) ≫
+            Spec.map (s.sectionRingZeroMap U.1)) ≫ U.2.isoSpec.inv := by
         simp only [projInclusionToOpen, Category.assoc]
     _ = (W.toSpecΓ ≫ Spec.map (CommRingCat.ofHom
-          (Stacks.Blowup.specHomRingHom (w ≫ U.property.isoSpec.hom)))) ≫
-              U.property.isoSpec.inv := by
+          (Stacks.Blowup.specHomRingHom (w ≫ U.2.isoSpec.hom)))) ≫ U.2.isoSpec.inv := by
         rw [h1]
-    _ = (w ≫ U.property.isoSpec.hom) ≫ U.property.isoSpec.inv := by
+    _ = (w ≫ U.2.isoSpec.hom) ≫ U.2.isoSpec.inv := by
         rw [Stacks.Blowup.toSpecΓ_comp_specMap_specHomRingHom]
     _ = w := by simp
 
@@ -222,13 +221,13 @@ and whose image of the irrelevant ideal is the unit ideal, define a morphism
 This is the piece of the universal property of relative `Proj` (Constructions, Section 01NS)
 that the universal property of blowing up uses, with the twist of the source's triple
 `(1, f, ψ)` taken to be trivial. -/
-theorem exists_hom_relativeProj_of_sectionRingHom (w : W ⟶ U.val.toScheme)
-    (ψ : s.sectionRing U.val →+* Γ(W, ⊤))
-    (hψ : (HomogeneousIdeal.irrelevant (s.sectionRingGrading U.val)).toIdeal.map ψ = ⊤)
-    (hzero : ∀ r, ψ (s.sectionRingBaseMap U.val r) =
-      Stacks.Blowup.specHomRingHom (w ≫ U.property.isoSpec.hom) r) :
-    ∃ g : W ⟶ relativeProj s, g ≫ relativeProjToBase s = w ≫ U.val.ι := by
-  refine ⟨AlgebraicGeometry.Proj.fromOfGlobalSections (s.sectionRingGrading U.val) ψ hψ ≫
+theorem exists_hom_relativeProj_of_sectionRingHom (w : W ⟶ U.1.toScheme)
+    (ψ : s.sectionRing U.1 →+* Γ(W, ⊤))
+    (hψ : (HomogeneousIdeal.irrelevant (s.sectionRingGrading U.1)).toIdeal.map ψ = ⊤)
+    (hzero : ∀ r, ψ (s.sectionRingBaseMap U.1 r) =
+      Stacks.Blowup.specHomRingHom (w ≫ U.2.isoSpec.hom) r) :
+    ∃ g : W ⟶ relativeProj s, g ≫ relativeProjToBase s = w ≫ U.1.ι := by
+  refine ⟨AlgebraicGeometry.Proj.fromOfGlobalSections (s.sectionRingGrading U.1) ψ hψ ≫
     relativeProjChart s U, ?_⟩
   rw [Category.assoc, (relativeProjChart_isPullback s U).w, ← Category.assoc,
     fromOfGlobalSections_comp_projInclusionToOpen s U w ψ hψ hzero]
@@ -242,7 +241,7 @@ namespace Stacks.Blowup
 theorem specHomRingHom_comp_isoSpec_hom {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
     {W : Scheme.{u}} (w : W ⟶ U.toScheme) :
     specHomRingHom (w ≫ hU.isoSpec.hom) = (U.topIso.inv ≫ w.appTop).hom := by
-  change (CommRingCat.Hom.hom ((Scheme.ΓSpecIso Γ(X, U)).inv ≫ (w ≫ hU.isoSpec.hom).appTop)) = _
+  show (CommRingCat.Hom.hom ((Scheme.ΓSpecIso Γ(X, U)).inv ≫ (w ≫ hU.isoSpec.hom).appTop)) = _
   rw [Scheme.Hom.comp_appTop, hU.isoSpec_hom_appTop, ← Category.assoc, ← Category.assoc,
     Iso.inv_hom_id, Category.id_comp]
 
@@ -254,22 +253,21 @@ sections. -/
 theorem ideal_map_specHomRingHom_resLE {X Y : Scheme.{u}} (I : X.IdealSheafData) (f : Y ⟶ X)
     (U : X.affineOpens) (V : Y.affineOpens) (hVU : (V : Y.Opens) ≤ f ⁻¹ᵁ (U : X.Opens)) :
     (I.ideal U).map
-        (specHomRingHom (f.resLE (U : X.Opens) (V : Y.Opens) hVU ≫ U.property.isoSpec.hom)) =
+        (specHomRingHom (f.resLE (U : X.Opens) (V : Y.Opens) hVU ≫ U.2.isoSpec.hom)) =
       ((I.comap f).ideal V).map (V : Y.Opens).topIso.inv.hom := by
-  have hUaff : IsAffine (U : X.Opens).toScheme := U.property
-  have hVaff : IsAffine (V : Y.Opens).toScheme := V.property
-  have hbridge : specHomRingHom (f.resLE (U : X.Opens) (V : Y.Opens) hVU ≫ U.property.isoSpec.hom) =
+  have hUaff : IsAffine (U : X.Opens).toScheme := U.2
+  have hVaff : IsAffine (V : Y.Opens).toScheme := V.2
+  have hbridge : specHomRingHom (f.resLE (U : X.Opens) (V : Y.Opens) hVU ≫ U.2.isoSpec.hom) =
       ((U : X.Opens).topIso.inv ≫ (f.resLE (U : X.Opens) (V : Y.Opens) hVU).appTop).hom :=
-    specHomRingHom_comp_isoSpec_hom U.property _
+    specHomRingHom_comp_isoSpec_hom U.2 _
   rw [hbridge]
   set w := f.resLE (U : X.Opens) (V : Y.Opens) hVU with hw
   have hcomap : (I.comap (U : X.Opens).ι).comap w = (I.comap f).comap (V : Y.Opens).ι := by
     rw [← Scheme.IdealSheafData.comap_comp, ← Scheme.IdealSheafData.comap_comp, hw,
       Scheme.Hom.resLE_comp_ι]
   have h1 := Stacks.IdealSheaf.ideal_comap_top_of_isAffine (I.comap (U : X.Opens).ι) w
-  have h2 :=
-      Stacks.IdealSheaf.ideal_comap_ι_top I U.property (isAffineOpen_top (U : X.Opens).toScheme)
-  have h3 := Stacks.IdealSheaf.ideal_comap_ι_top (I.comap f) V.property
+  have h2 := Stacks.IdealSheaf.ideal_comap_ι_top I U.2 (isAffineOpen_top (U : X.Opens).toScheme)
+  have h3 := Stacks.IdealSheaf.ideal_comap_ι_top (I.comap f) V.2
     (isAffineOpen_top (V : Y.Opens).toScheme)
   rw [CommRingCat.hom_comp, ← Ideal.map_map, ← h2, ← h1,
     congrArg (fun K : (V : Y.Opens).toScheme.IdealSheafData =>
@@ -298,7 +296,7 @@ theorem exists_affineOpens_ideal_eq_span_le {Y : Scheme.{u}} (J : Y.IdealSheafDa
     Y.isBasis_affineOpens.exists_subset_of_mem_open
       (show y ∈ (V₀ : Set Y) ∩ (O : Set Y) from ⟨hyV₀, hyO⟩)
       (V₀.isOpen.inter O.isOpen)
-  have hVV₀ : (⟨V, hV⟩ : Y.affineOpens).val ≤ V₀ := fun z hz => (hVsub hz).1
+  have hVV₀ : (⟨V, hV⟩ : Y.affineOpens).1 ≤ V₀ := fun z hz => (hVsub hz).1
   have hinj := Stacks.Divisors.injective_mul_res hV₀ hg₀ V hVV₀
   refine ⟨⟨V, hV⟩, hyV, fun z hz => (hVsub hz).2,
     (Y.presheaf.map (homOfLE hVV₀).op).hom g₀, ?_, ?_⟩
@@ -332,7 +330,7 @@ theorem isEffectiveCartierDivisor_comap_of_isOpenImmersion {T W : Scheme.{u}}
   have haff : IsAffineOpen (q ⁻¹ᵁ (V : T.Opens)) := by
     refine q.isAffineOpen_iff_of_isOpenImmersion.mp ?_
     rw [himg]
-    exact V.property
+    exact V.2
   have hres : IsIso (T.presheaf.map (homOfLE himg.le).op) := by
     have he : (homOfLE himg.le).op = eqToHom (by rw [himg]) := Subsingleton.elim _ _
     rw [he, eqToHom_map]
@@ -365,15 +363,15 @@ algebra is a section of `ℐⁿ`, whose image is therefore divisible by `tⁿ`
 (`AlgebraicGeometry.reesToBase_degreeOne`), which is why the irrelevant ideal maps onto the
 unit ideal. -/
 theorem exists_hom_blowUp_of_ideal_eq_span {X : Scheme.{u}} (I : X.IdealSheafData)
-    (U : X.affineOpens) {W : Scheme.{u}} (w : W ⟶ U.val.toScheme) (t : Γ(W, ⊤))
+    (U : X.affineOpens) {W : Scheme.{u}} (w : W ⟶ U.1.toScheme) (t : Γ(W, ⊤))
     (ht : t ∈ nonZeroDivisors Γ(W, ⊤))
-    (hIt : (I.ideal U).map (specHomRingHom (w ≫ U.property.isoSpec.hom)) = Ideal.span {t}) :
+    (hIt : (I.ideal U).map (specHomRingHom (w ≫ U.2.isoSpec.hom)) = Ideal.span {t}) :
     ∃ g : W ⟶ AlgebraicGeometry.blowUp I,
-      g ≫ AlgebraicGeometry.blowUpToBase I = w ≫ U.val.ι := by
-  set θ := specHomRingHom (w ≫ U.property.isoSpec.hom) with hθ
+      g ≫ AlgebraicGeometry.blowUpToBase I = w ≫ U.1.ι := by
+  set θ := specHomRingHom (w ≫ U.2.isoSpec.hom) with hθ
   set χ := θ.comp (AlgebraicGeometry.reesToBase I U) with hχ
-  have hdiv : ∀ (n : ℕ) (x : (AlgebraicGeometry.reesSituation I).sectionRing U.val),
-      x ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.val n →
+  have hdiv : ∀ (n : ℕ) (x : (AlgebraicGeometry.reesSituation I).sectionRing U.1),
+      x ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.1 n →
       ∃ c : Γ(W, ⊤), χ x = t ^ n * c := by
     intro n x hx
     have h1 : AlgebraicGeometry.reesToBase I U x ∈ (I.ideal U) ^ n :=
@@ -383,13 +381,13 @@ theorem exists_hom_blowUp_of_ideal_eq_span {X : Scheme.{u}} (I : X.IdealSheafDat
     obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp h2
     exact ⟨c, by rw [← hc, mul_comm]⟩
   have hgen : t ∈ Ideal.span {b : Γ(W, ⊤) | ∃ n : ℕ, 0 < n ∧
-      ∃ x ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.val n, χ x = b} := by
+      ∃ x ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.1 n, χ x = b} := by
     have hle : (I.ideal U).map θ ≤ Ideal.span {b : Γ(W, ⊤) | ∃ n : ℕ, 0 < n ∧
-        ∃ x ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.val n, χ x = b} := by
+        ∃ x ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.1 n, χ x = b} := by
       refine Ideal.map_le_iff_le_comap.mpr fun a ha => Ideal.subset_span ?_
-      refine ⟨1, one_pos, (AlgebraicGeometry.reesDegreeOne I U ⟨a, ha⟩).val,
-        (AlgebraicGeometry.reesDegreeOne I U ⟨a, ha⟩).property, ?_⟩
-      change θ (AlgebraicGeometry.reesToBase I U _) = θ a
+      refine ⟨1, one_pos, (AlgebraicGeometry.reesDegreeOne I U ⟨a, ha⟩).1,
+        (AlgebraicGeometry.reesDegreeOne I U ⟨a, ha⟩).2, ?_⟩
+      show θ (AlgebraicGeometry.reesToBase I U _) = θ a
       rw [AlgebraicGeometry.reesToBase_degreeOne]
     exact hle (hIt ▸ Ideal.mem_span_singleton_self t)
   refine Stacks.RelativeProj.Situation.exists_hom_relativeProj_of_sectionRingHom
@@ -399,8 +397,8 @@ theorem exists_hom_blowUp_of_ideal_eq_span {X : Scheme.{u}} (I : X.IdealSheafDat
   intro r
   rw [Stacks.GradedRing.divide_of_mem_zero _ χ t hdiv ht
     (Stacks.RelativeProj.Situation.sectionRingBaseMap_mem_zero
-      (AlgebraicGeometry.reesSituation I) U.val r)]
-  change θ (AlgebraicGeometry.reesToBase I U _) = θ r
+      (AlgebraicGeometry.reesSituation I) U.1 r)]
+  show θ (AlgebraicGeometry.reesToBase I U _) = θ r
   rw [AlgebraicGeometry.reesToBase_sectionRingBaseMap]
 
 /-- **The existence half of Stacks tag 0806 for the blowup of an arbitrary scheme in a

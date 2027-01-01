@@ -74,10 +74,10 @@ private lemma subfunctor_le_of_preimage_le_of_isLocallySurjective
   apply J.superset_covering ?_ (Presheaf.imageSieve_mem J q x)
   rintro V f ⟨y, hy⟩
   have hyA : y ∈ (A.preimage q).obj (op V) := by
-    change q.app (op V) y ∈ A.obj (op V)
+    show q.app (op V) y ∈ A.obj (op V)
     rw [hy]
     exact A.map f.op hx
-  change F.map f.op x ∈ A'.obj (op V)
+  show F.map f.op x ∈ A'.obj (op V)
   rw [← hy]
   exact hpre _ hyA
 
@@ -137,7 +137,7 @@ private lemma preimage_eq_of_openRangeCode_eq (B : BigFppfSite.{u}) (S : Scheme.
   apply Subfunctor.ext
   funext V
   ext x
-  change g.app V x ∈ A.obj V ↔ g.app V x ∈ A'.obj V
+  show g.app V x ∈ A.obj V ↔ g.app V x ∈ A'.obj V
   have factor_iff (W : BigFppfOver B S hS) (A : Subfunctor F)
       (hA : IsOpenImmersion B S hS A.ι) (z : (W ⟶ U)) :
       g.app (op W) z ∈ A.obj (op W) ↔
@@ -151,7 +151,7 @@ private lemma preimage_eq_of_openRangeCode_eq (B : BigFppfSite.{u}) (S : Scheme.
       have hcomm : α ≫ A.ι = yoneda.map z ≫ g := by
         apply yonedaEquiv.injective
         rw [yonedaEquiv_comp]
-        change (yonedaEquiv α).val = g.app (op W) (yonedaEquiv (yoneda.map z))
+        show (yonedaEquiv α).val = g.app (op W) (yonedaEquiv (yoneda.map z))
         have hα : yonedaEquiv α = (⟨g.app (op W) z, hz⟩ : A.toFunctor.obj (op W)) :=
           Equiv.apply_symm_apply yonedaEquiv _
         rw [hα, yonedaEquiv_yoneda_map]
@@ -174,12 +174,12 @@ private lemma preimage_eq_of_openRangeCode_eq (B : BigFppfSite.{u}) (S : Scheme.
       let l₀ := B.inclusion.preimage lScheme
       have hl₀ : B.inclusion.map l₀ = lScheme := B.inclusion.map_preimage _
       have hPover : q.map P ≫ B.inclusion.map U.hom = B.inclusion.map R.hom := by
-        change B.inclusion.map (P.left ≫ U.hom) = B.inclusion.map R.hom
+        show B.inclusion.map (P.left ≫ U.hom) = B.inclusion.map R.hom
         exact congrArg B.inclusion.map (Over.w P)
       let l : W ⟶ R := Over.homMk l₀ (by
         apply B.inclusion.map_injective
         rw [B.inclusion.map_comp, hl₀, ← hPover, reassoc_of% hlScheme]
-        change B.inclusion.map z.left ≫ B.inclusion.map U.hom = B.inclusion.map W.hom
+        show B.inclusion.map z.left ≫ B.inclusion.map U.hom = B.inclusion.map W.hom
         exact congrArg B.inclusion.map (Over.w z))
       have hl : q.map l = lScheme := by simpa [q, l] using hl₀
       have hfac : l ≫ P = z := q.map_injective <| by rwa [Functor.map_comp, hl]
@@ -206,17 +206,15 @@ private lemma small_openSubspaceSubfunctors (B : BigFppfSite.{u}) (S : Scheme.{u
   obtain ⟨U, a, ha, he⟩ := hF.exists_atlas
   have hls := isLocallySurjective_of_isAlgebraicSpace B S hS hF a ha he
   apply small_of_injective (f := fun A : {A : Subfunctor F // IsOpenSubspace B S hS A} =>
-    openRangeCode B S hS A.val A.property.2 a)
+    openRangeCode B S hS A.1 A.2.2 a)
   intro A A' hAA'
   apply Subtype.ext
-  have hpre : A.val.preimage a = A'.val.preimage a :=
-    preimage_eq_of_openRangeCode_eq B S hS A.property.2 A'.property.2 a hAA'
+  have hpre : A.1.preimage a = A'.1.preimage a :=
+    preimage_eq_of_openRangeCode_eq B S hS A.2.2 A'.2.2 a hAA'
   exact le_antisymm
-    (subfunctor_le_of_preimage_le_of_isLocallySurjective A.val A'.val hF.isSheaf
-        A'.property.1.isSheaf a
+    (subfunctor_le_of_preimage_le_of_isLocallySurjective A.1 A'.1 hF.isSheaf A'.2.1.isSheaf a
       hls hpre.le)
-    (subfunctor_le_of_preimage_le_of_isLocallySurjective A'.val A.val hF.isSheaf
-        A.property.1.isSheaf a
+    (subfunctor_le_of_preimage_le_of_isLocallySurjective A'.1 A.1 hF.isSheaf A.2.1.isSheaf a
       hls hpre.ge)
 
 -- `AlgebraicGeometry.Space.isFinite_of_isPullback` is NOT declared here. It is Stacks

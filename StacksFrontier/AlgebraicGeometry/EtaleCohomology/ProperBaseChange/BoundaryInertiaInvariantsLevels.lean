@@ -106,10 +106,10 @@ underlying morphism `α`. -/
 theorem GeometricPoint.sourceAutElement_hom_eq_finiteEtaleFiberMap {S : Scheme.{u}}
     [ConnectedSpace S] (z : GeometricPoint S) (α : z.source ≅ z.source)
     (hα : α.hom ≫ z.hom = z.hom) (a : GeometricPoint.Hom z z) (ha : a.hom = α.hom) :
-    (z.sourceAutElement α hα).asIso.hom = finiteEtaleFiberMap a := by
+    (z.sourceAutElement α hα).hom = finiteEtaleFiberMap a := by
   ext V q
   apply Subtype.ext
-  change α.hom ≫ q.val = a.hom ≫ q.val
+  show α.hom ≫ q.1 = a.hom ≫ q.1
   rw [ha]
 
 /-- An automorphism of the source of a geometric point that fixes the geometric point also fixes
@@ -117,7 +117,7 @@ its image under any morphism. -/
 private theorem GeometricPoint.comp_map_hom_of_comp_hom {X Y : Scheme.{u}} (t : GeometricPoint X)
     (f : X ⟶ Y) (α : t.source ≅ t.source) (hαt : α.hom ≫ t.hom = t.hom) :
     α.hom ≫ (t.map f).hom = (t.map f).hom := by
-  change α.hom ≫ t.hom ≫ f = t.hom ≫ f
+  show α.hom ≫ t.hom ≫ f = t.hom ≫ f
   rw [← Category.assoc, hαt]
 
 end Generic
@@ -127,21 +127,21 @@ section Level
 open AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : GeometricPoint S)
-  (B' : BigEtaleSite.{u}) (U : B'.Scheme) [ConnectedSpace U.obj] (x : GeometricPoint U.obj)
-  (j : U.obj ⟶ S)
+  (B' : BigEtaleSite.{u}) (U : B'.Scheme) [ConnectedSpace U.1] (x : GeometricPoint U.1)
+  (j : U.1 ⟶ S)
   (K : Type u) [Field K] (e : pullback j (strictHenselizationToBase B S hS s) ≅ Spec (.of K))
   (hK : B'.Contains (Spec (.of K))) (g : B'.obj (Spec (.of K)) hK ⟶ U)
   (hg : B'.inclusion.map g = e.inv ≫ pullback.fst j (strictHenselizationToBase B S hS s))
   (t : GeometricPoint (Spec (.of K)))
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
-  (ρ : EtaleFundamentalGroup U.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
-  (p : finiteEtaleFiberFunctor (X := U.obj) (t.map (B'.inclusion.map g)) ≅
+  (ρ : EtaleFundamentalGroup U.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
+  (p : finiteEtaleFiberFunctor (X := U.1) (t.map (B'.inclusion.map g)) ≅
     finiteEtaleFiberFunctor x) (k : ℕ)
 
 /-- The `k`-th level of `ℱ_ρ`, read on Mathlib's small étale site of `U`. -/
 abbrev representationLevelSheafMathlib :
-    Sheaf U.obj.smallEtaleTopology (ModuleCat.{u + 1} (ZMod (ℓ ^ k))) :=
-  (SmallEtale.sheafEquiv B' U.obj U.property (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).functor.obj
+    Sheaf U.1.smallEtaleTopology (ModuleCat.{u + 1} (ZMod (ℓ ^ k))) :=
+  (SmallEtale.sheafEquiv B' U.1 U.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).functor.obj
     (representationLevelSheaf B' U x
       (canonicalFiniteLocallyConstantAbelianSheafEquivalence B' U x) ρ hρ k)
 
@@ -151,14 +151,13 @@ def representationLevelPointStalkIso :
     (pointStalkAb B' U K hK g t (ZMod (ℓ ^ k))).obj
         (representationLevelSheafMathlib B' U x ρ hρ k) ≅
       (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ k))) AddCommGrpCat.{u + 1}).obj
-        (etaleStalk B' U.obj U.property (t.map (B'.inclusion.map g))
-            (representationLevelSheaf B' U x
+        (etaleStalk B' U.1 U.2 (t.map (B'.inclusion.map g)) (representationLevelSheaf B' U x
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B' U x) ρ hρ k).obj) :=
   (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ k))) AddCommGrpCat.{u + 1}).mapIso
-    ((etaleStalkPresheafFunctor B' U.obj U.property (t.map (B'.inclusion.map g))
+    ((etaleStalkPresheafFunctor B' U.1 U.2 (t.map (B'.inclusion.map g))
       (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).mapIso
       ((sheafToPresheaf _ _).mapIso
-        ((SmallEtale.sheafEquiv B' U.obj U.property (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).unitIso.app
+        ((SmallEtale.sheafEquiv B' U.1 U.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).unitIso.app
           (representationLevelSheaf B' U x
             (canonicalFiniteLocallyConstantAbelianSheafEquivalence B' U x) ρ hρ k)).symm))
 
@@ -176,23 +175,22 @@ map along an endomorphism `a` of `g(t̄)` whose action on the fibre functor is `
 `ρ mod ℓ^k` of the element of `π₁(U, x̄)` that `p` transports `σ` to. -/
 theorem representationLevelPointStalkTrivialization_geometricPointStalkMap
     (a : GeometricPoint.Hom (t.map (B'.inclusion.map g)) (t.map (B'.inclusion.map g)))
-    (σ : EtaleFundamentalGroup U.obj (t.map (B'.inclusion.map g)))
-    (hσ : σ.asIso.hom = finiteEtaleFiberMap a)
+    (σ : EtaleFundamentalGroup U.1 (t.map (B'.inclusion.map g)))
+    (hσ : σ.hom = finiteEtaleFiberMap a)
     (w : (pointStalkAb B' U K hK g t (ZMod (ℓ ^ k))).obj
       (representationLevelSheafMathlib B' U x ρ hρ k)) :
     (ConcreteCategory.hom (representationLevelPointStalkTrivialization B' U x K hK g t ρ hρ p k).hom
-        (ConcreteCategory.hom ((geometricPointStalkMap B' U.obj U.property a
+        (ConcreteCategory.hom ((geometricPointStalkMap B' U.1 U.2 a
           (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).app
-          ((SmallEtale.sheafEquiv B' U.obj U.property
-              (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).inverse.obj
+          ((SmallEtale.sheafEquiv B' U.1 U.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).inverse.obj
             (representationLevelSheafMathlib B' U x ρ hρ k)).obj) w)).down =
       levelRepresentation ρ k (etaleFundamentalGroupMulEquiv p σ)
         (ConcreteCategory.hom
           (representationLevelPointStalkTrivialization B' U x K hK g t ρ hρ p k).hom w).down := by
-  have h1 := forget₂_etaleStalkPresheafFunctor_map_geometricPointStalkMap B' U.obj U.property a
+  have h1 := forget₂_etaleStalkPresheafFunctor_map_geometricPointStalkMap B' U.1 U.2 a
     (ZMod (ℓ ^ k))
     ((sheafToPresheaf _ _).map
-      ((SmallEtale.sheafEquiv B' U.obj U.property (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).unitIso.app
+      ((SmallEtale.sheafEquiv B' U.1 U.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).unitIso.app
         (representationLevelSheaf B' U x
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B' U x) ρ hρ k)).inv) w
   have h2 := representationLevelStalkIso_geometricPointStalkMap B' U x ρ hρ p a σ hσ k
@@ -240,7 +238,7 @@ theorem mem_range_representationLevelDirectImageStalkHom_iff (ht : t.IsAlgebraic
         (hαt : α.hom ≫ t.hom = t.hom),
         levelRepresentation ρ k
           (etaleFundamentalGroupMulEquiv p
-            (GeometricPoint.sourceAutElement (S := U.obj) (t.map (B'.inclusion.map g)) α (by
+            (GeometricPoint.sourceAutElement (S := U.1) (t.map (B'.inclusion.map g)) α (by
               change α.hom ≫ t.hom ≫ _ = t.hom ≫ _
               rw [← Category.assoc, hαt]))) v.down = v.down := by
   rw [representationLevelDirectImageStalkHom, mem_range_comp_iso_hom_iff,
@@ -249,20 +247,20 @@ theorem mem_range_representationLevelDirectImageStalkHom_iff (ht : t.IsAlgebraic
     forall_congr' fun α => forall_congr' fun hα => forall_congr' fun hαt => ?_
   refine (iso_inv_apply_fixed_iff
     (representationLevelPointStalkTrivialization B' U x K hK g t ρ hρ p k)
-    (ConcreteCategory.hom ((geometricPointStalkMap B' U.obj U.property
+    (ConcreteCategory.hom ((geometricPointStalkMap B' U.1 U.2
       ((⟨α.hom, hαt⟩ : GeometricPoint.Hom t t).mapHom (B'.inclusion.map g))
         (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).app
-      ((SmallEtale.sheafEquiv B' U.obj U.property (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).inverse.obj
+      ((SmallEtale.sheafEquiv B' U.1 U.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))).inverse.obj
         (representationLevelSheafMathlib B' U x ρ hρ k)).obj))
     (fun w => ULift.up (levelRepresentation ρ k (etaleFundamentalGroupMulEquiv p
-      (GeometricPoint.sourceAutElement (S := U.obj) (t.map (B'.inclusion.map g)) α
+      (GeometricPoint.sourceAutElement (S := U.1) (t.map (B'.inclusion.map g)) α
         (GeometricPoint.comp_map_hom_of_comp_hom t _ α hαt))) w.down))
-    (fun w => ULift.ext
+    (fun w => ULift.ext _ _
       (representationLevelPointStalkTrivialization_geometricPointStalkMap B' U x K hK g t ρ hρ p k
-        _ _ (GeometricPoint.sourceAutElement_hom_eq_finiteEtaleFiberMap (S := U.obj)
+        _ _ (GeometricPoint.sourceAutElement_hom_eq_finiteEtaleFiberMap (S := U.1)
           (t.map (B'.inclusion.map g)) α _
           ((⟨α.hom, hαt⟩ : GeometricPoint.Hom t t).mapHom (B'.inclusion.map g)) rfl) w)) v).trans
-    ⟨congrArg ULift.down, ULift.ext⟩
+    ⟨congrArg ULift.down, ULift.ext _ _⟩
 
 end Level
 
@@ -301,15 +299,15 @@ section LAdicBoundary
 open AlgebraicGeometry.SmallEtale Matrix
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : GeometricPoint S)
-  (B' : BigEtaleSite.{u}) (U : B'.Scheme) [ConnectedSpace U.obj] (x : GeometricPoint U.obj)
-  (j : U.obj ⟶ S) [QuasiCompact j] [QuasiSeparated j]
+  (B' : BigEtaleSite.{u}) (U : B'.Scheme) [ConnectedSpace U.1] (x : GeometricPoint U.1)
+  (j : U.1 ⟶ S) [QuasiCompact j] [QuasiSeparated j]
   (K : Type u) [Field K] (e : pullback j (strictHenselizationToBase B S hS s) ≅ Spec (.of K))
   (hK : B'.Contains (Spec (.of K))) (g : B'.obj (Spec (.of K)) hK ⟶ U)
   (hg : B'.inclusion.map g = e.inv ≫ pullback.fst j (strictHenselizationToBase B S hS s))
   (t : GeometricPoint (Spec (.of K)))
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
-  (ρ : EtaleFundamentalGroup U.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
-  (p : finiteEtaleFiberFunctor (X := U.obj) (t.map (B'.inclusion.map g)) ≅
+  (ρ : EtaleFundamentalGroup U.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
+  (p : finiteEtaleFiberFunctor (X := U.1) (t.map (B'.inclusion.map g)) ≅
     finiteEtaleFiberFunctor x)
 
 /-- **`H⁰_loc` of `ℱ_ρ` at a boundary point is the module of inertia invariants of `ℤ_ℓ^r`**
@@ -326,7 +324,7 @@ theorem forall_mulVec_eq_self_iff_forall_mem_range_representationLevelDirectImag
         (α : t.source ≅ t.source) (_ : α.hom = Spec.map (CommRingCat.ofHom τ.toRingHom))
         (hαt : α.hom ≫ t.hom = t.hom),
         ((ρ (etaleFundamentalGroupMulEquiv p
-            (GeometricPoint.sourceAutElement (S := U.obj) (t.map (B'.inclusion.map g)) α (by
+            (GeometricPoint.sourceAutElement (S := U.1) (t.map (B'.inclusion.map g)) α (by
               change α.hom ≫ t.hom ≫ _ = t.hom ≫ _
               rw [← Category.assoc, hαt]))) : GL (Fin r) ℤ_[ℓ]) :
           Matrix (Fin r) (Fin r) ℤ_[ℓ]) *ᵥ v = v) ↔

@@ -29,7 +29,7 @@ variable (c : ContractionSituation B S hS)
   (Z : Set (Space.points B S hS (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u))))
 
 /-- The closed subset `T_Y = Y ∩ Z` of `|Y|`. -/
-noncomputable abbrev imageYT : Set (Space.points B S hS c.imageY.toFunctor) :=
+abbrev imageYT : Set (Space.points B S hS c.imageY.toFunctor) :=
   Space.pointsMap B S hS _ c.imageY.ι ⁻¹' Z
 
 /-- The closed immersion `Y_{/Z} → S_{/Z}`. -/
@@ -85,11 +85,11 @@ theorem isIso_openComplementRestriction_toImageY
   | op V =>
   have hU' : ∀ a : (Space.openSubspaceOfPoints B S hS c.X'
       (Space.pointsMap B S hS c.X' c.toImageY ⁻¹' (c.imageYT Z)ᶜ)).toFunctor.obj
-        (Opposite.op V), a.val ∈ c.U'.obj (Opposite.op V) := by
+        (Opposite.op V), a.1 ∈ c.U'.obj (Opposite.op V) := by
     intro a
-    have ha := a.property
+    have ha := a.2
     change Set.range _ ⊆ _ at ha
-    change Set.range _ ⊆ c.T'ᶜ
+    show Set.range _ ⊆ c.T'ᶜ
     refine ha.trans ?_
     rw [Set.preimage_compl, hpre]
   have htgt : Subsingleton ((Space.openSubspaceOfPoints B S hS c.imageY.toFunctor
@@ -102,15 +102,15 @@ theorem isIso_openComplementRestriction_toImageY
       (Opposite.op V)
     have hinj : Function.Injective (u.app (Opposite.op V)) :=
       (mono_iff_injective _).1 inferInstance
-    have := hinj (a₁ := ⟨a.val, hU' a⟩) (a₂ := ⟨b.val, hU' b⟩) (Subsingleton.elim _ _)
+    have := hinj (a₁ := ⟨a.1, hU' a⟩) (a₂ := ⟨b.1, hU' b⟩) (Subsingleton.elim _ _)
     exact Subtype.ext (Subtype.mk.inj this)
-  · let t : (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).obj (Opposite.op V) := y.val.val
+  · let t : (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).obj (Opposite.op V) := y.1.1
     have htZ : t ∈ (Space.openSubspaceOfPoints B S hS (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u))
         Zᶜ).obj (Opposite.op V) := by
-      have hy := y.property
-      change Set.range (Space.pointsMap B S hS (yoneda.obj V) (yonedaEquiv.symm t)) ⊆ Zᶜ
-      have hs : yonedaEquiv.symm t = yonedaEquiv.symm y.val ≫ c.imageY.ι := by
-        change yonedaEquiv.symm (c.imageY.ι.app _ y.val) = _
+      have hy := y.2
+      show Set.range (Space.pointsMap B S hS (yoneda.obj V) (yonedaEquiv.symm t)) ⊆ Zᶜ
+      have hs : yonedaEquiv.symm t = yonedaEquiv.symm y.1 ≫ c.imageY.ι := by
+        show yonedaEquiv.symm (c.imageY.ι.app _ y.1) = _
         rw [yonedaEquiv_symm_naturality_right]
       rw [hs, Space.pointsMap_comp, Set.range_comp]
       rintro _ ⟨p, hp, rfl⟩
@@ -119,12 +119,12 @@ theorem isIso_openComplementRestriction_toImageY
         (u ≫ (Space.openSubspaceOfPoints B S hS (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)) Zᶜ).ι)).obj
           (Opposite.op V) := by
       rw [← hYU]
-      exact ⟨y.val.property, htZ⟩
+      exact ⟨y.1.2, htZ⟩
     obtain ⟨z, -⟩ := htR
-    refine ⟨⟨z.val, ?_⟩, Subsingleton.elim _ _⟩
-    have hz := z.property
+    refine ⟨⟨z.1, ?_⟩, Subsingleton.elim _ _⟩
+    have hz := z.2
     change Set.range _ ⊆ c.T'ᶜ at hz
-    change Set.range _ ⊆ _
+    show Set.range _ ⊆ _
     rwa [Set.preimage_compl, hpre]
 
 /-- **`X' → Y` is an isomorphism over `Y ∖ Z`.** -/

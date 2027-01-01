@@ -42,8 +42,6 @@ isomorphism when `M` is quasi-coherent.
 * [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -64,8 +62,8 @@ theorem sheafOfModules_comp_val_app_apply {C : Type*} [Category* C] {J : Grothen
 
 /-- A composite of morphisms of `𝒪`-modules on an algebraic space, on a section. -/
 theorem modules_comp_val_app_apply_eq {Y : AlgebraicSpaces B S hS}
-    {N₁ N₂ N₃ : Modules.{u, u} B S hS Y.obj Y.property} (κ : N₁ ⟶ N₂) (ε : N₂ ⟶ N₃)
-    (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (w : N₁.val.obj U) (z : N₃.val.obj U)
+    {N₁ N₂ N₃ : Modules.{u, u} B S hS Y.1 Y.2} (κ : N₁ ⟶ N₂) (ε : N₂ ⟶ N₃)
+    (U : (SmallEtale B S hS Y.1)ᵒᵖ) (w : N₁.val.obj U) (z : N₃.val.obj U)
     (h : ε.val.app U (κ.val.app U w) = z) : (κ ≫ ε).val.app U w = z :=
   h
 
@@ -73,10 +71,10 @@ theorem modules_comp_val_app_apply_eq {Y : AlgebraicSpaces B S hS}
 
 section Functorial
 
-variable {X : AlgebraicSpaces B S hS} {G G' : Modules.{u, u} B S hS X.obj X.property}
+variable {X : AlgebraicSpaces B S hS} {G G' : Modules.{u, u} B S hS X.1 X.2}
 
 /-- Two morphisms of modules on a chart scheme agree if they agree on every section. -/
-theorem chartRestrictionSheaf_hom_ext {A : SmallEtale B S hS X.obj}
+theorem chartRestrictionSheaf_hom_ext {A : SmallEtale B S hS X.1}
     {P Q : (chartScheme A).Modules} {φ ψ : P ⟶ Q}
     (h : ∀ (O : (chartScheme A).Opens) (x : P.val.obj (op O)),
       φ.val.app (op O) x = ψ.val.app (op O) x) : φ = ψ := by
@@ -84,7 +82,7 @@ theorem chartRestrictionSheaf_hom_ext {A : SmallEtale B S hS X.obj}
   exact h O x
 
 /-- **The chart restriction of an isomorphism of `𝒪_X`-modules.** -/
-def chartRestrictionSheafMapIso (κ : G ≅ G') (A : SmallEtale B S hS X.obj) :
+def chartRestrictionSheafMapIso (κ : G ≅ G') (A : SmallEtale B S hS X.1) :
     chartRestrictionSheaf B S hS X G A ≅ chartRestrictionSheaf B S hS X G' A where
   hom := chartRestrictionSheafMap B S hS X κ.hom A
   inv := chartRestrictionSheafMap B S hS X κ.inv A
@@ -101,7 +99,7 @@ end Functorial
 
 section Points
 
-variable {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property)
+variable {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
 
 /-- **The reading of `M` along a morphism `k : h_T ⟶ X`** from the algebraic space represented by
 an object `T` of the site: the inverse image `k^*M` of Stacks 03LU, restricted to the Zariski site
@@ -116,11 +114,11 @@ global section `k^*σ` on the identity chart of `h_T`, read as a global section 
 `AlgebraicGeometry.Space.pointModule`. -/
 def pointGlobalSection (T : BigFppfOver B S hS) (k : representedAlgebraicSpace B S hS T ⟶ X)
     (σ : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M) :
+      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M) :
     Γ(pointModule B S hS M T k, ⊤) :=
   chartRestrictionSheafTopEquiv B S hS (representedAlgebraicSpace B S hS T)
     ((modulePullback B S hS k).obj M) (idEtaleChart B S hS T)
-    (((globalSectionsPullbackMap B S hS k M).hom σ).val (op (idEtaleChart B S hS T)))
+    (((globalSectionsPullbackMap B S hS k M).hom σ).1 (op (idEtaleChart B S hS T)))
 
 variable {T T' : BigFppfOver B S hS}
 
@@ -128,7 +126,7 @@ variable {T T' : BigFppfOver B S hS}
 theorem representedMap_idEtaleChart_comm (h : T' ⟶ T) :
     yoneda.map h ≫ (idEtaleChart B S hS T).obj.hom =
       (idEtaleChart B S hS T').obj.hom ≫ (representedMap B S hS h).hom := by
-  change yoneda.map h ≫ 𝟙 _ = 𝟙 _ ≫ yoneda.map h
+  show yoneda.map h ≫ 𝟙 _ = 𝟙 _ ≫ yoneda.map h
   rw [Category.comp_id, Category.id_comp]
 
 /-- The diagram of identity charts over a morphism of the site. -/
@@ -172,7 +170,7 @@ theorem isIso_pointModuleComparison (hM : M.IsQuasicoherentOnSite) (h : T' ⟶ T
 theorem pullbackGlobalSections_eq_pullbackSection {Y Z : Scheme.{u}} (f : Y ⟶ Z)
     (F : Z.Modules) (x : Γ(F, ⊤)) :
     pullbackGlobalSections f F x = Scheme.Modules.pullbackSection f F ⊤ ⊤ le_top x := by
-  change ((Scheme.Modules.pullback f).obj F).presheaf.map (eqToHom (by simp)).op
+  show ((Scheme.Modules.pullback f).obj F).presheaf.map (eqToHom (by simp)).op
       (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app F).app ⊤ x) =
     ((Scheme.Modules.pullback f).obj F).val.map (homOfLE le_top).op
       (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app F).val.app (op ⊤) x)
@@ -181,8 +179,7 @@ theorem pullbackGlobalSections_eq_pullbackSection {Y Z : Scheme.{u}} (f : Y ⟶ 
 /-- The value of `AlgebraicGeometry.Space.chartRestrictionSheafTopEquiv`: restriction of sections
 from the chart to the chart cut out by `⊤`. -/
 theorem chartRestrictionSheafTopEquiv_down {Y : AlgebraicSpaces B S hS}
-    (N : Modules.{u, u} B S hS Y.obj Y.property) (A : SmallEtale B S hS Y.obj) (m : N.val.obj
-        (op A)) :
+    (N : Modules.{u, u} B S hS Y.1 Y.2) (A : SmallEtale B S hS Y.1) (m : N.val.obj (op A)) :
     (chartRestrictionSheafTopEquiv B S hS Y N A m).down =
       N.val.map (chartOpensTopHom B S hS Y A).op m :=
   rfl
@@ -193,7 +190,7 @@ theorem pointModuleComparison_pullbackGlobalSections (h : T' ⟶ T)
     (k : representedAlgebraicSpace B S hS T ⟶ X)
     (k' : representedAlgebraicSpace B S hS T' ⟶ X) (e : representedMap B S hS h ≫ k = k')
     (σ : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj M) :
+      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M) :
     (pointModuleComparison B S hS M h k k' e).val.app (op ⊤)
         (pullbackGlobalSections ((BigFppfOver.toScheme B S hS).map h)
           (pointModule B S hS M T k) (pointGlobalSection B S hS M T k σ)) =
@@ -211,13 +208,13 @@ theorem pointModuleComparison_pullbackGlobalSections (h : T' ⟶ T)
       apply Over.OverMorphism.ext
       apply ObjectProperty.hom_ext
       exact (Scheme.Hom.resLE_comp_ι ((BigFppfOver.toScheme B S hS).map h) le_top).symm)
-    (((globalSectionsPullbackMap B S hS k M).hom σ).val (op (idEtaleChart B S hS T)))
+    (((globalSectionsPullbackMap B S hS k M).hom σ).1 (op (idEtaleChart B S hS T)))
   have hval : ((globalSectionsPullbackMap B S hS (representedMap B S hS h)
       ((modulePullback B S hS k).obj M)).hom
-      ((globalSectionsPullbackMap B S hS k M).hom σ)).val (op (idEtaleChart B S hS T')) =
+      ((globalSectionsPullbackMap B S hS k M).hom σ)).1 (op (idEtaleChart B S hS T')) =
       modulePullbackChartSection B S hS (representedMap B S hS h)
         ((modulePullback B S hS k).obj M) (representedIdChartDiagram B S hS h)
-        (((globalSectionsPullbackMap B S hS k M).hom σ).val (op (idEtaleChart B S hS T))) :=
+        (((globalSectionsPullbackMap B S hS k M).hom σ).1 (op (idEtaleChart B S hS T))) :=
     globalSectionsPullbackMap_val_chartDiagram B S hS (representedMap B S hS h)
       ((modulePullback B S hS k).obj M) ((globalSectionsPullbackMap B S hS k M).hom σ)
       (representedIdChartDiagram B S hS h)
@@ -225,8 +222,8 @@ theorem pointModuleComparison_pullbackGlobalSections (h : T' ⟶ T)
     (idEtaleChart B S hS T')
   rw [pointModuleComparison, eqToHom_refl, Category.comp_id,
     pullbackGlobalSections_eq_pullbackSection]
-  refine ULift.ext ?_
-  change ((modulePullbackCompIso B S hS (representedMap B S hS h) k).hom.app M).val.app
+  refine ULift.ext _ _ ?_
+  show ((modulePullbackCompIso B S hS (representedMap B S hS h) k).hom.app M).val.app
       (op ((chartOpens B S hS (idEtaleChart B S hS T')).obj ⊤))
       ((chartRestrictionPullbackComparison B S hS (representedMap B S hS h) (idEtaleChart B S hS T)
         (idEtaleChart B S hS T') h (representedMap_idEtaleChart_comm B S hS h)

@@ -69,8 +69,6 @@ and `AlgebraicGeometry.Space.siteChart` converts to the other.
 * [Stacks Project, Tag 0B8Q](https://stacks.math.columbia.edu/tag/0B8Q)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
@@ -88,7 +86,7 @@ theorem bijective_tmul_apply_one {R : Type*} [CommRing R] {K : Type*} [AddCommGr
       (TensorProduct.congr (LinearEquiv.refl R K) ψ) : K → K ⊗[R] M) =
       fun a : K ↦ a ⊗ₜ[R] ψ 1 := by
     funext a
-    change (TensorProduct.congr (LinearEquiv.refl R K) ψ)
+    show (TensorProduct.congr (LinearEquiv.refl R K) ψ)
       ((TensorProduct.rid R K).symm a) = _
     rw [TensorProduct.rid_symm_apply, TensorProduct.congr_tmul]
     rfl
@@ -240,47 +238,46 @@ generator compatible with restriction.** Let `L` be an invertible module on `X`.
 of `X` has a covering family `V i ⟶ U` such that over every chart `W` over a member `V i` there
 is a section `e` of `L`, compatible with restriction, for which `a ↦ a ⊗ e` is a bijection of the
 meromorphic functions `𝒦_X(W)` onto the meromorphic sections `𝒦_X(W) ⊗_{𝒪_X(W)} L(W)`. -/
-theorem exists_generator_cover_of_isInvertible (L : Modules.{u, u} B S hS X.obj X.property)
+theorem exists_generator_cover_of_isInvertible (L : Modules.{u, u} B S hS X.1 X.2)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (U : SmallEtale B S hS X.obj) :
-    ∃ (I : Type (u + 1)) (V : I → SmallEtale B S hS X.obj) (a : ∀ i, V i ⟶ U),
-      Sieve.ofArrows V a ∈ SmallEtale.topology B S hS X.obj U ∧
-      ∀ i, ∃ e : (W : SmallEtale B S hS X.obj) → (W ⟶ V i) → L.val.obj (op W),
-        (∀ (W W' : SmallEtale B S hS X.obj) (k : W ⟶ V i) (g : W' ⟶ W),
+    (U : SmallEtale B S hS X.1) :
+    ∃ (I : Type (u + 1)) (V : I → SmallEtale B S hS X.1) (a : ∀ i, V i ⟶ U),
+      Sieve.ofArrows V a ∈ SmallEtale.topology B S hS X.1 U ∧
+      ∀ i, ∃ e : (W : SmallEtale B S hS X.1) → (W ⟶ V i) → L.val.obj (op W),
+        (∀ (W W' : SmallEtale B S hS X.1) (k : W ⟶ V i) (g : W' ⟶ W),
             (L.val.map g.op).hom (e W k) = e W' (g ≫ k)) ∧
-        ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ V i),
-          Function.Bijective fun x : (meromorphicChartSheaf B S hS X.obj
-              X.property).obj.obj (op W) ↦
-            (x ⊗ₜ[chartRing B S hS X.obj X.property W] e W k :
-              (meromorphicSectionModule B S hS X.obj X.property L).obj (op W)) := by
+        ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ V i),
+          Function.Bijective fun x : (meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op W) ↦
+            (x ⊗ₜ[chartRing B S hS X.1 X.2 W] e W k :
+              (meromorphicSectionModule B S hS X.1 X.2 L).obj (op W)) := by
   obtain ⟨I, V, a, hcov, hfree⟩ :=
     isFiniteLocallyFreeOfRank_one_of_isInvertible B S hS X L hL U
   refine ⟨I, V, a, hcov, fun i ↦ ?_⟩
   obtain ⟨ι, ⟨hc⟩⟩ := hfree i
-  exact exists_generator_of_isColimit B S hS X.obj X.property L (V i) ι hc
+  exact exists_generator_of_isColimit B S hS X.1 X.2 L (V i) ι hc
 
 /-- **An invertible module is, over a covering family of every chart, free of rank one with a
 generator compatible with restriction, read on regular functions.** Let `L` be an invertible
 module on `X`. Every chart `U` of `X` has a covering family `V i ⟶ U` such that over every chart
 `W` over a member `V i` there is a section `e` of `L`, compatible with restriction, for which
 `r ↦ r • e` is a bijection of `𝒪_X(W)` onto `L(W)`. -/
-theorem exists_generator_cover_smul_of_isInvertible (L : Modules.{u, u} B S hS X.obj X.property)
+theorem exists_generator_cover_smul_of_isInvertible (L : Modules.{u, u} B S hS X.1 X.2)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (U : SmallEtale B S hS X.obj) :
-    ∃ (I : Type (u + 1)) (V : I → SmallEtale B S hS X.obj) (a : ∀ i, V i ⟶ U),
-      Sieve.ofArrows V a ∈ SmallEtale.topology B S hS X.obj U ∧
-      ∀ i, ∃ e : (W : SmallEtale B S hS X.obj) → (W ⟶ V i) → L.val.obj (op W),
-        (∀ (W W' : SmallEtale B S hS X.obj) (k : W ⟶ V i) (g : W' ⟶ W),
+    (U : SmallEtale B S hS X.1) :
+    ∃ (I : Type (u + 1)) (V : I → SmallEtale B S hS X.1) (a : ∀ i, V i ⟶ U),
+      Sieve.ofArrows V a ∈ SmallEtale.topology B S hS X.1 U ∧
+      ∀ i, ∃ e : (W : SmallEtale B S hS X.1) → (W ⟶ V i) → L.val.obj (op W),
+        (∀ (W W' : SmallEtale B S hS X.1) (k : W ⟶ V i) (g : W' ⟶ W),
             (L.val.map g.op).hom (e W k) = e W' (g ≫ k)) ∧
-        ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ V i),
-          Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦ r • e W k := by
+        ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ V i),
+          Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • e W k := by
   obtain ⟨I, V, a, hcov, hfree⟩ :=
     isFiniteLocallyFreeOfRank_one_of_isInvertible B S hS X L hL U
   refine ⟨I, V, a, hcov, fun i ↦ ?_⟩
   obtain ⟨ι, ⟨hc⟩⟩ := hfree i
-  exact exists_generator_smul_of_isColimit B S hS X.obj X.property L (V i) ι hc
+  exact exists_generator_smul_of_isColimit B S hS X.1 X.2 L (V i) ι hc
 
 end Invertible
 

@@ -72,9 +72,9 @@ read as an equation of arrows of `Y`. -/
 public theorem infMapOfOneMorphism_fac_right (M : SiteModule A B)
     (θ : trivialDeformation A B S hS toS hA p x hx hp M ⟶
       trivialDeformation A B S hS toS hA p x hx hp M) :
-    (infMapOfOneMorphism A B S hS toS hA p q F hF x hx hp hq M θ).val.right ≫
+    (infMapOfOneMorphism A B S hS toS hA p q F hF x hx hp hq M θ).1.right ≫
         trivialComparison A B S hS toS hA p q F hF x hx hp hq M =
-      trivialComparison A B S hS toS hA p q F hF x hx hp hq M ≫ F.map (θ.val.right) :=
+      trivialComparison A B S hS toS hA p q F hF x hx hp hq M ≫ F.map (θ.1.right) :=
   congrArg Under.Hom.right (infMapOfOneMorphism_fac A B S hS toS hA p q F hF x hx hp hq M θ)
 
 end InfSquares
@@ -96,13 +96,13 @@ automorphisms, read as an equation of arrows of `Y`. -/
 public theorem infMapOfTransport_fac_right (M : SiteModule A B)
     (θ : trivialDeformation A B S hS toS hA p y₂ hy₂ hp M ⟶
       trivialDeformation A B S hS toS hA p y₂ hy₂ hp M) :
-    (infMapOfTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M θ).val.right ≫
+    (infMapOfTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M θ).1.right ≫
         trivialTransportComparison A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M =
-      trivialTransportComparison A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M ≫ θ.val.right :=
+      trivialTransportComparison A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M ≫ θ.1.right :=
   congrArg Under.Hom.right (fiberEndRestrict_fac (Under.post p)
     (underPost_isFiberedInGroupoids p hp y₁)
-    (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).val
-    (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).property
+    (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).1
+    (trivialTransportComparisonHom A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι hp M).2
     ((squareZeroLiftTransport A B S hS toS hA p y₁ y₂ hy₁ hy₂ ι hι M).map θ))
 
 end TransportSquares
@@ -126,16 +126,16 @@ variable {𝒳 : Type v₁} [Category.{w₁} 𝒳] {𝒵 : Type v₂} [Category.
 /-- The comparison arrow of the trivial deformations of `y = P x` and of `x`, as an
 isomorphism. -/
 public abbrev twoFibreCompPIso (M : SiteModule A B) :
-    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ≅
-      P.obj ((twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right) :=
+    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ≅
+      P.obj ((twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right) :=
   trivialComparisonIso A B S hS toS hA p𝒳 p𝒴 P hP w.x
     (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 M
 
 /-- The comparison arrow of the trivial deformation of `x` with the `𝒳`-component of the
 chosen trivial deformation of `w`, as an isomorphism. -/
 public abbrev twoFibreCompFstIso (M : SiteModule A B) :
-    (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right ≅
-      (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.x :=
+    (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right ≅
+      (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.x :=
   trivialComparisonIso A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) p𝒳
     (TwoFibreProductOver.fst p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.fst_comp_eq w hw
     (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴 P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒳 M
@@ -143,8 +143,8 @@ public abbrev twoFibreCompFstIso (M : SiteModule A B) :
 /-- The comparison arrow of the trivial deformation of `z` with the `𝒵`-component of the
 chosen trivial deformation of `w`, as an isomorphism. -/
 public abbrev twoFibreCompSndIso (M : SiteModule A B) :
-    (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.right ≅
-      (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.y :=
+    (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.right ≅
+      (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.y :=
   trivialComparisonIso A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) p𝒵
     (TwoFibreProductOver.snd p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.snd_comp_eq w hw
     (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴 P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒵 M
@@ -152,16 +152,16 @@ public abbrev twoFibreCompSndIso (M : SiteModule A B) :
 /-- The comparison arrow of the trivial deformations of `Q z` and of `z`, as an
 isomorphism. -/
 public abbrev twoFibreCompQIso (M : SiteModule A B) :
-    (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).val.right ≅
-      Q.obj ((twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.right) :=
+    (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).1.right ≅
+      Q.obj ((twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.right) :=
   trivialComparisonIso A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
     (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M
 
 /-- The comparison arrow of the trivial deformations of `y = P x` and of `Q z`, as an
 isomorphism. -/
 public abbrev twoFibreCompTrIso (M : SiteModule A B) :
-    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ≅
-      (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).val.right :=
+    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ≅
+      (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).1.right :=
   trivialTransportComparisonIso A B S hS toS hA p𝒴 (P.obj w.x) (Q.obj w.y)
     (twoFibreFstImageOver A B S hS toS hA hP w hw)
     (twoFibreSndImageOver A B S hS toS hA hQ w hw) w.iso
@@ -172,11 +172,11 @@ to the image under `Q` of the `𝒵`-component of the chosen trivial deformation
 along the `𝒳`-leg.  By `Deformation.Artin.twoFibreU_eq` it can be read along the `𝒵`-leg as
 well, and conjugation by it identifies the two outer legs of the six-term sequence. -/
 public abbrev twoFibreUIso (M : SiteModule A B) :
-    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ≅
-      Q.obj ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.y) :=
+    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ≅
+      Q.obj ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.y) :=
   twoFibreCompPIso A B S hS toS hA hP h𝒳 h𝒴 w hw M ≪≫
     P.mapIso (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) ≪≫
-      ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso
+      ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso
 
 /-- The forward map of `twoFibreUIso` is the composite of `twoFibreCompP`, the image under
 `P` of `twoFibreCompFst`, and the comparison isomorphism of the chosen trivial deformation. -/
@@ -185,7 +185,7 @@ public theorem twoFibreUIso_hom (M : SiteModule A B) :
     (twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom =
         (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) ≫
         P.map (twoFibreCompFst A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) ≫
-        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom := rfl
+        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom := rfl
 
 /-- `U` read along the `𝒵`-leg. -/
 public theorem twoFibreU_eq (M : SiteModule A B) :
@@ -199,8 +199,8 @@ public theorem twoFibreU_eq (M : SiteModule A B) :
 deformation of `y = P x` with the image under `P` of the `𝒳`-component of the chosen trivial
 deformation of `w`. -/
 public abbrev twoFibreVIso (M : SiteModule A B) :
-    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ≅
-        P.obj ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.x) :=
+    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ≅
+        P.obj ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.x) :=
   twoFibreCompPIso A B S hS toS hA hP h𝒳 h𝒴 w hw M ≪≫
     P.mapIso (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)
 
@@ -216,38 +216,38 @@ public theorem twoFibreVIso_hom (M : SiteModule A B) :
 public theorem twoFibreU_eq_V (M : SiteModule A B) :
     (twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom =
         (twoFibreVIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom ≫
-        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom := by
+        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom := by
   simp only [twoFibreUIso_hom, twoFibreVIso_hom, Category.assoc]
 
 /-- **Half of the conjugation along the `𝒳`-leg**: the `𝒳`-leg read through `V`, without the
 comparison isomorphism of `w`. -/
 public theorem twoFibreU_fst_half (M : SiteModule A B)
-    (χ : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ⟶
-        (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right)
-            (α : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right ⟶
-                (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right)
-    (a : (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.x ⟶
-        (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.x)
+    (χ : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ⟶
+        (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right)
+            (α : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right ⟶
+                (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right)
+    (a : (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.x ⟶
+        (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.x)
     (h1 : χ ≫ (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) =
         (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) ≫ P.map α) (h2 : α ≫
         (twoFibreCompFst A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) =
         (twoFibreCompFst A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) ≫ a) :
     (twoFibreVIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom ≫ P.map a ≫
-        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom = χ ≫
+        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom = χ ≫
         (twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom := by
   rw [twoFibreVIso_hom, twoFibreUIso_hom, Category.assoc, ← P.map_comp_assoc, ← h2,
     P.map_comp_assoc, ← reassoc_of% h1]
 
 /-- **Conjugation along the `𝒵`-leg.** -/
 public theorem twoFibreU_snd_conj (M : SiteModule A B)
-    (χ : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ⟶
-        (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right)
-            (ε : (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).val.right ⟶
-                (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).val.right)
-    (σ : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.right ⟶
-        (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.right)
-            (b : (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.y ⟶
-                (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.y)
+    (χ : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ⟶
+        (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right)
+            (ε : (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).1.right ⟶
+                (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).1.right)
+    (σ : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.right ⟶
+        (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.right)
+            (b : (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.y ⟶
+                (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.y)
     (h1 : χ ≫ (twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M) =
         (twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M) ≫ ε) (h2 : ε ≫
         (twoFibreCompQ A B S hS toS hA hQ h𝒵 h𝒴 w hw M) =
@@ -261,20 +261,20 @@ public theorem twoFibreU_snd_conj (M : SiteModule A B)
 
 /-- **Conjugation along the `𝒳`-leg.** -/
 public theorem twoFibreU_fst_conj (M : SiteModule A B)
-    (χ : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ⟶
-        (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right)
-            (α : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right ⟶
-                (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right)
-    (a : (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.x ⟶
-        (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.x)
-    (b : (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.y ⟶
-        (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.y)
+    (χ : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ⟶
+        (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right)
+            (α : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right ⟶
+                (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right)
+    (a : (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.x ⟶
+        (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.x)
+    (b : (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.y ⟶
+        (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.y)
     (h1 : χ ≫ (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) =
         (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) ≫ P.map α) (h2 : α ≫
         (twoFibreCompFst A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) =
         (twoFibreCompFst A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) ≫ a)
-    (hab : P.map a ≫ (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom =
-        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom ≫ Q.map b) :
+    (hab : P.map a ≫ (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom =
+        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom ≫ Q.map b) :
     χ ≫ (twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom =
         (twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom ≫ Q.map b := by
   rw [← twoFibreU_fst_half A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M χ α a h1 h2, twoFibreU_eq_V]
@@ -293,24 +293,23 @@ variable (InfW : InfinitesimalAutomorphismFunctorData A B S hS toS hA
 /-- The `𝒳`-leg evaluated against `U`, with no reference to the comparison isomorphism of
 `w`. -/
 public theorem twoFibreU_fst_eval (M : SiteModule A B)
-    (χ : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ⟶ (twoFibreTrivFstImage A B S
-        hS toS hA hP h𝒴 w hw M).val.right) (α : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw
-            M).val.right
-        ⟶ (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right)
+    (χ : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ⟶ (twoFibreTrivFstImage A B S
+        hS toS hA hP h𝒴 w hw M).1.right) (α : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right
+        ⟶ (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right)
     (h1 : χ ≫ (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) = (twoFibreCompP A B S hS toS hA hP
         h𝒳 h𝒴 w hw M) ≫ P.map α) :
     χ ≫ (twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom = (twoFibreCompP A B S hS toS hA
         hP h𝒳 h𝒴 w hw M) ≫ P.map (α ≫ (twoFibreCompFst A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)) ≫
-        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom := by
+        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom := by
   rw [twoFibreUIso_hom, reassoc_of% h1, P.map_comp_assoc]
 
 /-- The `𝒵`-leg evaluated against `U`. -/
 public theorem twoFibreU_snd_eval (M : SiteModule A B)
-    (χ : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ⟶ (twoFibreTrivFstImage A B S
-        hS toS hA hP h𝒴 w hw M).val.right) (ε : (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw
-        M).val.right ⟶ (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).val.right)
-    (σ : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.right ⟶ (twoFibreTrivSnd A B S hS toS hA h𝒵
-        w hw M).val.right)
+    (χ : (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ⟶ (twoFibreTrivFstImage A B S
+        hS toS hA hP h𝒴 w hw M).1.right) (ε : (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw
+        M).1.right ⟶ (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).1.right)
+    (σ : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.right ⟶ (twoFibreTrivSnd A B S hS toS hA h𝒵
+        w hw M).1.right)
     (h1 : χ ≫ (twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M) = (twoFibreCompTr A B S hS toS hA
         hP hQ h𝒴 w hw M) ≫ ε) (h2 : ε ≫ (twoFibreCompQ A B S hS toS hA hQ h𝒵 h𝒴 w hw M) =
         (twoFibreCompQ A B S hS toS hA hQ h𝒵 h𝒴 w hw M) ≫ Q.map σ) :
@@ -326,7 +325,7 @@ public theorem twoFibreCompP_comp_boundaryIso (M : SiteModule A B)
         hA hP h𝒴 w hw M)) :
     (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) ≫ (boundaryIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴
         w hw M Bo).hom =
-      Bo.val.right ≫ (twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M) ≫ (twoFibreCompQ A B S hS toS
+      Bo.1.right ≫ (twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M) ≫ (twoFibreCompQ A B S hS toS
           hA hQ h𝒵 h𝒴 w hw M) := by
   rw [boundaryIso_hom]
   exact Iso.hom_inv_id_assoc (twoFibreCompPIso A B S hS toS hA hP h𝒳 h𝒴 w hw M) _
@@ -334,9 +333,9 @@ public theorem twoFibreCompP_comp_boundaryIso (M : SiteModule A B)
 /-- The comparison of the trivial deformation of `x` with that of `w` is compatible with the
 structure arrows, `𝒳`-component. -/
 private theorem twoFibreTrivFst_hom_comp_compFstIso (M : SiteModule A B) :
-    (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.hom ≫
+    (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.hom ≫
         (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom =
-      ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.hom).a :=
+      ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.hom).a :=
   trivialComparison_comp A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q)
     p𝒳 (TwoFibreProductOver.fst p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.fst_comp_eq w hw
     (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴 P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒳 M
@@ -344,9 +343,9 @@ private theorem twoFibreTrivFst_hom_comp_compFstIso (M : SiteModule A B) :
 /-- The comparison of the trivial deformation of `z` with that of `w` is compatible with the
 structure arrows, `𝒵`-component. -/
 private theorem twoFibreTrivSnd_hom_comp_compSndIso (M : SiteModule A B) :
-    (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.hom ≫
+    (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.hom ≫
         (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom =
-      ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.hom).b :=
+      ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.hom).b :=
   trivialComparison_comp A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q)
     p𝒵 (TwoFibreProductOver.snd p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.snd_comp_eq w hw
     (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴 P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒵 M
@@ -385,10 +384,10 @@ private theorem twoFibreCompSndIso_inv_isHomLift (M : SiteModule A B) :
 of `y` and of `x`. -/
 private theorem twoFibre_infFst_fac (M : SiteModule A B) (u : InfX.functor.obj M) :
     (InfY.autEquiv M ((infLinearMapOfOneMorphism A B S hS toS hA p𝒳 p𝒴 P hP w.x
-        (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).val.right ≫
+        (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).1.right ≫
         twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M =
-      twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M ≫ P.map (InfX.autEquiv M u).val.right := by
-  refine (congrArg (fun m => m.val.right ≫ twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M)
+      twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M ≫ P.map (InfX.autEquiv M u).1.right := by
+  refine (congrArg (fun m => m.1.right ≫ twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M)
     (autEquiv_infFunctorMapOfOneMorphism A B S hS toS hA p𝒳 p𝒴 P hP w.x
       (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M u)).trans ?_
   exact infMapOfOneMorphism_fac_right A B S hS toS hA p𝒳 p𝒴 P hP w.x
@@ -398,12 +397,12 @@ private theorem twoFibre_infFst_fac (M : SiteModule A B) (u : InfX.functor.obj M
 of `y` and of `Q z`. -/
 private theorem twoFibre_infSide_fac (M : SiteModule A B) (v : InfZ.functor.obj M) :
     (InfY.autEquiv M
-        ((twoFibreInfSideMap A B S hS toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M) v)).val.right ≫
+        ((twoFibreInfSideMap A B S hS toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M) v)).1.right ≫
         twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M =
       twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M ≫
         (infMapOfOneMorphism A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
-          (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M (InfZ.autEquiv M v)).val.right := by
-  refine (congrArg (fun m => m.val.right ≫ twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M)
+          (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M (InfZ.autEquiv M v)).1.right := by
+  refine (congrArg (fun m => m.1.right ≫ twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M)
     (autEquiv_infFunctorMapOfOneMorphismTransport A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
       (twoFibreSndOver A B S hS toS hA w hw) (P.obj w.x)
       (twoFibreFstImageOver A B S hS toS hA hP w hw) w.iso
@@ -443,46 +442,46 @@ public theorem exact_infProj_infLegDiff (M : SiteModule A B) :
     (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M (InfZ.autEquiv M v)
   constructor
   · intro huv
-    have hA2 : (InfX.autEquiv M u).val.right ≫
+    have hA2 : (InfX.autEquiv M u).1.right ≫
         (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom =
         (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom ≫
             ((twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv ≫
-            (InfX.autEquiv M u).val.right ≫
+            (InfX.autEquiv M u).1.right ≫
             (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) := by
       rw [Iso.hom_inv_id_assoc]
-    have hC3 : (InfZ.autEquiv M v).val.right ≫
+    have hC3 : (InfZ.autEquiv M v).1.right ≫
         (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom =
         (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom ≫
             ((twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv ≫
-            (InfZ.autEquiv M v).val.right ≫
+            (InfZ.autEquiv M v).1.right ≫
             (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) := by
       rw [Iso.hom_inv_id_assoc]
     have hchi : (InfY.autEquiv M ((infLinearMapOfOneMorphism A B S hS toS hA p𝒳 p𝒴 P hP w.x
-        (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).val.right =
+        (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).1.right =
         (InfY.autEquiv M
-            ((twoFibreInfSideMap A B S hS toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M) v)).val.right :=
-      congrArg (fun m => m.val.right) (congrArg (InfY.autEquiv M) huv)
+            ((twoFibreInfSideMap A B S hS toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M) v)).1.right :=
+      congrArg (fun m => m.1.right) (congrArg (InfY.autEquiv M) huv)
     have hsnd := twoFibreU_snd_conj A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M (InfY.autEquiv M
-        ((twoFibreInfSideMap A B S hS toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M) v)).val.right
+        ((twoFibreInfSideMap A B S hS toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M) v)).1.right
       (infMapOfOneMorphism A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
-          (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M (InfZ.autEquiv M v)).val.right
-              (InfZ.autEquiv M v).val.right ((twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
-              M).inv ≫ (InfZ.autEquiv M v).val.right ≫ (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳
+          (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M (InfZ.autEquiv M v)).1.right
+              (InfZ.autEquiv M v).1.right ((twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
+              M).inv ≫ (InfZ.autEquiv M v).1.right ≫ (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳
               h𝒵 h𝒴 w hw M).hom) h2a h2b hC3
     have hfst := twoFibreU_fst_half A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M (InfY.autEquiv M
         ((infLinearMapOfOneMorphism A B S hS toS hA p𝒳 p𝒴 P hP w.x
-        (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).val.right (InfX.autEquiv M
-            u).val.right
+        (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).1.right (InfX.autEquiv M
+            u).1.right
       ((twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv ≫
-          (InfX.autEquiv M u).val.right ≫
+          (InfX.autEquiv M u).1.right ≫
           (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) h1 hA2
     have hsq : P.map ((twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv ≫
-        (InfX.autEquiv M u).val.right ≫
+        (InfX.autEquiv M u).1.right ≫
         (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) ≫
-        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom =
-        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom ≫
+        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom =
+        (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom ≫
             Q.map ((twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv ≫
-            (InfZ.autEquiv M v).val.right ≫
+            (InfZ.autEquiv M v).1.right ≫
             (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) := by
       refine ((twoFibreVIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).cancel_iso_hom_left _ _).mp ?_
       rw [hfst, hchi, hsnd, twoFibreU_eq_V]
@@ -490,37 +489,37 @@ public theorem exact_infProj_infLegDiff (M : SiteModule A B) :
     have hva := isHomLift_comp_vertical p𝒳 (squareZeroOver A B S hS toS M)
       (twoFibreCompFstIso_inv_isHomLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)
       (isHomLift_comp_vertical p𝒳 (squareZeroOver A B S hS toS M)
-        (underPost_isHomLift_right p𝒳 (𝟙 _) (InfX.autEquiv M u).val (InfX.autEquiv M u).property)
+        (underPost_isHomLift_right p𝒳 (𝟙 _) (InfX.autEquiv M u).1 (InfX.autEquiv M u).2)
         (twoFibreCompFstIso_isHomLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M))
     have hvb := isHomLift_comp_vertical p𝒵 (squareZeroOver A B S hS toS M)
       (twoFibreCompSndIso_inv_isHomLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)
       (isHomLift_comp_vertical p𝒵 (squareZeroOver A B S hS toS M)
-        (underPost_isHomLift_right p𝒵 (𝟙 _) (InfZ.autEquiv M v).val (InfZ.autEquiv M v).property)
+        (underPost_isHomLift_right p𝒵 (𝟙 _) (InfZ.autEquiv M v).1 (InfZ.autEquiv M v).2)
         (twoFibreCompSndIso_isHomLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M))
     have hca := twoFibreTrivFst_hom_comp_compFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M
     have hcb := twoFibreTrivSnd_hom_comp_compSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M
-    have hda : ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.hom).a ≫
+    have hda : ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.hom).a ≫
         ((twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv ≫
-        (InfX.autEquiv M u).val.right ≫
+        (InfX.autEquiv M u).1.right ≫
         (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) =
-        ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.hom).a := by
+        ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.hom).a := by
       rw [← hca]
       simp only [Category.assoc, Iso.hom_inv_id_assoc]
-      rw [← Category.assoc, Under.w (InfX.autEquiv M u).val]
-    have hdb : ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.hom).b ≫
+      rw [← Category.assoc, Under.w (InfX.autEquiv M u).1]
+    have hdb : ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.hom).b ≫
         ((twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv ≫
-        (InfZ.autEquiv M v).val.right ≫
+        (InfZ.autEquiv M v).1.right ≫
         (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) =
-        ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.hom).b := by
+        ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.hom).b := by
       rw [← hcb]
       simp only [Category.assoc, Iso.hom_inv_id_assoc]
-      rw [← Category.assoc, Under.w (InfZ.autEquiv M v).val]
+      rw [← Category.assoc, Under.w (InfZ.autEquiv M v).1]
     refine ⟨(InfW.autEquiv M).symm (twoFibreLiftHom A B S hS toS hA w hw M (twoFibreTrivW A B S hS
         toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)
       ((twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv ≫
-          (InfX.autEquiv M u).val.right ≫
+          (InfX.autEquiv M u).1.right ≫
           (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) ((twoFibreCompSndIso A B
-              S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv ≫ (InfZ.autEquiv M v).val.right ≫
+              S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv ≫ (InfZ.autEquiv M v).1.right ≫
               (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) hva hvb hsq hda
       hdb), ?_, ?_⟩
     · apply (InfX.autEquiv M).injective
@@ -535,11 +534,11 @@ public theorem exact_infProj_infLegDiff (M : SiteModule A B) :
         (trivialComparisonHom A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q)
             p𝒳 (TwoFibreProductOver.fst p𝒳 p𝒵 p𝒴 P Q)
           TwoFibreProductOver.fst_comp_eq w hw (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴
-              P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒳 M).val
+              P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒳 M).1
         (trivialComparisonHom A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q)
             p𝒳 (TwoFibreProductOver.fst p𝒳 p𝒵 p𝒴 P Q)
           TwoFibreProductOver.fst_comp_eq w hw (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴
-              P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒳 M).property _ (InfX.autEquiv M u) ?_).symm
+              P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒳 M).2 _ (InfX.autEquiv M u) ?_).symm
       exact Under.UnderMorphism.ext hA2
     · apply (InfZ.autEquiv M).injective
       refine Eq.trans (autEquiv_infFunctorMapOfOneMorphism A B S hS toS hA
@@ -553,11 +552,11 @@ public theorem exact_infProj_infLegDiff (M : SiteModule A B) :
         (trivialComparisonHom A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q)
             p𝒵 (TwoFibreProductOver.snd p𝒳 p𝒵 p𝒴 P Q)
           TwoFibreProductOver.snd_comp_eq w hw (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴
-              P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒵 M).val
+              P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒵 M).1
         (trivialComparisonHom A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q)
             p𝒵 (TwoFibreProductOver.snd p𝒳 p𝒵 p𝒴 P Q)
           TwoFibreProductOver.snd_comp_eq w hw (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴
-              P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒵 M).property _ (InfZ.autEquiv M v) ?_).symm
+              P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒵 M).2 _ (InfZ.autEquiv M v) ?_).symm
       exact Under.UnderMorphism.ext hC3
   · rintro ⟨θ, hu, hv⟩
     have hAfst : InfX.autEquiv M u =
@@ -582,19 +581,19 @@ public theorem exact_infProj_infLegDiff (M : SiteModule A B) :
           P Q)
         TwoFibreProductOver.snd_comp_eq w hw (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴 P
             Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒵 InfW InfZ M θ
-    have hA2 : (InfX.autEquiv M u).val.right ≫
+    have hA2 : (InfX.autEquiv M u).1.right ≫
         (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom =
         (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom ≫
-        ((InfW.autEquiv M θ).val.right).a := by
+        ((InfW.autEquiv M θ).1.right).a := by
       rw [hAfst]
       exact infMapOfOneMorphism_fac_right A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳
           p𝒵 p𝒴 P Q) p𝒳 (TwoFibreProductOver.fst p𝒳 p𝒵 p𝒴 P Q)
         TwoFibreProductOver.fst_comp_eq w hw (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴 P
             Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒳 M (InfW.autEquiv M θ)
-    have hC3 : (InfZ.autEquiv M v).val.right ≫
+    have hC3 : (InfZ.autEquiv M v).1.right ≫
         (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom =
         (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom ≫
-        ((InfW.autEquiv M θ).val.right).b := by
+        ((InfW.autEquiv M θ).1.right).b := by
       rw [hCsnd]
       exact infMapOfOneMorphism_fac_right A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳
           p𝒵 p𝒴 P Q) p𝒵 (TwoFibreProductOver.snd p𝒳 p𝒵 p𝒴 P Q)
@@ -605,16 +604,16 @@ public theorem exact_infProj_infLegDiff (M : SiteModule A B) :
     refine ((twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).cancel_iso_hom_right _ _).mp ?_
     exact Eq.trans (twoFibreU_fst_conj A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M (InfY.autEquiv M
         ((infLinearMapOfOneMorphism A B S hS toS hA p𝒳 p𝒴 P hP w.x
-        (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).val.right (InfX.autEquiv M
-            u).val.right
-        ((InfW.autEquiv M θ).val.right).a ((InfW.autEquiv M θ).val.right).b h1 hA2 ((InfW.autEquiv M
-            θ).val.right).w)
+        (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).1.right (InfX.autEquiv M
+            u).1.right
+        ((InfW.autEquiv M θ).1.right).a ((InfW.autEquiv M θ).1.right).b h1 hA2 ((InfW.autEquiv M
+            θ).1.right).w)
       (twoFibreU_snd_conj A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M (InfY.autEquiv M
-          ((twoFibreInfSideMap A B S hS toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M) v)).val.right
+          ((twoFibreInfSideMap A B S hS toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M) v)).1.right
           (infMapOfOneMorphism A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
-          (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M (InfZ.autEquiv M v)).val.right
-              (InfZ.autEquiv M v).val.right
-        ((InfW.autEquiv M θ).val.right).b h2a h2b hC3).symm
+          (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M (InfZ.autEquiv M v)).1.right
+              (InfZ.autEquiv M v).1.right
+        ((InfW.autEquiv M θ).1.right).b h2a h2b hC3).symm
 
 /-- **Stacks 0DNN, exactness at `Inf_y(M)`.**  The boundary deformation attached to an
 infinitesimal automorphism `β` of the trivial deformation of `y` is trivial exactly when `β`
@@ -646,23 +645,23 @@ public theorem exact_infLegDiff_boundary (hRS𝒴 : SatisfiesRSStar B S hS p𝒴
         Quotient.mk _ (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) :=
       Eq.trans hdelta.symm (Eq.trans (congrArg (TW.liftEquiv M) hb) hzero)
     obtain ⟨Θ⟩ := Quotient.exact hq
-    obtain ⟨al, hal⟩ : ∃ e : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right ⟶ (twoFibreTrivW
-        A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.x, e = (Θ.hom.val.right).a :=
+    obtain ⟨al, hal⟩ : ∃ e : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right ⟶ (twoFibreTrivW
+        A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.x, e = (Θ.hom.1.right).a :=
       ⟨_, rfl⟩
-    obtain ⟨bl, hbl⟩ : ∃ e : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.right ⟶ (twoFibreTrivW
-        A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right.y, e = (Θ.hom.val.right).b :=
+    obtain ⟨bl, hbl⟩ : ∃ e : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.right ⟶ (twoFibreTrivW
+        A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right.y, e = (Θ.hom.1.right).b :=
       ⟨_, rfl⟩
     have hvert : (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q).IsHomLift (𝟙 (squareZeroOver
-        A B S hS toS M)) (Θ.hom.val.right) :=
-      underPost_isHomLift_right (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) (𝟙 _) Θ.hom.val
-          Θ.hom.property
+        A B S hS toS M)) (Θ.hom.1.right) :=
+      underPost_isHomLift_right (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) (𝟙 _) Θ.hom.1
+          Θ.hom.2
     have hval : p𝒳.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) al := by
       rw [hal]
       exact lift_map_isHomLift (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) p𝒳
           (TwoFibreProductOver.fst p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.fst_comp_eq
         (𝟙 (squareZeroOver A B S hS toS M)) (u := (boundaryLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w
-            hw M (InfY.autEquiv M β)).val.right) (v := (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴
-            w hw M).val.right)
+            hw M (InfY.autEquiv M β)).1.right) (v := (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴
+            w hw M).1.right)
         (twoFibreLift_base A B S hS toS hA w hw M (boundaryLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w
             hw M (InfY.autEquiv M β)))
         (twoFibreLift_base A B S hS toS hA w hw M (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w
@@ -672,31 +671,31 @@ public theorem exact_infLegDiff_boundary (hRS𝒴 : SatisfiesRSStar B S hS p𝒴
       exact lift_map_isHomLift (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) p𝒵
           (TwoFibreProductOver.snd p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.snd_comp_eq
         (𝟙 (squareZeroOver A B S hS toS M)) (u := (boundaryLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w
-            hw M (InfY.autEquiv M β)).val.right) (v := (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴
-            w hw M).val.right)
+            hw M (InfY.autEquiv M β)).1.right) (v := (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴
+            w hw M).1.right)
         (twoFibreLift_base A B S hS toS hA w hw M (boundaryLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w
             hw M (InfY.autEquiv M β)))
         (twoFibreLift_base A B S hS toS hA w hw M (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w
             hw M)) _ hvert
-    have hwa : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.hom ≫ al = ((twoFibreTrivW A B S hS
-        toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.hom).a := by
+    have hwa : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.hom ≫ al = ((twoFibreTrivW A B S hS
+        toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.hom).a := by
       rw [hal]
-      exact congrArg TwoFibreProductOver.Hom.a (Under.w Θ.hom.val)
-    have hwb : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.hom ≫ bl = ((twoFibreTrivW A B S hS
-        toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.hom).b := by
+      exact congrArg TwoFibreProductOver.Hom.a (Under.w Θ.hom.1)
+    have hwb : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.hom ≫ bl = ((twoFibreTrivW A B S hS
+        toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.hom).b := by
       rw [hbl]
-      exact congrArg TwoFibreProductOver.Hom.b (Under.w Θ.hom.val)
+      exact congrArg TwoFibreProductOver.Hom.b (Under.w Θ.hom.1)
     have hΘw : P.map al ≫ (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
-        M).val.right).iso).hom = (boundaryIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M (InfY.autEquiv M
+        M).1.right).iso).hom = (boundaryIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M (InfY.autEquiv M
         β)).hom ≫ Q.map bl := by
       rw [hal, hbl]
-      exact (Θ.hom.val.right).w
-    have hAu : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.hom ≫ (al ≫ (twoFibreCompFstIso A B S
-        hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv) = (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.hom
+      exact (Θ.hom.1.right).w
+    have hAu : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.hom ≫ (al ≫ (twoFibreCompFstIso A B S
+        hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv) = (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.hom
         := by
       rw [← Category.assoc, hwa, ← hca, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    have hCv : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.hom ≫ (bl ≫ (twoFibreCompSndIso A B S
-        hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv) = (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.hom
+    have hCv : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.hom ≫ (bl ≫ (twoFibreCompSndIso A B S
+        hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).inv) = (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.hom
         := by
       rw [← Category.assoc, hwb, ← hcb, Category.assoc, Iso.hom_inv_id, Category.comp_id]
     have hvA := isHomLift_comp_vertical p𝒳 (squareZeroOver A B S hS toS M) hval
@@ -704,13 +703,13 @@ public theorem exact_infLegDiff_boundary (hRS𝒴 : SatisfiesRSStar B S hS p𝒴
     have hvC := isHomLift_comp_vertical p𝒵 (squareZeroOver A B S hS toS M) hvbl
       (twoFibreCompSndIso_inv_isHomLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)
     obtain ⟨u, hu⟩ : ∃ u : InfX.functor.obj M,
-        (InfX.autEquiv M u).val.right = al ≫ (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
+        (InfX.autEquiv M u).1.right = al ≫ (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
             M).inv :=
       ⟨(InfX.autEquiv M).symm (underFiberHomMk p𝒳 (twoFibreFstOver A B S hS toS hA w hw)
         (squareZeroArrow A B S hS toS hA M) _ hvA hAu), by rw [Equiv.apply_symm_apply,
             underFiberHomMk_right]⟩
     obtain ⟨v, hv⟩ : ∃ v : InfZ.functor.obj M,
-        (InfZ.autEquiv M v).val.right = bl ≫ (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
+        (InfZ.autEquiv M v).1.right = bl ≫ (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
             M).inv :=
       ⟨(InfZ.autEquiv M).symm (underFiberHomMk p𝒵 (twoFibreSndOver A B S hS toS hA w hw)
         (squareZeroArrow A B S hS toS hA M) _ hvC hCv), by rw [Equiv.apply_symm_apply,
@@ -719,45 +718,45 @@ public theorem exact_infLegDiff_boundary (hRS𝒴 : SatisfiesRSStar B S hS p𝒴
     have h2a := twoFibre_infSide_fac A B S hS toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M v
     have h2b := infMapOfOneMorphism_fac_right A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
       (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M (InfZ.autEquiv M v)
-    have hpa : (InfX.autEquiv M u).val.right ≫ (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w
+    have hpa : (InfX.autEquiv M u).1.right ≫ (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w
         hw M).hom = al := by
       rw [hu, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    have hpc : (InfZ.autEquiv M v).val.right ≫
+    have hpc : (InfZ.autEquiv M v).1.right ≫
         (twoFibreCompSnd A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) = bl := by
-      change (InfZ.autEquiv M v).val.right ≫
+      show (InfZ.autEquiv M v).1.right ≫
         (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom = bl
       rw [hv, Category.assoc, Iso.inv_hom_id, Category.comp_id]
     have hkey : (InfY.autEquiv M ((infLinearMapOfOneMorphism A B S hS toS hA p𝒳 p𝒴 P hP w.x
-      (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).val.right =
-        (InfY.autEquiv M β).val.right ≫ (InfY.autEquiv M ((twoFibreInfSideMap A B S hS toS hA hP hQ
-            h𝒵 h𝒴 w hw InfZ InfY M) v)).val.right := by
+      (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).1.right =
+        (InfY.autEquiv M β).1.right ≫ (InfY.autEquiv M ((twoFibreInfSideMap A B S hS toS hA hP hQ
+            h𝒵 h𝒴 w hw InfZ InfY M) v)).1.right := by
       refine ((twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).cancel_iso_hom_right _ _).mp ?_
       calc (InfY.autEquiv M ((infLinearMapOfOneMorphism A B S hS toS hA p𝒳 p𝒴 P hP w.x
-      (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).val.right ≫ (twoFibreUIso A B S
+      (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).1.right ≫ (twoFibreUIso A B S
           hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom
-          = (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) ≫ P.map ((InfX.autEquiv M u).val.right ≫
+          = (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) ≫ P.map ((InfX.autEquiv M u).1.right ≫
               (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) ≫ (((twoFibreTrivW A
-              B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom :=
+              B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom :=
             twoFibreU_fst_eval A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M _ _ h1
         _ = (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) ≫ P.map al ≫ (((twoFibreTrivW A B S hS
-            toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom := by rw [hpa]
+            toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom := by rw [hpa]
         _ = (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) ≫
               (boundaryIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M
                 (InfY.autEquiv M β)).hom ≫ Q.map bl := by rw [hΘw]
-        _ = (InfY.autEquiv M β).val.right ≫ (twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M) ≫
+        _ = (InfY.autEquiv M β).1.right ≫ (twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M) ≫
               (twoFibreCompQ A B S hS toS hA hQ h𝒵 h𝒴 w hw M) ≫ Q.map bl := by rw [hcpb]
-        _ = (InfY.autEquiv M β).val.right ≫ (twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M) ≫
+        _ = (InfY.autEquiv M β).1.right ≫ (twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M) ≫
               (twoFibreCompQ A B S hS toS hA hQ h𝒵 h𝒴 w hw M) ≫
-                Q.map ((InfZ.autEquiv M v).val.right ≫
+                Q.map ((InfZ.autEquiv M v).1.right ≫
                   (twoFibreCompSnd A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)) := by rw [hpc]
-        _ = (InfY.autEquiv M β).val.right ≫
+        _ = (InfY.autEquiv M β).1.right ≫
               ((InfY.autEquiv M ((twoFibreInfSideMap A B S hS toS hA hP hQ h𝒵 h𝒴 w hw
-                  InfZ InfY M) v)).val.right ≫
+                  InfZ InfY M) v)).1.right ≫
                 (twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) := by
             rw [twoFibreU_snd_eval A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M _ _ _ h2a h2b]
-        _ = ((InfY.autEquiv M β).val.right ≫
+        _ = ((InfY.autEquiv M β).1.right ≫
               (InfY.autEquiv M ((twoFibreInfSideMap A B S hS toS hA hP hQ h𝒵 h𝒴 w hw
-                  InfZ InfY M) v)).val.right) ≫
+                  InfZ InfY M) v)).1.right) ≫
                 (twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom :=
             (Category.assoc _ _ _).symm
     refine ⟨u, v, ?_⟩
@@ -775,59 +774,57 @@ public theorem exact_infLegDiff_boundary (hRS𝒴 : SatisfiesRSStar B S hS p𝒴
     have h2a := twoFibre_infSide_fac A B S hS toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M v
     have h2b := infMapOfOneMorphism_fac_right A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
       (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M (InfZ.autEquiv M v)
-    have hkey : (InfY.autEquiv M β).val.right ≫ (InfY.autEquiv M ((twoFibreInfSideMap A B S hS toS
-        hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M) v)).val.right =
+    have hkey : (InfY.autEquiv M β).1.right ≫ (InfY.autEquiv M ((twoFibreInfSideMap A B S hS toS
+        hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M) v)).1.right =
         (InfY.autEquiv M ((infLinearMapOfOneMorphism A B S hS toS hA p𝒳 p𝒴 P hP w.x
-      (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).val.right := by
+      (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).1.right := by
       have hs := autEquiv_sub_comp A B S hS toS hA p𝒴 (P.obj w.x) (twoFibreFstImageOver A B S hS
           toS hA hP w hw) h𝒴 hRS𝒴 InfY M ((infLinearMapOfOneMorphism A B S hS toS hA p𝒳 p𝒴 P hP w.x
       (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u) ((twoFibreInfSideMap A B S hS
           toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M) v)
       rw [huv] at hs
-      exact congrArg (fun m => m.val.right) hs
-    have hsq : P.map ((InfX.autEquiv M u).val.right ≫ (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳
+      exact congrArg (fun m => m.1.right) hs
+    have hsq : P.map ((InfX.autEquiv M u).1.right ≫ (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳
         h𝒵 h𝒴 w hw M).hom) ≫ (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
-        M).val.right).iso).hom =
+        M).1.right).iso).hom =
         (boundaryIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M (InfY.autEquiv M β)).hom ≫ Q.map
-            ((InfZ.autEquiv M v).val.right ≫ (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
+            ((InfZ.autEquiv M v).1.right ≫ (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
             M).hom) := by
       refine ((twoFibreCompPIso A B S hS toS hA hP h𝒳 h𝒴 w hw M).cancel_iso_hom_left _ _).mp ?_
-      calc (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) ≫ P.map ((InfX.autEquiv M u).val.right ≫
+      calc (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) ≫ P.map ((InfX.autEquiv M u).1.right ≫
           (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) ≫ (((twoFibreTrivW A B S
-          hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom
+          hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom
           = (InfY.autEquiv M ((infLinearMapOfOneMorphism A B S hS toS hA p𝒳 p𝒴 P hP w.x
-      (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).val.right ≫ (twoFibreUIso A B S
+      (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 InfX InfY M) u)).1.right ≫ (twoFibreUIso A B S
           hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom :=
             (twoFibreU_fst_eval A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M _ _ h1).symm
-        _ = ((InfY.autEquiv M β).val.right ≫
+        _ = ((InfY.autEquiv M β).1.right ≫
               (InfY.autEquiv M ((twoFibreInfSideMap A B S hS toS hA hP hQ h𝒵 h𝒴 w hw InfZ InfY M)
-                  v)).val.right) ≫ (twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom := by
+                  v)).1.right) ≫ (twoFibreUIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom := by
             rw [hkey]
-        _ = (InfY.autEquiv M β).val.right ≫ (twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M) ≫
+        _ = (InfY.autEquiv M β).1.right ≫ (twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M) ≫
               (twoFibreCompQ A B S hS toS hA hQ h𝒵 h𝒴 w hw M) ≫
-                Q.map ((InfZ.autEquiv M v).val.right ≫
+                Q.map ((InfZ.autEquiv M v).1.right ≫
                   (twoFibreCompSnd A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)) := by
             rw [Category.assoc,
               twoFibreU_snd_eval A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M _ _ _ h2a h2b]
         _ = (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M) ≫
               (boundaryIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M (InfY.autEquiv M β)).hom ≫
-                Q.map ((InfZ.autEquiv M v).val.right ≫
+                Q.map ((InfZ.autEquiv M v).1.right ≫
                   (twoFibreCompSnd A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)) := by rw [hcpb]
-    have hda : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw
-        M).val.hom ≫ ((InfX.autEquiv M u).val.right ≫
+    have hda : (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.hom ≫ ((InfX.autEquiv M u).1.right ≫
         (twoFibreCompFstIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) =
-        ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.hom).a := by
-      rw [← hca, ← Category.assoc, Under.w (InfX.autEquiv M u).val]
-    have hdb : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw
-        M).val.hom ≫ ((InfZ.autEquiv M v).val.right ≫
+        ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.hom).a := by
+      rw [← hca, ← Category.assoc, Under.w (InfX.autEquiv M u).1]
+    have hdb : (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.hom ≫ ((InfZ.autEquiv M v).1.right ≫
         (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom) =
-        ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.hom).b := by
-      rw [← hcb, ← Category.assoc, Under.w (InfZ.autEquiv M v).val]
+        ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.hom).b := by
+      rw [← hcb, ← Category.assoc, Under.w (InfZ.autEquiv M v).1]
     have hvA := isHomLift_comp_vertical p𝒳 (squareZeroOver A B S hS toS M)
-      (underPost_isHomLift_right p𝒳 (𝟙 _) (InfX.autEquiv M u).val (InfX.autEquiv M u).property)
+      (underPost_isHomLift_right p𝒳 (𝟙 _) (InfX.autEquiv M u).1 (InfX.autEquiv M u).2)
       (twoFibreCompFstIso_isHomLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)
     have hvC := isHomLift_comp_vertical p𝒵 (squareZeroOver A B S hS toS M)
-      (underPost_isHomLift_right p𝒵 (𝟙 _) (InfZ.autEquiv M v).val (InfZ.autEquiv M v).property)
+      (underPost_isHomLift_right p𝒵 (𝟙 _) (InfZ.autEquiv M v).1 (InfZ.autEquiv M v).2)
       (twoFibreCompSndIso_isHomLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)
     apply (TW.liftEquiv M).injective
     refine Eq.trans hdelta (Eq.trans ?_ hzero.symm)
@@ -835,9 +832,9 @@ public theorem exact_infLegDiff_boundary (hRS𝒴 : SatisfiesRSStar B S hS p𝒴
         (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴 P Q h𝒳 h𝒵 h𝒴 hP hQ) (twoFibreLiftHom A
         B S hS toS hA w hw M
       (boundaryLift A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M (InfY.autEquiv M β)) (twoFibreTrivW A B
-          S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) ((InfX.autEquiv M u).val.right ≫ (twoFibreCompFstIso A
+          S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) ((InfX.autEquiv M u).1.right ≫ (twoFibreCompFstIso A
           B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).hom)
-      ((InfZ.autEquiv M v).val.right ≫ (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
+      ((InfZ.autEquiv M v).1.right ≫ (twoFibreCompSndIso A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw
           M).hom) hvA hvC hsq hda hdb)⟩
 
 /-- The six-term sequence of Stacks 0DNN, for an arbitrary choice of the linear functors

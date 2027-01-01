@@ -95,7 +95,7 @@ theorem jacobson_quotient
       ∃ e : {M : Ideal (R ⧸ I) // M.IsMaximal} ≃
             {J : Ideal R // J.IsMaximal ∧ I ≤ J},
         ∀ (M : {M : Ideal (R ⧸ I) // M.IsMaximal}),
-          (e M).val = Ideal.comap (Ideal.Quotient.mk I) M.val :=
+          (e M).1 = Ideal.comap (Ideal.Quotient.mk I) M.1 :=
   ⟨inferInstance,
     { toFun := fun M => ⟨_, comap_maximal_aux I M.val M.property⟩
       invFun := fun J => ⟨_, map_maximal_aux I J.val J.property.left J.property.right⟩

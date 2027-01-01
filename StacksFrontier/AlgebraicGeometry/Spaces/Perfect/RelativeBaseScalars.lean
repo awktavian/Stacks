@@ -51,11 +51,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Global sections of `𝒪_Y` pulled back to global sections of `f⁻¹𝒪_Y`.** -/
 def relativeScalars :
     GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O) →+*
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) →+*
       GlobalSectionRing
         (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageRingedSite B S hS f).O) :=
-  Stacks.Sheaves.ToposPullback.pullbackGlobalSectionHom (SmallEtale.topology B S hS X.obj)
+  Stacks.Sheaves.ToposPullback.pullbackGlobalSectionHom (SmallEtale.topology B S hS X.1)
     (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O)
 
@@ -63,23 +62,22 @@ def relativeScalars :
 the structure map. -/
 def sourceScalars :
     GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O) →+*
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) →+*
       GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) :=
   (Stacks.SheafOfModules.globalSectionRingMap (inverseImageStructureMap B S hS f)).comp
     (relativeScalars B S hS f)
 
 /-- The sections of `f⁻¹𝒪_Y` over an object of the small étale site of `X` form a commutative
 ring. -/
-instance (Z : (SmallEtale B S hS X.obj)ᵒᵖ) :
+instance (Z : (SmallEtale B S hS X.1)ᵒᵖ) :
     IsMulCommutative ((Stacks.SheafOfModules.Tensor.ringSheaf
       (inverseImageRingedSite B S hS f).O).obj.obj Z) :=
   ⟨⟨fun a b => mul_comm (G := (inverseImageRingedSite B S hS f).O.obj.obj Z) a b⟩⟩
 
 /-- The sections of the inverse-image ring sheaf `f⁻¹𝒪_Y` of the ringed topos morphism over an
 object of the small étale site of `X` form a commutative ring. -/
-instance (Z : (SmallEtale B S hS X.obj)ᵒᵖ) :
+instance (Z : (SmallEtale B S hS X.1)ᵒᵖ) :
     IsMulCommutative ((Stacks.Sheaves.ToposPushforward.inverseImageRingSheaf
       (smallEtaleRingedToposHom B S hS f).toToposHom
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O)).obj.obj Z) :=
@@ -88,8 +86,8 @@ instance (Z : (SmallEtale B S hS X.obj)ᵒᵖ) :
 /-- **The inverse image of modules carries multiplication by `s` to multiplication by `f⁻¹ s`.** -/
 theorem inverseImageModules_map_globalSmul
     (s : GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.obj Y.property).O))
-    (M : Modules.{u, u} B S hS Y.obj Y.property) :
+      (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+    (M : Modules.{u, u} B S hS Y.1 Y.2) :
     (Stacks.Sheaves.RingedToposModules.inverseImageModules
         (smallEtaleRingedToposHom B S hS f).toToposHom
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O)).map
@@ -98,8 +96,7 @@ theorem inverseImageModules_map_globalSmul
         ((Stacks.Sheaves.RingedToposModules.inverseImageModules
           (smallEtaleRingedToposHom B S hS f).toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O)).obj M) :=
-  Stacks.Sheaves.ToposPullback.pullbackModuleFunctor_map_globalSmul (SmallEtale.topology B S
-      hS X.obj)
+  Stacks.Sheaves.ToposPullback.pullbackModuleFunctor_map_globalSmul (SmallEtale.topology B S hS X.1)
     (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O) s M
 
@@ -108,7 +105,7 @@ theorem inverseImageModules_map_globalSmul
 theorem scalarRestriction_map_globalSmul
     (s : GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
       (inverseImageRingedSite B S hS f).O))
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     (scalarRestriction B S hS f).map
         (globalSmul _ (Stacks.SheafOfModules.globalSectionRingMap
           (inverseImageStructureMap B S hS f) s) M) =
@@ -119,8 +116,8 @@ theorem scalarRestriction_map_globalSmul
 pullback to `𝒪_X`.** -/
 theorem modulePullback_map_globalSmul
     (s : GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.obj Y.property).O))
-    (M : Modules.{u, u} B S hS Y.obj Y.property) :
+      (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+    (M : Modules.{u, u} B S hS Y.1 Y.2) :
     (modulePullback B S hS f).map (globalSmul _ s M) =
       globalSmul _ (sourceScalars B S hS f s) ((modulePullback B S hS f).obj M) := by
   let F := smallEtaleRingedToposModulesHom B S hS f
@@ -130,10 +127,10 @@ theorem modulePullback_map_globalSmul
           ((Stacks.Sheaves.RingedToposModules.extendScalarsFSharp F).obj N) :=
     fun N => Stacks.SheafOfModules.map_globalSmul_of_adjunction
       (Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction
-        (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS X.1)
         (Stacks.Sheaves.RingedToposModules.fSharpCommRing F) _ _) _ _
       (fun M => scalarRestriction_map_globalSmul B S hS f (relativeScalars B S hS f s) M) N
-  change (Stacks.Sheaves.RingedToposModules.extendScalarsFSharp F).map
+  show (Stacks.Sheaves.RingedToposModules.extendScalarsFSharp F).map
       ((Stacks.Sheaves.RingedToposModules.inverseImageModules
         (smallEtaleRingedToposHom B S hS f).toToposHom
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O)).map
@@ -145,24 +142,24 @@ theorem modulePullback_map_globalSmul
 `s`.** -/
 theorem modulePushforward_map_globalSmul_sourceScalars
     (s : GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.obj Y.property).O))
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+      (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     (modulePushforward B S hS f).map (globalSmul _ (sourceScalars B S hS f s) M) =
       globalSmul _ s ((modulePushforward B S hS f).obj M) :=
   Stacks.SheafOfModules.map_globalSmul_of_adjunction_right (modulePullbackAdjunction B S hS f)
-    (Stacks.SheafOfModules.globalSectionToEnd _ ⟨(sourceScalars B S hS f s).val,
-      (sourceScalars B S hS f s).property⟩)
-    (Stacks.SheafOfModules.globalSectionToEnd _ ⟨s.val, s.property⟩)
+    (Stacks.SheafOfModules.globalSectionToEnd _ ⟨(sourceScalars B S hS f s).1,
+      (sourceScalars B S hS f s).2⟩)
+    (Stacks.SheafOfModules.globalSectionToEnd _ ⟨s.1, s.2⟩)
     (fun N => modulePullback_map_globalSmul B S hS f s N) M
 
 variable {A : Type u} [CommRing A]
   (θ : A →+* GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS Y.obj Y.property).O))
+    (smallEtaleRingedSite B S hS Y.1 Y.2).O))
 
 /-- **Restriction of scalars along `f♯` is `A`-linear.** -/
 theorem scalarRestriction_linear :
     letI := Stacks.SheafOfModules.linearOver
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
       ((sourceScalars B S hS f).comp θ)
     letI := Stacks.SheafOfModules.linearOver
       (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageRingedSite B S hS f).O)
@@ -174,10 +171,10 @@ theorem scalarRestriction_linear :
 /-- **The direct image of modules is `A`-linear.** -/
 theorem modulePushforward_linear :
     letI := Stacks.SheafOfModules.linearOver
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
       ((sourceScalars B S hS f).comp θ)
     letI := Stacks.SheafOfModules.linearOver
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) θ
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) θ
     (modulePushforward B S hS f).Linear A :=
   Stacks.SheafOfModules.linear_of_map_globalSmul _ _ (modulePushforward B S hS f) fun _ M =>
     modulePushforward_map_globalSmul_sourceScalars B S hS f _ M
@@ -185,7 +182,7 @@ theorem modulePushforward_linear :
 /-- The inverse image of `𝒪_Y`-modules to `f⁻¹𝒪_Y`-modules, with its target spelled as the
 modules of `AlgebraicGeometry.Space.inverseImageRingedSite`. -/
 abbrev relativeInverseImage :
-    Modules.{u, u} B S hS Y.obj Y.property ⥤
+    Modules.{u, u} B S hS Y.1 Y.2 ⥤
       RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f) :=
   Stacks.Sheaves.RingedToposModules.inverseImageModules
     (smallEtaleRingedToposHom B S hS f).toToposHom
@@ -194,7 +191,7 @@ abbrev relativeInverseImage :
 /-- **The inverse image of modules is `A`-linear.** -/
 theorem relativeInverseImage_linear :
     letI := Stacks.SheafOfModules.linearOver
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) θ
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) θ
     letI := Stacks.SheafOfModules.linearOver
       (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageRingedSite B S hS f).O)
       ((relativeScalars B S hS f).comp θ)

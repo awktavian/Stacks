@@ -67,20 +67,17 @@ abelian category, in the spelling over which the derived direct image of a morph
 topoi is formed. -/
 instance isGrothendieckAbelian_ringedToposStructureRingSheaf (X : AlgebraicSpaces B S hS) :
     IsGrothendieckAbelian.{u} (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
-  isGrothendieckAbelian_modules B S hS X.obj X.property
+  isGrothendieckAbelian_modules B S hS X.1 X.2
 
 variable {X Y Z : AlgebraicSpaces B S hS}
 
 /-- The direct image of modules along the morphism of small étale ringed topoi of a morphism of
 algebraic spaces is additive. -/
-theorem additive_smallEtaleRingedToposHom_pushforwardModules (f : X ⟶ Y) :
+instance additive_smallEtaleRingedToposHom_pushforwardModules (f : X ⟶ Y) :
     (RingedToposHom.pushforwardModules (X := smallEtaleRingedTopos B S hS X)
       (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)).Additive :=
   RingedToposHom.pushforwardModules_additive (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_smallEtaleRingedToposHom_pushforwardModules
 
 /-- The composite `φ_g ∘ φ_f` of the morphisms of small étale ringed topoi of `f` and `g`. -/
 abbrev smallEtaleRingedToposHomComp (f : X ⟶ Y) (g : Y ⟶ Z) :
@@ -90,16 +87,13 @@ abbrev smallEtaleRingedToposHomComp (f : X ⟶ Y) (g : Y ⟶ Z) :
     (smallEtaleRingedToposHom B S hS f)
 
 /-- The derived pullback along the composite `φ_g ∘ φ_f` exists. -/
-theorem hasLeftDerivedFunctor_pullbackOnHomotopy_smallEtaleRingedToposHomComp
+instance hasLeftDerivedFunctor_pullbackOnHomotopy_smallEtaleRingedToposHomComp
     (f : X ⟶ Y) (g : Y ⟶ Z) :
     (pullbackOnHomotopy (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Z)
       (smallEtaleRingedToposHomComp B S hS f g)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := smallEtaleRingedTopos B S hS Z)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Z) (smallEtaleRingedToposHomComp B S hS f g)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_smallEtaleRingedToposHomComp
 
 /-! ### The adjunction `Lf^* ⊣ Rf_*` -/
 
@@ -115,12 +109,10 @@ def smallEtaleDerivedModuleAdjunction (f : X ⟶ Y) :
 
 /-- The derived adjunction `Lf^* ⊣ Rf_*` of a morphism of algebraic spaces is compatible with the
 shifts of the two derived categories. -/
-theorem smallEtaleDerivedModuleAdjunction_commShift (f : X ⟶ Y) :
+instance smallEtaleDerivedModuleAdjunction_commShift (f : X ⟶ Y) :
     (smallEtaleDerivedModuleAdjunction B S hS f).CommShift ℤ :=
   derivedAdjunction_commShift (X := smallEtaleRingedTopos B S hS _)
     (Y := smallEtaleRingedTopos B S hS _) (smallEtaleRingedToposHom B S hS f)
-
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleDerivedModuleAdjunction_commShift
 
 /-- The pullback of modules of the morphism of small étale ringed topoi is
 `AlgebraicGeometry.Space.modulePullback`: both are left adjoint to the direct image, the two

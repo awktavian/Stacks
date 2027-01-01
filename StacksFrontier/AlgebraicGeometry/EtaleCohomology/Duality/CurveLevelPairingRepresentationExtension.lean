@@ -64,15 +64,15 @@ attribute [local instance] AlgebraicGeometry.moduleCat_preservesColimits_tensorL
   CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints.moduleCat_preservesColimits_tensorLeft
   CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints.moduleCat_preservesColimits_tensorRight
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
-  (ρ₀ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀)
+  (ρ₀ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [IsNoetherian X.obj] (n : ℕ)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [IsNoetherian X.1] (n : ℕ)
 
 /-- A power `ℓ ^ n` of a prime `ℓ` is nonzero. -/
 local instance neZero_prime_pow_curveLevelPairingExtension (n : ℕ) : NeZero (ℓ ^ n) :=
@@ -89,8 +89,8 @@ def representationLevelOpenExactPairing :
         (levelModule.{u + 1, u + 1} (contragredient ρ₀) (continuous_contragredient hρ₀) (n + 1)))
       ((lisseEtaleSheaf B X x (ZMod (ℓ ^ (n + 1)))).obj
         (levelModule.{u + 1, u + 1} ρ₀ hρ₀ (n + 1))) := by
-  haveI : ∀ V : X.obj.Etale,
-      (X.obj.smallEtaleTopology.over V).WEqualsLocallyBijective
+  haveI : ∀ V : X.1.Etale,
+      (X.1.smallEtaleTopology.over V).WEqualsLocallyBijective
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) :=
     fun V => Stacks.ConstantSheaf.wEqualsLocallyBijective_moduleCat.{u, u + 1, u + 1, 0} _ _
   refine Stacks.SheafDuality.exactPairingOfPerfect
@@ -103,8 +103,8 @@ def representationLevelOpenExactPairing :
         (continuous_contragredient hρ₀) n) _)
   · rintro ⟨_, ⟨y⟩⟩
     have h := Function.Bijective.comp (LinearEquiv.congrRight (Stacks.SheafDuality.unitEquiv
-      ((Scheme.pointSmallEtale (geometricPointAt X.obj y).hom).ulift.{u + 1}).sheafFiber)).bijective
-        (bijective_levelTensorHom_ulift B X x ρ₀ hρ₀ (n + 1) (geometricPointAt X.obj y))
+      ((Scheme.pointSmallEtale (geometricPointAt X.1 y).hom).ulift.{u + 1}).sheafFiber)).bijective
+        (bijective_levelTensorHom_ulift B X x ρ₀ hρ₀ (n + 1) (geometricPointAt X.1 y))
     convert h using 1
     funext b
     ext g
@@ -127,7 +127,7 @@ def representationLevelEtaleIso :
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ₀ hρ₀) n ≅
       (lisseEtaleSheaf B X x (ZMod (ℓ ^ (n + 1)))).obj
         (levelModule.{u + 1, u + 1} ρ₀ hρ₀ (n + 1)) :=
-  (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.mapIso
+  (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.mapIso
     (eqToIso (lisseSheaf_obj_levelModule B X x ρ₀ hρ₀ (n + 1)).symm)
 
 /-- **The pairing of the levels of `ℱ_{ρ₀}` and `ℱ_{ρ₀^∨}`** `Fₙ ⊗ F'ₙ ⟶ ℤ/N` on `X`: the dot
@@ -139,7 +139,7 @@ def representationLevelEtalePairing :
       LAdicSheaf.etaleLevel B X ℓ (representationLAdicSheaf B X x
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) (contragredient ρ₀)
           (continuous_contragredient hρ₀)) n ⟶
-      𝟙_ (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1))) X.obj) :=
+      𝟙_ (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1))) X.1) :=
   _ ◁ (representationLevelEtaleIso B X x (contragredient ρ₀)
       (continuous_contragredient hρ₀) n).hom ≫
     (representationLevelEtaleIso B X x ρ₀ hρ₀ n).hom ▷ _ ≫ levelTensorHom B X x ρ₀ hρ₀ (n + 1)
@@ -171,7 +171,7 @@ theorem representationLevelEtaleExactPairing_evaluation :
       representationLevelEtalePairing B X x ρ₀ hρ₀ n :=
   rfl
 
-variable {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [Algebra k kbar]
 

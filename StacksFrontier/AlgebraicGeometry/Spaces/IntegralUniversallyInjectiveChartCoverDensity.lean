@@ -94,34 +94,34 @@ which is jointly surjective on the points of the underlying schemes. -/
 private theorem exists_baseChange_chart_cover_of_integral (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hrep : yoneda.relativelyRepresentable f.hom) (hint : IsIntegralHom B S hS f.hom)
-    (hui : UniversallyInjective B S hS f.hom) (V : SmallEtale B S hS Y.obj) :
-    ∃ (κ : Type (u + 1)) (C : κ → SmallEtale B S hS X.obj)
+    (hui : UniversallyInjective B S hS f.hom) (V : SmallEtale B S hS Y.1) :
+    ∃ (κ : Type (u + 1)) (C : κ → SmallEtale B S hS X.1)
       (φ : ∀ k, (smallBaseChange B S hS f hrep).obj (C k) ⟶ V),
-      ∀ x : (BigFppfOver.toScheme B S hS).obj V.obj.left,
+      ∀ x : (BigFppfOver.toScheme B S hS).obj V.1.left,
         ∃ (k : κ) (y : (BigFppfOver.toScheme B S hS).obj
-            ((smallBaseChange B S hS f hrep).obj (C k)).obj.left),
+            ((smallBaseChange B S hS f hrep).obj (C k)).1.left),
           (BigFppfOver.toScheme B S hS).map ((φ k).hom.left) y = x := by
   classical
   obtain ⟨W, atl, hatlSurj, hatlEtale⟩ := X.property.exists_atlas
   -- The atlas as an étale chart of `X`, and its base change along `f`.
-  let Wc : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk atl, hatlEtale⟩
-  let jW : hrep.pullback Wc.obj.hom ⟶ W := hrep.snd Wc.obj.hom
-  let g : yoneda.obj (hrep.pullback Wc.obj.hom) ⟶ Y.obj := hrep.fst Wc.obj.hom
+  let Wc : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk atl, hatlEtale⟩
+  let jW : hrep.pullback Wc.1.hom ⟶ W := hrep.snd Wc.1.hom
+  let g : yoneda.obj (hrep.pullback Wc.1.hom) ⟶ Y.1 := hrep.fst Wc.1.hom
   have hjWemb : Topology.IsClosedEmbedding
       ((BigFppfOver.toScheme B S hS).map jW).base :=
-    isClosedEmbedding_toScheme_map_snd B S hS Y.property X.property hrep hint hui Wc.obj.hom
+    isClosedEmbedding_toScheme_map_snd B S hS Y.property X.property hrep hint hui Wc.1.hom
   -- The fibre product of `V` with the base-changed atlas.
-  let pV : V.property.rep.pullback g ⟶ V.obj.left := V.property.rep.fst' g
-  let qV : V.property.rep.pullback g ⟶ hrep.pullback Wc.obj.hom := V.property.rep.snd g
+  let pV : V.property.rep.pullback g ⟶ V.1.left := V.property.rep.fst' g
+  let qV : V.property.rep.pullback g ⟶ hrep.pullback Wc.1.hom := V.property.rep.snd g
   have hqVet : Etale ((BigFppfOver.toScheme B S hS).map qV) := V.property.property_snd g
-  have hVpb : IsPullback (yoneda.map pV) (yoneda.map qV) V.obj.hom g :=
+  have hVpb : IsPullback (yoneda.map pV) (yoneda.map qV) V.1.hom g :=
     V.property.rep.isPullback' g
   have hpVsurj : Function.Surjective ((BigFppfOver.toScheme B S hS).map pV) := by
     have hgsurj : (MorphismProperty.inverseImage
         (@Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf g :=
       (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
-        (hrep.isPullback Wc.obj.hom).flip hatlSurj
+        (hrep.isPullback Wc.1.hom).flip hatlSurj
     have hraw : (MorphismProperty.inverseImage
         (@Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map pV) :=
@@ -134,7 +134,7 @@ private theorem exists_baseChange_chart_cover_of_integral (B : BigFppfSite.{u})
   -- Property (C), Étale Cohomology 04DW, for the base change of `f` over the atlas.
   let jWs := (BigFppfOver.toScheme B S hS).map jW
   have : _root_.AlgebraicGeometry.IsIntegralHom jWs :=
-    isIntegralHom_toScheme_map_snd B S hS Y.property X.property hrep hint Wc.obj.hom
+    isIntegralHom_toScheme_map_snd B S hS Y.property X.property hrep hint Wc.1.hom
   obtain ⟨Vc, vc, hvcet, dom, hdomsurj, hdomfac⟩ :=
     Stacks.EtaleCohomology.hasPropertyC_of_isIntegralHom_of_isClosedEmbedding jWs hjWemb
       ((BigFppfOver.toScheme B S hS).map qV) hqVet
@@ -169,14 +169,14 @@ private theorem exists_baseChange_chart_cover_of_integral (B : BigFppfSite.{u})
     intro a
     rw [hAmap a]
     infer_instance
-  let C : Vc.affineOpenCover.I₀ → SmallEtale B S hS X.obj := fun a =>
-    ⟨CostructuredArrow.mk (yoneda.map (Amap a) ≫ Wc.obj.hom),
-      etale_comp_of_scheme B S hS (Amap a) Wc.obj.hom (hAet a) hatlEtale⟩
+  let C : Vc.affineOpenCover.I₀ → SmallEtale B S hS X.1 := fun a =>
+    ⟨CostructuredArrow.mk (yoneda.map (Amap a) ≫ Wc.1.hom),
+      etale_comp_of_scheme B S hS (Amap a) Wc.1.hom (hAet a) hatlEtale⟩
   let Cchart : ∀ a, C a ⟶ Wc := fun a =>
     ObjectProperty.homMk (CostructuredArrow.homMk (Amap a) rfl)
   -- Each base-changed chart is the fibre product of schemes over the atlas.
   have hQpb : ∀ a, IsPullback
-      ((BigFppfOver.toScheme B S hS).map (hrep.snd (C a).obj.hom))
+      ((BigFppfOver.toScheme B S hS).map (hrep.snd (C a).1.hom))
       ((BigFppfOver.toScheme B S hS).map
         (representablePullbackMap B S hS f hrep (Cchart a)))
       (AO.f a ≫ vc) jWs := by
@@ -192,10 +192,10 @@ private theorem exists_baseChange_chart_cover_of_integral (B : BigFppfSite.{u})
       (IsPullback.of_hasPullback vc jWs)
   -- The comparison isomorphism and the resulting morphism to `V`.
   let cmp : ∀ a : Vc.affineOpenCover.I₀,
-      (BigFppfOver.toScheme B S hS).obj (hrep.pullback (C a).obj.hom) ≅ CovA.X a := fun a =>
+      (BigFppfOver.toScheme B S hS).obj (hrep.pullback (C a).1.hom) ≅ CovA.X a := fun a =>
     (hQpb a).isoIsPullback _ _ (hTpb a)
   let n : ∀ a : Vc.affineOpenCover.I₀,
-      (BigFppfOver.toScheme B S hS).obj (hrep.pullback (C a).obj.hom) ⟶
+      (BigFppfOver.toScheme B S hS).obj (hrep.pullback (C a).1.hom) ⟶
         (BigFppfOver.toScheme B S hS).obj (V.property.rep.pullback g) := fun a =>
     (cmp a).hom ≫ CovA.f a ≫ dom'
   have hnq : ∀ a, n a ≫ (BigFppfOver.toScheme B S hS).map qV =
@@ -208,13 +208,13 @@ private theorem exists_baseChange_chart_cover_of_integral (B : BigFppfSite.{u})
       _ = (cmp a).hom ≫ (CovA.f a ≫ pullback.snd vc jWs) := by rw [hdom'fac]
       _ = _ := (hQpb a).isoIsPullback_hom_snd _ _ (hTpb a)
   have hnovw : ∀ a, n a ≫ B.inclusion.map (V.property.rep.pullback g).hom =
-      B.inclusion.map (hrep.pullback (C a).obj.hom).hom := by
+      B.inclusion.map (hrep.pullback (C a).1.hom).hom := by
     intro a
     rw [← toScheme_map_comp_structure B S hS qV, ← Category.assoc, hnq a]
     exact toScheme_map_comp_structure B S hS
       (representablePullbackMap B S hS f hrep (Cchart a))
   let nov : ∀ a : Vc.affineOpenCover.I₀,
-      hrep.pullback (C a).obj.hom ⟶ V.property.rep.pullback g := fun a =>
+      hrep.pullback (C a).1.hom ⟶ V.property.rep.pullback g := fun a =>
     siteHomOfSchemeHom B S hS (n a) (hnovw a)
   have hnovmap : ∀ a, (BigFppfOver.toScheme B S hS).map (nov a) = n a := fun a =>
     siteHomOfSchemeHom_map B S hS (n a) (hnovw a)
@@ -225,10 +225,10 @@ private theorem exists_baseChange_chart_cover_of_integral (B : BigFppfSite.{u})
   let φ : ∀ a : Vc.affineOpenCover.I₀,
       (smallBaseChange B S hS f hrep).obj (C a) ⟶ V := fun a =>
     ObjectProperty.homMk (CostructuredArrow.homMk (nov a ≫ pV) (by
-      calc yoneda.map (nov a ≫ pV) ≫ V.obj.hom
-          = (yoneda.map (nov a) ≫ yoneda.map pV) ≫ V.obj.hom :=
-            congrArg (fun q => q ≫ V.obj.hom) (yoneda.map_comp (nov a) pV)
-        _ = yoneda.map (nov a) ≫ yoneda.map pV ≫ V.obj.hom := Category.assoc _ _ _
+      calc yoneda.map (nov a ≫ pV) ≫ V.1.hom
+          = (yoneda.map (nov a) ≫ yoneda.map pV) ≫ V.1.hom :=
+            congrArg (fun q => q ≫ V.1.hom) (yoneda.map_comp (nov a) pV)
+        _ = yoneda.map (nov a) ≫ yoneda.map pV ≫ V.1.hom := Category.assoc _ _ _
         _ = yoneda.map (nov a) ≫ yoneda.map qV ≫ g :=
             congrArg (fun q => yoneda.map (nov a) ≫ q) hVpb.w
         _ = yoneda.map (nov a ≫ qV) ≫ g :=
@@ -236,7 +236,7 @@ private theorem exists_baseChange_chart_cover_of_integral (B : BigFppfSite.{u})
               (congrArg (fun q => q ≫ g) (yoneda.map_comp (nov a) qV).symm)
         _ = yoneda.map (representablePullbackMap B S hS f hrep (Cchart a)) ≫ g :=
             congrArg (fun q => yoneda.map q ≫ g) (hnovq a)
-        _ = hrep.fst (C a).obj.hom :=
+        _ = hrep.fst (C a).1.hom :=
             CostructuredArrow.w ((smallBaseChange B S hS f hrep).map (Cchart a)).hom))
   have hmapφ : ∀ a, (BigFppfOver.toScheme B S hS).map ((φ a).hom.left) =
       ((cmp a).hom ≫ CovA.f a ≫ dom') ≫ (BigFppfOver.toScheme B S hS).map pV := fun a =>
@@ -249,9 +249,9 @@ private theorem exists_baseChange_chart_cover_of_integral (B : BigFppfSite.{u})
   obtain ⟨a, y, hy⟩ := CovA.exists_eq p
   refine ⟨ULift.up a, (cmp a).inv y, ?_⟩
   rw [hmapφ a]
-  change (BigFppfOver.toScheme B S hS).map pV
+  show (BigFppfOver.toScheme B S hS).map pV
     (dom' (CovA.f a ((cmp a).hom ((cmp a).inv y)))) = x
-  rw [Scheme.inv_hom_apply, hy, hp, hz]
+  rw [scheme_iso_hom_inv_apply, hy, hp, hz]
 
 /-! ### Cover density -/
 
@@ -269,7 +269,7 @@ theorem smallBaseChange_isCoverDense_of_isIntegralHom_of_universallyInjective
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hrep : yoneda.relativelyRepresentable f.hom) (hint : IsIntegralHom B S hS f.hom)
     (hui : UniversallyInjective B S hS f.hom) :
-    (smallBaseChange B S hS f hrep).IsCoverDense (SmallEtale.topology B S hS Y.obj) := by
+    (smallBaseChange B S hS f hrep).IsCoverDense (SmallEtale.topology B S hS Y.1) := by
   refine ⟨fun V => ?_⟩
   obtain ⟨K, C, φ, hjoint⟩ :=
     exists_baseChange_chart_cover_of_integral B S hS f hrep hint hui V
@@ -280,12 +280,12 @@ theorem smallBaseChange_isCoverDense_of_isIntegralHom_of_universallyInjective
       f := fun k => (comparisonFunctor B S hS Y).map (φ k) }
   have hE : SpacesEtale.IsCovering B S hS Y ⟨(comparisonFunctor B S hS Y).obj V, E⟩ := by
     intro x
-    obtain ⟨k, y, hy⟩ := hjoint (pointsToScheme B S hS V.obj.left x)
+    obtain ⟨k, y, hy⟩ := hjoint (pointsToScheme B S hS V.1.left x)
     obtain ⟨w, hw⟩ := surjective_pointsToScheme B S hS
-      ((SmallEtale.toOver B S hS Y.obj).obj ((smallBaseChange B S hS f hrep).obj (C k))) y
-    refine ⟨k, w, injective_pointsToScheme B S hS V.obj.left ?_⟩
-    change pointsToScheme B S hS V.obj.left (pointsMap B S hS _
-      (yoneda.map ((SmallEtale.toOver B S hS Y.obj).map (φ k))) w) = _
+      ((SmallEtale.toOver B S hS Y.1).obj ((smallBaseChange B S hS f hrep).obj (C k))) y
+    refine ⟨k, w, injective_pointsToScheme B S hS V.1.left ?_⟩
+    show pointsToScheme B S hS V.1.left (pointsMap B S hS _
+      (yoneda.map ((SmallEtale.toOver B S hS Y.1).map (φ k))) w) = _
     rwa [pointsToScheme_pointsMap_yoneda, hw]
   have hle : Sieve.generate E.presieve₀ ≤
       (Sieve.coverByImage (smallBaseChange B S hS f hrep) V).functorPushforward
@@ -302,7 +302,7 @@ theorem smallBaseChange_isCoverDense_of_isIntegralHom_of_universallyInjective
     rw [hfEq]
     exact ((Sieve.coverByImage (smallBaseChange B S hS f hrep) V).functorPushforward
       (comparisonFunctor B S hS Y)).downward_closed hmem (eqToHom hsrc.symm)
-  exact (Functor.functorPushforward_mem_iff (SmallEtale.topology B S hS Y.obj)
+  exact (Functor.functorPushforward_mem_iff (SmallEtale.topology B S hS Y.1)
     (SpacesEtale.topology B S hS Y) (comparisonFunctor B S hS Y)).mp
     ((SpacesEtale.topology B S hS Y).superset_covering hle
       (Precoverage.generate_mem_toGrothendieck ⟨E, rfl, hE⟩))

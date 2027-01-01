@@ -37,9 +37,6 @@ as hypotheses as in `AlgebraicGeometry.Space.PrivateChern.chernCap_dual_of_hasFi
 * [Stacks Project, Tag 0FA6](https://stacks.math.columbia.edu/tag/0FA6)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory PowerSeries
@@ -103,23 +100,23 @@ theorem exists_chernSeries_tensorObj_eq_prod
         IsInvertibleModule (goodSpace hP) L}, Ls.length = r ∧ Ns.length = s ∧
       PowerSeries.mk (chernCap.{u, v} (hX := hP) E r
           (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hE)) =
-        (Ls.map fun L => 1 + C (chernCap.{u, v} (hX := hP) L.val 1
-          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.property) 1) *
+        (Ls.map fun L => 1 + C (chernCap.{u, v} (hX := hP) L.1 1
+          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.2) 1) *
             PowerSeries.X).prod ∧
       PowerSeries.mk (chernCap.{u, v} (hX := hP) F s
           (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hF)) =
-        (Ns.map fun N => 1 + C (chernCap.{u, v} (hX := hP) N.val 1
-          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) N.property) 1) *
+        (Ns.map fun N => 1 + C (chernCap.{u, v} (hX := hP) N.1 1
+          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) N.2) 1) *
             PowerSeries.X).prod ∧
       PowerSeries.mk (chernCap.{u, v} (hX := hP) (E ⊗ F) (r * s)
           (isFiniteLocallyFreeOfRank_tensorObj D.site D.base D.base_mem P hP.1
             (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hE)
             (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hF))) =
         (Ls.flatMap fun L => Ns.map fun N =>
-          1 + C (chernCap.{u, v} (hX := hP) L.val 1
-              (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.property) 1 +
-            chernCap.{u, v} (hX := hP) N.val 1
-              (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) N.property) 1) *
+          1 + C (chernCap.{u, v} (hX := hP) L.1 1
+              (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.2) 1 +
+            chernCap.{u, v} (hX := hP) N.1 1
+              (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) N.2) 1) *
             PowerSeries.X).prod := by
   let c : ∀ (r : ℕ) (E : Modules.{u, u} D.site D.base D.base_mem P hP.1),
       IsFiniteLocallyFreeOfRank D sP hP E r →
@@ -144,16 +141,16 @@ theorem exists_chernSeries_tensorObj_eq_prod
   · refine hcEF.trans (congrArg List.prod (List.flatMap_congr fun L _ =>
       List.map_congr_left fun N _ => ?_))
     have h1 := isFiniteLocallyFreeOfRank_tensorObj D.site D.base D.base_mem P hP.1
-      (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.property)
-      (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) N.property)
-    have h1' : IsFiniteLocallyFreeOfRank D sP hP (L.val ⊗ N.val) 1 := Nat.mul_one 1 ▸ h1
+      (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.2)
+      (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) N.2)
+    have h1' : IsFiniteLocallyFreeOfRank D sP hP (L.1 ⊗ N.1) 1 := Nat.mul_one 1 ▸ h1
     rw [invariant_congr (Z := goodSpace hP) c (Nat.mul_one 1) _ h1']
-    change PowerSeries.mk (chernCap.{u, v} (hX := hP) (L.val ⊗ N.val) 1 h1') = _
+    show PowerSeries.mk (chernCap.{u, v} (hX := hP) (L.1 ⊗ N.1) 1 h1') = _
     rw [chernSeries_of_rank_one hvan _ h1', hc1]
   all_goals
     first | refine hcE.trans ?_ | refine hcF.trans ?_
     refine congrArg List.prod (List.map_congr_left fun L _ => ?_)
-    exact chernSeries_of_rank_one hvan L.val _
+    exact chernSeries_of_rank_one hvan L.1 _
 
 /-- **The identities of Stacks 0ESE for a pair of filtered modules.** For `ℰ`, `ℱ` with filtrations
 of lengths `r`, `s` by invertible modules, `c₁(ℰ ⊗ ℱ) = r c₁(ℱ) + s c₁(ℰ)` and
@@ -194,8 +191,8 @@ theorem chernCap_tensorObj_of_hasFiltrationOfLength
     exists_chernSeries_tensorObj_eq_prod hvan hwhit hc1 hE hF
   set x : {L : Modules.{u, u} D.site D.base D.base_mem P hP.1 //
       IsInvertibleModule (goodSpace hP) L} → AddMonoid.End (chowHomology.{u, v} D sP hP) :=
-    fun L => chernCap.{u, v} (hX := hP) L.val 1
-      (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.property) 1 with hx
+    fun L => chernCap.{u, v} (hX := hP) L.1 1
+      (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.2) 1 with hx
   have hcomm' : ∀ a ∈ Ls.map x ++ Ns.map x, ∀ b ∈ Ls.map x ++ Ns.map x, Commute a b := by
     intro a ha b hb
     obtain ⟨L, -, rfl⟩ : ∃ L, L ∈ Ls ++ Ns ∧ x L = a := by

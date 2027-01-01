@@ -135,28 +135,28 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The global functions on the chart's scheme, from the `CommRingCat` spelling to the `RingCat`
 spelling in which the presheaves of modules of the chart's scheme are indexed.  The identity. -/
-def chartTopRingCast (V : SmallEtale B S hS X.obj) :
+def chartTopRingCast (V : SmallEtale B S hS X.1) :
     Γ(chartScheme V, ⊤) → (chartScheme V).ringCatSheaf.obj.obj (op ⊤) := id
 
 /-- The global sections of the chart restriction, from the `Γ` spelling of the sections of an
 `𝒪_V`-module to the `val.obj` spelling in which
 `AlgebraicGeometry.Space.chartSchemeModuleSectionsLinearEquiv` is stated.  The identity. -/
-def chartTopModCast (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
+def chartTopModCast (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
     Γ(chartSchemeModule B S hS X M hM V, ⊤) →
       (chartSchemeModule B S hS X M hM V).val.obj (op ⊤) := id
 
 /-- The identification of the two spellings of the global sections of the chart restriction is
 bijective. -/
-theorem bijective_chartTopModCast (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
+theorem bijective_chartTopModCast (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
     Function.Bijective (chartTopModCast B S hS X M hM V) :=
   Function.bijective_id
 
 /-- Scalar multiplication on the global sections of the chart restriction is the same in the two
 spellings. -/
-theorem chartTopModCast_smul (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
+theorem chartTopModCast_smul (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
     (r : Γ(chartScheme V, ⊤)) (y : Γ(chartSchemeModule B S hS X M hM V, ⊤)) :
     chartTopModCast B S hS X M hM V (r • y) =
       chartTopRingCast B S hS X V r • chartTopModCast B S hS X M hM V y := rfl
@@ -168,14 +168,13 @@ theorem chartTopModCast_smul (M : Modules.{u, u} B S hS X.obj X.property)
 wants: its domain is the `CommRingCat`-valued global functions on the chart's scheme and its
 codomain is `AlgebraicGeometry.Space.chartRing`.  This is the ring map over which the half of the
 change of coordinates on the chart's scheme is semilinear. -/
-def chartTopSectionsRingHom (V : SmallEtale B S hS X.obj) :
-    Γ(chartScheme V,
-        ⊤) →+* chartRing B S hS X.obj X.property (openChartOfComparison B S hS X V ⊤) :=
+def chartTopSectionsRingHom (V : SmallEtale B S hS X.1) :
+    Γ(chartScheme V, ⊤) →+* chartRing B S hS X.1 X.2 (openChartOfComparison B S hS X V ⊤) :=
   chartSectionsRingHom B S hS X V ⊤
 
 /-- **The composite scalar map of the chart at `⊤` is surjective**, being
 `AlgebraicGeometry.Space.surjective_chartSectionsRingHom` there. -/
-theorem surjective_chartTopSectionsRingHom (V : SmallEtale B S hS X.obj) :
+theorem surjective_chartTopSectionsRingHom (V : SmallEtale B S hS X.1) :
     Function.Surjective (chartTopSectionsRingHom B S hS X V) :=
   surjective_chartSectionsRingHom B S hS X V ⊤
 
@@ -185,15 +184,15 @@ chart which `⊤` cuts out.**
 This is `AlgebraicGeometry.Space.chartSchemeModuleSectionsLinearEquiv` at `⊤`, taken as a plain
 function with the restriction of scalars in its codomain erased; see the implementation notes of
 this file for why the bundled form is unusable. -/
-def chartTopSectionsFunVal (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
+def chartTopSectionsFunVal (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
     (chartSchemeModule B S hS X M hM V).val.obj (op ⊤) →
       M.val.obj (op (openChartOfComparison B S hS X V ⊤)) :=
   fun y => chartSchemeModuleSectionsLinearEquiv B S hS X M hM V ⊤ y
 
 /-- `AlgebraicGeometry.Space.chartTopSectionsFunVal` is additive. -/
-theorem chartTopSectionsFunVal_add (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
+theorem chartTopSectionsFunVal_add (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
     (y z : (chartSchemeModule B S hS X M hM V).val.obj (op ⊤)) :
     chartTopSectionsFunVal B S hS X M hM V (y + z) =
       chartTopSectionsFunVal B S hS X M hM V y + chartTopSectionsFunVal B S hS X M hM V z :=
@@ -201,8 +200,8 @@ theorem chartTopSectionsFunVal_add (M : Modules.{u, u} B S hS X.obj X.property)
 
 /-- `AlgebraicGeometry.Space.chartTopSectionsFunVal` is semilinear over
 `AlgebraicGeometry.Space.chartTopSectionsRingHom`. -/
-theorem chartTopSectionsFunVal_smul (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
+theorem chartTopSectionsFunVal_smul (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
     (r : Γ(chartScheme V, ⊤))
     (y : (chartSchemeModule B S hS X M hM V).val.obj (op ⊤)) :
     chartTopSectionsFunVal B S hS X M hM V (chartTopRingCast B S hS X V r • y) =
@@ -211,14 +210,14 @@ theorem chartTopSectionsFunVal_smul (M : Modules.{u, u} B S hS X.obj X.property)
     (chartTopRingCast B S hS X V r) y
 
 /-- `AlgebraicGeometry.Space.chartTopSectionsFunVal` is injective. -/
-theorem injective_chartTopSectionsFunVal (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
+theorem injective_chartTopSectionsFunVal (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
     Function.Injective (chartTopSectionsFunVal B S hS X M hM V) :=
   fun _ _ h => (chartSchemeModuleSectionsLinearEquiv B S hS X M hM V ⊤).injective h
 
 /-- `AlgebraicGeometry.Space.chartTopSectionsFunVal` is surjective. -/
-theorem surjective_chartTopSectionsFunVal (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
+theorem surjective_chartTopSectionsFunVal (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
     Function.Surjective (chartTopSectionsFunVal B S hS X M hM V) := by
   intro w
   obtain ⟨y, hy⟩ := (chartSchemeModuleSectionsLinearEquiv B S hS X M hM V ⊤).surjective w
@@ -227,15 +226,15 @@ theorem surjective_chartTopSectionsFunVal (M : Modules.{u, u} B S hS X.obj X.pro
 /-- **The global sections of the chart restriction of `M` are the sections of `M` over the étale
 chart which `⊤` cuts out**, with the sections of the chart restriction at the `Γ` spelling in
 which `AlgebraicGeometry.Space.smallEtaleInternalHomAffineChartHomEquiv` states them. -/
-def chartTopSectionsFun (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
+def chartTopSectionsFun (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
     Γ(chartSchemeModule B S hS X M hM V, ⊤) →
       M.val.obj (op (openChartOfComparison B S hS X V ⊤)) :=
   fun y => chartTopSectionsFunVal B S hS X M hM V (chartTopModCast B S hS X M hM V y)
 
 /-- `AlgebraicGeometry.Space.chartTopSectionsFun` is additive. -/
-theorem chartTopSectionsFun_add (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
+theorem chartTopSectionsFun_add (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
     (y z : Γ(chartSchemeModule B S hS X M hM V, ⊤)) :
     chartTopSectionsFun B S hS X M hM V (y + z) =
       chartTopSectionsFun B S hS X M hM V y + chartTopSectionsFun B S hS X M hM V z :=
@@ -243,8 +242,8 @@ theorem chartTopSectionsFun_add (M : Modules.{u, u} B S hS X.obj X.property)
 
 /-- `AlgebraicGeometry.Space.chartTopSectionsFun` is semilinear over
 `AlgebraicGeometry.Space.chartTopSectionsRingHom`. -/
-theorem chartTopSectionsFun_smul (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
+theorem chartTopSectionsFun_smul (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
     (r : Γ(chartScheme V, ⊤)) (y : Γ(chartSchemeModule B S hS X M hM V, ⊤)) :
     chartTopSectionsFun B S hS X M hM V (r • y) =
       chartTopSectionsRingHom B S hS X V r • chartTopSectionsFun B S hS X M hM V y :=
@@ -253,8 +252,8 @@ theorem chartTopSectionsFun_smul (M : Modules.{u, u} B S hS X.obj X.property)
     (chartTopSectionsFunVal_smul B S hS X M hM V r (chartTopModCast B S hS X M hM V y))
 
 /-- `AlgebraicGeometry.Space.chartTopSectionsFun` is bijective. -/
-theorem bijective_chartTopSectionsFun (M : Modules.{u, u} B S hS X.obj X.property)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
+theorem bijective_chartTopSectionsFun (M : Modules.{u, u} B S hS X.1 X.2)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
     Function.Bijective (chartTopSectionsFun B S hS X M hM V) :=
   Function.Bijective.comp
     ⟨injective_chartTopSectionsFunVal B S hS X M hM V,
@@ -266,13 +265,13 @@ theorem bijective_chartTopSectionsFun (M : Modules.{u, u} B S hS X.obj X.propert
 Conjugation by the sections identification of the chart restriction at `⊤`, which is an additive
 bijection semilinear over the composite scalar map of the chart; the latter is surjective.  This
 is the half of the change of coordinates which involves the chart's scheme. -/
-def chartTopHomEquiv (M N : Modules.{u, u} B S hS X.obj X.property)
+def chartTopHomEquiv (M N : Modules.{u, u} B S hS X.1 X.2)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.obj) :
+    (V : SmallEtale B S hS X.1) :
     (Γ(chartSchemeModule B S hS X M hM V, ⊤) →ₗ[Γ(chartScheme V, ⊤)]
         Γ(chartSchemeModule B S hS X N hN V, ⊤)) ≃
       (M.val.obj (op (openChartOfComparison B S hS X V ⊤)) →ₗ[
-          chartRing B S hS X.obj X.property (openChartOfComparison B S hS X V ⊤)]
+          chartRing B S hS X.1 X.2 (openChartOfComparison B S hS X V ⊤)]
         N.val.obj (op (openChartOfComparison B S hS X V ⊤))) :=
   Stacks.Module.homEquivOfSemilinear (chartTopSectionsRingHom B S hS X V)
     (surjective_chartTopSectionsRingHom B S hS X V)

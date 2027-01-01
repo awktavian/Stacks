@@ -65,10 +65,10 @@ private theorem isGenericPoint_mk_genericPoint_opens {X : Scheme.{u}} [Irreducib
     IsGenericPoint (⟨genericPoint X, h⟩ : U.toScheme) Set.univ := by
   rw [isGenericPoint_def]
   refine Set.eq_univ_iff_forall.mpr fun w ↦ mem_closure_iff.mpr fun V hV hwV ↦ ?_
-  let incl : U.toScheme → X := fun a ↦ a.val
+  let incl : U.toScheme → X := fun a ↦ a.1
   have hVopen : IsOpen (incl '' (V : Set U.toScheme)) :=
-    U.is_open'.isOpenEmbedding_subtypeVal.isOpenMap _ hV
-  have hVne : (incl '' (V : Set U.toScheme)).Nonempty := ⟨w.val, ⟨w, hwV, rfl⟩⟩
+    U.2.isOpenEmbedding_subtypeVal.isOpenMap _ hV
+  have hVne : (incl '' (V : Set U.toScheme)).Nonempty := ⟨w.1, ⟨w, hwV, rfl⟩⟩
   obtain ⟨v, hv, hvx⟩ : genericPoint X ∈ incl '' (V : Set U.toScheme) := by
     rw [(genericPoint_spec X).mem_open_set_iff hVopen]
     simpa using hVne
@@ -79,7 +79,7 @@ private theorem isGenericPoint_mk_genericPoint_opens {X : Scheme.{u}} [Irreducib
 private theorem irreducibleSpace_partialMap_domain {X Y : Scheme.{u}} [IrreducibleSpace X]
     (g : X.PartialMap Y) : IrreducibleSpace g.domain.toScheme :=
   Subtype.irreducibleSpace ⟨g.dense_domain.nonempty_iff.mpr inferInstance,
-    (IrreducibleSpace.isIrreducible_univ X).isPreirreducible.open_subset g.domain.is_open'
+    (IrreducibleSpace.isIrreducible_univ X).isPreirreducible.open_subset g.domain.2
       (Set.subset_univ _)⟩
 
 /-- A morphism of irreducible schemes sending the generic point to the generic point, with an
@@ -138,12 +138,15 @@ private theorem exists_partialMap_isBirational_of_genericStalkIso {S X Y : Schem
   obtain ⟨r, hr⟩ :=
     (GenericPointMapContext.bijective_genericPointMapForRationalMaps_of_isReduced C).2 d
   let : IrreducibleSpace C.X := inferInstanceAs (IrreducibleSpace X)
-  have : r.val.IsOver C.toBaseSource C.toBaseTarget := Scheme.RationalMap.isOver_iff.mpr r.property
-  obtain ⟨g, hgOver, hgR⟩ := r.val.exists_partialMap_over C.toBaseSource C.toBaseTarget
-  have hg : g.hom ≫ C.toBaseTarget = g.domain.ι ≫ C.toBaseSource := hgOver.over
+  let : C.X.Over C.S := ⟨C.toBaseSource⟩
+  let : C.Y.Over C.S := ⟨C.toBaseTarget⟩
+  let : r.1.IsOver C.S := (Scheme.RationalMap.isOver_iff).mpr r.2
+  obtain ⟨g, hgOver, hgR⟩ := r.1.exists_partialMap_over C.S
+  have hg : g.hom ≫ C.toBaseTarget = g.domain.ι ≫ C.toBaseSource :=
+    (Scheme.PartialMap.isOver_iff).mp hgOver
   let i0 : Fin C.numberOfComponents := ⟨0, by simp [C]⟩
   have hxmem : C.genericPoint i0 ∈ g.domain :=
-    (C.isGenericPoint i0).mem_open_set_iff g.domain.is_open' |>.2 (by
+    (C.isGenericPoint i0).mem_open_set_iff g.domain.2 |>.2 (by
       simpa [C, i0] using g.dense_domain.nonempty_iff.mpr inferInstance)
   let z : g.domain.toScheme := ⟨C.genericPoint i0, hxmem⟩
   have hmap : g.hom z = genericPoint Y :=
@@ -156,7 +159,7 @@ private theorem exists_partialMap_isBirational_of_genericStalkIso {S X Y : Schem
   have hstalkIso : IsIso (g.hom.stalkMap z ≫ (g.domain.stalkIso z).hom) := by
     have hDom : C.Y.presheaf.stalk (g.hom z) = Y.presheaf.stalk (genericPoint Y) := by
       rw [hmap]
-    have hCod : C.X.presheaf.stalk z.val = X.presheaf.stalk (genericPoint X) := by
+    have hCod : C.X.presheaf.stalk z.1 = X.presheaf.stalk (genericPoint X) := by
       simp [z, C]
     exact isIso_of_heq_of_eq hDom hCod hstalkHEq
   have := irreducibleSpace_partialMap_domain g

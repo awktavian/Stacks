@@ -117,7 +117,7 @@ theorem comp_comp_inv_conj {C₀ : Type*} [Category* C₀] {X₁ X₂ X₃ X₄ 
 theorem isIso_mapCochainComplexPlusDerivedUnit_app_of_preservesHomology [EnoughInjectives A]
     (F : A ⥤ B) [F.Additive] [F.PreservesHomology] (K : CochainComplex.Plus A) :
     IsIso ((Functor.mapCochainComplexPlusDerivedUnit F).app K) := by
-  have hu : IsIso (F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient A).obj K)) :=
+  have hu : IsIso (F.rightDerivedFunctorPlusUnit.app ((HomotopyCategory.Plus.quotient A).obj K)) :=
     have := F.isIso_rightDerivedFunctorPlusUnit_of_preservesHomology
     NatIso.isIso_app_of_isIso _ _
   rw [Functor.mapCochainComplexPlusDerivedUnit_app]
@@ -159,7 +159,7 @@ theorem isIso_frobeniusRestrictionCohomologyFunctor_map_of_quasiIso
     etaleModuleInverseImage_preservesFiniteColimits _ _
   have h₁ : QuasiIso (((etaleModuleInverseImage.{u, 0} Λ
       (fieldBaseChangeProj Y kbar)).mapCochainComplexPlus.map φ).hom) := by
-    change QuasiIso (((etaleModuleInverseImage.{u, 0} Λ
+    show QuasiIso (((etaleModuleInverseImage.{u, 0} Λ
       (fieldBaseChangeProj Y kbar)).mapHomologicalComplex _).map φ.hom)
     infer_instance
   have := isIso_plusQ_map_of_quasiIso_of_abelian _ h₁
@@ -174,7 +174,7 @@ end Restriction
 section Leray
 
 variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime] {U W : B.Scheme} (g : U ⟶ W)
-  {k : Type u} [Field k] [Fintype k] (fW : W.obj ⟶ Spec (.of k))
+  {k : Type u} [Field k] [Fintype k] (fW : W.1 ⟶ Spec (.of k))
   (jW : CompactificationOf (Over.mk fW))
   (kbar : Type u) [Field kbar] [Algebra k kbar]
   (jX : CompactificationOf (Over.mk (B.inclusion.map g ≫ jW.immersion)))
@@ -188,29 +188,28 @@ abbrev lerayAmbientHom :
 
 /-- `K ↦ M(K)`: the resolution `R` of `j_{U!} K` on `X̄`. -/
 abbrev lerayResolution :
-    (IsLPowerTorsion ℓ U.obj).FullSubcategory ⥤
+    (IsLPowerTorsion ℓ U.1).FullSubcategory ⥤
       CochainComplex.Plus (EtaleModules.{u, 0} ℤ_[ℓ] jX.space) :=
-  (IsLPowerTorsion ℓ U.obj).ι ⋙ singlePlus _ ⋙
+  (IsLPowerTorsion ℓ U.1).ι ⋙ singlePlus _ ⋙
     (etaleModuleExtensionByZero.{u, 0} ℤ_[ℓ]
       (CompactificationOf.compOver jW jX).immersion).mapCochainComplexPlus ⋙ R
 
 /-- `K ↦ C(K) = j_W^{-1} π_* M(K)`, a bounded below complex on `W`. -/
 abbrev lerayComplex :
-    (IsLPowerTorsion ℓ U.obj).FullSubcategory ⥤ CochainComplex.Plus (EtaleModules.{u, 0} ℤ_[ℓ]
-        W.obj) :=
+    (IsLPowerTorsion ℓ U.1).FullSubcategory ⥤ CochainComplex.Plus (EtaleModules.{u, 0} ℤ_[ℓ] W.1) :=
   lerayResolution B ℓ g fW jW jX R ⋙
     (etaleModuleDirectImage.{u, 0} ℤ_[ℓ] jX.toBase).mapCochainComplexPlus ⋙
     (etaleModuleRestriction.{u, 0} ℤ_[ℓ] jW.immersion).mapCochainComplexPlus
 
 /-- The counit `j_{W!} C(K) ⟶ π_* M(K)`. -/
-abbrev lerayCounit (K : (IsLPowerTorsion ℓ U.obj).FullSubcategory) :=
+abbrev lerayCounit (K : (IsLPowerTorsion ℓ U.1).FullSubcategory) :=
   mapCochainComplexPlusCounitApp (etaleModuleExtensionByZeroAdj.{u, 0} ℤ_[ℓ] jW.immersion)
     ((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] jX.toBase).mapCochainComplexPlus.obj
       ((lerayResolution B ℓ g fW jW jX R).obj K))
 
 omit [Fintype k] in
 /-- `j_{U!} K` is killed by a power of `ℓ`, hence has torsion cohomology. -/
-theorem isTorsionPlus_lerayExtension (K : (IsLPowerTorsion ℓ U.obj).FullSubcategory) :
+theorem isTorsionPlus_lerayExtension (K : (IsLPowerTorsion ℓ U.1).FullSubcategory) :
     isTorsionPlus.{u, 0} ℤ_[ℓ] jX.space (DerivedCategory.Plus.Q.obj
       ((etaleModuleExtensionByZero.{u, 0} ℤ_[ℓ]
         (CompactificationOf.compOver jW jX).immersion).mapCochainComplexPlus.obj
@@ -224,7 +223,7 @@ theorem isTorsionPlus_lerayExtension (K : (IsLPowerTorsion ℓ U.obj).FullSubcat
 omit [Fintype k] in
 /-- `M(K)` has torsion cohomology. -/
 theorem isTorsionPlus_lerayResolution (hα : ∀ K, QuasiIso (α.app K).hom)
-    (K : (IsLPowerTorsion ℓ U.obj).FullSubcategory) :
+    (K : (IsLPowerTorsion ℓ U.1).FullSubcategory) :
     isTorsionPlus.{u, 0} ℤ_[ℓ] jX.space (DerivedCategory.Plus.Qh.obj
       ((HomotopyCategory.Plus.quotient _).obj ((lerayResolution B ℓ g fW jW jX R).obj K))) :=
   isTorsionPlus_of_iso ((@asIso _ _ _ _ (DerivedCategory.Plus.Q.map (α.app _))
@@ -243,7 +242,7 @@ omit [Fintype k] in
 include hα hR in
 /-- For the base change `π_{k̄}` of `π` to `k̄`, the comparison
 `Q(π_{k̄*}(M(K)|_{X̄_k̄})) ⟶ Rπ_{k̄*} Q(M(K)|_{X̄_k̄})` is an isomorphism. -/
-theorem isIso_lerayUnit [Finite k] (K : (IsLPowerTorsion ℓ U.obj).FullSubcategory) :
+theorem isIso_lerayUnit [Finite k] (K : (IsLPowerTorsion ℓ U.1).FullSubcategory) :
     IsIso ((Functor.mapCochainComplexPlusDerivedUnit
       (etaleModuleDirectImage.{u, 0} ℤ_[ℓ]
         (fieldBaseChangeMap (lerayAmbientHom B g fW jW jX) kbar))).app
@@ -257,7 +256,7 @@ theorem isIso_lerayUnit [Finite k] (K : (IsLPowerTorsion ℓ U.obj).FullSubcateg
 
 include hα hR in
 /-- `RΓ(X̄_k̄, M(K)|_{X̄_k̄}) ≅ RΓ(W̄_k̄, (π_* M(K))|_{W̄_k̄})`. -/
-def lerayProperIso (K : (IsLPowerTorsion ℓ U.obj).FullSubcategory) :
+def lerayProperIso (K : (IsLPowerTorsion ℓ U.1).FullSubcategory) :
     (frobeniusRestrictionCohomologyFunctor ℤ_[ℓ]
         (Over.mk (CompactificationOf.compOver jW jX).toBase) kbar).obj
         ((lerayResolution B ℓ g fW jW jX R).obj K) ≅
@@ -270,9 +269,9 @@ def lerayProperIso (K : (IsLPowerTorsion ℓ U.obj).FullSubcategory) :
 
 /-- `K ↦ j_{U!} K` on `X̄`. -/
 abbrev lerayExtension :
-    (IsLPowerTorsion ℓ U.obj).FullSubcategory ⥤
+    (IsLPowerTorsion ℓ U.1).FullSubcategory ⥤
       CochainComplex.Plus (EtaleModules.{u, 0} ℤ_[ℓ] jX.space) :=
-  (IsLPowerTorsion ℓ U.obj).ι ⋙ singlePlus _ ⋙ (etaleModuleExtensionByZero.{u, 0} ℤ_[ℓ]
+  (IsLPowerTorsion ℓ U.1).ι ⋙ singlePlus _ ⋙ (etaleModuleExtensionByZero.{u, 0} ℤ_[ℓ]
     (CompactificationOf.compOver jW jX).immersion).mapCochainComplexPlus
 
 include hα in
@@ -355,7 +354,7 @@ include hα hR hc in
 /-- **The isomorphism `RΓ_c(U_k̄, K) ≅ RΓ_c(W_k̄, C(K))` commutes with the canonical geometric
 Frobenius.** -/
 theorem lerayFrobeniusIso_hom_frobenius :
-    Functor.whiskerLeft ((IsLPowerTorsion ℓ U.obj).ι ⋙ singlePlus _)
+    Functor.whiskerLeft ((IsLPowerTorsion ℓ U.1).ι ⋙ singlePlus _)
         (canonicalCompactSupportFrobeniusNatTrans.{u, 0} ℤ_[ℓ] (B.inclusion.map g ≫ fW)
           (CompactificationOf.compOver jW jX) kbar p q hcard) ≫
         (lerayFrobeniusIso B ℓ g fW jW kbar jX R α hα hR hc).hom =
@@ -397,22 +396,22 @@ def extensionByZeroCompPlusNatIso {T₁ T₂ T₃ : Scheme.{u}} (a : T₁ ⟶ T�
 
 /-- `K ↦ R(rbImm)_! K` on `X̄ ×_W̄ W`, for the open immersion `rbImm : U ⟶ X̄ ×_W̄ W`. -/
 abbrev lerayRestrictedExtension :
-    (IsLPowerTorsion ℓ U.obj).FullSubcategory ⥤ DerivedCategory.Plus (EtaleModules.{u, 0} ℤ_[ℓ]
+    (IsLPowerTorsion ℓ U.1).FullSubcategory ⥤ DerivedCategory.Plus (EtaleModules.{u, 0} ℤ_[ℓ]
       (CompactificationOf.restrictBase jW jX).space) :=
-  (IsLPowerTorsion ℓ U.obj).ι ⋙ singlePlus _ ⋙ DerivedCategory.Plus.Q ⋙
+  (IsLPowerTorsion ℓ U.1).ι ⋙ singlePlus _ ⋙ DerivedCategory.Plus.Q ⋙
     etaleModuleDerivedExtensionByZero.{u, 0} ℤ_[ℓ] (CompactificationOf.restrictBase jW jX).immersion
 
 /-- An ℓ-power torsion sheaf `K` on `U`, as a complex concentrated in degree `0`, has torsion
 cohomology. -/
-theorem isTorsionPlus_singlePlus (K : (IsLPowerTorsion ℓ U.obj).FullSubcategory) :
-    isTorsionPlus.{u, 0} ℤ_[ℓ] U.obj (DerivedCategory.Plus.Q.obj ((singlePlus _).obj K.obj)) := by
+theorem isTorsionPlus_singlePlus (K : (IsLPowerTorsion ℓ U.1).FullSubcategory) :
+    isTorsionPlus.{u, 0} ℤ_[ℓ] U.1 (DerivedCategory.Plus.Q.obj ((singlePlus _).obj K.obj)) := by
   obtain ⟨N, hN⟩ := K.property
   exact isTorsionPlus_Q_obj_of_nsmul _ (ℓ ^ N) (pow_pos (Fact.out : ℓ.Prime).pos N)
     (nsmul_id_obj_eq_zero (HomologicalComplex.single _ (ComplexShape.up ℤ) 0) hN)
 
 omit [Fintype k] in
 /-- `R(rbImm)_! K` has torsion cohomology. -/
-theorem isTorsionPlus_lerayRestrictedExtension (K : (IsLPowerTorsion ℓ U.obj).FullSubcategory) :
+theorem isTorsionPlus_lerayRestrictedExtension (K : (IsLPowerTorsion ℓ U.1).FullSubcategory) :
     isTorsionPlus.{u, 0} ℤ_[ℓ] (CompactificationOf.restrictBase jW jX).space
       ((lerayRestrictedExtension B ℓ g fW jW jX).obj K) :=
   isTorsionPlus_etaleModuleDerivedExtensionByZero_obj ℤ_[ℓ] _ _ (isTorsionPlus_singlePlus B ℓ K)
@@ -430,7 +429,7 @@ def lerayResolutionQIso :
   let b := CompactificationOf.restrictBaseι jW jX
   let Ea := (etaleModuleExtensionByZero.{u, 0} ℤ_[ℓ] a)
   let Eb := (etaleModuleExtensionByZero.{u, 0} ℤ_[ℓ] b)
-  let S := (IsLPowerTorsion ℓ U.obj).ι ⋙ singlePlus (EtaleModules.{u, 0} ℤ_[ℓ] U.obj)
+  let S := (IsLPowerTorsion ℓ U.1).ι ⋙ singlePlus (EtaleModules.{u, 0} ℤ_[ℓ] U.1)
   haveI : ∀ X, IsIso (Q.map (α.app X)) := fun X => isIso_plusQ_map_of_quasiIso_of_abelian _ (hα X)
   haveI := fun X => isIso_mapCochainComplexPlusDerivedUnit_app_of_preservesHomology Ea X
   haveI := fun X => isIso_mapCochainComplexPlusDerivedUnit_app_of_preservesHomology Eb X
@@ -477,7 +476,7 @@ include hα hR in
 /-- **The counit `j_{W!} j_W^{-1} π_* M(K) ⟶ π_* M(K)` is a quasi-isomorphism**: over `W` it is
 invertible since the unit of `j_{W!} ⊣ j_W^{-1}` is; over the closed complement both sides vanish,
 `Rπ_* M(K) = Rπ_* Rb_! (-)` being an extension by zero from `W` ([Stacks, Tag 0F7B]). -/
-theorem quasiIso_lerayCounit (K : (IsLPowerTorsion ℓ U.obj).FullSubcategory) :
+theorem quasiIso_lerayCounit (K : (IsLPowerTorsion ℓ U.1).FullSubcategory) :
     QuasiIso (lerayCounit B ℓ g fW jW jX R K).hom := by
   let j := jW.immersion
   let c := lerayBoundary B fW jW
@@ -566,13 +565,13 @@ def lerayComplexQIso :
         exact Functor.rightAcyclic_of_injective _ _
   haveI : IsIso (Functor.whiskerLeft M (Functor.mapCochainComplexPlusDerivedUnit πc)) :=
     @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ hπ
-  let LP : (IsLPowerTorsion ℓ U.obj).FullSubcategory ⥤ (isTorsionPlus.{u, 0} ℤ_[ℓ]
+  let LP : (IsLPowerTorsion ℓ U.1).FullSubcategory ⥤ (isTorsionPlus.{u, 0} ℤ_[ℓ]
       (CompactificationOf.restrictBase jW jX).space).FullSubcategory :=
     ObjectProperty.lift _ (lerayRestrictedExtension B ℓ g fW jW jX)
       (isTorsionPlus_lerayRestrictedExtension B ℓ g fW jW jX)
-  let LU : (IsLPowerTorsion ℓ U.obj).FullSubcategory ⥤
-      (isTorsionPlus.{u, 0} ℤ_[ℓ] U.obj).FullSubcategory :=
-    ObjectProperty.lift _ ((IsLPowerTorsion ℓ U.obj).ι ⋙ singlePlus _ ⋙ DerivedCategory.Plus.Q)
+  let LU : (IsLPowerTorsion ℓ U.1).FullSubcategory ⥤
+      (isTorsionPlus.{u, 0} ℤ_[ℓ] U.1).FullSubcategory :=
+    ObjectProperty.lift _ ((IsLPowerTorsion ℓ U.1).ι ⋙ singlePlus _ ⋙ DerivedCategory.Plus.Q)
       (isTorsionPlus_singlePlus B ℓ)
   let T₁ := Functor.isoWhiskerLeft (M ⋙ πc.mapCochainComplexPlus)
     (asIso (Functor.mapCochainComplexPlusDerivedUnit res))
@@ -595,11 +594,11 @@ end Leray
 
 section Discharge
 
-variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime] {U W : B.Scheme} [IsNoetherian U.obj]
-  [IsNoetherian W.obj] (g : U ⟶ W) [LocallyOfFiniteType (B.inclusion.map g)]
+variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime] {U W : B.Scheme} [IsNoetherian U.1]
+  [IsNoetherian W.1] (g : U ⟶ W) [LocallyOfFiniteType (B.inclusion.map g)]
   [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)]
   (jg : CompactificationOf (Over.mk (B.inclusion.map g))) {k : Type u} [Field k] [Fintype k]
-  (fW : W.obj ⟶ Spec (.of k)) (jW : CompactificationOf (Over.mk fW))
+  (fW : W.1 ⟶ Spec (.of k)) (jW : CompactificationOf (Over.mk fW))
   (kbar : Type u) [Field kbar] [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p]
   (hcard : Fintype.card k = p ^ q)
 
@@ -612,10 +611,10 @@ Frobenius. `j_U` comes from Nagata's theorem ([Stacks, Tag 0F41]) and `C` from f
 resolutions ([Stacks, Tags 0139, 0141]). -/
 theorem LAdicSheaf.lerayFrobeniusComparison :
     LAdicSheaf.LerayFrobeniusComparison B ℓ g jg fW jW kbar p q hcard := by
-  have : CompactSpace (B.inclusion.obj U) := (inferInstance : CompactSpace U.obj)
-  have : CompactSpace (B.inclusion.obj W) := (inferInstance : CompactSpace W.obj)
+  have : CompactSpace (B.inclusion.obj U) := (inferInstance : CompactSpace U.1)
+  have : CompactSpace (B.inclusion.obj W) := (inferInstance : CompactSpace W.1)
   have : QuasiSeparatedSpace (B.inclusion.obj W) :=
-    @IsLocallyNoetherian.quasiSeparatedSpace W.obj IsNoetherian.toIsLocallyNoetherian
+    @IsLocallyNoetherian.quasiSeparatedSpace W.1 IsNoetherian.toIsLocallyNoetherian
   obtain ⟨jX⟩ := nonempty_compactificationOf_comp_immersion (B.inclusion.map g) fW jW
   obtain ⟨J, η, hη⟩ := StacksDraft.DerivedSectionsComparison.exists_injectiveEmbeddingData _
     (Stacks.Injectives.FunctorialEmbedding.hasFunctorialInjectiveEmbeddings
@@ -639,12 +638,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The Leray weight implication for `Rʳ g_! G`** (Weil II 3.3; the Leray step of

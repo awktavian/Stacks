@@ -214,12 +214,13 @@ def dividedPowerStructureOfBasis : Crystalline.DividedPowerStructure.{u, u, u} X
       X.presheaf.map (homOfLE hk).op
         (X.presheaf.map f (basisDpow X I B hB δ hδ U.unop n x))
     rw [basisDpow_map X I B hB δ hδ _ _ _ hxV]
-    have he' (y : X.presheaf.obj U) : X.presheaf.map (homOfLE hk).op (X.presheaf.map f y) =
-        X.presheaf.map (homOfLE hUf).op y :=
-      (ConcreteCategory.congr_hom (X.presheaf.map_comp f (homOfLE hk).op) y).symm.trans
-        (congrArg (fun m => X.presheaf.map m y)
+    simp only [← CommRingCat.comp_apply, ← Functor.map_comp]
+    have he' : X.presheaf.map (homOfLE hk).op (X.presheaf.map f x) =
+        X.presheaf.map (homOfLE hUf).op x :=
+      (ConcreteCategory.congr_hom (X.presheaf.map_comp f (homOfLE hk).op) x).symm.trans
+        (congrArg (fun m => X.presheaf.map m x)
           (Subsingleton.elim (f ≫ (homOfLE hk).op) (homOfLE hUf).op))
-    rw [he', he']
+    rw [he']
     exact (basisDpow_map X I B hB δ hδ U.unop n x hx k hUf).symm
 
 open TopologicalSpace in
@@ -229,13 +230,15 @@ theorem dividedPowerStructureOfBasis_dividedPowers (k : ι) :
   apply DividedPowers.ext
   intro n x hx
   have hm := basisDpow_map X I B hB δ hδ (B k) n x hx k le_rfl
-  change basisDpow X I B hB δ hδ (B k) n x = (δ k).dpow n x
+  show basisDpow X I B hB δ hδ (B k) n x = (δ k).dpow n x
   have he (y : Γ(X, B k)) : X.presheaf.map (homOfLE le_rfl).op y = y := by
     rw [show (homOfLE (le_rfl : B k ≤ B k)).op = 𝟙 (op (B k)) from Subsingleton.elim _ _,
       X.presheaf.map_id]
     exact CategoryTheory.id_apply y
   simp only [he] at hm
-  exact hm
+  apply Eq.trans hm
+  congr 1
+  exact he x
 
 end Basis
 
@@ -260,19 +263,19 @@ open TopologicalSpace
 variable (A : DividedPowerRing.{u}) (X : Scheme.{u})
   (I : (SheafOfModules.unit X.ringCatSheaf).Submodule) (ρ : A →+* Γ(X, ⊤))
   (hflat : ∀ U : X.affineOpens,
-    ((X.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom.comp ρ).Flat)
+    ((X.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom.comp ρ).Flat)
   (hI : ∀ U : X.affineOpens,
-    A.ideal.map ((X.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom.comp ρ) =
-      Crystalline.sectionIdeal X.sheaf I (op U.val))
+    A.ideal.map ((X.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom.comp ρ) =
+      Crystalline.sectionIdeal X.sheaf I (op U.1))
 
 /-- The chosen extension of `A`'s divided powers to the sections on an affine open, along the
 flat structure map. See `DividedPowerRing.extendedDividedPowersOfMapEqBotOrIsPrincipalOrFlat`;
 the extension exists by Tag 07H1 but is not canonical. -/
 def affineSectionsDividedPowers (U : X.affineOpens) :
-    DividedPowers (Crystalline.sectionIdeal X.sheaf I (op U.val)) :=
+    DividedPowers (Crystalline.sectionIdeal X.sheaf I (op U.1)) :=
   dividedPowersOfEq (hI U)
     (DividedPowers.DividedPowerRing.extendedDividedPowersOfMapEqBotOrIsPrincipalOrFlat A
-      ((X.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom.comp ρ)
+      ((X.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom.comp ρ)
       (Or.inr (Or.inr (hflat U))))
 
 /-- The map `A → Γ(X, U)` is a divided power morphism into `affineSectionsDividedPowers` on an
@@ -280,24 +283,24 @@ affine open `U`. -/
 theorem affineSectionsDividedPowers_isDPMorphism (U : X.affineOpens) :
     DividedPowers.IsDPMorphism A.dividedPowers
       (affineSectionsDividedPowers A X I ρ hflat hI U)
-      ((X.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom.comp ρ) :=
+      ((X.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom.comp ρ) :=
   isDPMorphism_dividedPowersOfEq (hI U) _ _ _
     (DividedPowers.DividedPowerRing.isDPMorphism_extendedDividedPowersOfMapEqBotOrIsPrincipalOrFlat
-      A ((X.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom.comp ρ)
+      A ((X.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom.comp ρ)
       (Or.inr (Or.inr (hflat U))))
 
 /-- For affine opens `V ⊆ U`, restriction `Γ(X, U) → Γ(X, V)` is a divided power morphism for
 `affineSectionsDividedPowers`. -/
-theorem affineSectionsDividedPowers_naturality (U V : X.affineOpens) (f : V.val ⟶ U.val) :
+theorem affineSectionsDividedPowers_naturality (U V : X.affineOpens) (f : V.1 ⟶ U.1) :
     DividedPowers.IsDPMorphism (affineSectionsDividedPowers A X I ρ hflat hI U)
       (affineSectionsDividedPowers A X I ρ hflat hI V) (X.presheaf.map f.op).hom := by
   apply DividedPowers.IsDPMorphism.of_comp (hI := A.dividedPowers)
-    (f := (X.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom.comp ρ)
+    (f := (X.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom.comp ρ)
   · exact (hI U).symm
   · exact affineSectionsDividedPowers_isDPMorphism A X I ρ hflat hI U
   · have hr : (X.presheaf.map f.op).hom.comp
-        ((X.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom.comp ρ) =
-        ((X.presheaf.map (homOfLE (show V.val ≤ ⊤ from le_top)).op).hom.comp ρ) := by
+        ((X.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom.comp ρ) =
+        ((X.presheaf.map (homOfLE (show V.1 ≤ ⊤ from le_top)).op).hom.comp ρ) := by
       rw [← RingHom.comp_assoc, ← CommRingCat.hom_comp, ← Functor.map_comp]
       rfl
     exact hr ▸ affineSectionsDividedPowers_isDPMorphism A X I ρ hflat hI V
@@ -305,7 +308,7 @@ theorem affineSectionsDividedPowers_naturality (U V : X.affineOpens) (f : V.val 
 /-- Flat affine extension globalizes `A`'s divided powers across the ideal sheaf. -/
 def dividedPowerStructureOfAffineSections :
     Crystalline.DividedPowerStructure.{u, u, u} X.sheaf I :=
-  dividedPowerStructureOfBasis X I (fun U : X.affineOpens => U.val)
+  dividedPowerStructureOfBasis X I (fun U : X.affineOpens => U.1)
     (by simpa using X.isBasis_affineOpens) (affineSectionsDividedPowers A X I ρ hflat hI)
     (affineSectionsDividedPowers_naturality A X I ρ hflat hI)
 
@@ -313,11 +316,11 @@ def dividedPowerStructureOfAffineSections :
 `dividedPowerStructureOfAffineSections` on every affine open `U`. -/
 theorem dividedPowerStructureOfAffineSections_isDPMorphism (U : X.affineOpens) :
     DividedPowers.IsDPMorphism A.dividedPowers
-      ((dividedPowerStructureOfAffineSections A X I ρ hflat hI).dividedPowers (op U.val))
-      ((X.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom.comp ρ) := by
-  have he : (dividedPowerStructureOfAffineSections A X I ρ hflat hI).dividedPowers (op U.val) =
+      ((dividedPowerStructureOfAffineSections A X I ρ hflat hI).dividedPowers (op U.1))
+      ((X.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom.comp ρ) := by
+  have he : (dividedPowerStructureOfAffineSections A X I ρ hflat hI).dividedPowers (op U.1) =
       affineSectionsDividedPowers A X I ρ hflat hI U :=
-    dividedPowerStructureOfBasis_dividedPowers X I (fun U : X.affineOpens => U.val)
+    dividedPowerStructureOfBasis_dividedPowers X I (fun U : X.affineOpens => U.1)
     (by simpa using X.isBasis_affineOpens) (affineSectionsDividedPowers A X I ρ hflat hI)
     (affineSectionsDividedPowers_naturality A X I ρ hflat hI) U
   rw [he]
@@ -333,16 +336,16 @@ every open `U` of `Y`. -/
 theorem isDPMorphism_app_of_affine
     (X Y : Crystalline.DividedPowerScheme.{u}) (f : X.scheme ⟶ Y.scheme)
     (hf : ∀ (V : Y.scheme.affineOpens) (W : X.scheme.affineOpens)
-      (h : W.val ≤ f ⁻¹ᵁ V.val),
-      DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op V.val))
-        (X.dividedPowers.dividedPowers (op W.val)) (f.appLE V.val W.val h).hom)
+      (h : W.1 ≤ f ⁻¹ᵁ V.1),
+      DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op V.1))
+        (X.dividedPowers.dividedPowers (op W.1)) (f.appLE V.1 W.1 h).hom)
     (U : Y.scheme.Opens) :
     DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op U))
       (X.dividedPowers.dividedPowers (op (f ⁻¹ᵁ U))) (f.app U).hom := by
   have hloc (z : X.scheme) (hz : z ∈ f ⁻¹ᵁ U) :
-      ∃ (W : X.scheme.affineOpens) (hWU : W.val ≤ f ⁻¹ᵁ U), z ∈ W.val ∧
+      ∃ (W : X.scheme.affineOpens) (hWU : W.1 ≤ f ⁻¹ᵁ U), z ∈ W.1 ∧
         DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op U))
-          (X.dividedPowers.dividedPowers (op W.val)) (f.appLE U W.val hWU).hom := by
+          (X.dividedPowers.dividedPowers (op W.1)) (f.appLE U W.1 hWU).hom := by
     obtain ⟨V, hV, hzV, hVU⟩ := Opens.isBasis_iff_nbhd.mp Y.scheme.isBasis_affineOpens hz
     obtain ⟨W, hW, hzW, hWV⟩ := Opens.isBasis_iff_nbhd.mp
       X.scheme.isBasis_affineOpens (U := f ⁻¹ᵁ V) (x := z) hzV
@@ -356,13 +359,13 @@ theorem isDPMorphism_app_of_affine
     apply X.ideal.isSheaf (f.app U x)
     intro z hz
     obtain ⟨W, hWU, hzW, hW⟩ := hloc z hz
-    exact ⟨W.val, homOfLE hWU, hW.ideal_comp (Ideal.mem_map_of_mem _ hx), hzW⟩
+    exact ⟨W.1, homOfLE hWU, hW.ideal_comp (Ideal.mem_map_of_mem _ hx), hzW⟩
   refine ⟨Ideal.map_le_iff_le_comap.mpr fun x hx => hmem x hx, ?_⟩
   intro n x hx
   apply TopCat.Presheaf.IsSheaf.section_ext X.scheme.sheaf.property
   intro z hz
   obtain ⟨W, hWU, hzW, hW⟩ := hloc z hz
-  refine ⟨W.val, hWU, hzW, ?_⟩
+  refine ⟨W.1, hWU, hzW, ?_⟩
   exact ((X.dividedPowers.naturality (homOfLE hWU).op).map_dpow (n := n) (hmem x hx)).trans
     (hW.map_dpow (n := n) hx).symm
 
@@ -376,7 +379,7 @@ abbrev idealSheafAsSubmodule {X : Scheme.{u}} (I : X.IdealSheafData) :
 /-- On an affine open, the conversion recovers the ideal in the ideal-sheaf data. -/
 theorem idealSheafAsSubmodule_obj_affine {X : Scheme.{u}}
     (I : X.IdealSheafData) (U : X.affineOpens) :
-    (idealSheafAsSubmodule I).toSubmodule.obj (op U.val) = I.ideal U :=
+    (idealSheafAsSubmodule I).toSubmodule.obj (op U.1) = I.ideal U :=
   I.unitSubmodule_obj_affine U
 
 /-- The embedded ideal associated to ideal-sheaf data is quasi-coherent. -/
@@ -403,12 +406,12 @@ generated by the image of `I` under `A → Γ(Spec A, U)`. -/
 theorem specDividedPowerIdeal_affine
     (A : DividedPowerRing.{u})
     (U : (Spec (CommRingCat.of A)).affineOpens) :
-    A.ideal.map (specSectionHom A U.val) =
+    A.ideal.map (specSectionHom A U.1) =
       Crystalline.sectionIdeal (Spec (CommRingCat.of A)).sheaf
-        (specDividedPowerIdeal A) (op U.val) := by
+        (specDividedPowerIdeal A) (op U.1) := by
   ext x
-  change x ∈ A.ideal.map (specSectionHom A U.val) ↔
-    x ∈ (specDividedPowerIdeal A).obj (op U.val)
+  show x ∈ A.ideal.map (specSectionHom A U.1) ↔
+    x ∈ (specDividedPowerIdeal A).obj (op U.1)
   rw [idealSheafAsSubmodule_obj_affine]
   simp only [Scheme.IdealSheafData.ofIdealTop_ideal, Ideal.map_map]
   rfl
@@ -416,16 +419,16 @@ theorem specDividedPowerIdeal_affine
 /-- On an affine scheme, restriction of sections from `⊤` to an affine open is flat. -/
 theorem affineRestriction_flat (X : Scheme.{u}) [IsAffine X]
     (U : X.affineOpens) :
-    (X.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom.Flat := by
+    (X.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom.Flat := by
   simpa [Scheme.Hom.appLE] using
-    (𝟙 X : X ⟶ X).flat_appLE (isAffineOpen_top X) U.property
-      (show U.val ≤ (𝟙 X) ⁻¹ᵁ ⊤ from le_top)
+    (𝟙 X : X ⟶ X).flat_appLE (isAffineOpen_top X) U.2
+      (show U.1 ≤ (𝟙 X) ⁻¹ᵁ ⊤ from le_top)
 
 /-- The map `A → Γ(Spec A, U)` is flat for every affine open `U`. -/
 theorem specSectionHom_flat
     (A : DividedPowerRing.{u})
     (U : (Spec (CommRingCat.of A)).affineOpens) :
-    (specSectionHom A U.val).Flat :=
+    (specSectionHom A U.1).Flat :=
   RingHom.Flat.comp
     (RingHom.Flat.of_bijective
       (Scheme.ΓSpecIso (CommRingCat.of A)).symm.commRingCatIsoToRingEquiv.bijective)
@@ -448,7 +451,7 @@ every affine open `U`. -/
 theorem specDividedPowerStructure_isDPMorphism (A : DividedPowerRing.{u})
     (U : (Spec (CommRingCat.of A)).affineOpens) :
     DividedPowers.IsDPMorphism A.dividedPowers
-      ((specDividedPowerStructure A).dividedPowers (op U.val)) (specSectionHom A U.val) :=
+      ((specDividedPowerStructure A).dividedPowers (op U.1)) (specSectionHom A U.1) :=
   dividedPowerStructureOfAffineSections_isDPMorphism A (Spec (CommRingCat.of A))
     (specDividedPowerIdeal A) (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom
     (specSectionHom_flat A) (specDividedPowerIdeal_affine A) U
@@ -473,8 +476,8 @@ theorem specDividedPowerScheme_isDPMorphism
     (A : DividedPowerRing.{u})
     (U : (Spec (CommRingCat.of A)).affineOpens) :
     DividedPowers.IsDPMorphism A.dividedPowers
-      ((specDividedPowerScheme A).dividedPowers.dividedPowers (op U.val))
-      (specSectionHom A U.val) :=
+      ((specDividedPowerScheme A).dividedPowers.dividedPowers (op U.1))
+      (specSectionHom A U.1) :=
   specDividedPowerStructure_isDPMorphism A U
 
 /-! ### Morphisms to `Spec (A, I, γ)` -/
@@ -508,17 +511,17 @@ def toSpecDividedPowerScheme
     apply isDPMorphism_app_of_affine
     intro U V h
     apply DividedPowers.IsDPMorphism.of_comp (hI := A.dividedPowers)
-      (f := specSectionHom A U.val)
+      (f := specSectionHom A U.1)
     · exact (specDividedPowerIdeal_affine A U).symm
     · exact specDividedPowerScheme_isDPMorphism A U
     · have he : f.appTop.hom.comp (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom =
           φ.toRingHom :=
         congrArg CommRingCat.Hom.hom
           (ΓSpecIso_inv_ΓSpec_adjunction_homEquiv (CommRingCat.ofHom φ.toRingHom))
-      have hr := appLE_comp_specSectionHom X.scheme A f U.val V.val h
+      have hr := appLE_comp_specSectionHom X.scheme A f U.1 V.1 h
       rw [he] at hr
       exact hr ▸ DividedPowers.IsDPMorphism.comp _
-        (X.dividedPowers.naturality (homOfLE (show V.val ≤ ⊤ from le_top)).op)
+        (X.dividedPowers.naturality (homOfLE (show V.1 ≤ ⊤ from le_top)).op)
         φ.isDPMorphism
 
 /-- On global sections, `toSpecDividedPowerScheme X A φ` induces `φ`. -/
@@ -595,15 +598,15 @@ def specDividedPowerMap {A B : DividedPowerRing.{u}} (f : A ⟶ B) :
     apply isDPMorphism_app_of_affine
     intro U V h
     apply DividedPowers.IsDPMorphism.of_comp (hI := A.dividedPowers)
-      (f := specSectionHom A U.val)
+      (f := specSectionHom A U.1)
     · exact (specDividedPowerIdeal_affine A U).symm
     · exact specDividedPowerScheme_isDPMorphism A U
     · have hr := appLE_comp_specSectionHom (Spec (CommRingCat.of B)) A
-        (Spec.map (CommRingCat.ofHom f.toRingHom)) U.val V.val h
+        (Spec.map (CommRingCat.ofHom f.toRingHom)) U.1 V.1 h
       rw [specSectionHom_naturality (CommRingCat.ofHom f.toRingHom)] at hr
       exact hr ▸ DividedPowers.IsDPMorphism.comp _
         ((specDividedPowerScheme B).dividedPowers.naturality
-          (homOfLE (show V.val ≤ ⊤ from le_top)).op)
+          (homOfLE (show V.1 ≤ ⊤ from le_top)).op)
         (DividedPowers.IsDPMorphism.comp _ (specDividedPowerSchemeUnit B).isDPMorphism
           f.isDPMorphism)
 
@@ -621,7 +624,7 @@ theorem specDividedPowerMap_comp {R T W : DividedPowerRing.{u}} (a : R ⟶ T) (b
   have hab : CommRingCat.ofHom (a ≫ b).toRingHom =
       CommRingCat.ofHom a.toRingHom ≫ CommRingCat.ofHom b.toRingHom :=
     CommRingCat.hom_ext (RingHom.ext fun _ ↦ rfl)
-  change Spec.map (CommRingCat.ofHom (a ≫ b).toRingHom) =
+  show Spec.map (CommRingCat.ofHom (a ≫ b).toRingHom) =
     Spec.map (CommRingCat.ofHom b.toRingHom) ≫ Spec.map (CommRingCat.ofHom a.toRingHom)
   rw [hab, Spec.map_comp]
 

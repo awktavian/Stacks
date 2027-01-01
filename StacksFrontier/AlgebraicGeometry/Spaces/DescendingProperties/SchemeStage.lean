@@ -75,8 +75,8 @@ theorem exists_isAffineSpace_preimage_of_isAffineSpace_preimage_limit
   have _ : Nonempty (LimitTail I i₀) := ⟨⟨i₀, le_rfl⟩⟩
   have _ : IsDirected (LimitTail I i₀) (· ≤ ·) := by
     refine ⟨fun x y => ?_⟩
-    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.val y.val
-    exact ⟨⟨k, x.property.trans hxk⟩, hxk, hyk⟩
+    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
+    exact ⟨⟨k, x.2.trans hxk⟩, hxk, hyk⟩
   let G : (LimitTail I i₀)ᵒᵖ ⥤ Iᵒᵖ :=
     (limitTailOverEquiv i₀).functor ⋙ Over.forget (op i₀)
   have _ : G.Initial := by dsimp only [G]; infer_instance
@@ -84,18 +84,18 @@ theorem exists_isAffineSpace_preimage_of_isAffineSpace_preimage_limit
   have hcg : IsLimit cg :=
     (Functor.Initial.isLimitWhiskerEquiv G (limit.cone D)).symm (limit.isLimit D)
   let τ : (G ⋙ D) ⟶ (Functor.const ((LimitTail I i₀)ᵒᵖ)).obj (D.obj (op i₀)) :=
-    { app := fun j => D.map (homOfLE j.unop.property).op
+    { app := fun j => D.map (homOfLE j.unop.2).op
       naturality := fun j k φ =>
-        ((D.map_comp (G.map φ) ((homOfLE k.unop.property).op)).symm.trans
+        ((D.map_comp (G.map φ) ((homOfLE k.unop.2).op)).symm.trans
             (congrArg (fun x : G.obj j ⟶ op i₀ => D.map x) (Subsingleton.elim _ _))).trans
           (Category.comp_id _).symm }
   have hσ : ∀ j, cg.π.app j ≫ τ.app j = limit.π D (op i₀) := fun j =>
-    limit.w D (homOfLE j.unop.property).op
+    limit.w D (homOfLE j.unop.2).op
   have hpre : ∀ j, IsOpenSubspace B S hS (V.preimage (τ.app j)) := fun j =>
     isOpenSubspace_preimage B S hS (τ.app j) V (hD (op i₀)) (hD (G.obj j)) hV
   have hfrom : ∀ j, IsAffineHom B S hS (V.fromPreimage (τ.app j)) := fun j =>
     isAffineHom_of_isPullback' B S hS (Subfunctor.isPullback_fromPreimage V (τ.app j)).flip
-      (hAffine (homOfLE j.unop.property).op)
+      (hAffine (homOfLE j.unop.2).op)
   have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V.toFunctor :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hV.1 (hQs (op i₀))
       (isQuasiSeparated_of_isSeparated B S hS
@@ -120,7 +120,7 @@ theorem exists_isAffineSpace_preimage_of_isAffineSpace_preimage_limit
       base := ⟨i₀, le_rfl⟩ }
   obtain ⟨j, -, hj⟩ := E.exists_isAffineSpace_system_obj_of_mk_lt
     ((Cardinal.mk_subtype_le _).trans_lt hI) hW
-  exact ⟨j.val, j.property, hj⟩
+  exact ⟨j.1, j.2, hj⟩
 
 /-! ### Stacks 07SR -/
 
@@ -164,8 +164,8 @@ theorem exists_isRepresentable_system_obj_of_mk_lt {I : Type u} [Preorder I] [Is
     intro x
     obtain ⟨U, hU⟩ := exists_affineOpen_mem_openSubspaceOfRepr B S hS x
     set W : Subfunctor (limit D.system) :=
-      openSubspaceOfRepr B S hS (limit D.system) U.val with hWdef
-    have hWopen : IsOpenSubspace B S hS W := isOpenSubspace_openSubspaceOfRepr B S hS U.val
+      openSubspaceOfRepr B S hS (limit D.system) U.1 with hWdef
+    have hWopen : IsOpenSubspace B S hS W := isOpenSubspace_openSubspaceOfRepr B S hS U.1
     have hWaff : IsAffineSpace B S hS W.toFunctor := isAffineSpace_openSubspaceOfRepr B S hS U
     obtain ⟨b, V, hV, hVqc, hVpre⟩ := exists_isOpenSubspace_isQuasiCompactSpace_preimage_eq
       B S hS D.system hIop hHomOp hD hAffine W hWopen hWaff.isQuasiCompactSpace
@@ -185,7 +185,7 @@ theorem exists_isRepresentable_system_obj_of_mk_lt {I : Type u} [Preorder I] [Is
       rw [hcomp]; exact hU
     obtain ⟨y, rfl⟩ := hx
     refine ⟨pointsMap B S hS _ (P.fromPreimage (limit.π D.system (op j))) y, ?_⟩
-    change (pointsMap B S hS P.toFunctor P.ι ∘
+    show (pointsMap B S hS P.toFunctor P.ι ∘
         pointsMap B S hS _ (P.fromPreimage (limit.π D.system (op j)))) y =
       (pointsMap B S hS (limit D.system) (limit.π D.system (op j)) ∘
         pointsMap B S hS (P.preimage (limit.π D.system (op j))).toFunctor

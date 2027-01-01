@@ -122,7 +122,6 @@ variable (k : Type u) [Field k] {X Y : Scheme.{u}}
   (sX : X ⟶ (fieldChowSituation k).S) (sY : Y ⟶ (fieldChowSituation k).S)
   [Smooth sX] [IsSeparated sX] [Smooth sY] [IsSeparated sY] [QuasiCompact sY]
 
-omit [IsSeparated sY] in
 /-- **The blocks of the graph correspondence**: the `(d, e)` component of `[Γ_f] ∈ Corr⁰(X, Y)` is
 the class of `Γ_f ∩ (X_d × Y_e)`. -/
 theorem graphCorr_apply_apply (f : Y ⟶ X) (hf : f ≫ sX = sY) (d e : ℕ) :
@@ -172,8 +171,8 @@ abbrev projectiveBundleGraphOpen (d : ℕ) :
 theorem projectiveBundleGraphOpen_eq_top (d : ℕ) : projectiveBundleGraphOpen X E n d = ⊤ := by
   ext x
   simp only [TopologicalSpace.Opens.coe_top, Set.mem_univ, iff_true]
-  have hx : x.val ∈ (SmoothProjectiveScheme.bundleProj X E n).hom.left ⁻¹ᵁ dimPart X.obj.hom d :=
-    dimPart_projectiveBundle X E n d ▸ x.property
+  have hx : x.1 ∈ (SmoothProjectiveScheme.bundleProj X E n).hom.left ⁻¹ᵁ dimPart X.obj.hom d :=
+    dimPart_projectiveBundle X E n d ▸ x.2
   exact hx
 
 /-- The inclusion of `P_{d+n} ∩ p⁻¹(X_d)` into `P_{d+n}` is an isomorphism. -/
@@ -275,7 +274,7 @@ theorem projectiveBundleCorr_apply (i : ℕ) (d : ℕ) :
           (SmoothProjectiveScheme.bundleProj X E n).hom.left
           (Over.w (SmoothProjectiveScheme.bundleProj X E n).hom) d (d + n))) := by
   ext e
-  change blockTwistCap k X.obj.hom (projectiveBundle X E n).obj.hom
+  show blockTwistCap k X.obj.hom (projectiveBundle X E n).obj.hom
       (projectiveBundleTwist X E n) i d e (by omega : (i : ℤ) = 0 + i)
       (graphCorr k X.obj.hom (projectiveBundle X E n).obj.hom
         (SmoothProjectiveScheme.bundleProj X E n).hom.left
@@ -341,7 +340,8 @@ theorem composition_blockTwistCap_graphBlock (f d i : ℕ) (r : ℤ)
             (SmoothProjectiveScheme.bundleProj X E n).hom.left
             (Over.w (SmoothProjectiveScheme.bundleProj X E n).hom) d (d + n))) =
       projectiveBundleBlockMap X E n f d i r x := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | add a b ha hb => rw [map_add, LinearMap.add_apply, ha, hb, map_add]
   | tmul q y =>
     simp only [graphBlock, blockTwistCap, LinearMap.baseChange_tmul, projectiveBundleBlockMap,

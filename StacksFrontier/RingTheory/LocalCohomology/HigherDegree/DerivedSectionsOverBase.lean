@@ -105,8 +105,7 @@ instance evaluation_additive :
 instance restrictScalars_preservesHomology {R S : Type u} [Ring R] [Ring S] (φ : R →+* S) :
     (ModuleCat.restrictScalars.{u} φ).PreservesHomology :=
   ((Functor.exact_tfae (ModuleCat.restrictScalars.{u} φ)).out 2 3).mp fun _ hT ↦ by
-    rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hT ⊢
-    exact hT
+    rwa [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hT ⊢
 
 /-- Global sections with scalars restricted to `A` is left exact: evaluation of a sheaf of
 modules at an open preserves finite limits, and restriction of scalars is exact. -/
@@ -229,7 +228,7 @@ derived category is `Stacks.LocalCohomology.derivedSectionsOverBase`. -/
 theorem derivedSectionsMinus_obj (f : V ⟶ Spec (.of A))
     (F : SheafOfModules.{u} V.ringCatSheaf) (a : ℤ)
     (hvanish : ∀ n : ℕ, a < (n : ℤ) → IsZero (cohomologyOverBase.{u, u} A f F n)) :
-    (derivedSectionsMinus A f F a hvanish).obj = derivedSectionsOverBase A f F :=
+    (derivedSectionsMinus A f F a hvanish).1 = derivedSectionsOverBase A f F :=
   rfl
 
 end Stacks.LocalCohomology

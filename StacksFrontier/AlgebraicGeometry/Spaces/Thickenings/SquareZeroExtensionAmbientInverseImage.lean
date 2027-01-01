@@ -38,18 +38,6 @@ namespace SquareZeroExtension
 
 attribute [local instance] hasSheafify_bigFppfOver
 
-/-- Restriction of sheaves of sets along a continuous chart base change preserves finite
-products (instance search for it times out). -/
-local instance (priority := high)
-    preservesFiniteProducts_sheafPushforwardContinuous_squareZeroExtensionAmbientInverseImage
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    [(smallBaseChange B S hS f hf).IsContinuous
-      (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)] :
-    PreservesFiniteProducts ((smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-      (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)) :=
-  instPreservesFiniteProductsOfPreservesFiniteLimits _
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} {E : SquareZeroExtension B S hS f}
   {C : ChartedPresentation B S hS f}
@@ -65,25 +53,24 @@ theorem toToposHom_pushforward_eq :
   rfl
 
 /-- Restriction of sheaves of rings along base change of étale charts to `X`. -/
-abbrev baseChangeRestrict (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) :
-    Sheaf (SmallEtale.topology B S hS (ambient E C hcU hcR).obj) CommRingCat.{u} :=
+abbrev baseChangeRestrict (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) :
+    Sheaf (SmallEtale.topology B S hS (ambient E C hcU hcR).1) CommRingCat.{u} :=
   letI := isContinuous_smallBaseChange B S hS i (ambRep i hi)
   ((smallBaseChange B S hS i (ambRep i hi)).sheafPushforwardContinuous CommRingCat.{u}
-    (SmallEtale.topology B S hS (ambient E C hcU hcR).obj) (SmallEtale.topology B S hS X.obj)).obj A
+    (SmallEtale.topology B S hS (ambient E C hcU hcR).1) (SmallEtale.topology B S hS X.1)).obj A
 
 /-- The comparison of the direct image with restriction along base change, on the underlying
 sheaves of rings. -/
-def pushforwardRingIsoRestrictionRing (A : Sheaf (SmallEtale.topology B S hS X.obj)
-    CommRingCat.{u}) :
+def pushforwardRingIsoRestrictionRing (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) :
     letI := isContinuous_smallBaseChange B S hS i (ambRep i hi)
-    pullbackRingSheaf (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
+    pullbackRingSheaf (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
         (smallEtaleDirectImage B S hS i)
-        (Stacks.SheafOfModules.Tensor.ringSheaf (J := SmallEtale.topology B S hS X.obj) A) ≅
-      pullbackRingSheaf (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (J := SmallEtale.topology B S hS X.1) A) ≅
+      pullbackRingSheaf (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
         ((smallBaseChange B S hS i (ambRep i hi)).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
-          (SmallEtale.topology B S hS X.obj))
-        (Stacks.SheafOfModules.Tensor.ringSheaf (J := SmallEtale.topology B S hS X.obj) A) :=
+          (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
+          (SmallEtale.topology B S hS X.1))
+        (Stacks.SheafOfModules.Tensor.ringSheaf (J := SmallEtale.topology B S hS X.1) A) :=
   letI := isContinuous_smallBaseChange B S hS i (ambRep i hi)
   { hom := pullbackRingSheafMapOfNatTrans _ _ (chartComparison B S hS i (ambRep i hi)).hom
     inv := pullbackRingSheafMapOfNatTrans _ _ (chartComparison B S hS i (ambRep i hi)).inv
@@ -93,24 +80,24 @@ def pushforwardRingIsoRestrictionRing (A : Sheaf (SmallEtale.topology B S hS X.o
 
 /-- The comparison of the direct image of sheaves of rings with restriction along base change of
 étale charts, on sheaves of rings. -/
-def pushforwardRingIsoRestriction (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) :
+def pushforwardRingIsoRestriction (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) :
     (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS i).toToposHom).obj A ≅
       baseChangeRestrict i hi A :=
   letI := isContinuous_smallBaseChange B S hS i (ambRep i hi)
   (show (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS i).toToposHom).obj A ≅
       pullbackCommRingSheaf.{u, u, u, u + 1, u, u + 1}
-        (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
+        (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
         (smallEtaleDirectImage B S hS i) A from Iso.refl _) ≪≫
   (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-      (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)).preimageIso
+      (SmallEtale.topology B S hS (ambient E C hcU hcR).1)).preimageIso
       (X := pullbackCommRingSheaf.{u, u, u, u + 1, u, u + 1}
-        (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
+        (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
         (smallEtaleDirectImage B S hS i) A)
       (Y := pullbackCommRingSheaf.{u, u, u, u + 1, u, u + 1}
-        (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
+        (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
         ((smallBaseChange B S hS i (ambRep i hi)).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
-          (SmallEtale.topology B S hS X.obj)) A)
+          (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
+          (SmallEtale.topology B S hS X.1)) A)
       (pushforwardRingIsoRestrictionRing i hi A) ≪≫
     restrictionCommRingIso _ _ (smallBaseChange B S hS i (ambRep i hi)) A
 
@@ -121,11 +108,9 @@ def ambientSharp :
   ambientSheafHom i hi ≫ (pushforwardRingIsoRestriction i hi E.A).inv
 
 /-- The comparison `𝒪_{X'} ⟶ i_*𝒜` is an isomorphism. -/
-theorem isIso_ambientSharp : IsIso (ambientSharp i hi) := by
+instance isIso_ambientSharp : IsIso (ambientSharp i hi) := by
   rw [ambientSharp]
   infer_instance
-
-attribute [local instance] AlgebraicGeometry.Space.SquareZeroExtension.isIso_ambientSharp
 
 /-- **The comparison `i⁻¹𝒪_{X'} ⟶ 𝒜`**, adjunct to `ambientSharp`. -/
 def ambientSheafIsoHom :
@@ -139,27 +124,27 @@ instance isIso_ambientSheafIsoHom : IsIso (ambientSheafIsoHom i hi) := by
   have hci := (isThickeningHom_ambientMap i hi).isClosedImmersion
   have hc : IsIso (smallEtaleRingedToposHom B S hS i).toToposHom.adj.counit :=
     (smallEtalePullbackPushforwardCounitIso B S hS i hci).isIso_hom
-  have h : (sheafCompose (SmallEtale.topology B S hS X.obj)
+  have h : (sheafCompose (SmallEtale.topology B S hS X.1)
       (CategoryTheory.forget CommRingCat.{u})).map (ambientSheafIsoHom i hi) =
       (smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage.map
         ((sheafCompose (smallEtaleRingedTopos B S hS (ambient E C hcU hcR)).J
           (CategoryTheory.forget CommRingCat.{u})).map (ambientSharp i hi)) ≫
       (smallEtaleRingedToposHom B S hS i).toToposHom.adj.counit.app
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (J := SmallEtale.topology B S hS X.obj) E.A).ringSheaf :=
+          (J := SmallEtale.topology B S hS X.1) E.A).ringSheaf :=
     (MorphismOfTopoi.ringAdjunction_homEquiv_symm_forget
       (smallEtaleRingedToposHom B S hS i).toToposHom _ _ (ambientSharp i hi)).trans
       ((smallEtaleRingedToposHom B S hS i).toToposHom.adj.homEquiv_counit _ _ _)
-  have : IsIso ((sheafCompose (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
+  have : IsIso ((sheafCompose (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
       (CategoryTheory.forget CommRingCat.{u})).map (ambientSharp i hi)) := inferInstance
-  have : IsIso ((sheafCompose (SmallEtale.topology B S hS X.obj)
+  have : IsIso ((sheafCompose (SmallEtale.topology B S hS X.1)
       (CategoryTheory.forget CommRingCat.{u})).map (ambientSheafIsoHom i hi)) := by
     rw [h]
     have i0 : IsIso ((sheafCompose (smallEtaleRingedTopos B S hS (ambient E C hcU hcR)).J
         (CategoryTheory.forget CommRingCat.{u})).map (ambientSharp i hi)) :=
       Functor.map_isIso _ _
     have i1 := NatIso.isIso_app_of_isIso (smallEtaleRingedToposHom B S hS i).toToposHom.adj.counit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (J := SmallEtale.topology B S hS X.obj) E.A).ringSheaf
+      (Stacks.SheafOfModules.Tensor.ringSheaf (J := SmallEtale.topology B S hS X.1) E.A).ringSheaf
     have i2 : IsIso ((smallEtaleRingedToposHom B S hS i).toToposHom.inverseImage.map
         ((sheafCompose (smallEtaleRingedTopos B S hS (ambient E C hcU hcR)).J
           (CategoryTheory.forget CommRingCat.{u})).map (ambientSharp i hi))) :=
@@ -167,7 +152,7 @@ instance isIso_ambientSheafIsoHom : IsIso (ambientSheafIsoHom i hi) := by
         ((sheafCompose (smallEtaleRingedTopos B S hS (ambient E C hcU hcR)).J
           (CategoryTheory.forget CommRingCat.{u})).mapIso (asIso (ambientSharp i hi)))).isIso_hom
     exact IsIso.comp_isIso' i2 i1
-  exact isIso_of_reflects_iso _ (sheafCompose (SmallEtale.topology B S hS X.obj)
+  exact isIso_of_reflects_iso _ (sheafCompose (SmallEtale.topology B S hS X.1)
     (CategoryTheory.forget CommRingCat.{u}))
 
 /-- Two morphisms of sheaves of commutative rings agree as soon as they agree on all sections. -/
@@ -179,26 +164,26 @@ theorem commRingSheaf_hom_ext {Cc : Type*} [Category Cc] {Jc : GrothendieckTopol
 /-- On sections, the comparison of the direct image with restriction is the chart comparison of
 sheaves of sets. -/
 theorem pushforwardRingIsoRestriction_hom_app
-    (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u})
-    (W : (SmallEtale B S hS (ambient E C hcU hcR).obj)ᵒᵖ)
+    (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u})
+    (W : (SmallEtale B S hS (ambient E C hcU hcR).1)ᵒᵖ)
     (y : ToType (((pushforwardCommRingFunctor
       (smallEtaleRingedToposHom B S hS i).toToposHom).obj A).obj.obj W)) :
     (pushforwardRingIsoRestriction i hi A).hom.hom.app W y =
       ((chartComparison B S hS i (ambRep i hi)).hom.app
-        (Stacks.SheafOfModules.Tensor.ringSheaf (J := SmallEtale.topology B S hS X.obj)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (J := SmallEtale.topology B S hS X.1)
           A).ringSheaf).hom.app W y := by
   let := isContinuous_smallBaseChange B S hS i (ambRep i hi)
   have h1 := (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-      (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)).map_preimage
+      (SmallEtale.topology B S hS (ambient E C hcU hcR).1)).map_preimage
       (X := pullbackCommRingSheaf.{u, u, u, u + 1, u, u + 1}
-        (SmallEtale.topology B S hS (ambient E C hcU hcR).obj) (smallEtaleDirectImage B S hS i) A)
+        (SmallEtale.topology B S hS (ambient E C hcU hcR).1) (smallEtaleDirectImage B S hS i) A)
       (Y := pullbackCommRingSheaf.{u, u, u, u + 1, u, u + 1}
-        (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
+        (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
         ((smallBaseChange B S hS i (ambRep i hi)).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
-          (SmallEtale.topology B S hS X.obj)) A)
+          (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
+          (SmallEtale.topology B S hS X.1)) A)
       (pushforwardRingIsoRestrictionRing i hi A).hom
-  have h2 := congrArg (fun m => (sheafCompose (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
+  have h2 := congrArg (fun m => (sheafCompose (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
     (CategoryTheory.forget RingCat.{u})).map m) h1
   simp only [pushforwardRingIsoRestrictionRing] at h2
   exact Sheaf.hom_congr_app_apply h2 W y
@@ -211,8 +196,8 @@ theorem pushforwardRingIsoRestriction_naturality :
         (pushforwardRingIsoRestriction i hi (smallEtaleRingedTopos B S hS X).O).hom =
       (pushforwardRingIsoRestriction i hi E.A).hom ≫
         ((smallBaseChange B S hS i (ambRep i hi)).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS (ambient E C hcU hcR).obj)
-          (SmallEtale.topology B S hS X.obj)).map E.π := by
+          (SmallEtale.topology B S hS (ambient E C hcU hcR).1)
+          (SmallEtale.topology B S hS X.1)).map E.π := by
   let := isContinuous_smallBaseChange B S hS i (ambRep i hi)
   refine commRingSheaf_hom_ext fun W y => ?_
   change (pushforwardRingIsoRestriction i hi (smallEtaleRingedTopos B S hS X).O).hom.hom.app W
@@ -224,7 +209,7 @@ theorem pushforwardRingIsoRestriction_naturality :
     (smallEtaleRingedToposHom B S hS i).toToposHom E.π) W y
   refine (congrArg _ hπ).trans ?_
   exact Sheaf.hom_congr_app_apply ((chartComparison B S hS i (ambRep i hi)).hom.naturality
-    ((sheafCompose (SmallEtale.topology B S hS X.obj) (CategoryTheory.forget CommRingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS X.1) (CategoryTheory.forget CommRingCat.{u})).map
       E.π)) W y
 
 /-- **The comparison lies over the structure map**: followed by the direct image of the reduction
@@ -234,8 +219,8 @@ theorem ambientSharp_comp_π :
         (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS i).toToposHom).map E.π =
       (smallEtaleRingedToposHom B S hS i).fSharp := by
   let := isContinuous_smallBaseChange B S hS i (ambRep i hi)
-  refine (Iso.cancel_iso_hom_right _ _
-    (pushforwardRingIsoRestriction i hi (smallEtaleRingedTopos B S hS X).O)).1 ?_
+  refine (cancel_mono (pushforwardRingIsoRestriction i hi (smallEtaleRingedTopos B S hS X).O).hom).1
+    ?_
   rw [ambientSharp, Category.assoc, Category.assoc, pushforwardRingIsoRestriction_naturality,
     Iso.inv_hom_id_assoc, ambientSheafHom_comp_π]
   refine commRingSheaf_hom_ext fun W s => ?_

@@ -127,7 +127,7 @@ private lemma exists_small_quotient_annihilator_le {A : Type u} [CommRing A]
   have he : (Ideal.span {1 - r}).annihilator = J := by
     ext x
     rw [Submodule.mem_annihilator_span_singleton]
-    change x * (1 - r) = 0 ↔ x ∈ J
+    show x * (1 - r) = 0 ↔ x ∈ J
     constructor
     · intro hx
       have hf : r * x = x := by linear_combination -hx
@@ -303,7 +303,7 @@ private theorem isZero_localCohomologyWithSupportIn_single
   refine isZero_of_isColimit_of_isZero
     (isColimitClosedSupportCoconeOfKInjective.{u, v} T i K) (fun J ↦ ?_)
   refine (isZero_localCohomologyWithSupportIn_zeroLocus_single.{u, v} A hdim
-    (OrderDual.ofDual J).val M i hi).of_iso ?_
+    (OrderDual.ofDual J).1 M i hi).of_iso ?_
   exact (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i).mapIso
     ((derivedSectionsWithSupportIn.{u, v} A (ClosedSupportIdeal.support A J)).mapIso eY)
 
@@ -361,15 +361,15 @@ private lemma supportedSections_rightDerivedPlus_isZero
   have : ∀ n : ℤ, Injective (qK.obj.as.X n) := fun n ↦ by
     dsimp [qK, K]
     infer_instance
-  let : IsIso (F.rightDerivedFunctorPlusUnith.app qK) := by infer_instance
-  let unitIso := asIso (F.rightDerivedFunctorPlusUnith.app qK)
+  let : IsIso (F.rightDerivedFunctorPlusUnit.app qK) := by infer_instance
+  let unitIso := asIso (F.rightDerivedFunctorPlusUnit.app qK)
   let e₁ : Plus.Q.obj (F.mapCochainComplexPlus.obj K) ≅ F.rightDerivedFunctorPlus.obj X :=
     (plusQuotientCompQhIso (F.mapCochainComplexPlus.obj K)).symm ≪≫
       unitIso ≪≫
       F.rightDerivedFunctorPlus.mapIso (plusQuotientCompQhIso K ≪≫ e)
   have he : Q.obj K.obj ≅ (singleFunctor C 0).obj M := Plus.ι.mapIso e
   have : K.obj.IsKInjective := by
-    change CochainComplex.IsKInjective
+    show CochainComplex.IsKInjective
       (((InjectiveObject.ι C).mapHomologicalComplex (ComplexShape.up ℤ)).obj L.obj)
     infer_instance
   have hzero := supportedSections_exactAt_injective_resolution.{u, v} A hdim T M K.obj he i hi
@@ -383,7 +383,7 @@ private lemma isIso_unit_iff_computesRightDerived
     [HasDerivedCategory C]
     {D : Type x} [Category.{y} D] [Abelian D] [HasDerivedCategory D]
     (F : C ⥤ D) [F.Additive] (X : C) :
-    IsIso (F.rightDerivedFunctorPlusUnith.app
+    IsIso (F.rightDerivedFunctorPlusUnit.app
       ((HomotopyCategory.Plus.singleFunctor C 0).obj X)) ↔
       (F.mapHomotopyCategoryPlus ⋙ Plus.Qh).ComputesRightDerived
         (HomotopyCategory.Plus.quasiIso C)
@@ -392,7 +392,7 @@ private lemma isIso_unit_iff_computesRightDerived
   have hres (K : HomotopyCategory.Plus C) :
       ∃ (Y : HomotopyCategory.Plus C) (f : K ⟶ Y)
         (_ : HomotopyCategory.Plus.quasiIso C f),
-        IsIso (F.rightDerivedFunctorPlusUnith.app Y) := by
+        IsIso (F.rightDerivedFunctorPlusUnit.app Y) := by
     let r : (HomotopyCategory.Plus.localizerMorphism C).RightResolution K :=
       Classical.arbitrary _
     exact ⟨_, r.w, r.hw, inferInstance⟩
@@ -401,7 +401,7 @@ private lemma isIso_unit_iff_computesRightDerived
     infer_instance
   exact (Functor.computesRightDerived_iff_isIso_app
     (F.mapHomotopyCategoryPlus ⋙ Plus.Qh) Plus.Qh F.rightDerivedFunctorPlus
-    (HomotopyCategory.Plus.quasiIso C) F.rightDerivedFunctorPlusUnith
+    (HomotopyCategory.Plus.quasiIso C) F.rightDerivedFunctorPlusUnit
     ((HomotopyCategory.Plus.singleFunctor C 0).obj X) hres).symm
 
 /-- **Derived supported sections commutes with a deep enough truncation.** For every object `K`
@@ -427,11 +427,11 @@ private lemma supportedSections_truncGE_comparison
   have : F.IsRightAdjoint := (inclusion_adj_supportedSectionsFunctor.{u, v} A T).isRightAdjoint
   have : PreservesFiniteLimits F := inferInstance
   let n := ((ringKrullDim A).unbotD 0).toNat + 1
-  let P : ObjectProperty C := fun Y ↦ IsIso (F.rightDerivedFunctorPlusUnith.app
+  let P : ObjectProperty C := fun Y ↦ IsIso (F.rightDerivedFunctorPlusUnit.app
     ((HomotopyCategory.Plus.singleFunctor C 0).obj Y))
   have hmono (Y : C) : ∃ (Z : C) (f : Y ⟶ Z) (_ : Mono f), P Z := by
     refine ⟨Injective.under Y, Injective.ι Y, inferInstance, ?_⟩
-    change IsIso (F.rightDerivedFunctorPlusUnith.app
+    show IsIso (F.rightDerivedFunctorPlusUnit.app
       ((HomotopyCategory.Plus.singleFunctor C 0).obj (Injective.under Y)))
     have : ∀ m : ℤ, Injective
         (((HomotopyCategory.Plus.singleFunctor C 0).obj (Injective.under Y)).obj.as.X m) :=
@@ -439,7 +439,7 @@ private lemma supportedSections_truncGE_comparison
         (((HomologicalComplex.single C (ComplexShape.up ℤ) 0).obj (Injective.under Y)).X m))
     infer_instance
   have h07 := Functor.hasRightDerivedFunctor_of_isZero_rightDerived F
-    F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnith P
+    F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnit P
     (isIso_unit_iff_computesRightDerived F) hmono n
     (fun N ↦ supportedSections_rightDerivedPlus_isZero.{u, v} A hdim T N n (by
       dsimp [n]
@@ -486,7 +486,7 @@ private lemma isGE_rightAdjoint_mapDerivedCategory
     exact (F.map_isZero (Y.isZero_of_isLE (a - 1) i hi)).of_iso
       ((StacksDraft.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso F i).app Y)
   apply (adj.homEquiv Y K).symm.injective
-  change F.mapDerivedCategory.map f ≫ adj.counit.app K =
+  show F.mapDerivedCategory.map f ≫ adj.counit.app K =
     F.mapDerivedCategory.map 0 ≫ adj.counit.app K
   rw [F.mapDerivedCategory.map_zero, zero_comp]
   exact (TStructure.t (C := D)).zero_of_isLE_of_isGE
@@ -546,7 +546,7 @@ private lemma isIso_homology_map_truncGEπ
   let Δ := (TStructure.t.triangleLEGE (a - 1) a (by omega)).obj K
   have hΔ := TStructure.t.triangleLEGE_distinguished (a - 1) a (by omega) K
   have : Δ.obj₁.IsLE (a - 1) := by
-    change ((TStructure.t.truncLE (a - 1)).obj K).IsLE (a - 1)
+    show ((TStructure.t.truncLE (a - 1)).obj K).IsLE (a - 1)
     infer_instance
   have hz : IsZero ((homologyFunctor C i).obj Δ.obj₁) :=
     Δ.obj₁.isZero_of_isLE (a - 1) i (by omega)
@@ -625,11 +625,11 @@ private lemma supportedModulesComparison_isEquivalence_of_counit
   have : F.mapDerivedCategory.Full := adj.fullyFaithfulLOfIsIsoUnit.full
   have : F.mapDerivedCategory.Faithful := adj.fullyFaithfulLOfIsIsoUnit.faithful
   have : (supportedModulesComparison.{u, v} A T).Full := by
-    change ((DerivedCategoryB.derivedCategoryB
+    show ((DerivedCategoryB.derivedCategoryB
       (supportModuleProperty A T)).lift F.mapDerivedCategory _).Full
     exact ObjectProperty.instFullFullSubcategoryLift _ _ _
   have : (supportedModulesComparison.{u, v} A T).Faithful := by
-    change ((DerivedCategoryB.derivedCategoryB
+    show ((DerivedCategoryB.derivedCategoryB
       (supportModuleProperty A T)).lift F.mapDerivedCategory _).Faithful
     exact ObjectProperty.instFaithfulFullSubcategoryLift _ _ _
   have : (supportedModulesComparison.{u, v} A T).EssSurj := ⟨fun K ↦ by
@@ -738,7 +738,7 @@ private lemma support_restrictScalars_subset_iff {A : Type u} [CommRing A] {B : 
       intro a ha
       rw [Module.mem_annihilator]
       intro m
-      change f a • m = 0
+      show f a • m = 0
       rw [RingHom.mem_ker.1 ha, zero_smul]
     have hp' : p ∈ Set.range (PrimeSpectrum.comap f) := by
       rw [_root_.range_comap_of_surjective B f hf, PrimeSpectrum.mem_zeroLocus,

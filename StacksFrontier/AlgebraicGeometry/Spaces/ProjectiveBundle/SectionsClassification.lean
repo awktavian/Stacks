@@ -16,9 +16,8 @@ immersion, and the bijection is compatible with base change, the base change of 
 The constructions are compatible with base change, so the statement is checked étale locally on
 `X`, where it is Stacks 0B3V. The points of `𝐏(ℰ)` over a scheme point are identified with
 invertible quotients by `pointsEquivInvertibleQuotientClass`, in
-`StacksFrontier/AlgebraicGeometry/Spaces/ProjectiveBundle/SchemePoints.lean`, and the descent from
-the étale charts is
-`StacksFrontier/AlgebraicGeometry/Spaces/ProjectiveBundle/SectionsDescent.lean` and
+`StacksFrontier/AlgebraicGeometry/Spaces/ProjectiveBundle/SchemePoints.lean`, and the descent from the
+étale charts is `StacksFrontier/AlgebraicGeometry/Spaces/ProjectiveBundle/SectionsDescent.lean` and
 `SectionsDescentBaseChange.lean`.
 
 ## Main definitions
@@ -54,11 +53,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The identification of the points of `𝐏(ℰ)` with invertible quotients is natural in the scheme
 point. -/
 theorem projectiveBundle_pointsEquiv_natural (T T' : BigFppfOver B S hS) (h : T' ⟶ T)
-    (x : yoneda.obj T ⟶ X.obj)
-    (u : {u : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj //
+    (x : yoneda.obj T ⟶ X.1)
+    (u : {u : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
       u ≫ (projectiveBundleπ X E hE hb).hom = x}) :
     pointsEquivInvertibleQuotientClass X E hE hb T' (yoneda.map h ≫ x)
-        ⟨yoneda.map h ≫ u.val, yoneda_map_comp_point_comp (projectiveBundleπ X E hE hb).hom h u⟩ =
+        ⟨yoneda.map h ≫ u.1, yoneda_map_comp_point_comp (projectiveBundleπ X E hE hb).hom h u⟩ =
       invertibleQuotientBaseChangeClass (yonedaSpaceMap h)
         ((modulePullbackCompIso B S hS (yonedaSpaceMap h) (pointHom x)).app E).symm
         (pointsEquivInvertibleQuotientClass X E hE hb T x u) :=
@@ -126,10 +125,10 @@ theorem projectiveBundle_sections_invertibleQuotients :
           σ ≫ projectiveBundleπ X E hE hb = 𝟙 X})
         (c : InvertibleQuotientClass X E),
       projectiveBundleSectionsEquiv X E hE hb σ = c ↔
-        ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj),
-          pointsEquivInvertibleQuotientClass X E hE hb T x ⟨x ≫ σ.val.hom,
+        ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1),
+          pointsEquivInvertibleQuotientClass X E hE hb T x ⟨x ≫ σ.1.hom,
             comp_section_comp (projectiveBundleπ X E hE hb).hom x
-              (congrArg InducedCategory.Hom.hom σ.property)⟩ = pointRestrictClass X E T x c) ∧
+              (congrArg InducedCategory.Hom.hom σ.2)⟩ = pointRestrictClass X E T x c) ∧
     (∀ σ : X ⟶ relativeProjSymmetricAlgebra X E hE hb, σ ≫ projectiveBundleπ X E hE hb = 𝟙 X →
       IsClosedImmersion B S hS σ.hom) ∧
     (∀ (X' : AlgebraicSpaces B S hS) (g : X' ⟶ X)
@@ -143,7 +142,7 @@ theorem projectiveBundle_sections_invertibleQuotients :
           (σ' : {σ' : X' ⟶ relativeProjSymmetricAlgebra X' ((modulePullback B S hS g).obj E)
               (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' //
             σ' ≫ projectiveBundleπ X' _ _ hb' = 𝟙 X'}),
-          σ'.val ≫ projectiveBundleBaseChange X E hE hb g hb' = g ≫ σ.val →
+          σ'.1 ≫ projectiveBundleBaseChange X E hE hb g hb' = g ≫ σ.1 →
             projectiveBundleSectionsEquiv X' _ _ hb' σ' =
               invertibleQuotientBaseChangeClass g (Iso.refl _)
                 (projectiveBundleSectionsEquiv X E hE hb σ)) :=

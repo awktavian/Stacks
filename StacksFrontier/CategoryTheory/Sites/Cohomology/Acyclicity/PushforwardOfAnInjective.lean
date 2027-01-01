@@ -206,7 +206,7 @@ def abelianSheafNatIsoOfUnderlying {B : Type u} [Category.{v} B] [Preadditive B]
 
 section Acyclicity
 
-variable {X : RingedSite.{u, u, u}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{u, u, u}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]

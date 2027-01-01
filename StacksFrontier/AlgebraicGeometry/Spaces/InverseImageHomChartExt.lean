@@ -52,9 +52,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The projections of the limit computing the sections of a direct image over an étale chart
 `V` of `Y` are compatible with morphisms of charts of `X` above `X ×_Y V`, for every sheaf of
 sets. -/
-theorem chartProjection_naturality_general (V : SmallEtale B S hS Y.obj)
+theorem chartProjection_naturality_general (V : SmallEtale B S hS Y.1)
     {j₁ j₂ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op}
-    (φ : j₁ ⟶ j₂) (E : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (φ : j₁ ⟶ j₂) (E : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (t : ((comparisonFunctor B S hS X).op.ran.obj E.obj).obj
       (op (chartBaseChange B S hS f V))) :
     (chartProjection B S hS f V j₂).app E t =
@@ -64,14 +64,14 @@ theorem chartProjection_naturality_general (V : SmallEtale B S hS Y.obj)
     ((comparisonFunctor B S hS X).op.ranCounit.app E.obj)).coneAt
     (op (chartBaseChange B S hS f V))).w φ)).symm
 
-variable (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u})
+variable (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u})
 
 /-- **Chart components are compatible with shrinking the chart.** -/
 theorem inverseImageHomChartRingHom_restrict
     (φ : (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImageRing.obj
-      (smallEtaleRingedTopos B S hS Y).O ⟶ A) (V : SmallEtale B S hS Y.obj)
+      (smallEtaleRingedTopos B S hS Y).O ⟶ A) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    {T : SmallEtale B S hS X.obj} (q : T ⟶ j.right.unop)
+    {T : SmallEtale B S hS X.1} (q : T ⟶ j.right.unop)
     (x : (smallEtaleRingedTopos B S hS Y).O.obj.obj (op V)) :
     inverseImageHomChartRingHom B S hS f A φ V
         (StructuredArrow.mk (Y := op T) (j.hom ≫ ((comparisonFunctor B S hS X).map q).op)) x =
@@ -85,29 +85,29 @@ theorem inverseImageHomChartRingHom_restrict
 charts.** If two maps `f⁻¹𝒪_Y ⟶ 𝒜` have the same chart components on all charts of `X` in the
 image of a cover-dense functor `G`, they are equal. -/
 theorem inverseImageHomChartRingHom_ext_of_isCoverDense {C : Type*} [Category* C]
-    (G : C ⥤ SmallEtale B S hS X.obj) [G.IsCoverDense (SmallEtale.topology B S hS X.obj)]
+    (G : C ⥤ SmallEtale B S hS X.1) [G.IsCoverDense (SmallEtale.topology B S hS X.1)]
     {φ₁ φ₂ : (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImageRing.obj
       (smallEtaleRingedTopos B S hS Y).O ⟶ A}
-    (h : ∀ (c : C) (V : SmallEtale B S hS Y.obj)
+    (h : ∀ (c : C) (V : SmallEtale B S hS Y.1)
       (a : (comparisonFunctor B S hS X).obj (G.obj c) ⟶ chartBaseChange B S hS f V) x,
       inverseImageHomChartRingHom B S hS f A φ₁ V (StructuredArrow.mk (Y := op (G.obj c)) a.op) x =
         inverseImageHomChartRingHom B S hS f A φ₂ V (StructuredArrow.mk (Y := op (G.obj c)) a.op)
           x) :
     φ₁ = φ₂ := by
-  have hj : ∀ (V : SmallEtale B S hS Y.obj)
+  have hj : ∀ (V : SmallEtale B S hS Y.1)
       (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) x,
       inverseImageHomChartRingHom B S hS f A φ₁ V j x =
         inverseImageHomChartRingHom B S hS f A φ₂ V j x := by
     intro V j x
     refine Functor.IsCoverDense.ext G
-      ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).obj A) _
+      ((sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).obj A) _
       (fun c q ↦ ?_)
     change A.obj.map q.op _ = A.obj.map q.op _
     rw [← inverseImageHomChartRingHom_restrict f A φ₁ V j q x,
       ← inverseImageHomChartRingHom_restrict f A φ₂ V j q x]
     exact h c V ((comparisonFunctor B S hS X).map q ≫ j.hom.unop) x
   apply ((smallEtaleRingedToposHom B S hS f).toToposHom.ringAdjunction.homEquiv _ _).injective
-  rw [← Iso.cancel_iso_hom_right _ _ (pushforwardRingIsoRan B S hS f A)]
+  rw [← cancel_mono (pushforwardRingIsoRan B S hS f A).hom]
   apply Sheaf.hom_ext
   ext V x
   exact chartProjection_ext_general B S hS f V.unop (fun j ↦ hj V.unop j x)

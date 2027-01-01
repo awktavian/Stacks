@@ -72,20 +72,20 @@ theorem finiteFieldFrobenius_pow_smul_eq_iff (κ : Type u) [Field κ] [Algebra k
     (y : (finiteEtaleFiberFunctor z).obj (finiteFieldExtensionCover κ)) :
     (finiteFieldFrobenius p n hq z) ^ d • y = y ↔ ∀ a : κ, a ^ (p ^ n) ^ d = a := by
   have := z.charP_residueField p
-  let yv : Spec (.of z.residueField) ⟶ Spec (.of κ) := y.val
+  let yv : Spec (.of z.residueField) ⟶ Spec (.of κ) := y.1
   obtain ⟨e, he⟩ := Spec.map_surjective yv
   have hy : (((finiteFieldFrobenius p n hq z) ^ d • y : (finiteEtaleFiberFunctor z).obj _) :
-      finiteEtaleFiber z _).val =
-      Spec.map (CommRingCat.ofHom (iterateFrobenius z.residueField p (n * d))) ≫ y.val :=
+      finiteEtaleFiber z _).1 =
+      Spec.map (CommRingCat.ofHom (iterateFrobenius z.residueField p (n * d))) ≫ y.1 :=
     finiteFieldFrobenius_pow_app_coe_specMap p n hq z d _ y
   have hiff : (finiteFieldFrobenius p n hq z) ^ d • y = y ↔
       (Spec.map (CommRingCat.ofHom (iterateFrobenius z.residueField p (n * d))) ≫ Spec.map e :
         Spec (.of z.residueField) ⟶ Spec (.of κ)) = Spec.map e := by
     rw [Subtype.ext_iff]
-    change (((finiteFieldFrobenius p n hq z) ^ d • y : (finiteEtaleFiberFunctor z).obj _) :
-      finiteEtaleFiber z _).val = yv ↔ _
+    show (((finiteFieldFrobenius p n hq z) ^ d • y : (finiteEtaleFiberFunctor z).obj _) :
+      finiteEtaleFiber z _).1 = yv ↔ _
     rw [hy]
-    change Spec.map (CommRingCat.ofHom (iterateFrobenius z.residueField p (n * d))) ≫ yv = yv ↔ _
+    show Spec.map (CommRingCat.ofHom (iterateFrobenius z.residueField p (n * d))) ≫ yv = yv ↔ _
     rw [← he]
   rw [hiff, ← Spec.map_comp]
   constructor
@@ -132,13 +132,13 @@ theorem natCard_fiber_finiteFieldExtensionCover_le (κ : Type u) [Field κ] [Alg
   let : Algebra k z.residueField := φz.hom.toAlgebra
   have hpt : ∀ y : (finiteEtaleFiberFunctor z).obj (finiteFieldExtensionCover κ),
       ∃ e : CommRingCat.of κ ⟶ CommRingCat.of z.residueField,
-        (y.val : Spec (.of z.residueField) ⟶ Spec (.of κ)) = Spec.map e ∧
+        (y.1 : Spec (.of z.residueField) ⟶ Spec (.of κ)) = Spec.map e ∧
           CommRingCat.ofHom (algebraMap k κ) ≫ e = φz := by
     intro y
-    obtain ⟨e, he⟩ := Spec.map_surjective (y.val : Spec (.of z.residueField) ⟶ Spec (.of κ))
+    obtain ⟨e, he⟩ := Spec.map_surjective (y.1 : Spec (.of z.residueField) ⟶ Spec (.of κ))
     refine ⟨e, he.symm, Spec.map_injective ?_⟩
     rw [Spec.map_comp, hφz, he]
-    exact y.property
+    exact y.2
   choose e he using hpt
   let emb : (finiteEtaleFiberFunctor z).obj (finiteFieldExtensionCover κ) →
       (κ →ₐ[k] z.residueField) := fun y =>
@@ -147,7 +147,7 @@ theorem natCard_fiber_finiteFieldExtensionCover_le (κ : Type u) [Field κ] [Alg
   have hinj : Function.Injective emb := by
     intro y y' h
     apply Subtype.ext
-    show (y.val : Spec (.of z.residueField) ⟶ Spec (.of κ)) = y'.val
+    show (y.1 : Spec (.of z.residueField) ⟶ Spec (.of κ)) = y'.1
     rw [(he y).1, (he y').1]
     congr 1
     ext a
@@ -192,8 +192,8 @@ theorem exists_finiteFieldExtensionCover_hom (W : FiniteEtaleOver (Spec (.of k))
       (ι : finiteFieldExtensionCover κ ⟶ W)
       (y' : (finiteEtaleFiberFunctor z).obj (finiteFieldExtensionCover κ)),
       (finiteEtaleFiberFunctor z).map ι y' = y := by
-  have hfac0 := (Scheme.SpecToEquivOfField z.residueField W.left).symm_apply_apply y.val
-  generalize (Scheme.SpecToEquivOfField z.residueField W.left) y.val = q at hfac0
+  have hfac0 := (Scheme.SpecToEquivOfField z.residueField W.left).symm_apply_apply y.1
+  generalize (Scheme.SpecToEquivOfField z.residueField W.left) y.1 = q at hfac0
   obtain ⟨w, e⟩ := q
   rw [Scheme.SpecToEquivOfField_symm_apply] at hfac0
   have : IsFinite W.hom := W.prop.1
@@ -216,9 +216,9 @@ theorem exists_finiteFieldExtensionCover_hom (W : FiniteEtaleOver (Spec (.of k))
     MorphismProperty.Over.homMk (W.left.fromSpecResidueField w) hι
   refine ⟨W.left.residueField w, inferInstance, inferInstance, inferInstance, ι,
     ⟨Spec.map e, ?_⟩, Subtype.ext hfac0⟩
-  change Spec.map e ≫ Spec.map (CommRingCat.ofHom (algebraMap k (W.left.residueField w))) = z.hom
+  show Spec.map e ≫ Spec.map (CommRingCat.ofHom (algebraMap k (W.left.residueField w))) = z.hom
   refine (congrArg (Spec.map e ≫ ·) hι.symm).trans ?_
-  rw [← Category.assoc, hfac0, y.property]
+  rw [← Category.assoc, hfac0, y.2]
 
 /-- **`⟨Φ⟩` is dense in `π₁(Spec k, z)`** for the topology of Stacks 0BMR. -/
 theorem dense_zpowers_finiteFieldFrobenius :
@@ -244,14 +244,14 @@ theorem dense_zpowers_finiteFieldFrobenius :
       (finiteFieldExtensionCover κ)),
       σ • (finiteEtaleFiberFunctor z).map ι a = (finiteEtaleFiberFunctor z).map ι (σ • a) :=
     fun σ a => by
-      change (σ.asIso.hom.app W) ((finiteEtaleFiberFunctor z).map ι a) =
-        (finiteEtaleFiberFunctor z).map ι ((σ.asIso.hom.app _) a)
-      exact NatTrans.naturality_apply σ.asIso.hom ι a
+      show (σ.hom.app W) ((finiteEtaleFiberFunctor z).map ι a) =
+        (finiteEtaleFiberFunctor z).map ι ((σ.hom.app _) a)
+      exact NatTrans.naturality_apply σ.hom ι a
   refine ⟨Φ ^ i, ?_, pow_mem (Subgroup.mem_zpowers Φ) i⟩
   have hmem : γ⁻¹ * Φ ^ i ∈ MulAction.stabilizer (EtaleFundamentalGroup (Spec (.of k)) z)
       ((finiteEtaleFiberFunctor z).map ι y') := by
     rw [MulAction.mem_stabilizer_iff, mul_smul, hnat, hi, ← hnat, inv_smul_smul]
-  simpa only [Set.mem_ofPred_eq, mul_inv_cancel_left] using hO hmem
+  simpa only [Set.mem_setOf_eq, mul_inv_cancel_left] using hO hmem
 
 /-- **The powers of `Φ` are detected by an open subgroup**: for `L > 0` the stabilizer of a point
 of the fibre of `Spec κ`, `κ` of degree `L` over `k`, contains `Φ ^ j` only when `L ∣ j`. -/
@@ -271,7 +271,7 @@ theorem exists_isOpen_finiteFieldFrobenius_zpow_mem_dvd (L : ℕ) (hL : 0 < L) :
   let ε : κ →ₐ[k] z.residueField := IsAlgClosed.lift
   let y : (finiteEtaleFiberFunctor z).obj (finiteFieldExtensionCover κ) :=
     ⟨Spec.map (CommRingCat.ofHom ε.toRingHom), by
-      change Spec.map (CommRingCat.ofHom ε.toRingHom) ≫
+      show Spec.map (CommRingCat.ofHom ε.toRingHom) ≫
         Spec.map (CommRingCat.ofHom (algebraMap k κ)) = z.hom
       rw [← Spec.map_comp, ← hφz]
       congr 1
@@ -333,9 +333,9 @@ theorem dense_ker_sup_zpowers_of_etaleFundamentalGroupMap_eq_inv :
     rintro _ ⟨j, rfl⟩
     refine ⟨φ ^ (-j), Subgroup.le_topologicalClosure _ (Subgroup.mem_sup_right
       (Subgroup.zpow_mem_zpowers φ _)), ?_⟩
-    change F.toMonoidHom (φ ^ (-j)) = _
+    show F.toMonoidHom (φ ^ (-j)) = _
     rw [map_zpow]
-    change (F φ) ^ (-j) = _
+    show (F φ) ^ (-j) = _
     rw [hφ, inv_zpow', neg_neg]
   have hall : F '' (S : Set (EtaleFundamentalGroup X x)) = Set.univ := by
     refine Set.eq_univ_of_univ_subset ?_
@@ -346,7 +346,7 @@ theorem dense_ker_sup_zpowers_of_etaleFundamentalGroupMap_eq_inv :
   obtain ⟨s, hs, hgs⟩ := hall.symm ▸ Set.mem_univ (F g)
   have hker : g * s⁻¹ ∈ K := by
     rw [MonoidHom.mem_ker, map_mul, map_inv]
-    change F g * (F s)⁻¹ = 1
+    show F g * (F s)⁻¹ = 1
     rw [hgs, mul_inv_cancel]
   have := S.mul_mem (Subgroup.le_topologicalClosure _ (Subgroup.mem_sup_left hker)) hs
   rwa [inv_mul_cancel_right] at this

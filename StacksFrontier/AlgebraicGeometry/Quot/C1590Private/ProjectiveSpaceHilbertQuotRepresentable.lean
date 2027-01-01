@@ -27,6 +27,8 @@ site by the product `U × X_P`.
 
 open CategoryTheory CategoryTheory.Limits
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 namespace AlgebraicGeometry.C1590Private
 
 open ProjectiveQuot ProjectiveQuotOverSpace
@@ -59,14 +61,14 @@ def pairsPresheafYonedaIso {X : Scheme.{u}} (hX : B.Contains X) :
       invFun := fun c => (c.down ≫ prod.fst,
         ULift.up (homOfSchemeEquiv hX T.unop (c.down ≫ prod.snd)))
       left_inv := fun p => by
-        refine Prod.ext (prod.lift_fst _ _) (ULift.ext ?_)
+        refine Prod.ext (prod.lift_fst _ _) (ULift.ext _ _ ?_)
         change homOfSchemeEquiv hX T.unop (prod.lift _ _ ≫ prod.snd) = p.2.down
         rw [prod.lift_snd, Equiv.apply_symm_apply]
       right_inv := fun c => by
-        refine ULift.ext (prod.hom_ext (prod.lift_fst _ _) ?_)
+        refine ULift.ext _ _ (prod.hom_ext (prod.lift_fst _ _) ?_)
         rw [prod.lift_snd, Equiv.symm_apply_apply] }) fun {T T'} g => by
     ext p
-    refine ULift.ext (prod.hom_ext ?_ ?_)
+    refine ULift.ext _ _ (prod.hom_ext ?_ ?_)
     · change prod.lift (g.unop ≫ p.1) _ ≫ prod.fst = (g.unop ≫ prod.lift p.1 _) ≫ prod.fst
       rw [prod.lift_fst, Category.assoc, prod.lift_fst]
     · change prod.lift (g.unop ≫ p.1) _ ≫ prod.snd = (g.unop ≫ prod.lift p.1 _) ≫ prod.snd
@@ -86,7 +88,7 @@ theorem mem_families_of_mem_hilbertFamilies {r : ℕ} {T : Scheme.{u}} {P : Poly
 /-- Rebuilding a pair from its two members, in the presence of a left inverse. -/
 theorem apply_pair_eq {X : Type*} {α : Type*} {β : Type*} {q : β → Prop}
     (f : X → α × Subtype q) (g : α × Subtype q → X) (hgf : ∀ a, g (f a) = a) (a : X) :
-    g ((f a).1, ⟨(f a).2.val, (f a).2.property⟩) = a :=
+    g ((f a).1, ⟨(f a).2.1, (f a).2.2⟩) = a :=
   hgf a
 
 variable (P : Polynomial ℚ)
@@ -95,33 +97,33 @@ variable (P : Polynomial ℚ)
 def hilbertSubfunctorPairsEquiv (T : (BigFppfOver B integerBase B.contains_integerBase)ᵒᵖ) :
     (hilbertSubfunctor (projectiveSpaceFrame n U) P).toFunctor.obj T ≃
       (T.unop ⟶ U) × hilbertFamilies n 1 P ((𝒯).obj T.unop) where
-  toFun x := (((quotPairsIso (n := n) (U := U)).hom.app T x.val).1,
-    ⟨((quotPairsIso (n := n) (U := U)).hom.app T x.val).2.val,
-      (mem_hilbertSubfunctor_iff_quotPairsIso P T x.val).1 x.property⟩)
+  toFun x := (((quotPairsIso (n := n) (U := U)).hom.app T x.1).1,
+    ⟨((quotPairsIso (n := n) (U := U)).hom.app T x.1).2.1,
+      (mem_hilbertSubfunctor_iff_quotPairsIso P T x.1).1 x.2⟩)
   invFun p := ⟨(quotPairsIso (n := n) (U := U)).inv.app T
-      ((p.1, ⟨p.2.val, mem_families_of_mem_hilbertFamilies p.2.property⟩) :
+      ((p.1, ⟨p.2.1, mem_families_of_mem_hilbertFamilies p.2.2⟩) :
         (T.unop ⟶ U) × families n 1 ((𝒯).obj T.unop)),
     (mem_hilbertSubfunctor_iff_quotPairsIso P T _).2 (by
       have h := Iso.inv_hom_id_app_apply (quotPairsIso (n := n) (U := U)) T
-        ((p.1, ⟨p.2.val, mem_families_of_mem_hilbertFamilies p.2.property⟩) :
+        ((p.1, ⟨p.2.1, mem_families_of_mem_hilbertFamilies p.2.2⟩) :
           (T.unop ⟶ U) × families n 1 ((𝒯).obj T.unop))
       have h' : (((quotPairsIso (n := n) (U := U)).hom.app T
           ((quotPairsIso (n := n) (U := U)).inv.app T
-            ((p.1, ⟨p.2.val, mem_families_of_mem_hilbertFamilies p.2.property⟩) :
-              (T.unop ⟶ U) × families n 1 ((𝒯).obj T.unop)))).2.val :
-            Subobject (freeModule n 1 ((𝒯).obj T.unop))) = p.2.val :=
-        congrArg (fun z => z.2.val) h
+            ((p.1, ⟨p.2.1, mem_families_of_mem_hilbertFamilies p.2.2⟩) :
+              (T.unop ⟶ U) × families n 1 ((𝒯).obj T.unop)))).2.1 :
+            Subobject (freeModule n 1 ((𝒯).obj T.unop))) = p.2.1 :=
+        congrArg (fun z => z.2.1) h
       rw [h']
-      exact p.2.property)⟩
+      exact p.2.2)⟩
   left_inv x := Subtype.ext (apply_pair_eq (β := Subobject (freeModule n 1 ((𝒯).obj T.unop)))
     (q := fun K => K ∈ families n 1 ((𝒯).obj T.unop))
     ((quotPairsIso (n := n) (U := U)).hom.app T) ((quotPairsIso (n := n) (U := U)).inv.app T)
-    (Iso.hom_inv_id_app_apply (quotPairsIso (n := n) (U := U)) T) x.val)
+    (Iso.hom_inv_id_app_apply (quotPairsIso (n := n) (U := U)) T) x.1)
   right_inv p := by
     have h := Iso.inv_hom_id_app_apply (quotPairsIso (n := n) (U := U)) T
-      ((p.1, ⟨p.2.val, mem_families_of_mem_hilbertFamilies p.2.property⟩) :
+      ((p.1, ⟨p.2.1, mem_families_of_mem_hilbertFamilies p.2.2⟩) :
         (T.unop ⟶ U) × families n 1 ((𝒯).obj T.unop))
-    exact Prod.ext (congrArg Prod.fst h :) (Subtype.ext (congrArg (fun q => q.2.val) h :))
+    exact Prod.ext (congrArg Prod.fst h :) (Subtype.ext (congrArg (fun q => q.2.1) h :))
 
 /-- `Quot^P` of `𝒪_{ℙⁿ_U}/ℙⁿ_U/U` is `T ↦ Hom(T, U) × Quot^P_{𝒪/ℙⁿ/ℤ}(T)`. -/
 def hilbertSubfunctorPairsIso :
@@ -129,8 +131,8 @@ def hilbertSubfunctorPairsIso :
       pairsPresheaf U (hilbertFunctor.{u} n 1 P) :=
   NatIso.ofComponents (fun T => (hilbertSubfunctorPairsEquiv P T).toIso) fun {T T'} g => by
     ext x
-    have h := types_congr_hom ((quotPairsIso (n := n) (U := U)).hom.naturality g) x.val
-    exact Prod.ext (congrArg Prod.fst h :) (Subtype.ext (congrArg (fun q => q.2.val) h :))
+    have h := types_congr_hom ((quotPairsIso (n := n) (U := U)).hom.naturality g) x.1
+    exact Prod.ext (congrArg Prod.fst h :) (Subtype.ext (congrArg (fun q => q.2.1) h :))
 
 variable (n) in
 /-- The scheme `Quot^P_{𝒪/ℙⁿ_ℤ/ℤ}` representing `AlgebraicGeometry.ProjectiveQuot.hilbertFunctor`

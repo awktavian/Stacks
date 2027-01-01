@@ -245,35 +245,6 @@ instance additive_tensorRight (G : _root_.PresheafOfModules.{u} (ringPresheaf O)
     (PresheafOfModules.tensorRight.{u, u, u, u, u} G).Additive :=
   Functor.additive_of_iso (Stacks.SheafOfModules.FlatCoproduct.tensorRightIso.{u, u, u} O G).symm
 
-/-- The objectwise tensor functor `· ⊗ G` of presheaves of modules is the right tensor functor of
-`PresheafOfModules.tensorBifunctor`, out of which `Stacks.SheafOfModules.Tensor.sheafTensor` is
-built: both send `M` to the presheaf `X ↦ M(X) ⊗ G(X)` with the same restriction maps, so the
-comparison is the identity in each degree. -/
-def tensorRightIsoTensorBifunctorFlip (G : _root_.PresheafOfModules.{u} (ringPresheaf O)) :
-    PresheafOfModules.tensorRight.{u, u, u, u, u} G ≅
-      (_root_.PresheafOfModules.tensorBifunctor.{u, u, u, u, u} O).flip.obj G :=
-  NatIso.ofComponents
-    (fun M ↦ _root_.PresheafOfModules.isoMk (fun _ ↦ Iso.refl _) (by
-      intro X Y f
-      apply ModuleCat.hom_ext
-      apply TensorProduct.ext
-      ext x y
-      rfl))
-    (by
-      intro M N φ
-      apply _root_.PresheafOfModules.hom_ext
-      intro X
-      apply ModuleCat.hom_ext
-      apply TensorProduct.ext
-      ext x y
-      rfl)
-
-/-- The right tensor functor `· ⊗ G` of `PresheafOfModules.tensorBifunctor` is additive, being
-isomorphic to the objectwise tensor functor `· ⊗ G`, which is. -/
-theorem additive_tensorBifunctor_flip_obj (G : _root_.PresheafOfModules.{u} (ringPresheaf O)) :
-    ((_root_.PresheafOfModules.tensorBifunctor.{u, u, u, u, u} O).flip.obj G).Additive :=
-  Functor.additive_of_iso (tensorRightIsoTensorBifunctorFlip G)
-
 /-- **Stacks 03EX for presheaves of modules.** If the final term of a short exact sequence of
 presheaves of modules is flat, tensoring the sequence with any presheaf of modules gives a short
 exact sequence.
@@ -296,23 +267,19 @@ theorem shortExact_map_tensorRight
   have hS' : S'.ShortExact := hS
   let e := botEquiv R
   let SF : _root_.PresheafOfModules.{u} R.obj ⥤ _root_.SheafOfModules.{u} R :=
-    Stacks.SheafOfModules.Tensor.sheafification O'
-  -- the right tensor functors of `PresheafOfModules.tensorBifunctor`, the presheaf tensor product
-  -- out of which `sheafTensor` is built
+    _root_.PresheafOfModules.sheafification.{u} (R := R) (𝟙 R.obj)
   let TF : _root_.PresheafOfModules.{u} R.obj ⥤ _root_.PresheafOfModules.{u} R.obj :=
-    (_root_.PresheafOfModules.tensorBifunctor O'.obj).flip.obj S'.X₃
+    PresheafOfModules.tensorRight (O := O'.obj) S'.X₃
   let TG : _root_.PresheafOfModules.{u} R.obj ⥤ _root_.PresheafOfModules.{u} R.obj :=
-    (_root_.PresheafOfModules.tensorBifunctor O'.obj).flip.obj G'
-  have hTGadd : TG.Additive := additive_tensorBifunctor_flip_obj G
+    PresheafOfModules.tensorRight (O := O'.obj) G'
+  have hTGadd : TG.Additive := additive_tensorRight.{u} G
   have hTGzero : TG.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_additive TG
-  have hTF : exactFunctor _ _ TF :=
-    (exactFunctor _ _).prop_of_iso (tensorRightIsoTensorBifunctorFlip S.X₃) h₃
-  have hTFlim : PreservesFiniteLimits TF := hTF.1
-  have hTFcolim : PreservesFiniteColimits TF := hTF.2
-  let adj : SF ⊣ e.inverse := Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction O'
+  have hTFlim : PreservesFiniteLimits TF := h₃.1
+  have hTFcolim : PreservesFiniteColimits TF := h₃.2
+  have hSFadd : SF.Additive :=
+    _root_.PresheafOfModules.sheafification_additive R (𝟙 R.obj)
+  let adj : SF ⊣ e.inverse := _root_.PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)
   have hEIadd : e.inverse.Additive := adj.right_adjoint_additive
-  let eSF : SF ≅ e.functor := adj.leftAdjointUniq e.toAdjunction
-  have hSFlim : PreservesFiniteLimits SF := preservesFiniteLimits_of_natIso eSF.symm
   have hflat : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := O')
       ((S'.map e.functor).X₃) :=
     ⟨comp_preservesFiniteLimits e.inverse (TF ⋙ SF),
@@ -321,15 +288,8 @@ theorem shortExact_map_tensorRight
     Stacks.SheafOfModules.FlatTensorShortExact.shortExact_map_sheafTensor_flip O'
       (S := S'.map e.functor) (hS'.map_of_exact e.functor) hflat (e.functor.obj G')
   let iso : SF ⋙ e.inverse ≅ 𝟭 _ :=
-    Functor.isoWhiskerRight eSF e.inverse ≪≫ e.unitIso.symm
-  have hTG : (S'.map TG).ShortExact :=
-    ShortComplex.shortExact_of_iso ((S'.map TG).mapNatIso iso) (hh.map_of_exact e.inverse)
-  have hTG' :
-      (S.map
-        ((_root_.PresheafOfModules.tensorBifunctor.{u, u, u, u, u} O).flip.obj G)).ShortExact :=
-    hTG
-  have := additive_tensorBifunctor_flip_obj G
-  exact ShortComplex.shortExact_of_iso (S.mapNatIso (tensorRightIsoTensorBifunctorFlip G).symm) hTG'
+    Functor.isoWhiskerRight (adj.leftAdjointUniq e.toAdjunction) e.inverse ≪≫ e.unitIso.symm
+  exact ShortComplex.shortExact_of_iso ((S'.map TG).mapNatIso iso) (hh.map_of_exact e.inverse)
 
 /-- The braiding, read as an isomorphism `M ⊗ · ≅ · ⊗ M` of endofunctors of presheaves of
 modules. -/

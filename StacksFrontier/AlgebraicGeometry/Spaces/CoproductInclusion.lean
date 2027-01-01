@@ -87,7 +87,7 @@ namespace AlgebraicGeometry
 itself. -/
 theorem BigFppfSite.contains_coprod_self (B : BigFppfSite.{u}) {S : Scheme.{u}}
     (hS : B.Contains S) : B.Contains (S ⨿ S) := by
-  let Y : ULift.{u} WalkingPair → Scheme.{u} := fun i => i.down.casesOn S S
+  let Y : ULift.{u} WalkingPair → Scheme.{u} := fun i => i.1.casesOn S S
   have hY : ∀ i, (Y i).size < B.cutoff := by
     rintro ⟨_ | _⟩ <;> simpa [Y] using hS
   have hι : Cardinal.mk (ULift.{u} WalkingPair) ≤ ℵ₀ := Cardinal.mk_le_aleph0
@@ -210,7 +210,7 @@ theorem isFppfCovering_doubleBaseCover :
   have hright : E0.f (ULift.up WalkingPair.right) = (coprod.inr : T0 ⟶ T0 ⨿ T0) :=
     doubleBaseInr_left_hom B S hS
   have hZ : E0.presieve₀ ∈ Scheme.zariskiPrecoverage (T0 ⨿ T0) := by
-    change Presieve.ofArrows E0.X E0.f ∈ Scheme.zariskiPrecoverage (T0 ⨿ T0)
+    show Presieve.ofArrows E0.X E0.f ∈ Scheme.zariskiPrecoverage (T0 ⨿ T0)
     apply (Scheme.ofArrows_mem_precoverage_iff
       (@IsOpenImmersion.{u} : MorphismProperty Scheme.{u})).2
     refine ⟨?_, ?_⟩

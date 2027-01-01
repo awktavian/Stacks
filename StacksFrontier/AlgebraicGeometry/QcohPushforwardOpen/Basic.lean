@@ -61,7 +61,7 @@ a quasi-coherent module to any open `V` which *equals* the principal open of `g 
 exhibits `Γ(F, V)` as the localization of `Γ(F, W)` away from `g`. -/
 @[ega "I 9.6.2" "Γ(D(f)"]
 theorem isLocalizedModule_restrictₗ_of_eq {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
-    {W : X.Opens} (hWc : IsCompact W.carrier) (hWs : IsQuasiSeparated W.carrier) (g : Γ(X, W))
+    {W : X.Opens} (hWc : IsCompact W.1) (hWs : IsQuasiSeparated W.1) (g : Γ(X, W))
     {V : X.Opens} (hV : V = X.basicOpen g) (hVW : V ≤ W) :
     let _ := moduleOfLE F hVW
     IsLocalizedModule.Away g (restrictₗ F hVW) := by

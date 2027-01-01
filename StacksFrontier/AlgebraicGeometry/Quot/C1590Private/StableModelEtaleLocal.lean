@@ -36,13 +36,11 @@ target.
 * [Stacks Project, Tag 03LR](https://stacks.math.columbia.edu/tag/03LR)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -58,16 +56,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 composite of a chart of that member. -/
 private theorem exists_smallEtalePostcomp_iso_aux {D : AlgebraicSpaces B S hS}
     {ι : Type v} (W : ι → AlgebraicSpaces B S hS) (w : ∀ i, W i ⟶ D)
-    (hw : ∀ i, Space.IsEtale B S hS (w i).hom) {V' : Space.SmallEtale B S hS D.obj}
-    (p : Σ i, Space.SmallEtale B S hS (W i).obj) (φ : V' ⟶ Space.memberChart B S hS W w hw p) :
-    ∃ W'' : Space.SmallEtale B S hS (W p.1).obj,
+    (hw : ∀ i, Space.IsEtale B S hS (w i).hom) {V' : Space.SmallEtale B S hS D.1}
+    (p : Σ i, Space.SmallEtale B S hS (W i).1) (φ : V' ⟶ Space.memberChart B S hS W w hw p) :
+    ∃ W'' : Space.SmallEtale B S hS (W p.1).1,
       Nonempty ((Space.smallEtalePostcomp B S hS (w p.1) (hw p.1)).obj W'' ≅ V') := by
   have hφ : Etale ((BigFppfOver.toScheme B S hS).map φ.hom.left) :=
-    Space.etale_toScheme_toOver_map B S hS D.obj φ
-  have hW'' : Space.IsEtale B S hS (yoneda.map φ.hom.left ≫ p.2.obj.hom) :=
+    Space.etale_toScheme_toOver_map B S hS D.1 φ
+  have hW'' : Space.IsEtale B S hS (yoneda.map φ.hom.left ≫ p.2.1.hom) :=
     Space.isEtale_of_presheaf_etale B S hS (Space.etale_comp_of_scheme B S hS φ.hom.left
-      p.2.obj.hom hφ p.2.property)
-  exact ⟨⟨CostructuredArrow.mk (yoneda.map φ.hom.left ≫ p.2.obj.hom),
+      p.2.1.hom hφ p.2.2)
+  exact ⟨⟨CostructuredArrow.mk (yoneda.map φ.hom.left ≫ p.2.1.hom),
       (Space.isEtale_iff_presheaf_of_yoneda B S hS _).1 hW''⟩,
     ⟨ObjectProperty.isoMk _ (CostructuredArrow.isoMk (Iso.refl _) (by
       exact (Category.id_comp _).trans
@@ -80,8 +78,8 @@ composite of a chart of a member, so the sections of the module over it are sect
 restriction to that member, which vanish. -/
 theorem isZero_of_isZero_etaleModulePullback_of_isEtaleCovering {D : AlgebraicSpaces B S hS}
     {ι : Type v} (W : ι → AlgebraicSpaces B S hS) (w : ∀ i, W i ⟶ D)
-    (hcov : Space.IsEtaleCovering B S hS (fun i => (W i).obj) (fun i => (w i).hom))
-    (M : Space.Modules.{u, u} B S hS D.obj D.property)
+    (hcov : Space.IsEtaleCovering B S hS (fun i => (W i).1) (fun i => (w i).hom))
+    (M : Space.Modules.{u, u} B S hS D.1 D.2)
     (hM : ∀ i, IsZero ((Space.etaleModulePullback.{u, u} B S hS (w i) (hcov.etale i)).obj M)) :
     IsZero M := by
   have hc := Space.coversTop_of_isEtaleCovering B S hS W w hcov
@@ -106,9 +104,9 @@ theorem isZero_of_isZero_etaleModulePullback_of_isEtaleCovering {D : AlgebraicSp
 composite of a chart of that member. -/
 theorem exists_smallEtalePostcomp_iso {D : AlgebraicSpaces B S hS}
     {ι : Type v} (W : ι → AlgebraicSpaces B S hS) (w : ∀ i, W i ⟶ D)
-    (hw : ∀ i, Space.IsEtale B S hS (w i).hom) {V' : Space.SmallEtale B S hS D.obj}
-    (p : Σ i, Space.SmallEtale B S hS (W i).obj) (φ : V' ⟶ Space.memberChart B S hS W w hw p) :
-    ∃ W'' : Space.SmallEtale B S hS (W p.1).obj,
+    (hw : ∀ i, Space.IsEtale B S hS (w i).hom) {V' : Space.SmallEtale B S hS D.1}
+    (p : Σ i, Space.SmallEtale B S hS (W i).1) (φ : V' ⟶ Space.memberChart B S hS W w hw p) :
+    ∃ W'' : Space.SmallEtale B S hS (W p.1).1,
       Nonempty ((Space.smallEtalePostcomp B S hS (w p.1) (hw p.1)).obj W'' ≅ V') :=
     exists_smallEtalePostcomp_iso_aux B S hS W w hw p φ
 
@@ -120,12 +118,12 @@ every chart, so the morphism is locally injective and locally surjective, hence 
 (`CategoryTheory.Sheaf.isLocallyBijective_iff_isIso`). -/
 theorem isIso_of_isIso_smallEtaleRingRestriction {D : AlgebraicSpaces B S hS}
     {ι : Type v} (W : ι → AlgebraicSpaces B S hS) (w : ∀ i, W i ⟶ D)
-    (hcov : Space.IsEtaleCovering B S hS (fun i => (W i).obj) (fun i => (w i).hom))
-    {F G : Sheaf (Space.SmallEtale.topology B S hS D.obj) RingCat.{u}} (φ : F ⟶ G)
+    (hcov : Space.IsEtaleCovering B S hS (fun i => (W i).1) (fun i => (w i).hom))
+    {F G : Sheaf (Space.SmallEtale.topology B S hS D.1) RingCat.{u}} (φ : F ⟶ G)
     (h : ∀ i, IsIso ((Space.smallEtaleRingRestriction B S hS (w i) (hcov.etale i)).map φ)) :
     IsIso φ := by
   have hc := Space.coversTop_of_isEtaleCovering B S hS W w hcov
-  have hbij : ∀ (V' : Space.SmallEtale B S hS D.obj) (p : Σ i, Space.SmallEtale B S hS (W i).obj)
+  have hbij : ∀ (V' : Space.SmallEtale B S hS D.1) (p : Σ i, Space.SmallEtale B S hS (W i).1)
       (_ : V' ⟶ Space.memberChart B S hS W w hcov.etale p),
       Function.Bijective (φ.hom.app (Opposite.op V')) := by
     intro V' p ψ
@@ -146,12 +144,12 @@ theorem isIso_of_isIso_smallEtaleRingRestriction {D : AlgebraicSpaces B S hS}
       infer_instance
     exact ConcreteCategory.bijective_of_isIso _
   refine (Sheaf.isLocallyBijective_iff_isIso φ).1 ⟨⟨fun {V} x y hxy => ?_⟩, ⟨fun {V} s => ?_⟩⟩
-  · refine (Space.SmallEtale.topology B S hS D.obj).superset_covering ?_ (hc V.unop)
+  · refine (Space.SmallEtale.topology B S hS D.1).superset_covering ?_ (hc V.unop)
     rintro V' g ⟨p, ⟨ψ⟩⟩
     apply (hbij V' p ψ).1
     rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, φ.hom.naturality,
       ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hxy]
-  · refine (Space.SmallEtale.topology B S hS D.obj).superset_covering ?_ (hc V)
+  · refine (Space.SmallEtale.topology B S hS D.1).superset_covering ?_ (hc V)
     rintro V' g ⟨p, ⟨ψ⟩⟩
     obtain ⟨t, ht⟩ := (hbij V' p ψ).2 (G.obj.map g.op s)
     exact ⟨t, ht⟩
@@ -167,28 +165,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 an isomorphism: it is induced by the isomorphism of Stacks 03LR. -/
 theorem isIso_baseChangeRingMap (sq : IsPullback i f' f g) (hg : Space.IsEtale B S hS g.hom) :
     IsIso (Space.baseChangeRingMap B S hS i f' f g sq hg) := by
-  let e : Space.baseChangeRightRingSheaf B S hS f g hg ⟶
-      Space.baseChangeLeftRingSheaf B S hS i f'
-        (Space.isEtale_of_isPullback B S hS f' i g f sq.flip hg) :=
-    Stacks.Sheaves.ToposPullback.pullbackRingSheafMapOfNatTrans
-      (Space.SmallEtale.topology B S hS Y'.obj) (Space.structureRingSheaf B S hS X)
-      (Space.smallEtaleSetPushforwardBaseChangeIso B S hS i f' f g sq hg).inv
-  refine ⟨e, ?_, ?_⟩
-  · apply (sheafCompose (Space.SmallEtale.topology B S hS Y'.obj)
-      (forget RingCat.{u})).map_injective
-    rw [CategoryTheory.Functor.map_comp, Space.baseChangeRingMap,
-      Stacks.Sheaves.ToposPullback.ringSheafMap_pullbackRingSheafMapOfNatTrans,
-      Stacks.Sheaves.ToposPullback.ringSheafMap_pullbackRingSheafMapOfNatTrans,
-      CategoryTheory.Functor.map_id]
-    exact (Space.smallEtaleSetPushforwardBaseChangeIso B S hS i f' f g sq hg).hom_inv_id_app _
-  · apply (sheafCompose (Space.SmallEtale.topology B S hS Y'.obj)
-      (forget RingCat.{u})).map_injective
-    rw [CategoryTheory.Functor.map_comp,
-      Stacks.Sheaves.ToposPullback.ringSheafMap_pullbackRingSheafMapOfNatTrans,
-      Space.baseChangeRingMap,
-      Stacks.Sheaves.ToposPullback.ringSheafMap_pullbackRingSheafMapOfNatTrans,
-      CategoryTheory.Functor.map_id]
-    exact (Space.smallEtaleSetPushforwardBaseChangeIso B S hS i f' f g sq hg).inv_hom_id_app _
+  refine ⟨Stacks.Sheaves.ToposPullback.pullbackRingSheafMapOfNatTrans
+    (Space.SmallEtale.topology B S hS Y'.1) (Space.structureRingSheaf B S hS X)
+    (Space.smallEtaleSetPushforwardBaseChangeIso B S hS i f' f g sq hg).inv, ?_, ?_⟩
+  · rw [Space.baseChangeRingMap,
+      Stacks.Sheaves.ToposPullback.pullbackRingSheafMapOfNatTrans_comp, Iso.hom_inv_id]; rfl
+  · rw [Space.baseChangeRingMap,
+      Stacks.Sheaves.ToposPullback.pullbackRingSheafMapOfNatTrans_comp, Iso.inv_hom_id]; rfl
 
 /-- **The structure map of a base change along an étale morphism is the restriction of the
 structure map.** If the structure map of `f'` is an isomorphism, then so is the restriction of
@@ -219,7 +202,7 @@ morphism of algebraic spaces and `{wᵢ : Wᵢ ⟶ D}` an étale covering with c
 theorem isIso_structureSharp_of_isPullback_etale {A D : AlgebraicSpaces B S hS}
     (a : A ⟶ D) {ι : Type v} {W A' : ι → AlgebraicSpaces B S hS} (w : ∀ i, W i ⟶ D)
     (jA : ∀ i, A' i ⟶ A) (a' : ∀ i, A' i ⟶ W i)
-    (hcov : Space.IsEtaleCovering B S hS (fun i => (W i).obj) (fun i => (w i).hom))
+    (hcov : Space.IsEtaleCovering B S hS (fun i => (W i).1) (fun i => (w i).hom))
     (hsq : ∀ i, IsPullback (jA i) (a' i) a (w i))
     (h : ∀ i, IsIso (Space.structureSharp B S hS (a' i))) :
     IsIso (Space.structureSharp B S hS a) :=
@@ -239,7 +222,7 @@ restriction of `R¹a_*𝒪_A` to `Wᵢ` is `R¹aᵢ,*` of the restriction of `�
 theorem isZero_firstDirectImage_of_isPullback_etale {A D : AlgebraicSpaces B integerBase hZ}
     (a : A ⟶ D) {ι : Type v} {W A' : ι → AlgebraicSpaces B integerBase hZ} (w : ∀ i, W i ⟶ D)
     (jA : ∀ i, A' i ⟶ A) (a' : ∀ i, A' i ⟶ W i)
-    (hcov : Space.IsEtaleCovering B integerBase hZ (fun i => (W i).obj) (fun i => (w i).hom))
+    (hcov : Space.IsEtaleCovering B integerBase hZ (fun i => (W i).1) (fun i => (w i).hom))
     (hsq : ∀ i, IsPullback (jA i) (a' i) a (w i))
     (h : ∀ i, IsZero (firstDirectImage B hZ (a' i))) :
     IsZero (firstDirectImage B hZ a) := by
@@ -248,8 +231,8 @@ theorem isZero_firstDirectImage_of_isPullback_etale {A D : AlgebraicSpaces B int
   have hj : Space.IsEtale B integerBase hZ (jA i).hom :=
     Space.isEtale_of_isPullback B integerBase hZ (a' i) (jA i) (w i) a (hsq i).flip
       (hcov.etale i)
-  have := Space.hasInjectiveResolutions_modules B integerBase hZ A.obj A.property
-  have := Space.hasInjectiveResolutions_modules B integerBase hZ (A' i).obj (A' i).property
+  have := Space.hasInjectiveResolutions_modules B integerBase hZ A.1 A.2
+  have := Space.hasInjectiveResolutions_modules B integerBase hZ (A' i).1 (A' i).2
   have e₁ := (Space.moduleHigherPushforwardEtaleBaseChangeIso B integerBase hZ (jA i) (a' i) a
     (w i) (hsq i) (hcov.etale i) 1).app (Space.structureSheafModule B integerBase hZ A)
   have e₂ := ((Space.modulePushforward B integerBase hZ (a' i)).rightDerived 1).mapIso

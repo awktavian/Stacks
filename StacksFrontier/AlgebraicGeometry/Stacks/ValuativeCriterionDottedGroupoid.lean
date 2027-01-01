@@ -49,19 +49,6 @@ universe u w
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Products of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high)
-    hasLimitsOfShape_discrete_presheaf_ValuativeCriterionDottedGroupoid
-    (J : Type) : Limits.HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
-times out under Lean v4.35.0. -/
-local instance (priority := high) hasPullbacks_presheaf_ValuativeCriterionDottedGroupoid :
-    Limits.HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
 /-! ### Closed immersions through which a dominant morphism factors -/
 
 /-- A closed immersion with reduced target through which a dominant morphism factors is an
@@ -98,7 +85,7 @@ theorem exists_section_of_isClosedImmersion_of_isDominant
     hp.property_snd (𝟙 (yoneda.obj U))
   have hs' : yonedaEquiv.symm s ≫ p = yoneda.map j ≫ 𝟙 _ := by
     apply yonedaEquiv.injective
-    change p.app (.op V) (F.map (𝟙 V).op s) = (𝟙 V) ≫ j
+    show p.app (.op V) (F.map (𝟙 V).op s) = (𝟙 V) ≫ j
     simpa using hs
   let l := hp.rep.lift (yonedaEquiv.symm s) j hs'
   have hl : l ≫ i = j := hp.rep.lift_snd _ _ _
@@ -121,25 +108,25 @@ theorem nonempty_section_of_isClosedImmersion_of_isDominant
     {U V : BigFppfOver B S hS} (j : V ⟶ U)
     [IsReduced ((BigFppfOver.toScheme B S hS).obj U)]
     [IsDominant ((BigFppfOver.toScheme B S hS).map j)]
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
     (hp : Space.IsClosedImmersion B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom)
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom)
     (s : F.obj (.op (Over.mk j.left))) :
     Nonempty (F.obj (.op (Over.mk (𝟙 U.left)))) := by
-  let G := spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom
-  let A : AlgebraicSpaces B U.left.obj U.left.property := ⟨F, hF⟩
-  let i := (spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).app A
+  let G := spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom
+  let A : AlgebraicSpaces B U.left.1 U.left.2 := ⟨F, hF⟩
+  let i := (spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).app A
   let z : ((OverShriek.relocalizePresheafFunctor U.hom).obj F).obj (.op V) := ⟨⟨j.left, s⟩, j.w⟩
-  have hz : ((G.obj A).obj.hom.app (.op V)) (i.inv.app (.op V) z) = j :=
-    spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.obj S U.left.property hS U.hom A
+  have hz : ((G.obj A).1.hom.app (.op V)) (i.inv.app (.op V) z) = j :=
+    spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.1 S U.left.2 hS U.hom A
       (.op V) z
   obtain ⟨t, ht⟩ := exists_section_of_isClosedImmersion_of_isDominant B S hS j _ hp
     (i.inv.app (.op V) z) hz
   let z' := i.hom.app (.op U) t
-  have hφ : z'.val.1 = 𝟙 U.left := congrArg (fun g => g.left) ht
-  exact ⟨hφ ▸ z'.val.2⟩
+  have hφ : z'.1.1 = 𝟙 U.left := congrArg (fun g => g.left) ht
+  exact ⟨hφ ▸ z'.1.2⟩
 
 /-! ### Sections of the relative inertia -/
 
@@ -149,7 +136,7 @@ theorem relativeInertia_auto_eq_id_of_iso_neutralSection
     {X Y : Type*} [Category X] [Category Y] {f : X ⥤ Y}
     {A : RelativeInertia f} {x : X}
     (e : A ≅ (RelativeInertia.neutralSection f).obj x) :
-    A.auto.asIso.hom = 𝟙 A.obj := by
+    A.auto.hom = 𝟙 A.obj := by
   have hiso : IsIso ((RelativeInertia.π f).map e.hom) := inferInstance
   have : IsIso e.hom.hom := hiso
   apply (cancel_mono e.hom.hom).1
@@ -169,14 +156,14 @@ theorem nonempty_relativeInertia_section_iff
         (RelativeInertia.neutralSection f))
       (presheafOfCategories (F ⋙ typeToCat)).p)
     (V : C) :
-    Nonempty (F.obj (.op V)) ↔ (y.obj V).auto.asIso.hom = 𝟙 (y.obj V).obj := by
+    Nonempty (F.obj (.op V)) ↔ (y.obj V).auto.hom = 𝟙 (y.obj V).obj := by
   constructor
   · rintro ⟨s⟩
     let t : (presheafOfCategories (F ⋙ typeToCat)).obj := ⟨V, Discrete.mk s⟩
     let A := e.inv.functor.obj t
     have hA : A.x = V := congrArg (fun G => G.obj t) e.inv.w
     have h := relativeInertia_auto_eq_id_of_iso_neutralSection A.iso
-    change (y.obj A.x).auto.asIso.hom = 𝟙 (y.obj A.x).obj at h
+    change (y.obj A.x).auto.hom = 𝟙 (y.obj A.x).obj at h
     rwa [hA] at h
   · intro h
     let i : y.obj V ≅ (RelativeInertia.neutralSection f).obj (y.obj V).obj :=
@@ -252,9 +239,9 @@ theorem eq_id_of_isClosedImmersion_relativeInertiaNeutralSection (f : 𝒳 ⟶ �
   let J := Over.iteratedSliceBackward U
   have hθapp (t) : IsIso (θ.hom.app t) :=
     𝒳.property.isIso_of_isHomLift_id (θ.hom.app t) (θ.hom.app_isHomLift t)
-  let y : BigFppfOver B U.left.obj U.left.property ⥤ RelativeInertia f.hom.toFunctor :=
+  let y : BigFppfOver B U.left.1 U.left.2 ⥤ RelativeInertia f.hom.toFunctor :=
     { obj := fun t => ⟨a.hom.obj (J.obj t),
-        .of (@asIso _ _ _ _ (θ.hom.app (J.obj t)) (hθapp (J.obj t))), hθ _⟩
+        @asIso _ _ _ _ (θ.hom.app (J.obj t)) (hθapp (J.obj t)), hθ _⟩
       map := fun g => ⟨a.hom.map (J.map g), θ.hom.toNatTrans.naturality (J.map g)⟩
       map_id := fun t => RelativeInertiaHom.ext (by
         rw [J.map_id]
@@ -271,7 +258,7 @@ theorem eq_id_of_isClosedImmersion_relativeInertiaNeutralSection (f : 𝒳 ⟶ �
     f.hom.toFunctor y hy F e
   have hs : Nonempty (F.obj (.op (Over.mk j.left))) := by
     apply (key _).2
-    change θ.hom.app (J.obj (Over.mk j.left)) = 𝟙 _
+    show θ.hom.app (J.obj (Over.mk j.left)) = 𝟙 _
     exact natTrans_app_eq_id_of_iso θ.hom.toNatTrans
       ((Over.iteratedSliceEquiv U).unitIso.app (Over.mk j)) hj
   obtain ⟨s⟩ := hs
@@ -327,7 +314,7 @@ theorem isSetoidCategory_dottedArrow_of_isSeparated_relativeDiagonal (f : 𝒳 �
   have hgen : IsDominant
       (Spec.map (CommRingCat.ofHom (algebraMap D.R (FractionRing D.R)))) := by
     rw [isDominant_iff]
-    change DenseRange (PrimeSpectrum.comap (algebraMap D.R (FractionRing D.R)))
+    show DenseRange (PrimeSpectrum.comap (algebraMap D.R (FractionRing D.R)))
     exact (PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical _).2
       (((RingHom.injective_iff_ker_eq_bot _).mp
         (IsFractionRing.injective D.R (FractionRing D.R))).le.trans bot_le)
@@ -341,7 +328,7 @@ theorem isSetoidCategory_dottedArrow_of_isSeparated_relativeDiagonal (f : 𝒳 �
         (relativeDiagonalAlgebraicStacks B S hS f))
   refine ⟨fun _ => inferInstance, fun a θ => ?_⟩
   apply CategoryTheory.DottedArrow.Hom.ext
-  change θ.θ = 𝟙 a.a
+  show θ.θ = 𝟙 a.a
   have hβiso : IsIso a.β := (CatFiberedInGroupoids.homGroupoid _ _).all_isIso a.β
   have hαiso : IsIso a.α := (CatFiberedInGroupoids.homGroupoid _ _).all_isIso a.α
   have hβ : θ.θ ▷ f.hom = 𝟙 (a.a ≫ f.hom) := by

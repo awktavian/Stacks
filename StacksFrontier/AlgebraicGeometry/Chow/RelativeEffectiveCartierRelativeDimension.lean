@@ -97,7 +97,7 @@ private theorem subschemeι_genericPoint_vanishingIdeal_component {X : Scheme.{u
         ⟨W, isClosed_of_mem_irreducibleComponents W hW⟩).subschemeι
       (genericPoint (Scheme.IdealSheafData.vanishingIdeal
         ⟨W, isClosed_of_mem_irreducibleComponents W hW⟩).subscheme) =
-      (genericPoints.ofComponent ⟨W, hW⟩).val := by
+      (genericPoints.ofComponent ⟨W, hW⟩).1 := by
   have := isIntegral_vanishingIdeal_component W hW
   set I := Scheme.IdealSheafData.vanishingIdeal
     (⟨W, isClosed_of_mem_irreducibleComponents W hW⟩ : Closeds X) with hI
@@ -107,7 +107,7 @@ private theorem subschemeι_genericPoint_vanishingIdeal_component {X : Scheme.{u
       closure ({I.subschemeι (genericPoint I.subscheme)} : Set X) = W := by
     rw [← Set.image_singleton, I.subschemeι.isClosedEmbedding.closure_image_eq,
       genericPoint_closure, Set.image_univ, I.range_subschemeι, hsupp]
-  have hη : IsGenericPoint ((genericPoints.ofComponent ⟨W, hW⟩).val) W :=
+  have hη : IsGenericPoint ((genericPoints.ofComponent ⟨W, hW⟩).1) W :=
     genericPoints.isGenericPoint_ofComponent ⟨W, hW⟩
   have hξ : IsGenericPoint (I.subschemeι (genericPoint I.subscheme)) W := by
     rw [← hclosure]
@@ -135,7 +135,7 @@ ambient scheme. -/
 private theorem coheight_subschemeι_genericPoint_component {X : Scheme.{u}} [IsLocallyNoetherian X]
     (D : X.IdealSheafData) (hD : IsEffectiveCartierDivisor D) (W : Set D.subscheme)
     (hW : W ∈ irreducibleComponents D.subscheme) :
-    (Order.coheight (D.subschemeι (genericPoints.ofComponent ⟨W, hW⟩).val) : WithBot ℕ∞) = 1 := by
+    (Order.coheight (D.subschemeι (genericPoints.ofComponent ⟨W, hW⟩).1) : WithBot ℕ∞) = 1 := by
   rw [← AlgebraicGeometry.ringKrullDim_stalk_eq_coheight]
   exact AlgebraicGeometry.ringKrullDim_stalk_eq_one_of_isEffectiveCartierDivisor D hD _
     ⟨⟨W, hW⟩, genericPoints.isGenericPoint_ofComponent ⟨W, hW⟩⟩
@@ -167,11 +167,13 @@ private theorem topologicalKrullDim_components_of_isEffectiveCartierDivisor
     · intro a b hab
       rw [hd, ← hdX a, ← hdX b]
       exact dX.step_immediate hab
+  have hSober : StacksSober X :=
+    stacksSober_iff_t0_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩
   have hcomponents : ∀ W : Set D.subscheme,
       W ∈ irreducibleComponents D.subscheme →
       topologicalKrullDim W = ((n - 1 : ℕ) : WithBot ℕ∞) := by
     intro W hW
-    set ξD := (genericPoints.ofComponent ⟨W, hW⟩).val with hξD
+    set ξD := (genericPoints.ofComponent ⟨W, hW⟩).1 with hξD
     set y : X := D.subschemeι ξD with hy
     set I := Scheme.IdealSheafData.vanishingIdeal
       (⟨W, isClosed_of_mem_irreducibleComponents W hW⟩ : Closeds D.subscheme) with hI
@@ -187,13 +189,13 @@ private theorem topologicalKrullDim_components_of_isEffectiveCartierDivisor
       rwa [← heV, Order.coheight_orderIso]
     obtain ⟨A, hA, hyA⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
       (closure ({y} : Set X)) isIrreducible_singleton.closure
-    set η := (genericPoints.ofComponent ⟨A, hA⟩).val with hηdef
+    set η := (genericPoints.ofComponent ⟨A, hA⟩).1 with hηdef
     have hηgen : IsGenericPoint η A := genericPoints.isGenericPoint_ofComponent ⟨A, hA⟩
     have hηy : η ⤳ y := hηgen.specializes (hyA (subset_closure rfl))
     set T : IrreducibleCloseds X := ⟨A, hA.1, isClosed_of_mem_irreducibleComponents A hA⟩
       with hT
     have hVT : V ≤ T := by
-      change closure ({y} : Set X) ⊆ A
+      show closure ({y} : Set X) ⊆ A
       exact hyA
     have hTmax : IsMax T := fun Z hTZ ↦ hA.2 Z.isIrreducible hTZ
     have hVTne : V ≠ T := by
@@ -218,7 +220,7 @@ private theorem topologicalKrullDim_components_of_isEffectiveCartierDivisor
       norm_num at htopcod
     have hformula : topCodim V T = ((d η - d y).toNat : ℕ∞) := by
       rw [hTη, hV]
-      exact (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction X d hdDim).2 η y hηy
+      exact (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction X hSober d hdDim).2 η y hηy
     have hdiff : d η - d y = 1 := by
       have hnat : ((d η - d y).toNat : ℤ) = 1 := by
         exact_mod_cast (hformula.symm.trans htopcod)
@@ -251,7 +253,7 @@ private theorem topologicalKrullDim_components_of_isEffectiveCartierDivisor
     have hnonnegD := Stacks.Chow.relativeDimension_nonneg C hzero (D.subschemeι ≫ f) ξD
     rw [hrel, hdy] at hnonnegD
     rw [topologicalKrullDim_vanishingIdeal_subscheme] at hdimI
-    change topologicalKrullDim W = _
+    show topologicalKrullDim W = _
     rw [show (W : Set D.subscheme) =
       ((⟨W, isClosed_of_mem_irreducibleComponents W hW⟩ : Closeds D.subscheme) :
         Set D.subscheme) from rfl, hdimI, hpoint, hrel, hdy,
@@ -312,7 +314,7 @@ theorem relativeDimension_subschemeι_comp_of_isRelativeEffectiveCartierDivisor
     exact ⟨eX (D'.subschemeι w)⟩)
   let C := Stacks.Chow.fieldChowSituation (Y.residueField s)
   have : JacobsonSpace C.S := by
-    change JacobsonSpace (Spec (.of (Y.residueField s)))
+    show JacobsonSpace (Spec (.of (Y.residueField s)))
     infer_instance
   have hzero : ∀ t : C.S, IsClosed ({t} : Set C.S) → C.dimensionFunction t = 0 :=
     fun t _ ↦ Stacks.Chow.fieldChowSituation_dimensionFunction _ t
@@ -351,7 +353,7 @@ theorem isEmpty_subscheme_of_isRelativeEffectiveCartierDivisor_of_relativeDimens
   let w' : D'.subscheme := E.inv ((D.subschemeι ≫ p).asFiber d)
   obtain ⟨K, hK, -⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
     (closure ({w'} : Set D'.subscheme)) isIrreducible_singleton.closure
-  set ξ : D'.subscheme := (genericPoints.ofComponent ⟨K, hK⟩).val
+  set ξ : D'.subscheme := (genericPoints.ofComponent ⟨K, hK⟩).1
   have hcoheight : (Order.coheight (D'.subschemeι ξ) : WithBot ℕ∞) = 1 :=
     coheight_subschemeι_genericPoint_component D' hD' K hK
   have hle : (Order.coheight (D'.subschemeι ξ) : WithBot ℕ∞) ≤ topologicalKrullDim Z := by

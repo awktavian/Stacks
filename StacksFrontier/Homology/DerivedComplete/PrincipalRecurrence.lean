@@ -225,7 +225,7 @@ theorem isIso_oneSubSmulShift_moduleCat_iff (M : ModuleCat.{v} A) (f : A) :
   have h : e.inv ≫ oneSubSmulShift M f = d ≫ e.inv := by
     apply Pi.hom_ext
     intro n
-    simp only [oneSubSmulShift, milnorMap, e, Category.assoc, Pi.lift_comp_π,
+    simp only [oneSubSmulShift, milnorMap, e, Category.assoc, Pi.lift_π,
       Preadditive.comp_sub, Linear.comp_smul, Category.comp_id,
       ModuleCat.piIsoPi_inv_kernel_ι]
     ext a
@@ -304,7 +304,7 @@ theorem completeModules_ker (I : Ideal A) {M N : ModuleCat.{v} A} (g : M ⟶ N)
   rw [completeModules_iff, isDerivedCompleteModule_iff_forall_bijective_recurrence] at hM hN ⊢
   intro f hf
   exact bijective_recurrence_X₁ (i := (LinearMap.ker g.hom).subtype) (p := g.hom)
-    Subtype.val_injective (fun x => x.property) (fun x hx => ⟨⟨x, hx⟩, rfl⟩) (hM f hf) (hN f hf).1
+    Subtype.val_injective (fun x => x.2) (fun x hx => ⟨⟨x, hx⟩, rfl⟩) (hM f hf) (hN f hf).1
 
 /-- The module-theoretic cokernel of a map of derived complete modules is derived complete. -/
 theorem completeModules_rangeQuotient (I : Ideal A) {M N : ModuleCat.{v} A} (g : M ⟶ N)

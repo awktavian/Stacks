@@ -94,61 +94,58 @@ theorem baseChange_closed_of_lfp_closed {X S : Scheme.{u}} (f : X ⟶ S)
   obtain ⟨V, hyV, T', _, b, hb, a, hab, I', p, q', hp₁, hp₂, hq₁, hq₂,
       ha, hle⟩ :=
     exists_affine_locallyFinitePresentation_separation f g y I hy
-  have hqxV : q x ∈ V.val := hxy.mem_open V.val.is_open' hyV
+  have hqxV : q x ∈ V.1 := hxy.mem_open V.1.2 hyV
   let specx := (pullback f g).fromSpecResidueField x
-  have hspecRange : Set.range (specx ≫ q) ⊆ Set.range V.val.ι := by
+  have hspecRange : Set.range (specx ≫ q) ⊆ Set.range V.1.ι := by
     rintro z ⟨w, rfl⟩
     refine ⟨⟨q x, hqxV⟩, ?_⟩
     simp [specx]
-  let d := IsOpenImmersion.lift V.val.ι (specx ≫ q) hspecRange
-  have hd : d ≫ V.val.ι = specx ≫ q := IsOpenImmersion.lift_fac _ _ _
-  let m : Spec ((pullback f g).residueField x) ⟶ pullback f (V.val.ι ≫ g) :=
+  let d := IsOpenImmersion.lift V.1.ι (specx ≫ q) hspecRange
+  have hd : d ≫ V.1.ι = specx ≫ q := IsOpenImmersion.lift_fac _ _ _
+  let m : Spec ((pullback f g).residueField x) ⟶ pullback f (V.1.ι ≫ g) :=
     pullback.lift (specx ≫ pullback.fst f g) d (by
       calc
         (specx ≫ pullback.fst f g) ≫ f = specx ≫ (pullback.fst f g ≫ f) := by simp
         _ = specx ≫ (pullback.snd f g ≫ g) := by rw [pullback.condition]
         _ = (specx ≫ q) ≫ g := by simp [q, Category.assoc]
-        _ = (d ≫ V.val.ι) ≫ g := by rw [hd]
-        _ = d ≫ (V.val.ι ≫ g) := by simp)
+        _ = (d ≫ V.1.ι) ≫ g := by rw [hd]
+        _ = d ≫ (V.1.ι ≫ g) := by simp)
   have hmp : m ≫ p = specx := by
     apply (IsPullback.of_hasPullback f g).hom_ext
     · calc
         (m ≫ p) ≫ pullback.fst f g = m ≫ (p ≫ pullback.fst f g) := by simp
-        _ = m ≫ pullback.fst f (V.val.ι ≫ g) := by rw [hp₁]
+        _ = m ≫ pullback.fst f (V.1.ι ≫ g) := by rw [hp₁]
         _ = specx ≫ pullback.fst f g := by
           dsimp [m]
           simp only [pullback.lift_fst]
     · calc
         (m ≫ p) ≫ pullback.snd f g = m ≫ (p ≫ pullback.snd f g) := by simp
-        _ = m ≫ (pullback.snd f (V.val.ι ≫ g) ≫ V.val.ι) := by rw [hp₂]
-        _ = d ≫ V.val.ι := by
+        _ = m ≫ (pullback.snd f (V.1.ι ≫ g) ≫ V.1.ι) := by rw [hp₂]
+        _ = d ≫ V.1.ι := by
           rw [← Category.assoc]
           dsimp [m]
           simp only [pullback.lift_snd]
         _ = specx ≫ q := hd
   let xV := m (genericPoint (Spec ((pullback f g).residueField x)))
   have hpx : p xV = x := by
-    change (m ≫ p) (genericPoint (Spec ((pullback f g).residueField x))) = x
+    show (m ≫ p) (genericPoint (Spec ((pullback f g).residueField x))) = x
     rw [hmp, Scheme.fromSpecResidueField_apply]
-  have hmsnd : m ≫ pullback.snd f (V.val.ι ≫ g) = d := by
+  have hmsnd : m ≫ pullback.snd f (V.1.ι ≫ g) = d := by
     dsimp [m]
     exact pullback.lift_snd _ _ _
-  have hlocal : (pullback.snd f (V.val.ι ≫ g)) xV = ⟨q x, hqxV⟩ := by
+  have hlocal : (pullback.snd f (V.1.ι ≫ g)) xV = ⟨q x, hqxV⟩ := by
     apply Subtype.ext
-    change V.val.ι ((pullback.snd f (V.val.ι ≫ g)) xV) = q x
+    show V.1.ι ((pullback.snd f (V.1.ι ≫ g)) xV) = q x
     calc
-      V.val.ι ((pullback.snd f (V.val.ι ≫ g)) xV) =
-          ((m ≫ pullback.snd f (V.val.ι ≫ g)) ≫ V.val.ι)
-            (genericPoint (Spec ((pullback f g).residueField x))) := by
-            simp only [xV, Scheme.Hom.comp_apply]
-      _ = (d ≫ V.val.ι) (genericPoint (Spec ((pullback f g).residueField x))) := by rw [hmsnd]
+      V.1.ι ((pullback.snd f (V.1.ι ≫ g)) xV) =
+          ((m ≫ pullback.snd f (V.1.ι ≫ g)) ≫ V.1.ι)
+            (genericPoint (Spec ((pullback f g).residueField x))) := by simp [xV, Category.assoc]
+      _ = (d ≫ V.1.ι) (genericPoint (Spec ((pullback f g).residueField x))) := by rw [hmsnd]
       _ = (specx ≫ q) (genericPoint (Spec ((pullback f g).residueField x))) := by rw [hd]
-      _ = q x := by
-        rw [Scheme.Hom.comp_apply]
-        exact congrArg q (Scheme.fromSpecResidueField_apply _ _)
+      _ = q x := by simp [specx]
   have hxSupport : p xV ∈ I.support := by
     rw [hpx]
-    change x ∈ ((Scheme.IdealSheafData.vanishingIdeal Z).support : Set ↑(pullback f g))
+    show x ∈ ((Scheme.IdealSheafData.vanishingIdeal Z).support : Set ↑(pullback f g))
     rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
     exact subset_closure (Set.mem_singleton x)
   have hxq : q' xV ∈ I'.support := by
@@ -202,7 +199,7 @@ theorem isClosedMap_morphismRestrict
     {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Opens) (hf : IsClosedMap f) :
     IsClosedMap (f ∣_ U) := by
   rw [morphismRestrict_base]
-  exact hf.restrictPreimage U.carrier
+  exact hf.restrictPreimage U.1
 
 /-- A base change along the inclusion of an open carries a closed map to a closed map. -/
 theorem isClosedMap_pullback_of_openImmersion_inclusion
@@ -303,7 +300,7 @@ theorem exists_closedImmersion_affineSpace_of_lfp
   let φ := (g.appTop).hom
   let : Algebra (↑(Γ(V, ⊤))) (↑(Γ(T, ⊤))) := φ.toAlgebra
   have hfp : φ.FinitePresentation := by
-    change (g.appTop).hom.FinitePresentation
+    show (g.appTop).hom.FinitePresentation
     rw [Scheme.Hom.appTop, ← Scheme.Hom.appLE_eq_app]
     exact g.finitePresentation_appLE (isAffineOpen_top V) (isAffineOpen_top T) (by simp)
   have hft : φ.FiniteType := RingHom.FiniteType.of_finitePresentation hfp
@@ -326,7 +323,7 @@ theorem exists_closedImmersion_affineSpace_of_lfp
       AffineSpace.map (ULift.{u} (Fin n)) V.isoSpec.inv
   let : IsClosedImmersion (Spec.map η) := IsClosedImmersion.spec_of_surjective η hp'
   let : IsIso (AffineSpace.map (ULift.{u} (Fin n)) V.isoSpec.inv) := by
-    change IsIso ((AffineSpace.functor.obj (Opposite.op (ULift.{u} (Fin n)))).map V.isoSpec.inv)
+    show IsIso ((AffineSpace.functor.obj (Opposite.op (ULift.{u} (Fin n)))).map V.isoSpec.inv)
     infer_instance
   have hi : IsClosedImmersion i := by
     dsimp [i]
@@ -359,7 +356,7 @@ theorem exists_closedImmersion_affineSpace_of_lfp
       _ = g := by
             have hphi : CommRingCat.ofHom φ = g.appTop := by ext; rfl
             rw [hphi]
-            change T.toSpecΓ ≫ Spec.map g.appTop ≫ V.isoSpec.inv = g
+            show T.toSpecΓ ≫ Spec.map g.appTop ≫ V.isoSpec.inv = g
             calc
               T.toSpecΓ ≫ Spec.map g.appTop ≫ V.isoSpec.inv =
                   (T.toSpecΓ ≫ Spec.map g.appTop) ≫ V.isoSpec.inv := by simp only [Category.assoc]
@@ -380,61 +377,61 @@ theorem isClosedMap_pullbackSnd_of_forall_isClosedMap_affineSpaceMap
     (S' : Scheme.{u}) (g : S' ⟶ S) [LocallyOfFinitePresentation g] :
     IsClosedMap (pullback.snd f g) := by
   let q := pullback.snd f g
-  let ι := Σ V : S.affineOpens, {U : S'.affineOpens // U.val ≤ g ⁻¹ᵁ V.val}
-  let W : ι → S'.Opens := fun a => a.2.val.val
+  let ι := Σ V : S.affineOpens, {U : S'.affineOpens // U.1 ≤ g ⁻¹ᵁ V.1}
+  let W : ι → S'.Opens := fun a => a.2.1.1
   have hcover : iSup W = ⊤ := by
     apply top_unique
     intro y _
-    obtain ⟨V, hyV⟩ : ∃ V : S.affineOpens, g y ∈ V.val := by
-      have hmem : g y ∈ (⨆ V : S.affineOpens, V.val) := by
+    obtain ⟨V, hyV⟩ : ∃ V : S.affineOpens, g y ∈ V.1 := by
+      have hmem : g y ∈ (⨆ V : S.affineOpens, V.1) := by
         rw [iSup_affineOpens_eq_top]
         exact Set.mem_univ _
       exact TopologicalSpace.Opens.mem_iSup.mp hmem
-    have hyPre : y ∈ g ⁻¹ᵁ V.val := by simpa using hyV
+    have hyPre : y ∈ g ⁻¹ᵁ V.1 := by simpa using hyV
     obtain ⟨_, ⟨U, hU, rfl⟩, hyU, hUV⟩ :=
-      S'.isBasis_affineOpens.exists_subset_of_mem_open hyPre (g ⁻¹ᵁ V.val).is_open'
+      S'.isBasis_affineOpens.exists_subset_of_mem_open hyPre (g ⁻¹ᵁ V.1).2
     exact TopologicalSpace.Opens.mem_iSup.mpr
       ⟨⟨V, ⟨⟨U, hU⟩, hUV⟩⟩, hyU⟩
   apply (IsZariskiLocalAtTarget.iff_of_iSup_eq_top
     (P := topologically @IsClosedMap) W hcover).2
   intro c
   let V : S.affineOpens := c.1
-  let U : S'.affineOpens := c.2.val
-  let eUV : U.val ≤ g ⁻¹ᵁ V.val := c.2.property
-  let gUV := g.resLE V.val U.val eUV
-  have : IsAffine U.val.toScheme := U.property
-  have : IsAffine V.val.toScheme := V.property
+  let U : S'.affineOpens := c.2.1
+  let eUV : U.1 ≤ g ⁻¹ᵁ V.1 := c.2.2
+  let gUV := g.resLE V.1 U.1 eUV
+  have : IsAffine U.1.toScheme := U.2
+  have : IsAffine V.1.toScheme := V.2
   have : LocallyOfFinitePresentation gUV := inferInstance
   obtain ⟨n, i, hiClosed, hiBase⟩ :=
     exists_closedImmersion_affineSpace_of_lfp gUV
-  let m := AffineSpace.map (ULift.{u} (Fin n)) V.val.ι
+  let m := AffineSpace.map (ULift.{u} (Fin n)) V.1.ι
   have hmPB : IsPullback m
-      (AffineSpace (ULift.{u} (Fin n)) V.val ↘ V.val)
-      (AffineSpace (ULift.{u} (Fin n)) S ↘ S) V.val.ι :=
-    AffineSpace.isPullback_map V.val.ι
+      (AffineSpace (ULift.{u} (Fin n)) V.1 ↘ V.1)
+      (AffineSpace (ULift.{u} (Fin n)) S ↘ S) V.1.ι :=
+    AffineSpace.isPullback_map V.1.ι
   have : IsOpenImmersion m :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback hmPB.flip inferInstance
   let j := i ≫ m
   have : IsImmersion j := inferInstance
-  have hj : j ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U.val.ι ≫ g := by
+  have hj : j ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U.1.ι ≫ g := by
     calc
       j ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) =
-          i ≫ ((AffineSpace (ULift.{u} (Fin n)) V.val ↘ V.val) ≫ V.val.ι) := by
+          i ≫ ((AffineSpace (ULift.{u} (Fin n)) V.1 ↘ V.1) ≫ V.1.ι) := by
             simp [j, m, AffineSpace.map_over]
-      _ = gUV ≫ V.val.ι := by rw [← Category.assoc, hiBase]
-      _ = U.val.ι ≫ g := by
+      _ = gUV ≫ V.1.ι := by rw [← Category.assoc, hiBase]
+      _ = U.1.ι ≫ g := by
         simp [gUV]
   have hlocal := isClosedMap_pullback_of_affineSpaceImmersion
-    f (U.val.ι ≫ g) n j hj (h n)
-  let e₁ := pullbackLeftPullbackSndIso f g U.val.ι
-  let e₂ := pullbackRestrictIsoRestrict q U.val
+    f (U.1.ι ≫ g) n j hj (h n)
+  let e₁ := pullbackLeftPullbackSndIso f g U.1.ι
+  let e₂ := pullbackRestrictIsoRestrict q U.1
   let d := e₁.inv ≫ e₂.hom
-  have hd : d ≫ (q ∣_ U.val) = pullback.snd f (U.val.ι ≫ g) := by
+  have hd : d ≫ (q ∣_ U.1) = pullback.snd f (U.1.ι ≫ g) := by
     dsimp [d]
     rw [Category.assoc, pullbackRestrictIsoRestrict_hom_morphismRestrict,
       pullbackLeftPullbackSndIso_inv_snd_snd]
   have : IsIso d := by dsimp [d]; infer_instance
-  exact isClosedMap_of_inv_comp_eq (asIso d) _ (q ∣_ U.val) (by rw [← hd]; simp) hlocal
+  exact isClosedMap_of_inv_comp_eq (asIso d) _ (q ∣_ U.1) (by rw [← hd]; simp) hlocal
 
 /-! ### The theorem -/
 

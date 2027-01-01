@@ -115,10 +115,8 @@ public theorem subsingleton_lift_of_universalHomeomorphism {X Y Z : Scheme.{u}} 
   have hsurj : Surjective (pullback.diagonal f) :=
     ⟨Stacks.Etale.surjective_diagonal_of_universalHomeomorphism f⟩
   obtain ⟨s, hs⟩ : ∃ s : Z ⟶ X,
-      s ≫ pullback.diagonal f = pullback.lift g₁.val g₂.val (g₁.property.trans
-          g₂.property.symm) := by
-    set k : Z ⟶ pullback f f := pullback.lift g₁.val g₂.val (g₁.property.trans
-        g₂.property.symm) with hk
+      s ≫ pullback.diagonal f = pullback.lift g₁.1 g₂.1 (g₁.2.trans g₂.2.symm) := by
+    set k : Z ⟶ pullback f f := pullback.lift g₁.1 g₂.1 (g₁.2.trans g₂.2.symm) with hk
     have hsq : IsPullback (pullback.fst (pullback.diagonal f) k)
         (pullback.snd (pullback.diagonal f) k) (pullback.diagonal f) k :=
       IsPullback.of_hasPullback (pullback.diagonal f) k
@@ -143,8 +141,8 @@ variable (B : BigEtaleSite.{u}) {T S : B.Scheme} (p : T ⟶ S)
 
 /-- **A geometric point has at most one lift through a universal homeomorphism.** -/
 public theorem subsingleton_geometricPointLift_of_universalHomeomorphism
-    [UniversalHomeomorphism (B.inclusion.map p)] (y : GeometricPoint S.obj) :
-    Subsingleton {g : y.source ⟶ T.obj // g ≫ B.inclusion.map p = y.hom} :=
+    [UniversalHomeomorphism (B.inclusion.map p)] (y : GeometricPoint S.1) :
+    Subsingleton {g : y.source ⟶ T.1 // g ≫ B.inclusion.map p = y.hom} :=
   subsingleton_lift_of_universalHomeomorphism (B.inclusion.map p) y.hom
 
 /-- **The product formula of Stacks 03QP has a single factor.** For a finite universal
@@ -154,19 +152,19 @@ homeomorphism `p : T ⟶ S`, a geometric point `x` of `T` and a sheaf of sets `�
 is the only lift of `x ∘ p`. -/
 public theorem bijective_pushforwardEtaleStalkComponent_self
     [IsFinite (B.inclusion.map p)] [UniversalHomeomorphism (B.inclusion.map p)]
-    (x : GeometricPoint T.obj)
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) (Type (u + 1))) :
+    (x : GeometricPoint T.1)
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) (Type (u + 1))) :
     Function.Bijective
       (pushforwardEtaleStalkComponent B p x (x.map (B.inclusion.map p)) rfl F) := by
   have hsub := subsingleton_geometricPointLift_of_universalHomeomorphism B p
     (x.map (B.inclusion.map p))
-  let _ : Unique {g : (x.map (B.inclusion.map p)).source ⟶ T.obj //
+  let _ : Unique {g : (x.map (B.inclusion.map p)).source ⟶ T.1 //
       g ≫ B.inclusion.map p = (x.map (B.inclusion.map p)).hom} :=
     uniqueOfSubsingleton ⟨x.hom, rfl⟩
   have hone := (Equiv.piUnique
-    (fun l : {g : (x.map (B.inclusion.map p)).source ⟶ T.obj //
+    (fun l : {g : (x.map (B.inclusion.map p)).source ⟶ T.1 //
         g ≫ B.inclusion.map p = (x.map (B.inclusion.map p)).hom} =>
-      etaleStalk B T.obj T.property
+      etaleStalk B T.1 T.property
         (geometricPointLift (B.inclusion.map p)
           (x.map (B.inclusion.map p)) l) F.obj)).bijective
   exact hone.comp (finitePushforwardStalkToProduct_bijective B p (x.map (B.inclusion.map p)) F)
@@ -181,10 +179,10 @@ of `p⁻¹p_*ℱ` at `x` with the stalk of `p_*ℱ` at `x ∘ p`, is the compone
 lift `x`, and that component is bijective because `x` is the only lift. -/
 public theorem isIso_counit_smallPullbackAdjunction_of_universalHomeomorphism
     [IsFinite (B.inclusion.map p)] [UniversalHomeomorphism (B.inclusion.map p)]
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) (Type (u + 1))) :
     IsIso ((B.smallPullbackAdjunction p (Type (u + 1))).counit.app F) := by
-  refine isIso_of_bijective_etaleStalkMap B T.obj T.property _ fun x => ?_
-  have hfac : ∀ z, (etaleStalkFunctor.{u, u + 1} B T.obj T.property x).map
+  refine isIso_of_bijective_etaleStalkMap B T.1 T.property _ fun x => ?_
+  have hfac : ∀ z, (etaleStalkFunctor.{u, u + 1} B T.1 T.property x).map
         ((B.smallPullbackAdjunction p (Type (u + 1))).counit.app F)
         ((smallEtalePullbackStalkIso B p x).inv.app
           ((B.smallPushforward p (Type (u + 1))).obj F) z) =
@@ -237,7 +235,7 @@ public theorem isConstructibleSetSheaf_pushforward_of_universalHomeomorphism_of_
     (hTc : CompactSpace (B.inclusion.obj T)) (hTq : QuasiSeparatedSpace (B.inclusion.obj T))
     (hSc : CompactSpace (B.inclusion.obj S)) (hSq : QuasiSeparatedSpace (B.inclusion.obj S))
     (h095Q : SetConstructibilityDescendsAlongSurjective B)
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) (Type (u + 1)))
     (hF : IsConstructibleSetSheaf B T F) :
     IsConstructibleSetSheaf B S ((B.smallPushforward p (Type (u + 1))).obj F) := by
   have _ := isIso_counit_smallPullbackAdjunction_of_universalHomeomorphism B p F
@@ -271,7 +269,7 @@ Stacks 095Q (1)'s descent is granted as the only hypothesis, and nothing is assu
 public theorem isConstructibleSetSheaf_pushforward_of_universalHomeomorphism
     [IsFinite (B.inclusion.map p)] [UniversalHomeomorphism (B.inclusion.map p)]
     (h095Q : SetConstructibilityDescendsAlongSurjective B)
-    (F : Sheaf (SmallEtale.topology B T.obj T.property) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B T.1 T.property) (Type (u + 1)))
     (hF : IsConstructibleSetSheaf B T F) :
     IsConstructibleSetSheaf B S ((B.smallPushforward p (Type (u + 1))).obj F) := by
   classical
@@ -285,10 +283,10 @@ public theorem isConstructibleSetSheaf_pushforward_of_universalHomeomorphism
     exact Scheme.size_lt_of_isOpenImmersion
       ((B.inclusion.obj S).affineOpenCover.openCover.f i) S.property
   let W : (B.inclusion.obj S).affineOpenCover.openCover.I₀ →
-      SmallEtale B S.obj S.property := fun i =>
+      SmallEtale B S.1 S.property := fun i =>
     ⟨Over.mk (ObjectProperty.homMk
       ((B.inclusion.obj S).affineOpenCover.openCover.f i) :
-        B.obj _ (hUc i) ⟶ B.obj S.obj S.property), by
+        B.obj _ (hUc i) ⟶ B.obj S.1 S.property), by
       have := hUopen i
       change Etale ((B.inclusion.obj S).affineOpenCover.openCover.f i)
       infer_instance⟩

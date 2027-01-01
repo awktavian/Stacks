@@ -165,7 +165,7 @@ theorem nonempty_morphismOver_of_range_obj_subset (p : A ⥤ C) (q : D ⥤ C)
       map_comp := by intro a b c f g; apply q.map_injective; simp }
   refine ⟨G, CategoryTheory.Functor.ext ho ?_⟩
   intro a b f
-  change q.map (q.preimage _) = _
+  show q.map (q.preimage _) = _
   simp
 
 /-- Two functors into the source of a fully faithful functor `p` whose composites with `p` agree
@@ -241,7 +241,7 @@ theorem range_obj_eq_and_full_of_equivalenceOver {p : A ⥤ C} {q : D ⥤ C}
   · rintro ⟨b, rfl⟩
     exact ⟨e.inv.functor.obj b, congrArg (fun G => G.obj b) e.inv.w⟩
   · have : e.inv.functor.Full := by
-      change e.toEquivalence.inverse.Full
+      show e.toEquivalence.inverse.Full
       infer_instance
     rw [← e.inv.w]
     infer_instance
@@ -261,10 +261,10 @@ through which an object `T` of the big fppf site of `U` maps exactly when `T` is
 the first projection of the 2-fibre product `(Sch/U)_{fppf} ×_{y, 𝒟} 𝒞`. -/
 def HasOpenLocus {𝒞 : BasedCategory.{v₁, u₁} (BigFppfOver B S hS)}
     {𝒟 : BasedCategory.{v₂, u₂} (BigFppfOver B S hS)} (G : 𝒞 ⥤ᵇ 𝒟) : Prop :=
-  ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj),
+  ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj),
     y ⋙ 𝒟.p = Over.map U.hom →
-    ∃ V : BigFppfOver B U.left.obj U.left.property, IsOpenImmersion V.hom.hom ∧
-      ∀ T : BigFppfOver B U.left.obj U.left.property,
+    ∃ V : BigFppfOver B U.left.1 U.left.2, IsOpenImmersion V.hom.hom ∧
+      ∀ T : BigFppfOver B U.left.1 U.left.2,
         Nonempty (T ⟶ V) ↔
           ∃ a, (TwoFibreProductOver.fst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor).obj a = T
 
@@ -279,9 +279,9 @@ have the same image on objects, so they are equivalent over the big fppf site of
 theorem exists_isOpenImmersion_equivalenceOver_of_hasOpenLocus (G : 𝒞 ⥤ᵇ 𝒟)
     (hfull : G.toFunctor.Full) (hfaithful : G.toFunctor.Faithful)
     (hopen : HasOpenLocus B S hS G) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj)
     (hy : y ⋙ 𝒟.p = Over.map U.hom) :
-    ∃ V : BigFppfOver B U.left.obj U.left.property, IsOpenImmersion V.hom.hom ∧
+    ∃ V : BigFppfOver B U.left.1 U.left.2, IsOpenImmersion V.hom.hom ∧
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor)
         (presheafOfCategories (yoneda.obj V ⋙ typeToCat)).p) := by
@@ -307,7 +307,7 @@ theorem isRepresentableByAlgebraicSpaces_of_hasOpenLocus (G : 𝒞 ⥤ᵇ 𝒟)
   intro y hy
   obtain ⟨V, _, he⟩ :=
     exists_isOpenImmersion_equivalenceOver_of_hasOpenLocus B S hS G hfull hfaithful hopen U y hy
-  exact ⟨yoneda.obj V, isAlgebraicSpace_yoneda B U.left.obj U.left.property V, he⟩
+  exact ⟨yoneda.obj V, isAlgebraicSpace_yoneda B U.left.1 U.left.2 V, he⟩
 
 /-- **Every algebraic space representing a base change of a fully faithful 1-morphism with an
 open locus is the open subscheme the locus cuts out**: both presheaves take subsingleton values
@@ -315,13 +315,13 @@ and have the same support. -/
 theorem exists_iso_yoneda_of_equivalenceOver_of_hasOpenLocus (G : 𝒞 ⥤ᵇ 𝒟)
     (hfull : G.toFunctor.Full) (hfaithful : G.toFunctor.Faithful)
     (hopen : HasOpenLocus B S hS G) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj)
     (hy : y ⋙ 𝒟.p = Over.map U.hom)
-    (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor)
       (presheafOfCategories (P ⋙ typeToCat)).p) :
-    ∃ V : BigFppfOver B U.left.obj U.left.property, IsOpenImmersion V.hom.hom ∧
+    ∃ V : BigFppfOver B U.left.1 U.left.2, IsOpenImmersion V.hom.hom ∧
       Nonempty (P ≅ yoneda.obj V) := by
   obtain ⟨V, hV, hVlocus⟩ := hopen U y hy
   have hfst := (fullyFaithfulTwoFibreProductFst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor hy G.w
@@ -359,16 +359,15 @@ groupoids; it is written out here so that this module does not have to know abou
 theorem isOpenImmersion_of_hasOpenLocus (G : 𝒞 ⥤ᵇ 𝒟)
     (hfull : G.toFunctor.Full) (hfaithful : G.toFunctor.Faithful)
     (hopen : HasOpenLocus B S hS G) :
-    ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj),
+    ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj),
       y ⋙ 𝒟.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
+      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒞.p 𝒟.p y G.toFunctor)
           (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsOpenImmersion B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-              ⟨P, hP⟩)).hom := by
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom := by
   intro U y hy P hP he
   obtain ⟨V, hV, ⟨i⟩⟩ := exists_iso_yoneda_of_equivalenceOver_of_hasOpenLocus B S hS G hfull
     hfaithful hopen U y hy P he.some
@@ -410,8 +409,8 @@ exactly when `y(T)` has the property.  Closure of the property under isomorphism
 the forward direction work. -/
 theorem image_twoFibreProductFst_objectPropertyInclusion
     (hiso : Q.IsClosedUnderIsomorphisms) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj) (hy : y ⋙ 𝒟.p = Over.map U.hom)
-    (T : BigFppfOver B U.left.obj U.left.property) :
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj) (hy : y ⋙ 𝒟.p = Over.map U.hom)
+    (T : BigFppfOver B U.left.1 U.left.2) :
     (∃ a, (TwoFibreProductOver.fst (Over.map U.hom)
         (objectPropertySubcategory B S hS 𝒟 Q).p 𝒟.p y
         (objectPropertyInclusion B S hS 𝒟 Q).toFunctor).obj a = T) ↔ Q (y.obj T) := by
@@ -432,10 +431,10 @@ point `y` of `𝒟` over an object `U` of the big fppf site cuts out an open sub
 through which an object `T` of the big fppf site of `U` maps exactly when `y(T)` has the
 property. -/
 def HasOpenObjectPropertyLocus : Prop :=
-  ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj),
+  ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj),
     y ⋙ 𝒟.p = Over.map U.hom →
-    ∃ V : BigFppfOver B U.left.obj U.left.property, IsOpenImmersion V.hom.hom ∧
-      ∀ T : BigFppfOver B U.left.obj U.left.property, Nonempty (T ⟶ V) ↔ Q (y.obj T)
+    ∃ V : BigFppfOver B U.left.1 U.left.2, IsOpenImmersion V.hom.hom ∧
+      ∀ T : BigFppfOver B U.left.1 U.left.2, Nonempty (T ⟶ V) ↔ Q (y.obj T)
 
 /-- An open locus for a property of the objects is an open locus for the inclusion of the full
 subcategory it cuts out. -/
@@ -460,18 +459,17 @@ theorem isRepresentableByAlgebraicSpaces_objectPropertyInclusion
 written-out form of the condition of Stacks 04XB. -/
 theorem isOpenImmersion_objectPropertyInclusion
     (hiso : Q.IsClosedUnderIsomorphisms) (hopen : HasOpenObjectPropertyLocus B S hS 𝒟 Q) :
-    ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒟.obj),
+    ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒟.obj),
       y ⋙ 𝒟.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
+      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (objectPropertySubcategory B S hS 𝒟 Q).p 𝒟.p y
             (objectPropertyInclusion B S hS 𝒟 Q).toFunctor)
           (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsOpenImmersion B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
-              ⟨P, hP⟩)).hom :=
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom :=
   isOpenImmersion_of_hasOpenLocus B S hS _
     (full_objectPropertyInclusion B S hS 𝒟 Q) (faithful_objectPropertyInclusion B S hS 𝒟 Q)
     (hasOpenLocus_objectPropertyInclusion B S hS 𝒟 Q hiso hopen)

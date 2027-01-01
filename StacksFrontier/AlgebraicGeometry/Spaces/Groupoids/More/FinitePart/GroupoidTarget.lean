@@ -129,21 +129,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u v w
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) AlgebraicGeometry.Space.hasPullbacks_presheaf_groupoidTarget
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
-    (hS : B.Contains S) :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) AlgebraicGeometry.Space.hasPullback_presheaf_groupoidTarget
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
-    (hS : B.Contains S)
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (AlgebraicGeometry.Space.hasPullbacks_presheaf_groupoidTarget B S hS).has_limit _
-
 namespace Deformation.GroupoidInFunctors
 
 variable {C : Type u} [Category.{v} C]
@@ -260,7 +245,7 @@ theorem containsArrow_of_pointwise (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : 
       · rw [Category.assoc, hsnd, Category.assoc, hssnd]
     have hgoal : s.app V w = yonedaEquiv (g ≫ s) := by rw [yonedaEquiv_comp, hw]
     rw [hgoal.trans (congrArg (fun k => yonedaEquiv k) hm).symm]
-    exact (yonedaEquiv (l ≫ j)).property
+    exact (yonedaEquiv (l ≫ j)).2
   exact ⟨Subfunctor.lift s hle, Subfunctor.lift_ι s hle⟩
 
 /-- Containment of the section induced by `σ` passes to a base change: if the pair `q` over
@@ -442,7 +427,7 @@ theorem composeHom_composeHom_inverse {F : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u
     (h₁ : composeHom β (α ≫ (inverseHom G).hom) h₀ ≫ G.source.hom = α ≫ G.target.hom) :
     composeHom (composeHom β (α ≫ (inverseHom G).hom) h₀) α h₁ = β := by
   ext V x
-  change G.toGroupoidInFunctors.compose V
+  show G.toGroupoidInFunctors.compose V
       (G.toGroupoidInFunctors.compose V (β.app V x)
         ((G.toGroupoidInFunctors.pointwiseData V).inverseArrow (α.app V x)) _)
       (α.app V x) _ = β.app V x
@@ -455,7 +440,7 @@ theorem composeHom_composeHom_inverse' {F : (BigFppfOver C S hS)ᵒᵖ ⥤ Type 
     (h₁ : composeHom β α h ≫ G.source.hom = (α ≫ (inverseHom G).hom) ≫ G.target.hom) :
     composeHom (composeHom β α h) (α ≫ (inverseHom G).hom) h₁ = β := by
   ext V x
-  change G.toGroupoidInFunctors.compose V
+  show G.toGroupoidInFunctors.compose V
       (G.toGroupoidInFunctors.compose V (β.app V x) (α.app V x) _)
       ((G.toGroupoidInFunctors.pointwiseData V).inverseArrow (α.app V x)) _ = β.app V x
   exact (G.toGroupoidInFunctors.pointwiseData V).comp_comp_inverseArrow'
@@ -698,7 +683,7 @@ theorem translatePair_containsUnit (p : Space.FiniteOpenSubspace C S hS G.source
   obtain ⟨l, hl⟩ := hmem
   refine ⟨l ≫ (Space.subfunctorIsoPreimage
     (translateAmbientIso (b := z ≫ G.target) z hz rfl) p.subspace).hom, ?_⟩
-  change (l ≫ _) ≫
+  show (l ≫ _) ≫
     (p.subspace.preimage (translateAmbientIso (b := z ≫ G.target) z hz rfl).inv).ι = _
   rw [Category.assoc, Space.subfunctorIsoPreimage_hom_ι, ← Category.assoc, hl,
     translateAmbientIso_hom, translateFwd_arrowSection p z hz]
@@ -723,7 +708,7 @@ noncomputable def arrowMap : arrowSpace fp ⟶ G.arrows := ObjectProperty.homMk 
 `Z_univ` itself: it is the pair named by the source morphism `s'` followed by the inclusion of
 `U'` into the finite part. -/
 noncomputable def sourcePair : Space.FiniteOpenSubspace C S hS G.source (arrowSpace fp) :=
-  (Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).val
+  (Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).1
     (fp.sourceHom ≫ fp.inclusion)
 
 /-- The base morphism of the tautological pair over `Z_univ` is `u`, that is the source
@@ -750,13 +735,11 @@ theorem targetPair_toBase : (targetPair fp).toBase = arrowMap fp ≫ G.target :=
 
 /-- The source morphism of the finite part read out of the pair. -/
 theorem sourceHom_eq :
-    fp.sourceHom = fp.pair.subspace.ι ≫ pullback.fst fp.pair.toBase.hom G.source.hom := by
-  rw [FinitePart.sourceHom]
+    fp.sourceHom = fp.pair.subspace.ι ≫ pullback.fst fp.pair.toBase.hom G.source.hom := rfl
 
 /-- The morphism on arrows of the canonical morphism of groupoids read out of the pair. -/
 theorem arrowHom_eq :
-    fp.arrowHom = fp.pair.subspace.ι ≫ pullback.snd fp.pair.toBase.hom G.source.hom := by
-  rw [FinitePart.arrowHom]
+    fp.arrowHom = fp.pair.subspace.ι ≫ pullback.snd fp.pair.toBase.hom G.source.hom := rfl
 
 /-- **Stacks 04RT, clause (3).** The tautological arrow over `Z_univ` lies in the tautological
 pair: at every scheme-valued point `(u, Z, z)` of `Z_univ`, the arrow `z` lies in the collection
@@ -773,13 +756,13 @@ theorem containsArrow_sourcePair :
     (arrowMap fp) (arrowMap_comp_source fp)
     (fun V g => (Space.finiteOpenSubspacePresheaf C S hS G.source).sections V
       ((fp.sourceHom ≫ fp.inclusion).app (op V) (yonedaEquiv g)))
-    (fun V g => ((Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).property
+    (fun V g => ((Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).2
       (fp.sourceHom ≫ fp.inclusion) V g).2)
     (fun V g => ?_)
   have hpt : (fp.sourceHom ≫ fp.inclusion).app (op V) (yonedaEquiv g) =
       fp.inclusion.app (op V) (yonedaEquiv (g ≫ fp.sourceHom)) := rfl
   rw [hpt]
-  have hspec := (Space.finiteOpenSubspaceEquiv C S hS G.source fp.objects).property
+  have hspec := (Space.finiteOpenSubspaceEquiv C S hS G.source fp.objects).2
     fp.inclusion V (g ≫ fp.sourceHom)
   rw [← fp.pair_eq] at hspec
   obtain ⟨-, j, hpb, hjsnd⟩ := hspec
@@ -800,7 +783,7 @@ theorem containsArrow_sourcePair :
           simpa only [Category.assoc] using
             congrArg (fun k => k ≫ fp.pair.subspace.ι ≫
               pullback.snd fp.pair.toBase.hom G.source.hom) h₂
-      _ = g ≫ (arrowMap fp).hom := by rw [← arrowHom_eq]; rfl
+      _ = g ≫ (arrowMap fp).hom := rfl
 
 /-- **Stacks 04RT, containment of the unit in the translated collection, over `Z_univ`.** -/
 theorem containsUnit_targetPair :
@@ -813,11 +796,11 @@ theorem containsUnit_targetPair :
 translated pair `(t ∘ z, c(Z, i ∘ z))`, by Stacks 04PE, part (2). -/
 noncomputable def targetSection :
     (arrowSpace fp).obj ⟶ (Space.finiteOpenSubspacePresheaf C S hS G.source).toFunctor :=
-  (Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).val.symm (targetPair fp)
+  (Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).1.symm (targetPair fp)
 
 /-- The pair named by `targetSection fp` is `targetPair fp`. -/
 theorem targetSection_spec :
-    (Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).val (targetSection fp) =
+    (Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).1 (targetSection fp) =
       targetPair fp := Equiv.apply_symm_apply _ _
 
 /-- Every pair which the translated section names over a scheme of the site contains the
@@ -834,7 +817,7 @@ theorem range_targetSection_le :
   have hx : yonedaEquiv (yonedaEquiv.symm x :
       (schemeSpace V.unop).obj ⟶ (arrowSpace fp).obj) = x :=
     Equiv.apply_symm_apply _ _
-  have hspec := (Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).property
+  have hspec := (Space.finiteOpenSubspaceEquiv C S hS G.source (arrowSpace fp)).2
     (targetSection fp) V.unop (yonedaEquiv.symm x)
   rw [targetSection_spec, hx] at hspec
   obtain ⟨hb, j, hpb, hjsnd⟩ := hspec
@@ -878,7 +861,7 @@ theorem targetHom_comp_toBase (hsep : Space.IsSeparated C S hS G.source.hom)
           (Space.finiteOpenSubspacePresheaf C S hS G.source).baseMap := by
         rw [← Category.assoc, targetHom_comp_inclusion]
     _ = ((Space.finiteOpenSubspaceEquiv C S hS G.source
-            (FinitePart.arrowSpace (finitePart G hsep hft))).val
+            (FinitePart.arrowSpace (finitePart G hsep hft))).1
           (FinitePart.targetSection (finitePart G hsep hft))).toBase.hom :=
         (Space.toBase_finiteOpenSubspaceEquiv C S hS G.source
           (FinitePart.arrowSpace (finitePart G hsep hft))

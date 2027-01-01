@@ -103,7 +103,7 @@ def etaleStalkRestrictScalarsIso (t : GeometricPoint X.obj)
   haveI : PreservesColimitsOfSize.{u, u + 1} (ModuleCat.restrictScalars.{u + 1} ρ) :=
     (ModuleCat.restrictCoextendScalarsAdj.{u + 1} ρ).leftAdjoint_preservesColimits
   (preservesColimitIso (ModuleCat.restrictScalars.{u + 1} ρ)
-    ((Functor.Elements.π (geometricPointFiber B X.obj X.property t)).op ⋙ G.obj)).symm
+    ((CategoryOfElements.π (geometricPointFiber B X.obj X.property t)).op ⋙ G.obj)).symm
 
 /-- **Constructibility over a finite ring is detected after restriction of scalars.** Let
 `ρ : R →+* Λ` be a homomorphism of finite rings, `R` Noetherian, `Λ` not necessarily commutative,
@@ -179,12 +179,12 @@ theorem isConstructibleModuleSheaf_of_isConstructibleModuleSheaf_restrictScalars
         {x : X.obj | ∃ t : GeometricPoint X.obj, t.LiesOver x ∧
           ¬ IsZero (etaleStalk B X.obj X.property t
             (cokernel ((Sigma.desc fun a : {a // a ∈ s} =>
-              Sigma.ι (fun a => moduleShriekConstant.{u, 0, 0} B X Λ (U a)) a.val.as) ≫
+              Sigma.ι (fun a => moduleShriekConstant.{u, 0, 0} B X Λ (U a)) a.1.as) ≫
                 q)).obj)} := by
       intro s
       let f := (Sigma.desc fun a : {a // a ∈ s} =>
-        Sigma.ι (fun a => moduleShriekConstant.{u, 0, 0} B X Λ (U a)) a.val.as) ≫ q
-      have hsum : C (∐ fun a : {a // a ∈ s} => moduleShriekConstant.{u, 0, 0} B X Λ (U a.val.as)) :=
+        Sigma.ι (fun a => moduleShriekConstant.{u, 0, 0} B X Λ (U a)) a.1.as) ≫ q
+      have hsum : C (∐ fun a : {a // a ∈ s} => moduleShriekConstant.{u, 0, 0} B X Λ (U a.1.as)) :=
         C.prop_coproduct fun a => hgenC _ (hU _)
       have hcok : C (cokernel f) := C.prop_cokernel f hsum hF
       have h := isConstructible_setOf_exists_geometricPoint_etaleStalk_of_ring.{u, 0, u + 1} B X R
@@ -205,12 +205,12 @@ theorem isConstructibleModuleSheaf_of_isConstructibleModuleSheaf_restrictScalars
     have := hq
     obtain ⟨s, hs⟩ := exists_finset_epi_sigma_desc_of_isFG_of_isConstructible B X Λ F
       (fun a => moduleShriekConstant.{u, 0, 0} B X Λ (U a)) q hfg hcons
-    refine ⟨s.card, fun i => U (s.equivFin.symm i).val.as, fun i => hU _,
+    refine ⟨s.card, fun i => U (s.equivFin.symm i).1.as, fun i => hU _,
       (Sigma.reindex s.equivFin.symm
           (fun a : {a // a ∈ s} =>
-            moduleShriekConstant.{u, 0, 0} B X Λ (U a.val.as))).hom ≫
+            moduleShriekConstant.{u, 0, 0} B X Λ (U a.1.as))).hom ≫
         ((Sigma.desc fun a : {a // a ∈ s} =>
-          Sigma.ι (fun a => moduleShriekConstant.{u, 0, 0} B X Λ (U a)) a.val.as) ≫ q), ?_⟩
+          Sigma.ι (fun a => moduleShriekConstant.{u, 0, 0} B X Λ (U a)) a.1.as) ≫ q), ?_⟩
     have := hs
     infer_instance
   obtain ⟨n, V, hV, p, hp⟩ := key G hG

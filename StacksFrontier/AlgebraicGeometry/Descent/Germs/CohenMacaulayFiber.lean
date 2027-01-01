@@ -93,6 +93,7 @@ private lemma noetherianCohenMacaulay_iff_of_etale
   let : Algebra.Etale A B := hEtale.toAlgebra
   let : Algebra (Localization.AtPrime p) (Localization.AtPrime q) :=
     Localization.AtPrime.algebraOfLiesOver p q
+  let : Localization.AtPrime.IsLiesOverAlgebra p q := inferInstance
   let : Algebra A (Localization.AtPrime q) := inferInstance
   let : Algebra B (Localization.AtPrime q) := inferInstance
   let : IsScalarTower A B (Localization.AtPrime q) := inferInstance
@@ -203,7 +204,7 @@ private lemma noetherianCohenMacaulay_fiber_iff_of_eq
   let m : f.fiber (f x) ⟶ f.fiber y :=
     CategoryTheory.Limits.pullback.map f (Y.fromSpecResidueField (f x))
       f (Y.fromSpecResidueField y) (𝟙 X) σ (𝟙 Y) (by simp) (by
-        change Y.fromSpecResidueField (f x) =
+        show Y.fromSpecResidueField (f x) =
           Spec.map (Scheme.residueFieldCongr h.symm).hom ≫
             Y.fromSpecResidueField y
         exact (Y.residueFieldCongr_fromSpecResidueField h.symm).symm)
@@ -211,7 +212,7 @@ private lemma noetherianCohenMacaulay_fiber_iff_of_eq
     dsimp [m, σ, Scheme.Hom.fiber]
     infer_instance
   have hfst : m ≫ f.fiberι y = f.fiberι (f x) := by
-    change (CategoryTheory.Limits.pullback.map f (Y.fromSpecResidueField (f x))
+    show (CategoryTheory.Limits.pullback.map f (Y.fromSpecResidueField (f x))
       f (Y.fromSpecResidueField y) (𝟙 X) σ (𝟙 Y) _ _ :
         f.fiber (f x) ⟶ f.fiber y) ≫
         CategoryTheory.Limits.pullback.fst f (Y.fromSpecResidueField y) =
@@ -247,7 +248,7 @@ private lemma noetherianCohenMacaulay_fiber_iff_of_etale_square_at
       Spec.map (b.residueFieldMap (h' x')) ≫ V.fromSpecResidueField y :=
     (Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField b (h' x')).symm
   have hfst : f ≫ h.fiberι y = h'.fiberι (h' x') ≫ a := by
-    change (CategoryTheory.Limits.pullback.map h'
+    show (CategoryTheory.Limits.pullback.map h'
       (V'.fromSpecResidueField (h' x')) h (V.fromSpecResidueField y)
       a (Spec.map (b.residueFieldMap (h' x'))) b hcomm.symm hsecond :
         h'.fiber (h' x') ⟶ h.fiber y) ≫
@@ -352,14 +353,14 @@ private lemma representativeHasCM_iff_comp_precomp
     infer_instance
   have hx : a ⟨X.point, c.mem_source⟩ = ⟨Y.point, g.mem_source⟩ := by
     apply Subtype.ext
-    change g.source.ι ((f.hom ∣_ g.source)
+    show g.source.ι ((f.hom ∣_ g.source)
       ((f.source.ι.isoImage _).inv ⟨X.point, c.mem_source⟩)) = Y.point
     rw [← f.map_point]
     rw [← Scheme.Hom.comp_apply, morphismRestrict_ι]
-    change (((f.source.ι.isoImage _).inv ≫
+    show (((f.source.ι.isoImage _).inv ≫
       (f.hom ⁻¹ᵁ g.source).ι ≫ f.hom) ⟨X.point, c.mem_source⟩) = _
     rw [← Category.assoc, Scheme.Opens.isoImage_ι_inv_ι]
-    change f.hom (X.scheme.homOfLE _ ⟨X.point, _⟩) =
+    show f.hom (X.scheme.homOfLE _ ⟨X.point, _⟩) =
       f.hom ⟨X.point, f.mem_source⟩
     apply congrArg (fun p : f.source.toScheme ↦ f.hom p)
     apply Subtype.ext
@@ -455,7 +456,7 @@ public theorem hasCohenMacaulayFiberLocalRing_isEtaleLocalOnSourceAndTarget :
     _ ↔ HasCohenMacaulayFiberLocalRing (compG a h) :=
       (hasCohenMacaulayFiberLocalRing_iff_rep (compG a h) ca hca).symm
     _ ↔ HasCohenMacaulayFiberLocalRing (compG h' b) := by
-      change HasCohenMacaulayFiberLocalRing (MorphismOfGerms.comp a h) ↔
+      show HasCohenMacaulayFiberLocalRing (MorphismOfGerms.comp a h) ↔
         HasCohenMacaulayFiberLocalRing (MorphismOfGerms.comp h' b)
       rw [← hsq]
     _ ↔ representativeHasCM cb :=

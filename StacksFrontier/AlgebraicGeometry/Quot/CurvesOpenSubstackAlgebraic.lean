@@ -66,23 +66,23 @@ private theorem exists_isOpenCurvesLocus_open_over {P : ObjectProperty (CurveFam
     (E : CurveFamily B hZ ≌ 𝒳.val.val.obj)
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ)
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom) :
-    ∃ V : BigFppfOver B U.left.obj U.left.property,
+    ∃ V : BigFppfOver B U.left.1 U.left.2,
       IsOpenImmersion (B.inclusion.map V.hom) ∧
-      ∀ T : BigFppfOver B U.left.obj U.left.property,
+      ∀ T : BigFppfOver B U.left.1 U.left.2,
         P (E.inverse.obj (y.obj T)) ↔ Nonempty (T ⟶ V) := by
   classical
-  let T₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
+  let T₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
   let G := E.inverse.obj (y.obj T₀)
   obtain ⟨W, hW, hWchar⟩ := hP G
   obtain ⟨V, j, hj, e, he⟩ := openSubspace_yoneda_representation B
     integerBase hZ G.base W hW
   let β := curveFamilyBaseIsoAt B hZ 𝒳 E hE U y hy
   let j' : V ⟶ U := j ≫ β.hom
-  let V' : BigFppfOver B U.left.obj U.left.property := Over.mk j'.left
+  let V' : BigFppfOver B U.left.1 U.left.2 := Over.mk j'.left
   have hj' : IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map j') := by
-    change IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map (j ≫ β.hom))
+    show IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map (j ≫ β.hom))
     rw [Functor.map_comp]
     have : IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map j) := hj
     infer_instance
@@ -128,17 +128,17 @@ def curvesOpenSubstackOfIsOpenCurvesLocus {P : ObjectProperty (CurveFamily B hZ)
         Stack.AlgebraicStacks.IsOpenImmersion B integerBase hZ
           (Stack.fullSubcategoryInclusion 𝒳 Q hQ) := by
     have hlocal : ∀ (U : BigFppfOver B integerBase hZ)
-        (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+        (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
         (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom),
-        IsAlgebraicSpace B U.left.obj U.left.property
+        IsAlgebraicSpace B U.left.1 U.left.2
           (propertyPresheaf.{u} (fun T => Q (y.obj T)) (fun f => hpre (y.map f))) := by
       intro U y hy
       obtain ⟨V, hV, hchar⟩ := exists_isOpenCurvesLocus_open_over B hZ hP 𝒳 E hE U y hy
       let e := propertyPresheafIsoYoneda.{u} (fun T => Q (y.obj T))
         (fun f => hpre (y.map f)) V hchar
-        (subsingleton_hom_of_openOver B U.left.obj U.left.property V hV)
-      exact isAlgebraicSpace_of_iso B U.left.obj U.left.property e
-        (isAlgebraicSpace_yoneda B U.left.obj U.left.property V)
+        (subsingleton_hom_of_openOver B U.left.1 U.left.2 V hV)
+      exact isAlgebraicSpace_of_iso B U.left.1 U.left.2 e
+        (isAlgebraicSpace_yoneda B U.left.1 U.left.2 V)
     let hQ := fullSubcategory_isAlgebraicStack_of_local_representability
       B integerBase hZ 𝒳 Q hpre hlocal
     refine ⟨hQ, ?_⟩
@@ -162,7 +162,7 @@ def curvesOpenSubstackOfIsOpenCurvesLocus {P : ObjectProperty (CurveFamily B hZ)
       let e : F ≅ R := presheafIsoOfEquivalenceOver hp F R (Classical.choice heF) eQ
       let eV := propertyPresheafIsoYoneda.{u} (fun T => Q (y.obj T))
         (fun f => hpre (y.map f)) V hchar
-        (subsingleton_hom_of_openOver B U.left.obj U.left.property V hV)
+        (subsingleton_hom_of_openOver B U.left.1 U.left.2 V hV)
       exact algebraicSpaceMap_open_of_yonedaIso B hZ U F hF V hV (e ≪≫ eV)
   let hQ := Classical.choose hOpen
   have hopen := Classical.choose_spec hOpen
@@ -177,8 +177,8 @@ theorem curvesOpenSubstackOfIsOpenCurvesLocus_property_iff
     (𝒳 : Stack.AlgebraicStacks.{u, w} B integerBase hZ)
     (E : CurveFamily B hZ ≌ 𝒳.val.val.obj)
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ) (F : CurveFamily B hZ) :
-    (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hP 𝒳 E hE).val.property (E.functor.obj F) ↔ P F :=
-  (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hP 𝒳 E hE).property F
+    (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hP 𝒳 E hE).1.property (E.functor.obj F) ↔ P F :=
+  (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hP 𝒳 E hE).2 F
 
 /-- The membership in the open substack cut out by `P` of an arbitrary object of `𝒳`: the
 family of curves attached to it by the inverse equivalence has `P`. -/
@@ -187,9 +187,9 @@ theorem curvesOpenSubstackOfIsOpenCurvesLocus_property_iff_inverse
     (𝒳 : Stack.AlgebraicStacks.{u, w} B integerBase hZ)
     (E : CurveFamily B hZ ≌ 𝒳.val.val.obj)
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ) (x : 𝒳.val.val.obj) :
-    (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hP 𝒳 E hE).val.property x ↔
+    (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hP 𝒳 E hE).1.property x ↔
       P (E.inverse.obj x) := by
-  have := (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hP 𝒳 E hE).val.strictlyFull
+  have := (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hP 𝒳 E hE).1.strictlyFull
   rw [← curvesOpenSubstackOfIsOpenCurvesLocus_property_iff B hZ hP 𝒳 E hE]
   exact ⟨ObjectProperty.prop_of_iso _ (E.counitIso.app x).symm,
     ObjectProperty.prop_of_iso _ (E.counitIso.app x)⟩
@@ -202,8 +202,8 @@ theorem curvesOpenSubstackOfIsOpenCurvesLocus_mono
     (𝒳 : Stack.AlgebraicStacks.{u, w} B integerBase hZ)
     (E : CurveFamily B hZ ≌ 𝒳.val.val.obj)
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ) :
-    (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hP 𝒳 E hE).val.property ≤
-      (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hQ 𝒳 E hE).val.property := by
+    (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hP 𝒳 E hE).1.property ≤
+      (curvesOpenSubstackOfIsOpenCurvesLocus B hZ hQ 𝒳 E hE).1.property := by
   intro x hx
   rw [curvesOpenSubstackOfIsOpenCurvesLocus_property_iff_inverse] at hx ⊢
   exact hPQ _ hx

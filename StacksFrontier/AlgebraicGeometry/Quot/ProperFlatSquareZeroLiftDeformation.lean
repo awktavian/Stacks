@@ -86,7 +86,7 @@ abbrev baseSubspace := squareZeroSubspace B S hS i hi
 
 /-- The structure morphism `X ⟶ T` of `x`, read into the closed subspace `T ⊆ T'`. -/
 def specialMap :
-    x.obj.obj.left ⟶ (⟨(baseSubspace i hi).val.toFunctor, (baseSubspace i hi).property.1⟩ :
+    x.obj.obj.left ⟶ (⟨(baseSubspace i hi).1.toFunctor, (baseSubspace i hi).2.1⟩ :
       AlgebraicSpaces B S hS) :=
   commaHomAsSpaceMap x.obj.obj ≫ (schemeSpaceFunctor B S hS).map (eqToHom hx) ≫
     (rangeSpaceIso B S hS i hi.1).hom
@@ -112,17 +112,17 @@ private theorem comp_eqToHom_symm_comp_eqToHom {C : Type*} [Category C] {a b c d
 
 /-- The base of a lift is `T'`. -/
 theorem Lift.base_eq (y : Lift i x hx) :
-    (cartesianProperFlatProjection B S hS).obj y.val.right = T' :=
-  congrArg Comma.right y.property
+    (cartesianProperFlatProjection B S hS).obj y.1.right = T' :=
+  congrArg Comma.right y.2
 
 /-- The arrow of a lift lies over `i`. -/
 theorem Lift.map_hom_eq (y : Lift i x hx) :
-    (cartesianProperFlatProjection B S hS).map y.val.hom ≫ eqToHom y.base_eq = eqToHom hx ≫ i :=
-  under_hom_eq y.property
+    (cartesianProperFlatProjection B S hS).map y.1.hom ≫ eqToHom y.base_eq = eqToHom hx ≫ i :=
+  under_hom_eq y.2
 
 /-- The comma morphism underlying the arrow of a lift. -/
-abbrev Lift.arrow (y : Lift i x hx) : x.obj.obj ⟶ y.val.right.obj.obj :=
-  y.val.hom.hom.hom
+abbrev Lift.arrow (y : Lift i x hx) : x.obj.obj ⟶ y.1.right.obj.obj :=
+  y.1.hom.hom.hom
 
 /-- The base component of the arrow of a lift is `i`, up to the identifications of its
 endpoints with `T` and `T'`. -/
@@ -132,8 +132,8 @@ theorem Lift.arrow_right (y : Lift i x hx) :
   rfl
 
 /-- The structure morphism `X' ⟶ T'` of a lift. -/
-def Lift.structureMap (y : Lift i x hx) : y.val.right.obj.obj.left ⟶ ambient (T' := T') :=
-  commaHomAsSpaceMap y.val.right.obj.obj ≫ (schemeSpaceFunctor B S hS).map (eqToHom y.base_eq)
+def Lift.structureMap (y : Lift i x hx) : y.1.right.obj.obj.left ⟶ ambient (T' := T') :=
+  commaHomAsSpaceMap y.1.right.obj.obj ≫ (schemeSpaceFunctor B S hS).map (eqToHom y.base_eq)
 
 /-- Re-reading the base of a family along an equality of objects keeps it flat. -/
 theorem isFlat_commaHomAsSpaceMap_comp_eqToHom
@@ -149,23 +149,22 @@ theorem isFlat_commaHomAsSpaceMap_comp_eqToHom
 
 /-- The structure morphism `X' ⟶ T'` of a lift is flat over `T'`. -/
 theorem Lift.isFlat_structureMap (y : Lift i x hx) : IsFlat B S hS y.structureMap.hom :=
-  isFlat_commaHomAsSpaceMap_comp_eqToHom y.base_eq y.val.right.obj.property.2.1
+  isFlat_commaHomAsSpaceMap_comp_eqToHom y.base_eq y.1.right.obj.property.2.1
 
 /-- The arrow of a lift is strongly cartesian over the base. -/
 theorem Lift.isStronglyCartesian_arrow (y : Lift i x hx) :
     (spacesProjection B S hS).IsStronglyCartesian y.arrow.right y.arrow :=
-  y.val.hom.property
+  y.1.hom.property
 
 variable (i hi x hx) in
 /-- The identification of the space represented by the base of `x` with `T ⊆ T'`. -/
 def specialBaseIso :
-    schemeSpace x.obj.obj.right ≅ (⟨(baseSubspace i hi).val.toFunctor,
-        (baseSubspace i hi).property.1⟩ :
+    schemeSpace x.obj.obj.right ≅ (⟨(baseSubspace i hi).1.toFunctor, (baseSubspace i hi).2.1⟩ :
       AlgebraicSpaces B S hS) :=
   (schemeSpaceFunctor B S hS).mapIso (eqToIso hx) ≪≫ rangeSpaceIso B S hS i hi.1
 
 /-- The identification of the space represented by the base of a lift with `T'`. -/
-def Lift.baseIso (y : Lift i x hx) : schemeSpace y.val.right.obj.obj.right ≅ ambient (T' := T') :=
+def Lift.baseIso (y : Lift i x hx) : schemeSpace y.1.right.obj.obj.right ≅ ambient (T' := T') :=
   (schemeSpaceFunctor B S hS).mapIso (eqToIso y.base_eq)
 
 /-- The identification of `T` with the range of `i`, followed by the inclusion into `T'`, is `i`,
@@ -186,10 +185,10 @@ theorem Lift.isPullback (y : Lift i x hx) :
     y.baseIso (by simp) (by rw [Iso.refl_hom, Category.id_comp]; rfl)
     (by rw [Iso.refl_hom, Category.id_comp]; rfl) ?_
   apply ObjectProperty.hom_ext
-  change _ = yoneda.map (eqToHom hx) ≫ (rangeSpaceIso B S hS i hi.1).hom.hom ≫
+  show _ = yoneda.map (eqToHom hx) ≫ (rangeSpaceIso B S hS i hi.1).hom.hom ≫
     (subspaceInclusion B S hS ambient (baseSubspace i hi)).hom
   rw [eqToHom_comp_rangeSpaceIso_comp_subspaceInclusion (hi := hi)]
-  change yoneda.map y.arrow.right ≫ yoneda.map (eqToHom y.base_eq) = yoneda.map (eqToHom hx ≫ i)
+  show yoneda.map y.arrow.right ≫ yoneda.map (eqToHom y.base_eq) = yoneda.map (eqToHom hx ≫ i)
   rw [y.arrow_right]
   exact (Functor.map_comp yoneda _ _).symm.trans
     (congrArg yoneda.map (comp_eqToHom_symm_comp_eqToHom _ _ _))
@@ -199,7 +198,7 @@ theorem Lift.isPullback (y : Lift i x hx) :
 `T'` in the sense of Stacks 0D17. -/
 def Lift.deformation (hi : IsSquareZeroClosedImmersion B S hS i) (y : Lift i x hx) :
     FlatThickeningDeformation.Deformation (specialMap i hi x hx) where
-  X' := y.val.right.obj.obj.left
+  X' := y.1.right.obj.obj.left
   f' := y.structureMap
   flat := y.isFlat_structureMap
   i := y.arrow.left
@@ -219,8 +218,8 @@ abbrev liftBaseFunctor : Lift i x hx ⥤ BigFppfOver B S hS :=
 
 /-- The arrows of two lifts are related by a morphism of lifts. -/
 theorem Lift.arrow_comp {y y' : Lift i x hx} (g : y ⟶ y') :
-    y.arrow ≫ g.val.right.hom.hom = y'.arrow :=
-  congrArg (fun φ => φ.hom.hom) (Under.w g.val)
+    y.arrow ≫ g.1.right.hom.hom = y'.arrow :=
+  congrArg (fun φ => φ.hom.hom) (Under.w g.1)
 
 /-- A morphism under `c` lying over an identity of `Under (q.obj c)` lies over the identity of
 the base, after identifying the two bases. -/
@@ -237,20 +236,20 @@ private theorem map_right_of_isHomLift_id {C D : Type*} [Category C] [Category D
 
 /-- A morphism of lifts lies over the identity of `T'`. -/
 theorem Lift.base_map {y y' : Lift i x hx} (g : y ⟶ y') :
-    (cartesianProperFlatProjection B S hS).map g.val.right ≫ eqToHom y'.base_eq =
+    (cartesianProperFlatProjection B S hS).map g.1.right ≫ eqToHom y'.base_eq =
       eqToHom y.base_eq :=
-  have := g.property
-  map_right_of_isHomLift_id _ y.property y'.property g.val
+  have := g.2
+  map_right_of_isHomLift_id _ y.2 y'.2 g.1
 
 /-- A morphism of lifts commutes with the structure morphisms to `T'`. -/
 theorem Lift.map_comp_structureMap {y y' : Lift i x hx} (g : y ⟶ y') :
     (liftSpaceFunctor i x hx).map g ≫ y'.structureMap = y.structureMap := by
   apply ObjectProperty.hom_ext
-  change g.val.right.hom.hom.left.hom ≫ y'.val.right.obj.obj.hom ≫ yoneda.map (eqToHom y'.base_eq) =
-    y.val.right.obj.obj.hom ≫ yoneda.map (eqToHom y.base_eq)
+  show g.1.right.hom.hom.left.hom ≫ y'.1.right.obj.obj.hom ≫ yoneda.map (eqToHom y'.base_eq) =
+    y.1.right.obj.obj.hom ≫ yoneda.map (eqToHom y.base_eq)
   rw [← Category.assoc]
-  refine (congrArg (· ≫ yoneda.map (eqToHom y'.base_eq)) g.val.right.hom.hom.w).trans ?_
-  refine (Category.assoc _ _ _).trans (congrArg (y.val.right.obj.obj.hom ≫ ·) ?_)
+  refine (congrArg (· ≫ yoneda.map (eqToHom y'.base_eq)) g.1.right.hom.hom.w).trans ?_
+  refine (Category.assoc _ _ _).trans (congrArg (y.1.right.obj.obj.hom ≫ ·) ?_)
   exact (Functor.map_comp yoneda _ _).symm.trans (congrArg yoneda.map (Lift.base_map g))
 
 /-- **An isomorphism of lifts is an isomorphism of their deformations.** -/
@@ -290,15 +289,15 @@ private theorem comp_eqToHom_trans_eqToHom {C : Type*} [Category C] {a b c d : C
 
 /-- The isomorphism of families underlying an isomorphism of the deformations of two lifts. -/
 def Lift.commaIsoOfDeformation {y y' : Lift i x hx} (d : y.deformation hi ⟶ y'.deformation hi) :
-    y.val.right.obj.obj ≅ y'.val.right.obj.obj :=
+    y.1.right.obj.obj ≅ y'.1.right.obj.obj :=
   Comma.isoMk d.hom (eqToIso (y.base_eq.trans y'.base_eq.symm))
-    (comp_eq_comp_map_eqToHom_trans yoneda d.hom.hom.hom y'.val.right.obj.obj.hom
-      y.val.right.obj.obj.hom y.base_eq y'.base_eq (congrArg (fun φ => φ.hom) d.hom_f'))
+    (comp_eq_comp_map_eqToHom_trans yoneda d.hom.hom.hom y'.1.right.obj.obj.hom
+      y.1.right.obj.obj.hom y.base_eq y'.base_eq (congrArg (fun φ => φ.hom) d.hom_f'))
 
 /-- The comma isomorphism of `Lift.commaIsoOfDeformation` is a morphism of
 `Spaces'_{fp, flat, proper}`: as an isomorphism it is strongly cartesian. -/
 def Lift.familyHomOfDeformation {y y' : Lift i x hx} (d : y.deformation hi ⟶ y'.deformation hi) :
-    y.val.right ⟶ y'.val.right :=
+    y.1.right ⟶ y'.1.right :=
   ⟨ObjectProperty.homMk (Lift.commaIsoOfDeformation d).hom, by
     change (spacesProjection B S hS).IsStronglyCartesian
       ((spacesProjection B S hS).map (Lift.commaIsoOfDeformation d).hom)
@@ -316,7 +315,7 @@ def Lift.homOfDeformation {y y' : Lift i x hx} (d : y.deformation hi ⟶ y'.defo
     · change y.arrow.right ≫ eqToHom (y.base_eq.trans y'.base_eq.symm) = y'.arrow.right
       rw [Lift.arrow_right, Lift.arrow_right]
       exact comp_eqToHom_trans_eqToHom (eqToHom hx ≫ i) y.base_eq y'.base_eq), by
-    refine isHomLift_id_of_map_right _ y.property y'.property _ ?_
+    refine isHomLift_id_of_map_right _ y.2 y'.2 _ ?_
     change eqToHom (y.base_eq.trans y'.base_eq.symm) ≫ eqToHom y'.base_eq = eqToHom y.base_eq
     rw [eqToHom_trans]⟩
 
@@ -332,11 +331,11 @@ theorem Lift.nonempty_iso_iff {y y' : Lift i x hx} :
     apply (ObjectProperty.ι _).map_injective
     apply Comma.hom_ext
   · exact congrArg (fun φ => φ.hom.hom) (IsIso.hom_inv_id d)
-  · change eqToHom (y.base_eq.trans y'.base_eq.symm) ≫
+  · show eqToHom (y.base_eq.trans y'.base_eq.symm) ≫
       eqToHom (y'.base_eq.trans y.base_eq.symm) = 𝟙 _
     exact (eqToHom_trans _ _).trans (eqToHom_refl _ _)
   · exact congrArg (fun φ => φ.hom.hom) (IsIso.inv_hom_id d)
-  · change eqToHom (y'.base_eq.trans y.base_eq.symm) ≫
+  · show eqToHom (y'.base_eq.trans y.base_eq.symm) ≫
       eqToHom (y.base_eq.trans y'.base_eq.symm) = 𝟙 _
     exact (eqToHom_trans _ _).trans (eqToHom_refl _ _)
 
@@ -363,13 +362,6 @@ theorem liftClassesToDeformationClasses_injective :
   exact Quotient.sound (Lift.nonempty_iso_iff.2 (Quotient.exact h))
 
 /-! ### Every flat deformation comes from a lift -/
-
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_ProperFlatSquareZeroLiftDeformation
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
 
 /-- **A cartesian square of families is a strongly cartesian morphism** (the converse of
 `AlgebraicGeometry.isPullback_commaHomAsSpaceMap_of_isStronglyCartesian`, Stacks 04U9). -/
@@ -400,17 +392,17 @@ theorem isStronglyCartesian_of_isPullback_commaHomAsSpaceMap
 variable (D : FlatThickeningDeformation.Deformation (specialMap i hi x hx))
 
 /-- The closed fibre `f'⁻¹(T) ⊆ X'` of a flat deformation. -/
-abbrev Deformation.fibre : ClosedSubspaces B S hS D.X'.obj :=
+abbrev Deformation.fibre : ClosedSubspaces B S hS D.X'.1 :=
   preimageSubspace B S hS D.f' (baseSubspace i hi)
 
 /-- **The special fibre of a flat deformation is the space it deforms**, on presheaves. -/
-def Deformation.fibreIsoPresheaf : x.obj.obj.left.obj ≅ (Deformation.fibre D).val.toFunctor :=
+def Deformation.fibreIsoPresheaf : x.obj.obj.left.obj ≅ (Deformation.fibre D).1.toFunctor :=
   (AlgebraicSpaces.isPullback_hom B S hS D.isPullback).isoIsPullback _ _
     (isPullback_preimageSubspace B S hS D.f' (baseSubspace i hi))
 
 /-- The special fibre of a flat deformation is the space it deforms. -/
 def Deformation.fibreIso :
-    x.obj.obj.left ≅ (⟨(Deformation.fibre D).val.toFunctor, (Deformation.fibre D).property.1⟩ :
+    x.obj.obj.left ≅ (⟨(Deformation.fibre D).1.toFunctor, (Deformation.fibre D).2.1⟩ :
       AlgebraicSpaces B S hS) :=
   (ObjectProperty.fullyFaithfulι _).preimageIso (Deformation.fibreIsoPresheaf D)
 
@@ -428,9 +420,9 @@ def Deformation.cartesianFiniteOrder : CartesianFiniteOrderDeformation B S hS wh
   X' := D.X'
   Y' := ambient (T' := T')
   B' := ambient (T' := T')
-  X := (Deformation.fibre D).val
-  Y := (baseSubspace i hi).val
-  B := (baseSubspace i hi).val
+  X := (Deformation.fibre D).1
+  Y := (baseSubspace i hi).1
+  B := (baseSubspace i hi).1
   base_finiteOrder :=
     (isFirstOrderThickening_squareZeroSubspace B S hS i hi).isFiniteOrderThickening
   source_thickening :=
@@ -498,7 +490,7 @@ theorem specialMap_comp_subspaceInclusion :
     specialMap i hi x hx ≫ subspaceInclusion B S hS ambient (baseSubspace i hi) =
       commaHomAsSpaceMap x.obj.obj ≫ (schemeSpaceFunctor B S hS).map (eqToHom hx ≫ i) := by
   apply ObjectProperty.hom_ext
-  change x.obj.obj.hom ≫ yoneda.map (eqToHom hx) ≫ (rangeSpaceIso B S hS i hi.1).hom.hom ≫
+  show x.obj.obj.hom ≫ yoneda.map (eqToHom hx) ≫ (rangeSpaceIso B S hS i hi.1).hom.hom ≫
     (subspaceInclusion B S hS ambient (baseSubspace i hi)).hom = x.obj.obj.hom ≫
       yoneda.map (eqToHom hx ≫ i)
   exact congrArg (x.obj.obj.hom ≫ ·) (eqToHom_comp_rangeSpaceIso_comp_subspaceInclusion (hi := hi))

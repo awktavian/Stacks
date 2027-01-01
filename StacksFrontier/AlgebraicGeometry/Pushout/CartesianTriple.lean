@@ -132,8 +132,8 @@ abbrev EtaleCartesianTriple (s : PushoutAlongClosedImmersionAndIntegralSituation
 `AlgebraicGeometry.CartesianTripleHom` of the underlying cartesian diagrams. -/
 instance (s : PushoutAlongClosedImmersionAndIntegralSituation.{u}) :
     Category (FlatCartesianTriple s) where
-  Hom d e := CartesianTripleHom d.val e.val
-  id d := CartesianTripleHom.id d.val
+  Hom d e := CartesianTripleHom d.1 e.1
+  id d := CartesianTripleHom.id d.1
   comp a b := CartesianTripleHom.comp a b
   id_comp a := by
     apply CartesianTripleHom.ext <;> simp [CartesianTripleHom.comp, CartesianTripleHom.id]
@@ -146,8 +146,8 @@ instance (s : PushoutAlongClosedImmersionAndIntegralSituation.{u}) :
 `AlgebraicGeometry.CartesianTripleHom` of the underlying cartesian diagrams. -/
 instance (s : PushoutAlongClosedImmersionAndIntegralSituation.{u}) :
     Category (EtaleCartesianTriple s) where
-  Hom d e := CartesianTripleHom d.val e.val
-  id d := CartesianTripleHom.id d.val
+  Hom d e := CartesianTripleHom d.1 e.1
+  id d := CartesianTripleHom.id d.1
   comp a b := CartesianTripleHom.comp a b
   id_comp a := by
     apply CartesianTripleHom.ext <;> simp [CartesianTripleHom.comp, CartesianTripleHom.id]
@@ -300,11 +300,11 @@ theorem triplePushoutMap_comp {d e k : CartesianDiagram s} (m : CartesianTripleH
 pushout of the base situation. -/
 noncomputable def flatTripleToOver (s : PushoutAlongClosedImmersionAndIntegralSituation.{u}) :
     FlatCartesianTriple s ⥤ Over (pushoutScheme s) where
-  obj d := Over.mk (pushoutMap s d.val)
+  obj d := Over.mk (pushoutMap s d.1)
   map {d e} m := Over.homMk (triplePushoutMap m) (triplePushoutMap_comp_pushoutMap m)
   map_id d := by
     ext
-    exact triplePushoutMap_id d.val
+    exact triplePushoutMap_id d.1
   map_comp m n := by
     ext
     exact triplePushoutMap_comp m n
@@ -313,11 +313,11 @@ noncomputable def flatTripleToOver (s : PushoutAlongClosedImmersionAndIntegralSi
 pushout of the base situation. -/
 noncomputable def etaleTripleToOver (s : PushoutAlongClosedImmersionAndIntegralSituation.{u}) :
     EtaleCartesianTriple s ⥤ Over (pushoutScheme s) where
-  obj d := Over.mk (pushoutMap s d.val)
+  obj d := Over.mk (pushoutMap s d.1)
   map {d e} m := Over.homMk (triplePushoutMap m) (triplePushoutMap_comp_pushoutMap m)
   map_id d := by
     ext
-    exact triplePushoutMap_id d.val
+    exact triplePushoutMap_id d.1
   map_comp m n := by
     ext
     exact triplePushoutMap_comp m n

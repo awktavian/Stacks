@@ -3,7 +3,6 @@ module
 public import StacksFrontier.AlgebraicGeometry.Descent.Scheme.DescendedScheme
 public import StacksFrontier.AlgebraicGeometry.Descent.Scheme.InvariantOpenFromBase
 public import StacksFrontier.AlgebraicGeometry.Descent.Scheme.PullbackSquare
-public import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
 # Effective descent of affine morphisms reduces to an affine base

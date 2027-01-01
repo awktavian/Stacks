@@ -19,7 +19,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SubspacePreimage
 public import StacksFrontier.AlgebraicGeometry.Spaces.Support.CompatibleEtaleCharts
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 public import StacksFrontier.AlgebraicGeometry.Spaces.Syntomic
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Smooth morphisms of algebraic spaces, and the smooth locus
@@ -180,7 +179,7 @@ theorem smoothAt_iff_smoothAt_of_isPullback {X Y Y' X' : Scheme.{u}} {f : X ⟶ 
     InfinitesimalLifting.SmoothAt f' x' ↔ InfinitesimalLifting.SmoothAt f (g' x') := by
   have : LocallyOfFinitePresentation f' :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback sq inferInstance
-  change Stacks.SmoothAtJacobian.Condition1 f' x' ↔
+  show Stacks.SmoothAtJacobian.Condition1 f' x' ↔
     Stacks.SmoothAtJacobian.Condition1 f (g' x')
   rw [Stacks.SmoothAtJacobian.condition1_iff_mem_smoothLocus f' x',
     Stacks.SmoothAtJacobian.condition1_iff_mem_smoothLocus f (g' x'),
@@ -224,8 +223,8 @@ private theorem exists_opens_locallyOfFinitePresentation_of_smoothAt
   refine ⟨I, ⟨⟨x', hxW⟩, rfl⟩, ?_⟩
   have hIsurj : Surjective (h ∣_ I) := by
     refine (surjective_iff (h ∣_ I)).2 fun y ↦ ?_
-    obtain ⟨w, hw⟩ := y.property
-    have hwI : h w ∈ I := by rw [hw]; exact y.property
+    obtain ⟨w, hw⟩ := y.2
+    have hwI : h w ∈ I := by rw [hw]; exact y.2
     exact ⟨⟨w, hwI⟩, Subtype.ext ((morphismRestrict_base_coe h I ⟨w, hwI⟩).trans hw)⟩
   have : Flat (h ∣_ I) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
@@ -347,17 +346,17 @@ theorem isOpen_setOf_isSmoothAt (hX : IsAlgebraicSpace B S hS X) (f : X ⟶ Y) :
   have hEq : {x : points B S hS X | IsSmoothAt B S hS f x} =
       ⋃ V : {V : Subfunctor X //
           IsOpenSubspace B S hS V ∧ IsSmooth B S hS (V.ι ≫ f)},
-        Set.range (pointsMap B S hS V.val.toFunctor V.val.ι) := by
+        Set.range (pointsMap B S hS V.1.toFunctor V.1.ι) := by
     ext x
     refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
     · obtain ⟨V, hV, p, hp, hVf⟩ := hx
       exact Set.mem_iUnion.mpr ⟨⟨V, hV, hVf⟩, ⟨p, hp⟩⟩
     · obtain ⟨V, p, hp⟩ := Set.mem_iUnion.mp hx
-      exact ⟨V.val, V.property.1, p, hp, V.property.2⟩
+      exact ⟨V.1, V.2.1, p, hp, V.2.2⟩
   rw [hEq]
   refine isOpen_iUnion fun V ↦ ?_
-  rw [← openSubspacesOrderIso_apply B S hS X hX ⟨V.val, V.property.1⟩]
-  exact (openSubspacesOrderIso B S hS X hX ⟨V.val, V.property.1⟩).is_open'
+  rw [← openSubspacesOrderIso_apply B S hS X hX ⟨V.1, V.2.1⟩]
+  exact (openSubspacesOrderIso B S hS X hX ⟨V.1, V.2.1⟩).2
 
 /-- The smooth locus of a morphism of algebraic spaces over `S` is an open subspace on which
 the morphism is smooth.
@@ -477,8 +476,8 @@ private theorem isSmoothAt_of_isSmoothAt_of_isPullback_of_flat_lfp (sq : IsPullb
     (hyp : (IsLocallyOfFinitePresentation B S hS f.hom ∧
         (IsFlat B S hS f.hom ∨ IsFlat B S hS g.hom)) ∨
       (IsFlat B S hS g.hom ∧ IsLocallyOfFinitePresentation B S hS g.hom))
-    (x' : points B S hS X₁.obj) (hx' : IsSmoothAt B S hS f'.hom x') :
-    IsSmoothAt B S hS f.hom (pointsMap B S hS X₁.obj g'.hom x') := by
+    (x' : points B S hS X₁.1) (hx' : IsSmoothAt B S hS f'.hom x') :
+    IsSmoothAt B S hS f.hom (pointsMap B S hS X₁.1 g'.hom x') := by
   let T := BigFppfOver.toScheme B S hS
   have _ : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) T).IsStableUnderComposition :=
@@ -500,7 +499,7 @@ private theorem isSmoothAt_of_isSmoothAt_of_isPullback_of_flat_lfp (sq : IsPullb
   -- the comparison of the given cartesian square with the chosen fibre product
   let eAs : X₁ ≅ AlgebraicSpaces.fiberProduct B S hS f g :=
     sq.isoIsPullback _ _ (AlgebraicSpaces.isPullback_fiberProduct B S hS f g)
-  let e : X₁.obj ≅ pullback f.hom g.hom :=
+  let e : X₁.1 ≅ pullback f.hom g.hom :=
     { hom := eAs.hom.hom
       inv := eAs.inv.hom
       hom_inv_id := congrArg (fun k => k.hom) eAs.hom_inv_id
@@ -535,12 +534,12 @@ private theorem isSmoothAt_of_isSmoothAt_of_isPullback_of_flat_lfp (sq : IsPullb
     isAlgebraicSpace_pullback B S hS f.hom g.hom X₀.property Y₁.property Y₀.property
   obtain ⟨z, hz⟩ :=
     (surjective_iff_surjective_pointsMap B S hS (pullback f.hom g.hom) hPull U' c).mp hcSurj
-      (pointsMap B S hS X₁.obj e.hom x')
+      (pointsMap B S hS X₁.1 e.hom x')
   obtain ⟨r, rfl⟩ := Quot.exists_rep z
   have hz' : pointsMap B S hS (yoneda.obj U') c (r.class B S hS (yoneda.obj U')) =
-      pointsMap B S hS X₁.obj e.hom x' := hz
+      pointsMap B S hS X₁.1 e.hom x' := hz
   -- the two pointed charts
-  let chartF : EtaleChartAtPoint B S hS f.hom (pointsMap B S hS X₁.obj g'.hom x') :=
+  let chartF : EtaleChartAtPoint B S hS f.hom (pointsMap B S hS X₁.1 g'.hom x') :=
     { U := U
       V := V
       a := a ≫ pullback.snd v f.hom
@@ -562,9 +561,9 @@ private theorem isSmoothAt_of_isSmoothAt_of_isPullback_of_flat_lfp (sq : IsPullb
             pointsMap B S hS (pullback f.hom g.hom) (pullback.fst f.hom g.hom)
               (pointsMap B S hS (yoneda.obj U') c (r.class B S hS (yoneda.obj U'))) := rfl
         have h₃ : pointsMap B S hS (pullback f.hom g.hom) (pullback.fst f.hom g.hom)
-            (pointsMap B S hS X₁.obj e.hom x') =
-            pointsMap B S hS X₁.obj (e.hom ≫ pullback.fst f.hom g.hom) x' :=
-          (congrFun (pointsMap_comp B S hS X₁.obj e.hom (pullback.fst f.hom g.hom)) x').symm
+            (pointsMap B S hS X₁.1 e.hom x') =
+            pointsMap B S hS X₁.1 (e.hom ≫ pullback.fst f.hom g.hom) x' :=
+          (congrFun (pointsMap_comp B S hS X₁.1 e.hom (pullback.fst f.hom g.hom)) x').symm
         rw [h₁, ← hcX, h₂, hz', h₃, heFst] }
   let chartF' : EtaleChartAtPoint B S hS f'.hom x' :=
     { U := U'
@@ -583,12 +582,12 @@ private theorem isSmoothAt_of_isSmoothAt_of_isPullback_of_flat_lfp (sq : IsPullb
             pointsMap B S hS (pullback f.hom g.hom) e.inv
               (pointsMap B S hS (yoneda.obj U') c (r.class B S hS (yoneda.obj U'))) := rfl
         have h₂ : pointsMap B S hS (pullback f.hom g.hom) e.inv
-            (pointsMap B S hS X₁.obj e.hom x') =
-            pointsMap B S hS X₁.obj (e.hom ≫ e.inv) x' :=
-          (congrFun (pointsMap_comp B S hS X₁.obj e.hom e.inv) x').symm
+            (pointsMap B S hS X₁.1 e.hom x') =
+            pointsMap B S hS X₁.1 (e.hom ≫ e.inv) x' :=
+          (congrFun (pointsMap_comp B S hS X₁.1 e.hom e.inv) x').symm
         rw [h₁, hz', h₂, e.hom_inv_id, pointsMap_id, id_eq] }
   have hsource : chartF.sourcePoint B S hS = T.map pU (chartF'.sourcePoint B S hS) := by
-    change (T.map (r.value ≫ pU)) (IsLocalRing.closedPoint r.carrier) =
+    show (T.map (r.value ≫ pU)) (IsLocalRing.closedPoint r.carrier) =
       T.map pU ((T.map r.value) (IsLocalRing.closedPoint r.carrier))
     rw [Functor.map_comp]
     exact Scheme.Hom.comp_apply _ _ _
@@ -645,8 +644,8 @@ private theorem isSmoothAt_of_isSmoothAt_of_isPullback (sq : IsPullback g' f' f 
     (hgflat : IsFlat B S hS g.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom ∨
       IsLocallyOfFinitePresentation B S hS g.hom)
-    (x' : points B S hS X₁.obj) (hx' : IsSmoothAt B S hS f'.hom x') :
-    IsSmoothAt B S hS f.hom (pointsMap B S hS X₁.obj g'.hom x') :=
+    (x' : points B S hS X₁.1) (hx' : IsSmoothAt B S hS f'.hom x') :
+    IsSmoothAt B S hS f.hom (pointsMap B S hS X₁.1 g'.hom x') :=
   isSmoothAt_of_isSmoothAt_of_isPullback_of_flat_lfp B S hS sq
     (hlfp.elim (fun h => Or.inl ⟨h, Or.inr hgflat⟩) (fun h => Or.inr ⟨hgflat, h⟩)) x' hx'
 
@@ -720,15 +719,15 @@ private theorem maximalSmoothOpen_le_preimage (sq : IsPullback g' f' f g)
         = pointsMap B S hS V.toFunctor (Subfunctor.homOfLe hVW ≫ W.ι) xV :=
           (congrFun (pointsMap_comp B S hS V.toFunctor (Subfunctor.homOfLe hVW) W.ι) xV).symm
       _ = pointsMap B S hS V.toFunctor V.ι xV := by rw [Subfunctor.homOfLe_ι]
-      _ = pointsMap B S hS X₁.obj g'.hom (pointsMap B S hS A.toFunctor A.ι xA) := hxV
+      _ = pointsMap B S hS X₁.1 g'.hom (pointsMap B S hS A.toFunctor A.ι xA) := hxV
       _ = pointsMap B S hS A.toFunctor (A.ι ≫ g'.hom) xA :=
           (congrFun (pointsMap_comp B S hS A.toFunctor A.ι g'.hom) xA).symm
   obtain ⟨t, ht⟩ := (factorsThrough_openSubspace_iff_points B S hS X₀.property hAopen.1 W
     hWopen (A.ι ≫ g'.hom)).2 hRange
   intro Z x hx
   have he := congrArg (fun k => k.app Z ⟨x, hx⟩) ht
-  change (t.app Z ⟨x, hx⟩).val = g'.hom.app Z x at he
-  change g'.hom.app Z x ∈ W.obj Z
+  change (t.app Z ⟨x, hx⟩).1 = g'.hom.app Z x at he
+  show g'.hom.app Z x ∈ W.obj Z
   rw [← he]
   exact (t.app Z ⟨x, hx⟩).property
 
@@ -767,9 +766,9 @@ lies in it because the inverse image is the fibre product. -/
 @[ega "IV 17.7.4" "(v), special case"]
 theorem isSmoothAt_iff_isSmoothAt_of_isPullback (sq : IsPullback g' f' f g)
     (hflat : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (x' : points B S hS X₁.obj) :
+    (x' : points B S hS X₁.1) :
     IsSmoothAt B S hS f'.hom x' ↔
-      IsSmoothAt B S hS f.hom (pointsMap B S hS X₁.obj g'.hom x') := by
+      IsSmoothAt B S hS f.hom (pointsMap B S hS X₁.1 g'.hom x') := by
   refine ⟨isSmoothAt_of_isSmoothAt_of_isPullback_of_flat_lfp B S hS sq
     (Or.inl ⟨hlfp, Or.inl hflat⟩) x', ?_⟩
   rintro ⟨V, hV, v, hv, hVsm⟩

@@ -138,14 +138,14 @@ theorem exists_isLocalization_atPrime_stalk_pullback_tensorProduct
     have h : IsIso (Scheme.stalkClosedPointTo (Spec.map Φ ≫ v)) := by
       rw [hfac, Scheme.stalkClosedPointTo_fromSpecStalk]
       infer_instance
-    change IsIso (v.stalkMap ((Spec.map Φ) (IsLocalRing.closedPoint (W.presheaf.stalk w))) ≫
+    show IsIso (v.stalkMap ((Spec.map Φ) (IsLocalRing.closedPoint (W.presheaf.stalk w))) ≫
       Scheme.stalkClosedPointTo (Spec.map Φ))
     rwa [← Scheme.stalkClosedPointTo_comp]
   have : IsIso ρ := (isIso_comp_left_iff _ _).mp hρcomp
   let : Algebra P ((Spec P).presheaf.stalk q) := StructureSheaf.stalkAlgebra P q
   have hmap : CommRingCat.ofHom (algebraMap P ((Spec P).presheaf.stalk q)) ≫ ρ = Φ := by
-    change StructureSheaf.toStalk P q ≫ ρ = Φ
-    change ((Scheme.ΓSpecIso P).inv ≫ (Spec P).presheaf.germ ⊤ q trivial) ≫ ρ = Φ
+    show StructureSheaf.toStalk P q ≫ ρ = Φ
+    show ((Scheme.ΓSpecIso P).inv ≫ (Spec P).presheaf.germ ⊤ q trivial) ≫ ρ = Φ
     rw [Category.assoc, Scheme.germ_stalkClosedPointTo_Spec]
     simp
   let e : ((Spec P).presheaf.stalk q : Type u) ≃+* W.presheaf.stalk w :=
@@ -153,7 +153,7 @@ theorem exists_isLocalization_atPrime_stalk_pullback_tensorProduct
   let : Algebra P (W.presheaf.stalk w) := Φ.hom.toAlgebra
   let ae : ((Spec P).presheaf.stalk q : Type u) ≃ₐ[P] W.presheaf.stalk w :=
     AlgEquiv.ofRingEquiv (f := e) (fun r => DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp hmap) r)
-  have : q.asIdeal.IsPrime := q.isPrime
+  have : q.asIdeal.IsPrime := q.2
   have : IsLocalization.AtPrime ((Spec P).presheaf.stalk q) q.asIdeal :=
     StructureSheaf.IsLocalization.to_stalk P q
   exact IsLocalization.isLocalization_of_algEquiv q.asIdeal.primeCompl ae

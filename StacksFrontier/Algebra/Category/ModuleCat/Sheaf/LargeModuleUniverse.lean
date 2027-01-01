@@ -36,12 +36,10 @@ second half is removed in
 
 * `Stacks.LargeModuleUniverse.hasSheafify` and
   `Stacks.LargeModuleUniverse.wEqualsLocallyBijective` — the two hypotheses of Mathlib's
-  abelian structure, for abelian groups in a universe above the universe of the space. With
-  them supplied (`haveI`), **sheaves of modules on a space in `Type u` with module universe
-  `max u v` form an abelian category**: Mathlib's abelian structure applies. They are theorems,
-  not instances: instance search reaches these coefficients through neither Mathlib's plus
-  construction nor its generic `WEqualsLocallyBijective` instance, so the declarations below
-  supply them by name.
+  abelian structure, for abelian groups in a universe above the universe of the space. These
+  are instances, so with them in scope **sheaves of modules on a space in `Type u` with module
+  universe `max u v` form an abelian category**: Mathlib's abelian structure applies, and needs
+  no proof beyond instance search.
 * `Stacks.LargeModuleUniverse.hasFilteredColimitsOfSize` and
   `Stacks.LargeModuleUniverse.ab5OfSize`, with Mathlib's instance
   `CategoryTheory.locallySmall_self` (the morphisms already live in `max u v`) — three of the
@@ -100,14 +98,8 @@ namespace Stacks.LargeModuleUniverse
 space. Mathlib's sheafification of concrete-category-valued presheaves asks the forgetful
 functor to preserve colimits over the covers of the site; those are indexed in the universe of
 the space, and the forgetful functor of abelian groups preserves filtered colimits of its own
-(larger) size, which is enough once the size is shrunk.
-
-Not an instance: Mathlib's plus construction
-(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`)
-does not reach `max u v` by instance search, since Mathlib states the preservation of filtered
-colimits by the forgetful functor only at the universe of the abelian groups; use it explicitly,
-with its universe `v` written. -/
-theorem hasSheafify (Y : TopCat.{u}) :
+(larger) size, which is enough once the size is shrunk. -/
+instance hasSheafify (Y : TopCat.{u}) :
     HasSheafify (Opens.grothendieckTopology Y) AddCommGrpCat.{max u v} := by
   have : PreservesFilteredColimitsOfSize.{u, u} (forget AddCommGrpCat.{max u v}) :=
     preservesFilteredColimitsOfSize_shrink.{u, v, u, v} _
@@ -117,12 +109,8 @@ theorem hasSheafify (Y : TopCat.{u}) :
 after sheafification over that space is being locally bijective. Mathlib's instance for a
 concrete category asks the category's carrier universe to be exactly the universe of the site,
 so it is applied here to a small model of the site in the larger universe and transported back
-along the equivalence.
-
-Not an instance: its coefficient universe is not determined by the goal and includes the universe of
-the site, where instance search uses Mathlib's plus construction; use it explicitly, with its
-universes written, at a coefficient universe the plus construction does not reach. -/
-theorem wEqualsLocallyBijective (Y : TopCat.{u}) :
+along the equivalence. -/
+instance wEqualsLocallyBijective (Y : TopCat.{u}) :
     (Opens.grothendieckTopology Y).WEqualsLocallyBijective AddCommGrpCat.{max u v} := by
   have hsm : EssentiallySmall.{max u v} (Opens Y) := inferInstance
   have h : ((equivSmallModel.{max u v} (Opens Y)).inverse.inducedTopology
@@ -135,19 +123,17 @@ variable {Y : TopCat.{u}} (R : Sheaf (Opens.grothendieckTopology Y) RingCat.{u})
 /-! ### Three of the four Grothendieck axioms
 
 **Sheaves of modules on a space in `Type u` form an abelian category in every module universe
-above `u`**: with the two theorems above supplied by `haveI`, Mathlib's abelian structure for
-sheaves of modules has its hypotheses, so `Abelian (SheafOfModules.{max u v} R)` is found by
-instance search. No declaration here asserts that separately — an `Abelian` structure is not a
+above `u`**: with the two instances above in scope, Mathlib's abelian structure for sheaves of
+modules has its hypotheses, so `Abelian (SheafOfModules.{max u v} R)` is found by instance
+search. No declaration here asserts that separately — an `Abelian` structure is not a
 proposition, and a second instance for it would give two paths to the same structure. The
 statement of `Stacks.LargeModuleUniverse.isGrothendieckAbelian_of_hasSeparator` below carries
-the structure as an argument of `CategoryTheory.IsGrothendieckAbelian`, and so witnesses it. -/
+the instance as an argument of `CategoryTheory.IsGrothendieckAbelian`, and so witnesses it. -/
 
 /-- Sheaves of modules on a space in `Type u`, with module universe `max u v`, have filtered
 colimits of size `max u v`. -/
 theorem hasFilteredColimitsOfSize :
     HasFilteredColimitsOfSize.{max u v, max u v} (SheafOfModules.{max u v} R) :=
-  haveI := hasSheafify.{v} Y
-  haveI := wEqualsLocallyBijective.{v} Y
   ⟨fun _ ↦ ⟨fun _ ↦ inferInstance⟩⟩
 
 /-- Filtered colimits of size `max u v` in presheaves of modules with module universe
@@ -165,12 +151,7 @@ theorem ab5OfSize_presheaf :
 are exact: sheafification is left exact and preserves colimits, so the statement transfers from
 presheaves of modules. -/
 @[sga "4 II 6.7" "special case"]
-theorem ab5OfSize :
-    haveI := hasSheafify.{v} Y
-    haveI := wEqualsLocallyBijective.{v} Y
-    AB5OfSize.{max u v, max u v} (SheafOfModules.{max u v} R) :=
-  haveI := hasSheafify.{v} Y
-  haveI := wEqualsLocallyBijective.{v} Y
+theorem ab5OfSize : AB5OfSize.{max u v, max u v} (SheafOfModules.{max u v} R) :=
   have : AB5OfSize.{max u v, max u v} (PresheafOfModules.{max u v} R.obj) :=
     ab5OfSize_presheaf R
   ⟨fun K _ _ ↦ (PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)).hasExactColimitsOfShape K⟩
@@ -182,15 +163,11 @@ to `max u v`: the other three axioms are the two results above and Mathlib's
 `CategoryTheory.locallySmall_self`. -/
 theorem isGrothendieckAbelian_of_hasSeparator
     (h : HasSeparator (SheafOfModules.{max u v} R)) :
-    haveI := hasSheafify.{v} Y
-    haveI := wEqualsLocallyBijective.{v} Y
-    IsGrothendieckAbelian.{max u v} (SheafOfModules.{max u v} R) :=
-  haveI := hasSheafify.{v} Y
-  haveI := wEqualsLocallyBijective.{v} Y
-  { locallySmall := inferInstance
-    hasFilteredColimitsOfSize := hasFilteredColimitsOfSize R
-    ab5OfSize := ab5OfSize R
-    hasSeparator := h }
+    IsGrothendieckAbelian.{max u v} (SheafOfModules.{max u v} R) where
+  locallySmall := inferInstance
+  hasFilteredColimitsOfSize := hasFilteredColimitsOfSize R
+  ab5OfSize := ab5OfSize R
+  hasSeparator := h
 
 /-- **With a separator, sheaves of modules on a space in `Type u` with module universe
 `max u v` have enough injectives**, hence injective resolutions and right derived functors.
@@ -199,8 +176,6 @@ expressible at an independent module universe. -/
 theorem enoughInjectives_of_hasSeparator
     (h : HasSeparator (SheafOfModules.{max u v} R)) :
     EnoughInjectives (SheafOfModules.{max u v} R) :=
-  haveI := hasSheafify.{v} Y
-  haveI := wEqualsLocallyBijective.{v} Y
   have : IsGrothendieckAbelian.{max u v} (SheafOfModules.{max u v} R) :=
     isGrothendieckAbelian_of_hasSeparator R h
   IsGrothendieckAbelian.enoughInjectives.{max u v}

@@ -108,60 +108,60 @@ theorem isCanonicallyRationallyEquivalentToZeroWithin_pushforward_firstChernCap_
         firstChernCapCycleMap D sY hY k chernY
           (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 (k + 1) α))
       (⋃ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        closure (pointsMap D.site D.base D.base_mem X p '' cycleSupportFamily D α.val W)) := by
+        closure (pointsMap D.site D.base D.base_mem X p '' cycleSupportFamily D α.1 W)) := by
   classical
   set W' := IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
     (D.isDecentSpace_of_isGood sY hY) p with hW'
   have hlf := (locallyFinite_closure_image_pointsMap D sX hX sY hY hpB hp.2.1.2
-    (cycleSupportFamily D α.val) (isClosed_cycleSupportFamily D sX hX α.val) α.property.1).1
+    (cycleSupportFamily D α.1) (isClosed_cycleSupportFamily D sX hX α.1) α.2.1).1
   refine isCycleFamilySumWithin_finsum D sY hY k _ hlf
-    (fun W => α.val W • (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 k
+    (fun W => α.1 W • (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 k
         (firstChernComponentCycle D sX hX k chernX W) -
       properCycleDegree D sX hX sY hY p W • firstChernComponentCycle D sY hY k chernY (W' W)))
     (fun W => ?_) fun T => ?_
-  · by_cases hW : α.val W = 0
+  · by_cases hW : α.1 W = 0
     · rw [hW, zero_smul]
       exact isCycleFamilySumWithin_zero D sY hY k _
-    · rw [closure_image_cycleSupportFamily D sY hY p α.val hW]
-      exact (h W (α.property.2 W hW)).zsmul neg_mem_canonicalPrincipalDivisors _
-  · have hfin₁ : Function.HasFiniteSupport fun W => α.val W *
+    · rw [closure_image_cycleSupportFamily D sY hY p α.1 hW]
+      exact (h W (α.2.2 W hW)).zsmul neg_mem_canonicalPrincipalDivisors _
+  · have hfin₁ : Function.HasFiniteSupport fun W => α.1 W *
         (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 k
-          (firstChernComponentCycle D sX hX k chernX W)).val T := by
+          (firstChernComponentCycle D sX hX k chernX W)).1 T := by
       refine ((finite_properPushforwardFirstChernCapSupport D hX hY hpB hp k chernX α T).image
         Prod.fst).subset fun W hW => ?_
-      have hne : α.val W * (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 k
-          (firstChernComponentCycle D sX hX k chernX W)).val T ≠ 0 := hW
+      have hne : α.1 W * (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 k
+          (firstChernComponentCycle D sX hX k chernX W)).1 T ≠ 0 := hW
       rw [properPushforward_apply] at hne
-      obtain ⟨Z, hZ⟩ : ∃ Z, (firstChernComponentCycle D sX hX k chernX W).val Z *
+      obtain ⟨Z, hZ⟩ : ∃ Z, (firstChernComponentCycle D sX hX k chernX W).1 Z *
           properCycleMult D sX hX sY hY p Z T ≠ 0 := by
         by_contra hall
         exact right_ne_zero_of_mul hne (finsum_eq_zero_of_forall_eq_zero fun Z =>
           not_not.1 (not_exists.1 hall Z))
       refine ⟨(W, Z), ?_, rfl⟩
-      change α.val W * (firstChernComponentCycle D sX hX k chernX W).val Z *
+      show α.1 W * (firstChernComponentCycle D sX hX k chernX W).1 Z *
         properCycleMult D sX hX sY hY p Z T ≠ 0
       rw [mul_assoc]
       exact mul_ne_zero (left_ne_zero_of_mul hne) hZ
-    have hfin₂ : Function.HasFiniteSupport fun W => α.val W *
+    have hfin₂ : Function.HasFiniteSupport fun W => α.1 W *
         (properCycleDegree D sX hX sY hY p W *
-          (firstChernComponentCycle D sY hY k chernY (W' W)).val T) := by
+          (firstChernComponentCycle D sY hY k chernY (W' W)).1 T) := by
       refine ((finite_firstChernCapProperPushforwardSupport D hX hY hpB hp k chernY α T).image
         Prod.fst).subset fun W hW => ?_
-      have hne : α.val W * (properCycleDegree D sX hX sY hY p W *
-          (firstChernComponentCycle D sY hY k chernY (W' W)).val T) ≠ 0 := hW
+      have hne : α.1 W * (properCycleDegree D sX hX sY hY p W *
+          (firstChernComponentCycle D sY hY k chernY (W' W)).1 T) ≠ 0 := hW
       have hmult : properCycleMult D sX hX sY hY p W (W' W) =
           properCycleDegree D sX hX sY hY p W := by
         unfold properCycleMult
         rw [ite_eq_left rfl]
       refine ⟨(W, W' W), ?_, rfl⟩
-      change α.val W * properCycleMult D sX hX sY hY p W (W' W) *
-        (firstChernComponentCycle D sY hY k chernY (W' W)).val T ≠ 0
+      show α.1 W * properCycleMult D sX hX sY hY p W (W' W) *
+        (firstChernComponentCycle D sY hY k chernY (W' W)).1 T ≠ 0
       rw [hmult, mul_assoc]
       exact hne
-    change (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 k
-        (firstChernCapCycleMap D sX hX k chernX α)).val T -
+    show (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 k
+        (firstChernCapCycleMap D sX hX k chernX α)).1 T -
       (firstChernCapCycleMap D sY hY k chernY
-        (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 (k + 1) α)).val T = _
+        (properCyclePushforward D sX hX sY hY hpB hp.2.1.2 (k + 1) α)).1 T = _
     rw [properPushforward_firstChernCapCoeff D hX hY hpB hp k chernX α T,
       firstChernCapCoeff_properPushforward D hX hY hpB hp k chernY α T,
       ← finsum_sub_distrib hfin₁ hfin₂]

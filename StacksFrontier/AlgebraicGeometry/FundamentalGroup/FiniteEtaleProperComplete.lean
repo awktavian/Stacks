@@ -126,13 +126,13 @@ theorem ker_adicThickeningι_le_pow (n : ℕ) :
     (adicThickeningι A I n).ker ≤ (adicThickeningι A I 0).ker ^ (n + 1) := by
   apply Scheme.IdealSheafData.le_of_isAffine
   simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply, Scheme.Hom.ker_apply]
-  change RingHom.ker (adicThickeningι A I n).appTop.hom ≤
+  show RingHom.ker (adicThickeningι A I n).appTop.hom ≤
     RingHom.ker (adicThickeningι A I 0).appTop.hom ^ (n + 1)
   rw [adicThickeningι, adicThickeningι, Stacks.Smooth.ker_specMap_appTop,
     Stacks.Smooth.ker_specMap_appTop]
   simp only [CommRingCat.hom_ofHom, Ideal.mk_ker, zero_add, pow_one]
   let e := (Scheme.ΓSpecIso (CommRingCat.of A)).commRingCatIsoToRingEquiv
-  change Ideal.comap e (I ^ (n + 1)) ≤ (Ideal.comap e I) ^ (n + 1)
+  show Ideal.comap e (I ^ (n + 1)) ≤ (Ideal.comap e I) ^ (n + 1)
   rw [← Ideal.map_symm e, ← Ideal.map_symm e, Ideal.map_pow]
 
 /-- **A thickening of order `n` of a scheme over `Spec (A ⧸ I)` lies over `Spec (A ⧸ Iⁿ⁺¹)`.**
@@ -174,7 +174,7 @@ theorem exists_etale_isPullback_adicBaseChangeSucc (n : ℕ)
     rw [← he, Iso.inv_hom_id_assoc]
   refine ⟨MorphismProperty.Over.mk ⊤ q hq, e.inv ≫ pullback.fst q _, ?_⟩
   refine IsPullback.of_iso_pullback ⟨?_⟩ e.symm rfl he'
-  change (e.inv ≫ pullback.fst q _) ≫ q = s.hom ≫ adicBaseChangeSucc A I f n
+  show (e.inv ≫ pullback.fst q _) ≫ q = s.hom ≫ adicBaseChangeSucc A I f n
   rw [Category.assoc, pullback.condition, ← Category.assoc, he']
 
 end Lift
@@ -257,7 +257,7 @@ theorem exists_finite_etale_isPullback_of_adicFiniteAlgebraAlgebraization
   have het : Etale a := by
     refine (etale_iff_forall_etaleAt a).2 fun z => ?_
     obtain ⟨z', hz', hzz'⟩ := exists_specializes_mem_range_pullback_fst_of_isProper A
-      (I := I ^ (0 + 1)) (by simpa using IsAdicComplete.le_jacobson I) (a ≫ f) z
+      (I := I ^ (0 + 1)) (by simpa using IsAdicComplete.le_jacobson_bot I) (a ≫ f) z
     have hz'i : a z' ∈ Set.range i := by
       simp only [i, Scheme.Pullback.range_fst] at hz' ⊢
       exact hz'

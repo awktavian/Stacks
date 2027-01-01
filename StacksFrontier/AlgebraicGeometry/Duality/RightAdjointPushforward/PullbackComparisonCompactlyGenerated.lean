@@ -80,8 +80,7 @@ instance preservesColimitsOfShape_quasiCoherentDerivedTensorRight (Z : Scheme.{u
     (SheafOfModules.isQuasicoherent Z.ringCatSheaf))
   have : PreservesColimitsOfShape (Discrete J) ι := inferInstance
   have : PreservesColimitsOfShape (Discrete J) (InternalHom.derivedTensorRight L.obj) :=
-    (InternalHom.derivedTensorSheafHomAdjunction
-        L.obj).leftAdjoint_preservesColimits.preservesColimitsOfShape
+    (InternalHom.derivedTensorSheafHomAdjunction L.obj).leftAdjoint_preservesColimits.1
   let e : ι ⋙ InternalHom.derivedTensorRight L.obj ≅ quasiCoherentDerivedTensorRight Z L ⋙ ι :=
     Functor.isoWhiskerLeft ι (ProjectionFormulaLocallySmall.derivedTensorRightIso Z L.obj).symm ≪≫
       NatIso.ofComponents (fun _ => Iso.refl _) (fun φ => by
@@ -105,7 +104,7 @@ instance preservesColimitsOfShape_quasiCoherentDerivedPullback (J : Type u) :
     (SheafOfModules.isQuasicoherent Y.ringCatSheaf))
   have : PreservesColimitsOfShape (Discrete J) ιY := inferInstance
   have : PreservesColimitsOfShape (Discrete J) (derivedPullback f) :=
-    (derivedAdjunction f).leftAdjoint_preservesColimits.preservesColimitsOfShape
+    (derivedAdjunction f).leftAdjoint_preservesColimits.1
   have : PreservesColimitsOfShape (Discrete J) (quasiCoherentDerivedPullback' f ⋙ ιX) :=
     inferInstanceAs (PreservesColimitsOfShape (Discrete J) (ιY ⋙ derivedPullback f))
   exact preservesColimitsOfShape_of_reflects_of_preserves _ ιX
@@ -306,7 +305,7 @@ theorem isIso_twistedInverseImageCompareWithPullback_of_isCompactlyGenerated
     isIso_compareWithPullbackTensor_of_isCompactlyGenerated f hpush α adj
       (derivedStructureSheaf Y) hα E hEc hE hdual K
   have h₂ : IsIso ((twistedInverseImage f hpush).map (ρ.hom.app K)) := inferInstance
-  change IsIso (compareWithPullbackTensor f hpush α adj K (derivedStructureSheaf Y) ≫
+  show IsIso (compareWithPullbackTensor f hpush α adj K (derivedStructureSheaf Y) ≫
     (twistedInverseImage f hpush).map (ρ.hom.app K))
   infer_instance
 

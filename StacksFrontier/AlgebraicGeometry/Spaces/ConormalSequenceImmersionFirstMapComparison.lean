@@ -114,7 +114,7 @@ This is naturality of the hom-set bijection of [Stacks Project, Tag 03D7] on the
 through `AlgebraicGeometry.Space.submoduleTranspose`. -/
 theorem submoduleTranspose_comp (f : Z ⟶ X)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (M N : Modules.{u, u} B S hS Z.obj Z.property)
+    (M N : Modules.{u, u} B S hS Z.1 Z.2)
     (u : I.toSheafOfModules ⟶ (modulePushforward B S hS f).obj M) (R : M ⟶ N) :
     submoduleTranspose B S hS f I M u ≫ R =
       submoduleTranspose B S hS f I N (u ≫ (modulePushforward B S hS f).map R) :=
@@ -125,10 +125,10 @@ transpose.**  If the transpose of `k` along `g^* ⊣ g_*` — the unit of that a
 the direct image of `k` — agrees with `q` on sections, then `k` is the transpose of `q`. -/
 theorem eq_submoduleTranspose_of_val_app_apply (g : Amb ⟶ X)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (P : Modules.{u, u} B S hS Amb.obj Amb.property)
+    (P : Modules.{u, u} B S hS Amb.1 Amb.2)
     (k : (modulePullback B S hS g).obj I.toSheafOfModules ⟶ P)
     (q : I.toSheafOfModules ⟶ (modulePushforward B S hS g).obj P)
-    (hq : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
+    (hq : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
       (ModuleCat.Hom.hom (q.val.app U)) x =
         (ModuleCat.Hom.hom
           (((modulePullbackAdjunction B S hS g).unit.app I.toSheafOfModules ≫
@@ -157,7 +157,7 @@ only swaps which adjunction the transpose is taken over —
 theorem modulePullbackCompIso_inv_app_comp_submoduleTranspose (f : Z ⟶ Amb) (g : Amb ⟶ X)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (J : (SheafOfModules.unit (structureRingSheaf B S hS Amb)).Submodule)
-    (N : Modules.{u, u} B S hS Z.obj Z.property)
+    (N : Modules.{u, u} B S hS Z.1 Z.2)
     (κ : (modulePullback B S hS g).obj I.toSheafOfModules ⟶ J.toSheafOfModules)
     (u : J.toSheafOfModules ⟶ (modulePushforward B S hS f).obj N)
     (w : I.toSheafOfModules ⟶ (modulePushforward B S hS (f ≫ g)).obj N)
@@ -193,7 +193,7 @@ step that turns a statement about the composite `f ≫ g` into one about `g`, wh
 étale-source localisation of [Stacks Project, Tag 04CU] is characterised. -/
 theorem unit_comp_modulePushforward_map_modulePullbackCompIso_inv_app_comp
     (f : Z ⟶ Amb) (g : Amb ⟶ X)
-    (M : Modules.{u, u} B S hS X.obj X.property) (M' : Modules.{u, u} B S hS Amb.obj Amb.property)
+    (M : Modules.{u, u} B S hS X.1 X.2) (M' : Modules.{u, u} B S hS Amb.1 Amb.2)
     (c : (modulePullback B S hS g).obj M ⟶ M') :
     (modulePullbackAdjunction B S hS (f ≫ g)).unit.app M ≫
         ((modulePushforward B S hS (f ≫ g)).map
@@ -248,11 +248,10 @@ category of `𝒪_X`-modules; on underlying sheaves of sets it can, and that is 
 the comparison of [Stacks Project, Tag 04CU] with the universal derivations is stated. -/
 theorem moduleSheafFunctor_map_submoduleDerivationHom
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    {A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
     {φ : A ⟶ (smallEtaleRingedTopos B S hS X).O}
-    (N : Modules.{u, u} B S hS X.obj X.property) (D : PresheafOfModulesOfCommRing.Derivation'
-        N.val φ.hom)
-    (hann : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X.1 X.2) (D : N.val.Derivation' φ.hom)
+    (hann : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
       (r : ToType ((structureRingSheaf B S hS X).obj.obj U)),
       r ∈ I.obj U →
         letI : Module ((structureRingSheaf B S hS X).obj.obj U) (N.val.obj U) :=
@@ -260,12 +259,12 @@ theorem moduleSheafFunctor_map_submoduleDerivationHom
         ∀ m : N.val.obj U, r • m = 0)
     (δ : CategoryTheory.Sheaf.ringSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) ⟶
       CategoryTheory.Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) N)
-    (hδ : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (hδ : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
       (t : (structureRingSheaf B S hS X).obj.obj U), δ.hom.app U t = D.d t) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         (submoduleDerivationHom B S hS I N D hann) =
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map I.ι ≫ δ :=
-  Sheaf.hom_ext_sections fun U x ↦ (hδ U x.val).symm
+  Sheaf.hom_ext_sections fun U x ↦ (hδ U x.1).symm
 
 /-- **The transpose of the inverse image of the inclusion of a sheaf of ideals, followed by a
 morphism.**  The unit of `g^* ⊣ g_*` at the sheaf of ideals, followed by the direct image of
@@ -275,7 +274,7 @@ This is naturality of the hom-set bijection of [Stacks Project, Tag 03D7] on the
 what moves the inclusion of the sheaf of ideals out of the inverse image. -/
 theorem unit_comp_modulePushforward_map_ι_comp (g : Amb ⟶ X)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (P : Modules.{u, u} B S hS Amb.obj Amb.property)
+    (P : Modules.{u, u} B S hS Amb.1 Amb.2)
     (θ : (modulePullback B S hS g).obj
       (SheafOfModules.unit (structureRingSheaf B S hS X)) ⟶ P) :
     (modulePullbackAdjunction B S hS g).unit.app I.toSheafOfModules ≫
@@ -317,11 +316,10 @@ underlying sheaves of sets.**
 morphism. -/
 theorem moduleSheafFunctor_map_submoduleDerivationHom_comp
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    {A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
     {φ : A ⟶ (smallEtaleRingedTopos B S hS X).O}
-    (N N' : Modules.{u, u} B S hS X.obj X.property) (D : PresheafOfModulesOfCommRing.Derivation'
-        N.val φ.hom)
-    (hann : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (N N' : Modules.{u, u} B S hS X.1 X.2) (D : N.val.Derivation' φ.hom)
+    (hann : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
       (r : ToType ((structureRingSheaf B S hS X).obj.obj U)),
       r ∈ I.obj U →
         letI : Module ((structureRingSheaf B S hS X).obj.obj U) (N.val.obj U) :=
@@ -329,7 +327,7 @@ theorem moduleSheafFunctor_map_submoduleDerivationHom_comp
         ∀ m : N.val.obj U, r • m = 0)
     (δ : CategoryTheory.Sheaf.ringSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) ⟶
       CategoryTheory.Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) N)
-    (hδ : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (hδ : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
       (t : (structureRingSheaf B S hS X).obj.obj U), δ.hom.app U t = D.d t)
     (Q : N ⟶ N') :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
@@ -398,7 +396,7 @@ be the universal derivation followed by the unit. -/
 theorem moduleSheafFunctor_map_unit_comp_modulePushforward_map_comp (g : Amb ⟶ X)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (J : (SheafOfModules.unit (structureRingSheaf B S hS Amb)).Submodule)
-    (P : Modules.{u, u} B S hS Amb.obj Amb.property)
+    (P : Modules.{u, u} B S hS Amb.1 Amb.2)
     (κ : (modulePullback B S hS g).obj I.toSheafOfModules ⟶ J.toSheafOfModules)
     (θ : (modulePullback B S hS g).obj
       (SheafOfModules.unit (structureRingSheaf B S hS X)) ⟶
@@ -469,7 +467,7 @@ inverse image of the ideal sheaf arrives as `g^♯` followed by a direct image, 
 from the universal derivation of `X` arrives as
 `AlgebraicGeometry.Space.pushforwardUniversalDerivationHom`, and this identifies them. -/
 theorem homEquiv_structureModulePullbackMap_comp_universalDerivationHom_comp (g : Amb ⟶ X)
-    (p' : Amb ⟶ Bb') (P : Modules.{u, u} B S hS Amb.obj Amb.property)
+    (p' : Amb ⟶ Bb') (P : Modules.{u, u} B S hS Amb.1 Amb.2)
     (ψ : sheafOfDifferentials B S hS p' ⟶ P) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
           (((modulePullbackAdjunction B S hS g).homEquiv
@@ -507,7 +505,7 @@ but **not** in a unification against the geometric terms of the comparison below
 not terminate inside ten times the heartbeat budget.  Taking the hypothesis on
 sections, rather than as an equation of morphisms of sheaves of sets, is what confines it here. -/
 theorem moduleSheafFunctor_map_kernelIdealUnitDifferential_comp (f : Z ⟶ X) (p : X ⟶ Bb)
-    (M P : Modules.{u, u} B S hS X.obj X.property)
+    (M P : Modules.{u, u} B S hS X.1 X.2)
     (Q : (modulePushforward B S hS f).obj
       ((modulePullback B S hS f).obj (sheafOfDifferentials B S hS p)) ⟶ M) (R : M ⟶ P)
     (T : CategoryTheory.Sheaf.ringSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) ⟶
@@ -532,10 +530,10 @@ morphisms of sheaves of sets.**  Stated at plain variables: at the geometric ins
 reconciliation of the two spellings of a section is what costs, and the heartbeat budget is per
 declaration. -/
 theorem val_app_apply_of_moduleSheafFunctor_map_eq
-    {M N : Modules.{u, u} B S hS X.obj X.property} {a b : M ⟶ N}
+    {M N : Modules.{u, u} B S hS X.1 X.2} {a b : M ⟶ N}
     (h : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map a =
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map b)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : M.val.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : M.val.obj U) :
     (ModuleCat.Hom.hom (a.val.app U)) x = (ModuleCat.Hom.hom (b.val.app U)) x :=
   Sheaf.hom_congr_app_apply h U x
 
@@ -550,7 +548,7 @@ sheaf of sets, and the unit of the adjunction against the hom-set bijection — 
 out here, where no geometric term is in sight. -/
 theorem eq_submoduleTranspose_of_moduleSheafFunctor_map_eq (g : Amb ⟶ X)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (P : Modules.{u, u} B S hS Amb.obj Amb.property)
+    (P : Modules.{u, u} B S hS Amb.1 Amb.2)
     (k : (modulePullback B S hS g).obj I.toSheafOfModules ⟶ P)
     (q : I.toSheafOfModules ⟶ (modulePushforward B S hS g).obj P)
     (hq : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map q =

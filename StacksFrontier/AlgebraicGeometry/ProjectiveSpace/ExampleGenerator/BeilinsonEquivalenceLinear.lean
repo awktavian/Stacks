@@ -42,11 +42,6 @@ graded `R`-module; this is the action of `A ⊂ center(R)` on `D(R)`
 * [Stacks Project, Tag 0BQU](https://stacks.math.columbia.edu/tag/0BQU)
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
-attribute [local instance] Stacks.AlgebraicGeometry.Beilinson.additive_modelEquivalence
-attribute [local instance] Stacks.AlgebraicGeometry.Beilinson.commShift_tensorWithGenerator
-attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
-
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -61,6 +56,9 @@ open Stacks.AlgebraicGeometry.ExampleGenerator (twistSumModule twistSumQCoh)
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] DifferentialGradedModule.instPretriangulatedHomotopyCategory
 
@@ -113,7 +111,7 @@ theorem ofHom_smul_id (a : A)
 
 /-- **`A → R`, `a ↦ a · 1`.** -/
 def scalarRingHom : A →+* (endAlgebra A n).A where
-  toFun a := (scalarHom A n a).val
+  toFun a := (scalarHom A n a).1
   map_one' := by
     obtain ⟨e, he1, he⟩ :=
       (RingedSite.Rep.{u, u, u, u, u, 0} (site A n) ℤ (generator A n)).algebra_one
@@ -142,14 +140,14 @@ def scalarRingHom : A →+* (endAlgebra A n).A where
   map_zero' := by
     change (((RingedSite.Rep.{u, u, u, u, u, 0} (site A n) ℤ (generator A n)).algebraHom 0).symm
       ((0 : A) • Cochain.ofHom (𝟙 (liftedGenerator A n)) :
-        Cochain (liftedGenerator A n) (liftedGenerator A n) 0)).val = 0
+        Cochain (liftedGenerator A n) (liftedGenerator A n) 0)).1 = 0
     rw [zero_smul, map_zero]
     rfl
   map_add' a b := by
     change (((RingedSite.Rep.{u, u, u, u, u, 0} (site A n) ℤ (generator A n)).algebraHom 0).symm
       ((a + b) • Cochain.ofHom (𝟙 (liftedGenerator A n)) :
-        Cochain (liftedGenerator A n) (liftedGenerator A n) 0)).val = (scalarHom A n a).val +
-          (scalarHom A n b).val
+        Cochain (liftedGenerator A n) (liftedGenerator A n) 0)).1 = (scalarHom A n a).1 +
+          (scalarHom A n b).1
     rw [add_smul, map_add]
     rfl
 
@@ -172,9 +170,9 @@ theorem isCentralCocycle_scalarRingHom (a : A) :
           (H.algebraHom 0 b' : Cochain (liftedGenerator A n) (liftedGenerator A n) 0) (add_zero 0)
       rw [algebraHom_scalarHom, Cochain.comp_smul, Cochain.comp_id, Cochain.smul_comp,
         Cochain.id_comp])
-    change (scalarHom A n a).val * b = b * (scalarHom A n a).val
+    change (scalarHom A n a).1 * b = b * (scalarHom A n a).1
     rw [← h₁, ← h₂, h]
-  mem := (scalarHom A n a).property
+  mem := (scalarHom A n a).2
   d_eq := by
     rw [endAlgebra_d_eq_zero]
     rfl
@@ -209,8 +207,8 @@ theorem homWithComplex_map_smul_id (a : A)
         (H.moduleHom Q i y : Cochain (liftedGenerator A n) Q i) (zero_add i)
     rw [algebraHom_scalarHom, ofHom_smul_id, Cochain.comp_smul, Cochain.comp_id,
       Cochain.smul_comp, Cochain.id_comp])
-  change (H.functor.map (Cochain.ofHom (a • 𝟙 Q))).val y.val =
-    MulOpposite.op (scalarHom A n a).val • y.val
+  change (H.functor.map (Cochain.ofHom (a • 𝟙 Q))).1 y.1 =
+    MulOpposite.op (scalarHom A n a).1 • y.1
   exact hc₁.symm.trans ((congrArg Subtype.val h).trans hc₂)
 
 /-- A linear functor carries `a • 𝟙 X` to `a • 𝟙 (F.obj X)`. -/

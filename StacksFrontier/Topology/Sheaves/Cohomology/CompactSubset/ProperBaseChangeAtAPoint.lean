@@ -493,8 +493,7 @@ theorem exact_restrictScalars {R S : Type u} [Ring R] [Ring S] (φ : R →+* S) 
     PreservesFiniteLimits (ModuleCat.restrictScalars.{u} φ) ∧
       PreservesFiniteColimits (ModuleCat.restrictScalars.{u} φ) :=
   ((Functor.exact_tfae (ModuleCat.restrictScalars.{u} φ)).out 2 4).mp fun K hK => by
-    rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hK ⊢
-    assumption
+    rwa [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hK ⊢
 
 /-- The global sections functor `constMapSections k y hy` is additive. -/
 instance constMapSections_additive : (constMapSections k y hy).Additive := by
@@ -537,7 +536,7 @@ def stalkPlusComparison :
   have := Stacks.Cohomology.BaseChange.exactUnit_isIso
     (AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafRing Y) y)
   asIso (AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafRing Y)
-    y).rightDerivedFunctorPlusUnith
+    y).rightDerivedFunctorPlusUnit
 
 /-- **Restriction to the fibre is computed degreewise on bounded below derived categories.**
 Module pullback along the inclusion of a subspace with the restricted structure sheaf is exact,
@@ -553,7 +552,7 @@ def fiberPullbackPlusComparison :
   have := preservesFiniteColimits_modulePullback (Stacks.Topology.fiberι f y)
   have := Stacks.Cohomology.BaseChange.exactUnit_isIso
     (modulePullback (Stacks.Topology.fiberι f y))
-  asIso (modulePullback (Stacks.Topology.fiberι f y)).rightDerivedFunctorPlusUnith
+  asIso (modulePullback (Stacks.Topology.fiberι f y)).rightDerivedFunctorPlusUnit
 
 /-- **The base-change morphism of [Stacks, Tag 02N7] for the fibre square**: the descent of
 `fiberRestrictionMap` to bounded below derived categories: the unique morphism whose composite
@@ -600,7 +599,7 @@ theorem isIso_mapPlus_app_of_components
   have hcomplex : IsIso ((τ.mapHomologicalComplex (ComplexShape.up ℤ)).app K.obj.as) :=
     HomologicalComplex.Hom.isIso_of_components _
   have hhom : IsIso ((τ.mapHomotopyCategory (ComplexShape.up ℤ)).app K.obj) := by
-    change IsIso ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
+    show IsIso ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
       ((τ.mapHomologicalComplex (ComplexShape.up ℤ)).app K.obj.as))
     infer_instance
   have : IsIso ((HomotopyCategory.Plus.ι B).map
@@ -618,35 +617,20 @@ theorem isIso_baseChangeDerived
     (τ : F ⋙ G ⟶ G' ⋙ F') (hτ : ∀ M : A, Injective M → IsIso (τ.app M))
     (e : G.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ≅
       DerivedCategory.Plus.Qh ⋙ G.rightDerivedFunctorPlus)
-    [IsIso G'.rightDerivedFunctorPlusUnith]
+    [IsIso G'.rightDerivedFunctorPlusUnit]
     (hacyclic : ∀ M : A, Injective M → F'.rightAcyclic (G'.obj M)) :
     IsIso (Stacks.Cohomology.BaseChange.derived F F' G G' τ e) := by
   have hK (K : HomotopyCategory.Plus A) (hinj : ∀ n, Injective (K.obj.as.X n)) :
       IsIso ((Stacks.Cohomology.BaseChange.onHomotopy F F' G G' τ e).app K) := by
     have : IsIso ((Stacks.Cohomology.BaseChange.mapPlus τ).app K) :=
       isIso_mapPlus_app_of_components _ _ τ (fun n => hτ _ (hinj n))
-    have htot : IsIso (((F'.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C)).app
-          (G'.mapHomotopyCategoryPlus.obj K)) :=
+    have : IsIso (F'.rightDerivedFunctorPlusUnit.app
+        (G'.mapHomotopyCategoryPlus.obj K)) :=
       Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic F'
         (G'.mapHomotopyCategoryPlus.obj K).obj.as
         ((HomotopyCategory.plus_quotient_obj_iff _).1
           (G'.mapHomotopyCategoryPlus.obj K).property)
         (fun n => hacyclic (K.obj.as.X n) (hinj n))
-    have : IsIso (F'.rightDerivedFunctorPlusUnith.app
-        (G'.mapHomotopyCategoryPlus.obj K)) := by
-      rw [← Functor.rightDerived_fac_app _
-        ((F'.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-          DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C))
-        (HomotopyCategory.Plus.quasiIso C) F'.rightDerivedFunctorPlus
-        F'.rightDerivedFunctorPlusUnith]
-      have : IsIso (Functor.rightDerivedDesc _
-          ((F'.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-            DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C))
-          (HomotopyCategory.Plus.quasiIso C) F'.rightDerivedFunctorPlus
-            F'.rightDerivedFunctorPlusUnith) :=
-        (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc _ _ _ _ _).1 inferInstance
-      infer_instance
     dsimp only [Stacks.Cohomology.BaseChange.onHomotopy, NatTrans.comp_app,
       Functor.whiskerLeft_app, Functor.whiskerRight_app]
     infer_instance
@@ -757,7 +741,7 @@ theorem isIso_properBaseChangeMap
     (Stacks.subsetInclusion X.carrier ((ConcreteCategory.hom f.hom.base) ⁻¹' ({y} : Set Y)))
   have he' := preservesFiniteColimits_modulePullback (Stacks.Topology.fiberι f y)
   have hunit :
-      IsIso (modulePullback (Stacks.Topology.fiberι f y)).rightDerivedFunctorPlusUnith :=
+      IsIso (modulePullback (Stacks.Topology.fiberι f y)).rightDerivedFunctorPlusUnit :=
     Stacks.Cohomology.BaseChange.exactUnit_isIso
       (modulePullback (Stacks.Topology.fiberι f y))
   exact isIso_baseChangeDerived (modulePushforward f) (fiberSections f y)

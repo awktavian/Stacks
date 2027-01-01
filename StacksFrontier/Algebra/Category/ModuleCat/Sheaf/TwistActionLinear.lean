@@ -111,8 +111,7 @@ theorem tensorSectionsAt_smul_right (U : Cᵒᵖ)
         (forget₂ CommRingCat RingCat) (hO)⟩).obj.obj U from r) •
         tensorSectionsAt O hO U F G s t := by
   unfold tensorSectionsAt
-  refine linearMap_congr_smul
-    (((Invertible.structureSheafificationAdjunction O hO).unit.app (F.val ⊗ G.val)).app U).hom
+  refine linearMap_congr_smul ((TensorSheafification.toSheafify O hO (F.val ⊗ G.val)).app U).hom
     r _ ?_
   exact (TensorProduct.smul_tmul r s t).symm.trans (TensorProduct.smul_tmul' r s t)
 
@@ -127,7 +126,7 @@ theorem tensorPowerMulSectionAt_smul_left (U : Cᵒᵖ)
       r • tensorPowerMulSectionAt O hO U L n m s t := by
   unfold tensorPowerMulSectionAt tensorSectionsAt
   exact linearMap_congr_smul ((TensorPower.coherentMulIso O hO L n m).hom.val.app U).hom r _
-    (linearMap_congr_smul (((Invertible.structureSheafificationAdjunction O hO).unit.app
+    (linearMap_congr_smul ((TensorSheafification.toSheafify O hO
       ((TensorPower.tensorPower O hO L n).val ⊗ (TensorPower.tensorPower O hO L m).val)).app U).hom
       r _ (TensorProduct.smul_tmul' r s t))
 
@@ -137,7 +136,7 @@ end
 def sectionSmul (r : O.obj (op (⊤_ C)))
     (M : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) : M ⟶ M :=
   (terminalSectionToEnd (TensorSheafification.structureSheaf O hO) (⊤_ C) terminalIsTerminal
-    r).asHom.app M
+    r).app M
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat] [HasWeakSheafify J AddCommGrpCat] in
 /-- On sections over `U`, multiplication by a global section is multiplication by its
@@ -167,7 +166,7 @@ theorem actionOf_smul
           (tensorPowerMulSectionAt O hO U L n j
             ((TensorPower.tensorPower O hO L n).val.map (terminal.from U.unop).op a) y) := by
     intro a
-    change (twistActionHom O hO L F n j (globalSectionHom O hO _ a)).val.app U _ = _
+    show (twistActionHom O hO L F n j (globalSectionHom O hO _ a)).val.app U _ = _
     rw [twistActionHom_pure, globalSectionHom_app]
   let r' : (Stacks.SheafOfModules.Tensor.ringSheaf ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ (O)
       (forget₂ CommRingCat RingCat) (hO)⟩).obj.obj U := O.map (terminal.from U.unop).op r
@@ -271,7 +270,7 @@ theorem sectionSmul_mul (r r' : O.obj (op (⊤_ C)))
     (M : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) :
     sectionSmul O hO (r * r') M = sectionSmul O hO r M ≫ sectionSmul O hO r' M := by
   ext U x
-  change _ = (sectionSmul O hO r' M).val.app U ((sectionSmul O hO r M).val.app U x)
+  show _ = (sectionSmul O hO r' M).val.app U ((sectionSmul O hO r M).val.app U x)
   rw [sectionSmul_app, sectionSmul_app, sectionSmul_app, map_mul, mul_comm, mul_smul]
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat] [HasWeakSheafify J AddCommGrpCat] in
@@ -297,7 +296,7 @@ theorem comp_sectionSmul (r : O.obj (op (⊤_ C)))
     {M N : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)} (φ : M ⟶ N) :
     φ ≫ sectionSmul O hO r N = sectionSmul O hO r M ≫ φ :=
   (terminalSectionToEnd (TensorSheafification.structureSheaf O hO) (⊤_ C) terminalIsTerminal
-    r).asHom.naturality φ
+    r).naturality φ
 
 end Stacks.TwistActionLinear
 

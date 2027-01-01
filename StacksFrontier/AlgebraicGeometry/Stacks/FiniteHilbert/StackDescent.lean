@@ -375,7 +375,7 @@ factorization it is taken along. -/
 theorem sieveDatumMap_f {V W : BigFppfOver B S hS} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
     (a : W ⟶ V) (ha : a ≫ f = g) :
     (sieveDatumMap D hf hg a ha).f =
-      eqToHom (D.obj g hg).property ≫ a ≫ eqToHom (D.obj f hf).property.symm := by
+      eqToHom (D.obj g hg).2 ≫ a ≫ eqToHom (D.obj f hf).2.symm := by
   have := (sieveDatumMap_cartesian D hf hg a ha).toIsHomLift
   exact CategoryTheory.IsHomLift.fac' (finiteHilbertProjection (B := B) (S := S) (hS := hS)
     (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F) (d := d)) a (sieveDatumMap D hf hg a ha)
@@ -383,14 +383,13 @@ theorem sieveDatumMap_f {V W : BigFppfOver B S hS} {f : V ⟶ U} (hf : R f) {g :
 /-- **The covers of a descent datum relative to a sieve form a diagram with cartesian, strictly
 composable transition squares.** -/
 def sourceDiagram : CartesianSieveDiagram R where
-  obj f hf := (D.obj f hf).val.Z
-  q f hf := (D.obj f hf).val.q ≫ eqToHom (D.obj f hf).property
+  obj f hf := (D.obj f hf).1.Z
+  q f hf := (D.obj f hf).1.q ≫ eqToHom (D.obj f hf).2
   map {V W f} hf {g} hg a ha := (sieveDatumMap D hf hg a ha).g
   square {V W f} hf {g} hg a ha := by
     have hh := (sieveDatumMap D hf hg a ha).square
     rw [sieveDatumMap_f] at hh
-    exact hh.of_iso (Iso.refl _) (Iso.refl _) (eqToIso (D.obj _ _).property) (eqToIso
-        (D.obj _ _).property)
+    exact hh.of_iso (Iso.refl _) (Iso.refl _) (eqToIso (D.obj _ _).2) (eqToIso (D.obj _ _).2)
       (by simp) (by simp) (by simp) (by simp)
   map_comp {V W Z f} hf {g} hg {b} hb a a' ha ha' :=
     congrArg Hom.g (sieveDatumMap_comp D hf hg hb a a' ha ha')
@@ -419,11 +418,11 @@ theorem sieve_exists_fpqc_cocone {ι : Type*} {V : ι → BigFppfOver B S hS} (f
   let r (i j : ι) := pullback.snd (f i) (f j)
   let f₂ (i j : ι) := p i j ≫ f i
   let h₂ (i j : ι) := R.downward_closed (hR i) (p i j)
-  let P (i : ι) := (D.obj (f i) (hR i)).val
-  let Q (i j : ι) := (D.obj (f₂ i j) (h₂ i j)).val
+  let P (i : ι) := (D.obj (f i) (hR i)).1
+  let Q (i j : ι) := (D.obj (f₂ i j) (h₂ i j)).1
   let c (i j : ι) := sieveDatumMap D (hR i) (h₂ i j) (p i j) rfl
   let e (i j : ι) := sieveDatumMap D (hR j) (h₂ i j) (r i j) pullback.condition.symm
-  let f' (i : ι) := eqToHom (D.obj (f i) (hR i)).property ≫ f i
+  let f' (i : ι) := eqToHom (D.obj (f i) (hR i)).2 ≫ f i
   have hfpqc : Presieve.ofArrows (fun i => H.obj (P i).U) (fun i => H.map (f' i)) ∈
       Scheme.fpqcPrecoverage (H.obj U) := by
     have he {X Y : ι → BigFppfOver B S hS} (h : ∀ i, X i = Y i) (a : ∀ i, Y i ⟶ U) :
@@ -431,20 +430,20 @@ theorem sieve_exists_fpqc_cocone {ι : Type*} {V : ι → BigFppfOver B S hS} (f
           Presieve.ofArrows (fun i => H.obj (Y i)) (fun i => H.map (a i)) := by
       cases funext h
       simp
-    exact (he (fun i => (D.obj (f i) (hR i)).property) f).symm ▸ hf
+    exact (he (fun i => (D.obj (f i) (hR i)).2) f).symm ▸ hf
   have sq₂ (i j : ι) : IsPullback (c i j).f (e i j).f (f' i) (f' j) := by
     dsimp only [c, e]
     rw [sieveDatumMap_f, sieveDatumMap_f]
     exact (IsPullback.of_hasPullback (f i) (f j)).of_iso
-      (eqToIso (D.obj (f₂ i j) (h₂ i j)).property.symm)
-      (eqToIso (D.obj (f i) (hR i)).property.symm)
-      (eqToIso (D.obj (f j) (hR j)).property.symm) (Iso.refl _)
+      (eqToIso (D.obj (f₂ i j) (h₂ i j)).2.symm)
+      (eqToIso (D.obj (f i) (hR i)).2.symm)
+      (eqToIso (D.obj (f j) (hR j)).2.symm) (Iso.refl _)
       (by simp [p]) (by simp [r]) (by simp [f']) (by simp [f'])
   let t (i j k : ι) := pullback.fst (f₂ i j) (f k)
   let s (i j k : ι) := pullback.snd (f₂ i j) (f k)
   let f₃ (i j k : ι) := t i j k ≫ f₂ i j
   let h₃ (i j k : ι) := R.downward_closed (h₂ i j) (t i j k)
-  let T (i j k : ι) := (D.obj (f₃ i j k) (h₃ i j k)).val
+  let T (i j k : ι) := (D.obj (f₃ i j k) (h₃ i j k)).1
   let s₂₃ (i j k : ι) : pullback (f₂ i j) (f k) ⟶ pullback (f j) (f k) :=
     pullback.lift (t i j k ≫ r i j) (s i j k) (by
       rw [Category.assoc, ← pullback.condition]
@@ -481,15 +480,15 @@ theorem sieve_exists_fpqc_cocone {ι : Type*} {V : ι → BigFppfOver B S hS} (f
     simp only [s₂₃, r, pullback.lift_snd]
     rw [sieveDatumMap_f, sieveDatumMap_f, sieveDatumMap_f]
     exact (IsPullback.of_hasPullback (f₂ i j) (f k)).of_iso
-      (eqToIso (D.obj (f₃ i j k) (h₃ i j k)).property.symm)
-      (eqToIso (D.obj (f₂ i j) (h₂ i j)).property.symm)
-      (eqToIso (D.obj (f k) (hR k)).property.symm) (Iso.refl _)
+      (eqToIso (D.obj (f₃ i j k) (h₃ i j k)).2.symm)
+      (eqToIso (D.obj (f₂ i j) (h₂ i j)).2.symm)
+      (eqToIso (D.obj (f k) (hR k)).2.symm) (Iso.refl _)
       (by simp [t]) (by simp [s]) (by simp [f', f₂]) (by simp [f'])
   obtain ⟨Z, q, g, hsq, hg⟩ := exists_fpqc_cocone_of_diagram P f' hfpqc Q c e sq₂ T
     b₁₂ b₂₃ b₁₃ hc₁ hc₂ hc₃ sq₃
   have hsq' (i : ι) : IsPullback (g i) (H.map ((sourceDiagram D).q (f i) (hR i)))
       q (H.map (f i)) :=
-    (hsq i).of_iso (Iso.refl _) (Iso.refl _) (H.mapIso (eqToIso (D.obj (f i) (hR i)).property))
+    (hsq i).of_iso (Iso.refl _) (Iso.refl _) (H.mapIso (eqToIso (D.obj (f i) (hR i)).2))
       (Iso.refl _) (by simp) (by simp [sourceDiagram, H, P]) (by simp) (by simp [H, f'])
   have hrank (i : ι) : Stacks.Morphisms.IsFiniteLocallyFreeOfRank
       (H.map ((sourceDiagram D).q (f i) (hR i))) d := by
@@ -542,14 +541,14 @@ theorem sieve_exists_fpqc_cocone {ι : Type*} {V : ι → BigFppfOver B S hS} (f
 its transition morphisms, is compatible with its gluing isomorphisms over every pair of morphisms
 `a`, `b` with `a ≫ f = b ≫ g`. -/
 theorem sourceSieve_compatible {Z : BigFppfOver B S hS}
-    (ζ : ∀ {V : BigFppfOver B S hS} (f : V ⟶ U) (hf : R f), (D.obj f hf).val.Z ⟶ Z)
+    (ζ : ∀ {V : BigFppfOver B S hS} (f : V ⟶ U) (hf : R f), (D.obj f hf).1.Z ⟶ Z)
     (hnat : ∀ {V W : BigFppfOver B S hS} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
       (a : W ⟶ V) (ha : a ≫ f = g), (sieveDatumMap D hf hg a ha).g ≫ ζ f hf = ζ g hg)
     {V W T : BigFppfOver B S hS} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
     (a : T ⟶ V) (b : T ⟶ W) (h : a ≫ f = b ≫ g) :
     (Fiber.fiberInclusion.map (D.iso hf hg a b h).hom).g ≫
-        (IsPreFibered.pullbackMap (D.obj g hg).property b).g ≫ ζ g hg =
-      (IsPreFibered.pullbackMap (D.obj f hf).property a).g ≫ ζ f hf := by
+        (IsPreFibered.pullbackMap (D.obj g hg).2 b).g ≫ ζ g hg =
+      (IsPreFibered.pullbackMap (D.obj f hf).2 a).g ≫ ζ f hf := by
   let G := sourceFunctor (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F) (d := d)
   have hi := sieveDatumMap_glue D hf hg (R.downward_closed hf a) a b rfl h.symm
   have hj := sieveDatumMap_glue D hf hf (R.downward_closed hf a) a a rfl rfl
@@ -680,7 +679,7 @@ theorem descentDatum_exists_source_cocone
   have he (i j : I) : (e i j).f =
       eqToHom (D.xrij i j).hpt ≫ pr₂ i j ≫ eqToHom (D.hx j).symm := by
     have h1 := Hom.f_eq_of_fibreHom _ _ _ (D.φ_fibreHom i j)
-    change (D.φ i j).f ≫ (D.xrji i j).hom.f = _
+    show (D.φ i j).f ≫ (D.xrji i j).hom.f = _
     rw [h1, restriction_hom_f (D.xrji i j)]
     simp
   have hb₁₂ (i j k : I) : (b₁₂ i j k).f =
@@ -692,7 +691,7 @@ theorem descentDatum_exists_source_cocone
     have h1 : (D.αij i j k).f = _ :=
       CategoryTheory.IsHomLift.fac' (finiteHilbertProjection (B := B) (S := S) (hS := hS)
         (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F) (d := d)) (𝟙 (Vijk i j k)) (D.αij i j k)
-    change (D.αij i j k).f ≫ _ = _
+    show (D.αij i j k).f ≫ _ = _
     rw [h1, restriction_compTo_f]
     simp
   have htriple (i j k : I) : IsPullback (b₁₂ i j k).g (b₂₃ i j k).g (e i j).g (c j k).g := by
@@ -812,7 +811,7 @@ theorem descentDatum_isEffective_of_source_cocone
     { f := eqToHom (D.hx i) ≫ f i
       g := g i
       square := by
-        change IsPullback (g i) (D.x i).q q (eqToHom (D.hx i) ≫ f i)
+        show IsPullback (g i) (D.x i).q q (eqToHom (D.hx i) ≫ f i)
         simpa only [Iso.refl_hom, eqToIso.hom, Category.id_comp, Category.comp_id,
           Category.assoc, eqToHom_trans, eqToHom_refl] using
           (sq i).of_iso (Iso.refl _) (Iso.refl _) (eqToIso (D.hx i).symm) (Iso.refl _)
@@ -832,7 +831,7 @@ theorem descentDatum_isEffective_of_source_cocone
     simp [finiteHilbertProjection, ν]
   · refine Hom.ext ?_ (hg i j).symm (hbcompat i j).symm (hacompat i j).symm
     have h3 := Hom.f_eq_of_fibreHom _ _ _ (D.φ_fibreHom i j)
-    change (D.φ i j).f ≫ (D.xrji i j).hom.f ≫ (eqToHom (D.hx j) ≫ f j) =
+    show (D.φ i j).f ≫ (D.xrji i j).hom.f ≫ (eqToHom (D.hx j) ≫ f j) =
       (D.xrij i j).hom.f ≫ (eqToHom (D.hx i) ≫ f i)
     rw [restriction_hom_f (D.xrij i j), restriction_hom_f (D.xrji i j), h3]
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
@@ -888,7 +887,7 @@ theorem descentDatum_isEffective
   have hνsq (i : I) : IsPullback (ν i) ((D.x i).q ≫ eqToHom (D.hx i)) q (f i) := by
     have hκ : (finiteHilbertProjection (B := B) (S := S) (hS := hS)
         (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F) (d := d)).IsHomLift (𝟙 (V i)) (κ i) :=
-      (D.kappa idx arr harr i).hom.property
+      (D.kappa idx arr harr i).hom.2
     have hκf : (κ i).f = _ :=
       CategoryTheory.IsHomLift.fac' (finiteHilbertProjection (B := B) (S := S) (hS := hS)
         (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F) (d := d)) (𝟙 (V i)) (κ i)
@@ -897,21 +896,21 @@ theorem descentDatum_isEffective
     have hs : IsPullback (κ i).g ((D.x i).q ≫ eqToHom (D.hx i))
         ((sourceDiagram SD).q (f i) (Sieve.ofArrows_mk V f i)) (𝟙 (V i)) :=
       hκsq.of_iso (Iso.refl _) (Iso.refl _) (eqToIso (D.hx i))
-        (eqToIso (SD.obj (f i) (Sieve.ofArrows_mk V f i)).property)
+        (eqToIso (SD.obj (f i) (Sieve.ofArrows_mk V f i)).2)
         (by simp) (by simp) (by simp [sourceDiagram, SD, Fiber.fiberInclusion]) (by simp)
     simpa only [Category.id_comp] using
       hs.paste_horiz (hζsq (f i) (Sieve.ofArrows_mk V f i))
   refine descentDatum_isEffective_of_scheme_cocone hf D Z q hq ν hνsq fun i j => ?_
   have hA : Fiber.fiberInclusion.map ((D.xrij i j).fiberIso.symm ≪≫
         pullbackFiberIso (D.kappa idx arr harr i) (pr₁ i j)).hom ≫
-      IsPreFibered.pullbackMap (SD.obj (f i) (Sieve.ofArrows_mk V f i)).property (pr₁ i j) =
+      IsPreFibered.pullbackMap (SD.obj (f i) (Sieve.ofArrows_mk V f i)).2 (pr₁ i j) =
       (D.xrij i j).hom ≫ κ i := by
     simp [κ, SD, Iso.trans_hom, Iso.symm_hom, pullbackFiberIso_hom, Functor.map_comp,
       Category.assoc, pullbackFiberHom_fac, Restriction.fiberIso_inv_fac_assoc]
   have hB : Fiber.fiberInclusion.map (fibreIsoMk (D.φ_fibreHom i j) (D.φ_iso i j) ≪≫
         (D.xrji i j).fiberIso.symm ≪≫
         pullbackFiberIso (D.kappa idx arr harr j) (pr₂ i j)).hom ≫
-      IsPreFibered.pullbackMap (SD.obj (f j) (Sieve.ofArrows_mk V f j)).property (pr₂ i j) =
+      IsPreFibered.pullbackMap (SD.obj (f j) (Sieve.ofArrows_mk V f j)).2 (pr₂ i j) =
       D.φ i j ≫ (D.xrji i j).hom ≫ κ j := by
     simp [κ, SD, Iso.trans_hom, Iso.symm_hom, pullbackFiberIso_hom, Functor.map_comp,
       Category.assoc, pullbackFiberHom_fac, Restriction.fiberIso_inv_fac_assoc,
@@ -932,7 +931,7 @@ theorem descentDatum_isEffective
   have hB' := congrArg G.map hB
   have hC' := congrArg (fun z => G.map (Fiber.fiberInclusion.map z)) hC
   simp only [Functor.map_comp] at hA' hB' hC'
-  change G.map (D.xrij i j).hom ≫ G.map (κ i) ≫ ζ (f i) _ =
+  show G.map (D.xrij i j).hom ≫ G.map (κ i) ≫ ζ (f i) _ =
     G.map (D.φ i j) ≫ G.map (D.xrji i j).hom ≫ G.map (κ j) ≫ ζ (f j) _
   have hA'' := congrArg (fun z => z ≫ ζ (f i) (Sieve.ofArrows_mk V f i)) hA'
   have hB'' := congrArg (fun z => z ≫ ζ (f j) (Sieve.ofArrows_mk V f j)) hB'

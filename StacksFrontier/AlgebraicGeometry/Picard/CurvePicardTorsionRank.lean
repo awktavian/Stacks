@@ -63,34 +63,34 @@ theorem nonempty_torsionBy_addEquiv_pi_zmod_genus (n : ℕ) (hn : IsUnit (n : k)
   obtain ⟨eJ⟩ := Stacks.Groupoids.nonempty_torsionBy_addEquiv_of_isUnit k J n hn
   rw [hdimJ] at eJ
   let M := Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace
-  have hM : ∀ x : Submodule.torsionBy ℤ (ofScheme X) (n : ℤ), (n : ℤ) • M x.val = 0 := fun x =>
-    (zsmul_equiv_eq_zero_iff M).2 x.property
+  have hM : ∀ x : Submodule.torsionBy ℤ (ofScheme X) (n : ℤ), (n : ℤ) • M x.1 = 0 := fun x =>
+    (zsmul_equiv_eq_zero_iff M).2 x.2
   have hdeg : ∀ x : Submodule.torsionBy ℤ (ofScheme X) (n : ℤ),
-      M x.val ∈ picardDegreeZero k g hdim := fun x =>
+      M x.1 ∈ picardDegreeZero k g hdim := fun x =>
     mem_picardDegreeZero_of_nsmul_eq_zero k g hdim hn0 _ (by simpa using hM x)
   let F : Submodule.torsionBy ℤ (ofScheme X) (n : ℤ) ≃+
       AddSubgroup.torsionBy (Additive (𝟙_ (Over (Spec (.of k))) ⟶ J)) n :=
-    { toFun := fun x => ⟨E.symm ⟨M x.val, hdeg x⟩, by
-        change _ ∈ Submodule.torsionBy ℤ _ _
+    { toFun := fun x => ⟨E.symm ⟨M x.1, hdeg x⟩, by
+        show _ ∈ Submodule.torsionBy ℤ _ _
         rw [Submodule.mem_torsionBy_iff, zsmul_equiv_eq_zero_iff]
         exact Subtype.ext (hM x)⟩
-      invFun := fun y => ⟨M.symm (E y.val).val, by
+      invFun := fun y => ⟨M.symm (E y.1).1, by
         rw [Submodule.mem_torsionBy_iff, zsmul_equiv_eq_zero_iff]
-        exact congrArg Subtype.val ((zsmul_equiv_eq_zero_iff E).2 y.property)⟩
+        exact congrArg Subtype.val ((zsmul_equiv_eq_zero_iff E).2 y.2)⟩
       left_inv := fun x => by
         apply Subtype.ext
-        change M.symm (E (E.symm _)).val = x.val
+        show M.symm (E (E.symm _)).1 = x.1
         rw [AddEquiv.apply_symm_apply, AddEquiv.symm_apply_apply]
       right_inv := fun y => by
         apply Subtype.ext
-        change E.symm ⟨M (M.symm (E y.val).val), _⟩ = y.val
+        show E.symm ⟨M (M.symm (E y.1).1), _⟩ = y.1
         simp only [AddEquiv.apply_symm_apply, Subtype.coe_eta, AddEquiv.symm_apply_apply]
       map_add' := fun x y => by
         apply Subtype.ext
-        change E.symm ⟨M (x.val + y.val), _⟩ = E.symm ⟨M x.val, _⟩ + E.symm ⟨M y.val, _⟩
+        show E.symm ⟨M (x.1 + y.1), _⟩ = E.symm ⟨M x.1, _⟩ + E.symm ⟨M y.1, _⟩
         rw [← map_add]
         congr 1
-        exact Subtype.ext (map_add M x.val y.val) }
+        exact Subtype.ext (map_add M x.1 y.1) }
   exact ⟨F.trans eJ⟩
 
 /-- **`#Pic(X)[n] = n^{2g}`** for a smooth proper curve of genus `g` over an algebraically closed

@@ -90,10 +90,10 @@ theorem exists_classifyingMap_eq (T : BigFppfOver B (Spec (.of k)) hk)
       classifyingMap B hX hk f σ hσ T x hx = ψ := by
   set z := jacobianHomAddEquiv B hX hk f σ hσ T (Additive.ofMul ψ)
   obtain ⟨x, hxz⟩ := surjective_toPicardFunctorHom B hX hk f σ hσ
-    (isIso_baseChangeProj_c_of_isCurve B hX hk f σ hσ) T z.val
+    (isIso_baseChangeProj_c_of_isCurve B hX hk f σ hσ) T z.1
   have hx : HasDegreeZero B hX hk f σ hσ T x := by
     rw [HasDegreeZero, hxz]
-    exact z.property
+    exact z.2
   refine ⟨x, hx, ?_⟩
   rw [classifyingMap]
   rw [show (⟨_, hx⟩ : degreeZeroAddSubgroup B hX hk f σ hσ T) = z from Subtype.ext hxz,
@@ -147,11 +147,11 @@ theorem classifyingMap_eq_classifyingMap_iff (T : BigFppfOver B (Spec (.of k)) h
         Stacks.Picard.schemePullbackClass (baseChangeProj B hX hk f T) N = x - y := by
   have hex := exact_schemePullbackClass_baseChangeProj_toPicardFunctorHom B hX hk f σ hσ
     (isIso_baseChangeProj_c_of_isCurve B hX hk f σ hσ) T (x - y)
-  change _ ↔ x - y ∈ Set.range _
+  show _ ↔ x - y ∈ Set.range _
   rw [← hex, map_sub, sub_eq_zero]
   refine ⟨fun h => ?_, fun h => ?_⟩
   · simpa only [jacobianHomAddEquiv_classifyingMap] using
-      congrArg (fun ψ => (jacobianHomAddEquiv B hX hk f σ hσ T (Additive.ofMul ψ)).val) h
+      congrArg (fun ψ => (jacobianHomAddEquiv B hX hk f σ hσ T (Additive.ofMul ψ)).1) h
   · apply eq_of_jacobianHomAddEquiv_eq B hX hk f σ hσ T
     rw [jacobianHomAddEquiv_classifyingMap, jacobianHomAddEquiv_classifyingMap]
     exact Subtype.ext h
@@ -161,7 +161,7 @@ omit [(picardFunctor B hX hk f).IsRepresentable] in
 theorem hasDegreeZero_picardMap {T T' : BigFppfOver B (Spec (.of k)) hk} (g : T' ⟶ T)
     {x : picardAt B hX hk f T} (hx : HasDegreeZero B hX hk f σ hσ T x) :
     HasDegreeZero B hX hk f σ hσ T' (picardMap B hX hk f g x) := by
-  have h := (degreeZeroMap B hX hk f σ hσ g ⟨_, hx⟩).property
+  have h := (degreeZeroMap B hX hk f σ hσ g ⟨_, hx⟩).2
   change (picardFunctor B hX hk f).map g.op ((toPicardFunctor B hX hk f).app (op T) x) ∈ _ at h
   rw [HasDegreeZero, toPicardFunctorHom_apply, toPicardFunctor_app_naturality]
   exact h
@@ -177,7 +177,7 @@ theorem classifyingMap_comp {T T' : BigFppfOver B (Spec (.of k)) hk} (g : T' ⟶
     (classifyingMap B hX hk f σ hσ T x hx)).trans ?_
   rw [jacobianHomAddEquiv_classifyingMap, jacobianHomAddEquiv_classifyingMap]
   apply Subtype.ext
-  change (picardFunctor B hX hk f).map g.op ((toPicardFunctor B hX hk f).app (op T) x) =
+  show (picardFunctor B hX hk f).map g.op ((toPicardFunctor B hX hk f).app (op T) x) =
     (toPicardFunctor B hX hk f).app (op T') (picardMap B hX hk f g x)
   rw [toPicardFunctor_app_naturality]
   rfl
@@ -246,7 +246,7 @@ theorem hasDegreeZero_familyClass_sub {d : ℕ} (T : BigFppfOver B (Spec (.of k)
   rw [← map_add, sub_add_cancel] at h
   have h1 := curveFibreDegree_familyClass B hX hk f σ hσ T D t
   have h2 := curveFibreDegree_familyClass B hX hk f σ hσ T D' t
-  change curveFibreDegree B hX hk f σ hσ T _ t = 0
+  show curveFibreDegree B hX hk f σ hσ T _ t = 0
   simp only [curveFibreDegree] at h1 h2 ⊢
   rw [h1, h2] at h
   omega

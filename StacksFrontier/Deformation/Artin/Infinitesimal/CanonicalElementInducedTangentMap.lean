@@ -424,15 +424,15 @@ public theorem derivationTangentVector_injective :
   have hq : Quotient.mk (isIsomorphicSetoid _) a = Quotient.mk (isIsomorphicSetoid _) b := by
     rwa [← classOf_eq 𝓕 h𝓕, ← classOf_eq 𝓕 h𝓕]
   obtain ⟨e⟩ := Quotient.exact hq
-  have hlift : 𝓕.p.IsHomLift (𝟙 _) e.hom.val := e.hom.property
-  have hring : (e.hom.val : DeformationMorphism _ _ _ _ a.val b.val).ringHom = 𝟙 _ := by
+  have hlift : 𝓕.p.IsHomLift (𝟙 _) e.hom.1 := e.hom.2
+  have hring : (e.hom.1 : DeformationMorphism _ _ _ _ a.1 b.1).ringHom = 𝟙 _ := by
     have hfac := IsHomLift.fac' 𝓕.p
-      (𝟙 ((artinianSquareZeroExtensionFunctor Λ k).obj (FGModuleCat.of k k))) e.hom.val
+      (𝟙 ((artinianSquareZeroExtensionFunctor Λ k).obj (FGModuleCat.of k k))) e.hom.1
     rw [Category.id_comp, eqToHom_trans] at hfac
     exact hfac.trans (eqToHom_refl _ _)
-  have hmaps := deformationMap_of_morphism (e.hom.val : DeformationMorphism _ _ _ _ a.val b.val)
+  have hmaps := deformationMap_of_morphism (e.hom.1 : DeformationMorphism _ _ _ _ a.1 b.1)
   have hid : Spec.map (CommRingCat.ofHom
-      (e.hom.val : DeformationMorphism _ _ _ _ a.val b.val).ringHom.hom.toRingHom) = 𝟙 _ := by
+      (e.hom.1 : DeformationMorphism _ _ _ _ a.1 b.1).ringHom.hom.toRingHom) = 𝟙 _ := by
     rw [hring]
     exact Spec.map_id _
   rw [hid] at hmaps
@@ -756,7 +756,7 @@ public theorem canonicalTangentMap_eq_familyTangentMap [IsLocallyNoetherian S]
         (residue_locallyOfFiniteType Λ A k S toS baseMap baseFactorization hpt)
         (residue_quasiCompact Λ k S baseMap)
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
-    letI : Fact (SchlessingerConditionS2 (Functor.Elements.π
+    letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
       ⟨schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD⟩
     let M : SiteModule k B := ⟨ModuleCat.of k k, hkk⟩
@@ -773,9 +773,9 @@ public theorem canonicalTangentMap_eq_familyTangentMap [IsLocallyNoetherian S]
                 hAk M)),
           L.liftEquiv M (residueTangentEquiv A k B S hS toS hA p x hx hp hRS hk hAk hkk
               (e (classOf 𝓕 hD.predeformation.cofibered z))) = Quotient.mk _ y ∧
-            ∃ (η : y.val.right ≅ (D.objects z.val).point)
-              (hbase : p.obj y.val.right = p.obj (D.objects z.val).point),
-              p.map η.hom = eqToHom hbase ∧ y.val.hom ≫ η.hom = (D.objects z.val).arrow) ∧
+            ∃ (η : y.1.right ≅ (D.objects z.1).point)
+              (hbase : p.obj y.1.right = p.obj (D.objects z.1).point),
+              p.map η.hom = eqToHom hbase ∧ y.1.hom ≫ η.hom = (D.objects z.1).arrow) ∧
       ∀ θ : Ω[A⁄Λ] →ₗ[A] k,
         e (familyTangentMap Λ A k B S hS toS hA hAk baseMap baseFactorization p x hx hp
             (derivationTangentEquiv Λ A k B S hS toS hA hAk baseMap baseFactorization θ)) =
@@ -787,7 +787,7 @@ public theorem canonicalTangentMap_eq_familyTangentMap [IsLocallyNoetherian S]
   intro x₀ D 𝓕 hD M L
   let : p.IsFibered := hp.isFibered
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
-  let : Fact (SchlessingerConditionS2 (Functor.Elements.π
+  let : Fact (SchlessingerConditionS2 (CategoryOfElements.π
       (isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
     ⟨schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD⟩
   obtain ⟨e₀, he₀⟩ := tangentSpace_deformationCategory_linearEquiv B S hS baseMap
@@ -825,8 +825,8 @@ public theorem canonicalTangentMap_eq_familyTangentMap [IsLocallyNoetherian S]
         hRS hΩ hkk θ
     have hφ : p.IsHomLift g φ := hτg ▸ (inferInstance : p.IsCartesian τ.point.hom
       (Functor.IsPreFibered.pullbackMap hx τ.point.hom)).toIsHomLift
-    have hpt : (D.objects z'.val).point = F.obj τ.point := G.object_point τ
-    have harr : (D.objects z'.val).arrow = F.map τ.arrow ≫ eqToHom hpt.symm := G.object_arrow τ
+    have hpt : (D.objects z'.1).point = F.obj τ.point := G.object_point τ
+    have harr : (D.objects z'.1).arrow = F.map τ.arrow ≫ eqToHom hpt.symm := G.object_arrow τ
     apply R.injective
     refine (R.apply_symm_apply _).trans ?_
     apply (L.liftEquiv M).injective
@@ -835,7 +835,7 @@ public theorem canonicalTangentMap_eq_familyTangentMap [IsLocallyNoetherian S]
       _).symm
     refine Eq.trans ?_ (canonicalFieldBaseChangeEquiv_canonicalTangentMap Λ A k B S hS toS hA hAk
       p x hx hp hRS hΩ hk hkk baseMap baseFactorization θ (F.obj τ.point) φ hφ).symm
-    have hyb : p.obj y.val.right = squareZeroOver k B S hS
+    have hyb : p.obj y.1.right = squareZeroOver k B S hS
         (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) M :=
       liftAlong_base_obj p x₀ _ y
     have hχ : p.IsHomLift g (η.hom ≫ eqToHom hpt ≫ φ) := by

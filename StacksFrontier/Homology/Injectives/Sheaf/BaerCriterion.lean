@@ -2,10 +2,7 @@ module
 
 public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.Algebra.Category.Grp.Adjunctions
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
-public import Mathlib.CategoryTheory.Filtered.Connected
-public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Tactic.LinearCombination
 
@@ -162,7 +159,7 @@ theorem hmap_compat (g : F ⟶ 𝒥) (f : F ⟶ G) {P Q : PartialExt J g f}
     simp only [sob, Subobject.ofLE_arrow, Category.assoc, Subobject.underlyingIso_arrow,
       Subobject.underlyingIso_hom_comp_eq_mk, hkι]
   rw [key]
-  change ((Subobject.underlyingIso P.ιA).hom ≫ k ≫ (Subobject.underlyingIso Q.ιA).inv) ≫ hmap J g f
+  show ((Subobject.underlyingIso P.ιA).hom ≫ k ≫ (Subobject.underlyingIso Q.ιA).inv) ≫ hmap J g f
       Q
     = hmap J g f P
   rw [show hmap J g f Q = (Subobject.underlyingIso Q.ιA).hom ≫ Q.h from rfl,
@@ -189,42 +186,42 @@ abbrev IdxT (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f)) :=
 
 /-- A chosen representative partial extension for an index element. -/
 noncomputable def rep (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f))
-    (t : IdxT J g f c) : PartialExt J g f := t.property.choose
+    (t : IdxT J g f c) : PartialExt J g f := t.2.choose
 
 /-- The chosen representative of an index element lies in the chain `c`. -/
 theorem rep_mem (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f)) (t : IdxT J g f c) :
-    rep J g f c t ∈ c := t.property.choose_spec.1
+    rep J g f c t ∈ c := t.2.choose_spec.1
 
 /-- The subobject of the chosen representative of `t` is `t` itself. -/
 theorem rep_sob (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f)) (t : IdxT J g f c) :
-    sob J g f (rep J g f c t) = t.val := t.property.choose_spec.2
+    sob J g f (rep J g f c t) = t.1 := t.2.choose_spec.2
 
 /-- The diagram `t ↦ underlying object of t`, with `ofLE` as the comparison maps. -/
 noncomputable def Ddiag (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f)) :
     IdxT J g f c ⥤ Sheaf J Ab.{u} where
-  obj t := Subobject.underlying.obj t.val
-  map {t1 t2} hle := Subobject.ofLE t1.val t2.val (leOfHom hle)
+  obj t := Subobject.underlying.obj t.1
+  map {t1 t2} hle := Subobject.ofLE t1.1 t2.1 (leOfHom hle)
   map_id t := by simp [Subobject.ofLE]
   map_comp {t1 t2 t3} h1 h2 := (Subobject.ofLE_comp_ofLE _ _ _ _ _).symm
 
 /-- The cocone of inclusions into `G`. -/
 noncomputable def DtoG (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f)) :
     Ddiag J g f c ⟶ (Functor.const (IdxT J g f c)).obj G where
-  app t := t.val.arrow
+  app t := t.1.arrow
   naturality {t1 t2} hle := by
-    change Subobject.ofLE t1.val t2.val (leOfHom hle) ≫ t2.val.arrow = t1.val.arrow ≫ 𝟙 G
+    change Subobject.ofLE t1.1 t2.1 (leOfHom hle) ≫ t2.1.arrow = t1.1.arrow ≫ 𝟙 G
     rw [Subobject.ofLE_arrow]; simp
 
 /-- The cocone leg to `𝒥` at an index element (chosen representative's extension). -/
 noncomputable def hmapT (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f))
-    (t : IdxT J g f c) : Subobject.underlying.obj t.val ⟶ 𝒥 :=
+    (t : IdxT J g f c) : Subobject.underlying.obj t.1 ⟶ 𝒥 :=
   eqToHom (congrArg (Subobject.underlying.obj) (rep_sob J g f c t).symm)
     ≫ hmap J g f (rep J g f c t)
 
 /-- Naturality of the `𝒥`-cocone legs. -/
 theorem hmapT_compat (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f))
-    (hc : IsChain (PartialExt.le J) c) {t1 t2 : IdxT J g f c} (hle : t1.val ≤ t2.val) :
-    Subobject.ofLE t1.val t2.val hle ≫ hmapT J g f c t2 = hmapT J g f c t1 := by
+    (hc : IsChain (PartialExt.le J) c) {t1 t2 : IdxT J g f c} (hle : t1.1 ≤ t2.1) :
+    Subobject.ofLE t1.1 t2.1 hle ≫ hmapT J g f c t2 = hmapT J g f c t1 := by
   unfold hmapT
   have hcc := hmap_compat_chain J g f c hc (rep_mem J g f c t1) (rep_mem J g f c t2)
     (show sob J g f (rep J g f c t1) ≤ sob J g f (rep J g f c t2) by
@@ -232,13 +229,13 @@ theorem hmapT_compat (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f))
   have hs1 := rep_sob J g f c t1
   have hs2 := rep_sob J g f c t2
   rw [← Category.assoc]
-  have congr1 : Subobject.ofLE t1.val t2.val hle ≫ eqToHom (congrArg (Subobject.underlying.obj)
+  have congr1 : Subobject.ofLE t1.1 t2.1 hle ≫ eqToHom (congrArg (Subobject.underlying.obj)
       hs2.symm)
       = eqToHom (congrArg (Subobject.underlying.obj) hs1.symm)
         ≫ Subobject.ofLE (sob J g f (rep J g f c t1)) (sob J g f (rep J g f c t2))
             (by rw [hs1, hs2]; exact hle) := by
-    have h0 : ∀ (a b : Subobject G) (ha : a = t1.val) (hb : b = t2.val) (h : a ≤ b),
-        Subobject.ofLE t1.val t2.val hle ≫ eqToHom (congrArg (Subobject.underlying.obj) hb.symm)
+    have h0 : ∀ (a b : Subobject G) (ha : a = t1.1) (hb : b = t2.1) (h : a ≤ b),
+        Subobject.ofLE t1.1 t2.1 hle ≫ eqToHom (congrArg (Subobject.underlying.obj) hb.symm)
           = eqToHom (congrArg (Subobject.underlying.obj) ha.symm) ≫ Subobject.ofLE a b h := by
       intro a b ha hb h; subst ha; subst hb; simp
     exact h0 _ _ hs1 hs2 _
@@ -250,7 +247,7 @@ noncomputable def DtoJ (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f
     Ddiag J g f c ⟶ (Functor.const (IdxT J g f c)).obj 𝒥 where
   app t := hmapT J g f c t
   naturality {t1 t2} hle := by
-    change Subobject.ofLE t1.val t2.val (leOfHom hle) ≫ hmapT J g f c t2 = hmapT J g f c t1 ≫ 𝟙 𝒥
+    change Subobject.ofLE t1.1 t2.1 (leOfHom hle) ≫ hmapT J g f c t2 = hmapT J g f c t1 ≫ 𝟙 𝒥
     rw [hmapT_compat J g f c hc (leOfHom hle)]; simp
 
 /-- The component of `DtoJ` at `t` is `hmapT` at `t`. -/
@@ -299,9 +296,12 @@ theorem leg_h (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f))
   set t : IdxT J g f c := ⟨sob J g f P, ⟨P, hP, rfl⟩⟩ with ht
   unfold hmapT
   rw [hmap_eq_transport J g f c hc hP (rep_mem J g f c t) (rep_sob J g f c t)]
-  change (Subobject.underlyingIso P.ιA).inv ≫ (Subobject.underlyingIso P.ιA).hom ≫ P.h = P.h
+  show (Subobject.underlyingIso P.ιA).inv ≫ (Subobject.underlyingIso P.ιA).hom ≫ P.h = P.h
   rw [Iso.inv_hom_id_assoc]
 
+-- this proof's elaboration needs more than the default heartbeat budget
+-- The subobject and arrow types below are only defeq, so the proof needs this setting.
+set_option backward.isDefEq.respectTransparency.types false in
 /-- For a nonempty chain `c`, the map out of the colimit of the filtered diagram `Ddiag J g f c`
 of subobjects of `G` induced by their inclusions into `G` is a monomorphism. -/
 theorem colimitDesc_DtoG_mono (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialExt J g f))
@@ -330,7 +330,7 @@ theorem colimitDesc_DtoG_mono (g : F ⟶ 𝒥) (f : F ⟶ G) (c : Set (PartialEx
   have : Mono (DtoG J g f c) := by
     rw [NatTrans.mono_iff_mono_app]
     intro t
-    change Mono (t.val.arrow)
+    show Mono (t.1.arrow)
     infer_instance
   have hmono : Mono ((colim (J := IdxT J g f c) (C := Sheaf J Ab.{u})).map (DtoG J g f c)) :=
     preserves_mono_of_preservesLimit _ _
@@ -374,7 +374,7 @@ theorem exists_partialExt_chain_ub (g : F ⟶ 𝒥) (f : F ⟶ G) [Mono f]
       have := P.monoιA
       rw [show jleg P hP = (Subobject.underlyingIso P.ιA).inv ≫
         colimit.ι (Ddiag J g f c) ⟨sob J g f P, ⟨P, hP, rfl⟩⟩ from rfl, Category.assoc]
-      exact _ ≫= colimit.ι_desc _ _
+      erw [colimit.ι_desc]
     have jleg_ιA : ∀ (P : PartialExt J g f) (hP : P ∈ c),
         jleg P hP ≫ colimit.desc (Ddiag J g f c) (Cocone.mk G (DtoG J g f c)) = P.ιA := by
       intro P hP
@@ -419,7 +419,7 @@ theorem freeAbSheaf_separating {A : Sheaf J Ab.{u}} (ι : A ⟶ G) [Mono ι]
   have ev_nat : ∀ {X : C} {G Z : Sheaf J Ab.{u}} (s : freeAbSheaf J X ⟶ G) (f : G ⟶ Z),
       ev (s ≫ f) = ((sheafToPresheaf J Ab.{u}).map f).app (Opposite.op X) (ev s) := by
     intro X G Z s f
-    change (((sheafificationAdjunction J Ab.{u}).unit.app (freeAbPresheaf X)) ≫
+    show (((sheafificationAdjunction J Ab.{u}).unit.app (freeAbPresheaf X)) ≫
         (sheafToPresheaf J Ab.{u}).map (s ≫ f)).app (Opposite.op X) _
       = ((sheafToPresheaf J Ab.{u}).map f).app (Opposite.op X)
         ((((sheafificationAdjunction J Ab.{u}).unit.app (freeAbPresheaf X)) ≫
@@ -436,7 +436,7 @@ theorem freeAbSheaf_separating {A : Sheaf J Ab.{u}} (ι : A ⟶ G) [Mono ι]
             ((sheafToPresheaf J Ab.{u}).obj G))).trans yonedaEquiv
     have hee : ∀ s, e s = ev (X := X) (G := G) s := by
       intro s
-      change ((((sheafificationAdjunction J Ab.{u}).homEquiv _ _).trans
+      show ((((sheafificationAdjunction J Ab.{u}).homEquiv _ _).trans
         ((Adjunction.whiskerRight Cᵒᵖ AddCommGrpCat.adj).homEquiv (yoneda.obj X)
             ((sheafToPresheaf J Ab.{u}).obj G))).trans yonedaEquiv) s
         = (((sheafificationAdjunction J Ab.{u}).unit.app (freeAbPresheaf X)) ≫
@@ -455,7 +455,7 @@ theorem freeAbSheaf_separating {A : Sheaf J Ab.{u}} (ι : A ⟶ G) [Mono ι]
     obtain ⟨t, ht⟩ := hcon X s
     have hsfg : s ≫ f = s ≫ g := by
       rw [← ht, Category.assoc, Category.assoc, hfg]
-    change ((sheafToPresheaf J Ab.{u}).map f).app (Opposite.op X) (ev s)
+    show ((sheafToPresheaf J Ab.{u}).map f).app (Opposite.op X) (ev s)
         = ((sheafToPresheaf J Ab.{u}).map g).app (Opposite.op X) (ev s)
     rw [← ev_nat s f, ← ev_nat s g, hsfg]
   exact hι (isIso_of_mono_of_epi ι)
@@ -531,7 +531,7 @@ theorem extend_step
   refine ⟨Limits.biprod.inl ≫ Limits.factorThruImage m ≫ k', ?_⟩
   show (Limits.biprod.inl ≫ Limits.factorThruImage m ≫ k') ≫ P.ιA = s
   rw [Category.assoc, Category.assoc, hk'ι]
-  change Limits.biprod.inl ≫ Limits.factorThruImage m ≫ Limits.image.ι m = s
+  show Limits.biprod.inl ≫ Limits.factorThruImage m ≫ Limits.image.ι m = s
   rw [Limits.image.fac, hm]
   simp
 

@@ -31,10 +31,6 @@ is natural in the base ring.
 * [Stacks Project, Tag 08SY](https://stacks.math.columbia.edu/tag/08SY)
 -/
 
-attribute [local instance high]
-  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
-  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite Simplicial
@@ -95,17 +91,12 @@ theorem prodGraphBaseChangedIso_naturality :
   simp only [Functor.comp_map] at hnat
   simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
     baseChangedCotangentBaseMap_f, prodGraphBaseChangedIso_hom_f, Functor.map_comp,
-    Category.assoc, Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc, reassoc_of% hnat]
+    Category.assoc, Iso.map_inv_hom_id_assoc, Iso.inv_hom_id_assoc, reassoc_of% hnat]
 
 /-- **The first-vertex identifications of the product-graph reduction are compatible with change
 of base**: `TowerProdFirstVertexNatural J k g h` holds. -/
-theorem towerProdFirstVertexNatural
-    [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
-     haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
-     HasDerivedCategory.{t} (targetModules.{u, v, w} J D)] :
+theorem towerProdFirstVertexNatural [HasDerivedCategory.{t} (targetModules.{u, v, w} J D)] :
     TowerProdFirstVertexNatural.{t, u, v, w} J k g h := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   -- `TowerProdFirstVertexNatural` is stated in the standard model of `D(B × D)`.
   let := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
   have H := prodGraphBaseChangedIso_naturality.{u, v, w} J k g h
@@ -117,16 +108,10 @@ theorem towerProdFirstVertexNatural
 /-- **The connecting morphism of the fundamental triangle is natural in the base ring**: change of
 base along `k` carries the connecting morphism of `A₁ ⟶ B ⟶ D` to that of `A₂ ⟶ B ⟶ D`. -/
 theorem towerConnecting_naturality_baseChange
-    [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
-     haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
-     HasDerivedCategory.{t} (targetModules.{u, v, w} J D)] :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+    [HasDerivedCategory.{t} (targetModules.{u, v, w} J D)] :
     towerConnecting J (k ≫ g) h ≫
         (DerivedCategory.Q.map (baseChangedCotangentBaseMap.{u, v, w} J k g h))⟦(1 : ℤ)⟧' =
       towerConnecting J g h :=
-  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   towerConnecting_naturality J k g h
     (by
       -- `towerConnecting_naturality` takes this argument in the standard model of `D(B × D)`.

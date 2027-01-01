@@ -34,30 +34,29 @@ variable {Z X : Scheme.{u}} (g : Z ⟶ X) [IsClosedImmersion g]
 back to zero in `g^*ℐⁿ`: such a section is a sum of products `a • b` with `a ∈ ℐ(V)`, and
 `g` kills `a`. -/
 theorem pullbackSection_eq_zero_of_mem (m : ℕ) (V : X.affineOpens)
-    (z : (reesPiece g.ker (m : ℤ)).val.obj (op V.val))
-    (hz : reesPieceAmbient g.ker (m : ℤ) V.val z ∈ g.ker.ideal V ^ (m + 1)) :
-    Scheme.Modules.pullbackSection g (reesPiece g.ker (m : ℤ)) V.val (g ⁻¹ᵁ
-        V.val) le_rfl z = 0 := by
-  have hinj : Function.Injective (reesPieceAmbient g.ker (m : ℤ) V.val) :=
-    reesPieceAmbient_injective g.ker (m : ℤ) (Int.natCast_nonneg m) V.val
-  have hmk : ∀ x ∈ g.ker.ideal V ^ m, ∃ w, reesPieceAmbient g.ker (m : ℤ) V.val w = x := fun x hx =>
+    (z : (reesPiece g.ker (m : ℤ)).val.obj (op V.1))
+    (hz : reesPieceAmbient g.ker (m : ℤ) V.1 z ∈ g.ker.ideal V ^ (m + 1)) :
+    Scheme.Modules.pullbackSection g (reesPiece g.ker (m : ℤ)) V.1 (g ⁻¹ᵁ V.1) le_rfl z = 0 := by
+  have hinj : Function.Injective (reesPieceAmbient g.ker (m : ℤ) V.1) :=
+    reesPieceAmbient_injective g.ker (m : ℤ) (Int.natCast_nonneg m) V.1
+  have hmk : ∀ x ∈ g.ker.ideal V ^ m, ∃ w, reesPieceAmbient g.ker (m : ℤ) V.1 w = x := fun x hx =>
     ⟨(reesPieceAffineEquiv g.ker (m : ℤ) (Int.natCast_nonneg m) V).symm ⟨x, by simpa using hx⟩,
       by rw [← reesPieceAffineEquiv_coe g.ker (m : ℤ) (Int.natCast_nonneg m) V,
         AddEquiv.apply_symm_apply]⟩
   rw [pow_succ'] at hz
   refine Submodule.mul_induction_on'
-    (C := fun x _ => ∀ w, reesPieceAmbient g.ker (m : ℤ) V.val w = x →
-      Scheme.Modules.pullbackSection g (reesPiece g.ker (m : ℤ)) V.val (g ⁻¹ᵁ V.val) le_rfl w = 0)
+    (C := fun x _ => ∀ w, reesPieceAmbient g.ker (m : ℤ) V.1 w = x →
+      Scheme.Modules.pullbackSection g (reesPiece g.ker (m : ℤ)) V.1 (g ⁻¹ᵁ V.1) le_rfl w = 0)
     ?_ ?_ hz z rfl
   · intro a ha b hb w hw
     obtain ⟨b', hb'⟩ := hmk b hb
-    have hw' : w = (show X.ringCatSheaf.obj.obj (op V.val) from a) • b' := by
+    have hw' : w = (show X.ringCatSheaf.obj.obj (op V.1) from a) • b' := by
       apply hinj
-      rw [hw, reesPieceAmbient_smul g.ker (m : ℤ) V.val, hb']
+      rw [hw, reesPieceAmbient_smul g.ker (m : ℤ) V.1, hb']
       rfl
-    have ha0 : (g.app V.val).hom a = 0 := by rwa [g.ker_apply V] at ha
-    rw [hw', Stacks.Conormal.pullbackSection_smul g (reesPiece g.ker (m : ℤ)) V.val a b']
-    change (show Z.ringCatSheaf.obj.obj (op (g ⁻¹ᵁ V.val)) from (g.app V.val).hom a) • _ = 0
+    have ha0 : (g.app V.1).hom a = 0 := by rwa [g.ker_apply V] at ha
+    rw [hw', Stacks.Conormal.pullbackSection_smul g (reesPiece g.ker (m : ℤ)) V.1 a b']
+    show (show Z.ringCatSheaf.obj.obj (op (g ⁻¹ᵁ V.1)) from (g.app V.1).hom a) • _ = 0
     rw [ha0]
     exact zero_smul _ _
   · intro x hx y hy ihx ihy w hw
@@ -67,12 +66,10 @@ theorem pullbackSection_eq_zero_of_mem (m : ℕ) (V : X.affineOpens)
     have hw' : w = wx + wy := by
       apply hinj
       rw [hw, reesPieceAmbient_add, hwx, hwy]
-    have hadd : ∀ a b : (reesPiece g.ker (m : ℤ)).val.obj (op V.val),
-        Scheme.Modules.pullbackSection g (reesPiece g.ker (m : ℤ)) V.val (g ⁻¹ᵁ
-            V.val) le_rfl (a + b) =
-          Scheme.Modules.pullbackSection g (reesPiece g.ker (m : ℤ)) V.val (g ⁻¹ᵁ V.val) le_rfl a +
-          Scheme.Modules.pullbackSection g (reesPiece g.ker (m : ℤ)) V.val (g ⁻¹ᵁ
-              V.val) le_rfl b := by
+    have hadd : ∀ a b : (reesPiece g.ker (m : ℤ)).val.obj (op V.1),
+        Scheme.Modules.pullbackSection g (reesPiece g.ker (m : ℤ)) V.1 (g ⁻¹ᵁ V.1) le_rfl (a + b) =
+          Scheme.Modules.pullbackSection g (reesPiece g.ker (m : ℤ)) V.1 (g ⁻¹ᵁ V.1) le_rfl a +
+          Scheme.Modules.pullbackSection g (reesPiece g.ker (m : ℤ)) V.1 (g ⁻¹ᵁ V.1) le_rfl b := by
       intro a b
       unfold Scheme.Modules.pullbackSection
       rw [map_add]
@@ -84,16 +81,16 @@ opens, where it is `Stacks.Deformation.pullbackSection_eq_zero_of_mem`. -/
 theorem reesPieceLower_comp_unit_eq_zero (m : ℕ) :
     reesPieceLower g.ker (Nat.le_succ m) ≫
       (Scheme.Modules.pullbackPushforwardAdjunction g).unit.app (reesPiece g.ker (m : ℤ)) = 0 := by
-  refine Stacks.BasisRestriction.moduleSheafHom_ext_onBasis _ _ (fun V : X.affineOpens => V.val)
+  refine Stacks.BasisRestriction.moduleSheafHom_ext_onBasis _ _ (fun V : X.affineOpens => V.1)
     (by rw [Subtype.range_coe]; exact X.isBasis_affineOpens) _ _ fun V => ?_
   ext y
-  change ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
-      (reesPiece g.ker (m : ℤ))).val.app (op V.val) ((reesPieceLower g.ker (Nat.le_succ m)).val.app
-        (op V.val) y) = 0
-  refine (Stacks.Conormal.pullbackSection_self g (reesPiece g.ker (m : ℤ)) V.val _).symm.trans
+  show ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
+      (reesPiece g.ker (m : ℤ))).val.app (op V.1) ((reesPieceLower g.ker (Nat.le_succ m)).val.app
+        (op V.1) y) = 0
+  refine (Stacks.Conormal.pullbackSection_self g (reesPiece g.ker (m : ℤ)) V.1 _).symm.trans
     (pullbackSection_eq_zero_of_mem g m V _ ?_)
-  change idealPowerKernelAmbient g.ker m V.val _ ∈ _
-  rw [reesPieceAmbient_reesPieceLower g.ker (Nat.le_succ m) V.val y]
+  show idealPowerKernelAmbient g.ker m V.1 _ ∈ _
+  rw [reesPieceAmbient_reesPieceLower g.ker (Nat.le_succ m) V.1 y]
   have h := reesPieceAmbient_mem_affine g.ker ((m + 1 : ℕ) : ℤ) (Int.natCast_nonneg _) V y
   rwa [Int.toNat_natCast] at h
 

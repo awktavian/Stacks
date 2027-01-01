@@ -201,7 +201,7 @@ theorem derivedDualHomEquivOfIsoStructureSheaf_naturality
     derivedDualHomEquivOfIsoStructureSheaf X T K hK φ N' (f ≫ g) =
       derivedDualHomEquivOfIsoStructureSheaf X T K hK φ N f ≫
         (derivedTensorDualFunctor X T K).map g := by
-  change φ.hom ≫ derivedDualHomFromStructureSheafEquiv X T K N' hK (f ≫ g) =
+  show φ.hom ≫ derivedDualHomFromStructureSheafEquiv X T K N' hK (f ≫ g) =
     (φ.hom ≫ derivedDualHomFromStructureSheafEquiv X T K N hK f) ≫
       (T.tensor.map g).app (derivedDual X K)
   rw [derivedDualHomFromStructureSheafEquiv_naturality X T K hK f g, Category.assoc]
@@ -328,12 +328,12 @@ families is free; `hom_coproduct_bijective_of_isPerfect_of_hasFiniteTorDimension
 statement for coverings indexed in `Type`. -/
 theorem hom_coproduct_bijective_of_isPerfect_of_hasFiniteTorDimension_anyCoveringUniverse
     (B : Set X.C) (Cov : ∀ U : X.C, Set (PreZeroHypercover.{c} U))
-    (hCov : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), F ∈ Cov U → F.sieve₀ ∈ X.J U)
-    (hfinite : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), F ∈ Cov U →
+    (hCov : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), Cov U F → F.sieve₀ ∈ X.J U)
+    (hfinite : ∀ (U : X.C) (F : PreZeroHypercover.{c} U), Cov U F →
       Stacks.Cohomology.HasIntersectionsIn B F)
-    (hcofinal : ∀ (U : X.C), U ∈ B → ∀ S ∈ X.J U,
-      ∃ F : PreZeroHypercover.{c} U, F ∈ Cov U ∧ F.sieve₀ ≤ S)
-    (X₀ : X.C) (hX₀ : X₀ ∈ B) (hterm : IsTerminal X₀)
+    (hcofinal : ∀ (U : X.C), B U → ∀ S ∈ X.J U,
+      ∃ F : PreZeroHypercover.{c} U, Cov U F ∧ F.sieve₀ ≤ S)
+    (X₀ : X.C) (hX₀ : B X₀) (hterm : IsTerminal X₀)
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (hK : X.IsPerfect K)
     (hdual : Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension T
@@ -362,12 +362,12 @@ Tor dimension**, for covering families indexed in `Type`. This is
 statement and its proof are, read at that index universe. -/
 theorem hom_coproduct_bijective_of_isPerfect_of_hasFiniteTorDimension
     (B : Set X.C) (Cov : ∀ U : X.C, Set (PreZeroHypercover.{0} U))
-    (hCov : ∀ (U : X.C) (F : PreZeroHypercover.{0} U), F ∈ Cov U → F.sieve₀ ∈ X.J U)
-    (hfinite : ∀ (U : X.C) (F : PreZeroHypercover.{0} U), F ∈ Cov U →
+    (hCov : ∀ (U : X.C) (F : PreZeroHypercover.{0} U), Cov U F → F.sieve₀ ∈ X.J U)
+    (hfinite : ∀ (U : X.C) (F : PreZeroHypercover.{0} U), Cov U F →
       Stacks.Cohomology.HasIntersectionsIn B F)
-    (hcofinal : ∀ (U : X.C), U ∈ B → ∀ S ∈ X.J U,
-      ∃ F : PreZeroHypercover.{0} U, F ∈ Cov U ∧ F.sieve₀ ≤ S)
-    (X₀ : X.C) (hX₀ : X₀ ∈ B) (hterm : IsTerminal X₀)
+    (hcofinal : ∀ (U : X.C), B U → ∀ S ∈ X.J U,
+      ∃ F : PreZeroHypercover.{0} U, Cov U F ∧ F.sieve₀ ≤ S)
+    (X₀ : X.C) (hX₀ : B X₀) (hterm : IsTerminal X₀)
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (hK : X.IsPerfect K)
     (hdual : Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension T

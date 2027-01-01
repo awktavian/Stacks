@@ -189,9 +189,9 @@ charts, as a homomorphism of rings.
 This is `AlgebraicGeometry.Space.globalFunctionsChartRestriction` with its source spelled as the
 subring of compatible families inside the product over the charts, which is the spelling
 `AlgebraicGeometry.Space.globalSectionsRingHomSite` uses; see the implementation notes. -/
-def globalSectionsChartEval (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.obj) :
+def globalSectionsChartEval (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1) :
     RingCat.sectionsSubring (structureRingSheaf B S hS X).obj →+*
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V), ⊤) :=
+      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V), ⊤) :=
   (Pi.evalRingHom (fun j => ToType ((structureRingSheaf B S hS X).obj.obj j)) (op V)).comp
     (RingCat.sectionsSubring (structureRingSheaf B S hS X).obj).subtype
 
@@ -209,18 +209,17 @@ The companion statement
 is surjective and concludes only injectivity; a terminal chart is in particular surjective, but
 the proof here uses nothing of the étale topology. -/
 theorem bijective_globalSectionsChartEval_of_isTerminal (X : AlgebraicSpaces B S hS)
-    {V : SmallEtale B S hS X.obj} (hV : IsTerminal V) :
+    {V : SmallEtale B S hS X.1} (hV : IsTerminal V) :
     Function.Bijective (globalSectionsChartEval B S hS X V) := by
   let F := (structureRingSheaf B S hS X).obj ⋙ forget RingCat.{u}
   have key : ∀ (a : RingCat.sectionsSubring (structureRingSheaf B S hS X).obj)
-      (U : (SmallEtale B S hS X.obj)ᵒᵖ),
-      F.map (hV.from U.unop).op (a.val (op V)) = a.val U :=
-    fun a U => (a.property : a.val ∈ Functor.sections F) (hV.from U.unop).op
-  have hext : ∀ {U : (SmallEtale B S hS X.obj)ᵒᵖ} (f f' : op V ⟶ U), f = f' :=
+      (U : (SmallEtale B S hS X.1)ᵒᵖ),
+      F.map (hV.from U.unop).op (a.1 (op V)) = a.1 U :=
+    fun a U => (a.2 : Functor.sections F a.1) (hV.from U.unop).op
+  have hext : ∀ {U : (SmallEtale B S hS X.1)ᵒᵖ} (f f' : op V ⟶ U), f = f' :=
     fun f f' => Quiver.Hom.unop_inj (hV.hom_ext _ _)
   have hsec : ∀ x : ToType ((structureRingSheaf B S hS X).obj.obj (op V)),
-      (fun U : (SmallEtale B S hS X.obj)ᵒᵖ =>
-          F.map (hV.from U.unop).op x) ∈ Functor.sections F := by
+      Functor.sections F (fun U => F.map (hV.from U.unop).op x) := by
     intro x U U' f
     change F.map f (F.map (hV.from U.unop).op x) = _
     rw [← Functor.map_comp_apply, hext ((hV.from U.unop).op ≫ f) (hV.from U'.unop).op]
@@ -244,7 +243,7 @@ expressed through `AlgebraicGeometry.Space.globalSectionsChartEval`, and with
 `AlgebraicGeometry.Space.chartDiagramPullback` unfolded to the pullback of regular functions it
 is. -/
 theorem globalSectionsChartEval_globalSectionsRingHomSite (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (a : RingCat.sectionsSubring (structureRingSheaf B S hS Y).obj) :
     globalSectionsChartEval B S hS X d.U (globalSectionsRingHomSite B S hS f a) =
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op).hom
@@ -273,8 +272,8 @@ underlying every commuting square of étale charts, and both schemes are affine,
 `AlgebraicGeometry.HasRingHomProperty.appTop` makes it a flat ring map.  Flatness then
 transports back along the two bijections. -/
 theorem flat_globalSectionsRingHomSite_of_isFlat_of_isAffineSpace {Y Y' : AlgebraicSpaces B S hS}
-    (g : Y' ⟶ Y) (hg : IsFlat B S hS g.hom) (hY : IsAffineSpace B S hS Y.obj)
-    (hY' : IsAffineSpace B S hS Y'.obj) :
+    (g : Y' ⟶ Y) (hg : IsFlat B S hS g.hom) (hY : IsAffineSpace B S hS Y.1)
+    (hY' : IsAffineSpace B S hS Y'.1) :
     (globalSectionsRingHomSite B S hS g).Flat := by
   obtain ⟨T, hT, ⟨e⟩⟩ := hY
   obtain ⟨T', hT', ⟨e'⟩⟩ := hY'
@@ -305,7 +304,6 @@ theorem flat_globalSectionsRingHomSite_of_isFlat_of_isAffineSpace {Y Y' : Algebr
     (bijective_globalSectionsChartEval_of_isTerminal B S hS Y'
       (isTerminalEtaleChartOfIso B S hS e')) hsq hring
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The ring of global regular functions of an affine algebraic space is a flat module over
 that of an affine algebraic space it maps to flatly**, for the module structure induced by the
 ring map of **Stacks 0732**.
@@ -316,11 +314,11 @@ This is
 scalars along that ring map needs. -/
 theorem moduleFlat_globalSectionsRingHomSite_of_isFlat_of_isAffineSpace
     {Y Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (hg : IsFlat B S hS g.hom)
-    (hY : IsAffineSpace B S hS Y.obj) (hY' : IsAffineSpace B S hS Y'.obj) :
+    (hY : IsAffineSpace B S hS Y.1) (hY' : IsAffineSpace B S hS Y'.1) :
     letI _iA : CommRing (RingCat.sectionsSubring (structureRingSheaf B S hS Y).obj) :=
-      RingedSite.globalSectionsCommRing (smallEtaleRingedSite B S hS Y.obj Y.property)
+      RingedSite.globalSectionsCommRing (smallEtaleRingedSite B S hS Y.1 Y.2)
     letI _iA' : CommRing (RingCat.sectionsSubring (structureRingSheaf B S hS Y').obj) :=
-      RingedSite.globalSectionsCommRing (smallEtaleRingedSite B S hS Y'.obj Y'.property)
+      RingedSite.globalSectionsCommRing (smallEtaleRingedSite B S hS Y'.1 Y'.2)
     letI : Algebra (RingCat.sectionsSubring (structureRingSheaf B S hS Y).obj)
         (RingCat.sectionsSubring (structureRingSheaf B S hS Y').obj) :=
       (globalSectionsRingHomSite B S hS g).toAlgebra

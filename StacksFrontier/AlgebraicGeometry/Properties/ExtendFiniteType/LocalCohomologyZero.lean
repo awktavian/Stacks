@@ -152,7 +152,7 @@ theorem evalOne_mem (I : Ideal A) (M : ModuleCat.{u} A) (n : ℕ)
     f.hom (Submodule.Quotient.mk 1) ∈ I.primaryComponent M := by
   refine (Ideal.primaryComponent_mem _ I _).mpr
     ⟨n, (Submodule.mem_torsionBySet_iff _ _).mpr fun a ↦ ?_⟩
-  rw [← map_smul, smul_mk_one, (Submodule.Quotient.mk_eq_zero _).mpr a.property, map_zero]
+  rw [← map_smul, smul_mk_one, (Submodule.Quotient.mk_eq_zero _).mpr a.2, map_zero]
 
 /-- Evaluation at the class of `1`, as a map into the `I`-power-torsion submodule. -/
 noncomputable def evalOne (I : Ideal A) (M : ModuleCat.{u} A) (n : ℕ) :
@@ -182,7 +182,7 @@ noncomputable def ofTorsion (I : Ideal A) (M : ModuleCat.{u} A) (n : ℕ)
 theorem evalOne_ofTorsion (I : Ideal A) (M : ModuleCat.{u} A) (n : ℕ)
     (x : M) (hx : x ∈ Submodule.torsionBySet A M ((I ^ n : Ideal A) : Set A)) :
     (ofTorsion I M n x hx).hom (Submodule.Quotient.mk 1) = x := by
-  change (LinearMap.toSpanSingleton A (M : Type u) x) 1 = x
+  show (LinearMap.toSpanSingleton A (M : Type u) x) 1 = x
   exact one_smul A x
 
 /-- A homomorphism out of `A / Iⁿ` vanishing on the class of `1` is zero. -/

@@ -68,9 +68,6 @@ is `ℤ` at `true` and the zero ring at `false`, so `O_C` is `ℤ` at `one` and 
 * [Stacks Project, Tag 0798](https://stacks.math.columbia.edu/tag/0798)
 -/
 
-attribute [local instance]
-  Stacks.Cohomology.DerivedLowerShriek.hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian Opposite
@@ -223,7 +220,7 @@ def ringPresheaf : Boolᵒᵖ ⥤ CommRingCat.{0} where
             exact absurd (f.unop.down.down : (true : Bool) ≤ false) (by decide)
           case op.op.op.true.false.true =>
             exact absurd (g.unop.down.down : (true : Bool) ≤ false) (by decide)
-          all_goals rfl
+          all_goals first | rfl | (ext x; simp)
 
 /-- The sheaf of commutative rings `O_D` of the counterexample. -/
 def O : Sheaf K CommRingCat.{0} := ⟨ringPresheaf, Presheaf.isSheaf_bot _⟩
@@ -287,7 +284,7 @@ lemma constructionUnit_app_one (H : Sheaf J AddCommGrpCat.{0}) :
   refine h'.trans ?_
   simp only [Adjunction.comp_unit_app, Functor.lanAdjunction_unit,
     sheafificationAdjunction_unit_app, NatTrans.comp_app, Iso.refl_hom, NatTrans.id_app,
-    Functor.whiskeringLeft_obj_map, Functor.id_obj]
+    Functor.comp_map, Functor.whiskeringLeft_obj_map, Functor.id_obj]
   rfl
 
 /-- **The unit of `g_!^{Ab} ⊣ g^{-1}` is invertible at `one`**: the index category of the left
@@ -350,7 +347,7 @@ lemma isIso_abelianCounit_app (A : Sheaf K AddCommGrpCat.{0})
     simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
       ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app] at h
     have e := IsIso.inv_eq_of_hom_inv_id h
-    change IsIso (((u.sheafPushforwardContinuous AddCommGrpCat.{0} J K).map
+    show IsIso (((u.sheafPushforwardContinuous AddCommGrpCat.{0} J K).map
       (adj.counit.app A)).hom.app (op WalkingCospan.one))
     rw [← e]
     infer_instance
@@ -611,7 +608,7 @@ lemma injSection_ne_zero : injSection ≠ 0 := by
   intro h
   have h1 : (Pi.π (fun _ : op false ⟶ op false => AddCommGrpCat.of ℚ) (𝟙 _)) injSection =
       (1 : ℚ) := by
-    rw [injSection, ← ConcreteCategory.comp_apply, Pi.lift_comp_π]
+    rw [injSection, ← ConcreteCategory.comp_apply, Pi.lift_π]
     rfl
   rw [h] at h1
   exact one_ne_zero (h1.symm.trans (map_zero _))
@@ -662,7 +659,7 @@ theorem not_subsingleton_ext_unit :
     σ.hom h' (1 : ℤ)
   apply injSection_ne_zero
   have h2 : cocycle (1 : ℤ) = injSection := by
-    change zmultiplesHom (injPresheaf.obj (op false)) injSection (1 : ℤ) = injSection
+    show zmultiplesHom (injPresheaf.obj (op false)) injSection (1 : ℤ) = injSection
     simp
   rw [← h2]
   exact h0

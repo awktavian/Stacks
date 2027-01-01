@@ -85,9 +85,9 @@ by `AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction_unit` — the two 
 étale restriction along a composite have the same unit — fed to
 `AlgebraicGeometry.Space.modulePullbackCompIsoEtaleRestriction_of_unit`.  Its consumers are
 discharged where they can reach the proof: the one consumer of
-`fullyFaithfulEtaleCanonicalDescentFunctorOfIsZariskiCovering` (in the namespace
-`AlgebraicGeometry.Space.QuasiCoherentDescent`) passes it in
-`isEquivalence_etaleCanonicalDescentFunctorOfIsZariskiCovering_of_essSurj` (same namespace),
+`AlgebraicGeometry.Space.QuasiCoherentDescent.fullyFaithfulEtaleCanonicalDescentFunctorOfIsZariskiCovering`
+passes it in
+`AlgebraicGeometry.Space.QuasiCoherentDescent.isEquivalence_etaleCanonicalDescentFunctorOfIsZariskiCovering_of_essSurj`,
 and `AlgebraicGeometry.Space.QuasiCoherentDescent.etaleRestrictionComp_of_representable` takes
 it from the same unit, its three representability hypotheses being unused in the proof.  So
 this instance is **not** a blocker of anything, and a note that records it as one is stale.
@@ -206,10 +206,6 @@ Nothing here raises a compiler limit or disables a linter.
 * [Stacks Project, Tag 03G4](https://stacks.math.columbia.edu/tag/03G4)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -232,14 +228,14 @@ over unchanged and the commutation is the commutation of the given diagram compo
 the square. -/
 def ChartDiagram.postcomp {X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (a : X' ⟶ Y')
     (pU : X' ⟶ X) (pV : Y' ⟶ Y) (hU : IsEtale B S hS pU.hom) (hV : IsEtale B S hS pV.hom)
-    (hsq : a ≫ pV = pU ≫ f) (e : ChartDiagram B S hS X'.obj Y'.obj a.hom) :
-    ChartDiagram B S hS X.obj Y.obj f.hom where
+    (hsq : a ≫ pV = pU ≫ f) (e : ChartDiagram B S hS X'.1 Y'.1 a.hom) :
+    ChartDiagram B S hS X.1 Y.1 f.hom where
   U := (smallEtalePostcomp B S hS pU hU).obj e.U
   V := (smallEtalePostcomp B S hS pV hV).obj e.V
   g := e.g
   comm := by
     have h : a.hom ≫ pV.hom = pU.hom ≫ f.hom := congrArg (fun m : X' ⟶ Y ↦ m.hom) hsq
-    change (e.U.obj.hom ≫ pU.hom) ≫ f.hom = yoneda.map e.g ≫ e.V.obj.hom ≫ pV.hom
+    change (e.U.1.hom ≫ pU.hom) ≫ f.hom = yoneda.map e.g ≫ e.V.1.hom ≫ pV.hom
     rw [Category.assoc, ← h, ← Category.assoc, e.comm, Category.assoc]
 
 /-- **The chart-space square of a chart diagram postcomposes the diagram of identity charts back
@@ -250,7 +246,7 @@ both sides.
 This is what makes the reduction below land on the comparison at `(f, d)` on the nose, with no
 transport. -/
 theorem ChartDiagram.postcomp_chartSpaceIdChartDiagram (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     ChartDiagram.postcomp B S hS f (chartSpaceMapOver B S hS d.g)
         (chartToSpace B S hS X d.U) (chartToSpace B S hS Y d.V)
         (isEtale_chartToSpace B S hS X d.U) (isEtale_chartToSpace B S hS Y d.V)
@@ -265,7 +261,7 @@ section
 variable {X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (a : X' ⟶ Y') (pU : X' ⟶ X) (pV : Y' ⟶ Y) (hU : IsEtale B S hS pU.hom)
     (hV : IsEtale B S hS pV.hom) (hsq : a ≫ pV = pU ≫ f)
-    (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (M : Modules.{u, u} B S hS Y.1 Y.2)
 
 /-- **The chart sections of `f`, read as a linear map of sections along `a`.**  The sections of
 `M|_{Y'}` over the chart of `Y'` of a diagram of the square are the sections of `M` over the
@@ -290,7 +286,7 @@ noncomputable def modulePullbackChartSectionFMap :
 
 /-- The values of that linear map of sections are the chart sections of `f` at the postcomposed
 chart diagrams. -/
-theorem modulePullbackChartSectionFMap_app (e : ChartDiagram B S hS X'.obj Y'.obj a.hom)
+theorem modulePullbackChartSectionFMap_app (e : ChartDiagram B S hS X'.1 Y'.1 a.hom)
     (s : ((etaleModulePullback B S hS pV hV).obj M).val.obj (op e.V)) :
     (modulePullbackChartSectionFMap B S hS f a pU pV hU hV hsq M).app e s =
       modulePullbackChartSection B S hS f M
@@ -305,7 +301,7 @@ end
 section
 
 variable {X' Y' : AlgebraicSpaces B S hS} (a : X' ⟶ Y')
-    (N : Modules.{u, u} B S hS X'.obj X'.property) (M' : Modules.{u, u} B S hS Y'.obj Y'.property)
+    (N : Modules.{u, u} B S hS X'.1 X'.2) (M' : Modules.{u, u} B S hS Y'.1 Y'.2)
 
 /-- **The chartwise transpose of a morphism out of a pullback of modules is a bijection.**  It is
 the hom-set bijection of the Stacks 03D7 adjunction followed by the module chart correspondence
@@ -330,7 +326,7 @@ section
 variable {X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (a : X' ⟶ Y') (pU : X' ⟶ X) (pV : Y' ⟶ Y) (hU : IsEtale B S hS pU.hom)
     (hV : IsEtale B S hS pV.hom) (hsq : a ≫ pV = pU ≫ f)
-    (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (M : Modules.{u, u} B S hS Y.1 Y.2)
 
 /-- **The base-change comparison of a commuting square with étale verticals**: the morphism
 
@@ -368,7 +364,7 @@ chart sections (`AlgebraicGeometry.Space.modulePullbackHomFMap_app`, through
 chartwise transpose of the comparison is the chart section of `f` at the postcomposed
 diagram. -/
 theorem modulePullbackEtaleSquareComparison_chartSection
-    (e : ChartDiagram B S hS X'.obj Y'.obj a.hom)
+    (e : ChartDiagram B S hS X'.1 Y'.1 a.hom)
     (s : ((etaleModulePullback B S hS pV hV).obj M).val.obj (op e.V)) :
     (modulePullbackEtaleSquareComparison B S hS f a pU pV hU hV hsq M).val.app (op e.U)
         (modulePullbackChartSection B S hS a
@@ -399,10 +395,9 @@ tensor product.  The two tensor products are the same: postcomposition changes n
 structure rings, nor the algebra structure
 `AlgebraicGeometry.Space.chartDiagramAlgebra`, nor the sections of the module. -/
 theorem modulePullbackEtaleSquareComparison_baseChange
-    (e : ChartDiagram B S hS X'.obj Y'.obj a.hom) :
+    (e : ChartDiagram B S hS X'.1 Y'.1 a.hom) :
     letI := chartDiagramAlgebra B S hS a e
-    ∀ z : TensorProduct (chartRing B S hS Y'.obj Y'.property e.V) (chartRing B S hS X'.obj
-        X'.property e.U)
+    ∀ z : TensorProduct (chartRing B S hS Y'.1 Y'.2 e.V) (chartRing B S hS X'.1 X'.2 e.U)
         (((etaleModulePullback B S hS pV hV).obj M).val.obj (op e.V)),
       (modulePullbackEtaleSquareComparison B S hS f a pU pV hU hV hsq M).val.app (op e.U)
           (modulePullbackChartBaseChange B S hS a
@@ -411,7 +406,10 @@ theorem modulePullbackEtaleSquareComparison_baseChange
           (ChartDiagram.postcomp B S hS f a pU pV hU hV hsq e) z := by
   let _ := chartDiagramAlgebra B S hS a e
   intro z
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero =>
+    simp only [map_zero]
+    exact (map_zero _).symm
   | tmul b s =>
     refine Eq.trans ?_ (modulePullbackChartBaseChange_tmul B S hS f M
       (ChartDiagram.postcomp B S hS f a pU pV hU hV hsq e) b s).symm
@@ -431,7 +429,7 @@ The first is a factor of the second through
 `AlgebraicGeometry.Space.modulePullbackEtaleSquareComparison_baseChange`, and a composite of two
 bijections is a bijection. -/
 theorem bijective_modulePullbackChartBaseChange_postcomp
-    (e : ChartDiagram B S hS X'.obj Y'.obj a.hom)
+    (e : ChartDiagram B S hS X'.1 Y'.1 a.hom)
     (hcomp : Function.Bijective
       ((modulePullbackEtaleSquareComparison B S hS f a pU pV hU hV hsq M).val.app (op e.U)))
     (hb : letI := chartDiagramAlgebra B S hS a e
@@ -466,10 +464,10 @@ charts postcompose back to `d.U` and `d.V`
 (`AlgebraicGeometry.Space.ChartDiagram.postcomp_chartSpaceIdChartDiagram`), so the conclusion is
 about the comparison at `(f, d)` itself and nothing is transported. -/
 theorem bijective_modulePullbackChartBaseChange_of_bijective_comparison (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (hcomp : Function.Bijective
       ((modulePullbackEtaleSquareComparison B S hS f (chartSpaceMapOver B S hS d.g)
         (chartToSpace B S hS X d.U) (chartToSpace B S hS Y d.V)

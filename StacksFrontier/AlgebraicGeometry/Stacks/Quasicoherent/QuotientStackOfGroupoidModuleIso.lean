@@ -76,7 +76,7 @@ noncomputable def restrictionHomOfApply (N₁ N₂ : SheafOfModules.{w} R)
     (f : ∀ X : C₁, N₁.val.obj (op (v.obj X)) →+ N₂.val.obj (op (v.obj X)))
     (nat : ∀ {X Y : C₁} (g : X ⟶ Y) (x : N₁.val.obj (op (v.obj Y))),
       f X (N₁.val.map (v.map g).op x) = N₂.val.map (v.map g).op (f Y x))
-    (smul : ∀ (X : C₁) (r : R.obj.obj (op (v.obj X))) (m : N₁.val.obj (op (v.obj X))),
+    (smul : ∀ (X : C₁) (r : R.val.obj (op (v.obj X))) (m : N₁.val.obj (op (v.obj X))),
       f X (r • m) = r • f X m) :
     (moduleRestriction J K v R).obj N₁ ⟶ (moduleRestriction J K v R).obj N₂ :=
   ⟨Stacks.PresheafOfModules.homOfApply (fun X => f X.unop) (fun g x => nat g.unop x)
@@ -88,7 +88,7 @@ theorem restrictionHomOfApply_app (N₁ N₂ : SheafOfModules.{w} R)
     (f : ∀ X : C₁, N₁.val.obj (op (v.obj X)) →+ N₂.val.obj (op (v.obj X)))
     (nat : ∀ {X Y : C₁} (g : X ⟶ Y) (x : N₁.val.obj (op (v.obj Y))),
       f X (N₁.val.map (v.map g).op x) = N₂.val.map (v.map g).op (f Y x))
-    (smul : ∀ (X : C₁) (r : R.obj.obj (op (v.obj X))) (m : N₁.val.obj (op (v.obj X))),
+    (smul : ∀ (X : C₁) (r : R.val.obj (op (v.obj X))) (m : N₁.val.obj (op (v.obj X))),
       f X (r • m) = r • f X m) (X : C₁) (x : N₁.val.obj (op (v.obj X))) :
     (restrictionHomOfApply J K v R N₁ N₂ f nat smul).val.app (op X) x = f X x :=
   rfl
@@ -120,8 +120,8 @@ def chartModuleMap (A : Space.AffineEtale C S hS G.objects.obj)
 /-- A function on a chart `W` of `U`, read on the identity chart of `W`. -/
 def selfChartScalar (W : Space.SmallEtale C S hS G.objects.obj)
     (r : Space.chartRing C S hS G.objects.obj G.objects.property W) :
-    Space.chartRing C S hS (Space.yonedaSpace C S hS (chartPoint G W).base).obj
-      (Space.yonedaSpace C S hS (chartPoint G W).base).property
+    Space.chartRing C S hS (Space.yonedaSpace C S hS (chartPoint G W).base).1
+      (Space.yonedaSpace C S hS (chartPoint G W).base).2
       (Space.selfChart C S hS (chartPoint G W).base) := r
 
 /-- A function on an affine chart `W` of `U`, read on the affine point `u_W` of `[U/_pR]`. -/
@@ -271,11 +271,9 @@ theorem affineChartModuleHom_app (A : Space.AffineEtale C S hS G.objects.obj)
   rfl
 
 /-- The morphism `affineChartModuleHom` is an isomorphism. -/
-theorem isIso_affineChartModuleHom : IsIso (affineChartModuleHom G M) :=
+instance : IsIso (affineChartModuleHom G M) :=
   Stacks.AlgebraicGeometry.QcohRestrictEquiv.isIso_of_isIso_val_app _ fun A =>
     (ConcreteCategory.isIso_iff_bijective _).mpr (bijective_chartModuleMap G M A.unop)
-
-attribute [local instance] AlgebraicGeometry.Stack.isIso_affineChartModuleHom
 
 /-- **The morphism `𝒢 ⟶ x^*ℱ|_{U_étale}`**, glued from the affine charts of `U`. -/
 def quotientStackModuleOfGroupoidHom :
@@ -287,7 +285,7 @@ instance isIso_quotientStackModuleOfGroupoidHom :
     IsIso (quotientStackModuleOfGroupoidHom G M) := by
   have h : (affineChartRestriction G).map (quotientStackModuleOfGroupoidHom G M) =
       affineChartModuleHom G M := Functor.map_preimage _ _
-  have : IsIso ((affineChartRestriction G).map (quotientStackModuleOfGroupoidHom G M)) := by
+  haveI : IsIso ((affineChartRestriction G).map (quotientStackModuleOfGroupoidHom G M)) := by
     rw [h]
     infer_instance
   exact isIso_of_fully_faithful (affineChartRestriction G) _

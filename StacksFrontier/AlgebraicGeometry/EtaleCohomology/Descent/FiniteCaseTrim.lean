@@ -238,11 +238,11 @@ theorem exists_notMem_forall_dvd_subordinateFactor_of_etale_pair
     (t : Ideal F) [t.IsPrime] [t.LiesOver p'] (s : Ideal D) [s.IsPrime] [s.LiesOver t]
     [s.LiesOver p']
     [Algebra (Localization.AtPrime p') (Localization.AtPrime t)]
-    [IsScalarTower A' (Localization.AtPrime p') (Localization.AtPrime t)]
+    [Localization.AtPrime.IsLiesOverAlgebra p' t]
     [Algebra (Localization.AtPrime t) (Localization.AtPrime s)]
-    [IsScalarTower F (Localization.AtPrime t) (Localization.AtPrime s)]
+    [Localization.AtPrime.IsLiesOverAlgebra t s]
     [Algebra (Localization.AtPrime p') (Localization.AtPrime s)]
-    [IsScalarTower A' (Localization.AtPrime p') (Localization.AtPrime s)]
+    [Localization.AtPrime.IsLiesOverAlgebra p' s]
     (huniqF : ∀ u : Ideal F, u.IsPrime → u.LiesOver p' → u = t)
     (huniq : ∀ q₁ q₂ : Ideal D, q₁.IsPrime → q₂.IsPrime → q₁.LiesOver p' → q₂.LiesOver p' →
       q₁ = q₂)
@@ -413,19 +413,19 @@ theorem hasFiniteCaseDecompositionOfIdempotents :
         q.LiesOver p' ∧ b i.castSucc ∉ q},
       ∃ a ∉ p', ∀ a' : A', a ∣ a' →
         SubordinateFactor P E (Localization.Away (algebraMap A' P a'))
-          (algebraMap P (Localization.Away (algebraMap A' P a')) (b l.val.castSucc)) := by
+          (algebraMap P (Localization.Away (algebraMap A' P a')) (b l.1.castSucc)) := by
     intro l
-    obtain ⟨q, hq, hqo, hbq⟩ := l.property
+    obtain ⟨q, hq, hqo, hbq⟩ := l.2
     have := hq
     have := hqo
     obtain ⟨sE, hsEp, hsEo, j, hjs⟩ := exists_liesOver_notMem_castSucc p' hc hclast hsurj q
     have := hsEp
     have := hsEo
     have : sE.LiesOver p' := Ideal.LiesOver.trans sE q p'
-    have := hbfin l.val
+    have := hbfin l.1
     have := hcfin j
     exact exists_notMem_forall_dvd_subordinateFactor p' (hb.idem _) (hc.idem _) q hbq sE hjs
-      (hbuniq l.val) (hcuniq j) (hcres j sE hsEp ‹_› hjs)
+      (hbuniq l.1) (hcuniq j) (hcres j sE hsEp ‹_› hjs)
   obtain ⟨a₁, ha₁, hfam⟩ :=
     exists_notMem_forall_dvd_completeOrthogonalIdempotents_liesOver p' hb hblast
   obtain ⟨a₂, ha₂, hsub⟩ := exists_notMem_forall_dvd_of_forall_exists p' _ hper

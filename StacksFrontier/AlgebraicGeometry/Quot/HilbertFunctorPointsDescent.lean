@@ -82,17 +82,6 @@ universe u
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS}
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_HilbertFunctorPointsDescent :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- Pullbacks of presheaves on the big fppf site over `S`, at high priority. -/
-local instance (priority := high) hasPullback_presheaf_HilbertFunctorPointsDescent
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The section of `X_V` over `V` through which a morphism `g : V ⟶ X_T` from a scheme of the
 site factors: its first projection is that of `g` and its second projection is the identity, the
 base change being taken along the chart `V ⟶ T` given by the second projection of `g`. -/
@@ -138,22 +127,22 @@ theorem isHilbertLocalOnBase (f : X ⟶ Y) (T : AlgebraicSpaces B S hS) :
     IsHilbertLocalOnBase f T := by
   intro h Z hcharts
   have hXT : IsAlgebraicSpace B S hS (pullback f.hom h.hom) :=
-    isAlgebraicSpace_pullback B S hS f.hom h.hom X.property T.property Y.property
+    isAlgebraicSpace_pullback B S hS f.hom h.hom X.2 T.2 Y.2
   have hci : IsClosedImmersion B S hS Z.ι :=
     isClosedImmersion_ι_of_charts f h.hom Z fun V k ↦ (hcharts V _ k rfl).1.2
   have hZ : IsClosedSubspace B S hS Z :=
     ⟨isAlgebraicSpace_of_relativelyRepresentable B S hS Z.ι hci.rep hXT, hci⟩
-  obtain ⟨U, a, hsurj, het⟩ := T.property.exists_atlas
+  obtain ⟨U, a, hsurj, het⟩ := T.2.exists_atlas
   have hU := isAlgebraicSpace_yoneda B S hS U
   have hXU : IsAlgebraicSpace B S hS (pullback f.hom (a ≫ h.hom)) :=
-    isAlgebraicSpace_pullback B S hS f.hom (a ≫ h.hom) X.property hU Y.property
+    isAlgebraicSpace_pullback B S hS f.hom (a ≫ h.hom) X.2 hU Y.2
   obtain ⟨hpre, hfp, hfl, hpr⟩ := hcharts U (a ≫ h.hom) a rfl
-  have hpb := isPullback_preimage_chart f T.property hU a rfl Z hZ hXT hXU hpre
+  have hpb := isPullback_preimage_chart f T.2 hU a rfl Z hZ hXT hXU hpre
   have ha : IsEtale B S hS a := (isEtale_iff_presheaf_of_yoneda B S hS a).2 het
   have hsurj' : IsSurjective B S hS a :=
-    (surjective_iff_surjective_pointsMap B S hS T.obj T.property U a).1 hsurj
-  have hflat := isFlat_atlas B S hS T.property ha
-  have hlfp := isLocallyOfFinitePresentation_atlas B S hS T.property ha
+    (surjective_iff_surjective_pointsMap B S hS T.obj T.2 U a).1 hsurj
+  have hflat := isFlat_atlas B S hS T.2 ha
+  have hlfp := isLocallyOfFinitePresentation_atlas B S hS T.2 ha
   have : MorphismProperty.IsLocalAtTarget
       (fun ⦃X Y : AlgebraicSpaces B S hS⦄ (g : X ⟶ Y) => IsFlat B S hS g.hom)
       (Topology.fppf.precoverage.{u, 0} B S hS) :=

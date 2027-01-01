@@ -120,7 +120,7 @@ namespace Stacks.Cohomology.ClosedEmbeddingPushforward
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing TopCat.Sheaf
 
 /-! ### Colimits -/
 

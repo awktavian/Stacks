@@ -92,8 +92,7 @@ theorem comap_C_map_C (q : Ideal S) : (q.map (Polynomial.C)).comap Polynomial.C 
 theorem height_map_C_of_isPrime [IsNoetherianRing S] (q : Ideal S) [q.IsPrime] :
     (q.map (Polynomial.C)).height = q.height := by
   have : (q.map (Polynomial.C (R := S))).LiesOver q := ⟨(comap_C_map_C q).symm⟩
-  rw [Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown q (q.map C), Polynomial.algebraMap_eq,
-    Ideal.map_quotient_self, Ideal.height_bot, add_zero]
+  simp [Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown q]
 
 /-- For a prime `q` of a Noetherian ring `S`, `q · S[T, T⁻¹]` has the same height as `q`. -/
 theorem height_map_laurentPolynomial [IsNoetherianRing S] (q : Ideal S) [q.IsPrime] :
@@ -144,7 +143,7 @@ theorem map_eq_map_under_of_isHomogeneous (hf : f ∈ 𝒜 1) {p : Ideal A}
   refine Ideal.sum_mem _ fun d _ => ?_
   set y : A := (DirectSum.decompose 𝒜 x d : A) with hy
   have hyp : y ∈ p := hp d hxp
-  have hyd : y ∈ 𝒜 d := (DirectSum.decompose 𝒜 x d).property
+  have hyd : y ∈ 𝒜 d := (DirectSum.decompose 𝒜 x d).2
   set c : Away 𝒜 f := Away.mk 𝒜 hf d y (by simpa using hyd) with hc
   have hcmem : c ∈ (p.map (algebraMap A (Localization.Away f))).under (Away 𝒜 f) := by
     rw [Ideal.under, Ideal.mem_comap, HomogeneousLocalization.algebraMap_apply, hc,

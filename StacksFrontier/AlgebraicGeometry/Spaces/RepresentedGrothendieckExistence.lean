@@ -83,19 +83,19 @@ on the chart `O` cuts out.  This is the hypothesis `hIbar` of
 `AlgebraicGeometry.Space.isEquivalence_completionFunctor_of_scheme` for the pair of base ideals. -/
 theorem map_selfOpensRingHom_baseIdealSheaf
     (O : ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj U).affineOpens) :
-    Ideal.map (selfOpensRingHom B (Spec (.of A)) hA U O.val)
+    Ideal.map (selfOpensRingHom B (Spec (.of A)) hA U O.1)
         ((Stacks.Cohomology.FormalFunctions.baseIdealSheaf A I (B.inclusion.map U.hom)).ideal O) =
       chartSectionIdeal B (Spec (.of A)) hA (yoneda.obj U)
         (isAlgebraicSpace_yoneda B (Spec (.of A)) hA U)
         (baseIdealSheaf A ⟨yoneda.obj U, isAlgebraicSpace_yoneda B (Spec (.of A)) hA U⟩ I)
-        ((selfOpensFunctor B (Spec (.of A)) hA U).obj O.val) := by
+        ((selfOpensFunctor B (Spec (.of A)) hA U).obj O.1) := by
   rw [Stacks.Cohomology.FormalFunctions.baseIdealSheaf_ideal,
     Stacks.Cohomology.FormalFunctions.baseIdeal, Ideal.map_map, Ideal.map_map]
   exact (congrArg (fun φ => Ideal.map φ I) ((RingHom.comp_assoc _ _ _).trans
-    (selfOpensRingHom_comp_baseRingHom A B hA U O.val))).trans
+    (selfOpensRingHom_comp_baseRingHom A B hA U O.1))).trans
     (baseIdealSheaf_obj_of_isAffine A
       ⟨yoneda.obj U, isAlgebraicSpace_yoneda B (Spec (.of A)) hA U⟩ I
-      ((selfOpensFunctor B (Spec (.of A)) hA U).obj O.val) (O.property : IsAffineOpen O.val)).symm
+      ((selfOpensFunctor B (Spec (.of A)) hA U).obj O.1) (O.2 : IsAffineOpen O.1)).symm
 
 /-- **Grothendieck's existence theorem for the algebraic space represented by a proper scheme.**
 Let `A` be a Noetherian ring complete with respect to an ideal `I`, and let `U` be an object of the

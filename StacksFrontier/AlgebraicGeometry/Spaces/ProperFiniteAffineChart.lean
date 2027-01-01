@@ -53,14 +53,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 site is the canonical morphism from the residue-field point of `U` at `u`, up to an isomorphism
 of the two field spectra over `S`: they are the same field spectrum, with structure morphisms to
 `S` that agree. -/
-theorem exists_iso_siteHom_canonicalSiteFieldPoint (U : BigFppfOver B S hS) (u : U.left.obj)
-    (hu : B.Contains (Spec (.of (U.left.obj.residueField u)))) :
+theorem exists_iso_siteHom_canonicalSiteFieldPoint (U : BigFppfOver B S hS) (u : U.left.1)
+    (hu : B.Contains (Spec (.of (U.left.1.residueField u)))) :
     ∃ k : (canonicalSiteFieldPoint B S hS U u).siteObject ≅ residueFieldObject B S hS U u hu,
       (canonicalSiteFieldPoint B S hS U u).siteHom = k.hom ≫ residueFieldMap B S hS U u hu := by
   have hρ := map_siteMapOfSchemeMap B S hS U
     (B.residueField_spec_contains U.left.property u)
     (((BigFppfOver.toScheme B S hS).obj U).fromSpecResidueField u)
-  have h₁ : U.left.obj.fromSpecResidueField u ≫ U.hom.hom =
+  have h₁ : U.left.1.fromSpecResidueField u ≫ U.hom.1 =
       B.inclusion.map (siteMapOfSchemeMap B S hS U
         (B.residueField_spec_contains U.left.property u)
         (((BigFppfOver.toScheme B S hS).obj U).fromSpecResidueField u) ≫ U.hom) := by
@@ -69,42 +69,30 @@ theorem exists_iso_siteHom_canonicalSiteFieldPoint (U : BigFppfOver B S hS) (u :
   refine ⟨Over.isoMk (Iso.refl _) (ObjectProperty.hom_ext _ h₁), ?_⟩
   exact Over.OverMorphism.ext <| ObjectProperty.hom_ext _ <| hρ.trans (Category.id_comp _).symm
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_ProperFiniteAffineChart :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_ProperFiniteAffineChart
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- **A finite affine chart diagram at a point with finite fibre.** Let `g : Z ⟶ Y` be a proper
 morphism of decent algebraic spaces and `η` a point of `|Y|` with finite fibre. Then there is a
 cartesian square of étale scheme charts of `g` with affine schemes, whose morphism of schemes is
 finite, and a point `e` of the target chart which is the only one above `η` and whose
 residue-field point `Spec κ(e) ⟶ Y` is a monomorphism. -/
 theorem exists_finite_affine_chartDiagram {Z Y : AlgebraicSpaces B S hS}
-    (hZdec : IsDecentSpace B S hS Z.obj) (hYdec : IsDecentSpace B S hS Y.obj)
-    (g : Z ⟶ Y) (hg : IsProper B S hS g.hom) (η : points B S hS Y.obj)
-    (hfin : {z : points B S hS Z.obj | pointsMap B S hS Z.obj g.hom z = η}.Finite) :
-    ∃ (d : ChartDiagram B S hS Z.obj Y.obj g.hom) (e : chartScheme d.V),
-      IsPullback d.U.obj.hom (yoneda.map d.g) g.hom d.V.obj.hom ∧
+    (hZdec : IsDecentSpace B S hS Z.1) (hYdec : IsDecentSpace B S hS Y.1)
+    (g : Z ⟶ Y) (hg : IsProper B S hS g.hom) (η : points B S hS Y.1)
+    (hfin : {z : points B S hS Z.1 | pointsMap B S hS Z.1 g.hom z = η}.Finite) :
+    ∃ (d : ChartDiagram B S hS Z.1 Y.1 g.hom) (e : chartScheme d.V),
+      IsPullback d.U.1.hom (yoneda.map d.g) g.hom d.V.1.hom ∧
       IsAffine (chartScheme d.V) ∧ IsAffine (chartScheme d.U) ∧
       _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map d.g) ∧
-      chartSchemeToPoints B S hS Y.obj d.V e = η ∧
-      (∀ e' : chartScheme d.V, chartSchemeToPoints B S hS Y.obj d.V e' = η → e' = e) ∧
-      Mono (fieldMorphism B S hS Y.obj (chartSchemeFieldValuedPoint B S hS Y.obj d.V e)) := by
+      chartSchemeToPoints B S hS Y.1 d.V e = η ∧
+      (∀ e' : chartScheme d.V, chartSchemeToPoints B S hS Y.1 d.V e' = η → e' = e) ∧
+      Mono (fieldMorphism B S hS Y.1 (chartSchemeFieldValuedPoint B S hS Y.1 d.V e)) := by
   -- Step 1: `g` is finite over an open neighbourhood `V` of `η`.
-  have hqf := (finite_fibre_iff_forall_isQuasiFiniteAt B S hS Z.property Y.property g.hom
-      hg.2.1.1 hg.2.2
+  have hqf := (finite_fibre_iff_forall_isQuasiFiniteAt B S hS Z.2 Y.2 g.hom hg.2.1.1 hg.2.2
     hZdec hYdec η).1 hfin
   obtain ⟨V, hVopen, ⟨v, hv⟩, hVfin⟩ :=
-    exists_isOpenSubspace_isFinite_pullback_snd_of_isProper B S hS Z.property Y.property
-      g.hom hg η hqf
+    exists_isOpenSubspace_isFinite_pullback_snd_of_isProper B S hS Z.2 Y.2 g.hom hg η hqf
   -- Step 2: an affine elementary étale neighbourhood of `v` in `V`.
   have hVdec : IsDecentSpace B S hS V.toFunctor :=
-    isDecentSpace_of_isOpenSubspace B S hS Y.property hYdec hVopen
+    isDecentSpace_of_isOpenSubspace B S hS Y.2 hYdec hVopen
   obtain ⟨E, hEaff, hEuniq, -⟩ :=
     exists_affine_elementaryEtaleNeighborhood' B S hS hVopen.1 hVdec v
   -- Step 3: the base change of `g` to `E`.
@@ -113,12 +101,12 @@ theorem exists_finite_affine_chartDiagram {Z Y : AlgebraicSpaces B S hS}
     IsPullback.of_hasPullback g.hom V.ι
   have hpb' : IsPullback (i ≫ pullback.fst g.hom V.ι) (yoneda.map p) g.hom (E.toSpace ≫ V.ι) :=
     hpb.paste_horiz hsq
-  have hVet : IsEtaleChart B S hS Y.obj (CostructuredArrow.mk (E.toSpace ≫ V.ι)) :=
+  have hVet : IsEtaleChart B S hS Y.1 (CostructuredArrow.mk (E.toSpace ≫ V.ι)) :=
     (isEtale_iff_presheaf_of_yoneda B S hS _).1
       (isEtale_comp B S hS E.etale_toSpace (isEtale_ι_of_isOpenSubspace hVopen))
-  have hUet : IsEtaleChart B S hS Z.obj (CostructuredArrow.mk (i ≫ pullback.fst g.hom V.ι)) :=
+  have hUet : IsEtaleChart B S hS Z.1 (CostructuredArrow.mk (i ≫ pullback.fst g.hom V.ι)) :=
     presheaf_of_isPullback B S hS hpb'.flip hVet
-  let d : ChartDiagram B S hS Z.obj Y.obj g.hom :=
+  let d : ChartDiagram B S hS Z.1 Y.1 g.hom :=
     { U := ⟨CostructuredArrow.mk (i ≫ pullback.fst g.hom V.ι), hUet⟩
       V := ⟨CostructuredArrow.mk (E.toSpace ≫ V.ι), hVet⟩
       g := p
@@ -126,10 +114,10 @@ theorem exists_finite_affine_chartDiagram {Z Y : AlgebraicSpaces B S hS}
   have hsymm : (pointsEquivScheme B S hS E.scheme).symm E.point =
       presheafPoint B S hS E.scheme E.point E.residueField_contained :=
     (Equiv.symm_apply_eq _).2 (pointsToScheme_presheafPoint B S hS _ _ _).symm
-  have hpt : ∀ e' : chartScheme d.V, chartSchemeToPoints B S hS Y.obj d.V e' =
+  have hpt : ∀ e' : chartScheme d.V, chartSchemeToPoints B S hS Y.1 d.V e' =
       pointsMap B S hS V.toFunctor V.ι (pointsMap B S hS (yoneda.obj E.scheme) E.toSpace
         ((pointsEquivScheme B S hS E.scheme).symm e')) := fun e' ↦
-    (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS Y.obj d.V e').trans
+    (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS Y.1 d.V e').trans
       (pointsMap_comp_apply B S hS E.toSpace V.ι _)
   refine ⟨d, E.point, hpb', hEaff, hU'aff, hpfin, ?_, fun e' he' ↦ ?_, ?_⟩
   · rw [hpt, hsymm, E.map_point, hv]
@@ -137,7 +125,7 @@ theorem exists_finite_affine_chartDiagram {Z Y : AlgebraicSpaces B S hS}
     have h₁ := hEuniq _ (pointsMap_injective_of_mono B S hS V.ι he')
     rw [← hsymm] at h₁
     exact (pointsEquivScheme B S hS E.scheme).symm.injective h₁
-  · change Mono (fieldMorphism B S hS Y.obj (FieldValuedPoint.map B S hS (yoneda.obj E.scheme)
+  · show Mono (fieldMorphism B S hS Y.1 (FieldValuedPoint.map B S hS (yoneda.obj E.scheme)
       (E.toSpace ≫ V.ι) (canonicalSiteFieldPoint B S hS E.scheme E.point)))
     rw [fieldMorphism_map_yoneda]
     obtain ⟨k, hk⟩ := exists_iso_siteHom_canonicalSiteFieldPoint B S hS E.scheme E.point

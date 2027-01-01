@@ -66,13 +66,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance (priority := high) hasPullback_presheaf_spaceRepresentedAffineBaseChange
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The preimage under the comparison bijection of Stacks 03BV of the image of a set of scheme
 points along a morphism of the site is the image of its preimage along the induced map on
 points. -/
@@ -200,18 +193,17 @@ under `c` into the image along `iT` of the weakly associated points of `H` exact
 the image along `f` of the weakly associated points of `κ^*H`. -/
 theorem mem_image_weaklyAssociatedPoints_iff_of_isPullback {P' TZ U' T : AlgebraicSpaces B S hS}
     {κ : P' ⟶ TZ} {f : P' ⟶ U'} {iT : TZ ⟶ T} {c : U' ⟶ T} (h : IsPullback κ f iT c)
-    (hκ : IsEtale B S hS κ.hom) (H : Modules.{u, u} B S hS TZ.obj TZ.property) (ω : points B S hS
-        U'.obj) :
-    pointsMap B S hS U'.obj c.hom ω ∈
-        pointsMap B S hS TZ.obj iT.hom '' weaklyAssociatedPoints B S hS TZ H ↔
-      ω ∈ pointsMap B S hS P'.obj f.hom ''
+    (hκ : IsEtale B S hS κ.hom) (H : Modules.{u, u} B S hS TZ.1 TZ.2) (ω : points B S hS U'.1) :
+    pointsMap B S hS U'.1 c.hom ω ∈
+        pointsMap B S hS TZ.1 iT.hom '' weaklyAssociatedPoints B S hS TZ H ↔
+      ω ∈ pointsMap B S hS P'.1 f.hom ''
         weaklyAssociatedPoints B S hS P' ((modulePullback B S hS κ).obj H) := by
   constructor
   · rintro ⟨z, hz, hzω⟩
     obtain ⟨ζ, hζz, hζω⟩ := exists_point_of_isPullback B S hS h z ω hzω
     exact ⟨ζ, (isWeaklyAssociatedPoint_modulePullback_iff B S hS κ hκ H ζ).2 (hζz ▸ hz), hζω⟩
   · rintro ⟨ζ, hζ, rfl⟩
-    exact ⟨pointsMap B S hS P'.obj κ.hom ζ,
+    exact ⟨pointsMap B S hS P'.1 κ.hom ζ,
       (isWeaklyAssociatedPoint_modulePullback_iff B S hS κ hκ H ζ).1 hζ,
       pointsMap_apply_comm B S hS
         (show κ.hom ≫ iT.hom = f.hom ≫ c.hom from congrArg (fun k ↦ k.hom) h.w) ζ⟩
@@ -245,8 +237,7 @@ theorem weaklyAssociatedPoints_modulePullback_modulePullback_modulePushforward_e
     {φ : (⟨yoneda.obj U₀, _root_.AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U₀⟩ :
       AlgebraicSpaces B S hS) ⟶ T}
     (sqZS : IsPullback jS (representedSpaceMap B S hS b) i gX) (hgX : IsEtale B S hS gX.hom)
-    (hcomm : φ ≫ π = representedSpaceMap B S hS q ≫
-        gX) (G : Modules.{u, u} B S hS Z.obj Z.property) :
+    (hcomm : φ ≫ π = representedSpaceMap B S hS q ≫ gX) (G : Modules.{u, u} B S hS Z.1 Z.2) :
     weaklyAssociatedPoints B S hS
         ⟨yoneda.obj U₀, _root_.AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U₀⟩
         ((modulePullback B S hS φ).obj
@@ -293,11 +284,11 @@ theorem pointsMap_mem_weaklyAssociatedPoints_modulePullback_modulePushforward_if
       AlgebraicSpaces B S hS) ⟶ T}
     (sqZS : IsPullback jS (representedSpaceMap B S hS b) i gX) (hgX : IsEtale B S hS gX.hom)
     (hφ : IsEtale B S hS φ.hom) (hcomm : φ ≫ π = representedSpaceMap B S hS q ≫ gX)
-    (G : Modules.{u, u} B S hS Z.obj Z.property) (hG : G.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS Z.1 Z.2) (hG : G.IsQuasicoherentOnSite)
     (ω : points B S hS (yoneda.obj U₀)) :
     pointsMap B S hS (yoneda.obj U₀) φ.hom ω ∈ weaklyAssociatedPoints B S hS T
         ((modulePullback B S hS π).obj ((modulePushforward B S hS i).obj G)) ↔
-      pointsMap B S hS (yoneda.obj U₀) φ.hom ω ∈ pointsMap B S hS TZ.obj iT.hom ''
+      pointsMap B S hS (yoneda.obj U₀) φ.hom ω ∈ pointsMap B S hS TZ.1 iT.hom ''
         weaklyAssociatedPoints B S hS TZ ((modulePullback B S hS jZ).obj G) := by
   have hsqP : IsPullback (pullback.snd q b) (pullback.fst q b) b q :=
     (IsPullback.of_hasPullback q b).flip
@@ -352,14 +343,14 @@ of schemes of the site over `U ⟶ V`. -/
 theorem weaklyAssociatedPoints_modulePullback_modulePushforward_of_isFinite
     {T TZ X Z : AlgebraicSpaces B S hS} (π : T ⟶ X) (i : Z ⟶ X) (iT : TZ ⟶ T) (jZ : TZ ⟶ Z)
     (sq : IsPullback jZ iT i π) (hi : IsFinite B S hS i.hom)
-    (G : Modules.{u, u} B S hS Z.obj Z.property) (hG : G.IsQuasicoherentOnSite) :
+    (G : Modules.{u, u} B S hS Z.1 Z.2) (hG : G.IsQuasicoherentOnSite) :
     weaklyAssociatedPoints B S hS T
         ((modulePullback B S hS π).obj ((modulePushforward B S hS i).obj G)) =
-      pointsMap B S hS TZ.obj iT.hom ''
+      pointsMap B S hS TZ.1 iT.hom ''
         weaklyAssociatedPoints B S hS TZ ((modulePullback B S hS jZ).obj G) := by
   refine Set.ext fun θ ↦ ?_
   obtain ⟨V₀, cX, hV₀, hcX, v, hv⟩ :=
-    exists_affine_etale_chart_at_point B S hS X.obj X.property (pointsMap B S hS T.obj π.hom θ)
+    exists_affine_etale_chart_at_point B S hS X.1 X.2 (pointsMap B S hS T.1 π.hom θ)
   let gX : (⟨yoneda.obj V₀, _root_.AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V₀⟩ :
     AlgebraicSpaces B S hS) ⟶ X := ObjectProperty.homMk cX
   have hgX : IsEtale B S hS gX.hom := (isEtale_iff_presheaf_of_yoneda B S hS cX).2 hcX
@@ -372,8 +363,7 @@ theorem weaklyAssociatedPoints_modulePullback_modulePushforward_of_isFinite
     (AlgebraicSpaces.isPullback_fiberProduct B S hS gX π).flip
   obtain ⟨θ', hθ'V, hθ'T⟩ := exists_point_of_isPullback B S hS sqT.flip v θ hv
   obtain ⟨U₀, cT, hU₀, hcT, ω, hω⟩ := exists_affine_etale_chart_at_point B S hS
-    (AlgebraicSpaces.fiberProduct B S hS gX π).obj (AlgebraicSpaces.fiberProduct B S hS gX
-        π).property θ'
+    (AlgebraicSpaces.fiberProduct B S hS gX π).1 (AlgebraicSpaces.fiberProduct B S hS gX π).2 θ'
   let ψ : (⟨yoneda.obj U₀, _root_.AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U₀⟩ :
     AlgebraicSpaces B S hS) ⟶ AlgebraicSpaces.fiberProduct B S hS gX π :=
     ObjectProperty.homMk cT

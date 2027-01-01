@@ -67,12 +67,12 @@ theorem Scheme.Hom.appLE_top_top {X Y : Scheme.{u}} (f : X ⟶ Y) (h : (⊤ : X.
   rfl
 
 variable (Y : AlgebraicSpaces B S hS) {V : BigFppfOver B S hS}
-  [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] {φ : yoneda.obj V ⟶ Y.obj}
+  [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] {φ : yoneda.obj V ⟶ Y.1}
   (he : (MorphismProperty.presheaf (MorphismProperty.inverseImage
     (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
 
 /-- **The chart ideal is the ideal of global functions of the chart ideal sheaf.** -/
-theorem chartIdealAt_eq_ideal_chartKer (Z : ClosedSubspaces B S hS Y.obj) :
+theorem chartIdealAt_eq_ideal_chartKer (Z : ClosedSubspaces B S hS Y.1) :
     chartIdealAt B S hS Y he Z =
       (chartKer B S hS Y Z φ).ideal ⟨⊤, (isAffineOpen_top _ : IsAffineOpen _)⟩ := by
   rw [chartIdealAt, definingIdealAt_eq_ker, chartKer, Scheme.Hom.ker_apply]
@@ -82,20 +82,20 @@ theorem chartIdealAt_eq_ideal_chartKer (Z : ClosedSubspaces B S hS Y.obj) :
 chart ideals.** Let `K = ∑ K_{Zᵢ}`. The closed subscheme `V(K)` of the chart maps into every `Zᵢ`,
 since `K` contains each `K_{Zᵢ}`, hence into their intersection; so the chart ideal of the
 intersection is killed on `V(K)`, that is, contained in `K`. No directedness is needed. -/
-theorem chartIdealAt_iInf_le {ι : Sort*} (Z : ι → ClosedSubspaces B S hS Y.obj)
-    (hZ : IsClosedSubspace B S hS (⨅ i, (Z i).val)) :
-    chartIdealAt B S hS Y he ⟨⨅ i, (Z i).val, hZ⟩ ≤ ⨆ i, chartIdealAt B S hS Y he (Z i) := by
+theorem chartIdealAt_iInf_le {ι : Sort*} (Z : ι → ClosedSubspaces B S hS Y.1)
+    (hZ : IsClosedSubspace B S hS (⨅ i, (Z i).1)) :
+    chartIdealAt B S hS Y he ⟨⨅ i, (Z i).1, hZ⟩ ≤ ⨆ i, chartIdealAt B S hS Y he (Z i) := by
   let K := ⨆ i, chartIdealAt B S hS Y he (Z i)
   let U := chartOfSurjectiveEtale B S hS Y he
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) :=
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) :=
     inferInstanceAs (IsAffine ((BigFppfOver.toScheme B S hS).obj V))
   have hK := ker_Γ_idealChartι B S hS K
-  have hmem : U.obj.hom.app (op (idealChart B S hS K)) (idealChartι B S hS K) ∈
-      (⨅ i, (Z i).val).obj (op (idealChart B S hS K)) := by
+  have hmem : U.1.hom.app (op (idealChart B S hS K)) (idealChartι B S hS K) ∈
+      (⨅ i, (Z i).1).obj (op (idealChart B S hS K)) := by
     rw [Subfunctor.iInf_obj, Set.mem_iInter]
     exact fun i => (mem_obj_iff_definingIdealAt_le B S hS Y (Z i) U (idealChartι B S hS K)).2
       ((le_iSup (fun j => chartIdealAt B S hS Y he (Z j)) i).trans hK.ge)
-  exact ((mem_obj_iff_definingIdealAt_le B S hS Y ⟨⨅ i, (Z i).val, hZ⟩ U
+  exact ((mem_obj_iff_definingIdealAt_le B S hS Y ⟨⨅ i, (Z i).1, hZ⟩ U
     (idealChartι B S hS K)).1 hmem).trans hK.le
 
 variable {R : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj R)]
@@ -103,7 +103,7 @@ variable {R : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj R
 
 /-- **The extension of the chart ideal along a morphism of charts** `q : R ⟶ V` is the chart ideal
 of `Z` on the chart `R ⟶ V ⟶ Y`. -/
-theorem map_chartIdealAt_eq_ideal_chartKer (Z : ClosedSubspaces B S hS Y.obj) (q : R ⟶ V) :
+theorem map_chartIdealAt_eq_ideal_chartKer (Z : ClosedSubspaces B S hS Y.1) (q : R ⟶ V) :
     (chartIdealAt B S hS Y he Z).map ((BigFppfOver.toScheme B S hS).map q).appTop.hom =
       (chartKer B S hS Y Z (yoneda.map q ≫ φ)).ideal
         ⟨⊤, (isAffineOpen_top _ : IsAffineOpen _)⟩ := by
@@ -116,7 +116,7 @@ theorem map_chartIdealAt_eq_ideal_chartKer (Z : ClosedSubspaces B S hS Y.obj) (q
 extensions are the chart ideal of `Z` on the chart `R ⟶ Y`, through `t` and through `s`, which
 agree because `t` and `s` have the same composite with `φ`. -/
 theorem map_chartIdealAt_eq (hts : yoneda.map t ≫ φ = yoneda.map s ≫ φ)
-    (Z : ClosedSubspaces B S hS Y.obj) :
+    (Z : ClosedSubspaces B S hS Y.1) :
     (chartIdealAt B S hS Y he Z).map ((BigFppfOver.toScheme B S hS).map t).appTop.hom =
       (chartIdealAt B S hS Y he Z).map ((BigFppfOver.toScheme B S hS).map s).appTop.hom := by
   rw [map_chartIdealAt_eq_ideal_chartKer, map_chartIdealAt_eq_ideal_chartKer, hts]
@@ -127,8 +127,8 @@ omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
 relation.** There is an affine scheme `V` with a surjective étale `φ : V ⟶ Y` (Stacks 03H6), and
 `R = V ×_Y V` is affine because `Y` is separated. -/
 theorem exists_affine_chart_affine_relation (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYsep : IsAbsolutelySeparated B S hS hZ Y.obj) :
-    ∃ (V R : BigFppfOver B S hS) (φ : yoneda.obj V ⟶ Y.obj) (t s : R ⟶ V),
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYsep : IsAbsolutelySeparated B S hS hZ Y.1) :
+    ∃ (V R : BigFppfOver B S hS) (φ : yoneda.obj V ⟶ Y.1) (t s : R ⟶ V),
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
       IsAffine ((BigFppfOver.toScheme B S hS).obj R) ∧
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -136,15 +136,15 @@ theorem exists_affine_chart_affine_relation (hZ : B.Contains (⊤_ Scheme.{u}))
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ ∧
       IsPullback (yoneda.map t) (yoneda.map s) φ φ := by
-  obtain ⟨U, f, het, hsurj⟩ := exists_affine_isSurjective_etaleChart B S hS Y.obj Y.property hYqc
+  obtain ⟨U, f, het, hsurj⟩ := exists_affine_isSurjective_etaleChart B S hS Y.1 Y.2 hYqc
   have het' : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) f := het
   have hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((BigAffineFppf.inclusion B S hS).obj U)) :=
-    U.property
+    U.2
   have hpb := het'.rep.isPullback' f
   exact ⟨_, _, f, het'.rep.fst' f, het'.rep.snd f, hU,
     isAffine_of_isAbsolutelySeparated B S hS hZ hYsep hpb hU hU,
-    (surjective_iff_surjective_pointsMap B S hS Y.obj Y.property _ f).2 hsurj, het', hpb⟩
+    (surjective_iff_surjective_pointsMap B S hS Y.1 Y.2 _ f).2 hsurj, het', hpb⟩
 
 /-! ### The chart of a closed subspace -/
 
@@ -157,7 +157,7 @@ variable (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
 /-- **The chart data of a closed subspace.** For a closed subspace `Z` of `Y`, an affine
 surjective étale chart `V' ⟶ Z` with affine relation `R' = V' ×_Z V'`, whose rings of global
 functions are `C ⧸ K_Z` and `E ⧸ K_Z E`, compatibly with the two projections. -/
-structure ClosedChartData (Z : ClosedSubspaces B S hS Y.obj) where
+structure ClosedChartData (Z : ClosedSubspaces B S hS Y.1) where
   /-- The chart of `Z`. -/
   V' : BigFppfOver B S hS
   /-- The relation of the chart of `Z`. -/
@@ -167,7 +167,7 @@ structure ClosedChartData (Z : ClosedSubspaces B S hS Y.obj) where
   /-- The relation of the chart of `Z` is affine. -/
   isAffine_R' : IsAffine ((BigFppfOver.toScheme B S hS).obj R')
   /-- The chart map. -/
-  f : yoneda.obj V' ⟶ Z.val.toFunctor
+  f : yoneda.obj V' ⟶ Z.1.toFunctor
   /-- The chart map is surjective. -/
   surj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
     (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) f
@@ -223,10 +223,10 @@ theorem appTopQuotientEquiv_appTop {X W : Scheme.{u}} [IsAffine W] (i : X ⟶ W)
 
 /-- The kernel of global sections of the base change `V ×_Y Z ⟶ V` of a chart `φ'` is the ideal
 of global functions of `chartKer`. -/
-private theorem ker_appTop_snd_eq_ideal_chartKer (Z : ClosedSubspaces B S hS Y.obj)
+private theorem ker_appTop_snd_eq_ideal_chartKer (Z : ClosedSubspaces B S hS Y.1)
     {W : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj W)]
-    (φ' : yoneda.obj W ⟶ Y.obj) :
-    RingHom.ker ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd φ')).appTop.hom =
+    (φ' : yoneda.obj W ⟶ Y.1) :
+    RingHom.ker ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ')).appTop.hom =
       (chartKer B S hS Y Z φ').ideal ⟨⊤, (isAffineOpen_top _ : IsAffineOpen _)⟩ := by
   rw [chartKer, Scheme.Hom.ker_apply]
   rfl
@@ -234,21 +234,21 @@ private theorem ker_appTop_snd_eq_ideal_chartKer (Z : ClosedSubspaces B S hS Y.o
 include hsurj hR in
 /-- **Every closed subspace has chart data**: the base change `V' = V ×_Y Z` of the chart, with
 relation `R' = R ×_Y Z`. -/
-theorem nonempty_closedChartData (Z : ClosedSubspaces B S hS Y.obj) :
+theorem nonempty_closedChartData (Z : ClosedSubspaces B S hS Y.1) :
     Nonempty (ClosedChartData Y he hR.w Z) := by
   let G := BigFppfOver.toScheme B S hS
-  let hrep := Z.property.2.rep
+  let hrep := Z.2.2.rep
   let V' := hrep.pullback φ
   let vZ : V' ⟶ V := hrep.snd φ
-  let f : yoneda.obj V' ⟶ Z.val.toFunctor := hrep.fst φ
+  let f : yoneda.obj V' ⟶ Z.1.toFunctor := hrep.fst φ
   let R' := hrep.pullback (yoneda.map s ≫ φ)
   let rZ : R' ⟶ R := hrep.snd (yoneda.map s ≫ φ)
-  let fR : yoneda.obj R' ⟶ Z.val.toFunctor := hrep.fst (yoneda.map s ≫ φ)
-  have h1 : IsPullback f (yoneda.map vZ) Z.val.ι φ := hrep.isPullback φ
-  have h2 : IsPullback fR (yoneda.map rZ) Z.val.ι (yoneda.map s ≫ φ) := hrep.isPullback _
-  have hcs : fR ≫ Z.val.ι = yoneda.map (rZ ≫ s) ≫ φ := by
+  let fR : yoneda.obj R' ⟶ Z.1.toFunctor := hrep.fst (yoneda.map s ≫ φ)
+  have h1 : IsPullback f (yoneda.map vZ) Z.1.ι φ := hrep.isPullback φ
+  have h2 : IsPullback fR (yoneda.map rZ) Z.1.ι (yoneda.map s ≫ φ) := hrep.isPullback _
+  have hcs : fR ≫ Z.1.ι = yoneda.map (rZ ≫ s) ≫ φ := by
     rw [h2.w, Functor.map_comp, Category.assoc]
-  have hct : fR ≫ Z.val.ι = yoneda.map (rZ ≫ t) ≫ φ := by
+  have hct : fR ≫ Z.1.ι = yoneda.map (rZ ≫ t) ≫ φ := by
     rw [h2.w, Functor.map_comp, Category.assoc, hR.w]
   let s'' : R' ⟶ V' := hrep.lift fR (rZ ≫ s) hcs
   let t'' : R' ⟶ V' := hrep.lift fR (rZ ≫ t) hct
@@ -258,14 +258,14 @@ theorem nonempty_closedChartData (Z : ClosedSubspaces B S hS Y.obj) :
   have ht''v : t'' ≫ vZ = rZ ≫ t := hrep.lift_snd _ _ _
   -- the relation square
   have hQ : IsPullback (yoneda.map rZ) (yoneda.map s'') (yoneda.map s) (yoneda.map vZ) := by
-    refine IsPullback.of_bot (h₂₁ := yoneda.map vZ) (v₂₁ := f) (v₂₂ := φ) (h₃₁ := Z.val.ι) ?_ ?_
+    refine IsPullback.of_bot (h₂₁ := yoneda.map vZ) (v₂₁ := f) (v₂₂ := φ) (h₃₁ := Z.1.ι) ?_ ?_
       h1.flip
     · rw [hs''f]
       exact h2.flip
     · rw [← Functor.map_comp, ← Functor.map_comp, hs''v]
   have hrect := hQ.paste_horiz hR
   have hpb : IsPullback (yoneda.map t'') (yoneda.map s'') f f := by
-    refine IsPullback.of_right (h₁₂ := yoneda.map vZ) (v₁₃ := φ) (h₂₂ := Z.val.ι) ?_ ?_ h1.flip
+    refine IsPullback.of_right (h₁₂ := yoneda.map vZ) (v₁₃ := φ) (h₂₂ := Z.1.ι) ?_ ?_ h1.flip
     · rw [← Functor.map_comp, ht''v, Functor.map_comp, h1.w]
       exact hrect
     · rw [ht''f, hs''f]
@@ -355,7 +355,7 @@ theorem exists_etale_faithfullyFlat_bijective_tensorLift {F : (BigFppfOver B S h
     have hw : G.map s ≫ G.map a = G.map t ≫ G.map a := by
       rw [← G.map_comp, ← G.map_comp, hpbC.w]
     have := congrArg (fun m => (Scheme.Hom.appTop m).hom) hw
-    change (G.map s).appTop.hom.comp (G.map a).appTop.hom =
+    show (G.map s).appTop.hom.comp (G.map a).appTop.hom =
       (G.map t).appTop.hom.comp (G.map a).appTop.hom
     simpa only [Scheme.Hom.comp_appTop, CommRingCat.hom_comp] using this
   refine ⟨Γ(G.obj T, ⊤), inferInstance, inferInstance, ?_, ?_, hst, ?_⟩
@@ -373,7 +373,8 @@ theorem exists_etale_faithfullyFlat_bijective_tensorLift {F : (BigFppfOver B S h
     have heq : ∀ x, Stacks.AffineStageCore.tensorLift (G.map s).appTop.hom (G.map t).appTop.hom
         hst x = i.hom.hom x := by
       intro x
-      induction x using TensorProduct.inductionOn with
+      induction x using TensorProduct.induction_on with
+      | zero => simp
       | tmul d d' =>
         rw [Stacks.AffineStageCore.tensorLift_tmul]
         have h1 : d ⊗ₜ[Γ(G.obj T, ⊤)] d' =
@@ -402,8 +403,8 @@ affine algebraic space, with chart data `D`. Then there is a ring `A` (the globa
 `Z`) with an étale, faithfully flat ring map `A → C ⧸ K_Z` such that
 `(C ⧸ K_Z) ⊗_A (C ⧸ K_Z) → E ⧸ K_Z E`, `x ⊗ y ↦ s̄(x) · t̄(y)`, is bijective. This is the input
 of the proof of Stacks 07SQ for a directed system of closed subspaces with affine intersection. -/
-theorem exists_effective_of_isAffineSpace {Z : ClosedSubspaces B S hS Y.obj}
-    (D : ClosedChartData Y he hts Z) (hZ : IsAffineSpace B S hS Z.val.toFunctor) :
+theorem exists_effective_of_isAffineSpace {Z : ClosedSubspaces B S hS Y.1}
+    (D : ClosedChartData Y he hts Z) (hZ : IsAffineSpace B S hS Z.1.toFunctor) :
     ∃ (A : Type u) (_ : CommRing A)
       (_ : Algebra A (Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) ⧸ chartIdealAt B S hS Y he Z)),
       Algebra.Etale A (Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) ⧸ chartIdealAt B S hS Y he Z) ∧
@@ -436,7 +437,7 @@ theorem exists_effective_of_isAffineSpace {Z : ClosedSubspaces B S hS Y.obj}
   have hτ : ∀ y, τ (D.eV y) = D.eR ((G.map D.t'').appTop.hom y) := fun y => (D.eR_t y).symm
   have hst : σ.comp (algebraMap A _) = τ.comp (algebraMap A _) := by
     ext a
-    change σ (D.eV (algebraMap A _ a)) = τ (D.eV (algebraMap A _ a))
+    show σ (D.eV (algebraMap A _ a)) = τ (D.eV (algebraMap A _ a))
     rw [hσ, hτ]
     exact congrArg D.eR (congrArg (fun g : A →+* _ => g a) hst₀)
   refine ⟨A, inferInstance, inferInstance, Algebra.Etale.of_equiv eA,
@@ -446,7 +447,8 @@ theorem exists_effective_of_isAffineSpace {Z : ClosedSubspaces B S hS Y.obj}
       D.eR (Stacks.AffineStageCore.tensorLift (G.map D.s'').appTop.hom
         (G.map D.t'').appTop.hom hst₀ (T.symm x)) := by
     intro x
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul x y =>
       obtain ⟨x, rfl⟩ := eA.surjective x
       obtain ⟨y, rfl⟩ := eA.surjective y

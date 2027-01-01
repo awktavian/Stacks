@@ -42,13 +42,6 @@ by `AlgebraicGeometry.Space.exists_isPerfect_iso_of_factorHom_eq_limitComparison
 * [Stacks Project, Lemma 75.9.3 (Tag 08GP)](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Cardinal
@@ -57,6 +50,7 @@ universe w u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -66,14 +60,13 @@ object of `D(𝒪_X)` is the derived pullback along some `p_j` of a perfect obje
 `D(𝒪_{Y_j})`. -/
 def PerfectObjectsDescend {J : Type w} {X : AlgebraicSpaces B S hS}
     {Y : J → AlgebraicSpaces B S hS} (p : ∀ j, X ⟶ Y j) : Prop :=
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
-  ∀ E : @DerivedCategory (Modules.{u, u} B S hS X.obj
-      X.property) _ _ (HasDerivedCategory.standard _),
-    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E →
-      ∃ (j : J) (A : @DerivedCategory (Modules.{u, u} B S hS (Y j).obj (Y j).property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+  ∀ E : @DerivedCategory (Modules.{u, u} B S hS X.1 X.2) _ _ (HasDerivedCategory.standard _),
+    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E →
+      ∃ (j : J) (A : @DerivedCategory (Modules.{u, u} B S hS (Y j).1 (Y j).2)
         _ _ (HasDerivedCategory.standard _)),
-        letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (Y j).obj (Y j).property)
-        (smallEtaleRingedSite B S hS (Y j).obj (Y j).property).IsPerfect A ∧
+        letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (Y j).1 (Y j).2)
+        (smallEtaleRingedSite B S hS (Y j).1 (Y j).2).IsPerfect A ∧
           Nonempty ((smallEtaleDerivedModulePullback B S hS (p j)).obj A ≅ E)
 
 namespace DescentSituation
@@ -81,8 +74,8 @@ namespace DescentSituation
 variable {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
   {D : DescentSituation B S hS hZ I}
   {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
   {y : W ⟶ D.stage D.base}
   {Sys : PullbackData.LimitSystem (A := AlgebraicSpaces B S hS) W D.Stages}
 
@@ -96,8 +89,8 @@ subspaces and of the étale algebraic spaces of the base changes of the square, 
 along `j ↦ W_j`. -/
 theorem perfectObjectsDescend_of_eds (β : D.BaseChangeData y Sys)
     (hconv : SiteContainsBaseChangeLimits B S hS D.system)
-    (hPqc : IsQuasiCompactSpace B S hS (Space.edsInter B S hS hsq).obj)
-    (hPqs : IsAbsolutelyQuasiSeparated B S hS hZ (Space.edsInter B S hS hsq).obj)
+    (hPqc : IsQuasiCompactSpace B S hS (Space.edsInter B S hS hsq).1)
+    (hPqs : IsAbsolutelyQuasiSeparated B S hS hZ (Space.edsInter B S hS hsq).1)
     (hU : PerfectObjectsDescend (edsOpenSystem hsq Sys).proj)
     (hV : PerfectObjectsDescend (edsEtaleSystem hsq Sys).proj) :
     PerfectObjectsDescend Sys.proj := by

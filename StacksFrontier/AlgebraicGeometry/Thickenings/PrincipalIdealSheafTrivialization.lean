@@ -58,7 +58,9 @@ universe u
 
 namespace Stacks.Thickenings
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible]
+  TopCat.Sheaf
+  structureSheafRing
   SheafOfModules.toSheaf
 
 /-- The sections of the structure sheaf of a scheme, read through `structureSheafRing`, form a
@@ -75,7 +77,7 @@ def globalPowSmul (Y : Scheme.{u}) (g : Γ(Y, ⊤)) (m : ℕ) :
     SheafOfModules.unit (structureSheafRing Y.toSheafedSpace) ⟶
       SheafOfModules.unit (structureSheafRing Y.toSheafedSpace) :=
   ((Stacks.SheafOfModules.terminalSectionToEnd
-    (structureSheafRing Y.toSheafedSpace) ⊤ isTerminalTop g) ^ m).asHom.app
+    (structureSheafRing Y.toSheafedSpace) ⊤ isTerminalTop g) ^ m).app
       (SheafOfModules.unit (structureSheafRing Y.toSheafedSpace))
 
 /-- The restriction of a global section of the structure sheaf of a scheme to an open. -/
@@ -404,12 +406,12 @@ instance isClosedImmersion_nthOrderBottom (n : ℕ) :
 /-- The defining ideal sheaf of `Z₀ ⊆ Zₙ₊₁` is `K / K ^ (n + 2)`: on the chart of `Zₙ₊₁` over an
 affine open `V` of the ambient open subscheme it is the image of `K(V)`. -/
 theorem ker_app_nthOrderBottom (n : ℕ) (V : i.coborderRange.toScheme.affineOpens) :
-    RingHom.ker ((nthOrderBottom i n).app (nthOrderι i (n + 1) ⁻¹ᵁ V.val)).hom =
-      Ideal.map ((nthOrderι i (n + 1)).app V.val).hom (i.liftCoborder.ker.ideal V) := by
+    RingHom.ker ((nthOrderBottom i n).app (nthOrderι i (n + 1) ⁻¹ᵁ V.1)).hom =
+      Ideal.map ((nthOrderι i (n + 1)).app V.1).hom (i.liftCoborder.ker.ideal V) := by
   refine (Scheme.Hom.ker_apply (nthOrderBottom i n)
-    ⟨nthOrderι i (n + 1) ⁻¹ᵁ V.val, V.property.preimage _⟩).symm.trans ?_
+    ⟨nthOrderι i (n + 1) ⁻¹ᵁ V.1, V.2.preimage _⟩).symm.trans ?_
   rw [nthOrderBottom_eq, Stacks.ClosedImmersion.ker_inclusion_ideal]
-  refine congrArg (Ideal.map ((nthOrderι i (n + 1)).app V.val).hom) ?_
+  refine congrArg (Ideal.map ((nthOrderι i (n + 1)).app V.1).hom) ?_
   rw [Scheme.IdealSheafData.ideal_pow]
   simp
 
@@ -417,13 +419,13 @@ theorem ker_app_nthOrderBottom (n : ℕ) (V : i.coborderRange.toScheme.affineOpe
 subscheme form a basis of its topology. -/
 theorem isBasis_nthOrderChart (n : ℕ) :
     Opens.IsBasis
-      (Set.range fun V : i.coborderRange.toScheme.affineOpens => nthOrderι i n ⁻¹ᵁ V.val) := by
+      (Set.range fun V : i.coborderRange.toScheme.affineOpens => nthOrderι i n ⁻¹ᵁ V.1) := by
   rw [Opens.isBasis_iff_nbhd]
   intro U x hx
   obtain ⟨t, ht, hteq⟩ :=
-    (Scheme.Hom.isClosedEmbedding (nthOrderι i n)).isInducing.isOpen_iff.1 U.is_open'
+    (Scheme.Hom.isClosedEmbedding (nthOrderι i n)).isInducing.isOpen_iff.1 U.2
   have hxt : (nthOrderι i n).base x ∈ (⟨t, ht⟩ : i.coborderRange.toScheme.Opens) := by
-    change x ∈ (nthOrderι i n).base ⁻¹' t
+    show x ∈ (nthOrderι i n).base ⁻¹' t
     rwa [hteq]
   obtain ⟨V, hV, hxV, hVt⟩ :=
     Opens.isBasis_iff_nbhd.1 i.coborderRange.toScheme.isBasis_affineOpens hxt
@@ -433,19 +435,19 @@ theorem isBasis_nthOrderChart (n : ℕ) :
 
 variable (n : ℕ) (f : Γ(i.coborderRange.toScheme, ⊤))
   (hK : ∀ V : i.coborderRange.toScheme.affineOpens,
-    i.liftCoborder.ker.ideal V = Ideal.span {globalRestrict i.coborderRange.toScheme f V.val})
+    i.liftCoborder.ker.ideal V = Ideal.span {globalRestrict i.coborderRange.toScheme f V.1})
   (hf : ∀ V : i.coborderRange.toScheme.affineOpens,
-    globalRestrict i.coborderRange.toScheme f V.val ∈
-      nonZeroDivisors Γ(i.coborderRange.toScheme, V.val))
+    globalRestrict i.coborderRange.toScheme f V.1 ∈
+      nonZeroDivisors Γ(i.coborderRange.toScheme, V.1))
 
 include hK in
 /-- If the defining ideal sheaf of the immersion is generated on charts by the restrictions of a
 global section `f`, then the defining ideal sheaf of `Zₙ ⊆ Zₙ₊₁` is generated on the charts of
 `Zₙ₊₁` by `f ^ (n + 1)`. -/
 theorem ker_app_nthOrderSucc_eq_span (V : i.coborderRange.toScheme.affineOpens) :
-    RingHom.ker ((nthOrderSucc i n).app (nthOrderι i (n + 1) ⁻¹ᵁ V.val)).hom =
-      Ideal.span {(globalRestrict (nthOrderInfinitesimalNeighbourhood i (n + 1))
-           ((nthOrderι i (n + 1)).appTop.hom f) (nthOrderι i (n + 1) ⁻¹ᵁ V.val) ^ (n + 1))} := by
+    RingHom.ker ((nthOrderSucc i n).app (nthOrderι i (n + 1) ⁻¹ᵁ V.1)).hom =
+      Ideal.span {globalRestrict (nthOrderInfinitesimalNeighbourhood i (n + 1))
+        ((nthOrderι i (n + 1)).appTop.hom f) (nthOrderι i (n + 1) ⁻¹ᵁ V.1) ^ (n + 1)} := by
   rw [ker_app_nthOrderSucc, hK V, Ideal.span_singleton_pow, Ideal.map_span, Set.image_singleton,
     map_pow, app_globalRestrict]
 
@@ -453,10 +455,10 @@ include hK hf in
 /-- A section of `𝒪_{Zₙ₊₁}` over a chart is killed by `f ^ (n + 1)` exactly when it vanishes on
 the bottom stage `Z₀`. -/
 theorem pow_mul_eq_zero_iff_mem_ker_nthOrderBottom (V : i.coborderRange.toScheme.affineOpens)
-    (x : Γ(nthOrderInfinitesimalNeighbourhood i (n + 1), nthOrderι i (n + 1) ⁻¹ᵁ V.val)) :
+    (x : Γ(nthOrderInfinitesimalNeighbourhood i (n + 1), nthOrderι i (n + 1) ⁻¹ᵁ V.1)) :
     globalRestrict (nthOrderInfinitesimalNeighbourhood i (n + 1))
-          ((nthOrderι i (n + 1)).appTop.hom f) (nthOrderι i (n + 1) ⁻¹ᵁ V.val) ^ (n + 1) * x = 0 ↔
-      x ∈ RingHom.ker ((nthOrderBottom i n).app (nthOrderι i (n + 1) ⁻¹ᵁ V.val)).hom := by
+          ((nthOrderι i (n + 1)).appTop.hom f) (nthOrderι i (n + 1) ⁻¹ᵁ V.1) ^ (n + 1) * x = 0 ↔
+      x ∈ RingHom.ker ((nthOrderBottom i n).app (nthOrderι i (n + 1) ⁻¹ᵁ V.1)).hom := by
   rw [ker_app_nthOrderBottom, hK V, ← app_globalRestrict]
   exact pow_mul_eq_zero_iff_mem_map_span _
     ((i.liftCoborder.ker ^ (n + 1 + 1)).subschemeι_app_surjective V) (hf V)
@@ -480,7 +482,7 @@ def idealSheafIsoStructureSheafNthOrderBottom :
     (ker_app_nthOrderSucc_eq_span i n f hK)
     (pow_mul_eq_zero_iff_mem_ker_nthOrderBottom i n f hK hf)
     fun V => Scheme.Hom.app_surjective (nthOrderBottom i n)
-      (nthOrderι i (n + 1) ⁻¹ᵁ V.val) (V.property.preimage _)
+      (nthOrderι i (n + 1) ⁻¹ᵁ V.1) (V.2.preimage _)
 
 end Tower
 

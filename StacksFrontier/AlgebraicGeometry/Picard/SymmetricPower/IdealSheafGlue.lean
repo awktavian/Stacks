@@ -47,7 +47,7 @@ theorem comap_ideal_of_eq (I : Y.IdealSheafData) {A B : Y.affineOpens} (h : B �
 `g⁻¹ U` under the isomorphism `Γ(Y, U) ≅ Γ(W, g⁻¹ U)`. -/
 def localIdeal {W : Scheme.{u}} (g : W ⟶ Y) [IsOpenImmersion g] (I : W.IdealSheafData)
     (U : Y.affineOpens) (hU : (U : Y.Opens) ≤ g.opensRange) : Ideal Γ(Y, U) :=
-  (I.ideal ⟨g ⁻¹ᵁ U, U.property.preimage_of_isOpenImmersion g hU⟩).comap (g.app U).hom
+  (I.ideal ⟨g ⁻¹ᵁ U, U.2.preimage_of_isOpenImmersion g hU⟩).comap (g.app U).hom
 
 /-- For an open immersion `g : W ⟶ Y` and an open `U` of `Y` contained in its image, the map
 `Γ(Y, U) ⟶ Γ(W, g⁻¹ U)` is bijective. -/
@@ -61,8 +61,8 @@ theorem localIdeal_map {W : Scheme.{u}} (g : W ⟶ Y) [IsOpenImmersion g] (I : W
     {U V : Y.affineOpens} (hVU : V ≤ U) (hU : (U : Y.Opens) ≤ g.opensRange)
     (hV : (V : Y.Opens) ≤ g.opensRange) :
     (localIdeal g I U hU).map (Y.presheaf.map (homOfLE hVU).op).hom = localIdeal g I V hV := by
-  let KU : W.affineOpens := ⟨g ⁻¹ᵁ U, U.property.preimage_of_isOpenImmersion g hU⟩
-  let KV : W.affineOpens := ⟨g ⁻¹ᵁ V, V.property.preimage_of_isOpenImmersion g hV⟩
+  let KU : W.affineOpens := ⟨g ⁻¹ᵁ U, U.2.preimage_of_isOpenImmersion g hU⟩
+  let KV : W.affineOpens := ⟨g ⁻¹ᵁ V, V.2.preimage_of_isOpenImmersion g hV⟩
   have hK : KV ≤ KU := fun x hx => hVU hx
   have hnat : (g.app V).hom.comp (Y.presheaf.map (homOfLE hVU).op).hom =
       (W.presheaf.map (homOfLE hK).op).hom.comp (g.app U).hom := by
@@ -85,22 +85,21 @@ theorem localIdeal_comp {W P : Scheme.{u}} (p : P ⟶ W) (g : W ⟶ Y) [IsOpenIm
   have hU' : (U : Y.Opens) ≤ g.opensRange := hU.trans (by
     rintro _ ⟨x, rfl⟩
     exact ⟨p x, rfl⟩)
-  let V : W.affineOpens := ⟨g ⁻¹ᵁ U, U.property.preimage_of_isOpenImmersion g hU'⟩
+  let V : W.affineOpens := ⟨g ⁻¹ᵁ U, U.2.preimage_of_isOpenImmersion g hU'⟩
   have hV : (V : W.Opens) ≤ p.opensRange := by
     intro w hw
     obtain ⟨x, hx⟩ := hU hw
     refine ⟨x, ?_⟩
     apply g.isOpenEmbedding.injective
     simpa [Scheme.Hom.comp_apply] using hx
-  let Q : P.affineOpens := ⟨(p ≫ g) ⁻¹ᵁ U, U.property.preimage_of_isOpenImmersion _ hU⟩
-  have himage : (⟨p ''ᵁ Q, Q.property.image_of_isOpenImmersion p⟩ : W.affineOpens) = V := by
+  let Q : P.affineOpens := ⟨(p ≫ g) ⁻¹ᵁ U, U.2.preimage_of_isOpenImmersion _ hU⟩
+  have himage : (⟨p ''ᵁ Q, Q.2.image_of_isOpenImmersion p⟩ : W.affineOpens) = V := by
     apply Subtype.ext
     change p ''ᵁ (p ⁻¹ᵁ (g ⁻¹ᵁ U)) = g ⁻¹ᵁ U
     rw [p.image_preimage_eq_opensRange_inf, inf_eq_right.mpr hV]
   rw [localIdeal, localIdeal, ideal_comap_of_isOpenImmersion, Ideal.comap_comap]
   have e : ((p.appIso Q).inv.hom.comp ((p ≫ g).app U).hom) =
-      (W.presheaf.map
-          (homOfLE (X := W.Opens) (show (⟨p ''ᵁ Q, Q.property.image_of_isOpenImmersion p⟩ :
+      (W.presheaf.map (homOfLE (X := W.Opens) (show (⟨p ''ᵁ Q, Q.2.image_of_isOpenImmersion p⟩ :
         W.affineOpens) ≤ V from himage.le)).op).hom.comp (g.app U).hom := by
     rw [← CommRingCat.hom_comp, ← CommRingCat.hom_comp]
     congr 1
@@ -158,7 +157,7 @@ include hcompat in
 theorem glueIdeal_eq (i : ι) (U : Y.affineOpens) (hi : (U : Y.Opens) ≤ (g i).opensRange) :
     glueIdeal g I U = localIdeal (g i) (I i) U hi := by
   have h : GlueSupport g U := ⟨i, hi⟩
-  rw [glueIdeal, dite_eq_left h]
+  rw [glueIdeal, dif_pos h]
   exact hcompat _ _ _ _ _
 
 /-- **The glued ideal sheaf.** -/
@@ -180,12 +179,12 @@ theorem comap_glue (hcov : ∀ y : Y, ∃ i, y ∈ (g i).opensRange) (i : ι) :
     (glue g I hcompat hcov).comap (g i) = I i := by
   ext Q : 2
   rw [ideal_comap_of_isOpenImmersion]
-  have hS : GlueSupport g ⟨g i ''ᵁ Q, Q.property.image_of_isOpenImmersion (g i)⟩ :=
+  have hS : GlueSupport g ⟨g i ''ᵁ Q, Q.2.image_of_isOpenImmersion (g i)⟩ :=
     ⟨i, (g i).image_le_opensRange _⟩
   rw [glue, ideal_ofAffineFamily _ _ _ _ _ hS, glueIdeal_eq g I hcompat i _
     ((g i).image_le_opensRange _), localIdeal, Ideal.comap_comap]
   have hle : (⟨g i ⁻¹ᵁ (g i ''ᵁ (Q : (W i).Opens)),
-      (Q.property.image_of_isOpenImmersion (g i)).preimage_of_isOpenImmersion (g i)
+      (Q.2.image_of_isOpenImmersion (g i)).preimage_of_isOpenImmersion (g i)
         ((g i).image_le_opensRange _)⟩ : (W i).affineOpens) ≤ Q :=
     ((g i).preimage_image_eq _).le
   have e : ((g i).app (g i ''ᵁ Q)).hom.comp ((g i).appIso Q).inv.hom =

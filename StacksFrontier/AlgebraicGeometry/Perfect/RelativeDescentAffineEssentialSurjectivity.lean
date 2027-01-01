@@ -124,10 +124,6 @@ are registered elsewhere.
 * [Stacks Project, Definition 20.48.1 (Tag 08CG)](https://stacks.math.columbia.edu/tag/08CG)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -232,14 +228,12 @@ Tor dimension. -/
 theorem locallyHasFiniteTorDimension_tildeObj_iff (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     RingedSpace.LocallyHasFiniteTorDimension
         (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base)
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base))
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
         ((Scheme.Hom.derivedScalarRestriction (specMap R A)).obj (tildeObj A M)) ↔
       HasFiniteTorDimensionCanonical R (DerivedCategory.Q.obj
         (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj M)) := by
-  refine Iff.trans (RingedSpace.locallyHasFiniteTorDimension_canonicalCertificate_iff
-    (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base) _) ?_
+  refine Iff.trans (RingedSpace.locallyHasFiniteTorDimension_canonicalCertificate_iff _ _) ?_
   refine Iff.trans ⟨fun h => locallyHasFiniteTorDimension_pinned_of_iso
       (derivedScalarRestrictionTildeIso R A M) h,
     fun h => locallyHasFiniteTorDimension_pinned_of_iso
@@ -257,9 +251,7 @@ certificate. -/
 theorem isPerfectRelativeTo_tildeObj_iff [Module.Flat R A] [Algebra.FinitePresentation R A]
     (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (specMap R A).IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-          (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base))
-          (tildeObj A M) ↔
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) (tildeObj A M) ↔
       PseudoCoherence.IsRelativelyPerfect.{u, u, u}
         (PseudoCoherence.canonicalDerivedTensoringDatum R).tensor
         (PseudoCoherence.canonicalDerivedTensoringDatum R).comparison
@@ -351,50 +343,40 @@ theorem exists_isPerfectRelativeTo_stage
     (E : DerivedCategory (OXMod.{u, u}
       (Spec (CommRingCat.of (c.pt ⊗[R₀] A₀))).toRingedSpace))
     (hE : (specMap c.pt (c.pt ⊗[R₀] A₀)).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-        (RingedSpace.inverseImage (Spec (CommRingCat.of c.pt)).toRingedSpace
-          (specMap c.pt (c.pt ⊗[R₀] A₀)).base)) E) :
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E) :
     ∃ (i : I) (Ei : DerivedCategory (OXMod.{u, u}
         (Spec (CommRingCat.of (PseudoCoherence.stageAlgebra F A₀ i))).toRingedSpace)),
       (specMap (F.obj i) (PseudoCoherence.stageAlgebra F A₀ i)).IsPerfectRelativeTo
-          (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-            (RingedSpace.inverseImage (Spec (CommRingCat.of (F.obj i))).toRingedSpace
-              (specMap (F.obj i) (PseudoCoherence.stageAlgebra F A₀ i)).base)) Ei ∧
+          (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) Ei ∧
         Nonempty ((derivedPullback (Spec.map (CommRingCat.ofHom
           (PseudoCoherence.stageToLimitMap c A₀ i))).toLRSHom.toShHom).obj Ei ≅ E) := by
   have hqc : ∀ n : ℤ, ((DerivedCategory.homologyFunctor
       (Spec (CommRingCat.of (c.pt ⊗[R₀] A₀))).Modules n).obj E).IsQuasicoherent :=
     isQuasicoherentDerived_of_isPseudoCoherent
       (Spec (CommRingCat.of (c.pt ⊗[R₀] A₀))) E hE.1
-  refine (StandardModel.exists_iso_mapDerivedCategory
-    (CommRingCat.of (c.pt ⊗[R₀] A₀)) E hqc).elim fun K hK => hK.elim fun eK => ?_
-  refine Exists.elim (Functor.EssSurj.mem_essImage
-    (F := DerivedCategory.Q (C := ModuleCat.{u} (c.pt ⊗[R₀] A₀))) K) fun M hM =>
-      hM.elim fun eM => ?_
+  obtain ⟨K, ⟨eK⟩⟩ := StandardModel.exists_iso_mapDerivedCategory
+    (CommRingCat.of (c.pt ⊗[R₀] A₀)) E hqc
+  obtain ⟨M, ⟨eM⟩⟩ : (DerivedCategory.Q
+      (C := ModuleCat.{u} (c.pt ⊗[R₀] A₀))).essImage K :=
+    Functor.EssSurj.mem_essImage (F := DerivedCategory.Q) K
   have eE : tildeObj (c.pt ⊗[R₀] A₀) M ≅ E :=
     ((tilde.functor (CommRingCat.of (c.pt ⊗[R₀] A₀))).mapDerivedCategoryFactors.app M).symm ≪≫
       (tilde.functor (CommRingCat.of (c.pt ⊗[R₀] A₀))).mapDerivedCategory.mapIso eM ≪≫ eK
   have := Scheme.Hom.isClosedUnderIsomorphisms_isPerfectRelativeTo
     (specMap c.pt (c.pt ⊗[R₀] A₀))
-    (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-      (RingedSpace.inverseImage (Spec (CommRingCat.of c.pt)).toRingedSpace
-        (specMap c.pt (c.pt ⊗[R₀] A₀)).base))
+    (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
   have hEtilde := (Scheme.Hom.isPerfectRelativeTo (specMap c.pt (c.pt ⊗[R₀] A₀))
-    (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
-      (RingedSpace.inverseImage (Spec (CommRingCat.of c.pt)).toRingedSpace
-        (specMap c.pt (c.pt ⊗[R₀] A₀)).base))).prop_of_iso eE.symm hE
-  refine (PseudoCoherence.exists_relativelyPerfect_stage F c hc A₀
+    (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)).prop_of_iso eE.symm hE
+  obtain ⟨i, Ki, hKi, ⟨eKi⟩⟩ := PseudoCoherence.exists_relativelyPerfect_stage F c hc A₀
     (DerivedCategory.Q.obj M)
-    ((isPerfectRelativeTo_tildeObj_iff c.pt (c.pt ⊗[R₀] A₀) M).1 hEtilde)).elim fun i h =>
-      h.elim fun Ki hKi => hKi.2.elim fun eKi => ?_
-  refine Exists.elim (Functor.EssSurj.mem_essImage
-    (F := DerivedCategory.Q (C := ModuleCat.{u} (PseudoCoherence.stageAlgebra F A₀ i))) Ki)
-      fun Mi hMi => hMi.elim fun eMi => ?_
+    ((isPerfectRelativeTo_tildeObj_iff c.pt (c.pt ⊗[R₀] A₀) M).1 hEtilde)
+  obtain ⟨Mi, ⟨eMi⟩⟩ : (DerivedCategory.Q
+      (C := ModuleCat.{u} (PseudoCoherence.stageAlgebra F A₀ i))).essImage Ki :=
+    Functor.EssSurj.mem_essImage (F := DerivedCategory.Q) Ki
   refine ⟨i, tildeObj (PseudoCoherence.stageAlgebra F A₀ i) Mi, ?_, ⟨?_⟩⟩
   · exact (isPerfectRelativeTo_tildeObj_iff (F.obj i)
       (PseudoCoherence.stageAlgebra F A₀ i) Mi).2
-      (isRelativelyPerfect_of_iso (F.obj i) (PseudoCoherence.stageAlgebra F A₀ i) eMi.symm
-        hKi.1)
+      (isRelativelyPerfect_of_iso (F.obj i) (PseudoCoherence.stageAlgebra F A₀ i) eMi.symm hKi)
   · exact derivedPullbackTildeObjIso (PseudoCoherence.stageToLimitMap c A₀ i) Mi Ki eMi ≪≫
       (tilde.functor (CommRingCat.of (c.pt ⊗[R₀] A₀))).mapDerivedCategory.mapIso eKi ≪≫
       (tilde.functor (CommRingCat.of (c.pt ⊗[R₀] A₀))).mapDerivedCategoryFactors.app M ≪≫ eE

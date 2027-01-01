@@ -65,9 +65,9 @@ variable (h : f ≫ i = g ≫ j)
 /-- The span over `(f, g)` of the two chosen restrictions of an object `x` of the fibre over `Z`,
 identified over `U` by the structure isomorphism of the comparison. -/
 def restrictionSpan (x : q.Fiber Z) : SquareSpan q f g where
-  u := (c.obj f (c.obj i x)).val
-  x := (c.obj i x).val
-  y := (c.obj j x).val
+  u := (c.obj f (c.obj i x)).1
+  x := (c.obj i x).1
+  y := (c.obj j x).1
   α := c.map f (c.obj i x)
   β := Fiber.fiberInclusion.map ((fiberSquareComparison q c f g i j h).obj x).iso.hom ≫
     c.map g (c.obj j x)
@@ -78,7 +78,7 @@ def restrictionSpan (x : q.Fiber Z) : SquareSpan q f g where
 
 /-- An object `x` of the fibre over `Z` is a cocone over the span of its restrictions. -/
 def restrictionCocone (x : q.Fiber Z) : (restrictionSpan c f g i j h x).Cocone i j where
-  z := x.val
+  z := x.1
   ξ := c.map i x
   η := c.map j x
   isHomLift_ξ := (c.isStronglyCartesian i x).toIsHomLift
@@ -96,16 +96,16 @@ def transportedCocone {x y : q.Fiber Z}
     (m : (fiberSquareComparison q c f g i j h).obj x ⟶
       (fiberSquareComparison q c f g i j h).obj y) :
     (restrictionSpan c f g i j h x).Cocone i j where
-  z := y.val
+  z := y.1
   ξ := Fiber.fiberInclusion.map m.fst ≫ c.map i y
   η := Fiber.fiberInclusion.map m.snd ≫ c.map j y
   isHomLift_ξ := by
     have := (c.isStronglyCartesian i y).toIsHomLift
-    have : q.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map m.fst) := m.fst.property
+    have : q.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map m.fst) := m.fst.2
     exact IsHomLift.comp_lift_id_left (p := q) i (c.map i y) (Fiber.fiberInclusion.map m.fst)
   isHomLift_η := by
     have := (c.isStronglyCartesian j y).toIsHomLift
-    have : q.IsHomLift (𝟙 W) (Fiber.fiberInclusion.map m.snd) := m.snd.property
+    have : q.IsHomLift (𝟙 W) (Fiber.fiberInclusion.map m.snd) := m.snd.2
     exact IsHomLift.comp_lift_id_left (p := q) j (c.map j y) (Fiber.fiberInclusion.map m.snd)
   w := by
     have hw : Fiber.fiberInclusion.map (c.homMap f m.fst) ≫
@@ -154,13 +154,13 @@ theorem faithful_fiberSquareComparison_of_hasUniqueSquareCocones
     let key : ∀ γ : x ⟶ y, c.homMap i γ = c.homMap i γ₁ → c.homMap j γ = c.homMap j γ₁ →
         (restrictionCocone c f g i j h x).Hom K := fun γ e₁ e₂ =>
       { θ := Fiber.fiberInclusion.map γ
-        isHomLift_θ := γ.property
+        isHomLift_θ := γ.2
         comm_ξ := by
-          change c.map i x ≫ _ = Fiber.fiberInclusion.map (c.homMap i γ₁) ≫ c.map i y
+          show c.map i x ≫ _ = Fiber.fiberInclusion.map (c.homMap i γ₁) ≫ c.map i y
           rw [← e₁]
           exact (c.homMap_fac i γ).symm
         comm_η := by
-          change c.map j x ≫ _ = Fiber.fiberInclusion.map (c.homMap j γ₁) ≫ c.map j y
+          show c.map j x ≫ _ = Fiber.fiberInclusion.map (c.homMap j γ₁) ≫ c.map j y
           rw [← e₂]
           exact (c.homMap_fac j γ).symm }
     exact Fiber.hom_ext ((hu _ _ K).2 (key γ₁ rfl rfl) (key γ₂ h₁.symm h₂.symm))
@@ -237,7 +237,7 @@ theorem nonempty_cocone (w : f ≫ i = g ≫ j) (hsq : RSSquare g f j i)
   · exact (IsHomLift.lift_eqToHom_comp_iff (p := curvesP B hZ) i ξ hx).1 (IsHomLift.map _ ξ)
   · exact (IsHomLift.lift_eqToHom_comp_iff (p := curvesP B hZ) j η hy).1 (IsHomLift.map _ η)
   · refine CurveFamily.Hom.ext ?_ hcomm
-    change s.α.baseMap ≫ b' = s.β.baseMap ≫ a'
+    show s.α.baseMap ≫ b' = s.β.baseMap ≫ a'
     rw [baseMap_eq_of_isHomLift f s.α, baseMap_eq_of_isHomLift g s.β]
     simpa only [a', b', Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
       using congrArg (fun φ => eqToHom hu ≫ φ) w
@@ -289,7 +289,7 @@ theorem hasUniqueSquareCocones (hsq : RSSquare g f j i) :
   let θ : K₁.z ⟶ K₂.z := ⟨eqToHom e, t, IsPullback.of_horiz_isIso ⟨hcomm⟩⟩
   have hθ : (curvesP B hZ).IsHomLift (𝟙 Z) θ := by
     refine IsHomLift.of_fac' (curvesP B hZ) (𝟙 Z) θ hz₁ hz₂ ?_
-    change (eqToHom e : K₁.z.base ⟶ K₂.z.base) = eqToHom hz₁ ≫ 𝟙 Z ≫ eqToHom hz₂.symm
+    show (eqToHom e : K₁.z.base ⟶ K₂.z.base) = eqToHom hz₁ ≫ 𝟙 Z ≫ eqToHom hz₂.symm
     simp only [Category.id_comp, eqToHom_trans]
   refine ⟨⟨{ θ := θ, isHomLift_θ := hθ, comm_ξ := ?_, comm_η := ?_ }⟩, ?_⟩
   · exact CurveFamily.Hom.ext (cocone_ξ_baseMap_eq K₁ K₂ e).symm ht₂

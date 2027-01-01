@@ -32,15 +32,13 @@ support of `𝒢^•`.
   `AlgebraicGeometry.Space.edsRestrictCoefficientExtHom_comp_triangleOfSESδ`.
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -51,8 +49,8 @@ attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_et
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor X.obj} {fV : V ⟶ X.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS X.property Uo fV)
+  {Uo : Subfunctor X.1} {fV : V ⟶ X.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
 
 /-- **The restriction of `𝒢^• ⊗ f^*N` to the étale member of the square** is
 `𝒢^•|_{X'} ⊗ (j ≫ f)^*N`, as complexes, naturally in `N`. -/
@@ -73,14 +71,14 @@ def edsRestrictTensorPullbackComplexIso (f : X ⟶ Y)
 abbrev tensorPullbackComplexDerived (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (N : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ) :
-    DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
+    DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
   DerivedCategory.Q.obj ((tensorPullbackComplex f G).obj N)
 
 /-- The map `Ext^i_X(E, 𝒢^• ⊗ f^*N) ⟶ Ext^i_{X'}(E|_{X'}, 𝒢^•|_{X'} ⊗ (j ≫ f)^*N)`: restriction
 along `j` followed by the restriction of the coefficient complex. -/
 def edsRestrictCoefficientExtHom (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (N : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ) (i : ℤ) :
     (E ⟶ (tensorPullbackComplexDerived f G N)⟦i⟧) →+
       ((edsEtaleRestrict B S hS hsq).obj E ⟶ (tensorPullbackComplexDerived
@@ -96,7 +94,7 @@ def edsRestrictCoefficientExtHom (f : X ⟶ Y)
 followed by the shift of the identification of the restricted coefficient complex. -/
 theorem edsRestrictCoefficientExtHom_apply (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (N : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ) (i : ℤ)
     (e : E ⟶ (tensorPullbackComplexDerived f G N)⟦i⟧) :
     edsRestrictCoefficientExtHom hsq f G E N i e =
@@ -117,7 +115,7 @@ theorem edsRestrictCoefficientExtHom_apply (f : X ⟶ Y)
 /-- **The restriction map on `Ext` is natural in the coefficient complex.** -/
 theorem edsRestrictCoefficientExtHom_naturality (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     {N N' : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ}
     (q : N ⟶ N') (i : ℤ) (e : E ⟶ (tensorPullbackComplexDerived f G N)⟦i⟧) :
     edsRestrictCoefficientExtHom hsq f G E N' i
@@ -133,7 +131,7 @@ theorem edsRestrictCoefficientExtHom_naturality (f : X ⟶ Y)
   simp only [Functor.map_comp] at hκ
   let Fj := etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq)
-  change DerivedCategory.shiftedHomMapComplex Fj E _ i _ ≫ _ =
+  show DerivedCategory.shiftedHomMapComplex Fj E _ i _ ≫ _ =
     (DerivedCategory.shiftedHomMapComplex Fj E _ i e ≫ _) ≫ _
   rw [hψ, Category.assoc, Category.assoc]
   exact congrArg (DerivedCategory.shiftedHomMapComplex Fj E _ i e ≫ ·) hκ
@@ -142,7 +140,7 @@ theorem edsRestrictCoefficientExtHom_naturality (f : X ⟶ Y)
 sequence of coefficient complexes. -/
 theorem edsRestrictCoefficientExtHom_comp_triangleOfSESδ (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (T : ShortComplex (CochainComplex (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS Y)) ℤ))
     (hT : ((tensorPullbackComplex f G).mapShortComplex.obj T).ShortExact)
@@ -168,9 +166,9 @@ theorem edsRestrictCoefficientExtHom_comp_triangleOfSESδ (f : X ⟶ Y)
 complex.** -/
 theorem bijective_edsRestrictCoefficientExtHom (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (N : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
-    (hN : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N)) (i : ℤ) :
     Function.Bijective (edsRestrictCoefficientExtHom hsq f G E N i) := by
   have hb := bijective_edsEtaleRestrict_shiftedHom_of_cohomologySupportedOn B S hS hsq E _ hN i
@@ -193,9 +191,9 @@ theorem bijective_edsRestrictCoefficientExtHom (f : X ⟶ Y)
 supported on the closed complement of the open member of the square. -/
 def edsRestrictCoefficientExt (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (N : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
-    (hN : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N)) (i : ℤ) :
     (E ⟶ (tensorPullbackComplexDerived f G N)⟦i⟧) ≃+
       ((edsEtaleRestrict B S hS hsq).obj E ⟶ (tensorPullbackComplexDerived
@@ -213,11 +211,11 @@ theorem _root_.AddEquiv.symm_apply_eq_of_apply_eq {α β α' β' : Type*} [Add �
 /-- **The inverse of the restriction is natural in the coefficient complex.** -/
 theorem edsRestrictCoefficientExt_symm_naturality (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     {N N' : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ}
-    (hN : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N))
-    (hN' : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN' : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N'))
     (q : N ⟶ N') (i : ℤ)
     (e : (edsEtaleRestrict B S hS hsq).obj E ⟶ (tensorPullbackComplexDerived
@@ -235,16 +233,16 @@ theorem edsRestrictCoefficientExt_symm_naturality (f : X ⟶ Y)
 /-- **The inverse of the restriction is compatible with the boundary maps.** -/
 theorem edsRestrictCoefficientExt_symm_comp_triangleOfSESδ (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (T : ShortComplex (CochainComplex (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS Y)) ℤ))
     (hT : ((tensorPullbackComplex f G).mapShortComplex.obj T).ShortExact)
     (hT' : ((tensorPullbackComplex (edsEtaleHom B S hS hsq ≫ f)
       ((pullbackComplexSmallEtale (edsEtaleHom B S hS hsq)).obj G)).mapShortComplex.obj
         T).ShortExact)
-    (hN₁ : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN₁ : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G T.X₁))
-    (hN₃ : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN₃ : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G T.X₃))
     (i : ℤ) (e : ShiftedHom ((edsEtaleRestrict B S hS hsq).obj E) (tensorPullbackComplexDerived
       (edsEtaleHom B S hS hsq ≫ f) ((pullbackComplexSmallEtale (edsEtaleHom B S hS hsq)).obj G)
@@ -269,9 +267,9 @@ theorem edsRestrictCoefficientExt_symm_comp_triangleOfSESδ (f : X ⟶ Y)
 `ShiftedHom`. -/
 def edsRestrictCoefficientShiftedExt (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (N : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
-    (hN : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N)) (i : ℤ) :
     ShiftedHom E (tensorPullbackComplexDerived f G N) i ≃+
       ShiftedHom ((edsEtaleRestrict B S hS hsq).obj E) (tensorPullbackComplexDerived
@@ -284,9 +282,9 @@ def edsRestrictCoefficientShiftedExt (f : X ⟶ Y)
 restricted coefficient complex. -/
 theorem edsRestrictCoefficientShiftedExt_apply (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (N : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
-    (hN : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N)) (i : ℤ)
     (e : ShiftedHom E (tensorPullbackComplexDerived f G N) i) :
     edsRestrictCoefficientShiftedExt hsq f G E N hN i e =
@@ -300,11 +298,11 @@ theorem edsRestrictCoefficientShiftedExt_apply (f : X ⟶ Y)
 coefficient complex. -/
 theorem edsRestrictCoefficientShiftedExt_symm_naturality (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     {N N' : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ}
-    (hN : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N))
-    (hN' : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN' : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N'))
     (q : N ⟶ N') (i : ℤ)
     (e : ShiftedHom ((edsEtaleRestrict B S hS hsq).obj E) (tensorPullbackComplexDerived
@@ -321,15 +319,15 @@ theorem edsRestrictCoefficientShiftedExt_symm_naturality (f : X ⟶ Y)
 the boundary maps of a short exact sequence of coefficient complexes. -/
 theorem edsRestrictCoefficientShiftedExt_symm_comp_triangleOfSESδ (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (T : ShortComplex (CochainComplex (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS Y)) ℤ))
     (hT : (T.map (tensorPullbackComplex f G)).ShortExact)
     (hT' : (T.map (tensorPullbackComplex (edsEtaleHom B S hS hsq ≫ f)
       ((pullbackComplexSmallEtale (edsEtaleHom B S hS hsq)).obj G))).ShortExact)
-    (hN₁ : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN₁ : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G T.X₁))
-    (hN₃ : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN₃ : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G T.X₃))
     (i : ℤ) (e : ShiftedHom ((edsEtaleRestrict B S hS hsq).obj E) (tensorPullbackComplexDerived
       (edsEtaleHom B S hS hsq ≫ f) ((pullbackComplexSmallEtale (edsEtaleHom B S hS hsq)).obj G)
@@ -345,15 +343,15 @@ theorem edsRestrictCoefficientShiftedExt_symm_comp_triangleOfSESδ (f : X ⟶ Y)
 short complex `N₁ ⟶ N₂ ⟶ N₃` given by its terms and maps. -/
 theorem edsRestrictCoefficientShiftedExt_symm_comp_triangleOfSESδ_mk (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     {N₁ N₂ N₃ : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ}
     (a : N₁ ⟶ N₂) (b : N₂ ⟶ N₃) (hab : a ≫ b = 0)
     (hT : ((ShortComplex.mk a b hab).map (tensorPullbackComplex f G)).ShortExact)
     (hT' : ((ShortComplex.mk a b hab).map (tensorPullbackComplex (edsEtaleHom B S hS hsq ≫ f)
       ((pullbackComplexSmallEtale (edsEtaleHom B S hS hsq)).obj G))).ShortExact)
-    (hN₁ : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN₁ : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N₁))
-    (hN₃ : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN₃ : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N₃))
     (i : ℤ) (e : ShiftedHom ((edsEtaleRestrict B S hS hsq).obj E) (tensorPullbackComplexDerived
       (edsEtaleHom B S hS hsq ≫ f) ((pullbackComplexSmallEtale (edsEtaleHom B S hS hsq)).obj G)
@@ -368,11 +366,11 @@ theorem edsRestrictCoefficientShiftedExt_symm_comp_triangleOfSESδ_mk (f : X ⟶
 /-- **The restriction to `V` on `Ext` is natural in the coefficient complex**, on `ShiftedHom`. -/
 theorem edsRestrictCoefficientShiftedExt_naturality (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     {N N' : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ}
-    (hN : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N))
-    (hN' : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN' : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N'))
     (q : N ⟶ N') (i : ℤ) (e : ShiftedHom E (tensorPullbackComplexDerived f G N) i) :
     edsRestrictCoefficientShiftedExt hsq f G E N' hN' i
@@ -386,9 +384,9 @@ theorem edsRestrictCoefficientShiftedExt_naturality (f : X ⟶ Y)
 `AlgebraicGeometry.Space.edsRestrictCoefficientExtHom`. -/
 theorem edsRestrictCoefficientShiftedExt_eq_hom (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (N : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
-    (hN : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo)
+    (hN : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo)
       (tensorPullbackComplexDerived f G N)) (i : ℤ)
     (e : ShiftedHom E (tensorPullbackComplexDerived f G N) i) :
     edsRestrictCoefficientShiftedExt hsq f G E N hN i e =
@@ -399,7 +397,7 @@ theorem edsRestrictCoefficientShiftedExt_eq_hom (f : X ⟶ Y)
 complexes written through `ShortComplex.map`. -/
 theorem edsRestrictCoefficientExtHom_comp_triangleOfSESδ_map (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (T : ShortComplex (CochainComplex (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS Y)) ℤ))
     (hT : (T.map (tensorPullbackComplex f G)).ShortExact)
@@ -418,7 +416,7 @@ theorem edsRestrictCoefficientExtHom_comp_triangleOfSESδ_map (f : X ⟶ Y)
 sequence `N₁ ⟶ N₂ ⟶ N₃` of coefficient complexes given by its terms and maps. -/
 theorem edsRestrictCoefficientExtHom_comp_triangleOfSESδ_mk (f : X ⟶ Y)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     {N₁ N₂ N₃ : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ}
     (a : N₁ ⟶ N₂) (b : N₂ ⟶ N₃) (hab : a ≫ b = 0)
     (hT : ((ShortComplex.mk a b hab).map (tensorPullbackComplex f G)).ShortExact)

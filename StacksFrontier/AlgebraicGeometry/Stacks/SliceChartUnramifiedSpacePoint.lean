@@ -145,8 +145,7 @@ subspace — read twice:
   image in `|U|` of the point of the ambient chart in the point set of `V` — and *that* is the
   first conjunct of
   `Stack.exists_openSubspace_isFlat_isLocallyOfFinitePresentation_zeroLocus_of_isRegular`,
-  the theorem tagged `@[stacks 06MD]`, whose statement
-  already reads it at the level of algebraic spaces,
+  the theorem tagged `@[stacks 06MD]`, whose statement already reads it at the level of algebraic spaces,
   at the image of the geometric point of the slicing datum. That second reading is a bare
   instantiation of the transfer and is not wrapped here.
 
@@ -183,18 +182,17 @@ the assembly — is done elsewhere. The fibre identification is
 `StacksFrontier.AlgebraicGeometry.Spaces.FibreSliceChartZeroScheme`, read at the chart by
 `StacksFrontier.AlgebraicGeometry.Stacks.ChartSliceUnramifiedFieldPoint` and carried to the fibre
 hypothesis of **Stacks 06N2** by
-`StacksFrontier.AlgebraicGeometry.Stacks.SliceFibreSubspaceComparison`; and the assembly is
-complete,
-`AlgebraicGeometry.Stack.isAbsolutelyDM_iff_isDeligneMumfordStack_unconditional` of
-`StacksFrontier.AlgebraicGeometry.Stacks.AbsolutelyDMEtaleChartAssembly` stating **Stacks 06N3**.
-The reading of the membership conclusion of **Stacks 06N2** costs neither the bijectivity of
-`AlgebraicGeometry.Stack.spacePointMap` nor a comparison of
+`StacksFrontier.AlgebraicGeometry.Stacks.SliceFibreSubspaceComparison`; and the assembly is complete,
+`AlgebraicGeometry.Stack.isAbsolutelyDM_iff_isDeligneMumfordStack` of
+`StacksFrontier.AlgebraicGeometry.Stacks.AbsolutelyDMEtaleChartAssembly` stating **Stacks 06N3** with
+no hypothesis at all. The reading of the membership conclusion of **Stacks 06N2** costs neither
+the bijectivity of `AlgebraicGeometry.Stack.spacePointMap` nor a comparison of
 `AlgebraicGeometry.Stack.fibreProjection` on points with
 `AlgebraicGeometry.Stack.fibreSpaceProjection`:
 `AlgebraicGeometry.Stack.exists_isOpenSubspace_isEtale_mem_range_pointsMap` of
-`StacksFrontier.AlgebraicGeometry.Stacks.EtaleChartStackPointMembership` reads the membership
-off the singleton range of the field-valued point instead. No `@[stacks 06N3]` attribute is
-claimed by anything in this file.
+`StacksFrontier.AlgebraicGeometry.Stacks.EtaleChartStackPointMembership` reads the membership off the
+singleton range of the field-valued point instead. No `@[stacks 06N3]` attribute is claimed by
+anything in this file.
 
 ## Implementation notes
 
@@ -270,12 +268,12 @@ lies on its support by
 `AlgebraicGeometry.mem_support_ofIdealTop_of_forall_germ_mem_maximalIdeal`, hence in the range of
 its closed immersion; the isomorphism carries the preimage back. -/
 theorem exists_chartBaseChangeHom_eq_of_forall_germ_mem_maximalIdeal (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (W : SmallEtale B S hS X.obj)
+    (Z : ClosedSubspaces B S hS X.1) (W : SmallEtale B S hS X.1)
     (hW : IsAffine (chartScheme W)) (I : Ideal Γ(chartScheme W, ⊤))
     (hI : definingIdealAt B S hS X Z (op W) = I) (w : chartScheme W)
     (h : ∀ s ∈ I, (chartScheme W).presheaf.germ ⊤ w trivial s ∈
       maximalIdeal ((chartScheme W).presheaf.stalk w)) :
-    ∃ z : (BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback W.obj.hom),
+    ∃ z : (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback W.1.hom),
       chartBaseChangeHom B S hS X Z W z = w := by
   obtain ⟨e, he⟩ :=
     exists_iso_zeroScheme_chartBaseChange_of_definingIdealAt_eq B S hS Z W hW I hI
@@ -308,23 +306,23 @@ written out here in the form in which the hypothesis `hmem` of
 `AlgebraicGeometry.Space.exists_affine_etale_chart_unramifiedAt_of_unramifiedAt_chartBaseChange`
 states its left-hand side, so that no rewriting is needed at that interface. -/
 theorem pointsMap_ι_pointsMap_chartBaseChangeToSubspace (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (W : SmallEtale B S hS X.obj)
-    (z : (BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback W.obj.hom)) :
-    pointsMap B S hS Z.val.toFunctor Z.val.ι
-        (pointsMap B S hS (yoneda.obj (Z.property.2.rep.pullback W.obj.hom))
+    (Z : ClosedSubspaces B S hS X.1) (W : SmallEtale B S hS X.1)
+    (z : (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback W.1.hom)) :
+    pointsMap B S hS Z.1.toFunctor Z.1.ι
+        (pointsMap B S hS (yoneda.obj (Z.2.2.rep.pullback W.1.hom))
           (chartBaseChangeToSubspace B S hS X Z W)
-          ((pointsEquivScheme B S hS (Z.property.2.rep.pullback W.obj.hom)).symm z)) =
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) W.obj.hom
-        ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj W)).symm
+          ((pointsEquivScheme B S hS (Z.2.2.rep.pullback W.1.hom)).symm z)) =
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) W.1.hom
+        ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj W)).symm
           (chartBaseChangeHom B S hS X Z W z)) := by
-  have hnat : pointsMap B S hS (yoneda.obj (Z.property.2.rep.pullback W.obj.hom))
-        (yoneda.map (Z.property.2.rep.snd W.obj.hom))
-        ((pointsEquivScheme B S hS (Z.property.2.rep.pullback W.obj.hom)).symm z) =
-      (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj W)).symm
+  have hnat : pointsMap B S hS (yoneda.obj (Z.2.2.rep.pullback W.1.hom))
+        (yoneda.map (Z.2.2.rep.snd W.1.hom))
+        ((pointsEquivScheme B S hS (Z.2.2.rep.pullback W.1.hom)).symm z) =
+      (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj W)).symm
         (chartBaseChangeHom B S hS X Z W z) :=
     (Equiv.eq_symm_apply _).2 (by
       rw [pointsEquivScheme_pointsMap_yoneda, Equiv.apply_symm_apply])
-  rw [← pointsMap_comp_apply, (Z.property.2.rep.isPullback W.obj.hom).w, pointsMap_comp_apply, hnat]
+  rw [← pointsMap_comp_apply, (Z.2.2.rep.isPullback W.1.hom).w, pointsMap_comp_apply, hnat]
   -- the site object of the chart under two spellings, `W.obj.left` and the image of `W` under
   -- `AlgebraicGeometry.Space.SmallEtale.toOver`
   congr 1
@@ -353,20 +351,20 @@ not an identity; see the implementation notes of
 `AlgebraicGeometry.Space.exists_affine_etale_chart_unramifiedAt_of_unramifiedAt_chartBaseChange`.
 -/
 theorem mem_range_pointsMap_ι_of_mem_range_pointsMap_ι_chartBaseChangeHom
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) (W : SmallEtale B S hS X.obj)
-    (O : Subfunctor X.obj) (hO : IsAlgebraicSpace B S hS O.toFunctor)
-    (G : Subfunctor Z.val.toFunctor) (hG : G = O.preimage Z.val.ι)
-    (z : (BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback W.obj.hom))
-    (hz : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) W.obj.hom
-        ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj W)).symm
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) (W : SmallEtale B S hS X.1)
+    (O : Subfunctor X.1) (hO : IsAlgebraicSpace B S hS O.toFunctor)
+    (G : Subfunctor Z.1.toFunctor) (hG : G = O.preimage Z.1.ι)
+    (z : (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback W.1.hom))
+    (hz : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) W.1.hom
+        ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj W)).symm
           (chartBaseChangeHom B S hS X Z W z)) ∈
       Set.range (pointsMap B S hS O.toFunctor O.ι)) :
-    pointsMap B S hS (yoneda.obj (Z.property.2.rep.pullback W.obj.hom))
+    pointsMap B S hS (yoneda.obj (Z.2.2.rep.pullback W.1.hom))
         (chartBaseChangeToSubspace B S hS X Z W)
-        ((pointsEquivScheme B S hS (Z.property.2.rep.pullback W.obj.hom)).symm z) ∈
+        ((pointsEquivScheme B S hS (Z.2.2.rep.pullback W.1.hom)).symm z) ∈
       Set.range (pointsMap B S hS G.toFunctor G.ι) := by
   subst hG
-  rwa [range_pointsMap_ι_preimage B S hS Z.property.1 X.property Z.val.ι O hO, Set.mem_preimage,
+  rwa [range_pointsMap_ι_preimage B S hS Z.2.1 X.2 Z.1.ι O hO, Set.mem_preimage,
     pointsMap_ι_pointsMap_chartBaseChangeToSubspace]
 
 /-- **A point of the chart of a closed subspace over a prescribed point of the ambient chart, with
@@ -388,21 +386,21 @@ whose hypotheses are all at the image point — and satisfies the membership hyp
 `AlgebraicGeometry.Space.exists_affine_etale_chart_unramifiedAt_of_unramifiedAt_chartBaseChange`.
 -/
 theorem exists_chartBaseChangeHom_eq_and_mem_range_pointsMap_ι (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (W : SmallEtale B S hS X.obj)
+    (Z : ClosedSubspaces B S hS X.1) (W : SmallEtale B S hS X.1)
     (hW : IsAffine (chartScheme W)) (I : Ideal Γ(chartScheme W, ⊤))
     (hI : definingIdealAt B S hS X Z (op W) = I) (w : chartScheme W)
     (h : ∀ s ∈ I, (chartScheme W).presheaf.germ ⊤ w trivial s ∈
       maximalIdeal ((chartScheme W).presheaf.stalk w))
-    (O : Subfunctor X.obj) (hO : IsAlgebraicSpace B S hS O.toFunctor)
-    (hw : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) W.obj.hom
-        ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj W)).symm w) ∈
+    (O : Subfunctor X.1) (hO : IsAlgebraicSpace B S hS O.toFunctor)
+    (hw : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) W.1.hom
+        ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj W)).symm w) ∈
       Set.range (pointsMap B S hS O.toFunctor O.ι))
-    (G : Subfunctor Z.val.toFunctor) (hG : G = O.preimage Z.val.ι) :
-    ∃ z : (BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback W.obj.hom),
+    (G : Subfunctor Z.1.toFunctor) (hG : G = O.preimage Z.1.ι) :
+    ∃ z : (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback W.1.hom),
       chartBaseChangeHom B S hS X Z W z = w ∧
-        pointsMap B S hS (yoneda.obj (Z.property.2.rep.pullback W.obj.hom))
+        pointsMap B S hS (yoneda.obj (Z.2.2.rep.pullback W.1.hom))
             (chartBaseChangeToSubspace B S hS X Z W)
-            ((pointsEquivScheme B S hS (Z.property.2.rep.pullback W.obj.hom)).symm z) ∈
+            ((pointsEquivScheme B S hS (Z.2.2.rep.pullback W.1.hom)).symm z) ∈
           Set.range (pointsMap B S hS G.toFunctor G.ι) := by
   obtain ⟨z, hz⟩ :=
     exists_chartBaseChangeHom_eq_of_forall_germ_mem_maximalIdeal B S hS X Z W hW I hI w h
@@ -427,25 +425,25 @@ is one by `AlgebraicGeometry.Space.isEtaleChart_id`, and the morphism of the sit
 equivalence, so having the condition on the algebraic space it may be read back on any other
 étale chart of `Z`. -/
 theorem isUnramifiedAt_chartBaseChangeToSubspace_of_unramifiedAt (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) {T : BigFppfOver B S hS}
-    (hT : IsAlgebraicSpace B S hS (yoneda.obj T)) (ξ : X.obj ⟶ yoneda.obj T)
-    (W : SmallEtale B S hS X.obj) (β : W.obj.left ⟶ T)
+    (Z : ClosedSubspaces B S hS X.1) {T : BigFppfOver B S hS}
+    (hT : IsAlgebraicSpace B S hS (yoneda.obj T)) (ξ : X.1 ⟶ yoneda.obj T)
+    (W : SmallEtale B S hS X.1) (β : W.obj.left ⟶ T)
     (hβ : W.obj.hom ≫ ξ = yoneda.map β)
-    (z : (BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback W.obj.hom))
+    (z : (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback W.1.hom))
     (hz : _root_.AlgebraicGeometry.UnramifiedAt
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd W.obj.hom ≫ β)) z) :
-    IsUnramifiedAt B S hS (Z.val.ι ≫ ξ)
-      (pointsMap B S hS (yoneda.obj (Z.property.2.rep.pullback W.obj.hom))
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd W.1.hom ≫ β)) z) :
+    IsUnramifiedAt B S hS (Z.1.ι ≫ ξ)
+      (pointsMap B S hS (yoneda.obj (Z.2.2.rep.pullback W.1.hom))
         (chartBaseChangeToSubspace B S hS X Z W)
-        ((pointsEquivScheme B S hS (Z.property.2.rep.pullback W.obj.hom)).symm z)) := by
-  have hcomm : chartBaseChangeToSubspace B S hS X Z W ≫ Z.val.ι ≫ ξ =
-      yoneda.map (Z.property.2.rep.snd W.obj.hom ≫ β) ≫ (idChart B S hS T).obj.hom := by
-    rw [← Category.assoc, (Z.property.2.rep.isPullback W.obj.hom).w, Category.assoc, hβ,
+        ((pointsEquivScheme B S hS (Z.2.2.rep.pullback W.1.hom)).symm z)) := by
+  have hcomm : chartBaseChangeToSubspace B S hS X Z W ≫ Z.1.ι ≫ ξ =
+      yoneda.map (Z.2.2.rep.snd W.1.hom ≫ β) ≫ (idChart B S hS T).obj.hom := by
+    rw [← Category.assoc, (Z.2.2.rep.isPullback W.1.hom).w, Category.assoc, hβ,
       ← Functor.map_comp]
     exact (Category.comp_id _).symm
-  exact (isUnramifiedAt_chartPoint_iff B S hS Z.property.1 hT (Z.val.ι ≫ ξ)
-    (Z.property.2.rep.pullback W.obj.hom) T (chartBaseChangeToSubspace B S hS X Z W)
-    (idChart B S hS T).obj.hom (Z.property.2.rep.snd W.obj.hom ≫ β)
+  exact (isUnramifiedAt_chartPoint_iff B S hS Z.2.1 hT (Z.1.ι ≫ ξ)
+    (Z.2.2.rep.pullback W.1.hom) T (chartBaseChangeToSubspace B S hS X Z W)
+    (idChart B S hS T).obj.hom (Z.2.2.rep.snd W.1.hom ≫ β)
     ((isEtale_iff_presheaf_of_yoneda B S hS (chartBaseChangeToSubspace B S hS X Z W)).1
       (isEtale_chartBaseChangeToSubspace B S hS X Z W))
     (idChart B S hS T).property hcomm z).2 hz
@@ -490,39 +488,39 @@ of `Z` factors through `G`, i.e. after the chart has been shrunk. At the configu
 `AlgebraicGeometry.Space.exists_affine_etale_chart_unramifiedAt_of_forall_germ_mem_maximalIdeal`
 is this statement with the hypothesis discharged that way. -/
 theorem exists_affine_etale_chart_unramifiedAt_of_unramifiedAt_chartBaseChange
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
     {T : BigFppfOver B S hS} (hT : IsAlgebraicSpace B S hS (yoneda.obj T))
-    (ξ : X.obj ⟶ yoneda.obj T) (Wc : SmallEtale B S hS X.obj) (β : Wc.obj.left ⟶ T)
+    (ξ : X.1 ⟶ yoneda.obj T) (Wc : SmallEtale B S hS X.1) (β : Wc.obj.left ⟶ T)
     (hβ : Wc.obj.hom ≫ ξ = yoneda.map β)
-    (G : Subfunctor Z.val.toFunctor) (hG : IsOpenSubspace B S hS G)
-    (z : (BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback Wc.obj.hom))
+    (G : Subfunctor Z.1.toFunctor) (hG : IsOpenSubspace B S hS G)
+    (z : (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback Wc.1.hom))
     (hz : _root_.AlgebraicGeometry.UnramifiedAt
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd Wc.obj.hom ≫ β)) z)
-    (hmem : pointsMap B S hS (yoneda.obj (Z.property.2.rep.pullback Wc.obj.hom))
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd Wc.1.hom ≫ β)) z)
+    (hmem : pointsMap B S hS (yoneda.obj (Z.2.2.rep.pullback Wc.1.hom))
         (chartBaseChangeToSubspace B S hS X Z Wc)
-        ((pointsEquivScheme B S hS (Z.property.2.rep.pullback Wc.obj.hom)).symm z) ∈
+        ((pointsEquivScheme B S hS (Z.2.2.rep.pullback Wc.1.hom)).symm z) ∈
       Set.range (pointsMap B S hS G.toFunctor G.ι)) :
     ∃ (A : BigFppfOver B S hS) (a : yoneda.obj A ⟶ G.toFunctor) (h : A ⟶ T),
       IsAffine ((BigFppfOver.toScheme B S hS).obj A) ∧
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf a ∧
-      a ≫ G.ι ≫ Z.val.ι ≫ ξ = yoneda.map h ∧
+      a ≫ G.ι ≫ Z.1.ι ≫ ξ = yoneda.map h ∧
       ∃ v : (BigFppfOver.toScheme B S hS).obj A,
         _root_.AlgebraicGeometry.UnramifiedAt ((BigFppfOver.toScheme B S hS).map h) v := by
   obtain ⟨w, hw⟩ := hmem
-  have h₁ : IsUnramifiedAt B S hS (Z.val.ι ≫ ξ) (pointsMap B S hS G.toFunctor G.ι w) := by
+  have h₁ : IsUnramifiedAt B S hS (Z.1.ι ≫ ξ) (pointsMap B S hS G.toFunctor G.ι w) := by
     rw [hw]
     exact isUnramifiedAt_chartBaseChangeToSubspace_of_unramifiedAt B S hS X Z hT ξ Wc β hβ z hz
-  have h₂ : IsUnramifiedAt B S hS (G.ι ≫ Z.val.ι ≫ ξ) w :=
-    (isUnramifiedAt_iff_of_isOpenSubspace B S hS Z.property.1 hT G hG (Z.val.ι ≫ ξ) w).1 h₁
+  have h₂ : IsUnramifiedAt B S hS (G.ι ≫ Z.1.ι ≫ ξ) w :=
+    (isUnramifiedAt_iff_of_isOpenSubspace B S hS Z.2.1 hT G hG (Z.1.ι ≫ ξ) w).1 h₁
   obtain ⟨A, a, hAaffine, haEtale, u, hu⟩ :=
     exists_affine_etale_chart_at_point B S hS G.toFunctor hG.1 w
-  have hfac : a ≫ G.ι ≫ Z.val.ι ≫ ξ = yoneda.map (yoneda.preimage (a ≫ G.ι ≫ Z.val.ι ≫ ξ)) :=
+  have hfac : a ≫ G.ι ≫ Z.1.ι ≫ ξ = yoneda.map (yoneda.preimage (a ≫ G.ι ≫ Z.1.ι ≫ ξ)) :=
     (yoneda.map_preimage _).symm
-  refine ⟨A, a, yoneda.preimage (a ≫ G.ι ≫ Z.val.ι ≫ ξ), hAaffine, haEtale, hfac,
+  refine ⟨A, a, yoneda.preimage (a ≫ G.ι ≫ Z.1.ι ≫ ξ), hAaffine, haEtale, hfac,
     pointsToScheme B S hS A u, ?_⟩
-  refine (isUnramifiedAt_pointsMap_chart_iff B S hS hG.1 hT (G.ι ≫ Z.val.ι ≫ ξ) A T a
-    (idChart B S hS T).obj.hom (yoneda.preimage (a ≫ G.ι ≫ Z.val.ι ≫ ξ)) haEtale
+  refine (isUnramifiedAt_pointsMap_chart_iff B S hS hG.1 hT (G.ι ≫ Z.1.ι ≫ ξ) A T a
+    (idChart B S hS T).obj.hom (yoneda.preimage (a ≫ G.ι ≫ Z.1.ι ≫ ξ)) haEtale
     (idChart B S hS T).property (hfac.trans (Category.comp_id _).symm) u).1 ?_
   rwa [hu]
 
@@ -550,35 +548,34 @@ set of `V` — the conclusion of
 `Stack.exists_openSubspace_isFlat_isLocallyOfFinitePresentation_zeroLocus_of_isRegular`
 — through `AlgebraicGeometry.Space.range_pointsMap_ι_preimage` at `p`. -/
 theorem exists_affine_etale_chart_unramifiedAt_of_forall_germ_mem_maximalIdeal
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
     {T : BigFppfOver B S hS} (hT : IsAlgebraicSpace B S hS (yoneda.obj T))
-    (ξ : X.obj ⟶ yoneda.obj T) (Wc : SmallEtale B S hS X.obj) (β : Wc.obj.left ⟶ T)
+    (ξ : X.1 ⟶ yoneda.obj T) (Wc : SmallEtale B S hS X.1) (β : Wc.obj.left ⟶ T)
     (hβ : Wc.obj.hom ≫ ξ = yoneda.map β) (hWc : IsAffine (chartScheme Wc))
     (I : Ideal Γ(chartScheme Wc, ⊤)) (hI : definingIdealAt B S hS X Z (op Wc) = I)
     (w : chartScheme Wc)
     (hgerm : ∀ s ∈ I, (chartScheme Wc).presheaf.germ ⊤ w trivial s ∈
       maximalIdeal ((chartScheme Wc).presheaf.stalk w))
-    (hunr : ∀ z : (BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback Wc.obj.hom),
+    (hunr : ∀ z : (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback Wc.1.hom),
       chartBaseChangeHom B S hS X Z Wc z = w →
         _root_.AlgebraicGeometry.UnramifiedAt
-          ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd Wc.obj.hom ≫ β)) z)
-    (O : Subfunctor X.obj) (hO : IsOpenSubspace B S hS O)
-    (hw : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj Wc)) Wc.obj.hom
-        ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj Wc)).symm w) ∈
+          ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd Wc.1.hom ≫ β)) z)
+    (O : Subfunctor X.1) (hO : IsOpenSubspace B S hS O)
+    (hw : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj Wc)) Wc.1.hom
+        ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj Wc)).symm w) ∈
       Set.range (pointsMap B S hS O.toFunctor O.ι))
-    (G : Subfunctor Z.val.toFunctor) (hG : G = O.preimage Z.val.ι) :
+    (G : Subfunctor Z.1.toFunctor) (hG : G = O.preimage Z.1.ι) :
     ∃ (A : BigFppfOver B S hS) (a : yoneda.obj A ⟶ G.toFunctor) (h : A ⟶ T),
       IsAffine ((BigFppfOver.toScheme B S hS).obj A) ∧
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf a ∧
-      a ≫ G.ι ≫ Z.val.ι ≫ ξ = yoneda.map h ∧
+      a ≫ G.ι ≫ Z.1.ι ≫ ξ = yoneda.map h ∧
       ∃ v : (BigFppfOver.toScheme B S hS).obj A,
         _root_.AlgebraicGeometry.UnramifiedAt ((BigFppfOver.toScheme B S hS).map h) v := by
   obtain ⟨z, hzw, hmem⟩ := exists_chartBaseChangeHom_eq_and_mem_range_pointsMap_ι B S hS X Z Wc
     hWc I hI w hgerm O hO.1 hw G hG
   exact exists_affine_etale_chart_unramifiedAt_of_unramifiedAt_chartBaseChange B S hS X Z hT ξ
-    Wc β hβ G (hG ▸
-        isOpenSubspace_preimage B S hS Z.val.ι O X.property Z.property.1 hO) z (hunr z hzw) hmem
+    Wc β hβ G (hG ▸ isOpenSubspace_preimage B S hS Z.1.ι O X.2 Z.2.1 hO) z (hunr z hzw) hmem
 
 end Space
 

@@ -140,7 +140,7 @@ public theorem smul_mem_idealPowerMultiple (I : X.IdealSheafData) (n : ℕ) (G :
     a • g ∈ (idealPowerMultiple I n G).toSubmodule.obj (op V) := by
   refine mem_of_forall_affineOpens _ (a • g) fun V' hV' ↦ ?_
   rw [Scheme.Modules.map_smul]
-  have ha' : X.presheaf.map (homOfLE hV').op a ∈ (I.ideal V' ^ n : Ideal Γ(X, V'.val)) := by
+  have ha' : X.presheaf.map (homOfLE hV').op a ∈ (I.ideal V' ^ n : Ideal Γ(X, V'.1)) := by
     rw [← obj_idealPow_affineOpen I n V']
     exact (idealPowerMultiple I n (structureModule X)).toSubmodule.map_mem (homOfLE hV').op ha
   exact le_idealPowerMultiple_obj I n G V' (Submodule.smul_mem_smul ha' Submodule.mem_top)
@@ -278,7 +278,7 @@ public theorem val_homRestrict_app (I : X.IdealSheafData) {n : ℕ} {G F : X.Mod
     (φ : idealPowSmul I n G ⟶ F) (V : (Over U)ᵒᵖ) (g : Γ(G, V.unop.left)) :
     ((homRestrict I hU φ).val.app V).hom g
       = φ.app V.unop.left ⟨g, mem_idealPowerMultiple_of_le I n G hU (leOfHom V.unop.hom) g⟩ := by
-  change φ.app V.unop.left (((idealPowSmulOverIso I n G hU).inv.val.app V).hom g) = _
+  show φ.app V.unop.left (((idealPowSmulOverIso I n G hU).inv.val.app V).hom g) = _
   exact congrArg (φ.app V.unop.left)
     (Subtype.ext (coe_idealPowSmulOverIso_inv_val_app I hU V g))
 
@@ -287,7 +287,7 @@ public theorem homRestrict_add (I : X.IdealSheafData) {G F : X.Modules} {U : X.O
     (hU : Disjoint (U : Set X) (I.support : Set X)) {n : ℕ}
     (φ ψ : idealPowSmul I n G ⟶ F) :
     homRestrict I hU (φ + ψ) = homRestrict I hU φ + homRestrict I hU ψ := by
-  change (idealPowSmulOverIso I n G hU).inv ≫ (φ.over U + ψ.over U) = _
+  show (idealPowSmulOverIso I n G hU).inv ≫ (φ.over U + ψ.over U) = _
   rw [Preadditive.comp_add]
   rfl
 

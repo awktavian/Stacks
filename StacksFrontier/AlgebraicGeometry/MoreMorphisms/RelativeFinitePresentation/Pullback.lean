@@ -114,7 +114,7 @@ private theorem finitePresentationRel_pullback_chart
   let GS : (Spec (.of Γ(Y, W))).Modules := (Scheme.Modules.restrictFunctor hW.fromSpec).obj G
   let N : ModuleCat Γ(Y, W) := ModuleCat.of Γ(Y, W) Γ(G, W)
   let eGS : (moduleSpecΓFunctor (R := .of Γ(Y, W))).obj GS ≃ₗ[Γ(Y, W)] N := by
-    change Γ(G.restrict hW.fromSpec, ⊤) ≃ₗ[Γ(Y, W)] Γ(G, W)
+    show Γ(G.restrict hW.fromSpec, ⊤) ≃ₗ[Γ(Y, W)] Γ(G, W)
     exact affineSectionsLinearEquiv G hW
   let eSheaf : (tilde.functor (R := .of Γ(Y, W))).obj N ≅ GS :=
     (tilde.functor (R := .of Γ(Y, W))).mapIso eGS.symm.toModuleIso ≪≫
@@ -155,19 +155,19 @@ theorem isFinitelyPresentedRelative_pullback
     (hG : IsFinitelyPresentedRelative g G) :
     IsFinitelyPresentedRelative (f ≫ g) ((Scheme.Modules.pullback f).obj G) := by
   classical
-  refine ⟨S.affineOpens, (·.val), iSup_affineOpens_eq_top S, (·.property), fun V => ?_⟩
+  refine ⟨S.affineOpens, (·.1), iSup_affineOpens_eq_top S, (·.2), fun V => ?_⟩
   let I := {p : Y.affineOpens × X.affineOpens //
-    p.1.val ≤ g ⁻¹ᵁ V.val ∧ p.2.val ≤ f ⁻¹ᵁ p.1.val}
-  let U : I → X.Opens := fun i => i.val.2.val
-  have hcover : (⨆ i, U i) = (f ≫ g) ⁻¹ᵁ V.val := by
-    refine le_antisymm (iSup_le fun i => le_comp_preimage i.property.1 i.property.2) fun x hx => ?_
+    p.1.1 ≤ g ⁻¹ᵁ V.1 ∧ p.2.1 ≤ f ⁻¹ᵁ p.1.1}
+  let U : I → X.Opens := fun i => i.1.2.1
+  have hcover : (⨆ i, U i) = (f ≫ g) ⁻¹ᵁ V.1 := by
+    refine le_antisymm (iSup_le fun i => le_comp_preimage i.2.1 i.2.2) fun x hx => ?_
     obtain ⟨_, ⟨W, hW, rfl⟩, hfxW, hWV⟩ :=
-      Y.isBasis_affineOpens.exists_subset_of_mem_open hx (g ⁻¹ᵁ V.val).is_open'
+      Y.isBasis_affineOpens.exists_subset_of_mem_open hx (g ⁻¹ᵁ V.1).2
     obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hxU, hUW⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hfxW (f ⁻¹ᵁ W).is_open'
+      X.isBasis_affineOpens.exists_subset_of_mem_open hfxW (f ⁻¹ᵁ W).2
     exact le_iSup U ⟨(⟨W, hW⟩, ⟨U₀, hU₀⟩), hWV, hUW⟩ hxU
-  exact ⟨I, U, hcover, fun i => i.val.2.property, fun ⟨⟨⟨W, hW⟩, ⟨U₀, hU₀⟩⟩, hWV, hUW⟩ =>
-    finitePresentationRel_pullback_chart f g G V.val V.property W hW hWV U₀ hU₀ hUW
-      ((isFinitelyPresentedRelative_iff_affine g G).mp hG W hW V.val V.property hWV)⟩
+  exact ⟨I, U, hcover, fun i => i.1.2.2, fun ⟨⟨⟨W, hW⟩, ⟨U₀, hU₀⟩⟩, hWV, hUW⟩ =>
+    finitePresentationRel_pullback_chart f g G V.1 V.2 W hW hWV U₀ hU₀ hUW
+      ((isFinitelyPresentedRelative_iff_affine g G).mp hG W hW V.1 V.2 hWV)⟩
 
 end AlgebraicGeometry

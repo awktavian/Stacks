@@ -127,7 +127,7 @@ theorem baseChangeCohomologyAction_apply_eq (K : DerivedCategory (ModuleCat.{u} 
 theorem includeLeft_algebraMap_eq_includeRight_algebraMap (r : R) :
     (Algebra.TensorProduct.includeLeft (R := R) (S := R) (algebraMap R A r) : A ⊗[R] R') =
       Algebra.TensorProduct.includeRight (algebraMap R R' r) := by
-  change (algebraMap R A r) ⊗ₜ[R] (1 : R') = (1 : A) ⊗ₜ[R] (algebraMap R R' r)
+  show (algebraMap R A r) ⊗ₜ[R] (1 : R') = (1 : A) ⊗ₜ[R] (algebraMap R R' r)
   rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one]
   exact TensorProduct.smul_tmul r (1 : A) (1 : R')
 
@@ -192,14 +192,14 @@ change of scalar multiplication on `K`. -/
 @[instance_reducible]
 def baseChangeCohomologyModule (K : DerivedCategory (ModuleCat.{u} A)) (n : ℤ) :
     Module (A ⊗[R] R') (baseChangeCohomologyOverBase (R := R) (R' := R') K n) :=
-  (baseChangeCohomologyModuleData (R := R) (R' := R') K n).val
+  (baseChangeCohomologyModuleData (R := R) (R' := R') K n).1
 
 /-- The right tensor factor acts by the base-change `R'`-action already present. -/
 theorem baseChangeCohomologyModule_includeRight_smul (K : DerivedCategory (ModuleCat.{u} A))
     (n : ℤ) (r : R') (m : baseChangeCohomologyOverBase (R := R) (R' := R') K n) :
     letI := baseChangeCohomologyModule (R := R) (R' := R') K n
     (Algebra.TensorProduct.includeRight r : A ⊗[R] R') • m = r • m :=
-  (baseChangeCohomologyModuleData (R := R) (R' := R') K n).property.1 r m
+  (baseChangeCohomologyModuleData (R := R) (R' := R') K n).2.1 r m
 
 /-- The left tensor factor acts by derived base change of scalar multiplication on `K`. -/
 theorem baseChangeCohomologyModule_includeLeft_smul (K : DerivedCategory (ModuleCat.{u} A))
@@ -207,7 +207,7 @@ theorem baseChangeCohomologyModule_includeLeft_smul (K : DerivedCategory (Module
     letI := baseChangeCohomologyModule (R := R) (R' := R') K n
     (Algebra.TensorProduct.includeLeft (R := R) (S := R) a : A ⊗[R] R') • m =
       baseChangeCohomologyAction (R := R) (R' := R') K n a m :=
-  (baseChangeCohomologyModuleData (R := R) (R' := R') K n).property.2 a m
+  (baseChangeCohomologyModuleData (R := R) (R' := R') K n).2.2 a m
 
 /-- **The cohomology of a derived base change as a module over the ordinary tensor product.**
 The underlying additive group is `baseChangeCohomologyOverBase` unchanged; only the action is
@@ -283,7 +283,7 @@ def squareDerivedComparison :
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
       (algebraMap R R')).isLeftDerived
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-      (algebraMap A A')).isLeftDerived).2.val
+      (algebraMap A A')).isLeftDerived).2.1
 
 /-- **The base-change comparison on cohomology, before adjunction.** The `R'`-linear map
 `H^n(K ⊗ᴸ_R R') ⟶ H^n(K')` given by the comparison of Stacks 065Z followed by `φ`, read through
@@ -348,13 +348,13 @@ theorem cohomologyComparisonMap_includeLeft_smul (a : A)
       J.map α ≫ ((ModuleCat.restrictScalars i).mapDerivedCategoryHomologyIso n).hom.app K' := rfl
   have hφ : Th.functor.map (a • 𝟙 K) ≫ φ = φ ≫ (h a • 𝟙 K') := by
     rw [derivedExtension_scalar]
-    change (h a • 𝟙 (Th.functor.obj K)) ≫ φ = φ ≫ (h a • 𝟙 K')
+    show (h a • 𝟙 (Th.functor.obj K)) ≫ φ = φ ≫ (h a • 𝟙 K')
     simp only [Linear.smul_comp, Linear.comp_smul, Category.id_comp, Category.comp_id]
   have hd : ((ModuleCat.restrictScalars f).mapDerivedCategory ⋙ Tg.functor).map
       (a • 𝟙 K) ≫ α = α ≫ C.map (h a • 𝟙 K') := by
     dsimp only [α]
     rw [← Category.assoc, τ.naturality]
-    change (τ.app K ≫ C.map (Th.functor.map (a • 𝟙 K))) ≫ C.map φ = _
+    show (τ.app K ≫ C.map (Th.functor.map (a • 𝟙 K))) ≫ C.map φ = _
     rw [Category.assoc, ← C.map_comp, hφ, C.map_comp, Category.assoc]
   have hn := ((ModuleCat.restrictScalars i).mapDerivedCategoryHomologyIso n).hom.naturality
     (h a • 𝟙 K')
@@ -364,7 +364,7 @@ theorem cohomologyComparisonMap_includeLeft_smul (a : A)
       cohomologyComparisonMap (R := R) (R' := R') K K' φ n ≫
         (ModuleCat.restrictScalars i).map (h a • 𝟙 H') := by
     rw [hq, ← Category.assoc, ← J.map_comp, hd, J.map_comp, Category.assoc]
-    change _ ≫ ((C ⋙ J).map (h a • 𝟙 K') ≫
+    show _ ≫ ((C ⋙ J).map (h a • 𝟙 K') ≫
       ((ModuleCat.restrictScalars i).mapDerivedCategoryHomologyIso n).hom.app K') = _
     rw [hn]
     dsimp only [Functor.comp_map]
@@ -393,7 +393,10 @@ def cohomologyComparisonLinearMap :
         map_add' := fun x y => q.hom.map_add x y
         map_smul' := fun t m => by
           change q.hom (t • m) = k t • (show H' from q.hom m)
-          induction t using TensorProduct.inductionOn with
+          induction t using TensorProduct.induction_on with
+          | zero =>
+            rw [zero_smul, k.map_zero]
+            exact q.hom.map_zero.trans (zero_smul A' (show H' from q.hom m)).symm
           | add x y hx hy =>
             rw [add_smul, k.map_add]
             exact (q.hom.map_add _ _).trans

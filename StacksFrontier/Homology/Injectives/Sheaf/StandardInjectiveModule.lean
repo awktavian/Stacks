@@ -112,7 +112,7 @@ theorem hom_ext_dual {A B : SheafOfModules.{u} (underlyingRingSheaf O)}
   apply AddCommGrpCat.hom_ext
   apply AddMonoidHom.ext
   intro y
-  change (((SheafOfModules.evaluation (underlyingRingSheaf O) (op U)).map g₁) x).app
+  show (((SheafOfModules.evaluation (underlyingRingSheaf O) (op U)).map g₁) x).app
       (op (Over.mk V.hom)) y =
     (((SheafOfModules.evaluation (underlyingRingSheaf O) (op U)).map g₂) x).app
       (op (Over.mk V.hom)) y

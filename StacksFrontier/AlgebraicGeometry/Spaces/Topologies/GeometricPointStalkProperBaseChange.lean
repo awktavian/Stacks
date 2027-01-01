@@ -52,7 +52,7 @@ local instance hasExt_spacesEtale (Z : T.Spaces) :
 
 section Stalk
 
-variable {X Y : T.Spaces} (f : Y ⟶ X) (x : Space.GeometricPoint T.fppfSite S T.fppf_mem X.obj)
+variable {X Y : T.Spaces} (f : Y ⟶ X) (x : Space.GeometricPoint T.fppfSite S T.fppf_mem X.1)
 
 /-- Let `f : Y ⟶ X` be a proper morphism of algebraic spaces over a
 scheme `S` and `x̄ : Spec Ω ⟶ X` a geometric point, with geometric fibre `Y_x̄ = Y ×_X Spec Ω`

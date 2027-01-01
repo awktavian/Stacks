@@ -168,7 +168,7 @@ private def closureHomeomorph {X X' : Scheme.{u}} (j : X' ⟶ X) [IsClosedImmers
 private theorem eq_of_specializes_mem_genericPoints {A : Type*} [TopologicalSpace A] [T0Space A]
     {a : A} (ha : a ∈ genericPoints A) {b : A} (hba : b ⤳ a) : b = a := by
   have hback : closure ({b} : Set A) ⊆ closure ({a} : Set A) :=
-    (genericPoints.component ⟨a, ha⟩).property.2 isIrreducible_singleton.closure
+    (genericPoints.component ⟨a, ha⟩).2.2 isIrreducible_singleton.closure
       (specializes_iff_closure_subset.mp hba)
   exact (hba.antisymm (specializes_iff_closure_subset.mpr hback)).eq
 
@@ -181,14 +181,14 @@ private theorem mem_genericPoints_of_forall_specializes {A : Type*} [Topological
   have hηa : (genericPoints.ofComponent Z : A) ⤳ a :=
     (genericPoints.isGenericPoint_ofComponent Z).specializes mem_irreducibleComponent
   rw [← h _ hηa]
-  exact (genericPoints.ofComponent Z).property
+  exact (genericPoints.ofComponent Z).2
 
 /-- A nonempty quasi-sober space has a generic point of an irreducible component. -/
 private theorem genericPoints_nonempty {A : Type*} [TopologicalSpace A] [QuasiSober A]
     (a : A) : (genericPoints A).Nonempty :=
   ⟨(genericPoints.ofComponent
-      ⟨irreducibleComponent a, irreducibleComponent_mem_irreducibleComponents a⟩).val,
-    (genericPoints.ofComponent _).property⟩
+      ⟨irreducibleComponent a, irreducibleComponent_mem_irreducibleComponents a⟩).1,
+    (genericPoints.ofComponent _).2⟩
 
 /-- A point is a generic point of an irreducible component as soon as an injective continuous map
 sends it to a generic point of a subspace containing the images of all its generalizations. -/
@@ -218,24 +218,24 @@ private theorem mem_genericPoints_fiber_of_injective {W X T S : Scheme.{u}} (f :
     (g : W ⟶ T) (m : W ⟶ X) (i : T ⟶ S) (hm : Function.Injective m)
     (hcomm : ∀ w, f (m w) = i (g w)) (t : T) (s : S) (hs : i t = s) {E : Set X}
     (e : genericPoints (f.fiberι s ⁻¹' E : Set (f.fiber s))) (z₀ : g.fiber t)
-    (hz₀ : m (g.fiberι t z₀) = f.fiberι s e.val.val) (hE : ∀ z, z ⤳ z₀ → m (g.fiberι t z) ∈ E) :
+    (hz₀ : m (g.fiberι t z₀) = f.fiberι s e.1.1) (hE : ∀ z, z ⤳ z₀ → m (g.fiberι t z) ∈ E) :
     z₀ ∈ genericPoints (g.fiber t) := by
   have hbase (z : g.fiber t) : f (m (g.fiberι t z)) = s := by
     rw [hcomm, g.apply_fiberι, hs]
   let ψ : g.fiber t → f.fiber s := fun z =>
     (f.fiberHomeo s).symm ⟨m (g.fiberι t z), hbase z⟩
   have hψι (z : g.fiber t) : f.fiberι s (ψ z) = m (g.fiberι t z) := by simp [ψ]
-  have hψz₀ : ψ z₀ = e.val.val := by
+  have hψz₀ : ψ z₀ = e.1.1 := by
     apply (f.fiberι s).isEmbedding.injective
     rw [hψι, hz₀]
-  refine mem_genericPoints_of_injective e.property (ψ := ψ) (a := z₀) ?_ (fun z₁ z₂ h => ?_) hψz₀
+  refine mem_genericPoints_of_injective e.2 (ψ := ψ) (a := z₀) ?_ (fun z₁ z₂ h => ?_) hψz₀
     fun z hz => ?_
   · exact (f.fiberHomeo s).symm.continuous_toFun.comp
       (continuous_induced_rng.mpr (m.continuous.comp (g.fiberι t).continuous))
   · apply (g.fiberι t).isEmbedding.injective
     apply hm
     simpa only [hψι] using congrArg (f.fiberι s) h
-  · change f.fiberι s (ψ z) ∈ E
+  · show f.fiberι s (ψ z) ∈ E
     rw [hψι]
     exact hE z hz
 
@@ -255,7 +255,7 @@ private theorem fiberι_mem_relativeAssassin_of_subset_flatLocus {X S T : Scheme
     (η : genericPoints ((f.fiberι (f x)) ⁻¹' (Subtype.val ''
       (closureHomeomorph (pullback.fst f i) x' ξ hξ ''
         (Subtype.val ⁻¹' (U : Set (pullback (C := Scheme.{u}) f i))))) : Set (f.fiber (f x)))) :
-    f.fiberι (f x) η.val.val ∈ Stacks.Divisors.relativeAssassin f F := by
+    f.fiberι (f x) η.1.1 ∈ Stacks.Divisors.relativeAssassin f F := by
   let f' := pullback.snd f i
   let j := pullback.fst f i
   let F' := (Scheme.Modules.pullback j).obj F
@@ -271,14 +271,14 @@ private theorem fiberι_mem_relativeAssassin_of_subset_flatLocus {X S T : Scheme
   have hk (y : (reducedPointClosure x').subscheme) : k y ∈ closure ({x'} : Set _) := by
     rw [← range_subschemeι_reducedPointClosure]
     exact ⟨y, rfl⟩
-  obtain ⟨_, ⟨a, ha, rfl⟩, hpη⟩ := η.val.property
-  have hpη' : j a.val = f.fiberι (f x) η.val.val := hpη
-  let t := f' a.val
+  obtain ⟨_, ⟨a, ha, rfl⟩, hpη⟩ := η.1.2
+  have hpη' : j a.1 = f.fiberι (f x) η.1.1 := hpη
+  let t := f' a.1
   have hbase : i t = f x :=
-    (hcond a.val).symm.trans ((congrArg f hpη').trans (f.apply_fiberι _ _))
-  obtain ⟨y, hy⟩ : a.val ∈ Set.range k := by
+    (hcond a.1).symm.trans ((congrArg f hpη').trans (f.apply_fiberι _ _))
+  obtain ⟨y, hy⟩ : a.1 ∈ Set.range k := by
     rw [range_subschemeι_reducedPointClosure]
-    exact a.property
+    exact a.2
   have hgy : g y = t := congrArg f' hy
   obtain ⟨zη, hzη⟩ : y ∈ Set.range (g.fiberι t) :=
     (g.range_fiberι t).ge hgy
@@ -286,19 +286,18 @@ private theorem fiberι_mem_relativeAssassin_of_subset_flatLocus {X S T : Scheme
   have hφ : Continuous φ := e.continuous_toFun.comp
     (continuous_induced_rng.mpr (k.continuous.comp (g.fiberι t).continuous))
   have hφa : e a = φ zη := congrArg e (Subtype.ext (hy.symm.trans (congrArg k hzη).symm))
-  have hzη' : (k ≫ j) (g.fiberι t zη) = f.fiberι (f x) η.val.val := by
-    change j (k _) = _
+  have hzη' : (k ≫ j) (g.fiberι t zη) = f.fiberι (f x) η.1.1 := by
+    show j (k _) = _
     rw [hzη, hy, hpη']
   have hgen := mem_genericPoints_fiber_of_injective f g (k ≫ j) i
     (k ≫ j).isClosedEmbedding.injective (fun w => hcond (k w)) t (f x) hbase η zη hzη'
-    fun z hz => ⟨φ z,
-        (hz.map hφ).mem_open (e.isOpenMap _ (U.is_open'.preimage continuous_subtype_val))
+    fun z hz => ⟨φ z, (hz.map hφ).mem_open (e.isOpenMap _ (U.2.preimage continuous_subtype_val))
       ⟨a, ha, hφa⟩, rfl⟩
   have hcomp : closure ({zη} : Set (g.fiber t)) ∈ irreducibleComponents (g.fiber t) := by
     rw [isGenericPoint_def.mp (genericPoints.isGenericPoint ⟨zη, hgen⟩)]
-    exact (genericPoints.component ⟨zη, hgen⟩).property
+    exact (genericPoints.component ⟨zη, hgen⟩).2
   have hflat : AlgebraicGeometry.IsFlatOverAt f'.toLRSHom.toShHom F' (k (g.fiberι t zη)) := by
-    rw [show k (g.fiberι t zη) = a.val by rw [hzη, hy]]
+    rw [show k (g.fiberι t zη) = a.1 by rw [hzη, hy]]
     exact hU ha
   have hrel : k (g.fiberι t zη) ∈ Stacks.Divisors.relativeAssassin f' F' :=
     mem_relativeAssassin_of_isGenericPoint_fibre_closure f' F' x' hx' (reducedPointClosure x') rfl
@@ -320,7 +319,7 @@ public theorem exists_open_closure_genericPoints_fibre_mem_relativeAssassin
     ∃ V : Set (closure ({ξ} : Set X)), IsOpen V ∧ V.Nonempty ∧
       ∀ s ∈ f '' (Subtype.val '' V),
         ∀ η : genericPoints ((f.fiberι s) ⁻¹' (Subtype.val '' V) : Set (f.fiber s)),
-          f.fiberι s η.val.val ∈ Stacks.Divisors.relativeAssassin f F := by
+          f.fiberι s η.1.1 ∈ Stacks.Divisors.relativeAssassin f F := by
   classical
   let D := reducedPointClosure (f ξ)
   let T := D.subscheme
@@ -340,13 +339,13 @@ public theorem exists_open_closure_genericPoints_fibre_mem_relativeAssassin
   have hxpoint : f' x' = t₀ := by simpa [f'] using hxt
   have hxrel : x' ∈ Stacks.Divisors.relativeAssassin f' F' := by
     rw [← AlgebraicGeometry.preimage_relativeAssassin_eq_pullback_of_locallyQuasiFinite f i F]
-    change j x' ∈ Stacks.Divisors.relativeAssassin f F
+    show j x' ∈ Stacks.Divisors.relativeAssassin f F
     exact hxj ▸ hξ
   obtain ⟨U, hx'U, hUflat⟩ :=
     exists_open_subset_flatLocus_of_isIntegral_base f' F' x' (by rwa [hxpoint])
   let e := closureHomeomorph j x' ξ hxj
   refine ⟨e '' (Subtype.val ⁻¹' (U : Set (pullback (C := Scheme.{u}) f i))),
-    e.isOpenMap _ (U.is_open'.preimage continuous_subtype_val),
+    e.isOpenMap _ (U.2.preimage continuous_subtype_val),
     ⟨e ⟨x', subset_closure rfl⟩, ⟨x', subset_closure rfl⟩, hx'U, rfl⟩, ?_⟩
   rintro _ ⟨x, -, rfl⟩ η
   exact fiberι_mem_relativeAssassin_of_subset_flatLocus f i F x' hxrel U hUflat ξ hxj x η
@@ -362,7 +361,7 @@ private theorem exists_open_subset_image_of_isGenericPoint {Z Y : Scheme.{u}} (h
     exists_isAffineOpen_mem_and_subset (X := Y) (x := η) (U := ⊤) trivial
   have hz₀mem : z₀ ∈ O ⊓ h ⁻¹ᵁ V' := by
     refine ⟨hz₀O, ?_⟩
-    change h z₀ ∈ V'
+    show h z₀ ∈ V'
     rwa [hz₀]
   obtain ⟨W, hWaff, hz₀W, hWle⟩ :=
     exists_isAffineOpen_mem_and_subset (X := Z) (x := z₀) hz₀mem
@@ -387,14 +386,14 @@ private theorem exists_open_subset_image_of_isGenericPoint {Z Y : Scheme.{u}} (h
     exists_nonempty_open_surjective_baseChange g η' hη'gen ⟨w₀⟩
   refine ⟨V'.ι ''ᵁ V₁, ?_, ?_⟩
   · obtain ⟨y₁, hy₁⟩ := hV₁ne
-    exact ⟨y₁.val, (V'.mem_ι_image_iff).mpr hy₁⟩
+    exact ⟨y₁.1, (V'.mem_ι_image_iff).mpr hy₁⟩
   · rintro y ⟨y₁, hy₁V₁, hy₁y⟩
     have hs : (⟨y₁, hy₁V₁⟩ : V₁.toScheme) ∈ Set.range (pullback.snd g V₁.ι) :=
       hV₁surj.surj (⟨y₁, hy₁V₁⟩ : V₁.toScheme)
     rw [Scheme.Pullback.range_snd] at hs
     obtain ⟨w, hw⟩ := hs
-    have h3 : (g w).val = y := by rw [hw]; exact hy₁y
-    exact ⟨w.val, (hWle w.property).1, (h.coe_resLE_apply hWV' w).symm.trans h3⟩
+    have h3 : (g w).1 = y := by rw [hw]; exact hy₁y
+    exact ⟨w.1, (hWle w.2).1, (h.coe_resLE_apply hWV' w).symm.trans h3⟩
 
 /-- Let `f` be locally of finite type and quasi-compact, let `η` be the generic point of `Y` and
 let `x₀` be a point over `η` lying in an open `O`. Then the image of `O ∩ closure {x₀}` contains a
@@ -438,7 +437,7 @@ public theorem exists_open_forall_not_associatedPoints_fibre_subset {X Y : Schem
     (Stacks.Divisors.mem_associatedPoints_fiber_iff_mem_relativeAssassin f F η ξ).mp hξass
   set x₀ : X := f.fiberι η ξ
   have hclU : ∀ z ∈ closure ({x₀} : Set X), z ∉ (U : Set X) := fun z hz hzU =>
-    hξU ((specializes_iff_mem_closure.mpr hz).mem_open U.is_open' hzU)
+    hξU ((specializes_iff_mem_closure.mpr hz).mem_open U.2 hzU)
   obtain ⟨V₀, hV₀open, hV₀ne, hV₀prop⟩ :=
     exists_open_closure_genericPoints_fibre_mem_relativeAssassin f F x₀ hx₀rel
   obtain ⟨O, hOopen, hOeq⟩ := isOpen_induced_iff.mp hV₀open
@@ -446,11 +445,11 @@ public theorem exists_open_forall_not_associatedPoints_fibre_subset {X Y : Schem
     rw [← hOeq]
     ext z
     simp only [Set.mem_image, Set.mem_preimage, Set.mem_inter_iff]
-    exact ⟨fun ⟨w, hw, hwz⟩ => ⟨hwz ▸ hw, hwz ▸ w.property⟩, fun ⟨hzO, hzc⟩ => ⟨⟨z, hzc⟩, hzO, rfl⟩⟩
+    exact ⟨fun ⟨w, hw, hwz⟩ => ⟨hwz ▸ hw, hwz ▸ w.2⟩, fun ⟨hzO, hzc⟩ => ⟨⟨z, hzc⟩, hzO, rfl⟩⟩
   have hx₀O : x₀ ∈ O := by
     obtain ⟨v, hv⟩ := hV₀ne
     rw [← hOeq] at hv
-    exact (specializes_iff_mem_closure.mpr v.property).mem_open hOopen hv
+    exact (specializes_iff_mem_closure.mpr v.2).mem_open hOopen hv
   obtain ⟨V, hVne, hVimg⟩ :=
     exists_open_subset_image_inter_closure f η hη x₀ (f.apply_fiberι η ξ) ⟨O, hOopen⟩ hx₀O
   refine ⟨V, hVne, fun y hy => ?_⟩
@@ -470,16 +469,16 @@ public theorem exists_open_forall_not_associatedPoints_fibre_subset {X Y : Schem
     exact QuasiSober.inter_of_isClosed_of_quasiSober_left _
       (isClosed_closure.preimage (f.fiberι y).continuous)
   have hbS : b ∈ ((f.fiberι y) ⁻¹' (Subtype.val '' V₀) : Set (f.fiber y)) := by
-    change f.fiberι y b ∈ Subtype.val '' V₀
+    show f.fiberι y b ∈ Subtype.val '' V₀
     rw [hb, hV₀eq]
     exact ⟨hx₁O, hx₁cl⟩
   obtain ⟨c, hc⟩ := genericPoints_nonempty
     (⟨b, hbS⟩ : ((f.fiberι y) ⁻¹' (Subtype.val '' V₀) : Set (f.fiber y)))
-  refine Set.not_subset.mpr ⟨c.val,
-    (Stacks.Divisors.mem_associatedPoints_fiber_iff_mem_relativeAssassin f F y c.val).mpr
+  refine Set.not_subset.mpr ⟨c.1,
+    (Stacks.Divisors.mem_associatedPoints_fiber_iff_mem_relativeAssassin f F y c.1).mpr
       (hV₀prop y hyimg ⟨c, hc⟩), fun hcU => hclU _ ?_ hcU⟩
-  obtain ⟨v, -, hveq⟩ : f.fiberι y c.val ∈ Subtype.val '' V₀ := c.property
-  exact hveq ▸ v.property
+  obtain ⟨v, -, hveq⟩ : f.fiberι y c.1 ∈ Subtype.val '' V₀ := c.2
+  exact hveq ▸ v.2
 
 end Stacks.RelativeAssassin
 

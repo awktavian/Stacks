@@ -37,65 +37,48 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
-/-- Discrete limits of presheaves of sets on the small étale site (instance search times out
-without this shortcut). -/
-local instance (priority := high) hasLimitsOfShape_discrete_InverseImageGlobalSectionChart
-    (Z : AlgebraicSpaces B S hS) (J : Type u) :
-    HasLimitsOfShape (Discrete J) ((smallEtaleRingedTopos B S hS Z).Cᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-/-- The terminal sheaf of sets on the small étale site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasTerminal_topos_InverseImageGlobalSectionChart
-    (Z : AlgebraicSpaces B S hS) : HasTerminal (smallEtaleRingedTopos B S hS Z).Topos :=
-  haveI : HasLimitsOfShape (Discrete PEmpty.{1})
-      ((SmallEtale B S hS Z.obj)ᵒᵖ ⥤ Type u) :=
-    functorCategoryHasLimitsOfShape
-  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape
-    (sheafToPresheaf (SmallEtale.topology B S hS Z.obj) (Type u))
-
 /-- **The inverse image of a global function, on a chart.** For `ψ : f⁻¹𝒪_Y ⟶ 𝒜` and a global
 section `σ` of `𝒪_Y`, the value of `ψ(f⁻¹σ)` over the chart `j` of `X` above `X ×_Y V` is the
 chart component of `ψ` at the value of `σ` over `V`. -/
 theorem globalSectionMap_comp_forget_map_app
-    (A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u})
+    (A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u})
     (ψ : (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImageRing.obj
       (smallEtaleRingedTopos B S hS Y).O ⟶ A)
-    (σ : ⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u) ⟶
-      (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).obj
+    (σ : ⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u) ⟶
+      (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS Y).O)
-    (V : SmallEtale B S hS Y.obj)
+    (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    (p : (⊤_ Sheaf (SmallEtale.topology B S hS X.obj) (Type u)).obj.obj j.right)
-    (q : (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)).obj.obj (op V)) :
+    (p : (⊤_ Sheaf (SmallEtale.topology B S hS X.1) (Type u)).obj.obj j.right)
+    (q : (⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u)).obj.obj (op V)) :
     ((smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage.globalSectionMap σ ≫
-        (sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map ψ).hom.app
+        (sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map ψ).hom.app
           j.right p =
       inverseImageHomChartRingHom B S hS f A ψ V j (σ.hom.app (op V) q) := by
   let F := (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
   let adj := (smallEtaleRingedToposHom B S hS f).toToposHom.adj
   let ρ := F.globalSectionMap σ ≫
-    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map ψ
+    (sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map ψ
   have hF : F.map σ ≫
-      (sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map ψ =
+      (sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map ψ =
       terminalComparison F ≫ ρ :=
     (IsIso.hom_inv_id_assoc (terminalComparison F) _).symm.trans
       (congrArg (terminalComparison F ≫ ·) (Category.assoc _ _ _).symm)
   have hadj : σ ≫ adj.homEquiv _ _
-      ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map ψ) =
+      ((sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map ψ) =
       adj.homEquiv _ _ (terminalComparison F) ≫
         (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map ρ :=
     (adj.homEquiv_naturality_left σ _).symm.trans
       ((congrArg (adj.homEquiv _ _) hF).trans (adj.homEquiv_naturality_right _ _))
   have e1 : inverseImageHomChartRingHom B S hS f A ψ V j (σ.hom.app (op V) q) =
       (chartProjection B S hS f V j).app _
-        (((σ ≫ adj.homEquiv _ _ ((sheafCompose (SmallEtale.topology B S hS X.obj)
+        (((σ ≫ adj.homEquiv _ _ ((sheafCompose (SmallEtale.topology B S hS X.1)
           (forget CommRingCat.{u})).map ψ)) ≫
             (smallEtaleDirectImageRanIso B S hS f).hom.app _).hom.app (op V) q) := by
     refine (inverseImageHomChartRingHom_apply B S hS f A ψ V j _).trans ?_
     rw [inverseImageHomRanSet_eq]
     rfl
-  have e2 : (σ ≫ adj.homEquiv _ _ ((sheafCompose (SmallEtale.topology B S hS X.obj)
+  have e2 : (σ ≫ adj.homEquiv _ _ ((sheafCompose (SmallEtale.topology B S hS X.1)
           (forget CommRingCat.{u})).map ψ)) ≫
             (smallEtaleDirectImageRanIso B S hS f).hom.app _ =
       (adj.homEquiv _ _ (terminalComparison F) ≫
@@ -104,10 +87,10 @@ theorem globalSectionMap_comp_forget_map_app
     rw [hadj]
     exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
       ((smallEtaleDirectImageRanIso B S hS f).hom.naturality ρ)).trans (Category.assoc _ _ _).symm)
-  have hT : IsTerminal ((⊤_ Sheaf (SmallEtale.topology B S hS X.obj) (Type u)).obj.obj j.right) :=
+  have hT : IsTerminal ((⊤_ Sheaf (SmallEtale.topology B S hS X.1) (Type u)).obj.obj j.right) :=
     IsTerminal.isTerminalObj ((sheafToPresheaf _ _) ⋙ (evaluation _ _).obj j.right) _
       terminalIsTerminal
-  have : Subsingleton ((⊤_ Sheaf (SmallEtale.topology B S hS X.obj) (Type u)).obj.obj j.right) :=
+  have : Subsingleton ((⊤_ Sheaf (SmallEtale.topology B S hS X.1) (Type u)).obj.obj j.right) :=
     ((Types.isTerminalEquivUnique _) hT).instSubsingleton
   refine Eq.symm (e1.trans ?_)
   rw [e2]

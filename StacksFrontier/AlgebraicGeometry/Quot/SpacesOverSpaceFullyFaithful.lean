@@ -45,16 +45,6 @@ attribute [local implicit_reducible] Stack.fibredCategory BasedCategory.ofFuncto
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {P : MorphismProperty (AlgebraicSpaces B S hS)} {T : AlgebraicSpaces B S hS}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-private instance hasPullbacks_presheaf_spacesOverSpaceFullyFaithful :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-private instance (priority := high) hasPullback_presheaf_spacesOverSpaceFullyFaithful
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 section Sections
 
 variable (X : Over T)
@@ -72,7 +62,7 @@ theorem pointMap_ptOf {W : BigFppfOver B S hS} (s : yoneda.obj W ⟶ X.left.obj)
 /-- The section over `W` of the base change of `X` along the point of `T` under `s`, named by
 `s`. -/
 def secOf {W : BigFppfOver B S hS} (s : yoneda.obj W ⟶ X.left.obj) :
-    yoneda.obj W ⟶ Limits.pullback (pointMap (ptOf X s)).hom X.hom.hom :=
+    yoneda.obj W ⟶ pullback (pointMap (ptOf X s)).hom X.hom.hom :=
   pullback.lift (𝟙 _) s (by rw [Category.id_comp, pointMap_ptOf])
 
 /-- The section `secOf X s` composed with the first projection is the identity. -/
@@ -90,7 +80,7 @@ theorem secOf_snd {W : BigFppfOver B S hS} (s : yoneda.obj W ⟶ X.left.obj) :
 /-- Every point of a base change of `X` along a point `a` of `T` is a section named by a point of
 `X`, transported along a morphism of points of `T` into `a`. -/
 theorem exists_eq_secOf_comp {W : BigFppfOver B S hS} {a : (pointsCategory B S hS T).obj}
-    (p : yoneda.obj W ⟶ Limits.pullback (pointMap a).hom X.hom.hom) (q : yoneda.obj W ⟶ X.left.obj)
+    (p : yoneda.obj W ⟶ pullback (pointMap a).hom X.hom.hom) (q : yoneda.obj W ⟶ X.left.obj)
     (hq : p ≫ pullback.snd _ _ = q) :
     ∃ v : ptOf X q ⟶ a, p = secOf X q ≫ (baseChangeCommaMap X v).left.hom := by
   subst hq
@@ -98,7 +88,7 @@ theorem exists_eq_secOf_comp {W : BigFppfOver B S hS} {a : (pointsCategory B S h
   have hg₀ : yoneda.map g₀ = p ≫ pullback.fst _ _ := Yoneda.fullyFaithful.map_preimage _
   have h : yonedaEquiv ((p ≫ pullback.snd _ _) ≫ X.hom.hom) = T.obj.map g₀.op a.fiber.as := by
     rw [Category.assoc, ← pullback.condition, ← Category.assoc, ← hg₀]
-    change yonedaEquiv (yoneda.map g₀ ≫ yonedaEquiv.symm a.fiber.as) = _
+    show yonedaEquiv (yoneda.map g₀ ≫ yonedaEquiv.symm a.fiber.as) = _
     rw [yonedaEquiv_symm_naturality_left, Equiv.apply_symm_apply]
   refine ⟨toPoint g₀ h, ?_⟩
   apply pullback.hom_ext
@@ -126,7 +116,7 @@ theorem isIso_of_isIso_baseChangeCommaHom {X Y : Over T} (φ : X ⟶ Y)
     have hT : s₂ ≫ X.hom.hom = s₁ ≫ X.hom.hom := by
       have hw : φ.left.hom ≫ Y.hom.hom = X.hom.hom := congrArg (fun k => k.hom) (Over.w φ)
       rw [← hw, ← Category.assoc, ← hs, Category.assoc]
-    let σ₂ : yoneda.obj W ⟶ Limits.pullback (pointMap (ptOf X s₁)).hom X.hom.hom :=
+    let σ₂ : yoneda.obj W ⟶ pullback (pointMap (ptOf X s₁)).hom X.hom.hom :=
       pullback.lift (𝟙 _) s₂ (by rw [Category.id_comp, pointMap_ptOf, hT])
     have key : secOf X s₁ ≫ (baseChangeCommaHom φ (ptOf X s₁)).left.hom =
         σ₂ ≫ (baseChangeCommaHom φ (ptOf X s₁)).left.hom := by
@@ -175,15 +165,14 @@ theorem app_right_eq (a : (pointsCategory B S hS T).obj) :
 /-- The map of base changes underlying a component of a 2-morphism between base-change
 functors. -/
 abbrev appLeft (a : (pointsCategory B S hS T).obj) :
-    Limits.pullback (pointMap a).hom X.obj.of.hom.hom ⟶
-      Limits.pullback (pointMap a).hom Y.obj.of.hom.hom :=
+    pullback (pointMap a).hom X.1.of.hom.hom ⟶ pullback (pointMap a).hom Y.1.of.hom.hom :=
   (η.app a).hom.hom.left.hom
 
 /-- The map `appLeft η a` commutes with the first projections to the point `a`. -/
 @[reassoc]
 theorem appLeft_fst (a : (pointsCategory B S hS T).obj) :
-    appLeft η a ≫ pullback.fst (pointMap a).hom Y.obj.of.hom.hom =
-      pullback.fst (pointMap a).hom X.obj.of.hom.hom := by
+    appLeft η a ≫ pullback.fst (pointMap a).hom Y.1.of.hom.hom =
+      pullback.fst (pointMap a).hom X.1.of.hom.hom := by
   have w := (η.app a).hom.hom.w
   rw [app_right_eq] at w
   exact (w.trans (congrArg (fun k => _ ≫ k) (yoneda.map_id a.base))).trans (Category.comp_id _)
@@ -191,26 +180,26 @@ theorem appLeft_fst (a : (pointsCategory B S hS T).obj) :
 /-- The maps `appLeft η a` commute with the transition maps of base changes along a morphism of
 points of `T`. -/
 theorem appLeft_naturality {a' a : (pointsCategory B S hS T).obj} (v : a' ⟶ a) :
-    (baseChangeCommaMap X.obj.of v).left.hom ≫ appLeft η a =
-      appLeft η a' ≫ (baseChangeCommaMap Y.obj.of v).left.hom :=
+    (baseChangeCommaMap X.1.of v).left.hom ≫ appLeft η a =
+      appLeft η a' ≫ (baseChangeCommaMap Y.1.of v).left.hom :=
   congrArg (fun k => k.hom.hom.left.hom) (η.naturality v)
 
 /-- The image of a point of `X` under the morphism determined by `η`. -/
-def phiYoneda {W : BigFppfOver B S hS} (s : yoneda.obj W ⟶ X.obj.of.left.obj) :
-    yoneda.obj W ⟶ Y.obj.of.left.obj :=
-  secOf X.obj.of s ≫ appLeft η (ptOf X.obj.of s) ≫ pullback.snd _ _
+def phiYoneda {W : BigFppfOver B S hS} (s : yoneda.obj W ⟶ X.1.of.left.obj) :
+    yoneda.obj W ⟶ Y.1.of.left.obj :=
+  secOf X.1.of s ≫ appLeft η (ptOf X.1.of s) ≫ pullback.snd _ _
 
 /-- The image `phiYoneda η s` lies over the same point of `T` as `s`. -/
-theorem phiYoneda_comp_hom {W : BigFppfOver B S hS} (s : yoneda.obj W ⟶ X.obj.of.left.obj) :
-    phiYoneda η s ≫ Y.obj.of.hom.hom = s ≫ X.obj.of.hom.hom := by
+theorem phiYoneda_comp_hom {W : BigFppfOver B S hS} (s : yoneda.obj W ⟶ X.1.of.left.obj) :
+    phiYoneda η s ≫ Y.1.of.hom.hom = s ≫ X.1.of.hom.hom := by
   rw [phiYoneda, Category.assoc, Category.assoc, ← pullback.condition, appLeft_fst_assoc,
     secOf_fst_assoc, pointMap_ptOf]
 
 /-- The construction `phiYoneda η` is natural in the scheme `W`. -/
 theorem phiYoneda_naturality {W W' : BigFppfOver B S hS} (g : W' ⟶ W)
-    (s : yoneda.obj W ⟶ X.obj.of.left.obj) :
+    (s : yoneda.obj W ⟶ X.1.of.left.obj) :
     yoneda.map g ≫ phiYoneda η s = phiYoneda η (yoneda.map g ≫ s) := by
-  obtain ⟨v, hv⟩ := exists_eq_secOf_comp X.obj.of (yoneda.map g ≫ secOf X.obj.of s)
+  obtain ⟨v, hv⟩ := exists_eq_secOf_comp X.1.of (yoneda.map g ≫ secOf X.1.of s)
     (yoneda.map g ≫ s) (by rw [Category.assoc, secOf_snd])
   rw [phiYoneda, ← Category.assoc, hv, Category.assoc,
     ← Category.assoc (baseChangeCommaMap _ v).left.hom, appLeft_naturality, Category.assoc,
@@ -218,31 +207,31 @@ theorem phiYoneda_naturality {W W' : BigFppfOver B S hS} (g : W' ⟶ W)
   rfl
 
 /-- The morphism of presheaves determined by a 2-morphism between base-change functors. -/
-def phi : X.obj.of.left.obj ⟶ Y.obj.of.left.obj where
+def phi : X.1.of.left.obj ⟶ Y.1.of.left.obj where
   app W := ↾fun x => yonedaEquiv (phiYoneda η (yonedaEquiv.symm x))
   naturality {W W'} f := by
     apply ConcreteCategory.hom_ext
     intro x
-    change yonedaEquiv (phiYoneda η (yonedaEquiv.symm (X.obj.of.left.obj.map f x))) =
-      Y.obj.of.left.obj.map f (yonedaEquiv (phiYoneda η (yonedaEquiv.symm x)))
+    change yonedaEquiv (phiYoneda η (yonedaEquiv.symm (X.1.of.left.obj.map f x))) =
+      Y.1.of.left.obj.map f (yonedaEquiv (phiYoneda η (yonedaEquiv.symm x)))
     rw [yonedaEquiv_naturality', phiYoneda_naturality, yonedaEquiv_symm_map]
 
 /-- Composing a point `s` of `X` with `phi η` gives `phiYoneda η s`. -/
-theorem comp_phi {W : BigFppfOver B S hS} (s : yoneda.obj W ⟶ X.obj.of.left.obj) :
+theorem comp_phi {W : BigFppfOver B S hS} (s : yoneda.obj W ⟶ X.1.of.left.obj) :
     s ≫ phi η = phiYoneda η s := by
   apply yonedaEquiv.injective
   rw [yonedaEquiv_comp]
-  change yonedaEquiv (phiYoneda η (yonedaEquiv.symm (yonedaEquiv s))) =
+  show yonedaEquiv (phiYoneda η (yonedaEquiv.symm (yonedaEquiv s))) =
     yonedaEquiv (phiYoneda η s)
   rw [Equiv.symm_apply_apply]
 
 /-- The morphism over `T` determined by a 2-morphism between base-change functors. -/
-def phiOver : X.obj.of ⟶ Y.obj.of :=
+def phiOver : X.1.of ⟶ Y.1.of :=
   Over.homMk (ObjectProperty.homMk (phi η)) (by
     apply ObjectProperty.hom_ext
     apply hom_ext_yoneda
     intro W s
-    change s ≫ phi η ≫ Y.obj.of.hom.hom = s ≫ X.obj.of.hom.hom
+    change s ≫ phi η ≫ Y.1.of.hom.hom = s ≫ X.1.of.hom.hom
     rw [← Category.assoc, comp_phi, phiYoneda_comp_hom])
 
 /-- The underlying morphism of presheaves of `phiOver η` is `phi η`. -/
@@ -258,7 +247,7 @@ theorem baseChangeCommaHom_phiOver (a : (pointsCategory B S hS T).obj) :
   · rw [Category.assoc, Category.assoc, baseChangeCommaHom_left_fst, appLeft_fst]
   · rw [Category.assoc, Category.assoc, baseChangeCommaHom_left_snd, phiOver_left_hom,
       ← Category.assoc, comp_phi]
-    obtain ⟨v, hv⟩ := exists_eq_secOf_comp X.obj.of p (p ≫ pullback.snd _ _) rfl
+    obtain ⟨v, hv⟩ := exists_eq_secOf_comp X.1.of p (p ≫ pullback.snd _ _) rfl
     conv_rhs => rw [hv]
     rw [Category.assoc, ← Category.assoc (baseChangeCommaMap _ v).left.hom, appLeft_naturality,
       Category.assoc, baseChangeCommaMap_left_snd]
@@ -269,7 +258,7 @@ theorem isIso_appLeft (a : (pointsCategory B S hS T).obj) : IsIso (appLeft η a)
   have hc : (spacesProjection B S hS).IsStronglyCartesian
       ((spacesProjection B S hS).map (η.app a).hom.hom) (η.app a).hom.hom := (η.app a).property
   have hb : IsIso ((spacesProjection B S hS).map (η.app a).hom.hom) := by
-    change IsIso (η.app a).hom.hom.right
+    show IsIso (η.app a).hom.hom.right
     rw [app_right_eq]
     exact ⟨𝟙 _, Category.id_comp _, Category.id_comp _⟩
   have hiso : IsIso (η.app a).hom.hom :=
@@ -307,12 +296,12 @@ instance baseChangeFunctor_faithful :
     apply ObjectProperty.hom_ext
     apply hom_ext_yoneda
     intro W s
-    have hh : (baseChangeCommaHom e₁.hom.iso.hom (ptOf X.obj.of s)).left.hom =
-        (baseChangeCommaHom e₂.hom.iso.hom (ptOf X.obj.of s)).left.hom :=
-      congrArg (fun η => (η.app (ptOf X.obj.of s)).hom.hom.left.hom) h
-    rw [← secOf_snd X.obj.of s, Category.assoc, Category.assoc,
-      ← baseChangeCommaHom_left_snd e₁.hom.iso.hom (ptOf X.obj.of s),
-      ← baseChangeCommaHom_left_snd e₂.hom.iso.hom (ptOf X.obj.of s), hh]
+    have hh : (baseChangeCommaHom e₁.hom.iso.hom (ptOf X.1.of s)).left.hom =
+        (baseChangeCommaHom e₂.hom.iso.hom (ptOf X.1.of s)).left.hom :=
+      congrArg (fun η => (η.app (ptOf X.1.of s)).hom.hom.left.hom) h
+    rw [← secOf_snd X.1.of s, Category.assoc, Category.assoc,
+      ← baseChangeCommaHom_left_snd e₁.hom.iso.hom (ptOf X.1.of s),
+      ← baseChangeCommaHom_left_snd e₂.hom.iso.hom (ptOf X.1.of s), hh]
 
 /-- **Fullness in Stacks 0E93.** Every 2-morphism between base-change functors is induced by an
 isomorphism over `T`. -/

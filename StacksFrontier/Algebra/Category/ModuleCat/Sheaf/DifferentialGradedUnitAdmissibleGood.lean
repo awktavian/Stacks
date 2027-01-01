@@ -141,7 +141,7 @@ theorem splitDesc_eq :
   rw [δ_v (-1) 0 (by omega) _ p p (add_zero p) (p + -1) (p + 1) (by omega) rfl, Cochain.ofHom_v,
     shiftFunctor_obj_d', hM, smul_zero, zero_comp, smul_zero, add_zero, splitDescCochain_v,
     HomologicalComplex.comp_f]
-  change _ = (splS S σ (p + -1) ≫ S.X₂.d (p + -1) p ≫ splR S σ p) ≫ S.f.f p
+  show _ = (splS S σ (p + -1) ≫ S.X₂.d (p + -1) p ≫ splR S σ p) ≫ S.f.f p
   rw [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, Category.id_comp]
   simpa only [Category.assoc] using (split_retract_d S σ hM p).symm
 
@@ -158,7 +158,7 @@ noncomputable def splitLiftCocycle : Cocycle S.X₂ (S.X₃⟦(-1 : ℤ)⟧) 1 :
 omit σ [HasBinaryBiproducts D] in
 /-- The components of `splitLiftCocycle` are the second map, up to `XIsoOfEq`. -/
 theorem splitLiftCocycle_v (p q : ℤ) (hpq : p + 1 = q) :
-    (splitLiftCocycle S hM).val.v p q hpq =
+    (splitLiftCocycle S hM).1.v p q hpq =
       S.g.f p ≫ (S.X₃.XIsoOfEq (by omega : p = q + -1)).hom :=
   rfl
 
@@ -166,14 +166,14 @@ omit [HasBinaryBiproducts D] in
 /-- The differential of the cochain of retractions plus the composite of `splitLiftCocycle` with
 `splitConnecting` is zero. -/
 theorem splitLift_eq :
-    δ 0 1 (Cochain.ofHoms fun p => splR S σ p) + (splitLiftCocycle S hM).val.comp
+    δ 0 1 (Cochain.ofHoms fun p => splR S σ p) + (splitLiftCocycle S hM).1.comp
       (Cochain.ofHom (splitConnecting S σ hM)) (add_zero 1) = 0 := by
   refine Cochain.ext _ _ fun p q hpq => ?_
   obtain rfl : q = p + 1 := by omega
   rw [Cochain.add_v, δ_v 0 1 (by omega) _ p (p + 1) hpq p (p + 1) (by omega) rfl,
     Cochain.ofHoms_v, Cochain.ofHoms_v, Cochain.comp_zero_cochain_v, Cochain.ofHom_v,
     splitLiftCocycle_v, Cochain.zero_v]
-  change splR S σ p ≫ S.X₁.d p (p + 1) + (1 : ℤ).negOnePow • S.X₂.d p (p + 1) ≫ splR S σ (p + 1) +
+  show splR S σ p ≫ S.X₁.d p (p + 1) + (1 : ℤ).negOnePow • S.X₂.d p (p + 1) ≫ splR S σ (p + 1) +
     (S.g.f p ≫ (S.X₃.XIsoOfEq _).hom) ≫ splS S σ (p + 1 + -1) ≫ S.X₂.d (p + 1 + -1) (p + 1) ≫
       splR S σ (p + 1) = 0
   have hnat : ∀ {x y : ℤ} (h : x = y),
@@ -240,7 +240,7 @@ namespace SheafOfModules
 
 open CochainComplex DifferentialGradedModule
 
-variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
+variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]

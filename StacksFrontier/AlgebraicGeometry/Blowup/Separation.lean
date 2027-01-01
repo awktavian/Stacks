@@ -158,7 +158,7 @@ theorem preimage_subset_range_strictTransformToBlowUp {Z : Scheme.{u}} (z : Z �
     exact hA hy
   have hpE : p ∉ Stacks.StrictTransform.exceptionalPreimage z (blowUpToBase I)
       (exceptionalIdeal I) := by
-    change (pullback.snd z (blowUpToBase I)).base p ∉
+    show (pullback.snd z (blowUpToBase I)).base p ∉
       ((exceptionalIdeal I).support : Set (blowUp I))
     rw [hp]
     exact hyE
@@ -189,7 +189,7 @@ private theorem range_strictTransformToBlowUp_subset_of_isClosed {Y : Scheme.{u}
       (by rw [← Scheme.IdealSheafData.range_subschemeι]; exact ⟨x, rfl⟩))
   intro p hp
   refine h p fun hmem ↦ hp ?_
-  change (pullback.snd f (blowUpToBase I)).base p ∈
+  show (pullback.snd f (blowUpToBase I)).base p ∈
     ((I.comap (blowUpToBase I)).support : Set (blowUp I))
   rw [Scheme.IdealSheafData.support_comap]
   exact hmem
@@ -296,7 +296,7 @@ private theorem range_strictTransformToBlowUp_subset_image {Y : Scheme.{u}}
     rw [hgt, ht, hw]
   refine ⟨t, hpre ?_, hgt⟩
   have hpt : b.base (p.base t) = w := (congrArg (fun k ↦ k.base t) hp).trans ht
-  change b.base (p.base t) ∈ O
+  show b.base (p.base t) ∈ O
   rw [hpt]
   exact hO w (by rw [hw]; exact hxH) hwT
 
@@ -408,7 +408,7 @@ theorem exists_isAdmissibleBlowup_disjoint_strictTransforms [CompactSpace X]
   have hIsupp : (I.support : Set X) =
       J.subschemeι.base '' (M.support : Set J.subscheme) := by
     rw [hI, Scheme.IdealSheafData.support_map]
-    change closure (J.subschemeι.base '' (T.support : Set J.subscheme)) =
+    show closure (J.subschemeι.base '' (T.support : Set J.subscheme)) =
       J.subschemeι.base '' (M.support : Set J.subscheme)
     rw [hTsupp]
     exact (J.subschemeι.isClosedEmbedding.isClosedMap _ M.support.isClosed).closure_eq
@@ -511,7 +511,7 @@ theorem exists_isAdmissibleBlowup_disjoint_closures [CompactSpace X] [QuasiSepar
       show U.ι.base t ∈ (K.support : Set X)
       rw [← Set.mem_preimage, hKT]
       exact htT
-    · exact hIdisj.mono_left (by rintro _ ⟨t, -, rfl⟩; exact t.property)
+    · exact hIdisj.mono_left (by rintro _ ⟨t, -, rfl⟩; exact t.2)
   exact ⟨blowUp I, blowUpToBase I, hadm,
     hST.mono (hrange J₁ T₁ hpre₁) (hrange J₂ T₂ hpre₂)⟩
 

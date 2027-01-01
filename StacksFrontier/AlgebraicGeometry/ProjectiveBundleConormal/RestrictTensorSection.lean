@@ -75,10 +75,10 @@ Nothing is rewritten, and no composite is split inside a larger term:
 `restrictConormalSourceIsoTilde_inv` names the split of the chart identification as an equation of
 *morphisms*, which is a `rfl`, whereas the same split stated on a section is a
 `maximum recursion depth` error. See the implementation notes of
-`StacksFrontier.AlgebraicGeometry.ProjectiveBundleConormal.ChartRatio` for why no `rw` occurs on
-this layer and those of
-`StacksFrontier.AlgebraicGeometry.ProjectiveBundleConormal.ChartSourceGenerator` for the discipline
-of naming splits.
+`StacksFrontier.AlgebraicGeometry.ProjectiveBundleConormal.ChartRatio` for why no `rw` occurs on this
+layer and those of
+`StacksFrontier.AlgebraicGeometry.ProjectiveBundleConormal.ChartSourceGenerator` for the discipline of
+naming splits.
 
 The opens are not transported. Each formula carries the inequality it needs as a hypothesis
 (`h : V ≤ W.ι ⁻¹ᵁ (W.ι ''ᵁ V)`), in the style of
@@ -139,9 +139,9 @@ is `Stacks.SheafOfModules.tensorSections_tensorMapAt` at `f = 𝟙 A`, the compa
 theorem tensorSectionsAt_whiskerLeft (A : X.Modules) {B B' : X.Modules} (g : B ⟶ B')
     (V : X.Opens) (z : A.val.obj (op V)) (w : B.val.obj (op V)) :
     (A ◁ g).val.app (op V)
-        (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V) A B z w) =
-      tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V) A B' z (g.val.app (op V) w) :=
-  Stacks.SheafOfModules.tensorSections_tensorMapAt X.presheaf X.ringCatSheaf.property (op V)
+        (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V) A B z w) =
+      tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V) A B' z (g.val.app (op V) w) :=
+  Stacks.SheafOfModules.tensorSections_tensorMapAt X.presheaf X.ringCatSheaf.2 (op V)
     A A B B' (𝟙 A) g z w
 
 /-- **The inverse of the right unitor inserts the unit section on the right.** Since
@@ -152,7 +152,7 @@ theorem tensorSectionsAt_whiskerLeft (A : X.Modules) {B B' : X.Modules} (g : B �
 theorem rightUnitor_inv_tensorSectionsAt (M : X.Modules) (V : X.Opens)
     (t : M.val.obj (op V)) :
     (ρ_ M).inv.val.app (op V) t =
-      tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V) M (𝟙_ X.Modules) t (1 : Γ(X, V)) :=
+      tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V) M (𝟙_ X.Modules) t (1 : Γ(X, V)) :=
   (congrArg (fun i : M ⊗ 𝟙_ X.Modules ≅ M => i.inv.val.app (op V) t)
       (_root_.SheafOfModules.rightUnitor_sheafTensor_eq_iso X.toRingedSpace.sheaf M)).trans
     (Stacks.SheafOfModules.tensorSheafUnitRightIso_inv_app _ _ M (op V) t)
@@ -172,15 +172,15 @@ theorem pullbackTensorComparison_pullbackSection_tensorSectionsAt {Y : Scheme.{u
     (a : A.val.obj (op U)) (b : B.val.obj (op U)) :
     (pullbackTensorComparison f A B).val.app (op V)
         (Scheme.Modules.pullbackSection f (A ⊗ B) U V h
-          (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op U) A B a b)) =
-      tensorSectionsAt Y.presheaf Y.ringCatSheaf.property (op V)
+          (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op U) A B a b)) =
+      tensorSectionsAt Y.presheaf Y.ringCatSheaf.2 (op V)
         ((Scheme.Modules.pullback f).obj A) ((Scheme.Modules.pullback f).obj B)
         (Scheme.Modules.pullbackSection f A U V h a)
         (Scheme.Modules.pullbackSection f B U V h b) := by
   refine Eq.trans (PresheafOfModules.naturality_apply (pullbackTensorComparison f A B).val
     (homOfLE h).op
     (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app (A ⊗ B)).val.app (op U)
-      (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op U) A B a b))) ?_
+      (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op U) A B a b))) ?_
   refine Eq.trans (congrArg
     (fun y : ((Scheme.Modules.pullback f).obj A ⊗
         (Scheme.Modules.pullback f).obj B).val.obj (op (f ⁻¹ᵁ U)) =>
@@ -188,7 +188,7 @@ theorem pullbackTensorComparison_pullbackSection_tensorSectionsAt {Y : Scheme.{u
         (Scheme.Modules.pullback f).obj B).val.map (homOfLE h).op y)
     (pullbackTensorComparison_unit_tensorSectionsAt f A B U a b)) ?_
   exact Stacks.AlgebraicGeometry.GradedAlgebraTwist.tensorSectionsAt_naturality
-    Y.presheaf Y.ringCatSheaf.property ((Scheme.Modules.pullback f).obj A)
+    Y.presheaf Y.ringCatSheaf.2 ((Scheme.Modules.pullback f).obj A)
     ((Scheme.Modules.pullback f).obj B) (homOfLE h).op _ _
 
 /-- **Tag 01CD on the pullback of a product section, in the inverse direction**: the section of
@@ -203,12 +203,12 @@ theorem pullbackTensorComparison_inv_tensorSectionsAt {Y : Scheme.{u}} (f : Y �
     (A B : X.Modules) (U : X.Opens) (V : Y.Opens) (h : V ≤ f ⁻¹ᵁ U)
     (a : A.val.obj (op U)) (b : B.val.obj (op U)) :
     (pullbackTensorComparisonIso f A B).inv.val.app (op V)
-        (tensorSectionsAt Y.presheaf Y.ringCatSheaf.property (op V)
+        (tensorSectionsAt Y.presheaf Y.ringCatSheaf.2 (op V)
           ((Scheme.Modules.pullback f).obj A) ((Scheme.Modules.pullback f).obj B)
           (Scheme.Modules.pullbackSection f A U V h a)
           (Scheme.Modules.pullbackSection f B U V h b)) =
       Scheme.Modules.pullbackSection f (A ⊗ B) U V h
-        (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op U) A B a b) :=
+        (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op U) A B a b) :=
   iso_inv_val_app_eq_of (pullbackTensorComparisonIso f A B) V _ _
     (pullbackTensorComparison_pullbackSection_tensorSectionsAt f A B U V h a b)
 
@@ -227,8 +227,8 @@ theorem restrictTensorIso_hom_tensorSectionsAt (W : X.Opens) (A B : X.Modules)
     (V : (↑W : Scheme.{u}).Opens) (h : V ≤ W.ι ⁻¹ᵁ (W.ι ''ᵁ V))
     (a : A.val.obj (op (W.ι ''ᵁ V))) (b : B.val.obj (op (W.ι ''ᵁ V))) :
     (restrictTensorIso W A B).hom.val.app (op V)
-        (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op (W.ι ''ᵁ V)) A B a b) =
-      tensorSectionsAt (↑W : Scheme.{u}).presheaf (↑W : Scheme.{u}).ringCatSheaf.property (op V)
+        (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op (W.ι ''ᵁ V)) A B a b) =
+      tensorSectionsAt (↑W : Scheme.{u}).presheaf (↑W : Scheme.{u}).ringCatSheaf.2 (op V)
         ((Scheme.Modules.restrictFunctor W.ι).obj A)
         ((Scheme.Modules.restrictFunctor W.ι).obj B)
         (A.val.map (homOfLE (le_refl (W.ι ''ᵁ V))).op a)
@@ -236,7 +236,7 @@ theorem restrictTensorIso_hom_tensorSectionsAt (W : X.Opens) (A B : X.Modules)
   refine Eq.trans (congrArg (fun φ : (Scheme.Modules.restrictFunctor W.ι).obj (A ⊗ B) ⟶
       (Scheme.Modules.restrictFunctor W.ι).obj A ⊗
         (Scheme.Modules.restrictFunctor W.ι).obj B =>
-    φ.val.app (op V) (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op (W.ι ''ᵁ V)) A B a b))
+    φ.val.app (op V) (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op (W.ι ''ᵁ V)) A B a b))
     (restrictTensorIso_hom W A B)) ?_
   refine Eq.trans (congrArg (fun y : ((Scheme.Modules.pullback W.ι).obj (A ⊗ B)).val.obj (op V) =>
       ((Scheme.Modules.restrictFunctor W.ι).obj A ◁
@@ -245,7 +245,7 @@ theorem restrictTensorIso_hom_tensorSectionsAt (W : X.Opens) (A B : X.Modules)
             (Scheme.Modules.pullback W.ι).obj B).val.app (op V)
           ((pullbackTensorComparison W.ι A B).val.app (op V) y)))
     (Stacks.AlgebraicGeometry.ModuleLimits.restrictFunctorIsoPullback_hom_val_app W.ι (A ⊗ B) V h
-      (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op (W.ι ''ᵁ V)) A B a b))) ?_
+      (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op (W.ι ''ᵁ V)) A B a b))) ?_
   refine Eq.trans (congrArg (fun y : ((Scheme.Modules.pullback W.ι).obj A ⊗
         (Scheme.Modules.pullback W.ι).obj B).val.obj (op V) =>
       ((Scheme.Modules.restrictFunctor W.ι).obj A ◁
@@ -262,7 +262,7 @@ theorem restrictTensorIso_hom_tensorSectionsAt (W : X.Opens) (A B : X.Modules)
           (Scheme.Modules.pullbackSection W.ι A (W.ι ''ᵁ V) V h a)
           (Scheme.Modules.pullbackSection W.ι B (W.ι ''ᵁ V) V h b)).trans
       (congrArg (fun z : ((Scheme.Modules.restrictFunctor W.ι).obj A).val.obj (op V) =>
-          tensorSectionsAt (↑W : Scheme.{u}).presheaf (↑W : Scheme.{u}).ringCatSheaf.property (op V)
+          tensorSectionsAt (↑W : Scheme.{u}).presheaf (↑W : Scheme.{u}).ringCatSheaf.2 (op V)
             ((Scheme.Modules.restrictFunctor W.ι).obj A)
             ((Scheme.Modules.pullback W.ι).obj B) z
             (Scheme.Modules.pullbackSection W.ι B (W.ι ''ᵁ V) V h b))
@@ -273,7 +273,7 @@ theorem restrictTensorIso_hom_tensorSectionsAt (W : X.Opens) (A B : X.Modules)
     (A.val.map (homOfLE (le_refl (W.ι ''ᵁ V))).op a)
     (Scheme.Modules.pullbackSection W.ι B (W.ι ''ᵁ V) V h b)) ?_
   exact congrArg (fun z : ((Scheme.Modules.restrictFunctor W.ι).obj B).val.obj (op V) =>
-      tensorSectionsAt (↑W : Scheme.{u}).presheaf (↑W : Scheme.{u}).ringCatSheaf.property (op V)
+      tensorSectionsAt (↑W : Scheme.{u}).presheaf (↑W : Scheme.{u}).ringCatSheaf.2 (op V)
         ((Scheme.Modules.restrictFunctor W.ι).obj A)
         ((Scheme.Modules.restrictFunctor W.ι).obj B)
         (A.val.map (homOfLE (le_refl (W.ι ''ᵁ V))).op a) z)
@@ -288,10 +288,10 @@ theorem restrictTensorIso_inv_tensorSectionsAt (W : X.Opens) (A B : X.Modules)
     (V : (↑W : Scheme.{u}).Opens) (h : V ≤ W.ι ⁻¹ᵁ (W.ι ''ᵁ V))
     (a : A.val.obj (op (W.ι ''ᵁ V))) (b : B.val.obj (op (W.ι ''ᵁ V))) :
     (restrictTensorIso W A B).inv.val.app (op V)
-        (tensorSectionsAt (↑W : Scheme.{u}).presheaf (↑W : Scheme.{u}).ringCatSheaf.property (op V)
+        (tensorSectionsAt (↑W : Scheme.{u}).presheaf (↑W : Scheme.{u}).ringCatSheaf.2 (op V)
           ((Scheme.Modules.restrictFunctor W.ι).obj A)
           ((Scheme.Modules.restrictFunctor W.ι).obj B) a b) =
-      tensorSectionsAt X.presheaf X.ringCatSheaf.property (op (W.ι ''ᵁ V)) A B a b :=
+      tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op (W.ι ''ᵁ V)) A B a b :=
   iso_inv_val_app_eq_of (restrictTensorIso W A B) V _ _
     ((restrictTensorIso_hom_tensorSectionsAt W A B V h a b).trans
       (by rw [val_map_le_refl, val_map_le_refl]))
@@ -301,7 +301,7 @@ theorem restrictTensorIso_inv_tensorSectionsAt (W : X.Opens) (A B : X.Modules)
 section Source
 
 variable (L : X.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
 
 /-- **The reduction of the source of the conormal map over an open trivialising `L`, read on a
 section and inverted.** A section `κ` of `K|_W` is the image of the section `κ ⊗ s̄^{⊗ -1}` of
@@ -321,41 +321,39 @@ theorem restrictSourceIso_inv_tensorSectionsAt (W : X.Opens) (K : X.Modules)
     (V : (↑W : Scheme.{u}).Opens) (h : V ≤ W.ι ⁻¹ᵁ (W.ι ''ᵁ V))
     (κ : K.val.obj (op (W.ι ''ᵁ V))) :
     (restrictSourceIso L W K τ).inv.val.app (op V) κ =
-      tensorSectionsAt X.presheaf X.ringCatSheaf.property (op (W.ι ''ᵁ V)) K
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (-1)) κ
+      tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op (W.ι ''ᵁ V)) K
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) κ
         ((restrictInverseTwistIso L W τ).inv.val.app (op V) (1 : Γ((↑W : Scheme.{u}), V))) := by
   refine Eq.trans (congrArg (fun φ : (Scheme.Modules.restrictFunctor W.ι).obj K ⟶
       (Scheme.Modules.restrictFunctor W.ι).obj
-        (K ⊗ Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
-            L (-1)) =>
+        (K ⊗ Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) =>
     φ.val.app (op V) κ)
     (congrArg Iso.inv
       (rfl : restrictSourceIso L W K τ =
         restrictTensorIso W K
-            (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
-                L (-1)) ≪≫
+            (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) ≪≫
           whiskerLeftIso ((Scheme.Modules.restrictFunctor W.ι).obj K)
             (restrictInverseTwistIso L W τ) ≪≫
           ρ_ ((Scheme.Modules.restrictFunctor W.ι).obj K)))) ?_
   refine Eq.trans (congrArg (fun y : ((Scheme.Modules.restrictFunctor W.ι).obj K ⊗
         𝟙_ (↑W : Scheme.{u}).Modules).val.obj (op V) =>
       (restrictTensorIso W K
-            (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
+            (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
               L (-1))).inv.val.app (op V)
         (((Scheme.Modules.restrictFunctor W.ι).obj K ◁
           (restrictInverseTwistIso L W τ).inv).val.app (op V) y))
     (rightUnitor_inv_tensorSectionsAt ((Scheme.Modules.restrictFunctor W.ι).obj K) V κ)) ?_
   refine Eq.trans (congrArg (fun y : ((Scheme.Modules.restrictFunctor W.ι).obj K ⊗
         (Scheme.Modules.restrictFunctor W.ι).obj
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
             L (-1))).val.obj (op V) =>
       (restrictTensorIso W K
-            (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
+            (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
               L (-1))).inv.val.app (op V) y)
     (tensorSectionsAt_whiskerLeft ((Scheme.Modules.restrictFunctor W.ι).obj K)
       (restrictInverseTwistIso L W τ).inv V κ (1 : Γ((↑W : Scheme.{u}), V)))) ?_
   exact restrictTensorIso_inv_tensorSectionsAt W K
-    (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (-1)) V h κ
+    (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) V h κ
     ((restrictInverseTwistIso L W τ).inv.val.app (op V) (1 : Γ((↑W : Scheme.{u}), V)))
 
 end Source
@@ -402,10 +400,9 @@ theorem restrictConormalSourceIsoTilde_inv_unit_toOpen
         (((Scheme.Modules.pullbackPushforwardAdjunction hW.isoSpec.hom).unit.app
             (tilde (chartKerModule Q W eL))).val.app (op ⊤)
           (tilde.toOpen (chartKerModule Q W eL) ⊤ k)) =
-      tensorSectionsAt X.presheaf X.ringCatSheaf.property (op
-          (W.ι ''ᵁ (⊤ : (↑W : Scheme.{u}).Opens)))
+      tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op (W.ι ''ᵁ (⊤ : (↑W : Scheme.{u}).Opens)))
         (kernel Q.q)
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))
         (((kernel Q.q).restrict W.ι).val.map (homOfLE h).op
           ((specModuleChartKerIso Q W eL hW).inv k))
         ((restrictInverseTwistIso Q.L W τ).inv.val.app (op ⊤)
@@ -414,8 +411,7 @@ theorem restrictConormalSourceIsoTilde_inv_unit_toOpen
     (fun φ : (Scheme.Modules.pullback hW.isoSpec.hom).obj (tilde (chartKerModule Q W eL)) ⟶
         (Scheme.Modules.restrictFunctor W.ι).obj
           (kernel Q.q ⊗
-            Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
-                Q.L (-1)) =>
+            Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)) =>
       φ.val.app (op ⊤)
         (((Scheme.Modules.pullbackPushforwardAdjunction hW.isoSpec.hom).unit.app
             (tilde (chartKerModule Q W eL))).val.app (op ⊤)

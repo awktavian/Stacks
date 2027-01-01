@@ -32,9 +32,6 @@ derived Hom (Tag 09LY). On a differential graded module `M` it is induced by
 * [Stacks Project, Tag 0DK9](https://stacks.math.columbia.edu/tag/0DK9)
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
-attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory DifferentialGradedModule CochainComplex.HomComplex
@@ -56,14 +53,13 @@ theorem homWithComplexOver_map_dgFunctorToComplexes_toFun
     ((homWithComplexOver.{u, v, w, t, s, max u v w t s} X R L).map
         ((dgFunctorToComplexes
           (tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor).map g)).toFun =
-      ((tensorHomDGFunctor.{u, v, w, t, s} X R K L).map (cocycleOfHom _ g).val).val := by
+      ((tensorHomDGFunctor.{u, v, w, t, s} X R K L).map (cocycleOfHom _ g).1).1 := by
   let z : Cocycle _ _ 0 := Cocycle.mk
-    ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.map
-        (cocycleOfHom _ g).val) 1
+    ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.map (cocycleOfHom _ g).1) 1
     rfl ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.map_cocycle
       (cocycleOfHom _ g))
-  change ((Rep.{u, v, w, t, s, max u v w t s} X R L).functor.map
-    (Cochain.ofHom (Cocycle.homOf z))).val = _
+  show ((Rep.{u, v, w, t, s, max u v w t s} X R L).functor.map
+    (Cochain.ofHom (Cocycle.homOf z))).1 = _
   rw [show Cochain.ofHom (Cocycle.homOf z) = (z : Cochain _ _ 0) from
     congrArg Subtype.val (Cocycle.ofHom_homOf_eq_self z)]
   rfl
@@ -83,7 +79,7 @@ def tensorHomComparisonModule :
   naturality M M' g := by
     apply DifferentialGradedModule.Hom.ext
     have h := congrArg Subtype.val ((DifferentialGraded.Bimodule.dgFunctorTensorComparison
-      (tensorHomDGFunctor.{u, v, w, t, s} X R K L)).naturality (cocycleOfHom _ g).val)
+      (tensorHomDGFunctor.{u, v, w, t, s} X R K L)).naturality (cocycleOfHom _ g).1)
     refine h.trans ?_
     change _ = ((homWithComplexOver.{u, v, w, t, s, max u v w t s} X R L).map
         ((dgFunctorToComplexes
@@ -208,7 +204,6 @@ theorem leftOrthogonal_acyclic_shift_regularModule {S : Type*} [CommRing S]
   exact (General.isNullHomotopic_iff_homotopic_zero g).mp
     (General.isNullHomotopic_of_acyclic hN k g)
 
-omit [ScalarSections.{u, v, w, t, s, max u v w t s} X R] in
 /-- **`RHom(L, -)` is computed by `Hom(L, -)` on K-injective complexes**: the comparison of
 `Hom^•(L, -)` with its right derived functor is invertible at a K-injective complex. -/
 theorem isIso_derivedHomWithComplexOverUnit_app_of_isKInjective

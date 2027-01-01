@@ -141,7 +141,7 @@ theorem derivationActionGlobal_comp_targetSelfMap [IsClosedImmersion i] [IsClose
           (((derivationActionGlobal hsqj v comm_j).appLE W W le_rfl).hom g) :=
     congrArg (fun z : Γ(Y', W) ⟶ Γ(X', V) => z.hom g)
       (Scheme.Hom.appLE_comp_appLE a' (derivationActionGlobal hsqj v comm_j) W W V le_rfl hAa).symm
-  change ((derivationActionGlobal hsq θ comm_a ≫
+  show ((derivationActionGlobal hsq θ comm_a ≫
         derivationActionGlobal hsqj v comm_j).appLE W V hAa).hom g
       = ((a' ≫ derivationActionGlobal hsqj v comm_j).appLE W V hAa).hom g
         + derivationSection hsq θ W V (preimage_le_of_comm comm_a hAa) g
@@ -206,7 +206,7 @@ theorem sourceSelfMap_comp_derivationActionGlobal [IsClosedImmersion i]
     congrArg (fun z : Γ(Y', W) ⟶ Γ(X', V) => z.hom g)
       (Scheme.Hom.appLE_comp_appLE (derivationActionGlobal hsq u comm_i) a' W V V
         hAa le_rfl).symm
-  change ((derivationActionGlobal hsq u comm_i ≫
+  show ((derivationActionGlobal hsq u comm_i ≫
         derivationActionGlobal hsq θ comm_a).appLE W V hAa).hom g
       = ((derivationActionGlobal hsq u comm_i ≫ a').appLE W V hAa).hom g
         + derivationSection hsq θ W V (preimage_le_of_comm comm_a hAa) g
@@ -239,9 +239,9 @@ theorem derivationActionGlobalEquivOfBase_comp_targetSelfMap (hsq : i.ker ^ 2 = 
     (comm_c : i ≫ (a' ≫ derivationActionGlobal hsqj v comm_j) = a ≫ j)
     (hac : (a' ≫ derivationActionGlobal hsqj v comm_j) ≫ h' = g')
     (θ : Stacks.Smooth.pullbackCotangentSheaf h a ⟶ conormalModules i) :
-    (derivationActionGlobalEquivOfBase hsq sq ci comm_a ha θ).val ≫
+    (derivationActionGlobalEquivOfBase hsq sq ci comm_a ha θ).1 ≫
         derivationActionGlobal hsqj v comm_j =
-      (derivationActionGlobalEquivOfBase hsq sq ci comm_c hac θ).val := by
+      (derivationActionGlobalEquivOfBase hsq sq ci comm_c hac θ).1 := by
   rw [derivationActionGlobalEquivOfBase_apply, derivationActionGlobalEquivOfBase_apply]
   exact derivationActionGlobal_comp_targetSelfMap hsq hsqj _ v comm_a comm_j comm_c
 
@@ -259,8 +259,8 @@ theorem derivationActionGlobalEquivOfBase_sourceSelfMap_comp (hsq : i.ker ^ 2 = 
     (hac : (derivationActionGlobal hsq u comm_i ≫ a') ≫ h' = g')
     (θ : Stacks.Smooth.pullbackCotangentSheaf h a ⟶ conormalModules i) :
     derivationActionGlobal hsq u comm_i ≫
-        (derivationActionGlobalEquivOfBase hsq sq ci comm_a ha θ).val =
-      (derivationActionGlobalEquivOfBase hsq sq ci comm_c hac θ).val := by
+        (derivationActionGlobalEquivOfBase hsq sq ci comm_a ha θ).1 =
+      (derivationActionGlobalEquivOfBase hsq sq ci comm_c hac θ).1 := by
   rw [derivationActionGlobalEquivOfBase_apply, derivationActionGlobalEquivOfBase_apply]
   exact sourceSelfMap_comp_derivationActionGlobal hsq _ u comm_a comm_i comm_c
 

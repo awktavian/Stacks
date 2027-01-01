@@ -44,8 +44,7 @@ divided out is the `a`-power torsion, and the sections of the strict transform a
 
 The one-element torsion description of the supported sections is
 `AlgebraicGeometry.mem_supportedSectionsSubmodule_iff_exists_pow_smul_eq_zero`
-(`StacksFrontier/AlgebraicGeometry/Blowup/Transform/ShortExact.lean`), which was private there and
-is
+(`StacksFrontier/AlgebraicGeometry/Blowup/Transform/ShortExact.lean`), which was private there and is
 made public rather than copied; what is added here is the passage from its hypothesis — the
 complement of the subset inside the affine open is the basic open of `a` — to the zero-locus form
 that an ideal sheaf delivers, and the submodule (rather than membership) statement.
@@ -137,7 +136,7 @@ theorem supportedSectionsSubmodule_eq_torsion' {X : Scheme.{u}}
     (mem_supportedSectionsSubmodule_iff_exists_pow_smul_eq_zero F hU a
         ((basicOpen_eq_inter_compl_iff_inter_eq_zeroLocus Z a).mpr hZ) s).trans
       (Iff.trans ⟨fun ⟨n, hn⟩ ↦ ⟨⟨a ^ n, n, rfl⟩, hn⟩, fun ⟨c, hc⟩ ↦ by
-        obtain ⟨n, hn⟩ := c.property
+        obtain ⟨n, hn⟩ := c.2
         exact ⟨n, by rw [show (a : Γ(X, U)) ^ n = (c : Γ(X, U)) from hn]; exact hc⟩⟩
         (Submodule.mem_torsion'_iff _ _).symm)
 
@@ -148,7 +147,7 @@ theorem range_sectionsLinearMap_supportedSectionsι {X : Scheme.{u}} (Z : Set X)
     LinearMap.range (Scheme.Modules.sectionsLinearMap (supportedSectionsι Z F) U) =
       (supportedSectionsSubmodule Z F).toSubmodule.obj (op U) :=
   Submodule.ext fun s ↦
-    ⟨fun ⟨t, ht⟩ ↦ ht ▸ t.property, fun hs ↦ ⟨⟨s, hs⟩, rfl⟩⟩
+    ⟨fun ⟨t, ht⟩ ↦ ht ▸ t.2, fun hs ↦ ⟨⟨s, hs⟩, rfl⟩⟩
 
 /-- **Over an affine open the sections of a cokernel of quasi-coherent modules are the sections
 of the target modulo the range of the sections of the map.** This is
@@ -159,15 +158,15 @@ because evaluation there preserves epimorphisms of quasi-coherent modules
 evaluation there is exact (`Stacks.Algebraization.affine_sections_cokernel_exact`). -/
 def sectionsCokernelEquivOfAffineOpen {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (φ : M ⟶ N) (U : X.affineOpens) :
-    (Γ(N, U.val) ⧸ LinearMap.range (Scheme.Modules.sectionsLinearMap φ U.val))
-      ≃ₗ[Γ(X, U.val)] Γ(cokernel φ, U.val) := by
+    (Γ(N, U.1) ⧸ LinearMap.range (Scheme.Modules.sectionsLinearMap φ U.1))
+      ≃ₗ[Γ(X, U.1)] Γ(cokernel φ, U.1) := by
   have hqc : (cokernel φ).IsQuasicoherent :=
     Stacks.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel φ
   have hsurj : Function.Surjective
-      (Scheme.Modules.sectionsLinearMap (cokernel.π φ) U.val) :=
-    Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X (cokernel.π φ) U.val U.property
-  have hex : Function.Exact (Scheme.Modules.sectionsLinearMap φ U.val)
-      (Scheme.Modules.sectionsLinearMap (cokernel.π φ) U.val) :=
+      (Scheme.Modules.sectionsLinearMap (cokernel.π φ) U.1) :=
+    Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X (cokernel.π φ) U.1 U.2
+  have hex : Function.Exact (Scheme.Modules.sectionsLinearMap φ U.1)
+      (Scheme.Modules.sectionsLinearMap (cokernel.π φ) U.1) :=
     Stacks.Algebraization.affine_sections_cokernel_exact φ U
   rw [← hex.linearMap_ker_eq]
   exact LinearMap.quotKerEquivOfSurjective _ hsurj
@@ -183,10 +182,10 @@ inverse image of `E`.** The support of an inverse image ideal sheaf is the preim
 support, and on an affine open the support of an ideal sheaf is the zero locus of its ideal
 there. -/
 theorem exceptionalPreimage_inter_eq_zeroLocus (V : (baseChange f b).affineOpens) :
-    exceptionalPreimage f b E ∩ (V.val : Set (baseChange f b)) =
-      (baseChange f b).zeroLocus (U := V.val)
-        ((E.comap (pullback.snd f b)).ideal V : Set Γ(baseChange f b, V.val)) ∩
-          (V.val : Set (baseChange f b)) := by
+    exceptionalPreimage f b E ∩ (V.1 : Set (baseChange f b)) =
+      (baseChange f b).zeroLocus (U := V.1)
+        ((E.comap (pullback.snd f b)).ideal V : Set Γ(baseChange f b, V.1)) ∩
+          (V.1 : Set (baseChange f b)) := by
   have h : exceptionalPreimage f b E =
       ((E.comap (pullback.snd f b)).support : Set (baseChange f b)) := by
     rw [Scheme.IdealSheafData.support_comap]
@@ -198,11 +197,11 @@ theorem exceptionalPreimage_inter_eq_zeroLocus (V : (baseChange f b).affineOpens
 single section `a`, the subset `pr_{S'}^{-1}(Supp E)` is the zero locus of `a`. For `b` the blowup
 of `S` in an ideal sheaf and `E` its exceptional ideal, a blowup chart is such an open. -/
 theorem exceptionalPreimage_inter_eq_zeroLocus_singleton (V : (baseChange f b).affineOpens)
-    (a : Γ(baseChange f b, V.val))
+    (a : Γ(baseChange f b, V.1))
     (ha : (E.comap (pullback.snd f b)).ideal V = Ideal.span {a}) :
-    exceptionalPreimage f b E ∩ (V.val : Set (baseChange f b)) =
-      (baseChange f b).zeroLocus (U := V.val) ({a} : Set Γ(baseChange f b, V.val)) ∩
-        (V.val : Set (baseChange f b)) :=
+    exceptionalPreimage f b E ∩ (V.1 : Set (baseChange f b)) =
+      (baseChange f b).zeroLocus (U := V.1) ({a} : Set Γ(baseChange f b, V.1)) ∩
+        (V.1 : Set (baseChange f b)) :=
   (exceptionalPreimage_inter_eq_zeroLocus f b E V).trans
     (by rw [ha, (baseChange f b).zeroLocus_span])
 
@@ -214,12 +213,12 @@ single section `a`, the sections over `V` of a quasi-coherent module supported o
 This is the submodule the ring-level strict transform of [Stacks, Tag 053H] divides out. -/
 theorem supportedSectionsSubmodule_exceptionalPreimage_eq_torsion'
     (G : (baseChange f b).Modules) [G.IsQuasicoherent]
-    (V : (baseChange f b).affineOpens) (a : Γ(baseChange f b, V.val))
+    (V : (baseChange f b).affineOpens) (a : Γ(baseChange f b, V.1))
     (ha : (E.comap (pullback.snd f b)).ideal V = Ideal.span {a}) :
     (Scheme.Modules.supportedSectionsSubmodule (exceptionalPreimage f b E)
-        G).toSubmodule.obj (op V.val) =
-      Submodule.torsion' Γ(baseChange f b, V.val) Γ(G, V.val) (Submonoid.powers a) :=
-  supportedSectionsSubmodule_eq_torsion' _ G V.property a
+        G).toSubmodule.obj (op V.1) =
+      Submodule.torsion' Γ(baseChange f b, V.1) Γ(G, V.1) (Submonoid.powers a) :=
+  supportedSectionsSubmodule_eq_torsion' _ G V.2 a
     (exceptionalPreimage_inter_eq_zeroLocus_singleton f b E V a ha)
 
 /-- **The sheaf-level strict transform is the ring-level one on a chart.** Suppose the base
@@ -235,18 +234,18 @@ the base change `Γ(X ×_S S', V) ⊗_{Γ(X, U)} Γ(F, U)` of the sections of `F
 `strictTransform I a M` is such a base change modulo its `a`-power torsion. -/
 def sectionsSheafEquivQuotientTorsion (F : X.Modules) [F.IsQuasicoherent]
     [QuasiCompact (exceptionalComplement f b E).ι]
-    (V : (baseChange f b).affineOpens) (a : Γ(baseChange f b, V.val))
+    (V : (baseChange f b).affineOpens) (a : Γ(baseChange f b, V.1))
     (ha : (E.comap (pullback.snd f b)).ideal V = Ideal.span {a}) :
-    (Γ((Scheme.Modules.pullback (pullback.fst f b)).obj F, V.val) ⧸
-          Submodule.torsion' Γ(baseChange f b, V.val)
-            Γ((Scheme.Modules.pullback (pullback.fst f b)).obj F, V.val)
+    (Γ((Scheme.Modules.pullback (pullback.fst f b)).obj F, V.1) ⧸
+          Submodule.torsion' Γ(baseChange f b, V.1)
+            Γ((Scheme.Modules.pullback (pullback.fst f b)).obj F, V.1)
             (Submonoid.powers a))
-        ≃ₗ[Γ(baseChange f b, V.val)] Γ(sheaf f b E F, V.val) := by
+        ≃ₗ[Γ(baseChange f b, V.1)] Γ(sheaf f b E F, V.1) := by
   have hrange : LinearMap.range (Scheme.Modules.sectionsLinearMap
         (Scheme.Modules.supportedSectionsι (exceptionalPreimage f b E)
-          ((Scheme.Modules.pullback (pullback.fst f b)).obj F)) V.val) =
-      Submodule.torsion' Γ(baseChange f b, V.val)
-        Γ((Scheme.Modules.pullback (pullback.fst f b)).obj F, V.val)
+          ((Scheme.Modules.pullback (pullback.fst f b)).obj F)) V.1) =
+      Submodule.torsion' Γ(baseChange f b, V.1)
+        Γ((Scheme.Modules.pullback (pullback.fst f b)).obj F, V.1)
         (Submonoid.powers a) :=
     (range_sectionsLinearMap_supportedSectionsι _ _ _).trans
       (supportedSectionsSubmodule_exceptionalPreimage_eq_torsion' f b E _ V a ha)

@@ -80,7 +80,7 @@ theorem presheaf_isFiniteLocallyFree_f'
       (BigFppfOver.toScheme T S hS)).presheaf D.f' := by
   obtain ⟨hfin, hflat, hlfp⟩ := (isFiniteLocallyFree_presheaf_iff T S hS
     D.source_thickening.1.1 D.target_thickening.1.1 D.f).1 hf
-  exact (isFiniteLocallyFree_presheaf_iff T S hS D.X'.property D.Y'.property D.f').2
+  exact (isFiniteLocallyFree_presheaf_iff T S hS D.X'.2 D.Y'.2 D.f').2
     ⟨D.isFinite_iff.1 hfin, D.isFlat_iff.1 hflat, D.isLocallyOfFinitePresentation_iff.1 hlfp⟩
 
 /-- **The rank passes from `f` to `f'`.** If every represented base change of `f` is finite
@@ -132,7 +132,7 @@ theorem presheaf_isFiniteLocallyFreeOfRank_f' (r : ℕ)
   have hsite : IsPullback (yoneda.preimage k) (hf.rep.snd p) snd j :=
     IsPullback.of_map_of_faithful yoneda hleft'
   have hscheme := hsite.map Tscheme
-  change Stacks.Morphisms.IsFiniteLocallyFreeOfRank (Tscheme.map snd) r
+  show Stacks.Morphisms.IsFiniteLocallyFreeOfRank (Tscheme.map snd) r
   rw [Stacks.Morphisms.isFiniteLocallyFreeOfRank_iff_forall_finrank_eq _ r] at hrank₀ ⊢
   intro t
   obtain ⟨t₀, rfl⟩ := hthick.2 t

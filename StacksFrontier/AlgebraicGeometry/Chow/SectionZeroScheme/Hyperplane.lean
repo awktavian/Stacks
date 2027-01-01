@@ -176,40 +176,40 @@ theorem exists_nonZeroDivisor_mem_stalkIdeal_bundleSectionOf
         ξ hξ := by
   obtain ⟨V, hxV, -, l, hl⟩ := exists_linearForm_eq_one E s hx (W := ⊤) trivial
   let := Stacks.AlgebraicGeometry.RelativeProjTwistGlue.isOpenImmersion_chart
-    (relativeProj (schemeSheafGradedAlgebra E hqc)) V.val V.property
+    (relativeProj (schemeSheafGradedAlgebra E hqc)) V.1 V.2
   have := algebraicGeometry_isInvertible_twistingSheaf
-    ((schemeSheafGradedAlgebra E hqc).grading V.val)
-    (Stacks.SymGraded.adjoin_grading_one_eq_top E V.val hqc V.property) ((1 : ℕ) : ℤ)
-  set c := (relativeProj (schemeSheafGradedAlgebra E hqc)).chart V.val V.property
+    ((schemeSheafGradedAlgebra E hqc).grading V.1)
+    (Stacks.SymGraded.adjoin_grading_one_eq_top E V.1 hqc V.2) ((1 : ℕ) : ℤ)
+  set c := (relativeProj (schemeSheafGradedAlgebra E hqc)).chart V.1 V.2
   -- the point lies on the chart
   obtain ⟨ξ', -, hξ'⟩ : ξ ∈ c ''ᵁ ⊤ :=
     Stacks.AlgebraicGeometry.RelativeProjTwistGlue.chart_image_top
-      (relativeProj (schemeSheafGradedAlgebra E hqc)) V.val V.property ▸ hxV
+      (relativeProj (schemeSheafGradedAlgebra E hqc)) V.1 V.2 ▸ hxV
   have hcξ : c ξ' = ξ := hξ'
   -- the degree-one element `s|_V` is a nonzerodivisor
-  let u : (schemeSheafGradedAlgebra E hqc).grading V.val 1 :=
-    ⟨DirectSum.of ((schemeSheafGradedAlgebra E hqc).sectionPieces V.val) 1
-      ((Scheme.Modules.symmetricAlgebraGen X E).val.app (op V.val)
+  let u : (schemeSheafGradedAlgebra E hqc).grading V.1 1 :=
+    ⟨DirectSum.of ((schemeSheafGradedAlgebra E hqc).sectionPieces V.1) 1
+      ((Scheme.Modules.symmetricAlgebraGen X E).val.app (op V.1)
         (E.presheaf.map (homOfLE le_top).op s)),
-      (schemeSheafGradedAlgebra E hqc).of_mem_grading V.val _⟩
-  have hu : IsRegular (u : (schemeSheafGradedAlgebra E hqc).sectionRing V.val) := by
-    have h := Stacks.SymGraded.AffinePieces.symSectionRingEquiv_of_symmetricAlgebraGen E
-      V.property hqc (E.presheaf.map (homOfLE le_top).op s)
+      (schemeSheafGradedAlgebra E hqc).of_mem_grading V.1 _⟩
+  have hu : IsRegular (u : (schemeSheafGradedAlgebra E hqc).sectionRing V.1) := by
+    have h := Stacks.SymGraded.AffinePieces.symSectionRingEquiv_of_symmetricAlgebraGen E V.2 hqc
+      (E.presheaf.map (homOfLE le_top).op s)
     have hr := Stacks.Chow.GenuineChern.isRegular_ringEquiv
-      (Stacks.SymGraded.AffinePieces.symSectionRingEquiv E V.property hqc).symm
+      (Stacks.SymGraded.AffinePieces.symSectionRingEquiv E V.2 hqc).symm
       (Stacks.Chow.GenuineChern.isRegular_ι_of_eq_one (E.presheaf.map (homOfLE le_top).op s) l hl)
     rwa [← h, RingEquiv.symm_apply_apply] at hr
-  have hcomap := comap_chart_zeroScheme_bundleSectionOf E hqc s V.val V.property
+  have hcomap := comap_chart_zeroScheme_bundleSectionOf E hqc s V.1 V.2
   have hξ'' : ξ' ∈ ((Stacks.Divisors.zeroScheme _
       (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)
         (bundleSectionOf E hqc s)).comap c).support := by
     rw [Scheme.IdealSheafData.support_comap]
-    change c ξ' ∈ (Stacks.Divisors.zeroScheme _
+    show c ξ' ∈ (Stacks.Divisors.zeroScheme _
       (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc) (bundleSectionOf E hqc s)).support
     rwa [hcξ]
   have hdeg := exists_nonZeroDivisor_mem_stalkIdeal_degreeSection
-    ((schemeSheafGradedAlgebra E hqc).grading V.val)
-    (Stacks.SymGraded.adjoin_grading_one_eq_top E V.val hqc V.property) u hu ξ' (hcomap ▸ hξ'')
+    ((schemeSheafGradedAlgebra E hqc).grading V.1)
+    (Stacks.SymGraded.adjoin_grading_one_eq_top E V.1 hqc V.2) u hu ξ' (hcomap ▸ hξ'')
   exact exists_nonZeroDivisor_mem_stalkIdeal_of_eq _ hcξ _ hξ
     (exists_nonZeroDivisor_mem_stalkIdeal_of_comap _ c ξ' (hcξ ▸ hξ) hξ''
       (exists_nonZeroDivisor_mem_stalkIdeal_congr hcomap.symm _ hξ'' hdeg))

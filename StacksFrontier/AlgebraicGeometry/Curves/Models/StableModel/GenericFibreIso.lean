@@ -94,7 +94,7 @@ theorem isIso_genericFiberMap
       rw [Scheme.Pullback.range_fst]
       have h1 : S.X_to_R x = S.X_to_R (S.specialFiberι ζ) := by
         rw [← hc, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, hcx]
-      change S.X_to_R x ∈ Set.range (Spec.map (CommRingCat.ofHom (algebraMap S.R S.k)))
+      show S.X_to_R x ∈ Set.range (Spec.map (CommRingCat.ofHom (algebraMap S.R S.k)))
       rw [h1, ← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply]
       exact ⟨_, rfl⟩
     obtain ⟨z, rfl⟩ := hxr
@@ -155,7 +155,7 @@ theorem isIso_genericFiberMap
         (W : (pullback pY (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)))).Opens))
       (iSup_affineOpens_eq_top _) fun W ↦
         (MorphismProperty.isomorphisms.iff _).mpr
-          ((isIso_morphismRestrict_iff_isIso_app _ W.property).mpr (happ W)))
+          ((isIso_morphismRestrict_iff_isIso_app _ W.2).mpr (happ W)))
 
 end Stacks.Models.RegularProperModelSituation
 

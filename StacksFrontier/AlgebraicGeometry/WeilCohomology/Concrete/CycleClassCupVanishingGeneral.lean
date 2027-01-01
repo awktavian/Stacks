@@ -192,13 +192,13 @@ theorem isNowhereDense_range_of_relativeDimension {n e : ℕ} (hX : RelativeDime
   obtain ⟨x, rfl⟩ := interior_subset hy
   set V : Set Z.obj.left := i.hom.left.base ⁻¹' interior (Set.range i.hom.left.base)
   have hVo : IsOpen V := isOpen_interior.preimage i.hom.left.base.hom.continuous
-  have hf : Topology.IsOpenEmbedding (fun v : V => i.hom.left.base v.val) := by
+  have hf : Topology.IsOpenEmbedding (fun v : V => i.hom.left.base v.1) := by
     refine ⟨hemb.isEmbedding.comp Topology.IsEmbedding.subtypeVal, ?_⟩
     convert (isOpen_interior : IsOpen (interior (Set.range i.hom.left.base))) using 1
     ext z
     refine ⟨?_, fun hz => ?_⟩
     · rintro ⟨v, rfl⟩
-      exact v.property
+      exact v.2
     · obtain ⟨w, rfl⟩ := interior_subset hz
       exact ⟨⟨w, hz⟩, rfl⟩
   have h1 := hf.topologicalKrullDimAt_eq (⟨x, hy⟩ : V)
@@ -233,7 +233,7 @@ theorem pull_clopenι_lowDimPart_eq_zero (hA1 : 𝔇.CoproductAxiom)
     have : IsEmpty ((SmoothProjectiveScheme.toScheme k).obj
         (clopenObj X (lowDimPart X 0) (isClopen_lowDimPart X 0))) := ⟨fun z ↦ by
       have hz : ((show ↥(lowDimPart X 0) from z) : X.obj.left) ∈ lowDimPart X 0 :=
-        (show ↥(lowDimPart X 0) from z).property
+        (show ↥(lowDimPart X 0) from z).2
       simp [lowDimPart] at hz⟩
     exact @Subsingleton.elim _ (hA1.1 _ this) _ _
   | succ n ih =>

@@ -36,9 +36,8 @@ hypothesis at all.
 ## Main results
 
 * `FormalSpace.not_isRepresentableByAlgebraicSpaces_formalSpectrumMap_constants'`:
-  the first sense of Stacks 0AN7, on condition (1) of Stacks 0AN5 and with no hypothesis
-  whatever: the formal spectrum of the inclusion of constants `k → k⟦t⟧` is not representable by
-  algebraic
+  **Stacks 0AN7**, first sense, on condition (1) of Stacks 0AN5 and with no hypothesis whatever:
+  the formal spectrum of the inclusion of constants `k → k⟦t⟧` is not representable by algebraic
   spaces, over any base and any quotient systems presenting the two formal spectra.
 * `AlgebraicGeometry.FormalSpace.not_relativelyRepresentable_formalSpectrumMap_constants`:
   **Stacks 0AN7**, first sense, on condition (2) of Stacks 0AN5 and with no hypothesis
@@ -156,9 +155,9 @@ theorem exists_formalSpectrumMap_constants_not_representable
   let φ := TopologicalRing.constantsToTAdicPowerSeries k
   let S₀ : Set Scheme.{u} := {Spec (.of k), Spec (.of T),
     ∐ (fun J : { I : Ideal k // TopologicalRing.IsWeakIdealOfDefinition I } ↦
-      Spec (.of (k ⧸ J.val))),
+      Spec (.of (k ⧸ J.1))),
     ∐ (fun J : { I : Ideal T // TopologicalRing.IsWeakIdealOfDefinition I } ↦
-      Spec (.of (T ⧸ J.val)))}
+      Spec (.of (T ⧸ J.1)))}
   obtain ⟨B, hB⟩ := BigFppfSite.exists_containing S₀
   have hk : B.Contains (Spec (.of k)) := hB _ (Set.mem_insert _ _)
   have hT : B.Contains (Spec (.of T)) := hB _ (Set.mem_insert_of_mem _ (Set.mem_insert _ _))
@@ -169,7 +168,7 @@ theorem exists_formalSpectrumMap_constants_not_representable
     { toRingHom := φ
       continuous := TopologicalRing.continuous_constantsToTAdicPowerSeries k
       overS := fun J K h => by
-        change Spec.map _ ≫ (Spec.map _ ≫ 𝟙 _) = Spec.map _ ≫ Spec.map _
+        show Spec.map _ ≫ (Spec.map _ ≫ 𝟙 _) = Spec.map _ ≫ Spec.map _
         rw [Category.comp_id, ← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
           ← CommRingCat.ofHom_comp, Ideal.quotientMap_comp_mk] }
   refine ⟨B, Spec (.of k), hk, D, E, f, rfl, ?_, ?_, ?_, ?_⟩

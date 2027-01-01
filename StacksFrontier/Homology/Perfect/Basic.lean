@@ -619,6 +619,7 @@ private lemma isPerfect_of_retract
 
 open CategoryTheory.ShortComplex.ShortExact
 open scoped BigOperators TensorProduct
+set_option backward.isDefEq.respectTransparency false
 
 /-- The trace ideal of a finite projective module has an idempotent acting as its identity.
 Nakayama supplies this element without requiring a finite-free module in the carrier universe. -/

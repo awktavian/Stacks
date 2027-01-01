@@ -120,7 +120,7 @@ private theorem isLocalization_mvPolynomial_coefficientQuotientAway (I : Ideal A
   refine IsLocalization.isLocalization_of_algEquiv _
     (AlgEquiv.ofRingEquiv (f := MvPolynomial.mapEquiv σ (quotAwayPowEquiv I f n)) ?_)
   intro p
-  change MvPolynomial.map (quotAwayPowEquiv I f n).toRingHom
+  show MvPolynomial.map (quotAwayPowEquiv I f n).toRingHom
       (MvPolynomial.map (algebraMap (A ⧸ I ^ n)
         (Localization.Away f ⧸ (I ^ n).map (algebraMap A (Localization.Away f)))) p) =
     MvPolynomial.map (coefficientQuotientMap (B := Localization.Away f) I n) p
@@ -175,7 +175,7 @@ public theorem awayCoefficientProjection_algebraMap (I : Ideal A) (σ : Type v) 
           (Localization.Away (RestrictedPowerSeries.coefficientRingHom I σ f)) x) =
       MvPolynomial.map (coefficientQuotientMap (B := Localization.Away f) I n)
         (RestrictedPowerSeries.coefficientProjection I σ n x) := by
-  change RestrictedPowerSeries.coefficientProjection _ σ n
+  show RestrictedPowerSeries.coefficientProjection _ σ n
     (awayRestrictedPowerSeriesMap I σ f (algebraMap _ _ x)) = _
   rw [awayRestrictedPowerSeriesMap_algebraMap]
   exact coefficientProjection_restrictedPowerSeriesMap I σ n x
@@ -195,7 +195,7 @@ private theorem exists_coefficientProjection_pow_eq (I : Ideal A) (σ : Type v) 
       (MvPolynomial.C (Ideal.Quotient.mk (I ^ n) f) : MvPolynomial σ (A ⧸ I ^ n))) :
     ∃ k : ℕ, RestrictedPowerSeries.coefficientProjection I σ n
       (RestrictedPowerSeries.coefficientRingHom I σ f ^ k) = t := by
-  obtain ⟨k, hk⟩ := t.property
+  obtain ⟨k, hk⟩ := t.2
   exact ⟨k, by rw [map_pow, coefficientProjection_coefficientRingHom]; exact hk⟩
 
 /-- **The level `n` component of `A{σ}[1/f] → (A[1/f]){σ}` is surjective.**  Every polynomial
@@ -413,13 +413,9 @@ public theorem factorPow_symm_quotientAwayCoefficientIdealPowEquiv (I : Ideal A)
         (RestrictedPowerSeries.coefficientProjection
           (I.map (algebraMap A (Localization.Away f))) σ m y) := by
   refine (quotientAwayCoefficientIdealPowEquiv I hI σ f m).injective ?_
-  refine (coefficientTransition_quotientAwayCoefficientIdealPowEquiv I hI σ f hmn _).symm.trans
-    ?_
-  refine (congrArg (RestrictedPowerSeries.coefficientTransition
-    (I.map (algebraMap A (Localization.Away f))) σ hmn)
-      ((quotientAwayCoefficientIdealPowEquiv I hI σ f n).apply_symm_apply _)).trans ?_
-  exact (y.property hmn).trans
-    ((quotientAwayCoefficientIdealPowEquiv I hI σ f m).apply_symm_apply _).symm
+  rw [← coefficientTransition_quotientAwayCoefficientIdealPowEquiv, RingEquiv.apply_symm_apply,
+    RingEquiv.apply_symm_apply]
+  exact y.property hmn
 
 /-- **The restricted power series ring over `A[1/f]` maps back to the completion of
 `A{σ}[1/f]`.**  The inverses of the level `n` identifications form a compatible family of ring
@@ -467,9 +463,8 @@ public theorem bijective_completedAwayRestrictedPowerSeriesMap (I : Ideal A) (hI
       coefficientProjection_completedAwayRestrictedPowerSeriesMap,
       RingEquiv.symm_apply_apply]
   · refine RestrictedPowerSeries.idealSystem_ext fun n => ?_
-    exact (congrArg (quotientAwayCoefficientIdealPowEquiv I hI σ f n)
-      (evalₐ_completedAwayRestrictedPowerSeriesInv I hI σ f n y)).trans
-        ((quotientAwayCoefficientIdealPowEquiv I hI σ f n).apply_symm_apply _)
+    rw [coefficientProjection_completedAwayRestrictedPowerSeriesMap,
+      evalₐ_completedAwayRestrictedPowerSeriesInv, RingEquiv.apply_symm_apply]
 
 /-- **Stacks 0GGG, principal localization of a restricted power series ring.**  The completed
 principal localization of `A{σ}` at `f` is the restricted power series ring over the completed
@@ -533,7 +528,7 @@ public theorem restrictedPowerSeriesMap_comp_completedAway_comp_algebraMap (I : 
           (I.map (algebraMap A (Localization.Away f))) σ).comp
         (restrictedPowerSeriesMap (B := Localization.Away f) I σ) := by
   refine RingHom.ext fun x => ?_
-  change restrictedPowerSeriesMap _ σ (completedAwayRestrictedPowerSeriesMap I hI σ f
+  show restrictedPowerSeriesMap _ σ (completedAwayRestrictedPowerSeriesMap I hI σ f
       (algebraMap (RestrictedPowerSeries I σ) _ x)) =
     restrictedPowerSeriesMap _ σ (restrictedPowerSeriesMap (B := Localization.Away f) I σ x)
   rw [IsScalarTower.algebraMap_apply (RestrictedPowerSeries I σ)

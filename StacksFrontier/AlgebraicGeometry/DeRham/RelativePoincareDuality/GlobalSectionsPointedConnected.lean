@@ -44,7 +44,7 @@ theorem eq_one_of_ringEquiv_pi_isField {R : Type*} [CommRing R] [Nontrivial R] {
   let i₀ : Fin n := ⟨0, h1⟩
   let i₁ : Fin n := ⟨1, by omega⟩
   have hi : IsIdempotentElem (e.symm (Pi.single i₀ 1)) := by
-    change e.symm _ * e.symm _ = e.symm _
+    show e.symm _ * e.symm _ = e.symm _
     rw [← map_mul, ← Pi.single_mul, one_mul]
   have hne : i₁ ≠ i₀ := by simp [i₁, i₀, Fin.ext_iff]
   rcases hidem _ hi with h | h
@@ -67,7 +67,7 @@ theorem finrank_globalSections_eq_one_of_section (k : Type u) [Field k] {Z : Sch
   let ev : Γ(Z, ⊤) →ₐ[k] k :=
     { toRingHom := (σ.appTop ≫ (Scheme.ΓSpecIso (.of k)).hom).hom
       commutes' := fun r => by
-        change ((Scheme.ΓSpecIso (.of k)).inv ≫ h.appTop ≫ σ.appTop ≫
+        show ((Scheme.ΓSpecIso (.of k)).inv ≫ h.appTop ≫ σ.appTop ≫
           (Scheme.ΓSpecIso (.of k)).hom).hom r = r
         rw [← Category.assoc h.appTop, ← Scheme.Hom.comp_appTop, hσ]
         simp }
@@ -81,7 +81,7 @@ theorem finrank_globalSections_eq_one_of_section (k : Type u) [Field k] {Z : Sch
   have hN : D.numFactors = 1 :=
     eq_one_of_ringEquiv_pi_isField D.factorIsField E.toRingEquiv hidem
   let i₀ : Fin D.numFactors := ⟨0, by omega⟩
-  have hall : ∀ i : Fin D.numFactors, i = i₀ := fun i => Fin.ext (by have := i.isLt; omega)
+  have hall : ∀ i : Fin D.numFactors, i = i₀ := fun i => Fin.ext (by have := i.2; omega)
   have hinj : Function.Injective ev := by
     rw [injective_iff_map_eq_zero]
     intro x hx

@@ -142,7 +142,7 @@ theorem primeIdealOf_top_eq_map (A : Type u) [CommRing A] (x : PrimeSpectrum A) 
     exact hx.symm.trans (PrimeSpectrum.comap_comp_apply
       (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom
       (Scheme.ΓSpecIso (CommRingCat.of A)).hom.hom x)
-  change y.asIdeal = Ideal.map (e : A →+* Γ(X, ⊤)) x.asIdeal
+  show y.asIdeal = Ideal.map (e : A →+* Γ(X, ⊤)) x.asIdeal
   ext s
   rw [hy, PrimeSpectrum.comap_asIdeal, Ideal.mem_comap,
     Ideal.mem_map_iff_of_surjective (e : A →+* Γ(X, ⊤)) e.surjective]
@@ -224,14 +224,14 @@ theorem subschemeIsoSpecQuotient_hom_comp_subschemeι (A : Type u) [CommRing A]
     congr 1
     apply CommRingCat.hom_ext
     ext a
-    change (subschemeQuotientEquiv A W J hW).symm
+    show (subschemeQuotientEquiv A W J hW).symm
       (Ideal.Quotient.mk (W.ideal V) ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a)) =
         Ideal.Quotient.mk J a
     apply (subschemeQuotientEquiv A W J hW).injective
     rw [RingEquiv.apply_symm_apply]
     exact (Ideal.quotientEquiv_mk J (W.ideal V)
       (Scheme.ΓSpecIso (CommRingCat.of A)).commRingCatIsoToRingEquiv.symm _ a).symm
-  change Spec.map (subschemeQuotientEquiv A W J hW).toCommRingCatIso.inv ≫
+  show Spec.map (subschemeQuotientEquiv A W J hW).toCommRingCatIso.inv ≫
     (W.subschemeCover.f V ≫ W.subschemeι) = _
   exact (congrArg (Spec.map (subschemeQuotientEquiv A W J hW).toCommRingCatIso.inv ≫ ·) step).trans
     tail
@@ -318,24 +318,24 @@ def adicCompletionRingEquivCongr {R S : Type*} [CommRing R] [CommRing S] (e : R 
         (q n (Ideal.Quotient.mk (I ^ n • ⊤ : Ideal R) r))
     rw [AdicCompletion.transitionMap_ideal_mk, q_mk, q_mk, AdicCompletion.transitionMap_ideal_mk]
   let toMap (x : AdicCompletion I R) : AdicCompletion (I.map e) S :=
-    ⟨fun n => q n (x.val n), by
+    ⟨fun n => q n (x.1 n), by
       intro m n hmn
-      change AdicCompletion.transitionMap (I.map e) S hmn (q n (x.val n)) = q m (x.val m)
-      rw [← x.property hmn]
-      exact (hcompat m n hmn (x.val n)).symm⟩
+      change AdicCompletion.transitionMap (I.map e) S hmn (q n (x.1 n)) = q m (x.1 m)
+      rw [← x.2 hmn]
+      exact (hcompat m n hmn (x.1 n)).symm⟩
   let invMap (y : AdicCompletion (I.map e) S) : AdicCompletion I R :=
-    ⟨fun n => (q n).symm (y.val n), by
+    ⟨fun n => (q n).symm (y.1 n), by
       intro m n hmn
-      change AdicCompletion.transitionMap I R hmn ((q n).symm (y.val n)) = (q m).symm (y.val m)
+      change AdicCompletion.transitionMap I R hmn ((q n).symm (y.1 n)) = (q m).symm (y.1 m)
       apply (q m).injective
       rw [hcompat]
-      simpa using y.property hmn⟩
+      simpa using y.2 hmn⟩
   exact
     { toFun := toMap, invFun := invMap
-      left_inv := fun x => AdicCompletion.ext fun n => (q n).symm_apply_apply (x.val n)
-      right_inv := fun y => AdicCompletion.ext fun n => (q n).apply_symm_apply (y.val n)
-      map_mul' := fun x y => AdicCompletion.ext fun n => map_mul (q n) (x.val n) (y.val n)
-      map_add' := fun x y => AdicCompletion.ext fun n => map_add (q n) (x.val n) (y.val n) }
+      left_inv := fun x => AdicCompletion.ext fun n => (q n).symm_apply_apply (x.1 n)
+      right_inv := fun y => AdicCompletion.ext fun n => (q n).apply_symm_apply (y.1 n)
+      map_mul' := fun x y => AdicCompletion.ext fun n => map_mul (q n) (x.1 n) (y.1 n)
+      map_add' := fun x y => AdicCompletion.ext fun n => map_add (q n) (x.1 n) (y.1 n) }
 
 /-- A property of the dimensions of the associated quotients of a ring transfers along a ring
 equivalence. -/
@@ -444,7 +444,7 @@ theorem forall_quotientPrime_iff (A : Type u) [CommRing A] (I p : Ideal A)
       (h ⟨_, this⟩ (by simpa only [PrimeSpectrum.comap, Ideal.comap_map_mk hpq] using hq))
   · let q := PrimeSpectrum.comap (Ideal.Quotient.mk p) z
     have hpq : p ≤ q.asIdeal := fun a ha => by
-      change Ideal.Quotient.mk p a ∈ z.asIdeal
+      show Ideal.Quotient.mk p a ∈ z.asIdeal
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr ha]
       exact z.asIdeal.zero_mem
     have heq : q.asIdeal.map (Ideal.Quotient.mk p) = z.asIdeal :=
@@ -516,7 +516,7 @@ theorem one_le_ringKrullDim_quotient_adicCompletion_localization (A : Type u) [C
         (Localization.AtPrime z.asIdeal)) r) :
     1 ≤ ringKrullDim (AdicCompletion (maximalIdeal (Localization.AtPrime z.asIdeal))
       (Localization.AtPrime z.asIdeal) ⧸ r) := by
-  obtain ⟨a, haI, hap⟩ := IsConcreteLE.not_le_iff_exists.mp hpI
+  obtain ⟨a, haI, hap⟩ := SetLike.not_le_iff_exists.mp hpI
   let B := Localization.AtPrime z.asIdeal
   let b := Ideal.Quotient.mk p.asIdeal a
   have hbl : algebraMap (A ⧸ p.asIdeal) B b ≠ 0 := fun h =>
@@ -548,7 +548,7 @@ theorem isAssociatedPoint_tilde_iff (A : Type u) [CommRing A] [IsNoetherianRing 
   let f : M ≃+ Γ(G, ⊤) := (tilde.isoTop (R := CommRingCat.of A) M).toLinearEquiv.toAddEquiv
   have hf : ∀ r m, f (r • m) = e r • f m := by
     intro r m
-    change (tilde.isoTop (R := CommRingCat.of A) M).hom (r • m) = _
+    show (tilde.isoTop (R := CommRingCat.of A) M).hom (r • m) = _
     rw [map_smul]
     exact Scheme.Modules.smul_Spec_def r (f m)
   have h := isAssociatedPrimeStacks_iff_of_semilinear e f hf (p := p.asIdeal)

@@ -146,7 +146,7 @@ theorem tensorCompat_of_readings {CX CY DU DV : Type*} [Category CX] [Category C
   have hKF2' := congrArg E.map hKF2
   simp only [Functor.map_comp] at hKF2'
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Functor.map_comp, Category.assoc,
-    Iso.inv_hom_id_map_assoc]
+    Iso.map_inv_hom_id_assoc]
   rw [reassoc_of% h3, hf3, ← reassoc_of% hKF1, reassoc_of% hb, ← reassoc_of% hpV,
     reassoc_of% hcMN]
   simp only [Functor.map_comp, Category.assoc]
@@ -319,7 +319,7 @@ theorem transport_refl_hom {C D : Type*} [Category C] [Category D] (T : D ⥤ D 
 /-- Stacks 03EL for a morphism of algebraic spaces, transported along the identity, is Stacks
 03EL. -/
 theorem pullbackTensorIsoTransport_refl_hom_space {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (G G' : Modules.{u, u} B S hS Y.obj Y.property) :
+    (G G' : Modules.{u, u} B S hS Y.1 Y.2) :
     (Stacks.SheafOfModules.pullbackTensorIsoTransport (smallEtaleRingedToposModulesHom B S hS f)
           (Iso.refl _) G G').hom =
       ((Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS f)).app

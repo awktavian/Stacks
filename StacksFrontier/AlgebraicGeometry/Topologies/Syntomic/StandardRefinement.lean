@@ -80,7 +80,7 @@ public lemma standardSyntomic_of_sourceIso {X X' S : Scheme.{u}} [IsAffine X]
     (heq : e.hom ≫ g = f) (hf : IsStandardSyntomic f) :
     IsStandardSyntomic g := by
   have : IsIso e.hom.appTop := by
-    change IsIso (e.hom.app ⊤)
+    show IsIso (e.hom.app ⊤)
     infer_instance
   let α : Γ(X', ⊤) ≃+* Γ(X, ⊤) := RingEquiv.ofBijective e.hom.appTop.hom
     ((ConcreteCategory.isIso_iff_bijective _).mp inferInstance)
@@ -94,11 +94,11 @@ public lemma standardSyntomic_of_sourceIso {X X' S : Scheme.{u}} [IsAffine X]
     { α.symm with
       commutes' := fun r => by
         apply α.injective
-        change α (α.symm (f.appTop.hom r)) = α (g.appTop.hom r)
+        show α (α.symm (f.appTop.hom r)) = α (g.appTop.hom r)
         rw [α.apply_symm_apply]
         exact (congrArg (fun k => k r) hmap).symm }
   let : Algebra.IsRelativeGlobalCompleteIntersection Γ(S, ⊤) Γ(X, ⊤) := hf
-  change Algebra.IsRelativeGlobalCompleteIntersection Γ(S, ⊤) Γ(X', ⊤)
+  show Algebra.IsRelativeGlobalCompleteIntersection Γ(S, ⊤) Γ(X', ⊤)
   exact Algebra.IsRelativeGlobalCompleteIntersection.of_algEquiv ea
 
 /-- Being a relative global complete intersection is invariant under replacing the base ring by
@@ -136,19 +136,19 @@ private lemma standardSyntomic_from_resLE {X T : Scheme.{u}} [IsAffine T]
     (⊤ : T.Opens).topIso.commRingCatIsoToRingEquiv
   have hbase : f₀.appTop.hom = f'.appTop.hom.comp β.toRingHom := by
     have hcomp : f'.appTop.hom = f₀.appTop.hom.comp T.topIso.hom.appTop.hom := by
-      change (f₀ ≫ T.topIso.hom).appTop.hom = _
+      show (f₀ ≫ T.topIso.hom).appTop.hom = _
       rw [Scheme.Hom.comp_appTop]
       rfl
     have htop : T.topIso.hom.appTop = (⊤ : T.Opens).topIso.inv := rfl
     have hT : T.topIso.hom.appTop.hom.comp β.toRingHom = RingHom.id _ := by
       rw [htop]
-      change β.symm.toRingHom.comp β.toRingHom = RingHom.id _
+      show β.symm.toRingHom.comp β.toRingHom = RingHom.id _
       ext x
       exact β.symm_apply_apply x
     rw [hcomp, RingHom.comp_assoc, hT, RingHom.comp_id]
   have hfstd : IsStandardSyntomic f' := by
     let : Algebra Γ(T, ⊤) Γ(W.toScheme, ⊤) := f'.appTop.hom.toAlgebra
-    change Algebra.IsRelativeGlobalCompleteIntersection Γ(T, ⊤) Γ(W.toScheme, ⊤)
+    show Algebra.IsRelativeGlobalCompleteIntersection Γ(T, ⊤) Γ(W.toScheme, ⊤)
     exact relativeGCI_of_baseRingEquiv β f₀.appTop.hom f'.appTop.hom hbase hstd
   have heq : hW.isoSpec.hom ≫ (hW.fromSpec ≫ f) = f' := by
     dsimp [f₀, f']
@@ -176,8 +176,8 @@ public theorem exists_finite_affine_standardSyntomic_refinement
   let data (t : T) :=
     ((syntomicAt_tfae (U.f (i t)) (y t)
       ⟨⊤, isAffineOpen_top T⟩ (by simp)).out 1 2).mp (hU.1 (i t) (y t))
-  let W (t : T) : (U.X (i t)).Opens := (data t).choose.val
-  let hW (t : T) : IsAffineOpen (W t) := (data t).choose.property
+  let W (t : T) : (U.X (i t)).Opens := (data t).choose.1
+  let hW (t : T) : IsAffineOpen (W t) := (data t).choose.2
   let hxW (t : T) : y t ∈ W t := (data t).choose_spec.1
   let hWT (t : T) : W t ≤ (U.f (i t)) ⁻¹ᵁ (⊤ : T.Opens) := (data t).choose_spec.2.1
   let : ∀ t : T, IsAffine (W t).toScheme := hW
@@ -199,30 +199,30 @@ public theorem exists_finite_affine_standardSyntomic_refinement
     exact ⟨y t, hxW t, hy t⟩
   obtain ⟨s, hsU⟩ := CompactSpace.elim_nhds_subcover
     (fun t : T => Set.range (g t)) (fun t => (hopen t).mem_nhds (hmem t))
-  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.val) := by
+  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.1) := by
     intro t
     have ht : t ∈ (⊤ : Set T) := trivial
     rw [← hsU, Set.mem_iUnion] at ht
     rcases ht with ⟨q, _, ⟨hq, rfl⟩, hqt⟩
     exact ⟨⟨q, hq⟩, hqt⟩
-  have hstdg (q : s) : IsStandardSyntomic (g q.val) :=
-    standardSyntomic_from_resLE (U.f (i q.val)) (W q.val) (hW q.val) (hWT q.val) (hstd q.val)
+  have hstdg (q : s) : IsStandardSyntomic (g q.1) :=
+    standardSyntomic_from_resLE (U.f (i q.1)) (W q.1) (hW q.1) (hWT q.1) (hstd q.1)
   let V : T.AffineCover.{u} (@Syntomic.{u}) :=
     { I₀ := s
-      X q := Γ(U.X (i q.val), W q.val)
-      f q := g q.val
+      X q := Γ(U.X (i q.1), W q.1)
+      f q := g q.1
       idx t := (hs t).choose
       covers t := (hs t).choose_spec
       map_prop q := syntomic_of_standardSyntomic (hstdg q) }
   let refinement : V.cover.toPreZeroHypercover.Hom U :=
-    { s₀ q := i q.val
-      h₀ q := (hW q.val).fromSpec
+    { s₀ q := i q.1
+      h₀ q := (hW q.1).fromSpec
       w₀ q := rfl }
   refine ⟨V, refinement, ?_, ?_, ?_⟩
   · dsimp [V]
     infer_instance
   · exact hstdg
   · intro q
-    exact (inferInstance : IsOpenImmersion (hW q.val).fromSpec)
+    exact (inferInstance : IsOpenImmersion (hW q.1).fromSpec)
 
 end AlgebraicGeometry

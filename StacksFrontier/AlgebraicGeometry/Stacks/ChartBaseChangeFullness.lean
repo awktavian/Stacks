@@ -6,8 +6,8 @@ public import StacksFrontier.AlgebraicGeometry.Stacks.WellNighAffineChart
 /-!
 # Full faithfulness of `h` on the chart (proof of Stacks 0DUQ)
 
-In the setting of `StacksFrontier.AlgebraicGeometry.Stacks.ChartBaseChangeCartesian`, let `V` and
-`V'` represent the self-intersections `R = U ×_𝒳 U` and `R' = W ×_{𝒳'} W` of the charts, with the
+In the setting of `StacksFrontier.AlgebraicGeometry.Stacks.ChartBaseChangeCartesian`, let `V` and `V'`
+represent the self-intersections `R = U ×_𝒳 U` and `R' = W ×_{𝒳'} W` of the charts, with the
 source square `R' = R ×_{s, U} W` cartesian, and suppose `W = M' ×_M U`. Then two points `w₁, w₂`
 of `W` over `T` with one image in `M'` have the property that every vertical morphism
 `h(x' w₁) ⟶ h(x' w₂)` is the image of a vertical morphism `x' w₁ ⟶ x' w₂`.
@@ -70,7 +70,7 @@ theorem exists_preimage_of_relation (fU : W ⟶ U)
     (q : U ⟶ M) (q' : W ⟶ M')
     (hq' : BasedFunctor.comp (chart' h x eK).hom f'.hom =
       BasedFunctor.comp (sliceElementsComparison B S hS W)
-        (associatedMap B S hS (yoneda.map q')).val.hom)
+        (associatedMap B S hS (yoneda.map q')).1.hom)
     (hH2 : IsPullback (yoneda.map fU) (yoneda.map q') (yoneda.map q) (yoneda.map gM))
     {V V' : BigFppfOver B S hS}
     (eR : StacksRepresentableCFG.EquivalenceOver (rel x).val.p
@@ -188,10 +188,10 @@ theorem exists_preimage_of_relation (fU : W ⟶ U)
       ((congrArg (fun m => m.app (op T) ρ') hfV).symm.trans hρ'₁))
   let θ := PresheafOfCategories.fiberIsoOfSectionOfObj_eq eR _ (rfl : (rel x).val.p.obj r = T)
     hfVr
-  have hθ : (rel x).val.p.IsHomLift (𝟙 T) θ.hom.val := θ.hom.property
-  have hθa := isHomLift_a θ.hom.val (𝟙 T) (hφ := hθ)
-  have hθb := isHomLift_b θ.hom.val (𝟙 T) (hφ := hθ)
-  have hθw := θ.hom.val.w
+  have hθ : (rel x).val.p.IsHomLift (𝟙 T) θ.hom.1 := θ.hom.2
+  have hθa := isHomLift_a θ.hom.1 (𝟙 T) (hφ := hθ)
+  have hθb := isHomLift_b θ.hom.1 (𝟙 T) (hφ := hθ)
+  have hθw := θ.hom.1.w
   clear_value θ
   obtain ⟨b', ⟨a₁l, ⟨⟨⟩⟩, a₁h⟩, ⟨a₂l, ⟨⟨⟩⟩, a₂h⟩, ha₁, ha₂, ψ₀, hψ₀⟩ := r'
   change b' = T at hr'
@@ -233,7 +233,7 @@ theorem exists_preimage_of_relation (fU : W ⟶ U)
   have hθb' := Functor.hom_unique_of_isFiberedInSetoids
     (q := (schemeStack.{u, w} B S hS U).val.val.p) (𝟙 T) _ _ hθb
     (isHomLift_id_of_obj_eq _ (hy a₂h))
-  exact ⟨ψ₀.hom, hψ₀, (algebra₁₀ _ θ.hom.val.a θ.hom.val.b hθa' hθb' (K.obj (Over.mk a₁h)).iso
+  exact ⟨ψ₀.hom, hψ₀, (algebra₁₀ _ θ.hom.1.a θ.hom.1.b hθa' hθb' (K.obj (Over.mk a₁h)).iso
     (K.obj (Over.mk a₂h)).iso αi.hom ((CatFiberedInGroupoids.homFunctor h.hom).map ψ₀.hom)
     hθw).symm.trans hαi⟩
 

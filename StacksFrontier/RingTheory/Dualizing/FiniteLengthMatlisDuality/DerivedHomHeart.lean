@@ -145,7 +145,7 @@ lemma finiteCohomology_single
     have hf : Function.Surjective f := by
       intro x
       refine ⟨ModuleCat.homEquiv e.hom x, ?_⟩
-      change e.inv (e.hom x) = x
+      show e.inv (e.hom x) = x
       exact congrArg (fun g : H ⟶ H => g x) e.hom_inv_id
     exact Module.Finite.of_surjective f hf
   · let : ((DerivedCategory.Plus.singleFunctor (ModuleCat.{max v u} A) 0).obj M).IsGE
@@ -163,7 +163,7 @@ lemma finiteCohomology_single
       have hh := congrArg (fun f : N ⟶ N => f x) (hz.eq_of_tgt (0 : N ⟶ N) (𝟙 N))
       simpa using hh.symm
     have htop : (⊤ : Submodule A N) = ⊥ := by ext x; simp [hzero x]
-    change Module.Finite A N
+    show Module.Finite A N
     exact Module.Finite.of_fg_top (htop.symm ▸ Submodule.fg_bot)
 
 private lemma simple_module_linearEquiv_residueField
@@ -202,8 +202,9 @@ private lemma finiteLength_annihilated_by_maximalIdeal_power
       (IsLocalRing.maximalIdeal A ^ (n + 1)) • ⊤ at hs
     simpa [N, pow_succ, smul_smul, mul_comm] using hs.le
   have hNbot : N = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson
-      (IsLocalRing.maximalIdeal A) N hNfg hNle (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
+    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
+      (IsLocalRing.maximalIdeal A) N hNfg hNle (by
+        rw [IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal A) bot_ne_top])
   refine ⟨n, ?_⟩
   rw [← Submodule.annihilator_top]
   exact Submodule.le_annihilator_iff.mpr hNbot
@@ -222,7 +223,7 @@ private lemma finiteLength_supportDim_le_zero
     have hmle : IsLocalRing.maximalIdeal A ≤ p.asIdeal :=
       Ideal.IsPrime.le_of_pow_le hpow
     have hpeq : p.asIdeal = IsLocalRing.maximalIdeal A :=
-      le_antisymm (IsLocalRing.le_maximalIdeal p.isPrime.ne_top) hmle
+      le_antisymm (IsLocalRing.le_maximalIdeal p.2.ne_top) hmle
     exact Set.mem_singleton_iff.mpr (PrimeSpectrum.ext hpeq)
   by_cases htriv : Subsingleton M
   · rw [Module.supportDim_eq_bot_of_subsingleton]
@@ -265,7 +266,7 @@ private lemma annihilator_le_ext_annihilator
       ext m
       simp [LinearMap.lsmul_apply]
     rw [hcat, Functor.map_smul, CategoryTheory.Functor.map_id]
-  change a • (x : S ⟶ K⟦i⟧) = 0
+  show a • (x : S ⟶ K⟦i⟧) = 0
   calc
     a • x = (a • 𝟙 S) ≫ x := by simp
     _ = (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map
@@ -317,10 +318,10 @@ lemma supportDim_le_of_support_subset
     [AddCommGroup N] [Module A N]
     (h : Module.support A M ⊆ Module.support A N) :
     Module.supportDim A M ≤ Module.supportDim A N := by
-  change Order.krullDim (Module.support A M) ≤
+  show Order.krullDim (Module.support A M) ≤
     Order.krullDim (Module.support A N)
   exact Order.krullDim_le_of_strictMono
-    (fun p : Module.support A M => ⟨p.val, h p.property⟩) fun _ _ => id
+    (fun p : Module.support A M => ⟨p.1, h p.2⟩) fun _ _ => id
 
 private lemma finiteLength_ext_of_finiteLength
     (A : Type u) [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
@@ -785,7 +786,7 @@ private lemma maximalIdeal_power_quotient_isArtinianRing
     rw [← IsLocalRing.map_maximalIdeal_of_surjective
       (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective,
       ← Ideal.map_pow]
-    change Ideal.map (Ideal.Quotient.mk I) (IsLocalRing.maximalIdeal A ^ (n + 1)) = ⊥
+    show Ideal.map (Ideal.Quotient.mk I) (IsLocalRing.maximalIdeal A ^ (n + 1)) = ⊥
     rw [Ideal.map_eq_bot_iff_le_ker, Ideal.mk_ker]
   exact (isArtinianRing_iff_isNilpotent_maximalIdeal (A ⧸ I)).mpr hnil
 
@@ -797,13 +798,13 @@ private lemma finiteLength_over_artinian_quotient
     let hT : Module.IsTorsionBySet A M
       ((I : Ideal A) : Set A) := by
       intro x a
-      exact Module.mem_annihilator.mp (hI a.property) x
+      exact Module.mem_annihilator.mp (hI a.2) x
     letI := hT.module
     IsFiniteLength (A ⧸ I) M := by
   let hT : Module.IsTorsionBySet A M
     ((I : Ideal A) : Set A) := by
     intro x a
-    exact Module.mem_annihilator.mp (hI a.property) x
+    exact Module.mem_annihilator.mp (hI a.2) x
   let := hT.module
   let : IsScalarTower A (A ⧸ I) M := hT.isScalarTower
   let : IsNoetherian A M := isNoetherian_of_isFiniteLength hM

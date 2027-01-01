@@ -141,7 +141,7 @@ def toLimModule : M ⟶ limModule (a := a) (f := f) M :=
 `U` determined by `m mod fⁿM`. -/
 @[simp]
 theorem toLimModule_apply_level (m : M) (n : ℕ) :
-    (toLimModule (a := a) (f := f) M m).val n =
+    (toLimModule (a := a) (f := f) M m).1 n =
       moduleSectionsMk (Quot f M n) (complOpen A a) (quotMk f M n m) := rfl
 
 /-- A multiple of `z` dies in `N / im(M ⟶ N)` exactly when it lies in the image of `M`. -/
@@ -158,7 +158,6 @@ include hf
 
 /-! ### Divisibility of the kernel and the cokernel of `M ⟶ N` -/
 
-omit [IsNoetherianRing A] [Module.Finite A (M : Type u)] in
 /-- **The kernel of `M ⟶ N` is divisible by `f` up to powers of any `g ∈ 𝔞`.** -/
 theorem exists_pow_smul_eq_smul_of_toLimModule_eq_zero {g : A} (hg : g ∈ a) (m : M)
     (hm : toLimModule (a := a) (f := f) M m = 0) :
@@ -176,12 +175,11 @@ theorem exists_pow_smul_eq_smul_of_toLimModule_eq_zero {g : A} (hg : g ∈ a) (m
   rw [pow_one] at hm'
   refine ⟨k, m', ?_, hm'.symm⟩
   refine isSMulRegular_formalLimit f M (complOpen A a) hf ?_
-  change f • (toFormalLimit f M (complOpen A a)) m' = f • 0
+  show f • (toFormalLimit f M (complOpen A a)) m' = f • 0
   rw [smul_zero, ← map_smul, hm', map_smul]
-  change g ^ k • (toLimModule (a := a) (f := f) M m) = 0
+  show g ^ k • (toLimModule (a := a) (f := f) M m) = 0
   rw [hm, smul_zero]
 
-omit [IsNoetherianRing A] [Module.Finite A (M : Type u)] in
 /-- **The cokernel of `M ⟶ N` is divisible by `f` up to powers of any `g ∈ 𝔞`.** -/
 theorem exists_pow_smul_eq_add_smul {r : ℕ} (gs : Fin r → A) (hgs : Ideal.span (Set.range gs) = a)
     {g : A} (hg : g ∈ a) (z : formalLimit f M (complOpen A a)) :
@@ -190,18 +188,18 @@ theorem exists_pow_smul_eq_add_smul {r : ℕ} (gs : Fin r → A) (hgs : Ideal.sp
   have hgU : (basicOpen g : Opens (PrimeSpectrum.Top A)) ≤ complOpen A a :=
     basicOpen_le_complOpen hg
   obtain ⟨k₀, q, hq⟩ := exists_pow_smul_eq_moduleSectionsMk (Quot f M 1) g
-    (moduleSectionsRestrict (Quot f M 1) hgU (z.val 1))
+    (moduleSectionsRestrict (Quot f M 1) hgU (z.1 1))
   obtain ⟨m, rfl⟩ := quotMk_surjective f M 1 q
   set w : formalLimit f M (complOpen A a) :=
     g ^ k₀ • z - toLimModule (a := a) (f := f) M m with hw
-  have hwres : moduleSectionsRestrict (Quot f M 1) hgU (w.val 1) = 0 := by
-    have h1 : w.val 1 = g ^ k₀ • z.val 1 -
+  have hwres : moduleSectionsRestrict (Quot f M 1) hgU (w.1 1) = 0 := by
+    have h1 : w.1 1 = g ^ k₀ • z.1 1 -
         moduleSectionsMk (Quot f M 1) (complOpen A a) (quotMk f M 1 m) := rfl
     rw [h1, map_sub, map_smul, hq,
       moduleSectionsRestrict_moduleSectionsMk (M := Quot f M 1) hgU (quotMk f M 1 m), sub_self]
   obtain ⟨l, hl⟩ := exists_pow_smul_eq_zero_of_restrict_basicOpen_eq_zero gs
-    (complementZeroLocus_eq_iSup_basicOpen gs a hgs) hgU (w.val 1) hwres
-  have hlevel : ((g ^ l • w : formalLimit f M (complOpen A a))).val 1 = 0 := hl
+    (complementZeroLocus_eq_iSup_basicOpen gs a hgs) hgU (w.1 1) hwres
+  have hlevel : ((g ^ l • w : formalLimit f M (complOpen A a))).1 1 = 0 := hl
   obtain ⟨z', hz'⟩ := exists_smul_eq_of_level_one_eq_zero f M (complOpen A a) hf
     (g ^ l • w) hlevel
   refine ⟨l + k₀, g ^ l • m, z', ?_⟩
@@ -213,7 +211,6 @@ theorem exists_pow_smul_eq_add_smul {r : ℕ} (gs : Fin r → A) (hgs : Ideal.sp
   abel
 
 
-omit [IsNoetherianRing A] [Module.Finite A (M : Type u)] in
 /-- **Iterating the cokernel divisibility.** -/
 theorem exists_pow_smul_eq_add_pow_smul {r : ℕ} (gs : Fin r → A)
     (hgs : Ideal.span (Set.range gs) = a) {g : A} (hg : g ∈ a) (n : ℕ) :
@@ -247,7 +244,7 @@ theorem exists_notMem_smul_eq_zero_of_toLimModule_eq_zero {g : A} (hg : g ∈ a)
     {p : PrimeSpectrum A} (hfp : f ∈ p.asIdeal) (hgp : g ∉ p.asIdeal) (m : M)
     (hm : toLimModule (a := a) (f := f) M m = 0) :
     ∃ c ∈ p.asIdeal.primeCompl, c • m = 0 := by
-  have : p.asIdeal.IsPrime := p.isPrime
+  have : p.asIdeal.IsPrime := p.2
   have hdiv : ∀ w ∈ LinearMap.ker (toLimModule (a := a) (f := f) M).hom,
       ∃ w' ∈ LinearMap.ker (toLimModule (a := a) (f := f) M).hom, ∃ g' : A,
         g' ∉ p.asIdeal ∧ f • w' = g' • w := by
@@ -255,13 +252,12 @@ theorem exists_notMem_smul_eq_zero_of_toLimModule_eq_zero {g : A} (hg : g ∈ a)
     obtain ⟨k, w', hw', hk⟩ := exists_pow_smul_eq_smul_of_toLimModule_eq_zero M hf hg w
       (LinearMap.mem_ker.1 hw)
     exact ⟨w', LinearMap.mem_ker.2 hw', g ^ k,
-      fun hmem ↦ hgp (p.isPrime.mem_of_pow_mem k hmem), hk.symm⟩
+      fun hmem ↦ hgp (p.2.mem_of_pow_mem k hmem), hk.symm⟩
   obtain ⟨c, hc, hcm⟩ :=
     Stacks.AlgebraicGeometry.CodimensionOneObstruction.exists_notMem_smul_eq_zero_of_mem
       (LinearMap.ker (toLimModule (a := a) (f := f) M).hom) hfp hdiv (LinearMap.mem_ker.2 hm)
   exact ⟨c, hc, hcm⟩
 
-omit [IsNoetherianRing A] [Module.Finite A (M : Type u)] in
 /-- Let `g ∈ 𝔞` and let `p` be a prime with `f ∈ p` and `g ∉ p`. If `N` is a finite module, then
 every element of `N` has a multiple by some element outside `p` in the image of `M ⟶ N`. -/
 theorem exists_notMem_smul_mem_range {r : ℕ} (gs : Fin r → A)
@@ -270,7 +266,7 @@ theorem exists_notMem_smul_mem_range {r : ℕ} (gs : Fin r → A)
     [Module.Finite A (formalLimit f M (complOpen A a))]
     (z : formalLimit f M (complOpen A a)) :
     ∃ c ∈ p.asIdeal.primeCompl, ∃ m : M, c • z = toLimModule (a := a) (f := f) M m := by
-  have : p.asIdeal.IsPrime := p.isPrime
+  have : p.asIdeal.IsPrime := p.2
   set Rng := LinearMap.range (toLimModule (a := a) (f := f) M).hom
   have hdiv : ∀ w : (formalLimit f M (complOpen A a) ⧸ Rng),
       ∃ w' : (formalLimit f M (complOpen A a) ⧸ Rng), ∃ g' : A, g' ∉ p.asIdeal ∧
@@ -278,7 +274,7 @@ theorem exists_notMem_smul_mem_range {r : ℕ} (gs : Fin r → A)
     intro w
     obtain ⟨y, rfl⟩ := Rng.mkQ_surjective w
     obtain ⟨k, m, z', hk⟩ := exists_pow_smul_eq_add_smul M hf gs hgs hg y
-    refine ⟨Rng.mkQ z', g ^ k, fun hmem ↦ hgp (p.isPrime.mem_of_pow_mem k hmem), ?_⟩
+    refine ⟨Rng.mkQ z', g ^ k, fun hmem ↦ hgp (p.2.mem_of_pow_mem k hmem), ?_⟩
     have h2 : Rng.mkQ (g ^ k • y) =
         Rng.mkQ ((toLimModule (a := a) (f := f) M) m + f • z') := by rw [hk]
     rw [map_add, map_smul, map_smul,
@@ -374,7 +370,7 @@ theorem exists_localIso_nbhd {r : ℕ} (gs : Fin r → A) (hgs : Ideal.span (Set
       obtain ⟨c, hc, hcm⟩ := h ⟨m, LinearMap.mem_ker.2 hm⟩
       exact ⟨c, hc, congrArg Subtype.val hcm⟩
     · intro h w
-      obtain ⟨c, hc, hcw⟩ := h w.val (LinearMap.mem_ker.1 w.property)
+      obtain ⟨c, hc, hcw⟩ := h w.1 (LinearMap.mem_ker.1 w.2)
       exact ⟨c, hc, Subtype.ext hcw⟩
   have hCmem : ∀ p : PrimeSpectrum A,
       p ∉ Module.support A (formalLimit f M (complOpen A a) ⧸ Rng) ↔
@@ -411,7 +407,7 @@ theorem exists_localIso_nbhd {r : ℕ} (gs : Fin r → A) (hgs : Ideal.span (Set
   rw [hZ] at hpZ
   exact ⟨(hKmem p).1 fun h ↦ hpZ (Or.inl h), (hCmem p).1 fun h ↦ hpZ (Or.inr h)⟩
 
-omit [IsNoetherianRing A] [Module.Finite A (M : Type u)] in
+include hf in
 /-- On a neighbourhood as above, the maps on the quotients are also locally bijective, so they
 induce bijections on sections. -/
 theorem bijective_moduleSectionsMap_quotMap {V : Opens (PrimeSpectrum.Top A)}
@@ -438,14 +434,12 @@ def limConst (n : ℕ) : formalLimit f M (complOpen A a) →ₗ[A]
   (moduleSectionsMk (Quot f (limModule (a := a) (f := f) M) n) (complOpen A a)).comp
     (quotMk f (limModule (a := a) (f := f) M) n).hom
 
-omit [IsNoetherianRing A] [Module.Finite A (M : Type u)] in
 /-- `limPush M n x` is the image of the level-`n` component of `x` under `M/fⁿM ⟶ N/fⁿN`. -/
 theorem limPush_apply (n : ℕ) (x : formalLimit f M (complOpen A a)) :
     limPush M n x =
-      moduleSectionsMap (quotMap f (toLimModule (a := a) (f := f) M) n) (complOpen A a) (x.val n) :=
+      moduleSectionsMap (quotMap f (toLimModule (a := a) (f := f) M) n) (complOpen A a) (x.1 n) :=
   rfl
 
-omit [IsNoetherianRing A] [Module.Finite A (M : Type u)] in
 /-- `limConst M n x` is the constant section determined by `x mod fⁿN`. -/
 theorem limConst_apply (n : ℕ) (x : formalLimit f M (complOpen A a)) :
     limConst M n x =
@@ -453,7 +447,6 @@ theorem limConst_apply (n : ℕ) (x : formalLimit f M (complOpen A a)) :
         (quotMk f (limModule (a := a) (f := f) M) n x) :=
   rfl
 
-omit [IsNoetherianRing A] [Module.Finite A (M : Type u)] in
 /-- The two maps agree on the image of `M`, by the very definition of `M ⟶ N`. -/
 theorem limPush_toLimModule (n : ℕ) (m : M) :
     limPush M n ((toLimModule (a := a) (f := f) M) m) =
@@ -461,19 +454,16 @@ theorem limPush_toLimModule (n : ℕ) (m : M) :
   rw [limPush_apply, limConst_apply, toLimModule_apply_level, moduleSectionsMap_moduleSectionsMk]
   rfl
 
-omit [IsNoetherianRing A] [Module.Finite A (M : Type u)] in
 /-- The values of `limPush M n` are killed by `fⁿ`. -/
 theorem pow_smul_limPush (n : ℕ) (z : formalLimit f M (complOpen A a)) :
     f ^ n • limPush M n z = 0 :=
   pow_smul_level_eq_zero f (limModule (a := a) (f := f) M) (complOpen A a) n _
 
-omit [IsNoetherianRing A] [Module.Finite A (M : Type u)] in
 /-- The values of `limConst M n` are killed by `fⁿ`. -/
 theorem pow_smul_limConst (n : ℕ) (z : formalLimit f M (complOpen A a)) :
     f ^ n • limConst M n z = 0 :=
   pow_smul_level_eq_zero f (limModule (a := a) (f := f) M) (complOpen A a) n _
 
-omit [IsNoetherianRing A] [Module.Finite A (M : Type u)] in
 include hf in
 /-- **The key compatibility.** The level-`n` component of an element `x` of
 `N = lim Γ(U, (M/fⁿM)~)`, pushed forward to the sections of `(N/fⁿN)~`, is the constant section
@@ -488,7 +478,7 @@ theorem limPush_eq_limConst {r : ℕ} (gs : Fin r → A) (hgs : Ideal.span (Set.
   have hcov : (complOpen A a : Opens (PrimeSpectrum.Top A)) = ⨆ i, basicOpen (gs i) :=
     complementZeroLocus_eq_iSup_basicOpen gs a hgs
   refine ext_moduleSections fun pt ↦ ?_
-  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hcov.le pt.property)
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hcov.le pt.2)
   have hgi : gs i ∈ a := by
     rw [← hgs]
     exact Ideal.subset_span ⟨i, rfl⟩
@@ -501,7 +491,7 @@ theorem limPush_eq_limConst {r : ℕ} (gs : Fin r → A) (hgs : Ideal.span (Set.
       pow_smul_limPush M n z', pow_smul_limConst M n z', add_zero, add_zero]
     exact limPush_toLimModule M n m
   exact smul_injective_localizedModule (Quot f (limModule (a := a) (f := f) M) n)
-    (g := (gs i) ^ k) (fun hmem ↦ hi (pt.val.isPrime.mem_of_pow_mem k hmem))
+    (g := (gs i) ^ k) (fun hmem ↦ hi (pt.1.2.mem_of_pow_mem k hmem))
     (congrFun (congrArg Subtype.val hsm) pt)
 
 /-! ### The theorem -/
@@ -532,11 +522,11 @@ theorem bijective_formalComparison_of_finite {r : ℕ} (gs : Fin r → A)
       rw [restrict_extendQuot, map_zero] at h1
       exact h1
     have hvan : ∀ (p : PrimeSpectrum A) (hp : p ∈ complOpen A a), f ∈ p.asIdeal →
-        ∀ hpW : p ∈ W.carrier, s.val ⟨p, hpW⟩ = 0 := by
+        ∀ hpW : p ∈ W.carrier, s.1 ⟨p, hpW⟩ = 0 := by
       intro p hp hfp hpW
       obtain ⟨m, t, hmt⟩ : ∃ (m : M) (t : p.asIdeal.primeCompl),
-          s.val ⟨p, hpW⟩ = LocalizedModule.mk m t := by
-        induction (s.val ⟨p, hpW⟩) using LocalizedModule.induction_on with
+          s.1 ⟨p, hpW⟩ = LocalizedModule.mk m t := by
+        induction (s.1 ⟨p, hpW⟩) using LocalizedModule.induction_on with
         | _ m t => exact ⟨m, t, rfl⟩
       have hpow : ∀ n : ℕ, ∃ c ∈ p.asIdeal.primeCompl, c • m ∈ powSmul f M n := by
         intro n
@@ -545,7 +535,7 @@ theorem bijective_formalComparison_of_finite {r : ℕ} (gs : Fin r → A)
           exact congrFun (congrArg Subtype.val (hred n)) ⟨p, hpW⟩
         rw [locMap_mk, localizedModule_mk_eq_zero_iff] at hz
         obtain ⟨c, hc⟩ := hz
-        refine ⟨(c : A), c.property, ?_⟩
+        refine ⟨(c : A), c.2, ?_⟩
         rw [← map_smul] at hc
         exact (quotMk_eq_zero_iff f M).1 hc
       obtain ⟨c, hc, hcm⟩ :=
@@ -570,7 +560,7 @@ theorem bijective_formalComparison_of_finite {r : ℕ} (gs : Fin r → A)
     rw [nbhdComparison_apply]
     refine extendQuot_injective_aux A a f M V n ?_
     rw [restrict_extendQuot]
-    refine (bijective_moduleSectionsMap_quotMap M hV n).1 ?_
+    refine (bijective_moduleSectionsMap_quotMap M hf hV n).1 ?_
     rw [← moduleSectionsMap_comp_apply, quotMk_comp_quotMap, moduleSectionsMap_comp_apply, hs,
       moduleSectionsMap_moduleSectionsMk, moduleSectionsMap_restrict, ← limPush_apply,
       limPush_eq_limConst M hf gs hgs n x, limConst_apply,

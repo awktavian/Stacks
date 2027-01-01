@@ -39,10 +39,6 @@ pullbacks around the square, and Stacks 0E5D at `𝒪_Y` followed by `Lg^*𝒪_Y
 * [Stacks Project, Tag 0E48](https://stacks.math.columbia.edu/tag/0E48)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -119,6 +115,7 @@ end CategoryTheory.NatTrans
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -129,15 +126,15 @@ section Hexagon
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
-  (hY'qc : IsQuasiCompactSpace B S hS Y'.obj) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.obj)
+  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.1)
 
 /-- **The hexagon of Stacks 0E48 on `D_QCoh`** for the projection formula maps of the data of
 Stacks 0E5P along `f` and `f'` and the base change map of the square. -/
 theorem quasicoherentDualityData_projectionFormulaMap_baseChange
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     (quasicoherentDerivedPullbackTensorComparison g).app
           ((quasicoherentDualityData hZ f hXqc hXqs hYqs).pushforward.obj E, K) ≫
         ((quasicoherentDerivedTensor B S hS Y').obj
@@ -206,16 +203,14 @@ omit hZ in
 /-- **Stacks 07A4 and the right unitors on `D_QCoh`**: `Lg^*(K ⊗^L 𝒪_Y) ⟶ Lg^*K ⊗^L Lg^*𝒪_Y`,
 followed by `Lg^*𝒪_Y ≅ 𝒪_{Y'}` and the unit law, is `Lg^*` of the unit law. -/
 theorem quasicoherentDerivedPullbackTensorComparison_unit
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
-    (quasicoherentDerivedPullbackTensorComparison g).app (derivedStructureSheaf B S hS Y.obj
-        Y.property, K) ≫
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (quasicoherentDerivedPullbackTensorComparison g).app (derivedStructureSheaf B S hS Y.1 Y.2, K) ≫
         ((quasicoherentDerivedTensor B S hS Y').obj
             ((quasicoherentDerivedModulePullback g).obj K)).map
           (ObjectProperty.homMk
             (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) g).hom :
-            (quasicoherentDerivedModulePullback g).obj
-                (derivedStructureSheaf B S hS Y.obj Y.property) ⟶
-              derivedStructureSheaf B S hS Y'.obj Y'.property) ≫
+            (quasicoherentDerivedModulePullback g).obj (derivedStructureSheaf B S hS Y.1 Y.2) ⟶
+              derivedStructureSheaf B S hS Y'.1 Y'.2) ≫
           (quasicoherentDerivedTensorRightUnitor B S hS Y').hom.app
             ((quasicoherentDerivedModulePullback g).obj K) =
       (quasicoherentDerivedModulePullback g).map
@@ -233,10 +228,10 @@ section CompareWithPullback
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
-  (hY'qc : IsQuasiCompactSpace B S hS Y'.obj) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.obj)
-  (hTor : TorIndependent X.property Y'.property Y.property f.hom g.hom)
+  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.1)
+  (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
 
 include hTor in
 /-- For a cartesian square of quasi-compact quasi-separated algebraic spaces
@@ -250,15 +245,14 @@ equals `L(g')^*(Lf^*K ⊗^L a(𝒪_Y)) ⟶ L(g')^*Lf^*K ⊗^L L(g')^*a(𝒪_Y) �
 square and Stacks 0E5D at `𝒪_Y` followed by `a'(Lg^*𝒪_Y ≅ 𝒪_{Y'})`, then Stacks 0E5P for `f'`. -/
 @[stacks 0E5R]
 theorem quasicoherentDerivedCompareWithPullback_baseChange
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     (quasicoherentDerivedModulePullback g').map
           ((quasicoherentDerivedCompareWithPullback hZ f hXqc hXqs hYqs).app K) ≫
         (quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hXqc hXqs hYqs hY'qc hY'qs
           hTor).app K =
       (quasicoherentDerivedPullbackTensorComparison g').app
           ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-            (derivedStructureSheaf B S hS Y.obj Y.property),
-                (quasicoherentDerivedModulePullback f).obj K) ≫
+            (derivedStructureSheaf B S hS Y.1 Y.2), (quasicoherentDerivedModulePullback f).obj K) ≫
         ((quasicoherentDerivedTensor B S hS X').map
             (ObjectProperty.homMk
               ((smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w).hom.app K.obj ≫
@@ -269,19 +263,19 @@ theorem quasicoherentDerivedCompareWithPullback_baseChange
                   ((quasicoherentDerivedModulePullback g).obj K))).app
             ((quasicoherentDerivedModulePullback g').obj
               ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-                (derivedStructureSheaf B S hS Y.obj Y.property))) ≫
+                (derivedStructureSheaf B S hS Y.1 Y.2))) ≫
           ((quasicoherentDerivedTensor B S hS X').obj ((quasicoherentDerivedModulePullback f').obj
               ((quasicoherentDerivedModulePullback g).obj K))).map
             ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hXqc hXqs hYqs hY'qc hY'qs
-                hTor).app (derivedStructureSheaf B S hS Y.obj Y.property) ≫
+                hTor).app (derivedStructureSheaf B S hS Y.1 Y.2) ≫
               (quasicoherentDerivedRightAdjoint hZ f'
                 (isQuasiCompactSpace_of_isPullback hZ sq hXqc hYqs hY'qc)
                 (isAbsolutelyQuasiSeparated_of_isPullback hZ sq hXqs hY'qs) hY'qs).map
                 (ObjectProperty.homMk
                   (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) g).hom :
                   (quasicoherentDerivedModulePullback g).obj
-                      (derivedStructureSheaf B S hS Y.obj Y.property) ⟶
-                    derivedStructureSheaf B S hS Y'.obj Y'.property)) ≫
+                      (derivedStructureSheaf B S hS Y.1 Y.2) ⟶
+                    derivedStructureSheaf B S hS Y'.1 Y'.2)) ≫
             (quasicoherentDerivedCompareWithPullback hZ f'
               (isQuasiCompactSpace_of_isPullback hZ sq hXqc hYqs hY'qc)
               (isAbsolutelyQuasiSeparated_of_isPullback hZ sq hXqs hY'qs) hY'qs).app
@@ -321,12 +315,11 @@ theorem quasicoherentDerivedCompareWithPullback_baseChange
       (quasicoherentDerivedPullbackTensorComparison g) K φ)
     (fun M N => (quasicoherentDerivedPullbackTensorComparison g').app (N, M))
     (quasicoherentDualityData_projectionFormulaMap_baseChange hZ sq hXqc hXqs hYqs hY'qc hY'qs)
-    (derivedStructureSheaf B S hS Y.obj Y.property) (derivedStructureSheaf B S hS Y'.obj
-        Y'.property)
+    (derivedStructureSheaf B S hS Y.1 Y.2) (derivedStructureSheaf B S hS Y'.1 Y'.2)
     (ObjectProperty.homMk
       (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) g).hom :
-      (quasicoherentDerivedModulePullback g).obj (derivedStructureSheaf B S hS Y.obj Y.property) ⟶
-        derivedStructureSheaf B S hS Y'.obj Y'.property)
+      (quasicoherentDerivedModulePullback g).obj (derivedStructureSheaf B S hS Y.1 Y.2) ⟶
+        derivedStructureSheaf B S hS Y'.1 Y'.2)
     (quasicoherentDerivedTensorRightUnitor B S hS Y).hom
     (quasicoherentDerivedTensorRightUnitor B S hS Y').hom
     quasicoherentDerivedPullbackTensorComparison_unit

@@ -45,7 +45,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T' : BigFpp
 /-- The global sections of `T'`, as a bounded algebra over themselves. -/
 noncomputable abbrev baseAlg : BoundedAlg (sectionsRing T') B.cutoff :=
   BoundedAlg.of (sectionsRing T') (by
-    have h : ((BigFppfOver.toScheme B S hS).obj T').size < B.cutoff := T'.left.property
+    have h : ((BigFppfOver.toScheme B S hS).obj T').size < B.cutoff := T'.left.2
     rw [Scheme.size_of_isAffine] at h
     exact lt_of_le_of_lt (le_max_right _ _) h)
 
@@ -68,7 +68,7 @@ variable {T'} (V : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).
 
 /-- The global sections of an affine object of the site have cardinality below the cutoff. -/
 lemma mk_sections_lt : #Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) < B.cutoff := by
-  have h : ((BigFppfOver.toScheme B S hS).obj V).size < B.cutoff := V.left.property
+  have h : ((BigFppfOver.toScheme B S hS).obj V).size < B.cutoff := V.left.2
   rw [Scheme.size_of_isAffine] at h
   exact lt_of_le_of_lt (le_max_right _ _) h
 
@@ -215,20 +215,20 @@ theorem exists_extension_of_chartedFunctor (X : (BigFppfOver B S hS)ᵒᵖ ⥤ T
     rw [NatTrans.naturality_apply, hx]
     exact specQuotToObj_comp i
   obtain ⟨ξ, hξ⟩ := H ⟨X.map e.op x, hx'⟩
-  refine ⟨X.map (inv e').op ξ.val, ?_, ?_⟩
-  · have hξ' : X.map (specOverMap T' (quotMk (baseAlg T') (thickeningIdeal i))).op ξ.val =
+  refine ⟨X.map (inv e').op ξ.1, ?_, ?_⟩
+  · have hξ' : X.map (specOverMap T' (quotMk (baseAlg T') (thickeningIdeal i))).op ξ.1 =
         X.map e.op x := congrArg Subtype.val hξ
     have hsq : i ≫ inv e' = inv e ≫ specOverMap T' (quotMk (baseAlg T') (thickeningIdeal i)) := by
       rw [IsIso.comp_inv_eq, Category.assoc, specOverMap_comp_specOverToBase, IsIso.eq_inv_comp,
         specQuotToObj_comp]
-    calc X.map i.op (X.map (inv e').op ξ.val) = X.map (i ≫ inv e').op ξ.val := by
-          rw [op_comp, Functor.map_comp_apply]
+    calc X.map i.op (X.map (inv e').op ξ.1) = X.map (i ≫ inv e').op ξ.1 := by
+          rw [op_comp, FunctorToTypes.map_comp_apply]
       _ = X.map (inv e).op (X.map e.op x) := by
-          rw [hsq, op_comp, Functor.map_comp_apply, hξ']
+          rw [hsq, op_comp, FunctorToTypes.map_comp_apply, hξ']
       _ = x := by
-          rw [← Functor.map_comp_apply, ← op_comp, IsIso.inv_hom_id, op_id,
-            Functor.map_id_apply]
-  · rw [NatTrans.naturality_apply, ξ.property]
+          rw [← FunctorToTypes.map_comp_apply, ← op_comp, IsIso.inv_hom_id, op_id,
+            FunctorToTypes.map_id_apply]
+  · rw [NatTrans.naturality_apply, ξ.2]
     exact IsIso.inv_hom_id e'
 
 end AlgebraicGeometry.Space.OverAffine

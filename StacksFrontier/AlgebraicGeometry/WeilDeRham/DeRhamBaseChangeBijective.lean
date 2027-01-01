@@ -101,7 +101,7 @@ theorem exists_lof_eq_smul_unitCycleClass (K : Type u) [Field K] (n j : ℤ)
     obtain ⟨y, hy⟩ := exists_ne_zero_of_finrank_eq_one K _ hrank
     apply hy
     obtain ⟨a, rfl⟩ := evalUnit_surjective _ n y
-    change ((DerivedCategory.homologyFunctor _ n).map ((baseSections _).map a)).hom
+    show ((DerivedCategory.homologyFunctor _ n).map ((baseSections _).map a)).hom
       (unitCycleClass (Spec (CommRingCat.of K)).toRingedSpace n) = 0
     rw [h, map_zero]
   refine exists_lof_eq_smul_of_finrank_eq_one K (fun k => (restrictToField K).obj (cohomologyModule
@@ -355,7 +355,7 @@ theorem bijective_deRhamBaseChangeLinear (n : ℤ) :
       bK.map (pieceLerayEquiv ((fieldBaseChange k K).obj X) n) t := by
     intro t
     rw [Module.Basis.map_apply, Module.Basis.map_apply, hbk, hbK]
-    exact baseChangePiece_component_lof K X n (nd t) t.property (y t)
+    exact baseChangePiece_component_lof K X n (nd t) t.2 (y t)
   -- the comparison map carries a basis to a basis
   exact bijective_deRhamBaseChangeLinear_of_basis K X n _ _ hbase
 

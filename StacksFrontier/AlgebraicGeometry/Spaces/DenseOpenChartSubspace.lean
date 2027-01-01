@@ -88,30 +88,30 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `yoneda.obj C.obj.left ⟶ F`.  When the chart morphism is an open immersion this is an open
 subspace of `F`, by `AlgebraicGeometry.Space.isOpenSubspace_chartRange`. -/
 def chartRange (C : SmallEtale B S hS F) : Subfunctor F :=
-  Subfunctor.range C.obj.hom
+  Subfunctor.range C.1.hom
 
 /-- The subfunctor cut out by an étale chart is by definition the range of its chart
 morphism. -/
 theorem chartRange_eq_range (C : SmallEtale B S hS F) :
-    chartRange C = Subfunctor.range C.obj.hom :=
+    chartRange C = Subfunctor.range C.1.hom :=
   rfl
 
 /-- **The image of an open immersion chart is an open subspace.**  The source of the chart
 morphism is representable, hence an algebraic space, so this is
 `AlgebraicGeometry.Space.isOpenSubspace_subfunctorRange`. -/
 theorem isOpenSubspace_chartRange (C : SmallEtale B S hS F)
-    (hC : IsOpenImmersion B S hS C.obj.hom) :
+    (hC : IsOpenImmersion B S hS C.1.hom) :
     IsOpenSubspace B S hS (chartRange C) :=
   isOpenSubspace_subfunctorRange B S hS (isAlgebraicSpace_yoneda B S hS _) hC
 
 /-- **The point set of the open subspace cut out by a chart** is the image of the point map
 of the chart morphism. -/
 theorem range_pointsMap_ι_chartRange (C : SmallEtale B S hS F)
-    (hC : IsOpenImmersion B S hS C.obj.hom) :
+    (hC : IsOpenImmersion B S hS C.1.hom) :
     Set.range (pointsMap B S hS (chartRange C).toFunctor (chartRange C).ι) =
-      Set.range (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom) :=
-  have : Mono C.obj.hom := mono_of_presheaf_isOpenImmersion hC
-  range_pointsMap_ι_range B S hS C.obj.hom
+      Set.range (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom) :=
+  have : Mono C.1.hom := mono_of_presheaf_isOpenImmersion hC
+  range_pointsMap_ι_range B S hS C.1.hom
 
 /-! ### Factoring a morphism through an open subspace -/
 
@@ -142,15 +142,15 @@ image of the chart morphism, so
 that subspace, and a section of the subspace over `A` is by definition a morphism
 `A ⟶ C.obj.left` composing to the given one. -/
 theorem exists_hom_of_range_pointsMap_subset (C : SmallEtale B S hS F)
-    (hC : IsOpenImmersion B S hS C.obj.hom) {A : BigFppfOver B S hS} (k : yoneda.obj A ⟶ F)
+    (hC : IsOpenImmersion B S hS C.1.hom) {A : BigFppfOver B S hS} (k : yoneda.obj A ⟶ F)
     (h : Set.range (pointsMap B S hS (yoneda.obj A) k) ⊆
-      Set.range (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom)) :
-    ∃ σ : A ⟶ C.obj.left, yoneda.map σ ≫ C.obj.hom = k := by
+      Set.range (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom)) :
+    ∃ σ : A ⟶ C.obj.left, yoneda.map σ ≫ C.1.hom = k := by
   obtain ⟨τ, hτ⟩ := exists_lift_of_range_pointsMap_subset k (isOpenSubspace_chartRange C hC)
     (by rw [range_pointsMap_ι_chartRange C hC]; exact h)
-  have hmem : yonedaEquiv k ∈ Set.range (C.obj.hom.app (op A)) := by
+  have hmem : yonedaEquiv k ∈ Set.range (C.1.hom.app (op A)) := by
     rw [← hτ, yonedaEquiv_comp]
-    exact (yonedaEquiv τ).property
+    exact (yonedaEquiv τ).2
   obtain ⟨σ, hσ⟩ := hmem
   refine ⟨σ, yonedaEquiv.injective ?_⟩
   rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map]
@@ -181,11 +181,11 @@ theorem range_pointsMap_yoneda_map_openSubHom (A : BigFppfOver B S hS)
 ambient chart, of the preimage of the open in the point space of the chart scheme. -/
 theorem range_pointsMap_openChart (C : SmallEtale B S hS F) (O : (chartScheme C).Opens) :
     Set.range (pointsMap B S hS (yoneda.obj (openChart B S hS F C O).obj.left)
-        (openChart B S hS F C O).obj.hom) =
-      pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom ''
+        (openChart B S hS F C O).1.hom) =
+      pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom ''
         (pointsToScheme B S hS C.obj.left ⁻¹' (O : Set (chartScheme C))) := by
-  change Set.range (pointsMap B S hS (yoneda.obj (openSub C.obj.left O))
-    (yoneda.map (openSubHom C.obj.left O) ≫ C.obj.hom)) = _
+  show Set.range (pointsMap B S hS (yoneda.obj (openSub C.obj.left O))
+    (yoneda.map (openSubHom C.obj.left O) ≫ C.1.hom)) = _
   rw [pointsMap_comp, Set.range_comp, range_pointsMap_yoneda_map_openSubHom]
 
 /-! ### Transfer of density -/
@@ -207,41 +207,41 @@ preimage of the open; the preimage of a dense set under the comparison homeomorp
 chart scheme is dense, and the image of a dense set under a continuous map with dense range
 is dense. -/
 theorem denseRange_pointsMap_openChart (C : SmallEtale B S hS F)
-    (hdense : DenseRange (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom))
+    (hdense : DenseRange (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom))
     (O : (chartScheme C).Opens) (hO : Dense (O : Set (chartScheme C))) :
     DenseRange (pointsMap B S hS (yoneda.obj (openChart B S hS F C O).obj.left)
-      (openChart B S hS F C O).obj.hom) := by
-  change Dense (Set.range (pointsMap B S hS (yoneda.obj (openChart B S hS F C O).obj.left)
-    (openChart B S hS F C O).obj.hom))
+      (openChart B S hS F C O).1.hom) := by
+  show Dense (Set.range (pointsMap B S hS (yoneda.obj (openChart B S hS F C O).obj.left)
+    (openChart B S hS F C O).1.hom))
   rw [range_pointsMap_openChart]
-  exact hdense.dense_image (continuous_pointsMap B S hS C.obj.hom)
+  exact hdense.dense_image (continuous_pointsMap B S hS C.1.hom)
     (hO.preimage (isOpenMap_pointsToScheme_chart C))
 
-/-- **An open-immersion chart can be shrunk into any dense open subspace, by a dense Zariski
-open of its scheme.**
+/-- **A chart with dense point set can be shrunk into any dense open subspace, by a dense
+Zariski open of its scheme.**
 
 The preimage, under the point map of the chart, of the point set of the open subspace `W` is
-open by continuity and dense because the point map is open; transported to
+open by continuity and dense because the point map is open with dense range; transported to
 the chart scheme along the comparison homeomorphism it is a dense Zariski open `O`.  The point
 set of the Zariski-open chart cut out by `O` is then contained in that of `W`, so the chart
 morphism factors through `W` by
 `AlgebraicGeometry.Space.exists_lift_of_range_pointsMap_subset`. -/
 theorem exists_dense_open_le_of_isDenseOpenSubspace (C : SmallEtale B S hS F)
-    (hC : IsOpenImmersion B S hS C.obj.hom)
+    (hC : IsOpenImmersion B S hS C.1.hom)
+    (hdense : DenseRange (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom))
     {W : Subfunctor F} (hWopen : IsOpenSubspace B S hS W)
     (hWdense : Dense (Set.range (pointsMap B S hS W.toFunctor W.ι))) :
     ∃ O : (chartScheme C).Opens, Dense (O : Set (chartScheme C)) ∧
       ∃ τ : yoneda.obj (openChart B S hS F C O).obj.left ⟶ W.toFunctor,
-        τ ≫ W.ι = (openChart B S hS F C O).obj.hom := by
-  have hPdense : Dense (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom ⁻¹'
+        τ ≫ W.ι = (openChart B S hS F C O).1.hom := by
+  have hPdense : Dense (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom ⁻¹'
       Set.range (pointsMap B S hS W.toFunctor W.ι)) :=
-    hWdense.preimage (isOpenMap_pointsMap_of_isOpenImmersion B S hS C.obj.hom hC)
-  have hPopen : IsOpen (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom ⁻¹'
+    hWdense.preimage (isOpenMap_pointsMap_of_isOpenImmersion B S hS C.1.hom hC)
+  have hPopen : IsOpen (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom ⁻¹'
       Set.range (pointsMap B S hS W.toFunctor W.ι)) :=
     (isOpen_range_pointsMap_of_isOpenImmersion B S hS W.ι hWopen.2).preimage
-      (continuous_pointsMap B S hS C.obj.hom)
-  refine ⟨⟨pointsToScheme B S hS C.obj.left ''
-      (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom ⁻¹'
+      (continuous_pointsMap B S hS C.1.hom)
+  refine ⟨⟨pointsToScheme B S hS C.obj.left '' (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom ⁻¹'
     Set.range (pointsMap B S hS W.toFunctor W.ι)), isOpenMap_pointsToScheme_chart C _ hPopen⟩,
     (surjective_pointsToScheme B S hS C.obj.left).denseRange.dense_image
       (continuous_pointsToScheme_chart C) hPdense, ?_⟩

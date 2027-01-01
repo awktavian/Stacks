@@ -117,7 +117,7 @@ def sectionRingTotalEquiv :
 theorem sectionRingTotalEquiv_baseMap (r : s.base.ringCatSheaf.obj.obj (op U)) :
     sectionRingTotalEquiv s U (s.sectionRingBaseMap U r) =
       s.algebra.toPresheafGradedAlgebra.structureMap (op U) r := by
-  change sectionRingToTotal s U (s.sectionRingBaseMap U r) = _
+  show sectionRingToTotal s U (s.sectionRingBaseMap U r) = _
   rw [sectionRingBaseMap_eq_of_smul_one s U r,
     sectionRingToTotal_of s U 0 (r • s.algebra.one.eval (op U))]
   exact (s.algebra.toPresheafGradedAlgebra.incl_smul _ r _).trans
@@ -133,10 +133,10 @@ namespace Stacks.Blowup
 /-- The comparison of the graded section ring of the chosen Rees algebra with the ordinary Rees
 algebra carries the canonical map from the structure sheaf to `algebraMap`. -/
 theorem reesSectionRingEquiv_baseMap {X : Scheme.{u}} (J : X.IdealSheafData)
-    (U : X.affineOpens) (r : X.ringCatSheaf.obj.obj (op U.val)) :
+    (U : X.affineOpens) (r : X.ringCatSheaf.obj.obj (op U.1)) :
     AlgebraicGeometry.reesSectionRingEquiv J U
-        ((AlgebraicGeometry.reesSituation J).sectionRingBaseMap U.val r) =
-      algebraMap Γ(X, U.val) ↥(reesAlgebra (J.ideal U)) r :=
+        ((AlgebraicGeometry.reesSituation J).sectionRingBaseMap U.1 r) =
+      algebraMap Γ(X, U.1) ↥(reesAlgebra (J.ideal U)) r :=
   Subtype.ext (AlgebraicGeometry.coe_reesSectionGradedHom_baseMap J U r)
 
 /-- The sections of the ungraded realization of a Rees model over an affine open are the
@@ -145,49 +145,49 @@ def ReesModel.totalSectionsEquiv {s : Situation.{u}} {J : s.base.IdealSheafData}
     (m : ReesModel s J) (U : s.base.affineOpens) :
     ↥(reesAlgebra (J.ideal U)) ≃+*
       ((s.algebra.toPresheafGradedAlgebra.totalSheaf
-        (Opens.grothendieckTopology (s.base : TopCat))).obj.obj (op U.val)) :=
+        (Opens.grothendieckTopology (s.base : TopCat))).obj.obj (op U.1)) :=
   (AlgebraicGeometry.reesSectionRingEquiv J U).symm.trans
     ((m.sectionRingEquiv U).symm.trans
-      ((Situation.sectionRingTotalEquiv s U.val).trans
-        (Stacks.RelativeSpec.totalSectionsRingEquiv s.base s.algebra s.mul_comm U.property)))
+      ((Situation.sectionRingTotalEquiv s U.1).trans
+        (Stacks.RelativeSpec.totalSectionsRingEquiv s.base s.algebra s.mul_comm U.2)))
 
 /-- The identification `Stacks.Blowup.ReesModel.totalSectionsEquiv` carries `algebraMap` to the
 structural ring map of the ungraded realization. -/
 theorem ReesModel.totalSectionsEquiv_algebraMap {s : Situation.{u}}
     {J : s.base.IdealSheafData} (m : ReesModel s J) (U : s.base.affineOpens)
-    (r : Γ(s.base, U.val)) :
-    m.totalSectionsEquiv U (algebraMap Γ(s.base, U.val) ↥(reesAlgebra (J.ideal U)) r) =
+    (r : Γ(s.base, U.1)) :
+    m.totalSectionsEquiv U (algebraMap Γ(s.base, U.1) ↥(reesAlgebra (J.ideal U)) r) =
       s.algebra.toPresheafGradedAlgebra.totalUnit
-        (Opens.grothendieckTopology (s.base : TopCat)) (op U.val)
-        (s.algebra.toPresheafGradedAlgebra.structureMap (op U.val) r) := by
+        (Opens.grothendieckTopology (s.base : TopCat)) (op U.1)
+        (s.algebra.toPresheafGradedAlgebra.structureMap (op U.1) r) := by
   have h1 : (AlgebraicGeometry.reesSectionRingEquiv J U).symm
-      (algebraMap Γ(s.base, U.val) ↥(reesAlgebra (J.ideal U)) r) =
-      (AlgebraicGeometry.reesSituation J).sectionRingBaseMap U.val r := by
+      (algebraMap Γ(s.base, U.1) ↥(reesAlgebra (J.ideal U)) r) =
+      (AlgebraicGeometry.reesSituation J).sectionRingBaseMap U.1 r := by
     rw [← reesSectionRingEquiv_baseMap J U r, RingEquiv.symm_apply_apply]
   have h2 : (m.sectionRingEquiv U).symm
-      ((AlgebraicGeometry.reesSituation J).sectionRingBaseMap U.val r) =
-      s.sectionRingBaseMap U.val r := by
+      ((AlgebraicGeometry.reesSituation J).sectionRingBaseMap U.1 r) =
+      s.sectionRingBaseMap U.1 r := by
     rw [← m.sectionHom_sectionRingBaseMap U r]
     exact (m.sectionRingEquiv U).symm_apply_apply _
-  change Stacks.RelativeSpec.totalSectionsRingEquiv s.base s.algebra s.mul_comm U.property
-      (Situation.sectionRingTotalEquiv s U.val ((m.sectionRingEquiv U).symm
+  show Stacks.RelativeSpec.totalSectionsRingEquiv s.base s.algebra s.mul_comm U.2
+      (Situation.sectionRingTotalEquiv s U.1 ((m.sectionRingEquiv U).symm
         ((AlgebraicGeometry.reesSectionRingEquiv J U).symm
-          (algebraMap Γ(s.base, U.val) ↥(reesAlgebra (J.ideal U)) r)))) = _
-  rw [h1, h2, Situation.sectionRingTotalEquiv_baseMap s U.val r]
+          (algebraMap Γ(s.base, U.1) ↥(reesAlgebra (J.ideal U)) r)))) = _
+  rw [h1, h2, Situation.sectionRingTotalEquiv_baseMap s U.1 r]
   rfl
 
 /-- `Γ(U, ⨁ₙ ℐⁿ)` is the ordinary Rees algebra of `ℐ(U)` over an affine open `U`, as a ring
 isomorphism onto the sections of the algebra sheaf `Stacks.Blowup.reesAlgebraSheaf`. -/
 def reesSectionsRingEquiv {X : Scheme.{u}} (J : X.IdealSheafData) (U : X.affineOpens) :
-    ↥(reesAlgebra (J.ideal U)) ≃+* AlgebraSheaf.sections (reesAlgebraSheaf J) U.val :=
+    ↥(reesAlgebra (J.ideal U)) ≃+* AlgebraSheaf.sections (reesAlgebraSheaf J) U.1 :=
   (reesSituationModel J).totalSectionsEquiv U
 
 /-- The identification of `Γ(U, ⨁ₙ ℐⁿ)` with `reesAlgebra ℐ(U)` carries `algebraMap` to the
 structural ring map of the algebra sheaf. -/
 theorem reesSectionsRingEquiv_algebraMap {X : Scheme.{u}} (J : X.IdealSheafData)
-    (U : X.affineOpens) (r : Γ(X, U.val)) :
-    reesSectionsRingEquiv J U (algebraMap Γ(X, U.val) ↥(reesAlgebra (J.ideal U)) r) =
-      ((reesAlgebraSheaf J).hom.hom.app (op U.val)).hom r :=
+    (U : X.affineOpens) (r : Γ(X, U.1)) :
+    reesSectionsRingEquiv J U (algebraMap Γ(X, U.1) ↥(reesAlgebra (J.ideal U)) r) =
+      ((reesAlgebraSheaf J).hom.hom.app (op U.1)).hom r :=
   (reesSituationModel J).totalSectionsEquiv_algebraMap U r
 
 /-- The Rees algebra sheaf of an ideal sheaf whose sections over every affine open are finitely

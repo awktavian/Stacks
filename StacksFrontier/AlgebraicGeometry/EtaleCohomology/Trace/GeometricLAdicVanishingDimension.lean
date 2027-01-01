@@ -89,17 +89,17 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.obj X.property)
+  (SmallEtale.topology B X.1 X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.obj] [Fact ℓ.Prime]
+variable [IsNoetherian X.1] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [IsAlgClosed kbar]
   [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP kbar p]
@@ -107,7 +107,7 @@ variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
 
 local notation "model" F => LAdicSheaf.torsionFreeModel F (LAdicSheaf.torsionBound F)
 
-omit [IsSeparated f] [CharP kbar p] in
+omit [CharP kbar p] in
 include p q hcard in
 /-- **`Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` vanishes above `2 dim X`**, the degree bound of [Stacks, Tag 03V2],
 given the perfectness of the complexes `RΓ_c(X_k̄, F'ₙ)` of the torsion-free model and the
@@ -118,7 +118,7 @@ theorem LAdicSheaf.isZero_rationalGeometricCompactlySupportedCohomology_of_topol
     (hP : ∀ n, StacksDraft.Perfect.IsPerfect (DerivedCategory.Plus.ι.obj
       (compactSupportFrobeniusCohomology.{u, 0} (ZMod (ℓ ^ (n + 1))) f j kbar
         (LAdicSheaf.levelComplex B X ℓ (model F) n)))) (d : ℕ)
-    (hdim : topologicalKrullDim X.obj ≤ d) (i : ℤ) (hi : 2 * (d : ℤ) < i) :
+    (hdim : topologicalKrullDim X.1 ≤ d) (i : ℤ) (hi : 2 * (d : ℤ) < i) :
     IsZero (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i) := by
   have : NeZero ℓ := ⟨(Fact.out : ℓ.Prime).ne_zero⟩
   refine LAdicSheaf.isZero_rationalGeometricCompactlySupportedCohomology_of_perfect_of_reduction
@@ -142,7 +142,7 @@ theorem LAdicSheaf.isZero_rationalGeometricCompactlySupportedCohomology_of_topol
     (fun v _ hv ↦ isZero_etaleRestriction_coextendScalars_fieldBaseChange_extensionByZero f j kbar
       _ _ v hv) q' (by omega)
 
-omit [LocallyOfFiniteType f] [IsSeparated f] [CharP kbar p] [IsAlgClosed kbar] in
+omit [CharP kbar p] [IsAlgClosed kbar] in
 include p q hcard in
 /-- **`Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` vanishes in every degree when `X` is empty**, given the perfectness of
 the complexes `RΓ_c(X_k̄, F'ₙ)` of the torsion-free model: the extension by zero from the empty
@@ -151,7 +151,7 @@ theorem LAdicSheaf.isZero_rationalGeometricCompactlySupportedCohomology_of_isEmp
     (F : LAdicSheaf B X ℓ)
     (hP : ∀ n, StacksDraft.Perfect.IsPerfect (DerivedCategory.Plus.ι.obj
       (compactSupportFrobeniusCohomology.{u, 0} (ZMod (ℓ ^ (n + 1))) f j kbar
-        (LAdicSheaf.levelComplex B X ℓ (model F) n)))) [IsEmpty X.obj] (i : ℤ) :
+        (LAdicSheaf.levelComplex B X ℓ (model F) n)))) [IsEmpty X.1] (i : ℤ) :
     IsZero (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i) := by
   have : NeZero ℓ := ⟨(Fact.out : ℓ.Prime).ne_zero⟩
   by_cases hi0 : i < 0
@@ -175,7 +175,7 @@ theorem LAdicSheaf.isZero_rationalGeometricCompactlySupportedCohomology_of_isEmp
     (fun v _ hv ↦ isZero_etaleRestriction_coextendScalars_fieldBaseChange_extensionByZero f j kbar
       _ _ v hv) q'
 
-omit [IsSeparated f] [CharP kbar p] in
+omit [CharP kbar p] in
 include p q hcard in
 /-- **`Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` is nonzero for `0 ≤ i ≤ 2 dim X` only**, the degree bound of
 [Stacks, Tag 03V2], given the perfectness of the complexes `RΓ_c(X_k̄, F'ₙ)` of the torsion-free
@@ -189,23 +189,23 @@ theorem LAdicSheaf.nontrivial_rationalGeometricCompactlySupportedCohomology_boun
         (LAdicSheaf.levelComplex B X ℓ (model F) n)))) (i : ℤ)
     (hi : Nontrivial
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i)) :
-    0 ≤ i ∧ ∃ d : ℕ, topologicalKrullDim X.obj = d ∧ i ≤ 2 * (d : ℤ) := by
+    0 ≤ i ∧ ∃ d : ℕ, topologicalKrullDim X.1 = d ∧ i ≤ 2 * (d : ℤ) := by
   have hnz : ∀ M : ModuleCat.{u + 1} ℚ_[ℓ], Nontrivial M → ¬ IsZero M := fun M hM h ↦
     (not_subsingleton_iff_nontrivial.2 hM) (ModuleCat.subsingleton_of_isZero h)
   refine ⟨?_, ?_⟩
   · by_contra h
     exact hnz _ hi (LAdicSheaf.isZero_rationalGeometricCompactlySupportedCohomology_of_neg
       B X ℓ f j kbar F i (by omega))
-  · by_cases hX : IsEmpty X.obj
+  · by_cases hX : IsEmpty X.1
     · exact (hnz _ hi (LAdicSheaf.isZero_rationalGeometricCompactlySupportedCohomology_of_isEmpty
         B X ℓ f j kbar p q hcard F hP i)).elim
     · rw [not_isEmpty_iff] at hX
       have : IsProper j.toBase := j.property.2
       have hne : Nonempty (j.obj.right.left : Scheme.{u}) := ⟨j.immersion hX.some⟩
       obtain ⟨d', hd'⟩ := exists_topologicalKrullDim_eq_natCast_of_isProper k j.toBase hne
-      have hle : topologicalKrullDim X.obj ≤ d' :=
+      have hle : topologicalKrullDim X.1 ≤ d' :=
         hd' ▸ j.immersion.isOpenEmbedding.isInducing.topologicalKrullDim_le
-      have hbot : topologicalKrullDim X.obj ≠ ⊥ := by
+      have hbot : topologicalKrullDim X.1 ≠ ⊥ := by
         rw [Ne, topologicalKrullDim_eq_bot_iff_isEmpty]
         exact fun h ↦ h.false hX.some
       obtain ⟨m, hm⟩ := WithBot.ne_bot_iff_exists.mp hbot

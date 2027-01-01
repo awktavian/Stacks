@@ -46,25 +46,15 @@ over `Y` and has finite tor dimension as an object of `D(f⁻¹𝒪_Y)`, then `R
 * [Stacks Project, Tag 0CZH](https://stacks.math.columbia.edu/tag/0CZH)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.etaleModulePullback_chartToSpace_additive
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_chartToSpace
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_chartToSpace
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -149,7 +139,7 @@ theorem isElementaryDistinguishedSquare_openSubspaceOfPoints
         rw [yonedaEquiv_comp, Equiv.apply_symm_apply] at this
         exact this
       refine ⟨⟨yonedaEquiv g, ?_⟩, ?_⟩
-      · change (yonedaEquiv g).val ∈ D.obj (Opposite.op A)
+      · show (yonedaEquiv g).val ∈ D.obj (Opposite.op A)
         rw [hgv]
         exact y.property
       · exact Subtype.ext hgv
@@ -167,10 +157,10 @@ attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_et
 complement `T` of `U`.  Then `Rf_*E ≅ R(j ≫ f)_*(E|_V)` for every `f : X ⟶ Y`. -/
 theorem nonempty_derivedModulePushforward_iso_of_cohomologySupportedOn
     {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV) {Y : AlgebraicSpaces B S hS}
-    (f : W ⟶ Y) (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
-    (hE : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E) :
+    {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV) {Y : AlgebraicSpaces B S hS}
+    (f : W ⟶ Y) (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (hE : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E) :
     Nonempty ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E ≅
       (Stacks.DerivedFunctor.totalRightDerived
         (modulePushforward B S hS (edsEtaleHom B S hS hsq ≫ f))).obj
@@ -217,44 +207,40 @@ by their values on K-flat complexes). -/
 @[stacks 08IS, sga "6 IV 2.12" "partial"]
 theorem isPerfect_derivedModulePushforward_of_hasProperSupport
     (hTop : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.obj)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
-    (hE : derivedCategoryBBounded (isCoherent.{u, u} B S hS X.obj X.property) E)
-    (hsupp : ∀ i : ℤ, HasProperSupport B S hS X.property Y.property f.hom hf
+    (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.1)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hE : derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2) E)
+    (hsupp : ∀ i : ℤ, HasProperSupport B S hS X.2 Y.2 f.hom hf
       ((SheafOfModules.toSheaf _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E)))
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E)))
     (T : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, u + 1}
       (inverseImageRingedSite B S hS f))
     (hTor : Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension.{u + 1, u, u, u + 1} T
       ((derivedScalarRestriction B S hS f).obj E)) :
-    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect
+    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) := by
   obtain ⟨⟨lo, hlo⟩, ⟨hi, hhi⟩⟩ := hE.1
-  let Ts : Set.Icc lo hi → Set (points B S hS X.obj) := fun i =>
-    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E))
+  let Ts : Set.Icc lo hi → Set (points B S hS X.1) := fun i =>
+    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E))
   have hTscl : ∀ i, IsClosed (Ts i) := fun i => (hsupp i).1
-  have hT₀p :=
-    isProperOver_iUnion B S hS X.property Y.property f.hom hf Ts hTscl fun i => (hsupp i).2
+  have hT₀p := isProperOver_iUnion B S hS X.2 Y.2 f.hom hf Ts hTscl fun i => (hsupp i).2
   let T₀ := ⋃ i, Ts i
   have hT₀cl : IsClosed T₀ := isClosed_iUnion_of_finite hTscl
-  have hEsupp : CohomologySupportedOn B S hS X.obj X.property T₀ E := by
+  have hEsupp : CohomologySupportedOn B S hS X.1 X.2 T₀ E := by
     intro i
     by_cases h : i ∈ Set.Icc lo hi
     · exact Set.subset_iUnion Ts ⟨i, h⟩
-    · have hz : IsZero ((DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS X.obj X.property) i).obj
+    · have hz : IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
           E) := by
         simp only [Set.mem_Icc, not_and_or, not_le] at h
         exact h.elim (hlo i) (hhi i)
       exact (le_of_eq ((supportOfSheaf_eq_empty_iff_isZero B S hS X _).2 hz)).trans
         (Set.empty_subset _)
-  obtain ⟨V, hV, hVqc, hT₀V⟩ :=
-    exists_isQuasiCompactSpace_openSubspace_of_isCompact B S hS X.property T₀
-      (isCompact_of_isProperOver B S hS X.property Y.property hY.1 f.hom hf T₀ hT₀cl hT₀p)
-  have hsq :=
-    isElementaryDistinguishedSquare_openSubspaceOfPoints B S hS X.property T₀ hT₀cl V hV hT₀V
-  have hcompl : edsComplementPoints B S hS (openSubspaceOfPoints B S hS X.obj T₀ᶜ) = T₀ := by
+  obtain ⟨V, hV, hVqc, hT₀V⟩ := exists_isQuasiCompactSpace_openSubspace_of_isCompact B S hS X.2 T₀
+    (isCompact_of_isProperOver B S hS X.2 Y.2 hY.1 f.hom hf T₀ hT₀cl hT₀p)
+  have hsq := isElementaryDistinguishedSquare_openSubspaceOfPoints B S hS X.2 T₀ hT₀cl V hV hT₀V
+  have hcompl : edsComplementPoints B S hS (openSubspaceOfPoints B S hS X.1 T₀ᶜ) = T₀ := by
     rw [edsComplementPoints, range_pointsMap_ι_openSubspaceOfPoints, compl_compl]
   obtain ⟨eR⟩ := nonempty_derivedModulePushforward_iso_of_cohomologySupportedOn B S hS hsq f E
     (by rw [hcompl]; exact hEsupp)
@@ -262,9 +248,9 @@ theorem isPerfect_derivedModulePushforward_of_hasProperSupport
   have hj : IsEtale B S hS j.hom := isEtale_edsEtaleHom B S hS hsq
   let Fj := etaleModulePullback.{u, u} B S hS j hj
   have hf'qc : IsQuasiCompact B S hS (j ≫ f).hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hTop Y.property hY.2.1 hVqc (j ≫ f).hom
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hTop Y.2 hY.2.1 hVqc (j ≫ f).hom
   have hf'qs : IsQuasiSeparated B S hS (j ≫ f).hom :=
-    isQuasiSeparated_comp B S hS hsq.isAlgebraicSpace X.property j.hom f.hom
+    isQuasiSeparated_comp B S hS hsq.isAlgebraicSpace X.2 j.hom f.hom
       (isQuasiSeparated_of_mono B S hS j.hom (inferInstanceAs (Mono V.ι))) hfqs
   obtain ⟨N, hN⟩ := exists_isUniformHigherDirectImageBound B S hS (j ≫ f) hf'qc hf'qs hY.1
   obtain ⟨a, b, hab, hamp⟩ :=
@@ -290,9 +276,9 @@ theorem isPerfect_derivedModulePushforward_of_hasProperSupport
   have := Fact.mk hY.2.2
   refine isPerfect_of_forall_affineChart B S hS Y _ fun W hW => ?_
   obtain ⟨P, hPp, ⟨eP⟩⟩ := isPerfect_etaleModulePullback_chartToSpace_derivedModulePushforward B S
-    hS (j ≫ f) W (isNoetherianAffineChart_of_isAffine B S hS Y.obj Y.property hW) N hN
+    hS (j ≫ f) W (isNoetherianAffineChart_of_isAffine B S hS Y.1 Y.2 hW) N hN
     (Fj.mapDerivedCategory.obj E) hE'qc lo K' hK' a b hK'ab eK'
-    (fun i => isCoherent_of_iso B S hS Y.property ((DerivedCategory.homologyFunctor _ i).mapIso eR)
+    (fun i => isCoherent_of_iso B S hS Y.2 ((DerivedCategory.homologyFunctor _ i).mapIso eR)
       (hRf.2 i))
     d (fun i hi' => (hd i hi').of_iso ((DerivedCategory.homologyFunctor _ i).mapIso eR.symm))
   exact ⟨P, hPp, ⟨eP ≪≫ (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y W)

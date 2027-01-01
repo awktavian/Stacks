@@ -65,6 +65,8 @@ namespace Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 universe u v w t t' t''
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- A degree-preserving linear map of graded modules commutes with the homogeneous
 projections. -/
@@ -79,9 +81,8 @@ private theorem decompose_map {R : Type*} [CommRing R] {A B : Type*}
   | @homogeneous j a =>
       by_cases h : j = i
       · subst h
-        rw [decompose_of_mem_same ℳ a.property, decompose_of_mem_same 𝒩 (hφ j a.val a.property)]
-      · rw [decompose_of_mem_ne ℳ a.property h, decompose_of_mem_ne 𝒩 (hφ j a.val a.property) h,
-          map_zero]
+        rw [decompose_of_mem_same ℳ a.2, decompose_of_mem_same 𝒩 (hφ j a.1 a.2)]
+      · rw [decompose_of_mem_ne ℳ a.2 h, decompose_of_mem_ne 𝒩 (hφ j a.1 a.2) h, map_zero]
   | add a a' ha ha' => simp [ha, ha']
 
 /-- The product of homogeneous elements of degrees `i` and `d` is homogeneous of degree
@@ -104,11 +105,11 @@ private theorem decompose_smul_of_mem {R : Type*} [CommRing R] {A : Type*} [AddC
   induction r using DirectSum.Decomposition.inductionOn (ℳ := 𝒜) with
   | zero => simp
   | @homogeneous j r =>
-      have hra := smul_mem_graded_nat 𝒜 ℳ r.property ha
+      have hra := smul_mem_graded_nat 𝒜 ℳ r.2 ha
       by_cases h : j = i
       · subst h
-        rw [decompose_of_mem_same 𝒜 r.property, decompose_of_mem_same ℳ hra]
-      · rw [decompose_of_mem_ne 𝒜 r.property h, decompose_of_mem_ne ℳ hra
+        rw [decompose_of_mem_same 𝒜 r.2, decompose_of_mem_same ℳ hra]
+      · rw [decompose_of_mem_ne 𝒜 r.2 h, decompose_of_mem_ne ℳ hra
           (fun hc => h (by simpa using hc)), zero_smul]
   | add r r' hr hr' =>
       push_cast at hr hr'
@@ -183,7 +184,7 @@ private theorem exists_mk_of_mem_degreeZeroModuleAt (x : ProjectiveSpectrum.top 
       refine ⟨a.deg + d, a.num • m, ⟨a.den, a.den_mem⟩ * s, ?_,
         SetLike.mul_mem_graded a.den_mem_deg hs, ?_⟩
       · exact smul_mem_graded_nat 𝒮 𝒨 a.num_mem_deg hm
-      · change HomogeneousLocalization.val a • LocalizedModule.mk m s = _
+      · show HomogeneousLocalization.val a • LocalizedModule.mk m s = _
         rw [HomogeneousLocalization.eq_num_div_den, LocalizedModule.mk_smul_mk]
 
 omit [AddSubgroupClass τ M] [Decomposition 𝒨] [SetLike.GradedSMul 𝒮 𝒨] in
@@ -263,7 +264,7 @@ private theorem exists_stalkMap_eq_mk (φ : M →ₗ[S] N)
   rw [decompose_of_mem_same 𝒩 hm] at hdec
   obtain ⟨a, ha⟩ := (associatedModuleSheafStalkEquiv 𝒮 𝒨 x).surjective
     ⟨LocalizedModule.mk (decompose 𝒨 m (e : ℤ) : M) s,
-      mk_mem_degreeZeroModuleAt 𝒮 𝒨 x e _ s (decompose 𝒨 m (e : ℤ)).property hs⟩
+      mk_mem_degreeZeroModuleAt 𝒮 𝒨 x e _ s (decompose 𝒨 m (e : ℤ)).2 hs⟩
   refine ⟨a, ?_⟩
   rw [associatedModuleSheafStalkMap_equiv, ha]
   change LocalizedModule.map _ φ (LocalizedModule.mk (decompose 𝒨 m (e : ℤ) : M) s) = _
@@ -278,7 +279,7 @@ private theorem associatedModuleSheafStalkMap_surjective (ψ : N →ₗ[S] P)
     Function.Surjective (associatedModuleSheafStalkMap 𝒮 𝒩 𝒬 ψ hψ x) := by
   intro c
   obtain ⟨d, p, s, hp, hs, hz⟩ := exists_mk_of_mem_degreeZeroModuleAt 𝒮 𝒬 x
-    (associatedModuleSheafStalkEquiv 𝒮 𝒬 x c).property
+    (associatedModuleSheafStalkEquiv 𝒮 𝒬 x c).2
   obtain ⟨n, hn⟩ := hsurj p
   obtain ⟨b, hb⟩ := exists_stalkMap_eq_mk 𝒮 𝒩 𝒬 ψ hψ x (m := n) (hn ▸ hp) s hs
   exact ⟨b, (associatedModuleSheafStalkEquiv 𝒮 𝒬 x).injective (Subtype.ext (by rw [hb, hn, hz]))⟩
@@ -295,7 +296,7 @@ private theorem associatedModuleSheafStalkMap_exact (φ : M →ₗ[S] N)
   intro b
   refine ⟨fun hb => ?_, ?_⟩
   · obtain ⟨d, n, s, hn, hs, hz⟩ := exists_mk_of_mem_degreeZeroModuleAt 𝒮 𝒩 x
-      (associatedModuleSheafStalkEquiv 𝒮 𝒩 x b).property
+      (associatedModuleSheafStalkEquiv 𝒮 𝒩 x b).2
     have h0 : LocalizedModule.map x.asHomogeneousIdeal.toIdeal.primeCompl ψ
         (LocalizedModule.mk n s) = 0 := by
       rw [← hz, ← associatedModuleSheafStalkMap_equiv 𝒮 𝒩 𝒬 ψ hψ x b, hb]
@@ -307,7 +308,7 @@ private theorem associatedModuleSheafStalkMap_exact (φ : M →ₗ[S] N)
     have hu' : (u : S) • ψ n = 0 := by
       simp only [one_smul, smul_zero] at hu
       exact hu
-    obtain ⟨i, hi⟩ := exists_decompose_notMem 𝒮 x u.property
+    obtain ⟨i, hi⟩ := exists_decompose_notMem 𝒮 x u.2
     have hw : (decompose 𝒮 (u : S) i : S) • ψ n = 0 := by
       have h := decompose_smul_of_mem 𝒮 𝒬 (u : S) (hψ (d : ℤ) n hn) i
       rw [hu'] at h
@@ -315,9 +316,9 @@ private theorem associatedModuleSheafStalkMap_exact (φ : M →ₗ[S] N)
     have hwn : ψ ((decompose 𝒮 (u : S) i : S) • n) = 0 := by rwa [map_smul]
     obtain ⟨m, hm⟩ := (hexact ((decompose 𝒮 (u : S) i : S) • n)).mp hwn
     obtain ⟨a, ha⟩ := exists_stalkMap_eq_mk 𝒮 𝒨 𝒩 φ hφ x (m := m)
-      (hm ▸ smul_mem_graded_nat 𝒮 𝒩 (decompose 𝒮 (u : S) i).property hn)
+      (hm ▸ smul_mem_graded_nat 𝒮 𝒩 (decompose 𝒮 (u : S) i).2 hn)
       (⟨(decompose 𝒮 (u : S) i : S), hi⟩ * s)
-      (SetLike.mul_mem_graded (decompose 𝒮 (u : S) i).property hs)
+      (SetLike.mul_mem_graded (decompose 𝒮 (u : S) i).2 hs)
     refine ⟨a, (associatedModuleSheafStalkEquiv 𝒮 𝒩 x).injective (Subtype.ext ?_)⟩
     rw [ha, hm, hz]
     exact LocalizedModule.mk_cancel_common_left ⟨(decompose 𝒮 (u : S) i : S), hi⟩ s n

@@ -172,13 +172,16 @@ private lemma tildeTensorSheafMap_eq (R : CommRingCat.{u}) {M M' N N' : ModuleCa
         ((PresheafOfModules.tensorBifunctor.{u, u, u, u, u}
           (specCommRingSheaf R).obj).obj (tilde M').val).map
           (tilde.map g).val =
-      PresheafOfModulesOfCommRing.Monoidal.tensorHom (R := (Spec R).presheaf)
+      PresheafOfModules.Monoidal.tensorHom (R := (Spec R).presheaf)
         (tilde.map f).val (tilde.map g).val :=
     (MonoidalCategory.tensorHom_def
       (C := PresheafOfModules.{u} ((Spec R).presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u}))
       (tilde.map f).val (tilde.map g).val).symm
-  exact (congrArg (sheafification (specCommRingSheaf R)).map key.symm).trans
-    (Functor.map_comp _ _ _)
+  exact (congrArg (PresheafOfModules.sheafification.{u}
+      (R₀ := (Stacks.SheafOfModules.Tensor.ringSheaf (specCommRingSheaf R)).obj)
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf (specCommRingSheaf R))
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (specCommRingSheaf R)).obj)).map
+    key.symm).trans (Functor.map_comp _ _ _)
 
 /-- The affine tensor comparison of [Stacks, Tag 01I8], read as an isomorphism between the two
 tensor bifunctors transported by sheafification. -/
@@ -320,7 +323,7 @@ private def affineDerivedTensorIsoOfKFlat (R : CommRingCat.{u})
       ((tilde.functor R).mapDerivedCategoryFactors.{u + 1, u}.app P') ≪≫
     (Stacks.Cohomology.TorAmplitude.derTensor.{u, u} (Spec R).toRingedSpace).comparison _ _
       (kFlat_tilde P hP) (kFlat_tilde P' hP') ≪≫
-    (DerivedCategory.Q.{u}).mapIso (affineTensorComplexIso R P P').val.symm ≪≫
+    (DerivedCategory.Q.{u}).mapIso (affineTensorComplexIso R P P').1.symm ≪≫
     ((tilde.functor R).mapDerivedCategoryFactors.{u + 1, u}.app (P ⊗ P')).symm ≪≫
     (tildeDS R).mapIso
       ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct

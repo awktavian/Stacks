@@ -126,7 +126,7 @@ theorem isFlatOverAt_of_notMem_supp {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modu
       hx ⟨a, ha⟩
   let _ : Module (S.presheaf.stalk (f x)) (F.presheaf.stalk x) :=
     Module.compHom _ (f.stalkMap x).hom
-  change Module.Flat (S.presheaf.stalk (f x)) (F.presheaf.stalk x)
+  show Module.Flat (S.presheaf.stalk (f x)) (F.presheaf.stalk x)
   infer_instance
 
 /-- **The base case of the induction of [Stacks, Tag 0815].** If the support of every fibre of
@@ -182,11 +182,11 @@ theorem genericPoint_mem_open_of_surjective_on_base {X S : Scheme.{u}} (f : X �
   change f (V.ι v) = s at hv
   subst s
   have hv' : f.asFiber (V.ι v) ∈ (f.fiberι (f (V.ι v))) ⁻¹' (V : Set X) := by
-    change f.fiberι (f (V.ι v)) (f.asFiber (V.ι v)) ∈ V
+    show f.fiberι (f (V.ι v)) (f.asFiber (V.ι v)) ∈ V
     rw [f.fiberι_asFiber]
-    exact v.property
+    exact v.2
   have hopen : IsOpen ((f.fiberι (f (V.ι v))) ⁻¹' (V : Set X)) :=
-    V.is_open'.preimage (f.fiberι (f (V.ι v))).continuous
+    V.2.preimage (f.fiberι (f (V.ι v))).continuous
   exact (IsGenericPoint.mem_open_set_iff
     (genericPoint_spec (f.fiber (f (V.ι v)))) hopen).2
     ⟨f.asFiber (V.ι v), by simpa using hv'⟩

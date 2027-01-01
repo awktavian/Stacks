@@ -39,11 +39,6 @@ The system is indexed by `ℕᵒᵖ` and zero-indexed: the term at `n` is the St
 * [Stacks Project, Tag 087X](https://stacks.math.columbia.edu/tag/087X)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.mono_stableKernelImageIncl
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -86,7 +81,7 @@ theorem isPullback_of_isIso_kernelMap {X₁ X₂ X₃ X₄ : C} {t : X₁ ⟶ X�
     let k : A₁ ⟶ kernel t :=
       kernel.lift b (x ≫ l - π₁ ≫ z ≫ pullback.snd r b) hk ≫ inv (kernel.map t b l r w)
     have hkι : k ≫ kernel.ι t ≫ l = x ≫ l - π₁ ≫ z ≫ pullback.snd r b := by
-      change (kernel.lift b (x ≫ l - π₁ ≫ z ≫ pullback.snd r b) hk ≫
+      show (kernel.lift b (x ≫ l - π₁ ≫ z ≫ pullback.snd r b) hk ≫
         inv (kernel.map t b l r w)) ≫ kernel.ι t ≫ l = _
       rw [← hmap, Category.assoc, IsIso.inv_hom_id_assoc, kernel.lift_ι]
     have hkt : k ≫ kernel.ι t ≫ t = 0 := by rw [kernel.condition, comp_zero]
@@ -183,7 +178,7 @@ theorem exists_isIso_kernelLevelMap_of_epi (hZ : B.Contains (⊤_ Scheme.{u}))
     (hker : ∀ k : ℕ, idealPowerMultiple B S hS F hF 𝓘 t (kernel (π.hom.app (op k))) = ⊥) :
     ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m → ∀ (l : ℕ) (h : m ≤ l),
       IsIso (kernelLevelMap B S hS F hF 𝓘 π m l h) := by
-  obtain ⟨n, rfl⟩ : ∃ n, t = n + 1 := ⟨t - 1, (Nat.sub_add_cancel ht).symm⟩
+  obtain ⟨n, rfl⟩ : ∃ n, t = n + 1 := ⟨t - 1, by lia⟩
   obtain ⟨c, hc⟩ :=
     stableKernelImageQuotientMap_eventually_isIso B S hS F hF 𝓘 hZ hN hIcart π n
   refine ⟨n + c, fun m hm l h => ?_⟩

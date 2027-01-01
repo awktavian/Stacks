@@ -163,13 +163,13 @@ theorem isIso_colimitDesc_cohomologyCocone [Nonempty I] [IsDirected I (· ≤ ·
   let c' := (cohomologyCocone T X Z F cY p hp n).whisker e.functor
   let iso : stageExtCocone.{u, u} (baseChange T X Z) cY B hD hY hcY d p hp' (constZ d.pt) F n ≅
       (Cocone.precompose α.hom).obj c' :=
-    Cocone.ext (extPullbackConstIso p _ n).toAddCommGrpIso (fun j => by
+    Cocones.ext (extPullbackConstIso p _ n).toAddCommGrpIso (fun j => by
       ext y
       exact (extPullbackConstIso_naturality (coneProj E j.unop) (stageProj E d j.unop) p
         (hp' j.unop) _ n y))
   exact (Stacks.Cohomology.ColimitLongExact.isIso_colimitDesc_iff _).2
     ⟨IsColimit.ofWhiskerEquivalence e
-      ((IsColimit.precomposeHomEquiv α c').toFun (IsColimit.ofIsoColimit h iso))⟩
+      ((IsColimit.precomposeHomEquiv α c').1 (IsColimit.ofIsoColimit h iso))⟩
 
 end Stacks.EtaleCohomology.ColimitBaseChange
 

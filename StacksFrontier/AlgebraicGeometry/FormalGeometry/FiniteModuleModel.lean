@@ -152,15 +152,15 @@ private theorem iPowerTorsion_tilde_restrict_isZero
   let V := Stacks.LocalCohomology.complementZeroLocus R I
   let G := ((tilde.functor (CommRingCat.of R)).obj M).restrict V.ι
   have hstalk (x : V) : Subsingleton (G.presheaf.stalk x) := by
-    have hxI : ¬ I ≤ x.val.asIdeal := by
-      have hxout : (x.val : PrimeSpectrum R) ∉ PrimeSpectrum.zeroLocus (I : Set R) := by
-        change (x.val : PrimeSpectrum R) ∈ (PrimeSpectrum.zeroLocus (I : Set R))ᶜ
-        exact x.property
+    have hxI : ¬ I ≤ x.1.asIdeal := by
+      have hxout : (x.1 : PrimeSpectrum R) ∉ PrimeSpectrum.zeroLocus (I : Set R) := by
+        show (x.1 : PrimeSpectrum R) ∈ (PrimeSpectrum.zeroLocus (I : Set R))ᶜ
+        exact x.2
       intro hle
-      exact hxout ((PrimeSpectrum.mem_zeroLocus x.val (I : Set R)).mpr hle)
+      exact hxout ((PrimeSpectrum.mem_zeroLocus x.1 (I : Set R)).mpr hle)
     have hloc := (isIPowerTorsion_iff_localization_eq_zero R M I hI).mp hM
-      x.val hxI
-    have hsub := torsion_tilde_stalk_subsingleton M x.val hloc
+      x.1 hxI
+    have hsub := torsion_tilde_stalk_subsingleton M x.1 hloc
     let e := (Scheme.Modules.restrictStalkNatIso V.ι x).app
       ((tilde.functor (CommRingCat.of R)).obj M)
     exact (AddCommGrpCat.isZero_iff_subsingleton.mp
@@ -276,7 +276,7 @@ private lemma tilde_smul_eq_zero {R : CommRingCat.{u}}
     (U : (Spec R).Opens) (x : Γ(tilde M, U)) : a • x = 0 := by
   apply Subtype.ext
   funext p
-  change (algebraMap R (Localization.AtPrime p.val.asIdeal) a) • x.val p = 0
+  show (algebraMap R (Localization.AtPrime p.val.asIdeal) a) • x.val p = 0
   rw [algebraMap_smul]
   induction x.val p using LocalizedModule.induction_on with
   | h m s => simp [LocalizedModule.smul'_mk, ha]
@@ -309,7 +309,7 @@ private lemma tilde_map_smul_apply {R : CommRingCat.{u}} (M : ModuleCat.{u} R)
       a • x := by
   apply Subtype.ext
   funext p
-  change LocalizedModule.map p.val.asIdeal.primeCompl (a • LinearMap.id) (x.val p) =
+  show LocalizedModule.map p.val.asIdeal.primeCompl (a • LinearMap.id) (x.val p) =
     (algebraMap R (Localization.AtPrime p.val.asIdeal) a) • x.val p
   rw [algebraMap_smul]
   induction x.val p using LocalizedModule.induction_on with
@@ -332,19 +332,19 @@ private lemma idealPowerMultiple_comp_eq_zero_iff {X : Scheme.{u}}
     (I : X.IdealSheafData) (n : ℕ) {M N : X.Modules} (f : M ⟶ N) :
     (Stacks.Algebraization.idealPowerMultiple I n M).ιModules ≫ f = 0 ↔
       ∀ U : X.affineOpens, ∀ a ∈ I.ideal U ^ n, ∀ x : Γ(M, U),
-        appHom f U.val (a • x) = 0 := by
+        appHom f U.1 (a • x) = 0 := by
   rw [submodule_comp_eq_zero_iff, Stacks.Algebraization.idealPowerMultiple_le_iff]
   refine forall_congr' fun U => ?_
   constructor
   · exact fun h a ha x ↦ (mem_kernelSubmodule_obj f _).mp
       (h (Submodule.smul_mem_smul ha Submodule.mem_top))
   · intro h y hy
-    have hle : I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) ≤ (appHom f U.val).ker :=
+    have hle : I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) ≤ (appHom f U.1).ker :=
       Submodule.smul_le.mpr fun a ha x _ ↦ LinearMap.mem_ker.mpr (h a ha x)
     exact (mem_kernelSubmodule_obj f y).mpr (LinearMap.mem_ker.mp (hle hy))
 
 private lemma hom_eq_zero_of_affine {X : Scheme.{u}} {M N : X.Modules}
-    (f : M ⟶ N) (h : ∀ U : X.affineOpens, appHom f U.val = 0) : f = 0 := by
+    (f : M ⟶ N) (h : ∀ U : X.affineOpens, appHom f U.1 = 0) : f = 0 := by
   ext U x
   apply TopCat.Presheaf.IsSheaf.section_ext (Scheme.Modules.isSheaf N)
   intro p hp
@@ -352,7 +352,7 @@ private lemma hom_eq_zero_of_affine {X : Scheme.{u}} {M N : X.Modules}
   refine ⟨V, hVU, hpV, ?_⟩
   have hz : ∀ y : Γ(M, V), appHom f V y = 0 := fun y ↦
     (DFunLike.congr_fun (h ⟨V, hV⟩) y).trans (LinearMap.zero_apply y)
-  change N.val.map (homOfLE hVU).op ((f.val.app (op U)) x) = N.val.map (homOfLE hVU).op 0
+  show N.val.map (homOfLE hVU).op ((f.val.app (op U)) x) = N.val.map (homOfLE hVU).op 0
   rw [map_zero]
   exact (PresheafOfModules.naturality_apply f.val (homOfLE hVU).op x).symm.trans (hz _)
 
@@ -370,11 +370,11 @@ private lemma restrict_tilde_map_smul_apply
   apply (ConcreteCategory.bijective_of_isIso
     ((tilde (R := CommRingCat.of S.A) M).restrictAppIso S.U.ι U).hom).1
   rw [Scheme.Modules.smul_restrictAppIso_hom_apply]
-  change ((tilde.functor (.of S.A)).map (ModuleCat.ofHom (a • LinearMap.id))).val.app
+  show ((tilde.functor (.of S.A)).map (ModuleCat.ofHom (a • LinearMap.id))).val.app
       (op (S.U.ι ''ᵁ U)) x = _
   refine (tilde_map_smul_apply (R := CommRingCat.of S.A) M a (S.U.ι ''ᵁ U) x).trans ?_
-  change _ = ((tilde (R := CommRingCat.of S.A) M).smul
-    ((S.U.ι.appIso U).inv.hom ((S.U.ι.appIso U).hom.hom _))).asHom x
+  show _ = ((tilde (R := CommRingCat.of S.A) M).smul
+    ((S.U.ι.appIso U).inv.hom ((S.U.ι.appIso U).hom.hom _))).hom x
   simp only [← CommRingCat.comp_apply, Iso.hom_inv_id, CommRingCat.id_apply]
   rfl
 
@@ -393,7 +393,7 @@ private lemma smul_top_le_ker_iff {A B : Type u} [CommRing A] [CommRing B]
       rw [← map_smul]
       exact h a ha x trivial
     · intro h a ha x hx
-      change f (a • x) = 0
+      show f (a • x) = 0
       rw [map_smul]
       exact Submodule.mem_annihilator.mp (h ha) _ ⟨x, rfl⟩
   rw [h, Ideal.map_le_iff_le_comap]
@@ -534,14 +534,14 @@ private lemma idealPowerMultiple_restricted_comp_zero_iff
     idealPowerMultiple_comp_eq_zero_iff]
   have hlocal (U : S.U.toScheme.affineOpens) :
       (∀ a ∈ (Stacks.Algebraization.idealOnOpen S).ideal U ^ n,
-          ∀ x : Γ((restrictedTildeFunctor S).obj M, U.val), appHom f U.val (a • x) = 0) ↔
-      ∀ a ∈ S.I ^ n, ∀ x : Γ((restrictedTildeFunctor S).obj M, U.val),
-        appHom f U.val (scalarMapOn S U a • x) = 0 := by
+          ∀ x : Γ((restrictedTildeFunctor S).obj M, U.1), appHom f U.1 (a • x) = 0) ↔
+      ∀ a ∈ S.I ^ n, ∀ x : Γ((restrictedTildeFunctor S).obj M, U.1),
+        appHom f U.1 (scalarMapOn S U a • x) = 0 := by
     have hh : (Stacks.Algebraization.idealOnOpen S).ideal U ^ n •
           (⊤ : Submodule Γ(S.U.toScheme, U) Γ((restrictedTildeFunctor S).obj M, U)) ≤
-          (appHom f U.val).ker ↔
+          (appHom f U.1).ker ↔
         ∀ a ∈ (Stacks.Algebraization.idealOnOpen S).ideal U ^ n,
-          ∀ x : Γ((restrictedTildeFunctor S).obj M, U.val), appHom f U.val (a • x) = 0 := by
+          ∀ x : Γ((restrictedTildeFunctor S).obj M, U.1), appHom f U.1 (a • x) = 0 := by
       simp only [Submodule.smul_le, Submodule.mem_top, forall_true_left, LinearMap.mem_ker]
     rw [← hh, idealOnOpen_ideal, ← Ideal.map_pow, ← Ideal.map_pow, Ideal.map_map]
     exact smul_top_le_ker_iff _ _ _
@@ -549,22 +549,22 @@ private lemma idealPowerMultiple_restricted_comp_zero_iff
   · intro h a ha
     refine hom_eq_zero_of_affine _ fun U ↦ ?_
     ext x
-    change appHom f U.val
+    show appHom f U.1
       (((restrictedTildeFunctor S).map (ModuleCat.ofHom (a • LinearMap.id))).val.app
-        (op U.val) x) = 0
-    exact (congrArg (fun y ↦ appHom f U.val y)
-      (restrict_tilde_map_smul_apply S M a U.val x)).trans ((hlocal U).mp (h U) a ha x)
+        (op U.1) x) = 0
+    exact (congrArg (fun y ↦ appHom f U.1 y)
+      (restrict_tilde_map_smul_apply S M a U.1 x)).trans ((hlocal U).mp (h U) a ha x)
   · intro h U
     apply (hlocal U).mpr
     intro a ha x
     have he := congrArg (fun g : (restrictedTildeFunctor S).obj M ⟶ F ↦
-      g.val.app (op U.val)) (h a ha)
+      g.val.app (op U.1)) (h a ha)
     have hh := ConcreteCategory.congr_hom he x
-    change appHom f U.val
+    change appHom f U.1
       (((restrictedTildeFunctor S).map (ModuleCat.ofHom (a • LinearMap.id))).val.app
-        (op U.val) x) = 0 at hh
-    exact (congrArg (fun y ↦ appHom f U.val y)
-      (restrict_tilde_map_smul_apply S M a U.val x)).symm.trans hh
+        (op U.1) x) = 0 at hh
+    exact (congrArg (fun y ↦ appHom f U.1 y)
+      (restrict_tilde_map_smul_apply S M a U.1 x)).symm.trans hh
 
 private def moduleQuotientIsCokernel {A : Type u} [CommRing A]
     (M : ModuleCat.{u} A) (P : Submodule A M) :
@@ -651,7 +651,7 @@ private lemma idealPowerMultiple_comp_iso_iff {X : Scheme.{u}} (I : X.IdealSheaf
   simp only [idealPowerMultiple_comp_eq_zero_iff, appHom_comp]
   constructor
   · intro h U a ha x
-    have hh := h U a ha (appHom e.inv U.val x)
+    have hh := h U a ha (appHom e.inv U.1 x)
     rwa [map_smul, appHom_inv_hom] at hh
   · intro h U a ha x
     rw [map_smul]
@@ -670,9 +670,9 @@ private lemma powerQuotient_congr {X : Scheme.{u}} (I : X.IdealSheafData) (n : �
     (fun {W} φ ↦ (idealPowerMultiple_comp_iso_iff I n e φ).symm)
   obtain ⟨i, hi⟩ := (exists_cokernel_iso_iff _ _).mpr ⟨_, ⟨hc'⟩⟩
   refine ⟨i ≪≫ d.symm, ?_⟩
-  change _ ≫ i.hom ≫ d.inv = f
+  show _ ≫ i.hom ≫ d.inv = f
   rw [← Category.assoc, hi]
-  change (e.hom ≫ g) ≫ d.inv = f
+  show (e.hom ≫ g) ≫ d.inv = f
   rw [← w]
   simp
 
@@ -748,7 +748,7 @@ private lemma ideal_smul_quotient_eq_bot {A : Type u} [CommRing A]
   intro x hx
   induction x using Submodule.Quotient.induction_on with
   | _ x =>
-    change (Submodule.Quotient.mk (a • x) : M ⧸ J • (⊤ : Submodule A M)) = 0
+    show (Submodule.Quotient.mk (a • x) : M ⧸ J • (⊤ : Submodule A M)) = 0
     exact (Submodule.Quotient.mk_eq_zero _).mpr (Submodule.smul_mem_smul ha trivial)
 
 private lemma ideal_smul_le_ker_of_annihilated {A : Type u} [CommRing A]
@@ -756,7 +756,7 @@ private lemma ideal_smul_le_ker_of_annihilated {A : Type u} [CommRing A]
     (h : J • (⊤ : Submodule A N) = ⊥) : J • (⊤ : Submodule A M) ≤ f.ker := by
   rw [Submodule.smul_le]
   intro a ha x hx
-  change f (a • x) = 0
+  show f (a • x) = 0
   rw [map_smul]
   exact Submodule.mem_annihilator.mp (Submodule.le_annihilator_iff.mpr h ha) _ trivial
 
@@ -785,7 +785,7 @@ private lemma exists_finite_extension_morphism (M : ModuleCat.{u} S.A)
   have : (tilde.functor (.of S.A)).Full := (tilde.fullyFaithfulFunctor (R := .of S.A)).full
   let f : N ⟶ M := (tilde.functor (.of S.A)).preimage (eN.hom ≫ ψ)
   refine ⟨N, inferInstance, f, (Scheme.Modules.restrictFunctor S.U.ι).mapIso eN ≪≫ e, ?_⟩
-  change (Scheme.Modules.restrictFunctor S.U.ι).map eN.hom ≫ e.hom ≫ φ = _
+  show (Scheme.Modules.restrictFunctor S.U.ι).map eN.hom ≫ e.hom ≫ φ = _
   refine (congrArg (fun k ↦ (Scheme.Modules.restrictFunctor S.U.ι).map eN.hom ≫ k) he).trans ?_
   refine ((Scheme.Modules.restrictFunctor S.U.ι).map_comp eN.hom ψ).symm.trans ?_
   exact congrArg (Scheme.Modules.restrictFunctor S.U.ι).map
@@ -837,13 +837,13 @@ private lemma exists_next_termModel
   -- Restate the goal without `Q`, whose `module` and `iso` fields are only definitionally the
   -- quotient and the composite below; a rewrite would build its motive at a transparency at
   -- which the composite is not type-correct.
-  change (restrictedTildeFunctor S).map (ModuleCat.ofHom f') ≫ M.iso.hom =
+  show (restrictedTildeFunctor S).map (ModuleCat.ofHom f') ≫ M.iso.hom =
     ((asIso ((restrictedTildeFunctor S).map (ModuleCat.ofHom P.mkQ))).inv ≫ e.hom) ≫ t
   apply (cancel_epi ((restrictedTildeFunctor S).map (ModuleCat.ofHom P.mkQ))).mp
   rw [← Category.assoc, ← Functor.map_comp]
-  change (restrictedTildeFunctor S).map (ModuleCat.ofHom (f'.comp P.mkQ)) ≫ M.iso.hom = _
+  show (restrictedTildeFunctor S).map (ModuleCat.ofHom (f'.comp P.mkQ)) ≫ M.iso.hom = _
   rw [Submodule.liftQ_mkQ]
-  change (restrictedTildeFunctor S).map f ≫ M.iso.hom =
+  show (restrictedTildeFunctor S).map f ≫ M.iso.hom =
     (restrictedTildeFunctor S).map (ModuleCat.ofHom P.mkQ) ≫
       (asIso ((restrictedTildeFunctor S).map (ModuleCat.ofHom P.mkQ))).inv ≫ e.hom ≫ t
   rw [← he]
@@ -889,7 +889,7 @@ private lemma reduction_torsion_of_powerQuotient
   have hcomp : e.hom ≫ (restrictedTildeFunctor S).map (ModuleCat.ofHom g) = d.hom := by
     apply (cancel_epi (cokernel.π _)).mp
     rw [← Category.assoc, he, ← Functor.map_comp, hd]
-    change (restrictedTildeFunctor S).map (ModuleCat.ofHom (g.comp P.mkQ)) = _
+    show (restrictedTildeFunctor S).map (ModuleCat.ofHom (g.comp P.mkQ)) = _
     rw [hg]
     rfl
   rw [← isIso_comp_left_iff e.hom, hcomp]
@@ -1003,8 +1003,7 @@ public theorem mono_pullbackTilde_homEquiv_symm (G : S.U.toScheme.Modules)
     rw [Adjunction.comp_counit_app]
     infer_instance
   rw [Adjunction.homEquiv_counit]
-  have := IsIso.mono_of_iso ((pullbackTildeAdjunction S).counit.app G)
-  exact mono_comp _ _
+  infer_instance
 
 /-- A finite module model gives a coherent adic system on the punctured
 spectrum. -/

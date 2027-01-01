@@ -275,7 +275,7 @@ theorem heq_gysinHomomorphismOnChowOfInvertible (e : L ≅ N)
   have hchern : firstChernComponentClass C p k L = firstChernComponentClass C p k N :=
     firstChernComponentClass_congr C p k L N e
   refine heq_quotientLift C p k hZ _ _ ?_ h₁ h₂
-  change HEq (gysinHomomorphism C p k L s (firstChernComponentClass C p k L))
+  show HEq (gysinHomomorphism C p k L s (firstChernComponentClass C p k L))
     (gysinHomomorphism C p k N t (firstChernComponentClass C p k N))
   rw [hchern]
   exact heq_gysinHomomorphism C p k L N s t (firstChernComponentClass C p k N) hZ
@@ -288,7 +288,7 @@ theorem heq_gysinHomomorphismOfInvertible (C : ChowSituation.{u}) {X : Scheme.{u
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) {k l : ℤ} (hkl : k = l) (x : CycleGroup C p (k + 1))
-    (y : CycleGroup C p (l + 1)) (hxy : x.val = y.val) :
+    (y : CycleGroup C p (l + 1)) (hxy : x.1 = y.1) :
     HEq (gysinHomomorphismOfInvertible C p k L s x)
       (gysinHomomorphismOfInvertible C p l L s y) := by
   subst hkl
@@ -442,14 +442,9 @@ module only through those two, by
 theorem gysinSystemOfInvertible_isNaturalUnderPullbackComp (C : ChowSituation.{u}) :
     (gysinSystemOfInvertible C).IsNaturalUnderPullbackComp := by
   intro A B T q _ v w L _ s k α
-  -- the statement and `Stacks.Chow.chowGroupRestrict_eqToHom_apply_of_heq` spell the restriction
-  -- along the transport differently; they are identified as homomorphisms (the `rfl` below),
-  -- where the kernel compares their arguments, not on a value, where it would evaluate them
-  refine (DFunLike.congr_fun ?_ _).trans
-    (chowGroupRestrict_eqToHom_apply_of_heq C q k (zeroScheme_pullback_pullback v w L s).symm
-      _ _ ?_ α)
-  · rfl
-  · exact heq_gysinHomomorphismOnChowOfInvertible_pullbackComp C q k v w L s _ _
+  refine chowGroupRestrict_eqToHom_apply_of_heq C q k (zeroScheme_pullback_pullback v w L s).symm
+    _ _ ?_ α
+  exact heq_gysinHomomorphismOnChowOfInvertible_pullbackComp C q k v w L s _ _
 
 /-- **The open-immersion case of Stacks 02TA for the Gysin operation of a Gysin system.** The
 Gysin system of the first Chern class rule of an invertible module is natural under restriction
@@ -499,13 +494,8 @@ theorem gysinSystemOfInvertible_isNaturalUnderOpenImmersion (C : ChowSituation.{
     (AlgebraicGeometry.pullbackGlobalSections qB L s)
     (gysinOfInvertibleDescends C (qB ≫ t) ((Scheme.Modules.pullback qB).obj L) _ k)
     (gysinOfInvertibleDescends C ((u ≫ qB) ≫ t) _ _ k) α]
-  -- the goal and `Stacks.Chow.chowGroupRestrict_eqToHom_apply_of_heq` spell the restriction along
-  -- the transport differently; they are identified as homomorphisms (the `rfl` below), where the
-  -- kernel compares their arguments, rather than on a value, where it would evaluate them
-  refine (DFunLike.congr_fun ?_ _).trans
-    (chowGroupRestrict_eqToHom_apply_of_heq C ((u ≫ qB) ≫ t) k hZZ.symm _ _
-      (heq_gysinHomomorphismOnChowOfInvertible_pullbackComp C _ k u qB L s _ _) _)
-  rfl
+  exact chowGroupRestrict_eqToHom_apply_of_heq C ((u ≫ qB) ≫ t) k hZZ.symm _ _
+    (heq_gysinHomomorphismOnChowOfInvertible_pullbackComp C _ k u qB L s _ _) _
 
 /-! ### Stacks 0FDZ at the Gysin system of the first Chern class rule -/
 

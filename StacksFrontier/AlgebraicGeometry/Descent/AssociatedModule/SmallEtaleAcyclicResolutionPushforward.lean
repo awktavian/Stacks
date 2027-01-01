@@ -33,8 +33,7 @@ degree zero, the route recorded in the module documentation of
 `StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleQcqsPushforward.lean`, and it
 is what replaces the relative Leray spectral sequence of [Stacks, Tag 0734] that the source's
 induction uses — unavailable here, for the reason recorded in
-`StacksFrontier/AlgebraicGeometry/Spaces/HigherPushforwardQuasicoherent.lean`: that tag is
-formalized
+`StacksFrontier/AlgebraicGeometry/Spaces/HigherPushforwardQuasicoherent.lean`: that tag is formalized
 for a ringed topos whose three universes agree, whereas the small étale site has its objects one
 universe above its modules.  Leray's acyclicity lemma needs no spectral sequence, and
 `Stacks.RightDerivedComp.isoRightDerivedObjOfAcyclic` carries it at exactly the generality used
@@ -72,6 +71,12 @@ sheaves of modules along a continuous functor is restriction of sections and lim
 of modules are computed sectionwise, and enough injectives from
 `AlgebraicGeometry.SmallEtale.enoughInjectives_smallEtaleModules`.
 
+The priority raise on `CategoryTheory.SheafOfModules.instAbelian` is the one documented in
+`AlgebraicGeometry.SmallEtale.enoughInjectives_smallEtaleModules`: with the
+module-universe-`max u v r w` instances in the import closure, instance search for `Abelian` on
+the modules at module universe `u` commits to them and then fails on the universe constraint.
+It is `local`, so no global instance is declared.
+
 **No `@[stacks 071N]` attribute is placed.**  This is one input to that tag's proof above
 degree zero and not the tag; the resolution it consumes is not constructed here.
 
@@ -88,6 +93,8 @@ degree zero and not the tag; the resolution it consumes is not constructed here.
 open CategoryTheory CategoryTheory.Limits
 
 universe u
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.SmallEtale
 

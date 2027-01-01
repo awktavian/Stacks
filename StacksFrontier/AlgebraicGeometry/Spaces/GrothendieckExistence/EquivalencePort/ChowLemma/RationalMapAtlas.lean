@@ -293,7 +293,7 @@ theorem C1573.preimage_atlasRelationTarget_eq_of_eq_atlasPointSet
       (BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hs) ⁻¹ᵁ U₀ := by
   have hw := (isPullback_yoneda_map_atlasRelation B S hS hs).w
   ext x
-  change ((BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hs)).base x ∈
+  show ((BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hs)).base x ∈
       (U₀ : Set _) ↔
     ((BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hs)).base x ∈ (U₀ : Set _)
   rw [hU₀, mem_atlasPointSet_map_iff, mem_atlasPointSet_map_iff, hw]
@@ -393,7 +393,7 @@ theorem C1573.isIso_morphismRestrict_of_isPullback_section {T₀ TV V D : BigFpp
         (openSubHom TV ((BigFppfOver.toScheme B S hS).map tV ⁻¹ᵁ U₀))).base := by
     rw [range_toScheme_map_openSubHom]
     rintro _ ⟨x, rfl⟩
-    change ((BigFppfOver.toScheme B S hS).map m₀ ≫ (BigFppfOver.toScheme B S hS).map tV).base x ∈ U₀
+    show ((BigFppfOver.toScheme B S hS).map m₀ ≫ (BigFppfOver.toScheme B S hS).map tV).base x ∈ U₀
     rw [← CategoryTheory.Functor.map_comp, hm₀t]
     have h4 : ((BigFppfOver.toScheme B S hS).map (openSubHom V U₀)).base x ∈ (U₀ : Set _) :=
       (range_toScheme_map_openSubHom V U₀) ▸ Set.mem_range_self x
@@ -427,16 +427,16 @@ end Section
 /-- **A closed subspace whose inverse image on a surjective chart is a closed subscheme
 avoids every set of points lying, on the chart, outside the support of that subscheme.** -/
 theorem C1573.disjoint_subspacePointSet_of_preimage_eq (X : AlgebraicSpaces B S hS)
-    {V : BigFppfOver B S hS} {φ : yoneda.obj V ⟶ X.obj} (hφ : IsSurjective B S hS φ)
-    (Z : ClosedSubspaces B S hS X.obj) (J : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData)
-    (hZ : Z.val.preimage φ = subschemePoints B S hS (Subobject.mk J.subschemeι))
-    (T : Set (points B S hS X.obj))
+    {V : BigFppfOver B S hS} {φ : yoneda.obj V ⟶ X.1} (hφ : IsSurjective B S hS φ)
+    (Z : ClosedSubspaces B S hS X.1) (J : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData)
+    (hZ : Z.1.preimage φ = subschemePoints B S hS (Subobject.mk J.subschemeι))
+    (T : Set (points B S hS X.1))
     (hT : ∀ v ∈ atlasPointSet B S hS φ T, v ∉ J.support) :
-    Disjoint T (subspacePointSet B S hS X.obj Z.val) := by
+    Disjoint T (subspacePointSet B S hS X.1 Z.1) := by
   rw [Set.disjoint_left]
   rintro x hxT hxZ
   obtain ⟨y, rfl⟩ := hφ x
-  have hy : y ∈ subspacePointSet B S hS (yoneda.obj V) (Z.val.preimage φ) := by
+  have hy : y ∈ subspacePointSet B S hS (yoneda.obj V) (Z.1.preimage φ) := by
     rwa [subspacePointSet_preimage]
   have himm : _root_.AlgebraicGeometry.IsImmersion (Subobject.mk J.subschemeι).arrow := by
     rw [← Subobject.underlyingIso_hom_comp_eq_mk]
@@ -452,7 +452,7 @@ theorem C1573.disjoint_subspacePointSet_of_preimage_eq (X : AlgebraicSpaces B S 
   rw [subspacePointSet, range_pointsMap_ι_range, mem_range_pointsMap_yoneda_map_iff, hFm] at hy
   refine hT (pointsToScheme B S hS V y) ?_ ?_
   · rw [mem_atlasPointSet_iff]
-    change pointsMap B S hS (yoneda.obj V) φ
+    show pointsMap B S hS (yoneda.obj V) φ
       ((pointsEquivScheme B S hS V).symm (pointsEquivScheme B S hS V y)) ∈ T
     rw [Equiv.symm_apply_apply]
     exact hxT

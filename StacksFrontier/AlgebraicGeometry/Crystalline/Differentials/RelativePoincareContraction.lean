@@ -80,7 +80,7 @@ def relativeFormsHomotopy (n : ℕ) :
       dividedPowerPolynomialForms A B W n :=
   (DirectSum.toModule A {ij : ℕ × ℕ // ij.1 + ij.2 = n + 1}
       (dividedPowerPolynomialForms A B W n)
-      fun ij ↦ relativeFormsHomotopyPiece A B W n ij.val.1 ij.val.2 ij.property) ∘ₗ
+      fun ij ↦ relativeFormsHomotopyPiece A B W n ij.1.1 ij.1.2 ij.2) ∘ₗ
     (((dividedPowerPolynomialFormsEquiv A B W (n + 1)).toLinearMap).restrictScalars A)
 
 /-- The empty set as the unique `0`-element subset of `W`. -/
@@ -96,7 +96,7 @@ def relativeFormsRetraction (n : ℕ) :
     Finsupp.lapply (R := A) (emptyPowersetCard W) ∘ₗ
     (((polynomialBidegreeFormsMonomialEquiv A B W n 0).toLinearMap).restrictScalars A) ∘ₗ
     DirectSum.component A {ij : ℕ × ℕ // ij.1 + ij.2 = n}
-      (fun ij ↦ polynomialBidegreeForms A B W ij.val.1 ij.val.2) ⟨(n, 0), rfl⟩ ∘ₗ
+      (fun ij ↦ polynomialBidegreeForms A B W ij.1.1 ij.1.2) ⟨(n, 0), rfl⟩ ∘ₗ
     (((dividedPowerPolynomialFormsEquiv A B W n).toLinearMap).restrictScalars A)
 
 /-- **The projection onto the `K = 0` sector**, `ψ ∘ ε`.  For `I = ⊥` the coefficient forms
@@ -164,32 +164,31 @@ theorem relativeSectorMap_sectorBasis (K : W →₀ ℕ) (i j : ℕ)
         fun k ↦ Set.powersetCard.ofFinEmbEquiv.symm (sectorSubsetDown W K j I) k)
     (image_ofFinEmbEquiv_symm W j (sectorSubsetDown W K j I))
 
-omit [LinearOrder W] in
 /-- The two scalar rings give the same inclusion of a summand. -/
 theorem lof_eq_lof (n : ℕ) (ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n})
-    (y : polynomialBidegreeForms A B W ij.val.1 ij.val.2) :
+    (y : polynomialBidegreeForms A B W ij.1.1 ij.1.2) :
     DirectSum.lof (setIndexedDividedPowerPolynomialAlgebra B W)
         {ij : ℕ × ℕ // ij.1 + ij.2 = n}
-        (fun ij ↦ polynomialBidegreeForms A B W ij.val.1 ij.val.2) ij y =
+        (fun ij ↦ polynomialBidegreeForms A B W ij.1.1 ij.1.2) ij y =
       DirectSum.lof A {ij : ℕ × ℕ // ij.1 + ij.2 = n}
-        (fun ij ↦ polynomialBidegreeForms A B W ij.val.1 ij.val.2) ij y := by
+        (fun ij ↦ polynomialBidegreeForms A B W ij.1.1 ij.1.2) ij y := by
   rw [DirectSum.lof_eq_of, DirectSum.lof_eq_of]
 
 /-- The homotopy on a single summand of the decomposition. -/
 theorem relativeFormsHomotopy_apply_symm_lof (n : ℕ)
     (ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n + 1})
-    (y : polynomialBidegreeForms A B W ij.val.1 ij.val.2) :
+    (y : polynomialBidegreeForms A B W ij.1.1 ij.1.2) :
     relativeFormsHomotopy A B W n
         ((dividedPowerPolynomialFormsEquiv A B W (n + 1)).symm
           (DirectSum.lof (setIndexedDividedPowerPolynomialAlgebra B W)
             {ij : ℕ × ℕ // ij.1 + ij.2 = n + 1}
-            (fun ij ↦ polynomialBidegreeForms A B W ij.val.1 ij.val.2) ij y)) =
-      relativeFormsHomotopyPiece A B W n ij.val.1 ij.val.2 ij.property y := by
+            (fun ij ↦ polynomialBidegreeForms A B W ij.1.1 ij.1.2) ij y)) =
+      relativeFormsHomotopyPiece A B W n ij.1.1 ij.1.2 ij.2 y := by
   simp only [relativeFormsHomotopy, LinearMap.coe_comp, Function.comp_apply,
     LinearMap.coe_restrictScalars, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
     lof_eq_lof]
   exact DirectSum.toModule_lof (M := fun ij : {ij : ℕ × ℕ // ij.1 + ij.2 = n + 1} ↦
-    polynomialBidegreeForms A B W ij.val.1 ij.val.2) A ij y
+    polynomialBidegreeForms A B W ij.1.1 ij.1.2) A ij y
 
 /-- **The homotopy on a generator with at least one variable differential**: the homotopy of
 the sector `K = L + 1_J` of that generator. -/
@@ -207,13 +206,13 @@ theorem relativeFormsHomotopy_sectorGenerator (L : W →₀ ℕ) (i j : ℕ)
   refine Eq.trans (congrArg (relativeFormsHomotopy A B W (i + j))
     (dividedPowerPolynomialFormsEquiv_symm_lof_single A B W i (j + 1) L J omega).symm) ?_
   refine Eq.trans (relativeFormsHomotopy_apply_symm_lof A B W (i + j) ⟨(i, j + 1), rfl⟩ _) ?_
-  change relativeFormsHomotopyBidegree A B W i j
+  show relativeFormsHomotopyBidegree A B W i j
       ((polynomialBidegreeFormsMonomialEquiv A B W i (j + 1)).symm
         (Finsupp.single J (Finsupp.single L omega))) = _
   simp only [relativeFormsHomotopyBidegree, LinearMap.coe_comp, Function.comp_apply,
     LinearMap.coe_restrictScalars, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
     Finsupp.lsum_single]
-  change (relativeSectorMap A B W (L + finsetMultiIndex J.val) i j)
+  show (relativeSectorMap A B W (L + finsetMultiIndex J.val) i j)
       ((relativeSectorHomotopy A B W (L + finsetMultiIndex J.val) i j)
         ((sectorModuleEquiv A B W (L + finsetMultiIndex J.val) i (j + 1)).symm
           (Finsupp.single (sectorLiftSubset W (L + finsetMultiIndex J.val) (j + 1) J

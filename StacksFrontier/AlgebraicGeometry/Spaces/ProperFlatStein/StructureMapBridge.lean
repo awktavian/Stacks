@@ -59,17 +59,17 @@ chart `c : V ⟶ Y'` and every cartesian square `P = X ×_{Y'} V`, the regular f
 are the global functions on `P`. -/
 theorem bijective_pullbackToGlobalFunctions_of_bijective_fSharp_app
     {X Y' : AlgebraicSpaces B S hS} (f' : X ⟶ Y')
-    (hA' : ∀ W : SmallEtale B S hS Y'.obj,
+    (hA' : ∀ W : SmallEtale B S hS Y'.1,
       Function.Bijective ((smallEtaleRingedToposHom B S hS f').fSharp.hom.app (op W)).hom)
-    (V : BigFppfOver B S hS) (c : yoneda.obj V ⟶ Y'.obj)
+    (V : BigFppfOver B S hS) (c : yoneda.obj V ⟶ Y'.1)
     (hc : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf c)
     {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hP : IsAlgebraicSpace B S hS P)
-    (a : P ⟶ X.obj) (b : P ⟶ yoneda.obj V) (sq : IsPullback a b f'.hom c) :
+    (a : P ⟶ X.1) (b : P ⟶ yoneda.obj V) (sq : IsPullback a b f'.hom c) :
     Function.Bijective (pullbackToGlobalFunctions B S hS ⟨P, hP⟩ V
       (ObjectProperty.homMk b)) := by
-  let Vs : SmallEtale B S hS Y'.obj := chartFromEtaleHom B S hS Y' V c hc
+  let Vs : SmallEtale B S hS Y'.1 := chartFromEtaleHom B S hS Y' V c hc
   let proj := chartBaseChangeProjection B S hS f' Vs
   have hcomp : ∀ r, directImageSectionsToGlobalFunctions B S hS f' Vs
       ((smallEtaleRingedToposHom B S hS f').fSharp.hom.app (op Vs) r) =
@@ -79,10 +79,10 @@ theorem bijective_pullbackToGlobalFunctions_of_bijective_fSharp_app
     refine Subtype.ext (funext fun c' => ?_)
     have h1 : ((smallEtaleRingedToposHom B S hS f').fSharp.hom.app (op Vs)).hom r =
         (pushforwardAlgebra B S hS (Over.mk f')).algebraMap (op Vs) r :=
-      (congrArg (fun φ : (structureSheaf B S hS Y'.obj Y'.property).obj.obj (op Vs) →+*
+      (congrArg (fun φ : (structureSheaf B S hS Y'.1 Y'.2).obj.obj (op Vs) →+*
           (pushforwardAlgebra B S hS (Over.mk f')).right.obj.obj (op Vs) => φ r)
         (pushforwardAlgebra_algebraMap B S hS (Over.mk f') (op Vs))).symm
-    change (directImageSectionsToGlobalFunctions B S hS f' Vs
+    show (directImageSectionsToGlobalFunctions B S hS f' Vs
       (((smallEtaleRingedToposHom B S hS f').fSharp.hom.app (op Vs)).hom r)).val c' = _
     rw [h1, directImageSectionsToGlobalFunctions_algebraMap]
     rfl
@@ -110,12 +110,12 @@ isomorphism, then for every étale chart `c : V ⟶ Y'` and every cartesian squa
 `P = X ×_{Y'} V`, the regular functions on `V` are the global functions on `P`. -/
 theorem bijective_pullbackToGlobalFunctions_of_isIso_fSharp {X Y' : AlgebraicSpaces B S hS}
     (f' : X ⟶ Y') (hiso : IsIso (smallEtaleRingedToposHom B S hS f').fSharp)
-    (V : BigFppfOver B S hS) (c : yoneda.obj V ⟶ Y'.obj)
+    (V : BigFppfOver B S hS) (c : yoneda.obj V ⟶ Y'.1)
     (hc : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf c)
     {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hP : IsAlgebraicSpace B S hS P)
-    (a : P ⟶ X.obj) (b : P ⟶ yoneda.obj V) (sq : IsPullback a b f'.hom c) :
+    (a : P ⟶ X.1) (b : P ⟶ yoneda.obj V) (sq : IsPullback a b f'.hom c) :
     Function.Bijective (pullbackToGlobalFunctions B S hS ⟨P, hP⟩ V
       (ObjectProperty.homMk b)) :=
   bijective_pullbackToGlobalFunctions_of_bijective_fSharp_app B S hS f'
@@ -129,12 +129,12 @@ global functions on `P`. -/
 theorem bijective_pullbackToGlobalFunctions_of_isIso_structureSharp
     {X Y' : AlgebraicSpaces B S hS}
     (f' : X ⟶ Y') (hiso : IsIso (structureSharp B S hS f'))
-    (V : BigFppfOver B S hS) (c : yoneda.obj V ⟶ Y'.obj)
+    (V : BigFppfOver B S hS) (c : yoneda.obj V ⟶ Y'.1)
     (hc : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf c)
     {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hP : IsAlgebraicSpace B S hS P)
-    (a : P ⟶ X.obj) (b : P ⟶ yoneda.obj V) (sq : IsPullback a b f'.hom c) :
+    (a : P ⟶ X.1) (b : P ⟶ yoneda.obj V) (sq : IsPullback a b f'.hom c) :
     Function.Bijective (pullbackToGlobalFunctions B S hS ⟨P, hP⟩ V
       (ObjectProperty.homMk b)) := by
   refine bijective_pullbackToGlobalFunctions_of_bijective_fSharp_app B S hS f' (fun W => ?_)

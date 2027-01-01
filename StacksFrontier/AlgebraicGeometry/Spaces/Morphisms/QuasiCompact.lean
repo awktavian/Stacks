@@ -91,15 +91,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
-v4.35.0; supply the functor-category instance. -/
-local instance (priority := high) : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
-local instance (priority := high) {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W)
-    (g : Z ⟶ W) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit (cospan f g)
-
 /-! ### The two readings of quasi-compactness -/
 
 
@@ -291,13 +282,13 @@ theorem isQuasiCompact_tfae {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
         (isJointlySurjective_const_iff B S hS g).mpr hgsurj⟩ fun _ ↦ hqc
   tfae_have 1 → 6 := by
     intro hf
-    refine ⟨PUnit.{u + 1}, fun _ ↦ ((openSubspacesOrderIso B S hS G hG).symm ⊤).val, ?_,
+    refine ⟨PUnit.{u + 1}, fun _ ↦ ((openSubspacesOrderIso B S hS G hG).symm ⊤).1, ?_,
       fun _ ↦ isQuasiCompact_of_isPullback B S hS (IsPullback.of_hasPullback _ f).flip hf⟩
     refine (isZariskiCover_iff_iUnion_points B S hS G hG PUnit.{u + 1} _
-      fun _ ↦ ((openSubspacesOrderIso B S hS G hG).symm ⊤).property).2 ?_
+      fun _ ↦ ((openSubspacesOrderIso B S hS G hG).symm ⊤).2).2 ?_
     have hrange : Set.range (pointsMap B S hS
-        ((openSubspacesOrderIso B S hS G hG).symm ⊤).val.toFunctor
-        ((openSubspacesOrderIso B S hS G hG).symm ⊤).val.ι) = Set.univ := by
+        ((openSubspacesOrderIso B S hS G hG).symm ⊤).1.toFunctor
+        ((openSubspacesOrderIso B S hS G hG).symm ⊤).1.ι) = Set.univ := by
       rw [← openSubspacesOrderIso_apply B S hS G hG ((openSubspacesOrderIso B S hS G hG).symm ⊤)]
       simp
     simpa [hrange] using Set.iUnion_const (ι := PUnit.{u + 1}) (Set.univ : Set (points B S hS G))
@@ -349,8 +340,8 @@ theorem isQuasiCompact_of_universallyOpen_isSurjective
     (⋃ t ∈ s, Set.range (pointsMap B S hS (V t).toFunctor (V t).ι))
     (isOpen_biUnion fun t _ ↦ hVopen t)
   choose i hi using fun t : {t // t ∈ s} ↦
-    (factorsThrough_openSubspace_iff_points B S hS hT (hVsub t.val).1 W hWsub
-      (V t.val).ι).2 (by rw [hWrange]; exact fun _ hx ↦ Set.mem_biUnion t.property hx)
+    (factorsThrough_openSubspace_iff_points B S hS hT (hVsub t.1).1 W hWsub
+      (V t.1).ι).2 (by rw [hWrange]; exact fun _ hx ↦ Set.mem_biUnion t.2 hx)
   have hWinj : Function.Injective (pointsMap B S hS W.toFunctor W.ι) :=
     (isEmbedding_pointsMap_of_isImmersion B S hS hT W.ι
       (isImmersion_of_isOpenImmersion B S hS hWsub.2)).injective
@@ -358,10 +349,10 @@ theorem isQuasiCompact_of_universallyOpen_isSurjective
     rw [isQuasiCompactSpace_iff_compactSpace_points B S hS W.toFunctor hWsub.1]
     refine ⟨?_⟩
     rw [← Set.eq_univ_of_univ_subset (s := ⋃ t : {t // t ∈ s},
-      Set.range (pointsMap B S hS (V t.val).toFunctor (i t))) fun x _ ↦ ?_]
+      Set.range (pointsMap B S hS (V t.1).toFunctor (i t))) fun x _ ↦ ?_]
     · refine isCompact_iUnion fun t ↦ ?_
-      have _ : CompactSpace (points B S hS (V t.val).toFunctor) :=
-        (isQuasiCompactSpace_iff_compactSpace_points B S hS _ (hVsub t.val).1).mp (hVqc t.val)
+      have _ : CompactSpace (points B S hS (V t.1).toFunctor) :=
+        (isQuasiCompactSpace_iff_compactSpace_points B S hS _ (hVsub t.1).1).mp (hVqc t.1)
       exact isCompact_range (continuous_pointsMap B S hS (i t))
     · obtain ⟨t, ht, w, hw⟩ := Set.mem_iUnion₂.1
         (hWrange ▸ Set.mem_range_self (f := pointsMap B S hS W.toFunctor W.ι) x)

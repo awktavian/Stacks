@@ -40,12 +40,8 @@ therefore finite locally free ([Stacks, Tag 02KB]).
 * `AlgebraicGeometry.isFinite_pullback_snd_of_isFinite_morphismRestrict`: finiteness of the
   restriction of a morphism to an open of the target is finiteness of the corresponding base
   change.
-* `AlgebraicGeometry.exists_isAdmissibleBlowup_isFiniteLocallyFree_strictTransform`: the
-  argument of [Stacks, Tag 0B49] from a flattening centre for `f` and `U` onwards. Tag 0B49
-  itself, with the flattening centre supplied by [Stacks, Tag 081R], is
-  `AlgebraicGeometry.exists_isAdmissibleBlowup_isFiniteLocallyFree_strictTransform_of_isProper`
-  in
-  `StacksFrontier.AlgebraicGeometry.Flatness.Applications.FiniteLocallyFreeStrictTransformOfProper`.
+* `AlgebraicGeometry.exists_isAdmissibleBlowup_isFiniteLocallyFree_strictTransform`:
+  **[Stacks, Tag 0B49]**, with the conclusion of [Stacks, Tag 081R] carried as a hypothesis.
 
 ## Implementation notes
 
@@ -236,7 +232,7 @@ theorem exists_isAdmissibleBlowup_isFiniteLocallyFree_strictTransform {X S : Sch
     have hrange : Set.range U₂.ι.base = (U₂ : Set (blowUp Z)) := by
       refine Set.Subset.antisymm ?_ fun x hx ↦ ⟨⟨x, hx⟩, rfl⟩
       rintro _ ⟨y, rfl⟩
-      exact y.property
+      exact y.2
     rw [← hrange]
     exact U₂.ι.denseRange
   -- the strict transform of a flat scheme is the whole base change

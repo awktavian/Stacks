@@ -120,7 +120,7 @@ theorem bijective_residueFieldHom_of_mono (hY : IsAlgebraicSpace B S hS Y)
     (x : points B S hS X) :
     Function.Bijective (residueFieldHom B S hS X Y hY hXdec hYdec f x) := by
   have hmono : Mono (residueFieldMorphism B S hS X hXdec x ≫ f) := by
-    have := (residueFieldRepresentative B S hS X hXdec x).property.2
+    have := (residueFieldRepresentative B S hS X hXdec x).2.2
     exact mono_comp _ _
   have : IsIso (CommRingCat.ofHom (residueFieldHom B S hS X Y hY hXdec hYdec f x)) :=
     (isIso_residueFieldHom_iff_mono B S hS X Y hY hXdec hYdec f x).mpr hmono
@@ -200,7 +200,6 @@ def rationalFunctionsRingEquivOfIso (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (hintX : IsIntegralSpace B S hS X)
     (hintY : IsIntegralSpace B S hS Y) (e : X ≅ Y) :
     rationalFunctions B S hS hY ≃+* rationalFunctions B S hS hX :=
-  haveI : Mono e.hom := IsIso.mono_of_iso e.hom
   rationalFunctionsRingEquivOfMono B S hS hX hY hintX hintY e.hom
     (pointsMap_genericPoint_of_isIso B S hS hX hY hintX hintY e.hom)
 

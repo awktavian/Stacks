@@ -74,17 +74,17 @@ theorem sum_twistedCount_eq_card_mul {k : Type u} [Field k] [Finite k] {B : Type
   set xB : B := algebraMap k[X] B X
   let : Algebra E[X] B := (Polynomial.aeval xB : E[X] →ₐ[E] B).toRingHom.toAlgebra
   have : IsScalarTower E E[X] B := IsScalarTower.of_algebraMap_eq fun c => by
-    change algebraMap E B c = Polynomial.aeval xB (Polynomial.C c)
+    show algebraMap E B c = Polynomial.aeval xB (Polynomial.C c)
     rw [Polynomial.aeval_C]
   have hcompX : (algebraMap E[X] B).comp (Polynomial.mapRingHom (algebraMap k E)) =
       algebraMap k[X] B := by
     refine Polynomial.ringHom_ext (fun c => ?_) ?_
     · rw [RingHom.comp_apply, Polynomial.coe_mapRingHom, Polynomial.map_C]
-      change Polynomial.aeval xB (Polynomial.C (algebraMap k E c)) = _
+      show Polynomial.aeval xB (Polynomial.C (algebraMap k E c)) = _
       rw [Polynomial.aeval_C, ← IsScalarTower.algebraMap_apply,
         IsScalarTower.algebraMap_apply k k[X] B, Polynomial.algebraMap_eq]
     · rw [RingHom.comp_apply, Polynomial.coe_mapRingHom, Polynomial.map_X]
-      change Polynomial.aeval xB Polynomial.X = xB
+      show Polynomial.aeval xB Polynomial.X = xB
       rw [Polynomial.aeval_X]
   have hcomp : ∀ r : k[X], algebraMap E[X] B (Polynomial.map (algebraMap k E) r) =
       algebraMap k[X] B r := fun r => congrArg (fun F : k[X] →+* B => F r) hcompX
@@ -106,7 +106,7 @@ theorem sum_twistedCount_eq_card_mul {k : Type u} [Field k] [Finite k] {B : Type
   refine sum_twistedCount_eq pr n hn hQE FiniteField.pow_card
     (fun b hb => exists_algebraMap_eq_of_pow_eq b hb) hinjE
     (fun g => by
-      change g • Polynomial.aeval xB (Polynomial.X : E[X]) = Polynomial.aeval xB Polynomial.X
+      show g • Polynomial.aeval xB (Polynomial.X : E[X]) = Polynomial.aeval xB Polynomial.X
       rw [Polynomial.aeval_X]
       exact smul_algebraMap g (Polynomial.X : k[X])) (fun φ φ' hfix hagree => ?_)
   have hagree' : φ.comp (algebraMap k[X] B) = φ'.comp (algebraMap k[X] B) :=
@@ -130,17 +130,16 @@ theorem sum_twistedCount_le_of_invariant {k : Type u} [Field k] {B : Type u} [Co
     (hinv : ∀ b : B, (∀ h ∈ H, h • b = b) → ∃ c : BH, algebraMap BH B c = b)
     {Ω : Type*} [Field Ω] (pr : ℕ) [Fact pr.Prime] [CharP Ω pr] (ι : E →+* Ω) {n : ℕ}
     (hn : n ≠ 0) (hQE : ∀ e : E, e ^ (pr ^ n) = e)
-    (hD : {ψ : PointsOver BH (ι.comp (algebraMap k E)) | ∀ c, ψ.val c ^ (pr ^ n) = ψ.val c}.Finite)
+    (hD : {ψ : PointsOver BH (ι.comp (algebraMap k E)) | ∀ c, ψ.1 c ^ (pr ^ n) = ψ.1 c}.Finite)
     [Fintype (H ⊓ constantFixing B E G : Subgroup G)] :
     ∑ σ : (H ⊓ constantFixing B E G : Subgroup G), twistedCount B ι (pr ^ n) (σ : G) ≤
       Fintype.card (H ⊓ constantFixing B E G : Subgroup G) *
-        {ψ : PointsOver BH (ι.comp (algebraMap k E)) | ∀ c, ψ.val c ^ (pr ^
-            n) = ψ.val c}.ncard := by
+        {ψ : PointsOver BH (ι.comp (algebraMap k E)) | ∀ c, ψ.1 c ^ (pr ^ n) = ψ.1 c}.ncard := by
   have := Fintype.ofFinite E
   have hRfin := finite_setOf_pow_prime_pow (Ω := Ω) pr hn
   have : SMulCommClass H BH B := ⟨fun h c b => by
     rw [Algebra.smul_def, Algebra.smul_def, Subgroup.smul_def, Subgroup.smul_def, smul_mul',
-      hH h.val h.property]⟩
+      hH h.1 h.2]⟩
   have : Algebra.IsInvariant BH B H := ⟨fun b hb => hinv b fun h hh => hb ⟨h, hh⟩⟩
   refine sum_twistedCount_le pr n hQE FiniteField.pow_card
     (fun b hb => exists_algebraMap_eq_of_pow_eq b hb) H hH (fun φ φ' hfix hagree => ?_) hD
@@ -149,7 +148,7 @@ theorem sum_twistedCount_le_of_invariant {k : Type u} [Field k] {B : Type u} [Co
       rintro _ ⟨r, rfl⟩
       have := hfix (algebraMap k[X] BH r)
       rwa [← IsScalarTower.algebraMap_apply] at this)))
-  exact ⟨g, g.property, hg⟩
+  exact ⟨g, g.2, hg⟩
 
 /-- **The arithmetic of the lower bound.** If the counts `T σ` over a finite set add up to
 `|G'| Q`, those over a nonempty subset `S` add up to at most `|S| M`, and each is at most
@@ -193,8 +192,8 @@ theorem sum_inf_eq_sum_filter {G : Type*} [Group G] (H G' : Subgroup G) [Fintype
     Fintype.card (H ⊓ G' : Subgroup G) =
       (Finset.univ.filter fun σ : G' => (σ : G) ∈ H).card := by
   let e : (H ⊓ G' : Subgroup G) ≃ {σ : G' // (σ : G) ∈ H} :=
-    { toFun := fun σ => ⟨⟨σ, σ.property.2⟩, σ.property.1⟩
-      invFun := fun σ => ⟨σ.val, σ.property, σ.val.property⟩
+    { toFun := fun σ => ⟨⟨σ, σ.2.2⟩, σ.2.1⟩
+      invFun := fun σ => ⟨σ.1, σ.2, σ.1.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   constructor
@@ -223,7 +222,7 @@ private theorem iterate_toRingEquiv_eq {G B : Type*} [Group G] [Finite G] [Semir
     [MulSemiringAction G B] (σ : G) (b : B) :
     (⇑(MulSemiringAction.toRingEquiv G B σ))^[Nat.card G] b = b := by
   have h : (⇑(MulSemiringAction.toRingEquiv G B σ))^[Nat.card G] b = (σ ^ Nat.card G) • b := by
-    change (fun b : B => σ • b)^[Nat.card G] b = _
+    show (fun b : B => σ • b)^[Nat.card G] b = _
     rw [smul_iterate]
   rw [h, pow_card_eq_one', one_smul]
 
@@ -285,7 +284,7 @@ private theorem exists_constantField {k : Type u} [Field k] [Finite k] {R : Type
   obtain ⟨E, _, _, jE, hjE⟩ : ∃ (E : Type u) (_ : Field E) (_ : Algebra k E) (j : E →ₐ[k] L),
       ∀ c : L, c ∈ Set.range j ↔ IsIntegral k c :=
     ⟨algebraicClosure k L, inferInstance, inferInstance, (algebraicClosure k L).val,
-      fun c => ⟨by rintro ⟨e, rfl⟩; exact e.property, fun h => ⟨⟨c, h⟩, rfl⟩⟩⟩
+      fun c => ⟨by rintro ⟨e, rfl⟩; exact e.2, fun h => ⟨⟨c, h⟩, rfl⟩⟩⟩
   let : Algebra E L := (jE : E →+* L).toAlgebra
   have : IsScalarTower k E L := IsScalarTower.of_algebraMap_eq fun c => (jE.commutes c).symm
   have hEB : ∀ e : E, algebraMap E L e ∈ B := fun e =>
@@ -323,9 +322,9 @@ theorem exists_lower_bound_of_isSeparable {k : Type u} [Field k] [Fintype k] (pr
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (ι₀ : k →+* Ω) (M : ℕ → ℕ)
     (hM : ∀ m : ℕ, m ≠ 0 →
       {ψ : PointsOver (integralClosure k[X] K) ι₀ |
-        ∀ a, ψ.val a ^ (Fintype.card k ^ m) = ψ.val a}.Finite ∧
+        ∀ a, ψ.1 a ^ (Fintype.card k ^ m) = ψ.1 a}.Finite ∧
       {ψ : PointsOver (integralClosure k[X] K) ι₀ |
-        ∀ a, ψ.val a ^ (Fintype.card k ^ m) = ψ.val a}.ncard ≤ M m) :
+        ∀ a, ψ.1 a ^ (Fintype.card k ^ m) = ψ.1 a}.ncard ≤ M m) :
     ∃ (C : ℕ) (m₀ d f : ℕ), d ≠ 0 ∧ 2 ∣ d ∧ Fintype.card k = pr ^ f ∧ ∀ m : ℕ, m₀ ≤ m → d ∣ m →
       (Fintype.card k ^ m : ℤ) ≤ M m + C * pr ^ (f * m / 2) := by
   classical
@@ -336,7 +335,7 @@ theorem exists_lower_bound_of_isSeparable {k : Type u} [Field k] [Fintype k] (pr
   let : Algebra k L := ((algebraMap F₀ L).comp (algebraMap k F₀)).toAlgebra
   have : IsScalarTower k F₀ L := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have : IsScalarTower k k[X] L := IsScalarTower.of_algebraMap_eq fun c => by
-    change algebraMap F₀ L (algebraMap k F₀ c) = algebraMap F₀ L (algebraMap k[X] F₀ _)
+    show algebraMap F₀ L (algebraMap k F₀ c) = algebraMap F₀ L (algebraMap k[X] F₀ _)
     rw [← IsScalarTower.algebraMap_apply k k[X] F₀]
   -- the Galois group and the integral closure `B`
   set G := L ≃ₐ[F₀] L
@@ -351,7 +350,7 @@ theorem exists_lower_bound_of_isSeparable {k : Type u} [Field k] [Fintype k] (pr
   have : IsScalarTower k k[X] B := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have : Algebra.FiniteType k B := Algebra.FiniteType.trans (S := k[X]) inferInstance inferInstance
   have : IsScalarTower k B L := IsScalarTower.of_algebraMap_eq fun c => by
-    change algebraMap k L c = algebraMap k[X] L (algebraMap k k[X] c)
+    show algebraMap k L c = algebraMap k[X] L (algebraMap k k[X] c)
     rw [← IsScalarTower.algebraMap_apply]
   have htrL : Algebra.trdeg k L = 1 := by
     have h := trdeg_add_eq k F₀ (A := L)
@@ -373,7 +372,7 @@ theorem exists_lower_bound_of_isSeparable {k : Type u} [Field k] [Fintype k] (pr
       twistedCount B ι (pr ^ e * pr ^ e) (σ : G) ≤ pr ^ e * pr ^ e + (2 * γ + 1) * pr ^ e := by
     intro σ
     exact exists_ncard_twisted_le_of_isIntegral pr htrE hEint
-      (MulSemiringAction.toRingEquiv G B (σ : G)) σ.property Nat.card_pos.ne'
+      (MulSemiringAction.toRingEquiv G B (σ : G)) σ.2 Nat.card_pos.ne'
       (iterate_toRingEquiv_eq (σ : G)) ι
   choose γσ aσ haσ hγσ using hpartB
   set γ := Finset.univ.sup γσ
@@ -398,22 +397,22 @@ theorem exists_lower_bound_of_isSeparable {k : Type u} [Field k] [Fintype k] (pr
   set H : Subgroup G := K'.fixingSubgroup
   set BH := integralClosure k[X] K
   have hBHL : ∀ c : BH, IsIntegral k[X] (algebraMap K L c) := fun c =>
-    (c.property.map (IsScalarTower.toAlgHom k[X] K L) :)
+    (c.2.map (IsScalarTower.toAlgHom k[X] K L) :)
   let : Algebra BH B := ((algebraMap K L).comp (algebraMap BH K)).codRestrict B.toSubring
     hBHL |>.toAlgebra
   have : IsScalarTower k[X] BH B := IsScalarTower.of_algebraMap_eq fun r => Subtype.ext (by
-    change algebraMap k[X] L r = algebraMap K L (algebraMap k[X] K r)
+    show algebraMap k[X] L r = algebraMap K L (algebraMap k[X] K r)
     rw [← IsScalarTower.algebraMap_apply])
   have : IsScalarTower k BH B := IsScalarTower.of_algebraMap_eq fun c => Subtype.ext (by
     have h1 : ((algebraMap k B c : B) : L) = algebraMap k L c :=
       (IsScalarTower.algebraMap_apply k B L c).symm
     rw [h1]
-    change algebraMap k L c = algebraMap K L (algebraMap BH K (algebraMap k BH c))
+    show algebraMap k L c = algebraMap K L (algebraMap BH K (algebraMap k BH c))
     rw [← IsScalarTower.algebraMap_apply k BH K, ← IsScalarTower.algebraMap_apply])
   have hH : ∀ h ∈ H, ∀ c : BH, h • algebraMap BH B c = algebraMap BH B c := by
     intro h hh c
     refine Subtype.ext ?_
-    change h (algebraMap K L c) = algebraMap K L c
+    show h (algebraMap K L c) = algebraMap K L c
     exact (IntermediateField.mem_fixingSubgroup_iff K' h).1 hh _ ⟨c, rfl⟩
   have hinv : ∀ b : B, (∀ h ∈ H, h • b = b) → ∃ c : BH, algebraMap BH B c = b := by
     intro b hb
@@ -424,7 +423,7 @@ theorem exists_lower_bound_of_isSeparable {k : Type u} [Field k] [Fintype k] (pr
     rw [IsGalois.fixedField_fixingSubgroup] at hfix
     obtain ⟨c, hc⟩ := hfix
     have hcint : IsIntegral k[X] c := by
-      have := b.property
+      have := b.2
       rw [← hc] at this
       exact (isIntegral_algHom_iff (IsScalarTower.toAlgHom k[X] K L)
         (algebraMap K L).injective).1 this

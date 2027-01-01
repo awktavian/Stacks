@@ -9,7 +9,8 @@ public import StacksFrontier.AlgebraicGeometry.Properties.RegularCharacterizatio
 public import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.Trdeg
 public import
   StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.DominateRationalMap
-public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.ProperBirationalPointBlowups
+public import
+  StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.ProperBirationalPointBlowups
 
 /-!
 # Factorization of a birational map of regular surfaces by blowups at closed points
@@ -180,7 +181,7 @@ public theorem birationalOver_blowUpToBase {S W : Scheme.{u}}
   have hUne : ((blowUpToBase M ⁻¹ᵁ V : (blowUp M).Opens) : Set (blowUp M)).Nonempty := by
     obtain ⟨v, hv⟩ := hVne
     obtain ⟨z, hz⟩ := (asIso (blowUpToBase M ∣_ V)).hom.surjective ⟨v, hv⟩
-    exact ⟨z.val, z.property⟩
+    exact ⟨z.1, z.2⟩
   refine (birationalOver_iff_exists_nonempty_open_iso (blowUpToBase M ≫ sW) sW).mpr
     ⟨blowUpToBase M ⁻¹ᵁ V, V, hUne, hVne, asIso (blowUpToBase M ∣_ V), ?_⟩
   simp only [asIso_hom]
@@ -331,7 +332,7 @@ private theorem isBirational_of_resolves_partialIso {X Y Z : Scheme.{u}}
   have hint := isIntegral_source_of_partialIso p
   have hη : genericPoint X ∈ p.source :=
     (genericPoint_specializes p.dense_source.nonempty.choose).mem_open
-      p.source.is_open' p.dense_source.nonempty.choose_spec
+      p.source.2 p.dense_source.nonempty.choose_spec
   obtain ⟨z, hz, -⟩ := Scheme.Pullback.exists_preimage_pullback
     (f := f) (g := p.source.ι) (genericPoint Z) ⟨genericPoint X, hη⟩
     ((isBirational_iff_genericPoint f).mp hf).1
@@ -370,7 +371,7 @@ public theorem exists_factorsAsPointBlowups_of_birationalOver
         FactorsAsPointBlowups A Set.univ B g)
     {S X Y : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S] [X.Over S] [Y.Over S]
     [IsProper (X ↘ S)] [IsProper (Y ↘ S)]
-    (reduction : ∀ f : X.PartialMap Y, f.IsOver (X ↘ S) (Y ↘ S) →
+    (reduction : ∀ f : X.PartialMap Y, f.IsOver S →
       ∃ (T : Finset X) (V : X.Opens) (hle : f.domain ≤ V) (g : (V : Scheme.{u}) ⟶ Y),
         (V : Set X) = (T : Set X)ᶜ ∧
         (∀ x ∈ T, IsClosed ({x} : Set X)) ∧
@@ -394,7 +395,11 @@ public theorem exists_factorsAsPointBlowups_of_birationalOver
     exact hstalks.2
   set pIso := hbirational.partialIso (X ↘ S) (Y ↘ S)
   have hover := hbirational.partialIso_isOver (X ↘ S) (Y ↘ S)
-  have hpmOver : pIso.toPartialMap.IsOver (X ↘ S) (Y ↘ S) := ⟨(Category.assoc _ _ _).trans hover⟩
+  have hpmOver : pIso.toPartialMap.IsOver S := by
+    refine ⟨?_⟩
+    change (pIso.iso.hom ≫ pIso.target.ι) ≫ (Y ↘ S) = pIso.source.ι ≫ (X ↘ S)
+    rw [Category.assoc]
+    exact hover
   obtain ⟨Z, p, q, hchain, hqS, hagree⟩ :=
     exists_pointBlowupChain_resolving_partialMap descent
       (fun d => domination_of_exists_pointBlowupChain_factorization d) hreg

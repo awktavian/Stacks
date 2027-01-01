@@ -188,7 +188,7 @@ theorem rename_notMem_prime {i : ℕ} {a : Outside k i} (ha : a ≠ 0) :
   · exact (map_ne_zero_iff _ (rename_injective _ Subtype.val_injective)).mpr ha
   · intro v hv hvi
     obtain ⟨w, -, rfl⟩ := mem_vars_rename _ _ hv
-    exact w.property hvi
+    exact w.2 hvi
 
 /-- The polynomial ring in all the variables, as an algebra over the polynomial ring in the
 variables outside the `i`-th block. -/
@@ -250,7 +250,7 @@ theorem exists_field_essFiniteType (P : Ideal (NagataRing k)) [P.IsPrime] :
     rw [IsScalarTower.algebraMap_apply (Outside k i) (NagataRing k) (Localization.AtPrime P),
       IsScalarTower.algebraMap_apply (Outside k i) (MvPolynomial Var k) (NagataRing k),
       IsLocalization.AtPrime.isUnit_to_map_iff (Localization.AtPrime P) P]
-    exact fun hmem => rename_notMem_prime (nonZeroDivisors.ne_zero a.property) (hi hmem)
+    exact fun hmem => rename_notMem_prime (nonZeroDivisors.ne_zero a.2) (hi hmem)
   let : Algebra (FractionRing (Outside k i)) (Localization.AtPrime P) :=
     (IsLocalization.lift (M := nonZeroDivisors (Outside k i)) (S := FractionRing (Outside k i))
       hunit).toAlgebra
@@ -283,7 +283,7 @@ instance isNoetherianRing : IsNoetherianRing (NagataRing k) := by
         (disjoint_submonoid_prime i)
     have hle : m ≤ (prime k i).map (algebraMap _ (NagataRing k)) := by
       calc m = (m.comap (algebraMap _ (NagataRing k))).map (algebraMap _ (NagataRing k)) :=
-            (IsLocalization.map_under (submonoid k) _ m).symm
+            (IsLocalization.map_comap (submonoid k) _ m).symm
         _ ≤ _ := Ideal.map_mono hi
     have heq := hm.eq_of_le hprime.ne_top hle
     have hrm : algebraMap _ (NagataRing k) r ∈ m := by
@@ -305,8 +305,8 @@ theorem ringKrullDim_eq_top : ringKrullDim (NagataRing k) = ⊤ := by
     ⟨⟨Ideal.span (X '' s j), inferInstance⟩, hdisj j⟩
   have hq : StrictMono q := by
     intro j j' hjj'
-    rw [Subtype.mk_lt_mk, ← PrimeSpectrum.asIdeal_lt_asIdeal, IsConcreteLE.lt_iff_le_and_exists]
-    have hj : j.val < 2 ^ n := (Nat.lt_succ_iff.mp j.isLt).trans_lt n.lt_two_pow_self
+    rw [Subtype.mk_lt_mk, ← PrimeSpectrum.asIdeal_lt_asIdeal, SetLike.lt_iff_le_and_exists]
+    have hj : j.val < 2 ^ n := (Nat.lt_succ_iff.mp j.2).trans_lt n.lt_two_pow_self
     refine ⟨Ideal.span_mono (Set.image_mono fun v hv => ⟨hv.1, hv.2.trans hjj'⟩),
       X ⟨n, ⟨j.val, hj⟩⟩, ?_, ?_⟩
     · exact X_mem_span_X_image_iff.mpr ⟨rfl, hjj'⟩

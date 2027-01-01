@@ -147,7 +147,7 @@ theorem familyAssociatedToClosedSubscheme_fiberCycleRestrict {X S U Z : Scheme.{
   rw [← familyAssociatedToClosedSubscheme_openRestriction_apply f fU j (𝟙 S) h' i r s hdim]
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x => ?_)
   rw [fiberCycleRestrict_apply, (restrictedFamily f fU j (𝟙 S) h' r
-    (familyAssociatedToClosedSubscheme f i r)).property s x,
+    (familyAssociatedToClosedSubscheme f i r)).2 s x,
     restrictedFiberMap_id_eq_fiberRestrict f fU j h h' s]
   rfl
 

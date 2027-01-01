@@ -68,14 +68,14 @@ theorem relativeDimension_comp_of_bijective_residueFieldMap {X Z S : Scheme.{u}}
       (algebraMap (S.residueField (p.base (i.base z))) (X.residueField (i.base z)) r) =
       algebraMap (S.residueField (p.base (i.base z))) (Z.residueField z) r := by
     intro r
-    change (i.residueFieldMap z).hom ((p.residueFieldMap (i.base z)).hom r) =
+    show (i.residueFieldMap z).hom ((p.residueFieldMap (i.base z)).hom r) =
       ((i ≫ p).residueFieldMap z).hom r
     rw [Scheme.residueFieldMap_comp]
     rfl
   let e : X.residueField (i.base z) ≃ₐ[S.residueField (p.base (i.base z))] Z.residueField z :=
     { __ := RingEquiv.ofBijective (i.residueFieldMap z).hom hz
       commutes' := hcm }
-  change δ (p.base (i.base z)) +
+  show δ (p.base (i.base z)) +
       (Cardinal.toNat (Algebra.trdeg (S.residueField (p.base (i.base z)))
         (Z.residueField z)) : ℤ) =
     δ (p.base (i.base z)) +
@@ -164,10 +164,10 @@ def cycleGroupRestrict (C : ChowSituation.{u}) {X U : Scheme.{u}} (sX : X ⟶ C.
     [LocallyOfFiniteType sX] (sU : U ⟶ C.S) [LocallyOfFiniteType sU] (j : U ⟶ X)
     [IsOpenImmersion j] (hj : j ≫ sX = sU) (k : ℤ) :
     CycleGroup C sX k →+ CycleGroup C sU k where
-  toFun c := ⟨cycleComap j j.isOpenEmbedding.injective c.val,
-    cycleComap_mem_cyclesOfDimension_of_isOpenImmersion C sX sU j hj k c.property⟩
+  toFun c := ⟨cycleComap j j.isOpenEmbedding.injective c.1,
+    cycleComap_mem_cyclesOfDimension_of_isOpenImmersion C sX sU j hj k c.2⟩
   map_zero' := Subtype.ext (cycleComap_zero j j.isOpenEmbedding.injective)
-  map_add' c d := Subtype.ext (cycleComap_add j j.isOpenEmbedding.injective c.val d.val)
+  map_add' c d := Subtype.ext (cycleComap_add j j.isOpenEmbedding.injective c.1 d.1)
 
 /-- The coefficient of the restriction of a `k`-cycle `c` at a point `z` of `U` is the
 coefficient of `c` at `j z`. -/
@@ -175,7 +175,7 @@ coefficient of `c` at `j z`. -/
 theorem cycleGroupRestrict_apply (C : ChowSituation.{u}) {X U : Scheme.{u}} (sX : X ⟶ C.S)
     [LocallyOfFiniteType sX] (sU : U ⟶ C.S) [LocallyOfFiniteType sU] (j : U ⟶ X)
     [IsOpenImmersion j] (hj : j ≫ sX = sU) (k : ℤ) (c : CycleGroup C sX k) (z : U) :
-    (cycleGroupRestrict C sX sU j hj k c).val z = c.val (j.base z) :=
+    (cycleGroupRestrict C sX sU j hj k c).1 z = c.1 (j.base z) :=
   rfl
 
 /-- Restriction along the inclusion of an open subscheme is
@@ -211,16 +211,16 @@ theorem flatPullbackWeight_of_isOpenImmersion (C : ChowSituation.{u}) {X U : Sch
         (genericPoint (integralComponentAt z).subscheme)) = m := by
     rwa [hgen]
   have hkey : (cycleAssociatedToClosedSubscheme C sU
-      (integralComponentAt z).subschemeι m).val z = 1 := by
+      (integralComponentAt z).subschemeι m).1 z = 1 := by
     have h := cycleAssociatedToClosedSubscheme_apply C sU
       (integralComponentAt z).subschemeι m ⟨_, hmem⟩ hdim
     rw [componentMultiplicity_eq_one (integralComponentAt z).subschemeι hmem] at h
     simpa only [hgen] using h
   have he := congrArg (fun K : U.IdealSheafData ↦
-    (cycleAssociatedToClosedSubscheme C sU K.subschemeι m).val z) hcomap
-  change (cycleAssociatedToClosedSubscheme C sU
+    (cycleAssociatedToClosedSubscheme C sU K.subschemeι m).1 z) hcomap
+  show (cycleAssociatedToClosedSubscheme C sU
     ((Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({j.base z} : Set X))).comap j).subschemeι m).val z = 1
+      (Closeds.closure ({j.base z} : Set X))).comap j).subschemeι m).1 z = 1
   exact he.trans hkey
 
 /-- **Stacks 02RB.** Restriction of cycles along an open immersion is flat pullback along it in
@@ -229,14 +229,14 @@ theorem cycleGroupRestrict_eq_flatPullback (C : ChowSituation.{u}) {X U : Scheme
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (sU : U ⟶ C.S) [LocallyOfFiniteType sU]
     (j : U ⟶ X) [IsOpenImmersion j] (hj : j ≫ sX = sU)
     (hr : AlgebraicGeometry.RelativeDimension j 0) (k : ℤ) (c : CycleGroup C sX k) :
-    (cycleGroupRestrict C sX sU j hj k c).val =
-      (flatPullback C sU sX j hj 0 hr k c).val := by
+    (cycleGroupRestrict C sX sU j hj k c).1 =
+      (flatPullback C sU sX j hj 0 hr k c).1 := by
   refine Function.locallyFinsuppWithin.ext fun z ↦ ?_
   rw [cycleGroupRestrict_apply, flatPullback_apply]
-  by_cases hc : c.val (j.base z) = 0
+  by_cases hc : c.1 (j.base z) = 0
   · rw [hc, zero_mul]
   · have hdim : relativeDimension C.dimensionFunction sX (j.base z) = k :=
-      (mem_cyclesOfDimension_iff_forall_point C sX k c.val).mp c.property _ hc
+      (mem_cyclesOfDimension_iff_forall_point C sX k c.1).mp c.2 _ hc
     have hdimU : relativeDimension C.dimensionFunction sU z = k + ((0 : ℕ) : ℤ) := by
       rw [relativeDimension_eq_of_isOpenImmersion_of_comp_eq _ sX sU j hj]
       simpa using hdim
@@ -251,15 +251,14 @@ theorem map_mem_cyclesOfDimension_of_isOpenImmersion (C : ChowSituation.{u})
     [LocallyOfFiniteType sU] (j : U ⟶ X) [IsOpenImmersion j] [QuasiCompact j]
     (hj : j ≫ sX = sU) (k : ℤ) (d : CycleGroup C sU k) :
     AlgebraicCycle.map j (relativeDimension C.dimensionFunction sU)
-        (relativeDimension C.dimensionFunction sX) d.val ∈ cyclesOfDimension C sX k := by
+        (relativeDimension C.dimensionFunction sX) d.1 ∈ cyclesOfDimension C sX k := by
   rw [mem_cyclesOfDimension_iff_forall_point]
   intro x hx
   simp only [AlgebraicCycle.map, Function.locallyFinsupp.map_apply] at hx
   obtain ⟨z, hzx, hterm⟩ := exists_ne_zero_of_finsum_mem_ne_zero hx
   simp only [AlgebraicCycle.mapCoeff] at hterm
   have hdz : relativeDimension C.dimensionFunction sU z = k :=
-    (mem_cyclesOfDimension_iff_forall_point C sU k d.val).mp d.property z
-        (mul_ne_zero_iff.mp hterm).1
+    (mem_cyclesOfDimension_iff_forall_point C sU k d.1).mp d.2 z (mul_ne_zero_iff.mp hterm).1
   rw [← hzx, ← relativeDimension_eq_of_isOpenImmersion_of_comp_eq _ sX sU j hj, hdz]
 
 /-- Restriction of cycles along an open immersion is surjective. -/
@@ -271,14 +270,14 @@ theorem cycleGroupRestrict_surjective (C : ChowSituation.{u}) {X U : Scheme.{u}}
   let _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   intro d
   refine ⟨⟨AlgebraicCycle.map j (relativeDimension C.dimensionFunction sU)
-    (relativeDimension C.dimensionFunction sX) d.val,
+    (relativeDimension C.dimensionFunction sX) d.1,
     map_mem_cyclesOfDimension_of_isOpenImmersion C sX sU j hj k d⟩, ?_⟩
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)
   have hfibre : j.base ⁻¹' {j.base z} = {z} := by
     rw [← Set.image_singleton, j.isOpenEmbedding.injective.preimage_image]
   rw [cycleGroupRestrict_apply]
-  change AlgebraicCycle.map j (relativeDimension C.dimensionFunction sU)
-    (relativeDimension C.dimensionFunction sX) d.val (j.base z) = d.val z
+  show AlgebraicCycle.map j (relativeDimension C.dimensionFunction sU)
+    (relativeDimension C.dimensionFunction sX) d.1 (j.base z) = d.1 z
   rw [AlgebraicCycle.map, Function.locallyFinsupp.map_apply, hfibre, finsum_mem_singleton,
     AlgebraicCycle.mapCoeff,
     ← relativeDimension_eq_of_isOpenImmersion_of_comp_eq _ sX sU j hj,
@@ -292,10 +291,10 @@ inverse image along that closed immersion. -/
 theorem properPushforward_cycleComap (C : ChowSituation.{u}) {X Y : Scheme.{u}}
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (sY : Y ⟶ C.S) [LocallyOfFiniteType sY]
     (i : Y ⟶ X) [IsClosedImmersion i] (hi : i ≫ sX = sY) (k : ℤ) (c : CycleGroup C sX k)
-    (hc : ∀ x : X, x ∉ Set.range i.base → c.val x = 0) :
+    (hc : ∀ x : X, x ∉ Set.range i.base → c.1 x = 0) :
     properPushforward C sY sX i hi k
-        ⟨cycleComap i i.isClosedEmbedding.injective c.val,
-          cycleComap_mem_cyclesOfDimension_of_isClosedImmersion C sX sY i hi k c.property⟩ = c := by
+        ⟨cycleComap i i.isClosedEmbedding.injective c.1,
+          cycleComap_mem_cyclesOfDimension_of_isClosedImmersion C sX sY i hi k c.2⟩ = c := by
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
   rw [properPushforward_apply]
   by_cases hx : x ∈ Set.range i.base
@@ -324,10 +323,10 @@ theorem cycleGroupRestrict_eq_zero_iff (C : ChowSituation.{u}) {X Y U : Scheme.{
       ∃ d : CycleGroup C sY k, properPushforward C sY sX i hi k d = c := by
   constructor
   · intro hz
-    have hoff : ∀ x : X, x ∉ Set.range i.base → c.val x = 0 := by
+    have hoff : ∀ x : X, x ∉ Set.range i.base → c.1 x = 0 := by
       intro x hx
       obtain ⟨z, rfl⟩ : x ∈ Set.range j.base := by simpa [hcomplement] using hx
-      simpa [cycleGroupRestrict_apply] using congrArg (fun e : CycleGroup C sU k ↦ e.val z) hz
+      simpa [cycleGroupRestrict_apply] using congrArg (fun e : CycleGroup C sU k ↦ e.1 z) hz
     exact ⟨_, properPushforward_cycleComap C sX sY i hi k c hoff⟩
   · rintro ⟨d, rfl⟩
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)

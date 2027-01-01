@@ -38,7 +38,8 @@ namespace AlgebraicGeometry
 
 variable (X : Scheme.{u}) (sbar : GeometricPoint X)
 
-attribute [local instance] GeometricPoint.residueFieldAlgebra
+attribute [local instance]
+  instAlgebraCarrierResidueFieldCoeContinuousMapCarrierCarrierCommRingCatSpecOfResidueFieldHomTopCatBaseHomDefault
 
 private theorem finiteEtaleNormalization_isSeparable
     [IsIntegral X] [IsNormal X]
@@ -73,18 +74,18 @@ private theorem finiteEtaleFiber_factors_through_mono
     ∃ E : IntermediateField (X.residueField (sbar.hom default)) sbar.residueField,
       FiniteEtaleNormalization X sbar E ∧
       ∃ j : Spec (.of E) ⟶ Y.left, Mono j ∧
-        Spec.map (CommRingCat.ofHom E.val.toRingHom) ≫ j = p.val := by
-  obtain ⟨W, hW, i, q, himono, hq⟩ := exists_integral_finiteEtale_factor X Y p.val
+        Spec.map (CommRingCat.ofHom E.val.toRingHom) ≫ j = p.1 := by
+  obtain ⟨W, hW, i, q, himono, hq⟩ := exists_integral_finiteEtale_factor X Y p.1
   let : IsIntegral W.left := hW
   let : IsFinite W.hom := W.prop.1
   let : Etale W.hom := W.prop.2
   let : Mono i.left := himono
-  have hi : i.left ≫ Y.hom = W.hom := by simp
+  have hi : i.left ≫ Y.hom = W.hom := by simpa using i.w
   have hp : q ≫ W.hom =
       Spec.map (CommRingCat.ofHom
         (algebraMap (X.residueField (sbar.hom default)) sbar.residueField)) ≫
         X.fromSpecResidueField (sbar.hom default) := by
-    rw [← hi, ← Category.assoc, hq, p.property]
+    rw [← hi, ← Category.assoc, hq, p.2]
     exact (geometricPoint_factorization X sbar).symm
   obtain ⟨E, hfin, hfe, j, hjmono, hj⟩ :=
     exists_finiteEtale_intermediate_factor_at X (sbar.hom default)
@@ -114,7 +115,7 @@ private theorem finiteEtale_exists_equivariant_fiber
     ∃ (Y : FiniteEtaleOver X)
       (e : A.obj.V ≃ finiteEtaleFiber sbar Y),
       ∀ (σ : AlgebraicGeometry.EtaleFundamentalGroup X sbar) (a : A.obj.V),
-        e ((A.obj.ρ σ).asHom.hom a) = (σ.asIso.app Y).hom (e a) := by
+        e ((A.obj.ρ σ).hom a) = (σ.app Y).hom (e a) := by
   obtain ⟨E, α, hα⟩ :=
     exists_finiteEtaleEquivalence_of_isGaloisCategory X sbar
   let Y := E.inverse.obj A
@@ -123,8 +124,8 @@ private theorem finiteEtale_exists_equivariant_fiber
     FintypeCat.{u} ⋙ FintypeCat.incl
   let e := ((U.mapIso i).symm ≪≫ α.app Y).toEquiv
   refine ⟨Y, e, fun σ a => ?_⟩
-  change (α.hom.app Y) (i.inv.hom.hom ((A.obj.ρ σ).asHom.hom a)) =
-    (σ.asIso.app Y).hom ((α.hom.app Y) (i.inv.hom.hom a))
+  show (α.hom.app Y) (i.inv.hom.hom ((A.obj.ρ σ).hom a)) =
+    (σ.app Y).hom ((α.hom.app Y) (i.inv.hom.hom a))
   rw [← hα]
   congr 1
   exact ConcreteCategory.congr_hom (i.inv.hom.comm σ) a
@@ -136,28 +137,26 @@ private theorem exists_embedding_action
     (h : G →ₜ* Gal(M/K)) :
     ∃ A : ContAction FintypeCat.{u} G,
       ∃ e : A.obj.V ≃ (L →ₐ[K] M),
-        ∀ σ a, e ((A.obj.ρ σ).asHom.hom a) = (h σ).toAlgHom.comp (e a) := by
+        ∀ σ a, e ((A.obj.ρ σ).hom a) = (h σ).toAlgHom.comp (e a) := by
   let V := FintypeCat.of (L →ₐ[K] M)
   let A : Action FintypeCat G :=
     { V := V
       ρ :=
-        { toFun := fun σ => End.of <| FintypeCat.homMk (fun a => (h σ).toAlgHom.comp a)
+        { toFun := fun σ => FintypeCat.homMk (fun a => (h σ).toAlgHom.comp a)
           map_one' := by
-            apply End.ext
             apply ConcreteCategory.hom_ext
             intro a
             apply AlgHom.ext
             intro x
-            change (h 1) (a x) = a x
+            show (h 1) (a x) = a x
             simp
           map_mul' := by
             intro σ τ
-            apply End.ext
             apply ConcreteCategory.hom_ext
             intro a
             apply AlgHom.ext
             intro x
-            change (h (σ * τ)) (a x) = (h σ) ((h τ) (a x))
+            show (h (σ * τ)) (a x) = (h σ) ((h τ) (a x))
             rw [map_mul]
             rfl } }
   have hc : A.IsContinuous := by
@@ -168,7 +167,7 @@ private theorem exists_embedding_action
     let : FiniteDimensional K E := Module.Finite.equiv a.equivFieldRange.toLinearEquiv
     have heq : (MulAction.stabilizer G a : Set G) = h ⁻¹' E.fixingSubgroup := by
       ext σ
-      change (h σ).toAlgHom.comp a = a ↔ h σ ∈ E.fixingSubgroup
+      show (h σ).toAlgHom.comp a = a ↔ h σ ∈ E.fixingSubgroup
       rw [IntermediateField.mem_fixingSubgroup_iff]
       constructor
       · intro he x hx
@@ -213,7 +212,7 @@ private theorem intermediateField_eq_of_fixingSubgroup_eq_in_normal
     · intro hh
       refine AlgHom.ext fun y => ?_
       exact hh (IntermediateField.inclusion hD y)
-        ((IntermediateField.mem_restrict hD _).mpr y.property)
+        ((IntermediateField.mem_restrict hD _).mpr y.2)
     · intro hh x hx
       exact DFunLike.congr_fun hh ⟨x, (IntermediateField.mem_restrict hD x).mp hx⟩
   have heq : E'.fixingSubgroup = L'.fixingSubgroup := by
@@ -242,7 +241,7 @@ public theorem finiteEtaleNormalization_of_le_maximalEtaleExtension
   let Ω := sbar.residueField
   let M := maximalEtaleExtension X sbar
   let : IsAlgClosure K Ω := hs
-  let : Normal K M := normal_maximalEtaleExtension X sbar hs
+  let : Normal K M := normal_maximalEtaleExtension X sbar hs hgeneric
   let : Algebra.IsSeparable K M := maximalEtaleExtension_isSeparable X sbar hgeneric
   let : IsGalois K M := {}
   let iso := fundamentalGroupIsoGalMaximalEtaleExtension X sbar hs hgeneric
@@ -262,11 +261,11 @@ public theorem finiteEtaleNormalization_of_le_maximalEtaleExtension
     have hτ : h τ = AlgEquiv.restrictNormalHom M σ :=
       fundamentalGroupIsoGalMaximalEtaleExtension_apply X sbar hs hgeneric σ
     calc
-      σ ∈ E.fixingSubgroup ↔ ((τ.asIso.app Y).hom p = p) :=
+      σ ∈ E.fixingSubgroup ↔ ((τ.app Y).hom p = p) :=
         (fiber_stabilizer_of_mono_factor X sbar Y p E j hj σ).symm
-      _ ↔ eY ((A.obj.ρ τ).asHom.hom a) = eY a := by rw [heY]
-      _ ↔ (A.obj.ρ τ).asHom.hom a = a := eY.injective.eq_iff
-      _ ↔ eA ((A.obj.ρ τ).asHom.hom a) = eA a := eA.injective.eq_iff.symm
+      _ ↔ eY ((A.obj.ρ τ).hom a) = eY a := by rw [heY]
+      _ ↔ (A.obj.ρ τ).hom a = a := eY.injective.eq_iff
+      _ ↔ eA ((A.obj.ρ τ).hom a) = eA a := eA.injective.eq_iff.symm
       _ ↔ (h τ).toAlgHom.comp incl = incl := by
         rw [heA]
         simp only [a, eA.apply_symm_apply]
@@ -295,7 +294,7 @@ public theorem isQuotientMap_absoluteGaloisToFundamentalGroup
     (hs : GeometricPoint.IsAlgebraic sbar)
     (hgeneric : sbar.hom default = genericPoint X) :
     letI : Normal (X.residueField (sbar.hom default)) (maximalEtaleExtension X sbar) :=
-      normal_maximalEtaleExtension X sbar hs
+      normal_maximalEtaleExtension X sbar hs hgeneric
     (∀ L : IntermediateField (X.residueField (sbar.hom default)) sbar.residueField,
         FiniteDimensional (X.residueField (sbar.hom default)) L →
           L ≤ maximalEtaleExtension X sbar → FiniteEtaleNormalization X sbar L) ∧
@@ -312,9 +311,9 @@ public theorem isQuotientMap_absoluteGaloisToFundamentalGroup
           e (absoluteGaloisToFundamentalGroup X sbar σ) =
             AlgEquiv.restrictNormalHom (maximalEtaleExtension X sbar) σ := by
   let : Normal (X.residueField (sbar.hom default)) (maximalEtaleExtension X sbar) :=
-    normal_maximalEtaleExtension X sbar hs
-  refine ⟨fun L hfin hL => ?_, fun N hN => le_maximalEtaleExtension X sbar hs N hN,
-    normal_maximalEtaleExtension X sbar hs,
+    normal_maximalEtaleExtension X sbar hs hgeneric
+  refine ⟨fun L hfin hL => ?_, fun N hN => le_maximalEtaleExtension X sbar hs hgeneric N hN,
+    normal_maximalEtaleExtension X sbar hs hgeneric,
     maximalEtaleExtension_isSeparable X sbar hgeneric,
     fundamentalGroupIsoGalMaximalEtaleExtension X sbar hs hgeneric,
     fundamentalGroupIsoGalMaximalEtaleExtension_apply X sbar hs hgeneric⟩
@@ -374,7 +373,7 @@ public theorem mem_fixingSubgroup_of_galoisToFundamentalGroup_eq_one
       ((algebraicClosureGeometricPoint (X.residueField (genericPoint X)) Ω).map
         (X.fromSpecResidueField (genericPoint X))) Y :=
     ⟨Spec.map (CommRingCat.ofHom eEΩ) ≫ f.toNormalization, by
-      change (Spec.map (CommRingCat.ofHom eEΩ) ≫ f.toNormalization) ≫
+      show (Spec.map (CommRingCat.ofHom eEΩ) ≫ f.toNormalization) ≫
         f.fromNormalization = _
       rw [Category.assoc, f.toNormalization_fromNormalization, hf, ← Spec.map_comp_assoc,
         heEΩ]

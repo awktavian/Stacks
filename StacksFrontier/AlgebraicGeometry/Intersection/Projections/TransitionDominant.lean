@@ -149,7 +149,7 @@ public theorem mem_range_transitionVarietyToPar
       (pullback.lift_fst (pointOfClosedPoint (projectiveSpaceOfModuleToSpec k V) _ hxc)
         (pointOfClosedPoint (projectiveSpaceOfModuleToSpec k V) _ hyc) hw)
     simp only [Scheme.Hom.comp_apply] at h
-    change (pullback.fst (projectiveSpaceOfModuleToSpec k V)
+    show (pullback.fst (projectiveSpaceOfModuleToSpec k V)
       (projectiveSpaceOfModuleToSpec k V)).base ((tpFst k V).base t) = _
     rw [hfstw, hwptdef, h]
     exact pointOfClosedPoint_apply (projectiveSpaceOfModuleToSpec k V) _ hxc cp
@@ -158,7 +158,7 @@ public theorem mem_range_transitionVarietyToPar
       (pullback.lift_snd (pointOfClosedPoint (projectiveSpaceOfModuleToSpec k V) _ hxc)
         (pointOfClosedPoint (projectiveSpaceOfModuleToSpec k V) _ hyc) hw)
     simp only [Scheme.Hom.comp_apply] at h
-    change (pullback.snd (projectiveSpaceOfModuleToSpec k V)
+    show (pullback.snd (projectiveSpaceOfModuleToSpec k V)
       (projectiveSpaceOfModuleToSpec k V)).base ((tpFst k V).base t) = _
     rw [hfstw, hwptdef, h]
     exact pointOfClosedPoint_apply (projectiveSpaceOfModuleToSpec k V) _ hyc cp
@@ -457,7 +457,7 @@ public theorem exists_isClosed_clauseTwo_badLocus_of_le
   · intro p hp
     obtain ⟨g, hg0, hgmk⟩ : ∃ (g : V →ₗ[k] V) (hg : g ≠ 0),
         dualEndClosedPointsEquiv k V p = Projectivization.mk k g hg :=
-      ⟨(dualEndClosedPointsEquiv k V p).rep, Projectivization.rep_ne_zero _,
+      ⟨(dualEndClosedPointsEquiv k V p).rep, Projectivization.rep_nonzero _,
         (Projectivization.mk_rep _).symm⟩
     refine ⟨p, g, rfl, ⟨hg0, hgmk⟩, ?_⟩
     by_cases hdom : (X : Set (projectiveSpaceOfModule k V)) ⊆
@@ -596,7 +596,7 @@ public theorem exists_isClosed_clauseTwo_badLocus_of_le
         exact SetLike.coe_subset_coe.mpr h
       have h1c : 1 ≤ codimension (IrreducibleCloseds.closureSingleton x) := by
         rw [codimension_eq_coheight]
-        refine Order.one_le_iff_ne_zero.mpr fun h => hnotmax ?_
+        refine ENat.one_le_iff_ne_zero.mpr fun h => hnotmax ?_
         exact Order.coheight_eq_zero.mp h
       -- the codimension in `Z` is the codimension in `𝐏`
       have hnep : (ZI.subschemeι.base ⁻¹'
@@ -752,11 +752,10 @@ public theorem exists_isClosed_two_le_codimension_badParameterLocus_subset
       rw [← hpidc]
       exact hBGbad pid (by rw [hpidc]; exact h₂)
 
-/-- **Tag 0B1S, clause (2) as a dimension criterion.** Let `X, Y` be closed subvarieties of `𝐏(V)`
-which intersect properly, with `X ≠ 𝐏(V)` and `X ∩ Y ≠ ∅`. Then for a general line
-`ℓ ⊆ 𝐏 = 𝐏((End V)ᵛ)` through `[id_V]` — that is, for a line through `[id_V]` and any closed point
-of a nonempty
-Zariski open subset of `𝐏` — every representative `g` of every closed point of `ℓ` satisfies
+/-- **Stacks Project, Tag 0B1S.** Let `X, Y` be closed subvarieties of `𝐏(V)` which intersect
+properly, with `X ≠ 𝐏(V)` and `X ∩ Y ≠ ∅`. Then for a general line `ℓ ⊆ 𝐏 = 𝐏((End V)ᵛ)` through
+`[id_V]` — that is, for a line through `[id_V]` and any closed point of a nonempty Zariski open
+subset of `𝐏` — every representative `g` of every closed point of `ℓ` satisfies
 
 * **clause (1)** `X ⊆ U(g)`, so that `r_g` is defined on the whole of `X`, and
 * **clause (2)** `r_g(X)` intersects `Y` properly,

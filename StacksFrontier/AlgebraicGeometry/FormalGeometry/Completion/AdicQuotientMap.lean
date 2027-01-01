@@ -241,7 +241,7 @@ public theorem submodule_le_kernelSubmodule_cokernel_π {M : X.Modules} (S : M.S
     congrArg (fun t : (S.toSheafOfModules : X.Modules) ⟶ cokernel (C := X.Modules) S.ι ↦
       (t.val.app U).hom ⟨x, hx⟩) (cokernel.condition (C := X.Modules) S.ι)
   have hz : ((cokernel.π (C := X.Modules) S.ι).val.app U).hom x = 0 := key
-  change ((cokernel.π (C := X.Modules) S.ι).val.app U).hom x ∈
+  show ((cokernel.π (C := X.Modules) S.ι).val.app U).hom x ∈
     (⊥ : (cokernel (C := X.Modules) S.ι).Submodule).toSubmodule.obj U
   rw [hz]
   exact Submodule.zero_mem _
@@ -249,22 +249,22 @@ public theorem submodule_le_kernelSubmodule_cokernel_π {M : X.Modules} (S : M.S
 /-- The sections of `M / ℐ ⁿ M` over an affine open `U` are annihilated by `ℐ(U) ⁿ`. -/
 public theorem pow_smul_top_idealPowerQuotient_eq_bot (I : X.IdealSheafData) (n : ℕ)
     (M : X.Modules) [M.IsQuasicoherent] (U : X.affineOpens) :
-    I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(idealPowerQuotient I n M, U.val)) = ⊥ := by
+    I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(idealPowerQuotient I n M, U.1)) = ⊥ := by
   refine le_antisymm (Submodule.smul_le.2 fun a ha x _ ↦ ?_) bot_le
   obtain ⟨y, hy⟩ : ∃ y, (cokernel.π (C := X.Modules)
-      (idealPowerMultiple I n M).ι).app U.val y = x :=
+      (idealPowerMultiple I n M).ι).app U.1 y = x :=
     Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X
-      (cokernel.π (C := X.Modules) (idealPowerMultiple I n M).ι) U.val U.property x
-  have hmem : a • y ∈ (idealPowerMultiple I n M).toSubmodule.obj (op U.val) :=
+      (cokernel.π (C := X.Modules) (idealPowerMultiple I n M).ι) U.1 U.2 x
+  have hmem : a • y ∈ (idealPowerMultiple I n M).toSubmodule.obj (op U.1) :=
     (idealPowerMultiple_le_iff I n M _).1 le_rfl U
       (Submodule.smul_mem_smul ha (Submodule.mem_top (x := y)))
   have hker := SheafOfModules.Submodule.le_iff.mp
-    (submodule_le_kernelSubmodule_cokernel_π (idealPowerMultiple I n M)) (op U.val) hmem
+    (submodule_le_kernelSubmodule_cokernel_π (idealPowerMultiple I n M)) (op U.1) hmem
   rw [kernelSubmodule_toSubmodule_obj] at hker
   refine (Submodule.mem_bot _).2 ?_
   calc a • x
-      = a • (cokernel.π (C := X.Modules) (idealPowerMultiple I n M).ι).app U.val y := by rw [hy]
-    _ = (cokernel.π (C := X.Modules) (idealPowerMultiple I n M).ι).app U.val (a • y) :=
+      = a • (cokernel.π (C := X.Modules) (idealPowerMultiple I n M).ι).app U.1 y := by rw [hy]
+    _ = (cokernel.π (C := X.Modules) (idealPowerMultiple I n M).ι).app U.1 (a • y) :=
         (Scheme.Modules.Hom.app_smul _ a y).symm
     _ = 0 := hker
 

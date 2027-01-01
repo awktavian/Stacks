@@ -73,7 +73,7 @@ theorem generates_pushforward {C : Type u} [Category.{v} C] {D : Type u'} [Categ
   intro W g hg
   obtain ⟨a, ha⟩ := hc (F.obj W) (F.map g) hg
   refine ⟨fun i => a i, ?_⟩
-  change ∑ i, a i • (M.val.restrictₛₗ (F.map (g ≫ f)).op) (s i) =
+  show ∑ i, a i • (M.val.restrictₛₗ (F.map (g ≫ f)).op) (s i) =
     (M.val.restrictₛₗ (F.map g).op) t
   rw [F.map_comp]
   exact ha
@@ -171,7 +171,7 @@ theorem module_finite_sections_affineChartModule_of_isFiniteTypeOnSite
     (affineChartPresheaf B S hS G)
     (fun a => bijective_restrictionBaseChange_affineChartModule B S hS G hG a)
     (I := Σ X : SmallAffineEtale B S hS, {g : X ⟶ W // T.arrows g})
-    (V := fun x => x.1) (f := fun x => x.2.val) ?_ ?_
+    (V := fun x => x.1) (f := fun x => x.2.1) ?_ ?_
   · refine (SmallAffineEtale.topology B S hS).superset_covering ?_ hTmem
     intro Z g hg
     exact Sieve.ofArrows_mk _ _ (⟨Z, g, hg⟩ :

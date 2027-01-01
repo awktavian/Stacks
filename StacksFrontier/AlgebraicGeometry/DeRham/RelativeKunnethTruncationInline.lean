@@ -33,10 +33,6 @@ of `StacksFrontier.AlgebraicGeometry.DeRham.RelativeKunnethTruncation`.
 * [Stacks Project, Tag 0FML](https://stacks.math.columbia.edu/tag/0FML)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -54,8 +50,9 @@ open HomologicalComplex ComplexShape
 
 attribute [local instance 2000] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X Y S : Scheme.{u}}
 

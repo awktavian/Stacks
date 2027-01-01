@@ -92,7 +92,7 @@ private theorem adicCompletionMap_isLocalHom
   have hle : Ideal.map fhat (maximalIdeal C) ≤ maximalIdeal D := by
     rw [hmaxA, hmaxB, Ideal.map_map, hcomp, ← Ideal.map_map]
     exact Ideal.map_mono (IsLocalRing.map_maximalIdeal_le f)
-  exact ((IsLocalRing.local_hom_tfae fhat).out 3 1).mp hle
+  exact ((IsLocalRing.local_hom_TFAE fhat).out 3 1).mp hle
 
 private noncomputable def torRestrictScalarsIsoHomology
     {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S)
@@ -273,7 +273,7 @@ private theorem quotient_tor_isZero_iff
         intro r x
         change ResidueField R at x
         obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective r
-        change ResidueField.map qA (residue R r * x) =
+        show ResidueField.map qA (residue R r * x) =
           residue A (qA r) * ResidueField.map qA x
         rw [map_mul, ResidueField.map_residue] }
   have hl : Function.Bijective l := ⟨(ResidueField.map qA).injective, fun y => by
@@ -316,7 +316,7 @@ private theorem isCompleteIntersectionHom_iff_quotient_kernel
   have hL : L ≤ RingHom.ker qB := by
     rw [Ideal.map_le_iff_le_comap]
     intro r hr
-    change qB (algebraMap R S r) = 0
+    show qB (algebraMap R S r) = 0
     rw [← RingHom.comp_apply, ← hcomm, RingHom.comp_apply, RingHom.mem_ker.mp hr,
       map_zero]
   have hLtop : L ≠ ⊤ := ne_top_of_le_ne_top (RingHom.ker_ne_top qB) hL
@@ -333,7 +333,7 @@ private theorem isCompleteIntersectionHom_iff_quotient_kernel
     exact ⟨Ideal.Quotient.mk L s, rfl⟩
   have hba : b.comp qA = (Ideal.Quotient.mk L).comp (algebraMap R S) := by
     ext r
-    change a (e.symm (qA r)) = _
+    show a (e.symm (qA r)) = _
     have he : e.symm (qA r) = Ideal.Quotient.mk I r :=
       e.injective ((e.apply_symm_apply _).trans
         (RingHom.quotientKerEquivOfSurjective_apply_mk hqA r).symm)
@@ -343,7 +343,7 @@ private theorem isCompleteIntersectionHom_iff_quotient_kernel
     apply RingHom.ext
     intro x
     obtain ⟨r, rfl⟩ := hqA x
-    change c ((b.comp qA) r) = (f.comp qA) r
+    show c ((b.comp qA) r) = (f.comp qA) r
     rw [hba, hcomm]
     rfl
   have hflat : b.Flat := by
@@ -356,7 +356,7 @@ private theorem isCompleteIntersectionHom_iff_quotient_kernel
       ((maximalIdeal R).map (algebraMap R S)).map (Ideal.Quotient.mk L) := by
     rw [← map_maximalIdeal_of_surjective qA hqA, Ideal.map_map, hba, ← Ideal.map_map]
   have hlocal : IsLocalHom b := by
-    apply ((IsLocalRing.local_hom_tfae b).out 3 1).mp
+    apply ((IsLocalRing.local_hom_TFAE b).out 3 1).mp
     rw [hm]
     exact (Ideal.map_mono (map_maximalIdeal_le (algebraMap R S))).trans
       (map_maximalIdeal_of_surjective (Ideal.Quotient.mk L)
@@ -415,9 +415,9 @@ public theorem isCompleteIntersectionRing_and_eventually_tor_isZero_iff
   have hIJ : I.map (algebraMap R S) ≤ J := by
     refine Ideal.map_le_iff_le_comap.mpr ?_
     intro x hx
-    change (qB.comp g) x = 0
+    show (qB.comp g) x = 0
     rw [← hcomm]
-    change fhat (qA x) = 0
+    show fhat (qA x) = 0
     exact (congrArg fhat (RingHom.mem_ker.mp hx)).trans (map_zero fhat)
   have hTFAE := Stacks.CompleteIntersection.regularSequence_quotient_tfae_of_flat
     I J hI hIJ hfiber

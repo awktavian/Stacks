@@ -80,8 +80,8 @@ public theorem Topology.IsInducing.topologicalKrullDimAt_le {X Y : Type*} [Topol
     [TopologicalSpace Y] {h : X → Y} (hh : Topology.IsInducing h) (x : X) :
     topologicalKrullDimAt X x ≤ topologicalKrullDimAt Y (h x) := by
   refine le_iInf fun V ↦ ?_
-  refine iInf_le_of_le ⟨h ⁻¹' V.val, V.property.1, V.property.2.preimage hh.continuous⟩ ?_
-  exact (hh.restrictPreimage V.val).topologicalKrullDim_le
+  refine iInf_le_of_le ⟨h ⁻¹' V.1, V.2.1, V.2.2.preimage hh.continuous⟩ ?_
+  exact (hh.restrictPreimage V.1).topologicalKrullDim_le
 
 namespace AlgebraicGeometry
 
@@ -243,7 +243,7 @@ public theorem topologicalKrullDimAt_fiber_eq_of_isPullback {X' X S' S : Scheme.
   let : Algebra ↥(S.residueField (g y')) ↥(S'.residueField y') :=
     (g.residueFieldMap y').hom.toAlgebra
   have : LocallyOfFiniteType (f.fiberToSpecResidueField (g y')) := by
-    change LocallyOfFiniteType (pullback.snd f (S.fromSpecResidueField (g y')))
+    show LocallyOfFiniteType (pullback.snd f (S.fromSpecResidueField (g y')))
     infer_instance
   let q : f'.fiber y' ⟶ f.fiber (g y') :=
     pullback.map f' (S'.fromSpecResidueField y') f (S.fromSpecResidueField (g y'))

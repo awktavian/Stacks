@@ -80,6 +80,8 @@ namespace Stacks.Veronese
 
 open AlgebraicGeometry CategoryTheory DirectSum TopologicalSpace Opposite
 
+attribute [local instance_reducible] TopCat.Sheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 
 universe u v w
@@ -209,7 +211,7 @@ theorem exists_pullbackIso_of_pushforwardIso {X Y : Scheme.{u}} (f : X ⟶ Y)
     (SheafOfModules.pullback.{max u v} f.toRingCatSheafHom).mapIso e ≪≫
       asIso (adj.counit.app F)
   refine ⟨k.symm, ?_⟩
-  change adj.homEquiv G F (adj.homEquiv G F |>.symm e.hom) = e.hom
+  show adj.homEquiv G F (adj.homEquiv G F |>.symm e.hom) = e.hom
   exact (adj.homEquiv G F).apply_symm_apply e.hom
 
 /-- `pushforwardSectionsIso` commutes with restriction when the underlying equivalences do. -/
@@ -465,7 +467,7 @@ theorem positiveBasicOpenSet_isBasis :
   rw [Opens.isBasis_iff_nbhd]
   intro U x hx
   obtain ⟨V, hV, hxV, hVU⟩ :=
-    (AlgebraicGeometry.Proj.isBasis_basicOpen 𝒮).exists_subset_of_mem_open hx U.is_open'
+    (AlgebraicGeometry.Proj.isBasis_basicOpen 𝒮).exists_subset_of_mem_open hx U.2
   rcases hV with ⟨Vopen, hg, hVg⟩
   rcases hg with ⟨f, rfl⟩
   subst V
@@ -647,21 +649,21 @@ theorem exists_veronesePushforwardIso (d : ℕ)
   let : GradedRing (veroneseGrading 𝒮 d) := veroneseGradingGradedRing 𝒮 d hd
   intro i F G
   let ι := {p : S × ℕ // 0 < p.2 ∧ p.1 ∈ 𝒮 p.2}
-  let U (a : ι) := Proj.basicOpen (veroneseGrading 𝒮 d) (veronesePower 𝒮 d a.val.1 a.property.2)
-  let V (a : ι) := Proj.basicOpen 𝒮 a.val.1
+  let U (a : ι) := Proj.basicOpen (veroneseGrading 𝒮 d) (veronesePower 𝒮 d a.1.1 a.2.2)
+  let V (a : ι) := Proj.basicOpen 𝒮 a.1.1
   have h (a : ι) : i.hom ⁻¹ᵁ U a = V a :=
-    veroneseProjIso_basicOpen 𝒮 d hd a.val.1 a.property.1 a.property.2
+    veroneseProjIso_basicOpen 𝒮 d hd a.1.1 a.2.1 a.2.2
   have hU : Opens.IsBasis (Set.range U) := by
     have heq : Set.range U = veronesePowerBasicOpenSet (𝒮 := 𝒮) d hd := by
       ext W
       constructor
       · rintro ⟨a, rfl⟩
-        exact ⟨a.val.1, a.val.2, a.property.2, a.property.1, rfl⟩
+        exact ⟨a.1.1, a.1.2, a.2.2, a.2.1, rfl⟩
       · rintro ⟨f, e, hf, he, rfl⟩
         exact ⟨⟨(f, e), he, hf⟩, rfl⟩
     rw [heq]
     exact veronesePowerBasicOpenSet_isBasis 𝒮 d hd
-  let E (a : ι) := veroneseSectionIso 𝒮 𝒨 d hd a.val.1 a.property.1 a.property.2
+  let E (a : ι) := veroneseSectionIso 𝒮 𝒨 d hd a.1.1 a.2.1 a.2.2
   have hn (a b : ι) (hab : U b ≤ U a) (s : G.val.obj (op (U a))) :
       ConcreteCategory.hom (E b).hom (G.val.map (homOfLE hab).op s) =
         ((SheafOfModules.pushforward.{max u v} i.hom.toRingCatSheafHom).obj F).val.map
@@ -669,8 +671,7 @@ theorem exists_veronesePushforwardIso (d : ℕ)
     have hab' : V b ≤ V a := by
       rw [← h a, ← h b]
       exact fun x hx ↦ hab hx
-    exact veroneseSectionIso_naturality 𝒮 𝒨 d hd a.val.1 b.val.1 a.property.1 b.property.1
-        a.property.2 b.property.2
+    exact veroneseSectionIso_naturality 𝒮 𝒨 d hd a.1.1 b.1.1 a.2.1 b.2.1 a.2.2 b.2.2
       hab hab' s
   obtain ⟨E₀, hE₀⟩ := exists_moduleSheafIso_of_sectionIso_onBasis
     G ((SheafOfModules.pushforward.{max u v} i.hom.toRingCatSheafHom).obj F) U hU E hn
@@ -810,6 +811,8 @@ namespace Stacks.Veronese
 
 open AlgebraicGeometry CategoryTheory DirectSum TopologicalSpace Opposite
 
+attribute [local instance_reducible] TopCat.Sheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w
 

@@ -66,7 +66,7 @@ every base change `X_T` is the direct image along `X'_T ⟶ X_T` of the pullback
 The square formed by `X'_T ⟶ X_T`, `i` and the two projections is cartesian, and affine base
 change applies to it. -/
 theorem testSchemePushforwardBaseChange_of_isAffineHom (p : X ⟶ Y) (i : X' ⟶ X)
-    (hi : IsAffineHom B S hS i.hom) (G' : Modules.{u, u} B S hS X'.obj X'.property)
+    (hi : IsAffineHom B S hS i.hom) (G' : Modules.{u, u} B S hS X'.1 X'.2)
     (hG' : G'.IsQuasicoherentOnSite) :
     TestSchemePushforwardBaseChange p i G' := fun T ↦
   nonempty_modulePullbackModulePushforwardIso_of_isAffineHom
@@ -88,8 +88,8 @@ The two situations are formed with the quasi-coherence of `i_*G'` (Stacks 03M9) 
 the affine morphism `i`. -/
 @[stacks 08K5]
 def homFunctorClosedImmersionIso_of_isQuasicoherentOnSite (p : X ⟶ Y) (i : X' ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (F : Modules.{u, u} B S hS X.obj X.property)
-    (G' : Modules.{u, u} B S hS X'.obj X'.property) (hF : F.IsQuasicoherentOnSite)
+    (hi : IsClosedImmersion B S hS i.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (G' : Modules.{u, u} B S hS X'.1 X'.2) (hF : F.IsQuasicoherentOnSite)
     (hG' : G'.IsQuasicoherentOnSite) :
     (pushforwardHomSituation p i F G' hF
         (isQuasicoherentOnSite_modulePushforward_of_isClosedImmersion B S hS i hi G'

@@ -59,18 +59,18 @@ attribute [local instance] Stacks.EtaleCohomology.moduleCatHasColimitsOfSizeSmal
 
 section Counit
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar))
 
-omit [Smooth f] [IsAlgClosed kbar] [Fintype Λ] in
+omit [Fintype Λ] in
 /-- **The counit `Γ(X_k̄, G)_{X_k̄} ⟶ G` is an isomorphism for `G = ℱ_ρ|_{X_k̄}`** when the image
 of `π₁(X_k̄, η̄)` acts trivially on `ρ`. -/
 theorem isIso_constantSheafΓAdj_counit_geometricRepresentationSheaf [Finite Λ]
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hρ : letI := connectedSpace_of_isCurve B X f
@@ -102,9 +102,9 @@ theorem isIso_constantSheafΓAdj_counit_geometricRepresentationSheaf [Finite Λ]
   let M₀ := (ModuleCat.uliftFunctor.{0, u + 1} Λ).obj M.obj
   have : Finite M₀ := Finite.of_equiv _ Equiv.ulift.symm
   -- `Γ(X_k̄, (M₀)_{X_k̄}) ≅ M₀`
-  let g : (etaleModuleGlobalSections.{u, 0} Λ U.obj).obj
-      ((constantSheaf U.obj.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj M₀) ≅ M₀ :=
-    (etaleModuleGlobalSections.{u, 0} Λ U.obj).mapIso e₃.symm ≪≫
+  let g : (etaleModuleGlobalSections.{u, 0} Λ U.1).obj
+      ((constantSheaf U.1.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj M₀) ≅ M₀ :=
+    (etaleModuleGlobalSections.{u, 0} Λ U.1).mapIso e₃.symm ≪≫
       (representationSheafGlobalSectionsIso B U y Λ).app
         ((finiteTypeContinuousModuleTrivial Λ _).obj M) ≪≫
       (ModuleCat.uliftFunctor.{0, u + 1} Λ).mapIso

@@ -91,10 +91,10 @@ public lemma exists_coequalizer_with_quotient
     have hx := congrArg (fun k : CommRingCat.of X.ring ⟶ CommRingCat.of R => k x)
       (coequalizer.condition fR gR)
     change π (f.hom.toRingHom x) = π (g.hom.toRingHom x) at hx
-    change E.structureMap.toRingHom (f.hom.toRingHom x) =
+    show E.structureMap.toRingHom (f.hom.toRingHom x) =
       E.structureMap.toRingHom (g.hom.toRingHom x)
     rw [← E.algebraMap_comp]
-    change E.algebraMap.toRingHom (π (f.hom.toRingHom x)) =
+    show E.algebraMap.toRingHom (π (f.hom.toRingHom x)) =
       E.algebraMap.toRingHom (π (g.hom.toRingHom x))
     exact congrArg E.algebraMap.toRingHom hx
   have hcoeq : ∀ {T : Type w} [CommRing T] (g₁ g₂ : R →+* T),
@@ -115,7 +115,7 @@ public lemma exists_coequalizer_with_quotient
     let pair : IdealPair.Hom J C.ideal := {
       toRingHom := dR
       ideal_comp := by
-        change Ideal.map dR (Ideal.map π Y.ring.ideal) ≤ C.ideal
+        show Ideal.map dR (Ideal.map π Y.ring.ideal) ≤ C.ideal
         rw [Ideal.map_map, hdR]
         exact a.ideal_comp
     }
@@ -126,8 +126,8 @@ public lemma exists_coequalizer_with_quotient
       m₁.comp E.structureMap = a → m₂.comp E.structureMap = a → m₁ = m₂ := by
     intro C a m₁ m₂ h₁ h₂
     have h : ∀ m : {m : DividedPowers.DPMorphism E.object.dividedPowers C.dividedPowers //
-        m.comp E.structureMap = a}, (E.homEquiv C a m).val.toRingHom.comp π = a.toRingHom :=
-      fun m => congrArg IdealPair.Hom.toRingHom (E.homEquiv C a m).property
+        m.comp E.structureMap = a}, (E.homEquiv C a m).1.toRingHom.comp π = a.toRingHom :=
+      fun m => congrArg IdealPair.Hom.toRingHom (E.homEquiv C a m).2
     exact congrArg Subtype.val ((E.homEquiv C a).injective (Subtype.ext
       (IdealPair.Hom.ext_toRingHom _ _
         (hcoeq _ _ ((h ⟨m₁, h₁⟩).trans (h ⟨m₂, h₂⟩).symm)))))
@@ -136,8 +136,8 @@ public lemma exists_coequalizer_with_quotient
   let lift : ∀ s : Cofork f g, Q ⟶ s.pt := fun s => by
     let envHom := envLift s
     let qEnv : E.object ⧸ E.object.ideal →+* s.pt.ring ⧸ s.pt.ring.ideal :=
-      Ideal.quotientMap s.pt.ring.ideal envHom.val.toRingHom
-        (Ideal.map_le_iff_le_comap.mp envHom.val.ideal_comp)
+      Ideal.quotientMap s.pt.ring.ideal envHom.1.toRingHom
+        (Ideal.map_le_iff_le_comap.mp envHom.1.ideal_comp)
     let qSrc : Y.ring ⧸ Y.ring.ideal →+* s.pt.ring ⧸ s.pt.ring.ideal :=
       Ideal.quotientMap s.pt.ring.ideal s.π.hom.toRingHom
         (Ideal.map_le_iff_le_comap.mp s.π.hom.ideal_comp)
@@ -146,37 +146,37 @@ public lemma exists_coequalizer_with_quotient
       apply RingHom.ext
       intro z
       obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective z
-      have hv := congrArg DividedPowers.DPMorphism.toRingHom envHom.property
-      change envHom.val.toRingHom.comp E.structureMap.toRingHom = s.π.hom.toRingHom at hv
+      have hv := congrArg DividedPowers.DPMorphism.toRingHom envHom.2
+      change envHom.1.toRingHom.comp E.structureMap.toRingHom = s.π.hom.toRingHom at hv
       have hvy := congrArg (fun m : Y.ring →+* s.pt.ring => m y) hv
       simp only [qEnv, qSrc, qe, Ideal.quotientMap_mk]
       exact congrArg (Ideal.Quotient.mk s.pt.ring.ideal) hvy
     refine {
-      hom := envHom.val
+      hom := envHom.1
       fromBase_comp := ?_
       toQuotient_comp := ?_
     }
     · dsimp [Q]
       apply DividedPowers.DPMorphism.ext
       funext a
-      have hv := congrArg DividedPowers.DPMorphism.toRingHom envHom.property
-      change envHom.val.toRingHom.comp E.structureMap.toRingHom = s.π.hom.toRingHom at hv
+      have hv := congrArg DividedPowers.DPMorphism.toRingHom envHom.2
+      change envHom.1.toRingHom.comp E.structureMap.toRingHom = s.π.hom.toRingHom at hv
       have hbase := congrArg DividedPowers.DPMorphism.toRingHom s.π.fromBase_comp
       change s.π.hom.toRingHom.comp Y.fromBase.toRingHom = s.pt.fromBase.toRingHom at hbase
       calc
-        envHom.val.toRingHom (E.structureMap.toRingHom (Y.fromBase.toRingHom a)) =
+        envHom.1.toRingHom (E.structureMap.toRingHom (Y.fromBase.toRingHom a)) =
             s.π.hom.toRingHom (Y.fromBase.toRingHom a) :=
               congrArg (fun m : Y.ring →+* s.pt.ring => m (Y.fromBase.toRingHom a)) hv
         _ = s.pt.fromBase.toRingHom a := DFunLike.congr_fun hbase a
-    · change qEnv.comp
+    · show qEnv.comp
         (qe.comp Y.toQuotient) = s.pt.toQuotient
       rw [← RingHom.comp_assoc, hquot]
       exact s.π.toQuotient_comp
   have lift_fac (s : Cofork f g) : q ≫ lift s = s.π := by
     apply DividedPowerThickening.Hom.ext
-    change (lift s).hom.comp q.hom = s.π.hom
+    show (lift s).hom.comp q.hom = s.π.hom
     dsimp [q, lift]
-    exact (envLift s).property
+    exact (envLift s).2
   let F := quotientFunctor S
   let qF := F.map q
   let algLift : ∀ t : Cofork (F.map f) (F.map g),
@@ -191,7 +191,7 @@ public lemma exists_coequalizer_with_quotient
     let k : Y.ring →+* t.pt := t.π.hom.toRingHom.comp (Ideal.Quotient.mk Y.ring.ideal)
     have hkilled : Y.ring.ideal ≤ RingHom.ker k := by
       intro y hy
-      change t.π.hom.toRingHom (Ideal.Quotient.mk Y.ring.ideal y) = 0
+      show t.π.hom.toRingHom (Ideal.Quotient.mk Y.ring.ideal y) = 0
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr hy]
       exact map_zero _
     let a : DividedPowers.DPMorphism Y.ring.dividedPowers (dividedPowersBot t.pt) :=
@@ -203,15 +203,15 @@ public lemma exists_coequalizer_with_quotient
     let : Algebra S.C (Y.ring ⧸ Y.ring.ideal) := Y.toQuotient.toAlgebra
     let : Algebra S.C (Q.ring ⧸ Q.ring.ideal) := Q.toQuotient.toAlgebra
     let dE : F.obj Q →+* t.pt := Ideal.Quotient.lift Q.ring.ideal
-      envHom.val.toRingHom fun x hx =>
-        Ideal.mem_bot.mp ((Ideal.map_le_iff_le_comap.mp envHom.val.ideal_comp) hx)
+      envHom.1.toRingHom fun x hx =>
+        Ideal.mem_bot.mp ((Ideal.map_le_iff_le_comap.mp envHom.1.ideal_comp) hx)
     have hmk (y : Y.ring) :
         qF.hom (Ideal.Quotient.mk Y.ring.ideal y : F.obj Y) =
           (Ideal.Quotient.mk Q.ring.ideal (E.structureMap.toRingHom y) : F.obj Q) := by
-      change DividedPowerRing.quotientRingHom q.hom
+      show DividedPowerRing.quotientRingHom q.hom
         (Ideal.Quotient.mk Y.ring.ideal y) = _
       rw [DividedPowerRing.quotientRingHom_mk]
-      change Ideal.Quotient.mk Q.ring.ideal (E.structureMap.toRingHom y) = _
+      show Ideal.Quotient.mk Q.ring.ideal (E.structureMap.toRingHom y) = _
       rfl
     have hmkSurj : Function.Surjective (fun y : Y.ring =>
         (Ideal.Quotient.mk Y.ring.ideal y : F.obj Y)) := fun z =>
@@ -221,14 +221,14 @@ public lemma exists_coequalizer_with_quotient
       intro z
       obtain ⟨y, hy⟩ := hmkSurj z
       rw [← hy]
-      change dE (qF.hom (Ideal.Quotient.mk Y.ring.ideal y : F.obj Y)) =
+      show dE (qF.hom (Ideal.Quotient.mk Y.ring.ideal y : F.obj Y)) =
         t.π.hom.toRingHom (Ideal.Quotient.mk Y.ring.ideal y : F.obj Y)
       rw [hmk y]
       simp only [dE]
-      change envHom.val.toRingHom (E.structureMap.toRingHom y) =
+      show envHom.1.toRingHom (E.structureMap.toRingHom y) =
         t.π.hom.toRingHom (Ideal.Quotient.mk Y.ring.ideal y)
-      have hv := congrArg DividedPowers.DPMorphism.toRingHom envHom.property
-      change envHom.val.toRingHom.comp E.structureMap.toRingHom = k at hv
+      have hv := congrArg DividedPowers.DPMorphism.toRingHom envHom.2
+      change envHom.1.toRingHom.comp E.structureMap.toRingHom = k at hv
       have hvy := DFunLike.congr_fun hv y
       rwa [RingHom.comp_apply] at hvy
     let dAlg : F.obj Q ⟶ t.pt := CommAlgCat.ofHom {
@@ -247,14 +247,14 @@ public lemma exists_coequalizer_with_quotient
       apply CommAlgCat.hom_ext
       apply AlgHom.ext
       intro z
-      change dE (qF.hom z) = t.π.hom.toRingHom z
+      show dE (qF.hom z) = t.π.hom.toRingHom z
       exact DFunLike.congr_fun hfacRing z
     refine ⟨dAlg, hfac, fun m hm => ?_⟩
     let mkE : E.object →+* Q.ring ⧸ Q.ring.ideal := Ideal.Quotient.mk Q.ring.ideal
     let mRing : E.object →+* t.pt := m.hom.toRingHom.comp mkE
     have hmkE : E.object.ideal ≤ RingHom.ker mRing := by
       intro x hx
-      change m.hom.toRingHom (Ideal.Quotient.mk E.object.ideal x) = 0
+      show m.hom.toRingHom (Ideal.Quotient.mk E.object.ideal x) = 0
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr hx]
       exact map_zero _
     let mDP : DividedPowers.DPMorphism E.object.dividedPowers (dividedPowersBot t.pt) :=
@@ -267,44 +267,44 @@ public lemma exists_coequalizer_with_quotient
       change m.hom.toRingHom (qF.hom (Ideal.Quotient.mk Y.ring.ideal y : F.obj Y)) =
         t.π.hom.toRingHom (Ideal.Quotient.mk Y.ring.ideal y) at hmEval
       rw [hmk y] at hmEval
-      change m.hom.toRingHom (Ideal.Quotient.mk Q.ring.ideal
+      show m.hom.toRingHom (Ideal.Quotient.mk Q.ring.ideal
           (E.structureMap.toRingHom y)) =
         t.π.hom.toRingHom (Ideal.Quotient.mk Y.ring.ideal y)
       exact hmEval
-    have hDP : mDP = envHom.val := envExt Tdp a _ _ hmRestr envHom.property
+    have hDP : mDP = envHom.1 := envExt Tdp a _ _ hmRestr envHom.2
     have hMaps : m.hom.toRingHom = dE := by
       apply RingHom.ext
       intro z
       obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective z
-      change m.hom.toRingHom (Ideal.Quotient.mk Q.ring.ideal x) =
+      show m.hom.toRingHom (Ideal.Quotient.mk Q.ring.ideal x) =
         dE (Ideal.Quotient.mk Q.ring.ideal x)
-      have hval : mDP.toRingHom x = envHom.val.toRingHom x := congrArg (·.toRingHom x) hDP
+      have hval : mDP.toRingHom x = envHom.1.toRingHom x := congrArg (·.toRingHom x) hDP
       calc
         m.hom.toRingHom (Ideal.Quotient.mk Q.ring.ideal x) = mDP.toRingHom x := rfl
-        _ = envHom.val.toRingHom x := hval
+        _ = envHom.1.toRingHom x := hval
         _ = dE (Ideal.Quotient.mk Q.ring.ideal x) := by
-          let H : ∀ y ∈ Q.ring.ideal, envHom.val.toRingHom y = 0 := fun y hy =>
-            Ideal.mem_bot.mp ((Ideal.map_le_iff_le_comap.mp envHom.val.ideal_comp) hy)
-          exact (Ideal.Quotient.lift_mk Q.ring.ideal envHom.val.toRingHom H (a := x)).symm
+          let H : ∀ y ∈ Q.ring.ideal, envHom.1.toRingHom y = 0 := fun y hy =>
+            Ideal.mem_bot.mp ((Ideal.map_le_iff_le_comap.mp envHom.1.ideal_comp) hy)
+          exact (Ideal.Quotient.lift_mk Q.ring.ideal envHom.1.toRingHom H (a := x)).symm
     exact CommAlgCat.hom_ext (AlgHom.ext fun z => DFunLike.congr_fun hMaps z)
   refine ⟨Q, q, hq, ?_, ?_⟩
   · refine ⟨Cofork.IsColimit.mk (Cofork.ofπ q hq) lift lift_fac fun s m hm => ?_⟩
     · have hmRestr : m.hom.comp E.structureMap = s.π.hom :=
         congrArg (fun z : Y ⟶ s.pt => z.hom) hm
-      have hSub : m.hom = (envLift s).val := envExt _ _ _ _ hmRestr (envLift s).property
+      have hSub : m.hom = (envLift s).1 := envExt _ _ _ _ hmRestr (envLift s).2
       apply DividedPowerThickening.Hom.ext
       dsimp [lift]
       exact hSub
   · let mkCofork (t : Cocone (parallelPair f g ⋙ F)) : Cofork (F.map f) (F.map g) :=
       Cofork.ofπ (t.ι.app WalkingParallelPair.one)
         (by simpa using (t.w left).trans (t.w right).symm)
-    refine ⟨IsColimit.mk (fun t => (algLift (mkCofork t)).val) ?_ ?_⟩
+    refine ⟨IsColimit.mk (fun t => (algLift (mkCofork t)).1) ?_ ?_⟩
     · intro t j
       cases j with
       | zero =>
         let c := Cofork.ofπ q hq
-        let d := (algLift (mkCofork t)).val
-        have hd := (algLift (mkCofork t)).property.1
+        let d := (algLift (mkCofork t)).1
+        have hd := (algLift (mkCofork t)).2.1
         calc
           ((F).mapCocone c).ι.app WalkingParallelPair.zero ≫ d =
               F.map f ≫ (F.map q ≫ d) := by
@@ -316,12 +316,12 @@ public lemma exists_coequalizer_with_quotient
             simpa using t.w left
       | one =>
         simpa [mkCofork, Functor.mapCocone_ι_app, Cofork.app_one_eq_π, Cofork.π_ofπ]
-          using (algLift (mkCofork t)).property.1
+          using (algLift (mkCofork t)).2.1
     · intro t m hm
       have hmOne : F.map q ≫ m = t.ι.app WalkingParallelPair.one := by
         simpa [Functor.mapCocone_ι_app, Cofork.app_one_eq_π, Cofork.π_ofπ] using
           hm WalkingParallelPair.one
-      exact (algLift (mkCofork t)).property.2 m hmOne
+      exact (algLift (mkCofork t)).2.2 m hmOne
 
 end Coequalizer
 

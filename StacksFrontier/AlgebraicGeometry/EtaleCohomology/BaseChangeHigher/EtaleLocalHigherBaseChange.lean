@@ -45,10 +45,6 @@ on the small étale site of `T` and a degree `q`, if the base change map
 * [Stacks Project, Tag 03EF](https://stacks.math.columbia.edu/tag/03EF)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -105,7 +101,6 @@ adjoint is extension by zero, which preserves monomorphisms. -/
 private theorem injective_etaleRestriction_obj {U V : Scheme.{u}} (j : U ⟶ V) [Etale j]
     (M : Sheaf (smallEtaleTopology V) AddCommGrpCat.{max (u + 1) v}) (hM : Injective M) :
     Injective ((etaleRestriction.{u, v} j).obj M) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} V
   (extensionByZeroAdj.{u, v} j).map_injective M hM
 
 /-- **Restriction along an étale morphism is left adjoint to the direct image**, on abelian
@@ -179,16 +174,16 @@ private theorem isIso_smallEtaleDerivedBaseChangeAb_of_isPullback (e : Y ⟶ T) 
     [Etale e] [Etale f] :
     IsIso (smallEtaleDerivedBaseChangeAb f g h e w) := by
   have := isIso_smallEtaleBaseChangeAb_of_isPullback e h g f w sq
-  have : IsIso (smallEtalePullbackAb e).rightDerivedFunctorPlusUnith :=
+  have : IsIso (smallEtalePullbackAb e).rightDerivedFunctorPlusUnit :=
     Stacks.Cohomology.BaseChange.exactUnit_isIso (smallEtalePullbackAb e)
-  have : IsIso (smallEtalePullbackAb f).rightDerivedFunctorPlusUnith :=
+  have : IsIso (smallEtalePullbackAb f).rightDerivedFunctorPlusUnit :=
     Stacks.Cohomology.BaseChange.exactUnit_isIso (smallEtalePullbackAb f)
   exact Stacks.Cohomology.ProperBaseChange.isIso_baseChangeDerived
     (smallEtalePushforwardAb g) (smallEtalePushforwardAb h)
     (smallEtalePullbackAb f) (smallEtalePullbackAb e)
     (smallEtaleBaseChangeAb f g h e w)
     (fun M _ => inferInstance)
-    (asIso (smallEtalePullbackAb f).rightDerivedFunctorPlusUnith)
+    (asIso (smallEtalePullbackAb f).rightDerivedFunctorPlusUnit)
     fun M hM => rightAcyclic_of_injective (smallEtalePushforwardAb h) _
       (injective_smallEtalePullbackAb_obj e M hM)
 

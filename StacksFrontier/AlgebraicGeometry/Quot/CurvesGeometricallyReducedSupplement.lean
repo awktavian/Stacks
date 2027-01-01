@@ -44,16 +44,6 @@ namespace AlgebraicGeometry
 
 variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
 
-/-- Pullbacks of presheaves on the big fppf site over `integerBase` (instance search times out
-without this shortcut). -/
-local instance hasPullbacks_presheaf_curvesGeometricallyReducedSupplement :
-    HasPullbacks ((BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_curvesGeometricallyReducedSupplement
-    {X Y Z : (BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Geometrically reduced families over an arbitrary base -/
 
 /-- An isomorphism of presheaves on the big fppf site is a surjective chart: it is relatively
@@ -63,7 +53,7 @@ private theorem surjective_presheaf_hom_of_iso
     {F G : (BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u} (e : F ≅ G) :
     (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B integerBase hZ)).presheaf e.hom := by
-  change yoneda.relativelyRepresentable e.hom ∧
+  show yoneda.relativelyRepresentable e.hom ∧
     (∀ ⦃A C⦄ (g : yoneda.obj A ⟶ G) (fst : yoneda.obj C ⟶ F) (snd : C ⟶ A),
       IsPullback fst (yoneda.map snd) e.hom g →
         Surjective ((BigFppfOver.toScheme B integerBase hZ).map snd))

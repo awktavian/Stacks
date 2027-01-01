@@ -106,10 +106,10 @@ public theorem exists_isCovering_tautologicallyEquivalent_of_sources_iso
   have hUW : PreZeroHypercover.TautologicallyEquivalent U (W.map B.inclusion) := by
     constructor
     · refine ⟨id, fun i ↦ ⟨e i, ?_⟩⟩
-      change (e i).hom ≫ B.inclusion.map (g i) = U.f i
+      show (e i).hom ≫ B.inclusion.map (g i) = U.f i
       exact he i
     · refine ⟨id, fun i ↦ ⟨(e i).symm, ?_⟩⟩
-      change (e i).inv ≫ U.f i = B.inclusion.map (g i)
+      show (e i).inv ≫ U.f i = B.inclusion.map (g i)
       rw [← he i, Iso.inv_hom_id_assoc]
   have hW : (W.map B.inclusion).presieve₀ ∈ Scheme.fppfPrecoverage (B.inclusion.obj T) :=
     mem_precoverage_of_tautologicallyEquivalent _ hUW hU
@@ -119,7 +119,7 @@ public theorem exists_isCovering_tautologicallyEquivalent_of_sources_iso
     · refine map_exists_iso_of_eqToHom _ W.toShrink.s₀ (fun i ↦ rfl) fun i ↦ ?_
       exact W.toShrink.w₀ i
     · refine map_exists_iso_of_eqToHom _ W.fromShrink.s₀
-        (fun i ↦ (Presieve.ofArrows_surj W.f i.val.2 i.property).choose_spec.1.symm) fun i ↦ ?_
+        (fun i ↦ (Presieve.ofArrows_surj W.f i.1.2 i.2).choose_spec.1.symm) fun i ↦ ?_
       exact W.fromShrink.w₀ i
   have hWs : (W.shrink.map B.inclusion).presieve₀ ∈
       Scheme.fppfPrecoverage (B.inclusion.obj T) :=
@@ -158,7 +158,7 @@ public theorem exists_isCovering_tautologicallyEquivalent_standardFppfCovering
   let : LocallyOfFinitePresentation (U.f i) := (hstandard.finite_presentation i).1
   let : LocallyOfFiniteType (U.f i) := inferInstance
   let : QuasiCompact (U.f i) := (hstandard.finite_presentation i).2.1
-  exact ⟨⟨U.X i, Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (U.f i) T.property⟩,
+  exact ⟨⟨U.X i, Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (U.f i) T.2⟩,
     ⟨U.f i⟩, Iso.refl _, rfl⟩
 
 /-- A Zariski covering of an object of a big fppf site is tautologically equivalent to a
@@ -173,7 +173,7 @@ public theorem exists_isCovering_tautologicallyEquivalent_openCover
           (V.map B.inclusion) :=
   exists_isCovering_tautologicallyEquivalent_of_sources_iso B T
     U.toPreZeroHypercover (Scheme.zariskiPrecoverage_le_fppfPrecoverage _ U.mem₀)
-    (fun i => ⟨⟨U.X i, Scheme.size_lt_of_isOpenImmersion (U.f i) T.property⟩,
+    (fun i => ⟨⟨U.X i, Scheme.size_lt_of_isOpenImmersion (U.f i) T.2⟩,
       ⟨U.f i⟩, Iso.refl _, rfl⟩)
 
 /-- Every point of the source of a morphism has an affine open neighbourhood mapping into
@@ -216,7 +216,7 @@ public theorem exists_isCovering_refining_fppfCovering
     refine (Scheme.presieve₀_mem_precoverage_iff E').2 ⟨?_, ?_⟩
     · intro x
       refine ⟨ULift.up x, ⟨y x, hxA x⟩, ?_⟩
-      change E.f (i x) ((A x).ι ⟨y x, hxA x⟩) = x
+      show E.f (i x) ((A x).ι ⟨y x, hxA x⟩) = x
       simpa using hy x
     · intro z
       let : Flat (E.f (i z.down)) := hdata.2 (i z.down) |>.1
@@ -234,7 +234,7 @@ public theorem exists_isCovering_refining_fppfCovering
     let : IsAffineHom q := inferInstance
     let : QuasiCompact q := inferInstance
     exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact q
-      (Scheme.size_lt_of_isOpenImmersion (W z.down).ι T.property)
+      (Scheme.size_lt_of_isOpenImmersion (W z.down).ι T.2)
   obtain ⟨V, hV, htaut⟩ :=
     exists_isCovering_tautologicallyEquivalent_of_sources_iso B T E' hE'
       (fun z => ⟨⟨E'.X z, hsize z⟩, ⟨E'.f z⟩, Iso.refl _, rfl⟩)

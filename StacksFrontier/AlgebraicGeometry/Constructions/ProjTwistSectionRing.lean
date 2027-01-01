@@ -76,6 +76,8 @@ open Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 open scoped Stacks.GradedLocalization
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 universe u w
 
@@ -90,7 +92,7 @@ public abbrev twistGlobalSections (n : ℕ) : Type u :=
 /-- The global section of `𝒪_{Proj 𝒮}(n)` determined by a homogeneous element of degree `n`. -/
 public noncomputable def degreeSection (n : ℕ) (a : 𝒮 n) : twistGlobalSections 𝒮 n :=
   degreeZeroToGlobalSections 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))
-    ⟨a.val, by simp [twistGrading, integerGrading, homogeneousSubmodule]⟩
+    ⟨a.1, by simp [twistGrading, integerGrading, homogeneousSubmodule]⟩
 
 /-- The graded ring of twisted global sections, its canonical ring map from `S`, and the
 formulas that characterize them: the product is the pointwise product of local fractions, and
@@ -103,7 +105,7 @@ public structure GlobalSectionsRingMap where
     S →+* (⨁ n : ℕ, twistGlobalSections 𝒮 n)
   /-- On a homogeneous element of degree `n` the ring map is the canonical section. -/
   map_homogeneous : letI := gradedRing
-    ∀ (n : ℕ) (a : 𝒮 n), hom a.val =
+    ∀ (n : ℕ) (a : 𝒮 n), hom a.1 =
       DirectSum.of (twistGlobalSections 𝒮) n (degreeSection 𝒮 n a)
   /-- The homogeneous product of sections is their pointwise product in each fiber. -/
   mul_sections : letI := gradedRing
@@ -111,11 +113,11 @@ public structure GlobalSectionsRingMap where
       (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))),
       ((associatedModuleSheafSectionsEquiv 𝒮
         (twistGrading (S := S) 𝒮 ((n + m : ℕ) : ℤ)) ⊤).toFun
-          (GradedMonoid.GMul.mul s t)).val x =
+          (GradedMonoid.GMul.mul s t)).1 x =
         ((associatedModuleSheafSectionsEquiv 𝒮
-          (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).val x *
+          (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).1 x *
         ((associatedModuleSheafSectionsEquiv 𝒮
-          (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤).toFun t).val x
+          (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤).toFun t).1 x
 
 /-- The pointwise product of a section of `𝒪(n)` and a section of `𝒪(m)` is a section of
 `𝒪(n + m)`: on the common refinement of the two witnessing opens the two local fractions
@@ -123,11 +125,11 @@ multiply. -/
 public lemma twistSections_mul_mem (n m : ℕ)
     (s : moduleSections 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤)
     (t : moduleSections 𝒮 (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤) :
-    (fun x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)) => s.val x * t.val x) ∈
+    (fun x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)) => s.1 x * t.1 x) ∈
       moduleSections 𝒮 (twistGrading (S := S) 𝒮 ((n + m : ℕ) : ℤ)) ⊤ := by
   intro x
-  obtain ⟨U, hxU, iU, p, a, b, ha, hb, hbU, hrep⟩ := s.property x
-  obtain ⟨V, hxV, iV, q, c, d, hc, hd, hdV, hrep'⟩ := t.property x
+  obtain ⟨U, hxU, iU, p, a, b, ha, hb, hbU, hrep⟩ := s.2 x
+  obtain ⟨V, hxV, iV, q, c, d, hc, hd, hdV, hrep'⟩ := t.2 x
   have key : ∀ (k l : ℕ) (e : S),
       e ∈ integerGrading (S := S) 𝒮 ((k : ℤ) + (l : ℤ)) ↔ e ∈ 𝒮 (k + l) := fun k l e => by
     rw [← Nat.cast_add, integerGrading_natCast]
@@ -141,13 +143,13 @@ public lemma twistSections_mul_mem (n m : ℕ)
   have hout : a * c ∈ (twistGrading (S := S) 𝒮 ((n + m : ℕ) : ℤ)) (p + q : ℤ) :=
     (key (p + q) (n + m) _).2 hac
   refine ⟨U ⊓ V, ⟨hxU, hxV⟩, Opens.infLELeft _ _ ≫ iU, p + q, a * c, b * d, hout,
-    SetLike.mul_mem_graded hb' hd', fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem
-      (hbU ⟨y.val, y.property.1⟩) (hdV ⟨y.val, y.property.2⟩), fun y => ?_⟩
-  change s.val (iU (Opens.infLELeft U V y)) * t.val (iV (Opens.infLERight U V y)) = _
+    SetLike.mul_mem_graded hb' hd', fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem
+      (hbU ⟨y.1, y.2.1⟩) (hdV ⟨y.1, y.2.2⟩), fun y => ?_⟩
+  show s.1 (iU (Opens.infLELeft U V y)) * t.1 (iV (Opens.infLERight U V y)) = _
   have hU := hrep (Opens.infLELeft U V y)
   have hV := hrep' (Opens.infLERight U V y)
-  change s.val (iU (Opens.infLELeft U V y)) = _ at hU
-  change t.val (iV (Opens.infLERight U V y)) = _ at hV
+  change s.1 (iU (Opens.infLELeft U V y)) = _ at hU
+  change t.1 (iV (Opens.infLERight U V y)) = _ at hV
   rw [hU, hV]
   exact LocalizedModule.mk_mul_mk
 
@@ -158,9 +160,9 @@ private noncomputable def twistSectionsMul (n m : ℕ) (s : twistGlobalSections 
     (twistGrading (S := S) 𝒮 ((n + m : ℕ) : ℤ)) ⊤).symm).toFun
       ⟨fun x =>
           ((associatedModuleSheafSectionsEquiv 𝒮
-            (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).val x *
+            (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).1 x *
           ((associatedModuleSheafSectionsEquiv 𝒮
-            (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤).toFun t).val x,
+            (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤).toFun t).1 x,
         twistSections_mul_mem 𝒮 n m
           ((associatedModuleSheafSectionsEquiv 𝒮
             (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s)
@@ -171,20 +173,20 @@ private theorem twistSectionsMul_apply (n m : ℕ) (s : twistGlobalSections 𝒮
     (t : twistGlobalSections 𝒮 m) (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
     ((associatedModuleSheafSectionsEquiv 𝒮
       (twistGrading (S := S) 𝒮 ((n + m : ℕ) : ℤ)) ⊤).toFun
-        (twistSectionsMul 𝒮 n m s t)).val x =
+        (twistSectionsMul 𝒮 n m s t)).1 x =
       ((associatedModuleSheafSectionsEquiv 𝒮
-        (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).val x *
+        (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).1 x *
       ((associatedModuleSheafSectionsEquiv 𝒮
-        (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤).toFun t).val x := rfl
+        (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤).toFun t).1 x := rfl
 
 private theorem twistSections_add_apply (n : ℕ) (s t : twistGlobalSections 𝒮 n)
     (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
     ((associatedModuleSheafSectionsEquiv 𝒮
-      (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun (s + t)).val x =
+      (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun (s + t)).1 x =
       ((associatedModuleSheafSectionsEquiv 𝒮
-        (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).val x +
+        (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).1 x +
       ((associatedModuleSheafSectionsEquiv 𝒮
-        (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun t).val x := rfl
+        (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun t).1 x := rfl
 
 /-- The unit section of `𝒪(0)`, namely the one determined by `1 ∈ 𝒮 0`. -/
 private noncomputable def twistSectionsOne : twistGlobalSections 𝒮 0 :=
@@ -193,9 +195,9 @@ private noncomputable def twistSectionsOne : twistGlobalSections 𝒮 0 :=
 private theorem twistSections_ext {n : ℕ} {s t : twistGlobalSections 𝒮 n}
     (h : ∀ x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)),
       ((associatedModuleSheafSectionsEquiv 𝒮
-        (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).val x =
+        (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).1 x =
       ((associatedModuleSheafSectionsEquiv 𝒮
-        (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun t).val x) : s = t :=
+        (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun t).1 x) : s = t :=
   (associatedModuleSheafSectionsEquiv 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).injective
     (Subtype.ext (funext h))
 
@@ -209,20 +211,20 @@ below rewrite with. -/
 private theorem degreeSection_sectionsEquiv_apply (n : ℕ) (a : 𝒮 n)
     (x : ProjectiveSpectrum.top 𝒮) :
     ((associatedModuleSheafSectionsEquiv 𝒮
-      (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun (degreeSection 𝒮 n a)).val
+      (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun (degreeSection 𝒮 n a)).1
         ⟨x, show x ∈ (⊤ : Opens (ProjectiveSpectrum.top 𝒮)) from trivial⟩ =
-      LocalizedModule.mk a.val (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) := by
+      LocalizedModule.mk a.1 (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) := by
   unfold degreeSection
   rw [← associatedModuleSheafStalkEquiv_germ 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ)) x ⊤
     (show x ∈ (⊤ : Opens (ProjectiveSpectrum.top 𝒮)) from trivial)
     (degreeZeroToGlobalSections 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))
-      ⟨a.val, by simp [twistGrading, integerGrading, homogeneousSubmodule]⟩)]
+      ⟨a.1, by simp [twistGrading, integerGrading, homogeneousSubmodule]⟩)]
   exact degreeZeroToGlobalSections_stalk 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ)) x
-    ⟨a.val, by simp [twistGrading, integerGrading, homogeneousSubmodule]⟩
+    ⟨a.1, by simp [twistGrading, integerGrading, homogeneousSubmodule]⟩
 
 private theorem twistSectionDegree_mul (n m : ℕ) (a : 𝒮 n) (b : 𝒮 m) :
     twistSectionsMul 𝒮 n m (degreeSection 𝒮 n a) (degreeSection 𝒮 m b) =
-      degreeSection 𝒮 (n + m) ⟨a.val * b.val, SetLike.mul_mem_graded a.property b.property⟩ := by
+      degreeSection 𝒮 (n + m) ⟨a.1 * b.1, SetLike.mul_mem_graded a.2 b.2⟩ := by
   refine twistSections_ext 𝒮 fun x => ?_
   rw [twistSectionsMul_apply, degreeSection_sectionsEquiv_apply,
     degreeSection_sectionsEquiv_apply, degreeSection_sectionsEquiv_apply]
@@ -231,8 +233,8 @@ private theorem twistSectionDegree_mul (n m : ℕ) (a : 𝒮 n) (b : 𝒮 m) :
 private theorem twistSectionsCast_apply {n m : ℕ} (h : n = m) (s : twistGlobalSections 𝒮 n)
     (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
     ((associatedModuleSheafSectionsEquiv 𝒮 (twistGrading (S := S) 𝒮 (m : ℤ)) ⊤).toFun
-      (cast (congrArg (twistGlobalSections 𝒮) h) s)).val x =
-    ((associatedModuleSheafSectionsEquiv 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).val x := by
+      (cast (congrArg (twistGlobalSections 𝒮) h) s)).1 x =
+    ((associatedModuleSheafSectionsEquiv 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ)) ⊤).toFun s).1 x := by
   cases h
   rfl
 
@@ -278,7 +280,7 @@ private theorem twistSectionsOne_mul_cast (j : ℕ) (s : twistGlobalSections �
   rw [degreeSection_sectionsEquiv_apply]
   simpa [LocalizedModule.mk, OreLocalization.one_def] using
     (one_mul (((associatedModuleSheafSectionsEquiv 𝒮
-      (twistGrading (S := S) 𝒮 (j : ℤ)) ⊤).toFun s).val x))
+      (twistGrading (S := S) 𝒮 (j : ℤ)) ⊤).toFun s).1 x))
 
 private theorem twistSectionsMul_one_cast (j : ℕ) (s : twistGlobalSections 𝒮 j) :
     cast (congrArg (twistGlobalSections 𝒮) (add_zero j))
@@ -289,7 +291,7 @@ private theorem twistSectionsMul_one_cast (j : ℕ) (s : twistGlobalSections �
   rw [degreeSection_sectionsEquiv_apply]
   simpa [LocalizedModule.mk, OreLocalization.one_def] using
     (mul_one (((associatedModuleSheafSectionsEquiv 𝒮
-      (twistGrading (S := S) 𝒮 (j : ℤ)) ⊤).toFun s).val x))
+      (twistGrading (S := S) 𝒮 (j : ℤ)) ⊤).toFun s).1 x))
 
 private theorem twistSectionsMul_assoc_cast (i j k : ℕ) (a : twistGlobalSections 𝒮 i)
     (b : twistGlobalSections 𝒮 j) (c : twistGlobalSections 𝒮 k) :
@@ -402,9 +404,9 @@ public noncomputable def globalSectionsRingMap : GlobalSectionsRingMap 𝒮 :=
       map_homogeneous := ?_
       mul_sections := fun n m s t x => twistSectionsMul_apply 𝒮 n m s t x }⟩
     intro n a
-    change homAux ((DirectSum.decomposeRingEquiv 𝒮) a.val) = _
-    change DirectSum.toSemiring _ _ _ (DirectSum.decompose 𝒮 a.val) = _
-    rw [DirectSum.decompose_of_mem 𝒮 a.property, DirectSum.toSemiring_of]
+    change homAux ((DirectSum.decomposeRingEquiv 𝒮) a.1) = _
+    change DirectSum.toSemiring _ _ _ (DirectSum.decompose 𝒮 a.1) = _
+    rw [DirectSum.decompose_of_mem 𝒮 a.2, DirectSum.toSemiring_of]
     rfl)
 
 end AlgebraicGeometry.ProjectiveSpectrum.Proj

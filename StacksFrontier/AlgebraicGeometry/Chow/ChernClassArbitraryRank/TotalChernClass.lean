@@ -95,7 +95,7 @@ def jointRankLocus : ULift.{u} (ℕ × ℕ) → X.Opens := fun ab ↦
 theorem isClopenDecomposition_jointRankLocus : IsClopenDecomposition (jointRankLocus E F) where
   disjoint i j hij := Opens.coe_disjoint.mp <| Set.disjoint_left.mpr fun x hx hy ↦ by
     rw [SetLike.mem_coe, jointRankLocus, Opens.mem_inf, mem_rankLocus, mem_rankLocus] at hx hy
-    exact hij (ULift.ext (Prod.ext (hx.1.symm.trans hy.1) (hx.2.symm.trans hy.2)))
+    exact hij (ULift.ext _ _ (Prod.ext (hx.1.symm.trans hy.1) (hx.2.symm.trans hy.2)))
   iSup_eq_top := by
     apply top_le_iff.mp
     intro x _
@@ -343,7 +343,7 @@ theorem totalChernClassOfModule_eq_mul_of_shortExact (S : ShortComplex X.Modules
   refine TotalChowClass.eq_of_res_eq_of_rank S.X₁ S.X₃ fun V a b ha hb ↦ ?_
   have hS' : (S.map (Scheme.Modules.pullback V.ι)).ShortExact :=
     Scheme.Modules.shortExact_map_pullback_of_finiteLocallyFree V.ι S hS
-      hE₃
+      ⟨hE₃.exists_isFiniteLocallyFreeData⟩
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (S.map (Scheme.Modules.pullback V.ι)).X₁ a := ha
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
@@ -367,7 +367,7 @@ theorem totalChern_commute (E F : X.Modules) (r s : ℕ)
   have := GenuineChern.isFiniteLocallyFreeOfRank_of_shortExact
     (ShortComplex.mk (biprod.inl : F ⟶ F ⊞ E) (biprod.snd : F ⊞ E ⟶ E) (by simp))
     (ShortComplex.Splitting.ofHasBinaryBiproduct F E).shortExact s r ‹_› ‹_›
-  change totalChern C sX E r * totalChern C sX F s = totalChern C sX F s * totalChern C sX E r
+  show totalChern C sX E r * totalChern C sX F s = totalChern C sX F s * totalChern C sX E r
   rw [← totalChern_biprod C sX E F r s, ← totalChern_biprod C sX F E s r]
   exact totalChern_congr C sX (biprod.braiding E F) (Nat.add_comm r s)
 
@@ -377,7 +377,7 @@ theorem totalChernClassOfModule_commute (E F : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E]
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} F] :
     Commute (totalChernClassOfModule C sX E) (totalChernClassOfModule C sX F) := by
-  change totalChernClassOfModule C sX E * totalChernClassOfModule C sX F =
+  show totalChernClassOfModule C sX E * totalChernClassOfModule C sX F =
     totalChernClassOfModule C sX F * totalChernClassOfModule C sX E
   refine TotalChowClass.eq_of_res_eq_of_rank E F fun V a b ha hb ↦ ?_
   rw [map_mul, map_mul, res_totalChernClassOfModule_of_rank C sX E V.ι rfl a,

@@ -422,7 +422,7 @@ noncomputable def pt : dualNumberOver.P (base G x) ⟶ G :=
 
 /-- A tangent vector of `G/S` at `x`, as a `κ(x)[ε]`-point of `G` over `S`. -/
 noncomputable def toHom (θ : DottedTangentArrow G.hom x) : dualNumberOver.T (base G x) ⟶ G :=
-  Over.homMk θ.val (by rw [θ.property.2]; rfl)
+  Over.homMk θ.val (by rw [θ.2.2]; rfl)
 
 omit [GrpObj G] in
 /-- The underlying morphism of schemes of `toHom G x θ` is `θ`. -/
@@ -432,7 +432,7 @@ omit [GrpObj G] in
 /-- A tangent vector at `x` restricts to the point `x` along the closed point of `Spec κ(x)[ε]`. -/
 lemma cl_toHom (θ : DottedTangentArrow G.hom x) :
     dualNumberOver.cl (base G x) ≫ toHom G x θ = pt G x :=
-  Over.OverMorphism.ext θ.property.1
+  Over.OverMorphism.ext θ.2.1
 
 omit [GrpObj G] in
 /-- The zero tangent vector at `x` is the constant point `Spec κ(x)[ε] ⟶ Spec κ(x) ⟶ G`. -/
@@ -447,10 +447,8 @@ lemma toHom_add (θ χ : DottedTangentArrow G.hom x) :
   obtain ⟨μ', h₁, h₂, hσ⟩ := (dottedTangentArrowModule G.hom x).add_apply θ χ
   have hμ : μ' ≫ G.hom = doubleDualNumberToBase _ ≫ base G x := by
     apply spec_doubleDualNumber_hom_ext
-    · rw [← Category.assoc, h₁, θ.property.2, ← Category.assoc,
-        firstDualNumberInclusion_toBase]; rfl
-    · rw [← Category.assoc, h₂, χ.property.2, ← Category.assoc,
-        secondDualNumberInclusion_toBase]; rfl
+    · rw [← Category.assoc, h₁, θ.2.2, ← Category.assoc, firstDualNumberInclusion_toBase]; rfl
+    · rw [← Category.assoc, h₂, χ.2.2, ← Category.assoc, secondDualNumberInclusion_toBase]; rfl
   let M : dualNumberOver.D (base G x) ⟶ G := Over.homMk μ' hμ
   have := dualNumberOver.eq_mul_inv_mul_of_glue (base G x) (θ₁ := toHom G x θ)
     (θ₂ := toHom G x χ) (ζ := toHom G x (θ + χ)) (M := M)
@@ -521,14 +519,14 @@ theorem unramifiedAt_zpow_id_left_of_isUnit {S : Scheme.{u}} (G : Over S) [GrpOb
       rw [GrpObj.comp_zpow, Category.comp_id]
     rw [e1, e2]
     apply Over.OverMorphism.ext
-    change ζ.val ≫ F = (dualNumberOver.rt _).left ≫ (TangentGroupObj.pt G x).left ≫ F
-    rw [ζ.property.2]
-    change _ = dualNumberToBase (G.left.residueField x) ≫ G.left.fromSpecResidueField x ≫ F
+    show ζ.val ≫ F = (dualNumberOver.rt _).left ≫ (TangentGroupObj.pt G x).left ≫ F
+    rw [ζ.2.2]
+    show _ = dualNumberToBase (G.left.residueField x) ≫ G.left.fromSpecResidueField x ≫ F
     rw [← Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField F x]
     rfl
   have hone : TangentGroupObj.toGroupHom G x (Multiplicative.ofAdd (n • ζ')) = 1 := by
     rw [ofAdd_nsmul, map_pow]
-    change (TangentGroupObj.toHom G x ζ' * w⁻¹) ^ n = 1
+    show (TangentGroupObj.toHom G x ζ' * w⁻¹) ^ n = 1
     rw [mul_pow, inv_pow, ← zpow_natCast, hpow, zpow_natCast, mul_inv_cancel]
   have hzero : n • ζ' = 0 := by
     have := TangentGroupObj.toGroupHom_injective G x (hone.trans (map_one _).symm)

@@ -81,6 +81,11 @@ universe v u
 
 namespace Rlim.Hom
 
+-- `Rlim.product` is a plain definition, so the identifications of `Rlim.product A` with the
+-- chosen product `∏ᶜ` are only reducible-transparency defeq.
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
 variable {D : Type u} [Category.{v} D] [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
 
@@ -217,6 +222,11 @@ universe v u
 
 namespace Rlim.Hom
 
+-- `Rlim.product` is a plain definition, so the identifications of `Rlim.product A` with the
+-- chosen product `∏ᶜ` are only reducible-transparency defeq.
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
 variable {D : Type u} [Category.{v} D] [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
 
@@ -297,6 +307,7 @@ private lemma shortExact_of_exact_four
 
 attribute [local instance] Rlim.limitToProduct_mono
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma exists_milnorSequence (L : D) (F : ℕᵒᵖ ⥤ D)
     [HasProduct fun n : ℕ => F.obj (op n)] (K : D) (t : DerivedLimitTriangle F K) :
     Nonempty (MilnorSequence L F K t) := by
@@ -375,6 +386,7 @@ private lemma shiftedHomProductMap_comm [(shiftFunctor D (-1 : ℤ)).Additive] (
     inv (piComparison J _) ≫ J.map f ≫ J.map (systemDelta G) ≫ piComparison J _
   rw [← J.map_comp_assoc, h, J.map_comp_assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma homConnecting_naturality (L : D) (F G : ℕᵒᵖ ⥤ D)
     [HasProduct fun n : ℕ => F.obj (op n)]
     [HasProduct fun n : ℕ => G.obj (op n)] (K M : D)
@@ -394,6 +406,7 @@ private lemma homConnecting_naturality (L : D) (F G : ℕᵒᵖ ⥤ D)
     H.homologySequenceδ t.triangle (-1) 0 (by omega) ≫ f)
     ((H.isoShiftZero ℤ).hom.naturality a.hom₁)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Stacks 0919.** If `K` is a derived limit of an inverse system `F` in a triangulated
 category, then for every object `L` there is a short exact sequence
 `0 ⟶ R¹ lim Hom(L, Fₙ[-1]) ⟶ Hom(L, K) ⟶ lim Hom(L, Fₙ) ⟶ 0`.
@@ -415,8 +428,9 @@ public theorem hom_into_isDerivedLimit_shortExact
         (_hb : Rlim.limitToProduct (homSystem L F) ≫ homProductMap L F G a.hom₂ =
           b ≫ Rlim.limitToProduct (homSystem L G)),
         ∃ (SG : MilnorSequence L G M tG)
-          (hδ : shiftedHomProductMap L F G a.hom₂ ≫ Rlim.delta (shiftedHomSystem L G) =
-            Rlim.delta (shiftedHomSystem L F) ≫ shiftedHomProductMap L F G a.hom₃),
+          (hδ : Rlim.delta (shiftedHomSystem L F) ≫
+              shiftedHomProductMap L F G a.hom₃ =
+            shiftedHomProductMap L F G a.hom₂ ≫ Rlim.delta (shiftedHomSystem L G)),
           (cokernel.map (Rlim.delta (shiftedHomSystem L F))
               (Rlim.delta (shiftedHomSystem L G))
               (shiftedHomProductMap L F G a.hom₂)
@@ -429,7 +443,7 @@ public theorem hom_into_isDerivedLimit_shortExact
   obtain ⟨S⟩ := exists_milnorSequence L F K t
   refine ⟨t, S, fun G _ M tG a b hb => ?_⟩
   obtain ⟨SG⟩ := exists_milnorSequence L G M tG
-  refine ⟨SG, (shiftedHomProductMap_comm L F G a.hom₂ a.hom₃ a.comm₂).symm, ?_, ?_⟩
+  refine ⟨SG, shiftedHomProductMap_comm L F G a.hom₂ a.hom₃ a.comm₂, ?_, ?_⟩
   · rw [← cancel_epi (cokernel.π (Rlim.delta (shiftedHomSystem L F))),
       cokernel.π_desc_assoc, Category.assoc, SG.inclusion_spec,
       ← Category.assoc, S.inclusion_spec]
@@ -460,6 +474,11 @@ open CategoryTheory CategoryTheory.Pretriangulated Limits Opposite
 universe v u
 
 namespace Rlim.Hom
+
+-- `Rlim.product` is a plain definition, so the identifications of `Rlim.product A` with the
+-- chosen product `∏ᶜ` are only reducible-transparency defeq.
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 variable {D : Type u} [Category.{v} D] [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
@@ -493,6 +512,11 @@ open CategoryTheory.Pretriangulated.Opposite
 
 namespace Rlim.Hom
 
+-- `Rlim.product` is a plain definition, so the identifications of `Rlim.product A` with the
+-- chosen product `∏ᶜ` are only reducible-transparency defeq.
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
 private lemma exists_shortExact_of_iso
     {C : Type*} [Category* C] [HasZeroMorphisms C]
     {S : ShortComplex C} (hS : S.ShortExact) {X₁ X₂ X₃ : C}
@@ -525,6 +549,7 @@ private lemma yonedaCoproductIsoProduct_hom_π
         (preadditiveYoneda.obj L).map (Sigma.ι F n).op := by
   simp [yonedaCoproductIsoProduct, ← Functor.map_comp]
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma yonedaCoproductIsoProduct_map_difference
     {D : Type u} [Category.{v} D] [Preadditive D]
     (F : ℕ ⥤ D) [HasCoproduct F.obj] (L : D) :
@@ -545,18 +570,10 @@ private lemma yonedaCoproductIsoProduct_map_difference
     Functor.op_map, Quiver.Hom.unop_op]
   simp only [← Category.assoc, yonedaCoproductIsoProduct_hom_π]
 
-/-- **Stacks 0CQX**, for a chosen defining triangle. Let `F : ℕ ⥤ D` be a system in a
-pretriangulated category and let `∐ Fₙ ⟶ ∐ Fₙ ⟶ K ⟶ (∐ Fₙ)[1]` be a distinguished triangle whose
-first map is `1 - fₙ`, the defining triangle of a derived colimit `K` (Derived Categories,
-Definition 090Z), with second map `j` and third map `c`. For every `L` there is a short exact
-sequence `0 → R¹ lim Hom(Fₙ, L[-1]) → Hom(K, L) → lim Hom(Fₙ, L) → 0` whose arrows are the ones
-of the long exact `Hom(-, L)` sequence of the triangle:
-
-* the second arrow sends `f : K ⟶ L` to the compatible family `(ιₙ ≫ j ≫ f)ₙ` of its
-  restrictions along the coprojections `ιₙ ≫ j : Fₙ ⟶ K`;
-* the first arrow sends the class of the family `(ιₙ ≫ g)ₙ` of a map `g : ∐ Fₙ ⟶ L[-1]` to
-  `c ≫ g[1] : K ⟶ L`, through the connecting morphism `c` of the triangle and the identification
-  `L[-1][1] ≅ L`.
+set_option backward.isDefEq.respectTransparency false in
+/-- Let `F : ℕ ⥤ D` be a system in a pretriangulated category and let `K` be a derived colimit
+of `F`. For every `L`, there is a short exact sequence
+`0 → R¹ lim Hom(F n, L[-1]) → Hom(K, L) → lim Hom(F n, L) → 0`.
 
 Here `R¹ lim` is written as the cokernel of `1 - shift` on the product of the inverse system
 `Hom(F n, L[-1])`, using the explicit description of derived inverse limits from Tag 07KW. -/

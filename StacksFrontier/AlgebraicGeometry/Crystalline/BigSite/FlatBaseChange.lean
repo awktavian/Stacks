@@ -262,16 +262,17 @@ private theorem exists_dividedPowerStructure_of_basis (X : Scheme.{u})
     intro k hk
     have hUf : B k ≤ U.unop := hk.trans (leOfHom f.unop)
     have hxV : X.presheaf.map f x ∈ I.obj V := I.map_mem f hx
-    change X.presheaf.map (homOfLE hk).op (d V.unop n (X.presheaf.map f x)) =
+    show X.presheaf.map (homOfLE hk).op (d V.unop n (X.presheaf.map f x)) =
       X.presheaf.map (homOfLE hk).op (X.presheaf.map f (d U.unop n x))
-    rw [hdmap _ _ _ hxV, presheaf_map_map_eq X f (homOfLE hk).op (homOfLE hUf).op,
-      presheaf_map_map_eq X f (homOfLE hk).op (homOfLE hUf).op]
+    rw [hdmap _ _ _ hxV]
+    simp only [← CommRingCat.comp_apply, ← Functor.map_comp]
+    rw [presheaf_map_map_eq X f (homOfLE hk).op (homOfLE hUf).op x]
     exact (hdmap U.unop n x hx k hUf).symm
   · intro k
     apply DividedPowers.ext
     intro n x hx
     have hm := hdmap (B k) n x hx k le_rfl
-    change d (B k) n x = (δ k).dpow n x
+    show d (B k) n x = (δ k).dpow n x
     have he' : X.presheaf.map (homOfLE (le_rfl : B k ≤ B k)).op =
         𝟙 Γ(X, B k) := by
       rw [show (homOfLE (le_rfl : B k ≤ B k)).op = 𝟙 (op (B k)) from Subsingleton.elim _ _]
@@ -280,7 +281,9 @@ private theorem exists_dividedPowerStructure_of_basis (X : Scheme.{u})
       rw [he']
       exact CategoryTheory.id_apply y
     simp only [he''] at hm
-    exact hm
+    apply Eq.trans hm
+    congr 1
+    exact he'' x
 
 open Opposite TopologicalSpace in
 /-- Flat affine extension and restriction compatibility globalize the divided
@@ -290,16 +293,16 @@ private theorem exists_dividedPowerStructure_of_flat
     (f : X ⟶ Y.scheme) [Flat f]
     (I : (SheafOfModules.unit X.ringCatSheaf).Submodule)
     (hI : ∀ (V : Y.scheme.affineOpens) (W : X.affineOpens)
-      (h : W.val ≤ f ⁻¹ᵁ V.val),
-      (sectionIdeal Y.scheme.sheaf Y.ideal (op V.val)).map
-        (f.appLE V.val W.val h).hom = sectionIdeal X.sheaf I (op W.val)) :
+      (h : W.1 ≤ f ⁻¹ᵁ V.1),
+      (sectionIdeal Y.scheme.sheaf Y.ideal (op V.1)).map
+        (f.appLE V.1 W.1 h).hom = sectionIdeal X.sheaf I (op W.1)) :
     ∃ γ : DividedPowerStructure.{u, u, u} X.sheaf I,
-      ∀ (V : Y.scheme.affineOpens) (W : X.affineOpens) (h : W.val ≤ f ⁻¹ᵁ V.val),
-        DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op V.val))
-          (γ.dividedPowers (op W.val)) (f.appLE V.val W.val h).hom := by
+      ∀ (V : Y.scheme.affineOpens) (W : X.affineOpens) (h : W.1 ≤ f ⁻¹ᵁ V.1),
+        DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op V.1))
+          (γ.dividedPowers (op W.1)) (f.appLE V.1 W.1 h).hom := by
   classical
-  let K := {c : Y.scheme.affineOpens × X.affineOpens // c.2.val ≤ f ⁻¹ᵁ c.1.val}
-  let B (c : K) : X.Opens := c.val.2.val
+  let K := {c : Y.scheme.affineOpens × X.affineOpens // c.2.1 ≤ f ⁻¹ᵁ c.1.1}
+  let B (c : K) : X.Opens := c.val.2.1
   have hB : Opens.IsBasis (Set.range B) := by
     rw [Opens.isBasis_iff_nbhd]
     intro U x hx
@@ -311,32 +314,32 @@ private theorem exists_dividedPowerStructure_of_flat
       hxW, hWU.trans inf_le_left⟩
   have hex (c : K) :
       ∃ δ : DividedPowers (sectionIdeal X.sheaf I (op (B c))),
-        DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op c.val.1.val))
-          δ (f.appLE c.val.1.val (B c) c.property).hom := by
-    let R := Y.dividedPowers.toDividedPowerRing (op c.val.1.val)
+        DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op c.val.1.1))
+          δ (f.appLE c.val.1.1 (B c) c.property).hom := by
+    let R := Y.dividedPowers.toDividedPowerRing (op c.val.1.1)
     have he := dividedPowers_extends_of_map_eq_bot_or_isPrincipal_or_flat R
-        (f.appLE c.val.1.val (B c) c.property).hom
-        (Or.inr (Or.inr (f.flat_appLE c.val.1.property c.val.2.property c.property)))
+        (f.appLE c.val.1.1 (B c) c.property).hom
+        (Or.inr (Or.inr (f.flat_appLE c.val.1.2 c.val.2.2 c.property)))
     change ∃ δ : DividedPowers
-      ((sectionIdeal Y.scheme.sheaf Y.ideal (op c.val.1.val)).map
-        (f.appLE c.val.1.val (B c) c.property).hom),
-      DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op c.val.1.val))
-        δ (f.appLE c.val.1.val (B c) c.property).hom at he
+      ((sectionIdeal Y.scheme.sheaf Y.ideal (op c.val.1.1)).map
+        (f.appLE c.val.1.1 (B c) c.property).hom),
+      DividedPowers.IsDPMorphism (Y.dividedPowers.dividedPowers (op c.val.1.1))
+        δ (f.appLE c.val.1.1 (B c) c.property).hom at he
     rwa [hI c.val.1 c.val.2 c.property] at he
   choose δ hδ using hex
-  have hres (a b : K) (hV : b.val.1.val ≤ a.val.1.val) (hW : B b ≤ B a) :
+  have hres (a b : K) (hV : b.val.1.1 ≤ a.val.1.1) (hW : B b ≤ B a) :
       DividedPowers.IsDPMorphism (δ a) (δ b)
         (X.presheaf.map (homOfLE hW).op).hom := by
     apply DividedPowers.IsDPMorphism.of_comp
-      (hI := Y.dividedPowers.dividedPowers (op a.val.1.val))
-      (f := (f.appLE a.val.1.val (B a) a.property).hom)
+      (hI := Y.dividedPowers.dividedPowers (op a.val.1.1))
+      (f := (f.appLE a.val.1.1 (B a) a.property).hom)
     · exact (hI a.val.1 a.val.2 a.property).symm
     · exact hδ a
     · have he := DividedPowers.IsDPMorphism.comp (δ b) (hδ b)
         (Y.dividedPowers.naturality (homOfLE hV).op)
       have hcomp : (X.presheaf.map (homOfLE hW).op).hom.comp
-          (f.appLE a.val.1.val (B a) a.property).hom =
-        (f.appLE b.val.1.val (B b) b.property).hom.comp
+          (f.appLE a.val.1.1 (B a) a.property).hom =
+        (f.appLE b.val.1.1 (B b) b.property).hom.comp
           (Y.scheme.presheaf.map (homOfLE hV).op).hom := by
         simp only [← CommRingCat.hom_comp, Scheme.Hom.appLE_map, Scheme.Hom.map_appLE]
       exact isDPMorphism_of_eq hcomp.symm he
@@ -347,7 +350,7 @@ private theorem exists_dividedPowerStructure_of_flat
     apply TopCat.Presheaf.IsSheaf.section_ext X.sheaf.property
     intro z hz
     have hza : z ∈ B a := leOfHom r hz
-    have hzV : f z ∈ a.val.1.val ⊓ b.val.1.val := ⟨a.property hza, b.property hz⟩
+    have hzV : f z ∈ a.val.1.1 ⊓ b.val.1.1 := ⟨a.property hza, b.property hz⟩
     obtain ⟨V, hV, hzV, hVU⟩ := Opens.isBasis_iff_nbhd.mp
       Y.scheme.isBasis_affineOpens hzV
     obtain ⟨W, hW, hzW, hWU⟩ := Opens.isBasis_iff_nbhd.mp
@@ -359,7 +362,7 @@ private theorem exists_dividedPowerStructure_of_flat
     have hbc := hres b c (hVU.trans inf_le_right) hcb
     have hecomp := presheaf_map_map_eq X r.op (homOfLE hcb).op (homOfLE hca).op
     refine ⟨W, hcb, hzW, ?_⟩
-    change X.presheaf.map (homOfLE hcb).op ((δ b).dpow n (X.presheaf.map r.op x)) =
+    show X.presheaf.map (homOfLE hcb).op ((δ b).dpow n (X.presheaf.map r.op x)) =
       X.presheaf.map (homOfLE hcb).op (X.presheaf.map r.op ((δ a).dpow n x))
     exact (hbc.map_dpow (n := n) (I.map_mem r.op hx)).trans
       ((congrArg ((δ c).dpow n) (hecomp x)).trans
@@ -393,7 +396,7 @@ open Opposite in
 /-- On an affine open the defining ideal is the scheme-theoretic kernel ideal. -/
 theorem definingIdeal_obj {X Y : Scheme.{u}} (f : X ⟶ Y)
     [QuasiCompact f] (V : Y.affineOpens) :
-    (definingIdeal f).obj (op V.val) = f.ker.ideal V := by
+    (definingIdeal f).obj (op V.1) = f.ker.ideal V := by
   rw [Scheme.Hom.ker_apply]
   rfl
 
@@ -403,25 +406,25 @@ private theorem definingIdeal_map_of_isPullback
     {X₀ X Y₀ Y : Scheme.{u}} (iX : X₀ ⟶ X) (iY : Y₀ ⟶ Y)
     (f : Y ⟶ X) (g : Y₀ ⟶ X₀) [IsClosedImmersion iX] [IsClosedImmersion iY]
     (h : IsPullback iY g f iX)
-    (V : X.affineOpens) (W : Y.affineOpens) (hW : W.val ≤ f ⁻¹ᵁ V.val) :
-    (sectionIdeal X.sheaf (definingIdeal iX) (op V.val)).map
-      (f.appLE V.val W.val hW).hom =
-      (definingIdeal iY).obj (op W.val) := by
-  have hle : iY ⁻¹ᵁ W.val ≤ g ⁻¹ᵁ (iX ⁻¹ᵁ V.val) := by
+    (V : X.affineOpens) (W : Y.affineOpens) (hW : W.1 ≤ f ⁻¹ᵁ V.1) :
+    (sectionIdeal X.sheaf (definingIdeal iX) (op V.1)).map
+      (f.appLE V.1 W.1 hW).hom =
+      (definingIdeal iY).obj (op W.1) := by
+  have hle : iY ⁻¹ᵁ W.1 ≤ g ⁻¹ᵁ (iX ⁻¹ᵁ V.1) := by
     intro z hz
     have hz' := hW hz
     have he := congrArg (fun k : Y₀ ⟶ X => k z) h.w
     change f (iY z) = iX (g z) at he
-    change iX (g z) ∈ V.val
+    show iX (g z) ∈ V.1
     rwa [← he]
-  have hUY : iY ⁻¹ᵁ W.val = g ⁻¹ᵁ (iX ⁻¹ᵁ V.val) ⊓ iY ⁻¹ᵁ W.val :=
+  have hUY : iY ⁻¹ᵁ W.1 = g ⁻¹ᵁ (iX ⁻¹ᵁ V.1) ⊓ iY ⁻¹ᵁ W.1 :=
     (inf_eq_right.mpr hle).symm
   have hp := (isIso_pushoutSection_iff h.flip hW le_rfl hUY).mp
     (isIso_pushoutSection_of_isAffineOpen h.flip hW le_rfl hUY
-      V.property W.property (V.property.preimage iX))
+      V.2 W.2 (V.2.preimage iX))
   have he := CommRingCat.ker_inr_of_isPushout _ _ _ _ hp
-    (by simpa [Scheme.Hom.appLE] using iX.app_surjective V.val V.property)
-  change Ideal.map _ ((definingIdeal iX).obj (op V.val) : Ideal Γ(X, V.val)) = _
+    (by simpa [Scheme.Hom.appLE] using iX.app_surjective V.1 V.2)
+  show Ideal.map _ ((definingIdeal iX).obj (op V.1) : Ideal Γ(X, V.1)) = _
   rw [definingIdeal_obj iX V, definingIdeal_obj iY W, Scheme.Hom.ker_apply,
     Scheme.Hom.ker_apply]
   rw [Scheme.Hom.appLE_eq_app, Scheme.Hom.appLE_eq_app] at he
@@ -512,7 +515,7 @@ private theorem isDPMorphism_app_of_comp_cartesian
   apply DividedPowers.IsDPMorphism.of_comp
     (hI := A.target.dividedPowers.dividedPowers (op V₀))
     (f := (f.hom.appLE V₀ V (hVU.trans inf_le_right)).hom)
-  · change (B.target.ideal.obj (op V) : Ideal Γ(B.target.scheme, V)) = _
+  · show (B.target.ideal.obj (op V) : Ideal Γ(B.target.scheme, V)) = _
     have he := definingIdeal_map_of_isPullback A.immersion B.immersion f.hom s h
       ⟨V₀, hV₀⟩ ⟨V, hV⟩ (hVU.trans inf_le_right)
     change Ideal.map _ ((definingIdeal A.immersion).obj (op V₀) :
@@ -540,12 +543,12 @@ private theorem exists_dividedPowerStructure_baseChange
     ∃ γ : DividedPowerStructure.{u, u, u} P.sheaf
       (definingIdeal (pullback.snd C.immersion q)),
       ∀ (V : C.target.scheme.affineOpens) (W : P.affineOpens)
-        (h : W.val ≤ q ⁻¹ᵁ V.val),
-        DividedPowers.IsDPMorphism (C.target.dividedPowers.dividedPowers (op V.val))
-          (γ.dividedPowers (op W.val)) (q.appLE V.val W.val h).hom := by
+        (h : W.1 ≤ q ⁻¹ᵁ V.1),
+        DividedPowers.IsDPMorphism (C.target.dividedPowers.dividedPowers (op V.1))
+          (γ.dividedPowers (op W.1)) (q.appLE V.1 W.1 h).hom := by
   apply exists_dividedPowerStructure_of_flat
   intro V W hW
-  change Ideal.map _ (C.target.ideal.obj (op V.val) : Ideal Γ(C.target.scheme, V.val)) = _
+  show Ideal.map _ (C.target.ideal.obj (op V.1) : Ideal Γ(C.target.scheme, V.1)) = _
   rw [C.ideal_eq_ker V, ← definingIdeal_obj C.immersion V]
   exact definingIdeal_map_of_isPullback C.immersion (pullback.snd C.immersion q)
     q (pullback.fst C.immersion q) (IsPullback.of_hasPullback _ _).flip V W hW
@@ -735,7 +738,7 @@ theorem GlobalCrystallineSituation.Thickening.isPullback_targetHom_of_flat
           congrArg (fun z ↦ E.thickening.immersion ≫ z) hpq
       _ = (E.thickening.immersion ≫ q) ≫ g.targetHom.hom := (Category.assoc _ _ _).symm
       _ = (b.sourceHom ≫ g.sourceHom) ≫ A.thickening.immersion := by
-          change (E.thickening.immersion ≫ b.targetHom.hom) ≫ g.targetHom.hom = _
+          show (E.thickening.immersion ≫ b.targetHom.hom) ≫ g.targetHom.hom = _
           rw [b.immersion_naturality, Category.assoc, g.immersion_naturality,
             Category.assoc]
   let a : E ⟶ B :=
@@ -745,7 +748,7 @@ theorem GlobalCrystallineSituation.Thickening.isPullback_targetHom_of_flat
       immersion_naturality := (hB.lift_fst _ _ hs).symm
       base_naturality := by
         apply DividedPowerScheme.Hom.ext
-        change p ≫ B.toBase.hom = E.toBase.hom
+        show p ≫ B.toBase.hom = E.toBase.hom
         have hfbase := congrArg DividedPowerScheme.Hom.hom f.base_naturality
         have hgbase := congrArg DividedPowerScheme.Hom.hom g.base_naturality
         change f.targetHom.hom ≫ A.toBase.hom = B.toBase.hom at hfbase

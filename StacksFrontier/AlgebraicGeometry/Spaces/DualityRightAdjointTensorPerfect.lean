@@ -24,12 +24,6 @@ Stacks 0E58 with Stacks 0GG4, and Stacks 0CTM; in particular it is perfect.
   `Rf_*(E ⊗^L a(𝒪_Y))` is perfect for every perfect `E`.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -37,6 +31,10 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -46,8 +44,8 @@ attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqual
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
   (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
   (hfp : IsFinitePresentation B S hS f.hom)
 
@@ -57,26 +55,25 @@ include hYqc hf hfl hfp in
 `Rf_* R𝓗om(E^∨, ω) ⟶ R𝓗om(Rf_* E^∨, 𝒪_Y)` of Stacks 0E58, which is invertible (Stacks 0GG4). -/
 def derivedModulePushforwardTensorRightAdjointIso
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
     (derivedModulePushforward B S hS f).obj (((smallEtaleDerivedTensor B S hS X).obj E).obj
         ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-          (derivedStructureSheaf B S hS Y.obj Y.property)).obj) ≅
+          (derivedStructureSheaf B S hS Y.1 Y.2)).obj) ≅
       smallEtaleDerivedDual B S hS Y ((derivedModulePushforward B S hS f).obj
         (smallEtaleDerivedDual B S hS X E)) :=
   (derivedModulePushforward B S hS f).mapIso
       (((smallEtaleDerivedTensor B S hS X).mapIso
           (smallEtaleDerivedBidualIso B S hS X E hE).symm).app
           ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-            (derivedStructureSheaf B S hS Y.obj Y.property)).obj ≪≫
+            (derivedStructureSheaf B S hS Y.1 Y.2)).obj ≪≫
         (smallEtaleDerivedSheafHomIsoTensorDual B S hS X _ _
           (isPerfect_smallEtaleDerivedDual B S hS X E hE)).symm) ≪≫
     @asIso _ _ _ _ (smallEtalePushforwardTrace hZ f hXqc hXqs hYqs
       (quasicoherentDerivedDual X ⟨E, derivedCategoryB_of_isPerfect B S hS X E hE⟩ hE)
-      (derivedStructureSheaf B S hS Y.obj Y.property))
+      (derivedStructureSheaf B S hS Y.1 Y.2))
       (isIso_smallEtalePushforwardTrace_of_isPerfect hZ f hXqc hXqs hYqs
         (quasicoherentDerivedDual X ⟨E, derivedCategoryB_of_isPerfect B S hS X E hE⟩ hE)
-        (derivedStructureSheaf B S hS Y.obj Y.property) hYqc
-            (isPerfect_smallEtaleDerivedDual B S hS X E hE)
+        (derivedStructureSheaf B S hS Y.1 Y.2) hYqc (isPerfect_smallEtaleDerivedDual B S hS X E hE)
         (isPerfect_derivedModulePushforward_and_isIso_baseChange_of_isFlat f hf hfl hfp _
           (isPerfect_smallEtaleDerivedDual B S hS X E hE)).1)
 
@@ -84,11 +81,11 @@ include hYqc hf hfl hfp in
 /-- **`Rf_*(E ⊗^L a(𝒪_Y))` is perfect for every perfect `E`.** -/
 theorem isPerfect_derivedModulePushforward_tensor_rightAdjoint
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
       ((derivedModulePushforward B S hS f).obj (((smallEtaleDerivedTensor B S hS X).obj E).obj
         ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-          (derivedStructureSheaf B S hS Y.obj Y.property)).obj)) := by
+          (derivedStructureSheaf B S hS Y.1 Y.2)).obj)) := by
   obtain ⟨P, hP, ⟨i⟩⟩ := isPerfect_smallEtaleDerivedDual B S hS Y _
     (isPerfect_derivedModulePushforward_and_isIso_baseChange_of_isFlat f hf hfl hfp _
       (isPerfect_smallEtaleDerivedDual B S hS X E hE)).1

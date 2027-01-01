@@ -68,7 +68,7 @@ public theorem RelativeDimension.of_opensCover {X S : Scheme.{u}} (f : X ⟶ S)
     (h : ∀ i, RelativeDimension ((U i).ι ≫ f) d) : RelativeDimension f d := by
   intro s hs
   have hFT : LocallyOfFiniteType (f.fiberToSpecResidueField s) := by
-    change LocallyOfFiniteType (Limits.pullback.snd f (S.fromSpecResidueField s))
+    show LocallyOfFiniteType (Limits.pullback.snd f (S.fromSpecResidueField s))
     infer_instance
   have hlocal : ∀ w : f.fiber s, topologicalKrullDimAt (f.fiber s) w = (d : WithBot ℕ∞) := by
     intro w
@@ -170,13 +170,13 @@ field, let `b` be an `n`-cycle on `X` with non-negative coefficients, `n = r`. T
 `W`, a proper morphism `g : W ⟶ X` with `W` of relative dimension `r` over the field, and
 `g_*[W]_n = b`. -/
 theorem exists_properPushforward_fundamentalCycle_eq (n : ℤ) (r : ℕ) (hrn : (r : ℤ) = n)
-    (b : CycleGroup (fieldChowSituation k) sX n) (hb : ∀ x, 0 ≤ b.val x) :
+    (b : CycleGroup (fieldChowSituation k) sX n) (hb : ∀ x, 0 ≤ b.1 x) :
     ∃ (W : Scheme.{u}) (g : W ⟶ X) (_ : IsProper g) (_ : LocallyOfFiniteType (g ≫ sX)),
       AlgebraicGeometry.RelativeDimension (g ≫ sX) r ∧
         properPushforward (fieldChowSituation k) (g ≫ sX) sX g rfl n
           (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n) = b := by
   classical
-  let J : Type u := Σ x : ↥(Function.support (b.val : X → ℤ)), Fin (b.val x).toNat
+  let J : Type u := Σ x : ↥(Function.support (b.1 : X → ℤ)), Fin (b.1 x).toNat
   let Z : J → Scheme.{u} := fun j ↦ (integralComponentAt (j.1 : X)).subscheme
   let v : ∀ j, Z j ⟶ X := fun j ↦ (integralComponentAt (j.1 : X)).subschemeι
   have hZint : ∀ j, IsIntegral (Z j) := fun j ↦ isIntegral_integralComponentAt (j.1 : X)
@@ -184,15 +184,14 @@ theorem exists_properPushforward_fundamentalCycle_eq (n : ℤ) (r : ℕ) (hrn : 
     genericPointOf_integralComponentAt (j.1 : X)
   have hlf : LocallyFinite fun j : J ↦ Set.range (v j) :=
     LocallyFinite.sigma_fin (locallyFinite_range_subschemeι_support (fieldChowSituation k) sX n b)
-      (fun x ↦ (b.val x).toNat)
+      (fun x ↦ (b.1 x).toNat)
   have hproper : IsProper (Sigma.desc v) := isProper_sigmaDesc_of_locallyFinite Z v hlf
   set g := Sigma.desc v with hgdef
   have hdimx : ∀ j : J,
       relativeDimension (fieldChowSituation k).dimensionFunction sX (j.1 : X) = n := fun j ↦
-    (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) sX n
-        b.val).1 b.property _ j.1.property
+    (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) sX n b.1).1 b.2 _ j.1.2
   have hιg : ∀ j, Sigma.ι Z j ≫ g ≫ sX = v j ≫ sX := fun j ↦ by
-    rw [hgdef, Sigma.ι_comp_desc_assoc]
+    rw [hgdef, Sigma.ι_desc_assoc]
   have hdimZ : ∀ j,
       schemeDeltaDimension (fieldChowSituation k) (Sigma.ι Z j ≫ g ≫ sX) = (n : EInt) := fun j ↦ by
     rw [schemeDeltaDimension_eq_genericPoint, hιg, relativeDimension_comp_closedImmersion, hvgen,
@@ -221,7 +220,7 @@ theorem exists_properPushforward_fundamentalCycle_eq (n : ℤ) (r : ℕ) (hrn : 
       rw [← Category.assoc, Scheme.Hom.isoOpensRange_inv_comp]
   refine ⟨∐ Z, g, hproper, inferInstance, hrel, ?_⟩
   have hfund : ∀ j (z : Z j),
-      (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).val (Sigma.ι Z j z) =
+      (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).1 (Sigma.ι Z j z) =
         if z = genericPoint (Z j) then 1 else 0 := by
     intro j z
     have h1 := cycleAssociatedToClosedSubscheme_apply_of_isOpenImmersion (fieldChowSituation k)
@@ -232,7 +231,7 @@ theorem exists_properPushforward_fundamentalCycle_eq (n : ℤ) (r : ℕ) (hrn : 
         obtain ⟨j', z', rfl⟩ := exists_mem_range_sigmaι Z w
         exact hdimle j' z')
       (fun x ↦ relativeDimension_comp_isOpenImmersion _ _ _ x) z
-    change (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).val (Sigma.ι Z j z) = _
+    show (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).1 (Sigma.ι Z j z) = _
     rw [fundamentalCycle, ← h1]
     exact fundamentalCycle_apply_of_isIntegral (fieldChowSituation k) (Sigma.ι Z j ≫ g ≫ sX)
       (hdimZ j) z
@@ -244,11 +243,11 @@ theorem exists_properPushforward_fundamentalCycle_eq (n : ℤ) (r : ℕ) (hrn : 
   apply Function.locallyFinsuppWithin.ext
   intro y
   have hterm : ∀ w : (∐ Z : Scheme.{u}),
-      (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).val w *
+      (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).1 w *
         (if relativeDimension (fieldChowSituation k).dimensionFunction (g ≫ sX) w =
             relativeDimension (fieldChowSituation k).dimensionFunction sX (g.base w) then
           (g.residueDegree w : ℤ) else 0) =
-        (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).val w := by
+        (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).1 w := by
     intro w
     rw [relativeDimension_comp_of_bijective_residueFieldMap
         (fieldChowSituation k).dimensionFunction g sX w (hres w),
@@ -256,23 +255,23 @@ theorem exists_properPushforward_fundamentalCycle_eq (n : ℤ) (r : ℕ) (hrn : 
     simp
   rw [properPushforward_apply, finsum_mem_congr rfl (fun w _ ↦ hterm w)]
   set F : (∐ Z : Scheme.{u}) → ℤ :=
-    fun w ↦ (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).val w with hF
+    fun w ↦ (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).1 w with hF
   have hgι : ∀ j (z : Z j), g.base (Sigma.ι Z j z) = (v j).base z := fun j z ↦ by
-    rw [← Scheme.Hom.comp_apply, hgdef, Sigma.ι_comp_desc]
+    rw [← Scheme.Hom.comp_apply, hgdef, Sigma.ι_desc]
   have hjy : ∀ j, g.base (Sigma.ι Z j (genericPoint (Z j))) = y → (j.1 : X) = y := fun j h ↦
     (hvgen j).symm.trans ((hgι j _).symm.trans h)
-  by_cases hy : b.val y = 0
+  by_cases hy : b.1 y = 0
   · rw [hy]
     refine finsum_mem_eq_zero_of_forall_eq_zero fun w hw ↦ ?_
     obtain ⟨j, z, rfl⟩ := exists_mem_range_sigmaι Z w
-    change (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).val (Sigma.ι Z j z) = 0
+    show (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).1 (Sigma.ι Z j z) = 0
     rw [hfund]
     split_ifs with hz
     · subst hz
-      exact absurd (hjy j hw ▸ j.1.property) (by simpa using hy)
+      exact absurd (hjy j hw ▸ j.1.2) (by simpa using hy)
     · rfl
-  · set y' : ↥(Function.support (b.val : X → ℤ)) := ⟨y, hy⟩
-    let e : Fin (b.val y).toNat → (∐ Z : Scheme.{u}) := fun i ↦
+  · set y' : ↥(Function.support (b.1 : X → ℤ)) := ⟨y, hy⟩
+    let e : Fin (b.1 y).toNat → (∐ Z : Scheme.{u}) := fun i ↦
       Sigma.ι Z ⟨y', i⟩ (genericPoint (Z ⟨y', i⟩))
     have he_inj : Function.Injective e := by
       intro i i' hii'
@@ -304,8 +303,8 @@ theorem exists_properPushforward_fundamentalCycle_eq (n : ℤ) (r : ℕ) (hrn : 
       ← Set.image_univ, finsum_mem_image he_inj.injOn]
     have hone : ∀ i, F (e i) = 1 := fun i ↦ by
       rw [hF]
-      change (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).val (Sigma.ι Z ⟨y', i⟩ _) = 1
-      rw [hfund, ite_eq_left rfl]
+      show (fundamentalCycle (fieldChowSituation k) (g ≫ sX) n).1 (Sigma.ι Z ⟨y', i⟩ _) = 1
+      rw [hfund, if_pos rfl]
     simp only [hone]
     rw [finsum_mem_univ, finsum_eq_sum_of_fintype, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul, mul_one]
@@ -345,7 +344,7 @@ theorem bivariantToBaseEval_surjective_field (p : ℤ) :
       (bivariantToBaseEval (fieldChowSituation k)
         (gysinSystemOfInvertible (fieldChowSituation k)) sX p) := by
   have hcyc := mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) sX (-p)
-  have hpos : ∀ b : CycleGroup (fieldChowSituation k) sX (-p), (∀ x, 0 ≤ b.val x) →
+  have hpos : ∀ b : CycleGroup (fieldChowSituation k) sX (-p), (∀ x, 0 ≤ b.1 x) →
       QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) sX (-p)) b ∈
         (bivariantToBaseEval (fieldChowSituation k)
           (gysinSystemOfInvertible (fieldChowSituation k)) sX p).range := by
@@ -367,7 +366,7 @@ theorem bivariantToBaseEval_surjective_field (p : ℤ) :
           (comp_comp_structureMorphism_eq (rfl : g ≫ sX = g ≫ sX) (Category.comp_id sX)) r
           hrel), ?_⟩
       rw [bivariantToBaseEval_bivariantProperPushforward]
-      change properChowPushforward (fieldChowSituation k) (g ≫ sX) sX g rfl (-(-(r : ℤ))) _
+      show properChowPushforward (fieldChowSituation k) (g ≫ sX) sX g rfl (-(-(r : ℤ))) _
         (flatPullbackBaseClass (fieldChowSituation k) (g ≫ sX) r hrel
           (flatPullbackDescends (fieldChowSituation k))) = _
       rw [flatPullbackBaseClass_eq_fundamentalChowClass, fundamentalChowClass,
@@ -375,7 +374,7 @@ theorem bivariantToBaseEval_surjective_field (p : ℤ) :
     · have hb0 : b = 0 := by
         refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
         by_contra hx
-        have h1 := (hcyc b.val).1 b.property x hx
+        have h1 := (hcyc b.1).1 b.2 x hx
         have h2 := relativeDimension_fieldChowSituation_nonneg k sX x
         exact hp (h1 ▸ h2)
       rw [hb0, map_zero]
@@ -387,19 +386,17 @@ theorem bivariantToBaseEval_surjective_field (p : ℤ) :
         ∀ c' : AlgebraicCycle X ℤ, (∀ x, c' x ≠ 0 → c x ≠ 0) →
           c' ∈ cyclesOfDimension (fieldChowSituation k) sX (-p) := fun c hc c' hc' ↦
       (hcyc c').2 fun x hx ↦ (hcyc c).1 hc x (hc' x hx)
-    let P : CycleGroup (fieldChowSituation k) sX (-p) := ⟨a.val⁺,
-        hmem a.val a.property _ fun x hx h ↦
+    let P : CycleGroup (fieldChowSituation k) sX (-p) := ⟨a.1⁺, hmem a.1 a.2 _ fun x hx h ↦
       hx (by simp [h])⟩
-    let N : CycleGroup (fieldChowSituation k) sX (-p) := ⟨a.val⁻,
-        hmem a.val a.property _ fun x hx h ↦
+    let N : CycleGroup (fieldChowSituation k) sX (-p) := ⟨a.1⁻, hmem a.1 a.2 _ fun x hx h ↦
       hx (by simp [h])⟩
     have ha : a = P - N := by
       refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-      change a.val x = (a.val x)⁺ - (a.val x)⁻
-      exact (posPart_sub_negPart (a.val x)).symm
-    have hP := hpos P fun x ↦ posPart_nonneg (a.val x)
-    have hN := hpos N fun x ↦ negPart_nonneg (a.val x)
-    change QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) sX (-p)) a ∈
+      show a.1 x = (a.1 x)⁺ - (a.1 x)⁻
+      exact (posPart_sub_negPart (a.1 x)).symm
+    have hP := hpos P fun x ↦ posPart_nonneg (a.1 x)
+    have hN := hpos N fun x ↦ negPart_nonneg (a.1 x)
+    show QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) sX (-p)) a ∈
       (bivariantToBaseEval (fieldChowSituation k)
         (gysinSystemOfInvertible (fieldChowSituation k)) sX p).range
     rw [ha, map_sub]

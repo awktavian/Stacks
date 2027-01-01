@@ -168,21 +168,21 @@ end ComplexesSituation
 /-- Two morphisms from a scheme-space to `Y` are equal when their Yoneda elements are. -/
 private theorem schemeSpace_hom_ext_of_yonedaEquiv_eq {Y : AlgebraicSpaces B S hS}
     {U : BigFppfOver B S hS} {g g' : schemeSpace U ⟶ Y}
-    (h : yonedaEquiv (show yoneda.obj U ⟶ Y.obj from g.hom) =
-      yonedaEquiv (show yoneda.obj U ⟶ Y.obj from g'.hom)) : g = g' :=
+    (h : yonedaEquiv (show yoneda.obj U ⟶ Y.1 from g.hom) =
+      yonedaEquiv (show yoneda.obj U ⟶ Y.1 from g'.hom)) : g = g' :=
   ObjectProperty.hom_ext _ (yonedaEquiv.injective h)
 
 /-- The Yoneda element of a precomposition with `schemeSpaceMap f` is the restriction along `f`. -/
 private theorem yonedaEquiv_schemeSpaceMap_comp {Y : AlgebraicSpaces B S hS}
     {U V : BigFppfOver B S hS} (f : U ⟶ V) (g : schemeSpace V ⟶ Y) :
-    yonedaEquiv (show yoneda.obj U ⟶ Y.obj from (schemeSpaceMap f ≫ g).hom) =
-      Y.obj.map f.op (yonedaEquiv (show yoneda.obj V ⟶ Y.obj from g.hom)) :=
-  (yonedaEquiv_naturality (show yoneda.obj V ⟶ Y.obj from g.hom) f).symm
+    yonedaEquiv (show yoneda.obj U ⟶ Y.1 from (schemeSpaceMap f ≫ g).hom) =
+      Y.1.map f.op (yonedaEquiv (show yoneda.obj V ⟶ Y.1 from g.hom)) :=
+  (yonedaEquiv_naturality (show yoneda.obj V ⟶ Y.1 from g.hom) f).symm
 
 section StageFactorization
 
 variable {Y : AlgebraicSpaces B S hS}
-  (hY : IsLocallyOfFinitePresentation B S hS (terminal.from Y.obj))
+  (hY : IsLocallyOfFinitePresentation B S hS (terminal.from Y.1))
   {J : Type u} [Category.{u} J] [IsCofiltered J] {F : J ⥤ BigFppfOver B S hS} {c : Cone F}
   (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c))
   (hF : ∀ j, IsAffine ((BigFppfOver.toScheme B S hS).obj (F.obj j)))
@@ -197,8 +197,7 @@ This is the bottom horizontal arrow of the proof of Stacks 0DLJ being essentiall
 `colim Y(Tᵢ) ⟶ Y(T)` is onto. -/
 theorem exists_stage_comp_eq_of_isLocallyOfFinitePresentation (g : schemeSpace c.pt ⟶ Y) :
     ∃ (j : J) (gj : schemeSpace (F.obj j) ⟶ Y), schemeSpaceMap (c.π.app j) ≫ gj = g := by
-  obtain ⟨hcol⟩ :=
-    limitPreserving_of_isLocallyOfFinitePresentation B S hS Y.property hY J F c hc hF hpt
+  obtain ⟨hcol⟩ := limitPreserving_of_isLocallyOfFinitePresentation B S hS Y.2 hY J F c hc hF hpt
   obtain ⟨j, y, hy⟩ := Types.jointly_surjective_of_isColimit hcol (yonedaEquiv g.hom)
   refine ⟨unop j, ObjectProperty.homMk (yonedaEquiv.symm y), ?_⟩
   apply schemeSpace_hom_ext_of_yonedaEquiv_eq
@@ -215,12 +214,11 @@ theorem exists_map_comp_eq_of_isLocallyOfFinitePresentation {j : J}
     (g g' : schemeSpace (F.obj j) ⟶ Y)
     (h : schemeSpaceMap (c.π.app j) ≫ g = schemeSpaceMap (c.π.app j) ≫ g') :
     ∃ (k : J) (m : k ⟶ j), schemeSpaceMap (F.map m) ≫ g = schemeSpaceMap (F.map m) ≫ g' := by
-  obtain ⟨hcol⟩ :=
-    limitPreserving_of_isLocallyOfFinitePresentation B S hS Y.property hY J F c hc hF hpt
-  let x : Y.obj.obj (op (F.obj j)) := yonedaEquiv (show yoneda.obj (F.obj j) ⟶ Y.obj from g.hom)
-  let x' : Y.obj.obj (op (F.obj j)) := yonedaEquiv (show yoneda.obj (F.obj j) ⟶ Y.obj from g'.hom)
-  have hx : (Y.obj.mapCocone c.op).ι.app (op j) x = (Y.obj.mapCocone c.op).ι.app (op j) x' := by
-    change Y.obj.map (c.π.app j).op x = Y.obj.map (c.π.app j).op x'
+  obtain ⟨hcol⟩ := limitPreserving_of_isLocallyOfFinitePresentation B S hS Y.2 hY J F c hc hF hpt
+  let x : Y.1.obj (op (F.obj j)) := yonedaEquiv (show yoneda.obj (F.obj j) ⟶ Y.1 from g.hom)
+  let x' : Y.1.obj (op (F.obj j)) := yonedaEquiv (show yoneda.obj (F.obj j) ⟶ Y.1 from g'.hom)
+  have hx : (Y.1.mapCocone c.op).ι.app (op j) x = (Y.1.mapCocone c.op).ι.app (op j) x' := by
+    show Y.1.map (c.π.app j).op x = Y.1.map (c.π.app j).op x'
     rw [← yonedaEquiv_schemeSpaceMap_comp, ← yonedaEquiv_schemeSpaceMap_comp, h]
   obtain ⟨k, m, hm⟩ := (Types.FilteredColimit.isColimit_eq_iff' hcol x x').1 hx
   refine ⟨unop k, m.unop, schemeSpace_hom_ext_of_yonedaEquiv_eq ?_⟩

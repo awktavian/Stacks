@@ -4,8 +4,6 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Topology.Algebra.OpenSubgroup
 import Mathlib.CategoryTheory.CofilteredSystem
 import Mathlib.Topology.Algebra.ClopenNhdofOne
-import Mathlib.Topology.Algebra.Group.Pointwise
-import Mathlib.Topology.Separation.Regular
 
 /-!
 # Pro-`p` groups and maximal pro-`p` subgroups
@@ -98,12 +96,6 @@ namespace IsMaximalProPSubgroup
 variable {p : ℕ} [hp : Fact p.Prime] {G : Type u} [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] {H : Subgroup G}
 
-/-- A compact totally disconnected topological group is zero-dimensional. -/
-private instance : ZeroDimensionalSpace G :=
-  haveI : T2Space G := IsTopologicalGroup.t2Space_iff_one_closed.mpr
-    (connectedComponent_eq_singleton (1 : G) ▸ isClosed_connectedComponent)
-  inferInstance
-
 /-- The map between the quotients by two nested normal subgroups. -/
 private abbrev quotMap {N N' : Subgroup G} [N.Normal] [N'.Normal] (h : N ≤ N') :
     G ⧸ N →* G ⧸ N' :=
@@ -124,15 +116,15 @@ quotient. -/
 private def sylowMap {N N' : OpenNormalSubgroup G} (h : N ≤ N')
     (P : {P : Sylow p (G ⧸ N.toSubgroup) // H.map (QuotientGroup.mk' N.toSubgroup) ≤ P}) :
     {P : Sylow p (G ⧸ N'.toSubgroup) // H.map (QuotientGroup.mk' N'.toSubgroup) ≤ P} :=
-  ⟨Sylow.mapSurjective (quotMap_surjective h) P.val, by
+  ⟨Sylow.mapSurjective (quotMap_surjective h) P.1, by
     rw [Sylow.coe_mapSurjective]
     rintro _ ⟨x, hx, rfl⟩
-    exact ⟨_, P.property ⟨x, hx, rfl⟩, rfl⟩⟩
+    exact ⟨_, P.2 ⟨x, hx, rfl⟩, rfl⟩⟩
 
 omit [TotallyDisconnectedSpace G] in
 private lemma sylowMap_coe {N N' : OpenNormalSubgroup G} (h : N ≤ N')
     (P : {P : Sylow p (G ⧸ N.toSubgroup) // H.map (QuotientGroup.mk' N.toSubgroup) ≤ P}) :
-    (sylowMap h P).val.toSubgroup = P.val.toSubgroup.map (quotMap h) :=
+    (sylowMap h P).1.toSubgroup = P.1.toSubgroup.map (quotMap h) :=
   Sylow.coe_mapSurjective (quotMap_surjective h) _
 
 /-- The Sylow subgroups of `G ⧸ N` containing the image of `H`, as an inverse system indexed by
@@ -142,7 +134,7 @@ private def sylowSystem (H : Subgroup G) : OpenNormalSubgroup G ⥤ Type u where
   map f := TypeCat.ofHom (sylowMap (leOfHom f))
   map_id N := by
     ext P y
-    change y ∈ (sylowMap le_rfl P).val.toSubgroup ↔ y ∈ P.val.toSubgroup
+    change y ∈ (sylowMap le_rfl P).1.toSubgroup ↔ y ∈ P.1.toSubgroup
     rw [sylowMap_coe]
     induction y using QuotientGroup.induction_on
     refine ⟨?_, fun hy ↦ ⟨_, hy, rfl⟩⟩
@@ -152,7 +144,7 @@ private def sylowSystem (H : Subgroup G) : OpenNormalSubgroup G ⥤ Type u where
     exact hz
   map_comp {N N' N''} f g := by
     ext P y
-    change y ∈ (sylowMap _ P).val.toSubgroup ↔ y ∈ (sylowMap _ (sylowMap _ P)).val.toSubgroup
+    change y ∈ (sylowMap _ P).1.toSubgroup ↔ y ∈ (sylowMap _ (sylowMap _ P)).1.toSubgroup
     rw [sylowMap_coe, sylowMap_coe, sylowMap_coe, Subgroup.map_map,
       show quotMap (leOfHom (f ≫ g)) = (quotMap (leOfHom g)).comp (quotMap (leOfHom f)) from
         QuotientGroup.monoidHom_ext _ rfl]
@@ -187,22 +179,22 @@ theorem exists_sylow_eq_map (hH : IsMaximalProPSubgroup p H) (N : OpenNormalSubg
   obtain ⟨s, hs⟩ := exists_section hH
   -- the preimage in `G` of the chosen Sylow subgroup at level `M`
   let T : OpenNormalSubgroup G → Subgroup G := fun M ↦
-    (s M).val.toSubgroup.comap (QuotientGroup.mk' M.toSubgroup)
-  have hHT : ∀ M, H ≤ T M := fun M x hx ↦ (s M).property ⟨x, hx, rfl⟩
+    (s M).1.toSubgroup.comap (QuotientGroup.mk' M.toSubgroup)
+  have hHT : ∀ M, H ≤ T M := fun M x hx ↦ (s M).2 ⟨x, hx, rfl⟩
   have hNT : ∀ M : OpenNormalSubgroup G, M.toSubgroup ≤ T M := fun M x hx ↦ by
-    change ((x : G ⧸ M.toSubgroup)) ∈ (s M).val.toSubgroup
+    show ((x : G ⧸ M.toSubgroup)) ∈ (s M).1.toSubgroup
     rw [(QuotientGroup.eq_one_iff x).mpr hx]
     exact one_mem _
   have hTclosed : ∀ M, IsClosed (T M : Set G) := fun M ↦
     Subgroup.isClosed_of_isOpen _ (Subgroup.isOpen_mono (hNT M) M.isOpen')
   -- compatibility: the chosen Sylow subgroups map onto each other
   have hmap : ∀ {M M' : OpenNormalSubgroup G} (h : M ≤ M'),
-      (s M).val.toSubgroup.map (quotMap h) = (s M').val.toSubgroup := fun h ↦ by
+      (s M).1.toSubgroup.map (quotMap h) = (s M').1.toSubgroup := fun h ↦ by
     rw [← hs h]
     exact (sylowMap_coe h (s _)).symm
   have hTmono : ∀ {M M' : OpenNormalSubgroup G}, M ≤ M' → T M ≤ T M' := by
     intro M M' h x hx
-    change ((x : G ⧸ M'.toSubgroup)) ∈ (s M').val.toSubgroup
+    show ((x : G ⧸ M'.toSubgroup)) ∈ (s M').1.toSubgroup
     rw [← hmap h]
     exact ⟨_, hx, rfl⟩
   -- the intersection is a closed pro-`p` subgroup containing `H`, hence equal to `H`
@@ -222,12 +214,12 @@ theorem exists_sylow_eq_map (hH : IsMaximalProPSubgroup p H) (N : OpenNormalSubg
       rwa [hOW] at this
     exact IsPGroup.of_surjective
       (IsPGroup.of_injective
-        ((s M).val.isPGroup.to_le (Subgroup.map_le_iff_le_comap.mpr (iInf_le T M)))
+        ((s M).1.isPGroup'.to_le (Subgroup.map_le_iff_le_comap.mpr (iInf_le T M)))
         (QuotientGroup.kerLift ψ) (QuotientGroup.kerLift_injective ψ))
       (quotMap hker) (quotMap_surjective hker)
   have hQH : Q = H := le_antisymm (hH.2 ⟨hQclosed, hQpro⟩ hHQ) hHQ
   -- `Q` maps onto each chosen Sylow subgroup
-  refine ⟨(s N).val, le_antisymm ?_ (s N).property⟩
+  refine ⟨(s N).1, le_antisymm ?_ (s N).2⟩
   intro y hy
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective y
   let C : OpenNormalSubgroup G → Set G := fun M ↦
@@ -247,7 +239,7 @@ theorem exists_sylow_eq_map (hH : IsMaximalProPSubgroup p H) (N : OpenNormalSubg
     hCne (fun M ↦ (hCclosed M).isCompact) hCclosed
   have hx' := Set.mem_iInter.mp hx
   refine ⟨x, hQH ▸ Subgroup.mem_iInf.mpr fun M ↦ (hx' M).1, ?_⟩
-  change (x : G ⧸ N.toSubgroup) = g
+  show (x : G ⧸ N.toSubgroup) = g
   exact (QuotientGroup.eq.mpr (by simpa using (hx' N).2)).symm
 
 /-- **An open subgroup containing a maximal pro-`p` subgroup of a profinite group has index prime

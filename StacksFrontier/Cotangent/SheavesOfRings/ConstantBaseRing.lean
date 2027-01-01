@@ -25,7 +25,7 @@ constant sheaf directly.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.constantRing` is the constant sheaf of commutative rings `Λ̲`
+* `AlgebraicGeometry.RingedTopos.constantRing` is the constant sheaf of commutative rings `Λ̲`
   with value `Λ` on the site of a ringed topos, that is, the sheafification of the constant
   presheaf.
 * `AlgebraicGeometry.RingedToposHom.cotangentComplexOverBase` is `L_{𝒪_X/Λ̲}`, the cotangent
@@ -107,10 +107,6 @@ actually occurs in the triangle.
   triangle of a tower of sheaves of rings.
 -/
 
-attribute [local instance high]
-  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
-  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -119,25 +115,25 @@ universe v u w v' u' w' t
 
 namespace AlgebraicGeometry
 
-namespace RingedSite
+namespace RingedTopos
 
 /-- The constant sheaf of commutative rings `Λ̲` with value `Λ` on the site of a ringed topos:
 the sheafification of the constant presheaf. This is the source's `Λ̲`. -/
-def constantRing (X : RingedSite.{u, v, max u v w}) (Λ : CommRingCat.{max u v w}) :
+def constantRing (X : RingedTopos.{v, u, max u v w}) (Λ : CommRingCat.{max u v w}) :
     Sheaf X.J CommRingCat.{max u v w} :=
   (constantSheaf X.J CommRingCat.{max u v w}).obj Λ
 
 /-- `Λ̲` is the sheafification of the constant presheaf with value `Λ`. -/
-lemma constantRing_eq (X : RingedSite.{u, v, max u v w}) (Λ : CommRingCat.{max u v w}) :
+lemma constantRing_eq (X : RingedTopos.{v, u, max u v w}) (Λ : CommRingCat.{max u v w}) :
     X.constantRing Λ =
       (presheafToSheaf X.J CommRingCat.{max u v w}).obj ((Functor.const X.Cᵒᵖ).obj Λ) :=
   rfl
 
-end RingedSite
+end RingedTopos
 
 namespace RingedToposHom
 
-variable {X : RingedSite.{u, v, max u v w}} {Y : RingedSite.{u', v', max u' v' w'}}
+variable {X : RingedTopos.{v, u, max u v w}} {Y : RingedTopos.{v', u', max u' v' w'}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Y.J.HasSheafCompose (forget RingCat.{max u' v' w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
@@ -188,9 +184,7 @@ def firstVertexOverInverseImageBaseIso {ΛY : Sheaf Y.J CommRingCat.{max u' v' w
 
 section Iso
 
-variable [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
-    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
-    HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
+variable [HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
   {Λs : Sheaf X.J CommRingCat.{max u v w}}
   (b : Λs ⟶ G.toToposHom.inverseImageRing.obj Y.O)
 
@@ -210,14 +204,8 @@ def cotangentComplexOverBaseIso
     (e₁ : S.X₁ ≅ firstVertexOverBase G b)
     (e₂ : S.X₂ ≅ cotangentComplexOverBase G b)
     (e₃ : S.X₃ ≅ G.cotangentComplex)
-    (hv : haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
-      haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
-      IsZero (DerivedCategory.Q.obj (firstVertexOverBase (X := X) G b))) :
-    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
-    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
+    (hv : IsZero (DerivedCategory.Q.obj (firstVertexOverBase G b))) :
     G.cotangentComplexDerived ≅ DerivedCategory.Q.obj (cotangentComplexOverBase G b) :=
-  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
-  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   have hz : IsZero (DerivedCategory.Q.obj S.X₁) := hv.of_iso (DerivedCategory.Q.mapIso e₁)
   haveI : IsIso (DerivedCategory.Q.map S.g) :=
     ((DerivedCategory.triangleOfSES hS).isZero₁_iff_isIso₂
@@ -231,9 +219,7 @@ end Iso
 
 section Constant
 
-variable [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
-    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
-    HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
+variable [HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
   {Λ : CommRingCat.{max u v w}}
 
 /-- **Stacks 08VG.** Let `Λ` be a commutative ring and let `X` be a space over `Λ`, with
@@ -273,14 +259,8 @@ def cotangentComplexOverConstantRingIso
     (e₁ : S.X₁ ≅ firstVertexOverBase G b)
     (e₂ : S.X₂ ≅ cotangentComplexOverBase G b)
     (e₃ : S.X₃ ≅ G.cotangentComplex)
-    (hv : haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
-      haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
-      IsZero (DerivedCategory.Q.obj (firstVertexOverBase (X := X) G b))) :
-    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
-    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
+    (hv : IsZero (DerivedCategory.Q.obj (firstVertexOverBase G b))) :
     G.cotangentComplexDerived ≅ DerivedCategory.Q.obj (cotangentComplexOverBase G b) :=
-  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
-  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   cotangentComplexOverBaseIso G b S hS e₁ e₂ e₃ hv
 
 end Constant

@@ -194,8 +194,8 @@ def EventualModuleMapEqOverAffineSystem : Prop :=
   ∀ {J : Type u} [Category.{u} J] [IsCofiltered J] (E : J ⥤ BigFppfOver B S hS),
     (∀ j : J, IsAffine ((BigFppfOver.toScheme B S hS).obj (E.obj j))) →
       ∀ c : Cone E, IsLimit ((BigFppfOver.toScheme B S hS).mapCone c) → ∀ j : J,
-        ∀ M N : Modules.{u, u} B S hS (schemeSpace (E.obj j)).obj
-            (schemeSpace (E.obj j)).property,
+        ∀ M N : Modules.{u, u} B S hS (schemeSpace (E.obj j)).1
+            (schemeSpace (E.obj j)).2,
           M.IsFinitePresentationOnSite → N.IsFinitePresentationOnSite → ∀ φ ψ : M ⟶ N,
             (modulePullback B S hS (schemeSpaceMap (c.π.app j))).map φ =
                 (modulePullback B S hS (schemeSpaceMap (c.π.app j))).map ψ →
@@ -293,8 +293,8 @@ private theorem eventually_eq_of_chartSystem
     (hs₀ : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f₀)
     (haffine : EventualModuleMapEqOverAffineSystem B S hS)
-    (M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i₀).obj
-      (stageAlgebraicSpace B S hS D hD i₀).property)
+    (M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i₀).1
+      (stageAlgebraicSpace B S hS D hD i₀).2)
     (hM : M.IsFinitePresentationOnSite) (hN : N.IsFinitePresentationOnSite) (φ ψ : M ⟶ N)
     (h : (modulePullback B S hS
           (limitProjection B S hS D hSize hHomSize hD hAffine i₀)).map φ =
@@ -338,7 +338,7 @@ private theorem eventually_eq_of_chartSystem
   have key' : schemeSpaceMap (C.siteDiagram.map e) ≫ cmBase =
       chartStageMap B S hS D hD U₀ f₀ C k ≫ stageTransition B S hS D hD k.hom := by
     apply ObjectProperty.hom_ext
-    change yoneda.map (C.siteDiagram.map e) ≫ C.stageMap base = C.stageMap k ≫ D.map k.hom
+    show yoneda.map (C.siteDiagram.map e) ≫ C.stageMap base = C.stageMap k ≫ D.map k.hom
     rw [stageMap_naturality B S hS D U₀ f₀ C e, hleft]
   have hstage : (modulePullback B S hS (chartStageMap B S hS D hD U₀ f₀ C k)).map
         ((modulePullback B S hS (stageTransition B S hS D hD k.hom)).map φ) =
@@ -392,8 +392,8 @@ functor in one direction"]
 theorem eventually_eq_of_modulePullback_limitProjection_eq
     (haffine : EventualModuleMapEqOverAffineSystem B S hS) (i : I)
     (hQc : IsQuasiCompactSpace B S hS (D.obj i))
-    (M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
-      (stageAlgebraicSpace B S hS D hD i).property)
+    (M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
+      (stageAlgebraicSpace B S hS D hD i).2)
     (hM : M.IsFinitePresentationOnSite) (hN : N.IsFinitePresentationOnSite) (φ ψ : M ⟶ N)
     (h : (modulePullback B S hS
           (limitProjection B S hS D hSize hHomSize hD hAffine i)).map φ =

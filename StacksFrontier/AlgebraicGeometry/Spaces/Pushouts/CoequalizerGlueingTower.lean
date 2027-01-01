@@ -117,9 +117,9 @@ theorem isProper_coprodDesc {A C X : AlgebraicSpaces B S hS} (a : A ⟶ X) (c : 
   refine isProper_of_isColimit_cofan B S hS (fun b => F.map (binarySummandIncl A C b)) hP
     (fun b => (binarySummand A C b).property) (A ⨿ C).property X.property _ ?_
   rintro ⟨_ | _⟩
-  · change IsProper B S hS ((coprod.inl ≫ coprod.desc a c : A ⟶ X).hom)
+  · show IsProper B S hS ((coprod.inl ≫ coprod.desc a c : A ⟶ X).hom)
     rwa [coprod.inl_desc]
-  · change IsProper B S hS ((coprod.inr ≫ coprod.desc a c : C ⟶ X).hom)
+  · show IsProper B S hS ((coprod.inr ≫ coprod.desc a c : C ⟶ X).hom)
     rwa [coprod.inr_desc]
 
 end Coproduct
@@ -138,19 +138,19 @@ variable {B S hS} {X : AlgebraicSpaces B S hS} {P Q : Over X} (t : Q ⟶ P)
 
 /-- The image of `t♯ : P_* 𝒪 ⟶ Q_* 𝒪` lies in the image of the structure map `𝒪_X ⟶ Q_* 𝒪`
 over an étale chart `V`. -/
-def RangeLeStructure (V : SmallEtale B S hS X.obj) : Prop :=
+def RangeLeStructure (V : SmallEtale B S hS X.1) : Prop :=
   ∀ b : (pushforwardAlgebra B S hS P).right.obj.obj (op V),
     ∃ r : (pushforwardAlgebra B S hS (Over.mk (𝟙 X))).right.obj.obj (op V),
       (pushforwardRingMap B S hS (toIdOver B S hS Q)).hom.app (op V) r =
         (pushforwardRingMap B S hS t).hom.app (op V) b
 
-variable (hinj : ∀ V : SmallEtale B S hS X.obj,
+variable (hinj : ∀ V : SmallEtale B S hS X.1,
     Function.Injective ((pushforwardRingMap B S hS (toIdOver B S hS Q)).hom.app (op V)))
-  (hrange : ∀ V : SmallEtale B S hS X.obj, RangeLeStructure t V)
+  (hrange : ∀ V : SmallEtale B S hS X.1, RangeLeStructure t V)
 
 /-- The chart value of the morphism `P_* 𝒪 ⟶ 𝒪_X` through which `t♯` factors, when the structure
 map `𝒪_X ⟶ Q_* 𝒪` is injective and contains the image of `t♯`. -/
-def sectionRingHom (V : SmallEtale B S hS X.obj) :
+def sectionRingHom (V : SmallEtale B S hS X.1) :
     (pushforwardAlgebra B S hS P).right.obj.obj (op V) →+*
       (pushforwardAlgebra B S hS (Over.mk (𝟙 X))).right.obj.obj (op V) :=
   let e := ((pushforwardRingMap B S hS (toIdOver B S hS Q)).hom.app (op V)).hom
@@ -162,7 +162,7 @@ def sectionRingHom (V : SmallEtale B S hS X.obj) :
 
 /-- `AlgebraicGeometry.Space.sectionRingHom` followed by the structure map `𝒪_X ⟶ Q_* 𝒪` is
 `t♯`. -/
-theorem pushforwardRingMap_sectionRingHom (V : SmallEtale B S hS X.obj)
+theorem pushforwardRingMap_sectionRingHom (V : SmallEtale B S hS X.1)
     (b : (pushforwardAlgebra B S hS P).right.obj.obj (op V)) :
     (pushforwardRingMap B S hS (toIdOver B S hS Q)).hom.app (op V)
         (sectionRingHom t hinj hrange V b) =
@@ -172,7 +172,7 @@ theorem pushforwardRingMap_sectionRingHom (V : SmallEtale B S hS X.obj)
       RingHom.rangeRestrict_surjective _⟩) _
 
 /-- The chart values of `AlgebraicGeometry.Space.sectionRingHom` commute with restriction. -/
-theorem sectionRingHom_naturality {V W : SmallEtale B S hS X.obj} (g : op V ⟶ op W)
+theorem sectionRingHom_naturality {V W : SmallEtale B S hS X.1} (g : op V ⟶ op W)
     (b : (pushforwardAlgebra B S hS P).right.obj.obj (op V)) :
     sectionRingHom t hinj hrange W ((pushforwardAlgebra B S hS P).right.obj.map g b) =
       (pushforwardAlgebra B S hS (Over.mk (𝟙 X))).right.obj.map g
@@ -325,7 +325,7 @@ theorem definingIdealSheaf_neighbourhood (n : ℕ) :
     (T.neighbourhoodIdeal n) (T.isQuasicoherentOnSite_neighbourhoodIdeal n)).choose_spec
 
 /-- `Z_{n+1} ⊆ Z_{n+2}`. -/
-theorem neighbourhood_le_succ (n : ℕ) : (T.neighbourhood n).val ≤ (T.neighbourhood (n + 1)).val :=
+theorem neighbourhood_le_succ (n : ℕ) : (T.neighbourhood n).1 ≤ (T.neighbourhood (n + 1)).1 :=
   le_of_definingIdealSheaf_le T.B T.S T.hS T.targetSpace _ _ (by
     rw [definingIdealSheaf_neighbourhood, definingIdealSheaf_neighbourhood]
     exact Stacks.Sites.idealPow_antitone T.closedIdeal (by omega : n + 1 ≤ n + 1 + 1))
@@ -333,9 +333,9 @@ theorem neighbourhood_le_succ (n : ℕ) : (T.neighbourhood n).val ≤ (T.neighbo
 /-- **The system `Z_1 ⊆ Z_2 ⊆ Z_3 ⊆ …` of infinitesimal neighbourhoods of `Z` in `X`**, over which
 the glueing construction is repeated in Stacks 0AGJ. Its `n`th member is `Z_{n+1}`. -/
 def neighbourhoodSystem : T.ClosedSubspaceSystem where
-  space n := ⟨(T.neighbourhood n).val.toFunctor, (T.neighbourhood n).property.1⟩
-  toTarget n := ObjectProperty.homMk (T.neighbourhood n).val.ι
-  isClosedImmersion_toTarget n := (T.neighbourhood n).property.2
+  space n := ⟨(T.neighbourhood n).1.toFunctor, (T.neighbourhood n).2.1⟩
+  toTarget n := ObjectProperty.homMk (T.neighbourhood n).1.ι
+  isClosedImmersion_toTarget n := (T.neighbourhood n).2.2
   step n := ObjectProperty.homMk (Subfunctor.homOfLe (T.neighbourhood_le_succ n))
   step_comp_toTarget n :=
     ObjectProperty.hom_ext _ (Subfunctor.homOfLe_ι (T.neighbourhood_le_succ n))
@@ -343,9 +343,8 @@ def neighbourhoodSystem : T.ClosedSubspaceSystem where
 /-- The kernel of `𝒪_X ⟶ (Z_{n+1} ⟶ X)_* 𝒪` is `𝓘ⁿ⁺¹`. -/
 theorem kernelIdealSheaf_neighbourhoodSystem_toTarget (n : ℕ) :
     kernelIdealSheaf T.B T.S T.hS (T.neighbourhoodSystem.toTarget n) = T.neighbourhoodIdeal n :=
-  show kernelIdealSheaf T.B T.S T.hS (ObjectProperty.homMk (T.neighbourhood n).val.ι :
-      (⟨(T.neighbourhood n).val.toFunctor, (T.neighbourhood n).property.1⟩ : AlgebraicSpaces T.B
-          T.S T.hS) ⟶
+  show kernelIdealSheaf T.B T.S T.hS (ObjectProperty.homMk (T.neighbourhood n).1.ι :
+      (⟨(T.neighbourhood n).1.toFunctor, (T.neighbourhood n).2.1⟩ : AlgebraicSpaces T.B T.S T.hS) ⟶
         T.targetSpace) = _ from
   (kernelIdealSheaf_eq_definingIdealSheaf T.B T.S T.hS T.targetSpace (T.neighbourhood n)).trans
     (T.definingIdealSheaf_neighbourhood n)
@@ -409,7 +408,7 @@ theorem towerTransition_comp_toTarget (n : ℕ) :
   | 0 => Category.id_comp _
   | m + 1 => by
     rw [towerTransition, Category.assoc]
-    change N.towerTransition D n m ≫ N.towerMap D (n + m) ≫ (D (n + m + 1)).toTarget = _
+    show N.towerTransition D n m ≫ N.towerMap D (n + m) ≫ (D (n + m + 1)).toTarget = _
     rw [N.towerMap_comp_toTarget D (n + m), towerTransition_comp_toTarget n m]
 
 /-- **The conclusion of Stacks 0AGK for the pair `(n, n + m)`**: `X_n ⟶ X_{n+m}` factors through

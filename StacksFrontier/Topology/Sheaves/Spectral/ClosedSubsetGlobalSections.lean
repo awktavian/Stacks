@@ -106,10 +106,10 @@ private lemma globalSectionsProductEquiv_apply (X : TopCat.{u})
   let : Γ.IsRightAdjoint :=
     (constantSheafAdj (Opens.grothendieckTopology X) (Type u)
       (isTerminalTop (α := Opens X))).isRightAdjoint
-  change (Concrete.productEquiv (fun j => Γ.obj (G j)))
+  show (Concrete.productEquiv (fun j => Γ.obj (G j)))
       ((PreservesProduct.iso Γ G).hom s) i = _
   rw [Concrete.productEquiv_apply_apply]
-  change (ConcreteCategory.hom
+  show (ConcreteCategory.hom
     ((PreservesProduct.iso Γ G).hom ≫ Pi.π (fun j => Γ.obj (G j)) i)) s = _
   exact ConcreteCategory.congr_hom (piComparison_comp_π Γ G i) s
 
@@ -126,10 +126,10 @@ private lemma pullbackProductSectionsEquiv_apply {X Y : TopCat.{u}}
   let : PreservesFiniteLimits H := pullbackPreservesFiniteLimits f
   let : HasFiniteProducts (TopCat.Sheaf (Type u) Y) :=
     CategoryTheory.Sheaf.instHasFiniteProducts
-  change (globalSectionsProductEquiv Y (fun j : Fin n => H.obj (G j)))
+  show (globalSectionsProductEquiv Y (fun j : Fin n => H.obj (G j)))
       ((Γ.mapIso (PreservesProduct.iso H G)).hom t) i = _
   rw [globalSectionsProductEquiv_apply]
-  change (ConcreteCategory.hom
+  show (ConcreteCategory.hom
     (((PreservesProduct.iso H G).hom ≫ Pi.π (fun j => H.obj (G j)) i).hom.app (op ⊤))) t = _
   exact congrArg (fun q : H.obj (∏ᶜ G) ⟶ H.obj (G i) =>
     ConcreteCategory.hom (q.hom.app (op ⊤)) t) (piComparison_comp_π H G i)
@@ -143,15 +143,15 @@ private lemma top_hasFiniteCompactCofinalCovers {X : Type u} [TopologicalSpace X
     DirectedColimitOfSheaves.HasFiniteCompactCofinalCovers (X := TopCat.of X) ⊤ := by
   intro J V hVU hcover
   let A : Type u := Σ j : J, {U : Set X // IsOpen U ∧ IsCompact U ∧ U ⊆ (V j : Set X)}
-  have hAcover : (Set.univ : Set X) ⊆ ⋃ a : A, (a.2.val : Set X) := by
+  have hAcover : (Set.univ : Set X) ⊆ ⋃ a : A, (a.2.1 : Set X) := by
     intro x hx
     obtain ⟨j, hxj⟩ := Opens.mem_iSup.mp (hcover hx)
     obtain ⟨U, ⟨hUopen, hUcompact⟩, hxU, hUV⟩ :=
-      PrespectralSpace.isTopologicalBasis.exists_subset_of_mem_open hxj (V j).is_open'
+      PrespectralSpace.isTopologicalBasis.exists_subset_of_mem_open hxj (V j).2
     exact Set.mem_iUnion.mpr ⟨⟨j, ⟨U, hUopen, hUcompact, hUV⟩⟩, hxU⟩
-  have hopenA : ∀ a : A, IsOpen (a.2.val : Set X) := fun a => a.2.property.1
-  have hcoverA : IsOpenCover (fun a : A => Opens.mk (a.2.val : Set X) (hopenA a)) := by
-    change (⨆ a : A, Opens.mk (a.2.val : Set X) (hopenA a)) = ⊤
+  have hopenA : ∀ a : A, IsOpen (a.2.1 : Set X) := fun a => a.2.2.1
+  have hcoverA : IsOpenCover (fun a : A => Opens.mk (a.2.1 : Set X) (hopenA a)) := by
+    show (⨆ a : A, Opens.mk (a.2.1 : Set X) (hopenA a)) = ⊤
     ext x
     refine ⟨fun _ => by simp, fun _ => ?_⟩
     obtain ⟨a, hxa⟩ := Set.mem_iUnion.mp (hAcover (Set.mem_univ x))
@@ -161,7 +161,7 @@ private lemma top_hasFiniteCompactCofinalCovers {X : Type u} [TopologicalSpace X
   let W : K → Opens (TopCat.of X) := fun a => ⟨a.val.2.val, a.val.2.property.1⟩
   refine ⟨K, inferInstance, W, fun _ => le_top, fun x _ => ?_,
     fun a => ⟨a.val.1, a.val.2.property.2.2⟩, fun a a' => ?_⟩
-  · change x ∈ (⨆ k, W k : Opens (TopCat.of X))
+  · show x ∈ (⨆ k, W k : Opens (TopCat.of X))
     rw [ht]
     simp
   · simpa [W] using IsCompact.inter_of_isOpen a.val.2.property.2.1
@@ -293,10 +293,10 @@ private theorem isConnected_inter_closure_closed_subtype {X : Type*} [Topologica
   intro y
   let C : Set X := Z ∩ closure ({(y : X)} : Set X)
   have hcl : closure ({(y : X)} : Set X) ⊆ Y :=
-    closure_minimal (Set.singleton_subset_iff.mpr y.property) hY
+    closure_minimal (Set.singleton_subset_iff.mpr y.2) hY
   have hCY : C ⊆ Set.range (Subtype.val : Y → X) := fun z hz => ⟨⟨z, hcl hz.2⟩, rfl⟩
   have hpre : IsConnected ((Subtype.val : Y → X) ⁻¹' C) :=
-    (hconn y.val).preimage_of_isClosedMap Subtype.val_injective
+    (hconn y.1).preimage_of_isClosedMap Subtype.val_injective
       hY.isClosedEmbedding_subtypeVal.isClosedMap hCY
   have heq : ({z : Y | (z : X) ∈ Z} ∩ closure ({y} : Set Y)) =
       (Subtype.val : Y → X) ⁻¹' C := by
@@ -316,8 +316,8 @@ private lemma exists_isLocallyConstant_extension
     {S : Type u} (Z : Set X) (hZ : IsClosed Z)
     (hconn : ∀ x : X, IsConnected (Z ∩ closure ({x} : Set X)))
     (f : Z → S) (hf : IsLocallyConstant f) :
-    ∃ g : X → S, IsLocallyConstant g ∧ ∀ z : Z, g z.val = f z := by
-  let A (s : S) : Set X := {x | ∃ z : Z, z.val = x ∧ f z = s}
+    ∃ g : X → S, IsLocallyConstant g ∧ ∀ z : Z, g z.1 = f z := by
+  let A (s : S) : Set X := {x | ∃ z : Z, z.1 = x ∧ f z = s}
   let B (s : S) : Set X := Z \ A s
   have hApre (s : S) :
       (Subtype.val : Z → X) ⁻¹' A s = {z : Z | f z = s} := by
@@ -338,7 +338,7 @@ private lemma exists_isLocallyConstant_extension
     exact (hf.isClopen_fiber s).2.isClosed_compl
   have hAZ (s : S) : A s ⊆ Z := by
     rintro x ⟨z, rfl, _⟩
-    exact z.property
+    exact z.2
   have hAB (s : S) : A s ∪ B s = Z := by
     ext x
     simp only [Set.mem_union, Set.mem_sdiff, B]
@@ -384,8 +384,7 @@ private lemma exists_isLocallyConstant_extension
     rw [← show g x = s from hx]
     exact (Classical.choose_spec (hex x)).1
   refine ⟨g, IsLocallyConstant.iff_isOpen_fiber.mpr fun s => hgP s ▸ hPopen s, fun z => ?_⟩
-  exact ((hP (g z) z z z.property (specializes_refl (z : X))).1
-      (Classical.choose_spec (hex z)).1).symm
+  exact ((hP (g z) z z z.2 (specializes_refl (z : X))).1 (Classical.choose_spec (hex z)).1).symm
 
 /-! ### Constant sheaves and locally constant functions -/
 
@@ -455,18 +454,18 @@ private theorem constantToContinuousPresheaf_stalk_bijective (X : TopCat.{u}) (S
     have hEopen : IsOpen E := by
       have : TopologicalSpace S := ⊥
       exact (ConcreteCategory.hom f).continuous.isOpen_preimage {a} (isOpen_discrete _)
-    let W : Opens X := ⟨Subtype.val '' E, U.is_open'.isOpenMap_subtype_val E hEopen⟩
+    let W : Opens X := ⟨Subtype.val '' E, U.2.isOpenMap_subtype_val E hEopen⟩
     have hxW : x ∈ W := ⟨⟨x, hx⟩, rfl, rfl⟩
     have hWU : W ≤ U := by
       rintro y ⟨z, hzE, rfl⟩
-      exact z.property
+      exact z.2
     have hconst : P.map (homOfLE hWU).op f =
         (constantToContinuousPresheaf X S).app (op W) a := by
       apply TopCat.Hom.ext
       ext y
-      rcases y.property with ⟨z, hzE, hz⟩
-      have hz' : z = (⟨y.val, hWU y.property⟩ : U) := Subtype.ext hz
-      change (ConcreteCategory.hom f) ⟨y.val, hWU y.property⟩ = a
+      rcases y.2 with ⟨z, hzE, hz⟩
+      have hz' : z = (⟨y.1, hWU y.2⟩ : U) := Subtype.ext hz
+      show (ConcreteCategory.hom f) ⟨y.1, hWU y.2⟩ = a
       change (ConcreteCategory.hom f) z = a at hzE
       simpa [hz'] using hzE
     refine ⟨(constantPresheafOnSpace X (Type u) S).germ ⊤ x trivial a, ?_⟩
@@ -514,7 +513,7 @@ private noncomputable def constantSectionOfLocallyConstant
     constantToContinuousSheaf_isIso X S
   exact (asIso (constantToContinuousSheaf X S)).inv.hom.app (op ⊤)
     (TopCat.ofHom
-      ⟨fun x : (⊤ : Opens X) => f x.val,
+      ⟨fun x : (⊤ : Opens X) => f x.1,
         f.isLocallyConstant.continuous.comp continuous_subtype_val⟩)
 
 /-- The locally constant function `X → S` underlying a global section of the constant sheaf with
@@ -546,11 +545,11 @@ private theorem locallyConstantOfConstantSection_sectionOf
   apply LocallyConstant.ext
   intro x
   let t : (sheafToTop (X := X) (TopCat.discrete.obj S)).obj.obj (op ⊤) :=
-    TopCat.ofHom ⟨fun y : (⊤ : Opens X) => f y.val,
+    TopCat.ofHom ⟨fun y : (⊤ : Opens X) => f y.1,
       f.isLocallyConstant.continuous.comp continuous_subtype_val⟩
   have h := congrArg (fun q => q.hom.app (op ⊤) t) e.inv_hom_id
   change e.hom.hom.app (op ⊤) (e.inv.hom.app (op ⊤) t) = t at h
-  change (ConcreteCategory.hom
+  show (ConcreteCategory.hom
     (e.hom.hom.app (op ⊤) (e.inv.hom.app (op ⊤) t))) ⟨x, by simp⟩ = f x
   rw [h]
   rfl
@@ -568,14 +567,14 @@ private theorem constantSectionOfLocallyConstant_ofSection
   let t : (sheafToTop (X := X) (TopCat.discrete.obj S)).obj.obj (op ⊤) :=
     e.hom.hom.app (op ⊤) s
   have ht : (TopCat.ofHom
-      ⟨fun x : (⊤ : Opens X) => (locallyConstantOfConstantSection X S s) x.val,
+      ⟨fun x : (⊤ : Opens X) => (locallyConstantOfConstantSection X S s) x.1,
         (locallyConstantOfConstantSection X S s).isLocallyConstant.continuous.comp
           continuous_subtype_val⟩ :
       (sheafToTop (X := X) (TopCat.discrete.obj S)).obj.obj (op ⊤)) = t := by
     apply TopCat.Hom.ext
     ext x
     rfl
-  change e.inv.hom.app (op ⊤) _ = s
+  show e.inv.hom.app (op ⊤) _ = s
   rw [ht]
   exact congrArg (fun q => q.hom.app (op ⊤) s) e.hom_inv_id
 
@@ -605,7 +604,7 @@ private lemma exists_globalConstantSection_germ_eq
     ∃ a : S, F.presheaf.germ ⊤ x trivial s =
       F.presheaf.germ ⊤ x trivial (globalConstantSection X S a) := by
   let F : TopCat.Sheaf (Type u) X := constantSheafOnSpace X (Type u) S
-  change ∃ a : S, F.presheaf.germ ⊤ x trivial s =
+  show ∃ a : S, F.presheaf.germ ⊤ x trivial s =
     F.presheaf.germ ⊤ x trivial (globalConstantSection X S a)
   let P := constantPresheafOnSpace X (Type u) S
   let η := toSheafify (Opens.grothendieckTopology X) P
@@ -633,7 +632,7 @@ private lemma constantToContinuousSheaf_globalConstantSection
 private lemma locallyConstantOfConstantSection_globalConstantSection
     (X : TopCat.{u}) (S : Type u) (a : S) (x : X) :
     locallyConstantOfConstantSection X S (globalConstantSection X S a) x = a := by
-  change (ConcreteCategory.hom
+  show (ConcreteCategory.hom
     ((constantToContinuousSheaf X S).hom.app (op ⊤)
       (globalConstantSection X S a))) ⟨x, by simp⟩ = a
   rw [constantToContinuousSheaf_globalConstantSection]
@@ -706,16 +705,16 @@ private theorem section_lift_of_stalkwise_image {X : TopCat.{u}}
         G.presheaf.germ U x hx g) :
     ∃ t : F.obj.obj (op U), m.hom.app (op U) t = g := by
   let I := {x : X // x ∈ U}
-  have hlocal (i : I) : ∃ (W : Opens X) (hWU : W ≤ U), i.val ∈ W ∧
+  have hlocal (i : I) : ∃ (W : Opens X) (hWU : W ≤ U), i.1 ∈ W ∧
       ∃ s : F.obj.obj (op W), m.hom.app (op W) s =
         G.obj.map (homOfLE hWU).op g := by
-    obtain ⟨a, ha⟩ := h i.val i.property
+    obtain ⟨a, ha⟩ := h i.1 i.2
     obtain ⟨V, hV, s, hs⟩ := F.presheaf.exists_germ_eq a
-    have hgerm : G.presheaf.germ V i.val hV (m.hom.app (op V) s) =
-        G.presheaf.germ U i.val i.property g := by
-      rw [← TopCat.Presheaf.stalkFunctor_map_germ_apply V i.val hV m.hom s,
+    have hgerm : G.presheaf.germ V i.1 hV (m.hom.app (op V) s) =
+        G.presheaf.germ U i.1 i.2 g := by
+      rw [← TopCat.Presheaf.stalkFunctor_map_germ_apply V i.1 hV m.hom s,
         hs, ha]
-    obtain ⟨W, hW, jV, jU, heq⟩ := G.presheaf.germ_eq i.val hV i.property
+    obtain ⟨W, hW, jV, jU, heq⟩ := G.presheaf.germ_eq i.1 hV i.2
       (m.hom.app (op V) s) g hgerm
     refine ⟨W, jU.le, hW, F.obj.map jV.op s, ?_⟩
     exact (NatTrans.naturality_apply m.hom jV.op s).trans heq
@@ -730,9 +729,9 @@ private theorem section_lift_of_specialization_coverage {X : TopCat.{u}}
     {F G : TopCat.Sheaf (Type u) X} (m : F ⟶ G) [Mono m]
     (Z : Set X) (hcover : ∀ x : X, (Z ∩ closure ({x} : Set X)).Nonempty)
     (g : G.obj.obj (op ⊤))
-    (hZ : ∀ z : Z, ∃ a : F.presheaf.stalk z.val,
-      ((TopCat.Presheaf.stalkFunctor (Type u) z.val).map m.hom) a =
-        G.presheaf.germ ⊤ z.val (Set.mem_univ _) g) :
+    (hZ : ∀ z : Z, ∃ a : F.presheaf.stalk z.1,
+      ((TopCat.Presheaf.stalkFunctor (Type u) z.1).map m.hom) a =
+        G.presheaf.germ ⊤ z.1 (Set.mem_univ _) g) :
     ∃ f : F.obj.obj (op ⊤), m.hom.app (op ⊤) f = g := by
   apply section_lift_of_stalkwise_image m ⊤ g
   intro x hx
@@ -868,7 +867,7 @@ private lemma germ_pullback_globalSectionsRestriction {X : Type u} [TopologicalS
       (F.presheaf.germ ⊤ (i z) (Set.mem_univ _) s) =
       ((TopCat.Sheaf.pullback (Type u) i).obj F).presheaf.germ ⊤ z
         (Set.mem_univ _) (globalSectionsRestriction Z F s) at h
-  change (stalkPullbackSheafIso i F z).hom
+  show (stalkPullbackSheafIso i F z).hom
       (((TopCat.Sheaf.pullback (Type u) i).obj F).presheaf.germ ⊤ z
         (Set.mem_univ _) (globalSectionsRestriction Z F s)) =
       F.presheaf.germ ⊤ (i z) (Set.mem_univ _) s
@@ -998,9 +997,9 @@ private theorem restriction_injective_of_closed_pushforward
 private def intersectionToY {X : Type u} [TopologicalSpace X]
     (Y Z : Set X) :
     TopCat.of {z : Z | (z : X) ∈ Y} ⟶ TopCat.of Y :=
-  TopCat.ofHom ⟨fun z => ⟨z.val.val, z.property⟩,
+  TopCat.ofHom ⟨fun z => ⟨z.1.1, z.2⟩,
     Continuous.subtype_mk
-      (continuous_subtype_val.comp continuous_subtype_val) (fun z => z.property)⟩
+      (continuous_subtype_val.comp continuous_subtype_val) (fun z => z.2)⟩
 
 /-- The square formed by `Y`, `Z`, their trace and the ambient space commutes. -/
 private theorem intersection_square {X : Type u} [TopologicalSpace X]
@@ -1102,7 +1101,7 @@ private lemma intersectionPullbackPushforwardIso_global_unit
         (globalSectionsRestriction Z G s)) =
       ((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) (k ≫ i)).unit.app G).hom.app
         (op ⊤) s := by
-    change α.inv.hom.app (op ⊤)
+    show α.inv.hom.app (op ⊤)
       (((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) k).unit.app
         ((TopCat.Sheaf.pullback (Type u) i).obj G)).hom.app (op ⊤)
         (((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) i).unit.app G).hom.app
@@ -1111,7 +1110,7 @@ private lemma intersectionPullbackPushforwardIso_global_unit
     exact congrArg (fun q => q.hom.app (op ⊤)
       (((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) (k ≫ i)).unit.app G).hom.app
         (op ⊤) s)) α.hom_inv_id
-  change γ.hom.hom.app (op ⊤)
+  show γ.hom.hom.app (op ⊤)
     (β.hom.hom.app (op ⊤)
       (E.hom.hom.app (op ⊤)
         (α.inv.hom.app (op ⊤)
@@ -1132,7 +1131,7 @@ private lemma intersectionPullbackPushforwardIso_global_unit
   have ht := congrArg (fun q => q.hom.app (op ⊤) s) (aj.right_triangle_components C)
   change (aj.counit.app C).hom.app (op ⊤)
       ((aj.unit.app G).hom.app (op ⊤) s) = s at ht
-  change γ.hom.hom.app (op ⊤)
+  show γ.hom.hom.app (op ⊤)
     (((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) p).unit.app
       ((TopCat.Sheaf.pullback (Type u) j).obj G)).hom.app (op ⊤) u) =
       ((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) p).unit.app C).hom.app
@@ -1156,15 +1155,15 @@ private lemma exists_locallyConstant_extension_intersection
   have hconnY : ∀ y : Y, IsConnected (T ∩ closure ({y} : Set Y)) :=
     isConnected_inter_closure_closed_subtype hY hconn
   let φ : T → {z : Z | (z : X) ∈ Y} :=
-    fun y => ⟨⟨y.val.val, y.property⟩, y.val.property⟩
+    fun y => ⟨⟨y.1.1, y.2⟩, y.1.2⟩
   have hφ : Continuous φ :=
     Continuous.subtype_mk
       (Continuous.subtype_mk
-        (continuous_subtype_val.comp continuous_subtype_val) (fun y => y.property))
-      (fun y => y.val.property)
+        (continuous_subtype_val.comp continuous_subtype_val) (fun y => y.2))
+      (fun y => y.1.2)
   obtain ⟨g, hg, hgt⟩ := exists_isLocallyConstant_extension T hT hconnY
     (f ∘ φ) (hf.comp_continuous hφ)
-  exact ⟨g, hg, fun w => hgt ⟨⟨w.val.val, w.property⟩, w.val.property⟩⟩
+  exact ⟨g, hg, fun w => hgt ⟨⟨w.1.1, w.2⟩, w.1.2⟩⟩
 
 /-- The constant sheaf on `X` is the pullback of the constant sheaf on `Y` along `f`, and the
 comparison carries a `Stacks.globalConstantSection` to the `Stacks.globalConstantSection` with the
@@ -1299,9 +1298,9 @@ private theorem surjective_restriction_of_mono
   let mZ := (TopCat.Sheaf.pullback (Type u) i).map m
   let tG := mZ.hom.app (op ⊤) t
   obtain ⟨g, hg⟩ := hG tG
-  have hfactor : ∀ z : Z, ∃ a : F.presheaf.stalk z.val,
-      ((TopCat.Presheaf.stalkFunctor (Type u) z.val).map m.hom) a =
-        G.presheaf.germ ⊤ z.val (Set.mem_univ _) g := by
+  have hfactor : ∀ z : Z, ∃ a : F.presheaf.stalk z.1,
+      ((TopCat.Presheaf.stalkFunctor (Type u) z.1).map m.hom) a =
+        G.presheaf.germ ⊤ z.1 (Set.mem_univ _) g := by
     intro z
     let a := (stalkPullbackSheafIso i F z).hom
       (((TopCat.Sheaf.pullback (Type u) i).obj F).presheaf.germ ⊤ z (Set.mem_univ _) t)
@@ -1325,7 +1324,7 @@ private theorem surjective_restriction_of_mono
   have : Mono mZ := mono_pullback i m
   apply (SheafInjectiveSurjective.sheaf_mono_iff_injective mZ).1 inferInstance (op ⊤)
   have hunit := pullback_unit_natural i m ⊤ f
-  change mZ.hom.app (op ⊤) (globalSectionsRestriction Z F f) = tG
+  show mZ.hom.app (op ⊤) (globalSectionsRestriction Z F f) = tG
   exact hunit.trans ((congrArg (globalSectionsRestriction Z G) hf).trans hg)
 
 /-- Restriction to `Z` is surjective on global sections of a sheaf with a finite presentation by

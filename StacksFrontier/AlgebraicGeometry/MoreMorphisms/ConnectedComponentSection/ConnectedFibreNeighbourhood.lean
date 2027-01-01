@@ -86,15 +86,15 @@ theorem exists_isCompact_opens_geometricallyConnected_fibers
     Y.isBasis_affineOpens.exists_subset_of_mem_open hyV hVopen
   let W : (pullback f g : Scheme.{u}).Opens := (pullback.fst f g ≫ f) ⁻¹ᵁ V₀
   have hEcompact : IsCompact ((pullback.fst f g ≫ f) ⁻¹' (V₀ : Set Y)) :=
-    QuasiCompact.isCompact_preimage _ V₀.is_open' hV₀aff.isCompact
+    QuasiCompact.isCompact_preimage _ V₀.2 hV₀aff.isCompact
   have hWqs : QuasiSeparatedSpace (W : Set ↥(pullback f g)) :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ W.is_open').mp
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ W.2).mp
       ((pullback.fst f g ≫ f).isQuasiSeparated_preimage hV₀aff.isQuasiSeparated)
   have hAcompact : IsCompact ((sectionedPullback f g σ hσ).locus ∩
       (W : Set ↥(pullback f g))) :=
     isCompact_inter_compact_open_of_isLocallyConstructible _ _
       (isLocallyConstructible_locus h055P _ inferInstance inferInstance inferInstance)
-      W.is_open' hEcompact hWqs
+      W.2 hEcompact hWqs
   have hcond : ∀ {A B C : Scheme.{u}} (a : A ⟶ C) (b : B ⟶ C) (e : ↥(pullback a b)),
       a (pullback.fst a b e) = b (pullback.snd a b e) := fun a b e => by
     simpa only [Scheme.Hom.comp_apply] using
@@ -131,8 +131,7 @@ theorem exists_isCompact_opens_geometricallyConnected_fibers
     compact_open_image_of_pullback_compatible_open (pullback.fst f g)
       ((sectionedPullback f g σ hσ).locus ∩ (W : Set ↥(pullback f g)))
       (finiteLocallyFree_isOpenMap_and_isClosedMap (pullback.fst f g)).1
-      ((sectionedPullback_locus_isOpen h055R f g σ hσ hfp hflat hreduced).inter
-          W.is_open') hAcompact
+      ((sectionedPullback_locus_isOpen h055R f g σ hσ hfp hflat hreduced).inter W.2) hAcompact
       hBcompat
   have hgc : ∀ U : X.Opens, pullback.fst f g ⁻¹' U =
       (sectionedPullback f g σ hσ).locus ∩ (pullback.fst f g ≫ f) ⁻¹' (V₀ : Set Y) →
@@ -146,21 +145,20 @@ theorem exists_isCompact_opens_geometricallyConnected_fibers
           ((pullback.fst f g ⁻¹ᵁ U : (pullback f g : Scheme.{u}).Opens) : Set ↥(pullback f g)) =
         (pullback.snd f g).fiberι z ⁻¹' (sectionedPullback f g σ hσ).locus := by
       ext w
-      change _ ∈ pullback.fst f g ⁻¹' (U : Set X) ↔ _
+      show _ ∈ pullback.fst f g ⁻¹' (U : Set X) ↔ _
       rw [hU]
       exact and_iff_left (hq _ (hfib _ z w))
     have hs : (sectionedPullback f g σ hσ).s z ∈
         ((pullback.fst f g ⁻¹ᵁ U : (pullback f g : Scheme.{u}).Opens) : Set ↥(pullback f g)) := by
-      change _ ∈ pullback.fst f g ⁻¹' (U : Set X)
+      show _ ∈ pullback.fst f g ⁻¹' (U : Set X)
       rw [hU]
       refine ⟨((sectionedPullback f g σ hσ).mem_locus _).mpr
         ⟨z, (sectionedPullback f g σ hσ).sectionPoint _,
           (sectionedPullback f g σ hσ).sectionPoint_mem_fiberComponent _,
           (sectionedPullback f g σ hσ).fiberι_sectionPoint _⟩, hq _ ?_⟩
-      rw [← Scheme.Hom.comp_apply,
-        show (sectionedPullback f g σ hσ).s ≫ pullback.snd f g = 𝟙 Z from
-          pullback.lift_snd _ _ _]
-      rfl
+      simpa using congrArg (fun φ : Z ⟶ Z => φ z)
+        (show (sectionedPullback f g σ hσ).s ≫ pullback.snd f g = 𝟙 Z from
+          pullback.lift_snd _ _ _)
     have hrange : Set.range ((pullback.fst f g ⁻¹ᵁ U).ι ≫ pullback.fst f g) ⊆
         Set.range U.ι := by
       rintro x ⟨w, rfl⟩
@@ -178,7 +176,7 @@ theorem exists_isCompact_opens_geometricallyConnected_fibers
     ⟨pullback.fst f g '' ((sectionedPullback f g σ hσ).locus ∩ (W : Set ↥(pullback f g))), hUopen⟩
   refine ⟨U, hUcompact, ?_, ?_⟩
   · ext x
-    change f.fiberι y x ∈ pullback.fst f g '' _ ↔ True
+    show f.fiberι y x ∈ pullback.fst f g '' _ ↔ True
     refine iff_true_intro ?_
     obtain ⟨z⟩ := hZy
     have hx := hfib f y x
@@ -186,7 +184,7 @@ theorem exists_isCompact_opens_geometricallyConnected_fibers
       (f.fiberι y x) (g.fiberι y z) (hx.trans (hfib g y z).symm)
     refine ⟨e, ⟨mem_sectionedPullback_locus_of_fiber f g σ hσ y hconnected e
       (by simpa [Scheme.Hom.comp_apply, he₀] using hx), ?_⟩, he₀⟩
-    change (pullback.fst f g ≫ f) e ∈ (V₀ : Set Y)
+    show (pullback.fst f g ≫ f) e ∈ (V₀ : Set Y)
     simpa [Scheme.Hom.comp_apply, he₀, hx] using hyV₀
   · rintro y' ⟨v⟩
     have hu : U.ι ((U.ι ≫ f).fiberι y' v) ∈ (U : Set X) := by

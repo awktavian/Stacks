@@ -122,11 +122,11 @@ theorem weaklyEtale_etaleLocalRingGerm (hF : IsAlgebraicSpace B S hS F)
       ext a
       simp
     rwa [hc]
-  apply weaklyEtale_of_comp_ringEquiv _ (RingEquiv.refl _) eV.val
-  have hc : (eV.val.toRingHom.comp (etaleLocalRingGerm B S hS F x (Opposite.op V))).comp
+  apply weaklyEtale_of_comp_ringEquiv _ (RingEquiv.refl _) eV.1
+  have hc : (eV.1.toRingHom.comp (etaleLocalRingGerm B S hS F x (Opposite.op V))).comp
       (RingEquiv.refl Γ(neighborhoodChartScheme V, ⊤)).toRingHom = g := by
     ext a
-    exact eV.property.1 a
+    exact eV.2.1 a
   have key : ∀ φ : Γ(neighborhoodChartScheme V, ⊤) →+* R, φ = g →
       @Algebra.WeaklyEtale _ _ _ _ φ.toAlgebra := by
     rintro φ rfl
@@ -177,7 +177,7 @@ algebraic space over `Spec A`. -/
 abbrev adicFibreSpaceOf (X : AlgebraicSpaces B (Spec (.of A)) hA)
     (f : X ⟶ schemeSpace (baseObject A B hA)) (n : ℕ) : AlgebraicSpaces B (Spec (.of A)) hA :=
   ⟨adicFibre A I B hA (contains_adicThickening A I B hA) f.hom n,
-    isAlgebraicSpace_adicFibre A I B hA (contains_adicThickening A I B hA) X.property f.hom n⟩
+    isAlgebraicSpace_adicFibre A I B hA (contains_adicThickening A I B hA) X.2 f.hom n⟩
 
 /-- The inclusion `Xₙ ⟶ X` of the `n`-th adic fibre. -/
 abbrev adicFibreInclusion (X : AlgebraicSpaces B (Spec (.of A)) hA)
@@ -240,7 +240,7 @@ private theorem weaklyEtale_of_eq_germ_comp_symm (U : BigFppfOver B (Spec (.of A
         (Opposite.op (yonedaIdentityNeighborhood U y)) := by
     subst hφ
     ext a
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.toRingHom_refl,
+    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_ringHom_refl,
       RingHom.id_apply, RingEquiv.coe_toRingHom]
     exact (RingHom.comp_apply _ _ _).trans (RingHom.congr_arg _ (e.symm_apply_apply a))
   rw [hc]
@@ -320,7 +320,7 @@ theorem exists_factor_quotient_of_field_extension
   have hker : J ≤ RingHom.ker φ := by
     intro a ha
     apply (Spec.preimage g).hom.injective
-    change ((Spec.preimage g₀) ≫ (Spec.preimage g)) a = (Spec.preimage g).hom 0
+    show ((Spec.preimage g₀) ≫ (Spec.preimage g)) a = (Spec.preimage g).hom 0
     rw [← Spec.preimage_comp, comm, Spec.preimage_comp]
     simp [Ideal.Quotient.eq_zero_iff_mem.mpr ha]
   refine ⟨Spec.map (CommRingCat.ofHom (Ideal.Quotient.lift J φ hker)), ?_⟩
@@ -348,16 +348,16 @@ theorem exists_factor_quotient_of_le {K : Type u} [Field K] {J J' : Ideal A} (hJ
 a geometric point of the adic fibre `Xₙ`. -/
 theorem exists_geometricPoint_adicFibre (X : AlgebraicSpaces B (Spec (.of A)) hA)
     (f : X ⟶ schemeSpace (baseObject A B hA)) (n : ℕ)
-    (x : GeometricPoint B (Spec (.of A)) hA X.obj)
+    (x : GeometricPoint B (Spec (.of A)) hA X.1)
     (h : ∃ q : Spec (.of x.val.carrier) ⟶ adicThickening A I n,
       q ≫ adicThickeningι A I n = x.val.toBase) :
-    ∃ z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).obj,
+    ∃ z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).1,
       geometricPointMap (adicFibreInclusion A I B hA X f n).hom z = x := by
   obtain ⟨g, hg⟩ := h
   let Q := adicThickeningObject A I B hA (contains_adicThickening A I B hA) n
   let a : x.val.siteObject ⟶ Q := Over.homMk (ObjectProperty.homMk g)
     (by apply ObjectProperty.hom_ext; exact hg)
-  let t : yoneda.obj x.val.siteObject ⟶ X.obj := yonedaEquiv.symm x.val.value
+  let t : yoneda.obj x.val.siteObject ⟶ X.1 := yonedaEquiv.symm x.val.value
   have comm : t ≫ f.hom = yoneda.map a ≫
       yoneda.map (adicThickeningMap A I B hA (contains_adicThickening A I B hA) n) :=
     hom_yoneda_baseObject_ext A B hA _ _
@@ -378,8 +378,8 @@ attribute [-instance] CategoryTheory.catToReflQuiver in
 image of the class of a field point `p` of `X` lies in the image of `|Spec(A/I)| ⟶ |Spec A|`,
 the structure morphism of `p` factors through `Spec(A/I)`. -/
 theorem exists_factor_of_pointsMap_mem_range (X : AlgebraicSpaces B (Spec (.of A)) hA)
-    (f : X ⟶ schemeSpace (baseObject A B hA)) (p : FieldValuedPoint B (Spec (.of A)) hA X.obj)
-    (hp : pointsMap B (Spec (.of A)) hA X.obj f.hom (p.class B (Spec (.of A)) hA X.obj) ∈
+    (f : X ⟶ schemeSpace (baseObject A B hA)) (p : FieldValuedPoint B (Spec (.of A)) hA X.1)
+    (hp : pointsMap B (Spec (.of A)) hA X.1 f.hom (p.class B (Spec (.of A)) hA X.1) ∈
       Set.range (pointsMap B (Spec (.of A)) hA
         (yoneda.obj (adicThickeningObject A I B hA (contains_adicThickening A I B hA) 0))
         (yoneda.map (adicThickeningMap A I B hA (contains_adicThickening A I B hA) 0)))) :
@@ -425,7 +425,7 @@ theorem isLocalHom_and_surjective_eqToHom_comp
 the pullback square. -/
 private theorem geometricPointMap_adicFibre_comm (X : AlgebraicSpaces B (Spec (.of A)) hA)
     (f : X ⟶ schemeSpace (baseObject A B hA)) (n : ℕ)
-    (z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).obj) :
+    (z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).1) :
     geometricPointMap f.hom (geometricPointMap (adicFibreInclusion A I B hA X f n).hom z) =
       geometricPointMap
         (schemeSpaceMap (adicThickeningMap A I B hA (contains_adicThickening A I B hA) n)).hom
@@ -443,14 +443,13 @@ are the étale local rings of `Spec A` and `Spec(A/Iⁿ⁺¹)` (Stacks 05VQ, 099
 `Fₙ` is `𝒪_{Xₙ, z̄} ⊗_{𝒪_{X, x̄}} F_{x̄}`; the commutative algebra of
 `StacksFrontier/RingTheory/Flat/AdicThickeningWeaklyEtale.lean` concludes. -/
 theorem flat_quotient_tensor_geometricModuleStalk (X : AlgebraicSpaces B (Spec (.of A)) hA)
-    (f : X ⟶
-        schemeSpace (baseObject A B hA)) (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property)
-    (n : ℕ) (z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).obj)
+    (f : X ⟶ schemeSpace (baseObject A B hA)) (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2)
+    (n : ℕ) (z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).1)
     (hflat : IsFlatOverAtGeometricPoint B (Spec (.of A)) hA (adicFibreProjection A I B hA X f n)
       ((modulePullback B (Spec (.of A)) hA (adicFibreInclusion A I B hA X f n)).obj F) z) :
     letI : Module A (geometricModuleStalk B (Spec (.of A)) hA X
         (geometricPointMap (adicFibreInclusion A I B hA X f n).hom z) F) :=
-      Module.compHom _ ((etaleLocalRingMap X.property f.hom
+      Module.compHom _ ((etaleLocalRingMap X.2 f.hom
         (geometricPointMap (adicFibreInclusion A I B hA X f n).hom z)).comp
         (baseGerm A B hA (geometricPointMap f.hom
           (geometricPointMap (adicFibreInclusion A I B hA X f n).hom z))))
@@ -464,44 +463,41 @@ theorem flat_quotient_tensor_geometricModuleStalk (X : AlgebraicSpaces B (Spec (
   obtain ⟨φ, hl, hr, hw⟩ := cartesian_etaleStalk_tensor_weaklyEtale B (Spec (.of A)) hA g' f' f g
     hpb z
   let x := geometricPointMap g'.hom z
-  let R := etaleLocalRing B (Spec (.of A)) hA (schemeSpace (baseObject A B hA)).obj
+  let R := etaleLocalRing B (Spec (.of A)) hA (schemeSpace (baseObject A B hA)).1
     (geometricPointMap f.hom x)
-  let T := etaleLocalRing B (Spec (.of A)) hA X.obj x
+  let T := etaleLocalRing B (Spec (.of A)) hA X.1 x
   let Rn := etaleLocalRing B (Spec (.of A)) hA
-    (schemeSpace (adicThickeningObject A I B hA (contains_adicThickening A I B hA) n)).obj
+    (schemeSpace (adicThickeningObject A I B hA (contains_adicThickening A I B hA) n)).1
     (geometricPointMap f'.hom z)
-  let D := etaleLocalRing B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).obj z
+  let D := etaleLocalRing B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).1 z
   let M := geometricModuleStalk B (Spec (.of A)) hA X x F
   let ψ := etaleLocalRingMap
-    (schemeSpace
-        (adicThickeningObject A I B hA (contains_adicThickening A I B hA) n)).property g.hom
+    (schemeSpace (adicThickeningObject A I B hA (contains_adicThickening A I B hA) n)).2 g.hom
     (geometricPointMap f'.hom z)
   let ρ : R →+* Rn :=
     (eqToHom (congrArg (etaleLocalRing B (Spec (.of A)) hA
-      (schemeSpace (baseObject A B hA)).obj) h) ≫ CommRingCat.ofHom ψ).hom
-  let : Algebra R T := (etaleLocalRingMap X.property f.hom x).toAlgebra
+      (schemeSpace (baseObject A B hA)).1) h) ≫ CommRingCat.ofHom ψ).hom
+  let : Algebra R T := (etaleLocalRingMap X.2 f.hom x).toAlgebra
   let : Algebra R Rn := ρ.toAlgebra
-  let : Algebra T D := (etaleLocalRingMap (adicFibreSpaceOf A I B hA X f n).property g'.hom
-      z).toAlgebra
-  let : Algebra Rn D := (etaleLocalRingMap (adicFibreSpaceOf A I B hA X f n).property f'.hom
-      z).toAlgebra
-  let : Module R M := Module.compHom _ (etaleLocalRingMap X.property f.hom x)
+  let : Algebra T D := (etaleLocalRingMap (adicFibreSpaceOf A I B hA X f n).2 g'.hom z).toAlgebra
+  let : Algebra Rn D := (etaleLocalRingMap (adicFibreSpaceOf A I B hA X f n).2 f'.hom z).toAlgebra
+  let : Module R M := Module.compHom _ (etaleLocalRingMap X.2 f.hom x)
   have : IsScalarTower R T M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have hDM : Module.Flat Rn (D ⊗[T] M) :=
     (ModuleCat.flat_extendScalars_obj_iff _ _ _).mp
       ((ModuleCat.flat_iff_of_iso (etaleLocalRingMap _ f'.hom z)
         (geometricModuleStalkPullbackIso B (Spec (.of A)) hA g' z F)).mp hflat)
-  have : IsLocalRing T := isLocalRing_etaleLocalRing B (Spec (.of A)) hA X.obj X.property x
+  have : IsLocalRing T := isLocalRing_etaleLocalRing B (Spec (.of A)) hA X.1 X.2 x
   have : IsLocalRing D :=
-    isLocalRing_etaleLocalRing B (Spec (.of A)) hA _ (adicFibreSpaceOf A I B hA X f n).property z
+    isLocalRing_etaleLocalRing B (Spec (.of A)) hA _ (adicFibreSpaceOf A I B hA X f n).2 z
   have : IsLocalRing R := isLocalRing_etaleLocalRing B (Spec (.of A)) hA _
-    (schemeSpace (baseObject A B hA)).property _
+    (schemeSpace (baseObject A B hA)).2 _
   have : IsLocalRing Rn := isLocalRing_etaleLocalRing B (Spec (.of A)) hA _
-    (schemeSpace (adicThickeningObject A I B hA (contains_adicThickening A I B hA) n)).property _
+    (schemeSpace (adicThickeningObject A I B hA (contains_adicThickening A I B hA) n)).2 _
   have : IsLocalHom (algebraMap T D) := isLocalHom_etaleLocalRingMap B (Spec (.of A)) hA
-    (adicFibreSpaceOf A I B hA X f n).property X.property g'.hom z
+    (adicFibreSpaceOf A I B hA X f n).2 X.2 g'.hom z
   have : IsLocalHom ψ := isLocalHom_etaleLocalRingMap B (Spec (.of A)) hA _
-    (schemeSpace (baseObject A B hA)).property g.hom _
+    (schemeSpace (baseObject A B hA)).2 g.hom _
   obtain ⟨hρloc, hρsurj⟩ := isLocalHom_and_surjective_eqToHom_comp A B hA h ψ
     (surjective_etaleLocalRingMap_of_isClosedImmersion B (Spec (.of A)) hA g
       (isClosedImmersion_adicThickeningMap A I B hA n) _)
@@ -521,7 +517,7 @@ theorem flat_quotient_tensor_geometricModuleStalk (X : AlgebraicSpaces B (Spec (
   have : Algebra.WeaklyEtale (A ⧸ I ^ (n + 1)) Rn :=
     weaklyEtale_thickeningGerm A I B hA n (geometricPointMap f'.hom z)
   have : IsLocalHom (algebraMap R Rn) := hρloc
-  let : Module A M := Module.compHom _ ((etaleLocalRingMap X.property f.hom x).comp
+  let : Module A M := Module.compHom _ ((etaleLocalRingMap X.2 f.hom x).comp
     (baseGerm A B hA (geometricPointMap f.hom x)))
   have : IsScalarTower A R M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   exact Module.Flat.quotient_tensor_of_flat_tensor_weaklyEtale (R := R) (Rn := Rn)
@@ -532,7 +528,7 @@ theorem flat_quotient_tensor_geometricModuleStalk (X : AlgebraicSpaces B (Spec (
 then no element of `I` becomes a unit in the étale local ring of `Spec A` at the image of `x̄`. -/
 theorem not_isUnit_baseGerm (X : AlgebraicSpaces B (Spec (.of A)) hA)
     (f : X ⟶ schemeSpace (baseObject A B hA))
-    (z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f 0).obj)
+    (z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f 0).1)
     (a : A) (ha : a ∈ I) :
     ¬ IsUnit (baseGerm A B hA (geometricPointMap f.hom
       (geometricPointMap (adicFibreInclusion A I B hA X f 0).hom z)) a) := by
@@ -541,16 +537,15 @@ theorem not_isUnit_baseGerm (X : AlgebraicSpaces B (Spec (.of A)) hA)
   let g := schemeSpaceMap (adicThickeningMap A I B hA (contains_adicThickening A I B hA) 0)
   have h := geometricPointMap_adicFibre_comm A I B hA X f 0 z
   let ψ := etaleLocalRingMap
-    (schemeSpace
-        (adicThickeningObject A I B hA (contains_adicThickening A I B hA) 0)).property g.hom
+    (schemeSpace (adicThickeningObject A I B hA (contains_adicThickening A I B hA) 0)).2 g.hom
     (geometricPointMap f'.hom z)
   let ρ := (eqToHom (congrArg (etaleLocalRing B (Spec (.of A)) hA
-      (schemeSpace (baseObject A B hA)).obj) h) ≫ CommRingCat.ofHom ψ).hom
+      (schemeSpace (baseObject A B hA)).1) h) ≫ CommRingCat.ofHom ψ).hom
   have : IsLocalRing (etaleLocalRing B (Spec (.of A)) hA
-      (schemeSpace (adicThickeningObject A I B hA (contains_adicThickening A I B hA) 0)).obj
+      (schemeSpace (adicThickeningObject A I B hA (contains_adicThickening A I B hA) 0)).1
       (geometricPointMap f'.hom z)) :=
     isLocalRing_etaleLocalRing B (Spec (.of A)) hA _
-      (schemeSpace (adicThickeningObject A I B hA (contains_adicThickening A I B hA) 0)).property _
+      (schemeSpace (adicThickeningObject A I B hA (contains_adicThickening A I B hA) 0)).2 _
   have hcomp := etaleLocalRingMap_comp_baseGerm A I B hA 0 (geometricPointMap f'.hom z)
     (geometricPointMap f.hom (geometricPointMap g'.hom z)) h
   intro hu
@@ -581,31 +576,30 @@ Noetherian ring `A`, applied to the finite module `F_{x̄}` over the Noetherian 
 theorem isOpen_flatLocus_and_preimage_subset_flatLocus [IsNoetherianRing A]
     (X : AlgebraicSpaces B (Spec (.of A)) hA) (f : X ⟶ schemeSpace (baseObject A B hA))
     (hf : IsLocallyOfFinitePresentation B (Spec (.of A)) hA f.hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) [IsCoherent B (Spec (.of A)) hA X.obj
-        X.property F]
-    (hflat : ∀ n : ℕ, IsFlatOver B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).property
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) [IsCoherent B (Spec (.of A)) hA X.1 X.2 F]
+    (hflat : ∀ n : ℕ, IsFlatOver B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).2
       (adicFibreProjection A I B hA X f n).hom
       ((modulePullback B (Spec (.of A)) hA (adicFibreInclusion A I B hA X f n)).obj F)) :
-    IsOpen (flatLocus B (Spec (.of A)) hA X.property f.hom F) ∧
-      pointsMap B (Spec (.of A)) hA X.obj f.hom ⁻¹'
+    IsOpen (flatLocus B (Spec (.of A)) hA X.2 f.hom F) ∧
+      pointsMap B (Spec (.of A)) hA X.1 f.hom ⁻¹'
           Set.range (pointsMap B (Spec (.of A)) hA
             (yoneda.obj (adicThickeningObject A I B hA (contains_adicThickening A I B hA) 0))
             (yoneda.map (adicThickeningMap A I B hA (contains_adicThickening A I B hA) 0))) ⊆
-        flatLocus B (Spec (.of A)) hA X.property f.hom F := by
+        flatLocus B (Spec (.of A)) hA X.2 f.hom F := by
   have hqc : F.IsQuasicoherentOnSite := IsCoherent.toIsQuasicoherentOnSite
   have hft : SheafOfModules.IsFiniteTypeOnSite F :=
     isFiniteTypeOnSite_of_isCoherentOnSite B (Spec (.of A)) hA X F
   refine ⟨?_, ?_⟩
   · have hfp := isFinitePresentationOnCharts_of_isFinitePresentationOnSite B (Spec (.of A)) hA X F
       hqc (SheafOfModules.isFinitePresentationOnSite_of_isCoherentOnSite F inferInstance)
-    exact isOpen_flatLocus_of_isFinitePresentationOnCharts B (Spec (.of A)) hA X.property f.hom F hf
+    exact isOpen_flatLocus_of_isFinitePresentationOnCharts B (Spec (.of A)) hA X.2 f.hom F hf
       (fun U => isQuasicoherent_restrictToChart B (Spec (.of A)) hA X F hqc U) hfp
   intro x hx
-  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B (Spec (.of A)) hA X.obj x
+  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B (Spec (.of A)) hA X.1 x
   refine (mem_flatLocus_iff_isFlatOverAtGeometricPoint B (Spec (.of A)) hA f F xbar).mpr ?_
   -- the geometric point lifts to every adic fibre
   have hfac0 := exists_factor_of_pointsMap_mem_range A I B hA X f xbar.val hx
-  have hlift : ∀ n, ∃ z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).obj,
+  have hlift : ∀ n, ∃ z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).1,
       geometricPointMap (adicFibreInclusion A I B hA X f n).hom z = xbar := fun n =>
     exists_geometricPoint_adicFibre A I B hA X f n xbar
       (exists_factor_quotient_of_le A (Ideal.pow_le_pow_right (by omega)) _ hfac0)
@@ -613,54 +607,52 @@ theorem isOpen_flatLocus_and_preimage_subset_flatLocus [IsNoetherianRing A]
   let y : GeometricPoint B (Spec (.of A)) hA (yoneda.obj (baseObject A B hA)) :=
     geometricPointMap f.hom xbar
   let R := etaleLocalRing B (Spec (.of A)) hA (yoneda.obj (baseObject A B hA)) y
-  let T := etaleLocalRing B (Spec (.of A)) hA X.obj xbar
+  let T := etaleLocalRing B (Spec (.of A)) hA X.1 xbar
   let M := geometricModuleStalk B (Spec (.of A)) hA X xbar F
-  have hN : HasEtaleLocalProperty B (Spec (.of A)) hA X.obj
+  have hN : HasEtaleLocalProperty B (Spec (.of A)) hA X.1
       (fun V : Scheme.{u} => IsLocallyNoetherian V) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B (Spec (.of A)) hA X.property
-      (schemeSpace (baseObject A B hA)).property f.hom
+    isLocallyNoetherian_of_isLocallyOfFiniteType B (Spec (.of A)) hA X.2
+      (schemeSpace (baseObject A B hA)).2 f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B (Spec (.of A)) hA hf)
       (hasEtaleLocalProperty_isLocallyNoetherian_baseObject A B hA)
   have : IsNoetherianRing T :=
-    isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B (Spec
-        (.of A)) hA X.obj X.property hN xbar
-  have : IsLocalRing T := isLocalRing_etaleLocalRing B (Spec (.of A)) hA X.obj X.property xbar
+    isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B (Spec (.of A)) hA X.1 X.2 hN xbar
+  have : IsLocalRing T := isLocalRing_etaleLocalRing B (Spec (.of A)) hA X.1 X.2 xbar
   have : IsLocalRing R := isLocalRing_etaleLocalRing B (Spec (.of A)) hA _
-    (schemeSpace (baseObject A B hA)).property y
+    (schemeSpace (baseObject A B hA)).2 y
   have : Module.Finite T M :=
     module_finite_geometricModuleStalk B (Spec (.of A)) hA X F hqc hft xbar
   -- the algebra structures
   let : Algebra A R := (baseGerm A B hA y).toAlgebra
-  let : Algebra R T := (etaleLocalRingMap X.property f.hom xbar).toAlgebra
-  let : Algebra A T := ((etaleLocalRingMap X.property f.hom xbar).comp
-      (baseGerm A B hA y)).toAlgebra
+  let : Algebra R T := (etaleLocalRingMap X.2 f.hom xbar).toAlgebra
+  let : Algebra A T := ((etaleLocalRingMap X.2 f.hom xbar).comp (baseGerm A B hA y)).toAlgebra
   have : IsScalarTower A R T := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have : Algebra.WeaklyEtale A R := weaklyEtale_baseGerm A B hA y
-  let : Module R M := Module.compHom _ (etaleLocalRingMap X.property f.hom xbar)
-  let : Module A M := Module.compHom _ ((etaleLocalRingMap X.property f.hom xbar).comp
+  let : Module R M := Module.compHom _ (etaleLocalRingMap X.2 f.hom xbar)
+  let : Module A M := Module.compHom _ ((etaleLocalRingMap X.2 f.hom xbar).comp
     (baseGerm A B hA y))
   have : IsScalarTower A R M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower R T M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower A T M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have hloc : IsLocalHom (etaleLocalRingMap X.property f.hom xbar) := isLocalHom_etaleLocalRingMap B
-    (Spec (.of A)) hA X.property (schemeSpace (baseObject A B hA)).property f.hom xbar
+  have hloc : IsLocalHom (etaleLocalRingMap X.2 f.hom xbar) := isLocalHom_etaleLocalRingMap B
+    (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2 f.hom xbar
   -- `I` maps into the maximal ideal of `𝒪_{X, x̄}`
   have hI : I.map (algebraMap A T) ≤ maximalIdeal T := by
     obtain ⟨z₀, hz₀⟩ := hlift 0
     refine Ideal.map_le_iff_le_comap.mpr fun a ha => ?_
     have hb := not_isUnit_baseGerm A I B hA X f z₀ a ha
     rw [hz₀] at hb
-    change etaleLocalRingMap X.property f.hom xbar (baseGerm A B hA y a) ∈ maximalIdeal T
+    show etaleLocalRingMap X.2 f.hom xbar (baseGerm A B hA y a) ∈ maximalIdeal T
     rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
     exact fun hu => hb (hloc.map_nonunit _ hu)
   -- flatness of the base changes to the thickenings
   have hn : ∀ n : ℕ, Module.Flat (A ⧸ I ^ (n + 1)) ((A ⧸ I ^ (n + 1)) ⊗[A] M) := by
     intro n
-    have key : ∀ (x' : GeometricPoint B (Spec (.of A)) hA X.obj)
-        (_ : ∃ z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).obj,
+    have key : ∀ (x' : GeometricPoint B (Spec (.of A)) hA X.1)
+        (_ : ∃ z : GeometricPoint B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).1,
           geometricPointMap (adicFibreInclusion A I B hA X f n).hom z = x'),
         let : Module A (geometricModuleStalk B (Spec (.of A)) hA X x' F) :=
-          Module.compHom _ ((etaleLocalRingMap X.property f.hom x').comp
+          Module.compHom _ ((etaleLocalRingMap X.2 f.hom x').comp
             (baseGerm A B hA (geometricPointMap f.hom x')))
         Module.Flat (A ⧸ I ^ (n + 1))
           ((A ⧸ I ^ (n + 1)) ⊗[A] geometricModuleStalk B (Spec (.of A)) hA X x' F) := by

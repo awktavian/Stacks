@@ -28,9 +28,10 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] hasPullbacks_presheaf_Datum
-attribute [local instance high] hasPullback_presheaf_Datum
 
 open DerivedChow
 
@@ -47,7 +48,7 @@ theorem _root_.CategoryTheory.Limits.isPullback_pullbackLift_comp {𝒞 : Type*}
 namespace DerivedChowDatum
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  {x : points B S hS X.obj} (D : DerivedChowDatum X x) {V' : AlgebraicSpaces B S hS} (j : V' ⟶ D.V)
+  {x : points B S hS X.1} (D : DerivedChowDatum X x) {V' : AlgebraicSpaces B S hS} (j : V' ⟶ D.V)
 
 /-- The inclusion `W' ⟶ W` of the part of `Z` over a smaller open `V' ⊂ V`. -/
 abbrev restrictOpenMap : overOpen D.i (j ≫ D.v) ⟶ overOpen D.i D.v :=
@@ -100,7 +101,7 @@ theorem isOpenImmersion_restrictOpenMap : IsOpenImmersion B S hS (restrictOpenMa
 /-- **The restriction of a datum of the derived Chow lemma to a smaller open.** For an open
 immersion `j : V' ⟶ V` and a point `w'` of `W' = c⁻¹(V')`, the same `n`, `Z` and `E` with
 the open `V'` form a datum of the derived Chow lemma at the image of `w'`. -/
-def restrictOpen (w' : points B S hS (overOpen D.i (j ≫ D.v)).obj) :
+def restrictOpen (w' : points B S hS (overOpen D.i (j ≫ D.v)).1) :
     DerivedChowDatum X (pointsMap B S hS _
       (overOpenι D.i (j ≫ D.v) ≫ D.i ≫ productFst X D.n D.contains).hom w') where
   n := D.n

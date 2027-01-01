@@ -94,8 +94,8 @@ so it reflects isomorphisms. -/
 theorem reflectsIsoAlongFpqcCovering : ReflectsIsoAlongFpqcCovering.{u, v} B S hS := by
   intro I W Z p hp M N hM hN φ hφ
   have := isEquivalence_canonicalDescentFunctor'_of_isFpqcCovering B S hS Z p hp
-  let M' : QuasicoherentSheaves.{u, u} B S hS W.obj W.property := ⟨M, hM⟩
-  let N' : QuasicoherentSheaves.{u, u} B S hS W.obj W.property := ⟨N, hN⟩
+  let M' : QuasicoherentSheaves.{u, u} B S hS W.1 W.2 := ⟨M, hM⟩
+  let N' : QuasicoherentSheaves.{u, u} B S hS W.1 W.2 := ⟨N, hN⟩
   let φ' : M' ⟶ N' := ObjectProperty.homMk φ
   have : ∀ i, IsIso (((canonicalDescentFunctor' B S hS Z p).map φ').app i) := hφ
   have : IsIso ((canonicalDescentFunctor' B S hS Z p).map φ') :=

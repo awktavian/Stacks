@@ -90,12 +90,11 @@ theorem universalRelativeDerivation_d_eq_zero (f : X ⟶ S) [FormallyUnramified 
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f.base x)) isOpen_univ
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUW⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ W ⊓
-          f ⁻¹ᵁ V from ⟨hx, hxV⟩) (W.is_open'.inter (V.is_open'.preimage f.base.hom.continuous))
+      (show x ∈ W ⊓ f ⁻¹ᵁ V from ⟨hx, hxV⟩) (W.2.inter (V.2.preimage f.base.hom.continuous))
   have hUW' : U ≤ W ⊓ f ⁻¹ᵁ V := hUW
   have hUW'' : U ≤ W := hUW'.trans inf_le_left
   refine ⟨U, hUW'', hxU, ?_⟩
-  change (relativeDifferentials f).val.map (homOfLE hUW'').op
+  show (relativeDifferentials f).val.map (homOfLE hUW'').op
       ((universalRelativeDerivation f).d s) =
     (relativeDifferentials f).val.map (homOfLE hUW'').op 0
   rw [map_zero]
@@ -117,7 +116,7 @@ theorem isZero_relativeDifferentials_of_formallyUnramified (f : X ⟶ S) [Formal
   have hzero : (0 : relativeDifferentials f ⟶ relativeDifferentials f) = c := by
     refine hu _ ?_
     ext U x
-    change ((0 : relativeDifferentials f ⟶ relativeDifferentials f).val.app U).hom
+    show ((0 : relativeDifferentials f ⟶ relativeDifferentials f).val.app U).hom
       ((universalRelativeDerivation f).d x) = (universalRelativeDerivation f).d x
     rw [universalRelativeDerivation_d_eq_zero f U.unop x, map_zero]
   exact (IsZero.iff_id_eq_zero _).mpr (hid.trans hzero.symm)

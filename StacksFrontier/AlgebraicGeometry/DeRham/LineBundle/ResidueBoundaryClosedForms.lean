@@ -81,13 +81,13 @@ theorem singleFunctors_shiftIso_inv_comp_shift_mkHomFromSingle (K : CochainCompl
     shiftFunctor_obj_X', HomologicalComplex.singleObjXIsoOfEq, eqToIso.hom, Int.reduceAdd,
     HomologicalComplex.XIsoOfEq, eqToIso.inv, shiftFunctorCompIsoId, Iso.trans_hom, Iso.symm_hom,
     NatTrans.comp_app, HomologicalComplex.comp_f, shiftFunctor_map_f', add_neg_cancel,
-    ↓reduceDIte, Category.comp_id, shiftFunctorAdd'_inv_app_f', eqToIso_refl,
+    ↓reduceDIte, eqToHom_refl, Category.comp_id, shiftFunctorAdd'_inv_app_f', eqToIso_refl,
     Iso.refl_hom, shiftFunctorZero_hom_app_f]
   have e : ((singleFunctor V 1).obj Z).X 1 =
       ((CategoryTheory.shiftFunctor (CochainComplex V ℤ) (-1)).obj
         ((singleFunctor V 0).obj Z)).X 1 :=
     (HomologicalComplex.single_obj_X_self (ComplexShape.up ℤ) 1 Z).trans (by
-      change Z = ((HomologicalComplex.single V (ComplexShape.up ℤ) 0).obj Z).X (1 + -1)
+      show Z = ((HomologicalComplex.single V (ComplexShape.up ℤ) 0).obj Z).X (1 + -1)
       rw [show (1 : ℤ) + -1 = 0 by omega]
       exact (HomologicalComplex.single_obj_X_self (ComplexShape.up ℤ) 0 Z).symm)
   rw [AlgebraicGeometry.SheafOfModules.singleFunctors_shiftIso_inv_app_f (-1) 1 0 (by omega) Z 1 e,
@@ -234,7 +234,7 @@ theorem Situation.logarithmicDifferentialComplexBase_eq :
         D.unitsComplexBase ⟶ (Stacks.DerivedIndexing.singlePlusFunctor _ 1).obj D.closedForms) ≫
       ObjectProperty.homMk D.closedFormsInclusion := by
   refine ObjectProperty.hom_ext _ (HomologicalComplex.from_single_hom_ext ?_)
-  change (HomologicalComplex.mkHomFromSingle _ D.logarithmicDifferentialBase_d).f 1 =
+  show (HomologicalComplex.mkHomFromSingle _ D.logarithmicDifferentialBase_d).f 1 =
     ((HomologicalComplex.single _ (ComplexShape.up ℤ) 1).map _).f 1 ≫
       (HomologicalComplex.mkHomFromSingle _ D.closedForms_d).f 1
   rw [HomologicalComplex.mkHomFromSingle_f D.logarithmicDifferentialBase

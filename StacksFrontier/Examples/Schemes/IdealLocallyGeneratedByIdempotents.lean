@@ -75,34 +75,34 @@ at every index, and whose first component at an index agrees at `1` with the sec
 at the next index. -/
 private def twistedBranches : Subring BranchSeq where
   carrier := {f | ∀ n : Int,
-    Polynomial.eval 0 (f.val n).1 = Polynomial.eval 0 (f.val n).2 ∧
-    Polynomial.eval 1 (f.val n).1 = Polynomial.eval 1 (f.val (n + 1)).2}
+    Polynomial.eval 0 (f.1 n).1 = Polynomial.eval 0 (f.1 n).2 ∧
+    Polynomial.eval 1 (f.1 n).1 = Polynomial.eval 1 (f.1 (n + 1)).2}
   zero_mem' := by simp
   one_mem' := by simp
   add_mem' := by
     intro a b ha hb n
     constructor
-    · change Polynomial.eval 0 ((a.val n).1 + (b.val n).1) =
-        Polynomial.eval 0 ((a.val n).2 + (b.val n).2)
+    · change Polynomial.eval 0 ((a.1 n).1 + (b.1 n).1) =
+        Polynomial.eval 0 ((a.1 n).2 + (b.1 n).2)
       rw [Polynomial.eval_add, Polynomial.eval_add, (ha n).1, (hb n).1]
-    · change Polynomial.eval 1 ((a.val n).1 + (b.val n).1) =
-        Polynomial.eval 1 ((a.val (n + 1)).2 + (b.val (n + 1)).2)
+    · change Polynomial.eval 1 ((a.1 n).1 + (b.1 n).1) =
+        Polynomial.eval 1 ((a.1 (n + 1)).2 + (b.1 (n + 1)).2)
       rw [Polynomial.eval_add, Polynomial.eval_add, (ha n).2, (hb n).2]
   neg_mem' := by
     intro a ha n
     constructor
-    · change Polynomial.eval 0 (- (a.val n).1) = Polynomial.eval 0 (- (a.val n).2)
+    · change Polynomial.eval 0 (- (a.1 n).1) = Polynomial.eval 0 (- (a.1 n).2)
       rw [Polynomial.eval_neg, Polynomial.eval_neg, (ha n).1]
-    · change Polynomial.eval 1 (- (a.val n).1) = Polynomial.eval 1 (- (a.val (n + 1)).2)
+    · change Polynomial.eval 1 (- (a.1 n).1) = Polynomial.eval 1 (- (a.1 (n + 1)).2)
       rw [Polynomial.eval_neg, Polynomial.eval_neg, (ha n).2]
   mul_mem' := by
     intro a b ha hb n
     constructor
-    · change Polynomial.eval 0 ((a.val n).1 * (b.val n).1) =
-        Polynomial.eval 0 ((a.val n).2 * (b.val n).2)
+    · change Polynomial.eval 0 ((a.1 n).1 * (b.1 n).1) =
+        Polynomial.eval 0 ((a.1 n).2 * (b.1 n).2)
       rw [Polynomial.eval_mul, Polynomial.eval_mul, (ha n).1, (hb n).1]
-    · change Polynomial.eval 1 ((a.val n).1 * (b.val n).1) =
-        Polynomial.eval 1 ((a.val (n + 1)).2 * (b.val (n + 1)).2)
+    · change Polynomial.eval 1 ((a.1 n).1 * (b.1 n).1) =
+        Polynomial.eval 1 ((a.1 (n + 1)).2 * (b.1 (n + 1)).2)
       rw [Polynomial.eval_mul, Polynomial.eval_mul, (ha n).2, (hb n).2]
 
 /-- The ring of eventually constant families of branches subject to the two endpoint
@@ -112,19 +112,19 @@ private abbrev TwistRing := ↥twistedBranches
 /-- The ideal of elements of `TwistRing` whose first component vanishes outside a finite set of
 indices. -/
 private def tailIdeal : Ideal TwistRing where
-  carrier := {a | ∀ᶠ n : Int in Filter.cofinite, a.val.val n = 0}
+  carrier := {a | ∀ᶠ n : Int in Filter.cofinite, a.1.1 n = 0}
   zero_mem' := by simp
   add_mem' := by
     intro a b ha hb
-    change (∀ᶠ n : Int in Filter.cofinite, a.val.val n = 0) at ha
-    change (∀ᶠ n : Int in Filter.cofinite, b.val.val n = 0) at hb
-    change ∀ᶠ n : Int in Filter.cofinite, (a + b).val.val n = 0
+    change (∀ᶠ n : Int in Filter.cofinite, a.1.1 n = 0) at ha
+    change (∀ᶠ n : Int in Filter.cofinite, b.1.1 n = 0) at hb
+    change ∀ᶠ n : Int in Filter.cofinite, (a + b).1.1 n = 0
     filter_upwards [ha, hb] with n hn hm
     simp [hn, hm]
   smul_mem' := by
     intro a b hb
-    change (∀ᶠ n : Int in Filter.cofinite, b.val.val n = 0) at hb
-    change ∀ᶠ n : Int in Filter.cofinite, (a • b).val.val n = 0
+    change (∀ᶠ n : Int in Filter.cofinite, b.1.1 n = 0) at hb
+    change ∀ᶠ n : Int in Filter.cofinite, (a • b).1.1 n = 0
     filter_upwards [hb] with n hn
     simp [hn]
 
@@ -213,7 +213,7 @@ private lemma dMinus_mul_self (i : Int) :
 /-- The finite set of indices at which an element of the ideal has nonzero first component. -/
 private def rawSupportFinset (a : TwistRing) (ha : a ∈ tailIdeal) : Finset Int :=
   (Filter.eventually_cofinite.mp
-    (show ∀ᶠ n : Int in Filter.cofinite, a.val.val n = 0 from ha)).toFinset
+    (show ∀ᶠ n : Int in Filter.cofinite, a.1.1 n = 0 from ha)).toFinset
 
 /-- The support of an element of the ideal, enlarged by the predecessor of each of its
 indices, so that it is stable under the endpoint identification. -/
@@ -223,12 +223,12 @@ private def supportFinset (a : TwistRing) (ha : a ∈ tailIdeal) : Finset Int :=
 
 /-- Membership in the raw support is nonvanishing of the first component. -/
 private lemma mem_rawSupportFinset (a : TwistRing) (ha : a ∈ tailIdeal) (i : Int) :
-    i ∈ rawSupportFinset a ha ↔ a.val.val i ≠ 0 := by
+    i ∈ rawSupportFinset a ha ↔ a.1.1 i ≠ 0 := by
   simp [rawSupportFinset, Set.Finite.mem_toFinset]
 
 /-- Evaluation of an element of `TwistRing` at a fixed index, as a ring homomorphism. -/
 private def branchAt (n : Int) : TwistRing →+* TwistBranch where
-  toFun a := a.val.val n
+  toFun a := a.1.1 n
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -237,8 +237,8 @@ private def branchAt (n : Int) : TwistRing →+* TwistBranch where
 /-- Membership in the enlarged support is nonvanishing of the first component at the index or
 at its successor. -/
 private lemma mem_supportFinset (a : TwistRing) (ha : a ∈ tailIdeal) (i : Int) :
-    i ∈ supportFinset a ha ↔ a.val.val i ≠ 0 ∨ a.val.val (i + 1) ≠ 0 := by
-  change i ∈ rawSupportFinset a ha ∪
+    i ∈ supportFinset a ha ↔ a.1.1 i ≠ 0 ∨ a.1.1 (i + 1) ≠ 0 := by
+  show i ∈ rawSupportFinset a ha ∪
       (rawSupportFinset a ha).image (fun j : Int => j - 1) ↔ _
   simp only [Finset.mem_union, Finset.mem_image, mem_rawSupportFinset]
   constructor
@@ -259,12 +259,12 @@ private lemma branchXSubOne_mul_eq_sum (a : TwistRing) (ha : a ∈ tailIdeal) :
   apply Subtype.ext
   apply Subtype.ext
   funext n
-  by_cases hn : a.val.val n = 0
-  · change branchXSubOne.val.val n * a.val.val n =
-      (∑ i ∈ supportFinset a ha, dPlus i * a).val.val n
+  by_cases hn : a.1.1 n = 0
+  · show branchXSubOne.1.1 n * a.1.1 n =
+      (∑ i ∈ supportFinset a ha, dPlus i * a).1.1 n
     simp [hn]
   · have hmem : n ∈ supportFinset a ha := (mem_supportFinset a ha n).2 (Or.inl hn)
-    change branchAt n (branchXSubOne * a) =
+    show branchAt n (branchXSubOne * a) =
       branchAt n (∑ i ∈ supportFinset a ha, dPlus i * a)
     simp only [map_sum, map_mul, branchAt]
     rw [Finset.sum_eq_single n]
@@ -281,15 +281,15 @@ private lemma branchX_mul_eq_sum (a : TwistRing) (ha : a ∈ tailIdeal) :
   apply Subtype.ext
   apply Subtype.ext
   funext n
-  by_cases hn : a.val.val n = 0
-  · change branchX.val.val n * a.val.val n =
-      (∑ i ∈ supportFinset a ha, dMinus i * a).val.val n
+  by_cases hn : a.1.1 n = 0
+  · show branchX.1.1 n * a.1.1 n =
+      (∑ i ∈ supportFinset a ha, dMinus i * a).1.1 n
     simp [hn]
   · have hmem : n ∈ supportFinset a ha := (mem_supportFinset a ha n).2 (Or.inl hn)
     have hnmem : n - 1 ∈ supportFinset a ha := by
       rw [mem_supportFinset]
       exact Or.inr (by simpa using hn)
-    change branchAt n (branchX * a) =
+    show branchAt n (branchX * a) =
       branchAt n (∑ i ∈ supportFinset a ha, dMinus i * a)
     simp only [map_sum, map_mul, branchAt]
     let t : Finset Int := {n, n - 1}
@@ -300,7 +300,7 @@ private lemma branchX_mul_eq_sum (a : TwistRing) (ha : a ∈ tailIdeal) :
       · exact hmem
       · exact hnmem
     have hout : ∀ b ∈ supportFinset a ha, b ∉ t →
-        (dMinus b).val.val n * a.val.val n = 0 := by
+        (dMinus b).1.1 n * a.1.1 n = 0 := by
       intro b hb hbt
       have hbn : b ≠ n := by
         intro h
@@ -315,7 +315,7 @@ private lemma branchX_mul_eq_sum (a : TwistRing) (ha : a ∈ tailIdeal) :
       have hnb : n ≠ b := Ne.symm hbn
       have hnb' : n ≠ b + 1 := Ne.symm hbs
       simp only [dMinus, hnb, hnb']
-      change (0 : TwistBranch) * a.val.val n = 0
+      show (0 : TwistBranch) * a.1.1 n = 0
       exact zero_mul _
     have hsum : (∑ b ∈ t, branchAt n (dMinus b) * branchAt n a) =
         ∑ b ∈ supportFinset a ha, branchAt n (dMinus b) * branchAt n a :=
@@ -331,7 +331,7 @@ private lemma branchX_mul_eq_sum (a : TwistRing) (ha : a ∈ tailIdeal) :
 
 /-- The spike at an index lies in the ideal. -/
 private lemma tailSpike_mem (i : Int) : tailSpike i ∈ tailIdeal := by
-  change ∀ᶠ n : Int in Filter.cofinite, (tailSpike i).val.val n = 0
+  show ∀ᶠ n : Int in Filter.cofinite, (tailSpike i).1.1 n = 0
   filter_upwards [Filter.eventually_cofinite_ne i] with n hn
   simp [tailSpike, hn]
 
@@ -341,7 +341,7 @@ private lemma tailIdeal_ne_bot : tailIdeal ≠ ⊥ := by
   have hmem : tailSpike 0 ∈ tailIdeal := tailSpike_mem 0
   rw [h] at hmem
   have hz : tailSpike 0 = 0 := hmem
-  have heval := congrArg (fun a : TwistRing => Polynomial.eval 2 (a.val.val 0).1) hz
+  have heval := congrArg (fun a : TwistRing => Polynomial.eval 2 (a.1.1 0).1) hz
   change Polynomial.eval 2 vanishingPoly = Polynomial.eval 2 0 at heval
   have he : (2 : TwistCoeff) = 0 := by
     norm_num [vanishingPoly] at heval
@@ -364,8 +364,8 @@ private lemma polynomial_idempotents_eq_of_eval {p q : Polynomial TwistCoeff}
 
 /-- Both components of each coordinate of an idempotent are `0` or `1`. -/
 private lemma idem_components_eq_zero_or_one (a : TwistRing) (ha : IsIdempotentElem a) (i : Int) :
-    ((a.val.val i).1 = 0 ∨ (a.val.val i).1 = 1) ∧ ((a.val.val i).2 = 0 ∨ (a.val.val i).2 = 1) := by
-  have h := congrArg (fun z : TwistRing => z.val.val i) ha.eq
+    ((a.1.1 i).1 = 0 ∨ (a.1.1 i).1 = 1) ∧ ((a.1.1 i).2 = 0 ∨ (a.1.1 i).2 = 1) := by
+  have h := congrArg (fun z : TwistRing => z.1.1 i) ha.eq
   exact ⟨polynomial_idempotent_eq_zero_or_one (by simpa using congrArg Prod.fst h),
     polynomial_idempotent_eq_zero_or_one (by simpa using congrArg Prod.snd h)⟩
 
@@ -382,19 +382,19 @@ private lemma idempotent_in_tailIdeal_eq_zero {a : TwistRing} (ha : a ∈ tailId
       intro hnext
       have hle := Finset.le_max' s _ hnext
       omega
-    have hbranch : a.val.val m ≠ 0 := (mem_rawSupportFinset a ha m).1 hm
+    have hbranch : a.1.1 m ≠ 0 := (mem_rawSupportFinset a ha m).1 hm
     have hc := idem_components_eq_zero_or_one a hid
-    have hp0 : (a.val.val m).1 = (a.val.val m).2 :=
-      polynomial_idempotents_eq_of_eval (hc m).1 (hc m).2 0 ((a.property m).1)
-    have hstep : (a.val.val m).1 = (a.val.val (m + 1)).2 :=
-      polynomial_idempotents_eq_of_eval (hc m).1 (hc (m + 1)).2 1 ((a.property m).2)
-    have hpnext : (a.val.val (m + 1)).1 = (a.val.val (m + 1)).2 :=
-      polynomial_idempotents_eq_of_eval (hc (m + 1)).1 (hc (m + 1)).2 0 ((a.property (m + 1)).1)
-    have hpone : (a.val.val m).1 = 1 := (hc m).1.resolve_left fun hp =>
+    have hp0 : (a.1.1 m).1 = (a.1.1 m).2 :=
+      polynomial_idempotents_eq_of_eval (hc m).1 (hc m).2 0 ((a.2 m).1)
+    have hstep : (a.1.1 m).1 = (a.1.1 (m + 1)).2 :=
+      polynomial_idempotents_eq_of_eval (hc m).1 (hc (m + 1)).2 1 ((a.2 m).2)
+    have hpnext : (a.1.1 (m + 1)).1 = (a.1.1 (m + 1)).2 :=
+      polynomial_idempotents_eq_of_eval (hc (m + 1)).1 (hc (m + 1)).2 0 ((a.2 (m + 1)).1)
+    have hpone : (a.1.1 m).1 = 1 := (hc m).1.resolve_left fun hp =>
       hbranch (by ext <;> simp [hp, hp0.symm.trans hp])
-    have hnextbranch : a.val.val (m + 1) ≠ 0 := by
+    have hnextbranch : a.1.1 (m + 1) ≠ 0 := by
       intro hz
-      have : (a.val.val (m + 1)).1 = 0 := by simp [hz]
+      have : (a.1.1 (m + 1)).1 = 0 := by simp [hz]
       rw [hpnext, ← hstep, hpone] at this
       exact one_ne_zero this
     exact hnext (mem_rawSupportFinset a ha (m + 1) |>.2 hnextbranch)
@@ -403,13 +403,13 @@ private lemma idempotent_in_tailIdeal_eq_zero {a : TwistRing} (ha : a ∈ tailId
 
 /-- The selector `dPlus i` lies in the ideal. -/
 private lemma dPlus_mem (i : Int) : dPlus i ∈ tailIdeal := by
-  change ∀ᶠ n : Int in Filter.cofinite, (dPlus i).val.val n = 0
+  show ∀ᶠ n : Int in Filter.cofinite, (dPlus i).1.1 n = 0
   filter_upwards [Filter.eventually_cofinite_ne i] with n hn
   simp [dPlus, hn]
 
 /-- The selector `dMinus i` lies in the ideal. -/
 private lemma dMinus_mem (i : Int) : dMinus i ∈ tailIdeal := by
-  change ∀ᶠ n : Int in Filter.cofinite, (dMinus i).val.val n = 0
+  show ∀ᶠ n : Int in Filter.cofinite, (dMinus i).1.1 n = 0
   filter_upwards [Filter.eventually_cofinite_ne i,
     Filter.eventually_cofinite_ne (i + 1)] with n hni hnnext
   simp [dMinus, hni, hnnext]
@@ -425,7 +425,7 @@ private lemma away_map_mul_inv (f : TwistRing) :
     algebraMap TwistRing (Localization.Away f) f * awayInv f = 1 := by
   let h : IsUnit (algebraMap TwistRing (Localization.Away f) f) :=
     IsLocalization.Away.algebraMap_isUnit f
-  change (↑h.unit : Localization.Away f) *
+  show (↑h.unit : Localization.Away f) *
       (↑(h.unit⁻¹ : (Localization.Away f)ˣ) : Localization.Away f) = 1
   exact Units.val_inv h.unit
 
@@ -436,7 +436,7 @@ private lemma localizedIdem_isIdempotent (f d : TwistRing) (hd : d * d = f * d) 
   let u := φ f
   let v := awayInv f
   have huv : u * v = 1 := away_map_mul_inv f
-  change (φ d * v) * (φ d * v) = φ d * v
+  show (φ d * v) * (φ d * v) = φ d * v
   calc
     (φ d * v) * (φ d * v) = φ (d * d) * (v * v) := by rw [map_mul]; ring
     _ = φ (f * d) * (v * v) := by rw [hd]
@@ -471,13 +471,13 @@ private lemma localized_map_eq_span (f : TwistRing) (d : Int → TwistRing)
         _ = ∑ i ∈ s, (φ (d i) * v) * φ a := by
           simp only [map_mul, Finset.mul_sum]
           exact Finset.sum_congr rfl fun _ _ => by ring
-    change φ a ∈ Ideal.span (Set.range fun i => φ (d i) * v)
+    show φ a ∈ Ideal.span (Set.range fun i => φ (d i) * v)
     rw [hrel]
     exact Submodule.sum_mem _ fun i _ => Ideal.mul_mem_right
       (I := Ideal.span (Set.range fun i => φ (d i) * v)) (b := φ a) (Ideal.subset_span ⟨i, rfl⟩)
   · apply Ideal.span_le.mpr
     rintro e ⟨i, rfl⟩
-    change (φ (d i) * awayInv f) ∈ Ideal.map φ tailIdeal
+    show (φ (d i) * awayInv f) ∈ Ideal.map φ tailIdeal
     exact Ideal.mul_mem_right (I := Ideal.map φ tailIdeal)
       (b := awayInv f) (Ideal.mem_map_of_mem φ (hd i))
 

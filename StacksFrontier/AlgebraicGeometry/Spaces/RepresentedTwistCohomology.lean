@@ -38,9 +38,6 @@ degree in which the Zariski cohomology of `𝓕` on `T` vanishes, and that `𝓕
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -50,6 +47,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- The `𝒪`-modules on the small étale site of an algebraic space, at the universe of the
 structure rings, have enough injectives. -/
@@ -134,9 +133,9 @@ theorem isZero_rightDerived_evaluation_etaleModulePullback_of_isZero_hgroup
     IsZero (((SheafOfModules.evaluation
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
         (chartSpace B S hS (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ :
-          AlgebraicSpaces B S hS) A).obj
+          AlgebraicSpaces B S hS) A).1
         (chartSpace B S hS (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ :
-          AlgebraicSpaces B S hS) A).property).O))
+          AlgebraicSpaces B S hS) A).2).O))
       (op (idEtaleChart B S hS (chartFppfObject B S hS
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)
           A)))).rightDerived
@@ -207,15 +206,14 @@ Over every affine chart `V` the sections are `𝒪(V) ⊗ 𝓜(W)`, by Descent, 
 (`AlgebraicGeometry.Space.isCartesianOnAffineCharts_of_isQuasicoherentOnSite`), hence zero; the
 affine charts cover every chart, and a sheaf is separated. -/
 theorem isZero_of_isQuasicoherentOnSite_of_subsingleton_terminal (X : AlgebraicSpaces B S hS)
-    {W : SmallEtale B S hS X.obj} (hW : IsTerminal W) (hWa : IsAffineChart B S hS X.obj W)
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    {W : SmallEtale B S hS X.1} (hW : IsTerminal W) (hWa : IsAffineChart B S hS X.1 W)
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
     (h : Subsingleton (M.val.obj (op W))) : IsZero M := by
-  have haff : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V →
+  have haff : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V →
       Subsingleton (M.val.obj (op V)) := fun V hV => by
-    have hb :=
-      isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property M hM W V hWa hV
-        (hW.from V)
-    let := chartAlgebra (hF := X.property) (hW.from V)
+    have hb := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 M hM W V hWa hV
+      (hW.from V)
+    let := chartAlgebra (hF := X.2) (hW.from V)
     let := chartSectionsModule M (hW.from V)
     exact (Equiv.ofBijective _ hb).symm.subsingleton
   refine isZero_of_subsingleton_val_obj B S hS X M (fun V => ⟨fun x y => ?_⟩)
@@ -229,7 +227,7 @@ theorem isZero_of_isQuasicoherentOnSite_of_subsingleton_terminal (X : AlgebraicS
   have h2 : M.val.presheaf.map (a ≫ b).op z =
       M.val.presheaf.map a.op (M.val.presheaf.map b.op z) :=
     ConcreteCategory.congr_hom (M.val.presheaf.map_comp b.op a.op) z
-  change M.val.presheaf.map (a ≫ b).op z = 0
+  show M.val.presheaf.map (a ≫ b).op z = 0
   rw [h2, h1, map_zero]
 
 end AlgebraicGeometry.Space

@@ -92,7 +92,7 @@ theorem forall_units_mem_range_of_isAlgClosed (k : Type u) [Field k] [IsAlgClose
 `AlgebraicGeometry.Scheme.Opens`. -/
 theorem fg_units_quotient_opens_of_normal_properVariety (k : Type u) [Field k] [IsAlgClosed k]
     {Z : Scheme.{u}} (g : Z ⟶ Spec (.of k)) [IsProperVariety k g]
-    (hnorm : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.val))
+    (hnorm : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.1))
     (V : Z.Opens) (hV : (V : Set Z).Nonempty) :
     Group.FG (Γ(Z, V)ˣ ⧸ (Units.map
       ((Z.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op).hom.comp
@@ -125,7 +125,7 @@ reduces to it by Tag 0BXR. -/
 theorem fg_units_quotient_of_isOpenImmersion_into_normal_properVariety
     (k : Type u) [Field k] [IsAlgClosed k] {X Z : Scheme.{u}}
     (g : Z ⟶ Spec (.of k)) [IsProperVariety k g]
-    (hnorm : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.val))
+    (hnorm : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.1))
     (j : X ⟶ Z) [IsOpenImmersion j] :
     Group.FG (Γ(X, ⊤)ˣ ⧸ (Units.map
       (((Scheme.ΓSpecIso (.of k)).inv ≫ (j ≫ g).appTop).hom).toMonoidHom).range) := by
@@ -150,9 +150,9 @@ theorem fg_units_quotient_of_isOpenImmersion_into_normal_properVariety
     have h2 : ((Scheme.ΓSpecIso (.of k)).inv ≫ (j ≫ g).appTop)
         = ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop) ≫ j.appTop := by
       rw [Scheme.Hom.comp_appTop, Category.assoc]
-    change ((j.appIso ⊤).hom.hom) (((Z.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op).hom) (φZ c)) = _
+    show ((j.appIso ⊤).hom.hom) (((Z.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op).hom) (φZ c)) = _
     rw [hφX, h2]
-    change _ = j.appTop.hom (φZ c)
+    show _ = j.appTop.hom (φZ c)
     rw [← h]
     rfl
   have hle : (Units.map ψ.toMonoidHom).range ≤
@@ -181,7 +181,7 @@ theorem fg_units_quotient_of_exists_normal_model (k : Type u) [Field k] [IsAlgCl
     {X Xbar : Scheme.{u}} (f : Xbar ⟶ Spec (.of k)) [IsProperVariety k f]
     (i : X ⟶ Xbar) [IsOpenImmersion i] [IsNormal X]
     (hmodel : ∃ (Z : Scheme.{u}) (g : Z ⟶ Spec (.of k)) (_ : IsProperVariety k g)
-      (_ : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.val)) (j : X ⟶ Z)
+      (_ : ∀ V : Z.affineOpens, IsIntegrallyClosed Γ(Z, V.1)) (j : X ⟶ Z)
       (_ : IsOpenImmersion j), j ≫ g = i ≫ f) :
     letI φ : k →+* Γ(X, ⊤) := ((Scheme.ΓSpecIso (.of k)).inv ≫ (i ≫ f).appTop).hom
     Group.FG (Γ(X, ⊤)ˣ ⧸ (Units.map φ.toMonoidHom).range) := by

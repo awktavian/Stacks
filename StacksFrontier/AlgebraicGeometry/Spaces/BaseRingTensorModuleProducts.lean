@@ -37,16 +37,15 @@ In the proof of Stacks 0D3F this identifies, for `Φ = 𝒪_X ⊗_R -` and a tes
 * [Stacks Project, Tag 0BKY](https://stacks.math.columbia.edu/tag/0BKY)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] CategoryTheory.Limits.hasProduct_comp_obj
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck CategoryTheory.Limits.hasProduct_comp_obj
 
 namespace AlgebraicGeometry.Space
 
@@ -65,7 +64,7 @@ theorem preservesLimit_singleFunctor_of_isQuasicoherentOnSite
     PreservesLimit (Discrete.functor M)
       (DerivedCategory.singleFunctor (Modules.{u, u} B S hS F hF) 0) :=
   have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS F hF).C := by
-    change EssentiallySmall.{u} (SmallEtale B S hS F)
+    show EssentiallySmall.{u} (SmallEtale B S hS F)
     infer_instance
   have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS F hF) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
@@ -88,7 +87,7 @@ projections. -/
 theorem bijective_comp_single_piComparison_baseRingTensorModule
     (M : ℕᵒᵖ ⥤ ModuleCat.{u} R)
     [HasProduct fun n : ℕ => (baseRingTensorModule B S hS X φ).obj (M.obj ⟨n⟩)]
-    (Y : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (Y : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hY : Function.Bijective
       (fun a : Y ⟶ (DerivedCategory.singleFunctor _ 0).obj
           ((baseRingTensorModule B S hS X φ).obj (∏ᶜ fun n : ℕ => M.obj ⟨n⟩)) =>
@@ -99,7 +98,7 @@ theorem bijective_comp_single_piComparison_baseRingTensorModule
           ((baseRingTensorModule B S hS X φ).obj (∏ᶜ fun n : ℕ => M.obj ⟨n⟩)) =>
         a ≫ (DerivedCategory.singleFunctor _ 0).map
           (piComparison (baseRingTensorModule B S hS X φ) (fun n : ℕ => M.obj ⟨n⟩))) :=
-  have := preservesLimit_singleFunctor_of_isQuasicoherentOnSite B S hS X.obj X.property
+  have := preservesLimit_singleFunctor_of_isQuasicoherentOnSite B S hS X.1 X.2
     (fun n : ℕ => (baseRingTensorModule B S hS X φ).obj (M.obj ⟨n⟩))
     (fun _n => isQuasicoherentOnSite_baseRingTensorModule B S hS X φ _)
   bijective_comp_single_piComparison (baseRingTensorModule B S hS X φ) M Y hY

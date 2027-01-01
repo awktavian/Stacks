@@ -116,13 +116,13 @@ theorem isIso_liftedMorPresheafMap (hF : p.IsFibredOneMorphism r F)
       Functor.Fiber.faithful_mapOfComp hF.comp_eq g.unop.left
     constructor
     · intro m m' hmm
-      exact ULift.ext (hfaith.map_injective ((cancel_mono _).1 ((cancel_epi _).1 hmm)))
+      exact ULift.ext _ _ (hfaith.map_injective ((cancel_mono _).1 ((cancel_epi _).1 hmm)))
     · intro n
       obtain ⟨m, hm⟩ := hfull.map_surjective
         ((hF.mapPullbackFiberIso a g.unop.hom).inv ≫ n ≫
           (hF.mapPullbackFiberIso b g.unop.hom).hom)
       refine ⟨ULift.up m, ?_⟩
-      change (hF.mapPullbackFiberIso a g.unop.hom).hom ≫ _ ≫ _ = n
+      show (hF.mapPullbackFiberIso a g.unop.hom).hom ≫ _ ≫ _ = n
       rw [hm]
       simp
   exact NatIso.isIso_of_isIso_app _
@@ -204,19 +204,19 @@ theorem holdsOnEveryEtaleChart_isomPresheaf_of_local
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     (Q : MorphismProperty Scheme.{u})
     [∀ T : BigFppfOver B S hS, MorphismProperty.IsLocalAtTarget
-      (fun ⦃F G : AlgebraicSpaces B T.left.obj T.left.property⦄ (f : F ⟶ G) =>
-        Space.HoldsOnEveryEtaleChart B T.left.obj T.left.property Q f.hom)
-      (Space.Topology.precoverage.{u, u + 1} .fpqc B T.left.obj T.left.property)]
+      (fun ⦃F G : AlgebraicSpaces B T.left.1 T.left.2⦄ (f : F ⟶ G) =>
+        Space.HoldsOnEveryEtaleChart B T.left.1 T.left.2 Q f.hom)
+      (Space.Topology.precoverage.{u, u + 1} .fpqc B T.left.1 T.left.2)]
     (T : BigFppfOver B S hS) :
     letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
     ∀ x y : 𝒳.val.p.Fiber T,
       (∃ R ∈ BigFppfOver.topology B S hS T,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃f : V ⟶ T⦄, R.arrows f →
-          ∃ F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u,
-            Space.HoldsOnEveryEtaleChart B V.left.obj V.left.property Q (terminal.from F) ∧
+          ∃ F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u,
+            Space.HoldsOnEveryEtaleChart B V.left.1 V.left.2 Q (terminal.from F) ∧
               Nonempty (F ≅ (Over.iteratedSliceBackward V).op ⋙ (Over.map f).op ⋙
                 𝒳.val.p.isomPresheaf x y)) →
-      Space.HoldsOnEveryEtaleChart B T.left.obj T.left.property Q
+      Space.HoldsOnEveryEtaleChart B T.left.1 T.left.2 Q
         (terminal.from ((Over.iteratedSliceBackward T).op ⋙ 𝒳.val.p.isomPresheaf x y)) := by
   classical
   let _ : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
@@ -225,36 +225,35 @@ theorem holdsOnEveryEtaleChart_isomPresheaf_of_local
   obtain ⟨Fisom, hFisom, ⟨eIsom⟩⟩ :=
     (hasRepresentableDiagonal_iff_isAlgebraicSpaceIsomPresheaf B S hS 𝒳).mp hDiag T x y
   set I := (Over.iteratedSliceBackward T).op ⋙ 𝒳.val.p.isomPresheaf x y with hIdef
-  have hI : IsAlgebraicSpace B T.left.obj T.left.property I :=
-    isAlgebraicSpace_of_iso B T.left.obj T.left.property
+  have hI : IsAlgebraicSpace B T.left.1 T.left.2 I :=
+    isAlgebraicSpace_of_iso B T.left.1 T.left.2
       (((Functor.whiskeringRight _ _ _).obj uliftFunctor.{u, u}).preimageIso eIsom).symm hFisom
   obtain ⟨Idx, Wv, m, hmem, hflat, hlfp, hsurj⟩ := exists_family_of_mem_topology B S hS hRsieve
-  let Z : BigFppfOver B T.left.obj T.left.property := Over.mk (𝟙 (B.obj T.left.property))
-  let Vi : Idx → BigFppfOver B T.left.obj T.left.property := fun i => Over.mk (m i)
+  let Z : BigFppfOver B T.left.1 T.left.2 := Over.mk (𝟙 (B.obj T.left.2))
+  let Vi : Idx → BigFppfOver B T.left.1 T.left.2 := fun i => Over.mk (m i)
   let k : ∀ i, Vi i ⟶ Z := fun i => Over.homMk (m i)
-  refine holdsOnEveryEtaleChart_terminal_of_fppfFamily B T.left.obj T.left.property Q hI Vi Z
+  refine holdsOnEveryEtaleChart_terminal_of_fppfFamily B T.left.1 T.left.2 Q hI Vi Z
     Over.mkIdTerminal k
-    (Space.isFppfCovering_yoneda_map B T.left.obj T.left.property Vi k hflat hlfp
+    (Space.isFppfCovering_yoneda_map B T.left.1 T.left.2 Vi k hflat hlfp
       hsurj) ?_
   intro i
   have hsq := OverShriek.isPullback_relocalizeRestrictCounit (m i) I
     (fun W => OverShriek.subsingleton_yoneda_obj_mkId W)
     ((Over.mkIdTerminal.isTerminalObj yoneda Z).from I) (yoneda.map (k i))
-  let P : MorphismProperty ((BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u) :=
-    fun _ _ q => Space.HoldsOnEveryEtaleChart B T.left.obj T.left.property Q q
-  have _ : P.RespectsIso :=
-    Space.holdsOnEveryEtaleChart_respectsIso_presheaf B T.left.obj T.left.property Q
+  let P : MorphismProperty ((BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u) :=
+    fun _ _ q => Space.HoldsOnEveryEtaleChart B T.left.1 T.left.2 Q q
+  have _ : P.RespectsIso := Space.holdsOnEveryEtaleChart_respectsIso_presheaf B T.left.1 T.left.2 Q
   refine pullback_snd_of_isPullback P hsq
-    ((Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B (Wv i).obj T.left.obj
-    (Wv i).property T.left.property (m i) _ _).2 ?_)
+    ((Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B (Wv i).1 T.left.1
+    (Wv i).2 T.left.2 (m i) _ _).2 ?_)
   obtain ⟨Fi, hFiQ, ⟨eLocal⟩⟩ := hlocal (hmem i)
   let Vi' : BigFppfOver B S hS := Over.mk (m i ≫ T.hom)
   let gi : Vi' ⟶ T := Over.homMk (m i)
   let eFi : (OverShriek.relocalizeRestrict (m i)).obj I ≅ Fi :=
     OverShriek.relocalizeRestrictIteratedSliceIso gi (𝒳.val.p.isomPresheaf x y) ≪≫ eLocal.symm
-  exact Space.holdsOnEveryEtaleChart_of_isTerminal B (Wv i).obj (Wv i).property terminalIsTerminal
+  exact Space.holdsOnEveryEtaleChart_of_isTerminal B (Wv i).1 (Wv i).2 terminalIsTerminal
     (Over.mkIdTerminal.isTerminalObj yoneda _) _ _
-    ((Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B (Wv i).obj (Wv i).property Q eFi).mpr hFiQ)
+    ((Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B (Wv i).1 (Wv i).2 Q eFi).mpr hFiQ)
 
 /-- **The isomorphism sheaf of two objects of an algebraic stack has every étale-chart property,
 local on the target for the fpqc topology, that the arrow fibres of a presentation have.** Let
@@ -271,9 +270,9 @@ theorem holdsOnEveryEtaleChart_isomPresheaf_of_presentation
     (eQ : StacksRepresentableCFG.EquivalenceOver (quotientStack G).p 𝒳.val.p)
     (Q : MorphismProperty Scheme.{u})
     [∀ T : BigFppfOver B S hS, MorphismProperty.IsLocalAtTarget
-      (fun ⦃F G : AlgebraicSpaces B T.left.obj T.left.property⦄ (f : F ⟶ G) =>
-        Space.HoldsOnEveryEtaleChart B T.left.obj T.left.property Q f.hom)
-      (Space.Topology.precoverage.{u, u + 1} .fpqc B T.left.obj T.left.property)]
+      (fun ⦃F G : AlgebraicSpaces B T.left.1 T.left.2⦄ (f : F ⟶ G) =>
+        Space.HoldsOnEveryEtaleChart B T.left.1 T.left.2 Q f.hom)
+      (Space.Topology.precoverage.{u, u + 1} .fpqc B T.left.1 T.left.2)]
     (T : BigFppfOver B S hS) :
     letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
     ∀ x y : 𝒳.val.p.Fiber T,
@@ -282,7 +281,7 @@ theorem holdsOnEveryEtaleChart_isomPresheaf_of_presentation
           Space.HoldsOnEveryEtaleChart B S hS Q
             (pullback.fst (prod.lift (yonedaEquiv.symm y') (yonedaEquiv.symm x'))
               (prod.lift G.target.hom G.source.hom))) →
-      Space.HoldsOnEveryEtaleChart B T.left.obj T.left.property Q
+      Space.HoldsOnEveryEtaleChart B T.left.1 T.left.2 Q
         (terminal.from ((Over.iteratedSliceBackward T).op ⋙ 𝒳.val.p.isomPresheaf x y)) := by
   classical
   let _ : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
@@ -323,7 +322,7 @@ theorem isLocallyOfFiniteType_isomPresheaf
     (T : BigFppfOver B S hS) :
     letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
     ∀ x y : 𝒳.val.p.Fiber T,
-      Space.IsLocallyOfFiniteType B T.left.obj T.left.property
+      Space.IsLocallyOfFiniteType B T.left.1 T.left.2
         (terminal.from ((Over.iteratedSliceBackward T).op ⋙ 𝒳.val.p.isomPresheaf x y)) := by
   classical
   let _ : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered

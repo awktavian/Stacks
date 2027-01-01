@@ -14,9 +14,8 @@ This is the step of the source proof of [Stacks, Tag 07RM] that reads
 
 and it is the only use that proof makes of the colimit assertion of [Stacks, Tag 01PG]. The two
 halves it needs — that every section over an affine open lies in *some* finite type quasi-coherent
-submodule, and that finitely many such submodules have a common upper bound — are both in the
-library, the first as `Stacks.AlgebraicGeometry.Tag01PGColimitClose.affineSections_of_qcqs` and the
-second as
+submodule, and that finitely many such submodules have a common upper bound — are both in the library, the
+first as `Stacks.AlgebraicGeometry.Tag01PGColimitClose.affineSections_of_qcqs` and the second as
 `AlgebraicGeometry.finiteTypeQuasicoherentSubobject_isFiltered`. Their
 composition is what the source's "choose `i`" step is.
 
@@ -35,8 +34,8 @@ composition is what the source's "choose `i`" step is.
   form a consumer that has to pull the module back along a morphism needs.
 * `Stacks.Tag07RMSectionLift.exists_hom_forall_mem_range_pushforward`: the specialisation to
   `ℱ = f_* ℒ`, which is where [Stacks, Tag 07RM] applies it. Quasi-coherence of `f_* ℒ` is
-  [Stacks, Tag 01LC], available as the instance `AlgebraicGeometry.pushforward_isQuasicoherent`, so
-  it costs nothing here.
+  [Stacks, Tag 01LC], available as the instance `AlgebraicGeometry.pushforward_isQuasicoherent`, so it
+  costs nothing here.
 
 ## Implementation notes
 
@@ -51,8 +50,8 @@ along `CategoryTheory.Subobject.underlying_arrow`, not a `rw`: the sections of
 `AlgebraicGeometry.Scheme.Modules` objects are typed through
 `CategoryTheory.ConcreteCategory.hom`, and `AlgebraicGeometry.Scheme.Modules.Hom.comp_app` is
 `rfl`, so `congrArg` checks at default transparency and goes through where keyed matching does not
-— the barrier recorded in `StacksFrontier/AlgebraicGeometry/ColimitClose/Basic.lean`, met here from
-the other side. Zero compiler options in this file.
+— the barrier recorded in `StacksFrontier/AlgebraicGeometry/ColimitClose/Basic.lean`, met here from the
+other side. Zero compiler options in this file.
 
 ## Where Tag 07RM is, and why no tag is attached here
 
@@ -130,9 +129,9 @@ The hypotheses are exactly those of [Stacks, Tag 01PG]: `X` quasi-compact and qu
 need not cover `X` nor be distinct. -/
 theorem exists_subobject_forall_mem_range (F : X.Modules)
     [CompactSpace X] [QuasiSeparatedSpace X] [F.IsQuasicoherent]
-    {ι : Type*} [Finite ι] (V : ι → X.affineOpens) (s : (k : ι) → Γ(F, (V k).val)) :
+    {ι : Type*} [Finite ι] (V : ι → X.affineOpens) (s : (k : ι) → Γ(F, (V k).1)) :
     ∃ G : FiniteTypeQuasicoherentSubobject F,
-      ∀ k, s k ∈ Set.range (G.obj.arrow.app (V k).val) := by
+      ∀ k, s k ∈ Set.range (G.obj.arrow.app (V k).1) := by
   classical
   have : Fintype ι := Fintype.ofFinite ι
   choose G hG using fun k =>
@@ -149,9 +148,9 @@ the number of sections may differ from one open to the next, as the `n_j` of the
 theorem exists_subobject_forall_mem_range_sigma (F : X.Modules)
     [CompactSpace X] [QuasiSeparatedSpace X] [F.IsQuasicoherent]
     {J : Type*} [Finite J] (V : J → X.affineOpens) {n : J → Type*} [∀ j, Finite (n j)]
-    (s : (j : J) → (t : n j) → Γ(F, (V j).val)) :
+    (s : (j : J) → (t : n j) → Γ(F, (V j).1)) :
     ∃ G : FiniteTypeQuasicoherentSubobject F,
-      ∀ (j : J) (t : n j), s j t ∈ Set.range (G.obj.arrow.app (V j).val) := by
+      ∀ (j : J) (t : n j), s j t ∈ Set.range (G.obj.arrow.app (V j).1) := by
   obtain ⟨G, hG⟩ :=
     exists_subobject_forall_mem_range F (fun p : Σ j, n j => V p.1) (fun p => s p.1 p.2)
   exact ⟨G, fun j t => hG ⟨j, t⟩⟩
@@ -166,9 +165,9 @@ along a morphism, take its symmetric algebra, form its projective bundle — sin
 `AlgebraicGeometry.Scheme.Modules` objects and not on subobjects. -/
 theorem exists_hom_forall_mem_range (F : X.Modules)
     [CompactSpace X] [QuasiSeparatedSpace X] [F.IsQuasicoherent]
-    {ι : Type*} [Finite ι] (V : ι → X.affineOpens) (s : (k : ι) → Γ(F, (V k).val)) :
+    {ι : Type*} [Finite ι] (V : ι → X.affineOpens) (s : (k : ι) → Γ(F, (V k).1)) :
     ∃ (E : X.Modules) (_ : E.IsQuasicoherent) (_ : SheafOfModules.IsFiniteType.{u, u, u} E)
-      (e : E ⟶ F), Mono e ∧ ∀ k, s k ∈ Set.range (e.app (V k).val) := by
+      (e : E ⟶ F), Mono e ∧ ∀ k, s k ∈ Set.range (e.app (V k).1) := by
   obtain ⟨G, hG⟩ := exists_subobject_forall_mem_range F V s
   exact ⟨(G.obj : X.Modules), G.property.1, G.property.2, G.obj.arrow, inferInstance, hG⟩
 
@@ -185,18 +184,17 @@ theorem exists_hom_forall_mem_range_pushforward {Y : Scheme.{u}} (f : Y ⟶ X)
     [QuasiCompact f] [QuasiSeparated f] (L : Y.Modules) [L.IsQuasicoherent]
     [CompactSpace X] [QuasiSeparatedSpace X]
     {ι : Type*} [Finite ι] (V : ι → X.affineOpens)
-    (s : (k : ι) → Γ((Scheme.Modules.pushforward f).obj L, (V k).val)) :
+    (s : (k : ι) → Γ((Scheme.Modules.pushforward f).obj L, (V k).1)) :
     ∃ (E : X.Modules) (_ : E.IsQuasicoherent) (_ : SheafOfModules.IsFiniteType.{u, u, u} E)
       (e : E ⟶ (Scheme.Modules.pushforward f).obj L),
-      Mono e ∧ ∀ k, s k ∈ Set.range (e.app (V k).val) :=
+      Mono e ∧ ∀ k, s k ∈ Set.range (e.app (V k).1) :=
   exists_hom_forall_mem_range ((Scheme.Modules.pushforward f).obj L) V s
 
 /-! ### Tag `07RM` at the bundle predicate -/
 
 /-- **Tag `07RM` at the bundle predicate `Stacks.Tag087SBundle.IsProjective`.**
 
-This is the statement of Tag `07RM` with its own binder list reproduced verbatim and in its own
-order —
+This is the statement of Tag `07RM` with its own binder list reproduced verbatim and in its own order —
 the same `{X S : Scheme}`, the same `(f : X ⟶ S)`, the same `[CompactSpace S]` and
 `[QuasiSeparatedSpace S]`, the same quasi-projectivity hypothesis and the same existential
 conclusion — with the statement's two folded predicates replaced by their library forms

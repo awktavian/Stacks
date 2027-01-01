@@ -60,7 +60,7 @@ theorem exists_mem_iInter_of_irreducibleSpace {X : Type*} [TopologicalSpace X]
       (by
         simp only [Finset.mem_image, Finset.mem_univ, true_and]
         rintro s ⟨i, rfl⟩
-        exact (U i).is_open')
+        exact (U i).2)
       (by
         simp only [Finset.mem_image, Finset.mem_univ, true_and]
         rintro s ⟨i, rfl⟩
@@ -145,15 +145,15 @@ theorem exists_rational_point_mem_of_isOpen_identityComponent [IsAlgClosed k]
     rw [← H.ι.hom.hom.w]
     infer_instance
   let _ : JacobsonSpace H.carrier.X.left := LocallyOfFiniteType.jacobsonSpace H.carrier.X.hom
-  obtain ⟨x, hxW, hxc⟩ := nonempty_inter_closedPoints hW W.is_open'.isLocallyClosed
+  obtain ⟨x, hxW, hxc⟩ := nonempty_inter_closedPoints hW W.2.isLocallyClosed
   let q := (pointEquivClosedPoint H.carrier.X.hom).symm ⟨x, hxc⟩
-  refine ⟨Over.homMk q.val q.property, ?_⟩
+  refine ⟨Over.homMk q.1 q.2, ?_⟩
   have hbot : (⊥ : PrimeSpectrum k) = IsLocalRing.closedPoint k := Subsingleton.elim _ _
   rw [hbot]
-  have hqx : q.val (IsLocalRing.closedPoint k) = x := by
+  have hqx : q.1 (IsLocalRing.closedPoint k) = x := by
     simpa [q, pointEquivClosedPoint] using
       congrArg Subtype.val ((pointEquivClosedPoint H.carrier.X.hom).apply_symm_apply ⟨x, hxc⟩)
-  change q.val (IsLocalRing.closedPoint k) ∈ W
+  show q.1 (IsLocalRing.closedPoint k) ∈ W
   rwa [hqx]
 
 /-- The identity point of a locally algebraic group scheme has an affine open neighbourhood
@@ -190,17 +190,17 @@ theorem exists_rational_point_common_translate [IsAlgClosed k]
   let q (i : σ) := g i ≫ τ₀.hom
   let V (i : σ) : G.X.left.Opens :=
     ⟨(rightTranslationHomeo G (q i ≫ GrpObj.inv)) ⁻¹' (U₀ : Set G.X.left),
-      U₀.is_open'.preimage (rightTranslationHomeo G (q i ≫ GrpObj.inv)).continuous_toFun⟩
+      U₀.2.preimage (rightTranslationHomeo G (q i ≫ GrpObj.inv)).continuous_toFun⟩
   let W (i : σ) : H.carrier.X.left.Opens :=
     ⟨(H.ι.hom.hom.left) ⁻¹' (V i : Set G.X.left),
-      (V i).is_open'.preimage H.ι.hom.hom.left.continuous⟩
+      (V i).2.preimage H.ι.hom.hom.left.continuous⟩
   have hW : ∀ i, (W i : Set H.carrier.X.left).Nonempty := by
     intro i
     obtain ⟨y, hy⟩ : (q i).left.base (⊥ : PrimeSpectrum k) ∈ Set.range H.ι.hom.hom.left := by
       rw [identityComponent_range]
       exact rightTranslationHomeo_mem_connectedComponent_identityPoint G p₀ (g i) (hcomp i)
     refine ⟨y, ?_⟩
-    change rightTranslationHomeo G (q i ≫ GrpObj.inv) (H.ι.hom.hom.left y) ∈ U₀
+    show rightTranslationHomeo G (q i ≫ GrpObj.inv) (H.ι.hom.hom.left y) ∈ U₀
     rw [hy, rightTranslationHomeo_apply_self]
     exact heU₀
   let _ : GeometricallyIrreducible H.carrier.X.hom :=
@@ -259,7 +259,7 @@ theorem exists_affineOpen_containing_rational_points_of_connectedComponent_eq [I
       (aG ≫ (rightTranslationIso G (qi i₀ ≫ GrpObj.inv)).hom).left.base
         (⊥ : PrimeSpectrum k) at hp
     rw [hqi₀] at hp
-    change ((p₀ ≫ T.hom) ≫ GrpObj.inv).left.base (⊥ : PrimeSpectrum k) =
+    show ((p₀ ≫ T.hom) ≫ GrpObj.inv).left.base (⊥ : PrimeSpectrum k) =
       aG.left.base (⊥ : PrimeSpectrum k)
     simpa [rightTranslationIso, GrpObj.mulRight, hunit] using hp
   refine ⟨T.hom.left ⁻¹ᵁ (invMap ⁻¹ᵁ U₀), (hU₀.preimage invMap).preimage T.hom.left,
@@ -269,7 +269,7 @@ theorem exists_affineOpen_containing_rational_points_of_connectedComponent_eq [I
       simpa [qi, aG, H, p₀, rightTranslationIso, Over.comp_left, Scheme.Hom.comp_base,
         Function.comp_apply] using ha i
     have hpt := congr(($(hgroup i)).left (⊥ : PrimeSpectrum k))
-    change invMap.base (T.hom.left.base ((g i).left.base (⊥ : PrimeSpectrum k))) ∈ U₀
+    show invMap.base (T.hom.left.base ((g i).left.base (⊥ : PrimeSpectrum k))) ∈ U₀
     rw [show invMap.base (T.hom.left.base ((g i).left.base (⊥ : PrimeSpectrum k))) =
       (rightTranslationIso G (qi i ≫ GrpObj.inv)).hom.left.base
         (aG.left.base (⊥ : PrimeSpectrum k)) from hpt]
@@ -294,18 +294,18 @@ theorem exists_affineOpen_containing_rational_points (k : Type u) [Field k] [IsA
     connectedComponent ((g i).left.base (⊥ : PrimeSpectrum k))
   let components : Set (Set G.X.left) := Set.range comp
   let _ : Finite components := (Set.finite_range comp).to_subtype
-  let J (c : components) := {i : σ // comp i = c.val}
-  let rep (c : components) := Classical.choose c.property
-  have hrep (c : components) : comp (rep c) = c.val := Classical.choose_spec c.property
+  let J (c : components) := {i : σ // comp i = c.1}
+  let rep (c : components) := Classical.choose c.2
+  have hrep (c : components) : comp (rep c) = c.1 := Classical.choose_spec c.2
   let repJ (c : components) : J c := ⟨rep c, hrep c⟩
   have hEx (c : components) :
       ∃ U : G.X.left.Opens, IsAffineOpen U ∧
-        (∀ j : J c, (g j.val).left.base (⊥ : PrimeSpectrum k) ∈ U) ∧
-        (U : Set G.X.left) ⊆ c.val := by
+        (∀ j : J c, (g j.1).left.base (⊥ : PrimeSpectrum k) ∈ U) ∧
+        (U : Set G.X.left) ⊆ c.1 := by
     let _ : Finite (J c) := Finite.of_injective Subtype.val Subtype.val_injective
     obtain ⟨V, hV, hVpoints, hVsub⟩ :=
       exists_affineOpen_containing_rational_points_of_connectedComponent_eq G
-        (fun j : J c => g j.val) (repJ c) (fun j => j.property.trans (repJ c).property.symm)
+        (fun j : J c => g j.1) (repJ c) (fun j => j.2.trans (repJ c).2.symm)
     exact ⟨V, hV, hVpoints, fun x hx => hrep c ▸ hVsub hx⟩
   choose U hU hpoints hsubset using hEx
   have hdisj : Pairwise fun c d => Disjoint (U c) (U d) := by
@@ -314,10 +314,10 @@ theorem exists_affineOpen_containing_rational_points (k : Type u) [Field k] [IsA
     refine Set.disjoint_left.mpr fun x hxc hxd => hne (Subtype.ext ?_)
     have hx1 : x ∈ comp (rep c) := (hrep c).symm ▸ hsubset c hxc
     have hx2 : x ∈ comp (rep d) := (hrep d).symm ▸ hsubset d hxd
-    calc c.val = comp (rep c) := (hrep c).symm
+    calc c.1 = comp (rep c) := (hrep c).symm
       _ = connectedComponent x := connectedComponent_eq hx1
       _ = comp (rep d) := (connectedComponent_eq hx2).symm
-      _ = d.val := hrep d
+      _ = d.1 := hrep d
   exact ⟨⨆ c, U c, IsAffineOpen.iSup_of_disjoint hU hdisj,
     fun i => le_iSup U (⟨comp i, ⟨i, rfl⟩⟩ : components) (hpoints _ ⟨i, rfl⟩)⟩
 

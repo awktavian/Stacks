@@ -43,7 +43,8 @@ open Stacks.AlgebraicGeometry.ProjF1Dehomogenization
 open Stacks.Chow.GenuineChern (resTop app_resTop)
 open Stacks.SymGraded
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable (V : X.Opens) (hV : IsAffineOpen V) (q : F ⟶ L)
   (e : L.over V ≅ SheafOfModules.unit (X.ringCatSheaf.over V))
@@ -131,7 +132,7 @@ public theorem preimage_basicOpen_sectionChartMap_eq_top
       ((trivializedQuotientHom V q e).val.app (op V) m₀) = 1) :
     sectionChartMap V σ hσ hV ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).val = ⊤ := by
+        (localDegreeOne V m₀).1 = ⊤ := by
   have htop : AlgebraicGeometry.Proj.degreeOpen
       ((schemeSheafGradedAlgebra F
         (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) 1 = ⊤ :=
@@ -149,7 +150,7 @@ public theorem preimage_basicOpen_sectionChartMap_eq_top
   refine (congrArg (fun k : V.toScheme ⟶ AlgebraicGeometry.Proj
       ((schemeSheafGradedAlgebra F
         (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) =>
-      k ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen _ (localDegreeOne V m₀).val) hφ₀).symm.trans ?_
+      k ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen _ (localDegreeOne V m₀).1) hφ₀).symm.trans ?_
   refine (preimage_basicOpen_eq_nonvanishingOpen _ _ (localDegreeOne V m₀)).trans ?_
   refine nonvanishingOpen_pullbackSection_eq_top hφ₀ _
     (classifyingTrivialisationOfSection V hV e σ hσ α) ht0 ht
@@ -172,7 +173,8 @@ open Stacks.Chow.GenuineChern (resTop)
 open Stacks.SymGraded
 open AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 /-- **The scalar action on the unit module is multiplication.** True by `rfl`:
 `SheafOfModules.unit R` has `R` itself as its sections and the ring acting on itself. Named
@@ -194,7 +196,7 @@ trivialisation are opaque, so each substitution is a metavariable assignment. -/
 public theorem eq_of_smul_frame_app {Y : Scheme.{u}} (M : Y.Modules)
     (ε : M ≅ SheafOfModules.unit Y.ringCatSheaf)
     {v v₀ u u₀ : Γ(M, (⊤ : Y.Opens))} {c r w : Γ(Y, (⊤ : Y.Opens))}
-    (hv : v = (M.smul c).asHom.hom v₀) (huv : u = v) (hu0 : u₀ = v₀)
+    (hv : v = (M.smul c).hom v₀) (huv : u = v) (hu0 : u₀ = v₀)
     (h1 : ε.hom.val.app (op ⊤) u = r)
     (h0 : ε.hom.val.app (op ⊤) u₀ = w) : c * w = r := by
   subst huv
@@ -238,11 +240,11 @@ public theorem chartHomEquiv_sectionChartMap_localDegreeOne
     (m : Γ(F, V)) :
     (chartHomEquiv ((schemeSheafGradedAlgebra F
             (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-          (localDegreeOne V m₀).property Nat.one_pos V.toScheme
+          (localDegreeOne V m₀).2 Nat.one_pos V.toScheme
           ⟨sectionChartMap V σ hσ hV,
             preimage_basicOpen_sectionChartMap_eq_top V hV q e σ hσ α hα hm₀⟩).hom
-        (HomogeneousLocalization.Away.mk _ (localDegreeOne V m₀).property 1
-          (localDegreeOne V m).val (by simp))
+        (HomogeneousLocalization.Away.mk _ (localDegreeOne V m₀).2 1
+          (localDegreeOne V m).1 (by simp))
       = resTop (SheafOfModules.unit V.toScheme.ringCatSheaf) V.ι_preimage_self.ge
           (ofPushforwardUnit V.ι
             ((trivializedQuotientHom V q e).val.app (op V) m)) := by
@@ -251,7 +253,7 @@ public theorem chartHomEquiv_sectionChartMap_localDegreeOne
   have ht : (⊤ : V.toScheme.Opens) ≤ sectionChartMap V σ hσ hV ⁻¹ᵁ ⊤ := le_top
   have hsm := Stacks.TwistPullbackRatio.pullbackSection_degreeSection_eq_smul
     ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-    (localDegreeOne V m).property (localDegreeOne V m₀).property (sectionChartMap V σ hσ hV) hg
+    (localDegreeOne V m).2 (localDegreeOne V m₀).2 (sectionChartMap V σ hσ hV) hg
   have huv := fun x : Γ(F, V) =>
     (congrArg
         (Scheme.Modules.pullbackSection (sectionChartMap V σ hσ hV) _ ⊤ ⊤ ht)
@@ -275,7 +277,8 @@ open Stacks.AlgebraicGeometry.ProjF1Dehomogenization
 open Stacks.AlgebraicGeometry.ProjF1DegreeOneChart (chartHomEquiv)
 open Stacks.SymGraded
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 /-- **Every degree-one element of the chart ring over `V` is `Stacks.RelativeProj.localDegreeOne`
 of a section of `ℰ` over `V`.** The degree-one part of `Γ(V, Sym ℰ)` is the sections of
@@ -291,7 +294,7 @@ public theorem exists_localDegreeOne_eq (V : X.Opens)
       (isQuasicoherentPieces_of_isQuasicoherent F)).sectionRing V}
     (hz : z ∈ (schemeSheafGradedAlgebra F
       (isQuasicoherentPieces_of_isQuasicoherent F)).grading V 1) :
-    ∃ m : Γ(F, V), (localDegreeOne V m).val = z := by
+    ∃ m : Γ(F, V), (localDegreeOne V m).1 = z := by
   obtain ⟨y, rfl⟩ := hz
   refine ⟨(Scheme.Modules.symmetricAlgebraGenIso X F).inv.val.app (op V) y,
     congrArg (DirectSum.of _ 1) ?_⟩
@@ -343,25 +346,25 @@ public theorem ι_comp_eq_of_classifies (V : X.Opens) (hV : IsAffineOpen V) (q :
     (surjective_app_of_isAffineOpen_of_epi q hV)
   have hchart : chartHomEquiv ((schemeSheafGradedAlgebra F
             (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-          (localDegreeOne V m₀).property Nat.one_pos V.toScheme
+          (localDegreeOne V m₀).2 Nat.one_pos V.toScheme
           ⟨sectionChartMap V σ hσ hV,
             preimage_basicOpen_sectionChartMap_eq_top V hV q e σ hσ α hα hm₀⟩
       = chartHomEquiv ((schemeSheafGradedAlgebra F
             (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-          (localDegreeOne V m₀).property Nat.one_pos V.toScheme
+          (localDegreeOne V m₀).2 Nat.one_pos V.toScheme
           ⟨sectionChartMap V σ' hσ' hV,
             preimage_basicOpen_sectionChartMap_eq_top V hV q e σ' hσ' α' hα' hm₀⟩ := by
     refine CommRingCat.hom_ext
       (Stacks.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.away_ringHom_ext_degree_one
         _ V (adjoin_grading_one_eq_top F V (isQuasicoherentPieces_of_isQuasicoherent F) hV)
-        (localDegreeOne V m₀).property fun z hz => ?_)
+        (localDegreeOne V m₀).2 fun z hz => ?_)
     obtain ⟨m, hmz⟩ := exists_localDegreeOne_eq V hz
     subst hmz
     exact (chartHomEquiv_sectionChartMap_localDegreeOne V hV q e σ hσ α hα hm₀ m).trans
       (chartHomEquiv_sectionChartMap_localDegreeOne V hV q e σ' hσ' α' hα' hm₀ m).symm
   have hmap := Stacks.AlgebraicGeometry.ProjF1DegreeOneChart.eq_of_chartHomEquiv_eq
     ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-    (localDegreeOne V m₀).property Nat.one_pos _ _ hchart
+    (localDegreeOne V m₀).2 Nat.one_pos _ _ hchart
   exact (cancel_mono (bundlePresentationIso F).inv).mp
     ((sectionChartMap_comp_chart V σ hσ hV).trans
       ((congrArg (fun k : V.toScheme ⟶ AlgebraicGeometry.Proj ((schemeSheafGradedAlgebra F
@@ -390,14 +393,13 @@ public theorem eq_of_classifies_tautologicalDatum (σ σ' : X ⟶ projectiveBund
   have : Epi Q.q := Q.epi
   obtain ⟨α, hα⟩ := h
   obtain ⟨α', hα'⟩ := h'
-  have hcov : TopologicalSpace.IsOpenCover (fun Vt : TrivAffineOpens Q.L => Vt.val.val) :=
+  have hcov : TopologicalSpace.IsOpenCover (fun Vt : TrivAffineOpens Q.L => Vt.1.1) :=
     top_le_iff.mp fun x _ => by
       obtain ⟨Vt, hxV, -⟩ := exists_trivAffineOpen_mem_le (L := Q.L) (U := ⊤) (x := x) trivial
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨Vt, hxV⟩
   refine Scheme.Cover.hom_ext
-    (X.openCoverOfIsOpenCover (fun Vt : TrivAffineOpens Q.L => Vt.val.val) hcov) σ σ' fun Vt => ?_
-  exact ι_comp_eq_of_classifies Vt.val.val Vt.val.property Q.q Vt.property.some σ hσ α hα σ' hσ'
-    α' hα'
+    (X.openCoverOfIsOpenCover (fun Vt : TrivAffineOpens Q.L => Vt.1.1) hcov) σ σ' fun Vt => ?_
+  exact ι_comp_eq_of_classifies Vt.1.1 Vt.1.2 Q.q Vt.2.some σ hσ α hα σ' hσ' α' hα'
 
 /-- **The tautological datum of the projective bundle is universal.** Both fields are
 proved: `exists_classifies_tautologicalDatum` and `eq_of_classifies_tautologicalDatum`. With this
@@ -432,7 +434,7 @@ public theorem projectiveBundleSectionsEquiv_apply
     (σ : { σ : X ⟶ projectiveBundle X F // σ ≫ projectiveBundleToBase X F = 𝟙 X }) :
     projectiveBundleSectionsEquiv σ =
       Quotient.mk (Stacks.Divisors.invertibleQuotientSetoid X F)
-        ((tautologicalDatum F).pullbackQuotient σ.val σ.property) :=
+        ((tautologicalDatum F).pullbackQuotient σ.1 σ.2) :=
   rfl
 
 end Uniqueness

@@ -96,8 +96,8 @@ theorem cechι_cechModEquivOfEq {s t w : Finset (Fin r)} (h : s = t) (h' : t ⊆
 
 /-- Erasing an element from a `(p+1)`-element set of indices leaves a `p`-element set. -/
 theorem card_erase_of_card_succ {p : ℕ} (T : {t : Finset (Fin r) // t.card = p + 1})
-    {k : Fin r} (hk : k ∈ T.val) : (T.val.erase k).card = p := by
-  rw [Finset.card_erase_of_mem hk, T.property, Nat.add_sub_cancel]
+    {k : Fin r} (hk : k ∈ T.1) : (T.1.erase k).card = p := by
+  rw [Finset.card_erase_of_mem hk, T.2, Nat.add_sub_cancel]
 
 /-- The component at a `(p+1)`-element set `T` of the differential of `x` in the extended
 alternating Čech complex is the sum, over the elements `k` of `T`, of the transition map applied
@@ -105,57 +105,57 @@ to the component of `x` at `T \ {k}`, with the Čech sign of `k` in `T`. -/
 theorem cechComponent_cechD (p : ℕ) (x : Cech.cechTerm f (M : Type _) p)
     (T : {t : Finset (Fin r) // t.card = p + 1}) :
     cechComponent f M (p + 1) T (Cech.cechD f (M : Type _) p x) =
-      ∑ k ∈ T.val.attach, Cech.cechSign T.val k.val •
-        Cech.cechι f (M : Type _) (Finset.erase_subset k.val T.val)
-          (cechComponent f M p ⟨T.val.erase k.val, card_erase_of_card_succ T k.property⟩ x) := by
+      ∑ k ∈ T.1.attach, Cech.cechSign T.1 k.1 •
+        Cech.cechι f (M : Type _) (Finset.erase_subset k.1 T.1)
+          (cechComponent f M p ⟨T.1.erase k.1, card_erase_of_card_succ T k.2⟩ x) := by
   induction x using DirectSum.induction_on with
   | zero => simp only [map_zero, zsmul_zero, Finset.sum_const_zero]
   | of s y =>
       rw [← DirectSum.lof_eq_of A, Cech.cechD_lof, map_sum]
       simp only [map_zsmul]
-      by_cases hsub : s.val ⊆ T.val
-      · have hne : s.val ≠ T.val := fun h => by
-          have := s.property; rw [h, T.property] at this; omega
+      by_cases hsub : s.1 ⊆ T.1
+      · have hne : s.1 ≠ T.1 := fun h => by
+          have := s.2; rw [h, T.2] at this; omega
         obtain ⟨k₀, hk₀T, hk₀s⟩ := Finset.exists_of_ssubset (lt_of_le_of_ne hsub hne)
-        have hins : insert k₀ s.val = T.val :=
+        have hins : insert k₀ s.1 = T.1 :=
           Finset.eq_of_subset_of_card_le (Finset.insert_subset hk₀T hsub)
-            (by rw [Finset.card_insert_of_notMem hk₀s, s.property, T.property])
-        have hers : T.val.erase k₀ = s.val := by
+            (by rw [Finset.card_insert_of_notMem hk₀s, s.2, T.2])
+        have hers : T.1.erase k₀ = s.1 := by
           rw [← hins, Finset.erase_insert hk₀s]
         rw [Finset.sum_eq_single_of_mem (⟨k₀, by simpa using hk₀s⟩ :
-            {i // i ∈ s.valᶜ}) (Finset.mem_attach _ _) ?_,
-          Finset.sum_eq_single_of_mem (⟨k₀, hk₀T⟩ : {i // i ∈ T.val})
+            {i // i ∈ s.1ᶜ}) (Finset.mem_attach _ _) ?_,
+          Finset.sum_eq_single_of_mem (⟨k₀, hk₀T⟩ : {i // i ∈ T.1})
             (Finset.mem_attach _ _) ?_]
-        · have hsign : Cech.cechSign s.val k₀ = Cech.cechSign T.val k₀ := by
-            rw [← hers]; exact Cech.cechSign_erase T.val k₀
+        · have hsign : Cech.cechSign s.1 k₀ = Cech.cechSign T.1 k₀ := by
+            rw [← hers]; exact Cech.cechSign_erase T.1 k₀
           rw [cechComponent_lof_of_eq f M _ _ hins, cechComponent_lof_of_eq f M _ _ hers.symm,
             Cech.cechι_cechι, Cech.cechι_cechι, hsign]
         · intro b _ hb
-          have hbne : s.val ≠ T.val.erase b.val := by
+          have hbne : s.1 ≠ T.1.erase b.1 := by
             intro hbs
             refine hb (Subtype.ext ?_)
-            have hk₀ : k₀ ∉ T.val.erase b.val := hbs ▸ hk₀s
+            have hk₀ : k₀ ∉ T.1.erase b.1 := hbs ▸ hk₀s
             by_contra hne2
             exact hk₀ (Finset.mem_erase.2 ⟨fun h => hne2 h.symm, hk₀T⟩)
           rw [cechComponent_lof_of_ne f M _ _ hbne, map_zero, zsmul_zero]
         · intro b _ hb
-          have hb' : b.val ∉ s.val := Finset.mem_compl.1 b.property
-          have hbne : insert b.val s.val ≠ T.val := by
+          have hb' : b.1 ∉ s.1 := Finset.mem_compl.1 b.2
+          have hbne : insert b.1 s.1 ≠ T.1 := by
             intro hbT
             refine hb (Subtype.ext ?_)
-            have hmem : k₀ ∈ insert b.val s.val := hbT ▸ hk₀T
+            have hmem : k₀ ∈ insert b.1 s.1 := hbT ▸ hk₀T
             rcases Finset.mem_insert.1 hmem with h | h
             · exact h.symm
             · exact absurd h hk₀s
           rw [cechComponent_lof_of_ne f M _ _ hbne, zsmul_zero]
       · rw [Finset.sum_eq_zero, Finset.sum_eq_zero]
         · intro k _
-          have hbne : s.val ≠ T.val.erase k.val := fun hs =>
-            hsub (hs ▸ Finset.erase_subset k.val T.val)
+          have hbne : s.1 ≠ T.1.erase k.1 := fun hs =>
+            hsub (hs ▸ Finset.erase_subset k.1 T.1)
           rw [cechComponent_lof_of_ne f M _ _ hbne, map_zero, zsmul_zero]
         · intro i _
-          have hbne : insert i.val s.val ≠ T.val := fun hi =>
-            hsub (hi ▸ Finset.subset_insert i.val s.val)
+          have hbne : insert i.1 s.1 ≠ T.1 := fun hi =>
+            hsub (hi ▸ Finset.subset_insert i.1 s.1)
           rw [cechComponent_lof_of_ne f M _ _ hbne, zsmul_zero]
   | add x y hx hy => simp only [map_add, hx, hy, zsmul_add, Finset.sum_add_distrib]
 
@@ -165,13 +165,13 @@ theorem cechComponent_cechD (p : ℕ) (x : Cech.cechTerm f (M : Type _) p)
 increasing. -/
 private theorem strictMono_down_ordIndex {p : ℕ}
     (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p) :
-    StrictMono (fun k => (σ.val k).down) := fun a b hab => by
-  simpa using σ.property hab
+    StrictMono (fun k => (σ.1 k).down) := fun a b hab => by
+  simpa using σ.2 hab
 
 /-- The set of indices of a strictly increasing tuple has the expected cardinality. -/
 theorem card_cechTupleIndices_ordIndex {p : ℕ}
     (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p) :
-    (cechTupleIndices ULift.down σ.val).card = p + 1 := by
+    (cechTupleIndices ULift.down σ.1).card = p + 1 := by
   rw [cechTupleIndices, Finset.card_image_of_injective _ (strictMono_down_ordIndex σ).injective,
     Finset.card_univ, Fintype.card_fin]
 
@@ -179,29 +179,28 @@ theorem card_cechTupleIndices_ordIndex {p : ℕ}
 to the set of its entries, a set to the increasing enumeration of its elements. -/
 def ordIndexEquiv (p : ℕ) :
     CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p ≃ {t : Finset (Fin r) // t.card = p + 1} where
-  toFun σ := ⟨cechTupleIndices ULift.down σ.val, card_cechTupleIndices_ordIndex σ⟩
-  invFun t := ⟨fun k => ULift.up (t.val.orderEmbOfFin t.property k), fun a b hab => by
-    simpa using (t.val.orderEmbOfFin t.property).strictMono hab⟩
-  left_inv σ := Subtype.ext <| funext fun k => ULift.ext <|
-    congrFun (Finset.orderEmbOfFin_unique (s := cechTupleIndices ULift.down σ.val)
-      (card_cechTupleIndices_ordIndex σ) (f := fun k => (σ.val k).down)
-      (fun x => (mem_cechTupleIndices ULift.down σ.val _).2 ⟨x, rfl⟩)
-      (fun a b hab => by simpa using σ.property hab)).symm k
+  toFun σ := ⟨cechTupleIndices ULift.down σ.1, card_cechTupleIndices_ordIndex σ⟩
+  invFun t := ⟨fun k => ULift.up (t.1.orderEmbOfFin t.2 k), fun a b hab => by
+    simpa using (t.1.orderEmbOfFin t.2).strictMono hab⟩
+  left_inv σ := Subtype.ext <| funext fun k => ULift.ext _ _ <|
+    congrFun (Finset.orderEmbOfFin_unique (s := cechTupleIndices ULift.down σ.1)
+      (card_cechTupleIndices_ordIndex σ) (f := fun k => (σ.1 k).down)
+      (fun x => (mem_cechTupleIndices ULift.down σ.1 _).2 ⟨x, rfl⟩)
+      (fun a b hab => by simpa using σ.2 hab)).symm k
   right_inv t := by
     apply Subtype.ext
     apply Finset.coe_injective
-    change ((Finset.image (fun k => t.val.orderEmbOfFin t.property k) Finset.univ : Finset
-        (Fin r)) :
-      Set (Fin r)) = (t.val : Set (Fin r))
+    change ((Finset.image (fun k => t.1.orderEmbOfFin t.2 k) Finset.univ : Finset (Fin r)) :
+      Set (Fin r)) = (t.1 : Set (Fin r))
     rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]
-    exact Finset.range_orderEmbOfFin t.val t.property
+    exact Finset.range_orderEmbOfFin t.1 t.2
 
 /-- Omitting the `j`-th entry of a strictly increasing tuple erases the `j`-th smallest index
 from its set of indices. -/
 theorem cechTupleIndices_omit {p : ℕ} (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) (p + 1))
     (j : Fin (p + 2)) :
-    cechTupleIndices ULift.down (σ.val ∘ j.succAbove) =
-      (cechTupleIndices ULift.down σ.val).erase (σ.val j).down := by
+    cechTupleIndices ULift.down (σ.1 ∘ j.succAbove) =
+      (cechTupleIndices ULift.down σ.1).erase (σ.1 j).down := by
   have hinj := (strictMono_down_ordIndex σ).injective
   ext a
   simp only [cechTupleIndices, Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_erase,
@@ -217,10 +216,10 @@ theorem cechTupleIndices_omit {p : ℕ} (σ : CechCochains.OrdIndex (I := ULift.
 `(-1)^j`. -/
 theorem cechSign_ordIndex {p : ℕ} (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p)
     (j : Fin (p + 1)) :
-    Cech.cechSign (cechTupleIndices ULift.down σ.val) (σ.val j).down = (-1 : ℤ) ^ (j : ℕ) := by
+    Cech.cechSign (cechTupleIndices ULift.down σ.1) (σ.1 j).down = (-1 : ℤ) ^ (j : ℕ) := by
   have hmono := strictMono_down_ordIndex σ
-  have hfilter : (cechTupleIndices ULift.down σ.val).filter (· < (σ.val j).down) =
-      Finset.image (fun k => (σ.val k).down) (Finset.univ.filter (fun i => i < j)) := by
+  have hfilter : (cechTupleIndices ULift.down σ.1).filter (· < (σ.1 j).down) =
+      Finset.image (fun k => (σ.1 k).down) (Finset.univ.filter (fun i => i < j)) := by
     ext a
     simp only [cechTupleIndices, Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and]
     constructor
@@ -238,8 +237,8 @@ theorem cechSign_ordIndex {p : ℕ} (σ : CechCochains.OrdIndex (I := ULift.{u} 
 /-- Two components at index sets that are equal, followed by transition maps into a common set,
 agree. -/
 theorem cechι_cechComponent_congr (q : ℕ)
-    {t t' : {t : Finset (Fin r) // t.card = q}} (h : t.val = t'.val)
-    {w : Finset (Fin r)} (hw : t.val ⊆ w) (hw' : t'.val ⊆ w)
+    {t t' : {t : Finset (Fin r) // t.card = q}} (h : t.1 = t'.1)
+    {w : Finset (Fin r)} (hw : t.1 ⊆ w) (hw' : t'.1 ⊆ w)
     (x : Cech.cechTerm f (M : Type _) q) :
     Cech.cechι f (M : Type _) hw (cechComponent f M q t x) =
       Cech.cechι f (M : Type _) hw' (cechComponent f M q t' x) := by
@@ -250,9 +249,9 @@ theorem cechι_cechComponent_congr (q : ℕ)
 indices of the tuple. -/
 theorem ordIndexEquiv_omit_subset {p : ℕ}
     (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) (p + 1)) (j : Fin (p + 2)) :
-    (ordIndexEquiv p ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩).val ⊆
-      (ordIndexEquiv (p + 1) σ).val :=
-  cechTupleIndices_comp_subset ULift.down σ.val j.succAbove
+    (ordIndexEquiv p ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩).1 ⊆
+      (ordIndexEquiv (p + 1) σ).1 :=
+  cechTupleIndices_comp_subset ULift.down σ.1 j.succAbove
 
 /-- The component of the differential of the extended alternating Čech complex at the set of
 indices of a strictly increasing tuple `σ` is the alternating sum, over the positions `j`, of the
@@ -262,24 +261,24 @@ theorem cechComponent_cechD_ordIndexEquiv (p : ℕ) (x : Cech.cechTerm f (M : Ty
     cechComponent f M (p + 2) (ordIndexEquiv (p + 1) σ) (Cech.cechD f (M : Type _) (p + 1) x) =
       ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
         Cech.cechι f (M : Type _) (ordIndexEquiv_omit_subset σ j)
-          (cechComponent f M (p + 1) (ordIndexEquiv p ⟨σ.val ∘ j.succAbove,
-            CechCochains.strictMono_omit σ.property j⟩) x) := by
-  have hmem : ∀ j : Fin (p + 2), (σ.val j).down ∈ (ordIndexEquiv (p + 1) σ).val := fun j =>
-    (mem_cechTupleIndices ULift.down σ.val _).2 ⟨j, rfl⟩
+          (cechComponent f M (p + 1) (ordIndexEquiv p ⟨σ.1 ∘ j.succAbove,
+            CechCochains.strictMono_omit σ.2 j⟩) x) := by
+  have hmem : ∀ j : Fin (p + 2), (σ.1 j).down ∈ (ordIndexEquiv (p + 1) σ).1 := fun j =>
+    (mem_cechTupleIndices ULift.down σ.1 _).2 ⟨j, rfl⟩
   refine (cechComponent_cechD f M (p + 1) x (ordIndexEquiv (p + 1) σ)).trans
-    (Finset.sum_bij (fun (j : Fin (p + 2)) _ => (⟨(σ.val j).down, hmem j⟩ :
-      {a // a ∈ (ordIndexEquiv (p + 1) σ).val})) (fun j _ => Finset.mem_attach _ _)
+    (Finset.sum_bij (fun (j : Fin (p + 2)) _ => (⟨(σ.1 j).down, hmem j⟩ :
+      {a // a ∈ (ordIndexEquiv (p + 1) σ).1})) (fun j _ => Finset.mem_attach _ _)
       (fun j₁ _ j₂ _ h => ?_) (fun b _ => ?_) (fun j _ => ?_)).symm
   · exact (strictMono_down_ordIndex σ).injective (congrArg Subtype.val h)
-  · obtain ⟨j, hj⟩ := (mem_cechTupleIndices ULift.down σ.val b.val).1 b.property
+  · obtain ⟨j, hj⟩ := (mem_cechTupleIndices ULift.down σ.1 b.1).1 b.2
     exact ⟨j, Finset.mem_univ _, Subtype.ext hj⟩
   · have key := cechι_cechComponent_congr f M (p + 1)
-      (t := ordIndexEquiv p ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩)
-      (t' := ⟨(ordIndexEquiv (p + 1) σ).val.erase (σ.val j).down,
+      (t := ordIndexEquiv p ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩)
+      (t' := ⟨(ordIndexEquiv (p + 1) σ).1.erase (σ.1 j).down,
         card_erase_of_card_succ (ordIndexEquiv (p + 1) σ) (hmem j)⟩)
       (cechTupleIndices_omit σ j) (ordIndexEquiv_omit_subset σ j)
       (Finset.erase_subset _ _) x
-    exact congrArg₂ (fun (z : ℤ) (y : Cech.cechMod f (M : Type _) (ordIndexEquiv (p + 1) σ).val) =>
+    exact congrArg₂ (fun (z : ℤ) (y : Cech.cechMod f (M : Type _) (ordIndexEquiv (p + 1) σ).1) =>
       z • y) (cechSign_ordIndex σ j).symm key
 
 /-! ### The ordered Čech complex of the standard covering -/
@@ -296,15 +295,15 @@ def ordCochainToCechTerm (p : ℕ) (s : (orderedCechStandard f M).X p) :
     Cech.cechTerm f (M : Type _) (p + 1) :=
   ∑ σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p,
     DirectSum.lof A {t : Finset (Fin r) // t.card = p + 1}
-        (fun t => Cech.cechMod f (M : Type _) t.val) (ordIndexEquiv p σ)
-      (cechStandardTupleSectionsEquiv f M σ.val (s σ))
+        (fun t => Cech.cechMod f (M : Type _) t.1) (ordIndexEquiv p σ)
+      (cechStandardTupleSectionsEquiv f M σ.1 (s σ))
 
 /-- The component of the comparison at the set of indices of a tuple is the value of the cochain
 at that tuple. -/
 theorem cechComponent_ordCochainToCechTerm (p : ℕ) (s : (orderedCechStandard f M).X p)
     (σ₀ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) p) :
     cechComponent f M (p + 1) (ordIndexEquiv p σ₀) (ordCochainToCechTerm f M p s) =
-      cechStandardTupleSectionsEquiv f M σ₀.val (s σ₀) :=
+      cechStandardTupleSectionsEquiv f M σ₀.1 (s σ₀) :=
   (map_sum (cechComponent f M (p + 1) (ordIndexEquiv p σ₀)) _ Finset.univ).trans
     ((Finset.sum_eq_single_of_mem σ₀ (Finset.mem_univ _) (fun _ _ hτ =>
       cechComponent_lof_of_ne f M _ _
@@ -318,24 +317,24 @@ def ordCochainEquivCechTerm (p : ℕ) :
     ((orderedCechStandard f M).X p) ≃+ Cech.cechTerm f (M : Type _) (p + 1) :=
   AddEquiv.mk'
     { toFun := ordCochainToCechTerm f M p
-      invFun := fun x σ => (cechStandardTupleSectionsEquiv f M σ.val).symm
+      invFun := fun x σ => (cechStandardTupleSectionsEquiv f M σ.1).symm
         (cechComponent f M (p + 1) (ordIndexEquiv p σ) x)
       left_inv := fun s => by
         funext σ
-        exact (congrArg (cechStandardTupleSectionsEquiv f M σ.val).symm
+        exact (congrArg (cechStandardTupleSectionsEquiv f M σ.1).symm
             (cechComponent_ordCochainToCechTerm f M p s σ)).trans
-          ((cechStandardTupleSectionsEquiv f M σ.val).symm_apply_apply (s σ))
+          ((cechStandardTupleSectionsEquiv f M σ.1).symm_apply_apply (s σ))
       right_inv := fun x => by
         refine DirectSum.ext fun t => ?_
         obtain ⟨σ, rfl⟩ : ∃ σ, ordIndexEquiv p σ = t :=
           ⟨(ordIndexEquiv p).symm t, (ordIndexEquiv p).apply_symm_apply t⟩
         exact (cechComponent_ordCochainToCechTerm f M p _ σ).trans
-          ((cechStandardTupleSectionsEquiv f M σ.val).apply_symm_apply _) }
+          ((cechStandardTupleSectionsEquiv f M σ.1).apply_symm_apply _) }
     (fun s t => by
       refine Eq.trans (Finset.sum_congr rfl fun σ _ => ?_) Finset.sum_add_distrib
       exact (congrArg (DirectSum.lof A {t : Finset (Fin r) // t.card = p + 1}
-          (fun t => Cech.cechMod f (M : Type _) t.val) (ordIndexEquiv p σ))
-        (map_add (cechStandardTupleSectionsEquiv f M σ.val) (s σ) (t σ))).trans
+          (fun t => Cech.cechMod f (M : Type _) t.1) (ordIndexEquiv p σ))
+        (map_add (cechStandardTupleSectionsEquiv f M σ.1) (s σ) (t σ))).trans
         (map_add _ _ _))
 
 /-! ### The comparison is compatible with the differentials -/
@@ -344,24 +343,24 @@ def ordCochainEquivCechTerm (p : ℕ) :
 with the Čech localizations, is the alternating sum of the transition maps. -/
 theorem cechStandardTupleSectionsEquiv_ordD (p : ℕ) (s : (orderedCechStandard f M).X p)
     (σ : CechCochains.OrdIndex (I := ULift.{u} (Fin r)) (p + 1)) :
-    cechStandardTupleSectionsEquiv f M σ.val
+    cechStandardTupleSectionsEquiv f M σ.1
         (CechCochains.ordD (cechStandardOpen f) (associatedAbPresheaf M) p s σ) =
       ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
-        Cech.cechι f (M : Type _) (cechTupleIndices_comp_subset ULift.down σ.val j.succAbove)
-          (cechStandardTupleSectionsEquiv f M (σ.val ∘ j.succAbove)
-            (s ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩)) := by
+        Cech.cechι f (M : Type _) (cechTupleIndices_comp_subset ULift.down σ.1 j.succAbove)
+          (cechStandardTupleSectionsEquiv f M (σ.1 ∘ j.succAbove)
+            (s ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩)) := by
   have hd : CechCochains.ordD (cechStandardOpen f) (associatedAbPresheaf M) p s σ =
       ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
         CechCochains.restr (associatedAbPresheaf M)
-          (CechCochains.inter_le_omit (cechStandardOpen f) σ.val j)
-          (s ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩) := rfl
-  refine (congrArg (cechStandardTupleSectionsEquiv f M σ.val) hd).trans ?_
-  refine (map_sum (cechStandardTupleSectionsEquiv f M σ.val) _ Finset.univ).trans ?_
+          (CechCochains.inter_le_omit (cechStandardOpen f) σ.1 j)
+          (s ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩) := rfl
+  refine (congrArg (cechStandardTupleSectionsEquiv f M σ.1) hd).trans ?_
+  refine (map_sum (cechStandardTupleSectionsEquiv f M σ.1) _ Finset.univ).trans ?_
   refine Finset.sum_congr rfl fun j _ => ?_
-  refine (map_zsmul (cechStandardTupleSectionsEquiv f M σ.val) _ _).trans ?_
+  refine (map_zsmul (cechStandardTupleSectionsEquiv f M σ.1) _ _).trans ?_
   exact congrArg (fun z => ((-1 : ℤ) ^ (j : ℕ)) • z)
     (cechTupleSectionsEquiv_restrict f ULift.down M (cechStandardOpen_eq_basicOpen f)
-      (cechTupleIndices_comp_subset ULift.down σ.val j.succAbove) _)
+      (cechTupleIndices_comp_subset ULift.down σ.1 j.succAbove) _)
 
 /-- The degreewise comparison `Stacks.LocalCohomology.ordCochainToCechTerm` commutes with the
 Čech differential of the covering and the differential of the extended alternating Čech
@@ -379,7 +378,7 @@ theorem ordCochainToCechTerm_ordD (p : ℕ) (s : (orderedCechStandard f M).X p) 
   exact congrArg (fun z => ((-1 : ℤ) ^ (j : ℕ)) •
       Cech.cechι f (M : Type _) (ordIndexEquiv_omit_subset σ j) z)
     (cechComponent_ordCochainToCechTerm f M p s
-      ⟨σ.val ∘ j.succAbove, CechCochains.strictMono_omit σ.property j⟩).symm
+      ⟨σ.1 ∘ j.succAbove, CechCochains.strictMono_omit σ.2 j⟩).symm
 
 
 /-! ### The comparison on cohomology -/

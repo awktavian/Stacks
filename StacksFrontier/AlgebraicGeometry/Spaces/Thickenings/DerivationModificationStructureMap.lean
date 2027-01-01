@@ -86,7 +86,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.obj)
+  {X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.1)
 
 /-- **A sectionwise family with values in the defining ideal of a first order thickening is a
 derivation with square zero values.**  The three equations — additivity, the Leibniz rule with
@@ -95,18 +95,18 @@ vanishing of the products of values is
 `AlgebraicGeometry.Space.mul_eq_zero_of_mem_definingIdealAt`, and it is the only place the first
 order hypothesis is used. -/
 noncomputable def ringSheafDerivationOfMemDefiningIdeal
-    (hZ : IsFirstOrderThickening B S hS X' Z.val)
-    {R : Sheaf (SmallEtale.topology B S hS X'.obj) CommRingCat.{u}}
+    (hZ : IsFirstOrderThickening B S hS X' Z.1)
+    {R : Sheaf (SmallEtale.topology B S hS X'.1) CommRingCat.{u}}
     (f : R ⟶ (smallEtaleRingedTopos B S hS X').O)
-    (d : ∀ U : (SmallEtale B S hS X'.obj)ᵒᵖ,
+    (d : ∀ U : (SmallEtale B S hS X'.1)ᵒᵖ,
       R.obj.obj U → (smallEtaleRingedTopos B S hS X').O.obj.obj U)
-    (hmem : ∀ (U : (SmallEtale B S hS X'.obj)ᵒᵖ) (x : R.obj.obj U),
+    (hmem : ∀ (U : (SmallEtale B S hS X'.1)ᵒᵖ) (x : R.obj.obj U),
       d U x ∈ definingIdealAt B S hS X' Z U)
-    (hadd : ∀ (U : (SmallEtale B S hS X'.obj)ᵒᵖ) (x y : R.obj.obj U),
+    (hadd : ∀ (U : (SmallEtale B S hS X'.1)ᵒᵖ) (x y : R.obj.obj U),
       d U (x + y) = d U x + d U y)
-    (hleib : ∀ (U : (SmallEtale B S hS X'.obj)ᵒᵖ) (x y : R.obj.obj U),
+    (hleib : ∀ (U : (SmallEtale B S hS X'.1)ᵒᵖ) (x y : R.obj.obj U),
       d U (x * y) = (f.hom.app U).hom x * d U y + (f.hom.app U).hom y * d U x)
-    (hnat : ∀ {U V : (SmallEtale B S hS X'.obj)ᵒᵖ} (h : U ⟶ V) (x : R.obj.obj U),
+    (hnat : ∀ {U V : (SmallEtale B S hS X'.1)ᵒᵖ} (h : U ⟶ V) (x : R.obj.obj U),
       (((smallEtaleRingedTopos B S hS X').O).obj.map h).hom (d U x) =
         d V ((R.obj.map h).hom x)) :
     Stacks.Sites.RingSheafDerivation f where
@@ -152,7 +152,7 @@ and the value of the derivation. -/
 theorem derivationModificationHom_fSharpInverseImage_apply
     (δ : Stacks.Sites.RingSheafDerivation
       (smallEtaleRingedToposHom B S hS a').fSharpInverseImage)
-    (U : (SmallEtale B S hS X'.obj)ᵒᵖ)
+    (U : (SmallEtale B S hS X'.1)ᵒᵖ)
     (x : ((inverseImageCommRingFunctor
       (smallEtaleRingedToposHom B S hS a').toToposHom).obj
         (smallEtaleRingedTopos B S hS Y').O).obj.obj U) :
@@ -182,15 +182,8 @@ modified structure map of [Stacks Project, Tag 04D0]. -/
 theorem derivationModificationHom_isLocallyRinged
     (δ : Stacks.Sites.RingSheafDerivation
       (smallEtaleRingedToposHom B S hS a').fSharpInverseImage) :
-    (derivationModificationHom B S hS a' δ).IsLocallyRinged := by
-  have : Limits.HasLimitsOfShape Limits.WalkingCospan
-      (Sheaf (smallEtaleRingedTopos B S hS X').J (Type u)) :=
-    Limits.HasFiniteLimits.out _
-  have : Limits.HasPullback (RingedSite.unitsιOf (smallEtaleRingedTopos B S hS X').O)
-      (RingedSite.forgetRingMap (derivationModificationHom B S hS a' δ).fSharpInverseImage) :=
-    Limits.HasLimitsOfShape.has_limit _
-  exact RingedToposHom.isLocallyRinged_add (X := smallEtaleRingedTopos B S hS X')
-    (Y := smallEtaleRingedTopos B S hS Y') (smallEtaleRingedToposHom B S hS a')
+    (derivationModificationHom B S hS a' δ).IsLocallyRinged :=
+  RingedToposHom.isLocallyRinged_add (smallEtaleRingedToposHom B S hS a')
     (smallEtaleRingedToposHom_isLocallyRinged B S hS a') δ
 
 end AlgebraicGeometry.Space

@@ -63,9 +63,9 @@ isomorphism with the spectrum, which carries the basic open of the spectrum to t
 locus. -/
 theorem notMem_primeIdealOf_iff_mem_basicOpen (x : V) (r : Γ(X, V)) :
     r ∉ (hV.primeIdealOf x).asIdeal ↔ (x : X) ∈ X.basicOpen r := by
-  change hV.primeIdealOf x ∈ PrimeSpectrum.basicOpen r ↔ _
+  show hV.primeIdealOf x ∈ PrimeSpectrum.basicOpen r ↔ _
   rw [← hV.fromSpec_preimage_basicOpen]
-  change hV.fromSpec (hV.primeIdealOf x) ∈ X.basicOpen r ↔ _
+  show hV.fromSpec (hV.primeIdealOf x) ∈ X.basicOpen r ↔ _
   rw [hV.fromSpec_primeIdealOf]
 
 include hV in

@@ -69,20 +69,11 @@ do not depend on the pin.  Nothing is registered.
 * [Stacks Project, Tag 0DLC](https://stacks.math.columbia.edu/tag/0DLC)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -153,7 +144,7 @@ theorem exists_specFppfOver_iso_of_isFieldObject {U : BigFppfOver B S hS}
   obtain ⟨k, hk, ⟨e⟩⟩ := hU
   let := hk
   have hk' : B.Contains (Spec (CommRingCat.of k)) :=
-    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact e.inv) U.left.property
+    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact e.inv) U.left.2
   exact ⟨k, hk, hk', ObjectProperty.homMk e.inv ≫ U.hom,
     ⟨Over.isoMk (B.inclusion.preimageIso e.symm) (B.inclusion.map_injective (by
       rw [Functor.map_comp, Functor.preimageIso_hom, Functor.map_preimage]
@@ -171,7 +162,7 @@ theorem exists_eq_specFppfOverMap {A k : Type u} [CommRing A] [CommRing k]
   have hleft : (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap A k))) :
       B.obj hk ⟶ B.obj hA) = h.left := by
     refine ObjectProperty.hom_ext _ ?_
-    change Spec.map (CommRingCat.ofHom φ) = h.left.hom
+    show Spec.map (CommRingCat.ofHom φ) = h.left.hom
     rw [show CommRingCat.ofHom φ = Spec.preimage h.left.hom from rfl, Spec.map_preimage]
   exact ⟨φ, hleft ▸ Over.w h, Over.OverMorphism.ext hleft⟩
 
@@ -246,7 +237,7 @@ theorem fibreBetti_eq_zero_iff_isZero_homology {A k : Type u} [CommRing A] [Fiel
     have := (hP.finiteFree j).1
     exact module_finite_extendScalars g (P.X j)
   have := module_finite_homology_of_field K j
-  change Module.finrank k (K.homology j) = 0 ↔ _
+  show Module.finrank k (K.homology j) = 0 ↔ _
   rw [Module.finrank_zero_iff]
   exact ⟨fun _ => ModuleCat.isZero_of_subsingleton _, ModuleCat.subsingleton_of_isZero⟩
 
@@ -460,7 +451,7 @@ theorem hasNoNegativeDualExt_comp_chart_iff (L : derivedModules B S hS Y)
   have hq : Φ.hom ≫ (T.hom ≫ φ) =
       schemeSpaceMap (specFppfOverMap B S hS hA gA hk gk w') ≫ φ := by
     refine ObjectProperty.hom_ext _ ?_
-    change yoneda.map σ.hom ≫ schemesOverHom T ≫ φ.hom =
+    show yoneda.map σ.hom ≫ schemesOverHom T ≫ φ.hom =
       yoneda.map (specFppfOverMap B S hS hA gA hk gk w') ≫ φ.hom
     rw [hh, yoneda.map_comp, ht]
     exact (Category.assoc _ _ _).symm
@@ -484,7 +475,7 @@ pseudo-coherent `L`, there is an open set of points of `Spec(A)` through which a
 `T` over `Spec(A)` with values in a field passes exactly when the condition holds at
 `T ⟶ Spec(A) ⟶ Y`. -/
 theorem exists_isOpen_chart_hasNoNegativeDualExt_iff (L : derivedModules B S hS Y)
-    (hL : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent L)
+    (hL : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent L)
     {A : Type u} [CommRing A] (hA : B.Contains (Spec (CommRingCat.of A)))
     (gA : B.obj hA ⟶ B.obj hS) (φ : schemeSpace (specFppfOver B S hS hA gA) ⟶ Y)
     (hφ : IsEtale B S hS φ.hom) :
@@ -516,12 +507,12 @@ is modelled by a complex of vector spaces: by
 `AlgebraicGeometry.Space.hasNoNegativeDualExt_comp_chart_iff` each condition is the vanishing of
 its derived fibre Betti numbers in positive degrees at a prime of `k`, and `k` has one prime. -/
 theorem hasNoNegativeDualExt_iff_of_hom (L : derivedModules B S hS Y)
-    (hL : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent L) {T₁ T₀ : SchemesOver Y}
+    (hL : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent L) {T₁ T₀ : SchemesOver Y}
     (g : T₁ ⟶ T₀) (hT₁ : Stack.IsFieldObject B S hS T₁.left)
     (hT₀ : Stack.IsFieldObject B S hS T₀.left) :
     HasNoNegativeDualExt L T₀.hom ↔ HasNoNegativeDualExt L T₁.hom := by
   let M := ((smallEtaleDerivedPullbackData B S hS).pull T₀.hom).obj L
-  have hM : (smallEtaleRingedSite B S hS _ ((schemeSpaceFunctor B S hS).obj T₀.left).property
+  have hM : (smallEtaleRingedSite B S hS _ ((schemeSpaceFunctor B S hS).obj T₀.left).2
       ).IsPseudoCoherent M := isPseudoCoherent_smallEtaleDerivedModulePullback T₀.hom L hL
   obtain ⟨k₀, _, hk₀, gk₀, ⟨σ₀⟩⟩ := exists_specFppfOver_iso_of_isFieldObject hT₀
   let Φ₀ := (schemeSpaceFunctor B S hS).mapIso σ₀
@@ -543,11 +534,11 @@ theorem hasNoNegativeDualExt_iff_of_hom (L : derivedModules B S hS Y)
     hT₁ w₁
   have e₀ : HasNoNegativeDualExt L T₀.hom ↔ HasNoNegativeDualExt M (T₀'.hom ≫ Φ₀.hom) := by
     rw [hasNoNegativeDualExt_iff_of_iso L Φ₀ rfl, hasNoNegativeDualExt_comp_iff]
-    change _ ↔ HasNoNegativeDualExt M (𝟙 _ ≫ Φ₀.hom)
+    show _ ↔ HasNoNegativeDualExt M (𝟙 _ ≫ Φ₀.hom)
     rw [Category.id_comp]
   have e₁' : HasNoNegativeDualExt L T₁.hom ↔ HasNoNegativeDualExt M (T₁'.hom ≫ Φ₀.hom) := by
     rw [← CostructuredArrow.w g, hasNoNegativeDualExt_comp_iff]
-    change _ ↔ HasNoNegativeDualExt M (((schemeSpaceFunctor B S hS).map g.left ≫ Φ₀.inv) ≫
+    show _ ↔ HasNoNegativeDualExt M (((schemeSpaceFunctor B S hS).map g.left ≫ Φ₀.inv) ≫
       Φ₀.hom)
     rw [Category.assoc, Φ₀.inv_hom_id, Category.comp_id]
   have hpt : pointsToScheme B S hS (specFppfOver B S hS hk₀ gk₀)
@@ -578,9 +569,9 @@ extensions (`AlgebraicGeometry.Space.hasNoNegativeDualExt_iff_of_hom`), and the 
 `Y` (`AlgebraicGeometry.Space.exists_openSubspace_forall_isFieldObject_iff`). -/
 theorem exists_openSubspace_hasNoNegativeDualExt_iff (Y : AlgebraicSpaces B S hS)
     (L : derivedModules B S hS Y)
-    (hL : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent L) :
-    ∃ W : OpenSubspaces B S hS Y.obj, ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left →
-      (testPoint T₀ ∈ W.val.obj (op T₀.left) ↔ HasNoNegativeDualExt L T₀.hom) :=
+    (hL : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent L) :
+    ∃ W : OpenSubspaces B S hS Y.1, ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left →
+      (testPoint T₀ ∈ W.1.obj (op T₀.left) ↔ HasNoNegativeDualExt L T₀.hom) :=
   exists_openSubspace_forall_isFieldObject_iff (fun T => HasNoNegativeDualExt L T.hom)
     (fun g hT₁ hT₀ => hasNoNegativeDualExt_iff_of_hom L hL g hT₁ hT₀)
     (fun hA gA φ hφ => exists_isOpen_chart_hasNoNegativeDualExt_iff L hL hA gA φ hφ)

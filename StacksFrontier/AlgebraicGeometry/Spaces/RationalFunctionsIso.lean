@@ -81,7 +81,7 @@ theorem equivalent_mapIso (e : X ≅ X') {f g : PartialMap B S hS hX Y}
   obtain ⟨W, hW, hWf, hWg, hfg⟩ := h
   refine ⟨W.preimage e.inv, isDenseOpenSubspace_preimage_inv hX' e hW,
     fun T y hy => hWf T hy, fun T y hy => hWg T hy, ?_⟩
-  change W.fromPreimage e.inv ≫ Subfunctor.homOfLe hWf ≫ f.hom =
+  show W.fromPreimage e.inv ≫ Subfunctor.homOfLe hWf ≫ f.hom =
     W.fromPreimage e.inv ≫ Subfunctor.homOfLe hWg ≫ g.hom
   rw [hfg]
 
@@ -206,9 +206,9 @@ theorem evalSiteRingHom_rationalFunctionsMapIso (e : X ≅ X') {W : BigFppfOver 
   obtain ⟨j, hj⟩ := hm f.domain f.dense_open_domain
   have hrange : Subfunctor.range (m ≫ e.hom) ≤ f.domain.preimage e.inv := by
     rintro T - ⟨t, rfl⟩
-    change e.inv.app T (e.hom.app T (m.app T t)) ∈ f.domain.obj T
+    show e.inv.app T (e.hom.app T (m.app T t)) ∈ f.domain.obj T
     rw [← hj]
-    simp
+    simpa using (j.app T t).2
   rw [rationalFunctionsMapIso_apply, RationalMap.mapIso_toRationalMap,
     evalSiteRingHom_eq B S hS hX' hm' (f.mapIso hX' e) (Subfunctor.lift (m ≫ e.hom) hrange)
       (Subfunctor.lift_ι _ _),
@@ -216,10 +216,10 @@ theorem evalSiteRingHom_rationalFunctionsMapIso (e : X ≅ X') {W : BigFppfOver 
   congr 2
   refine NatTrans.ext (funext fun T => ?_)
   ext t
-  change f.hom.app T _ = f.hom.app T _
+  show f.hom.app T _ = f.hom.app T _
   congr 1
   refine Subtype.ext ?_
-  change e.inv.app T (e.hom.app T (m.app T t)) = (j.app T t).val
+  show e.inv.app T (e.hom.app T (m.app T t)) = (j.app T t).1
   rw [← hj]
   simp
 
@@ -227,14 +227,14 @@ theorem evalSiteRingHom_rationalFunctionsMapIso (e : X ≅ X') {W : BigFppfOver 
 `c : U → X` whose scheme is affine, reduced and locally Noetherian, the pullback of `e_* f` to
 `Q(Γ(U, 𝒪_U))` along `e ∘ c` is the pullback of `f` along `c`. -/
 theorem rationalFunctionsToTotalFractionRing_rationalFunctionsMapIso (e : X ≅ X')
-    (U : BigFppfOver B S hS) [IsAffine U.left.obj] [IsReduced U.left.obj]
-    [IsLocallyNoetherian U.left.obj] (c : yoneda.obj U ⟶ X) (hc : IsEtale B S hS c)
+    (U : BigFppfOver B S hS) [IsAffine U.left.1] [IsReduced U.left.1]
+    [IsLocallyNoetherian U.left.1] (c : yoneda.obj U ⟶ X) (hc : IsEtale B S hS c)
     (c' : yoneda.obj U ⟶ X') (hc' : IsEtale B S hS c') (hcc' : c' = c ≫ e.hom)
     (x : rationalFunctions B S hS hX) :
     rationalFunctionsToTotalFractionRing B S hS hX' U c' hc' (rationalFunctionsMapIso hX' e x) =
       rationalFunctionsToTotalFractionRing B S hS hX U c hc x := by
   unfold rationalFunctionsToTotalFractionRing
-  exact congrArg (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.obj, ⊤)))).hom.hom
+  exact congrArg (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.1, ⊤)))).hom.hom
     (evalSiteRingHom_rationalFunctionsMapIso hX' e (by rw [hcc', Category.assoc])
       (factorsThroughDenseOpens_totalFractionObject B S hS hX U c hc) _ x)
 

@@ -51,8 +51,7 @@ private lemma mem_range_overPullback_map {B : Scheme.{u}} (X Y : Over B) (f : X 
   · rintro ⟨x, rfl⟩
     refine ⟨(pullback.fst X.hom g).base x, ?_⟩
     have h := congrArg (fun q => q.base x) (overPullback_map_left_fst g f)
-    simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_apply] at h
-    exact h.symm
+    simpa [Scheme.Hom.comp_base, TopCat.coe_comp] using h.symm
   · rintro ⟨x, hx⟩
     obtain ⟨z, hz₁, hz₂⟩ := Scheme.Pullback.exists_preimage_pullback x y hx
     let q := pullback.fst Y.hom g
@@ -79,7 +78,7 @@ private lemma mem_range_overPullback_map {B : Scheme.{u}} (X Y : Over B) (f : X 
           _ = pullback.snd f.left q ≫ pullback.fst Y.hom g := rfl
       · rw [Category.assoc, overPullback_map_left_snd, hφsnd]
     refine ⟨φ.base z, ?_⟩
-    change (φ ≫ ((Over.pullback g).map f).left).base z = y
+    show (φ ≫ ((Over.pullback g).map f).left).base z = y
     rw [hmap]
     exact hz₂
 
@@ -176,7 +175,7 @@ theorem exists_surjective_baseChange_of_surjective_limitBaseChange
           (Scheme.Hom.comp_apply _ _ _).symm
         _ = (pullback.fst Y₀.hom (S.map j.hom)).base y := by rw [pullbackSymmetry_hom_comp_snd]
     have hpair : Nonempty ((F k).obj j) := by
-      change Nonempty (pullback (C := Scheme) (pullback.snd (S.map j.hom) Y₀.hom) (t k))
+      show Nonempty (pullback (C := Scheme) (pullback.snd (S.map j.hom) Y₀.hom) (t k))
       obtain ⟨p, -, -⟩ := Scheme.Pullback.exists_preimage_pullback zG w (hzG.trans hw.symm)
       exact ⟨p⟩
     exact ⟨k, hpair⟩
@@ -212,7 +211,7 @@ theorem exists_surjective_baseChange_of_surjective_limitBaseChange
     have : MorphismProperty.IsStableUnderBaseChangeAlong (@IsAffineHom) (t k₀) :=
       ⟨fun pb hf => isAffineHom_isStableUnderBaseChange.of_isPullback pb hf⟩
     have h₀ : IsAffineHom (((Over.post S).map a).left) := by
-      change IsAffineHom (S.map a.left)
+      show IsAffineHom (S.map a.left)
       infer_instance
     have h₁ : IsAffineHom ((Over.pullback Y₀.hom).map ((Over.post S).map a)).left :=
       MorphismProperty.overPullbackMap (P := @IsAffineHom) Y₀.hom _ h₀
@@ -226,7 +225,7 @@ theorem exists_surjective_baseChange_of_surjective_limitBaseChange
       ⟨fun pb hf => isAffineHom_isStableUnderBaseChange.of_isPullback pb hf⟩
     have : CompactSpace (T k₀) := hT k₀
     have : IsAffineHom ((Over.post S).obj j).hom := by
-      change IsAffineHom (S.map j.hom)
+      show IsAffineHom (S.map j.hom)
       infer_instance
     have : IsAffineHom (G.obj j).hom := by
       dsimp [G]
@@ -254,7 +253,7 @@ theorem exists_surjective_baseChange_of_surjective_limitBaseChange
     let pLim := (pullback.fst cOver.pt.hom Y₀.hom).base zG
     let y₀ := cG.pt.hom.base zG
     have hlim : (c.π.app i₀).base pLim = Y₀.hom.base y₀ := by
-      change cOver.pt.hom ((pullback.fst cOver.pt.hom Y₀.hom).base zG) =
+      show cOver.pt.hom ((pullback.fst cOver.pt.hom Y₀.hom).base zG) =
         Y₀.hom ((pullback.snd cOver.pt.hom Y₀.hom).base zG)
       have h := congrArg (fun q => q zG)
         (pullback.condition : pullback.fst cOver.pt.hom Y₀.hom ≫ cOver.pt.hom =

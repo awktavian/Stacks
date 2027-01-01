@@ -137,11 +137,9 @@ variable (X : Scheme.{u})
 /-- **Restriction of sheaves of modules to the affine opens is additive.** It is
 `SheafOfModules.pushforward` along the identity of the restricted structure sheaf, which is
 computed objectwise on sections, so it preserves addition of morphisms on the nose. -/
-theorem Scheme.additive_affineOpensModuleRestriction :
+instance Scheme.additive_affineOpensModuleRestriction :
     X.affineOpensModuleRestriction.Additive where
   map_add := rfl
-
-attribute [local instance] AlgebraicGeometry.Scheme.additive_affineOpensModuleRestriction
 
 /-- **Restriction of sheaves of modules to the affine opens is an equivalence**, the underlying
 functor of `AlgebraicGeometry.Scheme.affineOpensModuleRestrictionEquivalence`. -/
@@ -150,22 +148,16 @@ theorem Scheme.isEquivalence_affineOpensModuleRestriction :
   X.affineOpensModuleRestrictionEquivalence.isEquivalence_functor
 
 /-- Restriction to the affine opens is left exact, being an equivalence. -/
-theorem Scheme.preservesFiniteLimits_affineOpensModuleRestriction :
+instance Scheme.preservesFiniteLimits_affineOpensModuleRestriction :
     PreservesFiniteLimits X.affineOpensModuleRestriction :=
   have := X.isEquivalence_affineOpensModuleRestriction
   inferInstance
 
-attribute [local instance]
-  AlgebraicGeometry.Scheme.preservesFiniteLimits_affineOpensModuleRestriction
-
 /-- Restriction to the affine opens is right exact, being an equivalence. -/
-theorem Scheme.preservesFiniteColimits_affineOpensModuleRestriction :
+instance Scheme.preservesFiniteColimits_affineOpensModuleRestriction :
     PreservesFiniteColimits X.affineOpensModuleRestriction :=
   have := X.isEquivalence_affineOpensModuleRestriction
   inferInstance
-
-attribute [local instance]
-  AlgebraicGeometry.Scheme.preservesFiniteColimits_affineOpensModuleRestriction
 
 /-! ### The two quasi-coherence predicates on the Zariski site of a scheme -/
 
@@ -217,23 +209,16 @@ theorem Scheme.affineOpensDerivedRestrictionEquivalence_functor :
   rfl
 
 /-- Derived restriction to the affine opens commutes with the shift. -/
-@[instance_reducible]
-def Scheme.commShift_affineOpensDerivedRestrictionEquivalence_functor :
+instance Scheme.commShift_affineOpensDerivedRestrictionEquivalence_functor :
     X.affineOpensDerivedRestrictionEquivalence.functor.CommShift ℤ :=
   inferInstanceAs (X.affineOpensModuleRestriction.mapDerivedCategory.CommShift ℤ)
-
-attribute [local instance]
-  AlgebraicGeometry.Scheme.commShift_affineOpensDerivedRestrictionEquivalence_functor
 
 /-- Derived restriction to the affine opens is a triangulated functor, so
 `AlgebraicGeometry.Scheme.affineOpensDerivedRestrictionEquivalence` is an exact equivalence of
 triangulated categories. -/
-theorem Scheme.isTriangulated_affineOpensDerivedRestrictionEquivalence_functor :
+instance Scheme.isTriangulated_affineOpensDerivedRestrictionEquivalence_functor :
     X.affineOpensDerivedRestrictionEquivalence.functor.IsTriangulated :=
   inferInstanceAs X.affineOpensModuleRestriction.mapDerivedCategory.IsTriangulated
-
-attribute [local instance]
-  AlgebraicGeometry.Scheme.isTriangulated_affineOpensDerivedRestrictionEquivalence_functor
 
 /-! ### Matching up the quasi-coherent cohomology -/
 

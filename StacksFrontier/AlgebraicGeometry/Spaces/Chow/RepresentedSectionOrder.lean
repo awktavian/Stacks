@@ -68,8 +68,6 @@ germ of the generator, and the two by
 * [Stacks Project, Tag 0ENM](https://stacks.math.columbia.edu/tag/0ENM)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TopologicalSpace
@@ -89,17 +87,17 @@ section Charts
 /-- The étale chart of `h_R` cut out by a Zariski open `U` of the scheme `R`: the open `U`,
 regarded as a chart of `h_R` through the identity chart. -/
 abbrev representedIdChartOpen (U : ((BigFppfOver.toScheme B S hS).obj R).Opens) :
-    SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj :=
+    SmallEtale B S hS (representedAlgebraicSpace B S hS R).1 :=
   (chartOpens B S hS (idEtaleChart B S hS R)).obj U
 
 /-- A point of the chart cut out by a Zariski open `U` of `R` is the point of `h_R` corresponding
 to its image in `R`. -/
 theorem chartSchemeToPoints_representedIdChartOpen (U : ((BigFppfOver.toScheme B S hS).obj R).Opens)
     (v : U.toScheme) :
-    chartSchemeToPoints B S hS (representedAlgebraicSpace B S hS R).obj
+    chartSchemeToPoints B S hS (representedAlgebraicSpace B S hS R).1
         (representedIdChartOpen B S hS R U) v =
       (pointsEquivScheme B S hS R).symm (U.ι v) := by
-  rw [← chartSchemeToPoints_map B S hS (representedAlgebraicSpace B S hS R).obj
+  rw [← chartSchemeToPoints_map B S hS (representedAlgebraicSpace B S hS R).1
     (chartOpensHom B S hS (representedAlgebraicSpace B S hS R)
       (idEtaleChart B S hS R) U) v,
     chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm]
@@ -111,8 +109,8 @@ end Charts
 
 section Generators
 
-variable (L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS R).obj
-  (representedAlgebraicSpace B S hS R).property)
+variable (L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS R).1
+  (representedAlgebraicSpace B S hS R).2)
 
 /-- The restriction of a module on `h_R` to the scheme `R` through the identity chart: its sections
 over a Zariski open `U` are the sections of the module over the chart `U` cuts out. -/
@@ -126,15 +124,15 @@ Zariski open `U` of `R`, then the germ of `e(U)` at every point of `U` is a basi
 `AlgebraicGeometry.Space.representedChartRestrictionSheaf` there. -/
 theorem isStalkBasis_germ_representedChartModule
     (U : ((BigFppfOver.toScheme B S hS).obj R).Opens)
-    (e : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj) →
+    (e : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1) →
       (W ⟶ representedIdChartOpen B S hS R U) → L.val.obj (op W))
-    (hcompat : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+    (hcompat : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U) (g : W' ⟶ W),
       (L.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hfree : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+    (hfree : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U),
-      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property W ↦ r • e W k)
+      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2 W ↦ r • e W k)
     (x : (BigFppfOver.toScheme B S hS).obj R) (hx : x ∈ U) :
     Stacks.Divisors.IsStalkBasis (representedChartRestrictionSheaf B S hS R L) x
       ((representedChartRestrictionSheaf B S hS R L).presheaf.germ U x hx
@@ -152,8 +150,8 @@ theorem isStalkBasis_germ_representedChartModule
       c • (show Γ(representedChartRestrictionSheaf B S hS R L, V) from
         ULift.up (e (representedIdChartOpen B S hS R V) k))) =
       (fun m => (show Γ(representedChartRestrictionSheaf B S hS R L, V) from ULift.up m)) ∘
-        (fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).obj
-          (representedAlgebraicSpace B S hS R).property (representedIdChartOpen B S hS R V) ↦
+        (fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).1
+          (representedAlgebraicSpace B S hS R).2 (representedIdChartOpen B S hS R V) ↦
             r • e (representedIdChartOpen B S hS R V) k) ∘
         (fun c => V.topIso.inv c) := rfl
   rw [hfun]
@@ -167,15 +165,15 @@ theorem exists_freeFamily_representedIdChartOpen
     (hL : IsInvertibleModule (representedAlgebraicSpace B S hS R) L)
     (x : (BigFppfOver.toScheme B S hS).obj R) :
     ∃ (U : ((BigFppfOver.toScheme B S hS).obj R).Opens) (_ : IsAffineOpen U) (_ : x ∈ U)
-      (e : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj) →
+      (e : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1) →
         (W ⟶ representedIdChartOpen B S hS R U) → L.val.obj (op W))
-      (_ : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+      (_ : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
         (k : W ⟶ representedIdChartOpen B S hS R U) (g : W' ⟶ W),
         (L.val.map g.op).hom (e W k) = e W' (g ≫ k)),
-      ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+      ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
         (k : W ⟶ representedIdChartOpen B S hS R U),
-        Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).obj
-          (representedAlgebraicSpace B S hS R).property W ↦ r • e W k := by
+        Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).1
+          (representedAlgebraicSpace B S hS R).2 W ↦ r • e W k := by
   obtain ⟨W, hWa, hxW, -⟩ := Scheme.exists_isAffineOpen_mem_le _
     (show x ∈ (⊤ : ((BigFppfOver.toScheme B S hS).obj R).Opens) from trivial)
   have : IsAffine W.toScheme := hWa
@@ -186,7 +184,7 @@ theorem exists_freeFamily_representedIdChartOpen
   set U := W.ι ''ᵁ (chartScheme (representedIdChartOpen B S hS R W)).basicOpen g with hU
   have hUW : U ≤ W := by
     rintro _ ⟨y, -, rfl⟩
-    exact y.property
+    exact y.2
   have hUa : IsAffineOpen U :=
     ((isAffineOpen_top W.toScheme).basicOpen g).image_of_isOpenImmersion W.ι
   have hxU : x ∈ U := ⟨⟨x, hxW⟩, hxg, rfl⟩
@@ -201,7 +199,7 @@ theorem exists_freeFamily_representedIdChartOpen
     exact (congrArg (fun w => w ∈ (chartScheme (representedIdChartOpen B S hS R W)).basicOpen g)
       h1).mpr hz
   let j : representedIdChartOpen B S hS R U ⟶
-      openChart B S hS (representedAlgebraicSpace B S hS R).obj (representedIdChartOpen B S hS R W)
+      openChart B S hS (representedAlgebraicSpace B S hS R).1 (representedIdChartOpen B S hS R W)
         ((chartScheme (representedIdChartOpen B S hS R W)).basicOpen g) :=
     (openChartTopIso B S hS _ (representedIdChartOpen B S hS R U)).inv ≫
       openChartHomOfLE B S hS _ (representedIdChartOpen B S hS R U) hle ≫
@@ -245,40 +243,39 @@ variable [IsIntegral ((BigFppfOver.toScheme B S hS).obj R)]
 are the total ring of fractions of `Γ(U, 𝒪)`, a meromorphic function is read in `R(R)` along the
 germ at the generic point. -/
 def representedChartFunctionFieldMap (U : ((BigFppfOver.toScheme B S hS).obj R).Opens) [Nonempty U]
-    (hK : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+    (hK : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U)))
-      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
+      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj
         (op (representedIdChartOpen B S hS R U)))) :
-    (meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
+    (meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj
         (op (representedIdChartOpen B S hS R U)) →+*
       ((BigFppfOver.toScheme B S hS).obj R).functionField :=
   haveI := hK
-  IsLocalization.lift (M := ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+  IsLocalization.lift (M := ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
       (op (representedIdChartOpen B S hS R U)))⁰)
     (g := (((BigFppfOver.toScheme B S hS).obj R).germToFunctionField U).hom.comp
       U.topIso.hom.hom) fun y => by
     refine IsUnit.mk0 _ fun h => ?_
     have : Nonempty (⊤ : U.toScheme.Opens) := ⟨⟨Nonempty.some ‹Nonempty U›, trivial⟩⟩
-    have : Nontrivial ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+    have : Nontrivial ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U))) :=
       inferInstanceAs (Nontrivial Γ(U.toScheme, ⊤))
-    have h0 : U.topIso.hom.hom (show Γ(U.toScheme, ⊤) from y.val) = 0 :=
+    have h0 : U.topIso.hom.hom (show Γ(U.toScheme, ⊤) from y.1) = 0 :=
       Scheme.germToFunctionField_injective _ U (h.trans (map_zero _).symm)
-    have hy0 : y.val = 0 :=
+    have hy0 : y.1 = 0 :=
       (ConcreteCategory.bijective_of_isIso U.topIso.hom).1 (h0.trans (map_zero _).symm)
     exact nonZeroDivisors.coe_ne_zero y hy0
 
 /-- On a regular function the reading in the function field is its germ at the generic point. -/
 theorem representedChartFunctionFieldMap_algebraMap
     (U : ((BigFppfOver.toScheme B S hS).obj R).Opens) [Nonempty U]
-    (hK : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+    (hK : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U)))
-      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
-            (op (representedIdChartOpen B S hS R U))))
-    (a : (structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R U))))
+    (a : (structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
       (op (representedIdChartOpen B S hS R U))) :
     representedChartFunctionFieldMap B S hS R U hK (algebraMap _ _ a) =
       ((BigFppfOver.toScheme B S hS).obj R).germToFunctionField U
@@ -302,43 +299,39 @@ theorem _root_.AlgebraicGeometry.Scheme.germToFunctionField_topIso_homOfLE_appTo
 /-- **The reading in the function field is compatible with restriction to a smaller chart.** -/
 theorem representedChartFunctionFieldMap_map
     {U V : ((BigFppfOver.toScheme B S hS).obj R).Opens} [Nonempty U] [Nonempty V] (h : V ≤ U)
-    (hKU : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+    (hKU : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U)))
-      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
-            (op (representedIdChartOpen B S hS R U))))
-    (hKV : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R U))))
+    (hKV : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R V)))
-      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
-            (op (representedIdChartOpen B S hS R V))))
-    (x : (meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
-            (op (representedIdChartOpen B S hS R U))) :
+      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R V))))
+    (x : (meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R U))) :
     representedChartFunctionFieldMap B S hS R V hKV
-        (((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-          (representedAlgebraicSpace B S hS R).property).obj.map
+        (((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+          (representedAlgebraicSpace B S hS R).2).obj.map
           ((chartOpens B S hS (idEtaleChart B S hS R)).map (homOfLE h)).op).hom x) =
       representedChartFunctionFieldMap B S hS R U hKU x := by
   have := hKU
   set g := (chartOpens B S hS (idEtaleChart B S hS R)).map (homOfLE h)
   have key : (representedChartFunctionFieldMap B S hS R V hKV).comp
-      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-          (representedAlgebraicSpace B S hS R).property).obj.map g.op).hom =
+      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+          (representedAlgebraicSpace B S hS R).2).obj.map g.op).hom =
       representedChartFunctionFieldMap B S hS R U hKU := by
     refine IsLocalization.ringHom_ext ((structurePresheaf B S hS
-      (representedAlgebraicSpace B S hS R).obj).obj (op (representedIdChartOpen B S hS R U)))⁰ ?_
+      (representedAlgebraicSpace B S hS R).1).obj (op (representedIdChartOpen B S hS R U)))⁰ ?_
     ext a
     have hnat := congrArg (fun φ => φ.hom a)
-      ((toMeromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).hom.naturality g.op)
+      ((toMeromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).hom.naturality g.op)
     simp only [RingHom.comp_apply]
-    change representedChartFunctionFieldMap B S hS R V hKV
-        (((toMeromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-          (representedAlgebraicSpace B S hS R).property).hom.app
-              (op (representedIdChartOpen B S hS R U)) ≫
-          (meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-            (representedAlgebraicSpace B S hS R).property).obj.map g.op).hom a) = _
+    show representedChartFunctionFieldMap B S hS R V hKV
+        (((toMeromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+          (representedAlgebraicSpace B S hS R).2).hom.app (op (representedIdChartOpen B S hS R U)) ≫
+          (meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+            (representedAlgebraicSpace B S hS R).2).obj.map g.op).hom a) = _
     rw [← hnat]
     exact (representedChartFunctionFieldMap_algebraMap B S hS R V hKV _).trans
       ((Scheme.germToFunctionField_topIso_homOfLE_appTop h a).trans
@@ -365,18 +358,16 @@ theorem ord_representedChartFunctionFieldMap
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj R)]
     (U : ((BigFppfOver.toScheme B S hS).obj R).Opens) [Nonempty U]
     (hU : IsAffine (chartScheme (representedIdChartOpen B S hS R U)))
-    (hK : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+    (hK : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U)))
-      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
-            (op (representedIdChartOpen B S hS R U))))
+      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R U))))
     (v : U)
     [IsNoetherianRing ((chartScheme (representedIdChartOpen B S hS R U)).presheaf.stalk v)]
     [Ring.KrullDimLE 1 ((chartScheme (representedIdChartOpen B S hS R U)).presheaf.stalk v)]
     (hv : Order.coheight (U.ι v) = 1)
-    (x : (meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
-            (op (representedIdChartOpen B S hS R U)))
+    (x : (meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R U)))
     (hx : IsUnit x) :
     ((BigFppfOver.toScheme B S hS).obj R).ord
         (representedChartFunctionFieldMap B S hS R U hK x) (U.ι v) =
@@ -385,30 +376,29 @@ theorem ord_representedChartFunctionFieldMap
           (representedIdChartOpen B S hS R U) hU hK v x) (hx.map _) := by
   have := hK
   have : Nonempty (⊤ : U.toScheme.Opens) := ⟨⟨Nonempty.some ‹Nonempty U›, trivial⟩⟩
-  have : IsDomain ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+  have : IsDomain ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
       (op (representedIdChartOpen B S hS R U))) := inferInstanceAs (IsDomain Γ(U.toScheme, ⊤))
   have := IsFractionRing.isDomain ((structurePresheaf B S hS
-    (representedAlgebraicSpace B S hS R).obj).obj (op (representedIdChartOpen B S hS R U)))
-    (K := (meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-      (representedAlgebraicSpace B S hS R).property).obj.obj
-          (op (representedIdChartOpen B S hS R U)))
+    (representedAlgebraicSpace B S hS R).1).obj (op (representedIdChartOpen B S hS R U)))
+    (K := (meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+      (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R U)))
   have : IsDomain ((chartScheme (representedIdChartOpen B S hS R U)).presheaf.stalk v) :=
     (inferInstance : IsDomain (U.toScheme.presheaf.stalk (show U.toScheme from v)))
-  have hξU : U.ι v ∈ U := v.property
+  have hξU : U.ι v ∈ U := v.2
   -- the case of a regular function
-  have key : ∀ c : (structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+  have key : ∀ c : (structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
       (op (representedIdChartOpen B S hS R U)), c ≠ 0 →
       ∀ (hc : IsUnit (chartPointMeromorphicMap B S hS
       (representedAlgebraicSpace B S hS R) (representedIdChartOpen B S hS R U) hU hK v
-        (algebraMap ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+        (algebraMap ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U))) _ c))),
       ((BigFppfOver.toScheme B S hS).obj R).ord (representedChartFunctionFieldMap B S hS R U hK
-        (algebraMap ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+        (algebraMap ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U))) _ c)) (U.ι v) =
         Ring.ordTotalFracInt ((chartScheme (representedIdChartOpen B S hS R U)).presheaf.stalk v)
           (chartPointMeromorphicMap B S hS (representedAlgebraicSpace B S hS R)
             (representedIdChartOpen B S hS R U) hU hK v
-            (algebraMap ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+            (algebraMap ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U))) _ c)) hc := by
     intro c hc0 hc
     have hgv : ((chartScheme (representedIdChartOpen B S hS R U)).presheaf.germ ⊤ v trivial).hom
@@ -440,31 +430,29 @@ theorem ord_representedChartFunctionFieldMap
       (Stacks.RingTheory.HeightOneOrders.ord_ringEquiv
         ((U.stalkIso v).commRingCatIsoToRingEquiv) _)
   obtain ⟨⟨a, b⟩, rfl⟩ := IsLocalization.mk'_surjective
-    (((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+    (((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U)))⁰) x
   dsimp only at hx ⊢
   have ha : a ≠ 0 := by
     rintro rfl
     rw [IsLocalization.mk'_zero] at hx
     exact not_isUnit_zero hx
-  have hb : (b : (structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+  have hb : (b : (structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U))) ≠ 0 := nonZeroDivisors.coe_ne_zero b
   have hspec := IsLocalization.mk'_spec ((meromorphicFunctionSheaf B S hS
-    (representedAlgebraicSpace B S hS R).obj (representedAlgebraicSpace B S hS R).property).obj.obj
+    (representedAlgebraicSpace B S hS R).1 (representedAlgebraicSpace B S hS R).2).obj.obj
       (op (representedIdChartOpen B S hS R U))) a b
   have hbu : IsUnit (algebraMap
-        ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+        ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U))) ((meromorphicFunctionSheaf B S hS
-      (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
+      (representedAlgebraicSpace B S hS R).1 (representedAlgebraicSpace B S hS R).2).obj.obj
         (op (representedIdChartOpen B S hS R U)))
-        (b : (structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+        (b : (structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U)))) := IsLocalization.map_units _ b
   have hau : IsUnit (algebraMap
-        ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+        ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U))) ((meromorphicFunctionSheaf B S hS
-      (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
+      (representedAlgebraicSpace B S hS R).1 (representedAlgebraicSpace B S hS R).2).obj.obj
         (op (representedIdChartOpen B S hS R U))) a) := hspec ▸ hx.mul hbu
   have hρ := congrArg (representedChartFunctionFieldMap B S hS R U hK) hspec
   rw [map_mul] at hρ
@@ -479,7 +467,7 @@ theorem ord_representedChartFunctionFieldMap
     ((hx.map _).mul (hbu.map _)) (hau.map _) hcp
   rw [Ring.ordTotalFracInt_mul _ _ _ (hx.map _) (hbu.map _)] at h2
   rw [key a ha (hau.map _),
-    key (b : (structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+    key (b : (structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U))) hb (hbu.map _)] at h1
   omega
 
@@ -492,10 +480,10 @@ section GenericValue
 attribute [local instance] representedChartMeromorphicAlgebra
 
 variable [IsIntegral ((BigFppfOver.toScheme B S hS).obj R)]
-    (L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS R).obj
-      (representedAlgebraicSpace B S hS R).property)
-    (t : MeromorphicSection.{u, u} B S hS (representedAlgebraicSpace B S hS R).obj
-      (representedAlgebraicSpace B S hS R).property L)
+    (L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS R).1
+      (representedAlgebraicSpace B S hS R).2)
+    (t : MeromorphicSection.{u, u} B S hS (representedAlgebraicSpace B S hS R).1
+      (representedAlgebraicSpace B S hS R).2 L)
 
 /-- **The generic value of a meromorphic section does not depend on the free generator.**  Over
 one nonempty Zariski chart `U` and for two free generators `e`, `e'` of `L` there, the ratios of
@@ -503,27 +491,26 @@ one nonempty Zariski chart `U` and for two free generators `e`, `e'` of `L` ther
 the generators, agree. -/
 theorem representedChartFunctionFieldMap_chartRatio_smul_germ_eq
     (U : ((BigFppfOver.toScheme B S hS).obj R).Opens) [Nonempty U]
-    (hK : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+    (hK : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U)))
-      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
-            (op (representedIdChartOpen B S hS R U))))
-    (e e' : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj) →
+      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R U))))
+    (e e' : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1) →
       (W ⟶ representedIdChartOpen B S hS R U) → L.val.obj (op W))
-    (hc : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+    (hc : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U) (g : W' ⟶ W),
       (L.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hf : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+    (hf : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U),
-      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property W ↦ r • e W k)
-    (hc' : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2 W ↦ r • e W k)
+    (hc' : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U) (g : W' ⟶ W),
       (L.val.map g.op).hom (e' W k) = e' W' (g ≫ k))
-    (hf' : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+    (hf' : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U),
-      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property W ↦ r • e' W k)
+      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2 W ↦ r • e' W k)
     (hη : _root_.genericPoint ((BigFppfOver.toScheme B S hS).obj R) ∈ U) :
     representedChartFunctionFieldMap B S hS R U hK
         (chartRatio B S hS _ _ L (representedIdChartOpen B S hS R U) e hc hf t) •
@@ -537,15 +524,14 @@ theorem representedChartFunctionFieldMap_chartRatio_smul_germ_eq
     (representedIdChartOpen B S hS R U) (e _ (𝟙 _)) (e' _ (𝟙 _)) (hf _ (𝟙 _)) (hf' _ (𝟙 _))
   -- the two ratios differ by the unit `v`
   have hr : chartRatio B S hS _ _ L (representedIdChartOpen B S hS R U) e hc hf t =
-      algebraMap (chartRing B S hS (representedAlgebraicSpace B S hS R).obj
-          (representedAlgebraicSpace B S hS R).property (representedIdChartOpen B S hS R U))
-        ((meromorphicChartSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-          (representedAlgebraicSpace B S hS R).property).obj.obj
-              (op (representedIdChartOpen B S hS R U)))
-        (v : chartRing B S hS (representedAlgebraicSpace B S hS R).obj
-          (representedAlgebraicSpace B S hS R).property (representedIdChartOpen B S hS R U)) *
-        (show (meromorphicChartSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-          (representedAlgebraicSpace B S hS R).property).obj.obj
+      algebraMap (chartRing B S hS (representedAlgebraicSpace B S hS R).1
+          (representedAlgebraicSpace B S hS R).2 (representedIdChartOpen B S hS R U))
+        ((meromorphicChartSheaf B S hS (representedAlgebraicSpace B S hS R).1
+          (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R U)))
+        (v : chartRing B S hS (representedAlgebraicSpace B S hS R).1
+          (representedAlgebraicSpace B S hS R).2 (representedIdChartOpen B S hS R U)) *
+        (show (meromorphicChartSheaf B S hS (representedAlgebraicSpace B S hS R).1
+          (representedAlgebraicSpace B S hS R).2).obj.obj
             (op (representedIdChartOpen B S hS R U)) from
           chartRatio B S hS _ _ L (representedIdChartOpen B S hS R U) e' hc' hf' t) := by
     refine chartRatio_eq_of_eval_eq B S hS _ _ L _ e hc hf t _ ?_
@@ -553,21 +539,21 @@ theorem representedChartFunctionFieldMap_chartRatio_smul_germ_eq
     refine congrArg (toMeromorphicSectionSheaf B S hS _ _ L _) ?_
     rw [hv]
     exact meromorphicSectionModule_tmul_smul B S hS _ _ L (representedIdChartOpen B S hS R U)
-      (v : chartRing B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property (representedIdChartOpen B S hS R U)) _ _
+      (v : chartRing B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2 (representedIdChartOpen B S hS R U)) _ _
   -- the two generic germs differ by the germ of `v`
   have hg : (representedChartRestrictionSheaf B S hS R L).presheaf.germ U _ hη
       (ULift.up (e' (representedIdChartOpen B S hS R U) (𝟙 _))) =
       ((BigFppfOver.toScheme B S hS).obj R).germToFunctionField U
           (U.topIso.hom (show Γ(U.toScheme, ⊤) from (v : chartRing B S hS
-            (representedAlgebraicSpace B S hS R).obj (representedAlgebraicSpace B S hS R).property
+            (representedAlgebraicSpace B S hS R).1 (representedAlgebraicSpace B S hS R).2
             (representedIdChartOpen B S hS R U)))) •
         (representedChartRestrictionSheaf B S hS R L).presheaf.germ U _ hη
           (ULift.up (e (representedIdChartOpen B S hS R U) (𝟙 _))) := by
     have hup : (show Γ(representedChartRestrictionSheaf B S hS R L, U) from
         ULift.up (e' (representedIdChartOpen B S hS R U) (𝟙 _))) =
         U.topIso.hom (show Γ(U.toScheme, ⊤) from (v : chartRing B S hS
-          (representedAlgebraicSpace B S hS R).obj (representedAlgebraicSpace B S hS R).property
+          (representedAlgebraicSpace B S hS R).1 (representedAlgebraicSpace B S hS R).2
           (representedIdChartOpen B S hS R U))) •
           (show Γ(representedChartRestrictionSheaf B S hS R L, U) from
             ULift.up (e (representedIdChartOpen B S hS R U) (𝟙 _))) := by
@@ -583,7 +569,7 @@ theorem representedChartFunctionFieldMap_chartRatio_smul_germ_eq
       (chartRatio B S hS _ _ L (representedIdChartOpen B S hS R U) e hc hf t) =
       ((BigFppfOver.toScheme B S hS).obj R).germToFunctionField U
           (U.topIso.hom (show Γ(U.toScheme, ⊤) from (v : chartRing B S hS
-            (representedAlgebraicSpace B S hS R).obj (representedAlgebraicSpace B S hS R).property
+            (representedAlgebraicSpace B S hS R).1 (representedAlgebraicSpace B S hS R).2
             (representedIdChartOpen B S hS R U)))) *
         representedChartFunctionFieldMap B S hS R U hK
           (chartRatio B S hS _ _ L (representedIdChartOpen B S hS R U) e' hc' hf' t) := by
@@ -612,25 +598,23 @@ nonempty Zariski charts `V ⊆ U` and a free generator `e` of `L` over the chart
 same on `V`, against the restriction of `e`. -/
 theorem representedChartFunctionFieldMap_chartRatio_smul_germ_restrict
     {U V : ((BigFppfOver.toScheme B S hS).obj R).Opens} [Nonempty U] [Nonempty V] (h : V ≤ U)
-    (hKU : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+    (hKU : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U)))
-      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
-            (op (representedIdChartOpen B S hS R U))))
-    (hKV : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R U))))
+    (hKV : IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R V)))
-      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
-            (op (representedIdChartOpen B S hS R V))))
-    (e : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj) →
+      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R V))))
+    (e : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1) →
       (W ⟶ representedIdChartOpen B S hS R U) → L.val.obj (op W))
-    (hc : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+    (hc : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U) (g : W' ⟶ W),
       (L.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hf : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+    (hf : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U),
-      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property W ↦ r • e W k)
+      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2 W ↦ r • e W k)
     (hηV : _root_.genericPoint ((BigFppfOver.toScheme B S hS).obj R) ∈ V) :
     representedChartFunctionFieldMap B S hS R U hKU
         (chartRatio B S hS _ _ L (representedIdChartOpen B S hS R U) e hc hf t) •
@@ -674,31 +658,30 @@ Zariski charts `U₁`, `U₂` with free generators `e₁`, `e₂` of `L`, the ra
 generators, read in the function field and multiplied with their generic germs, agree. -/
 theorem representedChartFunctionFieldMap_chartRatio_smul_germ_eq_of_charts
     (hK : ∀ U : ((BigFppfOver.toScheme B S hS).obj R).Opens, IsAffineOpen U →
-      IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+      IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U)))
-      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
-            (op (representedIdChartOpen B S hS R U))))
+      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R U))))
     {U₁ U₂ : ((BigFppfOver.toScheme B S hS).obj R).Opens} (hU₁ : IsAffineOpen U₁)
     (hU₂ : IsAffineOpen U₂) [Nonempty U₁] [Nonempty U₂]
-    (e₁ : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj) →
+    (e₁ : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1) →
       (W ⟶ representedIdChartOpen B S hS R U₁) → L.val.obj (op W))
-    (hc₁ : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+    (hc₁ : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U₁) (g : W' ⟶ W),
       (L.val.map g.op).hom (e₁ W k) = e₁ W' (g ≫ k))
-    (hf₁ : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+    (hf₁ : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U₁),
-      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property W ↦ r • e₁ W k)
-    (e₂ : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj) →
+      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2 W ↦ r • e₁ W k)
+    (e₂ : (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1) →
       (W ⟶ representedIdChartOpen B S hS R U₂) → L.val.obj (op W))
-    (hc₂ : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+    (hc₂ : ∀ (W W' : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U₂) (g : W' ⟶ W),
       (L.val.map g.op).hom (e₂ W k) = e₂ W' (g ≫ k))
-    (hf₂ : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).obj)
+    (hf₂ : ∀ (W : SmallEtale B S hS (representedAlgebraicSpace B S hS R).1)
       (k : W ⟶ representedIdChartOpen B S hS R U₂),
-      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property W ↦ r • e₂ W k)
+      Function.Bijective fun r : chartRing B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2 W ↦ r • e₂ W k)
     (hη₁ : _root_.genericPoint ((BigFppfOver.toScheme B S hS).obj R) ∈ U₁)
     (hη₂ : _root_.genericPoint ((BigFppfOver.toScheme B S hS).obj R) ∈ U₂) :
     representedChartFunctionFieldMap B S hS R U₁ (hK U₁ hU₁)
@@ -731,10 +714,10 @@ attribute [local instance] representedChartMeromorphicAlgebra
 
 variable [IsIntegral ((BigFppfOver.toScheme B S hS).obj R)]
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj R)]
-    (hN : HasEtaleLocalProperty B S hS (representedAlgebraicSpace B S hS R).obj
+    (hN : HasEtaleLocalProperty B S hS (representedAlgebraicSpace B S hS R).1
       (fun Y : Scheme.{u} ↦ IsLocallyNoetherian Y))
-    (L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS R).obj
-      (representedAlgebraicSpace B S hS R).property)
+    (L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS R).1
+      (representedAlgebraicSpace B S hS R).2)
     (hL : IsInvertibleModule (representedAlgebraicSpace B S hS R) L)
 
 /-- **The orders of vanishing of a meromorphic section on a represented integral space are those of
@@ -752,57 +735,53 @@ free on `e`, it is the ratio `t / e`, read in the function field, times the gene
 (`AlgebraicGeometry.Space.representedChartFunctionFieldMap_chartRatio_smul_germ_eq_of_charts`). At
 a prime divisor `Z` with generic point `ξ` both orders are read on such a chart through `ξ`: on
 the space side by Stacks 0EPR on an arbitrary free affine chart
-(`PrimeDivisor.orderOfVanishingSection_canonicalLocalRatio_eq_ordTotalFracInt`),
+(`AlgebraicGeometry.Space.PrimeDivisor.orderOfVanishingSection_canonicalLocalRatio_eq_ordTotalFracInt`),
 on the scheme side as the order of the coordinate against the germ of `e`, which is a stalk basis
 (`AlgebraicGeometry.Space.isStalkBasis_germ_representedChartModule`), and the two are compared by
 `AlgebraicGeometry.Space.ord_representedChartFunctionFieldMap`. -/
 theorem exists_genericStalk_orderOfVanishing_eq
-    (t : MeromorphicSection.{u, u} B S hS (representedAlgebraicSpace B S hS R).obj
-      (representedAlgebraicSpace B S hS R).property L)
-    (ht : IsRegularMeromorphicSection.{u, u} B S hS (representedAlgebraicSpace B S hS R).obj
-      (representedAlgebraicSpace B S hS R).property L t) :
+    (t : MeromorphicSection.{u, u} B S hS (representedAlgebraicSpace B S hS R).1
+      (representedAlgebraicSpace B S hS R).2 L)
+    (ht : IsRegularMeromorphicSection.{u, u} B S hS (representedAlgebraicSpace B S hS R).1
+      (representedAlgebraicSpace B S hS R).2 L t) :
     ∃ θ : (representedChartRestrictionSheaf B S hS R L).presheaf.stalk
         (_root_.genericPoint ((BigFppfOver.toScheme B S hS).obj R)),
       θ ≠ 0 ∧
       (∀ x, Stacks.Divisors.IsTrivializedNear (representedChartRestrictionSheaf B S hS R L) x) ∧
-      ∀ Z : PrimeDivisor B S hS (representedAlgebraicSpace B S hS R).obj,
-        haveI : ∀ W : PrimeDivisor B S hS (representedAlgebraicSpace B S hS R).obj,
-            Nontrivial ↥(W.genericHenselianLocalRing B S hS
-                (representedAlgebraicSpace B S hS R).property
+      ∀ Z : PrimeDivisor B S hS (representedAlgebraicSpace B S hS R).1,
+        haveI : ∀ W : PrimeDivisor B S hS (representedAlgebraicSpace B S hS R).1,
+            Nontrivial ↥(W.genericHenselianLocalRing B S hS (representedAlgebraicSpace B S hS R).2
               (isDecentSpace_yoneda B S hS R)) := fun W =>
           W.nontrivial_genericHenselianLocalRing B S hS _ (isDecentSpace_yoneda B S hS R)
             (isIntegralSpace_yoneda B S hS R) hN
-        haveI : ∀ W : PrimeDivisor B S hS (representedAlgebraicSpace B S hS R).obj,
+        haveI : ∀ W : PrimeDivisor B S hS (representedAlgebraicSpace B S hS R).1,
             IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS
-              (representedAlgebraicSpace B S hS R).property
-                  (isDecentSpace_yoneda B S hS R)) := fun W =>
+              (representedAlgebraicSpace B S hS R).2 (isDecentSpace_yoneda B S hS R)) := fun W =>
           W.isNoetherianRing_genericHenselianLocalRing B S hS _ (isDecentSpace_yoneda B S hS R)
             (isIntegralSpace_yoneda B S hS R) hN
-        haveI : ∀ W : PrimeDivisor B S hS (representedAlgebraicSpace B S hS R).obj,
+        haveI : ∀ W : PrimeDivisor B S hS (representedAlgebraicSpace B S hS R).1,
             Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS
-              (representedAlgebraicSpace B S hS R).property
-                  (isDecentSpace_yoneda B S hS R)) := fun W =>
+              (representedAlgebraicSpace B S hS R).2 (isDecentSpace_yoneda B S hS R)) := fun W =>
           W.krullDimLE_genericHenselianLocalRing B S hS _ (isDecentSpace_yoneda B S hS R)
             (isIntegralSpace_yoneda B S hS R) hN
-        orderOfVanishingSection.{u, u} B S hS (representedAlgebraicSpace B S hS R).property
+        orderOfVanishingSection.{u, u} B S hS (representedAlgebraicSpace B S hS R).2
             (isDecentSpace_yoneda B S hS R) Z L t
-            (Z.canonicalLocalRatio B S hS (representedAlgebraicSpace B S hS R).property
+            (Z.canonicalLocalRatio B S hS (representedAlgebraicSpace B S hS R).2
               (isDecentSpace_yoneda B S hS R) L hL (isIntegralSpace_yoneda B S hS R) hN) =
           Stacks.Divisors.orderOfVanishing (representedChartRestrictionSheaf B S hS R L) θ
-            (AlgebraicGeometry.PrimeDivisor.ofCoheightOne
+            (Stacks.Divisors.PrimeDivisor.ofCoheightOne
               (pointsToScheme B S hS R (Z.genericPoint B S hS _))
               (PrimeDivisor.coheight_pointsToScheme_genericPoint B S hS R Z)) := by
   have hInt := isIntegralSpace_yoneda B S hS R
   have hwa := localRingDimension_eq_zero_of_mem_weaklyAssociatedPointsOfSpace_of_isIntegralSpace
-    B S hS (representedAlgebraicSpace B S hS R).property hInt
+    B S hS (representedAlgebraicSpace B S hS R).2 hInt
   have hfin := hasLocallyFiniteIrreducibleComponents_of_isLocallyNoetherian B S hS _
-    (representedAlgebraicSpace B S hS R).property hN
+    (representedAlgebraicSpace B S hS R).2 hN
   have hK : ∀ U : ((BigFppfOver.toScheme B S hS).obj R).Opens, IsAffineOpen U →
-      IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).obj).obj
+      IsFractionRing ((structurePresheaf B S hS (representedAlgebraicSpace B S hS R).1).obj
         (op (representedIdChartOpen B S hS R U)))
-      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).obj
-        (representedAlgebraicSpace B S hS R).property).obj.obj
-            (op (representedIdChartOpen B S hS R U))) :=
+      ((meromorphicFunctionSheaf B S hS (representedAlgebraicSpace B S hS R).1
+        (representedAlgebraicSpace B S hS R).2).obj.obj (op (representedIdChartOpen B S hS R U))) :=
     fun U hU => isFractionRing_meromorphicFunctionSheaf_obj B S hS
       (representedAlgebraicSpace B S hS R) hwa hfin _ hU
   set η := _root_.genericPoint ((BigFppfOver.toScheme B S hS).obj R)
@@ -833,7 +812,7 @@ theorem exists_genericStalk_orderOfVanishing_eq
     have : IsAffine (chartScheme (representedIdChartOpen B S hS R U)) := hU
     have hηU : η ∈ U := Stacks.Divisors.genericPoint_mem_of_mem hξ
     let v : U := ⟨ξ, hξ⟩
-    have hv : chartSchemeToPoints B S hS (representedAlgebraicSpace B S hS R).obj
+    have hv : chartSchemeToPoints B S hS (representedAlgebraicSpace B S hS R).1
         (representedIdChartOpen B S hS R U) v = Z.genericPoint B S hS _ :=
       (chartSchemeToPoints_representedIdChartOpen B S hS R U v).trans
         ((Equiv.symm_apply_eq _).2 rfl)
@@ -841,7 +820,7 @@ theorem exists_genericStalk_orderOfVanishing_eq
     have : IsNoetherianRing ((chartScheme (representedIdChartOpen B S hS R U)).presheaf.stalk v) :=
       (inferInstance : IsNoetherianRing (U.toScheme.presheaf.stalk (show U.toScheme from v)))
     have : Ring.KrullDimLE 1 ((chartScheme (representedIdChartOpen B S hS R U)).presheaf.stalk v) :=
-      Z.krullDimLE_chartStalk B S hS (representedAlgebraicSpace B S hS R).property
+      Z.krullDimLE_chartStalk B S hS (representedAlgebraicSpace B S hS R).2
         (isDecentSpace_yoneda B S hS R) (representedIdChartOpen B S hS R U) v hv
     have hunit := isUnit_chartRatio_of_isRegularMeromorphicSection B S hS
       (representedAlgebraicSpace B S hS R) hwa hfin L (representedIdChartOpen B S hS R U) hU e hc
@@ -866,7 +845,7 @@ theorem exists_genericStalk_orderOfVanishing_eq
         hU e₀ hc₀ hf₀ e hc hf hη₀ hηU).trans ?_
       exact congrArg (_ • ·) (Stacks.Divisors.toGenericStalk_germ
         (L := representedChartRestrictionSheaf B S hS R L) hξ hηU _).symm
-    have hgen := AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne ξ
+    have hgen := Stacks.Divisors.PrimeDivisor.genericPoint_ofCoheightOne ξ
       (PrimeDivisor.coheight_pointsToScheme_genericPoint B S hS R Z)
     rw [Stacks.Divisors.orderOfVanishing_eq (hgen ▸ htriv ξ) (hgen ▸ hcoord), hgen]
     exact (ord_representedChartFunctionFieldMap B S hS R U hU (hK U hU) v

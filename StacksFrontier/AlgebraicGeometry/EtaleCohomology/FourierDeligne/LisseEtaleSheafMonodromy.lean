@@ -1,7 +1,8 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FourierDeligne.LevelDichotomyBasePoint
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FourierDeligne.ContinuousModuleLevelDichotomyMatrix
+public import
+  StacksFrontier.AlgebraicGeometry.EtaleCohomology.FourierDeligne.ContinuousModuleLevelDichotomyMatrix
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FourierDeligne.ArtinSchreierKernel
 
 /-!
@@ -40,20 +41,20 @@ namespace Stacks.EtaleCohomology
 
 attribute [local instance] moduleCat_hasLimitsOfSize
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
   {Λ : Type} [CommRing Λ] [Finite Λ]
 
 /-- **The lisse sheaf `ℱ_P` is locally constant of finite type.** -/
 theorem isFiniteTypeLocallyConstant_lisseEtaleSheaf
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
-    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
+    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology
       ((lisseEtaleSheaf B X x Λ).obj P) :=
   ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X x Λ).inverse.obj P).property
 
 /-- **The monodromy of `ℱ_P` at `x̄` is `P`**: the counit of the equivalence of Tag 0DV5 (3). -/
 theorem nonempty_monodromy_lisseEtaleSheaf_iso
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
-    (h : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (h : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology
       ((lisseEtaleSheaf B X x Λ).obj P)) :
     Nonempty ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X x Λ).functor.obj
       ⟨(lisseEtaleSheaf B X x Λ).obj P, h⟩ ≅ P) :=
@@ -61,9 +62,9 @@ theorem nonempty_monodromy_lisseEtaleSheaf_iso
 
 /-- **The level dichotomy of `P` holds for the monodromy of `ℱ_P` at every geometric point.** -/
 theorem continuousModuleLevelDichotomy_lisseEtaleSheaf
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
-    {ℓ N c₀ : ℕ} (hP : ContinuousModuleLevelDichotomy P ℓ N c₀) (x' : GeometricPoint X.obj)
-    (h : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    {ℓ N c₀ : ℕ} (hP : ContinuousModuleLevelDichotomy P ℓ N c₀) (x' : GeometricPoint X.1)
+    (h : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology
       ((lisseEtaleSheaf B X x Λ).obj P)) :
     ContinuousModuleLevelDichotomy
       ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X x' Λ).functor.obj
@@ -76,22 +77,21 @@ theorem continuousModuleLevelDichotomy_lisseEtaleSheaf
 `S₀`-stable submodules of `Λ^ι` satisfy the dichotomy at `ℓ, N, c₀`, then the monodromy modules
 of `ℱ_P` satisfy it at every geometric point. -/
 theorem continuousModuleLevelDichotomy_lisseEtaleSheaf_of_matrix {O : Type*} [CommRing O]
-    [Algebra O Λ] {ι : Type*} [Fintype ι] (S₀ : Set (Matrix ι ι O))
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
+    [Algebra O Λ] {ι : Type*} [Fintype ι] [DecidableEq ι] (S₀ : Set (Matrix ι ι O))
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
     (e : P.obj.obj.obj.V ≃ₗ[Λ] (ι → Λ))
-    (hS₀ : ∀ a ∈ S₀, ∃ g : EtaleFundamentalGroup X.obj x, ∃ c : Λˣ, ∀ v,
-      e ((P.obj.obj.obj.ρ g).asHom.hom v) = c • (a.map (algebraMap O Λ) *ᵥ e v))
+    (hS₀ : ∀ a ∈ S₀, ∃ g : EtaleFundamentalGroup X.1 x, ∃ c : Λˣ, ∀ v,
+      e ((P.obj.obj.obj.ρ g).hom v) = c • (a.map (algebraMap O Λ) *ᵥ e v))
     (ℓ : O) (ℓₙ : ℕ) (hℓ : algebraMap O Λ ℓ = ℓₙ) (N c₀ : ℕ)
     (hD : ∀ S : Submodule Λ (ι → Λ), (∀ a ∈ S₀, ∀ v ∈ S, a.map (algebraMap O Λ) *ᵥ v ∈ S) →
-      (∃ v ∈ S, ℓ ^ N • v ≠ 0) → ∀ w : ι → Λ, ℓ ^ c₀ • w ∈ S) (x' : GeometricPoint X.obj)
-    (h : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology
+      (∃ v ∈ S, ℓ ^ N • v ≠ 0) → ∀ w : ι → Λ, ℓ ^ c₀ • w ∈ S) (x' : GeometricPoint X.1)
+    (h : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology
       ((lisseEtaleSheaf B X x Λ).obj P)) :
     ContinuousModuleLevelDichotomy
       ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X x' Λ).functor.obj
-        ⟨(lisseEtaleSheaf B X x Λ).obj P, h⟩) ℓₙ N c₀ := by
-  classical
-  exact continuousModuleLevelDichotomy_lisseEtaleSheaf B X x P
-      (continuousModuleLevelDichotomy_of_matrix S₀ e hS₀ ℓ ℓₙ hℓ N c₀ hD) x' h
+        ⟨(lisseEtaleSheaf B X x Λ).obj P, h⟩) ℓₙ N c₀ :=
+  continuousModuleLevelDichotomy_lisseEtaleSheaf B X x P
+    (continuousModuleLevelDichotomy_of_matrix S₀ e hS₀ ℓ ℓₙ hℓ N c₀ hD) x' h
 
 end Stacks.EtaleCohomology
 

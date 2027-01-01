@@ -70,7 +70,7 @@ variable {X : AlgebraicSpaces B S hS}
 induced by `f : Y ⟶ Z` on direct images is pullback of functions along its base change. -/
 theorem pushforwardAlgebraSectionsIso_hom_pushforwardRingMap_app {Y Z : Over X} (f : Y ⟶ Z)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
     (b : (pushforwardAlgebra B S hS Z).right.obj.obj (op V)) :
     (pushforwardAlgebraSectionsIso B S hS Y hY V).hom
         ((pushforwardRingMap B S hS f).hom.app (op V) b) =
@@ -91,14 +91,14 @@ variable {P : Over X} (hP : yoneda.relativelyRepresentable P.hom.hom)
 
 /-- The presieve on the base change `P ×_X V` formed by the base changes `Q i ×_X V ⟶ P ×_X V`
 of the family. -/
-abbrev chartPresieve (V : SmallEtale B S hS X.obj) : Presieve (hP.pullback V.obj.hom) :=
+abbrev chartPresieve (V : SmallEtale B S hS X.1) : Presieve (hP.pullback V.obj.hom) :=
   Presieve.ofArrows (fun i => (hQ i).pullback V.obj.hom)
     (fun i => smallBaseChangeOverMap B S hS (ι i) (hQ i) hP V)
 
 /-- A family of sections of the direct images `(Q i)_* 𝒪` over a chart `V` is *compatible* when
 any two members agree after pullback to every algebraic space represented by an object of the
 site and mapping to the two corresponding members of the family over `P`. -/
-def SectionsCompatible (V : SmallEtale B S hS X.obj)
+def SectionsCompatible (V : SmallEtale B S hS X.1)
     (b : ∀ i, (pushforwardAlgebra B S hS (Q i)).right.obj.obj (op V)) : Prop :=
   ∀ i j (W : BigFppfOver B S hS) (z : yonedaSpace B S hS W ⟶ X) (p : Over.mk z ⟶ Q i)
     (q : Over.mk z ⟶ Q j), p ≫ ι i = q ≫ ι j →
@@ -111,7 +111,7 @@ abbrev bigFppfGlobalFunctions : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u :=
 
 /-- A compatible family of sections over a chart gives a compatible family of functions on the
 base-changed charts. -/
-theorem arrowsCompatible_of_sectionsCompatible (V : SmallEtale B S hS X.obj)
+theorem arrowsCompatible_of_sectionsCompatible (V : SmallEtale B S hS X.1)
     (b : ∀ i, (pushforwardAlgebra B S hS (Q i)).right.obj.obj (op V))
     (hb : SectionsCompatible B S hS ι V b) :
     Presieve.Arrows.Compatible (bigFppfGlobalFunctions B S hS)
@@ -125,7 +125,7 @@ theorem arrowsCompatible_of_sectionsCompatible (V : SmallEtale B S hS X.obj)
       yoneda.map mi ≫ (hQ i).fst V.obj.hom ≫ (Q i).hom.hom := by
     rw [(hQ j).w, (hQ i).w, ← Category.assoc, ← Category.assoc, ← Functor.map_comp,
       ← Functor.map_comp, hsnd]
-  let zh : yoneda.obj W ⟶ X.obj := yoneda.map mi ≫ (hQ i).fst V.obj.hom ≫ (Q i).hom.hom
+  let zh : yoneda.obj W ⟶ X.1 := yoneda.map mi ≫ (hQ i).fst V.obj.hom ≫ (Q i).hom.hom
   let z : yonedaSpace B S hS W ⟶ X := ObjectProperty.homMk zh
   let mk : ∀ (k : I) (m : W ⟶ (hQ k).pullback V.obj.hom),
       yoneda.map m ≫ (hQ k).fst V.obj.hom ≫ (Q k).hom.hom = zh → (Over.mk z ⟶ Q k) :=
@@ -135,17 +135,17 @@ theorem arrowsCompatible_of_sectionsCompatible (V : SmallEtale B S hS X.obj)
   let q : Over.mk z ⟶ Q j := mk j mj hzj
   have hpq : p ≫ ι i = q ≫ ι j := by
     refine Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_)
-    change (yoneda.map mi ≫ (hQ i).fst V.obj.hom) ≫ (ι i).left.hom =
+    show (yoneda.map mi ≫ (hQ i).fst V.obj.hom) ≫ (ι i).left.hom =
       (yoneda.map mj ≫ (hQ j).fst V.obj.hom) ≫ (ι j).left.hom
     rw [Category.assoc, Category.assoc,
       ← yoneda_map_smallBaseChangeOverMap_fst B S hS (ι i) (hQ i) hP V,
       ← yoneda_map_smallBaseChangeOverMap_fst B S hS (ι j) (hQ j) hP V,
       ← Category.assoc, ← Category.assoc, ← Functor.map_comp, ← Functor.map_comp, hm]
   have hZ : yoneda.relativelyRepresentable (Over.mk z).hom.hom :=
-    relativelyRepresentable_of_isAlgebraicSpace B S hS X.property zh
+    relativelyRepresentable_of_isAlgebraicSpace B S hS X.2 zh
   have hcond : 𝟙 (yoneda.obj W) ≫ (Over.mk z).hom.hom =
       yoneda.map (mi ≫ (hQ i).snd V.obj.hom) ≫ V.obj.hom := by
-    change 𝟙 (yoneda.obj W) ≫ zh = _
+    show 𝟙 (yoneda.obj W) ≫ zh = _
     rw [Category.id_comp, Functor.map_comp, Category.assoc, ← (hQ i).w]
   let sec : W ⟶ hZ.pullback V.obj.hom := hZ.lift (𝟙 _) (mi ≫ (hQ i).snd V.obj.hom) hcond
   have hs : ∀ (k : I) (m : W ⟶ (hQ k).pullback V.obj.hom) (h : _),
@@ -162,13 +162,13 @@ theorem arrowsCompatible_of_sectionsCompatible (V : SmallEtale B S hS X.obj)
     (hb i j W z p q hpq)
   rw [pushforwardAlgebraSectionsIso_hom_pushforwardRingMap_app B S hS p hZ (hQ i),
     pushforwardAlgebraSectionsIso_hom_pushforwardRingMap_app B S hS q hZ (hQ j)] at key
-  change ((BigFppfOver.toScheme B S hS).map mi).appTop _ =
+  show ((BigFppfOver.toScheme B S hS).map mi).appTop _ =
     ((BigFppfOver.toScheme B S hS).map mj).appTop _
   rw [← hsi, ← hsj, Functor.map_comp, Functor.map_comp, Scheme.Hom.comp_appTop,
     Scheme.Hom.comp_appTop]
   exact congrArg (fun t => ((BigFppfOver.toScheme B S hS).map sec).appTop t) key
 
-variable (V : SmallEtale B S hS X.obj)
+variable (V : SmallEtale B S hS X.1)
   (hcov : Sieve.generate (chartPresieve B S hS hP hQ ι V) ∈
     BigFppfOver.topology B S hS (hP.pullback V.obj.hom))
 include hcov
@@ -233,9 +233,9 @@ section Algebra
 variable {P : Over X} (hP : yoneda.relativelyRepresentable P.hom.hom)
   {I : Type*} {Q : I → Over X} (hQ : ∀ i, yoneda.relativelyRepresentable (Q i).hom.hom)
   (ι : ∀ i, Q i ⟶ P)
-  (hcov : ∀ V : SmallEtale B S hS X.obj, Sieve.generate (chartPresieve B S hS hP hQ ι V) ∈
+  (hcov : ∀ V : SmallEtale B S hS X.1, Sieve.generate (chartPresieve B S hS hP hQ ι V) ∈
     BigFppfOver.topology B S hS (hP.pullback V.obj.hom))
-  {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (β : ∀ i, A ⟶ pushforwardAlgebra B S hS (Q i))
+  {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (β : ∀ i, A ⟶ pushforwardAlgebra B S hS (Q i))
 
 /-- A family of morphisms of algebra sheaves into the direct images `(Q i)_* 𝒪` is *compatible*
 when any two members agree after composing with the direct-image maps of every algebraic space
@@ -251,7 +251,7 @@ omit hP hQ in
 /-- The sections of a composite with a direct-image map. -/
 theorem comp_pushforwardAlgebraMap_app {Q' Q'' : Over X}
     (φ : A ⟶ pushforwardAlgebra B S hS Q') (p : Q'' ⟶ Q')
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : A.right.obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : A.right.obj.obj U) :
     (φ ≫ pushforwardAlgebraMap B S hS p).right.hom.app U a =
       (pushforwardRingMap B S hS p).hom.app U (φ.right.hom.app U a) := by
   simp only [AlgebraSheaf.comp_right, pushforwardAlgebraMap_right,
@@ -262,7 +262,7 @@ private theorem pushforwardRingMap_app_eq_of_comp_eq {Q₁ Q₂ Q₃ : Over X}
     {φ : A ⟶ pushforwardAlgebra B S hS Q₁} {ψ : A ⟶ pushforwardAlgebra B S hS Q₂}
     {p : Q₃ ⟶ Q₁} {q : Q₃ ⟶ Q₂}
     (h : φ ≫ pushforwardAlgebraMap B S hS p = ψ ≫ pushforwardAlgebraMap B S hS q)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : A.right.obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : A.right.obj.obj U) :
     (pushforwardRingMap B S hS p).hom.app U (φ.right.hom.app U a) =
       (pushforwardRingMap B S hS q).hom.app U (ψ.right.hom.app U a) := by
   simpa only [comp_pushforwardAlgebraMap_app] using
@@ -272,7 +272,7 @@ omit hP hQ in
 /-- For a compatible family of morphisms of algebra sheaves, the images of a section of `𝒜`
 under the members of the family form a compatible family of sections. -/
 theorem sectionsCompatible_of_algebraMapsCompatible (hβ : AlgebraMapsCompatible B S hS ι β)
-    (V : SmallEtale B S hS X.obj) (a : A.right.obj.obj (op V)) :
+    (V : SmallEtale B S hS X.1) (a : A.right.obj.obj (op V)) :
     SectionsCompatible B S hS ι V (fun i => (β i).right.hom.app (op V) a) := by
   intro i j W z p q hpq
   exact pushforwardRingMap_app_eq_of_comp_eq B S hS (hβ i j W z p q hpq) _ a
@@ -280,28 +280,28 @@ theorem sectionsCompatible_of_algebraMapsCompatible (hβ : AlgebraMapsCompatible
 include hcov
 
 /-- The glued section over a chart. -/
-def descApp (hβ : AlgebraMapsCompatible B S hS ι β) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+def descApp (hβ : AlgebraMapsCompatible B S hS ι β) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (a : A.right.obj.obj U) : (pushforwardAlgebra B S hS P).right.obj.obj U :=
   (exists_pushforwardRingMap_app_of_covering B S hS hP hQ ι U.unop (hcov U.unop) _
     (sectionsCompatible_of_algebraMapsCompatible B S hS ι hβ U.unop a)).choose
 
 /-- The glued section restricts along each `ι i` to the image of the section under `β i`. -/
 theorem pushforwardRingMap_app_descApp (hβ : AlgebraMapsCompatible B S hS ι β)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : A.right.obj.obj U) (i : I) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : A.right.obj.obj U) (i : I) :
     (pushforwardRingMap B S hS (ι i)).hom.app U (descApp B S hS hP hQ ι hcov hβ U a) =
       (β i).right.hom.app U a :=
   (exists_pushforwardRingMap_app_of_covering B S hS hP hQ ι U.unop (hcov U.unop) _
     (sectionsCompatible_of_algebraMapsCompatible B S hS ι hβ U.unop a)).choose_spec i
 
 /-- Two sections of `P_* 𝒪_P` are equal when their restrictions along every `ι i` agree. -/
-theorem descApp_eq_of_forall (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem descApp_eq_of_forall (U : (SmallEtale B S hS X.1)ᵒᵖ)
     {c c' : (pushforwardAlgebra B S hS P).right.obj.obj U}
     (h : ∀ i, (pushforwardRingMap B S hS (ι i)).hom.app U c =
       (pushforwardRingMap B S hS (ι i)).hom.app U c') : c = c' :=
   pushforwardRingMap_app_injective_of_covering B S hS hP hQ ι U.unop (hcov U.unop) h
 
 /-- The glued section over a chart, as a ring homomorphism. -/
-def descRingHom (hβ : AlgebraMapsCompatible B S hS ι β) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
+def descRingHom (hβ : AlgebraMapsCompatible B S hS ι β) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
     A.right.obj.obj U ⟶ (pushforwardAlgebra B S hS P).right.obj.obj U :=
   CommRingCat.ofHom (R := A.right.obj.obj U) (S := (pushforwardAlgebra B S hS P).right.obj.obj U)
   { toFun := descApp B S hS hP hQ ι hcov hβ U
@@ -318,7 +318,7 @@ def descRingHom (hβ : AlgebraMapsCompatible B S hS ι β) (U : (SmallEtale B S 
 
 /-- The ring homomorphism `descRingHom` sends a section to its glued section `descApp`. -/
 theorem descRingHom_apply (hβ : AlgebraMapsCompatible B S hS ι β)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : A.right.obj.obj U) :
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : A.right.obj.obj U) :
     descRingHom B S hS hP hQ ι hcov hβ U a = descApp B S hS hP hQ ι hcov hβ U a :=
   rfl
 

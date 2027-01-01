@@ -64,7 +64,7 @@ theorem cotangentToChart_differential (U : X.Opens) (n : SimplexCategory)
           (ULift.{u + 1} (resolutionChartDifferentials Λ X structureMap U n))) := by
   let := ((evaluation.{u, u + 1} Λ X structureMap).app
     (op (resolutionChart Λ X structureMap U n))).hom.toAlgebra
-  change chartSectionsUp Λ X structureMap U n 1 ⊗ₜ[resolutionChartRing Λ X structureMap U n]
+  show chartSectionsUp Λ X structureMap U n 1 ⊗ₜ[resolutionChartRing Λ X structureMap U n]
       (ULift.up (resolutionToChartDifferentials Λ X structureMap U n
         (KaehlerDifferential.D Λ _ q)) :
           ULift.{u + 1} (resolutionChartDifferentials Λ X structureMap U n)) = _
@@ -116,15 +116,15 @@ private theorem cotangentToChart_differential_map {U V : X.Opens} {m n : Simplex
     (op (resolutionChart Λ X structureMap V m))).hom.toAlgebra
   change _ = (zariskiPresheaf.{u, u + 1} Λ X structureMap).map f.op 1 ⊗ₜ[resolutionChartRing Λ X
       structureMap V m]
-    (ULift.up ((PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'
+    (ULift.up ((PresheafOfModules.DifferentialsConstruction.relativeDifferentials'
         (basePresheafMap.{u, u + 1} Λ X structureMap)).map f.op
         (CommRingCat.KaehlerDifferential.d (resolutionToChartHom Λ X structureMap U n p))) :
       ULift.{u + 1} (resolutionChartDifferentials Λ X structureMap V m))
   rw [map_one]
   refine congrArg (fun m' => 1 ⊗ₜ[resolutionChartRing Λ X structureMap V m] ULift.up m') ?_
   refine Eq.trans ?_
-    (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'_map_d _ _ _).symm
-  exact congrArg CommRingCat.KaehlerDifferential.d (ULift.ext hq)
+    (PresheafOfModules.DifferentialsConstruction.relativeDifferentials'_map_d _ _ _).symm
+  exact congrArg CommRingCat.KaehlerDifferential.d (ULift.ext _ _ hq)
 
 /-- The ring map `𝒪_X(U) → ULift 𝒪_X(V)` along which the restriction maps of both sides of the
 comparison over `V ⊆ U` are semilinear. -/
@@ -186,7 +186,7 @@ theorem chartStructureRing_map_chartScalarUp (U : X.Opens) {m n : SimplexCategor
         (((standardResolutionChart Λ X structureMap).obj U).map θ).op
         (chartScalarUp Λ X structureMap U n b) =
       chartScalarUp Λ X structureMap U m b := by
-  change ULift.up ((X.presheaf.map (homOfLE (le_refl U)).op) b) = ULift.up b
+  show ULift.up ((X.presheaf.map (homOfLE (le_refl U)).op) b) = ULift.up b
   rw [Subsingleton.elim (homOfLE (le_refl U)) (𝟙 U), op_id, CategoryTheory.Functor.map_id]
   rfl
 
@@ -222,7 +222,7 @@ theorem cotangentToChart_cotangentMap (U : X.Opens) {m n : SimplexCategory} (θ 
         (cotangentToChart_smul Λ X structureMap U n b x)).trans ?_
       refine (((chartBaseChangePresheaf Λ X structureMap).map
         (((standardResolutionChart Λ X structureMap).obj U).map θ).op).hom.map_smul _ _).trans ?_
-      change (chartStructureRing Λ X structureMap).obj.map
+      show (chartStructureRing Λ X structureMap).obj.map
           (((standardResolutionChart Λ X structureMap).obj U).map θ).op
           (chartScalarUp Λ X structureMap U n b) •
         (show (chartBaseChangePresheaf Λ X structureMap).obj
@@ -303,27 +303,9 @@ theorem pointRingMap_app_apply (V : X.Opens) (n : SimplexCategory)
     (pointRingMap (fibredCategorySituation Λ X structureMap)
       (standardResolutionChart_comp_whiskeringRight Λ X structureMap)
       (ringSheaf (liftedStructureSheaf.{u, u} X)).obj n).app (op V) r = r := by
-  change (ringSheaf (liftedStructureSheaf.{u, u} X)).obj.map (eqToHom (rfl : V = V)).op r = r
+  show (ringSheaf (liftedStructureSheaf.{u, u} X)).obj.map (eqToHom (rfl : V = V)).op r = r
   rw [eqToHom_refl, op_id, CategoryTheory.Functor.map_id]
   rfl
-
-/-- **`cotangentToChart` read through the degree isomorphism of the cotangent complex is
-semilinear**: the action of `𝒪_X(V)` on a term of `U ↦ L_{𝒪_X(U)/Λ}` becomes the action of the
-ring of the chart through `chartScalarUp`. -/
-theorem cotangentToChart_degreeIso_smul (V : X.Opens) (n : ℕ)
-    (r : (ringSheaf (liftedStructureSheaf.{u, u} X)).obj.obj (op V))
-    (x : ((liftedSectionwiseCotangentComplex Λ X structureMap).X (-(n : ℤ))).obj (op V)) :
-    cotangentToChart Λ X structureMap V ⦋n⦌
-        ((CommAlgCat.cotangentComplex_degreeIso.{u, u} Λ
-          (sectionCotangentAlgebra Λ X structureMap V) n).hom (r • x).down) =
-      chartScalarUp Λ X structureMap V ⦋n⦌ r.down •
-        cotangentToChart Λ X structureMap V ⦋n⦌
-          ((CommAlgCat.cotangentComplex_degreeIso.{u, u} Λ
-            (sectionCotangentAlgebra Λ X structureMap V) n).hom x.down) :=
-  (congrArg (cotangentToChart Λ X structureMap V ⦋n⦌)
-      ((CommAlgCat.cotangentComplex_degreeIso.{u, u} Λ (sectionCotangentAlgebra Λ X structureMap V)
-        n).hom.hom.map_smul r.down x.down)).trans
-    (cotangentToChart_smul Λ X structureMap V ⦋n⦌ _ _)
 
 /-- The component in degree `n` over `V` of the comparison: the sections over `V` of the degree
 `-n` term of `U ↦ L_{𝒪_X(U)/Λ}` to those of `U ↦ (Ω_{𝒪/Λ̲} ⊗_𝒪 𝒪̲_X)(A_{n,U})`. -/
@@ -336,7 +318,10 @@ def cotangentChartComponentLinearMap (V : X.Opens) (n : ℕ) :
       n).hom x.down)
   map_add' x y := (congrArg _ (map_add _ x.down y.down)).trans (map_add _ _ _)
   map_smul' r x := by
-    refine (cotangentToChart_degreeIso_smul Λ X structureMap V n r x).trans ?_
+    refine (congrArg (cotangentToChart Λ X structureMap V ⦋n⦌)
+      ((CommAlgCat.cotangentComplex_degreeIso.{u, u} Λ (sectionCotangentAlgebra Λ X structureMap V)
+        n).hom.hom.map_smul r.down x.down)).trans ?_
+    refine (cotangentToChart_smul Λ X structureMap V ⦋n⦌ _ _).trans ?_
     change _ = (show (chartStructureRing Λ X structureMap).obj.obj
       (op (resolutionChart Λ X structureMap V ⦋n⦌)) from
         (pointRingMap (fibredCategorySituation Λ X structureMap)
@@ -358,13 +343,13 @@ theorem bijective_cotangentChartComponentLinearMap (V : X.Opens) (n : ℕ) :
   refine Function.bijective_iff_has_inverse.mpr ⟨fun y => ULift.up
     ((CommAlgCat.cotangentComplex_degreeIso.{u, u} Λ (sectionCotangentAlgebra Λ X structureMap V)
       n).inv (chartToCotangent Λ X structureMap V ⦋n⦌ y)), fun x => ?_, fun y => ?_⟩
-  · refine ULift.ext ?_
-    change (CommAlgCat.cotangentComplex_degreeIso.{u, u} Λ _ n).inv
+  · refine ULift.ext _ _ ?_
+    show (CommAlgCat.cotangentComplex_degreeIso.{u, u} Λ _ n).inv
       (chartToCotangent Λ X structureMap V ⦋n⦌ (cotangentToChart Λ X structureMap V ⦋n⦌
         ((CommAlgCat.cotangentComplex_degreeIso.{u, u} Λ _ n).hom x.down))) = x.down
     rw [chartToCotangent_cotangentToChart]
     exact Iso.hom_inv_id_apply _ _
-  · change cotangentToChart Λ X structureMap V ⦋n⦌
+  · show cotangentToChart Λ X structureMap V ⦋n⦌
       ((CommAlgCat.cotangentComplex_degreeIso.{u, u} Λ _ n).hom
         ((CommAlgCat.cotangentComplex_degreeIso.{u, u} Λ _ n).inv
           (chartToCotangent Λ X structureMap V ⦋n⦌ y))) = y

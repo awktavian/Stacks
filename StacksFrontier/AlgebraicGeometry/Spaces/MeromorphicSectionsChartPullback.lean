@@ -79,8 +79,6 @@ not elaborate.  The two spellings agree definitionally, which is why each restat
 * [Stacks Project, Tag 03G3](https://stacks.math.columbia.edu/tag/03G3)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
-
 @[expose] public section
 
 open CategoryTheory Opposite TensorProduct
@@ -128,15 +126,15 @@ noncomputable def meromorphicSectionModule (F : (BigFppfOver B S hS)ᵒᵖ ⥤ T
 
 section FractionRule
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
   (hf : PullbacksMeromorphicSections B S hS f.hom)
 
 /-- `AlgebraicGeometry.Space.chartMeromorphicFunctionPullback` at the spelling of the sections
 of the sheaf of meromorphic functions that the change-of-rings presheaf of meromorphic sections
 is built over.  Only the spelling of the type differs. -/
-noncomputable abbrev chartMeromorphicPullbackHom (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
-    (meromorphicChartSheaf B S hS Y.obj Y.property).obj.obj (op d.V) →+*
-      (meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op d.U) :=
+noncomputable abbrev chartMeromorphicPullbackHom (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (meromorphicChartSheaf B S hS Y.1 Y.2).obj.obj (op d.V) →+*
+      (meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op d.U) :=
   chartMeromorphicFunctionPullback B S hS f hf d
 
 /-- **The square of coefficient rings over which the pullback of meromorphic sections is the
@@ -144,12 +142,12 @@ universal map out of a tensor product**: pulling a regular function back and the
 meromorphic is viewing it as meromorphic and then applying the chartwise pullback of meromorphic
 functions. -/
 theorem chartMeromorphicFunctionPullback_algebraMap
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     (chartMeromorphicPullbackHom B S hS f hf d).comp
-        (algebraMap (chartRing B S hS Y.obj Y.property d.V)
-          ((meromorphicChartSheaf B S hS Y.obj Y.property).obj.obj (op d.V))) =
-      (algebraMap (chartRing B S hS X.obj X.property d.U)
-          ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op d.U))).comp
+        (algebraMap (chartRing B S hS Y.1 Y.2 d.V)
+          ((meromorphicChartSheaf B S hS Y.1 Y.2).obj.obj (op d.V))) =
+      (algebraMap (chartRing B S hS X.1 X.2 d.U)
+          ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op d.U))).comp
         (chartDiagramRestrict B S hS f d) :=
   RingHom.ext fun r ↦
     chartMeromorphicFunctionPullback_toMeromorphicFunctionSheaf B S hS f hf d r
@@ -161,14 +159,14 @@ are defined for `f`, the pullback along a chart diagram carries the meromorphic 
 the unit of the Stacks 03D7 adjunction and the coefficient by the chartwise pullback of
 meromorphic functions. -/
 noncomputable def chartPullbackMeromorphicSectionsSheaf
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
-    (meromorphicSectionModule B S hS Y.obj Y.property M).obj (op d.V) →+
-      (meromorphicSectionModule B S hS X.obj X.property
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (meromorphicSectionModule B S hS Y.1 Y.2 M).obj (op d.V) →+
+      (meromorphicSectionModule B S hS X.1 X.2
         ((modulePullback B S hS f).obj M)).obj (op d.U) :=
-  tmulMap (chartRing B S hS Y.obj Y.property d.V)
-    ((meromorphicChartSheaf B S hS Y.obj Y.property).obj.obj (op d.V))
-    (chartRing B S hS X.obj X.property d.U)
-    ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op d.U))
+  tmulMap (chartRing B S hS Y.1 Y.2 d.V)
+    ((meromorphicChartSheaf B S hS Y.1 Y.2).obj.obj (op d.V))
+    (chartRing B S hS X.1 X.2 d.U)
+    ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op d.U))
     (chartDiagramRestrict B S hS f d)
     (chartMeromorphicPullbackHom B S hS f hf d)
     (chartMeromorphicFunctionPullback_algebraMap B S hS f hf d)
@@ -178,17 +176,17 @@ noncomputable def chartPullbackMeromorphicSectionsSheaf
 /-- **The chartwise pullback of meromorphic sections in closed form.**  A meromorphic section
 `a ⊗ m` over the chart `V` goes to `(f^♯a) ⊗ (f^*m)` over the chart `U`. -/
 theorem chartPullbackMeromorphicSectionsSheaf_tmul
-    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
-    (a : (meromorphicChartSheaf B S hS Y.obj Y.property).obj.obj (op d.V))
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (a : (meromorphicChartSheaf B S hS Y.1 Y.2).obj.obj (op d.V))
     (m : M.val.obj (op d.V)) :
     chartPullbackMeromorphicSectionsSheaf B S hS f M hf d
-        (a ⊗ₜ[chartRing B S hS Y.obj Y.property d.V] m) =
+        (a ⊗ₜ[chartRing B S hS Y.1 Y.2 d.V] m) =
       (chartMeromorphicPullbackHom B S hS f hf d a) ⊗ₜ[
-        chartRing B S hS X.obj X.property d.U] ((modulePullbackChartFMap B S hS f M).app d m) :=
-  tmulMap_tmul (chartRing B S hS Y.obj Y.property d.V)
-    ((meromorphicChartSheaf B S hS Y.obj Y.property).obj.obj (op d.V))
-    (chartRing B S hS X.obj X.property d.U)
-    ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op d.U))
+        chartRing B S hS X.1 X.2 d.U] ((modulePullbackChartFMap B S hS f M).app d m) :=
+  tmulMap_tmul (chartRing B S hS Y.1 Y.2 d.V)
+    ((meromorphicChartSheaf B S hS Y.1 Y.2).obj.obj (op d.V))
+    (chartRing B S hS X.1 X.2 d.U)
+    ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op d.U))
     (chartDiagramRestrict B S hS f d)
     (chartMeromorphicPullbackHom B S hS f hf d)
     (chartMeromorphicFunctionPullback_algebraMap B S hS f hf d)
@@ -208,19 +206,19 @@ the identity reduces to its two components —
 `AlgebraicGeometry.Space.chartMeromorphicFunctionPullback_comp` on coefficients and the
 naturality field of `AlgebraicGeometry.Space.modulePullbackChartFMap` on module elements. -/
 theorem chartPullbackMeromorphicSectionsSheaf_comp
-    (d d' : ChartDiagram B S hS X.obj Y.obj f.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
-    (h : (SmallEtale.toOver B S hS X.obj).map i ≫ d.g =
-      d'.g ≫ (SmallEtale.toOver B S hS Y.obj).map j)
-    (t : (meromorphicSectionModule B S hS Y.obj Y.property M).obj (op d.V)) :
+    (d d' : ChartDiagram B S hS X.1 Y.1 f.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
+    (h : (SmallEtale.toOver B S hS X.1).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS Y.1).map j)
+    (t : (meromorphicSectionModule B S hS Y.1 Y.2 M).obj (op d.V)) :
     chartPullbackMeromorphicSectionsSheaf B S hS f M hf d'
-        (((meromorphicSectionModule B S hS Y.obj Y.property M).map j.op).hom t) =
-      ((meromorphicSectionModule B S hS X.obj X.property
+        (((meromorphicSectionModule B S hS Y.1 Y.2 M).map j.op).hom t) =
+      ((meromorphicSectionModule B S hS X.1 X.2
           ((modulePullback B S hS f).obj M)).map i.op).hom
         (chartPullbackMeromorphicSectionsSheaf B S hS f M hf d t) := by
-  have hcoeff : ∀ a : (meromorphicChartSheaf B S hS Y.obj Y.property).obj.obj (op d.V),
+  have hcoeff : ∀ a : (meromorphicChartSheaf B S hS Y.1 Y.2).obj.obj (op d.V),
       chartMeromorphicPullbackHom B S hS f hf d'
-          (((meromorphicChartSheaf B S hS Y.obj Y.property).obj.map j.op).hom a) =
-        ((meromorphicChartSheaf B S hS X.obj X.property).obj.map i.op).hom
+          (((meromorphicChartSheaf B S hS Y.1 Y.2).obj.map j.op).hom a) =
+        ((meromorphicChartSheaf B S hS X.1 X.2).obj.map i.op).hom
           (chartMeromorphicPullbackHom B S hS f hf d a) := fun a ↦
     chartMeromorphicFunctionPullback_comp B S hS f hf d d' i j h a
   have hnum : ∀ x : M.val.obj (op d.V),
@@ -228,44 +226,53 @@ theorem chartPullbackMeromorphicSectionsSheaf_comp
         (((modulePullback B S hS f).obj M).val.map i.op).hom
           ((modulePullbackChartFMap B S hS f M).app d x) := fun x ↦
     (modulePullbackChartFMap B S hS f M).naturality d d' i j h x
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero =>
+    exact (congrArg (fun z ↦ chartPullbackMeromorphicSectionsSheaf B S hS f M hf d' z)
+        (map_zero ((meromorphicSectionModule B S hS Y.1 Y.2 M).map j.op).hom)).trans
+      ((map_zero (chartPullbackMeromorphicSectionsSheaf B S hS f M hf d')).trans
+        (((congrArg (fun z ↦ ((meromorphicSectionModule B S hS X.1 X.2
+                ((modulePullback B S hS f).obj M)).map i.op).hom z)
+              (map_zero (chartPullbackMeromorphicSectionsSheaf B S hS f M hf d))).trans
+            (map_zero ((meromorphicSectionModule B S hS X.1 X.2
+              ((modulePullback B S hS f).obj M)).map i.op).hom)).symm))
   | add x y hx hy =>
     exact ((congrArg (fun z ↦ chartPullbackMeromorphicSectionsSheaf B S hS f M hf d' z)
-          (map_add ((meromorphicSectionModule B S hS Y.obj Y.property M).map j.op).hom x y)).trans
+          (map_add ((meromorphicSectionModule B S hS Y.1 Y.2 M).map j.op).hom x y)).trans
         (map_add (chartPullbackMeromorphicSectionsSheaf B S hS f M hf d') _ _)).trans
       (((congrArg₂ (· + ·) hx hy).trans
-          (map_add ((meromorphicSectionModule B S hS X.obj X.property
+          (map_add ((meromorphicSectionModule B S hS X.1 X.2
             ((modulePullback B S hS f).obj M)).map i.op).hom _ _).symm).trans
-        (congrArg (fun z ↦ ((meromorphicSectionModule B S hS X.obj X.property
+        (congrArg (fun z ↦ ((meromorphicSectionModule B S hS X.1 X.2
             ((modulePullback B S hS f).obj M)).map i.op).hom z)
           (map_add (chartPullbackMeromorphicSectionsSheaf B S hS f M hf d) x y).symm))
   | tmul a m =>
     refine Eq.trans (congrArg (chartPullbackMeromorphicSectionsSheaf B S hS f M hf d')
-      (cofMap_tmul (toMeromorphicFunctionSheaf B S hS Y.obj Y.property).hom M.val j.op a m)) ?_
+      (cofMap_tmul (toMeromorphicFunctionSheaf B S hS Y.1 Y.2).hom M.val j.op a m)) ?_
     refine Eq.trans (chartPullbackMeromorphicSectionsSheaf_tmul B S hS f M hf d' _ _) ?_
     refine Eq.trans ?_ (congrArg
-      (fun z ↦ ((meromorphicSectionModule B S hS X.obj X.property
+      (fun z ↦ ((meromorphicSectionModule B S hS X.1 X.2
           ((modulePullback B S hS f).obj M)).map i.op).hom z)
       (chartPullbackMeromorphicSectionsSheaf_tmul B S hS f M hf d a m).symm)
     refine Eq.trans ?_ (cofMap_tmul
-      (regularSectionsSubpresheaf B S hS X.obj X.property).toLocalizationSheaf.hom
+      (regularSectionsSubpresheaf B S hS X.1 X.2).toLocalizationSheaf.hom
       ((modulePullback B S hS f).obj M).val i.op
       (chartMeromorphicPullbackHom B S hS f hf d a)
       ((modulePullbackChartFMap B S hS f M).app d m)).symm
     exact congrArg₂
-      (fun (x : (meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op d'.U))
+      (fun (x : (meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op d'.U))
           (y : ((modulePullback B S hS f).obj M).val.obj (op d'.U)) ↦
-        x ⊗ₜ[chartRing B S hS X.obj X.property d'.U] y)
+        x ⊗ₜ[chartRing B S hS X.1 X.2 d'.U] y)
       (hcoeff a) (hnum m)
 
 /-- **The chartwise pullbacks of meromorphic sections form an `f`-map of Stacks 03G3** from the
 presheaf `M ⊗_{𝒪_Y} 𝒦_Y` of meromorphic sections of `M` to `(f^*M) ⊗_{𝒪_X} 𝒦_X`. -/
 noncomputable def fmapMeromorphicSectionsSheaf :
-    FMap B S hS X.obj Y.obj f.hom
-      ((meromorphicSectionModule B S hS X.obj X.property
+    FMap B S hS X.1 Y.1 f.hom
+      ((meromorphicSectionModule B S hS X.1 X.2
           ((modulePullback B S hS f).obj M)).presheaf ⋙
         CategoryTheory.forget AddCommGrpCat.{u})
-      ((meromorphicSectionModule B S hS Y.obj Y.property M).presheaf ⋙
+      ((meromorphicSectionModule B S hS Y.1 Y.2 M).presheaf ⋙
         CategoryTheory.forget AddCommGrpCat.{u}) where
   app d := chartPullbackMeromorphicSectionsSheaf B S hS f M hf d
   naturality d d' i j h s :=

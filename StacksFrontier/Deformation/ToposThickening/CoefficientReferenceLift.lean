@@ -33,6 +33,8 @@ Derived restriction and derived base change along the identity are the identity
 
 open CategoryTheory CategoryTheory.Limits
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 universe d d₀ v' u u'
 
 namespace Deformation.ComplexLift
@@ -84,8 +86,7 @@ variable {C : Type (u + 1)} [Category.{u} C] {J : GrothendieckTopology C}
   {k : Type u} [Field k] {O₀ : Sheaf J CommRingCat.{u}}
   (θ : Stacks.TensorByBaseModule.constantRingPresheaf (C := C) k ⟶ O₀.obj)
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
+omit [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The section `O₀ ⟶ O₀[M]` is compatible with the maps `O₀[M] ⟶ O₀[N]` induced by morphisms
 `M ⟶ N`. -/
 theorem sqZeroExtSheafAnySiteSection_comp_map

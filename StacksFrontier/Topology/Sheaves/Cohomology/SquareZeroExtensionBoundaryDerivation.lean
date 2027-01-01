@@ -408,23 +408,23 @@ theorem isAction_of_restr_eq_mulRestr {V : Opens X} {a : ToType (O.obj (op V))}
 lifts themselves. -/
 def LiftCover (V : Opens X) (a : ToType (O.obj (op V))) : Type (max u v) :=
   Σ Z : {Z : Opens X // Z ≤ V},
-    {b : ToType (O'.obj (op Z.val)) // E.π.app (op Z.val) b = rres Z.property a}
+    {b : ToType (O'.obj (op Z.1)) // E.π.app (op Z.1) b = rres Z.2 a}
 
 /-- The open attached to a member of `E.LiftCover V a`. -/
 def LiftCover.cov {V : Opens X} {a : ToType (O.obj (op V))} (j : E.LiftCover V a) :
-    Opens X := j.1.val
+    Opens X := j.1.1
 
 /-- The open attached to a member of the covering is contained in the ambient one. -/
 theorem LiftCover.cov_le {V : Opens X} {a : ToType (O.obj (op V))} (j : E.LiftCover V a) :
-    j.cov ≤ V := j.1.property
+    j.cov ≤ V := j.1.2
 
 /-- The lift attached to a member of `E.LiftCover V a`. -/
 def LiftCover.lift {V : Opens X} {a : ToType (O.obj (op V))} (j : E.LiftCover V a) :
-    ToType (O'.obj (op j.cov)) := j.2.val
+    ToType (O'.obj (op j.cov)) := j.2.1
 
 /-- The lift attached to a member of the covering lifts the given section of `O`. -/
 theorem LiftCover.π_lift {V : Opens X} {a : ToType (O.obj (op V))} (j : E.LiftCover V a) :
-    E.π.app (op j.cov) j.lift = rres j.cov_le a := j.2.property
+    E.π.app (op j.cov) j.lift = rres j.cov_le a := j.2.2
 
 /-- Restricting a lift of `a` along `h` gives a lift of the restriction of `a`. -/
 private theorem π_rres_lift {V : Opens X} {a : ToType (O.obj (op V))} (j : E.LiftCover V a)
@@ -909,7 +909,7 @@ noncomputable def pushCocycles1 {Λ : Type w} (W : Λ → Opens X)
     {H G : TopCat.Sheaf AddCommGrpCat.{max u v} X} (φ : H ⟶ G)
     (c : cocycles1 W H.presheaf) : cocycles1 W G.presheaf :=
   ⟨push W φ.hom 1 (c : Cochain W H.presheaf 1),
-    cechD_push W φ.hom 1 _ ((mem_cocycles1_iff W H.presheaf _).mp c.property)⟩
+    cechD_push W φ.hom 1 _ ((mem_cocycles1_iff W H.presheaf _).mp c.2)⟩
 
 /-- Local lifts of a global section `τ` over the common covering of `f` and `g` give a cocycle
 of the kernel whose class is the boundary of `τ`. -/

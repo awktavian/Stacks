@@ -55,7 +55,7 @@ contained in the maximal ideal of `R`. -/
 public theorem ideal_le_maximalIdeal_of_prodDecomposition
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     {R' R : CompleteLocalAlgCat.{u, v, w} Λ k} (f : R' ⟶ R) (I : Ideal R)
-    (hdecomp : ∀ z : R, ∃! p : R' × I, z = f.hom p.1 + p.2.val) :
+    (hdecomp : ∀ z : R, ∃! p : R' × I, z = f.hom p.1 + p.2.1) :
     I ≤ maximalIdeal R := by
   refine IsLocalRing.le_maximalIdeal fun htop => ?_
   obtain ⟨p, -, hu⟩ := hdecomp 0
@@ -142,14 +142,14 @@ elements `x i` of `I` span `I / 𝔪_R I`. Then a power-series map over `R'` car
 `x i` and the maximal ideal into the maximal ideal is surjective. -/
 public theorem surjective_of_mvPowerSeriesEval
     {R' R : CompleteLocalAlgCat.{u, v, w} Λ k} (f : R' ⟶ R) (I : Ideal R)
-    (hdecomp : ∀ z : R, ∃! p : R' × I, z = f.hom p.1 + p.2.val)
+    (hdecomp : ∀ z : R, ∃! p : R' × I, z = f.hom p.1 + p.2.1)
     {r : ℕ} (x : Fin r → I)
     (hspan : ∀ y : I, ∃ a : Fin r → R,
-      y.val - ∑ i, a i * (x i).val ∈ maximalIdeal R * I)
+      y.1 - ∑ i, a i * (x i).1 ∈ maximalIdeal R * I)
     (F : MvPowerSeries (Fin r) R' →+* R)
     (hFmax : ∀ s ∈ maximalIdeal (MvPowerSeries (Fin r) R'), F s ∈ maximalIdeal R)
     (hF_C : ∀ a : R', F (MvPowerSeries.C a) = f.hom a)
-    (hF_X : ∀ i, F (MvPowerSeries.X i) = (x i).val) :
+    (hF_X : ∀ i, F (MvPowerSeries.X i) = (x i).1) :
     Function.Surjective F := by
   let A := MvPowerSeries (Fin r) R'
   let mA : Ideal A := maximalIdeal A
@@ -162,7 +162,7 @@ public theorem surjective_of_mvPowerSeriesEval
   let G : A →ₐ[Λ] R :=
     { toRingHom := F
       commutes' a := by
-        change F (algebraMap Λ (MvPowerSeries (Fin r) R') a) = algebraMap Λ R a
+        show F (algebraMap Λ (MvPowerSeries (Fin r) R') a) = algebraMap Λ R a
         rw [MvPowerSeries.algebraMap_apply, hF_C]
         exact f.hom.commutes a }
   let S : CompleteLocalAlgCat.{u, v, w} Λ k := mvPowerSeriesObject R' r
@@ -196,15 +196,15 @@ public theorem surjective_of_mvPowerSeriesEval
     intro y
     obtain ⟨z, rfl⟩ := mR.toCotangent_surjective y
     obtain ⟨⟨a, i⟩, hp, -⟩ := hdecomp z
-    have hiM : i.val ∈ mR := hI i.property
+    have hiM : i.1 ∈ mR := hI i.2
     have hfaM : f.hom a ∈ mR := by
-      rw [show f.hom a = z - i.val by rw [(hp : (z : R) = f.hom a + i.val)]; ring]
-      exact mR.sub_mem z.property hiM
+      rw [show f.hom a = z - i.1 by rw [(hp : (z : R) = f.hom a + i.1)]; ring]
+      exact mR.sub_mem z.2 hiM
     have haM : a ∈ maximalIdeal R' := by
       have := f.isLocal
       rwa [← maximalIdeal_comap f.hom.toRingHom]
     obtain ⟨b, hb⟩ := hspan i
-    have hparts : ∀ j : Fin r, ∃ c : R', ∃ q : I, b j = f.hom c + q.val :=
+    have hparts : ∀ j : Fin r, ∃ c : R', ∃ q : I, b j = f.hom c + q.1 :=
       fun j => by obtain ⟨q, hq, _⟩ := hdecomp (b j); exact ⟨q.1, q.2, hq⟩
     choose c q hbc using hparts
     let s : A := MvPowerSeries.C a + ∑ j : Fin r,
@@ -216,19 +216,19 @@ public theorem surjective_of_mvPowerSeriesEval
       simp
     have hs : s ∈ mA :=
       mA.add_mem hCa (Ideal.sum_mem _ fun j _ => Ideal.mul_mem_left _ _ (hX j))
-    have hFs : F s = f.hom a + ∑ j : Fin r, f.hom (c j) * (x j).val := by
+    have hFs : F s = f.hom a + ∑ j : Fin r, f.hom (c j) * (x j).1 := by
       simp [s, hF_C, hF_X]
     have hmi : mR * I ≤ mR ^ 2 := by
       rw [pow_two]
       exact Ideal.mul_mono le_rfl hI
-    have hrem₁ : (i.val - ∑ j : Fin r, b j * (x j).val) ∈ mR ^ 2 := hmi hb
-    have hrem₂ : (∑ j : Fin r, b j * (x j).val) -
-        (∑ j : Fin r, f.hom (c j) * (x j).val) ∈ mR ^ 2 := by
+    have hrem₁ : (i.1 - ∑ j : Fin r, b j * (x j).1) ∈ mR ^ 2 := hmi hb
+    have hrem₂ : (∑ j : Fin r, b j * (x j).1) -
+        (∑ j : Fin r, f.hom (c j) * (x j).1) ∈ mR ^ 2 := by
       rw [← Finset.sum_sub_distrib]
       refine Ideal.sum_mem _ fun j _ => ?_
-      have hqx : (q j).val * (x j).val ∈ mR ^ 2 := by
+      have hqx : (q j).1 * (x j).1 ∈ mR ^ 2 := by
         rw [pow_two]
-        exact Ideal.mul_mem_mul (hI (q j).property) (hI (x j).property)
+        exact Ideal.mul_mem_mul (hI (q j).2) (hI (x j).2)
       rw [hbc j]
       convert hqx using 1; ring
     have hrem : (z : R) - F s ∈ mR ^ 2 := by
@@ -237,7 +237,7 @@ public theorem surjective_of_mvPowerSeriesEval
     refine ⟨mA.toCotangent ⟨s, hs⟩, ?_⟩
     rw [Ideal.mapCotangent_toCotangent]
     apply mR.toCotangent_eq.mpr
-    change F s - (z : R) ∈ mR ^ 2
+    show F s - (z : R) ∈ mR ^ 2
     convert (mR ^ 2).neg_mem hrem using 1; ring
   exact (surjective_iff_surjective_cotangentSpaceMap φ).2 hcot
 
@@ -248,13 +248,16 @@ maximal ideals have local `Λ`-algebra retractions. -/
 @[stacks 06SG]
 public theorem mvPowerSeries_bijective_of_eventually_quotient_retract
     {R' R : CompleteLocalAlgCat.{u, v, w} Λ k} (f : R' ⟶ R) (I : Ideal R)
-    (hdecomp : ∀ z : R, ∃! p : R' × I, z = f.hom p.1 + p.2.val)
+    (hdecomp : ∀ z : R, ∃! p : R' × I, z = f.hom p.1 + p.2.1)
     {r : ℕ} (x : Fin r → I)
     (hspan : ∀ y : I, ∃ a : Fin r → R,
-      y.val - ∑ i, a i * (x i).val ∈ maximalIdeal R * I)
+      y.1 - ∑ i, a i * (x i).1 ∈ maximalIdeal R * I)
+    (hindep : ∀ a : Fin r → R,
+      (∑ i, a i * (x i).1 ∈ maximalIdeal R * I) →
+        ∀ i, a i ∈ maximalIdeal R)
     (F : MvPowerSeries (Fin r) R' →+* R)
     (hF_C : ∀ a : R', F (MvPowerSeries.C a) = f.hom a)
-    (hF_X : ∀ i, F (MvPowerSeries.X i) = (x i).val)
+    (hF_X : ∀ i, F (MvPowerSeries.X i) = (x i).1)
     (hretract : ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
       Ideal.map F (maximalIdeal (MvPowerSeries (Fin r) R') ^ n) ≤
           maximalIdeal R ^ n ∧

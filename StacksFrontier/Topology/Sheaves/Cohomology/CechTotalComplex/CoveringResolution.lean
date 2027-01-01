@@ -44,7 +44,7 @@ quasi-isomorphism are not proved here.
   sections over the terminal open set.
 * `Stacks.CechTotalComplex.CoveringResolution.coveringTerm X R U F p` is the degree-`p` term,
   indexed by the intersections `cechIntersection X U p s`.
-* `Stacks.CechTotalComplex.CoveringResolution` is the structure the source
+* `Stacks.CechTotalComplex.CoveringResolution.CoveringResolution` is the structure the source
   lemma asserts to be inhabited.
 
 ## Main results
@@ -238,7 +238,7 @@ instance moduleUniverseLift_single_hasHomology (F : SheafOfModules.{w} R) (p : �
 product coordinates, natural in both the open set and the module sheaf, in which the
 differential is the alternating sum of restrictions and the augmentation, a
 quasi-isomorphism, is the product of the restriction maps. -/
-structure _root_.Stacks.CechTotalComplex.CoveringResolution where
+structure CoveringResolution where
   /-- The Čech complex, functorial in the module sheaf. -/
   complex : SheafOfModules.{w} R ⥤ CochainComplex (SheafOfModules.{max u v w t} R) ℕ
   /-- The canonical augmentation is a natural transformation of functors. -/
@@ -372,7 +372,7 @@ theorem map_id_apply (M : PresheafOfModules.{y} R.obj) (V : (Opens X)ᵒᵖ)
 theorem infPushforwardRestriction_refl (F : SheafOfModules.{w} R) (W : Opens X) :
     infPushforwardRestriction.{u, v, w, t} X R F (le_refl W) = 𝟙 _ := by
   ext V x
-  change (uliftSheaf.{u, v, w, t} X R F).val.map
+  show (uliftSheaf.{u, v, w, t} X R F).val.map
     ((infFunctorLE X (le_refl W)).app V.unop).op x = x
   rw [show ((infFunctorLE X (le_refl W)).app V.unop).op = 𝟙 _ from Subsingleton.elim _ _]
   exact map_id_apply X R _ V x
@@ -401,26 +401,6 @@ noncomputable def infPushforwardOpens (F : SheafOfModules.{w} R) :
 
 /-! ### The Čech complex of the covering -/
 
-/-- Sheaves of modules in a universe `w` have the products indexed by every type in a universe
-`t ≤ w`: each such shape is `w`-small, so `SheafOfModules.hasLimitsOfShape` applies.
-
-Instance search does not find these products: Mathlib reaches `HasProducts.{t}` only through
-`HasLimitsOfSize.{t, t}`, which `SheafOfModules.hasLimitsOfSize` gives only in the universe of
-the sections. This is a theorem rather than a global instance on these Mathlib types: such an
-instance would overlap that route when `t = w`. -/
-theorem sheafOfModules_hasProducts {C : Type*} [Category C]
-    {J : GrothendieckTopology C} {S : Sheaf J RingCat.{v}} [UnivLE.{t, w}] :
-    HasProducts.{t} (SheafOfModules.{w} S) :=
-  ⟨fun _ => inferInstance⟩
-
-/-- The products the Čech complex below takes: over the `t`-small tuples of indices of the
-covering, with values in the larger universe `max u v w t`. The declarations that need them take
-this theorem explicitly. Its universes are fixed here because, applied directly,
-`sheafOfModules_hasProducts` has its `UnivLE.{t, w}` argument solved by instance search before
-the expected type fixes `t` and `w`. -/
-theorem hasProducts_enlarged : HasProducts.{t} (SheafOfModules.{max u v w t} R) :=
-  sheafOfModules_hasProducts.{v, max u v w t, t}
-
 /-- The Čech diagram, functorially in the module sheaf. -/
 noncomputable def cechDiagram :
     SheafOfModules.{w} R ⥤ ((Opens X)ᵒᵖ ⥤ SheafOfModules.{max u v w t} R) where
@@ -444,7 +424,6 @@ restriction of `F` to the intersection `cechIntersection X U p s`, and its diffe
 the alternating sum of the restrictions along the face maps. -/
 noncomputable def coveringComplex :
     SheafOfModules.{w} R ⥤ CochainComplex (SheafOfModules.{max u v w t} R) ℕ :=
-  haveI := hasProducts_enlarged.{u, v, w, t} X R
   cechDiagram.{u, v, w, t} X R ⋙ cechComplexFunctor U
 
 /-- The intersection `CechComplex.inter U s` of the Čech complex equals
@@ -459,7 +438,6 @@ sections over the terminal open set, whose composite with the first differential
 noncomputable def coveringAugmentation (F : SheafOfModules.{w} R) :
     (infPushforwardOpens.{u, v, w, t} X R F).obj (op (⊤_ (Opens X))) ⟶
       ((coveringComplex.{u, v, w, t} X R U).obj F).X 0 :=
-  haveI := hasProducts_enlarged.{u, v, w, t} X R
   Stacks.Cohomology.CechZero.aug U (infPushforwardOpens.{u, v, w, t} X R F) terminalIsTerminal
 
 end Stacks.CechTotalComplex.CoveringResolution

@@ -134,7 +134,7 @@ theorem stabilizer_eq_comap_of_mono {X Y : Scheme.{u}} [ConnectedSpace X] [Conne
     MulAction.mem_stabilizer_iff]
   have hnat : (finiteEtaleFiberFunctor y).map ι (w • t) =
       w • (finiteEtaleFiberFunctor y).map ι t :=
-    (ConcreteCategory.congr_hom (w.asIso.hom.naturality ι) t).symm
+    (ConcreteCategory.congr_hom (w.hom.naturality ι) t).symm
   have hproj := etaleFundamentalGroupMap_finiteEtaleFiberProjection g y V₀ w
     ((finiteEtaleFiberFunctor y).map ι t)
   constructor
@@ -183,8 +183,8 @@ theorem natCard_coinvariants_comp_le_of_le_range (K : Subgroup G) (hK : K ≤ φ
     Finite.of_surjective _ (Representation.Coinvariants.mk_surjective _)
   refine natCard_coinvariants_le_of_surjective _ _ LinearMap.id Function.surjective_id
     fun h v => ?_
-  obtain ⟨w, hw⟩ := hK h.property
-  change Representation.Coinvariants.mk (σ.comp φ) (σ h.val v) =
+  obtain ⟨w, hw⟩ := hK h.2
+  change Representation.Coinvariants.mk (σ.comp φ) (σ h.1 v) =
     Representation.Coinvariants.mk (σ.comp φ) v
   rw [← hw]
   exact Representation.Coinvariants.mk_self_apply (σ.comp φ) w v
@@ -195,9 +195,9 @@ section Count
 
 attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
 
-variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.obj]
-  {k : Type u} [Field k] [Finite k] (f : U.obj ⟶ Spec (.of k))
-  [LocallyOfFiniteType f] [QuasiCompact f] [IsCurve k f] [Smooth f]
+variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.1]
+  {k : Type u} [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k))
+  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [IsCurve k f] [Smooth f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosed kbar] (m : ℕ) [NeZero m] (p : ℕ) [Fact p.Prime] [CharP k p]
 
@@ -208,13 +208,13 @@ and `V` a connected clopen of `V₀ ×_k L` geometrically irreducible over `L`, 
 over `z`. -/
 theorem finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_of_fieldExtension
     (hm : IsUnit (m : kbar)) (hUgi : GeometricallyConnected f)
-    (z : GeometricPoint U.obj) [CompactSpace (EtaleFundamentalGroup U.obj z)]
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup U.obj z))
-    (N : Subgroup (EtaleFundamentalGroup U.obj z)) [N.Normal]
-    (hM : ∀ s ∈ N, M.obj.obj.obj.ρ s = 1) (V₀ : FiniteEtaleOver U.obj)
+    (z : GeometricPoint U.1) [CompactSpace (EtaleFundamentalGroup U.1 z)]
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup U.1 z))
+    (N : Subgroup (EtaleFundamentalGroup U.1 z)) [N.Normal]
+    (hM : ∀ s ∈ N, M.obj.obj.obj.ρ s = 1) (V₀ : FiniteEtaleOver U.1)
     (hV₀ : ∀ v : (finiteEtaleFiberFunctor z).obj V₀,
-      MulAction.stabilizer (EtaleFundamentalGroup U.obj z) v = N)
-    (L : Type u) [Field L] [Finite L] [Algebra k L] [Module.Finite k L] [Algebra L kbar]
+      MulAction.stabilizer (EtaleFundamentalGroup U.1 z) v = N)
+    (L : Type u) [Field L] [Fintype L] [Algebra k L] [Module.Finite k L] [Algebra L kbar]
     [IsScalarTower k L kbar] {Vs : Scheme.{u}} [ConnectedSpace Vs]
     (ι : Vs ⟶ pullback V₀.hom (pullback.fst f (specAlgebraMap k L))) [IsOpenImmersion ι]
     [IsClosedImmersion ι]
@@ -233,7 +233,6 @@ theorem finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_
           (etaleFundamentalGroupMap f z).toMonoidHom.ker.subtype)) := by
   subst hy
   classical
-  let : Fintype L := Fintype.ofFinite L
   -- the base change `W = U ×_k L`
   let s := specAlgebraMap k L
   have : IsFinite s := (IsFinite.SpecMap_iff _).2 ((RingHom.finite_algebraMap).2 inferInstance)
@@ -243,7 +242,7 @@ theorem finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_
   let W : B.Scheme := fieldExtensionScheme B U f L
   let gW : W ⟶ U := fieldExtensionProj B U f L
   let fW := pullback.snd f s
-  have : ConnectedSpace W.obj :=
+  have : ConnectedSpace W.1 :=
     hUgi.geometrically_connectedSpace s (pullback.fst f s) (pullback.snd f s)
       (IsPullback.of_hasPullback f s)
   have : GeometricallyIrreducible f :=
@@ -259,9 +258,9 @@ theorem finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_
   let g : Vb ⟶ W := ObjectProperty.homMk gV
   have : IsFinite (B.inclusion.map g) := inferInstanceAs (IsFinite gV)
   have : Etale (B.inclusion.map g) := inferInstanceAs (Etale gV)
-  have : ConnectedSpace Vb.obj := inferInstanceAs (ConnectedSpace Vs)
+  have : ConnectedSpace Vb.1 := inferInstanceAs (ConnectedSpace Vs)
   have hg : finiteEtale g.hom := ⟨inferInstanceAs (IsFinite gV), inferInstanceAs (Etale gV)⟩
-  let y' : GeometricPoint W.obj := yV.map g.hom
+  let y' : GeometricPoint W.1 := yV.map g.hom
   -- `H²_c(U_k̄, ℱ_M) = H²_c(W_k̄, ℱ_{M|π₁(W)})`
   let φ := etaleFundamentalGroupMap gW.hom y'
   let Mres := (finiteTypeContinuousModuleRes (ZMod m) φ).obj M
@@ -283,14 +282,14 @@ theorem finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_
   have : Mono ιc.left := inferInstanceAs (Mono ι)
   have hstab := stabilizer_eq_comap_of_mono gW.hom y' V₀ N hV₀ ιc
     (finiteEtaleOverSourcePoint hg yV)
-  have hN : (MulAction.stabilizer (EtaleFundamentalGroup W.obj (yV.map g.hom))
+  have hN : (MulAction.stabilizer (EtaleFundamentalGroup W.1 (yV.map g.hom))
       (finiteEtaleOverSourcePoint hg yV)).Normal :=
     hstab ▸ Subgroup.Normal.comap inferInstance _
-  have hMres : ∀ s' ∈ MulAction.stabilizer (EtaleFundamentalGroup W.obj (yV.map g.hom))
-      (finiteEtaleOverSourcePoint hg yV), ∀ v, (Mres.obj.obj.obj.ρ s').asHom.hom v = v := by
+  have hMres : ∀ s' ∈ MulAction.stabilizer (EtaleFundamentalGroup W.1 (yV.map g.hom))
+      (finiteEtaleOverSourcePoint hg yV), ∀ v, (Mres.obj.obj.obj.ρ s').hom v = v := by
     intro s' hs' v
     rw [hstab] at hs'
-    exact congrArg (fun F => F.asHom.hom v) (hM _ hs')
+    exact congrArg (fun F => F.hom v) (hM _ hs')
   have hGC := finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_of_cover B W
     fW (compactificationFieldBaseChange f j L) kbar m p q' hq' hm hWgi g yV hgi hg hN Mres hMres
   -- the coinvariants of `π₁(W)` are a quotient of those of the geometric fundamental group
@@ -311,8 +310,8 @@ action of `π₁(U, z̄)`, on a smooth geometrically connected curve `U` over a 
 `ker(π₁(U, z̄) → π₁(Spec k))`. -/
 theorem finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_coinvariants
     (hm : IsUnit (m : kbar)) (hUgi : GeometricallyConnected f)
-    (z : GeometricPoint U.obj) [CompactSpace (EtaleFundamentalGroup U.obj z)]
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup U.obj z)) :
+    (z : GeometricPoint U.1) [CompactSpace (EtaleFundamentalGroup U.1 z)]
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup U.1 z)) :
     Finite ((compactSupportSheafCohomology (ZMod m) f j kbar 2).obj
         ((lisseEtaleSheaf B U z (ZMod m)).obj M)) ∧
     Nat.card ((compactSupportSheafCohomology (ZMod m) f j kbar 2).obj
@@ -323,21 +322,21 @@ theorem finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_
   classical
   -- an open normal subgroup acting trivially, and the Galois cover it defines
   obtain ⟨N, hNn, hNo, hNM⟩ := exists_isOpen_normal_subgroup_ρ_eq_one_finiteType (ZMod m)
-    (EtaleFundamentalGroup U.obj z) M
+    (EtaleFundamentalGroup U.1 z) M
   have := hNn
-  have : Finite (EtaleFundamentalGroup U.obj z ⧸ N) := Subgroup.quotient_finite_of_isOpen N hNo
+  have : Finite (EtaleFundamentalGroup U.1 z ⧸ N) := Subgroup.quotient_finite_of_isOpen N hNo
   obtain ⟨V₀, e, he⟩ :=
-    AlgebraicGeometry.exists_finiteEtaleOver_fiber_equiv z (EtaleFundamentalGroup U.obj z ⧸ N)
+    AlgebraicGeometry.exists_finiteEtaleOver_fiber_equiv z (EtaleFundamentalGroup U.1 z ⧸ N)
     (AlgebraicGeometry.isOpen_stabilizer_quotient z N hNo)
   have hV₀ : ∀ v : (finiteEtaleFiberFunctor z).obj V₀,
-      MulAction.stabilizer (EtaleFundamentalGroup U.obj z) v = N := by
+      MulAction.stabilizer (EtaleFundamentalGroup U.1 z) v = N := by
     intro v
     ext w
     rw [MulAction.mem_stabilizer_iff]
     obtain ⟨c, rfl⟩ := e.symm.surjective v
     induction c using QuotientGroup.induction_on with | H g => ?_
     rw [← e.injective.eq_iff, he, Equiv.apply_symm_apply,
-      show w • (QuotientGroup.mk g : EtaleFundamentalGroup U.obj z ⧸ N) = QuotientGroup.mk (w * g)
+      show w • (QuotientGroup.mk g : EtaleFundamentalGroup U.1 z ⧸ N) = QuotientGroup.mk (w * g)
         from rfl, QuotientGroup.eq]
     simp only [mul_inv_rev]
     constructor
@@ -357,6 +356,7 @@ theorem finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_
   -- a finite extension `L` of `k` over which `V₀` has a rational point
   obtain ⟨L, _, _, _, σ₀, hσ₀⟩ := AlgebraicGeometry.exists_fieldExtension_section f V₀
   have : Finite L := Module.finite_of_finite k
+  let : Fintype L := Fintype.ofFinite L
   let ψ : L →ₐ[k] kbar := IsAlgClosed.lift
   let : Algebra L kbar := ψ.toRingHom.toAlgebra
   have : IsScalarTower k L kbar := IsScalarTower.of_algebraMap_eq fun c => (ψ.commutes c).symm
@@ -399,12 +399,12 @@ theorem finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_
   have : ConnectedSpace (finiteEtaleOverSource hcomp).left := inferInstanceAs (ConnectedSpace O)
   obtain ⟨q⟩ := AlgebraicGeometry.nonempty_finiteEtaleFiber_of_connectedSpace_left z
     (finiteEtaleOverSource hcomp)
-  let yV : GeometricPoint O := ⟨z.residueField, q.val⟩
+  let yV : GeometricPoint O := ⟨z.residueField, q.1⟩
   have hy : (yV.map (O.ι ≫ pullback.snd V₀.hom (pullback.fst f s))).map (pullback.fst f s) = z := by
-    have hq : q.val ≫ ((O.ι ≫ pullback.snd V₀.hom (pullback.fst f s)) ≫ pullback.fst f s) = z.hom :=
-      q.property
-    change (⟨z.residueField, (q.val ≫ O.ι ≫ pullback.snd V₀.hom (pullback.fst f s)) ≫
-      pullback.fst f s⟩ : GeometricPoint U.obj) = z
+    have hq : q.1 ≫ ((O.ι ≫ pullback.snd V₀.hom (pullback.fst f s)) ≫ pullback.fst f s) = z.hom :=
+      q.2
+    change (⟨z.residueField, (q.1 ≫ O.ι ≫ pullback.snd V₀.hom (pullback.fst f s)) ≫
+      pullback.fst f s⟩ : GeometricPoint U.1) = z
     simp only [Category.assoc] at hq ⊢
     rw [hq]
   exact finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_of_fieldExtension B
@@ -415,8 +415,8 @@ include p in
 `finite_and_natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_coinvariants`. -/
 theorem natCard_compactSupportSheafCohomology_two_lisseEtaleSheaf_le_coinvariants
     (hm : IsUnit (m : kbar)) (hUgi : GeometricallyConnected f)
-    (z : GeometricPoint U.obj) [CompactSpace (EtaleFundamentalGroup U.obj z)]
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup U.obj z)) :
+    (z : GeometricPoint U.1) [CompactSpace (EtaleFundamentalGroup U.1 z)]
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup U.1 z)) :
     Nat.card ((compactSupportSheafCohomology (ZMod m) f j kbar 2).obj
         ((lisseEtaleSheaf B U z (ZMod m)).obj M)) ≤
       Nat.card (Representation.Coinvariants
@@ -433,15 +433,15 @@ section Levels
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime] [ConnectedSpace U.obj]
-  {k : Type u} [Field k] [Finite k] (f : U.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime] [ConnectedSpace U.1]
+  {k : Type u} [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosure k kbar]
   [ConnectedSpace ↥(Limits.pullback f (Spec.map (CommRingCat.ofHom (algebraMap k kbar))))]
-  (p : ℕ) [Fact p.Prime] [CharP k p] (x : GeometricPoint U.obj) {r : ℕ}
-  (τ : EtaleFundamentalGroup U.obj x →* GL (Fin r) ℚ_[ℓ]) (hτ : Continuous τ)
-  [CompactSpace (EtaleFundamentalGroup U.obj x)]
+  (p : ℕ) [Fact p.Prime] [CharP k p] (x : GeometricPoint U.1) {r : ℕ}
+  (τ : EtaleFundamentalGroup U.1 x →* GL (Fin r) ℚ_[ℓ]) (hτ : Continuous τ)
+  [CompactSpace (EtaleFundamentalGroup U.1 x)]
 
 /-- **`#H²_c(U_k̄, ℱ_{ρ,n+1}) ≤ #((ℤ/ℓ^{n+1})^r)_{π₁(U_k̄)}`** ([Stacks, Tag 03VK], the bound by
 the coinvariants): for a smooth geometrically connected curve `U` over a finite field `k` of

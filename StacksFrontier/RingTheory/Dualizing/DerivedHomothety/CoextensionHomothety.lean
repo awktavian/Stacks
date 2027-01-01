@@ -77,7 +77,7 @@ theorem exists_injectiveRepresentative {C : Type*} [Category C] [Abelian C] [Eno
   have hiso : IsIso (DerivedCategory.Q.map i.hom) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ i.hom).2 hi
   refine ⟨((InjectiveObject.ι C).mapHomologicalComplex (ComplexShape.up ℤ)).obj M.obj,
-    ?_, fun j => (M.obj.X j).property, ⟨e ≪≫ @asIso _ _ _ _ _ hiso⟩⟩
+    ?_, fun j => (M.obj.X j).2, ⟨e ≪≫ @asIso _ _ _ _ _ hiso⟩⟩
   infer_instance
 
 end Dualizing
@@ -99,10 +99,10 @@ theorem quasiIso_homothety_shift {R : Type u} [CommRing R]
       rw [HomologicalComplex.comp_f]
       ext a
       change ULift.{v} R at a
-      change (e.hom.f 0).hom (ULift.up
+      show (e.hom.f 0).hom (ULift.up
         (a.down • CochainComplex.HomComplex.Cochain.ofHom (𝟙 I))) =
         ULift.up (a.down • CochainComplex.HomComplex.Cochain.ofHom (𝟙 (I⟦n⟧)))
-      exact congrArg ULift.up ((homComplexSelfShiftIso I n).property a.down)
+      exact congrArg ULift.up ((homComplexSelfShiftIso I n).2 a.down)
     · exact (HomologicalComplex.isZero_single_obj_X (.up ℤ) 0
         (AddCommGrpCat.of (ULift.{v} R)) j hj).eq_of_src _ _
   rw [← hcomm]
@@ -330,14 +330,11 @@ theorem exists_endAddEquiv_hom_derivedTensorUnit_of_isIso_bidualityMor [IsNoethe
   set bid := @asIso _ _ _ _ (dualizingBidualityMor.{u, max v u} A ω (targetSingle.{u, v} f)) hbid
   set mb : ∀ b : B, targetSingle.{u, v} f ⟶ targetSingle.{u, v} f := fun b =>
     (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map (targetMul.{u, v} f b)
-  refine ⟨End.addEquiv.trans ((adj.homAddEquiv ((derivedHom.{u, v, u} f).obj ω) ω).symm.trans
+  refine ⟨((adj.homAddEquiv ((derivedHom.{u, v, u} f).obj ω) ω).symm.trans
       ((precompAddEquiv θ ω).symm.trans
         ((homUnitAddEquiv d (StacksDraft.DerivedHom.derivedTensorUnit.{u, max v u} A)
             (StacksDraft.DerivedHom.derivedTensorUnitLeft.{u, max v u} A) ω D₁).symm.trans
           (postcompAddEquiv _ bid.symm)))), fun b φ => ?_⟩
-  simp only [AddEquiv.trans_apply (e₁ := End.addEquiv), End.addEquiv_apply,
-    End.smul_asHom]
-  generalize φ.asHom = φ
   have h₁ : (adj.homAddEquiv ((derivedHom.{u, v, u} f).obj ω) ω).symm (b • φ) =
       (ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory.map
           (b • 𝟙 ((derivedHom.{u, v, u} f).obj ω)) ≫
@@ -367,7 +364,7 @@ theorem exists_endAddEquiv_hom_derivedTensorUnit_of_isIso_bidualityMor [IsNoethe
   dsimp only [AddEquiv.trans_apply, postcompAddEquiv, AddEquiv.coe_mk, Equiv.coe_fn_mk,
     Iso.symm_hom]
   rw [h₁]
-  change _ ≫ bid.inv = _
+  show _ ≫ bid.inv = _
   rw [show (precompAddEquiv θ ω).symm
       ((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory.map
           (b • 𝟙 ((derivedHom.{u, v, u} f).obj ω)) ≫
@@ -376,7 +373,7 @@ theorem exists_endAddEquiv_hom_derivedTensorUnit_of_isIso_bidualityMor [IsNoethe
           (Opposite.op (targetSingle.{u, v} f), ω)) ≫
         (precompAddEquiv θ ω).symm
           ((adj.homAddEquiv ((derivedHom.{u, v, u} f).obj ω) ω).symm φ) from by
-    change θ.inv ≫ _ ≫ _ = _ ≫ θ.inv ≫ _
+    show θ.inv ≫ _ ≫ _ = _ ≫ θ.inv ≫ _
     rw [← Category.assoc, h₂, Category.assoc]]
   rw [show (homUnitAddEquiv d (StacksDraft.DerivedHom.derivedTensorUnit.{u, max v u} A)
         (StacksDraft.DerivedHom.derivedTensorUnitLeft.{u, max v u} A) ω D₁).symm
@@ -421,7 +418,7 @@ theorem nonempty_endLinearEquiv_derivedHom_of_isIso_bidualityMor [IsNoetherianRi
           (targetMul.{u, v} f b)) =
         (precompAddEquiv uIso (targetSingle.{u, v} f)).symm (E φ) ≫ S.map
           (targetMul.{u, v} f b) := by
-      change uIso.inv ≫ E φ ≫ S.map (targetMul.{u, v} f b) =
+      show uIso.inv ≫ E φ ≫ S.map (targetMul.{u, v} f b) =
         (uIso.inv ≫ E φ) ≫ S.map (targetMul.{u, v} f b)
       rw [Category.assoc]
     simp only [hΘ, AddEquiv.trans_apply]

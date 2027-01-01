@@ -56,6 +56,8 @@ Stacks 0DPR takes `ℳ = pr₁^* 𝒩 ⊗ pr₂^* ℒ` (`AlgebraicGeometry.Space
 
 open CategoryTheory Opposite
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -71,16 +73,16 @@ functor of the families `W ⊆ X_T` whose object `(T, 𝒪_W)` of `Coh_{X/Y}` ha
 points `t ∈ T`.  It is the inverse image of `Quot^{P, L}_{𝒪_X/X/Y}` under `Hilb = Quot_{𝒪}`
 (Stacks 0D00). -/
 def hilbertPolynomialSubfunctor (f : X ⟶ Y) (hf : IsFinitePresentation B S hS f.hom)
-    (L : Modules.{u, u} B S hS X.obj X.property)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+    (L : Modules.{u, u} B S hS X.1 X.2)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L]
+        (smallEtaleRingedSite B S hS X.1 X.2).O)).property L]
     (P : ℤ → ℤ) : Subfunctor (hilbertPresheaf f) :=
   letI : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS (structureSheafQuotSituation f hf).toCoherentSituation.X.obj)
+      (structurePresheaf B S hS (structureSheafQuotSituation f hf).toCoherentSituation.X.1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (structureSheafQuotSituation f hf).toCoherentSituation.X.obj
-        (structureSheafQuotSituation f hf).toCoherentSituation.X.property).O)).property L := hL
+        (structureSheafQuotSituation f hf).toCoherentSituation.X.1
+        (structureSheafQuotSituation f hf).toCoherentSituation.X.2).O)).property L := hL
   hilbertCondition f hf (CoherentObject.HasHilbertPolynomial L P)
     (fun {A' A} m h => @CoherentObject.hasHilbertPolynomial_of_coherentHom B S hS
       (structureSheafQuotSituation f hf).toCoherentSituation L this P A' A m h)
@@ -94,13 +96,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (hsep : IsSeparated B S hS x) (hxfp : IsFinitePresentation B S hS x)
     (hfp : IsFinitePresentation B S hS z) (hflat : IsFlat B S hS z)
     (hproper : IsProper B S hS z)
-    (M : Modules.{u, u} B S hS (graphAmbient B S hS z x hZ hX hQ).obj
-      (graphAmbient B S hS z x hZ hX hQ).property)
+    (M : Modules.{u, u} B S hS (graphAmbient B S hS z x hZ hX hQ).1
+      (graphAmbient B S hS z x hZ hX hQ).2)
     [hM : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).obj)
+      (structurePresheaf B S hS (graphAmbient B S hS z x hZ hX hQ).1)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (graphAmbient B S hS z x hZ hX hQ).obj
-            (graphAmbient B S hS z x hZ hX hQ).property).O)).property M]
+        (graphAmbient B S hS z x hZ hX hQ).1 (graphAmbient B S hS z x hZ hX hQ).2).O)).property M]
     (P : ℤ → ℤ)
 
 /-- **`Mor^{P, ℳ}_Q(Z, X)`** (Stacks 0DPQ, the case `I = ℤ`, `E_i = ℳ^{⊗ i}`): the subfunctor

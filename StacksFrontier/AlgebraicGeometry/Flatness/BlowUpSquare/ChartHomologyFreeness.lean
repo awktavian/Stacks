@@ -105,7 +105,7 @@ private theorem free_localizedModule_of_free_tilde_stalk {A : CommRingCat.{u}}
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl
       map_smul' a z := by
-        change a • z = eR.symm (eR a) • z
+        show a • z = eR.symm (eR a) • z
         simp }
   have hTloc : Module.Free (Localization.AtPrime p.asIdeal) ((tilde N).presheaf.stalk p) := by
     have _hfree : Module.Free ((Spec A).presheaf.stalk p) ((tilde N).presheaf.stalk p) := h
@@ -113,7 +113,7 @@ private theorem free_localizedModule_of_free_tilde_stalk {A : CommRingCat.{u}}
   have _htower : IsScalarTower A (Localization.AtPrime p.asIdeal)
       ((tilde N).presheaf.stalk p) :=
     .of_algebraMap_smul fun r m => by
-      change eR.symm (algebraMap A _ r) • m = r • m
+      show eR.symm (algebraMap A _ r) • m = r • m
       rw [show eR.symm (algebraMap A _ r) = (StructureSheaf.toStalk A p).hom r from
         (StructureSheaf.stalkIso A p).commutes r]
       rfl
@@ -142,14 +142,14 @@ namespace AffineChart
 variable {S : ComplexAndDivisorSituation.{u, d}}
 
 /-- Restriction of `𝒪_X`-modules along the inclusion of the chart. -/
-public abbrev restrictToChart (C : AffineChart S) : S.X.Modules ⥤ C.U.val.toScheme.Modules :=
-  Scheme.Modules.restrictFunctor C.U.val.ι
+public abbrev restrictToChart (C : AffineChart S) : S.X.Modules ⥤ C.U.1.toScheme.Modules :=
+  Scheme.Modules.restrictFunctor C.U.1.ι
 
 /-- Passage from `Γ(X, U)`-modules to `𝒪_U`-modules through the isomorphism
 `U ≅ Spec Γ(X, U)`. -/
 public abbrev chartTilde (C : AffineChart S) :
-    ModuleCat Γ(S.X, C.U) ⥤ C.U.val.toScheme.Modules :=
-  tilde.functor Γ(S.X, C.U) ⋙ Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom
+    ModuleCat Γ(S.X, C.U) ⥤ C.U.1.toScheme.Modules :=
+  tilde.functor Γ(S.X, C.U) ⋙ Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom
 
 /-- The comparison, in the derived category of `𝒪_U`-modules, between the restriction of the
 derived object of the situation and the complex of the chart. -/
@@ -171,7 +171,7 @@ public def chartHomologyIso (C : AffineChart S) (i : ℤ) :
       (chartTilde C).obj ((HomologicalComplex.homologyFunctor (ModuleCat Γ(S.X, C.U))
         (ComplexShape.up ℤ) i).obj C.complex.toCochainComplex) :=
   (((restrictToChart C).mapDerivedCategoryHomologyIso i).app S.M).symm ≪≫
-    (DerivedCategory.homologyFunctor C.U.val.toScheme.Modules i).mapIso
+    (DerivedCategory.homologyFunctor C.U.1.toScheme.Modules i).mapIso
       (representsDerivedIso C) ≪≫
     ((chartTilde C).mapDerivedCategoryHomologyIso i).app
       (DerivedCategory.Q.obj C.complex.toCochainComplex) ≪≫
@@ -185,21 +185,21 @@ degree `i` the localization of `H^i(M^•)` at the prime of `Γ(X, U)` correspon
 free module over the local ring there. -/
 theorem free_localizedModule_homology_of_subset_cohomologyFiniteFreeLocus
     {S : ComplexAndDivisorSituation.{u, d}} (C : AffineChart S)
-    (hCW : (C.U.val : Set S.X) ⊆ RingedSpace.cohomologyFiniteFreeLocus S.M)
-    (x : C.U.val.toScheme) (i : ℤ) :
-    Module.Free (Localization.AtPrime (C.U.property.primeIdealOf x).asIdeal)
-      (LocalizedModule (C.U.property.primeIdealOf x).asIdeal.primeCompl
+    (hCW : (C.U.1 : Set S.X) ⊆ RingedSpace.cohomologyFiniteFreeLocus S.M)
+    (x : C.U.1.toScheme) (i : ℤ) :
+    Module.Free (Localization.AtPrime (C.U.2.primeIdealOf x).asIdeal)
+      (LocalizedModule (C.U.2.primeIdealOf x).asIdeal.primeCompl
         ((HomologicalComplex.homologyFunctor (ModuleCat Γ(S.X, C.U))
           (ComplexShape.up ℤ) i).obj C.complex.toCochainComplex)) := by
-  have h₁ : Module.Free (C.U.val.toScheme.presheaf.stalk x)
+  have h₁ : Module.Free (C.U.1.toScheme.presheaf.stalk x)
       (((restrictToChart C).obj (homologySheaf S i)).presheaf.stalk x) :=
-    (free_restrict_stalk_iff C.U.val.ι (homologySheaf S i) x).2 (hCW x.property i).1
-  have h₂ : Module.Free (C.U.val.toScheme.presheaf.stalk x)
+    (free_restrict_stalk_iff C.U.1.ι (homologySheaf S i) x).2 (hCW x.2 i).1
+  have h₂ : Module.Free (C.U.1.toScheme.presheaf.stalk x)
       (((chartTilde C).obj ((HomologicalComplex.homologyFunctor (ModuleCat Γ(S.X, C.U))
         (ComplexShape.up ℤ) i).obj C.complex.toCochainComplex)).presheaf.stalk x) :=
     Module.Free.of_equiv (stalkLinearEquivOfIso (chartHomologyIso C i) x)
-  exact free_localizedModule_of_free_tilde_stalk _ (C.U.property.primeIdealOf x)
-    ((free_restrict_stalk_iff C.U.property.isoSpec.hom _ x).1 h₂)
+  exact free_localizedModule_of_free_tilde_stalk _ (C.U.2.primeIdealOf x)
+    ((free_restrict_stalk_iff C.U.2.isoSpec.hom _ x).1 h₂)
 
 end AffineChart
 

@@ -101,17 +101,17 @@ theorem appTop_ι_top {Z : Scheme.{u}} :
 target.**  The family is indexed by the points of the source. -/
 theorem exists_affineOpens_le_preimage {Y Z : Scheme.{u}} (g : Y ⟶ Z) :
     ∃ (W : Y → Y.affineOpens) (V : Y → Z.affineOpens),
-      (∀ x, (W x).val ≤ g ⁻¹ᵁ (V x).val) ∧ ⨆ x, (W x).val = ⊤ := by
-  have hV : ∀ x : Y, ∃ V : Z.affineOpens, g.base x ∈ V.val := fun x => by
+      (∀ x, (W x).1 ≤ g ⁻¹ᵁ (V x).1) ∧ ⨆ x, (W x).1 = ⊤ := by
+  have hV : ∀ x : Y, ∃ V : Z.affineOpens, g.base x ∈ V.1 := fun x => by
     obtain ⟨V, hVmem, hxV, -⟩ :=
       TopologicalSpace.Opens.isBasis_iff_nbhd.mp Z.isBasis_affineOpens
         (show g.base x ∈ (⊤ : Z.Opens) from trivial)
     exact ⟨⟨V, hVmem⟩, hxV⟩
   choose V hVx using hV
-  have hW : ∀ x : Y, ∃ W : Y.affineOpens, x ∈ W.val ∧ W.val ≤ g ⁻¹ᵁ (V x).val := fun x => by
+  have hW : ∀ x : Y, ∃ W : Y.affineOpens, x ∈ W.1 ∧ W.1 ≤ g ⁻¹ᵁ (V x).1 := fun x => by
     obtain ⟨W, hWmem, hxW, hsub⟩ :=
       TopologicalSpace.Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens
-        (show x ∈ g ⁻¹ᵁ (V x).val from hVx x)
+        (show x ∈ g ⁻¹ᵁ (V x).1 from hVx x)
     exact ⟨⟨W, hWmem⟩, hxW, hsub⟩
   choose W hWx hWle using hW
   exact ⟨W, V, hWle, top_le_iff.1 fun x _ =>
@@ -178,11 +178,11 @@ theorem exists_openChartHom_resLE {A A' : SmallEtale B S hS F} (m : A' ⟶ A)
     rw [Functor.map_comp, Functor.map_comp, hn, toScheme_map_openSubHom,
       toScheme_map_openSubHom]
     exact key
-  have hw : yoneda.map ((SmallEtale.toOver B S hS F).map m) ≫ A.obj.hom = A'.obj.hom :=
-    CostructuredArrow.w m.hom
+  have hw : yoneda.map ((SmallEtale.toOver B S hS F).map m) ≫ A.1.hom = A'.1.hom :=
+    CostructuredArrow.w m.1
   refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk n ?_), hn⟩
-  change yoneda.map n ≫ yoneda.map (openSubHom _ V) ≫ A.obj.hom =
-    yoneda.map (openSubHom _ W) ≫ A'.obj.hom
+  show yoneda.map n ≫ yoneda.map (openSubHom _ V) ≫ A.1.hom =
+    yoneda.map (openSubHom _ W) ≫ A'.1.hom
   rw [← Category.assoc, ← yoneda.map_comp, hcomm, yoneda.map_comp, Category.assoc, hw]
 
 
@@ -194,15 +194,15 @@ variable (X : AlgebraicSpaces B S hS)
 algebraic space, read as an ideal of `AlgebraicGeometry.Space.chartRing`; it is `N.obj (op A)`. -/
 noncomputable abbrev chartIdeal
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (A : SmallEtale B S hS X.obj) : Ideal (chartRing B S hS X.obj X.property A) :=
+    (A : SmallEtale B S hS X.1) : Ideal (chartRing B S hS X.1 X.2 A) :=
   N.obj (op A)
 
 /-- The comparison isomorphism `Γ(V, ⊤) ≅ Γ(A, V)` of
 `AlgebraicGeometry.Scheme.Opens.topIso`, read as a ring map out of
 `AlgebraicGeometry.Space.chartRing` of the étale chart cut out by the open `V`. -/
-noncomputable abbrev openChartTopRingHom (A : SmallEtale B S hS X.obj)
+noncomputable abbrev openChartTopRingHom (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens) :
-    chartRing B S hS X.obj X.property (openChart B S hS X.obj A V) →+*
+    chartRing B S hS X.1 X.2 (openChart B S hS X.1 A V) →+*
       Γ(chartScheme A, V) :=
   V.topIso.hom.hom
 
@@ -214,20 +214,23 @@ the ideal of sections onto the ideal of sections.**  Surjectivity of
 chart are generated, as a module over the smaller ring, by the restrictions of the sections
 over the larger chart; for a sheaf of *ideals* that generated module is the ideal image. -/
 theorem chartIdeal_map_of_surjective_sectionsBaseChange
-    {A A' : SmallEtale B S hS X.obj} (m : A' ⟶ A)
+    {A A' : SmallEtale B S hS X.1} (m : A' ⟶ A)
     (hm : Function.Surjective (sectionsBaseChange N.toSheafOfModules m)) :
-    Ideal.map (chartRestrict (hF := X.property) m) (chartIdeal B S hS X N A) =
+    Ideal.map (chartRestrict (hF := X.2) m) (chartIdeal B S hS X N A) =
       chartIdeal B S hS X N A' := by
   refine le_antisymm ?_ fun y hy => ?_
   · rw [Ideal.map_le_iff_le_comap]
     exact fun x hx => N.map_mem m.op hx
   · obtain ⟨z, hz⟩ := hm ⟨y, hy⟩
-    rw [show y = (sectionsBaseChange N.toSheafOfModules m z).val by rw [hz]]
+    rw [show y = (sectionsBaseChange N.toSheafOfModules m z).1 by rw [hz]]
     clear hz
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero =>
+        rw [map_zero]
+        exact Ideal.zero_mem _
     | tmul b x =>
-        change b * chartRestrict (hF := X.property) m x.val ∈ _
-        exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ x.property)
+        show b * chartRestrict (hF := X.2) m x.1 ∈ _
+        exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ x.2)
     | add a b ha hb =>
         rw [map_add]
         exact Ideal.add_mem _ ha hb
@@ -236,11 +239,11 @@ theorem chartIdeal_map_of_surjective_sectionsBaseChange
 carries the ideal of sections onto the ideal of sections.** -/
 theorem chartIdeal_map_of_isCartesianOnAffineCharts
     (hN : IsCartesianOnAffineCharts N.toSheafOfModules)
-    {A A' : SmallEtale B S hS X.obj}
-    (hA : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A))
-    (hA' : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A'))
+    {A A' : SmallEtale B S hS X.1}
+    (hA : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A))
+    (hA' : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A'))
     (m : A' ⟶ A) :
-    Ideal.map (chartRestrict (hF := X.property) m) (chartIdeal B S hS X N A) =
+    Ideal.map (chartRestrict (hF := X.2) m) (chartIdeal B S hS X N A) =
       chartIdeal B S hS X N A' :=
   chartIdeal_map_of_surjective_sectionsBaseChange B S hS X N m (hN A A' hA hA' m).2
 
@@ -250,10 +253,10 @@ chart `A`, read as an ideal of `Γ(A, V)`.
 The open `V` is itself an étale chart of `X` — `AlgebraicGeometry.Space.openChart` — and the
 ideal is the sections of the sheaf of ideals over that chart, transported along
 `AlgebraicGeometry.Scheme.Opens.topIso`. -/
-noncomputable def openChartIdeal (A : SmallEtale B S hS X.obj)
+noncomputable def openChartIdeal (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens) : Ideal Γ(chartScheme A, V) :=
   Ideal.map (openChartTopRingHom B S hS X A V)
-    (chartIdeal B S hS X N (openChart B S hS X.obj A V))
+    (chartIdeal B S hS X N (openChart B S hS X.1 A V))
 
 /-- **For a sheaf of ideals cartesian on affine charts, the ideals of
 `AlgebraicGeometry.Space.openChartIdeal` over affine opens are compatible with any morphism of
@@ -262,22 +265,22 @@ the charts cut out by those opens.**  A ring map `ρ` which corresponds to the m
 over `W`. -/
 theorem openChartIdeal_map_of_chartHom
     (hN : IsCartesianOnAffineCharts N.toSheafOfModules)
-    {A A' : SmallEtale B S hS X.obj}
+    {A A' : SmallEtale B S hS X.1}
     {V : (chartScheme A).Opens} {W : (chartScheme A').Opens}
     (hV : IsAffineOpen V) (hW : IsAffineOpen W)
-    (n : openChart B S hS X.obj A' W ⟶ openChart B S hS X.obj A V)
+    (n : openChart B S hS X.1 A' W ⟶ openChart B S hS X.1 A V)
     (ρ : Γ(chartScheme A, V) ⟶ Γ(chartScheme A', W))
     (hcomm : ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS X.obj).map n)).appTop ≫ W.topIso.hom =
+        ((SmallEtale.toOver B S hS X.1).map n)).appTop ≫ W.topIso.hom =
       V.topIso.hom ≫ ρ) :
     Ideal.map ρ.hom (openChartIdeal B S hS X N A V) =
       openChartIdeal B S hS X N A' W := by
-  have hVa : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS X.obj A V)) := hV
-  have hWa : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS X.obj A' W)) := hW
+  have hVa : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj
+      (openChart B S hS X.1 A V)) := hV
+  have hWa : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj
+      (openChart B S hS X.1 A' W)) := hW
   have hρ : (CommRingCat.Hom.hom ρ).comp (openChartTopRingHom B S hS X A V)
-      = (openChartTopRingHom B S hS X A' W).comp (chartRestrict (hF := X.property) n) :=
+      = (openChartTopRingHom B S hS X A' W).comp (chartRestrict (hF := X.2) n) :=
     (congrArg CommRingCat.Hom.hom hcomm).symm
   rw [openChartIdeal, openChartIdeal,
     ← chartIdeal_map_of_isCartesianOnAffineCharts B S hS X N hN hVa hWa n, Ideal.map_map,
@@ -287,14 +290,14 @@ theorem openChartIdeal_map_of_chartHom
 /-- **Restriction to a smaller open of the same chart carries the ideal of
 `AlgebraicGeometry.Space.openChartIdeal` onto the ideal there.** -/
 theorem openChartIdeal_map_presheaf_map
-    (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.obj)
+    (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.1)
     {V W : (chartScheme A).Opens} (hV : IsAffineOpen V) (hW : IsAffineOpen W)
     (h : W ≤ V) :
     Ideal.map ((chartScheme A).presheaf.map (homOfLE h).op).hom
         (openChartIdeal B S hS X N A V) =
       openChartIdeal B S hS X N A W :=
   openChartIdeal_map_of_chartHom B S hS X N hN hV hW
-    (openChartHomOfLE B S hS X.obj A h) _ (by
+    (openChartHomOfLE B S hS X.1 A h) _ (by
       rw [toScheme_map_toOver_map_openChartHomOfLE]
       exact homOfLE_appTop_comp_topIso_hom h)
 
@@ -303,15 +306,15 @@ an affine open of the target chart onto the ideal over an affine open of the sou
 lying above it**, along the induced map on sections. -/
 theorem openChartIdeal_map_appLE
     (hN : IsCartesianOnAffineCharts N.toSheafOfModules)
-    {A A' : SmallEtale B S hS X.obj} (m : A' ⟶ A)
+    {A A' : SmallEtale B S hS X.1} (m : A' ⟶ A)
     {V : (chartScheme A).Opens} {W : (chartScheme A').Opens}
     (hV : IsAffineOpen V) (hW : IsAffineOpen W)
-    (h : W ≤ (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map m) ⁻¹ᵁ V) :
+    (h : W ≤ (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map m) ⁻¹ᵁ V) :
     Ideal.map (((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.obj).map m)).appLE V W h).hom
+          ((SmallEtale.toOver B S hS X.1).map m)).appLE V W h).hom
         (openChartIdeal B S hS X N A V) =
       openChartIdeal B S hS X N A' W := by
-  obtain ⟨n, hn⟩ := exists_openChartHom_resLE B S hS X.obj m V W h
+  obtain ⟨n, hn⟩ := exists_openChartHom_resLE B S hS X.1 m V W h
   refine openChartIdeal_map_of_chartHom B S hS X N hN hV hW n _ ?_
   rw [hn]
   exact resLE_appTop_comp_topIso_hom _ h
@@ -321,19 +324,19 @@ scheme underlying every étale chart.**  Its ideal over an affine open `V` of th
 ideal of sections of the sheaf of ideals over `V` read as an étale chart of `X`,
 `AlgebraicGeometry.Space.openChartIdeal`. -/
 noncomputable def idealSheafDataOfChart
-    (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.obj) :
+    (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.1) :
     (chartScheme A).IdealSheafData where
-  ideal V := openChartIdeal B S hS X N A V.val
+  ideal V := openChartIdeal B S hS X N A V.1
   map_ideal_basicOpen V f :=
-    openChartIdeal_map_presheaf_map B S hS X N hN A V.property
-      ((chartScheme A).affineBasicOpen f).property _
+    openChartIdeal_map_presheaf_map B S hS X N hN A V.2
+      ((chartScheme A).affineBasicOpen f).2 _
 
 /-- The ideal of `AlgebraicGeometry.Space.idealSheafDataOfChart` over an affine open of the
 chart is `AlgebraicGeometry.Space.openChartIdeal`. -/
 theorem ideal_idealSheafDataOfChart
-    (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.obj)
+    (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).affineOpens) :
-    (idealSheafDataOfChart B S hS X N hN A).ideal V = openChartIdeal B S hS X N A V.val :=
+    (idealSheafDataOfChart B S hS X N hN A).ideal V = openChartIdeal B S hS X N A V.1 :=
   rfl
 
 
@@ -342,20 +345,20 @@ with inverse image along a morphism of charts**: the chartwise sheaves of ideals
 from a sheaf of ideals of `𝒪_X` cartesian on affine charts are pulled back from `X`. -/
 theorem comap_idealSheafDataOfChart
     (hN : IsCartesianOnAffineCharts N.toSheafOfModules)
-    {A A' : SmallEtale B S hS X.obj} (m : A' ⟶ A) :
+    {A A' : SmallEtale B S hS X.1} (m : A' ⟶ A) :
     (idealSheafDataOfChart B S hS X N hN A).comap
-        ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map m)) =
+        ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map m)) =
       idealSheafDataOfChart B S hS X N hN A' := by
   obtain ⟨W, V, hle, hsup⟩ := exists_affineOpens_le_preimage
-    ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map m))
+    ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map m))
   have key : ∀ x, ((idealSheafDataOfChart B S hS X N hN A).comap
         ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.obj).map m))).ideal (W x) =
+          ((SmallEtale.toOver B S hS X.1).map m))).ideal (W x) =
       (idealSheafDataOfChart B S hS X N hN A').ideal (W x) := by
     intro x
     rw [Stacks.IdealSheaf.ideal_comap_appLE _ _ (V x) (W x) (hle x),
       ideal_idealSheafDataOfChart, ideal_idealSheafDataOfChart]
-    exact openChartIdeal_map_appLE B S hS X N hN m (V x).property (W x).property (hle x)
+    exact openChartIdeal_map_appLE B S hS X N hN m (V x).2 (W x).2 (hle x)
   exact le_antisymm
     (Scheme.IdealSheafData.le_of_iSup_eq_top W hsup fun x => (key x).le)
     (Scheme.IdealSheafData.le_of_iSup_eq_top W hsup fun x => (key x).ge)
@@ -367,38 +370,38 @@ theorem comap_idealSheafDataOfChart
 `AlgebraicGeometry.Space.idealSheafDataOfChart` kills exactly the sections of the sheaf of
 ideals.** -/
 theorem ker_appTop_subschemeι_idealSheafDataOfChart
-    (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.obj)
+    (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.1)
     (hA : IsAffine (chartScheme A)) :
     RingHom.ker ((idealSheafDataOfChart B S hS X N hN A).subschemeι.appTop).hom =
       chartIdeal B S hS X N A := by
   have hT : IsAffineOpen (⊤ : (chartScheme A).Opens) := isAffineOpen_top _
-  have hTa : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS X.obj A ⊤)) := hT
-  have hAa : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙
+  have hTa : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj
+      (openChart B S hS X.1 A ⊤)) := hT
+  have hAa : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙
     BigFppfOver.toScheme B S hS).obj A) := hA
-  have hring : ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map
-        (openChartInclusion B S hS X.obj A ⊤))).appTop ≫
+  have hring : ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map
+        (openChartInclusion B S hS X.1 A ⊤))).appTop ≫
       (⊤ : (chartScheme A).Opens).topIso.hom =
       𝟙 Γ(chartScheme A, (⊤ : (chartScheme A).Opens)) := by
     rw [toScheme_map_toOver_map_openChartInclusion, appTop_ι_top]
     exact Iso.inv_hom_id _
   have hcart := chartIdeal_map_of_isCartesianOnAffineCharts B S hS X N hN hAa hTa
-    (openChartInclusion B S hS X.obj A ⊤)
+    (openChartInclusion B S hS X.1 A ⊤)
   have hker : RingHom.ker ((idealSheafDataOfChart B S hS X N hN A).subschemeι.appTop).hom =
       (idealSheafDataOfChart B S hS X N hN A).ideal ⟨⊤, hT⟩ :=
     Scheme.IdealSheafData.ker_subschemeι_app _ ⟨⊤, hT⟩
   rw [hker,
     ideal_idealSheafDataOfChart, openChartIdeal, ← hcart, Ideal.map_map,
     show (openChartTopRingHom B S hS X A ⊤).comp
-          (chartRestrict (hF := X.property) (openChartInclusion B S hS X.obj A ⊤)) =
-        RingHom.id (chartRing B S hS X.obj X.property A) from congrArg CommRingCat.Hom.hom hring]
+          (chartRestrict (hF := X.2) (openChartInclusion B S hS X.1 A ⊤)) =
+        RingHom.id (chartRing B S hS X.1 X.2 A) from congrArg CommRingCat.Hom.hom hring]
   exact Ideal.map_id _
 
 /-! ### Invariant sheaves of ideals on a surjective étale chart -/
 
 section Chart
 
-variable {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.obj}
+variable {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.1}
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) φ)
@@ -438,18 +441,18 @@ theorem exists_idealSheafData_of_isCartesianOnAffineCharts
     (hI : IsCartesianOnAffineCharts I.toSheafOfModules) :
     ∃ J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData,
       ∃ _ : IsInvariantSubscheme B S hS hs (Subobject.mk J.subschemeι),
-        ∀ A : SmallEtale B S hS X.obj,
+        ∀ A : SmallEtale B S hS X.1,
           IsAffine ((BigFppfOver.toScheme B S hS).obj
-            ((SmallEtale.toOver B S hS X.obj).obj A)) →
-          ∀ m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj),
+            ((SmallEtale.toOver B S hS X.1).obj A)) →
+          ∀ m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.1),
             RingHom.ker ((J.comap ((BigFppfOver.toScheme B S hS).map
-                ((SmallEtale.toOver B S hS X.obj).map m))).subschemeι.appTop).hom =
+                ((SmallEtale.toOver B S hS X.1).map m))).subschemeι.appTop).hom =
               I.obj (op A) := by
   refine ⟨idealSheafDataOfChart B S hS X I hI ⟨CostructuredArrow.mk φ, he⟩, ?_, ?_⟩
   · have key : ∀ g : atlasRelation B S hS hs ⟶ U,
         yoneda.map g ≫ φ = yoneda.map (atlasRelationSource B S hS hs) ≫ φ →
         (idealSheafDataOfChart B S hS X I hI
-          (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj)).comap
+          (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.1)).comap
           ((BigFppfOver.toScheme B S hS).map g) =
         idealSheafDataOfChart B S hS X I hI
           ⟨CostructuredArrow.mk (yoneda.map (atlasRelationSource B S hS hs) ≫ φ),

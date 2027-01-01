@@ -45,17 +45,17 @@ namespace AlgebraicGeometry
 subscheme exactly when it is a generic point of an irreducible component of the ambient
 scheme. -/
 private theorem mem_genericPoints_opens_iff {X : Scheme.{u}} (U : X.Opens) (x : U.toScheme) :
-    x ∈ genericPoints U.toScheme ↔ x.val ∈ genericPoints X := by
+    x ∈ genericPoints U.toScheme ↔ x.1 ∈ genericPoints X := by
   refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
   · simpa only [Scheme.genericPointsInOpenEquiv_symm_val X U ⟨x, hx⟩] using
-      ((Scheme.genericPointsInOpenEquiv X U).symm ⟨x, hx⟩).val.property
-  · have h := (Scheme.genericPointsInOpenEquiv X U ⟨⟨x.val, hx⟩, x.property⟩).property
-    rwa [show (Scheme.genericPointsInOpenEquiv X U ⟨⟨x.val, hx⟩, x.property⟩).val = x from
-      Subtype.ext (Scheme.genericPointsInOpenEquiv_val X U ⟨⟨x.val, hx⟩, x.property⟩)] at h
+      ((Scheme.genericPointsInOpenEquiv X U).symm ⟨x, hx⟩).1.2
+  · have h := (Scheme.genericPointsInOpenEquiv X U ⟨⟨x.1, hx⟩, x.2⟩).2
+    rwa [show (Scheme.genericPointsInOpenEquiv X U ⟨⟨x.1, hx⟩, x.2⟩).1 = x from
+      Subtype.ext (Scheme.genericPointsInOpenEquiv_val X U ⟨⟨x.1, hx⟩, x.2⟩)] at h
 
 /-- The stalk map of `f ∣_ U` at a point is an isomorphism iff the stalk map of `f` there is. -/
 private theorem isIso_stalkMap_morphismRestrict_iff {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Opens)
-    (x : f ⁻¹ᵁ U) : IsIso ((f ∣_ U).stalkMap x) ↔ IsIso (f.stalkMap x.val) :=
+    (x : f ⁻¹ᵁ U) : IsIso ((f ∣_ U).stalkMap x) ↔ IsIso (f.stalkMap x.1) :=
   MorphismProperty.arrow_mk_iso_iff (P := .isomorphisms _) (morphismRestrictStalkMap f U x)
 
 /-- A point of a summand of a coproduct of schemes is a generic point of an irreducible
@@ -94,12 +94,12 @@ theorem IsBirational.morphismRestrict {X Y : Scheme.{u}} {f : X ⟶ Y}
     rw [← morphismRestrict_base_coe f U x, ← morphismRestrict_base_coe f U y, hxy]
   · intro y hy
     obtain ⟨x, hx, hfx⟩ := hf.bijOn.surjOn ((mem_genericPoints_opens_iff _ _).1 hy)
-    have hxU : x ∈ f ⁻¹ᵁ U := show f x ∈ U from hfx ▸ y.property
+    have hxU : x ∈ f ⁻¹ᵁ U := show f x ∈ U from hfx ▸ y.2
     exact ⟨⟨x, hxU⟩, (mem_genericPoints_opens_iff _ ⟨x, hxU⟩).2 hx,
       Subtype.ext ((morphismRestrict_base_coe f U _).trans hfx)⟩
   · intro x hx
     exact (isIso_stalkMap_morphismRestrict_iff f U x).2
-      (hf.isIso_stalkMap x.val ((mem_genericPoints_opens_iff _ _).1 hx))
+      (hf.isIso_stalkMap x.1 ((mem_genericPoints_opens_iff _ _).1 hx))
 
 /-- **Birationality is detected on an open containing the generic points.** A morphism which is
 an isomorphism over an open subscheme `U` of its target is birational as soon as `U` contains
@@ -113,7 +113,7 @@ theorem isBirational_of_isIso_morphismRestrict
     (hY : ∀ y : Y, y ∈ genericPoints Y → y ∈ U) :
     IsBirational f := by
   let : IsIso (f ∣_ U) := hU
-  have hmap (z : (f ⁻¹ᵁ U).toScheme) : ((f ∣_ U) z).val = f z.val := morphismRestrict_base_coe f U z
+  have hmap (z : (f ⁻¹ᵁ U).toScheme) : ((f ∣_ U) z).1 = f z.1 := morphismRestrict_base_coe f U z
   have hmem : ∀ x : X, x ∈ genericPoints X → x ∈ f ⁻¹ᵁ U := hX
   refine isBirational_of_bijOn_of_isIso_stalkMap _ ⟨?_, ?_, ?_⟩ ?_
   · intro x hx
@@ -131,7 +131,7 @@ theorem isBirational_of_isIso_morphismRestrict
   · intro y hy
     have hw : (⟨y, hY y hy⟩ : U.toScheme) ∈ genericPoints U.toScheme :=
       (mem_genericPoints_opens_iff _ _).2 hy
-    refine ⟨((f ∣_ U).homeomorph.symm ⟨y, hY y hy⟩).val,
+    refine ⟨((f ∣_ U).homeomorph.symm ⟨y, hY y hy⟩).1,
       (mem_genericPoints_opens_iff _ _).1
         ((f ∣_ U).homeomorph.symm.mem_genericPoints hw), ?_⟩
     rw [← hmap]
@@ -147,7 +147,7 @@ theorem isBirational_sigmaMap {ι : Type u} [Small.{u} ι] {S T : ι → Scheme.
   have key : ∀ (i : ι) (x : S i),
       (Sigma.desc fun i ↦ f i ≫ Sigma.ι T i) (Sigma.ι S i x) = Sigma.ι T i (f i x) := by
     intro i x
-    rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc, Scheme.Hom.comp_apply]
+    rw [← Scheme.Hom.comp_apply, Sigma.ι_desc, Scheme.Hom.comp_apply]
   refine isBirational_of_bijOn_of_isIso_stalkMap _ ⟨?_, ?_, ?_⟩ ?_
   · intro p hp
     obtain ⟨i, x, rfl⟩ := exists_sigmaι_eq S p
@@ -175,7 +175,7 @@ theorem isBirational_sigmaMap {ι : Type u} [Small.{u} ι] {S T : ι → Scheme.
     have : IsIso ((Sigma.desc fun i ↦ f i ≫ Sigma.ι T i).stalkMap (Sigma.ι S i x) ≫
         (Sigma.ι S i).stalkMap x) := by
       have hT : IsIso ((Sigma.ι T i).stalkMap ((f i) x)) := inferInstance
-      rw [← Scheme.Hom.stalkMap_comp, Scheme.Hom.stalkMap_congr_hom _ _ (Sigma.ι_comp_desc _ _),
+      rw [← Scheme.Hom.stalkMap_comp, Scheme.Hom.stalkMap_congr_hom _ _ (Sigma.ι_desc _ _),
         Scheme.Hom.stalkMap_comp]
       exact IsIso.comp_isIso' (Iso.isIso_hom _)
         (IsIso.comp_isIso' hT ((hf i).isIso_stalkMap x hp))

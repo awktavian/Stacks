@@ -13,7 +13,6 @@ public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Kernels
 public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 public import StacksFrontier.AlgebraicTopology.EilenbergMacLane
 public import StacksFrontier.AlgebraicTopology.SimplicialObject.Skeleton
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
 # Moore complexes of simplicial objects in abelian categories
@@ -335,7 +334,7 @@ concentrated in the top degree, has `A` in degree `k` and `0` in every other deg
 
 section
 
-universe v u v' u' v₁ u₁
+universe w' w v u v' u' v₁ u₁ v₂ u₂
 
 namespace AlgebraicTopology
 
@@ -497,219 +496,6 @@ end AlgebraicTopology.DoldKan
 
 namespace AlgebraicTopology
 
-section EilenbergMacLaneAcyclic
-
-open CategoryTheory Limits Opposite Simplicial CategoryTheory.SimplicialObject.EilenbergMacLane
-
-/-- The map `α' : ⦋n + 1⦌ ⟶ ⦋k + 1⦌` extending `α : ⦋n⦌ ⟶ ⦋k + 1⦌` by `α'(n + 1) = k + 1`. -/
-private def extendTop {n k : ℕ} (α : ⦋n⦌ ⟶ ⦋k + 1⦌) : ⦋n + 1⦌ ⟶ ⦋k + 1⦌ :=
-  SimplexCategory.Hom.mk
-    { toFun := fun i => if h : (i : ℕ) < n + 1 then α.toOrderHom ⟨i, h⟩ else Fin.last (k + 1)
-      monotone' := by
-        intro i j hij
-        dsimp only
-        split_ifs with hi hj hj
-        · exact α.toOrderHom.monotone (Fin.mk_le_mk.mpr hij)
-        · exact Fin.le_last _
-        · exact absurd (lt_of_le_of_lt (Fin.le_def.mp hij) hj) hi
-        · exact le_rfl }
-
-/-- The values of `extendTop α`. -/
-private lemma extendTop_apply {n k : ℕ} (α : ⦋n⦌ ⟶ ⦋k + 1⦌) (i : Fin (n + 2)) :
-    (extendTop α).toOrderHom i =
-      if h : (i : ℕ) < n + 1 then α.toOrderHom ⟨i, h⟩ else Fin.last (k + 1) :=
-  rfl
-
-/-- The image of `α'` is that of `α` together with `k + 1`, so `α'` attains every value `≤ k`
-exactly when `α` does. -/
-private lemma coversBelow_extendTop_iff {n k : ℕ} (α : ⦋n⦌ ⟶ ⦋k + 1⦌) :
-    coversBelow k (extendTop α) ↔ coversBelow k α := by
-  simp only [coversBelow, imageFinset, Finset.mem_image, Finset.mem_univ, true_and]
-  refine ⟨fun h i hi => ?_, fun h i hi => ?_⟩
-  · obtain ⟨x, hx⟩ := h i hi
-    rw [extendTop_apply] at hx
-    split_ifs at hx with hxn
-    · exact ⟨_, hx⟩
-    · subst hx
-      simp at hi
-  · obtain ⟨x, hx⟩ := h i hi
-    refine ⟨x.castSucc, ?_⟩
-    rw [extendTop_apply, dite_eq_left (by simpa using x.isLt)]
-    exact hx
-
-/-- The value of `p.succAbove i`. -/
-private lemma val_succAbove {n : ℕ} (p : Fin (n + 1)) (i : Fin n) :
-    ((p.succAbove i : Fin (n + 1)) : ℕ) = if (i : ℕ) < p then (i : ℕ) else i + 1 := by
-  unfold Fin.succAbove
-  split_ifs with h₁ h₂ h₂ <;> simp_all [Fin.lt_def]
-
-/-- The face map `δ p` acts as `p.succAbove`. -/
-private lemma δ_apply {n : ℕ} (p : Fin (n + 2)) (i : Fin (n + 1)) :
-    (SimplexCategory.δ p).toOrderHom i = p.succAbove i := rfl
-
-/-- `α' ∘ δ_{n + 1} = α`. -/
-private lemma δ_last_comp_extendTop {n k : ℕ} (α : ⦋n⦌ ⟶ ⦋k + 1⦌) :
-    SimplexCategory.δ (Fin.last (n + 1)) ≫ extendTop α = α := by
-  ext i : 3
-  rw [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, δ_apply,
-    Fin.succAbove_last, extendTop_apply, dite_eq_left (by simpa using i.isLt)]
-  rfl
-
-/-- `α' ∘ δ_j = (α ∘ δ_j)'` for `j ≤ n`. -/
-private lemma δ_castSucc_comp_extendTop {m k : ℕ} (α : ⦋m + 1⦌ ⟶ ⦋k + 1⦌) (j : Fin (m + 2)) :
-    SimplexCategory.δ j.castSucc ≫ extendTop α = extendTop (SimplexCategory.δ j ≫ α) := by
-  ext i : 3
-  simp only [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply,
-    extendTop_apply, δ_apply]
-  have hv := val_succAbove j.castSucc i
-  have hlt : (i : ℕ) < m + 2 := i.isLt
-  simp only [Fin.val_castSucc] at hv
-  split_ifs with h₁ h₂ h₂
-  · refine congrArg α.toOrderHom (Fin.ext ?_)
-    rw [Fin.val_mk, hv, val_succAbove]
-  · split_ifs at hv <;> omega
-  · split_ifs at hv <;> omega
-  · rfl
-
-/-- For `α : [0] → [k + 1]` the composite `α' ∘ δ_0` is constant with value `k + 1`, so it misses
-`0` and is not admissible. -/
-private lemma not_coversBelow_δ_zero_comp_extendTop {k : ℕ} (α : ⦋0⦌ ⟶ ⦋k + 1⦌) :
-    ¬ coversBelow k (SimplexCategory.δ 0 ≫ extendTop α) := by
-  intro h
-  obtain ⟨x, -, hx⟩ := Finset.mem_image.mp (h 0 (Nat.zero_le _))
-  rw [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, δ_apply,
-    extendTop_apply, dite_eq_right (by simp)] at hx
-  exact absurd (congrArg Fin.val hx) (by simp)
-
-
-section Homotopy
-
-variable {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜] [HasFiniteBiproducts 𝒜] (A : 𝒜) (k : ℕ)
-
-/-- The inclusion of the summand of `E_n` indexed by `β`, and zero when `β` is not admissible. -/
-private noncomputable def summandι {n : ℕ} (β : ⦋n⦌ ⟶ ⦋k + 1⦌) : A ⟶ (emEobj A k).obj (op ⦋n⦌) :=
-  if h : coversBelow k β then
-    biproduct.ι (fun _ : {α : ⦋n⦌ ⟶ ⦋k + 1⦌ // coversBelow k α} => A) ⟨β, h⟩
-  else 0
-
-/-- `summandι` vanishes on a non-admissible index. -/
-private lemma summandι_of_not {n : ℕ} {β : ⦋n⦌ ⟶ ⦋k + 1⦌} (h : ¬ coversBelow k β) :
-    summandι A k β = 0 :=
-  dite_eq_right h
-
-/-- The structure map of `E` along `φ` sends the summand of `β` to the summand of `φ ≫ β`. -/
-private lemma summandι_map {m n : ℕ} (β : ⦋n⦌ ⟶ ⦋k + 1⦌) (φ : ⦋m⦌ ⟶ ⦋n⦌) :
-    summandι A k β ≫ (emEobj A k).map φ.op = summandι A k (φ ≫ β) := by
-  by_cases hβ : coversBelow k β
-  · rw [summandι, dite_eq_left hβ, emObject_map A _ _ (coversBelow_hP k) φ.op]
-    refine biproduct.hom_ext _ _ fun b => ?_
-    rw [Category.assoc, biproduct.matrix_π, biproduct.ι_desc]
-    unfold summandι
-    split_ifs with h₁ h₂ h₂
-    · rw [biproduct.ι_π, dite_eq_left (Subtype.ext h₁.symm), eqToHom_refl]
-    · exact absurd (h₁ ▸ b.property) h₂
-    · rw [biproduct.ι_π_ne _ (fun e => h₁ (congrArg Subtype.val e).symm)]
-    · rw [zero_comp]
-  · rw [summandι_of_not A k hβ, zero_comp,
-      summandι_of_not A k (fun h => hβ (coversBelow_of_precomp k φ β h))]
-
-/-- Two morphisms out of `E_n` agree when they agree on every admissible summand. -/
-private lemma ext_summand {n : ℕ} {Y : 𝒜} (f g : (emEobj A k).obj (op ⦋n⦌) ⟶ Y)
-    (h : ∀ α : ⦋n⦌ ⟶ ⦋k + 1⦌, coversBelow k α → summandι A k α ≫ f = summandι A k α ≫ g) :
-    f = g :=
-  biproduct.hom_ext' _ _ fun α => by
-    have := h α.val α.property
-    rwa [summandι, dite_eq_left α.property] at this
-
-/-- A morphism `E_n ⟶ E_n` restricting to the inclusion on every admissible summand is the
-identity. -/
-private lemma ext_summand_id {n : ℕ}
-    (f : (emEobj A k).obj (op ⦋n⦌) ⟶ (emEobj A k).obj (op ⦋n⦌))
-    (h : ∀ α : ⦋n⦌ ⟶ ⦋k + 1⦌, coversBelow k α → summandι A k α ≫ f = summandι A k α) :
-    f = 𝟙 _ :=
-  ext_summand A k _ _ fun α hα => (h α hα).trans (Category.comp_id _).symm
-
-/-- The map `h_n : E_n ⟶ E_{n + 1}` sending the summand of `α` to the summand of `α'`. -/
-private noncomputable def extendTopHom (n : ℕ) :
-    (emEobj A k).obj (op ⦋n⦌) ⟶ (emEobj A k).obj (op ⦋n + 1⦌) :=
-  biproduct.desc fun α => summandι A k (extendTop α.val)
-
-/-- `h_n` sends the summand of `β` to the summand of `β'`. -/
-private lemma summandι_extendTopHom {n : ℕ} (β : ⦋n⦌ ⟶ ⦋k + 1⦌) :
-    summandι A k β ≫ extendTopHom A k n = summandι A k (extendTop β) := by
-  by_cases hβ : coversBelow k β
-  · rw [summandι, dite_eq_left hβ, extendTopHom, biproduct.ι_desc]
-  · rw [summandι_of_not A k hβ, zero_comp,
-      summandι_of_not A k ((coversBelow_extendTop_iff β).not.mpr hβ)]
-
-/-- The differential of `s(E)` on the summand of `β` is `∑ᵢ (-1)ⁱ` (summand of `β ∘ δᵢ`). -/
-private lemma summandι_d {m : ℕ} (β : ⦋m + 1⦌ ⟶ ⦋k + 1⦌) :
-    summandι A k β ≫ ((alternatingFaceMapComplex 𝒜).obj (emEobj A k)).d (m + 1) m =
-      ∑ i : Fin (m + 2), (-1 : ℤ) ^ (i : ℕ) • summandι A k (SimplexCategory.δ i ≫ β) := by
-  change summandι A k β ≫ (AlternatingFaceMapComplex.obj (emEobj A k)).d (m + 1) m = _
-  rw [AlternatingFaceMapComplex.obj_d_eq, Preadditive.comp_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Preadditive.comp_zsmul]
-  exact congrArg _ (summandι_map A k β _)
-
-/-- The null-homotopy `(-1)^(n + 1) h_n`. -/
-private noncomputable def homotopyHom : ∀ i j, (ComplexShape.down ℕ).Rel j i →
-    (((alternatingFaceMapComplex 𝒜).obj (emEobj A k)).X i ⟶
-      ((alternatingFaceMapComplex 𝒜).obj (emEobj A k)).X j) :=
-  fun i _ hij => ((-1 : ℤ) ^ (i + 1)) • (extendTopHom A k i ≫
-    eqToHom (congrArg ((alternatingFaceMapComplex 𝒜).obj (emEobj A k)).X hij))
-
-/-- The null-homotopic map built from `(-1)^(n + 1) h_n` is the identity of `s(E)`. -/
-private lemma nullHomotopicMap'_homotopyHom :
-    Homotopy.nullHomotopicMap' (homotopyHom A k) = 𝟙 _ := by
-  ext n : 1
-  rcases n with _ | m
-  · rw [Homotopy.nullHomotopicMap'_f_of_not_rel_left (show (ComplexShape.down ℕ).Rel 1 0 from rfl)
-      (fun l hl => by simp at hl)]
-    refine ext_summand A k _ _ fun α _ => ?_
-    simp only [homotopyHom, eqToHom_refl, Category.comp_id, HomologicalComplex.id_f]
-    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, ← Category.assoc, summandι_extendTopHom,
-      summandι_d, Fin.sum_univ_castSucc, Fin.sum_univ_one, Fin.castSucc_zero,
-      summandι_of_not A k (not_coversBelow_δ_zero_comp_extendTop α), δ_last_comp_extendTop]
-    simp
-  · rw [Homotopy.nullHomotopicMap'_f (show (ComplexShape.down ℕ).Rel (m + 2) (m + 1) from rfl)
-      (show (ComplexShape.down ℕ).Rel (m + 1) m from rfl)]
-    refine ext_summand_id A k _ fun α _ => ?_
-    simp only [homotopyHom, eqToHom_refl, Category.comp_id]
-    simp only [Preadditive.comp_add, Preadditive.zsmul_comp, Preadditive.comp_zsmul,
-      ← Category.assoc, summandι_d, Preadditive.sum_comp, summandι_extendTopHom]
-    rw [Fin.sum_univ_castSucc (n := m + 2)]
-    simp only [δ_last_comp_extendTop, δ_castSucc_comp_extendTop, Fin.val_castSucc, Fin.val_last]
-    have e : ((-1 : ℤ)) ^ (m + 1 + 1) = -(-1) ^ (m + 1) := by rw [pow_succ, mul_neg_one]
-    have e2 : ((-1 : ℤ)) ^ (m + 1 + 1) * (-1) ^ (m + 1 + 1) = 1 := by
-      rw [← pow_add]; exact Even.neg_one_pow ⟨m + 1 + 1, rfl⟩
-    rw [smul_add, smul_smul, e2, one_smul, e, neg_smul]
-    abel
-
-/-- **Stacks 0196**.
-Let `𝒜` be an abelian category, let `A` be an object of `𝒜` and let `k ≥ 0` be an integer. The
-Moore complex `s(E)` of the simplicial object `E = emEobj A k` of [Stacks, Tag 0192], whose
-`n`-simplices are `⨁ A` over the monotone maps `α : [n] → [k + 1]` with image `[k]` or `[k + 1]`,
-is acyclic. Following Stacks, the maps `h_n : E_n ⟶ E_{n + 1}` sending the summand of `α` to the
-summand of its extension `α'` by `α'(n + 1) = k + 1` satisfy `d h_n - h_{n - 1} d = (-1)^(n + 1)`,
-so `(-1)^(n + 1) h_n` is a null-homotopy of the identity of `s(E)`. -/
-@[stacks 0196]
-public theorem acyclic_alternatingFaceMapComplex_emEobj :
-    ((alternatingFaceMapComplex 𝒜).obj (emEobj A k)).Acyclic := by
-  have ho : Homotopy (𝟙 _) 0 :=
-    (Homotopy.ofEq (nullHomotopicMap'_homotopyHom A k).symm).trans (Homotopy.nullHomotopy' _)
-  intro i
-  rw [HomologicalComplex.exactAt_iff_isZero_homology, IsZero.iff_id_eq_zero,
-    ← HomologicalComplex.homologyMap_id, ho.homologyMap_eq, HomologicalComplex.homologyMap_zero]
-
-end Homotopy
-
-end EilenbergMacLaneAcyclic
-
-end AlgebraicTopology
-
-namespace AlgebraicTopology
-
 section NormalizedEilenbergMacLane
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -837,6 +623,68 @@ section NormalizedExact
 
 open CategoryTheory CategoryTheory.Limits
 
+section Retract
+
+variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
+  {J : Type w} [Category.{w'} J] {F G : C ⥤ D}
+
+/-- A retract of functors is objectwise a retract. -/
+@[reassoc]
+private lemma i_app_comp_r_app (h : Retract F G) (X : C) :
+    h.i.app X ≫ h.r.app X = 𝟙 (F.obj X) :=
+  (h.map ((evaluation C D).obj X)).retract
+
+/-- A retract of functors dualizes: `F.op` is a retract of `G.op`. -/
+private def retractOp (h : Retract F G) : Retract F.op G.op :=
+  h.op.map (Functor.opHom C D)
+
+/-- A cone over `K ⋙ F` transported along the inclusion `h.i` to a cone over `K ⋙ G`. -/
+private abbrev transportCone (h : Retract F G) (K : J ⥤ C) (t : Cone (K ⋙ F)) : Cone (K ⋙ G) :=
+  (Cone.postcompose (Functor.whiskerLeft K h.i)).obj t
+
+/-- Transporting along `h.i` detects factorizations through the image of a cone: for a retract
+`h : Retract F G` of functors and a cone `c` over `K`, a morphism `m` factors the leg `j` of a cone
+`t` over `K ⋙ F` through `F.mapCone c` if and only if `m ≫ h.i` factors the leg `j` of the
+transported cone `transportCone h K t` through `G.mapCone c`. -/
+private lemma comp_π_iff (h : Retract F G) {K : J ⥤ C} {c : Cone K} {t : Cone (K ⋙ F)}
+    (m : t.pt ⟶ F.obj c.pt) (j : J) :
+    m ≫ F.map (c.π.app j) = t.π.app j ↔
+      (m ≫ h.i.app c.pt) ≫ G.map (c.π.app j) = t.π.app j ≫ h.i.app (K.obj j) := by
+  have : IsSplitMono (h.i.app (K.obj j)) := IsSplitMono.mk' ⟨h.r.app _, i_app_comp_r_app h _⟩
+  rw [Category.assoc, ← h.i.naturality, ← Category.assoc, cancel_mono]
+
+/-- A retract of a functor preserving the limit of `K` preserves the limit of `K`. -/
+private lemma preservesLimit_of_retract (h : Retract F G) (K : J ⥤ C) [PreservesLimit K G] :
+    PreservesLimit K F where
+  preserves {c} hc := by
+    have hG := isLimitOfPreserves G hc
+    have hfac : ∀ (t : Cone (K ⋙ F)) (j : J), hG.lift (transportCone h K t) ≫ G.map (c.π.app j) =
+        t.π.app j ≫ h.i.app (K.obj j) := fun t j => by simpa using hG.fac (transportCone h K t) j
+    refine ⟨{ lift := fun t => hG.lift (transportCone h K t) ≫ h.r.app c.pt
+              fac := fun t j => (comp_π_iff h _ j).mpr ?_
+              uniq := fun t m hm => ?_ }⟩
+    · rw [Category.assoc, Category.assoc, ← h.i.naturality, ← h.r.naturality_assoc,
+        ← Category.assoc, hfac t j, Category.assoc, i_app_comp_r_app_assoc]
+    · have key : m ≫ h.i.app c.pt = hG.lift (transportCone h K t) :=
+        hG.uniq (transportCone h K t) _ fun j => by
+          simpa using (comp_π_iff h m j).mp (by simpa using hm j)
+      rw [← key, Category.assoc, i_app_comp_r_app]
+      exact (Category.comp_id m).symm
+
+/-- A retract of a functor preserving finite limits preserves finite limits. -/
+private lemma preservesFiniteLimits_of_retract (h : Retract F G)
+    [PreservesFiniteLimits G] : PreservesFiniteLimits F :=
+  ⟨fun _ _ _ => ⟨fun {K} => preservesLimit_of_retract h K⟩⟩
+
+/-- A retract of a functor preserving finite colimits preserves finite colimits. -/
+private lemma preservesFiniteColimits_of_retract (h : Retract F G)
+    [PreservesFiniteColimits G] : PreservesFiniteColimits F :=
+  have : PreservesFiniteLimits G.op := preservesFiniteLimits_op G
+  have : PreservesFiniteLimits F.op := preservesFiniteLimits_of_retract (retractOp h)
+  preservesFiniteColimits_of_op F
+
+end Retract
+
 section
 
 variable (C : Type u) [Category.{v} C] [Abelian C]
@@ -857,8 +705,7 @@ public theorem exactFunctor_normalizedMooreComplex :
   have : PreservesFiniteColimits (alternatingFaceMapComplex C) :=
     Functor.preservesFiniteColimits_of_preservesHomology _
   exact (exactFunctor_iff _).mpr
-    ⟨ObjectProperty.preservesFiniteLimits.prop_of_retract hr ‹_›,
-      ObjectProperty.preservesFiniteColimits.prop_of_retract hr ‹_›⟩
+    ⟨preservesFiniteLimits_of_retract hr, preservesFiniteColimits_of_retract hr⟩
 
 end
 

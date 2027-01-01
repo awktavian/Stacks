@@ -79,7 +79,7 @@ theorem ordInt_algebraMap (R : Type*) [CommRing R] [IsDomain R] [IsNoetherianRin
   set n := (Module.length R (R ⧸ Ideal.span {r})).toNat with hn
   unfold ordInt
   apply helper
-  rw [Ring.ordFrac_eq_ord R (x := r)]
+  rw [Ring.ordFrac_eq_ord R (x := r) hr]
   have hr0 : r ∈ nonZeroDivisors R := mem_nonZeroDivisors_of_ne_zero hr
   have hord : Ring.ord R r = Module.length R (R ⧸ Ideal.span {r}) := rfl
   -- key: evaluate the monoid hom on a nonzero divisor with a known finite order.
@@ -98,7 +98,7 @@ theorem ordInt_algebraMap (R : Type*) [CommRing R] [IsDomain R] [IsNoetherianRin
       rfl
     have hu : Ring.ordFrac R (K := K) (algebraMap R K r) ≠ 0 :=
       (hr'.isUnit.map (Ring.ordFrac R)).ne_zero
-    rw [Ring.ordFrac_eq_ord R (x := r), h0] at hu
+    rw [Ring.ordFrac_eq_ord R (x := r) hr, h0] at hu
     exact hu rfl
   have hcoe : Ring.ord R r = (n : ℕ∞) := by
     rw [hn, hord]; rw [hord] at hne; exact (ENat.natCast_toNat (by rw [← hord]; exact hne)).symm
@@ -116,8 +116,8 @@ fraction field `L`, so `ord_{B_v}` is defined as above with `R = B_v` and `K = L
 
 Let `m_A` be the maximal ideal of `A`. Each maximal ideal `mᵢ` of `B` lies over `m_A`, and the
 residue degree `[κ(mᵢ) : κ(m_A)] = finrank_{A/m_A} (B/mᵢ)` is finite; it is
-`Ideal.inertiaDeg mᵢ A`, which equals `Module.finrank (A / m_A) (B / mᵢ)` because `mᵢ` lies
-over `m_A` (`Ideal.inertiaDeg_eq_of_isMaximal`).
+`Ideal.inertiaDeg' (IsLocalRing.maximalIdeal A) mᵢ`, which equals
+`Module.finrank (A / m_A) (B / mᵢ)` when `mᵢ` lies over `m_A`.
 -/
 
 /-! ### The norm-length identity (Stacks 02MI)
@@ -659,7 +659,7 @@ theorem spanLen_ne_top (A : Type*) [CommRing A] [IsDomain A] [IsNoetherianRing A
     rfl
   have hu : Ring.ordFrac A (K := K) (algebraMap A K a) ≠ 0 :=
     (ha'.isUnit.map (Ring.ordFrac A)).ne_zero
-  rw [Ring.ordFrac_eq_ord A (x := a), h0] at hu
+  rw [Ring.ordFrac_eq_ord A (x := a) ha, h0] at hu
   exact hu rfl
 
 /-- `length (A ⧸ span {a ^ k}) = k · length (A ⧸ span {a})`. -/
@@ -2215,11 +2215,15 @@ theorem length_localizedModule_quot_eq
     LinearEquiv.extendScalarsOfIsLocalization p Bv e
   rw [LinearEquiv.length_eq e', hsub]
 
+-- `Ideal.inertiaDeg'` has no semantics-preserving replacement here: `Ideal.inertiaDeg` is a
+-- different definition (residue fields of localizations), equal only under `LiesOver` plus
+-- maximality, so migrating would change this statement.
+set_option linter.deprecated false in
 /-- **Ingredient (b)** (residue-degree change of rings for length). For a module `N` over
 `B_v = Localization.AtPrime m_v` which is also an `A`-module compatibly (`IsScalarTower`), the
 `A`-length is `[κ(m_v):κ(m_A)]` times the `B_v`-length. Proof route (Jordan–Hölder): the residue
 field `κ(m_v) = B_v/m_vB_v ≅ B/m_v` is a finite extension of `κ(m_A) = A/m_A` of degree
-`Ideal.inertiaDeg m_v A = finrank_{κ(m_A)}(B/m_v)`; the unique simple `B_v`-module `κ(m_v)` has
+`inertiaDeg(m_A, m_v) = finrank_{κ(m_A)}(B/m_v)`; the unique simple `B_v`-module `κ(m_v)` has
 `A`-length `= finrank_{κ(m_A)}(κ(m_v))` (length of a vector space = `finrank`, since `m_A` kills
 `κ(m_v)`); then `length_A` is additive (`Module.length_eq_add_of_exact`) along a `B_v`-composition
 series of `N`, each factor contributing `inertiaDeg`. Likely needs its own subtree (composition
@@ -2237,7 +2241,8 @@ theorem length_restrictScalars_eq_inertiaDeg_mul
     [IsScalarTower A (Localization.AtPrime v.asIdeal) N]
     (hN : Module.length (Localization.AtPrime v.asIdeal) N ≠ ⊤) :
     Module.length A N =
-      (v.asIdeal.inertiaDeg A : ℕ∞) * Module.length (Localization.AtPrime v.asIdeal) N := by
+      (Ideal.inertiaDeg' (IsLocalRing.maximalIdeal A) v.asIdeal : ℕ∞) *
+        Module.length (Localization.AtPrime v.asIdeal) N := by
   -- finrank_{κ(m_A)}(B/m_v))
   set Bv := Localization.AtPrime v.asIdeal with hBv
   have hvmax : v.asIdeal.IsMaximal := v.isMaximal
@@ -2307,7 +2312,7 @@ theorem length_restrictScalars_eq_inertiaDeg_mul
         rw [hAadd, hIH, hQlen, hBadd, hQBlen, mul_add, mul_one]
   -- the per-step constant equals the residue degree `inertiaDeg`.
   have hconst : Module.length A (Bv ⧸ IsLocalRing.maximalIdeal Bv)
-      = (v.asIdeal.inertiaDeg A : ℕ∞) := by
+      = (Ideal.inertiaDeg' (IsLocalRing.maximalIdeal A) v.asIdeal : ℕ∞) := by
     have : Algebra.IsIntegral A B := Algebra.IsIntegral.of_finite A B
     have hlo : v.asIdeal.LiesOver (IsLocalRing.maximalIdeal A) :=
       have hmax : (Ideal.comap (algebraMap A B) v.asIdeal).IsMaximal :=
@@ -2333,7 +2338,7 @@ theorem length_restrictScalars_eq_inertiaDeg_mul
       rw [Ideal.Quotient.algebraMap_eq]; exact Ideal.Quotient.mk_surjective
     -- `length_A (B/m_v) = length_{κ(m_A)} (B/m_v) = finrank_{κ(m_A)} (B/m_v) = inertiaDeg`.
     rw [len_eq_aux A (A ⧸ IsLocalRing.maximalIdeal A) hsurj (B ⧸ v.asIdeal)]
-    rw [Ideal.inertiaDeg_eq_of_isMaximal (IsLocalRing.maximalIdeal A) v.asIdeal]
+    rw [Ideal.inertiaDeg'_algebraMap]
     let fld : Field (A ⧸ IsLocalRing.maximalIdeal A) := Ideal.Quotient.field _
     exact Module.length_eq_finrank (A ⧸ IsLocalRing.maximalIdeal A) (B ⧸ v.asIdeal)
   -- combine: `N` is finite length over `Bv`, then apply `key` and `hconst`.
@@ -2392,6 +2397,9 @@ theorem isArtinian_quot_span_of_ne_zero
   exact isArtinian_of_surjective_algebraMap (S := B) (R := B ⧸ Ideal.span {b})
     Ideal.Quotient.mk_surjective
 
+-- needed: `localizedModule_offdiag_subsingleton`'s `simpa` produces an `(Submodule B M)ᵒᵈ`
+-- equality that only typechecks once `OrderDual` unfolds at `default` transparency
+set_option backward.isDefEq.respectTransparency false in
 /-- **(c) sub-lemma 2** (off-diagonal vanishing of double localization). For distinct maximal
 ideals `v ≠ w` of `B`, the localization at `m_w` of the localization at `m_v` of the Artinian
 module `M = B/bB` vanishes. Reason: `M_{m_v}` is supported only at `m_v` (it is Artinian with
@@ -2433,7 +2441,7 @@ theorem localizedModule_offdiag_subsingleton
       let f : ℕ →o (Submodule B M)ᵒᵈ :=
         ⟨fun m => OrderDual.toDual (g m), fun a c' hac => hanti hac⟩
       obtain ⟨k, hk⟩ := IsArtinian.monotone_stabilizes f
-      have key : g k = g (k+1) := OrderDual.toDual_inj.mp (hk (k+1) (Nat.le_succ k))
+      have key : g k = g (k+1) := by simpa [f] using hk (k+1) (Nat.le_succ k)
       have hmem : s^k • c ∈ g (k+1) := by
         rw [← key]; exact Submodule.mem_span_singleton_self _
       simp only [hg, Submodule.mem_span_singleton] at hmem
@@ -2628,6 +2636,10 @@ theorem length_localizedModule_ne_top
   -- B_v is a 1-dim Noetherian local domain and `algebraMap B B_v b ≠ 0`, so `spanLen_ne_top`.
   exact spanLen_ne_top (Localization.AtPrime v.asIdeal) _ hbv
 
+-- `Ideal.inertiaDeg'` has no semantics-preserving replacement here: `Ideal.inertiaDeg` is a
+-- different definition (residue fields of localizations), equal only under `LiesOver` plus
+-- maximality, so migrating would change this statement.
+set_option linter.deprecated false in
 /-- The length of `B ⧸ bB` over `A` is the sum, over the maximal ideals `v` of `B`, of the
 inertia degree of `v` times the order of vanishing of `b` in `B_v`. -/
 theorem sum_inertiaDeg_ordInt_eq_length_quotient
@@ -2644,8 +2656,9 @@ theorem sum_inertiaDeg_ordInt_eq_length_quotient
     [∀ v : MaximalSpectrum B, IsFractionRing (Localization.AtPrime v.asIdeal) L]
     (b : B) (hb : b ≠ 0)
     (hbL : ∀ _ : MaximalSpectrum B, (algebraMap B L b) ≠ 0) :
-    ∑ v : MaximalSpectrum B, (v.asIdeal.inertiaDeg A : ℤ) *
-        ordInt (Localization.AtPrime v.asIdeal) (algebraMap B L b) (hbL v) =
+    ∑ v : MaximalSpectrum B,
+        (Ideal.inertiaDeg' (IsLocalRing.maximalIdeal A) v.asIdeal : ℤ) *
+          ordInt (Localization.AtPrime v.asIdeal) (algebraMap B L b) (hbL v) =
       ((Module.length A (B ⧸ Ideal.span {b})).toNat : ℤ) := by
   -- Stacks 02M0)
   -- image of `b` in each `B_v` is nonzero.
@@ -2682,7 +2695,7 @@ theorem sum_inertiaDeg_ordInt_eq_length_quotient
     length_restrictScalars_eq_inertiaDeg_mul A B v _ (hfin v))]
   -- Now both sides are finite; push `.toNat` through the finite sum and product.
   have hprodfin : ∀ v ∈ (Finset.univ : Finset (MaximalSpectrum B)),
-      (v.asIdeal.inertiaDeg A : ℕ∞) *
+      (Ideal.inertiaDeg' (IsLocalRing.maximalIdeal A) v.asIdeal : ℕ∞) *
         Module.length (Localization.AtPrime v.asIdeal)
           (LocalizedModule v.asIdeal.primeCompl (B ⧸ Ideal.span {b})) ≠ ⊤ := by
     intro v _
@@ -2735,14 +2748,12 @@ theorem finiteDimensional_fractionRing_of_finite
   -- `Module.Finite A B` localizes to `Module.Finite K L`.
   exact Module.Finite.of_isLocalization A B (nonZeroDivisors A)
 
-/-- **The norm formula of Stacks 02MJ, with the data on `B` supplied.** The order of vanishing
-of the norm of `y` is the sum, over the maximal ideals `v` of `B`, of the inertia degree of `v`
-times the order of vanishing of `y` in `B_v`.
-
-Stacks 02MJ itself, under the source's hypotheses only and with "`B` is semi-local" among its
-conclusions, is `finite_maximalSpectrum_and_ordInt_norm_eq_finsum_inertiaDeg_mul_ordInt` in
-`StacksFrontier/RingTheory/OrderOfVanishing/Degree.lean`, which derives the instance hypotheses
-below and applies this theorem.
+-- `Ideal.inertiaDeg'` has no semantics-preserving replacement here: `Ideal.inertiaDeg` is a
+-- different definition (residue fields of localizations), equal only under `LiesOver` plus
+-- maximality, so migrating would change this statement.
+set_option linter.deprecated false in
+/-- **Stacks 02MJ.** The order of vanishing of the norm of `b` is the sum, over the maximal
+ideals `v` of `B`, of the inertia degree of `v` times the order of vanishing of `b` in `B_v`.
 
 The localization data for each maximal ideal of `B` is supplied as instance hypotheses: for
 each `v : MaximalSpectrum B` the localization `Localization.AtPrime v.asIdeal` is a Noetherian
@@ -2769,8 +2780,9 @@ theorem ord_norm_eq_sum_inertiaDeg_mul_ord
     (x : K) (hx : x = Algebra.norm K y)
     (hx0 : x ≠ 0) :
     ordInt A x hx0 =
-      ∑ v : MaximalSpectrum B, (v.asIdeal.inertiaDeg A : ℤ) *
-        ordInt (Localization.AtPrime v.asIdeal) y hy := by
+      ∑ v : MaximalSpectrum B,
+        (Ideal.inertiaDeg' (IsLocalRing.maximalIdeal A) v.asIdeal : ℤ) *
+          ordInt (Localization.AtPrime v.asIdeal) y hy := by
   -- PROOF (Stacks Tag 02MJ).  Define F y := ordInt A (Nm_{L/K} y) and
   -- G y := Σ_v [κ(m_v):κ(m_A)] · ordInt(B_v) y.  Both are additive in y; reduce y to a ratio
   -- b/b' of elements of B (`IsFractionRing.div_surjective`), then on each b∈B both F and G equal
@@ -2785,8 +2797,9 @@ theorem ord_norm_eq_sum_inertiaDeg_mul_ord
     intro a a' ha ha' h; subst h; rfl
   set F : (z : L) → z ≠ 0 → ℤ := fun z hz => ordInt A (Algebra.norm K z) (hnorm_ne z hz) with hF
   set G : (z : L) → z ≠ 0 → ℤ := fun z hz =>
-    ∑ v : MaximalSpectrum B, (v.asIdeal.inertiaDeg A : ℤ) *
-      ordInt (Localization.AtPrime v.asIdeal) z hz with hG
+    ∑ v : MaximalSpectrum B,
+      (Ideal.inertiaDeg' (IsLocalRing.maximalIdeal A) v.asIdeal : ℤ) *
+        ordInt (Localization.AtPrime v.asIdeal) z hz with hG
   have hFcongr : ∀ (a a' : L) (ha : a ≠ 0) (ha' : a' ≠ 0), a = a' → F a ha = F a' ha' := by
     intro a a' ha ha' h; subst h; rfl
   have hGcongr : ∀ (a a' : L) (ha : a ≠ 0) (ha' : a' ≠ 0), a = a' → G a ha = G a' ha' := by

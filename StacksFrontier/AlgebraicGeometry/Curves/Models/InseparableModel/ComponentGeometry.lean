@@ -5,7 +5,6 @@ public import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.Basic
 public import StacksFrontier.AlgebraicGeometry.Variety.EulerChar.Cohomology
 public import StacksFrontier.AlgebraicGeometry.CohomologyZeroLinear.Basic
 public import StacksFrontier.AlgebraicGeometry.ProjBaseChange.IsIso
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 
 /-!
 # A regular model with an inseparable component: the geometry of the two components
@@ -37,12 +36,12 @@ private theorem mem_basicOpen_of_jE_eq_jC₁ (w : P1 κ) (y : P1 k) (h : jE w = 
     w ∈ Proj.basicOpen (lineGrading κ) (φE (zA 1)) ∧
       y ∈ Proj.basicOpen (lineGrading k) (φC₁ (zA 1)) := by
   have hy0 : jC₁ y ∉ Proj.basicOpen grading (zA 0) := by
-    change y ∉ jC₁ ⁻¹ᵁ Proj.basicOpen grading (zA 0)
+    show y ∉ jC₁ ⁻¹ᵁ Proj.basicOpen grading (zA 0)
     rw [jC₁, Proj.map_preimage_basicOpen, φC₁_zA]
     simp
   have hw0 : w ∉ Proj.basicOpen (lineGrading κ) (MvPolynomial.X 0) := fun hw ↦ hy0 <| by
     rw [← h]
-    change w ∈ jE ⁻¹ᵁ Proj.basicOpen grading (zA 0)
+    show w ∈ jE ⁻¹ᵁ Proj.basicOpen grading (zA 0)
     rwa [jE, Proj.map_preimage_basicOpen, φE_zA]
   have hw1 : w ∈ Proj.basicOpen (lineGrading κ) (φE (zA 1)) := by
     have hw : w ∈ (⨆ i : Fin (1 + 1),
@@ -55,7 +54,7 @@ private theorem mem_basicOpen_of_jE_eq_jC₁ (w : P1 κ) (y : P1 k) (h : jE w = 
     · exact absurd hi hw0
     · exact hi
   refine ⟨hw1, ?_⟩
-  change y ∈ jC₁ ⁻¹ᵁ Proj.basicOpen grading (zA 1)
+  show y ∈ jC₁ ⁻¹ᵁ Proj.basicOpen grading (zA 1)
   rwa [Scheme.Hom.mem_preimage, ← h, ← Scheme.Hom.mem_preimage]
 
 /-- On the chart `D₊(b)` of `ℙ¹_κ`, any ring map killing the affine coordinate `a / b` takes every
@@ -110,7 +109,7 @@ private theorem ringOfSpec_mk_X_zero_eq_zero {Y : Scheme}
     (hsq : u' ≫ Spec.map (CommRingCat.ofHom (HomogeneousLocalization.Away.map φE (zA 1))) =
       v' ≫ Spec.map (CommRingCat.ofHom (HomogeneousLocalization.Away.map φC₁ (zA 1))))
     (h0 : (MvPolynomial.X 0 : MvPolynomial (Fin (1 + 1)) κ) ∈ lineGrading κ (1 • 1)) :
-    ringOfSpec u' (HomogeneousLocalization.Away.mk (lineGrading κ) (φE.map_mem (zA_mem 1)) 1
+    ringOfSpec u' (HomogeneousLocalization.Away.mk (lineGrading κ) (φE.2 (zA_mem 1)) 1
       (MvPolynomial.X 0) h0) = 0 := by
   have hzA0 : zA 0 ∈ grading (1 • 1) := by
     rw [smul_eq_mul, mul_one]
@@ -123,7 +122,7 @@ private theorem ringOfSpec_mk_X_zero_eq_zero {Y : Scheme}
     simp only [φC₁_zA]
     exact Localization.mk_zero _
   have hTE : HomogeneousLocalization.Away.map φE (zA 1) T =
-      HomogeneousLocalization.Away.mk (lineGrading κ) (φE.map_mem (zA_mem 1)) 1 (MvPolynomial.X 0)
+      HomogeneousLocalization.Away.mk (lineGrading κ) (φE.2 (zA_mem 1)) 1 (MvPolynomial.X 0)
         h0 := by
     rw [HomogeneousLocalization.Away.map_mk, HomogeneousLocalization.ext_iff_val,
       HomogeneousLocalization.Away.val_mk, HomogeneousLocalization.Away.val_mk]
@@ -143,8 +142,7 @@ private theorem finrank_le_of_chart {Y : Scheme} (g : Y ⟶ Spec (.of k))
     (hsq : u' ≫ Spec.map (CommRingCat.ofHom (HomogeneousLocalization.Away.map φE (zA 1))) =
       v' ≫ Spec.map (CommRingCat.ofHom (HomogeneousLocalization.Away.map φC₁ (zA 1))))
     (hg : g ≫ Spec.map (CommRingCat.ofHom (algebraMap R k)) =
-      u' ≫ Proj.awayι (lineGrading κ) (φE (zA 1)) (φE.map_mem (zA_mem 1)) Nat.one_pos ≫ jE ≫
-          X_to_R) :
+      u' ≫ Proj.awayι (lineGrading κ) (φE (zA 1)) (φE.2 (zA_mem 1)) Nat.one_pos ≫ jE ≫ X_to_R) :
     Module.finrank k (cohomologyOverField k g (SheafOfModules.unit Y.ringCatSheaf) 0) ≤ 2 := by
   have hX1 : φE (zA 1) = MvPolynomial.X 1 := by
     rw [φE_zA]
@@ -162,13 +160,13 @@ private theorem finrank_le_of_chart {Y : Scheme} (g : Y ⟶ Spec (.of k))
       (algebraMap κ (lineGrading κ 0))
   have hge : g = u' ≫ Spec.map (CommRingCat.ofHom (coeffE.comp (algebraMap k κ))) := by
     rw [← cancel_mono (Spec.map (CommRingCat.ofHom (algebraMap R k))), hg, jE_comp_X_to_R,
-      reassoc_of% (awayι_comp_P1toSpec _ hX1 (φE.map_mem (zA_mem 1)))]
+      reassoc_of% (awayι_comp_P1toSpec _ hX1 (φE.2 (zA_mem 1)))]
     simp only [coeffE, CommRingCat.ofHom_comp, Spec.map_comp, Category.assoc]
   have hφ : ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appLE ⊤ ⊤ (by simp)).hom =
       (ringOfSpec u').comp (coeffE.comp (algebraMap k κ)) := by
     have happ : g.appLE ⊤ ⊤ (by simp) = g.appTop := (Scheme.Hom.app_eq_appLE (U := ⊤) g).symm
     rw [happ]
-    change ringOfSpec g = _
+    show ringOfSpec g = _
     rw [hge, ringOfSpec_comp, CommRingCat.hom_ofHom]
   let H := (restrictScalarsOverBase k g).obj
     ((SheafOfModules.evaluation Y.ringCatSheaf (Opposite.op ⊤)).obj
@@ -179,14 +177,14 @@ private theorem finrank_le_of_chart {Y : Scheme} (g : Y ⟶ Spec (.of k))
         simp only [map_add]
         rfl
       map_smul' := fun r c => by
-        change ringOfSpec u' (coeffE (r • c)) =
+        show ringOfSpec u' (coeffE (r • c)) =
           ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appLE ⊤ ⊤ (by simp)).hom r * ringOfSpec u' (coeffE c)
         rw [hφ, Algebra.smul_def, map_mul, map_mul]
         rfl }
   have hLsurj : Function.Surjective L := by
     intro z
     obtain ⟨y, rfl⟩ := hsurj z
-    obtain ⟨c, hc⟩ := exists_coeff_of_eq_zero _ hX1 (φE.map_mem (zA_mem 1)) h0 (ringOfSpec u')
+    obtain ⟨c, hc⟩ := exists_coeff_of_eq_zero _ hX1 (φE.2 (zA_mem 1)) h0 (ringOfSpec u')
       (ringOfSpec_mk_X_zero_eq_zero u' v' hsq h0) y
     exact ⟨c, hc.symm⟩
   have hfin : Module.Finite k κ := Module.finite_of_finrank_pos (by rw [finrank_κ]; norm_num)
@@ -229,8 +227,8 @@ theorem finrank_meet_le {I I' : XR.IdealSheafData} (hI : I = jE.ker) (hI' : I' =
       v w ∈ Proj.basicOpen (lineGrading k) (φC₁ (zA 1)) := fun w =>
     mem_basicOpen_of_jE_eq_jC₁ (u w) (v w)
       (by rw [← Scheme.Hom.comp_apply, huv, Scheme.Hom.comp_apply])
-  let ιE := Proj.awayι (lineGrading κ) (φE (zA 1)) (φE.map_mem (zA_mem 1)) Nat.one_pos
-  let ιC := Proj.awayι (lineGrading k) (φC₁ (zA 1)) (φC₁.map_mem (zA_mem 1)) Nat.one_pos
+  let ιE := Proj.awayι (lineGrading κ) (φE (zA 1)) (φE.2 (zA_mem 1)) Nat.one_pos
+  let ιC := Proj.awayι (lineGrading k) (φC₁ (zA 1)) (φC₁.2 (zA_mem 1)) Nat.one_pos
   let ιX := Proj.awayι grading (zA 1) (zA_mem 1) Nat.one_pos
   obtain ⟨u', hu'⟩ := exists_comp_eq_of_forall_mem_opensRange ιE u fun w => by
     rw [Proj.opensRange_awayι]

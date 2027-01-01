@@ -46,6 +46,8 @@ section Local
 attribute [local instance] Stacks.EtaleCohomology.moduleCat_hasLimitsOfSize
 
 variable (B : BigEtaleSite.{u}) (Y : B.Scheme) (R : Type) [CommRing R]
+  [∀ V : SmallEtale B Y.obj Y.property,
+    HasWeakSheafify ((SmallEtale.topology B Y.obj Y.property).over V) (ModuleCat.{u + 1} R)]
 
 /-- Over an object of the small étale site with empty underlying scheme, every sheaf on the slice
 site is zero: every object of the slice is covered by the empty sieve. -/
@@ -61,10 +63,6 @@ theorem isZero_of_isEmpty_toScheme {V : SmallEtale B Y.obj Y.property}
     simpa using Stacks.EtaleCohomology.bot_mem_topology B Y.property hW
   refine (IsZero.iff_id_eq_zero _).2 (Sheaf.hom_ext (NatTrans.ext (funext fun W => ?_)))
   exact (Sheaf.isTerminalOfBotCover H (unop W) (hbot (unop W))).hom_ext _ _
-
-variable
-  [∀ V : SmallEtale B Y.obj Y.property,
-    HasWeakSheafify ((SmallEtale.topology B Y.obj Y.property).over V) (ModuleCat.{u + 1} R)]
 
 /-- **A locally constant sheaf of finite type with projective stalks is locally constant with
 finite projective values.** -/
@@ -143,19 +141,19 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.obj] [Fact ℓ.Prime]
+  [AlgebraicGeometry.IsNoetherian X.1] [Fact ℓ.Prime]
 
 /-- The finite-level stalks of an ℓ-adic sheaf with flat levels are finite projective
 `ℤ/ℓⁿ⁺¹ℤ`-modules: finite, and flat over a local ring. -/
 theorem LAdicSheaf.projective_finiteLevelStalk (F : LAdicSheaf B X ℓ)
-    (hF : ∀ n, PowExact ℓ (n + 1) (F.level n)) (s : GeometricPoint X.obj) (n : ℕ) :
+    (hF : ∀ n, PowExact ℓ (n + 1) (F.level n)) (s : GeometricPoint X.1) (n : ℕ) :
     Module.Projective (ZMod (ℓ ^ (n + 1))) (finiteLevelStalk B X ℓ F s n) := by
   have := zmod_pow_succ_isLocalRing (ℓ := ℓ) n
   have : Finite (finiteLevelStalk B X ℓ F s n) := finite_finiteLevelStalk B X ℓ F s n

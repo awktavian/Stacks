@@ -84,7 +84,7 @@ private theorem preimage_toScheme_map_preimage_symm {U V : BigFppfOver B S hS} (
       (schemePointsHomeomorph B S hS U).symm ⁻¹'
         (pointsMap B S hS (yoneda.obj U) (yoneda.map g ≫ f) ⁻¹' E) := by
   ext x
-  change pointsMap B S hS (yoneda.obj V) f ((schemePointsHomeomorph B S hS V).symm
+  show pointsMap B S hS (yoneda.obj V) f ((schemePointsHomeomorph B S hS V).symm
       ((BigFppfOver.toScheme B S hS).map g x)) ∈ E ↔ _
   rw [← schemePointsHomeomorph_symm_naturality, ← pointsMap_comp_apply]
   rfl
@@ -115,18 +115,17 @@ theorem forall_etale_iff_forall_affine_etale :
       _).mp ?_
     refine (isLocallyConstructible_iff_forall_affineOpens _).2 fun V ↦ ?_
     -- An affine open of the chart is itself an affine étale chart.
-    let W := openSiteObject B S hS U V.val
-    let i := openSiteObjectHom B S hS U V.val
-    have hiMap : (BigFppfOver.toScheme B S
-        hS).map i = V.val.ι := map_openSiteObjectHom B S hS U V.val
+    let W := openSiteObject B S hS U V.1
+    let i := openSiteObjectHom B S hS U V.1
+    have hiMap : (BigFppfOver.toScheme B S hS).map i = V.1.ι := map_openSiteObjectHom B S hS U V.1
     have hiScheme : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map i) :=
-      hiMap ▸ AlgebraicGeometry.Etale.instOfIsOpenImmersion V.val.ι
+      hiMap ▸ AlgebraicGeometry.Etale.instOfIsOpenImmersion V.1.ι
     have hi : IsEtale B S hS (yoneda.map i) :=
       isEtale_of_presheaf_etale B S hS ((presheaf_yoneda_map_etale_iff B S hS i).2 hiScheme)
-    have hCW := h W V.property (yoneda.map i ≫ f) (isEtale_comp B S hS hi hf)
+    have hCW := h W V.2 (yoneda.map i ≫ f) (isEtale_comp B S hS hi hf)
     have hsets : (schemePointsHomeomorph B S hS W).symm ⁻¹'
         (pointsMap B S hS (yoneda.obj W) (yoneda.map i ≫ f) ⁻¹' E) =
-          (V.val : Set ((BigFppfOver.toScheme B S hS).obj U)) ↓∩
+          (V.1 : Set ((BigFppfOver.toScheme B S hS).obj U)) ↓∩
             ((schemePointsHomeomorph B S hS U).symm ⁻¹'
               (pointsMap B S hS (yoneda.obj U) f ⁻¹' E)) := by
       rw [← preimage_toScheme_map_preimage_symm B S hS X E i f, hiMap]
@@ -164,7 +163,7 @@ theorem forall_etale_iff_exists_surjective_etale (hX : IsAlgebraicSpace B S hS X
     have hp₁s : IsSurjective B S hS p₁.hom := isSurjective_of_isPullback B S hS sq hf₀s
     obtain ⟨T, t, hts, hte⟩ := W.property.exists_atlas
     have htPts : IsSurjective B S hS t :=
-      (surjective_iff_surjective_pointsMap B S hS W.obj W.property T t).mp hts
+      (surjective_iff_surjective_pointsMap B S hS W.1 W.property T t).mp hts
     have htRel : IsEtale B S hS t := isEtale_of_presheaf_etale B S hS hte
     let q₀ : T ⟶ U₀ := yonedaEquiv (t ≫ p₀.hom)
     let q₁ : T ⟶ U := yonedaEquiv (t ≫ p₁.hom)
@@ -189,7 +188,7 @@ theorem forall_etale_iff_exists_surjective_etale (hX : IsAlgebraicSpace B S hS X
         ((isEtale_iff_presheaf_of_yoneda B S hS (yoneda.map q₁)).1 hq₁rel)
     -- The two charts agree over the algebraic space, so the two preimages agree on `T`.
     have hsqhom : p₀.hom ≫ f₀ = p₁.hom ≫ f := by
-      change (p₀ ≫ f₀sp).hom = (p₁ ≫ fsp).hom
+      show (p₀ ≫ f₀sp).hom = (p₁ ≫ fsp).hom
       rw [sq.w]
     have hcomm : yoneda.map q₀ ≫ f₀ = yoneda.map q₁ ≫ f := by
       rw [hq₀map, hq₁map, Category.assoc, Category.assoc, hsqhom]

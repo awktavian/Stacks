@@ -38,14 +38,6 @@ extensions of scalars. The product `B × D` is written `prodObj J B D` in the co
 * [Stacks Project, Tag 08SY](https://stacks.math.columbia.edu/tag/08SY)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
-  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite Simplicial
@@ -134,11 +126,7 @@ lemma prodSndSummandComplex_map_eq_zero
 `e_D L_{prodObj J B D/A'} ⟶ L_{D/A'}` is a quasi-isomorphism. -/
 theorem quasiIso_prodSndCotangentComparison (f₀ : A' ⟶ prodObj J B D) (g₁ : A' ⟶ B) (g' : A' ⟶ D)
     (hf₀ : f₀ = prodRingHom J g₁ g') (hsq : f₀ ≫ (prodSndHom J B D) = 𝟙 A' ≫ g') :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     QuasiIso (prodSndCotangentComparison.{u, v, w} J f₀ g' hsq) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   subst hf₀
   have hbp : ∀ (P : Sheaf J CommRingCat.{max u v w})
       (X Y : CochainComplex (targetModules.{u, v, w} J P) ℤ), HasBinaryBiproduct X Y :=
@@ -208,7 +196,7 @@ lemma changeOfBaseTerm_prodSndTerm (n : SimplexCategoryᵒᵖ) :
   refine ((cotangentSimplicialModule.{u, v, w} J (g ≫ prodGraph J h)).derivationEquiv n
     ((prodRestrictSnd J B D).obj
       ((cotangentSimplicialModule.{u, v, w} J h).object.obj n))).injective
-    (PresheafOfModulesOfCommRing.Derivation.ext (funext fun U => AddMonoidHom.ext fun x => ?_))
+    (PresheafOfModules.Derivation.ext (funext fun U => AddMonoidHom.ext fun x => ?_))
   have hl := squareCotangentTermMap_comp_d
     (sq₁ := towerFunctorialitySquare.{u, v, w} J g (prodGraph J h))
     (sq₂ := resolutionSquareMap.{u, v, w} J (𝟙 B) (prodSndHom J B D) (prodGraph_square_top J h))
@@ -309,7 +297,7 @@ theorem prodSndCotangentComparison_changeOfBase :
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
     l₁, l₂, l₃, l₄]
   rw [Functor.map_comp, Functor.map_comp]
-  simp only [Category.assoc, Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc]
+  simp only [Category.assoc, Iso.map_inv_hom_id_assoc, Iso.inv_hom_id_assoc]
   rw [prodSndSummand_changeOfBase_term_assoc]
 
 end SecondArrow
@@ -397,7 +385,7 @@ lemma squareCotangentTermMap_prodGraph_prodSndTerm (n : SimplexCategoryᵒᵖ) :
         (prodGraphRestrictIso J h).hom.app _ =
       squareCotangentTermMap (towerBaseChangeSquare.{u, v, w} J g h) n := by
   refine squareCotangentTermMap_unique _ n _ fun U x => ?_
-  have hn := PresheafOfModulesOfCommRing.Derivation.congr_d (X := U)
+  have hn := PresheafOfModules.Derivation.congr_d (X := U)
     ((cotangentSimplicialModule.{u, v, w} J g).naturality n
       (squareCotangentTermMap (towerBaseChangeSquare.{u, v, w} J g (prodGraph J h)) n ≫
         (squareRestrict.{u, v, w} J (prodGraph J h)).map
@@ -503,7 +491,7 @@ lemma prodGraphBaseChangedIso_hom_f (n : ℕ) :
     (AlgebraicTopology.alternatingFaceMapComplex _).mapIso
       (Functor.isoWhiskerLeft (cotangentSimplicialModule.{u, v, w} J g).object
         (prodGraphSummandIso J h))
-  change ((HomologicalComplex.mapHomologicalComplexExtendIso E K
+  show ((HomologicalComplex.mapHomologicalComplexExtendIso E K
       (ComplexShape.embeddingUpIntLE 0)).inv ≫
     HomologicalComplex.extendMap I.hom (ComplexShape.embeddingUpIntLE 0)).f (-(n : ℤ)) = _
   rw [HomologicalComplex.comp_f, h₁', HomologicalComplex.extendMap_f _ _ hn]
@@ -551,7 +539,7 @@ theorem prodSndCotangentComparison_baseChange :
   have l₄ := prodGraphBaseChangedIso_hom_f J g h n
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
     l₁, l₂, l₃, l₄, Functor.map_comp, Functor.map_comp]
-  simp only [Category.assoc, Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc]
+  simp only [Category.assoc, Iso.map_inv_hom_id_assoc, Iso.inv_hom_id_assoc]
   rw [prodSndSummand_baseChange_term_assoc]
 
 end FirstArrow
@@ -575,18 +563,12 @@ summand functor `Mod(B × D) ⥤ Mod(D)` carries it to the triangle of `A ⟶ B 
 ⊗^L_B D)[1]` with the canonical first two arrows, in `D(D)`, on any site; the first vertex is
 identified with `L_{B/A} ⊗^L_B D` by `CategoryTheory.Sheaf.baseChangedCotangentComplexDerivedIso`"]
 theorem exists_distTriang_towerCotangent
-    [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
-     haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
-     HasDerivedCategory.{t} (targetModules.{u, v, w} J D)] :
-    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
-    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+    [HasDerivedCategory.{t} (targetModules.{u, v, w} J D)] :
     ∃ δ : cotangentComplexDerived.{u, v, w, t} J h ⟶
         (DerivedCategory.Q.obj (baseChangedCotangentComplex.{u, v, w} J g h))⟦(1 : ℤ)⟧,
       Triangle.mk (DerivedCategory.Q.map (towerCotangentBaseChange.{u, v, w} J g h))
           (DerivedCategory.Q.map (towerCotangentChangeOfBase.{u, v, w} J g h)) δ ∈
         distTriang (DerivedCategory (targetModules.{u, v, w} J D)) := by
-  have := hasSheafifyAddCommGrpCat.{u, v, w} J
-  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   let := HasDerivedCategory.standard (targetModules.{u, v, w} J (prodObj J B D))
   obtain ⟨δ', hT'⟩ := exists_distTriang_towerCotangent_of_injective J g (prodGraph J h)
     (injective_prodGraph J h)
@@ -628,7 +610,7 @@ theorem exists_distTriang_towerCotangent
     isomorphic_distinguished _ hΦ _ (Triangle.isoMk _ _ i₁.symm i₂.symm i₃.symm ?_ ?_ ?_)⟩
   · exact (CommSq.vert_inv (g := i₁) (h := i₂) ⟨c₁⟩).w
   · exact (CommSq.vert_inv (g := i₂) (h := i₃) ⟨c₂⟩).w
-  · change (i₃.inv ≫ δ₀ ≫ i₁.hom⟦(1 : ℤ)⟧') ≫ i₁.inv⟦(1 : ℤ)⟧' = i₃.inv ≫ δ₀
+  · show (i₃.inv ≫ δ₀ ≫ i₁.hom⟦(1 : ℤ)⟧') ≫ i₁.inv⟦(1 : ℤ)⟧' = i₃.inv ≫ δ₀
     simp only [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id, Functor.map_id,
       Category.comp_id]
 

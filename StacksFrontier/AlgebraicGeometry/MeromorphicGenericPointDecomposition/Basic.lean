@@ -85,32 +85,32 @@ lemma algebraMap_specStalkSections (x : X) (U : X.Opens) (a : Γ(X, U)) :
       ((X.fromSpecStalk x).app U).hom a := rfl
 
 /-- The pushforward at a generic point has no sections over an open set avoiding that point. -/
-lemma subsingleton_specStalkSections (η : genericPoints X) {U : X.Opens} (h : η.val ∉ U) :
-    Subsingleton Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U) := by
-  rw [fromSpecStalk_preimage_eq_bot η.property h]
+lemma subsingleton_specStalkSections (η : genericPoints X) {U : X.Opens} (h : η.1 ∉ U) :
+    Subsingleton Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U) := by
+  rw [fromSpecStalk_preimage_eq_bot η.2 h]
   infer_instance
 
 /-- On an open containing a generic point, the sections of the pushforward at that point are
 the local ring there. -/
-def specStalkSectionsAlgEquiv (η : genericPoints X) {U : X.Opens} (hηU : η.val ∈ U) :
-    letI : Algebra Γ(X, U) (X.presheaf.stalk η.val) :=
-      X.presheaf.algebra_section_stalk ⟨η.val, hηU⟩
-    Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U) ≃ₐ[Γ(X, U)]
-      X.presheaf.stalk η.val := by
-  letI : Algebra Γ(X, U) (X.presheaf.stalk η.val) :=
-    X.presheaf.algebra_section_stalk ⟨η.val, hηU⟩
-  have htop : X.fromSpecStalk η.val ⁻¹ᵁ U = ⊤ := fromSpecStalk_preimage_eq_top η.property hηU
-  have hiso : IsIso ((Spec (X.presheaf.stalk η.val)).presheaf.map
-      (homOfLE htop.ge : (⊤ : (Spec (X.presheaf.stalk η.val)).Opens) ⟶
-        X.fromSpecStalk η.val ⁻¹ᵁ U).op) := by
-    rw [show (homOfLE htop.ge : (⊤ : (Spec (X.presheaf.stalk η.val)).Opens) ⟶
-      X.fromSpecStalk η.val ⁻¹ᵁ U) = eqToHom htop.symm from Subsingleton.elim _ _]
+def specStalkSectionsAlgEquiv (η : genericPoints X) {U : X.Opens} (hηU : η.1 ∈ U) :
+    letI : Algebra Γ(X, U) (X.presheaf.stalk η.1) :=
+      X.presheaf.algebra_section_stalk ⟨η.1, hηU⟩
+    Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U) ≃ₐ[Γ(X, U)]
+      X.presheaf.stalk η.1 := by
+  letI : Algebra Γ(X, U) (X.presheaf.stalk η.1) :=
+    X.presheaf.algebra_section_stalk ⟨η.1, hηU⟩
+  have htop : X.fromSpecStalk η.1 ⁻¹ᵁ U = ⊤ := fromSpecStalk_preimage_eq_top η.2 hηU
+  have hiso : IsIso ((Spec (X.presheaf.stalk η.1)).presheaf.map
+      (homOfLE htop.ge : (⊤ : (Spec (X.presheaf.stalk η.1)).Opens) ⟶
+        X.fromSpecStalk η.1 ⁻¹ᵁ U).op) := by
+    rw [show (homOfLE htop.ge : (⊤ : (Spec (X.presheaf.stalk η.1)).Opens) ⟶
+      X.fromSpecStalk η.1 ⁻¹ᵁ U) = eqToHom htop.symm from Subsingleton.elim _ _]
     infer_instance
-  let θ : Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U) ≅
-      X.presheaf.stalk η.val :=
-    (@asIso _ _ _ _ _ hiso) ≪≫ Scheme.ΓSpecIso (X.presheaf.stalk η.val)
-  have hcomm : (X.fromSpecStalk η.val).app U ≫ θ.hom = X.presheaf.germ U η.val hηU := by
-    rw [← fromSpecStalk_appLE_germ X U η.val hηU htop.ge]
+  let θ : Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U) ≅
+      X.presheaf.stalk η.1 :=
+    (@asIso _ _ _ _ _ hiso) ≪≫ Scheme.ΓSpecIso (X.presheaf.stalk η.1)
+  have hcomm : (X.fromSpecStalk η.1).app U ≫ θ.hom = X.presheaf.germ U η.1 hηU := by
+    rw [← fromSpecStalk_appLE_germ X U η.1 hηU htop.ge]
     rfl
   exact AlgEquiv.ofRingEquiv (f := θ.commRingCatIsoToRingEquiv)
     fun a ↦ ConcreteCategory.congr_hom hcomm a
@@ -126,27 +126,27 @@ lemma isLocalization_pi_specStalkSections
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     {U : X.Opens} (hU : IsAffineOpen U) :
     IsLocalization (nonZeroDivisors Γ(X, U))
-      (∀ η : genericPoints X, Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U)) := by
-  let _ : ∀ η : {η : genericPoints X // η.val ∈ U},
-      Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
-    fun η ↦ X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
+      (∀ η : genericPoints X, Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U)) := by
+  let _ : ∀ η : {η : genericPoints X // η.1 ∈ U},
+      Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
+    fun η ↦ X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
   have h0 : IsLocalization (nonZeroDivisors Γ(X, U))
-      (∀ η : {η : genericPoints X // η.val ∈ U}, X.presheaf.stalk η.val.val) :=
+      (∀ η : {η : genericPoints X // η.1 ∈ U}, X.presheaf.stalk η.1.1) :=
     isLocalization_pi_stalk_genericPoints hass hfinite hU
-  let e2 : (∀ η : {η : genericPoints X // η.val ∈ U},
-      Γ(Spec (X.presheaf.stalk η.val.val), X.fromSpecStalk η.val.val ⁻¹ᵁ U)) ≃ₐ[Γ(X, U)]
-      (∀ η : {η : genericPoints X // η.val ∈ U}, X.presheaf.stalk η.val.val) :=
-    AlgEquiv.piCongrRight fun η ↦ specStalkSectionsAlgEquiv η.val η.property
+  let e2 : (∀ η : {η : genericPoints X // η.1 ∈ U},
+      Γ(Spec (X.presheaf.stalk η.1.1), X.fromSpecStalk η.1.1 ⁻¹ᵁ U)) ≃ₐ[Γ(X, U)]
+      (∀ η : {η : genericPoints X // η.1 ∈ U}, X.presheaf.stalk η.1.1) :=
+    AlgEquiv.piCongrRight fun η ↦ specStalkSectionsAlgEquiv η.1 η.2
   let e1 := piSubtypeAlgEquivOfSubsingleton (A := Γ(X, U))
-    (fun η : genericPoints X ↦ η.val ∈ U)
-    (fun η : genericPoints X ↦ Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U))
+    (fun η : genericPoints X ↦ η.1 ∈ U)
+    (fun η : genericPoints X ↦ Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U))
     fun η h ↦ subsingleton_specStalkSections η h
   exact IsLocalization.isLocalization_of_algEquiv _ (e1.trans e2).symm
 
 /-- The comparison map on an open, as a ring hom into the product. -/
 def piToStalkSpecPushforwardAppHom (X : Scheme.{u}) (U : X.Opens) :
     ((regularSubmonoidPresheaf X).localizationPresheaf.obj (Opposite.op U) : Type u) →+*
-      (∀ η : genericPoints X, Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U)) :=
+      (∀ η : genericPoints X, Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U)) :=
   RingHom.pi fun η ↦ toStalkSpecPushforwardAppHom η (Opposite.op U)
 
 /-- On an affine open the comparison map into the product is bijective: both sides are total
@@ -164,15 +164,15 @@ lemma bijective_piToStalkSpecPushforwardAppHom
   have htgt := isLocalization_pi_specStalkSections hass hfinite hU
   let e := IsLocalization.algEquiv (nonZeroDivisors Γ(X, U))
     ((regularSubmonoidPresheaf X).localizationPresheaf.obj (Opposite.op U) : Type u)
-    (∀ η : genericPoints X, Γ(Spec (X.presheaf.stalk η.val), X.fromSpecStalk η.val ⁻¹ᵁ U))
+    (∀ η : genericPoints X, Γ(Spec (X.presheaf.stalk η.1), X.fromSpecStalk η.1 ⁻¹ᵁ U))
   have hΦ : piToStalkSpecPushforwardAppHom X U = e.toRingHom := by
     refine IsLocalization.ringHom_ext (nonZeroDivisors Γ(X, U)) ?_
     apply RingHom.ext
     intro a
-    change piToStalkSpecPushforwardAppHom X U (algebraMap _ _ a) = e (algebraMap _ _ a)
+    show piToStalkSpecPushforwardAppHom X U (algebraMap _ _ a) = e (algebraMap _ _ a)
     rw [e.commutes]
     funext η
-    change toStalkSpecPushforwardAppHom η (Opposite.op U) (algebraMap _ _ a) = _
+    show toStalkSpecPushforwardAppHom η (Opposite.op U) (algebraMap _ _ a) = _
     rw [toStalkSpecPushforwardAppHom, IsLocalization.lift_eq]
     rfl
   rw [hΦ]
@@ -183,7 +183,7 @@ lemma bijective_piToStalkSpecPushforwardAppHom
 /-- The product over the generic points of the pushforwards of the structure sheaves of the
 spectra of the local rings, as a sheaf of rings on `X`. -/
 abbrev genericPointStalkProduct (X : Scheme.{u}) : TopCat.Sheaf CommRingCat.{u} X :=
-  ∏ᶜ fun η : genericPoints X ↦ stalkSpecPushforward X η.val
+  ∏ᶜ fun η : genericPoints X ↦ stalkSpecPushforward X η.1
 
 /-- The comparison map from the sheaf of meromorphic functions to that product. -/
 def toGenericPointStalkProduct (X : Scheme.{u}) :
@@ -200,13 +200,13 @@ abbrev toGenericPointStalkProductPresheaf (X : Scheme.{u}) :
 the presheaf-level comparison map to the pushforward at `η`. -/
 lemma toGenericPointStalkProductPresheaf_comp_π (η : genericPoints X) :
     toGenericPointStalkProductPresheaf X ≫
-        (Pi.π (fun η : genericPoints X ↦ stalkSpecPushforward X η.val) η).hom =
+        (Pi.π (fun η : genericPoints X ↦ stalkSpecPushforward X η.1) η).hom =
       toStalkSpecPushforwardPresheaf η := by
   have h1 : (toGenericPointStalkProduct X).hom ≫
-      (Pi.π (fun η : genericPoints X ↦ stalkSpecPushforward X η.val) η).hom =
+      (Pi.π (fun η : genericPoints X ↦ stalkSpecPushforward X η.1) η).hom =
       (toStalkSpecPushforwardSheaf η).hom :=
-    congrArg (fun t : X.totalQuotientSheaf ⟶ stalkSpecPushforward X η.val ↦ t.hom)
-      (Pi.lift_comp_π (fun η ↦ toStalkSpecPushforwardSheaf η) η)
+    congrArg (fun t : X.totalQuotientSheaf ⟶ stalkSpecPushforward X η.1 ↦ t.hom)
+      (Pi.lift_π (fun η ↦ toStalkSpecPushforwardSheaf η) η)
   refine (Category.assoc _ _ _).trans ?_
   refine (congrArg (fun t ↦ CategoryTheory.toSheafify (Opens.grothendieckTopology X)
     X.presheaf.totalQuotientPresheaf ≫ t) h1).trans ?_
@@ -216,14 +216,14 @@ lemma toGenericPointStalkProductPresheaf_comp_π (η : genericPoints X) :
 comparison map to the product is `piToStalkSpecPushforwardAppHom X U`. -/
 lemma ringSheafSectionsPiEquiv_toGenericPointStalkProductPresheaf (U : X.Opens)
     (x : X.presheaf.totalQuotientPresheaf.obj (Opposite.op U)) :
-    ringSheafSectionsPiEquiv (fun η : genericPoints X ↦ stalkSpecPushforward X η.val) U
+    ringSheafSectionsPiEquiv (fun η : genericPoints X ↦ stalkSpecPushforward X η.1) U
         (((toGenericPointStalkProductPresheaf X).app (Opposite.op U)).hom x) =
       piToStalkSpecPushforwardAppHom X U x := by
   funext η
   refine (ringSheafSectionsPiEquiv_apply _ _ _ η).trans ?_
   exact ConcreteCategory.congr_hom
     (congrArg (fun t : X.presheaf.totalQuotientPresheaf ⟶
-        (stalkSpecPushforward X η.val).presheaf ↦ t.app (Opposite.op U))
+        (stalkSpecPushforward X η.1).presheaf ↦ t.app (Opposite.op U))
       (toGenericPointStalkProductPresheaf_comp_π η)) x
 
 /-- A map is bijective if its composite with an equivalence is a bijective map. -/
@@ -240,7 +240,7 @@ lemma bijective_toGenericPointStalkProductPresheaf_app
     Function.Bijective
       ((toGenericPointStalkProductPresheaf X).app (Opposite.op U)).hom := by
   exact bijective_of_equiv_comp_eq
-    (ringSheafSectionsPiEquiv (fun η : genericPoints X ↦ stalkSpecPushforward X η.val) U)
+    (ringSheafSectionsPiEquiv (fun η : genericPoints X ↦ stalkSpecPushforward X η.1) U)
     (ringSheafSectionsPiEquiv_toGenericPointStalkProductPresheaf U)
     (bijective_piToStalkSpecPushforwardAppHom hass hfinite hU)
 
@@ -298,7 +298,7 @@ private theorem map_π_map_lift_apply {C D : Type*} [Category C] [Category D] {F
     (F : C ⥤ D) {ι : Type*} {Y : ι → C} [HasProduct Y] {Z : C} (f : ∀ i, Z ⟶ Y i) (η : ι)
     (x : ToType (F.obj Z)) :
     F.map (Pi.π Y η) (F.map (Pi.lift f) x) = F.map (f η) x := by
-  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, Pi.lift_comp_π]
+  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, Pi.lift_π]
 
 /-- The comparison map from meromorphic functions to the product of the generic-point
 contributions, as `𝒪_X`-modules. -/
@@ -322,7 +322,7 @@ sheaves of rings is the map on sections of the comparison map to the pushforward
 lemma ringSheafSectionsPiEquiv_toGenericPointStalkProduct (U : X.Opens)
     (x : ToType ((ringSheafSectionsFunctor X U).obj X.totalQuotientSheaf))
     (η : genericPoints X) :
-    ringSheafSectionsPiEquiv (fun η : genericPoints X ↦ stalkSpecPushforward X η.val) U
+    ringSheafSectionsPiEquiv (fun η : genericPoints X ↦ stalkSpecPushforward X η.1) U
         (((toGenericPointStalkProduct X).hom.app (Opposite.op U)).hom x) η =
       ((toStalkSpecPushforwardSheaf η).hom.app (Opposite.op U)).hom x := by
   refine (ringSheafSectionsPiEquiv_apply _ _ _ η).trans ?_
@@ -345,9 +345,9 @@ lemma isIso_toGenericPointStalkModulePi
     rw [← ConcreteCategory.isIso_iff_bijective]
     infer_instance
   have hG : Function.Bijective (fun x ↦
-      ringSheafSectionsPiEquiv (fun η : genericPoints X ↦ stalkSpecPushforward X η.val) U
+      ringSheafSectionsPiEquiv (fun η : genericPoints X ↦ stalkSpecPushforward X η.1) U
         (((toGenericPointStalkProduct X).hom.app (Opposite.op U)).hom x)) :=
-    (ringSheafSectionsPiEquiv (fun η : genericPoints X ↦ stalkSpecPushforward X η.val)
+    (ringSheafSectionsPiEquiv (fun η : genericPoints X ↦ stalkSpecPushforward X η.1)
       U).bijective.comp hR
   exact bijective_of_equiv_comp_eq
     (modulesSectionsPiEquiv (fun η : genericPoints X ↦ genericPointStalkModule X η) U)

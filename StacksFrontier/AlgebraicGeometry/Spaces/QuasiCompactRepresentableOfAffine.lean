@@ -44,16 +44,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 local notation "𝒯" => BigFppfOver.toScheme B S hS
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_QuasiCompactRepresentableOfAffine :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_QuasiCompactRepresentableOfAffine
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The property of the representing morphisms: quasi-compact and locally of finite type. -/
 abbrev QuasiCompactFiniteType : MorphismProperty Scheme.{u} :=
   @QuasiCompact.{u} ⊓ @LocallyOfFiniteType.{u}
@@ -82,10 +72,10 @@ theorem exists_isPullback_quasiCompact_of_isAffine
       IsPullback s (yoneda.map P) a ξ ∧ QuasiCompactFiniteType ((𝒯).map P) := by
   classical
   let Vi : ((𝒯).obj V).affineOpens → BigFppfOver B S hS :=
-    fun W => BigFppfOver.opensRestrictObj B S hS V W.val
+    fun W => BigFppfOver.opensRestrictObj B S hS V W.1
   let ui : ∀ W : ((𝒯).obj V).affineOpens, Vi W ⟶ V :=
-    fun W => BigFppfOver.opensRestrictHom B S hS V W.val
-  have hVi : ∀ W : ((𝒯).obj V).affineOpens, IsAffine ((𝒯).obj (Vi W)) := fun W => W.property
+    fun W => BigFppfOver.opensRestrictHom B S hS V W.1
+  have hVi : ∀ W : ((𝒯).obj V).affineOpens, IsAffine ((𝒯).obj (Vi W)) := fun W => W.2
   choose Z s q hpb hprop using
     fun W : ((𝒯).obj V).affineOpens => h (Vi W) (yoneda.map (ui W) ≫ ξ) (hVi W)
   have hsq : IsPullback (pullback.fst ξ a) (pullback.snd ξ a) ξ a :=
@@ -104,7 +94,7 @@ theorem exists_isPullback_quasiCompact_of_isAffine
   obtain ⟨Y, e, P, he, hP⟩ := exists_representing_over_of_openCover_of_size_le B S hS
     (inferInstance : IsZariskiLocalAtTarget QuasiCompactFiniteType.{u}) hFV
     (pullback.fst ξ a) (V := Vi) (W := Z) (u := ui) (p := q) (q := t)
-    (fun W => inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion W.val.ι))
+    (fun W => inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion W.1.ι))
     (fun y => by
       obtain ⟨W, hW, hyW, -⟩ :=
         exists_isAffineOpen_mem_and_subset (U := ⊤) (x := y) (by trivial)
@@ -113,10 +103,10 @@ theorem exists_isPullback_quasiCompact_of_isAffine
     (fun (W : ((𝒯).obj V).affineOpens) => by
       have : QuasiCompact ((𝒯).map (q W)) := (hprop W).1
       have : LocallyOfFiniteType ((𝒯).map (q W)) := (hprop W).2
-      have hW : _root_.AlgebraicGeometry.IsOpenImmersion (W.val : ((𝒯).obj V).Opens).ι :=
+      have hW : _root_.AlgebraicGeometry.IsOpenImmersion (W.1 : ((𝒯).obj V).Opens).ι :=
         inferInstance
       exact (Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact ((𝒯).map (q W))).trans
-        (@Scheme.size_le_of_isOpenImmersion _ _ (W.val : ((𝒯).obj V).Opens).ι hW))
+        (@Scheme.size_le_of_isOpenImmersion _ _ (W.1 : ((𝒯).obj V).Opens).ι hW))
   refine ⟨Y, e.inv ≫ pullback.snd ξ a, P, ?_, hP⟩
   have hc : CommSq (yoneda.map P) (e.inv ≫ pullback.snd ξ a) ξ a :=
     ⟨by rw [← he, Category.assoc, Category.assoc, pullback.condition]⟩

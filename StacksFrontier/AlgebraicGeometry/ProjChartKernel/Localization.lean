@@ -160,7 +160,7 @@ theorem chartFraction_eq_of_cross (hf : f ∈ 𝒮 d) (a b : ℕ) (u : 𝒮 (a �
     (HomogeneousLocalization.val_injective (Submonoid.powers f) ?_)
   rw [HomogeneousLocalization.Away.val_mk, HomogeneousLocalization.Away.val_mk]
   refine Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq ?_)
-  change f ^ b * (u : S) = f ^ a * (v : S)
+  show f ^ b * (u : S) = f ^ a * (v : S)
   rw [mul_comm (f ^ b), mul_comm (f ^ a)]
   exact huv
 
@@ -175,7 +175,7 @@ theorem chartFraction_mul (hf : f ∈ 𝒮 d) (a b : ℕ) (u : 𝒮 (a • d)) (
     HomogeneousLocalization.Away.val_mk, HomogeneousLocalization.Away.val_mk,
     Localization.mk_mul, hw]
   refine Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq ?_)
-  change f ^ a * f ^ b * ((u : S) * (v : S)) = f ^ (a + b) * ((u : S) * (v : S))
+  show f ^ a * f ^ b * ((u : S) * (v : S)) = f ^ (a + b) * ((u : S) * (v : S))
   rw [pow_add]
 
 /-- The chart function of a power of a homogeneous element of degree `d` is the corresponding
@@ -188,7 +188,7 @@ theorem chartFraction_pow (hf : f ∈ 𝒮 d) (a k : ℕ) (u : 𝒮 (a • d)) (
   rw [HomogeneousLocalization.Away.val_mk, HomogeneousLocalization.val_pow,
     HomogeneousLocalization.Away.val_mk, Localization.mk_pow, hw]
   refine Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq ?_)
-  change ((f ^ a) ^ k) * (u : S) ^ k = f ^ (k * a) * (u : S) ^ k
+  show ((f ^ a) ^ k) * (u : S) ^ k = f ^ (k * a) * (u : S) ^ k
   rw [← pow_mul, Nat.mul_comm a k]
 
 /-- **Every section of the structure sheaf over a standard open is a chart function.** The ring of
@@ -208,8 +208,8 @@ theorem awayMk_restrict (hf : f ∈ 𝒮 d) {g : S} {e : ℕ} (hg : g ∈ 𝒮 e
     {x : S} (hx : x = f * g) (hxm : x ∈ 𝒮 (d + e)) (n : ℕ)
     (b : 𝒮 (n • d)) (c : 𝒮 (n • (d + e))) (hc : (c : S) = (b : S) * g ^ n) :
     HomogeneousLocalization.awayMap 𝒮 hg hx
-        (HomogeneousLocalization.Away.mk 𝒮 hf n (b : S) b.property)
-      = HomogeneousLocalization.Away.mk 𝒮 hxm n (c : S) c.property := by
+        (HomogeneousLocalization.Away.mk 𝒮 hf n (b : S) b.2)
+      = HomogeneousLocalization.Away.mk 𝒮 hxm n (c : S) c.2 := by
   rw [HomogeneousLocalization.awayMap_mk]
   refine HomogeneousLocalization.val_injective (Submonoid.powers x) ?_
   rw [HomogeneousLocalization.Away.val_mk, HomogeneousLocalization.Away.val_mk, hc]
@@ -225,7 +225,7 @@ theorem chartFraction_restrict (hf : f ∈ 𝒮 d) {g : S} {e : ℕ} (hg : g ∈
       = chartFraction 𝒮 hxm n c := by
   have hsq := ConcreteCategory.congr_hom
     (_root_.AlgebraicGeometry.Proj.awayMap_awayToSection 𝒮 (g_deg := hg) (hx := hx))
-    (HomogeneousLocalization.Away.mk 𝒮 hf n (b : S) b.property)
+    (HomogeneousLocalization.Away.mk 𝒮 hf n (b : S) b.2)
   rw [CommRingCat.comp_apply, CommRingCat.comp_apply] at hsq
   exact hsq.symm.trans (congrArg _ (awayMk_restrict 𝒮 hf hg hx hxm n b c hc))
 
@@ -263,7 +263,7 @@ theorem exists_pow_mul_chartFraction_mem_ker (hd : 0 < d) (hf : f ∈ 𝒮 d) (h
     rw [← Scheme.Hom.ker_apply i ⟨_, affg⟩, ← Scheme.Hom.ker_apply i ⟨_, affx⟩]
     exact (Scheme.IdealSheafData.map_ideal i.ker (U := ⟨_, affx⟩) (V := ⟨_, affg⟩) le).symm
   have hcm : ∀ g ∈ 𝒮 d, (b : S) * g ^ n ∈ 𝒮 (n • (d + d)) := fun g hg => by
-    have hp := SetLike.mul_mem_graded b.property (SetLike.pow_mem_graded (A := 𝒮) n hg)
+    have hp := SetLike.mul_mem_graded b.2 (SetLike.pow_mem_graded (A := 𝒮) n hg)
     rwa [← smul_add] at hp
   have hc1m := hcm h hh
   have hc2m := hcm f hf
@@ -312,15 +312,15 @@ theorem exists_pow_mul_chartFraction_mem_ker (hd : 0 < d) (hf : f ∈ 𝒮 d) (h
       = Ideal.map ((Proj 𝒮).presheaf.map (homOfLE lehx).op).hom
           (RingHom.ker (i.app (Proj.basicOpen 𝒮 h)).hom) := by
     rw [Ideal.map_map, hsq, ← Ideal.map_map, Ideal.map_comap_of_surjective _ hbijh.2]
-  have hthetamem : θ (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.property) ∈
+  have hthetamem : θ (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.2) ∈
       Ideal.map θ (Ideal.comap (_root_.AlgebraicGeometry.Proj.awayToSection 𝒮 h).hom
         (RingHom.ker (i.app (Proj.basicOpen 𝒮 h)).hom)) := by
     have he : (_root_.AlgebraicGeometry.Proj.awayToSection 𝒮 (h * f)).hom
-          (θ (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.property))
+          (θ (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.2))
         = ((Proj 𝒮).presheaf.map (homOfLE lehx).op).hom (chartFraction 𝒮 hh n b) :=
-      RingHom.congr_fun hsq (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.property)
+      RingHom.congr_fun hsq (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.2)
     have h1 : (_root_.AlgebraicGeometry.Proj.awayToSection 𝒮 (h * f)).hom
-        (θ (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.property))
+        (θ (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.2))
         ∈ Ideal.map (_root_.AlgebraicGeometry.Proj.awayToSection 𝒮 (h * f)).hom
           (Ideal.map θ (Ideal.comap
             (_root_.AlgebraicGeometry.Proj.awayToSection 𝒮 h).hom
@@ -337,19 +337,19 @@ theorem exists_pow_mul_chartFraction_mem_ker (hd : 0 < d) (hf : f ∈ 𝒮 d) (h
     (HomogeneousLocalization.Away 𝒮 (h * f))
     (Ideal.comap (_root_.AlgebraicGeometry.Proj.awayToSection 𝒮 h).hom
       (RingHom.ker (i.app (Proj.basicOpen 𝒮 h)).hom))
-    (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.property)).mp hthetamem
+    (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.2)).mp hthetamem
   refine ⟨k * d, fun c hc => ?_⟩
   have hK := Ideal.mem_comap.mp hmem
   rw [map_mul, map_pow] at hK
   have hfkd : f ^ (k * d) ∈ 𝒮 ((k * d) • d) := SetLike.pow_mem_graded (A := 𝒮) (k * d) hf
-  have hfk := mul_mem_graded_add_smul 𝒮 hfkd b.property
+  have hfk := mul_mem_graded_add_smul 𝒮 hfkd b.2
   have hpowe : f ^ (k * d) = (f ^ d) ^ k := by rw [Nat.mul_comm k d, pow_mul]
   rw [show (_root_.AlgebraicGeometry.Proj.awayToSection 𝒮 h).hom
         (HomogeneousLocalization.Away.isLocalizationElem hh hf)
       = chartFraction 𝒮 hh d ⟨f ^ d, hpowd⟩ from rfl,
     ← chartFraction_pow 𝒮 hh d k ⟨f ^ d, hpowd⟩ ⟨f ^ (k * d), hfkd⟩ hpowe,
     show (_root_.AlgebraicGeometry.Proj.awayToSection 𝒮 h).hom
-        (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.property)
+        (HomogeneousLocalization.Away.mk 𝒮 hh n (b : S) b.2)
       = chartFraction 𝒮 hh n b from rfl,
     ← chartFraction_mul 𝒮 hh (k * d) n ⟨f ^ (k * d), hfkd⟩ b ⟨_, hfk⟩ rfl] at hK
   rwa [chartFraction_eq_of_cross 𝒮 hh (k * d + n) (k * d + n) c ⟨f ^ (k * d) * (b : S), hfk⟩
@@ -366,10 +366,10 @@ theorem exists_finite_degreeOne_cover [IsNoetherianRing S]
     ∃ t : Finset S, (∀ g ∈ t, g ∈ 𝒮 1) ∧
       ⨆ j : {x : S // x ∈ t}, Proj.basicOpen 𝒮 (j : S) = ⊤ := by
   obtain ⟨t, ht1, htspan⟩ := exists_finset_degreeOne_span_irrelevant 𝒮 hgen
-  have hfam : ∀ j : {x : S // x ∈ t}, (j : S) ∈ 𝒮 1 := fun j => ht1 _ j.property
+  have hfam : ∀ j : {x : S // x ∈ t}, (j : S) ∈ 𝒮 1 := fun j => ht1 _ j.2
   have hrange : Set.range (fun j : {x : S // x ∈ t} => (j : S)) = (t : Set S) := by
     ext z
-    exact ⟨fun ⟨j, hj⟩ => hj ▸ j.property, fun hz => ⟨⟨z, hz⟩, rfl⟩⟩
+    exact ⟨fun ⟨j, hj⟩ => hj ▸ j.2, fun hz => ⟨⟨z, hz⟩, rfl⟩⟩
   have hadj : Algebra.adjoin (𝒮 0)
       (Set.range (fun j : {x : S // x ∈ t} => (j : S))) = ⊤ :=
     (generates_algebra_iff_generates_irrelevant 𝒮 (fun j : {x : S // x ∈ t} => (j : S))
@@ -396,13 +396,13 @@ theorem exists_pow_mul_mem_idealOfClosedSubscheme (hd : 0 < d)
   choose NN hNN using fun j : ι =>
     exists_pow_mul_chartFraction_mem_ker 𝒮 hd hf (hfam j) i n b hb
   have hmem := mul_mem_graded_add_smul 𝒮
-    (SetLike.pow_mem_graded (A := 𝒮) (Finset.univ.sup NN) hf) b.property
+    (SetLike.pow_mem_graded (A := 𝒮) (Finset.univ.sup NN) hf) b.2
   refine ⟨Finset.univ.sup NN, mem_idealOfClosedSubscheme_of_forall_chartFraction_mem_ker 𝒮 hd
     fam hfam hcov i ⟨f ^ Finset.univ.sup NN * (b : S), hmem⟩ fun j => ?_⟩
   obtain ⟨M, hM⟩ := Nat.exists_eq_add_of_le
     (Finset.le_sup (f := NN) (Finset.mem_univ j))
   have hum : f ^ M ∈ 𝒮 (M • d) := SetLike.pow_mem_graded (A := 𝒮) M hf
-  have hvm := mul_mem_graded_add_smul 𝒮 (SetLike.pow_mem_graded (A := 𝒮) (NN j) hf) b.property
+  have hvm := mul_mem_graded_add_smul 𝒮 (SetLike.pow_mem_graded (A := 𝒮) (NN j) hf) b.2
   have hwm := mul_mem_graded_add_smul 𝒮 hum hvm
   have hcross : f ^ Finset.univ.sup NN * (b : S) * fam j ^ (M + (NN j + n))
       = f ^ M * (f ^ NN j * (b : S)) * fam j ^ (Finset.univ.sup NN + n) := by
@@ -427,7 +427,7 @@ theorem exists_mem_idealOfClosedSubscheme_chartFraction_eq (hd : 0 < d)
   obtain ⟨n, b, rfl⟩ := exists_chartFraction_eq 𝒮 hf hd s
   obtain ⟨N, hN⟩ :=
     exists_pow_mul_mem_idealOfClosedSubscheme 𝒮 hd fam hfam hcov hf i n b hs
-  have hmem := mul_mem_graded_add_smul 𝒮 (SetLike.pow_mem_graded (A := 𝒮) N hf) b.property
+  have hmem := mul_mem_graded_add_smul 𝒮 (SetLike.pow_mem_graded (A := 𝒮) N hf) b.2
   exact ⟨N + n, ⟨f ^ N * (b : S), hmem⟩, hN,
     chartFraction_pow_mul_left 𝒮 hf N n b ⟨_, hmem⟩ rfl⟩
 
@@ -475,7 +475,7 @@ theorem projectiveSpace_mem_ker_app_basicOpen_iff [IsNoetherianRing R] {Z : Sche
     (MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin e) R)
   exact mem_ker_app_basicOpen_iff _ Nat.one_pos
     (fun j : {x : MvPolynomial (Fin e) R // x ∈ t} => (j : MvPolynomial (Fin e) R))
-    (fun j => ht1 _ j.property) hcov (MvPolynomial.isHomogeneous_X R k) i s
+    (fun j => ht1 _ j.2) hcov (MvPolynomial.isHomogeneous_X R k) i s
 
 end ProjectiveSpace
 

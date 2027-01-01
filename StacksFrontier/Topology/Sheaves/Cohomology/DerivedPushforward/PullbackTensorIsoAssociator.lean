@@ -161,8 +161,9 @@ attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricMo
   monoidalPreadditiveModules monoidalClosedModules hasTensorModules monoidalComplexes
   liftMonoidal CochainComplex.symmetricCategory
 
-attribute [local implicit_reducible] structureSheafRing
-  StacksDraft.KFlat.modulePullback Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
+  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
+  StacksDraft.KFlat.modulePullback Stacks.SheafOfModules.Tensor.ringSheaf TopCat.Presheaf.IsSheaf
 
 variable (Z : AlgebraicGeometry.RingedSpace.{u, u})
 
@@ -233,8 +234,9 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] structureSheafRing
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
+  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
+  Stacks.SheafOfModules.Tensor.ringSheaf TopCat.Presheaf.IsSheaf
 
 /-- **An associativity square for a comparison of two re-seatings, read on the uncurried
 bifunctors.**  Stated over an arbitrary category, so that it is applied by unification. -/
@@ -376,8 +378,9 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] structureSheafRing
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
+  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
+  Stacks.SheafOfModules.Tensor.ringSheaf TopCat.Presheaf.IsSheaf
 
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (h : X ⟶ Y)
 

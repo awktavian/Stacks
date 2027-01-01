@@ -91,45 +91,45 @@ open Stacks.AlgebraicGeometry.ProjKoszulComplex (koszulIndex koszulSign
 
 /-- **A multidegree of positive total degree has a positive exponent.** -/
 theorem exists_pos_coeff {n : ℕ} {t : ℤ} (ht : 1 ≤ t) (b : MonomialIndex.{u} n t) :
-    ∃ i : Fin (n + 1), 1 ≤ b.val (ULift.up i) := by
+    ∃ i : Fin (n + 1), 1 ≤ b.1 (ULift.up i) := by
   by_contra hcon
   push Not at hcon
-  have hzero : b.val = 0 := by
+  have hzero : b.1 = 0 := by
     ext x
     have hx := hcon x.down
     rw [ULift.up_down] at hx
     simp only [Finsupp.coe_zero, Pi.zero_apply]
     omega
-  have hb := b.property
+  have hb := b.2
   rw [hzero, map_zero] at hb
   omega
 
 /-- **A multidegree with a positive `i`-th exponent is `δᵢ` times a multidegree.** -/
 theorem exists_eq_addOf {n : ℕ} {t t' : ℤ} (ht : 1 + t' = t) (b : MonomialIndex.{u} n t)
-    (i : Fin (n + 1)) (hi : 1 ≤ b.val (ULift.up i)) :
+    (i : Fin (n + 1)) (hi : 1 ≤ b.1 (ULift.up i)) :
     ∃ c : MonomialIndex.{u} n t', MonomialIndex.addOf (coordIndex i) c ht = b := by
-  have hval : Finsupp.single (ULift.up i) 1 + (b.val - Finsupp.single (ULift.up i) 1) = b.val := by
+  have hval : Finsupp.single (ULift.up i) 1 + (b.1 - Finsupp.single (ULift.up i) 1) = b.1 := by
     ext y
     rw [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_apply]
     by_cases hy : ULift.up i = y
-    · subst hy; rw [ite_eq_left rfl]; omega
-    · rw [ite_eq_right hy]; omega
-  have hdeg : (((b.val - Finsupp.single (ULift.up i) 1).degree : ℤ)) = t' := by
+    · subst hy; rw [if_pos rfl]; omega
+    · rw [if_neg hy]; omega
+  have hdeg : (((b.1 - Finsupp.single (ULift.up i) 1).degree : ℤ)) = t' := by
     have h2 := congrArg Finsupp.degree hval
     rw [map_add, Finsupp.degree_single] at h2
-    have hb := b.property
+    have hb := b.2
     omega
   exact ⟨⟨_, hdeg⟩, Subtype.ext hval⟩
 
 /-- **The quotient of a multidegree by a coordinate dividing it.** -/
 def divCoord {n : ℕ} (i : Fin (n + 1)) {t t' : ℤ} (ht : 1 + t' = t) (b : MonomialIndex.{u} n t)
-    (hi : 1 ≤ b.val (ULift.up i)) : MonomialIndex.{u} n t' :=
+    (hi : 1 ≤ b.1 (ULift.up i)) : MonomialIndex.{u} n t' :=
   (exists_eq_addOf ht b i hi).choose
 
 /-- The quotient of a multidegree by a coordinate dividing it, times that coordinate, is the
 multidegree. -/
 theorem divCoord_spec {n : ℕ} (i : Fin (n + 1)) {t t' : ℤ} (ht : 1 + t' = t)
-    (b : MonomialIndex.{u} n t) (hi : 1 ≤ b.val (ULift.up i)) :
+    (b : MonomialIndex.{u} n t) (hi : 1 ≤ b.1 (ULift.up i)) :
     MonomialIndex.addOf (coordIndex i) (divCoord i ht b hi) ht = b :=
   (exists_eq_addOf ht b i hi).choose_spec
 
@@ -139,7 +139,7 @@ def splitIdx {n : ℕ} {t : ℤ} (ht : 1 ≤ t) (b : MonomialIndex.{u} n t) : Fi
 
 /-- The chosen coordinate divides the multidegree. -/
 theorem splitIdx_spec {n : ℕ} {t : ℤ} (ht : 1 ≤ t) (b : MonomialIndex.{u} n t) :
-    1 ≤ b.val (ULift.up (splitIdx ht b)) :=
+    1 ≤ b.1 (ULift.up (splitIdx ht b)) :=
   (exists_pos_coeff ht b).choose_spec
 
 /-- **The quotient of a multidegree of positive total degree by the chosen coordinate.** -/
@@ -157,20 +157,20 @@ theorem splitRest_spec {n : ℕ} {t t' : ℤ} (ht1 : 1 ≤ t) (ht : 1 + t' = t)
 theorem addOf_left_cancel {n : ℕ} {e₁ e₂ e₃ : ℤ} (a : MonomialIndex.{u} n e₁)
     {c c' : MonomialIndex.{u} n e₂} {h : e₁ + e₂ = e₃}
     (hcc : MonomialIndex.addOf a c h = MonomialIndex.addOf a c' h) : c = c' :=
-  Subtype.ext (add_left_cancel (a := a.val) (congrArg Subtype.val hcc))
+  Subtype.ext (add_left_cancel (a := a.1) (congrArg Subtype.val hcc))
 
 /-- The `i`-th exponent of `δₖ` times a multidegree, for `k ≠ i`, is that of the multidegree. -/
 theorem addOf_coordIndex_apply_of_ne {n : ℕ} {e₁ e₂ : ℤ} {k i : Fin (n + 1)} (hki : k ≠ i)
     (c : MonomialIndex.{u} n e₁) (h : 1 + e₁ = e₂) :
-    (MonomialIndex.addOf (coordIndex k) c h).val (ULift.up i) = c.val (ULift.up i) := by
+    (MonomialIndex.addOf (coordIndex k) c h).1 (ULift.up i) = c.1 (ULift.up i) := by
   rw [MonomialIndex.addOf_val, Finsupp.add_apply, coordIndex, Finsupp.single_apply,
-    ite_eq_right (fun hh => hki (ULift.up.inj hh)), zero_add]
+    if_neg (fun hh => hki (ULift.up.inj hh)), zero_add]
 
 /-- The `i`-th exponent of `δᵢ` times a multidegree is one more than that of the
 multidegree. -/
 theorem addOf_coordIndex_apply_self {n : ℕ} {e₁ e₂ : ℤ} (i : Fin (n + 1))
     (c : MonomialIndex.{u} n e₁) (h : 1 + e₁ = e₂) :
-    (MonomialIndex.addOf (coordIndex i) c h).val (ULift.up i) = c.val (ULift.up i) + 1 := by
+    (MonomialIndex.addOf (coordIndex i) c h).1 (ULift.up i) = c.1 (ULift.up i) + 1 := by
   rw [MonomialIndex.addOf_val, Finsupp.add_apply, coordIndex, Finsupp.single_eq_same]
   omega
 
@@ -180,7 +180,7 @@ theorem addOf_coordIndex_apply_self {n : ℕ} {e₁ e₂ : ℤ} (i : Fin (n + 1)
 def singletonIdx {N : ℕ} (i : Fin N) : koszulIndex N 1 := ⟨{i}, by simp⟩
 
 /-- The underlying set of `singletonIdx i` is `{i}`. -/
-@[simp] theorem singletonIdx_val {N : ℕ} (i : Fin N) : (singletonIdx i).val = {i} := rfl
+@[simp] theorem singletonIdx_val {N : ℕ} (i : Fin N) : (singletonIdx i).1 = {i} := rfl
 
 /-- **The two-element set of coordinates `{k, i}`**, for `k ≠ i`. -/
 def pairIdx {N : ℕ} (k i : Fin N) (h : k ≠ i) : koszulIndex N 2 :=
@@ -189,11 +189,11 @@ def pairIdx {N : ℕ} (k i : Fin N) (h : k ≠ i) : koszulIndex N 2 :=
     rfl⟩
 
 /-- The underlying set of `pairIdx k i h` is `{k, i}`. -/
-@[simp] theorem pairIdx_val {N : ℕ} (k i : Fin N) (h : k ≠ i) : (pairIdx k i h).val = {k, i} := rfl
+@[simp] theorem pairIdx_val {N : ℕ} (k i : Fin N) (h : k ≠ i) : (pairIdx k i h).1 = {k, i} := rfl
 
 /-- **A one-element set of coordinates is a singleton.** -/
 theorem koszulIndex_one_eq {N : ℕ} (s : koszulIndex N 1) : ∃ i, s = singletonIdx i := by
-  obtain ⟨i, hi⟩ := Finset.card_eq_one.1 (show s.val.card = 1 by have := s.property; omega)
+  obtain ⟨i, hi⟩ := Finset.card_eq_one.1 (show s.1.card = 1 by have := s.2; omega)
   exact ⟨i, Subtype.ext hi⟩
 
 /-! ### The dual Koszul differential -/
@@ -207,8 +207,8 @@ private theorem biproduct_ι_π_ite {C : Type*} [Category C] [HasZeroMorphisms C
     biproduct.ι (fun _ : J => X) x ≫ biproduct.π _ y = if x = y then 𝟙 X else 0 := by
   rw [biproduct.ι_π]
   by_cases h : x = y
-  · rw [dite_eq_left h, ite_eq_left h]; subst h; simp
-  · rw [dite_eq_right h, ite_eq_right h]
+  · rw [dif_pos h, if_pos h]; subst h; simp
+  · rw [dif_neg h, if_neg h]
 
 /-- The component of a monomial sum at a multidegree, paired with the inclusion of another. -/
 @[reassoc] theorem monomialSum_ι_π (t : ℤ) (x y : MonomialIndex.{u} (m + 1) t) :
@@ -230,8 +230,8 @@ no coordinate is adjoined. -/
 def dualCoeff (j j' : ℤ) {t t' : ℤ} (ht : 1 + t' = t) (s : koszulIndex (m + 1 + 1) j)
     (u : koszulIndex (m + 1 + 1) j') :
     monomialSum (m + 1) S t ⟶ monomialSum (m + 1) S t' :=
-  ∑ i : Fin (m + 1 + 1), if u.val = insert i s.val ∧ i ∉ s.val then
-    koszulSign i s.val • monomialSumMul (m + 1) S i t t' ht else 0
+  ∑ i : Fin (m + 1 + 1), if u.1 = insert i s.1 ∧ i ∉ s.1 then
+    koszulSign i s.1 • monomialSumMul (m + 1) S i t t' ht else 0
 
 /-- **The dual Koszul differential** of the monomial sums. The target index `j'` is a named
 integer so that successive differentials compose with no transport. -/
@@ -245,20 +245,20 @@ coordinate** is the Koszul sign of that coordinate in the source set times the t
 multiplication by it. The coordinate is determined by the pair, so the sum defining the entry
 has only this one nonzero term. -/
 theorem dualCoeff_eq (j j' : ℤ) {t t' : ℤ} (ht : 1 + t' = t) (s : koszulIndex (m + 1 + 1) j)
-    (u : koszulIndex (m + 1 + 1) j') {i : Fin (m + 1 + 1)} (hi : i ∉ s.val)
-    (hu : u.val = insert i s.val) :
-    dualCoeff m S j j' ht s u = koszulSign i s.val • monomialSumMul (m + 1) S i t t' ht := by
+    (u : koszulIndex (m + 1 + 1) j') {i : Fin (m + 1 + 1)} (hi : i ∉ s.1)
+    (hu : u.1 = insert i s.1) :
+    dualCoeff m S j j' ht s u = koszulSign i s.1 • monomialSumMul (m + 1) S i t t' ht := by
   refine Eq.trans (Finset.sum_eq_single_of_mem i (Finset.mem_univ i) ?_) (ite_eq_left ⟨hu, hi⟩)
   intro b _ hb
   refine ite_eq_right fun h => hb ?_
-  have hbt : b ∈ insert i s.val := hu ▸ h.1 ▸ Finset.mem_insert_self b s.val
+  have hbt : b ∈ insert i s.1 := hu ▸ h.1 ▸ Finset.mem_insert_self b s.1
   exact (Finset.mem_insert.1 hbt).resolve_right h.2
 
 /-- **The matrix entry of the dual Koszul differential vanishes** at a pair of index sets not
 differing by a single new coordinate. -/
 theorem dualCoeff_eq_zero (j j' : ℤ) {t t' : ℤ} (ht : 1 + t' = t) (s : koszulIndex (m + 1 + 1) j)
     (u : koszulIndex (m + 1 + 1) j')
-    (h : ∀ i : Fin (m + 1 + 1), i ∉ s.val → u.val ≠ insert i s.val) :
+    (h : ∀ i : Fin (m + 1 + 1), i ∉ s.1 → u.1 ≠ insert i s.1) :
     dualCoeff m S j j' ht s u = 0 :=
   Finset.sum_eq_zero fun i _ => ite_eq_right fun hc => h i hc.2 hc.1
 
@@ -272,9 +272,9 @@ theorem dualCoeff_eq_zero (j j' : ℤ) {t t' : ℤ} (ht : 1 + t' = t) (s : koszu
 /-- **The matrix entry of the dual Koszul differential out of degree zero** is the transpose of
 multiplication by the coordinate indexing the target. -/
 theorem dualCoeff_zero (j' : ℤ) {t t' : ℤ} (ht : 1 + t' = t) (s : koszulIndex (m + 1 + 1) 0)
-    (k : Fin (m + 1 + 1)) (u : koszulIndex (m + 1 + 1) j') (hu : u.val = {k}) :
+    (k : Fin (m + 1 + 1)) (u : koszulIndex (m + 1 + 1) j') (hu : u.1 = {k}) :
     dualCoeff m S 0 j' ht s u = monomialSumMul (m + 1) S k t t' ht := by
-  have hs : s.val = ∅ := Finset.card_eq_zero.1 (by have := s.property; omega)
+  have hs : s.1 = ∅ := Finset.card_eq_zero.1 (by have := s.2; omega)
   rw [dualCoeff_eq m S 0 j' ht s u (i := k) (by rw [hs]; exact Finset.notMem_empty k)
     (by rw [hu, hs, Finset.insert_empty]), hs]
   simp [koszulSign]
@@ -282,7 +282,7 @@ theorem dualCoeff_zero (j' : ℤ) {t t' : ℤ} (ht : 1 + t' = t) (s : koszulInde
 /-- **The matrix entry of the dual Koszul differential out of a one-element set** is the Koszul
 sign times the transpose of multiplication by the other coordinate of the target. -/
 theorem dualCoeff_one (j' : ℤ) {t t' : ℤ} (ht : 1 + t' = t) (i k : Fin (m + 1 + 1))
-    (hki : k ≠ i) (u : koszulIndex (m + 1 + 1) j') (hu : u.val = {k, i}) :
+    (hki : k ≠ i) (u : koszulIndex (m + 1 + 1) j') (hu : u.1 = {k, i}) :
     dualCoeff m S 1 j' ht (singletonIdx i) u =
       koszulSign k {i} • monomialSumMul (m + 1) S k t t' ht :=
   dualCoeff_eq m S 1 j' ht (singletonIdx i) u (by simpa using hki) (by rw [hu]; rfl)
@@ -290,7 +290,7 @@ theorem dualCoeff_one (j' : ℤ) {t t' : ℤ} (ht : 1 + t' = t) (i k : Fin (m + 
 /-- **The matrix entry of the dual Koszul differential out of a one-element set vanishes** when
 the target does not contain that coordinate. -/
 theorem dualCoeff_one_eq_zero (j' : ℤ) {t t' : ℤ} (ht : 1 + t' = t) (i : Fin (m + 1 + 1))
-    (u : koszulIndex (m + 1 + 1) j') (hu : i ∉ u.val) :
+    (u : koszulIndex (m + 1 + 1) j') (hu : i ∉ u.1) :
     dualCoeff m S 1 j' ht (singletonIdx i) u = 0 :=
   dualCoeff_eq_zero m S 1 j' ht (singletonIdx i) u fun l _ hcon =>
     hu (by rw [hcon]; exact Finset.mem_insert_of_mem (Finset.mem_singleton_self i))
@@ -303,8 +303,8 @@ theorem koszulSign_singleton {N : ℕ} (k i : Fin N) :
     koszulSign k {i} = if i < k then -1 else 1 := by
   rw [koszulSign, Finset.filter_singleton]
   by_cases h : i < k
-  · rw [ite_eq_left h, ite_eq_left h, Finset.card_singleton, pow_one]
-  · rw [ite_eq_right h, ite_eq_right h, Finset.card_empty, pow_zero]
+  · rw [if_pos h, if_pos h, Finset.card_singleton, pow_one]
+  · rw [if_neg h, if_neg h, Finset.card_empty, pow_zero]
 
 /-- A Koszul sign squares to one. -/
 theorem koszulSign_mul_self {N : ℕ} (k : Fin N) (s : Finset (Fin N)) :
@@ -318,9 +318,9 @@ theorem koszulSign_mul_swap {N : ℕ} {i i' : Fin N} (h : i ≠ i') :
     koszulSign i {i'} * koszulSign i' {i} = -1 := by
   rw [koszulSign_singleton, koszulSign_singleton]
   rcases lt_trichotomy i i' with hlt | heq | hgt
-  · rw [ite_eq_right (not_lt_of_gt hlt), ite_eq_left hlt, one_mul]
+  · rw [if_neg (not_lt_of_gt hlt), if_pos hlt, one_mul]
   · exact absurd heq h
-  · rw [ite_eq_left hgt, ite_eq_right (not_lt_of_gt hgt), mul_one]
+  · rw [if_pos hgt, if_neg (not_lt_of_gt hgt), mul_one]
 
 /-- **The two Koszul signs of a pair of distinct coordinates sum to zero**, exactly one of the
 two orderings holding. -/
@@ -328,9 +328,9 @@ theorem koszulSign_add_swap {N : ℕ} {i i' : Fin N} (h : i ≠ i') :
     koszulSign i {i'} + koszulSign i' {i} = 0 := by
   rw [koszulSign_singleton, koszulSign_singleton]
   rcases lt_trichotomy i i' with hlt | heq | hgt
-  · rw [ite_eq_right (not_lt_of_gt hlt), ite_eq_left hlt]; ring
+  · rw [if_neg (not_lt_of_gt hlt), if_pos hlt]; ring
   · exact absurd heq h
-  · rw [ite_eq_left hgt, ite_eq_right (not_lt_of_gt hgt)]; ring
+  · rw [if_pos hgt, if_neg (not_lt_of_gt hgt)]; ring
 
 /-- Two one-element sets of coordinates agree exactly when the coordinates do. -/
 @[simp] theorem singletonIdx_inj {N : ℕ} {i i' : Fin N} :
@@ -372,12 +372,12 @@ theorem dualDiff_comp_dualDiff {t t' t'' : ℤ} (h1 : 1 + t' = t) (h2 : 1 + t'' 
     Finset.sum_congr rfl fun v (_ : v ∈ Finset.univ) =>
       congrArg₂ CategoryStruct.comp (ι_dualDiff_π m S 0 1 hj0 h1 s v)
         (ι_dualDiff_π m S 1 2 hj1 h2 v u)]
-  obtain ⟨k, i, hki, hu⟩ := Finset.card_eq_two.1 (show u.val.card = 2 by have := u.property; omega)
+  obtain ⟨k, i, hki, hu⟩ := Finset.card_eq_two.1 (show u.1.card = 2 by have := u.2; omega)
   refine Eq.trans (Finset.sum_eq_add_of_mem (singletonIdx k) (singletonIdx i)
     (Finset.mem_univ _) (Finset.mem_univ _) (by simpa using hki) ?_) ?_
   · intro v _ hv
     obtain ⟨l, rfl⟩ := koszulIndex_one_eq v
-    have hl : l ∉ u.val := by
+    have hl : l ∉ u.1 := by
       rw [hu]
       simp only [Finset.mem_insert, Finset.mem_singleton]
       exact fun hcon => hcon.elim (fun h => hv.1 (by rw [h])) fun h => hv.2 (by rw [h])
@@ -451,11 +451,11 @@ one more than the `i'`-th exponent of `c'`. -/
 theorem one_le_splitRest_apply (he : 1 ≤ e) (h1 : 1 + t₁ = e) (i' : Fin (m + 1 + 1))
     (c' : MonomialIndex.{u} (m + 1) t₁)
     (h : splitIdx he (MonomialIndex.addOf (coordIndex i') c' h1) ≠ i') :
-    1 ≤ (splitRest he h1 (MonomialIndex.addOf (coordIndex i') c' h1)).val (ULift.up i') := by
+    1 ≤ (splitRest he h1 (MonomialIndex.addOf (coordIndex i') c' h1)).1 (ULift.up i') := by
   have hval : (MonomialIndex.addOf (coordIndex
         (splitIdx he (MonomialIndex.addOf (coordIndex i') c' h1)))
-        (splitRest he h1 (MonomialIndex.addOf (coordIndex i') c' h1)) h1).val (ULift.up i') =
-      (MonomialIndex.addOf (coordIndex i') c' h1).val (ULift.up i') := by
+        (splitRest he h1 (MonomialIndex.addOf (coordIndex i') c' h1)) h1).1 (ULift.up i') =
+      (MonomialIndex.addOf (coordIndex i') c' h1).1 (ULift.up i') := by
     rw [splitRest_spec he h1 (MonomialIndex.addOf (coordIndex i') c' h1)]
   rw [addOf_coordIndex_apply_of_ne h _ h1, addOf_coordIndex_apply_self i' c' h1] at hval
   omega
@@ -480,7 +480,7 @@ def dualHomotopy (he : 1 ≤ e) (h1 : 1 + t₁ = e) (h2 : 1 + t₂ = t₁) :
     (⨁ fun _ : koszulIndex (m + 1 + 1) 2 => monomialSum (m + 1) S t₂) ⟶
       (⨁ fun _ : koszulIndex (m + 1 + 1) 1 => monomialSum (m + 1) S t₁) :=
   biproduct.lift fun s' => biproduct.lift fun c' =>
-    ∑ i' : Fin (m + 1 + 1), if s'.val = {i'} then dualHomotopyEntry m S he h1 h2 i' c' else 0
+    ∑ i' : Fin (m + 1 + 1), if s'.1 = {i'} then dualHomotopyEntry m S he h1 h2 i' c' else 0
 
 /-- The column of the homotopy at a one-element set of coordinates. -/
 @[reassoc] theorem dualHomotopy_π (he : 1 ≤ e) (h1 : 1 + t₁ = e) (h2 : 1 + t₂ = t₁)
@@ -489,9 +489,9 @@ def dualHomotopy (he : 1 ≤ e) (h1 : 1 + t₁ = e) (h2 : 1 + t₂ = t₁) :
       dualHomotopyEntry m S he h1 h2 i' c' := by
   rw [← Category.assoc, dualHomotopy, biproduct.lift_π, biproduct.lift_π]
   refine Eq.trans (Finset.sum_eq_single i' (fun l _ hl => ?_) (fun hi => ?_)) ?_
-  · exact ite_eq_right (fun hcon => hl (Finset.singleton_inj.1 hcon).symm)
+  · exact if_neg (fun hcon => hl (Finset.singleton_inj.1 hcon).symm)
   · exact absurd (Finset.mem_univ i') hi
-  · exact ite_eq_left rfl
+  · exact if_pos rfl
 
 /-- The column of the composite of the retraction with the first dual Koszul differential: it is
 the projection onto the summand of the chosen coordinate of `δ_{i'} · c'` and of the quotient
@@ -528,9 +528,9 @@ theorem dualRetraction_comp_add (he : 1 ≤ e) (h1 : 1 + t₁ = e) (h2 : 1 + t�
       have hsp := splitRest_spec he h1 (MonomialIndex.addOf (coordIndex i') c' h1)
       rw [hK] at hsp
       exact hsp
-    rw [dite_eq_left hK, hK, hW]
+    rw [dif_pos hK, hK, hW]
     simp
-  · rw [dite_eq_right hK]
+  · rw [dif_neg hK]
     simp only [Preadditive.comp_zsmul]
     rw [ι_dualDiff_one_π_assoc m S h2 hj1 i
       (pairIdx (splitIdx he (MonomialIndex.addOf (coordIndex i') c' h1)) i' hK)]
@@ -558,7 +558,7 @@ theorem dualRetraction_comp_add (he : 1 ≤ e) (h1 : 1 + t₁ = e) (h2 : 1 + t�
       simp
     · by_cases hiK : i = splitIdx he (MonomialIndex.addOf (coordIndex i') c' h1)
       · have hpair : (pairIdx (splitIdx he (MonomialIndex.addOf (coordIndex i') c' h1)) i'
-            hK).val = {i', i} := by rw [pairIdx_val, ← hiK, Finset.pair_comm]
+            hK).1 = {i', i} := by rw [pairIdx_val, ← hiK, Finset.pair_comm]
         have hBW : MonomialIndex.addOf (coordIndex i')
             (divCoord i' h2 (splitRest he h1 (MonomialIndex.addOf (coordIndex i') c' h1))
               (one_le_splitRest_apply m he h1 i' c' hK)) h2 =
@@ -572,7 +572,7 @@ theorem dualRetraction_comp_add (he : 1 ≤ e) (h1 : 1 + t₁ = e) (h2 : 1 + t�
           monomialSum_ι_π m S t₁ b' _]
         split_ifs <;> simp
       · have hnot : i ∉ (pairIdx (splitIdx he (MonomialIndex.addOf (coordIndex i') c' h1)) i'
-            hK).val := by
+            hK).1 := by
           rw [pairIdx_val]
           simp only [Finset.mem_insert, Finset.mem_singleton]
           exact fun hcon => hcon.elim hiK hii

@@ -36,6 +36,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The section of the algebraic space of a scheme that a test scheme over it is, is the
@@ -70,29 +72,28 @@ def spacePointsOverSchemeEquiv (T : SchemesOver ((schemeSpaceFunctor B S hS).obj
       {y : (BigFppfOver.toScheme B S hS).obj T.left ⟶ (BigFppfOver.toScheme B S hS).obj W //
         y ≫ (BigFppfOver.toScheme B S hS).map w =
           (BigFppfOver.toScheme B S hS).map (testMap T)} where
-  toFun x := ⟨(BigFppfOver.toScheme B S hS).map (x.val : T.left ⟶ W), by
-    have h : (x.val : T.left ⟶ W) ≫ w = testMap T := x.property.trans (testPoint_eq_testMap T)
+  toFun x := ⟨(BigFppfOver.toScheme B S hS).map (x.1 : T.left ⟶ W), by
+    have h : (x.1 : T.left ⟶ W) ≫ w = testMap T := x.2.trans (testPoint_eq_testMap T)
     exact ((BigFppfOver.toScheme B S hS).map_comp _ _).symm.trans
       (congrArg (BigFppfOver.toScheme B S hS).map h)⟩
-  invFun y := ⟨BigFppfOver.homOfCompEq B S hS y.val
-      (comp_inclusion_map_hom_of_comp_eq w (testMap T) y.val y.property), by
+  invFun y := ⟨BigFppfOver.homOfCompEq B S hS y.1
+      (comp_inclusion_map_hom_of_comp_eq w (testMap T) y.1 y.2), by
     refine Eq.trans ?_ (testPoint_eq_testMap T).symm
-    change BigFppfOver.homOfCompEq B S hS y.val _ ≫ w = testMap T
+    change BigFppfOver.homOfCompEq B S hS y.1 _ ≫ w = testMap T
     apply (BigFppfOver.toScheme B S hS).map_injective
     rw [Functor.map_comp, BigFppfOver.toScheme_map_homOfCompEq]
-    exact y.property⟩
+    exact y.2⟩
   left_inv x := Subtype.ext ((BigFppfOver.toScheme B S hS).map_injective (by
     rw [BigFppfOver.toScheme_map_homOfCompEq]))
-  right_inv y := Subtype.ext (BigFppfOver.toScheme_map_homOfCompEq B S hS y.val
-    (comp_inclusion_map_hom_of_comp_eq w (testMap T) y.val y.property))
+  right_inv y := Subtype.ext (BigFppfOver.toScheme_map_homOfCompEq B S hS y.1
+    (comp_inclusion_map_hom_of_comp_eq w (testMap T) y.1 y.2))
 
 /-- The morphism of schemes underlying the image of a point under `spacePointsOverSchemeEquiv` is
 the image of the underlying morphism under `BigFppfOver.toScheme`. -/
 @[simp]
 theorem spacePointsOverSchemeEquiv_apply_coe (T : SchemesOver ((schemeSpaceFunctor B S hS).obj c))
     (x : spacePointsOverObj ((schemeSpaceFunctor B S hS).map w) T) :
-    (spacePointsOverSchemeEquiv w T x).val = (BigFppfOver.toScheme B S
-        hS).map (x.val : T.left ⟶ W) :=
+    (spacePointsOverSchemeEquiv w T x).1 = (BigFppfOver.toScheme B S hS).map (x.1 : T.left ⟶ W) :=
   rfl
 
 end Points
@@ -106,8 +107,8 @@ include h in
 /-- Morphisms over `C` into isomorphic schemes over `C`. -/
 def subtypeHomEquivOfIso {T : Scheme.{u}} (t : T ⟶ C) :
     {y : T ⟶ X // y ≫ p = t} ≃ {y : T ⟶ Y // y ≫ q = t} where
-  toFun y := ⟨y.val ≫ e.hom, by rw [Category.assoc, ← h, y.property]⟩
-  invFun y := ⟨y.val ≫ e.inv, by rw [Category.assoc, h, e.inv_hom_id_assoc, y.property]⟩
+  toFun y := ⟨y.1 ≫ e.hom, by rw [Category.assoc, ← h, y.2]⟩
+  invFun y := ⟨y.1 ≫ e.inv, by rw [Category.assoc, h, e.inv_hom_id_assoc, y.2]⟩
   left_inv y := Subtype.ext (by simp)
   right_inv y := Subtype.ext (by simp)
 
@@ -124,22 +125,22 @@ def kerCoordEquiv (T : SchemesOver ((schemeSpaceFunctor B S hS).obj c)) :
       {v : Fin r → Gam T.left // Matrix.vecMul v (pulledMat (N := N) T) = 0} :=
   Equiv.ofBijective (fun α => ⟨kerCoord T α, kerCoord_mem T α⟩)
     ⟨fun _ _ hαβ => kerCoord_injective T (congrArg Subtype.val hαβ),
-      fun v => (kerCoord_surjective T v.val v.property).imp fun _ hα => Subtype.ext hα⟩
+      fun v => (kerCoord_surjective T v.1 v.2).imp fun _ hα => Subtype.ext hα⟩
 
 /-- The solution associated by `kerCoordEquiv` to a value of the kernel functor is its vector of
 coordinates `kerCoord`. -/
 @[simp]
 theorem kerCoordEquiv_apply_coe (T : SchemesOver ((schemeSpaceFunctor B S hS).obj c))
-    (α : (matKerFunctor c N).obj (op T)) : (kerCoordEquiv c N T α).val = kerCoord T α :=
+    (α : (matKerFunctor c N).obj (op T)) : (kerCoordEquiv c N T α).1 = kerCoord T α :=
   rfl
 
 /-- The coordinates of a solution depend only on the underlying morphism. -/
 theorem linEqHomEquiv_coe_congr {C : Scheme.{u}} {n m' : ℕ} (M : Matrix (Fin n) (Fin m') Γ(C, ⊤))
     {T : Scheme.{u}} {t t' : T ⟶ C} (z : {x : T ⟶ linEqScheme M // x ≫ linEqProj M = t})
-    (z' : {x : T ⟶ linEqScheme M // x ≫ linEqProj M = t'}) (h : z.val = z'.val) :
-    (linEqHomEquiv M t z).val = (linEqHomEquiv M t' z').val := by
+    (z' : {x : T ⟶ linEqScheme M // x ≫ linEqProj M = t'}) (h : z.1 = z'.1) :
+    (linEqHomEquiv M t z).1 = (linEqHomEquiv M t' z').1 := by
   funext j
-  change (z.val ≫ pullback.fst _ _).appTop _ = (z'.val ≫ pullback.fst _ _).appTop _
+  show (z.1 ≫ pullback.fst _ _).appTop _ = (z'.1 ≫ pullback.fst _ _).appTop _
   rw [h]
 
 variable {c N} in
@@ -163,8 +164,7 @@ theorem kerCoord_matKerPointsEquiv {W : BigFppfOver B S hS} (w : W ⟶ c)
     (T : SchemesOver ((schemeSpaceFunctor B S hS).obj c))
     (x : (spacePointsOver ((schemeSpaceFunctor B S hS).map w)).obj (op T)) :
     kerCoord T (matKerPointsEquiv w e hw T x) =
-      (linEqHomEquiv N _
-          (subtypeHomEquivOfIso e _ _ hw _ (spacePointsOverSchemeEquiv w T x))).val :=
+      (linEqHomEquiv N _ (subtypeHomEquivOfIso e _ _ hw _ (spacePointsOverSchemeEquiv w T x))).1 :=
   congrArg Subtype.val ((kerCoordEquiv c N T).apply_symm_apply _)
 
 variable {c N} in
@@ -180,11 +180,10 @@ theorem matKerPointsEquiv_naturality {W : BigFppfOver B S hS} (w : W ⟶ c)
   rw [kerCoord_map, kerCoord_matKerPointsEquiv, kerCoord_matKerPointsEquiv]
   let z := subtypeHomEquivOfIso e _ _ hw _ (spacePointsOverSchemeEquiv w T x)
   refine (linEqHomEquiv_coe_congr N _
-    ⟨(BigFppfOver.toScheme B S hS).map f.unop.left ≫ z.val, by rw [Category.assoc, z.property]⟩
-        ?_).trans
+    ⟨(BigFppfOver.toScheme B S hS).map f.unop.left ≫ z.1, by rw [Category.assoc, z.2]⟩ ?_).trans
     (linEqHomEquiv_comp N _ ((BigFppfOver.toScheme B S hS).map f.unop.left) z)
   exact (congrArg (· ≫ e.hom) ((BigFppfOver.toScheme B S hS).map_comp f.unop.left
-    (x.val : T.left ⟶ W))).trans (Category.assoc _ _ _)
+    (x.1 : T.left ⟶ W))).trans (Category.assoc _ _ _)
 
 attribute [local irreducible] matKerPointsEquiv in
 variable {c N} in

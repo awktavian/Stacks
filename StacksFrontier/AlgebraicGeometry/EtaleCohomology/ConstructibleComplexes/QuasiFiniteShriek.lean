@@ -158,12 +158,10 @@ public def moduleFShriekDerivedCompHomologyFunctorIso (i : ℤ) :
 
 variable [QuasiCompact (B.inclusion.map f)] [QuasiSeparated (B.inclusion.map f)]
 
-omit [IsNoetherianRing Λ] in
-/-- **The reduction of Stacks 0GK3 to its sheaf-level case.** Let `Λ` be a Noetherian ring and
-let `f : X ⟶ Y` be a morphism of schemes which is locally quasi-finite and of finite presentation,
-and let `fShriekMod` be any `Λ`-linear lift of the direct image with compact support. If `K` lies
-in `D_c(X_étale, Λ)`, then its image under the induced functor on derived categories lies in
-`D_c(Y_étale, Λ)`, provided the sheaf-level statement `hShriekSheaf` holds.
+/-- **Stacks 0GK3**, granted the sheaf-level case. Let `Λ` be a Noetherian ring and let
+`f : X ⟶ Y` be a morphism of schemes which is locally quasi-finite and of finite presentation.
+If a complex `K` of étale sheaves of `Λ`-modules on `X` lies in `D_c(X_étale, Λ)`, then
+`f_! K` lies in `D_c(Y_étale, Λ)`, where `f_!` is the functor of Stacks 0F5N.
 
 The proof is the source's reduction. A `Λ`-linear lift of the direct image with compact support
 is exact, so it acts on the derived category termwise and `Hⁱ(f_! K) ≅ f_!(Hⁱ K)`; each `Hⁱ K` is

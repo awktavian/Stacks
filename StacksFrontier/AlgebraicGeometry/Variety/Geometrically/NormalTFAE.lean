@@ -86,7 +86,7 @@ public lemma isNormal_spec_iff {A : Type u} [CommRing A] :
     exact (IsNormalRing.congr (Spec.stalkIso (.of A) ⟨p, hp⟩).commRingCatIsoToRingEquiv
       (h ⟨p, hp⟩)).of_isLocalRing
   · intro h x
-    have : x.asIdeal.IsPrime := x.isPrime
+    have : x.asIdeal.IsPrime := x.2
     let e := (Spec.stalkIso (.of A) x).commRingCatIsoToRingEquiv
     obtain ⟨hD, hIC⟩ :=
       (h.isLocalization x.asIdeal.primeCompl (Localization.AtPrime x.asIdeal)).of_isLocalRing
@@ -124,10 +124,10 @@ private noncomputable def affineBaseChangeIso (k : Type u) [Field k] {X : Scheme
       hU.isoSpec.inv (𝟙 _) (𝟙 _) hU.isoSpec_inv_ι.symm (by simp)
     have hm : m ≫ n = 𝟙 _ := by
       apply pullback.hom_ext <;> dsimp [m, n, pullback.map] <;>
-        simp
+        simp [pullback.lift_fst_assoc, pullback.lift_fst, pullback.lift_snd]
     have hn : n ≫ m = 𝟙 _ := by
       apply pullback.hom_ext <;> dsimp [m, n, pullback.map] <;>
-        simp
+        simp [pullback.lift_fst_assoc, pullback.lift_fst, pullback.lift_snd]
     exact ⟨m, n, hm, hn⟩
   exact eU |>.trans
     (pullbackRightPullbackFstIso f g hU.fromSpec) |>.trans
@@ -140,32 +140,32 @@ private lemma isNormal_pullback_iff_affineSections (k : Type u) [Field k]
     (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K] :
     IsNormal (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))) ↔
       ∀ U : X.affineOpens,
-        letI : Algebra k Γ(X, U.val) :=
-          ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra;
-        IsNormalRing (K ⊗[k] Γ(X, U.val)) := by
+        letI : Algebra k Γ(X, U.1) :=
+          ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra;
+        IsNormalRing (K ⊗[k] Γ(X, U.1)) := by
   let Y := pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))
   let fst := pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))
   constructor
   · intro h U
-    let : Algebra k Γ(X, U.val) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+    let : Algebra k Γ(X, U.1) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
     have : IsNormal Y := h
     have : IsNormal (fst ⁻¹ᵁ (U : X.Opens)).toScheme := isNormal_open _
-    let e := (isPullback_morphismRestrict fst U.val).isoPullback |>.trans
-      (affineBaseChangeIso k f K U.val U.property)
-    exact IsNormalRing.congr (Algebra.TensorProduct.comm k (Γ(X, U.val)) K).toRingEquiv
+    let e := (isPullback_morphismRestrict fst U.1).isoPullback |>.trans
+      (affineBaseChangeIso k f K U.1 U.2)
+    exact IsNormalRing.congr (Algebra.TensorProduct.comm k (Γ(X, U.1)) K).toRingEquiv
       (isNormal_spec_iff.mp (isNormal_of_iso e.symm))
   · intro h
     apply ((isNormal_tfae Y).out 4 1).mp
     refine ⟨X.affineOpens, fun U ↦ fst ⁻¹ᵁ (U : X.Opens),
       fst.iSup_preimage_eq_top (iSup_affineOpens_eq_top X), fun U ↦ ?_⟩
-    let : Algebra k Γ(X, U.val) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
-    let e := (isPullback_morphismRestrict fst U.val).isoPullback |>.trans
-      (affineBaseChangeIso k f K U.val U.property)
-    have : IsNormal (Spec (.of (Γ(X, U.val) ⊗[k] K))) :=
+    let : Algebra k Γ(X, U.1) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    let e := (isPullback_morphismRestrict fst U.1).isoPullback |>.trans
+      (affineBaseChangeIso k f K U.1 U.2)
+    have : IsNormal (Spec (.of (Γ(X, U.1) ⊗[k] K))) :=
       (isNormal_spec_iff).mpr <|
-        IsNormalRing.congr (Algebra.TensorProduct.comm k K (Γ(X, U.val))).toRingEquiv (h U)
+        IsNormalRing.congr (Algebra.TensorProduct.comm k K (Γ(X, U.1))).toRingEquiv (h U)
     exact isNormal_of_iso e
 
 /-- An algebra whose base change along every finite purely inseparable extension is a normal
@@ -223,7 +223,7 @@ public theorem geometricallyNormal_tfae
         ∀ (k' : Type u) [Field k'] [Algebra k k'] [Module.Finite k k']
           [IsPurelyInseparable k k'],
           IsNormal (pullback f (Spec.map (ofHom (algebraMap k k')))),
-        ∀ U : X.affineOpens, geometricallyNormalSections U.val,
+        ∀ U : X.affineOpens, geometricallyNormalSections U.1,
         IsNormal (pullback f (Spec.map
           (ofHom (algebraMap k (perfectClosure k (AlgebraicClosure k)))))) ] := by
   classical
@@ -238,23 +238,23 @@ public theorem geometricallyNormal_tfae
   tfae_have 3 → 4 := fun h K ↦ h K
   tfae_have 4 → 5 := by
     intro h U
-    let : Algebra k Γ(X, U.val) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
-    exact isGeometricallyNormal_of_finitePurelyInseparable k Γ(X, U.val) fun K _ _ _ _ ↦
+    let : Algebra k Γ(X, U.1) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    exact isGeometricallyNormal_of_finitePurelyInseparable k Γ(X, U.1) fun K _ _ _ _ ↦
       (isNormal_pullback_iff_affineSections k X f K).mp (h K) U
   tfae_have 5 → 2 := by
     intro h K _ _
     refine (isNormal_pullback_iff_affineSections k X f K).2 fun U ↦ ?_
-    let : Algebra k Γ(X, U.val) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
-    have hU : Algebra.IsGeometricallyNormal k Γ(X, U.val) := h U
+    let : Algebra k Γ(X, U.1) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    have hU : Algebra.IsGeometricallyNormal k Γ(X, U.1) := h U
     exact hU.isNormalRing_tensorProduct K
   tfae_have 2 → 6 := fun h ↦ h _
   tfae_have 6 → 5 := by
     intro h U
-    let : Algebra k Γ(X, U.val) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
-    exact isGeometricallyNormal_of_perfectClosure k Γ(X, U.val)
+    let : Algebra k Γ(X, U.1) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    exact isGeometricallyNormal_of_perfectClosure k Γ(X, U.1)
       ((isNormal_pullback_iff_affineSections k X f
         (perfectClosure k (AlgebraicClosure k))).mp h U)
   tfae_finish

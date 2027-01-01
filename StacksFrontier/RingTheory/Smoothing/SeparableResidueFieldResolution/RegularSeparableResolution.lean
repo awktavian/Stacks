@@ -50,8 +50,8 @@ can be resolved at `q`: it factors as `k → A → B → Λ` with `B` of finite 
 
 ## Main results
 
-* `Stacks.Smoothing.canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable`: the
-  resolution above.
+* `Stacks.Smoothing.canBeResolved_of_isRegularLocalRing_of_isSeparableExtension`: the resolution
+  above.
 
 ## Implementation notes
 
@@ -80,7 +80,7 @@ universe u v w u' v' t
 with `Λ` Noetherian, `q` minimal over `𝔥_A = √(H_{A/k} Λ)`, `Λ_q` a regular local ring and the
 residue field extension `κ(q)/k` separable. Then the chain can be resolved at `q`. -/
 @[stacks 07FE]
-theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
+theorem canBeResolved_of_isRegularLocalRing_of_isSeparableExtension
     (k : Type u) (A : Type v) (Lambda : Type w)
     [Field k] [CommRing A] [CommRing Lambda]
     [Algebra k A] [Algebra k Lambda] [Algebra A Lambda]
@@ -89,7 +89,7 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
     (hq : (Ideal.map (algebraMap A Lambda)
       (Stacks.Smoothing.singularIdeal k A)).radical.IsMinimalPrime q)
     [IsRegularLocalRing (Localization.AtPrime q)]
-    [Algebra.IsTranscendentalSeparable k q.ResidueField] :
+    [Algebra.IsSeparableExtension k q.ResidueField] :
     CanBeResolved k A Lambda q := by
   let S : LocalSmoothingSituation.{u, v, w} := {
     R := k
@@ -166,7 +166,7 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
   have hXB (i : Fin d) : algebraMap R B (MvPolynomial.X i) =
       Ideal.Quotient.mk K (MvPolynomial.X (Sum.inl i)) := by
     rw [IsScalarTower.algebraMap_apply R P B]
-    change Ideal.Quotient.mk K (fRP (MvPolynomial.X i)) = _
+    show Ideal.Quotient.mk K (fRP (MvPolynomial.X i)) = _
     rw [MvPolynomial.aeval_X]
   have hBsmooth (i : Fin d) : Algebra.Smooth R
       (Localization.Away (algebraMap R B (MvPolynomial.X i))) :=
@@ -206,7 +206,7 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
       rw [IsScalarTower.algebraMap_apply R C (Localization.Away (algebraMap B C b)),
         IsScalarTower.algebraMap_apply R B C,
         IsScalarTower.algebraMap_apply R B (Localization.Away b)]
-      change _ = Localization.awayMap (algebraMap B C) b _
+      show _ = Localization.awayMap (algebraMap B C) b _
       simp [Localization.awayMap, IsLocalization.Away.map]
     have hsm := Algebra.Smooth.comp R (Localization.Away b)
       (Localization.Away (algebraMap B C b))
@@ -252,7 +252,7 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
       (fun x => (ψ.commutes x).symm)
   have : IsScalarTower B C Lambda :=
     IsScalarTower.of_algebraMap_eq (R := B) (S := C) (A := Lambda) fun x => by
-    change φ x = φ (g (algebraMap B C x))
+    show φ x = φ (g (algebraMap B C x))
     exact congrArg φ (AlgHom.congr_fun hRetract x).symm
   let : Algebra A C := ((algebraMap B C).comp (algebraMap A B)).toAlgebra
   let : IsScalarTower A B C :=
@@ -315,11 +315,11 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
     flat_polynomial_localization_of_parameters q
       (by
         intro i
-        change algebraMap R Lambda (MvPolynomial.X i) ∈ q
+        show algebraMap R Lambda (MvPolynomial.X i) ∈ q
         rw [hπmap]
         exact hπq i)
       (by
-        change Ideal.map (algebraMap Lambda (Localization.AtPrime q))
+        show Ideal.map (algebraMap Lambda (Localization.AtPrime q))
           (Ideal.span (Set.range fun i : Fin d => algebraMap R Lambda (MvPolynomial.X i))) = _
         simpa only [hπmap] using hπspan) hd
   have hAC : Ideal.map (algebraMap A C) (Stacks.Smoothing.singularIdeal k A) ≤
@@ -361,7 +361,7 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
         exact ⟨i, by rw [← pow_mul, Nat.mul_comm c 8]⟩
     rw [hI, radical_span_range_pow (fun i : Fin d => MvPolynomial.X i)
       (by omega)]
-    change (MvPolynomial.idealOfVars (Fin d) k).radical = _
+    show (MvPolynomial.idealOfVars (Fin d) k).radical = _
     exact (polynomial_idealOfVars_isMaximal.isPrime.isRadical).radical
   have hImax : I.radical.IsMaximal := by
     rw [hIrad]
@@ -452,13 +452,13 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
     exact (isArtinianRing_iff_isNilpotent_maximalIdeal (R ⧸ I)).mp inferInstance
   have hVarsL : Ideal.map (algebraMap R L)
       (MvPolynomial.idealOfVars (Fin d) k) = IsLocalRing.maximalIdeal L := by
-    change Ideal.map (algebraMap R L)
+    show Ideal.map (algebraMap R L)
       (Ideal.span (Set.range fun i : Fin d => MvPolynomial.X i)) = _
     rw [Ideal.map_span, ← Set.range_comp']
     have hX : (algebraMap R L) ∘ (fun i : Fin d => MvPolynomial.X i) =
         fun i => algebraMap Lambda L (π i) := by
       funext i
-      change algebraMap R L (MvPolynomial.X i) = _
+      show algebraMap R L (MvPolynomial.X i) = _
       rw [IsScalarTower.algebraMap_apply R Lambda L, hπmap]
     simp only [Function.comp_def] at hX
     rw [hX, hspanL, IsLocalization.AtPrime.map_eq_maximalIdeal q L]
@@ -469,7 +469,7 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
         (Ideal.Quotient.mk (Ideal.map (algebraMap R L) I)).comp (algebraMap R L) := by
       apply RingHom.ext
       intro r
-      change algebraMap (R ⧸ I) Q (Ideal.Quotient.mk I r) =
+      show algebraMap (R ⧸ I) Q (Ideal.Quotient.mk I r) =
         Ideal.Quotient.mk (Ideal.map (algebraMap R L) I) (algebraMap R L r)
       exact Ideal.Quotient.algebraMap_quotient_map_quotient (R := R) (S := L)
         (p := I) r
@@ -524,16 +524,16 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
       (algebraMap k q.ResidueField).comp MvPolynomial.constantCoeff := by
     apply MvPolynomial.ringHom_ext'
     · ext a
-      change algebraMap L q.ResidueField
+      show algebraMap L q.ResidueField
         (algebraMap R L (MvPolynomial.C a)) =
         algebraMap k q.ResidueField (MvPolynomial.constantCoeff (MvPolynomial.C a))
       rw [MvPolynomial.constantCoeff_C]
-      change algebraMap L q.ResidueField
+      show algebraMap L q.ResidueField
         (algebraMap R L (algebraMap k R a)) = algebraMap k q.ResidueField a
       rw [← IsScalarTower.algebraMap_apply k R L,
         ← IsScalarTower.algebraMap_apply k L q.ResidueField]
     · intro i
-      change algebraMap L q.ResidueField (algebraMap R L (MvPolynomial.X i)) =
+      show algebraMap L q.ResidueField (algebraMap R L (MvPolynomial.X i)) =
         algebraMap k q.ResidueField
           (MvPolynomial.constantCoeff (MvPolynomial.X i))
       rw [MvPolynomial.constantCoeff_X, map_zero,
@@ -553,7 +553,7 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
       eQ (Ideal.Quotient.mk (Ideal.map (algebraMap (R ⧸ I) Q) m)
         (Ideal.Quotient.mk (Ideal.map (algebraMap R L) I) p)) =
           algebraMap L q.ResidueField p := by
-    change (DoubleQuot.quotQuotEquivQuotOfLE (hJ.symm ▸ hJle))
+    show (DoubleQuot.quotQuotEquivQuotOfLE (hJ.symm ▸ hJle))
       ((Ideal.quotEquivOfEq hmQ)
         (Ideal.Quotient.mk (Ideal.map (algebraMap (R ⧸ I) Q) m)
           (Ideal.Quotient.mk (Ideal.map (algebraMap R L) I) p))) = _
@@ -582,14 +582,14 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
           (Q ⧸ Ideal.map (algebraMap (R ⧸ I) Q) m) (eR.symm a) := by
     apply eQ.injective
     rw [eQ.apply_symm_apply, hcompat, eR.apply_symm_apply]
-  have hsepResidue : Algebra.IsTranscendentalSeparable
+  have hsepResidue : Algebra.IsSeparableExtension
       ((R ⧸ I) ⧸ m) (Q ⧸ Ideal.map (algebraMap (R ⧸ I) Q) m) :=
-    isTranscendentalSeparable_of_ringEquiv_square eR.symm eQ.symm hcompat'
-      (inferInstance : Algebra.IsTranscendentalSeparable k q.ResidueField)
+    isSeparableExtension_of_ringEquiv_square eR.symm eQ.symm hcompat'
+      (inferInstance : Algebra.IsSeparableExtension k q.ResidueField)
   let := hsepResidue
   have hPTResidue : IsFilteredColimitOfSmooth.{u, w, max u w} ((R ⧸ I) ⧸ m)
       (Q ⧸ Ideal.map (algebraMap (R ⧸ I) Q) m) :=
-    isFilteredColimitOfSmooth_of_isTranscendentalSeparable _ _
+    isFilteredColimitOfSmooth_of_isSeparableExtension _ _
   have hPTQ : IsFilteredColimitOfSmooth.{u, w, max u w} (R ⧸ I) Q :=
     isFilteredColimitOfSmooth_of_isNilpotent m hmNilpotent hPTResidue inferInstance
   let T := Lambda ⧸ IΛ
@@ -629,7 +629,7 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
       refine ⟨y, ?_, rfl⟩
       intro hy
       apply hx
-      change y ∈ qbar.comap (Ideal.Quotient.mk IΛ)
+      show y ∈ qbar.comap (Ideal.Quotient.mk IΛ)
       rw [hqbar_comap]
       exact hy
   have : IsLocalization qbar.primeCompl Q' := by
@@ -650,7 +650,7 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
       (Localization.AtPrime qbar)).symm.trans hdimT
   have hRT (r : R) : algebraMap (R ⧸ I) T (Ideal.Quotient.mk I r) =
       Ideal.Quotient.mk IΛ (algebraMap R Lambda r) := by
-    change algebraMap D T
+    show algebraMap D T
       (algebraMap (R ⧸ I) D (Ideal.Quotient.mk I r)) = _
     rw [Ideal.Quotient.algebraMap_quotient_map_quotient,
       Ideal.Quotient.algebraMap_quotient_map_quotient]
@@ -660,7 +660,7 @@ theorem canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable
     apply IsScalarTower.of_algebraMap_eq
     intro a
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective a
-    change eQQ' (algebraMap (R ⧸ I) Q (Ideal.Quotient.mk I r)) = _
+    show eQQ' (algebraMap (R ⧸ I) Q (Ideal.Quotient.mk I r)) = _
     rw [Ideal.Quotient.algebraMap_quotient_map_quotient (R := R) (S := L)
       (p := I), hRT,
       Ideal.Quotient.algebraMap_quotient_map_quotient (R := Lambda) (S := L)

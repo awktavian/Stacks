@@ -37,7 +37,7 @@ theorem ext_functor {T : Over S} {z z' : (functor f σ hσ ⋙ forget GrpCat).ob
         Stacks.Picard.smallOfScheme (bc f T)) =
       smallEquiv _ ((Multiplicative.toAdd z' : group f σ hσ T) :
         Stacks.Picard.smallOfScheme (bc f T))) : z = z' := by
-  change Multiplicative.ofAdd (Multiplicative.toAdd z : group f σ hσ T) =
+  show Multiplicative.ofAdd (Multiplicative.toAdd z : group f σ hσ T) =
     Multiplicative.ofAdd (Multiplicative.toAdd z' : group f σ hσ T)
   exact congrArg _ (Subtype.ext ((smallEquiv (bc f T)).injective h))
 
@@ -61,7 +61,7 @@ theorem exists_representableBy_cohomologySubfunctor_spec
           Z = Z') :
     ∃ (W : H.left.Opens) (R : (cohomologySubfunctor f σ hσ h0B91 hbc θ).toFunctor.RepresentableBy
       (Over.mk (W.ι ≫ H.hom))), ∀ {T : Over S} (a : T ⟶ Over.mk (W.ι ≫ H.hom)),
-        smallEquiv _ ((Multiplicative.toAdd (R.homEquiv a).val : group f σ hσ T) :
+        smallEquiv _ ((Multiplicative.toAdd (R.homEquiv a).1 : group f σ hσ T) :
           Stacks.Picard.smallOfScheme (bc f T)) = chartClass f σ hσ θ hH (a ≫ chartι W) := by
   obtain ⟨W, hW⟩ := exists_chartOpen f h0B91 hbc hH
   let F := cohomologySubfunctor f σ hσ h0B91 hbc θ
@@ -82,7 +82,7 @@ theorem exists_representableBy_cohomologySubfunctor_spec
       smallEquiv_mkGroup f σ hσ _ (schemePullbackClass_bcSection_chartClass f σ hσ θ hH _)
   have hclsF : ∀ {T : Over S} (a : T ⟶ Over.mk (W.ι ≫ H.hom)), cls a ∈ F.obj (op T) := by
     intro T a
-    change IsCohomologyClass f θ T _
+    show IsCohomologyClass f θ T _
     rw [hcls, isCohomologyClass_chartClass_iff f σ hσ h0B91 hbc θ hH, hW]
     exact hmemW a
   let toF : ∀ {T : Over S}, (T ⟶ Over.mk (W.ι ≫ H.hom)) → F.toFunctor.obj (op T) := fun {T} a =>
@@ -103,39 +103,39 @@ theorem exists_representableBy_cohomologySubfunctor_spec
             Stacks.Picard.schemePullbackClass (bcProj f T) n -
               Stacks.Picard.schemePullbackClass (bcProj f T) n' := by
         rw [← hn, ← chartClass, hc, chartClass, hn']
-        exact (add_sub_cancel_right _ _).symm
+        abel
       rw [h1, show Stacks.Picard.schemePullbackClass (bcProj f T) (n - n') =
         Stacks.Picard.schemePullbackClass (bcProj f T) n -
           Stacks.Picard.schemePullbackClass (bcProj f T) n' from
         map_sub (Stacks.Picard.schemePullbackClassHom _) n n']
-      exact add_sub_assoc _ _ _
+      abel
     exact Over.OverMorphism.ext ((cancel_mono W.ι).1
       (congrArg CommaMorphism.left (hH.family.injective hZ)))
   have hsurj : ∀ {T : Over S}, Function.Surjective (toF (T := T)) := by
     intro T x
-    set c : Stacks.Picard.ofScheme (bc f T) := smallEquiv _ ((Multiplicative.toAdd x.val :
+    set c : Stacks.Picard.ofScheme (bc f T) := smallEquiv _ ((Multiplicative.toAdd x.1 :
       group f σ hσ T) : Stacks.Picard.smallOfScheme (bc f T))
-    obtain ⟨Z, n, hZ⟩ := hexists T _ x.property
+    obtain ⟨Z, n, hZ⟩ := hexists T _ x.2
     let m : T ⟶ H := hH.family.symm Z
     have hmZ : hH.family m = Z := hH.family.apply_symm_apply Z
     have hmW : Set.range m.left ⊆ (W : Set H.left) := by
       rw [← hW, hmZ, hZ, hasInvertibleDirectImage_add_bcProj_iff f h0B91 hbc]
-      exact x.property
+      exact x.2
     obtain ⟨a, ham⟩ : ∃ a : T ⟶ Over.mk (W.ι ≫ H.hom), a ≫ chartι W = m :=
       ⟨Over.homMk (IsOpenImmersion.lift W.ι m.left (by simpa using hmW)) (by
-          change IsOpenImmersion.lift W.ι m.left _ ≫ W.ι ≫ H.hom = T.hom
+          show IsOpenImmersion.lift W.ι m.left _ ≫ W.ι ≫ H.hom = T.hom
           rw [IsOpenImmersion.lift_fac_assoc, Over.w m]),
         Over.OverMorphism.ext (IsOpenImmersion.lift_fac _ _ _)⟩
     refine ⟨a, Subtype.ext ?_⟩
-    change cls a = x.val
+    show cls a = x.1
     refine ext_functor f σ hσ ?_
     rw [hcls a, ham, chartClass, hmZ, abelNormalized, hZ, add_sub_right_comm, add_sub_cancel_right,
       normalize_add_bcProj, normalize_eq_self f σ hσ T c
-        ((mem_group_iff f σ hσ T _).1 (Multiplicative.toAdd x.val : group f σ hσ T).property)]
+        ((mem_group_iff f σ hσ T _).1 (Multiplicative.toAdd x.1 : group f σ hσ T).2)]
   refine ⟨W, { homEquiv := Equiv.ofBijective toF ⟨hinj, hsurj⟩, homEquiv_comp := ?_ }, hcls⟩
   intro T T' b a
   apply Subtype.ext
-  change cls (b ≫ a) = (functor f σ hσ ⋙ forget GrpCat).map b.op (cls a)
+  show cls (b ≫ a) = (functor f σ hσ ⋙ forget GrpCat).map b.op (cls a)
   refine ext_functor f σ hσ ?_
   rw [functor_map_val, hcls, hcls, Category.assoc, chartClass_comp]
 

@@ -128,7 +128,7 @@ theorem exists_open_partition_reesSituation_relativeProj {Y : Scheme.{u}}
   let ψ := Stacks.Blowup.reesSituationBlowUpIso (I ⊔ J) ≪≫ AlgebraicGeometry.blowUpIso (I ⊔ J)
   have hψ : ψ.hom ≫ Stacks.Blowup.blowUpToBase (I ⊔ J) =
       (Stacks.Blowup.reesSituation (I ⊔ J)).relativeProjToBase := by
-    change (Stacks.Blowup.reesSituationBlowUpIso (I ⊔ J)).hom ≫
+    show (Stacks.Blowup.reesSituationBlowUpIso (I ⊔ J)).hom ≫
       (AlgebraicGeometry.blowUpIso (I ⊔ J)).hom ≫ Stacks.Blowup.blowUpToBase (I ⊔ J) = _
     rw [AlgebraicGeometry.blowUpIso_hom_blowUpToBase]
     exact Stacks.Blowup.reesSituationBlowUpIso_hom_blowUpToBase _
@@ -281,61 +281,58 @@ with `V` a scheme of the site and let `W = V ×_X X'`.  If `P₁, P₂ ⊆ |X|` 
 from the points of `Z₁`, resp. `Z₂`, there is a partition `|W| = G₁ ⊔ G₂` into open sets with
 the points of `W` over `P₁` in `G₁` and those over `P₂` in `G₂`. -/
 theorem exists_open_partition_of_isPullback {X X' W : AlgebraicSpaces B S hS}
-    (Z₁ Z₂ : ClosedSubspaces B S hS X.obj)
-    (hfp : IsFinitePresentation B S hS (Z₁.val ⊓ Z₂.val).ι) {b : X' ⟶ X}
-    (hb : IsBlowupAlong B S hS
-        ⟨Z₁.val ⊓ Z₂.val, inf_isClosedSubspace B S hS X.obj X.property Z₁ Z₂⟩ b)
-    (hcov : subspacePointSet B S hS X.obj Z₁.val ∪ subspacePointSet B S hS X.obj Z₂.val = Set.univ)
-    (P₁ P₂ : Set (points B S hS X.obj)) (hP₁ : IsOpen P₁) (hP₂ : IsOpen P₂)
-    (h₁ : Disjoint P₁ (subspacePointSet B S hS X.obj Z₁.val))
-    (h₂ : Disjoint P₂ (subspacePointSet B S hS X.obj Z₂.val))
+    (Z₁ Z₂ : ClosedSubspaces B S hS X.1)
+    (hfp : IsFinitePresentation B S hS (Z₁.1 ⊓ Z₂.1).ι) {b : X' ⟶ X}
+    (hb : IsBlowupAlong B S hS ⟨Z₁.1 ⊓ Z₂.1, inf_isClosedSubspace B S hS X.1 X.2 Z₁ Z₂⟩ b)
+    (hcov : subspacePointSet B S hS X.1 Z₁.1 ∪ subspacePointSet B S hS X.1 Z₂.1 = Set.univ)
+    (P₁ P₂ : Set (points B S hS X.1)) (hP₁ : IsOpen P₁) (hP₂ : IsOpen P₂)
+    (h₁ : Disjoint P₁ (subspacePointSet B S hS X.1 Z₁.1))
+    (h₂ : Disjoint P₂ (subspacePointSet B S hS X.1 Z₂.1))
     (V : BigFppfOver B S hS) {a : schemeSpace V ⟶ X} (ha : IsEtale B S hS a.hom)
     {q : W ⟶ schemeSpace V} {r : W ⟶ X'} (sq : IsPullback q r a b) :
-    ∃ G₁ G₂ : Set (points B S hS W.obj), IsOpen G₁ ∧ IsOpen G₂ ∧ Disjoint G₁ G₂ ∧
+    ∃ G₁ G₂ : Set (points B S hS W.1), IsOpen G₁ ∧ IsOpen G₂ ∧ Disjoint G₁ G₂ ∧
       G₁ ∪ G₂ = Set.univ ∧
-        pointsMap B S hS W.obj (q ≫ a).hom ⁻¹' P₁ ⊆ G₁ ∧
-          pointsMap B S hS W.obj (q ≫ a).hom ⁻¹' P₂ ⊆ G₂ := by
+        pointsMap B S hS W.1 (q ≫ a).hom ⁻¹' P₁ ⊆ G₁ ∧
+          pointsMap B S hS W.1 (q ≫ a).hom ⁻¹' P₂ ⊆ G₂ := by
   let : HasSheafify (BigFppfOver.topology B S hS) (Type u) := hasSheafify_bigFppfOver B S hS
-  set Z : ClosedSubspaces B S hS X.obj :=
-    ⟨Z₁.val ⊓ Z₂.val, inf_isClosedSubspace B S hS X.obj X.property Z₁ Z₂⟩ with hZdef
+  set Z : ClosedSubspaces B S hS X.1 :=
+    ⟨Z₁.1 ⊓ Z₂.1, inf_isClosedSubspace B S hS X.1 X.2 Z₁ Z₂⟩ with hZdef
   set ZV := preimageClosedSubspace a Z with hZV
-  have hfpV : IsFinitePresentation B S hS ZV.val.ι :=
-    isFinitePresentation_of_isPullback B S hS ZV.property.1 Z.property.1 (schemeSpace
-        V).property X.property
-      (Subfunctor.isPullback_preimage a.hom Z.val) hfp
+  have hfpV : IsFinitePresentation B S hS ZV.1.ι :=
+    isFinitePresentation_of_isPullback B S hS ZV.2.1 Z.2.1 (schemeSpace V).2 X.2
+      (Subfunctor.isPullback_preimage a.hom Z.1) hfp
   have hcU := contains_reesChartSituation_centreIdeal ZV hfpV (selfPresentation B S hS V)
   have hcR := contains_reesRelationSituation_centreIdeal ZV hfpV (selfPresentation B S hS V)
   have hcRR := contains_reesDoubleSituation_centreIdeal ZV hfpV (selfPresentation B S hS V)
   obtain ⟨e, he⟩ := exists_iso_schemeSpace_reesProjChart_of_isEtale hb V ha hcU hcR hcRR sq
-  set b₀ : yoneda.obj V ⟶ (schemeSpace V).obj :=
-    (presentationChart (selfPresentation B S hS V)).obj.hom with hb₀
+  set b₀ : yoneda.obj V ⟶ (schemeSpace V).1 :=
+    (presentationChart (selfPresentation B S hS V)).1.hom with hb₀
   set Z₁' := preimageClosedSubspace a Z₁ with hZ₁'
   set Z₂' := preimageClosedSubspace a Z₂ with hZ₂'
-  set K₁ := ((BigFppfOver.toScheme B S hS).map (Z₁'.property.2.rep.snd b₀)).ker with hK₁
-  set K₂ := ((BigFppfOver.toScheme B S hS).map (Z₂'.property.2.rep.snd b₀)).ker with hK₂
+  set K₁ := ((BigFppfOver.toScheme B S hS).map (Z₁'.2.2.rep.snd b₀)).ker with hK₁
+  set K₂ := ((BigFppfOver.toScheme B S hS).map (Z₂'.2.2.rep.snd b₀)).ker with hK₂
   have hK : reesChartIdeal (centreIdeal ZV) (isCartesianOnAffineCharts_centreIdeal ZV)
       (selfPresentation B S hS V) = K₁ ⊔ K₂ := by
-    rw [hK₁, hK₂,
-        ← ker_rep_snd_inf B S hS Z₁'.val Z₂'.val Z₁'.property.2 Z₂'.property.2 ZV.property.2 b₀]
+    rw [hK₁, hK₂, ← ker_rep_snd_inf B S hS Z₁'.1 Z₂'.1 Z₁'.2.2 Z₂'.2.2 ZV.2.2 b₀]
     exact (ker_rep_snd_eq_idealSheafDataOfChart B S hS (schemeSpace V) ZV
       (presentationChart (selfPresentation B S hS V))).symm
-  have hsupp : ∀ (Zi : ClosedSubspaces B S hS X.obj) (v : points B S hS (yoneda.obj V)),
+  have hsupp : ∀ (Zi : ClosedSubspaces B S hS X.1) (v : points B S hS (yoneda.obj V)),
       pointsToScheme B S hS V v ∈ ((BigFppfOver.toScheme B S hS).map
-          ((preimageClosedSubspace a Zi).property.2.rep.snd b₀)).ker.support ↔
-        pointsMap B S hS (schemeSpace V).obj a.hom v ∈ subspacePointSet B S hS X.obj Zi.val := by
+          ((preimageClosedSubspace a Zi).2.2.rep.snd b₀)).ker.support ↔
+        pointsMap B S hS (schemeSpace V).1 a.hom v ∈ subspacePointSet B S hS X.1 Zi.1 := by
     intro Zi v
-    rw [mem_support_ker_rep_snd_iff B S hS _ (preimageClosedSubspace a Zi).property.2 b₀ v]
-    change pointsMap B S hS _ (𝟙 _) v ∈ subspacePointSet B S hS _ (Zi.val.preimage a.hom) ↔ _
+    rw [mem_support_ker_rep_snd_iff B S hS _ (preimageClosedSubspace a Zi).2.2 b₀ v]
+    show pointsMap B S hS _ (𝟙 _) v ∈ subspacePointSet B S hS _ (Zi.1.preimage a.hom) ↔ _
     rw [subspacePointSet_preimage, pointsMap_id]
     rfl
-  let O : Set (points B S hS X.obj) → Set ((BigFppfOver.toScheme B S hS).obj V) :=
-    fun P => pointsToScheme B S hS V '' (pointsMap B S hS (schemeSpace V).obj a.hom ⁻¹' P)
+  let O : Set (points B S hS X.1) → Set ((BigFppfOver.toScheme B S hS).obj V) :=
+    fun P => pointsToScheme B S hS V '' (pointsMap B S hS (schemeSpace V).1 a.hom ⁻¹' P)
   have hO : ∀ P, IsOpen P → IsOpen (O P) := fun P hP =>
     (schemePointsHomeomorph B S hS V).isOpenMap _ (hP.preimage (continuous_pointsMap B S hS a.hom))
-  have hdisj : ∀ (Zi : ClosedSubspaces B S hS X.obj) (P : Set (points B S hS X.obj)),
-      Disjoint P (subspacePointSet B S hS X.obj Zi.val) →
+  have hdisj : ∀ (Zi : ClosedSubspaces B S hS X.1) (P : Set (points B S hS X.1)),
+      Disjoint P (subspacePointSet B S hS X.1 Zi.1) →
         Disjoint (O P) (((BigFppfOver.toScheme B S hS).map
-          ((preimageClosedSubspace a Zi).property.2.rep.snd b₀)).ker.support : Set _) := by
+          ((preimageClosedSubspace a Zi).2.2.rep.snd b₀)).ker.support : Set _) := by
     intro Zi P hPZ
     refine Set.disjoint_left.2 ?_
     rintro _ ⟨v, hv, rfl⟩ hs
@@ -346,8 +343,8 @@ theorem exists_open_partition_of_isPullback {X X' W : AlgebraicSpaces B S hS}
       Scheme.IdealSheafData.support_mul]
     intro y _
     obtain ⟨v, rfl⟩ := (bijective_pointsToScheme B S hS V).2 y
-    have hv : pointsMap B S hS (schemeSpace V).obj a.hom v ∈
-        subspacePointSet B S hS X.obj Z₁.val ∪ subspacePointSet B S hS X.obj Z₂.val := by
+    have hv : pointsMap B S hS (schemeSpace V).1 a.hom v ∈
+        subspacePointSet B S hS X.1 Z₁.1 ∪ subspacePointSet B S hS X.1 Z₂.1 := by
       rw [hcov]; trivial
     rw [← SetLike.mem_coe, TopologicalSpace.Closeds.coe_sup]
     rcases hv with hv | hv
@@ -356,9 +353,9 @@ theorem exists_open_partition_of_isPullback {X X' W : AlgebraicSpaces B S hS}
   obtain ⟨G₁, G₂, hG₁, hG₂, hGd, hGc, hGU₁, hGU₂⟩ :=
     exists_open_partition_reesSituation_relativeProj _ K₁ K₂ hK hIJ ⟨O P₁, hO P₁ hP₁⟩
       ⟨O P₂, hO P₂ hP₂⟩ (hdisj Z₁ P₁ h₁) (hdisj Z₂ P₂ h₂)
-  let Φ : points B S hS W.obj → (Stacks.Blowup.reesSituation (reesChartIdeal (centreIdeal ZV)
+  let Φ : points B S hS W.1 → (Stacks.Blowup.reesSituation (reesChartIdeal (centreIdeal ZV)
       (isCartesianOnAffineCharts_centreIdeal ZV) (selfPresentation B S hS V))).relativeProj :=
-    fun w => pointsToScheme B S hS _ (pointsMap B S hS W.obj e.hom.hom w)
+    fun w => pointsToScheme B S hS _ (pointsMap B S hS W.1 e.hom.hom w)
   have hΦc : Continuous Φ :=
     (schemePointsHomeomorph B S hS _).continuous.comp (continuous_pointsMap B S hS e.hom.hom)
   have hq : e.hom.hom ≫ yoneda.map (reesProjChartHom (centreIdeal ZV)
@@ -367,24 +364,24 @@ theorem exists_open_partition_of_isPullback {X X' W : AlgebraicSpaces B S hS}
   have hΦ : ∀ w, (Stacks.Blowup.reesSituation (reesChartIdeal (centreIdeal ZV)
       (isCartesianOnAffineCharts_centreIdeal ZV)
       (selfPresentation B S hS V))).relativeProjToBase (Φ w) =
-      pointsToScheme B S hS V (pointsMap B S hS W.obj q.hom w) := by
+      pointsToScheme B S hS V (pointsMap B S hS W.1 q.hom w) := by
     intro w
     have h1 := pointsToScheme_pointsMap_yoneda B S hS (reesProjChartHom (centreIdeal ZV)
       (isCartesianOnAffineCharts_centreIdeal ZV) (selfPresentation B S hS V) hcU)
-      (pointsMap B S hS W.obj e.hom.hom w)
-    have h2 := pointsMap_comp_apply B S hS (F := W.obj) e.hom.hom (yoneda.map (reesProjChartHom
+      (pointsMap B S hS W.1 e.hom.hom w)
+    have h2 := pointsMap_comp_apply B S hS (F := W.1) e.hom.hom (yoneda.map (reesProjChartHom
       (centreIdeal ZV) (isCartesianOnAffineCharts_centreIdeal ZV) (selfPresentation B S hS V)
         hcU)) w
     rw [← hq, h2]
     exact h1.symm
-  have hmem : ∀ (P : Set (points B S hS X.obj)) (w : points B S hS W.obj),
-      pointsMap B S hS W.obj (q ≫ a).hom w ∈ P →
+  have hmem : ∀ (P : Set (points B S hS X.1)) (w : points B S hS W.1),
+      pointsMap B S hS W.1 (q ≫ a).hom w ∈ P →
         (Stacks.Blowup.reesSituation (reesChartIdeal (centreIdeal ZV)
           (isCartesianOnAffineCharts_centreIdeal ZV)
           (selfPresentation B S hS V))).relativeProjToBase (Φ w) ∈ O P := fun P w hw => by
     rw [hΦ]
-    refine ⟨pointsMap B S hS W.obj q.hom w, ?_, rfl⟩
-    have hw' : pointsMap B S hS W.obj (q.hom ≫ a.hom) w ∈ P := hw
+    refine ⟨pointsMap B S hS W.1 q.hom w, ?_, rfl⟩
+    have hw' : pointsMap B S hS W.1 (q.hom ≫ a.hom) w ∈ P := hw
     rwa [pointsMap_comp_apply] at hw'
   refine ⟨Φ ⁻¹' G₁, Φ ⁻¹' G₂, hG₁.preimage hΦc, hG₂.preimage hΦc, hGd.preimage Φ, ?_,
     fun w hw => hGU₁ (Φ w) (hmem P₁ w hw), fun w hw => hGU₂ (Φ w) (hmem P₂ w hw)⟩
@@ -396,27 +393,26 @@ Let `U, V ⊆ X` be disjoint open subspaces, let `Z₁, Z₂ ⊆ X` be closed su
 `b : X' ⟶ X` be the blowup of `X` in `Z₁ ∩ Z₂`.  Then the closure of the points of `b⁻¹(U)` in
 `|X'|` is open. -/
 theorem isOpen_closure_subspacePointSet_preimage_of_isBlowupAlong_inf
-    {X X' : AlgebraicSpaces B S hS} (Z₁ Z₂ : ClosedSubspaces B S hS X.obj)
-    (hfp : IsFinitePresentation B S hS (Z₁.val ⊓ Z₂.val).ι) {b : X' ⟶ X}
-    (hb : IsBlowupAlong B S hS
-        ⟨Z₁.val ⊓ Z₂.val, inf_isClosedSubspace B S hS X.obj X.property Z₁ Z₂⟩ b)
-    (U V : OpenSubspaces B S hS X.obj)
-    (hU : subspacePointSet B S hS X.obj Z₁.val = (subspacePointSet B S hS X.obj U.val)ᶜ)
-    (hV : subspacePointSet B S hS X.obj Z₂.val = (subspacePointSet B S hS X.obj V.val)ᶜ)
-    (hUV : Disjoint (subspacePointSet B S hS X.obj U.val) (subspacePointSet B S hS X.obj V.val)) :
-    IsOpen (closure (subspacePointSet B S hS X'.obj (U.val.preimage b.hom))) := by
-  have hcov : subspacePointSet B S hS X.obj Z₁.val ∪ subspacePointSet B S hS X.obj Z₂.val =
+    {X X' : AlgebraicSpaces B S hS} (Z₁ Z₂ : ClosedSubspaces B S hS X.1)
+    (hfp : IsFinitePresentation B S hS (Z₁.1 ⊓ Z₂.1).ι) {b : X' ⟶ X}
+    (hb : IsBlowupAlong B S hS ⟨Z₁.1 ⊓ Z₂.1, inf_isClosedSubspace B S hS X.1 X.2 Z₁ Z₂⟩ b)
+    (U V : OpenSubspaces B S hS X.1)
+    (hU : subspacePointSet B S hS X.1 Z₁.1 = (subspacePointSet B S hS X.1 U.1)ᶜ)
+    (hV : subspacePointSet B S hS X.1 Z₂.1 = (subspacePointSet B S hS X.1 V.1)ᶜ)
+    (hUV : Disjoint (subspacePointSet B S hS X.1 U.1) (subspacePointSet B S hS X.1 V.1)) :
+    IsOpen (closure (subspacePointSet B S hS X'.1 (U.1.preimage b.hom))) := by
+  have hcov : subspacePointSet B S hS X.1 Z₁.1 ∪ subspacePointSet B S hS X.1 Z₂.1 =
       Set.univ := by
     rw [hU, hV, ← Set.compl_inter, hUV.inter_eq, Set.compl_empty]
-  have hpts : subspacePointSet B S hS X.obj (Z₁.val ⊓ Z₂.val) =
-      (subspacePointSet B S hS X.obj (openSubspaceUnion B S hS X U V).val)ᶜ := by
+  have hpts : subspacePointSet B S hS X.1 (Z₁.1 ⊓ Z₂.1) =
+      (subspacePointSet B S hS X.1 (openSubspaceUnion B S hS X U V).1)ᶜ := by
     rw [subspacePointSet_inf, hU, hV, subspacePointSet_openSubspaceUnion, Set.compl_union]
-  have hdense : Dense (subspacePointSet B S hS X'.obj (U.val.preimage b.hom) ∪
-      subspacePointSet B S hS X'.obj (V.val.preimage b.hom)) := by
+  have hdense : Dense (subspacePointSet B S hS X'.1 (U.1.preimage b.hom) ∪
+      subspacePointSet B S hS X'.1 (V.1.preimage b.hom)) := by
     rw [← subspacePointSet_preimage_openSubspaceUnion B S hS U V b]
     exact dense_subspacePointSet_preimage_of_isBlowupAlong (openSubspaceUnion B S hS X U V)
-      ⟨Z₁.val ⊓ Z₂.val, inf_isClosedSubspace B S hS X.obj X.property Z₁ Z₂⟩ hb hpts
-  let P := presentationOfIsAlgebraicSpace B S hS X.obj X.property
+      ⟨Z₁.1 ⊓ Z₂.1, inf_isClosedSubspace B S hS X.1 X.2 Z₁ Z₂⟩ hb hpts
+  let P := presentationOfIsAlgebraicSpace B S hS X.1 X.2
   let a : schemeSpace P.U ⟶ X := ObjectProperty.homMk P.toSpace
   have ha : IsEtale B S hS a.hom := (isEtale_iff_presheaf_of_yoneda B S hS P.toSpace).2 P.etale
   have haS : IsSurjective B S hS a.hom :=
@@ -425,31 +421,31 @@ theorem isOpen_closure_subspacePointSet_preimage_of_isBlowupAlong_inf
   have hr : IsEtale B S hS (pullback.snd a b).hom :=
     isEtale_of_isPullback B S hS _ _ a b sq ha
   have hrS : IsSurjective B S hS (pullback.snd a b).hom := isSurjective_of_isPullback B S hS sq haS
-  have hro := isOpenMap_pointsMap_of_isEtale B S hS (pullback.snd a b).hom (pullback a b).property
-    X'.property hr
+  have hro := isOpenMap_pointsMap_of_isEtale B S hS (pullback.snd a b).hom (pullback a b).2
+    X'.2 hr
   have hrc := continuous_pointsMap B S hS (pullback.snd a b).hom
   have hw : (pullback.snd a b).hom ≫ b.hom = (pullback.fst a b).hom ≫ a.hom :=
     congrArg (fun m => m.hom) sq.w.symm
-  have hpre : ∀ O : OpenSubspaces B S hS X.obj,
+  have hpre : ∀ O : OpenSubspaces B S hS X.1,
       pointsMap B S hS _ (pullback.snd a b).hom ⁻¹'
-          subspacePointSet B S hS X'.obj (O.val.preimage b.hom) =
-        pointsMap B S hS _ (pullback.fst a b ≫ a).hom ⁻¹' subspacePointSet B S hS X.obj O.val := by
+          subspacePointSet B S hS X'.1 (O.1.preimage b.hom) =
+        pointsMap B S hS _ (pullback.fst a b ≫ a).hom ⁻¹' subspacePointSet B S hS X.1 O.1 := by
     intro O
     ext w
     rw [Set.mem_preimage, subspacePointSet_preimage, Set.mem_preimage, Set.mem_preimage,
       ← pointsMap_comp_apply, hw]
     rfl
   obtain ⟨G₁, G₂, hG₁, hG₂, hGd, hGc, hGU, hGV⟩ := exists_open_partition_of_isPullback Z₁ Z₂ hfp hb
-    hcov (subspacePointSet B S hS X.obj U.val) (subspacePointSet B S hS X.obj V.val)
-    (isOpen_range_pointsMap_of_isOpenImmersion B S hS U.val.ι U.property.2)
-    (isOpen_range_pointsMap_of_isOpenImmersion B S hS V.val.ι V.property.2)
+    hcov (subspacePointSet B S hS X.1 U.1) (subspacePointSet B S hS X.1 V.1)
+    (isOpen_range_pointsMap_of_isOpenImmersion B S hS U.1.ι U.2.2)
+    (isOpen_range_pointsMap_of_isOpenImmersion B S hS V.1.ι V.2.2)
     (by rw [hU]; exact disjoint_compl_right) (by rw [hV]; exact disjoint_compl_right) P.U ha sq
   rw [← hpre U] at hGU
   rw [← hpre V] at hGV
   set A := pointsMap B S hS _ (pullback.snd a b).hom ⁻¹'
-    subspacePointSet B S hS X'.obj (U.val.preimage b.hom) with hA
+    subspacePointSet B S hS X'.1 (U.1.preimage b.hom) with hA
   set A' := pointsMap B S hS _ (pullback.snd a b).hom ⁻¹'
-    subspacePointSet B S hS X'.obj (V.val.preimage b.hom) with hA'
+    subspacePointSet B S hS X'.1 (V.1.preimage b.hom) with hA'
   have hdense' : Dense (A ∪ A') := by
     rw [hA, hA', ← Set.preimage_union]
     exact hdense.preimage hro
@@ -462,9 +458,9 @@ theorem isOpen_closure_subspacePointSet_preimage_of_isBlowupAlong_inf
       rw [← closure_union, hdense'.closure_eq]; trivial
     exact hx'.resolve_right fun hx'' => Set.disjoint_left.1 hGd hx (closure_minimal hGV hG₂c hx'')
   have hT : pointsMap B S hS _ (pullback.snd a b).hom ⁻¹'
-      closure (subspacePointSet B S hS X'.obj (U.val.preimage b.hom)) = G₁ := by
+      closure (subspacePointSet B S hS X'.1 (U.1.preimage b.hom)) = G₁ := by
     rw [hro.preimage_closure_eq_closure_preimage hrc, ← hA, hclA]
-  rw [← Set.image_preimage_eq (closure (subspacePointSet B S hS X'.obj (U.val.preimage b.hom))) hrS,
+  rw [← Set.image_preimage_eq (closure (subspacePointSet B S hS X'.1 (U.1.preimage b.hom))) hrS,
     hT]
   exact hro _ hG₁
 
@@ -517,99 +513,93 @@ from `|U|` and `|Z₂|` disjoint from `|V|`.  Then there is a `U ∪ V`-admissib
 `b : X' ⟶ X` such that `X'` is the disjoint union of two open subspaces `X' = X'₁ ⊔ X'₂` with
 `b⁻¹(U) ⊆ X'₁` and `b⁻¹(V) ⊆ X'₂`. -/
 theorem exists_isAdmissibleBlowup_disjoint_openSubspace_decomposition_of_closedSubspaces
-    {X : AlgebraicSpaces B S hS} (U V : OpenSubspaces B S hS X.obj)
-    (Z₁ Z₂ : ClosedSubspaces B S hS X.obj) (hfp₁ : IsFinitePresentation B S hS Z₁.val.ι)
-    (hfp₂ : IsFinitePresentation B S hS Z₂.val.ι)
-    (hcov : subspacePointSet B S hS X.obj Z₁.val ∪ subspacePointSet B S hS X.obj Z₂.val = Set.univ)
-    (hU : Disjoint (subspacePointSet B S hS X.obj U.val) (subspacePointSet B S hS X.obj Z₁.val))
-    (hV : Disjoint (subspacePointSet B S hS X.obj V.val) (subspacePointSet B S hS X.obj Z₂.val)) :
-    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (X'₁ X'₂ : OpenSubspaces B S hS X'.obj),
+    {X : AlgebraicSpaces B S hS} (U V : OpenSubspaces B S hS X.1)
+    (Z₁ Z₂ : ClosedSubspaces B S hS X.1) (hfp₁ : IsFinitePresentation B S hS Z₁.1.ι)
+    (hfp₂ : IsFinitePresentation B S hS Z₂.1.ι)
+    (hcov : subspacePointSet B S hS X.1 Z₁.1 ∪ subspacePointSet B S hS X.1 Z₂.1 = Set.univ)
+    (hU : Disjoint (subspacePointSet B S hS X.1 U.1) (subspacePointSet B S hS X.1 Z₁.1))
+    (hV : Disjoint (subspacePointSet B S hS X.1 V.1) (subspacePointSet B S hS X.1 Z₂.1)) :
+    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (X'₁ X'₂ : OpenSubspaces B S hS X'.1),
       IsAdmissibleBlowup B S hS (openSubspaceUnion B S hS X U V) b ∧
-        IsClosedSubspace B S hS X'₁.val ∧ IsClosedSubspace B S hS X'₂.val ∧
-          Disjoint (subspacePointSet B S hS X'.obj X'₁.val)
-            (subspacePointSet B S hS X'.obj X'₂.val) ∧
-            subspacePointSet B S hS X'.obj X'₁.val ∪ subspacePointSet B S hS X'.obj X'₂.val
+        IsClosedSubspace B S hS X'₁.1 ∧ IsClosedSubspace B S hS X'₂.1 ∧
+          Disjoint (subspacePointSet B S hS X'.1 X'₁.1)
+            (subspacePointSet B S hS X'.1 X'₂.1) ∧
+            subspacePointSet B S hS X'.1 X'₁.1 ∪ subspacePointSet B S hS X'.1 X'₂.1
                 = Set.univ ∧
-              (X'₁.val ⊔ X'₂.val).sheafify (BigFppfOver.topology B S hS) = ⊤ ∧
-                X'₁.val ⊓ X'₂.val
-                    = (⊥ : Subfunctor X'.obj).sheafify (BigFppfOver.topology B S hS) ∧
-                  U.val.preimage b.hom ≤ X'₁.val ∧ V.val.preimage b.hom ≤ X'₂.val := by
-  let Z : ClosedSubspaces B S hS X.obj := ⟨Z₁.val ⊓ Z₂.val,
-      inf_isClosedSubspace B S hS X.obj X.property Z₁ Z₂⟩
-  have hZfp : IsFinitePresentation B S hS Z.val.ι :=
-    isFinitePresentation_inf B S hS X.property Z₁.val Z₂.val Z₁.property Z₂.property Z.property
-      hfp₁ hfp₂
-  have hZdisj : Disjoint (subspacePointSet B S hS X.obj (openSubspaceUnion B S hS X U V).val)
-      (subspacePointSet B S hS X.obj Z.val) := by
+              (X'₁.1 ⊔ X'₂.1).sheafify (BigFppfOver.topology B S hS) = ⊤ ∧
+                X'₁.1 ⊓ X'₂.1
+                    = (⊥ : Subfunctor X'.1).sheafify (BigFppfOver.topology B S hS) ∧
+                  U.1.preimage b.hom ≤ X'₁.1 ∧ V.1.preimage b.hom ≤ X'₂.1 := by
+  let Z : ClosedSubspaces B S hS X.1 := ⟨Z₁.1 ⊓ Z₂.1, inf_isClosedSubspace B S hS X.1 X.2 Z₁ Z₂⟩
+  have hZfp : IsFinitePresentation B S hS Z.1.ι :=
+    isFinitePresentation_inf B S hS X.2 Z₁.1 Z₂.1 Z₁.2 Z₂.2 Z.2 hfp₁ hfp₂
+  have hZdisj : Disjoint (subspacePointSet B S hS X.1 (openSubspaceUnion B S hS X U V).1)
+      (subspacePointSet B S hS X.1 Z.1) := by
     rw [subspacePointSet_openSubspaceUnion, subspacePointSet_inf]
     exact Disjoint.union_left (hU.mono_right Set.inter_subset_left)
       (hV.mono_right Set.inter_subset_right)
-  let O₁ : OpenSubspaces B S hS X.obj :=
-    ⟨openComplement B S hS Z₁.val,
-        isOpenSubspace_openComplement B S hS X.property Z₁.val Z₁.property⟩
-  let O₂ : OpenSubspaces B S hS X.obj :=
-    ⟨openComplement B S hS Z₂.val,
-        isOpenSubspace_openComplement B S hS X.property Z₂.val Z₂.property⟩
-  have hO₁ : subspacePointSet B S hS X.obj O₁.val = (subspacePointSet B S hS X.obj Z₁.val)ᶜ :=
-    range_pointsMap_ι_openComplement B S hS Z₁.val
-  have hO₂ : subspacePointSet B S hS X.obj O₂.val = (subspacePointSet B S hS X.obj Z₂.val)ᶜ :=
-    range_pointsMap_ι_openComplement B S hS Z₂.val
-  have hO₁₂ : Disjoint (subspacePointSet B S hS X.obj O₁.val) (subspacePointSet B S hS X.obj
-      O₂.val) := by
+  let O₁ : OpenSubspaces B S hS X.1 :=
+    ⟨openComplement B S hS Z₁.1, isOpenSubspace_openComplement B S hS X.2 Z₁.1 Z₁.2⟩
+  let O₂ : OpenSubspaces B S hS X.1 :=
+    ⟨openComplement B S hS Z₂.1, isOpenSubspace_openComplement B S hS X.2 Z₂.1 Z₂.2⟩
+  have hO₁ : subspacePointSet B S hS X.1 O₁.1 = (subspacePointSet B S hS X.1 Z₁.1)ᶜ :=
+    range_pointsMap_ι_openComplement B S hS Z₁.1
+  have hO₂ : subspacePointSet B S hS X.1 O₂.1 = (subspacePointSet B S hS X.1 Z₂.1)ᶜ :=
+    range_pointsMap_ι_openComplement B S hS Z₂.1
+  have hO₁₂ : Disjoint (subspacePointSet B S hS X.1 O₁.1) (subspacePointSet B S hS X.1 O₂.1) := by
     rw [hO₁, hO₂, Set.disjoint_compl_left_iff_subset]
     exact fun x hx => (hcov.ge (Set.mem_univ x)).resolve_right hx
   obtain ⟨X', b, hb⟩ := exists_isBlowupAlong_of_isFinitePresentation Z hZfp
-  set T := closure (subspacePointSet B S hS X'.obj (O₁.val.preimage b.hom)) with hT
+  set T := closure (subspacePointSet B S hS X'.1 (O₁.1.preimage b.hom)) with hT
   have hTo : IsOpen T :=
     isOpen_closure_subspacePointSet_preimage_of_isBlowupAlong_inf Z₁ Z₂ hZfp hb O₁ O₂
       (by rw [hO₁, compl_compl]) (by rw [hO₂, compl_compl]) hO₁₂
   have hTc : IsClosed T := isClosed_closure
-  have hopen₁ : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS X'.obj T) :=
-    isOpenSubspace_openSubspaceOfPoints B S hS X'.property _ hTo
-  have hopen₂ : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS X'.obj Tᶜ) :=
-    isOpenSubspace_openSubspaceOfPoints B S hS X'.property _ hTc.isOpen_compl
-  have hpts₁ : subspacePointSet B S hS X'.obj (openSubspaceOfPoints B S hS X'.obj T) = T :=
+  have hopen₁ : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS X'.1 T) :=
+    isOpenSubspace_openSubspaceOfPoints B S hS X'.2 _ hTo
+  have hopen₂ : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS X'.1 Tᶜ) :=
+    isOpenSubspace_openSubspaceOfPoints B S hS X'.2 _ hTc.isOpen_compl
+  have hpts₁ : subspacePointSet B S hS X'.1 (openSubspaceOfPoints B S hS X'.1 T) = T :=
     range_pointsMap_ι_openSubspaceOfPoints B S hS _
-  have hpts₂ : subspacePointSet B S hS X'.obj (openSubspaceOfPoints B S hS X'.obj Tᶜ) = Tᶜ :=
+  have hpts₂ : subspacePointSet B S hS X'.1 (openSubspaceOfPoints B S hS X'.1 Tᶜ) = Tᶜ :=
     range_pointsMap_ι_openSubspaceOfPoints B S hS _
   have hadm : IsAdmissibleBlowup B S hS (openSubspaceUnion B S hS X U V) b :=
     isAdmissibleBlowup_of_isBlowupAlong hZfp hZdisj hb
-  have hdisj : Disjoint (subspacePointSet B S hS X'.obj (openSubspaceOfPoints B S hS X'.obj T))
-      (subspacePointSet B S hS X'.obj (openSubspaceOfPoints B S hS X'.obj Tᶜ)) := by
+  have hdisj : Disjoint (subspacePointSet B S hS X'.1 (openSubspaceOfPoints B S hS X'.1 T))
+      (subspacePointSet B S hS X'.1 (openSubspaceOfPoints B S hS X'.1 Tᶜ)) := by
     rw [hpts₁, hpts₂]
     exact disjoint_compl_right
-  have hcover : subspacePointSet B S hS X'.obj (openSubspaceOfPoints B S hS X'.obj T)
-      ∪ subspacePointSet B S hS X'.obj (openSubspaceOfPoints B S hS X'.obj Tᶜ) = Set.univ := by
+  have hcover : subspacePointSet B S hS X'.1 (openSubspaceOfPoints B S hS X'.1 T)
+      ∪ subspacePointSet B S hS X'.1 (openSubspaceOfPoints B S hS X'.1 Tᶜ) = Set.univ := by
     rw [hpts₁, hpts₂, Set.union_compl_self]
-  have hsup : (openSubspaceOfPoints B S hS X'.obj T ⊔
-      openSubspaceOfPoints B S hS X'.obj Tᶜ).sheafify
+  have hsup : (openSubspaceOfPoints B S hS X'.1 T ⊔ openSubspaceOfPoints B S hS X'.1 Tᶜ).sheafify
       (BigFppfOver.topology B S hS) = ⊤ := by
     rw [sup_comm]
     exact sheafify_sup_openSubspaceOfPoints_eq_top B S hS _ hTo hTc
-  have hinf : openSubspaceOfPoints B S hS X'.obj T ⊓ openSubspaceOfPoints B S hS X'.obj Tᶜ
-      = (⊥ : Subfunctor X'.obj).sheafify (BigFppfOver.topology B S hS) := by
+  have hinf : openSubspaceOfPoints B S hS X'.1 T ⊓ openSubspaceOfPoints B S hS X'.1 Tᶜ
+      = (⊥ : Subfunctor X'.1).sheafify (BigFppfOver.topology B S hS) := by
     rw [inf_comm]
     exact inf_openSubspaceOfPoints_eq_sheafify_bot B S hS _
-  have hsub₁ : subspacePointSet B S hS X'.obj (U.val.preimage b.hom)
-      ⊆ subspacePointSet B S hS X'.obj (openSubspaceOfPoints B S hS X'.obj T) := by
+  have hsub₁ : subspacePointSet B S hS X'.1 (U.1.preimage b.hom)
+      ⊆ subspacePointSet B S hS X'.1 (openSubspaceOfPoints B S hS X'.1 T) := by
     rw [hpts₁]
     refine subset_trans ?_ subset_closure
     rw [subspacePointSet_preimage, subspacePointSet_preimage, hO₁]
     exact Set.preimage_mono fun x hx => Set.disjoint_left.1 hU hx
-  have hsub₂ : subspacePointSet B S hS X'.obj (V.val.preimage b.hom)
-      ⊆ subspacePointSet B S hS X'.obj (openSubspaceOfPoints B S hS X'.obj Tᶜ) := by
+  have hsub₂ : subspacePointSet B S hS X'.1 (V.1.preimage b.hom)
+      ⊆ subspacePointSet B S hS X'.1 (openSubspaceOfPoints B S hS X'.1 Tᶜ) := by
     rw [hpts₂]
     refine subset_trans ?_ (Set.subset_compl_iff_disjoint_left.mpr
-      (Disjoint.closure_left (t := subspacePointSet B S hS X'.obj (O₂.val.preimage b.hom)) ?_ ?_))
+      (Disjoint.closure_left (t := subspacePointSet B S hS X'.1 (O₂.1.preimage b.hom)) ?_ ?_))
     · rw [subspacePointSet_preimage, subspacePointSet_preimage, hO₂]
       exact Set.preimage_mono fun x hx => Set.disjoint_left.1 hV hx
     · rw [subspacePointSet_preimage, subspacePointSet_preimage]
-      exact hO₁₂.preimage (pointsMap B S hS X'.obj b.hom)
-    · exact isOpen_range_pointsMap_of_isOpenImmersion B S hS (O₂.val.preimage b.hom).ι
-        (isOpenSubspace_preimage B S hS b.hom O₂.val X.property X'.property O₂.property).2
+      exact hO₁₂.preimage (pointsMap B S hS X'.1 b.hom)
+    · exact isOpen_range_pointsMap_of_isOpenImmersion B S hS (O₂.1.preimage b.hom).ι
+        (isOpenSubspace_preimage B S hS b.hom O₂.1 X.2 X'.2 O₂.2).2
   exact ⟨X', b, ⟨_, hopen₁⟩, ⟨_, hopen₂⟩, hadm,
-    isClosedSubspace_openSubspaceOfPoints B S hS X'.property _ hTo hTc,
-    isClosedSubspace_openSubspaceOfPoints B S hS X'.property _ hTc.isOpen_compl hTo.isClosed_compl,
+    isClosedSubspace_openSubspaceOfPoints B S hS X'.2 _ hTo hTc,
+    isClosedSubspace_openSubspaceOfPoints B S hS X'.2 _ hTc.isOpen_compl hTo.isClosed_compl,
     hdisj, hcover, hsup, hinf, le_of_range_pointsMap_ι_subset B S hS hopen₁ hsub₁,
     le_of_range_pointsMap_ι_subset B S hS hopen₂ hsub₂⟩
 

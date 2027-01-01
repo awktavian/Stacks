@@ -33,8 +33,6 @@ the structure morphism is the `k`-structure of `Hom_{𝒪_X}(Ω_{X/k}, 𝒪_X)` 
 * [Stacks Project, Tag 0E41](https://stacks.math.columbia.edu/tag/0E41)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.derivationAddCommGroupModules
-
 @[expose] public noncomputable section
 
 open CategoryTheory Stacks.Cohomology.SiteModules
@@ -52,8 +50,7 @@ variable {C : Type*} [Category C] {R₀ R : Cᵒᵖ ⥤ CommRingCat.{w}} (φ : R
 /-- **Multiplication of a derivation by a family of sections compatible with restriction**:
 `(a • D)(x) = a_U · D(x)` for `x` a section over `U`. -/
 def derivationSectionSmul (a : ∀ U, R.obj U) (ha : ∀ {U V : Cᵒᵖ} (g : U ⟶ V), R.map g (a U) = a V)
-    (D : PresheafOfModulesOfCommRing.Derivation' M φ) :
-    PresheafOfModulesOfCommRing.Derivation' M φ where
+    (D : M.Derivation' φ) : M.Derivation' φ where
   d {U} :=
     (DistribSMul.toAddMonoidHom (M.obj U) (a U : (R ⋙ forget₂ CommRingCat RingCat).obj U)).comp D.d
   d_mul {U} x y := by
@@ -75,8 +72,7 @@ def derivationSectionSmul (a : ∀ U, R.obj U) (ha : ∀ {U V : Cᵒᵖ} (g : U 
 
 /-- The derivation `a • D` sends a section `x` over `U` to `a_U • D(x)`. -/
 theorem derivationSectionSmul_d (a : ∀ U, R.obj U)
-    (ha : ∀ {U V : Cᵒᵖ} (g : U ⟶ V), R.map g (a U) = a V)
-    (D : PresheafOfModulesOfCommRing.Derivation' M φ) {U : Cᵒᵖ}
+    (ha : ∀ {U V : Cᵒᵖ} (g : U ⟶ V), R.map g (a U) = a V) (D : M.Derivation' φ) {U : Cᵒᵖ}
     (x : R.obj U) :
     (derivationSectionSmul φ M a ha D).d x =
       (a U : (R ⋙ forget₂ CommRingCat RingCat).obj U) • D.d x :=
@@ -89,38 +85,27 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- The sections of the structure ring sheaf of an algebraic space commute, in the shape the
 global-section constructions of `Stacks.Cohomology.SiteModules` take as a hypothesis. -/
-theorem structureRingSheaf_isMulCommutative (X : AlgebraicSpaces B S hS)
-    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
+instance structureRingSheaf_isMulCommutative (X : AlgebraicSpaces B S hS)
+    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
     IsMulCommutative ((structureRingSheaf B S hS X).obj.obj U) :=
-  RingedSite.ringSheafSectionsIsMulCommutative (smallEtaleRingedSite B S hS X.obj X.property) U
-
-attribute [local instance] AlgebraicGeometry.Space.structureRingSheaf_isMulCommutative
+  RingedSite.ringSheafSectionsIsMulCommutative (smallEtaleRingedSite B S hS X.1 X.2) U
 
 /-- The ring `Γ(X, 𝒪_X)` of global functions of an algebraic space is commutative. -/
-@[instance_reducible]
-def structureGlobalSectionCommRing (X : AlgebraicSpaces B S hS) :
+instance structureGlobalSectionCommRing (X : AlgebraicSpaces B S hS) :
     CommRing (GlobalSectionRing (structureRingSheaf B S hS X)) :=
   inferInstance
 
-attribute [local instance] AlgebraicGeometry.Space.structureGlobalSectionCommRing
-
 /-- The `𝒪_X`-modules form a `Γ(X, 𝒪_X)`-linear category. -/
-@[instance_reducible]
-def modulesGlobalSectionLinear (X : AlgebraicSpaces B S hS) :
-    Linear (GlobalSectionRing (structureRingSheaf B S hS X)) (Modules.{u, u} B S hS X.obj
-        X.property) :=
+instance modulesGlobalSectionLinear (X : AlgebraicSpaces B S hS) :
+    Linear (GlobalSectionRing (structureRingSheaf B S hS X)) (Modules.{u, u} B S hS X.1 X.2) :=
   linearSheafOfModules (structureRingSheaf B S hS X)
-
-attribute [local instance] AlgebraicGeometry.Space.modulesGlobalSectionLinear
 
 /-- **The derivations of `𝒪_X` are a module over the global functions**: a global function `a`
 acts by `(a • D)(x) = a|_U · D(x)` on a section `x` over an étale chart `U`. -/
-@[instance_reducible]
-def derivationGlobalSectionModule (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property) :
+instance derivationGlobalSectionModule (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) :
     Module (GlobalSectionRing (structureRingSheaf B S hS X))
-      (PresheafOfModulesOfCommRing.Derivation' F.val
-        (structureSharpInverseImage B S hS f).hom) where
-  smul a D := derivationSectionSmul _ F.val (fun U => a.val U) (fun g => a.property g) D
+      (F.val.Derivation' (structureSharpInverseImage B S hS f).hom) where
+  smul a D := derivationSectionSmul _ F.val (fun U => a.1 U) (fun g => a.2 g) D
   one_smul D := by
     ext U x
     exact one_smul _ _
@@ -140,25 +125,21 @@ def derivationGlobalSectionModule (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj
     ext U x
     exact zero_smul _ _
 
-attribute [local instance] AlgebraicGeometry.Space.derivationGlobalSectionModule
-
 /-- A global function acts on the values of a derivation by multiplication by its
 restriction. -/
-theorem derivationGlobalSectionModule_smul_d (f : X ⟶
-    Y) (F : Modules.{u, u} B S hS X.obj X.property)
+theorem derivationGlobalSectionModule_smul_d (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (a : GlobalSectionRing (structureRingSheaf B S hS X))
-    (D : PresheafOfModulesOfCommRing.Derivation' F.val (structureSharpInverseImage B S hS f).hom)
-    {U} (x : (structureRingSheaf B S hS X).obj.obj U) :
+    (D : F.val.Derivation' (structureSharpInverseImage B S hS f).hom) {U}
+    (x : (structureRingSheaf B S hS X).obj.obj U) :
     (a • D).d x = (globalSmul _ a F).val.app U (D.d x) :=
   rfl
 
 /-- **The universal property of `Ω_{X/Y}` is `Γ(X, 𝒪_X)`-linear.**  Postcomposition with the
 universal derivation `d_{X/Y}` of Stacks 04CT is an isomorphism of `Γ(X, 𝒪_X)`-modules
 `Hom_{𝒪_X}(Ω_{X/Y}, F) ≅ Der_Y(𝒪_X, F)`. -/
-def differentialsHomGlobalSectionLinearEquiv (f : X ⟶
-    Y) (F : Modules.{u, u} B S hS X.obj X.property) :
+def differentialsHomGlobalSectionLinearEquiv (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) :
     (sheafOfDifferentials B S hS f ⟶ F) ≃ₗ[GlobalSectionRing (structureRingSheaf B S hS X)]
-      PresheafOfModulesOfCommRing.Derivation' F.val (structureSharpInverseImage B S hS f).hom :=
+      F.val.Derivation' (structureSharpInverseImage B S hS f).hom :=
   { differentialsHomAddEquiv B S hS f F with
     map_smul' := fun a g => by
       ext U x
@@ -167,7 +148,7 @@ def differentialsHomGlobalSectionLinearEquiv (f : X ⟶
 /-- `differentialsHomGlobalSectionLinearEquiv` sends `g : Ω_{X/Y} ⟶ F` to the composite of the
 universal derivation with `g`. -/
 theorem differentialsHomGlobalSectionLinearEquiv_apply (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.obj X.property) (g : sheafOfDifferentials B S hS f ⟶ F) :
+    (F : Modules.{u, u} B S hS X.1 X.2) (g : sheafOfDifferentials B S hS f ⟶ F) :
     differentialsHomGlobalSectionLinearEquiv B S hS f F g =
       (universalDerivation B S hS f).postcomp g.val :=
   rfl
@@ -179,25 +160,24 @@ variable {R : Type*} [CommRing R] (ψ : R →+* GlobalSectionRing (structureRing
 /-- The `R`-linear structure on the `𝒪_X`-modules induced by a ring homomorphism
 `ψ : R →+* Γ(X, 𝒪_X)`: `r` acts as multiplication by the global function `ψ r`. -/
 @[instance_reducible]
-def modulesLinearOfRingHom : Linear R (Modules.{u, u} B S hS X.obj X.property) :=
-  Linear.ofRingHom (D := Modules.{u, u} B S hS X.obj X.property) ψ
+def modulesLinearOfRingHom : Linear R (Modules.{u, u} B S hS X.1 X.2) :=
+  Linear.ofRingHom (D := Modules.{u, u} B S hS X.1 X.2) ψ
 
 /-- The `R`-module of derivations of `𝒪_X`, for a ring homomorphism `ψ : R →+* Γ(X, 𝒪_X)`:
 `r` acts as the global function `ψ r`. -/
 @[instance_reducible]
-def derivationModuleOfRingHom (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property) :
-    Module R
-      (PresheafOfModulesOfCommRing.Derivation' F.val (structureSharpInverseImage B S hS f).hom) :=
+def derivationModuleOfRingHom (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) :
+    Module R (F.val.Derivation' (structureSharpInverseImage B S hS f).hom) :=
   Module.compHom _ ψ
 
 /-- **The universal property of `Ω_{X/Y}` is `R`-linear**, for the `R`-linear structure on
 `𝒪_X`-modules and the `R`-module of derivations induced by `ψ : R →+* Γ(X, 𝒪_X)`. -/
-def differentialsHomLinearEquiv (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property) :
+def differentialsHomLinearEquiv (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) :
     letI := (modulesLinearOfRingHom B S hS ψ).homModule
       (sheafOfDifferentials B S hS f) F
     letI := derivationModuleOfRingHom B S hS ψ f F
     (sheafOfDifferentials B S hS f ⟶ F) ≃ₗ[R]
-      PresheafOfModulesOfCommRing.Derivation' F.val (structureSharpInverseImage B S hS f).hom :=
+      F.val.Derivation' (structureSharpInverseImage B S hS f).hom :=
   letI := (modulesLinearOfRingHom B S hS ψ).homModule
     (sheafOfDifferentials B S hS f) F
   letI := derivationModuleOfRingHom B S hS ψ f F
@@ -207,7 +187,7 @@ def differentialsHomLinearEquiv (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X
 
 /-- `differentialsHomLinearEquiv` sends `g : Ω_{X/Y} ⟶ F` to the composite of the universal
 derivation with `g`. -/
-theorem differentialsHomLinearEquiv_apply (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+theorem differentialsHomLinearEquiv_apply (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (g : sheafOfDifferentials B S hS f ⟶ F) :
     differentialsHomLinearEquiv B S hS ψ f F g =
       (universalDerivation B S hS f).postcomp g.val :=

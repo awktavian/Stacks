@@ -43,17 +43,6 @@ step.
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance]
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -64,6 +53,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance]
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
@@ -148,54 +139,52 @@ theorem exists_finite_affine_isPerfect_derivedPullback
   obtain ⟨F, hF, ⟨eF⟩⟩ := h
   let t := idEtaleChart B S hS T
   obtain ⟨Sp, hSp, hmod⟩ := hF t
-  obtain ⟨ι, hι, V, f, haff, hle, hmem⟩ := SmallEtale.exists_finite_affine_refinement B S hS X.obj t
+  obtain ⟨ι, hι, V, f, haff, hle, hmem⟩ := SmallEtale.exists_finite_affine_refinement B S hS X.1 t
     (inferInstanceAs (IsAffine (Spec (CommRingCat.of A)))) (Sieve.generate Sp) hSp
-  have hloc : ∀ i, (smallEtaleRingedSite B S hS X.obj
-      X.property).HasStrictlyPerfectQuasiIso F (V i) := by
+  have hloc : ∀ i, (smallEtaleRingedSite B S hS X.1 X.2).HasStrictlyPerfectQuasiIso F (V i) := by
     intro i
     obtain ⟨W, a, s, hs, -⟩ := hle _ (Sieve.ofArrows_mk V f i)
     exact RingedSite.hasStrictlyPerfectQuasiIso_of_hom _ F a (hmod s hs)
   choose A' instA' hA' p' e using fun i => exists_iso_mk_spec B S hS
-    ((SmallEtale.toOver B S hS X.obj).obj (V i)) (haff i)
+    ((SmallEtale.toOver B S hS X.1).obj (V i)) (haff i)
   let g' : ∀ i, BigFppfOver.mk B S hS (hA' i) (p' i) ⟶ T := fun i =>
-    (e i).some.inv ≫ (SmallEtale.toOver B S hS X.obj).map (f i)
-  have h1 : ∀ i, yoneda.map (g' i) = yoneda.map (e i).some.inv ≫ (V i).obj.hom := fun i => by
+    (e i).some.inv ≫ (SmallEtale.toOver B S hS X.1).map (f i)
+  have h1 : ∀ i, yoneda.map (g' i) = yoneda.map (e i).some.inv ≫ (V i).1.hom := fun i => by
     rw [← CostructuredArrow.w (f i).hom]
-    simp only [g']
+    simp [g', t, idEtaleChart]
     rfl
   have hφ : ∀ i, IsEtale B S hS (yoneda.map (g' i)) := fun i => by
     rw [h1]
     exact isEtale_yoneda_map_comp B S hS _ _ inferInstance
-      (isEtale_of_presheaf_etale B S hS (V i).property)
+      (isEtale_of_presheaf_etale B S hS (V i).2)
   have hflat : ∀ i, Flat ((BigFppfOver.toScheme B S hS).map (g' i)) := fun i => by
-    have : Etale ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map (f i))) :=
+    have : Etale ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map (f i))) :=
       etale_of_comp_etale_chart B S hS (V i).property t.property (CostructuredArrow.w (f i).hom)
     change Flat ((BigFppfOver.toScheme B S hS).map
-      ((e i).some.inv ≫ (SmallEtale.toOver B S hS X.obj).map (f i)))
+      ((e i).some.inv ≫ (SmallEtale.toOver B S hS X.1).map (f i)))
     rw [Functor.map_comp]
     infer_instance
   have h2 : ∀ i, (BigFppfOver.toScheme B S hS).map (e i).some.hom ≫
       (BigFppfOver.toScheme B S hS).map (g' i) =
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map
-            (f i)) := fun i => by
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map (f i)) := fun i => by
     rw [← Functor.map_comp]
     exact congrArg (BigFppfOver.toScheme B S hS).map (Iso.hom_inv_id_assoc (e i).some _)
   refine ⟨ι, hι, A', instA', fun i => (BigFppfOver.toScheme B S hS).map (g' i), hflat, ?_, ?_⟩
   · intro x
     obtain ⟨W, k, ⟨Y, a, _, ⟨i⟩, rfl⟩, y, hy⟩ :=
-      (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.obj _).1 hmem x
+      (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.1 _).1 hmem x
     refine ⟨i, ((BigFppfOver.toScheme B S hS).map (e i).some.hom).base
-      (((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map a)).base y), ?_⟩
+      (((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map a)).base y), ?_⟩
     rw [← hy]
-    have h3 : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map a) ≫
+    have h3 : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map a) ≫
         (BigFppfOver.toScheme B S hS).map (e i).some.hom ≫
           (BigFppfOver.toScheme B S hS).map (g' i) =
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map (a ≫ f i)) := by
-      rw [h2, Functor.map_comp (SmallEtale.toOver B S hS X.obj), Functor.map_comp]
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map (a ≫ f i)) := by
+      rw [h2, Functor.map_comp (SmallEtale.toOver B S hS X.1), Functor.map_comp]
       rfl
     exact congrArg (fun φ => φ.base y) h3
   · intro i
-    let V' : SmallEtale B S hS X.obj :=
+    let V' : SmallEtale B S hS X.1 :=
       ⟨CostructuredArrow.mk (yoneda.map (g' i)), presheaf_etale_of_isEtale B S hS (hφ i)⟩
     let k : V' ⟶ V i := ObjectProperty.homMk (CostructuredArrow.homMk (e i).some.inv (h1 i).symm)
     obtain ⟨P, hP, ⟨eP⟩⟩ := exists_isStrictlyPerfect_iso_chartRestriction B S hS F V'

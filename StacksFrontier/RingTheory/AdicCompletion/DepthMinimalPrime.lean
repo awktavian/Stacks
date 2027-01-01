@@ -69,7 +69,7 @@ public theorem isArtinianRing_localizationAtPrime_quotient_of_mem_minimalPrimes
       J.map (algebraMap R (Localization.AtPrime P))) := by
   apply IsLocalRing.quotient_artinian_of_mem_minimalPrimes_of_isLocalRing
   rw [IsLocalization.minimalPrimes_map P.primeCompl]
-  change (IsLocalRing.maximalIdeal (Localization.AtPrime P)).under R ∈ J.minimalPrimes
+  show (IsLocalRing.maximalIdeal (Localization.AtPrime P)).under R ∈ J.minimalPrimes
   rwa [IsLocalization.AtPrime.under_maximalIdeal (Localization.AtPrime P) P]
 
 end Ideal
@@ -89,14 +89,15 @@ public theorem depth_eq_zero_of_isArtinianRing_quotient
   have : Nontrivial (R ⧸ J) := Ideal.Quotient.nontrivial_iff.mpr hJ
   have hnotTop : IsLocalRing.maximalIdeal R • (⊤ : Submodule R (R ⧸ J)) ≠ ⊤ := fun heq =>
     (top_ne_bot : (⊤ : Submodule R (R ⧸ J)) ≠ ⊥)
-      (Submodule.eq_bot_of_le_smul_of_le_jacobson (IsLocalRing.maximalIdeal R) ⊤
-        Module.Finite.fg_top (by rw [heq]) (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge)
+      (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (IsLocalRing.maximalIdeal R) ⊤
+        Module.Finite.fg_top (by rw [heq])
+        (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]))
   have hdimension : ringKrullDim (R ⧸ J) = 0 :=
     ringKrullDimZero_iff_ringKrullDim_eq_zero.mp inferInstance
   have hdepth := Module.depth_le_supportDim R (IsLocalRing.maximalIdeal R) (R ⧸ J) hnotTop
   rw [Module.supportDim_eq_ringKrullDim_quotient_annihilator, Ideal.annihilator_quotient,
     hdimension] at hdepth
-  exact nonpos_iff_eq_zero.mp (WithBot.coe_le_coe.mp hdepth)
+  exact le_zero_iff.mp (WithBot.coe_le_coe.mp hdepth)
 
 /-- **Depth is preserved by adic completion at a minimal prime of the fibre.** Let `R` be
 Noetherian, `I` an ideal, `M` a finite `R`-module, `q` a prime of `R` and `P` a prime of the

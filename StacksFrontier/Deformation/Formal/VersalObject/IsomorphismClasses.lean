@@ -147,25 +147,25 @@ variable {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
 public theorem truncationMap_eq
     {R : CompleteLocalAlgCat.{u, v, w} Λ k}
     (α : (restrictedCoyoneda R).Elements) (n : ℕ)
-    (a b : AdicTruncation.obj R n ⟶ α.obj)
-    (ha : IsTruncationFactorization α.val n a)
-    (hb : IsTruncationFactorization α.val n b) : a = b := by
+    (a b : AdicTruncation.obj R n ⟶ α.1)
+    (ha : IsTruncationFactorization α.2 n a)
+    (hb : IsTruncationFactorization α.2 n b) : a = b := by
   refine ArtinianLocalAlgCat.hom_ext (AlgHom.ext fun x => ?_)
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mkₐ_surjective Λ (AdicTruncation.ideal R n) x
   have h₁ := congrArg (fun f => f r) ha.2.2
   have h₂ := congrArg (fun f => f r) hb.2.2
-  change a.hom (Ideal.Quotient.mkₐ Λ (AdicTruncation.ideal R n) r) = α.val.hom r at h₁
-  change b.hom (Ideal.Quotient.mkₐ Λ (AdicTruncation.ideal R n) r) = α.val.hom r at h₂
+  change a.hom (Ideal.Quotient.mkₐ Λ (AdicTruncation.ideal R n) r) = α.2.hom r at h₁
+  change b.hom (Ideal.Quotient.mkₐ Λ (AdicTruncation.ideal R n) r) = α.2.hom r at h₂
   exact h₁.trans h₂.symm
 
 /-- A truncation factorization of an Artinian point is unique, level and map together. -/
 public theorem truncationFactorization_eq
     {R : CompleteLocalAlgCat.{u, v, w} Λ k}
     (α : (restrictedCoyoneda R).Elements) (n m : ℕ)
-    (a : AdicTruncation.obj R n ⟶ α.obj) (b : AdicTruncation.obj R m ⟶ α.obj)
-    (ha : IsTruncationFactorization α.val n a)
-    (hb : IsTruncationFactorization α.val m b) :
-    (⟨n, a⟩ : Σ l, AdicTruncation.obj R l ⟶ α.obj) = ⟨m, b⟩ := by
+    (a : AdicTruncation.obj R n ⟶ α.1) (b : AdicTruncation.obj R m ⟶ α.1)
+    (ha : IsTruncationFactorization α.2 n a)
+    (hb : IsTruncationFactorization α.2 m b) :
+    (⟨n, a⟩ : Σ l, AdicTruncation.obj R l ⟶ α.1) = ⟨m, b⟩ := by
   obtain rfl : n = m := Nat.le_antisymm (ha.2.1 m hb.1) (hb.2.1 n ha.1)
   exact congrArg (Sigma.mk n) (truncationMap_eq α n a b ha hb)
 
@@ -180,7 +180,7 @@ variable (hpre : IsPredeformationCategory 𝓕.p)
 /-- The image of a formal object in the associated functor of isomorphism classes, obtained by
 applying the canonical morphism at every level. -/
 public noncomputable abbrev imageInIsomorphismClasses (ξ : FormalObject 𝓕.p) :
-    FormalObject (Elements.π (isomorphismClasses 𝓕 hpre.cofibered)) :=
+    FormalObject (CategoryOfElements.π (isomorphismClasses 𝓕 hpre.cofibered)) :=
   (formalObjectMapOfCompEq (toIsomorphismClasses 𝓕 hpre.cofibered).toFunctor
     (toIsomorphismClasses 𝓕 hpre.cofibered).w).obj ξ
 
@@ -188,7 +188,7 @@ public noncomputable abbrev imageInIsomorphismClasses (ξ : FormalObject 𝓕.p)
 level by level: the canonical morphism applied to each level, with the transition maps and
 their liftings transported along it. -/
 public noncomputable abbrev levelwiseImage (ξ : FormalObject 𝓕.p) :
-    FormalObject (Elements.π (isomorphismClasses 𝓕 hpre.cofibered)) :=
+    FormalObject (CategoryOfElements.π (isomorphismClasses 𝓕 hpre.cofibered)) :=
   letI φ := toIsomorphismClasses 𝓕 hpre.cofibered
   { base := ξ.base
     level := fun n => φ.toFunctor.obj (ξ.level n)
@@ -230,7 +230,7 @@ public theorem imageInIsomorphismClasses_eq_levelwiseImage (ξ : FormalObject �
 canonical morphism gives to the value of the associated morphism of the original object. -/
 private theorem associatedImage_obj_eq (ξ : FormalObject 𝓕.p)
     (P : ChosenPushforwards 𝓕.p)
-    (Q : ChosenPushforwards (Elements.π (isomorphismClasses 𝓕 hpre.cofibered)))
+    (Q : ChosenPushforwards (CategoryOfElements.π (isomorphismClasses 𝓕 hpre.cofibered)))
     (α : (restrictedCoyoneda ξ.base).Elements) :
     (associatedMorphism
       (categoryOfElements_projection_isCofibered (isomorphismClasses 𝓕 hpre.cofibered))
@@ -241,36 +241,36 @@ private theorem associatedImage_obj_eq (ξ : FormalObject 𝓕.p)
   let φ := toIsomorphismClasses 𝓕 hpre.cofibered
   let ξ' := levelwiseImage 𝓕 hpre ξ
   let α' : (BasedCategory.ofFunctor
-      (Elements.π (restrictedCoyoneda ξ'.base))).obj := α
+      (CategoryOfElements.π (restrictedCoyoneda ξ'.base))).obj := α
   let hq := categoryOfElements_projection_isCofibered (isomorphismClasses 𝓕 hpre.cofibered)
   let a := associatedMorphism hpre.cofibered ξ P
   let b := associatedMorphism hq ξ' Q
   have hfactor := truncationFactorization_eq α (a.level α) (b.level α')
     (a.factor α) (b.factor α') (a.factor_spec α) (b.factor_spec α')
   have hpushforward := congrArg
-    (fun t : Σ n, AdicTruncation.obj ξ.base n ⟶ α.obj =>
-      ((Q t.2).obj ⟨ξ'.level t.1, ξ'.level_eq t.1⟩).val) hfactor
+    (fun t : Σ n, AdicTruncation.obj ξ.base n ⟶ α.1 =>
+      ((Q t.2).obj ⟨ξ'.level t.1, ξ'.level_eq t.1⟩).1) hfactor
   let x : Fiber 𝓕.p (AdicTruncation.obj ξ.base (a.level α)) :=
     ⟨ξ.level (a.level α), ξ.level_eq (a.level α)⟩
   let φB := fiberFunctor φ (AdicTruncation.obj ξ.base (a.level α))
-  let φA := fiberFunctor φ α.obj
+  let φA := fiberFunctor φ α.1
   let Pα := P (a.factor α)
   let Qα := Q (a.factor α)
   obtain ⟨sq⟩ := pushforwardFunctorsFormTwoCommutativeSquare
-    𝓕.p (Elements.π (isomorphismClasses 𝓕 hpre.cofibered)) hq
+    𝓕.p (CategoryOfElements.π (isomorphismClasses 𝓕 hpre.cofibered)) hq
     φ.toFunctor φ.w Pα Qα
   have hinput : φB.obj x =
       (⟨ξ'.level (a.level α), ξ'.level_eq (a.level α)⟩ :
-        (Elements.π (isomorphismClasses 𝓕 hpre.cofibered)).Fiber
+        (CategoryOfElements.π (isomorphismClasses 𝓕 hpre.cofibered)).Fiber
           (AdicTruncation.obj ξ.base (a.level α))) := Subtype.ext rfl
   have hEq : φA.obj (Pα.obj x) = Qα.obj (φB.obj x) :=
-    (isomorphismClassesData 𝓕 hpre.cofibered).quotient.fiber_skeletal α.obj ⟨sq.comm.app x⟩
+    (isomorphismClassesData 𝓕 hpre.cofibered).quotient.fiber_skeletal α.1 ⟨sq.comm.app x⟩
   change b.toBasedFunctor.obj α' = φ.toFunctor.obj (a.toBasedFunctor.obj α)
   rw [a.obj_eq α, b.obj_eq α', ← hpushforward]
   change (Qα.obj
       (⟨ξ'.level (a.level α), ξ'.level_eq (a.level α)⟩ :
-        (Elements.π (isomorphismClasses 𝓕 hpre.cofibered)).Fiber
-          (AdicTruncation.obj ξ.base (a.level α)))).val = (φA.obj (Pα.obj x)).val
+        (CategoryOfElements.π (isomorphismClasses 𝓕 hpre.cofibered)).Fiber
+          (AdicTruncation.obj ξ.base (a.level α)))).1 = (φA.obj (Pα.obj x)).1
   rw [hinput] at hEq
   exact (congrArg Subtype.val hEq).symm
 
@@ -278,7 +278,7 @@ private theorem associatedImage_obj_eq (ξ : FormalObject 𝓕.p)
 object followed by the canonical morphism. -/
 private theorem associatedImage_eq_comp (ξ : FormalObject 𝓕.p)
     (P : ChosenPushforwards 𝓕.p)
-    (Q : ChosenPushforwards (Elements.π (isomorphismClasses 𝓕 hpre.cofibered))) :
+    (Q : ChosenPushforwards (CategoryOfElements.π (isomorphismClasses 𝓕 hpre.cofibered))) :
     (associatedMorphism
       (categoryOfElements_projection_isCofibered (isomorphismClasses 𝓕 hpre.cofibered))
       (levelwiseImage 𝓕 hpre ξ) Q).toBasedFunctor =
@@ -295,9 +295,9 @@ private theorem associatedImage_eq_comp (ξ : FormalObject 𝓕.p)
       b.toBasedFunctor.obj α = c.obj α :=
     associatedImage_obj_eq 𝓕 hpre ξ P Q α
   refine CategoryTheory.Functor.ext (h_obj := hObj) (h_map := fun α β g => ?_)
-  apply Elements.hom_ext
+  apply CategoryOfElements.ext
   let q := (BasedCategory.ofFunctor
-    (Elements.π (isomorphismClasses 𝓕 hpre.cofibered))).p
+    (CategoryOfElements.π (isomorphismClasses 𝓕 hpre.cofibered))).p
   have hproj := b.toBasedFunctor.w.trans c.w.symm
   change q.map (b.toBasedFunctor.map g) =
     q.map (eqToHom (hObj α) ≫ c.map g ≫ eqToHom (hObj β).symm)
@@ -305,7 +305,7 @@ private theorem associatedImage_eq_comp (ξ : FormalObject 𝓕.p)
     q.map (b.toBasedFunctor.map g) =
         eqToHom (Functor.congr_obj hproj α) ≫ q.map (c.map g) ≫
           eqToHom (Functor.congr_obj hproj β).symm := by
-      exact Functor.congr_hom hproj g
+      simpa only [q, Functor.comp_map] using Functor.congr_hom hproj g
     _ = q.map (eqToHom (hObj α) ≫ c.map g ≫ eqToHom (hObj β).symm) := by
       rw [Functor.map_comp, Functor.map_comp, CategoryTheory.eqToHom_map,
         CategoryTheory.eqToHom_map]
@@ -367,7 +367,7 @@ public theorem hasBijectiveDifferential_imageInIsomorphismClasses
   let A₂ := artinianDualNumbers.{u, w, v} Λ k
   let mφ := mapIsomorphismClasses hpre.cofibered hT φ A₂
   let Q := chosenPushforwardsOfCofibered
-    (Elements.π (isomorphismClasses 𝓕 hpre.cofibered)) hT
+    (CategoryOfElements.π (isomorphismClasses 𝓕 hpre.cofibered)) hT
   let a := associatedMorphism hpre.cofibered ξ P
   let b := associatedMorphism hT (levelwiseImage 𝓕 hpre ξ) Q
   have hbf := associatedImage_eq_comp 𝓕 hpre ξ P Q
@@ -375,16 +375,15 @@ public theorem hasBijectiveDifferential_imageInIsomorphismClasses
       fun d => mφ (derivationToTangent hpre.cofibered ξ P d) := by
     funext d
     let x := (tangentSpaceDerivationsLinearEquiv ξ.base).symm d
-    let z : Fiber (Elements.π (restrictedCoyoneda ξ.base)) A₂ :=
-      ⟨(restrictedCoyoneda ξ.base).elementsMk A₂ x, rfl⟩
+    let z : Fiber (CategoryOfElements.π (restrictedCoyoneda ξ.base)) A₂ := ⟨⟨A₂, x⟩, rfl⟩
     change mapIsomorphismClasses hR hT b.toBasedFunctor A₂
         (classOf (BasedCategory.ofFunctor
-          (Elements.π (restrictedCoyoneda ξ.base))) hR z) =
+          (CategoryOfElements.π (restrictedCoyoneda ξ.base))) hR z) =
       mφ (mapIsomorphismClasses hR hpre.cofibered a.toBasedFunctor A₂
         (classOf (BasedCategory.ofFunctor
-          (Elements.π (restrictedCoyoneda ξ.base))) hR z))
-    rw [congrArg (fun G => mapIsomorphismClasses hR hT G A₂) hbf]
-    exact congrFun (mapIsomorphismClasses_comp hR hpre.cofibered hT a.toBasedFunctor φ A₂) _
+          (CategoryOfElements.π (restrictedCoyoneda ξ.base))) hR z))
+    rw [congrArg (fun G => mapIsomorphismClasses hR hT G A₂) hbf,
+      mapIsomorphismClasses_comp hR hpre.cofibered hT a.toBasedFunctor φ A₂]
   refine ⟨Q, ?_⟩
   exact (congrArg Function.Bijective hderiv).mpr
     ((mapIsomorphismClasses_bijective_of_isIsomorphismClasses hpre.cofibered hT φ

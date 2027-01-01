@@ -371,13 +371,13 @@ private theorem limitStableFiber_transition_surjective {A : ℕ → Type*} (S : 
     (hML : S.IsMittagLeffler) (i₀ : ℕ) (x₀ : A i₀) (hx₀ : S.Stable x₀)
     {i k : ℕ} (hik : i ≤ k) :
     Function.Surjective (fun z : {x : A k // Stacks.LocalCohomology.towerFiberProp S i₀ x₀ k x} =>
-      (⟨S.φ hik z.val, limitStableFiberProp_map S i₀ x₀ hik z.property⟩ :
+      (⟨S.φ hik z.1, limitStableFiberProp_map S i₀ x₀ hik z.2⟩ :
         {x : A i // Stacks.LocalCohomology.towerFiberProp S i₀ x₀ i x})) := by
   intro z
   by_cases hi : i ≤ i₀
   · by_cases hk : k ≤ i₀
-    · have hz : z.val = S.φ hi x₀ := by
-        simpa [Stacks.LocalCohomology.towerFiberProp, hi] using z.property
+    · have hz : z.1 = S.φ hi x₀ := by
+        simpa [Stacks.LocalCohomology.towerFiberProp, hi] using z.2
       refine ⟨⟨S.φ hk x₀, by simp [Stacks.LocalCohomology.towerFiberProp, hk]⟩, ?_⟩
       apply Subtype.ext
       have hcomp := S.φ_comp hik hk x₀
@@ -385,8 +385,8 @@ private theorem limitStableFiber_transition_surjective {A : ℕ → Type*} (S : 
       rw [heq] at hcomp
       simpa [hz] using hcomp
     · have h₀k : i₀ ≤ k := Nat.le_of_lt (Nat.lt_of_not_ge hk)
-      have hz : z.val = S.φ hi x₀ := by
-        simpa [Stacks.LocalCohomology.towerFiberProp, hi] using z.property
+      have hz : z.1 = S.φ hi x₀ := by
+        simpa [Stacks.LocalCohomology.towerFiberProp, hi] using z.2
       obtain ⟨y, hys, hmap⟩ := S.stable_surjective hML h₀k hx₀
       refine ⟨⟨y, by simp [Stacks.LocalCohomology.towerFiberProp, hk, hys, hmap]⟩, ?_⟩
       apply Subtype.ext
@@ -396,16 +396,16 @@ private theorem limitStableFiber_transition_surjective {A : ℕ → Type*} (S : 
       calc
         S.φ hik y = S.φ hi (S.φ h₀k y) := hcomp.symm
         _ = S.φ hi x₀ := by rw [hmap]
-        _ = z.val := hz.symm
+        _ = z.1 := hz.symm
   · have hi₀ : i₀ ≤ i := Nat.le_of_lt (Nat.lt_of_not_ge hi)
-    have hz : S.Stable z.val ∧ S.φ hi₀ z.val = x₀ := by
-      simpa [Stacks.LocalCohomology.towerFiberProp, hi] using z.property
+    have hz : S.Stable z.1 ∧ S.φ hi₀ z.1 = x₀ := by
+      simpa [Stacks.LocalCohomology.towerFiberProp, hi] using z.2
     obtain ⟨y, hys, hmap⟩ := S.stable_surjective hML hik hz.1
     have h₀k : i₀ ≤ k := hi₀.trans hik
     have hbase : S.φ h₀k y = x₀ :=
       calc
         S.φ h₀k y = S.φ hi₀ (S.φ hik y) := (S.φ_comp hi₀ hik y).symm
-        _ = S.φ hi₀ z.val := by rw [hmap]
+        _ = S.φ hi₀ z.1 := by rw [hmap]
         _ = x₀ := hz.2
     have hyprop : Stacks.LocalCohomology.towerFiberProp S i₀ x₀ k y := by
       have hk : ¬ k ≤ i₀ := fun h => hi (le_trans hik h)
@@ -415,13 +415,13 @@ private theorem limitStableFiber_transition_surjective {A : ℕ → Type*} (S : 
 private noncomputable def limitStableFiberSystem {A : ℕ → Type*}
     (S : DirInvSystem A) (i₀ : ℕ) (x₀ : A i₀) :
     DirInvSystem (fun i => {x : A i // Stacks.LocalCohomology.towerFiberProp S i₀ x₀ i x}) where
-  φ := fun {i k} hik x => ⟨S.φ hik x.val, limitStableFiberProp_map S i₀ x₀ hik x.property⟩
+  φ := fun {i k} hik x => ⟨S.φ hik x.1, limitStableFiberProp_map S i₀ x₀ hik x.2⟩
   φ_self := by
     intro i x
-    exact Subtype.ext (S.φ_self i x.val)
+    exact Subtype.ext (S.φ_self i x.1)
   φ_comp := by
     intro i j k hij hjk x
-    exact Subtype.ext (S.φ_comp hij hjk x.val)
+    exact Subtype.ext (S.φ_comp hij hjk x.1)
 
 private theorem limitStableFiberSystem_mittagLeffler {A : ℕ → Type*} (S : DirInvSystem A)
     (hML : S.IsMittagLeffler) (i₀ : ℕ) (x₀ : A i₀) (hx₀ : S.Stable x₀) :
@@ -463,16 +463,16 @@ private theorem exists_limit_with_stable_projection
   obtain ⟨a, ha⟩ := T.nonempty_limit_of_isMittagLeffler
     (limitStableFiberSystem_mittagLeffler S hS j x hx) hne
   let sec : (G ⋙ forget (ModuleCat.{u} A)).sections :=
-    ⟨fun n => (a n.unop).val, by
+    ⟨fun n => (a n.unop).1, by
       intro n m f
       let h : m.unop ≤ n.unop := leOfHom f.unop
-      change S.φ h ((a n.unop).val) = (a m.unop).val
+      show S.φ h ((a n.unop).1) = (a m.unop).1
       exact congrArg Subtype.val (ha h)⟩
   let L := isLimitOfPreserves (forget (ModuleCat.{u} A)) (limit.isLimit G)
   refine ⟨(Types.isLimitEquivSections L).symm sec, ?_⟩
-  have hj : (a j).val = x := by
-    have heq : (a j).val = S.φ (le_rfl : j ≤ j) x := by
-      simpa [Stacks.LocalCohomology.towerFiberProp, T] using (a j).property
+  have hj : (a j).1 = x := by
+    have heq : (a j).1 = S.φ (le_rfl : j ≤ j) x := by
+      simpa [Stacks.LocalCohomology.towerFiberProp, T] using (a j).2
     exact heq.trans (S.φ_self j x)
   simpa [L, sec] using (Types.isLimitEquivSections_symm_apply L sec (op j)).trans hj
 
@@ -515,7 +515,7 @@ variable (S : Stacks.Algebraization.AlgebraizationSituation.{u})
 `A → Γ(X, X) → Γ(U, V)`. -/
 public theorem idealOnOpen_ideal_eq_map (U : S.U.toScheme.affineOpens) :
     (idealOnOpen S).ideal U =
-      S.I.map ((S.U.ι.appLE ⊤ U.val le_top).hom.comp
+      S.I.map ((S.U.ι.appLE ⊤ U.1 le_top).hom.comp
         (Scheme.ΓSpecIso (.of S.A)).inv.hom) := by
   have htop : (idealOnX S).ideal ⟨⊤, isAffineOpen_top S.X⟩ =
       S.I.map (Scheme.ΓSpecIso (.of S.A)).inv.hom := by
@@ -529,7 +529,7 @@ public theorem idealOnOpen_ideal_eq_map (U : S.U.toScheme.affineOpens) :
 element of `Iⁿ` lies in the `n`-th power of the ideal of `I 𝒪_U` on `V`. -/
 public theorem scalarMap_restrict_mem_idealOnOpen_pow (U : S.U.toScheme.affineOpens)
     (n : ℕ) {a : S.A} (ha : a ∈ S.I ^ n) :
-    (S.U.toScheme.presheaf.map (homOfLE (le_top (a := U.val))).op).hom (scalarMap S a) ∈
+    (S.U.toScheme.presheaf.map (homOfLE (le_top (a := U.1))).op).hom (scalarMap S a) ∈
       (idealOnOpen S).ideal U ^ n := by
   rw [idealOnOpen_ideal_eq_map, ← Ideal.map_pow]
   exact Ideal.mem_map_of_mem _ ha
@@ -539,7 +539,7 @@ public theorem scalarMap_restrict_mem_idealOnOpen_pow (U : S.U.toScheme.affineOp
 public theorem idealPower_smul_globalSections_eq_zero (n : ℕ) {a : S.A}
     (ha : a ∈ S.I ^ (n + 1)) (y : (globalSectionsSystem S F).obj (op n)) :
     a • y = 0 := by
-  change scalarMap S a • (show Γ(F.obj.obj (op n), ⊤) from y) = 0
+  show scalarMap S a • (show Γ(F.obj.obj (op n), ⊤) from y) = 0
   refine (F.obj.obj (op n)).isSheaf.section_ext (U := op (⊤ : S.U.toScheme.Opens))
     fun z _ => ?_
   obtain ⟨W, hW, hzW, -⟩ :=
@@ -697,7 +697,7 @@ public theorem hom_ext_of_app_top {R : CommRingCat.{u}} {X : Scheme.{u}}
   apply (Scheme.Modules.pushforward j).map_injective
   have : ((Scheme.Modules.pushforward j).obj M).IsQuasicoherent := inferInstance
   apply (cancel_epi ((Scheme.Modules.pushforward j).obj M).fromTildeΓ).mp
-  change (tilde.adjunction (R := R)).counit.app ((Scheme.Modules.pushforward j).obj M) ≫ _ =
+  show (tilde.adjunction (R := R)).counit.app ((Scheme.Modules.pushforward j).obj M) ≫ _ =
     (tilde.adjunction (R := R)).counit.app ((Scheme.Modules.pushforward j).obj M) ≫ _
   have hmap : moduleSpecΓFunctor.map ((Scheme.Modules.pushforward j).map f) =
       moduleSpecΓFunctor.map ((Scheme.Modules.pushforward j).map g) := by
@@ -713,7 +713,7 @@ canonical comparison map `(M / Iⁿ⁺¹M)^~|_U ⟶ F_n` is surjective. -/
 @[stacks 0EHF]
 public theorem epi_canonicalComparison_of_mittagLeffler
     (hML : IsMittagLefflerCategorical (globalSectionsSystem S F)) (n : ℕ) :
-    Epi (canonicalComparison S F n).val := by
+    Epi (canonicalComparison S F n).1 := by
   let := inverseSystem_moduleTower (globalSectionsSystem S F)
   obtain ⟨k, hnk, hrange⟩ :=
     exists_transition_range_eq_projection_range (globalSectionsSystem S F) hML n
@@ -757,10 +757,10 @@ private theorem exists_factor_through_limit_stage
   have hm : t ((limit.π G (op k)).hom m) = π m :=
     ConcreteCategory.congr_hom (limit.w G (homOfLE hik).op) m
   have hr : r ((limit.π G (op k)).hom m) = π.rangeRestrict m := Subtype.ext hm
-  change (π.ker.liftQ q.hom hker)
+  show (π.ker.liftQ q.hom hker)
     (π.quotKerEquivRange.symm (r ((limit.π G (op k)).hom m))) = q.hom m
   rw [hr]
-  change (π.ker.liftQ q.hom hker)
+  show (π.ker.liftQ q.hom hker)
     (π.quotKerEquivRange.symm ⟨π m, _⟩) = q.hom m
   rw [LinearMap.quotKerEquivRange_symm_apply_image]
   rfl
@@ -784,7 +784,7 @@ private theorem limit_cone_detects_eventual_equality
   have hj := ConcreteCategory.congr_hom (limit.w G aj) m
   have hm' := ConcreteCategory.congr_hom h m
   simp only [Functor.map_comp, ModuleCat.comp_apply]
-  change f.hom ((G.map ai).hom ((G.map a).hom x)) =
+  show f.hom ((G.map ai).hom ((G.map a).hom x)) =
     g.hom ((G.map aj).hom ((G.map a).hom x))
   rw [← hm]
   change (G.map ai).hom ((limit.π G (op n)).hom m) = (limit.π G i).hom m at hi
@@ -833,7 +833,7 @@ public theorem exists_projection_ker_le_adicPower
   have hmem :
       ((S.I ^ (n + 1) • (⊤ : Submodule S.A M) : Submodule S.A M) : Set M) ∈
         @nhds M T 0 := by
-    change ((S.I ^ (n + 1) • (⊤ : Submodule S.A M) : Submodule S.A M) : Set M) ∈
+    show ((S.I ^ (n + 1) • (⊤ : Submodule S.A M) : Submodule S.A M) : Set M) ∈
       @nhds M (⨅ k : ℕ, TopologicalSpace.induced (π k)
         (⊥ : TopologicalSpace (G.obj (op k)))) 0
     rw [htop]
@@ -843,26 +843,26 @@ public theorem exists_projection_ker_le_adicPower
   obtain ⟨k, hk⟩ := hJfin.bddAbove
   refine ⟨k, ?_⟩
   intro x hx
-  change x ∈ ((S.I ^ (n + 1) • (⊤ : Submodule S.A M) : Submodule S.A M) : Set M)
+  show x ∈ ((S.I ^ (n + 1) • (⊤ : Submodule S.A M) : Submodule S.A M) : Set M)
   rw [hVeq, Set.mem_iInter]
   intro j
-  have hj : (j : ℕ) ≤ k := hk j.property
-  let : TopologicalSpace (G.obj (op j.val)) := ⊥
+  have hj : (j : ℕ) ≤ k := hk j.2
+  let : TopologicalSpace (G.obj (op j.1)) := ⊥
   have hVj : V j ∈ @nhds M
-      (TopologicalSpace.induced (π j.val) (⊥ : TopologicalSpace (G.obj (op j.val)))) 0 := hV j
+      (TopologicalSpace.induced (π j.1) (⊥ : TopologicalSpace (G.obj (op j.1)))) 0 := hV j
   have hproj := congrArg
-    (fun f : Stacks.Algebraization.limitGlobalSections S F ⟶ G.obj (op j.val) => f.hom x)
+    (fun f : Stacks.Algebraization.limitGlobalSections S F ⟶ G.obj (op j.1) => f.hom x)
     (limit.w G ((homOfLE hj).op))
-  have hxj : (π j.val) x = 0 := by
+  have hxj : (π j.1) x = 0 := by
     have hxk : (π k) x = 0 := LinearMap.mem_ker.mp hx
-    change ((G.map (homOfLE hj).op).hom ((π k) x)) = (π j.val) x at hproj
+    change ((G.map (homOfLE hj).op).hom ((π k) x)) = (π j.1) x at hproj
     rw [hxk] at hproj
     simpa using hproj.symm
   obtain ⟨U, hU, hUV⟩ :=
-    (mem_nhds_induced (π j.val) (0 : M) (V j)).mp hVj
-  have hzero : (π j.val) 0 ∈ U := mem_of_mem_nhds hU
-  have hxpre : x ∈ (π j.val) ⁻¹' U := by
-    change (π j.val) x ∈ U
+    (mem_nhds_induced (π j.1) (0 : M) (V j)).mp hVj
+  have hzero : (π j.1) 0 ∈ U := mem_of_mem_nhds hU
+  have hxpre : x ∈ (π j.1) ⁻¹' U := by
+    show (π j.1) x ∈ U
     rw [hxj]
     simpa using hzero
   exact hUV hxpre
@@ -987,18 +987,18 @@ private theorem completion_projection_comp_of
     obtain ⟨m, hm⟩ := (I ^ n • (⊤ : Submodule R M)).mkQ_surjective
       (AdicCompletion.eval I M n x)
     refine ⟨m, ?_⟩
-    change f (AdicCompletion.of I M m) = f x
+    show f (AdicCompletion.of I M m) = f x
     apply sub_eq_zero.mp
     rw [← map_sub]
     apply LinearMap.mem_ker.mp
     rw [hker']
-    change AdicCompletion.eval I M n (AdicCompletion.of I M m - x) = 0
+    show AdicCompletion.eval I M n (AdicCompletion.of I M m - x) = 0
     rw [map_sub, AdicCompletion.eval_of, hm, sub_self]
   · ext m
     rw [LinearMap.mem_ker]
-    change f (AdicCompletion.of I M m) = 0 ↔ m ∈ I ^ n • (⊤ : Submodule R M)
+    show f (AdicCompletion.of I M m) = 0 ↔ m ∈ I ^ n • (⊤ : Submodule R M)
     rw [← LinearMap.mem_ker, hker', LinearMap.mem_ker, AdicCompletion.eval_of]
-    change m ∈ (I ^ n • (⊤ : Submodule R M)).mkQ.ker ↔ _
+    show m ∈ (I ^ n • (⊤ : Submodule R M)).mkQ.ker ↔ _
     rw [Submodule.ker_mkQ]
 
 private theorem finite_quotient_changeScalars
@@ -1011,7 +1011,7 @@ private theorem finite_quotient_changeScalars
   let : Module T M := Module.compHom M e.symm.toRingHom
   have : IsScalarTower R T M := ⟨by
     intro r t m
-    change e.symm (e r * t) • m = r • e.symm t • m
+    show e.symm (e r * t) • m = r • e.symm t • m
     simp [mul_smul]⟩
   let P : Submodule T M := I.map e.toRingHom • ⊤
   have hP : P.restrictScalars R = I • (⊤ : Submodule R M) :=
@@ -1047,7 +1047,7 @@ private theorem exists_coherentSystem_from_finite_completion
   refine ⟨G, e, fun n => ⟨?_, ?_⟩⟩
   · exact (Stacks.Coherent.globalSectionsComparison_projection_surjective X I G n).comp
       η.toLinearEquiv.surjective
-  · change LinearMap.ker (((Stacks.Coherent.globalSectionsComparison X I G).hom ≫
+  · show LinearMap.ker (((Stacks.Coherent.globalSectionsComparison X I G).hom ≫
         limit.π (Stacks.Coherent.globalSectionsSystem G) (op n)).hom ∘ₗ η.hom.hom) = _
     rw [LinearMap.ker_comp,
       Stacks.Coherent.globalSectionsComparison_projection_ker X I G n,
@@ -1087,7 +1087,7 @@ private theorem exists_factor_of_surjective
     (f.hom.quotKerEquivOfSurjective hf).symm.toLinearMap
   refine ⟨ModuleCat.ofHom h, ?_⟩
   ext x
-  change (f.hom.ker.liftQ g.hom hker)
+  show (f.hom.ker.liftQ g.hom hker)
     ((f.hom.quotKerEquivOfSurjective hf).symm (f.hom x)) = g.hom x
   rw [LinearMap.quotKerEquivOfSurjective_symm_apply]
   rfl
@@ -1126,7 +1126,7 @@ public theorem canonicallyExtends_of_finite_limit_images
       toFun := fun x => (p.app j).hom x
       map_add' x y := (p.app j).hom.map_add x y
       map_smul' r x := by
-        change (p.app j).hom (r • x) = e r • (p.app j).hom x
+        show (p.app j).hom (r • x) = e r • (p.app j).hom x
         have h := (p.app j).hom.map_smul (e r) x
         change (p.app j).hom (e.symm (e r) • x) = e r • (p.app j).hom x at h
         rwa [e.symm_apply_apply] at h
@@ -1138,7 +1138,7 @@ public theorem canonicallyExtends_of_finite_limit_images
   let : Algebra S.A R := e.toRingHom.toAlgebra
   have : IsScalarTower S.A R M := ⟨by
     intro r t m
-    change e.symm (e r * t) • m = r • e.symm t • m
+    show e.symm (e r * t) • m = r • e.symm t • m
     simp [mul_smul]⟩
   have hq (n : ℕ) : Function.Surjective (q.app (op n)).hom ∧
       (q.app (op n)).hom.ker = S.I ^ (n + 1) • (⊤ : Submodule S.A M) := by

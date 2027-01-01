@@ -182,7 +182,7 @@ theorem mem_range_map_subtype_of_le {A B : Submodule R M} (h : A ≤ B) {z : N �
       (TensorProduct.AlgebraTensorModule.map (LinearMap.id : N →ₗ[S] N) B.subtype) := by
   obtain ⟨w, rfl⟩ := hz
   induction w using TensorProduct.inductionOn with
-  | tmul n a => exact ⟨n ⊗ₜ ⟨(a : M), h a.property⟩, rfl⟩
+  | tmul n a => exact ⟨n ⊗ₜ ⟨(a : M), h a.2⟩, rfl⟩
   | add u v hu hv =>
       obtain ⟨u', hu'⟩ := hu
       obtain ⟨v', hv'⟩ := hv
@@ -349,7 +349,7 @@ private theorem exists_mem_notMem_of_notMem_associatedPrimes [IsNoetherianRing R
   have hfin : {p ∈ associatedPrimes R M | p ≤ q}.Finite :=
     (associatedPrimes.finite R M).subset fun p hp => hp.1
   have hnot : ¬ ((q : Set R) ⊆ ⋃ p ∈ {p ∈ associatedPrimes R M | p ≤ q}, (p : Set R)) := by
-    rw [Ideal.subset_union_prime_finite hfin ⊥ ⊥ fun p hp _ _ => hp.1.toIsPrime]
+    rw [Ideal.subset_union_prime_finite hfin ⊥ ⊥ fun p hp _ _ => hp.1.1]
     rintro ⟨p, hp, hle⟩
     exact hqM (le_antisymm hp.2 hle ▸ hp.1)
   obtain ⟨x, hxq, hx⟩ := Set.not_subset.mp hnot
@@ -364,7 +364,7 @@ private theorem exists_notMem_mem_annihilator_ker [IsNoetherianRing R] [Module.F
       ↥(LinearMap.ker (y • LinearMap.id : M →ₗ[R] M)) := by
   have hyK : y ∈ Module.annihilator R ↥(LinearMap.ker (y • LinearMap.id : M →ₗ[R] M)) :=
     Module.mem_annihilator.mpr fun k =>
-      Subtype.ext (k.property : (y • LinearMap.id : M →ₗ[R] M) (k : M) = 0)
+      Subtype.ext (k.2 : (y • LinearMap.id : M →ₗ[R] M) (k : M) = 0)
   have hann : ¬ Module.annihilator R
       ↥(LinearMap.ker (y • LinearMap.id : M →ₗ[R] M)) ≤ q := fun hle => by
     obtain ⟨p, hp, hpq⟩ := Ideal.exists_minimalPrimes_le hle
@@ -408,7 +408,7 @@ theorem associatedPrimes_tensorProduct_subset_of_flat [IsNoetherianRing R]
       rw [pow_succ, mul_comm, mul_smul,
         show x ^ n • z = 0 from by simpa using Submodule.mem_colon_singleton.mp hn, smul_zero]⟩
   obtain ⟨t, htq, ht⟩ := exists_notMem_mem_annihilator_ker (M := M) (q := q)
-    fun p hp hpq hmem => hx p hp hpq (hp.toIsPrime.mem_of_pow_mem _ hmem)
+    fun p hp hpq hmem => hx p hp hpq (hp.1.mem_of_pow_mem _ hmem)
   exact htq (hz ▸ Ideal.le_radical (Submodule.mem_colon_singleton.mpr (by
     simpa using smul_eq_zero_of_mem_annihilator_ker ht hn)))
 
@@ -428,7 +428,7 @@ private theorem assStacks_subset_iUnion_quotient [Module.Flat R N] [IsNoetherian
   | quotient Y p e =>
       rw [assStacks_congr (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl S N) e)]
       exact Set.subset_biUnion_of_mem
-        (u := fun p : Ideal R => assStacks S (N ⊗[R] (R ⧸ p))) p.isPrime
+        (u := fun p : Ideal R => assStacks S (N ⊗[R] (R ⧸ p))) p.2
   | exact Y₁ Y₂ Y₃ f g hf _ hfg h₁ h₃ =>
       exact (assStacks_subset_union_of_exact (injective_map_id (S := S) hf)
         (exact_map_id (S := S) hfg)).trans (Set.union_subset h₁ h₃)

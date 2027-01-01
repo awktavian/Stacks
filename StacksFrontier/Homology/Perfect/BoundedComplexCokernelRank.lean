@@ -110,7 +110,7 @@ theorem nonempty_linearEquiv_prod_of_exact {K M N : Type*} [AddCommGroup K] [Mod
     (f : K →ₗ[A] M) (g : M →ₗ[A] N) (hf : Function.Injective f) (hg : Function.Surjective g)
     (H : Function.Exact f g) : Nonempty (M ≃ₗ[A] K × N) := by
   obtain ⟨l, hl⟩ := Module.projective_lifting_property g LinearMap.id hg
-  exact ⟨(H.splitSurjectiveEquiv hf ⟨l, hl⟩).val⟩
+  exact ⟨(H.splitSurjectiveEquiv hf ⟨l, hl⟩).1⟩
 
 /-- The kernel of a surjection from a finite projective module onto a projective module is
 finite and projective, and ranks at stalks add up. -/
@@ -215,8 +215,8 @@ def homologyIsoShortComplexD (i : ℤ) :
   C.toCochainComplex.homologyIsoSc' i (i + 1) (i + 1 + 1) (by simp) (by simp) ≪≫
     ShortComplex.homologyMapIso
       (ShortComplex.isoMk (S₁ := C.toCochainComplex.sc' i (i + 1) (i + 1 + 1))
-        (S₂ := C.shortComplexD i) (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp)
-        (by simp))
+        (S₂ := C.shortComplexD i) (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp; rfl)
+        (by simp; rfl))
 
 /-! ### The induced map out of the cokernel -/
 

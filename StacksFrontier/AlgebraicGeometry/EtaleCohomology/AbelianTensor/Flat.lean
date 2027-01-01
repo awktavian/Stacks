@@ -103,14 +103,14 @@ lemma flat_of_mono_zsmul (M : ModuleCat.{w} ULiftInt.{w})
   rw [Module.Flat.flat_iff_torsion_eq_bot_of_isBezout, eq_bot_iff]
   intro x hx
   obtain ⟨⟨r, hr⟩, hrx⟩ := (Submodule.mem_torsion_iff x).1 hx
-  have hr0 : r.down ≠ 0 := fun h ↦ nonZeroDivisors.ne_zero hr (ULift.ext h)
+  have hr0 : r.down ≠ 0 := fun h ↦ nonZeroDivisors.ne_zero hr (ULift.ext _ _ h)
   have hinj := (ModuleCat.mono_iff_injective (r.down • 𝟙 M)).1 (hM _ hr0)
   have hrr : r = ((r.down : ℤ) : ULiftInt.{w}) := by
     cases r
     ext
     simp
   refine (Submodule.mem_bot _).2 (hinj ?_)
-  change r.down • x = r.down • (0 : M)
+  show r.down • x = r.down • (0 : M)
   rw [smul_zero, ← Int.cast_smul_eq_zsmul ULiftInt.{w}, ← hrr]
   exact hrx
 
@@ -124,7 +124,7 @@ theorem mono_whiskerRight_of_mono_zsmul {A : AddCommGrpCat.{w}}
   have : Module.Flat ULiftInt.{w} (e.inverse.obj A) := by
     exact flat_of_mono_zsmul _ fun n hn ↦ mono_zsmul_id_obj e.inverse n (hA n hn)
   have : PreservesFiniteLimits (tensorRight (e.inverse.obj A)) := inferInstance
-  change Mono (e.functor.map (e.inverse.map f ▷ e.inverse.obj A))
+  show Mono (e.functor.map (e.inverse.map f ▷ e.inverse.obj A))
   have : Mono (e.inverse.map f ▷ e.inverse.obj A) :=
     (tensorRight (e.inverse.obj A)).map_mono (e.inverse.map f)
   exact e.functor.map_mono _
@@ -135,7 +135,7 @@ theorem mono_whiskerLeft_of_mono_zsmul {A : AddCommGrpCat.{w}}
     Mono (A ◁ f) := by
   have := mono_whiskerRight_of_mono_zsmul hA f
   have h := NatIso.naturality_2 (BraidedCategory.tensorLeftIsoTensorRight A) f
-  change Mono ((tensorLeft A).map f)
+  show Mono ((tensorLeft A).map f)
   rw [← h]
   dsimp
   infer_instance
@@ -169,7 +169,7 @@ soon as it is one on an isomorphic object. -/
 lemma mono_zsmul_id_of_iso {C : Type*} [Category C] [Preadditive C] {A B : C} (e : A ≅ B)
     (n : ℤ) [Mono (n • 𝟙 B)] : Mono (n • 𝟙 A) := by
   have h : n • 𝟙 A = e.hom ≫ (n • 𝟙 B) ≫ e.inv := by
-    simp
+    simp [Preadditive.comp_zsmul, Preadditive.zsmul_comp]
   rw [h]
   infer_instance
 
@@ -183,11 +183,7 @@ def IsFlat (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) : Prop
 /-- The sections of an abelian étale sheaf on which multiplication by `n` is a monomorphism
 inherit that property. -/
 lemma mono_zsmul_app_of_mono_zsmul {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}}
-    {n : ℤ} (h : Mono (n • 𝟙 F)) (U : X.Etaleᵒᵖ) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    Mono (n • 𝟙 (F.obj.obj U)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    {n : ℤ} (h : Mono (n • 𝟙 F)) (U : X.Etaleᵒᵖ) : Mono (n • 𝟙 (F.obj.obj U)) := by
   have : Mono (n • 𝟙 F).hom := inferInstance
   have h' : (n • 𝟙 F).hom.app U = n • 𝟙 (F.obj.obj U) := rfl
   rw [← h']
@@ -197,21 +193,14 @@ lemma mono_zsmul_app_of_mono_zsmul {F : Sheaf X.smallEtaleTopology AddCommGrpCat
 sections is a monomorphism. -/
 private theorem mono_presheafToSheaf_map_of_mono_app
     {P Q : X.Etaleᵒᵖ ⥤ AddCommGrpCat.{max (u + 1) v}} (g : P ⟶ Q) (h : ∀ U, Mono (g.app U)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    Mono ((presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).map g) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    Mono ((presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).map g) := by
   have : Mono g := NatTrans.mono_of_mono_app _
   infer_instance
 
 /-- **A torsion-free abelian étale sheaf is flat**: its sections are torsion-free abelian groups,
 so tensoring with them sectionwise preserves monomorphisms, and so does sheafification. -/
 theorem isFlat_of_mono_zsmul {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}}
-    (hF : ∀ n : ℤ, n ≠ 0 → Mono (n • 𝟙 F)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    IsFlat F :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    (hF : ∀ n : ℤ, n ≠ 0 → Mono (n • 𝟙 F)) : IsFlat F := by
   let := isMonoidal_W_smallEtale.{u, v} X
   constructor
   intro G H f _
@@ -229,11 +218,7 @@ theorem isFlat_of_mono_zsmul {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max 
 monomorphisms.** -/
 theorem preservesMonomorphisms_tensorLeft_of_mono_zsmul
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}}
-    (hF : ∀ n : ℤ, n ≠ 0 → Mono (n • 𝟙 F)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    (tensorLeft F).PreservesMonomorphisms :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    (hF : ∀ n : ℤ, n ≠ 0 → Mono (n • 𝟙 F)) : (tensorLeft F).PreservesMonomorphisms := by
   let := isMonoidal_W_smallEtale.{u, v} X
   constructor
   intro G H f _
@@ -251,10 +236,7 @@ theorem preservesMonomorphisms_tensorLeft_of_mono_zsmul
 torsion-free. -/
 lemma mono_zsmul_presheafToSheaf_obj (P : X.Etaleᵒᵖ ⥤ AddCommGrpCat.{max (u + 1) v}) (n : ℤ)
     (hP : ∀ U, Mono (n • 𝟙 (P.obj U))) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    Mono (n • 𝟙 ((presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj P)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    Mono (n • 𝟙 ((presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj P)) := by
   refine mono_zsmul_id_obj (presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) n ?_
   have (U : X.Etaleᵒᵖ) : Mono ((n • 𝟙 P).app U) := hP U
   exact NatTrans.mono_of_mono_app _
@@ -263,10 +245,7 @@ lemma mono_zsmul_presheafToSheaf_obj (P : X.Etaleᵒᵖ ⥤ AddCommGrpCat.{max (
 monomorphism: the unit is the sheafification of the constant presheaf with value the tensor
 unit of abelian groups. -/
 lemma mono_zsmul_id_tensorUnit (n : ℤ) (hn : n ≠ 0) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    Mono (n • 𝟙 (𝟙_ (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}))) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    Mono (n • 𝟙 (𝟙_ (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}))) := by
   let := isMonoidal_W_smallEtale.{u, v} X
   have := mono_zsmul_presheafToSheaf_obj (𝟙_ (X.Etaleᵒᵖ ⥤ AddCommGrpCat.{max (u + 1) v})) n
     (fun _ ↦ AddCommGrpCat.mono_zsmul_id_tensorUnit n hn)
@@ -276,11 +255,7 @@ lemma mono_zsmul_id_tensorUnit (n : ℤ) (hn : n ≠ 0) :
 /-- **A flat abelian étale sheaf is torsion-free**: tensoring the monomorphism `n` of the tensor
 unit with it gives multiplication by `n`. -/
 theorem mono_zsmul_of_isFlat {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}}
-    (hF : IsFlat F) (n : ℤ) (hn : n ≠ 0) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    Mono (n • 𝟙 F) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    (hF : IsFlat F) (n : ℤ) (hn : n ≠ 0) : Mono (n • 𝟙 F) := by
   have := mono_zsmul_id_tensorUnit.{u, v} (X := X) n hn
   have : (tensorRight F).PreservesMonomorphisms := hF
   have h : Mono ((tensorRight F).map (n • 𝟙 (𝟙_ _))) := inferInstance
@@ -290,23 +265,17 @@ theorem mono_zsmul_of_isFlat {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max 
 /-- **An abelian étale sheaf is flat exactly when it is torsion-free**, i.e. when multiplication
 by every nonzero integer on it is a monomorphism. -/
 theorem isFlat_iff_mono_zsmul (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsFlat F ↔ ∀ n : ℤ, n ≠ 0 → Mono (n • 𝟙 F) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   ⟨fun hF n hn ↦ mono_zsmul_of_isFlat hF n hn, isFlat_of_mono_zsmul⟩
 
 /-- **A subsheaf of a flat abelian étale sheaf is flat.** -/
 theorem IsFlat.of_mono {F' F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}}
-    (i : F' ⟶ F) [Mono i] (hF : IsFlat F) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    IsFlat F' :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    (i : F' ⟶ F) [Mono i] (hF : IsFlat F) : IsFlat F' := by
   rw [isFlat_iff_mono_zsmul] at hF ⊢
   intro n hn
   have := hF n hn
   have h : (n • 𝟙 F') ≫ i = i ≫ (n • 𝟙 F) := by
-    simp
+    simp [Preadditive.zsmul_comp, Preadditive.comp_zsmul]
   have : Mono ((n • 𝟙 F') ≫ i) := by
     rw [h]
     infer_instance
@@ -314,41 +283,30 @@ theorem IsFlat.of_mono {F' F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u 
 
 /-- A zero abelian étale sheaf is flat. -/
 theorem isFlat_of_isZero {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}}
-    (hF : IsZero F) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    IsFlat F :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    (hF : IsZero F) : IsFlat F :=
   (isFlat_iff_mono_zsmul F).2 fun _ _ ↦ hF.mono _
 
 /-- **A direct sum of two flat abelian étale sheaves is flat.** -/
 theorem isFlat_biprod {A B : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}}
-    (hA : IsFlat A) (hB : IsFlat B) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    IsFlat.{u, v} (A ⊞ B) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    (hA : IsFlat A) (hB : IsFlat B) : IsFlat.{u, v} (A ⊞ B) := by
   refine (isFlat_iff_mono_zsmul _).2 fun n hn ↦ ?_
   have := mono_zsmul_of_isFlat hA n hn
   have := mono_zsmul_of_isFlat hB n hn
   have h : n • 𝟙 (A ⊞ B) = biprod.map (n • 𝟙 A) (n • 𝟙 B) := by
-    apply biprod.hom_ext <;> simp
+    apply biprod.hom_ext <;> simp [Preadditive.comp_zsmul, Preadditive.zsmul_comp]
   rw [h]
   infer_instance
 
 /-- **The sheafification of a presheaf of torsion-free abelian groups is flat.** -/
 theorem isFlat_presheafToSheaf_obj (P : X.Etaleᵒᵖ ⥤ AddCommGrpCat.{max (u + 1) v})
     (hP : ∀ (U : X.Etaleᵒᵖ) (n : ℤ), n ≠ 0 → Mono (n • 𝟙 (P.obj U))) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsFlat ((presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj P) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   (isFlat_iff_mono_zsmul _).2 fun n hn ↦ mono_zsmul_presheafToSheaf_obj P n (fun U ↦ hP U n hn)
 
 /-- **The constant sheaf of a torsion-free abelian group is flat.** -/
 theorem isFlat_constantSheaf (A : AddCommGrpCat.{max (u + 1) v})
     (hA : ∀ n : ℤ, n ≠ 0 → Mono (n • 𝟙 A)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsFlat ((constantSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj A) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   isFlat_presheafToSheaf_obj _ fun _ n hn ↦ hA n hn
 
 /-! ### Colimits -/
@@ -356,30 +314,21 @@ theorem isFlat_constantSheaf (A : AddCommGrpCat.{max (u + 1) v})
 /-- Tensoring on the left by a fixed abelian étale sheaf preserves colimits. -/
 instance preservesColimitsOfSize_tensorLeft
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    PreservesColimitsOfSize.{max (u + 1) v, max (u + 1) v} (tensorLeft F) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
-  let := isMonoidal_W_smallEtale.{u, v} X
+    PreservesColimitsOfSize.{max (u + 1) v, max (u + 1) v} (tensorLeft F) := by
+  letI := isMonoidal_W_smallEtale.{u, v} X
   exact Sheaf.preservesColimitsOfSize_tensorLeft X.smallEtaleTopology F
 
 /-- Tensoring on the right by a fixed abelian étale sheaf preserves colimits. -/
 instance preservesColimitsOfSize_tensorRight
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    PreservesColimitsOfSize.{max (u + 1) v, max (u + 1) v} (tensorRight F) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
-  let := isMonoidal_W_smallEtale.{u, v} X
+    PreservesColimitsOfSize.{max (u + 1) v, max (u + 1) v} (tensorRight F) := by
+  letI := isMonoidal_W_smallEtale.{u, v} X
   exact Sheaf.preservesColimitsOfSize_tensorRight X.smallEtaleTopology F
 
 /-- Tensoring on the left by a fixed abelian étale sheaf preserves sequential colimits. -/
 instance preservesColimitsOfShape_nat_tensorLeft
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    PreservesColimitsOfShape ℕ (tensorLeft F) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    PreservesColimitsOfShape ℕ (tensorLeft F) := by
   have : PreservesColimitsOfSize.{0, 0} (tensorLeft F) :=
     preservesColimitsOfSize_shrink.{0, max (u + 1) v, 0, max (u + 1) v} _
   infer_instance
@@ -390,10 +339,7 @@ open scoped AlgebraicGeometry.Scheme.SmallEtaleColimits
 
 /-- **Sequential colimits of abelian étale sheaves are exact.** -/
 instance hasExactColimitsOfShape_nat :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    HasExactColimitsOfShape ℕ (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    HasExactColimitsOfShape ℕ (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) := by
   have : AB5OfSize.{0, 0} AddCommGrpCat.{max (u + 1) v} := AB5OfSize_shrink _
   have : HasExactColimitsOfShape ℕ AddCommGrpCat.{max (u + 1) v} := AB5OfSize.ofShape ℕ
   exact Sheaf.hasExactColimitsOfShape _
@@ -407,15 +353,11 @@ theorem isFlat_colimit {J : Type*} [Category J]
     [HasColimitsOfShape J (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
     [HasExactColimitsOfShape J (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
     (D : J ⥤ Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
-    (hD : ∀ j, IsFlat (D.obj j)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    IsFlat (colimit D) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    (hD : ∀ j, IsFlat (D.obj j)) : IsFlat (colimit D) := by
   refine (isFlat_iff_mono_zsmul _).2 fun n hn ↦ ?_
   have h : n • 𝟙 (colimit D) = colim.map (n • 𝟙 D) := by
     refine colimit.hom_ext fun j ↦ ?_
-    simp
+    simp [Preadditive.comp_zsmul, Preadditive.zsmul_comp]
   have : Mono (n • 𝟙 D) := by
     have (j : J) : Mono ((n • 𝟙 D).app j) := mono_zsmul_of_isFlat (hD j) n hn
     exact NatTrans.mono_of_mono_app _
@@ -428,10 +370,7 @@ open scoped AlgebraicGeometry.Scheme.SmallEtaleColimits
 
 /-- **A sequential colimit of flat abelian étale sheaves is flat.** -/
 theorem isFlat_colimit_nat (D : ℕ ⥤ Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
-    (hD : ∀ j, IsFlat (D.obj j)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    IsFlat (colimit D) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    (hD : ∀ j, IsFlat (D.obj j)) : IsFlat (colimit D) :=
   isFlat_colimit D hD
 
 end
@@ -440,9 +379,7 @@ end
 theorem isFlat_sigma {ι : Type (max (u + 1) v)}
     [HasColimitsOfShape (Discrete ι) (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
     (F : ι → Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (hF : ∀ i, IsFlat (F i)) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsFlat (∐ F) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   have := Sheaf.hasExactColimitsOfShape (K := Discrete ι) X.smallEtaleTopology
     (A := AddCommGrpCat.{max (u + 1) v})
   isFlat_colimit (Discrete.functor F) fun i ↦ hF i.as
@@ -450,11 +387,8 @@ theorem isFlat_sigma {ι : Type (max (u + 1) v)}
 /-- **Every abelian étale sheaf is a quotient of a flat one**: of the sheafification of the
 presheaf of free abelian groups on its sections. -/
 theorem exists_epi_isFlat (G : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     ∃ (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (p : F ⟶ G),
-      IsFlat F ∧ Epi p :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+      IsFlat F ∧ Epi p := by
   let L := presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}
   let P := G.obj ⋙ forget AddCommGrpCat ⋙ AddCommGrpCat.free
   let q : P ⟶ G.obj := Functor.whiskerLeft G.obj AddCommGrpCat.adj.counit
@@ -475,20 +409,14 @@ theorem exists_epi_isFlat (G : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u 
 /-- **Tensoring on the right with a flat abelian étale sheaf is exact.** -/
 theorem IsFlat.preservesFiniteLimits_tensorRight
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (hF : IsFlat F) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    PreservesFiniteLimits (tensorRight F) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    PreservesFiniteLimits (tensorRight F) := by
   have : (tensorRight F).PreservesMonomorphisms := hF
   exact Stacks.Sites.AbelianLowerShriek.preservesFiniteLimits_of_preservesMonomorphisms _
 
 /-- **Tensoring on the left with a flat abelian étale sheaf is exact.** -/
 theorem IsFlat.preservesFiniteLimits_tensorLeft
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (hF : IsFlat F) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    PreservesFiniteLimits (tensorLeft F) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+    PreservesFiniteLimits (tensorLeft F) := by
   have : (tensorLeft F).PreservesMonomorphisms :=
     preservesMonomorphisms_tensorLeft_of_mono_zsmul ((isFlat_iff_mono_zsmul F).1 hF)
   exact Stacks.Sites.AbelianLowerShriek.preservesFiniteLimits_of_preservesMonomorphisms _
@@ -498,10 +426,7 @@ exact sequence.** -/
 theorem IsFlat.shortExact_map_tensorRight
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (hF : IsFlat F)
     {S : ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
-    (hS : S.ShortExact) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    (S.map (tensorRight F)).ShortExact :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    (hS : S.ShortExact) : (S.map (tensorRight F)).ShortExact :=
   have := hF.preservesFiniteLimits_tensorRight
   hS.map_of_exact _
 
@@ -510,10 +435,7 @@ exact sequence.** -/
 theorem IsFlat.shortExact_map_tensorLeft
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (hF : IsFlat F)
     {S : ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
-    (hS : S.ShortExact) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    (S.map (tensorLeft F)).ShortExact :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    (hS : S.ShortExact) : (S.map (tensorLeft F)).ShortExact :=
   have := hF.preservesFiniteLimits_tensorLeft
   hS.map_of_exact _
 
@@ -523,10 +445,7 @@ theorem IsFlat.acyclic_map_tensorRight
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (hF : IsFlat F)
     {ι : Type*} {c : ComplexShape ι}
     {K : HomologicalComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) c}
-    (hK : K.Acyclic) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    (((tensorRight F).mapHomologicalComplex c).obj K).Acyclic :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    (hK : K.Acyclic) : (((tensorRight F).mapHomologicalComplex c).obj K).Acyclic :=
   have := hF.preservesFiniteLimits_tensorRight
   HomologicalComplex.Acyclic.map _ hK
 
@@ -536,10 +455,7 @@ theorem IsFlat.acyclic_map_tensorLeft
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (hF : IsFlat F)
     {ι : Type*} {c : ComplexShape ι}
     {K : HomologicalComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) c}
-    (hK : K.Acyclic) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    (((tensorLeft F).mapHomologicalComplex c).obj K).Acyclic :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    (hK : K.Acyclic) : (((tensorLeft F).mapHomologicalComplex c).obj K).Acyclic :=
   have := hF.preservesFiniteLimits_tensorLeft
   HomologicalComplex.Acyclic.map _ hK
 

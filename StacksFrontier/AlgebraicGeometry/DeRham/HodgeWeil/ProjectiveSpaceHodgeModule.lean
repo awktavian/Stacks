@@ -8,7 +8,8 @@ public import StacksFrontier.AlgebraicGeometry.DeRham.HodgeWeil.KunnethCechModel
 public import StacksFrontier.AlgebraicGeometry.Cohomology.Cech.RestrictScalarsCechComputes
 public import StacksFrontier.Topology.Sheaves.Cohomology.CechTotalComplex.HypercohomologyCechTransfer
 public import StacksFrontier.Topology.Sheaves.Cohomology.CechTotalComplex.HypercohomologyGlobalScalars
-public import StacksFrontier.Topology.Sheaves.Cohomology.CechTotalComplex.HypercohomologyAbelianDegreeOneNaturality
+public import
+  StacksFrontier.Topology.Sheaves.Cohomology.CechTotalComplex.HypercohomologyAbelianDegreeOneNaturality
 public import
   StacksFrontier.Topology.Sheaves.Cohomology.CechTotalComplex.HypercohomologySinglePairingAtCompat
 public import StacksFrontier.Topology.Sheaves.Cohomology.CechTotalComplex.HypercohomologyCupNaturality
@@ -82,8 +83,9 @@ namespace Stacks.HodgeWeil
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
 
 section Groups
 
@@ -502,13 +504,13 @@ theorem hodgeFirstChernClassModule_projectiveTwistingSheafOne_ne_zero (hr : 1 �
       (Stacks.AlgebraicGeometry.ProjEulerSequence.projDifferentials k r)) (map_zero _).symm).trans
       (e.trans (e2.trans (zero_smul _ _)))
   have h0 : projectiveHodgeFirstChernClassModule k r = 0 := by
-    change Stacks.Cech.Hypercohomology.abelianToModuleH1 _
+    show Stacks.Cech.Hypercohomology.abelianToModuleH1 _
       (Scheme.Hom.hodgeFirstChernClass (projToSpecCoeff k r)
         (projectiveTwistingSheafOnePicardClass k r)) = 0
     rw [hc]
     exact hz
   have h1 : projectiveChernPowR2 k r 1 = 0 := by
-    change Stacks.Cech.Hypercohomology.cup (projectiveSpace k r).sheaf
+    show Stacks.Cech.Hypercohomology.cup (projectiveSpace k r).sheaf
       (cechComputesSheaf_projectiveForms k r 0) (cechComputesSheaf_projDifferentials k r)
       (projectiveWedgePairing k r 0) 0 1 ((0 + 1 : ℕ) : ℤ) _ (projectiveChernPowR2 k r 0)
       (projectiveHodgeFirstChernClassModule k r) = 0

@@ -145,20 +145,20 @@ public theorem kernelSplitInclusion_snd (a : A') :
     TrivSqZeroExt.snd ((kernelSplitInclusion f hf hann).hom a) = 0 := by
   have h := (infinitesimalDifferenceMap f hf hann).second ((selfPullbackDiagonal f hf).hom a)
   refine Subtype.ext ?_
-  change ((TrivSqZeroExt.snd ((kernelSplitInclusion f hf hann).hom a) :
+  show ((TrivSqZeroExt.snd ((kernelSplitInclusion f hf hann).hom a) :
     RingHom.ker f.hom.toRingHom) : A') = (0 : A')
   rw [show (TrivSqZeroExt.snd ((kernelSplitInclusion f hf hann).hom a) :
       RingHom.ker f.hom.toRingHom) =
     ((infinitesimalDifferenceMap f hf hann).coordinate
       ((infinitesimalDifferenceMap f hf hann).g.hom
         ((selfPullbackDiagonal f hf).hom a))).2 from rfl, h]
-  change (ArtinianLocalAlgCat.pullbackSnd_of_surjective f f (.inl hf)).hom
+  show (ArtinianLocalAlgCat.pullbackSnd_of_surjective f f (.inl hf)).hom
       ((selfPullbackDiagonal f hf).hom a) -
     (𝟙 A' : A' ⟶ A').hom
       ((ArtinianLocalAlgCat.pullbackFst_of_surjective f f (.inl hf)).hom
         ((selfPullbackDiagonal f hf).hom a)) = 0
   rw [selfPullbackDiagonal_snd f hf a]
-  change _ - (ArtinianLocalAlgCat.pullbackFst_of_surjective f f (.inl hf)).hom
+  show _ - (ArtinianLocalAlgCat.pullbackFst_of_surjective f f (.inl hf)).hom
     ((selfPullbackDiagonal f hf).hom a) = 0
   rw [selfPullbackDiagonal_fst f hf a, sub_self]
 
@@ -338,7 +338,7 @@ groupoids, an arrow `ι : x ⟶ y` lying over the structural arrow of an object 
 `p.obj x` gives an isomorphism of `y` with the chosen pushforward `P.obj U` in the fibre over
 `U.right`. -/
 public noncomputable def chosenPushforwardComparison (hp : IsCofiberedInGroupoids p)
-    {U : Under (p.obj x)} {y : p.Fiber U.right} (ι : x ⟶ y.val)
+    {U : Under (p.obj x)} {y : p.Fiber U.right} (ι : x ⟶ y.1)
     (hι : p.IsHomLift U.hom ι) : y ≅ P.obj U := by
   letI := isStronglyCocartesian_of_isCofiberedInGroupoids hp U.hom ι hι
   letI := P.inclusion_cocartesian U
@@ -350,22 +350,22 @@ public noncomputable def chosenPushforwardComparison (hp : IsCofiberedInGroupoid
     simpa using CategoryTheory.IsHomLift.comp p (𝟙 U.right) (𝟙 U.right) m₁ m₂
   letI : p.IsHomLift (𝟙 U.right) (m₂ ≫ m₁) := by
     simpa using CategoryTheory.IsHomLift.comp p (𝟙 U.right) (𝟙 U.right) m₂ m₁
-  letI : p.IsHomLift (𝟙 U.right) (𝟙 y.val) := CategoryTheory.IsHomLift.id y.property
-  letI : p.IsHomLift (𝟙 U.right) (𝟙 (P.obj U).val) := CategoryTheory.IsHomLift.id (P.obj U).property
+  letI : p.IsHomLift (𝟙 U.right) (𝟙 y.1) := CategoryTheory.IsHomLift.id y.2
+  letI : p.IsHomLift (𝟙 U.right) (𝟙 (P.obj U).1) := CategoryTheory.IsHomLift.id (P.obj U).2
   refine { hom := ⟨m₁, inferInstance⟩, inv := ⟨m₂, inferInstance⟩, hom_inv_id := ?_,
            inv_hom_id := ?_ }
   · refine Subtype.ext ?_
-    change m₁ ≫ m₂ = 𝟙 y.val
+    change m₁ ≫ m₂ = 𝟙 y.1
     refine Functor.IsCocartesian.ext p U.hom ι _ _ ?_
     rw [← Category.assoc, h₁, h₂, Category.comp_id]
   · refine Subtype.ext ?_
-    change m₂ ≫ m₁ = 𝟙 (P.obj U).val
+    change m₂ ≫ m₁ = 𝟙 (P.obj U).1
     refine Functor.IsCocartesian.ext p U.hom (P.inclusion U) _ _ ?_
     rw [← Category.assoc, h₂, h₁, Category.comp_id]
 
 /-- The comparison carries the given arrow from `x` to the chosen one. -/
 public theorem chosenPushforwardComparison_fac (hp : IsCofiberedInGroupoids p)
-    {U : Under (p.obj x)} {y : p.Fiber U.right} (ι : x ⟶ y.val)
+    {U : Under (p.obj x)} {y : p.Fiber U.right} (ι : x ⟶ y.1)
     (hι : p.IsHomLift U.hom ι) :
     ι ≫ (chosenPushforwardComparison P hp ι hι).hom.val = P.inclusion U := by
   let _ := isStronglyCocartesian_of_isCofiberedInGroupoids hp U.hom ι hι
@@ -389,14 +389,14 @@ comparison.** The comparison isomorphisms over `U` and over `V` conjugate the gi
 public theorem chosenPushforwardComparison_comp_map (hp : IsCofiberedInGroupoids p)
     {U V : Under (p.obj x)} (r : U ⟶ V)
     {y : p.Fiber U.right} {z : p.Fiber V.right}
-    (ι : x ⟶ y.val) (hι : p.IsHomLift U.hom ι)
-    (j : x ⟶ z.val) (hj : p.IsHomLift V.hom j)
-    (fy : y.val ⟶ z.val) (hfy : p.IsHomLift r.right fy) (hfac : ι ≫ fy = j) :
+    (ι : x ⟶ y.1) (hι : p.IsHomLift U.hom ι)
+    (j : x ⟶ z.1) (hj : p.IsHomLift V.hom j)
+    (fy : y.1 ⟶ z.1) (hfy : p.IsHomLift r.right fy) (hfac : ι ≫ fy = j) :
     (chosenPushforwardComparison P hp ι hι).hom.val ≫ P.map r =
       fy ≫ (chosenPushforwardComparison P hp j hj).hom.val := by
   let _ := isStronglyCocartesian_of_isCofiberedInGroupoids hp U.hom ι hι
-  let _ := (chosenPushforwardComparison P hp ι hι).hom.property
-  let _ := (chosenPushforwardComparison P hp j hj).hom.property
+  let _ := (chosenPushforwardComparison P hp ι hι).hom.2
+  let _ := (chosenPushforwardComparison P hp j hj).hom.2
   let _ : p.IsHomLift r.right
       ((chosenPushforwardComparison P hp ι hι).hom.val ≫ P.map r) := by
     simpa using CategoryTheory.IsHomLift.comp p (𝟙 U.right) r.right
@@ -434,13 +434,13 @@ public noncomputable def kerTransportAutHomMulEquivOfIso {U U' V : Under (p.obj 
       P.transportAut r (P.transportAut e.hom a) = 1
     rw [P.transportAut_comp]
   refine
-    { toFun := fun a => ⟨P.transportAutHom e.hom a.val, (hiff a.val).mp a.property⟩
-      invFun := fun b => ⟨P.transportAutHom e.inv b.val, (hiff _).mpr ?_⟩
-      left_inv := fun a => Subtype.ext (hleft a.val)
-      right_inv := fun b => Subtype.ext (hright b.val)
-      map_mul' := fun a b => Subtype.ext (map_mul (P.transportAutHom e.hom) a.val b.val) }
+    { toFun := fun a => ⟨P.transportAutHom e.hom a.1, (hiff a.1).mp a.2⟩
+      invFun := fun b => ⟨P.transportAutHom e.inv b.1, (hiff _).mpr ?_⟩
+      left_inv := fun a => Subtype.ext (hleft a.1)
+      right_inv := fun b => Subtype.ext (hright b.1)
+      map_mul' := fun a b => Subtype.ext (map_mul (P.transportAutHom e.hom) a.1 b.1) }
   rw [hright]
-  exact b.property
+  exact b.2
 
 /-- **The infinitesimal automorphisms of an arbitrary pushforward are those of the chosen
 one.** Let `r : U ⟶ V` be an arrow of objects under `p.obj x`, let `y` be an object of the
@@ -453,20 +453,20 @@ public noncomputable def relativeInfinitesimalAutomorphismsChosenMulEquiv
     (hp : IsCofiberedInGroupoids p)
     {U V : Under (p.obj x)} (r : U ⟶ V)
     {y : p.Fiber U.right} {B : C} {z : p.Fiber B}
-    (ι : x ⟶ y.val) (hι : p.IsHomLift U.hom ι)
-    {q : U.right ⟶ B} (fy : y.val ⟶ z.val) (hfy : p.IsHomLift q fy)
-    (t : z.val ⟶ (P.obj V).val) [Mono t]
+    (ι : x ⟶ y.1) (hι : p.IsHomLift U.hom ι)
+    {q : U.right ⟶ B} (fy : y.1 ⟶ z.1) (hfy : p.IsHomLift q fy)
+    (t : z.1 ⟶ (P.obj V).1) [Mono t]
     (hfz : p.IsHomLift r.right (fy ≫ t))
     (hfac : ι ≫ fy ≫ t = P.inclusion V) :
     ↥(relativeInfinitesimalAutomorphisms (x' := y) (x := z) hp q fy hfy) ≃*
       ↥(MonoidHom.ker (P.transportAutHom r)) := by
   let Θy := chosenPushforwardComparison P hp ι hι
-  have hyi : Θy.inv.val ≫ Θy.hom.val = 𝟙 (P.obj U).val :=
+  have hyi : Θy.inv.val ≫ Θy.hom.val = 𝟙 (P.obj U).1 :=
     congrArg Subtype.val Θy.inv_hom_id
-  have hyh : Θy.hom.val ≫ Θy.inv.val = 𝟙 y.val := congrArg Subtype.val Θy.hom_inv_id
+  have hyh : Θy.hom.val ≫ Θy.inv.val = 𝟙 y.1 := congrArg Subtype.val Θy.hom_inv_id
   have hcomp : Θy.hom.val ≫ P.map r = fy ≫ t := by
     let _ := isStronglyCocartesian_of_isCofiberedInGroupoids hp U.hom ι hι
-    let _ := Θy.hom.property
+    let _ := Θy.hom.2
     let _ : p.IsHomLift r.right (Θy.hom.val ≫ P.map r) := by
       simpa using CategoryTheory.IsHomLift.comp p (𝟙 U.right) r.right Θy.hom.val (P.map r)
     refine Functor.IsStronglyCocartesian.ext p U.hom ι r.right ?_
@@ -475,10 +475,10 @@ public noncomputable def relativeInfinitesimalAutomorphismsChosenMulEquiv
       _ = P.inclusion U ≫ P.map r := by rw [chosenPushforwardComparison_fac P hp ι hι]
       _ = P.inclusion V := P.inclusion_map r
       _ = ι ≫ fy ≫ t := hfac.symm
-  have hval : ∀ a : Aut y, (Θy.conjAut a).asIso.hom.val =
-      Θy.inv.val ≫ a.asIso.hom.val ≫ Θy.hom.val := fun _ => rfl
+  have hval : ∀ a : Aut y, (Θy.conjAut a).hom.val =
+      Θy.inv.val ≫ a.hom.val ≫ Θy.hom.val := fun _ => rfl
   have hmemz : ∀ a : Aut y,
-      (a.asIso.hom.val ≫ fy = fy) ↔ (a.asIso.hom.val ≫ fy ≫ t = fy ≫ t) := by
+      (a.hom.val ≫ fy = fy) ↔ (a.hom.val ≫ fy ≫ t = fy ≫ t) := by
     intro a
     constructor
     · intro h
@@ -494,34 +494,34 @@ public noncomputable def relativeInfinitesimalAutomorphismsChosenMulEquiv
       mem_ker_transportAutHom_iff, hval]
     constructor
     · intro h
-      calc (Θy.inv.val ≫ a.asIso.hom.val ≫ Θy.hom.val) ≫ P.map r
-          = Θy.inv.val ≫ a.asIso.hom.val ≫ Θy.hom.val ≫ P.map r := by
+      calc (Θy.inv.val ≫ a.hom.val ≫ Θy.hom.val) ≫ P.map r
+          = Θy.inv.val ≫ a.hom.val ≫ Θy.hom.val ≫ P.map r := by
             simp only [Category.assoc]
-        _ = Θy.inv.val ≫ a.asIso.hom.val ≫ fy ≫ t := by rw [hcomp]
+        _ = Θy.inv.val ≫ a.hom.val ≫ fy ≫ t := by rw [hcomp]
         _ = Θy.inv.val ≫ fy ≫ t := by rw [h]
         _ = Θy.inv.val ≫ Θy.hom.val ≫ P.map r := by rw [hcomp]
         _ = (Θy.inv.val ≫ Θy.hom.val) ≫ P.map r := by rw [Category.assoc]
         _ = P.map r := by rw [hyi, Category.id_comp]
     · intro h
-      have e1 : a.asIso.hom.val ≫ Θy.hom.val ≫ P.map r = Θy.hom.val ≫ P.map r := by
-        calc a.asIso.hom.val ≫ Θy.hom.val ≫ P.map r
-            = (Θy.hom.val ≫ Θy.inv.val) ≫ a.asIso.hom.val ≫ Θy.hom.val ≫ P.map r := by
+      have e1 : a.hom.val ≫ Θy.hom.val ≫ P.map r = Θy.hom.val ≫ P.map r := by
+        calc a.hom.val ≫ Θy.hom.val ≫ P.map r
+            = (Θy.hom.val ≫ Θy.inv.val) ≫ a.hom.val ≫ Θy.hom.val ≫ P.map r := by
               rw [hyh, Category.id_comp]
-          _ = Θy.hom.val ≫ (Θy.inv.val ≫ a.asIso.hom.val ≫ Θy.hom.val) ≫ P.map r := by
+          _ = Θy.hom.val ≫ (Θy.inv.val ≫ a.hom.val ≫ Θy.hom.val) ≫ P.map r := by
               simp only [Category.assoc]
           _ = Θy.hom.val ≫ P.map r := by rw [h]
       rwa [← hcomp]
   refine
-    { toFun := fun a => ⟨Θy.conjAut a.val, (hiff a.val).mp a.property⟩
-      invFun := fun b => ⟨Θy.conjAut.symm b.val, (hiff _).mpr ?_⟩
+    { toFun := fun a => ⟨Θy.conjAut a.1, (hiff a.1).mp a.2⟩
+      invFun := fun b => ⟨Θy.conjAut.symm b.1, (hiff _).mpr ?_⟩
       left_inv := fun a => ?_
       right_inv := fun b => ?_
       map_mul' := fun a b => ?_ }
   · rw [MulEquiv.apply_symm_apply]
-    exact b.property
-  · exact Subtype.ext (Θy.conjAut.symm_apply_apply a.val)
-  · exact Subtype.ext (Θy.conjAut.apply_symm_apply b.val)
-  · exact Subtype.ext (map_mul Θy.conjAut a.val b.val)
+    exact b.2
+  · exact Subtype.ext (Θy.conjAut.symm_apply_apply a.1)
+  · exact Subtype.ext (Θy.conjAut.apply_symm_apply b.1)
+  · exact Subtype.ext (map_mul Θy.conjAut a.1 b.1)
 
 end
 
@@ -546,19 +546,19 @@ public noncomputable def kernelSplitPushforwardIso (hp : IsCofiberedInGroupoids 
     (hann : ∀ a : p.obj x, a ∈ maximalIdeal (p.obj x) →
       ∀ i : RingHom.ker f.hom.toRingHom, a * (i : p.obj x) = 0)
     (P : ChosenPushforwardsAt p x)
-    {yI : p.Fiber (infinitesimalDifferenceMap f hf hann).target} (ι : x ⟶ yI.val)
+    {yI : p.Fiber (infinitesimalDifferenceMap f hf hann).target} (ι : x ⟶ yI.1)
     (hι : p.IsHomLift (kernelSplitInclusion f hf hann) ι) :
-    yI.val ≅ (P.obj (squareZeroUnder.{u, w, w, u₁, v₁} p x
-      (kernelCoordinateModule f hann))).val := by
+    yI.1 ≅ (P.obj (squareZeroUnder.{u, w, w, u₁, v₁} p x
+      (kernelCoordinateModule f hann))).1 := by
   let ρ := kernelTrivialExtensionUnderIso.{u, w, u₁, v₁} (p := p) (x := x) f hf hann
   let Θ := chosenPushforwardComparison P hp
     (U := kernelTrivialExtensionUnder.{u, w, u₁, v₁} (p := p) (x := x) f hf hann) ι hι
   have hρ : P.map ρ.hom ≫ P.map ρ.inv =
       𝟙 (P.obj (kernelTrivialExtensionUnder.{u, w, u₁, v₁} (p := p) (x := x)
-        f hf hann)).val := by
+        f hf hann)).1 := by
     rw [← P.map_comp, ρ.hom_inv_id, P.map_id]
   have hρ' : P.map ρ.inv ≫ P.map ρ.hom =
-      𝟙 (P.obj (squareZeroUnder.{u, w, w, u₁, v₁} p x (kernelCoordinateModule f hann))).val := by
+      𝟙 (P.obj (squareZeroUnder.{u, w, w, u₁, v₁} p x (kernelCoordinateModule f hann))).1 := by
     rw [← P.map_comp, ρ.inv_hom_id, P.map_id]
   refine { hom := Θ.hom.val ≫ P.map ρ.hom, inv := P.map ρ.inv ≫ Θ.inv.val,
            hom_inv_id := ?_, inv_hom_id := ?_ }
@@ -566,13 +566,13 @@ public noncomputable def kernelSplitPushforwardIso (hp : IsCofiberedInGroupoids 
         = Θ.hom.val ≫ (P.map ρ.hom ≫ P.map ρ.inv) ≫ Θ.inv.val := by
           simp only [Category.assoc]
       _ = Θ.hom.val ≫ Θ.inv.val := by rw [hρ, Category.id_comp]
-      _ = 𝟙 yI.val := congrArg Subtype.val Θ.hom_inv_id
+      _ = 𝟙 yI.1 := congrArg Subtype.val Θ.hom_inv_id
   · calc (P.map ρ.inv ≫ Θ.inv.val) ≫ Θ.hom.val ≫ P.map ρ.hom
         = P.map ρ.inv ≫ (Θ.inv.val ≫ Θ.hom.val) ≫ P.map ρ.hom := by
           simp only [Category.assoc]
       _ = P.map ρ.inv ≫ P.map ρ.hom := by
           rw [show Θ.inv.val ≫ Θ.hom.val = 𝟙 (P.obj
-            (kernelTrivialExtensionUnder.{u, w, u₁, v₁} (p := p) (x := x) f hf hann)).val from
+            (kernelTrivialExtensionUnder.{u, w, u₁, v₁} (p := p) (x := x) f hf hann)).1 from
             congrArg Subtype.val Θ.inv_hom_id, Category.id_comp]
       _ = _ := hρ'
 
@@ -584,7 +584,7 @@ public theorem kernelSplitPushforwardIso_fac (hp : IsCofiberedInGroupoids p)
     (hann : ∀ a : p.obj x, a ∈ maximalIdeal (p.obj x) →
       ∀ i : RingHom.ker f.hom.toRingHom, a * (i : p.obj x) = 0)
     (P : ChosenPushforwardsAt p x)
-    {yI : p.Fiber (infinitesimalDifferenceMap f hf hann).target} (ι : x ⟶ yI.val)
+    {yI : p.Fiber (infinitesimalDifferenceMap f hf hann).target} (ι : x ⟶ yI.1)
     (hι : p.IsHomLift (kernelSplitInclusion f hf hann) ι) :
     ι ≫ (kernelSplitPushforwardIso.{u, w, u₁, v₁} hp f hf hann P ι hι).hom =
       P.inclusion (squareZeroUnder.{u, w, w, u₁, v₁} p x (kernelCoordinateModule f hann)) := by
@@ -606,7 +606,7 @@ public theorem kernelSplitPushforwardIso_isHomLift (hp : IsCofiberedInGroupoids 
     (hann : ∀ a : p.obj x, a ∈ maximalIdeal (p.obj x) →
       ∀ i : RingHom.ker f.hom.toRingHom, a * (i : p.obj x) = 0)
     (P : ChosenPushforwardsAt p x)
-    {yI : p.Fiber (infinitesimalDifferenceMap f hf hann).target} (ι : x ⟶ yI.val)
+    {yI : p.Fiber (infinitesimalDifferenceMap f hf hann).target} (ι : x ⟶ yI.1)
     (hι : p.IsHomLift (kernelSplitInclusion f hf hann) ι) :
     p.IsHomLift (kernelTrivialExtensionIso.{u, w, u₁, v₁} (p := p) (x := x) f hf hann).hom
       (kernelSplitPushforwardIso.{u, w, u₁, v₁} hp f hf hann P ι hι).hom := by
@@ -615,12 +615,12 @@ public theorem kernelSplitPushforwardIso_isHomLift (hp : IsCofiberedInGroupoids 
   let ϑ := kernelTrivialExtensionIso.{u, w, u₁, v₁} (p := p) (x := x) f hf hann
   have h1 : p.IsHomLift (𝟙 (infinitesimalDifferenceMap f hf hann).target)
       (chosenPushforwardComparison P hp (U := U) ι hι).hom.val :=
-    (chosenPushforwardComparison P hp (U := U) ι hι).hom.property
+    (chosenPushforwardComparison P hp (U := U) ι hι).hom.2
   have hr : ρ.hom.right = ϑ.hom := rfl
   have h2 : p.IsHomLift ϑ.hom (P.map ρ.hom) := by
     rw [← hr]
     exact P.map_isHomLift _
-  change p.IsHomLift _
+  show p.IsHomLift _
     ((chosenPushforwardComparison P hp (U := U) ι hι).hom.val ≫ P.map ρ.hom)
   simpa using CategoryTheory.IsHomLift.comp p
     (𝟙 (infinitesimalDifferenceMap f hf hann).target) ϑ.hom
@@ -641,16 +641,16 @@ and transitive action of `Inf(x_I/x₀)` on `Inf(x'/x)`. -/
 public theorem exists_relativeInfinitesimalAutomorphisms_kernelSplitInclusion_action
     (hrs : SatisfiesRS p) {A' A : ArtinianLocalAlgCat.{u, w, w} Λ k}
     {x' : p.Fiber A'} {x : p.Fiber A}
-    (g : A' ⟶ A) (φ : x'.val ⟶ x.val) (hφ : p.IsHomLift g φ)
+    (g : A' ⟶ A) (φ : x'.1 ⟶ x.1) (hφ : p.IsHomLift g φ)
     (hg : Function.Surjective g.hom)
     (hann : ∀ a : A', a ∈ maximalIdeal A' →
       ∀ i : RingHom.ker g.hom.toRingHom, a * (i : A') = 0)
     {x₀ : p.Fiber (residueFieldObject.{u, w, w} Λ k)}
-    (φ₀ : x'.val ⟶ x₀.val) (hφ₀ : p.IsHomLift (residueMorphism A') φ₀) :
-    ∃ (xI : p.Fiber (infinitesimalDifferenceMap g hg hann).target) (fI : xI.val ⟶ x₀.val)
+    (φ₀ : x'.1 ⟶ x₀.1) (hφ₀ : p.IsHomLift (residueMorphism A') φ₀) :
+    ∃ (xI : p.Fiber (infinitesimalDifferenceMap g hg hann).target) (fI : xI.1 ⟶ x₀.1)
       (hfI : p.IsHomLift
         (residueMorphism (infinitesimalDifferenceMap g hg hann).target) fI)
-      (ι : x'.val ⟶ xI.val),
+      (ι : x'.1 ⟶ xI.1),
       p.IsHomLift (kernelSplitInclusion g hg hann) ι ∧ ι ≫ fI = φ₀ ∧
       ∃ act : ↥(relativeInfinitesimalAutomorphisms hrs.1
             (residueMorphism (infinitesimalDifferenceMap g hg hann).target) fI hfI) →
@@ -679,15 +679,14 @@ public theorem exists_relativeInfinitesimalAutomorphisms_kernelSplitInclusion_ac
     ⟨XI, IsHomLift.codomain_eq p γ cI⟩
   let := IsHomLift.map p cone.fst
   let := isStronglyCocartesian_of_isCofiberedInGroupoids hrs.1 γ cI hcI
-  let fI : XI ⟶ x₀.val := Functor.IsStronglyCocartesian.map p γ cI hbase.w (cone.fst ≫ φ₀)
+  let fI : XI ⟶ x₀.1 := Functor.IsStronglyCocartesian.map p γ cI hbase.w (cone.fst ≫ φ₀)
   have hfac : cI ≫ fI = cone.fst ≫ φ₀ :=
     Functor.IsStronglyCocartesian.fac p γ cI hbase.w (cone.fst ≫ φ₀)
   have hfI : p.IsHomLift
       (residueMorphism (infinitesimalDifferenceMap (p.map φ) hg hann).target) fI :=
     inferInstance
   have hbaseI : IsPullback (p.map cone.fst) (p.map cI) (p.map φ₀) (p.map fI) := by
-    refine hbase.of_iso (Iso.refl _) (Iso.refl _) (eqToIso xI.property.symm) (eqToIso
-        x₀.property.symm)
+    refine hbase.of_iso (Iso.refl _) (Iso.refl _) (eqToIso xI.2.symm) (eqToIso x₀.2.symm)
       ?_ ?_ ?_ ?_
     · simp
     · rw [IsHomLift.fac' p γ cI]; simp
@@ -737,15 +736,15 @@ isomorphism lies over the identity on carriers and carries the arrow `x' ⟶ x_I
 inclusion to the canonical arrow `x' ⟶ x[I]`. -/
 public theorem exists_pushforwardIso_kernelTrivialExtension
     (hrs : SatisfiesRS p) {X' : F} {A : ArtinianLocalAlgCat.{u, w, w} Λ k} {x : p.Fiber A}
-    (g : p.obj X' ⟶ A) (φ : X' ⟶ x.val) (hφ : p.IsHomLift g φ)
+    (g : p.obj X' ⟶ A) (φ : X' ⟶ x.1) (hφ : p.IsHomLift g φ)
     (hg : Function.Surjective g.hom)
     (hann : ∀ a : p.obj X', a ∈ maximalIdeal (p.obj X') →
       ∀ i : RingHom.ker g.hom.toRingHom, a * (i : p.obj X') = 0)
     (P : ChosenPushforwardsAt p X') :
-    ∃ (xI : p.Fiber (infinitesimalDifferenceMap g hg hann).target) (ι : X' ⟶ xI.val)
+    ∃ (xI : p.Fiber (infinitesimalDifferenceMap g hg hann).target) (ι : X' ⟶ xI.1)
       (_ : p.IsHomLift (kernelSplitInclusion g hg hann) ι)
-      (e : xI.val ≅ (P.obj (squareZeroUnder.{u, w, w, u₁, v₁} p X'
-        (kernelCoordinateModule g hann))).val),
+      (e : xI.1 ≅ (P.obj (squareZeroUnder.{u, w, w, u₁, v₁} p X'
+        (kernelCoordinateModule g hann))).1),
       p.IsHomLift (kernelTrivialExtensionIso.{u, w, u₁, v₁} (p := p) (x := X') g hg hann).hom
           e.hom ∧
         ι ≫ e.hom = P.inclusion (squareZeroUnder.{u, w, w, u₁, v₁} p X'
@@ -801,86 +800,15 @@ public theorem exists_freeTransitiveAction_tangentTensor_relativeInfinitesimalAu
   let _ : Module k (RingHom.ker g.hom.toRingHom) := kernelModule g hann
   let _ := naturalLocalizedTangentAddCommGroup P hrs
   let _ := naturalLocalizedTangentModule P hrs
-  -- the (RS) fibre square `z` of `x'` with itself over `x`
-  have hRS := hrs.2 φ φ hg
-  let cone := hRS.choose
-  have hsq : IsPullback cone.fst cone.snd φ φ := by
-    obtain ⟨⟨hlim⟩, -⟩ := hRS.choose_spec
-    exact IsPullback.of_isLimit hlim
-  have hbase0 : IsPullback (p.map cone.fst) (p.map cone.snd) (p.map φ) (p.map φ) := by
-    obtain ⟨-, ⟨hlimp⟩⟩ := hRS.choose_spec
-    exact IsPullback.of_isLimit hlimp
-  -- its diagonal, and the difference coordinate `γ` out of its base
-  let dF : X' ⟶ cone.pt := hsq.lift (𝟙 X') (𝟙 X') rfl
-  have hdF₁ : dF ≫ cone.fst = 𝟙 X' := hsq.lift_fst (𝟙 X') (𝟙 X') rfl
-  have hdF₂ : dF ≫ cone.snd = 𝟙 X' := hsq.lift_snd (𝟙 X') (𝟙 X') rfl
-  have hd : ∀ {c : cone.pt ⟶ X'}, dF ≫ c = 𝟙 X' → p.map dF ≫ p.map c = 𝟙 (p.obj X') :=
-    fun h => by rw [← p.map_comp, h, p.map_id]
-  have hγ := exists_isPullback_kernelTrivialExtension_diagonal (p.map φ) hg hann hbase0
-    (p.map dF) (hd hdF₁) (hd hdF₂)
-  let γ := hγ.choose
-  have hbase : IsPullback (p.map cone.fst) γ (residueMorphism (p.obj X'))
-      (residueMorphism (infinitesimalDifferenceMap (p.map φ) hg hann).target) :=
-    hγ.choose_spec.1
-  have hdγ : p.map dF ≫ γ = kernelSplitInclusion (p.map φ) hg hann := hγ.choose_spec.2
-  -- the pushforward `x_I` of `z` along `γ`, and a pushforward `x₀` of `x'` to the residue field
-  have hXI := exists_pushforward hrs.1 γ cone.pt rfl
-  let XI := hXI.choose
-  let cI : cone.pt ⟶ XI := hXI.choose_spec.choose
-  have hcI : p.IsHomLift γ cI := hXI.choose_spec.choose_spec
-  have hY₀ := exists_pushforward hrs.1 (residueMorphism (p.obj X')) X' rfl
-  let Y₀ := hY₀.choose
-  let φ₀ : X' ⟶ Y₀ := hY₀.choose_spec.choose
-  have hφ₀ : p.IsHomLift (residueMorphism (p.obj X')) φ₀ := hY₀.choose_spec.choose_spec
-  let x₀ : p.Fiber (residueFieldObject.{u, w, w} Λ k) :=
-    ⟨Y₀, IsHomLift.codomain_eq p (residueMorphism (p.obj X')) φ₀⟩
-  let xI : p.Fiber (infinitesimalDifferenceMap (p.map φ) hg hann).target :=
-    ⟨XI, IsHomLift.codomain_eq p γ cI⟩
-  let _ := IsHomLift.map p cone.fst
-  let _ := isStronglyCocartesian_of_isCofiberedInGroupoids hrs.1 γ cI hcI
-  let fI : XI ⟶ x₀.val := Functor.IsStronglyCocartesian.map p γ cI hbase.w (cone.fst ≫ φ₀)
-  have hfac : cI ≫ fI = cone.fst ≫ φ₀ :=
-    Functor.IsStronglyCocartesian.fac p γ cI hbase.w (cone.fst ≫ φ₀)
-  have hfI : p.IsHomLift
-      (residueMorphism (infinitesimalDifferenceMap (p.map φ) hg hann).target) fI :=
-    inferInstance
-  have hbaseI : IsPullback (p.map cone.fst) (p.map cI) (p.map φ₀) (p.map fI) := by
-    refine hbase.of_iso (Iso.refl _) (Iso.refl _) (eqToIso xI.property.symm) (eqToIso
-        x₀.property.symm)
-      ?_ ?_ ?_ ?_
-    · simp
-    · rw [IsHomLift.fac' p γ cI]; simp
-    · rw [IsHomLift.fac' p (residueMorphism (p.obj X')) φ₀]; simp
-    · rw [IsHomLift.fac' p
-        (residueMorphism (infinitesimalDifferenceMap (p.map φ) hg hann).target) fI]
-      simp
-  have hsurjI : Function.Surjective (p.map fI).hom := by
-    rw [IsHomLift.fac' p
-      (residueMorphism (infinitesimalDifferenceMap (p.map φ) hg hann).target) fI]
-    exact (surjective_hom_eqToHom_of_eq _).comp
-      ((surjective_hom_residueMorphism _).comp (surjective_hom_eqToHom_of_eq _))
-  have hsqI : IsPullback cone.fst cI φ₀ fI := by
-    obtain ⟨hlimI⟩ := isLimit_of_map_isLimit hrs φ₀ fI
-      (PullbackCone.mk cone.fst cI hfac.symm) hsurjI
-      ⟨IsLimit.ofIsoLimit hbaseI.isLimit
-        (PullbackCone.ext (Iso.refl _) (Category.id_comp _).symm (Category.id_comp _).symm)⟩
-    exact IsPullback.of_isLimit hlimI
-  -- `Inf(z/x') = Inf(x'/x)` by the second projection, `Inf(z/x') = Inf(x_I/x₀)` along `cI`
-  let Fself := relativeInfinitesimalAutomorphismsFibreSquareEquiv
-    (z := ⟨cone.pt, rfl⟩) (x₁ := ⟨X', rfl⟩) (x₂ := ⟨X', rfl⟩) (x := ⟨X, rfl⟩)
-    hrs.1 (IsHomLift.map p cone.fst) (IsHomLift.map p cone.snd) (IsHomLift.map p φ) hsq hbase0
-  let E := relativeInfinitesimalAutomorphismsFibreSquareEquiv
-    (z := ⟨cone.pt, rfl⟩) (x₁ := ⟨X', rfl⟩) (x₂ := xI) (x := x₀)
-    hrs.1 (IsHomLift.map p cone.fst) hcI hfI hsqI hbase
-  -- the comparison of `x_I` with the chosen pushforward `x'[I]`
-  let ι : X' ⟶ XI := dF ≫ cI
-  have hι : p.IsHomLift (kernelSplitInclusion (p.map φ) hg hann) ι := by
-    rw [← hdγ]
-    exact IsHomLift.comp p (p.map dF) γ dF cI
-  have hιfac : ι ≫ fI = φ₀ := by
-    change (dF ≫ cI) ≫ fI = φ₀
-    rw [Category.assoc, hfac, ← Category.assoc, hdF₁, Category.id_comp]
-  let M := kernelCoordinateModule (p.map φ) hann
+  have hres : g ≫ residueMorphism A = residueMorphism (p.obj X') :=
+    eq_residueMorphism (g ≫ residueMorphism A)
+  have hφ₀ : p.IsHomLift (residueMorphism (p.obj X')) (φ ≫ ψ₀) := by
+    rw [← hres]
+    exact CategoryTheory.IsHomLift.comp p g (residueMorphism A) φ ψ₀
+  obtain ⟨xI, fI, hfI, ι, hι, hιfac, act, hone, hmul, hbij⟩ :=
+    exists_relativeInfinitesimalAutomorphisms_kernelSplitInclusion_action
+      hrs g φ hφ hg hann (φ ≫ ψ₀) hφ₀
+  let M := kernelCoordinateModule g hann
   let red : squareZeroUnder.{u, w, w, u₁, v₁} p X' M ⟶
       specialFibreUnder.{u, w, w, u₁, v₁} (p := p) (x := X') :=
     squareZeroUnderRed.{u, w, w, u₁, v₁} p X' M
@@ -914,172 +842,37 @@ public theorem exists_freeTransitiveAction_tangentTensor_relativeInfinitesimalAu
   let B := relativeInfinitesimalAutomorphismsChosenMulEquiv P hrs.1 (ρ.hom ≫ red)
     (y := xI) (z := x₀) ι hι fI hfI t hfzlift hfacB
   let K := kerTransportAutHomMulEquivOfIso P ρ red
-  exact Fself.symm.trans (E.trans (B.trans (K.trans
-    (infinitesimalAutomorphismKernelMulEquivTensor.{u, w, w, u₁, v₁} P hrs M))))
-
-/-- **Stacks Project, Tag 06JY: the canonical action.** For a category cofibered in groupoids
-over `𝒞_Λ` satisfying (RS) and a morphism `φ : x' ⟶ x` lying over a surjection `A' → A` whose
-kernel `I` is annihilated by the maximal ideal of `A'`, the additive group
-`T_{id_{x₀}} Aut(x') ⊗_k I` acts on `Inf(x'/x)` by `t +ᵥ α = Θ⁻¹(t) ∘ α`, where `Θ` is the
-canonical identification `Deformation.relativeInfinitesimalAutomorphismsMulEquivTangentTensor`.
-This is the action of Stacks 06JI for the automorphism functor of `x'` on the lifts of the
-identity of `x`: the infinitesimal difference of the lifts `α` and `t +ᵥ α`, the pushforward of
-the automorphism `(α, t +ᵥ α)` of the fibre square to `k ⊕ I`, is `t`. -/
-@[stacks 06JY "the canonical action, that of 06JI for Aut(x') with the identification of 06JV",
-  instance_reducible]
-public noncomputable def tangentTensorAction
-    (hrs : SatisfiesRS p) {X' X : F} (φ : X' ⟶ X)
-    (hg : Function.Surjective (p.map φ).hom)
-    (hann : ∀ a : p.obj X', a ∈ maximalIdeal (p.obj X') →
-      ∀ i : RingHom.ker (p.map φ).hom.toRingHom, a * (i : p.obj X') = 0)
-    (P : ChosenPushforwardsAt p X') :
-    letI : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
-    letI := naturalLocalizedTangentAddCommGroup P hrs
-    letI := naturalLocalizedTangentModule P hrs
-    AddAction (TensorProduct k (localizedAutomorphismFunctorTangent P)
-        (RingHom.ker (p.map φ).hom.toRingHom))
-      ↥(relativeInfinitesimalAutomorphisms (x' := ⟨X', rfl⟩) (x := ⟨X, rfl⟩) hrs.1 (p.map φ) φ
-        (IsHomLift.map p φ)) := by
-  let _ : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
-  let _ := naturalLocalizedTangentAddCommGroup P hrs
-  let _ := naturalLocalizedTangentModule P hrs
-  let Θ := relativeInfinitesimalAutomorphismsMulEquivTangentTensor hrs φ hg hann P
-  exact
-    { vadd := fun t s => Θ.symm (Multiplicative.ofAdd t) * s
-      zero_vadd := fun s => by
-        change Θ.symm (Multiplicative.ofAdd 0) * s = s
-        rw [ofAdd_zero, map_one, one_mul]
-      add_vadd := fun t u s => by
-        change Θ.symm (Multiplicative.ofAdd (t + u)) * s =
-          Θ.symm (Multiplicative.ofAdd t) * (Θ.symm (Multiplicative.ofAdd u) * s)
-        rw [ofAdd_add, map_mul, mul_assoc] }
-
-/-- The canonical action is translation by the inverse of the canonical identification. -/
-public theorem tangentTensorAction_vadd
-    (hrs : SatisfiesRS p) {X' X : F} (φ : X' ⟶ X)
-    (hg : Function.Surjective (p.map φ).hom)
-    (hann : ∀ a : p.obj X', a ∈ maximalIdeal (p.obj X') →
-      ∀ i : RingHom.ker (p.map φ).hom.toRingHom, a * (i : p.obj X') = 0)
-    (P : ChosenPushforwardsAt p X') :
-    letI : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
-    letI := naturalLocalizedTangentAddCommGroup P hrs
-    letI := naturalLocalizedTangentModule P hrs
-    letI := tangentTensorAction hrs φ hg hann P
-    ∀ t s, t +ᵥ s = (relativeInfinitesimalAutomorphismsMulEquivTangentTensor hrs φ hg hann P).symm
-      (Multiplicative.ofAdd t) * s :=
-  fun _ _ => rfl
-
-/-- **Stacks Project, Tag 06JY: the canonical action is free and transitive.** From any
-infinitesimal automorphism `α` of `x'` over `x`, the map `t ↦ t +ᵥ α` of
-`Deformation.tangentTensorAction` is a bijection from `T_{id_{x₀}} Aut(x') ⊗_k I` onto
-`Inf(x'/x)`: injectivity is freeness and surjectivity is transitivity. -/
-@[stacks 06JY "the canonical action is free and transitive"]
-public theorem tangentTensorAction_bijective
-    (hrs : SatisfiesRS p) {X' X : F} (φ : X' ⟶ X)
-    (hg : Function.Surjective (p.map φ).hom)
-    (hann : ∀ a : p.obj X', a ∈ maximalIdeal (p.obj X') →
-      ∀ i : RingHom.ker (p.map φ).hom.toRingHom, a * (i : p.obj X') = 0)
-    (P : ChosenPushforwardsAt p X') :
-    letI : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
-    letI := naturalLocalizedTangentAddCommGroup P hrs
-    letI := naturalLocalizedTangentModule P hrs
-    letI := tangentTensorAction hrs φ hg hann P
-    ∀ s : ↥(relativeInfinitesimalAutomorphisms (x' := ⟨X', rfl⟩) (x := ⟨X, rfl⟩) hrs.1
-        (p.map φ) φ (IsHomLift.map p φ)),
-      Function.Bijective (fun t : TensorProduct k (localizedAutomorphismFunctorTangent P)
-        (RingHom.ker (p.map φ).hom.toRingHom) => t +ᵥ s) := by
-  let _ : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
-  let _ := naturalLocalizedTangentAddCommGroup P hrs
-  let _ := naturalLocalizedTangentModule P hrs
-  intro s
-  exact (Group.mulRight_bijective s).comp
-    ((relativeInfinitesimalAutomorphismsMulEquivTangentTensor hrs φ hg hann P).symm.bijective.comp
-      Multiplicative.ofAdd.bijective)
-
-/-- The canonical action is free: a tangent vector fixing an infinitesimal automorphism is
-zero. -/
-public theorem tangentTensorAction_eq_zero_of_vadd_eq
-    (hrs : SatisfiesRS p) {X' X : F} (φ : X' ⟶ X)
-    (hg : Function.Surjective (p.map φ).hom)
-    (hann : ∀ a : p.obj X', a ∈ maximalIdeal (p.obj X') →
-      ∀ i : RingHom.ker (p.map φ).hom.toRingHom, a * (i : p.obj X') = 0)
-    (P : ChosenPushforwardsAt p X') :
-    letI : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
-    letI := naturalLocalizedTangentAddCommGroup P hrs
-    letI := naturalLocalizedTangentModule P hrs
-    letI := tangentTensorAction hrs φ hg hann P
-    ∀ (s : ↥(relativeInfinitesimalAutomorphisms (x' := ⟨X', rfl⟩) (x := ⟨X, rfl⟩) hrs.1
-        (p.map φ) φ (IsHomLift.map p φ)))
-      (t : TensorProduct k (localizedAutomorphismFunctorTangent P)
-        (RingHom.ker (p.map φ).hom.toRingHom)), t +ᵥ s = s → t = 0 := by
-  let _ : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
-  let _ := naturalLocalizedTangentAddCommGroup P hrs
-  let _ := naturalLocalizedTangentModule P hrs
-  let _ := tangentTensorAction hrs φ hg hann P
-  intro s t ht
-  exact (tangentTensorAction_bijective hrs φ hg hann P s).1 (ht.trans (zero_vadd _ s).symm)
-
-/-- The canonical action is transitive. -/
-public theorem tangentTensorAction_isPretransitive
-    (hrs : SatisfiesRS p) {X' X : F} (φ : X' ⟶ X)
-    (hg : Function.Surjective (p.map φ).hom)
-    (hann : ∀ a : p.obj X', a ∈ maximalIdeal (p.obj X') →
-      ∀ i : RingHom.ker (p.map φ).hom.toRingHom, a * (i : p.obj X') = 0)
-    (P : ChosenPushforwardsAt p X') :
-    letI : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
-    letI := naturalLocalizedTangentAddCommGroup P hrs
-    letI := naturalLocalizedTangentModule P hrs
-    letI := tangentTensorAction hrs φ hg hann P
-    AddAction.IsPretransitive (TensorProduct k (localizedAutomorphismFunctorTangent P)
-        (RingHom.ker (p.map φ).hom.toRingHom))
-      ↥(relativeInfinitesimalAutomorphisms (x' := ⟨X', rfl⟩) (x := ⟨X, rfl⟩) hrs.1 (p.map φ) φ
-        (IsHomLift.map p φ)) := by
-  let _ : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
-  let _ := naturalLocalizedTangentAddCommGroup P hrs
-  let _ := naturalLocalizedTangentModule P hrs
-  let _ := tangentTensorAction hrs φ hg hann P
-  exact ⟨fun s s' => (tangentTensorAction_bijective hrs φ hg hann P s).2 s'⟩
-
-/-- For a category cofibered in groupoids over `𝒞_Λ` satisfying (RS) and a morphism
-`φ : x' ⟶ x` lying over a surjection `g : A' → A` whose kernel `I` is annihilated by the maximal
-ideal of `A'`, the group `Inf(x'/x)` of infinitesimal automorphisms of `x'` over `x` carries a
-free and transitive action by `T_{id_{x₀}} Aut(x') ⊗_k I`. This only asserts that some such
-action exists; the canonical one, the action of Stacks 06JI for the automorphism functor of
-`x'`, is `Deformation.tangentTensorAction`, from which this is proved
-(`Deformation.tangentTensorAction_bijective`). -/
-public theorem exists_freeTransitiveAction_tangentTensor_relativeInfinitesimalAutomorphisms
-    (hrs : SatisfiesRS p) {A' A : ArtinianLocalAlgCat.{u, w, w} Λ k}
-    {x' : p.Fiber A'} {x : p.Fiber A}
-    (g : A' ⟶ A) (φ : x'.val ⟶ x.val) (hφ : p.IsHomLift g φ)
-    (hg : Function.Surjective g.hom)
-    (hann : ∀ a : A', a ∈ maximalIdeal A' →
-      ∀ i : RingHom.ker g.hom.toRingHom, a * (i : A') = 0)
-    {x₀ : p.Fiber (residueFieldObject.{u, w, w} Λ k)}
-    (ψ₀ : x.val ⟶ x₀.val) (hψ₀ : p.IsHomLift (residueMorphism A) ψ₀)
-    (P : ChosenPushforwardsAt p x'.val) :
-    letI : Module k (RingHom.ker g.hom.toRingHom) := kernelModule g hann
-    letI := naturalLocalizedTangentAddCommGroup P hrs
-    letI := naturalLocalizedTangentModule P hrs
-    ∃ act : TensorProduct k (localizedAutomorphismFunctorTangent P)
-          (RingHom.ker g.hom.toRingHom) →
-        ↥(relativeInfinitesimalAutomorphisms hrs.1 g φ hφ) →
-        ↥(relativeInfinitesimalAutomorphisms hrs.1 g φ hφ),
-      (∀ s, act 0 s = s) ∧
-      (∀ t u s, act (t + u) s = act t (act u s)) ∧
-      (∀ s t, act t s = s → t = 0) ∧
-      (∀ s s', ∃ t, act t s = s') ∧
-      (∀ s, Function.Bijective fun t => act t s) := by
-  obtain ⟨X', rfl⟩ := x'
-  obtain ⟨X, rfl⟩ := x
-  obtain rfl : g = p.map φ := IsHomLift.eq_of_isHomLift p g φ
-  let _ : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
-  let _ := naturalLocalizedTangentAddCommGroup P hrs
-  let _ := naturalLocalizedTangentModule P hrs
-  let _ := tangentTensorAction hrs φ hg hann P
-  have hbij := tangentTensorAction_bijective hrs φ hg hann P
-  exact ⟨fun t s => t +ᵥ s, zero_vadd _, add_vadd,
-    tangentTensorAction_eq_zero_of_vadd_eq hrs φ hg hann P,
-    fun s s' => (hbij s).2 s', hbij⟩
+  obtain ⟨e₀, he₀⟩ :=
+    exists_mulEquiv_tensor_infinitesimalAutomorphismKernel.{u, w, w, u₁, v₁} P hrs M
+  let E := (B.toEquiv.trans K.toEquiv).trans e₀
+  have he : ∀ a b, E (a * b) = E a + E b := by
+    intro a b
+    show e₀ (K (B (a * b))) = e₀ (K (B a)) + e₀ (K (B b))
+    rw [map_mul B, map_mul K, he₀]
+  have he1 : E 1 = 0 := by simpa using he 1 1
+  have hzero : E.symm 0 = 1 := by
+    rw [← he1, Equiv.symm_apply_apply]
+  have hadd : ∀ t u, E.symm (t + u) = E.symm t * E.symm u := by
+    intro t u
+    apply E.injective
+    rw [Equiv.apply_symm_apply, he, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  have h0 : ∀ s, act (E.symm 0) s = s := by
+    intro s
+    rw [hzero]
+    exact hone s
+  refine ⟨fun t s => act (E.symm t) s, ?_, ?_, ?_, ?_, ?_⟩
+  · exact h0
+  · intro t u s
+    show act (E.symm (t + u)) s = act (E.symm t) (act (E.symm u) s)
+    rw [hadd]
+    exact hmul _ _ s
+  · intro s t ht
+    replace ht : act (E.symm t) s = s := ht
+    exact E.symm.injective ((hbij s).1 (ht.trans (h0 s).symm))
+  · intro s s'
+    obtain ⟨a, ha⟩ := (hbij s).2 s'
+    exact ⟨E a, (congrArg (act · s) (E.symm_apply_apply a)).trans ha⟩
+  · exact fun s => (hbij s).comp E.symm.bijective
 
 end
 

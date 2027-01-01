@@ -32,12 +32,6 @@ distinguished triangles, is shown in
 * `AlgebraicGeometry.Space.tensorPullbackComplexComparison`: `𝒢^• ⊗^L Lf^*M ⟶ 𝒢^• ⊗ f^*M`.
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -49,6 +43,7 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS}
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleRingedTopos
 
@@ -130,11 +125,10 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify
 for the tensor product. -/
 local instance hasMapBifunctor_sheafTensor_smallEtaleSite (W : AlgebraicSpaces B S hS)
     (K₁ K₂ : CochainComplex (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS W.obj W.property).O)) ℤ) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)) ℤ) :
     HomologicalComplex.HasMapBifunctor K₁ K₂
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (smallEtaleRingedSite B S hS W.obj W.property).O) (ComplexShape.up ℤ) :=
+        (smallEtaleRingedSite B S hS W.1 W.2).O) (ComplexShape.up ℤ) :=
   Stacks.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor.{u + 1, u, u, u, u} _ K₁ K₂
 
 /-- The canonical map `𝒢^• ⊗^L M ⟶ Tot(𝒢^• ⊗ M)` of Stacks 0FPH on an algebraic space, natural
@@ -142,28 +136,23 @@ in the complex `M`. -/
 def smallEtaleToTensorNatTrans :
     DerivedCategory.Q ⋙ (smallEtaleDerivedTensor B S hS X).obj (DerivedCategory.Q.obj G) ⟶
       tensorComplexSmallEtale G ⋙ DerivedCategory.Q :=
-  Stacks.SheafOfModules.canonicalToTensorNatTrans (smallEtaleRingedSite B S hS X.obj X.property) G
+  Stacks.SheafOfModules.canonicalToTensorNatTrans (smallEtaleRingedSite B S hS X.1 X.2) G
 
 /-- The canonical map `𝒢^• ⊗^L M ⟶ Tot(𝒢^• ⊗ M)` commutes with the shifts. -/
-theorem commShift_natTrans_smallEtaleToTensorNatTrans :
-    NatTrans.CommShift (smallEtaleToTensorNatTrans G) ℤ :=
+instance : NatTrans.CommShift (smallEtaleToTensorNatTrans G) ℤ :=
   Stacks.SheafOfModules.canonicalToTensorNatTrans_commShift
-    (smallEtaleRingedSite B S hS X.obj X.property) G
-
-attribute [local instance] AlgebraicGeometry.Space.commShift_natTrans_smallEtaleToTensorNatTrans
+    (smallEtaleRingedSite B S hS X.1 X.2) G
 
 variable {G} in
 /-- The canonical map `𝒢^• ⊗^L L ⟶ Tot(𝒢^• ⊗ L)` is invertible at a K-flat `L`. -/
 theorem isIso_smallEtaleToTensorNatTrans_app
     (L : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (hL : Stacks.SheafOfModules.IsKFlat (smallEtaleRingedTopos B S hS X).O L) :
+    (hL : Stacks.SheafOfModules.KFlat.KFlat (smallEtaleRingedTopos B S hS X).O L) :
     IsIso ((smallEtaleToTensorNatTrans G).app L) :=
   Stacks.SheafOfModules.isIso_canonicalToTensorNatTrans_app_of_kFlat
-    (smallEtaleRingedSite B S hS X.obj X.property) G L hL
+    (smallEtaleRingedSite B S hS X.1 X.2) G L hL
 
 end Tensor
-
-attribute [local instance] AlgebraicGeometry.Space.commShift_natTrans_smallEtaleToTensorNatTrans
 
 /-- **`𝒢^• ⊗^L Lf^*M ⟶ 𝒢^• ⊗ f^*M`**, natural in the complex `M` of `𝒪_Y`-modules: the
 comparison `Lf^* ⟶ f^*` followed by the canonical map of Stacks 0FPH. -/
@@ -178,13 +167,9 @@ def tensorPullbackComplexComparison :
     Functor.whiskerLeft (pullbackComplexSmallEtale' f) (smallEtaleToTensorNatTrans G)
 
 /-- The comparison `𝒢^• ⊗^L Lf^*M ⟶ 𝒢^• ⊗ f^*M` commutes with the shifts. -/
-theorem commShift_natTrans_tensorPullbackComplexComparison :
-    NatTrans.CommShift (tensorPullbackComplexComparison f G) ℤ := by
+instance : NatTrans.CommShift (tensorPullbackComplexComparison f G) ℤ := by
   unfold tensorPullbackComplexComparison
   infer_instance
-
-attribute [local instance]
-  AlgebraicGeometry.Space.commShift_natTrans_tensorPullbackComplexComparison
 
 /-- `𝒢^• ⊗ f^*(-)` commutes with the shifts: it is the composite of the degreewise pullback and
 of `Tot(𝒢^• ⊗ -)`. -/
@@ -279,17 +264,15 @@ instance (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :
   exact Functor.additive_of_preservesBinaryBiproducts _
 
 /-- The total complexes of `(𝒢, 𝒩) ↦ 𝒢 ⊗ f^*𝒩` are those of the tensor product. -/
-theorem hasMapBifunctor_tensorPullbackBifunctor
+instance hasMapBifunctor_tensorPullbackBifunctor
     (K₁ : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (K₂ : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ) :
     HomologicalComplex.HasMapBifunctor K₁ K₂ (tensorPullbackBifunctor f) (ComplexShape.up ℤ) :=
   hasMapBifunctor_sheafTensor_smallEtaleRingedTopos B S hS X K₁
     ((pullbackComplexSmallEtale' f).obj K₂)
 
-attribute [local instance] hasMapBifunctor_tensorPullbackBifunctor
-
 /-- The total complexes of `(𝒩, 𝒢) ↦ 𝒢 ⊗ f^*𝒩` are transposes of those of the tensor product. -/
-theorem hasMapBifunctor_tensorPullbackBifunctor_flip
+instance hasMapBifunctor_tensorPullbackBifunctor_flip
     (K₁ : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
     (K₂ : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) :
     HomologicalComplex.HasMapBifunctor K₁ K₂ (tensorPullbackBifunctor f).flip
@@ -300,8 +283,6 @@ theorem hasMapBifunctor_tensorPullbackBifunctor_flip
     (smallEtaleRingedTopos B S hS X).O).mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
       (ComplexShape.up ℤ)).obj K₂).obj ((pullbackComplexSmallEtale' f).obj K₁)).flip.HasTotal
         (ComplexShape.up ℤ))
-
-attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_tensorPullbackBifunctor_flip
 
 variable {f} in
 /-- **`𝒢^• ⊗ f^*(-)` preserves quasi-isomorphisms** when `𝒢^•` is bounded with terms flat over
@@ -332,10 +313,6 @@ theorem quasiIso_tensorPullbackComplex_map (a b : ℤ)
 
 end QuasiIso
 
-attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_tensorPullbackBifunctor
-
-attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_tensorPullbackBifunctor_flip
-
 /-- **The comparison is invertible at a bounded above complex of flat modules**: such a complex
 computes `Lf^*` (Stacks 06YY) and its pullback is K-flat (Stacks 0G7E). -/
 theorem isIso_tensorPullbackComplexNatTrans_app_of_isStrictlyLE
@@ -360,7 +337,7 @@ theorem isIso_tensorPullbackComplexNatTrans_app_of_isStrictlyLE
   dsimp only [tensorPullbackComplexNatTrans, tensorPullbackComplexComparisonAssoc,
     tensorPullbackComplexComparison, NatTrans.comp_app, Functor.whiskerRight_app,
     Functor.whiskerLeft_app]
-  repeat' (first | exact h2 | apply IsIso.comp_isIso' | apply Functor.map_isIso |
+  repeat' (first | exact h2 | exact hc | apply IsIso.comp_isIso' | apply Functor.map_isIso |
     exact Iso.isIso_inv ((Functor.associator _ _ _).app _) | infer_instance)
 
 variable {f G} in

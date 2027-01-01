@@ -2,7 +2,6 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Localization.AbelianSheavesOnALocalizedSite
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.ComparisonSituation
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The square of topoi commutes after deriving the direct images
@@ -166,7 +165,7 @@ def derivedComparisonSquareIso
       rightDerivedUnit_isIso_app_of_isKInjective _ Rfc αfc
         ((εX.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
         (abelianComparisonPushforward_map_isKInjective S X I hI)
-    rw [derivedCompositeUnit_app]
+    dsimp [derivedCompositeUnit]
     infer_instance
   let αright := derivedCompositeUnit gf εY Rff RεY αff αεY
   have hright : (Rff ⋙ RεY).IsRightDerivedFunctor αright W := by
@@ -181,7 +180,7 @@ def derivedComparisonSquareIso
       rightDerivedUnit_isIso_app_of_isKInjective _ RεY αεY
         ((gf.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
         (overPushforward_map_isKInjective S.fineCoverage.toGrothendieck f I hI)
-    rw [derivedCompositeUnit_app]
+    dsimp [derivedCompositeUnit]
     infer_instance
   let _ := hleft
   let _ := hright

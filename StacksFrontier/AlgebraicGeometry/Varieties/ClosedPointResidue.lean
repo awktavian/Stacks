@@ -79,7 +79,7 @@ lemma residueAlgebraMap_comp {K : Type u} [Field K] {Y Z : Scheme.{u}}
     residueAlgebraMap (e ≫ g) z =
       residueAlgebraMap g (e z) ≫ e.residueFieldMap z := by
   let _ : (g (e z)).asIdeal.IsPrime := (g (e z)).isPrime
-  change CommRingCat.ofHom (algebraMap K (g (e z)).asIdeal.ResidueField) ≫
+  show CommRingCat.ofHom (algebraMap K (g (e z)).asIdeal.ResidueField) ≫
       (Scheme.Spec.residueFieldIso (.of K) (g (e z))).inv ≫
         (e ≫ g).residueFieldMap z =
     CommRingCat.ofHom (algebraMap K (g (e z)).asIdeal.ResidueField) ≫
@@ -305,7 +305,7 @@ theorem isAlgebraicResidue_of_mem_closedPoints_of_size_lt
   have hcard : Cardinal.mk Γ(X, (W : X.Opens)) < Cardinal.mk K :=
     (X.mk_sections_le_size W).trans_lt hK
   have h := (isAlgebraicResidue_iff_of_comp_eq _ _ j hj y).mp
-    (isAlgebraicResidue_pullback_opens f W.property hcard y hyclosed)
+    (isAlgebraicResidue_pullback_opens f W.2 hcard y hyclosed)
   rwa [hjy] at h
 
 /-- **Stacks Project, Tag 0479.** For every scheme over a field, after extending the field to one

@@ -132,8 +132,8 @@ theorem pullbackSquareObjIso_comp_base {Z M U L N : C} {m : M ⟶ Z} {um : U ⟶
   rw [Over.comp_left, Over.comp_left]
   apply (isPullback_pullback_snd_pullback_snd_pullback_of_comp (f := nl) (g := lm) (k := m)
     rfl rfl A).hom_ext
-  · simp
-  · simp
+  · simp [pullback.lift_fst_assoc]
+  · simp [pullback.lift_snd]
 
 /-- **The comparison of a commuting square is compatible with a factorisation of its first base
 morphism.** Replacing the first leg `nu` of a square `nu ≫ v = nl ≫ lb` by its composite with a
@@ -516,12 +516,13 @@ the open part, a family of such over the local parts, and a family of identifica
 overlaps — is, up to isomorphism, the image of an algebraic space of finite presentation over
 the base, as soon as the glueing data admits a tower of splittings whose binary comparison
 functors are essentially surjective. The induction splits off the last point by one such
-comparison functor and applies the induction hypothesis to the remaining points. This is the
-essential surjectivity half of Stacks 0E92, which is
-`AlgebraicGeometry.FinitePresentationSpacesOver.isEquivalence_comparisonFunctor_closedPoints`
-of
-`StacksFrontier.AlgebraicGeometry.Spaces.Limits.FinitePresentationClosedPointsGlueingEquivalence`;
-there the tower is constructed. -/
+comparison functor and applies the induction hypothesis to the remaining points. -/
+@[stacks 0E92 "the comparison functor, and its essential surjectivity granted the case n = 1 \
+of the lemma — that is, Stacks 0E90 — at each step of a tower of intermediate bases, carried \
+as the hypothesis `Solvable`. The target is the iso-comma category of the two functors into \
+`∀ i, FP_{Uᵢ}` assembled from the base changes, which is the 2-fibre product the lemma names. \
+Full faithfulness, and hence that the functor is an equivalence, is NOT proved: the proof of \
+Stacks 0E92 omits it"]
 theorem essSurj_comparisonFunctor :
     ∀ (n : ℕ) (D : ClosedPointsGlueingData B S hS n), Solvable n D →
       D.comparisonFunctor.EssSurj := by

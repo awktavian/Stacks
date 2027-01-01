@@ -191,7 +191,7 @@ theorem idealSmulMap_comp_completedConstantSheafResidueMap :
   refine idealSmulMap_comp_of_smul_id_eq_zero J I _ _ _ fun f => ?_
   refine smul_id_constantSheaf_eq_zero J (ModuleCat.of R (R ⧸ I)) (f : R) fun m => ?_
   induction m using Submodule.Quotient.induction_on with
-  | _ a => exact (Submodule.Quotient.mk_eq_zero _).2 (I.mul_mem_right a f.property)
+  | _ a => exact (Submodule.Quotient.mk_eq_zero _).2 (I.mul_mem_right a f.2)
 
 end Smul
 
@@ -381,8 +381,8 @@ noncomputable def completedConstantSheaf_quotientByIdealSmul :
     cokernel (idealSmulMap J I (completedConstantSheaf J I)) ≅
       (constantSheaf J (ModuleCat.{w} R)).obj (ModuleCat.of R (R ⧸ I)) :=
   cokernelIsoOfEq (completedConstantIdealSheafLift_comp_inclusion J I).symm ≪≫
-    cokernelEpiComp (completedConstantIdealSheafInclusion J I)
-      (completedConstantIdealSheafLift J I) ≪≫
+    cokernelEpiComp (completedConstantIdealSheafLift J I)
+      (completedConstantIdealSheafInclusion J I) ≪≫
     completedConstantSheaf_quotientByCompletedIdeal J I
 
 /-- The isomorphism `R̲^∧/I R̲^∧ ≅ (R/I)̲` carries the cokernel projection to the canonical map

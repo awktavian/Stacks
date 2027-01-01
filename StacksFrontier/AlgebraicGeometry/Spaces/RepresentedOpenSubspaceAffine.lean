@@ -76,7 +76,7 @@ theorem coe_opensOfOpenSubspace_eq_range (U : BigFppfOver B S hS)
   have hcomm : pointsToScheme B S hS U ∘ pointsMap B S hS (yoneda.obj V) (yoneda.map j) =
       (BigFppfOver.toScheme B S hS).map j ∘ pointsToScheme B S hS V :=
     funext (pointsToScheme_pointsMap_yoneda B S hS j)
-  change pointsToScheme B S hS U '' _ = _
+  show pointsToScheme B S hS U '' _ = _
   rw [hrange, ← Set.range_comp, hcomm, Set.range_comp,
     (surjective_pointsToScheme B S hS V).range_eq, Set.image_univ]
 
@@ -119,20 +119,19 @@ theorem isClosed_image_and_isRetrocompact_compl (U : BigFppfOver B S hS)
     (hF : IsAlgebraicSpace B S hS (yoneda.obj U))
     (Z : Set (points B S hS (yoneda.obj U))) (hZ : IsClosed Z)
     (hqc : IsQuasiCompact B S hS
-      ((openSubspacesOrderIso B S hS (yoneda.obj U) hF).symm ⟨Zᶜ, hZ.isOpen_compl⟩).val.ι) :
+      ((openSubspacesOrderIso B S hS (yoneda.obj U) hF).symm ⟨Zᶜ, hZ.isOpen_compl⟩).1.ι) :
     IsClosed (schemePointsHomeomorph B S hS U '' Z) ∧
       IsRetrocompact (schemePointsHomeomorph B S hS U '' Z)ᶜ := by
   set G := (openSubspacesOrderIso B S hS (yoneda.obj U) hF).symm ⟨Zᶜ, hZ.isOpen_compl⟩ with hGdef
-  have hrange : Set.range (pointsMap B S hS G.val.toFunctor G.val.ι) = Zᶜ := by
+  have hrange : Set.range (pointsMap B S hS G.1.toFunctor G.1.ι) = Zᶜ := by
     rw [← openSubspacesOrderIso_apply B S hS _ hF, hGdef, OrderIso.apply_symm_apply]
   have hcompl : (schemePointsHomeomorph B S hS U '' Z)ᶜ =
-      (opensOfOpenSubspace B S hS U G.val G.property : Set
-          ((BigFppfOver.toScheme B S hS).obj U)) := by
+      (opensOfOpenSubspace B S hS U G.1 G.2 : Set ((BigFppfOver.toScheme B S hS).obj U)) := by
     rw [coe_opensOfOpenSubspace, hrange,
       Set.image_compl_eq (schemePointsHomeomorph B S hS U).bijective]
   exact ⟨(schemePointsHomeomorph B S hS U).isClosed_image.2 hZ,
-    hcompl ▸ (isCompact_opensOfOpenSubspace B S hS U G.val G.property hqc).isRetrocompact
-      (opensOfOpenSubspace B S hS U G.val G.property).isOpen⟩
+    hcompl ▸ (isCompact_opensOfOpenSubspace B S hS U G.1 G.2 hqc).isRetrocompact
+      (opensOfOpenSubspace B S hS U G.1 G.2).isOpen⟩
 
 end AlgebraicGeometry.Space
 

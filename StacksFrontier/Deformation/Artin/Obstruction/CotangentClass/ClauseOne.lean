@@ -183,7 +183,6 @@ public theorem homOfDegreewiseSplit_twoTermShortComplex (d : N ⟶ M) :
     double_d _ _ NaiveCotangent.TwoTerm.negOne_ne_zero, CochainComplex.singleFunctors,
     CochainComplex.singleFunctor, single_map_f_self, singleObjXSelf, singleObjXIsoOfEq,
     doubleXIso₀, doubleXIso₁]
-  rfl
 
 end Splittings
 
@@ -250,7 +249,7 @@ public theorem derivedTensorTwoTermδ_eq_of_factorization
           ((CochainComplex.DerivedTensor.derivedTensorProduct K).map ψ ≫
             ((CochainComplex.DerivedTensor.derivedTensorProduct K).commShiftIso
               (1 : ℤ)).hom.app ((twoTermComplexTriangle T).obj₁)) 1 2 (by omega) := by
-  change (DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).shiftMap
+  show (DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).shiftMap
       ((CochainComplex.DerivedTensor.derivedTensorProduct K).map
           ((twoTermComplexTriangle T).mor₃) ≫
         ((CochainComplex.DerivedTensor.derivedTensorProduct K).commShiftIso
@@ -304,14 +303,14 @@ public theorem presentationKernelMap_mk (P : Algebra.Generators Λ A ι) {A' : T
     [CommRing A'] (q : A' →+* A) (hq : IsDeformationSituation q) (f : Λ →+* A')
     (hqf : q.comp f = algebraMap Λ A) (x : P.toExtension.ker) :
     letI := Stacks.Smooth.kerModule hq.1 hq.2
-    (presentationKernelMap P q hq f hqf (Algebra.Extension.Cotangent.mk x)).val =
-      presentationLift P q hq.1 f x.val := by
+    (presentationKernelMap P q hq f hqf (Algebra.Extension.Cotangent.mk x)).1 =
+      presentationLift P q hq.1 f x.1 := by
   let := Stacks.Smooth.kerModule hq.1 hq.2
   let := Stacks.Smooth.kerModule (isDeformationSituation_infinitesimal P.toExtension).1
     (isDeformationSituation_infinitesimal P.toExtension).2
   have hsymm : (infinitesimalKernelEquiv P.toExtension).symm
       (Algebra.Extension.Cotangent.mk x) =
-      ⟨Ideal.Quotient.mk (P.toExtension.ker ^ 2) x.val,
+      ⟨Ideal.Quotient.mk (P.toExtension.ker ^ 2) x.1,
         quotient_mk_mem_ker_infinitesimal P.toExtension x⟩ :=
     (LinearEquiv.symm_apply_eq _).2 (infinitesimalKernelEquiv_mk P.toExtension x).symm
   have hval : presentationKernelMap P q hq f hqf (Algebra.Extension.Cotangent.mk x) =
@@ -353,7 +352,7 @@ public def pushoutKernelMap (E : Algebra.Extension.{u} Λ A) :
   simp only [RingHom.id_apply]
   rw [Stacks.Smooth.kerModule_smul (isDeformationSituation_cotangentPushout E).1
     (isDeformationSituation_cotangentPushout E).2]
-  have hy : (y : cotangentPushout E).fst = 0 := y.property
+  have hy : (y : cotangentPushout E).fst = 0 := y.2
   have hcoe : ((x • y : RingHom.ker (cotangentPushoutProj E)) : cotangentPushout E) =
       x * (y : cotangentPushout E) := rfl
   rw [hcoe, TrivSqZeroExt.snd_mul, hy]

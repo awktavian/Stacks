@@ -36,7 +36,7 @@ namespace Deformation.Artin.SliceTangent
 
 universe u
 
-attribute [local implicit_reducible]
+attribute [local implicit_reducible] CategoryTheory.Over.post
   CategoryTheory.Functor.Fiber CategoryTheory.Functor.Fiber.mk
   CategoryTheory.Functor.Fiber.fiberInclusion
 
@@ -53,7 +53,6 @@ section Value
 variable {Λ' : Type u} [CommRing Λ'] {j : Spec (.of Λ') ⟶ S} [IsOpenImmersion j]
   (c : AffineChart j (B.inclusion.map V.hom) ((pointMap hv₀).base (closedPt (.of k))))
 
-omit [IsOpenImmersion j] in
 theorem range_pointMap_anyBase
     (c : AffineChart j (B.inclusion.map V.hom) ((pointMap hv₀).base (closedPt (.of k)))) :
     Set.range (pointMap hv₀).base ⊆ c.U := by
@@ -62,7 +61,6 @@ theorem range_pointMap_anyBase
   rw [hz]
   exact c.mem
 
-omit [IsOpenImmersion j] in
 theorem range_chartPointMap_anyBase
     (c : AffineChart j (B.inclusion.map V.hom) ((pointMap hv₀).base (closedPt (.of k))))
     (x : DeformationObject iΛ (Over.forget V ⋙ Over.post B.inclusion) v₀ hv₀)
@@ -72,7 +70,6 @@ theorem range_chartPointMap_anyBase
   rw [← closedPoint_eq A, ← Scheme.Hom.comp_apply, residue_chartPointMap]
   exact c.mem
 
-omit [IsOpenImmersion j] in
 /-- The ring map out of the chart is compatible with precomposition by a spectrum map. -/
 private theorem ringMap_comp_of_comp_eq {A A' : CommRingCat.{u}} (β : A ⟶ A')
     {g : Spec A ⟶ B.inclusion.obj V.left} {g' : Spec A' ⟶ B.inclusion.obj V.left}
@@ -88,7 +85,6 @@ def chartValueAnyBase
     c.ring ⟶ CommRingCat.of A :=
   c.ringMap (chartPointMap x hx) (range_chartPointMap_anyBase c x hx)
 
-omit [IsOpenImmersion j] in
 theorem chartValueAnyBase_of_morphism
     {x y : DeformationObject iΛ (Over.forget V ⋙ Over.post B.inclusion) v₀ hv₀}
     {A A' : ArtinianLocalAlgCat.{u, u, u} Λ k} (hx : x.algebra = A) (hy : y.algebra = A')
@@ -110,7 +106,6 @@ theorem structureMap_chartValueAnyBase
     ← Category.assoc, ← Category.assoc, chartValueAnyBase, chartValueAnyBase, c.spec_ringMap,
     c.spec_ringMap, chartPointMap_comp, chartPointMap_comp]
 
-omit [IsOpenImmersion j] in
 theorem chartValueAnyBase_residue
     (x : DeformationObject iΛ (Over.forget V ⋙ Over.post B.inclusion) v₀ hv₀)
     {A : ArtinianLocalAlgCat.{u, u, u} Λ k} (hx : x.algebra = A) :
@@ -118,7 +113,6 @@ theorem chartValueAnyBase_residue
       c.ringMap (pointMap hv₀) (range_pointMap_anyBase c) := by
   exact (ringMap_comp_of_comp_eq c _ _ _ (residue_chartPointMap x hx)).symm
 
-omit [IsOpenImmersion j] in
 theorem exists_morphism_of_chartValueAnyBase_eq
     {x x' : DeformationObject iΛ (Over.forget V ⋙ Over.post B.inclusion) v₀ hv₀}
     {A : ArtinianLocalAlgCat.{u, u, u} Λ k} (hx : x.algebra = A) (hx' : x'.algebra = A)
@@ -152,17 +146,15 @@ variable {Λ' : Type u} [CommRing Λ'] {j : Spec (.of Λ') ⟶ S} [IsOpenImmersi
 category. -/
 def fiberValueAnyBase {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     (x : (sliceBased iΛ v₀ hv₀).p.Fiber A) : c.ring ⟶ CommRingCat.of A :=
-  chartValueAnyBase c x.val x.property
+  chartValueAnyBase c x.1 x.2
 
-omit [IsOpenImmersion j] in
 theorem fiberValueAnyBase_of_isHomLift {A A' : ArtinianLocalAlgCat.{u, u, u} Λ k}
     (x : (sliceBased iΛ v₀ hv₀).p.Fiber A) (y : (sliceBased iΛ v₀ hv₀).p.Fiber A')
-    (β : A ⟶ A') (a : x.val ⟶ y.val) [(sliceBased iΛ v₀ hv₀).p.IsHomLift β a] :
+    (β : A ⟶ A') (a : x.1 ⟶ y.1) [(sliceBased iΛ v₀ hv₀).p.IsHomLift β a] :
     fiberValueAnyBase c y = fiberValueAnyBase c x ≫ CommRingCat.ofHom β.hom.toRingHom := by
-  apply chartValueAnyBase_of_morphism c x.property y.property a β
+  apply chartValueAnyBase_of_morphism c x.2 y.2 a β
   exact IsHomLift.fac' (sliceBased iΛ v₀ hv₀).p β a
 
-omit [IsOpenImmersion j] in
 theorem fiberValueAnyBase_eq_of_classOf_eq {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     (h𝓕 : IsCofiberedInGroupoids (sliceBased iΛ v₀ hv₀).p)
     (x y : (sliceBased iΛ v₀ hv₀).p.Fiber A)
@@ -171,8 +163,8 @@ theorem fiberValueAnyBase_eq_of_classOf_eq {A : ArtinianLocalAlgCat.{u, u, u} Λ
   have hq : Quotient.mk (isIsomorphicSetoid _) x = Quotient.mk (isIsomorphicSetoid _) y := by
     rw [← classOf_eq, ← classOf_eq, h]
   obtain ⟨e⟩ := Quotient.exact hq
-  have : (sliceBased iΛ v₀ hv₀).p.IsHomLift (𝟙 A) e.hom.val := e.hom.property
-  rw [fiberValueAnyBase_of_isHomLift c x y (𝟙 A) e.hom.val]
+  have : (sliceBased iΛ v₀ hv₀).p.IsHomLift (𝟙 A) e.hom.1 := e.hom.2
+  rw [fiberValueAnyBase_of_isHomLift c x y (𝟙 A) e.hom.1]
   simp only [ArtinianLocalAlgCat.id_hom]
   rfl
 
@@ -182,7 +174,6 @@ def classValueAnyBase {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     (z : (isomorphismClasses (sliceBased iΛ v₀ hv₀) h𝓕).obj A) : c.ring ⟶ CommRingCat.of A :=
   fiberValueAnyBase c (classOf_surjective (sliceBased iΛ v₀ hv₀) h𝓕 A z).choose
 
-omit [IsOpenImmersion j] in
 theorem classValueAnyBase_classOf {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     (h𝓕 : IsCofiberedInGroupoids (sliceBased iΛ v₀ hv₀).p)
     (x : (sliceBased iΛ v₀ hv₀).p.Fiber A) :
@@ -196,9 +187,8 @@ def tangentMapAnyBase (h𝓕 : IsCofiberedInGroupoids (sliceBased iΛ v₀ hv₀
     (gens : Set c.ring) (W : FGModuleCat.{u} k)
     (z : (associatedTangentSpaceSetFunctor (sliceBased iΛ v₀ hv₀) h𝓕).obj W) :
     (powFunctor k gens).obj W :=
-  fun i => TrivSqZeroExt.snd (R := k) (M := W) ((classValueAnyBase c h𝓕 z).hom i.val)
+  fun i => TrivSqZeroExt.snd (R := k) (M := W) ((classValueAnyBase c h𝓕 z).hom i.1)
 
-omit [IsOpenImmersion j] in
 theorem tangentMapAnyBase_naturality (h𝓕 : IsCofiberedInGroupoids (sliceBased iΛ v₀ hv₀).p)
     (gens : Set c.ring) {W W' : FGModuleCat.{u} k} (f : W ⟶ W')
     (z : (associatedTangentSpaceSetFunctor (sliceBased iΛ v₀ hv₀) h𝓕).obj W) :
@@ -209,10 +199,9 @@ theorem tangentMapAnyBase_naturality (h𝓕 : IsCofiberedInGroupoids (sliceBased
   let F := squareZeroExtensionRestriction Λ k (artinianLocalOver Λ k)
     (squareZeroExtension_mem_artinianLocalOver Λ k) ⋙ artinianLocalOverToArtinian Λ k
   obtain ⟨x, rfl⟩ := classOf_surjective 𝓕 h𝓕 _ z
-  obtain ⟨y, a,
-      ha⟩ := h𝓕.exists_lift (F.map f).op (Opposite.op x.val) (congrArg Opposite.op x.property)
+  obtain ⟨y, a, ha⟩ := h𝓕.exists_lift (F.map f).op (Opposite.op x.1) (congrArg Opposite.op x.2)
   have ha' : 𝓕.p.IsHomLift (F.map f) a.unop := by
-    exact IsHomLift.of_fac 𝓕.p (F.map f) a.unop x.property
+    exact IsHomLift.of_fac 𝓕.p (F.map f) a.unop x.2
       (congrArg Opposite.unop (IsHomLift.domain_eq 𝓕.p.op (F.map f).op a))
       (by simpa using congrArg Quiver.Hom.unop (IsHomLift.fac 𝓕.p.op (F.map f).op a))
   let y' : 𝓕.p.Fiber (F.obj W') := ⟨y.unop, IsHomLift.codomain_eq 𝓕.p (F.map f) a.unop⟩
@@ -225,9 +214,9 @@ theorem tangentMapAnyBase_naturality (h𝓕 : IsCofiberedInGroupoids (sliceBased
       fiberValueAnyBase_of_isHomLift c x y' (F.map f) a.unop]
   funext i
   change TrivSqZeroExt.snd (R := k) (M := W')
-      ((classValueAnyBase c h𝓕 (classOf 𝓕 h𝓕 y')).hom i.val) =
+      ((classValueAnyBase c h𝓕 (classOf 𝓕 h𝓕 y')).hom i.1) =
     f.hom.hom (TrivSqZeroExt.snd (R := k) (M := W)
-      ((classValueAnyBase c h𝓕 (classOf 𝓕 h𝓕 x)).hom i.val))
+      ((classValueAnyBase c h𝓕 (classOf 𝓕 h𝓕 x)).hom i.1))
   rw [e1, CommRingCat.comp_apply]
   exact TrivSqZeroExt.snd_map f.hom.hom _
 
@@ -241,19 +230,18 @@ theorem tangentMapAnyBase_injective (h𝓕 : IsCofiberedInGroupoids (sliceBased 
   obtain ⟨x', rfl⟩ := classOf_surjective 𝓕 h𝓕 _ z'
   have hv : fiberValueAnyBase c x = fiberValueAnyBase c x' := by
     apply ringHom_ext_of_adjoin (Λ := Λ') c.structureMap gens hgens
-    · exact structureMap_chartValueAnyBase c x.val x'.val x.property x'.property
+    · exact structureMap_chartValueAnyBase c x.1 x'.1 x.2 x'.2
     · intro r hr
       have hsnd := congrFun hzz ⟨r, hr⟩
       simp only [tangentMapAnyBase] at hsnd
       rw [classValueAnyBase_classOf, classValueAnyBase_classOf] at hsnd
-      exact TrivSqZeroExt.ext (congrArg (fun χ => χ r)
-          ((chartValueAnyBase_residue c x.val x.property).trans
-        (chartValueAnyBase_residue c x'.val x'.property).symm)) hsnd
-  obtain ⟨m, hm⟩ := exists_morphism_of_chartValueAnyBase_eq c x.property x'.property hv
-  let φ : x.val ⟶ x'.val := m
+      exact TrivSqZeroExt.ext (congrArg (fun χ => χ r) ((chartValueAnyBase_residue c x.1 x.2).trans
+        (chartValueAnyBase_residue c x'.1 x'.2).symm)) hsnd
+  obtain ⟨m, hm⟩ := exists_morphism_of_chartValueAnyBase_eq c x.2 x'.2 hv
+  let φ : x.1 ⟶ x'.1 := m
   let A0 := (artinianSquareZeroExtensionFunctor Λ k).obj (FGModuleCat.of k k)
   have hφ : 𝓕.p.IsHomLift (𝟙 A0) φ := by
-    apply IsHomLift.of_fac 𝓕.p _ φ x.property x'.property
+    apply IsHomLift.of_fac 𝓕.p _ φ x.2 x'.2
     change 𝟙 A0 = eqToHom _ ≫ m.ringHom ≫ eqToHom _
     rw [hm]
     have key : ∀ {X Y Z : ArtinianLocalAlgCat.{u, u, u} Λ k} (h₁ : X = Y) (h₂ : Y = Z)
@@ -288,10 +276,10 @@ theorem finiteDimensional_artinianTangentSpace_sliceBased_anyBase {iΛ : Spec (.
     [LocallyOfFiniteType (B.inclusion.map V.hom)]
     (h : IsPredeformationCategory (sliceBased iΛ v₀ hv₀).p)
     (hS2 : SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses (sliceBased iΛ v₀ hv₀) h.cofibered))) :
+      (CategoryOfElements.π (isomorphismClasses (sliceBased iΛ v₀ hv₀) h.cofibered))) :
     letI : Fact (IsPredeformationCategory (sliceBased iΛ v₀ hv₀).p) := ⟨h⟩
     letI : Fact (SchlessingerConditionS2
-      (Functor.Elements.π (isomorphismClasses (sliceBased iΛ v₀ hv₀) h.cofibered))) := ⟨hS2⟩
+      (CategoryOfElements.π (isomorphismClasses (sliceBased iΛ v₀ hv₀) h.cofibered))) := ⟨hS2⟩
     FiniteDimensional k
       (artinianTangentSpace Λ k (isomorphismClasses (sliceBased iΛ v₀ hv₀) h.cofibered)) := by
   let y₀ := (pointMap hv₀).base (closedPt (.of k))
@@ -302,7 +290,7 @@ theorem finiteDimensional_artinianTangentSpace_sliceBased_anyBase {iΛ : Spec (.
     rw [hW.range_fromSpec]
     exact hsW.1
   let jW : Spec (.of (Γ(S, W) : Type u)) ⟶ S := hW.fromSpec
-  have : IsOpenImmersion jW := hW.isOpenImmersion_fromSpec
+  haveI : IsOpenImmersion jW := hW.isOpenImmersion_fromSpec
   obtain ⟨c⟩ := nonempty_affineChart (s := B.inclusion.map V.hom) (iΛ := jW) hmem
   obtain ⟨t, ht⟩ := c.finiteType_structureMap.out
   exact finiteDimensional_artinianTangentSpace_of_natural_injection (sliceBased iΛ v₀ hv₀) h hS2

@@ -46,41 +46,39 @@ graded `𝒪_W`-algebras to the module underlying its ungraded realization: the 
 of the ungraded realization on sections. -/
 def gradedDirectSumHom (W : AlgebraicSpaces B S hS)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS W))
-    (hc : ∀ (i j : ℤ) (V : (SmallEtale B S hS W.obj)ᵒᵖ) (a : (A.piece i).val.obj V)
+    (hc : ∀ (i j : ℤ) (V : (SmallEtale B S hS W.1)ᵒᵖ) (a : (A.piece i).val.obj V)
       (b : (A.piece j).val.obj V), HEq ((A.mul i j).app V a b) ((A.mul j i).app V b a)) :
-    Stacks.directSum (R :=
-        (structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat RingCat)
+    Stacks.directSum (R := (structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat)
         (fun n : ℤ => (A.piece n).val) ⟶
       (AlgebraSheaf.underlyingModule (gradedAlgebraSheaf B S hS W A hc)).val where
   app X :=
-    letI : Module (((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat
-        RingCat).obj X)
+    letI : Module (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj X)
         ((AlgebraSheaf.underlyingModule (gradedAlgebraSheaf B S hS W A hc)).val.obj X) :=
       ((AlgebraSheaf.underlyingModule (gradedAlgebraSheaf B S hS W A hc)).val.obj X).isModule
     ModuleCat.ofHom
       (X := (Stacks.directSum
-        (R := (structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat RingCat)
+        (R := (structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat)
         (fun n : ℤ => (A.piece n).val)).obj X)
       (Y := (AlgebraSheaf.underlyingModule (gradedAlgebraSheaf B S hS W A hc)).val.obj X)
-    { toFun := fun z => A.toPresheafGradedAlgebra.totalUnit (SmallEtale.topology B S hS W.obj) X z
+    { toFun := fun z => A.toPresheafGradedAlgebra.totalUnit (SmallEtale.topology B S hS W.1) X z
       map_add' := fun z z' => map_add _ z z'
       map_smul' := fun r z => A.toPresheafGradedAlgebra.map_smul_totalPresheaf
         A.ungradedStructureMap (A.toPresheafGradedAlgebra.toTotalSheaf _) rfl X r z }
   naturality {X Y} f := by
     refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
     exact CategoryTheory.congr_fun
-      ((A.toPresheafGradedAlgebra.toTotalSheaf (SmallEtale.topology B S hS W.obj)).naturality f) z
+      ((A.toPresheafGradedAlgebra.toTotalSheaf (SmallEtale.topology B S hS W.1)).naturality f) z
 
 variable (W : AlgebraicSpaces B S hS) (G : SheafOfModules.{u} (structureRingSheaf B S hS W))
 
 /-- The homogeneous pieces of `Sym(𝒢)` are cartesian between affine charts, for `𝒢`
 quasi-coherent. -/
 theorem isIso_restrictionBaseChange_symmetricAlgebra_piece (hG : G.IsQuasicoherentOnSite) (n : ℤ)
-    (U V : SmallEtale B S hS W.obj)
-    (hU : IsAffine ((SmallEtale.toOver B S hS W.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS W.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (U V : SmallEtale B S hS W.1)
+    (hU : IsAffine ((SmallEtale.toOver B S hS W.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS W.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
     (f : V ⟶ U) :
-    IsIso (restrictionBaseChange.{u + 1, u, u, u} (R := structurePresheaf B S hS W.obj)
+    IsIso (restrictionBaseChange.{u + 1, u, u, u} (R := structurePresheaf B S hS W.1)
       ((symmetricAlgebra B S hS W G).piece n).val f.op) := by
   have := isIso_restrictionBaseChange_val_of_isQuasicoherentOnSite B S hS W G hG U V hU hV f
   exact (isIso_restrictionBaseChange_iff_of_bijective_app
@@ -88,19 +86,18 @@ theorem isIso_restrictionBaseChange_symmetricAlgebra_piece (hG : G.IsQuasicohere
       (𝟙 (structureRingSheaf B S hS W).obj) (PresheafOfModules.symPowInt n G.val)) f.op
     (bijective_symmetricAlgebra_sheafifyUnit_of_isAffine B S hS W G hG n U hU)
     (bijective_symmetricAlgebra_sheafifyUnit_of_isAffine B S hS W G hG n V hV)).1
-    (isIso_restrictionBaseChange_symPowInt (O := structurePresheaf B S hS W.obj) n G.val f.op)
+    (isIso_restrictionBaseChange_symPowInt (O := structurePresheaf B S hS W.1) n G.val f.op)
 
 /-- **`Sym(𝒢)` is a quasi-coherent sheaf of `𝒪_W`-algebras** for `𝒢` quasi-coherent. -/
 @[ega "II 1.7.7" "more general"]
 theorem isQuasicoherent_symmetricAlgebraSheaf (hG : G.IsQuasicoherentOnSite) :
     (symmetricAlgebraSheaf B S hS W G).IsQuasicoherent := by
-  refine (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS W.obj W.property _).2
+  refine (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS W.1 W.2 _).2
     fun U V hU hV f => ?_
-  refine (bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange B S hS W.obj W.property
-      _ f).2 ?_
-  have hD : IsIso (restrictionBaseChange.{u + 1, u, u, u} (R := structurePresheaf B S hS W.obj)
+  refine (bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange B S hS W.1 W.2 _ f).2 ?_
+  have hD : IsIso (restrictionBaseChange.{u + 1, u, u, u} (R := structurePresheaf B S hS W.1)
       (Stacks.directSum (fun n : ℤ => ((symmetricAlgebra B S hS W G).piece n).val)) f.op) :=
-    isIso_restrictionBaseChange_colimit (structurePresheaf B S hS W.obj)
+    isIso_restrictionBaseChange_colimit (structurePresheaf B S hS W.1)
       (Discrete.functor fun n : ℤ => ((symmetricAlgebra B S hS W G).piece n).val)
       (Stacks.directSumCofan _) (Stacks.directSumIsColimit _) f.op
       (fun ⟨n⟩ => isIso_restrictionBaseChange_symmetricAlgebra_piece B S hS W G hG n U V hU hV f)
@@ -121,9 +118,8 @@ theorem isFinitePresentation_symmetricAlgebraSheaf (hG : G.IsQuasicoherentOnSite
 
 /-- The sections of a sheaf of algebras over an étale chart inject into the product of its
 sections over the affine opens of the chart. -/
-theorem AlgebraSheaf.mk_sections_le_mk_pi_affineOpens (A : AlgebraSheaf.{u, u} B S hS W.obj
-    W.property)
-    (V : SmallEtale B S hS W.obj) :
+theorem AlgebraSheaf.mk_sections_le_mk_pi_affineOpens (A : AlgebraSheaf.{u, u} B S hS W.1 W.2)
+    (V : SmallEtale B S hS W.1) :
     #(A.right.obj.obj (op V)) ≤
       #(∀ W' : (chartScheme V).affineOpens,
         A.right.obj.obj (op ((chartOpens B S hS V).obj (W' : (chartScheme V).Opens)))) := by
@@ -134,17 +130,17 @@ theorem AlgebraSheaf.mk_sections_le_mk_pi_affineOpens (A : AlgebraSheaf.{u, u} B
       (chartOpenOverι B S hS V (W' : (chartScheme V).Opens)) rfl)
   have hcov : Sieve.ofArrows (fun W' : (chartScheme V).affineOpens =>
       (chartOpens B S hS V).obj (W' : (chartScheme V).Opens)) incl ∈
-      SmallEtale.topology B S hS W.obj V := by
-    refine SmallEtale.ofArrows_mem_topology B S hS W.obj _ _ ?_
+      SmallEtale.topology B S hS W.1 V := by
+    refine SmallEtale.ofArrows_mem_topology B S hS W.1 _ _ ?_
     refine Scheme.ofArrows_mem_etalePrecoverage_iff.2 ⟨fun x => ?_, fun W' => ?_⟩
     · obtain ⟨U', hU', hxU', -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp
         (chartScheme V).isBasis_affineOpens) (show x ∈ (⊤ : (chartScheme V).Opens) from trivial)
       refine ⟨⟨U', hU'⟩, ?_⟩
-      change x ∈ Set.range (Scheme.Opens.ι (X := chartScheme V) U')
+      show x ∈ Set.range (Scheme.Opens.ι (X := chartScheme V) U')
       rwa [Scheme.Opens.range_ι]
     · exact inferInstanceAs
         (_root_.AlgebraicGeometry.Etale (W' : (chartScheme V).Opens).ι)
-  have hsheaf : Presieve.IsSheaf (SmallEtale.topology B S hS W.obj)
+  have hsheaf : Presieve.IsSheaf (SmallEtale.topology B S hS W.1)
       (A.right.obj ⋙ CategoryTheory.forget CommRingCat.{u}) :=
     (isSheaf_iff_isSheaf_of_type _ _).1
       (GrothendieckTopology.HasSheafCompose.isSheaf _ A.right.property)
@@ -198,15 +194,15 @@ theorem sectionsBelowCutoff_symmetricAlgebraSheaf (hG : G.IsQuasicoherentOnSite)
         (op ((chartOpens B S hS V).obj (W' : (chartScheme V).Opens)))) ≤ κ := by
     intro W'
     set O := (chartOpens B S hS V).obj (W' : (chartScheme V).Opens)
-    have hW' : IsAffine ((SmallEtale.toOver B S hS W.obj ⋙ BigFppfOver.toScheme B S hS).obj O) :=
-      W'.property
-    have hR : #(((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat RingCat).obj
+    have hW' : IsAffine ((SmallEtale.toOver B S hS W.1 ⋙ BigFppfOver.toScheme B S hS).obj O) :=
+      W'.2
+    have hR : #(((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj
         (op O)) ≤ κ :=
       ((Scheme.mk_sections_le_two_pow_size _ ⊤).trans
         (Cardinal.power_le_power_left two_ne_zero
           (Scheme.size_coe_opens_le (chartScheme V) (W' : (chartScheme V).Opens)))).trans hκ2
     have hfin : Module.Finite
-        (((structureSheaf B S hS W.obj W.property).obj ⋙ forget₂ CommRingCat RingCat).obj (op O))
+        (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op O))
         ((commStructureVal B S hS G).obj (op O)) :=
       have hfp' := module_finitePresentation_sections_of_isFinitePresentationOnSite G hG hfp _ hW'
       ⟨by obtain ⟨s, hs, -⟩ := hfp'.out; exact ⟨s, hs⟩⟩

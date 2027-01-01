@@ -84,7 +84,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Linear
 
 variable {C D : AlgebraicSpaces B S hS} (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-  (M : Modules.{u, u} B S hS C.obj C.property) (U : SmallEtale B S hS D.obj)
+  (M : Modules.{u, u} B S hS C.1 C.2) (U : SmallEtale B S hS D.1)
 
 /-- Reading a section of an étale restriction back as a section of the inverse image is
 additive. -/
@@ -98,8 +98,7 @@ private theorem etaleSectInv_add
 /-- Reading a section of an étale restriction back as a section of the inverse image is linear
 over the structure ring of the chart. -/
 private theorem etaleSectInv_smul
-    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.obj D.property).O)).obj.obj
+    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS D.1 D.2).O)).obj.obj
       (.op U))
     (s : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (.op U)) :
     etaleSectInv B S hS g hg M U (r • s) = r • etaleSectInv B S hS g hg M U s :=
@@ -124,7 +123,7 @@ end Linear
 
 /-- A morphism of modules read on sections respects equality of sections. -/
 theorem val_app_congr {P : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS P.obj P.property} (ψ : M ⟶ N) (Y : SmallEtale B S hS P.obj)
+    {M N : Modules.{u, u} B S hS P.1 P.2} (ψ : M ⟶ N) (Y : SmallEtale B S hS P.1)
     {s s' : M.val.obj (.op Y)} (h : s = s') :
     ψ.val.app (.op Y) s = ψ.val.app (.op Y) s' :=
   congrArg (ψ.val.app (.op Y)) h
@@ -150,8 +149,8 @@ theorem memberTestMap_comp_chartLegFst {p q : SingleSite B S hS φ hφet} (k : p
 /-- The morphism of test spaces attached to a morphism of the site is étale. -/
 theorem isEtale_memberTestMap {p q : SingleSite B S hS φ hφet} (k : p ⟶ q) :
     IsEtale B S hS (memberTestMap B S hS G φ hφet k).hom :=
-  isEtale_of_isEtale_over B S hS (isAlgebraicSpace_yoneda B S hS p.2.obj.left)
-    (isAlgebraicSpace_yoneda B S hS q.2.obj.left) G.objects.property _
+  isEtale_of_isEtale_over B S hS (isAlgebraicSpace_yoneda B S hS p.2.1.left)
+    (isAlgebraicSpace_yoneda B S hS q.2.1.left) G.objects.2 _
     (chartLegSnd B S hS φ hφet k.hom).hom (chartLegFst B S hS q.2).hom
     (isEtale_chartLegSnd B S hS φ hφet k.hom) (isEtale_chartLegFst B S hS q.2) rfl
 
@@ -162,8 +161,8 @@ theorem memberTestMap_comp_chartLegSnd {p q r : SingleSite B S hS φ hφet} (k :
     memberTestMap B S hS G φ hφet k ≫ chartLegSnd B S hS φ hφet l.hom =
       chartLegSnd B S hS φ hφet (k ≫ l).hom := by
   apply ObjectProperty.hom_ext
-  change yoneda.map k.hom.hom.left ≫ yoneda.map l.hom.hom.left ≫ r.2.obj.hom =
-    yoneda.map (k.hom.hom.left ≫ l.hom.hom.left) ≫ r.2.obj.hom
+  show yoneda.map k.hom.hom.left ≫ yoneda.map l.hom.hom.left ≫ r.2.1.hom =
+    yoneda.map (k.hom.hom.left ≫ l.hom.hom.left) ≫ r.2.1.hom
   rw [yoneda.map_comp]
   exact (Category.assoc _ _ _).symm
 
@@ -191,13 +190,13 @@ theorem smallEtalePostcomp_map_memberTestChart {p q : SingleSite B S hS φ hφet
 
 /-- The second leg attached to the image of an honest morphism of charts of `U` is the first
 leg. -/
-theorem chartLegSnd_smallEtalePostcomp_map {V W : SmallEtale B S hS G.objects.obj} (h : V ⟶ W) :
+theorem chartLegSnd_smallEtalePostcomp_map {V W : SmallEtale B S hS G.objects.1} (h : V ⟶ W) :
     chartLegSnd B S hS φ hφet ((smallEtalePostcomp B S hS φ hφet).map h) =
       chartLegFst B S hS V :=
   ObjectProperty.hom_ext _ (CostructuredArrow.w h.hom)
 
 /-- The second leg attached to the identity of an induced chart is the first leg. -/
-theorem chartLegSnd_id (V : SmallEtale B S hS G.objects.obj) :
+theorem chartLegSnd_id (V : SmallEtale B S hS G.objects.1) :
     chartLegSnd B S hS φ hφet (𝟙 ((smallEtalePostcomp B S hS φ hφet).obj V)) =
       chartLegFst B S hS V :=
   (congrArg (chartLegSnd B S hS φ hφet)
@@ -236,7 +235,7 @@ theorem memberSectMap_eq {p q : SingleSite B S hS φ hφet} (k : p ⟶ q)
 /-- The reading of the transition morphism on sections respects equality of sections. -/
 theorem legSect_congr {P : AlgebraicSpaces B S hS} (a b : P ⟶ G.objects)
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ)
-    (Y : SmallEtale B S hS P.obj)
+    (Y : SmallEtale B S hS P.1)
     {x y : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))} (h : x = y) :
     legSect B S hS G φ hpb Z a b ha hb hab Y x =
       legSect B S hS G φ hpb Z a b ha hb hab Y y :=
@@ -245,7 +244,7 @@ theorem legSect_congr {P : AlgebraicSpaces B S hS} (a b : P ⟶ G.objects)
 /-- The reading of the transition morphism on sections is additive. -/
 private theorem legSect_add {P : AlgebraicSpaces B S hS} (a b : P ⟶ G.objects)
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ)
-    (Y : SmallEtale B S hS P.obj)
+    (Y : SmallEtale B S hS P.1)
     (x y : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     legSect B S hS G φ hpb Z a b ha hb hab Y (x + y) =
       legSect B S hS G φ hpb Z a b ha hb hab Y x +
@@ -256,7 +255,7 @@ private theorem legSect_add {P : AlgebraicSpaces B S hS} (a b : P ⟶ G.objects)
     etaleSect_add B S hS b hb Z.F.obj Y]
 
 /-- Restriction of sections of `ℱ` along an identity is the identity. -/
-theorem val_map_id {V : SmallEtale B S hS G.objects.obj}
+theorem val_map_id {V : SmallEtale B S hS G.objects.1}
     (m : Z.F.obj.val.obj (.op V)) :
     Z.F.obj.val.map (𝟙 (Opposite.op V)) m = m :=
   congrArg (fun t : Z.F.obj.val.presheaf.obj (Opposite.op V) ⟶
@@ -264,7 +263,7 @@ theorem val_map_id {V : SmallEtale B S hS G.objects.obj}
     (Z.F.obj.val.presheaf.map_id (Opposite.op V))
 
 /-- Restriction of sections of `ℱ` along a morphism of charts is additive. -/
-private theorem val_map_add {V W : SmallEtale B S hS G.objects.obj} (c : V ⟶ W)
+private theorem val_map_add {V W : SmallEtale B S hS G.objects.1} (c : V ⟶ W)
     (m m' : Z.F.obj.val.obj (.op W)) :
     Z.F.obj.val.map c.op (m + m') =
       Z.F.obj.val.map c.op m + Z.F.obj.val.map c.op m' :=
@@ -272,13 +271,13 @@ private theorem val_map_add {V W : SmallEtale B S hS G.objects.obj} (c : V ⟶ W
 
 /-- Restriction of sections of `ℱ` along a morphism of charts is semilinear along the
 restriction of functions. -/
-theorem val_map_smul {V W : SmallEtale B S hS G.objects.obj} (c : V ⟶ W)
-    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.obj
-      G.objects.property).O)).obj.obj (.op W))
+theorem val_map_smul {V W : SmallEtale B S hS G.objects.1} (c : V ⟶ W)
+    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.1
+      G.objects.2).O)).obj.obj (.op W))
     (m : Z.F.obj.val.obj (.op W)) :
     Z.F.obj.val.map c.op (r • m) =
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.obj
-        G.objects.property).O)).obj.map c.op r • Z.F.obj.val.map c.op m :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.1
+        G.objects.2).O)).obj.map c.op r • Z.F.obj.val.map c.op m :=
   Z.F.obj.val.map_smul c.op r m
 
 /-! ### Replacing a leg -/
@@ -287,7 +286,7 @@ theorem val_map_smul {V W : SmallEtale B S hS G.objects.obj} (c : V ⟶ W)
 restricting it along any morphism of charts `c₂` with the same underlying scheme map. -/
 private theorem legSect_val_map_of_eq {P : AlgebraicSpaces B S hS} {a b : P ⟶ G.objects}
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ) (e : a = b)
-    (Y : SmallEtale B S hS P.obj) {D : SmallEtale B S hS G.objects.obj}
+    (Y : SmallEtale B S hS P.1) {D : SmallEtale B S hS G.objects.1}
     (c₁ : (smallEtalePostcomp B S hS a ha).obj Y ⟶ D)
     (c₂ : (smallEtalePostcomp B S hS b hb).obj Y ⟶ D) (hc : c₁.hom.left = c₂.hom.left)
     (m : Z.F.obj.val.obj (.op D)) :
@@ -307,7 +306,7 @@ private theorem legSect_comp_left_val_map {P Q : AlgebraicSpaces B S hS} (q₀ :
     (hqa : IsEtale B S hS (q₀ ≫ a).hom) (hqb : IsEtale B S hS (q₀ ≫ b).hom)
     (hca : QuasiCoherentDescent.EtaleRestrictionComp B S hS q₀ a hq ha hqa)
     (hcb : QuasiCoherentDescent.EtaleRestrictionComp B S hS q₀ b hq hb hqb)
-    (Y : SmallEtale B S hS P.obj) {D : SmallEtale B S hS G.objects.obj}
+    (Y : SmallEtale B S hS P.1) {D : SmallEtale B S hS G.objects.1}
     (c₁ : (smallEtalePostcomp B S hS a' ha').obj Y ⟶ D)
     (c₂ : (smallEtalePostcomp B S hS a ha).obj
       ((smallEtalePostcomp B S hS q₀ hq).obj Y) ⟶ D) (hc : c₁.hom.left = c₂.hom.left)
@@ -334,7 +333,7 @@ theorem memberSectMap_of_leg_eq {p q : SingleSite B S hS φ hφet} (k : p ⟶ q)
 
 /-- The restriction map along an honest morphism of charts of `U` is restriction of sections of
 `ℱ`. -/
-theorem memberSectMap_singleInclusion {V W : SmallEtale B S hS G.objects.obj} (h : V ⟶ W)
+theorem memberSectMap_singleInclusion {V W : SmallEtale B S hS G.objects.1} (h : V ⟶ W)
     (m : Z.F.obj.val.obj (.op W)) :
     memberSectMap B S hS G φ hφet hpb Z ((singleInclusion B S hS φ hφet).map h) m =
       Z.F.obj.val.map h.op m :=
@@ -381,7 +380,7 @@ private theorem legSect_memberTestMap {p q r : SingleSite B S hS φ hφet} (k : 
   have hal := isEtale_chartLegSnd B S hS φ hφet l.hom
   have hbw := isEtale_chartLegFst B S hS q.2
   have hrepq := relativelyRepresentable_of_isAlgebraicSpace B S hS
-    (isAlgebraicSpace_yoneda B S hS q.2.obj.left) (memberTestMap B S hS G φ hφet k).hom
+    (isAlgebraicSpace_yoneda B S hS q.2.1.left) (memberTestMap B S hS G φ hφet k).hom
   refine ((legSect_comp_left_val_map B S hS G φ hpb Z (memberTestMap B S hS G φ hφet k) hq
         (chartLegSnd B S hS φ hφet l.hom) (chartLegFst B S hS q.2) hal hbw
         (chartLeg_condition B S hS φ hφet l.hom).symm
@@ -491,7 +490,7 @@ theorem memberSectAddHom_comp {p q r : SingleSite B S hS φ hφet} (k : p ⟶ q)
 
 /-- The restriction map along an honest morphism of charts of `U`, as a morphism of groups of
 sections, is restriction of sections of `ℱ`. -/
-theorem memberSectAddHom_singleInclusion {V W : SmallEtale B S hS G.objects.obj}
+theorem memberSectAddHom_singleInclusion {V W : SmallEtale B S hS G.objects.1}
     (h : V ⟶ W) :
     memberSectAddHom B S hS G φ hφet hpb Z ((singleInclusion B S hS φ hφet).map h) =
       Z.F.obj.val.presheaf.map h.op :=
@@ -537,21 +536,18 @@ theorem isSheaf_memberPresheaf :
 
 section CoverDense
 
-variable [(singleFunctor B S hS φ hφet).IsCoverDense (SmallEtale.topology B S hS X.obj)]
+variable [(singleFunctor B S hS φ hφet).IsCoverDense (SmallEtale.topology B S hS X.1)]
 
 /-- The sections of the presheaf over an object of the site of the charts of `φ` are a module
 over the restricted structure sheaf, by the module structure of the sections of `ℱ` over the
 chart of `U`. -/
-@[instance_reducible]
-def moduleMemberPresheaf (p : (SingleSite B S hS φ hφet)ᵒᵖ) :
+instance moduleMemberPresheaf (p : (SingleSite B S hS φ hφet)ᵒᵖ) :
     Module ((singleRing B S hS φ hφet).obj.obj p)
       ((memberPresheaf B S hS G φ hφet hpb Z).obj p) :=
   inferInstanceAs (Module
     (((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS G.objects.obj G.objects.property).O)).obj.obj
+      (smallEtaleRingedSite B S hS G.objects.1 G.objects.2).O)).obj.obj
       (.op p.unop.2)) (Z.F.obj.val.presheaf.obj (.op p.unop.2)))
-
-attribute [local instance] AlgebraicGeometry.Space.moduleMemberPresheaf
 
 /-- The first factor of the restriction map is semilinear, with the scalar read in the
 restricted structure sheaf and the section in the presheaf. -/
@@ -560,7 +556,7 @@ theorem memberSectMap_smul_step {P Q : (SingleSite B S hS φ hφet)ᵒᵖ} (f : 
     (m : (memberPresheaf B S hS G φ hφet hpb Z).obj P) :
     Z.F.obj.val.map (chartUnitSnd B S hS φ hφet f.unop.hom).op (r • m) =
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS G.objects.obj G.objects.property).O)).obj.map
+          (smallEtaleRingedSite B S hS G.objects.1 G.objects.2).O)).obj.map
           (chartUnitSnd B S hS φ hφet f.unop.hom).op r •
         Z.F.obj.val.map (chartUnitSnd B S hS φ hφet f.unop.hom).op m :=
   val_map_smul B S hS G Z (chartUnitSnd B S hS φ hφet f.unop.hom) r m
@@ -575,7 +571,7 @@ theorem memberSectMap_smul_apply {P Q : (SingleSite B S hS φ hφet)ᵒᵖ} (f :
         (isEtale_chartLegFst B S hS Q.unop.2)
         (chartLeg_condition B S hS φ hφet f.unop.hom).symm (chartTestUnit B S hS Q.unop.2)
         (((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS G.objects.obj G.objects.property).O)).obj.map
+            (smallEtaleRingedSite B S hS G.objects.1 G.objects.2).O)).obj.map
             (chartUnitSnd B S hS φ hφet f.unop.hom).op r •
           Z.F.obj.val.map (chartUnitSnd B S hS φ hφet f.unop.hom).op m) :=
   legSect_chartLeg_congr B S hS G φ hφet hpb Z f.unop

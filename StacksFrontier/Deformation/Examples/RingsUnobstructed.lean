@@ -98,11 +98,11 @@ private theorem isPushout_quotientMap
   let : Algebra (R ⧸ I) (S ⧸ J) :=
     Ideal.Quotient.algebraQuotientOfLEComap Ideal.le_comap_map
   refine Algebra.IsPushout.symm ⟨IsBaseChange.of_equiv
-    (Ideal.quotMapEquivTensorQuot S).symm ?_⟩
+    (Ideal.qoutMapEquivTensorQout S).symm ?_⟩
   intro x
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
   rw [LinearEquiv.symm_apply_eq]
-  simp [Ideal.quotMapEquivTensorQuot, LinearEquiv.eq_symm_apply, Algebra.smul_def]
+  simp [Ideal.qoutMapEquivTensorQout, LinearEquiv.eq_symm_apply, Algebra.smul_def]
 
 /-- The base map of a morphism of `𝒞_Λ` onto the residue field object is surjective. -/
 private theorem surjective_hom_residueFieldAlgebra_base
@@ -119,7 +119,7 @@ private theorem surjective_hom_residueFieldAlgebra_base
   have htarget (a : k) :
       (residueFieldAlgebra (Λ := Λ) (k := k) P).base.residueEquiv
         (IsLocalRing.residue k a) = a := by
-    change AlgEquiv.quotientBot Λ k
+    show AlgEquiv.quotientBot Λ k
       (Ideal.quotientEquivAlgOfEq Λ (IsLocalRing.maximalIdeal_eq_bot (R := k))
         (Ideal.Quotient.mk (IsLocalRing.maximalIdeal k) a)) = a
     simp only [Ideal.quotientEquivAlgOfEq_mk, AlgEquiv.quotientBot_mk]
@@ -151,8 +151,9 @@ private theorem finiteType_of_isPushout_of_isArtinianRing
     (hk : Function.Surjective (algebraMap R k)) (hP : Algebra.FiniteType k P) :
     Algebra.FiniteType R S := by
   have hI : IsNilpotent (RingHom.ker (algebraMap R k)) := by
-    rw [IsLocalRing.ker_eq_maximalIdeal _ hk, ← IsLocalRing.ringJacobson_eq_maximalIdeal R]
-    exact IsArtinianRing.isNilpotent_jacobson R
+    rw [IsLocalRing.ker_eq_maximalIdeal _ hk, ← IsLocalRing.ringJacobson_eq_maximalIdeal R,
+      ← Ideal.jacobson_bot]
+    exact IsArtinianRing.isNilpotent_jacobson_bot
   have hRk : Algebra.FiniteType R k :=
     (inferInstance : Algebra.FiniteType R R).of_surjective (IsScalarTower.toAlgHom R R k) hk
   exact finiteType_of_surjective_of_nilpotent_extended_ideal (IsScalarTower.toAlgHom R S P)
@@ -196,14 +197,14 @@ private theorem syntomic_of_isPushout_of_isLocalCompleteIntersection
   have : IsScalarTower R K P := IsScalarTower.of_algebraMap_eq fun r => (eP.commutes r).symm
   have : IsScalarTower R F P := IsScalarTower.of_algebraMap_eq fun r => (eF.commutes r).symm
   have : IsScalarTower K F P := IsScalarTower.of_algebraMap_eq fun a => by
-    change algebraMap k P (e a) = eF (algebraMap K F a)
+    show algebraMap k P (e a) = eF (algebraMap K F a)
     rw [Algebra.TensorProduct.algebraMap_apply]
-    change algebraMap k P (e a) = eF (a ⊗ₜ[R] (1 : S))
+    show algebraMap k P (e a) = eF (a ⊗ₜ[R] (1 : S))
     dsimp [eF]
     rw [Algebra.TensorProduct.lift_tmul]
     simp [eP]
   have : IsScalarTower S F P := IsScalarTower.of_algebraMap_eq fun a => by
-    change algebraMap S P a = eF (algebraMap S F a)
+    show algebraMap S P a = eF (algebraMap S F a)
     rw [Algebra.TensorProduct.right_algebraMap_apply]
     dsimp [eF]
     rw [Algebra.TensorProduct.lift_tmul]
@@ -235,7 +236,7 @@ private theorem isPushout_of_ringEquiv_quotient_map_ker
   have : Algebra.IsPushout B A (B ⧸ I) Q := (isPushout_quotientMap B A I).symm
   let : Algebra R Q := Algebra.compHom Q eB.symm.toRingHom
   have : IsScalarTower B R Q := IsScalarTower.of_algebraMap_eq fun b => by
-    change Ideal.Quotient.mk J (algebraMap B A b) =
+    show Ideal.Quotient.mk J (algebraMap B A b) =
       algebraMap (B ⧸ I) Q (eB.symm (algebraMap B R b))
     rw [eB.symm.commutes]
     rfl
@@ -257,12 +258,12 @@ private theorem isPushout_of_ringEquiv_quotient_map_ker
       Algebra.TensorProduct.congr_apply, AlgEquiv.refl_toAlgHom, Algebra.TensorProduct.map_tmul,
       AlgEquiv.coe_toAlgHom, Algebra.IsPushout.equiv_tmul, map_one, one_mul, eBase, eComm,
       eTotal, eTensor, eB, ePO, eAQ]
-    change e (e.symm (algebraMap (B ⧸ I) Q (eB.symm r))) = algebraMap R Q r
+    show e (e.symm (algebraMap (B ⧸ I) Q (eB.symm r))) = algebraMap R Q r
     rw [e.apply_symm_apply]
     rfl
   refine ⟨IsBaseChange.of_equiv eBaseAlg.toLinearEquiv fun a => ?_⟩
   apply e.injective
-  change e (eBaseAlg (1 ⊗ₜ[B] a)) = e (algebraMap A S a)
+  show e (eBaseAlg (1 ⊗ₜ[B] a)) = e (algebraMap A S a)
   rw [heA]
   simp only [AlgEquiv.symm_toRingEquiv, RingEquiv.symm_mk, AlgEquiv.toEquiv_eq_coe,
     AlgEquiv.ofRingEquiv_toEquiv, AlgEquiv.ofRingEquiv_apply, RingEquiv.coe_trans, RingEquiv.coe_mk,
@@ -270,7 +271,7 @@ private theorem isPushout_of_ringEquiv_quotient_map_ker
     Algebra.TensorProduct.congr_apply, AlgEquiv.refl_toAlgHom, Algebra.TensorProduct.map_tmul,
     AlgHom.coe_id, id_eq, map_one, Algebra.IsPushout.equiv_tmul, mul_one,
     eBaseAlg, eBase, eComm, eTotal, eTensor, eB, ePO, eAQ]
-  change e (e.symm (algebraMap A Q a)) = algebraMap A Q a
+  show e (e.symm (algebraMap A Q a)) = algebraMap A Q a
   exact e.apply_symm_apply _
 
 /-- **Stacks 0DZH.** In the setting of Stacks 0DY1, the deformation category of a local

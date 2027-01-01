@@ -72,8 +72,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section AffineChart
 
-variable {X : AlgebraicSpaces B S hS} (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
-  (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A) (V : SmallEtale B S hS X.obj)
+variable {X : AlgebraicSpaces B S hS} (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+  (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A) (V : SmallEtale B S hS X.1)
   [IsAffine (chartScheme V)]
 
 /-- The structure map `Γ(V) ⟶ 𝒜(V)` of the algebra sheaf at a chart, as a morphism of rings. -/
@@ -84,7 +84,7 @@ omit [IsAffine (chartScheme V)] in
 include hA in
 /-- The spectrum of `𝒜(V)` is an object of the site: it has fewer than `B.cutoff` points. -/
 theorem contains_spec_chart : B.Contains (Spec (A.right.obj.obj (op V))) := by
-  change (Spec (A.right.obj.obj (op V))).size < B.cutoff
+  show (Spec (A.right.obj.obj (op V))).size < B.cutoff
   rw [Scheme.size_Spec]
   exact max_lt B.aleph0_lt_cutoff (hA V)
 
@@ -124,7 +124,7 @@ theorem toScheme_map_affineChartSpecHom :
     (Y := V.obj.left.left) (specChartMap B S hS A V)
 
 /-- The point of `X` with values in `Spec 𝒜(V)` through the chart `V`. -/
-def affineChartSpecPt : X.obj.obj (op (affineChartSpec B S hS A hA V)) :=
+def affineChartSpecPt : X.1.obj (op (affineChartSpec B S hS A hA V)) :=
   yonedaEquiv (yoneda.map (affineChartSpecHom B S hS A hA V) ≫ V.obj.hom)
 
 /-- The morphism of presheaves corresponding to `affineChartSpecPt` is the composite of
@@ -150,7 +150,7 @@ theorem chart_hom_app_eq {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) :
 /-- The pullback of `affineChartSpecPt` along `t : T ⟶ Spec 𝒜(V)` is the point of `X` given by
 the chart along `t` followed by `Spec 𝒜(V) ⟶ V`. -/
 theorem map_affineChartSpecPt {T : BigFppfOver B S hS} (t : T ⟶ affineChartSpec B S hS A hA V) :
-    X.obj.map t.op (affineChartSpecPt B S hS A hA V) =
+    X.1.map t.op (affineChartSpecPt B S hS A hA V) =
       V.obj.hom.app (op T) (t ≫ affineChartSpecHom B S hS A hA V) := by
   rw [affineChartSpecPt, yonedaEquiv_naturality, chart_hom_app_eq, Functor.map_comp,
     Category.assoc]
@@ -182,10 +182,10 @@ theorem toScheme_map_affineChartSpecLift {T : BigFppfOver B S hS} (v : T ⟶ V.o
 section Pullback
 
 variable
-  (hinj : ∀ {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.obj.obj (op T))
+  (hinj : ∀ {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom),
     Function.Injective (AlgebraicGeometry.Space.chartEval B S hS A V v x hxv))
-  (hsurj : ∀ {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.obj.obj (op T))
+  (hsurj : ∀ {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
     (β : A.right.obj.obj (op V) ⟶ Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)),
     chartAlgebraMap B S hS A V ≫ β = ((BigFppfOver.toScheme B S hS).map v).appTop →
@@ -249,7 +249,7 @@ theorem relativeSpecPointsEquiv_affineChartSpecToPoints_app {T : BigFppfOver B S
     relativeSpecPointsEquiv B S hS A T
         ((affineChartSpecToPoints B S hS A hA V hsurj).app (op T) t) =
       (affineChartSpecPoint B S hS A hA V hsurj).map B S hS t := by
-  change relativeSpecPointsEquiv B S hS A T ((relativeSpecPoints B S hS A).map t.op
+  show relativeSpecPointsEquiv B S hS A T ((relativeSpecPoints B S hS A).map t.op
     ((relativeSpecPointsEquiv B S hS A _).symm (affineChartSpecPoint B S hS A hA V hsurj))) = _
   rw [relativeSpecPointsEquiv_map, Equiv.apply_symm_apply]
 

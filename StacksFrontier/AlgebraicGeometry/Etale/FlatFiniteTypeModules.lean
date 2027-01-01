@@ -126,7 +126,7 @@ theorem EtaleNeighborhood.congrPoint_toBase {S : Scheme.{u}} {s s' : S}
 theorem EtaleNeighborhood.IsElementary.congrPoint {S : Scheme.{u}} {s s' : S}
     {U : EtaleNeighborhood S s} (hU : U.IsElementary) (h : s = s') :
     (U.congrPoint h).IsElementary := by
-  rw [EtaleNeighborhood.isElementary_iff] at hU ⊢; assumption
+  rwa [EtaleNeighborhood.isElementary_iff] at hU ⊢
 
 /-- Flatness over the base of the restriction of a module to an open subscheme is flatness of
 the module itself at the corresponding point: an open immersion is flat, so Tag 02JZ applies. -/
@@ -162,7 +162,7 @@ theorem exists_homeomorph_fiber {X S T : Scheme.{u}} (f : X ⟶ S) (b : T ⟶ S)
       (pullback.snd f b).fiberι y ≫ pullback.fst f b := by
     have he₂ : m₂ ≫ pullback.fst f g₂ = pullback.fst f g₁ := by
       simp only [m₂, pullback.map, pullback.lift_fst, Category.comp_id]
-    change e₁.hom ≫ m₂ ≫ pullback.fst f g₂ = _
+    show e₁.hom ≫ m₂ ≫ pullback.fst f g₂ = _
     rw [he₂]
     exact pullbackLeftPullbackSndIso_hom_fst f b (T.fromSpecResidueField y)
   refine ⟨(Scheme.homeoOfIso e).symm, fun w => ?_⟩
@@ -280,14 +280,14 @@ theorem exists_elementaryEtaleNeighborhood_isFlatOverAt_nhds {X S : Scheme.{u}} 
       ((EtaleNeighborhood.isElementary_iff U).mp hU) hy
   obtain ⟨e, he⟩ := exists_homeomorph_fiber f b hby hres
   set G := (Scheme.Modules.pullback (pullback.fst f b)).obj F
-  refine ⟨U, hU, {z | (pullback.snd f b).fiberι y (e z) ∈ V}, V.is_open'.preimage
+  refine ⟨U, hU, {z | (pullback.snd f b).fiberι y (e z) ∈ V}, V.2.preimage
     (((pullback.snd f b).fiberι y).continuous.comp e.continuous), ?_, V, ?_, ?_⟩
   · have huniq' : pullback.fst f b ⁻¹' {f.fiberι s w} = {V.ι v} := huniq
     have hmem : (pullback.snd f b).fiberι y (e w) ∈
         ({V.ι v} : Set ↑(pullback f b)) := huniq' ▸ he w
-    change (pullback.snd f b).fiberι y (e w) ∈ V.carrier
+    show (pullback.snd f b).fiberι y (e w) ∈ V.1
     rw [Set.eq_of_mem_singleton hmem]
-    exact v.property
+    exact v.2
   · intro p hp
     exact (isFlatOverAt_pullback_ι_iff (pullback.snd f b) V G ⟨p, hp⟩).mp
       (isFlatOverAt_of_moduleIso (V.ι ≫ pullback.snd f b).toLRSHom.toShHom

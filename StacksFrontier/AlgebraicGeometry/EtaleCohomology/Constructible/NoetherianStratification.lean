@@ -60,8 +60,7 @@ from that neighbourhood. **No `@[stacks 09BH]` attribute appears here**: this is
 scheme of the source's proof, not the proof. Parts (1) and (2) of 09BH are proved by a different
 route, by presentation of a constructible sheaf of sets by representables, in
 `StacksFrontier/AlgebraicGeometry/EtaleCohomology/Constructible/StrongSerreSets.lean` and
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/Constructible/StrongSerreAbelian.lean`, which
-carry
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/Constructible/StrongSerreAbelian.lean`, which carry
 the tag and do not use this induction.
 
 `ofPartition` asks separately that each part be constructible as a subset of the open subscheme,
@@ -196,11 +195,11 @@ from, and it is unconditional: an open subset is locally closed, and it is const
 itself because its preimage along its own inclusion is everything. -/
 public def singleReduced (B : BigEtaleSite.{u}) (X : B.Scheme) (U : X.obj.Opens) :
     ConstructibleStratification B X U :=
-  ofPartition B X U (fun _ : Fin 1 => (U : Set X.obj)) (fun _ => U.is_open'.isLocallyClosed)
+  ofPartition B X U (fun _ : Fin 1 => (U : Set X.obj)) (fun _ => U.2.isLocallyClosed)
     (fun _ => subset_rfl)
     (fun _ => by
       rw [show U.ι.base ⁻¹' (U : Set X.obj) = Set.univ from
-        Set.eq_univ_of_forall fun x => x.property]
+        Set.eq_univ_of_forall fun x => x.2]
       exact Topology.IsConstructible.univ)
     (fun i j hij => absurd (Subsingleton.elim i j) hij)
     (Set.iUnion_const _).symm
@@ -213,7 +212,7 @@ image `U`. -/
 public theorem range_inclusion_singleReduced (B : BigEtaleSite.{u}) (X : B.Scheme)
     (U : X.obj.Opens) (i : Fin 1) :
     Set.range (B.inclusion.map ((singleReduced B X U).inclusion i)).base = (U : Set X.obj) :=
-  range_partitionInclusion B X (U : Set X.obj) U.is_open'.isLocallyClosed
+  range_partitionInclusion B X (U : Set X.obj) U.2.isLocallyClosed
 
 end ConstructibleStratification
 
@@ -349,7 +348,7 @@ public theorem exists_constructibleStratification_of_noetherianSpace (B : BigEta
     ∃ s : ConstructibleStratification B X U,
       ∀ i, P (Set.range (B.inclusion.map (s.inclusion i)).base) := by
   obtain ⟨n, A, hlc, hsub, hPA, hdisj, hcov⟩ :=
-    exists_locallyClosed_partition_of_noetherianSpace (U : Set X.obj) U.is_open' P hP
+    exists_locallyClosed_partition_of_noetherianSpace (U : Set X.obj) U.2 P hP
   have hUnoeth : NoetherianSpace U.toScheme :=
     U.isOpenEmbedding.isEmbedding.isInducing.noetherianSpace
   have hcon : ∀ i, Topology.IsConstructible (U.ι.base ⁻¹' A i) := fun i =>

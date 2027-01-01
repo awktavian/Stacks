@@ -12,31 +12,6 @@ public import StacksFrontier.AlgebraicGeometry.Simplicial.ComponentRingedTopos.D
 # The restriction of an object of `D(O_X)` to the total site, on summands
 -/
 
-attribute [local instance] AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_additive
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_preservesFiniteColimits
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.LocallyGiven.summandRestrictionB_preservesFiniteLimits
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.hasLeftDerivedFunctor_transition
-attribute [local instance] CategoryTheory.SimplicialSemiRepresentable.summandRestriction_additive
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.summandRestriction_preservesFiniteColimits
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.summandRestriction_preservesFiniteLimits
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.totalRestrictionModules_preservesFiniteColimits
-attribute [local instance]
-  CategoryTheory.SimplicialSemiRepresentable.totalRestrictionModules_preservesFiniteLimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
-attribute [local instance]
-  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -51,6 +26,7 @@ theorem moduleSheaf_pushforward_obj_map_apply {C' : Type*} [Category* C'] {D : T
     {J : GrothendieckTopology C'} {K' : GrothendieckTopology D} (F : C' ⥤ D)
     [hF : F.IsContinuous J K'] {S : Sheaf J RingCat.{u}} {R : Sheaf K' RingCat.{u}}
     [hJ : J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{u})]
+    [hK : K'.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{u})]
     (φ : S ⟶ (F.sheafPushforwardContinuous RingCat.{u} J K').obj R) (N : SheafOfModules.{u} R)
     {U V : C'ᵒᵖ} (g : U ⟶ V) (y) :
     (Sheaf.moduleSheaf S ((pushforward.{u} φ).obj N)).obj.map g y =
@@ -273,10 +249,8 @@ instance hasFiniteProducts_over : HasFiniteProducts (Over X) :=
 abbrev overRingedSite : RingedSite.{u, u, u} := (pretopologyRingedSite P OC).over X
 
 /-- The coverage of the localized ringed site `C/X` has pullbacks. -/
-theorem overRingedSite_hasPullbacks : (overRingedSite P OC (X := X)).J.toCoverage.HasPullbacks :=
+instance overRingedSite_hasPullbacks : (overRingedSite P OC (X := X)).J.toCoverage.HasPullbacks :=
   pretopologyRingedSite_over_hasPullbacks P OC
-
-attribute [local instance] AlgebraicGeometry.RingedSite.CoveringGlueing.overRingedSite_hasPullbacks
 
 /-- The Čech object of the family, as a simplicial object of `SR(C/X)`. -/
 abbrev cechObject : SimplicialObject (FormalCoproduct.{u} (Over X)) :=
@@ -303,14 +277,14 @@ def canonicalSummandModulesIso (n : SimplexCategory) (t : ((cechObject P OC f).o
       (cechIdx P OC f n t).a (f (cechIdx P OC f n t).i) (cechIdx P OC f n t).w).symm
 
 /-- Restriction to the summand `t` of the degree-`n` term of the Čech object is additive. -/
-theorem cech_summandRestriction_additive (n : SimplexCategory)
+instance cech_summandRestriction_additive (n : SimplexCategory)
     (t : ((cechObject P OC f).obj (op n)).I) :
     (summandRestriction (overRingedSite P OC (X := X)) (cechObject P OC f) n t).Additive :=
   summandRestriction_additive (overRingedSite P OC (X := X)) (cechObject P OC f) n t
 
 /-- Restriction to the summand `t` of the degree-`n` term of the Čech object preserves finite
 limits. -/
-theorem cech_summandRestriction_preservesFiniteLimits (n : SimplexCategory)
+instance cech_summandRestriction_preservesFiniteLimits (n : SimplexCategory)
     (t : ((cechObject P OC f).obj (op n)).I) :
     PreservesFiniteLimits
       (summandRestriction (overRingedSite P OC (X := X)) (cechObject P OC f) n t) :=
@@ -318,7 +292,7 @@ theorem cech_summandRestriction_preservesFiniteLimits (n : SimplexCategory)
 
 /-- Restriction to the summand `t` of the degree-`n` term of the Čech object preserves finite
 colimits. -/
-theorem cech_summandRestriction_preservesFiniteColimits (n : SimplexCategory)
+instance cech_summandRestriction_preservesFiniteColimits (n : SimplexCategory)
     (t : ((cechObject P OC f).obj (op n)).I) :
     PreservesFiniteColimits
       (summandRestriction (overRingedSite P OC (X := X)) (cechObject P OC f) n t) :=
@@ -536,12 +510,9 @@ theorem globalRhoNat_isInducedBy {b b' : IndexCategory (X := pretopologyRingedSi
   fixes_sections
 
 /-- Restriction along a relocalization functor is additive. -/
-theorem cech_transitionRestriction_additive {m n : SimplexCategory} (φ : m ⟶ n) :
+instance cech_transitionRestriction_additive {m n : SimplexCategory} (φ : m ⟶ n) :
     (transitionRestriction (overRingedSite P OC (X := X)) (cechObject P OC f) φ).Additive where
   map_add := rfl
-
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.CoveringGlueing.cech_transitionRestriction_additive
 
 /-- On complexes: degreewise pullback along `f_φ` is degreewise restriction along `r_φ`, after
 restriction to the total site and to the degree-`m` component, and before restriction to the
@@ -601,27 +572,18 @@ abbrev cechTotalRestriction :
   totalRestrictionModules P (cechObject P OC f) OC
 
 /-- Restriction to the total site of the Čech object is additive. -/
-theorem cechTotalRestriction_additive : (cechTotalRestriction P OC f).Additive :=
+instance cechTotalRestriction_additive : (cechTotalRestriction P OC f).Additive :=
   totalRestrictionModules_additive P (cechObject P OC f) OC
 
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_additive
-
 /-- Restriction to the total site of the Čech object preserves finite limits. -/
-theorem cechTotalRestriction_preservesFiniteLimits :
+instance cechTotalRestriction_preservesFiniteLimits :
     PreservesFiniteLimits (cechTotalRestriction P OC f) :=
   totalRestrictionModules_preservesFiniteLimits P (cechObject P OC f) OC
 
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_preservesFiniteLimits
-
 /-- Restriction to the total site of the Čech object preserves finite colimits. -/
-theorem cechTotalRestriction_preservesFiniteColimits :
+instance cechTotalRestriction_preservesFiniteColimits :
     PreservesFiniteColimits (cechTotalRestriction P OC f) :=
   totalRestrictionModules_preservesFiniteColimits P (cechObject P OC f) OC
-
-attribute [local instance]
-  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_preservesFiniteColimits
 
 /-- `canonicalSummandModulesIso` in the spelling of 0DCA. -/
 def cechSummandModulesIso (n : SimplexCategory) (t : ((cechObject P OC f).obj (op n)).I) :

@@ -36,6 +36,9 @@ open Stacks.Cohomology.SiteModules
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
+
 namespace Deformation.Examples
 
 variable {Λ : Type u} {k : Type u} [CommRing Λ] [Field k] [Algebra Λ k]

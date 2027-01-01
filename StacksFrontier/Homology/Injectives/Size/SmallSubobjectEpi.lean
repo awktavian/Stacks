@@ -3,12 +3,13 @@ module
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Subobject.Limits
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.SetTheory.Cardinal.Order
 
 @[expose] public section
+
+set_option backward.isDefEq.respectTransparency false
 
 /-!
 # Small subobjects mapping onto a quotient
@@ -104,7 +105,7 @@ private theorem imageSubobject_epi_comp {W X Y : C} (e : W ⟶ X) [Epi e] (g : X
       rw [hrel]; exact epi_comp e (factorThruImage g)
     exact epi_of_epi (factorThruImage (e ≫ g)) (image.preComp e g)
   have : IsIso (image.preComp e g) := isIso_of_mono_of_epi _
-  change Subobject.mk (image.ι (e ≫ g)) = Subobject.mk (image.ι g)
+  show Subobject.mk (image.ι (e ≫ g)) = Subobject.mk (image.ι g)
   exact Subobject.mk_eq_mk_of_comm (image.ι (e ≫ g)) (image.ι g)
     (asIso (image.preComp e g)) (image.preComp_ι e g)
 
@@ -219,7 +220,7 @@ theorem exists_small_subfamily_epi {ι : Type w} (U N : C)
       Epi (subCoproductιMap U S ≫ g) := by
   set φ : ι → Subobject N := fun i => imageSubobject (Sigma.ι (fun (_ : ι) => U) i ≫ g) with hφ
   set T : Set (Subobject N) := Set.range φ
-  have hpre : ∀ t : T, ∃ i : ι, φ i = t.val := fun t => t.property
+  have hpre : ∀ t : T, ∃ i : ι, φ i = t.val := fun t => t.2
   choose j hj using hpre
   set S : Set ι := Set.range j
   have hsup_top : (⨆ i, φ i) = ⊤ := by

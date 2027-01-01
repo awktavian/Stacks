@@ -73,6 +73,9 @@ images.
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 universe u w
 
 namespace CategoryTheory.TwoFibreProductOver
@@ -132,7 +135,8 @@ lemma Function.Bijective.of_tmul_eq {R : Type*} [CommRing R] {M N M' N' T : Type
     (h : ∀ m n, Θ (m ⊗ₜ n) = Φ (τ m ⊗ₜ σ n)) : Function.Bijective Θ := by
   have : Θ = Φ.comp (TensorProduct.congr τ σ).toLinearMap.toAddMonoidHom := by
     ext z
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | tmul m n => simp [h]
     | add z z' hz hz' => rw [map_add, map_add, hz, hz']
   rw [this]
@@ -413,7 +417,7 @@ lemma tensorLegBilin_apply
 variable (a b x) in
 /-- The objectwise tensor product of the sections of `a_*𝒪_𝒴` and `b_*𝒪_𝒵` over `x`. -/
 abbrev tensorPushforwardSections :=
-  (PresheafOfModulesOfCommRing.Monoidal.tensorObj
+  (PresheafOfModules.Monoidal.tensorObj
     (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
     (pushUnit a).val (pushUnit b).val).obj (op x)
 
@@ -476,7 +480,8 @@ lemma tensorLeg_naturality
     (φ : j₁ ⟶ j₂) (m : tensorPushforwardSections a b x) :
     baseRingHom ((tensorApex a b).val.val.p.map φ.right.unop) (tensorLeg j₁ m) =
       tensorLeg j₂ m := by
-  induction m using TensorProduct.inductionOn with
+  induction m using TensorProduct.induction_on with
+  | zero => exact (map_zero _).trans (map_zero _).symm
   | tmul s t =>
     exact (congrArg (baseRingHom ((tensorApex a b).val.val.p.map φ.right.unop))
       (tensorLeg_tmul j₁ s t)).trans (((map_mul _ _ _).trans (congrArg₂ (· * ·)
@@ -500,11 +505,16 @@ leg `j` precomposed with `g`. -/
 lemma tensorLeg_map {x' : 𝒳.val.val.obj} (g : op x ⟶ op x')
     (j : StructuredArrow (op x') (CatFiberedInGroupoids.homFunctor (tensorProj a b).hom).op)
     (m : tensorPushforwardSections a b x) :
-    tensorLeg j ((PresheafOfModulesOfCommRing.Monoidal.tensorObj
+    tensorLeg j ((PresheafOfModules.Monoidal.tensorObj
       (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
       (pushUnit a).val (pushUnit b).val).map g m) =
         tensorLeg ((StructuredArrow.map g).obj j) m := by
-  induction m using TensorProduct.inductionOn with
+  induction m using TensorProduct.induction_on with
+  | zero =>
+    exact (congrArg (tensorLeg j) (map_zero ((PresheafOfModules.Monoidal.tensorObj
+      (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
+      (pushUnit a).val (pushUnit b).val).map g).hom)).trans
+        ((map_zero _).trans (map_zero _).symm)
   | tmul s t =>
     have hb : unitLeg b (legSnd j) ((pushUnit b).val.map g t) =
         unitLeg b (legSnd ((StructuredArrow.map g).obj j)) t :=
@@ -518,7 +528,7 @@ lemma tensorLeg_map {x' : 𝒳.val.val.obj} (g : op x ⟶ op x')
       (congrArg (sndRingHom j.right.unop) hb)).trans
         (tensorLeg_tmul ((StructuredArrow.map g).obj j) s t).symm)
   | add m m' hm hm' =>
-    exact (congrArg (tensorLeg j) (map_add ((PresheafOfModulesOfCommRing.Monoidal.tensorObj
+    exact (congrArg (tensorLeg j) (map_add ((PresheafOfModules.Monoidal.tensorObj
       (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
       (pushUnit a).val (pushUnit b).val).map g).hom m m')).trans (((tensorLeg j).map_add _ _).trans
       ((congrArg₂ (· + ·) hm hm').trans ((tensorLeg _).map_add m m').symm))
@@ -559,13 +569,14 @@ lemma tensorLeg_smul
     (r : ((FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj ⋙
       forget₂ CommRingCat RingCat).obj (op x)) (m : tensorPushforwardSections a b x) :
     tensorLeg j (r • m) = legRingHom (tensorProj a b) j r * tensorLeg j m := by
-  induction m using TensorProduct.inductionOn with
+  induction m using TensorProduct.induction_on with
+  | zero =>
+    exact (congrArg (tensorLeg j) (smul_zero r)).trans ((map_zero _).trans
+      ((mul_zero _).symm.trans (congrArg (_ * ·) (map_zero _).symm)))
   | tmul s t =>
     have e₁ : unitLeg a (legFst j) (r • s) = legRingHom a (legFst j) r * unitLeg a (legFst j) s :=
       unitLeg_smul a (legFst j) r s
-    refine (congrArg (tensorLeg j) (TensorProduct.smul_tmul'
-      (show ((FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
-        .fppf).obj.obj (op x)) from r) s t)).trans ?_
+    refine (congrArg (tensorLeg j) (TensorProduct.smul_tmul' r s t)).trans ?_
     refine (tensorLeg_tmul j (r • s) t).trans ?_
     refine (congrArg (fun z => fstRingHom j.right.unop z * sndRingHom j.right.unop
       (unitLeg b (legSnd j) t)) e₁).trans ?_
@@ -574,9 +585,7 @@ lemma tensorLeg_smul
         (fstRingHom_legRingHom j r)))).trans ?_
     exact (mul_assoc _ _ _).trans (congrArg (_ * ·) (tensorLeg_tmul j s t).symm)
   | add m m' hm hm' =>
-    exact (congrArg (tensorLeg j) (smul_add
-      (show ((FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
-        .fppf).obj.obj (op x)) from r) m m')).trans (((tensorLeg j).map_add _ _).trans
+    exact (congrArg (tensorLeg j) (smul_add r m m')).trans (((tensorLeg j).map_add _ _).trans
       ((congrArg₂ (· + ·) hm hm').trans ((mul_add _ _ _).symm.trans
         (congrArg (_ * ·) ((tensorLeg j).map_add m m').symm))))
 
@@ -584,7 +593,7 @@ variable (a b) in
 /-- **The canonical map `a_*𝒪_𝒴 ⊗ b_*𝒪_𝒵 ⟶ f_*𝒪_𝒫` of presheaves of modules**, from the
 objectwise tensor product: `s ⊗ t ↦ pr₁^*s · pr₂^*t`. -/
 def tensorPushforwardPresheafMap :
-    PresheafOfModulesOfCommRing.Monoidal.tensorObj
+    PresheafOfModules.Monoidal.tensorObj
       (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
       (pushUnit a).val (pushUnit b).val ⟶ (pushUnit (tensorProj a b)).val :=
   PresheafOfModules.homMk
@@ -618,14 +627,14 @@ variable (a b) in
 /-- The first factor of `AlgebraicGeometry.Stack.AlgebraicStacks.tensorPushforwardPresheafComp`:
 the objectwise tensor product of the counits `Q(a_*𝒪) ⟶ a_*𝒪`, `Q(b_*𝒪) ⟶ b_*𝒪`. -/
 def tensorPushforwardCounitTensor :
-    PresheafOfModulesOfCommRing.Monoidal.tensorObj
+    PresheafOfModules.Monoidal.tensorObj
       (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
       ((quasicoherentInclusion B S hS 𝒳).obj (pushforwardUnit a)).val
       ((quasicoherentInclusion B S hS 𝒳).obj (pushforwardUnit b)).val ⟶
-    PresheafOfModulesOfCommRing.Monoidal.tensorObj
+    PresheafOfModules.Monoidal.tensorObj
       (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
       (pushUnit a).val (pushUnit b).val :=
-  PresheafOfModulesOfCommRing.Monoidal.tensorHom
+  PresheafOfModules.Monoidal.tensorHom
     ((coheratorAdjunction B S hS 𝒳).counit.app _ ≫
       (fppfModulesPushforwardIsoModuleDirectImage B S hS a).hom.app _).val
     ((coheratorAdjunction B S hS 𝒳).counit.app _ ≫
@@ -643,7 +652,7 @@ variable (a b) in
 /-- The presheaf map underlying `AlgebraicGeometry.Stack.AlgebraicStacks.tensorPushforwardMap`:
 `Q(a_*𝒪) ⊗_p Q(b_*𝒪) ⟶ a_*𝒪 ⊗_p b_*𝒪 ⟶ f_*𝒪`, through the counits of the coherator. -/
 def tensorPushforwardPresheafComp :
-    PresheafOfModulesOfCommRing.Monoidal.tensorObj
+    PresheafOfModules.Monoidal.tensorObj
       (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
       ((quasicoherentInclusion B S hS 𝒳).obj (pushforwardUnit a)).val
       ((quasicoherentInclusion B S hS 𝒳).obj (pushforwardUnit b)).val ⟶
@@ -658,8 +667,7 @@ variable (a b) in
 in `QCoh(𝒪_𝒳)`, for `f : 𝒫 = 𝒴 ×_𝒳 𝒵 ⟶ 𝒳` the projection of the 2-fibre product. On sections
 it is `s ⊗ t ↦ pr₁^*s · pr₂^*t`. It is the adjoint transpose, along the coherator adjunction
 `i ⊣ Q`, of the map `Q(a_*𝒪) ⊗ Q(b_*𝒪) ⟶ a_*𝒪 ⊗ b_*𝒪 ⟶ f_*𝒪_𝒫` of `𝒪_𝒳`-modules, the second
-arrow being the sheafification (the sealed `Stacks.SheafOfModules.Tensor.sheafification`, through
-`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`) of the objectwise map
+arrow being the sheafification of the objectwise map
 `AlgebraicGeometry.Stack.AlgebraicStacks.tensorPushforwardPresheafMap`.
 
 In terms of the abbreviations
@@ -671,9 +679,9 @@ In terms of the abbreviations
 `AlgebraicGeometry.Stack.AlgebraicStacks.nonempty_iso_tensorPushforward` states. -/
 def tensorPushforwardMap : tensorPushforwardUnits a b ⟶ pushforwardUnit (tensorProj a b) :=
   (coheratorAdjunction B S hS 𝒳).homEquiv _ _
-    (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-      (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf)).homEquiv
-        _ _).symm (tensorPushforwardPresheafComp a b))
+    (((PresheafOfModules.sheafificationAdjunction
+      (𝟙 (FibredSite.ringStructureSheafCore B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
+        .fppf).obj)).homEquiv _ _).symm (tensorPushforwardPresheafComp a b))
 
 end Construction
 
@@ -727,26 +735,6 @@ lemma bijective_natIso_inv_val_app {C : Type*} [Category C] {J : GrothendieckTop
     {R : Sheaf J RingCat.{u}} {D : Type*} [Category D] {F G : D ⥤ SheafOfModules.{u} R}
     (α : F ≅ G) (M : D) (X : Cᵒᵖ) : Function.Bijective ((α.inv.app M).val.app X) :=
   bijective_val_app_of_iso (α.app M).symm X
-
-open Stacks.SheafOfModules.Tensor in
-/-- On sections, the unit of the sealed sheafification `sheafificationForgetAdjunction R` is
-bijective wherever Mathlib's sheafification unit is. -/
-private lemma bijective_sheafificationForgetAdjunction_unit_app {C : Type*} [Category C]
-    {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{u})
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
-    (M : PresheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf R).obj) (X : Cᵒᵖ)
-    (h : Function.Bijective
-      (((PresheafOfModules.sheafificationAdjunction
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf R).obj)).unit.app M).app X)) :
-    Function.Bijective (((sheafificationForgetAdjunction R).unit.app M).app X) := by
-  have e : ⇑(((sheafificationForgetAdjunction R).unit.app M).app X) =
-      ⇑(((sheafificationIso R).hom.app M).val.app X) ∘
-        ⇑(((PresheafOfModules.sheafificationAdjunction (𝟙 _)).unit.app M).app X) := by
-    funext m
-    rw [sheafificationForgetAdjunction_unit_app_app_apply, ← unit_comp_sheafificationIso_hom_app]
-    rfl
-  rw [e]
-  exact (bijective_val_app_of_iso ((sheafificationIso R).app M) X).comp h
 
 /-- Equal morphisms of presheaves of modules have equal components. -/
 lemma presheafOfModules_congr_app {C : Type*} [Category C] {R : Cᵒᵖ ⥤ RingCat.{u}}
@@ -963,8 +951,8 @@ at `X` is bijective at `X`. -/
 lemma bijective_tensorHom_app {C : Type*} [Category C] {R : Cᵒᵖ ⥤ CommRingCat.{u}}
     {M₁ M₂ M₃ M₄ : PresheafOfModules.{u} (R ⋙ forget₂ _ _)} (f : M₁ ⟶ M₂) (g : M₃ ⟶ M₄)
     (X : Cᵒᵖ) (hf : Function.Bijective (f.app X)) (hg : Function.Bijective (g.app X)) :
-    Function.Bijective ((PresheafOfModulesOfCommRing.Monoidal.tensorHom f g).app X) := by
-  rw [PresheafOfModulesOfCommRing.Monoidal.tensorHom_app]
+    Function.Bijective ((PresheafOfModules.Monoidal.tensorHom f g).app X) := by
+  rw [PresheafOfModules.Monoidal.tensorHom_app]
   exact (TensorProduct.congr (LinearEquiv.ofBijective (f.app X).hom hf)
     (LinearEquiv.ofBijective (g.app X).hom hg)).bijective
 
@@ -1055,14 +1043,14 @@ theorem isIso_tensorPushforwardMap (ha : AlgebraicStacks.IsAffineHom B S hS a)
   have hP := isTwoFibreProduct_twoFibreProductSquareAlgebraicStacks B S hS a b
   have hfqc := isQuasiCompactMorphism_fst_comp B S hS a b _ hP haqc hbqc
   have hfqs := isQuasiSeparated_fst_comp B S hS a b _ hP haqs hbqs
-  let adj := Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
-    (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf)
+  let adj := PresheafOfModules.sheafificationAdjunction
+    (𝟙 (FibredSite.ringStructureSheafCore B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
   let g := (adj.homEquiv _ _).symm (tensorPushforwardPresheafComp a b)
   have h1 : (quasicoherentInclusion B S hS 𝒳).map (tensorPushforwardMap a b) ≫
       (coheratorAdjunction B S hS 𝒳).counit.app _ = g :=
     ((coheratorAdjunction B S hS 𝒳).homEquiv_counit (g := tensorPushforwardMap a b)).symm.trans
       (Equiv.symm_apply_apply _ _)
-  have h2 : adj.unit.app _ ≫ (SheafOfModules.forget _).map g =
+  have h2 : adj.unit.app _ ≫ (SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars _).map g =
       tensorPushforwardPresheafComp a b :=
     (adj.homEquiv_unit (f := g)).symm.trans (Equiv.apply_symm_apply _ _)
   have hψ := bijective_tensorPushforwardPresheafComp_app a b ha haqc haqs haf hbr hbqc hbqs hx hxa
@@ -1070,16 +1058,14 @@ theorem isIso_tensorPushforwardMap (ha : AlgebraicStacks.IsAffineHom B S hS a)
   have hE : E.cutoff = B.cutoff := rfl
   have hFc := lqcohSheafFbcFppfModules_quasicoherentInclusion B E hE S hS 𝒳 (pushforwardUnit a)
   have hGc := lqcohSheafFbcFppfModules_quasicoherentInclusion B E hE S hS 𝒳 (pushforwardUnit b)
-  have hu := bijective_sheafificationForgetAdjunction_unit_app
-    (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf) _ _
-    (FibredSite.bijective_sheafTensor_unit_app_of_isAffine B S hS 𝒳.val.val.p
-      𝒳.val.isFiberedInGroupoids (pushforwardUnit a).obj (pushforwardUnit b).obj
-      (fun ψ hz hx hψ => isIso_restrictionBaseChange_of_flat B E hE S hS _ _
-        (pushforwardUnit a).obj.val hFc ψ hψ hz hx)
-      (fun ψ hz hx hψ => isIso_restrictionBaseChange_of_flat B E hE S hS _ _
-        (pushforwardUnit b).obj.val hGc ψ hψ hz hx) hxa)
+  have hu := FibredSite.bijective_sheafTensor_unit_app_of_isAffine B S hS 𝒳.val.val.p
+    𝒳.val.isFiberedInGroupoids (pushforwardUnit a).obj (pushforwardUnit b).obj
+    (fun ψ hz hx hψ => isIso_restrictionBaseChange_of_flat B E hE S hS _ _
+      (pushforwardUnit a).obj.val hFc ψ hψ hz hx)
+    (fun ψ hz hx hψ => isIso_restrictionBaseChange_of_flat B E hE S hS _ _
+      (pushforwardUnit b).obj.val hGc ψ hψ hz hx) hxa
   have hg : Function.Bijective (g.val.app (op x)) := by
-    have e : ⇑(g.val.app (op x)) ∘ ⇑((adj.unit.app (PresheafOfModulesOfCommRing.Monoidal.tensorObj
+    have e : ⇑(g.val.app (op x)) ∘ ⇑((adj.unit.app (PresheafOfModules.Monoidal.tensorObj
         (R := (FibredSite.structureSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids .fppf).obj)
         ((quasicoherentInclusion B S hS 𝒳).obj (pushforwardUnit a)).val
         ((quasicoherentInclusion B S hS 𝒳).obj (pushforwardUnit b)).val)).app (op x)) =

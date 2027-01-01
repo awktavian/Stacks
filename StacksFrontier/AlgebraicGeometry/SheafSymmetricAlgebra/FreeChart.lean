@@ -178,7 +178,8 @@ def chartPieceRingEquiv (U : X.Opens) :
       rw [coe_symmetricPowerEquivHomogeneousSubmodule_symm_toEquiv]
       change _ = _ * _
       rw [coe_symmetricPowerEquivHomogeneousSubmodule_symm_toEquiv,
-        coe_symmetricPowerEquivHomogeneousSubmodule_symm_toEquiv, SetLike.coe_gMul, map_mul])
+        coe_symmetricPowerEquivHomogeneousSubmodule_symm_toEquiv, SetLike.coe_gMul, map_mul]
+      rfl)
 
 /-- **The graded ring of homogeneous sections of `Sym(𝒪_X^{n+1})` over an open is the polynomial
 ring in `n + 1` variables over the sections of the structure sheaf.** -/
@@ -242,7 +243,7 @@ theorem chartSectionsRingEquiv_symm_mem (U : X.Opens) {k : ℕ}
     rw [chartSectionsRingEquiv_coe_aux]
     exact congrArg (DirectSum.of _ k) ((chartPieceEquiv n U k).apply_symm_apply y)
   rw [← h, (chartSectionsRingEquiv n U).symm_apply_apply]
-  exact ((chartPieceEquiv n U k).symm y).property
+  exact ((chartPieceEquiv n U k).symm y).2
 
 /-- **The chart comparison as a homomorphism of graded rings.** -/
 def chartGradedHom (U : X.Opens) :

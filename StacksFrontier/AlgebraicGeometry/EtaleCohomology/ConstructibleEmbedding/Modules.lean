@@ -105,7 +105,7 @@ theorem notMem_etaleModuleSupport {X : Scheme.{u}} (K : EtaleModules.{u, u + 1} 
   let c : GeometricPoint (Spec (.of Ω')) := { residueField := Ω', hom := 𝟙 _ }
   let q : GeometricPoint X := c.map (ι ≫ s)
   have hq : t.hom default = q.hom default := by
-    change t.hom default = (𝟙 _ ≫ ι ≫ s) default
+    show t.hom default = (𝟙 _ ≫ ι ≫ s) default
     rw [ht]
     exact (hs _).symm
   refine IsZero.of_iso ?_ ((etaleStalkPresheafFunctorIsoOfEqBase B X hX hq
@@ -214,14 +214,14 @@ theorem exists_mono_biproduct_lift_locallyConstant {X : Scheme.{u}} [IsNoetheria
     exact notMem_etaleModuleSupport Λ _ (s x) (hs x) (hz x)
   obtain ⟨S, hS⟩ := exists_finset_forall_exists_notMem_of_isConstructible T hT hxT
   let e : Fin S.card ≃ S := S.equivFin.symm
-  let c : Fin S.card → X := fun k => (e k).val
+  let c : Fin S.card → X := fun k => (e k).1
   refine ⟨S.card, fun k => Y (c k), fun k => f (c k), fun k => hf (c k), fun k => hfp (c k),
     fun k => M (c k), fun k => hM (c k), fun k => φ (c k),
     mono_biproduct_lift_of_forall_exists_notMem_etaleModuleSupport Λ _ fun y => ?_,
     fun N hN k m => htor (c k) N hN m, fun k => hgen (c k)⟩
   obtain ⟨x, hx, hy⟩ := hS y
   refine ⟨e.symm ⟨x, hx⟩, ?_⟩
-  change y ∉ T (c (e.symm ⟨x, hx⟩))
+  show y ∉ T (c (e.symm ⟨x, hx⟩))
   rwa [show c (e.symm ⟨x, hx⟩) = x by simp [c]]
 
 end Stacks.EtaleCohomology

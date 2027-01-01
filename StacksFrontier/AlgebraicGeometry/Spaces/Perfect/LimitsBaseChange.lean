@@ -50,8 +50,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The stages at or beyond the chosen index are directed. -/
 instance isDirected_laterStages : IsDirected {i : I // D.base ≤ i} (· ≤ ·) where
   directed i j := by
-    obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.val j.val
-    exact ⟨⟨k, i.property.trans hik⟩, hik, hjk⟩
+    obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.1 j.1
+    exact ⟨⟨k, i.2.trans hik⟩, hik, hjk⟩
 
 /-- The inclusion of the stages at or beyond the chosen index, as a functor. -/
 abbrev laterStagesInclusion : {i : I // D.base ≤ i} ⥤ I :=
@@ -68,10 +68,10 @@ with the same limit: the inclusion of the later stages is cofinal, so the restri
 still limiting. -/
 def laterStages : DescentSituation B S hS hZ {i : I // D.base ≤ i} where
   system := (laterStagesInclusion D).op ⋙ D.system
-  algebraicSpace i := D.algebraicSpace i.val
+  algebraicSpace i := D.algebraicSpace i.1
   transition_affine _ := D.transition_affine _
-  quasiCompact i := D.quasiCompact i.val
-  quasiSeparated i := D.quasiSeparated i.val
+  quasiCompact i := D.quasiCompact i.1
+  quasiSeparated i := D.quasiSeparated i.1
   limitCone := D.limitCone.whisker (laterStagesInclusion D).op
   isLimit := (Functor.Initial.isLimitWhiskerEquiv (laterStagesInclusion D).op D.limitCone).symm
     D.isLimit
@@ -81,7 +81,7 @@ def laterStages : DescentSituation B S hS hZ {i : I // D.base ≤ i} where
 /-- The stage of the later-stage system at `i ≥ 0` is the stage `X_i` of the original system. -/
 @[simp]
 theorem laterStages_system_obj (i : {i : I // D.base ≤ i}) :
-    (laterStages D).system.obj (op i) = D.system.obj (op i.val) := rfl
+    (laterStages D).system.obj (op i) = D.system.obj (op i.1) := rfl
 
 /-- The limit of the later-stage system is the limit `X` of the original system. -/
 @[simp]
@@ -91,7 +91,7 @@ theorem laterStages_limitCone_pt : (laterStages D).limitCone.pt = D.limitCone.pt
 transformation from the system of later stages to the constant system at `X₀`. -/
 def laterStagesToBaseStage :
     (laterStages D).system ⟶ (Functor.const _).obj (D.system.obj (op D.base)) where
-  app i := D.system.map (homOfLE i.unop.property).op
+  app i := D.system.map (homOfLE i.unop.2).op
   naturality {i j} φ := by
     dsimp [laterStages]
     rw [Category.comp_id, ← Functor.map_comp]
@@ -102,17 +102,7 @@ the projection to the chosen stage. -/
 theorem limitCone_π_comp_laterStagesToBaseStage (i : {i : I // D.base ≤ i}ᵒᵖ) :
     (laterStages D).limitCone.π.app i ≫ (laterStagesToBaseStage D).app i =
       D.limitCone.π.app (op D.base) :=
-  D.limitCone.w (homOfLE i.unop.property).op
-
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_LimitsBaseChange :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_LimitsBaseChange
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
+  D.limitCone.w (homOfLE i.unop.2).op
 
 variable {U₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hU₀ : IsAlgebraicSpace B S hS U₀)
   (hU₀qc : IsQuasiCompactSpace B S hS U₀) (hU₀qs : IsAbsolutelyQuasiSeparated B S hS hZ U₀)
@@ -130,7 +120,7 @@ def restrictTo : DescentSituation B S hS hZ {i : I // D.base ≤ i} :=
 /-- The stages of the restricted situation are the fibre products `X_i ×_{X₀} U₀`. -/
 theorem restrictTo_system_obj (i : {i : I // D.base ≤ i}) :
     (D.restrictTo hU₀ hU₀qc hU₀qs u).system.obj (op i) =
-      pullback (D.system.map (homOfLE i.property).op) u := rfl
+      pullback (D.system.map (homOfLE i.2).op) u := rfl
 
 /-- The limit of the restricted situation is the fibre product `X ×_{X₀} U₀`. -/
 theorem restrictTo_limitCone_pt :

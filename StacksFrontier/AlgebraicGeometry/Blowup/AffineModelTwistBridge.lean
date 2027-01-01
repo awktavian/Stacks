@@ -66,7 +66,7 @@ abbrev wholeSpace (X : Scheme.{u}) [IsAffine X] : X.affineOpens := ⟨⊤, isAff
 /-- The chart of the blowup of an affine scheme over its whole space is an isomorphism. -/
 instance isIso_relativeProjChart_wholeSpace :
     IsIso (relativeProjChart (AlgebraicGeometry.reesSituation J) (wholeSpace X)) :=
-  haveI : IsIso ((wholeSpace X).val.ι) := inferInstanceAs (IsIso (Scheme.topIso X).hom)
+  haveI : IsIso ((wholeSpace X).1.ι) := inferInstanceAs (IsIso (Scheme.topIso X).hom)
   (relativeProjChart_isPullback (AlgebraicGeometry.reesSituation J)
     (wholeSpace X)).isIso_fst_of_isIso
 
@@ -84,7 +84,7 @@ theorem projIsoBlowUp_hom_eq :
     (projIsoBlowUp J).hom =
       Stacks.Blowup.blowUpChart J (wholeSpace X) ≫ (AlgebraicGeometry.blowUpIso J).inv := by
   rw [Iso.eq_comp_inv]
-  change (((AlgebraicGeometry.reesDataIso J).projIso (wholeSpace X)).inv ≫
+  show (((AlgebraicGeometry.reesDataIso J).projIso (wholeSpace X)).inv ≫
     relativeProjChart (AlgebraicGeometry.reesSituation J) (wholeSpace X)) ≫
       (AlgebraicGeometry.blowUpIso J).hom = _
   rw [Category.assoc, AlgebraicGeometry.relativeProjChart_blowUpIso_hom, Iso.inv_hom_id_assoc]
@@ -95,11 +95,11 @@ theorem projIsoBlowUp_hom_blowUpToBase :
     (projIsoBlowUp J).hom ≫ AlgebraicGeometry.blowUpToBase J =
       Stacks.Blowup.toSpec (J.ideal (wholeSpace X)) ≫
         (Stacks.RelativeProj.isAffineOpen (wholeSpace X)).isoSpec.inv ≫
-          (wholeSpace X).val.ι := by
+          (wholeSpace X).1.ι := by
   rw [projIsoBlowUp_hom_eq, Category.assoc,
     (AlgebraicGeometry.blowUpIso J).inv_comp_eq.2
       (AlgebraicGeometry.blowUpIso_hom_blowUpToBase J).symm,
-    Stacks.Blowup.blowUpChart_blowUpToBase, Stacks.Blowup.chartToOpen_eq]
+    Stacks.Blowup.blowUpChart_blowUpToBase]
   exact Category.assoc _ _ _
 
 /-- The twist comparison of the two graded rings over the whole space is invertible. -/
@@ -129,13 +129,13 @@ def projIsoBlowUpTwistIso :
 /-- **The two blowup twists agree over an affine base**, at a named ideal of global sections: the
 affine model `Proj (Γ(X)[Lt])` is the blowup of `X` in `J`, over `X`, and that isomorphism
 carries `AlgebraicGeometry.blowUpTwist` onto `Stacks.Blowup.blowUpTwist` in every degree. -/
-theorem exists_iso_blowUpTwist_of_ideal_eq (L : Ideal ↥Γ(X, (wholeSpace X).val))
+theorem exists_iso_blowUpTwist_of_ideal_eq (L : Ideal ↥Γ(X, (wholeSpace X).1))
     (hL : J.ideal (wholeSpace X) = L) :
     ∃ d : Stacks.Blowup.blowUpSpec L ≅ AlgebraicGeometry.blowUp J,
       d.hom ≫ AlgebraicGeometry.blowUpToBase J =
           Stacks.Blowup.toSpec L ≫
             (Stacks.RelativeProj.isAffineOpen (wholeSpace X)).isoSpec.inv ≫
-              (wholeSpace X).val.ι ∧
+              (wholeSpace X).1.ι ∧
         ∀ q : ℤ, Nonempty ((Scheme.Modules.pullback d.hom).obj
           (AlgebraicGeometry.blowUpTwist J q) ≅ Stacks.Blowup.blowUpTwist L q) := by
   subst hL
@@ -260,14 +260,14 @@ theorem specProjIso_hom_blowUpToBase :
   obtain ⟨s, hs⟩ : ∃ s : AlgebraicGeometry.Proj (reesGrading
         ((specIdealSheaf m).ideal (wholeSpace (Spec (CommRingCat.of A))))) ⟶
         Spec (CommRingCat.of
-          ↥Γ(Spec (CommRingCat.of A), (wholeSpace (Spec (CommRingCat.of A))).val)),
+          ↥Γ(Spec (CommRingCat.of A), (wholeSpace (Spec (CommRingCat.of A))).1)),
       s = Stacks.Blowup.toSpec
         ((specIdealSheaf m).ideal (wholeSpace (Spec (CommRingCat.of A)))) := ⟨_, rfl⟩
   have hκ : (Stacks.RelativeProj.isAffineOpen
         (wholeSpace (Spec (CommRingCat.of A)))).isoSpec.inv ≫
-      (wholeSpace (Spec (CommRingCat.of A))).val.ι =
+      (wholeSpace (Spec (CommRingCat.of A))).1.ι =
         Spec.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv := by
-    change (isAffineOpen_top (Spec (CommRingCat.of A))).fromSpec =
+    show (isAffineOpen_top (Spec (CommRingCat.of A))).fromSpec =
       Spec.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv
     rw [IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv]
   have hw : (projIsoBlowUp (specIdealSheaf m)).hom ≫

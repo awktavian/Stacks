@@ -140,9 +140,9 @@ private theorem Conv.exists_common_stage_eq_triple {K : Type} [Finite K]
 
 section LimitMatrices
 
-variable {K : Type} (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj)
-  (E : Modules.{u, u} B S hS (convLimitSpace B S hS D hconv hQcL hD hAffine).obj
-    (convLimitSpace B S hS D hconv hQcL hD hAffine).property)
+variable {K : Type} (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1)
+  (E : Modules.{u, u} B S hS (convLimitSpace B S hS D hconv hQcL hD hAffine).1
+    (convLimitSpace B S hS D hconv hQcL hD hAffine).2)
   {n : K → ℕ} {e : ∀ k, Fin (n k) → (sval E).obj (op (Conv.limChart B S hS D hconv hQcL hD hAffine
       (W k)))}
   (he : ∀ k, IsFrame (sval E) (e k))
@@ -156,14 +156,14 @@ private abbrev Conv.sbl :=
 private def Conv.limMatrix (k l : K) (a : Fin (n k)) (b : Fin (n l)) :
     Γ((BigFppfOver.toScheme B S hS).obj
       (Conv.limChart B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace
-          B S hS D hD j).obj (W k) (W l))).obj.left, ⊤) :=
+          B S hS D hD j).1 (W k) (W l))).obj.left, ⊤) :=
   trans he ((Conv.sbl B S hS D hconv hQcL hD hAffine).map (SmallEtale.prodFst B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)))
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)))
     ((Conv.sbl B S hS D hconv hQcL hD hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace
-        B S hS D hD j).obj (W k) (W l))) a b
+        B S hS D hD j).1 (W k) (W l))) a b
 
 private theorem Conv.gpb_trans {T T' : SmallEtale B S hS (convLimitSpace B S hS D hconv hQcL hD
-    hAffine).obj}
+    hAffine).1}
     (g : T' ⟶ T) {k l : K}
     (α : T ⟶ Conv.limChart B S hS D hconv hQcL hD hAffine (W k))
     (β : T ⟶ Conv.limChart B S hS D hconv hQcL hD hAffine (W l)) (a : Fin (n k)) (b : Fin (n l)) :
@@ -172,14 +172,14 @@ private theorem Conv.gpb_trans {T T' : SmallEtale B S hS (convLimitSpace B S hS 
 
 /-- Restricting a transition matrix to a chart over the product of two charts. -/
 private theorem Conv.gpb_map_limMatrix {T : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD
-    j).obj} {k l : K} (f : T ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj
+    j).1} {k l : K} (f : T ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1
       (W k) (W l)) (a : Fin (n k)) (b : Fin (n l)) :
     gpb ((Conv.sbl B S hS D hconv hQcL hD hAffine).map f).hom.left
         (Conv.limMatrix B S hS D hconv hQcL hD hAffine W E he k l a b) =
       trans he ((Conv.sbl B S hS D hconv hQcL hD hAffine).map (f ≫ SmallEtale.prodFst B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)))
+          (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)))
         ((Conv.sbl B S hS D hconv hQcL hD hAffine).map (f ≫ SmallEtale.prodSnd B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))) a b := by
+          (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))) a b := by
   rw [Conv.limMatrix, Conv.gpb_trans, Functor.map_comp, Functor.map_comp]
 
 private theorem Conv.limMatrix_diag (k : K) (a b : Fin (n k)) :
@@ -196,8 +196,8 @@ private theorem Conv.limMatrix_cocycle (k l m : K) (a : Fin (n k)) (b : Fin (n m
         m)).hom.left
         (Conv.limMatrix B S hS D hconv hQcL hD hAffine W E he k l a x) *
       gpb ((Conv.sbl B S hS D hconv hQcL hD hAffine).map
-        (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj
-            B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))).hom.left
+        (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj
+            B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))).hom.left
         (Conv.limMatrix B S hS D hconv hQcL hD hAffine W E he l m x b) =
     gpb ((Conv.sbl B S hS D hconv hQcL hD hAffine).map (tripPair₁₃ B S hS D hD W k l m)).hom.left
         (Conv.limMatrix B S hS D hconv hQcL hD hAffine W E he k m a b) := by
@@ -211,7 +211,7 @@ end LimitMatrices
 
 section Moving
 
-variable {T T' : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj} (h : T ⟶ T')
+variable {T T' : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1} (h : T ⟶ T')
 
 private theorem Conv.gpb_limToStage_map (s : Over j)
     (y : Γ((BigFppfOver.toScheme B S hS).obj (laterStageChart B S hS D hD hAffine T' s).obj.left,
@@ -228,7 +228,7 @@ end Moving
 /-! ### The glueing data at a stage -/
 
 private theorem Conv.stageToLim_naturality_sbs {T T' : SmallEtale B S hS (stageAlgebraicSpace B S
-    hS D hD j).obj}
+    hS D hD j).1}
     (h : T ⟶ T') (s : Over j) :
     (smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine s.left)
         (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s.left)).map
@@ -241,9 +241,9 @@ private theorem Conv.stageToLim_naturality_sbs {T T' : SmallEtale B S hS (stageA
 
 section Comparison
 
-variable {K : Type} (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj)
-  (E : Modules.{u, u} B S hS (convLimitSpace B S hS D hconv hQcL hD hAffine).obj
-    (convLimitSpace B S hS D hconv hQcL hD hAffine).property)
+variable {K : Type} (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1)
+  (E : Modules.{u, u} B S hS (convLimitSpace B S hS D hconv hQcL hD hAffine).1
+    (convLimitSpace B S hS D hconv hQcL hD hAffine).2)
   {n : K → ℕ}
   {e : ∀ k, Fin (n k) → (sval E).obj (op (Conv.limChart B S hS D hconv hQcL hD hAffine (W k)))}
   (he : ∀ k, IsFrame (sval E) (e k))
@@ -251,111 +251,108 @@ variable {K : Type} (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D h
 private theorem Conv.gpb_sbcProj_stageToStage_eq_trans {s₁ s₂ : Over j} (d : s₂ ⟶ s₁) (k l : K)
     (a : Fin (n k)) (b : Fin (n l))
     (x : Γ((BigFppfOver.toScheme B S hS).obj (laterStageChart B S hS D hD hAffine
-        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
         s₁).obj.left, ⊤))
     (hx : gpb (Conv.limToStage B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁) x =
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁) x =
       Conv.limMatrix B S hS D hconv hQcL hD hAffine W E he k l a b) :
     gpb (sbcProj (convLimitProjection B S hS D hconv hQcL hD hAffine s₂.left)
         (Conv.rep_limitProjection
         B S hS D hconv hQcL hD hAffine s₂.left) (laterStageChart B S hS D hD hAffine
-        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂))
+        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂))
         (gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S
-            hS D hD j).obj (W k) (W l)) d) x) =
+            hS D hD j).1 (W k) (W l)) d) x) =
       trans he ((Conv.stageToLim B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫ ((Conv.sbl B S hS D hconv hQcL
-          hD hAffine).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k)
+          (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫ ((Conv.sbl B S hS D hconv hQcL
+          hD hAffine).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k)
           (W l)))) ((Conv.stageToLim B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫ ((Conv.sbl B S hS D hconv hQcL
-          hD hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k)
+          (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫ ((Conv.sbl B S hS D hconv hQcL
+          hD hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k)
           (W l)))) a b := by
   have e5 : (Conv.stageToLim B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
       s₂).hom.left ≫ Conv.limToStage B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁ =
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁ =
       sbcProj (convLimitProjection B S hS D hconv hQcL hD hAffine s₂.left)
           (Conv.rep_limitProjection B
           S hS D hconv hQcL hD hAffine s₂.left) (laterStageChart B S hS D hD hAffine
-          (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫
+          (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫
         stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D
-            hD j).obj (W k) (W l)) d :=
+            hD j).1 (W k) (W l)) d :=
     (congrArg (_ ≫ ·) (Conv.limToStage_stageToStage B S hS D hconv hQcL hD hAffine
-        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
-            d)).symm.trans
+        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) d)).symm.trans
       ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
         (Conv.stageToLim_limToStage B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-            (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂)))
+            (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂)))
   refine (gpb_comp _ _ x).symm.trans ?_
   refine (congrArg (fun t => gpb t x) e5.symm).trans ?_
   refine (gpb_comp _ _ x).trans ?_
   refine (congrArg (gpb (Conv.stageToLim B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂).hom.left) hx).trans ?_
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂).hom.left) hx).trans ?_
   exact Conv.gpb_trans B S hS D hconv hQcL hD hAffine W E he (Conv.stageToLim B S hS D hconv hQcL hD
-      hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+      hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
       s₂) ((Conv.sbl B S hS D hconv hQcL hD hAffine).map (SmallEtale.prodFst B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))) ((Conv.sbl B S hS D hconv hQcL hD
-      hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))) ((Conv.sbl B S hS D hconv hQcL hD
+      hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       l))) a b
 
 private theorem Conv.res_stageToLim_prodSnd {s₂ : Over j} (k l : K) (b : Fin (n l)) :
     res (sval E) ((smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine
         s₂.left) (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).map ((sbs B S
-        hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj
+        hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1
         (W k) (W l)))) (res (sval E) (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W l) s₂) (e l
         b)) =
       res (sval E) ((Conv.stageToLim B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫
-              (Conv.sbl B S hS D hconv hQcL hD
-          hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+          (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫ (Conv.sbl B S hS D hconv hQcL hD
+          hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
           l))) (e l b) :=
   (res_comp _ _ _ _).symm.trans (congrArg (fun t => res (sval E) t (e l b))
     (Conv.stageToLim_naturality_sbs B S hS D hconv hQcL hD hAffine (T := (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))) (SmallEtale.prodSnd B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂))
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))) (SmallEtale.prodSnd B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂))
 
 private theorem Conv.trans_stageToLim_eq_coord_restrict {s₂ : Over j} (k l : K) (a : Fin (n k))
     (b : Fin (n l)) :
     trans he ((Conv.stageToLim B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫ ((Conv.sbl B S hS D hconv hQcL hD
-        hAffine).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫ ((Conv.sbl B S hS D hconv hQcL hD
+        hAffine).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l)))) ((Conv.stageToLim B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂) ≫ ((Conv.sbl B S hS D hconv hQcL hD
-        hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂) ≫ ((Conv.sbl B S hS D hconv hQcL hD
+        hAffine).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l)))) a b =
       ((he k).restrict (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W k)
           s₂)).coord ((smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine
           s₂.left) (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).map ((sbs B S
-          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj
+          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1
           (W k) (W l))))
         (res (sval E) ((smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine
             s₂.left) (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).map ((sbs B
             S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-            j).obj (W k) (W l))))
-                (res (sval E) (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W l)
+            j).1 (W k) (W l)))) (res (sval E) (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W l)
             s₂) (e l b))) a := by
   refine Eq.trans ?_ (congrFun (IsFrame.coord_restrict (he k) (Conv.stageToLim B S hS D hconv hQcL
       hD hAffine (W k) s₂)
     ((smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine s₂.left)
         (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).map ((sbs B S hS D hD
-        hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l))))
     (res (sval E) ((smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine
         s₂.left) (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).map ((sbs B S
-        hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj
+        hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1
         (W k) (W l)))) (res (sval E) (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W l) s₂) (e l
         b)))) a).symm
   have e3 : (smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine s₂.left)
       (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).map ((sbs B S hS D hD
-      hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+      hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
       l))) ≫ (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W k) s₂) = (Conv.stageToLim B S hS D
           hconv
-      hQcL hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k)
+      hQcL hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k)
       (W l)) s₂) ≫ (Conv.sbl B S hS D hconv hQcL hD hAffine).map (SmallEtale.prodFst B S hS
-      (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) :=
+      (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) :=
     Conv.stageToLim_naturality_sbs B S hS D hconv hQcL hD hAffine (T := (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))) (SmallEtale.prodFst B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂
-  change (he k).coord _ _ a = (he k).coord _ _ a
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))) (SmallEtale.prodFst B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂
+  show (he k).coord _ _ a = (he k).coord _ _ a
   rw [Conv.res_stageToLim_prodSnd B S hS D hconv hQcL hD hAffine W E k l b, e3]
 
 /-- The coordinates of the frames of `E`, restricted to the base changes of a later stage, are the
@@ -364,27 +361,26 @@ private theorem Conv.coord_restrict_stageToLim {s₁ s₂ : Over j} (d : s₂ �
     k))
     (b : Fin (n l))
     (x : Γ((BigFppfOver.toScheme B S hS).obj (laterStageChart B S hS D hD hAffine
-        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
         s₁).obj.left, ⊤))
     (hx : gpb (Conv.limToStage B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁) x =
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁) x =
       Conv.limMatrix B S hS D hconv hQcL hD hAffine W E he k l a b) :
     gpb (sbcProj (convLimitProjection B S hS D hconv hQcL hD hAffine s₂.left)
         (Conv.rep_limitProjection
         B S hS D hconv hQcL hD hAffine s₂.left) (laterStageChart B S hS D hD hAffine
-        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂))
+        (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂))
         (gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S
-            hS D hD j).obj (W k) (W l)) d) x) =
+            hS D hD j).1 (W k) (W l)) d) x) =
       ((he k).restrict (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W k)
           s₂)).coord ((smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine
           s₂.left) (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).map ((sbs B S
-          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj
+          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1
           (W k) (W l))))
         (res (sval E) ((smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine
             s₂.left) (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).map ((sbs B
             S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-            j).obj (W k) (W l))))
-                (res (sval E) (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W l)
+            j).1 (W k) (W l)))) (res (sval E) (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W l)
             s₂) (e l b))) a :=
   (Conv.gpb_sbcProj_stageToStage_eq_trans B S hS D hconv hQcL hD hAffine W E he d k l a b x
       hx).trans
@@ -397,18 +393,18 @@ end Comparison
 section Descent
 
 variable {K : Type} [Fintype K] [DecidableEq K]
-  (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj) {n : K → ℕ}
+  (W : K → SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1) {n : K → ℕ}
 
 variable {s₁ s₂ : Over j} (d : s₂ ⟶ s₁) (x : ∀ k l, Fin (n k) → Fin (n l) →
     Γ((BigFppfOver.toScheme B S hS).obj (laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B
-    S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁).obj.left, ⊤))
+    S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁).obj.left, ⊤))
 
 variable {W d x}
 
 omit [Fintype K] [DecidableEq K] in
 variable (W) in
 private theorem Conv.stage_lift_limit (s₂ : Over j) (V : SmallEtale B S hS
-      (convLimitSpace B S hS D hconv hQcL hD hAffine).obj) (k l : K)
+      (convLimitSpace B S hS D hconv hQcL hD hAffine).1) (k l : K)
     (h : V ⟶ (smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine s₂.left)
         (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).obj (laterStageChart B S
         hS D hD hAffine (W k) s₂)) (h' : V ⟶ (smallBaseChange B S hS (convLimitProjection B S hS D
@@ -416,30 +412,29 @@ private theorem Conv.stage_lift_limit (s₂ : Over j) (V : SmallEtale B S hS
         s₂.left)).obj (laterStageChart B S hS D hD hAffine (W l) s₂)) :
     ∃ t : V ⟶ (smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine s₂.left)
         (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).obj (laterStageChart B S
-        hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l)) s₂),
       t ≫ (smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine s₂.left)
           (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).map ((sbs B S hS D hD
-          hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k)
+          hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k)
           (W l))) = h ∧ t ≫ (smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD
           hAffine s₂.left) (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine
           s₂.left)).map ((sbs B S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS
-          (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))) = h' := by
+          (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))) = h' := by
   exact ⟨_, (BinaryFan.IsLimit.lift' (isLimitSmallBaseChangeOfIsLimit
       (convLimitProjection B S hS D hconv hQcL hD hAffine s₂.left) (Conv.rep_limitProjection B S hS
           D
       hconv hQcL hD hAffine s₂.left)
-    (stageProdIsLimit B S hS D hD hAffine s₂ (W k) (W l))) h h').property⟩
+    (stageProdIsLimit B S hS D hD hAffine s₂ (W k) (W l))) h h').2⟩
 
-omit [DecidableEq K] in
 variable (W d x) in
 private theorem Conv.stageGlueModule_hcoord
-    (E : Modules.{u, u} B S hS (convLimitSpace B S hS D hconv hQcL hD hAffine).obj
-      (convLimitSpace B S hS D hconv hQcL hD hAffine).property)
+    (E : Modules.{u, u} B S hS (convLimitSpace B S hS D hconv hQcL hD hAffine).1
+      (convLimitSpace B S hS D hconv hQcL hD hAffine).2)
     {e : ∀ k, Fin (n k) → (sval E).obj (op (Conv.limChart B S hS D hconv hQcL hD hAffine (W k)))}
     (he : ∀ k, IsFrame (sval E) (e k))
     (hx : ∀ k l a b, gpb (Conv.limToStage B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁) (x k l a b) =
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁) (x k l a b) =
       Conv.limMatrix B S hS D hconv hQcL hD hAffine W E he k l a b)
     (hU : (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD hAffine W d
         x)).Unit) (hC : (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD hAffine
@@ -447,28 +442,27 @@ private theorem Conv.stageGlueModule_hcoord
     ((smallBaseChangeSharp B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine s₂.left)
         (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).hom.app (op
         (laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S
-        hS D hD j).obj (W k) (W l)) s₂))).hom
+        hS D hD j).1 (W k) (W l)) s₂))).hom
         ((isFrame_stageGlueModule B S hS D hD hAffine hU hC k).coord ((sbs B S hS D hD hAffine
-            s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)))
+            s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)))
           (res (sval (stageGlueModule B S hS D hD hAffine hU hC)) ((sbs B S hS D hD hAffine
-              s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+              s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
               l))) (stageGlueFrame B S hS D hD hAffine hU hC l b)) a) =
       ((he k).restrict (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W k)
           s₂)).coord ((smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine
           s₂.left) (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).map ((sbs B S
-          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).obj
+          hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS (stageAlgebraicSpace B S hS D hD j).1
           (W k) (W l))))
         (res (sval E) ((smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine
             s₂.left) (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).map ((sbs B
             S hS D hD hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD
-            j).obj (W k) (W l))))
-                (res (sval E) (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W l)
+            j).1 (W k) (W l)))) (res (sval E) (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W l)
             s₂) (e l b))) a :=
   (smallBaseChangeSharp_app_eq_gpb B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine
       s₂.left) (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left) _ _).trans
     ((congrArg (gpb (sbcProj (convLimitProjection B S hS D hconv hQcL hD hAffine s₂.left)
         (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left) (laterStageChart B S hS D
-        hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+        hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
         s₂)))
       (stageGlueModule_coord B S hS D hD hAffine hU hC k l a b)).trans
     (Conv.coord_restrict_stageToLim B S hS D hconv hQcL hD hAffine W E he d k l a b (x k l a b)
@@ -477,7 +471,7 @@ private theorem Conv.stageGlueModule_hcoord
 omit [Fintype K] [DecidableEq K] in
 private theorem Conv.coversTop_stageLimChart (hW : PointsCover W) (s₂ : Over j) :
     (SmallEtale.topology B S hS (convLimitSpace B S hS D hconv hQcL hD
-        hAffine).obj).CoversTop
+        hAffine).1).CoversTop
       (fun k => (smallBaseChange B S hS (convLimitProjection B S hS D hconv hQcL hD hAffine
           s₂.left) (Conv.rep_limitProjection B S hS D hconv hQcL hD hAffine s₂.left)).obj
           (laterStageChart B S hS D hD hAffine (W k) s₂)) :=
@@ -490,12 +484,12 @@ omit [DecidableEq K] in
 variable (W d x) in
 /-- **The glued module pulls back to `E`.** -/
 private theorem Conv.nonempty_iso_stageGlueModule (hW : PointsCover W)
-    (E : Modules.{u, u} B S hS (convLimitSpace B S hS D hconv hQcL hD hAffine).obj
-      (convLimitSpace B S hS D hconv hQcL hD hAffine).property)
+    (E : Modules.{u, u} B S hS (convLimitSpace B S hS D hconv hQcL hD hAffine).1
+      (convLimitSpace B S hS D hconv hQcL hD hAffine).2)
     {e : ∀ k, Fin (n k) → (sval E).obj (op (Conv.limChart B S hS D hconv hQcL hD hAffine (W k)))}
     (he : ∀ k, IsFrame (sval E) (e k))
     (hx : ∀ k l a b, gpb (Conv.limToStage B S hS D hconv hQcL hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₁) (x k l a b) =
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₁) (x k l a b) =
       Conv.limMatrix B S hS D hconv hQcL hD hAffine W E he k l a b)
     (hU : (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD hAffine W d
         x)).Unit) (hC : (stageGlueData B S hS D hD hAffine W s₂ n (descMatrix B S hS D hD hAffine
@@ -513,10 +507,10 @@ private theorem Conv.nonempty_iso_stageGlueModule (hW : PointsCover W)
     (fun k => (he k).restrict (Conv.stageToLim B S hS D hconv hQcL hD hAffine (W k) s₂))
     (Conv.coversTop_stageLimChart B S hS D hconv hQcL hD hAffine hW s₂)
     (P := fun k l => laterStageChart B S hS D hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l)) s₂)
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l)) s₂)
     (p₁ := fun k l => (sbs B S hS D hD hAffine s₂).map (SmallEtale.prodFst B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))) (p₂ := fun k l => (sbs B S hS D hD
-        hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))) (p₂ := fun k l => (sbs B S hS D hD
+        hAffine s₂).map (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l)))
     (Conv.stage_lift_limit B S hS D hconv hQcL hD hAffine W s₂)
     (fun k l a b => ?_)
@@ -527,17 +521,17 @@ private theorem Conv.nonempty_iso_stageGlueModule (hW : PointsCover W)
 omit [Fintype K] [DecidableEq K] in
 include hZ hQc hQs in
 /-- **A module with frames on the base changes of finitely many charts descends to a stage.** -/
-public theorem Conv.exists_stage_model_of_frames [Finite K]
+private theorem Conv.exists_stage_model_of_frames [Finite K]
     (hWqc : ∀ k, IsQuasiCompactSpace B S hS (yoneda.obj (W k).obj.left))
     (hWqs : ∀ k, IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj (W k).obj.left))
     (hW : PointsCover W)
-    (E : Modules.{u, u} B S hS (convLimitSpace B S hS D hconv hQcL hD hAffine).obj
-      (convLimitSpace B S hS D hconv hQcL hD hAffine).property)
+    (E : Modules.{u, u} B S hS (convLimitSpace B S hS D hconv hQcL hD hAffine).1
+      (convLimitSpace B S hS D hconv hQcL hD hAffine).2)
     {n : K → ℕ}
     {e : ∀ k, Fin (n k) → (sval E).obj (op (Conv.limChart B S hS D hconv hQcL hD hAffine (W k)))}
     (he : ∀ k, IsFrame (sval E) (e k)) :
-    ∃ (s : Over j) (M : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD s.left).obj
-        (stageAlgebraicSpace B S hS D hD s.left).property),
+    ∃ (s : Over j) (M : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD s.left).1
+        (stageAlgebraicSpace B S hS D hD s.left).2),
       (∀ k, ∃ e' : Fin (n k) → (sval M).obj (op (laterStageChart B S hS D hD hAffine (W k) s)),
         IsFrame (sval M) e') ∧
       Nonempty (E ≅ (modulePullback B S hS
@@ -545,18 +539,18 @@ public theorem Conv.exists_stage_model_of_frames [Finite K]
   classical
   have := Fintype.ofFinite K
   have hPqc : ∀ k l, IsQuasiCompactSpace B S hS
-      (yoneda.obj (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+      (yoneda.obj (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
           l)).obj.left) := fun k l =>
     isQuasiCompactSpace_prodObj hZ (hD j) (hQs j) (hWqc k) (hWqc l)
   have hPqs : ∀ k l, IsAbsolutelyQuasiSeparated B S hS hZ
-      (yoneda.obj (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+      (yoneda.obj (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
           l)).obj.left) := fun k l =>
     isAbsolutelyQuasiSeparated_prodObj hZ (hD j) (hWqs k) (hWqs l)
   obtain ⟨s₁, x, hx⟩ := Conv.exists_common_stage_matrix B S hS hZ D hconv hQcL hD hAffine hQc hQs n
-    (fun k l => SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W
+    (fun k l => SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W
         l)) hPqc hPqs (Conv.limMatrix B S hS D hconv hQcL hD hAffine W E he)
-  have hmap : ∀ {T : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).obj} {k l : K}
-      (f : T ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (W l))
+  have hmap : ∀ {T : SmallEtale B S hS (stageAlgebraicSpace B S hS D hD j).1} {k l : K}
+      (f : T ⟶ SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (W l))
       (a : Fin (n k)) (b : Fin (n l)),
       gpb (Conv.limToStage B S hS D hconv hQcL hD hAffine T s₁)
         (gpb ((sbs B S hS D hD hAffine s₁).map f).hom.left (x k l a b)) =
@@ -574,16 +568,16 @@ public theorem Conv.exists_stage_model_of_frames [Finite K]
       split_ifs <;> simp)
   obtain ⟨s_c, d_c, hd_c⟩ := Conv.exists_common_stage_eq_triple B S hS hZ D hconv hQcL hD hAffine
     hQc hQs (fun k _ m => Fin (n k) × Fin (n m)) (fun k l m => SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))
     (fun k l m => isQuasiCompactSpace_prodObj hZ (hD j) (hQs j) (hWqc _) (hPqc _ _))
     (fun k l m => isAbsolutelyQuasiSeparated_prodObj hZ (hD j) (hWqs _) (hPqs _ _))
     (fun k l m c => ∑ z,
       gpb ((sbs B S hS D hD hAffine s₁).map (tripPair₁₂ B S hS D hD W k l m)).hom.left
         (x k l c.1 z) *
       gpb ((sbs B S hS D hD hAffine s₁).map
-        (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj
-            B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m)))).hom.left
+        (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj
+            B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m)))).hom.left
         (x l m z c.2))
     (fun k l m c =>
       gpb ((sbs B S hS D hD hAffine s₁).map (tripPair₁₃ B S hS D hD W k l m)).hom.left
@@ -605,22 +599,22 @@ public theorem Conv.exists_stage_model_of_frames [Finite K]
     gpb_stageToStage_eq_of_comp B S hS D hD hAffine (W k) dᵤ e₁ hdu (hdᵤ k (a, b))
   have hcoc : ∀ k l m (a : Fin (n k)) (b : Fin (n m)),
       gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS
-          D hD j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l)
+          D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l)
           (W m))) d) (∑ z,
         gpb ((sbs B S hS D hD hAffine s₁).map (tripPair₁₂ B S hS D hD W k l m)).hom.left
           (x k l a z) *
         gpb ((sbs B S hS D hD hAffine s₁).map
-          (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).obj (W k)
-              (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l) (W
+          (SmallEtale.prodSnd B S hS (stageAlgebraicSpace B S hS D hD j).1 (W k)
+              (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l) (W
               m)))).hom.left (x l m z b)) =
       gpb (stageToStage B S hS D hD hAffine (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS
-          D hD j).obj (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).obj (W l)
+          D hD j).1 (W k) (SmallEtale.prodObj B S hS (stageAlgebraicSpace B S hS D hD j).1 (W l)
           (W m))) d)
         (gpb ((sbs B S hS D hD hAffine s₁).map (tripPair₁₃ B S hS D hD W k l m)).hom.left
           (x k m a b)) := fun k l m a b =>
     gpb_stageToStage_eq_of_comp B S hS D hD hAffine (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W k) (SmallEtale.prodObj B S hS
-        (stageAlgebraicSpace B S hS D hD j).obj (W l) (W m))) d_c e₂ hdc
+        (stageAlgebraicSpace B S hS D hD j).1 (W k) (SmallEtale.prodObj B S hS
+        (stageAlgebraicSpace B S hS D hD j).1 (W l) (W m))) d_c e₂ hdc
       (hd_c k l m (a, b))
   have hU := stageGlueData_unit B S hS D hD hAffine W d x hunit
   have hC := stageGlueData_cocycle B S hS D hD hAffine W d x hcoc

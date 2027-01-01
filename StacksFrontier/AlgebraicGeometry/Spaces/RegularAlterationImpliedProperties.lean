@@ -144,16 +144,6 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_RegularAlterationImpliedProperties :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_RegularAlterationImpliedProperties
-    {P Q R : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : P ⟶ R) (g : Q ⟶ R) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### The structure sheaf as a module which is quasi-coherent of finite type on charts -/
 
 /-- The structure sheaf of an algebraic space over `S`, as a module over itself. -/
@@ -261,8 +251,8 @@ private theorem module_finite_integralClosure_of_finite_isIntegrallyClosed
   have he : Function.Injective e := RingHom.injective e
   let Bcl := integralClosure A K
   let eA : K →ₐ[A] L := { toRingHom := e, commutes' := fun a => by simp [e] }
-  have hmemb (b : Bcl) : ∃ c : C, algebraMap C L c = e b.val := by
-    have hb : _root_.IsIntegral A (e b.val) := _root_.IsIntegral.map eA b.property
+  have hmemb (b : Bcl) : ∃ c : C, algebraMap C L c = e b.1 := by
+    have hb : _root_.IsIntegral A (e b.1) := _root_.IsIntegral.map eA b.2
     exact (isIntegrallyClosed_iff L).mp (inferInstance : IsIntegrallyClosed C)
       (_root_.IsIntegral.tower_top hb)
   choose g hg using hmemb

@@ -137,11 +137,6 @@ which is the difference between 43 seconds and a timeout.
 * [Stacks Project, Tag 080E](https://stacks.math.columbia.edu/tag/080E)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -215,30 +210,28 @@ on `T` there has empty support and is zero by
 `AlgebraicGeometry.Space.eq_zero_of_supportOfSection_eq_empty`. -/
 theorem etaleModulePullback_supportedSectionsSubmodule_ι_eq_zero
     {V X : AlgebraicSpaces B S hS} (σ : V ⟶ X) (hσ : IsEtale B S hS σ.hom)
-    (T : Set (points B S hS X.obj))
-    (hmiss : ∀ v : points B S hS V.obj, pointsMap B S hS V.obj σ.hom v ∉ T)
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+    (T : Set (points B S hS X.1))
+    (hmiss : ∀ v : points B S hS V.1, pointsMap B S hS V.1 σ.hom v ∉ T)
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     (etaleModulePullback.{u, u} B S hS σ hσ).map
-      (supportedSectionsSubmodule B S hS X.obj X.property T M).ι = 0 := by
+      (supportedSectionsSubmodule B S hS X.1 X.2 T M).ι = 0 := by
   ext U x
-  set W : SmallEtale B S hS X.obj := (smallEtalePostcomp B S hS σ hσ).obj U.unop with hW
-  have hWhom : W.obj.hom = U.unop.obj.hom ≫ σ.hom := rfl
-  have hsupp : supportOfSection B S hS X.obj (moduleAddSheaf B S hS X.obj X.property
-      M) W x.val = ∅ := by
+  set W : SmallEtale B S hS X.1 := (smallEtalePostcomp B S hS σ hσ).obj U.unop with hW
+  have hWhom : W.1.hom = U.unop.1.hom ≫ σ.hom := rfl
+  have hsupp : supportOfSection B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 M) W x.1 = ∅ := by
     refine Set.eq_empty_iff_forall_notMem.2 fun y hy => ?_
-    have hmem := (mem_supportedSectionsSubmodule_iff B S hS X.obj X.property T M W
-        x.val).mp x.property hy
+    have hmem := (mem_supportedSectionsSubmodule_iff B S hS X.1 X.2 T M W x.1).mp x.2 hy
     refine hmiss (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS V.obj).obj U.unop)) U.unop.obj.hom y) ?_
+      (yoneda.obj ((SmallEtale.toOver B S hS V.1).obj U.unop)) U.unop.1.hom y) ?_
     have hcomp : pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) W.obj.hom y =
-        pointsMap B S hS V.obj σ.hom (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS V.obj).obj U.unop)) U.unop.obj.hom y) := by
+          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) W.1.hom y =
+        pointsMap B S hS V.1 σ.hom (pointsMap B S hS
+          (yoneda.obj ((SmallEtale.toOver B S hS V.1).obj U.unop)) U.unop.1.hom y) := by
       rw [hWhom]
-      exact pointsMap_comp_apply B S hS U.unop.obj.hom σ.hom y
+      exact pointsMap_comp_apply B S hS U.unop.1.hom σ.hom y
     exact hcomp ▸ hmem
   exact eq_zero_of_supportOfSection_eq_empty
-    (F := moduleAddSheaf B S hS X.obj X.property M) W x.val hsupp
+    (F := moduleAddSheaf B S hS X.1 X.2 M) W x.1 hsupp
 
 /-- **The inverse image of the quotient by the sections supported on `T` is an isomorphism along
 an étale morphism missing `T`.**  For `σ : V ⟶ X` étale with no point of `V` over `T`, the
@@ -250,24 +243,24 @@ across Stacks 03LW; and the inverse image, being a left adjoint, carries the cok
 inclusion to the cokernel of zero, whose projection is invertible. -/
 theorem isIso_modulePullback_map_cokernelπ_supportedSectionsSubmodule
     {V X : AlgebraicSpaces B S hS} (σ : V ⟶ X) (hσ : IsEtale B S hS σ.hom)
-    (T : Set (points B S hS X.obj))
-    (hmiss : ∀ v : points B S hS V.obj, pointsMap B S hS V.obj σ.hom v ∉ T)
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+    (T : Set (points B S hS X.1))
+    (hmiss : ∀ v : points B S hS V.1, pointsMap B S hS V.1 σ.hom v ∉ T)
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     IsIso ((modulePullback B S hS σ).map
-      (cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T M).ι)) := by
+      (cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T M).ι)) := by
   have hcolim := (modulePullbackAdjunction B S hS σ).leftAdjoint_preservesColimits.{0, 0}
   have hleft := (modulePullbackAdjunction B S hS σ).isLeftAdjoint
   have hbiprod : PreservesBinaryBiproducts (modulePullback B S hS σ) :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   have hadd : (modulePullback B S hS σ).Additive :=
     Functor.additive_of_preservesBinaryBiproducts _
-  set ι := (supportedSectionsSubmodule B S hS X.obj X.property T M).ι with hι
+  set ι := (supportedSectionsSubmodule B S hS X.1 X.2 T M).ι with hι
   have hzero : (modulePullback B S hS σ).map ι = 0 := by
     have hnat := (modulePullbackIsoEtaleModulePullback B S hS σ hσ).hom.naturality ι
     have h0 := etaleModulePullback_supportedSectionsSubmodule_ι_eq_zero B S hS σ hσ T hmiss M
     rw [hι, h0, comp_zero] at hnat
-    have := (Iso.cancel_iso_hom_right _ _
-      ((modulePullbackIsoEtaleModulePullback B S hS σ hσ).app M)).1
+    have := (cancel_mono
+      ((modulePullbackIsoEtaleModulePullback B S hS σ hσ).hom.app M)).1
       (hnat.trans (zero_comp).symm)
     exact this
   have hπ := PreservesCokernel.π_iso_hom (modulePullback B S hS σ) ι
@@ -300,16 +293,16 @@ whose morphism is the unit of the restriction adjunction along `j`: there the in
 the unit is a split monomorphism, by the triangle identity. -/
 theorem kernelSectionsSupportedIn_of_mono_modulePullback_map
     {V X : AlgebraicSpaces B S hS} (j : V ⟶ X) (hj : IsEtale B S hS j.hom) [Mono j.hom]
-    (T : Set (points B S hS X.obj)) (hT : IsClosed T)
-    (hfac : ∀ (a : BigFppfOver B S hS) (φ : yoneda.obj a ⟶ X.obj),
+    (T : Set (points B S hS X.1)) (hT : IsClosed T)
+    (hfac : ∀ (a : BigFppfOver B S hS) (φ : yoneda.obj a ⟶ X.1),
       Set.range (pointsMap B S hS (yoneda.obj a) φ) ⊆ Tᶜ → ∃ ψ, ψ ≫ j.hom = φ)
-    {F Q : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ Q)
+    {F Q : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ Q)
     (hmono : Mono ((modulePullback B S hS j).map φ)) :
     KernelSectionsSupportedIn B S hS X T φ := by
   -- The étale restriction of `φ` is a monomorphism, by Stacks 03LW.
   have hmono' : Mono ((etaleModulePullback.{u, u} B S hS j hj).map φ) :=
     mono_map_of_natIso (modulePullbackIsoEtaleModulePullback B S hS j hj) φ hmono
-  have hinj : ∀ U : SmallEtale B S hS V.obj,
+  have hinj : ∀ U : SmallEtale B S hS V.1,
       Function.Injective (φ.val.app (op ((smallEtalePostcomp B S hS j hj).obj U))) := by
     intro U
     have := hmono'
@@ -319,13 +312,13 @@ theorem kernelSectionsSupportedIn_of_mono_modulePullback_map
   refine sectionSupportedIn_of_restrict_eq_zero_of_imageInOpen B S hS X T hT F W s
     fun U i hi => ?_
   have hrange : Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom) ⊆ Tᶜ := by
+      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom) ⊆ Tᶜ := by
     rintro y ⟨z, rfl⟩
-    have hw : yoneda.map i.hom.left ≫ W.obj.hom = U.obj.hom := CostructuredArrow.w i.hom
+    have hw : yoneda.map i.hom.left ≫ W.1.hom = U.1.hom := CostructuredArrow.w i.hom
     have hz := hi z
     rw [← hw, pointsMap_comp]
     exact hz
-  obtain ⟨g, hg⟩ := hfac ((SmallEtale.toOver B S hS X.obj).obj U) U.obj.hom hrange
+  obtain ⟨g, hg⟩ := hfac ((SmallEtale.toOver B S hS X.1).obj U) U.1.hom hrange
   obtain ⟨U', m, e, he⟩ := exists_factorisation_smallEtalePostcomp B S hS j hj i g hg
   have h0 : F.val.map m.op s = 0 := by
     have hz : φ.val.app (op ((smallEtalePostcomp B S hS j hj).obj U'))
@@ -356,16 +349,16 @@ ambient base change `X ×_X X''` is `X''`, the projection from it to the source 
 preimage of the exceptional divisor is `D`.  It is `AlgebraicGeometry.Space.strictTransformSheaf`
 with the ambient fibre product replaced by that canonical model. -/
 noncomputable abbrev strictTransformSheafOver (b'' : X'' ⟶ X)
-    (D : ClosedSubspaces B S hS X''.obj) (F : Modules.{u, u} B S hS X.obj X.property) :
-    Modules.{u, u} B S hS X''.obj X''.property :=
-  cokernel (supportedSectionsSubmodule B S hS X''.obj X''.property
-    (subspacePointSet B S hS X''.obj D.val) ((modulePullback B S hS b'').obj F)).ι
+    (D : ClosedSubspaces B S hS X''.1) (F : Modules.{u, u} B S hS X.1 X.2) :
+    Modules.{u, u} B S hS X''.1 X''.2 :=
+  cokernel (supportedSectionsSubmodule B S hS X''.1 X''.2
+    (subspacePointSet B S hS X''.1 D.1) ((modulePullback B S hS b'').obj F)).ι
 
 /-- The canonical quotient map `b''^*F ⟶ F''` onto the strict transform of a module relative to
 a blowup of `X` itself: the cokernel projection of the inclusion of the sections supported on
 `|D|`. -/
 noncomputable abbrev strictTransformSheafOverQuotient (b'' : X'' ⟶ X)
-    (D : ClosedSubspaces B S hS X''.obj) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (D : ClosedSubspaces B S hS X''.1) (F : Modules.{u, u} B S hS X.1 X.2) :
     (modulePullback B S hS b'').obj F ⟶ strictTransformSheafOver B S hS b'' D F :=
   cokernel.π _
 
@@ -376,7 +369,7 @@ end Over
 section Clause
 
 variable {A X A' X'' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A)
-  (Z : ClosedSubspaces B S hS A.obj)
+  (Z : ClosedSubspaces B S hS A.1)
 
 /-- **The canonical comparison of Stacks 0864, clause (2).**  For a morphism
 `i : X'' ⟶ X ×_A A'` over `X`, the morphism `pr_X^*F ⟶ i_*F''` from the ambient inverse image of
@@ -388,7 +381,7 @@ transform.
 For `i` the closed immersion of the strict transform of `X` this is the comparison that clause
 (2) asserts to be an isomorphism. -/
 noncomputable def strictTransformSheafPushforwardComparison
-    (i : X'' ⟶ strictTransformPullback B S hS f b) (F : Modules.{u, u} B S hS X.obj X.property) :
+    (i : X'' ⟶ strictTransformPullback B S hS f b) (F : Modules.{u, u} B S hS X.1 X.2) :
     (modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F ⟶
       (modulePushforward B S hS i).obj
         (strictTransformSheafOver B S hS
@@ -445,14 +438,14 @@ theorem exists_strictTransformSheafIso_modulePushforward_of_isBlowupAlong
     (i : X'' ⟶ strictTransformPullback B S hS f b) (hb : IsBlowupAlong B S hS Z b)
     (hb'' : IsBlowupAlong B S hS (preimageClosedSubspace f Z)
       (i ≫ strictTransformPullbackToSource B S hS f b))
-    (F : Modules.{u, u} B S hS X.obj X.property) :
-    ∃ e : strictTransformSheaf B S hS f b (preimageClosedSubspace b Z).val F ≅
+    (F : Modules.{u, u} B S hS X.1 X.2) :
+    ∃ e : strictTransformSheaf B S hS f b (preimageClosedSubspace b Z).1 F ≅
         (modulePushforward B S hS i).obj
           (strictTransformSheafOver B S hS
             (i ≫ strictTransformPullbackToSource B S hS f b)
             (preimageClosedSubspace (i ≫ strictTransformPullbackToSource B S hS f b)
               (preimageClosedSubspace f Z)) F),
-      strictTransformSheafQuotient B S hS f b (preimageClosedSubspace b Z).val F ≫ e.hom =
+      strictTransformSheafQuotient B S hS f b (preimageClosedSubspace b Z).1 F ≫ e.hom =
         strictTransformSheafPushforwardComparison B S hS f b Z i F := by
   simp only [strictTransformSheafPushforwardComparison]
   have hieq : strictTransformBlowUpComparison B S hS f b Z
@@ -462,11 +455,11 @@ theorem exists_strictTransformSheafIso_modulePushforward_of_isBlowupAlong
       (strictTransformBlowUpComparison_comp_toSource B S hS f b Z
         (i ≫ strictTransformPullbackToSource B S hS f b) hb hb'') rfl
   -- The exceptional preimage and the exceptional divisor of `b''`.
-  have hTclosed : IsClosed (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val) :=
+  have hTclosed : IsClosed (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1) :=
     isClosed_range_pointsMap_of_isClosedImmersion B S hS
-      (strictTransformPullback B S hS f b).property _
-      (exceptionalPreimage_isClosedSubspace B S hS f b (preimageClosedSubspace b Z).val
-        (preimageClosedSubspace b Z).property).2
+      (strictTransformPullback B S hS f b).2 _
+      (exceptionalPreimage_isClosedSubspace B S hS f b (preimageClosedSubspace b Z).1
+        (preimageClosedSubspace b Z).2).2
   have hi : IsClosedImmersion B S hS i.hom :=
     hieq ▸ isClosedImmersion_strictTransformBlowUpComparison B S hS f b Z
       (i ≫ strictTransformPullbackToSource B S hS f b) hb hb''
@@ -478,55 +471,55 @@ theorem exists_strictTransformSheafIso_modulePushforward_of_isBlowupAlong
   have hfromPre := hieq ▸ isIso_fromPreimage_exceptionalPreimageComplement_of_isBlowupAlong
     B S hS f b Z (i ≫ strictTransformPullbackToSource B S hS f b) hb hb''
   -- The inverse image in `X''` of the complement of the exceptional preimage.
-  have hCplOpen : IsOpenSubspace B S hS (exceptionalPreimageComplement B S hS f b Z).val :=
-    (exceptionalPreimageComplement B S hS f b Z).property
+  have hCplOpen : IsOpenSubspace B S hS (exceptionalPreimageComplement B S hS f b Z).1 :=
+    (exceptionalPreimageComplement B S hS f b Z).2
   have hcplset : Set.range (pointsMap B S hS
-        (exceptionalPreimageComplement B S hS f b Z).val.toFunctor
-        (exceptionalPreimageComplement B S hS f b Z).val.ι) =
-      (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val)ᶜ :=
+        (exceptionalPreimageComplement B S hS f b Z).1.toFunctor
+        (exceptionalPreimageComplement B S hS f b Z).1.ι) =
+      (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1)ᶜ :=
     subspacePointSet_openComplement B S hS (strictTransformPullback B S hS f b)
       (exceptionalPreimageClosedSubspace B S hS f b Z)
   have hPreOpen : IsOpenSubspace B S hS
-      ((exceptionalPreimageComplement B S hS f b Z).val.preimage i.hom) :=
-    isOpenSubspace_preimage B S hS i.hom (exceptionalPreimageComplement B S hS f b Z).val
-      (strictTransformPullback B S hS f b).property X''.property hCplOpen
+      ((exceptionalPreimageComplement B S hS f b Z).1.preimage i.hom) :=
+    isOpenSubspace_preimage B S hS i.hom (exceptionalPreimageComplement B S hS f b Z).1
+      (strictTransformPullback B S hS f b).2 X''.2 hCplOpen
   set C' : AlgebraicSpaces B S hS :=
-    ⟨((exceptionalPreimageComplement B S hS f b Z).val.preimage i.hom).toFunctor, hPreOpen.1⟩
+    ⟨((exceptionalPreimageComplement B S hS f b Z).1.preimage i.hom).toFunctor, hPreOpen.1⟩
     with hC'
   set σ : C' ⟶ X'' :=
-    ObjectProperty.homMk ((exceptionalPreimageComplement B S hS f b Z).val.preimage i.hom).ι
+    ObjectProperty.homMk ((exceptionalPreimageComplement B S hS f b Z).1.preimage i.hom).ι
     with hσ
   have hσE : IsEtale B S hS σ.hom := isEtale_ι_of_isOpenSubspace hPreOpen
   -- No point of `C'` lies over the exceptional divisor of `b''`.
-  have hmiss : ∀ v : points B S hS C'.obj, pointsMap B S hS C'.obj σ.hom v ∉
-      subspacePointSet B S hS X''.obj
+  have hmiss : ∀ v : points B S hS C'.1, pointsMap B S hS C'.1 σ.hom v ∉
+      subspacePointSet B S hS X''.1
         (preimageClosedSubspace (i ≫ strictTransformPullbackToSource B S hS f b)
-          (preimageClosedSubspace f Z)).val := by
+          (preimageClosedSubspace f Z)).1 := by
     intro v hv
     have hrange : Set.range (pointsMap B S hS
-          ((exceptionalPreimageComplement B S hS f b Z).val.preimage i.hom).toFunctor
-          ((exceptionalPreimageComplement B S hS f b Z).val.preimage i.hom).ι) =
-        pointsMap B S hS X''.obj i.hom ⁻¹'
-          Set.range (pointsMap B S hS (exceptionalPreimageComplement B S hS f b Z).val.toFunctor
-            (exceptionalPreimageComplement B S hS f b Z).val.ι) :=
-      range_pointsMap_preimage_ι B S hS i.hom (exceptionalPreimageComplement B S hS f b Z).val
-    have hmem : pointsMap B S hS C'.obj σ.hom v ∈
-        pointsMap B S hS X''.obj i.hom ⁻¹'
-          Set.range (pointsMap B S hS (exceptionalPreimageComplement B S hS f b Z).val.toFunctor
-            (exceptionalPreimageComplement B S hS f b Z).val.ι) :=
+          ((exceptionalPreimageComplement B S hS f b Z).1.preimage i.hom).toFunctor
+          ((exceptionalPreimageComplement B S hS f b Z).1.preimage i.hom).ι) =
+        pointsMap B S hS X''.1 i.hom ⁻¹'
+          Set.range (pointsMap B S hS (exceptionalPreimageComplement B S hS f b Z).1.toFunctor
+            (exceptionalPreimageComplement B S hS f b Z).1.ι) :=
+      range_pointsMap_preimage_ι B S hS i.hom (exceptionalPreimageComplement B S hS f b Z).1
+    have hmem : pointsMap B S hS C'.1 σ.hom v ∈
+        pointsMap B S hS X''.1 i.hom ⁻¹'
+          Set.range (pointsMap B S hS (exceptionalPreimageComplement B S hS f b Z).1.toFunctor
+            (exceptionalPreimageComplement B S hS f b Z).1.ι) :=
       hrange ▸ Set.mem_range_self v
     rw [hcplset] at hmem
-    have hv' : pointsMap B S hS C'.obj σ.hom v ∈
-        pointsMap B S hS X''.obj i.hom ⁻¹'
-          exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val := by
+    have hv' : pointsMap B S hS C'.1 σ.hom v ∈
+        pointsMap B S hS X''.1 i.hom ⁻¹'
+          exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1 := by
       rw [hpre]
       exact hv
     exact hmem hv'
   -- The inclusion of that inverse image into the ambient base change is étale and a
   -- monomorphism, and every chart over the complement factors through it.
   have hjhom : (σ ≫ i).hom =
-      (exceptionalPreimageComplement B S hS f b Z).val.fromPreimage i.hom ≫
-        (exceptionalPreimageComplement B S hS f b Z).val.ι :=
+      (exceptionalPreimageComplement B S hS f b Z).1.fromPreimage i.hom ≫
+        (exceptionalPreimageComplement B S hS f b Z).1.ι :=
     (Subfunctor.fromPreimage_ι _ _).symm
   have := hfromPre
   have hjE : IsEtale B S hS (σ ≫ i).hom := by
@@ -536,26 +529,26 @@ theorem exists_strictTransformSheafIso_modulePushforward_of_isBlowupAlong
   have hjM : Mono (σ ≫ i).hom := by
     rw [hjhom]
     have := mono_of_presheaf_isOpenImmersion hCplOpen.2
-    exact mono_comp' (IsIso.mono_of_iso _) inferInstance
+    infer_instance
   have hfac : ∀ (a : BigFppfOver B S hS)
-      (φ : yoneda.obj a ⟶ (strictTransformPullback B S hS f b).obj),
+      (φ : yoneda.obj a ⟶ (strictTransformPullback B S hS f b).1),
       Set.range (pointsMap B S hS (yoneda.obj a) φ) ⊆
-        (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val)ᶜ →
+        (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1)ᶜ →
       ∃ ψ, ψ ≫ (σ ≫ i).hom = φ := by
     intro a φ hφ
     obtain ⟨ψ, hψ⟩ := (factorsThrough_openSubspace_iff_points B S hS
-      (strictTransformPullback B S hS f b).property
+      (strictTransformPullback B S hS f b).2
       (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS a)
-      (exceptionalPreimageComplement B S hS f b Z).val hCplOpen φ).2 (by
+      (exceptionalPreimageComplement B S hS f b Z).1 hCplOpen φ).2 (by
         rw [hcplset]
         exact hφ)
-    refine ⟨ψ ≫ inv ((exceptionalPreimageComplement B S hS f b Z).val.fromPreimage i.hom), ?_⟩
+    refine ⟨ψ ≫ inv ((exceptionalPreimageComplement B S hS f b Z).1.fromPreimage i.hom), ?_⟩
     rw [hjhom, Category.assoc, ← Category.assoc
-      (inv ((exceptionalPreimageComplement B S hS f b Z).val.fromPreimage i.hom)),
+      (inv ((exceptionalPreimageComplement B S hS f b Z).1.fromPreimage i.hom)),
       IsIso.inv_hom_id, Category.id_comp]
     exact hψ
   -- The canonical comparison, with its two factors named.
-  set D'' : ClosedSubspaces B S hS X''.obj :=
+  set D'' : ClosedSubspaces B S hS X''.1 :=
     preimageClosedSubspace (i ≫ strictTransformPullbackToSource B S hS f b)
       (preimageClosedSubspace f Z) with hD''
   set α : (modulePullback B S hS i).obj
@@ -583,8 +576,7 @@ theorem exists_strictTransformSheafIso_modulePushforward_of_isBlowupAlong
       preservesEpimorphisms_modulePushforward_of_isClosedImmersion B S hS i hi
     have hαepi : Epi α := by
       rw [hα]
-      exact epi_comp' (@IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_hom ((modulePullbackCompIso B S hS i
-        (strictTransformPullbackToSource B S hS f b)).app F))) inferInstance
+      infer_instance
     rw [hq]
     have := hunit
     have := hpe
@@ -592,7 +584,7 @@ theorem exists_strictTransformSheafIso_modulePushforward_of_isBlowupAlong
     infer_instance
   -- `hq`: the comparison kills only sections supported on the exceptional preimage.
   have hker : KernelSectionsSupportedIn B S hS (strictTransformPullback B S hS f b)
-      (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val) q := by
+      (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1) q := by
     have := hjM
     refine kernelSectionsSupportedIn_of_mono_modulePullback_map B S hS (σ ≫ i) hjE _ hTclosed
       hfac q ?_
@@ -605,10 +597,7 @@ theorem exists_strictTransformSheafIso_modulePushforward_of_isBlowupAlong
     have hmonoα : Mono ((modulePullback B S hS σ).map α) := by
       rw [hα, Functor.map_comp]
       have := hπiso
-      exact mono_comp' (@IsIso.mono_of_iso _ _ _ _ _
-        (Iso.isIso_hom ((modulePullback B S hS σ).mapIso ((modulePullbackCompIso B S hS i
-          (strictTransformPullbackToSource B S hS f b)).app F))))
-        (IsIso.mono_of_iso _)
+      infer_instance
     -- Hence so is the inverse image of `q` along `σ ≫ i`, by the triangle identity and the
     -- comparison of inverse images along a composite.
     have h1 : Mono ((modulePullback B S hS σ).map ((modulePullback B S hS i).map q)) := by
@@ -616,7 +605,7 @@ theorem exists_strictTransformSheafIso_modulePushforward_of_isBlowupAlong
       exact (modulePullbackAdjunction B S hS i).mono_map_map_unit_comp
         (modulePullback B S hS σ) α hmonoα
     exact mono_map_of_natIso (modulePullbackCompIso B S hS σ i) q h1
-  exact exists_strictTransformSheafIso B S hS f b (preimageClosedSubspace b Z).val F q hepi hker hQ
+  exact exists_strictTransformSheafIso B S hS f b (preimageClosedSubspace b Z).1 F q hepi hker hQ
 
 /-- **Stacks 0864, clause (2).**  Let `S` be a scheme, let `A` be an algebraic space over `S`,
 let `Z ⊆ A` be a closed subspace, let `b : A' ⟶ A` be the blowup of `A` in `Z`, let `f : X ⟶ A`
@@ -646,22 +635,22 @@ relative to the blowup X' ⟶ X, by the isomorphism carrying the quotient map on
 the canonical comparison; for an arbitrary blowup of the base, an arbitrary module, and with no \
 assumed inputs"]
 theorem exists_strictTransformSheafIso_modulePushforward_strictTransformSpace
-    (hb : IsBlowupAlong B S hS Z b) (F : Modules.{u, u} B S hS X.obj X.property) :
-    ∃ e : strictTransformSheaf B S hS f b (preimageClosedSubspace b Z).val F ≅
+    (hb : IsBlowupAlong B S hS Z b) (F : Modules.{u, u} B S hS X.1 X.2) :
+    ∃ e : strictTransformSheaf B S hS f b (preimageClosedSubspace b Z).1 F ≅
         (modulePushforward B S hS
-            (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val)).obj
+            (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1)).obj
           (strictTransformSheafOver B S hS
-            (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
+            (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
               strictTransformPullbackToSource B S hS f b)
             (preimageClosedSubspace
-              (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
+              (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
                 strictTransformPullbackToSource B S hS f b)
               (preimageClosedSubspace f Z)) F),
-      strictTransformSheafQuotient B S hS f b (preimageClosedSubspace b Z).val F ≫ e.hom =
+      strictTransformSheafQuotient B S hS f b (preimageClosedSubspace b Z).1 F ≫ e.hom =
         strictTransformSheafPushforwardComparison B S hS f b Z
-          (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val) F :=
+          (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1) F :=
   exists_strictTransformSheafIso_modulePushforward_of_isBlowupAlong B S hS f b Z
-    (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val) hb
+    (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1) hb
     (isBlowupAlong_strictTransform B S hS f b Z hb) F
 
 end Clause

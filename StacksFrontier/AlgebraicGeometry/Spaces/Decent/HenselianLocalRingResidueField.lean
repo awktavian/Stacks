@@ -93,14 +93,14 @@ theorem fieldValuedPointHom_neighborhoodResidueFieldMap
     fieldValuedPointHom B S hS X (neighborhoodFieldPoint B S hS X hX x V)
         (neighborhoodFieldPoint B S hS X hX x U)
         (neighborhoodResidueFieldMap B S hS X hX x f) =
-      ((U.scheme.left.obj.residueFieldCongr f.map_point).inv ≫
-        f.hom.left.hom.residueFieldMap V.point).hom := by
+      ((U.scheme.left.1.residueFieldCongr f.map_point).inv ≫
+        f.hom.left.1.residueFieldMap V.point).hom := by
   have h₁ := spec_fieldValuedPointHom B S hS X (neighborhoodFieldPoint B S hS X hX x V)
     (neighborhoodFieldPoint B S hS X hX x U) (neighborhoodResidueFieldMap B S hS X hX x f)
   have h₂ : B.inclusion.map
         (Over.Hom.left (neighborhoodResidueFieldMap B S hS X hX x f)) =
-      Spec.map ((U.scheme.left.obj.residueFieldCongr f.map_point).inv ≫
-        f.hom.left.hom.residueFieldMap V.point) := rfl
+      Spec.map ((U.scheme.left.1.residueFieldCongr f.map_point).inv ≫
+        f.hom.left.1.residueFieldMap V.point) := rfl
   exact congrArg CommRingCat.Hom.hom (Spec.map_injective (h₁.trans h₂))
 
 /-- The homomorphism of residue fields induced by a morphism of elementary étale neighborhoods
@@ -108,15 +108,15 @@ carries the class of a germ to the class of its image in the stalk of the finer
 neighborhood. -/
 theorem residue_fieldValuedPointHom_neighborhoodResidueFieldMap
     {V U : ElementaryEtaleNeighborhood B S hS X hX x} (f : V ⟶ U)
-    (r : U.scheme.left.obj.presheaf.stalk U.point) :
+    (r : U.scheme.left.1.presheaf.stalk U.point) :
     fieldValuedPointHom B S hS X (neighborhoodFieldPoint B S hS X hX x V)
         (neighborhoodFieldPoint B S hS X hX x U)
         (neighborhoodResidueFieldMap B S hS X hX x f) (IsLocalRing.residue _ r) =
       IsLocalRing.residue _ ((neighborhoodStalkMap B S hS X hX x f).hom r) := by
-  have hcat : U.scheme.left.obj.residue U.point ≫
-        ((U.scheme.left.obj.residueFieldCongr f.map_point).inv ≫
-          f.hom.left.hom.residueFieldMap V.point) =
-      neighborhoodStalkMap B S hS X hX x f ≫ V.scheme.left.obj.residue V.point := by
+  have hcat : U.scheme.left.1.residue U.point ≫
+        ((U.scheme.left.1.residueFieldCongr f.map_point).inv ≫
+          f.hom.left.1.residueFieldMap V.point) =
+      neighborhoodStalkMap B S hS X hX x f ≫ V.scheme.left.1.residue V.point := by
     rw [Scheme.residueFieldCongr_inv, ← Category.assoc, Scheme.residue_residueFieldCongr,
       Category.assoc, Scheme.residue_residueFieldMap, neighborhoodStalkMap, Category.assoc]
   rw [fieldValuedPointHom_neighborhoodResidueFieldMap B S hS X hX x f]
@@ -158,24 +158,24 @@ theorem exists_ringEquiv_residueField_neighborhood (hDecent : IsDecentSpace B S 
     (U : ElementaryEtaleNeighborhood B S hS X hX x) :
     ∃ (eκ : (neighborhoodFieldPoint B S hS X hX x U).carrier ≃+*
         residueField B S hS X hDecent x)
-      (g : (residueFieldRepresentative B S hS X hDecent x).val.siteObject B S hS X ⟶
+      (g : (residueFieldRepresentative B S hS X hDecent x).1.siteObject B S hS X ⟶
         (neighborhoodFieldPoint B S hS X hX x U).siteObject B S hS X),
       fieldValuedPointHom B S hS X _ _ g = eκ.toRingHom ∧
         yoneda.map g ≫ fieldMorphism B S hS X (neighborhoodFieldPoint B S hS X hX x U) =
           residueFieldMorphism B S hS X hDecent x := by
-  set p := (residueFieldRepresentative B S hS X hDecent x).val with hp
+  set p := (residueFieldRepresentative B S hS X hDecent x).1 with hp
   set q := neighborhoodFieldPoint B S hS X hX x U with hq
   have hmp : Mono (yonedaEquiv.symm p.value) :=
-    (residueFieldRepresentative B S hS X hDecent x).property.2
+    (residueFieldRepresentative B S hS X hDecent x).2.2
   have hmq : Mono (yonedaEquiv.symm q.value) :=
     mono_fieldMorphism_neighborhoodFieldPoint B S hS X hX x U
   have hcls : p.class B S hS X = q.class B S hS X :=
-    ((residueFieldRepresentative B S hS X hDecent x).property.1).trans
+    ((residueFieldRepresentative B S hS X hDecent x).2.1).trans
       (neighborhoodFieldPoint_class B S hS X hX x U).symm
   obtain ⟨e, he⟩ := iso_of_mono_of_point_eq B S hS X hX p q hcls
   have hover : yoneda.map e.hom ≫ fieldMorphism B S hS X q =
       residueFieldMorphism B S hS X hDecent x := by
-    change yoneda.map e.hom ≫ yonedaEquiv.symm q.value = yonedaEquiv.symm p.value
+    show yoneda.map e.hom ≫ yonedaEquiv.symm q.value = yonedaEquiv.symm p.value
     rw [yonedaEquiv_symm_naturality_left e.hom X q.value, he]
   have hleftIso : IsIso (B.inclusion.map e.hom.left) := by
     have h₁ : IsIso ((Over.forget (B.obj hS)).map e.hom) := inferInstance
@@ -207,14 +207,14 @@ theorem exists_residueFieldEquiv_residueField (hDecent : IsDecentSpace B S hS X)
     letI := henselianLocalRing_isLocalRing B S hS X hX x hDecent
     ∃ (eκ : (neighborhoodFieldPoint B S hS X hX x U).carrier ≃+*
         residueField B S hS X hDecent x)
-      (g : (residueFieldRepresentative B S hS X hDecent x).val.siteObject B S hS X ⟶
+      (g : (residueFieldRepresentative B S hS X hDecent x).1.siteObject B S hS X ⟶
         (neighborhoodFieldPoint B S hS X hX x U).siteObject B S hS X)
       (e : residueField B S hS X hDecent x ≃+*
         IsLocalRing.ResidueField (henselianLocalRing B S hS X hX x hDecent : Type (u + 1))),
       fieldValuedPointHom B S hS X _ _ g = eκ.toRingHom ∧
         yoneda.map g ≫ fieldMorphism B S hS X (neighborhoodFieldPoint B S hS X hX x U) =
           residueFieldMorphism B S hS X hDecent x ∧
-        ∀ r : U.scheme.left.obj.presheaf.stalk U.point,
+        ∀ r : U.scheme.left.1.presheaf.stalk U.point,
           e (eκ (IsLocalRing.residue _ r)) =
             IsLocalRing.residue _ (stalkToHenselianLocalRing B S hS X hX x hDecent U r) := by
   let _ := henselianLocalRing_isLocalRing B S hS X hX x hDecent
@@ -240,13 +240,13 @@ theorem existsUnique_residueFieldEquiv_residueField (hDecent : IsDecentSpace B S
         (henselianLocalRing B S hS X hX x hDecent : Type (u + 1)) ≃+*
           residueField B S hS X hDecent x,
       ∀ (U : ElementaryEtaleNeighborhood B S hS X hX x)
-        (g : (residueFieldRepresentative B S hS X hDecent x).val.siteObject B S hS X ⟶
+        (g : (residueFieldRepresentative B S hS X hDecent x).1.siteObject B S hS X ⟶
           (neighborhoodFieldPoint B S hS X hX x U).siteObject B S hS X),
         yoneda.map g ≫ fieldMorphism B S hS X (neighborhoodFieldPoint B S hS X hX x U) =
             residueFieldMorphism B S hS X hDecent x →
-        ∀ r : U.scheme.left.obj.presheaf.stalk U.point,
+        ∀ r : U.scheme.left.1.presheaf.stalk U.point,
           e (IsLocalRing.residue _ (stalkToHenselianLocalRing B S hS X hX x hDecent U r)) =
-            fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).val
+            fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).1
               (neighborhoodFieldPoint B S hS X hX x U) g (IsLocalRing.residue _ r) := by
   let := henselianLocalRing_isLocalRing B S hS X hX x hDecent
   choose eU heU using fun U : ElementaryEtaleNeighborhood B S hS X hX x ↦
@@ -256,14 +256,14 @@ theorem existsUnique_residueFieldEquiv_residueField (hDecent : IsDecentSpace B S
   have hsurj : ∀ (U : ElementaryEtaleNeighborhood B S hS X hX x)
       (y : IsLocalRing.ResidueField
         (henselianLocalRing B S hS X hX x hDecent : Type (u + 1))),
-      ∃ r : U.scheme.left.obj.presheaf.stalk U.point,
+      ∃ r : U.scheme.left.1.presheaf.stalk U.point,
         IsLocalRing.residue _ (stalkToHenselianLocalRing B S hS X hX x hDecent U r) = y := by
     intro U y
     obtain ⟨t, rfl⟩ := (eU U).surjective y
     obtain ⟨r, rfl⟩ := IsLocalRing.residue_surjective t
     exact ⟨r, (heU U r).symm⟩
   have hgeq : ∀ (U : ElementaryEtaleNeighborhood B S hS X hX x)
-      (g : (residueFieldRepresentative B S hS X hDecent x).val.siteObject B S hS X ⟶
+      (g : (residueFieldRepresentative B S hS X hDecent x).1.siteObject B S hS X ⟶
         (neighborhoodFieldPoint B S hS X hX x U).siteObject B S hS X),
       yoneda.map g ≫ fieldMorphism B S hS X (neighborhoodFieldPoint B S hS X hX x U) =
           residueFieldMorphism B S hS X hDecent x →
@@ -278,9 +278,9 @@ theorem existsUnique_residueFieldEquiv_residueField (hDecent : IsDecentSpace B S
         (neighborhoodFieldPoint B S hS X hX x U).siteObject B S hS X),
       yoneda.map h ≫ fieldMorphism B S hS X (neighborhoodFieldPoint B S hS X hX x U) =
           fieldMorphism B S hS X (neighborhoodFieldPoint B S hS X hX x V) →
-      fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).val
+      fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).1
           (neighborhoodFieldPoint B S hS X hX x U) (gov U) =
-        (fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).val
+        (fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).1
             (neighborhoodFieldPoint B S hS X hX x V) (gov V)).comp
           (fieldValuedPointHom B S hS X (neighborhoodFieldPoint B S hS X hX x V)
             (neighborhoodFieldPoint B S hS X hX x U) h) := by
@@ -292,9 +292,9 @@ theorem existsUnique_residueFieldEquiv_residueField (hDecent : IsDecentSpace B S
       exact hover V
     rw [← hgeq U (gov V ≫ h) hcomp, fieldValuedPointHom_comp]
   have hgovtrans' : ∀ {V U : ElementaryEtaleNeighborhood B S hS X hX x} (f : V ⟶ U),
-      fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).val
+      fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).1
           (neighborhoodFieldPoint B S hS X hX x U) (gov U) =
-        (fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).val
+        (fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).1
             (neighborhoodFieldPoint B S hS X hX x V) (gov V)).comp
           (fieldValuedPointHom B S hS X (neighborhoodFieldPoint B S hS X hX x V)
             (neighborhoodFieldPoint B S hS X hX x U)
@@ -311,7 +311,7 @@ theorem existsUnique_residueFieldEquiv_residueField (hDecent : IsDecentSpace B S
     have hnat : stalkToHenselianLocalRing B S hS X hX x hDecent V
           ((neighborhoodStalkMap B S hS X hX x f).hom r) =
         stalkToHenselianLocalRing B S hS X hX x hDecent U r :=
-      congrArg (fun φ : U.scheme.left.obj.presheaf.stalk U.point →+*
+      congrArg (fun φ : U.scheme.left.1.presheaf.stalk U.point →+*
           (henselianLocalRing B S hS X hX x hDecent : Type (u + 1)) ↦ φ r)
         (stalkToHenselianLocalRing_naturality B S hS X hX x hDecent f)
     calc eU U (IsLocalRing.residue _ r)
@@ -332,7 +332,7 @@ theorem existsUnique_residueFieldEquiv_residueField (hDecent : IsDecentSpace B S
     ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS X hX x ⟨U₀⟩
   have hbase : ∀ t : (neighborhoodFieldPoint B S hS X hX x U₀).carrier,
       (eU U₀).symm.trans (eκ U₀) (eU U₀ t) =
-        fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).val
+        fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).1
           (neighborhoodFieldPoint B S hS X hX x U₀) (gov U₀) t := by
     intro t
     rw [hgov U₀]
@@ -340,11 +340,11 @@ theorem existsUnique_residueFieldEquiv_residueField (hDecent : IsDecentSpace B S
   have hstep : ∀ {V W : ElementaryEtaleNeighborhood B S hS X hX x} (f : V ⟶ W),
       (∀ t : (neighborhoodFieldPoint B S hS X hX x V).carrier,
           (eU U₀).symm.trans (eκ U₀) (eU V t) =
-            fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).val
+            fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).1
               (neighborhoodFieldPoint B S hS X hX x V) (gov V) t) ↔
         ∀ t : (neighborhoodFieldPoint B S hS X hX x W).carrier,
           (eU U₀).symm.trans (eκ U₀) (eU W t) =
-            fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).val
+            fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).1
               (neighborhoodFieldPoint B S hS X hX x W) (gov W) t := by
     intro V W f
     have hρ := fun t ↦ DFunLike.congr_fun (hgovtrans' f) t
@@ -366,7 +366,7 @@ theorem existsUnique_residueFieldEquiv_residueField (hDecent : IsDecentSpace B S
   have hall : ∀ W : ElementaryEtaleNeighborhood B S hS X hX x,
       ∀ t : (neighborhoodFieldPoint B S hS X hX x W).carrier,
         (eU U₀).symm.trans (eκ U₀) (eU W t) =
-          fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).val
+          fieldValuedPointHom B S hS X (residueFieldRepresentative B S hS X hDecent x).1
             (neighborhoodFieldPoint B S hS X hX x W) (gov W) t := fun W ↦
     (hstep (IsCofiltered.minToLeft W U₀)).1
       ((hstep (IsCofiltered.minToRight W U₀)).2 hbase)

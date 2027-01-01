@@ -34,7 +34,7 @@ open scoped ZeroObject
 -- supplies the triangulated structure and the cohomology functors `Hⁱ`.
 attribute [local instance] HasDerivedCategory.standard
 
-universe u v
+universe u v w
 
 private lemma isIso_piComparison_tensorWithCochainComplex_f
     (S : Type v) [CommRing S] (E : CochainComplex (ModuleCat.{v} S) ℤ)
@@ -76,7 +76,7 @@ private lemma epi_homologyMap_of_epi_of_mono
   refine ⟨L.cyclesMk x hd, ?_⟩
   apply (ModuleCat.mono_iff_injective M.iCycles).mp inferInstance
   rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i]
-  change f.τ₂ (L.iCycles (L.cyclesMk x hd)) = M.iCycles y
+  show f.τ₂ (L.iCycles (L.cyclesMk x hd)) = M.iCycles y
   have hx' : L.iCycles (L.cyclesMk x hd) = x := L.i_cyclesMk x hd
   rwa [hx']
 
@@ -88,7 +88,7 @@ private lemma homologyRange_of_termwise
   constructor
   · intro i hmi
     apply ShortComplex.isIso_homologyMap_of_epi_of_isIso_of_mono'
-    · change Epi (f.f ((ComplexShape.up ℤ).prev i))
+    · show Epi (f.f ((ComplexShape.up ℤ).prev i))
       rw [ComplexShape.prev_eq' _ (show (ComplexShape.up ℤ).Rel (i - 1) i by simp)]
       by_cases h : i - 1 = m
       · rw [h]
@@ -96,7 +96,7 @@ private lemma homologyRange_of_termwise
       · have := hi (i - 1) (by omega)
         infer_instance
     · exact hi i hmi
-    · change Mono (f.f ((ComplexShape.up ℤ).next i))
+    · show Mono (f.f ((ComplexShape.up ℤ).next i))
       rw [ComplexShape.next_eq' _ (show (ComplexShape.up ℤ).Rel i (i + 1) from rfl)]
       have := hi (i + 1) (by omega)
       infer_instance
@@ -110,13 +110,13 @@ private lemma homologyRange_of_termwise
       ((HomologicalComplex.shortComplexFunctor _ (ComplexShape.up ℤ) m).map f)
 
 private lemma homologyRange_tensorProductComparison_of_finite_terms
-    (R : Type u) [CommRing R] [Small.{v} R]
-    (T : DerivedTensorProduct.{u, v} R) (P : DerivedProducts.{u, v} R)
-    (E : CochainComplex (ModuleCat.{v} (SmallRing.{u, v} R)) ℤ)
+    (R : Type u) [CommRing R] [Small.{max v w} R]
+    (T : DerivedTensorProduct.{u, v, w} R) (P : DerivedProducts.{u, v, w} R)
+    (E : CochainComplex (ModuleCat.{max v w} (SmallRing.{u, v, w} R)) ℤ)
     (hE : E.KFlat) (m : ℤ)
-    (hi : ∀ i, m < i → Module.FinitePresentation (SmallRing.{u, v} R) (E.X i))
-    (hm : Module.Finite (SmallRing.{u, v} R) (E.X m))
-    (A : Type v) (Q : A → ModuleCat.{v} (SmallRing.{u, v} R)) :
+    (hi : ∀ i, m < i → Module.FinitePresentation (SmallRing.{u, v, w} R) (E.X i))
+    (hm : Module.Finite (SmallRing.{u, v, w} R) (E.X m))
+    (A : Type (max v w)) (Q : A → ModuleCat.{max v w} (SmallRing.{u, v, w} R)) :
     (∀ i, m < i → IsIso ((DerivedCategory.homologyFunctor _ i).map
       (tensorProductComparison T P (DerivedCategory.Q.obj E) A Q))) ∧
     Epi ((DerivedCategory.homologyFunctor _ m).map
@@ -131,6 +131,7 @@ private lemma homologyRange_tensorProductComparison_of_finite_terms
     (homology_tensorProductComparison_iff_of_kFlat R T P E hE A Q i).1.mpr (h.1 i hmi),
     (homology_tensorProductComparison_iff_of_kFlat R T P E hE A Q m).2.mpr h.2⟩
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma tensorSingleTermIso_d
     (S : Type v) [CommRing S] (E : CochainComplex (ModuleCat.{v} S) ℤ)
     (N : ModuleCat.{v} S) (i j : ℤ) (h : i + 1 = j) :
@@ -139,10 +140,10 @@ private lemma tensorSingleTermIso_d
         ((tensorWithCochainComplex E).obj N).d i j := by
   subst j
   dsimp [tensorSingleTermIso, tensorWithCochainComplex]
-  change _ = _ ≫ (HomologicalComplex.mapBifunctor E
+  show _ = _ ≫ (HomologicalComplex.mapBifunctor E
     ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj N)
     (curriedTensor (ModuleCat S)) (ComplexShape.up ℤ)).d i (i + 1)
-  simp only [id_tensorHom,
+  simp only [tensorIso_hom, Iso.refl_hom, Iso.symm_hom, id_tensorHom,
     Category.assoc, HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
     HomologicalComplex.mapBifunctor.ι_D₁, HomologicalComplex.mapBifunctor.ι_D₂]
   rw [HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ (show
@@ -200,7 +201,7 @@ private lemma termwiseProductIso_hom_π
     (termwiseProductIso S A E).hom ≫ Pi.π (fun _ : A => E) a =
       ((productProjection S A a).mapHomologicalComplex (ComplexShape.up ℤ)).app E ≫
         (Functor.mapHomologicalComplexIdIso (ModuleCat S) (ComplexShape.up ℤ)).hom.app E :=
-  Pi.lift_comp_π _ _
+  Pi.lift_π _ _
 
 private noncomputable def tensorSingleUnitIso
     (S : Type v) [CommRing S] (E : CochainComplex (ModuleCat.{v} S) ℤ) :
@@ -209,6 +210,7 @@ private noncomputable def tensorSingleUnitIso
     (NatIso.mapHomologicalComplex (rightUnitorNatIso (ModuleCat S)) (ComplexShape.up ℤ)).app E ≪≫
     (Functor.mapHomologicalComplexIdIso (ModuleCat S) (ComplexShape.up ℤ)).app E
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma moduleTensorRingPowerComparison_eq
     (S : Type v) [CommRing S] (A : Type v) (E : CochainComplex (ModuleCat.{v} S) ℤ) :
     ((moduleTensorRingPowerComparison S A).mapHomologicalComplex (ComplexShape.up ℤ)).app E ≫
@@ -223,7 +225,7 @@ private lemma moduleTensorRingPowerComparison_eq
   simp only [Category.assoc, termwiseProductIso_hom_π, Pi.map_π, piComparison_comp_π_assoc]
   ext i : 1
   simp only [HomologicalComplex.comp_f, NatTrans.mapHomologicalComplex_app_f]
-  change (moduleTensorRingPowerComparison S A).app (E.X i) ≫ Pi.π (fun _ : A => E.X i) a = _
+  show (moduleTensorRingPowerComparison S A).app (E.X i) ≫ Pi.π (fun _ : A => E.X i) a = _
   rw [moduleTensorRingPowerComparison_comp_pi]
   simp only [tensorSingleComplexIso, HomologicalComplex.Hom.isoOfComponents_hom_f]
   let G := tensorWithCochainComplex E
@@ -253,11 +255,8 @@ private lemma epi_homology_moduleTensorRingPowerComparison_iff
   let H := HomologicalComplex.homologyFunctor (ModuleCat S) (ComplexShape.up ℤ) i
   have h := congrArg H.map (moduleTensorRingPowerComparison_eq S A E)
   simp only [Functor.map_comp] at h
-  change Epi (H.map (((moduleTensorRingPowerComparison S A).mapHomologicalComplex
+  show Epi (H.map (((moduleTensorRingPowerComparison S A).mapHomologicalComplex
     (ComplexShape.up ℤ)).app E)) ↔ _
-  have : HasLimitsOfShape (Discrete A) (ModuleCat.{v} S) := ModuleCat.hasLimitsOfShape
-  have : HasProductsOfShape A (CochainComplex (ModuleCat.{v} S) ℤ) := by
-    infer_instance
   rw [← epi_comp_iff_of_isIso _ (H.map (termwiseProductIso S A E).hom), h,
     epi_comp_iff_of_epi, epi_comp_iff_of_epi, epi_comp_iff_of_isIso]
   rfl
@@ -273,20 +272,17 @@ lemma isIso_homology_moduleTensorRingPowerComparison_iff
   let H := HomologicalComplex.homologyFunctor (ModuleCat S) (ComplexShape.up ℤ) i
   have h := congrArg H.map (moduleTensorRingPowerComparison_eq S A E)
   simp only [Functor.map_comp] at h
-  change IsIso (H.map (((moduleTensorRingPowerComparison S A).mapHomologicalComplex
+  show IsIso (H.map (((moduleTensorRingPowerComparison S A).mapHomologicalComplex
     (ComplexShape.up ℤ)).app E)) ↔ _
-  have : HasLimitsOfShape (Discrete A) (ModuleCat.{v} S) := ModuleCat.hasLimitsOfShape
-  have : HasProductsOfShape A (CochainComplex (ModuleCat.{v} S) ℤ) := by
-    infer_instance
   rw [← isIso_comp_right_iff _ (H.map (termwiseProductIso S A E).hom), h,
     isIso_comp_left_iff, isIso_comp_left_iff, isIso_comp_right_iff]
   rfl
 
 private lemma homologyRange_tensorProductComparison_iff_of_iso
-    (R : Type u) [CommRing R] [Small.{v} R]
-    (T : DerivedTensorProduct.{u, v} R) (P : DerivedProducts.{u, v} R)
-    {K L : D.{u, v} R} (e : K ≅ L) (m : ℤ)
-    (A : Type v) (Q : A → ModuleCat.{v} (SmallRing.{u, v} R)) :
+    (R : Type u) [CommRing R] [Small.{max v w} R]
+    (T : DerivedTensorProduct.{u, v, w} R) (P : DerivedProducts.{u, v, w} R)
+    {K L : D.{u, v, w} R} (e : K ≅ L) (m : ℤ)
+    (A : Type (max v w)) (Q : A → ModuleCat.{max v w} (SmallRing.{u, v, w} R)) :
     ((∀ i, m < i → IsIso ((DerivedCategory.homologyFunctor _ i).map
       (tensorProductComparison T P K A Q))) ∧
       Epi ((DerivedCategory.homologyFunctor _ m).map (tensorProductComparison T P K A Q))) ↔
@@ -294,7 +290,7 @@ private lemma homologyRange_tensorProductComparison_iff_of_iso
       (tensorProductComparison T P L A Q))) ∧
       Epi ((DerivedCategory.homologyFunctor _ m).map (tensorProductComparison T P L A Q))) := by
   let := hasProductsOfShape R P A
-  change ((∀ i, m < i → IsIso ((DerivedCategory.homologyFunctor _ i).map
+  show ((∀ i, m < i → IsIso ((DerivedCategory.homologyFunctor _ i).map
     (piComparison (T.tensor.obj K) _))) ∧ Epi ((DerivedCategory.homologyFunctor _ m).map
     (piComparison (T.tensor.obj K) _))) ↔ _
   exact and_congr (forall₂_congr fun i _ => isIso_map_piComparison_iff_of_natIso
@@ -350,6 +346,7 @@ private lemma finiteFree_of_isZero {S : Type v} [Ring S] {M : ModuleCat.{v} S} (
   have := ModuleCat.isZero_iff_subsingleton.mp h
   exact ⟨Module.Finite.of_finite, Module.Free.of_subsingleton S _⟩
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma exists_projective_representative_finiteFree_ge
     {S : Type v} [CommRing S] (K : DerivedCategory (ModuleCat.{v} S)) (m : ℤ)
     (hK : IsPseudoCoherentFrom K m) :
@@ -396,15 +393,15 @@ private lemma exists_projective_representative_finiteFree_ge
   exact ⟨Module.Finite.equiv eL.symm, Module.Free.of_equiv eL.symm⟩
 
 private lemma homologyRange_tensorProductComparison_of_isPseudoCoherentFrom
-    (R : Type u) [CommRing R] [Small.{v} R]
-    (T : DerivedTensorProduct.{u, v} R) (P : DerivedProducts.{u, v} R)
-    (K : D.{u, v} R) (m : ℤ) (hK : IsPseudoCoherentFrom K m)
-    (A : Type v) (Q : A → ModuleCat.{v} (SmallRing.{u, v} R)) :
+    (R : Type u) [CommRing R] [Small.{max v w} R]
+    (T : DerivedTensorProduct.{u, v, w} R) (P : DerivedProducts.{u, v, w} R)
+    (K : D.{u, v, w} R) (m : ℤ) (hK : IsPseudoCoherentFrom K m)
+    (A : Type (max v w)) (Q : A → ModuleCat.{max v w} (SmallRing.{u, v, w} R)) :
     (∀ i, m < i → IsIso ((DerivedCategory.homologyFunctor _ i).map
       (tensorProductComparison T P K A Q))) ∧
     Epi ((DerivedCategory.homologyFunctor _ m).map (tensorProductComparison T P K A Q)) := by
   obtain ⟨E, ⟨b, hb⟩, hp, hf, ⟨e⟩⟩ := exists_projective_representative_finiteFree_ge K m hK
-  have hflat (i : ℤ) : Module.Flat (SmallRing.{u, v} R) (E.X i) := by
+  have hflat (i : ℤ) : Module.Flat (SmallRing.{u, v, w} R) (E.X i) := by
     have := hp i
     infer_instance
   have hkflat : E.KFlat := kFlat_of_flat_of_isStrictlyLE E b
@@ -422,6 +419,7 @@ private lemma mapHomologicalComplex_commShift
   ext E i
   simp [NatTrans.mapHomologicalComplex, CochainComplex.shiftFunctor_map_f']
 
+set_option backward.isDefEq.respectTransparency false in
 private noncomputable def triangleMapOfNatTrans
     {C D : Type*} [Category C] [Category D] [HasShift C ℤ] [HasShift D ℤ]
     {F G : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ]
@@ -445,6 +443,7 @@ private lemma map_mappingCone_triangle_distinguished
     (DerivedCategory.Q.mapTriangle.mapIso (CochainComplex.mappingCone.mapTriangleIso f F))).mpr
       (DerivedCategory.mappingCone_triangle_distinguished _)
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma homologyRange_mapNatTrans_mappingCone
     {S : Type v} [Ring S] {F G : ModuleCat.{v} S ⥤ ModuleCat.{v} S}
     [F.Additive] [G.Additive] (α : F ⟶ G)
@@ -520,14 +519,14 @@ private lemma homology_mapNatTrans_iff_of_quasiIso
   have := quasiIso_map_of_isKProjective G f
   let H := HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) i
   have hF : IsIso (H.map ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map f)) := by
-    change IsIso (HomologicalComplex.homologyMap _ i)
+    show IsIso (HomologicalComplex.homologyMap _ i)
     infer_instance
   have hG : IsIso (H.map ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map f)) := by
-    change IsIso (HomologicalComplex.homologyMap _ i)
+    show IsIso (HomologicalComplex.homologyMap _ i)
     infer_instance
   have h := congrArg H.map ((α.mapHomologicalComplex (ComplexShape.up ℤ)).naturality f)
   simp only [Functor.map_comp] at h
-  change (IsIso (H.map ((α.mapHomologicalComplex (ComplexShape.up ℤ)).app K)) ↔
+  show (IsIso (H.map ((α.mapHomologicalComplex (ComplexShape.up ℤ)).app K)) ↔
     IsIso (H.map ((α.mapHomologicalComplex (ComplexShape.up ℤ)).app L))) ∧
     (Epi (H.map ((α.mapHomologicalComplex (ComplexShape.up ℤ)).app K)) ↔
       Epi (H.map ((α.mapHomologicalComplex (ComplexShape.up ℤ)).app L)))
@@ -541,7 +540,7 @@ private lemma productFunctor_additive
     (S : Type v) [Ring S] (A : Type v) :
     (piDiscreteFunctor (fun _ : A => 𝟭 (ModuleCat.{v} S)) ⋙ lim).Additive where
   map_add {X Y} f g := by
-    change Limits.Pi.map (fun _ : A => f + g) =
+    show Limits.Pi.map (fun _ : A => f + g) =
       Limits.Pi.map (fun _ : A => f) + Limits.Pi.map (fun _ : A => g)
     apply Pi.hom_ext
     intro a
@@ -607,7 +606,7 @@ private lemma finite_homology_of_ringPowerHomologyRange
   apply finite_homology_of_epi_tensorRingPowerComparison_of_zero_d S E b
     ((CochainComplex.isZero_of_isStrictlyLE E b (b + 1) (by omega)).eq_of_tgt _ _)
   intro A
-  change Epi (HomologicalComplex.homologyMap
+  show Epi (HomologicalComplex.homologyMap
     (((moduleTensorRingPowerComparison S A).mapHomologicalComplex
       (ComplexShape.up ℤ)).app E) b)
   rcases hmb.eq_or_lt with rfl | hlt
@@ -624,6 +623,7 @@ private lemma ringPowerHomologyRange_of_quasiIso
     (homology_mapNatTrans_iff_of_quasiIso
       (moduleTensorRingPowerComparison S A) q m).2.mpr (hC A).2⟩
 
+set_option backward.isDefEq.respectTransparency false in
 lemma isPseudoCoherentFrom_of_ringPowerHomologyRange_aux
     {S : Type v} [CommRing S] (m : ℤ) (n : ℕ)
     (E : CochainComplex (ModuleCat.{v} S) ℤ)
@@ -676,10 +676,10 @@ lemma isPseudoCoherentFrom_of_ringPowerHomologyRange_aux
     exact PseudoCoherence.isPseudoCoherent_of_distinguished_two m T hT hLpc hCpc
 
 private lemma isPseudoCoherentFrom_of_homologyRange_tensorRingPowerComparison
-    (R : Type u) [CommRing R] [Small.{v} R]
-    (T : DerivedTensorProduct.{u, v} R) (P : DerivedProducts.{u, v} R)
-    (K : DerivedCategory.Minus (ModuleCat.{v} (SmallRing.{u, v} R))) (m : ℤ)
-    (hK : ∀ A : Type v,
+    (R : Type u) [CommRing R] [Small.{max v w} R]
+    (T : DerivedTensorProduct.{u, v, w} R) (P : DerivedProducts.{u, v, w} R)
+    (K : DerivedCategory.Minus (ModuleCat.{max v w} (SmallRing.{u, v, w} R))) (m : ℤ)
+    (hK : ∀ A : Type (max v w),
       (∀ i, m < i → IsIso ((DerivedCategory.homologyFunctor _ i).map
         (tensorRingPowerComparison T P K.obj A))) ∧
       Epi ((DerivedCategory.homologyFunctor _ m).map
@@ -687,15 +687,15 @@ private lemma isPseudoCoherentFrom_of_homologyRange_tensorRingPowerComparison
   obtain ⟨b, hb⟩ := K.property
   obtain ⟨E, hEb, hEp, ⟨e⟩⟩ := exists_projective_representative_le K.obj b
   have hEp' (i : ℤ) : Projective (E.X i) := hEp i
-  have hEf (i : ℤ) : Module.Flat (SmallRing.{u, v} R) (E.X i) := inferInstance
+  have hEf (i : ℤ) : Module.Flat (SmallRing.{u, v, w} R) (E.X i) := inferInstance
   have hflat : E.KFlat := kFlat_of_flat_of_isStrictlyLE E b
   have hE : RingPowerHomologyRange E m := by
     intro A
     have hβ := (homologyRange_tensorRingPowerComparison_iff R T P K.obj m A).mp (hK A)
     have hβE := (homologyRange_tensorProductComparison_iff_of_iso R T P e m A
-      (fun _ => ModuleCat.of (SmallRing.{u, v} R) (SmallRing.{u, v} R))).mpr hβ
+      (fun _ => ModuleCat.of (SmallRing.{u, v, w} R) (SmallRing.{u, v, w} R))).mpr hβ
     have hc (i : ℤ) := homology_tensorProductComparison_iff_of_kFlat R T P E hflat A
-      (fun _ => ModuleCat.of (SmallRing.{u, v} R) (SmallRing.{u, v} R)) i
+      (fun _ => ModuleCat.of (SmallRing.{u, v, w} R) (SmallRing.{u, v, w} R)) i
     exact ⟨fun i hi => (isIso_homology_moduleTensorRingPowerComparison_iff _ A E i).mpr
       ((hc i).1.mp (hβE.1 i hi)),
       (epi_homology_moduleTensorRingPowerComparison_iff _ A E m).mpr ((hc m).2.mp hβE.2)⟩
@@ -710,35 +710,35 @@ private lemma isPseudoCoherentFrom_of_homologyRange_tensorRingPowerComparison
 
 /-! ### The characterization -/
 
-variable {R : Type u} [CommRing R] [Small.{v} R]
+variable {R : Type u} [CommRing R] [Small.{max v w} R]
 
 /-- **Stacks 0CYB.** Pseudo-coherence of a bounded-above complex is equivalent to derived
 tensor product commuting with arbitrary products; the degreewise variants characterize
 `m`-pseudo-coherence. -/
 @[stacks 0CYB]
 theorem pseudoCoherent_iff_derivedTensor_preserves_products
-    (T : DerivedTensorProduct.{u, v} R) (P : DerivedProducts.{u, v} R)
-    (K : DerivedCategory.Minus (ModuleCat.{v} (SmallRing.{u, v} R))) (m : ℤ) :
+    (T : DerivedTensorProduct.{u, v, w} R) (P : DerivedProducts.{u, v, w} R)
+    (K : DerivedCategory.Minus (ModuleCat.{max v w} (SmallRing.{u, v, w} R))) (m : ℤ) :
     List.TFAE [
       IsPseudoCoherent K.obj,
-      ∀ (A : Type v) (Q : A → ModuleCat.{v} (SmallRing.{u, v} R)),
+      ∀ (A : Type (max v w)) (Q : A → ModuleCat.{max v w} (SmallRing.{u, v, w} R)),
         IsIso (tensorProductComparison T P K.obj A Q),
-      ∀ (A : Type v) (Q : ModuleCat.{v} (SmallRing.{u, v} R)),
+      ∀ (A : Type (max v w)) (Q : ModuleCat.{max v w} (SmallRing.{u, v, w} R)),
         IsIso (tensorPowerComparison T P K.obj A Q),
-      ∀ A : Type v, IsIso (tensorRingPowerComparison T P K.obj A)] ∧
+      ∀ A : Type (max v w), IsIso (tensorRingPowerComparison T P K.obj A)] ∧
     List.TFAE [
       IsPseudoCoherentFrom K.obj m,
-      ∀ (A : Type v) (Q : A → ModuleCat.{v} (SmallRing.{u, v} R)),
+      ∀ (A : Type (max v w)) (Q : A → ModuleCat.{max v w} (SmallRing.{u, v, w} R)),
         (∀ i : ℤ, m < i → IsIso ((DerivedCategory.homologyFunctor _ i).map
           (tensorProductComparison T P K.obj A Q))) ∧
         Epi ((DerivedCategory.homologyFunctor _ m).map
           (tensorProductComparison T P K.obj A Q)),
-      ∀ (A : Type v) (Q : ModuleCat.{v} (SmallRing.{u, v} R)),
+      ∀ (A : Type (max v w)) (Q : ModuleCat.{max v w} (SmallRing.{u, v, w} R)),
         (∀ i : ℤ, m < i → IsIso ((DerivedCategory.homologyFunctor _ i).map
           (tensorPowerComparison T P K.obj A Q))) ∧
         Epi ((DerivedCategory.homologyFunctor _ m).map
           (tensorPowerComparison T P K.obj A Q)),
-      ∀ A : Type v,
+      ∀ A : Type (max v w),
         (∀ i : ℤ, m < i → IsIso ((DerivedCategory.homologyFunctor _ i).map
           (tensorRingPowerComparison T P K.obj A))) ∧
         Epi ((DerivedCategory.homologyFunctor _ m).map

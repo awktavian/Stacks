@@ -53,10 +53,10 @@ theorem ContinuousModuleLevelDichotomy.of_iso {M M' : FiniteTypeContinuousModule
   let g := e.inv.hom.hom.hom.hom.hom
   have hfg : ∀ x, f (g x) = x := fun x =>
     LinearMap.congr_fun (congrArg (fun φ : M' ⟶ M' => φ.hom.hom.hom.hom.hom) e.inv_hom_id) x
-  have hcomm : ∀ h x, f ((M.obj.obj.obj.ρ h).asHom.hom x) = (M'.obj.obj.obj.ρ h).asHom.hom (f x) :=
+  have hcomm : ∀ h x, f ((M.obj.obj.obj.ρ h).hom x) = (M'.obj.obj.obj.ρ h).hom (f x) :=
     fun h x => LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (e.hom.hom.hom.hom.comm h)) x
   intro W' hW' hne y
-  have hstab : ∀ h, ∀ x ∈ W'.comap f, (M.obj.obj.obj.ρ h).asHom.hom x ∈ W'.comap f := by
+  have hstab : ∀ h, ∀ x ∈ W'.comap f, (M.obj.obj.obj.ρ h).hom x ∈ W'.comap f := by
     intro h x hx
     rw [Submodule.mem_comap, hcomm]
     exact hW' h _ hx
@@ -93,15 +93,15 @@ morphism of connected schemes of `B` inducing surjections `π₁(Y, y) ⟶ π₁
 locally constant of finite type on `X_étale` whose monodromy modules satisfy the dichotomy at
 every geometric point, so do those of `f⁻¹ F` (Tag 0DV6). -/
 theorem continuousModuleLevelDichotomy_inverseImage (B : BigEtaleSite.{u}) {X Y : B.Scheme}
-    [ConnectedSpace X.obj] [ConnectedSpace Y.obj] (f : Y ⟶ X)
-    (hf : ∀ y : GeometricPoint Y.obj, Function.Surjective (etaleFundamentalGroupMap f.hom y))
-    {F : EtaleModules.{u, 0} Λ X.obj}
-    (hF : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology F)
-    (hF' : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ Y.obj.smallEtaleTopology
+    [ConnectedSpace X.1] [ConnectedSpace Y.1] (f : Y ⟶ X)
+    (hf : ∀ y : GeometricPoint Y.1, Function.Surjective (etaleFundamentalGroupMap f.hom y))
+    {F : EtaleModules.{u, 0} Λ X.1}
+    (hF : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology F)
+    (hF' : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ Y.1.smallEtaleTopology
       ((etaleModuleInverseImage.{u, 0} Λ f.hom).obj F)) {ℓ N c₀ : ℕ}
-    (hdich : ∀ x : GeometricPoint X.obj, ContinuousModuleLevelDichotomy
+    (hdich : ∀ x : GeometricPoint X.1, ContinuousModuleLevelDichotomy
       ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X x Λ).functor.obj ⟨F, hF⟩)
-      ℓ N c₀) (y : GeometricPoint Y.obj) :
+      ℓ N c₀) (y : GeometricPoint Y.1) :
     ContinuousModuleLevelDichotomy
       ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B Y y Λ).functor.obj
         ⟨_, hF'⟩) ℓ N c₀ := by

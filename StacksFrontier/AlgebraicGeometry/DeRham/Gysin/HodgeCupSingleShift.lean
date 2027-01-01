@@ -28,24 +28,27 @@ open AlgebraicGeometry.SheafOfModules (moduleDerived canonicalPairingModule tens
 
 universe u
 
-attribute [local implicit_reducible] structureSheafRing
-  AlgebraicGeometry.SheafOfModules.baseRingedSpace Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose structureSheafRing
+  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.SheafOfModules.baseRingedSpace
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.DeRham.GysinCupHodge
 
-/-- Replacing two adjacent factors `ι ≫ m` of a composite by `t ≫ r`. At variables. -/
+/-- Reassociating a composite and replacing two factors. At variables. -/
 private lemma chase_L {V : Type*} [Category* V] {P Q₁ Q₂ T U U' W R : V} (a₁ : P ⟶ Q₁)
     (a₂ : Q₁ ⟶ Q₂) (ι : Q₂ ⟶ T) (m : T ⟶ U) (x : U ⟶ U') (s : U' ⟶ W) (t : Q₂ ⟶ R)
     (r : R ⟶ U) (h : ι ≫ m = t ≫ r) :
-    a₁ ≫ a₂ ≫ ι ≫ m ≫ x ≫ s = a₁ ≫ a₂ ≫ t ≫ r ≫ x ≫ s := by
-  rw [reassoc_of% h]
+    a₁ ≫ a₂ ≫ ι ≫ (m ≫ x) ≫ s = a₁ ≫ a₂ ≫ t ≫ r ≫ x ≫ s := by
+  rw [← reassoc_of% h]
+  simp only [Category.assoc]
 
-/-- Replacing two adjacent factors `ι ≫ m` of a composite by `t ≫ r`. At variables. -/
+/-- Reassociating a composite and replacing two factors. At variables. -/
 private lemma chase_R {V : Type*} [Category* V] {P Q₁ Q₂ Q₃ Q₄ T U U' W R : V} (a₁ : P ⟶ Q₁)
     (a₂ : Q₁ ⟶ Q₂) (a₃ : Q₂ ⟶ Q₃) (a₄ : Q₃ ⟶ Q₄) (ι : Q₄ ⟶ T) (m : T ⟶ U) (x : U ⟶ U')
     (s : U' ⟶ W) (t : Q₄ ⟶ R) (r : R ⟶ U) (h : ι ≫ m = t ≫ r) :
-    a₁ ≫ a₂ ≫ a₃ ≫ a₄ ≫ ι ≫ m ≫ x ≫ s = a₁ ≫ a₂ ≫ a₃ ≫ a₄ ≫ t ≫ r ≫ x ≫ s := by
-  rw [reassoc_of% h]
+    a₁ ≫ a₂ ≫ a₃ ≫ a₄ ≫ ι ≫ (m ≫ x) ≫ s = a₁ ≫ a₂ ≫ a₃ ≫ a₄ ≫ t ≫ r ≫ x ≫ s := by
+  rw [← reassoc_of% h]
+  simp only [Category.assoc]
 
 /-- A morphism followed by an isomorphism inverted and the isomorphism. At variables. -/
 private lemma comp_inv_hom {V : Type*} [Category* V] {A B C : V} (f : A ⟶ B) (e : C ≅ B) :
@@ -88,11 +91,12 @@ private lemma pairing_shift_chase {V : Type*} [Category* V] [Preadditive V]
 section StandardModel
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
+  Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat
 attribute [local instance] Stacks.DeRham.CohomologicalGysin.moduleSheavesHasDerivedCategory
 attribute [local instance] AlgebraicGeometry.SheafOfModules.abelianModules
+  AlgebraicGeometry.SheafOfModules.hasSheafifyOpens
+  AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijectiveOpens
 
 variable {X : RingedSpace.{u, u}}
 
@@ -110,23 +114,22 @@ lemma singleNatShiftIso_hom_f
     (N : _root_.SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.sheaf))
     (c : ℕ) : ∃ h, (singleNatShiftIso N c).hom.f (c : ℤ) = eqToHom h := by
   have e₁ : ((CochainComplex.singleFunctors _).shiftIso (-(c : ℤ)) (c : ℤ) 0
-      (neg_add_cancel _)).symm.hom.app N =
-      ((CochainComplex.singleFunctors _).shiftIso (-(c : ℤ)) (c : ℤ) 0
-        (neg_add_cancel _)).inv.app N := rfl
-  simp only [singleNatShiftIso, Iso.trans_hom, HomologicalComplex.comp_f, Iso.app_hom,
-    Functor.mapIso_hom, Iso.symm_hom, CochainComplex.shiftFunctor_map_f']
+      (by omega)).symm.hom.app N =
+      ((CochainComplex.singleFunctors _).shiftIso (-(c : ℤ)) (c : ℤ) 0 (by omega)).inv.app N := rfl
+  simp only [singleNatShiftIso, Iso.trans_hom, HomologicalComplex.comp_f, Iso.app_hom, e₁,
+    Functor.mapIso_hom, Iso.symm_hom, CochainComplex.shiftFunctor_map_f',
+    HomologicalComplex.extendSingleIso_hom_f]
   rw [AlgebraicGeometry.SheafOfModules.singleFunctors_shiftIso_inv_app_f _ _ _ _ _ _
     ((HomologicalComplex.single_obj_X_self (ComplexShape.up ℤ) (c : ℤ) _).trans (by
-      change _ = ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj N).X ((c : ℤ) + -(c : ℤ))
+      show _ = ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj N).X ((c : ℤ) + -(c : ℤ))
       rw [add_neg_cancel]
       exact (HomologicalComplex.single_obj_X_self (ComplexShape.up ℤ) 0 _).symm))]
-  · simp only [HomologicalComplex.extendSingleIso, HomologicalComplex.mkHomFromSingle,
-      HomologicalComplex.mkHomToSingle_f, dite_eq_left (show (c : ℤ) + -(c : ℤ) = 0 by omega),
-      HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
-      HomologicalComplex.extendXIso, HomologicalComplex.extend.XIso, HomologicalComplex.XIsoOfEq,
-      eqToIso.hom, eqToIso.inv, Category.assoc]
-    repeat (first | exact ⟨_, rfl⟩ | apply AlgebraicGeometry.SheafOfModules.exists_eqToHom_comp)
-  · omega
+  simp only [HomologicalComplex.extendSingleIso, HomologicalComplex.mkHomFromSingle,
+    HomologicalComplex.mkHomToSingle_f, dif_pos (show (c : ℤ) + -(c : ℤ) = 0 by omega),
+    HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
+    HomologicalComplex.extendXIso, HomologicalComplex.extend.XIso, HomologicalComplex.XIsoOfEq,
+    eqToIso.hom, eqToIso.inv, eqToHom_trans, Category.assoc]
+  repeat (first | exact ⟨_, rfl⟩ | apply AlgebraicGeometry.SheafOfModules.exists_eqToHom_comp)
 
 /-- **The multiplication of `F[0]` and `G[-c]` is the shift of that of `F[0]` and `G[0]`**,
 through `singleNatShiftIso` and the commutation of the total tensor complex with the shift of
@@ -175,7 +178,7 @@ theorem multiplicationInt_singleTensorMult_shift
     (Eq.trans ?_ (chase_R _ _ _ _ _ _ _ _ _ _ (ι_singleTensorMult_f μ 0 0 0 _ _)).symm)
   rw [e₁, e₂]
   simp only [HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
-    HomologicalComplex.extendXIso, HomologicalComplex.extend.XIso,
+    HomologicalComplex.extendXIso, HomologicalComplex.extend.XIso, HomologicalComplex.XIsoOfEq,
     eqToIso.hom, eqToIso.inv]
   have hA : ∀ {P Q : _root_.SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.sheaf)} (e : P = Q) (Z : _),

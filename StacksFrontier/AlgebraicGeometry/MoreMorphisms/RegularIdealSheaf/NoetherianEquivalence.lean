@@ -76,14 +76,14 @@ theorem regular_tfae [IsLocallyNoetherian X] (J : X.IdealSheafData) (x : X)
         ∃ (s : ℕ) (g : Fin s → X.presheaf.stalk x),
           stalkIdeal J x hx = Ideal.span (Set.range g) ∧
             IsQuasiRegular (X.presheaf.stalk x) (List.ofFn g),
-        ∃ (U : X.affineOpens) (_ : x ∈ U.val) (s : ℕ) (f : Fin s → Γ(X, U.val)),
-          J.ideal U = Ideal.span (Set.range f) ∧ IsRegular Γ(X, U.val) (List.ofFn f),
-        ∃ (U : X.affineOpens) (_ : x ∈ U.val) (s : ℕ) (f : Fin s → Γ(X, U.val)),
+        ∃ (U : X.affineOpens) (_ : x ∈ U.1) (s : ℕ) (f : Fin s → Γ(X, U.1)),
+          J.ideal U = Ideal.span (Set.range f) ∧ IsRegular Γ(X, U.1) (List.ofFn f),
+        ∃ (U : X.affineOpens) (_ : x ∈ U.1) (s : ℕ) (f : Fin s → Γ(X, U.1)),
           J.ideal U = Ideal.span (Set.range f) ∧ Koszul.IsKoszulRegular f,
-        ∃ (U : X.affineOpens) (_ : x ∈ U.val) (s : ℕ) (f : Fin s → Γ(X, U.val)),
+        ∃ (U : X.affineOpens) (_ : x ∈ U.1) (s : ℕ) (f : Fin s → Γ(X, U.1)),
           J.ideal U = Ideal.span (Set.range f) ∧ Koszul.IsH1Regular f,
-        ∃ (U : X.affineOpens) (_ : x ∈ U.val) (s : ℕ) (f : Fin s → Γ(X, U.val)),
-          J.ideal U = Ideal.span (Set.range f) ∧ IsQuasiRegular Γ(X, U.val) (List.ofFn f),
+        ∃ (U : X.affineOpens) (_ : x ∈ U.1) (s : ℕ) (f : Fin s → Γ(X, U.1)),
+          J.ideal U = Ideal.span (Set.range f) ∧ IsQuasiRegular Γ(X, U.1) (List.ofFn f),
         ∃ U : X.Opens, x ∈ U ∧ IsRegularImmersion (J.comap U.ι).subschemeι,
         ∃ U : X.Opens, x ∈ U ∧ IsKoszulRegularImmersion (J.comap U.ι).subschemeι,
         ∃ U : X.Opens, x ∈ U ∧ IsH1RegularImmersion (J.comap U.ι).subschemeι,
@@ -104,7 +104,7 @@ theorem regular_tfae [IsLocallyNoetherian X] (J : X.IdealSheafData) (x : X)
     exists_span_eq_stalkIdeal_isQuasiRegular_of_affine J U f hgen hqr x hx hxU
   tfae_have 4 → 1 := (hstalk.out 4 1).mp
   tfae_have 5 → 9 := fun ⟨U, hxU, s, f, hgen, hreg⟩ =>
-    ⟨U.val, hxU, isRegularImmersion_comap_ι_of_isRegular J U f hgen hreg.toIsWeaklyRegular⟩
+    ⟨U.1, hxU, isRegularImmersion_comap_ι_of_isRegular J U f hgen hreg.toIsWeaklyRegular⟩
   tfae_have 9 → 10 := fun ⟨U, hxU, h⟩ =>
     ⟨U, hxU, isKoszulRegularImmersion_of_isRegularImmersion _ h⟩
   tfae_have 10 → 11 := fun ⟨U, hxU, h⟩ =>

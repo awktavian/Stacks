@@ -39,7 +39,7 @@ variable {s : RelativeProjSituation.{u, u}} {Z : AlgebraicSpaces s.site s.base s
 point is locally of finite presentation.** -/
 theorem locallyOfFinitePresentation_chartClosedSubscheme
     (hfp : IsLocallyOfFinitePresentation s.site s.base s.containsBase i.hom)
-    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
+    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
     (hfE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme s.site s.base s.containsBase))) f) :
@@ -50,15 +50,15 @@ theorem locallyOfFinitePresentation_chartClosedSubscheme
         (BigFppfOver.toScheme s.site s.base s.containsBase))
   have hgE := hst.of_isPullback (s.relativeProjPoints.isPullback T f).flip hfE
   let Z₁ := closedSubspaceOfIsClosedImmersion _ _ _ i hi
-  let R := Z₁.property.2.rep
+  let R := Z₁.2.2.rep
   have : Mono i.hom := mono_of_isClosedImmersion _ _ _ i.hom hi
-  let e : (Subfunctor.range i.hom).toFunctor ≅ Z.obj := (asIso (Subfunctor.toRange i.hom)).symm
-  let a : yoneda.obj (R.pullback g) ⟶ Z.obj := R.fst g ≫ e.hom
+  let e : (Subfunctor.range i.hom).toFunctor ≅ Z.1 := (asIso (Subfunctor.toRange i.hom)).symm
+  let a : yoneda.obj (R.pullback g) ⟶ Z.1 := R.fst g ≫ e.hom
   have hsq : IsPullback a (yoneda.map (R.snd g)) i.hom g := by
     refine IsPullback.of_iso (R.isPullback g) (Iso.refl _) e (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
     · simp [a]
     · simp
-    · change Z₁.val.ι ≫ 𝟙 _ = e.hom ≫ i.hom
+    · show Z₁.1.ι ≫ 𝟙 _ = e.hom ≫ i.hom
       rw [Category.comp_id]
       exact ((asIso (Subfunctor.toRange i.hom)).eq_inv_comp).2 (Subfunctor.toRange_ι i.hom)
     · exact (Category.comp_id _).trans (Category.id_comp _).symm

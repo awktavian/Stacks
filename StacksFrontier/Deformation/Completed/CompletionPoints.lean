@@ -48,7 +48,7 @@ theorem toCompletionObject_apply (x : R) :
 theorem completionObject_residue (x : R) :
     (completionObjectOfSurjection q hq hfg).residueEquiv
         (residue _ (toCompletionObject q hq hfg x)) = q x := by
-  change AdicCompletion.kerProj hq (algebraMap R (AdicCompletion (RingHom.ker q.toRingHom) R) x) =
+  show AdicCompletion.kerProj hq (algebraMap R (AdicCompletion (RingHom.ker q.toRingHom) R) x) =
     q x
   exact AdicCompletion.kerProj_of hq x
 
@@ -104,7 +104,7 @@ theorem extendToCompletion_algebraMap {D : Type u} [CommRing D] [Algebra Λ D]
     intro n
     rw [← AlgHom.comp_assoc, IsAdicComplete.mkₐ_comp_liftAlgHom]
     refine AlgHom.ext fun y => ?_
-    change Ideal.quotientMap (J ^ n) f.toRingHom
+    show Ideal.quotientMap (J ^ n) f.toRingHom
       (Ideal.map_le_iff_le_comap.mp (map_pow_le_pow_of_map_le hIJ n))
       (AdicCompletion.evalₐ (RingHom.ker q.toRingHom) n
         (AdicCompletion.of (RingHom.ker q.toRingHom) R y)) = _
@@ -155,7 +155,7 @@ theorem map_ker_le_maximalIdeal (A : ArtinianLocalAlgCat.{u, u, u} Λ k) (f : R 
     (RingHom.ker q.toRingHom).map f.toRingHom ≤ maximalIdeal A := by
   rw [Ideal.map_le_iff_le_comap]
   intro x hx
-  change f x ∈ maximalIdeal A
+  show f x ∈ maximalIdeal A
   rw [← residue_eq_zero_iff]
   apply A.residueEquiv.injective
   rw [hf, map_zero]
@@ -183,11 +183,10 @@ noncomputable def completionPointsEquiv (A : ArtinianLocalAlgCat.{u, u, u} Λ k)
       (β.residue_comm (toCompletionObject q hq hfg x)).trans (completionObject_residue q hq hfg x)⟩
     invFun := fun f =>
         have hres : ∀ a : AdicCompletion (RingHom.ker q.toRingHom) R,
-            A.residueEquiv (residue A (extendToCompletion q (maximalIdeal A) f.val
-              (map_ker_le_maximalIdeal q A f.val f.property) a)) =
+            A.residueEquiv (residue A (extendToCompletion q (maximalIdeal A) f.1
+              (map_ker_le_maximalIdeal q A f.1 f.2) a)) =
               (completionObjectOfSurjection q hq hfg).residueEquiv (residue _ a) := by
-          let ext := extendToCompletion q (maximalIdeal A) f.val (map_ker_le_maximalIdeal q A f.val
-              f.property)
+          let ext := extendToCompletion q (maximalIdeal A) f.1 (map_ker_le_maximalIdeal q A f.1 f.2)
           let g₁ : AdicCompletion (RingHom.ker q.toRingHom) R →ₐ[Λ] k :=
             A.residueEquiv.toAlgHom.comp ((IsScalarTower.toAlgHom Λ A (ResidueField A)).comp ext)
           let g₂ : AdicCompletion (RingHom.ker q.toRingHom) R →ₐ[Λ] k :=
@@ -196,7 +195,7 @@ noncomputable def completionPointsEquiv (A : ArtinianLocalAlgCat.{u, u, u} Λ k)
             intro x
             change A.residueEquiv (residue A (ext (algebraMap R _ x))) = q x
             rw [extendToCompletion_algebraMap]
-            exact f.property x
+            exact f.2 x
           have hg₂ : ∀ x : R, g₂ (algebraMap R _ x) = q x := by
             intro x
             exact (residueAlgHom_apply _ _).trans (completionObject_residue q hq hfg x)
@@ -215,12 +214,12 @@ noncomputable def completionPointsEquiv (A : ArtinianLocalAlgCat.{u, u, u} Λ k)
             (fun x => (hg₁ x).trans (hg₂ x).symm)
           intro a
           exact congrArg (fun g => g a) h
-        { hom := extendToCompletion (D := A) q (maximalIdeal A) f.val
-            (map_ker_le_maximalIdeal q A f.val f.property)
+        { hom := extendToCompletion (D := A) q (maximalIdeal A) f.1
+            (map_ker_le_maximalIdeal q A f.1 f.2)
           isLocal := by
             refine ⟨fun a ha => ?_⟩
-            have h1 : residue A (extendToCompletion q (maximalIdeal A) f.val
-                (map_ker_le_maximalIdeal q A f.val f.property) a) ≠ 0 := by
+            have h1 : residue A (extendToCompletion q (maximalIdeal A) f.1
+                (map_ker_le_maximalIdeal q A f.1 f.2) a) ≠ 0 := by
               rw [Ne, residue_eq_zero_iff]
               exact fun hm => (mem_maximalIdeal _).mp hm ha
             have h2 : residue (completionObjectOfSurjection q hq hfg) a ≠ 0 := by
@@ -243,14 +242,14 @@ noncomputable def completionPointsEquiv (A : ArtinianLocalAlgCat.{u, u, u} Λ k)
         (extendToCompletion_algebraMap (D := A) q (maximalIdeal A)
           (β.hom.comp (toCompletionObject q hq hfg)) (map_ker_le_maximalIdeal q A _ hβ))
     right_inv := fun f => Subtype.ext <| AlgHom.ext <|
-      extendToCompletion_algebraMap (D := A) q (maximalIdeal A) f.val
-        (map_ker_le_maximalIdeal q A f.val f.property) }
+      extendToCompletion_algebraMap (D := A) q (maximalIdeal A) f.1
+        (map_ker_le_maximalIdeal q A f.1 f.2) }
 
 /-- The bijection of `Deformation.completionPointsEquiv` is natural in the Artinian algebra. -/
 theorem completionPointsEquiv_naturality {A A' : ArtinianLocalAlgCat.{u, u, u} Λ k} (g : A ⟶ A')
     (β : completionObjectOfSurjection q hq hfg ⟶ artinianToComplete.obj A) :
-    ((completionPointsEquiv q hq hfg A') (β ≫ artinianToComplete.map g)).val =
-      g.hom.comp ((completionPointsEquiv q hq hfg A) β).val := rfl
+    ((completionPointsEquiv q hq hfg A') (β ≫ artinianToComplete.map g)).1 =
+      g.hom.comp ((completionPointsEquiv q hq hfg A) β).1 := rfl
 
 /-- **The completion has the dimension of the localization.** For a Noetherian `R`, the
 completion of `R` at the kernel of `q` has the Krull dimension of `R_𝔪`. -/
@@ -263,7 +262,7 @@ theorem ringKrullDim_completionObjectOfSurjection [IsNoetherianRing R] :
     RingHom.ker_isMaximal_of_surjective q.toRingHom hq
   obtain ⟨E, -⟩ := Stacks.MaximalLocalization.exists_adicCompletionAlgEquiv_localizationAtPrime
     (RingHom.ker q.toRingHom)
-  change ringKrullDim (AdicCompletion (RingHom.ker q.toRingHom) R) = _
+  show ringKrullDim (AdicCompletion (RingHom.ker q.toRingHom) R) = _
   rw [ringKrullDim_eq_of_ringEquiv E.toRingEquiv, Localization.AtPrime.map_eq_maximalIdeal]
   exact ringKrullDim_adicCompletion_maximalIdeal.symm
 

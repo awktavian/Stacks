@@ -328,7 +328,7 @@ theorem exists_cotangent_coordinates_of_isotropic
   set u : A := P * (x : A) + Q * (y : A) with hudef
   set w : A := R * (x : A) + S * (y : A) with hwdef
   have hlin (P Q : A) : P * (x : A) + Q * (y : A) ∈ maximalIdeal A :=
-    Ideal.add_mem _ (Ideal.mul_mem_left _ _ x.property) (Ideal.mul_mem_left _ _ y.property)
+    Ideal.add_mem _ (Ideal.mul_mem_left _ _ x.2) (Ideal.mul_mem_left _ _ y.2)
   have hum : u ∈ maximalIdeal A := hlin P Q
   have hwm : w ∈ maximalIdeal A := hlin R S
   have hc1 : a - P * R ∈ maximalIdeal A := by
@@ -342,7 +342,7 @@ theorem exists_cotangent_coordinates_of_isotropic
     rw [map_sub, map_mul, hQ, hS, hβδ, sub_self]
   have hmul : u * w ∈ (maximalIdeal A) ^ 3 := by
     have h := nodalQuadratic_coeff_change_mod_cube (maximalIdeal A) (x : A) (y : A)
-      a b c (P * R) (P * S + Q * R) (Q * S) x.property y.property hc1 hc2 hc3 hrel
+      a b c (P * R) (P * S + Q * R) (Q * S) x.2 y.2 hc1 hc2 hc3 hrel
     have heq : P * R * (x : A) ^ 2 + (P * S + Q * R) * (x : A) * (y : A) +
         Q * S * (y : A) ^ 2 = u * w := by
       rw [hudef, hwdef]
@@ -401,10 +401,10 @@ theorem nonempty_quadraticAlgebra_algEquiv_prod_of_cotangent_coordinates
     LinearEquiv.transvection (f := e.coord ⟨1⟩) (v := -e ⟨0⟩) (by simp)
   let e' := e.map t
   have hx' : e' ⟨0⟩ = (maximalIdeal A).toCotangent x := by
-    change t (e ⟨0⟩) = _
+    show t (e ⟨0⟩) = _
     simpa [t, LinearMap.transvection.apply] using hx
   have hy' : e' ⟨1⟩ = (maximalIdeal A).toCotangent (y - x) := by
-    change t (e ⟨1⟩) = _
+    show t (e ⟨1⟩) = _
     rw [map_sub, ← hx, ← hy]
     simp [t, LinearMap.transvection.apply, sub_eq_add_neg]
   have ha : residue A (1 : A) ≠ 0 := by simp

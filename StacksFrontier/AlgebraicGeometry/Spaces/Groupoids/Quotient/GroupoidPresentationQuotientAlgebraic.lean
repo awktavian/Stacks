@@ -150,7 +150,7 @@ private theorem isPullback_of_evaluation_fullyFaithful
       apply Subtype.ext
       rw [f.evaluation_map_arrow T m, f.evaluation_map_arrow T n]
       simpa only [m, n, Equiv.apply_symm_apply] using hab.1
-    have := congrArg (fun k => (G.evaluationArrowEquiv T x y k).val) ((hf T).map_injective hmn)
+    have := congrArg (fun k => (G.evaluationArrowEquiv T x y k).1) ((hf T).map_injective hmn)
     simpa [m, n] using this
   · intro a p hap
     let x := (prod.fst : G.objects ⨯ G.objects ⟶ G.objects).app T p
@@ -170,17 +170,17 @@ private theorem isPullback_of_evaluation_fullyFaithful
     let m := (H.evaluationArrowEquiv T ((f.evaluation T).obj x)
       ((f.evaluation T).obj y)).symm ⟨a, hs, ht⟩
     let n := (hf T).preimage m
-    let b := (G.evaluationArrowEquiv T x y n).val
+    let b := (G.evaluationArrowEquiv T x y n).1
     refine ⟨b, ?_, ?_⟩
-    · have he := congrArg (fun k => (H.evaluationArrowEquiv T _ _ k).val)
+    · have he := congrArg (fun k => (H.evaluationArrowEquiv T _ _ k).1)
         ((hf T).map_preimage m)
       rw [f.evaluation_map_arrow] at he
       simpa only [b, n, m, Equiv.apply_symm_apply] using he
     · apply prod_app_ext
       · simpa only [← NatTrans.comp_app_apply, prod.lift_fst] using
-          (G.evaluationArrowEquiv T x y n).property.1
+          (G.evaluationArrowEquiv T x y n).2.1
       · simpa only [← NatTrans.comp_app_apply, prod.lift_snd] using
-          (G.evaluationArrowEquiv T x y n).property.2
+          (G.evaluationArrowEquiv T x y n).2.2
 
 /-- Local surjectivity of a composite out of a fibre product is unaffected by precomposing the
 first leg of the cospan with an isomorphism: the two fibre products are canonically isomorphic

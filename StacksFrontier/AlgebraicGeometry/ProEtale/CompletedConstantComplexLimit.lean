@@ -44,14 +44,6 @@ in the proof of Stacks 09C6.
 * [Stacks Project, Tag 09C6](https://stacks.math.columbia.edu/tag/09C6)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.RingedSite.moduleHasSheafify
-  AlgebraicGeometry.RingedSite.moduleWEqualsLocallyBijective
-
-attribute [local instance]
-  AlgebraicGeometry.ProEtale.completedConstantCoefficientSheafFunctor_additive
-attribute [local instance] AlgebraicGeometry.ProEtale.constantSheafOverCoefficients_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -175,11 +167,9 @@ def adicQuotientConstantTower :
     simp
 
 /-- Each functor `M ↦ \underline{M/IⁿM}` of the tower is additive. -/
-theorem adicQuotientConstantTower_obj_additive (n : ℕᵒᵖ) :
+instance adicQuotientConstantTower_obj_additive (n : ℕᵒᵖ) :
     ((adicQuotientConstantTower.{u, w} X Λ I).obj n).Additive :=
   inferInstanceAs ((_ ⋙ _) ⋙ constantSheafOverCoefficients.{u, max (u + 1) w, w} X Λ).Additive
-
-attribute [local instance] AlgebraicGeometry.ProEtale.adicQuotientConstantTower_obj_additive
 
 /-- The reductions `\underline{M}^∧ ⟶ \underline{M/IⁿM}` of the completed constant sheaf of a
 `Λ`-module, as a cone over the tower of functors `M ↦ \underline{M/IⁿM}`. -/
@@ -210,12 +200,9 @@ def completedConstantCoefficientSheafCone : Cone (adicQuotientConstantTower.{u, 
         exact (limit.w _ f).symm }
 
 /-- The completed constant sheaf functor `M ↦ \underline{M}^∧` is additive. -/
-theorem completedConstantCoefficientSheafCone_pt_additive :
+instance completedConstantCoefficientSheafCone_pt_additive :
     (completedConstantCoefficientSheafCone.{u, w} X Λ I).pt.Additive :=
   inferInstanceAs (completedConstantCoefficientSheafFunctor.{u, max (u + 1) w, w} X Λ I).Additive
-
-attribute [local instance]
-  AlgebraicGeometry.ProEtale.completedConstantCoefficientSheafCone_pt_additive
 
 /-- The completed constant sheaf of a module is the limit of the constant sheaves of its adic
 quotients, read over the constant coefficient ring sheaf, objectwise. -/
@@ -246,7 +233,7 @@ theorem epi_adicQuotientConstantComplexTower_map_f
   have : (constantSheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) w} Λ)).IsLeftAdjoint :=
     (constantSheafAdj (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) w} Λ)
       Scheme.ProEt.isTerminal_mk_id).isLeftAdjoint
-  change Epi ((moduleSheafOverConstantCoefficientsFunctor.{u, max (u + 1) w, w} X Λ).map
+  show Epi ((moduleSheafOverConstantCoefficientsFunctor.{u, max (u + 1) w, w} X Λ).map
     ((constantSheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) w} Λ)).map
       ((adicQuotientModuleSystem Λ I (N.X i)).map (homOfLE (Nat.le_succ n)).op)))
   have h₁ := (constantSheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) w} Λ)).map_epi

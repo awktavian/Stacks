@@ -49,21 +49,21 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  [IsNoetherian X.1] [Fact ℓ.Prime]
 
 /-- **Isogenous ℓ-adic sheaves have the same characteristic polynomials on rational stalks**: an
 isogeny `φ`, `ψ` (with `φ ≫ ψ` and `ψ ≫ φ` multiplication by `ℓᴺ`) induces an isomorphism of
 rational stalks conjugating the actions of every endomorphism of the geometric point. -/
 theorem LAdicSheaf.charpoly_rationalStalkEnd_of_isogeny {F G : LAdicSheaf B X ℓ} (φ : F ⟶ G)
     (ψ : G ⟶ F) (N : ℕ) (h₁ : φ ≫ ψ = (ℓ ^ N) • 𝟙 F) (h₂ : ψ ≫ φ = (ℓ ^ N) • 𝟙 G)
-    {s : GeometricPoint X.obj} (a : GeometricPoint.Hom s s) :
+    {s : GeometricPoint X.1} (a : GeometricPoint.Hom s s) :
     (LAdicSheaf.rationalStalkEnd B X ℓ F a).charpoly =
       (LAdicSheaf.rationalStalkEnd B X ℓ G a).charpoly := by
   have hc : ((ℓ ^ N : ℕ) : ℚ_[ℓ]) ≠ 0 :=
@@ -76,7 +76,7 @@ theorem LAdicSheaf.charpoly_rationalStalkEnd_of_isogeny {F G : LAdicSheaf B X �
     rw [← LAdicSheaf.rationalStalkMap_nsmul_id, ← h]
     simp only [LAdicSheaf.rationalStalkMap, LAdicSheaf.stalkMap_comp, LinearMap.baseChange_comp]
   let e : LAdicSheaf.rationalStalkLeft B X ℓ F s ≃ₗ[ℚ_[ℓ]] LAdicSheaf.rationalStalkLeft B X ℓ G s :=
-    LinearEquiv.ofLinearMap (LAdicSheaf.rationalStalkMap φ s)
+    LinearEquiv.ofLinear (LAdicSheaf.rationalStalkMap φ s)
       (((ℓ ^ N : ℕ) : ℚ_[ℓ])⁻¹ • LAdicSheaf.rationalStalkMap ψ s)
       (by rw [LinearMap.comp_smul, hcomp ψ φ h₂, smul_smul, inv_mul_cancel₀ hc, one_smul])
       (by rw [LinearMap.smul_comp, hcomp φ ψ h₁, smul_smul, inv_mul_cancel₀ hc, one_smul])
@@ -86,24 +86,21 @@ theorem LAdicSheaf.charpoly_rationalStalkEnd_of_isogeny {F G : LAdicSheaf B X �
     apply LinearMap.ext
     intro x
     obtain ⟨y, rfl⟩ := e.surjective x
-    change LAdicSheaf.rationalStalkEnd B X ℓ G a (LAdicSheaf.rationalStalkMap φ s y) =
+    show LAdicSheaf.rationalStalkEnd B X ℓ G a (LAdicSheaf.rationalStalkMap φ s y) =
       e (LAdicSheaf.rationalStalkEnd B X ℓ F a (e.symm (e y)))
     rw [LinearEquiv.symm_apply_apply]
     exact LinearMap.congr_fun (LAdicSheaf.rationalStalkEnd_comp_rationalStalkMap φ a) y
   rw [hconj, LinearEquiv.charpoly_conj]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
-namespace LAdicSheaf
-
-omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **Isogenous ℓ-adic sheaves have the same Frobenius weights on `Hⁱ_c(X_k̄, - ⊗ ℚ_ℓ)`**: the
 isomorphism of rational cohomology induced by the isogeny intertwines the geometric Frobenius
 endomorphisms, so their characteristic polynomials agree. -/
-theorem isCharpolyNormMixedOfWeightLE_rationalGeometricCompactlySupportedFrobenius_iff_of_isogeny
+theorem LAdicSheaf.isCharpolyNormMixedOfWeightLE_rationalGeometricCompactlySupportedFrobenius_iff_of_isogeny
     {F G : LAdicSheaf B X ℓ} (φ : F ⟶ G) (ψ : G ⟶ F) (N : ℕ) (h₁ : φ ≫ ψ = (ℓ ^ N) • 𝟙 F)
     (h₂ : ψ ≫ φ = (ℓ ^ N) • 𝟙 G) (i : ℤ)
     [FiniteDimensional ℚ_[ℓ]
@@ -139,8 +136,6 @@ theorem isCharpolyNormMixedOfWeightLE_rationalGeometricCompactlySupportedFrobeni
     rw [hconj, LinearEquiv.charpoly_conj]
   simp only [IsCharpolyNormMixedOfWeightLE, hpoly]
 
-end LAdicSheaf
-
 end Isogeny
 
 section Curve
@@ -149,12 +144,12 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   {k : Type u} [Field k] [Fintype k] {kbar : Type u} [Field kbar] [Algebra k kbar]
   {p q : ℕ} [Fact p.Prime] [CharP k p] {hcard : Fintype.card k = p ^ q} {ι : ℚ_[ℓ] →+* ℂ}
@@ -163,8 +158,8 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ} [Fact ℓ.Prime]
 characteristic polynomials on `Hⁱ_c` do not depend on the compactification (Tag 0F7I for curves,
 `LAdicSheaf.charpoly_rationalGeometricCompactlySupportedFrobenius_eq_of_isCurve`), given the finite
 dimensionality of the cohomology. -/
-theorem LAdicSheaf.satisfiesWeightBound_of_isCurve (U : B.Scheme) [IsNoetherian U.obj]
-    [ConnectedSpace U.obj] (f : U.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
+theorem LAdicSheaf.satisfiesWeightBound_of_isCurve (U : B.Scheme) [IsNoetherian U.1]
+    [ConnectedSpace U.1] (f : U.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
     [IsSeparated f] [IsCurve k f] [Smooth f] (j₀ : CompactificationOf (Over.mk f))
     (hfin : LAdicSheaf.HasFiniteCompactSupportCohomology B ℓ kbar U f)
     (h₀ : ∀ (F : LAdicSheaf.{u, u + 1} B U ℓ) (w : ℤ), F.IsLisse →
@@ -192,10 +187,10 @@ sheaf `ℱ_ρ` of a continuous representation
 (`Stacks.EtaleCohomology.LAdicSheaf.exists_representationSheaf_isogeny_of_isLisse`), with the same
 Frobenius characteristic polynomials at closed points and on `Hⁱ_c`. -/
 theorem LAdicSheaf.satisfiesWeightBound_of_forall_representationSheaf
-    (U : B.Scheme) [IsNoetherian U.obj] [ConnectedSpace U.obj] (f : U.obj ⟶ Spec (.of k))
-    [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] (x : GeometricPoint U.obj)
+    (U : B.Scheme) [IsNoetherian U.1] [ConnectedSpace U.1] (f : U.1 ⟶ Spec (.of k))
+    [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] (x : GeometricPoint U.1)
     (hU : ∀ (j : CompactificationOf (Over.mk f)) {r : ℕ}
-      (ρ : EtaleFundamentalGroup U.obj x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ) (w : ℤ),
+      (ρ : EtaleFundamentalGroup U.1 x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ) (w : ℤ),
       Stacks.EtaleCohomology.IsPointwiseMixedOfWeightLE f x (p ^ q) ι w ρ →
       Stacks.EtaleCohomology.IsIotaRealizable f x ι ρ →
       ∀ (i : ℤ) [FiniteDimensional ℚ_[ℓ]
@@ -214,17 +209,16 @@ theorem LAdicSheaf.satisfiesWeightBound_of_forall_representationSheaf
     LAdicSheaf.exists_representationSheaf_isogeny_of_isLisse ℓ (B := B) (X := U) (x := x)
       (F := F') hF'l
   have hcp : ∀ (G : LAdicSheaf.{u, u + 1} B U ℓ) {s : ℕ}
-      (σ : EtaleFundamentalGroup U.obj x →* GL (Fin s) ℚ_[ℓ]) (hσ : Continuous σ)
+      (σ : EtaleFundamentalGroup U.1 x →* GL (Fin s) ℚ_[ℓ]) (hσ : Continuous σ)
       (α : G ⟶ LAdicSheaf.representationSheaf B U x σ hσ)
       (β : LAdicSheaf.representationSheaf B U x σ hσ ⟶ G) (M : ℕ)
-      (_ : α ≫ β = (ℓ ^ M) • 𝟙 _) (_ : β ≫ α = (ℓ ^ M) • 𝟙 _) (y : closedPoints U.obj),
-      (LAdicSheaf.rationalStalkFrobenius B U ℓ G y.val
-          (finite_residueField f y.val y.property)).charpoly =
+      (_ : α ≫ β = (ℓ ^ M) • 𝟙 _) (_ : β ≫ α = (ℓ ^ M) • 𝟙 _) (y : closedPoints U.1),
+      (LAdicSheaf.rationalStalkFrobenius B U ℓ G y.1 (finite_residueField f y.1 y.2)).charpoly =
         (σ (geometricFrobeniusFamily f x y)).val.charpoly := by
     intro G s σ hσ α β M hαβ hβα y
-    have := finite_residueField f y.val y.property
+    have := finite_residueField f y.1 y.2
     exact (LAdicSheaf.charpoly_rationalStalkEnd_of_isogeny B U ℓ α β M hαβ hβα
-      (frobeniusPointHom U.obj y.val)).trans
+      (frobeniusPointHom U.1 y.1)).trans
       (charpoly_rationalStalkFrobenius_representationSheaf_eq B U x f σ hσ y)
   -- `ρ` is pointwise mixed and realizable
   have hmρ : Stacks.EtaleCohomology.IsPointwiseMixedOfWeightLE f x (p ^ q) ι w ρ := fun y z hz =>
@@ -232,8 +226,8 @@ theorem LAdicSheaf.satisfiesWeightBound_of_forall_representationSheaf
   have hrρ : Stacks.EtaleCohomology.IsIotaRealizable f x ι ρ := by
     refine ⟨r', ρ', hρ', fun y n => ?_⟩
     have h := (coeff_charpoly_mul_mem_range_ofReal_iff ι
-      (LAdicSheaf.rationalStalkFrobenius B U ℓ F y.val (finite_residueField f y.val y.property))
-      (LAdicSheaf.rationalStalkFrobenius B U ℓ F' y.val (finite_residueField f y.val y.property))).2
+      (LAdicSheaf.rationalStalkFrobenius B U ℓ F y.1 (finite_residueField f y.1 y.2))
+      (LAdicSheaf.rationalStalkFrobenius B U ℓ F' y.1 (finite_residueField f y.1 y.2))).2
       (fun m hm => hF'tr y m hm) n
     rwa [hcp F ρ hρ φ ψ N h₁ h₂ y, hcp F' ρ' hρ' φ' ψ' N' h₁' h₂' y] at h
   -- the weight bound for `ℱ_ρ`, transported along the isogeny
@@ -259,11 +253,11 @@ a lisse `F`, pointwise `ι`-mixed and `ι`-realizable with witness `F'`, is isog
 are those of `ρ(F_y)`, `ρ'(F_y)`, so `ρ` is pointwise mixed and realizable with witness `ρ'`, and
 the weights of `Hⁱ_c(U_k̄, F)` are those of `Hⁱ_c(U_k̄, ℱ_ρ)`. -/
 theorem LAdicSheaf.satisfiesWeightBound_of_weilIICurveBound (hcurve : WeilIICurveBound.{u})
-    (U : B.Scheme) [IsNoetherian U.obj] [ConnectedSpace U.obj] (f : U.obj ⟶ Spec (.of k))
+    (U : B.Scheme) [IsNoetherian U.1] [ConnectedSpace U.1] (f : U.1 ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
     [IsAlgClosure k kbar]
     [ConnectedSpace ↥(Limits.pullback f (Spec.map (CommRingCat.ofHom (algebraMap k kbar))))]
-    (hℓ : ℓ ≠ p) (x : GeometricPoint U.obj) :
+    (hℓ : ℓ ≠ p) (x : GeometricPoint U.1) :
     LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι U f :=
   LAdicSheaf.satisfiesWeightBound_of_forall_representationSheaf U f x
     fun j _ ρ hρ w hm hr i _ => hcurve B U ℓ k f j kbar p q hcard hℓ x ρ hρ ι w hm hr i

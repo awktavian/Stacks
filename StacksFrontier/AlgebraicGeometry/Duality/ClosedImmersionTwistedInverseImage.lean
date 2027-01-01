@@ -135,7 +135,7 @@ theorem isQuasicoherent_homology_derivedPushforward_of_isAffineHom {Z W : Scheme
     [IsAffineHom i] (K : quasiCoherentDerivedCategory Z) (n : ℤ) :
     ((DerivedCategory.homologyFunctor W.Modules n).obj
       ((derivedPushforward i).obj K.obj)).IsQuasicoherent :=
-  AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_isAffineHom i K.obj K.property n
+  AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_isAffineHom i K.obj K.2 n
 
 /-- **The restriction of `Ri_*` to `D_QCoh` for an affine morphism of schemes**, with no
 quasi-coherence hypothesis supplied: it is discharged by
@@ -225,9 +225,12 @@ the conclusion of [Stacks, Tag 0A9X], and the preservation of quasi-coherent coh
 
 What remains a parameter is `i^!` itself, the functor `a` together with the adjunction `adj`
 characterising it, exactly as in `Stacks.Duality.isDerivedSheafHomRightAdjoint_of_pseudoCoherent`
-([Stacks, Tag 0A9X]) and in `Stacks.Duality.sheafyTrace`. Its existence is [Stacks, Tag 0A9E]; a
-right adjoint being unique up to canonical isomorphism,
-the statement about an arbitrary one says the same thing as the statement about the one that tag
+([Stacks, Tag 0A9X]) and in `Stacks.Duality.sheafyTrace`. Its existence is [Stacks, Tag 0A9E],
+which is not proved unconditionally in this tree —
+`Stacks.Duality.DerivedPushforward.isLeftAdjoint_qcqsRestrictedDerivedPushforward` carries
+[Stacks, Tag 08DZ] at the locally small model and [Stacks, Tag 09IS]; a right adjoint being
+unique up to canonical isomorphism, the
+statement about an arbitrary one says the same thing as the statement about the one that tag
 produces.
 
 This declaration is not registered as [Stacks, Tag 0AA2]: the full statement, with `i^!`

@@ -65,7 +65,7 @@ theorem coeff_mem_of_minimal {d : ℕ} (y : Fin d → R) (hy : IsCotangentFamily
   by_contra hk
   have hu : IsUnit (c k) := by
     by_contra hu; exact hk ((mem_maximalIdeal _).mpr hu)
-  obtain ⟨d', rfl⟩ : ∃ d', d = d' + 1 := ⟨d - 1, by have := k.isLt; omega⟩
+  obtain ⟨d', rfl⟩ : ∃ d', d = d' + 1 := ⟨d - 1, by have := k.2; omega⟩
   set y' : Fin d' → R := y ∘ k.succAbove
   set K : Ideal R := Ideal.span (Set.range y') ⊔ maximalIdeal R ^ 2 ⊔
     Ideal.span {algebraMap ℤ_[ℓ] R ℓ}
@@ -121,8 +121,8 @@ theorem surjective_of_cotangentFamily [IsNoetherianRing R] [Module.Finite ℤ_[�
     exact hℓ
   have hmeq : m ≤ Ideal.span (Set.range y) ⊔ L := by
     have hfg : (m : Submodule R R).FG := (isNoetherianRing_iff_ideal_fg R).1 inferInstance m
-    refine Submodule.le_of_le_smul_of_le_jacobson hfg
-      (by rw [IsLocalRing.ringJacobson_eq_maximalIdeal]) ?_
+    refine Submodule.le_of_le_smul_of_le_jacobson_bot hfg
+      (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]) ?_
     refine hy.2.trans (sup_le (sup_le (le_sup_left.trans le_sup_left) ?_)
       (le_sup_right.trans le_sup_left))
     rw [pow_two, Ideal.smul_eq_mul]
@@ -200,14 +200,14 @@ theorem surjective_of_cotangentFamily [IsNoetherianRing R] [Module.Finite ℤ_[�
   have : Nontrivial (R ⧸ L) := Ideal.Quotient.nontrivial_iff.mpr (ne_top_of_le_ne_top
     (IsLocalRing.maximalIdeal.isMaximal R).ne_top hLm)
   have : IsLocalRing (R ⧸ L) := IsLocalRing.of_surjective' _ Ideal.Quotient.mk_surjective
-  obtain ⟨N, hN⟩ := IsArtinianRing.isNilpotent_jacobson (R ⧸ L)
+  obtain ⟨N, hN⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := R ⧸ L)
   have hmN : m ^ N ≤ L := by
     intro x hx
     rw [← Ideal.Quotient.eq_zero_iff_mem]
-    have hmap : (m ^ N).map (Ideal.Quotient.mk L) ≤ Ring.jacobson (R ⧸ L) ^ N := by
+    have hmap : (m ^ N).map (Ideal.Quotient.mk L) ≤ (Ideal.jacobson (⊥ : Ideal (R ⧸ L))) ^ N := by
       rw [Ideal.map_pow]
       refine Ideal.pow_right_mono ?_ N
-      rw [IsLocalRing.ringJacobson_eq_maximalIdeal,
+      rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top,
         ← IsLocalRing.map_maximalIdeal_of_surjective _ Ideal.Quotient.mk_surjective]
     have := hmap (Ideal.mem_map_of_mem _ hx)
     rw [hN, Ideal.zero_eq_bot, Ideal.mem_bot] at this
@@ -218,8 +218,8 @@ theorem surjective_of_cotangentFamily [IsNoetherianRing R] [Module.Finite ℤ_[�
       zero_mem' := S.zero_mem
       smul_mem' := fun c x hx => by rw [Algebra.smul_def]; exact S.mul_mem (hcS c) hx }
   have htop : (⊤ : Submodule ℤ_[ℓ] R) ≤ S' := by
-    refine Submodule.le_of_le_smul_of_le_jacobson (Module.Finite.fg_top)
-      (by rw [IsLocalRing.ringJacobson_eq_maximalIdeal]) ?_
+    refine Submodule.le_of_le_smul_of_le_jacobson_bot (Module.Finite.fg_top)
+      (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]) ?_
     intro a _
     obtain ⟨s, hs, has⟩ := hdense N a
     have h1 : a - s ∈ (maximalIdeal ℤ_[ℓ]) • (⊤ : Submodule ℤ_[ℓ] R) := by
@@ -249,7 +249,7 @@ theorem ker_le_of_minimal {d : ℕ} (y : Fin d → R) (hy : IsCotangentFamily (�
     IsLocalRing.eq_maximalIdeal (Ideal.comap_isMaximal_of_surjective F hF)
   have hmP : mP = Ideal.span {MvPowerSeries.C (ℓ : ℤ_[ℓ])} ⊔
       Ideal.span (Set.range (MvPowerSeries.X : Fin d → P)) := by
-    change maximalIdeal (MvPowerSeries (Fin d) ℤ_[ℓ]) = _
+    show maximalIdeal (MvPowerSeries (Fin d) ℤ_[ℓ]) = _
     rw [maximalIdeal_mvPowerSeries, PadicInt.maximalIdeal_eq_span_p, Ideal.map_span,
       Set.image_singleton]
   have hFm : ∀ q ∈ mP, F q ∈ maximalIdeal R := fun q hq => by
@@ -331,7 +331,7 @@ theorem exists_minimal_generators {P : Type*} [CommRing P] [IsLocalRing P] (J : 
   by_contra hk
   have hu : IsUnit (p k) := by
     by_contra hu; exact hk ((mem_maximalIdeal _).mpr hu)
-  obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by have := k.isLt; omega⟩
+  obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by have := k.2; omega⟩
   have := hmin r' ⟨f ∘ k.succAbove, (span_succAbove_eq_of_isUnit f p hp k hu).trans hf⟩
   omega
 

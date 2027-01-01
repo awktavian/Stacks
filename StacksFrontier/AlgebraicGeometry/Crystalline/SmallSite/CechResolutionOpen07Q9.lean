@@ -57,16 +57,6 @@ Everything below lives in the namespace `Crystalline.GlobalCrystallineSituation.
 * [Stacks Project, Tag 0133](https://stacks.math.columbia.edu/tag/0133)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicTopology Opposite Simplicial
@@ -286,7 +276,7 @@ theorem cosimplicialDoubleComplexRowIso_inv_f_comp
     (HomologicalComplex.eval AddCommGrpCat.{u + 1} (ComplexShape.up ℤ) ((0 : ℕ) : ℤ))
     (cosimplicialDoubleComplexInner K') (cosimplicialRowInnerIso K' 0).inv
     ComplexShape.embeddingUpNat (ComplexShape.embeddingUpNat_f a)
-  change (HomologicalComplex.extendMap (cosimplicialRowInnerIso K' 0).inv
+  show (HomologicalComplex.extendMap (cosimplicialRowInnerIso K' 0).inv
       ComplexShape.embeddingUpNat ≫ (cosimplicialRowOuterIso K' 0).hom).f (a : ℤ) ≫
       ((cosimplicialDoubleComplexColumnIso K' a).hom.f ((0 : ℕ) : ℤ) ≫
         (((alternatingCofaceMapComplex AddCommGrpCat.{u + 1}).obj (K'.X a)).extendXIso
@@ -329,7 +319,7 @@ theorem openRowAugmentation_f_comp (hT : IsOpenProCovering S W T)
   have h1 := HomologicalComplex.extendMap_f (openAugmentationNat hT K)
     ComplexShape.embeddingUpNat (ComplexShape.embeddingUpNat_f a)
   have h2 := cosimplicialDoubleComplexRowIso_inv_f_comp (T := T) K a
-  change (HomologicalComplex.extendMap (openAugmentationNat hT K) ComplexShape.embeddingUpNat).f
+  show (HomologicalComplex.extendMap (openAugmentationNat hT K) ComplexShape.embeddingUpNat).f
       (a : ℤ) ≫ ((cosimplicialDoubleComplexRowIso ((cechCosimplicialComplex T).obj K) 0).inv.f
         (a : ℤ) ≫ (cechDoubleComplexXXIso T K 0 a).hom) = _
   rw [h2, h1]
@@ -442,7 +432,7 @@ theorem cechAugmentationOpen_f (hT : IsOpenProCovering S W T)
     (cechAugmentationOpen hT K).f (a : ℤ) =
       (openRowAugmentation hT K).f (a : ℤ) ≫
         ((cechDoubleComplex T).obj K).ιTotal (ComplexShape.up ℤ) 0 a a (by simp) := by
-  change (openRowAugmentation hT K).f (a : ℤ) ≫
+  show (openRowAugmentation hT K).f (a : ℤ) ≫
       ((cechDoubleComplex T).obj K).flip.ιTotal (ComplexShape.up ℤ) a 0 a (by simp) ≫
         (((cechDoubleComplex T).obj K).totalFlipIso (ComplexShape.up ℤ)).hom.f a = _
   rw [HomologicalComplex₂.ιTotal_totalFlipIso_f_hom]
@@ -500,7 +490,7 @@ theorem cechAugmentationOpen_naturality (hT : IsOpenProCovering S W T)
       rowZeroMap (StacksDraft.TotalComplexQuasiIso.flipHom ((cechDoubleComplex T).map φ)) =
         HomologicalComplex.extendMap (openSectionsComplexMap W φ) ComplexShape.embeddingUpNat ≫
           openRowAugmentation hT L := by
-    change (HomologicalComplex.extendMap (openAugmentationNat hT K) ComplexShape.embeddingUpNat ≫
+    show (HomologicalComplex.extendMap (openAugmentationNat hT K) ComplexShape.embeddingUpNat ≫
         (cosimplicialDoubleComplexRowIso ((cechCosimplicialComplex T).obj K) 0).inv) ≫
       (StacksDraft.TotalRowComparison.flipMap
         (cosimplicialDoubleComplexFunctor.map ((cechCosimplicialComplex T).map φ))).f

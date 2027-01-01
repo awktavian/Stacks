@@ -36,10 +36,6 @@ bounded fibre dimension.
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -90,7 +86,7 @@ theorem isZero_rightDerived_etaleModuleDirectImage_of_abelian (Λ : Type r) [Com
     intro U x
     obtain ⟨n, hn, hn1⟩ := hΛ 1
     refine ⟨⊤, (S.smallEtaleTopology).top_mem U, fun V f _ ↦ ⟨n, hn, ?_⟩⟩
-    change n • (F.obj.map f.op x : F.obj.obj (Opposite.op V)) = 0
+    show n • (F.obj.map f.op x : F.obj.obj (Opposite.op V)) = 0
     rw [← Nat.cast_smul_eq_nsmul Λ, ← mul_one (n : Λ), hn1, zero_smul]
   have hac : ∀ I : EtaleModules.{u, r} Λ S, Injective I →
       (etaleAbelianDirectImage.{u, r} p).rightAcyclic

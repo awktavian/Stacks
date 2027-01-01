@@ -61,15 +61,6 @@ indexed by types of that universe.
 * [Stacks Project, Lemma 24.26.8 (Tag 0FT9)](https://stacks.math.columbia.edu/tag/0FT9)
 -/
 
-attribute [local instance] SheafOfModules.DifferentialGradedModule.chaoticHomotopyHasShift
-attribute [local instance] SheafOfModules.DifferentialGradedModule.chaoticHomotopyPretriangulated
-attribute [local instance]
-  SheafOfModules.DifferentialGradedModule.chaoticHomotopyShiftFunctorAdditive
-attribute [local instance]
-  SheafOfModules.DifferentialGradedModule.chaoticQuasiIsomorphismsHasLeftCalculusOfFractions
-attribute [local instance]
-  SheafOfModules.DifferentialGradedModule.chaoticQuasiIsomorphismsIsCompatibleWithTriangulation
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated ZeroObject
@@ -147,20 +138,18 @@ theorem transposeLocus_derivedRestrictionMap_isTriangulated {U V : Cᵒᵖ} (a :
       shiftSquare_derivedRestrictionMap A a (derivedCategoryModule A X)⟩
 
 /-- **`QC(A, d)` is strictly full**: it is closed under isomorphisms. -/
-theorem qc_isClosedUnderIsomorphisms : (QC A).IsClosedUnderIsomorphisms where
+instance qc_isClosedUnderIsomorphisms : (QC A).IsClosedUnderIsomorphisms where
   of_iso e h := (qc_iff_forall_transposeLocus A _).2 fun _ _ a ↦
     (transposeLocus (derivedRestrictionMap A a)).prop_of_iso e
       ((qc_iff_forall_transposeLocus A _).1 h a)
 
 /-- `QC(A, d)` is stable under retracts. -/
-theorem qc_isStableUnderRetracts : (QC A).IsStableUnderRetracts where
+instance qc_isStableUnderRetracts : (QC A).IsStableUnderRetracts where
   of_retract rt h := (qc_iff_forall_transposeLocus A _).2 fun _ _ a ↦
     (transposeLocus_iff_isIso _ (sectionBaseChangeAdj A a) _).2
       (isIso_app_of_retract _ rt
         ((transposeLocus_iff_isIso _ (sectionBaseChangeAdj A a) _).1
           ((qc_iff_forall_transposeLocus A _).1 h a)))
-
-attribute [local instance] SheafOfModules.DifferentialGradedModule.Chaotic.qc_isStableUnderRetracts
 
 /-- **`QC(A, d)` is saturated**: it is closed under direct summands. -/
 theorem qc_isSaturated : (QC A).IsSaturated :=
@@ -188,8 +177,6 @@ end Chaotic
 
 end Chaotic
 
-attribute [local instance] SheafOfModules.DifferentialGradedModule.Chaotic.qc_isStableUnderRetracts
-
 /-! ### Direct sums -/
 
 section DirectSums
@@ -200,20 +187,17 @@ variable {C : Type u} [Category.{u} C] {O : Sheaf (⊥ : GrothendieckTopology C)
 
 /-- Taking sections over `U` carries a direct sum of differential graded `A`-modules to a direct
 sum of differential graded `A(U)`-modules. -/
-theorem sectionModuleFunctor_preservesColimit_discrete (U : Cᵒᵖ) {J : Type (max u v)}
+instance sectionModuleFunctor_preservesColimit_discrete (U : Cᵒᵖ) {J : Type (max u v)}
     (M : J → DifferentialGradedModule.{u, max u v, max u v} A) :
     PreservesColimit (Discrete.functor M) (sectionModuleFunctor A U) := by
   classical
   exact preservesColimit_of_preserves_colimit_cocone (coproductIsCoproduct M)
     ((isColimitMapCoconeCofanMkEquiv _ _ _).symm (isColimit_sectionModuleCofan M U))
 
-attribute [local instance]
-  SheafOfModules.DifferentialGradedModule.sectionModuleFunctor_preservesColimit_discrete
-
 /-- **Derived sections over an object of a chaotic site commute with direct sums**: a direct sum
 in `D(A, d)` is computed by a direct sum of modules (Tag 0FT9), whose sections are the direct sum
 of the sections, and the class functor of `D(A(U), d)` commutes with direct sums. -/
-theorem derivedSections_preservesColimitsOfShape_discrete (U : Cᵒᵖ) (J : Type (max u v)) :
+instance derivedSections_preservesColimitsOfShape_discrete (U : Cᵒᵖ) (J : Type (max u v)) :
     PreservesColimitsOfShape (Discrete J) (derivedSections A U) := by
   have hmod : ∀ M : J → DifferentialGradedModule.{u, max u v, max u v} A,
       PreservesColimit (Discrete.functor M ⋙ HomotopyCategory.quotient A ⋙ toDerivedCategory A)
@@ -238,13 +222,10 @@ theorem derivedSections_preservesColimitsOfShape_discrete (U : Cᵒᵖ) (J : Typ
       Discrete.functor (fun j ↦ derivedCategoryModule A (K.obj ⟨j⟩)) ⋙
         HomotopyCategory.quotient A ⋙ toDerivedCategory A ≅ K)
 
-attribute [local instance]
-  SheafOfModules.DifferentialGradedModule.derivedSections_preservesColimitsOfShape_discrete
-
 namespace Chaotic
 
 /-- **`QC(A, d)` is preserved by arbitrary direct sums.** -/
-theorem qc_isClosedUnderColimitsOfShape_discrete (J : Type (max u v)) :
+instance qc_isClosedUnderColimitsOfShape_discrete (J : Type (max u v)) :
     (QC A).IsClosedUnderColimitsOfShape (Discrete J) := by
   refine ObjectProperty.IsClosedUnderColimitsOfShape.mk' ?_
   rintro _ ⟨K, hK⟩
@@ -254,9 +235,6 @@ theorem qc_isClosedUnderColimitsOfShape_discrete (J : Type (max u v)) :
   exact isIso_app_colimit_of_preserves _ _ _ K fun j ↦
     (transposeLocus_iff_isIso _ (sectionBaseChangeAdj A a) _).1
       ((qc_iff_forall_transposeLocus A _).1 (hK j) a)
-
-attribute [local instance]
-  SheafOfModules.DifferentialGradedModule.Chaotic.qc_isClosedUnderColimitsOfShape_discrete
 
 /-- **Stacks 0GZA.** *Let `C` be a category, viewed as a site with the chaotic topology, let `O`
 be a sheaf of rings on `C` and let `(A, d)` be a sheaf of differential graded `O`-algebras. The

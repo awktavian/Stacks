@@ -97,7 +97,7 @@ theorem isZero_cechCohomology_succ_of_isCartesian
         (op (∏ᶜ (fun a ↦ Over.mk (P.family.f (i a)))).left)) := by
     intro n i
     have hY := Stacks.FlatObjectsSubsite.isFlatOver_of_isLimit_fan (ringFunctor T U) hT₀
-      (fun h hg ↦ flat_ringFunctor_of_isPullback P.W P.eW h hg) (n + 1)
+      (fun h hg ↦ flat_ringFunctor_of_isPullback P.W P.isAffine_W P.eW h hg) (n + 1)
       (fun a ↦ Over.mk (P.family.f (i a)))
       (fun a ↦ Stacks.FlatObjectsSubsite.isFlatOver_of_flat _
         (P.flat_ringFunctor_map_family_f (i a)) (Stacks.FlatObjectsSubsite.isFlatOver_self _ _))
@@ -156,9 +156,9 @@ theorem isZero_H'_of_isCartesian (H : SheafOfModules.{u + 1} (bigFppfRingSheaf T
   let B : Set (Over X) := {U | BigFppfSpaceOver.IsAffineSchemeOver T X U}
   have hProducts : ∀ {U : Over X}
       (E : {E : PreZeroHypercover.{u + 1} U // E.sieve₀ ∈ BigFppfSpaceOver.topology T X U}),
-      E ∈ {E | E ∈ affineFppfCoverings T X U ∧ U ∈ B} → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
-        HasProduct (fun a ↦ Over.mk (E.val.f (i a))) := fun E _ p i =>
-    Stacks.Sites.hasProduct_fibreProducts E.val (fun _ _ _ => inferInstance) p i
+      E ∈ {E | E ∈ affineFppfCoverings T X U ∧ U ∈ B} → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
+        HasProduct (fun a ↦ Over.mk (E.1.f (i a))) := fun E _ p i =>
+    Stacks.Sites.hasProduct_fibreProducts E.1 (fun _ _ _ => inferInstance) p i
   refine Stacks.CechSite.sheafCohomology_isZero_of_cechCohomology_isZero.{u + 1, u + 1, u + 1}
     (BigFppfSpaceOver.topology T X) B (fun U => {E | E ∈ affineFppfCoverings T X U ∧ U ∈ B})
     hProducts ?_ ?_ _ ?_ U hU p hp
@@ -172,7 +172,7 @@ theorem isZero_H'_of_isCartesian (H : SheafOfModules.{u + 1} (bigFppfRingSheaf T
   · rintro U E ⟨⟨hfin, ⟨P⟩⟩, hU⟩ p hp
     let := hProducts E ⟨⟨hfin, ⟨P⟩⟩, hU⟩
     obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
-    have : Finite E.val.I₀ := hfin
+    have : Finite E.1.I₀ := hfin
     exact P.isZero_cechCohomology_succ_of_isCartesian H
       (fun g hg ↦ hH U P.W P.isAffine_W P.eW g hg) q
 
@@ -300,13 +300,10 @@ theorem generate_hasGlobalPresentation_pullback_mem
     (hasGlobalPresentation_over_pullback F _ (hpres i))
 
 /-- The pullback `a_X^*` of sheaves of modules is additive. -/
-theorem fppfToSpacesEtale_pullbackTopos_additive :
+instance fppfToSpacesEtale_pullbackTopos_additive :
     (fppfToSpacesEtaleRingedSiteHom T X).toRingedToposSiteHom.pullbackTopos.Additive :=
   (fppfToSpacesEtaleRingedSiteHom T X).toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos
     |>.left_adjoint_additive
-
-attribute [local instance]
-  AlgebraicGeometry.BigFppfSpaceSite.fppfToSpacesEtale_pullbackTopos_additive
 
 attribute [local instance] hasExt_bigFppfSpaceOver in
 /-- For a complex `𝓕₁ ⟶ 𝓕₂ ⟶ 𝓕₃` of quasi-coherent `𝒪_X`-modules, the homology `𝓗_fppf` of

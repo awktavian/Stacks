@@ -57,6 +57,9 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  PresheafOfModules.presheaf SheafOfModules.toSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f : A}
@@ -81,7 +84,7 @@ theorem puncturedConeAlgebraSectionsRingEquiv_symm_of (m : ℤ) (d : ℕ) (hf : 
       (DirectSum.of (fun k : ℤ => ↥(puncturedGrading 𝒜 d hf k)) m y) =
       (y : HomogeneousLocalization.Away (grading 𝒜) (sigmaMulPsi 𝒜 f)) :=
     DirectSum.decompose_symm_of _ y
-  change (eqToIso (puncturedConeAlgebra_sections_basicOpen 𝒜 d hf
+  show (eqToIso (puncturedConeAlgebra_sections_basicOpen 𝒜 d hf
           hd)).commRingCatIsoToRingEquiv.symm
       ((AlgebraicGeometry.Proj.basicOpenIsoAway (grading 𝒜) (sigmaMulPsi 𝒜 f)
           (sigmaMulPsi_mem_grading 𝒜 d hf) hd).commRingCatIsoToRingEquiv

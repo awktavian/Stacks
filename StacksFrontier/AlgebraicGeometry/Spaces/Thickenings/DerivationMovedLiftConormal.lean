@@ -64,12 +64,12 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
-  (W₀ : ClosedSubspaces B S hS W.obj)
-  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
+  {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  (W₀ : ClosedSubspaces B S hS W.1)
+  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
   (q : W ⟶ T)
-  (hZ : IsFirstOrderThickening B S hS X Z.val) (hW : IsFirstOrderThickening B S hS W W₀.val)
+  (hZ : IsFirstOrderThickening B S hS X Z.1) (hW : IsFirstOrderThickening B S hS W W₀.1)
   (c : X ⟶ W) (hc : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
 
 include hW in
@@ -92,8 +92,7 @@ theorem existsUnique_hom_conormalMap_eq_derivation_eq
         e₀ ≫ subspaceInclusion B S hS W W₀),
       b' ≫ q = p ∧
         conormalMap B S hS Z W₀ c e₀ hc = conormalMap B S hS Z W₀ b' e₀ hb ∧
-        ∀ (V : (SmallEtale B S hS
-            (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
+        ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
           (x : ToType ((structureRingSheafInverseImage B S hS
             (subspaceInclusion B S hS W W₀)).obj.obj V)),
           (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι
@@ -144,8 +143,7 @@ theorem derivationMove_spec
       derivationMove B S hS Z W₀ e₀ q hZ c hc θ p hcq ≫ q = p ∧
         conormalMap B S hS Z W₀ c e₀ hc =
           conormalMap B S hS Z W₀ (derivationMove B S hS Z W₀ e₀ q hZ c hc θ p hcq) e₀ hb ∧
-        ∀ (V : (SmallEtale B S hS
-            (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
+        ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
           (x : ToType ((structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W
               W₀)).obj.obj V)),
           (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι
@@ -181,8 +179,7 @@ theorem eq_derivationMove
     (hb' : ∃ (hb : subspaceInclusion B S hS X Z ≫ b' = e₀ ≫ subspaceInclusion B S hS W W₀),
       b' ≫ q = p ∧
         conormalMap B S hS Z W₀ c e₀ hc = conormalMap B S hS Z W₀ b' e₀ hb ∧
-        ∀ (V : (SmallEtale B S hS
-            (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
+        ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
           (x : ToType ((structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W
               W₀)).obj.obj V)),
           (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι
@@ -203,7 +200,7 @@ theorem eq_derivationMove
 [Stacks Project, Tag 03G8].  This is the computation inside
 `AlgebraicGeometry.Space.derivationFamilyOfHom_app_base_eq_zero`, at an arbitrary section. -/
 theorem structureSharpRingInverseImage_app_inverseImage_eq
-    (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
+    (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
     (x : ToType (((smallEtaleInverseImageRing B S hS (subspaceInclusion B S hS W W₀)).obj
       (inverseImageStructureSheaf B S hS q)).obj.obj V)) :
     (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W W₀)).hom.app V
@@ -237,10 +234,9 @@ theorem exists_derivation_of_conormalMap_eq (c c' : X ⟶ W)
     (hc' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (p : X ⟶ T) (hcq : c ≫ q = p) (hcq' : c' ≫ q = p)
     (hcon : conormalMap B S hS Z W₀ c e₀ hc = conormalMap B S hS Z W₀ c' e₀ hc') :
-    ∃ D : PresheafOfModulesOfCommRing.Derivation'
-        ((modulePushforward B S hS e₀).obj (conormalModule B S hS X Z)).val
+    ∃ D : ((modulePushforward B S hS e₀).obj (conormalModule B S hS X Z)).val.Derivation'
         (structureSharpInverseImage B S hS (subspaceInclusion B S hS W W₀ ≫ q)).hom,
-      ∀ (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
+      ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
         (x : ToType ((structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W
             W₀)).obj.obj V)),
         (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι
@@ -249,7 +245,7 @@ theorem exists_derivation_of_conormalMap_eq (c c' : X ⟶ W)
           (restrictedSharpThroughThickening B S hS Z W₀ c e₀ hc).hom.app V x -
             (restrictedSharpThroughThickening B S hS Z W₀ c' e₀ hc').hom.app V x := by
   have := isLocallySurjective_structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W
-      W₀) W₀.property.2
+      W₀) W₀.2.2
   have hcA := comp_eq_comp_algebraicSpaces B S hS Z W₀ e₀ c hc
   have hcA' := comp_eq_comp_algebraicSpaces B S hS Z W₀ e₀ c' hc'
   have hagW := (conormalMap_eq_conormalMap_iff_at B S hS Z W₀ c e₀ hcA hZ c' hcA' _ hc hc').1 hcon
@@ -259,8 +255,7 @@ theorem exists_derivation_of_conormalMap_eq (c c' : X ⟶ W)
   have hbase :=
     inverseImage_structureSharpRingInverseImage_comp_restrictedSharpThroughThickening_eq_over
       B S hS Z W₀ c c' q e₀ hc hc' (hcq.trans hcq'.symm)
-  have hzero : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
+  have hzero : ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
       (s : (inverseImageStructureSheaf B S hS (subspaceInclusion B S hS W W₀ ≫ q)).obj.obj V),
       L.toQuotientDerivation.descend ((structureSharpInverseImage B S hS (subspaceInclusion B S hS
           W W₀ ≫ q)).hom.app V s) =

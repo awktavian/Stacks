@@ -63,14 +63,14 @@ the steps below.  The implementation notes below explain why.
 ## Why the assembly is not done here
 
 The assembly —
-`conormalAlgebraSquarePieceMap_comp` and `conormalMapOfImmersions_comp` — is not blocked merely by
-the definitional equality between the two spellings `(conormalAlgebra i').piece n` and
+`conormalAlgebraSquarePieceMap_comp` and `conormalMapOfImmersions_comp` — is not blocked merely by the
+definitional equality between the two spellings `(conormalAlgebra i').piece n` and
 `(modulePullback i').obj (kernelIdealSheafZPow i' n).toSheafOfModules` of the degree-`n`
 piece, equal by `AlgebraicGeometry.Space.conormalAlgebra_piece` (`rfl`, through
 the unfolding of `AlgebraicGeometry.Space.conormalAlgebra` to `toposPullbackGradedAlgebra` of
-`kernelIdealGradedAlgebra`), which fits a heartbeat budget once and not twice.  Even with the
-whole chain carried out at the second spelling, where the first never occurs, the steps fail,
-each as its own declaration with its own budget:
+`kernelIdealGradedAlgebra`), which fits a heartbeat budget once and not twice.  Even with the whole chain
+carried out at the second spelling, where the first never occurs, the steps fail, each as its
+own declaration with its own budget:
 
 * the composite step by `eq_whisker` and `Functor.map_comp` — kernel deterministic timeout;
 * the same step as a single application of the generic
@@ -158,7 +158,7 @@ theorem squarePullbackCompIso_paste :
 /-- **The pasting of the two square comparisons, at a module.**  The comparison of the outer
 rectangle, followed by the inverse image along `i₁` of the composition comparison of the two
 lower edges, is the pasted composite of the comparisons of the two squares. -/
-theorem squarePullbackCompIso_paste_app (M : Modules.{u, u} B S hS X₃.obj X₃.property) :
+theorem squarePullbackCompIso_paste_app (M : Modules.{u, u} B S hS X₃.1 X₃.2) :
     (squarePullbackCompIso B S hS i₁ i₃ (f₁ ≫ f₂) (g₁ ≫ g₂) hsq).hom.app M ≫
         (modulePullback B S hS i₁).map ((modulePullbackCompIso B S hS g₁ g₂).inv.app M) =
       (Functor.whiskerLeft (modulePullback B S hS i₃)
@@ -269,7 +269,7 @@ three components.  Each step is `rfl` — the component of a whiskering and of a
 natural transformations is what it is written as — and the steps are taken one at a time, as the
 closed case in `StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleCompositionLaw.lean` does:
 asking for the whole expansion at once is a kernel deterministic timeout. -/
-theorem pasted_app_split (M : Modules.{u, u} B S hS X₃.obj X₃.property) :
+theorem pasted_app_split (M : Modules.{u, u} B S hS X₃.1 X₃.2) :
     (Functor.whiskerLeft (modulePullback B S hS i₃)
             (modulePullbackCompIso B S hS f₁ f₂).inv ≫
           Functor.whiskerRight (squarePullbackCompIso B S hS i₂ i₃ f₂ g₂ hsq₂).hom
@@ -285,7 +285,7 @@ theorem pasted_app_split (M : Modules.{u, u} B S hS X₃.obj X₃.property) :
   rfl
 
 /-- The lower two components of the pasted composite, split. -/
-theorem pasted_app_split_lower (M : Modules.{u, u} B S hS X₃.obj X₃.property) :
+theorem pasted_app_split_lower (M : Modules.{u, u} B S hS X₃.1 X₃.2) :
     (Functor.whiskerRight (squarePullbackCompIso B S hS i₂ i₃ f₂ g₂ hsq₂).hom
             (modulePullback B S hS f₁) ≫
           Functor.whiskerLeft (modulePullback B S hS g₂)
@@ -297,7 +297,7 @@ theorem pasted_app_split_lower (M : Modules.{u, u} B S hS X₃.obj X₃.property
   rfl
 
 /-- The leading component of the pasted composite. -/
-theorem pasted_app_lead (M : Modules.{u, u} B S hS X₃.obj X₃.property) :
+theorem pasted_app_lead (M : Modules.{u, u} B S hS X₃.1 X₃.2) :
     (Functor.whiskerLeft (modulePullback B S hS i₃)
           (modulePullbackCompIso B S hS f₁ f₂).inv).app M =
       (modulePullbackCompIso B S hS f₁ f₂).inv.app
@@ -305,7 +305,7 @@ theorem pasted_app_lead (M : Modules.{u, u} B S hS X₃.obj X₃.property) :
   rfl
 
 /-- The middle component of the pasted composite. -/
-theorem pasted_app_mid (M : Modules.{u, u} B S hS X₃.obj X₃.property) :
+theorem pasted_app_mid (M : Modules.{u, u} B S hS X₃.1 X₃.2) :
     (Functor.whiskerRight (squarePullbackCompIso B S hS i₂ i₃ f₂ g₂ hsq₂).hom
           (modulePullback B S hS f₁)).app M =
       (modulePullback B S hS f₁).map
@@ -313,7 +313,7 @@ theorem pasted_app_mid (M : Modules.{u, u} B S hS X₃.obj X₃.property) :
   rfl
 
 /-- The last component of the pasted composite. -/
-theorem pasted_app_last (M : Modules.{u, u} B S hS X₃.obj X₃.property) :
+theorem pasted_app_last (M : Modules.{u, u} B S hS X₃.1 X₃.2) :
     (Functor.whiskerLeft (modulePullback B S hS g₂)
           (squarePullbackCompIso B S hS i₁ i₂ f₁ g₁ hsq₁).hom).app M =
       (squarePullbackCompIso B S hS i₁ i₂ f₁ g₁ hsq₁).hom.app

@@ -88,8 +88,8 @@ def phToBigEtale_comp_phAbelianPushforwardIso :
   let JeY := E.bigEtaleTopology (etaleSpace P E h Y)
   let JpX := BigPHSpaceOver.topology P X
   let JpY := BigPHSpaceOver.topology P Y
-  let eX := (Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).inverse
-  let eY := (Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := Y)).inverse
+  let eX := (Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).inverse
+  let eY := (Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := Y)).inverse
   let be := Over.pullback (etaleMap P E h f)
   let bf := Over.pullback f
   haveI hbpE : be.IsContinuous JeX JeY :=

@@ -99,7 +99,7 @@ variable (hc : ModulePushforwardCoherence B S hS)
 /-- Precomposition of a homomorphism `z^*F' ⟶ z^*G` with the inverse image of a morphism
 `ψ : F ⟶ F'` of the source modules: the component of
 `AlgebraicGeometry.Space.moduleHomOverPrecomp`. -/
-def moduleHomOverPrecompApp {F F' G : Modules.{u, u} B S hS X.obj X.property} (ψ : F ⟶ F')
+def moduleHomOverPrecompApp {F F' G : Modules.{u, u} B S hS X.1 X.2} (ψ : F ⟶ F')
     (Z : Over X)
     (α : (modulePullback B S hS Z.hom).obj F' ⟶ (modulePullback B S hS Z.hom).obj G) :
     (modulePullback B S hS Z.hom).obj F ⟶ (modulePullback B S hS Z.hom).obj G :=
@@ -111,8 +111,8 @@ precomposition with `z^*ψ`, naturally in the algebraic space `z : Z → X` over
 
 Naturality is `CategoryTheory.Functor.conjHom_map_comp`: inverse image of homomorphisms
 commutes with precomposition. -/
-def moduleHomOverPrecomp {F F' : Modules.{u, u} B S hS X.obj X.property} (ψ : F ⟶ F')
-    (G : Modules.{u, u} B S hS X.obj X.property) :
+def moduleHomOverPrecomp {F F' : Modules.{u, u} B S hS X.1 X.2} (ψ : F ⟶ F')
+    (G : Modules.{u, u} B S hS X.1 X.2) :
     moduleHomOver hc F' G ⟶ moduleHomOver hc F G where
   app Z := ↾moduleHomOverPrecompApp (G := G) ψ Z.unop
   naturality W Z m :=
@@ -126,41 +126,41 @@ def moduleHomOverPrecomp {F F' : Modules.{u, u} B S hS X.obj X.property} (ψ : F
 
 /-- The morphism of relative Hom functors induced by a morphism of the source modules acts by
 precomposition with the inverse image of that morphism. -/
-theorem moduleHomOverPrecomp_app_apply {F F' : Modules.{u, u} B S hS X.obj X.property} (ψ : F ⟶ F')
-    (G : Modules.{u, u} B S hS X.obj X.property) (Z : (Over X)ᵒᵖ)
+theorem moduleHomOverPrecomp_app_apply {F F' : Modules.{u, u} B S hS X.1 X.2} (ψ : F ⟶ F')
+    (G : Modules.{u, u} B S hS X.1 X.2) (Z : (Over X)ᵒᵖ)
     (α : (moduleHomOver hc F' G).obj Z) :
     (moduleHomOverPrecomp hc ψ G).app Z α =
       (modulePullback B S hS Z.unop.hom).map ψ ≫ α :=
   rfl
 
 /-- Precomposing with the inverse image of an identity changes nothing. -/
-theorem moduleHomOverPrecompApp_id (F G : Modules.{u, u} B S hS X.obj X.property) (Z : Over X)
+theorem moduleHomOverPrecompApp_id (F G : Modules.{u, u} B S hS X.1 X.2) (Z : Over X)
     (α : (modulePullback B S hS Z.hom).obj F ⟶ (modulePullback B S hS Z.hom).obj G) :
     moduleHomOverPrecompApp (𝟙 F) Z α = α := by
-  change (modulePullback B S hS Z.hom).map (𝟙 F) ≫ α = α
+  show (modulePullback B S hS Z.hom).map (𝟙 F) ≫ α = α
   rw [CategoryTheory.Functor.map_id, Category.id_comp]
 
 /-- Precomposing with the inverse image of a composite is precomposing twice. -/
-theorem moduleHomOverPrecompApp_comp {F F' F'' G : Modules.{u, u} B S hS X.obj X.property}
+theorem moduleHomOverPrecompApp_comp {F F' F'' G : Modules.{u, u} B S hS X.1 X.2}
     (ψ : F ⟶ F') (ψ' : F' ⟶ F'') (Z : Over X)
     (α : (modulePullback B S hS Z.hom).obj F'' ⟶ (modulePullback B S hS Z.hom).obj G) :
     moduleHomOverPrecompApp (ψ ≫ ψ') Z α =
       moduleHomOverPrecompApp ψ Z (moduleHomOverPrecompApp ψ' Z α) := by
-  change (modulePullback B S hS Z.hom).map (ψ ≫ ψ') ≫ α =
+  show (modulePullback B S hS Z.hom).map (ψ ≫ ψ') ≫ α =
     (modulePullback B S hS Z.hom).map ψ ≫
       (modulePullback B S hS Z.hom).map ψ' ≫ α
   rw [CategoryTheory.Functor.map_comp, Category.assoc]
 
 /-- The identity of the source module induces the identity. -/
-theorem moduleHomOverPrecomp_id (F G : Modules.{u, u} B S hS X.obj X.property) :
+theorem moduleHomOverPrecomp_id (F G : Modules.{u, u} B S hS X.1 X.2) :
     moduleHomOverPrecomp hc (𝟙 F) G = 𝟙 (moduleHomOver hc F G) := by
   refine NatTrans.ext (funext fun Z ↦ ConcreteCategory.hom_ext _ _ fun α ↦ ?_)
   exact moduleHomOverPrecompApp_id F G Z.unop α
 
 /-- A composite of morphisms of the source modules induces the composite of the induced
 morphisms, in the opposite order. -/
-theorem moduleHomOverPrecomp_comp {F F' F'' : Modules.{u, u} B S hS X.obj X.property} (ψ : F ⟶ F')
-    (ψ' : F' ⟶ F'') (G : Modules.{u, u} B S hS X.obj X.property) :
+theorem moduleHomOverPrecomp_comp {F F' F'' : Modules.{u, u} B S hS X.1 X.2} (ψ : F ⟶ F')
+    (ψ' : F' ⟶ F'') (G : Modules.{u, u} B S hS X.1 X.2) :
     moduleHomOverPrecomp hc (ψ ≫ ψ') G =
       moduleHomOverPrecomp hc ψ' G ≫ moduleHomOverPrecomp hc ψ G := by
   refine NatTrans.ext (funext fun Z ↦ ConcreteCategory.hom_ext _ _ fun α ↦ ?_)
@@ -168,8 +168,8 @@ theorem moduleHomOverPrecomp_comp {F F' F'' : Modules.{u, u} B S hS X.obj X.prop
 
 /-- **An isomorphism of the source modules induces an isomorphism of the relative Hom
 functors.** -/
-def moduleHomOverPrecompIso {F F' : Modules.{u, u} B S hS X.obj X.property} (e : F ≅ F')
-    (G : Modules.{u, u} B S hS X.obj X.property) :
+def moduleHomOverPrecompIso {F F' : Modules.{u, u} B S hS X.1 X.2} (e : F ≅ F')
+    (G : Modules.{u, u} B S hS X.1 X.2) :
     moduleHomOver hc F' G ≅ moduleHomOver hc F G where
   hom := moduleHomOverPrecomp hc e.hom G
   inv := moduleHomOverPrecomp hc e.inv G
@@ -190,8 +190,8 @@ variable {I : Type u} [Category.{u} I]
 /-- **The inverse system of relative Hom functors of a direct system of source modules.**  Its
 value at a stage is the relative Hom functor out of that stage, and a transition morphism acts
 by precomposition. -/
-def moduleHomOverSystem (K : I ⥤ Modules.{u, u} B S hS X.obj X.property)
-    (G : Modules.{u, u} B S hS X.obj X.property) : Iᵒᵖ ⥤ ((Over X)ᵒᵖ ⥤ Type (u + 1)) where
+def moduleHomOverSystem (K : I ⥤ Modules.{u, u} B S hS X.1 X.2)
+    (G : Modules.{u, u} B S hS X.1 X.2) : Iᵒᵖ ⥤ ((Over X)ᵒᵖ ⥤ Type (u + 1)) where
   obj i := moduleHomOver hc (K.obj i.unop) G
   map φ := moduleHomOverPrecomp hc (K.map φ.unop) G
   map_id i :=
@@ -203,13 +203,12 @@ def moduleHomOverSystem (K : I ⥤ Modules.{u, u} B S hS X.obj X.property)
 
 /-- The value of the system of relative Hom functors at a stage is the relative Hom functor out
 of that stage. -/
-theorem moduleHomOverSystem_obj (K : I ⥤ Modules.{u, u} B S hS X.obj X.property)
-    (G : Modules.{u, u} B S hS X.obj X.property) (i : Iᵒᵖ) :
+theorem moduleHomOverSystem_obj (K : I ⥤ Modules.{u, u} B S hS X.1 X.2)
+    (G : Modules.{u, u} B S hS X.1 X.2) (i : Iᵒᵖ) :
     (moduleHomOverSystem hc K G).obj i = moduleHomOver hc (K.obj i.unop) G :=
   rfl
 
-variable (K : I ⥤ Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS X.obj
-    X.property)
+variable (K : I ⥤ Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The transition morphism of the inverse system of relative Hom functors acts by
 precomposition with the inverse image of the transition morphism of the direct system. -/
@@ -282,7 +281,7 @@ end System
 namespace HomSituation
 
 variable (s : HomSituation B S hS) (hc : ModulePushforwardCoherence B S hS)
-variable {I : Type u} [Category.{u} I] (K : I ⥤ Modules.{u, u} B S hS s.X.obj s.X.property)
+variable {I : Type u} [Category.{u} I] (K : I ⥤ Modules.{u, u} B S hS s.X.1 s.X.2)
 
 /-- Restriction of a functor on the algebraic spaces over the source along the base change of
 the situation's morphism: it carries `AlgebraicGeometry.Space.moduleHomOver` to the relative
@@ -295,7 +294,7 @@ abbrev restrictAlongBaseChange :
 /-- Restriction along the base change carries the relative Hom functor over the algebraic
 spaces over the source to the relative Hom functor of Stacks 08JT. -/
 theorem restrictAlongBaseChange_obj_moduleHomOver
-    (F G : Modules.{u, u} B S hS s.X.obj s.X.property) :
+    (F G : Modules.{u, u} B S hS s.X.1 s.X.2) :
     s.restrictAlongBaseChange.obj (moduleHomOver hc F G) =
       (baseChangeOver s.f).op ⋙ moduleHomOver hc F G :=
   rfl

@@ -190,8 +190,8 @@ theorem hasSchemeChartAt_of_isNoetherian
   obtain ⟨i, ⟨Y, hY⟩, δ, -⟩ := descentObj_curvesProjectionOver
     (affineSiteStageDiagram B hZ X.base) (isLimit_affineSiteStageCone B hZ X.base)
     (Functor.Fiber.mk (p := curvesProjectionOver B hZ) (a := X) rfl)
-  change Y.base = ((affineSiteStageDiagram B hZ X.base).obj i).obj at hY
-  exact (h Y (hY ▸ ((affineSiteStageDiagram B hZ X.base).obj i).property)
+  change Y.base = ((affineSiteStageDiagram B hZ X.base).obj i).1 at hY
+  exact (h Y (hY ▸ ((affineSiteStageDiagram B hZ X.base).obj i).2)
     (hY ▸ isNoetherian_affineSiteStageDiagram_obj B hZ X.base i) _).of_hom_target δ
 
 /-- **Reduction to closed points.** On a quasi-compact base, a point specializes to a closed point,
@@ -236,12 +236,12 @@ theorem hasSchemeChartAt_of_isClosed (hP2 : DivisorLiftAtClosedFibre B hZ)
     { carrier := P.carrier, contained := P.contained, toBase := P.toBase, value := t₂ }
   -- the first lift, pulled back to `Y₂`
   let D₁' : Space.ClosedSubspaces B integerBase hZ Y₂.total.obj :=
-    ⟨D₁.val.preimage φ₂.totalMap.hom, Space.isClosedSubspace_preimage B integerBase hZ
-      φ₂.totalMap.hom D₁.val Y₁.total.property Y₂.total.property D₁.property⟩
+    ⟨D₁.1.preimage φ₂.totalMap.hom, Space.isClosedSubspace_preimage B integerBase hZ
+      φ₂.totalMap.hom D₁.1 Y₁.total.2 Y₂.total.2 D₁.2⟩
   have hrel₁' : Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y₂.toBase D₁' :=
     isRelativeEffectiveCartierDivisor_preimage_totalMap φ₂ het₂ D₁ hrel₁
-  have hpre₁' : D₁'.val.preimage q₂ = (Space.closedSubspaceOfIdeal V E₁).val := by
-    change (D₁.val.preimage φ₂.totalMap.hom).preimage q₂ = _
+  have hpre₁' : D₁'.1.preimage q₂ = (Space.closedSubspaceOfIdeal V E₁).1 := by
+    show (D₁.1.preimage φ₂.totalMap.hom).preimage q₂ = _
     rw [← Subfunctor.preimage_comp, hq₂, hpre₁]
   -- the base of `Y₂` is locally Noetherian
   have hn₂ : IsLocallyNoetherian (T.obj Y₂.base) :=

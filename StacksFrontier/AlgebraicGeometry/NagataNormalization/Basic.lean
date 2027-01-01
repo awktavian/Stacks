@@ -109,8 +109,8 @@ universe u
 integral closures on affine charts of the base. -/
 theorem isFinite_fromNormalization_of_module_finite
     {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
-    (H : ∀ U : Y.affineOpens, letI := (f.app U.val).hom.toAlgebra
-      Module.Finite Γ(Y, U.val) (integralClosure Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))) :
+    (H : ∀ U : Y.affineOpens, letI := (f.app U.1).hom.toAlgebra
+      Module.Finite Γ(Y, U.1) (integralClosure Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))) :
     IsFinite f.fromNormalization := by
   rw [isFinite_iff]
   refine ⟨inferInstance, fun U hU => ?_⟩
@@ -125,7 +125,7 @@ theorem isFinite_fromNormalization_of_module_finite
 domain of definition is zero. -/
 private theorem eq_zero_of_evaluation_genericPoints_eq_zero {X : Scheme.{u}} [IsReduced X]
     {U : X.Opens} (s : Γ(X, U))
-    (hs : ∀ (η : genericPoints X) (hη : η.val ∈ U), X.evaluation U η.val hη s = 0) :
+    (hs : ∀ (η : genericPoints X) (hη : η.1 ∈ U), X.evaluation U η.1 hη s = 0) :
     s = 0 := by
   refine eq_zero_of_basicOpen_eq_bot s ((Opens.not_nonempty_iff_eq_bot _).mp fun h => ?_)
   obtain ⟨η, hηs, hη⟩ := (dense_iff_closure_eq.mpr genericPoints.closure).inter_open_nonempty _
@@ -166,37 +166,36 @@ theorem isFinite_fromNormalization
     [QuasiCompact f] [QuasiSeparated f] [IsReduced X]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     (hκ : ∀ x : genericPoints X,
-      letI := (f.residueFieldMap x.val).hom.toAlgebra
-      (⊤ : IntermediateField (S.residueField (f x.val)) (X.residueField x.val)).FG) :
+      letI := (f.residueFieldMap x.1).hom.toAlgebra
+      (⊤ : IntermediateField (S.residueField (f x.1)) (X.residueField x.1)).FG) :
     IsFinite f.fromNormalization := by
   refine isFinite_fromNormalization_of_module_finite f fun U => ?_
-  let := (f.app U.val).hom.toAlgebra
-  have hR : IsNagataRing Γ(S, U.val) := hS.isNagataRing_sections U
-  have : IsNoetherianRing Γ(S, U.val) := hR.isNoetherianRing
-  let I := {η : genericPoints X // η.val ∈ f ⁻¹ᵁ U.val}
-  have : Finite (genericPoints ((f ⁻¹ᵁ U.val : X.Opens) : Set X)) :=
-    (genericPoints.finite (hX _ (f.isCompact_preimage U.property.isCompact))).to_subtype
+  let := (f.app U.1).hom.toAlgebra
+  have hR : IsNagataRing Γ(S, U.1) := hS.isNagataRing_sections U
+  have : IsNoetherianRing Γ(S, U.1) := hR.1
+  let I := {η : genericPoints X // η.1 ∈ f ⁻¹ᵁ U.1}
+  have : Finite (genericPoints ((f ⁻¹ᵁ U.1 : X.Opens) : Set X)) :=
+    (genericPoints.finite (hX _ (f.isCompact_preimage U.2.isCompact))).to_subtype
   have : Finite I :=
-    Finite.of_injective (Scheme.genericPointsInOpenEquiv X (f ⁻¹ᵁ U.val))
-      (Scheme.genericPointsInOpenEquiv X (f ⁻¹ᵁ U.val)).injective
-  let : ∀ η : I, Algebra Γ(S, U.val) (X.residueField η.val.val) := fun η ↦
-    ((X.evaluation (f ⁻¹ᵁ U.val) η.val.val η.property).hom.comp (f.app U.val).hom).toAlgebra
-  let φ (η : I) : Γ(X, f ⁻¹ᵁ U.val) →ₐ[Γ(S, U.val)] X.residueField η.val.val :=
-    { __ := (X.evaluation (f ⁻¹ᵁ U.val) η.val.val η.property).hom
+    Finite.of_injective (Scheme.genericPointsInOpenEquiv X (f ⁻¹ᵁ U.1))
+      (Scheme.genericPointsInOpenEquiv X (f ⁻¹ᵁ U.1)).injective
+  let : ∀ η : I, Algebra Γ(S, U.1) (X.residueField η.1.1) := fun η ↦
+    ((X.evaluation (f ⁻¹ᵁ U.1) η.1.1 η.2).hom.comp (f.app U.1).hom).toAlgebra
+  let φ (η : I) : Γ(X, f ⁻¹ᵁ U.1) →ₐ[Γ(S, U.1)] X.residueField η.1.1 :=
+    { __ := (X.evaluation (f ⁻¹ᵁ U.1) η.1.1 η.2).hom
       commutes' := fun _ ↦ rfl }
   have hfinite (η : I) :
-      Module.Finite Γ(S, U.val) (integralClosure Γ(S, U.val) (X.residueField η.val.val)) := by
-    have : Algebra.EssFiniteType Γ(S, U.val) (X.residueField η.val.val) := by
-      change ((X.evaluation (f ⁻¹ᵁ U.val) η.val.val η.property).hom.comp
-          (f.app U.val).hom).EssFiniteType
-      rw [← CommRingCat.hom_comp, ← Scheme.evaluation_naturality f η.val.val η.property]
-      let := (f.residueFieldMap η.val.val).hom.toAlgebra
-      exact (essFiniteType_evaluation U.property (f η.val.val) η.property).comp
-        (IntermediateField.fg_top_iff.mp (hκ η.val))
+      Module.Finite Γ(S, U.1) (integralClosure Γ(S, U.1) (X.residueField η.1.1)) := by
+    have : Algebra.EssFiniteType Γ(S, U.1) (X.residueField η.1.1) := by
+      show ((X.evaluation (f ⁻¹ᵁ U.1) η.1.1 η.2).hom.comp (f.app U.1).hom).EssFiniteType
+      rw [← CommRingCat.hom_comp, ← Scheme.evaluation_naturality f η.1.1 η.2]
+      let := (f.residueFieldMap η.1.1).hom.toAlgebra
+      exact (essFiniteType_evaluation U.2 (f η.1.1) η.2).comp
+        (IntermediateField.fg_top_iff.mp (hκ η.1))
     exact IsIntegralClosure.finite_of_essFiniteType_of_isReduced
-      (S := X.residueField η.val.val) hR.isJapaneseRing_quotient
-  have : Module.Finite Γ(S, U.val)
-      (∀ η : I, integralClosure Γ(S, U.val) (X.residueField η.val.val)) :=
+      (S := X.residueField η.1.1) hR.2
+  have : Module.Finite Γ(S, U.1)
+      (∀ η : I, integralClosure Γ(S, U.1) (X.residueField η.1.1)) :=
     Module.Finite.pi (h := hfinite)
   refine Module.Finite.of_injective
     (LinearMap.pi fun η : I ↦ (φ η).mapIntegralClosure.toLinearMap) fun a b hab =>
@@ -219,8 +218,8 @@ theorem isFinite_fromNormalization_of_locallyOfFiniteType {X S : Scheme.{u}} (f 
       { toIsLocallyNoetherian := inferInstance
         toCompactSpace := isCompact_iff_compactSpace.mp hU }
     exact finite_irreducibleComponents_of_isNoetherian
-  · exact fg_top_of_essFiniteType_residueFieldMap f x.val
-      (RingHom.EssFiniteType.residueFieldMap (LocallyOfFiniteType.stalkMap f x.val))
+  · exact fg_top_of_essFiniteType_residueFieldMap f x.1
+      (RingHom.EssFiniteType.residueFieldMap (LocallyOfFiniteType.stalkMap f x.1))
 
 /-! ### The normalization of a Nagata scheme -/
 
@@ -237,11 +236,11 @@ theorem isFinite_normalization {X : Scheme.{u}} (hNagata : IsNagataScheme X)
   let f := fromGenericPointResidueFields X
   let : QuasiCompact f := quasiCompactFromGenericPointResidueFields X hX
   let : QuasiSeparated f := quasiSeparatedFromGenericPointResidueFields X
-  change IsFinite f.fromNormalization
+  show IsFinite f.fromNormalization
   refine isFinite_fromNormalization f hNagata
     (genericPointResidueSpectrum_finite_irreducibleComponents X) fun x => ?_
-  exact fg_top_of_essFiniteType_residueFieldMap f x.val (RingHom.FiniteType.of_surjective _
-    (AlgebraicGeometry.surjective_residueFieldMap_of_surjectiveOnStalks f x.val)).essFiniteType
+  exact fg_top_of_essFiniteType_residueFieldMap f x.1 (RingHom.FiniteType.of_surjective _
+    (AlgebraicGeometry.surjective_residueFieldMap_of_surjectiveOnStalks f x.1)).essFiniteType
 
 /-- **Stacks Project, Tag 035S.** The normalization morphism `ν : X^ν ⟶ X` of a Nagata scheme
 `X` is finite.
@@ -280,7 +279,7 @@ theorem isDominant_normalizationOverField (k : Type u) [Field k] {X : Scheme.{u}
   let hX := finite_irreducibleComponents_of_locallyOfFiniteType k p
   let : QuasiCompact f := Scheme.quasiCompactFromGenericPointResidueFields X hX
   let : QuasiSeparated f := Scheme.quasiSeparatedFromGenericPointResidueFields X
-  change IsDominant f.fromNormalization
+  show IsDominant f.fromNormalization
   exact Stacks.AlgebraicGeometry.Normalization.isDominant_fromNormalization f
 
 end AlgebraicGeometry

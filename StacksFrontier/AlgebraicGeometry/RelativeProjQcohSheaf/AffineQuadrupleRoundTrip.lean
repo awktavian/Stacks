@@ -102,21 +102,6 @@ attribute [local instance] Stacks.SheafOfModules.monoidalCategoryPresheafOfModul
   Stacks.SheafOfModules.symmetricCategoryPresheafOfModules
   Stacks.SheafOfModules.monoidalCategory Stacks.SheafOfModules.braidedCategory
 
-/-- The counit of `Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction` at a sheaf of
-modules is that of `Stacks.SheafOfModules.Tensor.sheafificationAdjunction`, since
-`Stacks.SheafOfModules.Tensor.forgetCompRestrictScalarsIdIso` is the identity at each sheaf. -/
-private lemma sheafificationForgetAdjunction_counit_app
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{w})
-    [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
-    (M : _root_.SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf R)) :
-    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction R).counit.app M =
-      (Stacks.SheafOfModules.Tensor.sheafificationAdjunction R).counit.app M := by
-  rw [← Adjunction.homEquiv_symm_id, Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction,
-    Adjunction.homEquiv_ofNatIsoRight_symm_apply, Category.id_comp, Adjunction.homEquiv_counit]
-  exact (congrArg (· ≫ (Stacks.SheafOfModules.Tensor.sheafificationAdjunction R).counit.app M)
-    ((Stacks.SheafOfModules.Tensor.sheafification R).map_id
-      ((_root_.SheafOfModules.forget _).obj M))).trans (Category.id_comp _)
-
 /-- **In degree one the comparison of the iterated tensor products of an invertible sheaf of
 modules with the integral tensor powers of [Stacks, Tag 01CU] is the left unitor**: the
 composite `L ^⊗ 1 ≅ L^{⊗ 1} ≅ L` of `natTensorPowCompare` with
@@ -139,7 +124,7 @@ theorem natTensorPowCompare_one_comp_tensorPowerOneIso
       = (Stacks.SheafOfModules.tensorObjIso O hO
           (_root_.SheafOfModules.unit
             (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)) L).hom := by
-    change 𝟙 _ ≫ (𝟙 (natTensorPow L 0) ⊗ₘ 𝟙 L) ≫
+    show 𝟙 _ ≫ (𝟙 (natTensorPow L 0) ⊗ₘ 𝟙 L) ≫
         ((Stacks.SheafOfModules.tensorObjIso O hO
           (_root_.SheafOfModules.unit
             (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)) L).hom ≫ 𝟙 _) = _
@@ -151,9 +136,7 @@ theorem natTensorPowCompare_one_comp_tensorPowerOneIso
         (MonoidalCategory.id_tensorHom_id (natTensorPow L 0) L)).trans
           ((Category.id_comp _).trans (Category.comp_id comparison)))
   have h2 : (Stacks.SheafOfModules.TensorPower.tensorPowerOneIso O hO L).hom
-      = (Stacks.SheafOfModules.tensorSheafLeftUnitor O hO L).hom :=
-    congrArg (_ ≫ ·) (sheafificationForgetAdjunction_counit_app
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩ L)
+      = (Stacks.SheafOfModules.tensorSheafLeftUnitor O hO L).hom := rfl
   rw [h1, h2]
   exact (Stacks.SheafOfModules.leftUnitor_hom_eq O hO L).symm
 
@@ -173,7 +156,7 @@ theorem natTensorPowCompare_succ
     (natTensorPowCompare O hO L (n + 1)).hom
       = ((natTensorPowCompare O hO L n).hom ▷ L) ≫
           ((tensorPowerSystem O hO L).succIso n).hom := by
-  change 𝟙 _ ≫ ((natTensorPowCompare O hO L n).hom ⊗ₘ 𝟙 L) ≫
+  show 𝟙 _ ≫ ((natTensorPowCompare O hO L n).hom ⊗ₘ 𝟙 L) ≫
       ((tensorPowerSystem O hO L).succIso n).hom = _
   rw [Category.id_comp, MonoidalCategory.tensorHom_id]
 
@@ -220,7 +203,7 @@ theorem sectionHom_smul (ψ : Twisting f A d L) (k : ℤ)
     (r : (structureRingSheaf S.toRingedSpace).obj.obj U)
     (a : (A.piece (k * d)).val.obj U) :
     ψ.sectionHom k U (r • a) = sharp (ringedSpaceHom f) U r • ψ.sectionHom k U a := by
-  change (ψ.app k).val.app _
+  show (ψ.app k).val.app _
       (pullbackUnit (ringedSpaceHom f) (A.piece (k * d)) U (r • a)) = _
   rw [pullbackUnit_smul]
   exact map_smul _ _ _
@@ -280,7 +263,7 @@ twistings do. -/
 theorem congrBase_eq {g g' : T ⟶ S} (h : g = g') (Q : Quadruple g A d) (P : Quadruple g' A d)
     (hL : Q.L = P.L) (hψ : HEq Q.twisting P.twisting) : congrBase h Q = P := by
   subst h
-  change Q = P
+  show Q = P
   obtain ⟨L₁, i₁, t₁, e₁⟩ := Q
   obtain ⟨L₂, i₂, t₂, e₂⟩ := P
   cases hL
@@ -376,10 +359,10 @@ theorem AffineTripleSections.structureHom_veroneseSections [IsAffine S]
       nonvanishingOpen T M (psiSection (B.grading (⊤ : S.Opens)) (veroneseSections ψ) g)) = ⊤) :
     AffineTripleSections.structureHom B (veroneseSections ψ) hgen = f := by
   refine (Stacks.RelativeSpec.affineHomEquiv S T).injective ?_
-  change (AffineTripleSections.structureHom B (veroneseSections ψ) hgen).appTop = f.appTop
+  show (AffineTripleSections.structureHom B (veroneseSections ψ) hgen).appTop = f.appTop
   rw [AffineTripleSections.structureHom_appTop]
   refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)
-  change degreeZeroHom (B.grading (⊤ : S.Opens)) (veroneseSections ψ)
+  show degreeZeroHom (B.grading (⊤ : S.Opens)) (veroneseSections ψ)
       (AffineTripleSections.toFun_zero_eq_unitGlobal B (veroneseSections ψ) hgen)
       (B.gradeZeroHom ⊤ r) = f.appTop r
   exact degreeZeroHom_veroneseSections ψ
@@ -400,7 +383,7 @@ theorem globalSectionHom_twisting_veroneseSections [IsAffine S] (hk : 0 < k)
     ?_
   match i with
   | .ofNat n =>
-      change (powCompare M n).hom.app ⊤
+      show (powCompare M n).hom.app ⊤
           (veroneseRaw ψ n (((B.ofGrading ⊤ (n * k) x : B.grading ⊤ (n * k)) :
             B.sectionRing ⊤) (n * k))) = _
       rw [show ((B.ofGrading ⊤ (n * k) x : B.grading ⊤ (n * k)) : B.sectionRing ⊤) (n * k)

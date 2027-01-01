@@ -109,7 +109,7 @@ theorem mem_genericPoints_iff_of_isOpenEmbedding {W Z : Type u} [TopologicalSpac
       refine (Set.image_mono hmax).trans ?_
       refine (image_closure_subset_closure_image hg.continuous).trans ?_
       simp
-    change closure ({g w} : Set Z) ∈ irreducibleComponents Z
+    show closure ({g w} : Set Z) ∈ irreducibleComponents Z
     exact hVeq ▸ hV
   · have h := preimage_mem_irreducibleComponents hw hg ⟨g w, subset_closure rfl, w, rfl⟩
     rwa [hpre] at h
@@ -133,13 +133,13 @@ isomorphism on stalks. -/
 theorem componentMultiplicity_eq_of_isOpenImmersion_ambient {A A' Z W : Scheme.{u}}
     (i : Z ⟶ A) [IsClosedImmersion i] (p : W ⟶ A') [IsClosedImmersion p]
     (g : W ⟶ Z) [IsOpenImmersion g] (ξ : genericPoints W)
-    (hη : g.base ξ.val ∈ genericPoints Z) :
-    componentMultiplicity p ξ = componentMultiplicity i ⟨g.base ξ.val, hη⟩ := by
-  let S : Type u := Z.presheaf.stalk (g.base ξ.val)
-  let R : Type u := W.presheaf.stalk ξ.val
-  let _ : Algebra S R := (g.stalkMap ξ.val).hom.toAlgebra
+    (hη : g.base ξ.1 ∈ genericPoints Z) :
+    componentMultiplicity p ξ = componentMultiplicity i ⟨g.base ξ.1, hη⟩ := by
+  let S : Type u := Z.presheaf.stalk (g.base ξ.1)
+  let R : Type u := W.presheaf.stalk ξ.1
+  let _ : Algebra S R := (g.stalkMap ξ.1).hom.toAlgebra
   have hbij : Function.Bijective (algebraMap S R) :=
-    (asIso (g.stalkMap ξ.val)).commRingCatIsoToRingEquiv.bijective
+    (asIso (g.stalkMap ξ.1)).commRingCatIsoToRingEquiv.bijective
   have h1 : Module.length S S = Module.length S R :=
     (LinearEquiv.ofBijective (Algebra.linearMap S R) hbij).length_eq
   have h2 : Module.length S R = Module.length R R :=
@@ -171,25 +171,24 @@ theorem closedSubschemeCycleCoeff_of_isOpenImmersion_ambient (C : ChowSituation.
     rw [← hm, relativeDimension_comp_isOpenImmersion]
   have hpt : ∀ w : W, m.base (p.base w) = i.base (g.base w) :=
     base_apply_eq_of_comp_eq hsq
-  change (cycleAssociatedToClosedSubscheme C sA' p k).val x' =
-    (cycleAssociatedToClosedSubscheme C sA i k).val (m.base x')
+  show (cycleAssociatedToClosedSubscheme C sA' p k).1 x' =
+    (cycleAssociatedToClosedSubscheme C sA i k).1 (m.base x')
   by_cases hW : ∃ ξ : genericPoints W,
-      p.base ξ.val = x' ∧ relativeDimension C.dimensionFunction sA' x' = k
+      p.base ξ.1 = x' ∧ relativeDimension C.dimensionFunction sA' x' = k
   · obtain ⟨ξ, rfl, hd⟩ := hW
-    have hgξ : g.base ξ.val ∈ genericPoints Z :=
-      (mem_genericPoints_iff_of_isOpenEmbedding g.isOpenEmbedding ξ.val).mp ξ.property
+    have hgξ : g.base ξ.1 ∈ genericPoints Z :=
+      (mem_genericPoints_iff_of_isOpenEmbedding g.isOpenEmbedding ξ.1).mp ξ.2
     rw [cycleAssociatedToClosedSubscheme_apply C sA' p k ξ hd, hpt,
-      cycleAssociatedToClosedSubscheme_apply C sA i k ⟨g.base ξ.val, hgξ⟩
-        (by rwa [← hpt ξ.val, ← hdim])]
+      cycleAssociatedToClosedSubscheme_apply C sA i k ⟨g.base ξ.1, hgξ⟩
+        (by rwa [← hpt ξ.1, ← hdim])]
     exact componentMultiplicity_eq_of_isOpenImmersion_ambient i p g ξ hgξ
   · rw [cycleAssociatedToClosedSubscheme_apply_eq_zero C sA' p k x' hW,
       cycleAssociatedToClosedSubscheme_apply_eq_zero C sA i k (m.base x') ?_]
     rintro ⟨η, hη, hd⟩
-    obtain ⟨w, hw⟩ : η.val ∈ Set.range g.base := by
+    obtain ⟨w, hw⟩ : η.1 ∈ Set.range g.base := by
       rw [hrange]
       exact ⟨x', hη.symm⟩
-    exact hW
-        ⟨⟨w, (mem_genericPoints_iff_of_isOpenEmbedding g.isOpenEmbedding w).mpr (hw ▸ η.property)⟩,
+    exact hW ⟨⟨w, (mem_genericPoints_iff_of_isOpenEmbedding g.isOpenEmbedding w).mpr (hw ▸ η.2)⟩,
       m.isOpenEmbedding.injective ((hpt w).trans (hw ▸ hη)), hdim.trans hd⟩
 
 /-- **Restricting the ambient scheme along an open immersion over the base does not change the

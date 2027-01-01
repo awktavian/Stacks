@@ -63,7 +63,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Assembly
 
-variable {X : AlgebraicSpaces B S hS} (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+variable {X : AlgebraicSpaces B S hS} (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
   (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A)
   (hsheaf : Presheaf.IsSheaf (BigFppfOver.topology B S hS) (relativeSpecPoints B S hS A))
   (hAq : A.IsQuasicoherent)
@@ -71,9 +71,8 @@ variable {X : AlgebraicSpaces B S hS} (A : AlgebraSheaf.{u, u} B S hS X.obj X.pr
 include hAq in
 /-- The chart reading at an affine chart is injective
 (`AlgebraicGeometry.Space.algebraHom_ext_of_chartEval`). -/
-theorem injective_chartEval_of_isAffine (V : SmallEtale B S hS X.obj) [hV : IsAffine
-    (chartScheme V)]
-    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.obj.obj (op T))
+theorem injective_chartEval_of_isAffine (V : SmallEtale B S hS X.1) [hV : IsAffine (chartScheme V)]
+    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
     Function.Injective (AlgebraicGeometry.Space.chartEval B S hS A V v x hxv) :=
   fun _ _ h => algebraHom_ext_of_chartEval B S hS hAq hV v x hxv h
@@ -86,15 +85,15 @@ theorem isAlgebraicSpace_and_presheaf_isAffineHom_relativeSpecPoints :
       (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsAffineHom.{u} :
         MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf
           (relativeSpecPointsπ B S hS A) := by
-  obtain ⟨U, a, hs, he⟩ := X.property.exists_atlas
-  let Uc : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk a, he⟩
+  obtain ⟨U, a, hs, he⟩ := X.2.exists_atlas
+  let Uc : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk a, he⟩
   obtain ⟨V', hV'⟩ := AlgebraSheaf.exists_dominatingChart B S hS A Uc
-  refine isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas B S hS X.property hsheaf
+  refine isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas B S hS X.2 hsheaf
     (relativeSpecPointsπ B S hS A) hs he
     (μ := max ℵ₀ #(A.right.obj.obj (op V'))) (max_lt B.aleph0_lt_cutoff (hA V')) ?_
   intro V u hu hVaff
   have : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map u) := hu
-  let Vc : SmallEtale B S hS X.obj :=
+  let Vc : SmallEtale B S hS X.1 :=
     etaleChartOfIsEtale B S hS (yoneda.map u ≫ Uc.obj.hom)
       (isEtale_yoneda_map_comp_of_isOpenImmersion B S hS Uc u)
   have : IsAffine (chartScheme Vc) := hVaff
@@ -103,9 +102,9 @@ theorem isAlgebraicSpace_and_presheaf_isAffineHom_relativeSpecPoints :
     affineChartSpecHom B S hS A hA Vc,
     isPullback_affineChartSpec B S hS A hA Vc (injective_chartEval_of_isAffine B S hS A hAq Vc)
       (exists_chartEval_eq B S hS A hAq Vc), ?_, ?_⟩
-  · change IsAffine (Spec (A.right.obj.obj (op Vc)))
+  · show IsAffine (Spec (A.right.obj.obj (op Vc)))
     infer_instance
-  · change (Spec (A.right.obj.obj (op Vc))).size ≤ _
+  · show (Spec (A.right.obj.obj (op Vc))).size ≤ _
     rw [Scheme.size_Spec]
     refine max_le_max le_rfl ?_
     let W : (chartScheme Uc).affineOpens :=
@@ -127,7 +126,7 @@ identification the chart reading of the universal point is `𝒜(V) ≅ Γ(Spec 
 theorem bijective_relativeSpecUniversalMapApp_of_isAffine
     (hP : IsAlgebraicSpace B S hS (relativeSpecPoints B S hS A))
     (hπ : yoneda.relativelyRepresentable (relativeSpecPointsπ B S hS A))
-    (V : SmallEtale B S hS X.obj) [IsAffine (chartScheme V)] :
+    (V : SmallEtale B S hS X.1) [IsAffine (chartScheme V)] :
     Function.Bijective (relativeSpecUniversalMapApp B S hS A hP hπ V).hom := by
   have hpb := isPullback_affineChartSpec B S hS A hA V
     (injective_chartEval_of_isAffine B S hS A hAq V) (exists_chartEval_eq B S hS A hAq V)

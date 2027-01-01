@@ -62,7 +62,10 @@ attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] hasSheafify_fppfTopology_largeSections
   wEqualsLocallyBijective_fppfTopology_largeSections
 
-attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : AlgebraicStacks.{u, w} B S hS)
@@ -166,17 +169,17 @@ theorem hasEnoughObjects_isAffine :
         exact ⟨⟨O₀.idx x⟩, y, hy⟩ }
   let V : PreZeroHypercover.{u + 1} (p.obj W).left :=
     { I₀ := O.I₀
-      X := fun i => ⟨O.X i, Scheme.size_lt_of_isOpenImmersion (O.f i) (p.obj W).left.property⟩
+      X := fun i => ⟨O.X i, Scheme.size_lt_of_isOpenImmersion (O.f i) (p.obj W).left.2⟩
       f := fun i => ObjectProperty.homMk (O.f i) }
   have hVaff : ∀ j, IsAffine (B.inclusion.obj (V.X j)) := fun j => by
-    change IsAffine (Spec ((B.inclusion.obj (p.obj W).left).affineOpenCover.X j.down))
+    show IsAffine (Spec ((B.inclusion.obj (p.obj W).left).affineOpenCover.X j.down))
     exact isAffine_Spec _
   let Vobj (j : V.I₀) : BigFppfOver B S hS := Over.mk (V.f j ≫ (p.obj W).hom)
   let vmap (j : V.I₀) : Vobj j ⟶ p.obj W := Over.homMk (V.f j)
   have hBcover : Sieve.ofArrows Vobj vmap ∈
       BigFppfOver.baseOverTopology B S hS .zariski (p.obj W) := by
     have hZ : IsZariskiCovering (⟨(p.obj W).left, V⟩ : Covering B.Schemes) := by
-      change (V.map B.inclusion).presieve₀ ∈ Scheme.zariskiPrecoverage _
+      show (V.map B.inclusion).presieve₀ ∈ Scheme.zariskiPrecoverage _
       simpa [V, PreZeroHypercover.map] using O.mem₀
     obtain ⟨⟨T', E'⟩, hE', hbase, hfamily⟩ :=
       B.zariskiCovering_has_representative ⟨(p.obj W).left, V⟩ hZ
@@ -187,7 +190,7 @@ theorem hasEnoughObjects_isAffine :
         (show PreZeroHypercover.CombinatoriallyEquivalent V E' by simpa using hfamily)]
       exact Precoverage.generate_mem_toGrothendieck ⟨E', rfl, hE'⟩
     let Vover : PreZeroHypercover.{u + 1} (p.obj W) := ⟨V.I₀, Vobj, vmap⟩
-    change Sieve.generate Vover.presieve₀ ∈ B.zariskiTopology.over (B.obj hS) (p.obj W)
+    show Sieve.generate Vover.presieve₀ ∈ B.zariskiTopology.over (B.obj hS) (p.obj W)
     rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_generate,
       ← Sieve.arrows_generate_map_eq_functorPushforward]
     simpa [Vover, Vobj, vmap, PreZeroHypercover.presieve₀, PreZeroHypercover.map] using hgen
@@ -197,7 +200,7 @@ theorem hasEnoughObjects_isAffine :
       (fun Z g hg => ?_) hcov
     obtain ⟨j, a, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
     exact (Sieve.mem_ofArrows_iff _ _ _).2 ⟨j.down, a, rfl⟩
-  · change IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (y ⟨i⟩)))
+  · show IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj (y ⟨i⟩)))
     rw [hdom ⟨i⟩]
     exact hVaff ⟨i⟩
 
@@ -253,7 +256,7 @@ private theorem isIso_homEquiv_symm_homology_derivedSectionsRestrict
       (hypercohomologyEdge O x' q).app K ≫ (sectionsRestrict O a).app F ≫
         (ModuleCat.restrictScalars.{u + 1} (O.obj.map a.op).hom).map
           (inv ((hypercohomologyEdge O x q).app K)) := by
-    change (derivedSectionsRestrictHomology O a q).app K = _
+    show (derivedSectionsRestrictHomology O a q).app K = _
     rw [← reassoc_of% (derivedSectionsRestrictHomology_app_comp_hypercohomologyEdge.{_, _, _,
       u + 1, u + 1} O a q K), ← Functor.map_comp, IsIso.hom_inv_id,
       CategoryTheory.Functor.map_id, Category.comp_id]

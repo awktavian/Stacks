@@ -213,7 +213,7 @@ def TrivialConormalDivisorOfEqualRestriction : Prop :=
       (s : (conormalOnComponent W I i).sections), s.eval (op ⊤) ≠ 0 ∧
         (∃ y : componentScheme W i, y ∉ Stacks.SheafOfModules.nonvanishingLocus
           (X := (componentScheme W i).toRingedSpace) (conormalOnComponent W I i) s) ∧
-        SheafOfModules.IsTrivial I.subscheme.presheaf I.subscheme.ringCatSheaf.property
+        SheafOfModules.IsTrivial I.subscheme.presheaf I.subscheme.ringCatSheaf.2
           (Stacks.Conormal.conormalSheaf I.subschemeι)
 
 /-- **The homological construction in the proof of [Stacks, Tag 0AXC].** From a morphism

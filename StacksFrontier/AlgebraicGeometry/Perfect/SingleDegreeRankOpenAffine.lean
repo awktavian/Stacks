@@ -20,8 +20,7 @@ Betti numbers of [stacks 0BDI]: a point at which
 `β_j(x) = 0` for `j ≠ i`, and `β_i(x) = r`
 
 lies in `U`. Together with the forward half of
-`StacksFrontier/AlgebraicGeometry/Perfect/SingleDegreeRankOpenBetti.lean` this pins the points of
-`U`.
+`StacksFrontier/AlgebraicGeometry/Perfect/SingleDegreeRankOpenBetti.lean` this pins the points of `U`.
 
 This is the half of the pointwise description which uses perfectness of `E`, and it is the step
 the proof of [stacks 0BDK] takes when it quotes the local structure theorem for perfect complexes
@@ -307,38 +306,38 @@ theorem mem_singleDegreeRankOpen_of_derivedFiberBetti {X : Scheme.{u}}
     x ∈ singleDegreeRankOpen E i r := by
   obtain ⟨V, hxV⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((iSup_affineOpens_eq_top X).ge (Set.mem_univ x))
-  obtain ⟨y, hy⟩ : x ∈ Set.range (V.property.fromSpec).base := by
-    rw [V.property.range_fromSpec]; exact hxV
+  obtain ⟨y, hy⟩ : x ∈ Set.range (V.2.fromSpec).base := by
+    rw [V.2.range_fromSpec]; exact hxV
   have hchartPerf := AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback
-    (V.property.fromSpec).toLRSHom.toShHom E hE
-  have hchartPC := DerivedFibreBetti.isPseudoCoherent_derivedPullback V.property.fromSpec E hPC
-  have hbc : ∀ j : ℤ, DerivedFibreBetti.derivedFiberBetti (Spec Γ(X, V.val))
-      ((derivedPullback (V.property.fromSpec).toLRSHom.toShHom).obj E) hchartPC j y =
+    (V.2.fromSpec).toLRSHom.toShHom E hE
+  have hchartPC := DerivedFibreBetti.isPseudoCoherent_derivedPullback V.2.fromSpec E hPC
+  have hbc : ∀ j : ℤ, DerivedFibreBetti.derivedFiberBetti (Spec Γ(X, V.1))
+      ((derivedPullback (V.2.fromSpec).toLRSHom.toShHom).obj E) hchartPC j y =
       DerivedFibreBetti.derivedFiberBetti X E hPC j x := by
     intro j
     refine (congrFun
-      (DerivedFibreBetti.derivedFiberBetti_derivedPullback V.property.fromSpec E hPC j) y).trans ?_
+      (DerivedFibreBetti.derivedFiberBetti_derivedPullback V.2.fromSpec E hPC j) y).trans ?_
     exact congrArg (DerivedFibreBetti.derivedFiberBetti X E hPC j) hy
   obtain ⟨g, hg, N, hN, ⟨eN⟩⟩ :=
-    exists_away_derivedPullback_iso_singleFunctor_of_derivedFiberBetti Γ(X, V.val) _ hchartPerf
+    exists_away_derivedPullback_iso_singleFunctor_of_derivedFiberBetti Γ(X, V.1) _ hchartPerf
       hchartPC i r y (fun j hj => (hbc j).trans (hvanish j hj)) ((hbc i).trans hrank)
   obtain ⟨z, hz⟩ : y ∈ Set.range (Spec.map (CommRingCat.ofHom
-      (algebraMap (Γ(X, V.val) : Type u) (Localization.Away g)))).base := by
+      (algebraMap (Γ(X, V.1) : Type u) (Localization.Away g)))).base := by
     have hb : y ∈ PrimeSpectrum.basicOpen g := hg
-    rwa [← Scheme.Hom.opensRange_localizationAway (R := Γ(X, V.val)) g] at hb
-  have : IsOpenImmersion (V.property.fromSpec) := V.property.isOpenImmersion_fromSpec
+    rwa [← Scheme.Hom.opensRange_localizationAway (R := Γ(X, V.1)) g] at hb
+  have : IsOpenImmersion (V.2.fromSpec) := V.2.isOpenImmersion_fromSpec
   have : IsOpenImmersion (Spec.map (CommRingCat.ofHom
-      (algebraMap (Γ(X, V.val) : Type u) (Localization.Away g)))) :=
+      (algebraMap (Γ(X, V.1) : Type u) (Localization.Away g)))) :=
     Scheme.isOpenImmersion_SpecMap_localizationAway g
   have : IsOpenImmersion (Spec.map (CommRingCat.ofHom
-      (algebraMap (Γ(X, V.val) : Type u) (Localization.Away g))) ≫ V.property.fromSpec) :=
+      (algebraMap (Γ(X, V.1) : Type u) (Localization.Away g))) ≫ V.2.fromSpec) :=
     IsOpenImmersion.comp _ _
   refine mem_singleDegreeRankOpen_of_isOpenImmersion E i r
     (Spec.map (CommRingCat.ofHom
-      (algebraMap (Γ(X, V.val) : Type u) (Localization.Away g))) ≫ V.property.fromSpec)
+      (algebraMap (Γ(X, V.1) : Type u) (Localization.Away g))) ≫ V.2.fromSpec)
     ⟨N, hN, ⟨derivedRestrictCompIsoOfDerivedPullback E i _ _ N eN⟩⟩ ⟨z, ?_⟩
   have hz' : (Spec.map (CommRingCat.ofHom
-      (algebraMap (Γ(X, V.val) : Type u) (Localization.Away g)))) z = y := hz
+      (algebraMap (Γ(X, V.1) : Type u) (Localization.Away g)))) z = y := hz
   simpa only [Scheme.Hom.comp_apply, hz'] using hy
 
 end Scheme.Modules

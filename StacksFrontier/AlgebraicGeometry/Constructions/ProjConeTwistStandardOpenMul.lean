@@ -52,6 +52,7 @@ namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 universe u v w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
@@ -72,9 +73,9 @@ theorem moduleToFiber_mul (f : S) (x : ProjectiveSpectrum.basicOpen 𝒜 f)
       have hfib : moduleToFiber (M := S) 𝒜 f x (LocalizedModule.mk a s) *
             moduleToFiber (M := S) 𝒜 f x (LocalizedModule.mk b t) =
           LocalizedModule.mk (a * b)
-            ((⟨(s : S), (Submonoid.powers_le.mpr x.property) s.property⟩ *
-                ⟨(t : S), (Submonoid.powers_le.mpr x.property) t.property⟩ :
-              x.val.asHomogeneousIdeal.toIdeal.primeCompl)) := by
+            ((⟨(s : S), (Submonoid.powers_le.mpr x.2) s.2⟩ *
+                ⟨(t : S), (Submonoid.powers_le.mpr x.2) t.2⟩ :
+              x.1.asHomogeneousIdeal.toIdeal.primeCompl)) := by
         rw [moduleToFiber_mk, moduleToFiber_mk]
         exact LocalizedModule.mk_mul_mk
       rw [hmul, moduleToFiber_mk]
@@ -87,6 +88,9 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  PresheafOfModules.presheaf SheafOfModules.toSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 section General
 
@@ -162,9 +166,9 @@ theorem coe_associatedModuleSheafStandardOpenEquiv_twistMul {d : ℕ} (hf : f �
       (p : ProjectiveSpectrum.basicOpen 𝒜 f) :
       moduleToFiber (M := A) 𝒜 f p
           (associatedModuleSheafStandardOpenEquiv 𝒜 (twistGrading (S := A) 𝒜 k) hf hd z :
-            LocalizedModule.Away f A) = z.val p :=
+            LocalizedModule.Away f A) = z.1 p :=
     congrArg (fun s : (twistingSheaf 𝒜 k).val.obj (op (ProjectiveSpectrum.basicOpen 𝒜 f)) =>
-        s.val p)
+        s.1 p)
       (degreeZeroToSection_associatedModuleSheafStandardOpenEquiv 𝒜
         (twistGrading (S := A) 𝒜 k) hf hd z)
   have hmem := mul_mem_degreeZeroLocalization_twistGrading 𝒜 hf i j a b
@@ -172,8 +176,8 @@ theorem coe_associatedModuleSheafStandardOpenEquiv_twistMul {d : ℕ} (hf : f �
         ⟨(a : LocalizedModule.Away f A) * (b : LocalizedModule.Away f A), hmem⟩ =
       twistMulSection 𝒜 i j (op (ProjectiveSpectrum.basicOpen 𝒜 f)) x y := by
     refine twistSection_ext 𝒜 fun p => ?_
-    change moduleToFiber (M := A) 𝒜 f p
-        ((a : LocalizedModule.Away f A) * (b : LocalizedModule.Away f A)) = x.val p * y.val p
+    show moduleToFiber (M := A) 𝒜 f p
+        ((a : LocalizedModule.Away f A) * (b : LocalizedModule.Away f A)) = x.1 p * y.1 p
     rw [← hfib i x p, ← hfib j y p]
     exact moduleToFiber_mul 𝒜 f p _ _
   have hinj : associatedModuleSheafStandardOpenEquiv 𝒜 (twistGrading (S := A) 𝒜 (i + j)) hf hd
@@ -216,7 +220,7 @@ and `b`. -/
 @[simp] theorem natTwistMulSection_val (i j : ℕ) (U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ)
     (a : (twistingSheaf 𝒜 (i : ℤ)).val.obj U)
     (b : (twistingSheaf 𝒜 (j : ℤ)).val.obj U) (x : U.unop) :
-    (natTwistMulSection 𝒜 i j U a b).val x = a.val x * b.val x := rfl
+    (natTwistMulSection 𝒜 i j U a b).1 x = a.1 x * b.1 x := rfl
 
 /-- The identification of the sections of a twisting sheaf over a standard open with a
 homogeneous part of `A[1/f]` is multiplicative, in natural-number degrees. -/

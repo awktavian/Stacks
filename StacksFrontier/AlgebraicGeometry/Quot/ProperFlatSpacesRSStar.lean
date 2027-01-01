@@ -200,7 +200,7 @@ private theorem homOfIso_isHomLift {x y : CartesianProperFlatSpaces B S hS}
     (he : e.hom ≫ structureMap y h = commaHomAsSpaceMap x.obj.obj) :
     (cartesianProperFlatProjection B S hS).IsHomLift (𝟙 x.obj.obj.right) (homOfIso h e he) :=
   IsHomLift.of_fac' _ _ _ rfl h (by
-    change eqToHom h.symm = _
+    show eqToHom h.symm = _
     rw [Category.id_comp]
     exact (eqToHom_trans _ _).symm)
 
@@ -244,7 +244,7 @@ theorem isProper_of_isPullback_of_isThickeningHom {X X' Y Y' : AlgebraicSpaces B
   let T := Space.CartesianLocallyFiniteTypeMorphismOfThickenings.ofIsThickeningHom hi hj hsq
     hf.2.1.1 hft'
   refine T.isProper_iff.1 ?_
-  change Space.IsProper B S hS (hi.isoRange.inv ≫ f.hom ≫ hj.isoRange.hom)
+  show Space.IsProper B S hS (hi.isoRange.inv ≫ f.hom ≫ hj.isoRange.hom)
   exact Space.isProper_comp B S hS T.sourceThickening.1.1 X.property T.targetThickening.1.1 _ _
     (Space.isProper_of_isIso B S hS hi.isoRange.inv)
     (Space.isProper_comp B S hS X.property Y.property T.targetThickening.1.1 _ _ hf
@@ -339,7 +339,7 @@ theorem exists_glue_cartesianProperFlatSpaces_of_isHomLift
     (AlgebraicSpaces.isPullback_hom B S hS hglW)
   refine ⟨a₀, rfl, μ, ν, CategoryTheory.IsHomLift.map _ μ, CategoryTheory.IsHomLift.map _ ν,
     hom_ext hG.w.symm ?_⟩
-  change u.hom.hom.right ≫ b = v.hom.hom.right ≫ a
+  show u.hom.hom.right ≫ b = v.hom.hom.right ≫ a
   rw [hfu, hiv]
   exact w.symm
 
@@ -524,10 +524,10 @@ theorem exists_glue_hom_cartesianProperFlatSpaces
   refine ⟨aV, aW, aU, c, d, u, v, isCartesian_of_isHomLift b c hc,
     isCartesian_of_isHomLift a d hd, hu, hv, huv, ?_⟩
   · intro b₀ α β hα hβ hαβ
-    obtain ⟨φ, ⟨hφ, hφc, hφd⟩, huniq⟩ := hglue b₀.val b₀.property α β hα hβ hαβ
+    obtain ⟨φ, ⟨hφ, hφc, hφd⟩, huniq⟩ := hglue b₀.1 b₀.2 α β hα hβ hαβ
     refine ⟨⟨φ, hφ⟩, ⟨hφc, hφd⟩, ?_⟩
     rintro ψ ⟨hψc, hψd⟩
-    exact Subtype.ext (huniq ψ.val ⟨ψ.property, hψc, hψd⟩)
+    exact Subtype.ext (huniq ψ.1 ⟨ψ.2, hψc, hψd⟩)
 
 /-- **Stacks 0D1J, for a thickening of finite order.**  Let `Y' = Y ⨿_X X'` be a pushout of
 schemes of the big fppf site along a thickening `i : X ⟶ X'` of finite order and an affine

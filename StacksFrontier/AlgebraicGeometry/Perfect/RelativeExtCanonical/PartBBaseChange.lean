@@ -42,7 +42,8 @@ open Stacks.Cohomology.RelativeExt
 attribute [local instance] HasDerivedCategory.standard hasSheafifyOpensSpace
   wEqualsLocallyBijectiveOpensSpace
 
-attribute [local implicit_reducible] structureSheafRing Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing TopCat.Sheaf TopCat.Presheaf.IsSheaf
+  Stacks.SheafOfModules.Tensor.ringSheaf AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {U S S' U' : Scheme.{u}} {g : U ⟶ S} {gS : S' ⟶ S} {g' : U' ⟶ S'} {h : U' ⟶ U}
   {G : CochainComplex (TModules U.toRingedSpace) ℤ}

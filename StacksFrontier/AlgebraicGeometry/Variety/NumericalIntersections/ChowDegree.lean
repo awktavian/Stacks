@@ -108,7 +108,7 @@ open Stacks.Chow
 /-- The invertibility of a module on a scheme, at the presheaf spelling, re-read at the sheaf
 spelling the cap products are stated with; the two spellings are definitionally equal. -/
 theorem isInvertible_sheaf_of_presheaf {X : Scheme.{u}} (L : X.Modules)
-    [h : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
+    [h : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
     SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L := h
 
 attribute [local instance] isInvertible_sheaf_of_presheaf
@@ -168,7 +168,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsPro
 `c₁(𝓛_d)` is taken first and the cap with `c₁(𝓛_1)` last, each being the operation of
 [Stacks, Tag 02TI]. -/
 def iteratedFirstChernCap {d : ℕ} (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
     chowGroup (fieldChowSituation k) f d →+ chowGroup (fieldChowSituation k) f 0 :=
   (iteratedChernCapOnChow (fieldChowSituation k) f
       (List.ofFn fun j => invCap (fieldChowSituation k) f (L j)) 0).comp
@@ -177,14 +177,14 @@ def iteratedFirstChernCap {d : ℕ} (L : Fin d → X.Modules)
 /-- The degree `deg(c₁(𝓛_1) ∩ ⋯ ∩ c₁(𝓛_d) ∩ α)` of the iterated first Chern class cap of a class
 `α ∈ A_d(X)`, the degree being that of [Stacks, Tag 0AZ1]. -/
 def capDegree {d : ℕ} (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
     chowGroup (fieldChowSituation k) f d →+ ℤ :=
   (chowDegree (fieldChowSituation k) (fieldChowSituation_dimensionFunction_eq_zero k) f
       (IsLocalRing.closedPoint k)).comp (iteratedFirstChernCap k f L)
 
 /-- With no module the degree of the iterated cap is the degree of the class. -/
 theorem capDegree_zero (L : Fin 0 → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (a : chowGroup (fieldChowSituation k) f 0) :
     capDegree k f L a =
       chowDegree (fieldChowSituation k) (fieldChowSituation_dimensionFunction_eq_zero k) f
@@ -195,7 +195,7 @@ theorem capDegree_zero (L : Fin 0 → X.Modules)
 
 /-- **Peeling off the innermost cap.** The last module of the family is capped first. -/
 theorem capDegree_succ {d : ℕ} (L : Fin (d + 1) → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (a : chowGroup (fieldChowSituation k) f ((d + 1 : ℕ) : ℤ)) :
     capDegree k f L a =
       capDegree k f (fun j : Fin d => L j.castSucc)
@@ -251,7 +251,7 @@ formula of Stacks 02SU:
 `deg(c₁(g^*𝓛_1) ∩ ⋯ ∩ c₁(g^*𝓛_d) ∩ β) = deg(c₁(𝓛_1) ∩ ⋯ ∩ c₁(𝓛_d) ∩ g_*β)`. -/
 theorem capDegree_properChowPushforward {Y : Scheme.{u}} (fY : Y ⟶ Spec (.of k)) [IsProper fY]
     (g : Y ⟶ X) [IsProper g] (hg : g ≫ f = fY) {d : ℕ} (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (β : chowGroup (fieldChowSituation k) fY d) :
     capDegree k fY (fun j => (Scheme.Modules.pullback g).obj (L j)) β =
       capDegree k f L (properChowPushforward (fieldChowSituation k) fY f g hg d
@@ -285,7 +285,7 @@ section Permutation
 open Stacks.SheafOfModules.Invertible
 
 variable {X : Scheme.{u}} {r : ℕ} (L : Fin r → X.Modules)
-  [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+  [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
 
 /-- Successive twists along two lists of indices which are permutations of each other give
 isomorphic modules: an adjacent transposition of two factors is the interchange
@@ -296,14 +296,14 @@ theorem nonempty_twistList_iso_of_perm (e : Fin r → ℤ) {l l' : List (Fin r)}
   | nil => exact ⟨Iso.refl _⟩
   | cons a _ ih => exact ih _
   | swap a b l =>
-    exact ⟨twistListIso L e l (tensorProductSwapIso X.presheaf X.ringCatSheaf.property M _ _)⟩
+    exact ⟨twistListIso L e l (tensorProductSwapIso X.presheaf X.ringCatSheaf.2 M _ _)⟩
   | trans _ _ ih₁ ih₂ => exact ⟨(ih₁ M).some ≪≫ (ih₂ M).some⟩
 
 /-- Reindexing the modules and the exponents along a map of the indices is twisting along the
 image of the list of indices. -/
 theorem twistList_comp {r' : ℕ} (σ : Fin r' → Fin r) (e : Fin r → ℤ) (l : List (Fin r'))
     (M : X.Modules) :
-    haveI : ∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L (σ j)) :=
+    haveI : ∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L (σ j)) :=
       fun _ => inferInstance
     twistList (fun j => L (σ j)) (fun j => e (σ j)) l M = twistList L e (l.map σ) M := by
   induction l generalizing M with
@@ -320,14 +320,13 @@ variable (k : Type u) [Field k] {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsP
 /-- **The intersection number is symmetric in the invertible modules**:
 `(𝓛_{σ(1)} ⋯ 𝓛_{σ(d)} · Z) = (𝓛_1 ⋯ 𝓛_d · Z)` for every permutation `σ`. -/
 theorem intersectionNumber_comp_perm (d : ℕ) (hd : topologicalKrullDim Z ≤ d)
-    (L : Fin d → X.Modules) [∀ j,
-        SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    (L : Fin d → X.Modules) [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (σ : Equiv.Perm (Fin d)) :
-    haveI : ∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L (σ j)) :=
+    haveI : ∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L (σ j)) :=
       fun _ => inferInstance
     intersectionNumber k f i d hd (fun j => L (σ j)) = intersectionNumber k f i d hd L := by
   classical
-  have : ∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L (σ j)) :=
+  have : ∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L (σ j)) :=
     fun j => inferInstance
   rw [intersectionNumber_eq_sum_chiOverField, intersectionNumber_eq_sum_chiOverField]
   refine Fintype.sum_equiv (Equiv.finsetCongr σ) _ _ fun T => ?_
@@ -403,7 +402,7 @@ then `c₁(𝓛) ∩ [Z]_{d+1} = [D]_d`. -/
 theorem firstChernClassCapOfInvertible_cycle_eq_of_iso_invertibleSheaf {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (hd : topologicalKrullDim Z ≤ (d + 1 : ℕ)) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (D : Z.IdealSheafData) [Stacks.Divisors.IsEffectiveCartierDivisor D]
     (hL : (Scheme.Modules.pullback i).obj L ≅ Stacks.Divisors.invertibleSheaf' D) :
     firstChernClassCapOfInvertible (fieldChowSituation k) f d L
@@ -453,7 +452,7 @@ theorem finrank_globalSections_eq_of_iso {Y Z : Scheme.{u}} (p : Y ⟶ Spec (.of
   have hc : (algebraMap k Γ(Z, ⊤)).comp (RingEquiv.refl k).toRingHom =
       φ.toRingHom.comp (algebraMap k Γ(Y, ⊤)) := by
     ext a
-    simp only [RingHom.comp_apply]
+    simp only [RingHom.comp_apply, RingEquiv.toRingHom_refl, RingHom.id_apply]
     change (((Scheme.ΓSpecIso (.of k)).inv ≫ (e.hom ≫ p).appTop).hom a) =
       (e.hom.appTop).hom (((Scheme.ΓSpecIso (.of k)).inv ≫ p.appTop).hom a)
     rw [Scheme.Hom.comp_appTop]
@@ -466,7 +465,7 @@ dimension of its ring of global sections: the higher cohomology of `𝒪_Z` vani
 theorem intersectionNumber_zero_eq_finrank_globalSections {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (hd : topologicalKrullDim Z ≤ (0 : ℕ)) (L : Fin 0 → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
     intersectionNumber k f i 0 hd L =
       letI : Algebra k Γ(Z, ⊤) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ (i ≫ f).appTop).hom.toAlgebra
@@ -502,7 +501,7 @@ most zero the empty intersection number `χ(Z, 𝒪_Z)` is the degree of the zer
 theorem intersectionNumber_eq_capDegree_zero {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (hd : topologicalKrullDim Z ≤ (0 : ℕ)) (L : Fin 0 → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
     intersectionNumber k f i 0 hd L =
       capDegree k f L (QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) f 0)
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f i 0)) := by
@@ -536,9 +535,8 @@ variable (k : Type u) [Field k]
 /-- The intersection number depends on the family of modules only through its values. -/
 theorem intersectionNumber_congr_family {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ) (hd : topologicalKrullDim Z ≤ d)
-    {L M : Fin d → X.Modules} [∀ j,
-        SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M j)] (h : L = M) :
+    {L M : Fin d → X.Modules} [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M j)] (h : L = M) :
     intersectionNumber k f i d hd L = intersectionNumber k f i d hd M := by
   subst h
   rfl
@@ -568,13 +566,13 @@ modules, by [Stacks, Tag 0BEU] numerically and by Stacks 02SQ on the side of the
 theorem intersectionNumber_eq_capDegree_of_isEffectiveCartierDivisor (d : ℕ)
     (ih : ∀ {X' Z' : Scheme.{u}} (f' : X' ⟶ Spec (.of k)) [IsProper f'] (i' : Z' ⟶ X')
       [IsClosedImmersion i'] (hd' : topologicalKrullDim Z' ≤ (d : ℕ)) (L' : Fin d → X'.Modules)
-      [∀ j, SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property (L' j)],
+      [∀ j, SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2 (L' j)],
       intersectionNumber k f' i' d hd' L' =
         capDegree k f' L' (QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) f' d)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f' i' d)))
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (hd : topologicalKrullDim Z ≤ (d + 1 : ℕ)) (L : Fin (d + 1) → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (D : Z.IdealSheafData) [Stacks.Divisors.IsEffectiveCartierDivisor D]
     (hL : (Scheme.Modules.pullback i).obj (L (Fin.last d)) ≅ Stacks.Divisors.invertibleSheaf' D) :
     intersectionNumber k f i (d + 1) hd L =
@@ -586,7 +584,7 @@ theorem intersectionNumber_eq_capDegree_of_isEffectiveCartierDivisor (d : ℕ)
     rw [hσ, Equiv.symm_apply_eq, finRotate_last]
   have hσs : ∀ t : Fin d, σ t.succ = t.castSucc := fun t => by
     rw [hσ, Equiv.symm_apply_eq, finRotate_castSucc]
-  have : ∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L (σ j)) :=
+  have : ∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L (σ j)) :=
     fun j => inferInstance
   have hL' : (Scheme.Modules.pullback i).obj (L (σ 0)) ≅ Stacks.Divisors.invertibleSheaf D :=
     eqToIso (by rw [hσ0]) ≪≫ hL
@@ -611,9 +609,8 @@ variable (k : Type u) [Field k]
 
 /-- The degree of the iterated cap depends on the family of modules only through its values. -/
 theorem capDegree_congr_family {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] {d : ℕ}
-    {L M : Fin d → X.Modules} [∀ j,
-        SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M j)] (h : L = M) :
+    {L M : Fin d → X.Modules} [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M j)] (h : L = M) :
     capDegree k f L = capDegree k f M := by
   subst h
   rfl
@@ -621,7 +618,7 @@ theorem capDegree_congr_family {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProp
 /-- **Peeling off the innermost cap on the class of a closed subscheme.** -/
 theorem capDegree_succ_mk {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X)
     [IsClosedImmersion i] {d : ℕ} (L : Fin (d + 1) → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
     capDegree k f L (QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) f _)
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f i ((d + 1 : ℕ) : ℤ))) =
       capDegree k f (fun j : Fin d => L j.castSucc)
@@ -637,7 +634,7 @@ two effective Cartier divisors. -/
 theorem intersectionNumber_eq_capDegree_of_isAmple (d : ℕ)
     (ih : ∀ {X' Z' : Scheme.{u}} (f' : X' ⟶ Spec (.of k)) [IsProper f'] (i' : Z' ⟶ X')
       [IsClosedImmersion i'] (hd' : topologicalKrullDim Z' ≤ (d : ℕ)) (L' : Fin d → X'.Modules)
-      [∀ j, SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property (L' j)],
+      [∀ j, SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2 (L' j)],
       intersectionNumber k f' i' d hd' L' =
         capDegree k f' L' (QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) f' d)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f' i' d)))
@@ -645,7 +642,7 @@ theorem intersectionNumber_eq_capDegree_of_isAmple (d : ℕ)
     (hY : topologicalKrullDim Y ≤ (d + 1 : ℕ)) (A : Y.Modules)
     [Stacks.Ample.IsInvertibleModule Y A] (hA : Stacks.Ample.IsAmple Y A)
     (M : Fin (d + 1) → Y.Modules)
-    [∀ j, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property (M j)] :
+    [∀ j, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (M j)] :
     intersectionNumber k g (𝟙 Y) (d + 1) hY M =
       capDegree k g M (QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) g _)
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) g (𝟙 Y) ((d + 1 : ℕ) : ℤ))) := by
@@ -653,8 +650,7 @@ theorem intersectionNumber_eq_capDegree_of_isAmple (d : ℕ)
   have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace g
   have : IsNoetherian Y := ⟨⟩
   have : Stacks.Ample.IsInvertibleModule Y (M (Fin.last d)) :=
-    (inferInstance : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
-        (M (Fin.last d)))
+    (inferInstance : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (M (Fin.last d)))
   obtain ⟨D, D', hD, hD', -, -, ⟨e⟩⟩ :=
     InvertibleSheafGeneral.exists_effectiveCartierDivisors_tensor_invertibleSheaf A hA
       (M (Fin.last d)) (Set.finite_empty)
@@ -662,12 +658,12 @@ theorem intersectionNumber_eq_capDegree_of_isAmple (d : ℕ)
   have : Stacks.Divisors.IsEffectiveCartierDivisor D' := hD'
   set OD : Y.Modules := Stacks.Divisors.invertibleSheaf' D with hOD
   set OD' : Y.Modules := Stacks.Divisors.invertibleSheaf' D' with hOD'
-  have hinvD : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property OD :=
+  have hinvD : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 OD :=
     Stacks.Divisors.invertibleSheaf_isInvertible D
-  have hinvD' : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property OD' :=
+  have hinvD' : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 OD' :=
     Stacks.Divisors.invertibleSheaf_isInvertible D'
   set T : Y.Modules := Scheme.Modules.tensorObj (M (Fin.last d)) OD' with hT
-  have hinvT : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property T :=
+  have hinvT : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 T :=
     Stacks.SheafOfModules.isInvertible_tensorSheaf _ _ _ _
   -- the isomorphism of Tag 0AYM at the spelling of the tensor product sheaf
   have e' : T ≅ OD :=
@@ -677,11 +673,11 @@ theorem intersectionNumber_eq_capDegree_of_isAmple (d : ℕ)
       Function.update M (Fin.last d) N q = M q := fun N q hq => Function.update_of_ne hq _ _
   have hupd : ∀ (N : Y.Modules), Function.update M (Fin.last d) N (Fin.last d) = N :=
     fun N => Function.update_self _ _ _
-  have : ∀ j, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+  have : ∀ j, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       (Function.update M (Fin.last d) OD j) := isInvertible_update M _ _
-  have : ∀ j, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+  have : ∀ j, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       (Function.update M (Fin.last d) OD' j) := isInvertible_update M _ _
-  have : ∀ j, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+  have : ∀ j, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       (Function.update M (Fin.last d) T j) := isInvertible_update M _ _
   -- the numerical side
   have h₁ := intersectionNumber_tensor k g (𝟙 Y) (d + 1) hY (Fin.last d)
@@ -702,9 +698,9 @@ theorem intersectionNumber_eq_capDegree_of_isAmple (d : ℕ)
   have hc₂ := firstChernClassCapOfInvertible_congr (fieldChowSituation k) g d _ _ e'
     (cycleAssociatedToClosedSubscheme (fieldChowSituation k) g (𝟙 Y) ((d : ℤ) + 1))
   have hED : ∀ (N : Y.Modules) (E : Y.IdealSheafData) [Stacks.Divisors.IsEffectiveCartierDivisor E]
-      [∀ j, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+      [∀ j, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
         (Function.update M (Fin.last d) N j)]
-      [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property N]
+      [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N]
       (_ : N ≅ Stacks.Divisors.invertibleSheaf' E),
       intersectionNumber k g (𝟙 Y) (d + 1) hY (Function.update M (Fin.last d) N) =
         capDegree k g (fun j : Fin d => M j.castSucc)
@@ -832,7 +828,7 @@ that ideal sheaf. -/
 theorem intersectionNumber_congr_ideal {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     {I J : X.IdealSheafData} (h : I = J) (d : ℕ) (hI : topologicalKrullDim I.subscheme ≤ d)
     (hJ : topologicalKrullDim J.subscheme ≤ d) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
     intersectionNumber k f I.subschemeι d hI L = intersectionNumber k f J.subschemeι d hJ L := by
   subst h
   rfl
@@ -846,14 +842,14 @@ which is the case of `AlgebraicGeometry.intersectionNumber_eq_capDegree_of_isAmp
 theorem intersectionNumber_eq_capDegree_of_isIntegral (d : ℕ)
     (ih : ∀ {X' Z' : Scheme.{u}} (f' : X' ⟶ Spec (.of k)) [IsProper f'] (i' : Z' ⟶ X')
       [IsClosedImmersion i'] (hd' : topologicalKrullDim Z' ≤ (d : ℕ)) (L' : Fin d → X'.Modules)
-      [∀ j, SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property (L' j)],
+      [∀ j, SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2 (L' j)],
       intersectionNumber k f' i' d hd' L' =
         capDegree k f' L' (QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) f' d)
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f' i' d)))
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (W : X.IdealSheafData)
     [IsIntegral W.subscheme] (hW : topologicalKrullDim W.subscheme = (d + 1 : ℕ))
     (L : Fin (d + 1) → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
     intersectionNumber k f W.subschemeι (d + 1) hW.le L =
       capDegree k f L (QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) f _)
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f W.subschemeι
@@ -953,7 +949,7 @@ theorem finite_dimIntegralSubscheme {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) 
       ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z))
     exact Finite.of_injective (β := TopDimIntegralSubscheme
         ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)))
-      (fun W => ⟨W.val, W.property.1, W.property.2.1, by rw [hdimF, heq]; exact W.property.2.2⟩)
+      (fun W => ⟨W.1, W.2.1, W.2.2.1, by rw [hdimF, heq]; exact W.2.2.2⟩)
       (fun W W' h => Subtype.ext (by simpa using congrArg Subtype.val h))
 
 /-- The integral closed subscheme attached to a point of a scheme locally of finite type over a
@@ -998,7 +994,7 @@ theorem cycleAssociatedToClosedSubscheme_eq_finsum_dimComponents {X Z : Scheme.{
           ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)) d,
         Stacks.Chow.sheafMultiplicity
             ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)) W.genericPt •
-          cycleAssociatedToClosedSubscheme (fieldChowSituation k) f W.val.subschemeι d := by
+          cycleAssociatedToClosedSubscheme (fieldChowSituation k) f W.1.subschemeι d := by
   classical
   have := finite_dimIntegralSubscheme k f i d hd
   have : Fintype (DimIntegralSubscheme
@@ -1017,21 +1013,21 @@ theorem cycleAssociatedToClosedSubscheme_eq_finsum_dimComponents {X Z : Scheme.{
       ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)) d,
       relativeDimension (fieldChowSituation k).dimensionFunction f W.genericPt = d := by
     intro W
-    have := W.property.1
+    have := W.2.1
     rw [DimIntegralSubscheme.genericPt, ← relativeDimension_comp_closedImmersion]
-    exact relativeDimension_fieldChowSituation_genericPoint (W.val.subschemeι ≫ f) W.property.2.2
+    exact relativeDimension_fieldChowSituation_genericPoint (W.1.subschemeι ≫ f) W.2.2.2
   have hcoef : ∀ W : DimIntegralSubscheme
       ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)) d,
-      (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f W.val.subschemeι d).val x =
+      (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f W.1.subschemeι d).1 x =
         if x = W.genericPt then 1 else 0 := by
     intro W
-    have := W.property.1
+    have := W.2.1
     split_ifs with hx
     · subst hx
       exact cycleAssociatedToClosedSubscheme_isIntegral_apply_genericPoint (fieldChowSituation k)
-        f W.val.subschemeι (d : ℤ) (hgen W)
+        f W.1.subschemeι (d : ℤ) (hgen W)
     · exact cycleAssociatedToClosedSubscheme_isIntegral_apply_of_ne (fieldChowSituation k) f
-        W.val.subschemeι (d : ℤ) hx
+        W.1.subschemeι (d : ℤ) hx
   simp only [hcoef, mul_ite, mul_one, mul_zero]
   -- the generic point determines the component
   have hinj : ∀ W W' : DimIntegralSubscheme
@@ -1039,8 +1035,8 @@ theorem cycleAssociatedToClosedSubscheme_eq_finsum_dimComponents {X Z : Scheme.{
       W.genericPt = W'.genericPt → W = W' := by
     intro W W' h
     refine Subtype.ext ?_
-    rw [← integralComponentAt_genericPointOf W.val W.property.1,
-      ← integralComponentAt_genericPointOf W'.val W'.property.1]
+    rw [← integralComponentAt_genericPointOf W.1 W.2.1,
+      ← integralComponentAt_genericPointOf W'.1 W'.2.1]
     exact congrArg integralComponentAt h
   split_ifs with hx
   · -- `x` is the generic point of the component it spans
@@ -1064,7 +1060,7 @@ theorem cycleAssociatedToClosedSubscheme_eq_finsum_dimComponents {X Z : Scheme.{
   · refine (Finset.sum_eq_zero fun W _ => ?_).symm
     rw [ite_eq_right]
     rintro rfl
-    refine hx ⟨W.property.2.1 ?_, hgen W⟩
+    refine hx ⟨W.2.2.1 ?_, hgen W⟩
     rw [← Scheme.IdealSheafData.range_subschemeι]
     exact ⟨_, rfl⟩
 
@@ -1084,7 +1080,7 @@ an integral component the formula is
 theorem intersectionNumber_eq_capDegree_of_le (d : ℕ) {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (hd : topologicalKrullDim Z ≤ (d : ℕ)) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
     intersectionNumber k f i d hd L =
       capDegree k f L (QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) f d)
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f i d)) := by
@@ -1100,10 +1096,10 @@ theorem intersectionNumber_eq_capDegree_of_le (d : ℕ) {X Z : Scheme.{u}}
       cycleAssociatedToClosedSubscheme_eq_finsum_dimComponents k f i (d + 1) hd,
       finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, map_sum, map_sum]
     refine Finset.sum_congr rfl fun W _ => ?_
-    have := W.property.1
+    have := W.2.1
     rw [map_zsmul, map_zsmul, smul_eq_mul,
       intersectionNumber_eq_capDegree_of_isIntegral k d ih
-        f W.val W.property.2.2 L]
+        f W.1 W.2.2.2 L]
 
 /-- Let `k` be a field, let `X` be a proper scheme over `k`, let `Z ⊆ X` be a closed subscheme of
 dimension `d` and let `𝓛_1, …, 𝓛_d` be invertible `𝒪_X`-modules. Then
@@ -1115,7 +1111,7 @@ the left-hand side being the intersection number of [Stacks, Tag 0BEP] and the d
 theorem intersectionNumber_eq_chowDegree_iteratedFirstChernCap {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (dimZ : topologicalKrullDim Z = d) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
     intersectionNumber k f i d dimZ.le L =
       chowDegree (fieldChowSituation k) (fieldChowSituation_dimensionFunction_eq_zero k) f
         (IsLocalRing.closedPoint k)
@@ -1133,7 +1129,7 @@ the left-hand side being the degree of [Stacks, Tag 0BEW]. -/
 theorem degreeWithRespectTo_eq_chowDegree_iteratedFirstChernCap {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (dimZ : topologicalKrullDim Z = d) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (ample : Scheme.Modules.IsAmple X L) :
     degreeWithRespectTo k f i d dimZ L ample =
       chowDegree (fieldChowSituation k) (fieldChowSituation_dimensionFunction_eq_zero k) f
@@ -1159,15 +1155,14 @@ groups over `Spec k` with its zero dimension function. -/
 theorem intersectionNumber_eq_chowDegree_iteratedFirstChernCap_and_ample {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (dimZ : topologicalKrullDim Z = d) :
-    (∀ (L : Fin d → X.Modules)
-        [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)],
+    (∀ (L : Fin d → X.Modules) [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)],
       intersectionNumber k f i d dimZ.le L =
         chowDegree (fieldChowSituation k) (fieldChowSituation_dimensionFunction_eq_zero k) f
           (IsLocalRing.closedPoint k)
           (iteratedFirstChernCap k f L
             (QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) f d)
               (cycleAssociatedToClosedSubscheme (fieldChowSituation k) f i d)))) ∧
-    (∀ (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    (∀ (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
       (ample : Scheme.Modules.IsAmple X L),
       degreeWithRespectTo k f i d dimZ L ample =
         chowDegree (fieldChowSituation k) (fieldChowSituation_dimensionFunction_eq_zero k) f

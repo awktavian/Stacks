@@ -154,7 +154,7 @@ private theorem ext_tensor_hom_ext (X Y : ModuleCat.{max uR uA v} R)
     (ModuleCat.MonoidalCategory.tensor_ext (fun x y => h x y))
 
 /-- Congruence for a pure tensor over `A` in both factors. -/
-private theorem tmulA_congr (M N : ModuleCat A)
+private theorem tmulA_congr (M N : ModuleCat.{max uR uA v} A)
     {u u' : M} {w w' : N} (hu : u = u') (hw : w = w') :
     (u ⊗ₜ[A] w) = (u' ⊗ₜ[A] w') := by
   rw [hu, hw]
@@ -194,7 +194,7 @@ public theorem extendScalarsLiftNatIso_monoidal_key (X Y : ModuleCat.{max uR uA 
   have hcX := extendScalarsLiftNatIso_hom_app_one_tmul.{uR, uA, v} f X x
   have hcY := extendScalarsLiftNatIso_hom_app_one_tmul.{uR, uA, v} f Y y
   let := f.toAlgebra
-  have hstep := tmulA_congr ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).obj X)
+  have hstep := tmulA_congr.{uR, uA, v} ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).obj X)
     ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).obj Y) hcX hcY
   have hdbc := TensorProduct.AlgebraTensorModule.distribBaseChange_symm_tmul
     R A (N := X) (Q := Y) x y 1 1

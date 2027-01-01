@@ -52,12 +52,6 @@ The product morphism is taken apart by `CategoryTheory.Prod.hom_ext`: compositio
 category is componentwise by `rfl`, so the two factor-wise degenerations are the two components
 with no further step.
 
-The tensor bifunctor is written with its universes, `sheafTensor.{u, u, u, u, u}`, as
-`Deformation.Artin.SectionsSheaf.tensorSheafFunctorObjSelf` writes it. Without them its
-coefficient universe is elaborated as `max u u`, its sheafification instances are found at that
-spelling, and the application above then reaches the upstream spelling, at `u`, by unfolding the
-tensor product of sheaves rather than by comparing arguments.
-
 ## References
 
 * [Stacks Project, Tag 07YH](https://stacks.math.columbia.edu/tag/07YH)
@@ -124,7 +118,7 @@ The functor tensors on the right by `𝓕`, so its value on a morphism is one sh
 theorem tensorSheafFunctor_map_eq (F : SheafOfModules.{u} X.ringCatSheaf)
     {M N : ModuleCat.{u} A} (f : M ⟶ N) :
     (tensorSheafFunctor π F).map f =
-      ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
           ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩))).map
         ((Scheme.Modules.pullback π).map ((tilde.functor A).map f) ×ₘ 𝟙 F) :=
   (Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map
@@ -148,7 +142,7 @@ theorem unit_comp_tensorSheafPullbackMapGen_id
     pullbackIdUnit X ((tensorSheafFunctor π ((Scheme.Modules.pullback s).obj 𝓕)).obj M) ≫
         tensorSheafPullbackMapGen (𝟙 A) π s π s 𝓕 (𝟙 X) hfst hsnd (ofSemilinear (𝟙 A) f) =
       (tensorSheafFunctor π ((Scheme.Modules.pullback s).obj 𝓕)).map f :=
-  (tensorAssemble ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+  (tensorAssemble ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
           ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩)))
         (Scheme.Modules.pullback (𝟙 X))
         (pullbackIdUnit X ((tensorSheafFunctor π ((Scheme.Modules.pullback s).obj 𝓕)).obj M))

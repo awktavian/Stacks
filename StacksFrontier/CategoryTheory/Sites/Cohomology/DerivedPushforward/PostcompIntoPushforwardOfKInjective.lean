@@ -47,7 +47,7 @@ def postcompIsoEquiv {C : Type*} [Category C] {W W' : C} (e : W ≅ W') (P : C) 
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -59,7 +59,6 @@ variable {X Y : RingedSite.{u, u, u}}
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
       (ComplexShape.up ℤ))]
 
-omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- Bijectivity of localization on morphisms out of `P` transports along an isomorphism of the
 target. -/
 theorem bijective_qh_map_of_iso

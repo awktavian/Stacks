@@ -53,6 +53,7 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
+  CategoryTheory.Under.post
 
 universe u v w
 
@@ -76,14 +77,14 @@ public theorem bijective_map_end {E₁ E₂ : Type*} [Category E₁] [Category E
 /-- The underlying arrow of a composite of morphisms of lifts. -/
 public theorem underFiber_comp_right {z : D} {T : Under (p.obj z)}
     {s t r : (Under.post p).Fiber T} (α : s ⟶ t) (β : t ⟶ r) :
-    (α ≫ β).val.right = α.val.right ≫ β.val.right := rfl
+    (α ≫ β).1.right = α.1.right ≫ β.1.right := rfl
 
 /-- A morphism of lifts out of an arrow of the ambient category which lies over the identity
 and is compatible with the two structure arrows. -/
 public def underFiberHomOfRight {z : D} {T : Under (p.obj z)} {s t : (Under.post p).Fiber T}
-    (m : s.val.right ⟶ t.val.right) (hm : p.IsHomLift (𝟙 T.right) m)
-    (hcompat : s.val.hom ≫ m = t.val.hom) : s ⟶ t := by
-  refine ⟨Under.homMk m hcompat, IsHomLift.of_fac' _ _ _ s.property t.property ?_⟩
+    (m : s.1.right ⟶ t.1.right) (hm : p.IsHomLift (𝟙 T.right) m)
+    (hcompat : s.1.hom ≫ m = t.1.hom) : s ⟶ t := by
+  refine ⟨Under.homMk m hcompat, IsHomLift.of_fac' _ _ _ s.2 t.2 ?_⟩
   apply Under.UnderMorphism.ext
   change p.map m = _
   have := hm
@@ -92,9 +93,9 @@ public def underFiberHomOfRight {z : D} {T : Under (p.obj z)} {s t : (Under.post
 
 /-- The underlying arrow of `Deformation.Artin.underFiberHomOfRight`. -/
 public theorem underFiberHomOfRight_right {z : D} {T : Under (p.obj z)}
-    {s t : (Under.post p).Fiber T} (m : s.val.right ⟶ t.val.right)
-    (hm : p.IsHomLift (𝟙 T.right) m) (hcompat : s.val.hom ≫ m = t.val.hom) :
-    (underFiberHomOfRight p m hm hcompat).val.right = m := rfl
+    {s t : (Under.post p).Fiber T} (m : s.1.right ⟶ t.1.right)
+    (hm : p.IsHomLift (𝟙 T.right) m) (hcompat : s.1.hom ≫ m = t.1.hom) :
+    (underFiberHomOfRight p m hm hcompat).1.right = m := rfl
 
 include hsq in
 /-- **The (RS*) equivalence on the automorphisms of a lift.** The chosen pullback along the
@@ -103,15 +104,15 @@ bijectively to the automorphisms of a lift of `y` over the third, by conjugation
 chosen cartesian arrow. -/
 public theorem exists_chosenPullback_underEndBaseChange
     (hE : (fiberSquareComparison p c f g i j hsq).IsEquivalence)
-    (x : p.Fiber V) (y : p.Fiber U) (η : y.val ⟶ x.val) (hη : p.IsCartesian f η)
+    (x : p.Fiber V) (y : p.Fiber U) (η : y.1 ⟶ x.1) (hη : p.IsCartesian f η)
     (t : (c.pullbackFunctor i).IsoFiber x) :
-    ∃ (b : (Under.post p).Fiber (Under.mk (eqToHom y.property ≫ g)))
-      (ρ : b.val.right ⟶ ((isoFiberToUnder p c i x).obj t).val.right),
+    ∃ (b : (Under.post p).Fiber (Under.mk (eqToHom y.2 ≫ g)))
+      (ρ : b.1.right ⟶ ((isoFiberToUnder p c i x).obj t).1.right),
       p.IsStronglyCartesian j ρ ∧
-      b.val.hom ≫ ρ = η ≫ ((isoFiberToUnder p c i x).obj t).val.hom ∧
+      b.1.hom ≫ ρ = η ≫ ((isoFiberToUnder p c i x).obj t).1.hom ∧
       ∃ Λ : (t ⟶ t) → (b ⟶ b), Function.Bijective Λ ∧
         ∀ u : t ⟶ t,
-          (Λ u).val.right ≫ ρ = ρ ≫ ((isoFiberToUnder p c i x).map u).val.right := by
+          (Λ u).1.right ≫ ρ = ρ ≫ ((isoFiberToUnder p c i x).map u).1.right := by
   have := isoFiberCongrBase_full (c.pullbackFunctor g)
     (fiberIsoOfCartesian f (c.map f x) η inferInstance hη)
   have := isoFiberCongrBase_faithful (c.pullbackFunctor g)
@@ -139,37 +140,37 @@ other branch, and let `ρ : b ⟶ a` be a cartesian arrow over the remaining leg
 `η`. Then conjugation by `ρ` is a bijection from the automorphisms of `a` to those of `b`. -/
 public theorem exists_bijective_underEndBaseChange
     (hE : (fiberSquareComparison p c f g i j hsq).IsEquivalence)
-    (x : p.Fiber V) (y : p.Fiber U) (η : y.val ⟶ x.val) (hη : p.IsCartesian f η)
-    (a : (Under.post p).Fiber (Under.mk (eqToHom x.property ≫ i)))
-    (b : (Under.post p).Fiber (Under.mk (eqToHom y.property ≫ g)))
-    (ρ : b.val.right ⟶ a.val.right) (hρ : p.IsStronglyCartesian j ρ)
-    (hfac : b.val.hom ≫ ρ = η ≫ a.val.hom) :
+    (x : p.Fiber V) (y : p.Fiber U) (η : y.1 ⟶ x.1) (hη : p.IsCartesian f η)
+    (a : (Under.post p).Fiber (Under.mk (eqToHom x.2 ≫ i)))
+    (b : (Under.post p).Fiber (Under.mk (eqToHom y.2 ≫ g)))
+    (ρ : b.1.right ⟶ a.1.right) (hρ : p.IsStronglyCartesian j ρ)
+    (hfac : b.1.hom ≫ ρ = η ≫ a.1.hom) :
     ∃ τ : (a ⟶ a) → (b ⟶ b), Function.Bijective τ ∧
-      ∀ θ : a ⟶ a, (τ θ).val.right ≫ ρ = ρ ≫ θ.val.right := by
+      ∀ θ : a ⟶ a, (τ θ).1.right ≫ ρ = ρ ≫ θ.1.right := by
   obtain ⟨t, rfl⟩ := isoFiberToUnder_surjective p hp c i x a
   obtain ⟨b₁, ρ₁, hρ₁, hfac₁, Λ, hΛbij, hΛ⟩ :=
     exists_chosenPullback_underEndBaseChange p c f g i j hsq hE x y η hη t
   -- The two cartesian arrows differ by an isomorphism of the fibre over the third corner.
-  let bf : p.Fiber W := ⟨b.val.right, congrArg Under.right b.property⟩
-  let b₁f : p.Fiber W := ⟨b₁.val.right, congrArg Under.right b₁.property⟩
+  let bf : p.Fiber W := ⟨b.1.right, congrArg Under.right b.2⟩
+  let b₁f : p.Fiber W := ⟨b₁.1.right, congrArg Under.right b₁.2⟩
   have hρc : p.IsCartesian j ρ := hρ.isCartesian_of_isStronglyCartesian
   have hρ₁c : p.IsCartesian j ρ₁ := hρ₁.isCartesian_of_isStronglyCartesian
   obtain ⟨e, he⟩ : ∃ e : bf ≅ b₁f, Fiber.fiberInclusion.map e.hom ≫ ρ₁ = ρ :=
     ⟨fiberIsoOfCartesian j ρ ρ₁ hρc hρ₁c,
       fiberIsoOfCartesian_hom_fac (z := bf) (z' := b₁f) j ρ ρ₁ hρc hρ₁c⟩
   -- That isomorphism is an isomorphism of lifts of `y`.
-  have hehom : p.IsHomLift (𝟙 W) (Fiber.fiberInclusion.map e.hom) := e.hom.property
-  have hcomp : p.IsHomLift g (b.val.hom ≫ Fiber.fiberInclusion.map e.hom) := by
-    have := underFiber_isHomLift p y.property g b
-    exact IsHomLift.comp_lift_id_right p g b.val.hom (Fiber.fiberInclusion.map e.hom)
-  have hcompat : b.val.hom ≫ Fiber.fiberInclusion.map e.hom = b₁.val.hom := by
-    have := underFiber_isHomLift p y.property g b₁
+  have hehom : p.IsHomLift (𝟙 W) (Fiber.fiberInclusion.map e.hom) := e.hom.2
+  have hcomp : p.IsHomLift g (b.1.hom ≫ Fiber.fiberInclusion.map e.hom) := by
+    have := underFiber_isHomLift p y.2 g b
+    exact IsHomLift.comp_lift_id_right p g b.1.hom (Fiber.fiberInclusion.map e.hom)
+  have hcompat : b.1.hom ≫ Fiber.fiberInclusion.map e.hom = b₁.1.hom := by
+    have := underFiber_isHomLift p y.2 g b₁
     refine IsStronglyCartesian.ext p j ρ₁ g ?_
     rw [Category.assoc, he, hfac, hfac₁]
   let em : b ⟶ b₁ := underFiberHomOfRight p (Fiber.fiberInclusion.map e.hom) hehom hcompat
   have : CategoryTheory.IsGroupoid ((Under.post p).Fiber
-      (Under.mk (eqToHom y.property ≫ g) : Under (p.obj y.val))) :=
-    (underPost_isFiberedInGroupoids p hp y.val).fiber_isGroupoid _
+      (Under.mk (eqToHom y.2 ≫ g) : Under (p.obj y.1))) :=
+    (underPost_isFiberedInGroupoids p hp y.1).fiber_isGroupoid _
   have : IsIso em := CategoryTheory.IsGroupoid.all_isIso em
   -- Conjugating the (RS*) bijection by it.
   let φ₀ : (t ⟶ t) ≃ ((isoFiberToUnder p c i x).obj t ⟶ (isoFiberToUnder p c i x).obj t) :=
@@ -178,14 +179,14 @@ public theorem exists_bijective_underEndBaseChange
   · exact (conjEndEquiv (asIso em)).symm.bijective.comp (hΛbij.comp φ₀.symm.bijective)
   · intro θ
     obtain ⟨u, rfl⟩ := φ₀.surjective θ
-    have hW : (Λ u).val.right ≫ ρ₁ = ρ₁ ≫ (φ₀ u).val.right := hΛ u
-    have hhe : (asIso em).hom.val.right ≫ ρ₁ = ρ := he
-    have hinvhom : (asIso em).inv.val.right ≫ (asIso em).hom.val.right = 𝟙 b₁.val.right :=
-      congrArg (fun z : b₁ ⟶ b₁ => z.val.right) (asIso em).inv_hom_id
-    have hinvρ : (asIso em).inv.val.right ≫ ρ = ρ₁ := by
+    have hW : (Λ u).1.right ≫ ρ₁ = ρ₁ ≫ (φ₀ u).1.right := hΛ u
+    have hhe : (asIso em).hom.1.right ≫ ρ₁ = ρ := he
+    have hinvhom : (asIso em).inv.1.right ≫ (asIso em).hom.1.right = 𝟙 b₁.1.right :=
+      congrArg (fun z : b₁ ⟶ b₁ => z.1.right) (asIso em).inv_hom_id
+    have hinvρ : (asIso em).inv.1.right ≫ ρ = ρ₁ := by
       rw [← hhe, ← Category.assoc, hinvhom, Category.id_comp]
-    change ((asIso em).hom ≫ Λ (φ₀.symm (φ₀ u)) ≫ (asIso em).inv).val.right ≫ ρ =
-      ρ ≫ (φ₀ u).val.right
+    change ((asIso em).hom ≫ Λ (φ₀.symm (φ₀ u)) ≫ (asIso em).inv).1.right ≫ ρ =
+      ρ ≫ (φ₀ u).1.right
     rw [Equiv.symm_apply_apply, underFiber_comp_right, underFiber_comp_right, Category.assoc,
       Category.assoc, hinvρ, hW, ← Category.assoc, hhe]
 
@@ -227,36 +228,36 @@ public theorem eq_of_isInfinitesimalAutomorphismBaseChange (hp : p.IsFiberedInGr
   have := isHomLift_fiberUnder_hom p
     (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N) Q.obj.obj
     (Q.trivialLift hp N)
-  have hcompat : (Q.trivialLift hp N).val.hom ≫ IsStronglyCartesian.map p g ρ hid ρ' =
-      (Q.trivialLift hp N).val.hom := by
+  have hcompat : (Q.trivialLift hp N).1.hom ≫ IsStronglyCartesian.map p g ρ hid ρ' =
+      (Q.trivialLift hp N).1.hom := by
     have : p.IsHomLift (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N)
-        ((Q.trivialLift hp N).val.hom ≫ IsStronglyCartesian.map p g ρ hid ρ') :=
-      IsHomLift.comp_lift_id_right p _ (Q.trivialLift hp N).val.hom
+        ((Q.trivialLift hp N).1.hom ≫ IsStronglyCartesian.map p g ρ hid ρ') :=
+      IsHomLift.comp_lift_id_right p _ (Q.trivialLift hp N).1.hom
         (IsStronglyCartesian.map p g ρ hid ρ')
     refine IsStronglyCartesian.ext p g ρ
       (squareZeroArrow Q.ring B S hS Q.obj.alg.toScheme Q.obj.alg.mem N) ?_
     rw [Category.assoc, hεfac, hfac', hfac]
-  have hχr : p.IsHomLift (𝟙 (Q.squareZeroBase N)) χ.val.right :=
-    underPost_isHomLift_right p _ _ χ.property
-  have hχ'r : p.IsHomLift (𝟙 (Q.squareZeroBase N)) χ'.val.right :=
-    underPost_isHomLift_right p _ _ χ'.property
-  have hconj : χ'.val.right ≫ IsStronglyCartesian.map p g ρ hid ρ' =
-      IsStronglyCartesian.map p g ρ hid ρ' ≫ χ.val.right := by
+  have hχr : p.IsHomLift (𝟙 (Q.squareZeroBase N)) χ.1.right :=
+    underPost_isHomLift_right p _ _ χ.2
+  have hχ'r : p.IsHomLift (𝟙 (Q.squareZeroBase N)) χ'.1.right :=
+    underPost_isHomLift_right p _ _ χ'.2
+  have hconj : χ'.1.right ≫ IsStronglyCartesian.map p g ρ hid ρ' =
+      IsStronglyCartesian.map p g ρ hid ρ' ≫ χ.1.right := by
     have : p.IsHomLift (𝟙 (Q.squareZeroBase N))
-        (χ'.val.right ≫ IsStronglyCartesian.map p g ρ hid ρ') :=
-      IsHomLift.comp_lift_id_right p _ χ'.val.right (IsStronglyCartesian.map p g ρ hid ρ')
+        (χ'.1.right ≫ IsStronglyCartesian.map p g ρ hid ρ') :=
+      IsHomLift.comp_lift_id_right p _ χ'.1.right (IsStronglyCartesian.map p g ρ hid ρ')
     have : p.IsHomLift (𝟙 (Q.squareZeroBase N))
-        (IsStronglyCartesian.map p g ρ hid ρ' ≫ χ.val.right) :=
-      IsHomLift.comp_lift_id_right p _ (IsStronglyCartesian.map p g ρ hid ρ') χ.val.right
+        (IsStronglyCartesian.map p g ρ hid ρ' ≫ χ.1.right) :=
+      IsHomLift.comp_lift_id_right p _ (IsStronglyCartesian.map p g ρ hid ρ') χ.1.right
     refine IsStronglyCartesian.ext p g ρ (𝟙 (Q.squareZeroBase N)) ?_
     rw [Category.assoc, Category.assoc, hεfac, hcj', hcj, ← Category.assoc, hεfac]
   let εl : Q.trivialLift hp N ⟶ Q.trivialLift hp N :=
     underFiberHomOfRight p (IsStronglyCartesian.map p g ρ hid ρ') hεhom hcompat
   have hlift : χ' ≫ εl = εl ≫ χ := Fiber.hom_ext (Under.UnderMorphism.ext hconj)
   have hcomm := comp_comm_infinitesimalAutomorphism Q.ring B S hS Q.obj.alg.toScheme
-    Q.obj.alg.mem p Q.point Q.obj.obj.property hp hRS N χ' εl
+    Q.obj.alg.mem p Q.point Q.obj.obj.2 hp hRS N χ' εl
   have : IsIso εl := isIso_infinitesimalAutomorphism Q.ring B S hS Q.obj.alg.toScheme
-    Q.obj.alg.mem p Q.point Q.obj.obj.property hp N εl
+    Q.obj.alg.mem p Q.point Q.obj.obj.2 hp N εl
   exact ((cancel_epi εl).mp (hcomm.symm.trans hlift)).symm
 
 /-- **The Rim–Schlessinger step of Stacks 07YT on infinitesimal automorphisms.** Let `y ⟶ x`

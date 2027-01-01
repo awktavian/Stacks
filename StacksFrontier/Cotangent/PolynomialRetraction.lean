@@ -156,7 +156,7 @@ private theorem isGE_totalDerivedExtensionScalars_singleFunctor_obj
     ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} f).functor.obj
       ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj M)).IsGE 0 := by
   let _ : (ModuleCat.extendScalars.{u, u, u} f).Additive :=
-    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
       (by change PreservesFiniteColimits _; infer_instance)
   have hproj : ∀ i, Projective
       (((HomologicalComplex.single (ModuleCat.{u} R) (ComplexShape.up ℤ) 0).obj M).X i) := by

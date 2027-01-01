@@ -104,7 +104,7 @@ public lemma principalComplexUnit_π (f : A) (C : CochainComplex (ModuleCat.{v} 
     principalComplexUnit A f C ≫
         Pi.π (fun n : ℕ ↦ (principalComplexSystem A f C).obj ⟨n⟩) n =
       CochainComplex.mappingCone.inr (f ^ (n + 1) • 𝟙 C) := by
-  apply Pi.lift_comp_π
+  apply Pi.lift_π
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The compatible cone inclusions are killed by `1 - shift`. -/
@@ -112,7 +112,7 @@ public lemma principalComplexUnit_difference (f : A) (C : CochainComplex (Module
     principalComplexUnit A f C ≫ complexDifference A (principalComplexSystem A f C) = 0 := by
   apply Pi.hom_ext
   intro n
-  rw [Category.assoc, complexDifference, Pi.lift_comp_π, comp_sub, ← Category.assoc,
+  rw [Category.assoc, complexDifference, Pi.lift_π, comp_sub, ← Category.assoc,
     principalComplexUnit_π, principalComplexUnit_π, zero_comp]
   rw [show (principalComplexSystem A f C).map (homOfLE (Nat.le_succ n)).op = _ from
     Functor.ofOpSequence_map_homOfLE_succ _ n]
@@ -281,8 +281,8 @@ variable {C : Type w} [Category.{x} C] [Preadditive C] [HasBinaryBiproducts C]
 /-- The cone shift scales the `-fst` cocycle defining the connecting map. -/
 public theorem coneShiftIso_hom_neg_fst (n i : ℤ) :
     (mappingCone.shiftIso φ n).hom.f i ≫
-        (-(mappingCone.fst (φ⟦n⟧')).val.v i (i + 1) rfl) =
-      n.negOnePow • (-(mappingCone.fst φ).val.v (i + n) (i + 1 + n) (by omega)) := by
+        (-(mappingCone.fst (φ⟦n⟧')).1.v i (i + 1) rfl) =
+      n.negOnePow • (-(mappingCone.fst φ).1.v (i + n) (i + 1 + n) (by omega)) := by
   dsimp [mappingCone.shiftIso]
   simp [mappingCone.lift_f_fst_v, Cocycle.coe_units_smul, Cocycle.shift_coe,
     Cochain.units_smul_v, Cochain.shift_v', smul_neg]
@@ -299,6 +299,8 @@ public theorem coneShiftIso_hom_inr (n : ℤ) :
       Cochain.units_smul_v, Cochain.shift_v']
   · simp [mappingCone.shiftIso, Cochain.shift_v']
 
+set_option backward.defeqAttrib.useBackward true in
+set_option backward.isDefEq.respectTransparency false in
 /-- The connecting morphism acquires precisely the shift sign. -/
 public theorem coneShiftIso_hom_mor₃ (n : ℤ) :
     (mappingCone.shiftIso φ n).hom ≫ (mappingCone.triangle (φ⟦n⟧')).mor₃ =
@@ -460,7 +462,7 @@ public theorem ModuleCompletionSequence.unit_projection
         DerivedCategory.Q.map (principalCompletionUnit A f (moduleComplex A M)) :=
       c.unit_iso (moduleComplex A M)
     rw [← Category.assoc, hη]
-    change DerivedCategory.Q.map (principalCompletionUnit A f (moduleComplex A M)) ≫
+    show DerivedCategory.Q.map (principalCompletionUnit A f (moduleComplex A M)) ≫
       DerivedCategory.Q.map (CochainComplex.mappingCocone.fst _) ≫
         DerivedCategory.Q.map _ = DerivedCategory.Q.map _
     rw [← Functor.map_comp, ← Functor.map_comp, ← Category.assoc,
@@ -516,6 +518,7 @@ public theorem TruncationIdentifications.inclusion_truncIn
       (homology A p).map (F.map ((truncIn A p).app K)) := by
   simp [TruncationIdentifications.inclusion]
 
+set_option backward.isDefEq.respectTransparency false in
 private lemma moduleDerivedLimit_isDerivedLimit
     (A : Type u) [CommRing A]
     [HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{v} A))]
@@ -533,12 +536,12 @@ private lemma moduleDerivedLimit_isDerivedLimit
         DerivedCategory.Q.map ((CochainComplex.singleFunctor (ModuleCat.{v} A) 0).map
           (E.map (homOfLE (Nat.le_succ n)).op))
   have hd : T.mor₂ ≫ c = c ≫ d := by
-    change DerivedCategory.Q.map (complexDifference A
+    show DerivedCategory.Q.map (complexDifference A
       (E ⋙ CochainComplex.singleFunctor (ModuleCat.{v} A) 0)) ≫ c = c ≫ d
     apply Pi.hom_ext
     intro n
     dsimp [d, c]
-    rw [Category.assoc, piComparison_comp_π, Category.assoc, Pi.lift_comp_π,
+    rw [Category.assoc, piComparison_comp_π, Category.assoc, Pi.lift_π,
       comp_sub, piComparison_comp_π, piComparison_comp_π_assoc]
     rw [← Functor.map_comp, complexDifference]
     simp [X]
@@ -550,7 +553,7 @@ private lemma moduleDerivedLimit_isDerivedLimit
     (by change T.mor₁ ≫ c = 𝟙 _ ≫ (T.mor₁ ≫ c); simp) (by exact hd)
     (by
       dsimp [T', ec]
-      change (milnorTriangle A (E ⋙ CochainComplex.singleFunctor
+      show (milnorTriangle A (E ⋙ CochainComplex.singleFunctor
         (ModuleCat.{v} A) 0)).mor₃ ≫ (shiftFunctor _ 1).map (𝟙 _) =
         c ≫ inv c ≫ (milnorTriangle A (E ⋙ CochainComplex.singleFunctor
           (ModuleCat.{v} A) 0)).mor₃

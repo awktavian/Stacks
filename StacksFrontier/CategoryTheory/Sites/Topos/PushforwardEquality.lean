@@ -16,12 +16,7 @@ monomorphisms and epimorphisms.
 * `sheafPushforwardContinuous_faithful_of_isCoverDense`: the pushforward is faithful.
 * `sheafPushforwardContinuous_reflectsMonomorphisms_of_isCoverDense`,
   `sheafPushforwardContinuous_reflectsEpimorphisms_of_isCoverDense`: the pushforward reflects
-  monomorphisms and epimorphisms of sheaves with values in any category (Stacks 04D9).
-* `injective_app_of_injective_sheafPushforwardContinuous_map`,
-  `isLocallySurjective_of_isLocallySurjective_sheafPushforwardContinuous_map`: for sheaves of
-  sets, the pushforward reflects injections and surjections in the sense of Stacks 00WM
-  (Stacks 04D9); these are in
-  `StacksFrontier.CategoryTheory.Sites.Topos.PushforwardReflectsInjSurj`.
+  injections and surjections (Stacks 04D9).
 
 Tags covered: 04D9.
 -/

@@ -255,10 +255,10 @@ def degreePointsEquiv
         ((picardPointsEquiv B hX hk f σ hσ hOiso).injective (Subtype.ext_iff.1 h)),
       fun L => by
         obtain ⟨q, hq⟩ :=
-          (hdeg ((picardPointsEquiv B hX hk f σ hσ hOiso).symm L.val)).2
-            (by rw [Equiv.apply_symm_apply]; exact L.property)
+          (hdeg ((picardPointsEquiv B hX hk f σ hσ hOiso).symm L.1)).2
+            (by rw [Equiv.apply_symm_apply]; exact L.2)
         refine ⟨q, Subtype.ext ?_⟩
-        change picardPointsEquiv B hX hk f σ hσ hOiso (q ≫ j d) = L.val
+        change picardPointsEquiv B hX hk f σ hσ hOiso (q ≫ j d) = L.1
         rw [hq, Equiv.apply_symm_apply]⟩
 
 end Representable

@@ -2,7 +2,6 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallerBaseRestriction
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The étale-chart condition and a change of base scheme (Stacks 03I5 (2), 03MJ, 04SG)
@@ -119,7 +118,7 @@ it is `CategoryTheory.Over.map (yoneda.map g)`, which is faithful. -/
 theorem relocalizePresheaf_faithful {C : Type u} [Category.{v} C] {V U : C} (g : V ⟶ U) :
     (OverShriek.relocalizePresheafFunctor g).Faithful := by
   have _ := overMap_faithful (yoneda.map g)
-  change ((OverShriek.presheafEquivalence (U := V)).functor ⋙
+  show ((OverShriek.presheafEquivalence (U := V)).functor ⋙
     Over.map (yoneda.map g) ⋙ (OverShriek.presheafEquivalence (U := U)).inverse).Faithful
   infer_instance
 
@@ -138,7 +137,7 @@ theorem relocalizePresheaf_reflectsPullbacks {C : Type u} [Category.{v} C] {V U 
       (Over.map (yoneda.map g)) (Over.forget (yoneda.obj U))
   have _ : ReflectsLimitsOfShape WalkingCospan (Over.map (yoneda.map g)) :=
     reflectsLimitsOfShape_of_reflectsIsomorphisms
-  change ReflectsLimitsOfShape WalkingCospan
+  show ReflectsLimitsOfShape WalkingCospan
     ((OverShriek.presheafEquivalence (U := V)).functor ⋙
       Over.map (yoneda.map g) ⋙ (OverShriek.presheafEquivalence (U := U)).inverse)
   infer_instance
@@ -215,18 +214,18 @@ theorem exists_relocalizeChart {F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u}
   let ρ := relocalizedYonedaIso B (B.obj hW) (B.obj hS) h U
   have hρ : ρ.inv.app (op U') (relocalizeBaseHom B W S hW hS h hψ')
       = ⟨⟨ψ, (𝟙 U : U ⟶ U)⟩, hψ⟩ := by
-    change (relocalizedYonedaRepresentableBy B (B.obj hW) (B.obj hS) h U).homEquiv
+    show (relocalizedYonedaRepresentableBy B (B.obj hW) (B.obj hS) h U).homEquiv
       (relocalizeBaseHom B W S hW hS h hψ') = ⟨⟨ψ, (𝟙 U : U ⟶ U)⟩, hψ⟩
     apply Subtype.ext
     apply Sigma.ext
     · dsimp [relocalizedYonedaRepresentableBy]
-      change Over.Hom.left (relocalizeBaseHom B W S hW hS h hψ') ≫ U.hom = ψ
-      change 𝟙 U'.left ≫ ψ = ψ
+      show Over.Hom.left (relocalizeBaseHom B W S hW hS h hψ') ≫ U.hom = ψ
+      show 𝟙 U'.left ≫ ψ = ψ
       simp
     · dsimp [relocalizedYonedaRepresentableBy]
       apply heq_of_eq
       apply Over.OverMorphism.ext
-      change 𝟙 U'.left = 𝟙 U'.left
+      show 𝟙 U'.left = 𝟙 U'.left
       rfl
   rw [hx, yonedaEquiv_apply]
   have hEval : ((yoneda.map (relocalizeBaseHom B W S hW hS h hψ') ≫
@@ -238,7 +237,7 @@ theorem exists_relocalizeChart {F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u}
   apply Sigma.ext
   · rfl
   · apply heq_of_eq
-    change s = a.app (op U) (𝟙 U)
+    show s = a.app (op U) (𝟙 U)
     simp [a]
 
 /-- The extension of a chart of `F`, followed by the structural morphism of `Λ_h F`, reads off the
@@ -375,11 +374,11 @@ theorem presheaf_relocalizeChart_iff (Q : MorphismProperty Scheme.{u})
     set ιT := relocalizeBaseHom B W S hW hS h hτ with hιTdef
     have h1 : ιT ≫ (Over.map h).map p₀ = φ' := by
       apply Over.OverMorphism.ext
-      change 𝟙 T'.left ≫ φ'.left = φ'.left
+      show 𝟙 T'.left ≫ φ'.left = φ'.left
       simp
     have h2 : ιT ≫ (Over.map h).map r₀ = snd' := by
       apply Over.OverMorphism.ext
-      change 𝟙 T'.left ≫ snd'.left = snd'.left
+      show 𝟙 T'.left ≫ snd'.left = snd'.left
       simp
     have hpullS : IsPullback (yoneda.map ((Over.map h).map p₀))
         (yoneda.map ((Over.map h).map r₀))
@@ -567,8 +566,8 @@ instance isIso_relocalizeToYoneda_yonedaId :
     · rfl
     · apply heq_of_eq
       apply Over.OverMorphism.ext
-      change x.val.1 = Over.Hom.left x.val.2
-      simpa using (Over.w x.val.2).symm
+      change x.1.1 = Over.Hom.left x.1.2
+      simpa using (Over.w x.1.2).symm
   · ext V k
     exact Over.OverMorphism.ext rfl
 
@@ -630,9 +629,9 @@ theorem Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff
     (u : B.obj hW ⟶ B.obj hS') (hg : h ≫ g = u) (P : MorphismProperty Scheme.{u})
     (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B W hW F) :
     Space.HoldsOnEveryEtaleChart B S' hS' P
-        (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).obj.hom) ↔
+        (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).1.hom) ↔
       Space.HoldsOnEveryEtaleChart B S hS P
-        (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).obj.hom) := by
+        (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).1.hom) := by
   subst hg
   have h1 := Space.relocalizeToYoneda_eq B W S hW hS h ⟨F, hF⟩
   have h2 := Space.relocalizeToYoneda_eq B W S' hW hS' (h ≫ g) ⟨F, hF⟩

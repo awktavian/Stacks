@@ -55,10 +55,6 @@ the Artin–Schreier argument uses: the inclusion of the constant sheaf `𝐙/p�
   small étale topos.
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry Stacks.EtaleCohomology
@@ -122,7 +118,7 @@ theorem frobeniusMap_comp_additiveDirectImageComparison_general {p : ℕ} (hp : 
     ConcreteCategory.comp_apply]
   rw [frobeniusMap_app_ofSection, additiveDirectImageComparison_app_ofSection_general,
     additiveDirectImageComparison_app_ofSection_general]
-  change _ = ofSection (U := (smallEtaleBaseChange π).obj U.unop)
+  show _ = ofSection (U := (smallEtaleBaseChange π).obj U.unop)
     ((pullback.fst U.unop.hom π).appTop x ^ p)
   rw [map_pow]
 
@@ -155,7 +151,7 @@ theorem scalarMap_comp_additiveDirectImageComparison (c : Γ(X, ⊤)) :
     ConcreteCategory.comp_apply]
   rw [scalarMap_app_ofSection, additiveDirectImageComparison_app_ofSection_general,
     additiveDirectImageComparison_app_ofSection_general]
-  change _ = ofSection (U := (smallEtaleBaseChange π).obj U.unop)
+  show _ = ofSection (U := (smallEtaleBaseChange π).obj U.unop)
     ((pullback.snd U.unop.hom π).appTop (π.appTop c) *
     (pullback.fst U.unop.hom π).appTop x)
   rw [map_mul, pullback_fst_appTop_appTop]

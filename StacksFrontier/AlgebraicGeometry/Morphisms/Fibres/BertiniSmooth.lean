@@ -55,7 +55,7 @@ public theorem smooth_restrict_of_subset_smoothLocus {A B : Scheme.{u}} (g : A �
     (hW : ((g ⁻¹ᵁ W : A.Opens) : Set A) ⊆ (g.smoothLocus : Set A)) :
     Smooth ((g ⁻¹ᵁ W).ι ≫ g) := by
   rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← Scheme.Hom.preimage_smoothLocus_eq, eq_top_iff]
-  exact fun x _ => hW x.property
+  exact fun x _ => hW x.2
 
 /-- If `g` is locally of finite presentation, its non-smooth locus misses `g ⁻¹ᵁ W`, and the square
 with corners `F, A, T, B` is cartesian over a morphism `t : T ⟶ B` whose image lies in `W`, then
@@ -68,7 +68,7 @@ public theorem smooth_of_isPullback_of_subset_smoothLocus {A B T F : Scheme.{u}}
   have hrange : Set.range c ⊆ Set.range (g ⁻¹ᵁ W).ι := by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨x, rfl⟩
-    change g (c x) ∈ W
+    show g (c x) ∈ W
     rw [← Scheme.Hom.comp_apply, hsq.w, Scheme.Hom.comp_apply]
     exact ht _
   have hbig := (IsOpenImmersion.isPullback_lift_id c (g ⁻¹ᵁ W).ι hrange).paste_vert hsq

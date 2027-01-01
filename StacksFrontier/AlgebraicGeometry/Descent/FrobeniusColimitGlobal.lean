@@ -30,7 +30,7 @@ lemma modulePullbackPseudofunctor_mapComp'_hom {S T T' : Scheme.{u}} (f : T ⟶ 
       (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, hh])).hom.toNatTrans =
       (Scheme.Modules.pullbackCongr hh).inv ≫ (Scheme.Modules.pullbackComp g f).inv := by
   subst hh
-  change (modulePullbackPseudofunctor.mapComp' f.op.toLoc g.op.toLoc
+  show (modulePullbackPseudofunctor.mapComp' f.op.toLoc g.op.toLoc
     (f.op.toLoc ≫ g.op.toLoc) rfl).hom.toNatTrans = _
   rw [Pseudofunctor.mapComp'_eq_mapComp]
   simp [modulePullbackPseudofunctor, Scheme.Modules.pullbackCongr, Bicategory.Adj.forget₁]
@@ -56,12 +56,12 @@ lemma presheafHom_map_eq_homRes {S : Scheme.{u}} (M N : S.Modules) {T T' : Over 
     E.inv.app N
   have hA : A' = (Scheme.Modules.pullbackCongr (Over.w v)).inv.app M ≫
       (Scheme.Modules.pullbackComp v.left T.hom).inv.app M := by
-    change E.hom.app M = _
+    show E.hom.app M = _
     rw [hEhom]
     rfl
   have hAN : AN = (Scheme.Modules.pullbackCongr (Over.w v)).inv.app N ≫
       (Scheme.Modules.pullbackComp v.left T.hom).inv.app N := by
-    change E.hom.app N = _
+    show E.hom.app N = _
     rw [hEhom]
     rfl
   have hAB : AN ≫ B' = 𝟙 _ := E.hom_inv_id_app N
@@ -145,7 +145,7 @@ lemma HasLocalDecomp.comp {T T' : Scheme.{u}} {K : T ⟶ Y} {A : Y.Modules}
   have hrange : Set.range (W''.ι ≫ v) ⊆ Set.range W.ι := by
     rintro _ ⟨y, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact hle y.property
+    exact hle y.2
   exact ⟨W'', ⟨hW'⟩, hxW', ⟨D.homRes (IsOpenImmersion.lift W.ι _ hrange)
     (by rw [← Category.assoc, IsOpenImmersion.lift_fac, Category.assoc])⟩⟩
 
@@ -242,7 +242,7 @@ lemma homRes_one {T : Scheme.{u}} {K : T ⟶ Y} (h : 𝟙 T ≫ K = K) {A B : Y.
     (φ : HomAt K A B) : homRes (𝟙 T) h φ = φ := by
   have hb := presheafHom_map_eq_homRes A B (𝟙 (Over.mk K)) φ
   have hid : (modulePullbackPseudofunctor.presheafHom A B).map (𝟙 (Over.mk K)).op φ = φ :=
-    Functor.map_id_apply _ _ _
+    FunctorToTypes.map_id_apply _ _
   exact (homRes_congr (by simp) _ _ φ).trans (hb.symm.trans hid)
 
 /-- Transports along the identity compose. -/
@@ -258,7 +258,7 @@ lemma frobPow_add {T : Scheme.{u}} (H : T ⟶ Y) (N : ℕ) :
     ∀ d, frobPow p hY (frobPow p hY H N) d = frobPow p hY H (N + d)
   | 0 => rfl
   | d + 1 => by
-    change frobOf p hY (frobPow p hY (frobPow p hY H N) d) ≫ frobPow p hY (frobPow p hY H N) d =
+    show frobOf p hY (frobPow p hY (frobPow p hY H N) d) ≫ frobPow p hY (frobPow p hY H N) d =
       frobOf p hY (frobPow p hY H (N + d)) ≫ frobPow p hY H (N + d)
     rw [frobPow_add H N d]
 
@@ -417,8 +417,8 @@ theorem exists_homRes_eq_twistIter_of_qcqs {T X' : Scheme.{u}} [CompactSpace T]
       rintro _ ⟨y, rfl⟩
       rw [Scheme.Opens.range_ι]
       refine ⟨?_, ?_⟩
-      · exact (gk.left y).property
-      · rw [hkl']; exact (gl.left y).property
+      · exact (gk.left y).2
+      · rw [hkl']; exact (gl.left y).2
     let z := IsOpenImmersion.lift (W k ⊓ W l).ι (gk.left ≫ (W k).ι) hrange
     have hz : z ≫ (W k ⊓ W l).ι = gk.left ≫ (W k).ι := IsOpenImmersion.lift_fac _ _ _
     have hzk : gk.left ≫ 𝟙 _ = z ≫ T.homOfLE (inf_le_left : W k ⊓ W l ≤ W k) := by
@@ -427,7 +427,7 @@ theorem exists_homRes_eq_twistIter_of_qcqs {T X' : Scheme.{u}} [CompactSpace T]
       rw [Category.comp_id, ← cancel_mono (W l).ι, Category.assoc, Scheme.homOfLE_ι, hz, hkl']
     have hZ : z ≫ frobPow p hY ((W k ⊓ W l).ι ≫ K) (N + D) = Z.hom := by
       rw [← Over.w gk]
-      change _ = gk.left ≫ (W k).ι ≫ frobPow p hY K (N + D)
+      show _ = gk.left ≫ (W k).ι ≫ frobPow p hY K (N + D)
       rw [comp_frobPow (W k).ι rfl (N + D), comp_frobPow gk.left rfl (N + D),
         comp_frobPow z rfl (N + D), ← Category.assoc z, hz, Category.assoc]
     exact (homRes_homRes_eq_of_comp (𝟙 _) gk.left _ z hzk (hx k) _

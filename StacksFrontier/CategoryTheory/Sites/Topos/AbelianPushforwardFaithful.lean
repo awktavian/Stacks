@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Algebra.Category.Grp.AB
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.CategoryTheory.Sites.Abelian
 
 

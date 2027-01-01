@@ -73,7 +73,7 @@ unfolding `TopCat.Sheaf`. -/
 public theorem ringSheafCond (S : Scheme.{u}) :
     Presheaf.IsSheaf (Opens.grothendieckTopology ↥S)
       (Stacks.SheafOfModules.TensorSheafification.structureRingPresheaf S.presheaf) :=
-  S.ringCatSheaf.property
+  S.ringCatSheaf.2
 
 /-- The structure sheaf of rings of a scheme, at the spelling the sheaf-of-modules and
 tensor-power API is stated over. It is `S.ringCatSheaf`, but presented as
@@ -134,28 +134,28 @@ public def IsScalarTranslate {S : Scheme.{u}} {n : ℕ}
     (φ ψ : PairIso P Q) : Prop :=
   ψ.sheafIso.hom =
     (terminalSectionToEnd (ringSheaf S) ⊤
-      Limits.isTerminalTop a.val.val).asHom.app P.sheaf ≫ φ.sheafIso.hom
+      Limits.isTerminalTop a.1.val).app P.sheaf ≫ φ.sheafIso.hom
 
 /-- Multiplication by a global section of the structure sheaf, as an endomorphism of a sheaf of
 modules. -/
 public noncomputable def scalarEnd (S : Scheme.{u})
     (s : Scheme.Γ.obj (Opposite.op S))
-    (M : SheafOfModules (ringSheaf S)) : M ⟶ M :=
+    (M : SheafOfModules (ringSheaf S)) : End M :=
   (terminalSectionToEnd (ringSheaf S) ⊤
-    Limits.isTerminalTop s).asHom.app M
+    Limits.isTerminalTop s).app M
 
 /-- Multiplication by a global section commutes with every morphism of sheaves of modules. -/
 private theorem scalarEnd_comp_comm (S : Scheme.{u}) (s : Scheme.Γ.obj (Opposite.op S))
     {M N : SheafOfModules (ringSheaf S)} (e : M ⟶ N) :
     e ≫ scalarEnd S s N = scalarEnd S s M ≫ e :=
-  (terminalSectionToEnd (ringSheaf S) ⊤ Limits.isTerminalTop s).asHom.naturality e
+  (terminalSectionToEnd (ringSheaf S) ⊤ Limits.isTerminalTop s).naturality e
 
 private theorem scalarEnd_mul (S : Scheme.{u}) (s t : Scheme.Γ.obj (Opposite.op S))
     (M : SheafOfModules (ringSheaf S)) :
     scalarEnd S s M ≫ scalarEnd S t M = scalarEnd S (s * t) M := by
   ext U x
   let ρ := ((ringSheaf S).obj.map (Limits.isTerminalTop.from U.unop).op).hom
-  change ρ t • (ρ s • x) = ρ (s * t) • x
+  show ρ t • (ρ s • x) = ρ (s * t) • x
   exact (smul_smul (ρ t) (ρ s) x).trans
     (congrArg (fun r => r • x)
       ((map_mul ρ t s).symm.trans (congrArg ρ (mul_comm t s))))
@@ -187,10 +187,10 @@ public noncomputable def scalarIso (S : Scheme.{u}) (a : (Scheme.Γ.obj (Opposit
 
 private theorem scalarEnd_one (S : Scheme.{u}) (M : SheafOfModules (ringSheaf S)) :
     scalarEnd S 1 M = 𝟙 M := by
-  change (terminalSectionToEnd (ringSheaf S) ⊤
-    Limits.isTerminalTop 1).asHom.app M = 𝟙 M
+  show (terminalSectionToEnd (ringSheaf S) ⊤
+    Limits.isTerminalTop 1).app M = 𝟙 M
   ext U x
-  change ((ringSheaf S).obj.map
+  show ((ringSheaf S).obj.map
     (Limits.isTerminalTop.from U.unop).op).hom 1 • x = x
   rw [map_one, one_smul]
 
@@ -211,16 +211,16 @@ private theorem unitEnd_eq_scalar (S : Scheme.{u})
     g = scalarEnd S (scalarOfUnitEnd S g) (SheafOfModules.unit (ringSheaf S)) := by
   apply (SheafOfModules.unitHomEquiv (SheafOfModules.unit (ringSheaf S))).injective
   ext U
-  change (SheafOfModules.unitHomEquiv
+  show (SheafOfModules.unitHomEquiv
     (SheafOfModules.unit (ringSheaf S)) g).val U =
     ((((terminalSectionToEnd (ringSheaf S) ⊤
-      Limits.isTerminalTop (scalarOfUnitEnd S g)).asHom.app
+      Limits.isTerminalTop (scalarOfUnitEnd S g)).app
       (SheafOfModules.unit (ringSheaf S))).val.app U).hom
       (1 : (ringSheaf S).obj.obj U))
   rw [← (SheafOfModules.unitHomEquiv
     (SheafOfModules.unit (ringSheaf S)) g).property
       (Limits.isTerminalTop.from U.unop).op]
-  change ((ringSheaf S).obj.map
+  show ((ringSheaf S).obj.map
       (Limits.isTerminalTop.from U.unop).op).hom
         ((g.val.app (Opposite.op ⊤)).hom
           (1 : (ringSheaf S).obj.obj (Opposite.op ⊤))) =
@@ -242,7 +242,7 @@ private theorem scalarOfUnitEnd_scalarEnd (S : Scheme.{u})
   let : CommRing ↑(S.presheaf.obj U) := inferInstance
   let : CommRing ↑R := inferInstance
   let : Module ↑R ((SheafOfModules.unit (ringSheaf S)).val.obj U) := by
-    change Module ↑((ringSheaf S).obj.obj U)
+    show Module ↑((ringSheaf S).obj.obj U)
       ((SheafOfModules.unit (ringSheaf S)).val.obj U)
     infer_instance
   let rho : ↑(S.presheaf.obj U) →+* ↑R :=
@@ -253,7 +253,7 @@ private theorem scalarOfUnitEnd_scalarEnd (S : Scheme.{u})
       map_add' := by intro x y; simp }
   let : Module ↑(S.presheaf.obj U) ↑R :=
     Module.compHom (M := ↑R) rho
-  change (S.presheaf.map (Limits.isTerminalTop.from ⊤).op).hom s •
+  show (S.presheaf.map (Limits.isTerminalTop.from ⊤).op).hom s •
     (1 : ↑R) = s
   have hfrom : Limits.isTerminalTop.from (⊤ : TopologicalSpace.Opens S) = 𝟙 _ := by
     apply Limits.isTerminalTop.hom_ext
@@ -261,7 +261,7 @@ private theorem scalarOfUnitEnd_scalarEnd (S : Scheme.{u})
     rw [hfrom]
     simp
   rw [hres]
-  change rho sR * (1 : ↑R) = sR
+  show rho sR * (1 : ↑R) = sR
   simp [rho]
 
 private theorem tensorLeft_map_scalar_unit (S : Scheme.{u})
@@ -279,10 +279,14 @@ private theorem tensorLeft_map_scalar_unit (S : Scheme.{u})
     infer_instance
   let : MonoidalCategory (PresheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf S.presheaf (ringSheafCond S)).obj)
-        :=
-    PresheafOfModulesOfCommRing.monoidalCategory (R := S.presheaf)
-  let : MonoidalCategory (PresheafOfModules.{u} (ringSheaf S).obj) :=
-    PresheafOfModulesOfCommRing.monoidalCategory (R := S.presheaf)
+        := by
+    show MonoidalCategory (PresheafOfModules.{u}
+      (Stacks.SheafOfModules.TensorSheafification.structureRingPresheaf S.presheaf))
+    infer_instance
+  let : MonoidalCategory (PresheafOfModules.{u} (ringSheaf S).obj) := by
+    show MonoidalCategory (PresheafOfModules.{u}
+      (Stacks.SheafOfModules.TensorSheafification.structureRingPresheaf S.presheaf))
+    infer_instance
   let : MonoidalCategory (PresheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureRingPresheaf S.presheaf)) :=
         inferInstance
@@ -305,7 +309,7 @@ private theorem tensorLeft_map_scalar_unit (S : Scheme.{u})
     a.ι.app (N) ≫
       (SheafOfModules.forget (ringSheaf S)).map
         (F.map (scalarEnd S s (N))) at hn
-  change a.ι.app (N) ≫
+  show a.ι.app (N) ≫
       (SheafOfModules.forget (ringSheaf S)).map
         (F.map (scalarEnd S s (N))) =
     a.ι.app (N) ≫
@@ -327,10 +331,6 @@ private theorem tensorLeft_map_scalar_unit (S : Scheme.{u})
   let : Module ↑((S.presheaf ⋙ forget₂ CommRingCat RingCat).obj U)
       (((F ⋙ SheafOfModules.forget (ringSheaf S)).obj N).obj U) :=
     ((F.obj N).val.obj U).isModule
-  let : Module ↑(S.presheaf.obj U) (L.val.obj U) :=
-    inferInstanceAs (Module ↑((ringSheaf S).obj.obj U) (L.val.obj U))
-  let : Module ↑(S.presheaf.obj U) (N.val.obj U) :=
-    inferInstanceAs (Module ↑((ringSheaf S).obj.obj U) (N.val.obj U))
   let tmap := ((tensorLeft L.val).map
     ((SheafOfModules.forget (ringSheaf S)).map (scalarEnd S s (N)))).app U
   let iota := (a.ι.app (N)).app U
@@ -352,16 +352,22 @@ private theorem tensorLeft_map_scalar_unit (S : Scheme.{u})
     map_smul (TensorProduct.mk _ ↑(L.val.obj U) ↑((N).val.obj U) m) σ r
   apply ModuleCat.hom_ext
   ext x
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero =>
+      show iota (tmap 0) = zmap (iota 0)
+      have h0 : iota 0 = 0 := map_zero (ConcreteCategory.hom iota)
+      exact (congrArg (fun w => iota w) (map_zero (ConcreteCategory.hom tmap))).trans
+        (h0.trans ((congrArg (fun w => zmap w) h0).trans
+          (map_zero (ConcreteCategory.hom zmap))).symm)
   | tmul m r =>
-      change iota (tmap (m ⊗ₜ r)) = zmap (iota (m ⊗ₜ r))
+      show iota (tmap (m ⊗ₜ r)) = zmap (iota (m ⊗ₜ r))
       rw [hmul m r, hs r]
       exact (congrArg (fun w => iota w) (htmul m r)).trans
         ((map_smul (ConcreteCategory.hom iota) σ
             (m ⊗ₜ[↑((S.presheaf ⋙ forget₂ CommRingCat RingCat).obj U)] r)).trans
           (hsF _).symm)
   | add x y hx hy =>
-      change iota (tmap (x + y)) = zmap (iota (x + y))
+      show iota (tmap (x + y)) = zmap (iota (x + y))
       change iota (tmap x) = zmap (iota x) at hx
       change iota (tmap y) = zmap (iota y) at hy
       have e1 : iota (tmap (x + y)) = iota (tmap x) + iota (tmap y) :=
@@ -387,7 +393,7 @@ private theorem tensorProductIso_scalar_second (S : Scheme.{u})
   let F := (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ⟨S.presheaf,
     Presheaf.isSheaf_of_isSheaf_comp _ S.presheaf (forget₂ CommRingCat RingCat)
       (ringSheafCond S)⟩).obj M
-  change F.map (scalarEnd S a.val N) = scalarEnd S a.val (F.obj N)
+  show F.map (scalarEnd S a.val N) = scalarEnd S a.val (F.obj N)
   exact tensorLeft_map_scalar_unit S M N a.val
 
 private theorem tensorProductIso_scalar_first (S : Scheme.{u})
@@ -400,16 +406,20 @@ private theorem tensorProductIso_scalar_first (S : Scheme.{u})
               ((ringSheafCond S))⟩).obj (M)).obj (N))) := by
   let : MonoidalCategory (PresheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf S.presheaf (ringSheafCond S)).obj)
-        :=
-    PresheafOfModulesOfCommRing.monoidalCategory (R := S.presheaf)
-  let : MonoidalCategory (PresheafOfModules.{u} (ringSheaf S).obj) :=
-    PresheafOfModulesOfCommRing.monoidalCategory (R := S.presheaf)
+        := by
+    show MonoidalCategory (PresheafOfModules.{u}
+      (Stacks.SheafOfModules.TensorSheafification.structureRingPresheaf S.presheaf))
+    infer_instance
+  let : MonoidalCategory (PresheafOfModules.{u} (ringSheaf S).obj) := by
+    show MonoidalCategory (PresheafOfModules.{u}
+      (Stacks.SheafOfModules.TensorSheafification.structureRingPresheaf S.presheaf))
+    infer_instance
   let : SymmetricCategory (PresheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf S.presheaf (ringSheafCond S)).obj)
         :=
-    PresheafOfModulesOfCommRing.symmetricCategory (R := S.presheaf)
+    PresheafOfModules.symmetricCategory (R := S.presheaf)
   let : SymmetricCategory (PresheafOfModules.{u} (ringSheaf S).obj) :=
-    PresheafOfModulesOfCommRing.symmetricCategory (R := S.presheaf)
+    PresheafOfModules.symmetricCategory (R := S.presheaf)
   let β := tensorProductBraiding S.presheaf (ringSheafCond S) M N
   let e := tensorProductIso S.presheaf (ringSheafCond S)
     (scalarIso S a M) (Iso.refl N)
@@ -425,12 +435,17 @@ private theorem tensorProductIso_scalar_first (S : Scheme.{u})
     let g : MV ⟶ MV := (SheafOfModules.forget
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf S.presheaf (ringSheafCond S))).map
         (scalarEnd S a.val M)
-    change (structureSheafification S.presheaf (ringSheafCond S)).map (g ⊗ₘ (𝟙 NV)) ≫
-        (structureSheafification S.presheaf (ringSheafCond S)).map (β_ MV NV).hom =
-      (structureSheafification S.presheaf (ringSheafCond S)).map (β_ MV NV).hom ≫
-        (structureSheafification S.presheaf (ringSheafCond S)).map ((𝟙 NV) ⊗ₘ g)
+    show (Stacks.SheafOfModules.TensorSheafification.sheafify S.presheaf (ringSheafCond S)).map
+        (g ⊗ₘ (𝟙 NV)) ≫
+        (Stacks.SheafOfModules.TensorSheafification.sheafify S.presheaf (ringSheafCond S)).map (β_
+          MV NV).hom =
+      (Stacks.SheafOfModules.TensorSheafification.sheafify S.presheaf (ringSheafCond S)).map (β_ MV
+        NV).hom ≫
+        (Stacks.SheafOfModules.TensorSheafification.sheafify S.presheaf (ringSheafCond S)).map ((𝟙
+          NV) ⊗ₘ g)
     rw [← Functor.map_comp, ← Functor.map_comp]
-    exact congrArg (structureSheafification S.presheaf (ringSheafCond S)).map
+    exact congrArg (Stacks.SheafOfModules.TensorSheafification.sheafify S.presheaf (ringSheafCond
+      S)).map
       (BraidedCategory.braiding_naturality
         (C := PresheafOfModules (ringSheaf S).obj)
         (scalarEnd S a.val M).val (𝟙 N.val))
@@ -449,7 +464,7 @@ private theorem tensorProductIso_trans (S : Scheme.{u})
   let B := tensorProductBifunctor S.presheaf (ringSheafCond S)
   have hp : (e ≪≫ f).prod (e' ≪≫ f') = e.prod e' ≪≫ f.prod f' := by
     ext <;> simp
-  change B.mapIso ((e ≪≫ f).prod (e' ≪≫ f')) =
+  show B.mapIso ((e ≪≫ f).prod (e' ≪≫ f')) =
     B.mapIso (e.prod e') ≪≫ B.mapIso (f.prod f')
   exact (congrArg B.mapIso hp).trans (Functor.mapIso_trans B _ _)
 
@@ -504,7 +519,7 @@ private theorem tensorPowerMap_scalar (S : Scheme.{u})
         (tensorPower S.presheaf (ringSheafCond S) L (n : ℤ)) L (a ^ n) a
       have hnat' := (scalarEnd_comp_comm S (a ^ (n + 1)).val E.hom).symm
       apply Iso.ext
-      change E.inv ≫
+      show E.inv ≫
           (tensorProductIso S.presheaf (ringSheafCond S)
             (tensorPowerMap S (scalarIso S a L) n) (scalarIso S a L)).hom ≫ E.hom =
         scalarEnd S (a ^ (n + 1)).val
@@ -719,9 +734,9 @@ public theorem scalarTranslate_pairIso (S : Scheme.{u}) (n : ℕ)
   let := Q.invertible
   intro a
   let ψ : PairIso P Q :=
-    { sheafIso := scalarIso S a.val P.sheaf ≪≫ φ.sheafIso
+    { sheafIso := scalarIso S a.1 P.sheaf ≪≫ φ.sheafIso
       compatible := by
-        rw [tensorPowerMap_trans, tensorPowerMap_scalar, a.property, scalarIso_one S]
+        rw [tensorPowerMap_trans, tensorPowerMap_scalar, a.2, scalarIso_one S]
         simpa using φ.compatible }
   exact ⟨ψ, rfl, fun _ hχ => pairIso_ext hχ⟩
 

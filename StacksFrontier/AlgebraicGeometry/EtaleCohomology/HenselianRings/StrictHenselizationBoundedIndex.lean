@@ -140,31 +140,30 @@ def EtaleNeighborhoodBoundedIndex : Type u :=
 index. -/
 def etaleNeighborhoodBoundedStage (d : EtaleNeighborhoodBoundedIndex s ι₀) :
     (geometricPointFiber E S hS s).Elements :=
-  have hc : E.Contains (Spec (boundedPresRing d.val.1)) :=
-    (size_spec_boundedPresRing_le ι₀ d.val.1).trans_lt hS
-  have := d.property.1
-  (geometricPointFiber E S hS s).elementsMk
-    ⟨Over.mk (ObjectProperty.homMk (boundedPresMap ι₀ d.val.1) :
-      E.obj (Spec (boundedPresRing d.val.1)) hc ⟶ E.obj S hS),
-    (inferInstanceAs (Etale (boundedPresMap ι₀ d.val.1)))⟩ ⟨d.val.2, d.property.2⟩
+  have hc : E.Contains (Spec (boundedPresRing d.1.1)) :=
+    (size_spec_boundedPresRing_le ι₀ d.1.1).trans_lt hS
+  have := d.2.1
+  ⟨⟨Over.mk (ObjectProperty.homMk (boundedPresMap ι₀ d.1.1) :
+      E.obj (Spec (boundedPresRing d.1.1)) hc ⟶ E.obj S hS),
+    (inferInstanceAs (Etale (boundedPresMap ι₀ d.1.1)))⟩, ⟨d.1.2, d.2.2⟩⟩
 
 /-- The scheme underlying a stage of the bounded family is the spectrum of the presented
 algebra. -/
 theorem etaleNeighborhoodDiagram_obj_boundedStage (d : EtaleNeighborhoodBoundedIndex s ι₀) :
     (etaleNeighborhoodDiagram E S hS s).obj (etaleNeighborhoodBoundedStage E hS s ι₀ d) =
-      Spec (boundedPresRing d.val.1) := rfl
+      Spec (boundedPresRing d.1.1) := rfl
 
 /-- The stages of the bounded family are affine. -/
 instance isAffine_etaleNeighborhoodBoundedStage (d : EtaleNeighborhoodBoundedIndex s ι₀) :
     IsAffine ((etaleNeighborhoodDiagram E S hS s).obj
       (etaleNeighborhoodBoundedStage E hS s ι₀ d)) :=
-  inferInstanceAs (IsAffine (Spec (boundedPresRing d.val.1)))
+  inferInstanceAs (IsAffine (Spec (boundedPresRing d.1.1)))
 
 /-- **The stages of the bounded family have size at most `size S`.** -/
 theorem size_etaleNeighborhoodBoundedStage_le (d : EtaleNeighborhoodBoundedIndex s ι₀) :
     ((etaleNeighborhoodDiagram E S hS s).obj
       (etaleNeighborhoodBoundedStage E hS s ι₀ d)).size ≤ S.size :=
-  size_spec_boundedPresRing_le ι₀ d.val.1
+  size_spec_boundedPresRing_le ι₀ d.1.1
 
 omit [IsOpenImmersion ι₀] in
 /-- **The bounded index has at most `2 ^ max ℵ₀ #R * #k ^ max ℵ₀ #R` members**, `k` being the
@@ -201,12 +200,12 @@ theorem etaleNeighborhoodBoundedIndex_weaklyInitial (s₀ : s.source ⟶ Spec R)
     ∃ d : EtaleNeighborhoodBoundedIndex s ι₀,
       Nonempty (etaleNeighborhoodBoundedStage E hS s ι₀ d ⟶ U) := by
   classical
-  let f : (SmallEtale.toScheme E S hS).obj U.obj ⟶ S := E.inclusion.map U.obj.obj.hom
-  let p : s.source ⟶ (SmallEtale.toScheme E S hS).obj U.obj := U.val.val
-  have hp : p ≫ f = s.hom := U.val.property
+  let f : (SmallEtale.toScheme E S hS).obj U.1 ⟶ S := E.inclusion.map U.1.obj.hom
+  let p : s.source ⟶ (SmallEtale.toScheme E S hS).obj U.1 := U.2.1
+  have hp : p ≫ f = s.hom := U.2.2
   -- an affine open of the neighbourhood through which the point factors, inside `f⁻¹(Spec R)`
   have hmem : p (default : s.source) ∈ f ⁻¹ᵁ ι₀.opensRange := by
-    change f (p default) ∈ Set.range ι₀
+    show f (p default) ∈ Set.range ι₀
     refine ⟨s₀ default, ?_⟩
     rw [← Scheme.Hom.comp_apply, hs₀, ← hp, Scheme.Hom.comp_apply]
   obtain ⟨R', j, hj, hjmem, hjsub⟩ := Scheme.exists_affine_mem_range_and_range_subset hmem
@@ -238,7 +237,7 @@ theorem etaleNeighborhoodBoundedIndex_weaklyInitial (s₀ : s.source ⟶ Spec R)
   have hring : φ ≫ CommRingCat.ofHom e.symm.toRingHom =
       CommRingCat.ofHom (algebraMap (R : Type u) (T.eval.obj : Type u)) := by
     ext z
-    change e.symm (φ.hom z) = _
+    show e.symm (φ.hom z) = _
     rw [hcompat]
     exact e.symm_apply_apply _
   have hαg : α ≫ g = Spec.map (CommRingCat.ofHom (algebraMap (R : Type u)
@@ -280,23 +279,22 @@ that is by a ring homomorphism `A' ⟶ A`. -/
 theorem mk_hom_etaleNeighborhoodBounded_le (d d' : EtaleNeighborhoodBounded E hS s ι₀) :
     #(d ⟶ d') ≤ max ℵ₀ #R ^ max ℵ₀ #R := by
   have hinj : Function.Injective (fun f : d ⟶ d' =>
-      (SmallEtale.toScheme E S hS).map
-        ((etaleNeighborhoodBoundedFunctor E hS s ι₀).map f).hom) := by
+      (SmallEtale.toScheme E S hS).map ((etaleNeighborhoodBoundedFunctor E hS s ι₀).map f).1) := by
     intro f g h
     apply InducedCategory.hom_ext
-    apply Functor.Elements.hom_ext
+    apply Subtype.ext
     apply ObjectProperty.hom_ext
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
     exact h
   refine (Cardinal.mk_le_of_injective hinj).trans ?_
-  calc #(Spec (boundedPresRing d.val.1) ⟶ Spec (boundedPresRing d'.val.1))
-      = #(boundedPresRing d'.val.1 ⟶ boundedPresRing d.val.1) := Cardinal.mk_congr Spec.homEquiv
-    _ ≤ #(boundedPresRing d.val.1) ^ #(boundedPresRing d'.val.1) := mk_commRingCat_hom_le _ _
+  calc #(Spec (boundedPresRing d.1.1) ⟶ Spec (boundedPresRing d'.1.1))
+      = #(boundedPresRing d'.1.1 ⟶ boundedPresRing d.1.1) := Cardinal.mk_congr Spec.homEquiv
+    _ ≤ #(boundedPresRing d.1.1) ^ #(boundedPresRing d'.1.1) := mk_commRingCat_hom_le _ _
     _ ≤ max ℵ₀ #R ^ max ℵ₀ #R := by
-        refine (Cardinal.power_le_power_right (mk_boundedPresRing_le d.val.1)).trans ?_
+        refine (Cardinal.power_le_power_right (mk_boundedPresRing_le d.1.1)).trans ?_
         exact Cardinal.power_le_power_left (ne_of_gt (lt_of_lt_of_le Cardinal.aleph0_pos
-          (le_max_left _ _))) (mk_boundedPresRing_le d'.val.1)
+          (le_max_left _ _))) (mk_boundedPresRing_le d'.1.1)
 
 variable {s ι₀} (s₀ : s.source ⟶ Spec R) (hs₀ : s₀ ≫ ι₀ = s.hom)
 

@@ -174,7 +174,8 @@ private theorem comp_eq_comp_of_eq_of_eq {C : Type*} [Category C] {W X Y Z : C}
 
 section Pulled
 
-attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
+attribute [local implicit_reducible] TopCat.Sheaf
+  AlgebraicGeometry.Space.smallEtaleRingedSite
 
 /-- The inverse image along a further morphism `a` of the inverse of
 `AlgebraicGeometry.Space.QuasiCoherentDescent.representedZariskiPullbackIsoOfSchemeIso`, split
@@ -340,7 +341,8 @@ theorem exists_schemeIso_isSchemeCanonicalNatural
 
 section Naturality
 
-attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
+attribute [local implicit_reducible] TopCat.Sheaf
+  AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {M : (SheafOfModules.isQuasicoherent
     ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf).FullSubcategory}

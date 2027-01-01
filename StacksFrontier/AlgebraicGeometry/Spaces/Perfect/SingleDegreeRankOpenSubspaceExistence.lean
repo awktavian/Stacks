@@ -32,12 +32,6 @@ to a principal open of the neighbourhood.
 * [Stacks Project, Tag 0BDK](https://stacks.math.columbia.edu/tag/0BDK)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -71,7 +65,7 @@ theorem pointsMap_yonedaEquiv_symm_comp_tautological {F G : (BigFppfOver B S hS)
   have hv : (yonedaEquiv.symm v ≫ α).app
       (Opposite.op (FieldValuedPoint.siteObject B S hS F ⟨k, c, tb, v⟩))
       (𝟙 (FieldValuedPoint.siteObject B S hS F ⟨k, c, tb, v⟩)) = α.app _ v := by
-    change yonedaEquiv (yonedaEquiv.symm v ≫ α) = _
+    show yonedaEquiv (yonedaEquiv.symm v ≫ α) = _
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
   exact congrArg (fun w => FieldValuedPoint.class B S hS G ⟨k, c, tb, w⟩) hv
 
@@ -79,16 +73,16 @@ variable {B S hS X} in
 /-- **If `Lf^*E` is a finite locally free module of rank `r` placed in degree `i`, then `f` maps
 every point into the locus where `E` is free of rank `r` in degree `i`**, for `E` perfect. -/
 theorem pointsMap_mem_singleDegreeFreePoints_of_isFiniteLocallyFreeOfIntRankInDegree
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
     {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsFiniteLocallyFreeOfIntRankInDegree B S hS Y
       ((smallEtaleDerivedModulePullback B S hS f).obj E) i r)
-    (y : points B S hS Y.obj) :
-    pointsMap B S hS Y.obj f.hom y ∈ singleDegreeFreePoints B S hS E i r := by
+    (y : points B S hS Y.1) :
+    pointsMap B S hS Y.1 f.hom y ∈ singleDegreeFreePoints B S hS E i r := by
   obtain ⟨T, ⟨w, rfl⟩, hT⟩ :=
     (isFiniteLocallyFreeOfIntRankInDegree_iff B S hS Y _ i r).1 hf y
   obtain ⟨t, rfl⟩ := (geometricPoints_large_enough B S hS _ _
-    (isAlgebraicSpace_yoneda B S hS T.obj.left) (isAlgebraicSpace_yoneda B S hS T.obj.left)).1 w
+    (isAlgebraicSpace_yoneda B S hS T.1.left) (isAlgebraicSpace_yoneda B S hS T.1.left)).1 w
   let a : (⟨yoneda.obj t.val.siteObject, isAlgebraicSpace_yoneda B S hS t.val.siteObject⟩ :
       AlgebraicSpaces B S hS) ⟶ chartSpace B S hS Y T :=
     ObjectProperty.homMk (yonedaEquiv.symm t.val.value)
@@ -98,7 +92,7 @@ theorem pointsMap_mem_singleDegreeFreePoints_of_isFiniteLocallyFreeOfIntRankInDe
       (smallEtaleDerivedModulePullbackCongr B S hS (Category.assoc _ _ _)).app E)
   have h := pointsMap_mem_singleDegreeFreePoints B S hS E hE i r t _ hc
   rw [← pointsMap_comp_apply]
-  exact (pointsMap_yonedaEquiv_symm_comp_tautological t (T.obj.hom ≫ f.hom)).symm ▸ h
+  exact (pointsMap_yonedaEquiv_symm_comp_tautological t (T.1.hom ≫ f.hom)).symm ▸ h
 
 /-- **Stacks 0D20.** Let `X` be an algebraic space over `S`, let `E` be a perfect object of
 `D(𝒪_X)` and let `i, r ∈ ℤ`. There is an open subspace `U ⊆ X`, and only one, characterised by:
@@ -107,21 +101,20 @@ theorem pointsMap_mem_singleDegreeFreePoints_of_isFiniteLocallyFreeOfIntRankInDe
 module of rank `r` placed in degree `i`. -/
 @[stacks 0D20]
 theorem exists_isSingleDegreeRankLocus
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
-    ∃ U : OpenSubspaces B S hS X.obj,
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
+    ∃ U : OpenSubspaces B S hS X.1,
       IsFiniteLocallyFreeOfIntRankInDegree B S hS (openSubspaceAsSpace B S hS U)
         ((smallEtaleDerivedModulePullback B S hS (openSubspaceImmersion B S hS U)).obj E) i r ∧
       IsSingleDegreeRankLocus B S hS X E i r U ∧
-      ∀ U' : OpenSubspaces B S hS X.obj, IsSingleDegreeRankLocus B S hS X E i r U' → U' = U := by
+      ∀ U' : OpenSubspaces B S hS X.1, IsSingleDegreeRankLocus B S hS X E i r U' → U' = U := by
   let W := singleDegreeFreePoints B S hS E i r
-  let U : OpenSubspaces B S hS X.obj := ⟨openSubspaceOfPoints B S hS X.obj W,
-    isOpenSubspace_openSubspaceOfPoints B S hS X.property W
-        (isOpen_singleDegreeFreePoints B S hS E i r)⟩
+  let U : OpenSubspaces B S hS X.1 := ⟨openSubspaceOfPoints B S hS X.1 W,
+    isOpenSubspace_openSubspaceOfPoints B S hS X.2 W (isOpen_singleDegreeFreePoints B S hS E i r)⟩
   have hU : IsSingleDegreeRankLocus B S hS X E i r U := by
     intro Y f _
     have hfac : (∃ g : Y ⟶ openSubspaceAsSpace B S hS U,
         g ≫ openSubspaceImmersion B S hS U = f) ↔
-        ∀ y : points B S hS Y.obj, pointsMap B S hS Y.obj f.hom y ∈ W := by
+        ∀ y : points B S hS Y.1, pointsMap B S hS Y.1 f.hom y ∈ W := by
       rw [← exists_lift_openSubspaceOfPoints_iff B S hS W f.hom]
       exact ⟨fun ⟨g, hg⟩ => hg ▸ ⟨g.hom, rfl⟩,
         fun ⟨g, hg⟩ => ⟨ObjectProperty.homMk g, InducedCategory.hom_ext hg⟩⟩

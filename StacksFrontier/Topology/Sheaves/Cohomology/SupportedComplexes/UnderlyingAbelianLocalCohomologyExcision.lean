@@ -128,10 +128,6 @@ the source.
 * [Stacks Project, Remark 17.13.5 (Tag 0G6N)](https://stacks.math.columbia.edu/tag/0G6N)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -195,7 +191,7 @@ theorem excisionZero_hom_app {A B : Type*} [Category* A] [Category* B]
         (Stacks.Cohomology.ModuleComparison.rightDerivedCompIso S r (r ⋙ S') e 0 ≪≫
           Stacks.Cohomology.CompositeRightDerived.compRightDerivedNatIso r S' 0).hom.app M =
       e.hom.app M ≫ S'.toRightDerivedZero.app (r.obj M) := by
-  change r.map (S.toRightDerivedZero.app M) ≫
+  show r.map (S.toRightDerivedZero.app M) ≫
       (Stacks.Cohomology.ModuleComparison.rightDerivedCompIso S r (r ⋙ S') e 0).hom.app M ≫
         (Stacks.Cohomology.CompositeRightDerived.compRightDerivedNatIso r S' 0).hom.app M = _
   rw [← Category.assoc,

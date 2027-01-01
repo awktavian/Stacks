@@ -105,7 +105,7 @@ localizations of a module, componentwise. This is the instance that Mathlib's
 from subalgebras to subsemirings; naming it makes that definitional step unnecessary. -/
 instance modulePiLocalizedModule (M : ModuleCat.{v} A) (U : Opens (PrimeSpectrum.Top A)) :
     Module (StructureSheaf.sectionsSubalgebra A U)
-      (∀ x : U, LocalizedModule x.val.asIdeal.primeCompl M) :=
+      (∀ x : U, LocalizedModule x.1.asIdeal.primeCompl M) :=
   Subsemiring.instModuleSubtypeMem (StructureSheaf.sectionsSubalgebra A U).toSubsemiring
 
 /-- Locally fractional sections of a module, as a module over the locally fractional sections of
@@ -113,16 +113,16 @@ the ring. This is Mathlib's `AlgebraicGeometry.StructureSheaf.sectionsSubalgebra
 the module universe independent of the ring universe. -/
 def sectionsModule (M : ModuleCat.{v} A) (U : Opens (PrimeSpectrum.Top A)) :
     Submodule (StructureSheaf.sectionsSubalgebra A U)
-      (∀ x : U, LocalizedModule x.val.asIdeal.primeCompl M) where
+      (∀ x : U, LocalizedModule x.1.asIdeal.primeCompl M) where
   __ := moduleSections M U
   smul_mem' r {a} ha x := by
-    obtain ⟨V, hxV, hVU, rx, rs, hr⟩ := r.property x
+    obtain ⟨V, hxV, hVU, rx, rs, hr⟩ := r.2 x
     obtain ⟨W, hxW, hWU, ax, as, ha⟩ := ha x
     refine ⟨V ⊓ W, ⟨hxV, hxW⟩, homOfLE (inf_le_left.trans hVU.le), rx • ax, as * rs,
       fun y ↦ ?_⟩
-    obtain ⟨hrsy, hry⟩ := hr ⟨y.val, y.property.1⟩
-    obtain ⟨hasy, hay⟩ := ha ⟨y.val, y.property.2⟩
-    exact ⟨y.val.asIdeal.primeCompl.mul_mem hasy hrsy, congr($hry • $hay)⟩
+    obtain ⟨hrsy, hry⟩ := hr ⟨y.1, y.2.1⟩
+    obtain ⟨hasy, hay⟩ := ha ⟨y.1, y.2.2⟩
+    exact ⟨y.1.asIdeal.primeCompl.mul_mem hasy hrsy, congr($hry • $hay)⟩
 
 /-- In a common universe this is Mathlib's submodule of locally fractional sections. -/
 theorem sectionsModule_eq (M : ModuleCat.{u} A) (U : Opens (PrimeSpectrum.Top A)) :
@@ -225,8 +225,8 @@ structure LocalizationTriangleData (I : Ideal A) (hI : I.FG) where
       (restriction.app M)
         ((DerivedCategory.singleFunctorCompHomologyFunctorIso
           (ModuleCat.{v} A) 0).inv.app M m)) =
-      ⟨fun x ↦ LocalizedModule.mk m (1 : x.val.asIdeal.primeCompl),
-        fun x ↦ ⟨_, x.property, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩
+      ⟨fun x ↦ LocalizedModule.mk m (1 : x.1.asIdeal.primeCompl),
+        fun x ↦ ⟨_, x.2, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩
 
 /-- The affine localization triangle evaluated at a module. -/
 def LocalizationTriangleData.triangle
@@ -292,8 +292,8 @@ theorem restrictionToComplement_apply
     (F : SheafOfModules.{max u v} (complementZeroLocus A I : Scheme).ringCatSheaf)
     (e : F ≅ complementTilde A I M) (m : M) :
     restrictionToComplement D M F e m = (e.inv.val.app (op ⊤))
-      ⟨fun x ↦ LocalizedModule.mk m (1 : x.val.asIdeal.primeCompl),
-        fun x ↦ ⟨_, x.property, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩ :=
+      ⟨fun x ↦ LocalizedModule.mk m (1 : x.1.asIdeal.primeCompl),
+        fun x ↦ ⟨_, x.2, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩ :=
   congrArg (fun s ↦ (e.inv.val.app (op ⊤)) s) (D.restriction_eq M m)
 
 /-- A module placed in degree zero has no cohomology in degree one. -/
@@ -371,7 +371,7 @@ theorem localizationBoundary_naturality
     (D.triangleMap f) 0 1 rfl
   have hs := D.sectionsIso_naturality f ((D.sectionsIso M).symm s)
   simp only [LinearEquiv.apply_symm_apply] at hs
-  change (DerivedCategory.HomologySequence.δ (D.triangle N) 0 1)
+  show (DerivedCategory.HomologySequence.δ (D.triangle N) 0 1)
       ((D.sectionsIso N).symm _) = _
   rw [← hs, LinearEquiv.symm_apply_apply]
   exact ConcreteCategory.congr_hom h ((D.sectionsIso M).symm s)

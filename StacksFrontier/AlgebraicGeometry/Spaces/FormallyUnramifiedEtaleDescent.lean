@@ -151,7 +151,7 @@ theorem exists_factorization_of_isOpenImmersion {X Y Z : BigFppfOver B S hS}
     have hwg : (BigFppfOver.toScheme B S hS).map g ≫ B.inclusion.map X.hom =
         B.inclusion.map Z.hom := by rw [← Over.w g]; rfl
     refine B.inclusion.map_injective ?_
-    change (_root_.AlgebraicGeometry.IsOpenImmersion.lift
+    show (_root_.AlgebraicGeometry.IsOpenImmersion.lift
       ((BigFppfOver.toScheme B S hS).map f) ((BigFppfOver.toScheme B S hS).map g) hg) ≫
       B.inclusion.map Y.hom = B.inclusion.map Z.hom
     rw [← hwf, ← Category.assoc, _root_.AlgebraicGeometry.IsOpenImmersion.lift_fac]
@@ -390,7 +390,7 @@ theorem eq_of_formallyUnramified_comp {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
         yoneda.map w ≫ ζ₁ = yoneda.map w ≫ ζ₂ := by
     intro t'
     obtain ⟨t, ht⟩ := hifo.isThickening.2 t'
-    obtain ⟨v, hv⟩ := hdS.surj t
+    obtain ⟨v, hv⟩ := hdS.1 t
     have hx₀ : ((BigFppfOver.toScheme B S hS).map (pullback.fst (r ≫ a) i)).base
         (((BigFppfOver.toScheme B S hS).map σ).base v) ∈ Q₀ :=
       ⟨((BigFppfOver.toScheme B S hS).map σ).base v, ⟨v, rfl⟩, rfl⟩
@@ -430,19 +430,19 @@ theorem eq_of_formallyUnramified_comp {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
       Set.range ((BigFppfOver.toScheme B S hS).map (w t'))) hwopen
     fun t' _ => Set.mem_iUnion.2 ⟨t', hwmem t'⟩
   have hidxcov : ∀ x : (BigFppfOver.toScheme B S hS).obj T', ∃ k : Fin tt.card,
-      x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (w (tt.equivFin.symm k).val)) := by
+      x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (w (tt.equivFin.symm k).1)) := by
     intro x
     obtain ⟨z, hz, hxz⟩ := Set.mem_iUnion₂.1 (htt (Set.mem_univ x))
     refine ⟨tt.equivFin ⟨z, hz⟩, ?_⟩
     rw [Equiv.symm_apply_apply]
     exact hxz
-  have hRmem : Presieve.ofArrows (fun k : Fin tt.card => A' (tt.equivFin.symm k).val)
-      (fun k => w (tt.equivFin.symm k).val) ∈
+  have hRmem : Presieve.ofArrows (fun k : Fin tt.card => A' (tt.equivFin.symm k).1)
+      (fun k => w (tt.equivFin.symm k).1) ∈
       Scheme.fpqcPrecoverage.comap (BigFppfOver.toScheme B S hS) T' := by
     rw [Precoverage.mem_comap_iff, Presieve.map_ofArrows]
     refine Scheme.ofArrows_mem_fpqcPrecoverage_of_finite hT' _ _
       (fun k => hA'aff _) (fun k => ?_) hidxcov
-    have := hwE (tt.equivFin.symm k).val
+    have := hwE (tt.equivFin.symm k).1
     infer_instance
   refine yonedaEquiv.injective ((hG.isSeparatedFor_fpqc hRmem).ext ?_)
   rintro Z f ⟨k⟩

@@ -268,16 +268,6 @@ theorem toNormQuot_comp_normQuotToBase :
 
 /-! ### The chart condition at the chart the quotient was built from -/
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_NormalizationAtlasQuotient :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_NormalizationAtlasQuotient
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-- The comparison morphism from the chart normalization to the fibre product of the glued
 normalization with the chart. -/
 def normQuotChartComparison :

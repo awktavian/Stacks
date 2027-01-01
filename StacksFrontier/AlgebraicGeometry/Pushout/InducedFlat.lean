@@ -88,10 +88,10 @@ private lemma flat_and_finitePresentation_iff_of_isPullback
     ((f.hom.comp base.pullbackCone.fst.hom).prod
       (g.hom.comp base.pullbackCone.snd.hom)) (RingHom.pullback i'.hom j'.hom)
     (fun x => by
-      change i'.hom (f.hom x.val.1) = j'.hom (g.hom x.val.2)
-      have hf' := congrArg (fun q : A ⟶ C' => q.hom x.val.1) Hf.w
-      have hg' := congrArg (fun q : B ⟶ C' => q.hom x.val.2) Hg.w
-      exact hf'.trans ((congrArg k.hom x.property).trans hg'.symm))
+      show i'.hom (f.hom x.1.1) = j'.hom (g.hom x.1.2)
+      have hf' := congrArg (fun q : A ⟶ C' => q.hom x.1.1) Hf.w
+      have hg' := congrArg (fun q : B ⟶ C' => q.hom x.1.2) Hg.w
+      exact hf'.trans ((congrArg k.hom x.2).trans hg'.symm))
   have ht : h ≫ e'.hom = e.hom ≫ CommRingCat.ofHom t := by
     apply H₁.hom_ext
     · have ht₁ : CommRingCat.ofHom t ≫ (CommRingCat.pullbackCone i' j').fst =

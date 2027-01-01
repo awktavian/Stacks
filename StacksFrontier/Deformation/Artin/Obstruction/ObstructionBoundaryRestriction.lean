@@ -71,7 +71,7 @@ public theorem kernelMap_comp_eq_zero
   let := kerModule D₁.q D₁.squareZeroSurjection
   let := kerModule D₃.q D₃.squareZeroSurjection
   refine ModuleCat.hom_ext (LinearMap.ext fun z => Subtype.ext ?_)
-  change (g₂₁.kernelMap (g₃₂.kernelMap z)).val = 0
+  show (g₂₁.kernelMap (g₃₂.kernelMap z)).1 = 0
   rw [g₂₁.kernelMap_spec]
   exact (hses.2.2.2.2.2.2.1 (g₃₂.kernelMap z)).2 ⟨z, (g₃₂.kernelMap_spec z).symm⟩
 
@@ -85,7 +85,7 @@ public theorem kernelSequenceShortExact
     rw [ModuleCat.mono_iff_injective]
     intro z z' hzz'
     apply hinj
-    change g₃₂.ringHom z.val = g₃₂.ringHom z'.val
+    show g₃₂.ringHom z.1 = g₃₂.ringHom z'.1
     rw [← g₃₂.kernelMap_spec, ← g₃₂.kernelMap_spec, hzz']
   have hepi : Epi g₂₁.kernelMap := by
     rw [ModuleCat.epi_iff_surjective]
@@ -95,7 +95,7 @@ public theorem kernelSequenceShortExact
   refine ShortComplex.ShortExact.mk' ?_ hmono hepi
   rw [ShortComplex.moduleCat_exact_iff]
   intro y hy
-  have hy' : g₂₁.ringHom y.val = 0 := by
+  have hy' : g₂₁.ringHom y.1 = 0 := by
     rw [← g₂₁.kernelMap_spec]
     exact congrArg Subtype.val hy
   obtain ⟨z, hz⟩ := (hexact y).1 hy'
@@ -162,7 +162,7 @@ public theorem splitIso_fst
 
 public theorem splitIso_snd
     (hses : IsShortExactSequence D₁.q D₂.q D₃.q g₂₁.ringHom g₃₂.ringHom) (t : A₁) :
-    ((splitIso hses t).snd).val = t - baseSplitting hses (D₁.q t) :=
+    ((splitIso hses t).snd).1 = t - baseSplitting hses (D₁.q t) :=
   rfl
 
 /-- **The map `ψ : A₂' → A[I₁]`** of a short exact sequence of deformation situations,
@@ -179,8 +179,8 @@ public theorem splitMap_fst
 
 public theorem splitMap_snd
     (hses : IsShortExactSequence D₁.q D₂.q D₃.q g₂₁.ringHom g₃₂.ringHom) (y : A₂) :
-    ((splitMap hses y).snd).val = g₂₁.ringHom y - baseSplitting hses (D₂.q y) := by
-  change g₂₁.ringHom y - baseSplitting hses (D₁.q (g₂₁.ringHom y)) = _
+    ((splitMap hses y).snd).1 = g₂₁.ringHom y - baseSplitting hses (D₂.q y) := by
+  show g₂₁.ringHom y - baseSplitting hses (D₁.q (g₂₁.ringHom y)) = _
   rw [q_ringHom_apply hses]
 
 /-- The canonical isomorphism `A₁' = A[I₁]` carries the splitting to the inclusion of `A`. -/
@@ -192,7 +192,7 @@ public theorem ofHom_inlHom_eq
   ext a
   · exact (q_baseSplitting hses a).symm
   · refine Subtype.ext ?_
-    change (0 : A₁) = baseSplitting hses a - baseSplitting hses (D₁.q (baseSplitting hses a))
+    show (0 : A₁) = baseSplitting hses a - baseSplitting hses (D₁.q (baseSplitting hses a))
     rw [q_baseSplitting hses a, sub_self]
 
 /-! ### The morphism `Spec A[I₁] ⟶ Spec A₂'` over `S` -/
@@ -254,7 +254,7 @@ public theorem squareZeroArrow_comp_splitOver
     squareZeroArrow A B S hS toS hA (kernelSiteModule D₁) ≫ splitOver hses = D₂.arrow := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  change Spec.map (CommRingCat.ofHom
+  show Spec.map (CommRingCat.ofHom
       (TrivSqZeroExt.fstHom A A (kernelSiteModule D₁).obj).toRingHom) ≫
       Spec.map (CommRingCat.ofHom (splitMap hses)) = B.inclusion.map D₂.arrow.left
   rw [D₂.arrow_spec, ← Spec.map_comp]
@@ -274,8 +274,8 @@ public def restrictedLift
     (lift₂ : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ D₂.arrow))) :
     { v : (Under.post p).Fiber
         (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA (kernelSiteModule D₁))) //
-      ∃ ρ : v.val.right ⟶ lift₂.val.right,
-        p.IsStronglyCartesian (splitOver hses) ρ ∧ v.val.hom ≫ ρ = 𝟙 x ≫ lift₂.val.hom } :=
+      ∃ ρ : v.1.right ⟶ lift₂.1.right,
+        p.IsStronglyCartesian (splitOver hses) ρ ∧ v.1.hom ≫ ρ = 𝟙 x ≫ lift₂.1.hom } :=
   underFiberPullback p fibered (splitOver hses)
     (by rw [Category.id_comp, squareZeroArrow_comp_splitOver hses]) (𝟙 x)
     (IsHomLift.id hx) lift₂
@@ -286,7 +286,7 @@ public def restrictedLiftClass
     (lift₂ : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ D₂.arrow))) :
     Quotient (isIsomorphicSetoid ((Under.post p).Fiber
       (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA (kernelSiteModule D₁))))) :=
-  Quotient.mk _ (restrictedLift fibered hses lift₂).val
+  Quotient.mk _ (restrictedLift fibered hses lift₂).1
 
 /-! ### Condition (iv) from the identity at the canonical restriction -/
 
@@ -332,25 +332,25 @@ public theorem boundary_of_restrictedLiftClass
         (s : A →+* A₁) (ψ : A₂ →+* (squareZeroRing A D₁.kernel : Type u))
         (_hs : g₂₁.ringHom.comp g₃₂.ringHom = s.comp D₃.q)
         (_hψfst : ∀ y : A₂, (ψ y).fst = D₂.q y)
-        (_hψsnd : ∀ y : A₂, ((ψ y).snd).val = g₂₁.ringHom y - s (D₂.q y)),
+        (_hψsnd : ∀ y : A₂, ((ψ y).snd).1 = g₂₁.ringHom y - s (D₂.q y)),
         letI M₁ : SiteModule A B := ⟨D₁.kernel, hmem⟩
         ∃ (dMap : squareZeroOver A B S hS toS M₁ ⟶ (Over.mk D₂.toS' : BigFppfOver B S hS))
           (lift₁ : (Under.post p).Fiber
             (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M₁)))
-          (φ : lift₁.val.right ⟶ lift₂.val.right),
+          (φ : lift₁.1.right ⟶ lift₂.1.right),
           B.inclusion.map dMap.left = Spec.map (CommRingCat.ofHom ψ) ∧
           squareZeroArrow A B S hS toS hA M₁ ≫ dMap = D₂.arrow ∧
-          p.IsStronglyCartesian dMap φ ∧ lift₁.val.hom ≫ φ = lift₂.val.hom ∧
+          p.IsStronglyCartesian dMap φ ∧ lift₁.1.hom ≫ φ = lift₂.1.hom ∧
             obstruction A₃ D₃ =
               δ hSq (tangentMap M₁
                 (((tangentFunctor A B S hS toS hA p x hx fibered rsStar).liftEquiv M₁).symm
                   (Quotient.mk _ lift₁))) := by
   intro A₁ A₂ A₃ _ _ _ D₁ D₂ D₃ g₂₁ g₃₂ hses lift₂
-  obtain ⟨ρ, hρ, hfac⟩ := (restrictedLift fibered hses lift₂).property
+  obtain ⟨ρ, hρ, hfac⟩ := (restrictedLift fibered hses lift₂).2
   exact ⟨kernelMap_comp_eq_zero hses, kernelSequenceShortExact hses,
     contains_spec_squareZeroRing_kernel, baseSplitting hses, splitMap hses,
     comp_eq_baseSplitting_comp hses, splitMap_fst hses, splitMap_snd hses, splitOver hses,
-    (restrictedLift fibered hses lift₂).val, ρ, inclusion_map_splitOver_left hses,
+    (restrictedLift fibered hses lift₂).1, ρ, inclusion_map_splitOver_left hses,
     squareZeroArrow_comp_splitOver hses, hρ, by rw [hfac, Category.id_comp],
     restriction_identity A₁ A₂ A₃ D₁ D₂ D₃ g₂₁ g₃₂ hses lift₂⟩
 

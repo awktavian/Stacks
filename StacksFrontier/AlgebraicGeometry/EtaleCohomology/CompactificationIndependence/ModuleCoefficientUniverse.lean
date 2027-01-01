@@ -42,10 +42,6 @@ sheaves with coefficients in `AddCommGrpCat.{max (u + 1) r}`.
 * [Stacks Project, Tag 095U](https://stacks.math.columbia.edu/tag/095U)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -109,7 +105,7 @@ def etaleModuleForgetUnivInverseImageIso :
       Y.smallEtaleTopology).symm ≪≫
     asIso (coefficientSheafPullbackTwoSquare (smallEtaleBaseChange t) X.smallEtaleTopology
       Y.smallEtaleTopology
-      (forget₂ (ModuleCat.{max (u + 1) r} Λ) AddCommGrpCat.{max (u + 1) r}))
+      (forget₂ (ModuleCat.{max (u + 1) r} Λ) AddCommGrpCat.{max (u + 1) r})).natTrans
 
 variable {Λ} in
 /-- A sheaf of modules whose underlying abelian sheaf is zero is zero. -/

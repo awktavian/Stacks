@@ -127,7 +127,7 @@ private theorem isCoherent_of_surjective_of_fg_ker
     inf_eq_right.mpr fun x hx => show p x ∈ N from (LinearMap.mem_ker.mp hx) ▸ N.zero_mem
   have := hP N' (Submodule.fg_of_fg_map_of_fg_inf_ker p (by rwa [hmap]) (by rwa [hinf]))
   set g : N' →ₗ[R] N := LinearMap.codRestrict N (p ∘ₗ N'.subtype)
-    fun x => Submodule.mem_comap.mp x.property with hg
+    fun x => Submodule.mem_comap.mp x.2 with hg
   have hgsurj : Function.Surjective g := by
     rintro ⟨y, hy⟩
     obtain ⟨x, hx, hxy⟩ := hmap ▸ hy
@@ -294,14 +294,14 @@ theorem isCoherentModule_prod
   have := Module.Finite.iff_fg.mpr hN
   have := hCsub _ (hN.map (LinearMap.snd R A C))
   let s : N →ₗ[R] N.map (LinearMap.snd R A C) :=
-    LinearMap.codRestrict _ (LinearMap.snd R A C ∘ₗ N.subtype) fun x => ⟨x, x.property, rfl⟩
+    LinearMap.codRestrict _ (LinearMap.snd R A C ∘ₗ N.subtype) fun x => ⟨x, x.2, rfl⟩
   have hssurj : Function.Surjective s := by
     rintro ⟨y, x, hx, hxy⟩
     exact ⟨⟨x, hx⟩, Subtype.ext (by simpa [s, LinearMap.codRestrict] using hxy)⟩
   have := Module.Finite.iff_fg.mpr (Module.FinitePresentation.fg_ker s hssurj)
   let t : s.ker →ₗ[R] A := LinearMap.fst R A C ∘ₗ N.subtype ∘ₗ s.ker.subtype
   have hsnd (w : s.ker) : ((w : N) : A × C).2 = 0 :=
-    congrArg Subtype.val (LinearMap.mem_ker.mp w.property)
+    congrArg Subtype.val (LinearMap.mem_ker.mp w.2)
   have ht_inj : Function.Injective t := fun u v h =>
     Subtype.ext (Subtype.ext (Prod.ext h ((hsnd u).trans (hsnd v).symm)))
   have := hAsub _ (Module.Finite.iff_fg.mp (Module.Finite.range t))
@@ -332,7 +332,7 @@ theorem coherent_iff_finitePresentation_of_coherentRing
     exact .of_equiv Submodule.topEquiv
   · obtain ⟨n, φ, hφ⟩ := Module.Finite.exists_fin' R M
     exact isCoherentModule_of_surjective R φ hφ (Module.FinitePresentation.fg_ker φ hφ)
-      (isCoherentModule_pi_fin R hR n).fg_submodule_finitePresentation
+      (isCoherentModule_pi_fin R hR n).2
 
 end
 

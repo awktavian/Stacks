@@ -82,7 +82,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The naturality square of the reduction of a square-zero extension, read on sections**:
 restricting a section of `𝒜` along `h` and then reducing is reducing and then restricting. -/
 theorem SquareZeroExtension.π_app_map_apply {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    (E : SquareZeroExtension B S hS f) {U V : SmallEtale B S hS X.obj} (h : U ⟶ V)
+    (E : SquareZeroExtension B S hS f) {U V : SmallEtale B S hS X.1} (h : U ⟶ V)
     (a : E.A.obj.obj (op V)) :
     (E.π.hom.app (op U)).hom (E.A.obj.map h.op a) =
       ((smallEtaleRingedTopos B S hS X).O.obj.map h.op).hom
@@ -91,7 +91,7 @@ theorem SquareZeroExtension.π_app_map_apply {X Y : AlgebraicSpaces B S hS} {f :
 
 /-- Reducing the image of a section under `algebraMap` is reducing and then restricting. -/
 private theorem π_app_algebraMap_apply {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    (E : SquareZeroExtension B S hS f) {U V : SmallEtale B S hS X.obj} (h : U ⟶ V)
+    (E : SquareZeroExtension B S hS f) {U V : SmallEtale B S hS X.1} (h : U ⟶ V)
     [Algebra (E.A.obj.obj (op V)) (E.A.obj.obj (op U))]
     (halg : algebraMap (E.A.obj.obj (op V)) (E.A.obj.obj (op U)) = (E.A.obj.map h.op).hom)
     (a : E.A.obj.obj (op V)) :
@@ -117,9 +117,9 @@ comparison together with the surjectivity of the reduction on an affine object
 (`AlgebraicGeometry.Space.SquareZeroExtension.surjective_π_app_of_isAffine`). -/
 theorem SquareZeroExtension.isBaseChange_ker_app_of_isAffine
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (E : SquareZeroExtension B S hS f)
-    {U V : SmallEtale B S hS X.obj} (h : U ⟶ V)
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U)))
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)))
+    {U V : SmallEtale B S hS X.1} (h : U ⟶ V)
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)))
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)))
     [Algebra (E.A.obj.obj (op V)) (E.A.obj.obj (op U))]
     (halg : algebraMap (E.A.obj.obj (op V)) (E.A.obj.obj (op U)) = (E.A.obj.map h.op).hom)
     (g : RingHom.ker (E.π.hom.app (op V)).hom →ₗ[E.A.obj.obj (op V)]
@@ -136,12 +136,12 @@ theorem SquareZeroExtension.isBaseChange_ker_app_of_isAffine
   let mIV : Module ((smallEtaleRingedTopos B S hS X).O.obj.obj (op V))
       (E.I.val.obj (op V)) := inferInstanceAs (Module
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj (op V))
+      (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj (op V))
     (E.I.val.obj (op V)))
   let mIU : Module ((smallEtaleRingedTopos B S hS X).O.obj.obj (op U))
       (E.I.val.obj (op U)) := inferInstanceAs (Module
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj (op U))
+      (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj (op U))
     (E.I.val.obj (op U)))
   let mIUV : Module ((smallEtaleRingedTopos B S hS X).O.obj.obj (op V))
       (E.I.val.obj (op U)) := Module.compHom _
@@ -157,7 +157,7 @@ theorem SquareZeroExtension.isBaseChange_ker_app_of_isAffine
       map_smul' := fun c n => E.I.val.map_smul h.op c n }
   have hbc : Function.Bijective (rI.liftBaseChange
       ((smallEtaleRingedTopos B S hS X).O.obj.obj (op U))) :=
-    SmallEtale.bijective_liftBaseChange_of_isQuasicoherentOnSite B S hS X.obj X.property E.I
+    SmallEtale.bijective_liftBaseChange_of_isQuasicoherentOnSite B S hS X.1 X.2 E.I
       E.quasicoherent h hV hU ((smallEtaleRingedTopos B S hS X).O.obj.obj (op V))
       ((smallEtaleRingedTopos B S hS X).O.obj.obj (op U)) (algAB := algO)
       (RingEquiv.refl _) (fun _ _ => rfl) (RingEquiv.refl _)
@@ -189,6 +189,9 @@ theorem SquareZeroExtension.isBaseChange_ker_app_of_isAffine
     obtain ⟨z, rfl⟩ := hbc.2 y
     clear hb
     induction z with
+    | zero =>
+      rw [map_zero]
+      exact (congrArg (· ∈ _) (map_zero (E.ι (op U)))).mpr (zero_mem _)
     | tmul c x =>
       obtain ⟨b, rfl⟩ := hqsurj c
       have key : E.ι (op U) ((rI.liftBaseChange
@@ -244,9 +247,9 @@ base-change hypothesis is
 comparison carrying a section of the kernel ideal over `V` to its image in `𝒜(U)`. -/
 theorem SquareZeroExtension.algebraEtale_app_of_isAffine
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (E : SquareZeroExtension B S hS f)
-    {U V : SmallEtale B S hS X.obj} (h : U ⟶ V)
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U)))
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)))
+    {U V : SmallEtale B S hS X.1} (h : U ⟶ V)
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)))
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)))
     [Algebra (E.A.obj.obj (op V)) (E.A.obj.obj (op U))]
     (halg : algebraMap (E.A.obj.obj (op V)) (E.A.obj.obj (op U)) = (E.A.obj.map h.op).hom) :
     Algebra.Etale (E.A.obj.obj (op V)) (E.A.obj.obj (op U)) := by
@@ -255,7 +258,7 @@ theorem SquareZeroExtension.algebraEtale_app_of_isAffine
       RingHom.ker (E.π.hom.app (op U)).hom :=
     { toFun := fun x => ⟨algebraMap (E.A.obj.obj (op V)) (E.A.obj.obj (op U))
         (x : E.A.obj.obj (op V)), by
-          rw [RingHom.mem_ker, hcomm, RingHom.mem_ker.mp x.property, map_zero]⟩
+          rw [RingHom.mem_ker, hcomm, RingHom.mem_ker.mp x.2, map_zero]⟩
       map_add' := fun _ _ => Subtype.ext (map_add _ _ _)
       map_smul' := fun a x => Subtype.ext (by
         change algebraMap (E.A.obj.obj (op V)) (E.A.obj.obj (op U))

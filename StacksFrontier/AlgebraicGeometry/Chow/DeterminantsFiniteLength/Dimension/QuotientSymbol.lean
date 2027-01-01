@@ -26,10 +26,10 @@ noncomputable def quotientSymbol
     (e : AdmissibleSequence R M) : determinant R Q := by
   classical
   let n := moduleLength R Q
-  let e0 : Fin (n + 1) → M := fun i => e.val (Fin.cast hlen i)
+  let e0 : Fin (n + 1) → M := fun i => e.1 (Fin.cast hlen i)
   have he0 : IsAdmissibleSequence (R := R) e0 :=
-    admissible_cast hlen e.val e.property
-  have hrange : Set.range e0 = Set.range e.val := by
+    admissible_cast hlen e.1 e.2
+  have hrange : Set.range e0 = Set.range e.1 := by
     ext y
     constructor
     · rintro ⟨i, rfl⟩
@@ -53,18 +53,18 @@ lemma quotientSymbol_eq_pivot
     (hlen : moduleLength R Q + 1 = moduleLength R M)
     (e : AdmissibleSequence R M)
     (p : PivotUnitEntry (R := R)
-      (fun i : Fin (moduleLength R Q + 1) => e.val (Fin.cast hlen i)) f) :
+      (fun i : Fin (moduleLength R Q + 1) => e.1 (Fin.cast hlen i)) f) :
     quotientSymbol R M Q q f hf0 hqf hlen e =
       ((-1 : IsLocalRing.ResidueField R) ^ p.i.val * IsLocalRing.residue R p.unit) •
-        symbol ⟨(fun j => q (e.val (Fin.cast hlen (p.i.succAbove j)))), by
+        symbol ⟨(fun j => q (e.1 (Fin.cast hlen (p.i.succAbove j)))), by
           have he0 : IsAdmissibleSequence (R := R)
-              (fun i : Fin (moduleLength R Q + 1) => e.val (Fin.cast hlen i)) :=
-            admissible_cast hlen e.val e.property
+              (fun i : Fin (moduleLength R Q + 1) => e.1 (Fin.cast hlen i)) :=
+            admissible_cast hlen e.1 e.2
           exact admissible_delete_quotient q f hqf
-            (fun i => e.val (Fin.cast hlen i)) he0 p.i p.unit p.x p.decomp p.earlier⟩ := by
+            (fun i => e.1 (Fin.cast hlen i)) he0 p.i p.unit p.x p.decomp p.earlier⟩ := by
   classical
-  let e0 : Fin (moduleLength R Q + 1) → M := fun i => e.val (Fin.cast hlen i)
-  have he0 : IsAdmissibleSequence (R := R) e0 := admissible_cast hlen e.val e.property
+  let e0 : Fin (moduleLength R Q + 1) → M := fun i => e.1 (Fin.cast hlen i)
+  have he0 : IsAdmissibleSequence (R := R) e0 := admissible_cast hlen e.1 e.2
   have hspan : f ∈ Submodule.span R (Set.range e0) :=
     Submodule.span_mono (s := e0 '' {i | i.val < p.i.val + 1}) (Set.image_subset_range _ _)
       p.pivotMem
@@ -128,7 +128,7 @@ private lemma deleted_quotient_sequence_spans
       exact Submodule.subset_span ⟨j, by simp [d, hj]⟩
   have htop : (⊤ : Submodule R M).map q = ⊤ :=
     (Submodule.map_top q).trans (LinearMap.range_eq_top.mpr hq)
-  change T = ⊤
+  show T = ⊤
   apply top_unique
   rwa [← htop, ← hspan]
 
@@ -140,13 +140,13 @@ lemma quotientSymbol_ne_zero_of_spanning
     (f : M) (hf0 : f ≠ 0) (hfq : q f = 0)
     (hlen : moduleLength R Q + 1 = moduleLength R M)
     (e : AdmissibleSequence R M)
-    (he : Submodule.span R (Set.range e.val) = ⊤) :
+    (he : Submodule.span R (Set.range e.1) = ⊤) :
     quotientSymbol R M Q q f hf0 hfq hlen e ≠ 0 := by
   classical
   let n := moduleLength R Q
-  let e0 : Fin (n + 1) → M := fun i => e.val (Fin.cast hlen i)
-  have he0 : IsAdmissibleSequence (R := R) e0 := admissible_cast hlen e.val e.property
-  have hrange : Set.range e0 = Set.range e.val := by
+  let e0 : Fin (n + 1) → M := fun i => e.1 (Fin.cast hlen i)
+  have he0 : IsAdmissibleSequence (R := R) e0 := admissible_cast hlen e.1 e.2
+  have hrange : Set.range e0 = Set.range e.1 := by
     ext y
     constructor
     · rintro ⟨i, rfl⟩
@@ -194,7 +194,7 @@ lemma quotientSymbol_zero_of_not_span
     (hlen : moduleLength R Q + 1 = moduleLength R M)
     (e : AdmissibleSequence R M)
     (hspan : f ∉ Submodule.span R
-      (Set.range (fun i : Fin (moduleLength R Q + 1) => e.val (Fin.cast hlen i)))) :
+      (Set.range (fun i : Fin (moduleLength R Q + 1) => e.1 (Fin.cast hlen i)))) :
     quotientSymbol R M Q q f hf0 hqf hlen e = 0 := by
   classical
   simp [quotientSymbol, hspan]
@@ -219,23 +219,23 @@ lemma quotientSymbol_unitChange
     (hlen : moduleLength R Q + 1 = moduleLength R M)
     (e : AdmissibleSequence R M) (a : Fin (moduleLength R M))
     (unit : Rˣ) (replacement x : M)
-    (ha : e.val a = (unit : R) • replacement + x)
-    (hx : x ∈ spanBefore (R := R) e.val a)
-    (hreplacement : IsAdmissibleSequence (R := R) (Function.update e.val a replacement)) :
+    (ha : e.1 a = (unit : R) • replacement + x)
+    (hx : x ∈ spanBefore (R := R) e.1 a)
+    (hreplacement : IsAdmissibleSequence (R := R) (Function.update e.1 a replacement)) :
     quotientSymbol R M Q q f hf0 hqf hlen e =
       IsLocalRing.residue R unit •
         quotientSymbol R M Q q f hf0 hqf hlen
-          ⟨Function.update e.val a replacement, hreplacement⟩ := by
+          ⟨Function.update e.1 a replacement, hreplacement⟩ := by
   classical
   let n := moduleLength R Q
-  let eNew : AdmissibleSequence R M := ⟨Function.update e.val a replacement, hreplacement⟩
-  let e0 : Fin (n + 1) → M := fun i => e.val (Fin.cast hlen i)
+  let eNew : AdmissibleSequence R M := ⟨Function.update e.1 a replacement, hreplacement⟩
+  let e0 : Fin (n + 1) → M := fun i => e.1 (Fin.cast hlen i)
   let a0 : Fin (n + 1) := Fin.cast hlen.symm a
-  let e0New : Fin (n + 1) → M := fun i => eNew.val (Fin.cast hlen i)
+  let e0New : Fin (n + 1) → M := fun i => eNew.1 (Fin.cast hlen i)
   let e0Update : Fin (n + 1) → M := Function.update e0 a0 replacement
-  have he0 : IsAdmissibleSequence (R := R) e0 := admissible_cast hlen e.val e.property
+  have he0 : IsAdmissibleSequence (R := R) e0 := admissible_cast hlen e.1 e.2
   have he0New : IsAdmissibleSequence (R := R) e0New :=
-    admissible_cast hlen eNew.val eNew.property
+    admissible_cast hlen eNew.1 eNew.2
   have heq : e0New = e0Update := by
     funext i
     by_cases hi : i = a0
@@ -271,7 +271,7 @@ lemma quotientSymbol_unitChange
       simp [eNewDerived, e0Update, e0, a0, eNew, hi, hnot, hcast]
   have hcut : initialSpan (R := R) e0 (n + 1) =
       initialSpan (R := R) e0Update (n + 1) := by
-    change initialSpan (R := R) e0 (n + 1) =
+    show initialSpan (R := R) e0 (n + 1) =
       initialSpan (R := R) (Function.update e0 a0 replacement) (n + 1)
     exact initialSpan_update_eq e0 a0 unit replacement x ha0 hx0 (by omega)
   have hfull : Submodule.span R (Set.range e0) =
@@ -287,7 +287,7 @@ lemma quotientSymbol_unitChange
     obtain ⟨pUpdate, hpidx, hpunitAt, hpunitAway⟩ :=
       pivotUnitEntry_update p a0 unit replacement x ha0 hx0
     let pNew : PivotUnitEntry (R := R)
-        (fun i : Fin (n + 1) => eNewDerived.val (Fin.cast hlen i)) f := {
+        (fun i : Fin (n + 1) => eNewDerived.1 (Fin.cast hlen i)) f := {
       i := pUpdate.i
       unit := pUpdate.unit
       x := pUpdate.x
@@ -394,10 +394,10 @@ lemma quotientSymbol_unitChange
       apply hspan
       rwa [hfull, ← heq]
     have hnotOld : f ∉ Submodule.span R
-        (Set.range (fun i : Fin (moduleLength R Q + 1) => e.val (Fin.cast hlen i))) := by
+        (Set.range (fun i : Fin (moduleLength R Q + 1) => e.1 (Fin.cast hlen i))) := by
       simpa [e0] using hspan
     have hnotNew' : f ∉ Submodule.span R
-        (Set.range (fun i : Fin (moduleLength R Q + 1) => eNew.val (Fin.cast hlen i))) := by
+        (Set.range (fun i : Fin (moduleLength R Q + 1) => eNew.1 (Fin.cast hlen i))) := by
       simpa [e0New] using hnotNew
     rw [quotientSymbol_zero_of_not_span R M Q q f hf0 hqf hlen e hnotOld,
       quotientSymbol_zero_of_not_span R M Q q f hf0 hqf hlen eNew hnotNew']
@@ -410,12 +410,12 @@ lemma quotientSymbol_zero_of_dependent
     (q : M →ₗ[R] Q) (f : M) (hf0 : f ≠ 0) (hqf : q f = 0)
     (hlen : moduleLength R Q + 1 = moduleLength R M)
     (e : AdmissibleSequence R M) (a : Fin (moduleLength R M))
-    (ha : e.val a ∈ spanBefore (R := R) e.val a) :
+    (ha : e.1 a ∈ spanBefore (R := R) e.1 a) :
     quotientSymbol R M Q q f hf0 hqf hlen e = 0 := by
   classical
   let n := moduleLength R Q
-  let e0 : Fin (n + 1) → M := fun i => e.val (Fin.cast hlen i)
-  have he0 : IsAdmissibleSequence (R := R) e0 := admissible_cast hlen e.val e.property
+  let e0 : Fin (n + 1) → M := fun i => e.1 (Fin.cast hlen i)
+  have he0 : IsAdmissibleSequence (R := R) e0 := admissible_cast hlen e.1 e.2
   let a0 : Fin (n + 1) := Fin.cast hlen.symm a
   have ha0 : e0 a0 ∈ spanBefore (R := R) e0 a0 := by
     simpa [e0, a0, spanBefore_cast] using ha
@@ -447,7 +447,7 @@ lemma quotientSymbol_zero_of_dependent
       symbol_eq_zero_of_mem_spanBefore ⟨d, hd⟩ j hqdep
     rw [quotientSymbol_eq_pivot R M Q q f hf0 hqf hlen e p]
     have hsym : (symbol
-        ⟨fun j => q (e.val (Fin.cast hlen (p.i.succAbove j))),
+        ⟨fun j => q (e.1 (Fin.cast hlen (p.i.succAbove j))),
           admissible_delete_quotient q f hqf e0 he0 p.i p.unit p.x p.decomp p.earlier⟩) =
         symbol ⟨d, hd⟩ := by
       apply congrArg symbol

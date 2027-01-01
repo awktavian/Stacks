@@ -152,23 +152,17 @@ that the sheaves at the levels are arbitrary — in particular nonzero, and in p
 injective — while the transitions are not invertible. See the module docstring. -/
 def zeroTransitionSystem
     (A : ∀ i : Iᵒᵖ, Sheaf (smallEtaleTopology (D.obj i)) AddCommGrpCat.{u + 1}) :
-    haveI (i : Iᵒᵖ) : HasSheafify (smallEtaleTopology (D.obj i)) AddCommGrpCat.{u + 1} :=
-      CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal _
-    EtaleSheafSystem D AddCommGrpCat.{u + 1} :=
-  haveI (i : Iᵒᵖ) : HasSheafify (smallEtaleTopology (D.obj i)) AddCommGrpCat.{u + 1} :=
-    CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal _
-  { obj := A
-    map _ := 0
-    map_comp _ _ := by simp }
+    EtaleSheafSystem D AddCommGrpCat.{u + 1} where
+  obj := A
+  map _ := 0
+  map_comp _ _ := by simp
 
-omit [∀ i : Iᵒᵖ, HasSheafify (smallEtaleTopology (D.obj i)) AddCommGrpCat.{u + 1}] in
 /-- The sheaf of `zeroTransitionSystem A` at the level `i` is `A i`. -/
 @[simp]
 theorem zeroTransitionSystem_obj
     (A : ∀ i : Iᵒᵖ, Sheaf (smallEtaleTopology (D.obj i)) AddCommGrpCat.{u + 1}) (i : Iᵒᵖ) :
     (zeroTransitionSystem A).obj i = A i := rfl
 
-omit [∀ i : Iᵒᵖ, HasSheafify (smallEtaleTopology (D.obj i)) AddCommGrpCat.{u + 1}] in
 /-- Every transition of `zeroTransitionSystem A` is zero. -/
 @[simp]
 theorem zeroTransitionSystem_map
@@ -177,7 +171,6 @@ theorem zeroTransitionSystem_map
 
 variable [∀ i : Iᵒᵖ, HasExt.{u + 1} (Sheaf (smallEtaleTopology (D.obj i)) AddCommGrpCat.{u + 1})]
 
-omit [∀ i : Iᵒᵖ, HasExt.{u + 1} (Sheaf (smallEtaleTopology (D.obj i)) AddCommGrpCat.{u + 1})] in
 /-- The transitions of `Stacks.EtaleCohomology.SmallEtaleLimitCohomology.zeroTransitionSystem`,
 read as maps out of `Stacks.EtaleCohomology.etaleAbelianInverseImage` rather than out of
 `Stacks.EtaleCohomology.systemPullback`, are zero. -/
@@ -187,7 +180,6 @@ theorem systemTransitionMap_zeroTransitionSystem
     (a : i ⟶ j) : systemTransitionMap (zeroTransitionSystem A) a = 0 := by
   rw [systemTransitionMap, zeroTransitionSystem_map, comp_zero]
 
-omit [∀ i : Iᵒᵖ, HasExt.{u + 1} (Sheaf (smallEtaleTopology (D.obj i)) AddCommGrpCat.{u + 1})] in
 /-- **The zero sheaf on the limit, with the zero legs, presents the colimit of the
 zero-transition system** — whatever the sheaves at the levels are.
 
@@ -223,7 +215,6 @@ def zeroTransitionPresentedSystem
   presentedSystemOfIsColimitPresentation (zeroTransitionSystem A) 0 (fun _ => 0)
     (isColimitPresentation_zeroTransitionSystem A c)
 
-omit [∀ i : Iᵒᵖ, HasExt.{u + 1} (Sheaf (smallEtaleTopology (D.obj i)) AddCommGrpCat.{u + 1})] in
 /-- **The identity transition of the zero-transition system is invertible only on a zero sheaf.**
 If the transition of `zeroTransitionSystem A` at an identity arrow of the index is an
 isomorphism, then the identity of `A i` is zero, i.e. `A i` is a zero object.

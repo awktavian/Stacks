@@ -158,7 +158,7 @@ private theorem mem_goodLocus_of_away_aux {T : Over S} (ξ : HilbertFamily (ambi
   let γ : Over.mk (ι₀ ≫ a ≫ T.hom) ⟶ T := Over.homMk (ι₀ ≫ a) (by simp)
   refine ⟨Over.mk (ι₀ ≫ a ≫ T.hom), γ, inferInstanceAs (IsAffine (Spec _)),
     inferInstanceAs (IsOpenImmersion (ι₀ ≫ a)), ⟨y, ?_⟩, ?_⟩
-  · change (ι₀ ≫ a) y = a x
+  · show (ι₀ ≫ a) y = a x
     rw [Scheme.Hom.comp_apply, hy]
   · refine ⟨Ag, 𝟙 (Spec Ag), inferInstance, ?_⟩
     have w : ι₀ ≫ a ≫ T.hom = 𝟙 (Spec Ag) ≫ (Over.mk (ι₀ ≫ a ≫ T.hom)).hom := by simp
@@ -169,8 +169,7 @@ private theorem mem_goodLocus_of_away_aux {T : Over S} (ξ : HilbertFamily (ambi
       ext
       simp [γ]
     rw [← baseChange_comp, he, baseChange_comp, probeIdeal_baseChange_homMk, Spec.preimage_map]
-    convert hb using 2
-    exact Subsingleton.elim _ _
+    convert hb using 2 <;> first | rfl | exact Subsingleton.elim _ _
 
 /-- **The good locus is compatible with base change.** This is the openness condition (2)(b) of
 the gluing criterion in the source's proof of Tag 0B99. -/
@@ -182,7 +181,7 @@ theorem goodLocus_baseChange {T Y : Over S} (h : Y ⟶ T) (ξ : HilbertFamily (a
     obtain ⟨A, a, ha, ⟨x₀, hx₀⟩, -⟩ :=
       exists_SpecProbe (⊤ : T.left.Opens) (Set.mem_univ (h.left (α'.left z')))
     have hz'O : z' ∈ (α'.left ≫ h.left) ⁻¹ᵁ a.opensRange := by
-      change (α'.left ≫ h.left) z' ∈ a.opensRange
+      show (α'.left ≫ h.left) z' ∈ a.opensRange
       rw [Scheme.Hom.comp_apply]
       exact ⟨x₀, hx₀⟩
     obtain ⟨B, b, hb, ⟨z'', hz''⟩, hbO⟩ := exists_SpecProbe _ hz'O
@@ -228,7 +227,7 @@ theorem goodLocus_baseChange {T Y : Over S} (h : Y ⟶ T) (ξ : HilbertFamily (a
     let l : Spec C ⟶ Z.left := IsOpenImmersion.lift α.left (a ≫ h.left) hrange
     have hl : l ≫ α.left = a ≫ h.left := IsOpenImmersion.lift_fac _ _ _
     let lam : Over.mk (a ≫ Y.hom) ⟶ Z := Over.homMk l (by
-      change l ≫ Z.hom = a ≫ Y.hom
+      show l ≫ Z.hom = a ≫ Y.hom
       rw [← Over.w α, reassoc_of% hl, Over.w h])
     refine ⟨Over.mk (a ≫ Y.hom), Over.homMk a rfl, inferInstanceAs (IsAffine (Spec C)), ha, hya,
       ?_⟩
@@ -273,7 +272,7 @@ theorem baseChange_mem_basisSubfunctor_iff {T Y : Over S} (h : Y ⟶ T)
     (ξ : HilbertFamily (ambient n) T d) :
     (hilbertFunctorOfRank (ambient n) d).map h.op ξ ∈ (basisSubfunctor (S := S) f).obj (op Y) ↔
       ∀ y : Y.left, h.left y ∈ goodLocus f ξ := by
-  change (∀ y, y ∈ goodLocus f (baseChange (ambient n) h ξ)) ↔ _
+  show (∀ y, y ∈ goodLocus f (baseChange (ambient n) h ξ)) ↔ _
   rw [goodLocus_baseChange]
   rfl
 
@@ -315,12 +314,12 @@ def liftZ {A : CommRingCat.{u}} (ψ : chartRing (S := S) f ⟶ A) : chartRing (S
 
 /-- The universal ideal over the chart. -/
 def univIdeal : Ideal (MvPolynomial n (chartRing (S := S) f)) :=
-  (BasisQuotient.equiv f (incR (S := S) f)).val
+  (BasisQuotient.equiv f (incR (S := S) f)).1
 
 omit [IsAffine S] in
 /-- The images of `f` form a basis modulo the universal ideal. -/
 theorem univIdeal_isBasisIdeal : IsBasisIdeal f (univIdeal (S := S) f) :=
-  (BasisQuotient.equiv f _).property
+  (BasisQuotient.equiv f _).2
 
 /-- There is a family over the chart whose ideal is the universal ideal. -/
 theorem exists_univFamily : ∃ Z : HilbertFamily (ambient (S := S) n) (chart f) d,
@@ -345,7 +344,7 @@ ring map from the universal ring induced by `k`. -/
 theorem probeIdeal_baseChange_univFamily {A : CommRingCat.{u}} {s : Spec A ⟶ S}
     (k : Over.mk s ⟶ chart (S := S) f) :
     probeIdeal n s (baseChange (ambient n) k (univFamily f)).ideal =
-      (BasisQuotient.equiv f ((liftZ f (Spec.preimage k.left)).comp (incR f))).val := by
+      (BasisQuotient.equiv f ((liftZ f (Spec.preimage k.left)).comp (incR f))).1 := by
   have hk : k = Over.homMk k.left (Over.w k) := by ext; rfl
   rw [BasisQuotient.equiv_comp]
   conv_lhs => rw [hk]
@@ -358,7 +357,7 @@ theorem univFamily_mem : ∀ t, t ∈ goodLocus f (univFamily (S := S) f) := by
   refine ⟨chart f, 𝟙 _, inferInstanceAs (IsAffine (Spec _)), inferInstanceAs
     (IsOpenImmersion (𝟙 _)), ⟨t, rfl⟩, ⟨chartRing f, 𝟙 _, inferInstance, ?_⟩⟩
   rw [← baseChange_comp, probeIdeal_baseChange_univFamily]
-  exact (BasisQuotient.equiv f _).property
+  exact (BasisQuotient.equiv f _).2
 
 /-- The morphism from the chart to `F_f`, pulling back the universal family. -/
 def chartToSubfunctor : yoneda.obj (chart (S := S) f) ⟶ (basisSubfunctor (S := S) f).toFunctor where
@@ -392,7 +391,7 @@ theorem chartToSubfunctor_injective (A : CommRingCat.{u}) (s : Spec A ⟶ S) :
     Function.Injective ((chartToSubfunctor (S := S) f).app (op (Over.mk s))) := by
   intro k k' hkk
   have h := congrArg (fun ζ : (basisSubfunctor (S := S) f).toFunctor.obj (op (Over.mk s)) ↦
-    probeIdeal n s (ζ.val : HilbertFamily (ambient n) (Over.mk s) d).ideal) hkk
+    probeIdeal n s (ζ.1 : HilbertFamily (ambient n) (Over.mk s) d).ideal) hkk
   change probeIdeal n s (baseChange (ambient n) k (univFamily f)).ideal =
     probeIdeal n s (baseChange (ambient n) k' (univFamily f)).ideal at h
   rw [probeIdeal_baseChange_univFamily, probeIdeal_baseChange_univFamily] at h
@@ -400,7 +399,8 @@ theorem chartToSubfunctor_injective (A : CommRingCat.{u}) (s : Spec A ⟶ S) :
   have hL := (preimage_comp_includeLeft f k).trans (preimage_comp_includeLeft f k').symm
   have hψ : Spec.preimage k.left = Spec.preimage k'.left := by
     refine CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_)
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul a b =>
       have ha := congrArg (fun φ : CommRingCat.of Γ(S, ⊤) ⟶ A ↦ φ a) hL
       have hb := congrArg (fun φ : BasisQuotient.Univ f →ₐ[ℤ] A ↦ φ b) hR
@@ -435,13 +435,13 @@ theorem exists_chart_lift {C : CommRingCat.{u}} (s : Spec C ⟶ S)
   rw [probeIdeal_baseChange_univFamily]
   have hcomp : (liftZ f (Spec.preimage k.left)).comp (incR f) = φ := by
     ext b
-    change (Spec.preimage (Spec.map (CommRingCat.ofHom ψ.toRingHom))).hom
+    show (Spec.preimage (Spec.map (CommRingCat.ofHom ψ.toRingHom))).hom
       ((1 : Γ(S, ⊤)) ⊗ₜ[ℤ] b) = φ b
     rw [Spec.preimage_map, CommRingCat.hom_ofHom]
-    change ψ ((1 : Γ(S, ⊤)) ⊗ₜ[ℤ] b) = φ b
+    show ψ ((1 : Γ(S, ⊤)) ⊗ₜ[ℤ] b) = φ b
     simp [ψ]
   rw [hcomp]
-  change ((BasisQuotient.equiv f) ((BasisQuotient.equiv f).symm ⟨_, hζ⟩)).val = _
+  show ((BasisQuotient.equiv f) ((BasisQuotient.equiv f).symm ⟨_, hζ⟩)).1 = _
   rw [Equiv.apply_symm_apply]
 
 /-- **`F_f` is represented by the chart.** -/
@@ -451,14 +451,14 @@ theorem basisSubfunctor_isRepresentable :
       (basisSubfunctor (S := S) f).toFunctor := by
     intro Y R hR x y₁ y₂ h₁ h₂
     exact Subtype.ext ((isSheaf_zariskiTopology_hilbertFunctorOfRank (d := d)
-      (ambient (S := S) n)).isSeparated R hR (fun Z g hg ↦ (x g hg).val) y₁.val y₂.val
+      (ambient (S := S) n)).isSeparated R hR (fun Z g hg ↦ (x g hg).1) y₁.1 y₂.1
       (fun Z g hg ↦ congrArg Subtype.val (h₁ g hg)) (fun Z g hg ↦ congrArg Subtype.val (h₂ g hg)))
   have hF : Presieve.IsSheaf (Scheme.zariskiTopology.over S) (yoneda.obj (chart (S := S) f)) :=
     GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _
   have hbij := Stacks.OverGluing.bijective_app_of_probes (chartToSubfunctor (S := S) f) hF hsep
     (chartToSubfunctor_injective f) (by
       intro Y ξ y
-      obtain ⟨Z, α, hZ, hα, hy, C, u, hu, hb⟩ := ξ.property y
+      obtain ⟨Z, α, hZ, hα, hy, C, u, hu, hb⟩ := ξ.2 y
       let P : Over S := Over.mk (u ≫ Z.hom)
       let β : P ⟶ Y := Over.homMk u rfl ≫ α
       refine ⟨P, β, inferInstanceAs (IsOpenImmersion (u ≫ α.left)), ?_, ?_⟩
@@ -467,10 +467,10 @@ theorem basisSubfunctor_isRepresentable :
         exact ⟨c, rfl⟩
       · obtain ⟨k, hk⟩ := exists_chart_lift f (u ≫ Z.hom) _ hb
         refine ⟨k, Subtype.ext ?_⟩
-        change baseChange (ambient n) k (univFamily f) =
-          baseChange (ambient n) (Over.homMk u rfl ≫ α) ξ.val
+        show baseChange (ambient n) k (univFamily f) =
+          baseChange (ambient n) (Over.homMk u rfl ≫ α) ξ.1
         rw [hk]
-        exact (baseChange_comp (ambient n) _ α ξ.val).symm)
+        exact (baseChange_comp (ambient n) _ α ξ.1).symm)
   have : IsIso (chartToSubfunctor (S := S) f) := by
     rw [NatTrans.isIso_iff_isIso_app]
     intro Y

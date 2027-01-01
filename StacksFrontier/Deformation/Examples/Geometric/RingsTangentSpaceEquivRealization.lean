@@ -338,6 +338,7 @@ omit [IsScalarTower k (TrivSqZeroExt k V) E.B'] in
 public lemma kerIncl_mem_kerIdeal_smul (y : P ⊗[k] V) :
     kerIncl E y ∈ kerIdeal k V • (⊤ : Submodule (TrivSqZeroExt k V) E.B') := by
   induction y with
+  | zero => rw [map_zero]; exact Submodule.zero_mem _
   | tmul p v =>
       obtain ⟨q, hq⟩ := toRed_surjective E p
       have h : kerIncl E (p ⊗ₜ[k] v) = (inr v : TrivSqZeroExt k V) • q := by
@@ -359,6 +360,7 @@ started from.** -/
 public lemma firstOrderConormalHom_eq_kerIncl (x : P ⊗[k] V) :
     firstOrderConormalHom (V := V) (toRed E) (toRed_surjective E) x = kerIncl E x := by
   induction x with
+  | zero => rw [map_zero, map_zero]
   | tmul p v =>
       obtain ⟨q, hq⟩ := toRed_surjective E p
       rw [firstOrderConormalHom_tmul (toRed E) (toRed_surjective E)
@@ -387,7 +389,7 @@ private theorem tmul_eq_zero_of_mem_kerIdeal_smul (i : ↥(kerIdeal k V)) {z : E
   refine map_eq_zero_of_mem_kerIdeal_smul (TensorProduct.mk _ _ _ i) (fun a ha y ↦ ?_) hz
   have hai : a • i = 0 := by
     refine Subtype.ext ?_
-    have h := Ideal.mul_mem_mul ha i.property
+    have h := Ideal.mul_mem_mul ha i.2
     rw [← pow_two, kerIdeal_sq] at h
     simpa using h
   rw [TensorProduct.mk_apply, ← TensorProduct.smul_tmul, hai, TensorProduct.zero_tmul]
@@ -445,6 +447,7 @@ kernel. -/
 public lemma tensorSMulHom_realizationTensorSection (x : P ⊗[k] V) :
     (kerIdeal k V).tensorSMulHom E.B' (realizationTensorSection E x) = kerIncl E x := by
   induction x with
+  | zero => rw [map_zero, map_zero, map_zero]
   | tmul p v =>
       rw [realizationTensorSection_tmul, Ideal.tensorSMulHom_tmul]
       change (inr v : TrivSqZeroExt k V) • _ = _
@@ -458,12 +461,13 @@ public lemma realizationTensorSection_surjective :
     Function.Surjective (realizationTensorSection E) := by
   intro z
   induction z with
+  | zero => exact ⟨0, map_zero _⟩
   | tmul i q =>
       refine ⟨toRed E q ⊗ₜ[k] (i : TrivSqZeroExt k V).snd, ?_⟩
       rw [realizationTensorSection_tmul]
       rw [show (⟨inr (i : TrivSqZeroExt k V).snd, (mem_kerIdeal_iff_inr k V _).2 rfl⟩ :
           ↥(kerIdeal k V)) = i from
-        Subtype.ext ((mem_kerIdeal_iff_inr k V (i : TrivSqZeroExt k V)).1 i.property).symm]
+        Subtype.ext ((mem_kerIdeal_iff_inr k V (i : TrivSqZeroExt k V)).1 i.2).symm]
       have hmem : reductionSection (toRed E) (toRed_surjective E) (toRed E q) - q
           ∈ kerIdeal k V • (⊤ : Submodule (TrivSqZeroExt k V) E.B') := by
         refine kerCondition_toRed E hstr _ ?_
@@ -515,7 +519,7 @@ public lemma flat_realization : Module.Flat (TrivSqZeroExt k V) E.B' := by
   · intro z z' h
     exact injective_tensorSMulHom_realization E hstr (congrArg Subtype.val h)
   · intro y
-    obtain ⟨x, hx⟩ := exists_eq_kerIncl E (show toRed E (y : E.B') = 0 from y.property)
+    obtain ⟨x, hx⟩ := exists_eq_kerIncl E (show toRed E (y : E.B') = 0 from y.2)
     exact ⟨realizationTensorSection E x,
       Subtype.ext ((tensorSMulHom_realizationTensorSection E hstr x).trans hx)⟩
 
@@ -525,6 +529,7 @@ omit [IsScalarTower k (TrivSqZeroExt k V) E.B'] hstr in
 private lemma exists_tmul_one (x : E.B' ⊗[TrivSqZeroExt k V] k) :
     ∃ z : E.B', z ⊗ₜ[TrivSqZeroExt k V] (1 : k) = x := by
   induction x with
+  | zero => exact ⟨0, TensorProduct.zero_tmul _ _⟩
   | tmul z c =>
       refine ⟨(inl c : TrivSqZeroExt k V) • z, ?_⟩
       rw [TensorProduct.smul_tmul]
@@ -659,6 +664,7 @@ public lemma firstOrderConormalHom_eq_kerIncl' (π : E.B' →ₐ[k] P)
     (hπ : Function.Surjective π) (hπeq : ∀ z, π z = toRed E z) (x : P ⊗[k] V) :
     firstOrderConormalHom (V := V) π hπ x = kerIncl E x := by
   induction x with
+  | zero => rw [map_zero, map_zero]
   | tmul p v =>
       obtain ⟨q, hq⟩ := hπ p
       rw [firstOrderConormalHom_tmul π hπ (kerCondition_of_eq_toRed E hstr π hπeq) p v q hq,

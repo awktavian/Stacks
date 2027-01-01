@@ -51,7 +51,8 @@ namespace Stacks.Duality.ExactSupportBaseChange
 variable {Z' X' Z X : AlgebraicGeometry.Scheme.{u}} {i' : Z' ⟶ X'} {g : Z' ⟶ Z} {f : X' ⟶ X}
   {i : Z ⟶ X}
 
-attribute [local implicit_reducible] structureSheafRing
+attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **Stacks 0GM7 (2) at `Ri_*𝒪_Z`, for a locally bounded below target.** For a flat morphism
 `f : X' ⟶ X`, a pseudo-coherent closed immersion `i : Z ⟶ X` and a locally bounded below

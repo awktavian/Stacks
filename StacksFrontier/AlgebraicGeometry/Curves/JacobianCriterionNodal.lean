@@ -22,8 +22,8 @@ mathematical content in that one statement.
 
 ## Main results
 
-* `Stacks.Curves.isTranscendentalSeparable_residueField_quotient` — the residue field of `A/I` is
-  `k` itself, so the separability clause of `IsNodalAlgebra` is automatic here. This is why the
+* `Stacks.Curves.isSeparableExtension_residueField_quotient` — the residue field of `A/I` is `k`
+  itself, so the separability clause of `IsNodalAlgebra` is automatic here. This is why the
   source's statement of 0C4C makes no mention of separability, although 0C49 does.
 * `Stacks.Curves.isNodalAlgebra_quotient_iff` — consequently `A/I` is a nodal `k`-algebra exactly
   when it is reduced and carries a nondegenerate quadratic relation on its cotangent space.
@@ -44,7 +44,7 @@ inside the statement, so that a caller which has already fixed those instances �
 of Tag 0C4C does, by `Ideal.Quotient.nontrivial_iff` and `IsLocalRing.of_surjective'` — can apply
 it without an instance mismatch in `maximalIdeal (A ⧸ I)`.
 
-Separability of the residue-field extension is `Algebra.IsTranscendentalSeparable` of
+Separability of the residue-field extension is `Algebra.IsSeparableExtension` of
 [Stacks 030O], not Mathlib's `Algebra.IsSeparable`; the two agree for algebraic extensions, and
 the bridge used here is the equivalence with geometric reducedness.
 
@@ -73,16 +73,22 @@ theorem isSeparable_of_surjective_algebraMap {K : Type*} [Field K] [Algebra k K]
   constructor
   intro x
   obtain ⟨a, rfl⟩ := h x
-  change (minpoly k ((algebraMap k K) a)).Separable
+  show (minpoly k ((algebraMap k K) a)).Separable
   rw [minpoly.eq_X_sub_C]
   exact Polynomial.separable_X_sub_C
 
+/-- A separable algebraic extension is separable in the sense of [Stacks 030O]. -/
+theorem isSeparableExtension_of_isSeparable {K : Type*} [Field K] [Algebra k K]
+    [Algebra.IsSeparable k K] : Algebra.IsSeparableExtension k K :=
+  ((Algebra.isSeparableExtension_tfae k K (ringExpChar k)).out 1 4).mpr
+    (Algebra.IsGeometricallyReduced.of_isSeparable k K)
+
 /-- A field extension whose structure map is surjective is separable in the sense of
 [Stacks 030O]. -/
-theorem isTranscendentalSeparable_of_surjective_algebraMap {K : Type*} [Field K] [Algebra k K]
-    (h : Function.Surjective (algebraMap k K)) : Algebra.IsTranscendentalSeparable k K :=
+theorem isSeparableExtension_of_surjective_algebraMap {K : Type*} [Field K] [Algebra k K]
+    (h : Function.Surjective (algebraMap k K)) : Algebra.IsSeparableExtension k K :=
   let := isSeparable_of_surjective_algebraMap h
-  inferInstance
+  isSeparableExtension_of_isSeparable
 
 /-! ### The residue field of a quotient of a power-series ring -/
 
@@ -118,10 +124,10 @@ theorem surjective_algebraMap_residueField_quotient (I : Ideal (MvPowerSeries (F
 /-- **The residue field of `k[[x_0, …, x_{n-1}]]/I` is separable over `k`** for every ideal
 `I ⊆ 𝔪`: it is `k` itself. This is the clause of `IsNodalAlgebra` that Tag 0C4C does not have to
 mention. -/
-theorem isTranscendentalSeparable_residueField_quotient (I : Ideal (MvPowerSeries (Fin n) k))
+theorem isSeparableExtension_residueField_quotient (I : Ideal (MvPowerSeries (Fin n) k))
     [IsLocalRing (MvPowerSeries (Fin n) k ⧸ I)] :
-    Algebra.IsTranscendentalSeparable k (ResidueField (MvPowerSeries (Fin n) k ⧸ I)) :=
-  isTranscendentalSeparable_of_surjective_algebraMap
+    Algebra.IsSeparableExtension k (ResidueField (MvPowerSeries (Fin n) k ⧸ I)) :=
+  isSeparableExtension_of_surjective_algebraMap
     (surjective_algebraMap_residueField_quotient I)
 
 /-- For a quotient of a power-series ring over `k` by an ideal inside the maximal ideal, being a
@@ -133,7 +139,7 @@ theorem isNodalAlgebra_quotient_iff (I : Ideal (MvPowerSeries (Fin n) k))
       IsReduced (MvPowerSeries (Fin n) k ⧸ I) ∧
         HasNodalQuadraticRelation (MvPowerSeries (Fin n) k ⧸ I) :=
   ⟨fun h => ⟨h.2.1, h.2.2⟩,
-    fun h => ⟨isTranscendentalSeparable_residueField_quotient I, h.1, h.2⟩⟩
+    fun h => ⟨isSeparableExtension_residueField_quotient I, h.1, h.2⟩⟩
 
 /-! ### The criterion, reduced to one equivalence -/
 
@@ -144,8 +150,8 @@ quadratic relation on its cotangent space. Then the three conditions of Tag 0C4C
 
 Everything else the criterion needs is already available: Tag 0C49
 (`Stacks.Curves.isNodalAlgebra_tfae`) exchanges reducedness for depth one, and
-`Stacks.Curves.isTranscendentalSeparable_residueField_quotient` discharges the separability clause
-of `IsNodalAlgebra`. In particular neither Tag 0C48 nor any replacement of a regular system of
+`Stacks.Curves.isSeparableExtension_residueField_quotient` discharges the separability clause of
+`IsNodalAlgebra`. In particular neither Tag 0C48 nor any replacement of a regular system of
 parameters enters: the source uses them only to reduce the defining ideal to a single equation,
 and the equivalence hypothesised here does not pass through such a reduction. -/
 theorem isNodalAlgebra_tfae_of_jacobianMinorIdeal_iff {m : ℕ}
@@ -164,9 +170,9 @@ theorem isNodalAlgebra_tfae_of_jacobianMinorIdeal_iff {m : ℕ}
           (MvPowerSeries (Fin n) k ⧸ I) = 1 ∧
         jacobianMinorIdealModulo I f (n - 1) =
           maximalIdeal (MvPowerSeries (Fin n) k ⧸ I)] := by
-  have hsep : Algebra.IsTranscendentalSeparable k
+  have hsep : Algebra.IsSeparableExtension k
       (ResidueField (MvPowerSeries (Fin n) k ⧸ I)) :=
-    isTranscendentalSeparable_residueField_quotient I
+    isSeparableExtension_residueField_quotient I
   have hnodal := isNodalAlgebra_tfae k (MvPowerSeries (Fin n) k ⧸ I)
   set P₁ := IsNodalAlgebra k (MvPowerSeries (Fin n) k ⧸ I) with hP₁
   set P₂ := IsReduced (MvPowerSeries (Fin n) k ⧸ I) ∧
@@ -176,7 +182,7 @@ theorem isNodalAlgebra_tfae_of_jacobianMinorIdeal_iff {m : ℕ}
       (maximalIdeal (MvPowerSeries (Fin n) k ⧸ I)) (MvPowerSeries (Fin n) k ⧸ I) = 1 ∧
     jacobianMinorIdealModulo I f (n - 1) =
       maximalIdeal (MvPowerSeries (Fin n) k ⧸ I) with hP₃
-  have hiff : P₁ ↔ Algebra.IsTranscendentalSeparable k
+  have hiff : P₁ ↔ Algebra.IsSeparableExtension k
         (ResidueField (MvPowerSeries (Fin n) k ⧸ I)) ∧
       Module.depth (MvPowerSeries (Fin n) k ⧸ I)
           (maximalIdeal (MvPowerSeries (Fin n) k ⧸ I)) (MvPowerSeries (Fin n) k ⧸ I) = 1 ∧
@@ -191,7 +197,7 @@ theorem isNodalAlgebra_tfae_of_jacobianMinorIdeal_iff {m : ℕ}
   have h31 : P₃ → P₁ := by
     rintro ⟨hdepth, hjac⟩
     exact hiff.2 ⟨hsep, hdepth, hkey.1 hjac⟩
-  change List.TFAE [P₁, P₂, P₃]
+  show List.TFAE [P₁, P₂, P₃]
   exact List.tfae_of_cycle
     (by simpa [List.isChain_cons_cons] using (⟨h12, h23⟩ : (P₁ → P₂) ∧ (P₂ → P₃))) h31
 

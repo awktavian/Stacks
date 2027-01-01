@@ -12,7 +12,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Stabilizer.Compo
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.SeparationAxioms
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.MonomorphismPoints
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Decent groups and groupoids over a field are separated
@@ -250,7 +249,7 @@ private theorem isClosedImmersion_fieldMorphism_of_section (C : BigFppfSite.{u})
       (iSup_affineOpens_eq_top _)]
     intro V
     have hVsize : C.Contains (V : ((BigFppfOver.toScheme C S hS).obj U).Opens).toScheme :=
-      (Scheme.size_coe_opens_le ((BigFppfOver.toScheme C S hS).obj U) V.val).trans_lt
+      (Scheme.size_coe_opens_le ((BigFppfOver.toScheme C S hS).obj U) V.1).trans_lt
         U.left.property
     let v : (Over.mk ((ObjectProperty.homMk
         (V : ((BigFppfOver.toScheme C S hS).obj U).Opens).ι :
@@ -258,7 +257,7 @@ private theorem isClosedImmersion_fieldMorphism_of_section (C : BigFppfSite.{u})
       Over.homMk (ObjectProperty.homMk
         (V : ((BigFppfOver.toScheme C S hS).obj U).Opens).ι) rfl
     have hvEt : Etale ((BigFppfOver.toScheme C S hS).map v) := by
-      change Etale (V : ((BigFppfOver.toScheme C S hS).obj U).Opens).ι
+      show Etale (V : ((BigFppfOver.toScheme C S hS).obj U).Opens).ι
       infer_instance
     have haV : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme C S hS)).presheaf (yoneda.map v ≫ a) :=
@@ -273,7 +272,7 @@ private theorem isClosedImmersion_fieldMorphism_of_section (C : BigFppfSite.{u})
     have hVaff : IsAffine ((BigFppfOver.toScheme C S hS).obj
         (Over.mk ((ObjectProperty.homMk
           (V : ((BigFppfOver.toScheme C S hS).obj U).Opens).ι :
-            C.obj hVsize ⟶ U.left) ≫ U.hom) : BigFppfOver C S hS)) := V.property
+            C.obj hVsize ⟶ U.left) ≫ U.hom) : BigFppfOver C S hS)) := V.2
     have hci := isClosedImmersion_of_isPullback_of_isAffine C S hS p hmono hqc r hr hVaff
       (yoneda.map v ≫ a) haV _ _ sqW
     have sp : IsPullback
@@ -284,9 +283,9 @@ private theorem isClosedImmersion_fieldMorphism_of_section (C : BigFppfSite.{u})
       (IsPullback.of_hasPullback (hrep.snd a) v).map (BigFppfOver.toScheme C S hS)
     let j := sp.isoIsPullback _ _
       (isPullback_morphismRestrict
-        ((BigFppfOver.toScheme C S hS).map (hrep.snd a)) V.val).flip
+        ((BigFppfOver.toScheme C S hS).map (hrep.snd a)) V.1).flip
     have hj : j.inv ≫ (BigFppfOver.toScheme C S hS).map (pullback.snd (hrep.snd a) v) =
-        (BigFppfOver.toScheme C S hS).map (hrep.snd a) ∣_ V.val := by simp [j]
+        (BigFppfOver.toScheme C S hS).map (hrep.snd a) ∣_ V.1 := by simp [j]
     have hh := MorphismProperty.RespectsIso.precomp
       (@_root_.AlgebraicGeometry.IsClosedImmersion.{u}) j.inv _ hci
     rwa [hj] at hh

@@ -52,7 +52,10 @@ attribute [local instance] Stacks.Cohomology.QuotientTowers.moduleFiltered
 
 attribute [local implicit_reducible] CategoryTheory.SingleFunctors.lift
   DerivedCategory.Plus.singleFunctors
+attribute [local implicit_reducible] DerivedCategory.Plus.Qh
 attribute [local implicit_reducible] DerivedCategory.Plus.homologyFunctor
+attribute [local implicit_reducible] HomologicalComplex.homologyFunctor
+attribute [local implicit_reducible] ComplexShape.embeddingUpNat
 attribute [local implicit_reducible] CategoryTheory.InjectiveResolution.cochainComplex
 attribute [local implicit_reducible] CategoryTheory.Functor.rightDerivedPlus
 
@@ -96,7 +99,7 @@ def IsCanonicalPowerCohomologyAction (I : Ideal A) (F : ℕᵒᵖ ⥤ ModuleShea
       (F.map (homOfLE (Nat.le_add_left n k)).op))).hom y = x →
     DirectSum.of (fun i => AssociatedGraded.piece (M := A) I i) k
         (AssociatedGraded.mk I k
-          ⟨a.val, by simpa only [AssociatedGraded.ring_power_eq] using a.property⟩) •
+          ⟨a.1, by simpa only [AssociatedGraded.ring_power_eq] using a.2⟩) •
       DirectSum.of (fun i => (cohomology p).obj (powerSheaf I i (F.obj (op i)))) n x =
     DirectSum.of (fun i => (cohomology p).obj (powerSheaf I i (F.obj (op i)))) (k + n)
       (((cohomology p).map (powerSheafSMul I k n a (F.obj (op (k + n))))).hom y)
@@ -128,13 +131,13 @@ private theorem powerSheafSMul_comp_powerSheafMap (I : Ideal A) (k n : ℕ) (a :
     ← Functor.map_comp, ← Functor.map_comp]
   congr 1
   ext U x
-  exact Subtype.ext ((f.hom.app U).hom.map_smul a.val x.val)
+  exact Subtype.ext ((f.hom.app U).hom.map_smul a.1 x.1)
 
 /-- The inclusion of the stable images takes a homogeneous element to a homogeneous one. -/
 private theorem stableImageSumι_of (I : Ideal A) (F : ℕᵒᵖ ⥤ ModuleSheaf.{u, v, w} A X) (p n : ℕ)
     (x : stableImage I F p n) :
     stableImageSumι I F p (DirectSum.of (fun i => stableImage I F p i) n x) =
-      DirectSum.of (fun i => (cohomology p).obj (powerSheaf I i (F.obj (op i)))) n x.val := by
+      DirectSum.of (fun i => (cohomology p).obj (powerSheaf I i (F.obj (op i)))) n x.1 := by
   apply DFinsupp.ext
   intro m
   rw [stableImageSumι_apply]
@@ -162,28 +165,27 @@ private theorem smul_mem_stableImage (I : Ideal A) (F : ℕᵒᵖ ⥤ ModuleShea
     (k n : ℕ) (a : ↥(I ^ k)) (x : stableImage I F p n)
     (y : (cohomology p).obj (powerSheaf I n (F.obj (op (k + n)))))
     (hy : ((cohomology p).map (powerSheafMap I n
-      (F.map (homOfLE (Nat.le_add_left n k)).op))).hom y = x.val) :
+      (F.map (homOfLE (Nat.le_add_left n k)).op))).hom y = x.1) :
     ((cohomology p).map (powerSheafSMul I k n a (F.obj (op (k + n))))).hom y ∈
       stableImage I F p (k + n) := by
   let H := cohomology.{u, v, w} (A := A) (X := X) p
   rw [mem_stableImage_iff]
   intro m hm
-  obtain ⟨z, hz⟩ := (mem_stableImage_iff I F p n
-      x.val).mp x.property m ((Nat.le_add_left n k).trans hm)
+  obtain ⟨z, hz⟩ := (mem_stableImage_iff I F p n x.1).mp x.2 m ((Nat.le_add_left n k).trans hm)
   refine ⟨(H.map (powerSheafSMul I k n a (F.obj (op m)))).hom z, ?_⟩
   set y' := (H.map (powerSheafMap I n (F.map (homOfLE hm).op))).hom z with hy'def
   have hy' : (H.map (powerSheafMap I n
-      (F.map (homOfLE (Nat.le_add_left n k)).op))).hom y' = x.val := by
+      (F.map (homOfLE (Nat.le_add_left n k)).op))).hom y' = x.1 := by
     rw [hy'def]
-    change (H.map (powerSheafMap I n (F.map (homOfLE hm).op)) ≫
+    show (H.map (powerSheafMap I n (F.map (homOfLE hm).op)) ≫
       H.map (powerSheafMap I n (F.map (homOfLE (Nat.le_add_left n k)).op))).hom z = _
     rw [← H.map_comp, ← powerSheafMap_comp, ← F.map_comp, ← hz]
     rfl
-  have hcomp := (hcanonical k n a x.val y hy).symm.trans (hcanonical k n a x.val y' hy')
+  have hcomp := (hcanonical k n a x.1 y hy).symm.trans (hcanonical k n a x.1 y' hy')
   have hval := congrArg (fun t => t (k + n)) hcomp
   simp only [DirectSum.of_eq_same] at hval
   rw [hval, hy'def]
-  change (H.map (powerSheafSMul I k n a (F.obj (op m))) ≫
+  show (H.map (powerSheafSMul I k n a (F.obj (op m))) ≫
     H.map (powerSheafMap I (k + n) (F.map (homOfLE hm).op))).hom z = _
   rw [← H.map_comp, powerSheafSMul_comp_powerSheafMap, H.map_comp]
   rfl
@@ -204,10 +206,10 @@ private theorem exists_stableImage_smul (I : Ideal A) (F : ℕᵒᵖ ⥤ ModuleS
   | of k c =>
     induction c using Quotient.inductionOn with
     | h a =>
-      let a' : ↥(I ^ k) := ⟨a.val, by simpa only [AssociatedGraded.ring_power_eq] using a.property⟩
+      let a' : ↥(I ^ k) := ⟨a.1, by simpa only [AssociatedGraded.ring_power_eq] using a.2⟩
       have hmk : (⟦a⟧ : AssociatedGraded.piece (M := A) I k) =
-          AssociatedGraded.mk I k ⟨a'.val, by
-            simpa only [AssociatedGraded.ring_power_eq] using a'.property⟩ := rfl
+          AssociatedGraded.mk I k ⟨a'.1, by
+            simpa only [AssociatedGraded.ring_power_eq] using a'.2⟩ := rfl
       rw [hmk]
       induction v using DirectSum.induction_on with
       | zero => exact ⟨0, by rw [map_zero, smul_zero]⟩
@@ -216,12 +218,11 @@ private theorem exists_stableImage_smul (I : Ideal A) (F : ℕᵒᵖ ⥤ ModuleS
         obtain ⟨v₂, h₂⟩ := hv'
         exact ⟨v₁ + v₂, by rw [map_add, h₁, h₂, map_add, smul_add]⟩
       | of n x =>
-        obtain ⟨y, hy⟩ := (mem_stableImage_iff I F p n x.val).mp x.property (k +
-            n) (Nat.le_add_left n k)
+        obtain ⟨y, hy⟩ := (mem_stableImage_iff I F p n x.1).mp x.2 (k + n) (Nat.le_add_left n k)
         refine ⟨DirectSum.of (fun i => stableImage I F p i) (k + n)
           ⟨_, smul_mem_stableImage I F p hcanonical k n a' x y hy⟩, ?_⟩
         rw [stableImageSumι_of, stableImageSumι_of]
-        exact (hcanonical k n a' x.val y hy).symm
+        exact (hcanonical k n a' x.1 y hy).symm
 
 /-- A module structure transported along an injective additive map whose image is stable
 under the action. -/
@@ -284,7 +285,7 @@ public theorem stableImagesHaveGradedACC_of_powerCohomologyGradedACC
   · intro k n a x y hy
     refine Eq.trans (stableImageSMul_ι I F p hcanonical _ _) ?_
     rw [stableImageSumι_of]
-    exact hcanonical k n a x.val y hy
+    exact hcanonical k n a x.1 y hy
   · exact isNoetherian_of_injective
       ({ toFun := fun v => stableImageSumι I F p v
          map_add' := fun v v' => map_add _ v v'

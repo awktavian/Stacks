@@ -75,7 +75,7 @@ theorem baseInverseImageRingMap_comp_comp (f : X ⟶ S) (t₂ : S ⟶ S₂) (h' 
   have e2 := adjointBaseHom_baseInverseImageRingMap_comp h' (f ≫ t₂) (inverseImageBaseRing f)
     (baseInverseImageRingMap f t₂)
   refine (key (t₂ ≫ h')).trans (Eq.trans ?_ e2.symm)
-  change _ = thickeningSharp h' ≫ (TopCat.Sheaf.pushforward CommRingCat.{u} h'.hom.base).map
+  show _ = thickeningSharp h' ≫ (TopCat.Sheaf.pushforward CommRingCat.{u} h'.hom.base).map
     (adjointBaseHom f (inverseImageBaseRing f) (t := t₂) (baseInverseImageRingMap f t₂))
   rw [key t₂]
   refine Eq.trans ?_ (congrArg (thickeningSharp h' ≫ ·) ((TopCat.Sheaf.pushforward CommRingCat.{u}
@@ -220,13 +220,13 @@ theorem baseChangeCore_ideal_baseChangeCoreHom (V : (Opens X.carrier)ᵒᵖ)
     (Q.baseChangeCore c₂ ν hν ht₂).toAlgebraExtension.ideal.app V
         ⟨(Q.baseChangeCoreHom c₂ ν hν ht₂).hom.app V y,
           kernelIdeal_le_comap _ _ _
-            (hom_of_comp_eq (Q.baseChangeCoreHom_comp_reduction c₂ ν hν ht₂)) V y.property⟩ =
+            (hom_of_comp_eq (Q.baseChangeCoreHom_comp_reduction c₂ ν hν ht₂)) V y.2⟩ =
       ν.val.app V (Q.toAlgebraExtension.ideal.app V y) :=
   (AlgebraSquareZeroExtension.ideal_toAlgebraExtensionComparison
       (Q.coreExtension_idealBijective c₂ ν hν ht₂) ht₂
       (Q.coreExtension_ideal_adjointBase c₂ ν hν ht₂) V
     ⟨_, kernelIdeal_le_comap _ _ _
-      (hom_of_comp_eq (Q.toAlgebraExtension.pushCoeffInl_comp_reduction ν)) V y.property⟩).trans
+      (hom_of_comp_eq (Q.toAlgebraExtension.pushCoeffInl_comp_reduction ν)) V y.2⟩).trans
     (Q.toAlgebraExtension.pushCoeff_ideal_pushCoeffInl ν V y)
 
 /-- The morphism of the base change is compatible with the algebra structures through `h'`. -/
@@ -339,7 +339,7 @@ theorem baseChange_ideal_baseChangeHom (V : (Opens X.carrier)ᵒᵖ)
     (Q.baseChange ht₂ c₂ h' comm ν hν).toAlgebraExtension.ideal.app V
         ⟨(Q.baseChangeHom ht₂ c₂ h' comm ν hν).hom.app V y,
           kernelIdeal_le_comap _ _ _
-            (hom_of_comp_eq (Q.baseChangeHom_comp_reduction ht₂ c₂ h' comm ν hν)) V y.property⟩ =
+            (hom_of_comp_eq (Q.baseChangeHom_comp_reduction ht₂ c₂ h' comm ν hν)) V y.2⟩ =
       ν.val.app V (Q.toAlgebraExtension.ideal.app V y) := by
   subst comm
   exact Q.baseChangeCore_ideal_baseChangeCoreHom c₂ ν hν ht₂ V y

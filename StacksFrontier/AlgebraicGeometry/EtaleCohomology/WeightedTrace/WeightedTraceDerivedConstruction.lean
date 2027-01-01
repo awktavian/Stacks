@@ -134,7 +134,7 @@ public lemma forgetFShriekModPullNatIso_hom_app (M : ModuleSheaf.{u, v, r} B Y �
         (pullbackModForgetIso.{u, v, r} B Λ f)).hom.app M = 𝟙 _ := by
   have h := map_eq_id_of_eq_id (fShriekFunctor.{u, max v r} B f)
     (pullbackModForgetIso_inv_app.{u, v, r} B Λ f M)
-  change (fShriekFunctor.{u, max v r} B f).map
+  show (fShriekFunctor.{u, max v r} B f).map
       ((pullbackModForgetIso.{u, v, r} B Λ f).inv.app M) ≫
     (fShriekModForgetIso.{u, v, r} B Λ f).inv.app ((pullbackMod.{u, v, r} B Λ f).obj M) = 𝟙 _
   erw [h, fShriekModForgetIso_inv_app]
@@ -154,11 +154,10 @@ variable (B : BigEtaleSite.{u}) (Λ : Type r) [Ring Λ] {X Y : B.Scheme} (f : X 
 under the abelian `f_! f^{-1}` of multiplication by that scalar on the abelian sheaf underlying
 `M`. -/
 public lemma sheafScalarEnd_fShriekMod_pullbackMod (M : ModuleSheaf.{u, v, r} B Y Λ) (a : Λ) :
-    (Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B Y.obj Y.property)
-        ((fShriekMod.{u, v, r} B Λ f).obj ((pullbackMod.{u, v, r} B Λ f).obj M)) a).asHom =
+    Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B Y.obj Y.property)
+        ((fShriekMod.{u, v, r} B Λ f).obj ((pullbackMod.{u, v, r} B Λ f).obj M)) a =
       (fShriekFunctor.{u, max v r} B f).map ((abPullback.{u, max v r} B f).map
-        (Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B Y.obj Y.property) M
-          a).asHom) :=
+        (Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B Y.obj Y.property) M a)) :=
   rfl
 
 include hw in
@@ -166,15 +165,14 @@ include hw in
 sheaf underlying a sheaf of `Λ`-modules `M`, multiplication by `a` on `f_! f^{-1}M` followed by
 the trace map is the trace map followed by multiplication by `a` on `M`. -/
 public theorem weightedTrace_sheafScalarEnd_comm (M : ModuleSheaf.{u, v, r} B Y Λ) (a : Λ) :
-    (Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B Y.obj Y.property)
-          ((fShriekMod.{u, v, r} B Λ f).obj ((pullbackMod.{u, v, r} B Λ f).obj M)) a).asHom ≫
+    Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B Y.obj Y.property)
+          ((fShriekMod.{u, v, r} B Λ f).obj ((pullbackMod.{u, v, r} B Λ f).obj M)) a ≫
         weightedTrace.{u, max v r} B f hw ((forgetModuleSheaf.{u, v, r} B Y Λ).obj M) =
       weightedTrace.{u, max v r} B f hw ((forgetModuleSheaf.{u, v, r} B Y Λ).obj M) ≫
-        (Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B Y.obj Y.property) M
-          a).asHom := by
+        Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B Y.obj Y.property) M a := by
   rw [sheafScalarEnd_fShriekMod_pullbackMod.{u, v, r} B Λ f M a]
   exact hasWeightedTraceStalks_naturality.{u, max v r} B f w
-    (Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B Y.obj Y.property) M a).asHom
+    (Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B Y.obj Y.property) M a)
     (weightedTrace_hasWeightedTraceStalks.{u, max v r} B f hw _)
     (weightedTrace_hasWeightedTraceStalks.{u, max v r} B f hw _)
 
@@ -208,12 +206,12 @@ public theorem weightedTraceMod_hasWeightedTraceStalksMod (M : ModuleSheaf.{u, v
   have h : forgetModTrace.{u, v, r} B Λ f (pullbackMod.{u, v, r} B Λ f)
         (pullbackModForgetIso.{u, v, r} B Λ f) M (weightedTraceMod.{u, v, r} B Λ f hw M) =
       (forgetModuleSheaf.{u, v, r} B Y Λ).map (weightedTraceMod.{u, v, r} B Λ f hw M) := by
-    change (forgetFShriekModPullNatIso.{u, v, r} B Λ f (pullbackMod.{u, v, r} B Λ f)
+    show (forgetFShriekModPullNatIso.{u, v, r} B Λ f (pullbackMod.{u, v, r} B Λ f)
         (pullbackModForgetIso.{u, v, r} B Λ f)).hom.app M ≫
       (forgetModuleSheaf.{u, v, r} B Y Λ).map (weightedTraceMod.{u, v, r} B Λ f hw M) = _
     rw [forgetFShriekModPullNatIso_hom_app.{u, v, r} B Λ f M]
     exact Category.id_comp _
-  change HasWeightedTraceStalks.{u, max v r} B f w _
+  show HasWeightedTraceStalks.{u, max v r} B f w _
     (forgetModTrace.{u, v, r} B Λ f (pullbackMod.{u, v, r} B Λ f)
       (pullbackModForgetIso.{u, v, r} B Λ f) M (weightedTraceMod.{u, v, r} B Λ f hw M))
   rw [h, forgetModuleSheaf_map_weightedTraceMod.{u, v, r} B Λ f hw M]
@@ -314,8 +312,6 @@ public lemma forgetModuleSheaf_map_fShriekBaseChangeMod_hom_app
         ((forgetModuleSheaf.{u, u + 1, u} B X Λ).obj n) :=
   rfl
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)]
-  [LocallyOfFiniteType (B.inclusion.map f')] [LocallyQuasiFinite (B.inclusion.map f')] in
 /-- The morphism of abelian sheaves underlying a component of
 `AlgebraicGeometry.SmallEtale.inverseImageSquareMod` is the corresponding component of the
 abelian comparison `AlgebraicGeometry.SmallEtale.inverseImageSquareIso`. -/
@@ -351,8 +347,6 @@ public theorem fShriekBaseChangeMod_forget (n : ModuleSheaf.{u, u + 1, u} B X Λ
   erw [h, h', fShriekModForgetIso_hom_app, pullbackModForgetIso_hom_app]
   exact comp_id_comp_id _
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)]
-  [LocallyOfFiniteType (B.inclusion.map f')] [LocallyQuasiFinite (B.inclusion.map f')] in
 /-- **The comparison of the two iterated inverse images at `Λ`-coefficients induces the abelian
 one on underlying abelian sheaves**, through the identifications of the `Λ`-linear inverse images
 with the abelian ones. -/
@@ -480,7 +474,7 @@ public theorem derivedWeightedTraceMod_spec {w : X.obj → ℤ}
               (pullbackMod.{u, u + 1, u} B Λ f) (fShriekMod.{u, u + 1, u} B Λ f)).inv ≫
             NatTrans.mapDerivedCategory
               (weightedTraceModTrans.{u, u + 1, u} B Λ f hw) ≫
-            (Functor.mapDerivedCategoryIdIso _).hom) ∧
+            Functor.mapDerivedCategoryIdIso.hom) ∧
       (∀ M : ModuleSheaf.{u, u + 1, u} B Y Λ,
           (weightedTraceModTrans.{u, u + 1, u} B Λ f hw).app M =
             weightedTraceMod.{u, u + 1, u} B Λ f hw M) ∧

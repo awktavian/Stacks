@@ -67,7 +67,7 @@ private theorem Scheme.top_le_pullback_fst_preimage_preimage {X Z T : Scheme.{u}
     (g : Z ⟶ T) {U : T.Opens} (h : Set.range g ⊆ U) :
     (⊤ : (pullback f g).Opens) ≤ pullback.fst f g ⁻¹ᵁ f ⁻¹ᵁ U := by
   intro y _
-  change f (pullback.fst f g y) ∈ U
+  show f (pullback.fst f g y) ∈ U
   rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply]
   exact h (Set.mem_range_self _)
 
@@ -173,15 +173,15 @@ theorem exists_etale_isClopen_extension_of_isProper {X T : Scheme.{u}} (ψ : X �
     have hker : RingHom.ker (χ.comp (Algebra.TensorProduct.includeLeftRingHom (R := R))) = p' := by
       ext s
       rw [RingHom.mem_ker, ← not_iff_not, ← ne_eq]
-      change χ (s ⊗ₜ 1) ≠ 0 ↔ s ∉ p'
+      show χ (s ⊗ₜ 1) ≠ 0 ↔ s ∉ p'
       rw [hχeval, hΘ, map_one, mul_one]
-      change z ∈ P.basicOpen ((pullback.snd ψ τ).app ⊤ |>.hom
+      show z ∈ P.basicOpen ((pullback.snd ψ τ).app ⊤ |>.hom
         ((Scheme.ΓSpecIso (CommRingCat.of R')).inv.hom s)) ↔ _
       rw [← Scheme.Hom.preimage_basicOpen, Scheme.Hom.mem_preimage, hz, basicOpen_eq_of_affine]
       exact PrimeSpectrum.mem_basicOpen s v'
-    change z ∈ P.basicOpen (Θ ε) ↔ _
+    show z ∈ P.basicOpen (Θ ε) ↔ _
     rw [← hχeval, hdet χ hker, ← not_iff_not, ← ne_eq, hχeval, hΘ, map_one, one_mul]
-    change z ∈ P.basicOpen ((μ.app ⊤).hom (a - 1)) ↔ _
+    show z ∈ P.basicOpen ((μ.app ⊤).hom (a - 1)) ↔ _
     have hfz : ψ (pullback.fst ψ τ z) = v := by
       rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply, hz, hτv]
     obtain ⟨c, hc⟩ : pullback.fst ψ τ z ∈ Set.range (ψ.fiberι v) := by

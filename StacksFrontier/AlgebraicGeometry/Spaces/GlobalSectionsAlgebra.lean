@@ -117,7 +117,7 @@ theorem of_isArtinianRing_of_forall_isIdempotentElem (R : Type*) [CommRing R] [N
   have : p.IsPrime := hp.isPrime
   refine IsLocalRing.of_unique_max_ideal ⟨p, hp, fun q hq => ?_⟩
   by_contra hne
-  obtain ⟨e, hnotp, he, hother⟩ := IsArtinianRing.exists_notMem_forall_mem_of_ne p
+  obtain ⟨e, hnotp, he, hother⟩ := IsArtinianRing.exists_not_mem_forall_mem_of_ne p
   rcases h e he with hzero | hone
   · exact hnotp (hzero ▸ p.zero_mem)
   · exact hq.ne_top (q.eq_top_iff_one.mpr (hone ▸ hother q hq.isPrime hne))
@@ -164,13 +164,13 @@ theorem bijective_pi_sectionsPrecomp {C : Type*} [Category C] (F : Cᵒᵖ ⥤ T
     · intro U W g
       apply (hbij W.unop).injective
       funext i
-      change F.map (v W.unop i).op (F.map g (t U)) = _
+      show F.map (v W.unop i).op (F.map g (t U)) = _
       rw [← types_comp_apply, ← F.map_comp]
       exact (hn i (hV W.unop i) (v W.unop i ≫ g.unop)).trans (ht W.unop i).symm
     · funext i
       apply Subtype.ext
       funext U
-      change t (op U.unop.obj) = _
+      show t (op U.unop.obj) = _
       simpa using hn i U.unop.property (𝟙 U.unop.obj)
 
 end CategoryTheory.Functor
@@ -231,14 +231,14 @@ theorem isIdempotentElem_eq_of_basicOpen (Y : Scheme.{u}) (e : Γ(Y, ⊤))
     ((∀ x : Y, x ∈ Y.basicOpen e) → e = 1) ∧ ((∀ x : Y, x ∉ Y.basicOpen e) → e = 0) := by
   constructor
   · intro h
-    apply TopCat.Presheaf.section_ext ⟨Y.presheaf, Y.sheaf.property⟩
+    apply TopCat.Presheaf.section_ext ⟨Y.presheaf, Y.sheaf.2⟩
     intro x hx
     rw [map_one]
     exact (IsIdempotentElem.iff_eq_one_of_isUnit
       ((Y.mem_basicOpen_top e x).mp (h x))).mp
       (he.map (Y.presheaf.germ ⊤ x hx).hom)
   · intro h
-    apply TopCat.Presheaf.section_ext ⟨Y.presheaf, Y.sheaf.property⟩
+    apply TopCat.Presheaf.section_ext ⟨Y.presheaf, Y.sheaf.2⟩
     intro x hx
     rw [map_zero]
     exact (IsLocalRing.isIdempotentElem_eq_zero_or_one
@@ -334,22 +334,22 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- An étale chart of `F` restricted to an open subscheme of its source. -/
 noncomputable def chartOpenRestriction (U : SmallEtale B S hS F)
-    (V : ((BigFppfOver.toScheme B S hS).obj U.obj.left).Opens) : SmallEtale B S hS F := by
+    (V : ((BigFppfOver.toScheme B S hS).obj U.1.left).Opens) : SmallEtale B S hS F := by
   let hV : B.Contains V.toScheme :=
-    Scheme.size_lt_of_isOpenImmersion V.ι U.obj.left.left.property
-  let i : B.obj hV ⟶ U.obj.left.left :=
-    B.inclusion.preimage (X := B.obj hV) (Y := U.obj.left.left) V.ι
-  let W : BigFppfOver B S hS := Over.mk (i ≫ U.obj.left.hom)
-  let g : W ⟶ U.obj.left := Over.homMk i (by simp [W])
-  refine ⟨CostructuredArrow.mk (yoneda.map g ≫ U.obj.hom), ?_⟩
-  refine etale_comp_of_scheme B S hS g U.obj.hom ?_ U.property
+    Scheme.size_lt_of_isOpenImmersion V.ι U.1.left.left.property
+  let i : B.obj hV ⟶ U.1.left.left :=
+    B.inclusion.preimage (X := B.obj hV) (Y := U.1.left.left) V.ι
+  let W : BigFppfOver B S hS := Over.mk (i ≫ U.1.left.hom)
+  let g : W ⟶ U.1.left := Over.homMk i (by simp [W])
+  refine ⟨CostructuredArrow.mk (yoneda.map g ≫ U.1.hom), ?_⟩
+  refine etale_comp_of_scheme B S hS g U.1.hom ?_ U.2
   have hgi : (BigFppfOver.toScheme B S hS).map g = V.ι := B.inclusion.map_preimage _
   rw [hgi]
   infer_instance
 
 /-- The inclusion of a chart restricted to an open subscheme into the chart. -/
 noncomputable def chartOpenRestrictionHom (U : SmallEtale B S hS F)
-    (V : ((BigFppfOver.toScheme B S hS).obj U.obj.left).Opens) :
+    (V : ((BigFppfOver.toScheme B S hS).obj U.1.left).Opens) :
     chartOpenRestriction B S hS F U V ⟶ U :=
   ObjectProperty.homMk (CostructuredArrow.homMk
     (Over.homMk (B.inclusion.preimage V.ι)) (by rfl))
@@ -357,7 +357,7 @@ noncomputable def chartOpenRestrictionHom (U : SmallEtale B S hS F)
 /-- The morphism of schemes underlying `AlgebraicGeometry.Space.chartOpenRestrictionHom` is
 the inclusion of the open subscheme. -/
 theorem chartOpenRestrictionHom_toScheme (U : SmallEtale B S hS F)
-    (V : ((BigFppfOver.toScheme B S hS).obj U.obj.left).Opens) :
+    (V : ((BigFppfOver.toScheme B S hS).obj U.1.left).Opens) :
     (SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).map
       (chartOpenRestrictionHom B S hS F U V) = V.ι :=
   B.inclusion.map_preimage _
@@ -376,7 +376,7 @@ theorem pointsMap_chart_hom {U W : SmallEtale B S hS F} (g : W ⟶ U)
 /-- A morphism of étale charts whose image lies in an open subscheme of the target factors
 through the restriction of the target to that subscheme. -/
 theorem chartOpenRestriction_fac {U W : SmallEtale B S hS F}
-    (V : ((BigFppfOver.toScheme B S hS).obj U.obj.left).Opens) (g : W ⟶ U)
+    (V : ((BigFppfOver.toScheme B S hS).obj U.1.left).Opens) (g : W ⟶ U)
     (hg : Set.range ((BigFppfOver.toScheme B S hS).map g.hom.left) ⊆ (V : Set _)) :
     ∃ l : W ⟶ chartOpenRestriction B S hS F U V,
       l ≫ chartOpenRestrictionHom B S hS F U V = g := by
@@ -396,13 +396,13 @@ theorem chartOpenRestriction_fac {U W : SmallEtale B S hS F}
     rw [h1, h2]
     exact hl
   let lO : W.obj.left ⟶ W'.obj.left := Over.homMk lB (by
-    change lB ≫ (vB ≫ U.obj.left.hom) = W.obj.left.hom
+    show lB ≫ (vB ≫ U.obj.left.hom) = W.obj.left.hom
     rw [← Category.assoc, hlB]
     exact g.hom.left.w)
   have hlO : lO ≫ (chartOpenRestrictionHom B S hS F U V).hom.left = g.hom.left :=
     Over.OverMorphism.ext hlB
   refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk lO (by
-    change yoneda.map lO ≫ (yoneda.map _ ≫ U.obj.hom) = W.obj.hom
+    show yoneda.map lO ≫ (yoneda.map _ ≫ U.obj.hom) = W.obj.hom
     have hh := congrArg (fun t => yoneda.map t ≫ U.obj.hom) hlO
     exact hh.trans (by simp))), ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ hlO)⟩
 
@@ -497,14 +497,14 @@ def connectedComponentCarrier (c : ConnectedComponents (points B S hS F)) :
 theorem isConnected_connectedComponentCarrier (c : ConnectedComponents (points B S hS F)) :
     IsConnected (connectedComponentCarrier B S hS F c) := by
   obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe c
-  change IsConnected (ConnectedComponents.mk ⁻¹' {ConnectedComponents.mk x})
+  show IsConnected (ConnectedComponents.mk ⁻¹' {ConnectedComponents.mk x})
   rw [connectedComponents_preimage_singleton]
   exact isConnected_connectedComponent
 
 /-- Étale charts whose entire image on points lies in a specified connected component. -/
 def componentChartProperty (c : ConnectedComponents (points B S hS F)) :
     ObjectProperty (SmallEtale B S hS F) :=
-  fun U => Set.range (pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom) ⊆
+  fun U => Set.range (pointsMap B S hS (yoneda.obj U.1.left) U.1.hom) ⊆
     connectedComponentCarrier B S hS F c
 
 /-- The full subcategory of the small étale site cut out by the charts lying in one
@@ -559,7 +559,7 @@ private theorem componentChartProperty_chartOpenRestriction (U : SmallEtale B S 
     rw [← pointsMap_chart_hom B S hS F (chartOpenRestrictionHom B S hS F U V)]
     apply (hV (p.map B S hS _ (yoneda.map (chartOpenRestrictionHom B S hS F U V).hom.left))).mpr
     rw [schemePoint_map_yoneda]
-    change ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).map
+    show ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).map
       (chartOpenRestrictionHom B S hS F U V)) _ ∈ V
     rw [chartOpenRestrictionHom_toScheme]
     exact (schemePoint B S hS (chartOpenRestriction B S hS F U V).obj.left p).property
@@ -599,7 +599,7 @@ theorem bijective_globalFunctionsRestriction_of_cover
   · intro U
     have h := Scheme.bijective_pi_appTop_of_disjoint_cover
       ((BigFppfOver.toScheme B S hS).obj U.obj.left) (V U) (hd U) (hc U)
-    change Function.Bijective
+    show Function.Bijective
       (fun s : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤) => fun c =>
         ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).map (v U c)).appTop s)
     simp only [v, chartOpenRestrictionHom_toScheme]
@@ -731,7 +731,7 @@ theorem isOpen_connectedComponentCarrier
     (c : ConnectedComponents (points B S hS F)) :
     IsOpen (connectedComponentCarrier B S hS F c) := by
   obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe c
-  change IsOpen (ConnectedComponents.mk ⁻¹' {ConnectedComponents.mk x})
+  show IsOpen (ConnectedComponents.mk ⁻¹' {ConnectedComponents.mk x})
   rw [connectedComponents_preimage_singleton]
   exact (TopologicalSpace.isClopen_connectedComponent_of_finite_connectedComponents x).2
 
@@ -871,7 +871,7 @@ theorem nonempty_componentwiseArtinianFactorization
     refine IsLocalRing.of_isArtinianRing_of_forall_isIdempotentElem _ fun e he => ?_
     let t : ∀ d, componentFunctions B (Spec (.of k)) hS X d := Pi.single c e
     have ht : IsIdempotentElem t := by
-      change t * t = t
+      show t * t = t
       funext d
       by_cases h : d = c
       · subst d

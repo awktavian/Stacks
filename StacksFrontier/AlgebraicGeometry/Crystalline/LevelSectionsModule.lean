@@ -76,13 +76,6 @@ section rings to be `D/(p)^{N + e}`, and it remains a carried field of
 * [Stacks Project, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public section
 
 open CategoryTheory Opposite AlgebraicGeometry
@@ -102,8 +95,8 @@ instance instSMulLevelSectionsLimit (F : QuasiCoherentCrystal S) :
     SMul ↥(levelRingLimit S T) ↥(levelSectionsLimit S T F) where
   smul a s := ⟨a.val • s.val, fun {e e'} h ↦ by
     change F.obj.val.map (T.map h).op (a.val e' • s.val e') = a.val e • s.val e
-    rw [PresheafOfModules.map_smul, s.property h]
-    exact congrArg (· • s.val e) (a.property h)⟩
+    rw [PresheafOfModules.map_smul, s.2 h]
+    exact congrArg (· • s.val e) (a.2 h)⟩
 
 /-- The action of the limit ring on the limit of the level sections is computed level by level. -/
 @[simp] theorem levelSectionsLimit_smul_val {F : QuasiCoherentCrystal S}
@@ -135,7 +128,7 @@ def levelSectionsLimitMap {F G : QuasiCoherentCrystal S} (psi : F ⟶ G) :
           (op (T.obj e'))).hom (s.val e')) =
       (PresheafOfModules.Hom.app ((quasiCoherentCrystalι S).map psi).val
         (op (T.obj e))).hom (s.val e)
-    conv_rhs => rw [← s.property h]
+    conv_rhs => rw [← s.2 h]
     exact (PresheafOfModules.naturality_apply ((quasiCoherentCrystalι S).map psi).val
       (T.map h).op (s.val e')).symm⟩
   map_add' s t := Subtype.ext (funext fun e ↦ map_add _ _ _)
@@ -264,7 +257,7 @@ theorem exists_levelSectionsLimit_val_eq
     ∃ m : ↥(levelSectionsLimit S T F), m.val e₀ = s := by
   refine ⟨⟨fun e ↦ F.obj.val.map (T.map (homOfLE (Nat.le_add_left e e₀))).op
     (levelTowerLift hstep e₀ s e), fun {e e'} h ↦ ?_⟩, ?_⟩
-  · change F.obj.val.map (T.map h).op
+  · show F.obj.val.map (T.map h).op
         (F.obj.val.map (T.map (homOfLE (Nat.le_add_left e' e₀))).op
           (levelTowerLift hstep e₀ s e')) = _
     rw [levelRestrict_comp]
@@ -272,7 +265,7 @@ theorem exists_levelSectionsLimit_val_eq
     rw [show h ≫ homOfLE (Nat.le_add_left e' e₀) =
       homOfLE (Nat.le_add_left e e₀) ≫ homOfLE (Nat.add_le_add_left hle e₀) from rfl,
       ← levelRestrict_comp, levelTowerLift_restrict hstep e₀ s hle]
-  · change F.obj.val.map (T.map (homOfLE (Nat.le_add_left e₀ e₀))).op
+  · show F.obj.val.map (T.map (homOfLE (Nat.le_add_left e₀ e₀))).op
         (levelTowerLift hstep e₀ s e₀) = s
     rw [levelTowerLift_restrict hstep e₀ s (Nat.zero_le e₀), levelTowerLift_zero]
 

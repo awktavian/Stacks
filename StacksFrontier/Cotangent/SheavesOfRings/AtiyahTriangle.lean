@@ -90,14 +90,14 @@ bounded-above case of Tag 09D2,
 **The hypotheses on the site.** `C` is small and its morphisms, the sections of the sheaves of
 rings and the sections of the modules all lie in one universe `u`; that is forced by
 `Stacks.Cohomology.derivedCoefficientChange`, which the `base` factor of Tag 09D3 rests on, and
-which is stated at `AlgebraicGeometry.RingedSite.{u, u, u}` because the derived pullback of ringed
+which is stated at `AlgebraicGeometry.RingedTopos.{u, u, u}` because the derived pullback of ringed
 topoi is. Smallness of `C` is the source's own — a Stacks site has a set of objects — but the
 identification of the universe of the sections with the universe of `C` is not a hypothesis of
 Section 92.19, which lets `𝒜`, `ℬ` and `ℱ` be arbitrary sheaves with no size relation to `C`. The
 colimit-side constructions of Tag 08PS (`Stacks.CategoryHomology.totalDerivedColimit`,
 `Stacks.CategoryHomology.diagramsEnoughProjectives` and
 `Stacks.ChaoticSite.totalDerivedColimitEquivalenceIso`) carry no `[SmallCategory C]`; lifting the
-single universe means restating `derivedCoefficientChange` at `RingedSite.{v, u, w}`.
+single universe means restating `derivedCoefficientChange` at `RingedTopos.{u, v, w}`.
 
 The sheaves of rings are `CommRingCat`-valued. The remaining instance arguments are cocontinuity of
 `π` and the covering-pullback clause `Stacks.Sites.PreservesCoveringPullbacks` for `π`; continuity
@@ -123,13 +123,6 @@ site", transcribed.
 * [Stacks Project, Tag 00VH](https://stacks.math.columbia.edu/tag/00VH), the definition of a site,
   whose axiom (3) is what `PreservesCoveringPullbacks` transcribes.
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance] Stacks.SimplicialModules.derivedBaseChangeToProjectionRing_commShift
-attribute [local instance] Stacks.SimplicialModules.derivedBaseChangeToProjectionRing_isTriangulated
 
 @[expose] public noncomputable section
 
@@ -218,8 +211,6 @@ abbrev simplicialCoefficients (F : SheafOfModules.{u} (targetRing J (B := B))) :
 
 /-! ### The short exact sequence of simplicial `P_•`-modules -/
 
-omit [Stacks.Sites.PreservesCoveringPullbacks
-    (Stacks.SimplicialModules.projectionTopology C J) (projection C)] in
 /-- The inclusion `Ω_{𝒫/π^{-1}𝒜} ⊗_𝒫 ℱ ⟶ P¹_{𝒫/π^{-1}𝒜}(ℱ)` followed by the projection
 `P¹_{𝒫/π^{-1}𝒜}(ℱ) ⟶ ℱ` vanishes. -/
 theorem simplicialPrincipalParts_inclusion_comp_projection
@@ -234,8 +225,6 @@ def simplicialPrincipalPartsShortComplex (F : SheafOfModules.{u} (targetRing J (
     ShortComplex (moduleSheaves.{u, u, u, u} (simplicialResolution J f)) :=
   ShortComplex.mk _ _ (simplicialPrincipalParts_inclusion_comp_projection J f F)
 
-omit [Stacks.Sites.PreservesCoveringPullbacks
-    (Stacks.SimplicialModules.projectionTopology C J) (projection C)] in
 /-- **Stacks 09DG, as a sequence of simplicial `P_•`-modules.** The sequence of first principal
 parts of the standard resolution is short exact on `Δ × C`; restricted to the fibre over a
 simplicial degree `n` it is the sequence of Tag 09DG for the ring map `𝒜 ⟶ P_n`. -/
@@ -258,17 +247,12 @@ def resolutionLowerShriek :
     Stacks.SimplicialModules.derivedProjectionLowerShriek C J (targetRing J (B := B))
 
 /-- `Lπ_!` commutes with the shift. -/
-@[instance_reducible]
-def resolutionLowerShriek_commShift : (resolutionLowerShriek J f).CommShift ℤ := by
+instance resolutionLowerShriek_commShift : (resolutionLowerShriek J f).CommShift ℤ := by
   unfold resolutionLowerShriek; infer_instance
-
-attribute [local instance] CategoryTheory.Sheaf.resolutionLowerShriek_commShift
 
 /-- `Lπ_!` is a triangulated functor. -/
-theorem resolutionLowerShriek_isTriangulated : (resolutionLowerShriek J f).IsTriangulated := by
+instance resolutionLowerShriek_isTriangulated : (resolutionLowerShriek J f).IsTriangulated := by
   unfold resolutionLowerShriek; infer_instance
-
-attribute [local instance] CategoryTheory.Sheaf.resolutionLowerShriek_isTriangulated
 
 /-- The **Atiyah triangle** of a sheaf of `ℬ`-modules: the image under `Lπ_!` of the triangle of
 the short exact sequence of principal parts. -/
@@ -283,24 +267,18 @@ theorem resolutionAtiyahTriangle_distinguished (F : SheafOfModules.{u} (targetRi
   (resolutionLowerShriek J f).map_distinguished _
     (simplicialPrincipalPartsShortComplex_shortExact J f F).singleTriangle_distinguished
 
-omit [Stacks.Sites.PreservesCoveringPullbacks
-    (Stacks.SimplicialModules.projectionTopology C J) (projection C)] in
 /-- The sections of the coefficient module over `(n, U)` are the sections of `ℱ` over `U`. -/
 theorem simplicialCoefficients_sections (F : SheafOfModules.{u} (targetRing J (B := B)))
     (n : SimplexCategory) (U : Cᵒᵖ) :
     ((simplicialCoefficients J f F).val.obj (Opposite.op (n, U.unop)) : Type u) =
       (F.val.obj U : Type u) := rfl
 
-omit [Stacks.Sites.PreservesCoveringPullbacks
-    (Stacks.SimplicialModules.projectionTopology C J) (projection C)] in
 /-- The third term of the sequence of principal parts is the coefficient module, sectionwise. -/
 theorem simplicialPrincipalPartsShortComplex_X₃_sections
     (F : SheafOfModules.{u} (targetRing J (B := B))) (n : SimplexCategory) (U : Cᵒᵖ) :
     ((simplicialPrincipalPartsShortComplex J f F).X₃.val.obj (Opposite.op (n, U.unop)) :
       Type u) = (F.val.obj U : Type u) := rfl
 
-omit [Stacks.Sites.PreservesCoveringPullbacks
-    (Stacks.SimplicialModules.projectionTopology C J) (projection C)] in
 /-- The first term of the sequence of principal parts is the sheaf of relative differentials of `𝒫`
 over `π^{-1}𝒜` on `Δ × C`, tensored with the coefficient module. -/
 theorem simplicialPrincipalPartsShortComplex_X₁ (F : SheafOfModules.{u} (targetRing J (B := B))) :

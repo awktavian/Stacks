@@ -124,26 +124,6 @@ universe u v w
 
 namespace AlgebraicGeometry.Space
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullbacks_presheaf_targetIdentities
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
-local instance (priority := high) hasPullback_presheaf_targetIdentities
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  (hasPullbacks_presheaf_targetIdentities B S hS).has_limit _
-
-/-- Products of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasLimitsOfShape_discrete_presheaf_targetIdentities
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (J : Type) :
-    HasLimitsOfShape (Discrete J) ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
-
 /-! ### Cartesian squares, preimages of subfunctors and base change of a pair -/
 
 /-- A subfunctor which is cartesian over another one along a morphism is its preimage. -/
@@ -578,8 +558,8 @@ private theorem isPairBaseChange_targetClassify (F : FinitePartUniversalOpen G)
       F.targetPair
       ((AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS G.source).sections V
         (F.targetClassify.app (op V) (yonedaEquiv h))) := by
-  have spec := (finiteOpenSubspaceEquiv C S hS G.source F.arrows).property F.targetClassify V h
-  rwa [show (finiteOpenSubspaceEquiv C S hS G.source F.arrows).val F.targetClassify =
+  have spec := (finiteOpenSubspaceEquiv C S hS G.source F.arrows).2 F.targetClassify V h
+  rwa [show (finiteOpenSubspaceEquiv C S hS G.source F.arrows).1 F.targetClassify =
     F.targetPair from Equiv.apply_symm_apply _ _] at spec
 
 /-- The pair which the inclusion of the object space names at a morphism out of a scheme of the
@@ -591,7 +571,7 @@ private theorem isPairBaseChange_objectsInclusion (F : FinitePartUniversalOpen G
       F.universalOpen
       ((AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS G.source).sections V
         (F.objectsInclusion.app (op V) (yonedaEquiv m))) := by
-  have spec := (finiteOpenSubspaceEquiv C S hS G.source F.objects).property F.objectsInclusion V m
+  have spec := (finiteOpenSubspaceEquiv C S hS G.source F.objects).2 F.objectsInclusion V m
   rwa [F.objectsInclusion_spec] at spec
 
 /-! ### The target of a composite -/
@@ -660,7 +640,7 @@ public theorem comp_hom_comp_targetClassify (F : FinitePartUniversalOpen G) :
           ((AlgebraicGeometry.AlgebraicSpaces.fiberProduct C S hS
             F.source F.target).obj.map w.op p)) := by
     intro m V' w
-    change F.arrowMap.hom.app V' (F.arrows.obj.map w.op (m.app V p)) = _
+    show F.arrowMap.hom.app V' (F.arrows.obj.map w.op (m.app V p)) = _
     exact congrArg (fun z => F.arrowMap.hom.app V' z)
       (NatTrans.naturality_apply m w.op p).symm
   have harr : yonedaEquiv.symm (F.comp.hom.app V p) ≫ F.arrowMap.hom =
@@ -672,7 +652,7 @@ public theorem comp_hom_comp_targetClassify (F : FinitePartUniversalOpen G) :
         G.target.hom.app V'
           ((yonedaEquiv.symm (F.compSnd.app V p) ≫ F.arrowMap.hom).app V' w) :=
       congrArg (fun z => z.app V' w) harrc
-    change (yonedaEquiv.symm (F.comp.hom.app V p) ≫ F.arrowMap.hom).app V' w =
+    show (yonedaEquiv.symm (F.comp.hom.app V p) ≫ F.arrowMap.hom).app V' w =
       (composeMor G (yonedaEquiv.symm (F.compFst.app V p) ≫ F.arrowMap.hom)
         (yonedaEquiv.symm (F.compSnd.app V p) ≫ F.arrowMap.hom) harrc).app V' w
     refine ((hnat F.comp.hom V' w).trans ?_).trans
@@ -691,12 +671,9 @@ public theorem comp_hom_comp_targetClassify (F : FinitePartUniversalOpen G) :
 monomorphism, being an isomorphism followed by the inclusion of a subfunctor. -/
 public theorem mono_objectsInclusion (F : FinitePartUniversalOpen G) :
     Mono F.objectsInclusion := by
-  change Mono (F.objectsEquiv.hom ≫
+  show Mono (F.objectsEquiv.hom ≫
     (finitePartWithSection C S hS G.source F.unit F.unit_source).toSubfunctor.ι)
-  have h₁ : Mono F.objectsEquiv.hom := IsIso.mono_of_iso _
-  have h₂ : Mono (finitePartWithSection C S hS G.source F.unit F.unit_source).toSubfunctor.ι :=
-    inferInstance
-  exact mono_comp _ _
+  infer_instance
 
 /-- Two morphisms into the object space of the finite part which name the same sections of the
 finite part presheaf are equal. -/
@@ -782,11 +759,11 @@ its target morphism as well as of its source morphism. -/
 public theorem unitMap_comp_target (F : FinitePartUniversalOpen G) :
     F.unitMap ≫ F.target = 𝟙 F.objects := by
   apply ObjectProperty.hom_ext
-  change F.unitMap.hom ≫ F.target.hom = 𝟙 F.objects.obj
+  show F.unitMap.hom ≫ F.target.hom = 𝟙 F.objects.obj
   refine F.objects_hom_ext _ _ ?_
   rw [Category.assoc, F.target_comp_objectsInclusion, Category.id_comp]
   ext V x
-  change F.targetClassify.app V (F.unitMap.hom.app V x) = F.objectsInclusion.app V x
+  show F.targetClassify.app V (F.unitMap.hom.app V x) = F.objectsInclusion.app V x
   have key := F.targetClassify_unitMap_app V.unop (yonedaEquiv.symm x)
   rwa [yonedaEquiv_symm_naturality_right, Equiv.apply_symm_apply,
     Equiv.apply_symm_apply] at key

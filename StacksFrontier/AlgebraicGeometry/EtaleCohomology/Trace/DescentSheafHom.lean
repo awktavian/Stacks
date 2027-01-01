@@ -35,12 +35,12 @@ omit [NeZero n] in
 lemma dualRepHom_act (h : H) (y : N) (φ : DualRep (restrictRep (A := ZMod n) ρ)) :
     dualRepHom (restrictRep (A := ZMod n) ρ) (ρ h y) φ =
       dualRepHom (restrictRep (A := ZMod n) ρ) y φ * single h⁻¹ 1 := by
-  change ∑ g : H, single g (DualRep.equiv _ φ (ρ g (ρ h y))) =
+  show ∑ g : H, single g (DualRep.equiv _ φ (ρ g (ρ h y))) =
     (∑ g : H, single g (DualRep.equiv _ φ (ρ g y))) * single h⁻¹ 1
   rw [sum_mul]
   simp only [single_mul_single, mul_one]
   refine Fintype.sum_equiv (Equiv.mulRight h) _ _ fun g => ?_
-  simp [← mul_apply_eq_comp, ← map_mul]
+  simp [← Module.End.mul_apply, ← map_mul]
 
 variable {U : Scheme.{u}} (G : EtaleGaloisCovering U H)
 
@@ -51,17 +51,17 @@ local notation "R" => MonoidAlgebra (ZMod n) H
 def homSection {W : U.Etale} (t : G.equivariantMaps Λ N ρ W)
     (φ : DualRep (restrictRep (A := ZMod n) ρ)) :
     G.equivariantMaps R (ULift.{u + 1} R) (rightRegularRepULift.{u} (ZMod n) H) W :=
-  ⟨t.val.map fun y => ULift.up (dualRepHom (restrictRep (A := ZMod n) ρ) y φ), fun h z => by
-    change ULift.up (dualRepHom _ (t.val ((G.pullbackAct W h).base z)) φ) =
-      ULift.up (dualRepHom _ (t.val z) φ * single h⁻¹ 1)
-    rw [t.property h z, dualRepHom_act]⟩
+  ⟨t.1.map fun y => ULift.up (dualRepHom (restrictRep (A := ZMod n) ρ) y φ), fun h z => by
+    change ULift.up (dualRepHom _ (t.1 ((G.pullbackAct W h).base z)) φ) =
+      ULift.up (dualRepHom _ (t.1 z) φ * single h⁻¹ 1)
+    rw [t.2 h z, dualRepHom_act]⟩
 
 omit [NeZero n] in
 /-- The value of `G.homSection ρ t φ` at `z` is `ψ_{t(z)}(φ)`. -/
 @[simp]
 lemma homSection_apply {W : U.Etale} (t : G.equivariantMaps Λ N ρ W)
     (φ : DualRep (restrictRep (A := ZMod n) ρ)) (z : G.fiberProd W) :
-    (G.homSection ρ t φ).val z = ULift.up (dualRepHom (restrictRep (A := ZMod n) ρ) (t.val z) φ) :=
+    (G.homSection ρ t φ).1 z = ULift.up (dualRepHom (restrictRep (A := ZMod n) ρ) (t.1 z) φ) :=
   rfl
 
 /-- `φ ↦ (z ↦ ψ_{t(z)}(φ))`, an `A[H]`-linear map `N^∨ → D(A[H])(W)`. -/
@@ -71,13 +71,12 @@ def homSectionHom {W : U.Etale} (t : G.equivariantMaps Λ N ρ W) :
         (G.equivariantMaps R (ULift.{u + 1} R) (rightRegularRepULift.{u} (ZMod n) H) W) :=
   ModuleCat.ofHom
     { toFun := G.homSection ρ t
-      map_add' := fun φ φ' => Subtype.ext (LocallyConstant.ext fun z => ULift.ext (by
-        change dualRepHom _ (t.val z) (φ +
-            φ') = dualRepHom _ (t.val z) φ + dualRepHom _ (t.val z) φ'
+      map_add' := fun φ φ' => Subtype.ext (LocallyConstant.ext fun z => ULift.ext _ _ (by
+        change dualRepHom _ (t.1 z) (φ + φ') = dualRepHom _ (t.1 z) φ + dualRepHom _ (t.1 z) φ'
         exact map_add _ _ _))
-      map_smul' := fun r φ => Subtype.ext (LocallyConstant.ext fun z => ULift.ext (by
-        change dualRepHom _ (t.val z) (r • φ) = r * dualRepHom _ (t.val z) φ
-        exact (dualRepHom _ (t.val z)).map_smul r φ)) }
+      map_smul' := fun r φ => Subtype.ext (LocallyConstant.ext fun z => ULift.ext _ _ (by
+        change dualRepHom _ (t.1 z) (r • φ) = r * dualRepHom _ (t.1 z) φ
+        exact (dualRepHom _ (t.1 z)).map_smul r φ)) }
 
 /-- `t ↦ (φ ↦ (z ↦ ψ_{t(z)}(φ)))`, the comparison `D(N)(W) → Hom_{A[H]}(N^∨, D(A[H])(W))`. -/
 def homSectionLinear (W : U.Etale) :
@@ -88,15 +87,15 @@ def homSectionLinear (W : U.Etale) :
             (rightRegularRepULift.{u} (ZMod n) H) W)) where
   toFun t := G.homSectionHom ρ t
   map_add' t t' := ModuleCat.hom_ext (LinearMap.ext fun φ =>
-    Subtype.ext (LocallyConstant.ext fun z => ULift.ext (by
-      change ∑ g : H, single g (DualRep.equiv _ φ ((ρ g) (t.val z + t'.val z))) =
-        ∑ g : H, single g (DualRep.equiv _ φ ((ρ g) (t.val z))) +
-          ∑ g : H, single g (DualRep.equiv _ φ ((ρ g) (t'.val z)))
+    Subtype.ext (LocallyConstant.ext fun z => ULift.ext _ _ (by
+      change ∑ g : H, single g (DualRep.equiv _ φ ((ρ g) (t.1 z + t'.1 z))) =
+        ∑ g : H, single g (DualRep.equiv _ φ ((ρ g) (t.1 z))) +
+          ∑ g : H, single g (DualRep.equiv _ φ ((ρ g) (t'.1 z)))
       simp only [map_add, single_add, sum_add_distrib])))
   map_smul' l t := ModuleCat.hom_ext (LinearMap.ext fun φ =>
-    Subtype.ext (LocallyConstant.ext fun z => ULift.ext (by
-      change ∑ g : H, single g (DualRep.equiv _ φ ((ρ g) (l • t.val z))) =
-        ∑ g : H, single g (DualRep.equiv _ (dualRepRightMul (A := ZMod n) ρ l φ) ((ρ g) (t.val z)))
+    Subtype.ext (LocallyConstant.ext fun z => ULift.ext _ _ (by
+      change ∑ g : H, single g (DualRep.equiv _ φ ((ρ g) (l • t.1 z))) =
+        ∑ g : H, single g (DualRep.equiv _ (dualRepRightMul (A := ZMod n) ρ l φ) ((ρ g) (t.1 z)))
       simp only [map_smul]
       rfl)))
 
@@ -116,41 +115,41 @@ theorem bijective_homSectionLinear [Finite N] (W : U.Etale) :
     Subtype.ext (LocallyConstant.ext fun z => hb.1 (LinearMap.ext fun φ => ?_)), fun Φ => ?_⟩
   · exact congrArg (fun F : dualRepModule (A := ZMod n) ρ ⟶ ModuleCat.of R
       (G.equivariantMaps R (ULift.{u + 1} R) (rightRegularRepULift.{u} (ZMod n) H) W) =>
-        ((ModuleCat.Hom.hom F φ).val z).down) htt
+        ((ModuleCat.Hom.hom F φ).1 z).down) htt
   have : Finite (dualRepModule (A := ZMod n) ρ) :=
     inferInstanceAs (Finite (DualRep (restrictRep (A := ZMod n) ρ)))
   let Φ' : dualRepModule (A := ZMod n) ρ ⟶ ModuleCat.of R
       (G.equivariantMaps R (ULift.{u + 1} R) (rightRegularRepULift.{u} (ZMod n) H) W) := Φ
   let L : G.fiberProd W → (DualRep (restrictRep (A := ZMod n) ρ) →ₗ[R] R) := fun z =>
-    { toFun := fun φ => ((Φ'.hom φ).val z).down
-      map_add' := fun φ φ' => congrArg (fun s => (s.val z).down) (Φ'.hom.map_add φ φ')
-      map_smul' := fun r φ => congrArg (fun s => (s.val z).down) (Φ'.hom.map_smul r φ) }
+    { toFun := fun φ => ((Φ'.hom φ).1 z).down
+      map_add' := fun φ φ' => congrArg (fun s => (s.1 z).down) (Φ'.hom.map_add φ φ')
+      map_smul' := fun r φ => congrArg (fun s => (s.1 z).down) (Φ'.hom.map_smul r φ) }
   let ψinv := Function.surjInv hb.2
   have hψ : ∀ f, ψ (ψinv f) = f := Function.surjInv_eq hb.2
   have hL : IsLocallyConstant L := by
     rw [IsLocallyConstant.iff_isOpen_fiber]
     intro f₀
-    have : L ⁻¹' {f₀} = ⋂ φ, {z | (Φ'.hom φ).val z = ULift.up (f₀ φ)} := by
+    have : L ⁻¹' {f₀} = ⋂ φ, {z | (Φ'.hom φ).1 z = ULift.up (f₀ φ)} := by
       ext z
       simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_iInter, Set.mem_ofPred_eq]
-      refine ⟨fun h φ => ULift.ext (by rw [← h]; rfl), fun h => LinearMap.ext fun φ => ?_⟩
+      refine ⟨fun h φ => ULift.ext _ _ (by rw [← h]; rfl), fun h => LinearMap.ext fun φ => ?_⟩
       exact congrArg ULift.down (h φ)
     rw [this]
-    exact isOpen_iInter_of_finite fun φ => (Φ'.hom φ).val.isLocallyConstant.isOpen_fiber _
+    exact isOpen_iInter_of_finite fun φ => (Φ'.hom φ).1.isLocallyConstant.isOpen_fiber _
   let t₀ : LocallyConstant (G.fiberProd W) N := ⟨fun z => ψinv (L z), (hL.comp ψinv)⟩
   have ht₀ : t₀ ∈ G.equivariantMaps Λ N ρ W := by
     intro h z
     apply hb.1
-    change ψ (ψinv (L ((G.pullbackAct W h).base z))) = ψ (ρ h (ψinv (L z)))
+    show ψ (ψinv (L ((G.pullbackAct W h).base z))) = ψ (ρ h (ψinv (L z)))
     refine LinearMap.ext fun φ => ?_
     rw [hψ]
-    change ((Φ'.hom φ).val ((G.pullbackAct W h).base z)).down = ψ (ρ h (ψinv (L z))) φ
+    show ((Φ'.hom φ).1 ((G.pullbackAct W h).base z)).down = ψ (ρ h (ψinv (L z))) φ
     have h2 : dualRepHom (restrictRep (A := ZMod n) ρ) (ψinv (L z)) = L z := hψ (L z)
-    rw [(Φ'.hom φ).property h z, dualRepHom_act, h2]
+    rw [(Φ'.hom φ).2 h z, dualRepHom_act, h2]
     rfl
   refine ⟨⟨t₀, ht₀⟩, ModuleCat.hom_ext (LinearMap.ext fun φ =>
-    Subtype.ext (LocallyConstant.ext fun z => ULift.ext ?_))⟩
-  change ψ (ψinv (L z)) φ = ((Φ'.hom φ).val z).down
+    Subtype.ext (LocallyConstant.ext fun z => ULift.ext _ _ ?_))⟩
+  show ψ (ψinv (L z)) φ = ((Φ'.hom φ).1 z).down
   rw [hψ]
   rfl
 

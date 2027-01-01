@@ -79,16 +79,6 @@ resulting algebraizations along the uniqueness proved here, and neither is avail
 * [Stacks Project, Tag 0889](https://stacks.math.columbia.edu/tag/0889)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_containsZero
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderCokernels
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderFiniteProducts
-attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderKernels
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_coherentModules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -179,11 +169,9 @@ def completionTermProjection (M : CoherentModules.{u, u} B S hS F hF) (n : ℕ) 
 
 /-- The projection onto a term of the completion is an epimorphism, being a quotient
 projection. -/
-theorem epi_completionTermProjection (M : CoherentModules.{u, u} B S hS F hF) (n : ℕ) :
+instance epi_completionTermProjection (M : CoherentModules.{u, u} B S hS F hF) (n : ℕ) :
     Epi (completionTermProjection B S hS F hF 𝓘 hI M n) :=
   inferInstanceAs (Epi (cokernel.π (idealPowerMultiple B S hS F hF 𝓘 (n + 1) M.obj).ι))
-
-attribute [local instance] AlgebraicGeometry.Space.epi_completionTermProjection
 
 /-- The projection onto a term of the completion is compatible with the maps induced on
 completions by a morphism of coherent modules. -/
@@ -226,7 +214,7 @@ theorem isIso_completion_map_of_annihilated (M : CoherentModules.{u, u} B S hS F
   infer_instance
 
 /-- The completion functor preserves zero morphisms. -/
-theorem preservesZeroMorphisms_completionFunctor :
+instance preservesZeroMorphisms_completionFunctor :
     (completionFunctor B S hS F hF 𝓘 hI).PreservesZeroMorphisms where
   map_zero M N := by
     apply ObjectProperty.hom_ext
@@ -236,8 +224,6 @@ theorem preservesZeroMorphisms_completionFunctor :
     refine (cancel_epi (completionTermProjection B S hS F hF 𝓘 hI M l)).1 ?_
     rw [completionTermProjection_naturality]
     simp
-
-attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_completionFunctor
 
 /-! ### Maps into a coherent module annihilated by a power of the ideal -/
 
@@ -320,10 +306,6 @@ theorem exists_completionFunctor_map_eq_of_annihilated
 
 end Completion
 
-attribute [local instance] AlgebraicGeometry.Space.epi_completionTermProjection
-
-attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_completionFunctor
-
 /-! ### Algebraizing maps and isomorphisms -/
 
 section Algebraization
@@ -333,10 +315,8 @@ variable [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} => IsLocallyN
     [PreservesFiniteLimits (completionFunctor B S hS F hF 𝓘 hI)]
 
 /-- The completion functor is additive, being left exact. -/
-private theorem additive_completionFunctor : (completionFunctor B S hS F hF 𝓘 hI).Additive :=
+private instance additive_completionFunctor : (completionFunctor B S hS F hF 𝓘 hI).Additive :=
     Functor.additive_of_preserves_binary_products _
-
-attribute [local instance] AlgebraicGeometry.Space.additive_completionFunctor
 
 /-- Two maps of coherent modules which become equal after composing with a map whose kernel is
 annihilated by a power of `𝓘`, and whose completions agree, are already equal.
@@ -448,10 +428,10 @@ theorem exists_lift_of_completion_lift
   have sq : IsPullback (pullback.fst a b) (pullback.snd a b) a b := IsPullback.of_hasPullback a b
   have : IsIso (kernel.map (pullback.fst a b) b (pullback.snd a b) a sq.w) :=
     isIso_kernel_map_of_isPullback sq
-  have : Mono (cokernel.map (pullback.fst a b) b (pullback.snd a b) a sq.w.symm) :=
+  have : Mono (cokernel.map (pullback.fst a b) b (pullback.snd a b) a sq.w) :=
     Abelian.mono_cokernel_map_of_isPullback sq
   have : Mono ((ObjectProperty.ι (isCoherent.{u, u} B S hS F hF)).map
-      (cokernel.map (pullback.fst a b) b (pullback.snd a b) a sq.w.symm)) :=
+      (cokernel.map (pullback.fst a b) b (pullback.snd a b) a sq.w)) :=
     Functor.map_mono _ _
   have hkerp : idealPowerMultiple B S hS F hF 𝓘 (n + 1)
       (kernel (pullback.fst a b)).obj = ⊥ :=
@@ -463,7 +443,7 @@ theorem exists_lift_of_completion_lift
       (cokernel (pullback.fst a b)).obj = ⊥ :=
     idealPowerMultiple_eq_bot_of_mono B S hS F hF 𝓘
       ((ObjectProperty.ι (isCoherent.{u, u} B S hS F hF)).map
-        (cokernel.map (pullback.fst a b) b (pullback.snd a b) a sq.w.symm)) (n + 1) hcokerb
+        (cokernel.map (pullback.fst a b) b (pullback.snd a b) a sq.w)) (n + 1) hcokerb
   have csq := sq.map (completionFunctor B S hS F hF 𝓘 hI)
   obtain ⟨s, hs, hsmap⟩ := exists_section_of_completion_section B S hS F hF 𝓘 hI
     (pullback.fst a b) n hkerp hcokerp

@@ -48,7 +48,7 @@ attribute [local instance] HasDerivedCategory.standard
 theorem derivedCohomology_map_smul_id {A : Type u} [CommRing A]
     (K : DerivedCategory (ModuleCat.{u} A)) (n : ℤ) (M : ModuleCat.{u} A) (a : A) :
     (derivedCohomology A K n).map (a • 𝟙 M) = a • 𝟙 _ := by
-  change (DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).map
+  show (DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).map
     ((CochainComplex.DerivedTensor.derivedTensorProduct K).map
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).map (a • 𝟙 M))) = _
   rw [Functor.map_smul, CategoryTheory.Functor.map_id,
@@ -108,15 +108,15 @@ public def GroupsBoundaryCondition (V : ModuleCat.{u} A → ℤ → Type*)
       (s : A →+* A₁) (ψ : A₂ →+* (squareZeroRing A D₁.kernel : Type u))
       (_hs : g₂₁.ringHom.comp g₃₂.ringHom = s.comp D₃.q)
       (_hψfst : ∀ y : A₂, (ψ y).fst = D₂.q y)
-      (_hψsnd : ∀ y : A₂, ((ψ y).snd).val = g₂₁.ringHom y - s (D₂.q y)),
+      (_hψsnd : ∀ y : A₂, ((ψ y).snd).1 = g₂₁.ringHom y - s (D₂.q y)),
       letI M₁ : SiteModule A B := ⟨D₁.kernel, hmem⟩
       ∃ (dMap : squareZeroOver A B S hS toS M₁ ⟶ (Over.mk D₂.toS' : BigFppfOver B S hS))
         (lift₁ : (Under.post p).Fiber
           (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M₁)))
-        (φ : lift₁.val.right ⟶ lift₂.val.right),
+        (φ : lift₁.1.right ⟶ lift₂.1.right),
         B.inclusion.map dMap.left = Spec.map (CommRingCat.ofHom ψ) ∧
         squareZeroArrow A B S hS toS hA M₁ ≫ dMap = D₂.arrow ∧
-        p.IsStronglyCartesian dMap φ ∧ lift₁.val.hom ≫ φ = lift₂.val.hom ∧
+        p.IsStronglyCartesian dMap φ ∧ lift₁.1.hom ≫ φ = lift₂.1.hom ∧
           ob A₃ D₃ = Vδ hSq (τ M₁
             (((tangentFunctor A B S hS toS hA p x hx hp hRS).liftEquiv M₁).symm
               (Quotient.mk _ lift₁)))
@@ -189,7 +189,7 @@ theorem exists_dualDeformationSituation_of_groups
       tangentBijective := fun M => (Ψ₁ M.obj).symm.bijective.comp (τ M).bijective
       tangentNatural := by
         intro M N f t
-        change (Ψ₁ N.obj).symm (τ N (T.functor.map f t)) = _
+        show (Ψ₁ N.obj).symm (τ N (T.functor.map f t)) = _
         rw [hτ, symm_apply_of_natural _ _ (hΨ₁ _)]
         rfl
       obstruction := fun A' _ D => (Ψ₂ D.kernel).symm (ob A' D)
@@ -204,7 +204,7 @@ theorem exists_dualDeformationSituation_of_groups
   obtain ⟨hzero, hSq, hmem, s, ψ, hs, hψfst, hψsnd, dMap, lift₁, φ, h₁, h₂, h₃, h₄, h₅⟩ :=
     hV A₁ A₂ A₃ D₁ D₂ D₃ g₂₁ g₃₂ hexact lift₂
   refine ⟨hzero, hSq, hmem, s, ψ, hs, hψfst, hψsnd, dMap, lift₁, φ, h₁, h₂, h₃, h₄, ?_⟩
-  change (Ψ₂ D₃.kernel).symm (ob A₃ D₃) = boundaryMap A K hSq ((Ψ₁ D₁.kernel).symm _)
+  show (Ψ₂ D₃.kernel).symm (ob A₃ D₃) = boundaryMap A K hSq ((Ψ₁ D₁.kernel).symm _)
   rw [AddEquiv.symm_apply_eq]
   exact h₅.trans ((hΨδ hSq _).trans (congrArg (Vδ hSq) ((Ψ₁ _).apply_symm_apply _))).symm
 

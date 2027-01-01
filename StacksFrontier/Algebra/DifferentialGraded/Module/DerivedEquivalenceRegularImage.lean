@@ -155,8 +155,8 @@ degree-`k` cohomology: every degree-`k` cocycle is zero, so there is at most one
 class. -/
 theorem subsingleton_cohomology_of_grading_eq_bot (C : DifferentialGradedAlgebra R) {k : ℤ}
     (hk : C.grading k = ⊥) : Subsingleton (C.Cohomology k) := by
-  have hzero : ∀ a : C.Cocycle k, (a.val : C.A) = 0 := fun a =>
-    (Submodule.mem_bot R).mp (hk ▸ a.val.property)
+  have hzero : ∀ a : C.Cocycle k, (a.1 : C.A) = 0 := fun a =>
+    (Submodule.mem_bot R).mp (hk ▸ a.1.2)
   refine ⟨fun x y => ?_⟩
   induction x using Quotient.ind with | _ a => ?_
   induction y using Quotient.ind with | _ b => ?_

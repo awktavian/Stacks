@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Homology.DerivedCategory.Plus
 import Mathlib.Algebra.Order.Floor.Extended
 import Mathlib.Algebra.Order.Interval.Basic
@@ -8,8 +7,6 @@ import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 import Mathlib.Analysis.SpecialFunctions.Bernstein
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
 import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
 import Mathlib.Combinatorics.Enumerative.DyckWord
 import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
@@ -36,10 +33,10 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Topology.Sheaves.Init
-import StacksCore.Tactic.EgaSgaAttribute
 public import StacksFrontier.Algebra.Homology.HomotopyCategory.Minus
 import StacksFrontier.Algebra.Homology.HomotopyCategory.Triangulated
 public import StacksFrontier.CategoryTheory.Triangulated.Quotient
+import StacksCore.Tactic.EgaSgaAttribute
 
 /-!
 # Derived categories
@@ -374,6 +371,7 @@ section
 
 variable {A : Type u} {D : Type u'} [Category.{v} A] [Category.{v'} D] [Abelian A]
 
+set_option backward.defeqAttrib.useBackward true in
 /-- The quasi-isomorphisms of a triangulated subcategory `P` of `K(A)` are the morphisms whose
 cone is acyclic. This is `HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic` for `P`, and
 generalizes `HomotopyCategory.Plus.quasiIso_eq_subcategoryAcyclic_trW`. -/
@@ -836,35 +834,4 @@ add_to_sga "4½ Etat_0 3.1.3" DerivedCategory.Bounded
 
 end Bounded
 
-end
-
-@[expose] public noncomputable section
-open CategoryTheory CategoryTheory.Limits
-
-universe w₁ w₂ w₃ v₁ v₂ v₃ u₁ u₂ u₃ u
-namespace Stacks.DerivedFunctor
-section Descent
-variable {A₁ : Type u₁} [Category.{v₁} A₁] [Abelian A₁] [HasDerivedCategory.{w₁} A₁]
-  {A₂ : Type u₂} [Category.{v₂} A₂] [Abelian A₂] [HasDerivedCategory.{w₂} A₂]
-  {A₃ : Type u₃} [Category.{v₃} A₃] [Abelian A₃] [HasDerivedCategory.{w₃} A₃]
-  (F : A₁ ⥤ A₃) [F.Additive] (G : A₁ ⥤ A₂) [G.Additive] (H : A₂ ⥤ A₃) [H.Additive]
-section
-variable [PreservesFiniteLimits G] [PreservesFiniteColimits G]
-  (RH : DerivedCategory A₂ ⥤ DerivedCategory A₃)
-  (η : H.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RH)
-  (τ : F ⟶ G ⋙ H)
-variable [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-
-/-- The degreewise action of an exact functor on unbounded derived categories is a right derived
-functor of its action on homotopy categories: that action inverts quasi-isomorphisms, the
-witness being the identification of the two actions. -/
-instance isRightDerivedFunctor_mapDerivedCategory :
-    F.mapDerivedCategory.IsRightDerivedFunctor F.mapDerivedCategoryFactorsh.inv
-      (HomotopyCategory.quasiIso A₁ (.up ℤ)) :=
-  Functor.isRightDerivedFunctor_of_inverts _ F.mapDerivedCategory
-    F.mapDerivedCategoryFactorsh
-
-end
-end Descent
-end Stacks.DerivedFunctor
 end

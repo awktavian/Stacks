@@ -67,18 +67,18 @@ theorem comap_ofIdealTop [IsAffine X] (f : Y ⟶ X) (I : Ideal Γ(X, ⊤)) :
   set T := Scheme.IdealSheafData.ofIdealTop I with hT
   ext1
   funext U
-  have : IsAffine U.val.toScheme := U.property
-  have h := Stacks.IdealSheaf.ideal_comap_top_of_isAffine T (U.val.ι ≫ f)
+  have : IsAffine U.1.toScheme := U.2
+  have h := Stacks.IdealSheaf.ideal_comap_top_of_isAffine T (U.1.ι ≫ f)
   have hI : T.ideal ⟨⊤, isAffineOpen_top X⟩ = I := by simp [hT]
   rw [hI, Scheme.IdealSheafData.comap_comp] at h
   have heq := (Stacks.Divisors.ideal_comap_top_heq (T.comap f) U).symm.trans (heq_of_eq h)
   rw [Scheme.IdealSheafData.ofIdealTop_ideal, Ideal.map_map]
-  have happ : HEq (U.val.ι ≫ f).appTop.hom
-      (f.appTop ≫ Y.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op).hom := by
+  have happ : HEq (U.1.ι ≫ f).appTop.hom
+      (f.appTop ≫ Y.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op).hom := by
     rw [Scheme.Hom.comp_appTop, Scheme.Opens.ι_appTop]
-    exact restriction_comp_heq (Scheme.Opens.ι_image_top U.val) f.appTop
-  have hB : Γ(U.val.toScheme, ⊤) = Γ(Y, U.val) := by
-    change Γ(Y, U.val.ι ''ᵁ ⊤) = Γ(Y, U.val)
+    exact restriction_comp_heq (Scheme.Opens.ι_image_top U.1) f.appTop
+  have hB : Γ(U.1.toScheme, ⊤) = Γ(Y, U.1) := by
+    show Γ(Y, U.1.ι ''ᵁ ⊤) = Γ(Y, U.1)
     rw [Scheme.Opens.ι_image_top]
   exact eq_of_heq (heq.trans (ideal_map_heq rfl hB happ HEq.rfl))
 

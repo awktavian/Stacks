@@ -92,17 +92,13 @@ Cech complex evaluates the presheaf at the categorical product of `U (s 0), …,
 @[expose] public noncomputable section
 
 attribute [local instance 2000] CategoryTheory.CategoryStruct.toQuiver
+  CategoryTheory.Limits.hasFiniteLimits_of_hasCountableLimits
 attribute [local instance 2100] Quiver.opposite
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open Stacks.AlgebraicGeometry.SectionsBaseChange (le_preimage_top baseModule)
 
 universe u
-
-/-- Products of complexes of modules, found directly (instance search for them fails). -/
-local instance homologicalComplexModuleCatHasProducts {R : Type u} [Ring R] {ι : Type*}
-    (c : ComplexShape ι) : HasProducts.{u} (HomologicalComplex (ModuleCat.{u} R) c) :=
-  ⟨fun _ => ⟨fun F => ⟨⟨⟨_, HomologicalComplex.isLimitConeOfHasLimitEval F⟩⟩⟩⟩⟩
 
 namespace AlgebraicGeometry
 
@@ -153,7 +149,7 @@ private lemma cechComplexFunctor_map_zero {X : Scheme.{u}} {R : Type u} [CommRin
     (CategoryTheory.cechComplexFunctor (A := ModuleCat.{u} R) U).map (0 : P ⟶ Q) = 0 := by
   apply HomologicalComplex.Hom.ext
   funext n
-  change Limits.Pi.map (fun i => (0 : P.obj _ ⟶ Q.obj _)) = 0
+  show Limits.Pi.map (fun i => (0 : P.obj _ ⟶ Q.obj _)) = 0
   apply Limits.Pi.hom_ext
   intro j
   rw [Limits.Pi.map_π]
@@ -208,7 +204,7 @@ end Cech
 open MonoidalCategory
 
 
-lemma sections_flat {X S : Scheme.{u}} [IsAffine S] (f : X ⟶ S)
+private lemma sections_flat {X S : Scheme.{u}} [IsAffine S] (f : X ⟶ S)
     (F : ℤ → X.Modules) (hqc : ∀ n, (F n).IsQuasicoherent)
     (hflat : ∀ n, IsFlatOver f.toLRSHom.toShHom (F n))
     (n : ℤ) (U : X.Opens) (hU : IsAffineOpen U) :
@@ -234,7 +230,7 @@ private lemma flat_evalOp_obj {C : Type u} [Category.{u} C] {R : Type u} [CommRi
     [Finite V.I] (hP : ∀ i, Module.Flat R (P.obj (Opposite.op (V.obj i)))) :
     Module.Flat R ↑(((CategoryTheory.Limits.FormalCoproduct.evalOp C (ModuleCat R)).obj P).obj
       (Opposite.op V)) := by
-  change Module.Flat R ↑(∏ᶜ fun i : V.I => P.obj (Opposite.op (V.obj i)))
+  show Module.Flat R ↑(∏ᶜ fun i : V.I => P.obj (Opposite.op (V.obj i)))
   exact flat_categorical_pi _ hP
 
 private lemma flat_categorical_coprod {R : Type*} [CommRing R] {ι : Type*}
@@ -257,9 +253,9 @@ private lemma cech_term_flat {X S : Scheme.{u}} [IsAffine S] (f : X ⟶ S)
   let V : CategoryTheory.Limits.FormalCoproduct.{u} X.Opens :=
     E.cech.obj (Opposite.op (SimplexCategory.mk p))
   have : Finite V.I := by
-    change Finite (Fin (p + 1) → I)
+    show Finite (Fin (p + 1) → I)
     infer_instance
-  change Module.Flat ↑Γ(S, ⊤)
+  show Module.Flat ↑Γ(S, ⊤)
     (((CategoryTheory.Limits.FormalCoproduct.evalOp X.Opens (ModuleCat ↑Γ(S, ⊤))).obj
       (sectionsPresheaf f (F n))).obj (Opposite.op V))
   apply flat_evalOp_obj
@@ -311,7 +307,7 @@ private lemma cechDouble_component_flat {X S : Scheme.{u}} [IsAffine S] (f : X �
     (hflat : ∀ n, IsFlatOver f.toLRSHom.toShHom (F n))
     (hterm : ∀ n, K.X n ≅ sectionsPresheaf f (F n)) (p q : ℤ) :
     Module.Flat ↑Γ(S, ⊤) ↑((((cechDoubleComplex U).obj K).X p).X q) := by
-  change Module.Flat ↑Γ(S, ⊤) ↑(((cechComplexInt U).obj (K.X q)).X p)
+  show Module.Flat ↑Γ(S, ⊤) ↑(((cechComplexInt U).obj (K.X q)).X p)
   exact cechInt_term_flat f U haffine F hqc hflat (K.X q) q (hterm q) p
 
 private lemma totalCech_term_flat {X S : Scheme.{u}} [IsAffine S] (f : X ⟶ S)
@@ -324,11 +320,11 @@ private lemma totalCech_term_flat {X S : Scheme.{u}} [IsAffine S] (f : X ⟶ S)
     Module.Flat ↑Γ(S, ⊤) ↑(((totalCechComplex U).obj K).X n) := by
   classical
   let B := (cechDoubleComplex U).obj K
-  change Module.Flat ↑Γ(S, ⊤)
+  show Module.Flat ↑Γ(S, ⊤)
     ↑(∐ B.toGradedObject.mapObjFun (ComplexShape.π (ComplexShape.up ℤ)
       (ComplexShape.up ℤ) (ComplexShape.up ℤ)) n)
   exact flat_categorical_coprod _ fun pq =>
-    cechDouble_component_flat f U haffine K F hqc hflat hterm pq.val.1 pq.val.2
+    cechDouble_component_flat f U haffine K F hqc hflat hterm pq.1.1 pq.1.2
 
 
 namespace CategoricalCech
@@ -345,7 +341,7 @@ attribute [local implicit_reducible] CategoryTheory.cechComplexFunctor
   FormalCoproduct.cochainComplexFunctor FormalCoproduct.evalOp
   AlgebraicTopology.alternatingCofaceMapComplex
   AlgebraicTopology.AlternatingCofaceMapComplex.obj
-  HomologicalComplex.asFunctor
+  HomologicalComplex.asFunctor HomologicalComplex₂.flipFunctor HomologicalComplex₂.flip
 
 variable {X : TopCat.{u}} {I : Type u} [LinearOrder I]
   (U : I → Opens X)
@@ -357,7 +353,7 @@ private abbrev cochains (P : X.Presheaf C) (p : ℕ) : C :=
 private def evaluation (P : X.Presheaf C) (V : Opens X) (p : ℕ) :
     SupportedChain U V p →+ (cochains U P p ⟶ P.obj (op V)) :=
   FreeAbelianGroup.lift fun tuple =>
-    Pi.π _ tuple.val ≫ P.map (homOfLE tuple.property).op
+    Pi.π _ tuple.1 ≫ P.map (homOfLE tuple.2).op
 
 private def differential (P : X.Presheaf C) (p : ℕ) :
     cochains U P p ⟶ cochains U P (p + 1) :=
@@ -388,12 +384,12 @@ private lemma evaluation_boundary (P : X.Presheaf C) (V : Opens X) (p : ℕ)
     DFunLike.congr_fun this chain
   apply FreeAbelianGroup.lift_ext
   intro tuple
-  change evaluation U P V p (boundary U V p (FreeAbelianGroup.of tuple)) =
+  show evaluation U P V p (boundary U V p (FreeAbelianGroup.of tuple)) =
     differential U P p ≫ evaluation U P V (p + 1) (FreeAbelianGroup.of tuple)
   simp only [boundary,
     FreeAbelianGroup.lift_apply_of, map_sum, map_zsmul, evaluation,
     face, differential,
-    Pi.lift_comp_π_assoc, Preadditive.sum_comp, Preadditive.zsmul_comp, Category.assoc]
+    Pi.lift_π_assoc, Preadditive.sum_comp, Preadditive.zsmul_comp, Category.assoc]
   apply Finset.sum_congr rfl
   intro vertex _
   rw [← P.map_comp, ← op_comp]
@@ -409,7 +405,7 @@ private lemma evaluation_chainMap (P : X.Presheaf C) {V W : Opens X}
         (evaluation U P W p) from DFunLike.congr_fun this chain
   apply FreeAbelianGroup.lift_ext
   intro tuple
-  change evaluation U P V p (chainMap U inclusion p (FreeAbelianGroup.of tuple)) =
+  show evaluation U P V p (chainMap U inclusion p (FreeAbelianGroup.of tuple)) =
     evaluation U P W p (FreeAbelianGroup.of tuple) ≫ P.map (homOfLE inclusion).op
   simp only [chainMap,
     FreeAbelianGroup.lift_apply_of, evaluation,
@@ -430,10 +426,10 @@ private lemma comp_evaluation_of_natural {J : Type u} (U : J → Opens X) (P : X
       (evaluation U P V b).comp (T V) from DFunLike.congr_fun this chain
   apply FreeAbelianGroup.lift_ext
   intro tuple
-  change t ≫ evaluation U P V a (FreeAbelianGroup.of tuple) = _
+  show t ≫ evaluation U P V a (FreeAbelianGroup.of tuple) = _
   simp only [evaluation, FreeAbelianGroup.lift_apply_of, ← Category.assoc, ht]
-  change evaluation U P (CechCochains.inter U tuple.val) b
-      (T _ (FreeAbelianGroup.of ⟨tuple.val, le_rfl⟩)) ≫ P.map (homOfLE tuple.property).op = _
+  show evaluation U P (CechCochains.inter U tuple.1) b
+      (T _ (FreeAbelianGroup.of ⟨tuple.1, le_rfl⟩)) ≫ P.map (homOfLE tuple.2).op = _
   rw [← evaluation_chainMap, hT]
   rfl
 
@@ -442,7 +438,7 @@ private lemma evaluation_homotopy (P : X.Presheaf C) (V : Opens X) (p : ℕ)
     homotopy U P p ≫ evaluation U P V p chain =
       evaluation U P V (p + 1) (chainHomotopy U V p chain) :=
   comp_evaluation_of_natural U P _ (fun V => chainHomotopy U V p) (fun h => chainMap_homotopy U h p)
-    (fun _ => Pi.lift_comp_π _ _) V chain
+    (fun _ => Pi.lift_π _ _) V chain
 
 private lemma homotopy_identity (P : X.Presheaf C) (p : ℕ) :
     differential U P (p + 1) ≫ homotopy U P (p + 1) +
@@ -460,7 +456,7 @@ private lemma evaluation_projection (P : X.Presheaf C) (V : Opens X) (p : ℕ)
     sorting U P p ≫ evaluation U P V p chain =
       evaluation U P V p (projection U V p chain) :=
   comp_evaluation_of_natural U P _ (fun V => projection U V p) (fun h => chainMap_projection U h p)
-    (fun _ => Pi.lift_comp_π _ _) V chain
+    (fun _ => Pi.lift_π _ _) V chain
 
 omit [LinearOrder I] in
 private lemma evaluation_self (P : X.Presheaf C) (p : ℕ) (tuple : Fin (p + 1) → I) :
@@ -495,7 +491,7 @@ private lemma sorting_idempotent (P : X.Presheaf C) (p : ℕ) :
 private lemma sorting_zero (P : X.Presheaf C) : sorting U P 0 = 𝟙 _ := by
   apply Pi.hom_ext
   intro tuple
-  simp only [sorting, Pi.lift_comp_π, projection_zero, evaluation_self,
+  simp only [sorting, Pi.lift_π, projection_zero, evaluation_self,
     Category.id_comp]
 
 private lemma sorting_eq_zero [Finite I] (P : X.Presheaf C) (p : ℕ)
@@ -594,7 +590,7 @@ private lemma differential_π (P : X.Presheaf C) (p : ℕ) (tuple : Fin (p + 2) 
         (Pi.π (fun other : Fin (p + 1) → I => P.obj (op (CechCochains.inter U other)))
             (tuple ∘ vertex.succAbove) ≫
           P.map (homOfLE (CechCochains.inter_le_omit U tuple vertex)).op) :=
-  Pi.lift_comp_π _ tuple
+  Pi.lift_π _ tuple
 
 omit [LinearOrder I] in
 /-- The differential of Mathlib's Cech complex is the alternating sum of the maps that omit
@@ -630,9 +626,9 @@ private lemma prodObjectIso_comm (P : X.Presheaf C) (p : ℕ) :
   apply Pi.hom_ext
   intro tuple
   simp only [Category.assoc, Preadditive.sum_comp, Preadditive.comp_sum,
-    Preadditive.zsmul_comp, Preadditive.comp_zsmul, Pi.lift_comp_π,
+    Preadditive.zsmul_comp, Preadditive.comp_zsmul, Pi.lift_π,
     CategoryTheory.Limits.Pi.map_π, CategoryTheory.Limits.Pi.map_π_assoc]
-  rw [← Category.assoc (differential U P p), differential, Pi.lift_comp_π]
+  rw [← Category.assoc (differential U P p), differential, Pi.lift_π]
   simp only [Preadditive.sum_comp, Preadditive.zsmul_comp, Category.assoc]
   refine Finset.sum_congr rfl fun vertex _ => ?_
   congr 1
@@ -664,7 +660,7 @@ attribute [local implicit_reducible] CategoryTheory.cechComplexFunctor
   FormalCoproduct.cochainComplexFunctor FormalCoproduct.evalOp
   AlgebraicTopology.alternatingCofaceMapComplex
   AlgebraicTopology.AlternatingCofaceMapComplex.obj
-  HomologicalComplex.asFunctor
+  HomologicalComplex.asFunctor HomologicalComplex₂.flipFunctor HomologicalComplex₂.flip
 
 variable {X : Scheme.{u}} {R : Type u} [CommRing R]
   {I : Type u} [LinearOrder I] (U : I → X.Opens)

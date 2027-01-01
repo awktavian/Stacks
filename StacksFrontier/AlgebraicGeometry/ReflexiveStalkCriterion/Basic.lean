@@ -197,7 +197,7 @@ theorem isReflexive_of_forall_isReflexive_stalk (F : X.Modules) [F.IsFinitePrese
     [(dualSheaf F).IsFinitePresentation]
     (h : ∀ x : X, Module.IsReflexive (ToType (ringStalk X.sheaf x)) (ToType (modStalk F x))) :
     IsReflexive F := by
-  change IsIso (toDoubleDual F)
+  show IsIso (toDoubleDual F)
   refine NormalizationQuotient.module_isIso_of_stalk_map_isIso (toDoubleDual F) fun x => ?_
   exact (ConcreteCategory.isIso_iff_bijective _).2
     (bijective_stalkLinearMap_toDoubleDual F x (h x))
@@ -266,7 +266,7 @@ noncomputable def reflexiveHullAdjunction_of_isCoherent_dualSheaf (X : Scheme.{u
       ∀ F : ReflexiveHull.CoherentModules X,
         ∃ h : (p.1.obj F).obj.obj = ReflexiveModules.reflexiveHull F.obj,
           (p.2.unit.app F).hom ≫ eqToHom h =
-            (ReflexiveModules.toReflexiveHull F.obj).val } :=
+            (ReflexiveModules.toReflexiveHull F.obj).1 } :=
   ReflexiveHullCriterion.reflexiveHullAdjunction_of_dualSheaf X
     (fun F hF => isCoherent_and_isReflexive_dualSheaf hcd F hF)
 

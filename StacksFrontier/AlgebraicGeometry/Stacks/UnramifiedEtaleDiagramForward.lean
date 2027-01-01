@@ -72,7 +72,7 @@ theorem hasPropertyOnEveryEtaleDiagram_of_hasEtaleSmoothLocalProperty
     (diagramCone B S hS f.hom a.hom b.hom h η)
   let a' : algebraicSpaceStack.{u, w} B S hS U hU ⟶ C.pt := Bicategory.InducedBicategory.mkHom k.hom
   let 𝒱 := algebraicSpaceStack.{u, w} B S hS V hV
-  let η' : (associatedMap B S hS h).val ≫ (𝟙 𝒱 : 𝒱 ⟶ 𝒱).hom ≅ a'.hom ≫ C.snd.hom :=
+  let η' : (associatedMap B S hS h).1 ≫ (𝟙 𝒱 : 𝒱 ⟶ 𝒱).hom ≅ a'.hom ≫ C.snd.hom :=
     Bicategory.rightUnitor _ ≪≫ k.isoFst
   exact hg'.2 U V hU hV a' (𝟙 _) h η'
     (isRelativelySmooth_id B S hS (isRepresentableByAlgebraicSpace_fibredCategory B S hS V hV))

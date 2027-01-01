@@ -35,14 +35,15 @@ morphism `π' : W' ⟶ A` with `a ≫ π = π'`, a quotient `π^*F ⟶ Q` restri
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_preservesEpimorphisms
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+-- The modules here have their sections in the universe `u` of the schemes; the ambient-universe
+-- abelian structure of the cohomology of modules would be selected ahead of
+-- `SheafOfModules.instAbelian` and leave the module universe of every subobject unsolved.
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -97,7 +98,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Restriction
 
-variable {A W W' W'' : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS A.obj A.property)
+variable {A W W' W'' : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS A.1 A.2)
 
 /-- **The restriction of a quotient of `π^*F` along a morphism over the base.**  For
 `a : W' ⟶ W` with `a ≫ π = π'`, the quotient `π'^*F ≅ a^*π^*F ⟶ a^*(π^*F / K)` of `π'^*F`,
@@ -137,7 +138,7 @@ theorem quotientRestrictAlong_comp (hc : ModulePushforwardCoherence B S hS) {π 
 injective.** -/
 theorem quotientRestrictAlong_injective_of_reflects {π : W ⟶ A} {π' : W' ⟶ A} (a : W' ⟶ W)
     (ha : a ≫ π = π')
-    (hrefl : ∀ {M N : Modules.{u, u} B S hS W.obj W.property} (v : M ⟶ N),
+    (hrefl : ∀ {M N : Modules.{u, u} B S hS W.1 W.2} (v : M ⟶ N),
       (modulePullback B S hS a).map v = 0 → v = 0) :
     Function.Injective (quotientRestrictAlong F a ha) := by
   have := (modulePullbackAdjunction B S hS a).isLeftAdjoint
@@ -218,18 +219,18 @@ theorem modulePullbackTriangle_trans_canonicalComparisonIso
     _ = _ := by rw [e₂]
 
 /-- The projection of `j^*πW^*F` onto a quotient of `πY^*F`, for `j ≫ πW = πY`. -/
-def descentProjection (F : Modules.{u, u} B S hS A.obj A.property) {πW : W ⟶ A} {πY : Y' ⟶ A}
+def descentProjection (F : Modules.{u, u} B S hS A.1 A.2) {πW : W ⟶ A} {πY : Y' ⟶ A}
     (j : Y' ⟶ W) (hj : j ≫ πW = πY)
     (K : Subobject ((modulePullback B S hS πY).obj F)) :
     (modulePullback B S hS j).obj ((modulePullback B S hS πW).obj F) ⟶ cokernel K.arrow :=
   (modulePullbackTriangle B S hS hj).inv.app F ≫ cokernel.π K.arrow
 
 /-- The projection `descentProjection F j hj K` is an epimorphism. -/
-instance (F : Modules.{u, u} B S hS A.obj A.property) {πW : W ⟶ A} {πY : Y' ⟶ A} (j : Y' ⟶ W)
+instance (F : Modules.{u, u} B S hS A.1 A.2) {πW : W ⟶ A} {πY : Y' ⟶ A} (j : Y' ⟶ W)
     (hj : j ≫ πW = πY)
     (K : Subobject ((modulePullback B S hS πY).obj F)) :
     Epi (descentProjection F j hj K) :=
-  epi_comp' (IsIso.epi_of_iso ((modulePullbackTriangle B S hS hj).app F).inv) inferInstance
+  epi_comp _ _
 
 variable {I : Type*} (Yi : I → AlgebraicSpaces B S hS) (fi : ∀ i, Yi i ⟶ W)
 
@@ -245,8 +246,8 @@ family of modules on the members of a family over `W` with pairwise isomorphisms
 epimorphisms from the inverse images of one quasi-coherent module `M` which intertwine the
 pairwise isomorphisms with the canonical comparisons, satisfies the cocycle condition: it is
 inherited from that of the canonical descent datum of `M`. -/
-theorem transitionOn_cocycle_of_epi (M : Modules.{u, u} B S hS W.obj W.property)
-    (_hM : M.IsQuasicoherentOnSite) (G : ∀ i, Modules.{u, u} B S hS (Yi i).obj (Yi i).property)
+theorem transitionOn_cocycle_of_epi (M : Modules.{u, u} B S hS W.1 W.2)
+    (_hM : M.IsQuasicoherentOnSite) (G : ∀ i, Modules.{u, u} B S hS (Yi i).1 (Yi i).2)
     (χ : ∀ i i', (modulePullback B S hS (pairFst B S hS Yi fi i i')).obj (G i) ≅
       (modulePullback B S hS (pairSnd B S hS Yi fi i i')).obj (G i'))
     (q : ∀ i, (modulePullback B S hS (fi i)).obj M ⟶ G i) [∀ i, Epi (q i)]
@@ -293,9 +294,8 @@ theorem transitionOn_cocycle_of_epi (M : Modules.{u, u} B S hS W.obj W.property)
 /-- The descent datum of Stacks 04W3 carried by a family of quotients of the inverse images of
 one quasi-coherent module, with pairwise isomorphisms intertwined with the canonical
 comparisons. -/
-def descentDatumOfEpi (M : Modules.{u, u} B S hS W.obj W.property) (hM : M.IsQuasicoherentOnSite)
-    (G : ∀ i, Modules.{u, u} B S hS (Yi i).obj (Yi i).property) (hG : ∀ i,
-        (G i).IsQuasicoherentOnSite)
+def descentDatumOfEpi (M : Modules.{u, u} B S hS W.1 W.2) (hM : M.IsQuasicoherentOnSite)
+    (G : ∀ i, Modules.{u, u} B S hS (Yi i).1 (Yi i).2) (hG : ∀ i, (G i).IsQuasicoherentOnSite)
     (χ : ∀ i i', (modulePullback B S hS (pairFst B S hS Yi fi i i')).obj (G i) ≅
       (modulePullback B S hS (pairSnd B S hS Yi fi i i')).obj (G i'))
     (q : ∀ i, (modulePullback B S hS (fi i)).obj M ⟶ G i) [∀ i, Epi (q i)]
@@ -317,9 +317,8 @@ datum of Stacks 04W3 relative to an étale covering `(fi i : Yi i ⟶ W)`, and l
 `D`.  Then `D` is the canonical descent datum of a quasi-coherent `Q`, and the `q i` are the
 inverse images of one epimorphism `M ⟶ Q`. -/
 theorem exists_epi_of_descentDatum
-    (M : Modules.{u, u} B S hS W.obj W.property) (hM : M.IsQuasicoherentOnSite)
-    (G : ∀ i, Modules.{u, u} B S hS (Yi i).obj (Yi i).property) (hG : ∀ i,
-        (G i).IsQuasicoherentOnSite)
+    (M : Modules.{u, u} B S hS W.1 W.2) (hM : M.IsQuasicoherentOnSite)
+    (G : ∀ i, Modules.{u, u} B S hS (Yi i).1 (Yi i).2) (hG : ∀ i, (G i).IsQuasicoherentOnSite)
     (χ : ∀ i i', (modulePullback B S hS (pairFst B S hS Yi fi i i')).obj (G i) ≅
       (modulePullback B S hS (pairSnd B S hS Yi fi i i')).obj (G i'))
     (q : ∀ i, (modulePullback B S hS (fi i)).obj M ⟶ G i) [∀ i, Epi (q i)]
@@ -329,8 +328,8 @@ theorem exists_epi_of_descentDatum
         (fi i') (pair_condition B S hS Yi fi i i') M).hom ≫
         (modulePullback B S hS (pairSnd B S hS Yi fi i i')).map (q i'))
     (hje : ∀ i, IsEtale B S hS (fi i).hom)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (fi i).hom)) :
-    ∃ (Q : Modules.{u, u} B S hS W.obj W.property) (_ : Q.IsQuasicoherentOnSite) (φ : M ⟶ Q)
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (fi i).hom)) :
+    ∃ (Q : Modules.{u, u} B S hS W.1 W.2) (_ : Q.IsQuasicoherentOnSite) (φ : M ⟶ Q)
       (θ : ∀ i, G i ≅ (modulePullback B S hS (fi i)).obj Q),
       Epi φ ∧ ∀ i, q i ≫ (θ i).hom = (modulePullback B S hS (fi i)).map φ := by
   obtain ⟨Q, hQ, ⟨θ⟩⟩ := isEffective_of_isEtaleCovering B S hS Yi fi hje hcov
@@ -371,7 +370,7 @@ theorem exists_epi_of_descentDatum
 
 /-- The pairwise isomorphisms of the descent datum of a compatible family of quotients. -/
 theorem exists_quotientTransition (hc : ModulePushforwardCoherence B S hS)
-    (F : Modules.{u, u} B S hS A.obj A.property) {πW : W ⟶ A}
+    (F : Modules.{u, u} B S hS A.1 A.2) {πW : W ⟶ A}
     {πY : ∀ i, Yi i ⟶ A} (hj : ∀ i, fi i ≫ πW = πY i)
     (K' : ∀ i, Subobject ((modulePullback B S hS (πY i)).obj F))
     (hcomp : ∀ i i', quotientRestrictAlong F (pairFst B S hS Yi fi i i') rfl (K' i) =
@@ -403,9 +402,9 @@ an étale covering lying over `A` through `πW` and the `πY i`, and let `F` be 
 pairwise fibre products agree is the family of restrictions of one quasi-coherent quotient of
 `πW^*F`. -/
 theorem exists_quotientRestrictAlong_eq_of_isEtaleCovering (hc : ModulePushforwardCoherence B S hS)
-    (F : Modules.{u, u} B S hS A.obj A.property) (hF : F.IsQuasicoherentOnSite) {πW : W ⟶ A}
+    (F : Modules.{u, u} B S hS A.1 A.2) (hF : F.IsQuasicoherentOnSite) {πW : W ⟶ A}
     {πY : ∀ i, Yi i ⟶ A} (hj : ∀ i, fi i ≫ πW = πY i) (hje : ∀ i, IsEtale B S hS (fi i).hom)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (fi i).hom))
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (fi i).hom))
     (K' : ∀ i, Subobject ((modulePullback B S hS (πY i)).obj F))
     (hK' : ∀ i, (cokernel (K' i).arrow).IsQuasicoherentOnSite)
     (hcomp : ∀ i i', quotientRestrictAlong F (pairFst B S hS Yi fi i i') rfl (K' i) =

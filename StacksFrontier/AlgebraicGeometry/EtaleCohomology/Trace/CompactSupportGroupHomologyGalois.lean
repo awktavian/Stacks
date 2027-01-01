@@ -87,9 +87,9 @@ local instance (priority := 3000) etaleModulesEnoughInjectivesHomologyGalois (Λ
     (Y : Scheme.{u}) : EnoughInjectives (EtaleModules.{u, 0} Λ Y) :=
   etaleModules_enoughInjectives.{u, 0} Λ Y
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
-  (x : GeometricPoint X.obj) (Λ : Type) [Ring Λ] [Finite Λ]
-  {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
+  (x : GeometricPoint X.1) (Λ : Type) [Ring Λ] [Finite Λ]
+  {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
   [GeometricallyConnected f] (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] (σ : kbar ≃ₐ[k] kbar)
 
@@ -106,7 +106,7 @@ def compactSupportRepresentationHomologyGalois :
 /-- In degree `q` the action on `H^q(C, j_{C!}(ℱ_ρ|_{X_k̄}))` is, through the smooth model, the
 action of `σ` on `H^q_c(X_k̄, ℱ_ρ)`. -/
 theorem compactSupportRepresentationCohomologyGalois_app_comp_smoothModelIso (q : ℕ)
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
     ((compactSupportRepresentationCohomologyGalois B X x Λ f j kbar σ).app q).app M ≫
         (Stacks.DerivedIndexing.rightDerivedIso
           (etaleModuleGlobalSections.{u, 0} Λ (geometricSmoothModel f j kbar).Vb) q).hom.app
@@ -145,7 +145,7 @@ theorem compactSupportRepresentationCohomologyGalois_app_comp_smoothModelIso (q 
 `H_c^{2-i}(X_k̄, ℱ_ρ)`** (`Stacks.EtaleCohomology.galoisCompactSupportGroupAction`), through
 `Tᵢ(ρ) ≅ H_c^{2-i}(X_k̄, ℱ_ρ)`. -/
 theorem compactSupportRepresentationHomologyGalois_app_comp_iso (i : ℕ) (hi : i ≤ 2)
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
     ((compactSupportRepresentationHomologyGalois B X x Λ f j kbar σ).app i).app M ≫
         (compactSupportRepresentationHomologyIso B X x Λ f j kbar i hi M).hom =
       (compactSupportRepresentationHomologyIso B X x Λ f j kbar i hi M).hom ≫
@@ -164,7 +164,7 @@ theorem compactSupportRepresentationHomologyGalois_app_comp_iso (i : ℕ) (hi : 
 through `T₀(ρ) ≅ H²_c(X_k̄, ℱ_ρ)`
 (`AlgebraicGeometry.compactSupportRepresentationHomologyZeroIso`). -/
 theorem compactSupportRepresentationHomologyGalois_app_zero_comp_zeroIso
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
     ((compactSupportRepresentationHomologyGalois B X x Λ f j kbar σ).app 0).app M ≫
         (compactSupportRepresentationHomologyZeroIso B X x Λ f j kbar M).hom =
       (compactSupportRepresentationHomologyZeroIso B X x Λ f j kbar M).hom ≫
@@ -190,7 +190,7 @@ section Group
 
 attribute [local instance] compactSpace_etaleFundamentalGroup
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
@@ -202,7 +202,7 @@ action of `π₁(X, η̄)/N = Aut_k(k̄)`
 (`AlgebraicGeometry.geometricCoinvariantsGaloisRepresentation`). -/
 def geometricCoinvariantsGaloisMap
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -215,15 +215,14 @@ def geometricCoinvariantsGaloisMap
     (geometricCoinvariantsGaloisRepresentation B X f kbar Λ y M σ)).comp
     (geometricCoinvariantsRangeEquiv B X f kbar Λ y M).toLinearMap
 
-omit [Smooth f] in
 /-- `σ` acts on the class of `m` by the class of `γ • m`, for `γ ∈ π₁(X, η̄)` lifting `σ`. -/
 theorem geometricCoinvariantsGaloisMap_mk
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (γ : letI := connectedSpace_of_isCurve B X f
-      EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
+      EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))
     (hγ : letI := connectedSpace_of_isCurve B X f
       letI := connectedSpace_fieldBaseChange f kbar
@@ -276,8 +275,8 @@ def rootsOfUnityHomGaloisPrecomp (n : ℕ) :
       map_smul' := fun _ _ ↦ rfl }
   naturality _ _ _ := rfl
 
-variable [IsAlgClosure k kbar] (j : CompactificationOf (Over.mk f)) [CompactSpace X.obj]
-  [QuasiSeparatedSpace X.obj] (hn : IsUnit ((Fintype.card Λ : ℕ) : kbar))
+variable [IsAlgClosure k kbar] (j : CompactificationOf (Over.mk f)) [CompactSpace X.1]
+  [QuasiSeparatedSpace X.1] (hn : IsUnit ((Fintype.card Λ : ℕ) : kbar))
 
 /-- **The action of `σ` on `H₀(π₁(X_k̄), M)(-1) = Hom(μ_n, M_{π₁(X_k̄)})`**: `σ` on the
 coinvariants and `σ⁻¹` on `μ_n`, i.e. `f ↦ σ ∘ f ∘ σ⁻¹`. -/
@@ -288,18 +287,14 @@ def geometricGroupHomologyTwistGaloisZero :
       (geometricGroupHomologyTwist B X f kbar Λ y hn).functor 0 :=
   letI := connectedSpace_of_isCurve B X f
   letI := connectedSpace_fieldBaseChange f kbar
-  (Functor.whiskerRight ((restrictedHomologyZeroIso Λ (geometricFundamentalGroupMap B X f kbar
+  Functor.whiskerRight ((restrictedHomologyZeroIso Λ (geometricFundamentalGroupMap B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar) y)).hom ≫
       geometricCoinvariantsGaloisAction B X f kbar Λ y σ ≫
       (restrictedHomologyZeroIso Λ (geometricFundamentalGroupMap B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar) y)).inv)
       (rootsOfUnityHomFunctor Λ kbar (Fintype.card Λ)) ≫
     Functor.whiskerLeft ((geometricGroupHomology B X f kbar Λ y).functor 0)
-      (rootsOfUnityHomGaloisPrecomp kbar Λ σ (Fintype.card Λ)) :
-    (geometricGroupHomology B X f kbar Λ y).functor 0 ⋙
-        rootsOfUnityHomFunctor Λ kbar (Fintype.card Λ) ⟶
-      (geometricGroupHomology B X f kbar Λ y).functor 0 ⋙
-        rootsOfUnityHomFunctor Λ kbar (Fintype.card Λ))
+      (rootsOfUnityHomGaloisPrecomp kbar Λ σ (Fintype.card Λ))
 
 variable (hcompOp : letI := connectedSpace_of_isCurve B X f
     letI := connectedSpace_fieldBaseChange f kbar
@@ -338,7 +333,7 @@ lemma geometricGroupHomologyTwistGalois_app_zero :
 `ρ_N = AlgebraicGeometry.geometricNormalCoinvariants`. -/
 def geometricGroupHomologyZeroNormalIso
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -360,7 +355,7 @@ free**: the composite of `T₀ ≅ H²_c`
 `M_N ≅ H₀(π₁(X_k̄), M)`. -/
 def compactSupportGroupHomologyTwistZeroIsoApp
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -377,12 +372,12 @@ def compactSupportGroupHomologyTwistZeroIsoApp
     ((rootsOfUnityHomFunctor Λ kbar (Fintype.card Λ)).mapIso
       (geometricGroupHomologyZeroNormalIso B X f kbar Λ y M)).symm
 
-omit [Smooth f] [IsAlgClosure k kbar] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
+omit [IsAlgClosure k kbar] [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
 /-- Under `Hom(μ_n, M_N) ≅ H₀(π₁(X_k̄), M)(-1)`, the action `f ↦ σ ∘ f ∘ σ⁻¹` of Tag 03VK on the
 left is the degree-zero action on the right. -/
 theorem rootsOfUnityHomRepresentation_geometricGroupHomologyZeroNormalIso
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -423,13 +418,13 @@ theorem rootsOfUnityHomRepresentation_geometricGroupHomologyZeroNormalIso
             hH.symm
     _ = _ := rfl
 
-omit [IsAlgClosure k kbar] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
+omit [IsAlgClosure k kbar] [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
 /-- **The degree-zero identification is Galois-equivariant**: under
 `H²_c(X_k̄, ℱ_ρ) ≅ H₀(π₁(X_k̄), M)(-1)`, the action of `σ` on `H²_c` (Tag 03VK, through the
 canonical `Ψ`) is the action `f ↦ σ ∘ f ∘ σ⁻¹` on `Hom(μ_n, M_{π₁(X_k̄)})`. -/
 theorem compactSupportGroupHomologyTwistZeroIsoApp_galois
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -459,11 +454,11 @@ theorem compactSupportGroupHomologyTwistZeroIsoApp_galois
       (geometricGroupHomologyZeroNormalIso B X f kbar Λ y M)).symm _ _ _ _ hT key
     (rootsOfUnityHomRepresentation_geometricGroupHomologyZeroNormalIso B X f kbar Λ y σ hn M)
 
-omit [Smooth f] [IsAlgClosure k kbar] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
+omit [IsAlgClosure k kbar] [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
 /-- **`H₀(π₁(X_k̄), M) ≅ M_N` is natural in `M`.** -/
 theorem geometricGroupHomologyZeroNormalIso_hom_naturality
     {M M' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))} (v : M ⟶ M') :
     letI := connectedSpace_of_isCurve B X f
@@ -484,12 +479,12 @@ theorem geometricGroupHomologyZeroNormalIso_hom_naturality
   intro m
   rfl
 
-omit [Smooth f] [IsAlgClosure k kbar] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
+omit [IsAlgClosure k kbar] [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
 /-- **The twist of `H₀(π₁(X_k̄), M) ≅ M_N` is natural in `M`**, read in the direction
 `Hom(μ_n, M_N) ⟶ H₀(π₁(X_k̄), M)(-1)`. -/
 theorem rootsOfUnityHomFunctor_geometricGroupHomologyZeroNormalIso_inv_naturality
     {M M' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))} (v : M ⟶ M') :
     letI := connectedSpace_of_isCurve B X f
@@ -509,12 +504,12 @@ theorem rootsOfUnityHomFunctor_geometricGroupHomologyZeroNormalIso_inv_naturalit
         (geometricGroupHomologyZeroNormalIso_hom_naturality B X f kbar Λ y v))).trans
       ((rootsOfUnityHomFunctor Λ kbar (Fintype.card Λ)).map_comp _ _))
 
-omit [IsAlgClosure k kbar] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
+omit [IsAlgClosure k kbar] [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
 /-- **The degree-zero identification `H²_c(X_k̄, ℱ_ρ) ≅ H₀(π₁(X_k̄), M)(-1)` is natural in `ρ`**,
 from the naturality of `Ψ` (`AlgebraicGeometry.compactSupportCanonicalTwistEquiv_naturality`). -/
 theorem compactSupportGroupHomologyTwistZeroIsoApp_naturality
     {M M' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))} (v : M ⟶ M') :
     letI := connectedSpace_of_isCurve B X f

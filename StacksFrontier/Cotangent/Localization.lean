@@ -206,8 +206,8 @@ in a single universe, which is the generality of the library's Tag 08QQ"]
 theorem nonempty_cotangentComplexDerivedBaseChange_iso_localization
     (hST : ∀ s ∈ S, algebraMap A B s ∈ T)
     {α : fundamentalVertex₁.{u, u} A B B' ⟶ fundamentalVertex₂.{u, u} A B'}
-    {β : fundamentalVertex₂.{u, u} A B' ⟶ fundamentalVertex₃.{u} B B'}
-    {γ : fundamentalVertex₃.{u} B B' ⟶ (fundamentalVertex₁.{u, u} A B B')⟦(1 : ℤ)⟧}
+    {β : fundamentalVertex₂.{u, u} A B' ⟶ fundamentalVertex₃.{u, u} B B'}
+    {γ : fundamentalVertex₃.{u, u} B B' ⟶ (fundamentalVertex₁.{u, u} A B B')⟦(1 : ℤ)⟧}
     (hT : Triangle.mk α β γ ∈ distTriang (DerivedCategory (ModuleCat.{u} B'))) :
     Nonempty (cotangentComplexDerivedBaseChange.{u, u} A (CommAlgCat.of A B) B' ≅
       cotangentComplexDerived.{u, u} A' (CommAlgCat.of A' B')) := by

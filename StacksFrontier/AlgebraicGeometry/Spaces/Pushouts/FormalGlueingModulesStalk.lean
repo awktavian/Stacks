@@ -55,9 +55,6 @@ map of modules.
 * [Stacks Project, Tag 04K5](https://stacks.math.columbia.edu/tag/04K5)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -138,17 +135,17 @@ source's stalk computation for Stacks 0AF0 which says that taking the stalk comm
 the kernel; the remaining half, that the resulting kernel of stalks is
 `Ker(j_*ℋ_x̄ ⊕ 𝒢_ȳ ⟶ j'_*𝒢_ȳ)`, is the diagram chase the source omits. -/
 def geometricModuleStalkGlueingKernelIso (D : FormalGlueingSituation B S hS)
-    (x : GeometricPoint B S hS D.spaceX.obj) (t : D.moduleGlueingComma) :
-    (geometricModuleStalkFunctor B S hS D.spaceX.obj D.spaceX.property
-        (structureRingSheafOfSite B S hS D.spaceX.obj D.spaceX.property) x).obj
+    (x : GeometricPoint B S hS D.spaceX.1) (t : D.moduleGlueingComma) :
+    (geometricModuleStalkFunctor B S hS D.spaceX.1 D.spaceX.2
+        (structureRingSheafOfSite B S hS D.spaceX.1 D.spaceX.2) x).obj
         (D.glueingKernelDiagram.obj t) ≅
-      kernel ((geometricModuleStalkFunctor B S hS D.spaceX.obj D.spaceX.property
-        (structureRingSheafOfSite B S hS D.spaceX.obj D.spaceX.property) x).map
+      kernel ((geometricModuleStalkFunctor B S hS D.spaceX.1 D.spaceX.2
+        (structureRingSheafOfSite B S hS D.spaceX.1 D.spaceX.2) x).map
         (D.glueingKernelMap.app t)) :=
-  (geometricModuleStalkFunctor B S hS D.spaceX.obj D.spaceX.property
-        (structureRingSheafOfSite B S hS D.spaceX.obj D.spaceX.property) x).mapIso
+  (geometricModuleStalkFunctor B S hS D.spaceX.1 D.spaceX.2
+        (structureRingSheafOfSite B S hS D.spaceX.1 D.spaceX.2) x).mapIso
       (D.glueingKernelDiagramObjIso t) ≪≫
-    geometricModuleStalkKernelIso B S hS D.spaceX.obj D.spaceX.property x (D.glueingKernelMap.app t)
+    geometricModuleStalkKernelIso B S hS D.spaceX.1 D.spaceX.2 x (D.glueingKernelMap.app t)
 
 end FormalGlueingSituation
 

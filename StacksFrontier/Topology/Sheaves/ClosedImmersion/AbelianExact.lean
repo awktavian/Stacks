@@ -123,8 +123,8 @@ noncomputable def stalkPushforwardNatIso (hi : IsInducing i.hom) (z : Z) :
         TopCat.Sheaf.forget AddCommGrpCat.{u} X ⋙ stalkFunctor AddCommGrpCat.{u} (i.hom z) ≅
       TopCat.Sheaf.forget AddCommGrpCat.{u} Z ⋙ stalkFunctor AddCommGrpCat.{u} z :=
   NatIso.ofComponents
-    (fun 𝒜 => @asIso _ _ _ _ (stalkPushforward AddCommGrpCat.{u} i 𝒜.obj z)
-      (stalkPushforward.stalkPushforward_iso_of_isInducing (C := AddCommGrpCat.{u}) hi 𝒜.obj z))
+    (fun 𝒜 => @asIso _ _ _ _ (stalkPushforward AddCommGrpCat.{u} i 𝒜.1 z)
+      (stalkPushforward.stalkPushforward_iso_of_isInducing (C := AddCommGrpCat.{u}) hi 𝒜.1 z))
     (fun {_ _} φ => Stacks.ClosedImmersion.stalkPushforward_naturality i φ.hom z)
 
 /-! ### Exactness -/

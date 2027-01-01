@@ -98,11 +98,11 @@ theorem Scheme.Hom.ker_eq_bot_of_flat_of_surjective {V W : Scheme.{u}} (q : V �
     (iSup_affineOpens_eq_top W) fun U ↦ ?_
   simp only [Scheme.IdealSheafData.ideal_bot, Pi.bot_apply]
   refine le_antisymm (fun s hs ↦ ?_) bot_le
-  have h0 : (q.app U.val).hom s = 0 := q.ideal_ker_le U hs
-  have key (y : V) (hy : q y ∈ U.val) : W.presheaf.germ U.val (q y) hy s = 0 := by
+  have h0 : (q.app U.1).hom s = 0 := q.ideal_ker_le U hs
+  have key (y : V) (hy : q y ∈ U.1) : W.presheaf.germ U.1 (q y) hy s = 0 := by
     refine q.stalkMap_injective_of_flat y ?_
     rw [map_zero, Scheme.Hom.germ_stalkMap_apply, h0, map_zero]
-  refine Ideal.mem_bot.mpr (TopCat.Presheaf.section_ext W.sheaf U.val s 0 fun x hx ↦ ?_)
+  refine Ideal.mem_bot.mpr (TopCat.Presheaf.section_ext W.sheaf U.1 s 0 fun x hx ↦ ?_)
   obtain ⟨y, rfl⟩ := Surjective.surj (f := q) x
   rw [map_zero]
   exact key y hx
@@ -157,16 +157,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_BlowupSecondCentreChart :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_BlowupSecondCentreChart
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Closed immersions of the site and their kernels -/
 
 /-- **Every ideal sheaf on a scheme of the site is the kernel of a closed immersion of the
@@ -183,9 +173,9 @@ theorem exists_isClosedImmersion_ker_eq {V : BigFppfOver B S hS}
   have hqI : B.inclusion.map qI = K.subschemeι :=
     B.inclusion.map_preimage (X := B.obj hI) (Y := V.left) K.subschemeι
   refine ⟨Over.mk (qI ≫ V.hom), Over.homMk qI, ?_, ?_⟩
-  · change AlgebraicGeometry.IsClosedImmersion (B.inclusion.map qI)
+  · show AlgebraicGeometry.IsClosedImmersion (B.inclusion.map qI)
     rw [hqI]; infer_instance
-  · change (B.inclusion.map qI).ker = _
+  · show (B.inclusion.map qI).ker = _
     rw [hqI, Scheme.IdealSheafData.ker_subschemeι]
 
 /-- **Ranges of represented morphisms compare oppositely to kernels.** -/
@@ -221,7 +211,7 @@ theorem exists_comp_eq_of_ker_le_of_isClosedImmersion {T R V : BigFppfOver B S h
 
 /-- **The chart ideal sheaf of a sum is the product, on every scheme chart.** -/
 theorem chartKer_sumClosedSubspaces_eq_mul (X : AlgebraicSpaces B S hS)
-    (D₁ D₂ : ClosedSubspaces B S hS X.obj) {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ X.obj) :
+    (D₁ D₂ : ClosedSubspaces B S hS X.1) {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ X.1) :
     chartKer B S hS X (sumClosedSubspaces B S hS X D₁ D₂) φ =
       chartKer B S hS X D₁ φ * chartKer B S hS X D₂ φ := by
   have hE := atlasHom_etale B S hS X
@@ -234,7 +224,7 @@ theorem chartKer_sumClosedSubspaces_eq_mul (X : AlgebraicSpaces B S hS)
     rw [hE.rep.map_fst' φ]; exact hE.rep.w φ
   refine Scheme.IdealSheafData.comap_injective_of_flat_of_surjective
     ((BigFppfOver.toScheme B S hS).map h) ?_
-  have key : ∀ D : ClosedSubspaces B S hS X.obj,
+  have key : ∀ D : ClosedSubspaces B S hS X.1,
       (chartKer B S hS X D φ).comap ((BigFppfOver.toScheme B S hS).map h) =
         (chartKer B S hS X D (atlasHom B S hS X)).comap
           ((BigFppfOver.toScheme B S hS).map k) := fun D =>
@@ -245,30 +235,30 @@ theorem chartKer_sumClosedSubspaces_eq_mul (X : AlgebraicSpaces B S hS)
 
 /-- **A closed subspace is contained in another as soon as it is on one surjective étale
 chart.** -/
-theorem le_of_chartKer_le (X : AlgebraicSpaces B S hS) (Z W : ClosedSubspaces B S hS X.obj)
-    {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.obj}
+theorem le_of_chartKer_le (X : AlgebraicSpaces B S hS) (Z W : ClosedSubspaces B S hS X.1)
+    {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.1}
     (hfS : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf φ)
     (hfE : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf φ)
-    (h : chartKer B S hS X W φ ≤ chartKer B S hS X Z φ) : Z.val ≤ W.val := by
+    (h : chartKer B S hS X W φ ≤ chartKer B S hS X Z φ) : Z.1 ≤ W.1 := by
   intro T x hx
-  set U' : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk φ, hfE⟩
-  set τ : yoneda.obj T.unop ⟶ X.obj := yonedaEquiv.symm x with hτ
-  refine mem_obj_of_surjective_etale B S hS X.property.isSheaf W.val W.property.1.isSheaf
+  set U' : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk φ, hfE⟩
+  set τ : yoneda.obj T.unop ⟶ X.1 := yonedaEquiv.symm x with hτ
+  refine mem_obj_of_surjective_etale B S hS X.2.isSheaf W.1 W.2.1.isSheaf
     (hfE.rep.snd τ) (hfS.property_snd τ) (hfE.property_snd τ) _ ?_
   have hw : yoneda.map (hfE.rep.fst' τ) ≫ φ = yoneda.map (hfE.rep.snd τ) ≫ τ := by
     rw [hfE.rep.map_fst' τ]
     exact hfE.rep.w τ
-  have hval : X.obj.map (hfE.rep.snd τ).op x =
-      U'.obj.hom.app (op (hfE.rep.pullback τ)) (hfE.rep.fst' τ) := by
-    rw [show U'.obj.hom = φ from rfl,
+  have hval : X.1.map (hfE.rep.snd τ).op x =
+      U'.1.hom.app (op (hfE.rep.pullback τ)) (hfE.rep.fst' τ) := by
+    rw [show U'.1.hom = φ from rfl,
       ← yonedaEquiv_yoneda_map_comp B S hS φ (hfE.rep.fst' τ), hw,
       ← yonedaEquiv_naturality, hτ, Equiv.apply_symm_apply]
-  have hZ : U'.obj.hom.app (op (hfE.rep.pullback τ)) (hfE.rep.fst' τ) ∈
-      Z.val.obj (op (hfE.rep.pullback τ)) := by
+  have hZ : U'.1.hom.app (op (hfE.rep.pullback τ)) (hfE.rep.fst' τ) ∈
+      Z.1.obj (op (hfE.rep.pullback τ)) := by
     rw [← hval]
-    exact Z.val.map (hfE.rep.snd τ).op hx
+    exact Z.1.map (hfE.rep.snd τ).op hx
   rw [hval]
   exact (mem_obj_iff_ker_le B S hS X W U' _).2
     (h.trans ((mem_obj_iff_ker_le B S hS X Z U' _).1 hZ))
@@ -281,42 +271,42 @@ variable {X X' : AlgebraicSpaces B S hS}
 
 /-- **The closed subspace `Z' + d·E` of `X'`**, for `E = b⁻¹(Z)`: the sum of Stacks 083U of `Z'`
 with `d` copies of the inverse image of `Z`. -/
-abbrev exceptionalSum (b : X' ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
-    (Z' : ClosedSubspaces B S hS X'.obj) (d : ℕ) : ClosedSubspaces B S hS X'.obj :=
+abbrev exceptionalSum (b : X' ⟶ X) (Z : ClosedSubspaces B S hS X.1)
+    (Z' : ClosedSubspaces B S hS X'.1) (d : ℕ) : ClosedSubspaces B S hS X'.1 :=
   sumClosedSubspacesList X' (fun _ : Unit => preimageClosedSubspace b Z) Z'
     (List.replicate d ())
 
 /-- **The scheme-theoretic image in `X` of `Z' + d·E`**, Stacks 082X applied to the composite
 `Z' + d·E ⟶ X' ⟶ X`. -/
-abbrev exceptionalSumImage (b : X' ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
-    (Z' : ClosedSubspaces B S hS X'.obj) (d : ℕ) : ClosedSubspaces B S hS X.obj :=
-  schemeTheoreticImage B S hS ((exceptionalSum b Z Z' d).val.ι ≫ b.hom) X.property
+abbrev exceptionalSumImage (b : X' ⟶ X) (Z : ClosedSubspaces B S hS X.1)
+    (Z' : ClosedSubspaces B S hS X'.1) (d : ℕ) : ClosedSubspaces B S hS X.1 :=
+  schemeTheoreticImage B S hS ((exceptionalSum b Z Z' d).1.ι ≫ b.hom) X.2
 
 /-- **`Z' + d·E` lies in the inverse image of its scheme-theoretic image.** A morphism factors
 through its scheme-theoretic image. -/
 theorem exceptionalSum_le_preimage_exceptionalSumImage (b : X' ⟶ X)
-    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (d : ℕ) :
-    (exceptionalSum b Z Z' d).val ≤
-      (preimageClosedSubspace b (exceptionalSumImage b Z Z' d)).val := fun T x hx =>
-  range_le_schemeTheoreticImageSubfunctor B S hS ((exceptionalSum b Z Z' d).val.ι ≫ b.hom) T
+    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (d : ℕ) :
+    (exceptionalSum b Z Z' d).1 ≤
+      (preimageClosedSubspace b (exceptionalSumImage b Z Z' d)).1 := fun T x hx =>
+  range_le_schemeTheoreticImageSubfunctor B S hS ((exceptionalSum b Z Z' d).1.ι ≫ b.hom) T
     ⟨⟨x, hx⟩, rfl⟩
 
 /-- **The chart ideal sheaf of `Z' + d·E` is `𝓘_E^d · 𝓘_{Z'}`**, on every scheme chart. -/
-theorem chartKer_exceptionalSum (b : X' ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
-    (Z' : ClosedSubspaces B S hS X'.obj) {U : BigFppfOver B S hS} (r : yoneda.obj U ⟶ X'.obj) :
+theorem chartKer_exceptionalSum (b : X' ⟶ X) (Z : ClosedSubspaces B S hS X.1)
+    (Z' : ClosedSubspaces B S hS X'.1) {U : BigFppfOver B S hS} (r : yoneda.obj U ⟶ X'.1) :
     ∀ d : ℕ, chartKer B S hS X' (exceptionalSum b Z Z' d) r =
       chartKer B S hS X' (preimageClosedSubspace b Z) r ^ d * chartKer B S hS X' Z' r
   | 0 => by rw [pow_zero, one_mul]; rfl
   | d + 1 => by
-    change chartKer B S hS X' (sumClosedSubspaces B S hS X' (preimageClosedSubspace b Z)
+    show chartKer B S hS X' (sumClosedSubspaces B S hS X' (preimageClosedSubspace b Z)
       (exceptionalSum b Z Z' d)) r = _
     rw [chartKer_sumClosedSubspaces_eq_mul, chartKer_exceptionalSum b Z Z' r d, pow_succ',
       mul_assoc]
 
 /-- **The chart ideal sheaf of an inverse image, on a chart lying over a chart.** -/
-theorem chartKer_preimageClosedSubspace (b : X' ⟶ X) (T : ClosedSubspaces B S hS X.obj)
-    {V U' : BigFppfOver B S hS} (p : yoneda.obj V ⟶ X.obj) (π : U' ⟶ V)
-    (r : yoneda.obj U' ⟶ X'.obj)
+theorem chartKer_preimageClosedSubspace (b : X' ⟶ X) (T : ClosedSubspaces B S hS X.1)
+    {V U' : BigFppfOver B S hS} (p : yoneda.obj V ⟶ X.1) (π : U' ⟶ V)
+    (r : yoneda.obj U' ⟶ X'.1)
     (hrE : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf r)
     (hw : yoneda.map π ≫ p = r ≫ b.hom) :
@@ -342,9 +332,9 @@ The first clause is Stacks 089E (the scheme-theoretic image of the quasi-compact
 scheme-theoretic image on `V`; the second is the one-chart criterion
 `AlgebraicGeometry.Space.le_of_chartKer_le` at `r`. -/
 theorem le_chartKer_exceptionalSumImage_and_of_comap_eq (b : X' ⟶ X)
-    (hb : IsQuasiCompact B S hS b.hom) (Z : ClosedSubspaces B S hS X.obj)
-    (Z' : ClosedSubspaces B S hS X'.obj) {V U' : BigFppfOver B S hS} (p : yoneda.obj V ⟶ X.obj)
-    (hp : IsEtale B S hS p) (π : U' ⟶ V) (r : yoneda.obj U' ⟶ X'.obj)
+    (hb : IsQuasiCompact B S hS b.hom) (Z : ClosedSubspaces B S hS X.1)
+    (Z' : ClosedSubspaces B S hS X'.1) {V U' : BigFppfOver B S hS} (p : yoneda.obj V ⟶ X.1)
+    (hp : IsEtale B S hS p) (π : U' ⟶ V) (r : yoneda.obj U' ⟶ X'.1)
     (hrS : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf r)
     (hrE : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -355,8 +345,8 @@ theorem le_chartKer_exceptionalSumImage_and_of_comap_eq (b : X' ⟶ X)
       (chartKer B S hS X Z p).comap ((BigFppfOver.toScheme B S hS).map π) ^ d *
         chartKer B S hS X' Z' r) :
     J ≤ chartKer B S hS X (exceptionalSumImage b Z Z' d) p ∧
-      ∀ T : ClosedSubspaces B S hS X.obj, J ≤ chartKer B S hS X T p →
-        (preimageClosedSubspace b T).val ≤ (exceptionalSum b Z Z' d).val := by
+      ∀ T : ClosedSubspaces B S hS X.1, J ≤ chartKer B S hS X T p →
+        (preimageClosedSubspace b T).1 ≤ (exceptionalSum b Z Z' d).1 := by
   set D := exceptionalSum b Z Z' d with hD
   have hw : yoneda.map π ≫ p = r ≫ b.hom := sq.w
   -- the chart ideal sheaf of `D` at `r` is the inverse image of `J`
@@ -368,7 +358,7 @@ theorem le_chartKer_exceptionalSumImage_and_of_comap_eq (b : X' ⟶ X)
     obtain ⟨R, q, hq, hqK⟩ := exists_isClosedImmersion_ker_eq J
     have := hq
     -- the base change of `D` to `U'`, followed by `π`, factors through it
-    set jD := D.property.2.rep.snd r
+    set jD := D.2.2.rep.snd r
     have hjD : ((BigFppfOver.toScheme B S hS).map q).ker ≤
         ((BigFppfOver.toScheme B S hS).map (jD ≫ π)).ker := by
       rw [hqK, Functor.map_comp, ← Scheme.IdealSheafData.map_ker]
@@ -376,18 +366,18 @@ theorem le_chartKer_exceptionalSumImage_and_of_comap_eq (b : X' ⟶ X)
       exact (hDker.symm.trans (chartKer_eq B S hS X' D r)).le
     obtain ⟨l, hl⟩ := exists_comp_eq_of_ker_le_of_isClosedImmersion q (jD ≫ π) hjD
     -- the image morphism and its base change along `p`
-    set g : D.val.toFunctor ⟶ X.obj := D.val.ι ≫ b.hom with hg
+    set g : D.1.toFunctor ⟶ X.1 := D.1.ι ≫ b.hom with hg
     have hgqc : IsQuasiCompact B S hS g :=
-      isQuasiCompact_comp B S hS X'.property X.property D.val.ι b.hom
-        (isQuasiCompact_of_isClosedImmersion' B S hS D.property.2) hb
+      isQuasiCompact_comp B S hS X'.2 X.2 D.1.ι b.hom
+        (isQuasiCompact_of_isClosedImmersion' B S hS D.2.2) hb
     set s' : pullback g p ⟶ yoneda.obj U' :=
-      sq.lift (pullback.snd g p) (pullback.fst g p ≫ D.val.ι)
+      sq.lift (pullback.snd g p) (pullback.fst g p ≫ D.1.ι)
         (by rw [Category.assoc, ← pullback.condition])
-    have hs'r : s' ≫ r = pullback.fst g p ≫ D.val.ι := sq.lift_snd _ _ _
+    have hs'r : s' ≫ r = pullback.fst g p ≫ D.1.ι := sq.lift_snd _ _ _
     have hs'π : s' ≫ yoneda.map π = pullback.snd g p := sq.lift_fst _ _ _
-    set k : pullback g p ⟶ yoneda.obj (D.property.2.rep.pullback r) :=
-      (D.property.2.rep.isPullback r).lift (pullback.fst g p) s' hs'r.symm
-    have hk : k ≫ yoneda.map jD = s' := (D.property.2.rep.isPullback r).lift_snd _ _ _
+    set k : pullback g p ⟶ yoneda.obj (D.2.2.rep.pullback r) :=
+      (D.2.2.rep.isPullback r).lift (pullback.fst g p) s' hs'r.symm
+    have hk : k ≫ yoneda.map jD = s' := (D.2.2.rep.isPullback r).lift_snd _ _ _
     have hrange : Subfunctor.range (pullback.snd g p) ≤ Subfunctor.range (yoneda.map q) := by
       have hfac : pullback.snd g p = (k ≫ yoneda.map l) ≫ yoneda.map q := by
         rw [Category.assoc, ← yoneda.map_comp, hl, yoneda.map_comp, ← Category.assoc, hk, hs'π]
@@ -399,15 +389,15 @@ theorem le_chartKer_exceptionalSumImage_and_of_comap_eq (b : X' ⟶ X)
         (isClosedSubspace_range_yoneda_map B S hS q hq) hrange
     have hflat := schemeTheoreticImageSubfunctor_pullback_snd_of_isFlat_of_isQuasiCompact
       B S hS (ObjectProperty.homMk p : schemeSpace V ⟶ X)
-      (ObjectProperty.homMk g : (⟨D.val.toFunctor, D.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
+      (ObjectProperty.homMk g : (⟨D.1.toFunctor, D.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)
       (isFlat_of_isEtale B S hS hp) hgqc
     set C := exceptionalSumImage b Z Z' d with hC
-    have hCr : Subfunctor.range (yoneda.map (C.property.2.rep.snd p)) =
+    have hCr : Subfunctor.range (yoneda.map (C.2.2.rep.snd p)) =
         schemeTheoreticImageSubfunctor B S hS (pullback.snd g p) := by
-      rw [range_yoneda_snd_eq_preimage B S hS p C.property.2.rep]
+      rw [range_yoneda_snd_eq_preimage B S hS p C.2.2.rep]
       exact hflat.symm
     rw [← hqK]
-    exact ker_le_of_range_yoneda_map_le q (C.property.2.rep.snd p) (hCr.le.trans himg)
+    exact ker_le_of_range_yoneda_map_le q (C.2.2.rep.snd p) (hCr.le.trans himg)
   · refine le_of_chartKer_le X' _ D hrS hrE ?_
     rw [hDker, chartKer_preimageClosedSubspace b T p π r hrE hw]
     exact Scheme.IdealSheafData.comap_mono _ hT
@@ -441,12 +431,12 @@ The chart is the affine étale atlas of the quasi-compact space `X`; over it `b`
 those of the scheme-level second centre `Stacks.Blowup.exists_secondCentre` (Stacks 080B /
 0803 at the Rees algebra), and the rest is
 `AlgebraicGeometry.Space.le_chartKer_exceptionalSumImage_and_of_comap_eq`. -/
-theorem exists_chart_secondCentre (hX : IsQuasiCompactSpace B S hS X.obj)
-    {Z : ClosedSubspaces B S hS X.obj} (hZfp : IsFinitePresentation B S hS Z.val.ι)
+theorem exists_chart_secondCentre (hX : IsQuasiCompactSpace B S hS X.1)
+    {Z : ClosedSubspaces B S hS X.1} (hZfp : IsFinitePresentation B S hS Z.1.ι)
     {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
-    {Z' : ClosedSubspaces B S hS X'.obj} (hZ'fp : IsFinitePresentation B S hS Z'.val.ι) :
-    ∃ (d : ℕ) (V U' : BigFppfOver B S hS) (p : yoneda.obj V ⟶ X.obj) (π : U' ⟶ V)
-      (r : yoneda.obj U' ⟶ X'.obj) (J : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData),
+    {Z' : ClosedSubspaces B S hS X'.1} (hZ'fp : IsFinitePresentation B S hS Z'.1.ι) :
+    ∃ (d : ℕ) (V U' : BigFppfOver B S hS) (p : yoneda.obj V ⟶ X.1) (π : U' ⟶ V)
+      (r : yoneda.obj U' ⟶ X'.1) (J : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData),
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
       (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf p ∧
@@ -461,20 +451,20 @@ theorem exists_chart_secondCentre (hX : IsQuasiCompactSpace B S hS X.obj)
       J.comap ((BigFppfOver.toScheme B S hS).map π) =
         chartKer B S hS X' (exceptionalSum b Z Z' d) r ∧
       J ≤ chartKer B S hS X (exceptionalSumImage b Z Z' d) p ∧
-      (∀ T : ClosedSubspaces B S hS X.obj, J ≤ chartKer B S hS X T p →
-        (preimageClosedSubspace b T).val ≤ (exceptionalSum b Z Z' d).val) ∧
+      (∀ T : ClosedSubspaces B S hS X.1, J ≤ chartKer B S hS X T p →
+        (preimageClosedSubspace b T).1 ≤ (exceptionalSum b Z Z' d).1) ∧
       preimageClosedSubspace b (exceptionalSumImage b Z Z' d) = exceptionalSum b Z Z' d ∧
       chartKer B S hS X' (exceptionalSum b Z Z' d) r =
         (chartKer B S hS X (exceptionalSumImage b Z Z' d) p).comap
           ((BigFppfOver.toScheme B S hS).map π) := by
   -- an affine surjective étale chart of `X`
   obtain ⟨V, a, haff, haS, haE⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hX
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX
   have := haff
   have haEp := presheaf_etale_of_isEtale B S hS haE
   set aS : schemeSpace V ⟶ X := ObjectProperty.homMk a with haSdef
   set ZV := preimageClosedSubspace aS Z with hZV
-  have hZVfp : IsFinitePresentation B S hS ZV.val.ι := isFinitePresentation_ι_preimage aS Z hZfp
+  have hZVfp : IsFinitePresentation B S hS ZV.1.ι := isFinitePresentation_ι_preimage aS Z hZfp
   obtain ⟨hcU, hcR, hcRR⟩ :=
     contains_reesProj_of_isFinitePresentation ZV hZVfp (selfPresentation B S hS V)
   -- the base change of `b` to the chart is the relative `Proj` of the Rees algebra
@@ -494,7 +484,7 @@ theorem exists_chart_secondCentre (hX : IsQuasiCompactSpace B S hS X.obj)
       (by rw [Iso.refl_hom, Category.comp_id, Iso.hom_inv_id_assoc])
       (by rw [Iso.refl_hom, Iso.refl_hom, Category.id_comp, Category.comp_id])
       (by rw [Iso.refl_hom, Iso.refl_hom, Category.id_comp, Category.comp_id])
-  set r : yoneda.obj U' ⟶ X'.obj :=
+  set r : yoneda.obj U' ⟶ X'.1 :=
     (e.inv ≫ (ObjectProperty.homMk (pullback.snd aS.hom b.hom) :
       AlgebraicSpaces.fiberProduct B S hS aS b ⟶ X')).hom with hr
   have sqP : IsPullback (yoneda.map π) r a b.hom := AlgebraicSpaces.isPullback_hom B S hS sqA
@@ -508,7 +498,7 @@ theorem exists_chart_secondCentre (hX : IsQuasiCompactSpace B S hS X.obj)
   have hI : I₀ = chartKer B S hS X Z a := by
     rw [hI₀, ← ker_rep_snd_eq_reesChartIdeal B S hS (schemeSpace V) ZV
       (selfPresentation B S hS V)]
-    change chartKer B S hS (schemeSpace V) (preimageClosedSubspace aS Z) (𝟙 _) = _
+    show chartKer B S hS (schemeSpace V) (preimageClosedSubspace aS Z) (𝟙 _) = _
     rw [chartKer_preimageClosedSubspace aS Z a (𝟙 V) (𝟙 _) (selfPresentation B S hS V).etale
       (by rw [CategoryTheory.Functor.map_id, Category.id_comp]; exact (Category.id_comp _).symm),
       CategoryTheory.Functor.map_id, Scheme.IdealSheafData.comap_id]
@@ -520,8 +510,7 @@ theorem exists_chart_secondCentre (hX : IsQuasiCompactSpace B S hS X.obj)
   have hI₀ft : I₀.IsFiniteType := fg_ideal_reesChartIdeal_preimage B S hS Z hZfp V aS
   have hZ'ft : (chartKer B S hS X' Z' r).IsFiniteType :=
     (isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart B S hS
-      (Z := ⟨Z'.val.toFunctor, Z'.property.1⟩) (X := X') (ObjectProperty.homMk Z'.val.ι)
-          Z'.property.2
+      (Z := ⟨Z'.1.toFunctor, Z'.2.1⟩) (X := X') (ObjectProperty.homMk Z'.1.ι) Z'.2.2
       hrE hrS).1 hZ'fp
   obtain ⟨d, J, hd, hJft, hJI, hJZ⟩ := Stacks.Blowup.exists_secondCentre_of_iso I₀ hI₀ft
     ((BigFppfOver.toScheme B S hS).map π) (Stacks.Blowup.reesSituationBlowUpIso I₀)
@@ -544,10 +533,10 @@ theorem exists_chart_secondCentre (hX : IsQuasiCompactSpace B S hS X.obj)
 quasi-compact, `Z ⊆ X` and `Z' ⊆ X'` of finite presentation and `b` the blowup of `X` in `Z`,
 some degree `d > 0` has the inverse image along `b` of the scheme-theoretic image `C` of
 `Z' + dE ⟶ X` equal to `Z' + dE`. -/
-theorem exists_preimage_exceptionalSumImage_eq (hX : IsQuasiCompactSpace B S hS X.obj)
-    {Z : ClosedSubspaces B S hS X.obj} (hZfp : IsFinitePresentation B S hS Z.val.ι)
+theorem exists_preimage_exceptionalSumImage_eq (hX : IsQuasiCompactSpace B S hS X.1)
+    {Z : ClosedSubspaces B S hS X.1} (hZfp : IsFinitePresentation B S hS Z.1.ι)
     {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
-    {Z' : ClosedSubspaces B S hS X'.obj} (hZ'fp : IsFinitePresentation B S hS Z'.val.ι) :
+    {Z' : ClosedSubspaces B S hS X'.1} (hZ'fp : IsFinitePresentation B S hS Z'.1.ι) :
     ∃ d : ℕ, 0 < d ∧
       preimageClosedSubspace b (exceptionalSumImage b Z Z' d) = exceptionalSum b Z Z' d := by
   obtain ⟨d, -, -, -, -, -, -, -, -, -, -, -, -, hd, -, -, -, -, -, hpre, -⟩ :=
@@ -559,18 +548,18 @@ There are a degree `d`, an étale chart `p : V ⟶ X` with `V` compact and a fin
 sheaf `J₀` on `V` contained in the chart ideal sheaf of the scheme-theoretic image `C` of
 `Z' + dE ⟶ X`, such that every closed subspace `T ⊆ X` whose chart ideal sheaf at `p` contains
 `J₀` has `b⁻¹(T) ⊆ Z' + dE`. -/
-theorem exists_chart_le_chartKer_exceptionalSumImage (hX : IsQuasiCompactSpace B S hS X.obj)
-    {Z : ClosedSubspaces B S hS X.obj} (hZfp : IsFinitePresentation B S hS Z.val.ι)
+theorem exists_chart_le_chartKer_exceptionalSumImage (hX : IsQuasiCompactSpace B S hS X.1)
+    {Z : ClosedSubspaces B S hS X.1} (hZfp : IsFinitePresentation B S hS Z.1.ι)
     {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
-    {Z' : ClosedSubspaces B S hS X'.obj} (hZ'fp : IsFinitePresentation B S hS Z'.val.ι) :
-    ∃ (d : ℕ) (V : BigFppfOver B S hS) (p : yoneda.obj V ⟶ X.obj)
+    {Z' : ClosedSubspaces B S hS X'.1} (hZ'fp : IsFinitePresentation B S hS Z'.1.ι) :
+    ∃ (d : ℕ) (V : BigFppfOver B S hS) (p : yoneda.obj V ⟶ X.1)
       (J₀ : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData),
       CompactSpace ((BigFppfOver.toScheme B S hS).obj V) ∧
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf p ∧
       J₀.IsFiniteType ∧ J₀ ≤ chartKer B S hS X (exceptionalSumImage b Z Z' d) p ∧
-      ∀ T : ClosedSubspaces B S hS X.obj, J₀ ≤ chartKer B S hS X T p →
-        (preimageClosedSubspace b T).val ≤ (exceptionalSum b Z Z' d).val := by
+      ∀ T : ClosedSubspaces B S hS X.1, J₀ ≤ chartKer B S hS X T p →
+        (preimageClosedSubspace b T).1 ≤ (exceptionalSum b Z Z' d).1 := by
   obtain ⟨d, V, -, p, -, -, J, haff, -, hpE, -, -, -, -, hJft, -, -, h₁, h₂, -, -⟩ :=
     exists_chart_secondCentre hX hZfp hb hZ'fp
   have := haff

@@ -134,7 +134,7 @@ theorem bijective_liftBaseChange_ker (A Bc : Type*) [CommRing A] [CommRing Bc] [
     have hz0 : AlgebraTensorModule.lTensor Bc Bc g z = 0 := by
       refine h₁.1 ?_
       rw [hsq, hz, map_zero]
-      exact y.property
+      exact y.2
     refine ⟨(LinearMap.tensorKerEquiv Bc Bc g).symm ⟨z, hz0⟩, Subtype.ext ?_⟩
     rw [hker, show (LinearMap.tensorKer Bc Bc g
       ((LinearMap.tensorKerEquiv Bc Bc g).symm ⟨z, hz0⟩) : Bc ⊗[A] M₀) = z from
@@ -334,10 +334,6 @@ theorem exists_app_kernel_ι_eq {M N : Modules.{u, max (u + 1) m} B S hS F hF} (
     (U : ((smallEtaleRingedSite B S hS F hF).C)ᵒᵖ)
     (z : M.val.obj U) (hz : f.val.app U z = 0) :
     ∃ w : (kernel f).val.obj U, (kernel.ι f).val.app U w = z := by
-  have := Stacks.SheafOfModules.coefficientSheafification.{u + 1, u, max (u + 1) m}
-    (smallEtaleRingedSite B S hS F hF).J
-  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u + 1, u, max (u + 1) m}
-    (smallEtaleRingedSite B S hS F hF).J
   set G := SheafOfModules.evaluation
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O) U with hG
   have hz' : (G.map f) z = 0 := hz
@@ -346,7 +342,7 @@ theorem exists_app_kernel_ι_eq {M N : Modules.{u, max (u + 1) m} B S hS F hF} (
   have h1 := ConcreteCategory.congr_hom (ModuleCat.kernelIsoKer_inv_kernel_ι (G.map f)) k
   have h2 := ConcreteCategory.congr_hom (PreservesKernel.iso_inv_ι G f)
     ((ModuleCat.kernelIsoKer (G.map f)).inv k)
-  change (G.map (kernel.ι f)) ((PreservesKernel.iso G f).inv _) = z
+  show (G.map (kernel.ι f)) ((PreservesKernel.iso G f).inv _) = z
   rw [show (G.map (kernel.ι f)) ((PreservesKernel.iso G f).inv
       ((ModuleCat.kernelIsoKer (G.map f)).inv k))
     = ((PreservesKernel.iso G f).inv ≫ G.map (kernel.ι f))
@@ -358,7 +354,7 @@ theorem exists_app_kernel_ι_eq {M N : Modules.{u, max (u + 1) m} B S hS F hF} (
 theorem app_kernel_ι_comp_eq_zero {M N : Modules.{u, max (u + 1) m} B S hS F hF} (f : M ⟶ N)
     (U : ((smallEtaleRingedSite B S hS F hF).C)ᵒᵖ) (x : (kernel f).val.obj U) :
     f.val.app U ((kernel.ι f).val.app U x) = 0 := by
-  change (kernel.ι f ≫ f).val.app U x = 0
+  show (kernel.ι f ≫ f).val.app U x = 0
   rw [kernel.condition f]
   rfl
 

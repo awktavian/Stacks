@@ -21,9 +21,6 @@ depend on the site presenting it.
 
 * `AlgebraicGeometry.RingedSite.denseRestrictModules`: restriction of sheaves of modules to the
   dense subsite.
-* `AlgebraicGeometry.RingedSite.denseRestrictModulesSection`: a section over `G.obj U`, read as
-  a section over `U` of the restriction, with its restriction maps, scalar action and free
-  generators characterised by `rfl` lemmas.
 * `AlgebraicGeometry.RingedSite.denseRestrictModulesTensorIso`: it commutes with the tensor
   product sheaf.
 * `AlgebraicGeometry.RingedSite.isInvertible_denseRestrictModules_obj` and
@@ -97,20 +94,25 @@ instances do the carrying. -/
 
 /-- Sheaves of abelian groups on the restricted site admit weak sheafification whenever they do
 on `J`. -/
-theorem hasWeakSheafify_denseRestrict [HasWeakSheafify J AddCommGrpCat.{w}] :
+instance hasWeakSheafify_denseRestrict [HasWeakSheafify J AddCommGrpCat.{w}] :
     HasWeakSheafify (denseRestrict J X G).J AddCommGrpCat.{w} :=
   inferInstanceAs (HasWeakSheafify J AddCommGrpCat.{w})
 
-attribute [local instance] AlgebraicGeometry.RingedSite.hasWeakSheafify_denseRestrict
-
 /-- On the restricted site, the morphisms of presheaves of abelian groups inverted by
 sheafification are the locally bijective ones whenever this holds for `J`. -/
-theorem wEqualsLocallyBijective_denseRestrict
+instance wEqualsLocallyBijective_denseRestrict
     [J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
     (denseRestrict J X G).J.WEqualsLocallyBijective AddCommGrpCat.{w} :=
   inferInstanceAs (J.WEqualsLocallyBijective AddCommGrpCat.{w})
 
-attribute [local instance] AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_denseRestrict
+/-- The abelian group structure on the Picard group of the restricted ringed site, named for the
+same reason as `Stacks.Cohomology.Torsors.Generators.picardGroupAddCommGroup`: instance search
+does not find it through the projections of `AlgebraicGeometry.RingedSite.denseRestrict`. -/
+instance addCommGroupPicardGroupDenseRestrict [HasWeakSheafify J AddCommGrpCat.{w}]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
+    AddCommGroup (Picard.PicardGroup (denseRestrict J X G).O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf (denseRestrict J X G).O).property) :=
+  Stacks.Cohomology.Torsors.Generators.picardGroupAddCommGroup (denseRestrict J X G)
 
 /-! ### Restriction of sheaves of modules -/
 
@@ -125,28 +127,22 @@ abbrev denseRestrictModules :
   Stacks.DenseSubsiteModules.moduleRestriction J X.J G (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
 
 /-- Restriction of sheaves of modules to a dense subsite is faithful. -/
-theorem faithful_denseRestrictModules : (denseRestrictModules J X G).Faithful :=
+instance faithful_denseRestrictModules : (denseRestrictModules J X G).Faithful :=
   inferInstanceAs (Stacks.DenseSubsiteModules.moduleRestriction J X.J G
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).Faithful
 
-attribute [local instance] AlgebraicGeometry.RingedSite.faithful_denseRestrictModules
-
 /-- Restriction of sheaves of modules to a dense subsite is full. -/
-theorem full_denseRestrictModules : (denseRestrictModules J X G).Full :=
+instance full_denseRestrictModules : (denseRestrictModules J X G).Full :=
   inferInstanceAs (Stacks.DenseSubsiteModules.moduleRestriction J X.J G
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).Full
 
-attribute [local instance] AlgebraicGeometry.RingedSite.full_denseRestrictModules
-
 /-- Restriction of sheaves of modules to a dense subsite is essentially surjective, given the
 Comparison Lemma for sheaves of abelian groups. -/
-theorem essSurj_denseRestrictModules
+instance essSurj_denseRestrictModules
     [(G.sheafPushforwardContinuous AddCommGrpCat.{w} J X.J).IsEquivalence] :
     (denseRestrictModules J X G).EssSurj :=
   inferInstanceAs (Stacks.DenseSubsiteModules.moduleRestriction J X.J G
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).EssSurj
-
-attribute [local instance] AlgebraicGeometry.RingedSite.essSurj_denseRestrictModules
 
 /-- Restriction of sheaves of modules to a dense subsite carries the structure sheaf to the
 structure sheaf, on the nose. -/
@@ -157,73 +153,6 @@ theorem denseRestrictModules_obj_unit :
       SheafOfModules.unit (TensorSheafification.structureSheaf (denseRestrict J X G).O.obj
         (Stacks.SheafOfModules.Tensor.ringSheaf (denseRestrict J X G).O).property) :=
   rfl
-
-/-! ### Sections of the restriction
-
-The sections over `U` of `(denseRestrictModules J X G).obj M` are the sections of `M` over
-`G.obj U`, and the functions over `U` of the restricted structure sheaf are the functions on
-`G.obj U`, but only definitionally: the module structure is the restriction of scalars along the
-identity of `Stacks.DenseSubsiteModules.ringRestriction`. When `M` is a concrete module whose
-sections are not a structure the unifier can unfold cheaply (an inverse image of modules, whose
-sections are sealed), leaving that identification to unification is expensive. These
-declarations make it once, for a variable `M`: a consumer applies
-`AlgebraicGeometry.RingedSite.denseRestrictModulesSection` and rewrites with the lemmas below,
-which hold by `rfl`. -/
-
-/-- **A section over `G.obj U`, read as a section over `U` of the restriction to the dense
-subsite.** This is the identity of the underlying sections. -/
-def denseRestrictModulesSection
-    (M : SheafOfModules.{w} (TensorSheafification.structureSheaf X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property)) (U : Cᵒᵖ)
-    (x : M.val.obj (Opposite.op (G.obj U.unop))) :
-    ((denseRestrictModules J X G).obj M).val.obj U :=
-  x
-
-/-- **A function on `G.obj U`, read as a function over `U` of the restricted structure
-sheaf.** This is the identity of the underlying rings. -/
-def denseRestrictRingSection (U : Cᵒᵖ)
-    (r : (TensorSheafification.structureSheaf X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property).obj.obj (Opposite.op (G.obj U.unop))) :
-    (TensorSheafification.structureSheaf (denseRestrict J X G).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (denseRestrict J X G).O).property).obj.obj U :=
-  r
-
-/-- The restriction maps of the restriction to the dense subsite, on a section read from `M`,
-are the restriction maps of `M` along the images under `G`. -/
-theorem denseRestrictModules_restrictₛₗ_section
-    (M : SheafOfModules.{w} (TensorSheafification.structureSheaf X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property)) {U V : Cᵒᵖ} (f : U ⟶ V)
-    (x : M.val.obj (Opposite.op (G.obj U.unop))) :
-    ((denseRestrictModules J X G).obj M).val.restrictₛₗ f
-        (denseRestrictModulesSection J X G M U x) =
-      denseRestrictModulesSection J X G M V (M.val.map (G.map f.unop).op x) :=
-  rfl
-
-/-- A function read on the dense subsite acts on a section read on the dense subsite as it acts
-on the section of `M`. -/
-theorem denseRestrictRingSection_smul_section
-    (M : SheafOfModules.{w} (TensorSheafification.structureSheaf X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property)) (U : Cᵒᵖ)
-    (r : (TensorSheafification.structureSheaf X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property).obj.obj (Opposite.op (G.obj U.unop)))
-    (x : M.val.obj (Opposite.op (G.obj U.unop))) :
-    denseRestrictRingSection J X G U r • denseRestrictModulesSection J X G M U x =
-      denseRestrictModulesSection J X G M U (r • x) :=
-  rfl
-
-/-- A section read on the dense subsite is a free generator over `U` exactly when it is a free
-generator of `M` over `G.obj U`. -/
-theorem bijective_smul_denseRestrictModulesSection_iff
-    (M : SheafOfModules.{w} (TensorSheafification.structureSheaf X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property)) (U : Cᵒᵖ)
-    (x : M.val.obj (Opposite.op (G.obj U.unop))) :
-    Function.Bijective (fun r : (TensorSheafification.structureSheaf (denseRestrict J X G).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (denseRestrict J X G).O).property).obj.obj U =>
-          r • denseRestrictModulesSection J X G M U x) ↔
-      Function.Bijective (fun r : (TensorSheafification.structureSheaf X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property).obj.obj
-          (Opposite.op (G.obj U.unop)) => r • x) :=
-  Iff.rfl
 
 /-! ### Invertibility -/
 
@@ -320,26 +249,20 @@ theorem denseRestrictInvertibleModules_obj_obj
       (denseRestrictModules J X G).obj L.obj :=
   rfl
 
-omit [(G.sheafPushforwardContinuous AddCommGrpCat.{w} J X.J).IsEquivalence] in
 /-- Restriction to a dense subsite is faithful on invertible sheaves of modules. -/
-theorem faithful_denseRestrictInvertibleModules :
+instance faithful_denseRestrictInvertibleModules :
     (denseRestrictInvertibleModules J X G).Faithful :=
   inferInstanceAs (ObjectProperty.lift _
     (ObjectProperty.ι (IsInvertible X.O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property) ⋙ denseRestrictModules J X G)
     _).Faithful
 
-attribute [local instance] AlgebraicGeometry.RingedSite.faithful_denseRestrictInvertibleModules
-
-omit [(G.sheafPushforwardContinuous AddCommGrpCat.{w} J X.J).IsEquivalence] in
 /-- Restriction to a dense subsite is full on invertible sheaves of modules. -/
-theorem full_denseRestrictInvertibleModules : (denseRestrictInvertibleModules J X G).Full :=
+instance full_denseRestrictInvertibleModules : (denseRestrictInvertibleModules J X G).Full :=
   inferInstanceAs (ObjectProperty.lift _
     (ObjectProperty.ι (IsInvertible X.O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property) ⋙ denseRestrictModules J X G)
     _).Full
-
-attribute [local instance] AlgebraicGeometry.RingedSite.full_denseRestrictInvertibleModules
 
 /-- Restriction to a dense subsite is essentially surjective on invertible sheaves of modules:
 a preimage of the underlying sheaf of modules is invertible because restriction reflects
@@ -356,10 +279,6 @@ instance essSurj_denseRestrictInvertibleModules :
       ⟨ObjectProperty.isoMk _ ((denseRestrictModules J X G).objObjPreimageIso M.obj)⟩⟩
 
 end InvertibleModules
-
-attribute [local instance] AlgebraicGeometry.RingedSite.faithful_denseRestrictInvertibleModules
-
-attribute [local instance] AlgebraicGeometry.RingedSite.full_denseRestrictInvertibleModules
 
 /-! ### The Picard group -/
 
@@ -403,7 +322,7 @@ theorem denseRestrictPicardEquiv_classOf
         (Stacks.SheafOfModules.Tensor.ringSheaf (denseRestrict J X G).O).property
         ((denseRestrictModules J X G).obj L)
         (isInvertible_denseRestrictModules_obj J X G L hL) := by
-  change (Picard.picardGroupData (denseRestrict J X G).O.obj
+  show (Picard.picardGroupData (denseRestrict J X G).O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf (denseRestrict J X G).O).property).classEquiv
         (denseRestrictSkeletonEquiv J X G
           ((Picard.picardGroupData X.O.obj

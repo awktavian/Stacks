@@ -46,7 +46,6 @@ public theorem exists_hom_of_sheafFiber {I : Type (max (u + 1) v)}
     ∃ c : Q ⟶ G, (∀ i, a i ≫ c = b i) ∧
       ∀ s, ((geometricPointSitePoint B S.obj S.property s).sheafFiber
         (A := AddCommGrpCat.{max (u + 1) v})).map c = r s := by
-  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S.obj S.property
   have hcol : HasColimitsOfShape (Discrete I)
       (Sheaf (SmallEtale.topology B S.obj S.property) AddCommGrpCat.{max (u + 1) v}) :=
     Sheaf.instHasColimitsOfShape
@@ -63,8 +62,8 @@ public theorem exists_hom_of_sheafFiber {I : Type (max (u + 1) v)}
     exact (isColimitOfPreserves ((geometricPointSitePoint B S.obj S.property s).sheafFiber
       (A := AddCommGrpCat.{max (u + 1) v})) (colimit.isColimit (Discrete.functor P))).hom_ext
       fun ⟨i⟩ => h i
-  have hαi : ∀ i, Sigma.ι P i ≫ α = a i := fun i => Sigma.ι_comp_desc _ _
-  have hβi : ∀ i, Sigma.ι P i ≫ β = b i := fun i => Sigma.ι_comp_desc _ _
+  have hαi : ∀ i, Sigma.ι P i ≫ α = a i := fun i => Sigma.ι_desc _ _
+  have hβi : ∀ i, Sigma.ι P i ≫ β = b i := fun i => Sigma.ι_desc _ _
   have hepiα : ∀ s, Epi (((geometricPointSitePoint B S.obj S.property s).sheafFiber
       (A := AddCommGrpCat.{max (u + 1) v})).map α) := by
     intro s
@@ -115,15 +114,15 @@ public theorem compFiber_induction (y : GeometricFiberPoint B (jY ≫ g) s)
       GeometricFiberPoint B f ((openFiberPoint B jY g s y).toGeometricPoint B g s) → Prop)
     (hP : ∀ x : GeometricFiberPoint B (jX ≫ f ≫ g) s,
       P (compFiberBase B g sq s x) (compFiberTop B g sq s x)) : P y x := by
-  have hm : y.val ≫ B.inclusion.map jY = x.val ≫ B.inclusion.map f := x.property.symm
-  let l := (hsq.map B.inclusion).lift y.val x.val hm
-  have h2 : l ≫ B.inclusion.map jX = x.val := (hsq.map B.inclusion).lift_snd _ _ _
+  have hm : y.1 ≫ B.inclusion.map jY = x.1 ≫ B.inclusion.map f := x.2.symm
+  let l := (hsq.map B.inclusion).lift y.1 x.1 hm
+  have h2 : l ≫ B.inclusion.map jX = x.1 := (hsq.map B.inclusion).lift_snd _ _ _
   obtain ⟨x'', h1', h2'⟩ : ∃ x'' : GeometricFiberPoint B (jX ≫ f ≫ g) s,
-      x''.val ≫ B.inclusion.map f' = y.val ∧ x''.val ≫ B.inclusion.map jX = x.val := by
+      x''.1 ≫ B.inclusion.map f' = y.1 ∧ x''.1 ≫ B.inclusion.map jX = x.1 := by
     refine ⟨⟨l, ?_⟩, (hsq.map B.inclusion).lift_fst _ _ _, h2⟩
     change l ≫ (B.inclusion.map jX ≫ B.inclusion.map f ≫ B.inclusion.map g) = s.hom
     rw [← Category.assoc, h2, ← Category.assoc, ← hm, Category.assoc]
-    exact y.property
+    exact y.2
   obtain rfl : compFiberBase B g sq s x'' = y := Subtype.ext h1'
   obtain rfl : compFiberTop B g sq s x'' = x := Subtype.ext h2'
   exact hP x''
@@ -170,8 +169,8 @@ public theorem compFiberStalksMap_openCovarianceFiberStalksMap
     refine ⟨compFiberBase B g sq s x'', ?_⟩
     rw [← compFiberPoint_compFiberPointOf B f g s y x, ← hx]
     refine Subtype.ext ?_
-    change (x''.val ≫ B.inclusion.map f') ≫ B.inclusion.map jY =
-      (x''.val ≫ B.inclusion.map jX) ≫ B.inclusion.map f
+    change (x''.1 ≫ B.inclusion.map f') ≫ B.inclusion.map jY =
+      (x''.1 ≫ B.inclusion.map jX) ≫ B.inclusion.map f
     rw [Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp, sq]
 
 end PieceStalk
@@ -226,12 +225,11 @@ public abbrev CompCoverIndex :=
 
 /-- The piece of the comparison on the inverse image of an affine open of `Y`. -/
 public def compCoverPiece (i : CompCoverIndex.{u, v} B (Y := Y)) :
-    (openShriekPushforward.{u, v} B (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.val))
+    (openShriekPushforward.{u, v} B (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.1))
         (f ≫ g)).obj F ⟶
       (fShriekFunctor.{u, v} B g).obj ((fShriekFunctor.{u, v} B f).obj F) :=
-  haveI := isSeparated_compCover B g i.down.val i.down.property
-  compPieceMap B g (compCoverRestrict_sq B f i.down.val) (isPullback_compCoverRestrict B f
-      i.down.val) F
+  haveI := isSeparated_compCover B g i.down.1 i.down.2
+  compPieceMap B g (compCoverRestrict_sq B f i.down.1) (isPullback_compCoverRestrict B f i.down.1) F
 
 /-- **The stalk behaviour of the comparison of Stacks 0F6T**: on the stalk decompositions of
 Stacks 0F5F at every geometric point of `Z`, a morphism `(f ≫ g)_! F ⟶ g_!(f_! F)` is the
@@ -254,16 +252,16 @@ public theorem compCover_jointlyEpi (s : GeometricPoint Z.obj) (T : AddCommGrpCa
     (h : ∀ i : CompCoverIndex.{u, v} B (Y := Y),
       ((geometricPointSitePoint B Z.obj Z.property s).sheafFiber).map
           ((openCovarianceShriekMap.{u, v} B
-            (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.val)) (f ≫ g)).app F) ≫ u₁ =
+            (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.1)) (f ≫ g)).app F) ≫ u₁ =
         ((geometricPointSitePoint B Z.obj Z.property s).sheafFiber).map
           ((openCovarianceShriekMap.{u, v} B
-            (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.val)) (f ≫ g)).app F) ≫ u₂) :
+            (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.1)) (f ≫ g)).app F) ≫ u₂) :
     u₁ = u₂ := by
   classical
   refine (cancel_epi (fShriekStalkIso.{u, v} B (f ≫ g) s F).inv).1 ?_
   refine AddCommGrpCat.hom_ext (DirectSum.addHom_ext fun x b => ?_)
   obtain ⟨V, hV, hyV, -⟩ := exists_isAffineOpen_mem_and_subset
-    (show (x.val ≫ B.inclusion.map f).base default ∈ (⊤ : (B.inclusion.obj Y).Opens) from trivial)
+    (show (x.1 ≫ B.inclusion.map f).base default ∈ (⊤ : (B.inclusion.obj Y).Opens) from trivial)
   let i : CompCoverIndex.{u, v} B (Y := Y) := ⟨⟨V, hV⟩⟩
   obtain ⟨x', rfl⟩ := OpenCoverShriek.exists_openFiberPoint_of_mem_opens B (f ≫ g) s
     (compCoverOpen B f V) x hyV
@@ -305,24 +303,24 @@ public theorem exists_hasCompShriekStalks :
       HasCompShriekStalks B f g F c := by
   obtain ⟨c, -, hc⟩ := exists_hom_of_sheafFiber B (I := CompCoverIndex.{u, v} B (Y := Y))
     (fun i => (openCovarianceShriekMap.{u, v} B
-      (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.val)) (f ≫ g)).app F)
+      (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.1)) (f ≫ g)).app F)
     (fun i => compCoverPiece B f g F i)
     (fun s => (fShriekStalkIso.{u, v} B (f ≫ g) s F).hom ≫
       AddCommGrpCat.ofHom (compFiberStalksMap B f g s F) ≫
       (fShriekStalkIso.{u, v} B g s ((fShriekFunctor.{u, v} B f).obj F)).inv)
     (fun s i => by
-      have := isSeparated_compCover B g i.down.val i.down.property
+      have := isSeparated_compCover B g i.down.1 i.down.2
       refine (cancel_epi (fShriekStalkIso.{u, v} B
-        (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.val) ≫ f ≫ g) s
+        (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.1) ≫ f ≫ g) s
         ((openRestriction.{u, v} B
-          (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.val))).obj F)).inv).1 ?_
+          (OpenCoverShriek.openSchemeι B (compCoverOpen B f i.down.1))).obj F)).inv).1 ?_
       refine (cancel_mono (fShriekStalkIso.{u, v} B g s
         ((fShriekFunctor.{u, v} B f).obj F)).hom).1 ?_
       refine ConcreteCategory.hom_ext _ _ fun ξ => ?_
       exact (Iso.inv_hom_id_apply (fShriekStalkIso.{u, v} B g s
         ((fShriekFunctor.{u, v} B f).obj F)) _).trans
-        (compFiberStalksMap_openCovarianceFiberStalksMap B g (compCoverRestrict_sq B f i.down.val)
-          (isPullback_compCoverRestrict B f i.down.val) F s ξ))
+        (compFiberStalksMap_openCovarianceFiberStalksMap B g (compCoverRestrict_sq B f i.down.1)
+          (isPullback_compCoverRestrict B f i.down.1) F s ξ))
     (compCover_jointlyEpi B f g F)
   exact ⟨c, hc⟩
 
@@ -366,11 +364,11 @@ public theorem compFiberStalksMap_natural (s : GeometricPoint Z.obj)
     ConcreteCategory.congr_hom
       (fShriekStalkIso_natural.{u, v} B f (y.toGeometricPoint B g s) φ) _
   rw [hn]
-  change (colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B X.obj
-      X.property ((compFiberPointOf B f g s y x).toGeometricPoint B (f ≫ g) s))).op φ.hom)).hom
+  change (colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B X.obj
+      X.property ((compFiberPointOf B f g s y x).toGeometricPoint B (f ≫ g) s))).op φ.1)).hom
       (ξ (compFiberPointOf B f g s y x)) =
-    (colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B X.obj
-      X.property (x.toGeometricPoint B f (y.toGeometricPoint B g s)))).op φ.hom)).hom
+    (colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B X.obj
+      X.property (x.toGeometricPoint B f (y.toGeometricPoint B g s)))).op φ.1)).hom
       (((fShriekStalkIso.{u, v} B f (y.toGeometricPoint B g s) F).hom
           ((compFiberStalksMap B f g s F ξ : fiberStalks.{u, max (u + 1) v} B g s _) y) :
         fiberStalks.{u, max (u + 1) v} B f _ F) x)

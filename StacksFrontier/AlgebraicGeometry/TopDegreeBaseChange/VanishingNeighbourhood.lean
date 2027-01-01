@@ -76,9 +76,9 @@ theorem isZero_pullback_firstDirectImage_iff_of_factor_of_isPullback (f : X ⟶ 
   have hrange : Set.range g' ⊆ Set.range (f ⁻¹ᵁ W).ι := by
     rintro _ ⟨z, rfl⟩
     rw [Scheme.Opens.range_ι]
-    change f (g' z) ∈ W
+    show f (g' z) ∈ W
     rw [← Scheme.Hom.comp_apply, sq.w, Scheme.Hom.comp_apply]
-    exact (g₀ (f' z)).property
+    exact (g₀ (f' z)).2
   let l := IsOpenImmersion.lift (f ⁻¹ᵁ W).ι g' hrange
   have hl : l ≫ (f ⁻¹ᵁ W).ι = g' := IsOpenImmersion.lift_fac _ _ _
   have hp : l ≫ (f ∣_ W) = f' ≫ g₀ := by
@@ -159,14 +159,14 @@ theorem exists_isOpen_firstDirectImage_vanishes_of_factor (f : X ⟶ Y) [IsPrope
   let V : Y.Opens := W.ι ''ᵁ V'
   have hVW : V ≤ W := by
     rintro _ ⟨w, -, rfl⟩
-    exact w.property
+    exact w.2
   have hstalk : ∀ v : Y, v ∈ V → IsZero (P.presheaf.stalk v) := by
     rintro _ ⟨w, hw, rfl⟩
     exact IsZero.of_iso ((notMem_supp_iff_isZero_stalk M' w).mp hw)
       ((Scheme.Modules.restrictStalkNatIso W.ι w).app P).symm
   have hres : IsZero ((Scheme.Modules.restrictFunctor V.ι).obj P) :=
     isZero_of_forall_isZero_stalk _ fun v =>
-      IsZero.of_iso (hstalk _ v.property) ((Scheme.Modules.restrictStalkNatIso V.ι v).app P)
+      IsZero.of_iso (hstalk _ v.2) ((Scheme.Modules.restrictStalkNatIso V.ι v).app P)
   refine ⟨V, hVW, ?_, hres, fun Y'' g' => ?_⟩
   · rintro _ ⟨z, rfl⟩
     refine ⟨g₀ z, notMem_supp_of_isZero_pullback M' hft g₀ z hpull', ?_⟩
@@ -249,7 +249,7 @@ theorem exists_isOpen_firstDirectImage_vanishes_universally (f : X ⟶ Y) [IsPro
   refine ⟨V, hyV, hres, fun Y' g => huniv (IsPullback.of_hasPullback f (g ≫ V.ι)) ?_⟩
   rintro _ ⟨z, rfl⟩
   rw [Scheme.Hom.comp_apply]
-  exact (g z).property
+  exact (g z).2
 
 end
 

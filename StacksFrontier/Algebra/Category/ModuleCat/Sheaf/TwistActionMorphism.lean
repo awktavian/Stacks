@@ -177,7 +177,7 @@ theorem tensorSectionsAt_add_left (U : Cᵒᵖ)
     tensorSectionsAt O hO U F G (s + s') t =
       tensorSectionsAt O hO U F G s t + tensorSectionsAt O hO U F G s' t := by
   simp only [tensorSectionsAt, TensorProduct.add_tmul]
-  exact map_add _ _ _
+  exact map_add ((TensorSheafification.toSheafify O hO (F.val ⊗ G.val)).app U).hom _ _
 
 /-- The pairing of sections over an object is additive in its right argument. -/
 theorem tensorSectionsAt_add_right (U : Cᵒᵖ)
@@ -186,7 +186,7 @@ theorem tensorSectionsAt_add_right (U : Cᵒᵖ)
     tensorSectionsAt O hO U F G s (t + t') =
       tensorSectionsAt O hO U F G s t + tensorSectionsAt O hO U F G s t' := by
   simp only [tensorSectionsAt, TensorProduct.tmul_add]
-  exact map_add _ _ _
+  exact map_add ((TensorSheafification.toSheafify O hO (F.val ⊗ G.val)).app U).hom _ _
 
 /-- Pairing with the zero section on the left gives the zero section. -/
 theorem tensorSectionsAt_zero_left (U : Cᵒᵖ)
@@ -268,7 +268,7 @@ theorem actionOf_add
           (tensorPowerMulSectionAt O hO U L n j
             ((TensorPower.tensorPower O hO L n).val.map (terminal.from U.unop).op a) y) := by
     intro a
-    change (twistActionHom O hO L F n j (globalSectionHom O hO _ a)).val.app U _ = _
+    show (twistActionHom O hO L F n j (globalSectionHom O hO _ a)).val.app U _ = _
     rw [twistActionHom_pure, globalSectionHom_app]
   refine (e (s + s')).trans (Eq.trans ?_ ((congrArg₂ (· + ·) (e s).symm (e s').symm).trans
     (add_val_app O hO (actionOf O hO L F n j s) (actionOf O hO L F n j s') U
@@ -293,7 +293,7 @@ theorem actionOf_zero
   intro U x y
   refine Eq.trans ?_ (zero_val_app O hO U
     (tensorSectionsAt O hO U F (TensorPower.tensorPower O hO L j) x y)).symm
-  change (twistActionHom O hO L F n j (globalSectionHom O hO _
+  show (twistActionHom O hO L F n j (globalSectionHom O hO _
     (0 : (TensorPower.tensorPower O hO L n).val.obj (op (⊤_ C))))).val.app U _ = 0
   rw [twistActionHom_pure, globalSectionHom_app]
   have hm : (TensorPower.tensorPower O hO L n).val.map (terminal.from U.unop).op

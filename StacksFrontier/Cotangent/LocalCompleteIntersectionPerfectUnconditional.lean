@@ -118,13 +118,13 @@ def naiveComplexHomotopyCochain : Cochain (naiveComplex P) (naiveComplex P') (-1
 `naiveComplexHomotopyZero s t`. -/
 theorem naiveComplexHomotopyCochain_v_zero :
     (naiveComplexHomotopyCochain s t).v 0 (-1) (by norm_num) = naiveComplexHomotopyZero s t := by
-  rw [naiveComplexHomotopyCochain, Cochain.mk_v, dite_eq_left rfl, eqToHom_refl, eqToHom_refl,
+  rw [naiveComplexHomotopyCochain, Cochain.mk_v, dif_pos rfl, eqToHom_refl, eqToHom_refl,
     Category.id_comp, Category.comp_id]
 
 /-- The components of `naiveComplexHomotopyCochain s t` out of every degree `p ≠ 0` vanish. -/
 theorem naiveComplexHomotopyCochain_v_of_ne (p q : ℤ) (hpq : p + (-1) = q) (hp : p ≠ 0) :
     (naiveComplexHomotopyCochain s t).v p q hpq = 0 := by
-  rw [naiveComplexHomotopyCochain, Cochain.mk_v, dite_eq_right hp]
+  rw [naiveComplexHomotopyCochain, Cochain.mk_v, dif_neg hp]
 
 /-- The homotopy identity: `naiveComplexMap s = δ h + naiveComplexMap t`. -/
 theorem ofHom_naiveComplexMap_eq :
@@ -242,7 +242,7 @@ theorem isZero_homology_cotangentComplexDerived_of_isLocalCompleteIntersection
       (isGE_cotangentComplexDerivedBaseChange_of_isPolynomialAlgebra A P.Ring B hpoly) i
       (by omega)
   have h₃ : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} B) i).obj
-      (fundamentalVertex₃.{u} P.Ring B)) :=
+      (fundamentalVertex₃.{u, u} P.Ring B)) :=
     (isZero_homology_cotangentComplex_of_isKoszulRegular_unconditional P.Ring
       (CommAlgCat.of P.Ring B) P.algebraMap_surjective
       (isKoszulRegular_ker_algebraMap_of_isLocalCompleteIntersection P hlci) i hi).of_iso

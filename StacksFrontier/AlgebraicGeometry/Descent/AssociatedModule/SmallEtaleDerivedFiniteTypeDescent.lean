@@ -58,6 +58,8 @@ universe u d d'
 
 namespace AlgebraicGeometry.SmallEtale
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   [HasDerivedCategory.{d} (_root_.SheafOfModules.{u} S.ringCatSheaf)]
   [HasDerivedCategory.{d'} (_root_.SheafOfModules.{u} (structureSheaf B S hS))]

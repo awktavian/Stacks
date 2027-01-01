@@ -106,7 +106,7 @@ def rationalPointSection (x : Spec (.of D.k) ⟶ D.X) : D.parameterBase ⟶ D.pa
 theorem rationalPointSection_comp_parameterBaseMap (x : Spec (.of D.k) ⟶ D.X)
     (hx : x ≫ D.toBase = 𝟙 (Spec (.of D.k))) :
     D.rationalPointSection x ≫ D.parameterBaseMap = 𝟙 D.parameterBase := by
-  change AffineSpace.map D.basisIndex x ≫ AffineSpace.map D.basisIndex D.toBase = _
+  show AffineSpace.map D.basisIndex x ≫ AffineSpace.map D.basisIndex D.toBase = _
   rw [← AffineSpace.map_comp, hx, AffineSpace.map_id]
 
 /-- The image of a parameter under the section lies over it. -/
@@ -158,7 +158,7 @@ theorem universalDivisor_comap_rationalPointSection (x₀ : Spec (.of D.k) ⟶ U
     (fun i => AffineSpace.coord (Spec (.of D.k)) (ULift.up i)) hcoord
     (fun i => D.restrictedSection U (D.basis i))
   rw [h, ← D.universalDivisor_comap_chartMap U, ← Scheme.IdealSheafData.comap_comp]
-  change _ = D.universalDivisor.comap (AffineSpace.map D.basisIndex x₀ ≫ D.chartMap U)
+  show _ = D.universalDivisor.comap (AffineSpace.map D.basisIndex x₀ ≫ D.chartMap U)
   rw [chartMap, ← AffineSpace.map_comp]
   rfl
 
@@ -206,9 +206,8 @@ theorem rationalPointLinearForm_ne_zero
   refine h ?_
   have hpoly := ΓIso_hom_rationalPointLinearForm eU x₀
   rw [hzero, map_zero] at hpoly
-  have hc := congrArg (MvPolynomial.coeffAddMonoidHom (Finsupp.single (ULift.up i₀) 1)) hpoly
-  simp only [map_zero, MvPolynomial.coeffAddMonoidHom_apply] at hc
-  rw [MvPolynomial.coeff_sum,
+  have hc := congrArg (MvPolynomial.coeff (Finsupp.single (ULift.up i₀) 1)) hpoly
+  rw [MvPolynomial.coeff_zero, MvPolynomial.coeff_sum,
     Finset.sum_eq_single_of_mem i₀ (Finset.mem_univ i₀) ?_] at hc
   · rw [MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X_same, mul_one] at hc
     exact hc.symm
@@ -321,13 +320,13 @@ theorem universalSection_restrict_fibre_ne_zero
           (D.restrictedParameterSpace (rationalPointOpen eU x₀)).ι)
         ((Scheme.Modules.pullback D.parameterProjection).obj D.L) D.universalSection ≠ 0 := by
   let := D.isInvertible
-  have hbase : D.parameterBaseMap.base ((D.rationalPointSection (x₀ ≫ U.ι)).base u.val) = u.val :=
-    D.parameterBaseMap_rationalPointSection (x₀ ≫ U.ι) hx u.val
-  have hmem : (D.rationalPointSection (x₀ ≫ U.ι)).base u.val ∈
+  have hbase : D.parameterBaseMap.base ((D.rationalPointSection (x₀ ≫ U.ι)).base u.1) = u.1 :=
+    D.parameterBaseMap_rationalPointSection (x₀ ≫ U.ι) hx u.1
+  have hmem : (D.rationalPointSection (x₀ ≫ U.ι)).base u.1 ∈
       D.parameterBaseMap ⁻¹ᵁ rationalPointOpen eU x₀ := by
-    change D.parameterBaseMap.base _ ∈ rationalPointOpen eU x₀
+    show D.parameterBaseMap.base _ ∈ rationalPointOpen eU x₀
     rw [hbase]
-    exact u.property
+    exact u.2
   have hfib : (D.parameterBaseMap ∣_ rationalPointOpen eU x₀).base ⟨_, hmem⟩ = u :=
     Subtype.ext ((morphismRestrict_base_coe _ _ _).trans hbase)
   obtain ⟨z, hz⟩ :=
@@ -335,7 +334,7 @@ theorem universalSection_restrict_fibre_ne_zero
   refine Stacks.Divisors.ne_zero_of_notMem_supportSet_comap
     ((Scheme.Modules.pullback D.parameterProjection).obj D.L) D.universalSection _ (z := z) ?_
   rw [Scheme.Hom.comp_apply, hz]
-  exact (mem_rationalPointOpen_iff eU x₀ u.val).mp u.property
+  exact (mem_rationalPointOpen_iff eU x₀ u.1).mp u.2
 
 /-! ### The rational point is not a base point -/
 

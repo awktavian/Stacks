@@ -39,7 +39,7 @@ attribute [local instance] Stacks.EtaleCohomology.etaleModulesEnoughInjectivesZe
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
@@ -52,7 +52,7 @@ is `σ` applied to `Ψ` of the image of `x`, `σ` acting on `Hom(μ_n(k̄), M_N)
 `M_N`. -/
 theorem compactSupportCanonicalTwistEquiv_galoisCompactSupportGroupForgetIso
     (σ : kbar ≃ₐ[k] kbar) (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (x : letI := connectedSpace_of_isCurve B X f
@@ -68,7 +68,7 @@ theorem compactSupportCanonicalTwistEquiv_galoisCompactSupportGroupForgetIso
           ((((DerivedCategory.Plus.homologyFunctor (GaloisModules Λ k kbar) ((2 : ℕ) : ℤ)).obj
             (galoisDerivedCompactSupport Λ f j kbar
               ((Stacks.DerivedIndexing.singlePlusFunctor _ 0).obj
-                ((representationSheaf B X _ Λ).obj ρ)))).obj.obj.ρ σ).asHom.hom x)) =
+                ((representationSheaf B X _ Λ).obj ρ)))).obj.obj.ρ σ).hom x)) =
       rootsOfUnityHomRepresentation k kbar (Fintype.card Λ) Λ
         (geometricNormalCoinvariantsGaloisRepresentation B X f kbar Λ y ρ) σ
         (compactSupportCanonicalTwistEquiv B X f kbar Λ y j hn ρ
@@ -86,6 +86,7 @@ theorem compactSupportCanonicalTwistEquiv_galoisCompactSupportGroupForgetIso
     ((galoisCompactSupportGroupForgetIso Λ f j kbar
           ((Stacks.DerivedIndexing.singlePlusFunctor _ 0).obj
             ((representationSheaf B X _ Λ).obj ρ)) ((2 : ℕ) : ℤ)).hom x) using 2
+  exact h
 
 end AlgebraicGeometry
 

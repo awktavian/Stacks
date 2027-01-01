@@ -576,18 +576,18 @@ theorem IsUniversalFirstOrderThickening.of_surjectiveEtale
   have hjWS : AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map jW) :=
     (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ jW).1 (by rw [hjWmap]; exact hπS)
   -- finitely many affine opens of the chart already cover `U₀`
-  have hv (i : ((BigFppfOver.toScheme B S hS).obj W₁).affineOpens) : B.Contains i.val.toScheme :=
-    Scheme.size_lt_of_isOpenImmersion i.val.ι W₁.left.property
+  have hv (i : ((BigFppfOver.toScheme B S hS).obj W₁).affineOpens) : B.Contains i.1.toScheme :=
+    Scheme.size_lt_of_isOpenImmersion i.1.ι W₁.left.property
   have hopen : ∀ i : ((BigFppfOver.toScheme B S hS).obj W₁).affineOpens,
-      IsOpen (Set.range (i.val.ι ≫ (BigFppfOver.toScheme B S hS).map jW).base) := by
+      IsOpen (Set.range (i.1.ι ≫ (BigFppfOver.toScheme B S hS).map jW).base) := by
     intro i
     simpa [Set.image_univ] using
-      (i.val.ι ≫ (BigFppfOver.toScheme B S hS).map jW).isOpenMap _ isOpen_univ
+      (i.1.ι ≫ (BigFppfOver.toScheme B S hS).map jW).isOpenMap _ isOpen_univ
   have hcov : (Set.univ : Set ((BigFppfOver.toScheme B S hS).obj U₀)) ⊆
       ⋃ i : ((BigFppfOver.toScheme B S hS).obj W₁).affineOpens,
-        Set.range (i.val.ι ≫ (BigFppfOver.toScheme B S hS).map jW).base := by
+        Set.range (i.1.ι ≫ (BigFppfOver.toScheme B S hS).map jW).base := by
     intro x _
-    obtain ⟨y, hy⟩ := hjWS.surj x
+    obtain ⟨y, hy⟩ := hjWS.1 x
     obtain ⟨i, ⟨V₀, hV₀, rfl⟩, hpV₀, -⟩ :=
       ((BigFppfOver.toScheme B S hS).obj W₁).isBasis_affineOpens.exists_subset_of_mem_open
         (show y ∈ (Set.univ : Set ((BigFppfOver.toScheme B S hS).obj W₁)) from trivial)
@@ -597,17 +597,17 @@ theorem IsUniversalFirstOrderThickening.of_surjectiveEtale
   have : Finite { i : ((BigFppfOver.toScheme B S hS).obj W₁).affineOpens // i ∈ sfin } :=
     sfin.finite_toSet
   let Yfam : { i : ((BigFppfOver.toScheme B S hS).obj W₁).affineOpens // i ∈ sfin } →
-      Scheme.{u} := fun i => i.val.val.toScheme
+      Scheme.{u} := fun i => i.1.1.toScheme
   have instAff (i : { i : ((BigFppfOver.toScheme B S hS).obj W₁).affineOpens // i ∈ sfin }) :
-      IsAffine (Yfam i) := i.val.property
+      IsAffine (Yfam i) := i.1.2
   let d : (∐ Yfam) ⟶ (BigFppfOver.toScheme B S hS).obj W₁ :=
-    Limits.Sigma.desc (fun i => i.val.val.ι)
+    Limits.Sigma.desc (fun i => i.1.1.ι)
   have : IsZariskiLocalAtSource (@Etale.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Etale)
   have hdE : Etale d :=
-    IsZariskiLocalAtSource.sigmaDesc (fun i => by change Etale i.val.val.ι; infer_instance)
+    IsZariskiLocalAtSource.sigmaDesc (fun i => by change Etale i.1.1.ι; infer_instance)
   have hYc : B.Contains (∐ Yfam) := Scheme.size_sigmaObj_lt B.aleph0_lt_cutoff
-    B.aleph0_lt_cutoff_cof Cardinal.mk_le_aleph0 Yfam (fun i => hv i.val)
+    B.aleph0_lt_cutoff_cof Cardinal.mk_le_aleph0 Yfam (fun i => hv i.1)
   obtain ⟨Au, kA', eA, hkA'⟩ := exists_siteObject_toScheme_map_eq B S hS hYc d
   have : IsAffine (∐ Yfam) := inferInstance
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj Au) := isAffine_of_isAffineHom eA.hom
@@ -624,8 +624,8 @@ theorem IsUniversalFirstOrderThickening.of_surjectiveEtale
     refine ⟨(Limits.Sigma.ι Yfam ⟨i, hi⟩ ≫ eA.inv).base z, ?_⟩
     have hkey : (Limits.Sigma.ι Yfam ⟨i, hi⟩ ≫ eA.inv) ≫
         eA.hom ≫ d ≫ (BigFppfOver.toScheme B S hS).map jW =
-        i.val.ι ≫ (BigFppfOver.toScheme B S hS).map jW := by
-      rw [Category.assoc, Iso.inv_hom_id_assoc, ← Category.assoc, Limits.Sigma.ι_comp_desc]
+        i.1.ι ≫ (BigFppfOver.toScheme B S hS).map jW := by
+      rw [Category.assoc, Iso.inv_hom_id_assoc, ← Category.assoc, Limits.Sigma.ι_desc]
     have hcc := congrArg (fun f : Yfam ⟨i, hi⟩ ⟶ _ => f.base z) hkey
     simpa using hcc.trans hz
   -- the étale extension of `Au ⟶ U₀` across the thickening, by Stacks 039R
@@ -638,7 +638,7 @@ theorem IsUniversalFirstOrderThickening.of_surjectiveEtale
   have hfstsurj : Function.Surjective
       (Limits.pullback.fst q ((BigFppfOver.toScheme B S hS).map j)).base :=
     (MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @Surjective.{u})
-      (IsPullback.of_hasPullback q ((BigFppfOver.toScheme B S hS).map j)).flip hjsurj').surj
+      (IsPullback.of_hasPullback q ((BigFppfOver.toScheme B S hS).map j)).flip hjsurj').1
   have : CompactSpace ↥(Limits.pullback q ((BigFppfOver.toScheme B S hS).map j)) :=
     compactSpace_of_surjective_hom eP.inv (isoSurjective eP.symm) inferInstance
   have hVcpt : CompactSpace ↥Vs :=

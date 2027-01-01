@@ -139,9 +139,8 @@ theorem module_finite_cohomology_iff_extensionByZero_of_dense
   obtain ⟨hfin, hclosed, hres⟩ :=
     finite_compl_and_residueField_eq_of_dense_isOpenImmersion p hdim j hdense
   set T : Set X.obj := (Set.range j.base)ᶜ with hTdef
-  have hcl : ∀ z : T, IsClosed ({z.val} : Set X.obj) := fun z ↦ hclosed z.val z.property
-  have e : ∀ z : T, X.obj.residueField z.val ≅ CommRingCat.of k := fun z ↦ (hres z.val
-      z.property).some
+  have hcl : ∀ z : T, IsClosed ({z.1} : Set X.obj) := fun z ↦ hclosed z.1 z.2
+  have e : ∀ z : T, X.obj.residueField z.1 ≅ CommRingCat.of k := fun z ↦ (hres z.1 z.2).some
   set i := pointsSchemeHom k T e with hi
   have : IsClosedImmersion i := isClosedImmersion_pointsSchemeHom k T e hfin hcl
   have hij : Set.range j.base = (Set.range i.base)ᶜ := by

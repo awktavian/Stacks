@@ -113,9 +113,8 @@ gap** of this development — see the "What this file does not contain" section 
 the naturality of [Stacks, Tag 0A94] in both variables — so they are proved here only at the
 abstract `TensorHomAdjunction`, where the naturality is part of the data, and are **not**
 asserted of `derivedPushforwardSheafHomMap`.  That abstract layer is also what
-`StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.PushforwardTrace` (a variant, on the
-full
-derived categories, of the map of [Stacks, Tag 0E57]) is stated over.
+`StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.PushforwardTrace`
+([Stacks, Tag 0E57]) is stated over.
 
 ## References
 
@@ -280,7 +279,7 @@ end Site
 
 /-! ### The canonical map of Tag 0B6D -/
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -404,14 +403,14 @@ Stacks.Cohomology.PushforwardInternalHomOfToposHom.derivedPushforwardSheafHomMap
 def derivedPushforwardSheafHomMap
     (L M : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     (derivedPushforward f).obj
-        (((RingedSite.derivedSheafHomBifunctor X).obj (op L)).obj M) ⟶
-      ((RingedSite.derivedSheafHomBifunctor Y).obj
+        (((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X)).obj (op L)).obj M) ⟶
+      ((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y)).obj
         (op ((derivedPushforward f).obj L))).obj ((derivedPushforward f).obj M) :=
   projectionFormulaInternalHomMap f hmos
-    (RingedSite.derivedSheafHomBifunctor X)
-    (RingedSite.derivedSheafHomBifunctor Y)
-    (derivedTensorHomBijection X)
-    (derivedTensorHomBijection Y) L M
+    (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X))
+    (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y))
+    (derivedTensorHomBijection (RingedTopos.toRingedSite X))
+    (derivedTensorHomBijection (RingedTopos.toRingedSite Y)) L M
 
 /-- The canonical map of [Stacks, Tag 0B6D] is the construction `projectionFormulaInternalHomMap`
 at the development's own derived internal Hom and its bijection of [Stacks, Tag 08J8], so a
@@ -420,10 +419,10 @@ theorem derivedPushforwardSheafHomMap_eq
     (L M : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     derivedPushforwardSheafHomMap f hmos L M =
       projectionFormulaInternalHomMap f hmos
-        (RingedSite.derivedSheafHomBifunctor X)
-        (RingedSite.derivedSheafHomBifunctor Y)
-        (derivedTensorHomBijection X)
-        (derivedTensorHomBijection Y) L M :=
+        (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X))
+        (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y))
+        (derivedTensorHomBijection (RingedTopos.toRingedSite X))
+        (derivedTensorHomBijection (RingedTopos.toRingedSite Y)) L M :=
   rfl
 
 /-- **The defining property of the canonical map of [Stacks, Tag 0B6D]**: its adjunct under the
@@ -435,17 +434,17 @@ ringed topoi presented by a morphism of sites; the tag for an arbitrary morphism
 is Stacks.Cohomology.PushforwardInternalHomOfToposHom.derivedPushforwardSheafHomMap_homEquiv"]
 theorem derivedPushforwardSheafHomMap_homEquiv
     (L M : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
-    (derivedTensorHomBijection Y).homEquiv
+    (derivedTensorHomBijection (RingedTopos.toRingedSite Y)).homEquiv
         ((derivedPushforward f).obj
           (((RingedSite.derivedSheafHomBifunctor
-            X).obj (op L)).obj M))
+            (RingedTopos.toRingedSite X)).obj (op L)).obj M))
         ((derivedPushforward f).obj L) ((derivedPushforward f).obj M)
         (derivedPushforwardSheafHomMap f hmos L M) =
       relativeCupProduct f hmos
           (((RingedSite.derivedSheafHomBifunctor
-            X).obj (op L)).obj M) L ≫
+            (RingedTopos.toRingedSite X)).obj (op L)).obj M) L ≫
         (derivedPushforward f).map
-          ((derivedTensorHomBijection X).evaluation L M) := by
+          ((derivedTensorHomBijection (RingedTopos.toRingedSite X)).evaluation L M) := by
   rw [derivedPushforwardSheafHomMap_eq, projectionFormulaInternalHomMap_homEquiv]
 
 end Stacks.Cohomology.ProjectionFormulaInternalHomOnRingedTopoi

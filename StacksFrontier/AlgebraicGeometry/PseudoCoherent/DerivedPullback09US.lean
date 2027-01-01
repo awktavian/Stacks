@@ -246,13 +246,13 @@ private theorem isPseudoCoherentFromAfterPushforward_iff_isPseudoCoherentFrom {U
 affine space exists over the pair, and the chart bridge identifies the two conditions along it. -/
 private theorem isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom_resLE {X S : Scheme.{u}}
     (q : X ⟶ S) [LocallyOfFiniteType q] (F : DerivedCategory X.Modules) (m : ℤ)
-    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.val ≤ q ⁻¹ᵁ V.val)
-    (h : (q.resLE V.val U.val hUV).IsPseudoCoherentFrom
-      ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.obj F) m) :
+    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.1 ≤ q ⁻¹ᵁ V.1)
+    (h : (q.resLE V.1 U.1 hUV).IsPseudoCoherentFrom
+      ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.obj F) m) :
     q.IsPseudoCoherentFromOnAffinePair F m U V hUV := by
-  have : IsAffine (U.val : Scheme.{u}) := U.property
-  have : IsAffine (V.val : Scheme.{u}) := V.property
-  have := locallyOfFiniteType_resLE q V.val U.val hUV
+  have : IsAffine (U.1 : Scheme.{u}) := U.2
+  have : IsAffine (V.1 : Scheme.{u}) := V.2
+  have := locallyOfFiniteType_resLE q V.1 U.1 hUV
   obtain ⟨n, e, hclosed, hbase⟩ := exists_isClosedImmersion_affineSpace_resLE q V U hUV
   have := hclosed
   exact ⟨n, e, hclosed, hbase,
@@ -760,7 +760,7 @@ public alias range_eq_preimage_range_of_isPullback :=
   Stacks.Cohomology.ClosedImmersionBaseChange.range_eq_preimage_range_of_isPullback
 
 /-- `smul_zero` at the carrier of an object of `ModuleCat`, where the module instance is found;
-after `TensorProduct.inductionOn` the goal is stated at the unfolded carrier and instance search
+after `TensorProduct.induction_on` the goal is stated at the unfolded carrier and instance search
 no longer finds it. -/
 public theorem smul_zero_moduleCat {S : Type u} [Ring S] (A : ModuleCat.{u} S) (t : S) :
     t • (0 : A) = 0 := smul_zero t
@@ -784,8 +784,8 @@ private theorem smul_extendScalars_eq_zero_of_smul_tmul_eq_zero {R S : Type u} [
     (h : ∀ (s : (ModuleCat.restrictScalars φ).obj (ModuleCat.of S S)) (p : P),
       t • (show (ModuleCat.extendScalars φ).obj P from s ⊗ₜ[R] p) = 0)
     (z : (ModuleCat.extendScalars φ).obj P) : t • z = 0 := by
-  refine TensorProduct.inductionOn
-    (motive := fun z : (ModuleCat.extendScalars φ).obj P => t • z = 0) z h fun u v hu hv => ?_
+  refine TensorProduct.induction_on z (smul_zero_moduleCat ((ModuleCat.extendScalars φ).obj P) t)
+    h fun u v hu hv => ?_
   exact (smul_add_moduleCat ((ModuleCat.extendScalars φ).obj P) t u v).trans
     (by rw [hu, hv]; exact add_zero 0)
 
@@ -1003,7 +1003,7 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_derivedPullback_of_flat
     (pullback.snd f g).IsPseudoCoherentFrom
       ((derivedPullback (pullback.fst f g).toLRSHom.toShHom).obj E) m := by
   classical
-  refine ⟨Σ V : S.affineOpens, {V' : S'.affineOpens // V'.val ≤ g ⁻¹ᵁ V.val}, fun a => a.2.val,
+  refine ⟨Σ V : S.affineOpens, {V' : S'.affineOpens // V'.1 ≤ g ⁻¹ᵁ V.1}, fun a => a.2.1,
     ?_, fun a => ?_⟩
   · refine le_antisymm le_top fun y _ => ?_
     obtain ⟨V₀, hV₀, hyV₀, -⟩ :=
@@ -1012,39 +1012,38 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_derivedPullback_of_flat
       exists_isAffineOpen_mem_and_subset (X := S') (x := y) (U := g ⁻¹ᵁ V₀) hyV₀
     exact Opens.mem_iSup.mpr ⟨⟨⟨V₀, hV₀⟩, ⟨⟨V'₀, hV'₀⟩, hV'sub⟩⟩, hyV'₀⟩
   · set V : S.affineOpens := a.1 with hV
-    set V' : S'.affineOpens := a.2.val with hV'def
-    have hV' : V'.val ≤ g ⁻¹ᵁ V.val := a.2.property
-    have : IsAffine (V.val : Scheme.{u}) := V.property
-    have : IsAffine (V'.val : Scheme.{u}) := V'.property
-    refine ⟨{U : X.affineOpens // U.val ≤ f ⁻¹ᵁ V.val},
-      fun p => ⟨pullback.fst f g ⁻¹ᵁ p.val.val ⊓ pullback.snd f g ⁻¹ᵁ V'.val,
-        have : IsAffine (p.val.val : Scheme.{u}) := p.val.property
-        isAffineOpen_inf_preimage f g p.property hV'⟩, ?_, fun p => ?_⟩
+    set V' : S'.affineOpens := a.2.1 with hV'def
+    have hV' : V'.1 ≤ g ⁻¹ᵁ V.1 := a.2.2
+    have : IsAffine (V.1 : Scheme.{u}) := V.2
+    have : IsAffine (V'.1 : Scheme.{u}) := V'.2
+    refine ⟨{U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ V.1},
+      fun p => ⟨pullback.fst f g ⁻¹ᵁ p.1.1 ⊓ pullback.snd f g ⁻¹ᵁ V'.1,
+        have : IsAffine (p.1.1 : Scheme.{u}) := p.1.2
+        isAffineOpen_inf_preimage f g p.2 hV'⟩, ?_, fun p => ?_⟩
     · refine le_antisymm (iSup_le fun p => inf_le_right) fun z hz => ?_
       have hxy : f.base ((pullback.fst f g).base z) = g.base ((pullback.snd f g).base z) := by
         simpa [Scheme.Hom.comp_base] using
           congrArg (fun k : pullback f g ⟶ S => k.base z) (pullback.condition (f := f) (g := g))
-      have hfxV : f.base ((pullback.fst f g).base z) ∈ V.val := hxy ▸ hV' hz
+      have hfxV : f.base ((pullback.fst f g).base z) ∈ V.1 := hxy ▸ hV' hz
       obtain ⟨U₀, hU₀, hzU₀, hU₀sub⟩ :=
         exists_isAffineOpen_mem_and_subset (X := X) (x := (pullback.fst f g).base z)
-          (U := f ⁻¹ᵁ V.val) hfxV
+          (U := f ⁻¹ᵁ V.1) hfxV
       exact Opens.mem_iSup.mpr ⟨⟨⟨U₀, hU₀⟩, hU₀sub⟩, ⟨hzU₀, hz⟩⟩
     · obtain ⟨n, i₀, hi, hio, hafter⟩ :=
-        Scheme.Hom.isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom f hE p.val V p.property
+        Scheme.Hom.isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom f hE p.1 V p.2
       have : IsClosedImmersion i₀ := hi
       obtain ⟨e, he, hebase, hSq⟩ :=
-        exists_isClosedImmersion_baseChange_affineSpace f g p.property hV' (ULift.{u}
-            (Fin n)) i₀ hio
+        exists_isClosedImmersion_baseChange_affineSpace f g p.2 hV' (ULift.{u} (Fin n)) i₀ hio
       have : IsClosedImmersion e := he
-      have := flat_affineSpace_map_resLE g V.val V'.val hV' (ULift.{u} (Fin n))
+      have := flat_affineSpace_map_resLE g V.1 V'.1 hV' (ULift.{u} (Fin n))
       have hbase := isPseudoCoherentFromAfterPushforward_baseChange_of_iso i₀ e
-        ((pullback.fst f g).resLE p.val.val _ inf_le_left) (AffineSpace.map (ULift.{u} (Fin n))
-          (g.resLE V.val V'.val hV')) _ m hafter
+        ((pullback.fst f g).resLE p.1.1 _ inf_le_left) (AffineSpace.map (ULift.{u} (Fin n))
+          (g.resLE V.1 V'.1 hV')) _ m hafter
         (Classical.choice (nonempty_derivedPullbackPushforwardIso hSq.flip _))
       refine ⟨inf_le_right, n, e, he, hebase, hbase.of_iso e ?_⟩
       exact (Scheme.Modules.openRestrictionDerivedPullbackIso
-        (pullback.fst f g ⁻¹ᵁ p.val.val ⊓ pullback.snd f g ⁻¹ᵁ V'.val : (pullback f g).Opens).ι
-        (pullback.fst f g) p.val.val.ι ((pullback.fst f g).resLE p.val.val _ inf_le_left)
+        (pullback.fst f g ⁻¹ᵁ p.1.1 ⊓ pullback.snd f g ⁻¹ᵁ V'.1 : (pullback f g).Opens).ι
+        (pullback.fst f g) p.1.1.ι ((pullback.fst f g).resLE p.1.1 _ inf_le_left)
         (Scheme.Hom.resLE_comp_ι (pullback.fst f g) inf_le_left).symm E).symm
 
 end FlatBaseChange
@@ -1081,7 +1080,7 @@ it. -/
 private theorem chartTorIndependence_of_flat {V W A : Scheme.{u}} (g₀ : V ⟶ W) (r : A ⟶ W)
     [Flat r] : g₀.ChartTorIndependence r := by
   intro T T' hT' U hUT n j _ _
-  have := flat_affineSpace_map_resLE r T.val T'.val hT' (ULift.{u} (Fin n))
+  have := flat_affineSpace_map_resLE r T.1 T'.1 hT' (ULift.{u} (Fin n))
   exact torIndependent_of_flat_right j _
 
 /-- **The affine case of Stacks 09US, given a flat, locally finitely presented chart.**
@@ -1129,14 +1128,14 @@ affine opens of the base cover the base, and for a fixed base chart the affine o
 pair condition cover its inverse image. -/
 private theorem isPseudoCoherentFrom_of_exists_affinePair {X S : Scheme.{u}} (q : X ⟶ S)
     [LocallyOfFiniteType q] (F : DerivedCategory X.Modules) (m : ℤ)
-    (h : ∀ (W : S.affineOpens) (x : X), q.base x ∈ W.val →
-      ∃ U : X.affineOpens, x ∈ U.val ∧ ∃ hUW : U.val ≤ q ⁻¹ᵁ W.val,
+    (h : ∀ (W : S.affineOpens) (x : X), q.base x ∈ W.1 →
+      ∃ U : X.affineOpens, x ∈ U.1 ∧ ∃ hUW : U.1 ≤ q ⁻¹ᵁ W.1,
         q.IsPseudoCoherentFromOnAffinePair F m U W hUW) :
     q.IsPseudoCoherentFrom F m := by
   refine ⟨S.affineOpens, id, iSup_affineOpens_eq_top S, fun W => ?_⟩
-  refine ⟨{U : X.affineOpens // ∃ hUW : U.val ≤ q ⁻¹ᵁ W.val,
-    q.IsPseudoCoherentFromOnAffinePair F m U W hUW}, fun U => U.val, ?_, fun U => U.property⟩
-  refine le_antisymm (iSup_le fun U => U.property.choose) fun x hx => ?_
+  refine ⟨{U : X.affineOpens // ∃ hUW : U.1 ≤ q ⁻¹ᵁ W.1,
+    q.IsPseudoCoherentFromOnAffinePair F m U W hUW}, fun U => U.1, ?_, fun U => U.2⟩
+  refine le_antisymm (iSup_le fun U => U.2.choose) fun x hx => ?_
   obtain ⟨U, hxU, hU⟩ := h W x hx
   exact Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hxU⟩
 
@@ -1162,30 +1161,30 @@ private theorem isPseudoCoherentFrom_derivedPullback_of_affine {X Y S : Scheme.{
       (f₀ ≫ g₀).IsPseudoCoherentFrom ((derivedPullback f₀.toLRSHom.toShHom).obj E₀) m) :
     (f ≫ g).IsPseudoCoherentFrom ((derivedPullback f.toLRSHom.toShHom).obj E) m := by
   refine isPseudoCoherentFrom_of_exists_affinePair (f ≫ g) _ m fun W x hx => ?_
-  have hfx : f.base x ∈ g ⁻¹ᵁ W.val := hx
+  have hfx : f.base x ∈ g ⁻¹ᵁ W.1 := hx
   obtain ⟨V, hV, hfxV, hVW⟩ := exists_isAffineOpen_mem_and_subset (X := Y) (x := f.base x)
-    (U := g ⁻¹ᵁ W.val) hfx
+    (U := g ⁻¹ᵁ W.1) hfx
   obtain ⟨U, hU, hxU, hUV⟩ := exists_isAffineOpen_mem_and_subset (X := X) (x := x)
     (U := f ⁻¹ᵁ V) hfxV
-  have hVW' : V ≤ g ⁻¹ᵁ W.val := hVW
+  have hVW' : V ≤ g ⁻¹ᵁ W.1 := hVW
   have hUV' : U ≤ f ⁻¹ᵁ V := hUV
-  have hUW : U ≤ (f ≫ g) ⁻¹ᵁ W.val := by
+  have hUW : U ≤ (f ≫ g) ⁻¹ᵁ W.1 := by
     rw [Scheme.Hom.comp_preimage]
     exact hUV'.trans (f.preimage_mono hVW')
   have hUa : IsAffine (U : Scheme.{u}) := hU
   have hVa : IsAffine (V : Scheme.{u}) := hV
-  have hWa : IsAffine (W.val : Scheme.{u}) := W.property
-  have hgr := locallyOfFiniteType_resLE g W.val V hVW'
+  have hWa : IsAffine (W.1 : Scheme.{u}) := W.2
+  have hgr := locallyOfFiniteType_resLE g W.1 V hVW'
   refine ⟨⟨U, hU⟩, hxU, hUW, ?_⟩
   refine isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom_resLE (f ≫ g) _ m
     ⟨U, hU⟩ W hUW ?_
-  have hmor : f.resLE V U hUV' ≫ g.resLE W.val V hVW' = (f ≫ g).resLE W.val U hUW := by
+  have hmor : f.resLE V U hUV' ≫ g.resLE W.1 V hVW' = (f ≫ g).resLE W.1 U hUW := by
     rw [Scheme.Hom.resLE_comp_resLE]
   refine (Scheme.Hom.isPseudoCoherentFrom_congr_hom hmor _ m).mp ?_
   refine Scheme.Hom.IsPseudoCoherentFrom.of_iso _
-    (haffine (U : Scheme.{u}) (V : Scheme.{u}) (W.val : Scheme.{u}) (f.resLE V U hUV')
-      (g.resLE W.val V hVW') _
-      (Scheme.Hom.IsPseudoCoherentFrom.resLE g E m V W.val hVW' hE))
+    (haffine (U : Scheme.{u}) (V : Scheme.{u}) (W.1 : Scheme.{u}) (f.resLE V U hUV')
+      (g.resLE W.1 V hVW') _
+      (Scheme.Hom.IsPseudoCoherentFrom.resLE g E m V W.1 hVW' hE))
     (restrictDerivedPullbackIso f U V hUV' E).symm
 
 /-! ### Stacks 09US -/

@@ -159,7 +159,7 @@ public theorem hasGlobalPresentation_overIteratedSlice (M : SheafOfModules.{w} R
   let eHi : SheafOfModules.{max (max u v) v w} (R.over V.left) ≌
       SheafOfModules.{max (max u v) v w} ((R.over U).over V) :=
     SheafOfModules.pushforwardPushforwardEquivalence E φ (𝟙 _)
-      (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
+      (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
   have : F.IsLeftAdjoint := eHi.isLeftAdjoint_functor
   have : F.PreservesZeroMorphisms := ⟨fun _ _ => rfl⟩
   have hη₁ : F.obj (SheafOfModules.uliftForPresentation.{max u v, v, w, w,
@@ -214,7 +214,7 @@ public abbrev baseScheme (x : 𝒳) : Scheme.{u} := (BigFppfOver.toScheme B S hS
 
 /-- The scheme an object of `𝒳` lies over is one of the big fppf site. -/
 public theorem contains_baseScheme (x : 𝒳) : B.Contains (baseScheme B S hS p x) :=
-  (p.obj x).left.property
+  (p.obj x).left.2
 
 /-- **Stacks 06WI, the equivalence of categories `𝒳/x ≌ (Sch/U)_fppf`.**  It is the
 localization of `p` at `x` (Stacks 0CN0) followed by the comparison of the iterated slice
@@ -237,7 +237,7 @@ public instance isDenseSubsite_localizationEquivalence_functor (x : 𝒳) :
     have hd : (Over.iteratedSliceForward (p.obj x)).IsDenseSubsite
         ((BigFppfOver.baseOverTopology B S hS .fppf).over (p.obj x))
         (BigFppfOver.topology B ((BigFppfOver.toScheme B S hS).obj (p.obj x))
-          (p.obj x).left.property) :=
+          (p.obj x).left.2) :=
       inferInstanceAs ((Over.iteratedSliceEquiv (p.obj x)).functor.IsDenseSubsite
         ((B.topology.over (B.obj hS)).over (p.obj x)) (B.topology.over (p.obj x).left))
     have : p.IsFibered := hp.isFibered
@@ -332,7 +332,7 @@ public theorem isQuasicoherentOnSite_over_eq_inverseImage (x : 𝒳) :
             (contains_baseScheme B S hS p x))).inverseImage
         (localizationModulesEquivalence B S hS p hp x).inverse := by
   ext M
-  change M.IsQuasicoherentOnSite ↔
+  show M.IsQuasicoherentOnSite ↔
     ((localizationModulesEquivalence B S hS p hp x).inverse.obj M).IsQuasicoherentOnSite
   rw [← Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff
     (J' := localizedTopology B S hS p x) (localizationEquivalence B S hS p hp x)
@@ -440,7 +440,7 @@ public theorem closedUnderColimitsOfSize_ringStructureSheafCore_of_base
     have := preservesColimitsOfShape_overFunctor B S hS p hp x K
     infer_instance
   refine ⟨fun M hM => ?_⟩
-  change M.IsQuasicoherentOnSite
+  show M.IsQuasicoherentOnSite
   refine Stacks.SheafOfModules.isQuasicoherentOnSite_of_forall_over M fun x => ?_
   have h2 : SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (ringStructureSheafCore B S hS p hp .fppf) ≤

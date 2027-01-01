@@ -88,7 +88,7 @@ theorem rootsOfUnityι_sliceRootSection (W : Over V) (m : ZMod N) :
       ofUnit (sliceRootOn V κ hζ W ^ m.val) := by
   calc (rootsOfUnityι.{u, v} X N).hom.app (op W.left) (sliceRootSection.{u, v} V κ hζ W m)
       = ofUnit.{u, v} (rootsOfUnitySection.{u, v} X N (op W.left)
-          (sliceRootSection.{u, v} V κ hζ W m)).val := rfl
+          (sliceRootSection.{u, v} V κ hζ W m)).1 := rfl
     _ = ofUnit (sliceRootOn V κ hζ W ^ m.val) := by
       rw [← rootsOfUnitySectionsEquiv_apply, sliceRootSection, Equiv.apply_symm_apply]
 
@@ -195,7 +195,7 @@ instance isLocallyInjective_sliceRootPresheafHom :
   equalizerSieve_mem {W} a b h := by
     rcases isEmpty_or_nonempty W.unop.left.left with hW | hW
     · exact mem_over_smallEtaleTopology_of_isEmpty V W.unop hW _
-    · rw [ULift.ext (sliceRootSection_injective V κ hζ W.unop h),
+    · rw [ULift.ext _ _ (sliceRootSection_injective V κ hζ W.unop h),
         Presheaf.equalizerSieve_self_eq_top]
       exact GrothendieckTopology.top_mem _ _
 
@@ -208,13 +208,13 @@ theorem imageSieve_sliceRootPresheafHom_mem (W : Over V)
       (X.smallEtaleTopology.over V) W := by
   classical
   have hn : N ≠ 0 := NeZero.ne N
-  let x : (Γ(W.left.left, ⊤))ˣ := (rootsOfUnitySection.{u, v} X N (op W.left) s).val
+  let x : (Γ(W.left.left, ⊤))ˣ := (rootsOfUnitySection.{u, v} X N (op W.left) s).1
   let : Algebra k Γ(W.left.left, ⊤) := (sliceStructMap V κ W).toAlgebra
   have hxn : (x : Γ(W.left.left, ⊤)) ^ N = 1 := by
-    rw [← Units.val_pow_eq_pow_val, (rootsOfUnitySection.{u, v} X N (op W.left) s).property,
+    rw [← Units.val_pow_eq_pow_val, (rootsOfUnitySection.{u, v} X N (op W.left) s).2,
       Units.val_one]
   let S := Polynomial.nthRootsFinset N (1 : k)
-  let e : S → Γ(W.left.left, ⊤) := fun ρ => rootIdempotent (x : Γ(W.left.left, ⊤)) N ρ.val
+  let e : S → Γ(W.left.left, ⊤) := fun ρ => rootIdempotent (x : Γ(W.left.left, ⊤)) N ρ.1
   let Z : S → X.Etale := fun ρ =>
     Scheme.Etale.mk ((W.left.left.basicOpen (e ρ)).ι ≫ W.left.hom)
   let g : (ρ : S) → Z ρ ⟶ W.left := fun ρ =>
@@ -222,7 +222,7 @@ theorem imageSieve_sliceRootPresheafHom_mem (W : Over V)
   have hcov : Sieve.ofArrows Z g ∈ X.smallEtaleTopology W.left := by
     rw [Scheme.ofArrows_mem_smallEtaleTopology_iff]
     have hspan : Ideal.span (Set.range e) = ⊤ := by
-      rw [Ideal.eq_top_iff_one, ← sum_rootIdempotent (k := k) hn (x : Γ(W.left.left, ⊤)),
+      rw [Ideal.eq_top_iff_one, ← sum_rootIdempotent hζ hn (x : Γ(W.left.left, ⊤)),
         ← Finset.sum_coe_sort]
       exact Ideal.sum_mem _ fun ρ _ => Ideal.subset_span ⟨ρ, rfl⟩
     have h := AlgebraicGeometry.iSup_basicOpen_of_span_eq_top (X := W.left.left) ⊤ _ hspan
@@ -240,7 +240,7 @@ theorem imageSieve_sliceRootPresheafHom_mem (W : Over V)
   rw [Sieve.overEquiv_symm_iff] at hf
   obtain ⟨ρ, h, hfac⟩ := (Sieve.mem_ofArrows_iff Z g f.left).mp hf
   obtain ⟨i, -, hi⟩ := hζ.eq_pow_of_pow_eq_one
-    ((Polynomial.mem_nthRootsFinset (Nat.pos_of_ne_zero hn) (1 : k)).1 ρ.property)
+    ((Polynomial.mem_nthRootsFinset (Nat.pos_of_ne_zero hn) (1 : k)).1 ρ.2)
   refine ⟨ULift.up (i : ZMod N), ?_⟩
   change sliceRootSection.{u, v} V κ hζ T (i : ZMod N) =
     (rootsOfUnitySheaf.{u, v} X N).obj.map f.left.op s
@@ -252,7 +252,7 @@ theorem imageSieve_sliceRootPresheafHom_mem (W : Over V)
   congr 1
   apply Units.ext
   have hunit := isUnit_ι_appTop_basicOpen W.left.left (e ρ)
-  have hzero := sub_mul_rootIdempotent hζ hn (x : Γ(W.left.left, ⊤)) hxn ρ.property
+  have hzero := sub_mul_rootIdempotent hζ hn (x : Γ(W.left.left, ⊤)) hxn ρ.2
   have himg := congrArg (W.left.left.basicOpen (e ρ)).ι.appTop.hom hzero
   rw [map_mul, map_zero, map_sub] at himg
   have hxρ := sub_eq_zero.1 (hunit.mul_left_eq_zero.1 himg)

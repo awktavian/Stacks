@@ -47,21 +47,21 @@ variable {p : 𝒳 ⥤ 𝒮} [p.IsFibered] {W : 𝒮} {y y' : p.Fiber W} {Z : �
 /-- Pulling back along an isomorphism of the base is injective on morphisms of the fibre. -/
 lemma eq_of_pullbackFiberHom_eq (α β : y ⟶ y') (b : Z ⟶ W) [IsIso b]
     (h : pullbackFiberHom α b = pullbackFiberHom β b) : α = β := by
-  have : p.IsCartesian b (IsPreFibered.pullbackMap y.property b) :=
-    IsPreFibered.pullbackMap.IsCartesian y.property b
-  have : p.IsStronglyCartesian b (IsPreFibered.pullbackMap y.property b) := inferInstance
-  have : IsIso (IsPreFibered.pullbackMap y.property b) :=
+  have : p.IsCartesian b (IsPreFibered.pullbackMap y.2 b) :=
+    IsPreFibered.pullbackMap.IsCartesian y.2 b
+  have : p.IsStronglyCartesian b (IsPreFibered.pullbackMap y.2 b) := inferInstance
+  have : IsIso (IsPreFibered.pullbackMap y.2 b) :=
     IsStronglyCartesian.isIso_of_base_isIso p b _
   refine Fiber.hom_ext ?_
-  rw [← cancel_epi (IsPreFibered.pullbackMap y.property b), ← pullbackFiberHom_fac α b,
+  rw [← cancel_epi (IsPreFibered.pullbackMap y.2 b), ← pullbackFiberHom_fac α b,
     ← pullbackFiberHom_fac β b, h]
 
 /-- The chosen pullback along an identity is canonically isomorphic, in the fibre, to the object
 itself. -/
 noncomputable def pullbackFiberIdIso {T : 𝒮} (y : p.Fiber T) :
     pullbackFiber p y (𝟙 T) ≅ y :=
-  have : p.IsHomLift (𝟙 T) (𝟙 y.val) := IsHomLift.id y.property
-  fiberIsoOfCartesian (𝟙 T) (IsPreFibered.pullbackMap y.property (𝟙 T)) (𝟙 y.val)
+  have : p.IsHomLift (𝟙 T) (𝟙 y.1) := IsHomLift.id y.2
+  fiberIsoOfCartesian (𝟙 T) (IsPreFibered.pullbackMap y.2 (𝟙 T)) (𝟙 y.1)
     (IsPreFibered.pullbackMap.IsCartesian _ _) inferInstance
 
 /-- The chosen cartesian lift of a chosen pullback of a chosen pullback, over a named morphism that
@@ -69,8 +69,7 @@ the composite equals. -/
 lemma isCartesian_pullbackMap_comp_pullbackMap {T V Z : 𝒮} (y : p.Fiber T) (f : V ⟶ T) (ε : Z ⟶ V)
     (b : Z ⟶ T) (h : ε ≫ f = b) :
     p.IsCartesian b
-      (IsPreFibered.pullbackMap (pullbackFiber p y f).property ε ≫
-          IsPreFibered.pullbackMap y.property f) := by
+      (IsPreFibered.pullbackMap (pullbackFiber p y f).2 ε ≫ IsPreFibered.pullbackMap y.2 f) := by
   subst h
   infer_instance
 
@@ -80,9 +79,8 @@ noncomputable def pullbackFiberCompIso' {T V Z : 𝒮} (y : p.Fiber T) (f : V �
     (b : Z ⟶ T) (h : ε ≫ f = b) :
     pullbackFiber p (pullbackFiber p y f) ε ≅ pullbackFiber p y b :=
   fiberIsoOfCartesian b
-    (IsPreFibered.pullbackMap (pullbackFiber p y f).property ε ≫
-        IsPreFibered.pullbackMap y.property f)
-    (IsPreFibered.pullbackMap y.property b) (isCartesian_pullbackMap_comp_pullbackMap y f ε b h)
+    (IsPreFibered.pullbackMap (pullbackFiber p y f).2 ε ≫ IsPreFibered.pullbackMap y.2 f)
+    (IsPreFibered.pullbackMap y.2 b) (isCartesian_pullbackMap_comp_pullbackMap y f ε b h)
     (IsPreFibered.pullbackMap.IsCartesian _ _)
 
 /-- `pullbackFiberCompIso'` is compatible with the lifts it compares: followed by the chosen
@@ -91,9 +89,8 @@ cartesian lift of `b` it is the composite of the two chosen lifts of `ε` and `f
 lemma pullbackFiberCompIso'_hom_fac {T V Z : 𝒮} (y : p.Fiber T) (f : V ⟶ T) (ε : Z ⟶ V)
     (b : Z ⟶ T) (h : ε ≫ f = b) :
     Fiber.fiberInclusion.map (pullbackFiberCompIso' y f ε b h).hom ≫
-        IsPreFibered.pullbackMap y.property b =
-      IsPreFibered.pullbackMap (pullbackFiber p y
-          f).property ε ≫ IsPreFibered.pullbackMap y.property f :=
+        IsPreFibered.pullbackMap y.2 b =
+      IsPreFibered.pullbackMap (pullbackFiber p y f).2 ε ≫ IsPreFibered.pullbackMap y.2 f :=
   fiberIsoOfCartesian_hom_fac _ _ _ _ _
 
 /-- The inverse of `pullbackFiberCompIso'`, followed by the composite of the chosen cartesian
@@ -102,9 +99,8 @@ lifts of `ε` and `f`, is the chosen cartesian lift of `b`. -/
 lemma pullbackFiberCompIso'_inv_fac {T V Z : 𝒮} (y : p.Fiber T) (f : V ⟶ T) (ε : Z ⟶ V)
     (b : Z ⟶ T) (h : ε ≫ f = b) :
     Fiber.fiberInclusion.map (pullbackFiberCompIso' y f ε b h).inv ≫
-        IsPreFibered.pullbackMap (pullbackFiber p y
-            f).property ε ≫ IsPreFibered.pullbackMap y.property f =
-      IsPreFibered.pullbackMap y.property b :=
+        IsPreFibered.pullbackMap (pullbackFiber p y f).2 ε ≫ IsPreFibered.pullbackMap y.2 f =
+      IsPreFibered.pullbackMap y.2 b :=
   fiberIsoOfCartesian_inv_fac _ _ _ _ _
 
 /-- Contracting a threefold chosen pullback from the inside and from the outside agree. -/
@@ -115,7 +111,7 @@ lemma pullbackFiberCompIso'_pentagon {T V W Z : 𝒮} (y : p.Fiber T) (f : V ⟶
         (pullbackFiberCompIso' y b γ c (by rw [← hb, ← hc, ← hm, Category.assoc])).hom =
       (pullbackFiberCompIso' (pullbackFiber p y f) ε γ m hm).hom ≫
         (pullbackFiberCompIso' y f m c hc).hom := by
-  refine fiber_hom_ext_of_cartesian c (IsPreFibered.pullbackMap y.property c)
+  refine fiber_hom_ext_of_cartesian c (IsPreFibered.pullbackMap y.2 c)
     (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   simp [Functor.map_comp, Category.assoc, pullbackFiberCompIso'_hom_fac,
     pullbackFiberCompIso'_hom_fac_assoc, pullbackFiberHom_fac_assoc]
@@ -135,22 +131,20 @@ lemma pullbackFiberCompIso'_rfl {T V Z : 𝒮} (y : p.Fiber T) (f : V ⟶ T) (ε
 the identity. -/
 @[simp]
 lemma pullbackFiberIdIso_hom_fac {T : 𝒮} (y : p.Fiber T) :
-    Fiber.fiberInclusion.map (pullbackFiberIdIso
-        y).hom = IsPreFibered.pullbackMap y.property (𝟙 T) := by
-  have hid : p.IsHomLift (𝟙 T) (𝟙 y.val) := IsHomLift.id y.property
+    Fiber.fiberInclusion.map (pullbackFiberIdIso y).hom = IsPreFibered.pullbackMap y.2 (𝟙 T) := by
+  have hid : p.IsHomLift (𝟙 T) (𝟙 y.1) := IsHomLift.id y.2
   have := hid
   exact (Category.comp_id _).symm.trans (fiberIsoOfCartesian_hom_fac (p := p) (b := 𝟙 T)
-    (z := pullbackFiber p y (𝟙 T)) (z' := y) (a := y.val)
-    (IsPreFibered.pullbackMap y.property (𝟙 T)) (𝟙 y.val)
-    (IsPreFibered.pullbackMap.IsCartesian y.property (𝟙 T)) inferInstance)
+    (z := pullbackFiber p y (𝟙 T)) (z' := y) (a := y.1)
+    (IsPreFibered.pullbackMap y.2 (𝟙 T)) (𝟙 y.1)
+    (IsPreFibered.pullbackMap.IsCartesian y.2 (𝟙 T)) inferInstance)
 
 /-- The inverse of `pullbackFiberIdIso`, followed by the chosen cartesian lift of the identity, is
 the identity. -/
 @[reassoc (attr := simp)]
 lemma pullbackFiberIdIso_inv_fac {T : 𝒮} (y : p.Fiber T) :
-    Fiber.fiberInclusion.map (pullbackFiberIdIso
-        y).inv ≫ IsPreFibered.pullbackMap y.property (𝟙 T) =
-      𝟙 y.val :=
+    Fiber.fiberInclusion.map (pullbackFiberIdIso y).inv ≫ IsPreFibered.pullbackMap y.2 (𝟙 T) =
+      𝟙 y.1 :=
   fiberIsoOfCartesian_inv_fac _ _ _ _ _
 
 /-- Base changing the inverse of `pullbackFiberIdIso` along `b` is inverse to contracting the
@@ -158,7 +152,7 @@ chosen pullback along the identity. -/
 lemma pullbackFiberHom_pullbackFiberIdIso_inv {T Z : 𝒮} (y : p.Fiber T) (b : Z ⟶ T) :
     pullbackFiberHom (pullbackFiberIdIso y).inv b ≫
         (pullbackFiberCompIso' y (𝟙 T) b b (Category.comp_id b)).hom = 𝟙 _ := by
-  refine fiber_hom_ext_of_cartesian b (IsPreFibered.pullbackMap y.property b)
+  refine fiber_hom_ext_of_cartesian b (IsPreFibered.pullbackMap y.2 b)
     (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   simp [Functor.map_comp, Category.assoc, pullbackFiberCompIso'_hom_fac,
     pullbackFiberHom_fac_assoc, pullbackFiberIdIso_inv_fac, Category.comp_id, Functor.map_id,
@@ -190,19 +184,17 @@ a cartesian morphism to `y` over that common composite. -/
 noncomputable def pullbackFiberComparison {T : 𝒮} (y : p.Fiber T) {V W Z : 𝒮} {f : V ⟶ T}
     {g : W ⟶ T} (ε : Z ⟶ V) (ε' : Z ⟶ W) (heq : ε ≫ f = ε' ≫ g) :
     pullbackFiber p (pullbackFiber p y f) ε ≅ pullbackFiber p (pullbackFiber p y g) ε' :=
-  have : p.IsCartesian ε (IsPreFibered.pullbackMap (pullbackFiber p y f).property ε) :=
+  have : p.IsCartesian ε (IsPreFibered.pullbackMap (pullbackFiber p y f).2 ε) :=
     IsPreFibered.pullbackMap.IsCartesian _ _
-  have : p.IsCartesian f (IsPreFibered.pullbackMap y.property f) :=
+  have : p.IsCartesian f (IsPreFibered.pullbackMap y.2 f) :=
     IsPreFibered.pullbackMap.IsCartesian _ _
-  have : p.IsCartesian ε' (IsPreFibered.pullbackMap (pullbackFiber p y g).property ε') :=
+  have : p.IsCartesian ε' (IsPreFibered.pullbackMap (pullbackFiber p y g).2 ε') :=
     IsPreFibered.pullbackMap.IsCartesian _ _
-  have : p.IsCartesian g (IsPreFibered.pullbackMap y.property g) :=
+  have : p.IsCartesian g (IsPreFibered.pullbackMap y.2 g) :=
     IsPreFibered.pullbackMap.IsCartesian _ _
   fiberIsoOfCartesian (ε ≫ f)
-    (IsPreFibered.pullbackMap (pullbackFiber p y f).property ε ≫
-        IsPreFibered.pullbackMap y.property f)
-    (IsPreFibered.pullbackMap (pullbackFiber p y g).property ε' ≫
-        IsPreFibered.pullbackMap y.property g)
+    (IsPreFibered.pullbackMap (pullbackFiber p y f).2 ε ≫ IsPreFibered.pullbackMap y.2 f)
+    (IsPreFibered.pullbackMap (pullbackFiber p y g).2 ε' ≫ IsPreFibered.pullbackMap y.2 g)
     inferInstance (by rw [heq]; infer_instance)
 
 /-- The comparison of a chosen pullback with itself is the identity. -/
@@ -216,9 +208,8 @@ cartesian lift of `ε ≫ f` it is the composite of the two chosen lifts of `ε`
 @[reassoc (attr := simp)]
 lemma pullbackFiberCompIso_hom_fac {T V Z : 𝒮} (y : p.Fiber T) (f : V ⟶ T) (ε : Z ⟶ V) :
     Fiber.fiberInclusion.map (pullbackFiberCompIso y f ε).hom ≫
-        IsPreFibered.pullbackMap y.property (ε ≫ f) =
-      IsPreFibered.pullbackMap (pullbackFiber p y
-          f).property ε ≫ IsPreFibered.pullbackMap y.property f :=
+        IsPreFibered.pullbackMap y.2 (ε ≫ f) =
+      IsPreFibered.pullbackMap (pullbackFiber p y f).2 ε ≫ IsPreFibered.pullbackMap y.2 f :=
   pullbackFiberCompIso'_hom_fac _ _ _ _ _
 
 /-- The inverse of `pullbackFiberCompIso`, followed by the composite of the chosen cartesian lifts
@@ -226,9 +217,8 @@ of `ε` and `f`, is the chosen cartesian lift of `ε ≫ f`. -/
 @[reassoc (attr := simp)]
 lemma pullbackFiberCompIso_inv_fac {T V Z : 𝒮} (y : p.Fiber T) (f : V ⟶ T) (ε : Z ⟶ V) :
     Fiber.fiberInclusion.map (pullbackFiberCompIso y f ε).inv ≫
-        IsPreFibered.pullbackMap (pullbackFiber p y
-            f).property ε ≫ IsPreFibered.pullbackMap y.property f =
-      IsPreFibered.pullbackMap y.property (ε ≫ f) :=
+        IsPreFibered.pullbackMap (pullbackFiber p y f).2 ε ≫ IsPreFibered.pullbackMap y.2 f =
+      IsPreFibered.pullbackMap y.2 (ε ≫ f) :=
   pullbackFiberCompIso'_inv_fac _ _ _ _ _
 
 /-- Base change along a composite is base change along the two factors in turn, after contracting
@@ -249,10 +239,8 @@ compares. -/
 lemma pullbackFiberComparison_hom_fac {T : 𝒮} (y : p.Fiber T) {V W Z : 𝒮} {f : V ⟶ T} {g : W ⟶ T}
     (ε : Z ⟶ V) (ε' : Z ⟶ W) (heq : ε ≫ f = ε' ≫ g) :
     Fiber.fiberInclusion.map (pullbackFiberComparison y ε ε' heq).hom ≫
-        IsPreFibered.pullbackMap (pullbackFiber p y
-            g).property ε' ≫ IsPreFibered.pullbackMap y.property g =
-      IsPreFibered.pullbackMap (pullbackFiber p y
-          f).property ε ≫ IsPreFibered.pullbackMap y.property f :=
+        IsPreFibered.pullbackMap (pullbackFiber p y g).2 ε' ≫ IsPreFibered.pullbackMap y.2 g =
+      IsPreFibered.pullbackMap (pullbackFiber p y f).2 ε ≫ IsPreFibered.pullbackMap y.2 f :=
   fiberIsoOfCartesian_hom_fac _ _ _ _ _
 
 end Functor

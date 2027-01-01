@@ -31,10 +31,6 @@ statement, so neither declaration below is tagged.
 * [Stacks Project, Tag 07AC](https://stacks.math.columbia.edu/tag/07AC)
 -/
 
-attribute [local instance]
-  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
-attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

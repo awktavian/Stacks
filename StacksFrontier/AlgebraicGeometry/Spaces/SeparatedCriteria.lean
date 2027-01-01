@@ -6,7 +6,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBridge
 public import StacksFrontier.AlgebraicGeometry.Spaces.MapDescent
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedTfae
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Separatedness of a representable morphism of algebraic spaces, sections and graphs

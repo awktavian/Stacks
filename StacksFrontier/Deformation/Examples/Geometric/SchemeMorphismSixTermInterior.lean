@@ -29,8 +29,7 @@ exactness at the three spots is formal. All three inputs are available
 (`Deformation.Examples.exists_liftDeformationFiberAut_eq_iff`,
 `Deformation.Examples.liftClass_eq_zero_iff`, `Deformation.Examples.exists_liftClass_iff`), and
 so is the conjugation (`Deformation.Examples.globalLiftsOverBaseConj` with its two laws). The
-two further things needed are the *translation* action as a term rather than inside an
-existential, and
+two further things needed are the *translation* action as a term rather than inside an existential, and
 the arrow `b` at the parametrisation those inputs use. This file supplies the second and uses
 `Deformation.Examples.globalLiftsOverBaseVAdd` for the first.
 
@@ -173,15 +172,15 @@ This is the condition that `Deformation.Examples.liftClass_eq_zero_iff` and
 `Deformation.Examples.globalLiftsOverBaseAutPair` does. -/
 theorem comp_deformationAmbientToBase_of_lift_comm (ℓ ℓ' : globalLiftsOverBase f P Q e)
     {α : P.scheme ⟶ P.scheme} {β : Q.scheme ⟶ Q.scheme}
-    (hβb : β ≫ Q.toBase = Q.toBase) (hcomm : ℓ.val ≫ β = α ≫ ℓ'.val) :
+    (hβb : β ≫ Q.toBase = Q.toBase) (hcomm : ℓ.1 ≫ β = α ≫ ℓ'.1) :
     α ≫ deformationAmbientToBase P e = deformationAmbientToBase P e :=
   calc α ≫ deformationAmbientToBase P e
-      = α ≫ ℓ'.val ≫ Q.toBase := by rw [ℓ'.property.1]
-    _ = (α ≫ ℓ'.val) ≫ Q.toBase := (Category.assoc _ _ _).symm
-    _ = (ℓ.val ≫ β) ≫ Q.toBase := by rw [hcomm]
-    _ = ℓ.val ≫ β ≫ Q.toBase := Category.assoc _ _ _
-    _ = ℓ.val ≫ Q.toBase := by rw [hβb]
-    _ = deformationAmbientToBase P e := ℓ.property.1
+      = α ≫ ℓ'.1 ≫ Q.toBase := by rw [ℓ'.2.1]
+    _ = (α ≫ ℓ'.1) ≫ Q.toBase := (Category.assoc _ _ _).symm
+    _ = (ℓ.1 ≫ β) ≫ Q.toBase := by rw [hcomm]
+    _ = ℓ.1 ≫ β ≫ Q.toBase := Category.assoc _ _ _
+    _ = ℓ.1 ≫ Q.toBase := by rw [hβb]
+    _ = deformationAmbientToBase P e := ℓ.2.1
 
 /-- **Conjugating a lift, as an action of the bundled pairs.**
 `Deformation.Examples.globalLiftsOverBaseConj` with the five side conditions read off the pair.
@@ -190,16 +189,15 @@ This is the `gact` of `Deformation.exact_triple_of_simplyTransitive`; its two ac
 `Deformation.Examples.globalLiftsOverBaseConj_comp`, which that theorem does not use. -/
 def globalLiftsOverBaseAutPairConj (g : globalLiftsOverBaseAutPair pX pY P Q e)
     (ℓ : globalLiftsOverBase f P Q e) : globalLiftsOverBase f P Q e :=
-  globalLiftsOverBaseConj f pX pY ℓ g.property.1 g.property.2.2.1 g.property.2.2.2.1
-    g.property.2.2.2.2.1 g.property.2.2.2.2.2
+  globalLiftsOverBaseConj f pX pY ℓ g.2.1 g.2.2.2.1 g.2.2.2.2.1 g.2.2.2.2.2.1 g.2.2.2.2.2.2
 
 omit [IsIso e] in
 /-- The conjugate is `β ∘ ℓ ∘ α⁻¹`, in the source's notation `β⁻¹ ∘ f' ∘ α` read at the inverse
 pair. -/
 theorem globalLiftsOverBaseAutPairConj_val (g : globalLiftsOverBaseAutPair pX pY P Q e)
     (ℓ : globalLiftsOverBase f P Q e) :
-    (globalLiftsOverBaseAutPairConj f pX pY g ℓ).val =
-      (letI := g.property.1; CategoryTheory.inv g.val.1) ≫ ℓ.val ≫ g.val.2 := rfl
+    (globalLiftsOverBaseAutPairConj f pX pY g ℓ).1 =
+      (letI := g.2.1; CategoryTheory.inv g.1.1) ≫ ℓ.1 ≫ g.1.2 := rfl
 
 /-! ### The arrow `a` -/
 
@@ -217,15 +215,15 @@ file. -/
 def liftDeformationAutPair (ℓ₀ : globalLiftsOverBase f P Q e)
     (x : Aut (morphismDeformationFiberObj f pX pY hf (liftDeformationObject f pX pY hf ℓ₀))) :
     globalLiftsOverBaseAutPair pX pY P Q e :=
-  ⟨(liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).val,
-    (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).property.1,
-    (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).property.2.1,
+  ⟨(liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).1,
+    (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).2.1,
+    (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).2.2.1,
     comp_deformationAmbientToBase_of_lift_comm f pX pY ℓ₀ ℓ₀
-      (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).property.2.2.1
-      (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).property.2.2.2.2.2,
-    (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).property.2.2.2.1,
-    (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).property.2.2.1,
-    (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).property.2.2.2.2.1⟩
+      (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).2.2.2.1
+      (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).2.2.2.2.2.2,
+    (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).2.2.2.2.1,
+    (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).2.2.2.1,
+    (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ₀ x).2.2.2.2.2.1⟩
 
 /-- **The `ha` input of `Deformation.exact_triple_of_simplyTransitive`.** A pair of
 infinitesimal automorphisms of the two endpoint deformations comes from an automorphism of the
@@ -240,9 +238,8 @@ theorem exists_liftDeformationAutPair_eq_iff (ℓ₀ : globalLiftsOverBase f P Q
     (∃ x, liftDeformationAutPair f pX pY hf ℓ₀ x = g) ↔
       globalLiftsOverBaseAutPairConj f pX pY g ℓ₀ = ℓ₀ := by
   rw [globalLiftsOverBaseAutPairConj,
-    ← exists_liftDeformationFiberAut_eq_iff f pX pY hf ℓ₀ g.property.1 g.property.2.1
-        g.property.2.2.1
-      g.property.2.2.2.1 g.property.2.2.2.2.1 g.property.2.2.2.2.2]
+    ← exists_liftDeformationFiberAut_eq_iff f pX pY hf ℓ₀ g.2.1 g.2.2.1 g.2.2.2.1
+      g.2.2.2.2.1 g.2.2.2.2.2.1 g.2.2.2.2.2.2]
   exact ⟨fun ⟨x, hx⟩ => ⟨x, congrArg Subtype.val hx⟩,
     fun ⟨x, hx⟩ => ⟨x, Subtype.ext hx⟩⟩
 
@@ -256,7 +253,7 @@ theorem globalLiftsOverBaseConj_val_of_hom_inv_id (ℓ : globalLiftsOverBase f P
     (hsα : P.specialMap ≫ α = P.specialMap)
     (hβb : β ≫ Q.toBase = Q.toBase) (hsβ : Q.specialMap ≫ β = Q.specialMap)
     (hinv : α ≫ α' = 𝟙 P.scheme) :
-    (globalLiftsOverBaseConj f pX pY ℓ hα hαb hsα hβb hsβ).val = α' ≫ ℓ.val ≫ β := by
+    (globalLiftsOverBaseConj f pX pY ℓ hα hαb hsα hβb hsβ).1 = α' ≫ ℓ.1 ≫ β := by
   rw [globalLiftsOverBaseConj_val, IsIso.inv_eq_of_hom_inv_id hinv]
 
 omit [IsIso e] in
@@ -268,7 +265,7 @@ theorem globalLiftsOverBaseConj_eq_iff (ℓ ℓ' : globalLiftsOverBase f P Q e)
     (hαb : α ≫ deformationAmbientToBase P e = deformationAmbientToBase P e)
     (hsα : P.specialMap ≫ α = P.specialMap)
     (hβb : β ≫ Q.toBase = Q.toBase) (hsβ : Q.specialMap ≫ β = Q.specialMap) :
-    globalLiftsOverBaseConj f pX pY ℓ hα hαb hsα hβb hsβ = ℓ' ↔ ℓ.val ≫ β = α ≫ ℓ'.val := by
+    globalLiftsOverBaseConj f pX pY ℓ hα hαb hsα hβb hsβ = ℓ' ↔ ℓ.1 ≫ β = α ≫ ℓ'.1 := by
   let := hα
   refine ⟨fun h => ?_, fun h => Subtype.ext ?_⟩
   · subst h
@@ -279,18 +276,18 @@ omit [IsIso e] in
 /-- `Deformation.Examples.globalLiftsOverBaseConj_eq_iff` for the bundled pair. -/
 theorem globalLiftsOverBaseAutPairConj_eq_iff (g : globalLiftsOverBaseAutPair pX pY P Q e)
     (ℓ ℓ' : globalLiftsOverBase f P Q e) :
-    globalLiftsOverBaseAutPairConj f pX pY g ℓ = ℓ' ↔ ℓ.val ≫ g.val.2 = g.val.1 ≫ ℓ'.val :=
-  globalLiftsOverBaseConj_eq_iff f pX pY ℓ ℓ' g.property.1 g.property.2.2.1 g.property.2.2.2.1
-    g.property.2.2.2.2.1 g.property.2.2.2.2.2
+    globalLiftsOverBaseAutPairConj f pX pY g ℓ = ℓ' ↔ ℓ.1 ≫ g.1.2 = g.1.1 ≫ ℓ'.1 :=
+  globalLiftsOverBaseConj_eq_iff f pX pY ℓ ℓ' g.2.1 g.2.2.2.1 g.2.2.2.2.1 g.2.2.2.2.2.1
+    g.2.2.2.2.2.2
 
 omit [IsIso e] in
 /-- `Deformation.Examples.globalLiftsOverBaseConj_val_of_hom_inv_id` for the bundled pair. -/
 theorem globalLiftsOverBaseAutPairConj_val_of_inv (g : globalLiftsOverBaseAutPair pX pY P Q e)
     (ℓ : globalLiftsOverBase f P Q e) {α' : P.scheme ⟶ P.scheme}
-    (hinv : g.val.1 ≫ α' = 𝟙 P.scheme) :
-    (globalLiftsOverBaseAutPairConj f pX pY g ℓ).val = α' ≫ ℓ.val ≫ g.val.2 :=
-  globalLiftsOverBaseConj_val_of_hom_inv_id f pX pY ℓ g.property.1 g.property.2.2.1
-    g.property.2.2.2.1 g.property.2.2.2.2.1 g.property.2.2.2.2.2 hinv
+    (hinv : g.1.1 ≫ α' = 𝟙 P.scheme) :
+    (globalLiftsOverBaseAutPairConj f pX pY g ℓ).1 = α' ≫ ℓ.1 ≫ g.1.2 :=
+  globalLiftsOverBaseConj_val_of_hom_inv_id f pX pY ℓ g.2.1 g.2.2.2.1 g.2.2.2.2.1
+    g.2.2.2.2.2.1 g.2.2.2.2.2.2 hinv
 
 /-! ### The named action of the third term on the global lifts -/
 
@@ -431,13 +428,13 @@ theorem globalLiftsOverBaseAutPairConj_ofDerivations_val (ℓ : globalLiftsOverB
     (comm_j : Q.specialMap ≫ (𝟙 Q.scheme : Q.scheme ⟶ Q.scheme) =
       (𝟙 Y : Y ⟶ Y) ≫ Q.specialMap) :
     (globalLiftsOverBaseAutPairConj f pX pY
-        (globalLiftsOverBaseAutPairOfDerivations pX pY hm hsqj u v comm_i comm_j) ℓ).val =
-      Stacks.Thickenings.conjugateBaseLift (ker_specialMap_pow_two_eq_bot P hm) hsqj ℓ.val u v
+        (globalLiftsOverBaseAutPairOfDerivations pX pY hm hsqj u v comm_i comm_j) ℓ).1 =
+      Stacks.Thickenings.conjugateBaseLift (ker_specialMap_pow_two_eq_bot P hm) hsqj ℓ.1 u v
         comm_i comm_j := by
-  have hinv : (globalLiftsOverBaseAutPairOfDerivations pX pY hm hsqj u v comm_i comm_j).val.1 ≫
+  have hinv : (globalLiftsOverBaseAutPairOfDerivations pX pY hm hsqj u v comm_i comm_j).1.1 ≫
       Stacks.Thickenings.derivationActionGlobal (ker_specialMap_pow_two_eq_bot P hm) u comm_i =
       𝟙 P.scheme := by
-    change Stacks.Thickenings.derivationActionGlobal (ker_specialMap_pow_two_eq_bot P hm) (-u)
+    show Stacks.Thickenings.derivationActionGlobal (ker_specialMap_pow_two_eq_bot P hm) (-u)
         comm_i ≫ Stacks.Thickenings.derivationActionGlobal
           (ker_specialMap_pow_two_eq_bot P hm) u comm_i = 𝟙 P.scheme
     simpa only [neg_neg] using Stacks.Thickenings.derivationActionGlobal_self_comp_neg
@@ -467,7 +464,7 @@ theorem globalLiftsOverBaseConjDerivation_ofDerivations (ℓ₀ : globalLiftsOve
         (globalLiftsOverBaseAutPairOfDerivations pX pY hm hsqj u v comm_i comm_j) =
       schemeMorphismConjugationArrow f pY eC (ker_specialMap_pow_two_eq_bot P hm) hsqj
         Q.specialCartesian (specialMap_comp_deformationAmbientToBase (X := Over.mk pX)
-          (Y := Over.mk pY) f hf P e) ℓ₀.val ℓ₀.property.2 ℓ₀.property.1 comm_i comm_j (u, v) := by
+          (Y := Over.mk pY) f hf P e) ℓ₀.1 ℓ₀.2.2 ℓ₀.2.1 comm_i comm_j (u, v) := by
   rw [globalLiftsOverBaseConjDerivation, schemeMorphismConjugationArrow]
   refine congrArg (schemeMorphismDerivationsEquivHom f pY P.specialMap eC).symm ?_
   refine (Equiv.symm_apply_eq _).mpr (Subtype.ext ?_)
@@ -476,7 +473,7 @@ theorem globalLiftsOverBaseConjDerivation_ofDerivations (ℓ₀ : globalLiftsOve
   exact (Stacks.Thickenings.derivationActionGlobalEquivOfBase_conjugationDerivation
     (ker_specialMap_pow_two_eq_bot P hm) hsqj Q.specialCartesian
     (specialMap_comp_deformationAmbientToBase (X := Over.mk pX) (Y := Over.mk pY) f hf P e)
-    ℓ₀.val ℓ₀.property.2 ℓ₀.property.1 u v comm_i comm_j).symm
+    ℓ₀.1 ℓ₀.2.2 ℓ₀.2.1 u v comm_i comm_j).symm
 
 end Interior
 
@@ -555,8 +552,7 @@ theorem exact_schemeMorphismSixTerm_interior
           comp_deformationAmbientToBase_of_lift_comm f pX pY ℓ₀ _ hβb hcomm, hsα, hβb, hsβ⟩,
         ((globalLiftsOverBaseAutPairConj_eq_iff f pX pY _ ℓ₀ _).mpr hcomm).symm⟩
     · rintro ⟨g, hg⟩
-      exact ⟨g.val.1, g.val.2, g.property.1, g.property.2.1, g.property.2.2.2.2.1,
-          g.property.2.2.2.1, g.property.2.2.2.2.2,
+      exact ⟨g.1.1, g.1.2, g.2.1, g.2.2.1, g.2.2.2.2.2.1, g.2.2.2.2.1, g.2.2.2.2.2.2,
         (globalLiftsOverBaseAutPairConj_eq_iff f pX pY g ℓ₀ _).mp hg.symm⟩
   exact exact_triple_of_simplyTransitive
     (globalLiftsOverBaseDerivationVAdd f pX pY hf eC hm ℓ₀)

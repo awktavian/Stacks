@@ -18,8 +18,8 @@ quasi-coherence under kernels.
 
 That last appeal is Stacks 03M1, clause (3), and it is now available on the small étale site of
 an algebraic space without any hypothesis: it follows from Descent, Proposition 03DX (2), which
-is formalized as `AlgebraicGeometry.Space.isQuasicoherentOnSite_iff_isCartesianOnAffineCharts`.
-This file records that, and feeds it to the affine-base reduction of
+is formalized as `AlgebraicGeometry.Space.isQuasicoherentOnSite_iff_isCartesianOnAffineCharts`.  This
+file records that, and feeds it to the affine-base reduction of
 `StacksFrontier.AlgebraicGeometry.Spaces.HigherPushforwardQuasicoherentReduction`, so that the whole
 residue of Stacks 03M9 becomes the exact sequence of Stacks 03M8 with quasi-coherent outer terms.
 
@@ -117,14 +117,13 @@ the small étale site of `V`.
 
 The quasi-compactness and quasi-separatedness of `f'` and the quasi-compactness of `U`, which the
 source's construction of that sequence consumes, are supplied to the hypothesis as arguments. -/
-def ChartwiseKernelOfQuasicoherent (f : X ⟶
-    Y) (F : Modules.{u, u} B S hS X.obj X.property) : Prop :=
-  ∀ V : SmallEtale B S hS Y.obj,
-    IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) →
+def ChartwiseKernelOfQuasicoherent (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) : Prop :=
+  ∀ V : SmallEtale B S hS Y.1,
+    IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) →
     IsQuasiCompact B S hS (chartBaseChangeProjection B S hS f V).hom →
     IsQuasiSeparated B S hS (chartBaseChangeProjection B S hS f V).hom →
-    IsQuasiCompactSpace B S hS (chartBaseChangeSpace B S hS f V).obj →
-    ∃ (A N : Modules.{u, u} B S hS (chartSpace B S hS Y V).obj (chartSpace B S hS Y V).property)
+    IsQuasiCompactSpace B S hS (chartBaseChangeSpace B S hS f V).1 →
+    ∃ (A N : Modules.{u, u} B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2)
       (_ : A.IsQuasicoherentOnSite) (_ : N.IsQuasicoherentOnSite) (φ : A ⟶ N),
       Nonempty ((modulePushforward B S hS (chartBaseChangeProjection B S hS f V)).obj
         ((chartBaseChangeModulePullback B S hS f V).obj F) ≅ kernel φ)
@@ -143,7 +142,7 @@ quasi-coherence is `AlgebraicGeometry.Space.isQuasicoherentOnSite_kernel_of_quas
 clause of Stacks 03M1 is assumed. -/
 theorem pushforward_isQuasicoherentOnSite_of_chartwiseKernel (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
     (hseq : ChartwiseKernelOfQuasicoherent B S hS f F) :
     ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite :=
   pushforward_isQuasicoherentOnSite_of_forall_affine_chart B S hS f hfqc hfqs F

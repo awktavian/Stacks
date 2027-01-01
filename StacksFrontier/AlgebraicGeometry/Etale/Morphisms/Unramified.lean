@@ -67,8 +67,7 @@ private lemma formallyUnramified_stalkMap_iff
   let := (f.appLE U V hVU).hom.toAlgebra
   let p := (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal
   let q := (hV.primeIdealOf ⟨x, hx⟩).asIdeal
-  have : q.LiesOver p := ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU
-      hx).asIdeal).symm⟩
+  have : q.LiesOver p := ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).1).symm⟩
   let := Localization.AtPrime.algebraOfLiesOver p q
   trans Algebra.FormallyUnramified (Localization.AtPrime p) (Localization.AtPrime q)
   · rw [← RingHom.formallyUnramified_algebraMap]
@@ -92,7 +91,7 @@ lemma unramifiedAt_iff_morphisms_unramifiedAt
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.is_open'.preimage f.continuous)
+      X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.2.preimage f.continuous)
     have := f.finiteType_appLE hU hV hVU
     algebraize [(f.appLE U V hVU).hom]
     have : Algebra.IsUnramifiedAt Γ(Y, U) (hV.primeIdealOf ⟨x, hxV⟩).asIdeal :=
@@ -101,11 +100,11 @@ lemma unramifiedAt_iff_morphisms_unramifiedAt
       (hV.primeIdealOf ⟨x, hxV⟩).asIdeal
     let e : X.basicOpen r ≤ f ⁻¹ᵁ U := (X.basicOpen_le r).trans hVU
     refine ⟨X.basicOpen r, hV.basicOpen r, ?_, U, hU, e, ?_⟩
-    · change (⟨x, hxV⟩ : V).val ∈ X.basicOpen r
+    · show (⟨x, hxV⟩ : V).1 ∈ X.basicOpen r
       rw [← hV.fromSpec_primeIdealOf ⟨x, hxV⟩]
-      change hV.primeIdealOf ⟨x, hxV⟩ ∈ hV.fromSpec ⁻¹ᵁ X.basicOpen r
+      show hV.primeIdealOf ⟨x, hxV⟩ ∈ hV.fromSpec ⁻¹ᵁ X.basicOpen r
       rw [hV.fromSpec_preimage_basicOpen]
-      change r ∉ (hV.primeIdealOf ⟨x, hxV⟩).asIdeal; exact hr
+      show r ∉ (hV.primeIdealOf ⟨x, hxV⟩).asIdeal; exact hr
     · have := hV.isLocalization_basicOpen r
       let : Algebra Γ(Y, U) Γ(X, X.basicOpen r) :=
         (f.appLE U (X.basicOpen r) e).hom.toAlgebra
@@ -118,7 +117,7 @@ lemma unramifiedAt_iff_morphisms_unramifiedAt
       ext; dsimp
       rw [IsScalarTower.algebraMap_apply Γ(Y, U) Γ(X, V) (Localization _),
         (IsLocalization.algEquiv (.powers r) _ Γ(X, X.basicOpen r)).commutes]
-      change (f.appLE U (X.basicOpen r) e).hom _ =
+      show (f.appLE U (X.basicOpen r) e).hom _ =
         (X.presheaf.map (homOfLE (X.basicOpen_le r)).op).hom ((f.appLE U V hVU).hom _)
       have happ := f.appLE_map hVU (homOfLE (X.basicOpen_le r)).op
       exact DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp happ.symm) _

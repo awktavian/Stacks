@@ -84,24 +84,24 @@ end General
 variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (AlgebraicGeometry.BigFppfOver B S hS))
   (V : AlgebraicGeometry.BigFppfOver B S hS)
-  (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤
+  (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤
     (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
   (hy : y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom)
 
 /-- The square of the big affine fppf site of `S` underlying a square of that of `V`. -/
-abbrev affineToBase : AlgebraicGeometry.BigAffineFppf B V.left.obj V.left.property ⥤
+abbrev affineToBase : AlgebraicGeometry.BigAffineFppf B V.left.1 V.left.2 ⥤
     AlgebraicGeometry.BigAffineFppf B S hS :=
   (AlgebraicGeometry.IsAffineOver B S hS).lift
-    (AlgebraicGeometry.BigAffineFppf.inclusion B V.left.obj V.left.property ⋙ Over.map V.hom)
+    (AlgebraicGeometry.BigAffineFppf.inclusion B V.left.1 V.left.2 ⋙ Over.map V.hom)
     (fun T => (inferInstance : IsAffine
-      ((AlgebraicGeometry.BigAffineFppf.toScheme B V.left.obj V.left.property).obj T)))
+      ((AlgebraicGeometry.BigAffineFppf.toScheme B V.left.1 V.left.2).obj T)))
 
 include hy in
 /-- **(RS\*) for the fibres of the diagonal.** If `𝒳` satisfies (RS*), then the 2-fibre product
 `(Sch/V)_{fppf} ×_{y, 𝒳 × 𝒳, Δ} 𝒳`, over the big fppf site of `V`, satisfies (RS*). -/
 theorem satisfiesRSStar_diagonalFibre
     (hRS : SatisfiesRSStar B S hS 𝒳.val.p 𝒳.isFiberedInGroupoids) :
-    SatisfiesRSStar B V.left.obj V.left.property
+    SatisfiesRSStar B V.left.1 V.left.2
       (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p
         (CatFiberedInGroupoids.product 𝒳 𝒳).val.p y
         (AlgebraicGeometry.Stack.diagonalBasedFunctor B S hS 𝒳).toFunctor)
@@ -125,7 +125,7 @@ theorem satisfiesRSStar_diagonalFibre
       (AlgebraicGeometry.Stack.diagonalBasedFunctor B S hS 𝒳).w
   have : q.Faithful := faithful_fst
   let : q.IsFibered := hq.isFibered
-  let ι := AlgebraicGeometry.BigAffineFppf.inclusion B V.left.obj V.left.property
+  let ι := AlgebraicGeometry.BigAffineFppf.inclusion B V.left.1 V.left.2
   let ιS := AlgebraicGeometry.BigAffineFppf.inclusion B S hS
   let φ := affineToBase B S hS V
   -- (RS*) for `𝒳` at the image of the square
@@ -142,42 +142,38 @@ theorem satisfiesRSStar_diagonalFibre
   refine FiberSquare.isEquivalence_of_faithful q _ _ _ _ _ _ hq ?_ ?_
   · -- gluing
     intro x a b α β hα hβ
-    have hxa : α.a = eqToHom x.property ≫ ι.map f ≫ eqToHom a.property.symm :=
-      IsHomLift.fac' q (ι.map f) α
-    have hxb : β.a = eqToHom x.property ≫ ι.map g ≫ eqToHom b.property.symm :=
-      IsHomLift.fac' q (ι.map g) β
-    let i'' : a.val.x ⟶ ι.obj Z' := eqToHom a.property ≫ ι.map i
-    let j'' : b.val.x ⟶ ι.obj Z' := eqToHom b.property ≫ ι.map j
+    have hxa : α.a = eqToHom x.2 ≫ ι.map f ≫ eqToHom a.2.symm := IsHomLift.fac' q (ι.map f) α
+    have hxb : β.a = eqToHom x.2 ≫ ι.map g ≫ eqToHom b.2.symm := IsHomLift.fac' q (ι.map g) β
+    let i'' : a.1.x ⟶ ι.obj Z' := eqToHom a.2 ≫ ι.map i
+    let j'' : b.1.x ⟶ ι.obj Z' := eqToHom b.2 ≫ ι.map j
     have hhZ : ιS.obj (φ.obj Z') = p.obj ((Y₂' y).obj (ι.obj Z')) :=
       (Functor.congr_obj hY₂ _).symm
     let sZ : p.Fiber (ιS.obj (φ.obj Z')) := ⟨(Y₁' y).obj (ι.obj Z'), Functor.congr_obj hY₁ _⟩
     let xS : p.Fiber (ιS.obj (φ.obj U')) :=
-      ⟨(Y₁' y).obj x.val.x, (Functor.congr_obj hY₁ _).trans (congrArg _ x.property)⟩
+      ⟨(Y₁' y).obj x.1.x, (Functor.congr_obj hY₁ _).trans (congrArg _ x.2)⟩
     let aS : p.Fiber (ιS.obj (φ.obj V')) :=
-      ⟨(Y₁' y).obj a.val.x, (Functor.congr_obj hY₁ _).trans (congrArg _ a.property)⟩
+      ⟨(Y₁' y).obj a.1.x, (Functor.congr_obj hY₁ _).trans (congrArg _ a.2)⟩
     let bS : p.Fiber (ιS.obj (φ.obj W')) :=
-      ⟨(Y₁' y).obj b.val.x, (Functor.congr_obj hY₁ _).trans (congrArg _ b.property)⟩
+      ⟨(Y₁' y).obj b.1.x, (Functor.congr_obj hY₁ _).trans (congrArg _ b.2)⟩
     have : p.IsHomLift (ιS.map (φ.map f)) ((Y₁' y).map α.a) :=
-      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map f) α.a x.property a.property hxa
+      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map f) α.a x.2 a.2 hxa
     have : p.IsHomLift (ιS.map (φ.map g)) ((Y₁' y).map β.a) :=
-      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map g) β.a x.property b.property hxb
+      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map g) β.a x.2 b.2 hxb
     have : p.IsHomLift (ιS.map (φ.map i)) ((Y₁' y).map i'') :=
-      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map i) i'' a.property rfl (by simp [i''])
+      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map i) i'' a.2 rfl (by simp [i''])
     have : p.IsHomLift (ιS.map (φ.map j)) ((Y₁' y).map j'') :=
-      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map j) j'' b.property rfl (by simp [j''])
+      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map j) j'' b.2 rfl (by simp [j''])
     have : p.IsHomLift (ιS.map (φ.map i)) ((Y₂' y).map i'') :=
-      isHomLift_map_of_eq (Y₂' y) hY₂ (ι.map i) i'' a.property rfl (by simp [i''])
+      isHomLift_map_of_eq (Y₂' y) hY₂ (ι.map i) i'' a.2 rfl (by simp [i''])
     have : p.IsHomLift (ιS.map (φ.map j)) ((Y₂' y).map j'') :=
-      isHomLift_map_of_eq (Y₂' y) hY₂ (ι.map j) j'' b.property rfl (by simp [j''])
-    have : p.IsHomLift (𝟙 ((Over.map V.hom).obj a.val.x)) (sectOf
-        a.val) := isHomLift_sectOf hy a.val
-    have : p.IsHomLift (𝟙 ((Over.map V.hom).obj b.val.x)) (sectOf
-        b.val) := isHomLift_sectOf hy b.val
-    have : p.IsHomLift (ιS.map (φ.map i)) (sectOf a.val ≫ (Y₂' y).map i'') :=
-      CategoryTheory.IsHomLift.comp_lift_id_left' p ((Over.map V.hom).obj a.val.x) (sectOf a.val)
+      isHomLift_map_of_eq (Y₂' y) hY₂ (ι.map j) j'' b.2 rfl (by simp [j''])
+    have : p.IsHomLift (𝟙 ((Over.map V.hom).obj a.1.x)) (sectOf a.1) := isHomLift_sectOf hy a.1
+    have : p.IsHomLift (𝟙 ((Over.map V.hom).obj b.1.x)) (sectOf b.1) := isHomLift_sectOf hy b.1
+    have : p.IsHomLift (ιS.map (φ.map i)) (sectOf a.1 ≫ (Y₂' y).map i'') :=
+      CategoryTheory.IsHomLift.comp_lift_id_left' p ((Over.map V.hom).obj a.1.x) (sectOf a.1)
         _ _
-    have : p.IsHomLift (ιS.map (φ.map j)) (sectOf b.val ≫ (Y₂' y).map j'') :=
-      CategoryTheory.IsHomLift.comp_lift_id_left' p ((Over.map V.hom).obj b.val.x) (sectOf b.val)
+    have : p.IsHomLift (ιS.map (φ.map j)) (sectOf b.1 ≫ (Y₂' y).map j'') :=
+      CategoryTheory.IsHomLift.comp_lift_id_left' p ((Over.map V.hom).obj b.1.x) (sectOf b.1)
         _ _
     have hsq : α.a ≫ i'' = β.a ≫ j'' := by
       rw [hxa, hxb]
@@ -187,7 +183,7 @@ theorem satisfiesRSStar_diagonalFibre
       (ιS.map (φ.map g)) (ιS.map (φ.map i)) (ιS.map (φ.map j)) hwS hp
       (s := sZ) (b := (Y₂' y).obj (ι.obj Z')) (eqToHom hhZ) xS aS bS
       ((Y₁' y).map α.a) ((Y₁' y).map β.a) ((Y₁' y).map i'') ((Y₁' y).map j'')
-      (sectOf a.val ≫ (Y₂' y).map i'') (sectOf b.val ≫ (Y₂' y).map j'')
+      (sectOf a.1 ≫ (Y₂' y).map i'') (sectOf b.1 ≫ (Y₂' y).map j'')
       (by rw [← Functor.map_comp, ← Functor.map_comp, hsq])
       (by rw [map_comp_sectOf_comp α, map_comp_sectOf_comp β, ← Functor.map_comp,
         ← Functor.map_comp, hsq])
@@ -195,64 +191,56 @@ theorem satisfiesRSStar_diagonalFibre
       isHomLift_id_of_eqToHom p hhZ γ
     let t := objOf hy (ι.obj Z') ⟨γ, hγv⟩ hp
     have ht : sectOf t = γ := sectOf_objOf hy (ι.obj Z') ⟨γ, hγv⟩ hp
-    obtain ⟨γa, hγa⟩ := exists_hom_of_sectOf hp hy (A := a.val) (B := t) i''
+    obtain ⟨γa, hγa⟩ := exists_hom_of_sectOf hp hy (A := a.1) (B := t) i''
       (by rw [ht]; exact hγi.symm)
-    obtain ⟨δb, hδb⟩ := exists_hom_of_sectOf hp hy (A := b.val) (B := t) j''
+    obtain ⟨δb, hδb⟩ := exists_hom_of_sectOf hp hy (A := b.1) (B := t) j''
       (by rw [ht]; exact hγj.symm)
     refine ⟨⟨t, rfl⟩, γa, δb, ?_, ?_⟩
-    · exact IsHomLift.of_fac' q _ _ a.property rfl (by
-        change γa.a = eqToHom a.property ≫ ι.map i ≫ 𝟙 _
+    · exact IsHomLift.of_fac' q _ _ a.2 rfl (by
+        change γa.a = eqToHom a.2 ≫ ι.map i ≫ 𝟙 _
         rw [hγa, Category.comp_id])
-    · exact IsHomLift.of_fac' q _ _ b.property rfl (by
-        change δb.a = eqToHom b.property ≫ ι.map j ≫ 𝟙 _
+    · exact IsHomLift.of_fac' q _ _ b.2 rfl (by
+        change δb.a = eqToHom b.2 ≫ ι.map j ≫ 𝟙 _
         rw [hδb, Category.comp_id])
   · -- separation
     intro s t a b r r' s₂ s₂' hr hr' hs₂ hs₂'
-    have hfr : r.a = eqToHom a.property ≫ ι.map i ≫ eqToHom s.property.symm :=
-      IsHomLift.fac' q (ι.map i) r
-    have hfr' : r'.a = eqToHom a.property ≫ ι.map i ≫ eqToHom t.property.symm :=
-      IsHomLift.fac' q (ι.map i) r'
-    have hfs : s₂.a = eqToHom b.property ≫ ι.map j ≫ eqToHom s.property.symm :=
-      IsHomLift.fac' q (ι.map j) s₂
-    have hfs' : s₂'.a = eqToHom b.property ≫ ι.map j ≫ eqToHom t.property.symm :=
+    have hfr : r.a = eqToHom a.2 ≫ ι.map i ≫ eqToHom s.2.symm := IsHomLift.fac' q (ι.map i) r
+    have hfr' : r'.a = eqToHom a.2 ≫ ι.map i ≫ eqToHom t.2.symm := IsHomLift.fac' q (ι.map i) r'
+    have hfs : s₂.a = eqToHom b.2 ≫ ι.map j ≫ eqToHom s.2.symm := IsHomLift.fac' q (ι.map j) s₂
+    have hfs' : s₂'.a = eqToHom b.2 ≫ ι.map j ≫ eqToHom t.2.symm :=
       IsHomLift.fac' q (ι.map j) s₂'
-    let e : s.val.x ⟶ t.val.x := eqToHom (s.property.trans t.property.symm)
+    let e : s.1.x ⟶ t.1.x := eqToHom (s.2.trans t.2.symm)
     let sS : p.Fiber (ιS.obj (φ.obj Z')) :=
-      ⟨(Y₁' y).obj s.val.x, (Functor.congr_obj hY₁ _).trans (congrArg _ s.property)⟩
+      ⟨(Y₁' y).obj s.1.x, (Functor.congr_obj hY₁ _).trans (congrArg _ s.2)⟩
     let aS : p.Fiber (ιS.obj (φ.obj V')) :=
-      ⟨(Y₁' y).obj a.val.x, (Functor.congr_obj hY₁ _).trans (congrArg _ a.property)⟩
+      ⟨(Y₁' y).obj a.1.x, (Functor.congr_obj hY₁ _).trans (congrArg _ a.2)⟩
     let bS : p.Fiber (ιS.obj (φ.obj W')) :=
-      ⟨(Y₁' y).obj b.val.x, (Functor.congr_obj hY₁ _).trans (congrArg _ b.property)⟩
+      ⟨(Y₁' y).obj b.1.x, (Functor.congr_obj hY₁ _).trans (congrArg _ b.2)⟩
     have : p.IsHomLift (ιS.map (φ.map i)) ((Y₁' y).map r.a) :=
-      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map i) r.a a.property s.property hfr
+      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map i) r.a a.2 s.2 hfr
     have : p.IsHomLift (ιS.map (φ.map j)) ((Y₁' y).map s₂.a) :=
-      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map j) s₂.a b.property s.property hfs
-    have hhe : ιS.obj (φ.obj Z') = p.obj ((Y₂' y).obj t.val.x) :=
-      ((Functor.congr_obj hY₂ _).trans (congrArg _ t.property)).symm
-    have : p.IsHomLift (𝟙 ((Over.map V.hom).obj s.val.x)) (sectOf
-        s.val) := isHomLift_sectOf hy s.val
-    have : p.IsHomLift (𝟙 ((Over.map V.hom).obj t.val.x)) (sectOf
-        t.val) := isHomLift_sectOf hy t.val
+      isHomLift_map_of_eq (Y₁' y) hY₁ (ι.map j) s₂.a b.2 s.2 hfs
+    have hhe : ιS.obj (φ.obj Z') = p.obj ((Y₂' y).obj t.1.x) :=
+      ((Functor.congr_obj hY₂ _).trans (congrArg _ t.2)).symm
+    have : p.IsHomLift (𝟙 ((Over.map V.hom).obj s.1.x)) (sectOf s.1) := isHomLift_sectOf hy s.1
+    have : p.IsHomLift (𝟙 ((Over.map V.hom).obj t.1.x)) (sectOf t.1) := isHomLift_sectOf hy t.1
     have : p.IsHomLift ((Over.map V.hom).map e) ((Y₂' y).map e) := VertHom.isHomLift_map hY₂ e
     have : p.IsHomLift ((Over.map V.hom).map e) ((Y₁' y).map e) := VertHom.isHomLift_map hY₁ e
-    have hme : (Over.map V.hom).map e = eqToHom (congrArg _
-        (s.property.trans t.property.symm)) := by
+    have hme : (Over.map V.hom).map e = eqToHom (congrArg _ (s.2.trans t.2.symm)) := by
       simp [e, eqToHom_map]
-    have hα : p.IsHomLift (eqToHom hhe) (sectOf (hF := Functor.comp_id _) s.val ≫
-        (Y₂' y).map e) := by
-      have h₃ : p.IsHomLift (𝟙 ((Over.map V.hom).obj s.val.x) ≫ (Over.map V.hom).map e)
-          (sectOf (hF := Functor.comp_id _) s.val ≫ (Y₂' y).map e) := inferInstance
-      refine IsHomLift.of_fac' p _ _ sS.property rfl ?_
-      rw [IsHomLift.fac' p (𝟙 ((Over.map V.hom).obj s.val.x) ≫ (Over.map V.hom).map e)
-        (sectOf (hF := Functor.comp_id _) s.val ≫ (Y₂' y).map e)]
+    haveI hα : p.IsHomLift (eqToHom hhe) (sectOf s.1 ≫ (Y₂' y).map e) := by
+      have h₃ : p.IsHomLift (𝟙 ((Over.map V.hom).obj s.1.x) ≫ (Over.map V.hom).map e)
+          (sectOf s.1 ≫ (Y₂' y).map e) := inferInstance
+      refine IsHomLift.of_fac' p _ _ sS.2 rfl ?_
+      rw [IsHomLift.fac' p (𝟙 ((Over.map V.hom).obj s.1.x) ≫ (Over.map V.hom).map e)
+        (sectOf s.1 ≫ (Y₂' y).map e)]
       simp [hme]
-    have hβ : p.IsHomLift (eqToHom hhe) ((Y₁' y).map e ≫
-        sectOf (hF := Functor.comp_id _) t.val) := by
-      have h₃ : p.IsHomLift ((Over.map V.hom).map e ≫ 𝟙 ((Over.map V.hom).obj t.val.x))
-          ((Y₁' y).map e ≫ sectOf (hF := Functor.comp_id _) t.val) := inferInstance
-      refine IsHomLift.of_fac' p _ _ sS.property rfl ?_
-      rw [IsHomLift.fac' p ((Over.map V.hom).map e ≫ 𝟙 ((Over.map V.hom).obj t.val.x))
-        ((Y₁' y).map e ≫ sectOf (hF := Functor.comp_id _) t.val)]
+    haveI hβ : p.IsHomLift (eqToHom hhe) ((Y₁' y).map e ≫ sectOf t.1) := by
+      have h₃ : p.IsHomLift ((Over.map V.hom).map e ≫ 𝟙 ((Over.map V.hom).obj t.1.x))
+          ((Y₁' y).map e ≫ sectOf t.1) := inferInstance
+      refine IsHomLift.of_fac' p _ _ sS.2 rfl ?_
+      rw [IsHomLift.fac' p ((Over.map V.hom).map e ≫ 𝟙 ((Over.map V.hom).obj t.1.x))
+        ((Y₁' y).map e ≫ sectOf t.1)]
       simp [hme]
     have hre : r.a ≫ e = r'.a := by
       rw [hfr, hfr']
@@ -262,14 +250,14 @@ theorem satisfiesRSStar_diagonalFibre
       simp [e]
     have heq := fiberSquareComparison_arrow_ext p cS (ιS.map (φ.map f)) (ιS.map (φ.map g))
       (ιS.map (φ.map i)) (ιS.map (φ.map j)) hwS hp (s := sS) (eqToHom hhe) aS bS
-      ((Y₁' y).map r.a) ((Y₁' y).map s₂.a) (α := sectOf s.val ≫ (Y₂' y).map e)
-      (β := (Y₁' y).map e ≫ sectOf t.val)
+      ((Y₁' y).map r.a) ((Y₁' y).map s₂.a) (α := sectOf s.1 ≫ (Y₂' y).map e)
+      (β := (Y₁' y).map e ≫ sectOf t.1)
       (by rw [map_comp_sectOf_comp r, ← Functor.map_comp, hre, sectOf_naturality r', ← hre,
         Functor.map_comp, Category.assoc])
       (by rw [map_comp_sectOf_comp s₂, ← Functor.map_comp, hse, sectOf_naturality s₂', ← hse,
         Functor.map_comp, Category.assoc])
-    obtain ⟨u, hu⟩ := exists_hom_of_sectOf hp hy (A := s.val) (B := t.val) e heq
-    exact ⟨⟨u, IsHomLift.of_fac' q _ _ s.property t.property (by
+    obtain ⟨u, hu⟩ := exists_hom_of_sectOf hp hy (A := s.1) (B := t.1) e heq
+    exact ⟨⟨u, IsHomLift.of_fac' q _ _ s.2 t.2 (by
       change u.a = _
       rw [hu]
       simp [e])⟩⟩

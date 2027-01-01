@@ -244,7 +244,7 @@ theorem isSeparated_of_isThickening {𝒰 𝒵 : AlgebraicStacks.{u, w} B S hS}
 theorem universallyClosed_of_isThickening {𝒰 𝒵 : AlgebraicStacks.{u, w} B S hS}
     {p : 𝒰 ⟶ 𝒵} (hp : IsThickening p) : Stack.UniversallyClosed B S hS p.hom :=
   fun U y hy F hF he => Space.universallyClosed_of_isClosedImmersion B S hS
-    ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩).property
+    ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).property
     (isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)) _ (hp.1.2 U y hy F hF he)
 
 /-- A thickening of algebraic stacks is universally open in the sense of Stacks 04XB. -/
@@ -254,7 +254,7 @@ theorem universallyOpen_of_isThickening {𝒰 𝒵 : AlgebraicStacks.{u, w} B S 
       p.hom hp.1.1 :=
   fun U y hy F hF he => Space.universallyOpen_of_isClosedImmersion_of_isSurjective B S hS
     (isAlgebraicSpace_yoneda B S hS (Over.mk U.hom))
-    ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩).property
+    ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).property
     (hp.1.2 U y hy F hF he)
     (hasRelativeProperty_surjective_of_isThickening B S hS hp U y hy F hF he)
 
@@ -323,7 +323,7 @@ theorem isQuasiCompact_relativeDiagonal_iff :
       Stack.IsQuasiCompact B S hS (AlgebraicStacks.relativeDiagonal B S hS m.outer).hom :=
   hasRelativeProperty_relativeDiagonal_iff B S hS m (Space.quasiCompactProperty B S hS)
     (fun {A C D} a b hab _hci hsurj => Space.isQuasiCompact_of_comp_surjective B S hS
-      A.property C.property D.property a.hom (a.hom ≫ b.hom) b.hom rfl hsurj hab)
+      A.2 C.2 D.2 a.hom (a.hom ≫ b.hom) b.hom rfl hsurj hab)
     (isQuasiCompact_of_isThickening B S hS (isThickening_selfProductDiagonalMap B S hS m))
 
 /-- For a morphism of thickenings `(f, f') : (𝒳 ⊂ 𝒳') → (𝒴 ⊂ 𝒴')` of algebraic stacks over `S`, the
@@ -336,9 +336,8 @@ theorem isQuasiSeparated_relativeDiagonal_iff :
   hasRelativeProperty_relativeDiagonal_iff B S hS m (Space.quasiSeparatedProperty B S hS)
     (fun {A C D} a b hab hci hsurj =>
       (Space.isQuasiSeparated_iff_isQuasiSeparated_of_isClosedImmersion_square B S hS
-        A.property C.property D.property D.property (i := a.hom) (j := 𝟙 D.obj) (a.hom ≫ b.hom)
-            b.hom hci hsurj
-        (Space.isClosedImmersion_id B S hS D.obj) (Category.comp_id _)).1 hab)
+        A.2 C.2 D.2 D.2 (i := a.hom) (j := 𝟙 D.1) (a.hom ≫ b.hom) b.hom hci hsurj
+        (Space.isClosedImmersion_id B S hS D.1) (Category.comp_id _)).1 hab)
     (isQuasiSeparated_of_isThickening B S hS (isThickening_selfProductDiagonalMap B S hS m))
 
 /-- For a morphism of thickenings `(f, f') : (𝒳 ⊂ 𝒳') → (𝒴 ⊂ 𝒴')` of algebraic stacks over `S`, the
@@ -351,9 +350,8 @@ theorem isSeparated_relativeDiagonal_iff :
   hasRelativeProperty_relativeDiagonal_iff B S hS m (Space.separatedProperty B S hS)
     (fun {A C D} a b hab hci hsurj =>
       (Space.isSeparated_iff_isSeparated_of_isClosedImmersion_square B S hS
-        A.property C.property D.property D.property (i := a.hom) (j := 𝟙 D.obj) (a.hom ≫ b.hom)
-            b.hom hci hsurj
-        (Space.isClosedImmersion_id B S hS D.obj) (Category.comp_id _)).1 hab)
+        A.2 C.2 D.2 D.2 (i := a.hom) (j := 𝟙 D.1) (a.hom ≫ b.hom) b.hom hci hsurj
+        (Space.isClosedImmersion_id B S hS D.1) (Category.comp_id _)).1 hab)
     (isSeparated_of_isThickening B S hS (isThickening_selfProductDiagonalMap B S hS m))
 
 /-- For a morphism of thickenings `(f, f') : (𝒳 ⊂ 𝒳') → (𝒴 ⊂ 𝒴')` of algebraic stacks over `S`, the
@@ -366,7 +364,7 @@ theorem universallyClosed_relativeDiagonal_iff :
   hasRelativeProperty_relativeDiagonal_iff B S hS m
     (Space.universallyClosedProperty B S hS)
     (fun {A C D} a b hab _hci hsurj => Space.universallyClosed_of_isSurjective_comp B S hS
-      A.property C.property D.property a.hom b.hom hab hsurj)
+      A.2 C.2 D.2 a.hom b.hom hab hsurj)
     (universallyClosed_of_isThickening B S hS (isThickening_selfProductDiagonalMap B S hS m))
 
 /-- For a morphism of thickenings `(f, f') : (𝒳 ⊂ 𝒳') → (𝒴 ⊂ 𝒴')` of algebraic stacks over `S`, the
@@ -383,7 +381,7 @@ theorem universallyOpen_relativeDiagonal_iff :
   hasRelativeProperty_relativeDiagonal_iff B S hS m
     (Space.universallyOpenMorphismProperty B S hS)
     (fun {A C D} a b hab _hci hsurj => Space.universallyOpen_of_isSurjective_comp B S hS
-      A.property C.property D.property a.hom b.hom hab hsurj)
+      A.2 C.2 D.2 a.hom b.hom hab hsurj)
     (universallyOpen_of_isThickening B S hS (isThickening_selfProductDiagonalMap B S hS m))
 
 /-- Quasi-separatedness in the sense of Stacks 04YW passes from the restricted 1-morphism of a

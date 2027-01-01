@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
 # The direct-sum formula for the lower shriek on modules of a localization
 
 Let `X` be a ringed topos presented by a site `(C, J)`, let `F` be a sheaf of sets on `C` and
-let `j : X_F ⟶ X` be the localization `AlgebraicGeometry.RingedSite.localizedRingedTopos` of
+let `j : X_F ⟶ X` be the localization `AlgebraicGeometry.RingedTopos.localizedRingedTopos` of
 `X` at `F`, on the site of elements of `F`. For a sheaf of modules `G` on `X_F`, Stacks 04IE
 part (4) describes the lower shriek `j_!G` as the sheafification of a presheaf of modules whose
 sections over an object `V` of `C` are the direct sum, over the sections `s ∈ F(V)`, of the
@@ -24,24 +24,24 @@ the sheafification.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.localizedRingSheaf`: the structure sheaf of the localization,
+* `AlgebraicGeometry.RingedTopos.localizedRingSheaf`: the structure sheaf of the localization,
   read as a sheaf of not necessarily commutative rings on the site of elements.
-* `AlgebraicGeometry.RingedSite.elementModuleRingHom`: the structure map of the localization
+* `AlgebraicGeometry.RingedTopos.elementModuleRingHom`: the structure map of the localization
   on sheaves of (not necessarily commutative) rings. It is the identity, because the structure
   sheaf of the localization *is* the restriction of `O` along the projection.
-* `AlgebraicGeometry.RingedSite.extensionByZeroSummands`: the family of summands, the
+* `AlgebraicGeometry.RingedTopos.extensionByZeroSummands`: the family of summands, the
   sections of `G` at the elements `(V, s)` for `s ∈ F(V)`.
-* `AlgebraicGeometry.RingedSite.sumPresheaf`: the presheaf of modules `V ↦ ⨁_{s} G(V, s)`.
-* `AlgebraicGeometry.RingedSite.extensionByZeroPresheafSectionIso`: **the direct-sum
+* `AlgebraicGeometry.RingedTopos.sumPresheaf`: the presheaf of modules `V ↦ ⨁_{s} G(V, s)`.
+* `AlgebraicGeometry.RingedTopos.extensionByZeroPresheafSectionIso`: **the direct-sum
   formula**, the canonical identification of the sections of the presheaf-level lower shriek
   with that direct sum.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.extensionByZeroPresheafSectionIso_inv_ι`: the comparison is
+* `AlgebraicGeometry.RingedTopos.extensionByZeroPresheafSectionIso_inv_ι`: the comparison is
   the canonical one — on the summand indexed by `s` it is the component of the unit of the
   presheaf pullback/pushforward adjunction at the element `(V, s)`.
-* `AlgebraicGeometry.RingedSite.sheafModuleRestriction_obj`: Stacks 04IE part (2) on sections — at
+* `AlgebraicGeometry.RingedTopos.moduleRestriction_obj`: Stacks 04IE part (2) on sections — at
   an element `(V, s)` of `F`, the restriction of a sheaf of `O`-modules to the site of elements
   has precisely the sections of the original module over `V`.
 
@@ -79,9 +79,9 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-namespace AlgebraicGeometry.RingedSite
+namespace AlgebraicGeometry.RingedTopos
 
-variable (X : RingedSite.{u, u, u}) (F : X.Topos)
+variable (X : RingedTopos.{u, u, u}) (F : X.Topos)
 
 /-- The structure sheaf of the localization of `X` at `F`, read as a sheaf of not necessarily
 commutative rings on the site of elements of `F`. -/
@@ -416,8 +416,7 @@ theorem extensionByZeroPresheafSectionIso_inv_ι
 of a sheaf of `O`-modules to the site of elements has precisely the sections of the original
 module over `V`. -/
 @[stacks 04IE "part (2): module sections"]
-theorem sheafModuleRestriction_obj
-    (G : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
+theorem moduleRestriction_obj (G : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (V : (elementSite X F)ᵒᵖ) :
     (((SheafOfModules.pushforward (F := elementProjection X F)
       (J := elementTopology X F) (K := X.J)
@@ -425,6 +424,6 @@ theorem sheafModuleRestriction_obj
       (G.val.obj (Opposite.op ((elementProjection X F).obj V.unop)) : Type u) :=
   rfl
 
-end AlgebraicGeometry.RingedSite
+end AlgebraicGeometry.RingedTopos
 
 end

@@ -98,7 +98,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A universal first order thickening over `X` stays universal over `X'` after composing its
 structure morphism with an isomorphism `X ≅ X'`. -/
 theorem IsUniversalFirstOrderThickening.comp_iso {X X' Z' : AlgebraicSpaces B S hS}
-    {Z : Subfunctor Z'.obj} {p : Z' ⟶ X} (hp : IsUniversalFirstOrderThickening B S hS Z p)
+    {Z : Subfunctor Z'.1} {p : Z' ⟶ X} (hp : IsUniversalFirstOrderThickening B S hS Z p)
     (ψ : X ≅ X') : IsUniversalFirstOrderThickening B S hS Z (p ≫ ψ.hom) where
   firstOrder := hp.firstOrder
   existsUnique_lift := by
@@ -191,8 +191,8 @@ theorem isFiniteLocallyFreeOnSite_conormalSheaf_of_scheme {V₀ U₀ : BigFppfOv
   let V' := siteThickeningObj B S hS q
   let Zc : ClosedSubspaces B S hS (yoneda.obj V') := s₁.closedSub
   let j₀ := representedClosedHom B S hS V' Zc
-  let eI : yoneda.obj (representedClosedObj B S hS V' Zc) ≅ Zc.val.toFunctor :=
-    @asIso _ _ _ _ (Zc.property.2.rep.fst (idEtaleChart B S hS V').obj.hom)
+  let eI : yoneda.obj (representedClosedObj B S hS V' Zc) ≅ Zc.1.toFunctor :=
+    @asIso _ _ _ _ (Zc.2.2.rep.fst (idEtaleChart B S hS V').1.hom)
       (isIso_representedClosedMap_hom B S hS V' Zc)
   let aY : yoneda.obj (representedClosedObj B S hS V' Zc) ≅ yoneda.obj V₀ :=
     eI ≪≫ s₁.sourceIso.symm
@@ -201,7 +201,7 @@ theorem isFiniteLocallyFreeOnSite_conormalSheaf_of_scheme {V₀ U₀ : BigFppfOv
   have ha : a.hom ≫ i = j₀ := by
     apply yoneda.map_injective
     rw [yoneda.map_comp, haY, yoneda_map_representedClosedHom]
-    change eI.hom ≫ s₁.sourceIso.inv ≫ yoneda.map i = eI.hom ≫ Zc.val.ι
+    show eI.hom ≫ s₁.sourceIso.inv ≫ yoneda.map i = eI.hom ≫ Zc.1.ι
     congr 1
     refine (Iso.inv_comp_eq _).2 ?_
     exact (Subfunctor.toRange_ι (yoneda.map i)).symm

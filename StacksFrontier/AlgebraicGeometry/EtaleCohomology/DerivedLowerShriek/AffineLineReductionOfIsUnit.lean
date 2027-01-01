@@ -26,10 +26,6 @@ reduction to the affine line.
 * [Stacks Project, Tag 0GL0](https://stacks.math.columbia.edu/tag/0GL0)
 -/
 
-attribute [local instance high]
-  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
-  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

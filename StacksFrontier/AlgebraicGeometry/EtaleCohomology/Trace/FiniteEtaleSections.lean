@@ -68,18 +68,18 @@ def pointSmallEtaleSelfElement :
 an étale `S`-scheme `U` is itself the unique morphism of neighbourhoods from `(s, 𝟙)` to it. -/
 def isInitialPointSmallEtaleSelfElement :
     IsInitial (show (pointSmallEtale s).fiber.Elements from
-      (pointSmallEtale s).fiber.elementsMk (Scheme.Etale.mk s) (pointSmallEtaleSelfElement s)) := by
+      ⟨Scheme.Etale.mk s, pointSmallEtaleSelfElement s⟩) := by
   apply IsInitial.ofUniqueHom
     (fun U : (pointSmallEtale s).fiber.Elements ↦
-      Functor.Elements.homMk
-      (MorphismProperty.Over.homMk U.val.left (CategoryTheory.Over.w U.val)) ?_)
+      CategoryOfElements.homMk _ U
+      (MorphismProperty.Over.homMk U.2.left (CategoryTheory.Over.w U.2)) ?_)
     (fun U m ↦ ?_)
   · apply CategoryTheory.Over.OverMorphism.ext
-    change (𝟙 (Spec (.of Ω))) ≫ U.val.left = U.val.left
+    change (𝟙 (Spec (.of Ω))) ≫ U.2.left = U.2.left
     exact Category.id_comp _
-  · apply Functor.Elements.hom_ext
+  · apply CategoryOfElements.ext
     apply MorphismProperty.Over.Hom.ext
-    exact (Category.id_comp m.hom.left).symm.trans (congrArg (fun b ↦ b.left) m.map_val)
+    exact (Category.id_comp m.1.left).symm.trans (congrArg (fun b ↦ b.left) m.2)
 
 variable (A : Type v) [Category.{w} A] [HasColimitsOfSize.{u, u} A]
 
@@ -95,7 +95,7 @@ def presheafFiberSelfIso :
     (evaluation S.Etaleᵒᵖ A).obj (op (Scheme.Etale.mk s)) ≅ (pointSmallEtale s).presheafFiber := by
   letI : ∀ P, IsIso ((sectionsToPresheafFiberSelf s A).app P) := fun P ↦
     ((pointSmallEtale s).isColimitPresheafFiberCocone P).isIso_ι_app_of_isTerminal
-      (op ((pointSmallEtale s).fiber.elementsMk (Scheme.Etale.mk s) (pointSmallEtaleSelfElement s)))
+      (op ⟨Scheme.Etale.mk s, pointSmallEtaleSelfElement s⟩)
       (isInitialPointSmallEtaleSelfElement s).op
   letI := NatIso.isIso_of_isIso_app (sectionsToPresheafFiberSelf s A)
   exact asIso (sectionsToPresheafFiberSelf s A)
@@ -123,7 +123,7 @@ lemma toPresheafFiber_comp_presheafFiberSelfIso_inv (P : S.Etaleᵒᵖ ⥤ A) (U
   have hu : (pointSmallEtale s).fiber.map (pointSmallEtaleSelfHom s u)
       (pointSmallEtaleSelfElement s) = u := by
     apply CategoryTheory.Over.OverMorphism.ext
-    change (𝟙 (Spec (.of Ω))) ≫ u.left = u.left
+    show (𝟙 (Spec (.of Ω))) ≫ u.left = u.left
     exact Category.id_comp _
   have h := (pointSmallEtale s).toPresheafFiber_w (pointSmallEtaleSelfHom s u)
     (pointSmallEtaleSelfElement s) P
@@ -171,12 +171,12 @@ variable [Etale f]
 
 /-- An `Ω`-point of `Y`, as an object of the small étale site of `Y`. -/
 abbrev etaleSectionObj (y : EtaleSections f) : Y.Etale :=
-  haveI := etale_of_section f y.val y.property
-  Scheme.Etale.mk y.val
+  haveI := etale_of_section f y.1 y.2
+  Scheme.Etale.mk y.1
 
 /-- The `Ω`-point `y`, as a morphism of the small étale site of `Y` to its final object. -/
 abbrev etaleSectionToTop (y : EtaleSections f) : etaleSectionObj f y ⟶ Scheme.Etale.mk (𝟙 Y) :=
-  MorphismProperty.Over.homMk y.val (Category.comp_id _)
+  MorphismProperty.Over.homMk y.1 (Category.comp_id _)
 
 end Sections
 
@@ -193,19 +193,19 @@ lemma etaleSections_compatible (F : Sheaf (smallEtaleTopology Y) (Type w))
   intro i j Z gi gj _
   rcases isEmpty_or_nonempty Z.left with hZ | ⟨⟨z⟩⟩
   · exact (subsingleton_sections_of_isEmpty F Z hZ).elim _ _
-  · have hi : gi.left ≫ i.val = Z.hom := CategoryTheory.Over.w gi.hom
-    have hj : gj.left ≫ j.val = Z.hom := CategoryTheory.Over.w gj.hom
+  · have hi : gi.left ≫ i.1 = Z.hom := CategoryTheory.Over.w gi.hom
+    have hj : gj.left ≫ j.1 = Z.hom := CategoryTheory.Over.w gj.hom
     have hij : i = j := by
       apply Subtype.ext
-      apply eq_of_etale_section_apply_eq f i.val j.val i.property j.property
-      have key : ∀ (k : EtaleSections f) (g : Z.left ⟶ Spec (.of Ω)), g ≫ k.val = Z.hom →
-          k.val default = Z.hom z := fun k g hk =>
-        (congrArg k.val (Subsingleton.elim default (g z))).trans
-          ((Scheme.Hom.comp_apply g k.val z).symm.trans (congrArg (fun g : Z.left ⟶ Y => g z) hk))
+      apply eq_of_etale_section_apply_eq f i.1 j.1 i.2 j.2
+      have key : ∀ (k : EtaleSections f) (g : Z.left ⟶ Spec (.of Ω)), g ≫ k.1 = Z.hom →
+          k.1 default = Z.hom z := fun k g hk =>
+        (congrArg k.1 (Subsingleton.elim default (g z))).trans
+          ((Scheme.Hom.comp_apply g k.1 z).symm.trans (congrArg (fun g : Z.left ⟶ Y => g z) hk))
       exact (key i gi.left hi).trans (key j gj.left hj).symm
     subst hij
-    have : IsSplitMono i.val := IsSplitMono.mk' ⟨f, i.property⟩
-    obtain rfl : gi = gj := MorphismProperty.Over.Hom.ext ((cancel_mono i.val).1 (hi.trans hj.symm))
+    have : IsSplitMono i.1 := IsSplitMono.mk' ⟨f, i.2⟩
+    obtain rfl : gi = gj := MorphismProperty.Over.Hom.ext ((cancel_mono i.1).1 (hi.trans hj.symm))
     rfl
 
 variable [IsSepClosed Ω]
@@ -289,7 +289,7 @@ lemma etaleSectionsRestriction_inclusion
     (G : Sheaf (smallEtaleTopology Y) (ModuleCat.{max (u + 1) v} Λ)) (y : EtaleSections f)
     (a : G.obj.obj (op (etaleSectionObj f y))) :
     etaleSectionsPiRestriction Λ f G ((etaleSectionsInclusion Λ f G y).hom a) = Pi.single y a := by
-  change etaleSectionsLinearEquiv Λ f G ((etaleSectionsLinearEquiv Λ f G).symm _) = _
+  show etaleSectionsLinearEquiv Λ f G ((etaleSectionsLinearEquiv Λ f G).symm _) = _
   rw [LinearEquiv.apply_symm_apply]
   rfl
 

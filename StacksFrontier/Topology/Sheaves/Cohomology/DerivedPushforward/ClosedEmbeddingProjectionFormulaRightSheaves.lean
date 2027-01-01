@@ -174,7 +174,8 @@ attribute [local instance] Stacks.PullbackGradedAlgebra.monoidalCategory
 -- transparency already, but its reduct stops at an explicit-constructor projection while
 -- `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`; these two Mathlib
 -- definitions are the gap between them.
--- Mathlib now marks these `@[implicit_reducible]` itself, so no local attribute is needed.
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **The right-handed projection-formula morphism is the left-handed one conjugated by the
 symmetry constraints** of [Stacks, Tag 01CA]:

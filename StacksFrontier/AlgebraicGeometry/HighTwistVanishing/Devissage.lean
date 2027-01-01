@@ -103,9 +103,9 @@ theorem forall_of_hgeneric (X : Scheme.{u}) [IsNoetherian X] (L : X.Modules)
           I.subschemeι (genericPoint I.subscheme) ∉ J.support →
           ∃ G' : G.Submodule,
             G'.toSheafOfModules.IsCoherent ∧
-            (∀ (U : X.affineOpens) (s : Γ(G'.toSheafOfModules, U.val)),
-              (Scheme.Modules.Hom.app G'.ι U.val s : Γ(G, U.val)) ∈
-                J.ideal U • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val))) ∧
+            (∀ (U : X.affineOpens) (s : Γ(G'.toSheafOfModules, U.1)),
+              (Scheme.Modules.Hom.app G'.ι U.1 s : Γ(G, U.1)) ∈
+                J.ideal U • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1))) ∧
             Function.Surjective
               (((TopCat.Presheaf.stalkFunctor Ab
                 (I.subschemeι (genericPoint I.subscheme))).map

@@ -70,8 +70,7 @@ hypothesis is discharged by
 sheaf of the small étale ringed site is a sheaf of commutative rings, and
 `AlgebraicGeometry.Space.structureRingSheaf` only forgets that.
 
-Stacks 04CK is formalized as a statement about `CategoryTheory.Subobject`,
-while the annihilator is a
+Stacks 04CK is formalized as a statement about `CategoryTheory.Subobject`, while the annihilator is a
 `SheafOfModules.Submodule`; the two are joined by `CategoryTheory.Subobject.mk` of the inclusion
 and `CategoryTheory.Subobject.underlyingIso`, and
 `AlgebraicGeometry.Space.exists_largest_annihilated_quasicoherentSubobject` is stated with a plain
@@ -107,11 +106,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 structure sheaf of the small étale ringed site with its commutativity forgotten, so this is
 `mul_comm` of the sections of the latter. -/
 theorem ringSheaf_mul_comm_smallEtaleRingedSite (Z : AlgebraicSpaces B S hS)
-    (U : (smallEtaleRingedSite B S hS Z.obj Z.property).Cᵒᵖ)
+    (U : (smallEtaleRingedSite B S hS Z.1 Z.2).Cᵒᵖ)
     (a b : (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj.obj U) :
+      (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj.obj U) :
     a * b = b * a :=
-  mul_comm (G := ToType ((smallEtaleRingedSite B S hS Z.obj Z.property).O.obj.obj U)) a b
+  mul_comm (G := ToType ((smallEtaleRingedSite B S hS Z.1 Z.2).O.obj.obj U)) a b
 
 variable {X Y : AlgebraicSpaces B S hS}
 
@@ -127,19 +126,18 @@ which exists by Stacks 04CK (`existsUnique_largestQuasicoherentSubobject`).  The
 `Stacks.SheafOfModules.annihilatorLift` followed by the bijection of Stacks 04CK, and `𝓟` is
 annihilated because it injects into the annihilator subsheaf. -/
 theorem exists_largest_annihilated_quasicoherentSubobject (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.obj Y.property) [G.IsQuasicoherentOnSite] :
-    ∃ (P : Modules.{u, u} B S hS Y.obj Y.property) (_ : P.IsQuasicoherentOnSite) (j : P ⟶
-        G) (_ : Mono j),
+    (G : Modules.{u, u} B S hS Y.1 Y.2) [G.IsQuasicoherentOnSite] :
+    ∃ (P : Modules.{u, u} B S hS Y.1 Y.2) (_ : P.IsQuasicoherentOnSite) (j : P ⟶ G) (_ : Mono j),
       AnnihilatedByKerIdeal B S hS f P ∧
-        ∀ (H : Modules.{u, u} B S hS Y.obj Y.property), H.IsQuasicoherentOnSite →
+        ∀ (H : Modules.{u, u} B S hS Y.1 Y.2), H.IsQuasicoherentOnSite →
           AnnihilatedByKerIdeal B S hS f H → ∀ φ : H ⟶ G, ∃ ψ : H ⟶ P, ψ ≫ j = φ := by
   classical
   set I := SheafOfModules.kerIdeal (structureSharp B S hS f) with hI
   set A := Stacks.SheafOfModules.annihilatorSubmodule G
     (ringSheaf_mul_comm_smallEtaleRingedSite B S hS Y) I with hA
   obtain ⟨⟨q, hqc⟩, hbij, -⟩ :=
-    existsUnique_largestQuasicoherentSubobject B S hS Y.obj Y.property G (Subobject.mk A.ι)
-  refine ⟨(q : Modules.{u, u} B S hS Y.obj Y.property), hqc,
+    existsUnique_largestQuasicoherentSubobject B S hS Y.1 Y.2 G (Subobject.mk A.ι)
+  refine ⟨(q : Modules.{u, u} B S hS Y.1 Y.2), hqc,
     q.arrow ≫ (Subobject.mk A.ι).arrow, inferInstance, ?_, ?_⟩
   · intro U a ha m
     refine injective_val_app_of_mono B S hS (q.arrow ≫ (Subobject.underlyingIso A.ι).hom) U ?_
@@ -168,12 +166,12 @@ below are the rest, and they hold for a closed immersion by
 structure QuasicoherentDirectImageEquivalence (f : X ⟶ Y) : Prop where
   /-- The direct image of a quasi-coherent `𝒪_X`-module is quasi-coherent.  This is Stacks 03M9
   for the closed immersion `f`. -/
-  pushforward_isQuasicoherentOnSite : ∀ F : Modules.{u, u} B S hS X.obj X.property,
+  pushforward_isQuasicoherentOnSite : ∀ F : Modules.{u, u} B S hS X.1 X.2,
     F.IsQuasicoherentOnSite → ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite
   /-- A quasi-coherent `𝒪_Y`-module annihilated by `𝓘` is the direct image of a quasi-coherent
   `𝒪_X`-module.  This is the essential-image assertion of Stacks 04CJ, part (3). -/
-  exists_pushforward_iso : ∀ G : Modules.{u, u} B S hS Y.obj Y.property, G.IsQuasicoherentOnSite →
-    AnnihilatedByKerIdeal B S hS f G → ∃ F : Modules.{u, u} B S hS X.obj X.property,
+  exists_pushforward_iso : ∀ G : Modules.{u, u} B S hS Y.1 Y.2, G.IsQuasicoherentOnSite →
+    AnnihilatedByKerIdeal B S hS f G → ∃ F : Modules.{u, u} B S hS X.1 X.2,
       F.IsQuasicoherentOnSite ∧ Nonempty ((modulePushforward B S hS f).obj F ≅ G)
 
 /-! ### Direct image on quasi-coherent modules, and its right adjoint -/
@@ -183,11 +181,9 @@ structure QuasicoherentDirectImageEquivalence (f : X ⟶ Y) : Prop where
 `AlgebraicGeometry.Space.QuasicoherentDirectImageEquivalence`. -/
 def quasicoherentPushforwardOfEquivalence (f : X ⟶ Y)
     (h : QuasicoherentDirectImageEquivalence B S hS f) :
-    QuasicoherentSheaves.{u, u} B S hS X.obj X.property ⥤
-      QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property :=
+    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 ⥤ QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 :=
   (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).lift
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).lift
     (ObjectProperty.ι _ ⋙ modulePushforward B S hS f)
     fun M ↦ h.pushforward_isQuasicoherentOnSite M.obj M.property
 
@@ -198,8 +194,7 @@ def quasicoherentPushforwardCompIso (f : X ⟶ Y)
     (h : QuasicoherentDirectImageEquivalence B S hS f) :
     quasicoherentPushforwardOfEquivalence B S hS f h ⋙
         ObjectProperty.ι (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Y.obj Y.property).O))) ≅
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) ≅
       ObjectProperty.ι _ ⋙ modulePushforward B S hS f :=
   Iso.refl _
 
@@ -271,8 +266,7 @@ this is `AlgebraicGeometry.Space.quasicoherentRightAdjointOfClosedImmersion`, wh
 Stacks 04CL registration. -/
 def quasicoherentRightAdjoint (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom)
     (h : QuasicoherentDirectImageEquivalence B S hS f) :
-    QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property ⥤
-      QuasicoherentSheaves.{u, u} B S hS X.obj X.property :=
+    QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 ⥤ QuasicoherentSheaves.{u, u} B S hS X.1 X.2 :=
   have := isLeftAdjoint_quasicoherentPushforward B S hS f hf h
   (quasicoherentPushforwardOfEquivalence B S hS f h).rightAdjoint
 

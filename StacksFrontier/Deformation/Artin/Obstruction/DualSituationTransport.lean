@@ -113,15 +113,15 @@ public structure FunctorDeformationTheory where
       (s : A →+* A₁) (ψ : A₂ →+* (squareZeroRing A D₁.kernel : Type u))
       (_hs : g₂₁.ringHom.comp g₃₂.ringHom = s.comp D₃.q)
       (_hψfst : ∀ y : A₂, (ψ y).fst = D₂.q y)
-      (_hψsnd : ∀ y : A₂, ((ψ y).snd).val = g₂₁.ringHom y - s (D₂.q y)),
+      (_hψsnd : ∀ y : A₂, ((ψ y).snd).1 = g₂₁.ringHom y - s (D₂.q y)),
       letI M₁ : SiteModule A B := ⟨D₁.kernel, hmem⟩
       ∃ (dMap : squareZeroOver A B S hS toS M₁ ⟶ (Over.mk D₂.toS' : BigFppfOver B S hS))
         (lift₁ : (Under.post p).Fiber
           (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M₁)))
-        (φ : lift₁.val.right ⟶ lift₂.val.right),
+        (φ : lift₁.1.right ⟶ lift₂.1.right),
         B.inclusion.map dMap.left = Spec.map (CommRingCat.ofHom ψ) ∧
         squareZeroArrow A B S hS toS hA M₁ ≫ dMap = D₂.arrow ∧
-        p.IsStronglyCartesian dMap φ ∧ lift₁.val.hom ≫ φ = lift₂.val.hom ∧
+        p.IsStronglyCartesian dMap φ ∧ lift₁.1.hom ≫ φ = lift₂.1.hom ∧
           obstruction A₃ D₃ =
             δ hSq (tangentMap M₁
               (((tangentFunctor A B S hS toS hA p x hx fibered rsStar).liftEquiv M₁).symm
@@ -146,7 +146,7 @@ theorem boundaryMap_inv_apply
     rw [← reassoc_of% (he hSq)]
     simp
   rw [h]
-  change e₂.inv.app Sq.X₁ (T.δ hSq ((e₁.inv.app Sq.X₃ ≫ e₁.hom.app Sq.X₃) y)) = _
+  show e₂.inv.app Sq.X₁ (T.δ hSq ((e₁.inv.app Sq.X₃ ≫ e₁.hom.app Sq.X₃) y)) = _
   rw [Iso.inv_hom_id_app]
   rfl
 
@@ -206,7 +206,7 @@ public theorem obstructionBoundaryCondition_toDualDeformationSituation
   obtain ⟨hzero, hSq, hmem, s, ψ, hs, hψfst, hψsnd, dMap, lift₁, φ, h₁, h₂, h₃, h₄, h₅⟩ :=
     T.boundary A₁ A₂ A₃ D₁ D₂ D₃ g₂₁ g₃₂ hses lift₂
   refine ⟨hzero, hSq, hmem, s, ψ, hs, hψfst, hψsnd, dMap, lift₁, φ, h₁, h₂, h₃, h₄, ?_⟩
-  change e₂.inv.app D₃.kernel (T.obstruction A₃ D₃) = _
+  show e₂.inv.app D₃.kernel (T.obstruction A₃ D₃) = _
   rw [h₅]
   exact (T.boundaryMap_inv_apply K e₁ e₂ he hSq _).symm
 

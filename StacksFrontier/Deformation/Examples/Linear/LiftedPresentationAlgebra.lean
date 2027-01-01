@@ -126,11 +126,11 @@ variable {ι₀ : Type*} {M : Type*} {S₁ : Type*} {S₂ : Type*} [AddCommMonoi
 monoids. -/
 def addEquivOfCoeEq {p : S₁} {q : S₂} (h : (p : Set M) = (q : Set M)) : ↥p ≃+ ↥q where
   toFun x := ⟨(x : M), by
-    have hx : (x : M) ∈ (p : Set M) := x.property
+    have hx : (x : M) ∈ (p : Set M) := x.2
     rw [h] at hx
     exact hx⟩
   invFun y := ⟨(y : M), by
-    have hy : (y : M) ∈ (q : Set M) := y.property
+    have hy : (y : M) ∈ (q : Set M) := y.2
     rw [← h] at hy
     exact hy⟩
   left_inv _ := rfl
@@ -161,7 +161,7 @@ def decompositionOfCoeEq [DecidableEq ι₀] (ℳ : ι₀ → S₁) [Decompositi
     rw [hx]
     exact DirectSum.Decomposition.left_inv x
   · have hy : (y : M) ∈ ℳ i := by
-      have h2 : (y : M) ∈ (𝒩 i : Set M) := y.property
+      have h2 : (y : M) ∈ (𝒩 i : Set M) := y.2
       rw [← h i] at h2
       exact h2
     simp only [AddMonoidHom.coe_comp, Function.comp_apply, DirectSum.coeAddMonoidHom_of,
@@ -210,11 +210,11 @@ theorem exists_isWeightedHomogeneous_map_eq {f : A →+* k} (hf : Function.Surje
 /-- A polynomial all of whose coefficients lie in an ideal of the base ring is a combination of
 that ideal with polynomials: it is the sum of its monomials. -/
 theorem mem_smul_top_of_coeff_mem (I : Ideal A) {u : MvPolynomial ι A}
-    (hu : ∀ m, u.coeff m ∈ I) : u ∈ I • (⊤ : Submodule A (MvPolynomial ι A)) := by
+    (hu : ∀ m, coeff m u ∈ I) : u ∈ I • (⊤ : Submodule A (MvPolynomial ι A)) := by
   classical
   rw [as_sum u]
   refine sum_mem fun m _ ↦ ?_
-  have h : monomial m (u.coeff m) = u.coeff m • monomial m (1 : A) := by
+  have h : monomial m (coeff m u) = coeff m u • monomial m (1 : A) := by
     rw [smul_monomial, smul_eq_mul, mul_one]
   rw [h]
   exact Submodule.smul_mem_smul (hu m) Submodule.mem_top
@@ -529,13 +529,13 @@ theorem exists_mem_smul_aeval_eq
     refine Submodule.smul_induction_on hy' ?_ ?_
     · intro b hb m _
       obtain ⟨v, hvhom, hv⟩ := exists_isWeightedHomogeneous_reduction_aeval_eq pres hsmul
-        hret hy (hmem d (m : Q) m.property)
+        hret hy (hmem d (m : Q) m.2)
       refine ⟨b • v, Submodule.smul_mem_smul hb
         ((MvPolynomial.mem_weightedHomogeneousSubmodule A pres.varDegree d v).mpr hvhom), ?_⟩
       have hvmem : aeval yl v ∈ 𝒬 d :=
         MvPolynomial.aeval_mem_of_isWeightedHomogeneous 𝒬 yl pres.varDegree hyd hvhom
       have hzero : b • (aeval yl v - (m : Q)) = 0 :=
-        smul_eq_zero_of_mem_ker hsmul hmem hret hsq hbc hb (sub_mem hvmem m.property)
+        smul_eq_zero_of_mem_ker hsmul hmem hret hsq hbc hb (sub_mem hvmem m.2)
           (by rw [map_sub, hv, sub_self])
       rw [map_smul]
       rw [smul_sub, sub_eq_zero] at hzero
@@ -719,11 +719,10 @@ theorem mem_smul_liftedGrading_of_reduction_eq_zero
     rw [map_mul, hĝ j, hRmap j, smul_eq_mul]
   have hdiff : MvPolynomial.map (algebraMap A k) (u - ∑ j, ĝ j * R j) = 0 := by
     rw [map_sub, hmapr, sub_self]
-  have hcoeff : ∀ m, (u - ∑ j, ĝ j * R j).coeff m ∈
+  have hcoeff : ∀ m, MvPolynomial.coeff m (u - ∑ j, ĝ j * R j) ∈
       RingHom.ker (algebraMap A k) := by
     intro m
-    rw [RingHom.mem_ker, ← MvPolynomial.coeff_map, hdiff, AddMonoidAlgebra.coeff_zero,
-      Finsupp.zero_apply]
+    rw [RingHom.mem_ker, ← MvPolynomial.coeff_map, hdiff, MvPolynomial.coeff_zero]
   have hsmall : u - ∑ j, ĝ j * R j ∈
       RingHom.ker (algebraMap A k) • (⊤ : Submodule A (MvPolynomial ι A)) :=
     MvPolynomial.mem_smul_top_of_coeff_mem _ hcoeff
@@ -784,7 +783,7 @@ theorem kerElement_mem
     (ζ : ↥(RingHom.ker (algebraMap A k)) ⊗[k] ↥(𝒜 d)) :
     kerElement hret hsq hbc d ζ ∈ 𝒬 d :=
   ((SquareZeroRetraction.kerEquiv hret hsq (hbc d) ζ :
-    ↥(LinearMap.ker (gradedPiece red hsmul hmem d))) : ↥(𝒬 d)).property
+    ↥(LinearMap.ker (gradedPiece red hsmul hmem d))) : ↥(𝒬 d)).2
 
 omit [GradedAlgebra 𝒜] [GradedAlgebra 𝒬] in
 /-- The element of the deformation named by an element of `I ⊗[k] 𝒜 d` is killed by the
@@ -798,7 +797,7 @@ theorem reduction_kerElement
     (ζ : ↥(RingHom.ker (algebraMap A k)) ⊗[k] ↥(𝒜 d)) :
     red (kerElement hret hsq hbc d ζ) = 0 :=
   congrArg (fun y : ↥(𝒜 d) ↦ (y : P)) (LinearMap.mem_ker.mp
-    (SquareZeroRetraction.kerEquiv hret hsq (hbc d) ζ).property)
+    (SquareZeroRetraction.kerEquiv hret hsq (hbc d) ζ).2)
 
 omit [GradedAlgebra 𝒜] [GradedAlgebra 𝒬] in
 /-- **Perturbing the lifts by a prescribed first-order datum.** Subtracting from each chosen lift
@@ -931,10 +930,11 @@ theorem exists_mem_smul_aeval_eq_pair
         MvPolynomial.weightedHomogeneousSubmodule A pres.varDegree d,
       aeval yl c = kerElement hret hsq hbc d ζ ∧
         aeval yl' c = kerElement hret hsq hbc' d ζ := by
-  induction ζ using TensorProduct.inductionOn with
+  induction ζ using TensorProduct.induction_on with
+  | zero => exact ⟨0, zero_mem _, by simp, by simp⟩
   | tmul a p =>
       obtain ⟨v, hvhom, hv⟩ := exists_isWeightedHomogeneous_reduction_aeval_eq pres hsmul
-        hret hy p.property
+        hret hy p.2
       have hvmem : aeval yl v ∈ 𝒬 d :=
         MvPolynomial.aeval_mem_of_isWeightedHomogeneous 𝒬 yl pres.varDegree hyd hvhom
       have hvmem' : aeval yl' v ∈ 𝒬' d :=
@@ -946,7 +946,7 @@ theorem exists_mem_smul_aeval_eq_pair
         Subtype.ext hv.symm
       have hp2 : (p : ↥(𝒜 d)) = gradedPiece red' hsmul' hmem' d ⟨aeval yl' v, hvmem'⟩ :=
         Subtype.ext (hbridge.trans hv).symm
-      refine ⟨(a : A) • v, Submodule.smul_mem_smul a.property
+      refine ⟨(a : A) • v, Submodule.smul_mem_smul a.2
         ((MvPolynomial.mem_weightedHomogeneousSubmodule A pres.varDegree d v).mpr hvhom),
         ?_, ?_⟩
       · rw [map_smul, hp1,

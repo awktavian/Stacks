@@ -37,13 +37,6 @@ own completion (`Crystalline.CompletedLevels.bijective_of_bijective_mapAddHom`).
 * [Stacks Project, Lemma 60.19.1, Tag 07KD](https://stacks.math.columbia.edu/tag/07KD)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open DividedPowers Stacks.DeRham.DifferentialDescent
@@ -60,7 +53,8 @@ namespace CompletedLevels
 private theorem nsmul_tensor_eq_zero_of_tmul {R : Type*} [CommRing R] {X Y : Type*}
     [AddCommGroup X] [Module R X] [AddCommGroup Y] [Module R Y] (k : ℕ)
     (h : ∀ (x : X) (y : Y), k • (x ⊗ₜ[R] y) = 0) (t : X ⊗[R] Y) : k • t = 0 := by
-  induction t using TensorProduct.inductionOn with
+  induction t using TensorProduct.induction_on with
+  | zero => rw [smul_zero]
   | tmul x y => exact h x y
   | add a b ha hb => rw [smul_add, ha, hb, add_zero]
 

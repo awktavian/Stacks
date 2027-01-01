@@ -363,8 +363,8 @@ theorem isLimitPreservingOnObjects_finiteCoverPointHom
       (schemeFibredCategory B S hS U) (finiteCoverFibered B S hS d)
       (finiteCoverPointHom cmap hcf) := by
   intro I _ _ D cc hcc i y x γ hγ
-  have hdom : x.val.left = (BigAffineFppf.inclusion B S hS).obj cc.pt := x.property
-  have hcod : y.val.U = (BigAffineFppf.inclusion B S hS).obj (D.obj i) := y.property
+  have hdom : x.1.left = (BigAffineFppf.inclusion B S hS).obj cc.pt := x.2
+  have hcod : y.1.U = (BigAffineFppf.inclusion B S hS).obj (D.obj i) := y.2
   have : (finiteCoverFibered B S hS d).val.p.IsHomLift
       ((BigAffineFppf.inclusion B S hS).map (cc.π.app i)) γ := hγ.toIsHomLift
   have hf : γ.f = eqToHom hdom ≫
@@ -373,15 +373,15 @@ theorem isLimitPreservingOnObjects_finiteCoverPointHom
       ((BigAffineFppf.inclusion B S hS).map (cc.π.app i)) γ
   obtain ⟨i', j, xh', hfac, h, hsq, hcompat⟩ :=
     exists_stage_finiteCoverPoint_comparison_of_eq B S hS D cc hcc cmap hcf hU i hdom hcod
-      y.val.q y.val.finiteLocallyFree x.val.hom γ.g (hf ▸ γ.square)
+      y.1.q y.1.finiteLocallyFree x.1.hom γ.g (hf ▸ γ.square)
   have hδw : (eqToHom hdom ≫
-      (BigAffineFppf.inclusion B S hS).map (cc.π.app i')) ≫ xh' = x.val.hom := by
+      (BigAffineFppf.inclusion B S hS).map (cc.π.app i')) ≫ xh' = x.1.hom := by
     rwa [Category.assoc]
-  obtain ⟨δ, hδleft⟩ : ∃ dd : x.val ⟶ (Over.mk xh' : Over U),
+  obtain ⟨δ, hδleft⟩ : ∃ dd : x.1 ⟶ (Over.mk xh' : Over U),
       dd.left = eqToHom hdom ≫ (BigAffineFppf.inclusion B S hS).map (cc.π.app i') :=
     ⟨Over.homMk _ hδw, rfl⟩
   obtain ⟨γ', hγ'f, hγ'g⟩ :
-      ∃ gg : (finiteCoverPointFunctor cmap hcf).obj (Over.mk xh') ⟶ y.val,
+      ∃ gg : (finiteCoverPointFunctor cmap hcf).obj (Over.mk xh') ⟶ y.1,
         gg.f = (BigAffineFppf.inclusion B S hS).map (D.map j) ≫ eqToHom hcod.symm ∧ gg.g = h :=
     ⟨{ f := (BigAffineFppf.inclusion B S hS).map (D.map j) ≫ eqToHom hcod.symm
        g := h
@@ -389,16 +389,16 @@ theorem isLimitPreservingOnObjects_finiteCoverPointHom
   have hδlift : (schemeFibredCategory B S hS U).val.p.IsHomLift
       ((BigAffineFppf.inclusion B S hS).map (cc.π.app i')) δ := by
     refine IsHomLift.of_fac' _ _ _ hdom rfl ?_
-    change δ.left = _
+    show δ.left = _
     rw [hδleft]
     rfl
   have hγ'lift : (finiteCoverFibered B S hS d).val.p.IsHomLift
       ((BigAffineFppf.inclusion B S hS).map (D.map j)) γ' := by
     refine IsHomLift.of_fac' _ _ _ rfl hcod ?_
-    change γ'.f = _
+    show γ'.f = _
     rw [hγ'f]
     rfl
-  refine ⟨i', j, ⟨Over.mk xh', rfl⟩, x, δ, 𝟙 x.val, γ',
+  refine ⟨i', j, ⟨Over.mk xh', rfl⟩, x, δ, 𝟙 x.1, γ',
     (schemeFibredCategory B S hS U).isFiberedInGroupoids.isStronglyCartesian_homLift _ δ,
     IsHomLift.id hdom, inferInstance,
     (finiteCoverFibered B S hS d).isFiberedInGroupoids.isStronglyCartesian_homLift _ γ', ?_⟩
@@ -408,10 +408,10 @@ theorem isLimitPreservingOnObjects_finiteCoverPointHom
         (BigAffineFppf.inclusion B S hS).map (D.map j)
         = (BigAffineFppf.inclusion B S hS).map (cc.π.app i) := by
       rw [← CategoryTheory.Functor.map_comp, cc.w j]
-    change δ.left ≫ γ'.f = γ.f
+    show δ.left ≫ γ'.f = γ.f
     rw [hδleft, hγ'f, hf, Category.assoc,
       ← Category.assoc ((BigAffineFppf.inclusion B S hS).map (cc.π.app i')), hcone]
-  · change (finiteCoverPointMap cmap hcf δ).g ≫ γ'.g = γ.g
+  · show (finiteCoverPointMap cmap hcf δ).g ≫ γ'.g = γ.g
     rw [hγ'g]
     have h2 := finiteCoverPointMap_g_comp_snd cmap hcf δ
     rw [hδleft] at h2

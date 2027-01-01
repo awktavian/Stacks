@@ -71,8 +71,8 @@ theorem cycleAssociatedToClosedSubscheme_comap_of_isOpenImmersion (C : ChowSitua
     {X U : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (sU : U ⟶ C.S)
     [LocallyOfFiniteType sU] (jm : U ⟶ X) [IsOpenImmersion jm] (hjm : jm ≫ sX = sU)
     (I : X.IdealSheafData) (k : ℤ) (y : U) :
-    (cycleAssociatedToClosedSubscheme C sU (I.comap jm).subschemeι k).val y =
-      (cycleAssociatedToClosedSubscheme C sX I.subschemeι k).val (jm y) :=
+    (cycleAssociatedToClosedSubscheme C sU (I.comap jm).subschemeι k).1 y =
+      (cycleAssociatedToClosedSubscheme C sX I.subschemeι k).1 (jm y) :=
   closedSubschemeCycleCoeff_comap_of_isOpenImmersion C sX sU jm hjm I k y
 
 /-! ### Base change of an open immersion of schemes over a fixed base -/
@@ -238,8 +238,8 @@ theorem fiberSubschemeCycle_comap_fiberRestrict {X S U : Scheme.{u}} (f : X ⟶ 
     [LocallyOfFiniteType f] (fU : U ⟶ S) [LocallyOfFiniteType fU] (j : U ⟶ X)
     [IsOpenImmersion j] (h : j ≫ f = fU) (s : S) (r : ℕ)
     (W : (f.fiber s).IdealSheafData) (x : fU.fiber s) :
-    (fiberSubschemeCycle fU s r (W.comap (fiberRestrict f fU j h s))).val x =
-      (fiberSubschemeCycle f s r W).val (fiberRestrict f fU j h s x) :=
+    (fiberSubschemeCycle fU s r (W.comap (fiberRestrict f fU j h s))).1 x =
+      (fiberSubschemeCycle f s r W).1 (fiberRestrict f fU j h s x) :=
   cycleAssociatedToClosedSubscheme_comap_of_isOpenImmersion
     (fieldChowSituation (S.residueField s)) (f.fiberToSpecResidueField s)
     (fU.fiberToSpecResidueField s) (fiberRestrict f fU j h s)
@@ -254,9 +254,9 @@ theorem specializationIntegralCycle_fiberRestrict {R : Type u} [CommRing R] [IsD
     [IsOpenImmersion j] (h : j ≫ f = fU) (r : ℕ)
     (υ : fU.fiber (genericPoint (Spec (.of R))))
     (x : fU.fiber (IsLocalRing.closedPoint R)) :
-    (specializationIntegralCycle fU r υ).val x =
+    (specializationIntegralCycle fU r υ).1 x =
       (specializationIntegralCycle f r
-          (fiberRestrict f fU j h (genericPoint (Spec (.of R))) υ)).val
+          (fiberRestrict f fU j h (genericPoint (Spec (.of R))) υ)).1
         (fiberRestrict f fU j h (IsLocalRing.closedPoint R) x) := by
   have hI := specializationSpecialFibre_comap_fiberRestrict f fU j h υ
   have key := fiberSubschemeCycle_comap_fiberRestrict f fU j h (IsLocalRing.closedPoint R) r
@@ -280,22 +280,22 @@ theorem specializationCycle_fiberCycleRestrict {R : Type u} [CommRing R] [IsDoma
   apply Function.locallyFinsuppWithin.ext
   intro x
   have hR : (fiberCycleRestrict f fU j h (IsLocalRing.closedPoint R) r
-        (specializationCycle f r c)).val x =
-      ∑ᶠ ξ, c.val ξ * (specializationIntegralCycle f r ξ).val
+        (specializationCycle f r c)).1 x =
+      ∑ᶠ ξ, c.1 ξ * (specializationIntegralCycle f r ξ).1
         (fiberRestrict f fU j h (IsLocalRing.closedPoint R) x) :=
     specializationCycle_apply f r c _
   have hterm : ∀ υ : fU.fiber (genericPoint (Spec (.of R))),
-      (fiberCycleRestrict f fU j h (genericPoint (Spec (.of R))) r c).val υ *
-          (specializationIntegralCycle fU r υ).val x =
-        c.val (fiberRestrict f fU j h (genericPoint (Spec (.of R))) υ) *
+      (fiberCycleRestrict f fU j h (genericPoint (Spec (.of R))) r c).1 υ *
+          (specializationIntegralCycle fU r υ).1 x =
+        c.1 (fiberRestrict f fU j h (genericPoint (Spec (.of R))) υ) *
           (specializationIntegralCycle f r
-              (fiberRestrict f fU j h (genericPoint (Spec (.of R))) υ)).val
+              (fiberRestrict f fU j h (genericPoint (Spec (.of R))) υ)).1
             (fiberRestrict f fU j h (IsLocalRing.closedPoint R) x) := by
     intro υ
     rw [fiberCycleRestrict_apply, specializationIntegralCycle_fiberRestrict f fU j h r υ x]
   have hzero : ∀ ξ : f.fiber (genericPoint (Spec (.of R))),
       (¬ ∃ υ, fiberRestrict f fU j h (genericPoint (Spec (.of R))) υ = ξ) →
-        c.val ξ * (specializationIntegralCycle f r ξ).val
+        c.1 ξ * (specializationIntegralCycle f r ξ).1
           (fiberRestrict f fU j h (IsLocalRing.closedPoint R) x) = 0 := by
     intro ξ hξ
     by_contra hne
@@ -327,7 +327,7 @@ theorem specializationCycle_fiberCycleRestrict {R : Type u} [CommRing R] [IsDoma
   rw [hR, specializationCycle_apply, finsum_congr hterm]
   exact finsum_comp_of_eq_zero_of_notMem_range
     (fun υ => fiberRestrict f fU j h (genericPoint (Spec (.of R))) υ)
-    (fun ξ => c.val ξ * (specializationIntegralCycle f r ξ).val
+    (fun ξ => c.1 ξ * (specializationIntegralCycle f r ξ).1
       (fiberRestrict f fU j h (IsLocalRing.closedPoint R) x))
     (fiberRestrict f fU j h (genericPoint (Spec (.of R)))).isOpenEmbedding.injective hzero
 
@@ -407,9 +407,9 @@ theorem baseChangeCycleCoeff_pullbackRestrict (B : FlatBaseChangeSituation.{u})
   have hpt : pullback.fst sX B.g (pullbackRestrict sX sU w hw B.g y) =
       w (pullback.fst sU B.g y) :=
     comp_apply_eq_of_comp_eq (pullbackRestrict_fst sX sU w hw B.g) y
-  change (cycleGroupRestrict B.base sX sU w hw k z).val (pullback.fst sU B.g y) *
+  show (cycleGroupRestrict B.base sX sU w hw k z).1 (pullback.fst sU B.g y) *
       flatPullbackWeight B.baseChange (pullback.snd sU B.g) (pullback.fst sU B.g) (k + B.c) y =
-    z.val (pullback.fst sX B.g (pullbackRestrict sX sU w hw B.g y)) *
+    z.1 (pullback.fst sX B.g (pullbackRestrict sX sU w hw B.g y)) *
       flatPullbackWeight B.baseChange (pullback.snd sX B.g) (pullback.fst sX B.g) (k + B.c)
         (pullbackRestrict sX sU w hw B.g y)
   rw [cycleGroupRestrict_apply, hpt,

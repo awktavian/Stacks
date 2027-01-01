@@ -3,7 +3,8 @@ module
 public import StacksFrontier.AlgebraicGeometry.FormalGeometry.Completion.BaseIdealKoszulGenerators
 public import StacksFrontier.AlgebraicGeometry.FormalGeometry.Completion.CohomologyAdicCompletionWhole
 public import StacksFrontier.AlgebraicGeometry.FormalGeometry.Completion.KoszulIdentityBaseIdeal
-public import StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.GlobalSectionsCompletionWhole
+public import
+  StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.GlobalSectionsCompletionWhole
 public import StacksFrontier.AlgebraicGeometry.FormalGeometry.PrincipalQuotientTowerProducts
 public import StacksCore.Tactic.StacksAttribute
 
@@ -86,9 +87,6 @@ model, which is the one at which the ringed-site results are stated.
 * [Stacks Project, Tag 0920](https://stacks.math.columbia.edu/tag/0920)
 * [Stacks Project, Tag 02OB](https://stacks.math.columbia.edu/tag/02OB)
 -/
-
-attribute [local instance]
-  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_generatedIdealSheaf_opensRingedSite
 
 @[expose] public noncomputable section
 

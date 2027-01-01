@@ -80,7 +80,7 @@ theorem exists_isFinitePresentationOnSite_hom_forall_mem_range (hZ : B.Contains 
       ∃ γ : G ⟶ M, ∀ x ∈ t, ∃ y, γ.val.app (op (T x)) y = σ x := by
   have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X hX M hM
   obtain ⟨D, hD⟩ := (chartExtensionProperty_id (hX := hX) hZ hXqc hXqs hcart).exists_forall_mem
-    hcart t T (fun x => (T x).obj.hom) (fun _ => Category.comp_id _) hT σ
+    hcart t T (fun x => (T x).1.hom) (fun _ => Category.comp_id _) hT σ
   let N := D.toSubmodule M
   have : N.toSheafOfModules.IsFiniteTypeOnSite := D.isFiniteTypeOnSite_toSubmodule hcart
   have hNqc : N.toSheafOfModules.IsQuasicoherentOnSite :=
@@ -94,7 +94,7 @@ theorem exists_isFinitePresentationOnSite_hom_forall_mem_range (hZ : B.Contains 
   obtain ⟨y, hy⟩ := surjective_val_app_of_epi_of_isQuasicoherentOnSite p hp hGqc hNqc (T x) (hT x)
     ⟨σ x, (ChartSubmodule.mem_toSubmodule D (T x) (σ x)).2 (hD x hx)⟩
   refine ⟨y, ?_⟩
-  change (N.ι.val.app (op (T x))) ((p.val.app (op (T x))) y) = σ x
+  show (N.ι.val.app (op (T x))) ((p.val.app (op (T x))) y) = σ x
   rw [hy]
   rfl
 
@@ -128,8 +128,8 @@ theorem exists_finiteSchemeCover_refining_of_isAffine {X : (BigFppfOver B S hS)�
       (isAffineHom_of_isIntegralHom π hπint)
   let Tc : {x // x ∈ s} ⊕ {x // x ∈ s'} → SmallEtale B S hS X := Sum.elim (fun _ => Vs) fun _ => Us
   let σ : ∀ x, M.val.obj (op (Tc x)) := fun x => match x with
-    | Sum.inl x => x.val
-    | Sum.inr x => x.val
+    | Sum.inl x => x.1
+    | Sum.inr x => x.1
   obtain ⟨G, hGqc, hGfp, γ, hγ⟩ := exists_isFinitePresentationOnSite_hom_forall_mem_range B S hS
     hZ hX hXqc hXqs M hM Finset.univ Tc (fun x => match x with
       | Sum.inl _ => hVs
@@ -172,7 +172,7 @@ theorem exists_finiteSchemeCover_finiteEtaleOverDenseOpen_and_refining
     have hc : IsSurjective B S hS c := isSurjective_of_presheafSurjective B S hS c hcsurj
     have hce : IsEtale B S hS c := isEtale_of_presheaf_etale B S hS hcet
     have hcp : IsSurjective B S hS (c ≫ p) := by
-      change Function.Surjective (pointsMap B S hS (yoneda.obj V₀) (c ≫ p))
+      show Function.Surjective (pointsMap B S hS (yoneda.obj V₀) (c ≫ p))
       rw [pointsMap_comp B S hS (yoneda.obj V₀) c p]
       exact hp.comp hc
     obtain ⟨A, a, b, hAaff, hasurj, haet, hba⟩ := exists_affine_chart_through B S hS hX hXqc V₀

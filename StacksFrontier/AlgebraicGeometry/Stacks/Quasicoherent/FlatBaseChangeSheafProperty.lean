@@ -97,7 +97,7 @@ def sheafifiedRestrictComparisonApp {x z : 𝒳} (φ : z ⟶ x)
         ((restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x).obj ℱ) ⟶
       (restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp z).obj ℱ :=
   ((PresheafOfModules.sheafificationAdjunction
-      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj
+      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1
         (contains_base B E h S hS p z)).obj)).homEquiv _ _).symm
     (restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
       (etaleTopology_le_topology B) ℱ.val)
@@ -129,17 +129,17 @@ def sheafifiedRestrictComparisonNatTrans {x z : 𝒳} (φ : z ⟶ x) :
     have hnat : (PresheafOfModules.pullback.{u}
             (smallEtaleStructureComparison B E h S hS p hp φ (etaleTopology B)
               (etaleTopology_le_topology B))).map
-          ((SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj x).left.obj
+          ((SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj x).left.1
             (contains_base B E h S hS p x))).map
             ((restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp x).map α)) ≫
           restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
             (etaleTopology_le_topology B) 𝒢.val =
         restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
             (etaleTopology_le_topology B) ℱ.val ≫
-          (SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj z).left.obj
+          (SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj z).left.1
               (contains_base B E h S hS p z)) ⋙
             PresheafOfModules.restrictScalars
-              (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj
+              (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1
                 (contains_base B E h S hS p z)).obj)).map
             ((restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp z).map α) :=
       restrictModulePullbackComparison_naturality B E h S hS p hp
@@ -205,7 +205,7 @@ theorem hasFlatBaseChangePropertySheaf_of_hasFlatBaseChangeProperty
     HasFlatBaseChangePropertySheaf B E h S hS p hp ℱ := by
   intro x z φ hflat
   have := hℱ φ hflat
-  change IsIso (sheafifiedRestrictComparisonApp B E h S hS p hp φ ℱ)
+  show IsIso (sheafifiedRestrictComparisonApp B E h S hS p hp φ ℱ)
   -- The adjunct of `c_φ` is the image of `c_φ` under sheafification followed by the counit.
   have heq : sheafifiedRestrictComparisonApp B E h S hS p hp φ ℱ = _ :=
     Adjunction.homEquiv_counit _ _ _ _
@@ -213,12 +213,12 @@ theorem hasFlatBaseChangePropertySheaf_of_hasFlatBaseChangeProperty
   -- Both factors have to be named: the two sides spell the restriction to the small étale site
   -- differently, so instance search on the composite does not see the hypothesis.
   have h1 : IsIso ((PresheafOfModules.sheafification
-      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj
+      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1
         (contains_base B E h S hS p z)).obj)).map
       (restrictModulePullbackComparison B E h S hS p hp φ (etaleTopology B)
         (etaleTopology_le_topology B) ℱ.val)) := inferInstance
   have h2 : IsIso ((PresheafOfModules.sheafificationAdjunction
-      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj
+      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1
         (contains_base B E h S hS p z)).obj)).counit.app
       ((restrictModuleToSmallEtaleSheafFunctor B E h S hS p hp z).obj ℱ)) := inferInstance
   exact IsIso.comp_isIso' h1 h2

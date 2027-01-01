@@ -159,13 +159,13 @@ noncomputable def smoothGermCocone (n : ℕ) (x : RealN n) :
   pt := SmoothGerm n x
   ι :=
     { app := fun U =>
-        ↾(sectionToSmoothGerm n x (U.unop.val : Set (RealN n))
-            U.unop.val.is_open' U.unop.property)
+        ↾(sectionToSmoothGerm n x (U.unop.1 : Set (RealN n))
+            U.unop.1.is_open' U.unop.2)
       naturality := by
         intro U V f
         ext s
-        exact sectionToSmoothGerm_restrict n x U.unop.val.is_open' V.unop.val.is_open'
-          ((OpenNhds.inclusion (X := TopCat.of (RealN n)) x).map f.unop).le V.unop.property s }
+        exact sectionToSmoothGerm_restrict n x U.unop.1.is_open' V.unop.1.is_open'
+          ((OpenNhds.inclusion (X := TopCat.of (RealN n)) x).map f.unop).le V.unop.2 s }
 
 /-- The forward map (as a categorical morphism in `Type`) from the stalk of the
 smooth presheaf at `x` to the type of smooth germs at `x`. -/

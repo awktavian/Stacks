@@ -55,10 +55,6 @@ Stacks 085B is used in the spelling of Stacks 03LU,
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -79,8 +75,8 @@ variable {X : AlgebraicSpaces B S hS}
 
 /-- The image of a composite of morphisms of `𝒪_X`-modules on the sections over a chart is the
 image of the image. -/
-theorem range_comp_val_app {M N P : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) (ψ : N ⟶ P)
-    (W : SmallEtale B S hS X.obj) :
+theorem range_comp_val_app {M N P : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) (ψ : N ⟶ P)
+    (W : SmallEtale B S hS X.1) :
     Set.range ((φ ≫ ψ).val.app (op W)) =
       ψ.val.app (op W) '' Set.range (φ.val.app (op W)) := by
   ext z
@@ -99,7 +95,7 @@ section Subobjects
 variable {X : AlgebraicSpaces B S hS}
 
 /-- The short exact sequence of a monomorphism of `𝒪_X`-modules and its cokernel. -/
-private theorem shortExact_monoCokernel {C P : Modules.{u, u} B S hS X.obj X.property} (j : C ⟶ P)
+private theorem shortExact_monoCokernel {C P : Modules.{u, u} B S hS X.1 X.2} (j : C ⟶ P)
     (hj : Mono j) :
     (ShortComplex.mk j (cokernel.π j) (cokernel.condition j)).ShortExact where
   exact := ShortComplex.exact_of_f_is_kernel _
@@ -109,9 +105,9 @@ private theorem shortExact_monoCokernel {C P : Modules.{u, u} B S hS X.obj X.pro
 
 /-- A morphism of `𝒪_X`-modules whose image on the sections over every chart lies in the image
 of a monomorphism factors through that monomorphism. -/
-private theorem exists_lift_of_range_le {A C P : Modules.{u, u} B S hS X.obj X.property} (i : A ⟶ P)
+private theorem exists_lift_of_range_le {A C P : Modules.{u, u} B S hS X.1 X.2} (i : A ⟶ P)
     (j : C ⟶ P) (hj : Mono j)
-    (hr : ∀ W : SmallEtale B S hS X.obj,
+    (hr : ∀ W : SmallEtale B S hS X.1,
       Set.range (i.val.app (op W)) ⊆ Set.range (j.val.app (op W))) :
     ∃ u : A ⟶ C, u ≫ j = i := by
   have hSEj := shortExact_monoCokernel B S hS j hj
@@ -125,10 +121,9 @@ over every étale chart are isomorphic over the ambient module.**
 
 Each inclusion factors through the other, because its image dies in the other's cokernel, and
 the two factorisations are mutually inverse since the inclusions are monomorphisms. -/
-theorem exists_iso_of_range_eq {A C P : Modules.{u, u} B S hS X.obj X.property} (i : A ⟶
-    P) (hi : Mono i)
+theorem exists_iso_of_range_eq {A C P : Modules.{u, u} B S hS X.1 X.2} (i : A ⟶ P) (hi : Mono i)
     (j : C ⟶ P) (hj : Mono j)
-    (hr : ∀ W : SmallEtale B S hS X.obj,
+    (hr : ∀ W : SmallEtale B S hS X.1,
       Set.range (i.val.app (op W)) = Set.range (j.val.app (op W))) :
     ∃ e : A ≅ C, e.hom ≫ j = i := by
   obtain ⟨u, hu⟩ := exists_lift_of_range_le B S hS i j hj fun W => (hr W).le
@@ -146,29 +141,29 @@ section Support
 variable {Y : AlgebraicSpaces B S hS}
 
 /-- The inverse of an isomorphism of `𝒪_Y`-modules undoes it on the sections over a chart. -/
-private theorem inv_hom_val_app_apply {M N : Modules.{u, u} B S hS Y.obj Y.property} (α : M ≅ N)
-    (W : SmallEtale B S hS Y.obj) (x : M.val.obj (op W)) :
+private theorem inv_hom_val_app_apply {M N : Modules.{u, u} B S hS Y.1 Y.2} (α : M ≅ N)
+    (W : SmallEtale B S hS Y.1) (x : M.val.obj (op W)) :
     α.inv.val.app (op W) (α.hom.val.app (op W) x) = x := by
   rw [← SheafOfModules.comp_val_app_apply α.hom α.inv (op W) x, α.hom_inv_id]
   rfl
 
 /-- **An isomorphism of `𝒪_Y`-modules preserves and reflects the support condition of
 Stacks 0859.** -/
-theorem sectionSupportedIn_iso {M N : Modules.{u, u} B S hS Y.obj Y.property} (α : M ≅ N)
-    (T : Set (points B S hS Y.obj)) (W : SmallEtale B S hS Y.obj) (x : M.val.obj (op W)) :
-    SectionSupportedIn B S hS Y.obj Y.property T N W (α.hom.val.app (op W) x) ↔
-      SectionSupportedIn B S hS Y.obj Y.property T M W x := by
+theorem sectionSupportedIn_iso {M N : Modules.{u, u} B S hS Y.1 Y.2} (α : M ≅ N)
+    (T : Set (points B S hS Y.1)) (W : SmallEtale B S hS Y.1) (x : M.val.obj (op W)) :
+    SectionSupportedIn B S hS Y.1 Y.2 T N W (α.hom.val.app (op W) x) ↔
+      SectionSupportedIn B S hS Y.1 Y.2 T M W x := by
   refine ⟨fun hx => ?_, fun hx => sectionSupportedIn_map T α.hom W x hx⟩
   have hinv := sectionSupportedIn_map T α.inv W _ hx
   rwa [inv_hom_val_app_apply B S hS α W x] at hinv
 
 /-- **An isomorphism of `𝒪_Y`-modules carries the sections supported on `T` onto the sections
 supported on `T`.** -/
-theorem image_setOf_sectionSupportedIn {M N : Modules.{u, u} B S hS Y.obj Y.property} (α : M ≅ N)
-    (T : Set (points B S hS Y.obj)) (W : SmallEtale B S hS Y.obj) :
+theorem image_setOf_sectionSupportedIn {M N : Modules.{u, u} B S hS Y.1 Y.2} (α : M ≅ N)
+    (T : Set (points B S hS Y.1)) (W : SmallEtale B S hS Y.1) :
     α.hom.val.app (op W) ''
-        {x : M.val.obj (op W) | SectionSupportedIn B S hS Y.obj Y.property T M W x} =
-      {y : N.val.obj (op W) | SectionSupportedIn B S hS Y.obj Y.property T N W y} := by
+        {x : M.val.obj (op W) | SectionSupportedIn B S hS Y.1 Y.2 T M W x} =
+      {y : N.val.obj (op W) | SectionSupportedIn B S hS Y.1 Y.2 T N W y} := by
   have hbij : Function.Bijective (α.hom.val.app (op W)) :=
     SheafOfModules.bijective_iso_hom_val_app α (op W)
   ext y
@@ -192,16 +187,15 @@ one chart.**  The image of the direct image of the inclusion of the sections sup
 `|h|⁻¹T`, followed by `α`, is the image of the inclusion of the sections of `N` supported on
 `T`. -/
 theorem range_modulePushforward_supportedSectionsSubmodule_comp (h : X ⟶ Y)
-    (T : Set (points B S hS Y.obj)) (hT : IsClosed T) (G : Modules.{u, u} B S hS X.obj X.property)
-    (N : Modules.{u, u} B S hS Y.obj Y.property) (α : (modulePushforward B S hS h).obj G ≅ N)
-    (W : SmallEtale B S hS Y.obj) :
-    Set.range ((((modulePushforward B S hS h).map
-        (supportedSectionsSubmodule B S hS X.obj X.property
-          (pointsMap B S hS X.obj h.hom ⁻¹' T) G).ι) ≫ α.hom).val.app (op W)) =
-      Set.range ((supportedSectionsSubmodule B S hS Y.obj Y.property T N).ι.val.app (op W)) := by
+    (T : Set (points B S hS Y.1)) (hT : IsClosed T) (G : Modules.{u, u} B S hS X.1 X.2)
+    (N : Modules.{u, u} B S hS Y.1 Y.2) (α : (modulePushforward B S hS h).obj G ≅ N)
+    (W : SmallEtale B S hS Y.1) :
+    Set.range ((((modulePushforward B S hS h).map (supportedSectionsSubmodule B S hS X.1 X.2
+          (pointsMap B S hS X.1 h.hom ⁻¹' T) G).ι) ≫ α.hom).val.app (op W)) =
+      Set.range ((supportedSectionsSubmodule B S hS Y.1 Y.2 T N).ι.val.app (op W)) := by
   refine (range_comp_val_app B S hS ((modulePushforward B S hS h).map
-    (supportedSectionsSubmodule B S hS X.obj X.property
-      (pointsMap B S hS X.obj h.hom ⁻¹' T) G).ι) α.hom W).trans ?_
+    (supportedSectionsSubmodule B S hS X.1 X.2
+      (pointsMap B S hS X.1 h.hom ⁻¹' T) G).ι) α.hom W).trans ?_
   refine (congrArg (fun s => α.hom.val.app (op W) '' s)
     (modulePushforward_supportedSectionsSubmodule_range_eq B S hS h T hT G W)).trans ?_
   rw [range_supportedSectionsSubmodule_ι B S hS Y T ((modulePushforward B S hS h).obj G) W,
@@ -213,24 +207,23 @@ subset `T` of the points of `Y`, an `𝒪_X`-module `G` and an isomorphism `α :
 direct image of the submodule of sections of `G` supported over `|h|⁻¹T` is, after `α`, the
 submodule of sections of `N` supported on `T`, compatibly with the two inclusions. -/
 theorem exists_iso_modulePushforward_supportedSectionsSubmodule (h : X ⟶ Y)
-    (T : Set (points B S hS Y.obj)) (hT : IsClosed T) (G : Modules.{u, u} B S hS X.obj X.property)
-    (N : Modules.{u, u} B S hS Y.obj Y.property) (α : (modulePushforward B S hS h).obj G ≅ N) :
+    (T : Set (points B S hS Y.1)) (hT : IsClosed T) (G : Modules.{u, u} B S hS X.1 X.2)
+    (N : Modules.{u, u} B S hS Y.1 Y.2) (α : (modulePushforward B S hS h).obj G ≅ N) :
     ∃ β : (modulePushforward B S hS h).obj
-            (supportedSectionsSubmodule B S hS X.obj X.property
-              (pointsMap B S hS X.obj h.hom ⁻¹' T) G).toSheafOfModules ≅
-          (supportedSectionsSubmodule B S hS Y.obj Y.property T N).toSheafOfModules,
-      (modulePushforward B S hS h).map (supportedSectionsSubmodule B S hS X.obj X.property
-            (pointsMap B S hS X.obj h.hom ⁻¹' T) G).ι ≫ α.hom =
-        β.hom ≫ (supportedSectionsSubmodule B S hS Y.obj Y.property T N).ι := by
-  have hmonoι := mono_modulePushforward_map B S hS h (supportedSectionsSubmodule B S hS X.obj
-      X.property
-    (pointsMap B S hS X.obj h.hom ⁻¹' T) G).ι inferInstance
-  have hmono : Mono ((modulePushforward B S hS h).map
-      (supportedSectionsSubmodule B S hS X.obj X.property
-      (pointsMap B S hS X.obj h.hom ⁻¹' T) G).ι ≫ α.hom) :=
-    mono_comp' hmonoι (@IsIso.mono_of_iso _ _ _ _ _ (Iso.isIso_hom α))
+            (supportedSectionsSubmodule B S hS X.1 X.2
+              (pointsMap B S hS X.1 h.hom ⁻¹' T) G).toSheafOfModules ≅
+          (supportedSectionsSubmodule B S hS Y.1 Y.2 T N).toSheafOfModules,
+      (modulePushforward B S hS h).map (supportedSectionsSubmodule B S hS X.1 X.2
+            (pointsMap B S hS X.1 h.hom ⁻¹' T) G).ι ≫ α.hom =
+        β.hom ≫ (supportedSectionsSubmodule B S hS Y.1 Y.2 T N).ι := by
+  have hmonoι := mono_modulePushforward_map B S hS h (supportedSectionsSubmodule B S hS X.1 X.2
+    (pointsMap B S hS X.1 h.hom ⁻¹' T) G).ι inferInstance
+  have hmono : Mono ((modulePushforward B S hS h).map (supportedSectionsSubmodule B S hS X.1 X.2
+      (pointsMap B S hS X.1 h.hom ⁻¹' T) G).ι ≫ α.hom) := by
+    have := hmonoι
+    infer_instance
   obtain ⟨e, he⟩ := exists_iso_of_range_eq B S hS _ hmono
-    (supportedSectionsSubmodule B S hS Y.obj Y.property T N).ι inferInstance
+    (supportedSectionsSubmodule B S hS Y.1 Y.2 T N).ι inferInstance
     (range_modulePushforward_supportedSectionsSubmodule_comp B S hS h T hT G N α)
   exact ⟨e, he.symm⟩
 
@@ -238,15 +231,15 @@ theorem exists_iso_modulePushforward_supportedSectionsSubmodule (h : X ⟶ Y)
 upstairs given as a set in its own right together with the identification of it with the inverse
 image of the one downstairs. -/
 theorem exists_iso_modulePushforward_supportedSectionsSubmodule_of_eq_preimage (h : X ⟶ Y)
-    (T : Set (points B S hS Y.obj)) (hT : IsClosed T) (T' : Set (points B S hS X.obj))
-    (hT' : T' = pointsMap B S hS X.obj h.hom ⁻¹' T) (G : Modules.{u, u} B S hS X.obj X.property)
-    (N : Modules.{u, u} B S hS Y.obj Y.property) (α : (modulePushforward B S hS h).obj G ≅ N) :
+    (T : Set (points B S hS Y.1)) (hT : IsClosed T) (T' : Set (points B S hS X.1))
+    (hT' : T' = pointsMap B S hS X.1 h.hom ⁻¹' T) (G : Modules.{u, u} B S hS X.1 X.2)
+    (N : Modules.{u, u} B S hS Y.1 Y.2) (α : (modulePushforward B S hS h).obj G ≅ N) :
     ∃ β : (modulePushforward B S hS h).obj
-            (supportedSectionsSubmodule B S hS X.obj X.property T' G).toSheafOfModules ≅
-          (supportedSectionsSubmodule B S hS Y.obj Y.property T N).toSheafOfModules,
+            (supportedSectionsSubmodule B S hS X.1 X.2 T' G).toSheafOfModules ≅
+          (supportedSectionsSubmodule B S hS Y.1 Y.2 T N).toSheafOfModules,
       (modulePushforward B S hS h).map
-            (supportedSectionsSubmodule B S hS X.obj X.property T' G).ι ≫ α.hom =
-        β.hom ≫ (supportedSectionsSubmodule B S hS Y.obj Y.property T N).ι := by
+            (supportedSectionsSubmodule B S hS X.1 X.2 T' G).ι ≫ α.hom =
+        β.hom ≫ (supportedSectionsSubmodule B S hS Y.1 Y.2 T N).ι := by
   subst hT'
   exact exists_iso_modulePushforward_supportedSectionsSubmodule B S hS h T hT G N α
 

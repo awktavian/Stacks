@@ -50,7 +50,8 @@ open scoped TensorProduct Stacks.Topology.SheafTensorAdditiveOnOpens
 
 universe u
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace AlgebraicGeometry.SheafOfModules
 
@@ -66,7 +67,8 @@ private abbrev tmulClass (F G : _root_.SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A)) {U : (Opens X.carrier)ᵒᵖ}
     (x : F.val.obj U) (y : G.val.obj U) :
     (((sheafTensor.{u, u, u, u, u} A).obj F).obj G).val.obj U :=
-  ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+  ((PresheafOfModules.sheafificationAdjunction (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
     (PresheafOfModules.tensorObj F.val G.val)).app U (x ⊗ₜ[A.obj.obj U] y)
 
 /-- **The value of a multiplication `Tot(K ⊗_A L) ⟶ M` on a local pure tensor**: on the local
@@ -77,7 +79,8 @@ def multiplicationValue (m : ((tensorBifunctorNat (A := A)).obj K).obj L ⟶ M) 
     (M.X (a + b)).val.obj U :=
   (HomologicalComplex.ιMapBifunctor K L (sheafTensor.{u, u, u, u, u} A) (up ℕ) a b (a + b) rfl ≫
       m.f (a + b)).val.app U
-    (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
+    (((PresheafOfModules.sheafificationAdjunction (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
+      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
       (PresheafOfModules.tensorObj (K.X a).val (L.X b).val)).app U (x ⊗ₜ[A.obj.obj U] y))
 
 /-- The section of the extension by zero `K'^a` corresponding to a section of `K^a`. -/
@@ -94,8 +97,9 @@ private theorem tensorMap_app_tmulClass {F F' : _root_.SheafOfModules.{u}
     {U : (Opens X.carrier)ᵒᵖ} (x : F.val.obj U) (y : G.val.obj U) :
     (((sheafTensor.{u, u, u, u, u} A).map f).app G).val.app U (tmulClass F G x y) =
       tmulClass F' G (f.val.app U x) y :=
-  Stacks.SheafOfModules.Tensor.unit_naturality_apply
-    (PresheafOfModules.tensorHom (O := A.obj) f.val (𝟙 G.val)) U (x ⊗ₜ[A.obj.obj U] y)
+  PresheafOfModules.hom_congr_apply'
+    (PresheafOfModules.unit_comp_map (α := 𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)
+      (PresheafOfModules.tensorHom (O := A.obj) f.val (𝟙 G.val))) U (x ⊗ₜ[A.obj.obj U] y)
 
 /-- Tensoring a morphism on the right, on the class of a local pure tensor. -/
 private theorem tensorObjMap_tmulClass (F : _root_.SheafOfModules.{u}
@@ -104,8 +108,9 @@ private theorem tensorObjMap_tmulClass (F : _root_.SheafOfModules.{u}
     (g : G ⟶ G') {U : (Opens X.carrier)ᵒᵖ} (x : F.val.obj U) (y : G.val.obj U) :
     (((sheafTensor.{u, u, u, u, u} A).obj F).map g).val.app U (tmulClass F G x y) =
       tmulClass F G' x (g.val.app U y) :=
-  Stacks.SheafOfModules.Tensor.unit_naturality_apply
-    (PresheafOfModules.tensorHom (O := A.obj) (𝟙 F.val) g.val) U (x ⊗ₜ[A.obj.obj U] y)
+  PresheafOfModules.hom_congr_apply'
+    (PresheafOfModules.unit_comp_map (α := 𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)
+      (PresheafOfModules.tensorHom (O := A.obj) (𝟙 F.val) g.val)) U (x ⊗ₜ[A.obj.obj U] y)
 
 /-- **The extended multiplication on the class of a local pure tensor** of the `(a, b)` summand
 of `Tot(K' ⊗ L')`: it is the value of the multiplication, read in `M'^n`. -/
@@ -136,7 +141,7 @@ private theorem multiplicationInt_ι_tmul (m : ((tensorBifunctorNat (A := A)).ob
     rw [HomologicalComplex.comp_f, HomologicalComplex.ι_mapBifunctorExtendHom_f_assoc,
       HomologicalComplex.extendMap_f m' embeddingUpNat (i := a + b) (i' := ((a + b : ℕ) : ℤ)) rfl]
     simp only [Iso.inv_hom_id_assoc]
-  change (HomologicalComplex.ιMapBifunctor (K.extend embeddingUpNat)
+  show (HomologicalComplex.ιMapBifunctor (K.extend embeddingUpNat)
       (L.extend embeddingUpNat) (sheafTensor.{u, u, u, u, u} A) (up ℤ) (a : ℤ) (b : ℤ)
       ((a + b : ℕ) : ℤ) h ≫ (HomologicalComplex.mapBifunctorExtendHom
         (sheafTensor.{u, u, u, u, u} A) K L ≫ HomologicalComplex.extendMap m' embeddingUpNat).f
@@ -358,7 +363,7 @@ theorem multiplicationInt_assoc
       obtain ⟨b, rfl⟩ : ∃ b : ℕ, (b : ℤ) = i₂ := ⟨i₂.toNat, by omega⟩
       obtain ⟨c, rfl⟩ : ∃ c : ℕ, (c : ℤ) = i₃ := ⟨i₃.toNat, by omega⟩
       obtain rfl : a + b + c = k := by omega
-      change HomologicalComplex.mapBifunctor₁₂.ι (sheafTensor.{u, u, u, u, u} A)
+      show HomologicalComplex.mapBifunctor₁₂.ι (sheafTensor.{u, u, u, u, u} A)
           (sheafTensor.{u, u, u, u, u} A)
           (K.extend embeddingUpNat) (L.extend embeddingUpNat) (N.extend embeddingUpNat)
           (up ℤ) (up ℤ) (a : ℤ) (b : ℤ) (c : ℤ) ((a + b + c : ℕ) : ℤ) hi ≫
@@ -477,7 +482,7 @@ theorem multiplicationInt_braiding
       obtain ⟨a, rfl⟩ : ∃ a : ℕ, (a : ℤ) = i₁ := ⟨i₁.toNat, by omega⟩
       obtain ⟨b, rfl⟩ : ∃ b : ℕ, (b : ℤ) = i₂ := ⟨i₂.toNat, by omega⟩
       obtain rfl : a + b = k := by omega
-      change HomologicalComplex.ιMapBifunctor (K.extend embeddingUpNat) (L.extend embeddingUpNat)
+      show HomologicalComplex.ιMapBifunctor (K.extend embeddingUpNat) (L.extend embeddingUpNat)
           (sheafTensor.{u, u, u, u, u} A) (up ℤ) (a : ℤ) (b : ℤ) ((a + b : ℕ) : ℤ) hi ≫
           (cxBraid (K.extend embeddingUpNat) (L.extend embeddingUpNat)).f ((a + b : ℕ) : ℤ) ≫
             (multiplicationInt m').f ((a + b : ℕ) : ℤ) = _

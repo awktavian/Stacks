@@ -88,7 +88,7 @@ theorem eq_of_comp_spfQuotientPoint_eq (hA : IsPreAdmissible A) (I : IdealsOfDef
       = (schemeToFormalScheme.map d).hom ≫ spfQuotientPoint A hA I) : c = d := by
   have hepi : Epi (spfGammaComponentHom A I) := by
     rw [spfGammaComponentHom, spfGammaComponentHomOn]
-    have : Epi (CommRingCat.ofHom (Ideal.Quotient.mk I.val)) :=
+    have : Epi (CommRingCat.ofHom (Ideal.Quotient.mk I.1)) :=
       ConcreteCategory.epi_of_surjective _ Ideal.Quotient.mk_surjective
     infer_instance
   refine hom_toSpec_ext ((cancel_epi (spfGammaComponentHom A I)).1 ?_)
@@ -155,7 +155,7 @@ theorem existsUnique_comp_eq_of_forall_comp_eq (hA : IsAdmissible A)
       (schemeToFormalScheme.map a) (fun {_} q₁ q₂ hq => hcompat q₁ q₂ hq)
     exact ⟨t, ht⟩
   refine ⟨t ≫ ι, ?_, fun z hz => ?_⟩
-  · change schemeToFormalScheme.map (Spec.map φ) ≫ t ≫ ι = x
+  · show schemeToFormalScheme.map (Spec.map φ) ≫ t ≫ ι = x
     rw [← Category.assoc, ht, hax]
   refine formalSchemeHom_ext_of_flat_of_jointlySurjective
     (V := fun _ : Unit => Spec S) (fun _ => Spec.map φ) (fun _ => hflat)

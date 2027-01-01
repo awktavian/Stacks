@@ -96,7 +96,8 @@ theorem bijective_deRhamCohBaseChangeLinear :
         (bijective_deRhamBaseChangeLinear K X n)).toAddEquiv
   have h : ⇑(deRhamCohBaseChangeLinear K X) = ⇑(e₁.trans e₂) := by
     funext t
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => rw [map_zero, map_zero]
     | add s t hs ht => rw [map_add, map_add, hs, ht]
     | tmul c a =>
       induction a using DirectSum.induction_on with
@@ -109,9 +110,7 @@ theorem bijective_deRhamCohBaseChangeLinear :
         rw [TensorProduct.directSumRight_tmul_lof, DirectSum.lof_eq_of]
         have he : e₂ (DirectSum.of _ n (c ⊗ₜ x)) =
             DirectSum.of _ n (deRhamBaseChangeLinear K X n (c ⊗ₜ x)) :=
-          DFinsupp.mapRange_single (hf := fun i => (LinearEquiv.ofBijective
-            (deRhamBaseChangeLinear K X i)
-              (bijective_deRhamBaseChangeLinear K X i)).toAddEquiv.map_zero)
+          DFinsupp.mapRange_single (hf := fun n => map_zero _)
         rw [he, deRhamBaseChangeLinear_tmul]
         exact ((DirectSum.lof K ℤ (DeRhamWeil.piece ((fieldBaseChange k K).obj X)) n).map_smul c
           _).symm
@@ -167,7 +166,7 @@ theorem deRhamCohBaseChangeAlgEquiv_mem_grade (n : ℤ) (a : DeRhamWeil.cohomolo
 theorem twistEquiv_deRhamCohBaseChangeAlgEquiv_firstChernClass
     (L : ((toScheme k).obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible ((toScheme k).obj X).presheaf
-      ((toScheme k).obj X).ringCatSheaf.property L) :
+      ((toScheme k).obj X).ringCatSheaf.2 L) :
     twistEquiv (DeRhamWeil.deRhamFirstChernClassData k) (DeRhamWeil.deRhamFirstChernClassData K)
         (TensorProduct.AlgebraTensorModule.rid k K K) (fun X => deRhamCohBaseChangeAlgEquiv K X)
         X 1 (1 ⊗ₜ DeRhamWeil.firstChernClass X (picardClassOf _ L hL)) =
@@ -194,16 +193,11 @@ theorem twistEquiv_deRhamCohBaseChangeAlgEquiv_firstChernClass
   rw [untwist_symm_apply, untwist_symm_apply]
   refine hT.trans ?_
   congr 1
-  first
+  all_goals first
+    | exact hA
     | (congr 1; funext; exact hB)
 
 end Comparison
-
-/-- The pullback of the de Rham data is `Stacks.DeRhamWeil.pullback`. -/
-theorem _root_.Stacks.DeRhamWeil.deRhamFirstChernClassData_pull {k : Type u} [Field k]
-    {X Y : (SmoothProjectiveScheme k).FullSubcategory} (f : X ⟶ Y) :
-    (DeRhamWeil.deRhamFirstChernClassData k).pull f = DeRhamWeil.pullback f :=
-  rfl
 
 variable (k) in
 /-- **The comparison data of Lemma 0FVT for de Rham cohomology** along an extension `K` of `k`
@@ -215,11 +209,7 @@ def deRhamFieldBaseChangeData :
       (DeRhamWeil.deRhamFirstChernClassData K) where
   tateEquiv := TensorProduct.AlgebraTensorModule.rid k K K
   cohEquiv X := deRhamCohBaseChangeAlgEquiv K X
-  -- the pullbacks of the data read as `Stacks.DeRhamWeil.pullback` first: unifying the applied
-  -- maps of the two spellings unfolds them through the realizations of de Rham cohomology
-  cohEquiv_pull f a := by
-    rw [DeRhamWeil.deRhamFirstChernClassData_pull, DeRhamWeil.deRhamFirstChernClassData_pull]
-    exact deRhamCohBaseChangeAlgEquiv_pull K f a
+  cohEquiv_pull f a := deRhamCohBaseChangeAlgEquiv_pull K f a
   cohEquiv_grade X n a ha := deRhamCohBaseChangeAlgEquiv_mem_grade K X n a ha
   c₁_compat X L hL := twistEquiv_deRhamCohBaseChangeAlgEquiv_firstChernClass K X L hL
 

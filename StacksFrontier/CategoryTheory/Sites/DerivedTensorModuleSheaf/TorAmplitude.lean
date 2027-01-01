@@ -89,14 +89,14 @@ theorem exists_shortExact_smul_id_eq_zero {I : Ideal R} (hI : I.FG) {n : ℕ} {X
     refine (cancel_mono (kernel.ι φ)).1 ?_
     have h : kernel.ι φ ≫ φ ≫ Pi.π (fun _ : s => X) ⟨x, hx⟩ = 0 := by
       rw [← Category.assoc, kernel.condition, zero_comp]
-    rw [Pi.lift_comp_π, Linear.comp_smul, Category.comp_id] at h
+    rw [Pi.lift_π, Linear.comp_smul, Category.comp_id] at h
     rw [Linear.smul_comp, Category.id_comp, h, zero_comp]
   · intro y hy
     have hφ : (y • 𝟙 X) ≫ φ = 0 := Pi.hom_ext _ _ fun x => by
-      rw [Category.assoc, Pi.lift_comp_π, Linear.comp_smul, Category.comp_id, smul_smul, zero_comp]
+      rw [Category.assoc, Pi.lift_π, Linear.comp_smul, Category.comp_id, smul_smul, zero_comp]
       exact hX _ (by
         rw [mul_comm, pow_succ]
-        exact Ideal.mul_mem_mul hy (hs ▸ Ideal.subset_span x.property))
+        exact Ideal.mul_mem_mul hy (hs ▸ Ideal.subset_span x.2))
     refine (cancel_epi (cokernel.π (kernel.ι φ))).1 ?_
     dsimp
     rw [Linear.comp_smul, Category.comp_id, comp_zero, ← Category.id_comp (cokernel.π _),
@@ -171,7 +171,7 @@ omit [UnivLE.{max u v, w}] in
 /-- The sections of a sheaf of `Λ`-modules killed by `I` are killed by `I`. -/
 theorem isTorsionBySet_of_smul_id_eq_zero {G : Sheaf J (ModuleCat.{w} Λ)}
     (hG : ∀ x ∈ I, x • 𝟙 G = 0) (U : Cᵒᵖ) : Module.IsTorsionBySet Λ (G.obj.obj U) I :=
-  fun s x => congrArg (fun φ : G ⟶ G => (φ.hom.app U).hom s) (hG x x.property)
+  fun s x => congrArg (fun φ : G ⟶ G => (φ.hom.app U).hom s) (hG x x.2)
 
 omit [UnivLE.{max u v, w}] in
 variable {I} in

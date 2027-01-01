@@ -71,7 +71,7 @@ avoids choosing between them at every step.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w'
@@ -81,7 +81,7 @@ attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -97,8 +97,8 @@ noncomputable abbrev structureRingMap (i : RingedToposHom X Y) :
   (sheafCompose Y.J (forget₂ CommRingCat RingCat)).map i.fSharp
 
 /-- The ringed topos on the site of `Z` with a prescribed structure sheaf. -/
-abbrev reshape (Z : RingedSite.{u', v', w'}) (O₂ : Sheaf Z.J CommRingCat.{w'}) :
-    RingedSite.{u', v', w'} :=
+abbrev reshape (Z : RingedTopos.{v', u', w'}) (O₂ : Sheaf Z.J CommRingCat.{w'}) :
+    RingedTopos.{v', u', w'} :=
   { C := Z.C, J := Z.J, O := O₂ }
 
 /-- A thickening of the base ringed topos presented on the site of `Y`: the same underlying
@@ -142,7 +142,7 @@ noncomputable abbrev ringMapH :
 
 /-- The morphism of thickenings lies over the base, on underlying sheaves of rings. -/
 lemma ringMapH_comp_structureRingMap : D.ringMapH ≫ structureRingMap i = D.ringMap₂ := by
-  change (sheafCompose Y.J (forget₂ CommRingCat RingCat)).map D.hSharp ≫
+  show (sheafCompose Y.J (forget₂ CommRingCat RingCat)).map D.hSharp ≫
       (sheafCompose Y.J (forget₂ CommRingCat RingCat)).map i.fSharp =
     (sheafCompose Y.J (forget₂ CommRingCat RingCat)).map D.fSharp₂
   rw [← Functor.map_comp, D.comm]
@@ -263,7 +263,7 @@ lemma fSharp₂_locallySurjective : Presheaf.IsLocallySurjective Y.J D.fSharp₂
 /-- The structure map of the second thickening is locally surjective on the underlying sheaves
 of rings. -/
 lemma ringMap₂_locallySurjective : Presheaf.IsLocallySurjective Y.J D.ringMap₂.hom := by
-  change Presheaf.IsLocallySurjective Y.J
+  show Presheaf.IsLocallySurjective Y.J
     (Functor.whiskerRight D.fSharp₂.hom (forget₂ CommRingCat RingCat))
   refine ⟨?_⟩
   intro U s

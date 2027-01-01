@@ -148,7 +148,7 @@ attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget�
 
 /-- `Hʲ(Lf^*g)` is invertible if and only if `f^*Hʲ(g)` is. -/
 private theorem isIso_homologyFunctor_map_derivedPullback_map_iff
-    {X Y : RingedSite.{u, u, u}}
+    {X Y : RingedTopos.{u, u, u}}
     [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     (f : RingedToposSiteHom X Y)
@@ -174,7 +174,7 @@ therefore stated for a morphism of ringed topoi, so that either may feed it. -/
 
 section Truncation
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -397,21 +397,21 @@ variable {X Y : RingedSite.{u, u, u}}
     (fun N ↦ hA N.obj N.property)).IsEquivalence)
   (B : Set X.C)
   (basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{u} U,
-    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, 𝒰.X i ∈ B)
-  (degreeBound : ∀ V : X.C, V ∈ B → ℤ)
-  (coverings : ∀ V : X.C, V ∈ B → Stacks.Cohomology.CofinalCoveringSystem X.J V)
-  (vanishing : ∀ (V : X.C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{u} V),
-    𝒰 ∈ (coverings V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, B (𝒰.X i))
+  (degreeBound : ∀ V : X.C, B V → ℤ)
+  (coverings : ∀ V : X.C, B V → Stacks.Cohomology.CofinalCoveringSystem X.J V)
+  (vanishing : ∀ (V : X.C) (hV : B V) (𝒰 : PreZeroHypercover.{u} V),
+    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O), A F →
         IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
             (𝒰.X i) p F))
   (B' : Set Y.C)
   (basisCover' : ∀ U : Y.C, ∃ 𝒰 : PreZeroHypercover.{u} U,
-    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, 𝒰.X i ∈ B')
-  (degreeBound' : ∀ V : Y.C, V ∈ B' → ℤ)
-  (coverings' : ∀ V : Y.C, V ∈ B' → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
-  (vanishing' : ∀ (V : Y.C) (hV : V ∈ B') (𝒰 : PreZeroHypercover.{u} V),
-    𝒰 ∈ (coverings' V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, B' (𝒰.X i))
+  (degreeBound' : ∀ V : Y.C, B' V → ℤ)
+  (coverings' : ∀ V : Y.C, B' V → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
+  (vanishing' : ∀ (V : Y.C) (hV : B' V) (𝒰 : PreZeroHypercover.{u} V),
+    (coverings' V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O), A F →
         IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
             (f.u.obj (𝒰.X i)) p F))
@@ -442,8 +442,7 @@ theorem derivedCategoryB_derivedPullback_obj_relative :
   exact derivedCategoryB_derivedPullback_obj_of_exact f.toRingedToposSiteHom A A' hA
 
 include hf hA hEquiv basisCover vanishing basisCover' vanishing' in
-omit [EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))]
-  [A'.IsWeakSerreClass] in
+omit [A'.IsWeakSerreClass] in
 /-- **The truncation comparison of Tag 0D6W, in the form the equivalence consumes.** For `K` in
 `D_𝒜(𝒪)` the canonical map `Hʲ(Rf_*K) ⟶ Hʲ(Rf_*(τ_{≥ -n}K))` is invertible whenever `j ≥ -n`.
 
@@ -487,7 +486,6 @@ theorem isIso_homology_derivedPushforward_truncGEπ_relative
       K hK n j (by omega)
 
 include hf hA hEquiv basisCover vanishing basisCover' vanishing' in
-omit [EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))] in
 /-- **Stacks 0D7W**, the assertion that derived pushforward restricts. Under the hypotheses of
 the source — `f` flat, `f^*` inducing an equivalence `𝒜' ⟶ 𝒜`, the unit `ℱ' ⟶ Rf_*f^*ℱ'`
 invertible on `𝒜'`, the source satisfying the Olsson--Laszlo hypothesis of Tag 0D6R and `f`
@@ -559,7 +557,6 @@ def derivedPullbackEquivalenceUnboundedRelative
         isIso_derivedCounit_app_singleFunctor_obj_of_exact f.toRingedToposSiteHom A A' hA hEquiv
           hUnit _ (hK.2 q))
 
-omit [EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))] in
 /-- **Stacks 0D7W**, the identification of the forward functor of the equivalence with the
 restriction of the derived pullback. -/
 @[stacks 0D7W "forward functor"]
@@ -587,7 +584,6 @@ theorem derivedPullbackEquivalenceUnboundedRelative_functor
           K.property) :=
   rfl
 
-omit [EnoughInjectives (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))] in
 /-- **Stacks 0D7W**, the identification of the quasi-inverse of the equivalence with the
 restriction of the derived pushforward. -/
 @[stacks 0D7W "quasi-inverse"]

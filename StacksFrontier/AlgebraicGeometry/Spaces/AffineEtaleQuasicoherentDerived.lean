@@ -123,9 +123,6 @@ those categories are essentially small at `u` because the affine étale site is,
 * [Stacks Project, Tag 03DM](https://stacks.math.columbia.edu/tag/03DM)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -180,10 +177,8 @@ two hypotheses are supplied by `AlgebraicGeometry.Space.affineEtaleChaoticRinged
 @[stacks 0H06 "the equivalence of (3) D_QCoh(X_affine, O_X) and (4) QC(X_affine, O_X), \
 as an equality of the two conditions on an object of D(O_X) of the chaotic affine etale site"]
 theorem isQC_iff_hasQuasicoherentCohomology_affineEtaleChaotic
-    (bc : BaseChangeData.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (affineEtaleChaoticRingedSite B S hS F hF).O).obj)
-    (K : DMod.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (affineEtaleChaoticRingedSite B S hS F hF).O).obj) :
+    (bc : BaseChangeData.{w} (Stacks.SheafOfModules.Tensor.ringSheaf (affineEtaleChaoticRingedSite B S hS F hF).O).obj)
+    (K : DMod.{w} (Stacks.SheafOfModules.Tensor.ringSheaf (affineEtaleChaoticRingedSite B S hS F hF).O).obj) :
     IsQC.{w} bc K ↔
       hasQuasicoherentCohomology.{w} (affineEtaleChaoticRingedSite B S hS F hF) K :=
   isQC_iff_hasQuasicoherentCohomology.{w, u + 1, u, u + 1}
@@ -197,12 +192,10 @@ as equivalent ones. -/
 @[stacks 0H06 "the equivalence of (3) D_QCoh(X_affine, O_X) and (4) QC(X_affine, O_X), \
 as an equality of object properties on D(O_X) of the chaotic affine etale site"]
 theorem isQC_eq_hasQuasicoherentCohomology_affineEtaleChaotic
-    (bc : BaseChangeData.{w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (affineEtaleChaoticRingedSite B S hS F hF).O).obj) :
+    (bc : BaseChangeData.{w} (Stacks.SheafOfModules.Tensor.ringSheaf (affineEtaleChaoticRingedSite B S hS F hF).O).obj) :
     (fun K ↦ IsQC.{w} bc K :
         ObjectProperty (DMod.{w}
-          (Stacks.SheafOfModules.Tensor.ringSheaf
-            (affineEtaleChaoticRingedSite B S hS F hF).O).obj)) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf (affineEtaleChaoticRingedSite B S hS F hF).O).obj)) =
       hasQuasicoherentCohomology.{w} (affineEtaleChaoticRingedSite B S hS F hF) := by
   funext K
   exact propext (isQC_iff_hasQuasicoherentCohomology_affineEtaleChaotic B S hS F hF bc K)
@@ -258,8 +251,7 @@ noncomputable abbrev affineEtaleRingRestriction :
 `Mod(𝒪_F) ⥤ Mod(F_{affine,étale}, 𝒪_F)` comparing the modules of category (1) with those of
 category (2). -/
 noncomputable def affineEtaleModuleRestriction :
-    SheafOfModules.{u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)) ⥤
+    SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)) ⥤
       SheafOfModules.{u} (affineEtaleRingRestriction B S hS F hF) := by
   have hd : (AffineEtale.inclusion B S hS F).IsDenseSubsite
       (AffineEtale.topology B S hS F) (SmallEtale.topology B S hS F) :=
@@ -277,8 +269,7 @@ Stacks 04JS, with the abelian input supplied by
 `AlgebraicGeometry.Space.isEquivalence_affineEtaleRestriction_addCommGrpCat`.  Its underlying
 functor is `AlgebraicGeometry.Space.affineEtaleModuleRestriction`, by definition. -/
 noncomputable def affineEtaleModuleRestrictionEquivalence :
-    SheafOfModules.{u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)) ≌
+    SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)) ≌
       SheafOfModules.{u} (affineEtaleRingRestriction B S hS F hF) := by
   have hd : (AffineEtale.inclusion B S hS F).IsDenseSubsite
       (AffineEtale.topology B S hS F) (SmallEtale.topology B S hS F) :=
@@ -311,8 +302,7 @@ inclusion is continuous and cocontinuous, and its localizations are dense subsit
 `Stacks.Sites.overPost_isDenseSubsite`, so the structure map of the comparison is the identity
 and no comparison of structure sheaves is involved. -/
 theorem isQuasicoherentOnSite_affineEtaleModuleRestriction
-    (M : SheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)))
+    (M : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)))
     (hM : M.IsQuasicoherentOnSite) :
     ((affineEtaleModuleRestriction B S hS F hF).obj M).IsQuasicoherentOnSite := by
   have hd : (AffineEtale.inclusion B S hS F).IsDenseSubsite
@@ -353,23 +343,17 @@ instance additive_affineEtaleModuleRestriction :
 
 /-- Restriction of sheaves of modules to the affine charts preserves finite limits, being an
 equivalence. -/
-theorem preservesFiniteLimits_affineEtaleModuleRestriction :
+instance preservesFiniteLimits_affineEtaleModuleRestriction :
     PreservesFiniteLimits (affineEtaleModuleRestriction B S hS F hF) := by
   have := isEquivalence_affineEtaleModuleRestriction B S hS F hF
   infer_instance
 
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteLimits_affineEtaleModuleRestriction
-
 /-- Restriction of sheaves of modules to the affine charts preserves finite colimits, being an
 equivalence. -/
-theorem preservesFiniteColimits_affineEtaleModuleRestriction :
+instance preservesFiniteColimits_affineEtaleModuleRestriction :
     PreservesFiniteColimits (affineEtaleModuleRestriction B S hS F hF) := by
   have := isEquivalence_affineEtaleModuleRestriction B S hS F hF
   infer_instance
-
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_affineEtaleModuleRestriction
 
 /-- **Restriction to the affine charts induces an equivalence of the unbounded derived
 categories** of `𝒪_F`-modules.
@@ -380,8 +364,7 @@ equivalence preserving all limits and colimits, so
 `Stacks.DerivedQCoh.Equivalence.mapDerivedCategory` applies. -/
 noncomputable def affineEtaleDerivedRestrictionEquivalence :
     DerivedCategory
-        (SheafOfModules.{u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))) ≌
+        (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))) ≌
       DerivedCategory (SheafOfModules.{u} (affineEtaleRingRestriction B S hS F hF)) :=
   have : (affineEtaleModuleRestrictionEquivalence B S hS F hF).functor.Additive :=
     additive_affineEtaleModuleRestriction B S hS F hF
@@ -411,8 +394,7 @@ theorem derivedCategoryB_isQuasicoherentOnSite_affineEtaleRestriction_iff
       ((affineEtaleModuleRestriction B S hS F hF).obj M).IsQuasicoherentOnSite →
         M.IsQuasicoherentOnSite)
     (K : DerivedCategory
-      (SheafOfModules.{u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)))) :
+      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)))) :
     DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite (affineEtaleRingRestriction B S hS F hF))
         ((affineEtaleDerivedRestrictionEquivalence B S hS F hF).functor.obj K) ↔

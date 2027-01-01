@@ -51,6 +51,8 @@ corresponding localized polynomial ring, with regular closed fibre.
 
 section
 
+set_option maxRecDepth 4096
+
 open scoped TensorProduct
 open Algebra KaehlerDifferential TensorProduct
 
@@ -67,7 +69,7 @@ private lemma isRegularLocalRing_of_first_root_baseChange
       IsRegularRing (A ⊗[k] L)) : IsRegularLocalRing A := by
   have : IsRegularRing (A ⊗[k] (⊥ : IntermediateField k (PerfectClosure k p))) :=
     h ⊥ inferInstance fun x ↦ by
-      obtain ⟨a, ha⟩ := IntermediateField.mem_bot.mp x.property
+      obtain ⟨a, ha⟩ := IntermediateField.mem_bot.mp x.2
       exact ⟨a ^ p, by rw [map_pow, ha]⟩
   have : IsRegularRing A := IsRegularRing.of_ringEquiv
     ((Algebra.TensorProduct.congr (AlgEquiv.refl (R := k) (A₁ := A))
@@ -131,13 +133,13 @@ private lemma h1Cotangent_delta_naturality (x : H1Cotangent S T) :
     | monomial n s =>
       simp [MvPolynomial.map_monomial, Generators.H1Cotangent.δAux_monomial,
         g, P, Q]
-    | add z w hz hw => simp only [RingHom.map_add, LinearMap.map_add, hz, hw]
+    | add z w hz hw => simp only [map_add, hz, hw]
   obtain ⟨x, hx⟩ := x
   obtain ⟨y, rfl⟩ := Extension.Cotangent.mk_surjective x
-  change Generators.H1Cotangent.δ Q (Generators.self R A)
+  show Generators.H1Cotangent.δ Q (Generators.self R A)
     (Extension.H1Cotangent.map f.toExtensionHom ⟨Extension.Cotangent.mk y, hx⟩) =
       g (Generators.H1Cotangent.δ P (Generators.self R S) ⟨Extension.Cotangent.mk y, hx⟩)
-  change Generators.H1Cotangent.δ Q (Generators.self R A) ⟨_, _⟩ = _
+  show Generators.H1Cotangent.δ Q (Generators.self R A) ⟨_, _⟩ = _
   simp only [LinearMap.domRestrict_apply, Extension.Cotangent.map_mk,
     Generators.H1Cotangent.δ_eq_δAux]
   exact haux y.val
@@ -175,12 +177,12 @@ end Naturality
 private lemma subsingleton_h1Cotangent_of_perfectField
     (R T : Type*) [Field R] [PerfectField R] [Field T] [Algebra R T] :
     Subsingleton (H1Cotangent R T) := by
-  have hsep : Algebra.IsTranscendentalSeparable R T :=
+  have hsep : Algebra.IsSeparableExtension R T :=
     ⟨fun L _ ↦ by
       obtain ⟨s, hs, hsep⟩ := exists_isTranscendenceBasis_and_isSeparable_of_perfectField R L
       exact ⟨⟨s, hs, hsep⟩⟩⟩
   exact
-    ((Algebra.isTranscendentalSeparable_of_charZero_and_tfae R T).2.out 1 5).mp hsep
+    ((Algebra.isSeparableExtension_of_charZero_and_tfae R T).2.out 1 5).mp hsep
 
 private lemma h1Cotangent_map_injective_iff_of_perfectField
     (R S A T : Type*) [Field R] [PerfectField R] [CommRing S] [CommRing A] [Field T]
@@ -205,9 +207,9 @@ lemma isLocalRing_of_isIntegral_of_injective_comap
   refine congrArg PrimeSpectrum.asIdeal
     (hinj (a₁ := ⟨q, inferInstance⟩) (a₂ := ⟨m, inferInstance⟩) (PrimeSpectrum.ext ?_))
   exact (IsLocalRing.isMaximal_iff R).mp
-    (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) q) |>.trans
+    (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q) |>.trans
     ((IsLocalRing.isMaximal_iff R).mp
-      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) m)).symm
+      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal m)).symm
 
 /-- The base change `A ⊗[k] L` of a local ring `A` along a purely inseparable field extension
 `L / k` is local. -/
@@ -350,7 +352,7 @@ private lemma h1Cotangent_delta_naturality_base
     | add z w hz hw => simp only [map_add, hz, hw]
   obtain ⟨x, hx⟩ := x
   obtain ⟨y, rfl⟩ := Extension.Cotangent.mk_surjective x
-  change Generators.H1Cotangent.δ Q (Generators.self R' S) ⟨_, _⟩ = _
+  show Generators.H1Cotangent.δ Q (Generators.self R' S) ⟨_, _⟩ = _
   simp only [H1Cotangent.δ, Q, Generators.H1Cotangent.δ_eq_δAux]
   exact haux y.val
 
@@ -527,15 +529,13 @@ private lemma h1Cotangent_delta_naturality_square
       congr 1
       rw [Finsupp.prod_mapDomain_index (fun _ ↦ pow_zero _) (fun _ _ _ ↦ pow_add _ _ _)]
       simp [Finsupp.prod, map_prod, map_pow]
-    | add z w hz hw =>
-      rw [map_add (MvPolynomial.rename (R := S) ⇑(algebraMap T B)) z w]
-      simp only [RingHom.map_add, LinearMap.map_add, hz, hw]
+    | add z w hz hw => simp only [map_add, hz, hw]
   obtain ⟨x, hx⟩ := x
   obtain ⟨y, rfl⟩ := Extension.Cotangent.mk_surjective x
-  change Generators.H1Cotangent.δ Q (Generators.self R A)
+  show Generators.H1Cotangent.δ Q (Generators.self R A)
     (Extension.H1Cotangent.map f.toExtensionHom ⟨Extension.Cotangent.mk y, hx⟩) =
       g (t (Generators.H1Cotangent.δ P (Generators.self R S) ⟨Extension.Cotangent.mk y, hx⟩))
-  change Generators.H1Cotangent.δ Q (Generators.self R A) ⟨_, _⟩ = _
+  show Generators.H1Cotangent.δ Q (Generators.self R A) ⟨_, _⟩ = _
   simp only [LinearMap.domRestrict_apply, Extension.Cotangent.map_mk,
     Generators.H1Cotangent.δ_eq_δAux]
   exact haux y.val
@@ -684,6 +684,10 @@ private lemma injective_delta_baseChange_of_regular_tensorProduct
   change Module.finrank L (H1Cotangent k L) = Module.finrank T (T ⊗[B] H1Cotangent A B) at hHrank
   omega
 
+set_option maxHeartbeats 1000000 in
+-- The `hcomm` square below elaborates a four-fold base-change composite, which exceeds the
+-- default heartbeat budget.
+set_option backward.isDefEq.respectTransparency false in
 open IsLocalRing in
 private lemma eq_zero_of_mapBaseChange_eq_zero_of_regular_tensorProduct
     (R k A L : Type*) [Field R] [PerfectField R] [Field k] [CommRing A] [Field L]
@@ -723,13 +727,14 @@ private lemma eq_zero_of_mapBaseChange_eq_zero_of_regular_tensorProduct
     (isBaseChange_h1Cotangent_tensorProduct k L A).equiv_tmul 1 x |>.trans (one_smul _ _)
   have hcomm : d.comp e.toLinearMap = f.comp h := by
     ext x
-    change d (e (1 ⊗ₜ[L] x)) = f (h (1 ⊗ₜ[L] x))
+    show d (e (1 ⊗ₜ[L] x)) = f (h (1 ⊗ₜ[L] x))
     simp only [d, e, f, h, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
       AlgebraTensorModule.cancelBaseChange_symm_tmul, LinearEquiv.baseChange_tmul,
       LinearMap.baseChange_tmul]
     rw [heH, h1Cotangent_delta_naturality_square R k A L B]
     generalize H1Cotangent.δ R k L x = y
     induction y with
+    | zero => simp [c]
     | tmul a z => simp [c]
     | add x y hx hy => simpa [f, h, c, tmul_add] using congrArg₂ (· + ·) hx hy
   dsimp only
@@ -740,7 +745,7 @@ private lemma eq_zero_of_mapBaseChange_eq_zero_of_regular_tensorProduct
   obtain ⟨x, hx⟩ := (hex (c.symm v)).mp hw
   have hh : h x = v := by dsimp [h]; rw [hx, c.apply_symm_apply]
   have he : e x = 0 := hd (by
-    change d (e x) = d 0
+    show d (e x) = d 0
     rw [map_zero]
     calc
       d (e x) = f (h x) := DFunLike.congr_fun hcomm x
@@ -769,7 +774,7 @@ private lemma exists_finite_first_root_extension
   have hfin : FiniteDimensional k L := IntermediateField.finiteDimensional_adjoin (by
     rintro _ ⟨a, ha, rfl⟩
     exact IsIntegral.of_pow (Fact.out : p.Prime).pos (hb a ▸ isIntegral_algebraMap))
-  refine ⟨L, hfin, fun x ↦ hle x.property, fun a ha ↦ ?_⟩
+  refine ⟨L, hfin, fun x ↦ hle x.2, fun a ha ↦ ?_⟩
   exact ⟨⟨b a, IntermediateField.subset_adjoin k _ ⟨a, ha, rfl⟩⟩, Subtype.val_injective (hb a)⟩
 
 private lemma isPurelyInseparable_of_first_root_extension
@@ -782,12 +787,14 @@ private lemma isPurelyInseparable_of_first_root_extension
   obtain ⟨a, ha⟩ := h x
   refine ⟨1, a, ?_⟩
   apply Subtype.val_injective
-  change algebraMap k E a = (x : E) ^ (p ^ 1)
+  show algebraMap k E a = (x : E) ^ (p ^ 1)
   simpa only [pow_one] using ha
 
 set_option maxHeartbeats 1500000 in
 -- The proof builds a tower of tensor-product base changes over the residue field of `A ⊗[k] L`,
 -- whose elaboration exceeds the default heartbeat budget.
+set_option synthInstance.maxHeartbeats 100000 in
+set_option backward.isDefEq.respectTransparency false in
 open IsLocalRing in
 private lemma injective_mapBaseChange_of_first_root_baseChange
     (p : ℕ) [Fact p.Prime] (k : Type u) (A : Type v)
@@ -845,6 +852,7 @@ private lemma injective_mapBaseChange_of_first_root_baseChange
           (AlgebraTensorModule.cancelBaseChange A K T T Ω[A⁄R]) (1 ⊗ₜ[K] f x) := by
         intro x
         induction x with
+        | zero => simp [t, fT, f]
         | tmul a z => simp [t, fT, f, cA]
         | add x y hx hy => simpa [tmul_add] using congrArg₂ (· + ·) hx hy
       rw [hcomm, hu, tmul_zero, map_zero]
@@ -1059,7 +1067,7 @@ private lemma h1Cotangent_map_liftBaseChange_injective
       (Algebra.H1Cotangent.map k S (ResidueField S) (ResidueField S)) ∘ₗ i := by
     apply TensorProduct.AlgebraTensorModule.ext
     intro c x
-    change d (a.baseChange (ResidueField S) (c ⊗ₜ x)) =
+    show d (a.baseChange (ResidueField S) (c ⊗ₜ x)) =
       Algebra.H1Cotangent.map k S (ResidueField S) (ResidueField S) (i (c ⊗ₜ x))
     simp only [a, i, d, LinearMap.baseChange_tmul, LinearMap.liftBaseChange_tmul, map_smul]
     congr 1
@@ -1067,7 +1075,7 @@ private lemma h1Cotangent_map_liftBaseChange_injective
       ← Algebra.Extension.H1Cotangent.map_comp_apply]
     rw [Algebra.Extension.H1Cotangent.map_eq]
   apply Function.Injective.of_comp_right (g := a.baseChange (ResidueField S)) _ ha
-  change Function.Injective (d ∘ₗ a.baseChange (ResidueField S))
+  show Function.Injective (d ∘ₗ a.baseChange (ResidueField S))
   rw [hsquare]
   exact hS.comp hi
 
@@ -1119,11 +1127,11 @@ private lemma cotangent_map_injective_of_h1Cotangent_map_injective
   have hsquare (x : Algebra.H1Cotangent R (ResidueField R)) :
       Algebra.Extension.Cotangent.map g (eR x) =
         eS (Algebra.H1Cotangent.map R S (ResidueField R) (ResidueField S) x) := by
-    change (Algebra.Extension.Cotangent.map g)
+    show (Algebra.Extension.Cotangent.map g)
       (Algebra.Extension.H1Cotangent.map P.extendScalars.defaultHom x).val =
         (Algebra.Extension.H1Cotangent.map Q.extendScalars.defaultHom
           (Algebra.H1Cotangent.map R S (ResidueField R) (ResidueField S) x)).val
-    change (Algebra.Extension.H1Cotangent.map g'
+    show (Algebra.Extension.H1Cotangent.map g'
       (Algebra.Extension.H1Cotangent.map P.extendScalars.defaultHom x)).val = _
     simp only [Algebra.H1Cotangent.map, ← Algebra.Extension.H1Cotangent.map_comp_apply]
     rw [Algebra.Extension.H1Cotangent.map_eq]
@@ -1135,12 +1143,12 @@ private lemma cotangent_map_injective_of_h1Cotangent_map_injective
             (ResidueField S) := by
       apply TensorProduct.AlgebraTensorModule.ext
       intro c x
-      change d (eR.toLinearMap.baseChange (ResidueField S) (c ⊗ₜ x)) = _
+      show d (eR.toLinearMap.baseChange (ResidueField S) (c ⊗ₜ x)) = _
       simpa only [d, LinearMap.baseChange_tmul, LinearMap.liftBaseChange_tmul, map_smul,
         LinearMap.comp_apply, LinearEquiv.coe_coe] using congrArg (c • ·) (hsquare x)
     apply Function.Injective.of_comp_right (g := eR.toLinearMap.baseChange (ResidueField S))
       _ (LinearMap.baseChange_surjective _ eR.surjective)
-    change Function.Injective (d ∘ₗ eR.toLinearMap.baseChange (ResidueField S))
+    show Function.Injective (d ∘ₗ eR.toLinearMap.baseChange (ResidueField S))
     rw [heq]
     exact eS.injective.comp hinj
   let f := (residueCotangentEquiv S).toLinearMap ∘ₗ d ∘ₗ
@@ -1150,13 +1158,13 @@ private lemma cotangent_map_injective_of_h1Cotangent_map_injective
       (residueCotangentEquiv R).symm).injective), ?_⟩
   intro x
   let x' : P.ker := ⟨x, by
-    change residue R x = 0
+    show residue R x = 0
     exact (residue_eq_zero_iff (R := R) x).mpr x.property⟩
   have hx : (residueCotangentEquiv R).symm ((maximalIdeal R).toCotangent x) =
       Algebra.Extension.Cotangent.mk x' := by
     apply (residueCotangentEquiv R).injective
     simpa only [LinearEquiv.apply_symm_apply] using (residueCotangentEquiv_mk R x').symm
-  change residueCotangentEquiv S
+  show residueCotangentEquiv S
     (d (((residueCotangentEquiv R).symm.toLinearMap.baseChange (ResidueField S))
       (1 ⊗ₜ (maximalIdeal R).toCotangent x))) = _
   simp only [LinearMap.baseChange_tmul, LinearEquiv.coe_coe, hx, d,
@@ -1243,12 +1251,12 @@ public theorem flat_localization_and_regular_quotient_of_basis_kaehlerDifferenti
   let ψ : P →ₐ[k] F := MvPolynomial.aeval y
   have hψ : F.val.comp ψ = (IsScalarTower.toAlgHom k A (ResidueField A)).comp φ := by
     ext i
-    change algebraMap F (ResidueField A) (MvPolynomial.aeval y (MvPolynomial.X i)) =
+    show algebraMap F (ResidueField A) (MvPolynomial.aeval y (MvPolynomial.X i)) =
       residue A (φ (MvPolynomial.X i))
     simpa only [MvPolynomial.aeval_X] using (hφ i).symm
   have hker : RingHom.ker ψ.toRingHom = q := by
     ext a
-    change ψ a = 0 ↔ φ a ∈ maximalIdeal A
+    show ψ a = 0 ↔ φ a ∈ maximalIdeal A
     rw [← residue_eq_zero_iff]
     have h := DFunLike.congr_fun hψ a
     change algebraMap F (ResidueField A) (ψ a) = residue A (φ a) at h
@@ -1281,7 +1289,7 @@ public theorem flat_localization_and_regular_quotient_of_basis_kaehlerDifferenti
     apply mapBaseChange_residueField_injective_of_linearIndependent k (Fin m) A₀ F
     have hy : ∀ i, algebraMap A₀ F (algebraMap P A₀ (MvPolynomial.X i)) = y i := by
       intro i
-      change g (algebraMap P A₀ (MvPolynomial.X i)) = y i
+      show g (algebraMap P A₀ (MvPolynomial.X i)) = y i
       rw [hg, MvPolynomial.aeval_X]
     convert b.linearIndependent using 1
     funext i

@@ -54,18 +54,18 @@ piece `Y_{n_b}` of the dimension decomposition containing `Y_b`. -/
 theorem deltaDimension_connectedComponentOpens (b : _root_.ConnectedComponents Y)
     (W : irreducibleComponents (Y.connectedComponentOpens b)) :
     deltaDimension C ((Y.connectedComponentOpens b).ι ≫ sY)
-        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents
-          (W : Set (Y.connectedComponentOpens b)) W.property⟩ =
+        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents
+          (W : Set (Y.connectedComponentOpens b)) W.2⟩ =
       componentDeltaDimension C sY hY b := by
   set n := componentDeltaDimension C sY hY b
   set U := Classical.choose hY n
   have hle := connectedComponentOpens_le_dimensionDecomposition C sY hY b
-  have hη : IsGenericPoint W.property.1.genericPoint (W : Set (Y.connectedComponentOpens b)) :=
-    W.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ W.property)
-  have hηgen : W.property.1.genericPoint ∈ genericPoints (Y.connectedComponentOpens b) := by
-    rw [genericPoints, Set.mem_ofPred_eq, hη.def]
-    exact W.property
-  have hgen : Y.homOfLE hle W.property.1.genericPoint ∈ genericPoints U :=
+  have hη : IsGenericPoint W.2.1.genericPoint (W : Set (Y.connectedComponentOpens b)) :=
+    W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ W.2)
+  have hηgen : W.2.1.genericPoint ∈ genericPoints (Y.connectedComponentOpens b) := by
+    rw [genericPoints, Set.mem_setOf_eq, hη.def]
+    exact W.2
+  have hgen : Y.homOfLE hle W.2.1.genericPoint ∈ genericPoints U :=
     (Y.homOfLE hle).isOpenEmbedding.mem_genericPoints hηgen
   have hval := (Classical.choose_spec hY).2 n _ hgen _ isGenericPoint_closure
   rw [deltaDimension_eq_of_isGenericPoint C _ _ _ hη, relativeDimension_comp_isOpenImmersion,
@@ -89,8 +89,7 @@ theorem relativeDimension_le_componentDeltaDimension (y : Y) :
     (n := componentDeltaDimension C sY hY b) (fun W => by
       rw [← deltaDimension_connectedComponentOpens C sY hY b W,
         deltaDimension_eq_of_isGenericPoint C _ _ _
-          (W.property.1.isGenericPoint_genericPoint
-            (isClosed_of_mem_irreducibleComponents _ W.property))])
+          (W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ W.2))])
     ⟨y, mem_connectedComponentOpens_mk y⟩
   rwa [relativeDimension_comp_isOpenImmersion C.dimensionFunction (Y.connectedComponentOpens b).ι
     sY ⟨y, mem_connectedComponentOpens_mk y⟩] at h
@@ -110,8 +109,8 @@ theorem mem_genericPoints_of_relativeDimension_eq_componentDeltaDimension (y : Y
   obtain ⟨W, hW⟩ := isGenericPoint_component_of_relativeDimension_eq C sY
     (Y.connectedComponentOpens b).ι hdim yb hy
   have hgen : yb ∈ genericPoints (Y.connectedComponentOpens b : Scheme.{u}) := by
-    rw [genericPoints, Set.mem_ofPred_eq, hW.def]
-    exact W.property
+    rw [genericPoints, Set.mem_setOf_eq, hW.def]
+    exact W.2
   exact (Y.connectedComponentOpens b).ι.isOpenEmbedding.mem_genericPoints hgen
 
 /-- **The `δ`-dimension of a generic point is that of its connected component.** -/
@@ -140,13 +139,12 @@ theorem exists_mem_genericPoints_mk_eq [LocallyConnectedSpace Y]
     ∃ y ∈ genericPoints Y, _root_.ConnectedComponents.mk y = b := by
   obtain ⟨x, rfl⟩ := _root_.ConnectedComponents.surjective_coe b
   obtain ⟨Z, hxZ⟩ := exists_mem_irreducibleComponents x
-  have hη := Z.property.1.isGenericPoint_genericPoint
-    (isClosed_of_mem_irreducibleComponents _ Z.property)
-  refine ⟨Z.property.1.genericPoint, ?_, ?_⟩
-  · rw [genericPoints, Set.mem_ofPred_eq, hη.def]
-    exact Z.property
+  have hη := Z.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ Z.2)
+  refine ⟨Z.2.1.genericPoint, ?_, ?_⟩
+  · rw [genericPoints, Set.mem_setOf_eq, hη.def]
+    exact Z.2
   · refine (_root_.ConnectedComponents.coe_eq_coe').2 ?_
-    have hconn : _root_.IsPreconnected (closure ({Z.property.1.genericPoint} : Set Y)) :=
+    have hconn : _root_.IsPreconnected (closure ({Z.2.1.genericPoint} : Set Y)) :=
       isIrreducible_singleton.closure.isConnected.2
     rw [← connectedComponent_eq (hconn.subset_connectedComponent (subset_closure rfl)
       (by rwa [hη.def]))]

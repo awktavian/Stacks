@@ -70,20 +70,20 @@ public theorem mem_quasiFiniteLocus_iff {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
     intro x hx
     obtain ⟨U, V, hxV, hVU, hft, hqf⟩ :=
       (quasiFiniteAt_iff_exists_affineOpens f x).mp hx
-    have hgft : LocallyOfFiniteType (f.resLE U.val V.val hVU) :=
+    have hgft : LocallyOfFiniteType (f.resLE U.1 V.1 hVU) :=
       (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFiniteType)).2
         ((RingHom.finiteType_respectsIso.arrow_mk_iso_iff
-          (arrowResLEAppIso f U.val V.val hVU)).mpr hft)
-    have hgopen : IsOpen {z | (f.resLE U.val V.val hVU).QuasiFiniteAt z} :=
-      (f.resLE U.val V.val hVU).isOpen_quasiFiniteAt
-    refine ⟨(fun z : V.val.toScheme ↦ V.val.ι z) ''
-        {z | (f.resLE U.val V.val hVU).QuasiFiniteAt z}, ?_,
-      V.val.is_open'.isOpenEmbedding_subtypeVal.isOpenMap _ hgopen, ?_⟩
+          (arrowResLEAppIso f U.1 V.1 hVU)).mpr hft)
+    have hgopen : IsOpen {z | (f.resLE U.1 V.1 hVU).QuasiFiniteAt z} :=
+      (f.resLE U.1 V.1 hVU).isOpen_quasiFiniteAt
+    refine ⟨(fun z : V.1.toScheme ↦ V.1.ι z) ''
+        {z | (f.resLE U.1 V.1 hVU).QuasiFiniteAt z}, ?_,
+      V.1.2.isOpenEmbedding_subtypeVal.isOpenMap _ hgopen, ?_⟩
     · rintro y ⟨z, hz, rfl⟩
       exact ⟨⟨U, V, z.property, hVU, hft⟩,
-        (resLE_quasiFiniteAt_iff f U.val V.val hVU z).mp hz⟩
-    · exact ⟨⟨x, hxV⟩, (resLE_quasiFiniteAt_iff f U.val V.val hVU _).mpr hx.2, rfl⟩
-  change x ∈ interior {x | quasiFiniteAt f x} ↔
+        (resLE_quasiFiniteAt_iff f U.1 V.1 hVU z).mp hz⟩
+    · exact ⟨⟨x, hxV⟩, (resLE_quasiFiniteAt_iff f U.1 V.1 hVU _).mpr hx.2, rfl⟩
+  show x ∈ interior {x | quasiFiniteAt f x} ↔
     x ∈ {x | quasiFiniteAt f x}
   rw [hopen.interior_eq]
 
@@ -100,19 +100,19 @@ public instance locallyOfFiniteType_quasiFiniteLocus {X S : Scheme.{u}} (f : X �
     (quasiFiniteAt_iff_exists_affineOpens f _).mp hx
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
     (quasiFiniteLocus f).toScheme.isBasis_affineOpens.exists_subset_of_mem_open
-      (show (quasiFiniteLocus f).ι x ∈ V.val from hxV)
-      (((quasiFiniteLocus f).ι ⁻¹ᵁ V.val).is_open')
-  have hgft : LocallyOfFiniteType (f.resLE U.val V.val hVU) :=
+      (show (quasiFiniteLocus f).ι x ∈ V.1 from hxV)
+      (((quasiFiniteLocus f).ι ⁻¹ᵁ V.1).2)
+  have hgft : LocallyOfFiniteType (f.resLE U.1 V.1 hVU) :=
     (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFiniteType)).2
       ((RingHom.finiteType_respectsIso.arrow_mk_iso_iff
-        (arrowResLEAppIso f U.val V.val hVU)).mpr hft)
-  have hWU : W ≤ ((quasiFiniteLocus f).ι ≫ f) ⁻¹ᵁ U.val := fun y hy => hVU (hWV hy)
+        (arrowResLEAppIso f U.1 V.1 hVU)).mpr hft)
+  have hWU : W ≤ ((quasiFiniteLocus f).ι ≫ f) ⁻¹ᵁ U.1 := fun y hy => hVU (hWV hy)
   refine ⟨U, ⟨W, hW⟩, hxW, hWU, ?_⟩
   let _ : IsAffine (↑W) := hW
-  have hjft : LocallyOfFiniteType ((quasiFiniteLocus f).ι.resLE V.val W hWV) :=
-    instLocallyOfFiniteTypeResLE (quasiFiniteLocus f).ι W V.val hWV
+  have hjft : LocallyOfFiniteType ((quasiFiniteLocus f).ι.resLE V.1 W hWV) :=
+    instLocallyOfFiniteTypeResLE (quasiFiniteLocus f).ι W V.1 hWV
   exact (RingHom.finiteType_respectsIso.arrow_mk_iso_iff
-    (arrowResLEAppIso ((quasiFiniteLocus f).ι ≫ f) U.val W hWU)).mp
+    (arrowResLEAppIso ((quasiFiniteLocus f).ι ≫ f) U.1 W hWU)).mp
       (by
         rw [← HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFiniteType),
           ← Scheme.Hom.resLE_comp_resLE (quasiFiniteLocus f).ι hWV f hVU]

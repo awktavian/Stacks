@@ -259,7 +259,7 @@ theorem isHomLift_graphBaseIso_hom_app (g : 𝒳 ⟶ 𝒴) (p : 𝒳 ⟶ 𝒯) (
     (x : 𝒳.val.val.obj) :
     𝒯.val.val.p.IsHomLift (𝟙 (𝒳.val.val.p.obj x))
       ((graphBaseIso B S hS g p q η).hom.app x) := by
-  change 𝒯.val.val.p.IsHomLift (𝟙 (𝒳.val.val.p.obj x)) (η.hom.hom.hom.toNatTrans.app x)
+  show 𝒯.val.val.p.IsHomLift (𝟙 (𝒳.val.val.p.obj x)) (η.hom.hom.hom.toNatTrans.app x)
   exact η.hom.hom.hom.isHomLift' x
 
 /-- **The canonical cone morphism defining the graph**, including the two projection
@@ -349,7 +349,7 @@ def graphIdentitySection (g : 𝒳 ⟶ 𝒴) :
 /-- `AlgebraicGeometry.Stack.graphIdentitySection` is an equivalence on underlying categories. -/
 theorem graphIdentitySection_isEquivalence (g : 𝒳 ⟶ 𝒴) :
     Functor.IsEquivalence (graphIdentitySection B S hS g).hom.hom.toFunctor := by
-  change Functor.IsEquivalence (TwoFibreProductOver.pointOfFunctor 𝒳.val.val.p 𝒴.val.val.p
+  show Functor.IsEquivalence (TwoFibreProductOver.pointOfFunctor 𝒳.val.val.p 𝒴.val.val.p
     𝒴.val.val.p (𝟭 𝒴.val.val.obj) rfl g.hom.hom.toFunctor g.hom.hom.w)
   exact (TwoFibreProductOver.identityGraphEquivalence 𝒳.val.val.p 𝒴.val.val.p
     g.hom.hom.toFunctor g.hom.hom.w).isEquivalence_inverse
@@ -600,12 +600,12 @@ base change nor locality at the target. -/
 theorem relativeProperty_graph_of_comparison (P : MorphismProperty (AlgebraicSpaces B S hS))
     (g : 𝒳 ⟶ 𝒴) (p : 𝒳 ⟶ 𝒯) (q : 𝒴 ⟶ 𝒯) (η : p ≅ g ≫ q)
     (hcmp : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤
         (twoFibreProductAlgebraicStack B S hS (g ≫ q) (𝟙 𝒴 ≫ q)).val.val.obj)
       (_hy : y ⋙ (twoFibreProductAlgebraicStack B S hS (g ≫ q) (𝟙 𝒴 ≫ q)).val.val.p =
         Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom)
           (twoFibreProductAlgebraicStack B S hS g (𝟙 𝒴)).val.val.p
@@ -613,20 +613,20 @@ theorem relativeProperty_graph_of_comparison (P : MorphismProperty (AlgebraicSpa
           (comparison B S hS g (𝟙 𝒴) q).hom.hom.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤
+      (y : BigFppfOver B U.left.1 U.left.2 ⥤
         (twoFibreProductAlgebraicStack B S hS p q).val.val.obj)
       (_hy : y ⋙ (twoFibreProductAlgebraicStack B S hS p q).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
           (twoFibreProductAlgebraicStack B S hS p q).val.val.p y
           (graph B S hS g p q η).hom.hom.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) := by
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
   let : Functor.IsEquivalence (graphIdentitySection B S hS g).hom.hom.toFunctor :=
     graphIdentitySection_isEquivalence B S hS g
   let : Functor.IsEquivalence (graphReindexMap B S hS g p q η).hom.hom.toFunctor :=

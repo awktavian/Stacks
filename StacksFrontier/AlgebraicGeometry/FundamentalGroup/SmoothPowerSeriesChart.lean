@@ -20,7 +20,7 @@ flat morphism `φ : Spec A[[t_1, …, t_d]] ⟶ X` over `α` taking the closed p
 
 ## Main results
 
-* `Stacks.FundamentalGroup.isTranscendentalSeparable_of_bijective_algebraMap` — a trivial field
+* `Stacks.FundamentalGroup.isSeparableExtension_of_bijective_algebraMap` — a trivial field
   extension is separable in the sense of [Stacks, Tag 030O].
 * `Stacks.FundamentalGroup.exists_flat_quasiSection_of_isClosed_asFiber` — a point closed in its
   fibre is the image of a point `z₀` of a flat locally Noetherian `S`-scheme mapping to `X` over
@@ -48,9 +48,9 @@ namespace Stacks.FundamentalGroup
 /-- **A trivial field extension is separable** in the sense of [Stacks, Tag 030O]: if the
 structure map `k ⟶ K` is bijective, every subextension of `K/k` of finite type is separably
 generated. -/
-public theorem isTranscendentalSeparable_of_bijective_algebraMap (k K : Type*) [Field k] [Field K]
+public theorem isSeparableExtension_of_bijective_algebraMap (k K : Type*) [Field k] [Field K]
     [Algebra k K] (h : Function.Bijective (algebraMap k K)) :
-    Algebra.IsTranscendentalSeparable k K := by
+    Algebra.IsSeparableExtension k K := by
   refine ⟨fun K' _ => ?_⟩
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis k K'
   have halg : Algebra.IsAlgebraic k K' := by
@@ -74,8 +74,7 @@ private theorem flat_specMap_algebraMap (R S : Type u) [CommRing R] [CommRing S]
 private theorem isMaximal_of_comap_eq_maximalIdeal {R S : Type*} [CommRing R] [IsLocalRing R]
     [CommRing S] [Algebra R S] [Module.Finite R S] (q : Ideal S) [q.IsPrime]
     (h : q.comap (algebraMap R S) = maximalIdeal R) : q.IsMaximal :=
-  Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := R) q
-    ((show q.under R = maximalIdeal R from h) ▸ maximalIdeal.isMaximal R)
+  Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (R := R) q (h ▸ maximalIdeal.isMaximal R)
 
 /-- **A flat quasi-section through a point closed in its fibre.** Let `f : X ⟶ S` be smooth with
 `S` locally Noetherian and let `z ∈ X` be closed in its fibre. There are a locally Noetherian
@@ -124,10 +123,10 @@ public theorem exists_flat_quasiSection_of_isClosed_asFiber {X S : Scheme.{u}} (
     simp only [RingHom.coe_comp, Function.comp_apply, RingEquiv.toRingHom_eq_coe,
       RingEquiv.coe_toRingHom] at h2
     rw [h1] at h2
-    change Φ (algebraMap S₁ (ResidueFieldAtPrime S₁ q₁) (φ₁ a)) = _
+    show Φ (algebraMap S₁ (ResidueFieldAtPrime S₁ q₁) (φ₁ a)) = _
     rw [IsScalarTower.algebraMap_apply S₁ (S₁ ⧸ q₁) (ResidueFieldAtPrime S₁ q₁)]
     refine h2.trans ?_
-    change ρ (e₀.symm (algebraMap A₀ (ResidueFieldAtPrime A₀ m₀) a)) = _
+    show ρ (e₀.symm (algebraMap A₀ (ResidueFieldAtPrime A₀ m₀) a)) = _
     congr 1
     apply e₀.injective
     rw [RingEquiv.apply_symm_apply]
@@ -160,7 +159,7 @@ public theorem exists_flat_quasiSection_of_isClosed_asFiber {X S : Scheme.{u}} (
     refine ((Scheme.Hom.comp_apply ψ f₁ _).symm.trans
       (congrArg (fun g : Spec (X.residueField z) ⟶ Spec (.of S₁) => g _) hψ)).trans ?_
     refine PrimeSpectrum.ext ?_
-    change (maximalIdeal (X.residueField z)).comap χ = q₁
+    show (maximalIdeal (X.residueField z)).comap χ = q₁
     rw [IsLocalRing.maximalIdeal_eq_bot, ← RingHom.ker_eq_comap_bot, hχker]
   have hDsurj : Function.Surjective
       (@Scheme.descResidueField _ _ _ _ (Scheme.stalkClosedPointTo (ψ ≫ f₁))
@@ -199,7 +198,7 @@ public theorem exists_flat_quasiSection_of_isClosed_asFiber {X S : Scheme.{u}} (
       obtain ⟨a, rfl⟩ := hres.2 x
       exact isAlgebraic_algebraMap a⟩
   have hclosed := isClosed_asFiber_of_isAlgebraic_residueField f₁ z₁ halg
-  have hsep := isTranscendentalSeparable_of_bijective_algebraMap
+  have hsep := isSeparableExtension_of_bijective_algebraMap
     ((Spec (.of S₁)).residueField (f₁ z₁)) (X₁.residueField z₁) hres
   obtain ⟨Z, i, z₀, hi, hiz, het, hfib⟩ :=
     Stacks.AlgebraicGeometry.exists_etale_immersion_with_singleton_fiber f₁ z₁
@@ -210,9 +209,9 @@ public theorem exists_flat_quasiSection_of_isClosed_asFiber {X S : Scheme.{u}} (
   have hα₁s₁ : α₁ s₁ = s := by
     have hcomap : (Spec.map (CommRingCat.ofHom φ₁)) s₁ = IsLocalRing.closedPoint A₀ := by
       refine PrimeSpectrum.ext ?_
-      change q₁.comap φ₁ = maximalIdeal A₀
+      show q₁.comap φ₁ = maximalIdeal A₀
       exact hpq.symm
-    change S.fromSpecStalk s ((Spec.map (CommRingCat.ofHom φ₁)) s₁) = s
+    show S.fromSpecStalk s ((Spec.map (CommRingCat.ofHom φ₁)) s₁) = s
     rw [hcomap]
     exact Scheme.fromSpecStalk_closedPoint
   refine ⟨Z, inferInstance, z₀, i ≫ f₁ ≫ α₁, i ≫ pullback.fst f α₁, ?_, ?_, ?_, ?_, ?_⟩
@@ -230,7 +229,7 @@ public theorem exists_flat_quasiSection_of_isClosed_asFiber {X S : Scheme.{u}} (
     have huA : (Spec.map (CommRingCat.ofHom φ₁)) u = IsLocalRing.closedPoint A₀ := by
       apply (S.fromSpecStalk s).isEmbedding.injective
       rw [Scheme.fromSpecStalk_closedPoint]
-      change ((i ≫ f₁) ≫ α₁) w = s
+      show ((i ≫ f₁) ≫ α₁) w = s
       rwa [Category.assoc]
     have : u.asIdeal.IsPrime := u.isPrime
     have humax : u.asIdeal.IsMaximal :=
@@ -239,7 +238,7 @@ public theorem exists_flat_quasiSection_of_isClosed_asFiber {X S : Scheme.{u}} (
       refine PrimeSpectrum.ext (humax.eq_of_le hmax₁.ne_top ?_)
       exact (PrimeSpectrum.le_iff_specializes u s₁).2 hu
     have hmem : w ∈ {z' : Z | (i ≫ f₁) z' = f₁ z₁} := by
-      change u = f₁ z₁
+      show u = f₁ z₁
       rw [hus, hs₁]
     rw [hfib] at hmem
     exact hmem
@@ -333,7 +332,7 @@ public theorem exists_flat_powerSeries_chart {X S : Scheme.{u}} (f : X ⟶ S) [S
     rw [h1, ← Spec.map_comp_assoc, ← Spec.map_comp_assoc]
     congr 2
     refine CommRingCat.hom_ext (RingHom.ext fun a => ?_)
-    change eAdic (algebraMap A (AdicCompletion I Γ(X'', V)) a) = _
+    show eAdic (algebraMap A (AdicCompletion I Γ(X'', V)) a) = _
     rw [AlgEquiv.commutes, MvPowerSeries.algebraMap_apply, Algebra.algebraMap_self,
       RingHom.id_apply]
     rfl
@@ -344,7 +343,7 @@ public theorem exists_flat_powerSeries_chart {X S : Scheme.{u}} (f : X ⟶ S) [S
     RingHom.ker_isMaximal_of_surjective _
       (IsLocalRing.residue_surjective.comp hsecsurj)
   have hImB : I ≤ mB := fun x hx => by
-    change IsLocalRing.residue A (sectionHom x) = 0
+    show IsLocalRing.residue A (sectionHom x) = 0
     rw [show sectionHom x = 0 from hx, map_zero]
   have : Nontrivial (AdicCompletion I Γ(X'', V)) := eAdic.toEquiv.nontrivial
   have : IsLocalRing (AdicCompletion I Γ(X'', V)) :=
@@ -362,20 +361,20 @@ public theorem exists_flat_powerSeries_chart {X S : Scheme.{u}} (f : X ⟶ S) [S
   let pA'' : Spec A'' := IsLocalRing.closedPoint A''
   have h4 : (Spec.map e₁.hom) pT = pAdic := by
     refine PrimeSpectrum.ext ?_
-    change (maximalIdeal _).comap e₁.hom.hom = _
+    show (maximalIdeal _).comap e₁.hom.hom = _
     exact IsLocalRing.eq_maximalIdeal
       (Ideal.comap_isMaximal_of_surjective _ (ConcreteCategory.bijective_of_isIso e₁.hom).2)
   have h5 : (Spec.map (CommRingCat.ofHom (algebraMap Γ(X'', V) (AdicCompletion I Γ(X'', V)))))
       pAdic = ⟨mB, hmB.isPrime⟩ := by
     refine PrimeSpectrum.ext ?_
-    change (maximalIdeal _).comap (algebraMap Γ(X'', V) (AdicCompletion I Γ(X'', V))) = mB
+    show (maximalIdeal _).comap (algebraMap Γ(X'', V) (AdicCompletion I Γ(X'', V))) = mB
     rw [hmaxAdic]
     exact (hmB.eq_of_le (Ideal.IsPrime.comap _).ne_top Ideal.le_comap_map).symm
   have h6 : hV.fromSpec ⟨mB, hmB.isPrime⟩ = σ pA'' := by
     have hsq6 := IsAffineOpen.SpecMap_appLE_fromSpec σ hV hU hUV
     have hpt : (Spec.map (σ.appLE V ⊤ hUV)) pA = ⟨mB, hmB.isPrime⟩ := by
       refine PrimeSpectrum.ext ?_
-      change (maximalIdeal A).comap (σ.appLE V ⊤ hUV).hom = mB
+      show (maximalIdeal A).comap (σ.appLE V ⊤ hUV).hom = mB
       rw [← hsec]
       ext x
       simp [mB, IsLocalRing.residue_eq_zero_iff]
@@ -384,7 +383,7 @@ public theorem exists_flat_powerSeries_chart {X S : Scheme.{u}} (f : X ⟶ S) [S
       ((congrArg (fun g : Spec Γ(Spec A'', ⊤) ⟶ X'' => g pA) hsq6).trans
         ((Scheme.Hom.comp_apply _ _ pA).trans (congrArg σ hfromc)))
   have hφc : φ pT = z := by
-    change (pullback.fst f α'') (hV.fromSpec ((Spec.map (CommRingCat.ofHom
+    show (pullback.fst f α'') (hV.fromSpec ((Spec.map (CommRingCat.ofHom
       (algebraMap Γ(X'', V) (AdicCompletion I Γ(X'', V))))) ((Spec.map e₁.hom) pT))) = z
     rw [h4, h5, h6]
     exact (Scheme.Hom.comp_apply σ _ pA'').symm.trans

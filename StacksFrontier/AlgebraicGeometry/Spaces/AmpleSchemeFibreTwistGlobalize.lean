@@ -59,7 +59,7 @@ theorem isFlat_stalkPointToOpen :
   holdsOnEveryEtaleChart_yoneda_map B S hS
     AlgebraicGeometry.Flat.isEtaleLocalOnSourceAndTarget (stalkPointToOpen Y W hy)
     (by
-      change Flat (W.fromSpecStalkOfMem y hy)
+      show Flat (W.fromSpecStalkOfMem y hy)
       have h1 : Flat (W.fromSpecStalkOfMem y hy ≫ W.ι) := by
         rw [Scheme.Opens.fromSpecStalkOfMem_ι W y hy]
         exact AlgebraicGeometry.flat_fromSpecStalk _ y
@@ -70,7 +70,7 @@ end
 
 /-- The inverse of `AlgebraicGeometry.Space.modulePullbackCompIsoHomApp`. -/
 def modulePullbackCompIsoInvApp {X Y Z : AlgebraicSpaces B S hS} (k : Z ⟶ Y) (p : Y ⟶ X)
-    (G : Modules.{u, u} B S hS X.obj X.property) :
+    (G : Modules.{u, u} B S hS X.1 X.2) :
     (modulePullback B S hS (k ≫ p)).obj G ⟶
       (modulePullback B S hS k).obj ((modulePullback B S hS p).obj G) :=
   (modulePullbackCompIso B S hS k p).inv.app G
@@ -78,14 +78,13 @@ def modulePullbackCompIsoInvApp {X Y Z : AlgebraicSpaces B S hS} (k : Z ⟶ Y) (
 /-- `AlgebraicGeometry.Space.modulePullbackCompIsoInvApp` followed by
 `AlgebraicGeometry.Space.modulePullbackCompIsoHomApp`, on global sections, is the identity. -/
 theorem modulePullbackCompIsoHomApp_modulePullbackCompIsoInvApp_apply
-    {X Y Z : AlgebraicSpaces B S hS} (k : Z ⟶ Y) (p : Y ⟶
-        X) (G : Modules.{u, u} B S hS X.obj X.property)
+    {X Y Z : AlgebraicSpaces B S hS} (k : Z ⟶ Y) (p : Y ⟶ X) (G : Modules.{u, u} B S hS X.1 X.2)
     (s : spaceModuleSections Z ((modulePullback B S hS (k ≫ p)).obj G)) :
     ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).map
+        (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).map
           (modulePullbackCompIsoHomApp k p G)).hom
       (((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).map
+        (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).map
           (modulePullbackCompIsoInvApp k p G)).hom s) = s := by
   rw [← globalSectionsFunctor_map_comp_apply]
   have e : modulePullbackCompIsoInvApp k p G ≫ modulePullbackCompIsoHomApp k p G = 𝟙 _ :=
@@ -97,28 +96,27 @@ theorem modulePullbackCompIsoHomApp_modulePullbackCompIsoInvApp_apply
 
 /-- The inverse image of a global section along `k : Z' ⟶ Z`, as an element of the module of
 global sections of `k^*𝓜` over `Γ(Z', 𝒪)`. -/
-def sectionPullback {Z Z' : AlgebraicSpaces B S hS} (k : Z' ⟶
-    Z) (M : Modules.{u, u} B S hS Z.obj Z.property)
+def sectionPullback {Z Z' : AlgebraicSpaces B S hS} (k : Z' ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2)
     (σ : spaceModuleSections Z M) : spaceModuleSections Z' ((modulePullback B S hS k).obj M) :=
   (globalSectionsPullbackMap B S hS k M).hom σ
 
 /-- `AlgebraicGeometry.Space.sectionPullback` is additive. -/
 theorem sectionPullback_add {Z Z' : AlgebraicSpaces B S hS} (k : Z' ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.obj Z.property) (σ τ : spaceModuleSections Z M) :
+    (M : Modules.{u, u} B S hS Z.1 Z.2) (σ τ : spaceModuleSections Z M) :
     sectionPullback k M (σ + τ) = sectionPullback k M σ + sectionPullback k M τ :=
   map_add (globalSectionsPullbackMap B S hS k M).hom σ τ
 
 /-- `AlgebraicGeometry.Space.sectionPullback` is semilinear over `Γ(Z, 𝒪) ⟶ Γ(Z', 𝒪)`. -/
 theorem sectionPullback_smul {Z Z' : AlgebraicSpaces B S hS} (k : Z' ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.obj Z.property)
-    (a : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj)
+    (M : Modules.{u, u} B S hS Z.1 Z.2)
+    (a : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj)
     (σ : spaceModuleSections Z M) :
     sectionPullback k M (a • σ) = globalSectionsRingHomSite B S hS k a • sectionPullback k M σ :=
   map_smul (globalSectionsPullbackMap B S hS k M).hom a σ
 
 /-- `AlgebraicGeometry.Space.sectionPullback` as a semilinear map. -/
 def sectionPullbackₛₗ {Z Z' : AlgebraicSpaces B S hS} (k : Z' ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.obj Z.property) :
+    (M : Modules.{u, u} B S hS Z.1 Z.2) :
     spaceModuleSections Z M →ₛₗ[globalSectionsRingHomSite B S hS k]
       spaceModuleSections Z' ((modulePullback B S hS k).obj M) where
   toFun := sectionPullback k M
@@ -128,13 +126,11 @@ def sectionPullbackₛₗ {Z Z' : AlgebraicSpaces B S hS} (k : Z' ⟶ Z)
 /-- The inverse image along `a : Z' ⟶ V` of a combination `Σ rᵢ k^*σᵢ` of sections pulled back
 along `k : V ⟶ X_W` is, read on `(a ≫ k)^*N`, the combination `Σ a^*(rᵢ) (a ≫ k)^*σᵢ`. -/
 theorem modulePullbackCompIsoHomApp_sectionPullback_sum {Z' V XW : AlgebraicSpaces B S hS}
-    (a : Z' ⟶ V) (k : V ⟶
-        XW) (N : Modules.{u, u} B S hS XW.obj XW.property) {ι : Type*} (s : Finset ι)
-    (r : ι →
-        RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O).obj)
+    (a : Z' ⟶ V) (k : V ⟶ XW) (N : Modules.{u, u} B S hS XW.1 XW.2) {ι : Type*} (s : Finset ι)
+    (r : ι → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O).obj)
     (σ : ι → spaceModuleSections XW N) :
     ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Z'.obj Z'.property).O)).map
+        (ringSheaf (smallEtaleRingedSite B S hS Z'.1 Z'.2).O)).map
           (modulePullbackCompIsoHomApp a k N)).hom
         (sectionPullback a ((modulePullback B S hS k).obj N)
           (∑ i ∈ s, r i • sectionPullback k N (σ i))) =
@@ -145,8 +141,8 @@ theorem modulePullbackCompIsoHomApp_sectionPullback_sum {Z' V XW : AlgebraicSpac
     (∑ i ∈ s, r i • sectionPullback k N (σ i)) = _ at h₁
   rw [h₁, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  change ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Z'.obj Z'.property).O)).map
+  show ((globalSectionsFunctor.{u + 1, u, u, u}
+        (ringSheaf (smallEtaleRingedSite B S hS Z'.1 Z'.2).O)).map
           (modulePullbackCompIsoHomApp a k N)).hom
       (sectionPullback a ((modulePullback B S hS k).obj N) (r i • sectionPullback k N (σ i))) = _
   rw [sectionPullback_smul, map_smul]
@@ -158,22 +154,21 @@ combination, with the coefficients restricted to `U`, of their pullbacks along t
 `U ⟶ X_W`. -/
 theorem restrictSectionAlong_sum_sectionPullback {X XW V : AlgebraicSpaces B S hS}
     (k : V ⟶ XW) (pW : XW ⟶ X) (pV : V ⟶ X) (hk : k ≫ pW = pV) (U : BigFppfOver B S hS)
-    (j : yoneda.obj U ⟶ V.obj) (p : yoneda.obj U ⟶ X.obj) (h : j ≫ pV.hom = p)
-    (G : Modules.{u, u} B S hS X.obj X.property) {ι : Type*} (s : Finset ι)
-    (r : ι →
-        RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O).obj)
+    (j : yoneda.obj U ⟶ V.1) (p : yoneda.obj U ⟶ X.1) (h : j ≫ pV.hom = p)
+    (G : Modules.{u, u} B S hS X.1 X.2) {ι : Type*} (s : Finset ι)
+    (r : ι → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O).obj)
     (σ : ι → spaceModuleSections XW ((modulePullback B S hS pW).obj G))
     (h' : ((representedPointHom U j) ≫ k) ≫ pW =
       ObjectProperty.homMk p) :
     restrictSectionAlong pV U j p h G ((spaceModuleSectionsPullbackCongr hk G).hom
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O)).map
             (modulePullbackCompIsoHomApp k pW G)).hom
           (∑ i ∈ s, r i • sectionPullback k ((modulePullback B S hS pW).obj G) (σ i)))) =
       (spaceModuleSectionsPullbackCongr h' G).hom
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS U).obj
-            (representedAlgebraicSpace B S hS U).property).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS U).1
+            (representedAlgebraicSpace B S hS U).2).O)).map
             (modulePullbackCompIsoHomApp
               ((representedPointHom U j) ≫ k) pW G)).hom
           (∑ i ∈ s, globalSectionsRingHomSite B S hS
@@ -183,8 +178,8 @@ theorem restrictSectionAlong_sum_sectionPullback {X XW V : AlgebraicSpaces B S h
   (restrictSectionAlong_modulePullbackCompIsoHomApp k pW pV hk U j p h G _ h').trans
     (congrArg (fun z => (spaceModuleSectionsPullbackCongr h' G).hom
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS U).obj
-            (representedAlgebraicSpace B S hS U).property).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS U).1
+            (representedAlgebraicSpace B S hS U).2).O)).map
             (modulePullbackCompIsoHomApp
               ((representedPointHom U j) ≫ k) pW G)).hom z))
       (modulePullbackCompIsoHomApp_sectionPullback_sum
@@ -195,23 +190,22 @@ theorem restrictSectionAlong_sum_sectionPullback {X XW V : AlgebraicSpaces B S h
 `U ⟶ X_W` replaced by any morphism equal to it. -/
 theorem restrictSectionAlong_sum_sectionPullback_of_eq {X XW V : AlgebraicSpaces B S hS}
     (k : V ⟶ XW) (pW : XW ⟶ X) (pV : V ⟶ X) (hk : k ≫ pW = pV) (U : BigFppfOver B S hS)
-    (j : yoneda.obj U ⟶ V.obj) (p : yoneda.obj U ⟶ X.obj) (h : j ≫ pV.hom = p)
-    (G : Modules.{u, u} B S hS X.obj X.property) {ι : Type*} (s : Finset ι)
-    (r : ι →
-        RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O).obj)
+    (j : yoneda.obj U ⟶ V.1) (p : yoneda.obj U ⟶ X.1) (h : j ≫ pV.hom = p)
+    (G : Modules.{u, u} B S hS X.1 X.2) {ι : Type*} (s : Finset ι)
+    (r : ι → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O).obj)
     (σ : ι → spaceModuleSections XW ((modulePullback B S hS pW).obj G))
     (ρ : representedAlgebraicSpace B S hS U ⟶ XW)
     (hρ : (representedPointHom U j) ≫ k = ρ)
     (h' : ρ ≫ pW = ObjectProperty.homMk p) :
     restrictSectionAlong pV U j p h G ((spaceModuleSectionsPullbackCongr hk G).hom
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O)).map
             (modulePullbackCompIsoHomApp k pW G)).hom
           (∑ i ∈ s, r i • sectionPullback k ((modulePullback B S hS pW).obj G) (σ i)))) =
       (spaceModuleSectionsPullbackCongr h' G).hom
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS U).obj
-            (representedAlgebraicSpace B S hS U).property).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS U).1
+            (representedAlgebraicSpace B S hS U).2).O)).map
             (modulePullbackCompIsoHomApp ρ pW G)).hom
           (∑ i ∈ s, globalSectionsRingHomSite B S hS
               (representedPointHom U j) (r i) •
@@ -223,27 +217,25 @@ theorem restrictSectionAlong_sum_sectionPullback_of_eq {X XW V : AlgebraicSpaces
 same section when the two morphisms `U ⟶ X_W` agree and so do the coefficients on `U`. -/
 theorem restrictSectionAlong_sum_sectionPullback_eq {X XW XV X' : AlgebraicSpaces B S hS}
     (pW : XW ⟶ X) (k : XV ⟶ XW) (pV : XV ⟶ X) (hk : k ≫ pW = pV) (g' : X' ⟶ XW)
-    (U : BigFppfOver B S hS) (jV : yoneda.obj U ⟶ XV.obj) (p : yoneda.obj U ⟶ X.obj)
-    (hjV : jV ≫ pV.hom = p) (p' : yoneda.obj U ⟶ X'.obj) (hp' : p' ≫ (g' ≫ pW).hom = p)
-    (G : Modules.{u, u} B S hS X.obj X.property) {ι : Type*} (s : Finset ι)
+    (U : BigFppfOver B S hS) (jV : yoneda.obj U ⟶ XV.1) (p : yoneda.obj U ⟶ X.1)
+    (hjV : jV ≫ pV.hom = p) (p' : yoneda.obj U ⟶ X'.1) (hp' : p' ≫ (g' ≫ pW).hom = p)
+    (G : Modules.{u, u} B S hS X.1 X.2) {ι : Type*} (s : Finset ι)
     (σ : ι → spaceModuleSections XW ((modulePullback B S hS pW).obj G))
-    (rV : ι →
-        RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS XV.obj XV.property).O).obj)
-    (rX : ι →
-        RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj)
+    (rV : ι → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS XV.1 XV.2).O).obj)
+    (rX : ι → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj)
     (hM : representedPointHom U jV ≫ k = representedPointHom U p' ≫ g')
     (hring : ∀ i ∈ s,
       globalSectionsRingHomSite B S hS (representedPointHom U jV) (rV i) =
         globalSectionsRingHomSite B S hS (representedPointHom U p') (rX i)) :
     restrictSectionAlong pV U jV p hjV G ((spaceModuleSectionsPullbackCongr hk G).hom
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS XV.obj XV.property).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS XV.1 XV.2).O)).map
             (modulePullbackCompIsoHomApp k pW G)).hom
           (∑ i ∈ s, rV i • sectionPullback k ((modulePullback B S hS pW).obj G) (σ i)))) =
       restrictSectionAlong (g' ≫ pW) U p' p hp' G
         ((spaceModuleSectionsPullbackCongr (rfl : g' ≫ pW = g' ≫ pW) G).hom
           (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).map
+            (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).map
               (modulePullbackCompIsoHomApp g' pW G)).hom
             (∑ i ∈ s, rX i • sectionPullback g' ((modulePullback B S hS pW).obj G) (σ i)))) := by
   have hρp : ((representedPointHom U p') ≫ g') ≫ pW =
@@ -256,8 +248,8 @@ theorem restrictSectionAlong_sum_sectionPullback_eq {X XW XV X' : AlgebraicSpace
     G s rX σ _ rfl hρp).symm
   refine congrArg (fun z => (spaceModuleSectionsPullbackCongr hρp G).hom
     (((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS U).obj
-        (representedAlgebraicSpace B S hS U).property).O)).map
+      (ringSheaf (smallEtaleRingedSite B S hS (representedAlgebraicSpace B S hS U).1
+        (representedAlgebraicSpace B S hS U).2).O)).map
         (modulePullbackCompIsoHomApp _ pW G)).hom z)) ?_
   exact Finset.sum_congr rfl fun i hi => by rw [hring i hi]
 
@@ -269,14 +261,14 @@ variable {Y : BigFppfOver B S hS}
   (hy : y ∈ W) (hWaff : IsAffineOpen W)
   {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS Y)
   (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-  (G : Modules.{u, u} B S hS X.obj X.property) (hG : G.IsQuasicoherentOnSite)
+  (G : Modules.{u, u} B S hS X.1 X.2) (hG : G.IsQuasicoherentOnSite)
   {XW : AlgebraicSpaces B S hS} (pW : XW ⟶ X)
   (fW : XW ⟶ representedAlgebraicSpace B S hS (openSiteObject B S hS Y W))
   (hW : IsPullback pW fW f (representedSpaceMap B S hS (openSiteObjectHom B S hS Y W)))
   {X' : AlgebraicSpaces B S hS} (g' : X' ⟶ XW)
   (f' : X' ⟶ representedAlgebraicSpace B S hS (stalkPointObject Y y))
   (hX' : IsPullback g' f' fW (representedSpaceMap B S hS (stalkPointToOpen Y W hy)))
-  (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj) (p' : yoneda.obj U ⟶ X'.obj)
+  (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1) (p' : yoneda.obj U ⟶ X'.1)
   (hp' : p' ≫ (g' ≫ pW).hom = p)
 
 include hy hW hX' in
@@ -293,27 +285,27 @@ theorem exists_restrictSectionAlong_eq_of_coefficients
     (s₁ : spaceModuleSections X'
       ((modulePullback B S hS g').obj ((modulePullback B S hS pW).obj G)))
     (hs₁₀ : ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).map
+        (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).map
           (modulePullbackCompIsoHomApp g' pW G)).hom s₁ = s₀)
     (supp : Finset (spaceModuleSections XW ((modulePullback B S hS pW).obj G)))
     (cT : spaceModuleSections XW ((modulePullback B S hS pW).obj G) →
       RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-        (representedAlgebraicSpace B S hS (stalkPointObject Y y)).obj
-        (representedAlgebraicSpace B S hS (stalkPointObject Y y)).property).O).obj)
+        (representedAlgebraicSpace B S hS (stalkPointObject Y y)).1
+        (representedAlgebraicSpace B S hS (stalkPointObject Y y)).2).O).obj)
     (hs₁ : s₁ = ∑ σ ∈ supp, globalSectionsRingHomSite B S hS f' (cT σ) •
         sectionPullback g' ((modulePullback B S hS pW).obj G) σ)
     (V : ((BigFppfOver.toScheme B S hS).obj Y).Opens) (hVW : V ≤ W) (hyV : y ∈ V)
     (a : spaceModuleSections XW ((modulePullback B S hS pW).obj G) →
       RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-        (representedAlgebraicSpace B S hS (openSiteObject B S hS Y V)).obj
-        (representedAlgebraicSpace B S hS (openSiteObject B S hS Y V)).property).O).obj)
+        (representedAlgebraicSpace B S hS (openSiteObject B S hS Y V)).1
+        (representedAlgebraicSpace B S hS (openSiteObject B S hS Y V)).2).O).obj)
     (ha : ∀ σ ∈ supp, globalSectionsRingHomSite B S hS
       (representedSpaceMap B S hS (stalkPointToOpen Y V hyV)) (a σ) = cT σ) :
     ∀ ⦃XV : AlgebraicSpaces B S hS⦄ (pV : XV ⟶ X)
       (fV : XV ⟶ representedAlgebraicSpace B S hS (openSiteObject B S hS Y V)),
       IsPullback pV fV f
         (ObjectProperty.homMk (yoneda.map (openSiteObjectHom B S hS Y V))) →
-      ∀ (jV : yoneda.obj U ⟶ XV.obj) (h : jV ≫ pV.hom = p),
+      ∀ (jV : yoneda.obj U ⟶ XV.1) (h : jV ≫ pV.hom = p),
         ∃ s : spaceModuleSections XV ((modulePullback B S hS pV).obj G),
           restrictSectionAlong pV U jV p h G s = t := by
   intro XV pV fV hsqV jV hjV
@@ -381,10 +373,10 @@ theorem exists_restrictSectionAlong_eq_of_coefficients
     exact congrArg (fun z => globalSectionsRingHomSite B S hS (representedPointHom U p')
       (globalSectionsRingHomSite B S hS f' z)) hc'.symm
   obtain ⟨rV, hrV⟩ : ∃ rV : spaceModuleSections XW ((modulePullback B S hS pW).obj G) →
-      RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS XV.obj XV.property).O).obj,
+      RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS XV.1 XV.2).O).obj,
       ∀ σ, rV σ = globalSectionsRingHomSite B S hS fV (a σ) := ⟨_, fun _ => rfl⟩
   obtain ⟨rX, hrX⟩ : ∃ rX : spaceModuleSections XW ((modulePullback B S hS pW).obj G) →
-      RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj,
+      RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj,
       ∀ σ, rX σ = globalSectionsRingHomSite B S hS f' (cT σ) := ⟨_, fun _ => rfl⟩
   obtain ⟨σf, hσf⟩ : ∃ σf : spaceModuleSections XW ((modulePullback B S hS pW).obj G) →
       spaceModuleSections XW ((modulePullback B S hS pW).obj G), ∀ σ, σf σ = σ :=
@@ -401,12 +393,12 @@ theorem exists_restrictSectionAlong_eq_of_coefficients
     exact Finset.sum_congr rfl fun σ _ => by rw [hrX, hσf]
   refine ⟨(spaceModuleSectionsPullbackCongr hk G).hom
     (((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS XV.obj XV.property).O)).map
+      (ringSheaf (smallEtaleRingedSite B S hS XV.1 XV.2).O)).map
         (modulePullbackCompIsoHomApp k pW G)).hom
       (∑ σ ∈ supp, rV σ • sectionPullback k ((modulePullback B S hS pW).obj G) (σf σ))), ?_⟩
   have e0 : s₀ = (spaceModuleSectionsPullbackCongr (rfl : g' ≫ pW = g' ≫ pW) G).hom
       (((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).map
+        (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).map
           (modulePullbackCompIsoHomApp g' pW G)).hom s₁) :=
     ((spaceModuleSectionsPullbackCongr_rfl_apply _ G _).trans hs₁₀).symm
   refine Eq.trans ?_ hs₀
@@ -414,7 +406,7 @@ theorem exists_restrictSectionAlong_eq_of_coefficients
   refine Eq.trans ?_ (congrArg (fun z => restrictSectionAlong (g' ≫ pW) U p' p hp' G
     ((spaceModuleSectionsPullbackCongr (rfl : g' ≫ pW = g' ≫ pW) G).hom
       (((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).map
+        (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).map
           (modulePullbackCompIsoHomApp g' pW G)).hom z))) hs₁').symm
   exact restrictSectionAlong_sum_sectionPullback_eq pW k pV hk g' U jV p hjV p' hp' G supp
     σf rV rX hM2 hring'
@@ -435,7 +427,7 @@ theorem exists_open_restrictSectionAlong_eq_of_stalkBaseChange
         (fV : XV ⟶ representedAlgebraicSpace B S hS (openSiteObject B S hS Y W')),
         IsPullback pV fV f
           (ObjectProperty.homMk (yoneda.map (openSiteObjectHom B S hS Y W'))) →
-        ∀ (jV : yoneda.obj U ⟶ XV.obj) (h : jV ≫ pV.hom = p),
+        ∀ (jV : yoneda.obj U ⟶ XV.1) (h : jV ≫ pV.hom = p),
           ∃ s : spaceModuleSections XV ((modulePullback B S hS pV).obj G),
             restrictSectionAlong pV U jV p h G s = t := by
   have : IsAffine (chartScheme (idEtaleChart B S hS (openSiteObject B S hS Y W))) := hWaff
@@ -452,16 +444,16 @@ theorem exists_open_restrictSectionAlong_eq_of_stalkBaseChange
   have hfWqs : IsQuasiSeparated B S hS fW.hom :=
     (isQuasiSeparated_isStableUnderBaseChange B S hS).of_isPullback hW hfqs
   let s₁ := ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).map
+      (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).map
         (modulePullbackCompIsoInvApp g' pW G)).hom s₀
   have hspan := mem_span_baseScalars_range_pullbackSection hX' ((modulePullback B S hS pW).obj G)
     (idEtaleChart B S hS (openSiteObject B S hS Y W)) (idEtaleChart B S hS (stalkPointObject Y y))
     (isFlat_stalkPointToOpen Y W hy) hfWqc hfWqs s₁
   let instT : Module (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
-      (representedAlgebraicSpace B S hS (stalkPointObject Y y)).obj
-      (representedAlgebraicSpace B S hS (stalkPointObject Y y)).property).O).obj)
+      (representedAlgebraicSpace B S hS (stalkPointObject Y y)).1
+      (representedAlgebraicSpace B S hS (stalkPointObject Y y)).2).O).obj)
       ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)).obj
+        (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).obj
           ((modulePullback B S hS g').obj ((modulePullback B S hS pW).obj G))) :=
     Module.compHom _ (globalSectionsRingHomSite B S hS f')
   obtain ⟨c, hc⟩ := (Finsupp.mem_span_range_iff_exists_finsupp).1 hspan

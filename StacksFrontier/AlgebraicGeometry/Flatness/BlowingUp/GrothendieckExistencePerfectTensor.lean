@@ -48,10 +48,6 @@ tags of the section use.
 * [Stacks Project, Tag 0A1H](https://stacks.math.columbia.edu/tag/0A1H)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -89,11 +85,11 @@ theorem distTriang_comp_piMap_of_iso {Y Y' : ℕ → D} [HasProduct Y] [HasProdu
   have he := piMap_familyDifference (Y := Y) (Y' := Y') (t := t) (t' := t')
     (fun n => (f n).hom) hf
   refine isomorphic_distinguished _ hT _ (Triangle.isoMk _ _ (Iso.refl _) e.symm e.symm ?_ ?_ ?_)
-  · change (p ≫ e.hom) ≫ e.inv = 𝟙 _ ≫ p
+  · show (p ≫ e.hom) ≫ e.inv = 𝟙 _ ≫ p
     rw [Category.assoc, Iso.hom_inv_id, Category.comp_id, Category.id_comp]
-  · change familyDifference _ _ ≫ e.inv = e.inv ≫ familyDifference _ _
+  · show familyDifference _ _ ≫ e.inv = e.inv ≫ familyDifference _ _
     rw [Iso.comp_inv_eq, Category.assoc, ← he, Iso.inv_hom_id_assoc]
-  · change (e.inv ≫ δ) ≫ (𝟙 K)⟦(1 : ℤ)⟧' = e.inv ≫ δ
+  · show (e.inv ≫ δ) ≫ (𝟙 K)⟦(1 : ℤ)⟧' = e.inv ≫ δ
     rw [CategoryTheory.Functor.map_id, Category.comp_id]
 
 end Transport
@@ -187,7 +183,7 @@ theorem DerivedLimitQCoh.isPerfect_and_isIso_baseChange_of (d : S.DerivedLimitQC
   refine Eq.symm ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
     (Limits.Pi.map_π (fun n => (S.levelTensorRestrictionIso n E hE).hom) n)).trans
     ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ?_))))
-  exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) (Limits.Pi.lift_comp_π _ n))
+  exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) (Limits.Pi.lift_π _ n))
 
 attribute [local instance 10000] HasDerivedCategory.standard in
 /-- **The formation of the level objects commutes with base change**: for perfect `E`, the
@@ -259,7 +255,18 @@ theorem levelRestrictionMap_naturality (n : ℕ) {E E' : DerivedCategory S.X.lef
       S.levelRestrictionMap n E ≫
         (ModuleCat.restrictScalars (S.limitProjection n)).mapDerivedCategory.map
           (S.levelTensorMap n u) := by
-  have h₁ := ((derivedTensorProductFunctor S.X.left.toRingedSpace.sheaf).map
+  have h₁ : ((derivedTensorProductFunctor S.X.left.toRingedSpace.sheaf).obj
+        (S.derivedPushforwardSystemOfModel.obj ⟨n⟩)).map u ≫
+      ((derivedTensorProductFunctor S.X.left.toRingedSpace.sheaf).map
+        ((closedImmersionDerivedPushforwardSingleIso (S.closedImmersion n)).hom.app
+          (S.F n))).app E' =
+      ((derivedTensorProductFunctor S.X.left.toRingedSpace.sheaf).map
+        ((closedImmersionDerivedPushforwardSingleIso (S.closedImmersion n)).hom.app
+          (S.F n))).app E ≫
+      ((derivedTensorProductFunctor S.X.left.toRingedSpace.sheaf).obj
+        ((derivedPushforward (S.closedImmersion n).toLRSHom.toShHom).obj
+          (S.levelSheafStandard n))).map u :=
+    ((derivedTensorProductFunctor S.X.left.toRingedSpace.sheaf).map
       ((closedImmersionDerivedPushforwardSingleIso (S.closedImmersion n)).hom.app
         (S.F n))).naturality u
   have h₂ := Stacks.Cohomology.DerivedProjectionFormula.projectionFormulaMap_natural_right

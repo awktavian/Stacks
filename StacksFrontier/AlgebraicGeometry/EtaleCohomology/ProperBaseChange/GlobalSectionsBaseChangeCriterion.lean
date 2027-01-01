@@ -54,13 +54,9 @@ namespace Stacks.EtaleCohomology
 restriction along base change, and base change carries the terminal object of `X_étale` to a
 terminal object of `Y_étale`. -/
 def etaleAbelianDirectImageGammaIso {X Y : Scheme.{u}} (i : Y ⟶ X) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleAbelianDirectImage.{u, v} i ⋙
         Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ≅
       Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   Functor.isoWhiskerLeft _ (Sheaf.ΓNatIsoSheafSections X.smallEtaleTopology
       AddCommGrpCat.{max (u + 1) v} (terminalIsTerminal (C := X.Etale))) ≪≫
     (Sheaf.ΓNatIsoSheafSections Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}
@@ -70,8 +66,6 @@ def etaleAbelianDirectImageGammaIso {X Y : Scheme.{u}} (i : Y ⟶ X) :
 direct image along `i : Y ⟶ X` is bijective on global sections over `X`. -/
 theorem isIso_Γ_map_directImage_map_iff {X Y : Scheme.{u}} (i : Y ⟶ X)
     {F G : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (φ : F ⟶ G) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     IsIso ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).map
         ((etaleAbelianDirectImage.{u, v} i).map φ)) ↔
       IsIso ((Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).map φ) :=
@@ -86,10 +80,6 @@ variable {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (
 direct images. -/
 theorem unit_comp_directImage_map_etaleAbelianBaseChange
     (K : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     (etaleAbelianInverseImageDirectImageAdj.{u, v} g).unit.app
           ((etaleAbelianDirectImage.{u, v} f).obj K) ≫
         (etaleAbelianDirectImage.{u, v} g).map
@@ -98,12 +88,7 @@ theorem unit_comp_directImage_map_etaleAbelianBaseChange
           ((etaleAbelianInverseImageDirectImageAdj.{u, v} g').unit.app K) ≫
         ((etaleAbelianDirectImageCompIso'.{u, v} g' f (g' ≫ f) rfl).hom ≫
           (etaleAbelianDirectImageCompIso'.{u, v} f' g (g' ≫ f) hyp).inv).app
-            ((etaleAbelianInverseImage.{u, v} g').obj K) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-  by
+            ((etaleAbelianInverseImage.{u, v} g').obj K) := by
   rw [etaleAbelianBaseChange_eq_mateEquiv_symm_directImageCompIso.{u, v} f g g' f' hyp
     (g' ≫ f) rfl hyp]
   exact (unit_mateEquiv_symm (etaleAbelianInverseImageDirectImageAdj.{u, v} g')
@@ -116,26 +101,13 @@ global sections — then the base change map `g^{-1} f_* K ⟶ f'_* (g')^{-1} K`
 global sections over `Y'`. -/
 theorem isIso_Γ_map_etaleAbelianBaseChange_app
     (K : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
-    (hg : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-      IsIso ((Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).map
-        ((etaleAbelianInverseImageDirectImageAdj.{u, v} g).unit.app
-          ((etaleAbelianDirectImage.{u, v} f).obj K))))
-    (hg' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-      IsIso ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).map
-        ((etaleAbelianInverseImageDirectImageAdj.{u, v} g').unit.app K))) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+    (hg : IsIso ((Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).map
+      ((etaleAbelianInverseImageDirectImageAdj.{u, v} g).unit.app
+        ((etaleAbelianDirectImage.{u, v} f).obj K))))
+    (hg' : IsIso ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).map
+      ((etaleAbelianInverseImageDirectImageAdj.{u, v} g').unit.app K))) :
     IsIso ((Sheaf.Γ Y'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).map
-      ((etaleAbelianBaseChange.{u, v} f g g' f' hyp).app K)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
-  by
+      ((etaleAbelianBaseChange.{u, v} f g g' f' hyp).app K)) := by
   rw [← isIso_Γ_map_directImage_map_iff.{u, v} g]
   have h₁ : IsIso ((Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).map
       ((etaleAbelianDirectImage.{u, v} f).map

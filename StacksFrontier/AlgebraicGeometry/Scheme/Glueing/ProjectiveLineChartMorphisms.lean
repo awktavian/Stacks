@@ -236,24 +236,24 @@ theorem preimage_range_projectiveLineXChart (hq : X ∣ q) :
       have e : (projectiveLineXChart R).base w = (projectiveLineYChart R).base
           ((Spec.map (CommRingCat.ofHom (eval₂RingHom (C.comp f) q))).base y) := by
         rw [hw]
-        change (projectiveLineYChart S ≫ projectiveLineHom f p q h).base y = _
+        show (projectiveLineYChart S ≫ projectiveLineHom f p q h).base y = _
         rw [projectiveLineYChart_comp_projectiveLineHom]
         rfl
       obtain ⟨v, -, hv⟩ := (projectiveLineXChart_base_eq_projectiveLineYChart_base_iff R _ _).1 e
       refine absurd ?_ ((mem_range_projectiveLineOverlapYInclusion_iff R _).1 ⟨v, hv⟩)
-      change eval₂RingHom (C.comp f) q X ∈ y.asIdeal
+      show eval₂RingHom (C.comp f) q X ∈ y.asIdeal
       obtain ⟨r, rfl⟩ := hq
       rw [coe_eval₂RingHom, eval₂_X]
       exact y.asIdeal.mul_mem_right _ hy
     · obtain ⟨w, hw⟩ := (mem_range_projectiveLineOverlapYInclusion_iff S y).2 hy
       refine ⟨(projectiveLinePuncturedChart S).base w, ?_⟩
       rw [← hw]
-      change (projectiveLinePuncturedChart S ≫ projectiveLineXChart S).base w =
+      show (projectiveLinePuncturedChart S ≫ projectiveLineXChart S).base w =
         (projectiveLineOverlapYInclusion S ≫ projectiveLineYChart S).base w
       rw [(isPullback_projectiveLineCharts S).w]
   · rintro _ ⟨y, rfl⟩
     refine ⟨(Spec.map (CommRingCat.ofHom (eval₂RingHom (C.comp f) p))).base y, ?_⟩
-    change _ = (projectiveLineXChart S ≫ projectiveLineHom f p q h).base y
+    show _ = (projectiveLineXChart S ≫ projectiveLineHom f p q h).base y
     rw [projectiveLineXChart_comp_projectiveLineHom]
     rfl
 
@@ -271,24 +271,24 @@ theorem preimage_range_projectiveLineYChart (hp : X ∣ p) :
           ((Spec.map (CommRingCat.ofHom (eval₂RingHom (C.comp f) p))).base y) =
             (projectiveLineYChart R).base w := by
         rw [hw]
-        change _ = (projectiveLineXChart S ≫ projectiveLineHom f p q h).base y
+        show _ = (projectiveLineXChart S ≫ projectiveLineHom f p q h).base y
         rw [projectiveLineXChart_comp_projectiveLineHom]
         rfl
       obtain ⟨v, hv, -⟩ := (projectiveLineXChart_base_eq_projectiveLineYChart_base_iff R _ _).1 e
       refine absurd ?_ ((mem_range_projectiveLinePuncturedChart_iff R _).1 ⟨v, hv⟩)
-      change eval₂RingHom (C.comp f) p X ∈ y.asIdeal
+      show eval₂RingHom (C.comp f) p X ∈ y.asIdeal
       obtain ⟨r, rfl⟩ := hp
       rw [coe_eval₂RingHom, eval₂_X]
       exact y.asIdeal.mul_mem_right _ hy
     · obtain ⟨w, hw⟩ := (mem_range_projectiveLinePuncturedChart_iff S y).2 hy
       refine ⟨(projectiveLineOverlapYInclusion S).base w, ?_⟩
       rw [← hw]
-      change (projectiveLineOverlapYInclusion S ≫ projectiveLineYChart S).base w =
+      show (projectiveLineOverlapYInclusion S ≫ projectiveLineYChart S).base w =
         (projectiveLinePuncturedChart S ≫ projectiveLineXChart S).base w
       rw [(isPullback_projectiveLineCharts S).w]
   · rintro _ ⟨y, rfl⟩
     refine ⟨(Spec.map (CommRingCat.ofHom (eval₂RingHom (C.comp f) q))).base y, ?_⟩
-    change _ = (projectiveLineYChart S ≫ projectiveLineHom f p q h).base y
+    show _ = (projectiveLineYChart S ≫ projectiveLineHom f p q h).base y
     rw [projectiveLineYChart_comp_projectiveLineHom]
     rfl
 

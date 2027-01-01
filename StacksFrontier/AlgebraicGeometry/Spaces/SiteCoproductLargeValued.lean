@@ -189,7 +189,7 @@ def isColimitCofanOfIsColimitToScheme : IsColimit (Cofan.mk V j) := by
   have hleft : IsColimit (Cofan.mk V.left fun i => (j i).left) := by
     apply isColimitOfReflects B.inclusion
     exact (Cofan.isColimitMapCoconeEquiv B.inclusion (fun i => (X i).left)
-      (Cofan.mk V.left fun i => (j i).left)).invFun hj
+      (Cofan.mk V.left fun i => (j i).left)).2 hj
   exact isColimitOfReflects (Over.forget (B.obj hS))
     ((Cofan.isColimitMapCoconeEquiv (Over.forget (B.obj hS)) X (Cofan.mk V j)).symm hleft)
 
@@ -227,11 +227,11 @@ theorem exists_isColimitUliftYoneda_of_size_le {ι : Type u} (X : ι → BigFppf
   let j : ∀ i, X i ⟶ V := fun i =>
     Over.homMk (B.inclusion.preimage (X := (X i).left) (Y := B.obj hcon) (Sigma.ι Y i)) (by
       apply B.inclusion.map_injective
-      change B.inclusion.map (B.inclusion.preimage (X := (X i).left) (Y := B.obj hcon)
+      show B.inclusion.map (B.inclusion.preimage (X := (X i).left) (Y := B.obj hcon)
           (Sigma.ι Y i) ≫ B.inclusion.preimage (X := B.obj hcon) (Y := B.obj hS)
           (Sigma.desc fun k => B.inclusion.map (X k).hom)) = _
       rw [Functor.map_comp, B.inclusion.map_preimage, B.inclusion.map_preimage]
-      exact Sigma.ι_comp_desc _ i)
+      exact Sigma.ι_desc _ i)
   have hmap : ∀ i, (toScheme B S hS).map (j i) = Sigma.ι Y i := fun i =>
     B.inclusion.map_preimage _
   have hj : IsColimit (Cofan.mk ((toScheme B S hS).obj V)
@@ -300,7 +300,7 @@ theorem exists_surjective_etale_sigma_of_etaleCover {ι : Type u} (X : ι → Bi
     have : IsZariskiLocalAtSource (@Etale.{u}) :=
       HasRingHomProperty.instIsZariskiLocalAtSource (P := @Etale.{u}) (Q := RingHom.Etale)
     refine IsZariskiLocalAtSource.of_openCover 𝒰 fun i => ?_
-    change Etale ((toScheme B S hS).map (j i) ≫ _)
+    show Etale ((toScheme B S hS).map (j i) ≫ _)
     rw [hfac i]
     exact hg i
 
@@ -348,14 +348,14 @@ theorem exists_affineOpens_surjective_etale_sigma (T : BigFppfOver B S hS) :
       Nonempty (IsColimit (Cofan.mk ((BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.obj V)
         fun i => (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.map (j i))) := by
   set W : Scheme.{u} := (toScheme B S hS).obj T
-  let hU (i : W.affineOpens) : B.Contains (i.val : Scheme.{u}) :=
-    Scheme.size_lt_of_isOpenImmersion i.val.ι T.left.property
+  let hU (i : W.affineOpens) : B.Contains (i.1 : Scheme.{u}) :=
+    Scheme.size_lt_of_isOpenImmersion i.1.ι T.left.property
   let f (i : W.affineOpens) : B.obj (hU i) ⟶ T.left :=
     B.inclusion.preimage
-      (show B.inclusion.obj (B.obj (hU i)) ⟶ B.inclusion.obj T.left from i.val.ι)
+      (show B.inclusion.obj (B.obj (hU i)) ⟶ B.inclusion.obj T.left from i.1.ι)
   let X (i : W.affineOpens) : BigFppfOver B S hS := Over.mk (f i ≫ T.hom)
   let g (i : W.affineOpens) : X i ⟶ T := Over.homMk (f i) (by simp [X])
-  have hfmap (i : W.affineOpens) : (toScheme B S hS).map (g i) = i.val.ι :=
+  have hfmap (i : W.affineOpens) : (toScheme B S hS).map (g i) = i.1.ι :=
     B.inclusion.map_preimage _
   have hgopen (i : W.affineOpens) : IsOpenImmersion ((toScheme B S hS).map (g i)) := by
     rw [hfmap i]
@@ -370,9 +370,9 @@ theorem exists_affineOpens_surjective_etale_sigma (T : BigFppfOver B S hS) :
     rfl
   obtain ⟨V, j, q, -, hqsurj, hqetale, hsite, hsheaf⟩ :=
     exists_surjective_etale_sigma_of_openCover B S hS X T g hgopen hgcov T.left.property
-      (Scheme.mk_affineOpens_le_size W) fun i => Scheme.size_coe_opens_le W i.val
-  exact ⟨W.affineOpens, X, V, j, q, fun i => i.property, Scheme.mk_affineOpens_le_size W,
-    fun i => Scheme.size_coe_opens_le W i.val, hqsurj, hqetale, hsite, hsheaf⟩
+      (Scheme.mk_affineOpens_le_size W) fun i => Scheme.size_coe_opens_le W i.1
+  exact ⟨W.affineOpens, X, V, j, q, fun i => i.2, Scheme.mk_affineOpens_le_size W,
+    fun i => Scheme.size_coe_opens_le W i.1, hqsurj, hqetale, hsite, hsheaf⟩
 
 end BigFppfOver
 

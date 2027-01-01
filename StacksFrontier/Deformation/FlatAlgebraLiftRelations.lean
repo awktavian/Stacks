@@ -179,10 +179,11 @@ theorem mulMap_injective [Module.Flat Λ R] (𝔫 : Ideal Λ) :
 /-- The multiplication map lands in `𝔫 R`. -/
 theorem mulMap_mem_map (𝔫 : Ideal Λ) (w : 𝔫 ⊗[Λ] R) :
     mulMap 𝔫 w ∈ 𝔫.map (algebraMap Λ R) := by
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp
   | tmul a r =>
       rw [mulMap_tmul, Algebra.smul_def]
-      exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ a.property)
+      exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ a.2)
   | add u v hu hv => rw [map_add]; exact Ideal.add_mem _ hu hv
 
 /-- Multiplication `𝔫 ⊗ R → R` commutes with the quotient map `R → R ⧸ 𝔞`. -/
@@ -190,7 +191,8 @@ private theorem lid_rTensor_lTensor_eq_mulMap (𝔫 : Ideal Λ) (𝔞 : Ideal R)
     TensorProduct.lid Λ (R ⧸ 𝔞) ((𝔫.subtype.rTensor (R ⧸ 𝔞))
       ((Ideal.Quotient.mkₐ Λ 𝔞).toLinearMap.lTensor 𝔫 w)) =
       (Ideal.Quotient.mkₐ Λ 𝔞).toLinearMap (mulMap 𝔫 w) := by
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp
   | tmul a r => simp
   | add u v hu hv => simp only [map_add, hu, hv]
 
@@ -210,17 +212,18 @@ theorem mem_range_mulMap_of_mem_mul (𝔫 : Ideal Λ) (𝔞 : Ideal R) {x : R}
         rintro c _ ⟨w, ⟨u, rfl⟩, rfl⟩
         -- multiplication by `c` on `𝔞` is `Λ`-linear
         let μ : (𝔞.restrictScalars Λ) →ₗ[Λ] (𝔞.restrictScalars Λ) :=
-          { toFun := fun a => ⟨c * a, 𝔞.mul_mem_left c a.property⟩
+          { toFun := fun a => ⟨c * a, 𝔞.mul_mem_left c a.2⟩
             map_add' := fun a b => Subtype.ext (mul_add _ _ _)
             map_smul' := fun t a => Subtype.ext (by
-              change c * (t • (a : R)) = t • (c * a)
+              show c * (t • (a : R)) = t • (c * a)
               rw [Algebra.smul_def, Algebra.smul_def]; ring) }
         refine ⟨((𝔞.restrictScalars Λ).subtype.lTensor 𝔫) ((μ.lTensor 𝔫) u),
           ⟨(μ.lTensor 𝔫) u, rfl⟩, ?_⟩
-        · induction u using TensorProduct.inductionOn with
+        · induction u using TensorProduct.induction_on with
+          | zero => simp
           | tmul a b =>
               simp only [LinearMap.lTensor_tmul, mulMap_tmul, smul_eq_mul]
-              change (a : Λ) • (c * (b : R)) = c * ((a : Λ) • (b : R))
+              show (a : Λ) • (c * (b : R)) = c * ((a : Λ) • (b : R))
               rw [Algebra.smul_def, Algebra.smul_def]; ring
           | add u v hu hv =>
               simp only [map_add, smul_eq_mul, mul_add] at hu hv ⊢
@@ -284,7 +287,8 @@ theorem flat_quotient_of_inf_le_mul [Module.Flat Λ R] (𝔫 : Ideal Λ)
 /-- Multiplying the right factor by `c` multiplies the product by `c`. -/
 theorem mulMap_lTensor_mulLeft (𝔠 : Ideal Λ) (c : R) (w : 𝔠 ⊗[Λ] R) :
     mulMap 𝔠 ((LinearMap.mulLeft Λ c).lTensor 𝔠 w) = c • mulMap 𝔠 w := by
-  induction w using TensorProduct.inductionOn with
+  induction w using TensorProduct.induction_on with
+  | zero => simp
   | tmul a r =>
       simp only [LinearMap.lTensor_tmul, mulMap_tmul, smul_eq_mul, LinearMap.mulLeft_apply]
       rw [Algebra.smul_def, Algebra.smul_def]; ring
@@ -293,11 +297,12 @@ theorem mulMap_lTensor_mulLeft (𝔠 : Ideal Λ) (c : R) (w : 𝔠 ⊗[Λ] R) :
 /-- The image of `𝔠 ⊗ 𝔞` lies in `𝔠R · 𝔞`. -/
 theorem mulMap_lTensor_mem_mul (𝔠 : Ideal Λ) (𝔞 : Ideal R) (u : 𝔠 ⊗[Λ] 𝔞.restrictScalars Λ) :
     mulMap 𝔠 ((𝔞.restrictScalars Λ).subtype.lTensor 𝔠 u) ∈ 𝔠.map (algebraMap Λ R) * 𝔞 := by
-  induction u using TensorProduct.inductionOn with
+  induction u using TensorProduct.induction_on with
+  | zero => simp
   | tmul a r =>
       simp only [LinearMap.lTensor_tmul, Submodule.subtype_apply, mulMap_tmul]
       rw [Algebra.smul_def]
-      exact Ideal.mul_mem_mul (Ideal.mem_map_of_mem _ a.property) r.property
+      exact Ideal.mul_mem_mul (Ideal.mem_map_of_mem _ a.2) r.2
   | add u v hu hv => rw [map_add, map_add]; exact Ideal.add_mem _ hu hv
 
 /-- **A flat quotient meets an extended ideal in the product.** If `R ⧸ 𝔞` is flat over `Λ`,
@@ -511,7 +516,7 @@ theorem exists_isSolution_succ [IsNoetherianRing R] {k : ℕ} (hk : 1 ≤ k)
     have h𝔭 : 𝔭 ≤ 𝔠.radical := fun g hg => by
       obtain ⟨e, he⟩ := hT F G hsol g hg
       refine ⟨e, ?_⟩
-      change g ^ e • v ∈ solvable 𝔦 fh rh k
+      show g ^ e • v ∈ solvable 𝔦 fh rh k
       rw [hvdef]
       exact he
     obtain ⟨t, ht⟩ := Ideal.exists_pow_le_of_le_radical_of_fg h𝔭 (IsNoetherian.noetherian 𝔭)
@@ -752,7 +757,7 @@ theorem exists_isSolution_one_of_approx
   refine ⟨fun i => fh i + a i, fun j i => rh j i + c j i,
     ⟨fun i => by simpa using ha i, fun j i => by simpa using hc j i, fun j => ?_⟩, fun j => ?_⟩
   · rw [pow_one]
-    change ∑ i, (rh j i + c j i) * (fh i + a i) ∈ 𝔦
+    show ∑ i, (rh j i + c j i) * (fh i + a i) ∈ 𝔦
     have : ∑ i, (rh j i + c j i) * (fh i + a i) =
         ∑ i, rh j i * fh i + ∑ i, (rh j i * a i + c j i * (fh i + a i)) := by
       rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun i _ => by ring
@@ -761,7 +766,7 @@ theorem exists_isSolution_one_of_approx
       Ideal.add_mem _ (Ideal.mul_mem_left _ _ (ha i)) (Ideal.mul_mem_right _ _ (hc j i)))
   · apply hcontr
     have hzero : ∑ i, Gt j i * Ft i = 0 := hrel j
-    change φ (∑ i, (rh j i + c j i) * (fh i + a i)) ∈ _
+    show φ (∑ i, (rh j i + c j i) * (fh i + a i)) ∈ _
     rw [map_sum]
     have : ∑ i, φ ((rh j i + c j i) * (fh i + a i)) =
         ∑ i, Gt j i * Ft i - ∑ i, ((Gt j i - φ (rh j i + c j i)) * Ft i +

@@ -109,7 +109,7 @@ public theorem exists_etaleNeighborhood_disjoint_closed_decomposition_of_unramif
   let k (i : Fin n) : Fin (Fintype.card P) := e.symm ⟨x i, ⟨i, rfl⟩⟩
   let m (i : Fin n) : ℕ := if i = r i then m₀ (k i) else 0
   -- Shrink each component by deleting the (closed) union of the others.
-  let E : A → Y.Opens := fun a => ⨆ b : {b : A // b ≠ a}, V₀ b.val
+  let E : A → Y.Opens := fun a => ⨆ b : {b : A // b ≠ a}, V₀ b.1
   have hV₀closed (a : A) : IsClosed (V₀ a : Set Y) := by
     let : IsSeparated (pullback.snd f U.toBase) := inferInstance
     let : IsClosedImmersion ((V₀ a).ι ≫ pullback.snd f U.toBase) := (h₀ a).1
@@ -118,17 +118,15 @@ public theorem exists_etaleNeighborhood_disjoint_closed_decomposition_of_unramif
     rw [← Scheme.Opens.range_ι]
     exact hV₀ci.isClosedEmbedding.isClosed_range
   have hEclosed (a : A) : IsClosed (E a : Set Y) := by
-    change IsClosed ((⨆ b : {b : A // b ≠ a}, V₀ b.val : Y.Opens) : Set Y)
+    change IsClosed ((⨆ b : {b : A // b ≠ a}, V₀ b.1 : Y.Opens) : Set Y)
     rw [TopologicalSpace.Opens.coe_iSup]
-    exact isClosed_iUnion_of_finite fun b => hV₀closed b.val
-  let V₁ : A → Y.Opens := fun a => ⟨(V₀ a : Set Y) \ (E a : Set Y),
-      (V₀ a).is_open'.sdiff (hEclosed a)⟩
-  have hV₁closed (a : A) : IsClosed (V₁ a : Set Y) := (hV₀closed a).sdiff (E a).is_open'
+    exact isClosed_iUnion_of_finite fun b => hV₀closed b.1
+  let V₁ : A → Y.Opens := fun a => ⟨(V₀ a : Set Y) \ (E a : Set Y), (V₀ a).2.sdiff (hEclosed a)⟩
+  have hV₁closed (a : A) : IsClosed (V₁ a : Set Y) := (hV₀closed a).sdiff (E a).2
   have hEmem (a : A) (z : Y) : z ∈ E a ↔ ∃ b : A, b ≠ a ∧ z ∈ V₀ b := by
-    simp only [E, TopologicalSpace.Opens.mem_iSup, Subtype.exists, exists_prop]
+    simp [E]
   have hV₁mem (a : A) (z : Y) : z ∈ V₁ a ↔ z ∈ V₀ a ∧ ∀ b : A, b ≠ a → z ∉ V₀ b := by
-    simp only [V₁, TopologicalSpace.Opens.mem_mk, Set.mem_sdiff, SetLike.mem_coe, hEmem,
-      not_exists, not_and]
+    simp [V₁, hEmem]
   have hV₁disj (a b : A) (hab : a ≠ b) : Disjoint (V₁ a) (V₁ b) := by
     refine TopologicalSpace.Opens.coe_disjoint.mp (Set.disjoint_left.mpr fun z hza hzb => ?_)
     exact ((hV₁mem a z).mp hza).2 b hab.symm ((hV₁mem b z).mp hzb).1
@@ -167,13 +165,13 @@ public theorem exists_etaleNeighborhood_disjoint_closed_decomposition_of_unramif
     ext z
     constructor
     · rintro ⟨w, rfl⟩
-      change ((g a w).val : Y) ∈ V₁ a
-      have hw : ((g a w).val : Y) = w.val := by
+      change ((g a w).1 : Y) ∈ V₁ a
+      have hw : ((g a w).1 : Y) = w.1 := by
         simpa [g, Scheme.Hom.resLE_id] using Scheme.homOfLE_apply (hV₁le a) w
       rw [hw]
       exact w.property
     · intro hz
-      refine ⟨⟨z.val, hz⟩, Subtype.ext ?_⟩
+      refine ⟨⟨z.1, hz⟩, Subtype.ext ?_⟩
       simp [g, Scheme.Hom.resLE_id]
   have hgci (a : A) : IsClosedImmersion (g a) := by
     have : IsOpenImmersion (g a) := by
@@ -299,7 +297,7 @@ public theorem exists_etaleNeighborhood_disjoint_closed_decomposition_of_finite_
     exact hWfiber.false hzrange.choose
   -- `W` is the complement of the union of the components, hence closed, so its image in the
   -- étale neighbourhood is a closed set missing the distinguished point. Remove it.
-  have hWset : W.carrier = ((sSup (Set.range V) : (pullback f U.toBase).Opens).carrier)ᶜ := by
+  have hWset : W.1 = ((sSup (Set.range V) : (pullback f U.toBase).Opens).1)ᶜ := by
     ext z
     constructor
     · intro hzW hzV
@@ -314,9 +312,9 @@ public theorem exists_etaleNeighborhood_disjoint_closed_decomposition_of_finite_
         hzV | hzW
       · exact (hznotV (by simpa using hzV)).elim
       · exact hzW
-  have hWclosed : IsClosed W.carrier := by
+  have hWclosed : IsClosed W.1 := by
     rw [hWset]
-    exact (sSup (Set.range V)).is_open'.isClosed_compl
+    exact (sSup (Set.range V)).2.isClosed_compl
   have : IsClosedImmersion W.ι := IsClosedImmersion.of_isPreimmersion _ (by
     rw [Scheme.Opens.range_ι]
     exact hWclosed)
@@ -356,9 +354,9 @@ public theorem exists_etaleNeighborhood_disjoint_closed_decomposition_of_finite_
   let E (a : (Σ i, Fin (m i))) : Q a ≅ pullback (V a).ι k :=
     (eQ a).symm ≪≫ asIso (morphismMap a)
   have hE_fst (a : (Σ i, Fin (m i))) : (E a).hom ≫ pullback.fst (V a).ι k = l a := by
-    simp [E, l, morphismMap, pullback.map, Category.assoc]
+    simp [E, l, morphismMap, pullback.map, Category.assoc, pullback.lift_fst]
   have hE_snd (a : (Σ i, Fin (m i))) : (E a).hom ≫ pullback.snd (V a).ι k = q a := by
-    simp [E, q, morphismMap, pullback.map, Category.assoc]
+    simp [E, q, morphismMap, pullback.map, Category.assoc, pullback.lift_snd]
   have hsq (a : (Σ i, Fin (m i))) : IsPullback (l a) (q a) (V a).ι k := by
     refine IsPullback.of_iso_pullback (i := E a) ⟨?_⟩ (hE_fst a) (hE_snd a)
     calc

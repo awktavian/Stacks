@@ -158,7 +158,7 @@ theorem exists_away_nonempty_ker_extendScalars_linearEquiv {R : Type u} [CommRin
   let x₁ : (extendScalarsComplex α C).X 0 := (1 : Rg) ⊗ₜ[R, α] x₀
   have hx₁ : x₁ ∈ LinearMap.ker ((extendScalarsComplex α C).d 0 1).hom := by
     refine LinearMap.mem_ker.2 ?_
-    change (ModuleCat.extendScalars.{u, u, u} α).map (C.d 0 1) ((1 : Rg) ⊗ₜ[R, α] x₀) = 0
+    show (ModuleCat.extendScalars.{u, u, u} α).map (C.d 0 1) ((1 : Rg) ⊗ₜ[R, α] x₀) = 0
     rw [ModuleCat.ExtendScalars.map_tmul, hx₀, TensorProduct.tmul_zero]
     rfl
   obtain ⟨z, hz⟩ := (bijective_kerRestrict u hPd hCd).2 ⟨_, hx₁⟩
@@ -169,12 +169,12 @@ theorem exists_away_nonempty_ker_extendScalars_linearEquiv {R : Type u} [CommRin
   let a : Rg := w k₀
   have hMw : M *ᵥ w = 0 := by
     have hL : L w = 0 := by
-      change e₁.hom.hom ((P.d 0 1).hom (e₀.inv.hom (e₀.hom.hom z.val))) = 0
-      have h0 : e₀.inv.hom (e₀.hom.hom z.val) = z.val := by
-        change (e₀.hom ≫ e₀.inv).hom z.val = z.val
+      show e₁.hom.hom ((P.d 0 1).hom (e₀.inv.hom (e₀.hom.hom z.1))) = 0
+      have h0 : e₀.inv.hom (e₀.hom.hom z.1) = z.1 := by
+        show (e₀.hom ≫ e₀.inv).hom z.1 = z.1
         rw [e₀.hom_inv_id]
         rfl
-      rw [h0, show (P.d 0 1).hom z.val = 0 from z.property, map_zero]
+      rw [h0, show (P.d 0 1).hom z.1 = 0 from z.2, map_zero]
     rw [← hL]
     exact LinearMap.toMatrix'_mulVec L w
   -- the residue field and the lift of `x₀` modulo `𝔭`
@@ -182,26 +182,26 @@ theorem exists_away_nonempty_ker_extendScalars_linearEquiv {R : Type u} [CommRin
     isUnit_iff_ne_zero.2 fun h => hg (by rwa [← Ideal.ker_algebraMap_residueField p])
   let χ : Rg →+* κ := IsLocalization.Away.lift g hgκ
   have hχ : χ.comp α = algebraMap R κ := IsLocalization.Away.lift_comp g hgκ
-  have hsub : ∀ k : Fin r, k = k₀ := fun k => Fin.ext (by have := k.isLt; simp [k₀]; omega)
+  have hsub : ∀ k : Fin r, k = k₀ := fun k => Fin.ext (by have := k.2; simp [k₀]; omega)
   have hχa : χ a ≠ 0 := by
     intro h0
-    have key : ((1 : κ) ⊗ₜ[Rg, χ] z.val : (ModuleCat.extendScalars.{u, u, u} χ).obj (P.X 0)) =
+    have key : ((1 : κ) ⊗ₜ[Rg, χ] z.1 : (ModuleCat.extendScalars.{u, u, u} χ).obj (P.X 0)) =
         0 := by
       apply (termEquiv χ e₀).injective
-      refine (termEquiv_tmul χ e₀ 1 z.val).trans (Eq.trans ?_ (termEquiv χ e₀).map_zero.symm)
+      refine (termEquiv_tmul χ e₀ 1 z.1).trans (Eq.trans ?_ (termEquiv χ e₀).map_zero.symm)
       funext k
       rw [hsub k]
-      change χ a * 1 = 0
+      show χ a * 1 = 0
       rw [h0, zero_mul]
     have h2 : (ModuleCat.extendScalarsComp α χ).inv.app (C.X 0)
-        ((ModuleCat.extendScalars.{u, u, u} χ).map (u.f 0) ((1 : κ) ⊗ₜ[Rg, χ] z.val)) =
+        ((ModuleCat.extendScalars.{u, u, u} χ).map (u.f 0) ((1 : κ) ⊗ₜ[Rg, χ] z.1)) =
         (1 : κ) ⊗ₜ[R, χ.comp α] x₀ := by
       rw [ModuleCat.ExtendScalars.map_tmul, hz']
       exact Stacks.Cech.extendScalarsComp_inv_app_one_one_tmul α χ (C.X 0) _
     have h3 : (ModuleCat.extendScalarsComp α χ).inv.app (C.X 0)
-        ((ModuleCat.extendScalars.{u, u, u} χ).map (u.f 0) ((1 : κ) ⊗ₜ[Rg, χ] z.val)) = 0 := by
+        ((ModuleCat.extendScalars.{u, u, u} χ).map (u.f 0) ((1 : κ) ⊗ₜ[Rg, χ] z.1)) = 0 := by
       rw [key]
-      change ((ModuleCat.extendScalarsComp α χ).inv.app (C.X 0)).hom
+      show ((ModuleCat.extendScalarsComp α χ).inv.app (C.X 0)).hom
         (((ModuleCat.extendScalars.{u, u, u} χ).map (u.f 0)).hom 0) = 0
       rw [LinearMap.map_zero, LinearMap.map_zero]
     exact one_tmul_ne_zero_congr hχ _ hne (h2.symm.trans h3)

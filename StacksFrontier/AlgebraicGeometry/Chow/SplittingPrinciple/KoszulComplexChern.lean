@@ -141,19 +141,19 @@ def koszulRank : ℤ →₀ ℕ :=
       by_contra hc
       apply hm
       by_cases h0 : m ≤ 0
-      · rw [ite_eq_left h0]
+      · rw [if_pos h0]
         exact Nat.choose_eq_zero_of_lt (by omega)
-      · rw [ite_eq_right h0])
+      · rw [if_neg h0])
 
 /-- The rank of the Koszul complex in degree `-n` is `binom(r, n)`. -/
 theorem koszulRank_neg (n : ℕ) : koszulRank r (-(n : ℤ)) = r.choose n := by
   simp only [koszulRank, Finsupp.onFinset_apply]
-  rw [ite_eq_left (by omega), neg_neg, Int.toNat_natCast]
+  rw [if_pos (by omega), neg_neg, Int.toNat_natCast]
 
 /-- The rank of the Koszul complex in a positive degree is `0`. -/
 theorem koszulRank_of_pos {m : ℤ} (hm : 0 < m) : koszulRank r m = 0 := by
   simp only [koszulRank, Finsupp.onFinset_apply]
-  rw [ite_eq_right (by omega)]
+  rw [if_neg (by omega)]
 
 /-- The terms of the Koszul complex are finite locally free of the ranks `koszulRank`. -/
 theorem isFiniteLocallyFreeOfRank_koszulComplex (m : ℤ) :
@@ -163,7 +163,7 @@ theorem isFiniteLocallyFreeOfRank_koszulComplex (m : ℤ) :
   · obtain ⟨n, rfl⟩ : ∃ n : ℕ, -(n : ℤ) = m := ⟨(-m).toNat, by omega⟩
     rw [koszulRank_neg]
     have := Scheme.Modules.isFiniteLocallyFreeOfRank_exteriorPower V r n
-    exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
+    exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
       (Scheme.Modules.koszulComplexXIso V φ n rfl).symm inferInstance
   · rw [koszulRank_of_pos r (by omega)]
     exact AlgebraicGeometry.isFiniteLocallyFreeOfRank_zero_of_isZero
@@ -185,7 +185,7 @@ private theorem Icc_neg_natCast_zero_eq_map_range (r : ℕ) :
       (range (r + 1)).map ⟨fun m : ℕ => -(m : ℤ), fun a b h => by simpa using h⟩ := by
   ext n
   simp only [Finset.mem_Icc, Finset.mem_map, mem_range]
-  change _ ↔ ∃ a, a < r + 1 ∧ -(a : ℤ) = n
+  show _ ↔ ∃ a, a < r + 1 ∧ -(a : ℤ) = n
   exact ⟨fun hn => ⟨(-n).toNat, by omega, by omega⟩, fun ⟨m, hm, h⟩ => by omega⟩
 
 open scoped IsMulCommutative in
@@ -207,7 +207,7 @@ theorem complexChernBounded_koszulComplex_mul :
     let := hK a
     let := hK b
     exact Units.ext (commute_totalChern C sY (K.X a) (K.X b) _ _).eq
-  have := Subgroup.isMulCommutative_closure fun a ha b hb _ => hcomm a ha b hb
+  have := Subgroup.isMulCommutative_closure hcomm
   set G := Subgroup.closure (Set.range u)
   have hmem : ∀ n, complexChernFactor C sY K (koszulRank r) hK n ∈ G := fun n =>
     Subgroup.zpow_mem _ (Subgroup.subset_closure (Set.mem_range_self (f := u) n)) _
@@ -233,12 +233,12 @@ theorem complexChernBounded_koszulComplex_mul :
       ← prod_filter_mul_prod_filter_not (range (r + 1)) Even, ← prod_inv_distrib]
     congr 1
     · refine prod_congr rfl fun m hm => ?_
-      have he : Even (m : ℤ) := (Int.even_natCast m).2 (mem_filter.1 hm).2
+      have he : Even (m : ℤ) := (Int.even_coe_nat m).2 (mem_filter.1 hm).2
       refine (hg m).trans ?_
       rw [Int.negOnePow_neg, Int.negOnePow_even _ he,
         Units.val_one, zpow_one]
     · refine prod_congr rfl fun m hm => ?_
-      have ho : Odd (m : ℤ) := (Int.odd_natCast m).2 (Nat.not_even_iff_odd.1 (mem_filter.1 hm).2)
+      have ho : Odd (m : ℤ) := (Int.odd_coe_nat m).2 (Nat.not_even_iff_odd.1 (mem_filter.1 hm).2)
       refine (hg m).trans ?_
       rw [Int.negOnePow_neg, Int.negOnePow_odd _ ho,
         Units.val_neg, Units.val_one, zpow_neg_one]
@@ -300,7 +300,7 @@ theorem homComponent_complexChernBounded_koszulComplex_of_lt {t : ℕ} (ht0 : 0 
         (complexChernBounded C sY (Scheme.Modules.koszulComplex V φ) (koszulRank r)
           (isFiniteLocallyFreeOfRank_koszulComplex V φ r)) = 0 := by
   have h := homComponent_complexChernBounded_koszulComplex_sub_one C sY V φ r ht.le
-  rw [map_sub, TotalChowClass.homComponent_one, ite_eq_right (by omega), sub_zero] at h
+  rw [map_sub, TotalChowClass.homComponent_one, if_neg (by omega), sub_zero] at h
   exact h.trans (homComponent_altChern_sub_of_lt C sY V r ht)
 
 /-- **[Stacks, Tag 0FEE] for the Koszul complex, in the degree of the rank**: the degree-`r`
@@ -312,7 +312,7 @@ theorem homComponent_complexChernBounded_koszulComplex_rank (hr : r ≠ 0) :
           (isFiniteLocallyFreeOfRank_koszulComplex V φ r)) =
       -((r - 1).factorial • TotalChowClass.homComponent r (totalChern C sY V r)) := by
   have h := homComponent_complexChernBounded_koszulComplex_sub_one C sY V φ r le_rfl
-  rw [map_sub, TotalChowClass.homComponent_one, ite_eq_right hr, sub_zero] at h
+  rw [map_sub, TotalChowClass.homComponent_one, if_neg hr, sub_zero] at h
   exact h.trans (homComponent_altChern_sub_rank C sY V r hr)
 
 end Koszul

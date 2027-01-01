@@ -121,14 +121,14 @@ noncomputable def axisPoint (k : Type u) [Field k] (i : ℕ) :
 /-- The `i`-th coordinate does not vanish at the generic point of the `i`-th axis. -/
 theorem axisQuotientMap_X_notMem_axisPoint (k : Type u) [Field k] (i : ℕ) :
     axisQuotientMap k (MvPolynomial.X i) ∉ (axisPoint k i).asIdeal := by
-  change axisEvalAt k i (axisQuotientMap k (MvPolynomial.X i)) ≠ 0
+  show axisEvalAt k i (axisQuotientMap k (MvPolynomial.X i)) ≠ 0
   rw [axisEvalAt_X]
   exact Polynomial.X_ne_zero
 
 /-- Every coordinate vanishes at the origin. -/
 theorem axisQuotientMap_X_mem_axisOrigin (k : Type u) [Field k] (i : ℕ) :
     axisQuotientMap k (MvPolynomial.X i) ∈ (axisOrigin k).asIdeal := by
-  change axisAugmentation k (axisQuotientMap k (MvPolynomial.X i)) = 0
+  show axisAugmentation k (axisQuotientMap k (MvPolynomial.X i)) = 0
   simp
 
 /-- The generic point of the `i`-th axis specializes to the origin. -/
@@ -149,7 +149,7 @@ theorem axisPoint_le_axisOrigin (k : Type u) [Field k] (i : ℕ) :
       (fun j => if j = i then Polynomial.X else 0) f) = MvPolynomial.eval 0 f := by
     rw [MvPolynomial.map_eval₂Hom, hcoeff, hvars]
     simp
-  change axisAugmentation k (axisQuotientMap k f) = 0
+  show axisAugmentation k (axisQuotientMap k f) = 0
   rw [axisAugmentation_mk, ← hcomp, hker, map_zero]
 
 /-- The generic point of the `i`-th axis specializes to the origin, as a point of the spectrum. -/
@@ -241,8 +241,8 @@ theorem puncturedAxisRing_has_no_quasiCompact_dense_open (k : Type u) [Field k] 
     PrimeSpectrum.isOpen_basicOpen.preimage continuous_subtype_val
   have hVcover : (Set.univ : Set X) ⊆ ⋃ i, V i := by
     intro x _
-    obtain ⟨i, hi⟩ := exists_axis_notMem_of_ne_axisOrigin k x.val x.property
-    exact Set.mem_iUnion.mpr ⟨i, (PrimeSpectrum.mem_basicOpen _ x.val).2 hi⟩
+    obtain ⟨i, hi⟩ := exists_axis_notMem_of_ne_axisOrigin k x.1 x.2
+    exact Set.mem_iUnion.mpr ⟨i, (PrimeSpectrum.mem_basicOpen _ x.1).2 hi⟩
   rintro ⟨U, hUopen, hUcompact, hUdense⟩
   obtain ⟨t, ht⟩ := hUcompact.elim_finite_subcover V hVopen fun x _ =>
     hVcover (Set.mem_univ x)
@@ -253,11 +253,11 @@ theorem puncturedAxisRing_has_no_quasiCompact_dense_open (k : Type u) [Field k] 
   obtain ⟨x, hxV, hxU⟩ := hUdense.inter_open_nonempty (V n) (hVopen n) (hVnonempty n)
   obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp (ht hxU)
   have hin : i < n := Finset.mem_range.mp (hn hi)
-  have hi_not : q (MvPolynomial.X i) ∉ x.val.asIdeal :=
+  have hi_not : q (MvPolynomial.X i) ∉ x.1.asIdeal :=
     (PrimeSpectrum.mem_basicOpen _ _).mp (by simpa [V] using hxi)
-  have hn_not : q (MvPolynomial.X n) ∉ x.val.asIdeal :=
+  have hn_not : q (MvPolynomial.X n) ∉ x.1.asIdeal :=
     (PrimeSpectrum.mem_basicOpen _ _).mp (by simpa [V] using hxV)
-  exact false_of_notMem_axisQuotientMap_X_pair k x.val (ne_of_lt hin) hi_not hn_not
+  exact false_of_notMem_axisQuotientMap_X_pair k x.1 (ne_of_lt hin) hi_not hn_not
 
 /-- There is an affine scheme with a closed point such that its punctured complement contains no
 quasi-compact dense open subset. -/
@@ -269,7 +269,7 @@ theorem exists_affine_scheme_punctured_without_quasiCompact_dense_open :
   let k := ULift.{u} ℚ
   refine ⟨Spec (.of (puncturedAxisRing k)), inferInstance, axisOrigin k, ?_,
     puncturedAxisRing_has_no_quasiCompact_dense_open k⟩
-  change IsClosed ({axisOrigin k} : Set (PrimeSpectrum _))
+  show IsClosed ({axisOrigin k} : Set (PrimeSpectrum _))
   rw [PrimeSpectrum.isClosed_singleton_iff_isMaximal]
   exact axisAugmentation_ker_isMaximal k
 
@@ -279,7 +279,7 @@ is dense. -/
 theorem exists_affineOpen_without_disjoint_quasiCompact_dense_union :
     ∃ (S : Scheme.{u}) (_ : IsAffine S) (U : S.Opens),
       IsAffineOpen U ∧
-        ¬ ∃ V : S.Opens, IsCompact V.carrier ∧ (U ⊓ V = ⊥) ∧ Dense (U.carrier ∪ V.carrier) := by
+        ¬ ∃ V : S.Opens, IsCompact V.1 ∧ (U ⊓ V = ⊥) ∧ Dense (U.1 ∪ V.1) := by
   classical
   let k := ULift.{u} ℚ
   let A := puncturedAxisRing k
@@ -289,24 +289,24 @@ theorem exists_affineOpen_without_disjoint_quasiCompact_dense_union :
   let U : S.Opens := (PrimeSpectrum.basicOpen x : S.Opens)
   refine ⟨S, inferInstance, U, IsAffineOpen.Spec_basicOpen (R := CommRingCat.of A) x, ?_⟩
   rintro ⟨V, hVcompact, hdisj, hdense⟩
-  have hxV (p : PrimeSpectrum A) (hp : p ∈ V.carrier) : x ∈ p.asIdeal := by
+  have hxV (p : PrimeSpectrum A) (hp : p ∈ V.1) : x ∈ p.asIdeal := by
     by_contra hnot
     have hbot : p ∈ (⊥ : S.Opens) :=
       hdisj ▸ (⟨(PrimeSpectrum.mem_basicOpen _ _).2 hnot, hp⟩ : p ∈ (U ⊓ V : S.Opens))
     change p ∈ (∅ : Set (PrimeSpectrum A)) at hbot
     exact hbot.elim
-  have horigin_not_V : axisOrigin k ∉ V.carrier := by
+  have horigin_not_V : axisOrigin k ∉ V.1 := by
     intro horigin
-    have hcl : axisOrigin k ∈ closure (V.carrier ∩ U.carrier) :=
-      V.is_open'.inter_closure ⟨horigin, axisOrigin_mem_basicOpen_closure k 0⟩
-    have hempty : (V.carrier : Set (PrimeSpectrum A)) ∩ U.carrier = ∅ := by
+    have hcl : axisOrigin k ∈ closure (V.1 ∩ U.1) :=
+      V.2.inter_closure ⟨horigin, axisOrigin_mem_basicOpen_closure k 0⟩
+    have hempty : (V.1 : Set (PrimeSpectrum A)) ∩ U.1 = ∅ := by
       ext p
       refine ⟨fun hp => ?_, fun h => h.elim⟩
       have hbot : p ∈ (⊥ : S.Opens) := hdisj ▸ ⟨hp.2, hp.1⟩
       simp at hbot
     rw [hempty, closure_empty] at hcl
     exact hcl.elim
-  have hVcover : (V.carrier : Set (PrimeSpectrum A)) ⊆ ⋃ i : ℕ,
+  have hVcover : (V.1 : Set (PrimeSpectrum A)) ⊆ ⋃ i : ℕ,
       (PrimeSpectrum.basicOpen (q (MvPolynomial.X (i + 1))) : Set (PrimeSpectrum A)) := by
     intro p hp
     obtain ⟨i, hi⟩ := exists_axis_notMem_of_ne_axisOrigin k p

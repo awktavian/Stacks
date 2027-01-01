@@ -132,7 +132,7 @@ def sepClosureFiber : SmallEtale B S hS ⥤ Type u where
   obj U := {q : Spec (.of ↥(GeometricPoint.separableClosure s)) ⟶
       (SmallEtale.toScheme B S hS).obj U //
     q ≫ B.inclusion.map U.obj.hom = GeometricPoint.sepClosureOver s}
-  map {U V} f := ↾ (fun q => ⟨q.val ≫ (SmallEtale.toScheme B S hS).map f, by
+  map {U V} f := ↾ (fun q => ⟨q.1 ≫ (SmallEtale.toScheme B S hS).map f, by
     have hw : (SmallEtale.toScheme B S hS).map f ≫
         B.inclusion.map V.obj.hom = B.inclusion.map U.obj.hom := by
       change B.inclusion.map (((SmallEtale.inclusion B S hS).map f).left) ≫
@@ -140,7 +140,7 @@ def sepClosureFiber : SmallEtale B S hS ⥤ Type u where
       simpa only [SmallEtale.inclusion, ObjectProperty.ι_obj, ← Functor.map_comp] using
         congrArg B.inclusion.map (Over.w ((SmallEtale.inclusion B S hS).map f))
     rw [Category.assoc, hw]
-    exact q.property⟩)
+    exact q.2⟩)
   map_id := by intro U; ext q; simp
   map_comp := by intro U V W f g; ext q; simp [Category.assoc]
 
@@ -150,8 +150,8 @@ point. -/
 def sepClosureFiberToGeometricPointFiber :
     sepClosureFiber B S hS s ⟶ geometricPointFiber B S hS s where
   app U := ↾ (fun q => ⟨Spec.map (CommRingCat.ofHom
-      (algebraMap ↥(GeometricPoint.separableClosure s) s.residueField)) ≫ q.val, by
-    rw [Category.assoc, q.property]
+      (algebraMap ↥(GeometricPoint.separableClosure s) s.residueField)) ≫ q.1, by
+    rw [Category.assoc, q.2]
     exact GeometricPoint.specMap_algebraMap_comp_sepClosureOver s⟩)
   naturality U V f := by
     ext q
@@ -162,14 +162,14 @@ point, by precomposition with the automorphism of the separable closure. -/
 @[sga "4½ Arcata 2.4.2" "partial"]
 def sepClosureFiberSmul (σ : GeometricPoint.absoluteGaloisGroup s) {U : SmallEtale B S hS}
     (q : (sepClosureFiber B S hS s).obj U) : (sepClosureFiber B S hS s).obj U :=
-  ⟨Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ q.val, by
+  ⟨Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ q.1, by
     have hσ : σ.toAlgHom.toRingHom.comp
         (algebraMap (S.residueField (s.hom default))
           ↥(GeometricPoint.separableClosure s)) =
         algebraMap (S.residueField (s.hom default))
           ↥(GeometricPoint.separableClosure s) :=
       RingHom.ext fun x => σ.commutes x
-    rw [Category.assoc, q.property, GeometricPoint.sepClosureOver, ← Category.assoc,
+    rw [Category.assoc, q.2, GeometricPoint.sepClosureOver, ← Category.assoc,
       ← Spec.map_comp, ← CommRingCat.ofHom_comp, hσ]⟩
 
 /-- The Galois action on the lifts of the separable-closure point, computed on the underlying
@@ -177,8 +177,8 @@ morphism of schemes. -/
 @[simp]
 theorem sepClosureFiberSmul_coe (σ : GeometricPoint.absoluteGaloisGroup s)
     {U : SmallEtale B S hS} (q : (sepClosureFiber B S hS s).obj U) :
-    (sepClosureFiberSmul B S hS s σ q).val =
-      Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ q.val :=
+    (sepClosureFiberSmul B S hS s σ q).1 =
+      Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ q.1 :=
   rfl
 
 /-- The identity of the absolute Galois group acts trivially on the lifts of the
@@ -187,7 +187,7 @@ theorem sepClosureFiberSmul_one {U : SmallEtale B S hS}
     (q : (sepClosureFiber B S hS s).obj U) :
     sepClosureFiberSmul B S hS s 1 q = q := by
   apply Subtype.ext
-  change Spec.map (𝟙 (CommRingCat.of ↥(GeometricPoint.separableClosure s))) ≫ q.val = q.val
+  show Spec.map (𝟙 (CommRingCat.of ↥(GeometricPoint.separableClosure s))) ≫ q.1 = q.1
   rw [Spec.map_id, Category.id_comp]
 
 /-- The Galois action on the lifts of the separable-closure point is multiplicative. -/
@@ -196,9 +196,9 @@ theorem sepClosureFiberSmul_mul (σ τ : GeometricPoint.absoluteGaloisGroup s)
     sepClosureFiberSmul B S hS s (σ * τ) q =
       sepClosureFiberSmul B S hS s σ (sepClosureFiberSmul B S hS s τ q) := by
   apply Subtype.ext
-  change Spec.map (CommRingCat.ofHom (σ.toAlgHom.toRingHom.comp τ.toAlgHom.toRingHom)) ≫ q.val =
+  show Spec.map (CommRingCat.ofHom (σ.toAlgHom.toRingHom.comp τ.toAlgHom.toRingHom)) ≫ q.1 =
     Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫
-      Spec.map (CommRingCat.ofHom τ.toAlgHom.toRingHom) ≫ q.val
+      Spec.map (CommRingCat.ofHom τ.toAlgHom.toRingHom) ≫ q.1
   rw [CommRingCat.ofHom_comp, Spec.map_comp, Category.assoc]
 
 /-- The Galois action on the lifts of the separable-closure point is natural in the object of
@@ -228,7 +228,7 @@ theorem surjective_sepClosureFiberToGeometricPointFiber
     (etale_iff_iso_coproduct_spectra_finite_separable K
       (B.inclusion.map U.obj.hom)).mp inferInstance
   obtain ⟨i, g, hg⟩ := exists_factorization_spec_sigma
-    (fun i ↦ Spec (.of (E i))) sbar.residueField e p.val
+    (fun i ↦ Spec (.of (E i))) sbar.residueField e p.1
   let _ : Algebra K ((Spec (CommRingCat.of K)).residueField (sbar.hom default)) :=
     (Spec.preimage
       ((Spec (CommRingCat.of K)).fromSpecResidueField (sbar.hom default))).hom.toAlgebra
@@ -243,7 +243,7 @@ theorem surjective_sepClosureFiberToGeometricPointFiber
       ((Spec (CommRingCat.of K)).residueField (sbar.hom default)) sbar.residueField :=
     IsScalarTower.of_algebraMap_eq htower
   have hsg : sbar.hom = g ≫ Spec.map (CommRingCat.ofHom (algebraMap K (E i))) := by
-    rw [← p.property, hg, ← he]
+    rw [← p.2, hg, ← he]
     simp [Category.assoc]
   have hphi : (Spec.preimage g).hom.comp (algebraMap K (E i)) =
       (Spec.preimage sbar.hom).hom := by
@@ -277,13 +277,13 @@ theorem surjective_sepClosureFiberToGeometricPointFiber
     simp
   refine ⟨⟨Spec.map (CommRingCat.ofHom phires) ≫
       Sigma.ι (fun i ↦ Spec (.of (E i))) i ≫ e.inv, ?_⟩, ?_⟩
-  · rw [Category.assoc, Category.assoc, hf, Sigma.ι_comp_desc, ← Spec.map_comp,
+  · rw [Category.assoc, Category.assoc, hf, Sigma.ι_desc, ← Spec.map_comp,
       ← CommRingCat.ofHom_comp, hpre, Spec.map_preimage]
   · apply Subtype.ext
-    change Spec.map (CommRingCat.ofHom
+    show Spec.map (CommRingCat.ofHom
         (algebraMap ↥(GeometricPoint.separableClosure sbar) sbar.residueField)) ≫
       (Spec.map (CommRingCat.ofHom phires) ≫
-        Sigma.ι (fun i ↦ Spec (.of (E i))) i ≫ e.inv) = p.val
+        Sigma.ι (fun i ↦ Spec (.of (E i))) i ≫ e.inv) = p.1
     rw [hg, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hval,
       CommRingCat.ofHom_hom, Spec.map_preimage]
 
@@ -296,24 +296,24 @@ theorem injective_sepClosureFiberToGeometricPointFiber
   classical
   intro q₁ q₂ h
   have hv : Spec.map (CommRingCat.ofHom
-        (algebraMap ↥(GeometricPoint.separableClosure sbar) sbar.residueField)) ≫ q₁.val =
+        (algebraMap ↥(GeometricPoint.separableClosure sbar) sbar.residueField)) ≫ q₁.1 =
       Spec.map (CommRingCat.ofHom
-        (algebraMap ↥(GeometricPoint.separableClosure sbar) sbar.residueField)) ≫ q₂.val :=
+        (algebraMap ↥(GeometricPoint.separableClosure sbar) sbar.residueField)) ≫ q₂.1 :=
     congrArg Subtype.val h
   obtain ⟨I, E, _, _, _, _, e, he⟩ :=
     (etale_iff_iso_coproduct_spectra_finite_separable K
       (B.inclusion.map U.obj.hom)).mp inferInstance
   obtain ⟨i₁, g₁, h₁⟩ := exists_factorization_spec_sigma
-    (fun i ↦ Spec (.of (E i))) ↥(GeometricPoint.separableClosure sbar) e q₁.val
+    (fun i ↦ Spec (.of (E i))) ↥(GeometricPoint.separableClosure sbar) e q₁.1
   obtain ⟨i₂, g₂, h₂⟩ := exists_factorization_spec_sigma
-    (fun i ↦ Spec (.of (E i))) ↥(GeometricPoint.separableClosure sbar) e q₂.val
+    (fun i ↦ Spec (.of (E i))) ↥(GeometricPoint.separableClosure sbar) e q₂.1
   set inc := Spec.map (CommRingCat.ofHom
     (algebraMap ↥(GeometricPoint.separableClosure sbar) sbar.residueField))
-  have k₁ : (inc ≫ q₁.val) ≫ e.hom = (inc ≫ g₁) ≫
+  have k₁ : (inc ≫ q₁.1) ≫ e.hom = (inc ≫ g₁) ≫
       Sigma.ι (fun i ↦ Spec (.of (E i))) i₁ := by
     rw [h₁]
     simp [Category.assoc]
-  have k₂ : (inc ≫ q₁.val) ≫ e.hom = (inc ≫ g₂) ≫
+  have k₂ : (inc ≫ q₁.1) ≫ e.hom = (inc ≫ g₂) ≫
       Sigma.ι (fun i ↦ Spec (.of (E i))) i₂ := by
     rw [hv, h₂]
     simp [Category.assoc]
@@ -354,9 +354,9 @@ separable-closure point, computed on the underlying morphism of schemes. -/
 @[simp]
 theorem geometricPointFiberSepClosureEquiv_coe (U : SmallEtale B (Spec (.of K)) hK)
     (y : (sepClosureFiber B (Spec (.of K)) hK sbar).obj U) :
-    (geometricPointFiberSepClosureEquiv B K hK sbar U y).val =
+    (geometricPointFiberSepClosureEquiv B K hK sbar U y).1 =
       Spec.map (CommRingCat.ofHom
-        (algebraMap ↥(GeometricPoint.separableClosure sbar) sbar.residueField)) ≫ y.val :=
+        (algebraMap ↥(GeometricPoint.separableClosure sbar) sbar.residueField)) ≫ y.1 :=
   rfl
 
 /-- The identification of the lifts of a geometric point with the lifts of its
@@ -386,11 +386,11 @@ schemes. -/
 theorem coe_galoisFiberAction (σ : GeometricPoint.absoluteGaloisGroup sbar)
     ⦃U : SmallEtale B (Spec (.of K)) hK⦄
     (p : (geometricPointFiber B (Spec (.of K)) hK sbar).obj U) :
-    (galoisFiberAction B K hK sbar σ p).val =
+    (galoisFiberAction B K hK sbar σ p).1 =
       Spec.map (CommRingCat.ofHom
           (algebraMap ↥(GeometricPoint.separableClosure sbar) sbar.residueField)) ≫
         Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫
-          ((geometricPointFiberSepClosureEquiv B K hK sbar U).symm p).val :=
+          ((geometricPointFiberSepClosureEquiv B K hK sbar U).symm p).1 :=
   rfl
 
 /-- **The Galois action changes a lift of a geometric point by precomposition.**  If an
@@ -404,10 +404,10 @@ theorem coe_galoisFiberAction_of_extends (σ : GeometricPoint.absoluteGaloisGrou
         algebraMap ↥(GeometricPoint.separableClosure sbar) sbar.residueField (σ a))
     ⦃U : SmallEtale B (Spec (.of K)) hK⦄
     (p : (geometricPointFiber B (Spec (.of K)) hK sbar).obj U) :
-    (galoisFiberAction B K hK sbar σ p).val = Spec.map (CommRingCat.ofHom τ) ≫ p.val := by
-  have hp : p.val = Spec.map (CommRingCat.ofHom
+    (galoisFiberAction B K hK sbar σ p).1 = Spec.map (CommRingCat.ofHom τ) ≫ p.1 := by
+  have hp : p.1 = Spec.map (CommRingCat.ofHom
         (algebraMap ↥(GeometricPoint.separableClosure sbar) sbar.residueField)) ≫
-      ((geometricPointFiberSepClosureEquiv B K hK sbar U).symm p).val := by
+      ((geometricPointFiberSepClosureEquiv B K hK sbar U).symm p).1 := by
     rw [← geometricPointFiberSepClosureEquiv_coe B K hK sbar U
         ((geometricPointFiberSepClosureEquiv B K hK sbar U).symm p),
       Equiv.apply_symm_apply]

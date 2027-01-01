@@ -35,10 +35,6 @@ hence an algebraic space affine and of finite presentation over `X`.
 * [Stacks Project, Tag 08JX](https://stacks.math.columbia.edu/tag/08JX)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
-attribute [local instance] AlgebraicGeometry.Space.toposPullbackModules_additive
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -81,24 +77,24 @@ def relKerTransportIso (hP : P.IsCoherent) (κ : ConeTo π a₀) (M : D a₀) {N
       P.relKerFunctor hP κ M φ :=
   NatIso.ofComponents
     (fun i =>
-      { hom := ↾fun α => ⟨(ε (κ.leg i.unop)).inv.app M ≫ α.val ≫ (ε (κ.leg i.unop)).hom.app N, by
+      { hom := ↾fun α => ⟨(ε (κ.leg i.unop)).inv.app M ≫ α.1 ≫ (ε (κ.leg i.unop)).hom.app N, by
           rw [Category.assoc, Category.assoc, ← (ε (κ.leg i.unop)).hom.naturality φ,
-            ← Category.assoc α.val, α.property, zero_comp, comp_zero]⟩
-        inv := ↾fun α => ⟨(ε (κ.leg i.unop)).hom.app M ≫ α.val ≫ (ε (κ.leg i.unop)).inv.app N, by
+            ← Category.assoc α.1, α.2, zero_comp, comp_zero]⟩
+        inv := ↾fun α => ⟨(ε (κ.leg i.unop)).hom.app M ≫ α.1 ≫ (ε (κ.leg i.unop)).inv.app N, by
           rw [Category.assoc, Category.assoc, ← (ε (κ.leg i.unop)).inv.naturality φ,
-            ← Category.assoc α.val, α.property, zero_comp, comp_zero]⟩
+            ← Category.assoc α.1, α.2, zero_comp, comp_zero]⟩
         hom_inv_id := ConcreteCategory.hom_ext _ _ fun α => Subtype.ext (by
-          change (ε (κ.leg i.unop)).hom.app M ≫ ((ε (κ.leg i.unop)).inv.app M ≫ α.val ≫
-            (ε (κ.leg i.unop)).hom.app N) ≫ (ε (κ.leg i.unop)).inv.app N = α.val
+          change (ε (κ.leg i.unop)).hom.app M ≫ ((ε (κ.leg i.unop)).inv.app M ≫ α.1 ≫
+            (ε (κ.leg i.unop)).hom.app N) ≫ (ε (κ.leg i.unop)).inv.app N = α.1
           simp only [Category.assoc, Iso.hom_inv_id_app, Category.comp_id,
             Iso.hom_inv_id_app_assoc])
         inv_hom_id := ConcreteCategory.hom_ext _ _ fun α => Subtype.ext (by
-          change (ε (κ.leg i.unop)).inv.app M ≫ ((ε (κ.leg i.unop)).hom.app M ≫ α.val ≫
-            (ε (κ.leg i.unop)).inv.app N) ≫ (ε (κ.leg i.unop)).hom.app N = α.val
+          change (ε (κ.leg i.unop)).inv.app M ≫ ((ε (κ.leg i.unop)).hom.app M ≫ α.1 ≫
+            (ε (κ.leg i.unop)).inv.app N) ≫ (ε (κ.leg i.unop)).hom.app N = α.1
           simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id,
             Iso.inv_hom_id_app_assoc]) })
     (fun {i j} g => ConcreteCategory.hom_ext _ _ fun α => Subtype.ext
-      (P.conjHom_transport_triangle pull' ε (κ.w g.unop) α.val))
+      (P.conjHom_transport_triangle pull' ε (κ.w g.unop) α.1))
 
 end Transport
 
@@ -181,14 +177,14 @@ def relHomFunctorIso (hP : P.IsCoherent) (κ : ConeTo π a₀) {M M' N N' : D a�
     ext i α
     change (P.pull (κ.leg i.unop)).map a.hom ≫ ((P.pull (κ.leg i.unop)).map a.inv ≫ α ≫
       (P.pull (κ.leg i.unop)).map b.hom) ≫ (P.pull (κ.leg i.unop)).map b.inv = α
-    simp only [Category.assoc, Iso.hom_inv_id_map_assoc]
+    simp only [Category.assoc, Iso.map_hom_inv_id_assoc]
     exact (Category.assoc _ _ _).trans ((congrArg (α ≫ ·)
       ((P.pull (κ.leg i.unop)).mapIso b).hom_inv_id).trans (Category.comp_id α))
   inv_hom_id := by
     ext i α
     change (P.pull (κ.leg i.unop)).map a.inv ≫ ((P.pull (κ.leg i.unop)).map a.hom ≫ α ≫
       (P.pull (κ.leg i.unop)).map b.inv) ≫ (P.pull (κ.leg i.unop)).map b.hom = α
-    simp only [Category.assoc, Iso.inv_hom_id_map_assoc]
+    simp only [Category.assoc, Iso.map_inv_hom_id_assoc]
     exact (Category.assoc _ _ _).trans ((congrArg (α ≫ ·)
       ((P.pull (κ.leg i.unop)).mapIso b).inv_hom_id).trans (Category.comp_id α))
 
@@ -206,10 +202,10 @@ variable {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
 morphisms of complexes**, that is the morphisms `A ⟶ Z⁰` killed by the differential. -/
 theorem bijective_Q_map_mkHomFromSingle (A : C) (Z : CochainComplex C ℤ) [Z.IsStrictlyGE 0] :
     Function.Bijective (fun t : {t : A ⟶ Z.X 0 // t ≫ Z.d 0 1 = 0} =>
-      Q.map (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.val
+      Q.map (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.1
         (fun k hk => by
           obtain rfl : k = 1 := by simpa using hk.symm
-          exact t.property))) := by
+          exact t.2))) := by
   have hZ : (Q.obj Z).IsGE 0 := inferInstance
   -- `H⁰` is bijective on the morphisms out of `A[0]` into an object concentrated in degrees `≥ 0`
   have hH : Function.Bijective (fun β : Q.obj ((HomologicalComplex.single C (ComplexShape.up ℤ)
@@ -235,19 +231,19 @@ theorem bijective_Q_map_mkHomFromSingle (A : C) (Z : CochainComplex C ℤ) [Z.Is
   have hcomp : ∀ t : {t : A ⟶ Z.X 0 // t ≫ Z.d 0 1 = 0},
       (HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 A).inv ≫ eS.inv ≫
         (homologyFunctor C 0).map (Q.map (HomologicalComplex.mkHomFromSingle
-          (c := ComplexShape.up ℤ) (j := 0) t.val (fun k hk => by
+          (c := ComplexShape.up ℤ) (j := 0) t.1 (fun k hk => by
             obtain rfl : k = 1 := by simpa using hk.symm
-            exact t.property))) ≫ eZ.hom =
-      Z.liftCycles t.val 1 (by simp) t.property ≫ Z.homologyπ 0 := by
+            exact t.2))) ≫ eZ.hom =
+      Z.liftCycles t.1 1 (by simp) t.2 ≫ Z.homologyπ 0 := by
     intro t
     have n : (homologyFunctor C 0).map (Q.map (HomologicalComplex.mkHomFromSingle
-        (c := ComplexShape.up ℤ) (j := 0) t.val (fun k hk => by
+        (c := ComplexShape.up ℤ) (j := 0) t.1 (fun k hk => by
           obtain rfl : k = 1 := by simpa using hk.symm
-          exact t.property))) ≫ eZ.hom = eS.hom ≫ HomologicalComplex.homologyMap
-        (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.val
+          exact t.2))) ≫ eZ.hom = eS.hom ≫ HomologicalComplex.homologyMap
+        (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.1
           (fun k hk => by
             obtain rfl : k = 1 := by simpa using hk.symm
-            exact t.property)) 0 :=
+            exact t.2)) 0 :=
       (homologyFunctorFactors C 0).hom.naturality _
     rw [n, Iso.inv_hom_id_assoc,
       ← HomologicalComplex.singleObjCyclesSelfIso_inv_homologyπ_assoc,
@@ -258,7 +254,7 @@ theorem bijective_Q_map_mkHomFromSingle (A : C) (Z : CochainComplex C ℤ) [Z.Is
       HomologicalComplex.singleObjCyclesSelfIso_inv_iCycles_assoc, Iso.inv_hom_id_assoc]
   -- the map `t ↦ liftCycles t ≫ homologyπ` is bijective
   have hlift : Function.Bijective (fun t : {t : A ⟶ Z.X 0 // t ≫ Z.d 0 1 = 0} =>
-      Z.liftCycles t.val 1 (by simp) t.property ≫ Z.homologyπ 0) := by
+      Z.liftCycles t.1 1 (by simp) t.2 ≫ Z.homologyπ 0) := by
     refine ⟨fun t₁ t₂ h => Subtype.ext ?_, fun u => ?_⟩
     · have h' := (cancel_mono (Z.homologyπ 0)).1 h
       have := congrArg (· ≫ Z.iCycles 0) h'
@@ -271,15 +267,15 @@ theorem bijective_Q_map_mkHomFromSingle (A : C) (Z : CochainComplex C ℤ) [Z.Is
       rw [hl, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
   -- conclude
   have key : (fun t : {t : A ⟶ Z.X 0 // t ≫ Z.d 0 1 = 0} =>
-      Z.liftCycles t.val 1 (by simp) t.property ≫ Z.homologyπ 0) =
+      Z.liftCycles t.1 1 (by simp) t.2 ≫ Z.homologyπ 0) =
       (Iso.homCongr
         (eS ≪≫ HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 A) eZ) ∘
         (fun β => (homologyFunctor C 0).map β) ∘
         (fun t : {t : A ⟶ Z.X 0 // t ≫ Z.d 0 1 = 0} =>
-          Q.map (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.val
+          Q.map (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.1
             (fun k hk => by
               obtain rfl : k = 1 := by simpa using hk.symm
-              exact t.property))) := by
+              exact t.2))) := by
     funext t
     simpa [Iso.homCongr] using (hcomp t).symm
   rw [key] at hlift
@@ -290,22 +286,22 @@ theorem bijective_Q_map_mkHomFromSingle (A : C) (Z : CochainComplex C ℤ) [Z.Is
 theorem bijective_Qh_map_mkHomFromSingle (A : C) (Z : CochainComplex C ℤ) [Z.IsStrictlyGE 0] :
     Function.Bijective (fun t : {t : A ⟶ Z.X 0 // t ≫ Z.d 0 1 = 0} =>
       Qh.map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
-        (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.val
+        (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.1
           (fun k hk => by
             obtain rfl : k = 1 := by simpa using hk.symm
-            exact t.property)))) := by
+            exact t.2)))) := by
   have key : (fun t : {t : A ⟶ Z.X 0 // t ≫ Z.d 0 1 = 0} =>
       Qh.map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
-        (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.val
+        (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.1
           (fun k hk => by
             obtain rfl : k = 1 := by simpa using hk.symm
-            exact t.property)))) =
+            exact t.2)))) =
       (fun β => ((quotientCompQhIso C).app _).hom ≫ β ≫ ((quotientCompQhIso C).app Z).inv) ∘
         (fun t : {t : A ⟶ Z.X 0 // t ≫ Z.d 0 1 = 0} =>
-          Q.map (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.val
+          Q.map (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.1
             (fun k hk => by
               obtain rfl : k = 1 := by simpa using hk.symm
-              exact t.property))) := by
+              exact t.2))) := by
     funext t
     simp only [Function.comp_apply, Iso.app_hom, Iso.app_inv]
     rw [← (quotientCompQhIso C).hom.naturality_assoc, Iso.hom_inv_id_app, Category.comp_id]
@@ -411,7 +407,7 @@ theorem quasiIso_map_πTruncGE (Y : CochainComplex C ℤ)
       change Epi (φ.f (i - 1))
       rcases eq_or_lt_of_le (show 0 ≤ i - 1 by omega) with h | h
       · rw [← h]; exact hzero
-      · have := hpos (i - 1) h; exact IsIso.epi_of_iso (φ.f (i - 1))
+      · have := hpos (i - 1) h; infer_instance
     exact ShortComplex.quasiIso_of_epi_of_isIso_of_mono _
 
 end CochainComplex
@@ -494,18 +490,17 @@ def truncCycleOf (i : I) (s : P.relKerObj κ O (P₀.fromOpcycles 0 1) i) :
         (((P.pull (κ.leg i)).mapHomologicalComplex (ComplexShape.up ℤ)).obj (P₀.truncGE 0)).X 0 //
       t ≫ (((P.pull (κ.leg i)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (P₀.truncGE 0)).d 0 1 = 0} :=
-  ⟨s.val ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).inv, by
-    change (s.val ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).inv) ≫
+  ⟨s.1 ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).inv, by
+    change (s.1 ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).inv) ≫
       (P.pull (κ.leg i)).map ((P₀.truncGE 0).d 0 1) = 0
     rw [CochainComplex.truncGE_d_zero_one, Category.assoc, ← Functor.map_comp,
-      Iso.inv_hom_id_assoc, Functor.map_comp, ← Category.assoc, s.property, zero_comp]⟩
+      Iso.inv_hom_id_assoc, Functor.map_comp, ← Category.assoc, s.2, zero_comp]⟩
 
 omit [∀ a, HasDerivedCategory.{v₂} (M a)] hrex in
 /-- The underlying morphism of `truncCycleOf` is the section followed by the pullback of the
 identification of the opcycles of `P₀` with the degree-zero term of `τ_{≥ 0}P₀`. -/
 theorem truncCycleOf_coe (i : I) (s : P.relKerObj κ O (P₀.fromOpcycles 0 1) i) :
-    (P.truncCycleOf κ O P₀ i s).val = s.val ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles
-        0).inv :=
+    (P.truncCycleOf κ O P₀ i s).1 = s.1 ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).inv :=
   rfl
 
 /-- The section of the relative kernel functor attached to the cycles of degree zero of the
@@ -516,9 +511,9 @@ def ofTruncCycle (i : I)
       t ≫ (((P.pull (κ.leg i)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (P₀.truncGE 0)).d 0 1 = 0}) :
     P.relKerObj κ O (P₀.fromOpcycles 0 1) i :=
-  ⟨t.val ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).hom, by
+  ⟨t.1 ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).hom, by
     have : IsIso ((P₀.πTruncGE 0).f 1) := P₀.isIso_πTruncGE_f_of_lt 0 1 (by norm_num)
-    have h : t.val ≫ (P.pull (κ.leg i)).map ((P₀.truncGE 0).d 0 1) = 0 := t.property
+    have h : t.1 ≫ (P.pull (κ.leg i)).map ((P₀.truncGE 0).d 0 1) = 0 := t.2
     rw [CochainComplex.truncGE_d_zero_one, Functor.map_comp, Functor.map_comp] at h
     rw [Category.assoc, ← cancel_mono ((P.pull (κ.leg i)).map ((P₀.πTruncGE 0).f 1)),
       Category.assoc, zero_comp]
@@ -534,13 +529,13 @@ def truncCycleEquiv (i : I) :
   toFun := P.truncCycleOf κ O P₀ i
   invFun := P.ofTruncCycle κ O P₀ i
   left_inv s := Subtype.ext (by
-    change (s.val ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).inv) ≫
-      (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).hom = s.val
+    change (s.1 ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).inv) ≫
+      (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).hom = s.1
     rw [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id, Functor.map_id]
     exact Category.comp_id _)
   right_inv t := Subtype.ext (by
-    change (t.val ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).hom) ≫
-      (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).inv = t.val
+    change (t.1 ≫ (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).hom) ≫
+      (P.pull (κ.leg i)).map (P₀.truncGEXIsoOpcycles 0).inv = t.1
     rw [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id, Functor.map_id]
     exact Category.comp_id _)
 
@@ -553,9 +548,9 @@ def truncChainOf (i : I) (s : P.relKerObj κ O (P₀.fromOpcycles 0 1) i) :
   (HomologicalComplex.singleMapHomologicalComplex (P.pull (κ.leg i))
       (ComplexShape.up ℤ) 0).hom.app O ≫
     HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0)
-      (P.truncCycleOf κ O P₀ i s).val (fun k hk => by
+      (P.truncCycleOf κ O P₀ i s).1 (fun k hk => by
         obtain rfl : k = 1 := by simpa using hk.symm
-        exact (P.truncCycleOf κ O P₀ i s).property)
+        exact (P.truncCycleOf κ O P₀ i s).2)
 
 omit [∀ a, HasDerivedCategory.{v₂} (M a)] hrex in
 /-- The pullback of the truncation `τ_{≥ 0}P₀` is concentrated in degrees `≥ 0`. -/
@@ -589,7 +584,7 @@ theorem truncChainOf_relKerMap (hP : P.IsCoherent) {j i : I} (g : j ⟶ i)
       NatTrans.mapHomologicalComplex_app_f, HomologicalComplex.mkHomFromSingle_f,
       HomologicalComplex.singleMapHomologicalComplex_hom_app_self, Category.assoc,
       Iso.inv_hom_id_assoc, Functor.map_comp, truncCycleOf_coe]
-    change _ ≫ Functor.conjHom (P.triangle (κ.w g)) s.val ≫ _ = _
+    change _ ≫ Functor.conjHom (P.triangle (κ.w g)) s.1 ≫ _ = _
     simp only [Functor.conjHom, Category.assoc]
     have n₁ := (P.triangle (κ.w g)).hom.naturality
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 O).hom
@@ -645,10 +640,10 @@ theorem bijective_sectionsToDerived (i : I) :
           t ≫ (((P.pull (κ.leg i)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
             (P₀.truncGE 0)).d 0 1 = 0} =>
           DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
-            (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.val
+            (HomologicalComplex.mkHomFromSingle (c := ComplexShape.up ℤ) (j := 0) t.1
               (fun k hk => by
                 obtain rfl : k = 1 := by simpa using hk.symm
-                exact t.property)))) ∘ (P.truncCycleEquiv κ O P₀ i) := by
+                exact t.2)))) ∘ (P.truncCycleEquiv κ O P₀ i) := by
     funext s
     simp only [Function.comp_apply, sectionsToDerived, truncChainOf, e, Functor.mapIso_hom,
       Iso.app_hom, Functor.map_comp, Category.assoc]
@@ -983,6 +978,9 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

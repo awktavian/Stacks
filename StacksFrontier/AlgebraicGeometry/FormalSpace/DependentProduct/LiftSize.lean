@@ -43,20 +43,20 @@ theorem Scheme.size_le_of_etale_of_isClosedImmersion {L U L₀ : Scheme.{u}} (q 
   refine Scheme.size_le_of_bounds ((Scheme.aleph0_le_size L₀).trans (le_max_left _ _)) ?_ ?_
   · -- the affine opens of `L` inject into those of `L₀`
     refine (mk_le_of_injective (f := fun W : L.affineOpens ↦
-      (⟨j ⁻¹ᵁ W.val, W.property.preimage j⟩ : L₀.affineOpens)) ?_).trans
+      (⟨j ⁻¹ᵁ W.1, W.2.preimage j⟩ : L₀.affineOpens)) ?_).trans
       ((Scheme.mk_affineOpens_le_size L₀).trans (le_max_left _ _))
     intro W W' h
-    have h' : j ⁻¹ᵁ W.val = j ⁻¹ᵁ W'.val := congrArg Subtype.val h
+    have h' : j ⁻¹ᵁ W.1 = j ⁻¹ᵁ W'.1 := congrArg Subtype.val h
     refine Subtype.ext (TopologicalSpace.Opens.ext (Set.ext fun x ↦ ?_))
     obtain ⟨y, rfl⟩ := hj x
     exact Iff.of_eq (congrArg (y ∈ ·) h')
   · -- an affine open of `L` is of finite type and quasi-compact over `U`
     intro W
-    have : IsAffine (W.val : Scheme.{u}) := W.property
-    rw [← Scheme.mk_sections_coe_opens L W.val]
-    refine ((Scheme.mk_sections_le_size (W.val : Scheme.{u})
+    have : IsAffine (W.1 : Scheme.{u}) := W.2
+    rw [← Scheme.mk_sections_coe_opens L W.1]
+    refine ((Scheme.mk_sections_le_size (W.1 : Scheme.{u})
       ⟨⊤, isAffineOpen_top _⟩).trans ?_).trans (le_max_right _ _)
-    exact Scheme.size_le_of_locallyOfFiniteType (W.val.ι ≫ q)
+    exact Scheme.size_le_of_locallyOfFiniteType (W.1.ι ≫ q)
 
 end AlgebraicGeometry
 

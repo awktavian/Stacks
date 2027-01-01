@@ -58,14 +58,14 @@ public def coverTranslate (a : k) : cover k A g ⟶ cover k A g :=
 
 public theorem coverTranslate_zero : coverTranslate k A g 0 = 𝟙 _ := by
   ext : 1
-  change Spec.map _ = 𝟙 _
+  show Spec.map _ = 𝟙 _
   rw [translate_zero]
   exact Spec.map_id _
 
 public theorem coverTranslate_add (a b : k) :
     coverTranslate k A g (a + b) = coverTranslate k A g a ≫ coverTranslate k A g b := by
   ext : 1
-  change Spec.map _ = Spec.map _ ≫ Spec.map _
+  show Spec.map _ = Spec.map _ ≫ Spec.map _
   rw [← Spec.map_comp, translate_add]
   rfl
 
@@ -77,10 +77,10 @@ variable {k A g}
 public def fiberRingHom {s : GeometricPoint (Spec (.of A))}
     (p : (finiteEtaleFiberFunctor s).obj (cover k A g)) :
     CommRingCat.of (Ring k g) ⟶ .of s.residueField :=
-  Spec.preimage p.val
+  Spec.preimage p.1
 
 public theorem spec_map_fiberRingHom {s : GeometricPoint (Spec (.of A))}
-    (p : (finiteEtaleFiberFunctor s).obj (cover k A g)) : Spec.map (fiberRingHom p) = p.val :=
+    (p : (finiteEtaleFiberFunctor s).obj (cover k A g)) : Spec.map (fiberRingHom p) = p.1 :=
   Spec.map_preimage _
 
 /-- Points of a geometric fibre are determined by their ring homomorphisms. -/
@@ -99,7 +99,7 @@ public theorem fiberRingHom_algebraMap {s : GeometricPoint (Spec (.of A))}
       CommRingCat.ofHom (algebraMap A (Ring k g)) ≫ fiberRingHom q := by
     apply Spec.map_injective
     rw [Spec.map_comp, Spec.map_comp, spec_map_fiberRingHom, spec_map_fiberRingHom]
-    exact p.property.trans q.property.symm
+    exact p.2.trans q.2.symm
   exact congrArg (fun f => f.hom x) h
 
 /-- The action of a translation on the ring homomorphism of a fibre point. -/
@@ -138,7 +138,7 @@ public theorem existsUnique_map_coverTranslate (s : GeometricPoint (Spec (.of A)
   have hval : ∀ a : k, fiberRoot ((finiteEtaleFiberFunctor s).map (coverTranslate k A g a) p) =
       fiberRoot p + algebraMap k s.residueField a := fun a => by
     rw [fiberRoot, fiberRingHom_map_coverTranslate]
-    change (fiberRingHom p).hom (translate k g a (AdjoinRoot.root (poly k g))) = _
+    show (fiberRingHom p).hom (translate k g a (AdjoinRoot.root (poly k g))) = _
     rw [translate_root, map_add, hk]
   have hpow : (fiberRoot q - fiberRoot p) ^ Fintype.card k = fiberRoot q - fiberRoot p := by
     have h := add_pow_card k (fiberRoot q - fiberRoot p) (fiberRoot p)
@@ -152,10 +152,10 @@ public theorem existsUnique_map_coverTranslate (s : GeometricPoint (Spec (.of A)
     refine AdjoinRoot.ringHom_ext ?_ ?_
     · ext x
       rw [RingHom.comp_apply, RingHom.comp_apply, fiberRingHom_map_coverTranslate]
-      change (fiberRingHom p).hom (translate k g a (algebraMap A (Ring k g) x)) = _
+      show (fiberRingHom p).hom (translate k g a (algebraMap A (Ring k g) x)) = _
       rw [AlgHom.commutes, fiberRingHom_algebraMap p q]
       rfl
-    · change fiberRoot ((finiteEtaleFiberFunctor s).map (coverTranslate k A g a) p) = fiberRoot q
+    · show fiberRoot ((finiteEtaleFiberFunctor s).map (coverTranslate k A g a) p) = fiberRoot q
       rw [hval, ha]
       ring
   · have h := congrArg fiberRoot hb

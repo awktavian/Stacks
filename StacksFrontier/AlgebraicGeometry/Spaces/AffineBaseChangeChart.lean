@@ -71,16 +71,16 @@ representing the fibre product of `f` and `Q.hom`; the base-changed chart repres
 fibre product, so the two are isomorphic and affineness transfers. -/
 theorem isAffine_smallBaseChange_obj {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    (Q : SmallEtale B S hS X.obj)
-    (hQ : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Q)) :
-    IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj
+    (Q : SmallEtale B S hS X.1)
+    (hQ : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Q)) :
+    IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj
       ((smallBaseChange B S hS f hf).obj Q)) := by
-  obtain ⟨W, p, q, hpb⟩ := haff ⟨(SmallEtale.toOver B S hS X.obj).obj Q, hQ⟩ Q.obj.hom
+  obtain ⟨W, p, q, hpb⟩ := haff ⟨(SmallEtale.toOver B S hS X.1).obj Q, hQ⟩ Q.1.hom
   have hW : IsAffine ((BigFppfOver.toScheme B S hS).obj
       ((BigAffineFppf.inclusion B S hS).obj W)) := W.property
   have e := (BigFppfOver.toScheme B S hS).mapIso
-    (yoneda.preimageIso (hpb.isoIsPullback _ _ (hf.isPullback Q.obj.hom)))
-  change IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback Q.obj.hom))
+    (yoneda.preimageIso (hpb.isoIsPullback _ _ (hf.isPullback Q.1.hom)))
+  show IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback Q.1.hom))
   exact IsAffine.of_isIso e.inv
 
 end AlgebraicGeometry.Space

@@ -179,7 +179,7 @@ private theorem isOpenImmersion_ι_comp_finiteOpenAmbientMap
       (p.subspace.ι ≫ finiteOpenAmbientMap B S hS p.toBase j f' f hj) := by
   let Q := MorphismProperty.inverseImage (@AlgebraicGeometry.IsOpenImmersion.{u} :
     MorphismProperty Scheme.{u}) (AlgebraicGeometry.BigFppfOver.toScheme B S hS)
-  change Q.presheaf _
+  show Q.presheaf _
   exact MorphismProperty.comp_mem Q.presheaf _ _ p.isOpen.2
     (finiteOpenAmbientMap_isOpenImmersion B S hS p.toBase j f' f hj hjOpen)
 
@@ -204,11 +204,11 @@ private noncomputable def finiteOpenImagePair
   let M := AlgebraicGeometry.AlgebraicSpaces.fiberProduct B S hS p.toBase f
   let g : M' ⟶ M := ObjectProperty.homMk
     (finiteOpenAmbientMap B S hS p.toBase j f' f hj)
-  let r : p.subspace.toFunctor ⟶ M.obj := p.subspace.ι ≫ g.hom
+  let r : p.subspace.toFunctor ⟶ M.1 := p.subspace.ι ≫ g.hom
   have hrOpen : AlgebraicGeometry.Space.IsOpenImmersion B S hS r :=
     isOpenImmersion_ι_comp_finiteOpenAmbientMap B S hS j f' f hj hjOpen T p
   have : Mono r := mono_of_openImmersion B S hS r hrOpen
-  let Z : Subfunctor M.obj := Subfunctor.range r
+  let Z : Subfunctor M.1 := Subfunctor.range r
   let e : p.subspace.toFunctor ≅ Z.toFunctor := asIso (Subfunctor.toRange r)
   have hZ : AlgebraicGeometry.Space.IsOpenSubspace B S hS Z :=
     isOpenSubspace_range_of_open B S hS r p.isOpen.1 hrOpen

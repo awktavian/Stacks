@@ -383,7 +383,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 is the comparison along `a ≫ π`, both read at a common `Q = a ≫ π = b ≫ π`. -/
 theorem pullbackTransport_comp_modulePullbackCompIso_hom_app {T Y X : AlgebraicSpaces B S hS}
     (π : Y ⟶ X) {a b : T ⟶ Y} (h : a = b) {Q : T ⟶ X} (ha : a ≫ π = Q) (hb : b ≫ π = Q)
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     pullbackTransport ((modulePullback B S hS π).obj M) h ≫
         (modulePullbackCompIso B S hS b π).hom.app M ≫ pullbackTransport M hb =
       (modulePullbackCompIso B S hS a π).hom.app M ≫ pullbackTransport M ha := by
@@ -393,7 +393,7 @@ theorem pullbackTransport_comp_modulePullbackCompIso_hom_app {T Y X : AlgebraicS
 /-- Unflattening, followed by the contraction along the source, is the contraction along the
 target followed by the morphism unflattened. -/
 theorem modulePullbackUnflatten_comp_modulePullbackCompIso_hom_app {V U Z : AlgebraicSpaces B S hS}
-    (t s : V ⟶ U) (φ : U ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property)
+    (t s : V ⟶ U) (φ : U ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2)
     (x : (modulePullback B S hS (t ≫ φ)).obj M ⟶ (modulePullback B S hS (s ≫ φ)).obj M) :
     modulePullbackUnflatten φ x ≫ (modulePullbackCompIso B S hS s φ).hom.app M =
       (modulePullbackCompIso B S hS t φ).hom.app M ≫ x := by
@@ -407,7 +407,7 @@ followed by the contraction `s^*φ^*π^*M ≅ Q^*M` is the contraction `t^*φ^*�
 theorem modulePullbackUnflatten_pullbackTransport_comp_modulePullbackCompIso
     {V U P X : AlgebraicSpaces B S hS} (t s : V ⟶ U) (φ : U ⟶ P) (hφ : t ≫ φ = s ≫ φ)
     (π : P ⟶ X) {Q : V ⟶ X} (ht : (t ≫ φ) ≫ π = Q) (hs : (s ≫ φ) ≫ π = Q)
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     modulePullbackUnflatten φ (pullbackTransport ((modulePullback B S hS π).obj M) hφ) ≫
         (modulePullbackCompIso B S hS s φ).hom.app ((modulePullback B S hS π).obj M) ≫
           (modulePullbackCompIso B S hS (s ≫ φ) π).hom.app M ≫ pullbackTransport M hs =
@@ -424,7 +424,7 @@ theorem spaceBaseDescent_comp_modulePullbackCompIso {A : AlgebraicSpaces B S hS}
     (G : GroupoidInAlgebraicSpaces B S hS A) {P X : AlgebraicSpaces B S hS}
     (φ : G.objects ⟶ P) (hφ : G.target ≫ φ = G.source ≫ φ) (π : P ⟶ X) {Q : G.arrows ⟶ X}
     (ht : (G.target ≫ φ) ≫ π = Q) (hs : (G.source ≫ φ) ≫ π = Q)
-    (M : Modules.{u, u} B S hS X.obj X.property) :
+    (M : Modules.{u, u} B S hS X.1 X.2) :
     comp₂ (spaceBaseDescent B S hS G φ hφ ((modulePullback B S hS π).obj M))
         (comp₂ ((modulePullbackCompIso B S hS G.source φ).hom.app
             ((modulePullback B S hS π).obj M))
@@ -459,8 +459,7 @@ common `Q`, the comparison `ch_s` is invertible, and `δ` is read as the identit
 with named binary composites (`CategoryTheory.comp₂`), so that they are compared factor by factor
 with identities whose intermediate objects are spelled differently. -/
 theorem transitionCommutes_of_chartSquares {U V : AlgebraicSpaces B S hS} {a b : V ⟶ U}
-    {F G : Modules.{u, u} B S hS U.obj U.property}
-    {Ct Cs Q M : Modules.{u, u} B S hS V.obj V.property}
+    {F G : Modules.{u, u} B S hS U.1 U.2} {Ct Cs Q M : Modules.{u, u} B S hS V.1 V.2}
     (δ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) (ι : F ⟶ G)
     (C3t : (modulePullback B S hS a).obj G ≅ Ct) (C3s : (modulePullback B S hS b).obj G ≅ Cs)
     (chT : Ct ⟶ M) (chS : Cs ⟶ M) (chSi : M ⟶ Cs) (hchS : comp₂ chS chSi = 𝟙 _)
@@ -481,14 +480,14 @@ the transport of `M`.  The intermediate object is spelled `a^*(π^*M)`, as the s
 transport, so that the statement matches a chain in which the transport follows a morphism into
 `a^*(π^*M)`. -/
 theorem modulePullbackCompIso_inv_comp_pullbackTransport_comp_hom {T Y X : AlgebraicSpaces B S hS}
-    (π : Y ⟶ X) {a b : T ⟶ Y} (h : a = b) (M : Modules.{u, u} B S hS X.obj X.property) :
+    (π : Y ⟶ X) {a b : T ⟶ Y} (h : a = b) (M : Modules.{u, u} B S hS X.1 X.2) :
     CategoryStruct.comp (Y := (modulePullback B S hS a).obj ((modulePullback B S hS π).obj M))
       ((modulePullbackCompIso B S hS a π).inv.app M)
         (pullbackTransport ((modulePullback B S hS π).obj M) h ≫
           (modulePullbackCompIso B S hS b π).hom.app M) =
       pullbackTransport M (congrArg (· ≫ π) h : a ≫ π = b ≫ π) := by
   subst h
-  change _ ≫ 𝟙 _ ≫ _ = 𝟙 _
+  show _ ≫ 𝟙 _ ≫ _ = 𝟙 _
   rw [Category.id_comp, Iso.inv_hom_id_app]
 
 end Coherence
@@ -507,7 +506,7 @@ variable (s : RelativeProjSituation.{u, m})
 as a quasi-coherent module on the scheme of `V`: the Zariski reading of the inverse image of
 `𝒜_n` along `v`. -/
 abbrev pointPieceQcoh (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.obj) (n : ℤ) :
+    (v : yoneda.obj V ⟶ s.space.1) (n : ℤ) :
     (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V).ringCatSheaf).FullSubcategory :=
   zariskiReadingQcoh V ((etalePointAlgebra s.shrink.algebra V v).piece n)
@@ -515,8 +514,8 @@ abbrev pointPieceQcoh (V : BigFppfOver s.site s.base s.containsBase)
 
 section Chain
 
-variable {U V : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U ⟶ s.space.obj}
-  {v : yoneda.obj V ⟶ s.space.obj} (k : V ⟶ U) (hv : yoneda.map k ≫ u = v)
+variable {U V : BigFppfOver s.site s.base s.containsBase} {u : yoneda.obj U ⟶ s.space.1}
+  {v : yoneda.obj V ⟶ s.space.1} (k : V ⟶ U) (hv : yoneda.map k ≫ u = v)
   (y : s.relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
   (hy : s.relativeProjPoints.LiesOver y k)
 

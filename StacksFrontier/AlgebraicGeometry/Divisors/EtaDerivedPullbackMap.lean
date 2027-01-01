@@ -63,7 +63,8 @@ triple, for an arbitrary `h`; that is
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
   Stacks.SheafOfModules.Tensor.ringSheaf
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits

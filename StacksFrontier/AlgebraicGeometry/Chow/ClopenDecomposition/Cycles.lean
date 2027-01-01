@@ -53,8 +53,8 @@ The projection `Stacks.Chow.cycleGroupOpensRestrict` is defined directly, as the
 the coefficient function. The source describes it instead as flat pullback along the open
 immersion `X_i → X`, which is flat and locally of finite type of relative dimension zero. The two
 agree: `Stacks.Chow.cycleGroupOpensRestrict_eq_flatPullback` in
-`StacksFrontier.AlgebraicGeometry.Chow.ClopenDecomposition.FlatPullback`. That identification is
-what the criterion lemma of Stacks 02UC needs, since it is what makes capping with a bivariant class
+`StacksFrontier.AlgebraicGeometry.Chow.ClopenDecomposition.FlatPullback`. That identification is what
+the criterion lemma of Stacks 02UC needs, since it is what makes capping with a bivariant class
 commute with the projections; it is kept in a separate module so that this one, which is pure
 cycle bookkeeping, does not depend on the construction of flat pullback.
 
@@ -131,10 +131,10 @@ decomposition of `X` into open and closed subschemes this is the projection of t
 decomposition `Stacks.Chow.cycleGroupClopenEquiv`. -/
 def cycleGroupOpensRestrict (C : ChowSituation.{u}) (f : X ⟶ C.S) [LocallyOfFiniteType f]
     (U : X.Opens) (k : ℤ) : CycleGroup C f k →+ CycleGroup C (U.ι ≫ f) k where
-  toFun c := ⟨opensRestrictCycle U c.val,
-    opensRestrictCycle_mem_cyclesOfDimension C f U k c.property⟩
+  toFun c := ⟨opensRestrictCycle U c.1,
+    opensRestrictCycle_mem_cyclesOfDimension C f U k c.2⟩
   map_zero' := Subtype.ext (opensRestrictCycle_zero U)
-  map_add' c d := Subtype.ext (opensRestrictCycle_add U c.val d.val)
+  map_add' c d := Subtype.ext (opensRestrictCycle_add U c.1 d.1)
 
 /-- The coefficient of the projection `cycleGroupOpensRestrict C f U k c` at a point `z` of `U`
 is the coefficient of `c` at the image of `z` in `X`. -/
@@ -142,7 +142,7 @@ is the coefficient of `c` at the image of `z` in `X`. -/
 theorem cycleGroupOpensRestrict_apply (C : ChowSituation.{u}) (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (U : X.Opens) (k : ℤ) (c : CycleGroup C f k)
     (z : (U : Scheme.{u})) :
-    (cycleGroupOpensRestrict C f U k c).val z = c.val (U.ι.base z) :=
+    (cycleGroupOpensRestrict C f U k c).1 z = c.1 (U.ι.base z) :=
   rfl
 
 /-! ### Gluing a family of cycles on the pieces of a decomposition -/
@@ -176,7 +176,7 @@ theorem glueCycleFun_locallyFiniteSupport (h : IsClopenDecomposition U)
   rintro y ⟨⟨w, hwt, rfl⟩, hyne⟩
   refine ⟨w, ⟨hwt, ?_⟩, rfl⟩
   have hw : glueCycleFun h g ((U (h.index x)).ι.base w) = g (h.index x) w :=
-    glueCycleFun_apply_of_mem h g w.property
+    glueCycleFun_apply_of_mem h g w.2
   exact fun hzero ↦ hyne (hw.trans hzero)
 
 /-- The cycle on `X` glued from a family of cycles on the pieces of a decomposition of `X` into
@@ -200,7 +200,7 @@ theorem glueCycle_apply_of_mem (h : IsClopenDecomposition U)
 theorem opensRestrictCycle_glueCycle (h : IsClopenDecomposition U)
     (g : ∀ i, AlgebraicCycle (U i : Scheme.{u}) ℤ) (i : I) :
     opensRestrictCycle (U i) (glueCycle h g) = g i :=
-  Function.locallyFinsuppWithin.ext fun z ↦ glueCycle_apply_of_mem h g z.property
+  Function.locallyFinsuppWithin.ext fun z ↦ glueCycle_apply_of_mem h g z.2
 
 /-- Gluing the restrictions of a cycle to the pieces recovers the cycle. -/
 @[simp]
@@ -229,11 +229,11 @@ def cycleGroupClopenEquiv (C : ChowSituation.{u}) (f : X ⟶ C.S) [LocallyOfFini
     (h : IsClopenDecomposition U) (k : ℤ) :
     CycleGroup C f k ≃+ ∀ i, CycleGroup C ((U i).ι ≫ f) k where
   toFun c i := cycleGroupOpensRestrict C f (U i) k c
-  invFun g := ⟨glueCycle h fun i ↦ (g i).val,
-    glueCycle_mem_cyclesOfDimension C f h k fun i ↦ (g i).property⟩
-  left_inv c := Subtype.ext (glueCycle_opensRestrictCycle h c.val)
+  invFun g := ⟨glueCycle h fun i ↦ (g i).1,
+    glueCycle_mem_cyclesOfDimension C f h k fun i ↦ (g i).2⟩
+  left_inv c := Subtype.ext (glueCycle_opensRestrictCycle h c.1)
   right_inv g := funext fun i ↦
-    Subtype.ext (opensRestrictCycle_glueCycle h (fun j ↦ (g j).val) i)
+    Subtype.ext (opensRestrictCycle_glueCycle h (fun j ↦ (g j).1) i)
   map_add' c d := funext fun i ↦ (cycleGroupOpensRestrict C f (U i) k).map_add c d
 
 /-- The component at `i` of the image of a cycle under `cycleGroupClopenEquiv` is its
@@ -250,7 +250,7 @@ theorem cycleGroupClopenEquiv_apply (C : ChowSituation.{u}) (f : X ⟶ C.S)
 theorem cycleGroupClopenEquiv_symm_apply (C : ChowSituation.{u}) (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (h : IsClopenDecomposition U) (k : ℤ)
     (g : ∀ i, CycleGroup C ((U i).ι ≫ f) k) {i : I} {x : X} (hx : x ∈ U i) :
-    ((cycleGroupClopenEquiv C f h k).symm g).val x = (g i).val ⟨x, hx⟩ :=
+    ((cycleGroupClopenEquiv C f h k).symm g).1 x = (g i).1 ⟨x, hx⟩ :=
   glueCycle_apply_of_mem h _ hx
 
 end Stacks.Chow

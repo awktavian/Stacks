@@ -51,11 +51,6 @@ computations need.
 * [Stacks Project, Tag 08PC](https://stacks.math.columbia.edu/tag/08PC)
 -/
 
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.isContinuous_overPost_u
-attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.p'Continuous
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.sourceSliceProjection_isContinuous
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits
@@ -290,10 +285,10 @@ private def cartesianSectionFunctorComp
   let t := T.cartesianSectionFunctor
   let bNat : (v ⋙ q) ⋙ r ≅ t ⋙ r := cartesianSectionFunctorCompBase S U' E T
   let α (X : Over (S.p.obj (S.u.obj U'))) : (v ⋙ q).obj X ≅ t.obj X :=
-    (cartesianSectionFunctorCompApp S U' E T X).val
+    (cartesianSectionFunctorCompApp S U' E T X).1
   refine NatIso.ofComponents α (fun {X Y} f => ?_)
   have hα (Z : Over (S.p.obj (S.u.obj U'))) :
-      r.map (α Z).hom = bNat.hom.app Z := (cartesianSectionFunctorCompApp S U' E T Z).property
+      r.map (α Z).hom = bNat.hom.app Z := (cartesianSectionFunctorCompApp S U' E T Z).2
   have hr : r.map ((v ⋙ q).map f ≫ (α Y).hom) =
       r.map ((α X).hom ≫ t.map f) := by
     simp only [Functor.map_comp, hα]
@@ -331,7 +326,7 @@ private theorem post_map_cartesianSectionFunctorComp_hom_app
     (Over.post S.p : Over (S.u.obj U') ⥤ Over (S.p.obj (S.u.obj U'))).map
         ((cartesianSectionFunctorComp S U' E T).hom.app X) =
       (cartesianSectionFunctorCompBase S U' E T).hom.app X :=
-  (cartesianSectionFunctorCompApp S U' E T X).property
+  (cartesianSectionFunctorCompApp S U' E T X).2
 
 /-- **The 2-cell identity on the base slice that the mate-form of Stacks 08PB rests on.** The
 counit of the target cartesian section's adjunction, at an object of the base slice, is the
@@ -370,9 +365,10 @@ private theorem sourceSliceProjectionComp_counit_compat
 
 universe ua va
 
+attribute [instance] sourceSliceProjection_isContinuous
 
 /-- The localized target projection `π_U : C/u(U') ⥤ D/p(u(U'))` is continuous. -/
-theorem isContinuous_overPostProjection :
+instance isContinuous_overPostProjection :
     (Over.post S.p : Over (S.u.obj U') ⥤ Over (S.p.obj (S.u.obj U'))).IsContinuous
       (S.totalTopology.over (S.u.obj U')) (S.base.J.over (S.p.obj (S.u.obj U'))) :=
   (localizedProjectionSection
@@ -380,11 +376,9 @@ theorem isContinuous_overPostProjection :
       FibredCategorySituation.{u₀, v₀, u₁, v₁, max w u₀ u₁ u₂ v₀ v₁ v₂})
     (S.u.obj U')).isContinuous
 
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.isContinuous_overPostProjection
-
 -- Continuity of the localized 1-morphism is already proved above; the statement below needs it
 -- as an instance, and no second copy of it is introduced.
+attribute [instance] isContinuous_overPost_u
 
 /-- **The localized lower shriek carries an inverse image from the base to the inverse image
 from the base**: for sheaves with values in any category `A`,
@@ -445,26 +439,20 @@ noncomputable def localizedLowerShriekSourceProjectionIso (A : Type ua) [Categor
       (K := S.base.J.over (S.p.obj (S.u.obj U'))) A)
 
 /-- The cartesian section of the localized source projection is continuous. -/
-private theorem isContinuous_sourceSliceCartesianSection :
+private instance isContinuous_sourceSliceCartesianSection :
     ((sourceSliceSectionData S U' (p'_obj_eq S U')).cartesianSectionFunctor).IsContinuous
       (S.base.J.over (S.p.obj (S.u.obj U'))) (S.sourceTopology.over U') :=
   (sourceSliceSectionData S U' (p'_obj_eq S U')).cartesianSection_isContinuous
-
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.isContinuous_sourceSliceCartesianSection
 
 /-- The cartesian section of the localized source projection is cocontinuous. Recorded beside
 `isContinuous_sourceSliceCartesianSection` because the Stacks 08P9 datum it is read off is
 file-private, so no consumer can produce it: restriction along the section is right exact only
 through this, and that right exactness is what
 `MorphismSituation.sourceCartesianLiftRestriction` needs. -/
-private theorem isCocontinuous_sourceSliceCartesianSection :
+private instance isCocontinuous_sourceSliceCartesianSection :
     ((sourceSliceSectionData S U' (p'_obj_eq S U')).cartesianSectionFunctor).IsCocontinuous
       (S.base.J.over (S.p.obj (S.u.obj U'))) (S.sourceTopology.over U') :=
   (sourceSliceSectionData S U' (p'_obj_eq S U')).cartesianSection_isCocontinuous
-
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.isCocontinuous_sourceSliceCartesianSection
 
 /-- **The cartesian section of the localized source projection sends the terminal object of
 `D/p(u(U'))` back to `U'`.** Its value at `𝟙 : p(u(U')) ⟶ p(u(U'))` is a strongly cartesian
@@ -532,7 +520,7 @@ private def sourceSliceCartesianSectionComp :
           max w u₀ u₁ u₂ v₀ v₁ v₂}) (S.u.obj U'))
 
 /-- The cartesian section of the localized target projection is continuous. -/
-private theorem isContinuous_targetSliceCartesianSection :
+private instance isContinuous_targetSliceCartesianSection :
     (localizedProjectionSection
         ({ base := S.base, C := S.total, p := S.p, isFibered := S.pFibered } :
           FibredCategorySituation.{u₀, v₀, u₁, v₁,
@@ -542,9 +530,6 @@ private theorem isContinuous_targetSliceCartesianSection :
     ({ base := S.base, C := S.total, p := S.p, isFibered := S.pFibered } :
       FibredCategorySituation.{u₀, v₀, u₁, v₁,
         max w u₀ u₁ u₂ v₀ v₁ v₂}) (S.u.obj U')).cartesianSection_isContinuous
-
-attribute [local instance]
-  Stacks.Sites.FibredCategory.MorphismSituation.isContinuous_targetSliceCartesianSection
 
 /-- **The adjoint transpose of a component of the Stacks 08PB comparison.**
 

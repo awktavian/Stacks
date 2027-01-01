@@ -94,7 +94,7 @@ theorem res_baseRingToSections {U V : X.left.Opens} (h : V ≤ U) (a : A) :
     (X.left.presheaf.map (homOfLE h).op).hom
         (baseRingToSections A X (op U) a : Γ(X.left, U)) =
       (baseRingToSections A X (op V) a : Γ(X.left, V)) := by
-  change (X.left.presheaf.map (homOfLE h).op).hom
+  show (X.left.presheaf.map (homOfLE h).op).hom
       ((X.left.presheaf.map (homOfLE (le_top (a := U))).op).hom
         (((Scheme.ΓSpecIso (.of A)).inv ≫ X.hom.appTop).hom a)) = _
   rw [← CommRingCat.comp_apply, ← Functor.map_comp, ← op_comp]
@@ -103,7 +103,7 @@ theorem res_baseRingToSections {U V : X.left.Opens} (h : V ≤ U) (a : A) :
 /-- Over an affine open the function attached to `a ∈ Iᵏ` lies in the `k`-th power of the ideal
 that `I · 𝒪_X` cuts out there. -/
 theorem baseRingToSections_mem_pow (k : ℕ) {a : A} (ha : a ∈ I ^ k) (V : X.left.affineOpens) :
-    (baseRingToSections A X (op V.val) a : Γ(X.left, V.val)) ∈
+    (baseRingToSections A X (op V.1) a : Γ(X.left, V.1)) ∈
       ((baseIdealSheaf A I X.hom).ideal V) ^ k := by
   rw [baseIdealSheaf_ideal, ← Ideal.map_pow, ← baseIdeal_pow]
   exact Ideal.mem_map_of_mem _ (mem_baseIdeal A (I ^ k) X.hom ha)
@@ -126,29 +126,29 @@ theorem quotient_baseUnitSection_eq_zero (k : ℕ) {a : A} (ha : a ∈ I ^ k) (U
   apply TopCat.Presheaf.IsSheaf.section_ext (U := op U) Q.isSheaf
   intro z hz
   obtain ⟨V, ⟨V₀, hV₀, rfl⟩, hzV, hVU⟩ :=
-    X.left.isBasis_affineOpens.exists_subset_of_mem_open hz U.is_open'
+    X.left.isBasis_affineOpens.exists_subset_of_mem_open hz U.2
   let V : X.left.affineOpens := ⟨V₀, hV₀⟩
-  let h : V.val ≤ U := hVU
+  let h : V.1 ≤ U := hVU
   let f := (homOfLE h).op
-  have hmem : (baseRingToSections A X (op V.val) a : Γ(X.left, V.val)) ∈ J.ideal V := by
-    change (baseRingToSections A X (op V.val) a : Γ(X.left, V.val)) ∈
+  have hmem : (baseRingToSections A X (op V.1) a : Γ(X.left, V.1)) ∈ J.ideal V := by
+    show (baseRingToSections A X (op V.1) a : Γ(X.left, V.1)) ∈
       ((baseIdealSheaf A I X.hom) ^ k).ideal V
     rw [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply]
     exact baseRingToSections_mem_pow I X k ha V
-  have hqV : ((q.val.app (op V.val)).hom) (baseUnitSection X a V.val) = 0 := by
-    change (J.subschemeι.app V.val).hom
-      (baseRingToSections A X (op V.val) a : Γ(X.left, V.val)) = 0
+  have hqV : ((q.val.app (op V.1)).hom) (baseUnitSection X a V.1) = 0 := by
+    show (J.subschemeι.app V.1).hom
+      (baseRingToSections A X (op V.1) a : Γ(X.left, V.1)) = 0
     exact RingHom.mem_ker.mp ((J.ker_subschemeι_app V).ge hmem)
-  refine ⟨V.val, h, hzV, ?_⟩
-  change ConcreteCategory.hom (Q.val.map f)
+  refine ⟨V.1, h, hzV, ?_⟩
+  show ConcreteCategory.hom (Q.val.map f)
       (((q.val.app (op U)).hom) (baseUnitSection X a U)) =
     ConcreteCategory.hom (Q.val.map f) 0
   have hunit : ConcreteCategory.hom ((SheafOfModules.unit X.left.ringCatSheaf).val.map f)
-      (baseUnitSection X a U) = baseUnitSection X a V.val :=
+      (baseUnitSection X a U) = baseUnitSection X a V.1 :=
     res_baseRingToSections X h a
   have hnat : ConcreteCategory.hom (Q.val.map f)
       (((q.val.app (op U)).hom) (baseUnitSection X a U)) =
-      ((q.val.app (op V.val)).hom)
+      ((q.val.app (op V.1)).hom)
         (ConcreteCategory.hom ((SheafOfModules.unit X.left.ringCatSheaf).val.map f)
           (baseUnitSection X a U)) :=
     (PresheafOfModules.naturality_apply q.val f _).symm
@@ -179,7 +179,7 @@ theorem baseSmul_comp_quotient_eq_zero (k : ℕ) {a : A} (ha : a ∈ I ^ k) :
   intro U
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x ↦ ?_
-  change (((baseIdealSheaf A I X.hom) ^ k).subschemeι.app U.unop).hom
+  show (((baseIdealSheaf A I X.hom) ^ k).subschemeι.app U.unop).hom
       (Stacks.Blowup.ringSectionToGamma (baseRingToSections A X U a) *
         Stacks.Blowup.ringSectionToGamma x) = 0
   rw [map_mul]
@@ -220,12 +220,12 @@ theorem reesPieceAmbient_baseReesSection (k : ℕ) (a : A) (ha : a ∈ I ^ k) (U
       Stacks.Blowup.ringSectionToGamma (baseRingToSections A X (op U) a) := by
   have h := congrArg (fun φ : unitModule X ⟶ unitModule X ↦
     (φ.val.app (op U)).hom (Stacks.Blowup.unitOne U)) (baseReesLift_comp_ι I X k a ha)
-  change Stacks.Blowup.idealPowerKernelAmbient (baseIdealSheaf A I X.hom) k U
+  show Stacks.Blowup.idealPowerKernelAmbient (baseIdealSheaf A I X.hom) k U
       ((baseReesLift I X k a ha).val.app (op U) (Stacks.Blowup.unitOne U)) = _
   refine h.trans ?_
-  change Stacks.Blowup.ringSectionToGamma (baseRingToSections A X (op U) a) *
+  show Stacks.Blowup.ringSectionToGamma (baseRingToSections A X (op U) a) *
     Stacks.Blowup.ringSectionToGamma (Stacks.Blowup.unitOne U) = _
-  change _ * (1 : Γ(X.left, U)) = _
+  show _ * (1 : Γ(X.left, U)) = _
   rw [mul_one]
 
 /-- Sections of the degree-`k` piece of the Rees algebra are determined by their images in
@@ -290,8 +290,8 @@ variable (F : X.left.Modules)
 attached to `a`. -/
 theorem idealPowerSmul_coe {k n m : ℕ} (hm : m ≤ k + n) (a : A) (ha : a ∈ I ^ k)
     (U : (Opens X.left)ᵒᵖ) (x : (idealPowerMod I X F n).val.obj U) :
-    (((idealPowerSmul I X F hm a ha).val.app U) x).val =
-      baseRingToSections A X U a • (x.val : F.val.obj U) :=
+    (((idealPowerSmul I X F hm a ha).val.app U) x).1 =
+      baseRingToSections A X U a • (x.1 : F.val.obj U) :=
   apply_congr X (idealPowerSmul_comp_ι I X F hm a ha) U x
 
 /-- The action of `a ∈ Iᵏ` on the graded module `⨁ₙ ℐⁿℱ`, read on ambient sections of `ℱ`: it
@@ -301,13 +301,13 @@ theorem smulSectionsHom_reesGradedModule_coe (k n : ℕ) (a : A) (ha : a ∈ I ^
     (x : ((Stacks.Blowup.reesGradedModule (baseIdealSheaf A I X.hom) F).piece (n : ℤ)).val.obj U) :
     (((SheafOfModules.GradedModule.smulSectionsHom
           (Stacks.Blowup.reesGradedModule (baseIdealSheaf A I X.hom) F) (n : ℤ) (k : ℤ)
-          (baseReesSection I X k a ha)).val.app U) x).val =
-      baseRingToSections A X U a • (x.val : F.val.obj U) := by
+          (baseReesSection I X k a ha)).val.app U) x).1 =
+      baseRingToSections A X U a • (x.1 : F.val.obj U) := by
   have h : (((SheafOfModules.GradedModule.smulSectionsHom
           (Stacks.Blowup.reesGradedModule (baseIdealSheaf A I X.hom) F) (n : ℤ) (k : ℤ)
-          (baseReesSection I X k a ha)).val.app U) x).val =
+          (baseReesSection I X k a ha)).val.app U) x).1 =
       Stacks.Blowup.reesPieceAmbient (baseIdealSheaf A I X.hom) (k : ℤ) U.unop
-        ((baseReesSection I X k a ha).eval U) • (x.val : F.val.obj U) := rfl
+        ((baseReesSection I X k a ha).eval U) • (x.1 : F.val.obj U) := rfl
   rw [h, reesPieceAmbient_baseReesSection]
   rfl
 
@@ -343,7 +343,7 @@ theorem submoduleCast_comp_ι {P Q : F.Submodule} (e : P = Q) :
 @[simp]
 theorem submoduleCast_coe {P Q : F.Submodule} (e : P = Q) (U : (Opens X.left)ᵒᵖ)
     (y : (P.toSheafOfModules).val.obj U) :
-    (((submoduleCast X F e).val.app U) y).val = (y.val : F.val.obj U) := by
+    (((submoduleCast X F e).val.app U) y).1 = (y.1 : F.val.obj U) := by
   subst e
   rfl
 
@@ -359,9 +359,9 @@ theorem smulSectionsHom_reesGradedModule_eq (k n : ℕ) (a : A) (ha : a ∈ I ^ 
           submoduleCast X F (reesMultiple_add_eq_idealPowerSub I X F k n).symm := by
   refine cancel_sheafSubmodule_ι _ _ _ (hom_ext_of_sections X fun U x ↦ ?_)
   refine (smulSectionsHom_reesGradedModule_coe I X F k n a ha U x).trans ?_
-  change _ = ((((submoduleCast X F (reesMultiple_add_eq_idealPowerSub I X F k n).symm).val.app U)
+  show _ = ((((submoduleCast X F (reesMultiple_add_eq_idealPowerSub I X F k n).symm).val.app U)
       (((idealPowerSmul I X F (le_refl (k + n)) a ha).val.app U)
-        (((submoduleCast X F (reesMultiple_natCast_eq_idealPowerSub I X F n)).val.app U) x)))).val
+        (((submoduleCast X F (reesMultiple_natCast_eq_idealPowerSub I X F n)).val.app U) x)))).1
   rw [submoduleCast_coe, idealPowerSmul_coe]
   exact congrArg (fun z : F.val.obj U ↦ baseRingToSections A X U a • z)
     (submoduleCast_coe X F (reesMultiple_natCast_eq_idealPowerSub I X F n) U x).symm

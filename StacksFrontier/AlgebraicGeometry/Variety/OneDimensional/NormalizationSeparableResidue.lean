@@ -72,7 +72,7 @@ private theorem isGeometricallyRegular_of_isRegularRing_charZero
 private theorem isGeometricallyRegular_of_isRegularLocalRing_residueField_isSeparable
     (k : Type u) (A : Type u) [Field k] [CommRing A] [Algebra k A]
     [IsRegularLocalRing A]
-    (hsep : Algebra.IsTranscendentalSeparable k (IsLocalRing.ResidueField A)) :
+    (hsep : Algebra.IsSeparableExtension k (IsLocalRing.ResidueField A)) :
     Algebra.IsGeometricallyRegular k A := by
   obtain hchar | ⟨p, hp, hkp⟩ := CharP.exists' k
   · have : IsRegularRing A := ((IsLocalRing.isRegularRing_tfae (R := A)).out 1 3).mp ‹_›
@@ -122,7 +122,7 @@ private theorem ringKrullDim_stalk_le_of_isIntegralHom
   let q := hV.primeIdealOf ⟨y, hyV⟩
   let φ := (g.appLE U V (by rfl)).hom
   have hqp : q.asIdeal.comap φ = p.asIdeal := by
-    change (PrimeSpectrum.comap φ q).asIdeal = p.asIdeal
+    show (PrimeSpectrum.comap φ q).asIdeal = p.asIdeal
     simpa [p, q, φ, V] using
       congrArg PrimeSpectrum.asIdeal
         (IsAffineOpen.comap_primeIdealOf_appLE U hU V hV (by rfl) hyV)
@@ -133,9 +133,9 @@ private theorem ringKrullDim_stalk_le_of_isIntegralHom
     rwa [← algebraMap_isIntegral_iff]
   have hstrict : StrictMono (PrimeSpectrum.comap (algebraMap Γ(X, U) Γ(Y, V))) := by
     intro a b hab
-    have : a.asIdeal.IsPrime := a.isPrime
-    change a.asIdeal.comap φ < b.asIdeal.comap φ
-    exact Ideal.IsIntegral.under_lt_under (R := Γ(X, U)) (A := Γ(Y, V)) hab
+    have : a.asIdeal.IsPrime := a.2
+    show a.asIdeal.comap φ < b.asIdeal.comap φ
+    exact Ideal.IsIntegral.comap_lt_comap (R := Γ(X, U)) (A := Γ(Y, V)) hab
   have hheight := Order.height_le_height_apply_of_strictMono
     (PrimeSpectrum.comap (algebraMap Γ(X, U) Γ(Y, V))) hstrict q
   have hheight' : q.asIdeal.height ≤ p.asIdeal.height := by
@@ -171,7 +171,7 @@ private theorem normalizationStalk_isGeometricallyRegular
       ∀ x' : Xnorm, ν x' = x →
         letI : Algebra k (Xnorm.residueField x') :=
           ((Scheme.ΓSpecIso (.of k)).inv ≫ (ν ≫ f).appTop ≫ Xnorm.Γevaluation x').hom.toAlgebra
-        Algebra.IsTranscendentalSeparable k (Xnorm.residueField x'))
+        Algebra.IsSeparableExtension k (Xnorm.residueField x'))
     (x' : normalizationSchemeOverField k f)
     (hx : normalizationOverField k f x' = x) :
     let Xnorm := normalizationSchemeOverField k f
@@ -213,7 +213,7 @@ private theorem normalizationStalk_isGeometricallyRegular
   have hAlgebra : hExplicit = hCanonical := by
     apply Algebra.algebra_ext
     intro a
-    change (((Scheme.ΓSpecIso (.of k)).inv ≫ (ν ≫ f).appTop ≫
+    show (((Scheme.ΓSpecIso (.of k)).inv ≫ (ν ≫ f).appTop ≫
       Xnorm.Γevaluation x').hom) a =
       IsLocalRing.residue B (algebraMap k B a)
     let T := Spec (.of k)
@@ -227,11 +227,11 @@ private theorem normalizationStalk_isGeometricallyRegular
       ext b
       rfl
     rw [← Scheme.Γevaluation_naturality (ν ≫ f) x']
-    change (Scheme.Hom.residueFieldMap (ν ≫ f) x').hom
+    show (Scheme.Hom.residueFieldMap (ν ≫ f) x').hom
       ((((Scheme.ΓSpecIso (.of k)).inv ≫
         T.Γevaluation ((ν ≫ f).base x')).hom) a) = _
     rw [hbase]
-    change (Scheme.Hom.residueFieldMap (ν ≫ f) x').hom
+    show (Scheme.Hom.residueFieldMap (ν ≫ f) x').hom
         (IsLocalRing.residue (T.presheaf.stalk ((ν ≫ f).base x'))
           (algebraMap k (T.presheaf.stalk ((ν ≫ f).base x')) a)) =
       IsLocalRing.residue B
@@ -240,7 +240,7 @@ private theorem normalizationStalk_isGeometricallyRegular
     exact congrArg (fun q => q.hom (algebraMap k
       (T.presheaf.stalk ((ν ≫ f).base x')) a))
       (Scheme.residue_residueFieldMap (ν ≫ f) x')
-  have hsepB : @Algebra.IsTranscendentalSeparable k (IsLocalRing.ResidueField B)
+  have hsepB : @Algebra.IsSeparableExtension k (IsLocalRing.ResidueField B)
       _ _ hCanonical := by
     rw [← hAlgebra]
     exact hsep x' hx
@@ -300,7 +300,7 @@ private theorem normalizationGeneralizationStalk_isGeometricallyReduced
       ∀ x' : Xnorm, ν x' = x →
         letI : Algebra k (Xnorm.residueField x') :=
           ((Scheme.ΓSpecIso (.of k)).inv ≫ (ν ≫ f).appTop ≫ Xnorm.Γevaluation x').hom.toAlgebra
-        Algebra.IsTranscendentalSeparable k (Xnorm.residueField x'))
+        Algebra.IsSeparableExtension k (Xnorm.residueField x'))
     (x' z : normalizationSchemeOverField k f)
     (hx : normalizationOverField k f x' = x) (hz : z ⤳ x') :
     let Xnorm := normalizationSchemeOverField k f
@@ -332,7 +332,7 @@ private theorem normalizationGeneralizationStalk_isGeometricallyReduced
   have hredB := Algebra.isGeometricallyReduced_of_isGeometricallyRegular k B
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     Xnorm.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x') isOpen_univ
-  have hzU : z ∈ U := hz.mem_open U.is_open' hxU
+  have hzU : z ∈ U := hz.mem_open U.2 hxU
   let xU : U := ⟨x', hxU⟩
   let zU : U := ⟨z, hzU⟩
   let R := Γ(Xnorm, U)
@@ -355,7 +355,7 @@ private theorem normalizationGeneralizationStalk_isGeometricallyReduced
       (algebraMap k ((Spec (.of k)).presheaf.stalk (g.base z)))).toAlgebra)
   have hpr : r.asIdeal ≤ p.asIdeal := by
     apply (PrimeSpectrum.le_iff_specializes _ _).mpr
-    change e zU ⤳ e xU
+    show e zU ⤳ e xU
     exact ((subtype_specializes_iff zU xU).mpr hz).map e.continuous
   let : IsLocalization.AtPrime S p.asIdeal := hU.isLocalization_stalk xU
   let : IsLocalization.AtPrime T r.asIdeal := hU.isLocalization_stalk zU
@@ -397,7 +397,7 @@ private theorem isGeometricallyReducedAt_of_normalization_residueField_isSeparab
       ∀ x' : Xnorm, ν x' = x →
         letI : Algebra k (Xnorm.residueField x') :=
           ((Scheme.ΓSpecIso (.of k)).inv ≫ (ν ≫ f).appTop ≫ Xnorm.Γevaluation x').hom.toAlgebra
-        Algebra.IsTranscendentalSeparable k (Xnorm.residueField x')) :
+        Algebra.IsSeparableExtension k (Xnorm.residueField x')) :
     IsGeometricallyReducedAt f x := by
   rw [isGeometricallyReducedAt_iff_isGeometricallyReduced_stalk]
   let : Algebra k (X.presheaf.stalk x) :=
@@ -421,7 +421,7 @@ private theorem isGeometricallyReducedAt_of_normalization_residueField_isSeparab
   let e : U ≃ₜ PrimeSpectrum R := Scheme.homeoOfIso hU.isoSpec
   let xU : U := e.symm yr
   have hprime_xU : (hU.primeIdealOf xU).asIdeal = r := by
-    change (e xU).asIdeal = r
+    show (e xU).asIdeal = r
     simp [xU, yr]
   have hrle : r ≤ p := by
     have hd := (IsLocalization.isPrime_iff_isPrime_disjoint p.primeCompl S q).mp hq
@@ -430,7 +430,7 @@ private theorem isGeometricallyReducedAt_of_normalization_residueField_isSeparab
     exact (Set.disjoint_left.mp hd.2) hap ha
   have hxU_spec : (xU : X) ⤳ x := by
     have hrle : yr ≤ hU.primeIdealOf ⟨x, hxU⟩ := by
-      change r ≤ p
+      show r ≤ p
       exact hrle
     have hs : yr ⤳ hU.primeIdealOf ⟨x, hxU⟩ :=
       (PrimeSpectrum.le_iff_specializes _ _).mp hrle
@@ -489,7 +489,7 @@ private theorem isGeometricallyReducedAt_of_normalization_residueField_isSeparab
     rintro _ ⟨a, ha, rfl⟩ haq
     exact ha haq
   have hdenom : ∀ a : q.primeCompl,
-      ∃ m : S, m * a.val ∈ Submonoid.map (algebraMap R S) r.primeCompl := by
+      ∃ m : S, m * a.1 ∈ Submonoid.map (algebraMap R S) r.primeCompl := by
     rintro ⟨a, ha⟩
     obtain ⟨⟨b, c⟩, hab⟩ := IsLocalization.surj p.primeCompl a
     have hbq : algebraMap R S b ∉ q := by
@@ -511,7 +511,7 @@ private theorem isGeometricallyReducedAt_of_normalization_residueField_isSeparab
   have hscalar : algebraMap k (Xnorm.presheaf.stalk y) =
       ((ν.stalkMap y).hom.comp (algebraMap k T)) := by
     ext a
-    change ((ν ≫ f).stalkMap y).hom
+    show ((ν ≫ f).stalkMap y).hom
         (algebraMap k ((Spec (.of k)).presheaf.stalk ((ν ≫ f).base y)) a) =
       (ν.stalkMap y).hom ((f.stalkMap η).hom
         (algebraMap k ((Spec (.of k)).presheaf.stalk (f.base η)) a))
@@ -549,13 +549,13 @@ private theorem isGeometricallyRegularAt_normalization_of_residueField_isSeparab
       ∀ x' : Xnorm, ν x' = x →
         letI : Algebra k (Xnorm.residueField x') :=
           ((Scheme.ΓSpecIso (.of k)).inv ≫ (ν ≫ f).appTop ≫ Xnorm.Γevaluation x').hom.toAlgebra
-        Algebra.IsTranscendentalSeparable k (Xnorm.residueField x')) :
+        Algebra.IsSeparableExtension k (Xnorm.residueField x')) :
     let Xnorm := normalizationSchemeOverField k f
     let ν := normalizationOverField k f
     ∀ x' : Xnorm, ν x' = x → IsGeometricallyRegularAt (ν ≫ f) x' := by
   let Xnorm := normalizationSchemeOverField k f
   let ν := normalizationOverField k f
-  change ∀ x' : Xnorm, ν x' = x → IsGeometricallyRegularAt (ν ≫ f) x'
+  show ∀ x' : Xnorm, ν x' = x → IsGeometricallyRegularAt (ν ≫ f) x'
   intro x' hx
   let : IsFinite ν := isFinite_normalizationOverField k f
   have : LocallyOfFiniteType (ν ≫ f) := inferInstance
@@ -585,7 +585,7 @@ public theorem isGeometricallyReducedAt_of_normalization_residueField_isSeparabl
       ∀ x' : Xnorm, ν x' = x →
         letI : Algebra k (Xnorm.residueField x') :=
           ((Scheme.ΓSpecIso (.of k)).inv ≫ (ν ≫ f).appTop ≫ Xnorm.Γevaluation x').hom.toAlgebra
-        Algebra.IsTranscendentalSeparable k (Xnorm.residueField x')) :
+        Algebra.IsSeparableExtension k (Xnorm.residueField x')) :
     IsGeometricallyReducedAt f x :=
   isGeometricallyReducedAt_of_normalization_residueField_isSeparable_impl k f x hred hdim hsep
 
@@ -602,7 +602,7 @@ public theorem isGeometricallyRegularAt_normalization_of_residueField_isSeparabl
       ∀ x' : Xnorm, ν x' = x →
         letI : Algebra k (Xnorm.residueField x') :=
           ((Scheme.ΓSpecIso (.of k)).inv ≫ (ν ≫ f).appTop ≫ Xnorm.Γevaluation x').hom.toAlgebra
-        Algebra.IsTranscendentalSeparable k (Xnorm.residueField x')) :
+        Algebra.IsSeparableExtension k (Xnorm.residueField x')) :
     let Xnorm := normalizationSchemeOverField k f
     let ν := normalizationOverField k f
     ∀ x' : Xnorm, ν x' = x → IsGeometricallyRegularAt (ν ≫ f) x' :=

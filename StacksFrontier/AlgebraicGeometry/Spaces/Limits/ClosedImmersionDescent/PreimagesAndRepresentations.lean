@@ -171,7 +171,7 @@ def isLimitPreimageCone [Nonempty J] (hσ : ∀ j, cg.π.app j ≫ τ.app j = σ
     intro A x hx
     obtain ⟨y, rfl⟩ := hx
     have h1 := ConcreteCategory.congr_hom (congr_app hα A) y
-    have h2 := ((s.π.app j₀).app A y).property
+    have h2 := ((s.π.app j₀).app A y).2
     simp only [preimage_obj, Set.mem_preimage] at h2 ⊢
     simp only [NatTrans.comp_app, types_comp_apply] at h1
     rw [← hσ j₀]
@@ -193,12 +193,6 @@ def isLimitPreimageCone [Nonempty J] (hσ : ∀ j, cg.π.app j ≫ τ.app j = σ
 end CategoryTheory.Subfunctor
 
 /-! ### Shrinking the open subspace an immersion is closed in -/
-
-/-- Products of presheaves of types, indexed by a type in `Type`, supplied directly (instance
-search times out without this shortcut). -/
-private instance (priority := high) hasLimitsOfShape_discrete_preimagesAndRepresentations
-    {C : Type*} [Category* C] {J : Type} : HasLimitsOfShape (Discrete J) (C ⥤ Type u) :=
-  Limits.functorCategoryHasLimitsOfShape
 
 namespace AlgebraicGeometry.Space
 
@@ -236,19 +230,19 @@ private theorem exists_isQuasiCompactSpace_lift_of_range_subset
     (fun x ↦ Set.range (pointsMap B S hS (V x).toFunctor (V x).ι))
     fun x hx ↦ (isOpen_range_pointsMap_of_isOpenImmersion B S hS (V x).ι
       (hV x hx).1.2).mem_nhds (hV x hx).2.2
-  let P := ⋃ x : {z // z ∈ σ}, Set.range (pointsMap B S hS (V x.val).toFunctor (V x.val).ι)
+  let P := ⋃ x : {z // z ∈ σ}, Set.range (pointsMap B S hS (V x.1).toFunctor (V x.1).ι)
   have hPopen : IsOpen P := isOpen_iUnion fun x ↦ isOpen_range_pointsMap_of_isOpenImmersion
-    B S hS _ (hV x.val (hσR x.val x.property)).1.2
+    B S hS _ (hV x.1 (hσR x.1 x.2)).1.2
   have hPcpt : IsCompact P := by
     refine isCompact_iUnion fun x ↦ ?_
-    have hc : CompactSpace (points B S hS (V x.val).toFunctor) :=
+    have hc : CompactSpace (points B S hS (V x.1).toFunctor) :=
       (isQuasiCompactSpace_iff_compactSpace_points B S hS _
-        (hV x.val (hσR x.val x.property)).1.1).mp (hV x.val (hσR x.val x.property)).2.1
+        (hV x.1 (hσR x.1 x.2)).1.1).mp (hV x.1 (hσR x.1 x.2)).2.1
     exact isCompact_range (continuous_pointsMap B S hS _)
   have hRP : Set.range (pointsMap B S hS Y g) ⊆ P := by
     refine le_trans hσcover (Set.iUnion₂_subset fun x hx ↦ ?_)
     exact Set.subset_iUnion
-      (fun z : {w // w ∈ σ} ↦ Set.range (pointsMap B S hS (V z.val).toFunctor (V z.val).ι)) ⟨x, hx⟩
+      (fun z : {w // w ∈ σ} ↦ Set.range (pointsMap B S hS (V z.1).toFunctor (V z.1).ι)) ⟨x, hx⟩
   have hU : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS X P) :=
     isOpenSubspace_openSubspaceOfPoints B S hS hX _ hPopen
   have hUrange := range_pointsMap_ι_openSubspaceOfPoints B S hS (F := X) P
@@ -256,8 +250,7 @@ private theorem exists_isQuasiCompactSpace_lift_of_range_subset
     isQuasiCompactSpace_of_isCompact_range B S hS hX hU (by rw [hUrange]; exact hPcpt)
   obtain ⟨h, hhι⟩ := (factorsThrough_openSubspace_iff_points B S hS hX hY _ hU g).2
     (by rw [hUrange]; exact hRP)
-  exact ⟨_, h, hU, hUqc,
-      by rw [hUrange]; exact Set.iUnion_subset fun x ↦ hVsub x.val (hσR x.val x.property),
+  exact ⟨_, h, hU, hUqc, by rw [hUrange]; exact Set.iUnion_subset fun x ↦ hVsub x.1 (hσR x.1 x.2),
     hhι⟩
 
 /-- A closed immersion into an open subspace is a closed immersion into a quasi-compact open
@@ -341,15 +334,15 @@ lemma restrictedPointsIso_naturality
     (restrictedPoints F).map (F.map f) ≫ (restrictedPointsIso F Y).hom =
       (restrictedPointsIso F X).hom ≫ yoneda.map f := by
   ext Z x
-  change F.preimage (x ≫ F.map f) = F.preimage x ≫ f
+  show F.preimage (x ≫ F.map f) = F.preimage x ≫ f
   apply F.map_injective
   rw [F.map_preimage, F.map_comp, F.map_preimage]
 
 private lemma mk_globalSections_lt
     (B : BigFppfSite.{u}) {T : Scheme.{u}} (hT : B.Contains T) :
     Cardinal.mk Γ(T, ⊤) < B.cutoff := by
-  let r : Γ(T, ⊤) → ∀ U : T.affineOpens, Γ(T, U.val) :=
-    fun x U => T.presheaf.map (homOfLE (show U.val ≤ ⊤ from le_top)).op x
+  let r : Γ(T, ⊤) → ∀ U : T.affineOpens, Γ(T, U.1) :=
+    fun x U => T.presheaf.map (homOfLE (show U.1 ≤ ⊤ from le_top)).op x
   have hr : Function.Injective r := by
     intro x y h
     apply T.IsSheaf.section_ext
@@ -360,7 +353,7 @@ private lemma mk_globalSections_lt
   have hcard : Cardinal.mk Γ(T, ⊤) ≤ T.size ^ T.size := by
     apply (Cardinal.mk_le_of_injective hr).trans
     calc
-      Cardinal.mk (∀ U : T.affineOpens, Γ(T, U.val)) ≤
+      Cardinal.mk (∀ U : T.affineOpens, Γ(T, U.1)) ≤
           T.size ^ Cardinal.mk T.affineOpens := by
         rw [Cardinal.mk_pi, ← Cardinal.prod_const' T.affineOpens]
         exact Cardinal.prod_le_prod _ _ (fun U => T.mk_sections_le_size U)
@@ -424,11 +417,11 @@ private lemma factor_through_mono_of_atlas
     intro j
     cases j
     · apply Sheaf.hom_ext
-      change (yoneda.map s ≫ a) ≫ (b.hom ≫ m) = (yoneda.map s ≫ a) ≫ f
+      show (yoneda.map s ≫ a) ≫ (b.hom ≫ m) = (yoneda.map s ≫ a) ≫ f
       have hb' : a ≫ b.hom ≫ m = a ≫ f := by rw [← Category.assoc, hb, hk]
       simpa only [Category.assoc] using congrArg (yoneda.map s ≫ ·) hb'
     · apply Sheaf.hom_ext
-      change a ≫ (b.hom ≫ m) = a ≫ f
+      show a ≫ (b.hom ≫ m) = a ≫ f
       rw [← Category.assoc, hb, hk]
   exact congrArg (fun z => z.hom) heq
 
@@ -466,7 +459,7 @@ lemma exists_representation_of_presheaf
   let m' : F.obj W' ⟶ U := Over.homMk m
   let k' : T ⟶ W' := Over.homMk (ObjectProperty.homMk k) (by
     apply B.inclusion.map_injective
-    change k ≫ (m ≫ U.hom) = (F.obj T).hom
+    show k ≫ (m ≫ U.hom) = (F.obj T).hom
     rw [← Category.assoc, hkm]
     exact g.w)
   have hkm' : F.map k' ≫ m' = g := by
@@ -477,15 +470,11 @@ lemma exists_representation_of_presheaf
   have : Mono m' := by
     have : Mono m'.left := inferInstanceAs (Mono m)
     exact Over.mono_of_mono_left m'
-  have hRm : Mono (R.map m') := inferInstance
-  have hinv : Mono (restrictedPointsIso F W').inv := ⟨fun g h w => by
-    have := w =≫ (restrictedPointsIso F W').hom
-    rwa [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id,
-      Category.comp_id] at this⟩
-  have : Mono mR := @mono_comp _ _ _ _ _ _ hinv _ hRm
+  have : Mono (R.map m') := inferInstance
+  have : Mono mR := inferInstance
   have hk : yoneda.map k' ≫ mR = a ≫ f := by
     apply yonedaEquiv.injective
-    change F.map k' ≫ m' = yonedaEquiv (a ≫ f)
+    show F.map k' ≫ m' = yonedaEquiv (a ≫ f)
     exact hkm'
   obtain ⟨b, hb⟩ := factor_through_mono_of_atlas B S hS hG hU
     (isAlgebraicSpace_yoneda B S hS W').isSheaf a haS haE f mR
@@ -503,7 +492,7 @@ lemma exists_representation_of_presheaf
   let v : F.obj V ⟶ U := F.map q ≫ m'
   have hv : P v.left := hP _ m hq hm
   refine ⟨V, e, v, hv, ?_⟩
-  change e.hom ≫ f = (restrictedPointsIso F V).inv ≫ R.map v
+  show e.hom ≫ f = (restrictedPointsIso F V).inv ≫ R.map v
   rw [he, hpq.w]
   dsimp only [mR, v]
   rw [R.map_comp, ← Category.assoc, ← Category.assoc]

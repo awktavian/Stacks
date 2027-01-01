@@ -140,7 +140,7 @@ supplied here rather than assumed.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
@@ -148,8 +148,8 @@ universe v u w v' u' vS uS wS vS' uS' wS' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -322,21 +322,21 @@ that it matches `Iso.trans`. -/
 noncomputable instance AutOverIdentity.instGroup
     {F' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X'.O)} :
     Group (AutOverIdentity i F') where
-  mul θ σ := ⟨θ.val ≪≫ σ.val, by
-    rw [Iso.trans_hom, CategoryTheory.Functor.map_comp, θ.property, σ.property, Category.id_comp]⟩
+  mul θ σ := ⟨θ.1 ≪≫ σ.1, by
+    rw [Iso.trans_hom, CategoryTheory.Functor.map_comp, θ.2, σ.2, Category.id_comp]⟩
   one := ⟨Iso.refl F', by rw [Iso.refl_hom, CategoryTheory.Functor.map_id]⟩
-  inv θ := ⟨θ.val.symm, by
-    have h : (pullbackModules i.toRingedToposModulesHom).map θ.val.inv ≫
-        (pullbackModules i.toRingedToposModulesHom).map θ.val.hom =
+  inv θ := ⟨θ.1.symm, by
+    have h : (pullbackModules i.toRingedToposModulesHom).map θ.1.inv ≫
+        (pullbackModules i.toRingedToposModulesHom).map θ.1.hom =
         𝟙 ((pullbackModules i.toRingedToposModulesHom).obj F') := by
-      rw [← CategoryTheory.Functor.map_comp, θ.val.inv_hom_id,
+      rw [← CategoryTheory.Functor.map_comp, θ.1.inv_hom_id,
         CategoryTheory.Functor.map_id]
-    rw [θ.property, Category.comp_id] at h
+    rw [θ.2, Category.comp_id] at h
     exact h⟩
-  mul_assoc θ σ τ := Subtype.ext (Iso.ext (Category.assoc θ.val.hom σ.val.hom τ.val.hom))
-  one_mul θ := Subtype.ext (Iso.ext (Category.id_comp θ.val.hom))
-  mul_one θ := Subtype.ext (Iso.ext (Category.comp_id θ.val.hom))
-  inv_mul_cancel θ := Subtype.ext (Iso.ext θ.val.inv_hom_id)
+  mul_assoc θ σ τ := Subtype.ext (Iso.ext (Category.assoc θ.1.hom σ.1.hom τ.1.hom))
+  one_mul θ := Subtype.ext (Iso.ext (Category.id_comp θ.1.hom))
+  mul_one θ := Subtype.ext (Iso.ext (Category.comp_id θ.1.hom))
+  inv_mul_cancel θ := Subtype.ext (Iso.ext θ.1.inv_hom_id)
 
 variable [HasSheafify X'.J AddCommGrpCat.{w}]
 
@@ -377,8 +377,6 @@ theorem pullbackModules_map_autOverIdentityHom (hi : FirstOrderThickening i)
   rw [autOverIdentityHom_eq, CategoryTheory.Functor.map_add,
     CategoryTheory.Functor.map_id, hz, add_zero]
 
-omit [HasWeakSheafify X'.J AddCommGrpCat.{w}] [X'.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  [HasSheafify X'.J AddCommGrpCat.{w}] in
 /-- `1 + α` is an automorphism of `ℱ'`, being a lift of the identity. -/
 theorem isIso_autOverIdentityHom (hi : FirstOrderThickening i)
     (F' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X'.O))
@@ -422,8 +420,6 @@ noncomputable def autOverIdentityEquiv (hi : FirstOrderThickening i)
         rw [autOverIdentityHom_eq, AddEquiv.apply_symm_apply, ← hg]
         abel)
 
-omit [HasWeakSheafify X'.J AddCommGrpCat.{w}] [X'.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  [HasSheafify X'.J AddCommGrpCat.{w}] in
 /-- **The identification of the automorphisms over the identity is multiplicative.** Two
 corrections compose to zero, so `(1 + α) ∘ (1 + β) = 1 + (α + β)`: the bijection
 `Deformation.ToposThickening.autOverIdentityEquiv` carries addition to composition. -/
@@ -434,7 +430,7 @@ theorem autOverIdentityEquiv_add (hi : FirstOrderThickening i)
     (autOverIdentityEquiv hi F' (α + β)).val =
       (autOverIdentityEquiv hi F' α).val ≪≫ (autOverIdentityEquiv hi F' β).val := by
   refine Iso.ext ?_
-  change autOverIdentityHom hi F' (α + β) =
+  show autOverIdentityHom hi F' (α + β) =
     autOverIdentityHom hi F' α ≫ autOverIdentityHom hi F' β
   have hab : (idealProductHomEquiv hi F' F' α ≫ (idealProductSubmodule hi F').ι) ≫
       (idealProductHomEquiv hi F' F' β ≫ (idealProductSubmodule hi F').ι) = 0 :=
@@ -486,7 +482,7 @@ theorem autOverIdentity_equiv_extZero (i : RingedToposHom X X') (t : RingedTopos
   let B := Abelian.Ext.addEquiv₀.trans
     (homAddEquivOfIso (T := (pullbackModules i.toRingedToposModulesHom).obj L.module') κ)
   refine ⟨B.toEquiv.trans (autOverIdentityEquiv hi L.module'), fun α β => Subtype.ext ?_⟩
-  change (autOverIdentityEquiv hi L.module' (B (α + β))).val =
+  show (autOverIdentityEquiv hi L.module' (B (α + β))).val =
     (autOverIdentityEquiv hi L.module' (B α)).val ≪≫
       (autOverIdentityEquiv hi L.module' (B β)).val
   rw [map_add, autOverIdentityEquiv_add]

@@ -423,7 +423,7 @@ theorem isEffective_of_transition [Module.FaithfullyFlat R A]
   · rw [hglue]
     simpa only [Over.comp_left, specOverMap_left, Category.assoc] using
       congrArg Over.Hom.left (transitionIso_invariant e θ (C.val : C →ₐ[R] B)
-        fun c ↦ (hCmem (C.val c)).mp c.property)
+        fun c ↦ (hCmem (C.val c)).mp c.2)
 
 end Producing
 
@@ -530,7 +530,8 @@ lemma trivialTransition_cocycle :
         Stacks.AlgebraDescent.cocycle01 R R B (trivialTransition R B).toLinearMap =
       Stacks.AlgebraDescent.cocycle02 R R B (trivialTransition R B).toLinearMap := by
   refine TensorProduct.ext' fun q c ↦ ?_
-  induction q using TensorProduct.inductionOn with
+  induction q using TensorProduct.induction_on with
+  | zero => simp
   | add x y hx hy => rw [add_tmul, map_add, map_add, hx, hy]
   | tmul b a =>
     simp only [Stacks.AlgebraDescent.cocycle01, Stacks.AlgebraDescent.cocycle12,

@@ -81,23 +81,23 @@ public theorem map_maximalIdeal_eq_span_germ_of_mem_blowupChart {X : Scheme.{u}}
     (I : X.IdealSheafData) {p : X}
     (hI : AlgebraicGeometry.IdealSheafData.stalk I p =
       IsLocalRing.maximalIdeal (X.presheaf.stalk p))
-    (U : X.affineOpens) (hpU : p ∈ U.val) (a : I.ideal U) {q : blowUp I}
+    (U : X.affineOpens) (hpU : p ∈ U.1) (a : I.ideal U) {q : blowUp I}
     (hq : blowUpToBase I q = p)
     (hmem :
-      letI := (reesSituation I).sectionRingGradedRing U.val
-      letI := (reesSituation I).sectionRingGradingGradedRing U.val
+      letI := (reesSituation I).sectionRingGradedRing U.1
+      letI := (reesSituation I).sectionRingGradingGradedRing U.1
       q ∈ Set.range
-        ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
-          (reesDegreeOne I U a).val).ι ≫
+        ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
+          (reesDegreeOne I U a).1).ι ≫
           Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U)) :
     Ideal.map ((blowUpToBase I).stalkMap q).hom
         (hq.symm ▸ IsLocalRing.maximalIdeal (X.presheaf.stalk p)) =
       Ideal.span {((blowUpToBase I).stalkMap q).hom
-                    (hq.symm ▸ X.presheaf.germ U.val p hpU (a : Γ(X, U.val)))} := by
-  have hqU : blowUpToBase I q ∈ U.val := by rw [hq]; exact hpU
+        (hq.symm ▸ X.presheaf.germ U.1 p hpU (a : Γ(X, U.1)))} := by
+  have hqU : blowUpToBase I q ∈ U.1 := by rw [hq]; exact hpU
   have h0 := (mem_affineBlowupStandardOpen_iff_exceptionalIdeal_stalk_eq_span I U a q hqU).mp hmem
   rw [AlgebraicGeometry.IdealSheafData.stalk_comap, stalk_cast I hq, hI,
-    germ_cast hq hqU hpU (a : Γ(X, U.val))] at h0
+    germ_cast hq hqU hpU (a : Γ(X, U.1))] at h0
   exact h0
 
 namespace PointBlowupStage
@@ -114,15 +114,15 @@ This is what reduces the construction of a rule for choosing the centres to find
 centre inside a chart; for a rational double point that chart is the one cut out by a good
 coordinate of the maximal ideal. -/
 public theorem map_maximalIdeal_eq_span_of_mem_blowupChart (d : PointBlowupStage P)
-    (U : d.scheme.affineOpens) (hpU : d.point ∈ U.val) (a : d.centre.ideal U)
-    (hgerm : d.scheme.presheaf.germ U.val d.point hpU (a : Γ(d.scheme, U.val)) = d.elem)
+    (U : d.scheme.affineOpens) (hpU : d.point ∈ U.1) (a : d.centre.ideal U)
+    (hgerm : d.scheme.presheaf.germ U.1 d.point hpU (a : Γ(d.scheme, U.1)) = d.elem)
     {q : blowUp d.centre} (hq : blowUpToBase d.centre q = d.point)
     (hmem :
-      letI := (reesSituation d.centre).sectionRingGradedRing U.val
-      letI := (reesSituation d.centre).sectionRingGradingGradedRing U.val
+      letI := (reesSituation d.centre).sectionRingGradedRing U.1
+      letI := (reesSituation d.centre).sectionRingGradingGradedRing U.1
       q ∈ Set.range
-        ((Proj.basicOpen ((reesSituation d.centre).sectionRingGrading U.val)
-          (reesDegreeOne d.centre U a).val).ι ≫
+        ((Proj.basicOpen ((reesSituation d.centre).sectionRingGrading U.1)
+          (reesDegreeOne d.centre U a).1).ι ≫
           Stacks.RelativeProj.Situation.relativeProjChart (reesSituation d.centre) U)) :
     Ideal.map ((blowUpToBase d.centre).stalkMap q).hom
         (hq.symm ▸ IsLocalRing.maximalIdeal (d.scheme.presheaf.stalk d.point)) =

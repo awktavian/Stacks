@@ -137,11 +137,11 @@ theorem Scheme.IdealSheafData.locallyOfFinitePresentation_subschemeι {X : Schem
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.FinitePresentation)
   refine IsZariskiLocalAtSource.of_openCover J.subschemeCover.openCover fun U ↦ ?_
   have hcover : J.subschemeCover.openCover.f U ≫ J.subschemeι =
-      J.glueDataObjι U ≫ U.val.ι := J.subschemeCover_map_subschemeι U
+      J.glueDataObjι U ≫ U.1.ι := J.subschemeCover_map_subschemeι U
   have hι : J.glueDataObjι U =
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (J.ideal U))) ≫ U.property.isoSpec.inv := rfl
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (J.ideal U))) ≫ U.2.isoSpec.inv := rfl
   have hquot : (Ideal.Quotient.mk (J.ideal U)).FinitePresentation := by
-    simpa using (RingHom.FinitePresentation.id Γ(X, U.val)).comp_surjective
+    simpa using (RingHom.FinitePresentation.id Γ(X, U.1)).comp_surjective
       Ideal.Quotient.mk_surjective (by simpa using hJ U)
   have hspec : LocallyOfFinitePresentation
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (J.ideal U)))) :=
@@ -149,8 +149,8 @@ theorem Scheme.IdealSheafData.locallyOfFinitePresentation_subschemeι {X : Schem
   rw [hcover, hι]
   exact MorphismProperty.comp_mem _ _ _
     (MorphismProperty.comp_mem _ _ _ hspec
-      (locallyOfFinitePresentation_of_isOpenImmersion U.property.isoSpec.inv))
-    (locallyOfFinitePresentation_of_isOpenImmersion U.val.ι)
+      (locallyOfFinitePresentation_of_isOpenImmersion U.2.isoSpec.inv))
+    (locallyOfFinitePresentation_of_isOpenImmersion U.1.ι)
 
 /-- Conversely, an ideal sheaf whose closed immersion is locally of finite presentation is
 finitely generated on every affine open: on the affine open `Spec (Γ(X, U) ⧸ J(U))` the induced
@@ -160,18 +160,18 @@ between finitely presented algebras has finitely generated kernel. -/
 theorem Scheme.IdealSheafData.fg_ideal_of_locallyOfFinitePresentation_subschemeι
     {X : Scheme.{u}} (J : X.IdealSheafData) (h : LocallyOfFinitePresentation J.subschemeι)
     (U : X.affineOpens) : (J.ideal U).FG := by
-  have hV : IsAffineOpen (J.subschemeι ⁻¹ᵁ U.val) := by
+  have hV : IsAffineOpen (J.subschemeι ⁻¹ᵁ U.1) := by
     rw [← J.opensRange_subschemeCover_map U]
     exact isAffineOpen_opensRange (H := J.subschemeCover.map_prop U) _
-  have hfp : (J.subschemeι.app U.val).hom.FinitePresentation := by
-    have happ := h.finitePresentation_appLE U.property hV le_rfl
+  have hfp : (J.subschemeι.app U.1).hom.FinitePresentation := by
+    have happ := h.finitePresentation_appLE U.2 hV le_rfl
     rwa [← Scheme.Hom.app_eq_appLE] at happ
   rw [← J.ker_subschemeι_app U]
-  let _ : Algebra Γ(X, U.val) Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.val) :=
-    (J.subschemeι.app U.val).hom.toAlgebra
-  have : Algebra.FinitePresentation Γ(X, U.val) Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.val) := hfp
+  let _ : Algebra Γ(X, U.1) Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.1) :=
+    (J.subschemeι.app U.1).hom.toAlgebra
+  have : Algebra.FinitePresentation Γ(X, U.1) Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.1) := hfp
   exact Algebra.FinitePresentation.ker_fG_of_surjective
-    (Algebra.ofId Γ(X, U.val) Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.val))
+    (Algebra.ofId Γ(X, U.1) Γ(J.subscheme, J.subschemeι ⁻¹ᵁ U.1))
     (J.subschemeι_app_surjective U)
 
 /-- The closed immersion cut out by an ideal sheaf is locally of finite presentation exactly when

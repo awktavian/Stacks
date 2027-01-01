@@ -109,7 +109,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 `CochainComplex.mappingCone.lift` asks for. -/
 private lemma δ_ofHoms_s_add_neg_cocycleOfDegreewiseSplit_comp_eq_zero :
     δ 0 1 (Cochain.ofHoms (fun p => (σ p).s)) +
-      (-cocycleOfDegreewiseSplit S σ).val.comp (Cochain.ofHom S.f) (add_zero 1) = 0 := by
+      (-cocycleOfDegreewiseSplit S σ).1.comp (Cochain.ofHom S.f) (add_zero 1) = 0 := by
   ext p q hpq
   dsimp
   rw [δ_v 0 1 (by omega) _ p q hpq p q (by omega) (by omega)]
@@ -212,6 +212,7 @@ end
 section
 
 @[expose] public section
+set_option backward.isDefEq.respectTransparency false
 
 /-!
 # Quasi-isomorphic short exact sequences have isomorphic triangles
@@ -286,6 +287,8 @@ end
 section
 
 @[expose] public section
+
+set_option backward.isDefEq.respectTransparency false
 
 /-!
 # The trick of vanishing compositions

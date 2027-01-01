@@ -130,13 +130,6 @@ library; `Plus.ι` is fully faithful and triangulated, so no information is lost
 * [Stacks Project, Tag 00WW](https://stacks.math.columbia.edu/tag/00WW)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -401,7 +394,7 @@ theorem pAdicLevelStep_changeBase_condition {m e : ℕ} (hm : IsPAdicLevel I γ 
     (pAdicLevelSituation I γ p hm X toCF hX).toClosedFiber ≫
         closedFiberMap (pAdicLevelTransitionScheme I γ p hm he hme) =
       (𝟙 X : X ⟶ X) ≫ (pAdicLevelSituation I γ p he X toCF hX).toClosedFiber := by
-  change (toCF ≫ (pAdicLevelClosedFiberIso I γ p hm).inv) ≫
+  show (toCF ≫ (pAdicLevelClosedFiberIso I γ p hm).inv) ≫
       closedFiberMap (pAdicLevelTransitionScheme I γ p hm he hme) =
     (𝟙 X : X ⟶ X) ≫ toCF ≫ (pAdicLevelClosedFiberIso I γ p he).inv
   rw [closedFiberMap_pAdicLevelTransitionScheme, Category.assoc, Iso.inv_hom_id_assoc,

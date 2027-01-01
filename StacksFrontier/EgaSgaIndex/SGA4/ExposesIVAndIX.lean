@@ -11,9 +11,6 @@ import Mathlib.AlgebraicGeometry.Sites.Proetale
 import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
 import Mathlib.CategoryTheory.EquivalenceRelation
 import Mathlib.CategoryTheory.Functor.FunctorHom
-import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtCoyoneda
-import Mathlib.CategoryTheory.Functor.KanExtension.Yoneda
-import Mathlib.CategoryTheory.Generator.Sheaf
 import Mathlib.CategoryTheory.Idempotents.FunctorExtension
 import Mathlib.CategoryTheory.Limits.Preserves.Over
 import Mathlib.CategoryTheory.Localization.CalculusOfFractions.OfAdjunction
@@ -31,7 +28,6 @@ import Mathlib.CategoryTheory.Sites.Point.Map
 import Mathlib.CategoryTheory.Sites.Point.Monoidal
 import Mathlib.CategoryTheory.Sites.Point.Over
 import Mathlib.CategoryTheory.Sites.Point.Presheaf
-import Mathlib.CategoryTheory.Sites.Preserves
 import Mathlib.CategoryTheory.Sites.Types
 import Mathlib.CategoryTheory.Subobject.Classifier.Defs
 import Mathlib.CategoryTheory.Subobject.NoetherianObject
@@ -46,7 +42,6 @@ import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Completion
 import Mathlib.Topology.Covering.Basic
 import Mathlib.Topology.Sheaves.Abelian
 import Mathlib.Topology.Sheaves.Points
-import Mathlib.Topology.Sheaves.PUnit
 import Mathlib.Topology.Specialization
 import Mathlib.Topology.Spectral.ConstructibleTopology
 import StacksCore.Algebra.Algebra.Opposite
@@ -119,35 +114,19 @@ add_to_sga "4 IV 2.6" "partial"
   CategoryTheory.Projective.projective_iff_preservesEpimorphisms_coyoneda_obj
 add_to_sga "4 IV 2.6" "partial" CategoryTheory.isProjective
 add_to_sga "4 IV 2.7.2" ProfiniteAddGrp
-run_cmd Lean.Elab.Command.elabCommand <| ← `(add_to_sga "4 IV 2.7.2" "partial"
-  $(Lean.mkIdent <| .str `ProfiniteAddGrp <|
-    "instAddGroupCarrierToTopTotallyDisconnectedSpacePtProfinite" ++
-    "LimitConeCompForget₂ContinuousAddMonoidHomToProfinite" ++
-    "ContinuousMap"))
-run_cmd Lean.Elab.Command.elabCommand <| ← `(add_to_sga "4 IV 2.7.2" "compactness of lim G_i"
-  $(Lean.mkIdent <| .str `ProfiniteAddGrp <|
-    "instCompactSpaceSubtypeForallCarrierToTopTotallyDisconnected" ++
-    "SpaceToProfiniteObjMemAddSubgroupLimitConePtAux"))
-run_cmd Lean.Elab.Command.elabCommand <| ← `(add_to_sga "4 IV 2.7.2" "partial"
-  $(Lean.mkIdent <| .str `ProfiniteAddGrp <|
-    "instIsTopologicalAddGroupCarrierToTopTotallyDisconnected" ++
-    "SpacePtProfiniteLimitConeCompForget₂ContinuousAddMonoidHomTo" ++
-    "ProfiniteContinuousMap"))
+add_to_sga "4 IV 2.7.2" "partial"
+  ProfiniteAddGrp.instAddGroupCarrierToTopTotallyDisconnectedSpacePtProfiniteLimitConeCompForget₂ContinuousAddMonoidHomToProfiniteContinuousMap
+add_to_sga "4 IV 2.7.2" "compactness of lim G_i"
+  ProfiniteAddGrp.instCompactSpaceSubtypeForallCarrierToTopTotallyDisconnectedSpaceToProfiniteObjMemAddSubgroupLimitConePtAux
+add_to_sga "4 IV 2.7.2" "partial"
+  ProfiniteAddGrp.instIsTopologicalAddGroupCarrierToTopTotallyDisconnectedSpacePtProfiniteLimitConeCompForget₂ContinuousAddMonoidHomToProfiniteContinuousMap
 add_to_sga "4 IV 2.7.2" "special case" ProfiniteGrp.ProfiniteCompletion.completion
-run_cmd Lean.Elab.Command.elabCommand <| ← `(add_to_sga "4 IV 2.7.2" "compactness of lim G_i"
-  $(Lean.mkIdent <| .str `ProfiniteGrp <|
-    "instCompactSpaceSubtypeForallCarrierToTopTotallyDisconnected" ++
-    "SpaceToProfiniteObjMemSubgroupLimitConePtAux"))
-run_cmd Lean.Elab.Command.elabCommand <| ← `(add_to_sga "4 IV 2.7.2" "partial"
-  $(Lean.mkIdent <| .str `ProfiniteGrp <|
-    "instGroupCarrierToTopTotallyDisconnectedSpacePtProfinite" ++
-    "LimitConeCompForget₂ContinuousMonoidHomToProfiniteContinuous" ++
-    "Map"))
-run_cmd Lean.Elab.Command.elabCommand <| ← `(add_to_sga "4 IV 2.7.2" "partial"
-  $(Lean.mkIdent <| .str `ProfiniteGrp <|
-    "instIsTopologicalGroupCarrierToTopTotallyDisconnectedSpacePt" ++
-    "ProfiniteLimitConeCompForget₂ContinuousMonoidHomToProfinite" ++
-    "ContinuousMap"))
+add_to_sga "4 IV 2.7.2" "compactness of lim G_i"
+  ProfiniteGrp.instCompactSpaceSubtypeForallCarrierToTopTotallyDisconnectedSpaceToProfiniteObjMemSubgroupLimitConePtAux
+add_to_sga "4 IV 2.7.2" "partial"
+  ProfiniteGrp.instGroupCarrierToTopTotallyDisconnectedSpacePtProfiniteLimitConeCompForget₂ContinuousMonoidHomToProfiniteContinuousMap
+add_to_sga "4 IV 2.7.2" "partial"
+  ProfiniteGrp.instIsTopologicalGroupCarrierToTopTotallyDisconnectedSpacePtProfiniteLimitConeCompForget₂ContinuousMonoidHomToProfiniteContinuousMap
 add_to_sga "4 IV 2.7.2" "more general" ProfiniteGrp.limit
 add_to_sga "4 IV 2.7.2" "more general" continuousSMul_iff_stabilizer_isOpen
 add_to_sga "4 IV 2.7.2" "partial" stabilizer_isOpen
@@ -220,6 +199,7 @@ add_to_sga "4 IV 4.3.5" "partial" CategoryTheory.Adjunction.fullyFaithfulLOfIsIs
 add_to_sga "4 IV 4.3.5" CategoryTheory.Adjunction.unit
 add_to_sga "4 IV 4.3.5" "partial" CategoryTheory.Adjunction.unit_isIso_of_L_fully_faithful
 add_to_sga "4 IV 4.3.5" "special case" CategoryTheory.Functor.instFaithfulConstOfNonempty
+add_to_sga "4 IV 4.3.5" "footnote" CategoryTheory.HasClassifier.reflectsIsomorphisms
 add_to_sga "4 IV 4.3.5" "footnote" CategoryTheory.HasSubobjectClassifier.reflectsIsomorphisms
 add_to_sga "4 IV 4.3.6" CategoryTheory.Sheaf.Γ
 add_to_sga "4 IV 4.3.6" CategoryTheory.Sheaf.ΓNatIsoCoyoneda
@@ -254,11 +234,12 @@ add_to_sga "4 IV 4.6.1" "partial" Action.instIsEquivalenceFunctorSingleObjFuncto
 add_to_sga "4 IV 4.6.1" "partial" Action.instIsEquivalenceFunctorSingleObjInverse
 add_to_sga "4 IV 4.6.1" "partial"
   CategoryTheory.Presheaf.instIsLeftKanExtensionOppositeObjFunctorTypeYonedaYonedaMap
-open CategoryTheory.Presheaf in
 add_to_sga "4 IV 4.6.1" "partial"
-  instUniqueHomLeftExtensionOppositeOpObjFunctorTypeShrinkYonedaMkShrinkYonedaMap
-add_to_sga "4 IV 4.6.1" "more general" CategoryTheory.Presheaf.isIso_of_isLeftKanExtension
-add_to_sga "4 IV 4.6.1" "more general" CategoryTheory.Presheaf.restrictedULiftYonedaAdjunction
+  CategoryTheory.Presheaf.instUniqueHomLeftExtensionOppositeOpObjFunctorTypeUliftYonedaMkUliftYonedaMap
+add_to_sga "4 IV 4.6.1" "partial"
+  CategoryTheory.Presheaf.instUniqueHomLeftExtensionOppositeOpObjFunctorTypeYonedaMkYonedaMap
+add_to_sga "4 IV 4.6.1" "more general" CategoryTheory.Presheaf.isExtensionAlongULiftYoneda
+add_to_sga "4 IV 4.6.1" "more general" CategoryTheory.Presheaf.uliftYonedaAdjunction
 add_to_sga "4 IV 4.6.2" "From u" CategoryTheory.Functor.sheafPushforwardContinuousNatTrans
 add_to_sga "4 IV 4.6.2" "partial" CategoryTheory.GrothendieckTopology.pointBotFunctor
 add_to_sga "4 IV 4.6.2" "more general" CategoryTheory.mateEquiv
@@ -338,21 +319,25 @@ add_to_sga "4 IV 5.11.1" "special case" CategoryTheory.Over.isLimitLiftCone
 add_to_sga "4 IV 5.11.1" "special case" CategoryTheory.Over.sections
 add_to_sga "4 IV 5.11.2" CategoryTheory.LeftExactFunctor
 add_to_sga "4 IV 5.11.2" "partial" CategoryTheory.Limits.PreservesFiniteLimits
-add_to_sga "4 IV 5.11.2" "partial" CategoryTheory.ObjectProperty.preservesFiniteLimits
+add_to_sga "4 IV 5.11.2" "partial" CategoryTheory.leftExactFunctor
 add_to_sga "4 IV 6.2" "Clause of Definition 6.2" CategoryTheory.Limits.PreservesColimits
 add_to_sga "4 IV 6.2" "Clause of Definition 6.2" CategoryTheory.Limits.PreservesFiniteLimits
 add_to_sga "4 IV 6.3" CategoryTheory.CategoryOfElements.costructuredArrowULiftYonedaEquivalence
-add_to_sga "4 IV 6.3" "Presheaf case" CategoryTheory.Functor.Elements.isColimitShrinkCoyonedaCocone
+add_to_sga "4 IV 6.3" "Presheaf case"
+  CategoryTheory.Functor.Elements.isColimitCoconeπOpCompShrinkYonedaFlip
 add_to_sga "4 IV 6.3" "more general"
   CategoryTheory.GrothendieckTopology.Point.instIsIsoMapFunctorOppositePresheafFiberToSheafify
 add_to_sga "4 IV 6.3" "left exactness"
   CategoryTheory.GrothendieckTopology.Point.instPreservesFiniteLimitsFiber
 add_to_sga "4 IV 6.3" "more general"
+  CategoryTheory.GrothendieckTopology.Point.presheafToSheafCompSheafFiber
+add_to_sga "4 IV 6.3" "more general"
   CategoryTheory.GrothendieckTopology.Point.presheafToSheafCompSheafFiberIso
 add_to_sga "4 IV 6.3" CategoryTheory.GrothendieckTopology.Point.sheafFiber
-add_to_sga "4 IV 6.3" "special case" CategoryTheory.Functor.Elements.isColimitUliftYonedaCocone
-add_to_sga "4 IV 6.3" CategoryTheory.Functor.Elements.instCategory
+add_to_sga "4 IV 6.3" "special case" CategoryTheory.Presheaf.colimitOfRepresentable
+add_to_sga "4 IV 6.3" CategoryTheory.categoryOfElements
 add_to_sga "4 IV 6.4.0" "special case" CategoryTheory.Functor.ReflectsIsomorphisms
+add_to_sga "4 IV 6.4.0" "partial" CategoryTheory.HasClassifier.reflectsIsomorphisms
 add_to_sga "4 IV 6.4.0" "partial" CategoryTheory.HasSubobjectClassifier.reflectsIsomorphisms
 add_to_sga "4 IV 6.4.0" CategoryTheory.JointlyReflectIsomorphisms
 add_to_sga "4 IV 6.4.1" CategoryTheory.GrothendieckTopology.HasEnoughPoints
@@ -383,9 +368,8 @@ add_to_sga "4 IV 6.7" "partial" CategoryTheory.GrothendieckTopology.Point.Hom.pr
 add_to_sga "4 IV 6.7" "partial" CategoryTheory.GrothendieckTopology.Point.Hom.presheafFiber_comp
 add_to_sga "4 IV 6.7" "partial" CategoryTheory.GrothendieckTopology.Point.Hom.presheafFiber_id
 add_to_sga "4 IV 6.7" "partial" CategoryTheory.GrothendieckTopology.Point.sheafFiber
-open CategoryTheory.GrothendieckTopology in
 add_to_sga "4 IV 6.7.3" "special case"
-  instHasEnoughPointsOverOverOfWEqualsLocallyBijectiveFunOfHasSheafifyType
+  CategoryTheory.GrothendieckTopology.instHasEnoughPointsOverOverOfWEqualsLocallyBijectiveFunOfHasSheafifyType
 add_to_sga "4 IV 6.7.3" "special case"
   CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints.over
 add_to_sga "4 IV 6.7.4" "special case"
@@ -394,6 +378,8 @@ add_to_sga "4 IV 6.8" "more general" CategoryTheory.StructuredArrow.createsFinit
 add_to_sga "4 IV 6.8.2" CategoryTheory.GrothendieckTopology.Point.fiber
 add_to_sga "4 IV 6.8.2" "more general"
   CategoryTheory.GrothendieckTopology.Point.instIsIsoMapFunctorOppositePresheafFiberToSheafify
+add_to_sga "4 IV 6.8.2" "more general"
+  CategoryTheory.GrothendieckTopology.Point.presheafToSheafCompSheafFiber
 add_to_sga "4 IV 6.8.2" "more general"
   CategoryTheory.GrothendieckTopology.Point.presheafToSheafCompSheafFiberIso
 add_to_sga "4 IV 6.8.2" "special case" TopologicalSpace.OpenNhds
@@ -476,9 +462,8 @@ add_to_sga "4 IV 8.5.5" "special case"
 add_to_sga "4 IV 8.5.5" "special case" AlgebraicGeometry.UniversallyOpen.instIsZariskiLocalAtTarget
 add_to_sga "4 IV 8.5.5" "Target"
   AlgebraicGeometry.instDescendsAlongSchemeEtaleMinMorphismPropertySurjectiveFlatQuasiCompact
-open AlgebraicGeometry in
 add_to_sga "4 IV 8.5.5" "Target"
-  instDescendsAlongSchemeLocallyOfFiniteTypeMinMorphismPropertySurjectiveFlatQuasiCompact
+  AlgebraicGeometry.instDescendsAlongSchemeLocallyOfFiniteTypeMinMorphismPropertySurjectiveFlatQuasiCompact
 add_to_sga "4 IV 8.5.5" "Target"
   AlgebraicGeometry.instDescendsAlongSchemeSmoothMinMorphismPropertySurjectiveFlatQuasiCompact
 add_to_sga "4 IV 8.5.5" "special case"
@@ -583,12 +568,13 @@ add_to_sga "4 IV 9.3.3" CategoryTheory.Limits.PreservesColimitsOfShape
 add_to_sga "4 IV 9.3.3" CategoryTheory.Limits.PreservesFilteredColimits
 add_to_sga "4 IV 9.3.3" CategoryTheory.Limits.PreservesFilteredColimitsOfSize
 add_to_sga "4 IV 9.3.3" CategoryTheory.Limits.PreservesFiniteLimits
-add_to_sga "4 IV 9.3.3" CategoryTheory.ObjectProperty.preservesFiniteLimits
+add_to_sga "4 IV 9.3.3" CategoryTheory.leftExactFunctor
 add_to_sga "4 IV 9.5.1" "more general" CategoryTheory.Comma
 add_to_sga "4 IV 9.5.1" "partial" CategoryTheory.Comma.comp_right
 add_to_sga "4 IV 9.5.1" "more general" CategoryTheory.Comma.mk
 add_to_sga "4 IV 9.5.1" "more general" CategoryTheory.CommaMorphism
 add_to_sga "4 IV 9.5.1" "more general" CategoryTheory.CommaMorphism.mk
+add_to_sga "4 IV 9.5.1" "more general" CategoryTheory.CommaMorphism.mk'
 add_to_sga "4 IV 9.5.1" "more general" CategoryTheory.MorphismProperty.Comma.instCategory
 add_to_sga "4 IV 9.5.1" "more general" CategoryTheory.commaCategory
 add_to_sga "4 IV 9.5.2" "more general" CategoryTheory.Comma.map
@@ -689,16 +675,16 @@ add_to_sga "4 IV 11.3.5" CategoryTheory.GrothendieckTopology.Point.over
 add_to_sga "4 IV 12.3" "(a)" SheafOfModules.overPushforwardOverAdj
 add_to_sga "4 IV 12.4" "special case" CategoryTheory.Presheaf.IsSheaf.hom
 add_to_sga "4 IV 12.4" "partial" PresheafOfModules.Sheafify.module
-add_to_sga "4 IV 12.7" "special case" PresheafOfModulesOfCommRing.Monoidal.tensorObj
+add_to_sga "4 IV 12.7" "special case" PresheafOfModules.Monoidal.tensorObj
 add_to_sga "4 IV 12.7" "special case" TensorProduct
 add_to_sga "4 IV 12.8" "special case" ModuleCat.monoidalClosedHomEquiv
 add_to_sga "4 IV 12.8" "special case" Rep.MonoidalClosed.linearHomEquiv
 add_to_sga "4 IV 12.8" "special case" TensorProduct.LieModule.lift
 add_to_sga "4 IV 12.9" "special case"
-  PresheafOfModulesOfCommRing.instPreservesColimitsOfSizeTensorLeft
+  PresheafOfModules.instPreservesColimitsOfSizeCompOppositeCommRingCatRingCatForget₂RingHomCarrierCarrierTensorLeft
 add_to_sga "4 IV 12.9" "special case"
-  PresheafOfModulesOfCommRing.instPreservesColimitsOfSizeTensorRight
-add_to_sga "4 IV 12.10" "special case" PresheafOfModulesOfCommRing.Monoidal.tensorObj
+  PresheafOfModules.instPreservesColimitsOfSizeCompOppositeCommRingCatRingCatForget₂RingHomCarrierCarrierTensorRight
+add_to_sga "4 IV 12.10" "special case" PresheafOfModules.Monoidal.tensorObj
 add_to_sga "4 IV 12.12" "more general" Bimod.tensorBimod
 add_to_sga "4 IV 12.12" "special case" TensorProduct.instModule
 add_to_sga "4 IV 12.14" "special case" ModuleCat.monoidalClosedHomEquiv

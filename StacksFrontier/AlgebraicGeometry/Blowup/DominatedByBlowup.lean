@@ -85,7 +85,7 @@ private theorem mem_range_strictTransformToBlowUp_of_notMem {f : X ⟶ S} (I : S
   let u : U.toScheme := ⟨blowUpToBase I z, hzU⟩
   let x : (f ⁻¹ᵁ U).toScheme := inv (f ∣_ U) u
   have hx : (f ∣_ U) x = u := by
-    change (inv (f ∣_ U) ≫ (f ∣_ U)) u = u
+    show (inv (f ∣_ U) ≫ (f ∣_ U)) u = u
     rw [IsIso.inv_hom_id]
     rfl
   have hfx : f ((f ⁻¹ᵁ U).ι x) = blowUpToBase I z := by
@@ -98,7 +98,7 @@ private theorem mem_range_strictTransformToBlowUp_of_notMem {f : X ⟶ S} (I : S
       ((f ⁻¹ᵁ U).ι x) z hfx
   have hyE : y ∉ Stacks.StrictTransform.exceptionalPreimage f (blowUpToBase I)
       (exceptionalIdeal I) := by
-    change (pullback.snd f (blowUpToBase I)).base y ∉
+    show (pullback.snd f (blowUpToBase I)).base y ∉
       ((exceptionalIdeal I).support : Set (blowUp I))
     rw [hyz]
     exact hzE
@@ -183,7 +183,7 @@ public theorem cartierBoundaryReduction [CompactSpace S] [QuasiSeparatedSpace S]
     exact disjoint_compl_right
   · have hcomap : ((exceptionalIdeal I).support : Set (blowUp I)) =
         (blowUpToBase I).base ⁻¹' (I.support : Set S) := by
-      change ((I.comap (blowUpToBase I)).support : Set (blowUp I)) = _
+      show ((I.comap (blowUpToBase I)).support : Set (blowUp I)) = _
       rw [Scheme.IdealSheafData.support_comap, TopologicalSpace.Closeds.coe_preimage]
     rw [hcomap, hIsupp, Set.preimage_compl, Scheme.Hom.coe_preimage]
 
@@ -254,7 +254,7 @@ public theorem exists_isAdmissibleBlowup_dominating (f : X ⟶ S) [IsProper f] (
     have hopen : IsOpen ((Set.range (strictTransformToBlowUp f J).base)ᶜ ∩
         ((b₂ ⁻¹ᵁ U : (blowUp J).Opens) : Set (blowUp J))) :=
       ((strictTransformToBlowUp f J).isClosedMap.isClosed_range).isOpen_compl.inter
-        (b₂ ⁻¹ᵁ U).is_open'
+        (b₂ ⁻¹ᵁ U).2
     obtain ⟨w, hw, hwE⟩ :=
       (dense_compl_support_of_isEffectiveCartierDivisor _
         (Stacks.Blowup.isEffectiveCartierDivisor_exceptionalIdeal

@@ -6,10 +6,6 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ZariskiRestrictio
 public import StacksFrontier.AlgebraicGeometry.Morphisms.SpreadingOutFinitePresentation
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PushforwardRightExact
 public import StacksFrontier.CategoryTheory.Sites.Cocontinuous.AlmostCocontinuousDefs
--- Imported for the `HasSheafify` instance
--- `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`; see
--- `StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianPairRestriction`.
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sheafification.SmallEtaleAbelian
 
 /-!
 # Étale coverings are Zariski coverings when the local rings are strictly henselian
@@ -108,10 +104,10 @@ public theorem isCocontinuous_opensToEtale (X : Scheme.{u})
     have m : (opensToEtale X).obj (V₀ ⊓ V) ⟶ Z i :=
       MorphismProperty.Over.homMk (X.homOfLE (inf_le_left : V₀ ⊓ V ≤ V₀) ≫ s)
         (by
-          change (X.homOfLE (inf_le_left : V₀ ⊓ V ≤ V₀) ≫ s) ≫ ((Z i).hom : (Z i).left ⟶ X) =
+          show (X.homOfLE (inf_le_left : V₀ ⊓ V ≤ V₀) ≫ s) ≫ ((Z i).hom : (Z i).left ⟶ X) =
             (V₀ ⊓ V).ι
           rw [Category.assoc, hs, X.homOfLE_ι]) trivial
-    change (Sieve.ofArrows Z fam).arrows
+    show (Sieve.ofArrows Z fam).arrows
       ((opensToEtale X).map (homOfLE (inf_le_right : V₀ ⊓ V ≤ V)))
     have key : (opensToEtale X).map (homOfLE (inf_le_right : V₀ ⊓ V ≤ V)) = m ≫ fam i :=
       Subsingleton.elim _ _

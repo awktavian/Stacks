@@ -225,8 +225,6 @@ end Stacks.ChartUnit
 universe u
 
 attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteProducts_smallBaseChange_sheafPushforwardContinuous
 
 namespace AlgebraicGeometry.Space
 
@@ -238,7 +236,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The counit of `comparisonAdjunction` at a sheaf is the counit of the right Kan extension
 along the opposite of `comparisonFunctor` at the underlying presheaf. -/
 theorem comparisonAdjunction_counit_app_hom (X : AlgebraicSpaces B S hS)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     ((comparisonAdjunction B S hS X).counit.app F).hom =
       (comparisonFunctor B S hS X).op.ranCounit.app F.obj := by
   rw [Functor.sheafAdjunctionCocontinuous_counit_app_hom, Functor.ranAdjunction_counit]
@@ -246,7 +244,7 @@ theorem comparisonAdjunction_counit_app_hom (X : AlgebraicSpaces B S hS)
 /-- Restriction of `smallEtaleComparisonRanIso` followed by the counit of `comparisonAdjunction`
 is the counit of the comparison equivalence `smallEtaleComparisonRestriction`. -/
 theorem restriction_map_ranIso_hom_comp_comparisonCounit (X : AlgebraicSpaces B S hS)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     (smallEtaleComparisonRestriction B S hS X).map
           ((smallEtaleComparisonRanIso B S hS X).hom.app F) ≫
         (comparisonAdjunction B S hS X).counit.app F =
@@ -261,7 +259,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 `smallEtaleComparisonRanIso`, is the counit of the comparison equivalence applied after
 restriction along the index morphism of `j`. -/
 theorem ranChartCone_π_ranIso_hom (X : AlgebraicSpaces B S hS)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (W : SpacesEtale B S hS X)
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (W : SpacesEtale B S hS X)
     (j : StructuredArrow (op W) (comparisonFunctor B S hS X).op)
     (a : ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj F).obj.obj
       (op W)) :
@@ -296,8 +294,8 @@ theorem ranChartCone_π_ranIso_hom (X : AlgebraicSpaces B S hS)
 /-- The chart projection of the direct image is natural in the sheaf. -/
 theorem chartRanApp_ranIso_naturality (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    {F F' : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (al : F ⟶ F')
-    (V : SmallEtale B S hS Y.obj)
+    {F F' : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (al : F ⟶ F')
+    (V : SmallEtale B S hS Y.1)
     (y : ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj F).obj.obj
       (op (chartBaseChange B S hS f V))) :
     chartRanApp B S hS f hrep F'.obj V
@@ -337,7 +335,7 @@ theorem chartRanApp_ranIso_naturality (f : X ⟶ Y)
 `comparisonFunctor` is the counit of `spacesEtalePostcompBaseChangeAdjunction` after the index
 morphism is the counit of `smallEtalePostcompBaseChangeAdjunction` at `V`. -/
 theorem eq_postcompBaseChangeCounit (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
+    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
     (nu : (smallEtalePostcomp B S hS f hf).obj
       (smallBaseChangeIndex B S hS f hrep V).right.unop ⟶ V)
     (hnu : (comparisonFunctor B S hS Y).map nu =
@@ -358,7 +356,7 @@ base-changed chart of `V`, is restriction of sections of `P` along the counit of
 `smallEtalePostcompBaseChangeAdjunction` at `V`. -/
 theorem chartRanApp_ranIso_unit (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (P : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) (V : SmallEtale B S hS Y.obj)
+    (P : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) (V : SmallEtale B S hS Y.1)
     (x : P.obj.obj (op V)) :
     chartRanApp B S hS f hrep ((smallEtaleSetRestriction B S hS f hf).obj P).obj V
         (((smallEtaleComparisonRanIso B S hS X).hom.app
@@ -386,13 +384,13 @@ theorem chartRanApp_ranIso_unit (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
 open Stacks.Sheaves.ToposPullback in
 /-- The isomorphism `restrictionModuleIso` acts as the identity on sections. -/
 theorem restrictionModuleIso_hom_app_val_app (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.obj X.property)
-    (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
-    (z : ((pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.obj)
+    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.1 X.2)
+    (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (z : ((pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.1)
         ((smallBaseChange B S hS f hrep).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj))
+          (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1))
         (structureRingSheaf B S hS X)).obj N).val.obj V) :
-    ((restrictionModuleIso (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)
+    ((restrictionModuleIso (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)
         (smallBaseChange B S hS f hrep) (structureRingSheaf B S hS X)).hom.app N).val.app V z =
       z := rfl
 
@@ -400,14 +398,14 @@ open Stacks.Sheaves.ToposPullback in
 /-- On sections, the transport of the module structure along the chart comparison of sheaves of
 sets acts as that comparison of the underlying sheaves of sets. -/
 theorem pullbackModuleFunctorIsoOfNatIso_hom_app_val_app (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.obj X.property)
-    (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.1 X.2)
+    (V : (SmallEtale B S hS Y.1)ᵒᵖ)
     (n : ((modulePushforward B S hS f).obj N).val.obj V) :
-    ((pullbackModuleFunctorIsoOfNatIso (SmallEtale.topology B S hS Y.obj)
+    ((pullbackModuleFunctorIsoOfNatIso (SmallEtale.topology B S hS Y.1)
           (structureRingSheaf B S hS X)
           (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hrep)
           (chartRingSheafMap B S hS f hrep)
-          (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
+          (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
             (structureRingSheaf B S hS X)
             (smallEtaleDirectImageRanIso B S hS f ≪≫
               chartRanIso B S hS f hrep).hom)).hom.app N).val.app V n =
@@ -418,11 +416,11 @@ open Stacks.Sheaves.ToposPullback in
 /-- The transport of the module structure along the chart comparison of sheaves of sets. -/
 noncomputable def chartModuleTransportIso (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) :=
-  pullbackModuleFunctorIsoOfNatIso (SmallEtale.topology B S hS Y.obj)
+  pullbackModuleFunctorIsoOfNatIso (SmallEtale.topology B S hS Y.1)
     (structureRingSheaf B S hS X)
     (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hrep)
     (chartRingSheafMap B S hS f hrep)
-    (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
+    (ringSheafMap_pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
       (structureRingSheaf B S hS X)
       (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hrep).hom)
 
@@ -431,7 +429,7 @@ open Stacks.Sheaves.ToposPullback in
 noncomputable def chartModuleRestrictionIso (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) :=
   Functor.isoWhiskerRight
-    (restrictionModuleIso (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)
+    (restrictionModuleIso (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)
       (smallBaseChange B S hS f hrep) (structureRingSheaf B S hS X))
     (SheafOfModules.restrictScalars (chartRingSheafMap B S hS f hrep))
 
@@ -457,8 +455,8 @@ theorem modulePushforwardChartIso_eq (f : X ⟶ Y)
 open Stacks.Sheaves.RingedToposModules in
 /-- The inner comparison on sections is the chart projection. -/
 theorem chartModuleInnerIso_hom_app_val_app (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS Y.obj)
+    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS Y.1)
     (n : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     ((chartModuleInnerIso B S hS f hrep).hom.app N).val.app (op V) n =
       chartRanApp B S hS f hrep
@@ -469,8 +467,8 @@ theorem chartModuleInnerIso_hom_app_val_app (f : X ⟶ Y)
   refine Eq.trans (isoTrans_hom_app_val_app (chartModuleTransportIso B S hS f hrep)
     (chartModuleRestrictionIso B S hS f hrep) N (op V) n) ?_
   refine Eq.trans (Stacks.ChartUnit.isoWhiskerRight_restrictScalars_hom_app_val_app
-    (Stacks.Sheaves.ToposPullback.restrictionModuleIso (SmallEtale.topology B S hS Y.obj)
-      (SmallEtale.topology B S hS X.obj) (smallBaseChange B S hS f hrep)
+    (Stacks.Sheaves.ToposPullback.restrictionModuleIso (SmallEtale.topology B S hS Y.1)
+      (SmallEtale.topology B S hS X.1) (smallBaseChange B S hS f hrep)
       (structureRingSheaf B S hS X))
     (chartRingSheafMap B S hS f hrep) N (op V) _) ?_
   refine Eq.trans (restrictionModuleIso_hom_app_val_app B S hS f hrep N (op V) _) ?_
@@ -483,8 +481,8 @@ theorem chartModuleInnerIso_hom_app_val_app (f : X ⟶ Y)
 open Stacks.Sheaves.RingedToposModules in
 /-- The outer comparison on sections is the chart projection. -/
 theorem chartModuleOuterIso_hom_app_val_app (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS Y.obj)
+    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS Y.1)
     (n : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     ((chartModuleOuterIso B S hS f hrep).hom.app N).val.app (op V) n =
       chartRanApp B S hS f hrep
@@ -500,8 +498,8 @@ open Stacks.Sheaves.RingedToposModules in
 /-- The transport along the equality of the two spellings of the base-change direct image is the
 identity on sections. -/
 theorem eqToIso_smallBaseChangeModulePushforward_hom_app_val_app (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS Y.obj)
+    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS Y.1)
     (w : ((smallBaseChangeModulePushforward.{u, u} B S hS f hrep).obj N).val.obj (op V)) :
     ((eqToIso (smallBaseChangeModulePushforward_eq B S hS f hrep)).hom.app N).val.app (op V) w =
       w :=
@@ -511,8 +509,8 @@ theorem eqToIso_smallBaseChangeModulePushforward_hom_app_val_app (f : X ⟶ Y)
 open Stacks.Sheaves.RingedToposModules in
 /-- The explicit form of the comparison, on sections. -/
 theorem chartIsoExplicit_hom_app_val_app (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS Y.obj)
+    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS Y.1)
     (n : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     ((chartModuleOuterIso B S hS f hrep ≪≫
           eqToIso (smallBaseChangeModulePushforward_eq B S hS f hrep)).hom.app N).val.app
@@ -529,8 +527,8 @@ theorem chartIsoExplicit_hom_app_val_app (f : X ⟶ Y)
 open Stacks.Sheaves.RingedToposModules in
 /-- **The comparison of the direct images on sections is the chart projection.** -/
 theorem modulePushforwardChartIso_hom_app_val_app (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.obj X.property)
-    (V : SmallEtale B S hS Y.obj)
+    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.1 X.2)
+    (V : SmallEtale B S hS Y.1)
     (n : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     ((modulePushforwardChartIso B S hS f hrep).hom.app N).val.app (op V) n =
       chartRanApp B S hS f hrep
@@ -545,7 +543,7 @@ theorem modulePushforwardChartIso_hom_app_val_app (f : X ⟶ Y)
 
 /-- The chart projection of a section of the direct image of sheaves of sets. -/
 noncomputable def chartSetProj (f : X ⟶ Y) (hrep : yoneda.relativelyRepresentable f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS Y.obj)
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y.1)
     (z : ((smallEtaleDirectImage B S hS f).obj F).obj.obj (op V)) :
     F.obj.obj (op ((smallBaseChange B S hS f hrep).obj V)) :=
   chartRanApp B S hS f hrep F.obj V
@@ -554,8 +552,8 @@ noncomputable def chartSetProj (f : X ⟶ Y) (hrep : yoneda.relativelyRepresenta
 
 /-- The chart projection is natural in the sheaf of sets. -/
 theorem chartSetProj_naturality (f : X ⟶ Y) (hrep : yoneda.relativelyRepresentable f.hom)
-    {F F' : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (al : F ⟶ F')
-    (V : SmallEtale B S hS Y.obj)
+    {F F' : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (al : F ⟶ F')
+    (V : SmallEtale B S hS Y.1)
     (z : ((smallEtaleDirectImage B S hS f).obj F).obj.obj (op V)) :
     chartSetProj B S hS f hrep F' V (((smallEtaleDirectImage B S hS f).map al).hom.app (op V) z) =
       al.hom.app (op ((smallBaseChange B S hS f hrep).obj V))
@@ -566,7 +564,7 @@ theorem chartSetProj_naturality (f : X ⟶ Y) (hrep : yoneda.relativelyRepresent
 along the cartesian projection.** -/
 theorem chartSetProj_setRestrictionAdjunction_unit (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (P : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) (V : SmallEtale B S hS Y.obj)
+    (P : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) (V : SmallEtale B S hS Y.1)
     (x : P.obj.obj (op V)) :
     chartSetProj B S hS f hrep ((smallEtaleSetRestriction B S hS f hf).obj P) V
         (((smallEtaleSetRestrictionAdjunction B S hS f hf).unit.app P).hom.app (op V) x) =
@@ -581,8 +579,8 @@ variable (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
 open Stacks.Sheaves.RingedToposModules in
 /-- The direct image of modules acts on sections as the direct image of sheaves of sets, read at
 the base-changed chart. -/
-theorem modulePushforward_map_val_app (N N' : Modules.{u, u} B S hS X.obj X.property) (al : N ⟶ N')
-    (V : SmallEtale B S hS Y.obj)
+theorem modulePushforward_map_val_app (N N' : Modules.{u, u} B S hS X.1 X.2) (al : N ⟶ N')
+    (V : SmallEtale B S hS Y.1)
     (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     ((modulePushforward B S hS f).map al).val.app (op V) z =
       (((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.map
@@ -596,7 +594,7 @@ theorem directImageModules_map_val_app
     {P P' : SheafOfModules.{u}
       (Stacks.Sheaves.ToposPushforward.inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRingedToposModulesHom B S hS f).toToposHom (structureRingSheaf B S hS Y))}
-    (al : P ⟶ P') (V : SmallEtale B S hS Y.obj)
+    (al : P ⟶ P') (V : SmallEtale B S hS Y.1)
     (z : ((directImageModules (smallEtaleRingedToposModulesHom B S hS f).toToposHom
       (structureRingSheaf B S hS Y)).obj P).val.obj (op V)) :
     (((directImageModules (smallEtaleRingedToposModulesHom B S hS f).toToposHom
@@ -611,9 +609,8 @@ theorem directImageModules_map_val_app
 
 open Stacks.Sheaves.RingedToposModules in
 /-- The chart projection commutes with the direct image of modules of Stacks 03LU. -/
-theorem chartSetProj_modulePushforward_map {N N' : Modules.{u, u} B S hS X.obj X.property}
-    (al : N ⟶ N')
-    (V : SmallEtale B S hS Y.obj)
+theorem chartSetProj_modulePushforward_map {N N' : Modules.{u, u} B S hS X.1 X.2} (al : N ⟶ N')
+    (V : SmallEtale B S hS Y.1)
     (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartSetProj B S hS f hrep
         (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) N') V
@@ -630,7 +627,7 @@ theorem chartSetProj_directImageModules_map
     {P P' : SheafOfModules.{u}
       (Stacks.Sheaves.ToposPushforward.inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRingedToposModulesHom B S hS f).toToposHom (structureRingSheaf B S hS Y))}
-    (al : P ⟶ P') (V : SmallEtale B S hS Y.obj)
+    (al : P ⟶ P') (V : SmallEtale B S hS Y.1)
     (z : ((directImageModules (smallEtaleRingedToposModulesHom B S hS f).toToposHom
       (structureRingSheaf B S hS Y)).obj P).val.obj (op V)) :
     chartSetProj B S hS f hrep
@@ -656,7 +653,7 @@ open Stacks.Sheaves.RingedToposModules in
 /-- The chart projection commutes with the direct image of sheaves of sets of the comparison of
 Stacks 03LQ. -/
 theorem chartSetProj_smallEtaleDirectImage_map_inverseImageIso
-    (G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) (V : SmallEtale B S hS Y.obj)
+    (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) (V : SmallEtale B S hS Y.1)
     (z : ((smallEtaleDirectImage B S hS f).obj
       ((smallToposMorphismTypeU B S hS f).inverseImage.obj G)).obj.obj (op V)) :
     chartSetProj B S hS f hrep ((smallEtaleSetRestriction B S hS f hf).obj G) V
@@ -674,7 +671,7 @@ open Stacks.Sheaves.RingedToposModules in
 /-- **The unit of the adjunction of Stacks 03LU at the topos level, read through the comparison
 of Stacks 03LQ, is the unit of étale restriction of sheaves of sets.** -/
 theorem smallEtaleDirectImage_map_inverseImageIso_adj_unit
-    (G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) (V : SmallEtale B S hS Y.obj)
+    (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) (V : SmallEtale B S hS Y.1)
     (x : G.obj.obj (op V)) :
     ((smallEtaleDirectImage B S hS f).map
           ((smallToposMorphismTypeU_inverseImageIso B S hS f hf).hom.app G)).hom.app (op V)
@@ -688,7 +685,7 @@ open Stacks.Sheaves.RingedToposModules in
 /-- **The extension-of-scalars unit followed by the identification of Stacks 03LW is the
 comparison of Stacks 03LQ**, on sections. -/
 theorem modulePullbackIsoEtaleModulePullback_hom_app_extendScalars_unit
-    (M : Modules.{u, u} B S hS Y.obj Y.property) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (M : Modules.{u, u} B S hS Y.1 Y.2) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (m : ((inverseImageModules (smallEtaleRingedToposModulesHom B S hS f).toToposHom
       (structureRingSheaf B S hS Y)).obj M).val.obj U) :
     ((modulePullbackIsoEtaleModulePullback B S hS f hf).hom.app M).val.app U
@@ -701,8 +698,7 @@ theorem modulePullbackIsoEtaleModulePullback_hom_app_extendScalars_unit
 
 open Stacks.Sheaves.RingedToposModules in
 /-- The chart projection of a section of the direct image of modules of Stacks 03LU. -/
-noncomputable def chartModProj (N : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S
-    hS Y.obj)
+noncomputable def chartModProj (N : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1)
     (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     N.val.obj (op ((smallBaseChange B S hS f hrep).obj V)) :=
   chartRanApp B S hS f hrep
@@ -717,7 +713,7 @@ noncomputable def chartModProj'
     (P : SheafOfModules.{u}
       (Stacks.Sheaves.ToposPushforward.inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRingedToposModulesHom B S hS f).toToposHom (structureRingSheaf B S hS Y)))
-    (V : SmallEtale B S hS Y.obj)
+    (V : SmallEtale B S hS Y.1)
     (z : ((directImageModules (smallEtaleRingedToposModulesHom B S hS f).toToposHom
       (structureRingSheaf B S hS Y)).obj P).val.obj (op V)) :
     P.val.obj (op ((smallBaseChange B S hS f hrep).obj V)) :=
@@ -735,8 +731,8 @@ noncomputable def chartModProj'
 
 open Stacks.Sheaves.RingedToposModules in
 /-- The chart projection commutes with the direct image of a morphism of modules. -/
-theorem chartModProj_map {N N' : Modules.{u, u} B S hS X.obj X.property} (al : N ⟶ N')
-    (V : SmallEtale B S hS Y.obj)
+theorem chartModProj_map {N N' : Modules.{u, u} B S hS X.1 X.2} (al : N ⟶ N')
+    (V : SmallEtale B S hS Y.1)
     (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartModProj B S hS f hrep N' V (((modulePushforward B S hS f).map al).val.app (op V) z) =
       al.val.app (op ((smallBaseChange B S hS f hrep).obj V))
@@ -749,7 +745,7 @@ theorem chartModProj'_map
     {P P' : SheafOfModules.{u}
       (Stacks.Sheaves.ToposPushforward.inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRingedToposModulesHom B S hS f).toToposHom (structureRingSheaf B S hS Y))}
-    (al : P ⟶ P') (V : SmallEtale B S hS Y.obj)
+    (al : P ⟶ P') (V : SmallEtale B S hS Y.1)
     (z : ((directImageModules (smallEtaleRingedToposModulesHom B S hS f).toToposHom
       (structureRingSheaf B S hS Y)).obj P).val.obj (op V)) :
     chartModProj' B S hS f hrep P' V

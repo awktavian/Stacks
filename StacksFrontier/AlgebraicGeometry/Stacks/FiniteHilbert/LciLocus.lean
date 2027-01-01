@@ -79,12 +79,12 @@ namespace FiniteHilbert
 
 /-- The cover `Z` of an object of `ℋ_d(𝒳/𝒴)`, read as an object of the big fppf site of its base
 `U` through the structure morphism `q : Z ⟶ U`. -/
-def Object.coverOver (P : Object B S hS 𝒳 𝒴 F d) : BigFppfOver B P.U.left.obj P.U.left.property :=
+def Object.coverOver (P : Object B S hS 𝒳 𝒴 F d) : BigFppfOver B P.U.left.1 P.U.left.2 :=
   Over.mk P.q.left
 
 /-- The base `U` of an object of `ℋ_d(𝒳/𝒴)`, read as the terminal object of the big fppf site of
 `U`. -/
-def Object.baseOver (P : Object B S hS 𝒳 𝒴 F d) : BigFppfOver B P.U.left.obj P.U.left.property :=
+def Object.baseOver (P : Object B S hS 𝒳 𝒴 F d) : BigFppfOver B P.U.left.1 P.U.left.2 :=
   Over.mk (𝟙 P.U.left)
 
 /-- The structure morphism `q : Z ⟶ U` of the cover of an object of `ℋ_d(𝒳/𝒴)`, read as a morphism
@@ -96,7 +96,7 @@ def Object.coverToBase (P : Object B S hS 𝒳 𝒴 F d) : P.coverOver ⟶ P.bas
 the cover. -/
 theorem Object.overMap_coverOver (P : Object B S hS 𝒳 𝒴 F d) :
     (Over.map P.U.hom).obj P.coverOver = P.Z := by
-  change Over.mk (P.q.left ≫ P.U.hom) = Over.mk P.Z.hom
+  show Over.mk (P.q.left ≫ P.U.hom) = Over.mk P.Z.hom
   congr 1
   exact P.q.w
 
@@ -116,7 +116,7 @@ an isomorphism `α` of the restriction of the point to `Z` with `F x`, vertical 
 compatible with the identification of the quintuple. -/
 structure RelativeMapData (P : Object B S hS 𝒳 𝒴 F d) where
   /-- The scheme-valued point of `𝒴` over the base of the quintuple. -/
-  y : BigFppfOver B P.U.left.obj P.U.left.property ⥤ 𝒴.toBasedCategory.obj
+  y : BigFppfOver B P.U.left.1 P.U.left.2 ⥤ 𝒴.toBasedCategory.obj
   /-- The point is a section of `𝒴` over the big fppf site of `U`. -/
   y_comp : y ⋙ 𝒴.toBasedCategory.p = Over.map P.U.hom
   /-- The identification of the value of the point at `U` with the object `y` of the quintuple. -/
@@ -124,9 +124,9 @@ structure RelativeMapData (P : Object B S hS 𝒳 𝒴 F d) where
   /-- That identification is vertical over `U`. -/
   yUnit_over : 𝒴.toBasedCategory.p.IsHomLift (𝟙 P.U) yUnit
   /-- The presheaf representing the 2-fibre product of `F` with the point. -/
-  Xy : (BigFppfOver B P.U.left.obj P.U.left.property)ᵒᵖ ⥤ Type u
+  Xy : (BigFppfOver B P.U.left.1 P.U.left.2)ᵒᵖ ⥤ Type u
   /-- It is an algebraic space over `U`. -/
-  isAlgebraicSpace : IsAlgebraicSpace B P.U.left.obj P.U.left.property Xy
+  isAlgebraicSpace : IsAlgebraicSpace B P.U.left.1 P.U.left.2 Xy
   /-- The equivalence over the big fppf site of `U` exhibiting `X_y` as representing the 2-fibre
   product. -/
   e : StacksRepresentableCFG.EquivalenceOver
@@ -145,8 +145,8 @@ map: the morphism of Stacks 06CK attached to the cover read over the base, the o
 and the comparison isomorphism. -/
 def RelativeMapData.map {P : Object B S hS 𝒳 𝒴 F d} (D : RelativeMapData P) :
     (⟨yoneda.obj P.coverOver,
-        isAlgebraicSpace_yoneda B P.U.left.obj P.U.left.property P.coverOver⟩ :
-      AlgebraicSpaces B P.U.left.obj P.U.left.property) ⟶ ⟨D.Xy, D.isAlgebraicSpace⟩ :=
+        isAlgebraicSpace_yoneda B P.U.left.1 P.U.left.2 P.coverOver⟩ :
+      AlgebraicSpaces B P.U.left.1 P.U.left.2) ⟶ ⟨D.Xy, D.isAlgebraicSpace⟩ :=
   relativeMap F D.y D.e D.isAlgebraicSpace P.coverOver P.x P.x_over_coverOver D.α D.α_over
 
 /-! ### The locus -/
@@ -157,16 +157,16 @@ algebraic space representing the relevant 2-fibre product and every equivalence 
 @[stacks 06CJ "the objects of ℋ_d(𝒳/𝒴) with unramified Koszul relative map"]
 def lciLocus : ObjectProperty (Object B S hS 𝒳 𝒴 F d) :=
   fun P ↦ ∀ D : RelativeMapData P,
-    Space.IsUnramified B P.U.left.obj P.U.left.property D.map.hom ∧
-      Space.IsLocalCompleteIntersection B P.U.left.obj P.U.left.property D.map.hom
+    Space.IsUnramified B P.U.left.1 P.U.left.2 D.map.hom ∧
+      Space.IsLocalCompleteIntersection B P.U.left.1 P.U.left.2 D.map.hom
 
 /-- The relative map of an object of the local complete intersection locus is locally of finite
 type. -/
 theorem isLocallyOfFiniteType_relativeMapData_map_of_lciLocus
     {P : Object B S hS 𝒳 𝒴 F d} (hP : lciLocus (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴)
       (F := F) (d := d) P) (D : RelativeMapData P) :
-    Space.IsLocallyOfFiniteType B P.U.left.obj P.U.left.property D.map.hom :=
-  Space.isLocallyOfFiniteType_of_isUnramified B P.U.left.obj P.U.left.property (hP D).1
+    Space.IsLocallyOfFiniteType B P.U.left.1 P.U.left.2 D.map.hom :=
+  Space.isLocallyOfFiniteType_of_isUnramified B P.U.left.1 P.U.left.2 (hP D).1
 
 end FiniteHilbert
 

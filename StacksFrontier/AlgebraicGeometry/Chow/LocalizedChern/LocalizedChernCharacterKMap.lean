@@ -76,10 +76,6 @@ multiplicativity `ch(Z ⟶ X, α β) = ch(Z ⟶ X, α) ch(Z ⟶ X, β)` of Remar
 * [Stacks Project, Tag 0GUK](https://stacks.math.columbia.edu/tag/0GUK)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -209,12 +205,11 @@ theorem supportedLocalizedChernChar_triangle (hX : ∀ T ∈ irreducibleComponen
     (T : Triangle (supportedPerfectDerivedCategory i))
     (hT : T ∈ distTriang (supportedPerfectDerivedCategory i)) :
     supportedLocalizedChernChar C a hX T.obj₂ =
-      supportedLocalizedChernChar C a hX T.obj₁ + supportedLocalizedChernChar C a hX T.obj₃ := by
-  obtain ⟨E₁, E₂, E₃, f, g, h⟩ := T
-  exact funext fun p ↦ (supportedPerfectData C a i E₁).localizedChernChar_triangle
-    E₁.property.1 E₂.property.1 E₃.property.1 _ _ _ hT
-    (supportedPerfect_isZero_derivedPullback_compl i E₁)
-    (supportedPerfect_isZero_derivedPullback_compl i E₃) (Or.inr (Or.inr (Or.inl hX))) p
+      supportedLocalizedChernChar C a hX T.obj₁ + supportedLocalizedChernChar C a hX T.obj₃ :=
+  funext fun p ↦ (supportedPerfectData C a i T.obj₁).localizedChernChar_triangle
+    T.obj₁.property.1 T.obj₂.property.1 T.obj₃.property.1 _ _ _ hT
+    (supportedPerfect_isZero_derivedPullback_compl i T.obj₁)
+    (supportedPerfect_isZero_derivedPullback_compl i T.obj₃) (Or.inr (Or.inr (Or.inl hX))) p
 
 end Data
 

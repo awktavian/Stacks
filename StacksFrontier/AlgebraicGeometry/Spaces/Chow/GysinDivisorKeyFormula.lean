@@ -145,7 +145,7 @@ Weil divisor `div_{ℒ|_Z}((u_Z · s_{ξ_Z})|_Z)` of Stacks 0EQE of the restrict
 generator of `ℒ_{ξ_Z}` named by the unit `u_Z`, that is
 `AlgebraicGeometry.Space.PrimeDivisor.restrictedGeneratorDivisor`. -/
 def generatorChernRule (u : GenericUnitFamily D sX hX) :
-    FirstChernComponentCycleRule D sX k := fun W _ =>
+    FirstChernComponentCycleRule D sX k := fun W hW =>
   if hcod : codimension (integralClosedSubspaceSupport D.site D.base D.base_mem hX.1 W) = 1 then
     (W.toPrimeDivisor D.site D.base D.base_mem hX.1 hcod).restrictedGeneratorDivisor D sX hX hint
       L hL hn (u _)
@@ -167,7 +167,7 @@ theorem generatorChernRule_toIntegralClosedSubspace (u : GenericUnitFamily D sX 
     rintro P rfl
     exact HEq.rfl
   rw [generatorChernRule]
-  exact (dite_eq_left hcod).trans
+  exact (dif_pos hcod).trans
     (eq_of_heq (key _ (IntegralClosedSubspace.toPrimeDivisor_eq D.site D.base D.base_mem hX.1
       (Z.toIntegralClosedSubspace D.site D.base D.base_mem) hcod Z rfl)))
 
@@ -186,7 +186,7 @@ generates `ℒ_{ξ_Z}`
 `σ = u · s_{ξ_Z}` for a unit `u` of `𝒪^h_{X,ξ_Z}`; this is that unit, and `1` at the prime
 divisors contained in `D`, where the source leaves the choice free. -/
 def sectionGeneratorUnit : GenericUnitFamily D sX hX := fun Z =>
-  if hZ : Z.subspace ≤ (vanishingLocus D sX hX L σ).val then 1
+  if hZ : Z.subspace ≤ (vanishingLocus D sX hX L σ).1 then 1
   else (Z.sectionGenerates_globalSectionMeromorphic_of_not_le D sX hX hint L hL σ
     hZ).choose_spec.1.unit
 
@@ -195,7 +195,7 @@ property of `AlgebraicGeometry.Space.sectionGeneratorUnit`: the ratio `σ / s_{�
 0EPR is the image of that unit. -/
 theorem canonicalGenericRatio_globalSectionMeromorphic_sectionGeneratorUnit
     (Z : PrimeDivisor D.site D.base D.base_mem X)
-    (hZ : ¬ Z.subspace ≤ (vanishingLocus D sX hX L σ).val) :
+    (hZ : ¬ Z.subspace ≤ (vanishingLocus D sX hX L σ).1) :
     Z.canonicalGenericRatio D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX) L hL
         hint (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX)
         (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L σ) =
@@ -206,7 +206,7 @@ theorem canonicalGenericRatio_globalSectionMeromorphic_sectionGeneratorUnit
         ((sectionGeneratorUnit D sX hX hint L hL σ Z :
           ↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hX.1
             (isDecentSpace_of_isGood D sX hX)))) := by
-  rw [sectionGeneratorUnit, dite_eq_right hZ, IsUnit.unit_spec]
+  rw [sectionGeneratorUnit, dif_neg hZ, IsUnit.unit_spec]
   exact (Z.sectionGenerates_globalSectionMeromorphic_of_not_le D sX hX hint L hL σ
     hZ).choose_spec.2
 
@@ -225,11 +225,11 @@ theorem restrictedSectionChernRule_generatorChernRule
         (generatorChernRule D sX hX hint L hL hn (sectionGeneratorUnit D sX hX hint L hL σ)) =
       generatorChernRule D sX hX hint L hL hn (sectionGeneratorUnit D sX hX hint L hL σ) := by
   funext W hW
-  by_cases hWE : W.subspace ≤ (vanishingLocus D sX hX L σ).val
+  by_cases hWE : W.subspace ≤ (vanishingLocus D sX hX L σ).1
   · exact restrictedSectionChernRule_of_le D sX hX L σ hLs k _ hW hWE
   have hcod := codimension_integralClosedSubspaceSupport_eq_one D sX hX hint hn hW
   have hZ : ¬ (W.toPrimeDivisor D.site D.base D.base_mem hX.1 hcod).subspace ≤
-      (vanishingLocus D sX hX L σ).val := hWE
+      (vanishingLocus D sX hX L σ).1 := hWE
   have hsec := PrimeDivisor.henselianUnitRestriction_eq_globalSectionMeromorphic_restrict
       D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX)
       (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX) hint
@@ -237,8 +237,8 @@ theorem restrictedSectionChernRule_generatorChernRule
       (canonicalGenericRatio_globalSectionMeromorphic_sectionGeneratorUnit D sX hX hint L hL σ _
         hZ)
   rw [generatorChernRule]
-  refine Eq.trans ?_ (dite_eq_left hcod).symm
-  rw [restrictedSectionChernRule, dite_eq_right hWE]
+  refine Eq.trans ?_ (dif_pos hcod).symm
+  rw [restrictedSectionChernRule, dif_neg hWE]
   exact canonicalDivisorCycleAt_congr_section D _ _ _ _ _ _ _ hsec.symm
 
 end GeneratorUnit
@@ -283,7 +283,7 @@ theorem canonicalDivisorCycleAt_apply_eq_ord_sectionRatio
       W.krullDimLE_genericHenselianLocalRing D.site D.base D.base_mem hX.1
         (isDecentSpace_of_isGood D sX hX) hint
         (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX)
-    (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).val
+    (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).1
         (Z.toIntegralClosedSubspace D.site D.base D.base_mem) =
       Z.ord D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX)
         (Z.sectionRatio D sX hX hint L hL s hs (u Z) :
@@ -351,7 +351,7 @@ theorem firstChernCapCycleMap_generatorChernRule_sub_eq_keyFormulaDivisorSum
       (∀ W : PrimeDivisor D.site D.base D.base_mem X, (∀ i, Zf i ≠ W) →
         W.SectionGenerates D sX hX hint M hM s) →
       ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        (canonicalDivisorCycleAt D sX hX hint M hM s hs hn).val W ≠ 0 →
+        (canonicalDivisorCycleAt D sX hX hint M hM s hs hn).1 W ≠ 0 →
           ∃ i, (Zf i).toIntegralClosedSubspace D.site D.base D.base_mem = W :=
     @fun _ hM _ hs hcov W hW => Classical.byContradiction fun h =>
       hW (canonicalDivisorCycle_apply_eq_zero_of_notMem D sX hX hint _ hM _ hs hn Zf hcov W
@@ -380,23 +380,23 @@ theorem chowClassCanonical_gysinCycleMap_eq_of_family
           (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L σ) ∧
         W.SectionGenerates D sX hX hint N hN t)
     (w : GenericUnitFamily D sX hX) :
-    chowClassCanonical.{v} D ((vanishingLocus D sX hX L σ).val.ι ≫ sX)
+    chowClassCanonical.{v} D ((vanishingLocus D sX hX L σ).1.ι ≫ sX)
         (isGood_vanishingLocus D sX hX L σ) k
         (gysinCycleMap D sX (vanishingLocus D sX hX L σ) (isGood_vanishingLocus D sX hX L σ) k
           (canonicalGysinComponentRule D sX hX (vanishingLocus D sX hX L σ)
             (isGood_vanishingLocus D sX hX L σ) k
             (generatorChernRule D sX hX hint L hL hn (sectionGeneratorUnit D sX hX hint L hL σ)))
           (canonicalDivisorCycleAt D sX hX hint N hN t ht hn)) =
-      chowClassCanonical.{v} D ((vanishingLocus D sX hX L σ).val.ι ≫ sX)
+      chowClassCanonical.{v} D ((vanishingLocus D sX hX L σ).1.ι ≫ sX)
         (isGood_vanishingLocus D sX hX L σ) k
-        (firstChernCapCycleMap D ((vanishingLocus D sX hX L σ).val.ι ≫ sX)
+        (firstChernCapCycleMap D ((vanishingLocus D sX hX L σ).1.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L σ) k
-          (closedSubspaceChernRule D sX hX (vanishingLocus D sX hX L σ).val
-            (vanishingLocus D sX hX L σ).property k (generatorChernRule D sX hX hint N hN hn w))
+          (closedSubspaceChernRule D sX hX (vanishingLocus D sX hX L σ).1
+            (vanishingLocus D sX hX L σ).2 k (generatorChernRule D sX hX hint N hN hn w))
           (vanishingLocusTopCycleAt D sX hX hint L hL hσ hn)) := by
   rw [eq_comm, ← sub_eq_zero, ← map_sub, chowClassCanonical_eq_zero_iff]
-  refine isRationallyEquivalentToZeroCanonical_of_withinCanonical_cycleGroupClosedPushforward
-    D sX hX (vanishingLocus D sX hX L σ).val (vanishingLocus D sX hX L σ).property k ?_
+  refine isRationallyEquivalentToZeroCanonical_of_isRationallyEquivalentToZeroWithinCanonical_closedPushforward
+    D sX hX (vanishingLocus D sX hX L σ).1 (vanishingLocus D sX hX L σ).2 k ?_
   rw [map_sub, cycleGroupClosedPushforward_firstChernCapCycleMap_vanishingLocusTopCycleAt D sX hX
       hint L hL hσ hn (generatorChernRule D sX hX hint N hN hn w),
     cycleClosedPushforward_gysinCycleMap_eq_firstChernCapCycleMap D sX hX L σ hL k
@@ -408,10 +408,10 @@ theorem chowClassCanonical_gysinCycleMap_eq_of_family
       (sectionGeneratorUnit D sX hX hint L hL σ) w]
   exact isRationallyEquivalentToZeroWithinCanonical_keyFormulaDivisorSum D sX hX hint L hL
     (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L σ) _ N hN t ht hn Zf hfin _ _ hinj
-    hcov (fun i => (Zf i).subspace ≤ (vanishingLocus D sX hX L σ).val)
+    hcov (fun i => (Zf i).subspace ≤ (vanishingLocus D sX hX L σ).1)
     (fun i hi => canonicalGenericRatio_globalSectionMeromorphic_sectionGeneratorUnit D sX hX hint
       L hL σ (Zf i) hi)
-    (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L σ).val)
+    (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L σ).1)
     fun _ hi => subspacePointSet_mono_of_le D hi
 
 end KeyFormula
@@ -457,7 +457,7 @@ carried inside |D| and descended along i"]
 theorem chowClassCanonical_gysinCycleMap_canonicalDivisorCycleAt
     (t : MeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 N) (ht : t ≠ 0)
     (w : GenericUnitFamily D sX hX) :
-    chowClassCanonical.{u + 1} D ((vanishingLocus D sX hX L σ).val.ι ≫ sX)
+    chowClassCanonical.{u + 1} D ((vanishingLocus D sX hX L σ).1.ι ≫ sX)
         (isGood_vanishingLocus D sX hX L σ) k
         (gysinCycleMap D sX (vanishingLocus D sX hX L σ) (isGood_vanishingLocus D sX hX L σ) k
           (canonicalGysinComponentRule D sX hX (vanishingLocus D sX hX L σ)
@@ -465,12 +465,12 @@ theorem chowClassCanonical_gysinCycleMap_canonicalDivisorCycleAt
             (generatorChernRule D sX hX hint L hL hn (sectionGeneratorUnit D sX hX hint L hL σ)))
           (canonicalDivisorCycleAt D sX hX hint N hN t
             (isRegularMeromorphicSection_of_ne_zero_of_isGood D sX hX hint N hN ht) hn)) =
-      chowClassCanonical.{u + 1} D ((vanishingLocus D sX hX L σ).val.ι ≫ sX)
+      chowClassCanonical.{u + 1} D ((vanishingLocus D sX hX L σ).1.ι ≫ sX)
         (isGood_vanishingLocus D sX hX L σ) k
-        (firstChernCapCycleMap D ((vanishingLocus D sX hX L σ).val.ι ≫ sX)
+        (firstChernCapCycleMap D ((vanishingLocus D sX hX L σ).1.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L σ) k
-          (closedSubspaceChernRule D sX hX (vanishingLocus D sX hX L σ).val
-            (vanishingLocus D sX hX L σ).property k (generatorChernRule D sX hX hint N hN hn w))
+          (closedSubspaceChernRule D sX hX (vanishingLocus D sX hX L σ).1
+            (vanishingLocus D sX hX L σ).2 k (generatorChernRule D sX hX hint N hN hn w))
           (vanishingLocusTopCycleAt D sX hX hint L hL hσ hn)) := by
   have hsr := isRegularMeromorphicSection_of_ne_zero_of_isGood D sX hX hint L hL
     (globalSectionMeromorphic_ne_zero_of_isInvertibleSheaf D sX hX L hL hσ)

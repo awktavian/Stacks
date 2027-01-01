@@ -54,8 +54,8 @@ the ambient target is flat over the ambient base at every point in the image of 
 morphism. -/
 @[stacks 0CGW "flatness of the ambient target over the ambient base along the image"]
 theorem isFlatAt_target_of_flatDeformationDiagram (D : FlatDeformationDiagram B S hS)
-    (hf : IsFlat B S hS D.f.hom) (x' : points B S hS D.X'.obj) :
-    IsFlatAt B S hS D.g'.hom (pointsMap B S hS D.X'.obj D.f'.hom x') := by
+    (hf : IsFlat B S hS D.f.hom) (x' : points B S hS D.X'.1) :
+    IsFlatAt B S hS D.g'.hom (pointsMap B S hS D.X'.1 D.f'.hom x') := by
   classical
   let Tscheme := BigFppfOver.toScheme B S hS
   obtain ⟨U', qB', hqB'surj, hqB'etale⟩ := D.B'.property.exists_atlas
@@ -93,7 +93,7 @@ theorem isFlatAt_target_of_flatDeformationDiagram (D : FlatDeformationDiagram B 
   obtain ⟨z, hz⟩ := (surjective_iff_pointsMap_surjective B S hS
     (isAlgebraicSpace_yoneda B S hS W') D.X'.property qX' hqXsurj.1).mp hqXsurj x'
   obtain ⟨p, rfl⟩ := Quot.exists_rep z
-  let c : EtaleChartAtPoint B S hS D.g'.hom (pointsMap B S hS D.X'.obj D.f'.hom x') :=
+  let c : EtaleChartAtPoint B S hS D.g'.hom (pointsMap B S hS D.X'.1 D.f'.hom x') :=
     { U := V'
       V := U'
       a := qY'
@@ -113,14 +113,14 @@ theorem isFlatAt_target_of_flatDeformationDiagram (D : FlatDeformationDiagram B 
           rw [pointsMap_comp]
           rfl
         rw [h1, ← hqXcomm, pointsMap_comp]
-        exact congrArg (pointsMap B S hS D.X'.obj D.f'.hom) hz }
+        exact congrArg (pointsMap B S hS D.X'.1 D.f'.hom) hz }
   refine (holdsOnEveryEtaleChartAtPoint_iff_some B S hS (@MorphismOfGerms.IsFlat.{u})
     MorphismOfGerms.isEtaleLocalOnSourceAndTarget_isFlat D.Y'.property D.B'.property
     D.g'.hom _).mpr ⟨c, ?_⟩
   have hpoint : c.sourcePoint B S hS =
       (Tscheme.map β) ((Tscheme.map p.value) (⟨⊥, inferInstance⟩ :
         Spec (.of p.carrier))) := by
-    change (Tscheme.map (p.value ≫ β)) _ = _
+    show (Tscheme.map (p.value ≫ β)) _ = _
     rw [Tscheme.map_comp]
     rfl
   rw [hpoint]

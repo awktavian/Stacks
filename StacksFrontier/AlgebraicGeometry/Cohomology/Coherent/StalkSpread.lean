@@ -257,7 +257,7 @@ theorem exists_isCoherent_submodule_stalkSubmodule_eq [IsAffine X] [IsLocallyNoe
       rw [← hsc t]
       refine P.smul_mem _ ?_
       rw [← hT]
-      exact Submodule.subset_span t.property
+      exact Submodule.subset_span t.2
     exact hmem
   · rw [← hT]
     refine Submodule.span_le.2 fun y hy => ?_
@@ -301,8 +301,8 @@ of `V` differ by `(V.ι.appIso _).inv`, which for the inclusion of an open subsc
 identity. -/
 def restrictStalkSemilinear (V : X.Opens) (F : X.Modules) (x : V.toScheme) :
     ((F.restrict V.ι).presheaf.stalk x) →ₛₗ[(V.stalkIso x).hom.hom]
-      (F.presheaf.stalk x.val) := by
-  let e : (F.restrict V.ι).presheaf.stalk x ≅ F.presheaf.stalk x.val :=
+      (F.presheaf.stalk x.1) := by
+  let e : (F.restrict V.ι).presheaf.stalk x ≅ F.presheaf.stalk x.1 :=
     (Scheme.Modules.restrictStalkNatIso V.ι x).app F
   refine { e.hom.hom with map_smul' := ?_ }
   intro r m
@@ -322,22 +322,21 @@ def restrictStalkSemilinear (V : X.Opens) (F : X.Modules) (x : V.toScheme) :
   rw [← ModuleStalkSpecialization.germ_smul (F.restrict V.ι) hxZ a' s']
   have he : ∀ t : Γ(F.restrict V.ι, W₁ ⊓ W₂),
       e.hom ((F.restrict V.ι).presheaf.germ (W₁ ⊓ W₂) x hxZ t) =
-        F.presheaf.germ (V.ι ''ᵁ (W₁ ⊓ W₂)) x.val ⟨x, hxZ, rfl⟩ t := fun t =>
+        F.presheaf.germ (V.ι ''ᵁ (W₁ ⊓ W₂)) x.1 ⟨x, hxZ, rfl⟩ t := fun t =>
     ConcreteCategory.congr_hom
       (Scheme.Modules.germ_restrictStalkNatIso_hom_app V.ι x F hxZ) t
   rw [he, he]
   have hr : (V.stalkIso x).hom (V.toScheme.presheaf.germ (W₁ ⊓ W₂) x hxZ a') =
-      X.presheaf.germ (V.ι ''ᵁ (W₁ ⊓ W₂)) x.val ⟨x, hxZ, rfl⟩ a' :=
+      X.presheaf.germ (V.ι ''ᵁ (W₁ ⊓ W₂)) x.1 ⟨x, hxZ, rfl⟩ a' :=
     ConcreteCategory.congr_hom (V.germ_stalkIso_hom x hxZ) a'
   rw [hr]
   refine Eq.trans ?_ (ModuleStalkSpecialization.germ_smul F
-    (show x.val ∈ V.ι ''ᵁ (W₁ ⊓ W₂) from ⟨x, hxZ, rfl⟩) a' s')
+    (show x.1 ∈ V.ι ''ᵁ (W₁ ⊓ W₂) from ⟨x, hxZ, rfl⟩) a' s')
   congr 1
   have h := ConcreteCategory.congr_hom
     (Scheme.Modules.smul_restrictAppIso_hom V.ι F (W₁ ⊓ W₂) a') s'
-  change ((F.restrict V.ι).smul a').asHom s' = (F.smul a').asHom s'
-  change ((F.restrict V.ι).smul a').asHom s' =
-    (F.smul ((V.ι.appIso (W₁ ⊓ W₂)).inv a')).asHom s' at h
+  change ((F.restrict V.ι).smul a').hom s' = (F.smul a').hom s'
+  change ((F.restrict V.ι).smul a').hom s' = (F.smul ((V.ι.appIso (W₁ ⊓ W₂)).inv a')).hom s' at h
   have ha : (V.ι.appIso (W₁ ⊓ W₂)).inv a' = a' := by
     rw [Scheme.Opens.ι_appIso]
     exact CommRingCat.id_apply _ _
@@ -348,7 +347,7 @@ the germ at the image of `x` of that same section, read over the image open.** -
 theorem restrictStalkSemilinear_germ (V : X.Opens) (F : X.Modules) (x : V.toScheme)
     {W : V.toScheme.Opens} (hx : x ∈ W) (s : Γ(F.restrict V.ι, W)) :
     restrictStalkSemilinear V F x ((F.restrict V.ι).presheaf.germ W x hx s) =
-      F.presheaf.germ (V.ι ''ᵁ W) x.val ⟨x, hx, rfl⟩ s :=
+      F.presheaf.germ (V.ι ''ᵁ W) x.1 ⟨x, hx, rfl⟩ s :=
   ConcreteCategory.congr_hom
     (Scheme.Modules.germ_restrictStalkNatIso_hom_app V.ι x F hx) s
 
@@ -372,7 +371,7 @@ the comparison is injective. -/
 theorem mem_stalkSubmodule_restrictTo_iff (V : X.Opens) {F : X.Modules} (N : F.Submodule)
     (x : V.toScheme) (t : (F.restrict V.ι).presheaf.stalk x) :
     t ∈ stalkSubmodule (SubmoduleRestrict.restrictTo V.ι N) x ↔
-      restrictStalkSemilinear V F x t ∈ stalkSubmodule N x.val := by
+      restrictStalkSemilinear V F x t ∈ stalkSubmodule N x.1 := by
   constructor
   · rintro ⟨W, hxW, a, ha, rfl⟩
     rw [restrictStalkSemilinear_germ]
@@ -396,7 +395,7 @@ the comparison of the two stalks, of the stalk of the submodule. -/
 theorem stalkSubmodule_restrictTo (V : X.Opens) {F : X.Modules} (N : F.Submodule)
     (x : V.toScheme) :
     stalkSubmodule (SubmoduleRestrict.restrictTo V.ι N) x =
-      Submodule.comap (restrictStalkSemilinear V F x) (stalkSubmodule N x.val) :=
+      Submodule.comap (restrictStalkSemilinear V F x) (stalkSubmodule N x.1) :=
   SetLike.ext fun t => mem_stalkSubmodule_restrictTo_iff V N x t
 
 /-! ### Spreading out from an affine open -/
@@ -460,7 +459,7 @@ theorem exists_isCoherent_submodule_stalkSubmodule_eq_of_isLocallyNoetherian
     obtain ⟨-, ⟨W, hWaff, rfl⟩, hxW, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact ⟨W, hWaff, hxW⟩
-  obtain ⟨y, rfl⟩ : ∃ y : V.toScheme, y.val = x := ⟨⟨x, hxV⟩, rfl⟩
+  obtain ⟨y, rfl⟩ : ∃ y : V.toScheme, y.1 = x := ⟨⟨x, hxV⟩, rfl⟩
   have : IsAffine V.toScheme := hVaff
   have : (F.restrict V.ι).IsCoherent := AlgebraicGeometry.Modules.isCoherent_restrict F V
   have hFqc : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F

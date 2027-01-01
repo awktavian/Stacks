@@ -63,26 +63,24 @@ Stacks 04SG, has structural morphism isomorphic to
 `CategoryTheory.OverShriek.relocalizeToYoneda`; so the two have the same properties. -/
 theorem prop_algebraicSpaceMap_iff
     (P : MorphismProperty (AlgebraicSpaces B S hS)) [P.RespectsIso]
-    (U : BigFppfOver B S hS) (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F) :
+    (U : BigFppfOver B S hS) (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F) :
     P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) ↔
+        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) ↔
       P (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom F) :
         (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj F,
-            isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom F hF⟩ :
+            isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom F hF⟩ :
           AlgebraicSpaces B S hS) ⟶
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) := by
-  set i := (spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS
-      U.hom).app ⟨F, hF⟩
+  set i := (spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).app ⟨F, hF⟩
   refine P.arrow_mk_iso_iff (Arrow.isoMk (ObjectProperty.isoMk _ i) (Iso.refl _) ?_)
   apply ObjectProperty.hom_ext
-  change i.hom ≫ OverShriek.relocalizeToYoneda U.hom F = _ ≫ 𝟙 _
+  show i.hom ≫ OverShriek.relocalizeToYoneda U.hom F = _ ≫ 𝟙 _
   rw [Category.comp_id]
   apply (cancel_epi i.inv).mp
   simp only [Iso.inv_hom_id_assoc]
   ext W s
-  exact (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.obj S
-      U.left.property hS U.hom
+  exact (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.1 S U.left.2 hS U.hom
     ⟨F, hF⟩ W s).symm
 
 /-- **Stacks 03YK read on the lower-shriek extension.** A representable 1-morphism has the
@@ -96,17 +94,17 @@ theorem hasRelativeProperty_iff_relocalize
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom) :
     HasRelativeProperty B S hS P f hf ↔
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+        (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom F) :
           (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj F,
-              isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom F hF⟩ :
+              isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom F hF⟩ :
             AlgebraicSpaces B S hS) ⟶
           (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) := by
   constructor <;> intro H U y hy F hF he

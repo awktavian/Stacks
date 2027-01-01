@@ -33,8 +33,6 @@ induction, using graded commutativity in even degrees.
   which are lines in the degrees `d i` and zero elsewhere has the basis of the chosen generators.
 * `Stacks.ProjectiveBundleDeRham.deRhamFirstChernClass_eq_deRhamFirstChernClassPicard`: the Čech
   first Chern class is the first Chern class on the Picard group.
-* `Stacks.ProjectiveBundleDeRham.deRhamCohomologyPow_two_eq_smul`: the cup powers of a degree-two
-  class are proportional to any sequence with the same recursion.
 * `Stacks.ProjectiveBundleDeRham.exists_basis_projectiveDeRhamCohomology_classPow`: the cup powers
   of `c₁^{dR}(𝒪(1))` form a `K`-basis of `⨁_m H^m_{dR}(ℙⁿ_K/K)`.
 
@@ -84,7 +82,7 @@ theorem exists_basis_directSum_of_lines {ι : Type*} (d : ι → ℤ) (hd : Func
     · rw [map_smul, DirectSum.component.lof_self] at h
       exact (smul_eq_zero.mp h).resolve_right (hv0 i)
     · intro j _ hji
-      rw [map_smul, DirectSum.component.of, dite_eq_right (fun e => hji (hd e)), smul_zero]
+      rw [map_smul, DirectSum.component.of, dif_neg (fun e => hji (hd e)), smul_zero]
     · intro his
       exact absurd hi his
   have hsp : ⊤ ≤ Submodule.span K (Set.range fun i => DirectSum.lof K ℤ M (d i) (v i)) := by
@@ -117,7 +115,7 @@ omit [IsAffineHom (pullback.diagonal (terminal.from X))] in
 group**: both are the class formed by logarithmic differentiation, carried to the realization by
 derived global sections of modules. -/
 theorem deRhamFirstChernClass_eq_deRhamFirstChernClassPicard (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
     (hL' : Stacks.SheafOfModules.IsInvertible X.toRingedSpace.sheaf.obj
       (_root_.structureSheaf X.toRingedSpace.sheaf).property L) :
     Stacks.DeRhamBaseChange.deRhamFirstChernClassPicard p
@@ -166,41 +164,6 @@ theorem deRhamCup_eq_reindexDeRhamCohomology [IsAffineHom (pullback.diagonal (te
 
 end Reindex
 
-/-! ### Cup powers against a sequence with the same recursion -/
-
-section CupPower
-
-/-- **Cup powers of a degree-two class are proportional to a sequence with the same recursion.**
-If `c (t + 1)` is `c t ∪ ξ` read in degree `2(t + 1)` and `ξ^0 = a • c 0`, then `ξ^t = a • c t`
-for every `t`: by graded commutativity in even degrees, `ξ ∪ (a • c t)` is `a • (c t ∪ ξ)`.
-
-It is stated for arbitrary de Rham data `B` and `D`, so that its rewrites act on variables rather
-than on the concrete de Rham data of a scheme, where each of them is expensive. -/
-theorem deRhamCohomologyPow_two_eq_smul {X : RingedSpace.{u, u}}
-    {A : TopCat.Sheaf CommRingCat.{u} X.carrier} {φ : A ⟶ X.sheaf}
-    (B : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras
-      (Opens.grothendieckTopology X.carrier)
-      (SheafOfModules.moduleOfDifferentials.{u, u, u} φ))
-    (D : SheafOfModules.DeRhamDifferential B)
-    (ξ : SheafOfModules.deRhamCohomology B D ((2 : ℕ) : ℤ))
-    (a : (SheafOfModules.underlyingRingSheaf A).obj.obj (op ⊤))
-    (c : ∀ t : ℕ, SheafOfModules.deRhamCohomology B D ((2 * t : ℕ) : ℤ))
-    (h0 : SheafOfModules.deRhamCohomologyPow B D 2 ξ 0 = a • c 0)
-    (hc : ∀ t : ℕ, c (t + 1) = SheafOfModules.reindexDeRhamCohomology B D
-      (by push_cast; ring : ((2 * t : ℕ) : ℤ) + ((2 : ℕ) : ℤ) = ((2 * (t + 1) : ℕ) : ℤ))
-      (SheafOfModules.deRhamCohomologyCup B D ((2 * t : ℕ) : ℤ) ((2 : ℕ) : ℤ) (c t) ξ))
-    (t : ℕ) : SheafOfModules.deRhamCohomologyPow B D 2 ξ t = a • c t := by
-  induction t with
-  | zero => exact h0
-  | succ t ih =>
-    rw [SheafOfModules.deRhamCohomologyPow_succ, ih,
-      SheafOfModules.deRhamCohomologyCup_smul_right,
-      SheafOfModules.reindexDeRhamCohomology_smul, SheafOfModules.deRhamCohomologyCup_comm,
-      Int.negOnePow_even _ ⟨((2 * t : ℕ) : ℤ), by push_cast; ring⟩, Units.val_one, one_smul,
-      SheafOfModules.reindexDeRhamCohomology_reindexDeRhamCohomology, hc]
-
-end CupPower
-
 /-! ### Projective space over a field -/
 
 section ProjectiveSpace
@@ -217,7 +180,7 @@ abbrev projectiveTwistOne : (AlgebraicGeometry.Proj (polyGrading A n)).Modules :
 theorem isInvertible_projectiveTwistOne :
     AlgebraicGeometry.SheafOfModules.IsInvertible
       (AlgebraicGeometry.Proj (polyGrading A n)).presheaf
-      (AlgebraicGeometry.Proj (polyGrading A n)).ringCatSheaf.property (projectiveTwistOne A n) :=
+      (AlgebraicGeometry.Proj (polyGrading A n)).ringCatSheaf.2 (projectiveTwistOne A n) :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _ _).mp
     (Stacks.AlgebraicGeometry.ProjectiveSpaceHodge.isInvertible_projectiveTwistingSheafOne A n)
 
@@ -286,8 +249,16 @@ theorem exists_basis_projectiveDeRhamCohomology_classPow (K : Type u) [Field K] 
     rwa [deRhamCup_eq_reindexDeRhamCohomology, ← hc] at e1
   -- `ξ^t = λ c^t`
   have key : ∀ t : ℕ, (SheafOfModules.deRhamCohomologyPow _ _ 2 (projectiveChernClass K n) t :
-      raw ((2 * t : ℕ) : ℤ)) = a • ch t :=
-    deRhamCohomologyPow_two_eq_smul _ _ (projectiveChernClass K n) a ch hone hch
+      raw ((2 * t : ℕ) : ℤ)) = a • ch t := by
+    intro t
+    induction t with
+    | zero => exact hone
+    | succ t ih =>
+      rw [SheafOfModules.deRhamCohomologyPow_succ, ih,
+        SheafOfModules.deRhamCohomologyCup_smul_right,
+        SheafOfModules.reindexDeRhamCohomology_smul, SheafOfModules.deRhamCohomologyCup_comm,
+        Int.negOnePow_even _ ⟨((2 * t : ℕ) : ℤ), by push_cast; ring⟩, Units.val_one, one_smul,
+        SheafOfModules.reindexDeRhamCohomology_reindexDeRhamCohomology, hch]
   refine exists_basis_directSum_of_lines (M := fun m : ℤ => ↥(projectiveDeRhamCohomology K n m))
     (fun i : Fin (n + 1) => ((2 * (i : ℕ) : ℕ) : ℤ)) ?_
     (fun i => SheafOfModules.deRhamCohomologyPow _ _ 2 (projectiveChernClass K n) i) ?_ ?_
@@ -295,7 +266,7 @@ theorem exists_basis_projectiveDeRhamCohomology_classPow (K : Type u) [Field K] 
     have h' : 2 * (i : ℕ) = 2 * (j : ℕ) := Nat.cast_injective h
     exact Fin.ext (by omega)
   · intro i
-    obtain ⟨bi, hbi⟩ := hb i (Nat.lt_succ_iff.mp i.isLt)
+    obtain ⟨bi, hbi⟩ := hb i (Nat.lt_succ_iff.mp i.2)
     refine ⟨bi.isUnitSMul (w := fun _ => lam) (fun _ => hlam.isUnit), ?_⟩
     rw [Module.Basis.isUnitSMul_apply, hbi]
     exact (key i).symm

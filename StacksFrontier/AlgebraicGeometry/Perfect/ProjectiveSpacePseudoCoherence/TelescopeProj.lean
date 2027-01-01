@@ -50,6 +50,8 @@ namespace AlgebraicGeometry.ProjectiveSpacePseudoCoherence.ProjTelescope
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮] {x : S} (hx : x ∈ 𝒮 1)
 
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local instance_reducible] ProjectiveSpectrum.top
 /-- The ideal underlying a point of `ProjectiveSpectrum.top 𝒮` is prime. -/
 local instance (y : ProjectiveSpectrum.top 𝒮) : y.asHomogeneousIdeal.toIdeal.IsPrime := y.isPrime
 /-- The ideal underlying a point of `Proj 𝒮` is prime. -/
@@ -58,6 +60,7 @@ local instance (y : AlgebraicGeometry.Proj 𝒮) : y.asHomogeneousIdeal.toIdeal.
 /-- The standard open `D₊(x)` of `Proj 𝒮`, as an open of the scheme. -/
 abbrev U₀ : (AlgebraicGeometry.Proj 𝒮).Opens := AlgebraicGeometry.Proj.basicOpen 𝒮 x
 
+include hx in
 /-- The image in `Proj 𝒮` of an open of `D₊(x)` is contained in `D₊(x)`. -/
 theorem image_le (W : (U₀ (x := x) 𝒮).toScheme.Opens) :
     ((U₀ (x := x) 𝒮).ι ''ᵁ W : (AlgebraicGeometry.Proj 𝒮).Opens) ≤
@@ -76,7 +79,7 @@ abbrev jO : SheafOfModules.{u} (AlgebraicGeometry.Proj 𝒮).ringCatSheaf :=
 /-- Restriction of a section of `𝒪(k)` over `V` to `V ∩ D₊(x)`, divided by `x ^ k`. -/
 def toLocAddHom (k : ℤ) (V : (AlgebraicGeometry.Proj 𝒮).Opens) :
     (tw 𝒮 k).val.obj (op V) →+ (jO (x := x) 𝒮).val.obj (op V) where
-  toFun s := ((trivializingEquiv 𝒮 hx k (image_le 𝒮 ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V))).symm
+  toFun s := ((trivializingEquiv 𝒮 hx k (image_le 𝒮 hx ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V))).symm
     ((tw 𝒮 k).val.map (homOfLE ((U₀ (x := x) 𝒮).ι.image_preimage_le V)).op s) :
       (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj
         (op ((U₀ (x := x) 𝒮).ι ''ᵁ ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V))))
@@ -92,21 +95,21 @@ def toLoc (k : ℤ) : tw 𝒮 k ⟶ jO (x := x) 𝒮 where
         ext s
         apply Subtype.ext
         funext y
-        refine eq_of_val_mul_eq 𝒮 k (image_le 𝒮 ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V'.unop)) y ?_
+        refine eq_of_val_mul_eq 𝒮 k (image_le 𝒮 hx ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V'.unop)) y ?_
         have h1 := val_trivializingEquiv_symm_mul 𝒮 hx k
-          (image_le 𝒮 ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V'.unop))
+          (image_le 𝒮 hx ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V'.unop))
           ((tw 𝒮 k).val.map (homOfLE ((U₀ (x := x) 𝒮).ι.image_preimage_le V'.unop)).op
             ((tw 𝒮 k).val.presheaf.map i s)) y
         have h2 := val_trivializingEquiv_symm_mul 𝒮 hx k
-          (image_le 𝒮 ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V.unop))
+          (image_le 𝒮 hx ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V.unop))
           ((tw 𝒮 k).val.map (homOfLE ((U₀ (x := x) 𝒮).ι.image_preimage_le V.unop)).op s)
-          ⟨y.val, (U₀ (x := x) 𝒮).ι.image_mono
-            ((Opens.map (U₀ (x := x) 𝒮).ι.base).map i.unop).le y.property⟩
+          ⟨y.1, (U₀ (x := x) 𝒮).ι.image_mono
+            ((Opens.map (U₀ (x := x) 𝒮).ι.base).map i.unop).le y.2⟩
         exact h1.trans h2.symm }
     (fun V r s => by
       change (trivializingEquiv 𝒮 hx k _).symm ((tw 𝒮 k).val.map _ (r • s)) = _
       rw [PresheafOfModules.map_smul]
-      exact ((trivializingEquiv 𝒮 hx k (image_le 𝒮 ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V.unop))).symm.map_smul
+      exact ((trivializingEquiv 𝒮 hx k (image_le 𝒮 hx ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V.unop))).symm.map_smul
         _ _).trans rfl)
 
 /-- On sections over `V`, `toLoc` is `toLocAddHom`. -/
@@ -121,9 +124,9 @@ theorem val_toLoc_mul (k : ℤ) (V : (AlgebraicGeometry.Proj 𝒮).Opens)
       (AlgebraicGeometry.Proj 𝒮).Opens)) :
     HomogeneousLocalization.val (((toLoc 𝒮 hx k).val.app (op V) s :
         (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj
-          (op ((U₀ (x := x) 𝒮).ι ''ᵁ ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V)))).val y) *
-      trivializingFun 𝒮 k (image_le 𝒮 ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V)) y =
-      s.val ⟨y.val, (U₀ (x := x) 𝒮).ι.image_preimage_le V y.property⟩ :=
+          (op ((U₀ (x := x) 𝒮).ι ''ᵁ ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V)))).1 y) *
+      trivializingFun 𝒮 k (image_le 𝒮 hx ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V)) y =
+      s.1 ⟨y.1, (U₀ (x := x) 𝒮).ι.image_preimage_le V y.2⟩ :=
   val_trivializingEquiv_symm_mul 𝒮 hx k _ _ y
 
 omit [GradedRing 𝒮] in
@@ -134,9 +137,9 @@ theorem localizedModule_map_mulLeft (P : Submonoid S) (a : S) (z : Localization 
   induction z using Localization.induction_on with
   | H p =>
     obtain ⟨m, t⟩ := p
-    change LocalizedModule.map P (LinearMap.mulLeft S a) (LocalizedModule.mk m t) = _
+    show LocalizedModule.map P (LinearMap.mulLeft S a) (LocalizedModule.mk m t) = _
     rw [LocalizedModule.map_mk]
-    change Localization.mk (a * m) t = _
+    show Localization.mk (a * m) t = _
     rw [Localization.mk_mul, one_mul]
 
 /-- The trivializing function of degree `k + 1` is `x` times that of degree `k`. -/
@@ -149,7 +152,7 @@ theorem trivializingFun_succ (k : ℕ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
   · rw [show ((k : ℤ) + 1).toNat = k + 1 by omega, show (k : ℤ).toNat = k by omega, pow_succ,
       mul_comm]
   · apply Subtype.ext
-    simp [show (-(k : ℤ)).toNat = 0 by omega,
+    simp [show (-((k : ℤ) + 1)).toNat = 0 by omega, show (-(k : ℤ)).toNat = 0 by omega,
       show (-1 + -(k : ℤ)).toNat = 0 by omega]
 
 /-- Multiplication by `x`, `𝒪(k) ⟶ 𝒪(k + 1)`, in the degree spelling of `tw`. -/
@@ -164,13 +167,13 @@ theorem mulX_toLoc (k : ℕ) : mulX 𝒮 hx k ≫ toLoc 𝒮 hx ((k : ℤ) + 1) 
   ext s
   apply Subtype.ext
   funext y
-  refine eq_of_val_mul_eq 𝒮 ((k : ℤ) + 1) (image_le 𝒮 ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V.unop)) y ?_
+  refine eq_of_val_mul_eq 𝒮 ((k : ℤ) + 1) (image_le 𝒮 hx ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V.unop)) y ?_
   have hL := val_toLoc_mul 𝒮 hx ((k : ℤ) + 1) V.unop ((mulX 𝒮 hx k).val.app V s) y
   have hR := val_toLoc_mul 𝒮 hx k V.unop s y
   refine hL.trans ?_
-  change LocalizedModule.map _ (LinearMap.mulLeft S x) (s.val _) = _
+  show LocalizedModule.map _ (LinearMap.mulLeft S x) (s.1 _) = _
   rw [← hR, localizedModule_map_mulLeft, trivializingFun_succ 𝒮 k
-    (image_le 𝒮 ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V.unop)) y]
+    (image_le 𝒮 hx ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ V.unop)) y]
   ring
 
 /-! ### Small standard opens -/
@@ -182,8 +185,7 @@ theorem exists_basicOpen_pos_le {V : Opens (ProjectiveSpectrum.top 𝒮)}
     ∃ (f : S) (d : ℕ), 0 < d ∧ f ∈ 𝒮 d ∧ y ∈ ProjectiveSpectrum.basicOpen 𝒮 f ∧
       ProjectiveSpectrum.basicOpen 𝒮 f ≤ V := by
   classical
-  obtain ⟨t, ht⟩ := (ProjectiveSpectrum.isOpen_iff 𝒮
-      (V : Set (ProjectiveSpectrum.top 𝒮))).1 V.is_open'
+  obtain ⟨t, ht⟩ := (ProjectiveSpectrum.isOpen_iff 𝒮 (V : Set (ProjectiveSpectrum 𝒮))).1 V.2
   have hyt : y ∉ ProjectiveSpectrum.zeroLocus 𝒮 t := by
     rw [← ht]; exact fun h => h hy
   rw [ProjectiveSpectrum.mem_zeroLocus, Set.not_subset] at hyt
@@ -191,7 +193,7 @@ theorem exists_basicOpen_pos_le {V : Opens (ProjectiveSpectrum.top 𝒮)}
   obtain ⟨i, hi⟩ : ∃ i, GradedRing.proj 𝒮 i a ∉ y.asHomogeneousIdeal := by
     by_contra h
     push Not at h
-    exact hay (y.asHomogeneousIdeal.is_homogeneous'.mem_iff.mpr fun i => h i)
+    exact hay (y.asHomogeneousIdeal.2.mem_iff.mpr fun i => h i)
   obtain ⟨n, g, hn, hg, hgy⟩ := Stacks.AlgebraicGeometry.ProjShared.exists_homogeneous_pos_notMem
     𝒮 y
   refine ⟨GradedRing.proj 𝒮 i a * g, i + n, by omega,
@@ -204,7 +206,7 @@ theorem exists_basicOpen_pos_le {V : Opens (ProjectiveSpectrum.top 𝒮)}
     have hza : z ∉ ProjectiveSpectrum.zeroLocus 𝒮 t := by
       rw [ProjectiveSpectrum.mem_zeroLocus]
       intro hsub
-      exact hz' ((z.asHomogeneousIdeal.is_homogeneous'.mem_iff.mp (hsub hat)) i)
+      exact hz' ((z.asHomogeneousIdeal.2.mem_iff.mp (hsub hat)) i)
     rw [← ht] at hza
     by_contra hzV
     exact hza hzV
@@ -224,18 +226,17 @@ theorem preimage_basicOpen_eq (h : S) :
       AlgebraicGeometry.Proj.basicOpen 𝒮 (h * x) := by
   rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
   ext y
-  simp only [AlgebraicGeometry.Proj.basicOpen]
+  simp only [AlgebraicGeometry.Proj.basicOpen, Opens.mem_inf, ProjectiveSpectrum.mem_basicOpen]
   rw [ProjectiveSpectrum.basicOpen_mul, inf_comm]
   rfl
 
-omit [GradedRing 𝒮] in
 /-- An element of degree `N (e + 1)` of `𝒮` has degree `N e` in the grading of the twist by
 `N`. -/
 theorem mem_twistGrading_of_mem {N e : ℕ} {a : S} (ha : a ∈ 𝒮 (N • (e + 1))) :
     a ∈ twistGrading 𝒮 ((N : ℤ) * ((1 : ℕ) : ℤ)) (N • (e : ℤ)) := by
   rw [twistGrading_apply]
   have : N • (e : ℤ) + (N : ℤ) * ((1 : ℕ) : ℤ) = ((N • (e + 1) : ℕ) : ℤ) := by
-    simp; ring
+    simp [nsmul_eq_mul]; ring
   rw [this]
   exact mem_integerGrading_natCast 𝒮 ha
 
@@ -259,26 +260,25 @@ theorem exists_toLoc_eq {h : S} {e : ℕ} (hh : h ∈ 𝒮 e) (he : 0 < e)
     (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 _ hh N a (mem_twistGrading_of_mem 𝒮 ha)), ?_⟩
   apply Subtype.ext
   funext y
-  refine eq_of_val_mul_eq 𝒮 N (image_le 𝒮 _) y ?_
+  refine eq_of_val_mul_eq 𝒮 N (image_le 𝒮 hx _) y ?_
   refine (val_toLoc_mul 𝒮 hx N _ _ y).trans ?_
-  have hy : y.val ∈ AlgebraicGeometry.Proj.basicOpen 𝒮 (h * x) := by
-    rw [← preimage_basicOpen_eq 𝒮 h]; exact y.property
-  have ht : t.val y = t''.val ⟨y.val, hy⟩ := rfl
+  have hy : y.1 ∈ AlgebraicGeometry.Proj.basicOpen 𝒮 (h * x) := by
+    rw [← preimage_basicOpen_eq 𝒮 h]; exact y.2
+  have ht : t.1 y = t''.1 ⟨y.1, hy⟩ := rfl
   rw [ht, ← hzz]
   refine (ProjectiveSpectrum.Proj.degreeZeroToSection_fraction 𝒮 _ hh N a
-    (mem_twistGrading_of_mem 𝒮 ha)
-        ⟨y.val, (ProjectiveSpectrum.basicOpen_mul_le_left 𝒮 h x) hy⟩).trans
+    (mem_twistGrading_of_mem 𝒮 ha) ⟨y.1, (ProjectiveSpectrum.basicOpen_mul_le_left 𝒮 h x) hy⟩).trans
     ?_
   have hval := ProjectiveSpectrum.Proj.awayToSection_apply 𝒮 (h * x)
-    (HomogeneousLocalization.Away.mk 𝒮 hhx N a ha) ⟨y.val, hy⟩
+    (HomogeneousLocalization.Away.mk 𝒮 hhx N a ha) ⟨y.1, hy⟩
   rw [HomogeneousLocalization.Away.val_mk, Localization.mk_eq_mk', IsLocalization.map_mk',
     ← Localization.mk_eq_mk'] at hval
-  refine Eq.trans ?_ (congrArg (fun z => z * trivializingFun 𝒮 (N : ℤ) (image_le 𝒮 _) y)
+  refine Eq.trans ?_ (congrArg (fun z => z * trivializingFun 𝒮 (N : ℤ) (image_le 𝒮 hx _) y)
     hval.symm)
-  change Localization.mk a _ = _ * Localization.mk _ _
+  show Localization.mk a _ = _ * Localization.mk _ _
   rw [Localization.mk_mul, Localization.mk_eq_mk_iff, Localization.r_iff_exists]
   refine ⟨1, ?_⟩
-  simp only [Submonoid.coe_mul, RingHom.id_apply,
+  simp only [Submonoid.coe_mul, RingHom.id_apply, one_mul,
     show (-(N : ℤ)).toNat = 0 by omega, show (N : ℤ).toNat = N by omega, pow_zero, mul_one]
   ring
 
@@ -288,28 +288,28 @@ theorem exists_pow_eq_zero_of_toLoc_eq_zero (k : ℕ) {h : S} {e : ℕ} (hh : h 
     (s : (tw 𝒮 k).val.obj (op (AlgebraicGeometry.Proj.basicOpen 𝒮 h)))
     (hs : (toLoc 𝒮 hx k).val.app _ s = 0) :
     ∃ N : ℕ, ∀ z : ProjectiveSpectrum.basicOpen 𝒮 h,
-      LocalizedModule.map z.val.asHomogeneousIdeal.toIdeal.primeCompl
-        (LinearMap.mulLeft S (x ^ N)) (s.val z) = 0 := by
+      LocalizedModule.map z.1.asHomogeneousIdeal.toIdeal.primeCompl
+        (LinearMap.mulLeft S (x ^ N)) (s.1 z) = 0 := by
   have hhx : h * x ∈ 𝒮 (e + 1) := SetLike.mul_mem_graded hh hx
   obtain ⟨a, rfl⟩ := ProjectiveSpectrum.Proj.degreeZeroToSection_surjective 𝒮 _ hh he s
   obtain ⟨M, b, hb, rfl⟩ := Stacks.Veronese.exists_degreeZeroFraction 𝒮 _ h hh a
   -- the section vanishes on `D₊(h x)`
   have hzero : ∀ z : ProjectiveSpectrum.basicOpen 𝒮 (h * x),
-      (LocalizedModule.mk b ⟨h ^ M, z.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem
-        ((ProjectiveSpectrum.basicOpen_mul_le_left 𝒮 h x) z.property) M⟩ :
-          LocalizedModule z.val.asHomogeneousIdeal.toIdeal.primeCompl S) = 0 := by
+      (LocalizedModule.mk b ⟨h ^ M, z.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem
+        ((ProjectiveSpectrum.basicOpen_mul_le_left 𝒮 h x) z.2) M⟩ :
+          LocalizedModule z.1.asHomogeneousIdeal.toIdeal.primeCompl S) = 0 := by
     intro z
-    have hz : z.val ∈ (U₀ (x := x) 𝒮).ι ''ᵁ ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ
+    have hz : z.1 ∈ (U₀ (x := x) 𝒮).ι ''ᵁ ((U₀ (x := x) 𝒮).ι ⁻¹ᵁ
         (AlgebraicGeometry.Proj.basicOpen 𝒮 h)) := by
-      rw [preimage_basicOpen_eq 𝒮 h]; exact z.property
+      rw [preimage_basicOpen_eq 𝒮 h]; exact z.2
     have h1 := val_toLoc_mul 𝒮 hx k (AlgebraicGeometry.Proj.basicOpen 𝒮 h)
       (ProjectiveSpectrum.Proj.degreeZeroToSection 𝒮 _ h
-        (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 _ hh M b hb)) ⟨z.val, hz⟩
+        (ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 _ hh M b hb)) ⟨z.1, hz⟩
     rw [hs] at h1
     have h2 := ProjectiveSpectrum.Proj.degreeZeroToSection_fraction 𝒮 _ hh M b hb
-      ⟨z.val, (ProjectiveSpectrum.basicOpen_mul_le_left 𝒮 h x) z.property⟩
+      ⟨z.1, (ProjectiveSpectrum.basicOpen_mul_le_left 𝒮 h x) z.2⟩
     refine h2.symm.trans (h1.symm.trans ?_)
-    change HomogeneousLocalization.val 0 * _ = 0
+    show HomogeneousLocalization.val 0 * _ = 0
     rw [HomogeneousLocalization.val_zero, zero_mul]
   -- the fraction `b x ^ M / (h x) ^ M` is zero in the localization at `h x`
   have hb' : b * x ^ M ∈ twistGrading 𝒮 ((k : ℤ) * ((1 : ℕ) : ℤ)) (M • ((e + 1 : ℕ) : ℤ)) := by
@@ -345,9 +345,9 @@ theorem exists_pow_eq_zero_of_toLoc_eq_zero (k : ℕ) {h : S} {e : ℕ} (hh : h 
   refine ⟨M + L, fun z => ?_⟩
   rw [ProjectiveSpectrum.Proj.degreeZeroToSection_fraction, LocalizedModule.map_mk,
     LinearMap.mulLeft_apply,
-    ← LocalizedModule.zero_mk (1 : z.val.asHomogeneousIdeal.toIdeal.primeCompl),
+    ← LocalizedModule.zero_mk (1 : z.1.asHomogeneousIdeal.toIdeal.primeCompl),
     LocalizedModule.mk_eq]
-  refine ⟨⟨h ^ L, z.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem z.property L⟩, ?_⟩
+  refine ⟨⟨h ^ L, z.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem z.2 L⟩, ?_⟩
   simp only [one_smul, smul_zero, Submonoid.smul_def, smul_eq_mul]
   calc h ^ L * (x ^ (M + L) * b) = (h * x) ^ L * (b * x ^ M) := by ring
     _ = 0 := hc
@@ -377,14 +377,14 @@ include hx in
 /-- The transition maps of the sequence multiply by a power of `x`, at every point. -/
 theorem seq_map_apply (n : ℕ) : ∀ (N : ℕ) (V : (AlgebraicGeometry.Proj 𝒮).Opens)
     (s : (tw 𝒮 (n : ℤ)).val.obj (op V)) (z : (V : Opens (ProjectiveSpectrum.top 𝒮))),
-    (((seq 𝒮 hx).map (homOfLE (Nat.le_add_right n N))).val.app (op V) s).val z =
-      LocalizedModule.map z.val.asHomogeneousIdeal.toIdeal.primeCompl
-        (LinearMap.mulLeft S (x ^ N)) (s.val z)
+    (((seq 𝒮 hx).map (homOfLE (Nat.le_add_right n N))).val.app (op V) s).1 z =
+      LocalizedModule.map z.1.asHomogeneousIdeal.toIdeal.primeCompl
+        (LinearMap.mulLeft S (x ^ N)) (s.1 z)
   | 0, V, s, z => by
     rw [show (seq 𝒮 hx).map (homOfLE (Nat.le_add_right n 0)) = 𝟙 _ from (seq 𝒮 hx).map_id n,
       pow_zero]
-    change s.val z = _
-    induction s.val z using LocalizedModule.induction_on with
+    show s.1 z = _
+    induction s.1 z using LocalizedModule.induction_on with
     | h m t => rw [LocalizedModule.map_mk, LinearMap.mulLeft_apply, one_mul]
   | N + 1, V, s, z => by
     have hc : homOfLE (Nat.le_add_right n (N + 1)) =
@@ -392,10 +392,10 @@ theorem seq_map_apply (n : ℕ) : ∀ (N : ℕ) (V : (AlgebraicGeometry.Proj �
     have h1 : (seq 𝒮 hx).map (homOfLE (Nat.le_add_right (n + N) 1)) = mulX 𝒮 hx (n + N : ℕ) :=
       Functor.ofSequence_map_homOfLE_succ _ _
     rw [hc, CategoryTheory.Functor.map_comp, h1]
-    change LocalizedModule.map _ (LinearMap.mulLeft S x)
-      ((((seq 𝒮 hx).map (homOfLE (Nat.le_add_right n N))).val.app (op V) s).val z) = _
+    show LocalizedModule.map _ (LinearMap.mulLeft S x)
+      ((((seq 𝒮 hx).map (homOfLE (Nat.le_add_right n N))).val.app (op V) s).1 z) = _
     rw [seq_map_apply n N V s z]
-    induction s.val z using LocalizedModule.induction_on with
+    induction s.1 z using LocalizedModule.induction_on with
     | h m t =>
       rw [LocalizedModule.map_mk, LocalizedModule.map_mk, LocalizedModule.map_mk,
         LinearMap.mulLeft_apply, LinearMap.mulLeft_apply, LinearMap.mulLeft_apply, pow_succ,

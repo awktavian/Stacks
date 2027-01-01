@@ -120,12 +120,12 @@ theorem equivalent_iff_weaklyEquivalent_of_locallyOfFiniteType (j : PreRelation 
     refine prod.hom_ext ?_ ?_
     · simp only [Category.assoc, hpairFst]
       refine Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_)
-      change (r ≫ P.allPathsRelation.target).left.hom = yoneda.map f ≫ y.val
+      show (r ≫ P.allPathsRelation.target).left.hom = yoneda.map f ≫ y.1
       rw [← hy', ← hrt]
       rfl
     · simp only [Category.assoc, hpairSnd]
       refine Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_)
-      change (r ≫ P.allPathsRelation.source).left.hom = yoneda.map f ≫ x.val
+      show (r ≫ P.allPathsRelation.source).left.hom = yoneda.map f ≫ x.1
       rw [← hx', ← hrs]
       rfl
   have hrj : r.left.hom ≫ P.allPathsRelation.left.hom = yoneda.map f ≫ pair.left.hom :=
@@ -158,17 +158,17 @@ theorem equivalent_iff_weaklyEquivalent_of_locallyOfFiniteType (j : PreRelation 
   have hzb : yonedaEquiv.symm w ≫ P.allPaths.hom.hom = yonedaEquiv.symm p.val.value := by
     rw [← over_w_hom P.allPathsRelation, ← Category.assoc, hzj]
     exact over_w_hom pair
-  change y ∈ (presheafPreRelation j).weakOrbit p x
+  show y ∈ (presheafPreRelation j).weakOrbit p x
   rw [← weakOrbit_allPathsRelation P p x, PreRelation.weakOrbit_eq_targets _ hpre p x]
   refine (rel_presheafPreRelation_iff P.allPathsRelation y x).mpr
     ⟨testPointOver ⟨yonedaEquiv.symm w, hzb⟩, Subtype.ext ?_, Subtype.ext ?_⟩
-  · change yonedaEquiv.symm w ≫ P.allPathsRelation.target.left.hom = y.val
+  · show yonedaEquiv.symm w ≫ P.allPathsRelation.target.left.hom = y.1
     rw [show P.allPathsRelation.target.left.hom =
       P.allPathsRelation.left.hom ≫ (prod.fst : U ⨯ U ⟶ U).left.hom from rfl,
       ← Category.assoc, hzj]
     exact congrArg (fun m : representableOver (B := B) p.val.siteObject
       (yonedaEquiv.symm p.val.value) ⟶ U ↦ m.left.hom) hpairFst
-  · change yonedaEquiv.symm w ≫ P.allPathsRelation.source.left.hom = x.val
+  · show yonedaEquiv.symm w ≫ P.allPathsRelation.source.left.hom = x.1
     rw [show P.allPathsRelation.source.left.hom =
       P.allPathsRelation.left.hom ≫ (prod.snd : U ⨯ U ⟶ U).left.hom from rfl,
       ← Category.assoc, hzj]
@@ -203,10 +203,10 @@ theorem isOrbitSpace_iff_geometricPoints_quotient_bijective {X : Over B}
         (∀ y : TestPoint p.val.siteObject (yonedaEquiv.symm p.val.value)
             ((overForgetSpace B).obj X),
           ∃ x : TestPoint p.val.siteObject (yonedaEquiv.symm p.val.value)
-            ((overForgetSpace B).obj U), x.val ≫ φ.left.hom = y.val) ∧
+            ((overForgetSpace B).obj U), x.1 ≫ φ.left.hom = y.1) ∧
         (∀ x y : TestPoint p.val.siteObject (yonedaEquiv.symm p.val.value)
             ((overForgetSpace B).obj U),
-          x.val ≫ φ.left.hom = y.val ≫ φ.left.hom ↔
+          x.1 ≫ φ.left.hom = y.1 ≫ φ.left.hom ↔
             (presheafPreRelation j).WeaklyEquivalent p.val x y) := by
   have hφlft := isLocallyOfFiniteType_left_hom_of_hom φ hU
   have htarget := isLocallyOfFiniteType_left_hom_of_hom j.target hR
@@ -218,17 +218,17 @@ theorem isOrbitSpace_iff_geometricPoints_quotient_bijective {X : Over B}
     have halg : IsAlgClosed p.val.carrier := p.property
     refine ⟨fun y ↦ ?_, fun x y ↦ ⟨fun hxy ↦ ?_, fun hxy ↦ ?_⟩⟩
     · obtain ⟨a, ha⟩ := hcrit.mp hsurj p.val.carrier p.val.contained p.val.toBase
-        (yonedaEquiv y.val)
+        (yonedaEquiv y.1)
       have hbase : U.hom.hom.app (Opposite.op p.val.siteObject) a = p.val.value :=
         (base_left_hom_app φ (T := p.val.siteObject) a).symm.trans
           ((congrArg (X.hom.hom.app (Opposite.op p.val.siteObject)) ha).trans
-            ((congrArg yonedaEquiv y.property).trans (Equiv.apply_symm_apply yonedaEquiv _)))
+            ((congrArg yonedaEquiv y.2).trans (Equiv.apply_symm_apply yonedaEquiv _)))
       exact ⟨⟨yonedaEquiv.symm a,
           (yonedaEquiv_symm_naturality_right p.val.siteObject
               ((overForgetSpace B).obj U).hom a).trans
             (congrArg yonedaEquiv.symm hbase)⟩,
         (yonedaEquiv_symm_naturality_right p.val.siteObject φ.left.hom a).trans
-          ((congrArg yonedaEquiv.symm ha).trans (yonedaEquiv.symm_apply_apply y.val))⟩
+          ((congrArg yonedaEquiv.symm ha).trans (yonedaEquiv.symm_apply_apply y.1))⟩
     · exact (equivalent_iff_weaklyEquivalent_of_locallyOfFiniteType j hsource htarget
         p x y).mp (hsep.2 p x y hxy)
     · induction hxy with
@@ -251,8 +251,8 @@ theorem isOrbitSpace_iff_geometricPoints_quotient_bijective {X : Over B}
         yonedaEquiv_symm_naturality_right (fieldObject (hS := hS) k hk b)
           ((overForgetSpace B).obj X).hom a
       obtain ⟨x, hx⟩ := (hpoints p).1 ⟨yonedaEquiv.symm a, hy⟩
-      refine ⟨yonedaEquiv x.val, ?_⟩
-      change yonedaEquiv (x.val ≫ φ.left.hom) = a
+      refine ⟨yonedaEquiv x.1, ?_⟩
+      show yonedaEquiv (x.1 ≫ φ.left.hom) = a
       rw [hx]
       exact Equiv.apply_symm_apply yonedaEquiv a
 

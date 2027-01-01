@@ -97,8 +97,8 @@ image point. -/
 public theorem geometricPointFiberBaseChangeEquiv_comp_fiberProjection
     (V : SmallEtale B Y.obj Y.property)
     (u : (geometricPointFiber B Y.obj Y.property (t.map (B.inclusion.map g))).obj V) :
-    (geometricPointFiberBaseChangeEquiv B g t V u).val ≫
-      B.inclusion.map (fiberProjection B g V) = u.val := by
+    (geometricPointFiberBaseChangeEquiv B g t V u).1 ≫
+      B.inclusion.map (fiberProjection B g V) = u.1 := by
   rw [geometricPointFiberBaseChangeEquiv_apply_val]
   exact (congrArg (fun k => k ≫ B.inclusion.map (fiberProjection B g V))
       (Category.comp_id _)).trans
@@ -181,7 +181,7 @@ private theorem fiberBaseChangeSupportArrow_lift
             (baseChange B f' (baseChange B g V))
             (fiberPointElement B f' t (baseChange B g V)
               (geometricPointFiberBaseChangeEquiv B g t V u) x)
-            (fiberBaseChangeSupportOpen B p f' f g sq V E) hx).val ≫
+            (fiberBaseChangeSupportOpen B p f' f g sq V E) hx).1 ≫
         (SmallEtale.toScheme B X'.obj X'.property).map
           (fiberBaseChangeSupportArrow B p f' f g sq V E) ≫
         B.inclusion.map (baseChangeObjProjection B p (finiteSupportOpenObject B f V E)) =
@@ -190,7 +190,7 @@ private theorem fiberBaseChangeSupportArrow_lift
           (t.map (B.inclusion.map g)))) (baseChange B f V)
         (fiberPointElement B f (t.map (B.inclusion.map g)) V u
           (fiberPointBaseChange B p f' f g sq t x))
-        (finiteSupportOpen B f V E) hE).val := by
+        (finiteSupportOpen B f V E) hE).1 := by
   refine (cancel_mono (finiteSupportOpen B f V E).ι).1 ?_
   rw [Category.assoc, fiberBaseChangeSupportArrow_comp, ← Category.assoc]
   exact ((congrArg (fun k => k ≫ fiberBaseChangeScheme B p f' f g sq V)
@@ -213,7 +213,7 @@ of `f`, read through the identification of the two stalks. This is the commutati
 source, on a single summand of the stalk decompositions of Stacks 0F5F. -/
 @[stacks 0F5J "the germ of a base-changed supported section at a point of the geometric fibre"]
 public theorem fiberStalkComponent_fiberBaseChangeSectionsMap
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
       (finiteSupport_isLocallyClosed B f V E))
     (x : GeometricFiberPoint B f' t) :
     fiberStalkComponent.{u, u + 1} B f' t ((abPullback.{u, u + 1} B p).obj F)
@@ -225,21 +225,21 @@ public theorem fiberStalkComponent_fiberBaseChangeSectionsMap
           (fiberPointBaseChange B p f' f g sq t x)) := by
   by_cases hx : (fiberPointLift B f' t (baseChange B g V)
       (geometricPointFiberBaseChangeEquiv B g t V u) x).base default ∈
-    (fiberBaseChangeSupport B p f' f g sq V E).val
+    (fiberBaseChangeSupport B p f' f g sq V E).1
   · have hxE : (fiberPointLift B f (t.map (B.inclusion.map g)) V u
-        (fiberPointBaseChange B p f' f g sq t x)).base default ∈ E.val := by
+        (fiberPointBaseChange B p f' f g sq t x)).base default ∈ E.1 := by
       rw [← fiberPointLift_base_fiberBaseChangeScheme B p f' f g sq t V u x]
       exact hx
     have h' : HasFiberLift B f' t (baseChange B g V)
         (geometricPointFiberBaseChangeEquiv B g t V u)
         (fiberBaseChangeSupport B p f' f g sq V E) x :=
       subset_supportOpen B X'.obj X'.property (baseChange B f' (baseChange B g V))
-        (fiberBaseChangeSupport B p f' f g sq V E).val
+        (fiberBaseChangeSupport B p f' f g sq V E).1
         (finiteSupport_isLocallyClosed B f' (baseChange B g V)
           (fiberBaseChangeSupport B p f' f g sq V E)) hx
     have hE : HasFiberLift B f (t.map (B.inclusion.map g)) V u E
         (fiberPointBaseChange B p f' f g sq t x) :=
-      subset_supportOpen B X.obj X.property (baseChange B f V) E.val
+      subset_supportOpen B X.obj X.property (baseChange B f V) E.1
         (finiteSupport_isLocallyClosed B f V E) hxE
     have hpre : (fiberPointLift B f' t (baseChange B g V)
         (geometricPointFiberBaseChangeEquiv B g t V u) x).base default ∈
@@ -267,11 +267,11 @@ public theorem fiberStalkComponent_fiberBaseChangeSectionsMap
             (fiberBaseChangeSupport B p f' f g sq V E)) h' := by
       refine openObjectLift_ext B X'.obj X'.property (x.toGeometricPoint B f' t)
         (baseChange B f' (baseChange B g V)) _ _ _ ?_
-      change ((openObjectLift B X'.obj X'.property (x.toGeometricPoint B f' t)
+      show ((openObjectLift B X'.obj X'.property (x.toGeometricPoint B f' t)
             (baseChange B f' (baseChange B g V))
             (fiberPointElement B f' t (baseChange B g V)
               (geometricPointFiberBaseChangeEquiv B g t V u) x)
-            (fiberBaseChangeSupportOpen B p f' f g sq V E) hpre).val ≫
+            (fiberBaseChangeSupportOpen B p f' f g sq V E) hpre).1 ≫
           (SmallEtale.toScheme B X'.obj X'.property).map
             (openObjectHomOfLE B X'.obj X'.property (baseChange B f' (baseChange B g V))
               (fiberBaseChangeSupportOpen_le B p f' f g sq V E))) ≫ _ =
@@ -280,7 +280,7 @@ public theorem fiberStalkComponent_fiberBaseChangeSectionsMap
           (fiberPointElement B f' t (baseChange B g V)
             (geometricPointFiberBaseChangeEquiv B g t V u) x)
           (finiteSupportOpen B f' (baseChange B g V)
-            (fiberBaseChangeSupport B p f' f g sq V E)) h').val ≫ _
+            (fiberBaseChangeSupport B p f' f g sq V E)) h').1 ≫ _
       rw [Category.assoc, openObjectHomOfLE_map, Scheme.homOfLE_ι]
       exact (openObjectLift_comp_ι B X'.obj X'.property (x.toGeometricPoint B f' t)
           (baseChange B f' (baseChange B g V))
@@ -301,20 +301,20 @@ public theorem fiberStalkComponent_fiberBaseChangeSectionsMap
     have hgerm := ConcreteCategory.congr_hom
       (etaleStalkSmallEtalePullObjIso_germ B p (x.toGeometricPoint B f' t)
         AddCommGrpCat.{u + 1} F
-        (Functor.elementsMk _ (openObject B X'.obj X'.property (baseChange B f' (baseChange B g V))
-            (fiberBaseChangeSupportOpen B p f' f g sq V E))
-          (openObjectLift B X'.obj X'.property (x.toGeometricPoint B f' t)
+        ⟨openObject B X'.obj X'.property (baseChange B f' (baseChange B g V))
+            (fiberBaseChangeSupportOpen B p f' f g sq V E),
+          openObjectLift B X'.obj X'.property (x.toGeometricPoint B f' t)
             (baseChange B f' (baseChange B g V))
             (fiberPointElement B f' t (baseChange B g V)
               (geometricPointFiberBaseChangeEquiv B g t V u) x)
-            (fiberBaseChangeSupportOpen B p f' f g sq V E) hpre))
-        (Functor.elementsMk _ (finiteSupportOpenObject B f V E)
-          (openObjectLift B X.obj X.property
+            (fiberBaseChangeSupportOpen B p f' f g sq V E) hpre⟩
+        ⟨finiteSupportOpenObject B f V E,
+          openObjectLift B X.obj X.property
             ((fiberPointBaseChange B p f' f g sq t x).toGeometricPoint B f
               (t.map (B.inclusion.map g))) (baseChange B f V)
             (fiberPointElement B f (t.map (B.inclusion.map g)) V u
               (fiberPointBaseChange B p f' f g sq t x))
-            (finiteSupportOpen B f V E) hE))
+            (finiteSupportOpen B f V E) hE⟩
         (fiberBaseChangeSupportArrow B p f' f g sq V E)
         (fiberBaseChangeSupportArrow_lift B p f' f g sq t V u E x hpre hE)) s.val
     simp only [ConcreteCategory.comp_apply] at hgerm
@@ -368,28 +368,28 @@ private theorem etaleStalk_pullObjIso_inv_germ
         (etaleStalkSmallEtalePullObjIso B g t AddCommGrpCat.{u + 1}
           ((fShriekFunctor.{u, u + 1} B f).obj F)).inv =
       pullbackSectionAlongHom B g AddCommGrpCat.{u + 1}
-          ((fShriekFunctor.{u, u + 1} B f).obj F) U.obj
-          ((smallEtaleBaseChange B g).obj U.obj) (𝟙 _) ≫
+          ((fShriekFunctor.{u, u + 1} B f).obj F) U.1
+          ((smallEtaleBaseChange B g).obj U.1) (𝟙 _) ≫
         colimit.ι (etaleStalkDiagram B Y'.obj Y'.property t
           ((abPullback.{u, u + 1} B g).obj ((fShriekFunctor.{u, u + 1} B f).obj F)).obj)
-          (op (Functor.elementsMk _ ((smallEtaleBaseChange B g).obj U.obj)
-            (geometricPointFiberBaseChangeEquiv B g t U.obj U.val))) := by
+          (op ⟨(smallEtaleBaseChange B g).obj U.1,
+            geometricPointFiberBaseChangeEquiv B g t U.1 U.2⟩) := by
   have hgerm := etaleStalkSmallEtalePullObjIso_germ B g t AddCommGrpCat.{u + 1}
     ((fShriekFunctor.{u, u + 1} B f).obj F)
-    (Functor.elementsMk _ ((smallEtaleBaseChange B g).obj U.obj)
-      (geometricPointFiberBaseChangeEquiv B g t U.obj U.val)) U (𝟙 _) (by
+    ⟨(smallEtaleBaseChange B g).obj U.1,
+      geometricPointFiberBaseChangeEquiv B g t U.1 U.2⟩ U (𝟙 _) (by
         rw [CategoryTheory.Functor.map_id, Category.id_comp]
-        exact geometricPointFiberBaseChangeEquiv_comp_fiberProjection B g t U.obj U.val)
+        exact geometricPointFiberBaseChangeEquiv_comp_fiberProjection B g t U.1 U.2)
   rw [← hgerm]
   exact (Category.assoc _ _ _).trans
     (congrArg (fun k => pullbackSectionAlongHom B g AddCommGrpCat.{u + 1}
-        ((fShriekFunctor.{u, u + 1} B f).obj F) U.obj
-        ((smallEtaleBaseChange B g).obj U.obj) (𝟙 _) ≫ k)
+        ((fShriekFunctor.{u, u + 1} B f).obj F) U.1
+        ((smallEtaleBaseChange B g).obj U.1) (𝟙 _) ≫ k)
       ((Category.assoc _ _ _).trans
         ((congrArg (fun k => colimit.ι (etaleStalkDiagram B Y'.obj Y'.property t
               ((abPullback.{u, u + 1} B g).obj ((fShriekFunctor.{u, u + 1} B f).obj F)).obj)
-              (op ((Functor.elementsMk _ ((smallEtaleBaseChange B g).obj U.obj)
-                (geometricPointFiberBaseChangeEquiv B g t U.obj U.val)) :
+              (op (⟨(smallEtaleBaseChange B g).obj U.1,
+                geometricPointFiberBaseChangeEquiv B g t U.1 U.2⟩ :
                 (geometricPointFiber B Y'.obj Y'.property t).Elements)) ≫ k)
             (Iso.hom_inv_id _)).trans (Category.comp_id _))))
 
@@ -436,14 +436,14 @@ sections. -/
 private theorem eqToHom_comp_fiberBaseChangePresheafApp
     (V : SmallEtale B Y.obj Y.property) :
     eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-          (fun _ => inferInstance)).property.obj_eq F V).symm ≫
+          (fun _ => inferInstance)).2.obj_eq F V).symm ≫
         fiberBaseChangePresheafApp.{u} B p f' f g sq F V =
       fiberBaseChangeColimitMap.{u, u + 1} B p f' f g sq V F ≫
         eqToHom ((finiteSupportPushforward.{u, u + 1} B f'
-            (fun _ => inferInstance)).property.obj_eq ((abPullback.{u, u + 1} B p).obj F)
+            (fun _ => inferInstance)).2.obj_eq ((abPullback.{u, u + 1} B p).obj F)
           (baseChange B g V)).symm ≫
         (toSheafify (SmallEtale.topology B Y'.obj Y'.property)
-          ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.obj
+          ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.obj
             ((abPullback.{u, u + 1} B p).obj F))).app (op (baseChange B g V)) := by
   rw [fiberBaseChangePresheafApp]
   simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
@@ -453,94 +453,94 @@ generator of `f_{p!}F` attached to a supported section to the germ at `t` of the
 `f'_{p!}(p⁻¹F)` attached to its base change. -/
 private theorem fShriekBaseChangeMap_germ_generator
     (U : (geometricPointFiber B Y.obj Y.property (t.map (B.inclusion.map g))).Elements)
-    (E : FiniteSupport B f U.obj) {Z : AddCommGrpCat.{u + 1}}
+    (E : FiniteSupport B f U.1) {Z : AddCommGrpCat.{u + 1}}
     (k : etaleStalk B Y'.obj Y'.property t
       ((fShriekFunctor.{u, u + 1} B f').obj ((abPullback.{u, u + 1} B p).obj F)).obj ⟶ Z) :
-    colimit.ι (finiteSupportDiagram B f F U.obj) E ≫
+    colimit.ι (finiteSupportDiagram B f F U.1) E ≫
         eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-          (fun _ => inferInstance)).property.obj_eq F U.obj).symm ≫
+          (fun _ => inferInstance)).2.obj_eq F U.1).symm ≫
         colimit.ι (etaleStalkDiagram B Y.obj Y.property (t.map (B.inclusion.map g))
-          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F))
+          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F))
           (op U) ≫
         etaleStalkSheafificationMap B Y.obj Y.property (t.map (B.inclusion.map g))
-          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F) ≫
+          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F) ≫
         (etaleStalkSmallEtalePullObjIso B g t AddCommGrpCat.{u + 1}
           ((fShriekFunctor.{u, u + 1} B f).obj F)).inv ≫
         (etaleStalkPresheafFunctor B Y'.obj Y'.property t AddCommGrpCat.{u + 1}).map
           (fShriekBaseChangeMap.{u} B p f' f g sq F).hom ≫ k =
-      fiberBaseChangeDiagramMap.{u, u + 1} B p f' f g sq U.obj F E ≫
+      fiberBaseChangeDiagramMap.{u, u + 1} B p f' f g sq U.1 F E ≫
         colimit.ι (finiteSupportDiagram B f' ((abPullback.{u, u + 1} B p).obj F)
-          (baseChange B g U.obj)) (fiberBaseChangeSupport B p f' f g sq U.obj E) ≫
+          (baseChange B g U.1)) (fiberBaseChangeSupport B p f' f g sq U.1 E) ≫
         eqToHom ((finiteSupportPushforward.{u, u + 1} B f'
-            (fun _ => inferInstance)).property.obj_eq ((abPullback.{u, u + 1} B p).obj F)
-          (baseChange B g U.obj)).symm ≫
+            (fun _ => inferInstance)).2.obj_eq ((abPullback.{u, u + 1} B p).obj F)
+          (baseChange B g U.1)).symm ≫
         colimit.ι (etaleStalkDiagram B Y'.obj Y'.property t
-            ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.obj
+            ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.obj
               ((abPullback.{u, u + 1} B p).obj F)))
-          (op (Functor.elementsMk _ ((smallEtaleBaseChange B g).obj U.obj)
-            (geometricPointFiberBaseChangeEquiv B g t U.obj U.val))) ≫
+          (op ⟨(smallEtaleBaseChange B g).obj U.1,
+            geometricPointFiberBaseChangeEquiv B g t U.1 U.2⟩) ≫
         etaleStalkSheafificationMap B Y'.obj Y'.property t
-          ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.obj
+          ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.obj
             ((abPullback.{u, u + 1} B p).obj F)) ≫ k := by
-  set ιE := colimit.ι (finiteSupportDiagram B f F U.obj) E with hιE
+  set ιE := colimit.ι (finiteSupportDiagram B f F U.1) E with hιE
   set e₁ := eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-    (fun _ => inferInstance)).property.obj_eq F U.obj).symm with he₁
+    (fun _ => inferInstance)).2.obj_eq F U.1).symm with he₁
   set ι₁ := colimit.ι (etaleStalkDiagram B Y.obj Y.property (t.map (B.inclusion.map g))
-    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F))
+    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F))
       (op U) with hι₁
   set Ψ := etaleStalkSheafificationMap B Y.obj Y.property (t.map (B.inclusion.map g))
-    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F) with hΨ
+    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F) with hΨ
   set Γ := (etaleStalkPresheafFunctor B Y'.obj Y'.property t AddCommGrpCat.{u + 1}).map
     (fShriekBaseChangeMap.{u} B p f' f g sq F).hom with hΓ
   set κ := (etaleStalkSmallEtalePullObjIso B g t AddCommGrpCat.{u + 1}
     ((fShriekFunctor.{u, u + 1} B f).obj F)).inv with hκ
   set τ := (toSheafify (SmallEtale.topology B Y.obj Y.property)
-    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F)).app
-      (op U.obj) with hτ
+    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F)).app
+      (op U.1) with hτ
   set ι₁ₛ := colimit.ι (etaleStalkDiagram B Y.obj Y.property (t.map (B.inclusion.map g))
     ((fShriekFunctor.{u, u + 1} B f).obj F).obj) (op U) with hι₁ₛ
   set ϖ := pullbackSectionAlongHom B g AddCommGrpCat.{u + 1}
-    ((fShriekFunctor.{u, u + 1} B f).obj F) U.obj
-    ((smallEtaleBaseChange B g).obj U.obj) (𝟙 _) with hϖ
+    ((fShriekFunctor.{u, u + 1} B f).obj F) U.1
+    ((smallEtaleBaseChange B g).obj U.1) (𝟙 _) with hϖ
   set ι₂ := colimit.ι (etaleStalkDiagram B Y'.obj Y'.property t
     ((abPullback.{u, u + 1} B g).obj ((fShriekFunctor.{u, u + 1} B f).obj F)).obj)
-      (op ((Functor.elementsMk _ ((smallEtaleBaseChange B g).obj U.obj)
-        (geometricPointFiberBaseChangeEquiv B g t U.obj U.val)) :
+      (op (⟨(smallEtaleBaseChange B g).obj U.1,
+        geometricPointFiberBaseChangeEquiv B g t U.1 U.2⟩ :
         (geometricPointFiber B Y'.obj Y'.property t).Elements)) with hι₂
   set ι₂ₛ := colimit.ι (etaleStalkDiagram B Y'.obj Y'.property t
     ((fShriekFunctor.{u, u + 1} B f').obj ((abPullback.{u, u + 1} B p).obj F)).obj)
-      (op ((Functor.elementsMk _ ((smallEtaleBaseChange B g).obj U.obj)
-        (geometricPointFiberBaseChangeEquiv B g t U.obj U.val)) :
+      (op (⟨(smallEtaleBaseChange B g).obj U.1,
+        geometricPointFiberBaseChangeEquiv B g t U.1 U.2⟩ :
         (geometricPointFiber B Y'.obj Y'.property t).Elements)) with hι₂ₛ
   set γapp := (fShriekBaseChangeMap.{u} B p f' f g sq F).hom.app
-    (op ((smallEtaleBaseChange B g).obj U.obj)) with hγapp
-  set βapp := (fShriekBaseChangePushforwardMap.{u} B p f' f g sq F).hom.app (op U.obj)
+    (op ((smallEtaleBaseChange B g).obj U.1)) with hγapp
+  set βapp := (fShriekBaseChangePushforwardMap.{u} B p f' f g sq F).hom.app (op U.1)
     with hβapp
-  set appV := fiberBaseChangePresheafApp.{u} B p f' f g sq F U.obj with happV
-  set cV := fiberBaseChangeColimitMap.{u, u + 1} B p f' f g sq U.obj F with hcV
+  set appV := fiberBaseChangePresheafApp.{u} B p f' f g sq F U.1 with happV
+  set cV := fiberBaseChangeColimitMap.{u, u + 1} B p f' f g sq U.1 F with hcV
   set e₂ := eqToHom ((finiteSupportPushforward.{u, u + 1} B f'
-      (fun _ => inferInstance)).property.obj_eq ((abPullback.{u, u + 1} B p).obj F)
-    (baseChange B g U.obj)).symm with he₂
+      (fun _ => inferInstance)).2.obj_eq ((abPullback.{u, u + 1} B p).obj F)
+    (baseChange B g U.1)).symm with he₂
   set τ' := (toSheafify (SmallEtale.topology B Y'.obj Y'.property)
-    ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.obj
-      ((abPullback.{u, u + 1} B p).obj F))).app (op (baseChange B g U.obj)) with hτ'
+    ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.obj
+      ((abPullback.{u, u + 1} B p).obj F))).app (op (baseChange B g U.1)) with hτ'
   set ι₃ := colimit.ι (etaleStalkDiagram B Y'.obj Y'.property t
-    ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.obj
+    ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.obj
       ((abPullback.{u, u + 1} B p).obj F)))
-      (op ((Functor.elementsMk _ ((smallEtaleBaseChange B g).obj U.obj)
-        (geometricPointFiberBaseChangeEquiv B g t U.obj U.val)) :
+      (op (⟨(smallEtaleBaseChange B g).obj U.1,
+        geometricPointFiberBaseChangeEquiv B g t U.1 U.2⟩ :
         (geometricPointFiber B Y'.obj Y'.property t).Elements)) with hι₃
   set Ψ' := etaleStalkSheafificationMap B Y'.obj Y'.property t
-    ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.obj
+    ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.obj
       ((abPullback.{u, u + 1} B p).obj F)) with hΨ'
-  set dm := fiberBaseChangeDiagramMap.{u, u + 1} B p f' f g sq U.obj F E with hdm
+  set dm := fiberBaseChangeDiagramMap.{u, u + 1} B p f' f g sq U.1 F E with hdm
   set ιE' := colimit.ι (finiteSupportDiagram B f' ((abPullback.{u, u + 1} B p).obj F)
-    (baseChange B g U.obj)) (fiberBaseChangeSupport B p f' f g sq U.obj E) with hιE'
+    (baseChange B g U.1)) (fiberBaseChangeSupport B p f' f g sq U.1 E) with hιE'
   have s1 : ιE ≫ e₁ ≫ ι₁ ≫ Ψ ≫ κ ≫ Γ ≫ k = ιE ≫ e₁ ≫ τ ≫ ι₁ₛ ≫ κ ≫ Γ ≫ k :=
     congrArg (fun z => ιE ≫ e₁ ≫ z)
       (comp_reassoc (colimit_ι_comp_etaleStalkSheafificationMap B Y.obj Y.property
         (t.map (B.inclusion.map g))
-        ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F) (op U))
+        ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F) (op U))
         (κ ≫ Γ ≫ k))
   have s2 : ιE ≫ e₁ ≫ τ ≫ ι₁ₛ ≫ κ ≫ Γ ≫ k = ιE ≫ e₁ ≫ τ ≫ ϖ ≫ ι₂ ≫ Γ ≫ k :=
     congrArg (fun z => ιE ≫ e₁ ≫ τ ≫ z)
@@ -550,36 +550,36 @@ private theorem fShriekBaseChangeMap_germ_generator
     refine congrArg (fun z => ιE ≫ e₁ ≫ τ ≫ ϖ ≫ z) ?_
     refine comp_reassoc ?_ k
     exact colimit.ι_map (Functor.whiskerLeft
-        (Functor.Elements.π (geometricPointFiber B Y'.obj Y'.property t)).op
+        (CategoryOfElements.π (geometricPointFiber B Y'.obj Y'.property t)).op
         (fShriekBaseChangeMap.{u} B p f' f g sq F).hom)
-      (op ((Functor.elementsMk _ ((smallEtaleBaseChange B g).obj U.obj)
-        (geometricPointFiberBaseChangeEquiv B g t U.obj U.val)) :
+      (op (⟨(smallEtaleBaseChange B g).obj U.1,
+        geometricPointFiberBaseChangeEquiv B g t U.1 U.2⟩ :
         (geometricPointFiber B Y'.obj Y'.property t).Elements))
   have s4 : ιE ≫ e₁ ≫ τ ≫ ϖ ≫ γapp ≫ ι₂ₛ ≫ k = ιE ≫ e₁ ≫ τ ≫ βapp ≫ ι₂ₛ ≫ k :=
     congrArg (fun z => ιE ≫ e₁ ≫ τ ≫ z)
       (comp_reassoc
-        (pullbackSectionAlongHom_comp_fShriekBaseChangeMap.{u} B p f' f g sq F U.obj)
+        (pullbackSectionAlongHom_comp_fShriekBaseChangeMap.{u} B p f' f g sq F U.1)
         (ι₂ₛ ≫ k))
   have s5 : ιE ≫ e₁ ≫ τ ≫ βapp ≫ ι₂ₛ ≫ k = ιE ≫ e₁ ≫ appV ≫ ι₂ₛ ≫ k :=
     congrArg (fun z => ιE ≫ e₁ ≫ z)
       ((Category.assoc τ βapp (ι₂ₛ ≫ k)).symm.trans
         (congrArg (fun z => z ≫ ι₂ₛ ≫ k)
-          (toSheafify_app_comp_fShriekBaseChangePushforwardMap.{u} B p f' f g sq F U.obj)))
+          (toSheafify_app_comp_fShriekBaseChangePushforwardMap.{u} B p f' f g sq F U.1)))
   have s6 : ιE ≫ e₁ ≫ appV ≫ ι₂ₛ ≫ k = ιE ≫ cV ≫ (e₂ ≫ τ') ≫ ι₂ₛ ≫ k :=
     congrArg (fun z => ιE ≫ z)
-      (comp_reassoc (eqToHom_comp_fiberBaseChangePresheafApp.{u} B p f' f g sq F U.obj)
+      (comp_reassoc (eqToHom_comp_fiberBaseChangePresheafApp.{u} B p f' f g sq F U.1)
         (ι₂ₛ ≫ k))
   have s7 : ιE ≫ cV ≫ (e₂ ≫ τ') ≫ ι₂ₛ ≫ k = ιE ≫ cV ≫ e₂ ≫ τ' ≫ ι₂ₛ ≫ k :=
     congrArg (fun z => ιE ≫ cV ≫ z) (Category.assoc e₂ τ' (ι₂ₛ ≫ k))
   have s8 : ιE ≫ cV ≫ e₂ ≫ τ' ≫ ι₂ₛ ≫ k = ιE ≫ cV ≫ e₂ ≫ ι₃ ≫ Ψ' ≫ k :=
     congrArg (fun z => ιE ≫ cV ≫ e₂ ≫ z)
       (comp_reassoc (colimit_ι_comp_etaleStalkSheafificationMap B Y'.obj Y'.property t
-        ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.obj
+        ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.obj
           ((abPullback.{u, u + 1} B p).obj F))
-        (op (Functor.elementsMk _ ((smallEtaleBaseChange B g).obj U.obj)
-          (geometricPointFiberBaseChangeEquiv B g t U.obj U.val)))).symm k)
+        (op ⟨(smallEtaleBaseChange B g).obj U.1,
+          geometricPointFiberBaseChangeEquiv B g t U.1 U.2⟩)).symm k)
   have s9 : ιE ≫ cV ≫ e₂ ≫ ι₃ ≫ Ψ' ≫ k = dm ≫ ιE' ≫ e₂ ≫ ι₃ ≫ Ψ' ≫ k :=
-    comp_reassoc (fiberBaseChangeColimitMap_ι.{u, u + 1} B p f' f g sq U.obj F E)
+    comp_reassoc (fiberBaseChangeColimitMap_ι.{u, u + 1} B p f' f g sq U.1 F E)
       (e₂ ≫ ι₃ ≫ Ψ' ≫ k)
   exact s1.trans (s2.trans (s3.trans (s4.trans (s5.trans
     (s6.trans (s7.trans (s8.trans s9)))))))
@@ -609,15 +609,15 @@ public theorem fShriekBaseChangeMap_stalk :
   refine Eq.trans ?_ (Iso.inv_hom_id_assoc _ _).symm
   refine (cancel_epi (etaleStalkSheafificationMap B Y.obj Y.property
     (t.map (B.inclusion.map g))
-    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F))).1 ?_
+    ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F))).1 ?_
   have hR : etaleStalkSheafificationMap B Y.obj Y.property (t.map (B.inclusion.map g))
-          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F) ≫
+          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F) ≫
         (fShriekStalkIso.{u, u + 1} B f (t.map (B.inclusion.map g)) F).hom ≫ eqv =
       finiteSupportStalkToFiberStalks.{u, u + 1} B f (t.map (B.inclusion.map g)) F
           (fun _ => inferInstance) ≫ eqv :=
     (Category.assoc
         (etaleStalkSheafificationMap B Y.obj Y.property (t.map (B.inclusion.map g))
-          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).val.obj F))
+          ((finiteSupportPushforward.{u, u + 1} B f (fun _ => inferInstance)).1.obj F))
         (fShriekStalkIso.{u, u + 1} B f (t.map (B.inclusion.map g)) F).hom eqv).symm.trans
       (congrArg (fun z => z ≫ eqv)
         (fShriekStalkIso_comp_sheafification.{u, u + 1} B f
@@ -626,32 +626,32 @@ public theorem fShriekBaseChangeMap_stalk :
   refine colimit.hom_ext fun W => ?_
   obtain ⟨U⟩ := W
   refine (cancel_epi (eqToHom ((finiteSupportPushforward.{u, u + 1} B f
-    (fun _ => inferInstance)).property.obj_eq F U.obj).symm)).1 ?_
+    (fun _ => inferInstance)).2.obj_eq F U.1).symm)).1 ?_
   refine colimit.hom_ext fun E => ?_
   have h1 := fShriekBaseChangeMap_germ_generator.{u} B p f' f g sq t F U E
     (fShriekStalkIso.{u, u + 1} B f' t ((abPullback.{u, u + 1} B p).obj F)).hom
-  have h2 := congrArg (fun z => fiberBaseChangeDiagramMap.{u, u + 1} B p f' f g sq U.obj F E ≫
+  have h2 := congrArg (fun z => fiberBaseChangeDiagramMap.{u, u + 1} B p f' f g sq U.1 F E ≫
       colimit.ι (finiteSupportDiagram B f' ((abPullback.{u, u + 1} B p).obj F)
-          (baseChange B g U.obj)) (fiberBaseChangeSupport B p f' f g sq U.obj E) ≫
+          (baseChange B g U.1)) (fiberBaseChangeSupport B p f' f g sq U.1 E) ≫
         eqToHom ((finiteSupportPushforward.{u, u + 1} B f'
-            (fun _ => inferInstance)).property.obj_eq ((abPullback.{u, u + 1} B p).obj F)
-          (baseChange B g U.obj)).symm ≫
+            (fun _ => inferInstance)).2.obj_eq ((abPullback.{u, u + 1} B p).obj F)
+          (baseChange B g U.1)).symm ≫
         colimit.ι (etaleStalkDiagram B Y'.obj Y'.property t
-            ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).val.obj
+            ((finiteSupportPushforward.{u, u + 1} B f' (fun _ => inferInstance)).1.obj
               ((abPullback.{u, u + 1} B p).obj F)))
-            (op ((Functor.elementsMk _ ((smallEtaleBaseChange B g).obj U.obj)
-              (geometricPointFiberBaseChangeEquiv B g t U.obj U.val)) :
+            (op (⟨(smallEtaleBaseChange B g).obj U.1,
+              geometricPointFiberBaseChangeEquiv B g t U.1 U.2⟩ :
               (geometricPointFiber B Y'.obj Y'.property t).Elements)) ≫ z)
     (fShriekStalkIso_comp_sheafification.{u, u + 1} B f' t
       ((abPullback.{u, u + 1} B p).obj F))
   have h3 := congrArg
-    (fun z => fiberBaseChangeDiagramMap.{u, u + 1} B p f' f g sq U.obj F E ≫ z)
+    (fun z => fiberBaseChangeDiagramMap.{u, u + 1} B p f' f g sq U.1 F E ≫ z)
     (finiteSupportStalkToFiberStalks_generator.{u, u + 1} B f' t
       ((abPullback.{u, u + 1} B p).obj F) (fun _ => inferInstance)
-      (Functor.elementsMk _ ((smallEtaleBaseChange B g).obj U.obj)
-        (geometricPointFiberBaseChangeEquiv B g t U.obj U.val))
-      (fiberBaseChangeSupport B p f' f g sq U.obj E))
-  have h4 := fiberBaseChangeDiagramMap_comp_fiberStalkHom.{u} B p f' f g sq t F U.obj U.val E
+      ⟨(smallEtaleBaseChange B g).obj U.1,
+        geometricPointFiberBaseChangeEquiv B g t U.1 U.2⟩
+      (fiberBaseChangeSupport B p f' f g sq U.1 E))
+  have h4 := fiberBaseChangeDiagramMap_comp_fiberStalkHom.{u} B p f' f g sq t F U.1 U.2 E
   have h5 := comp_reassoc₄ (finiteSupportStalkToFiberStalks_generator.{u, u + 1} B f
       (t.map (B.inclusion.map g)) F (fun _ => inferInstance) U E) eqv
   exact h1.trans (h2.trans (h3.trans (h4.trans h5.symm)))

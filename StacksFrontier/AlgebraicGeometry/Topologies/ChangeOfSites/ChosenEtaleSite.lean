@@ -187,7 +187,7 @@ public lemma covering_has_representative (B : BigFppfSite.{u})
       (E'.2.map B.inclusion).presieve₀ ∈ Q (B.inclusion.obj E'.1) ∧
       Covering.CombEquiv E E' := by
   have hF : IsFppfCovering E := by
-    change E.2.presieve₀ ∈ Scheme.fppfPrecoverage.comap B.inclusion E.1
+    show E.2.presieve₀ ∈ Scheme.fppfPrecoverage.comap B.inclusion E.1
     rw [Precoverage.mem_comap_iff]
     simpa [PreZeroHypercover.map] using hQ _ hE
   obtain ⟨E', hB, hCE⟩ := B.fppf_has_representative E hF
@@ -270,18 +270,18 @@ public theorem chosenPrecoverage_eq_comap (B : BigFppfSite.{u}) (K : Precoverage
     chosenPrecoverage B P = K.comap B.inclusion := by
   ext X R
   rw [Precoverage.mem_comap_iff]
-  change (∃ E : PreZeroHypercover.{u + 1} X, R = E.presieve₀ ∧ P ⟨X, E⟩) ↔ _
+  show (∃ E : PreZeroHypercover.{u + 1} X, R = E.presieve₀ ∧ P ⟨X, E⟩) ↔ _
   constructor
   · rintro ⟨E, rfl, hE⟩
     rw [← PreZeroHypercover.presieve₀_map]
     exact hP ⟨X, E⟩ hE
   · intro hR
-    let E : PreZeroHypercover.{u + 1} X := ⟨R.uncurry, fun i => i.val.1, fun i => i.val.2⟩
+    let E : PreZeroHypercover.{u + 1} X := ⟨R.uncurry, fun i => i.1.1, fun i => i.1.2⟩
     have hE : E.presieve₀ = R := by
       funext Y g
       refine propext ⟨?_, fun hg => Presieve.ofArrows.mk (⟨⟨Y, g⟩, hg⟩ : R.uncurry)⟩
       rintro ⟨i⟩
-      exact i.property
+      exact i.2
     obtain ⟨E', hE', hCE⟩ := hrep ⟨X, E⟩ (by rwa [PreZeroHypercover.presieve₀_map, hE])
     rcases hCE with ⟨hXE, hcomb⟩
     cases hXE

@@ -115,16 +115,16 @@ private theorem codimension_eq_topCodim_of_isTop {A : Type*} [TopologicalSpace A
 generic point `ξ` and a dimension function `d`, the codimension of a closed point `z` is
 `d ξ - d z`. -/
 private theorem codimension_singleton_eq_sub_dimensionFunction {A : Type*} [TopologicalSpace A]
-    [T0Space A] [QuasiSober A] (d : DimensionFunction A) (ξ z : A)
+    (hA : StacksSober A) (d : DimensionFunction A) (ξ z : A)
     (hξ : IsGenericPoint ξ (Set.univ : Set A)) (hz : IsClosed ({z} : Set A)) :
     codimension (⟨{z}, isIrreducible_singleton, hz⟩ : IrreducibleCloseds A) =
       ((d ξ - d z).toNat : ℕ∞) := by
   have hspec : ξ ⤳ z := hξ.specializes (Set.mem_univ z)
-  have hc := codim_closure_singleton_eq_delta_diff d (isDimensionFunctionForCatenary_coe d)
+  have hc := codim_closure_singleton_eq_delta_diff hA d (isDimensionFunctionForCatenary_coe d)
     ξ z hspec
   have htop : ∀ V : IrreducibleCloseds A, V ≤ closureSingleton ξ := by
     intro V
-    change (V : Set A) ⊆ closure ({ξ} : Set A)
+    show (V : Set A) ⊆ closure ({ξ} : Set A)
     rw [hξ]
     exact Set.subset_univ _
   rw [← codimension_eq_topCodim_of_isTop _ _ htop] at hc
@@ -139,7 +139,7 @@ private theorem topologicalKrullDim_eq_of_forall_codimension_singleton {A : Type
     (hcod : ∀ (z : A) (hz : IsClosed ({z} : Set A)),
       codimension (⟨{z}, isIrreducible_singleton, hz⟩ : IrreducibleCloseds A) = n) :
     topologicalKrullDim A = (n : WithBot ℕ∞) := by
-  change Order.krullDim (IrreducibleCloseds A) = _
+  show Order.krullDim (IrreducibleCloseds A) = _
   apply le_antisymm
   · rw [Order.krullDim_eq_iSup_coheight]
     refine iSup_le fun W => ?_
@@ -190,7 +190,7 @@ private theorem deltaValue_eq_zero_of_isClosed_singleton
       D.isAlgebraicSpace D.quasiSeparated) hJac] at hyft
   have htrdeg := hasTranscendenceDegreeAt_zero_of_isFiniteTypePoint D.site D.base D.base_mem
     hX.1 D.isAlgebraicSpace sX hX.2.2 hJac x hxft
-  change inducedDimensionValue D.site D.base D.base_mem D.delta.toFun sX x = 0
+  show inducedDimensionValue D.site D.base D.base_mem D.delta.toFun sX x = 0
   rw [inducedDimensionValue_eq D.site D.base D.base_mem hX.1 D.isAlgebraicSpace D.delta.toFun
     sX hX.2.2 x 0 htrdeg]
   simpa using hδ _ hyft
@@ -238,7 +238,7 @@ value of the dimension function of Situation 0EDT for the structure morphism `Z 
 theorem subspaceDeltaDimensionFunction_eq_deltaValue
     (x : points D.site D.base D.base_mem Z.subspace.toFunctor) :
     subspaceDeltaDimensionFunction D sX hX d Z x = D.deltaValue (Z.subspace.ι ≫ sX) x := by
-  change d _ = _
+  show d _ = _
   exact (hd _).trans (D.deltaValue_comp_of_isLocallyQuasiFinite Z.isClosedSubspace.1 hX.1
     Z.subspace.ι sX
     (isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem Z.subspace.ι
@@ -256,10 +256,10 @@ private theorem deltaDimensionFunction_eq_zero_of_isClosed_singleton
         Z.subspace.ι z)) :
     deltaDimensionFunction D sX hX d Z z = 0 := by
   have hclosed : IsClosed ({pointsMap D.site D.base D.base_mem Z.subspace.toFunctor
-                              Z.subspace.ι z} : Set (points D.site D.base D.base_mem X)) := by
+      Z.subspace.ι z} : Set (points D.site D.base D.base_mem X)) := by
     simpa only [Set.image_singleton] using
       ((Z.isClosedEmbedding_pointsMap D.site D.base D.base_mem hX.1).isClosedMap _ hz)
-  change d _ = 0
+  show d _ = 0
   exact hdz.trans (deltaValue_eq_zero_of_isClosed_singleton D sX hX hJac hδ _ hclosed)
 
 omit hJac hδ in
@@ -278,14 +278,14 @@ private theorem codimension_singleton_eq_deltaDimension_of_dimensionFunction
     codimension (⟨{z}, isIrreducible_singleton, hz⟩ :
         IrreducibleCloseds (points D.site D.base D.base_mem Z.subspace.toFunctor)) =
       ((deltaDimension D sX Z).toNat : ℕ∞) := by
-  have : T0Space (points D.site D.base D.base_mem Z.subspace.toFunctor) :=
-    Z.t0Space_points D.site D.base D.base_mem
-  have : QuasiSober (points D.site D.base D.base_mem Z.subspace.toFunctor) :=
-    Z.quasiSober_points D.site D.base D.base_mem
+  have hsober : StacksSober (points D.site D.base D.base_mem Z.subspace.toFunctor) :=
+    (stacksSober_iff_t0_and_quasiSober.mpr
+      ⟨Z.t0Space_points D.site D.base D.base_mem,
+        Z.quasiSober_points D.site D.base D.base_mem⟩)
   have hzero := deltaDimensionFunction_eq_zero_of_isClosed_singleton D sX hX hJac hδ d Z z hz
     (hd _)
   have hval := deltaDimensionFunction_genericPoint D sX hX d hd Z
-  have hcod := codimension_singleton_eq_sub_dimensionFunction
+  have hcod := codimension_singleton_eq_sub_dimensionFunction hsober
     (deltaDimensionFunction D sX hX d Z) (Z.genericPoint D.site D.base D.base_mem) z
     (Z.closure_singleton_genericPoint D.site D.base D.base_mem) hz
   rwa [hzero, hval, sub_zero] at hcod

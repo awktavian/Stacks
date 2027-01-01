@@ -39,28 +39,17 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X₀ : AlgebraicSpaces B S hS)
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance hasPullbacks_presheaf_ProductChartPresentation :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-/-- A cospan of presheaves on the big fppf site has a limit. -/
-local instance (priority := high) hasPullback_presheaf_ProductChartPresentation
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 /-! ### Base change of cartesian squares -/
 
 section BaseChange
 
 variable {T₀ : BigFppfOver B S hS} {U₀ R₁ R₂ K : BigFppfOver B S hS}
-  (a : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).obj)
+  (a : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).1)
 
 /-- The morphism of charts `productChartPairMap X₀ a g a' hg k` is the base change along
 `k : V ⟶ T₀` of `g`, viewed as a morphism of schemes over `T₀`. -/
 theorem productChartPairMap_eq_overPullback {R₀ : BigFppfOver B S hS} (g : R₀ ⟶ U₀)
-    (a' : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).obj) (hg : yoneda.map g ≫ a = a')
+    (a' : yoneda.obj R₀ ⟶ (productSpace X₀ T₀).1) (hg : yoneda.map g ≫ a = a')
     {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
     productChartPairMap X₀ a g a' hg k =
       (Over.forget V).map ((Over.pullback k).map (Over.homMk g
@@ -76,9 +65,9 @@ theorem productChartPairMap_eq_overPullback {R₀ : BigFppfOver B S hS} (g : R�
 cartesian. -/
 theorem isPullback_productChartPairMap_of_isPullback {p : K ⟶ R₁} {q : K ⟶ R₂} {s : R₁ ⟶ U₀}
     {t : R₂ ⟶ U₀} (h : IsPullback p q s t)
-    (a₁ : yoneda.obj R₁ ⟶ (productSpace X₀ T₀).obj) (hs : yoneda.map s ≫ a = a₁)
-    (a₁' : yoneda.obj R₂ ⟶ (productSpace X₀ T₀).obj) (ht : yoneda.map t ≫ a = a₁')
-    (a₂ : yoneda.obj K ⟶ (productSpace X₀ T₀).obj) (hp : yoneda.map p ≫ a₁ = a₂)
+    (a₁ : yoneda.obj R₁ ⟶ (productSpace X₀ T₀).1) (hs : yoneda.map s ≫ a = a₁)
+    (a₁' : yoneda.obj R₂ ⟶ (productSpace X₀ T₀).1) (ht : yoneda.map t ≫ a = a₁')
+    (a₂ : yoneda.obj K ⟶ (productSpace X₀ T₀).1) (hp : yoneda.map p ≫ a₁ = a₂)
     (hq : yoneda.map q ≫ a₁' = a₂) {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
     IsPullback (productChartPairMap X₀ a₁ p a₂ hp k) (productChartPairMap X₀ a₁' q a₂ hq k)
       (productChartPairMap X₀ a s a₁ hs k) (productChartPairMap X₀ a t a₁' ht k) := by
@@ -107,7 +96,7 @@ structure ProductChartData where
   /-- The affine chart. -/
   U₀ : BigFppfOver B S hS
   /-- The chart morphism. -/
-  a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ (T.obj i₀)).obj
+  a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ (T.obj i₀)).1
   isAffine : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀)
   etale : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
     (BigFppfOver.toScheme B S hS)).presheaf a₀
@@ -146,15 +135,15 @@ private theorem isPullback_yoneda_map_preimage_of_iso {P Q K : BigFppfOver B S h
 
 /-- **Presentation data exist** for a quasi-compact and quasi-separated base change. -/
 theorem nonempty_productChartData (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj i₀)).obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (productSpace X₀ (T.obj i₀)).obj) :
+    (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj i₀)).1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (productSpace X₀ (T.obj i₀)).1) :
     Nonempty (ProductChartData X₀ T i₀) := by
   obtain ⟨U₀, a₀, hU₀, hs₀, ha₀'⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _
-      (productSpace X₀ (T.obj i₀)).property).mp hqc
+      (productSpace X₀ (T.obj i₀)).2).mp hqc
   have ha₀ := (isEtale_iff_presheaf_of_yoneda B S hS a₀).mp ha₀'
   obtain ⟨W, hW, ⟨eW⟩⟩ := (isAbsolutelyQuasiSeparated_iff_compactSpace_pullback_affine B S hS hZ _
-    (productSpace X₀ (T.obj i₀)).property).mp hqs U₀ U₀ a₀ a₀ hU₀ hU₀
+    (productSpace X₀ (T.obj i₀)).2).mp hqs U₀ U₀ a₀ a₀ hU₀ hU₀
   let t₀ : W ⟶ U₀ := Yoneda.fullyFaithful.preimage (eW.hom ≫ pullback.fst a₀ a₀)
   let s₀ : W ⟶ U₀ := Yoneda.fullyFaithful.preimage (eW.hom ≫ pullback.snd a₀ a₀)
   have hk : IsPullback (yoneda.map t₀) (yoneda.map s₀) a₀ a₀ :=

@@ -76,7 +76,7 @@ private theorem isIso_freeGeneratingSections_ofEpi_inv
     IsIso ((SheafOfModules.free.generatingSections I).ofEpi e.inv).π := by
   rw [SheafOfModules.GeneratingSections.ofEpi_π, SheafOfModules.free.generatingSections_π]
   dsimp [SheafOfModules.free.generatingSections]
-  change IsIso (𝟙 (SheafOfModules.free I) ≫ e.inv)
+  show IsIso (𝟙 (SheafOfModules.free I) ≫ e.inv)
   simpa only [Category.id_comp] using e.isIso_inv
 
 /-- A map of modules conjugated by two isomorphisms stays an isomorphism after pullback to an
@@ -199,14 +199,14 @@ theorem exists_affineOpen_freeMap_isIso_surjective {Z T : Scheme.{u}} (q : Z ⟶
   refine ⟨A, htA, hA, r, β, (q ⁻¹ᵁ A).ι ⁻¹ᵁ W₁', hAsurj, hβ _ ?_⟩
   refine isIso_pullback_map_of_range_le α₀ W₁ hα₀W₁ _ ?_
   rintro _ ⟨w, rfl⟩
-  obtain ⟨v, hv⟩ := w.property
-  have hvz : (q ⁻¹ᵁ A₀).ι (W₁.ι v) = (q ⁻¹ᵁ A₀).ι (Z.homOfLE hle w.val) := by
+  obtain ⟨v, hv⟩ := w.2
+  have hvz : (q ⁻¹ᵁ A₀).ι (W₁.ι v) = (q ⁻¹ᵁ A₀).ι (Z.homOfLE hle w.1) := by
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, hj]
     exact hv
-  have hvj : W₁.ι v = Z.homOfLE hle w.val := (q ⁻¹ᵁ A₀).ι.isOpenEmbedding.injective hvz
-  change (Z.homOfLE hle) w.val ∈ W₁
+  have hvj : W₁.ι v = Z.homOfLE hle w.1 := (q ⁻¹ᵁ A₀).ι.isOpenEmbedding.injective hvz
+  show (Z.homOfLE hle) w.1 ∈ W₁
   rw [← hvj]
-  exact v.property
+  exact v.2
 
 end AlgebraicGeometry
 

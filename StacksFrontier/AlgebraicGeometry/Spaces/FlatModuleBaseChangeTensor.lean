@@ -74,32 +74,32 @@ This is the base-change formula for the geometric stalk of a pullback (Stacks 05
 `AlgebraicGeometry.Space.geometricModuleStalkPullbackIso`) read through the definition of
 condition (2) of Stacks 05VU, so it needs nothing of the square beyond that formula. -/
 theorem isFlatOverAtGeometricPoint_modulePullback_iff_flat_tensor
-    {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y}
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    (x' : GeometricPoint B S hS X'.obj) :
+    {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
+    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.1 X.2)
+    (x' : GeometricPoint B S hS X'.1) :
     letI : Algebra
-        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
-      (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x')).toAlgebra
-    letI : Algebra ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-        ↥(etaleLocalRing B S hS X'.obj x') := (etaleLocalRingMap X'.property g'.hom x').toAlgebra
-    letI : Module ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
-        (TensorProduct ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-          ↥(etaleLocalRing B S hS X'.obj x')
+        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
+      (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x')).toAlgebra
+    letI : Algebra ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+        ↥(etaleLocalRing B S hS X'.1 x') := (etaleLocalRingMap X'.2 g'.hom x').toAlgebra
+    letI : Module ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
+        (TensorProduct ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+          ↥(etaleLocalRing B S hS X'.1 x')
           ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F)) :=
-      Module.compHom _ (etaleLocalRingMap X'.property f'.hom x')
+      Module.compHom _ (etaleLocalRingMap X'.2 f'.hom x')
     (IsFlatOverAtGeometricPoint B S hS f' ((modulePullback B S hS g').obj F) x' ↔
-      Module.Flat ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
-        (TensorProduct ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-          ↥(etaleLocalRing B S hS X'.obj x')
+      Module.Flat ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
+        (TensorProduct ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+          ↥(etaleLocalRing B S hS X'.1 x')
           ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F))) := by
   let : Algebra
-      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
-    (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x')).toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS X'.obj x') := (etaleLocalRingMap X'.property g'.hom x').toAlgebra
-  exact (ModuleCat.flat_iff_of_iso (etaleLocalRingMap X'.property f'.hom x')
+      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
+    (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x')).toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS X'.1 x') := (etaleLocalRingMap X'.2 g'.hom x').toAlgebra
+  exact (ModuleCat.flat_iff_of_iso (etaleLocalRingMap X'.2 f'.hom x')
     (geometricModuleStalkPullbackIso B S hS g' x' F)).trans
       (ModuleCat.flat_extendScalars_obj_iff _ _ _)
 

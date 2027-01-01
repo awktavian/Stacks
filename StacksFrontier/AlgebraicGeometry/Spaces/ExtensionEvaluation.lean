@@ -75,7 +75,7 @@ private def relocalizeCoproductEquiv
     {p : Σ ψ : A.left ⟶ S, F.obj.obj (op (Over.mk ψ)) // p.1 ≫ g = A.hom}
   exact {
     toFun := fun x => ⟨⟨x.1.left, x.2⟩, x.1.w⟩
-    invFun := fun x => ⟨Over.homMk x.val.1 x.property, x.val.2⟩
+    invFun := fun x => ⟨Over.homMk x.1.1 x.2, x.1.2⟩
     left_inv := by
       rintro ⟨φ, s⟩
       congr 1
@@ -157,7 +157,7 @@ theorem isIso_relocalizeOfRestricted
     refine (OverShriek.relocalizeAdjunction g).homEquiv F.obj ShP.obj |>.injective ?_
     rw [(OverShriek.relocalizeAdjunction g).homEquiv_naturality_right,
       (OverShriek.relocalizeAdjunction g).homEquiv_id]
-    change OverShriek.relocalizeToRestricted g
+    show OverShriek.relocalizeToRestricted g
         (OverShriek.relocalizeOfRestricted g β) ≫
           Functor.whiskerLeft (Over.map g).op b.hom = _
     rw [hβ]

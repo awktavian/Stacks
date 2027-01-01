@@ -96,10 +96,6 @@ source. Its filtration index and degree are `AlgebraicGeometry.SheafOfModules.cu
 * [Stacks Project, Tag 0FM4](https://stacks.math.columbia.edu/tag/0FM4)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
@@ -111,7 +107,7 @@ namespace AlgebraicGeometry.SheafOfModules
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] Stacks.DerivedIndexing.commShiftRightDerivedFunctorPlus
-attribute [local instance] abelianModules
+attribute [local instance] abelianModules hasSheafifyOpens wEqualsLocallyBijectiveOpens
 
 variable {X : RingedSpace.{u, u}} {A : TopCat.Sheaf CommRingCat.{u} X.carrier} {φ : A ⟶ X.sheaf}
   (B : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras
@@ -265,7 +261,7 @@ theorem filteredChernProduct_eq (k : ℕ)
   induction k generalizing L with
   | zero => rfl
   | succ k ih =>
-    change hodgeFiltrationCup B D 1 (cupLength k) 2 (cupDegree k) _
+    show hodgeFiltrationCup B D 1 (cupLength k) 2 (cupDegree k) _
         (filteredChernProduct B D k (fun i => L (i + 1))) = _
     rw [ih]
     rfl
@@ -280,7 +276,7 @@ theorem deRhamChernProduct_eq (k : ℕ)
   induction k generalizing L with
   | zero => rfl
   | succ k ih =>
-    change deRhamCup B D 2 (cupDegree k) _ (deRhamChernProduct B D k (fun i => L (i + 1))) = _
+    show deRhamCup B D 2 (cupDegree k) _ (deRhamChernProduct B D k (fun i => L (i + 1))) = _
     rw [ih]
     rfl
 
@@ -294,7 +290,7 @@ theorem hodgeChernProduct_eq (k : ℕ)
   induction k generalizing L with
   | zero => rfl
   | succ k ih =>
-    change gradedPieceCup B D 1 (k + 1) 1 (cupLength k) rfl (cast_eq_cupLength k) 2 (cupDegree k) _
+    show gradedPieceCup B D 1 (k + 1) 1 (cupLength k) rfl (cast_eq_cupLength k) 2 (cupDegree k) _
         (hodgeChernProduct B D k (fun i => L (i + 1))) = _
     rw [ih]
     rfl

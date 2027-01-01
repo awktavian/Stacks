@@ -158,10 +158,10 @@ lemma envelopePairMap_algebraMap (D : DividedPowerEnvelope A f J hJ)
     (D' : DividedPowerEnvelope A' f' J' hJ')
     (a : DividedPowers.DPMorphism A.dividedPowers A'.dividedPowers)
     (g : B →+* B') (hgJ : J.map g ≤ J') (hga : g.comp f = f'.comp a.toRingHom) (x : B) :
-    (envelopePairMap D D' a g hgJ hga).val.toRingHom (D.algebraMap.toRingHom x) =
+    (envelopePairMap D D' a g hgJ hga).1.toRingHom (D.algebraMap.toRingHom x) =
       D'.algebraMap.toRingHom (g x) := by
   have hcomp : IdealPair.Hom.comp
-      (IdealPair.Hom.ofDPMorphism (envelopePairMap D D' a g hgJ hga).val) D.algebraMap =
+      (IdealPair.Hom.ofDPMorphism (envelopePairMap D D' a g hgJ hga).1) D.algebraMap =
       IdealPair.Hom.comp D'.algebraMap (IdealPair.Hom.ofRingHom g hgJ) :=
     (D.homEquiv_apply D'.object (D'.structureMap.comp a)
       (envelopePairMap D D' a g hgJ hga)).symm.trans
@@ -174,10 +174,10 @@ lemma envelopePairMap_structureMap (D : DividedPowerEnvelope A f J hJ)
     (D' : DividedPowerEnvelope A' f' J' hJ')
     (a : DividedPowers.DPMorphism A.dividedPowers A'.dividedPowers)
     (g : B →+* B') (hgJ : J.map g ≤ J') (hga : g.comp f = f'.comp a.toRingHom) (z : A) :
-    (envelopePairMap D D' a g hgJ hga).val.toRingHom (D.structureMap.toRingHom z) =
+    (envelopePairMap D D' a g hgJ hga).1.toRingHom (D.structureMap.toRingHom z) =
       D'.structureMap.toRingHom (a.toRingHom z) :=
   DFunLike.congr_fun (congrArg DividedPowers.DPMorphism.toRingHom
-    (envelopePairMap D D' a g hgJ hga).property) z
+    (envelopePairMap D D' a g hgJ hga).2) z
 
 /-- **The induced morphism of envelopes is the only one with its two restrictions.**  This is
 `Crystalline.envelopeHom_ext` in the form every use below takes: a divided power morphism of
@@ -190,9 +190,9 @@ lemma eq_envelopePairMap (D : DividedPowerEnvelope A f J hJ)
     (θ : DividedPowers.DPMorphism D.object.dividedPowers D'.object.dividedPowers)
     (hθa : θ.comp D.structureMap = D'.structureMap.comp a)
     (hθ : ∀ x : B, θ.toRingHom (D.algebraMap.toRingHom x) = D'.algebraMap.toRingHom (g x)) :
-    θ = (envelopePairMap D D' a g hgJ hga).val := by
+    θ = (envelopePairMap D D' a g hgJ hga).1 := by
   refine envelopeHom_ext D D'.object _ _ ?_ ?_
-  · rw [hθa, (envelopePairMap D D' a g hgJ hga).property]
+  · rw [hθa, (envelopePairMap D D' a g hgJ hga).2]
   · exact RingHom.ext fun x => (hθ x).trans (envelopePairMap_algebraMap D D' a g hgJ hga x).symm
 
 /-- **The morphism of envelopes induced by the identity is the identity.** -/
@@ -201,7 +201,7 @@ lemma envelopePairMap_id (D : DividedPowerEnvelope A f J hJ)
     (hga : (RingHom.id B).comp f =
       f.comp (DividedPowers.DPMorphism.id A.dividedPowers).toRingHom) :
     (envelopePairMap D D (DividedPowers.DPMorphism.id A.dividedPowers) (RingHom.id B)
-        hgJ hga).val = DividedPowers.DPMorphism.id D.object.dividedPowers :=
+        hgJ hga).1 = DividedPowers.DPMorphism.id D.object.dividedPowers :=
   (eq_envelopePairMap D D (DividedPowers.DPMorphism.id A.dividedPowers) (RingHom.id B) hgJ hga
     (DividedPowers.DPMorphism.id D.object.dividedPowers)
     (dpMorphism_comp_id _) fun _ => rfl).symm
@@ -217,26 +217,26 @@ lemma envelopePairMap_comp (D : DividedPowerEnvelope A f J hJ)
     (g' : B' →+* B'') (hgJ' : J'.map g' ≤ J'') (hga' : g'.comp f' = f''.comp a'.toRingHom)
     (hgJc : J.map (g'.comp g) ≤ J'')
     (hgac : (g'.comp g).comp f = f''.comp (a'.comp a).toRingHom) :
-    (envelopePairMap D D'' (a'.comp a) (g'.comp g) hgJc hgac).val =
-      (envelopePairMap D' D'' a' g' hgJ' hga').val.comp
-        (envelopePairMap D D' a g hgJ hga).val := by
+    (envelopePairMap D D'' (a'.comp a) (g'.comp g) hgJc hgac).1 =
+      (envelopePairMap D' D'' a' g' hgJ' hga').1.comp
+        (envelopePairMap D D' a g hgJ hga).1 := by
   refine envelopeHom_ext D D''.object _ _ ?_ ?_
   · apply DividedPowers.DPMorphism.ext
     funext z
-    change (envelopePairMap D D'' (a'.comp a) (g'.comp g) hgJc hgac).val.toRingHom
+    show (envelopePairMap D D'' (a'.comp a) (g'.comp g) hgJc hgac).1.toRingHom
         (D.structureMap.toRingHom z) =
-      (envelopePairMap D' D'' a' g' hgJ' hga').val.toRingHom
-        ((envelopePairMap D D' a g hgJ hga).val.toRingHom (D.structureMap.toRingHom z))
+      (envelopePairMap D' D'' a' g' hgJ' hga').1.toRingHom
+        ((envelopePairMap D D' a g hgJ hga).1.toRingHom (D.structureMap.toRingHom z))
     rw [envelopePairMap_structureMap D D'' (a'.comp a) (g'.comp g) hgJc hgac z,
       envelopePairMap_structureMap D D' a g hgJ hga z,
       envelopePairMap_structureMap D' D'' a' g' hgJ' hga' (a.toRingHom z)]
     rfl
   · apply RingHom.ext
     intro x
-    change (envelopePairMap D D'' (a'.comp a) (g'.comp g) hgJc hgac).val.toRingHom
+    show (envelopePairMap D D'' (a'.comp a) (g'.comp g) hgJc hgac).1.toRingHom
         (D.algebraMap.toRingHom x) =
-      (envelopePairMap D' D'' a' g' hgJ' hga').val.toRingHom
-        ((envelopePairMap D D' a g hgJ hga).val.toRingHom (D.algebraMap.toRingHom x))
+      (envelopePairMap D' D'' a' g' hgJ' hga').1.toRingHom
+        ((envelopePairMap D D' a g hgJ hga).1.toRingHom (D.algebraMap.toRingHom x))
     rw [envelopePairMap_algebraMap D D'' (a'.comp a) (g'.comp g) hgJc hgac x,
       envelopePairMap_algebraMap D D' a g hgJ hga x,
       envelopePairMap_algebraMap D' D'' a' g' hgJ' hga' (g x)]
@@ -263,8 +263,8 @@ noncomputable def envelopeIdealMap (D₀ : DividedPowerEnvelope A f₀ J₀ hJ�
     (hgf : g.comp f₀ = f₁) :
     {q : DividedPowers.DPMorphism D₀.object.dividedPowers D₁.object.dividedPowers //
       q.comp D₀.structureMap = D₁.structureMap} :=
-  ⟨(envelopePairMap D₀ D₁ (DividedPowers.DPMorphism.id A.dividedPowers) g hgJ hgf).val, by
-    rw [(envelopePairMap D₀ D₁ (DividedPowers.DPMorphism.id A.dividedPowers) g hgJ hgf).property]
+  ⟨(envelopePairMap D₀ D₁ (DividedPowers.DPMorphism.id A.dividedPowers) g hgJ hgf).1, by
+    rw [(envelopePairMap D₀ D₁ (DividedPowers.DPMorphism.id A.dividedPowers) g hgJ hgf).2]
     apply DividedPowers.DPMorphism.ext
     funext z
     rfl⟩
@@ -273,7 +273,7 @@ noncomputable def envelopeIdealMap (D₀ : DividedPowerEnvelope A f₀ J₀ hJ�
 lemma envelopeIdealMap_algebraMap (D₀ : DividedPowerEnvelope A f₀ J₀ hJ₀)
     (D₁ : DividedPowerEnvelope A f₁ J₁ hJ₁) (g : B₀ →+* B₁) (hgJ : J₀.map g ≤ J₁)
     (hgf : g.comp f₀ = f₁) (x : B₀) :
-    (envelopeIdealMap D₀ D₁ g hgJ hgf).val.toRingHom (D₀.algebraMap.toRingHom x) =
+    (envelopeIdealMap D₀ D₁ g hgJ hgf).1.toRingHom (D₀.algebraMap.toRingHom x) =
       D₁.algebraMap.toRingHom (g x) :=
   envelopePairMap_algebraMap D₀ D₁ (DividedPowers.DPMorphism.id A.dividedPowers) g hgJ hgf x
 
@@ -281,10 +281,10 @@ lemma envelopeIdealMap_algebraMap (D₀ : DividedPowerEnvelope A f₀ J₀ hJ₀
 lemma envelopeIdealMap_structureMap (D₀ : DividedPowerEnvelope A f₀ J₀ hJ₀)
     (D₁ : DividedPowerEnvelope A f₁ J₁ hJ₁) (g : B₀ →+* B₁) (hgJ : J₀.map g ≤ J₁)
     (hgf : g.comp f₀ = f₁) (z : A) :
-    (envelopeIdealMap D₀ D₁ g hgJ hgf).val.toRingHom (D₀.structureMap.toRingHom z) =
+    (envelopeIdealMap D₀ D₁ g hgJ hgf).1.toRingHom (D₀.structureMap.toRingHom z) =
       D₁.structureMap.toRingHom z :=
   DFunLike.congr_fun (congrArg DividedPowers.DPMorphism.toRingHom
-    (envelopeIdealMap D₀ D₁ g hgJ hgf).property) z
+    (envelopeIdealMap D₀ D₁ g hgJ hgf).2) z
 
 /-- **The transition morphism over a fixed base is the only one with its two restrictions.**
 This is what makes the transitions `D_{α ∘ φ} → D_α` of [Stacks, Tag 07MM] *strictly* functorial:
@@ -296,7 +296,7 @@ lemma eq_envelopeIdealMap (D₀ : DividedPowerEnvelope A f₀ J₀ hJ₀)
     (θ : DividedPowers.DPMorphism D₀.object.dividedPowers D₁.object.dividedPowers)
     (hθa : θ.comp D₀.structureMap = D₁.structureMap)
     (hθ : ∀ x : B₀, θ.toRingHom (D₀.algebraMap.toRingHom x) = D₁.algebraMap.toRingHom (g x)) :
-    θ = (envelopeIdealMap D₀ D₁ g hgJ hgf).val :=
+    θ = (envelopeIdealMap D₀ D₁ g hgJ hgf).1 :=
   eq_envelopePairMap D₀ D₁ (DividedPowers.DPMorphism.id A.dividedPowers) g hgJ hgf θ
     (by rw [hθa, dpMorphism_comp_id]) hθ
 
@@ -344,7 +344,7 @@ lemma polynomialEnvelopeMapOver_polynomial (σ : AffineCrystallineSituation.Hom 
     (r : MvPolynomial ι s.A →+* MvPolynomial κ t.A)
     (hrC : ∀ b : s.A, r (MvPolynomial.C b) = MvPolynomial.C (σ.base.toRingHom b))
     (hr : g.toRingHom.comp r = σ.target.comp f.toRingHom) (x : MvPolynomial ι s.A) :
-    (polynomialEnvelopeMapOver σ f g r hrC hr).val
+    (polynomialEnvelopeMapOver σ f g r hrC hr).1
         ((polynomialDividedPowerEnvelope s f).algebraMap.toRingHom x) =
       (polynomialDividedPowerEnvelope t g).algebraMap.toRingHom (r x) :=
   envelopePairMap_algebraMap (polynomialDividedPowerEnvelope s f)
@@ -360,18 +360,18 @@ lemma polynomialEnvelopeMapOver_eq_polynomialEnvelopeMap (s : AffineCrystallineS
       MvPolynomial.C ((AffineCrystallineSituation.Hom.id s).base.toRingHom b))
     (hr' : g.toRingHom.comp r.toRingHom =
       (AffineCrystallineSituation.Hom.id s).target.comp f.toRingHom) :
-    (polynomialEnvelopeMapOver (AffineCrystallineSituation.Hom.id s) f g r.toRingHom hrC hr').val =
-      (polynomialEnvelopeMap s f g r hr).val := by
+    (polynomialEnvelopeMapOver (AffineCrystallineSituation.Hom.id s) f g r.toRingHom hrC hr').1 =
+      (polynomialEnvelopeMap s f g r hr).1 := by
   refine envelopeHom_ext (polynomialDividedPowerEnvelope s f)
     (polynomialDividedPowerEnvelope s g).object _ _ ?_ ?_
   · rw [(polynomialEnvelopeMapOver (AffineCrystallineSituation.Hom.id s) f g r.toRingHom hrC
-      hr').property, (polynomialEnvelopeMap s f g r hr).property]
+      hr').2, (polynomialEnvelopeMap s f g r hr).2]
     exact dpMorphism_comp_id _
   · apply RingHom.ext
     intro x
-    change (polynomialEnvelopeMapOver (AffineCrystallineSituation.Hom.id s) f g r.toRingHom hrC
-          hr').val ((polynomialDividedPowerEnvelope s f).algebraMap.toRingHom x) =
-      (polynomialEnvelopeMap s f g r hr).val
+    show (polynomialEnvelopeMapOver (AffineCrystallineSituation.Hom.id s) f g r.toRingHom hrC
+          hr').1 ((polynomialDividedPowerEnvelope s f).algebraMap.toRingHom x) =
+      (polynomialEnvelopeMap s f g r hr).1
         ((polynomialDividedPowerEnvelope s f).algebraMap.toRingHom x)
     rw [polynomialEnvelopeMapOver_polynomial, polynomialEnvelopeMap_polynomial]
     rfl
@@ -397,7 +397,7 @@ lemma adicCompletionRingMap_id (p : ℕ) :
   intro n
   obtain ⟨a, ha⟩ := Submodule.mkQ_surjective
     (DividedPowers.pAdicIdeal (A := R) p ^ n • (⊤ : Submodule R R)) (x.val n)
-  change adicQuotientMap (ringHomₛₗ (RingHom.id R)) (map_pAdicIdeal_le p (RingHom.id R)) n
+  show adicQuotientMap (ringHomₛₗ (RingHom.id R)) (map_pAdicIdeal_le p (RingHom.id R)) n
     (x.val n) = x.val n
   rw [← ha]
   rfl
@@ -413,7 +413,7 @@ lemma adicCompletionRingMap_comp (p : ℕ) (σ : R →+* T) (τ : T →+* U) :
   intro n
   obtain ⟨a, ha⟩ := Submodule.mkQ_surjective
     (DividedPowers.pAdicIdeal (A := R) p ^ n • (⊤ : Submodule R R)) (x.val n)
-  change adicQuotientMap (ringHomₛₗ (τ.comp σ)) (map_pAdicIdeal_le p (τ.comp σ)) n (x.val n) =
+  show adicQuotientMap (ringHomₛₗ (τ.comp σ)) (map_pAdicIdeal_le p (τ.comp σ)) n (x.val n) =
     adicQuotientMap (ringHomₛₗ τ) (map_pAdicIdeal_le p τ) n
       (adicQuotientMap (ringHomₛₗ σ) (map_pAdicIdeal_le p σ) n (x.val n))
   rw [← ha]

@@ -26,8 +26,8 @@ change of `V`. Those four facts are exactly a cocone on the colimit diagram, nat
 
 ## Main definitions
 
-* `AlgebraicGeometry.SmallEtale.TraceCoeff` — the coefficient group `ULift ℤ`, taken in the
-  universe in which this library computes étale cohomology, and
+* `AlgebraicGeometry.SmallEtale.TraceCoeff` — the coefficient group `ULift ℤ` in the universe in
+  which this library computes étale cohomology, and
   `AlgebraicGeometry.SmallEtale.asLocallyConstant` a section of the constant abelian sheaf read
   as a locally constant function.
 * `AlgebraicGeometry.SmallEtale.integralTraceSections` — the group `H_E(Z)` of sections of the
@@ -118,13 +118,13 @@ which instance synthesis cannot decompose.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-universe u v t
+universe u v
 
 namespace AlgebraicGeometry.SmallEtale
 
-/-- The coefficient group of the integral trace map: the integers, lifted to a universe `t`; this
-library takes for `t` the universe `max (u + 1) v` in which it computes étale cohomology. -/
-public abbrev TraceCoeff : Type t := ULift.{t} ℤ
+/-- The coefficient group of the integral trace map: the integers, lifted to the universe in
+which this library computes étale cohomology. -/
+public abbrev TraceCoeff : Type (max (u + 1) v) := ULift.{max (u + 1) v} ℤ
 
 /-! ### Generators of a value identified with a colimit -/
 
@@ -218,7 +218,7 @@ public theorem zeroOpen_locallyConstantSheafAb (W : SmallEtale B S hS)
         (openObjectι_range B S hS W ⟨_, hopen⟩).symm, ?_⟩
       refine (locallyConstantSheafAb_map_eq_zero_iff.{u, v} B S hS A _ a).2 fun y => ?_
       rw [openObjectι_map]
-      exact y.property
+      exact y.2
     have hle : (⟨_, hopen⟩ : ((SmallEtale.toScheme B S hS).obj W).Opens) ≤
         zeroOpen B S hS (locallyConstantSheafAb.{u, v} B S hS A) W a := le_sSup hmem
     exact hle hx
@@ -227,7 +227,7 @@ public theorem zeroOpen_locallyConstantSheafAb (W : SmallEtale B S hS)
 public theorem supportSection_locallyConstantSheafAb (W : SmallEtale B S hS)
     (a : LocallyConstant ((SmallEtale.toScheme B S hS).obj W) A) :
     supportSection B S hS (locallyConstantSheafAb.{u, v} B S hS A) W a = {x | a x ≠ 0} := by
-  change ((zeroOpen B S hS (locallyConstantSheafAb.{u, v} B S hS A) W a :
+  show ((zeroOpen B S hS (locallyConstantSheafAb.{u, v} B S hS A) W a :
       ((SmallEtale.toScheme B S hS).obj W).Opens) :
     Set ((SmallEtale.toScheme B S hS).obj W))ᶜ = {x | a x ≠ 0}
   rw [zeroOpen_locallyConstantSheafAb.{u, v} B S hS A W a]
@@ -246,25 +246,25 @@ supported on a support `E` of `X_V` finite over `V`. -/
 public abbrev integralTraceSections (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V) :=
   supportedSections B X.obj X.property
-    (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)
-    (baseChange B f V) E.val (finiteSupport_isLocallyClosed B f V E)
+    (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})
+    (baseChange B f V) E.1 (finiteSupport_isLocallyClosed B f V E)
 
 /-- A section of the constant sheaf supported on a finite support vanishes off that support. -/
 public theorem mem_preimage_of_supportedSections_apply_ne_zero
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V)
     (a : integralTraceSections.{u, v} B f V E)
     (x : (finiteSupportOpen B f V E).toScheme)
-    (hx : asLocallyConstant.{u, v} B X.obj X.property TraceCoeff
+    (hx : asLocallyConstant.{u, v} B X.obj X.property TraceCoeff.{u, v}
       (finiteSupportOpenObject B f V E) a.val x ≠ 0) :
-    x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.val := by
-  have heq := supportSection_locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff
+    x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.1 := by
+  have heq := supportSection_locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}
     (finiteSupportOpenObject B f V E)
-    (asLocallyConstant.{u, v} B X.obj X.property TraceCoeff
+    (asLocallyConstant.{u, v} B X.obj X.property TraceCoeff.{u, v}
       (finiteSupportOpenObject B f V E) a.val)
   have hsub : supportSection B X.obj X.property
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})
       (finiteSupportOpenObject B f V E) a.val ⊆
-    (finiteSupportOpen B f V E).ι.base ⁻¹' E.val := a.property
+    (finiteSupportOpen B f V E).ι.base ⁻¹' E.1 := a.property
   exact hsub (heq.ge hx)
 
 /-- The integer-valued function on the canonical open of a finite support underlying a section
@@ -272,7 +272,7 @@ of the constant sheaf supported on it. -/
 public def integralTraceSectionFun (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V) (a : integralTraceSections.{u, v} B f V E) :
     (finiteSupportOpen B f V E).toScheme → ℤ :=
-  fun x => (asLocallyConstant.{u, v} B X.obj X.property TraceCoeff
+  fun x => (asLocallyConstant.{u, v} B X.obj X.property TraceCoeff.{u, v}
     (finiteSupportOpenObject B f V E) a.val x).down
 
 /-- The function underlying a supported section of the constant sheaf is the section itself,
@@ -281,7 +281,7 @@ public theorem integralTraceSectionFun_apply (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V) (a : integralTraceSections.{u, v} B f V E)
     (x : (finiteSupportOpen B f V E).toScheme) :
     integralTraceSectionFun.{u, v} B f V E a x =
-      (asLocallyConstant.{u, v} B X.obj X.property TraceCoeff
+      (asLocallyConstant.{u, v} B X.obj X.property TraceCoeff.{u, v}
         (finiteSupportOpenObject B f V E) a.val x).down := rfl
 
 /-- The function of a supported section whose underlying section restricts along a morphism of
@@ -291,7 +291,7 @@ private theorem integralTraceSectionFun_comp_of_val_eq {V V' : SmallEtale B Y.ob
     (a : integralTraceSections.{u, v} B f V E) (a' : integralTraceSections.{u, v} B f V' E')
     (m : finiteSupportOpenObject B f V' E' ⟶ finiteSupportOpenObject B f V E)
     (h : a'.val = (locallyConstantSheafAb.{u, v} B X.obj X.property
-      TraceCoeff).obj.map m.op a.val) (z : (finiteSupportOpen B f V' E').toScheme) :
+      TraceCoeff.{u, v}).obj.map m.op a.val) (z : (finiteSupportOpen B f V' E').toScheme) :
     integralTraceSectionFun.{u, v} B f V' E' a' z =
       integralTraceSectionFun.{u, v} B f V E a
         (((SmallEtale.toScheme B X.obj X.property).map m).base z) := by
@@ -302,7 +302,7 @@ private theorem integralTraceSectionFun_comp_of_val_eq {V V' : SmallEtale B Y.ob
 public theorem isLocallyConstant_integralTraceSectionFun (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V) (a : integralTraceSections.{u, v} B f V E) :
     IsLocallyConstant (integralTraceSectionFun.{u, v} B f V E a) :=
-  (asLocallyConstant.{u, v} B X.obj X.property TraceCoeff
+  (asLocallyConstant.{u, v} B X.obj X.property TraceCoeff.{u, v}
     (finiteSupportOpenObject B f V E) a.val).isLocallyConstant.comp ULift.down
 
 /-- The function underlying a supported section of the constant sheaf vanishes off the
@@ -311,7 +311,7 @@ public theorem integralTraceSectionFun_support (V : SmallEtale B Y.obj Y.propert
     (E : FiniteSupport B f V) (a : integralTraceSections.{u, v} B f V E)
     (x : (finiteSupportOpen B f V E).toScheme)
     (hx : integralTraceSectionFun.{u, v} B f V E a x ≠ 0) :
-    x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.val := by
+    x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.1 := by
   refine mem_preimage_of_supportedSections_apply_ne_zero.{u, v} B f V E a x fun h0 => hx ?_
   rw [integralTraceSectionFun_apply.{u, v} B f V E a x]
   exact congrArg ULift.down h0
@@ -348,7 +348,7 @@ locally constant function on the étale test object. This is the value of the tr
 colimit generator of Stacks 0F6M. -/
 public def integralTraceGenerator (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V) (a : integralTraceSections.{u, v} B f V E) :
-    LocallyConstant (B.inclusion.obj V.obj.left) TraceCoeff.{max (u + 1) v} where
+    LocallyConstant (B.inclusion.obj V.obj.left) TraceCoeff.{u, v} where
   toFun y := ULift.up (fibreIntegral (finiteSupportChartToSource B f V E)
     (finiteSupportChartProj B f V E) w
     (isLocallyConstant_integralTraceSectionFun.{u, v} B f V E a) y)
@@ -394,7 +394,7 @@ integral: the leg of the cocone defining the trace map at that support. -/
 public def integralTraceStageHom (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V) :
     AddCommGrpCat.of (integralTraceSections.{u, v} B f V E) ⟶
-      (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff).obj (op V) :=
+      (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff.{u, v}).obj (op V) :=
   AddCommGrpCat.ofHom (AddMonoidHom.mk' (integralTraceGenerator.{u, v} B f hw V E)
     (integralTraceGenerator_add.{u, v} B f hw V E))
 
@@ -419,9 +419,9 @@ shrinks the canonical open it is computed on, and the section vanishes off the s
 which lies in both opens; so the weighted fibre sum computing the integral does not change. -/
 public theorem fibreIntegral_shrink (V : SmallEtale B Y.obj Y.property)
     (E E' : FiniteSupport B f V)
-    (hle : finiteSupportOpen B f V E' ≤ finiteSupportOpen B f V E) (hEE' : E.val ⊆ E'.val)
+    (hle : finiteSupportOpen B f V E' ≤ finiteSupportOpen B f V E) (hEE' : E.1 ⊆ E'.1)
     {s : (finiteSupportOpen B f V E).toScheme → ℤ} (hs : IsLocallyConstant s)
-    (hsupp : ∀ x, s x ≠ 0 → x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.val)
+    (hsupp : ∀ x, s x ≠ 0 → x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.1)
     {s' : (finiteSupportOpen B f V E').toScheme → ℤ} (hs' : IsLocallyConstant s')
     (hss' : ∀ y, s' y = s ((Scheme.homOfLE _ hle).base y)) :
     fibreIntegral (finiteSupportChartToSource B f V E')
@@ -443,11 +443,11 @@ public theorem fibreIntegral_shrink (V : SmallEtale B Y.obj Y.property)
     intro y
     rw [← hsrccomp]
     rfl
-  have hsupp' : ∀ y, s' y ≠ 0 → y ∈ (finiteSupportOpen B f V E').ι.base ⁻¹' E'.val := by
+  have hsupp' : ∀ y, s' y ≠ 0 → y ∈ (finiteSupportOpen B f V E').ι.base ⁻¹' E'.1 := by
     intro y hy
     have hy' : s ((Scheme.homOfLE _ hle).base y) ≠ 0 := by
       rwa [← hss' y]
-    change (finiteSupportOpen B f V E').ι.base y ∈ E'.val
+    show (finiteSupportOpen B f V E').ι.base y ∈ E'.1
     rw [← hpt y]
     exact hEE' (hsupp _ hy')
   have hrange : ∀ x : (finiteSupportOpen B f V E).toScheme,
@@ -458,7 +458,7 @@ public theorem fibreIntegral_shrink (V : SmallEtale B Y.obj Y.property)
     have hmem : (finiteSupportOpen B f V E).ι.base x ∈
         (finiteSupportOpen B f V E' :
           Set ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V))) :=
-      subset_supportOpen B X.obj X.property (baseChange B f V) E'.val
+      subset_supportOpen B X.obj X.property (baseChange B f V) E'.1
         (finiteSupport_isLocallyClosed B f V E') (hEE' (hsupp x hs0))
     exact ⟨⟨_, hmem⟩, Subtype.ext (Scheme.homOfLE_apply hle _)⟩
   have hshrink := separableDegreeWeightedFiberSum_comp_isOpenImmersion_of_support_subset
@@ -482,20 +482,20 @@ public theorem integralTraceSectionFun_diagramMap (V : SmallEtale B Y.obj Y.prop
     (z : (finiteSupportOpen B f V E').toScheme) :
     integralTraceSectionFun.{u, v} B f V E'
         (((finiteSupportDiagram B f
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V).map h).hom a)
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V).map h).hom a)
         z =
       integralTraceSectionFun.{u, v} B f V E a
-        ((Scheme.homOfLE _ (supportOpen_antitone B X.obj X.property (baseChange B f V) E.val E'.val
+        ((Scheme.homOfLE _ (supportOpen_antitone B X.obj X.property (baseChange B f V) E.1 E'.1
           (finiteSupport_isLocallyClosed B f V E) (finiteSupport_isLocallyClosed B f V E')
           (leOfHom h) (finiteSupport_closedWithin B f V E E' (leOfHom h)))).base z) := by
   have := integralTraceSectionFun_comp_of_val_eq.{u, v} B f a _
     (openObjectHomOfLE B X.obj X.property (baseChange B f V)
-      (supportOpen_antitone B X.obj X.property (baseChange B f V) E.val E'.val
+      (supportOpen_antitone B X.obj X.property (baseChange B f V) E.1 E'.1
         (finiteSupport_isLocallyClosed B f V E) (finiteSupport_isLocallyClosed B f V E')
         (leOfHom h) (finiteSupport_closedWithin B f V E E' (leOfHom h))))
     (supportedSectionsMap_apply B X.obj X.property
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)
-      (baseChange B f V) E.val E'.val (finiteSupport_isLocallyClosed B f V E)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})
+      (baseChange B f V) E.1 E'.1 (finiteSupport_isLocallyClosed B f V E)
       (finiteSupport_isLocallyClosed B f V E') (leOfHom h)
       (finiteSupport_closedWithin B f V E E' (leOfHom h)) a) z
   rwa [openObjectHomOfLE_map] at this
@@ -505,14 +505,14 @@ support is enlarged. -/
 public theorem integralTraceStageHom_compatible (V : SmallEtale B Y.obj Y.property)
     {E E' : FiniteSupport B f V} (h : E ⟶ E') :
     (finiteSupportDiagram B f
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V).map h ≫
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V).map h ≫
         integralTraceStageHom.{u, v} B f hw V E' =
       integralTraceStageHom.{u, v} B f hw V E := by
   apply AddCommGrpCat.hom_ext
   ext a
   refine LocallyConstant.ext fun y => ?_
   have key := fibreIntegral_shrink (w := w) B f V E E'
-    (supportOpen_antitone B X.obj X.property (baseChange B f V) E.val E'.val
+    (supportOpen_antitone B X.obj X.property (baseChange B f V) E.1 E'.1
       (finiteSupport_isLocallyClosed B f V E) (finiteSupport_isLocallyClosed B f V E')
       (leOfHom h) (finiteSupport_closedWithin B f V E E' (leOfHom h)))
     (leOfHom h) (isLocallyConstant_integralTraceSectionFun.{u, v} B f V E a)
@@ -525,8 +525,8 @@ public theorem integralTraceStageHom_compatible (V : SmallEtale B Y.obj Y.proper
 integral out of that stage. -/
 public def integralTraceCocone (V : SmallEtale B Y.obj Y.property) :
     Cocone (finiteSupportDiagram B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V) where
-  pt := (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff).obj (op V)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V) where
+  pt := (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff.{u, v}).obj (op V)
   ι :=
     { app := fun E => integralTraceStageHom.{u, v} B f hw V E
       naturality := by
@@ -579,8 +579,8 @@ open.** The base change morphism is étale, hence open, so it commutes with clos
 images, and the canonical open is the complement of `closure E \ E`. -/
 public theorem finiteSupportOpen_preimage_eq {V V' : SmallEtale B Y.obj Y.property} (g : V' ⟶ V)
     (E : FiniteSupport B f V) (E' : FiniteSupport B f V')
-    (hE' : E'.val = ((SmallEtale.toScheme B X.obj X.property).map
-      ((smallEtaleBaseChange B f).map g)).base ⁻¹' E.val) :
+    (hE' : E'.1 = ((SmallEtale.toScheme B X.obj X.property).map
+      ((smallEtaleBaseChange B f).map g)).base ⁻¹' E.1) :
     ((finiteSupportOpen B f V' E' :
         ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V')).Opens) :
       Set ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V'))) =
@@ -592,13 +592,13 @@ public theorem finiteSupportOpen_preimage_eq {V V' : SmallEtale B Y.obj Y.proper
       ((smallEtaleBaseChange B f).map g)).base :=
     ((SmallEtale.toScheme B X.obj X.property).map
       ((smallEtaleBaseChange B f).map g)).isOpenMap
-  change (closure E'.val \ E'.val)ᶜ =
+  show (closure E'.1 \ E'.1)ᶜ =
     ((SmallEtale.toScheme B X.obj X.property).map
-      ((smallEtaleBaseChange B f).map g)).base ⁻¹' (closure E.val \ E.val)ᶜ
-  rw [hE', Set.preimage_compl, Set.preimage_sdiff,
+      ((smallEtaleBaseChange B f).map g)).base ⁻¹' (closure E.1 \ E.1)ᶜ
+  rw [hE', Set.preimage_compl, Set.preimage_diff,
     hopen.preimage_closure_eq_closure_preimage
       ((SmallEtale.toScheme B X.obj X.property).map
-        ((smallEtaleBaseChange B f).map g)).continuous E.val]
+        ((smallEtaleBaseChange B f).map g)).continuous E.1]
 
 end BaseChange
 
@@ -619,9 +619,9 @@ public theorem integralTraceGenerator_baseChange {V V' : SmallEtale B Y.obj Y.pr
     (y : B.inclusion.obj V'.obj.left) :
     integralTraceGenerator.{u, v} B f hw V'
         (finiteSupportBaseChange B f
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).support
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).support
         ((finiteSupportBaseChange B f
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).sectionsMap
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).sectionsMap
           a) y =
       integralTraceGenerator.{u, v} B f hw V E a
         (((SmallEtale.toScheme B Y.obj Y.property).map g).base y) := by
@@ -631,42 +631,42 @@ public theorem integralTraceGenerator_baseChange {V V' : SmallEtale B Y.obj Y.pr
   have hsq := isPullback_of_opens_preimage (isPullback_baseChangeChartProj_map B f g)
     (finiteSupportOpen B f V E)
     (finiteSupportOpen B f V' (finiteSupportBaseChange B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).support)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).support)
     (finiteSupportOpen_preimage_eq B f g E _ (finiteSupportBaseChange B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).support_eq)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).support_eq)
     ((SmallEtale.toScheme B X.obj X.property).map (finiteSupportBaseChange B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).openMap)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).openMap)
     (finiteSupportBaseChange B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).openMap_commutes
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).openMap_commutes
   have hsrccomp : (SmallEtale.toScheme B X.obj X.property).map (finiteSupportBaseChange B f
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).openMap ≫
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).openMap ≫
       finiteSupportChartToSource B f V E =
       finiteSupportChartToSource B f V' (finiteSupportBaseChange B f
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).support := by
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).support := by
     exact ((reassoc_of% (finiteSupportBaseChange B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).openMap_commutes)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).openMap_commutes)
         (baseChangeChartToSource B f V)).trans
       (congrArg (_ ≫ ·) (baseChangeChartToSource_comp B f g))
   have hsec : ∀ z, integralTraceSectionFun.{u, v} B f V'
       (finiteSupportBaseChange B f
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).support
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).support
       ((finiteSupportBaseChange B f
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).sectionsMap a)
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).sectionsMap a)
       z =
     (integralTraceSectionFun.{u, v} B f V E a ∘
       ⇑((SmallEtale.toScheme B X.obj X.property).map (finiteSupportBaseChange B f
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})
           g E).openMap)) z :=
     integralTraceSectionFun_comp_of_val_eq.{u, v} B f a _ _
       ((finiteSupportBaseChange B f
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).sectionsMap_apply
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).sectionsMap_apply
         a)
   have hs2 : IsLocallyConstant (integralTraceSectionFun.{u, v} B f V E a ∘
       ⇑((SmallEtale.toScheme B X.obj X.property).map (finiteSupportBaseChange B f
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).openMap)) :=
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).openMap)) :=
     (isLocallyConstant_integralTraceSectionFun.{u, v} B f V E a).comp_continuous
       ((SmallEtale.toScheme B X.obj X.property).map (finiteSupportBaseChange B f
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})
           g E).openMap).continuous
   have key := fibreIntegral_comp_of_isPullback (h := finiteSupportChartToSource B f V E) hsq w
     (isLocallyConstant_integralTraceSectionFun.{u, v} B f V E a) hs2 i hZ
@@ -674,27 +674,27 @@ public theorem integralTraceGenerator_baseChange {V V' : SmallEtale B Y.obj Y.pr
   rw [hsrccomp] at key
   have hfin := fibreIntegral_congr_section
     (finiteSupportChartToSource B f V' (finiteSupportBaseChange B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).support)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).support)
     (finiteSupportChartProj B f V' (finiteSupportBaseChange B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).support)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).support)
     w (isLocallyConstant_integralTraceSectionFun.{u, v} B f V'
       (finiteSupportBaseChange B f
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).support
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).support
       ((finiteSupportBaseChange B f
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).sectionsMap a))
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).sectionsMap a))
     hs2 (funext hsec)
   exact congrArg ULift.up ((congrFun hfin y).trans (congrFun key.symm y))
 
 /-- The value of the trace map of presheaves over one étale test object: the map out of the
 colimit of Stacks 0F6M induced by the fibre integral on each stage. -/
 public def integralTracePresheafApp (V : SmallEtale B Y.obj Y.property) :
-    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)).obj (op V) ⟶
-      (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff).obj (op V) :=
+    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})).obj (op V) ⟶
+      (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff.{u, v}).obj (op V) :=
   eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-      (fun _ => inferInstance)).property.obj_eq _ V) ≫
+      (fun _ => inferInstance)).2.obj_eq _ V) ≫
     colimit.desc (finiteSupportDiagram B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V)
       (integralTraceCocone.{u, v} B f hw V)
 
 /-- The value of the trace map over one test object, spelled out as the identification of the
@@ -702,23 +702,23 @@ value of `f_{p!}Z` with the colimit followed by the map out of the colimit. -/
 public theorem integralTracePresheafApp_eq (V : SmallEtale B Y.obj Y.property) :
     integralTracePresheafApp.{u, v} B f hw V =
       eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-          (fun _ => inferInstance)).property.obj_eq _ V) ≫
+          (fun _ => inferInstance)).2.obj_eq _ V) ≫
         colimit.desc (finiteSupportDiagram B f
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V)
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V)
           (integralTraceCocone.{u, v} B f hw V) := rfl
 
 /-- **The value of the trace map over one test object on a colimit generator.** -/
 public theorem integralTracePresheafApp_ι (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V) :
     colimit.ι (finiteSupportDiagram B f
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V) E ≫
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V) E ≫
         eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-          (fun _ => inferInstance)).property.obj_eq _ V).symm ≫
+          (fun _ => inferInstance)).2.obj_eq _ V).symm ≫
         integralTracePresheafApp.{u, v} B f hw V =
       integralTraceStageHom.{u, v} B f hw V E :=
   colimit_ι_eqToHom_desc (finiteSupportDiagram B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V)
-    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).property.obj_eq _ V)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V)
+    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).2.obj_eq _ V)
     (integralTraceCocone.{u, v} B f hw V) E
 
 /-- **The fibre integral commutes with base change of the test object on a colimit generator.**
@@ -726,11 +726,11 @@ This is the content of the naturality of the trace map, with the colimit bookkee
 public theorem integralTraceStageHom_baseChange {V V' : SmallEtale B Y.obj Y.property}
     (g : V' ⟶ V) (E : FiniteSupport B f V) :
     AddCommGrpCat.ofHom (finiteSupportBaseChange B f
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).sectionsMap ≫
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).sectionsMap ≫
         integralTraceStageHom.{u, v} B f hw V' (finiteSupportBaseChange B f
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).support =
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).support =
       integralTraceStageHom.{u, v} B f hw V E ≫
-        (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff).map
+        (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff.{u, v}).map
           g.op := by
   apply AddCommGrpCat.hom_ext
   ext a
@@ -741,50 +741,49 @@ are the fibre integral of the restricted section, and those agree by the base-ch
 of the fibre integral. -/
 public theorem integralTracePresheafApp_naturality {V V' : SmallEtale B Y.obj Y.property}
     (g : V' ⟶ V) :
-    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)).map g.op ≫
+    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})).map g.op ≫
         integralTracePresheafApp.{u, v} B f hw V' =
       integralTracePresheafApp.{u, v} B f hw V ≫
-        (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff).map
+        (locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff.{u, v}).map
           g.op := by
   apply (cancel_epi (eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-    (fun _ => inferInstance)).property.obj_eq
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V).symm)).1
+    (fun _ => inferInstance)).2.obj_eq
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V).symm)).1
   apply colimit.hom_ext
   intro E
   have hleft := colimit_ι_eqToHom_map_desc
     (finiteSupportDiagram B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V)
     (finiteSupportDiagram B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V')
-    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).property.obj_eq _ V)
-    ((finiteSupportPushforward.{u, max (u + 1) v} B f
-      (fun _ => inferInstance)).property.obj_eq _ V')
-    (((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)).map g.op)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V')
+    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).2.obj_eq _ V)
+    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).2.obj_eq _ V')
+    (((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})).map g.op)
     (integralTraceCocone.{u, v} B f hw V') E
     (finiteSupportBaseChange B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).support
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).support
     (AddCommGrpCat.ofHom (finiteSupportBaseChange B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E).sectionsMap)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E).sectionsMap)
     ((finiteSupportPushforward.{u, max (u + 1) v} B f
-      (fun _ => inferInstance)).property.map_restrict
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) g E)
+      (fun _ => inferInstance)).2.map_restrict
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) g E)
   have hright := colimit_ι_eqToHom_desc_comp
     (finiteSupportDiagram B f
-      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V)
-    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).property.obj_eq _ V)
+      (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V)
+    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).2.obj_eq _ V)
     (integralTraceCocone.{u, v} B f hw V) E
-    ((locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff).map g.op)
+    ((locallyConstantMapsAbSmallEtale.{u, v} B Y.obj Y.property TraceCoeff.{u, v}).map g.op)
   exact hleft.trans ((integralTraceStageHom_baseChange.{u, v} B f hw g E).trans hright.symm)
 
 /-- **The morphism of presheaves `f_{p!}Z ⟶ Z` of Stacks 0GKG.** Over an étale test object it is
 the map out of the colimit of Stacks 0F6M induced by the fibre integral on each stage, and
 naturality in the test object is the base-change invariance of the fibre integral. -/
 public def integralTracePresheafMap :
-    (finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) ⟶
-      (locallyConstantSheafAb.{u, v} B Y.obj Y.property TraceCoeff).obj where
+    (finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) ⟶
+      (locallyConstantSheafAb.{u, v} B Y.obj Y.property TraceCoeff.{u, v}).obj where
   app V := integralTracePresheafApp.{u, v} B f hw V.unop
   naturality := by
     rintro ⟨V⟩ ⟨V'⟩ g
@@ -796,9 +795,9 @@ statement about the trace map is proved from this. -/
 public theorem integralTracePresheafMap_ι (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V) :
     colimit.ι (finiteSupportDiagram B f
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) V) E ≫
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) V) E ≫
         eqToHom ((finiteSupportPushforward.{u, max (u + 1) v} B f
-          (fun _ => inferInstance)).property.obj_eq _ V).symm ≫
+          (fun _ => inferInstance)).2.obj_eq _ V).symm ≫
         (integralTracePresheafMap.{u, v} B f hw).app (op V) =
       integralTraceStageHom.{u, v} B f hw V E :=
   integralTracePresheafApp_ι.{u, v} B f hw V E
@@ -808,25 +807,21 @@ finite-support direct image `f_!Z` is the sheafification of `f_{p!}Z` and `Z` is
 morphism of presheaves extends uniquely to a morphism of sheaves. -/
 @[sga "4 IX 5.1" "partial"]
 public def integralTrace :
-    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     (fShriekFunctor.{u, v} B f).obj
-        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff) ⟶
-      locallyConstantSheafAb.{u, v} B Y.obj Y.property TraceCoeff :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+        (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v}) ⟶
+      locallyConstantSheafAb.{u, v} B Y.obj Y.property TraceCoeff.{u, v} :=
   ⟨sheafifyLift (SmallEtale.topology B Y.obj Y.property)
     (integralTracePresheafMap.{u, v} B f hw)
-    (locallyConstantSheafAb.{u, v} B Y.obj Y.property TraceCoeff).property⟩
+    (locallyConstantSheafAb.{u, v} B Y.obj Y.property TraceCoeff.{u, v}).property⟩
 
 /-- The sheafified trace map restricts along the sheafification unit to the morphism of
 presheaves it was built from. -/
 public theorem toSheafify_integralTrace :
-    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     toSheafify (SmallEtale.topology B Y.obj Y.property)
-        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
-          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff)) ≫
-        (integralTrace.{u, v} B f hw).hom =
+        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj
+          (locallyConstantSheafAb.{u, v} B X.obj X.property TraceCoeff.{u, v})) ≫
+        (integralTrace.{u, v} B f hw).1 =
       integralTracePresheafMap.{u, v} B f hw :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   toSheafify_sheafifyLift _ _ _
 
 end Presheaf

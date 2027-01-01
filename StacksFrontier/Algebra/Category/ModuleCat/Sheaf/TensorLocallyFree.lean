@@ -78,16 +78,6 @@ objectwise from identities. Comparing the two directly instead, by definitional 
 the nested functors, is possible but costs about twenty times the default heartbeat budget;
 going through the monoidal structure makes the comparison immediate.
 
-The tensor product sheaf is computed with `Stacks.SheafOfModules.Tensor.sheafification`, an
-`irreducible_def`, so it is not definitionally Mathlib's `PresheafOfModules.sheafification` and
-`sheafificationUnit` does not land in it. `tensor_over_congr` uses the unit of that sheafification
-instead, `tensorSheafificationUnit`, whose local bijectivity comes from that of Mathlib's unit
-through the isomorphism `Adjunction.leftAdjointUniq` between the two sheafifications. Restriction
-to a slice carries local injectivity and surjectivity along by
-`isLocallyInjective_presheafRestriction_map` and `isLocallySurjective_presheafRestriction_map`,
-which are stated for an arbitrary morphism: checking the same identification in place, for a
-concrete sheafification unit, makes the unifier unfold the sheafified objects.
-
 ## References
 
 * [Stacks Project, Tag 03L6](https://stacks.math.columbia.edu/tag/03L6)
@@ -248,24 +238,6 @@ noncomputable abbrev presheafRestriction
     {C : Type u} [Category.{v} C] (R : Cᵒᵖ ⥤ RingCat.{w}) (U : C) :=
   PresheafOfModules.pushforward.{w} (F := Over.forget U) (𝟙 ((Over.forget U).op ⋙ R))
 
-/-- Restriction of presheaves of modules to a slice preserves local injectivity. -/
-theorem isLocallyInjective_presheafRestriction_map
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    {R : Cᵒᵖ ⥤ RingCat.{w}} (U : C) {A B : PresheafOfModules.{w} R} (x : A ⟶ B)
-    [PresheafOfModules.IsLocallyInjective J x] :
-    PresheafOfModules.IsLocallyInjective (J.over U) ((presheafRestriction R U).map x) :=
-  Presheaf.isLocallyInjective_whisker (J.over U) J (Over.forget U)
-    ((PresheafOfModules.toPresheaf R).map x)
-
-/-- Restriction of presheaves of modules to a slice preserves local surjectivity. -/
-theorem isLocallySurjective_presheafRestriction_map
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    {R : Cᵒᵖ ⥤ RingCat.{w}} (U : C) {A B : PresheafOfModules.{w} R} (x : A ⟶ B)
-    [PresheafOfModules.IsLocallySurjective J x] :
-    PresheafOfModules.IsLocallySurjective (J.over U) ((presheafRestriction R U).map x) :=
-  Presheaf.isLocallySurjective_whisker (J.over U) J (Over.forget U)
-    ((PresheafOfModules.toPresheaf R).map x)
-
 /-- Restriction to a slice site preserves the property of being a coproduct of copies of the
 unit presheaf of modules, since it is computed objectwise. -/
 noncomputable def restriction_isColimit
@@ -318,9 +290,11 @@ theorem freeModel_over_isFree
   have : PresheafOfModules.IsLocallySurjective J η :=
     inferInstanceAs (Presheaf.IsLocallySurjective J (CategoryTheory.toSheafify J P.presheaf))
   have hi : PresheafOfModules.IsLocallyInjective (J.over U) (L.map η) :=
-    isLocallyInjective_presheafRestriction_map U η
+    Presheaf.isLocallyInjective_whisker (J.over U) J (Over.forget U)
+      ((PresheafOfModules.toPresheaf R.obj).map η)
   have hs : PresheafOfModules.IsLocallySurjective (J.over U) (L.map η) :=
-    isLocallySurjective_presheafRestriction_map U η
+    Presheaf.isLocallySurjective_whisker (J.over U) J (Over.forget U)
+      ((PresheafOfModules.toPresheaf R.obj).map η)
   exact ⟨_, ⟨isColimit_of_locallyBijective (hinj := hi) (hsurj := hs)
     (R := R.over U) (M := (freeModel R B).over U)
     (fun b => L.map (Sigma.ι (fun _ : B => PresheafOfModules.unit R.obj) b))
@@ -416,81 +390,10 @@ noncomputable def freeModel_tensorIso
         (O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}) from P)) := inferInstance
   have hT : PreservesColimitsOfShape (Discrete K) (tensorLeft P) :=
     hT0.preservesColimitsOfShape
-  haveI : HasCoproducts.{w} (PresheafOfModules.{w} R.obj) := ⟨fun _ =>
-    PresheafOfModules.hasColimitsOfShape _ _⟩
+  haveI : HasCoproducts.{w} (PresheafOfModules.{w} R.obj) := fun _ =>
+    PresheafOfModules.hasColimitsOfShape _ _
   exact (_root_.PresheafOfModules.sheafificationTensorIso J (𝟙 O.obj)).app (P, Q) ≪≫
     (PresheafOfModules.sheafification (𝟙 R.obj)).mapIso (tensor_coproduct_units (hT := hT) I K)
-
-/-- The unit of `Stacks.SheafOfModules.Tensor.sheafificationAdjunction`, the sheafification in
-which the tensor product sheaf is computed, is locally injective: it is Mathlib's sheafification
-unit followed by the image under the right adjoint of the isomorphism `Adjunction.leftAdjointUniq`
-between the two sheafifications. -/
-theorem isLocallyInjective_sheafificationAdjunction_unit_app
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-    (O : Sheaf J CommRingCat.{w})
-    (P : PresheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O).obj) :
-    PresheafOfModules.IsLocallyInjective J
-      ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction O).unit.app P) := by
-  rw [← Adjunction.unit_leftAdjointUniq_hom_app
-      (PresheafOfModules.sheafificationAdjunction
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj))
-      (Stacks.SheafOfModules.Tensor.sheafificationAdjunction O) P,
-    PresheafOfModules.IsLocallyInjective, Functor.map_comp]
-  infer_instance
-
-/-- The unit of `Stacks.SheafOfModules.Tensor.sheafificationAdjunction`, the sheafification in
-which the tensor product sheaf is computed, is locally surjective: it is Mathlib's sheafification
-unit followed by the image under the right adjoint of the isomorphism `Adjunction.leftAdjointUniq`
-between the two sheafifications. -/
-theorem isLocallySurjective_sheafificationAdjunction_unit_app
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-    (O : Sheaf J CommRingCat.{w})
-    (P : PresheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O).obj) :
-    PresheafOfModules.IsLocallySurjective J
-      ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction O).unit.app P) := by
-  rw [← Adjunction.unit_leftAdjointUniq_hom_app
-      (PresheafOfModules.sheafificationAdjunction
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj))
-      (Stacks.SheafOfModules.Tensor.sheafificationAdjunction O) P,
-    PresheafOfModules.IsLocallySurjective, Functor.map_comp]
-  infer_instance
-
-/-- The unit of the sheafification `Stacks.SheafOfModules.Tensor.sheafification O`, in which the
-tensor product sheaf is computed, as a morphism of presheaves of modules over the same presheaf of
-rings: the counterpart of `sheafificationUnit` for that sheafification. -/
-noncomputable def tensorSheafificationUnit
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-    (O : Sheaf J CommRingCat.{w})
-    (P : PresheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O).obj) :
-    P ⟶ ((Stacks.SheafOfModules.Tensor.sheafification O).obj P).val where
-  app U := ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction O).unit.app P).app U
-  naturality {U V} f := by
-    ext x
-    exact PresheafOfModules.naturality_apply
-      ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction O).unit.app P) f x
-
-/-- `tensorSheafificationUnit` is locally injective, as the unit of
-`Stacks.SheafOfModules.Tensor.sheafificationAdjunction` is. -/
-theorem isLocallyInjective_tensorSheafificationUnit
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-    (O : Sheaf J CommRingCat.{w})
-    (P : PresheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O).obj) :
-    PresheafOfModules.IsLocallyInjective J (tensorSheafificationUnit O P) :=
-  isLocallyInjective_sheafificationAdjunction_unit_app O P
-
-/-- `tensorSheafificationUnit` is locally surjective, as the unit of
-`Stacks.SheafOfModules.Tensor.sheafificationAdjunction` is. -/
-theorem isLocallySurjective_tensorSheafificationUnit
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-    (O : Sheaf J CommRingCat.{w})
-    (P : PresheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O).obj) :
-    PresheafOfModules.IsLocallySurjective J (tensorSheafificationUnit O P) :=
-  isLocallySurjective_sheafificationAdjunction_unit_app O P
 
 /-- The tensor product of two sheaves of modules, restricted to a slice, only depends on the
 restrictions of the two factors. -/
@@ -508,16 +411,18 @@ noncomputable def tensor_over_congr
   let L := presheafRestriction R.obj U
   let P := F.val ⊗ G.val
   let Q := F'.val ⊗ G'.val
-  let f := L.map (tensorSheafificationUnit O P)
-  let g := L.map (tensorSheafificationUnit O Q)
+  let f := L.map (sheafificationUnit (R := R) P)
+  let g := L.map (sheafificationUnit (R := R) Q)
   have inj (A : PresheafOfModules.{w} R.obj) :
-      PresheafOfModules.IsLocallyInjective (J.over U) (L.map (tensorSheafificationUnit O A)) :=
-    have := isLocallyInjective_tensorSheafificationUnit O A
-    isLocallyInjective_presheafRestriction_map U (tensorSheafificationUnit O A)
+      PresheafOfModules.IsLocallyInjective (J.over U)
+        (L.map (sheafificationUnit (R := R) A)) :=
+    Presheaf.isLocallyInjective_whisker (J.over U) J (Over.forget U)
+      (CategoryTheory.toSheafify J A.presheaf)
   have surj (A : PresheafOfModules.{w} R.obj) :
-      PresheafOfModules.IsLocallySurjective (J.over U) (L.map (tensorSheafificationUnit O A)) :=
-    have := isLocallySurjective_tensorSheafificationUnit O A
-    isLocallySurjective_presheafRestriction_map U (tensorSheafificationUnit O A)
+      PresheafOfModules.IsLocallySurjective (J.over U)
+        (L.map (sheafificationUnit (R := R) A)) :=
+    Presheaf.isLocallySurjective_whisker (J.over U) J (Over.forget U)
+      (CategoryTheory.toSheafify J A.presheaf)
   letI := inj P
   letI := inj Q
   letI := surj P
@@ -621,8 +526,8 @@ theorem isLocallyFreeOnSiteWith_tensor (X : AlgebraicGeometry.RingedSite.{u, v, 
   let SF : Sieve U := Sieve.ofArrows VF fF
   let SG : Sieve U := Sieve.ofArrows VG fG
   let K : Type (max u v) := {p : Σ V : X.C, V ⟶ U // SF p.2 ∧ SG p.2}
-  let W : K → X.C := fun p => p.val.1
-  let fW : ∀ p, W p ⟶ U := fun p => p.val.2
+  let W : K → X.C := fun p => p.1.1
+  let fW : ∀ p, W p ⟶ U := fun p => p.1.2
   have hle : SF ⊓ SG ≤ Sieve.ofArrows W fW := by
     intro V g hg
     exact Sieve.ofArrows_mk W fW ⟨⟨V, g⟩, hg⟩
@@ -630,8 +535,8 @@ theorem isLocallyFreeOnSiteWith_tensor (X : AlgebraicGeometry.RingedSite.{u, v, 
     X.J.superset_covering hle (X.J.intersection_covering hFcov hGcov)
   refine ⟨K, W, fW, hWcov, ?_⟩
   intro p
-  obtain ⟨iF, gF, hgF⟩ := (Sieve.mem_ofArrows_iff VF fF (fW p)).1 p.property.1
-  obtain ⟨iG, gG, hgG⟩ := (Sieve.mem_ofArrows_iff VG fG (fW p)).1 p.property.2
+  obtain ⟨iF, gF, hgF⟩ := (Sieve.mem_ofArrows_iff VF fF (fW p)).1 p.2.1
+  obtain ⟨iG, gG, hgG⟩ := (Sieve.mem_ofArrows_iff VG fG (fW p)).1 p.2.2
   obtain ⟨BF, hBF, ιF, hιF⟩ := hFfree iF
   obtain ⟨BG, hBG, ιG, hιG⟩ := hGfree iG
   obtain ⟨hιF⟩ := hιF

@@ -91,7 +91,7 @@ public theorem exists_isOpen_restrict_isClosedImmersion_of_unramifiedAt {k : Typ
   have hfib' : (g ∣_ R₀).base ⁻¹' {(⟨g.base x, hx0⟩ : R₀)} = {(⟨x, hxW⟩ : g ⁻¹ᵁ R₀)} := by
     ext y
     simp only [Set.mem_preimage]
-    refine ⟨fun hy => Subtype.ext (hfib.subset (?_ : g.base y.val = g.base x)), fun hy => ?_⟩
+    refine ⟨fun hy => Subtype.ext (hfib.subset (?_ : g.base y.1 = g.base x)), fun hy => ?_⟩
     · simpa only [morphismRestrict_base_coe] using congrArg (fun z : R₀ => (z : Y)) hy
     · subst hy
       exact Subtype.ext (morphismRestrict_base_coe g R₀ _)

@@ -51,13 +51,12 @@ theorem canonicalPrincipalDivisorCycleAt_mul
       canonicalPrincipalDivisorCycleAt D sY hY hintY f hk +
         canonicalPrincipalDivisorCycleAt D sY hY hintY g hk := by
   refine Subtype.ext (funext fun P => ?_)
-  change _ = (canonicalPrincipalDivisorCycleAt D sY hY hintY f hk).val P +
-    (canonicalPrincipalDivisorCycleAt D sY hY hintY g hk).val P
+  show _ = (canonicalPrincipalDivisorCycleAt D sY hY hintY f hk).1 P +
+    (canonicalPrincipalDivisorCycleAt D sY hY hintY g hk).1 P
   by_cases hP : codimension (integralClosedSubspaceSupport D.site D.base D.base_mem hY.1 P) = 1
   · simp only [canonicalPrincipalDivisorCycleAt_apply_of_codimension_eq_one D sY hY hintY _ hk P hP,
       ordRationalFunction, GenericFractionEmbedding.ord_mul_apply]
-  · simp only [canonicalPrincipalDivisorCycleAt, principalDivisorCycleCoefficients,
-      dite_eq_right hP,
+  · simp only [canonicalPrincipalDivisorCycleAt, principalDivisorCycleCoefficients, dif_neg hP,
       add_zero]
 
 /-- `div(f⁻¹) = -div(f)` for the canonical principal divisor. -/
@@ -97,24 +96,24 @@ theorem exists_zsmul_sub_canonicalDivisorCycleAt_eq
   obtain ⟨g, hg⟩ := exists_units_orderOfVanishingSection_canonicalLocalRatio_eq_add_ord
     D.site D.base D.base_mem hY.1 (isDecentSpace_of_isGood D sY hY) hintY hNY M hM τ τ' hτ hτ'
   refine ⟨g ^ a, Subtype.ext (funext fun W => ?_)⟩
-  change a • ((canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).val W -
-      (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).val W) = _
+  show a • ((canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).1 W -
+      (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).1 W) = _
   by_cases hcod : codimension
       (integralClosedSubspaceSupport D.site D.base D.base_mem hY.1 W) = 1
-  · rw [show (canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).val W = _ from
+  · rw [show (canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).1 W = _ from
         divisorCycleCoefficients_of_codimension_eq_one D sY hY _ M τ _ hcod,
-      show (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).val W = _ from
+      show (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).1 W = _ from
         divisorCycleCoefficients_of_codimension_eq_one D sY hY _ M τ' _ hcod,
       canonicalPrincipalDivisorCycleAt_apply_of_codimension_eq_one D sY hY hintY _ hk W hcod]
     unfold divisorCoefficients
     rw [hg, add_sub_cancel_left]
     exact (congrFun (E.ord_zpow g a) (W.toPrimeDivisor D.site D.base D.base_mem hY.1 hcod)).symm
-  · rw [show (canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).val W = 0 from
+  · rw [show (canonicalDivisorCycle D sY hY hintY M hM τ hτ hk).1 W = 0 from
         divisorCycleCoefficients_of_codimension_ne_one D sY hY _ M τ _ hcod,
-      show (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).val W = 0 from
+      show (canonicalDivisorCycle D sY hY hintY M hM τ' hτ' hk).1 W = 0 from
         divisorCycleCoefficients_of_codimension_ne_one D sY hY _ M τ' _ hcod]
     unfold canonicalPrincipalDivisorCycleAt
-    simp only [principalDivisorCycleCoefficients, dite_eq_right hcod, sub_self, smul_zero]
+    simp only [principalDivisorCycleCoefficients, dif_neg hcod, sub_self, smul_zero]
 
 end AlgebraicGeometry.Space
 

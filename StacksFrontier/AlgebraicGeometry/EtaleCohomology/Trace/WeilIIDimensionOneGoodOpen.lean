@@ -45,12 +45,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   (k : Type u) [Field k] [Fintype k]
 
@@ -72,28 +72,28 @@ affine open.**  If `o : Spec R ⟶ Z` is an open immersion with `R ≠ 0` and `�
 surjective with nil kernel, the weight bound on `Spec A` gives the weight bound on the open
 `Spec R` of `Z`. -/
 theorem LAdicSheaf.exists_open_satisfiesWeightBound_of_specMap {Z : B.Scheme}
-    [IsNoetherian Z.obj] (fZ : Z.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fZ] [QuasiCompact fZ]
-    [IsSeparated fZ] {R A : CommRingCat.{u}} [Nontrivial R] (o : Spec R ⟶ Z.obj)
+    [IsNoetherian Z.1] (fZ : Z.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fZ] [QuasiCompact fZ]
+    [IsSeparated fZ] {R A : CommRingCat.{u}} [Nontrivial R] (o : Spec R ⟶ Z.1)
     [IsOpenImmersion o] (φ : R ⟶ A) (hs : Function.Surjective φ)
     (hk : RingHom.ker φ.hom ≤ nilradical R)
-    (hfin : ∀ (Y : B.Scheme) [IsNoetherian Y.obj] (g : Y.obj ⟶ Spec (.of k)) [LocallyOfFiniteType g]
-      [QuasiCompact g] [IsSeparated g], topologicalKrullDim Y.obj ≤ topologicalKrullDim Z.obj →
+    (hfin : ∀ (Y : B.Scheme) [IsNoetherian Y.1] (g : Y.1 ⟶ Spec (.of k)) [LocallyOfFiniteType g]
+      [QuasiCompact g] [IsSeparated g], topologicalKrullDim Y.1 ≤ topologicalKrullDim Z.1 →
         LAdicSheaf.HasFiniteCompactSupportCohomology B ℓ kbar Y g)
     (hA : ∀ (hB : B.Contains (Spec A)) [IsNoetherian (Spec A)]
       [LocallyOfFiniteType (Spec.map φ ≫ o ≫ fZ)] [QuasiCompact (Spec.map φ ≫ o ≫ fZ)]
       [IsSeparated (Spec.map φ ≫ o ≫ fZ)],
       LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι (B.obj (Spec A) hB)
         (Spec.map φ ≫ o ≫ fZ)) :
-    ∃ (U : B.Scheme) (_ : IsNoetherian U.obj) (jU : U ⟶ Z)
+    ∃ (U : B.Scheme) (_ : IsNoetherian U.1) (jU : U ⟶ Z)
       (_ : IsOpenImmersion (B.inclusion.map jU)) (_ : QuasiCompact (B.inclusion.map jU ≫ fZ)),
-      Nonempty U.obj ∧ LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι U
+      Nonempty U.1 ∧ LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι U
         (B.inclusion.map jU ≫ fZ) := by
   have hU : B.Contains (Spec R) :=
     Scheme.size_lt_of_mono_of_isStrongPrelimit B.cutoff_isStrongPrelimit o Z.property
   have : IsClosedImmersion (Spec.map φ) := IsClosedImmersion.spec_of_surjective φ hs
   have hA' : B.Contains (Spec A) :=
     Scheme.size_lt_of_mono_of_isStrongPrelimit B.cutoff_isStrongPrelimit (Spec.map φ) hU
-  have : IsLocallyNoetherian Z.obj := ‹AlgebraicGeometry.IsNoetherian Z.obj›.toIsLocallyNoetherian
+  have : IsLocallyNoetherian Z.1 := ‹AlgebraicGeometry.IsNoetherian Z.1›.toIsLocallyNoetherian
   have : IsLocallyNoetherian (Spec R) := isLocallyNoetherian_of_isOpenImmersion o
   have : IsNoetherianRing R := isLocallyNoetherian_Spec.1 inferInstance
   have : IsNoetherianRing A := isNoetherianRing_of_surjective R A φ.hom hs
@@ -101,8 +101,8 @@ theorem LAdicSheaf.exists_open_satisfiesWeightBound_of_specMap {Z : B.Scheme}
   let jU : U ⟶ Z := ObjectProperty.homMk o
   let U' : B.Scheme := B.obj (Spec A) hA'
   let iU : U' ⟶ U := ObjectProperty.homMk (Spec.map φ)
-  have : IsNoetherian U.obj := inferInstanceAs (IsNoetherian (Spec R))
-  have : IsNoetherian U'.obj := inferInstanceAs (IsNoetherian (Spec A))
+  have : IsNoetherian U.1 := inferInstanceAs (IsNoetherian (Spec R))
+  have : IsNoetherian U'.1 := inferInstanceAs (IsNoetherian (Spec A))
   have : IsOpenImmersion (B.inclusion.map jU) := ‹IsOpenImmersion o›
   have : IsClosedImmersion (B.inclusion.map iU) := ‹IsClosedImmersion (Spec.map φ)›
   have hqc : QuasiCompact (o ≫ fZ) :=
@@ -114,12 +114,6 @@ theorem LAdicSheaf.exists_open_satisfiesWeightBound_of_specMap {Z : B.Scheme}
   have : LocallyOfFiniteType (Spec.map φ ≫ o ≫ fZ) := inferInstance
   have : QuasiCompact (Spec.map φ ≫ o ≫ fZ) := inferInstance
   have : IsSeparated (Spec.map φ ≫ o ≫ fZ) := inferInstance
-  have : LocallyOfFiniteType (B.inclusion.map iU ≫ B.inclusion.map jU ≫ fZ) :=
-    inferInstanceAs (LocallyOfFiniteType (Spec.map φ ≫ o ≫ fZ))
-  have : QuasiCompact (B.inclusion.map iU ≫ B.inclusion.map jU ≫ fZ) :=
-    inferInstanceAs (QuasiCompact (Spec.map φ ≫ o ≫ fZ))
-  have : IsSeparated (B.inclusion.map iU ≫ B.inclusion.map jU ≫ fZ) :=
-    inferInstanceAs (IsSeparated (Spec.map φ ≫ o ≫ fZ))
   refine ⟨U, inferInstance, jU, inferInstance, inferInstance,
     inferInstanceAs (Nonempty (Spec R)), ?_⟩
   exact LAdicSheaf.satisfiesWeightBound_of_surjective (B.inclusion.map jU ≫ fZ) iU
@@ -172,15 +166,14 @@ line, it passes to `Spec A_a` along the finite étale map, and from `Spec A_a` t
 `Spec A_a ⟶ Spec R_b`. -/
 theorem LAdicSheaf.exists_open_satisfiesWeightBound_of_topologicalKrullDim_le_one
     [IsAlgClosure k kbar] (hcurve : WeilIICurveBoundOpenAffineLine.{u}) (hℓ : ℓ ≠ p)
-    (hfin : ∀ (Y : B.Scheme) [IsNoetherian Y.obj] (g : Y.obj ⟶ Spec (.of k)) [LocallyOfFiniteType g]
-      [QuasiCompact g] [IsSeparated g], topologicalKrullDim Y.obj ≤ 1 →
+    (hfin : ∀ (Y : B.Scheme) [IsNoetherian Y.1] (g : Y.1 ⟶ Spec (.of k)) [LocallyOfFiniteType g]
+      [QuasiCompact g] [IsSeparated g], topologicalKrullDim Y.1 ≤ 1 →
         LAdicSheaf.HasFiniteCompactSupportCohomology B ℓ kbar Y g)
-    {Z : B.Scheme} [IsNoetherian Z.obj] (fZ : Z.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fZ]
-    [QuasiCompact fZ] [IsSeparated fZ] (hdim : topologicalKrullDim Z.obj ≤
-        1) (hne : Nonempty Z.obj) :
-    ∃ (U : B.Scheme) (_ : IsNoetherian U.obj) (jU : U ⟶ Z)
+    {Z : B.Scheme} [IsNoetherian Z.1] (fZ : Z.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fZ]
+    [QuasiCompact fZ] [IsSeparated fZ] (hdim : topologicalKrullDim Z.1 ≤ 1) (hne : Nonempty Z.1) :
+    ∃ (U : B.Scheme) (_ : IsNoetherian U.1) (jU : U ⟶ Z)
       (_ : IsOpenImmersion (B.inclusion.map jU)) (_ : QuasiCompact (B.inclusion.map jU ≫ fZ)),
-      Nonempty U.obj ∧ LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι U
+      Nonempty U.1 ∧ LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι U
         (B.inclusion.map jU ≫ fZ) := by
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed k
   have : CharP kbar p := charP_of_injective_algebraMap (algebraMap k kbar).injective p
@@ -258,13 +251,12 @@ theorem LAdicSheaf.exists_open_satisfiesWeightBound_of_topologicalKrullDim_le_on
         (Submonoid.powers g) _ (Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff
           B.cutoff_isStrongPrelimit k k[X] hk)
     let V : B.Scheme := B.obj (Spec (.of (Localization.Away g))) hVB
-    let fV : V.obj ⟶ Spec (.of k) :=
-      Spec.map (CommRingCat.ofHom (algebraMap k (Localization.Away g)))
+    let fV : V.1 ⟶ Spec (.of k) := Spec.map (CommRingCat.ofHom (algebraMap k (Localization.Away g)))
     have := Stacks.GenericFiniteEtale.isDomain_away k hg
     have : IsNoetherianRing (Localization.Away g) :=
       IsLocalization.isNoetherianRing (Submonoid.powers g) _ inferInstance
-    have : IsNoetherian V.obj := inferInstanceAs (IsNoetherian (Spec (.of (Localization.Away g))))
-    have : ConnectedSpace V.obj := inferInstanceAs (ConnectedSpace (PrimeSpectrum _))
+    have : IsNoetherian V.1 := inferInstanceAs (IsNoetherian (Spec (.of (Localization.Away g))))
+    have : ConnectedSpace V.1 := inferInstanceAs (ConnectedSpace (PrimeSpectrum _))
     have : SmoothOfRelativeDimension 1 fV :=
       Stacks.GenericFiniteEtale.smoothOfRelativeDimension_specMap_away k g
     have : Smooth fV := SmoothOfRelativeDimension.smooth 1 fV
@@ -274,7 +266,7 @@ theorem LAdicSheaf.exists_open_satisfiesWeightBound_of_topologicalKrullDim_le_on
     have heV : Spec.map (CommRingCat.ofHom (algebraMap k[X] (Localization.Away g))) ≫
         Spec.map (CommRingCat.ofHom (algebraMap k k[X])) = fV := by
       rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, ← IsScalarTower.algebraMap_eq]
-    obtain ⟨v⟩ : Nonempty V.obj := inferInstanceAs (Nonempty (PrimeSpectrum _))
+    obtain ⟨v⟩ : Nonempty V.1 := inferInstanceAs (Nonempty (PrimeSpectrum _))
     have hV := LAdicSheaf.satisfiesWeightBound_of_weilIICurveBoundOpenAffineLine (B := B)
       (ℓ := ℓ) (kbar := kbar) (hcard := hcard) (ι := ι) hcurve V fV _ heV hℓ
       (Stacks.Etale.ofPoint v)
@@ -287,7 +279,7 @@ theorem LAdicSheaf.exists_open_satisfiesWeightBound_of_topologicalKrullDim_le_on
     have hirr' : IrreducibleSpace
         (PrimeSpectrum (Localization.Away (Ideal.Quotient.mk (nilradical R) b))) :=
       PrimeSpectrum.irreducibleSpace
-    have : ConnectedSpace U'.obj := IrreducibleSpace.connectedSpace
+    have : ConnectedSpace U'.1 := IrreducibleSpace.connectedSpace
       (PrimeSpectrum (Localization.Away (Ideal.Quotient.mk (nilradical R) b)))
     have : LocallyOfFiniteType (B.inclusion.map πB ≫ fV) :=
       inferInstanceAs (LocallyOfFiniteType (π ≫ fV))
@@ -296,7 +288,7 @@ theorem LAdicSheaf.exists_open_satisfiesWeightBound_of_topologicalKrullDim_le_on
     obtain ⟨jV, -⟩ := hasCompactification_of_isNoetherian fV
     have : IsClosedImmersion (Spec.map (CommRingCat.ofHom φ)) :=
       IsClosedImmersion.spec_of_surjective _ hφs
-    have hdU' : topologicalKrullDim U'.obj ≤ 1 :=
+    have hdU' : topologicalKrullDim U'.1 ≤ 1 :=
       (((e.isOpenEmbedding.isInducing.comp (Spec.map (CommRingCat.ofHom
         (algebraMap R (Localization.Away b)))).isOpenEmbedding.isInducing).comp
           (Spec.map
@@ -320,23 +312,19 @@ subschemes, each of which has a nonempty open with the weight bound; the cohomol
 finite in dimension at most one. -/
 theorem LAdicSheaf.satisfiesWeightBound_of_topologicalKrullDim_le_one [IsAlgClosure k kbar]
     (hcurve : WeilIICurveBoundOpenAffineLine.{u}) (hℓ : ℓ ≠ p)
-    (X : B.Scheme) [IsNoetherian X.obj] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
-    [QuasiCompact f] [IsSeparated f] (hdim : topologicalKrullDim X.obj ≤ 1) :
+    (X : B.Scheme) [IsNoetherian X.1] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+    [QuasiCompact f] [IsSeparated f] (hdim : topologicalKrullDim X.1 ≤ 1) :
     LAdicSheaf.SatisfiesWeightBound B ℓ kbar p q hcard ι X f := by
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed k
   have : CharP kbar p := charP_of_injective_algebraMap (algebraMap k kbar).injective p
-  have hfin : ∀ (Y : B.Scheme) [IsNoetherian Y.obj] (g : Y.obj ⟶ Spec (.of k))
-      [LocallyOfFiniteType g] [QuasiCompact g] [IsSeparated g], topologicalKrullDim Y.obj ≤ 1 →
+  have hfin : ∀ (Y : B.Scheme) [IsNoetherian Y.1] (g : Y.1 ⟶ Spec (.of k))
+      [LocallyOfFiniteType g] [QuasiCompact g] [IsSeparated g], topologicalKrullDim Y.1 ≤ 1 →
       LAdicSheaf.HasFiniteCompactSupportCohomology B ℓ kbar Y g := fun Y _ g _ _ _ hY =>
     LAdicSheaf.hasFiniteCompactSupportCohomology_of_topologicalKrullDim_le_one B ℓ kbar p q hcard Y
       g hY
   exact LAdicSheaf.satisfiesWeightBound_of_forall_exists_open X f
-    (fun Y _ g _ _ _ hY => hfin Y g (hY.trans hdim)) fun _ _ iZ _ hZ => by
-    have hfinZ : IsFinite (B.inclusion.map iZ) := inferInstance
-    have : LocallyOfFiniteType (B.inclusion.map iZ) :=
-      ((IsFinite.iff_isIntegralHom_and_locallyOfFiniteType _).mp hfinZ).2
-    have : LocallyOfFiniteType (B.inclusion.map iZ ≫ f) := inferInstance
-    exact LAdicSheaf.exists_open_satisfiesWeightBound_of_topologicalKrullDim_le_one hcurve hℓ hfin
+    (fun Y _ g _ _ _ hY => hfin Y g (hY.trans hdim)) fun _ _ iZ _ hZ =>
+    LAdicSheaf.exists_open_satisfiesWeightBound_of_topologicalKrullDim_le_one hcurve hℓ hfin
       (B.inclusion.map iZ ≫ f)
       ((B.inclusion.map iZ).isClosedEmbedding.isInducing.topologicalKrullDim_le.trans hdim) hZ
 

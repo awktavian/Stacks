@@ -85,7 +85,7 @@ public lemma restrictTopIso_naturality {X : Scheme.{u}} {M N : X.Modules}
     (f : M ⟶ N) (W : X.Opens) :
     ((Scheme.Modules.restrictFunctor W.ι).map f).app ⊤ ≫ (restrictTopIso N W).hom =
       (restrictTopIso M W).hom ≫ f.app W := by
-  change f.app (W.ι ''ᵁ ⊤) ≫ N.presheaf.map _ = M.presheaf.map _ ≫ f.app W
+  show f.app (W.ι ''ᵁ ⊤) ≫ N.presheaf.map _ = M.presheaf.map _ ≫ f.app W
   exact (f.mapPresheaf.naturality _).symm
 
 /-- **A section over a quasi-compact open comes from a single finite type quasi-coherent
@@ -118,7 +118,7 @@ theorem exists_finiteTypeQuasicoherentSubobject_section {X : Scheme.{u}} (F : X.
     (fun U => Fw.val.map (homOfLE (show U.unop ≤ ⊤ from le_top)).op sTop)
     (by
       intro U V f
-      change Fw.val.presheaf.map f
+      show Fw.val.presheaf.map f
           (Fw.val.presheaf.map (homOfLE (show U.unop ≤ ⊤ from le_top)).op sTop) = _
       have hcomp : (homOfLE (show U.unop ≤ ⊤ from le_top)).op ≫ f =
           (homOfLE (show V.unop ≤ ⊤ from le_top)).op := Subsingleton.elim _ _
@@ -155,7 +155,7 @@ theorem exists_finiteTypeQuasicoherentSubobject_section {X : Scheme.{u}} (F : X.
       _ = Fw.unitHomEquiv f := congrArg Fw.unitHomEquiv hg
       _ = sLoc := Fw.unitHomEquiv.apply_symm_apply sLoc
   have hsLocTop : sLoc.val (op ⊤) = sTop := by
-    change Fw.presheaf.map (𝟙 _) sTop = sTop
+    show Fw.presheaf.map (𝟙 _) sTop = sTop
     exact ConcreteCategory.congr_hom (Fw.presheaf.map_id (op ⊤)) sTop
   have hzSrcTop :
       (((Scheme.Modules.restrictFunctor W.ι).map G.arrow).val.app (op ⊤))
@@ -170,7 +170,7 @@ theorem exists_finiteTypeQuasicoherentSubobject_section {X : Scheme.{u}} (F : X.
     exact ((ConcreteCategory.comp_apply _ _ _).symm.trans h).trans
       (ConcreteCategory.comp_apply _ _ _)
   rw [← hnat]
-  change (restrictTopIso F W).hom
+  show (restrictTopIso F W).hom
     ((((Scheme.Modules.restrictFunctor W.ι).map G.arrow).val.app (op ⊤))
       (zSrc.val (op ⊤))) = s
   rw [hzSrcTop]
@@ -182,17 +182,17 @@ private lemma exists_section_of_le {X : Scheme.{u}} {F : X.Modules} {A C : Subob
     (h : A ≤ C) (V : X.Opens) (u : Γ((A : X.Modules), V)) :
     ∃ v : Γ((C : X.Modules), V), C.arrow.app V v = A.arrow.app V u :=
   ⟨(Subobject.ofLE A C h).app V u, by
-    change ((Subobject.ofLE A C h ≫ C.arrow).app V) u = _
+    show ((Subobject.ofLE A C h ≫ C.arrow).app V) u = _
     rw [Subobject.ofLE_arrow]⟩
 
 /-- Finite type quasi-coherent subobjects cover a quasi-coherent module on a qcqs scheme. -/
 lemma iSup_finiteTypeQuasicoherentSubobject_eq_top
     {X : Scheme.{u}} (F : X.Modules)
     [CompactSpace X] [QuasiSeparatedSpace X] [F.IsQuasicoherent] :
-    (⨆ G : FiniteTypeQuasicoherentSubobject F, G.obj) = ⊤ := by
+    (⨆ G : FiniteTypeQuasicoherentSubobject F, G.1) = ⊤ := by
   classical
   let J := FiniteTypeQuasicoherentSubobject F
-  let S : Subobject F := ⨆ G : J, G.obj
+  let S : Subobject F := ⨆ G : J, G.1
   let q : (S : X.Modules) ⟶ F := S.arrow
   let T := SheafOfModules.toSheaf X.ringCatSheaf
   let qSheaf := T.map q
@@ -206,7 +206,7 @@ lemma iSup_finiteTypeQuasicoherentSubobject_eq_top
     obtain ⟨G, hGqc, hGft, tG, htG⟩ :=
       exists_finiteTypeQuasicoherentSubobject_section F W hW.isCompact sW
     let GJ : J := ⟨G, hGqc, hGft⟩
-    obtain ⟨v, hv⟩ := exists_section_of_le (le_iSup (fun G : J => G.obj) GJ) W tG
+    obtain ⟨v, hv⟩ := exists_section_of_le (le_iSup (fun G : J => G.1) GJ) W tG
     exact ⟨W, hWle, ⟨v, hv.trans htG⟩, hxW⟩
   have : Epi q := T.epi_of_epi_map hqSheaf
   have : IsIso q := isIso_of_mono_of_epi q
@@ -244,15 +244,15 @@ noncomputable def isColimit_finiteTypeQuasicoherentSubobjectCocone
       change Subobject.underlying.map f.hom ≫ H.obj.arrow = G.obj.arrow
       exact Subobject.underlying_arrow f.hom
   }
-  have hsup : (⨆ G : J, G.obj) = ⊤ := iSup_finiteTypeQuasicoherentSubobject_eq_top F
-  have hsupSmall : (⨆ G : SmallModel.{u} J, (eJ.inverse.obj G).obj) = ⊤ := by
+  have hsup : (⨆ G : J, G.1) = ⊤ := iSup_finiteTypeQuasicoherentSubobject_eq_top F
+  have hsupSmall : (⨆ G : SmallModel.{u} J, (eJ.inverse.obj G).1) = ⊤ := by
     apply top_unique
     rw [← hsup]
     refine iSup_le fun G => ?_
-    have hG : G.obj = (eJ.inverse.obj (eJ.functor.obj G)).obj :=
+    have hG : G.1 = (eJ.inverse.obj (eJ.functor.obj G)).1 :=
       Subobject.skeletal F ⟨P.ι.mapIso (eJ.unitIso.app G)⟩
     rw [hG]
-    exact le_iSup (fun G : SmallModel.{u} J => (eJ.inverse.obj G).obj) _
+    exact le_iSup (fun G : SmallModel.{u} J => (eJ.inverse.obj G).1) _
   have htopSmall : Subobject.mk (𝟙 F) =
       ⨆ G : SmallModel.{u} J, Subobject.mk (Dsmall.obj G).obj.hom := by
     rw [← Subobject.top_eq_id]
@@ -279,7 +279,7 @@ theorem exists_finiteTypeQuasicoherentSubobject_sup {X : Scheme.{u}} {F : X.Modu
   let P := finiteTypeQuasicoherentSubobjectProperty F
   let a : FiniteTypeQuasicoherentSubobject F := ⟨A, hAqc, hAft⟩
   let b : FiniteTypeQuasicoherentSubobject F := ⟨B, hBqc, hBft⟩
-  exact ⟨(IsFiltered.max a b).obj, (IsFiltered.max a b).property.1, (IsFiltered.max a b).property.2,
+  exact ⟨(IsFiltered.max a b).1, (IsFiltered.max a b).2.1, (IsFiltered.max a b).2.2,
     leOfHom (P.ι.map (IsFiltered.leftToMax a b)), leOfHom (P.ι.map (IsFiltered.rightToMax a b))⟩
 
 /-- **Finitely many sections over quasi-compact opens come from a single quasi-coherent submodule
@@ -302,7 +302,7 @@ theorem exists_finiteTypeQuasicoherentSubobject_finset_sections {X : Scheme.{u}}
   induction t using Finset.induction_on with
   | empty =>
       obtain ⟨z⟩ := IsFiltered.nonempty (C := FiniteTypeQuasicoherentSubobject F)
-      exact ⟨z.obj, z.property.1, z.property.2, by simp⟩
+      exact ⟨z.1, z.2.1, z.2.2, by simp⟩
   | @insert j t _ ih =>
       obtain ⟨G, hGqc, hGft, hG⟩ := ih
       obtain ⟨H, hHqc, hHft, v, hv⟩ :=
@@ -353,9 +353,9 @@ theorem exists_finiteTypeQuasicoherentSubobject_le_sections {X : Scheme.{u}} {F 
     Stacks.SheafOfModules.isFiniteType_of_iso.{u} e.symm, fun j => ?_⟩
   obtain ⟨u, hu⟩ := hG j
   refine ⟨e.inv.app (W j) u, ?_⟩
-  change ((e.inv ≫ (Subobject.mk (G.arrow ≫ I.arrow)).arrow).app (W j)) u = _
+  show ((e.inv ≫ (Subobject.mk (G.arrow ≫ I.arrow)).arrow).app (W j)) u = _
   rw [Subobject.underlyingIso_arrow]
-  change I.arrow.app (W j) (G.arrow.app (W j) u) = _
+  show I.arrow.app (W j) (G.arrow.app (W j) u) = _
   rw [hu]
 
 end AlgebraicGeometry

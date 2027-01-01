@@ -124,8 +124,7 @@ in the paragraph above.
 
 *Why the unconditional composition formula is restated.* Not because of the model: this file used
 to say that
-`StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/CompositionUnconditional.lean` opens
-with
+`StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/CompositionUnconditional.lean` opens with
 a file-level `attribute [local instance] HasDerivedCategory.standard`, and it does not — that file
 contains no `attribute` command at all, its own module documentation says that everything in it
 carrying a derived category carries the `HasDerivedCategory` binders, and
@@ -390,7 +389,7 @@ theorem isQuasicoherent_homology_derivedPullback
     ((DerivedCategory.homologyFunctor X.Modules i).obj
       ((derivedPullback f).obj K.obj)).IsQuasicoherent := by
   let I := {W : X.affineOpens // ∃ V : Y.affineOpens, (W : X.Opens) ≤ f ⁻¹ᵁ (V : Y.Opens)}
-  let U : I → X.Opens := fun w => (w.val : X.Opens)
+  let U : I → X.Opens := fun w => (w.1 : X.Opens)
   have hcov : TopologicalSpace.IsOpenCover U := by
     refine TopologicalSpace.IsOpenCover.mk ?_
     refine TopologicalSpace.Opens.ext (Set.eq_univ_of_forall fun x => ?_)
@@ -403,13 +402,13 @@ theorem isQuasicoherent_homology_derivedPullback
   refine Stacks.AlgebraicGeometry.AffinePushforward.isQuasicoherent_of_presentations _ U hcov
     fun w => ?_
   have hqc := isQuasicoherent_pullback_homology_derivedPullback_of_isAffineOpen hess f K.obj
-    K.property w.val.property w.property.choose.property w.property.choose_spec i
+    K.property w.1.2 w.2.choose.2 w.2.choose_spec i
   have : (((DerivedCategory.homologyFunctor X.Modules i).obj
       ((derivedPullback f).obj K.obj)).restrict (U w).ι).IsQuasicoherent :=
     (SheafOfModules.isQuasicoherent (U w).toScheme.ringCatSheaf).prop_of_iso
       ((Scheme.Modules.restrictFunctorIsoPullback (U w).ι).app _).symm hqc
   exact (Stacks.AlgebraicGeometry.AffinePushforward.nonempty_presentation_of_isoSpec
-    w.val.property.isoSpec _).some
+    w.1.2.isoSpec _).some
 
 /-! ### [Stacks, Tag 08DW] part (1), with no hypothesis -/
 

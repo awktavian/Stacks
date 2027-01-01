@@ -91,7 +91,7 @@ theorem isRationalBridge_of_finrank_globalSections_intersection_eq_two
   have hI : iC ≫ C.subschemeι = I.subschemeι := Scheme.IdealSheafData.inclusion_subschemeι _
   have : IsScalarTower k Γ(C.subscheme, ⊤) Γ(I.subscheme, ⊤) := by
     refine IsScalarTower.of_algebraMap_eq fun r => ?_
-    change ((Scheme.ΓSpecIso (.of k)).inv ≫ (I.subschemeι ≫ (X ↘ Spec (.of k))).appTop).hom r =
+    show ((Scheme.ΓSpecIso (.of k)).inv ≫ (I.subschemeι ≫ (X ↘ Spec (.of k))).appTop).hom r =
       iC.appTop.hom (((Scheme.ΓSpecIso (.of k)).inv ≫
         (C.subschemeι ≫ (X ↘ Spec (.of k))).appTop).hom r)
     rw [← hI]
@@ -107,7 +107,7 @@ theorem isRationalBridge_of_finrank_globalSections_intersection_eq_two
     exact Module.Finite.equiv (cohomologyOverFieldZeroIsoSections k fC
       (SheafOfModules.unit C.subscheme.ringCatSheaf)).toLinearEquiv
   have hpos : 0 < Module.finrank k Γ(C.subscheme, ⊤) := Module.finrank_pos
-  change Module.finrank Γ(C.subscheme, ⊤) Γ(I.subscheme, ⊤) = 2
+  show Module.finrank Γ(C.subscheme, ⊤) Γ(I.subscheme, ⊤) = 2
   have h2' : Module.finrank k Γ(C.subscheme, ⊤) * Module.finrank Γ(C.subscheme, ⊤)
       Γ(I.subscheme, ⊤) = Module.finrank k Γ(C.subscheme, ⊤) * 2 := by
     rw [← htower, hmul, h2, hΓ]
@@ -126,10 +126,10 @@ theorem genus_eq_zero_and_finrank_le_two_of_invertibleCurveDegree_nonpos
     (k' : Type u) [Field k'] [Algebra k k'] (f' : C.subscheme ⟶ Spec (.of k'))
     (hf : f' ≫ Spec.map (CommRingCat.ofHom (algebraMap k k')) = C.subschemeι ≫ (X ↘ Spec (.of k)))
     [IsProper f'] [IsIso ((Scheme.ΓSpecIso (.of k')).inv ≫ f'.appTop)]
-    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
+    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f')]
     {S : ShortComplex C.subscheme.Modules} (hS : S.ShortExact)
-    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property S.X₂]
+    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2 S.X₂]
     (e₁ : S.X₁ ≅ Stacks.Duality.dualizingSheafOverField (C.subschemeι ≫ (X ↘ Spec (.of k))))
     (e₃ : S.X₃ ≅ (Scheme.Modules.pushforward (Scheme.IdealSheafData.inclusion
       (le_sup_left : C ≤ intersectionWithComplementaryCurveIdeal C))).obj
@@ -199,10 +199,10 @@ theorem invertibleCurveDegree_pos_of_not_isRationalTail_of_not_isRationalBridge
     (k' : Type u) [Field k'] [Algebra k k'] (f' : C.subscheme ⟶ Spec (.of k'))
     (hf : f' ≫ Spec.map (CommRingCat.ofHom (algebraMap k k')) = C.subschemeι ≫ (X ↘ Spec (.of k)))
     [IsProper f'] [IsIso ((Scheme.ΓSpecIso (.of k')).inv ≫ f'.appTop)]
-    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
+    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f')]
     {S : ShortComplex C.subscheme.Modules} (hS : S.ShortExact)
-    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property S.X₂]
+    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2 S.X₂]
     (e₁ : S.X₁ ≅ Stacks.Duality.dualizingSheafOverField (C.subschemeι ≫ (X ↘ Spec (.of k))))
     (e₃ : S.X₃ ≅ (Scheme.Modules.pushforward (Scheme.IdealSheafData.inclusion
       (le_sup_left : C ≤ intersectionWithComplementaryCurveIdeal C))).obj
@@ -214,7 +214,7 @@ theorem invertibleCurveDegree_pos_of_not_isRationalTail_of_not_isRationalBridge
   obtain ⟨hg, h1 | h2⟩ := genus_eq_zero_and_finrank_le_two_of_invertibleCurveDegree_nonpos C
     hCdim.le k' f' hf hS e₁ e₃ hX hne hcon
   · exact htail (isRationalTail_of_finrank_globalSections_intersection_eq_one hX C hCdim hcompl
-      k' f' h1 hg)
+      k' f' hf h1 hg)
   · exact hbridge (isRationalBridge_of_finrank_globalSections_intersection_eq_two hX C hCdim
       hcompl k' f' hf h2 hg)
 
@@ -236,7 +236,7 @@ theorem invertibleCurveDegree_pullback_dualizingSheafOverField_pos_of_eq_univ
     (k : Type u) [Field k] {Y : Scheme.{u}} (f : Y ⟶ Spec (.of k)) [IsProper f]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] [IsReduced Y]
     (hdim : topologicalKrullDim Y ≤ 1)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f)]
     (hg : 2 ≤ genus f) (Z : TopologicalSpace.Closeds Y) (hZ : (Z : Set Y) = Set.univ)
     (hCdim : topologicalKrullDim (Scheme.IdealSheafData.vanishingIdeal Z).subscheme ≤ 1) :
@@ -268,10 +268,10 @@ theorem invertibleCurveDegree_pos_of_not_isRationalTail_of_not_isRationalBridge_
       haveI : IsProper C.subscheme.toSpecΓ :=
         Stacks.AlgebraicGeometry.ProperGeomConnected.isProper_toSpecΓ
           (C.subschemeι ≫ (X ↘ Spec (.of k)))
-      SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
+      SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
         (Stacks.Duality.dualizingSheafOverField C.subscheme.toSpecΓ))
     {S : ShortComplex C.subscheme.Modules} (hS : S.ShortExact)
-    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property S.X₂]
+    [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2 S.X₂]
     (e₁ : S.X₁ ≅ Stacks.Duality.dualizingSheafOverField (C.subschemeι ≫ (X ↘ Spec (.of k))))
     (e₃ : S.X₃ ≅ (Scheme.Modules.pushforward (Scheme.IdealSheafData.inclusion
       (le_sup_left : C ≤ intersectionWithComplementaryCurveIdeal C))).obj
@@ -290,7 +290,7 @@ theorem invertibleCurveDegree_pos_of_not_isRationalTail_of_not_isRationalBridge_
     infer_instance
   have hf : C.subscheme.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (algebraMap k Γ(C.subscheme, ⊤))) =
       fC := by
-    change C.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ fC.appTop) = fC
+    show C.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ fC.appTop) = fC
     rw [Spec.map_comp, ← Category.assoc, ← Scheme.toSpecΓ_naturality]
     simp
   exact invertibleCurveDegree_pos_of_not_isRationalTail_of_not_isRationalBridge hX C hCdim hcompl
@@ -310,7 +310,7 @@ theorem invertibleCurveDegree_pullback_reducedComponent_dualizingSheafOverField_
     [IsProper (X ↘ Spec (.of k))]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop)] [IsReduced X]
     (hdim : topologicalKrullDim X = 1)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k)))]
     (htail : ∀ C : X.IdealSheafData, ¬ IsRationalTail k X C)
     (hbridge : ∀ C : X.IdealSheafData, ¬ IsRationalBridge k X C)
@@ -326,7 +326,7 @@ theorem invertibleCurveDegree_pullback_reducedComponent_dualizingSheafOverField_
           (Stacks.AlgebraicGeometry.ComponentDegrees.reducedComponentι X ζ ≫ (X ↘ Spec (.of k)))
       SheafOfModules.IsInvertible
         (Stacks.AlgebraicGeometry.ComponentDegrees.reducedComponent X ζ).presheaf
-        (Stacks.AlgebraicGeometry.ComponentDegrees.reducedComponent X ζ).ringCatSheaf.property
+        (Stacks.AlgebraicGeometry.ComponentDegrees.reducedComponent X ζ).ringCatSheaf.2
         (Stacks.Duality.dualizingSheafOverField
           (Stacks.AlgebraicGeometry.ComponentDegrees.reducedComponent X ζ).toSpecΓ))
     (hseq : ∃ (a : Stacks.Duality.dualizingSheafOverField
@@ -339,9 +339,9 @@ theorem invertibleCurveDegree_pullback_reducedComponent_dualizingSheafOverField_
           (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) ⟶
         (Scheme.Modules.pushforward (Scheme.IdealSheafData.inclusion
           (le_sup_left : Scheme.IdealSheafData.vanishingIdeal
-              ⟨closure ({ζ.val} : Set X), isClosed_closure⟩ ≤
+              ⟨closure ({ζ.1} : Set X), isClosed_closure⟩ ≤
             intersectionWithComplementaryCurveIdeal (Scheme.IdealSheafData.vanishingIdeal
-              ⟨closure ({ζ.val} : Set X), isClosed_closure⟩)))).obj (SheafOfModules.unit _))
+              ⟨closure ({ζ.1} : Set X), isClosed_closure⟩)))).obj (SheafOfModules.unit _))
       (w : a ≫ b = 0), (ShortComplex.mk a b w).ShortExact) :
     0 < invertibleCurveDegree k
       (Stacks.AlgebraicGeometry.ComponentDegrees.reducedComponentι X ζ ≫ (X ↘ Spec (.of k)))
@@ -350,13 +350,13 @@ theorem invertibleCurveDegree_pullback_reducedComponent_dualizingSheafOverField_
       ((Scheme.Modules.pullback
         (Stacks.AlgebraicGeometry.ComponentDegrees.reducedComponentι X ζ)).obj
         (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k)))) := by
-  let Z : TopologicalSpace.Closeds X := ⟨closure ({ζ.val} : Set X), isClosed_closure⟩
+  let Z : TopologicalSpace.Closeds X := ⟨closure ({ζ.1} : Set X), isClosed_closure⟩
   let C := Scheme.IdealSheafData.vanishingIdeal Z
   have : IsIntegral C.subscheme :=
     Stacks.AlgebraicGeometry.ComponentDegrees.isIntegral_reducedComponent X ζ
   have hCdim : topologicalKrullDim C.subscheme = 1 :=
     Stacks.AlgebraicGeometry.ComponentDegrees.topologicalKrullDim_reducedComponent X ζ
-  have hsupp : (C.support : Set X) = closure ({ζ.val} : Set X) :=
+  have hsupp : (C.support : Set X) = closure ({ζ.1} : Set X) :=
     Scheme.IdealSheafData.coe_support_vanishingIdeal Z
   by_cases hZ : (Z : Set X) = Set.univ
   · exact invertibleCurveDegree_pullback_dualizingSheafOverField_pos_of_eq_univ k
@@ -367,7 +367,7 @@ theorem invertibleCurveDegree_pullback_reducedComponent_dualizingSheafOverField_
   have : ConnectedSpace X := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
   have hne : Nonempty (intersectionWithComplementaryCurveIdeal C).subscheme :=
     nonempty_intersectionWithComplementaryCurve_of_connectedSpace C
-      ⟨ζ.val, hsupp ▸ subset_closure (Set.mem_singleton _)⟩ (hsupp ▸ hZ)
+      ⟨ζ.1, hsupp ▸ subset_closure (Set.mem_singleton _)⟩ (hsupp ▸ hZ)
   obtain ⟨a, b, w, hS⟩ := hseq
   exact invertibleCurveDegree_pos_of_not_isRationalTail_of_not_isRationalBridge_toSpecΓ hdim.le C
     hCdim (nonempty_complementaryCurve_of_support_ne_univ C (hsupp ▸ hZ)) hne hωC hS
@@ -385,7 +385,7 @@ theorem isGorenstein_reducedComponent_of_hasAtWorstNodalSingularities
     (ζ : Stacks.AlgebraicGeometry.ComponentDegrees.genericPointsOne X) :
     IsGorenstein (Stacks.AlgebraicGeometry.ComponentDegrees.reducedComponent X ζ) := by
   let C := Scheme.IdealSheafData.vanishingIdeal
-    (⟨closure ({ζ.val} : Set X), isClosed_closure⟩ : TopologicalSpace.Closeds X)
+    (⟨closure ({ζ.1} : Set X), isClosed_closure⟩ : TopologicalSpace.Closeds X)
   have : IsIntegral C.subscheme :=
     Stacks.AlgebraicGeometry.ComponentDegrees.isIntegral_reducedComponent X ζ
   have hCdim : topologicalKrullDim C.subscheme = 1 :=

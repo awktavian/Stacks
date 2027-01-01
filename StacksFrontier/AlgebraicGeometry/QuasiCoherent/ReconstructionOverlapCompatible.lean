@@ -117,8 +117,9 @@ an invertibility hypothesis spelled with `ringCatSheaf.2` does not deliver
 `Stacks.SheafOfModules.tensorLeftFunctor_isEquivalence`.  The same list is declared in
 `StacksFrontier/AlgebraicGeometry/QuasiCoherent/AffineReconstruction.lean`. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
-  AlgebraicGeometry.Scheme.Modules.instCategory
+  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
+  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
+  CategoryTheory.sheafCompose TopCat.Sheaf TopCat.Presheaf.IsSheaf
 
 /-! ### Transporting the tensor factor along an isomorphism of sheaves -/
 
@@ -158,8 +159,8 @@ statement. -/
 theorem eq_of_iso_pullbackTensorFunctor_of_isInvertible {W X : Scheme.{u}} [CompactSpace X]
     [QuasiSeparatedSpace X] (g g' : W ⟶ X) (U : X.Opens) (hU : IsAffineOpen U)
     (N N' : SheafOfModules.{u} W.ringCatSheaf)
-    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N]
-    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N']
+    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N]
+    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N']
     (θ : pullbackTensorFunctor g N ≅ pullbackTensorFunctor g' N')
     (hg : Set.range g ⊆ (U : Set X)) :
     g = g' := by
@@ -205,8 +206,8 @@ theorem homOfLE_comp_eq_of_chartIso_overlap {X Y : Scheme.{u}} [CompactSpace X]
     (f₁ : V₁.toScheme ≅ U₁.toScheme) (f₂ : V₂.toScheme ≅ U₂.toScheme)
     (L₁ : SheafOfModules.{u} V₁.toScheme.ringCatSheaf)
     (L₂ : SheafOfModules.{u} V₂.toScheme.ringCatSheaf)
-    [Stacks.SheafOfModules.IsInvertible V₁.toScheme.presheaf V₁.toScheme.ringCatSheaf.property L₁]
-    [Stacks.SheafOfModules.IsInvertible V₂.toScheme.presheaf V₂.toScheme.ringCatSheaf.property L₂]
+    [Stacks.SheafOfModules.IsInvertible V₁.toScheme.presheaf V₁.toScheme.ringCatSheaf.2 L₁]
+    [Stacks.SheafOfModules.IsInvertible V₂.toScheme.presheaf V₂.toScheme.ringCatSheaf.2 L₂]
     (α₁ : E ⋙ quasicoherentRestriction V₁.ι ≅ quasicoherentRestriction U₁.ι ⋙ F₁)
     (β₁ : F₁ ⋙ ObjectProperty.ι (SheafOfModules.isQuasicoherent V₁.toScheme.ringCatSheaf) ≅
       pullbackTensorFunctor f₁.hom L₁)

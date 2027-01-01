@@ -79,7 +79,7 @@ theorem continuous_etaleFundamentalGroupMulEquiv_symm {S : Scheme.{u}} [Connecte
 
 section Projection
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar))
@@ -90,7 +90,7 @@ homomorphism: the quotient by the image of `π₁(X_k̄, η̄)` followed by
 def geometricGaloisProjection :
     letI := connectedSpace_of_isCurve B X f
     letI := connectedSpace_fieldBaseChange f kbar
-    EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
+    EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) →ₜ* (kbar ≃ₐ[k] kbar) :=
   letI := connectedSpace_of_isCurve B X f
   letI := connectedSpace_fieldBaseChange f kbar
@@ -107,7 +107,6 @@ def geometricGaloisProjection :
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)) }
 
-omit [Smooth f] in
 /-- `π₁(X, η̄) ⟶ Aut(k̄/k)` is surjective. -/
 theorem surjective_geometricGaloisProjection :
     Function.Surjective (geometricGaloisProjection B X f kbar y) := by
@@ -116,7 +115,6 @@ theorem surjective_geometricGaloisProjection :
   exact (geometricQuotientGaloisEquiv B X f kbar y).surjective.comp
     (QuotientGroup.mk'_surjective _)
 
-omit [Smooth f] in
 /-- **The kernel of `π₁(X, η̄) ⟶ Aut(k̄/k)` is the image of `π₁(X_k̄, η̄)`.** -/
 theorem ker_geometricGaloisProjection :
     letI := connectedSpace_of_isCurve B X f
@@ -127,14 +125,13 @@ theorem ker_geometricGaloisProjection :
   let := connectedSpace_of_isCurve B X f
   let := connectedSpace_fieldBaseChange f kbar
   ext γ
-  change geometricQuotientGaloisEquiv B X f kbar y (QuotientGroup.mk γ) = 1 ↔ _
+  show geometricQuotientGaloisEquiv B X f kbar y (QuotientGroup.mk γ) = 1 ↔ _
   rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
 
-omit [Smooth f] in
 /-- The image of `γ` in `Aut(k̄/k)` is its class in `π₁(X, η̄) ⧸ π₁(X_k̄, η̄) ≃* Aut(k̄/k)`. -/
 theorem geometricGaloisProjection_apply
     (γ : letI := connectedSpace_of_isCurve B X f
-      EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
+      EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)) :
     letI := connectedSpace_of_isCurve B X f
     letI := connectedSpace_fieldBaseChange f kbar

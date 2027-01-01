@@ -102,12 +102,12 @@ identity on underlying sheaves of sets, for ringed topoi in independent universe
 
 This generalizes
 `Stacks.Sheaves.GradedAlgebraEssentiallySmall.moduleSheafFunctor_map_pushforwardModulesIso_hom_app`
-to a source `RingedSite.{u₁, v, w}` and a target `RingedSite.{u', v', w'}` in unrelated
+to a source `RingedTopos.{v, u₁, w}` and a target `RingedTopos.{v', u', w'}` in unrelated
 universes. The argument is the same: neither the whiskered comparison of inverse images nor the
 transport along the equality of the two restrictions of scalars changes the underlying sheaf of
 sets. -/
 public theorem moduleSheafFunctor_map_pushforwardModulesIso_hom_app_of_universes
-    {X : RingedSite.{u₁, v, w}} {Y : RingedSite.{u', v', w'}}
+    {X : RingedTopos.{v, u₁, w}} {Y : RingedTopos.{v', u', w'}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
     [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]

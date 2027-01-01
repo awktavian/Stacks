@@ -66,14 +66,15 @@ This is `Stacks.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_reindex_if
 Sites, Lemma 03DM for clause (5) of Stacks 03DL — at the equivalence of ringed sites of
 Stacks 04M0. -/
 theorem isFiniteTypeOnSite_chartSmallEtaleRestriction_iff
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.obj) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.1) :
     (chartSmallEtaleRestriction B S hS X M U).IsFiniteTypeOnSite ↔
       (M.over U).IsFiniteTypeOnSite :=
   (@Stacks.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_reindex_iff _ _ _ _
-    ((SmallEtale.topology B S hS X.obj).over U)
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
+    ((SmallEtale.topology B S hS X.1).over U)
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
     (isContinuous_chartLocalization_chartSpace B S hS X U)
+    inferInstance
     ((structureRingSheaf B S hS X).over U)
     (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X U)
     (isDenseSubsite_chartLocalization_chartSpace B S hS X U)

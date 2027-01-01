@@ -99,7 +99,7 @@ lemma mem_isolatedPoints_of_mem_genericPoints_of_isClosed [NoetherianSpace X] {x
   have hcomp : ({x} : Set X) ∈ irreducibleComponents X := hcl.closure_eq ▸ hx
   have hcompl : ({x} : Set X)ᶜ = ⋃ C ∈ irreducibleComponents X \ {({x} : Set X)}, C := by
     ext y
-    simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Set.mem_iUnion, Set.mem_sdiff,
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Set.mem_iUnion, Set.mem_diff,
       exists_prop]
     refine ⟨fun hy => ⟨irreducibleComponent y, ⟨irreducibleComponent_mem_irreducibleComponents y,
       fun h => hy (h ▸ mem_irreducibleComponent : y ∈ ({x} : Set X))⟩, mem_irreducibleComponent⟩,
@@ -110,7 +110,7 @@ lemma mem_isolatedPoints_of_mem_genericPoints_of_isClosed [NoetherianSpace X] {x
   refine ⟨hcl, isClosed_compl_iff.mp ?_⟩
   rw [hcompl]
   exact ((NoetherianSpace.finite_irreducibleComponents (α := X)).subset
-    Set.sdiff_subset).isClosed_biUnion fun C hC => isClosed_of_mem_irreducibleComponents C hC.1
+    Set.diff_subset).isClosed_biUnion fun C hC => isClosed_of_mem_irreducibleComponents C hC.1
 
 end IsolatedPoints
 
@@ -132,7 +132,7 @@ def isolatedPointsEnum : Fin (Nat.card (isolatedPoints X)) ≃ isolatedPoints X 
 and each isolated point. -/
 def cohDecompositionOpen : Option (Fin (Nat.card (isolatedPoints X))) → X.Opens
   | none => ⟨(isolatedPoints X)ᶜ, isClosed_isolatedPoints.isOpen_compl⟩
-  | some j => ⟨{(isolatedPointsEnum X j : X)}, (isolatedPointsEnum X j).property.isOpen⟩
+  | some j => ⟨{(isolatedPointsEnum X j : X)}, (isolatedPointsEnum X j).2.isOpen⟩
 
 variable {X}
 
@@ -157,8 +157,8 @@ lemma eq_of_mem_cohDecompositionOpen {y : X} {i k : Option (Fin (Nat.card (isola
   rcases i with _ | i <;> rcases k with _ | k <;>
     simp only [mem_cohDecompositionOpen_none, mem_cohDecompositionOpen_some] at hi hk
   · rfl
-  · exact (hi (hk ▸ (isolatedPointsEnum X k).property)).elim
-  · exact (hk (hi ▸ (isolatedPointsEnum X i).property)).elim
+  · exact (hi (hk ▸ (isolatedPointsEnum X k).2)).elim
+  · exact (hk (hi ▸ (isolatedPointsEnum X i).2)).elim
   · exact congrArg some ((isolatedPointsEnum X).injective (Subtype.ext (hi.symm.trans hk)))
 
 omit [IsNoetherian X] in

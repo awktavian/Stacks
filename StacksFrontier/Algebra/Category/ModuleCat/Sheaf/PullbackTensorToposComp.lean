@@ -81,8 +81,8 @@ universe w w' w'' v u v' u' v'' u''
 
 section ChainComp
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
-    {Z : RingedSite.{u'', v'', w''}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+    {Z : RingedTopos.{v'', u'', w''}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
@@ -148,10 +148,10 @@ theorem pullbackTensorStep2_comp
     (t : ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor Z.O))).obj (F, G) ⟶
       (pushforwardModules ψ).obj ((pushforwardModules φ).obj N)) :
     pullbackTensorStep2 χ F G N (t ≫ (pushforwardModulesCompIso φ ψ χ τ hτ).hom.app N) =
-      ⟨(pullbackTensorStep2 ψ F G ((pushforwardModules φ).obj N) t).val ≫
+      ⟨(pullbackTensorStep2 ψ F G ((pushforwardModules φ).obj N) t).1 ≫
           (moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).map
             ((pushforwardModulesCompIso φ ψ χ τ hτ).hom.app N),
-        (pullbackTensorStep2 ψ F G ((pushforwardModules φ).obj N) t).property.comp
+        (pullbackTensorStep2 ψ F G ((pushforwardModules φ).obj N) t).2.comp
           ((pushforwardModulesCompIso φ ψ χ τ hτ).hom.app N)⟩ :=
   bilinearEquivTensorSheafHom_symm_naturality
     (hA := (Stacks.SheafOfModules.Tensor.ringSheaf Z.O).property) t

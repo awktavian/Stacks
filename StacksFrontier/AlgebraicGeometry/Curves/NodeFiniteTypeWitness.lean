@@ -103,7 +103,7 @@ abbrev nodalPlaneAlgebra : Type u :=
 theorem isRelPrime_X_zero_X_one :
     IsRelPrime (MvPolynomial.X 0 : MvPolynomial (Fin 2) k) (MvPolynomial.X 1) := by
   rintro d ⟨e, he⟩ hd1
-  rcases (MvPolynomial.prime_X (i := (0 : Fin 2)) (R := k)).irreducible.isUnit_or_isUnit he with
+  rcases (MvPolynomial.X_prime (i := (0 : Fin 2)) (R := k)).irreducible.isUnit_or_isUnit he with
     hu | hu
   · exact hu
   · have hassoc : Associated d (MvPolynomial.X 0 : MvPolynomial (Fin 2) k) :=
@@ -114,9 +114,9 @@ theorem isRelPrime_X_zero_X_one :
 theorem isRadical_X_zero_mul_X_one :
     IsRadical ((MvPolynomial.X 0 : MvPolynomial (Fin 2) k) * MvPolynomial.X 1) :=
   fun _ _ hy => (isRelPrime_X_zero_X_one k).mul_dvd
-    ((MvPolynomial.prime_X (i := (0 : Fin 2)) (R := k)).dvd_of_dvd_pow
+    ((MvPolynomial.X_prime (i := (0 : Fin 2)) (R := k)).dvd_of_dvd_pow
       ((dvd_mul_right _ _).trans hy))
-    ((MvPolynomial.prime_X (i := (1 : Fin 2)) (R := k)).dvd_of_dvd_pow
+    ((MvPolynomial.X_prime (i := (1 : Fin 2)) (R := k)).dvd_of_dvd_pow
       ((dvd_mul_left _ _).trans hy))
 
 /-- **`k[x, y]/(xy)` is reduced.** -/
@@ -184,8 +184,8 @@ theorem span_eq_nodalPlaneOriginIdeal :
   have hmap : Ideal.span {Ideal.Quotient.mk _ (MvPolynomial.X 0 : MvPolynomial (Fin 2) k),
       Ideal.Quotient.mk _ (MvPolynomial.X 1)} =
       (MvPolynomial.idealOfVars (Fin 2) k).map
-        (Ideal.Quotient.mk (Ideal.span
-          {(MvPolynomial.X 0 : MvPolynomial (Fin 2) k) * MvPolynomial.X 1})) := by
+        (Ideal.Quotient.mk (Ideal.span {(MvPolynomial.X 0 : MvPolynomial (Fin 2) k) *
+          MvPolynomial.X 1})) := by
     rw [← span_X_eq_idealOfVars, Ideal.map_span]
     congr 1
     simp
@@ -273,17 +273,16 @@ local ring `k[x, y]_{(x,y)}` by the nodal equation.**  Localization commutes wit
 theorem isLocalization_quotient_nodalPlaneLocalIdeal :
     IsLocalization.AtPrime (planeLocalRing k ⧸ nodalPlaneLocalIdeal k)
       (nodalPlaneOriginIdeal k) := by
-  change IsLocalization (nodalPlaneOriginIdeal k).primeCompl _
+  show IsLocalization (nodalPlaneOriginIdeal k).primeCompl _
   rw [← algebraMapSubmonoid_primeCompl_eq k]
   infer_instance
 
 /-- The two coordinate functions generate the maximal ideal of the local ring at the origin. -/
 theorem span_eq_maximalIdeal_nodalPlaneLocalRing :
-    Ideal.span
-        {algebraMap (nodalPlaneAlgebra k) (nodalPlaneLocalRing k)
-            (Ideal.Quotient.mk _ (MvPolynomial.X 0)),
-          algebraMap (nodalPlaneAlgebra k) (nodalPlaneLocalRing k)
-            (Ideal.Quotient.mk _ (MvPolynomial.X 1))} =
+    Ideal.span {algebraMap (nodalPlaneAlgebra k) (nodalPlaneLocalRing k)
+          (Ideal.Quotient.mk _ (MvPolynomial.X 0)),
+        algebraMap (nodalPlaneAlgebra k) (nodalPlaneLocalRing k)
+          (Ideal.Quotient.mk _ (MvPolynomial.X 1))} =
       maximalIdeal (nodalPlaneLocalRing k) := by
   have h : (Ideal.span {Ideal.Quotient.mk _ (MvPolynomial.X 0 : MvPolynomial (Fin 2) k),
         Ideal.Quotient.mk _ (MvPolynomial.X 1)}).map
@@ -351,8 +350,7 @@ theorem hasNodalQuadraticRelation_nodalPlaneLocalRing :
   rw [hasNodalQuadraticRelation_iff_exists_generating_pair]
   refine ⟨nodalPlaneCoord k 0, nodalPlaneCoord k 1, 0, 1, 0,
     nodalPlaneCoord_mem_maximalIdeal k 0, nodalPlaneCoord_mem_maximalIdeal k 1,
-    span_eq_maximalIdeal_nodalPlaneLocalRing k, ?_,
-    (IsLocalRing.residue_ne_zero_iff_isUnit _).mpr (by simp), ?_⟩
+    span_eq_maximalIdeal_nodalPlaneLocalRing k, ?_, by simp, ?_⟩
   · rw [← IsLocalRing.spanFinrank_maximalIdeal_eq_finrank_cotangentSpace]
     exact spanFinrank_maximalIdeal_nodalPlaneLocalRing k
   · simp [nodalPlaneCoord_mul_eq_zero k]
@@ -495,9 +493,9 @@ theorem not_isReduced_doubleLinePlaneLocalRing :
   rw [← hts, ← map_mul, Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton] at hs
   obtain ⟨c, hc⟩ := hs
   have ht : t = MvPolynomial.X 0 * c :=
-    mul_right_cancel₀ (MvPolynomial.prime_X (i := (0 : Fin 2)) (R := k)).ne_zero
+    mul_right_cancel₀ (MvPolynomial.X_prime (i := (0 : Fin 2)) (R := k)).ne_zero
       (by linear_combination hc)
-  refine s.property ?_
+  refine s.2 ?_
   rw [← hts]
   exact RingHom.mem_ker.mpr (by simp [doubleLinePlaneEvalOrigin_mk, ht])
 

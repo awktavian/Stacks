@@ -56,7 +56,7 @@ attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
 
 section Level
 
-variable (Λ : Type) [CommRing Λ] {k : Type u} [Field k] [Finite k] (kbar : Type u) [Field kbar]
+variable (Λ : Type) [CommRing Λ] {k : Type u} [Field k] [Fintype k] (kbar : Type u) [Field kbar]
   [Algebra k kbar]
 
 /-- **`H⁰_c` along a decomposition into complementary open subschemes.** If `W = A ⊔ B` with `A`
@@ -169,7 +169,7 @@ theorem isZero_compactSupportSheafCohomology_zero_of_partition {X : Scheme.{u}}
         ((compactSupportSheafCohomology Λ (A.ι ≫ g) J' kbar 0).mapIso
           ((etaleModuleRestrictionCompIso.{u, 0} Λ A.ι e).app G))
       rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι]
-      change (⇑e) '' ((⇑e) ⁻¹' (Z a : Set X)) = _
+      show (⇑e) '' ((⇑e) ⁻¹' (Z a : Set X)) = _
       rw [Set.image_preimage_eq_inter_range]
       refine Set.inter_eq_left.2 ?_
       rw [he]
@@ -221,7 +221,7 @@ theorem isZero_compactSupportSheafCohomology_zero_of_smoothOfRelativeDimension [
     subst hg
     obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe i
     have hZ : (Z (ConnectedComponents.mk x) : Set X) = connectedComponent x := by
-      change ConnectedComponents.mk ⁻¹' {ConnectedComponents.mk x} = _
+      show ConnectedComponents.mk ⁻¹' {ConnectedComponents.mk x} = _
       exact connectedComponents_preimage_singleton
     have : IsClosedImmersion e := .of_isPreimmersion _ (by
       rw [he]; exact hclosed _)
@@ -260,32 +260,32 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  [IsNoetherian X.1] [Fact ℓ.Prime]
 
 /-- The levels of a lisse ℓ-adic sheaf, read on Mathlib's small étale site, restrict to locally
 constant sheaves of finite type on every open subscheme with closed image: the restriction is
 the level of the inverse image, which is lisse. -/
 theorem LAdicSheaf.isFiniteTypeLocallyConstant_restriction_etaleLevel (F : LAdicSheaf B X ℓ)
-    (hF : F.IsLisse) (n : ℕ) (V : Scheme.{u}) (e : V ⟶ X.obj) [IsOpenImmersion e]
+    (hF : F.IsLisse) (n : ℕ) (V : Scheme.{u}) (e : V ⟶ X.1) [IsOpenImmersion e]
     (hcl : IsClosed (Set.range e.base)) :
     Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (n + 1))) V.smallEtaleTopology
       ((etaleModuleRestriction.{u, 0} (ZMod (ℓ ^ (n + 1))) e).obj
         (LAdicSheaf.etaleLevel B X ℓ F n)) := by
-  have hV : B.Contains V := Scheme.size_lt_of_isOpenImmersion e X.property
+  have hV : B.Contains V := Scheme.size_lt_of_isOpenImmersion e X.2
   let VB : B.Scheme := B.obj V hV
   let eB : VB ⟶ X := ObjectProperty.homMk e
   have : IsClosedImmersion e := .of_isPreimmersion _ hcl
-  have : IsLocallyNoetherian X.obj := (inferInstance : IsNoetherian X.obj).toIsLocallyNoetherian
+  have : IsLocallyNoetherian X.1 := (inferInstance : IsNoetherian X.1).toIsLocallyNoetherian
   have : IsLocallyNoetherian V := isLocallyNoetherian_of_isOpenImmersion e
   have : CompactSpace V := e.isClosedEmbedding.compactSpace
-  have : IsNoetherian VB.obj := (⟨⟩ : IsNoetherian V)
+  have : IsNoetherian VB.1 := (⟨⟩ : IsNoetherian V)
   have h1 := LAdicSheaf.isFiniteTypeLocallyConstant_level_of_isLisse
     (LAdicSheaf.inverseImage eB F) (hF.inverseImage eB) n
   have h2 := (SmallEtale.isFiniteTypeLocallyConstant_sheafEquiv_functor_iff B VB
@@ -298,7 +298,7 @@ theorem LAdicSheaf.isFiniteTypeLocallyConstant_restriction_etaleLevel (F : LAdic
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) _ _)).app (F.level n)).symm ≪≫
     (etaleModuleInverseImageRestrictionIso.{u, 0} (ZMod (ℓ ^ (n + 1))) e).app _
 
-variable {k : Type u} [Field k] [Finite k] (f : X.obj ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
 
@@ -308,7 +308,7 @@ namespace LAdicSheaf
 field, connected or not** ([Tag 03VL](https://stacks.math.columbia.edu/tag/03VL), last
 assertion, for every component): every level `H⁰_c(X_k̄, Fₙ)` vanishes. -/
 theorem subsingleton_rationalGeometricCompactlySupportedCohomology_zero_of_smoothOfRelativeDimension
-    [Nonempty X.obj] [IsAffine X.obj] [SmoothOfRelativeDimension 1 f] [IsAlgClosed kbar]
+    [Nonempty X.1] [IsAffine X.1] [SmoothOfRelativeDimension 1 f] [IsAlgClosed kbar]
     (F : LAdicSheaf B X ℓ) (hF : F.IsLisse) :
     Subsingleton (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F 0) := by
   have : NeZero ℓ := ⟨(Fact.out : ℓ.Prime).ne_zero⟩

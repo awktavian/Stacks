@@ -81,8 +81,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (V : SmallEtale B S hS X.obj)
-    {W : SmallEtale B S hS Y.obj}
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (V : SmallEtale B S hS X.1)
+    {W : SmallEtale B S hS Y.1}
     (g : (comparisonFunctor B S hS Y).obj W ⟶ chartBaseChange B S hS f V)
 
 /-! ### The chart morphism induced by a chart over a base change -/
@@ -90,7 +90,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The morphism of étale charts underlying a morphism `W ⟶ Y ×_X V` of the spaces-étale site
 of `Y`: the Yoneda preimage of the composite with the cartesian projection of Tag 03G2. -/
 noncomputable abbrev chartBaseChangeChartHom :
-    (SmallEtale.toOver B S hS Y.obj).obj W ⟶ (SmallEtale.toOver B S hS X.obj).obj V :=
+    (SmallEtale.toOver B S hS Y.1).obj W ⟶ (SmallEtale.toOver B S hS X.1).obj V :=
   chartBaseChangeMap B S hS f V (StructuredArrow.mk g.op)
 
 /-- The morphism of schemes `chartScheme W ⟶ chartScheme V` induced by a morphism
@@ -160,42 +160,42 @@ change `Y ×_X openChart V O`: on charts it is the restriction of the induced ch
 Tag 03G2. -/
 noncomputable def chartBaseChangeOpenChartHom :
     (comparisonFunctor B S hS Y).obj
-        (openChart B S hS Y.obj W (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O)) ⟶
-      chartBaseChange B S hS f (openChart B S hS X.obj V O) :=
+        (openChart B S hS Y.1 W (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O)) ⟶
+      chartBaseChange B S hS f (openChart B S hS X.1 V O) :=
   ObjectProperty.homMk (Over.homMk
     (((spacesBaseChange B S hS f).isPullback
-        ((comparisonFunctor B S hS X).obj (openChart B S hS X.obj V O))).lift
+        ((comparisonFunctor B S hS X).obj (openChart B S hS X.1 V O))).lift
       (ObjectProperty.homMk (yoneda.map
         (openSubHomOfRestrict (chartBaseChangeChartHom B S hS f V g) O)) :
         (SpacesEtale.toSpaces B S hS Y).obj ((comparisonFunctor B S hS Y).obj
-            (openChart B S hS Y.obj W (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O))) ⟶
+            (openChart B S hS Y.1 W (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O))) ⟶
           (SpacesEtale.toSpaces B S hS X).obj
-            ((comparisonFunctor B S hS X).obj (openChart B S hS X.obj V O)))
+            ((comparisonFunctor B S hS X).obj (openChart B S hS X.1 V O)))
       ((comparisonFunctor B S hS Y).obj
-        (openChart B S hS Y.obj W
+        (openChart B S hS Y.1 W
           (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O))).obj.hom
       (ObjectProperty.hom_ext _ (by
         change yoneda.map (openSubHomOfRestrict (chartBaseChangeChartHom B S hS f V g) O) ≫
-            yoneda.map (openSubHom ((SmallEtale.toOver B S hS X.obj).obj V) O) ≫ V.obj.hom =
-          (yoneda.map (openSubHom ((SmallEtale.toOver B S hS Y.obj).obj W)
+            yoneda.map (openSubHom ((SmallEtale.toOver B S hS X.1).obj V) O) ≫ V.obj.hom =
+          (yoneda.map (openSubHom ((SmallEtale.toOver B S hS Y.1).obj W)
             (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O)) ≫ W.obj.hom) ≫ f.hom
         rw [← Category.assoc, ← yoneda.map_comp,
           openSubHomOfRestrict_comp_openSubHom (chartBaseChangeChartHom B S hS f V g) O,
           yoneda.map_comp, Category.assoc,
           yoneda_map_chartBaseChangeChartHom_comp_hom B S hS f V g, Category.assoc])))
     (((spacesBaseChange B S hS f).isPullback
-        ((comparisonFunctor B S hS X).obj (openChart B S hS X.obj V O))).lift_snd _ _ _))
+        ((comparisonFunctor B S hS X).obj (openChart B S hS X.1 V O))).lift_snd _ _ _))
 
 /-- `AlgebraicGeometry.Space.chartBaseChangeOpenChartHom` is characterised by its composite with
 the cartesian projection of Tag 03G2: it is the restriction of the induced chart morphism. -/
 theorem chartBaseChangeOpenChartHom_comp_projection :
     (SpacesEtale.toSpaces B S hS Y).map (chartBaseChangeOpenChartHom B S hS f V g O) ≫
         (spacesBaseChange B S hS f).projection.app
-          ((comparisonFunctor B S hS X).obj (openChart B S hS X.obj V O)) =
+          ((comparisonFunctor B S hS X).obj (openChart B S hS X.1 V O)) =
       ObjectProperty.homMk (yoneda.map
         (openSubHomOfRestrict (chartBaseChangeChartHom B S hS f V g) O)) :=
   ((spacesBaseChange B S hS f).isPullback
-    ((comparisonFunctor B S hS X).obj (openChart B S hS X.obj V O))).lift_fst _ _ _
+    ((comparisonFunctor B S hS X).obj (openChart B S hS X.1 V O))).lift_fst _ _ _
 
 /-- The outer cartesian square: the Zariski square `O ×_{chartScheme V} chartScheme W` read
 among algebraic spaces, with the two composites to `openChart V O` and to `V` spelled through
@@ -203,14 +203,14 @@ the cartesian projection of Tag 03G2. -/
 theorem isPullback_projection_chartBaseChangeOpenChartHom :
     IsPullback
       ((SpacesEtale.toSpaces B S hS Y).map ((comparisonFunctor B S hS Y).map
-        (openChartInclusion B S hS Y.obj W (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O))))
+        (openChartInclusion B S hS Y.1 W (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O))))
       ((SpacesEtale.toSpaces B S hS Y).map (chartBaseChangeOpenChartHom B S hS f V g O) ≫
         (spacesBaseChange B S hS f).projection.app
-          ((comparisonFunctor B S hS X).obj (openChart B S hS X.obj V O)))
+          ((comparisonFunctor B S hS X).obj (openChart B S hS X.1 V O)))
       ((SpacesEtale.toSpaces B S hS Y).map g ≫
         (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS X).obj V))
       ((SpacesEtale.toSpaces B S hS X).map ((comparisonFunctor B S hS X).map
-        (openChartInclusion B S hS X.obj V O))) := by
+        (openChartInclusion B S hS X.1 V O))) := by
   rw [chartBaseChangeOpenChartHom_comp_projection B S hS f V g O,
     toSpaces_map_comp_projection_app B S hS f V g]
   have h := (isPullback_openSubHomOfRestrict (chartBaseChangeChartHom B S hS f V g) O).map yoneda
@@ -222,31 +222,31 @@ so they agree as soon as they do after the cartesian projection — which is the
 and after the structure morphism to `Y`, which is automatic in the spaces-étale site. -/
 theorem chartBaseChangeOpenChartHom_comp :
     (comparisonFunctor B S hS Y).map
-          (openChartInclusion B S hS Y.obj W
+          (openChartInclusion B S hS Y.1 W
             (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O)) ≫ g =
       chartBaseChangeOpenChartHom B S hS f V g O ≫
         (spacesBaseChange B S hS f).functor.map
-          ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.obj V O)) := by
+          ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.1 V O)) := by
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext ?_)
   refine ((spacesBaseChange B S hS f).isPullback
     ((comparisonFunctor B S hS X).obj V)).hom_ext ?_ ?_
   · have hnat : (SpacesEtale.toSpaces B S hS Y).map
           ((spacesBaseChange B S hS f).functor.map
-            ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.obj V O))) ≫
+            ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.1 V O))) ≫
           (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS X).obj V) =
         (spacesBaseChange B S hS f).projection.app
-            ((comparisonFunctor B S hS X).obj (openChart B S hS X.obj V O)) ≫
+            ((comparisonFunctor B S hS X).obj (openChart B S hS X.1 V O)) ≫
           (SpacesEtale.toSpaces B S hS X).map
-            ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.obj V O)) :=
+            ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.1 V O)) :=
       (spacesBaseChange B S hS f).projection.naturality _
-    change ((SpacesEtale.toSpaces B S hS Y).map ((comparisonFunctor B S hS Y).map
-          (openChartInclusion B S hS Y.obj W
+    show ((SpacesEtale.toSpaces B S hS Y).map ((comparisonFunctor B S hS Y).map
+          (openChartInclusion B S hS Y.1 W
             (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O))) ≫
           (SpacesEtale.toSpaces B S hS Y).map g) ≫
         (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS X).obj V) =
       ((SpacesEtale.toSpaces B S hS Y).map (chartBaseChangeOpenChartHom B S hS f V g O) ≫
           (SpacesEtale.toSpaces B S hS Y).map ((spacesBaseChange B S hS f).functor.map
-            ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.obj V O)))) ≫
+            ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.1 V O)))) ≫
         (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS X).obj V)
     rw [Category.assoc, Category.assoc, hnat,
       toSpaces_map_comp_projection_app B S hS f V g, ← Category.assoc,
@@ -255,12 +255,12 @@ theorem chartBaseChangeOpenChartHom_comp :
     exact (congrArg yoneda.map
       (openSubHomOfRestrict_comp_openSubHom (chartBaseChangeChartHom B S hS f V g) O)).symm
   · have h₁ := ((SpacesEtale.inclusion B S hS Y).map ((comparisonFunctor B S hS Y).map
-      (openChartInclusion B S hS Y.obj W
+      (openChartInclusion B S hS Y.1 W
         (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O)) ≫ g)).w
     have h₂ := ((SpacesEtale.inclusion B S hS Y).map
       (chartBaseChangeOpenChartHom B S hS f V g O ≫
         (spacesBaseChange B S hS f).functor.map
-          ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.obj V O)))).w
+          ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.1 V O)))).w
     exact h₁.trans h₂.symm
 
 /-- **The square of `AlgebraicGeometry.Space.chartBaseChangeOpenChartHom` over the given
@@ -268,15 +268,15 @@ morphism to the base change is cartesian**, read among algebraic spaces. -/
 theorem isPullback_toSpaces_chartBaseChangeOpenChartHom :
     IsPullback
       ((SpacesEtale.toSpaces B S hS Y).map ((comparisonFunctor B S hS Y).map
-        (openChartInclusion B S hS Y.obj W (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O))))
+        (openChartInclusion B S hS Y.1 W (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O))))
       ((SpacesEtale.toSpaces B S hS Y).map (chartBaseChangeOpenChartHom B S hS f V g O))
       ((SpacesEtale.toSpaces B S hS Y).map g)
       ((SpacesEtale.toSpaces B S hS Y).map ((spacesBaseChange B S hS f).functor.map
-        ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.obj V O)))) := by
+        ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.1 V O)))) := by
   refine IsPullback.of_bot
     (isPullback_projection_chartBaseChangeOpenChartHom B S hS f V g O) ?_
     (spacesBaseChange_naturality_isPullback B S hS f
-      ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.obj V O))).flip
+      ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.1 V O))).flip
   rw [← Functor.map_comp, ← Functor.map_comp, chartBaseChangeOpenChartHom_comp B S hS f V g O]
 
 /-- **The square of `AlgebraicGeometry.Space.chartBaseChangeOpenChartHom` over the given
@@ -286,10 +286,10 @@ of `W` cut out by the preimage of `O` *is* the base change of `W` along the incl
 theorem isPullback_chartBaseChangeOpenChartHom :
     IsPullback
       ((comparisonFunctor B S hS Y).map
-        (openChartInclusion B S hS Y.obj W (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O)))
+        (openChartInclusion B S hS Y.1 W (chartBaseChangeSchemeMap B S hS f V g ⁻¹ᵁ O)))
       (chartBaseChangeOpenChartHom B S hS f V g O) g
       ((spacesBaseChange B S hS f).functor.map
-        ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.obj V O))) :=
+        ((comparisonFunctor B S hS X).map (openChartInclusion B S hS X.1 V O))) :=
   isPullback_of_toSpaces B S hS
     (isPullback_toSpaces_chartBaseChangeOpenChartHom B S hS f V g O)
 
@@ -306,7 +306,7 @@ theorem isCovering_chartBaseChangeOpenChartHom
     (hg : SpacesEtale.IsCovering B S hS Y
       ⟨chartBaseChange B S hS f V, PreZeroHypercover.singleton.{u + 1} g⟩) :
     SpacesEtale.IsCovering B S hS Y
-      ⟨chartBaseChange B S hS f (openChart B S hS X.obj V O),
+      ⟨chartBaseChange B S hS f (openChart B S hS X.1 V O),
         PreZeroHypercover.singleton.{u + 1}
           (chartBaseChangeOpenChartHom B S hS f V g O)⟩ :=
   SpacesEtale.isCovering_singleton_of_isSurjective B S hS
@@ -324,12 +324,12 @@ by Tag 03H7 rather than assumed.  The order of the quantifiers is the content: `
 before `O`, so a bound by `chartScheme W` bounds every member of the family at once, every
 `chartScheme (openChart W Q)` being an open subscheme of `chartScheme W`. -/
 theorem exists_openChart_isCovering_chartBaseChange_openChart :
-    ∃ W : SmallEtale B S hS Y.obj, ∀ O : (chartScheme V).Opens,
+    ∃ W : SmallEtale B S hS Y.1, ∀ O : (chartScheme V).Opens,
       ∃ (Q : (chartScheme W).Opens)
-        (gO : (comparisonFunctor B S hS Y).obj (openChart B S hS Y.obj W Q) ⟶
-          chartBaseChange B S hS f (openChart B S hS X.obj V O)),
+        (gO : (comparisonFunctor B S hS Y).obj (openChart B S hS Y.1 W Q) ⟶
+          chartBaseChange B S hS f (openChart B S hS X.1 V O)),
         SpacesEtale.IsCovering B S hS Y
-          ⟨chartBaseChange B S hS f (openChart B S hS X.obj V O),
+          ⟨chartBaseChange B S hS f (openChart B S hS X.1 V O),
             PreZeroHypercover.singleton.{u + 1} gO⟩ := by
   obtain ⟨W, g, -, -, hg⟩ :=
     exists_etaleChart_singleton_covering B S hS Y (chartBaseChange B S hS f V)

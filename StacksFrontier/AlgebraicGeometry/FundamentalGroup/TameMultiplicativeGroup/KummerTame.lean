@@ -40,7 +40,7 @@ theorem adjoin_preimage_val_eq_top {K L : Type*} [Field K] [Field L] [Algebra K 
     exact ⟨⟨s, subset_adjoin K S hs⟩, rfl⟩
   have hx : (x : L) ∈ (adjoin K (Subtype.val ⁻¹' S : Set (adjoin K S))).map (adjoin K S).val := by
     rw [hmap]
-    exact x.property
+    exact x.2
   obtain ⟨y, hy, hyx⟩ := hx
   rwa [← Subtype.ext hyx]
 
@@ -155,13 +155,13 @@ theorem isTamelyRamifiedWithRespectTo_of_kummer (hn : IsUnit (n : k)) (hn0 : 0 <
       rw [Algebra.adjoin_le_iff]
       rintro z (hz | ⟨i, rfl⟩)
       · rw [Set.mem_singleton_iff.mp hz]
-        change ψ (coord F) ∈ M
+        show ψ (coord F) ∈ M
         rcases hθ with h | h
         · rw [← h]
           exact hθM
         · rw [eq_inv_of_mul_eq_one_right h]
           exact inv_mem hθM
-      · change ψ (algebraMap F (Ring F) _) ∈ M
+      · show ψ (algebraMap F (Ring F) _) ∈ M
         exact (le_sup_right : E ≤ M) (subset_adjoin K _ ⟨_, rfl⟩)
     rw [adjoin_coord_basis_eq_top k F n hn0] at hS
     have hrange : Algebra.adjoin K (Set.range ψ) ≤ M.toSubalgebra := by
@@ -174,22 +174,20 @@ theorem isTamelyRamifiedWithRespectTo_of_kummer (hn : IsUnit (n : k)) (hn0 : 0 <
   exact IsDiscreteValuationRing.isTamelyRamifiedWithRespectTo_of_pow_eq_of_sup hπ hn0 hunit hθn E
     hE hgen'
 
-omit [FiniteDimensional k F] [Algebra.IsSeparable k F] in
 /-- The Kummer map sends the constant `a ∈ k` of `k[x]_x` to the constant `a ∈ F` of `F[X]_X`. -/
 theorem kummerMap_const (a : k) :
     algebraMap F (Ring F) (algebraMap k F a) =
       kummerMap k F n (algebraMap k[X] (Ring k) (C a)) := by
   rw [kummerMap_C, IsScalarTower.algebraMap_apply F F[X] (Ring F), ← C_eq_algebraMap]
 
-omit [FiniteDimensional k F] [Algebra.IsSeparable k F] in
 /-- The Kummer map sends `x⁻¹ ∈ k[x]_x` to `X⁻ⁿ ∈ F[X]_X`. -/
 theorem kummerMap_invSelf :
     kummerMap k F n (IsLocalization.Away.invSelf (X : k[X])) =
-      ((isUnit_coord F).unit⁻¹ : (Ring F)ˣ).val ^ n := by
+      ((isUnit_coord F).unit⁻¹ : (Ring F)ˣ).1 ^ n := by
   have h1 : kummerMap k F n (IsLocalization.Away.invSelf (X : k[X])) * coord F ^ n = 1 := by
     rw [← kummerMap_coord k F n, ← map_mul, mul_comm, coord, IsLocalization.Away.mul_invSelf,
       map_one]
-  have h2 : ((isUnit_coord F).unit⁻¹ : (Ring F)ˣ).val ^ n * coord F ^ n = 1 := by
+  have h2 : ((isUnit_coord F).unit⁻¹ : (Ring F)ˣ).1 ^ n * coord F ^ n = 1 := by
     rw [← mul_pow, (isUnit_coord F).val_inv_mul, one_pow]
   exact ((isUnit_coord F).pow n).mul_left_inj.mp (h1.trans h2.symm)
 
@@ -218,7 +216,7 @@ theorem isTameCover_kummerCover (hn : IsUnit (n : k)) (hn0 : 0 < n) :
       (fun a ↦ (congrArg ψ (kummerMap_const k F n a)).trans (hψ _)) hgen
     rw [← map_pow, ← kummerMap_coord k F n]
     exact hψ X
-  · change Stacks.FundamentalGroup.IsTamelyRamifiedInCodimensionOne (chartInfty k)
+  · show Stacks.FundamentalGroup.IsTamelyRamifiedInCodimensionOne (chartInfty k)
       (Spec.map (CommRingCat.ofHom (kummerMap k F n)))
     rw [isTamelyRamifiedInCodimensionOne_chartInfty_iff]
     refine isTamelyRamifiedInCodimensionOne_chartZero_of (Ring F)
@@ -228,7 +226,7 @@ theorem isTameCover_kummerCover (hn : IsUnit (n : k)) (hn0 : 0 < n) :
         IsLocalization.Away.invSelf (X : k[X]) := by
       rw [inversionHom_algebraMap, inverseCoordinate, coe_eval₂RingHom, eval₂_X]
     refine isTamelyRamifiedWithRespectTo_of_kummer hn hn0 q hq K L ψ
-      (ψ ((isUnit_coord F).unit⁻¹ : (Ring F)ˣ).val) ?_ (Or.inr ?_) (fun z ↦ ?_) (fun a ↦ ?_) hgen
+      (ψ ((isUnit_coord F).unit⁻¹ : (Ring F)ˣ).1) ?_ (Or.inr ?_) (fun z ↦ ?_) (fun a ↦ ?_) hgen
     · rw [← map_pow, ← kummerMap_invSelf k F n, ← hinvX]
       exact hψ X
     · rw [← map_mul, (isUnit_coord F).val_inv_mul, map_one]

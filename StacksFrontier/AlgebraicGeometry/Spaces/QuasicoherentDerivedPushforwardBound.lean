@@ -50,16 +50,13 @@ chart the direct image is computed by a base change of `X ×_Y A ⟶ A` (Stacks 
 * [Stacks Project, Tag 08GW](https://stacks.math.columbia.edu/tag/08GW)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
-attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
 open CategoryTheory.PushforwardMayerVietoris
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -79,7 +76,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 quasi-coherent cohomology sheaves vanishing above `c` to a complex whose cohomology sheaves
 vanish above `c + N`. -/
 def PushforwardRaisesBoundBy {W Y : AlgebraicSpaces B S hS} (g : W ⟶ Y) (N : ℤ) : Prop :=
-  ∀ I : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ, I.IsKInjective →
+  ∀ I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ, I.IsKInjective →
     (∀ q : ℤ, (I.homology q).IsQuasicoherentOnSite) → ∀ c : ℤ,
       (DerivedCategory.Q.obj I).IsLE c →
       (DerivedCategory.Q.obj (((modulePushforward B S hS g).mapHomologicalComplex
@@ -106,7 +103,7 @@ theorem pushforwardRaisesBoundBy_zero_of_isAffineHom {W Y : AlgebraicSpaces B S 
 commutes with cohomology. -/
 theorem isLE_Q_obj_etaleModulePullback {W Z : AlgebraicSpaces B S hS}
     (j : W ⟶ Z) (hj : IsEtale B S hS j.hom)
-    (I : CochainComplex (Modules.{u, u} B S hS Z.obj Z.property) ℤ) (c : ℤ)
+    (I : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ) (c : ℤ)
     (hc : (DerivedCategory.Q.obj I).IsLE c) :
     (DerivedCategory.Q.obj (((etaleModulePullback.{u, u} B S hS j hj).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj I)).IsLE c := by
@@ -125,8 +122,8 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W Y : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 include hsq in
 /-- **The Mayer–Vietoris step.**  Let `(U ⊆ W, V → W)` be an elementary distinguished square and
@@ -154,12 +151,12 @@ theorem pushforwardRaisesBoundBy_of_isElementaryDistinguishedSquare (g : W ⟶ Y
   have := hasRightDerivedFunctor_modulePushforward B S hS g
   let RF := ((modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
   let α := ((modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
   let _ := Functor.IsRightDerivedFunctor.commShift RF α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) ℤ
   have : RF.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
       (modulePushforward B S hS g) RF α
@@ -203,7 +200,7 @@ theorem pushforwardRaisesBoundBy_of_isElementaryDistinguishedSquare (g : W ⟶ Y
     (RF.map_distinguished _ (binaryBiproductTriangle_distinguished _ _)) (c + N)
     (key _ _ (isEtale_edsOpenHom B S hS hsq) N hU) (key _ _ (isEtale_edsEtaleHom B S hS hsq) N hV)
   have hP' := key _ _ (isEtale_edsInterHom B S hS hsq) (N - 1) hP
-  have hshift : ∀ X : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property),
+  have hshift : ∀ X : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2),
       X.IsLE (c + (N - 1)) → (X⟦(-1 : ℤ)⟧).IsLE (c + N) := fun X hX => by
     have := hX
     exact DerivedCategory.TStructure.t.isLE_shift X (c + (N - 1)) (-1) (c + N) (by omega)
@@ -242,16 +239,9 @@ section BaseChange
 attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_QuasicoherentDerivedPushforwardBound
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable {W A : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 include hsq in
 /-- **The Mayer–Vietoris step, uniformly in the base change.**  Let `(U ⊆ W, V → W)` be an
@@ -274,8 +264,7 @@ theorem pushforwardRaisesBoundBy_baseChange_of_isElementaryDistinguishedSquare (
         PushforwardRaisesBoundBy B S hS f' (N - 1))
     (T X' : AlgebraicSpaces B S hS) (h : T ⟶ A) (i : X' ⟶ W) (f' : X' ⟶ T)
     (sq : IsPullback i f' g h) : PushforwardRaisesBoundBy B S hS f' N := by
-  have hsq' :=
-    isElementaryDistinguishedSquare_preimage B S hS W.property X'.property Uo fV hsq i.hom
+  have hsq' := isElementaryDistinguishedSquare_preimage B S hS W.2 X'.2 Uo fV hsq i.hom
   have S₁ : IsPullback (ObjectProperty.homMk (Uo.fromPreimage i.hom) :
         edsOpen B S hS hsq' ⟶ edsOpen B S hS hsq)
       (edsOpenHom B S hS hsq') (edsOpenHom B S hS hsq) i :=
@@ -310,8 +299,8 @@ changes are affine, and the bound passes across elementary distinguished squares
 Mayer–Vietoris step. -/
 theorem exists_pushforwardRaisesBoundBy_baseChange_of_isAffineSpace
     (hZ : B.Contains (⊤_ Scheme.{u})) {X₀ Y₀ : AlgebraicSpaces B S hS} (f₀ : X₀ ⟶ Y₀)
-    (hY₀ : IsAffineSpace B S hS Y₀.obj) (hqc : IsQuasiCompactSpace B S hS X₀.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.obj) :
+    (hY₀ : IsAffineSpace B S hS Y₀.1) (hqc : IsQuasiCompactSpace B S hS X₀.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.1) :
     ∃ N : ℤ, ∀ (T X' : AlgebraicSpaces B S hS) (h : T ⟶ Y₀) (i : X' ⟶ X₀) (f' : X' ⟶ T),
       IsPullback i f' f₀ h → PushforwardRaisesBoundBy B S hS f' N := by
   have key := qcqs_induction_on_self B S hS hZ X₀ hqc hqs
@@ -328,7 +317,7 @@ theorem exists_pushforwardRaisesBoundBy_baseChange_of_isAffineSpace
     (fun W V U f hf hsq _ _ _ _ hPU hPV hPP hW' => by
       obtain ⟨NU, hNU⟩ := hPU hsq.isOpenSubspace.1
       obtain ⟨NV, hNV⟩ := hPV hsq.isAlgebraicSpace
-      obtain ⟨NP, hNP⟩ := hPP (edsInter B S hS hsq).property
+      obtain ⟨NP, hNP⟩ := hPP (edsInter B S hS hsq).2
       refine ⟨max NU (max NV (NP + 1)), fun T X' h i f' sq => ?_⟩
       have step : ∀ {P Q : AlgebraicSpaces B S hS} {N₁ N₂ : ℤ} (φ : P ⟶ Q) c R,
           φ ≫ c = R → N₁ ≤ N₂ →
@@ -345,9 +334,9 @@ theorem exists_pushforwardRaisesBoundBy_baseChange_of_isAffineSpace
           simp only [ObjectProperty.FullSubcategory.comp_hom, ← hf]; rfl)) (by omega) hNV
       · exact step _ _ _ (ObjectProperty.hom_ext _ (by
           simp only [ObjectProperty.FullSubcategory.comp_hom]; rfl)) (by omega) hNP)
-  obtain ⟨N, hN⟩ := key X₀.property
+  obtain ⟨N, hN⟩ := key X₀.2
   refine ⟨N, fun T X' h i f' sq => hN T X' h i f' ?_⟩
-  have e : (ObjectProperty.homMk (𝟙 X₀.obj) : X₀ ⟶ X₀) ≫ f₀ = f₀ :=
+  have e : (ObjectProperty.homMk (𝟙 X₀.1) : X₀ ⟶ X₀) ≫ f₀ = f₀ :=
     ObjectProperty.hom_ext _ (by simp)
   rw [e]
   exact sq
@@ -360,7 +349,7 @@ the cohomology of `f'_*(I|_{X'})` does, the two being isomorphic by Stacks 03LX.
 theorem isZero_etaleModulePullback_homology_modulePushforward
     {X Y X' Y' : AlgebraicSpaces B S hS} {i : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
     (sq : IsPullback i f' f g) (hg : IsEtale B S hS g.hom)
-    (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (q : ℤ)
+    (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (q : ℤ)
     (h : IsZero ((((modulePushforward B S hS f').mapHomologicalComplex (ComplexShape.up ℤ)).obj
       (((etaleModulePullback.{u, u} B S hS i
         (isEtale_of_isPullback B S hS f' i g f sq.flip hg)).mapHomologicalComplex
@@ -371,11 +360,11 @@ theorem isZero_etaleModulePullback_homology_modulePushforward
   have hi := isEtale_of_isPullback B S hS f' i g f sq.flip hg
   let J := ((etaleModulePullback.{u, u} B S hS i hi).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj I
-  let HC := HomologicalComplex.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property)
+  let HC := HomologicalComplex.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2)
     (ComplexShape.up ℤ) q
-  let HH := HomotopyCategory.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property)
+  let HH := HomotopyCategory.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2)
     (ComplexShape.up ℤ) q
-  let Qt := HomotopyCategory.quotient (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)
+  let Qt := HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)
   let e₁ : HH.obj (((modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         (etaleModulePullback.{u, u} B S hS g hg).mapHomotopyCategory (ComplexShape.up ℤ)).obj
           (Qt.obj I)) ≅
@@ -415,14 +404,14 @@ base change of `X ×_Y A ⟶ A`, so the cohomology of the direct image vanishes 
 on `V`, above `c + N`. -/
 theorem exists_pushforwardRaisesBoundBy_baseChange {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsQuasiCompactSpace B S hS Y.obj) :
+    (hY : IsQuasiCompactSpace B S hS Y.1) :
     ∃ N : ℤ, ∀ (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y'),
       IsPullback g' f' f g → PushforwardRaisesBoundBy B S hS f' N := by
   obtain ⟨U, a, hUaff, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.obj Y.property).1 hY
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.1 Y.2).1 hY
   have hE := (isEtale_iff_presheaf_of_yoneda B S hS a).1 het
-  let A : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk a, hE⟩
-  have hA : IsAffineChart B S hS Y.obj A := hUaff
+  let A : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk a, hE⟩
+  have hA : IsAffineChart B S hS Y.1 A := hUaff
   have hZ := B.contains_terminal
   obtain ⟨N, hN⟩ := exists_pushforwardRaisesBoundBy_baseChange_of_isAffineSpace B S hS hZ
     (chartBaseChangeProjection B S hS f A) (isAffineSpace_chartSpace B S hS Y A hA)
@@ -434,14 +423,14 @@ theorem exists_pushforwardRaisesBoundBy_baseChange {X Y : AlgebraicSpaces B S hS
   rw [HomologicalComplex.exactAt_iff_isZero_homology]
   refine isZero_of_subsingleton_val_obj B S hS Y' _ fun V => ?_
   -- the chart `V ×_Y A` of `Y'` over `V`
-  let γ := V.unop.obj.hom ≫ g.hom
+  let γ := V.unop.1.hom ≫ g.hom
   let r := hsurj.rep
   have sqr := r.isPullback' γ
   have hqE : Etale ((BigFppfOver.toScheme B S hS).map (r.snd γ)) :=
     hE.property γ (yoneda.map (r.fst' γ)) (r.snd γ) sqr
   have hqS : Surjective ((BigFppfOver.toScheme B S hS).map (r.snd γ)) :=
     hsurj.property γ (yoneda.map (r.fst' γ)) (r.snd γ) sqr
-  let W₀ : SmallEtale B S hS (chartSpace B S hS Y' V.unop).obj :=
+  let W₀ : SmallEtale B S hS (chartSpace B S hS Y' V.unop).1 :=
     ⟨CostructuredArrow.mk (yoneda.map (r.snd γ)), (presheaf_yoneda_map_etale_iff B S hS _).2 hqE⟩
   let W := (smallEtalePostcomp B S hS (chartToSpace B S hS Y' V.unop)
     (isEtale_chartToSpace B S hS Y' V.unop)).obj W₀
@@ -490,10 +479,10 @@ morphism of algebraic spaces `Y' ⟶ Y`, with base change `f' : X' ⟶ Y'` of `f
 @[stacks 08FA "part (3)"]
 theorem exists_isZero_homology_derivedModulePushforward_baseChange {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsQuasiCompactSpace B S hS Y.obj) :
+    (hY : IsQuasiCompactSpace B S hS Y.1) :
     ∃ N : ℤ, ∀ (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y'),
       IsPullback g' f' f g →
-      ∀ E : DerivedCategory (Modules.{u, u} B S hS X'.obj X'.property), QcohDerived B S hS X' E →
+      ∀ E : DerivedCategory (Modules.{u, u} B S hS X'.1 X'.2), QcohDerived B S hS X' E →
         (∀ m : ℤ, 0 < m → IsZero ((DerivedCategory.homologyFunctor _ m).obj E)) →
         ∀ m : ℤ, N ≤ m → IsZero ((DerivedCategory.homologyFunctor _ m).obj
           ((derivedModulePushforward B S hS f').obj E)) := by
@@ -519,9 +508,8 @@ of algebraic spaces over `S`, with `Y` quasi-compact.  There is an integer `N` s
 @[stacks 08FA "part (2)"]
 theorem exists_isZero_homology_derivedModulePushforward {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsQuasiCompactSpace B S hS Y.obj) :
-    ∃ N : ℤ, ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj
-        X.property), QcohDerived B S hS X E →
+    (hY : IsQuasiCompactSpace B S hS Y.1) :
+    ∃ N : ℤ, ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), QcohDerived B S hS X E →
       (∀ m : ℤ, 0 < m → IsZero ((DerivedCategory.homologyFunctor _ m).obj E)) →
       ∀ m : ℤ, N ≤ m → IsZero ((DerivedCategory.homologyFunctor _ m).obj
         ((derivedModulePushforward B S hS f).obj E)) := by

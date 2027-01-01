@@ -100,8 +100,7 @@ That the module is finite locally free of rank `r` on `X_r` is not proved here b
 `AlgebraicGeometry.Space.isFiniteLocallyFreeOfRank_modulePullback_fittingRankStratumHom`, on the
 tag's own hypotheses: it is clause (3) of Stacks 0CZ9 read at the inclusion of the stratum
 itself.  The ideal-theoretic universal property of a closed subspace is Stacks 03MB, proved in
-`StacksFrontier/AlgebraicGeometry/Spaces/FactorThroughClosedSubspace.lean`,
-which asks nothing of the
+`StacksFrontier/AlgebraicGeometry/Spaces/FactorThroughClosedSubspace.lean`, which asks nothing of the
 source, and what clause (3) needs is its chart-diagram reading,
 `AlgebraicGeometry.Space.range_le_iff_forall_chartDiagram_definingIdealAt_le`.
 
@@ -154,7 +153,7 @@ theorem inf_eq_range_preimage_ι {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (U 
   constructor
   · exact fun hx ↦ ⟨⟨⟨x, hx.1⟩, hx.2⟩, rfl⟩
   · rintro ⟨y, rfl⟩
-    exact ⟨y.val.property, y.property⟩
+    exact ⟨y.1.2, y.2⟩
 
 /-- The range of an immersion with algebraic source is a locally closed subspace: the morphism
 to its range is an isomorphism because the morphism is a monomorphism. -/
@@ -177,13 +176,13 @@ subspace.**
 The inverse image of `W` in the open complement of `T` is a closed subspace of that complement,
 so the meet `W ⊓ (X \ T)` is the range of a closed immersion followed by an open immersion, and
 a composite of immersions is an immersion. -/
-theorem isLocallyClosedSubspace_inf_openComplement (W T : Subfunctor X.obj)
+theorem isLocallyClosedSubspace_inf_openComplement (W T : Subfunctor X.1)
     (hW : IsClosedSubspace B S hS W) (hT : IsClosedSubspace B S hS T) :
     IsLocallyClosedSubspace B S hS (W ⊓ openComplement B S hS T) := by
   have hU : IsOpenSubspace B S hS (openComplement B S hS T) :=
-    isOpenSubspace_openComplement B S hS X.property T hT
+    isOpenSubspace_openComplement B S hS X.2 T hT
   have hpre : IsClosedSubspace B S hS (W.preimage (openComplement B S hS T).ι) :=
-    isClosedSubspace_preimage B S hS (openComplement B S hS T).ι W X.property hU.1 hW
+    isClosedSubspace_preimage B S hS (openComplement B S hS T).ι W X.2 hU.1 hW
   rw [inf_comm, inf_eq_range_preimage_ι B S hS (openComplement B S hS T) W]
   exact isLocallyClosedSubspace_range B S hS _ hpre.1
     (isImmersion_comp B S hS _ _ (isImmersion_of_isClosedImmersion B S hS hpre.2)
@@ -201,66 +200,66 @@ theorem isClosedSubspace_top_subfunctor {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
 
 /-- The predecessor `Z_{r-1}` of the `r`-th member of a chain `X ⊇ Z_0 ⊇ Z_1 ⊇ …` of closed
 subspaces of an algebraic space, with the convention `Z_{-1} = X` of Stacks 0CZ9. -/
-def closedChainPred (Z : ℕ → ClosedSubspaces B S hS X.obj) : ℕ → Subfunctor X.obj
+def closedChainPred (Z : ℕ → ClosedSubspaces B S hS X.1) : ℕ → Subfunctor X.1
   | 0 => ⊤
-  | r + 1 => (Z r).val
+  | r + 1 => (Z r).1
 
 /-- The predecessor of the zeroth member of a chain of closed subspaces is the whole space. -/
 @[simp]
-theorem closedChainPred_zero (Z : ℕ → ClosedSubspaces B S hS X.obj) :
+theorem closedChainPred_zero (Z : ℕ → ClosedSubspaces B S hS X.1) :
     closedChainPred B S hS X Z 0 = ⊤ := rfl
 
 /-- The predecessor of the `(r + 1)`-st member of a chain of closed subspaces is `Z r`. -/
 @[simp]
-theorem closedChainPred_succ (Z : ℕ → ClosedSubspaces B S hS X.obj) (r : ℕ) :
-    closedChainPred B S hS X Z (r + 1) = (Z r).val := rfl
+theorem closedChainPred_succ (Z : ℕ → ClosedSubspaces B S hS X.1) (r : ℕ) :
+    closedChainPred B S hS X Z (r + 1) = (Z r).1 := rfl
 
 /-- The predecessor of a member of a chain of closed subspaces is a closed subspace. -/
-theorem isClosedSubspace_closedChainPred (Z : ℕ → ClosedSubspaces B S hS X.obj) (r : ℕ) :
+theorem isClosedSubspace_closedChainPred (Z : ℕ → ClosedSubspaces B S hS X.1) (r : ℕ) :
     IsClosedSubspace B S hS (closedChainPred B S hS X Z r) := by
   cases r with
-  | zero => exact isClosedSubspace_top_subfunctor B S hS X.property
-  | succ k => exact (Z k).property
+  | zero => exact isClosedSubspace_top_subfunctor B S hS X.2
+  | succ k => exact (Z k).2
 
 /-- **The rank-`r` stratum `X_r = Z_{r-1} \ Z_r`** of a chain `X ⊇ Z_0 ⊇ Z_1 ⊇ …` of closed
 subspaces of an algebraic space, as a subfunctor of the ambient space: the part of the
 predecessor `Z_{r-1}` lying in the open complement of `Z_r`. -/
-def fittingRankStratum (Z : ℕ → ClosedSubspaces B S hS X.obj) (r : ℕ) : Subfunctor X.obj :=
-  closedChainPred B S hS X Z r ⊓ openComplement B S hS (Z r).val
+def fittingRankStratum (Z : ℕ → ClosedSubspaces B S hS X.1) (r : ℕ) : Subfunctor X.1 :=
+  closedChainPred B S hS X Z r ⊓ openComplement B S hS (Z r).1
 
 /-- The stratum `X_0` of a chain of closed subspaces is the open complement of `Z 0`. -/
 @[simp]
-theorem fittingRankStratum_zero (Z : ℕ → ClosedSubspaces B S hS X.obj) :
-    fittingRankStratum B S hS X Z 0 = openComplement B S hS (Z 0).val := by
+theorem fittingRankStratum_zero (Z : ℕ → ClosedSubspaces B S hS X.1) :
+    fittingRankStratum B S hS X Z 0 = openComplement B S hS (Z 0).1 := by
   rw [fittingRankStratum, closedChainPred_zero, top_inf_eq]
 
 /-- The stratum `X_{r+1}` of a chain of closed subspaces is the part of `Z r` lying in the open
 complement of `Z (r + 1)`. -/
 @[simp]
-theorem fittingRankStratum_succ (Z : ℕ → ClosedSubspaces B S hS X.obj) (r : ℕ) :
+theorem fittingRankStratum_succ (Z : ℕ → ClosedSubspaces B S hS X.1) (r : ℕ) :
     fittingRankStratum B S hS X Z (r + 1) =
-      (Z r).val ⊓ openComplement B S hS (Z (r + 1)).val := by
+      (Z r).1 ⊓ openComplement B S hS (Z (r + 1)).1 := by
   rw [fittingRankStratum, closedChainPred_succ]
 
 /-- **Each stratum `X_r = Z_{r-1} \ Z_r` of a chain of closed subspaces of an algebraic space is
 a locally closed subspace.** -/
-theorem isLocallyClosedSubspace_fittingRankStratum (Z : ℕ → ClosedSubspaces B S hS X.obj)
+theorem isLocallyClosedSubspace_fittingRankStratum (Z : ℕ → ClosedSubspaces B S hS X.1)
     (r : ℕ) :
     IsLocallyClosedSubspace B S hS (fittingRankStratum B S hS X Z r) :=
   isLocallyClosedSubspace_inf_openComplement B S hS X _ _
-    (isClosedSubspace_closedChainPred B S hS X Z r) (Z r).property
+    (isClosedSubspace_closedChainPred B S hS X Z r) (Z r).2
 
 /-- A stratum of a decreasing chain of closed subspaces lies in every earlier member of the
 chain. -/
-theorem fittingRankStratum_le_of_lt (Z : ℕ → ClosedSubspaces B S hS X.obj)
-    (hZ : Antitone fun r ↦ (Z r).val) {r s : ℕ} (hrs : r < s) :
-    fittingRankStratum B S hS X Z s ≤ (Z r).val := by
+theorem fittingRankStratum_le_of_lt (Z : ℕ → ClosedSubspaces B S hS X.1)
+    (hZ : Antitone fun r ↦ (Z r).1) {r s : ℕ} (hrs : r < s) :
+    fittingRankStratum B S hS X Z s ≤ (Z r).1 := by
   obtain ⟨k, rfl⟩ : ∃ k, s = k + 1 := ⟨s - 1, by omega⟩
   exact le_trans inf_le_left (hZ (Nat.lt_succ_iff.1 hrs))
 
 /-- The meet of two distinct strata of a decreasing chain of closed subspaces has no points. -/
 theorem range_pointsMap_ι_inf_fittingRankStratum_eq_empty
-    (Z : ℕ → ClosedSubspaces B S hS X.obj) (hZ : Antitone fun r ↦ (Z r).val) {r s : ℕ}
+    (Z : ℕ → ClosedSubspaces B S hS X.1) (hZ : Antitone fun r ↦ (Z r).1) {r s : ℕ}
     (hrs : r < s) :
     Set.range (pointsMap B S hS
         (fittingRankStratum B S hS X Z r ⊓ fittingRankStratum B S hS X Z s).toFunctor
@@ -281,12 +280,11 @@ empty algebraic subspace.
 For `r < s` the stratum `X_s` lies in `Z_{s-1} ⊆ Z_r` while `X_r` lies in the open complement of
 `Z_r`, so the meet has no points, and part (1) of Stacks 03BZ detects containment in an open
 subspace on points. -/
-theorem fittingRankStratum_inf_le_sheafify_bot (Z : ℕ → ClosedSubspaces B S hS X.obj)
-    (hZ : Antitone fun r ↦ (Z r).val) {r s : ℕ} (hrs : r ≠ s) :
+theorem fittingRankStratum_inf_le_sheafify_bot (Z : ℕ → ClosedSubspaces B S hS X.1)
+    (hZ : Antitone fun r ↦ (Z r).1) {r s : ℕ} (hrs : r ≠ s) :
     fittingRankStratum B S hS X Z r ⊓ fittingRankStratum B S hS X Z s ≤
-      (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS) := by
-  refine le_of_range_pointsMap_ι_subset B S hS (isOpenSubspace_sheafify_bot B S hS X.obj
-      X.property) ?_
+      (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS) := by
+  refine le_of_range_pointsMap_ι_subset B S hS (isOpenSubspace_sheafify_bot B S hS X.1 X.2) ?_
   rcases lt_or_gt_of_ne hrs with h | h
   · exact (range_pointsMap_ι_inf_fittingRankStratum_eq_empty B S hS X Z hZ h).trans_le
       (Set.empty_subset _)
@@ -302,13 +300,13 @@ The index is characterised without reference to the convention `Z_{-1} = X`: the
 chain, the latter being vacuous for `r = 0` and equivalent to membership in `Z_{r-1}` otherwise.
 Existence is the least index at which the point leaves the chain, and uniqueness holds because
 the chain decreases. -/
-theorem existsUnique_stratum_index (Z : ℕ → ClosedSubspaces B S hS X.obj)
-    (hempty : (⋂ r : ℕ, Set.range (pointsMap B S hS (Z r).val.toFunctor (Z r).val.ι)) = ∅)
-    (x : points B S hS X.obj) :
-    ∃! r : ℕ, x ∉ Set.range (pointsMap B S hS (Z r).val.toFunctor (Z r).val.ι) ∧
-      ∀ k < r, x ∈ Set.range (pointsMap B S hS (Z k).val.toFunctor (Z k).val.ι) := by
+theorem existsUnique_stratum_index (Z : ℕ → ClosedSubspaces B S hS X.1)
+    (hempty : (⋂ r : ℕ, Set.range (pointsMap B S hS (Z r).1.toFunctor (Z r).1.ι)) = ∅)
+    (x : points B S hS X.1) :
+    ∃! r : ℕ, x ∉ Set.range (pointsMap B S hS (Z r).1.toFunctor (Z r).1.ι) ∧
+      ∀ k < r, x ∈ Set.range (pointsMap B S hS (Z k).1.toFunctor (Z k).1.ι) := by
   classical
-  have hex : ∃ r : ℕ, x ∉ Set.range (pointsMap B S hS (Z r).val.toFunctor (Z r).val.ι) := by
+  have hex : ∃ r : ℕ, x ∉ Set.range (pointsMap B S hS (Z r).1.toFunctor (Z r).1.ι) := by
     by_contra h
     exact Set.eq_empty_iff_forall_notMem.1 hempty x
       (Set.mem_iInter.2 fun r ↦ not_not.1 fun hr ↦ h ⟨r, hr⟩)
@@ -323,10 +321,10 @@ theorem existsUnique_stratum_index (Z : ℕ → ClosedSubspaces B S hS X.obj)
 
 /-- A chain of closed subspaces whose defining ideal sheaves are the Fitting ideals of a module
 decreases, because the Fitting ideals increase. -/
-theorem antitone_of_definingIdealSheaf_eq_fittingIdeal (G : Modules.{u, u} B S hS X.obj X.property)
-    (Z : ℕ → ClosedSubspaces B S hS X.obj)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r) :
-    Antitone fun r ↦ (Z r).val := by
+theorem antitone_of_definingIdealSheaf_eq_fittingIdeal (G : Modules.{u, u} B S hS X.1 X.2)
+    (Z : ℕ → ClosedSubspaces B S hS X.1)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r) :
+    Antitone fun r ↦ (Z r).1 := by
   intro r s hrs
   refine le_of_definingIdealSheaf_le B S hS X (Z s) (Z r) ?_
   rw [hZ r, hZ s]
@@ -338,12 +336,12 @@ ideals of `G`, as in Stacks 0CZ9.  Then the strata `X_r = Z_{r-1} \ Z_r`, with t
 `Z_{-1} = X`, are locally closed subspaces of `X`, and distinct strata are disjoint. -/
 @[stacks 0CZA "the strata X_r = Z_{r-1} \\ Z_r are disjoint locally closed subspaces"]
 theorem isLocallyClosedSubspace_and_disjoint_fittingRankStratum
-    (G : Modules.{u, u} B S hS X.obj X.property) (Z : ℕ → ClosedSubspaces B S hS X.obj)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r) :
+    (G : Modules.{u, u} B S hS X.1 X.2) (Z : ℕ → ClosedSubspaces B S hS X.1)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r) :
     (∀ r : ℕ, IsLocallyClosedSubspace B S hS (fittingRankStratum B S hS X Z r)) ∧
       ∀ r s : ℕ, r ≠ s →
         fittingRankStratum B S hS X Z r ⊓ fittingRankStratum B S hS X Z s ≤
-          (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS) :=
+          (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS) :=
   ⟨isLocallyClosedSubspace_fittingRankStratum B S hS X Z,
     fun _ _ h ↦ fittingRankStratum_inf_le_sheafify_bot B S hS X Z
       (antitone_of_definingIdealSheaf_eq_fittingIdeal B S hS X G Z hZ) h⟩
@@ -357,39 +355,39 @@ The input is clause (1) of Stacks 0CZ9,
 sets of the Fitting closed subspaces have empty intersection, so every point leaves the chain,
 and it does so at a unique index because the chain decreases. -/
 @[stacks 0CZA "every point of X lies in exactly one stratum X_r = Z_{r-1} \\ Z_r"]
-theorem existsUnique_fittingRankStratum_index (G : Modules.{u, u} B S hS X.obj X.property)
-    (Z : ℕ → ClosedSubspaces B S hS X.obj)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r)
-    (hfin : ∀ W : SmallEtale B S hS X.obj,
-      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W)))
-    (x : points B S hS X.obj) :
-    ∃! r : ℕ, x ∉ Set.range (pointsMap B S hS (Z r).val.toFunctor (Z r).val.ι) ∧
-      ∀ k < r, x ∈ Set.range (pointsMap B S hS (Z k).val.toFunctor (Z k).val.ι) :=
+theorem existsUnique_fittingRankStratum_index (G : Modules.{u, u} B S hS X.1 X.2)
+    (Z : ℕ → ClosedSubspaces B S hS X.1)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r)
+    (hfin : ∀ W : SmallEtale B S hS X.1,
+      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W)))
+    (x : points B S hS X.1) :
+    ∃! r : ℕ, x ∉ Set.range (pointsMap B S hS (Z r).1.toFunctor (Z r).1.ι) ∧
+      ∀ k < r, x ∈ Set.range (pointsMap B S hS (Z k).1.toFunctor (Z k).1.ι) :=
   existsUnique_stratum_index B S hS X Z
     (iInter_range_pointsMap_ι_fittingClosedSubspace_eq_empty B S hS X G Z hZ hfin) x
 
 /-! ### The disjoint union of the strata -/
 
 /-- The rank-`r` stratum `X_r = Z_{r-1} \ Z_r`, as an algebraic space over `S`. -/
-def fittingRankStratumSpace (Z : ℕ → ClosedSubspaces B S hS X.obj) (r : ℕ) :
+def fittingRankStratumSpace (Z : ℕ → ClosedSubspaces B S hS X.1) (r : ℕ) :
     AlgebraicSpaces B S hS :=
   ⟨(fittingRankStratum B S hS X Z r).toFunctor,
     (isLocallyClosedSubspace_fittingRankStratum B S hS X Z r).1⟩
 
 /-- The inclusion of the rank-`r` stratum in the ambient algebraic space. -/
-def fittingRankStratumHom (Z : ℕ → ClosedSubspaces B S hS X.obj) (r : ℕ) :
+def fittingRankStratumHom (Z : ℕ → ClosedSubspaces B S hS X.1) (r : ℕ) :
     fittingRankStratumSpace B S hS X Z r ⟶ X :=
   ObjectProperty.homMk (fittingRankStratum B S hS X Z r).ι
 
 /-- **The disjoint union `X' = ∐_{r ≥ 0} X_r`** of the strata of a chain of closed subspaces of
 an algebraic space, formed as a coproduct in the category of algebraic spaces over `S`. -/
-def fittingRankStratification (Z : ℕ → ClosedSubspaces B S hS X.obj) : AlgebraicSpaces B S hS :=
+def fittingRankStratification (Z : ℕ → ClosedSubspaces B S hS X.1) : AlgebraicSpaces B S hS :=
   ∐ fun r : ℕ ↦ fittingRankStratumSpace B S hS X Z r
 
 /-- The structural morphism of the disjoint union `X' = ∐_{r ≥ 0} X_r` to the ambient algebraic
 space, assembled from the inclusions of the strata. -/
-def fittingRankStratificationHom (Z : ℕ → ClosedSubspaces B S hS X.obj) :
+def fittingRankStratificationHom (Z : ℕ → ClosedSubspaces B S hS X.1) :
     fittingRankStratification B S hS X Z ⟶ X :=
   Sigma.desc fun r ↦ fittingRankStratumHom B S hS X Z r
 
@@ -398,12 +396,12 @@ def fittingRankStratificationHom (Z : ℕ → ClosedSubspaces B S hS X.obj) :
 subspaces of `X` is an algebraic space over `S`, and its structural morphism restricts on the
 `r`-th summand to the inclusion of `X_r` in `X`. -/
 @[stacks 0CZA "X' = ∐_{r ≥ 0} X_r is an algebraic space, with its morphism to X"]
-theorem isAlgebraicSpace_fittingRankStratification (Z : ℕ → ClosedSubspaces B S hS X.obj) :
+theorem isAlgebraicSpace_fittingRankStratification (Z : ℕ → ClosedSubspaces B S hS X.1) :
     IsAlgebraicSpace B S hS (fittingRankStratification B S hS X Z).obj ∧
       ∀ r : ℕ, Sigma.ι (fun k : ℕ ↦ fittingRankStratumSpace B S hS X Z k) r ≫
           fittingRankStratificationHom B S hS X Z = fittingRankStratumHom B S hS X Z r :=
   ⟨(fittingRankStratification B S hS X Z).property,
-    fun r ↦ Sigma.ι_comp_desc _ r⟩
+    fun r ↦ Sigma.ι_desc _ r⟩
 
 end AlgebraicGeometry.Space
 

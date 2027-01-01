@@ -6,8 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.TotalDirectImage.DerivedUpperBoun
 /-!
 # Assembling the isomorphisms of [Stacks, Tag 0A1F] on quasi-coherent modules
 
-`StacksFrontier/AlgebraicGeometry/Perfect/ExtProjectionDegreeIso.lean` gives, for every object `M`
-of
+`StacksFrontier/AlgebraicGeometry/Perfect/ExtProjectionDegreeIso.lean` gives, for every object `M` of
 `D(𝒪_S)` with quasi-coherent cohomology, isomorphisms `H^i(S, K ⊗^𝐋 M) ≅ H^i(X, E ⊗^𝐋 R(M))`
 compatible with connecting morphisms, for any functor `R` with a shift structure and an
 isomorphism `R ≅ 𝒢 ⊗^𝐋 Lf^*(-)`.  This file restricts them to quasi-coherent modules `ℱ` placed
@@ -25,10 +24,6 @@ triangle of the sequence to the distinguished triangle of the short exact sequen
   identification on modules and its compatibility with triangles.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -45,8 +40,10 @@ universe u
 namespace Stacks.Cohomology.ExtProjectionAssembly
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing StrictlyPerfect.structureSheafOfRings
+attribute [local implicit_reducible] structureSheafRing
+  StrictlyPerfect.structureSheafOfRings CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- `𝒪_S`-modules, at the spelling of the derived tensor product. -/
 abbrev ModS (S : Scheme.{u}) := Stacks.DerivedTensor.RingedSite.Modules S.toRingedSpace.sheaf
@@ -164,10 +161,10 @@ theorem exists_isos_of_model [IsNoetherian S] [LocallyOfFiniteType f]
       degreeMap_comp_homologySequenceδ f E G U hZ hZU hN R μ hT.singleTriangle i (i + 1) rfl e₃ e₁
     have hnat :=
       (sourceCohomology f E).homologySequenceδ_naturality (hTri T hT).choose i (i + 1) rfl
-    simp only [hφ₁, hφ₃] at hnat
-    simp only [Functor.homologySequenceδ_leftComp (sourceSections f E) (H0 (S := S))
+    rw [hφ₁, hφ₃] at hnat
+    rw [Functor.homologySequenceδ_leftComp (sourceSections f E) (H0 (S := S))
       (DerivedCategory.triangleOfSES (hΨ T hT))] at hnat
-    simp only [Functor.homologySequenceδ_leftComp (sectionsS (S := S)) (H0 (S := S))
+    rw [Functor.homologySequenceδ_leftComp (sectionsS (S := S)) (H0 (S := S))
       ((tensorK f E G).mapTriangle.obj hT.singleTriangle)] at hδ
     exact (Category.assoc _ _ _).trans
       ((congrArg (fun x => degreeMap f E G U hZ hZU hN R μ i

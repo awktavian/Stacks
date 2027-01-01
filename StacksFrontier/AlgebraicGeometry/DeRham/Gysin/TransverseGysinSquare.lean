@@ -155,7 +155,7 @@ theorem conormalGysinHom_comp_homEquiv_gysinBaseChangePull (hcart : IsPullback h
   refine hom_ext_of_app_eq_equationChart i π hE fun a V hV => ?_
   ext x
   choose Wz hWz hzW hω using fun z : V =>
-    exists_subschemeFormPullback_restrict i π p V x z.val z.property
+    exists_subschemeFormPullback_restrict i π p V x z.1 z.2
   have hcov : V ≤ ⨆ z : V, Wz z := fun z hz =>
     TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨z, hz⟩, hzW ⟨z, hz⟩⟩
   refine TopCat.Sheaf.eq_of_locally_eq'

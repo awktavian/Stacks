@@ -49,7 +49,6 @@ def ordIntHom [Ring.KrullDimLE 1 A] : Fˣ →* Multiplicative ℤ where
     rw [← ofAdd_add, ← ordInt_mul A (x : F) y x.ne_zero y.ne_zero]
     rfl
 
-omit [IsDomain A] in
 /-- The additive value of `ordIntHom A F x` is `ord_A(x)`. -/
 theorem ordIntHom_apply [Ring.KrullDimLE 1 A] (x : Fˣ) :
     Multiplicative.toAdd (ordIntHom A F x) = ordInt A (x : F) x.ne_zero := rfl
@@ -91,10 +90,10 @@ theorem isIntegral_of_forall_normalizationOrd_eq_zero {y : Fˣ}
     obtain ⟨⟨a, s⟩, hs⟩ := IsLocalization.mk'_surjective m.asIdeal.primeCompl
       (u : Localization.AtPrime m.asIdeal)
     have := isScalarTower_localization A F m.asIdeal
-    refine ⟨a, s, s.property, ?_⟩
+    refine ⟨a, s, s.2, ?_⟩
     have hs0 : algebraMap ↥(integralClosure A F) F (s : ↥(integralClosure A F)) ≠ 0 :=
       (map_ne_zero_iff _ (IsFractionRing.injective _ F)).mpr
-        (fun h ↦ s.property (h ▸ m.asIdeal.zero_mem))
+        (fun h ↦ s.2 (h ▸ m.asIdeal.zero_mem))
     have h := congrArg (algebraMap (Localization.AtPrime m.asIdeal) F)
       (IsLocalization.mk'_spec (Localization.AtPrime m.asIdeal) a s)
     rw [map_mul, ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply] at h
@@ -102,7 +101,7 @@ theorem isIntegral_of_forall_normalizationOrd_eq_zero {y : Fˣ}
     exact h
   obtain ⟨b, hb⟩ := Algebra.mem_bot.mp hmem
   rw [← hb]
-  exact b.property
+  exact b.2
 
 /-- **`ord_A` as a combination of the valuations of the normalization**:
 `ord_A(x) = ∑_𝔪 ord_A(t_𝔪) · v_𝔪(x)`. -/
@@ -123,7 +122,7 @@ theorem ordInt_eq_sum_normalizationOrd (x : Fˣ) :
       normalizationOrdHom_apply]
     simp_rw [map_zpow, toAdd_zpow, normalizationOrdHom_apply, t,
       normalizationOrd_normalizationUniformizerUnit, smul_eq_mul, mul_ite, mul_one, mul_zero]
-    rw [Finset.sum_ite_eq Finset.univ m', ite_eq_left (Finset.mem_univ m')]
+    rw [Finset.sum_ite_eq Finset.univ m', if_pos (Finset.mem_univ m')]
     ring
   have hyinv : ∀ m', normalizationOrd A F hA m' y⁻¹ = 0 := by
     intro m'

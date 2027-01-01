@@ -69,8 +69,8 @@ def continuousModuleInvariantsResIso :
       finiteTypeContinuousModuleRes.{0, u + 1, u + 1} Λ φ ⋙
         finiteTypeContinuousModuleInvariants.{0, u + 1, u + 1} Λ G :=
   NatIso.ofComponents (fun M ↦ LinearEquiv.toModuleIso
-    { toFun := fun x ↦ ⟨x.val, fun g ↦ x.property g⟩
-      invFun := fun x ↦ ⟨x.val, fun g ↦ x.property g⟩
+    { toFun := fun x ↦ ⟨x.1, fun g ↦ x.2 g⟩
+      invFun := fun x ↦ ⟨x.1, fun g ↦ x.2 g⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl
@@ -79,12 +79,12 @@ def continuousModuleInvariantsResIso :
 
 /-- Raising the module universe from `u + 1` to `u + 1` is the identity, up to isomorphism. -/
 def moduleCatUliftFunctorIsoId : ModuleCat.uliftFunctor.{0, u + 1} Λ ≅ 𝟭 (ModuleCat.{u + 1} Λ) :=
-  NatIso.ofComponents (fun _ ↦ ULift.moduleEquiv.toModuleIso) (fun _ ↦ rfl)
+  NatIso.ofComponents (fun M ↦ ULift.moduleEquiv.toModuleIso) (fun _ ↦ rfl)
 
 end Invariants
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (Λ : Type) [Ring Λ]
-  [Finite Λ] {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u) [Field K]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (Λ : Type) [Ring Λ]
+  [Finite Λ] {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u) [Field K]
   [Algebra k K] (hK : B.Contains (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
   [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
   (y : GeometricPoint (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
@@ -92,14 +92,14 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (Λ : Type
 /-- The homomorphism `π₁(X_K, y) → π₁(X, y)` induced by the projection. -/
 abbrev geometricFundamentalGroupMap :
     EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y →ₜ*
-      EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom) :=
+      EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom) :=
   etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f K hK).hom y
 
 /-- **The group side `M ↦ H^i(π₁(X_K, y), M)`** on finite `Λ`-modules with a continuous action of
 `π₁(X, y)`. -/
 def geometricGroupCohomology :
     DeltaFunctor (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-        (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
+        (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
       (ModuleCat.{u + 1} Λ) :=
   haveI := forall_finite_finiteEtaleFiberFunctor_obj y
   haveI := forall_finite_finiteEtaleFiberFunctor_obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)
@@ -127,7 +127,7 @@ def geometricComparisonZero :
 
 section Comparison
 
-variable [IsAlgClosure k K] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
+variable [IsAlgClosure k K] [CompactSpace X.1] [QuasiSeparatedSpace X.1]
 
 /-- `π₁(X_K, y) → π₁(X, y)` is a topological embedding, for `K` an algebraic closure of `k`
 (Tag 0BTX). -/
@@ -164,7 +164,7 @@ theorem geometricComparison_app_zero :
 /-- **`H⁰(π₁(X_K, y), M) ≅ H⁰(X_K, ℱ_M)`** through the comparison morphism. -/
 theorem bijective_geometricComparison_app_zero
     (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     Function.Bijective (((geometricComparison B X Λ f K hK y).app 0).app M) := by
   rw [geometricComparison_app_zero]
   exact ConcreteCategory.bijective_of_isIso ((geometricComparisonZero B X Λ f K hK y).hom.app M)
@@ -173,7 +173,7 @@ theorem bijective_geometricComparison_app_zero
 in degree one, the group side by coinduction and the étale side by finite étale covers of `X`. -/
 theorem bijective_geometricComparison_app_one
     (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     Function.Bijective (((geometricComparison B X Λ f K hK y).app 1).app M) := by
   have : Algebra.IsAlgebraic k K := IsAlgClosure.isAlgebraic
   have := forall_finite_finiteEtaleFiberFunctor_obj y

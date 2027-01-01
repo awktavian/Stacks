@@ -47,8 +47,7 @@ What is added here is the square for the remaining structural leg
   [Stacks, Tag 01CU] for the tensor powers of `𝓛`.
 * `Stacks.SectionRingVeroneseChart.pbTwistIsoGood_mul`: **the remaining structural leg's square.**
 * `Stacks.Monoidal.pullbackComp_mul_eqToHom`: the transport along an equality of morphisms and the
-  composition law for pullback, pasted, for an arbitrary multiplication on the base;
-  `Stacks.Monoidal.pullbackComp_mul_eqToIso` is the same square with the edges read as isomorphisms.
+  composition law for pullback, pasted, for an arbitrary multiplication on the base.
 * `Stacks.Monoidal.paste5_free`, `square_of_eq_free`, `square_transfer_free`: the free-shape steps
   the pasting of a five-leg composite is assembled from.
 
@@ -84,7 +83,7 @@ supplied explicitly; so does composing the two in a single `exact` against the c
 (`whnf`).  Both fail at 200 000 heartbeats.  `pullbackComp_mul_eqToHom` performs that
 paste with the schemes, the morphisms and the modules all variables, where `cases` on the equality
 of morphisms collapses the transports to identities, and the concrete leg is a single
-instantiation of `pullbackComp_mul_eqToIso`, the same paste with the edges read as isomorphisms.
+instantiation of it.
 
 **The five-leg pasting names everything.**  `paste5_free` takes each of the six multiplications
 and each of the fifteen edges as an explicit argument, so the unifier never has to hold two legs'
@@ -232,28 +231,6 @@ theorem pullbackComp_mul_eqToHom {X W S : Scheme.{u}} (p : X ⟶ W) (q : W ⟶ S
   exact (Category.assoc _ _ _).trans
     (Stacks.AlgebraicGeometry.PullbackTwistPower.pullbackComp_mul p q u)
 
-/-- `Stacks.Monoidal.pullbackComp_mul_eqToHom` with the three vertical edges written as the forward
-maps of the composite isomorphisms `eqToIso _ ≪≫ ((pullbackComp p q).app _).symm`, the form in
-which `Stacks.SectionRingVeroneseChart.pbTwistIsoGood` is defined; see
-`Stacks.SectionRingVeroneseChart.pbTwistIsoGood_hom` for why the edges are read in that form. -/
-theorem pullbackComp_mul_eqToIso {X W S : Scheme.{u}} (p : X ⟶ W) (q : W ⟶ S) {φ : X ⟶ S}
-    (e : φ = p ≫ q) {A B C : S.Modules} (u : A ⊗ B ⟶ C) :
-    ((pullbackTensorModulesIso φ A B).inv ≫ (Scheme.Modules.pullback φ).map u) ≫
-        (eqToIso (congrArg (fun χ : X ⟶ S ↦ (Scheme.Modules.pullback χ).obj C) e) ≪≫
-          ((Scheme.Modules.pullbackComp p q).app C).symm).hom =
-      ((eqToIso (congrArg (fun χ : X ⟶ S ↦ (Scheme.Modules.pullback χ).obj A) e) ≪≫
-            ((Scheme.Modules.pullbackComp p q).app A).symm).hom ⊗ₘ
-          (eqToIso (congrArg (fun χ : X ⟶ S ↦ (Scheme.Modules.pullback χ).obj B) e) ≪≫
-            ((Scheme.Modules.pullbackComp p q).app B).symm).hom) ≫
-        ((pullbackTensorModulesIso p ((Scheme.Modules.pullback q).obj A)
-            ((Scheme.Modules.pullback q).obj B)).inv ≫
-          (Scheme.Modules.pullback p).map
-            ((pullbackTensorModulesIso q A B).inv ≫ (Scheme.Modules.pullback q).map u)) := by
-  cases e
-  simp only [eqToIso_refl, Iso.refl_trans, Iso.symm_hom]
-  exact (Category.assoc _ _ _).trans
-    (Stacks.AlgebraicGeometry.PullbackTwistPower.pullbackComp_mul p q u)
-
 end Pullback
 
 end Stacks.Monoidal
@@ -378,20 +355,14 @@ theorem goodTwistMul_eq (n m : ℤ) :
     (Scheme.Modules.pullback (goodLift L hL)).map z) (twistMulIso_hom_unfold L n m)
 
 /-- The forward map of the first structural leg, unfolded: a transport along
-`Stacks.SectionRingVeroneseChart.goodLift_comp_ι` followed by the composition law for pullback.
-
-It is read as the forward map of the composite isomorphism, the form of the definition. The
-definition's codomain spells the restricted twist as `twist`, the composite's as the pullback along
-the inclusion of `W₁`; as isomorphisms the two composites are compared argument by argument, while
-written as `eqToHom _ ≫ (_).inv` the kernel compares them by evaluating the composition law for
-pullback on sections. -/
+`Stacks.SectionRingVeroneseChart.goodLift_comp_ι` followed by the composition law for pullback. -/
 theorem pbTwistIsoGood_hom (c : ℤ) :
     (pbTwistIsoGood L hL c).hom =
-      (eqToIso (congrArg (fun χ : X ⟶ AlgebraicGeometry.Proj (grading L) ↦
+      eqToHom (congrArg (fun χ : X ⟶ AlgebraicGeometry.Proj (grading L) ↦
           (Scheme.Modules.pullback χ).obj (twistingSheaf (grading L) c))
-        (goodLift_comp_ι L hL).symm) ≪≫
+        (goodLift_comp_ι L hL).symm) ≫
         ((Scheme.Modules.pullbackComp (goodLift L hL) (goodOpen (grading L)).ι).app
-          (twistingSheaf (grading L) c)).symm).hom :=
+          (twistingSheaf (grading L) c)).inv :=
   rfl
 
 /-! ### The remaining structural leg -/
@@ -400,7 +371,7 @@ theorem pbTwistIsoGood_hom (c : ℤ) :
 `pbTwistMul` of the pullbacks along the canonical morphism to the multiplication `goodTwistMul` of
 the pullbacks along the lift through [Stacks, Tag 01MU]'s open `W₁`.
 
-This is `Stacks.Monoidal.pullbackComp_mul_eqToIso` at `p = goodLift`, `q = (W₁ ⟶ Proj 𝒮)`, the
+This is `Stacks.Monoidal.pullbackComp_mul_eqToHom` at `p = goodLift`, `q = (W₁ ⟶ Proj 𝒮)`, the
 equality `Stacks.SectionRingVeroneseChart.goodLift_comp_ι` and the ascribed multiplication of the
 twisting sheaves, read at the three unfoldings above. -/
 theorem pbTwistIsoGood_mul (n m : ℤ) :
@@ -409,7 +380,7 @@ theorem pbTwistIsoGood_mul (n m : ℤ) :
         goodTwistMul L hL n m :=
   Stacks.Monoidal.square_transfer_free (pbTwistMul_eq L hL n m) (goodTwistMul_eq L hL n m)
     (pbTwistIsoGood_hom L hL n) (pbTwistIsoGood_hom L hL m) (pbTwistIsoGood_hom L hL (n + m))
-    (Stacks.Monoidal.pullbackComp_mul_eqToIso (goodLift L hL) (goodOpen (grading L)).ι
+    (Stacks.Monoidal.pullbackComp_mul_eqToHom (goodLift L hL) (goodOpen (grading L)).ι
       (goodLift_comp_ι L hL).symm
       (Stacks.AlgebraicGeometry.TwistTensor.twistMulModules (grading L) n m))
 

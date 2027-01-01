@@ -45,22 +45,18 @@ variable {X Y Z : RingedSite.{u, u, u}}
     fSharpSet χ.toModulesHom)
 
 /-- The comparison `χ^*A ⟶ φ^*ψ^*A` of pullbacks attached to `(χ, τ)` is an isomorphism. -/
-theorem isIso_toposPullbackCompComparisonOf
+instance isIso_toposPullbackCompComparisonOf
     (A : SheafOfModules.{u} (Tensor.ringSheaf Z.O)) :
     IsIso (toposPullbackCompComparisonOf φ ψ χ τ hτ A) :=
   inferInstanceAs (IsIso
     ((pullbackModulesCompIso φ.toModulesHom ψ.toModulesHom χ.toModulesHom τ hτ).hom.app A))
 
-attribute [local instance] Stacks.SheafOfModules.InternalHom.isIso_toposPullbackCompComparisonOf
-
 /-- The comparison `φ^*ψ^*A ⟶ χ^*A` of pullbacks attached to `(χ, τ)` is an isomorphism. -/
-theorem isIso_toposPullbackCompComparisonInvOf
+instance isIso_toposPullbackCompComparisonInvOf
     (A : SheafOfModules.{u} (Tensor.ringSheaf Z.O)) :
     IsIso (toposPullbackCompComparisonInvOf φ ψ χ τ hτ A) :=
   inferInstanceAs (IsIso
     ((pullbackModulesCompIso φ.toModulesHom ψ.toModulesHom χ.toModulesHom τ hτ).inv.app A))
-
-attribute [local instance] Stacks.SheafOfModules.InternalHom.isIso_toposPullbackCompComparisonInvOf
 
 variable (F G : SheafOfModules.{u} (Tensor.ringSheaf Z.O))
 

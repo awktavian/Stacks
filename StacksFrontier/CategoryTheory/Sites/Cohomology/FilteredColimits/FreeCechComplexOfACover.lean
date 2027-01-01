@@ -3,7 +3,6 @@ module
 public import Mathlib.Algebra.Category.Grp.AB
 public import StacksFrontier.CategoryTheory.Sites.CechNerveHomology
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.FilteredColimits.CoveringSetOnALocalizedSite
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The free abelian Čech complex of a sheaf covering the final sheaf

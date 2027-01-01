@@ -25,8 +25,7 @@ The implementation notes of
 étale-to-Zariski direction of Descent 03DX "is not in this library"; that is no longer so, and
 was already not so when those notes were written —
 `AlgebraicGeometry.Space.isQuasicoherent_restrictToChartScheme` of
-`StacksFrontier/AlgebraicGeometry/Spaces/ChartSchemeRestrictionQuasicoherent.lean` is that
-direction,
+`StacksFrontier/AlgebraicGeometry/Spaces/ChartSchemeRestrictionQuasicoherent.lean` is that direction,
 proved, and the same notes' claim that the two available clauses of Stacks 03DX "neither of which
 compares the two" sites overlooks it.  The hypothesis-carrying forms are left in place, since they
 are consumed elsewhere; what is added here is the discharged form.
@@ -83,8 +82,8 @@ Situation 0849 carries it in — by the étale-to-Zariski direction of Descent, 
 by `AlgebraicGeometry.Space.isQuasicoherent_restrictToChartScheme`. -/
 theorem isQuasicoherent_restrictToChartScheme_piece {X : AlgebraicSpaces B S hS}
     (A : SheafOfModules.GradedAlgebra (structureRingSheaf B S hS X))
-    (hA : ∀ n : ℤ, (A.piece n).IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) (n : ℤ) :
-    (restrictToChartScheme B S hS X.obj X.property (A.piece n) V).IsQuasicoherent :=
+    (hA : ∀ n : ℤ, (A.piece n).IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) (n : ℤ) :
+    (restrictToChartScheme B S hS X.1 X.2 (A.piece n) V).IsQuasicoherent :=
   isQuasicoherent_restrictToChartScheme B S hS X (A.piece n) (hA n) V
 
 /-! ### The chart restriction without a quasi-coherence hypothesis -/
@@ -97,10 +96,10 @@ This is `AlgebraicGeometry.Space.relativeProjChartAlgebra` with its `hqc` suppli
 `AlgebraicGeometry.Space.isQuasicoherent_restrictToChartScheme_piece`. -/
 def relativeProjChartAlgebraOfQc {X : AlgebraicSpaces B S hS}
     (A : SheafOfModules.GradedAlgebra (structureRingSheaf B S hS X))
-    (V : SmallEtale B S hS X.obj)
-    (hcomm : ∀ (i j : ℤ) (W : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (A.piece i).val.obj W)
+    (V : SmallEtale B S hS X.1)
+    (hcomm : ∀ (i j : ℤ) (W : (SmallEtale B S hS X.1)ᵒᵖ) (a : (A.piece i).val.obj W)
       (b : (A.piece j).val.obj W), HEq ((A.mul i j).app W a b) ((A.mul j i).app W b a))
-    (hneg : ∀ (n : ℤ), n < 0 → ∀ (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (hneg : ∀ (n : ℤ), n < 0 → ∀ (W : (SmallEtale B S hS X.1)ᵒᵖ)
       (y : (A.piece n).val.obj W), y = 0)
     (hA : ∀ n : ℤ, (A.piece n).IsQuasicoherentOnSite) :
     SheafGradedAlgebra (chartScheme V) :=
@@ -111,20 +110,19 @@ def relativeProjChartAlgebraOfQc {X : AlgebraicSpaces B S hS}
 `𝒜`, as for the hypothesis-carrying form. -/
 theorem relativeProjChartAlgebraOfQc_piece {X : AlgebraicSpaces B S hS}
     (A : SheafOfModules.GradedAlgebra (structureRingSheaf B S hS X))
-    (V : SmallEtale B S hS X.obj)
-    (hcomm : ∀ (i j : ℤ) (W : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (A.piece i).val.obj W)
+    (V : SmallEtale B S hS X.1)
+    (hcomm : ∀ (i j : ℤ) (W : (SmallEtale B S hS X.1)ᵒᵖ) (a : (A.piece i).val.obj W)
       (b : (A.piece j).val.obj W), HEq ((A.mul i j).app W a b) ((A.mul j i).app W b a))
-    (hneg : ∀ (n : ℤ), n < 0 → ∀ (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (hneg : ∀ (n : ℤ), n < 0 → ∀ (W : (SmallEtale B S hS X.1)ᵒᵖ)
       (y : (A.piece n).val.obj W), y = 0)
     (hA : ∀ n : ℤ, (A.piece n).IsQuasicoherentOnSite) (n : ℤ) :
     (relativeProjChartAlgebraOfQc B S hS A V hcomm hneg hA).piece n =
-      restrictToChartScheme B S hS X.obj X.property (A.piece n) V :=
+      restrictToChartScheme B S hS X.1 X.2 (A.piece n) V :=
   rfl
 
 /-! ### The chart restriction of Situation 0849 -/
 
-variable (s : RelativeProjSituation.{u, u}) (V : SmallEtale s.site s.base s.containsBase
-    s.space.obj)
+variable (s : RelativeProjSituation.{u, u}) (V : SmallEtale s.site s.base s.containsBase s.space.1)
 
 /-- **The restriction of Situation 0849's graded algebra to an étale scheme chart**, under
 Situation 0849 alone: Situation 01NN on the chart, with no hypothesis beyond the situation.
@@ -140,7 +138,7 @@ def relativeProjChartSheafAlgebraOfSituation : SheafGradedAlgebra (chartScheme V
 `𝒜`. -/
 theorem relativeProjChartSheafAlgebraOfSituation_piece (n : ℤ) :
     (relativeProjChartSheafAlgebraOfSituation s V).piece n =
-      restrictToChartScheme s.site s.base s.containsBase s.space.obj s.space.property
+      restrictToChartScheme s.site s.base s.containsBase s.space.1 s.space.2
         (s.algebra.piece n) V :=
   rfl
 
@@ -162,7 +160,7 @@ theorem relativeProjChartSituationOfSituation_base :
 /-- The homogeneous pieces of that situation are the module restrictions of the pieces of `𝒜`. -/
 theorem relativeProjChartSituationOfSituation_algebra_piece (n : ℤ) :
     (relativeProjChartSituationOfSituation s V).algebra.piece n =
-      restrictToChartScheme s.site s.base s.containsBase s.space.obj s.space.property
+      restrictToChartScheme s.site s.base s.containsBase s.space.1 s.space.2
         (s.algebra.piece n) V :=
   rfl
 

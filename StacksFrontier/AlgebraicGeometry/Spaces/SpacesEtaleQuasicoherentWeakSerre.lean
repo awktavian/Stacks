@@ -50,6 +50,10 @@ on the small étale site (`AlgebraicGeometry.Space.surjective_val_app_of_epi_suc
 
 ## Implementation notes
 
+`CategoryTheory.SheafOfModules.instAbelian` is raised locally in priority, as in
+`StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerreUnconditional`, so that the kernels
+and cokernels named below are those of the abelian structure at the module universe in play.
+
 ## References
 
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
@@ -66,13 +70,15 @@ open Stacks.SheafOfModules.Tensor (ringSheaf)
 
 universe u
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (Y : AlgebraicSpaces B S hS)
 
 /-- The transport of a quasi-coherent module to the spaces-étale site is quasi-coherent. -/
 private theorem isQuasicoherentOnSite_smallEtaleModuleEquivalence_inverse_obj
-    {G : Modules.{u, u + 1} B S hS Y.obj Y.property} (hG : G.IsQuasicoherentOnSite) :
+    {G : Modules.{u, u + 1} B S hS Y.obj Y.2} (hG : G.IsQuasicoherentOnSite) :
     ((smallEtaleModuleEquivalence B S hS Y).inverse.obj G).IsQuasicoherentOnSite :=
   (isQuasicoherentOnSite_iff_smallEtale B S hS Y _).2
     (SheafOfModules.IsQuasicoherentOnSite.of_iso
@@ -80,7 +86,7 @@ private theorem isQuasicoherentOnSite_smallEtaleModuleEquivalence_inverse_obj
 
 /-- **Descent, Proposition 03DX (2), one implication, at module sections in `Type (u + 1)`.** -/
 theorem isCartesianOnAffineCharts_of_isQuasicoherentOnSite_succ
-    (G : Modules.{u, u + 1} B S hS Y.obj Y.property) (hG : G.IsQuasicoherentOnSite) :
+    (G : Modules.{u, u + 1} B S hS Y.obj Y.2) (hG : G.IsQuasicoherentOnSite) :
     IsCartesianOnAffineCharts G := by
   let E := smallEtaleModuleEquivalence B S hS Y
   exact IsCartesianOnAffineCharts.of_iso (E.counitIso.app G)
@@ -119,8 +125,7 @@ theorem surjective_smallEtaleModuleEquivalence_map_val_app
 /-- **Descent, Proposition 03DW, in the form the closure arguments use it, at module sections in
 `Type (u + 1)`.**  An epimorphism of `𝒪_Y`-modules whose kernel is cartesian on affine charts is
 surjective on the sections over every affine étale chart. -/
-theorem surjective_val_app_of_epi_succ {P Q : Modules.{u, u + 1} B S hS Y.obj Y.property}
-    (q : P ⟶ Q)
+theorem surjective_val_app_of_epi_succ {P Q : Modules.{u, u + 1} B S hS Y.obj Y.2} (q : P ⟶ Q)
     (hq : Epi q) (hK : IsCartesianOnAffineCharts (kernel q)) (W : SmallEtale B S hS Y.obj)
     (hW : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj W)) :
     Function.Surjective (q.val.app (op W)) := by
@@ -153,7 +158,7 @@ theorem surjective_val_app_of_epi_succ {P Q : Modules.{u, u + 1} B S hS Y.obj Y.
 
 /-- Descent, Proposition 03DX (2), at module sections in `Type (u + 1)`. -/
 theorem isQuasicoherentOnSite_iff_isCartesianOnAffineCharts_succ
-    (G : Modules.{u, u + 1} B S hS Y.obj Y.property) :
+    (G : Modules.{u, u + 1} B S hS Y.obj Y.2) :
     G.IsQuasicoherentOnSite ↔ IsCartesianOnAffineCharts G :=
   ⟨isCartesianOnAffineCharts_of_isQuasicoherentOnSite_succ B S hS Y G,
     isQuasicoherentOnSite_of_isCartesianOnAffineCharts_anyUniverse G⟩
@@ -164,7 +169,7 @@ variable {B S hS Y}
 
 /-- The kernel of the projection of a morphism of cartesian modules onto its image is cartesian. -/
 theorem isCartesianOnAffineCharts_kernel_factorThruImage_succ
-    {M N : Modules.{u, u + 1} B S hS Y.obj Y.property} (f : M ⟶ N)
+    {M N : Modules.{u, u + 1} B S hS Y.obj Y.2} (f : M ⟶ N)
     (hM : IsCartesianOnAffineCharts M) (hN : IsCartesianOnAffineCharts N) :
     IsCartesianOnAffineCharts (kernel (Abelian.factorThruImage f)) :=
   IsCartesianOnAffineCharts.of_iso
@@ -175,7 +180,7 @@ theorem isCartesianOnAffineCharts_kernel_factorThruImage_succ
 /-- The projection of a morphism of cartesian modules onto its image is surjective on the sections
 over an affine chart. -/
 theorem surjective_val_app_factorThruImage_succ
-    {M N : Modules.{u, u + 1} B S hS Y.obj Y.property} (f : M ⟶ N)
+    {M N : Modules.{u, u + 1} B S hS Y.obj Y.2} (f : M ⟶ N)
     (hM : IsCartesianOnAffineCharts M) (hN : IsCartesianOnAffineCharts N)
     (U : SmallEtale B S hS Y.obj)
     (hU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj U)) :
@@ -185,7 +190,7 @@ theorem surjective_val_app_factorThruImage_succ
 
 /-- The image of a morphism of cartesian modules is cartesian. -/
 theorem isCartesianOnAffineCharts_image_succ
-    {M N : Modules.{u, u + 1} B S hS Y.obj Y.property} (f : M ⟶ N)
+    {M N : Modules.{u, u + 1} B S hS Y.obj Y.2} (f : M ⟶ N)
     (hM : IsCartesianOnAffineCharts M) (hN : IsCartesianOnAffineCharts N) :
     IsCartesianOnAffineCharts (Abelian.image f) := by
   have hk : IsCartesianOnAffineCharts (kernel f) := isCartesianOnAffineCharts_kernel f hM hN
@@ -205,7 +210,7 @@ theorem isCartesianOnAffineCharts_image_succ
 
 /-- The cokernel of a morphism of cartesian modules is cartesian. -/
 theorem isCartesianOnAffineCharts_cokernel_succ
-    {M N : Modules.{u, u + 1} B S hS Y.obj Y.property} (f : M ⟶ N)
+    {M N : Modules.{u, u + 1} B S hS Y.obj Y.2} (f : M ⟶ N)
     (hM : IsCartesianOnAffineCharts M) (hN : IsCartesianOnAffineCharts N) :
     IsCartesianOnAffineCharts (cokernel f) :=
   isCartesianOnAffineCharts_cokernel f (cokernel.π f)
@@ -220,13 +225,13 @@ theorem isCartesianOnAffineCharts_cokernel_succ
 /-- The base change comparison of the middle term of a short exact sequence is bijective when those
 of the outer terms are and the right-hand map is surjective on sections over the larger chart. -/
 theorem bijective_sectionsBaseChange_shortExact_X₂_succ
-    (T : ShortComplex (Modules.{u, u + 1} B S hS Y.obj Y.property)) (hT : T.ShortExact)
+    (T : ShortComplex (Modules.{u, u + 1} B S hS Y.obj Y.2)) (hT : T.ShortExact)
     {U V : SmallEtale B S hS Y.obj} (f : V ⟶ U)
     (hgU : Function.Surjective (T.g.val.app (op U)))
     (h₁ : Function.Bijective (sectionsBaseChange T.X₁ f))
     (h₃ : Function.Bijective (sectionsBaseChange T.X₃ f)) :
     Function.Bijective (sectionsBaseChange T.X₂ f) := by
-  let _ := chartAlgebra (hF := Y.property) f
+  let _ := chartAlgebra (hF := Y.2) f
   exact bijective_baseChange_of_shortExact_middle
     (φU := (T.f.val.app (op U)).hom) (πU := (T.g.val.app (op U)).hom)
     (φV := (T.f.val.app (op V)).hom) (πV := (T.g.val.app (op V)).hom)
@@ -237,7 +242,7 @@ theorem bijective_sectionsBaseChange_shortExact_X₂_succ
 
 /-- An extension of modules cartesian on affine charts is cartesian on affine charts. -/
 theorem isCartesianOnAffineCharts_shortExact_X₂_succ
-    (T : ShortComplex (Modules.{u, u + 1} B S hS Y.obj Y.property)) (hT : T.ShortExact)
+    (T : ShortComplex (Modules.{u, u + 1} B S hS Y.obj Y.2)) (hT : T.ShortExact)
     (h₁ : IsCartesianOnAffineCharts T.X₁) (h₃ : IsCartesianOnAffineCharts T.X₃) :
     IsCartesianOnAffineCharts T.X₂ := by
   obtain ⟨e, -⟩ := SheafOfModules.exists_isKernelIso_of_shortExact hT
@@ -251,11 +256,11 @@ variable (B S hS Y)
 an algebraic space is a weak Serre class**: closed under kernels, cokernels and extensions. -/
 theorem quasicoherentSheaves_isWeakSerreClass_succ :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u + 1}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).IsWeakSerreClass := by
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.2).O)).IsWeakSerreClass := by
   have hiff := isQuasicoherentOnSite_iff_isCartesianOnAffineCharts_succ B S hS Y
-  have := isClosedUnderKernels_quasicoherentSheaves B S hS Y.obj Y.property hiff
+  have := isClosedUnderKernels_quasicoherentSheaves B S hS Y.obj Y.2 hiff
   have : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u + 1}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).IsClosedUnderCokernels :=
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.2).O)).IsClosedUnderCokernels :=
     { cokernels_le := by
         rintro _ ⟨f, c, hc, hf⟩
         exact ObjectProperty.prop_of_iso _
@@ -263,7 +268,7 @@ theorem quasicoherentSheaves_isWeakSerreClass_succ :
           ((hiff _).2 (isCartesianOnAffineCharts_cokernel_succ f ((hiff _).1 hf.1)
             ((hiff _).1 hf.2))) }
   have : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u + 1}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).IsClosedUnderExtensions :=
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.2).O)).IsClosedUnderExtensions :=
     { prop_X₂_of_shortExact := fun {T} hT h₁ h₃ =>
         (hiff _).2 (isCartesianOnAffineCharts_shortExact_X₂_succ T hT ((hiff _).1 h₁)
           ((hiff _).1 h₃)) }

@@ -36,10 +36,6 @@ The coefficients are `AddCommGrpCat.{u + 1}` and the `Ext`-universe is `u + 1`, 
 Lemmas 0A5C and 0A5D in this library.
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Scheme
@@ -173,7 +169,7 @@ theorem range_ι_eq_compl_of_isCompl : Set.range V.ι.base = (Set.range U.ι.bas
       hUV.inf_eq_bot, TopologicalSpace.Opens.coe_bot]
   have hc : Codisjoint (V : Set X) U := by
     rw [codisjoint_iff]
-    change ((V ⊔ U : X.Opens) : Set X) = Set.univ
+    show ((V ⊔ U : X.Opens) : Set X) = Set.univ
     rw [sup_comm, hUV.sup_eq_top]
     rfl
   exact IsCompl.eq_compl ⟨hd, hc⟩
@@ -384,7 +380,7 @@ theorem curveStatements_of_finite {k : Type u} [Field k] [IsSepClosed k] {X : Sc
     Finite.of_injective _ (closedComplementι (⊥ : X.Opens).ι).isClosedEmbedding.injective
   refine curveStatements_of_curveStatements_extensionByZero.{u, 0, u + 1} π
     (⊥ : X.Opens).ι F (CurveStatements.of_isZero π ((extensionByZero.{u, 0} _).map_isZero ?_))
-  have : IsEmpty ((⊥ : X.Opens) : Scheme.{u}) := ⟨fun x ↦ x.property⟩
+  have : IsEmpty ((⊥ : X.Opens) : Scheme.{u}) := ⟨fun x ↦ x.2⟩
   exact isZero_of_forall_isZero_sections.{u, 0} _ fun V ↦
     isZero_sections_of_isEmpty.{u, 0} _ V
       ⟨fun x ↦ IsEmpty.false (α := ((⊥ : X.Opens) : Scheme.{u})) (V.hom.base x)⟩

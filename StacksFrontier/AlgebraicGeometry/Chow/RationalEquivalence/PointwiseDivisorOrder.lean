@@ -138,7 +138,7 @@ theorem pointClosureOrd_eq_zero_of_notMem_closure (x' : X)
 attached to the class of the chain there. -/
 theorem pointwiseDivisorTerm_apply_eq_pointClosureOrd (k : ℤ) (a : PointwiseKOneGroup C p k)
     (x' : pointsOfDimension C p (k + 1)) (y : X) :
-    pointwiseDivisorTerm C p k a x' y = pointClosureOrd C p x'.val (a.val x') y := rfl
+    pointwiseDivisorTerm C p k a x' y = pointClosureOrd C p x'.1 (a.1 x') y := rfl
 
 /-- **The divisor differential of Stacks 0GU3 read coefficientwise.** The degree-zero coordinate
 at `y` of the divisor differential applied to a chain `a` is the locally finite sum, over the
@@ -146,15 +146,15 @@ points `x'` of relative dimension `k + 1`, of the coefficients at `y` of the pri
 on `closure {x'}` of the classes of `a`. -/
 theorem pointwiseDivisorDifferential_apply_eq_finsum (k : ℤ) (a : PointwiseKOneGroup C p k)
     (y : pointsOfDimension C p k) :
-    milnorKTheoryZeroAddEquiv (X.residueField y.val)
-        ((pointwiseDivisorDifferential C p k a).val y) =
+    milnorKTheoryZeroAddEquiv (X.residueField y.1)
+        ((pointwiseDivisorDifferential C p k a).1 y) =
       ∑ᶠ x' : pointsOfDimension C p (k + 1),
-        pointClosureOrdHom C p x'.val y.val (a.val x') := by
-  rw [show milnorKTheoryZeroAddEquiv (X.residueField y.val)
-      ((pointwiseDivisorDifferential C p k a).val y) = (pointwiseDivisorSum C p k a).val y from
+        pointClosureOrdHom C p x'.1 y.1 (a.1 x') := by
+  rw [show milnorKTheoryZeroAddEquiv (X.residueField y.1)
+      ((pointwiseDivisorDifferential C p k a).1 y) = (pointwiseDivisorSum C p k a).1 y from
     pointwiseCycleEquiv_apply C p k (pointwiseDivisorSum C p k a) y,
     pointwiseDivisorSum_apply]
-  exact finsum_congr fun x' ↦ pointwiseDivisorTerm_apply_eq_pointClosureOrd C p k a x' y.val
+  exact finsum_congr fun x' ↦ pointwiseDivisorTerm_apply_eq_pointClosureOrd C p k a x' y.1
 
 /-! ### The composite of the two differentials as a double locally finite sum -/
 
@@ -169,12 +169,12 @@ public theorem finsum_eq_finsum_mem_of_support_subset {ι M : Type*} [AddCommMon
 tame-symbol boundary along `x ⇝ x'` of the class of the chain at `x`. -/
 def pointClosureOrdBoundaryTerm (k : ℤ) (ξ : PointwiseKTwoGroup C p k) (y : X)
     (x : pointsOfDimension C p (k + 2)) (x' : pointsOfDimension C p (k + 1)) : ℤ :=
-  pointClosureOrdHom C p x'.val y (pointwiseMilnorBoundaryTerm C p k ξ x x')
+  pointClosureOrdHom C p x'.1 y (pointwiseMilnorBoundaryTerm C p k ξ x x')
 
 /-- A pair whose first point does not specialize to the second contributes nothing. -/
 theorem pointClosureOrdBoundaryTerm_of_not_specializes (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
     (y : X) (x : pointsOfDimension C p (k + 2)) (x' : pointsOfDimension C p (k + 1))
-    (hx : ¬ (x.val : X) ⤳ (x'.val : X)) :
+    (hx : ¬ (x.1 : X) ⤳ (x'.1 : X)) :
     pointClosureOrdBoundaryTerm C p k ξ y x x' = 0 := by
   rw [pointClosureOrdBoundaryTerm,
     pointwiseMilnorBoundaryTerm_of_not_specializes C p k ξ x x' hx, map_zero]
@@ -182,13 +182,13 @@ theorem pointClosureOrdBoundaryTerm_of_not_specializes (k : ℤ) (ξ : Pointwise
 /-- A pair whose second point does not specialize to `y` contributes nothing. -/
 theorem pointClosureOrdBoundaryTerm_of_notMem_closure (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
     {y : X} (x : pointsOfDimension C p (k + 2)) (x' : pointsOfDimension C p (k + 1))
-    (hy : y ∉ closure ({(x'.val : X)} : Set X)) :
+    (hy : y ∉ closure ({(x'.1 : X)} : Set X)) :
     pointClosureOrdBoundaryTerm C p k ξ y x x' = 0 :=
-  pointClosureOrd_eq_zero_of_notMem_closure C p x'.val _ hy
+  pointClosureOrd_eq_zero_of_notMem_closure C p x'.1 _ hy
 
 /-- Where the chain vanishes, the pair contributes nothing. -/
 theorem pointClosureOrdBoundaryTerm_of_eq_zero (k : ℤ) (ξ : PointwiseKTwoGroup C p k) (y : X)
-    {x : pointsOfDimension C p (k + 2)} (hx : ξ.val x = 0)
+    {x : pointsOfDimension C p (k + 2)} (hx : ξ.1 x = 0)
     (x' : pointsOfDimension C p (k + 1)) :
     pointClosureOrdBoundaryTerm C p k ξ y x x' = 0 := by
   rw [pointClosureOrdBoundaryTerm, pointwiseMilnorBoundaryTerm_of_eq_zero C p k ξ hx, map_zero]
@@ -206,25 +206,25 @@ theorem finite_support_pointClosureOrdBoundaryTerm (k : ℤ) (ξ : PointwiseKTwo
   obtain ⟨_, ⟨U, hUaff, rfl⟩, hyU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
   have hU : IsCompact (U : Set X) := hUaff.isCompact
-  have hF : {x : pointsOfDimension C p (k + 2) | (x.val : X) ∈ (U : Set X) ∧
-      ξ.val x ≠ 0}.Finite := ξ.property U hU
+  have hF : {x : pointsOfDimension C p (k + 2) | (x.1 : X) ∈ (U : Set X) ∧
+      ξ.1 x ≠ 0}.Finite := ξ.2 U hU
   refine (hF.biUnion (fun x _ ↦ (finite_pointwiseMilnorBoundaryTerm_ne_zero C p k ξ x U hU).image
     (fun x' ↦ ((x, x') : pointsOfDimension C p (k + 2) × pointsOfDimension C p (k + 1))))).subset
     ?_
   rintro ⟨x, x'⟩ hz
   have hne : pointClosureOrdBoundaryTerm C p k ξ y x x' ≠ 0 := hz
-  have hax : ξ.val x ≠ 0 := fun h ↦ hne (pointClosureOrdBoundaryTerm_of_eq_zero C p k ξ y h x')
-  have hspec : (x.val : X) ⤳ (x'.val : X) := by
+  have hax : ξ.1 x ≠ 0 := fun h ↦ hne (pointClosureOrdBoundaryTerm_of_eq_zero C p k ξ y h x')
+  have hspec : (x.1 : X) ⤳ (x'.1 : X) := by
     by_contra hnot
     exact hne (pointClosureOrdBoundaryTerm_of_not_specializes C p k ξ y x x' hnot)
-  have hycl : y ∈ closure ({(x'.val : X)} : Set X) := by
+  have hycl : y ∈ closure ({(x'.1 : X)} : Set X) := by
     by_contra hnot
     exact hne (pointClosureOrdBoundaryTerm_of_notMem_closure C p k ξ x x' hnot)
-  have hx'U : (x'.val : X) ∈ (U : Set X) :=
-    (specializes_iff_mem_closure.mpr hycl).mem_open U.is_open' hyU
-  have hxU : (x.val : X) ∈ (U : Set X) := hspec.mem_open U.is_open' hx'U
-  have hxmem : x ∈ {z : pointsOfDimension C p (k + 2) | (z.val : X) ∈ (U : Set X) ∧
-    ξ.val z ≠ 0} := ⟨hxU, hax⟩
+  have hx'U : (x'.1 : X) ∈ (U : Set X) :=
+    (specializes_iff_mem_closure.mpr hycl).mem_open U.2 hyU
+  have hxU : (x.1 : X) ∈ (U : Set X) := hspec.mem_open U.2 hx'U
+  have hxmem : x ∈ {z : pointsOfDimension C p (k + 2) | (z.1 : X) ∈ (U : Set X) ∧
+    ξ.1 z ≠ 0} := ⟨hxU, hax⟩
   refine Set.mem_biUnion hxmem ⟨x', ⟨hx'U, ?_⟩, rfl⟩
   exact fun h ↦ hne (by rw [pointClosureOrdBoundaryTerm, h, map_zero])
 
@@ -233,10 +233,10 @@ of the tame-symbol differential of Stacks 0GU9 is a locally finite sum of local 
 the coefficient attached to `x'` is additive, so it distributes over that sum. -/
 theorem pointClosureOrdHom_pointwiseMilnorBoundary_apply (k : ℤ)
     (ξ : PointwiseKTwoGroup C p k) (y : X) (x' : pointsOfDimension C p (k + 1)) :
-    pointClosureOrdHom C p x'.val y ((pointwiseMilnorBoundary C p k ξ).val x') =
+    pointClosureOrdHom C p x'.1 y ((pointwiseMilnorBoundary C p k ξ).1 x') =
       ∑ᶠ x : pointsOfDimension C p (k + 2), pointClosureOrdBoundaryTerm C p k ξ y x x' := by
   rw [pointwiseMilnorBoundary_apply, pointwiseMilnorBoundaryCoeff]
-  exact (pointClosureOrdHom C p x'.val y).map_finsum
+  exact (pointClosureOrdHom C p x'.1 y).map_finsum
     (finite_support_pointwiseMilnorBoundaryTerm C p k ξ x')
 
 /-- If a term vanishes outside `t` in its second variable, the sum over a set in its first
@@ -297,14 +297,14 @@ theorem pointwiseDivisorDifferential_comp_pointwiseMilnorBoundary_of_forall (k :
     (h : ∀ (ξ : PointwiseKTwoGroup C p k) (y : pointsOfDimension C p k)
       (x : pointsOfDimension C p (k + 2)),
       (∑ᶠ x' : pointsOfDimension C p (k + 1),
-        pointClosureOrdBoundaryTerm C p k ξ y.val x x') = 0) :
+        pointClosureOrdBoundaryTerm C p k ξ y.1 x x') = 0) :
     (pointwiseDivisorDifferential C p k).comp (pointwiseMilnorBoundary C p k) = 0 := by
   refine AddMonoidHom.ext fun ξ ↦ Subtype.ext (funext fun y ↦ ?_)
-  change (pointwiseDivisorDifferential C p k (pointwiseMilnorBoundary C p k ξ)).val y = 0
-  refine (milnorKTheoryZeroAddEquiv (X.residueField y.val)).injective ?_
+  show (pointwiseDivisorDifferential C p k (pointwiseMilnorBoundary C p k ξ)).1 y = 0
+  refine (milnorKTheoryZeroAddEquiv (X.residueField y.1)).injective ?_
   rw [pointwiseDivisorDifferential_apply_eq_finsum, map_zero,
-    finsum_congr fun x' ↦ pointClosureOrdHom_pointwiseMilnorBoundary_apply C p k ξ y.val x',
-    finsum_pointClosureOrdBoundaryTerm_comm C p k ξ y.val,
+    finsum_congr fun x' ↦ pointClosureOrdHom_pointwiseMilnorBoundary_apply C p k ξ y.1 x',
+    finsum_pointClosureOrdBoundaryTerm_comm C p k ξ y.1,
     finsum_congr fun x ↦ h ξ y x]
   exact finsum_zero
 

@@ -206,7 +206,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The inverse image of modules along a flat morphism of algebraic spaces is exact. -/
 theorem exactFunctor_modulePullback_of_isFlat (g : X ⟶ X')
     (hg : (smallEtaleRingedToposHom B S hS g).IsFlat) :
-    exactFunctor (Modules.{u, u} B S hS X'.obj X'.property) (Modules.{u, u} B S hS X.obj X.property)
+    exactFunctor (Modules.{u, u} B S hS X'.1 X'.2) (Modules.{u, u} B S hS X.1 X.2)
       (modulePullback B S hS g) :=
   Stacks.Sheaves.RingedToposModules.pullbackModules_exact_of_isFlatMap
     (smallEtaleRingedToposHom B S hS g) hg
@@ -228,11 +228,11 @@ noncomputable def structureUnitFMap (g : X ⟶ X') :
   app d s := chartDiagramPullback B S hS g d s
   naturality d d' i j hij s := by
     have hcomm : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X'.obj).map j)).op ≫
+          ((SmallEtale.toOver B S hS X'.1).map j)).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d'.g).op =
         Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS X.obj).map i)).op := by
+            ((SmallEtale.toOver B S hS X.1).map i)).op := by
       rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp, ← Functor.map_comp,
         ← Functor.map_comp, hij]
     exact ConcreteCategory.congr_hom hcomm s
@@ -257,9 +257,9 @@ theorem structureSheafMap_transpose (g : X ⟶ X') :
   rw [structureSheafMap, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
 
 /-- The chartwise formula for the transpose of a morphism into the direct image. -/
-private theorem homEquiv_app (g : X ⟶ X') (F : Modules.{u, u} B S hS X.obj X.property)
-    (G : Modules.{u, u} B S hS X'.obj X'.property) (a : G ⟶ (modulePushforward B S hS g).obj F)
-    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (s : G.val.obj (op d.V)) :
+private theorem homEquiv_app (g : X ⟶ X') (F : Modules.{u, u} B S hS X.1 X.2)
+    (G : Modules.{u, u} B S hS X'.1 X'.2) (a : G ⟶ (modulePushforward B S hS g).obj F)
+    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (s : G.val.obj (op d.V)) :
     (modulePushforwardHomEquiv B S hS g F G a).app d s =
       ((modulePushforwardPresentation B S hS g).counit F).app d (a.val.app (op d.V) s) :=
   (modulePushforwardPresentation B S hS g).homEquiv_apply F G a d s
@@ -276,7 +276,7 @@ private theorem mem_range_of_one_mem_range {R : Type*} [Ring R]
 
 /-- The map of structure sheaves hits the pullbacks of regular functions. -/
 theorem mem_range_structureSheafMap (g : X ⟶ X')
-    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
+    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
     (s : (SheafOfModules.unit (structureRingSheaf B S hS X')).val.obj (op d.V)) :
     (structureUnitFMap B S hS g).app d s ∈
       LinearMap.range ((structureSheafMap B S hS g).val.app (op d.U)).hom := by
@@ -313,7 +313,7 @@ theorem mem_range_structureSheafMap (g : X ⟶ X')
 /-- The map of structure sheaves is surjective on the sections over a chart diagram: the image
 is a submodule of the regular functions containing `1`. -/
 theorem surjective_structureSheafMap_val_app (g : X ⟶ X')
-    (d : ChartDiagram B S hS X.obj X'.obj g.hom) :
+    (d : ChartDiagram B S hS X.1 X'.1 g.hom) :
     Function.Surjective ((structureSheafMap B S hS g).val.app (op d.U)).hom := by
   obtain ⟨x, hx⟩ := mem_range_structureSheafMap B S hS g d
     (1 : ToType ((structureRingSheaf B S hS X').obj.obj (op d.V)))
@@ -328,10 +328,10 @@ theorem surjective_structureSheafMap_val_app (g : X ⟶ X')
 
 /-- The map of structure sheaves is locally surjective on the small étale site of `X`. -/
 theorem isLocallySurjective_structureSheafMap (g : X ⟶ X') :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
       ((PresheafOfModules.toPresheaf
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O)).obj).map
+            (smallEtaleRingedSite B S hS X.1 X.2).O)).obj).map
         (structureSheafMap B S hS g).val) := by
   constructor
   intro U s
@@ -342,8 +342,7 @@ theorem isLocallySurjective_structureSheafMap (g : X ⟶ X') :
     surjective_structureSheafMap_val_app B S hS g
       { U := W, V := V, g := q, comm := hcomm.symm }
   exact hd (((PresheafOfModules.toPresheaf
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O)).obj).obj
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj).obj
       (SheafOfModules.unit (structureRingSheaf B S hS X)).val).map a.op s)
 
 /-- The map of structure sheaves is an epimorphism of `𝒪_X`-modules. -/
@@ -367,9 +366,9 @@ private theorem eq_of_mul_right_eq {R : Type*} [Ring R] (c t x y : R)
 
 /-- The regular functions over an étale chart commute: the structure sheaf of rings in which the
 modules are indexed is the sheaf of commutative rings with commutativity forgotten. -/
-private theorem mul_comm_structureRingSheaf (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+private theorem mul_comm_structureRingSheaf (W : (SmallEtale B S hS X.1)ᵒᵖ)
     (a b : ToType ((structureRingSheaf B S hS X).obj.obj W)) : a * b = b * a :=
-  mul_comm (G := ToType ((structureSheaf B S hS X.obj X.property).obj.obj W)) a b
+  mul_comm (G := ToType ((structureSheaf B S hS X.1 X.2).obj.obj W)) a b
 
 /-- **An epimorphism of the structure sheaf onto itself is a monomorphism.**  Such a morphism is
 right multiplication by the global regular function `c` it sends `1` to; it is locally surjective
@@ -381,7 +380,7 @@ private theorem mono_of_epi_unitEndo
   have hinst := hv
   have hloc := Stacks.SheafOfModules.EpiMono.isLocallySurjective_of_epi v
   refine Stacks.SheafOfModules.mono_of_isLocallyInjective_val v ⟨fun {U} x y hxy ↦ ?_⟩
-  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
+  refine (SmallEtale.topology B S hS X.1).superset_covering ?_
     (hloc.imageSieve_mem (1 : ToType ((structureRingSheaf B S hS X).obj.obj U)))
   intro W a ha
   obtain ⟨t, ht⟩ := ha
@@ -394,15 +393,15 @@ private theorem mono_of_epi_unitEndo
   · have h1 := ConcreteCategory.congr_hom
       (((PresheafOfModules.toPresheaf
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O)).obj).map v.val).naturality
+          (smallEtaleRingedSite B S hS X.1 X.2).O)).obj).map v.val).naturality
           a.op)
     have key : ∀ z, (v.val.app (op W)).hom (((PresheafOfModules.toPresheaf
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O)).obj).obj
+            (smallEtaleRingedSite B S hS X.1 X.2).O)).obj).obj
           (SheafOfModules.unit (structureRingSheaf B S hS X)).val).map a.op z) =
         ((PresheafOfModules.toPresheaf
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.obj X.property).O)).obj).obj
+            (smallEtaleRingedSite B S hS X.1 X.2).O)).obj).obj
           (SheafOfModules.unit (structureRingSheaf B S hS X)).val).map a.op
           ((v.val.app U).hom z) := fun z ↦ h1 z
     refine Eq.trans (apply_eq_mul_apply_one
@@ -416,10 +415,10 @@ private theorem mono_of_epi_unitEndo
 /-- The modules on the small étale site of `X` form a balanced category.  The abelian structure is
 supplied as an explicit term, not by `inferInstance`. -/
 private theorem balanced_modules (X : AlgebraicSpaces B S hS) :
-    Balanced (Modules.{u, u} B S hS X.obj X.property) := by
-  let habelian : Abelian (Modules.{u, u} B S hS X.obj X.property) :=
-    @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X.obj X.property)
-      (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X.obj X.property)
+    Balanced (Modules.{u, u} B S hS X.1 X.2) := by
+  let habelian : Abelian (Modules.{u, u} B S hS X.1 X.2) :=
+    @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X.1 X.2)
+      (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X.1 X.2)
   exact Stacks.SheafOfModules.ImageSubsheaf.balanced_of_abelian
 
 /-- **The map of structure sheaves is an isomorphism.**  It is an epimorphism, and the inverse
@@ -448,13 +447,13 @@ theorem isIso_structureSheafMap (g : X ⟶ X') : IsIso (structureSheafMap B S hS
 
 section Square
 
-variable (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
-    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+variable (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
+    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
 
 private theorem transpose_left
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
+    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
     (s : (definingIdealSheaf B S hS X' Z').toSheafOfModules.val.obj (op d.V)) :
     (modulePushforwardHomEquiv B S hS g
       (SheafOfModules.unit (structureRingSheaf B S hS X))
@@ -462,7 +461,7 @@ private theorem transpose_left
         ((modulePullbackAdjunction B S hS g).homEquiv _ _
           (idealSheafMap B S hS Z Z' g f hsq ≫
             (definingIdealSheaf B S hS X Z).ι))).app d s =
-      chartDiagramPullback B S hS g d s.val := by
+      chartDiagramPullback B S hS g d s.1 := by
   have hnat := (modulePullbackAdjunction B S hS g).homEquiv_naturality_right
     (idealSheafMap B S hS Z Z' g f hsq) (definingIdealSheaf B S hS X Z).ι
   rw [hnat]
@@ -481,7 +480,7 @@ private theorem transpose_left
   exact idealSheafFMap_app_coe B S hS Z Z' g f hsq d s
 
 private theorem transpose_right
-    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
+    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
     (s : (definingIdealSheaf B S hS X' Z').toSheafOfModules.val.obj (op d.V)) :
     (modulePushforwardHomEquiv B S hS g
       (SheafOfModules.unit (structureRingSheaf B S hS X))
@@ -489,7 +488,7 @@ private theorem transpose_right
         ((modulePullbackAdjunction B S hS g).homEquiv _ _
           ((modulePullback B S hS g).map (definingIdealSheaf B S hS X' Z').ι ≫
             structureSheafMap B S hS g))).app d s =
-      chartDiagramPullback B S hS g d s.val := by
+      chartDiagramPullback B S hS g d s.1 := by
   have hnat := (modulePullbackAdjunction B S hS g).homEquiv_naturality_left
     (definingIdealSheaf B S hS X' Z').ι (structureSheafMap B S hS g)
   rw [hnat]
@@ -546,7 +545,7 @@ end Square
 
 /-- **The map of defining ideal sheaves of a fibre product square along a flat morphism is an
 isomorphism.** -/
-theorem isIso_idealSheafMap_of_isFlat (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.obj)
+theorem isIso_idealSheafMap_of_isFlat (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.1)
     (hg : (smallEtaleRingedToposHom B S hS g).IsFlat) :
     IsIso (idealSheafMap B S hS (preimageSubspace B S hS g Z') Z' g
       (preimageProjection B S hS g Z') (conormalEtaleRestrictionSquare B S hS g Z')) := by
@@ -588,7 +587,7 @@ declaration reduces to that one equation.
 No `@[stacks]` attribute is claimed: a hypothesis-carrying form of a tag's clause must not carry
 the bare tag. -/
 theorem conormalMap_eq_conormalModuleEtaleRestrictionIso_hom_of_eq (g : X ⟶ X')
-    (hg : IsEtale B S hS g.hom) (Z' : ClosedSubspaces B S hS X'.obj)
+    (hg : IsEtale B S hS g.hom) (Z' : ClosedSubspaces B S hS X'.1)
     (h : idealSheafMap B S hS (preimageSubspace B S hS g Z') Z' g
           (preimageProjection B S hS g Z') (conormalEtaleRestrictionSquare B S hS g Z') =
         (modulePullbackIsoEtaleModulePullback B S hS g hg).hom.app
@@ -598,46 +597,38 @@ theorem conormalMap_eq_conormalModuleEtaleRestrictionIso_hom_of_eq (g : X ⟶ X'
         (conormalEtaleRestrictionSquare B S hS g Z') =
       (conormalModuleEtaleRestrictionIso B S hS g hg Z').hom :=
   have e1 : conormalPullbackComparison B S hS
-        (⟨Z'.val.preimage g.hom,
-            isClosedSubspace_preimage B S hS g.hom Z'.val X'.property X.property Z'.property⟩ :
-          ClosedSubspaces B S hS X.obj) Z' g (ObjectProperty.homMk (Z'.val.fromPreimage g.hom))
+        (⟨Z'.1.preimage g.hom, isClosedSubspace_preimage B S hS g.hom Z'.1 X'.2 X.2 Z'.2⟩ :
+          ClosedSubspaces B S hS X.1) Z' g (ObjectProperty.homMk (Z'.1.fromPreimage g.hom))
         (conormalEtaleRestrictionSquare B S hS g Z') =
       (conormalPullbackCompIso B S hS
-          (⟨Z'.val.preimage g.hom,
-              isClosedSubspace_preimage B S hS g.hom Z'.val X'.property X.property Z'.property⟩ :
-            ClosedSubspaces B S hS X.obj) Z' g
-          (ObjectProperty.homMk (Z'.val.fromPreimage g.hom))
+          (⟨Z'.1.preimage g.hom, isClosedSubspace_preimage B S hS g.hom Z'.1 X'.2 X.2 Z'.2⟩ :
+            ClosedSubspaces B S hS X.1) Z' g
+          (ObjectProperty.homMk (Z'.1.fromPreimage g.hom))
           (conormalEtaleRestrictionSquare B S hS g Z')).hom.app
         (definingIdealSheaf B S hS X' Z').toSheafOfModules :=
     rfl
   have e2 : (modulePullback B S hS (subspaceInclusion B S hS X
-          (⟨Z'.val.preimage g.hom,
-              isClosedSubspace_preimage B S hS g.hom Z'.val X'.property X.property Z'.property⟩ :
-            ClosedSubspaces B S hS X.obj))).map
+          (⟨Z'.1.preimage g.hom, isClosedSubspace_preimage B S hS g.hom Z'.1 X'.2 X.2 Z'.2⟩ :
+            ClosedSubspaces B S hS X.1))).map
         (idealSheafMap B S hS
-          (⟨Z'.val.preimage g.hom,
-              isClosedSubspace_preimage B S hS g.hom Z'.val X'.property X.property Z'.property⟩ :
-            ClosedSubspaces B S hS X.obj) Z' g (ObjectProperty.homMk (Z'.val.fromPreimage g.hom))
+          (⟨Z'.1.preimage g.hom, isClosedSubspace_preimage B S hS g.hom Z'.1 X'.2 X.2 Z'.2⟩ :
+            ClosedSubspaces B S hS X.1) Z' g (ObjectProperty.homMk (Z'.1.fromPreimage g.hom))
           (conormalEtaleRestrictionSquare B S hS g Z')) =
       (modulePullback B S hS (subspaceInclusion B S hS X
-            (⟨Z'.val.preimage g.hom,
-                isClosedSubspace_preimage B S hS g.hom Z'.val X'.property X.property Z'.property⟩ :
-              ClosedSubspaces B S hS X.obj))).map
+            (⟨Z'.1.preimage g.hom, isClosedSubspace_preimage B S hS g.hom Z'.1 X'.2 X.2 Z'.2⟩ :
+              ClosedSubspaces B S hS X.1))).map
           ((modulePullbackIsoEtaleModulePullback B S hS g hg).hom.app
             (definingIdealSheaf B S hS X' Z').toSheafOfModules) ≫
         (modulePullback B S hS (subspaceInclusion B S hS X
-            (⟨Z'.val.preimage g.hom,
-                isClosedSubspace_preimage B S hS g.hom Z'.val X'.property X.property Z'.property⟩ :
-              ClosedSubspaces B S hS X.obj))).map
+            (⟨Z'.1.preimage g.hom, isClosedSubspace_preimage B S hS g.hom Z'.1 X'.2 X.2 Z'.2⟩ :
+              ClosedSubspaces B S hS X.1))).map
           (etaleIdealSheafRestrictionIso B S hS g hg Z').hom :=
     (congrArg (fun m ↦ (modulePullback B S hS (subspaceInclusion B S hS X
-        (⟨Z'.val.preimage g.hom,
-            isClosedSubspace_preimage B S hS g.hom Z'.val X'.property X.property Z'.property⟩ :
-          ClosedSubspaces B S hS X.obj))).map m) h).trans (Functor.map_comp _ _ _)
+        (⟨Z'.1.preimage g.hom, isClosedSubspace_preimage B S hS g.hom Z'.1 X'.2 X.2 Z'.2⟩ :
+          ClosedSubspaces B S hS X.1))).map m) h).trans (Functor.map_comp _ _ _)
   (conormalMap_eq B S hS
-      (⟨Z'.val.preimage g.hom,
-          isClosedSubspace_preimage B S hS g.hom Z'.val X'.property X.property Z'.property⟩ :
-        ClosedSubspaces B S hS X.obj) Z' g (ObjectProperty.homMk (Z'.val.fromPreimage g.hom))
+      (⟨Z'.1.preimage g.hom, isClosedSubspace_preimage B S hS g.hom Z'.1 X'.2 X.2 Z'.2⟩ :
+        ClosedSubspaces B S hS X.1) Z' g (ObjectProperty.homMk (Z'.1.fromPreimage g.hom))
       (conormalEtaleRestrictionSquare B S hS g Z')).trans
     (comp_eq_of_both_factors e1 e2 (conormalModuleEtaleRestrictionIso_hom B S hS g hg Z').symm)
 
@@ -651,8 +642,8 @@ This is the `restrict` coherence
 `EtaleSourceModulePullbackComparison` read backwards along the comparison, the backward reading
 being what a morphism *out of* the étale restriction needs. -/
 private theorem modulePullbackIsoEtaleModulePullback_inv_app_etaleUnit (g : X ⟶ X')
-    (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS X'.obj X'.property)
-    (W : SmallEtale B S hS X.obj)
+    (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS X'.1 X'.2)
+    (W : SmallEtale B S hS X.1)
     (t : M.val.obj (op ((smallEtalePostcomp B S hS g hg).obj W))) :
     ((modulePullbackIsoEtaleModulePullback B S hS g hg).inv.app M).val.app (op W) t =
       modulePullbackChartSection B S hS g M (ChartDiagram.etaleUnit B S hS g hg W) t :=
@@ -671,8 +662,8 @@ a unit section, on which the map of defining ideal sheaves is pullback of regula
 the identity (`AlgebraicGeometry.Space.chartDiagramPullback_etaleUnit_apply`); on the right the
 comparison of [Stacks Project, Tag 04CO] is the identity on regular functions outright. -/
 private theorem idealSheafMap_etaleRestriction_app_eq (g : X ⟶ X')
-    (hg : IsEtale B S hS g.hom) (Z' : ClosedSubspaces B S hS X'.obj)
-    (W : SmallEtale B S hS X.obj)
+    (hg : IsEtale B S hS g.hom) (Z' : ClosedSubspaces B S hS X'.1)
+    (W : SmallEtale B S hS X.1)
     (x : ((etaleModulePullback.{u, u} B S hS g hg).obj
       (definingIdealSheaf B S hS X' Z').toSheafOfModules).val.obj (op W)) :
     ((modulePullbackIsoEtaleModulePullback B S hS g hg).inv.app
@@ -695,7 +686,7 @@ private theorem idealSheafMap_etaleRestriction_app_eq (g : X ⟶ X')
   have h2 := idealSheafMap_unitSection_coe B S hS (preimageSubspace B S hS g Z') Z' g
     (preimageProjection B S hS g Z') (conormalEtaleRestrictionSquare B S hS g Z')
     (ChartDiagram.etaleUnit B S hS g hg W) x
-  have h3 := chartDiagramPullback_etaleUnit_apply B S hS g hg W (x : ToType _).val
+  have h3 := chartDiagramPullback_etaleUnit_apply B S hS g hg W (x : ToType _).1
   have h4 := etaleIdealSheafRestrictionIso_hom_apply_coe B S hS g hg Z' W x
   have h5 := congrArg (fun y ↦ (idealSheafMap B S hS (preimageSubspace B S hS g Z') Z' g
     (preimageProjection B S hS g Z')
@@ -710,7 +701,7 @@ values at the identity-vertical chart diagrams
 linear map of sections), and there they agree by
 `AlgebraicGeometry.Space.idealSheafMap_etaleRestriction_app_eq`. -/
 private theorem modulePullbackIsoEtaleModulePullback_inv_comp_idealSheafMap_eq (g : X ⟶ X')
-    (hg : IsEtale B S hS g.hom) (Z' : ClosedSubspaces B S hS X'.obj) :
+    (hg : IsEtale B S hS g.hom) (Z' : ClosedSubspaces B S hS X'.1) :
     (modulePullbackIsoEtaleModulePullback B S hS g hg).inv.app
           (definingIdealSheaf B S hS X' Z').toSheafOfModules ≫
         idealSheafMap B S hS (preimageSubspace B S hS g Z') Z' g
@@ -737,12 +728,11 @@ the one hypothesis of
 
 No `@[stacks]` attribute is claimed.  The identification of the canonical map of Stacks 04CP with
 the comparison of Stacks 04CO is, as the "What is not proved" section of
-`StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleEtaleRestriction.lean` records, the content
-of
+`StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleEtaleRestriction.lean` records, the content of
 Stacks 04G2 and 04CQ rather than of 04CO, and no clause of either is stated by this equation on
 its own. -/
 theorem idealSheafMap_eq_modulePullbackIsoEtaleModulePullback_hom_comp (g : X ⟶ X')
-    (hg : IsEtale B S hS g.hom) (Z' : ClosedSubspaces B S hS X'.obj) :
+    (hg : IsEtale B S hS g.hom) (Z' : ClosedSubspaces B S hS X'.1) :
     idealSheafMap B S hS (preimageSubspace B S hS g Z') Z' g
           (preimageProjection B S hS g Z')
           (conormalEtaleRestrictionSquare B S hS g Z') =
@@ -777,7 +767,7 @@ only missing ingredient was the `restrict` coherence of
 
 No `@[stacks]` attribute is claimed, for the reason given on the equation it uses. -/
 theorem conormalMap_eq_conormalModuleEtaleRestrictionIso_hom (g : X ⟶ X')
-    (hg : IsEtale B S hS g.hom) (Z' : ClosedSubspaces B S hS X'.obj) :
+    (hg : IsEtale B S hS g.hom) (Z' : ClosedSubspaces B S hS X'.1) :
     conormalMap B S hS (preimageSubspace B S hS g Z') Z' g (preimageProjection B S hS g Z')
         (conormalEtaleRestrictionSquare B S hS g Z') =
       (conormalModuleEtaleRestrictionIso B S hS g hg Z').hom :=
@@ -790,7 +780,7 @@ that is, if the morphism of small étale ringed topoi it induces is flat in the 
 `f^*𝒞_{Z'/X'} ⟶ 𝒞_{g⁻¹(Z')/X}` of [Stacks Project, Tag 04CP] attached to the fibre product
 square is an isomorphism. -/
 @[stacks 04CQ "isomorphism when the morphism of small etale ringed topoi is flat"]
-theorem isIso_conormalMap_of_isFlat (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.obj)
+theorem isIso_conormalMap_of_isFlat (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.1)
     (hg : (smallEtaleRingedToposHom B S hS g).IsFlat) :
     IsIso (conormalMap B S hS (preimageSubspace B S hS g Z') Z' g
       (preimageProjection B S hS g Z')

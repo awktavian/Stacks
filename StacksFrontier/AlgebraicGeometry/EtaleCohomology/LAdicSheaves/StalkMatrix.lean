@@ -88,19 +88,19 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.obj S.property)
-    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+    (SmallEtale.topology B S.1 S.property)
+    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.obj X.property)
+  (SmallEtale.topology B X.1 X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.obj] [Fact ℓ.Prime] {r : ℕ}
+variable [IsNoetherian X.1] [Fact ℓ.Prime] {r : ℕ}
 
 variable {B X ℓ} in
 /-- Trivialisations of the finite-level stalks compatible with the transitions. -/
-public structure LAdicSheaf.LevelTrivialization (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.obj)
+public structure LAdicSheaf.LevelTrivialization (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.1)
     (r : ℕ) where
   /-- The trivialisation at level `n`. -/
   equiv (n : ℕ) : finiteLevelStalk B X ℓ F s n ≃+ (Fin r → ZMod (ℓ ^ (n + 1)))
@@ -108,7 +108,7 @@ public structure LAdicSheaf.LevelTrivialization (F : LAdicSheaf B X ℓ) (s : Ge
   transition (n : ℕ) (y : finiteLevelStalk B X ℓ F s (n + 1)) :
     equiv n (LAdicSheaf.stalkTransition B X ℓ F s n y) = levelReduction (n + 1) (equiv (n + 1) y)
 
-variable {B X ℓ} {F : LAdicSheaf B X ℓ} {s : GeometricPoint X.obj}
+variable {B X ℓ} {F : LAdicSheaf B X ℓ} {s : GeometricPoint X.1}
 
 /-- The map from `ℤ_ℓ^r` to the ℓ-adic stalk given by compatible trivialisations. -/
 public def LAdicSheaf.LevelTrivialization.symmLinear (T : LAdicSheaf.LevelTrivialization F s r) :
@@ -139,7 +139,7 @@ public def LAdicSheaf.LevelTrivialization.symmLinear (T : LAdicSheaf.LevelTrivia
 /-- The level components of `symmLinear`. -/
 public theorem LAdicSheaf.LevelTrivialization.symmLinear_apply_coe
     (T : LAdicSheaf.LevelTrivialization F s r) (w : Fin r → ℤ_[ℓ]) (n : ℕ) :
-    (T.symmLinear w).val n = (T.equiv n).symm (fun i => PadicInt.toZModPow (n + 1) (w i)) :=
+    (T.symmLinear w).1 n = (T.equiv n).symm (fun i => PadicInt.toZModPow (n + 1) (w i)) :=
   rfl
 
 /-- **The ℓ-adic stalk is `ℤ_ℓ^r`**, given compatible trivialisations of the finite-level
@@ -150,12 +150,12 @@ public def LAdicSheaf.LevelTrivialization.stalkEquiv (T : LAdicSheaf.LevelTrivia
       funext i
       apply eq_of_toZModPow_succ_eq
       intro n
-      have h' := congrArg (fun z : LAdicSheaf.stalk B X ℓ F s => T.equiv n (z.val n)) h
+      have h' := congrArg (fun z : LAdicSheaf.stalk B X ℓ F s => T.equiv n (z.1 n)) h
       simp only [symmLinear_apply_coe, AddEquiv.apply_symm_apply] at h'
       exact congrFun h' i,
     fun z => by
-      choose t ht using fun i => exists_toZModPow_eq (fun n => T.equiv n (z.val n) i) (fun n =>
-        z.property n ▸ (congrFun (T.transition n (z.val (n + 1))) i).symm)
+      choose t ht using fun i => exists_toZModPow_eq (fun n => T.equiv n (z.1 n) i) (fun n =>
+        z.2 n ▸ (congrFun (T.transition n (z.1 (n + 1))) i).symm)
       refine ⟨t, Subtype.ext (funext fun n => ?_)⟩
       apply (T.equiv n).injective
       rw [symmLinear_apply_coe, AddEquiv.apply_symm_apply]
@@ -165,10 +165,10 @@ public def LAdicSheaf.LevelTrivialization.stalkEquiv (T : LAdicSheaf.LevelTrivia
 public theorem LAdicSheaf.LevelTrivialization.toZModPow_stalkEquiv
     (T : LAdicSheaf.LevelTrivialization F s r) (v : LAdicSheaf.stalk B X ℓ F s) (n : ℕ)
     (i : Fin r) :
-    PadicInt.toZModPow (n + 1) (T.stalkEquiv v i) = T.equiv n (v.val n) i := by
+    PadicInt.toZModPow (n + 1) (T.stalkEquiv v i) = T.equiv n (v.1 n) i := by
   obtain ⟨w, rfl⟩ := T.stalkEquiv.symm.surjective v
   rw [LinearEquiv.apply_symm_apply]
-  change _ = T.equiv n ((T.symmLinear w).val n) i
+  show _ = T.equiv n ((T.symmLinear w).1 n) i
   rw [symmLinear_apply_coe, AddEquiv.apply_symm_apply]
 
 /-- **An endomorphism of the geometric point acting at every level by the reduction of one
@@ -190,7 +190,7 @@ public theorem LAdicSheaf.LevelTrivialization.charpoly_stalkEnd
     apply eq_of_toZModPow_succ_eq
     intro n
     rw [LinearEquiv.conj_apply_apply, toZModPow_stalkEquiv, Matrix.toLin'_apply]
-    change T.equiv n ((finiteLevelStalkEnd B X ℓ F a n).hom ((T.stalkEquiv.symm w).val n)) i = _
+    show T.equiv n ((finiteLevelStalkEnd B X ℓ F a n).hom ((T.stalkEquiv.symm w).1 n)) i = _
     rw [hM, RingHom.map_mulVec]
     congr 2
     funext j

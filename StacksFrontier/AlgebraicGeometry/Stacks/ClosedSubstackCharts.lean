@@ -106,7 +106,7 @@ include hP
 sections over `T` are the morphisms `t : T ⟶ W` at which a property `P` inherited along morphisms
 holds at the value of a scheme-valued point `z` of `𝒳` with values in `W`. -/
 def pointSubfunctor {W : BigFppfOver B S hS}
-    (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj) :
+    (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj) :
     Subfunctor (yoneda.obj W) where
   obj T := {t | P (z.obj (Over.mk t.left))}
   map {T T'} i t ht := by
@@ -117,20 +117,20 @@ def pointSubfunctor {W : BigFppfOver B S hS}
 /-- A morphism `t : T ⟶ W` is a section of `pointSubfunctor` over `T` if and only if `P` holds at
 the value of `z` at `t`. -/
 theorem mem_pointSubfunctor_iff {W : BigFppfOver B S hS}
-    (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj) {T : BigFppfOver B S hS}
+    (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj) {T : BigFppfOver B S hS}
     (t : T ⟶ W) : t ∈ (pointSubfunctor hP z).obj (op T) ↔ P (z.obj (Over.mk t.left)) :=
   Iff.rfl
 
 /-- The lower-shriek extension to `S` of the base change of the full subcategory of `P` along a
 scheme-valued point `z` with values in `W` has image `pointSubfunctor` in `yoneda W`. -/
 theorem range_relocalizeToYoneda_fullSubcategoryBaseChangeSubfunctor {W : BigFppfOver B S hS}
-    (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj) :
+    (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj) :
     Subfunctor.range (OverShriek.relocalizeToYoneda W.hom
       (fullSubcategoryBaseChangeSubfunctor 𝒳 hP z).toFunctor) = pointSubfunctor hP z := by
   ext T t
   constructor
   · rintro ⟨x, rfl⟩
-    exact x.val.2.property
+    exact x.1.2.2
   · intro ht
     exact ⟨⟨⟨t.left, ⟨Over.homMk t.left, ht⟩⟩, Over.w t⟩, rfl⟩
 
@@ -138,7 +138,7 @@ theorem range_relocalizeToYoneda_fullSubcategoryBaseChangeSubfunctor {W : BigFpp
 scheme-valued point is a monomorphism into `yoneda W`: a section is determined by the morphism to
 `W` it carries, the sections of the base change over an object forming a subsingleton. -/
 theorem mono_relocalizeToYoneda_fullSubcategoryBaseChangeSubfunctor {W : BigFppfOver B S hS}
-    (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj) :
+    (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj) :
     Mono (OverShriek.relocalizeToYoneda W.hom
       (fullSubcategoryBaseChangeSubfunctor 𝒳 hP z).toFunctor) := by
   rw [NatTrans.mono_iff_mono_app]
@@ -157,9 +157,9 @@ by its structural morphism to `yoneda W`, a monomorphism with that image; and th
 extension preserves and reflects representability by morphisms with `Q`. -/
 theorem isSubspaceWith_pointSubfunctor_iff {Q : MorphismProperty Scheme.{u}} [Q.RespectsIso]
     {W : BigFppfOver B S hS}
-    (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj) :
+    (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj) :
     Space.IsSubspaceWith B S hS Q (pointSubfunctor hP z) ↔
-      Space.IsSubspaceWith B W.left.obj W.left.property Q
+      Space.IsSubspaceWith B W.left.1 W.left.2 Q
         (fullSubcategoryBaseChangeSubfunctor 𝒳 hP z) := by
   set Z := fullSubcategoryBaseChangeSubfunctor 𝒳 hP z
   set r := OverShriek.relocalizeToYoneda W.hom Z.toFunctor
@@ -170,18 +170,17 @@ theorem isSubspaceWith_pointSubfunctor_iff {Q : MorphismProperty Scheme.{u}} [Q.
       ← Space.inv_toRange_comp r]
     exact (MorphismProperty.cancel_left_of_respectsIso _ _ _).symm
   have _ : IsIso (OverShriek.relocalizeToYoneda W.hom
-      (yoneda.obj (Over.mk (𝟙 W.left)) : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)) :=
-    isIso_relocalizeToYoneda_yonedaId B W.left.obj S W.left.property hS W.hom
+      (yoneda.obj (Over.mk (𝟙 W.left)) : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)) :=
+    isIso_relocalizeToYoneda_yonedaId B W.left.1 S W.left.2 hS W.hom
   have hΛ : (OverShriek.relocalizePresheafFunctor W.hom).map Z.ι ≫
       OverShriek.relocalizeToYoneda W.hom
-        (yoneda.obj (Over.mk (𝟙 W.left)) : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type
-            u) = r :=
-    relocalizeToYoneda_naturality B W.left.obj S W.left.property hS W.hom Z.ι
+        (yoneda.obj (Over.mk (𝟙 W.left)) : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u) = r :=
+    relocalizeToYoneda_naturality B W.left.1 S W.left.2 hS W.hom Z.ι
   constructor
   · intro h
     have h₁ := hrι.2 h.2
     rw [← hΛ] at h₁
-    have h₂ := presheaf_relocalizeMap_of B W.left.obj S W.left.property hS W.hom Q Z.ι
+    have h₂ := presheaf_relocalizeMap_of B W.left.1 S W.left.2 hS W.hom Q Z.ι
       ((MorphismProperty.cancel_right_of_respectsIso _ _ _).mp h₁)
     exact isSubspaceWith_of_presheaf_ι h₂
   · intro h
@@ -198,9 +197,9 @@ theorem isSubspaceWith_pointSubfunctor_iff {Q : MorphismProperty Scheme.{u}} [Q.
 its reading on the site of `S` is.** This is
 `AlgebraicGeometry.Stack.isSubspaceWith_pointSubfunctor_iff` at the closed immersions. -/
 theorem isClosedSubspace_pointSubfunctor_iff {W : BigFppfOver B S hS}
-    (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj) :
+    (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj) :
     Space.IsClosedSubspace B S hS (pointSubfunctor hP z) ↔
-      Space.IsClosedSubspace B W.left.obj W.left.property
+      Space.IsClosedSubspace B W.left.1 W.left.2
         (fullSubcategoryBaseChangeSubfunctor 𝒳 hP z) :=
   isSubspaceWith_pointSubfunctor_iff hP z
 
@@ -234,7 +233,7 @@ property `P` of the objects of `𝒳` inherited along morphisms at an object `y`
 its sections over `T` are the morphisms `t : T ⟶ U` along which a restriction of `y` has `P`. -/
 def objSubfunctor {U : BigFppfOver B S hS} (y : 𝒳.val.val.p.Fiber U) :
     Subfunctor (yoneda.obj U) where
-  obj T := {t | ∃ (ζ : 𝒳.val.val.obj) (α : ζ ⟶ y.val), 𝒳.val.val.p.IsHomLift t α ∧ P ζ}
+  obj T := {t | ∃ (ζ : 𝒳.val.val.obj) (α : ζ ⟶ y.1), 𝒳.val.val.p.IsHomLift t α ∧ P ζ}
   map {T T'} i t := by
     rintro ⟨ζ, α, hα, hζ⟩
     have hζT : 𝒳.val.val.p.obj ζ = T.unop := IsHomLift.domain_eq _ t α
@@ -244,7 +243,7 @@ def objSubfunctor {U : BigFppfOver B S hS} (y : 𝒳.val.val.p.Fiber U) :
 /-- Membership in `objSubfunctor` along a morphism `t` is `P` at any restriction of `y` along
 `t`. -/
 theorem mem_objSubfunctor_iff {U T : BigFppfOver B S hS} (y : 𝒳.val.val.p.Fiber U) (t : T ⟶ U)
-    {ζ : 𝒳.val.val.obj} (α : ζ ⟶ y.val) [𝒳.val.val.p.IsHomLift t α] :
+    {ζ : 𝒳.val.val.obj} (α : ζ ⟶ y.1) [𝒳.val.val.p.IsHomLift t α] :
     t ∈ (objSubfunctor hP y).obj (op T) ↔ P ζ := by
   refine ⟨?_, fun h => ⟨ζ, α, inferInstance, h⟩⟩
   rintro ⟨ζ', α', hα', hζ'⟩
@@ -254,17 +253,17 @@ theorem mem_objSubfunctor_iff {U T : BigFppfOver B S hS} (y : 𝒳.val.val.p.Fib
 /-- `objSubfunctor` is transported along morphisms of `𝒳`: its inverse image along the base
 morphism `k` of a morphism `y' ⟶ y` is `objSubfunctor` at `y'`. -/
 theorem objSubfunctor_preimage {U U' : BigFppfOver B S hS} (y : 𝒳.val.val.p.Fiber U)
-    (y' : 𝒳.val.val.p.Fiber U') (k : U' ⟶ U) (α : y'.val ⟶ y.val) (hα : 𝒳.val.val.p.IsHomLift k α) :
+    (y' : 𝒳.val.val.p.Fiber U') (k : U' ⟶ U) (α : y'.1 ⟶ y.1) (hα : 𝒳.val.val.p.IsHomLift k α) :
     (objSubfunctor hP y).preimage (yoneda.map k) = objSubfunctor hP y' := by
   ext T t
-  change t ≫ k ∈ (objSubfunctor hP y).obj T ↔ t ∈ (objSubfunctor hP y').obj T
-  obtain ⟨ζ, β, hβ⟩ := 𝒳.val.isFiberedInGroupoids.exists_lift t y'.val y'.property
+  show t ≫ k ∈ (objSubfunctor hP y).obj T ↔ t ∈ (objSubfunctor hP y').obj T
+  obtain ⟨ζ, β, hβ⟩ := 𝒳.val.isFiberedInGroupoids.exists_lift t y'.1 y'.2
   rw [mem_objSubfunctor_iff hP y' t β, mem_objSubfunctor_iff hP y (t ≫ k) (β ≫ α)]
 
 /-- A property inherited along morphisms holds at an object `y` over `U` exactly when the
 identity of `U` lies in `objSubfunctor` at `y`. -/
 theorem id_mem_objSubfunctor_iff {U : BigFppfOver B S hS} (y : 𝒳.val.val.p.Fiber U) :
-    𝟙 U ∈ (objSubfunctor hP y).obj (op U) ↔ P y.val := by
+    𝟙 U ∈ (objSubfunctor hP y).obj (op U) ↔ P y.1 := by
   obtain ⟨y, rfl⟩ := y
   exact mem_objSubfunctor_iff hP ⟨y, rfl⟩ (𝟙 _) (𝟙 y)
 
@@ -272,7 +271,7 @@ omit hP in
 /-- The value at the terminal object of a scheme-valued point with values in `W` lies over
 `W`. -/
 theorem obj_mkId_eq {W : BigFppfOver B S hS}
-    {z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj}
+    {z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj}
     (hz : z ⋙ 𝒳.val.val.p = Over.map W.hom) :
     𝒳.val.val.p.obj (z.obj (Over.mk (𝟙 W.left))) = W := by
   rw [← Functor.comp_obj, hz]
@@ -282,7 +281,7 @@ omit hP in
 /-- The value of a scheme-valued point at a morphism `t : T ⟶ W` maps to its value at the
 terminal object over `t`. -/
 theorem isHomLift_map_homMk {W : BigFppfOver B S hS}
-    {z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj}
+    {z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj}
     (hz : z ⋙ 𝒳.val.val.p = Over.map W.hom) {T : BigFppfOver B S hS} (t : T ⟶ W) :
     𝒳.val.val.p.IsHomLift t (z.map (Over.homMk t.left (Category.comp_id _) :
       (Over.mk t.left : Over W.left) ⟶ Over.mk (𝟙 W.left))) := by
@@ -303,7 +302,7 @@ theorem isHomLift_map_homMk {W : BigFppfOver B S hS}
 /-- The subfunctor read off a scheme-valued point `z` with values in `W` is `objSubfunctor` at the
 value of `z` at the terminal object. -/
 theorem pointSubfunctor_eq_objSubfunctor {W : BigFppfOver B S hS}
-    {z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj}
+    {z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj}
     (hz : z ⋙ 𝒳.val.val.p = Over.map W.hom) :
     pointSubfunctor hP z = objSubfunctor hP ⟨z.obj (Over.mk (𝟙 W.left)), obj_mkId_eq hz⟩ := by
   ext T t
@@ -353,7 +352,7 @@ theorem mem_chartSubfunctor_iff {V : BigFppfOver B S hS} (v : schemeStack.{u, w}
 `(Sch/V)_fppf ⟶ 𝒳`: the 1-morphism read on the big fppf site of `V` through the iterated slice
 equivalence. -/
 abbrev chartSchemePoint {V : BigFppfOver B S hS} (v : schemeStack.{u, w} B S hS V ⟶ 𝒳) :
-    BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.val.obj :=
+    BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.val.obj :=
   V.iteratedSliceBackward ⋙ v.hom.hom.toFunctor
 
 omit hP in
@@ -540,13 +539,13 @@ theorem isSheaf_objSubfunctor
     (hloc : ∀ ⦃U : BigFppfOver B S hS⦄ (y : 𝒳.val.val.p.Fiber U) ⦃R : Sieve U⦄,
       R ∈ BigFppfOver.topology B S hS U →
       (∀ ⦃V : BigFppfOver B S hS⦄ (k : V ⟶ U), R k → k ∈ (objSubfunctor hP y).obj (op V)) →
-      P y.val)
+      P y.1)
     {U : BigFppfOver B S hS} (y : 𝒳.val.val.p.Fiber U) :
     Presheaf.IsSheaf (BigFppfOver.topology B S hS) (objSubfunctor hP y).toFunctor := by
   rw [isSheaf_iff_isSheaf_of_type]
   refine (Subfunctor.isSheaf_iff _ ((isSheaf_iff_isSheaf_of_type _ _).1
     (BigFppfOver.isSheaf_yoneda_obj B S hS U))).2 fun T t ht => ?_
-  obtain ⟨ζ, α, hα⟩ := 𝒳.val.isFiberedInGroupoids.exists_lift t y.val y.property
+  obtain ⟨ζ, α, hα⟩ := 𝒳.val.isFiberedInGroupoids.exists_lift t y.1 y.2
   rw [mem_objSubfunctor_iff hP y t α]
   refine hloc ⟨ζ, IsHomLift.domain_eq _ t α⟩ ht fun V k hk => ?_
   rw [← objSubfunctor_preimage hP y ⟨ζ, IsHomLift.domain_eq _ t α⟩ t α hα]
@@ -566,7 +565,7 @@ theorem isClosedSubstack_of_isClosedSubspace_chartSubfunctor
     (hloc : ∀ ⦃U : BigFppfOver B S hS⦄ (y : 𝒳.val.val.p.Fiber U) ⦃R : Sieve U⦄,
       R ∈ BigFppfOver.topology B S hS U →
       (∀ ⦃V : BigFppfOver B S hS⦄ (k : V ⟶ U), R k → k ∈ (objSubfunctor hP y).obj (op V)) →
-      P y.val)
+      P y.1)
     {J : Type*} {V : J → BigFppfOver B S hS} (v : ∀ j, schemeStack.{u, w} B S hS (V j) ⟶ 𝒳)
     (hsm : ∀ j, AlgebraicStacks.IsSmooth B S hS (v j))
     (hjs : (Set.univ : Set (AlgebraicStacks.points B S hS 𝒳)) =

@@ -47,13 +47,15 @@ The Quot presheaves take values in `Type (u + 1)`, so being a closed immersion i
 * [Stacks Project, Tag 083M](https://stacks.math.columbia.edu/tag/083M)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePullback_preservesEpimorphisms
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+-- The `𝒪_{X_T}`-modules here have their sections in the universe `u` of the schemes. The
+-- ambient-universe abelian and Grothendieck structures of `Stacks.Cohomology.SiteModules` would be
+-- selected ahead of `SheafOfModules.instAbelian` and leave the module universes unsolved.
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -132,7 +134,7 @@ namespace QuotSituation
 variable (D : QuotSituation B S hS)
 
 /-- The Quot situation of a second quasi-coherent module `G` on the same space `X` over `B`. -/
-abbrev withModule (G : Modules.{u, u} B S hS D.X.obj D.X.property) (hG : G.IsQuasicoherentOnSite) :
+abbrev withModule (G : Modules.{u, u} B S hS D.X.1 D.X.2) (hG : G.IsQuasicoherentOnSite) :
     QuotSituation B S hS where
   X := D.X
   Y := D.Y
@@ -141,8 +143,7 @@ abbrev withModule (G : Modules.{u, u} B S hS D.X.obj D.X.property) (hG : G.IsQua
   quasicoherent := hG
   finitePresentation := D.finitePresentation
 
-variable {G : Modules.{u, u} B S hS D.X.obj D.X.property} {hG : G.IsQuasicoherentOnSite}
-  (φ : D.F ⟶ G)
+variable {G : Modules.{u, u} B S hS D.X.1 D.X.2} {hG : G.IsQuasicoherentOnSite} (φ : D.F ⟶ G)
 
 /-- The base change `φ_T : F_T ⟶ G_T` of a map of `𝒪_X`-modules to a test scheme. -/
 abbrev baseChangeModuleMap (T : SchemesOver D.Y) :
@@ -152,21 +153,16 @@ abbrev baseChangeModuleMap (T : SchemesOver D.Y) :
 variable [Epi φ]
 
 /-- The base change `φ_T : F_T ⟶ G_T` of an epimorphism `φ : F ⟶ G` is an epimorphism. -/
-theorem epi_baseChangeModuleMap (T : SchemesOver D.Y) :
+instance epi_baseChangeModuleMap (T : SchemesOver D.Y) :
     Epi (D.baseChangeModuleMap (hG := hG) φ T) :=
   (modulePullback B S hS (D.sourceProjection T)).map_epi φ
 
-attribute [local instance] AlgebraicGeometry.Space.QuotSituation.epi_baseChangeModuleMap
-
 /-- For an epimorphism `φ : F ⟶ G`, the composite `F_T ⟶ G_T ⟶ G_T/L` is an epimorphism. -/
-theorem epi_baseChangeModuleMap_comp_quotientProjection (T : SchemesOver D.Y)
+instance epi_baseChangeModuleMap_comp_quotientProjection (T : SchemesOver D.Y)
     (L : Subobject ((D.withModule G hG).baseChangeModule T)) :
     Epi (D.baseChangeModuleMap φ T ≫ (D.withModule G hG).quotientProjection T L) :=
   @epi_comp _ _ _ _ _ _ (D.epi_baseChangeModuleMap (hG := hG) φ T) _
     ((D.withModule G hG).epi_quotientProjection T L)
-
-attribute [local instance]
-  AlgebraicGeometry.Space.QuotSituation.epi_baseChangeModuleMap_comp_quotientProjection
 
 /-- The kernel of the quotient `F_T ⟶ G_T ⟶ G_T/L` of `F_T` induced by a quotient of `G_T`. -/
 def quotientSubobject (T : SchemesOver D.Y)
@@ -202,9 +198,9 @@ theorem quotientPullback_quotientSubobject {T' T : SchemesOver D.Y} (g : T' ⟶ 
 /-- **The transformation `Quot_{G/X/B} ⟶ Quot_{F/X/B}`** induced by a surjection `φ : F ⟶ G`, on
 the test schemes over `B`: a quotient `G_T ⟶ Q` goes to the quotient `F_T ⟶ G_T ⟶ Q`. -/
 def quotientInclusion : (D.withModule G hG).quotFunctor ⟶ D.quotFunctor where
-  app T := ↾fun L => ⟨D.quotientSubobject φ T.unop L.val, D.quotientSubobject_mem φ L.property⟩
+  app T := ↾fun L => ⟨D.quotientSubobject φ T.unop L.1, D.quotientSubobject_mem φ L.2⟩
   naturality _ _ m := ConcreteCategory.hom_ext _ _ fun L =>
-    Subtype.ext (D.quotientPullback_quotientSubobject φ m.unop L.val).symm
+    Subtype.ext (D.quotientPullback_quotientSubobject φ m.unop L.1).symm
 
 /-- **The induced quotient determines the quotient of `G_T`**, `φ_T` being an epimorphism. -/
 theorem quotientSubobject_injective (T : SchemesOver D.Y) :
@@ -215,11 +211,9 @@ theorem quotientSubobject_injective (T : SchemesOver D.Y) :
       (D.withModule G hG).quotientProjection T L' :=
     (cancel_epi (D.baseChangeModuleMap φ T)).1 (by rw [← Category.assoc]; exact he)
   rw [← kernelSubobject_cokernel_π L, ← kernelSubobject_cokernel_π L']
-  change kernelSubobject ((D.withModule G hG).quotientProjection T L) =
+  show kernelSubobject ((D.withModule G hG).quotientProjection T L) =
     kernelSubobject ((D.withModule G hG).quotientProjection T L')
-  have : Mono e.hom := ⟨fun g h w => by
-    simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using congrArg (· ≫ e.inv) w⟩
-  rw [← he', kernelSubobject_comp_mono _ e.hom]
+  rw [← he', kernelSubobject_comp_mono]
 
 /-! ### The image locus -/
 
@@ -238,12 +232,9 @@ theorem isQuasicoherentOnSite_kernel_surjection (hG : G.IsQuasicoherentOnSite) :
   exact isQuasicoherent_left_of_shortExact' _ (D.shortExact_kernel φ)
 
 /-- Pullback of modules along a morphism of algebraic spaces preserves zero morphisms. -/
-private theorem modulePullback_preservesZeroMorphisms {X Y : AlgebraicSpaces B S hS}
+private instance modulePullback_preservesZeroMorphisms {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) : (modulePullback B S hS f).PreservesZeroMorphisms :=
   (modulePullbackSystem B S hS).preservesZeroMorphisms _
-
-attribute [local instance]
-  AlgebraicGeometry.Space.QuotSituation.modulePullback_preservesZeroMorphisms
 
 omit [Epi φ] in
 /-- The base change of `N ⟶ F ⟶ G` vanishes. -/
@@ -306,7 +297,7 @@ theorem modulePullback_relativeMap_eq_zero_iff {T' T : SchemesOver D.Y} (g : T' 
 theorem quotientInclusion_app (T : SchemesOver D.Y)
     (L : (D.withModule G hG).quotFunctor.obj (Opposite.op T)) :
     (D.quotientInclusion φ).app (Opposite.op T) L =
-      ⟨D.quotientSubobject φ T L.val, D.quotientSubobject_mem φ L.property⟩ :=
+      ⟨D.quotientSubobject φ T L.1, D.quotientSubobject_mem φ L.2⟩ :=
   rfl
 
 omit [Epi φ] in
@@ -359,7 +350,7 @@ theorem exists_imageLocus_quotientInclusion (a : SchemesOver D.Y)
       exact ⟨r.left, rfl⟩
     · rintro ⟨r₀, hr₀⟩
       refine ⟨CostructuredArrow.homMk r₀ ?_, CostructuredArrow.hom_ext _ _ hr₀⟩
-      change (schemeSpaceFunctor B S hS).map r₀ ≫ (schemeSpaceFunctor B S hS).map s₀ ≫ a.hom =
+      show (schemeSpaceFunctor B S hS).map r₀ ≫ (schemeSpaceFunctor B S hS).map s₀ ≫ a.hom =
         c.hom
       rw [← Category.assoc, ← Functor.map_comp, hr₀]
       exact CostructuredArrow.w t

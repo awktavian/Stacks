@@ -73,12 +73,12 @@ private noncomputable def smallToBig_inverseImage_factor
     (smallZariskiToBigZariskiMorphism B T S f).inverseImage ≅
       (bigZariskiMorphism B T S f).inverseImage ⋙
         (smallZariskiProjection B T).pushforward := by
-  let U := SmallZariski.inclusion B T.obj T.property
+  let U := SmallZariski.inclusion B T.1 T.property
   let V := Over.map f
   let W := smallZariskiToBigZariskiFunctor B T S f
-  let J := SmallZariski.topology B T.obj T.property
-  let K := BigZariskiOver.topology B T.obj T.property
-  let L := BigZariskiOver.topology B S.obj S.property
+  let J := SmallZariski.topology B T.1 T.property
+  let K := BigZariskiOver.topology B T.1 T.property
+  let L := BigZariskiOver.topology B S.1 S.property
   let : U.IsContinuous J K := smallZariskiInclusion_isContinuous B T
   let : V.IsContinuous K L := bigZariskiMap_isContinuous B T S f
   let : (U ⋙ V).IsContinuous J L := Functor.isContinuous_comp U V J K L
@@ -127,16 +127,16 @@ public noncomputable def bigZariskiBaseChange_pushforwardIso
         (bigZariskiMorphism B T' S' f').pushforward := Classical.choice (by
   refine ⟨?_⟩
   let J := B.grothendieckTopology
-  have hT : BigZariskiOver.topology B T.obj T.property = J.over T := by
+  have hT : BigZariskiOver.topology B T.1 T.property = J.over T := by
     simpa [J] using BigZariskiOver.topology_eq_over B T
-  have hS : BigZariskiOver.topology B S.obj S.property = J.over S := by
+  have hS : BigZariskiOver.topology B S.1 S.property = J.over S := by
     simpa [J] using BigZariskiOver.topology_eq_over B S
-  have hT' : BigZariskiOver.topology B T'.obj T'.property = J.over T' := by
+  have hT' : BigZariskiOver.topology B T'.1 T'.property = J.over T' := by
     simpa [J] using BigZariskiOver.topology_eq_over B T'
-  have hS' : BigZariskiOver.topology B S'.obj S'.property = J.over S' := by
+  have hS' : BigZariskiOver.topology B S'.1 S'.property = J.over S' := by
     simpa [J] using BigZariskiOver.topology_eq_over B S'
   let e := J.overMapPushforwardBaseChange (Type (u + 1)) h.toCommSq
-  haveI : IsIso e := J.isIso_overMapPushforwardBaseChange
+  haveI : IsIso e.natTrans := J.isIso_overMapPushforwardBaseChange
     (Type (u + 1)) h
   let αg := (Over.map g).sheafPullbackCocontinuousIsoSheafPushforwardContinuous
     (Type (u + 1)) (J.over S') (J.over S)
@@ -144,25 +144,26 @@ public noncomputable def bigZariskiBaseChange_pushforwardIso
     (Type (u + 1)) (J.over T') (J.over T)
   convert (Functor.isoWhiskerLeft
         ((Over.map f).sheafPushforwardCocontinuous (Type (u + 1)) (J.over T) (J.over S)) αg ≪≫
-      asIso e ≪≫
+      asIso e.natTrans ≪≫
       Functor.isoWhiskerRight αg'.symm
         ((Over.map f').sheafPushforwardCocontinuous (Type (u + 1)) (J.over T') (J.over S'))) using 1
-  congr 30
   all_goals
-    simp only [bigZariskiMorphism]
-    first
-    | exact sheafPushforwardCocontinuous_heq (F := Over.map f) (A := Type (u + 1))
-        (J := BigZariskiOver.topology B T.obj T.property) (J' := J.over T)
-        (K := BigZariskiOver.topology B S.obj S.property) (K' := J.over S) hT hS
-    | exact sheafPullbackCocontinuous_heq (F := Over.map g) (A := Type (u + 1))
-        (J := BigZariskiOver.topology B S'.obj S'.property) (J' := J.over S')
-        (K := BigZariskiOver.topology B S.obj S.property) (K' := J.over S) hS' hS
-    | exact sheafPullbackCocontinuous_heq (F := Over.map g') (A := Type (u + 1))
-        (J := BigZariskiOver.topology B T'.obj T'.property) (J' := J.over T')
-        (K := BigZariskiOver.topology B T.obj T.property) (K' := J.over T) hT' hT
-    | exact sheafPushforwardCocontinuous_heq (F := Over.map f') (A := Type (u + 1))
-        (J := BigZariskiOver.topology B T'.obj T'.property) (J' := J.over T')
-        (K := BigZariskiOver.topology B S'.obj S'.property) (K' := J.over S') hT' hS')
+    congr 30
+    all_goals
+      try simp only [bigZariskiMorphism]
+      first
+      | exact sheafPushforwardCocontinuous_heq (F := Over.map f) (A := Type (u + 1))
+          (J := BigZariskiOver.topology B T.1 T.property) (J' := J.over T)
+          (K := BigZariskiOver.topology B S.1 S.property) (K' := J.over S) hT hS
+      | exact sheafPullbackCocontinuous_heq (F := Over.map g) (A := Type (u + 1))
+          (J := BigZariskiOver.topology B S'.1 S'.property) (J' := J.over S')
+          (K := BigZariskiOver.topology B S.1 S.property) (K' := J.over S) hS' hS
+      | exact sheafPullbackCocontinuous_heq (F := Over.map g') (A := Type (u + 1))
+          (J := BigZariskiOver.topology B T'.1 T'.property) (J' := J.over T')
+          (K := BigZariskiOver.topology B T.1 T.property) (K' := J.over T) hT' hT
+      | exact sheafPushforwardCocontinuous_heq (F := Over.map f') (A := Type (u + 1))
+          (J := BigZariskiOver.topology B T'.1 T'.property) (J' := J.over T')
+          (K := BigZariskiOver.topology B S'.1 S'.property) (K' := J.over S') hT' hS')
 
 private noncomputable def smallZariskiBaseChange_pushforwardIso_aux
     (B : BigZariskiSite.{u}) {T' T S' S : B.Schemes}
@@ -213,8 +214,8 @@ public noncomputable def smallZariskiBaseChange_pushforwardIso
       (smallZariskiToBigZariskiMorphism B T' T g').inverseImage ⋙
         (smallZariskiBaseChange B f').sheafPushforwardContinuous
           (Type (u + 1))
-          (SmallZariski.topology B S'.obj S'.property)
-          (SmallZariski.topology B T'.obj T'.property) := Classical.choice (by
+          (SmallZariski.topology B S'.1 S'.property)
+          (SmallZariski.topology B T'.1 T'.property) := Classical.choice (by
   refine ⟨?_⟩
   simpa [smallZariskiMorphism] using
     smallZariskiBaseChange_pushforwardIso_aux B g' f' f g h)

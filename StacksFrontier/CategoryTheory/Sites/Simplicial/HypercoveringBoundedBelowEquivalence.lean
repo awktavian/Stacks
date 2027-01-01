@@ -46,11 +46,7 @@ abelian-sheaf adjunction of a simplicial site.
   the same for the augmentation of Stacks 0D8B attached to a hypercovering, which is
   Stacks 0D8I, together with
   `.derivedTotalInverseImageEquivalenceOfHypercovering_functor` and `..._inverse` identifying
-  its two functors with the restrictions of `a⁻¹` and of `R a_*`. Stacks 0D8I itself, with
-  those inputs proved, is
-  `Stacks.CategoryTheory.Hypercovering.derivedTotalInverseImageEquivalenceOfHypercovering'` in
-  `HypercoveringBoundedBelowEquivalenceUnconditional` of
-  `StacksFrontier.CategoryTheory.Sites.Simplicial`.
+  its two functors with the restrictions of `a⁻¹` and of `R a_*`.
 
 ## Main results
 

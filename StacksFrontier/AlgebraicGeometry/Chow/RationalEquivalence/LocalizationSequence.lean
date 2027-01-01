@@ -89,7 +89,7 @@ theorem principalDivisorPushforward_apply_image (C : ChowSituation.{u}) {X : Sch
     [hW : IsIntegral W.subscheme] [IsLocallyNoetherian W.subscheme]
     (g : (rationalFunctions W.subscheme)ˣ) (w : W.subscheme) :
     principalDivisorPushforward C p W hW g (W.subschemeι.base w) =
-      principalCycle W.subscheme ((rationalFunctionsEquivFunctionField W.subscheme).val
+      principalCycle W.subscheme ((rationalFunctionsEquivFunctionField W.subscheme).1
         (g : rationalFunctions W.subscheme)) w :=
   algebraicCycle_map_relativeDimension_apply_image C (W.subschemeι ≫ p) p W.subschemeι rfl _ w
 
@@ -187,7 +187,7 @@ theorem exists_rationallyEquivalent_properPushforward_of_cycleGroupRestrict
   obtain ⟨γ, hγ⟩ := (cycleGroupRestrict_eq_zero_iff C sX sY (V.ι ≫ sX) i hi V.ι rfl
     hcomplement k (α - β - ε)).mp hzeroOpen
   refine ⟨γ, ?_⟩
-  change α - (β + properPushforward C sY sX i hi k γ) ∈ rationalEquivalences C sX k
+  show α - (β + properPushforward C sY sX i hi k γ) ∈ rationalEquivalences C sX k
   rwa [show α - (β + properPushforward C sY sX i hi k γ) = ε by rw [hγ]; abel]
 
 /-! ### The localization sequence of Chow groups -/
@@ -221,7 +221,7 @@ theorem exact_chowPushforward_chowGroupOpensRestrict (C : ChowSituation.{u})
     rw [chowGroupOpensRestrictOfIsOpenImmersion_mk] at hzero
     have h : RationallyEquivalent C (V.ι ≫ sX) k (cycleGroupOpensRestrict C sX V k c)
         (cycleGroupOpensRestrict C sX V k 0) := by
-      change cycleGroupOpensRestrict C sX V k c - cycleGroupOpensRestrict C sX V k 0 ∈
+      show cycleGroupOpensRestrict C sX V k c - cycleGroupOpensRestrict C sX V k 0 ∈
         rationalEquivalences C (V.ι ≫ sX) k
       rw [map_zero, sub_zero]
       exact (QuotientAddGroup.eq_zero_iff _).mp hzero

@@ -16,7 +16,6 @@ public import StacksFrontier.AlgebraicGeometry.Morphisms.FiniteLocallyFreeOfRank
 public import StacksFrontier.AlgebraicGeometry.Morphisms.QuasiFinite.ResidueDegree
 public import StacksFrontier.RingTheory.Module.LocallyFree.Field
 public import StacksFrontier.RingTheory.Module.LocallyFree.SheafBridge
-public import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
 # A degree bound bounds the sum of residue degrees in a fibre
@@ -169,7 +168,7 @@ public theorem sum_finrank_residueField_le_of_degree_le
           CommRingCat.ofHom (algebraMap Γ(Z, ⊤) (m i).asIdeal.ResidueField) := by
       rw [← Category.assoc, ← Iso.eq_comp_inv]
       exact (Scheme.Spec.algebraMap_residueFieldIso_inv _ _).symm
-    change _ = e2 (e1.symm (Z.Γevaluation (x i) (φ a)))
+    show _ = e2 (e1.symm (Z.Γevaluation (x i) (φ a)))
     rw [h₁]
     exact (congrArg (fun f => f.hom (φ a)) h₂).symm
   calc

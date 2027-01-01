@@ -81,6 +81,10 @@ open CategoryTheory
 open Stacks.Sheaves.ToposPullback Stacks.Sheaves.ToposPushforward
 open Stacks.Sheaves.RingedToposModules
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+attribute [-instance] CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+
 namespace Stacks.Sheaves.RingedToposModules
 
 universe ww ww' vv uu vv' uu'
@@ -215,7 +219,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
   (g : X ⟶ subspaceSpace B S hS Z)
   (hg : subspaceInclusion B S hS X Z ≫ g = 𝟙 (subspaceSpace B S hS Z))
 
@@ -228,21 +232,18 @@ noncomputable abbrev conormalSplitTarget :=
   (pushforwardModuleFunctor (subspaceToposHom B S hS X Z)
       (structureRingSheaf B S hS (subspaceSpace B S hS Z))).obj (conormalModule B S hS X Z)
 
-/-- The coefficient map `AlgebraicGeometry.Space.conormalDirectImageNu`, with values in the
-sections of the coefficients `AlgebraicGeometry.Space.conormalSplitTarget`. -/
-noncomputable abbrev conormalSplitNu (U : (SmallEtale B S hS X.obj)ᵒᵖ)
-    (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
-    ToType ((conormalSplitTarget B S hS X Z).val.obj U) :=
-  conormalDirectImageNu B S hS X Z U y
-
 /-- **The coefficient map is semilinear for the restricted coefficients.**  This is `hnuSmul`,
 the one new ingredient the derivation of Stacks 02HP needs here: the coefficient map
 `AlgebraicGeometry.Space.conormalDirectImageNu` is `i_*i⁻¹𝒪_X`-semilinear
 (`AlgebraicGeometry.Space.conormalDirectImageNu_smul`), and the coefficients the derivation is
 stated over are the direct image `i_*𝒞_{Z/X}` with its scalars restricted along the split
 surjection, so the action has to be moved across
-`Stacks.Sheaves.RingedToposModules.smul_pullbackModuleObj_restrictScalars_commRing`. -/
-theorem conormalDirectImageNu_smul_structureSharp (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+`Stacks.Sheaves.RingedToposModules.smul_pullbackModuleObj_restrictScalars_commRing`.
+
+It is a declaration of its own because the budget is per declaration: inlined into
+`AlgebraicGeometry.Space.conormalSplitIdealDerivation` the two together exhaust the heartbeat
+budget, and separately each is seconds. -/
+theorem conormalDirectImageNu_smul_structureSharp (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (a : ToType ((directImageInverseImageStructureSheaf B S hS
       (subspaceInclusion B S hS X Z)).obj.obj U))
     (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
@@ -252,27 +253,22 @@ theorem conormalDirectImageNu_smul_structureSharp (U : (SmallEtale B S hS X.obj)
           (structureRingSheaf B S hS (subspaceSpace B S hS Z))).obj.obj U) from
         ((directImageStructureSharpInverseImage B S hS
           (subspaceInclusion B S hS X Z)).hom.app U) a) •
-        conormalSplitNu B S hS X Z U y :=
-  -- The section the second step acts on is passed as `conormalSplitNu`, in the spelling of the
-  -- statement, so that the conclusion of `smul_pushforwardModuleFunctor_restrictScalars`
-  -- matches the right-hand side syntactically.  Passed as `conormalDirectImageNu`, its type is
-  -- the direct image of the restriction of scalars of the conormal module, whose sections are
-  -- sealed (it is an extension of scalars), and identifying that with the direct image the
-  -- lemma expects costs several times the heartbeat budget.
+        (show ToType ((conormalSplitTarget B S hS X Z).val.obj U) from
+          conormalDirectImageNu B S hS X Z U y) :=
   Eq.trans (conormalDirectImageNu_smul B S hS X Z U a y)
     (smul_pushforwardModuleFunctor_restrictScalars (subspaceToposHom B S hS X Z)
       (structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z))
-      (conormalModule B S hS X Z) U a (conormalSplitNu B S hS X Z U y))
+      (conormalModule B S hS X Z) U a (conormalDirectImageNu B S hS X Z U y))
 
 /-- The derivation `a ↦ ν(a - g^♯(i^♯a))` of `i_*i⁻¹𝒪_X` relative to
 `AlgebraicGeometry.Space.conormalSplitBase`, with values in the direct image `i_*𝒞_{Z/X}` with
 its scalars restricted along the split surjection `i_*(i^♯) : i_*i⁻¹𝒪_X ⟶ i_*𝒪_Z`, where `ν` is
 `AlgebraicGeometry.Space.conormalDirectImageNu`. -/
 noncomputable def conormalSplitIdealDerivation :
-    PresheafOfModulesOfCommRing.Derivation' ((PresheafOfModules.splitCoefficients
+    (PresheafOfModules.splitCoefficients
         (directImageStructureSharpInverseImage B S hS
           (subspaceInclusion B S hS X Z)).hom
-        (conormalSplitTarget B S hS X Z).val))
+        (conormalSplitTarget B S hS X Z).val).Derivation'
       (conormalSplitBase B S hS X Z g).hom := by
   refine PresheafOfModules.splitIdealDerivation
     (directImageStructureSharpInverseImage B S hS (subspaceInclusion B S hS X Z)).hom
@@ -312,8 +308,7 @@ variable {E : Type u₀} [Category.{v₀} E] {S₀ R₀ : Eᵒᵖ ⥤ CommRingCa
 counterpart of `AlgebraicGeometry.Space.derivationSubtypeTransport`. -/
 noncomputable def derivationTransport
     {M N : PresheafOfModules.{w₀} (R₀ ⋙ forget₂ CommRingCat.{w₀} RingCat.{w₀})} (h : M = N)
-    (D : PresheafOfModulesOfCommRing.Derivation' M φ) :
-    PresheafOfModulesOfCommRing.Derivation' N φ :=
+    (D : M.Derivation' φ) : N.Derivation' φ :=
   h ▸ D
 
 /-- **The transport acts on the value of a derivation on a local section by a cast**, the cast
@@ -322,7 +317,7 @@ between two restrictions of scalars of one presheaf of modules the two section t
 and the cast disappears. -/
 theorem derivationTransport_d
     {M N : PresheafOfModules.{w₀} (R₀ ⋙ forget₂ CommRingCat.{w₀} RingCat.{w₀})} (h : M = N)
-    (D : PresheafOfModulesOfCommRing.Derivation' M φ) (Y : Eᵒᵖ) (y : ToType (R₀.obj Y)) :
+    (D : M.Derivation' φ) (Y : Eᵒᵖ) (y : ToType (R₀.obj Y)) :
     (derivationTransport h D).d y =
       cast (congrArg (fun K : PresheafOfModules.{w₀}
           (R₀ ⋙ forget₂ CommRingCat.{w₀} RingCat.{w₀}) ↦ ToType (K.obj Y)) h) (D.d y) := by
@@ -350,9 +345,8 @@ irreducible, so the identification is not definitional.  It is
 `AlgebraicGeometry.Space.restrictModuleAlong_moduleDirectImage`, transported along by
 `AlgebraicGeometry.Space.derivationTransport`. -/
 noncomputable def conormalSplitDerivation :
-    PresheafOfModulesOfCommRing.Derivation'
-      (((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
-        (conormalModule B S hS X Z)).val)
+    ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
+        (conormalModule B S hS X Z)).val.Derivation'
       (structureSharpInverseImage B S hS g).hom :=
   derivationTransport
     (restrictModuleAlong_moduleDirectImage B S hS (subspaceInclusion B S hS X Z)
@@ -368,7 +362,7 @@ noncomputable def conormalSplitDerivation :
 the image of the section under the unit `η`.  The transport of the coefficients contributes a
 cast between two restrictions of scalars of one presheaf of modules, which have the same
 sections. -/
-theorem conormalSplitDerivation_d (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem conormalSplitDerivation_d (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (a : ToType ((smallEtaleRingedTopos B S hS X).O.obj.obj U)) :
     (conormalSplitDerivation B S hS X Z g hg).d a =
       (conormalSplitIdealDerivation B S hS X Z g hg).d
@@ -377,7 +371,7 @@ theorem conormalSplitDerivation_d (U : (SmallEtale B S hS X.obj)ᵒᵖ)
 
 /-- **The derivation restricted to the defining ideal sheaf is the coefficient map.**  This is
 `PresheafOfModules.splitIdealDerivation_d_iota` at the data above. -/
-theorem conormalSplitIdealDerivation_d_iota (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem conormalSplitIdealDerivation_d_iota (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
     (conormalSplitIdealDerivation B S hS X Z g hg).d
         (directImageInverseImageIdealIota B S hS X Z U y) =
@@ -390,12 +384,12 @@ map at the unit of Stacks 03D3.**  The unit `η : 𝒪_X ⟶ i_*i⁻¹𝒪_X` ca
 `i_*i⁻¹𝓘` (`AlgebraicGeometry.Space.directImageInverseImageIdealIota_unit`), and the derivation
 restricted to `i_*i⁻¹𝓘` is the coefficient map
 (`AlgebraicGeometry.Space.conormalSplitIdealDerivation_d_iota`). -/
-theorem conormalSplitDerivation_d_definingIdeal (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem conormalSplitDerivation_d_definingIdeal (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U) :
-    (conormalSplitDerivation B S hS X Z g hg).d x.val =
+    (conormalSplitDerivation B S hS X Z g hg).d x.1 =
       conormalDirectImageNu B S hS X Z U
         (directImageInverseImageIdealUnit B S hS X Z U x) :=
-  Eq.trans (conormalSplitDerivation_d B S hS X Z g hg U x.val)
+  Eq.trans (conormalSplitDerivation_d B S hS X Z g hg U x.1)
     (Eq.trans
       (congrArg (conormalSplitIdealDerivation B S hS X Z g hg).d
         (directImageInverseImageIdealIota_unit B S hS X Z U x).symm)
@@ -406,9 +400,9 @@ theorem conormalSplitDerivation_d_definingIdeal (U : (SmallEtale B S hS X.obj)�
 Stacks 03LU.**  This is the hypothesis Equation (0619) turns into a retraction of the first arrow:
 `AlgebraicGeometry.Space.conormalSplitDerivation_d_definingIdeal` together with
 `AlgebraicGeometry.Space.modulePullbackAdjunction_unit_definingIdealSheaf_val_app`. -/
-theorem conormalSplitDerivation_d_unit (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+theorem conormalSplitDerivation_d_unit (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U) :
-    (conormalSplitDerivation B S hS X Z g hg).d x.val =
+    (conormalSplitDerivation B S hS X Z g hg).d x.1 =
       ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z)).unit.app
         (definingIdealSheaf B S hS X Z).toSheafOfModules).val.app U x :=
   Eq.trans (conormalSplitDerivation_d_definingIdeal B S hS X Z g hg U x)
@@ -430,10 +424,10 @@ variables: the transposition is then applied to a variable, so
 transpose of a *named* retraction with the derivation it came from exhausts the heartbeat
 budget. -/
 theorem map_derivationDirectImageEquiv_symm_pullbackUnitDerivation (f : X' ⟶ Y')
-    (b : Y' ⟶ Bb') (C : Modules.{u, u} B S hS X'.obj X'.property)
-    (D : PresheafOfModulesOfCommRing.Derivation' (((modulePushforward B S hS f).obj C).val)
+    (b : Y' ⟶ Bb') (C : Modules.{u, u} B S hS X'.1 X'.2)
+    (D : ((modulePushforward B S hS f).obj C).val.Derivation'
       (structureSharpInverseImage B S hS b).hom)
-    (U : (SmallEtale B S hS Y'.obj)ᵒᵖ)
+    (U : (SmallEtale B S hS Y'.1)ᵒᵖ)
     (t : ToType ((structureRingSheaf B S hS Y').obj.obj U)) :
     (((modulePushforward B S hS f).map
           ((derivationDirectImageEquiv B S hS f b C).symm D)).val.app U).hom
@@ -441,14 +435,14 @@ theorem map_derivationDirectImageEquiv_symm_pullbackUnitDerivation (f : X' ⟶ Y
   Eq.trans
     (derivationDirectImageEquiv_d B S hS f b C
       ((derivationDirectImageEquiv B S hS f b C).symm D) U t).symm
-    (PresheafOfModulesOfCommRing.Derivation.congr_d
+    (PresheafOfModules.Derivation.congr_d
       ((derivationDirectImageEquiv B S hS f b C).apply_symm_apply D) t)
 
 /-- The transpose across `f^* ⊣ f_*` of the composite of a transposed map with `r` is the map
 followed by `f_*r`. -/
 private theorem homEquiv_submoduleTranspose_comp (f : X' ⟶ Y')
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y')).Submodule)
-    (M N : Modules.{u, u} B S hS X'.obj X'.property)
+    (M N : Modules.{u, u} B S hS X'.1 X'.2)
     (u : I.toSheafOfModules ⟶ (modulePushforward B S hS f).obj M) (r : M ⟶ N) :
     ((modulePullbackAdjunction B S hS f).homEquiv I.toSheafOfModules N)
         (submoduleTranspose B S hS f I M u ≫ r) =
@@ -483,18 +477,18 @@ theorem submoduleTranspose_comp_derivationDirectImageEquiv_symm_eq_id (f : X' �
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y')).Submodule)
     (u : I.toSheafOfModules ⟶ (modulePushforward B S hS f).obj
       ((modulePullback B S hS f).obj (sheafOfDifferentials B S hS b)))
-    (E : PresheafOfModulesOfCommRing.Derivation' (((modulePushforward B S hS f).obj
+    (E : ((modulePushforward B S hS f).obj
       ((modulePullback B S hS f).obj
-        (sheafOfDifferentials B S hS b))).val)
+        (sheafOfDifferentials B S hS b))).val.Derivation'
       (structureSharpInverseImage B S hS b).hom)
     (hE : E = pullbackUnitDerivation B S hS f b)
-    (hu : ∀ (U : (SmallEtale B S hS Y'.obj)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
-      (ModuleCat.Hom.hom (u.val.app U)) x = E.d x.val)
-    (D : PresheafOfModulesOfCommRing.Derivation' (((modulePushforward B S hS f).obj
-      ((modulePullback B S hS f).obj I.toSheafOfModules)).val)
+    (hu : ∀ (U : (SmallEtale B S hS Y'.1)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
+      (ModuleCat.Hom.hom (u.val.app U)) x = E.d x.1)
+    (D : ((modulePushforward B S hS f).obj
+      ((modulePullback B S hS f).obj I.toSheafOfModules)).val.Derivation'
       (structureSharpInverseImage B S hS b).hom)
-    (hD : ∀ (U : (SmallEtale B S hS Y'.obj)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
-      D.d x.val = ((modulePullbackAdjunction B S hS f).unit.app
+    (hD : ∀ (U : (SmallEtale B S hS Y'.1)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
+      D.d x.1 = ((modulePullbackAdjunction B S hS f).unit.app
         I.toSheafOfModules).val.app U x)
     {α : (modulePullback B S hS f).obj I.toSheafOfModules ⟶
       (modulePullback B S hS f).obj (sheafOfDifferentials B S hS b)}
@@ -522,7 +516,7 @@ theorem submoduleTranspose_comp_derivationDirectImageEquiv_symm_eq_id (f : X' �
       (hu U x))
     (Eq.trans
       (map_derivationDirectImageEquiv_symm_pullbackUnitDerivation B S hS f b
-        ((modulePullback B S hS f).obj I.toSheafOfModules) D U x.val)
+        ((modulePullback B S hS f).obj I.toSheafOfModules) D U x.1)
       (hD U x))
 
 end Transposition
@@ -645,30 +639,30 @@ theorem submoduleTranspose_comp_map_eq_submoduleTranspose (f : X' ⟶ Y')
     (b₁ : Y' ⟶ Bb₁) (b₂ : Y' ⟶ Bb₂)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y')).Submodule)
     (Φ : sheafOfDifferentials B S hS b₁ ⟶ sheafOfDifferentials B S hS b₂)
-    (E : PresheafOfModulesOfCommRing.Derivation' ((sheafOfDifferentials B S hS b₂).val)
+    (E : (sheafOfDifferentials B S hS b₂).val.Derivation'
       (structureSharpInverseImage B S hS b₁).hom)
     (hΦ : (universalDerivation B S hS b₁).postcomp Φ.val = E)
-    (hE : ∀ (U : (SmallEtale B S hS Y'.obj)ᵒᵖ)
+    (hE : ∀ (U : (SmallEtale B S hS Y'.1)ᵒᵖ)
         (t : ToType ((structureRingSheaf B S hS Y').obj.obj U)),
       E.d t = (universalDerivation B S hS b₂).d t)
     (u₁ : I.toSheafOfModules ⟶ (modulePushforward B S hS f).obj
       ((modulePullback B S hS f).obj (sheafOfDifferentials B S hS b₁)))
-    (D₁ : PresheafOfModulesOfCommRing.Derivation' (((modulePushforward B S hS f).obj
+    (D₁ : ((modulePushforward B S hS f).obj
       ((modulePullback B S hS f).obj
-        (sheafOfDifferentials B S hS b₁))).val)
+        (sheafOfDifferentials B S hS b₁))).val.Derivation'
       (structureSharpInverseImage B S hS b₁).hom)
     (hD₁ : D₁ = pullbackUnitDerivation B S hS f b₁)
-    (hu₁ : ∀ (U : (SmallEtale B S hS Y'.obj)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
-      (ModuleCat.Hom.hom (u₁.val.app U)) x = D₁.d x.val)
+    (hu₁ : ∀ (U : (SmallEtale B S hS Y'.1)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
+      (ModuleCat.Hom.hom (u₁.val.app U)) x = D₁.d x.1)
     (u₂ : I.toSheafOfModules ⟶ (modulePushforward B S hS f).obj
       ((modulePullback B S hS f).obj (sheafOfDifferentials B S hS b₂)))
-    (D₂ : PresheafOfModulesOfCommRing.Derivation' (((modulePushforward B S hS f).obj
+    (D₂ : ((modulePushforward B S hS f).obj
       ((modulePullback B S hS f).obj
-        (sheafOfDifferentials B S hS b₂))).val)
+        (sheafOfDifferentials B S hS b₂))).val.Derivation'
       (structureSharpInverseImage B S hS b₂).hom)
     (hD₂ : D₂ = pullbackUnitDerivation B S hS f b₂)
-    (hu₂ : ∀ (U : (SmallEtale B S hS Y'.obj)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
-      (ModuleCat.Hom.hom (u₂.val.app U)) x = D₂.d x.val)
+    (hu₂ : ∀ (U : (SmallEtale B S hS Y'.1)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
+      (ModuleCat.Hom.hom (u₂.val.app U)) x = D₂.d x.1)
     {α₁ : (modulePullback B S hS f).obj I.toSheafOfModules ⟶
       (modulePullback B S hS f).obj (sheafOfDifferentials B S hS b₁)}
     (hα₁ : α₁ = submoduleTranspose B S hS f I
@@ -693,22 +687,22 @@ theorem submoduleTranspose_comp_map_eq_submoduleTranspose (f : X' ⟶ Y')
       (((modulePushforward B S hS f).map
         ((modulePullback B S hS f).map Φ)).val.app U) y) (hu₁ U x)) ?_
   refine Eq.trans ?_ (hu₂ U x).symm
-  refine Eq.trans (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply
+  refine Eq.trans (PresheafOfModules.Derivation.postcomp_d_apply
     (pullbackUnitDerivation B S hS f b₁)
     ((modulePushforward B S hS f).map
-      ((modulePullback B S hS f).map Φ)).val x.val).symm ?_
-  refine Eq.trans (PresheafOfModulesOfCommRing.Derivation.congr_d
+      ((modulePullback B S hS f).map Φ)).val x.1).symm ?_
+  refine Eq.trans (PresheafOfModules.Derivation.congr_d
     (pullbackUnitDerivation_postcomp_map_map B S hS f b₁
-      (sheafOfDifferentials B S hS b₂) Φ E hΦ) x.val) ?_
-  refine Eq.trans (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply E
+      (sheafOfDifferentials B S hS b₂) Φ E hΦ) x.1) ?_
+  refine Eq.trans (PresheafOfModules.Derivation.postcomp_d_apply E
     ((modulePullbackAdjunction B S hS f).unit.app
-      (sheafOfDifferentials B S hS b₂)).val x.val) ?_
+      (sheafOfDifferentials B S hS b₂)).val x.1) ?_
   refine Eq.trans (congrArg (fun m ↦ ModuleCat.Hom.hom
       (((modulePullbackAdjunction B S hS f).unit.app
-        (sheafOfDifferentials B S hS b₂)).val.app U) m) (hE U x.val)) ?_
-  exact (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply (universalDerivation B S hS b₂)
+        (sheafOfDifferentials B S hS b₂)).val.app U) m) (hE U x.1)) ?_
+  exact (PresheafOfModules.Derivation.postcomp_d_apply (universalDerivation B S hS b₂)
     ((modulePullbackAdjunction B S hS f).unit.app
-      (sheafOfDifferentials B S hS b₂)).val x.val).symm
+      (sheafOfDifferentials B S hS b₂)).val x.1).symm
 
 end BaseGeneric
 
@@ -859,14 +853,14 @@ second arrow of the unrestricted sequence is a split epimorphism too, which is w
 étale-localization clause of 04CU is consumed.  Stated at the two canonical inclusions and at the \
 registered first arrow, with no hypothesis beyond the étale-local data of the tag"]
 theorem nonempty_conormalSequence_splitting_of_etale
-    (Z' : ClosedSubspaces B S hS X'.obj) (b : X ⟶ Bb) (φ : X' ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (a : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+    (Z' : ClosedSubspaces B S hS X'.1) (b : X ⟶ Bb) (φ : X' ⟶ X) (hφ : IsEtale B S hS φ.hom)
+    (a : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
     (ha : IsEtale B S hS a.hom)
     (hsq : subspaceInclusion B S hS X' Z' ≫ φ = a ≫ subspaceInclusion B S hS X Z)
-    (g' : X' ⟶ (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (g' : X' ⟶ (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
     (hg' : subspaceInclusion B S hS X' Z' ≫ g' =
-      𝟙 (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+      𝟙 (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
     (hg'b : g' ≫ subspaceInclusion B S hS X' Z' ≫ φ ≫ b = φ ≫ b) :
     Nonempty (ShortComplex.mk _ _
           (conormalSequenceFirstMap_comp_pullbackDifferentialsMap_eq_zero B S hS Z'

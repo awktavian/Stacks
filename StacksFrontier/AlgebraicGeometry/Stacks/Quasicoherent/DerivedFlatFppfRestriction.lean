@@ -20,23 +20,7 @@ on the unbounded derived categories degreewise.
 
 **Stacks 07B9** (2)(b) says that for a complex `K` of `𝒪_𝒳`-modules lying in
 `D_{LQCoh^fbc}(𝒪_𝒳)`, the pullback `g^*K` vanishes exactly when `K` lies in
-`D_{𝒫_𝒳}(𝒪_𝒳)`, where `𝒫_𝒳 = Parasitic(𝒪_𝒳) ∩ LQCoh^fbc(𝒪_𝒳)`.
-
-The statements below that mention `LQCoh^fbc` read the flat base change property in its
-*presheaf* form `AlgebraicGeometry.Stack.HasFlatBaseChangeProperty` (through
-`AlgebraicGeometry.Stack.derivedLocallyQuasicoherentFlatBaseChange` and
-`AlgebraicGeometry.Stack.derivedCategoryQuasicoherent`).  That form is strictly stronger than
-**Stacks 0762** and fails for quasi-coherent modules (see the module docstring of
-`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/SheafFlatBaseChangeProperty.lean`), so the
-class `D_{LQCoh^fbc}(𝒪_𝒳)` and the quotient `D_QCoh(𝒪_𝒳)` used here are not those of the source.
-**Stacks 07B9** (2)(b) and (2)(d) with the source's `LQCoh^fbc`, the class with the flat base
-change property of **Stacks 0762** read with the pullback of sheaves, are
-`AlgebraicGeometry.Stack.FlatFppf.isZero_derivedModuleRestriction_iff_derivedParasitic`
-(`FlatFppfDerivedQuasicoherentRestriction.lean` of
-`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/`)
-and `AlgebraicGeometry.Stack.FlatFppf.derivedQuasicoherentEquivalence`
-(`FlatFppfDerivedQuasicoherentLowerShriek.lean` of
-`StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/`).
+`D_{𝒫_𝒳}(𝒪_𝒳)`, where `𝒫_𝒳 = Parasitic(𝒪_𝒳) ∩ LQCoh^fbc(𝒪_𝒳)`.  That is what is proved here.
 
 ## Main definitions
 
@@ -228,13 +212,10 @@ category of modules over the structure sheaf of the fppf ringed topos of **Stack
 the source of `AlgebraicGeometry.Stack.FlatFppf.moduleRestriction`, are the same category: the two
 sheaves of rings are the same sheaf of rings.  This records the choice of localization universe
 for the one as a choice for the other, so that a single hypothesis serves both spellings. -/
-@[instance_reducible]
-def hasDerivedCategory_ambientModules :
+instance hasDerivedCategory_ambientModules :
     HasDerivedCategory.{t} (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u + 1, u, u} (fppfRingedTopos B S hS 𝒳).O)) :=
   inferInstanceAs (HasDerivedCategory.{t} (fppfModules B S hS 𝒳))
-
-attribute [local instance] AlgebraicGeometry.Stack.FlatFppf.hasDerivedCategory_ambientModules
 
 /-- **The functor `g^* : D(𝒪_𝒳) ⥤ D(𝒪_{𝒳_{flat,fppf}})`.**  Restriction of sheaves of modules to
 the flat-fppf site is exact, so no derivation is needed: it acts on the unbounded derived
@@ -244,8 +225,6 @@ abbrev derivedModuleRestriction :
   (moduleRestriction B S hS 𝒳).mapDerivedCategory
 
 end Derived
-
-attribute [local instance] AlgebraicGeometry.Stack.FlatFppf.hasDerivedCategory_ambientModules
 
 /-- **Stacks 07AR** (2), read at restriction rather than at the pullback of **Stacks 03D6**.  A
 sheaf of `𝒪_𝒳`-modules is parasitic exactly when its restriction to the flat-fppf site vanishes.

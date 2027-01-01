@@ -165,17 +165,17 @@ immersions it is `AlgebraicGeometry.Stack.IsOpenImmersion`,
 `AlgebraicGeometry.Stack.IsClosedImmersion` and `AlgebraicGeometry.Stack.IsImmersion`. -/
 abbrev HasBaseChangeProperty (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
+    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
 
 end FiberedInGroupoids
 
@@ -207,16 +207,16 @@ theorem IsSubstackWith.prop_of_hom {𝒳 : AlgebraicStacks.{u, w} B S hS}
 /-- The extension of a map to `yoneda W` has `Q` exactly when the structural morphism of the
 lower-shriek extension of its source does. -/
 private theorem presheaf_relocalizeToYoneda_iff_map {W : BigFppfOver B S hS}
-    {X : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u}
+    {X : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u}
     (k : X ⟶ yoneda.obj (Over.mk (𝟙 W.left))) :
     (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
         ((OverShriek.relocalizePresheafFunctor W.hom).map k) ↔
       (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
         (OverShriek.relocalizeToYoneda W.hom X) := by
   let g := OverShriek.relocalizeToYoneda W.hom
-    (yoneda.obj (Over.mk (𝟙 W.left)) : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)
-  have _ : IsIso g := isIso_relocalizeToYoneda_yonedaId B W.left.obj S W.left.property hS W.hom
-  rw [← relocalizeToYoneda_naturality B W.left.obj S W.left.property hS W.hom k]
+    (yoneda.obj (Over.mk (𝟙 W.left)) : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)
+  have _ : IsIso g := isIso_relocalizeToYoneda_yonedaId B W.left.1 S W.left.2 hS W.hom
+  rw [← relocalizeToYoneda_naturality B W.left.1 S W.left.2 hS W.hom k]
   exact (MorphismProperty.cancel_right_of_respectsIso
     (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf _ g).symm
 
@@ -234,9 +234,9 @@ the structural morphism that the base change property is about. -/
 theorem isSubspaceWith_fullSubcategoryBaseChangeSubfunctor
     {𝒳 : AlgebraicStacks.{u, w} B S hS}
     {P : ObjectProperty 𝒳.val.val.obj} (hP : IsSubstackWith Q 𝒳 P)
-    (W : BigFppfOver B S hS) (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj)
+    (W : BigFppfOver B S hS) (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj)
     (hz : z ⋙ 𝒳.val.val.p = Over.map W.hom) :
-    Space.IsSubspaceWith B W.left.obj W.left.property Q
+    Space.IsSubspaceWith B W.left.1 W.left.2 Q
       (fullSubcategoryBaseChangeSubfunctor 𝒳 (fun φ hb => hP.prop_of_hom φ hb) z) := by
   have := hP.1
   obtain ⟨hPalg, hrep, hbc⟩ := hP.2
@@ -244,14 +244,13 @@ theorem isSubspaceWith_fullSubcategoryBaseChangeSubfunctor
   obtain ⟨F, hF, ⟨e'⟩⟩ := hrep W z hz
   obtain ⟨e⟩ := nonempty_equivalenceOver_fullSubcategoryBaseChange 𝒳
     (fun φ hb => hP.prop_of_hom φ hb) z hz
-  have hZalg : IsAlgebraicSpace B W.left.obj W.left.property Z.toFunctor :=
-    isAlgebraicSpace_of_iso B W.left.obj W.left.property
-      (PresheafOfCategories.isoOfEquivalenceOver e e') hF
+  have hZalg : IsAlgebraicSpace B W.left.1 W.left.2 Z.toFunctor :=
+    isAlgebraicSpace_of_iso B W.left.1 W.left.2 (PresheafOfCategories.isoOfEquivalenceOver e e') hF
   have h2 : (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
       (OverShriek.relocalizeToYoneda W.hom Z.toFunctor) :=
     (prop_algebraicSpaceMap_iff B S hS (Space.propertyWith B S hS Q) W _ hZalg).mp
       (hbc W z hz Z.toFunctor hZalg ⟨e⟩)
-  exact ⟨hZalg, presheaf_relocalizeMap_of B W.left.obj S W.left.property hS W.hom Q Z.ι
+  exact ⟨hZalg, presheaf_relocalizeMap_of B W.left.1 S W.left.2 hS W.hom Q Z.ι
     ((presheaf_relocalizeToYoneda_iff_map Z.ι).mpr h2)⟩
 
 /-- **A property whose base changes along scheme-valued points are `Q`-subspaces cuts out a
@@ -268,10 +267,9 @@ change property `Q` because the lower-shriek extension of a morphism with `Q` ha
 algebraic space representing the base change is isomorphic to the subfunctor. -/
 theorem isSubstackWith_of_forall_isSubspaceWith (𝒳 : AlgebraicStacks.{u, w} B S hS)
     {P : ObjectProperty 𝒳.val.val.obj} (hinh : ∀ {a b : 𝒳.val.val.obj}, (a ⟶ b) → P b → P a)
-    (hsub : ∀ (W : BigFppfOver B S hS)
-        (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj)
+    (hsub : ∀ (W : BigFppfOver B S hS) (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj)
       (_hz : z ⋙ 𝒳.val.val.p = Over.map W.hom),
-      Space.IsSubspaceWith B W.left.obj W.left.property Q
+      Space.IsSubspaceWith B W.left.1 W.left.2 Q
         (fullSubcategoryBaseChangeSubfunctor 𝒳 hinh z)) :
     IsSubstackWith Q 𝒳 P := by
   have hiso : P.IsClosedUnderIsomorphisms := ⟨fun e hx => hinh e.inv hx⟩
@@ -289,12 +287,12 @@ theorem isSubstackWith_of_forall_isSubspaceWith (𝒳 : AlgebraicStacks.{u, w} B
   set Z := fullSubcategoryBaseChangeSubfunctor 𝒳 hinh z
   obtain ⟨eZ⟩ := nonempty_equivalenceOver_fullSubcategoryBaseChange 𝒳 hinh z hz
   refine (prop_algebraicSpaceMap_iff B S hS (Space.propertyWith B S hS Q) W F hF).mpr ?_
-  change (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
+  show (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
     (OverShriek.relocalizeToYoneda W.hom F)
   have hΛ : (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
       ((OverShriek.relocalizePresheafFunctor W.hom).map Z.ι) :=
     OverShriek.presheaf_map_relocalize _ (fun _ hk => hk) (hsub W z hz).2
-  rw [← relocalizeToYoneda_naturality B W.left.obj S W.left.property hS W.hom
+  rw [← relocalizeToYoneda_naturality B W.left.1 S W.left.2 hS W.hom
     (PresheafOfCategories.isoOfEquivalenceOver eZ e).inv]
   exact (MorphismProperty.cancel_left_of_respectsIso _ _ _).mpr
     ((presheaf_relocalizeToYoneda_iff_map Z.ι).mp hΛ)

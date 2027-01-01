@@ -82,8 +82,8 @@ statements, and both are identified precisely in the module docstring of
 Both are now theorems — see
 `CategoryTheory.Sheaf.nonempty_resolutionAtiyahTriangleFirstTermIso`
 (`StacksFrontier/Cotangent/SheavesOfRings/AtiyahTriangleFirstTerm.lean`), and the registrations
-of Tags 09DH and 09DI are in `StacksFrontier/Cotangent/SheavesOfRings/AtiyahClassDefinite.lean`
-— but neither is claimed here, and no `@[stacks]` attribute is taken.
+of Tags 09DH and 09DI are in `StacksFrontier/Cotangent/SheavesOfRings/AtiyahClassDefinite.lean` — but neither is claimed
+here, and no `@[stacks]` attribute is taken.
 
 Nor is this [Stacks, Tag 08PU]. That lemma opens "Let `A → B` be a ring map" and computes
 `L_{B/A}` as `Lπ_!(Ω_{𝒪/A} ⊗_𝒪 \underline{B})` for the point morphism `π` of the chaotic
@@ -104,10 +104,6 @@ different site, and Section 92.19 does not cite it.
 * [Stacks Project, Tag 08SS](https://stacks.math.columbia.edu/tag/08SS), the cotangent complex of
   a morphism of sheaves of rings.
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 

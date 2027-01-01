@@ -98,6 +98,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 /-! ### Vanishing of cohomology is reflected by a faithful exact functor -/
 

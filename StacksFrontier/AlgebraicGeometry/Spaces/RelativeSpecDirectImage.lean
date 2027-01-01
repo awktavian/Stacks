@@ -75,12 +75,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- An algebraic space is affine over itself, through its identity morphism. -/
 def idAffineOver (Y : AlgebraicSpaces B S hS) : AffineOver B S hS Y :=
-  ⟨Over.mk (𝟙 Y), isAffineHom_id Y.obj⟩
+  ⟨Over.mk (𝟙 Y), isAffineHom_id Y.1⟩
 
 /-- The structure sheaf of an algebraic space, read as an algebra over itself through the
 identity morphism of sheaves of rings. -/
-def unitAlgebra (Y : AlgebraicSpaces B S hS) : AlgebraSheaf.{u, u} B S hS Y.obj Y.property :=
-  AlgebraSheaf.ofHom (𝟙 (structureSheaf B S hS Y.obj Y.property))
+def unitAlgebra (Y : AlgebraicSpaces B S hS) : AlgebraSheaf.{u, u} B S hS Y.1 Y.2 :=
+  AlgebraSheaf.ofHom (𝟙 (structureSheaf B S hS Y.1 Y.2))
 
 /-- `𝒪_Y` is quasi-coherent as an `𝒪_Y`-algebra. -/
 theorem isQuasicoherent_unitAlgebra (Y : AlgebraicSpaces B S hS) :
@@ -181,7 +181,7 @@ algebra structure map of `f^* f_* 𝒪_Y` gives the identity of `𝒪_Y`. -/
 theorem pullbackPushforwardCounit_structure (f : Y ⟶ X) :
     ((C.algebraPullback f).obj (pushforwardAlgebra B S hS (Over.mk f))).hom ≫
         pullbackPushforwardCounit B S hS E C f =
-      𝟙 (structureSheaf B S hS Y.obj Y.property) :=
+      𝟙 (structureSheaf B S hS Y.1 Y.2) :=
   IsPushout.inr_desc _ _ _ _
 
 /-- The canonical map `f^* f_* 𝒪_Y ⟶ 𝒪_Y` as a morphism of algebra sheaves into
@@ -215,7 +215,7 @@ def unitQuasicoherentAlgebraIdIso
       (E.equivalence Y).functor.obj (op (idAffineOver B S hS Y)) :=
   ObjectProperty.isoMk
       (P := (AlgebraSheaf.IsQuasicoherent :
-        ObjectProperty (AlgebraSheaf.{u, u} B S hS Y.obj Y.property)))
+        ObjectProperty (AlgebraSheaf.{u, u} B S hS Y.1 Y.2)))
       (hid.symm ≪≫ (E.pushforward_obj Y (idAffineOver B S hS Y)).symm) ≪≫
     ((E.pushforwardIso Y).app (op (idAffineOver B S hS Y))).symm
 

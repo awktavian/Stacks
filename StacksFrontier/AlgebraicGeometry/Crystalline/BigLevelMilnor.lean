@@ -21,16 +21,6 @@ Milnor triangle of the limit of the tower of complexes of global sections.
 * `GlobalCrystallineSituation.exists_distTriang_levelDerived` — **the Milnor triangle.**
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance high]
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
-  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry Opposite
@@ -54,12 +44,6 @@ variable {N : SmallSite.BigModuleSheaf S}
   (R : CochainComplex.InjectiveResolution
     ((CochainComplex.singleFunctor (SmallSite.BigModuleSheaf S) 0).obj N))
 
-set_option maxHeartbeats 1600000 in
--- elaborating the large composite of derived-category functors and unifying the proof term
-omit [HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf S)]
-  [∀ n, HasDerivedCategory.{wB} (SmallSite.BigModuleSheaf (S.levelSituation (hN.isLevel n)))]
-  [∀ n, HasDerivedCategory.{wA}
-    (ModuleCat.{u + 1} Γ((S.levelSituation (hN.isLevel n)).S.scheme, ⊤))] in
 /-- **The transition of the restricted resolutions, localized, is the localized transition of
 global sections applied to the resolution**: the three pieces (comparison along
 `S_{e(n)} ⟶ S_{e(n+1)}`, composition of restrictions of scalars, identification of the two
@@ -124,25 +108,19 @@ theorem levelResolutionTransition_square (n : ℕ) :
     (S.levelRestrictScalarsComp (hN.isLevel n) (hN.isLevel (n + 1)) (hN.le_succ n))
     R.cocomplex R.boundedBelow (S.levelStepResolutionHom hN R n) rfl
 
-set_option maxHeartbeats 1600000 in
--- about 1.5M heartbeats, almost all in the kernel: it compares the tower's complexes and
--- transition with their spellings through the functors and evaluates the rings of sections
 /-- The transition of the levels is, in `D(Mod_A)`, the transition of global sections applied to
 the resolution. -/
 theorem levelDerivedTransition_comp_levelResolutionQIso_app (n : ℕ) :
     DerivedCategory.Plus.ι.map (S.levelDerivedTransition hN n N) ≫
         (S.levelResolutionQIso hN R n).hom =
       (S.levelResolutionQIso hN R (n + 1)).hom ≫
-        DerivedCategory.Q.map (S.levelSectionsComplexTransition hN R n) := by
-  have hT : S.levelSectionsComplexTransition hN R n =
-      (NatTrans.mapHomologicalComplex (S.levelSectionsTransition (hN.isLevel n)
-        (hN.isLevel (n + 1)) (hN.le_succ n)) _).app R.cocomplex :=
-    HomologicalComplex.hom_ext _ _ fun _ => rfl
-  rw [hT]
+        DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex (S.levelSectionsTransition
+          (hN.isLevel n) (hN.isLevel (n + 1)) (hN.le_succ n)) _).app R.cocomplex) := by
   dsimp only [levelResolutionQIso, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom]
   exact map_comp_comp_eq_of_eq DerivedCategory.Plus.ι
     (S.levelDerivedTransition_comp_levelResolutionIso hN R n)
     (S.levelResolutionTransition_square hN R n)
+
 
 /-- The transition of the levels is, in `D(Mod_A)`, the transition of the tower of complexes. -/
 theorem levelDerivedTransition_comp_levelResolutionQIso (n : ℕ) :

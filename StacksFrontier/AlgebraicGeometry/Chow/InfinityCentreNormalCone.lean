@@ -263,7 +263,7 @@ theorem infinityChartMk_val (I : Ideal A) (n : ℕ) (p : A[X])
 private theorem exists_infinityChartMk (I : Ideal A) (z : infinityChartAlgebra I) :
     ∃ (m : ℕ) (p : A[X]) (hp : p ∈ infinityChartIdeal I ^ m), z = infinityChartMk I m p hp := by
   obtain ⟨m, p, hp, hzp⟩ := (affineBlowup_mem_iff (infinityChartIdeal I) (X : A[X])
-    (X_mem_infinityChartIdeal I) z.val).mp z.property
+    (X_mem_infinityChartIdeal I) z.1).mp z.2
   exact ⟨m, p, hp, Subtype.ext hzp⟩
 
 /-- The ideal `(s)` of the chart: the ideal cutting out the exceptional divisor `E`, and equally
@@ -289,7 +289,7 @@ theorem infinityChartMk_eq_iff {I : Ideal A} {n m : ℕ} {p q : A[X]}
   refine ⟨fun ⟨k, hk⟩ => ?_, fun h => ⟨0, by rw [h]; ring⟩⟩
   exact sub_eq_zero.mp
     ((mul_left_mem_nonZeroDivisors_eq_zero_iff
-      (pow_mem (Polynomial.X_mem_nonZeroDivisors (R := A)) k)).mp hk)
+      (pow_mem Polynomial.X_mem_nonzeroDivisors k)).mp hk)
 
 /-- The fraction `p/sⁿ` depends only on `n` and `p`, not on the proof that `p ∈ Jⁿ`. -/
 theorem infinityChartMk_congr {I : Ideal A} {n n' : ℕ} {p p' : A[X]} (hn : n = n')
@@ -454,7 +454,7 @@ theorem infinityChartClass_add {I : Ideal A} {n : ℕ} {x y : A} (hx : x ∈ I ^
     (hy : y ∈ I ^ n) :
     infinityChartClass I n x hx + infinityChartClass I n y hy =
       infinityChartClass I n (x + y) (add_mem hx hy) := by
-  rw [infinityChartClass, infinityChartClass, infinityChartClass, ← RingHom.map_add]
+  rw [infinityChartClass, infinityChartClass, infinityChartClass, ← map_add]
   exact congrArg _ ((infinityChartMk_add _ _).trans
     (infinityChartMk_congr rfl (map_add C x y).symm))
 
@@ -482,8 +482,8 @@ private theorem sum_infinityChartClass_eq_mk {I : Ideal A} (x : ℕ → A) (hx :
       Ideal.Quotient.mk (infinityChartFibreIdeal I)
         (infinityChartMk I N (∑ n ∈ s, C (x n) * (X : A[X]) ^ (N - n))
           (sum_C_mul_X_pow_mem_pow_infinityChartIdeal I s x hx N)) := by
-  rw [← sum_infinityChartMk_C I x hx N s hN]
-  exact (map_sum (Ideal.Quotient.mk (infinityChartFibreIdeal I)).toAddMonoidHom _ _).symm
+  rw [← sum_infinityChartMk_C I x hx N s hN, map_sum]
+  rfl
 
 /-- The classes of the different degrees are independent: a vanishing finite sum of classes
 `xₙ/sⁿ` forces every `xₙ` into `Iⁿ⁺¹`. -/
@@ -542,7 +542,7 @@ theorem sub_truncateDegreeLE_mem {I : Ideal A} {m : ℕ} (p : A[X]) :
   rw [mem_pow_infinityChartIdeal_iff]
   intro j
   by_cases hj : j ≤ m
-  · simp [coeff_truncateDegreeLE, hj]
+  · simp [Polynomial.coeff_sub, coeff_truncateDegreeLE, hj]
   · have hz : m + 1 - j = 0 := by omega
     simp [hz]
 
@@ -573,7 +573,7 @@ theorem exists_sum_infinityChartClass {I : Ideal A}
   have hx : ∀ n, (if n ≤ m then p.coeff (m - n) else 0) ∈ I ^ n := by
     intro n
     by_cases hn : n ≤ m
-    · rw [ite_eq_left hn]
+    · simp [hn]
       have h := (mem_pow_infinityChartIdeal_iff.mp hp) (m - n)
       have hrw : m - (m - n) = n := by omega
       rwa [hrw] at h
@@ -611,7 +611,7 @@ def conormalPieceToInfinityChartFibre (I : Ideal A) (n : ℕ) :
       (infinityChartAlgebra I ⧸ infinityChartFibreIdeal I) :=
   AddMonoidHom.mk'
     (fun c => Quotient.liftOn c
-      (fun y => infinityChartClass I n (y : A) (mem_pow_of_mem_associatedGradedPower y.property))
+      (fun y => infinityChartClass I n (y : A) (mem_pow_of_mem_associatedGradedPower y.2))
       (by
         intro y z hyz
         have h : ((y : A) - (z : A)) ∈ AssociatedGraded.power (M := A) I (n + 1) := by
@@ -621,13 +621,13 @@ def conormalPieceToInfinityChartFibre (I : Ideal A) (n : ℕ) :
             (Quotient.sound hyz)
           exact h'
         have h0 : infinityChartClass I n ((y : A) - (z : A))
-            (sub_mem (mem_pow_of_mem_associatedGradedPower y.property)
-              (mem_pow_of_mem_associatedGradedPower z.property)) = 0 :=
+            (sub_mem (mem_pow_of_mem_associatedGradedPower y.2)
+              (mem_pow_of_mem_associatedGradedPower z.2)) = 0 :=
           (infinityChartClass_eq_zero_iff _).mpr (mem_pow_of_mem_associatedGradedPower h)
         have h1 := infinityChartClass_add (I := I) (n := n)
-          (sub_mem (mem_pow_of_mem_associatedGradedPower y.property)
-            (mem_pow_of_mem_associatedGradedPower z.property))
-          (mem_pow_of_mem_associatedGradedPower z.property)
+          (sub_mem (mem_pow_of_mem_associatedGradedPower y.2)
+            (mem_pow_of_mem_associatedGradedPower z.2))
+          (mem_pow_of_mem_associatedGradedPower z.2)
         rw [h0, zero_add] at h1
         rw [h1]
         exact infinityChartClass_congr (by ring)))
@@ -645,7 +645,7 @@ def conormalPieceToInfinityChartFibre (I : Ideal A) (n : ℕ) :
 theorem conormalPieceToInfinityChartFibre_mk (I : Ideal A) (n : ℕ)
     (y : AssociatedGraded.power (M := A) I n) :
     conormalPieceToInfinityChartFibre I n (AssociatedGraded.mk I n y) =
-      infinityChartClass I n (y : A) (mem_pow_of_mem_associatedGradedPower y.property) := rfl
+      infinityChartClass I n (y : A) (mem_pow_of_mem_associatedGradedPower y.2) := rfl
 
 /-- The comparison ring map from the conormal algebra `⨁ₙ Iⁿ/Iⁿ⁺¹` to the fibre
 `A[s][J/s] ⧸ (s)` of the chart. -/
@@ -664,8 +664,8 @@ def conormalToInfinityChartFibre (I : Ideal A) :
       | _ a =>
         induction aj using Quotient.inductionOn with
         | _ m =>
-          have ha : (a : A) ∈ I ^ i := mem_pow_of_mem_associatedGradedPower a.property
-          have hm : (m : A) ∈ I ^ j := mem_pow_of_mem_associatedGradedPower m.property
+          have ha : (a : A) ∈ I ^ i := mem_pow_of_mem_associatedGradedPower a.2
+          have hm : (m : A) ∈ I ^ j := mem_pow_of_mem_associatedGradedPower m.2
           have h1 : infinityChartClass I i (a : A) ha * infinityChartClass I j (m : A) hm =
               infinityChartClass I (i + j) ((a : A) * (m : A))
                 (by rw [pow_add]; exact Ideal.mul_mem_mul ha hm) :=
@@ -699,17 +699,17 @@ theorem conormalToInfinityChartFibre_injective (I : Ideal A) :
     (DirectSum.sum_support_of g).symm
   have hzero : ∑ n ∈ DFinsupp.support g,
       infinityChartClass I n ((y n : A))
-        (mem_pow_of_mem_associatedGradedPower (y n).property) = 0 := by
+        (mem_pow_of_mem_associatedGradedPower (y n).2) = 0 := by
     have heval : conormalToInfinityChartFibre I g = ∑ n ∈ DFinsupp.support g,
         infinityChartClass I n ((y n : A))
-          (mem_pow_of_mem_associatedGradedPower (y n).property) := by
+          (mem_pow_of_mem_associatedGradedPower (y n).2) := by
       conv_lhs => rw [hgsum]
       rw [map_sum]
       refine Finset.sum_congr rfl fun n _ => ?_
       rw [conormalToInfinityChartFibre_of, ← hy n, conormalPieceToInfinityChartFibre_mk]
     rw [← heval, hg]
   have hkey := mem_pow_succ_of_sum_infinityChartClass_eq_zero (I := I)
-    (fun n => (y n : A)) (fun n => mem_pow_of_mem_associatedGradedPower (y n).property) _ hzero
+    (fun n => (y n : A)) (fun n => mem_pow_of_mem_associatedGradedPower (y n).2) _ hzero
   ext n
   by_cases hn : n ∈ DFinsupp.support g
   · rw [← hy n]

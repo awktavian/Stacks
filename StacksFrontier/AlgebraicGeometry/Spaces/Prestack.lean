@@ -87,7 +87,7 @@ private def spacesFiberPresheaf
     (X : (spacesProjection B S hS).Fiber U) :
     (Over U)ᵒᵖ ⥤ Type u :=
   OverShriek.fiber (𝟙 (yoneda.obj U))
-    (X.val.hom ≫ yoneda.map (eqToHom X.property))
+    (X.1.hom ≫ yoneda.map (eqToHom X.2))
 
 private theorem spacesFiberPresheaf_isSheaf
     {U : BigFppfOver B S hS}
@@ -96,8 +96,8 @@ private theorem spacesFiberPresheaf_isSheaf
       (spacesFiberPresheaf B S hS X) := by
   let J := BigFppfOver.topology B S hS
   let F := (ObjectProperty.ι (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
-    IsAlgebraicSpace B S hS F)).obj X.val.left
-  have hX : Presheaf.IsSheaf J F := X.val.left.property.isSheaf
+    IsAlgebraicSpace B S hS F)).obj X.1.left
+  have hX : Presheaf.IsSheaf J F := X.1.left.property.isSheaf
   have hU : Presheaf.IsSheaf J (yoneda.obj U) :=
     (isAlgebraicSpace_yoneda B S hS U).isSheaf
   have hX' : Presheaf.IsSheaf (J.over U) ((Over.forget U).op ⋙ F) :=
@@ -106,7 +106,7 @@ private theorem spacesFiberPresheaf_isSheaf
     (Over.forget U).op_comp_isSheaf_of_isSheaf (J.over U) J (yoneda.obj U) hU
   rw [isSheaf_iff_isSheaf_of_type]
   exact OverShriek.isSheaf_fiber (K := J.over U) (𝟙 (yoneda.obj U))
-    (X.val.hom ≫ yoneda.map (eqToHom X.property))
+    (X.1.hom ≫ yoneda.map (eqToHom X.2))
     ((isSheaf_iff_isSheaf_of_type (J.over U) _).1 hX')
     (((isSheaf_iff_isSheaf_of_type (J.over U) _).1 hU').isSeparated)
 
@@ -125,29 +125,29 @@ private def spacesFiberOver
     {V : BigFppfOver B S hS}
     (X : (spacesProjection B S hS).Fiber V) :
     Over (yoneda.obj V) :=
-  Over.mk (X.val.hom ≫ yoneda.map (eqToHom X.property))
+  Over.mk (X.1.hom ≫ yoneda.map (eqToHom X.2))
 
 private def spacesFiberOverHom
     {V : BigFppfOver B S hS}
     {X Y : (spacesProjection B S hS).Fiber V} (m : X ⟶ Y) :
     spacesFiberOver B S hS X ⟶ spacesFiberOver B S hS Y := by
-  refine Over.homMk m.val.left.hom ?_
-  have : (spacesProjection B S hS).IsHomLift (𝟙 V) m.val := m.property
-  have hm := IsHomLift.fac' (spacesProjection B S hS) (𝟙 V) m.val
-  change m.val.right = eqToHom X.property ≫ (𝟙 V) ≫ eqToHom Y.property.symm at hm
-  have hm' : m.val.right = eqToHom X.property ≫ eqToHom Y.property.symm := by
+  refine Over.homMk m.1.left.hom ?_
+  have : (spacesProjection B S hS).IsHomLift (𝟙 V) m.1 := m.2
+  have hm := IsHomLift.fac' (spacesProjection B S hS) (𝟙 V) m.1
+  change m.1.right = eqToHom X.2 ≫ (𝟙 V) ≫ eqToHom Y.2.symm at hm
+  have hm' : m.1.right = eqToHom X.2 ≫ eqToHom Y.2.symm := by
     simpa only [Category.comp_id, Category.id_comp] using hm
-  have hcomma := m.val.w
-  change m.val.left.hom ≫ Y.val.hom = X.val.hom ≫ yoneda.map m.val.right at hcomma
-  change m.val.left.hom ≫ Y.val.hom ≫ yoneda.map (eqToHom Y.property) =
-    X.val.hom ≫ yoneda.map (eqToHom X.property)
+  have hcomma := m.1.w
+  change m.1.left.hom ≫ Y.1.hom = X.1.hom ≫ yoneda.map m.1.right at hcomma
+  change m.1.left.hom ≫ Y.1.hom ≫ yoneda.map (eqToHom Y.2) =
+    X.1.hom ≫ yoneda.map (eqToHom X.2)
   calc
-    m.val.left.hom ≫ Y.val.hom ≫ yoneda.map (eqToHom Y.property) =
-        X.val.hom ≫ yoneda.map m.val.right ≫ yoneda.map (eqToHom Y.property) :=
-          congrArg (fun k => k ≫ yoneda.map (eqToHom Y.property)) hcomma
-    _ = X.val.hom ≫ yoneda.map (m.val.right ≫ eqToHom Y.property) := by
+    m.1.left.hom ≫ Y.1.hom ≫ yoneda.map (eqToHom Y.2) =
+        X.1.hom ≫ yoneda.map m.1.right ≫ yoneda.map (eqToHom Y.2) :=
+          congrArg (fun k => k ≫ yoneda.map (eqToHom Y.2)) hcomma
+    _ = X.1.hom ≫ yoneda.map (m.1.right ≫ eqToHom Y.2) := by
           rw [← Functor.map_comp]
-    _ = X.val.hom ≫ yoneda.map (eqToHom X.property) := by rw [hm']; simp
+    _ = X.1.hom ≫ yoneda.map (eqToHom X.2) := by rw [hm']; simp
 
 private noncomputable def spacesFiberOverFunctor
     (V : BigFppfOver B S hS) :
@@ -161,24 +161,24 @@ private def spacesFiberOverInvHom
     {V : BigFppfOver B S hS}
     {X Y : (spacesProjection B S hS).Fiber V}
     (f : spacesFiberOver B S hS X ⟶ spacesFiberOver B S hS Y) : X ⟶ Y := by
-  let b : X.val.right ⟶ Y.val.right := eqToHom X.property ≫ eqToHom Y.property.symm
-  let m : X.val ⟶ Y.val :=
+  let b : X.1.right ⟶ Y.1.right := eqToHom X.2 ≫ eqToHom Y.2.symm
+  let m : X.1 ⟶ Y.1 :=
     { left := ObjectProperty.homMk f.left
       right := b
       w := by
         have hw := f.w
-        have hb : b ≫ eqToHom Y.property = eqToHom X.property := by simp [b]
-        change f.left ≫ Y.val.hom = X.val.hom ≫ yoneda.map b
-        apply (cancel_mono (yoneda.map (eqToHom Y.property))).1
+        have hb : b ≫ eqToHom Y.2 = eqToHom X.2 := by simp [b]
+        change f.left ≫ Y.1.hom = X.1.hom ≫ yoneda.map b
+        apply (cancel_mono (yoneda.map (eqToHom Y.2))).1
         calc
-          (f.left ≫ Y.val.hom) ≫ yoneda.map (eqToHom Y.property) =
-              X.val.hom ≫ yoneda.map (eqToHom X.property) := hw
-          _ = X.val.hom ≫ yoneda.map (b ≫ eqToHom Y.property) :=
-                congrArg (fun t => X.val.hom ≫ yoneda.map t) hb.symm
-          _ = (X.val.hom ≫ yoneda.map b) ≫ yoneda.map (eqToHom Y.property) := by
+          (f.left ≫ Y.1.hom) ≫ yoneda.map (eqToHom Y.2) =
+              X.1.hom ≫ yoneda.map (eqToHom X.2) := hw
+          _ = X.1.hom ≫ yoneda.map (b ≫ eqToHom Y.2) :=
+                congrArg (fun t => X.1.hom ≫ yoneda.map t) hb.symm
+          _ = (X.1.hom ≫ yoneda.map b) ≫ yoneda.map (eqToHom Y.2) := by
                 rw [Functor.map_comp, Category.assoc] }
   have hm : (spacesProjection B S hS).IsHomLift (𝟙 V) m := by
-    apply IsHomLift.of_fac (spacesProjection B S hS) (𝟙 V) m X.property Y.property
+    apply IsHomLift.of_fac (spacesProjection B S hS) (𝟙 V) m X.2 Y.2
     simp [m, b, spacesProjection]
   exact ⟨m, hm⟩
 
@@ -193,9 +193,9 @@ private noncomputable def spacesFiberOverHomEquiv
     apply Functor.Fiber.hom_ext
     apply Comma.hom_ext
     · rfl
-    · let : (spacesProjection B S hS).IsHomLift (𝟙 V) m.val := m.property
-      have hm := IsHomLift.fac' (spacesProjection B S hS) (𝟙 V) m.val
-      change m.val.right = eqToHom X.property ≫ eqToHom Y.property.symm at hm
+    · let : (spacesProjection B S hS).IsHomLift (𝟙 V) m.1 := m.2
+      have hm := IsHomLift.fac' (spacesProjection B S hS) (𝟙 V) m.1
+      change m.1.right = eqToHom X.2 ≫ eqToHom Y.2.symm at hm
       exact hm.symm
   right_inv := by
     intro f
@@ -228,30 +228,30 @@ private noncomputable def presheafFiberPullbackIso
           (φ.app (op W.unop.left)))).toEquiv
     have hfst : ∀ s : {s : (pullback (yoneda.map g) φ).obj (op W.unop.left) //
         (pullback.fst (yoneda.map g) φ).app (op W.unop.left) s = W.unop.hom},
-        (e s.val).val.1 = W.unop.hom := fun s => by
-      have hh := congrArg (fun k => k s.val)
+        (e s.1).1.1 = W.unop.hom := fun s => by
+      have hh := congrArg (fun k => k s.1)
         (pullbackObjIso_hom_comp_fst (yoneda.map g) φ (op W.unop.left))
       calc
-        (e s.val).val.1 = (pullback.fst ((yoneda.map g).app
+        (e s.1).1.1 = (pullback.fst ((yoneda.map g).app
             (op W.unop.left)) (φ.app (op W.unop.left)))
-              ((pullbackObjIso (yoneda.map g) φ (op W.unop.left)).hom s.val) := by
+              ((pullbackObjIso (yoneda.map g) φ (op W.unop.left)).hom s.1) := by
           simp [e]
-        _ = (pullback.fst (yoneda.map g) φ).app (op W.unop.left) s.val := hh
-        _ = W.unop.hom := s.property
+        _ = (pullback.fst (yoneda.map g) φ).app (op W.unop.left) s.1 := hh
+        _ = W.unop.hom := s.2
     refine Equiv.toIso ?_
     refine {
       toFun := fun s =>
-        ⟨(e s.val).val.2, by
+        ⟨(e s.1).1.2, by
           have hfst := hfst s
           calc
-            φ.app (op W.unop.left) ((e s.val).val.2) =
-                (yoneda.map g).app (op W.unop.left) ((e s.val).val.1) :=
-                  (e s.val).property.symm
+            φ.app (op W.unop.left) ((e s.1).1.2) =
+                (yoneda.map g).app (op W.unop.left) ((e s.1).1.1) :=
+                  (e s.1).2.symm
             _ = (yoneda.map g).app (op W.unop.left) W.unop.hom :=
                   congrArg _ hfst⟩
       invFun := fun s =>
         let z : Types.PullbackObj ((yoneda.map g).app (op W.unop.left))
-            (φ.app (op W.unop.left)) := ⟨⟨W.unop.hom, s.val⟩, s.property.symm⟩
+            (φ.app (op W.unop.left)) := ⟨⟨W.unop.hom, s.1⟩, s.2.symm⟩
         ⟨e.symm z, by
           change (pullback.fst (yoneda.map g) φ).app (op W.unop.left) (e.symm z) =
             W.unop.hom
@@ -287,32 +287,32 @@ private noncomputable def presheafFiberPullbackIso
     change (pullback.snd ((yoneda.map g).app (op W'.unop.left))
           (φ.app (op W'.unop.left)))
         ((pullbackObjIso (yoneda.map g) φ (op W'.unop.left)).hom
-          ((pullback (yoneda.map g) φ).map h.unop.left.op s.val)) =
+          ((pullback (yoneda.map g) φ).map h.unop.left.op s.1)) =
       F.map h.unop.left.op
         ((pullback.snd ((yoneda.map g).app (op W.unop.left))
           (φ.app (op W.unop.left)))
-          ((pullbackObjIso (yoneda.map g) φ (op W.unop.left)).hom s.val))
+          ((pullbackObjIso (yoneda.map g) φ (op W.unop.left)).hom s.1))
     have h₁ := congrArg (fun k => k
-      (((pullback (yoneda.map g) φ).map h.unop.left.op) s.val))
+      (((pullback (yoneda.map g) φ).map h.unop.left.op) s.1))
       (pullbackObjIso_hom_comp_snd (yoneda.map g) φ (op W'.unop.left))
-    have h₂ := congrArg (fun k => k s.val)
+    have h₂ := congrArg (fun k => k s.1)
       (pullbackObjIso_hom_comp_snd (yoneda.map g) φ (op W.unop.left))
     calc
       (pullback.snd ((yoneda.map g).app (op W'.unop.left))
           (φ.app (op W'.unop.left)))
           ((pullbackObjIso (yoneda.map g) φ (op W'.unop.left)).hom
-            ((pullback (yoneda.map g) φ).map h.unop.left.op s.val)) =
+            ((pullback (yoneda.map g) φ).map h.unop.left.op s.1)) =
         (pullback.snd (yoneda.map g) φ).app (op W'.unop.left)
-          ((pullback (yoneda.map g) φ).map h.unop.left.op s.val) := h₁
+          ((pullback (yoneda.map g) φ).map h.unop.left.op s.1) := h₁
       _ = F.map h.unop.left.op
           ((pullback.snd (yoneda.map g) φ).app (op W.unop.left)
-            s.val) :=
+            s.1) :=
             NatTrans.naturality_apply (pullback.snd (yoneda.map g) φ)
-              h.unop.left.op s.val
+              h.unop.left.op s.1
       _ = F.map h.unop.left.op
           ((pullback.snd ((yoneda.map g).app (op W.unop.left))
             (φ.app (op W.unop.left)))
-            ((pullbackObjIso (yoneda.map g) φ (op W.unop.left)).hom s.val)) :=
+            ((pullbackObjIso (yoneda.map g) φ (op W.unop.left)).hom s.1)) :=
               congrArg (F.map h.unop.left.op) h₂.symm
 
 private noncomputable def spacesExplicitPullback
@@ -350,7 +350,7 @@ private theorem spacesExplicitPullbackMap_isStronglyCartesian
       (spacesExplicitPullbackMap B S hS A g) := by
   let D := spacesExplicitPullback B S hS A g
   let m := spacesExplicitPullbackMap B S hS A g
-  change (spacesProjection B S hS).IsStronglyCartesian m.right m
+  show (spacesProjection B S hS).IsStronglyCartesian m.right m
   rw [spacesProjection_isStronglyCartesian_iff m]
   let c := pullback.lift D.hom m.left.hom m.w.symm
   have hc : c = 𝟙 D.left.obj := by
@@ -358,7 +358,7 @@ private theorem spacesExplicitPullbackMap_isStronglyCartesian
     · simp [m, c, D, spacesExplicitPullback, spacesExplicitPullbackMap]
     · simp [m, c, D, spacesExplicitPullbackMap, spacesExplicitPullback]
   have hc' : ObjectProperty.homMk c = 𝟙 D.left := ObjectProperty.hom_ext _ hc
-  change IsIso (ObjectProperty.homMk c : D.left ⟶ D.left)
+  show IsIso (ObjectProperty.homMk c : D.left ⟶ D.left)
   rw [hc']
   infer_instance
 
@@ -367,7 +367,7 @@ private noncomputable def spacesChosenPullbackIso
     {U V : BigFppfOver B S hS}
     (X : (spacesProjection B S hS).Fiber U) (g : V ⟶ U) :
     Functor.pullbackFiber (spacesProjection B S hS) X g ≅
-      ⟨spacesExplicitPullback B S hS X.val (g ≫ eqToHom X.property.symm), by
+      ⟨spacesExplicitPullback B S hS X.1 (g ≫ eqToHom X.2.symm), by
         simp [spacesExplicitPullback, spacesProjection]⟩ := by
   rcases X with ⟨X0, rfl⟩
   change Functor.pullbackFiber (spacesProjection B S hS) ⟨X0, rfl⟩ g ≅
@@ -410,7 +410,7 @@ private lemma spacesFiberHomEquiv_eq_map
   have hleft :
       OverShriek.presheafFunctorToOver.map (spacesFiberHomEquiv B S hS X Y m) =
         (Iso.homCongr (c.app A) (c.app A')).symm φ := by
-    change OverShriek.presheafFunctorToOver.map
+    show OverShriek.presheafFunctorToOver.map
         (FF.preimage ((Iso.homCongr (c.app A) (c.app A')).symm φ)) = _
     exact FF.map_preimage _
   have hright :
@@ -430,8 +430,8 @@ private lemma spacesFiberHomEquiv_apply_val
     {V : BigFppfOver B S hS}
     {X Y : (spacesProjection B S hS).Fiber V} (m : X ⟶ Y)
     (T : Over V) (s : (spacesFiberPresheaf B S hS X).obj (op T)) :
-    ((spacesFiberHomEquiv B S hS X Y m).app (op T) s).val =
-      m.val.left.hom.app (op T.left) s.val := by
+    ((spacesFiberHomEquiv B S hS X Y m).app (op T) s).1 =
+      m.1.left.hom.app (op T.left) s.1 := by
   rw [spacesFiberHomEquiv_eq_map]
   rfl
 
@@ -458,8 +458,8 @@ private lemma spacesChosenPullbackPresheafIso_apply_val
     (T : Over V)
     (s : (spacesFiberPresheaf B S hS
       (Functor.pullbackFiber (spacesProjection B S hS) X f)).obj (op T)) :
-    ((spacesChosenPullbackPresheafIso B S hS X f).hom.app (op T) s).val =
-      (Functor.IsPreFibered.pullbackMap X.property f).left.hom.app (op T.left) s.val := by
+    ((spacesChosenPullbackPresheafIso B S hS X f).hom.app (op T) s).1 =
+      (Functor.IsPreFibered.pullbackMap X.2 f).left.hom.app (op T.left) s.1 := by
   rcases X with ⟨X0, rfl⟩
   let p := spacesProjection B S hS
   let φ := Functor.IsPreFibered.pullbackMap (p := spacesProjection B S hS) rfl f
@@ -473,27 +473,27 @@ private lemma spacesChosenPullbackPresheafIso_apply_val
       dsimp [p, ψ]
       exact spacesExplicitPullbackMap_isStronglyCartesian B S hS X0 f
     exact Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian p f ψ
-  have hfac : e.hom.val.left.hom ≫ ψ.left.hom = φ.left.hom := by
+  have hfac : e.hom.1.left.hom ≫ ψ.left.hom = φ.left.hom := by
     have hh := Functor.fiberIsoOfCartesian_hom_fac (p := p) (b := f) (a := X0)
       (z := Functor.pullbackFiber p ⟨X0, rfl⟩ f)
       (z' := ⟨spacesExplicitPullback B S hS X0 f, by
         rfl⟩) φ ψ hφ hψ
     exact congrArg (fun k => k.left.hom) hh
-  have hfacApp := congrArg (fun k => k.app (op T.left) s.val) hfac
-  change pullback.snd ((yoneda.map f).app (op T.left)) (X0.hom.app (op T.left))
+  have hfacApp := congrArg (fun k => k.app (op T.left) s.1) hfac
+  show pullback.snd ((yoneda.map f).app (op T.left)) (X0.hom.app (op T.left))
       ((pullbackObjIso (yoneda.map f) X0.hom (op T.left)).hom
-        ((spacesFiberOverHom B S hS e.hom).left.app (op T.left) s.val)) =
-    (Functor.IsPreFibered.pullbackMap rfl f).left.hom.app (op T.left) s.val
+        ((spacesFiberOverHom B S hS e.hom).left.app (op T.left) s.1)) =
+    (Functor.IsPreFibered.pullbackMap rfl f).left.hom.app (op T.left) s.1
   calc
     _ = (pullback.snd (yoneda.map f) X0.hom).app (op T.left)
-          ((spacesFiberOverHom B S hS e.hom).left.app (op T.left) s.val) := by
+          ((spacesFiberOverHom B S hS e.hom).left.app (op T.left) s.1) := by
       simpa [spacesFiberOverHom] using
         congrArg (fun k => k ((spacesFiberOverHom B S hS e.hom).left.app
-          (op T.left) s.val))
+          (op T.left) s.1))
           (pullbackObjIso_hom_comp_snd (yoneda.map f) X0.hom (op T.left))
-    _ = (Functor.IsPreFibered.pullbackMap rfl f).left.hom.app (op T.left) s.val := by
+    _ = (Functor.IsPreFibered.pullbackMap rfl f).left.hom.app (op T.left) s.1 := by
       have hleft : (spacesFiberOverHom B S hS e.hom).left.app (op T.left) =
-          e.hom.val.left.hom.app (op T.left) := rfl
+          e.hom.1.left.hom.app (op T.left) := rfl
       have hψapp : ψ.left.hom.app (op T.left) =
           (pullback.snd (yoneda.map f) X0.hom).app (op T.left) := rfl
       rw [hleft]
@@ -507,16 +507,16 @@ private lemma spacesChosenPullbackPresheafIso_inv_apply_val
     (X : (spacesProjection B S hS).Fiber U) (f : V ⟶ U)
     (T : Over V)
     (s : ((Over.map f).op ⋙ spacesFiberPresheaf B S hS X).obj (op T)) :
-    (Functor.IsPreFibered.pullbackMap X.property f).left.hom.app (op T.left)
-        (((spacesChosenPullbackPresheafIso B S hS X f).inv.app (op T)) s).val =
-      s.val := by
+    (Functor.IsPreFibered.pullbackMap X.2 f).left.hom.app (op T.left)
+        (((spacesChosenPullbackPresheafIso B S hS X f).inv.app (op T)) s).1 =
+      s.1 := by
   calc
     _ = ((spacesChosenPullbackPresheafIso B S hS X f).hom.app (op T)
-        ((spacesChosenPullbackPresheafIso B S hS X f).inv.app (op T) s)).val := by
+        ((spacesChosenPullbackPresheafIso B S hS X f).inv.app (op T) s)).1 := by
           symm
           exact spacesChosenPullbackPresheafIso_apply_val B S hS X f T
             ((spacesChosenPullbackPresheafIso B S hS X f).inv.app (op T) s)
-    _ = s.val := by
+    _ = s.1 := by
           have hh := congrArg (fun k => k s)
             ((spacesChosenPullbackPresheafIso B S hS X f).inv_hom_id_app (op T))
           exact congrArg Subtype.val hh
@@ -537,39 +537,39 @@ private lemma spacesChosenPullbackPresheafIso_natural
   apply ConcreteCategory.hom_ext
   intro s
   apply Subtype.ext
-  change ((spacesChosenPullbackPresheafIso B S hS Y f).hom.app T
+  show ((spacesChosenPullbackPresheafIso B S hS Y f).hom.app T
       (((spacesFiberPresheafFunctor B S hS V).map
-        (Functor.pullbackFiberHom m f)).app T s)).val = _
+        (Functor.pullbackFiberHom m f)).app T s)).1 = _
   rw [spacesChosenPullbackPresheafIso_apply_val B S hS Y f T.unop
     (((spacesFiberPresheafFunctor B S hS V).map
       (Functor.pullbackFiberHom m f)).app T s)]
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, CategoryTheory.comp_apply]
-  have hX : ((spacesChosenPullbackPresheafIso B S hS X f).hom.app T s).val =
-      (Functor.IsPreFibered.pullbackMap X.property f).left.hom.app (op T.unop.left) s.val := by
+  have hX : ((spacesChosenPullbackPresheafIso B S hS X f).hom.app T s).1 =
+      (Functor.IsPreFibered.pullbackMap X.2 f).left.hom.app (op T.unop.left) s.1 := by
     simpa using spacesChosenPullbackPresheafIso_apply_val
       (B := B) (S := S) (hS := hS) (X := X) (f := f) (T := T.unop) s
   have hfac := congrArg (fun k => k.left.hom)
     (Functor.pullbackFiberHom_fac m f)
-  have hfac' := congrArg (fun k => k.app (op T.unop.left) s.val) hfac
+  have hfac' := congrArg (fun k => k.app (op T.unop.left) s.1) hfac
   have hfac'' :
-      (Functor.IsPreFibered.pullbackMap Y.property f).left.hom.app (op T.unop.left)
+      (Functor.IsPreFibered.pullbackMap Y.2 f).left.hom.app (op T.unop.left)
           ((Functor.IsCartesian.map (spacesProjection B S hS) f
-              (Functor.IsPreFibered.pullbackMap Y.property f)
-              (Functor.IsPreFibered.pullbackMap X.property f ≫
+              (Functor.IsPreFibered.pullbackMap Y.2 f)
+              (Functor.IsPreFibered.pullbackMap X.2 f ≫
                 Functor.Fiber.fiberInclusion.map m)).left.hom.app
-            (op T.unop.left) s.val) =
+            (op T.unop.left) s.1) =
         (Functor.Fiber.fiberInclusion.map m).left.hom.app (op T.unop.left)
-          ((Functor.IsPreFibered.pullbackMap X.property f).left.hom.app
-            (op T.unop.left) s.val) := by
+          ((Functor.IsPreFibered.pullbackMap X.2 f).left.hom.app
+            (op T.unop.left) s.1) := by
     convert hfac' using 1 <;> rfl
-  change (Functor.IsPreFibered.pullbackMap Y.property f).left.hom.app (op T.unop.left)
+  show (Functor.IsPreFibered.pullbackMap Y.2 f).left.hom.app (op T.unop.left)
       (((Functor.IsCartesian.map (spacesProjection B S hS) f
-          (Functor.IsPreFibered.pullbackMap Y.property f)
-          (Functor.IsPreFibered.pullbackMap X.property f ≫
+          (Functor.IsPreFibered.pullbackMap Y.2 f)
+          (Functor.IsPreFibered.pullbackMap X.2 f ≫
             Functor.Fiber.fiberInclusion.map m)).left.hom.app
-        (op T.unop.left) s.val)) =
+        (op T.unop.left) s.1)) =
     (Functor.Fiber.fiberInclusion.map m).left.hom.app (op T.unop.left)
-      ((spacesChosenPullbackPresheafIso B S hS X f).hom.app T s).val
+      ((spacesChosenPullbackPresheafIso B S hS X f).hom.app T s).1
   rw [hX]
   exact hfac''
 
@@ -622,49 +622,49 @@ private lemma spacesChosenPullbackPresheafIso_comp_named
   let u := e₁.hom.app T s
   let z := (spacesFiberPresheafFunctor B S hS W).map c.hom |>.app T s
   let ag := (Functor.IsPreFibered.pullbackMap
-    (Functor.pullbackFiber (spacesProjection B S hS) X f).property g).left.hom.app
+    (Functor.pullbackFiber (spacesProjection B S hS) X f).2 g).left.hom.app
       (op T.unop.left)
-  let af := (Functor.IsPreFibered.pullbackMap X.property f).left.hom.app (op T'.left)
+  let af := (Functor.IsPreFibered.pullbackMap X.2 f).left.hom.app (op T'.left)
   let ac := (Functor.Fiber.fiberInclusion.map c.hom).left.hom.app (op T.unop.left)
-  let agf := (Functor.IsPreFibered.pullbackMap X.property b).left.hom.app (op T.unop.left)
-  have hu : u.val = ag s.val := by
+  let agf := (Functor.IsPreFibered.pullbackMap X.2 b).left.hom.app (op T.unop.left)
+  have hu : u.1 = ag s.1 := by
     simpa [u, e₁, ag] using
       spacesChosenPullbackPresheafIso_apply_val B S hS
         (Functor.pullbackFiber (spacesProjection B S hS) X f) g T.unop s
-  have hv : (e₂.hom.app (op T') u).val = af u.val := by
+  have hv : (e₂.hom.app (op T') u).1 = af u.1 := by
     simpa [e₂, af] using
       spacesChosenPullbackPresheafIso_apply_val B S hS X f T' u
-  have hz : z.val = ac s.val := by
-    change ((OverShriek.fiberMap (𝟙 (yoneda.obj W))
-      (spacesFiberOverHom B S hS c.hom)).app T s).val = ac s.val
+  have hz : z.1 = ac s.1 := by
+    show ((OverShriek.fiberMap (𝟙 (yoneda.obj W))
+      (spacesFiberOverHom B S hS c.hom)).app T s).1 = ac s.1
     rfl
-  have hw : (e₃.hom.app T z).val = agf z.val := by
+  have hw : (e₃.hom.app T z).1 = agf z.1 := by
     simpa [e₃, agf] using spacesChosenPullbackPresheafIso_apply_val B S hS X b T.unop z
   have hd : ((Functor.isoWhiskerRight (spacesOverMapCompNamed B S hS f g b h).symm
-      (spacesFiberPresheaf B S hS X)).hom.app T (e₃.hom.app T z)).val =
-      (e₃.hom.app T z).val := by
+      (spacesFiberPresheaf B S hS X)).hom.app T (e₃.hom.app T z)).1 =
+      (e₃.hom.app T z).1 := by
     cases h
     simp [spacesOverMapCompNamed, spacesFiberPresheaf, OverShriek.fiber, Over.isoMk]
-  have hcomp := congrArg (fun k => k.left.hom.app (op T.unop.left) s.val)
+  have hcomp := congrArg (fun k => k.left.hom.app (op T.unop.left) s.1)
     (Functor.pullbackFiberCompIso'_hom_fac X f g b h)
-  have hcomp' : af (ag s.val) = agf (ac s.val) := by
+  have hcomp' : af (ag s.1) = agf (ac s.1) := by
     have hh := hcomp.symm
     simp only [Comma.comp_left,
       ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
       CategoryTheory.comp_apply] at hh
-    change af (ag s.val) = agf (ac s.val) at hh
+    change af (ag s.1) = agf (ac s.1) at hh
     exact hh
-  change (e₂.hom.app (op T') u).val =
+  show (e₂.hom.app (op T') u).1 =
     ((Functor.isoWhiskerRight (spacesOverMapCompNamed B S hS f g b h).symm
-      (spacesFiberPresheaf B S hS X)).hom.app T (e₃.hom.app T z)).val
+      (spacesFiberPresheaf B S hS X)).hom.app T (e₃.hom.app T z)).1
   calc
-    (e₂.hom.app (op T') u).val = af u.val := hv
-    _ = af (ag s.val) := by rw [hu]
-    _ = agf (ac s.val) := hcomp'
-    _ = agf z.val := by rw [hz]
-    _ = (e₃.hom.app T z).val := hw.symm
+    (e₂.hom.app (op T') u).1 = af u.1 := hv
+    _ = af (ag s.1) := by rw [hu]
+    _ = agf (ac s.1) := hcomp'
+    _ = agf z.1 := by rw [hz]
+    _ = (e₃.hom.app T z).1 := hw.symm
     _ = ((Functor.isoWhiskerRight (spacesOverMapCompNamed B S hS f g b h).symm
-      (spacesFiberPresheaf B S hS X)).hom.app T (e₃.hom.app T z)).val := hd.symm
+      (spacesFiberPresheaf B S hS X)).hom.app T (e₃.hom.app T z)).1 := hd.symm
 
 private lemma spacesChosenPullbackHom_comp_named
     [hFib : (spacesProjection B S hS).IsFibered]

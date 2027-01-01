@@ -48,8 +48,8 @@ but it lives on the slice site `Over V` rather than on the opens of the open sub
 `presentationOfIsoSpec` is the `Opens V` form of the same statement, obtained by replaying the
 argument over an open subscheme rather than by identifying the two sites; it is proved in
 `StacksFrontier/AlgebraicGeometry/RestrictEquivalence/Basic.lean`, which
-`StacksFrontier/AlgebraicGeometry/PushforwardColimits/Counit.lean` itself imports.  So no
-identification of `Over V` with the opens of `V` is needed for Tag 01SB, and none is made here.
+`StacksFrontier/AlgebraicGeometry/PushforwardColimits/Counit.lean` itself imports.  So no identification of `Over V` with the opens of `V` is needed
+for Tag 01SB, and none is made here.
 
 ## References
 
@@ -116,12 +116,12 @@ theorem isIso_unit_app_of_isQuasicoherent [IsAffineHom f]
     have := hG
     QcohOverAlgebra.isQuasicoherent_restrictScalars_pushforwardModules f G
   refine QcohRestrictEquiv.isIso_unit_of_isIso_unit_affineOpens f G fun U ↦ ?_
-  have hV : IsAffine (U : S.Opens).toScheme := U.property
-  have hU : IsAffine (f ⁻¹ᵁ (U : S.Opens)).toScheme := U.property.preimage f
+  have hV : IsAffine (U : S.Opens).toScheme := U.2
+  have hU : IsAffine (f ⁻¹ᵁ (U : S.Opens)).toScheme := U.2.preimage f
   have haff : IsAffineHom (resPreimage f (U : S.Opens)) :=
     @isAffineHom_of_isAffine _ _ (resPreimage f (U : S.Opens)) hU hV
   exact @PushforwardColimits.isIso_unit_app_of_presentation _ _ _ haff _
-    (presentationPushforwardRestrictCompareRing f G hqcG U.property)
+    (presentationPushforwardRestrictCompareRing f G hqcG U.2)
 
 end Stacks.AlgebraicGeometry.AffineQcohUnit
 

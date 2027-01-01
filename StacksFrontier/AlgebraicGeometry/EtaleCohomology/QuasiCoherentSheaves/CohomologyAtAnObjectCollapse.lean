@@ -453,8 +453,7 @@ public theorem isZero_rightDerived_pushforward_opensToEtaleAlong (p : ℕ) (hp :
     IsZero ((((opensToEtaleAlong f).sheafPushforwardContinuous AddCommGrpCat.{u}
         (Opens.grothendieckTopology ↥Y) (Scheme.smallEtaleTopology S)).rightDerived p).obj
       (smallEtaleAssociatedSheaf S F)) := by
-  refine isZero_rightDerived_pushforward_of_presieve (opensToEtaleAlong f) p
-    (smallEtaleAssociatedSheaf S F) (fun V ↦ ?_)
+  refine isZero_rightDerived_pushforward_of_presieve (opensToEtaleAlong f) p _ (fun V ↦ ?_)
   refine ⟨affineOpensPresieve Y V, generate_affineOpensPresieve_mem Y V, fun W g hg ↦ ?_⟩
   exact (isZero_sheafCohomology_succ_smallEtaleAffine S F ((opensToEtaleAlong f).obj W)
       (mem_smallEtaleAffineObjects_opensToEtaleAlong f hg) p hp).of_iso

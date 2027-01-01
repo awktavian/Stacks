@@ -96,9 +96,9 @@ spellings of one object that the pasting argument produces. -/
 
 variable
   (P : ∀ (X Y : AlgebraicSpaces B S hS), (X ⟶ Y) →
-    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property)
+    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2)
   (Q : ∀ (X Y : AlgebraicSpaces B S hS), (X ⟶ Y) →
-    Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property)
+    Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2)
   (adj : ∀ (X Y : AlgebraicSpaces B S hS) (f : X ⟶ Y), P X Y f ⊣ Q X Y f)
   (cmp : ∀ (X Y Z : AlgebraicSpaces B S hS) (f : X ⟶ Y) (g : Y ⟶ Z),
     P Y Z g ⋙ P X Y f ≅ P X Z (f ≫ g))
@@ -108,7 +108,7 @@ variable
 /-- The comparison of an abstract inverse-image calculus is compatible with an equality of its
 second morphism, the transports being written along the reversed equality. -/
 theorem abstractCompIso_congr_right {V W Z : AlgebraicSpaces B S hS} (a : V ⟶ W)
-    {k₁ k₂ : W ⟶ Z} (e : k₂ = k₁) (M : Modules.{u, u} B S hS Z.obj Z.property) :
+    {k₁ k₂ : W ⟶ Z} (e : k₂ = k₁) (M : Modules.{u, u} B S hS Z.1 Z.2) :
     (P _ _ a).map ((transportNatTrans (congrArg (fun k : W ⟶ Z => P _ _ k) e).symm).app M) ≫
         (cmp _ _ _ a k₂).hom.app M =
       (cmp _ _ _ a k₁).hom.app M ≫
@@ -119,7 +119,7 @@ theorem abstractCompIso_congr_right {V W Z : AlgebraicSpaces B S hS} (a : V ⟶ 
 /-- The comparison of an abstract inverse-image calculus is compatible with an equality of its
 first morphism, the transports being written along the reversed equality. -/
 theorem abstractCompIso_congr_left {V W Z : AlgebraicSpaces B S hS} {k₁ k₂ : V ⟶ W}
-    (e : k₂ = k₁) (a : W ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property) :
+    (e : k₂ = k₁) (a : W ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2) :
     (transportNatTrans (congrArg (fun k : V ⟶ W => P _ _ k) e).symm).app ((P _ _ a).obj M) ≫
         (cmp _ _ _ k₂ a).hom.app M =
       (cmp _ _ _ k₁ a).hom.app M ≫
@@ -136,11 +136,11 @@ of a rectangle stacked from two squares along the base is the composite of the b
 of the two squares, read through the comparisons for the two composite horizontal legs. -/
 theorem abstractBaseChange_paste
     (hassoc : ∀ (W X Y Z : AlgebraicSpaces B S hS) (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
-      (M : Modules.{u, u} B S hS Z.obj Z.property),
+      (M : Modules.{u, u} B S hS Z.1 Z.2),
       (P _ _ f).map ((cmp _ _ _ g h).hom.app M) ≫ (cmp _ _ _ f (g ≫ h)).hom.app M =
         (cmp _ _ _ f g).hom.app ((P _ _ h).obj M) ≫ (cmp _ _ _ (f ≫ g) h).hom.app M)
     (hbc : ∀ (X Y X' Y' : AlgebraicSpaces B S hS) (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
-      (g' : X' ⟶ X) (comm : g' ≫ f = f' ≫ g) (K : Modules.{u, u} B S hS X.obj X.property),
+      (g' : X' ⟶ X) (comm : g' ≫ f = f' ≫ g) (K : Modules.{u, u} B S hS X.1 X.2),
       ((adj _ _ f').homEquiv _ _).symm ((bc _ _ _ _ f g f' g' comm).app K) =
         ((cmp _ _ _ f' g).hom.app ((Q _ _ f).obj K) ≫
             (transportNatTrans (congrArg (fun k : X' ⟶ Y => P _ _ k) comm).symm).app
@@ -148,7 +148,7 @@ theorem abstractBaseChange_paste
             (cmp _ _ _ g' f).inv.app ((Q _ _ f).obj K)) ≫
           (P _ _ g').map ((adj _ _ f).counit.app K))
     (comm₁ : g' ≫ f = f' ≫ g) (comm₂ : h' ≫ f' = f'' ≫ h) (w : (h' ≫ g') ≫ f = f'' ≫ (h ≫ g))
-    (K : Modules.{u, u} B S hS X.obj X.property) :
+    (K : Modules.{u, u} B S hS X.1 X.2) :
     (bc _ _ _ _ f (h ≫ g) f'' (h' ≫ g') w).app K =
       (cmp _ _ _ h g).inv.app ((Q _ _ f).obj K) ≫
         (P _ _ h).map ((bc _ _ _ _ f g f' g' comm₁).app K) ≫
@@ -186,7 +186,7 @@ theorem abstractBaseChange_paste
 /-- The comparison of an abstract inverse-image calculus is compatible with an equality of its
 second morphism. -/
 theorem abstractCompIso_congr_right' {V W Z : AlgebraicSpaces B S hS} (a : V ⟶ W)
-    {k₁ k₂ : W ⟶ Z} (e : k₁ = k₂) (M : Modules.{u, u} B S hS Z.obj Z.property) :
+    {k₁ k₂ : W ⟶ Z} (e : k₁ = k₂) (M : Modules.{u, u} B S hS Z.1 Z.2) :
     (P _ _ a).map ((transportNatTrans (congrArg (fun k : W ⟶ Z => P _ _ k) e)).app M) ≫
         (cmp _ _ _ a k₂).hom.app M =
       (cmp _ _ _ a k₁).hom.app M ≫
@@ -196,7 +196,7 @@ theorem abstractCompIso_congr_right' {V W Z : AlgebraicSpaces B S hS} (a : V ⟶
 /-- The comparison of an abstract inverse-image calculus is compatible with an equality of its
 first morphism. -/
 theorem abstractCompIso_congr_left' {V W Z : AlgebraicSpaces B S hS} {k₁ k₂ : V ⟶ W}
-    (e : k₁ = k₂) (a : W ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property) :
+    (e : k₁ = k₂) (a : W ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2) :
     (transportNatTrans (congrArg (fun k : V ⟶ W => P _ _ k) e)).app ((P _ _ a).obj M) ≫
         (cmp _ _ _ k₂ a).hom.app M =
       (cmp _ _ _ k₁ a).hom.app M ≫
@@ -207,7 +207,7 @@ theorem abstractCompIso_congr_left' {V W Z : AlgebraicSpaces B S hS} {k₁ k₂ 
 morphisms**, up to the transports of the inverse images along the two equalities. -/
 theorem abstractBaseChange_congr {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (f' : X' ⟶ Y') {g₁ g₂ : Y' ⟶ Y} {g₁' g₂' : X' ⟶ X} (p : g₁ = g₂) (p' : g₁' = g₂')
-    (w₁ : g₁' ≫ f = f' ≫ g₁) (w₂ : g₂' ≫ f = f' ≫ g₂) (K : Modules.{u, u} B S hS X.obj X.property) :
+    (w₁ : g₁' ≫ f = f' ≫ g₁) (w₂ : g₂' ≫ f = f' ≫ g₂) (K : Modules.{u, u} B S hS X.1 X.2) :
     (eqToIso (congrArg (fun k : Y' ⟶ Y => (P _ _ k).obj ((Q _ _ f).obj K)) p)).hom ≫
         (bc _ _ _ _ f g₂ f' g₂' w₂).app K =
       (bc _ _ _ _ f g₁ f' g₁' w₁).app K ≫
@@ -226,11 +226,11 @@ abstract inverse-image calculus with associative comparisons.  It is the horizon
 diagram and inverted. -/
 theorem abstractPullbackSquare_paste_app
     (hassoc : ∀ (W X Y Z : AlgebraicSpaces B S hS) (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
-      (M : Modules.{u, u} B S hS Z.obj Z.property),
+      (M : Modules.{u, u} B S hS Z.1 Z.2),
       (P _ _ f).map ((cmp _ _ _ g h).hom.app M) ≫ (cmp _ _ _ f (g ≫ h)).hom.app M =
         (cmp _ _ _ f g).hom.app ((P _ _ h).obj M) ≫ (cmp _ _ _ (f ≫ g) h).hom.app M)
     (comm₁ : g' ≫ f₁ = f₁' ≫ g) (comm₂ : g ≫ f₂ = f₂' ≫ k)
-    (w : g' ≫ (f₁ ≫ f₂) = (f₁' ≫ f₂') ≫ k) (M : Modules.{u, u} B S hS Z.obj Z.property) :
+    (w : g' ≫ (f₁ ≫ f₂) = (f₁' ≫ f₂') ≫ k) (M : Modules.{u, u} B S hS Z.1 Z.2) :
     (cmp _ _ _ (f₁' ≫ f₂') k).hom.app M ≫
         (transportNatTrans (congrArg (fun q : X' ⟶ Z => P _ _ q) w).symm).app M ≫
         (cmp _ _ _ g' (f₁ ≫ f₂)).inv.app M =
@@ -292,7 +292,7 @@ change maps of the two squares, read through the comparisons of the direct image
 composite vertical legs. -/
 theorem abstractBaseChange_comp
     (hassoc : ∀ (W X Y Z : AlgebraicSpaces B S hS) (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
-      (M : Modules.{u, u} B S hS Z.obj Z.property),
+      (M : Modules.{u, u} B S hS Z.1 Z.2),
       (P _ _ f).map ((cmp _ _ _ g h).hom.app M) ≫ (cmp _ _ _ f (g ≫ h)).hom.app M =
         (cmp _ _ _ f g).hom.app ((P _ _ h).obj M) ≫ (cmp _ _ _ (f ≫ g) h).hom.app M)
     (hmate : ∀ (X Y X' Y' : AlgebraicSpaces B S hS) (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
@@ -310,7 +310,7 @@ theorem abstractBaseChange_comp
       conjugateEquiv ((adj _ _ g).comp (adj _ _ f)) (adj _ _ (f ≫ g)) (cmp _ _ _ f g).inv =
         (pcmp _ _ _ f g).hom)
     (comm₁ : g' ≫ f₁ = f₁' ≫ g) (comm₂ : g ≫ f₂ = f₂' ≫ k)
-    (w : g' ≫ (f₁ ≫ f₂) = (f₁' ≫ f₂') ≫ k) (K : Modules.{u, u} B S hS X.obj X.property) :
+    (w : g' ≫ (f₁ ≫ f₂) = (f₁' ≫ f₂') ≫ k) (K : Modules.{u, u} B S hS X.1 X.2) :
     (bc _ _ _ _ (f₁ ≫ f₂) k (f₁' ≫ f₂') g' w).app K =
       (P _ _ k).map ((pcmp _ _ _ f₁ f₂).inv.app K) ≫
         (bc _ _ _ _ f₂ k f₂' g comm₂).app ((Q _ _ f₁).obj K) ≫
@@ -333,9 +333,9 @@ theorem abstractBaseChange_comp
     (adj _ _ (f₁ ≫ f₂)) (adj _ _ (f₁' ≫ f₂')) _ _ _ _ _ _ _ hSo
     (hconj _ _ _ f₁ f₂) (hconj' _ _ _ f₁' f₂')
   rw [← hmate (comm := w), ← hmate (comm := comm₂), ← hmate (comm := comm₁)] at hpaste
-  have h := congr_app hpaste K
-  simp only [TwoSquare.whiskerTop, TwoSquare.whiskerBottom, TwoSquare.hComp,
-    Functor.whiskerLeft_app, Functor.whiskerRight_app, NatTrans.comp_app,
+  have h := congr_app (congrArg TwoSquare.natTrans hpaste) K
+  simp only [TwoSquare.whiskerTop, TwoSquare.whiskerBottom, TwoSquare.hComp, TwoSquare.natTrans,
+    TwoSquare.mk, Functor.whiskerLeft_app, Functor.whiskerRight_app, NatTrans.comp_app,
     Functor.associator_hom_app, Functor.associator_inv_app, Category.id_comp,
     Category.assoc] at h
   exact h
@@ -359,7 +359,7 @@ the composite of the base change maps of the two squares read through the compar
 Stacks 03LU for the two composite horizontal legs.  This is the degree-zero shape of
 Stacks 0E47. -/
 theorem moduleBaseChangeMap_paste (comm₁ : g' ≫ f = f' ≫ g) (comm₂ : h' ≫ f' = f'' ≫ h)
-    (w : (h' ≫ g') ≫ f = f'' ≫ (h ≫ g)) (K : Modules.{u, u} B S hS X.obj X.property) :
+    (w : (h' ≫ g') ≫ f = f'' ≫ (h ≫ g)) (K : Modules.{u, u} B S hS X.1 X.2) :
     (moduleBaseChangeMap f (h ≫ g) f'' (h' ≫ g') w).app K =
       (modulePullbackCompIso B S hS h g).inv.app ((modulePushforward B S hS f).obj K) ≫
         (modulePullback B S hS h).map ((moduleBaseChangeMap f g f' g' comm₁).app K) ≫
@@ -389,7 +389,7 @@ the composite of the base change maps of the two squares read through the compar
 Stacks 03LU for the direct images along the two composite vertical legs.  This is the
 degree-zero shape of Stacks 0E46. -/
 theorem moduleBaseChangeMap_comp (comm₁ : g' ≫ f₁ = f₁' ≫ g) (comm₂ : g ≫ f₂ = f₂' ≫ k)
-    (w : g' ≫ (f₁ ≫ f₂) = (f₁' ≫ f₂') ≫ k) (K : Modules.{u, u} B S hS X.obj X.property) :
+    (w : g' ≫ (f₁ ≫ f₂) = (f₁' ≫ f₂') ≫ k) (K : Modules.{u, u} B S hS X.1 X.2) :
     (moduleBaseChangeMap (f₁ ≫ f₂) k (f₁' ≫ f₂') g' w).app K =
       (modulePullback B S hS k).map ((modulePushforwardCompIso B S hS f₁ f₂).inv.app K) ≫
         (moduleBaseChangeMap f₂ k f₂' g comm₂).app ((modulePushforward B S hS f₁).obj K) ≫
@@ -415,7 +415,7 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f' : X' ⟶ Y')
 to the transports of the inverse images along the two equalities. -/
 theorem moduleBaseChangeMap_congr {g₁ g₂ : Y' ⟶ Y} {g₁' g₂' : X' ⟶ X} (p : g₁ = g₂)
     (p' : g₁' = g₂') (w₁ : g₁' ≫ f = f' ≫ g₁) (w₂ : g₂' ≫ f = f' ≫ g₂)
-    (K : Modules.{u, u} B S hS X.obj X.property) :
+    (K : Modules.{u, u} B S hS X.1 X.2) :
     (eqToIso (congrArg (fun k : Y' ⟶ Y =>
           (modulePullback B S hS k).obj ((modulePushforward B S hS f).obj K)) p)).hom ≫
         (moduleBaseChangeMap f g₂ f' g₂' w₂).app K =

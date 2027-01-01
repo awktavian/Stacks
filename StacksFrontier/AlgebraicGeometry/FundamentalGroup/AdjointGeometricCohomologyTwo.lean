@@ -53,7 +53,7 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] {n �
 /-- The actions of `G` and of `𝐅_ℓ` on the lift of `ad⁰ ρ` commute. -/
 instance smulCommClass_ulift (ρ : G →* Matrix.GeneralLinearGroup (Fin n) (ZMod ℓ)) :
     SMulCommClass G (ZMod ℓ) (ULift.{u} (AdZero ρ)) where
-  smul_comm g a X := ULift.ext (smul_comm g a X.down)
+  smul_comm g a X := ULift.ext _ _ (smul_comm g a X.down)
 
 /-- **`ad⁰ ρ` as a finite `𝐅_ℓ`-module with a continuous `G`-action**, its carrier lifted to the
 universe of `G`. -/
@@ -65,7 +65,7 @@ def finiteTypeContinuousModule (ρ : G →ₜ* Matrix.GeneralLinearGroup (Fin n)
         have hset : {g : G | (Representation.ofDistribMulAction (ZMod ℓ) G
             (ULift.{u} (AdZero ρ.toMonoidHom))) g X = X} = {g : G | g • X.down = X.down} := by
           ext g
-          exact ⟨fun h => congrArg ULift.down h, fun h => ULift.ext h⟩
+          exact ⟨fun h => congrArg ULift.down h, fun h => ULift.ext _ _ h⟩
         rw [hset]
         exact h),
     (inferInstance : Module.Finite (ZMod ℓ) (ULift.{u} (AdZero ρ.toMonoidHom)))⟩
@@ -76,17 +76,17 @@ namespace AlgebraicGeometry
 
 section Etale
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
-  [ConnectedSpace X.obj] [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)]
+  [ConnectedSpace X.1] [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) {n ℓ : ℕ} [Fact ℓ.Prime]
 
-omit [Smooth f] [IsAlgClosed kbar] in
+omit [IsAlgClosed kbar] in
 /-- **The coinvariants of `ad⁰ ρ₀` under `π₁(X_k̄)` vanish** when `ρ₀|_{π₁(X_k̄)}` is absolutely
 irreducible and `ℓ ∤ n`. -/
 theorem subsingleton_coinvariants_geometricRepresentation_adZero (hn : ¬ ℓ ∣ n)
-    (ρ₀ : EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
+    (ρ₀ : EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) →ₜ*
         Matrix.GeneralLinearGroup (Fin n) (ZMod ℓ))
     (hirr : Deformation.IsAbsolutelyIrreducible fun g : EtaleFundamentalGroup _ y =>
@@ -103,7 +103,7 @@ theorem subsingleton_coinvariants_geometricRepresentation_adZero (hn : ¬ ℓ �
     rw [← hirr]
     congr 1
     ext M
-    exact ⟨fun ⟨g, hg⟩ => ⟨g.val, hg⟩, fun ⟨g, hg⟩ => ⟨⟨g, Subgroup.mem_top g⟩, hg⟩⟩
+    exact ⟨fun ⟨g, hg⟩ => ⟨g.1, hg⟩, fun ⟨g, hg⟩ => ⟨⟨g, Subgroup.mem_top g⟩, hg⟩⟩
   have hspan := Deformation.AdZero.span_smul_sub_eq_top (ρ := ρ'.toMonoidHom) ⊤ hirr' hn
   suffices htop : Stacks.Trace.coinvariantsKer (geometricRepresentation B X f kbar (ZMod ℓ) y
       (Deformation.AdZero.finiteTypeContinuousModule ρ₀)) = ⊤ by
@@ -118,7 +118,7 @@ theorem subsingleton_coinvariants_geometricRepresentation_adZero (hn : ¬ ℓ �
   rw [Submodule.map_span, Submodule.map_top, LinearEquiv.range] at h
   refine h.ge.trans (Submodule.span_mono ?_)
   rintro _ ⟨_, ⟨⟨g, X⟩, rfl⟩, rfl⟩
-  exact ⟨(g.val, ULift.up X), rfl⟩
+  exact ⟨(g.1, ULift.up X), rfl⟩
 
 variable [IsProper f]
 
@@ -127,7 +127,7 @@ variable [IsProper f]
 `H ² = H ²_c` (`X` is proper) and `H ²_c(X_k̄, ℱ_ρ) ≅ M_{π₁(X_k̄)}` (Tag 03VK). -/
 theorem isZero_geometricRepresentationCohomology_two_adZero (hℓ : IsUnit (ℓ : kbar))
     (hn : ¬ ℓ ∣ n)
-    (ρ₀ : EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
+    (ρ₀ : EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) →ₜ*
         Matrix.GeneralLinearGroup (Fin n) (ZMod ℓ))
     (hirr : Deformation.IsAbsolutelyIrreducible fun g : EtaleFundamentalGroup _ y =>
@@ -228,9 +228,9 @@ theorem vanishesTwo_adZero_of_one_le_genus
     (x.map (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k kbar)))))
   let B := BigEtaleSite.containing X
   let X' : B.Scheme := ⟨X, BigEtaleSite.contains_containing X⟩
-  have : ConnectedSpace X'.obj := ‹ConnectedSpace X›
-  have : CompactSpace X'.obj := ‹CompactSpace X›
-  have : QuasiSeparatedSpace X'.obj := ‹QuasiSeparatedSpace X›
+  have : ConnectedSpace X'.1 := ‹ConnectedSpace X›
+  have : CompactSpace X'.1 := ‹CompactSpace X›
+  have : QuasiSeparatedSpace X'.1 := ‹QuasiSeparatedSpace X›
   have hK := contains_fieldBaseChange_of_isCurve B X' f kbar
   have hℓ : IsUnit (ℓ : kbar) := isUnit_natCast_of_ne_charP k kbar p ℓ hℓp
   have hΛ : IsUnit ((Nat.card (ZMod ℓ) : ℕ) : kbar) := by rwa [Nat.card_zmod]

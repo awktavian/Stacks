@@ -42,7 +42,7 @@ theorem isOpen_of_stableUnderSpecialization_of_stableUnderGeneralization
   refine isOpen_iff_mem_nhds.mpr fun x hx => ?_
   obtain ⟨U, hU, hxU, -⟩ :=
     exists_isAffineOpen_mem_and_subset (X := S) (U := ⊤) (x := x) (by trivial)
-  have hemb := U.is_open'.isOpenEmbedding_subtypeVal
+  have hemb := U.2.isOpenEmbedding_subtypeVal
   have : QuasiSober ↥U := hemb.quasiSober
   have hmem : (Subtype.val ⁻¹' E : Set ↥U) ∈ nhds (⟨x, hxU⟩ : ↥U) :=
     (hspec.preimage continuous_subtype_val).mem_nhds_of_stableUnderGeneralization
@@ -63,9 +63,9 @@ theorem finiteIrreducibleComponents_of_etale {X S : Scheme.{u}} (f : X ⟶ S) [E
     refine (Scheme.ofArrows_mem_precoverage_iff
       (P := @Flat ⊓ @LocallyOfFinitePresentation)).mpr ⟨fun s => ⟨false, s, rfl⟩, fun b => ?_⟩
     cases b
-    · change Flat (𝟙 S) ∧ LocallyOfFinitePresentation (𝟙 S)
+    · show Flat (𝟙 S) ∧ LocallyOfFinitePresentation (𝟙 S)
       exact ⟨inferInstance, inferInstance⟩
-    · change Flat f ∧ LocallyOfFinitePresentation f
+    · show Flat f ∧ LocallyOfFinitePresentation f
       exact ⟨inferInstance, inferInstance⟩
   exact ObjectProperty.IsLocal.component
     (P := fun Z : Scheme.{u} => ∀ V : Z.Opens, IsCompact (V : Set Z) →

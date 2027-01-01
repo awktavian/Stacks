@@ -213,7 +213,7 @@ private noncomputable def diagonalEnd : (S ⊗[R] S) →ₐ[R] Module.End R (S �
       | tmul t m =>
         simp [Module.End.lTensorAlgHom, LinearMap.lTensorHom, LinearMap.lTensor_tmul,
           TensorProduct.smul_tmul']
-      | add x y hx hy => simp_all [mul_apply_eq_comp])
+      | add x y hx hy => simp_all [Module.End.mul_apply])
 
 private lemma diagonalEnd_tmul_tmul (a b t : S) (m : M) :
     diagonalEnd (R := R) (M := M) (a ⊗ₜ[R] b) (t ⊗ₜ[R] m) = (a * t) ⊗ₜ[R] (b • m) := by
@@ -257,7 +257,7 @@ private theorem exists_jet_of_orderLE (k : ℕ) {E : M →ₗ[R] N}
   have : IsScalarTower S (S ⊗[R] S) (S ⊗[R] M) :=
     ⟨fun s q z => by
       change diagonalEnd (s • q) z = s • diagonalEnd q z
-      rw [Algebra.smul_def, map_mul, mul_apply_eq_comp, diagonalEnd_algebraMap]⟩
+      rw [Algebra.smul_def, map_mul, Module.End.mul_apply, diagonalEnd_algebraMap]⟩
   obtain ⟨α, hα, -⟩ := existsUnique_comp_eq
     (LinearMap.isUniversalDifferentialOperatorOfOrderLE_mkQ_comp_mk_one
       (R := R) (S := S) (M := M) hsmul k) hE
@@ -282,7 +282,7 @@ private theorem exists_jet_of_orderLE (k : ℕ) {E : M →ₗ[R] N}
         rw [map_add, LinearMap.add_apply, map_add]
       map_smul' := fun s q => LinearMap.ext fun m => by
         change β (diagonalEnd (s • q) ((1 : S) ⊗ₜ[R] m)) = s • β (diagonalEnd q ((1 : S) ⊗ₜ[R] m))
-        rw [Algebra.smul_def, map_mul, mul_apply_eq_comp, diagonalEnd_algebraMap, map_smul] }
+        rw [Algebra.smul_def, map_mul, Module.End.mul_apply, diagonalEnd_algebraMap, map_smul] }
   have hwapp : ∀ (q : S ⊗[R] S) (m : M), w q m = β (diagonalEnd q ((1 : S) ⊗ₜ[R] m)) :=
     fun _ _ => rfl
   have hker : (KaehlerDifferential.ideal R S ^ (k + 1)).restrictScalars S ≤ LinearMap.ker w := by
@@ -297,7 +297,7 @@ private theorem exists_jet_of_orderLE (k : ℕ) {E : M →ₗ[R] N}
       Ideal.Quotient.mk_surjective (I := KaehlerDifferential.ideal R S ^ (k + 1)) q
     rw [rho_apply, ← map_mul]
     change w (q₀ * ((1 : S) ⊗ₜ[R] s)) m = w q₀ (s • m)
-    rw [hwapp, hwapp, map_mul, mul_apply_eq_comp, diagonalEnd_tmul_tmul, one_mul]
+    rw [hwapp, hwapp, map_mul, Module.End.mul_apply, diagonalEnd_tmul_tmul, one_mul]
   · intro m
     change w 1 m = E m
     rw [hwapp, map_one]

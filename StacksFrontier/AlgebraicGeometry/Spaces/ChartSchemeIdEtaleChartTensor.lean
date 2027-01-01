@@ -67,6 +67,8 @@ comparisons is assembled separately from the full composite to keep elaboration 
 
 @[expose] public noncomputable section
 
+attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory MonoidalCategory
 

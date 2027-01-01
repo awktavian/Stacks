@@ -95,7 +95,7 @@ theorem invertibleCurveDegree_pullback_twistOver {Y : Scheme.{u}} (f : Y ⟶ Spe
           ((Scheme.Modules.pullback ψ).obj (twistOver n (Spec (.of k)) b)) :=
       (Scheme.Modules.pullback ψ).mapIso (twistOverMulIso n (Spec (.of k)) a b).symm ≪≫
         Stacks.RelativeVeryAmple.pullbackTensorModulesIso ψ _ _
-    have : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+    have : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
         (Stacks.RelativeVeryAmple.tensorModules Y
           ((Scheme.Modules.pullback ψ).obj (twistOver n (Spec (.of k)) a))
           ((Scheme.Modules.pullback ψ).obj (twistOver n (Spec (.of k)) b))) :=
@@ -110,7 +110,7 @@ theorem invertibleCurveDegree_pullback_twistOver {Y : Scheme.{u}} (f : Y ⟶ Spe
         Scheme.Modules.pullbackUnitIso ψ
     exact (invertibleCurveDegree_eq_of_iso k f hdim e).trans
       (invertibleCurveDegree_unit_eq_zero k f hdim)
-  change D d = d * D 1
+  show D d = d * D 1
   induction d using Int.induction_on with
   | zero => rw [h0, zero_mul]
   | succ m ih => rw [hadd, ih, add_mul, one_mul]

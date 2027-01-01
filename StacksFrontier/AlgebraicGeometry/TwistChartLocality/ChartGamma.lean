@@ -12,8 +12,7 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 The affine invertibility criterion
 `Stacks.AlgebraicGeometry.TwistChartLocality.isIso_transpose_of_isIso_extension` is applied, in
-`StacksFrontier/AlgebraicGeometry/TwistChartLocality/ChartTranspose.lean`, to a transpose between
-the
+`StacksFrontier/AlgebraicGeometry/TwistChartLocality/ChartTranspose.lean`, to a transpose between the
 inverse images of two twisting sheaves along the chart spectra `AlgebraicGeometry.Proj.awayι`. It
 consumes the global sections of those inverse images as modules over the chart coordinate rings,
 so those modules have to be named: for a graded module `M` over a graded ring `𝒜` and `f`
@@ -470,7 +469,7 @@ public theorem pushforwardTwistMap_degreeZeroToSection
         (degreeZeroToSection 𝒜 (twistGrading (S := A) 𝒜 n) f z) =
       degreeZeroToSection ℬ (twistGrading (S := B) ℬ n) (ψ f)
         (twistDegreeZeroMap 𝒜 ℬ ψ f n z) :=
-  Subtype.ext (funext fun y => sectionsMap_degreeZeroToSection_val 𝒜 ℬ ψ hψ n z y y.property)
+  Subtype.ext (funext fun y => sectionsMap_degreeZeroToSection_val 𝒜 ℬ ψ hψ n z y y.2)
 
 /-- **The explicit pointwise comparison is the algebraic map, in degree-zero coordinates.** -/
 public theorem standardOpenEquiv_pushforwardTwistMap

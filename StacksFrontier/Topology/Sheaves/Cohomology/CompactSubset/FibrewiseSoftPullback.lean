@@ -149,9 +149,9 @@ theorem IsSoft.directImage_of_iso {Z₁ Z₂ : TopCat.{s}} (φ : Z₁ ≅ Z₂)
   · have h2 : (φ.inv.hom : Z₂ → Z₁) ((φ.hom.hom : Z₁ → Z₂) x) ∈ U := hV'U' hx
     rw [hhi x] at h2
     exact h2
-  · change (φ.hom.hom : Z₁ → Z₂) x ∈ V'
+  · show (φ.hom.hom : Z₁ → Z₂) x ∈ V'
     refine hK'V' ?_
-    change (φ.inv.hom : Z₂ → Z₁) ((φ.hom.hom : Z₁ → Z₂) x) ∈ K
+    show (φ.inv.hom : Z₂ → Z₁) ((φ.hom.hom : Z₁ → Z₂) x) ∈ K
     rw [hhi x]
     exact hx
   · have hV'' : (Opens.map φ.inv).obj ((Opens.map φ.hom).obj V') ≤ V' := by
@@ -159,7 +159,7 @@ theorem IsSoft.directImage_of_iso {Z₁ Z₂ : TopCat.{s}} (φ : Z₁ ≅ Z₂)
       have h1 : (φ.hom.hom : Z₁ → Z₂) ((φ.inv.hom : Z₂ → Z₁) y) ∈ V' := hy
       rw [hih y] at h1
       exact h1
-    change TopCat.Presheaf.restrict (F := H.obj) u _ = _
+    show TopCat.Presheaf.restrict (F := H.obj) u _ = _
     refine Eq.trans (TopCat.Presheaf.restrict_restrict (F := H.obj) hV''
       (le_top : V' ≤ ⊤) u).symm ?_
     refine Eq.trans (congrArg
@@ -173,7 +173,6 @@ independent of the space.** This is `Stacks.Topology.restrictionFunctorUnivLE` w
 of a subset replaced by an arbitrary map. -/
 abbrev inverseImageUnivLE {X Y : TopCat.{s}} (g : X ⟶ Y) :
     Y.Sheaf AddCommGrpCat.{t} ⥤ X.Sheaf AddCommGrpCat.{t} :=
-  haveI := hasSheafify_opens.{t} X
   (Opens.map g).sheafPullback AddCommGrpCat.{t}
     (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)
 
@@ -182,7 +181,6 @@ independent of the space. This is `CategoryTheory.Functor.sheafAdjunctionContinu
 `TopologicalSpace.Opens.map`. -/
 def inverseImageAdjunctionUnivLE {X Y : TopCat.{s}} (g : X ⟶ Y) :
     inverseImageUnivLE.{t} g ⊣ directImageUnivLE.{t} g :=
-  haveI := hasSheafify_opens.{t} X
   Functor.sheafAdjunctionContinuous (Opens.map g) AddCommGrpCat.{t}
     (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)
 
@@ -271,7 +269,7 @@ with the two projections, makes the square commute on points.** The condition de
 subspace *is* the commutation, read at the pair of coordinates of a point. -/
 theorem apply_comp_eq_of_pullbackPresentation (q : X') :
     (f.hom : X → Y) ((g.hom : X' → X) q) = (k.hom : W → Y) ((f'.hom : X' → W) q) := by
-  have h := (e q).property
+  have h := (e q).2
   rw [he q] at h
   exact h.symm
 
@@ -279,17 +277,17 @@ include e he in
 /-- The second projection carries the fibre of `f'` over `w` into the fibre of `f` over `k w`. -/
 theorem map_mem_fiber_of_pullbackPresentation (w : W)
     (q : ((f'.hom : X' → W) ⁻¹' ({w} : Set W))) :
-    (g.hom : X' → X) q.val ∈ ((f.hom : X → Y) ⁻¹' ({(k.hom : W → Y) w} : Set Y)) := by
-  have hq : (f'.hom : X' → W) q.val = w := q.property
-  change (f.hom : X → Y) ((g.hom : X' → X) q.val) = (k.hom : W → Y) w
-  rw [apply_comp_eq_of_pullbackPresentation f k f' g e he q.val, hq]
+    (g.hom : X' → X) q.1 ∈ ((f.hom : X → Y) ⁻¹' ({(k.hom : W → Y) w} : Set Y)) := by
+  have hq : (f'.hom : X' → W) q.1 = w := q.2
+  show (f.hom : X → Y) ((g.hom : X' → X) q.1) = (k.hom : W → Y) w
+  rw [apply_comp_eq_of_pullbackPresentation f k f' g e he q.1, hq]
 
 /-- A point of the fibre of `f` over `k w`, paired with `w`, satisfies the condition cutting the
 fibre product out of the product. -/
 theorem fiberPairCondition (w : W)
     (x : ((f.hom : X → Y) ⁻¹' ({(k.hom : W → Y) w} : Set Y))) :
-    (k.hom : W → Y) ((w, x.val) : W × X).1 = (f.hom : X → Y) ((w, x.val) : W × X).2 := by
-  have hx : (f.hom : X → Y) x.val = (k.hom : W → Y) w := x.property
+    (k.hom : W → Y) ((w, x.1) : W × X).1 = (f.hom : X → Y) ((w, x.1) : W × X).2 := by
+  have hx : (f.hom : X → Y) x.1 = (k.hom : W → Y) w := x.2
   exact hx.symm
 
 include he in
@@ -297,8 +295,8 @@ include he in
 fibre of `f'` over `w`. -/
 theorem symm_mem_fiber_of_pullbackPresentation (w : W)
     (x : ((f.hom : X → Y) ⁻¹' ({(k.hom : W → Y) w} : Set Y))) :
-    e.symm ⟨(w, x.val), fiberPairCondition f k w x⟩ ∈ ((f'.hom : X' → W) ⁻¹' ({w} : Set W)) := by
-  have hval := he (e.symm ⟨(w, x.val), fiberPairCondition f k w x⟩)
+    e.symm ⟨(w, x.1), fiberPairCondition f k w x⟩ ∈ ((f'.hom : X' → W) ⁻¹' ({w} : Set W)) := by
+  have hval := he (e.symm ⟨(w, x.1), fiberPairCondition f k w x⟩)
   rw [Homeomorph.apply_symm_apply] at hval
   exact (congrArg Prod.fst hval).symm
 
@@ -311,17 +309,17 @@ second projection `g` carries `f'^{-1}(w)` homeomorphically onto `f^{-1}(k w)`, 
 def fiberHomeoOfPullbackPresentation (w : W) :
     ((f'.hom : X' → W) ⁻¹' ({w} : Set W)) ≃ₜ
       ((f.hom : X → Y) ⁻¹' ({(k.hom : W → Y) w} : Set Y)) where
-  toFun q := ⟨(g.hom : X' → X) q.val, map_mem_fiber_of_pullbackPresentation f k f' g e he w q⟩
-  invFun x := ⟨e.symm ⟨(w, x.val), fiberPairCondition f k w x⟩,
+  toFun q := ⟨(g.hom : X' → X) q.1, map_mem_fiber_of_pullbackPresentation f k f' g e he w q⟩
+  invFun x := ⟨e.symm ⟨(w, x.1), fiberPairCondition f k w x⟩,
     symm_mem_fiber_of_pullbackPresentation f k f' g e he w x⟩
   left_inv q := by
     refine Subtype.ext ?_
-    have hq : (f'.hom : X' → W) q.val = w := q.property
-    refine Eq.trans (congrArg e.symm (Subtype.ext ?_)) (e.symm_apply_apply q.val)
-    rw [he q.val, hq]
+    have hq : (f'.hom : X' → W) q.1 = w := q.2
+    refine Eq.trans (congrArg e.symm (Subtype.ext ?_)) (e.symm_apply_apply q.1)
+    rw [he q.1, hq]
   right_inv x := by
     refine Subtype.ext ?_
-    have hval := he (e.symm ⟨(w, x.val), fiberPairCondition f k w x⟩)
+    have hval := he (e.symm ⟨(w, x.1), fiberPairCondition f k w x⟩)
     rw [Homeomorph.apply_symm_apply] at hval
     exact (congrArg Prod.snd hval).symm
   continuous_toFun :=

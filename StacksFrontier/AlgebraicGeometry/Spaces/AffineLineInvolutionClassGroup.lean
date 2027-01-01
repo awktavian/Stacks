@@ -93,12 +93,12 @@ theorem not_mono_involutionRelation_of_two_eq_zero (h2 : (2 : k) = 0) :
         (affineLine k).left ⨿ (puncturedAffineLine k).left) ≫
       coprodComparison (Over.forget (Spec (.of k))) (affineLine k) (puncturedAffineLine k) =
       (coprod.inl : affineLine k ⟶ relationScheme k).left :=
-    inl_coprodComparison (Over.forget (Spec (.of k))) _ _
+    coprodComparison_inl (Over.forget (Spec (.of k)))
   have hr : (coprod.inr : (puncturedAffineLine k).left ⟶
         (affineLine k).left ⨿ (puncturedAffineLine k).left) ≫
       coprodComparison (Over.forget (Spec (.of k))) (affineLine k) (puncturedAffineLine k) =
       (coprod.inr : puncturedAffineLine k ⟶ relationScheme k).left :=
-    inr_coprodComparison (Over.forget (Spec (.of k))) _ _
+    coprodComparison_inr (Over.forget (Spec (.of k)))
   have h' := congrArg (fun f => f.left) h
   simp only [Over.comp_left, puncturedAffineLineInclusion_left] at h'
   rw [← hl, ← hr, ← Category.assoc] at h'
@@ -236,22 +236,22 @@ theorem ordRationalFunction_coordinatePullbackUnit_originDivisor (hchar : (2 : k
           (isIntegralSpace_involutionQuotient k B hk hchar hZ)
           (isIso_squaringMap_pullback_puncturedAffineLine k hchar B hk))
         (originDivisor k B hk hchar hZ) = 2 := by
-  have : IsAffine (affineLineChart k B hk).left.obj := isAffine_affineLine k
-  have : IsReduced (affineLineChart k B hk).left.obj :=
+  have : IsAffine (affineLineChart k B hk).left.1 := isAffine_affineLine k
+  have : IsReduced (affineLineChart k B hk).left.1 :=
     inferInstanceAs (IsReduced (AffineSpace PUnit.{u + 1} (Spec (.of k))))
-  have : IsLocallyNoetherian (affineLineChart k B hk).left.obj := isLocallyNoetherian_affineLine k
-  have hmono : Mono ((affineLineChart k B hk).left.obj.fromSpecResidueField (origin k) ≫
-      (affineLineChart k B hk).hom.hom) :=
+  have : IsLocallyNoetherian (affineLineChart k B hk).left.1 := isLocallyNoetherian_affineLine k
+  have hmono : Mono ((affineLineChart k B hk).left.1.fromSpecResidueField (origin k) ≫
+      (affineLineChart k B hk).hom.1) :=
     Space.mono_fromSpecResidueField_comp_of_section (affineLine k).hom (constSection k 0)
       (AffineSpace.homOfVector_over _ _)
   let U := Space.elementaryEtaleNeighborhoodOfMonoStructure B (Spec (.of k)) hk
     (affineLineChart k B hk) (isAlgebraicSpace_involutionQuotient k hchar B hk)
     (quotientChart k B hk) (isEtale_quotientChart k B hk hchar) (origin k) hmono _
     (genericPoint_originDivisor k B hk hchar hZ).symm
-  have : IsAffine U.scheme.left.obj := isAffine_affineLine k
-  have : IsReduced U.scheme.left.obj :=
+  have : IsAffine U.scheme.left.1 := isAffine_affineLine k
+  have : IsReduced U.scheme.left.1 :=
     inferInstanceAs (IsReduced (AffineSpace PUnit.{u + 1} (Spec (.of k))))
-  have : IsLocallyNoetherian U.scheme.left.obj := isLocallyNoetherian_affineLine k
+  have : IsLocallyNoetherian U.scheme.left.1 := isLocallyNoetherian_affineLine k
   have ha : Space.rationalFunctionsToTotalFractionRing B (Spec (.of k)) hk
       (isAlgebraicSpace_involutionQuotient k hchar B hk) U.scheme U.toSpace U.etale_toSpace
       ((Space.coordinatePullbackUnit (squaringMap k B hk)
@@ -260,7 +260,7 @@ theorem ordRationalFunction_coordinatePullbackUnit_originDivisor (hchar : (2 : k
           (isIso_squaringMap_pullback_puncturedAffineLine k hchar B hk) :
         Space.rationalFunctions B (Spec (.of k)) hk
           (isAlgebraicSpace_involutionQuotient k hchar B hk))) =
-      algebraMap Γ(U.scheme.left.obj, ⊤) (FractionRing Γ(U.scheme.left.obj, ⊤))
+      algebraMap Γ(U.scheme.left.1, ⊤) (FractionRing Γ(U.scheme.left.1, ⊤))
         ((affineLineSquare k).left.appTop (coordinate k)) := by
     have h1 := Space.rationalFunctionsToTotalFractionRing_linePullbackFunction (squaringMap k B hk)
       (isAlgebraicSpace_involutionQuotient k hchar B hk) (affineLineChart k B hk)

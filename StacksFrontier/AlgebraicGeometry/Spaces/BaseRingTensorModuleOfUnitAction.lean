@@ -99,8 +99,8 @@ theorem unitEndValue_comp (v w : SheafOfModules.unit (ringSheafOfSite O) ⟶ She
 function attached to `a` is the value on `1` of the endomorphism of `𝒪` induced by
 multiplication by `a`. -/
 def unitActionGlobalFunctionsHom : A →+* GlobalFunctionRing O where
-  toFun a := ⟨((SheafOfModules.unitHomEquiv _) (Adjunction.moduleCatUnitAction θ a)).val,
-    ((SheafOfModules.unitHomEquiv _) (Adjunction.moduleCatUnitAction θ a)).property⟩
+  toFun a := ⟨((SheafOfModules.unitHomEquiv _) (Adjunction.moduleCatUnitAction θ a)).1,
+    ((SheafOfModules.unitHomEquiv _) (Adjunction.moduleCatUnitAction θ a)).2⟩
   map_one' := Subtype.ext (funext fun W => by
     change unitEndValue (Adjunction.moduleCatUnitAction θ (1 : A)) W = (1 : O.obj.obj W)
     rw [moduleCatUnitAction_one]
@@ -136,6 +136,8 @@ namespace AlgebraicGeometry.Space
 
 open Stacks.Cohomology.SiteModules
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
   {A : Type u} [CommRing A]
 
@@ -143,11 +145,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 datum**: precomposing with an endomorphism `w` of `𝒪_X` that is multiplication by `φ a` on the
 model is multiplication by `a`. -/
 theorem modelSectionsHomEquiv_symm_comp_of_map (φ : A →+* modelGlobalFunctions B S hS X)
-    (F : Modules.{u, u} B S hS X.obj X.property) (a : A) (w : unitModule B S hS X.property ⟶
-        unitModule B S hS X.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (a : A) (w : unitModule B S hS X.2 ⟶ unitModule B S hS X.2)
     (hw : (smallEtaleModelModulesEquiv B S hS X).functor.map w =
       (SheafOfModules.unitHomEquiv _).symm (unitSection (φ a)))
-    (v : unitModule B S hS X.property ⟶ F) :
+    (v : unitModule B S hS X.2 ⟶ F) :
     (modelSectionsHomEquiv B S hS X φ F).symm (w ≫ v) =
       a • (modelSectionsHomEquiv B S hS X φ F).symm v := by
   refine Eq.trans ?_ (ModuleCat.restrictScalars.smul_def φ
@@ -159,22 +160,19 @@ theorem modelSectionsHomEquiv_symm_comp_of_map (φ : A →+* modelGlobalFunction
   refine Eq.trans ?_ (unitHomEquiv_symm_smul
     (R := ringSheafOfSite.{u, u, u} (smallEtaleModelStructureSheaf B S hS X))
     ((smallEtaleModelModulesEquiv B S hS X).functor.obj F) _ _).symm
-  have h := fun u : unitModule B S hS X.property ⟶ F =>
-    Equiv.symm_apply_apply (SheafOfModules.unitHomEquiv
+  have h := fun u : unitModule B S hS X.2 ⟶ F => Equiv.symm_apply_apply (SheafOfModules.unitHomEquiv
       ((smallEtaleModelModulesEquiv B S hS X).functor.obj F))
       ((smallEtaleModelModulesEquiv B S hS X).functor.map u)
   exact ((h (w ≫ v)).trans ((smallEtaleModelModulesEquiv B S hS X).functor.map_comp _ _)).trans
     (congrArg₂ (· ≫ ·) hw (h v).symm)
 
-variable {B S hS X} (Φ : ModuleCat.{u} A ⥤ Modules.{u, u} B S hS X.obj X.property) [Φ.Additive]
-  (θ : Φ.obj (ModuleCat.of A A) ≅ unitModule B S hS X.property)
+variable {B S hS X} (Φ : ModuleCat.{u} A ⥤ Modules.{u, u} B S hS X.1 X.2) [Φ.Additive]
+  (θ : Φ.obj (ModuleCat.of A A) ≅ unitModule B S hS X.2)
 
 /-- The restriction of modules to the model of the small étale site is additive. -/
-theorem smallEtaleModelModulesEquiv_functor_additive :
+instance smallEtaleModelModulesEquiv_functor_additive :
     (smallEtaleModelModulesEquiv B S hS X).functor.Additive :=
   Stacks.SheafOfModules.pushforward_additive _
-
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleModelModulesEquiv_functor_additive
 
 /-- `Φ` followed by the restriction to the model of the small étale site. -/
 def modelModulesFunctorOf : ModuleCat.{u} A ⥤ SheafOfModules.{u}
@@ -217,7 +215,7 @@ theorem map_moduleCatUnitAction (a : A) :
 /-- **A left adjoint `Φ : ModuleCat A ⥤ Mod(𝒪_X)` with `Φ(A) ≅ 𝒪_X` is `𝒪_X ⊗_A -`** for the
 base-ring datum given by the action of `A` on `Φ(A)`: both right adjoints are global sections,
 identified with morphisms out of `𝒪_X` compatibly with the action of `A`. -/
-def baseRingTensorModuleIsoOfUnitIso {G : Modules.{u, u} B S hS X.obj X.property ⥤ ModuleCat.{u} A}
+def baseRingTensorModuleIsoOfUnitIso {G : Modules.{u, u} B S hS X.1 X.2 ⥤ ModuleCat.{u} A}
     (adj : Φ ⊣ G) :
     baseRingTensorModule B S hS X (unitActionBaseRingHom Φ θ) ≅ Φ :=
   ModuleCat.leftAdjointIsoOfSectionsHomEquiv (Adjunction.moduleCatUnitAction θ)

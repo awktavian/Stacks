@@ -97,17 +97,17 @@ theorem exists_coherentAdicReplacement_isKernelCokernelAnnihilatedByPower {X : S
   refine ⟨H, eH, σH, hcomp, ?_⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x => ((U x : X.Opens) : Set X))
     (fun x => (U x).isOpen) (fun x _ => Set.mem_iUnion.mpr ⟨x, hxU x⟩)
-  refine isKernelCokernelAnnihilatedByPower_of_restrict I I σH (fun j : t => U j.val) ?_ ?_
+  refine isKernelCokernelAnnihilatedByPower_of_restrict I I σH (fun j : t => U j.1) ?_ ?_
   · refine top_le_iff.mp fun y _ => ?_
     obtain ⟨x, hx, hy⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ y))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hy⟩
   · intro j
-    obtain ⟨i, hi⟩ := hunique (U j.val) (N j.val) (e j.val) (σ j.val) (hσ j.val)
-    have hi' : ((Stacks.Coherent.restrictFunctor I (U j.val).ι).map σH).hom ≫
-        ((ObjectProperty.ι _).mapIso i).hom = (σ j.val).hom := by
+    obtain ⟨i, hi⟩ := hunique (U j.1) (N j.1) (e j.1) (σ j.1) (hσ j.1)
+    have hi' : ((Stacks.Coherent.restrictFunctor I (U j.1).ι).map σH).hom ≫
+        ((ObjectProperty.ι _).mapIso i).hom = (σ j.1).hom := by
       rw [← hi]
       rfl
-    have := hann j.val
+    have := hann j.1
     rw [← hi'] at this
     exact (Stacks.Coherent.isKernelCokernelAnnihilatedByPower_comp_iso_iff _ _ _).1 this
 
@@ -120,8 +120,8 @@ theorem idealPowerMultiple_cokernel_obj_eq_bot_of_epi {X : Scheme.{u}} {I : X.Id
     (Functor.isZero_iff _).mp ((Stacks.Coherent.isZero_coherentAdicSystems_iff I _).mp
       (isZero_cokernel_of_epi φ)) (op n)
   refine idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun V a _ x => ?_
-  have hV : IsZero ((sectionsOver V.val).obj ((cokernel φ).obj.obj (op n))) :=
-    (sectionsOver V.val).map_isZero hz
+  have hV : IsZero ((sectionsOver V.1).obj ((cokernel φ).obj.obj (op n))) :=
+    (sectionsOver V.1).map_isZero hz
   exact (ModuleCat.isZero_iff_subsingleton.mp hV).elim _ _
 
 /-- **Stacks Project, Tag 0EJF.** Let `X` be a Noetherian scheme which locally has a dualizing
@@ -150,9 +150,9 @@ theorem exists_proIso_coherentAdicSystem_canonicalImprovedSystem {X : Scheme.{u}
     (F : Stacks.Coherent.CoherentAdicSystems I) {T T' : Set X}
     (hT : StableUnderSpecialization T) (hT' : StableUnderSpecialization T')
     (hTY : T ⊆ I.support) (hTT' : T' ⊆ T) (d : ℕ)
-    (ha : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧
-      letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
-      Stacks.LocalCohomology.cohomologicalDimension Γ(X, U.val) (I.ideal U)
+    (ha : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧
+      letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+      Stacks.LocalCohomology.cohomologicalDimension Γ(X, U.1) (I.ideal U)
         (Ideal.fg_of_isNoetherianRing _) ≤ (d : ℤ))
     (hb : ∀ y ∈ T, ∀ p : PrimeSpectrum (completedLocalRing I y),
       p.asIdeal ≠ completedMaximalIdeal I y →
@@ -243,31 +243,30 @@ theorem exists_proIso_coherentAdicSystem_canonicalImprovedSystem {X : Scheme.{u}
     intro x
     obtain ⟨V, hxV, hdualV, hcdV⟩ :=
       exists_affineOpen_isDualizingComplex_cohomologicalDimension_le hdual I d ha x
-    let _ : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
+    let _ : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
     have hRA := ringKrullDim_lt_top_and_adicCompletion_of_isDualizingComplex (I.ideal V) hdualV
-    have hess := isEssentiallyConstantPro_completedFormalSectionsTower V.property hT'
-      (hTT'.trans hTY)
-      G d hdualV hcdV (fun y hy => hcG y.val hy) (fun y hy => hdG y.val hy)
+    have hess := isEssentiallyConstantPro_completedFormalSectionsTower V.2 hT' (hTT'.trans hTY)
+      G d hdualV hcdV (fun y hy => hcG y.1 hy) (fun y hy => hdG y.1 hy)
     have hβ := isEssentiallyConstantPro_localCohomologyOne_depthOneSections hdual F hT hT' hTY
-      himm V.property Mo (hTT'.trans hTY) hRA.1 hRA.2 hess
+      hTT' himm V.2 Mo (hTT'.trans hTY) hRA.1 hRA.2 hess
     obtain ⟨c, ⟨i⟩, s, hcs⟩ :=
-      isEssentiallyConstantPro_modelQuotientSystem hdual F hT hT' hTY hTT' himm V.property Mo hβ
+      isEssentiallyConstantPro_modelQuotientSystem hdual F hT hT' hTY hTT' himm V.2 Mo hβ
     obtain ⟨N, e, σ, hcomp, hk, hck⟩ :=
       Stacks.Coherent.exists_coherentAdicSystem_of_affineOpenAdicReplacement I F
         (canonicalImprovedSystem hdual F hT hT' hTY himm)
-        (toCanonicalImprovedSystem hdual F hT hT' hTY himm) V.val V.property
-        (modelReplacement hdual F hT hT' hTY himm V.val)
-        (finite_modelReplacement_quotient hdual F hT hT' hTY hTT' himm V.property Mo hcs)
-        (modelReplacementProIso hdual F hT hT' hTY hTT' himm V.property Mo hcs)
-        (modelReplacementMap hdual F hT hT' hTY hTT' himm V.property Mo φ)
-        (modelReplacementMap_compatible hdual F hT hT' hTY hTT' himm V.property Mo hcs φ hφψ)
-    refine ⟨V.val, hxV, N, e, σ, hcomp, ?_⟩
-    have := AlgebraicGeometry.isNoetherian_opens_toScheme V.val
+        (toCanonicalImprovedSystem hdual F hT hT' hTY himm) V.1 V.2
+        (modelReplacement hdual F hT hT' hTY himm V.1)
+        (finite_modelReplacement_quotient hdual F hT hT' hTY hTT' himm V.2 Mo hcs)
+        (modelReplacementProIso hdual F hT hT' hTY hTT' himm V.2 Mo hcs)
+        (modelReplacementMap hdual F hT hT' hTY hTT' himm V.2 Mo φ)
+        (modelReplacementMap_compatible hdual F hT hT' hTY hTT' himm V.2 Mo hcs φ hφψ)
+    refine ⟨V.1, hxV, N, e, σ, hcomp, ?_⟩
+    have := AlgebraicGeometry.isNoetherian_opens_toScheme V.1
     exact Stacks.Coherent.isKernelCokernelAnnihilatedByPower_hom_of_kernel_cokernel σ
       ⟨_, hk _ fun n a ha q hq => smul_eq_zero_of_modelReplacementMap_eq_zero hdual F hT hT' hTY
-        hTT' himm V.property Mo hcs φ hcφ n a ha q hq⟩
+        hTT' himm V.2 Mo hcs φ hcφ n a ha q hq⟩
       ⟨_, hck _ fun n a ha q => smul_mem_range_modelReplacementMap hdual F hT hT' hTY hTT' himm
-        V.property Mo hcs φ n a ha q⟩
+        V.2 Mo hcs φ n a ha q⟩
   -- the global adic replacement
   obtain ⟨H, e, σ, hcomp, hann⟩ := exists_coherentAdicReplacement_isKernelCokernelAnnihilatedByPower
     I F (canonicalImprovedSystem hdual F hT hT' hTY himm)

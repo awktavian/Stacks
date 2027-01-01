@@ -240,16 +240,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `Z` exactly when the structure map of the inclusion of `Z` kills it.  This is the definition of
 `AlgebraicGeometry.Space.definingIdealAt` unfolded. -/
 theorem mem_definingIdealAt_iff (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (Z : ClosedSubspaces B S hS X.1) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (a : ToType ((structureRingSheaf B S hS X).obj.obj U)) :
     a ∈ definingIdealAt B S hS X Z U ↔
-      ((structureSharp B S hS (ObjectProperty.homMk Z.val.ι :
-        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).hom.app U).hom a = 0 :=
+      ((structureSharp B S hS (ObjectProperty.homMk Z.1.ι :
+        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).hom.app U).hom a = 0 :=
   RingHom.mem_ker
 
 /-- The structure map of Stacks 03G8 commutes with étale restriction, read on sections. -/
 theorem structureSharp_app_apply_map (X Y : AlgebraicSpaces B S hS) (f : X ⟶ Y)
-    {U V : (SmallEtale B S hS Y.obj)ᵒᵖ} (g : U ⟶ V)
+    {U V : (SmallEtale B S hS Y.1)ᵒᵖ} (g : U ⟶ V)
     (a : ToType ((structureRingSheaf B S hS Y).obj.obj U)) :
     ((structureSharp B S hS f).hom.app V).hom
         (((structureRingSheaf B S hS Y).obj.map g).hom a) =
@@ -261,7 +261,7 @@ theorem structureSharp_app_apply_map (X Y : AlgebraicSpaces B S hS) (f : X ⟶ Y
 function in the defining ideal of a closed subspace at one étale chart lies in its defining
 ideal at any smaller chart. -/
 theorem definingIdealAt_map (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) {U V : (SmallEtale B S hS X.obj)ᵒᵖ} (f : U ⟶ V)
+    (Z : ClosedSubspaces B S hS X.1) {U V : (SmallEtale B S hS X.1)ᵒᵖ} (f : U ⟶ V)
     (a : ToType ((structureRingSheaf B S hS X).obj.obj U))
     (ha : a ∈ definingIdealAt B S hS X Z U) :
     ((structureRingSheaf B S hS X).obj.map f).hom a ∈ definingIdealAt B S hS X Z V := by
@@ -273,22 +273,21 @@ A regular function on an étale chart whose restriction along every arrow of a c
 lies in the defining ideal already lies in it: the direct image of the structure sheaf of the
 subspace is a sheaf, hence separated. -/
 theorem mem_definingIdealAt_of_sieve (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (Z : ClosedSubspaces B S hS X.1) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (s : ToType ((structureRingSheaf B S hS X).obj.obj U))
-    (T : Sieve U.unop) (hT : T ∈ SmallEtale.topology B S hS X.obj U.unop)
-    (h : ∀ (V : SmallEtale B S hS X.obj) (m : V ⟶ U.unop), T m →
+    (T : Sieve U.unop) (hT : T ∈ SmallEtale.topology B S hS X.1 U.unop)
+    (h : ∀ (V : SmallEtale B S hS X.1) (m : V ⟶ U.unop), T m →
       ((structureRingSheaf B S hS X).obj.map m.op).hom s ∈
         definingIdealAt B S hS X Z (op V)) :
     s ∈ definingIdealAt B S hS X Z U := by
   refine (mem_definingIdealAt_iff B S hS X Z U s).2 ?_
-  refine (structureRingSheafDirectImage B S hS (ObjectProperty.homMk Z.val.ι :
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).isSeparated
+  refine (structureRingSheafDirectImage B S hS (ObjectProperty.homMk Z.1.ι :
+      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).isSeparated
     U.unop T hT _ 0 ?_
   intro V m hm
   have key := (mem_definingIdealAt_iff B S hS X Z (op V) _).1 (h V m hm)
-  rw [structureSharp_app_apply_map B S hS
-      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) X
-    (ObjectProperty.homMk Z.val.ι) m.op s] at key
+  rw [structureSharp_app_apply_map B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) X
+    (ObjectProperty.homMk Z.1.ι) m.op s] at key
   exact key.trans (map_zero _).symm
 
 /-- **The defining ideal sheaf of a closed subspace.** The ideals
@@ -299,7 +298,7 @@ small étale ringed site of `X`.  This is the ideal sheaf `𝓘_Z ⊆ 𝒪_X` of
 Quasi-coherence of `𝓘_Z` is *not* asserted; see the section "What is not proved" of the module
 documentation. -/
 noncomputable def definingIdealSheaf (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) :
+    (Z : ClosedSubspaces B S hS X.1) :
     (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule where
   obj U := definingIdealAt B S hS X Z U
   map f a ha := definingIdealAt_map B S hS X Z f a ha
@@ -309,14 +308,14 @@ noncomputable def definingIdealSheaf (X : AlgebraicSpaces B S hS)
 /-- The sections of the defining ideal sheaf over an étale chart are the defining ideal at that
 chart. -/
 theorem definingIdealSheaf_obj (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
+    (Z : ClosedSubspaces B S hS X.1) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
     (definingIdealSheaf B S hS X Z).obj U = definingIdealAt B S hS X Z U :=
   rfl
 
 /-- **Stacks 03MB, the inclusion-reversal, at the level of ideal sheaves.** A smaller closed
 subspace has a larger defining ideal sheaf. -/
 theorem definingIdealSheaf_antitone (X : AlgebraicSpaces B S hS)
-    (Z W : ClosedSubspaces B S hS X.obj) (hZW : Z.val ≤ W.val) :
+    (Z W : ClosedSubspaces B S hS X.1) (hZW : Z.1 ≤ W.1) :
     definingIdealSheaf B S hS X W ≤ definingIdealSheaf B S hS X Z :=
   fun U => definingIdealAt_antitone B S hS X Z W hZW U.unop
 
@@ -325,12 +324,12 @@ theorem definingIdealSheaf_antitone (X : AlgebraicSpaces B S hS)
 /-- A point `x` of `X`, restricted to the base change of the étale chart `f` along `x`, is the
 image under `f` of the first projection of the base change. -/
 private theorem map_snd_eq_app_fst' (X : AlgebraicSpaces B S hS) {UX : BigFppfOver B S hS}
-    {f : yoneda.obj UX ⟶ X.obj}
+    {f : yoneda.obj UX ⟶ X.1}
     (hfE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) f)
-    {T : (BigFppfOver B S hS)ᵒᵖ} (x : X.obj.obj T) (τ : yoneda.obj T.unop ⟶ X.obj)
+    {T : (BigFppfOver B S hS)ᵒᵖ} (x : X.1.obj T) (τ : yoneda.obj T.unop ⟶ X.1)
     (hτ : τ = yonedaEquiv.symm x) :
-    X.obj.map (hfE.rep.snd τ).op x = f.app (op (hfE.rep.pullback τ)) (hfE.rep.fst' τ) := by
+    X.1.map (hfE.rep.snd τ).op x = f.app (op (hfE.rep.pullback τ)) (hfE.rep.fst' τ) := by
   have hw : yoneda.map (hfE.rep.fst' τ) ≫ f = yoneda.map (hfE.rep.snd τ) ≫ τ := by
     rw [hfE.rep.map_fst' τ]
     exact hfE.rep.w τ
@@ -345,31 +344,31 @@ The chart need not be affine: the membership criterion
 `AlgebraicGeometry.Space.mem_obj_iff_ker_le` is stated for the ideal sheaf, and applies directly
 at the chart which the algebraic-space hypothesis supplies. -/
 theorem le_of_forall_ker_le (X : AlgebraicSpaces B S hS)
-    (Z W : ClosedSubspaces B S hS X.obj)
-    (h : ∀ U : SmallEtale B S hS X.obj,
-      ((BigFppfOver.toScheme B S hS).map (W.property.2.rep.snd U.obj.hom)).ker ≤
-        ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)).ker) :
-    Z.val ≤ W.val := by
+    (Z W : ClosedSubspaces B S hS X.1)
+    (h : ∀ U : SmallEtale B S hS X.1,
+      ((BigFppfOver.toScheme B S hS).map (W.2.2.rep.snd U.1.hom)).ker ≤
+        ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)).ker) :
+    Z.1 ≤ W.1 := by
   intro T x hx
-  obtain ⟨UX, f, hfS, hfE⟩ := X.property.exists_atlas
-  set U : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk f, hfE⟩
-  set τ : yoneda.obj T.unop ⟶ X.obj := yonedaEquiv.symm x with hτ
-  refine mem_obj_of_surjective_etale B S hS X.property.isSheaf W.val W.property.1.isSheaf
+  obtain ⟨UX, f, hfS, hfE⟩ := X.2.exists_atlas
+  set U : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk f, hfE⟩
+  set τ : yoneda.obj T.unop ⟶ X.1 := yonedaEquiv.symm x with hτ
+  refine mem_obj_of_surjective_etale B S hS X.2.isSheaf W.1 W.2.1.isSheaf
     (hfE.rep.snd τ) (hfS.property_snd τ) (hfE.property_snd τ) _ ?_
-  have hval : X.obj.map (hfE.rep.snd τ).op x =
-      U.obj.hom.app (op (hfE.rep.pullback τ)) (hfE.rep.fst' τ) :=
+  have hval : X.1.map (hfE.rep.snd τ).op x =
+      U.1.hom.app (op (hfE.rep.pullback τ)) (hfE.rep.fst' τ) :=
     map_snd_eq_app_fst' B S hS X hfE x τ hτ
   rw [hval, mem_obj_iff_ker_le]
   refine (h U).trans ?_
   rw [← mem_obj_iff_ker_le, ← hval]
-  exact Z.val.map (hfE.rep.snd τ).op hx
+  exact Z.1.map (hfE.rep.snd τ).op hx
 
 /-- **A closed subspace is determined by the chartwise ideal sheaves of its base changes.** -/
 theorem eq_of_forall_ker_eq (X : AlgebraicSpaces B S hS)
-    (Z W : ClosedSubspaces B S hS X.obj)
-    (h : ∀ U : SmallEtale B S hS X.obj,
-      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)).ker =
-        ((BigFppfOver.toScheme B S hS).map (W.property.2.rep.snd U.obj.hom)).ker) :
+    (Z W : ClosedSubspaces B S hS X.1)
+    (h : ∀ U : SmallEtale B S hS X.1,
+      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)).ker =
+        ((BigFppfOver.toScheme B S hS).map (W.2.2.rep.snd U.1.hom)).ker) :
     Z = W :=
   Subtype.ext (le_antisymm
     (le_of_forall_ker_le B S hS X Z W fun U => (h U).ge)
@@ -386,17 +385,17 @@ then covered by the preimages of the summands, on each of which the point factor
 single affine chart.  Over an affine chart the defining ideal determines membership, by
 `AlgebraicGeometry.Space.mem_obj_iff_definingIdealAt_le`. -/
 theorem le_of_forall_definingIdealAt_le (X : AlgebraicSpaces B S hS)
-    (Z W : ClosedSubspaces B S hS X.obj)
-    (h : ∀ U : SmallEtale B S hS X.obj,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
+    (Z W : ClosedSubspaces B S hS X.1)
+    (h : ∀ U : SmallEtale B S hS X.1,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
       definingIdealAt B S hS X W (op U) ≤ definingIdealAt B S hS X Z (op U)) :
-    Z.val ≤ W.val := by
+    Z.1 ≤ W.1 := by
   intro T x hx
   obtain ⟨UX, f, I, Ya, j, e, hfS, hfE, haff, hcompat, -, hietale, -⟩ :=
-    X.property.exists_affine_coproduct_atlas
+    X.2.exists_affine_coproduct_atlas
   obtain ⟨hjoi, hjcov, -⟩ := isOpenImmersion_cover_disjoint_of_iso_sigma e hcompat
-  set τ : yoneda.obj T.unop ⟶ X.obj := yonedaEquiv.symm x with hτ
-  refine mem_obj_of_surjective_etale B S hS X.property.isSheaf W.val W.property.1.isSheaf
+  set τ : yoneda.obj T.unop ⟶ X.1 := yonedaEquiv.symm x with hτ
+  refine mem_obj_of_surjective_etale B S hS X.2.isSheaf W.1 W.2.1.isSheaf
     (hfE.rep.snd τ) (hfS.property_snd τ) (hfE.property_snd τ) _ ?_
   have hval := map_snd_eq_app_fst' B S hS X hfE x τ hτ
   -- the preimages of the affine summands cover the base-changed test object
@@ -408,12 +407,12 @@ theorem le_of_forall_definingIdealAt_le (X : AlgebraicSpaces B S hS)
     refine BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS ic hicoi fun y => ?_
     obtain ⟨i, hi⟩ := hjcov (((BigFppfOver.toScheme B S hS).map (hfE.rep.fst' τ)).base y)
     exact ⟨i, by rw [hicrange i]; exact hi⟩
-  refine mem_obj_of_sieve_le B S hS X.property.isSheaf W.val W.property.1.isSheaf _ _ hsieve ?_
+  refine mem_obj_of_sieve_le B S hS X.2.isSheaf W.1 W.2.1.isSheaf _ _ hsieve ?_
   rintro V m ⟨b, a, p, ⟨i⟩, rfl⟩
   -- the affine étale chart cut out by the `i`-th summand
-  set U : SmallEtale B S hS X.obj :=
+  set U : SmallEtale B S hS X.1 :=
     ⟨CostructuredArrow.mk (yoneda.map (j i) ≫ f), hietale i⟩
-  have hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := haff i
+  have hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := haff i
   -- over `V` the point factors through that chart
   have hsub : Set.range ((BigFppfOver.toScheme B S hS).map
       ((a ≫ ic i) ≫ hfE.rep.fst' τ)) ⊆
@@ -439,23 +438,23 @@ theorem le_of_forall_definingIdealAt_le (X : AlgebraicSpaces B S hS)
         BigFppfOver.toScheme_map_comp_hom])
     exact ⟨φ, (BigFppfOver.toScheme B S hS).map_injective (by
       rw [Functor.map_comp, hφ, hχ])⟩
-  have hpoint : X.obj.map (a ≫ ic i).op (X.obj.map (hfE.rep.snd τ).op x) =
-      U.obj.hom.app (op V) ψ := by
+  have hpoint : X.1.map (a ≫ ic i).op (X.1.map (hfE.rep.snd τ).op x) =
+      U.1.hom.app (op V) ψ := by
     rw [hval, ← NatTrans.naturality_apply]
-    change f.app (op V) ((a ≫ ic i) ≫ hfE.rep.fst' τ) = _
+    show f.app (op V) ((a ≫ ic i) ≫ hfE.rep.fst' τ) = _
     rw [← hψ]
     exact (NatTrans.comp_app_apply (yoneda.map (j i)) f (op V) ψ).symm
   rw [hpoint, mem_obj_iff_definingIdealAt_le (hS := hS)]
   refine (h U hUaff).trans ?_
   rw [← mem_obj_iff_definingIdealAt_le (hS := hS), ← hpoint]
-  exact Z.val.map (a ≫ ic i).op (Z.val.map (hfE.rep.snd τ).op hx)
+  exact Z.1.map (a ≫ ic i).op (Z.1.map (hfE.rep.snd τ).op hx)
 
 /-- **Stacks 03MB, injectivity.** An inclusion of defining ideal sheaves comes from the reverse
 inclusion of closed subspaces. -/
 theorem le_of_definingIdealSheaf_le (X : AlgebraicSpaces B S hS)
-    (Z W : ClosedSubspaces B S hS X.obj)
+    (Z W : ClosedSubspaces B S hS X.1)
     (h : definingIdealSheaf B S hS X W ≤ definingIdealSheaf B S hS X Z) :
-    Z.val ≤ W.val :=
+    Z.1 ≤ W.1 :=
   le_of_forall_definingIdealAt_le B S hS X Z W fun U _ => h (op U)
 
 /-- **Stacks 03MB, injectivity.** Distinct closed subspaces have distinct defining ideal
@@ -472,7 +471,7 @@ theorem definingIdealSheaf_injective (X : AlgebraicSpaces B S hS) :
 further restrictions along `l ≫ a` in `N`. -/
 private theorem unit_map_comp_mem_submodule (X : AlgebraicSpaces B S hS)
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    {V Y A : SmallEtale B S hS X.obj} (s : ToType ((structureRingSheaf B S hS X).obj.obj (op V)))
+    {V Y A : SmallEtale B S hS X.1} (s : ToType ((structureRingSheaf B S hS X).obj.obj (op V)))
     (a : A ⟶ V) (l : Y ⟶ A)
     (h : (SheafOfModules.unit (structureRingSheaf B S hS X)).val.map a.op s ∈ N.obj (op A)) :
     (SheafOfModules.unit (structureRingSheaf B S hS X)).val.map (l ≫ a).op s ∈ N.obj (op Y) :=
@@ -489,17 +488,17 @@ factorisation, through a section over an affine chart, where the hypothesis appl
 of membership in the larger submodule then puts the section itself in it. -/
 theorem structureSubmodule_le_of_forall_isAffine (X : AlgebraicSpaces B S hS)
     (N₁ N₂ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (h : ∀ A : SmallEtale B S hS X.obj,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) →
+    (h : ∀ A : SmallEtale B S hS X.1,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
       N₁.obj (op A) ≤ N₂.obj (op A)) :
     N₁ ≤ N₂ := by
-  have : (AffineEtale.inclusion B S hS X.obj).IsCoverDense
-      (SmallEtale.topology B S hS X.obj) :=
-    (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.obj X.property).2.isCoverDense'
+  have : (AffineEtale.inclusion B S hS X.1).IsCoverDense
+      (SmallEtale.topology B S hS X.1) :=
+    (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.1 X.2).2.isCoverDense'
   intro W s hs
-  refine N₂.isSheaf s ((SmallEtale.topology B S hS X.obj).superset_covering ?_
-    ((AffineEtale.inclusion B S hS X.obj).is_cover_of_isCoverDense
-      (SmallEtale.topology B S hS X.obj) W.unop))
+  refine N₂.isSheaf s ((SmallEtale.topology B S hS X.1).superset_covering ?_
+    ((AffineEtale.inclusion B S hS X.1).is_cover_of_isCoverDense
+      (SmallEtale.topology B S hS X.1) W.unop))
   rintro Y f ⟨A, l, m, ⟨rfl⟩⟩
   exact unit_map_comp_mem_submodule B S hS X N₂ s m l (h _ A.property (N₁.map m.op hs))
 
@@ -508,8 +507,8 @@ Two sheaves of ideals of the structure sheaf of an algebraic space which agree o
 chart whose underlying scheme is affine are equal. -/
 theorem structureSubmodule_ext_of_forall_isAffine (X : AlgebraicSpaces B S hS)
     (N₁ N₂ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (h : ∀ A : SmallEtale B S hS X.obj,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) →
+    (h : ∀ A : SmallEtale B S hS X.1,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
       N₁.obj (op A) = N₂.obj (op A)) :
     N₁ = N₂ :=
   le_antisymm
@@ -523,10 +522,10 @@ closed subspace `Z` there *is* the defining ideal sheaf of `Z`.
 This is the step which lets the surjectivity half of Stacks 03MB be proved on affine charts
 alone: the ideal produced there automatically agrees with `𝓘_Z` on every chart. -/
 theorem definingIdealSheaf_eq_of_forall_isAffine (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.obj)
+    (Z : ClosedSubspaces B S hS X.1)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (h : ∀ A : SmallEtale B S hS X.obj,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) →
+    (h : ∀ A : SmallEtale B S hS X.1,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
       definingIdealAt B S hS X Z (op A) = I.obj (op A)) :
     definingIdealSheaf B S hS X Z = I :=
   structureSubmodule_ext_of_forall_isAffine B S hS X _ I h
@@ -540,10 +539,10 @@ This is the surjectivity half of the correspondence of Stacks 03MB — the hypot
 proof of either. -/
 theorem exists_definingIdealSheaf_eq_of_exists_forall_isAffine (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (h : ∃ Z : ClosedSubspaces B S hS X.obj, ∀ A : SmallEtale B S hS X.obj,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) →
+    (h : ∃ Z : ClosedSubspaces B S hS X.1, ∀ A : SmallEtale B S hS X.1,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
       definingIdealAt B S hS X Z (op A) = I.obj (op A)) :
-    ∃ Z : ClosedSubspaces B S hS X.obj, definingIdealSheaf B S hS X Z = I :=
+    ∃ Z : ClosedSubspaces B S hS X.1, definingIdealSheaf B S hS X Z = I :=
   h.imp fun Z hZ => definingIdealSheaf_eq_of_forall_isAffine B S hS X Z I hZ
 
 /-- **The inclusion-reversing injection of Stacks 03MB.** Sending a closed subspace of `X` to its
@@ -553,7 +552,7 @@ sheaf submodules of `𝒪_X`.
 That the image is exactly the *quasi-coherent* ideal sheaves is part of
 `AlgebraicGeometry.Space.closedImmersion_quasicoherentIdeal_correspondence`. -/
 noncomputable def definingIdealOrderEmbedding (X : AlgebraicSpaces B S hS) :
-    ClosedSubspaces B S hS X.obj ↪o
+    ClosedSubspaces B S hS X.1 ↪o
       ((SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)ᵒᵈ where
   toFun Z := OrderDual.toDual (definingIdealSheaf B S hS X Z)
   inj' := definingIdealSheaf_injective B S hS X
@@ -575,22 +574,22 @@ by arrows factoring through affine charts over it, by the dense-subsite property
 étale charts, Stacks 04JS.  An affine chart over `W ×_X Uc` lies over `Uc`, so the hypothesis
 applies to it. -/
 theorem structureSubmodule_le_of_forall_isAffine_hom (X : AlgebraicSpaces B S hS)
-    (Uc : SmallEtale B S hS X.obj) (hsurj : IsSurjective B S hS Uc.obj.hom)
+    (Uc : SmallEtale B S hS X.1) (hsurj : IsSurjective B S hS Uc.1.hom)
     (N₁ N₂ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (h : ∀ A : SmallEtale B S hS X.obj,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) →
+    (h : ∀ A : SmallEtale B S hS X.1,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
       (A ⟶ Uc) → N₁.obj (op A) ≤ N₂.obj (op A)) :
     N₁ ≤ N₂ := by
-  have : (AffineEtale.inclusion B S hS X.obj).IsCoverDense
-      (SmallEtale.topology B S hS X.obj) :=
-    (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.obj X.property).2.isCoverDense'
+  have : (AffineEtale.inclusion B S hS X.1).IsCoverDense
+      (SmallEtale.topology B S hS X.1) :=
+    (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.1 X.2).2.isCoverDense'
   intro W s hs
-  refine N₂.isSheaf s ((SmallEtale.topology B S hS X.obj).transitive
-    (SmallEtale.coversTop_of_isSurjective B S hS X.obj X.property Uc hsurj W.unop) _ ?_)
+  refine N₂.isSheaf s ((SmallEtale.topology B S hS X.1).transitive
+    (SmallEtale.coversTop_of_isSurjective B S hS X.1 X.2 Uc hsurj W.unop) _ ?_)
   rintro Y f ⟨i, ⟨m⟩⟩
-  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
-    ((AffineEtale.inclusion B S hS X.obj).is_cover_of_isCoverDense
-      (SmallEtale.topology B S hS X.obj) Y)
+  refine (SmallEtale.topology B S hS X.1).superset_covering ?_
+    ((AffineEtale.inclusion B S hS X.1).is_cover_of_isCoverDense
+      (SmallEtale.topology B S hS X.1) Y)
   rintro Z g ⟨A, l, k, ⟨rfl⟩⟩
   change _ ∈ N₂.obj (op Z)
   rw [Category.assoc]
@@ -600,10 +599,10 @@ theorem structureSubmodule_le_of_forall_isAffine_hom (X : AlgebraicSpaces B S hS
 /-- **A sheaf of ideals of `𝒪_X` is determined by its sections over the affine charts lying over
 a fixed surjective chart.** -/
 theorem structureSubmodule_ext_of_forall_isAffine_hom (X : AlgebraicSpaces B S hS)
-    (Uc : SmallEtale B S hS X.obj) (hsurj : IsSurjective B S hS Uc.obj.hom)
+    (Uc : SmallEtale B S hS X.1) (hsurj : IsSurjective B S hS Uc.1.hom)
     (N₁ N₂ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (h : ∀ A : SmallEtale B S hS X.obj,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) →
+    (h : ∀ A : SmallEtale B S hS X.1,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
       (A ⟶ Uc) → N₁.obj (op A) = N₂.obj (op A)) :
     N₁ = N₂ :=
   le_antisymm
@@ -637,7 +636,7 @@ theorem subschemePoints_pullback {U A : BigFppfOver B S hS} (g : A ⟶ U)
 
 section Chart
 
-variable (X : AlgebraicSpaces B S hS) {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.obj}
+variable (X : AlgebraicSpaces B S hS) {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X.1}
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) φ)
@@ -684,7 +683,7 @@ theorem isClosedSubspace_invariantSubspace_subschemeι
     IsClosedSubspace B S hS (invariantSubspace B S hS φ (Subobject.mk J.subschemeι)) := by
   have hci := isClosedImmersion_mk_subschemeι_arrow J
   exact isAlgebraicSpace_and_presheaf_invariantSubspace B S hS hs he
-    (isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion B S hS) X.property _
+    (isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion B S hS) X.2 _
     inferInstance hci hinv
 
 include hs he in
@@ -702,42 +701,42 @@ theorem definingIdealAt_invariantSubspace_subschemeι
     (hinv : IsInvariantSubscheme B S hS hs (Subobject.mk J.subschemeι))
     (hZ : IsClosedSubspace B S hS
       (invariantSubspace B S hS φ (Subobject.mk J.subschemeι)))
-    (A : SmallEtale B S hS X.obj)
-    (m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj)) :
+    (A : SmallEtale B S hS X.1)
+    (m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.1)) :
     definingIdealAt B S hS X
         ⟨invariantSubspace B S hS φ (Subobject.mk J.subschemeι), hZ⟩ (op A) =
       RingHom.ker ((J.comap ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS X.obj).map m))).subschemeι.appTop).hom := by
-  have hw : yoneda.map ((SmallEtale.toOver B S hS X.obj).map m) ≫ φ = A.obj.hom :=
-    CostructuredArrow.w m.hom
+        ((SmallEtale.toOver B S hS X.1).map m))).subschemeι.appTop).hom := by
+  have hw : yoneda.map ((SmallEtale.toOver B S hS X.1).map m) ≫ φ = A.1.hom :=
+    CostructuredArrow.w m.1
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom)) :=
-    hZ.2.property A.obj.hom _ _ (hZ.2.rep.isPullback A.obj.hom)
-  have hmono : Mono ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom)) :=
+      ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom)) :=
+    hZ.2.property A.1.hom _ _ (hZ.2.rep.isPullback A.1.hom)
+  have hmono : Mono ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom)) :=
     inferInstance
   have hpres : (Subobject.underlyingIso ((BigFppfOver.toScheme B S hS).map
-        (hZ.2.rep.snd A.obj.hom))).symm.hom ≫
-      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom))).arrow =
-      (BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom) :=
+        (hZ.2.rep.snd A.1.hom))).symm.hom ≫
+      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))).arrow =
+      (BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom) :=
     Subobject.underlyingIso_arrow _
   have himmp : _root_.AlgebraicGeometry.IsImmersion
-      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom))).arrow := by
+      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))).arrow := by
     rw [← Subobject.underlyingIso_hom_comp_eq_mk
-      ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom))]
+      ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))]
     infer_instance
   have hsp : subschemePoints B S hS
-      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom))) =
+      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))) =
       subschemePoints B S hS ((Subobject.pullback ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS X.obj).map m))).obj (Subobject.mk J.subschemeι)) := by
+        ((SmallEtale.toOver B S hS X.1).map m))).obj (Subobject.mk J.subschemeι)) := by
     rw [subschemePoints_eq_range B S hS _ _ hpres,
-      range_yoneda_snd_eq_preimage B S hS A.obj.hom hZ.2.rep, ← hw,
+      range_yoneda_snd_eq_preimage B S hS A.1.hom hZ.2.rep, ← hw,
       Subfunctor.preimage_comp, preimage_invariantSubspace B S hS hs _ hinv,
       subschemePoints_pullback]
   have hqci := isClosedImmersion_mk_subschemeι_arrow (J.comap ((BigFppfOver.toScheme B S hS).map
-    ((SmallEtale.toOver B S hS X.obj).map m)))
-  have hobj : Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom)) =
+    ((SmallEtale.toOver B S hS X.1).map m)))
+  have hobj : Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom)) =
       Subobject.mk (J.comap ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS X.obj).map m))).subschemeι := by
+        ((SmallEtale.toOver B S hS X.1).map m))).subschemeι := by
     rw [← Scheme.IdealSheafData.pullback_subobject_mk_subschemeι]
     refine subschemePoints_injective B S hS himmp ?_ hsp
     rw [Scheme.IdealSheafData.pullback_subobject_mk_subschemeι]
@@ -760,17 +759,17 @@ What it does **not** do is construct `J` from `I`; see the module documentation.
 theorem exists_definingIdealSheaf_eq_of_isInvariantSubscheme
     (hinv : IsInvariantSubscheme B S hS hs (Subobject.mk J.subschemeι))
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (hmatch : ∀ (A : SmallEtale B S hS X.obj),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) →
-      ∀ m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj),
+    (hmatch : ∀ (A : SmallEtale B S hS X.1),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
+      ∀ m : A ⟶ (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.1),
       RingHom.ker ((J.comap ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS X.obj).map m))).subschemeι.appTop).hom = I.obj (op A)) :
-    ∃ Z : ClosedSubspaces B S hS X.obj, definingIdealSheaf B S hS X Z = I := by
+        ((SmallEtale.toOver B S hS X.1).map m))).subschemeι.appTop).hom = I.obj (op A)) :
+    ∃ Z : ClosedSubspaces B S hS X.1, definingIdealSheaf B S hS X Z = I := by
   have hZ := isClosedSubspace_invariantSubspace_subschemeι B S hS X hs he J hinv
   refine ⟨⟨invariantSubspace B S hS φ (Subobject.mk J.subschemeι), hZ⟩, ?_⟩
   refine structureSubmodule_ext_of_forall_isAffine_hom B S hS X
-    (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.obj)
-    ((presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U φ).1 hs) _ I
+    (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.1)
+    ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U φ).1 hs) _ I
     fun A hA m => ?_
   exact (definingIdealAt_invariantSubspace_subschemeι B S hS X hs he J hinv hZ A m).trans
     (hmatch A hA m)

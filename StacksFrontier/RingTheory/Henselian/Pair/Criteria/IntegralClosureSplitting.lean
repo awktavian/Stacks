@@ -48,6 +48,10 @@ open Polynomial
 
 universe u v w x
 
+-- The product decompositions below elaborate long chains of quotient and localization
+-- instances, so this file needs more recursion depth than the default.
+set_option maxRecDepth 4096
+
 section
 
 private lemma pow_mul_pow_eq_of_pow_succ_eq_pow
@@ -575,14 +579,14 @@ private theorem quasiFiniteAt_comap_fst_of_finite_component
       simp only [Set.mem_singleton_iff, Set.mem_preimage]
       constructor
       · intro hy
-        rw [show y.val = Q from congrArg Subtype.val hy]
+        rw [show y.1 = Q from congrArg Subtype.val hy]
         exact hqb
       · intro hby
-        have hp' : y.val.asIdeal.under A = p := by
-          have heq := congrArg PrimeSpectrum.asIdeal y.property
+        have hp' : y.1.asIdeal.under A = p := by
+          have heq := congrArg PrimeSpectrum.asIdeal y.2
           exact heq.trans hqp
-        have : y.val.asIdeal.LiesOver p := ⟨hp'.symm⟩
-        have hqeq : y.val.asIdeal = q := hunique y.val.asIdeal ‹_› (by simpa using hby)
+        have : y.1.asIdeal.LiesOver p := ⟨hp'.symm⟩
+        have hqeq : y.1.asIdeal = q := hunique y.1.asIdeal ‹_› (by simpa using hby)
         exact Subtype.ext (PrimeSpectrum.ext hqeq)
     rw [hset]
     exact (PrimeSpectrum.basicOpen b).isOpen.preimage continuous_subtype_val

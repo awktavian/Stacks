@@ -274,8 +274,7 @@ private theorem firstChernShiftSeq_eq_of_iso {a : ℕ} (K : Fin a → X.Modules)
     (hfacK : ∀ j, InvertibleChernCapDescends C p (K j)) (i : Fin a) (k : Fin (r + s))
     (e : M k ≅ K i) :
     firstChernShiftSeq C p n M hfacM k = firstChernShiftSeq C p n K hfacK i := by
-  rw [firstChernShiftSeq_of_lt C p n M hfacM k k.isLt,
-      firstChernShiftSeq_of_lt C p n K hfacK i i.isLt]
+  rw [firstChernShiftSeq_of_lt C p n M hfacM k k.2, firstChernShiftSeq_of_lt C p n K hfacK i i.2]
   exact firstChernShift_congr C p n _ _ e (hfacM _) (hfacK _)
 
 /-- The first `r` shift operators of the filtration of `ℰ` are those of the filtration of

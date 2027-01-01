@@ -119,7 +119,7 @@ public theorem map_integralModel_val (g : G) :
 public theorem map_modelRestrictScalarsRep_val (g : G) :
     (PadicInt.Coe.ringHom (p := ℓ)).mapMatrix (modelRestrictScalarsRep b σ hσ g).val =
       modelConjMatrix b σ hσ * (restrictScalarsRep b σ g).val * modelConjMatrixInv b σ hσ := by
-  change (modelRestrictScalarsRep b σ hσ g).val.map (algebraMap ℤ_[ℓ] ℚ_[ℓ]) = _
+  show (modelRestrictScalarsRep b σ hσ g).val.map (algebraMap ℤ_[ℓ] ℚ_[ℓ]) = _
   rw [modelConjMatrix_mul_rep, Matrix.mul_assoc, modelConjMatrix_mul_inv, Matrix.mul_one]
 
 /-- **`ℓᵏ T P` intertwines the integral model with the model over `O_E`.** -/
@@ -212,7 +212,7 @@ public theorem latticeChangeMatrix_mul_conjIntegralLift
   have hs : (PadicInt.Coe.ringHom (p := ℓ)).mapMatrix
       (coefficientScalarRingHom (padicIntegerRingBasisOf b) m c') =
       restrictScalarsMatrix (padicIntegerRingBasisRatOf b) (Matrix.scalar (Fin m) (c : E)) := by
-    change (coefficientMatrixRingHom (padicIntegerRingBasisOf b) m (Matrix.scalar (Fin m) c')).map
+    show (coefficientMatrixRingHom (padicIntegerRingBasisOf b) m (Matrix.scalar (Fin m) c')).map
       (algebraMap ℤ_[ℓ] ℚ_[ℓ]) = _
     rw [← restrictScalarsMatrix_map_padicIntegerRing, hc]
     congr 1
@@ -237,30 +237,30 @@ attribute [local instance] padicIntAlgebraOfRat
 
 local notation "𝒪" => integralClosure ℤ_[ℓ] E
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.obj]
+  [IsNoetherian X.1]
 
 local notation "e₀" => canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x
 
-omit [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+omit [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- Morphisms of the sheaves of representations along equal intertwiners agree. -/
 theorem representationLAdicSheafMap_congr' {r r' : ℕ}
-    {ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]} (hρ : Continuous ρ)
-    {ρ' : EtaleFundamentalGroup X.obj x →* GL (Fin r') ℤ_[ℓ]} (hρ' : Continuous ρ')
+    {ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]} (hρ : Continuous ρ)
+    {ρ' : EtaleFundamentalGroup X.1 x →* GL (Fin r') ℤ_[ℓ]} (hρ' : Continuous ρ')
     {A A' : Matrix (Fin r') (Fin r) ℤ_[ℓ]} (h : A = A')
     (hA : ∀ g, A * (ρ g).val = (ρ' g).val * A) (hA' : ∀ g, A' * (ρ g).val = (ρ' g).val * A') :
     representationLAdicSheafMap B X x e₀ hρ hρ' A hA =
@@ -269,9 +269,10 @@ theorem representationLAdicSheafMap_congr' {r r' : ℕ}
   rfl
 
 variable {d : ℕ} (b : Basis (Fin d) ℚ_[ℓ] E) {m : ℕ}
-  (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) E)
+  (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) E)
   (hσ : Continuous (restrictScalarsRep b σ))
-  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
@@ -280,7 +281,7 @@ variable {d : ℕ} (b : Basis (Fin d) ℚ_[ℓ] E) {m : ℕ}
 public theorem trace_rationalIntegralRingHom_restrictScalarsRep_eq_model
     (c : conjIntegralSubring (representationSheafConj B X x (restrictScalarsRep b σ) hσ)
       (restrictScalarsScalarAlgHom b m)) (c' : 𝒪) (hc : (c : E) = (c' : E)) (i : ℤ) (N : ℕ) :
-    haveI := compactSpace_etaleFundamentalGroup X.obj x
+    haveI := compactSpace_etaleFundamentalGroup X.1 x
     LinearMap.trace ℚ_[ℓ] _
         ((restrictScalarsRepCoefficientSheaf B X x b σ hσ).rationalIntegralRingHom f j kbar i c ∘ₗ
           (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p q hcard
@@ -295,7 +296,7 @@ public theorem trace_rationalIntegralRingHom_restrictScalarsRep_eq_model
           (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p q hcard
             (representationLAdicSheaf B X x e₀ (modelRestrictScalarsRep b σ hσ)
               (continuous_modelRestrictScalarsRep b σ hσ)) i).hom ^ N) := by
-  have := compactSpace_etaleFundamentalGroup X.obj x
+  have := compactSpace_etaleFundamentalGroup X.1 x
   have h1 := continuous_integralModel (restrictScalarsRep b σ) hσ
   have h2 := continuous_modelRestrictScalarsRep b σ hσ
   have hm1 := representationLAdicSheafMap_mul B X x e₀ h1 h2 h1 (latticeChangeMatrix b σ hσ)

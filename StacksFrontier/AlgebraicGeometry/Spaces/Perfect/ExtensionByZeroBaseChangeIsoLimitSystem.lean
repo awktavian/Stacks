@@ -90,8 +90,6 @@ of a projection (`baseChangeProjection_comp_toStage`).
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -101,6 +99,7 @@ namespace AlgebraicGeometry.Space
 universe w v u
 
 attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -115,7 +114,7 @@ theorem factorHom_canonicalPullbackData {X Y Z : AlgebraicSpaces B S hS} {f : X 
     PullbackData.factorHom (canonicalPullbackData B S hS) h (X := K) (Y := L) φ =
       (DerivedPullbackComposition.canonical B S hS).factorHom f g k h K L φ := by
   subst h
-  change Functor.conjHom ((canonicalPullbackData B S hS).triangle (f := f) (g := g) rfl) φ = _
+  show Functor.conjHom ((canonicalPullbackData B S hS).triangle (f := f) (g := g) rfl) φ = _
   rw [PullbackData.triangle_rfl]
   rfl
 
@@ -157,16 +156,6 @@ private theorem bijective_localizationHom_of_isPullback {T T' U Z : AlgebraicSpa
   (DerivedPullbackComposition.canonical B S hS).bijective_localizationHom u' t t' u hu hu' sq.w
     A K
 
-/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
-this shortcut). -/
-local instance hasPullbacks_presheaf_ExtensionByZeroBaseChangeIsoLimitSystem :
-    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_ExtensionByZeroBaseChangeIsoLimitSystem
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 namespace DescentSituation
 
 variable {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type v} [Preorder I] [IsDirected I (· ≤ ·)]
@@ -177,7 +166,7 @@ variable {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type v} [Preorder I] [IsDirect
 /-- **A stage of the base change of Situation 09RH along `u` is the fibre product
 `U_i = X_i ×_{X₀} U`**, as a cartesian square. -/
 theorem isPullback_baseChangeStage (u : U ⟶ D.stage D.base) (i : D.Stages) :
-    IsPullback (baseChangeToStage u i) (baseChangeToBase u i) (D.transition i.property) u :=
+    IsPullback (baseChangeToStage u i) (baseChangeToBase u i) (D.transition i.2) u :=
   IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) (IsPullback.of_hasPullback _ _)
 
 /-- **The vertex of the base change of Situation 09RH along `u` is the fibre product
@@ -191,7 +180,7 @@ theorem isPullback_baseChangeLimit (u : U ⟶ D.stage D.base) :
 theorem isEtale_baseChangeToStage {u : U ⟶ D.stage D.base} (hu : IsEtale B S hS u.hom)
     (i : D.Stages) : IsEtale B S hS (baseChangeToStage u i).hom :=
   isEtale_of_isPullback B S hS (baseChangeToBase u i) (baseChangeToStage u i) u
-    (D.transition i.property) (isPullback_baseChangeStage u i).flip hu
+    (D.transition i.2) (isPullback_baseChangeStage u i).flip hu
 
 /-- **The projection `X ×_{X₀} U ⟶ X` is étale**, being a base change of the étale `u`. -/
 theorem isEtale_baseChangeToLimitSpace {u : U ⟶ D.stage D.base} (hu : IsEtale B S hS u.hom) :
@@ -210,7 +199,7 @@ variable (u : U ⟶ D.stage D.base) (hu : IsEtale B S hS u.hom) (A : derivedModu
 `Hom_{D(𝒪_{U_i})}(Lf_i'^*A, Lf_i'^*(Lu^*K₀))`. -/
 abbrev stageLocalizationHom (i : D.Stages) :=
   (DerivedPullbackComposition.canonical B S hS).localizationHom (baseChangeToStage u i)
-    (D.transition i.property) (baseChangeToBase u i) u hu (isPullback_baseChangeStage u i).w A K₀
+    (D.transition i.2) (baseChangeToBase u i) u hu (isPullback_baseChangeStage u i).w A K₀
 
 /-- **The localization map at the vertex of the base change of Situation 09RH along `u`.** -/
 abbrev limitLocalizationHom :=
@@ -252,11 +241,10 @@ theorem stageLocalizationHom_trans {i j : D.Stages} (h : i ≤ j)
       ((smallEtaleDerivedModulePullback B S hS u).obj K₀) i j h
       (stageLocalizationHom u hu A K₀ i χ)]
   exact (DerivedPullbackComposition.canonical B S hS).localizationHom_factorHom
-    (baseChangeToStage u i) (baseChangeToStage u j) (D.transition i.property) (D.transition
-        j.property)
+    (baseChangeToStage u i) (baseChangeToStage u j) (D.transition i.2) (D.transition j.2)
     (baseChangeToBase u i) (baseChangeToBase u j) u hu (isPullback_baseChangeStage u i).w
-    (isPullback_baseChangeStage u j).w (D.transition (show i.val ≤ j.val from h))
-    (baseChangeTransition u h) (D.transition_comp i.property h j.property)
+    (isPullback_baseChangeStage u j).w (D.transition (show i.1 ≤ j.1 from h))
+    (baseChangeTransition u h) (D.transition_comp i.2 h j.2)
     (baseChangeTransition_comp_toBase u h) (baseChangeTransition_comp_toStage u h) A K₀ χ
 
 /-- **The localization maps are compatible with the maps to the vertex of the two systems.** -/
@@ -275,10 +263,10 @@ theorem limitLocalizationHom_projHom (i : D.Stages)
       ((smallEtaleDerivedModulePullback B S hS u).obj K₀) i
       (stageLocalizationHom u hu A K₀ i χ)]
   exact (DerivedPullbackComposition.canonical B S hS).localizationHom_factorHom
-    (baseChangeToStage u i) (baseChangeToLimitSpace (D := D) u) (D.transition i.property)
+    (baseChangeToStage u i) (baseChangeToLimitSpace (D := D) u) (D.transition i.2)
     (D.projection D.base) (baseChangeToBase u i) (baseChangeLimitToBase (D := D) u) u hu
-    (isPullback_baseChangeStage u i).w (isPullback_baseChangeLimit u).w (D.projection i.val)
-    (baseChangeProjection u i) (D.projection_comp_transition i.property)
+    (isPullback_baseChangeStage u i).w (isPullback_baseChangeLimit u).w (D.projection i.1)
+    (baseChangeProjection u i) (D.projection_comp_transition i.2)
     (baseChangeProjection_comp_toBase u i) (baseChangeProjection_comp_toStage u i) A K₀ χ
 
 /-! ### The reduction -/

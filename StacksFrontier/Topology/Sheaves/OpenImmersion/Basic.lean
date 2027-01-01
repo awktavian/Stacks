@@ -66,7 +66,7 @@ on `U`, because open covers of an open `V ⊆ U` are open covers in `X`. This is
 restriction `G|_U` of the tag, packaged as an object of `U.Sheaf (Type u)`. -/
 @[ega "0 3.1.5", sga "4 III 1.9.2", sga "4 III 5.3" "Clause 2, special case"]
 noncomputable def restrictSheaf (G : X.Sheaf (Type u)) : U.Sheaf (Type u) :=
-  ⟨hj.functor.op ⋙ G.obj, Presheaf.isSheaf_of_isOpenEmbedding hj G.property⟩
+  ⟨hj.functor.op ⋙ G.obj, Presheaf.isSheaf_of_isOpenEmbedding hj G.2⟩
 
 /-- **Stacks 00A0 (1).** For a presheaf of sets `G` on `X`, the presheaf pullback
 `j_p G` (the colimit-based left adjoint of `j_*`) is canonically isomorphic to

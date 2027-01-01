@@ -26,6 +26,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
@@ -35,8 +36,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 `0 → ℱ₁ → ℱ₂ → ℱ₃ → 0` of `𝒪_Y`-modules, for `𝒢^•` as in Stacks 08JR. -/
 def tensorPullbackSingleDelta (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (hG : FlatProperSupportComplex B S hS f hf G) (T : ShortComplex
-        (Modules.{u, u} B S hS Y.obj Y.property))
+    (hG : FlatProperSupportComplex B S hS f hf G) (T : ShortComplex (Modules.{u, u} B S hS Y.1 Y.2))
     (hT : T.ShortExact) :=
   DerivedCategory.triangleOfSESδ (S := (ShortComplex.mk ((HomologicalComplex.single
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (ComplexShape.up ℤ) 0).map T.f)

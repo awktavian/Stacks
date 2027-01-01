@@ -27,19 +27,18 @@ attribute [local instance] Stacks.EtaleCohomology.moduleCatHasColimitsOfSizeSmal
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar))
 
-omit [Smooth f] [IsAlgClosed kbar] in
 /-- **`Γ(X_k̄, ℱ_ρ|_{X_k̄}) ≅ M` is natural in `ρ`**, in the pullback form: for a morphism
 `φ : ρ ⟶ ρ'` of representations trivial on `π₁(X_k̄)`, it carries `Γ(X_k̄, pr^{-1} ℱ_φ)` to the
 underlying linear map of `φ`. -/
 theorem geometricGlobalSectionsTrivialEquivPullback_naturality
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))}
     (φ : ρ ⟶ ρ')
@@ -67,12 +66,11 @@ theorem geometricGlobalSectionsTrivialEquivPullback_naturality
       φ.hom.hom.hom.hom.hom (geometricGlobalSectionsTrivialEquivPullback B X f kbar Λ y ρ hρ z) :=
   geometricGlobalSectionsTrivialEquiv_naturality B X f kbar Λ y φ hρ hρ' z
 
-omit [Smooth f] [IsAlgClosed kbar] in
 /-- `AlgebraicGeometry.geometricGlobalSectionsTrivialEquivPullback_naturality` as an equation of
 linear maps. -/
 theorem geometricGlobalSectionsTrivialEquivPullback_comp_naturality
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))}
     (φ : ρ ⟶ ρ')

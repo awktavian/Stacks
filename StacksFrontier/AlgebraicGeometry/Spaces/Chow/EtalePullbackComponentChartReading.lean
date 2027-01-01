@@ -165,11 +165,10 @@ theorem mem_irreducibleComponents_of_maximal_subset_preimage
   obtain ⟨⟨⟨C', hC'⟩, hcC'⟩, hmap⟩ :=
     surjective_componentOfChartComponent B S hS hX hdec W c ⟨⟨T, hT⟩, hCsub hcC⟩
   have hgen : closure ({chartSchemeToPoints B S hS X W
-                          (genericPoints.ofComponent
-                            (⟨C', hC'⟩ : irreducibleComponents (chartScheme W))).val} :
+        (genericPoints.ofComponent (⟨C', hC'⟩ : irreducibleComponents (chartScheme W))).1} :
       Set (points B S hS X)) = T := by
     rw [← coe_componentOfChartComponent B S hS hX hdec W c ⟨⟨C', hC'⟩, hcC'⟩]
-    exact congrArg (fun V => (V.val.val : Set (points B S hS X))) hmap
+    exact congrArg (fun V => (V.1.1 : Set (points B S hS X))) hmap
   have hC'sub : C' ⊆ chartSchemeToPoints B S hS X W ⁻¹' T := fun x hx => by
     rw [Set.mem_preimage, ← hgen]
     exact (((genericPoints.isGenericPoint_ofComponent
@@ -263,21 +262,21 @@ nonzerodivisor — `AlgebraicGeometry.Scheme.Hom.nonZeroDivisors_le_comap_appTop
 theorem nonZeroDivisors_le_comap_chartGlobalSectionsRestrict
     (Y : Subfunctor X) (hY : IsClosedSubspace B S hS Y)
     (hYcomp : subspacePointSet B S hS X Y ∈ irreducibleComponents (points B S hS X))
-    (W : SmallEtale B S hS X) [IsAffine W.obj.left.left.obj]
-    [IsAffine (closedSubspaceBaseChangeChart B S hS hX Y hY W).obj.left.left.obj]
-    [IsReduced (closedSubspaceBaseChangeChart B S hS hX Y hY W).obj.left.left.obj] :
-    nonZeroDivisors Γ(((SmallEtale.toOver B S hS X).obj W).left.obj, ⊤) ≤
+    (W : SmallEtale B S hS X) [IsAffine W.obj.left.left.1]
+    [IsAffine (closedSubspaceBaseChangeChart B S hS hX Y hY W).obj.left.left.1]
+    [IsReduced (closedSubspaceBaseChangeChart B S hS hX Y hY W).obj.left.left.1] :
+    nonZeroDivisors Γ(((SmallEtale.toOver B S hS X).obj W).left.1, ⊤) ≤
       (nonZeroDivisors Γ(((SmallEtale.toOver B S hS Y.toFunctor).obj
-          (closedSubspaceBaseChangeChart B S hS hX Y hY W)).left.obj, ⊤)).comap
+          (closedSubspaceBaseChangeChart B S hS hX Y hY W)).left.1, ⊤)).comap
         (chartGlobalSectionsRestrict B S hS
           (closedSubspaceBaseChangeChartDiagram B S hS hX Y hY W).g) := by
-  have : IsAffine (chartScheme W) := inferInstanceAs (IsAffine W.obj.left.left.obj)
+  have : IsAffine (chartScheme W) := inferInstanceAs (IsAffine W.obj.left.left.1)
   have : IsAffine (chartScheme (closedSubspaceBaseChangeChart B S hS hX Y hY W)) :=
     inferInstanceAs
-      (IsAffine (closedSubspaceBaseChangeChart B S hS hX Y hY W).obj.left.left.obj)
+      (IsAffine (closedSubspaceBaseChangeChart B S hS hX Y hY W).obj.left.left.1)
   have : IsReduced (chartScheme (closedSubspaceBaseChangeChart B S hS hX Y hY W)) :=
     inferInstanceAs
-      (IsReduced (closedSubspaceBaseChangeChart B S hS hX Y hY W).obj.left.left.obj)
+      (IsReduced (closedSubspaceBaseChangeChart B S hS hX Y hY W).obj.left.left.1)
   exact Scheme.Hom.nonZeroDivisors_le_comap_appTop
     (closedSubspaceBaseChangeChartProj B S hS hX Y hY W)
     (mapsTo_genericPoints_closedSubspaceBaseChangeChartProj B S hS hX hdec Y hY hYcomp W)
@@ -317,12 +316,12 @@ carries nonzerodivisors to nonzerodivisors, which is
 theorem rationalFunctionsToTotalFractionRing_rationalFunctionMap_componentChart
     (hgen : pointsMap B S hS X'.toFunctor (X'.ι ≫ f)
         (genericPoint B S hS hX'alg hintX') = genericPoint B S hS hY hintY)
-    (W : SmallEtale B S hS X) [IsAffine W.obj.left.left.obj] [IsReduced W.obj.left.left.obj]
-    [IsLocallyNoetherian W.obj.left.left.obj]
-    [IsAffine (closedSubspaceBaseChangeChart B S hS hX X' hX'cl W).obj.left.left.obj]
-    [IsReduced (closedSubspaceBaseChangeChart B S hS hX X' hX'cl W).obj.left.left.obj]
+    (W : SmallEtale B S hS X) [IsAffine W.obj.left.left.1] [IsReduced W.obj.left.left.1]
+    [IsLocallyNoetherian W.obj.left.left.1]
+    [IsAffine (closedSubspaceBaseChangeChart B S hS hX X' hX'cl W).obj.left.left.1]
+    [IsReduced (closedSubspaceBaseChangeChart B S hS hX X' hX'cl W).obj.left.left.1]
     [IsLocallyNoetherian
-      (closedSubspaceBaseChangeChart B S hS hX X' hX'cl W).obj.left.left.obj]
+      (closedSubspaceBaseChangeChart B S hS hX X' hX'cl W).obj.left.left.1]
     (g : rationalFunctions B S hS hY) :
     rationalFunctionsToTotalFractionRing B S hS hX'alg
         (closedSubspaceBaseChangeChart B S hS hX X' hX'cl W).obj.left
@@ -374,9 +373,9 @@ theorem pointsMap_genericPoint_eq_genericPoint_irreducibleComponentSubspace
     {f : X ⟶ Y} (hetale : IsEtale D.site D.base D.base_mem f)
     (hintY : IsIntegralSpace D.site D.base D.base_mem Y)
     (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1) :
-    pointsMap D.site D.base D.base_mem W.val.subspace.toFunctor (W.val.subspace.ι ≫ f)
+    pointsMap D.site D.base D.base_mem W.1.subspace.toFunctor (W.1.subspace.ι ≫ f)
         (genericPoint D.site D.base D.base_mem
-          (isGood_integralClosedSubspace D sX hX W.val).1 W.val.isIntegralSpace) =
+          (isGood_integralClosedSubspace D sX hX W.1).1 W.1.isIntegralSpace) =
       genericPoint D.site D.base D.base_mem hY.1 hintY := by
   have hQS : QuasiSober (points D.site D.base D.base_mem Y) := quasiSober_points_of_isGood D sY hY
   have hT0 : T0Space (points D.site D.base D.base_mem Y) :=
@@ -386,20 +385,20 @@ theorem pointsMap_genericPoint_eq_genericPoint_irreducibleComponentSubspace
   have hcomp := GeneralizingMap.mem_irreducibleComponents_closure_singleton
     (FlatPreimage.generalizingMap_pointsMap_of_isFlat D.site D.base D.base_mem hX.1 hY.1
       (D.isDecentSpace_of_isGood sY hY) (isFlat_of_isEtale D.site D.base D.base_mem hetale))
-    (continuous_pointsMap D.site D.base D.base_mem f) W.property.2.2
-    (W.val.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX.1)
+    (continuous_pointsMap D.site D.base D.base_mem f) W.2.2.2
+    (W.1.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX.1)
   have huniv : IsGenericPoint (pointsMap D.site D.base D.base_mem X f
-        (W.val.ambientGenericPoint D.site D.base D.base_mem))
+        (W.1.ambientGenericPoint D.site D.base D.base_mem))
       (Set.univ : Set (points D.site D.base D.base_mem Y)) :=
     Set.eq_univ_of_univ_subset
       (hcomp.2 (IrreducibleSpace.isIrreducible_univ _) (Set.subset_univ _))
-  rw [show pointsMap D.site D.base D.base_mem W.val.subspace.toFunctor (W.val.subspace.ι ≫ f)
+  rw [show pointsMap D.site D.base D.base_mem W.1.subspace.toFunctor (W.1.subspace.ι ≫ f)
         (genericPoint D.site D.base D.base_mem
-          (isGood_integralClosedSubspace D sX hX W.val).1 W.val.isIntegralSpace) =
+          (isGood_integralClosedSubspace D sX hX W.1).1 W.1.isIntegralSpace) =
       pointsMap D.site D.base D.base_mem X f
-        (W.val.ambientGenericPoint D.site D.base D.base_mem) from
-    congrFun (pointsMap_comp D.site D.base D.base_mem W.val.subspace.toFunctor
-      W.val.subspace.ι f) _]
+        (W.1.ambientGenericPoint D.site D.base D.base_mem) from
+    congrFun (pointsMap_comp D.site D.base D.base_mem W.1.subspace.toFunctor
+      W.1.subspace.ι f) _]
   exact huniv.eq (isGenericPoint_genericPoint D.site D.base D.base_mem hY.1 hintY)
 
 end AlgebraicGeometry.Space

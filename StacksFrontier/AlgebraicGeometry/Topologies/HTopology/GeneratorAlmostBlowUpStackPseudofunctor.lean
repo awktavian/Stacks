@@ -66,8 +66,8 @@ open CategoryTheory.Pseudofunctor CategoryTheory.Functor
 universe v₂ u₂ u
 
 -- Load-bearing, for the reasons set out in the implementation notes of
--- `StacksFrontier/CategoryTheory/Sites/Descent/CoGrothendieckStack.lean`: the underlying object of
--- a fibre element is spelled both through `Fiber.fiberInclusion` and as a `Subtype.val`.
+-- `StacksFrontier/CategoryTheory/Sites/Descent/CoGrothendieckStack.lean`: the underlying object of a
+-- fibre element is spelled both through `Fiber.fiberInclusion` and as a `Subtype.val`.
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.mk CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.IsFibered.fiberPullback
@@ -150,14 +150,14 @@ private theorem fiberPullback_map_comp_proj {A A' A'' : BigHOver B S hS} (u : A'
     (v : A'' ⟶ A') (N : (CoGrothendieck.forget F).Fiber A) {Y : (CoGrothendieck.forget F).Fiber A'}
     (c : Y ⟶ (fiberPullback (p := CoGrothendieck.forget F) u).obj N)
     {L : Fiber.fiberInclusion.obj Y ⟶ Fiber.fiberInclusion.obj N}
-    (hc : Fiber.fiberInclusion.map c ≫ IsPreFibered.pullbackMap N.property u = L) :
+    (hc : Fiber.fiberInclusion.map c ≫ IsPreFibered.pullbackMap N.2 u = L) :
     Fiber.fiberInclusion.map ((fiberPullback (p := CoGrothendieck.forget F) v).map c) ≫
         (cartComp (p := CoGrothendieck.forget F) u v).proj N =
-      IsPreFibered.pullbackMap Y.property v ≫ L := by
+      IsPreFibered.pullbackMap Y.2 v ≫ L := by
   subst hc
   change Fiber.fiberInclusion.map (fiberPullbackMap v c) ≫
-    IsPreFibered.pullbackMap ((fiberPullback (p := CoGrothendieck.forget F) u).obj N).property v ≫
-      IsPreFibered.pullbackMap N.property u = _
+    IsPreFibered.pullbackMap ((fiberPullback (p := CoGrothendieck.forget F) u).obj N).2 v ≫
+      IsPreFibered.pullbackMap N.2 u = _
   rw [← Category.assoc, fiberPullbackMap_comm (p := CoGrothendieck.forget F) v c, Category.assoc]
 
 /-- **The compatibility of the two structural isomorphisms, for abstract comparisons.**  The four
@@ -169,13 +169,13 @@ theorem squareIso_compat_of_fac (M : F.obj ⟨op X⟩)
       (fiberPullback (p := CoGrothendieck.forget F) z).obj
         ((CoGrothendieck.fiberFunctor F X).obj M))
     (hcz : Fiber.fiberInclusion.map cz.hom ≫
-        IsPreFibered.pullbackMap ((CoGrothendieck.fiberFunctor F X).obj M).property z =
+        IsPreFibered.pullbackMap ((CoGrothendieck.fiberFunctor F X).obj M).2 z =
       CoGrothendieck.cartesianLift M z)
     (cb : (CoGrothendieck.fiberFunctor F X').obj ((F.map b.op.toLoc).toFunctor.obj M) ≅
       (fiberPullback (p := CoGrothendieck.forget F) b).obj
         ((CoGrothendieck.fiberFunctor F X).obj M))
     (hcb : Fiber.fiberInclusion.map cb.hom ≫
-        IsPreFibered.pullbackMap ((CoGrothendieck.fiberFunctor F X).obj M).property b =
+        IsPreFibered.pullbackMap ((CoGrothendieck.fiberFunctor F X).obj M).2 b =
       CoGrothendieck.cartesianLift M b)
     (ce : (CoGrothendieck.fiberFunctor F E).obj
         ((F.map e.op.toLoc).toFunctor.obj ((F.map z.op.toLoc).toFunctor.obj M)) ≅
@@ -183,7 +183,7 @@ theorem squareIso_compat_of_fac (M : F.obj ⟨op X⟩)
         ((CoGrothendieck.fiberFunctor F Z).obj ((F.map z.op.toLoc).toFunctor.obj M)))
     (hce : Fiber.fiberInclusion.map ce.hom ≫
         IsPreFibered.pullbackMap
-          ((CoGrothendieck.fiberFunctor F Z).obj ((F.map z.op.toLoc).toFunctor.obj M)).property e =
+          ((CoGrothendieck.fiberFunctor F Z).obj ((F.map z.op.toLoc).toFunctor.obj M)).2 e =
       CoGrothendieck.cartesianLift ((F.map z.op.toLoc).toFunctor.obj M) e)
     (cd : (CoGrothendieck.fiberFunctor F E).obj
         ((F.map d.op.toLoc).toFunctor.obj ((F.map b.op.toLoc).toFunctor.obj M)) ≅
@@ -191,7 +191,7 @@ theorem squareIso_compat_of_fac (M : F.obj ⟨op X⟩)
         ((CoGrothendieck.fiberFunctor F X').obj ((F.map b.op.toLoc).toFunctor.obj M)))
     (hcd : Fiber.fiberInclusion.map cd.hom ≫
         IsPreFibered.pullbackMap
-          ((CoGrothendieck.fiberFunctor F X').obj ((F.map b.op.toLoc).toFunctor.obj M)).property d =
+          ((CoGrothendieck.fiberFunctor F X').obj ((F.map b.op.toLoc).toFunctor.obj M)).2 d =
       CoGrothendieck.cartesianLift ((F.map b.op.toLoc).toFunctor.obj M) d)
     (θ : (F.map e.op.toLoc).toFunctor.obj ((F.map z.op.toLoc).toFunctor.obj M) ⟶
       (F.map d.op.toLoc).toFunctor.obj ((F.map b.op.toLoc).toFunctor.obj M))

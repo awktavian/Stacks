@@ -74,7 +74,7 @@ hypothesised below.
 **spaces** the corresponding statement is
 `Stacks.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_braiding`, whence
 [Stacks, Tag 0FP5] in
-`StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.RelativeCupProductCommutativity`.
+`StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/RelativeCupProductCommutativity.lean`.
 That proof descends from a pair of K-flat complexes, where it is the braiding clause of a
 *monoidal lift of `f^*` to complexes*
 (`Stacks.Cohomology.DerivedPullbackTensor.pullbackTensorComplexIso_braiding`, resting on
@@ -150,7 +150,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 section Braided
 
-variable {X Y : RingedSite.{u, u, u}}
+variable {X Y : RingedTopos.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

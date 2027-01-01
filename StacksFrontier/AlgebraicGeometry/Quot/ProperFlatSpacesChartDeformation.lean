@@ -74,7 +74,7 @@ namespace Deformation.ToposThickening
 open AlgebraicGeometry RingedToposExtensionProblem
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
-variable {X : RingedSite.{v₁, w₁, u}} {B₁ B₂ : RingedSite.{u', v', u}}
+variable {X : RingedTopos.{w₁, v₁, u}} {B₁ B₂ : RingedTopos.{v', u', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [B₁.J.HasSheafCompose (forget RingCat.{u})]
   [B₂.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -115,7 +115,7 @@ theorem siteTransportInverseImageRingIso_hom_comp_map {F₁ F₁' : Sheaf B₁.J
   have n₂ := (siteTransportInverseImageIso K e f₂.toToposHom).inv.naturality m₂
   have n₁ := (siteTransportInverseImageIso K e f₁.toToposHom).hom.naturality m₁
   simp only [Functor.comp_map] at n₁ n₂
-  change ((siteTransportInverseImageIso K e f₁.toToposHom).hom.app F₁ ≫
+  show ((siteTransportInverseImageIso K e f₁.toToposHom).hom.app F₁ ≫
       (e.inverse.sheafPushforwardContinuous CommRingCat.{u} K X.J).map a.hom ≫
       (siteTransportInverseImageIso K e f₂.toToposHom).inv.app F₂) ≫
         (inverseImageCommRingFunctor (f₂.toToposHom.comp
@@ -135,7 +135,7 @@ theorem siteTransportInverseImageRingIso_hom_fSharpInverseImage
     (siteTransportInverseImageRingIso K e f₁ f₂ a).hom ≫
         (siteTransportHom K e f₂).fSharpInverseImage =
       (siteTransportHom K e f₁).fSharpInverseImage := by
-  change (siteTransportInverseImageIso K e f₁.toToposHom).hom.app B₁.O ≫
+  show (siteTransportInverseImageIso K e f₁.toToposHom).hom.app B₁.O ≫
       (e.inverse.sheafPushforwardContinuous CommRingCat.{u} K X.J).map a.hom ≫
       (siteTransportInverseImageIso K e f₂.toToposHom).inv.app B₂.O ≫
       (siteTransportHom K e f₂).fSharpInverseImage = _
@@ -189,7 +189,7 @@ noncomputable def modelInverseImageRingIsoOfCompIso :
       (inverseImageCommRingFunctor.{u, u, u, u, u, u + 1}
         (modelRingedToposHom g).toToposHom).obj (smallEtaleRingedTopos B S hS Y).O :=
   Deformation.ToposThickening.siteTransportInverseImageRingIso
-    (X := smallEtaleRingedTopos B S hS X) (smallEtaleModelTopology B S hS X.obj)
+    (X := smallEtaleRingedTopos B S hS X) (smallEtaleModelTopology B S hS X.1)
     (smallEtaleModelEquiv B S hS X)
     (smallEtaleRingedToposHom B S hS (g ≫ ρ.hom)) (smallEtaleRingedToposHom B S hS g)
     (inverseImageRingIsoOfCompIso g ρ)
@@ -200,7 +200,7 @@ theorem modelInverseImageRingIsoOfCompIso_hom_fSharpInverseImage :
     (modelInverseImageRingIsoOfCompIso g ρ).hom ≫ (modelRingedToposHom g).fSharpInverseImage =
       (modelRingedToposHom (g ≫ ρ.hom)).fSharpInverseImage :=
   Deformation.ToposThickening.siteTransportInverseImageRingIso_hom_fSharpInverseImage
-    (X := smallEtaleRingedTopos B S hS X) (smallEtaleModelTopology B S hS X.obj)
+    (X := smallEtaleRingedTopos B S hS X) (smallEtaleModelTopology B S hS X.1)
     (smallEtaleModelEquiv B S hS X) (smallEtaleRingedToposHom B S hS (g ≫ ρ.hom))
     (smallEtaleRingedToposHom B S hS g) (inverseImageRingIsoOfCompIso g ρ)
     (inverseImageRingIsoOfCompIso_hom_fSharpInverseImage g ρ)
@@ -268,9 +268,8 @@ theorem shortExact_map_modelTensorFunctor_chartBaseRingHom
   have : (modelTensorFunctor (chartBaseRingHom x hx)).IsLeftAdjoint := adj.isLeftAdjoint
   have := hSq.mono_f
   have := hSq.epi_g
-  have hcov : ∀ W, ∃ (I : Type u) (Vi : I → SmallModel.{u} (SmallEtale B S hS x.obj.obj.left.obj))
-      (g : ∀ i,
-          Vi i ⟶ W), Sieve.ofArrows Vi g ∈ smallEtaleModelTopology B S hS x.obj.obj.left.obj W ∧
+  have hcov : ∀ W, ∃ (I : Type u) (Vi : I → SmallModel.{u} (SmallEtale B S hS x.obj.obj.left.1))
+      (g : ∀ i, Vi i ⟶ W), Sieve.ofArrows Vi g ∈ smallEtaleModelTopology B S hS x.obj.obj.left.1 W ∧
         ∀ i, let := baseRingSectionAlgebra (chartBaseRingHom x hx) (Opposite.op (Vi i));
           Module.Flat A ((smallEtaleModelStructureSheaf B S hS x.obj.obj.left).obj.obj
             (Opposite.op (Vi i))) := by

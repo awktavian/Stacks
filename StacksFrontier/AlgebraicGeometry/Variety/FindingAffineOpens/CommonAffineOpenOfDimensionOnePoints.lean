@@ -100,7 +100,7 @@ private lemma subring_inclusion_isLocalHom_of_fractionRing_dimLE_one
       have hmul : (((u⁻¹ : Units O) : O) : K) * (b : K) = 1 := by
         rw [← hbK]
         exact congrArg Subtype.val (Units.inv_mul u)
-      change (a : K) * (↑(u⁻¹) : K) = z
+      show (a : K) * (↑(u⁻¹) : K) = z
       rw [eq_inv_of_mul_eq_one_left hmul, ← div_eq_mul_inv]
       exact hab
     let e : O ≃+* K := RingEquiv.ofBijective O.subtype
@@ -115,7 +115,7 @@ private lemma subring_inclusion_isLocalHom_of_fractionRing_dimLE_one
     IsLocalRing.eq_maximalIdeal hPmax
   refine ⟨fun a hfa => IsLocalRing.notMem_maximalIdeal.1 fun ha =>
     IsLocalRing.notMem_maximalIdeal.2 hfa ?_⟩
-  change a ∈ (IsLocalRing.maximalIdeal O).comap f
+  show a ∈ (IsLocalRing.maximalIdeal O).comap f
   rwa [hP]
 
 /-- A local ring has finitely many maximal ideals, namely exactly one. -/
@@ -142,7 +142,7 @@ private lemma isFractionRing_of_subring_le {K : Type*} [Field K] {A O : Subring 
   apply IsFractionRing.of_field
   intro z
   obtain ⟨a, b, hb, hab⟩ := IsFractionRing.div_surjective A z
-  exact ⟨⟨a.val, hAO a.property⟩, ⟨b.val, hAO b.property⟩, hab.symm⟩
+  exact ⟨⟨a.1, hAO a.2⟩, ⟨b.1, hAO b.2⟩, hab.symm⟩
 
 /-- A ring isomorphism is a local homomorphism. -/
 private lemma ringEquiv_toRingHom_isLocalHom {R S : Type*} [CommRing R] [CommRing S]
@@ -192,22 +192,22 @@ theorem exists_isAffineOpen_containing_of_stalk_krullDimLE_one
     have hrange : (Set.range x).Finite := Set.finite_range x
     let : Fintype (Set.range x) := hrange.fintype
     let : Finite J := Finite.of_injective
-      (fun y : J => (⟨y.val, y.property.1⟩ : Set.range x))
+      (fun y : J => (⟨y.1, y.2.1⟩ : Set.range x))
       fun _ _ hyz => Subtype.ext (congrArg (fun q : Set.range x => (q : X)) hyz)
-    let x' : J → X := fun y => y.val
+    let x' : J → X := fun y => y.1
     have hJne : Nonempty J := by
       obtain ⟨i, hi⟩ := not_forall.mp hgeneric
       exact ⟨⟨x i, ⟨⟨i, rfl⟩, hi⟩⟩⟩
     let K := X.functionField
     let B : J → Subring K := fun j => (algebraMap (X.presheaf.stalk (x' j)) K).range
     have hstalkN (j : J) : IsNoetherianRing (X.presheaf.stalk (x' j)) := by
-      obtain ⟨i, hi⟩ := j.property.1
-      change IsNoetherianRing (X.presheaf.stalk j.val)
+      obtain ⟨i, hi⟩ := j.2.1
+      show IsNoetherianRing (X.presheaf.stalk j.1)
       rw [← hi]
       exact h_noetherian i
     have hstalkDim (j : J) : Ring.KrullDimLE 1 (X.presheaf.stalk (x' j)) := by
-      obtain ⟨i, hi⟩ := j.property.1
-      change Ring.KrullDimLE 1 (X.presheaf.stalk j.val)
+      obtain ⟨i, hi⟩ := j.2.1
+      show Ring.KrullDimLE 1 (X.presheaf.stalk j.1)
       rw [← hi]
       exact h_dimension i
     have (j : J) : IsFractionRing (B j) K := isFractionRing_range_algebraMap
@@ -221,7 +221,7 @@ theorem exists_isAffineOpen_containing_of_stalk_krullDimLE_one
       calc
         ringKrullDim (B j) = ringKrullDim (X.presheaf.stalk (x' j)) :=
           (ringKrullDim_eq_of_ringEquiv (stalkRangeEquiv X (x' j))).symm
-        _ = 1 := stalk_ringKrullDim_eq_one_of_not_genericPoint X j.property.2 (hstalkDim j)
+        _ = 1 := stalk_ringKrullDim_eq_one_of_not_genericPoint X j.2.2 (hstalkDim j)
     have hsurj : ∀ j k : J, j ≠ k → Function.Surjective
         (Algebra.TensorProduct.lift (B := B k) (B j).subtype.toIntAlgHom
           (B k).subtype.toIntAlgHom (fun _ _ ↦ Commute.all _ _)) := by
@@ -250,15 +250,15 @@ theorem exists_isAffineOpen_containing_of_stalk_krullDimLE_one
         have : IsLocalHom ψ := RingHom.isLocalHom_comp _ _
         have hmap : (algebraMap V K).comp ψ = algebraMap (X.presheaf.stalk (x' m)) K := by
           ext a
-          change ((e ((Subring.inclusion hm) ((stalkRangeEquiv X (x' m)) a)) : V) : K) = _
+          show ((e ((Subring.inclusion hm) ((stalkRangeEquiv X (x' m)) a)) : V) : K) = _
           rw [heval]
-          change ((algebraMap (X.presheaf.stalk (x' m)) K).rangeRestrict a : K) = _
+          show ((algebraMap (X.presheaf.stalk (x' m)) K).rangeRestrict a : K) = _
           rfl
         refine ⟨Spec.map (CommRingCat.ofHom ψ) ≫ X.fromSpecStalk (x' m), ?_, ?_⟩
         · rw [← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp, hmap]
           exact Scheme.SpecMap_stalkSpecializes_fromSpecStalk
             ((genericPoint_spec X).specializes trivial)
-        · change X.fromSpecStalk (x' m)
+        · show X.fromSpecStalk (x' m)
             ((Spec.map (CommRingCat.ofHom ψ)) (IsLocalRing.closedPoint (CommRingCat.of V))) = _
           rw [Spec_closedPoint, Scheme.fromSpecStalk_closedPoint]
       obtain ⟨lj, hjgeneric, hjclosed⟩ := key j hj
@@ -315,11 +315,11 @@ theorem exists_isAffineOpen_containing_of_stalk_krullDimLE_one
         X.fromSpecStalk (x' j)
     let qT : Spec (.of K) ⟶ T := Spec.map (CommRingCat.ofHom (algebraMap R K))
     have hqη : qT (genericPoint (Spec (.of K))) = genericPoint T := by
-      change PrimeSpectrum.comap (algebraMap R K) (genericPoint (Spec (.of K))) =
+      show PrimeSpectrum.comap (algebraMap R K) (genericPoint (Spec (.of K))) =
         genericPoint T
       rw [genericPoint_eq_bot_of_affine, genericPoint_eq_bot_of_affine]
       apply PrimeSpectrum.ext
-      change Ideal.comap (algebraMap R K) ⊥ = ⊥
+      show Ideal.comap (algebraMap R K) ⊥ = ⊥
       exact Ideal.comap_bot_of_injective _ fun _ _ => Subtype.ext
     have hηrange : genericPoint T ∈ Set.range qT := ⟨genericPoint (Spec (.of K)), hqη⟩
     have hTdom : IsDominant qT := by
@@ -330,7 +330,7 @@ theorem exists_isAffineOpen_containing_of_stalk_krullDimLE_one
         (algebraMap (B j) K).comp (stalkRangeEquiv X (x' j)).toRingHom =
           algebraMap (X.presheaf.stalk (x' j)) K := by
       ext a
-      change ((algebraMap (X.presheaf.stalk (x' j)) K).rangeRestrict a : K) = _
+      show ((algebraMap (X.presheaf.stalk (x' j)) K).rangeRestrict a : K) = _
       rfl
     let q (j : J) : Spec (.of K) ⟶ (U j).toScheme :=
       Spec.map (CommRingCat.ofHom (algebraMap (B j) K)) ≫ (e j).hom
@@ -394,7 +394,7 @@ theorem exists_isAffineOpen_containing_of_stalk_krullDimLE_one
     have hKpt : genericPoint (Spec (.of K)) = IsLocalRing.closedPoint (↑K) := by
       apply PrimeSpectrum.ext
       rw [genericPoint_eq_bot_of_affine]
-      change (⊥ : Ideal (↑K)) = IsLocalRing.maximalIdeal (↑K)
+      show (⊥ : Ideal (↑K)) = IsLocalRing.maximalIdeal (↑K)
       rw [IsLocalRing.maximalIdeal_eq_bot]
     have hgeneric : Set.MapsTo f (genericPoints T) (genericPoints X) := by
       rw [genericPoints_eq_singleton, genericPoints_eq_singleton]
@@ -443,7 +443,7 @@ theorem exists_isAffineOpen_containing_of_stalk_krullDimLE_one
         have hcomp : IsIso ((X.fromSpecStalk (x' j)).stalkMap
             (IsLocalRing.closedPoint (X.presheaf.stalk (x' j))) ≫
               (stalkClosedPointIso (X.presheaf.stalk (x' j))).hom) := by
-          change IsIso (Scheme.stalkClosedPointTo (X.fromSpecStalk (x' j)))
+          show IsIso (Scheme.stalkClosedPointTo (X.fromSpecStalk (x' j)))
           rw [Scheme.stalkClosedPointTo_fromSpecStalk]
           infer_instance
         exact IsIso.of_isIso_comp_right
@@ -487,7 +487,7 @@ theorem exists_isAffineOpen_containing_of_stalk_krullDimLE_one
     have hηU : genericPoint X ∈ U := by
       obtain ⟨j⟩ := hJne
       have hx : x' j ∈ U := hpoint j ▸ hUt j
-      exact ((genericPoint_spec X).specializes trivial).mem_open U.is_open' hx
+      exact ((genericPoint_spec X).specializes trivial).mem_open U.2 hx
     refine ⟨U, hUaff, fun i => ?_⟩
     by_cases hi : x i = genericPoint X
     · simpa [hi] using hηU

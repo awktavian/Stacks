@@ -291,17 +291,17 @@ theorem exists_dpMorphism_envelope_of_hasStrongLiftingProperty {p : ℕ} (hp : p
       IdealPair.Hom.ofDPMorphism aB :=
     IdealPair.Hom.ext_toRingHom _ _ (RingHom.ext β.commutes)
   let bData := (D.homEquiv B aB).symm ⟨pr, hpr⟩
-  have halg : bData.val.toRingHom.comp D.algebraMap.toRingHom = β.toRingHom := by
-    have hpair : pr = IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism bData.val) D.algebraMap :=
+  have halg : bData.1.toRingHom.comp D.algebraMap.toRingHom = β.toRingHom := by
+    have hpair : pr = IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism bData.1) D.algebraMap :=
       (congrArg Subtype.val ((D.homEquiv B aB).apply_symm_apply ⟨pr, hpr⟩)).symm.trans
         (D.homEquiv_apply B aB bData)
     have hr := congrArg IdealPair.Hom.toRingHom hpair.symm
-    change bData.val.toRingHom.comp D.algebraMap.toRingHom = pr.toRingHom at hr
+    change bData.1.toRingHom.comp D.algebraMap.toRingHom = pr.toRingHom at hr
     simpa only [pr, IdealPair.Hom.ofRingHom] using hr
-  have key : (Ideal.Quotient.mk L).comp (bData.val.toRingHom.comp D.algebraMap.toRingHom) = g := by
+  have key : (Ideal.Quotient.mk L).comp (bData.1.toRingHom.comp D.algebraMap.toRingHom) = g := by
     rw [halg, hβg]
   -- Compatibility with the maps to `C` is the further reduction of `key` modulo `B.ideal`.
-  refine ⟨bData.val, bData.property, key, ?_⟩
+  refine ⟨bData.1, bData.2, key, ?_⟩
   exact RingHom.ext fun x => hred _ x (RingHom.congr_fun key x)
 
 /-- **The lifting step of the construction in the proof of [Stacks, Tag 07L5].**

@@ -58,7 +58,7 @@ def reesAlgebraHom (h : Ideal.map φ I = J) : reesAlgebra I →+* reesAlgebra J 
     rw [mem_reesAlgebra_iff]
     intro i
     rw [Polynomial.coeff_map, ← h, ← Ideal.map_pow]
-    exact Ideal.mem_map_of_mem _ ((mem_reesAlgebra_iff I _).mp f.property i)⟩
+    exact Ideal.mem_map_of_mem _ ((mem_reesAlgebra_iff I _).mp f.2 i)⟩
   map_one' := Subtype.ext (by simp)
   map_mul' _ _ := Subtype.ext (by simp)
   map_zero' := Subtype.ext (by simp)
@@ -124,7 +124,7 @@ theorem gradedZeroRingHom_reesGradedHom (h : Ideal.map φ I = J) :
     (reesGradedHom φ I J h).gradedZeroRingHom.comp (reesGradingZeroEquiv I).toRingHom =
       (reesGradingZeroEquiv J).toRingHom.comp φ := by
   refine RingHom.ext fun r => Subtype.ext (Subtype.ext ?_)
-  change Polynomial.map φ ((algebraMap R (reesAlgebra I) r : Polynomial R)) =
+  show Polynomial.map φ ((algebraMap R (reesAlgebra I) r : Polynomial R)) =
     ((algebraMap S (reesAlgebra J) (φ r) : Polynomial S))
   simp
 
@@ -134,7 +134,7 @@ theorem map_reesGradedHom_comp_toSpec (h : Ideal.map φ I = J)
       (HomogeneousIdeal.irrelevant (reesGrading I)).map (reesGradedHom φ I J h)) :
     Proj.map (reesGradedHom φ I J h) hle ≫ toSpec I =
       toSpec J ≫ Spec.map (CommRingCat.ofHom φ) := by
-  change Proj.map (reesGradedHom φ I J h) hle ≫
+  show Proj.map (reesGradedHom φ I J h) hle ≫
       (Proj.toSpecZero (reesGrading I) ≫
         Spec.map (CommRingCat.ofHom (reesGradingZeroEquiv I).toRingHom)) =
     (Proj.toSpecZero (reesGrading J) ≫

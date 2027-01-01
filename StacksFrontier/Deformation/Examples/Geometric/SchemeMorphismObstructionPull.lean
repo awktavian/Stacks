@@ -320,15 +320,15 @@ variable {M N : FGModuleCat.{u} k} (g : M ⟶ N)
   (x : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pX)).Fiber
     ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M))
   (y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pX)).Fiber
-    ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj N)) (a : x.val ⟶ y.val)
+    ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj N)) (a : x.1 ⟶ y.1)
   (ha : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pX)).IsHomLift
     ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) a)
 
 include ha in
 /-- An arrow of deformations over `k[g] : k[M] ⟶ k[N]` lies over `Spec k[N] ⟶ Spec k[M]`. -/
 theorem fiber_arrow_toBase :
-    a.map ≫ x.val.toBase ≫ eqToHom (congrArg baseSpec x.property) =
-      (y.val.toBase ≫ eqToHom (congrArg baseSpec y.property)) ≫
+    a.map ≫ x.1.toBase ≫ eqToHom (congrArg baseSpec x.2) =
+      (y.1.toBase ≫ eqToHom (congrArg baseSpec y.2)) ≫
         baseSpecMap ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) := by
   have h := IsHomLift.fac' (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pX))
     ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) a
@@ -341,8 +341,7 @@ include ha in
 /-- An arrow of deformations over `k[g]` is a morphism over `Spec k`. -/
 theorem fiber_arrow_pushStructure :
     a.map ≫ schemeMorphismPushStructure pX x = schemeMorphismPushStructure pX y :=
-  SchemeDeformationCategory.map_comp_rebase_toBase_comp_squareZeroStructureSpecMap x.property
-    y.property a
+  SchemeDeformationCategory.map_comp_rebase_toBase_comp_squareZeroStructureSpecMap x.2 y.2 a
     (IsHomLift.fac' (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pX))
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) a)
 
@@ -350,7 +349,7 @@ theorem fiber_arrow_pushStructure :
 theorem fiber_arrow_i :
     (schemeMorphismPullSolution pX N y).i ≫ a.map.toLRSHom.toShHom =
       (schemeMorphismPullSolution pX M x).i :=
-  congrArg (fun t : X ⟶ x.val.scheme => t.toLRSHom.toShHom) a.special_compat
+  congrArg (fun t : X ⟶ x.1.scheme => t.toLRSHom.toShHom) a.special_compat
 
 /-- **The map `𝒪_{X'_x} ⟶ 𝒪_{X'_y}` on the opens of `X` given by an arrow of deformations.** -/
 abbrev schemeMorphismPullTransition :
@@ -366,7 +365,7 @@ theorem schemeMorphismPullBaseMap_comp_transition :
       schemeMorphismPullBaseMap f pX pY N y := by
   have hq : a.map.toLRSHom.toShHom ≫ (schemeMorphismPushStructure pX x).toLRSHom.toShHom =
       (schemeMorphismPushStructure pX y).toLRSHom.toShHom :=
-    congrArg (fun t : y.val.scheme ⟶ baseSpec (residueFieldBase Λ k) => t.toLRSHom.toShHom)
+    congrArg (fun t : y.1.scheme ⟶ baseSpec (residueFieldBase Λ k) => t.toLRSHom.toShHom)
       (fiber_arrow_pushStructure pX g x y a ha)
   refine (Category.assoc _ _ _).trans ?_
   refine (congrArg (eqToHom _ ≫ ·)
@@ -411,7 +410,7 @@ theorem fiber_arrow_f' :
     a.map.toLRSHom.toShHom ≫ (schemeMorphismPullSolution pX M x).f' =
       (schemeMorphismPullSolution pX N y).f' ≫
         (baseSpecMap ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g)).toLRSHom.toShHom :=
-  congrArg (fun t : y.val.scheme ⟶ baseSpec ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M) =>
+  congrArg (fun t : y.1.scheme ⟶ baseSpec ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M) =>
     t.toLRSHom.toShHom) (fiber_arrow_toBase pX g x y a ha)
 
 include ha in

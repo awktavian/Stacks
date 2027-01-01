@@ -122,7 +122,7 @@ noncomputable def polynomialAlgebraMap
 noncomputable def canonicalPolynomialPresentation
     {A B : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u}} (f : A ⟶ B) :
     polynomialAlgebraSheaf A B ⟶ B :=
-  ⟨sheafifyLift (Opens.grothendieckTopology X) (polynomialEvaluation f) B.property⟩
+  ⟨sheafifyLift (Opens.grothendieckTopology X) (polynomialEvaluation f) B.2⟩
 
 /-- Evaluation `A[B] ⟶ B` is compatible with the structural maps from `A`, hence is a morphism
 of `A`-algebras. -/
@@ -131,9 +131,9 @@ theorem polynomialAlgebraMap_comp_canonicalPolynomialPresentation
     {A B : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u}} (f : A ⟶ B) :
     polynomialAlgebraMap A B ≫ canonicalPolynomialPresentation f = f := by
   apply Sheaf.hom_ext
-  change polynomialCoefficient A B ≫
+  show polynomialCoefficient A B ≫
       toSheafify (Opens.grothendieckTopology X) (polynomialAlgebraPresheaf A B) ≫
-      sheafifyLift (Opens.grothendieckTopology X) (polynomialEvaluation f) B.property = f.hom
+      sheafifyLift (Opens.grothendieckTopology X) (polynomialEvaluation f) B.2 = f.hom
   rw [toSheafify_sheafifyLift]
   ext U a
   simp [polynomialCoefficient, polynomialEvaluation, polynomialAlgebraPresheaf]
@@ -154,12 +154,12 @@ theorem canonicalPolynomialPresentation_surjective
       exact ⟨MvPolynomial.X b, MvPolynomial.eval₂_X _ _ _⟩
   have _ : Presheaf.IsLocallySurjective J
       (toSheafify J (polynomialAlgebraPresheaf A B) ≫
-        sheafifyLift J (polynomialEvaluation f) B.property) := by
+        sheafifyLift J (polynomialEvaluation f) B.2) := by
     simpa only [toSheafify_sheafifyLift] using h
   dsimp [canonicalPolynomialPresentation]
   exact (Presheaf.isLocallySurjective_iff_whisker_forget J _).1 <|
     Presheaf.isLocallySurjective_of_isLocallySurjective_fac J
-      (toSheafify_sheafifyLift (J := J) (polynomialEvaluation f) B.property)
+      (toSheafify_sheafifyLift (J := J) (polynomialEvaluation f) B.2)
 
 end Stacks.Sheaves.PolynomialAlgebra
 

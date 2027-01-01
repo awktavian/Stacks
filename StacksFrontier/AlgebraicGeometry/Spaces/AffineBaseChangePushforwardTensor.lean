@@ -69,34 +69,32 @@ sections over which the cohomology of `𝒪_X`-modules is a module. -/
 def baseFunctionsToGlobalSections (p : X ⟶ schemeSpace V) :
     Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) →+*
       GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) :=
   pullbackToGlobalFunctions B S hS X V p
 
 /-- The value of `baseFunctionsToGlobalSections` at `a` is the global function `p^♯ a`. -/
 theorem baseFunctionsToGlobalSections_apply (p : X ⟶ schemeSpace V)
     (a : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
     (baseFunctionsToGlobalSections B S hS p a : GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O)).val =
-      (pullbackToGlobalFunctions B S hS X V p a).val :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).1 =
+      (pullbackToGlobalFunctions B S hS X V p a).1 :=
   rfl
 
 variable (p : X ⟶ schemeSpace V) (q : W ⟶ V) (pr' : X' ⟶ schemeSpace W) {pr : X' ⟶ X}
   (sq : IsPullback pr' pr (schemeSpaceMap q) p)
-  (hrep : yoneda.relativelyRepresentable pr.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+  (hrep : yoneda.relativelyRepresentable pr.hom) (F : Modules.{u, u} B S hS X.1 X.2)
 
 /-- Two additive maps out of a tensor product that agree on pure tensors agree everywhere. -/
 private theorem tensorProduct_addMonoidHom_ext {R M N P : Type*} [CommSemiring R]
     [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid P] [Module R M] [Module R N]
     {f g : M ⊗[R] N →+ P} (h : ∀ x y, f (x ⊗ₜ[R] y) = g (x ⊗ₜ[R] y)) (z : M ⊗[R] N) :
-    f z = g z := by
-  induction z using TensorProduct.inductionOn with
-  | tmul x y => exact h x y
-  | add x y hx hy => simp only [map_add, hx, hy]
+    f z = g z :=
+  TensorProduct.induction_on z (by simp only [map_zero]) h
+    fun x y hx hy => by simp only [map_add, hx, hy]
 
 /-- The chart sections `pr^* x` of the pullback over the base-changed charts are natural in the
 chart. -/
-theorem modulePullbackChartSection_baseChangeChart_naturality {U₁ U₂ : SmallEtale B S hS X.obj}
+theorem modulePullbackChartSection_baseChangeChart_naturality {U₁ U₂ : SmallEtale B S hS X.1}
     (g : U₁ ⟶ U₂) (s : F.val.obj (op U₂)) :
     modulePullbackChartSection B S hS pr F (baseChangeChartDiagram B S hS pr hrep U₁)
         (F.val.map g.op s) = ((modulePullback B S hS pr).obj F).val.map
@@ -112,18 +110,18 @@ theorem modulePullbackChartSection_baseChangeChart_naturality {U₁ U₂ : Small
         (modulePullbackChartFMap_app B S hS pr F (baseChangeChartDiagram B S hS pr hrep U₂) s)))
 
 /-- The functions of `V` restricted to an étale chart `U` of `X`, through `p : X ⟶ V`. -/
-abbrev chartFunctionOfBase (U : SmallEtale B S hS X.obj) :
-    Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) →+* chartRing B S hS X.obj X.property U :=
+abbrev chartFunctionOfBase (U : SmallEtale B S hS X.1) :
+    Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) →+* chartRing B S hS X.1 X.2 U :=
   chartRingHomOfGlobal B S hS X (baseFunctionsToGlobalSections B S hS p) (op U)
 
 include sq in
 /-- **The functions of `V` restricted to a base-changed chart agree through `U` and through
 `W`.**  For `a ∈ Γ(V)`, the restriction to `U ×_X X'` of `p^♯ a|_U` is `pr'^♯ (q^♯ a)`. -/
-theorem chartDiagramRestrict_pullbackToGlobalFunctions (U : SmallEtale B S hS X.obj)
+theorem chartDiagramRestrict_pullbackToGlobalFunctions (U : SmallEtale B S hS X.1)
     (a : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
     chartDiagramRestrict B S hS pr (baseChangeChartDiagram B S hS pr hrep U)
         (chartFunctionOfBase B S hS p U a) =
-      (pullbackFunction B S hS pr' (((BigFppfOver.toScheme B S hS).map q).appTop a)).val
+      (pullbackFunction B S hS pr' (((BigFppfOver.toScheme B S hS).map q).appTop a)).1
         (op (baseChangeChart B S hS pr hrep U)) := by
   have h := congrArg (fun f => ((BigFppfOver.toScheme B S hS).map f).appTop a)
     (preimage_comp_eq_of_isPullback B S hS p q sq hrep U)
@@ -134,17 +132,16 @@ theorem chartDiagramRestrict_pullbackToGlobalFunctions (U : SmallEtale B S hS X.
 
 /-- The functions of `W` restricted to the base change `U ×_X X'` of an étale chart `U` of `X`,
 through `pr' : X' ⟶ W`. -/
-abbrev baseChangeChartFunction (U : SmallEtale B S hS X.obj) :
+abbrev baseChangeChartFunction (U : SmallEtale B S hS X.1) :
     Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) →+*
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj
         (op (baseChangeChart B S hS pr hrep U)) :=
   (globalSectionEval _ (op (baseChangeChart B S hS pr hrep U))).comp
     (pullbackToGlobalFunctions B S hS X' W pr')
 
 /-- The chart sections `x ↦ pr^* x` of the pullback over the base change `U ×_X X'` of an étale
 chart `U` of `X`. -/
-def baseChangeChartSection (U : SmallEtale B S hS X.obj) :
+def baseChangeChartSection (U : SmallEtale B S hS X.1) :
     F.val.obj (op U) →+
       ((modulePullback B S hS pr).obj F).val.obj (op (baseChangeChart B S hS pr hrep U)) where
   toFun := modulePullbackChartSection B S hS pr F (baseChangeChartDiagram B S hS pr hrep U)
@@ -157,7 +154,7 @@ def baseChangeChartSection (U : SmallEtale B S hS X.obj) :
 
 /-- The biadditive map `(x, r) ↦ pr'^♯ r · pr^* x` underlying
 `AlgebraicGeometry.Space.sectionsTensorToPushforwardPullbackApp`. -/
-def sectionsTensorToPushforwardPullbackPairing (U : SmallEtale B S hS X.obj) :
+def sectionsTensorToPushforwardPullbackPairing (U : SmallEtale B S hS X.1) :
     F.val.obj (op U) →+ Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) →+
       ((modulePullback B S hS pr).obj F).val.obj (op (baseChangeChart B S hS pr hrep U)) :=
   AddMonoidHom.mk' (fun x => AddMonoidHom.mk'
@@ -168,7 +165,7 @@ def sectionsTensorToPushforwardPullbackPairing (U : SmallEtale B S hS X.obj) :
       simp only [map_add, smul_add, AddMonoidHom.mk'_apply, AddMonoidHom.add_apply])
 
 /-- The pairing sends `(x, r)` to `pr'^♯ r · pr^* x`. -/
-theorem sectionsTensorToPushforwardPullbackPairing_apply (U : SmallEtale B S hS X.obj)
+theorem sectionsTensorToPushforwardPullbackPairing_apply (U : SmallEtale B S hS X.1)
     (x : F.val.obj (op U)) (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)) :
     sectionsTensorToPushforwardPullbackPairing B S hS pr' hrep F U x r =
       baseChangeChartFunction B S hS pr' hrep U r • baseChangeChartSection B S hS hrep F U x :=
@@ -177,7 +174,7 @@ theorem sectionsTensorToPushforwardPullbackPairing_apply (U : SmallEtale B S hS 
 include sq in
 /-- `pr^*` carries multiplication by the function `p^♯ a` of `V` to multiplication by
 `pr'^♯ (q^♯ a)`. -/
-theorem baseChangeChartSection_smul (U : SmallEtale B S hS X.obj)
+theorem baseChangeChartSection_smul (U : SmallEtale B S hS X.1)
     (a : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) (x : F.val.obj (op U)) :
     baseChangeChartSection B S hS hrep F U
         (chartFunctionOfBase B S hS p U a • x) =
@@ -190,7 +187,7 @@ theorem baseChangeChartSection_smul (U : SmallEtale B S hS X.obj)
 
 include sq in
 /-- The pairing `(x, r) ↦ pr'^♯ r · pr^* x` is balanced over `A = Γ(V)`. -/
-theorem sectionsTensorToPushforwardPullbackPairing_smul (U : SmallEtale B S hS X.obj)
+theorem sectionsTensorToPushforwardPullbackPairing_smul (U : SmallEtale B S hS X.1)
     (a : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) (x : F.val.obj (op U))
     (r : baseChangeTensorModule B S hS q) :
     sectionsTensorToPushforwardPullbackPairing B S hS pr' hrep F U
@@ -210,7 +207,7 @@ theorem sectionsTensorToPushforwardPullbackPairing_smul (U : SmallEtale B S hS X
 include sq in
 /-- The comparison `ℱ(U) ⊗_A R ⟶ (pr^* ℱ)(U ×_X X')`, `x ⊗ r ↦ pr'^♯ r · pr^* x`, over an
 étale chart `U` of `X`. -/
-def sectionsTensorToPushforwardPullbackApp (U : SmallEtale B S hS X.obj) :
+def sectionsTensorToPushforwardPullbackApp (U : SmallEtale B S hS X.1) :
     ((moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F).obj (op U)) ⊗[
         Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] (baseChangeTensorModule B S hS q) →+
       ((modulePullback B S hS pr).obj F).val.obj (op (baseChangeChart B S hS pr hrep U)) :=
@@ -218,7 +215,7 @@ def sectionsTensorToPushforwardPullbackApp (U : SmallEtale B S hS X.obj) :
     (fun a x r => sectionsTensorToPushforwardPullbackPairing_smul B S hS p q pr' sq hrep F U a x r)
 
 /-- The comparison sends `x ⊗ r` to `pr'^♯ r · pr^* x`. -/
-theorem sectionsTensorToPushforwardPullbackApp_tmul (U : SmallEtale B S hS X.obj)
+theorem sectionsTensorToPushforwardPullbackApp_tmul (U : SmallEtale B S hS X.1)
     (x : (moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F).obj (op U))
     (r : baseChangeTensorModule B S hS q) :
     sectionsTensorToPushforwardPullbackApp B S hS p q pr' sq hrep F U (x ⊗ₜ r) =
@@ -226,16 +223,15 @@ theorem sectionsTensorToPushforwardPullbackApp_tmul (U : SmallEtale B S hS X.obj
   rfl
 
 /-- The restriction of the functions `pr'^♯ r` between base-changed charts. -/
-theorem baseChangeChartFunction_naturality {U₁ U₂ : SmallEtale B S hS X.obj} (g : U₁ ⟶ U₂)
+theorem baseChangeChartFunction_naturality {U₁ U₂ : SmallEtale B S hS X.1} (g : U₁ ⟶ U₂)
     (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)) :
-    (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.map
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.map
         ((smallBaseChange B S hS pr hrep).map g).op (baseChangeChartFunction B S hS pr' hrep U₂ r) =
       baseChangeChartFunction B S hS pr' hrep U₁ r :=
-  (pullbackToGlobalFunctions B S hS X' W pr' r).property ((smallBaseChange B S hS pr hrep).map g).op
+  (pullbackToGlobalFunctions B S hS X' W pr' r).2 ((smallBaseChange B S hS pr hrep).map g).op
 
 /-- The comparison over the étale charts is natural in the chart. -/
-theorem sectionsTensorToPushforwardPullbackApp_naturality {U₁ U₂ : SmallEtale B S hS X.obj}
+theorem sectionsTensorToPushforwardPullbackApp_naturality {U₁ U₂ : SmallEtale B S hS X.1}
     (g : U₁ ⟶ U₂)
     (z : (moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F).obj (op U₂)
       ⊗[Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] (baseChangeTensorModule B S hS q)) :
@@ -245,7 +241,11 @@ theorem sectionsTensorToPushforwardPullbackApp_naturality {U₁ U₂ : SmallEtal
             g.op).hom z) =
       ((modulePullback B S hS pr).obj F).val.map ((smallBaseChange B S hS pr hrep).map g).op
         (sectionsTensorToPushforwardPullbackApp B S hS p q pr' sq hrep F U₂ z) := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero =>
+    rw [map_zero, map_zero, map_zero]
+    exact (((modulePullback B S hS pr).obj F).val.map
+      ((smallBaseChange B S hS pr hrep).map g).op).hom.map_zero.symm
   | add x y hx hy =>
     rw [map_add, map_add, hx, hy, map_add]
     exact (((modulePullback B S hS pr).obj F).val.map
@@ -287,14 +287,14 @@ include sq in
 `U ×_X X'` is affine with ring `Γ(U) ⊗_A R`, and the sections of `pr^* ℱ` over it are
 `(Γ(U) ⊗_A R) ⊗_{Γ(U)} ℱ(U) = ℱ(U) ⊗_A R`. -/
 theorem bijective_sectionsTensorToPushforwardPullbackApp (hF : F.IsQuasicoherentOnSite)
-    (U : SmallEtale B S hS X.obj)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U)) :
+    (U : SmallEtale B S hS X.1)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U)) :
     Function.Bijective (sectionsTensorToPushforwardPullbackApp B S hS p q pr' sq hrep F U) := by
   have hpr : IsAffineHom B S hS pr.hom :=
     IsAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom _ _ _ sq)
       (isAffineHom_yoneda_map B S hS q)
   have hU' := isAffine_smallBaseChange_obj B S hS pr hrep hpr U hU
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
   set d := baseChangeChartDiagram B S hS pr hrep U
   have hpo := isPushout_appTop_of_isPullback
     ((isPullback_smallBaseChange_of_isPullback B S hS p q sq hrep U).map
@@ -302,58 +302,54 @@ theorem bijective_sectionsTensorToPushforwardPullbackApp (hF : F.IsQuasicoherent
   let : Algebra Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) :=
     ((BigFppfOver.toScheme B S hS).map q).appTop.hom.toAlgebra
-  let : Algebra Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (chartRing B S hS X.obj X.property U) :=
-    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (U.obj.hom ≫ p.hom))).appTop.hom.toAlgebra
-  let : Algebra (chartRing B S hS X.obj X.property U)
-      (chartRing B S hS X'.obj X'.property (baseChangeChart B S hS pr hrep U)) :=
+  let : Algebra Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (chartRing B S hS X.1 X.2 U) :=
+    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (U.1.hom ≫ p.hom))).appTop.hom.toAlgebra
+  let : Algebra (chartRing B S hS X.1 X.2 U)
+      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
     chartDiagramAlgebra B S hS pr d
   let : Algebra Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
-      (chartRing B S hS X'.obj X'.property (baseChangeChart B S hS pr hrep U)) :=
+      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
     ((BigFppfOver.toScheme B S hS).map
-      (yoneda.preimage (hrep.fst U.obj.hom ≫ pr'.hom))).appTop.hom.toAlgebra
+      (yoneda.preimage (hrep.fst U.1.hom ≫ pr'.hom))).appTop.hom.toAlgebra
   let : Algebra Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      (chartRing B S hS X'.obj X'.property (baseChangeChart B S hS pr hrep U)) :=
-    ((algebraMap (chartRing B S hS X.obj X.property U)
-      (chartRing B S hS X'.obj X'.property (baseChangeChart B S hS pr hrep U))).comp
-      (algebraMap Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-          (chartRing B S hS X.obj X.property U))).toAlgebra
-  have : IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj V,
-      ⊤) (chartRing B S hS X.obj X.property U)
-      (chartRing B S hS X'.obj X'.property (baseChangeChart B S hS pr hrep U)) :=
+      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
+    ((algebraMap (chartRing B S hS X.1 X.2 U)
+      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U))).comp
+      (algebraMap Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (chartRing B S hS X.1 X.2 U))).toAlgebra
+  have : IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (chartRing B S hS X.1 X.2 U)
+      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
   have : IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
-      (chartRing B S hS X'.obj X'.property (baseChangeChart B S hS pr hrep U)) :=
+      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
     IsScalarTower.of_algebraMap_eq fun x => (ConcreteCategory.congr_hom hpo.w x).symm
   have : Algebra.IsPushout Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) (chartRing B S hS X.obj X.property U)
-      (chartRing B S hS X'.obj X'.property (baseChangeChart B S hS pr hrep U)) :=
+      Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) (chartRing B S hS X.1 X.2 U)
+      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
     CommRingCat.isPushout_iff_isPushout.1 hpo
   have : Algebra.IsPushout Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      (chartRing B S hS X.obj X.property U) Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
-      (chartRing B S hS X'.obj X'.property (baseChangeChart B S hS pr hrep U)) :=
+      (chartRing B S hS X.1 X.2 U) Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
+      (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
     Algebra.IsPushout.symm inferInstance
   let : Module Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (F.val.obj (op U)) :=
     Module.compHom _ (algebraMap Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      (chartRing B S hS X.obj X.property U))
-  have : IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj V,
-      ⊤) (chartRing B S hS X.obj X.property U)
+      (chartRing B S hS X.1 X.2 U))
+  have : IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (chartRing B S hS X.1 X.2 U)
       (F.val.obj (op U)) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have hbc : Function.Bijective (modulePullbackChartBaseChange B S hS pr F d) :=
     bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS pr F hF d hU' hU
   have hc := Stacks.Algebra.PushoutBaseChange.bijective_can
     (A := Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
-    (B := chartRing B S hS X.obj X.property U) (A' := Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
-    (B' := chartRing B S hS X'.obj X'.property (baseChangeChart B S hS pr hrep U)) (M :=
-        F.val.obj (op U))
+    (B := chartRing B S hS X.1 X.2 U) (A' := Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
+    (B' := chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) (M := F.val.obj (op U))
   have hcomm := (TensorProduct.comm Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
     ((moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F).obj (op U))
     (baseChangeTensorModule B S hS q)).bijective
   set bc := modulePullbackChartBaseChange B S hS pr F d
   set c := Stacks.Algebra.PushoutBaseChange.can Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-    (chartRing B S hS X.obj X.property U) Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
-    (chartRing B S hS X'.obj X'.property (baseChangeChart B S hS pr hrep U)) (F.val.obj (op U))
+    (chartRing B S hS X.1 X.2 U) Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
+    (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) (F.val.obj (op U))
   set e := TensorProduct.comm Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
     ((moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F).obj (op U))
     (baseChangeTensorModule B S hS q)
@@ -362,9 +358,9 @@ theorem bijective_sectionsTensorToPushforwardPullbackApp (hF : F.IsQuasicoherent
     funext (tensorProduct_addMonoidHom_ext (g := bc.toAddMonoidHom.comp
       (c.toAddMonoidHom.comp e.toAddMonoidHom)) fun x r =>
       ((congrArg bc (Stacks.Algebra.PushoutBaseChange.can_tmul
-        (A := Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) (B := chartRing B S hS X.obj X.property U)
+        (A := Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) (B := chartRing B S hS X.1 X.2 U)
         (A' := Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
-        (B' := chartRing B S hS X'.obj X'.property (baseChangeChart B S hS pr hrep U))
+        (B' := chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U))
         (M := F.val.obj (op U)) r x)).trans
           (modulePullbackChartBaseChange_tmul B S hS pr F d _ x)).symm)
   rw [hfun]
@@ -379,7 +375,8 @@ theorem rid_lTensor_toSpanSingleton {R : Type*} [CommRing R] (M : Type*) [AddCom
     [Module R M] (a : R) (z : M ⊗[R] R) :
     TensorProduct.rid R M (LinearMap.lTensor M (LinearMap.toSpanSingleton R R a) z) =
       a • TensorProduct.rid R M z := by
-  induction z using TensorProduct.inductionOn with
+  induction z using TensorProduct.induction_on with
+  | zero => simp only [map_zero, smul_zero]
   | add x y hx hy => simp only [map_add, hx, hy, smul_add]
   | tmul x b =>
     simp only [LinearMap.lTensor_tmul, LinearMap.toSpanSingleton_apply, TensorProduct.rid_tmul,
@@ -450,12 +447,12 @@ def sectionsTensorPushforwardPullbackIso [IsAffine ((BigFppfOver.toScheme B S hS
         ((modulePushforward B S hS pr).obj ((modulePullback B S hS pr).obj F)) :=
   @asIso _ _ _ _ ((presheafToSheaf _ _).map
       (sectionsTensorToPushforwardPullback B S hS p q pr' sq hrep F))
-    (SmallEtale.isIso_presheafToSheaf_map_of_bijective_app_of_isAffineChart B S hS X.obj X.property
+    (SmallEtale.isIso_presheafToSheaf_map_of_bijective_app_of_isAffineChart B S hS X.1 X.2
       (sectionsTensorToPushforwardPullback B S hS p q pr' sq hrep F) fun U hU =>
         ULift.up_bijective.comp
           ((bijective_sectionsTensorToPushforwardPullbackApp B S hS p q pr' sq hrep F hF U
             hU).comp ULift.down_bijective)) ≪≫
-    asIso ((sheafificationAdjunction (SmallEtale.topology B S hS X.obj)
+    asIso ((sheafificationAdjunction (SmallEtale.topology B S hS X.1)
           AddCommGrpCat.{u + 1}).counit.app
       ((moduleToAbelianSheaf B S hS X).obj ((smallBaseChangeModulePushforward B S hS pr hrep).obj
         ((modulePullback B S hS pr).obj F)))) ≪≫
@@ -472,7 +469,7 @@ def baseChangeTensorModuleMul (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
 
 /-- On sections, the comparison carries multiplication by `r` on the factor `R` to
 multiplication by `pr'^♯ r`. -/
-theorem sectionsTensorToPushforwardPullbackApp_lTensor (U : SmallEtale B S hS X.obj)
+theorem sectionsTensorToPushforwardPullbackApp_lTensor (U : SmallEtale B S hS X.1)
     (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
     (z : (moduleSectionsOverRing B S hS X (baseFunctionsToGlobalSections B S hS p) F).obj (op U)
       ⊗[Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] (baseChangeTensorModule B S hS q)) :
@@ -538,8 +535,7 @@ theorem sectionsTensorPushforwardPullbackIso_hom_naturality
       ((moduleToAbelianSheaf B S hS X).map_comp _ _))
   have e : (sectionsTensorPushforwardPullbackIso B S hS p q pr' sq hrep F hF).hom =
       ((presheafToSheaf _ _).map (sectionsTensorToPushforwardPullback B S hS p q pr' sq hrep F) ≫
-        (sheafificationAdjunction (SmallEtale.topology B S hS X.obj)
-            AddCommGrpCat.{u + 1}).counit.app
+        (sheafificationAdjunction (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).counit.app
           ((moduleToAbelianSheaf B S hS X).obj
             ((smallBaseChangeModulePushforward B S hS pr hrep).obj
               ((modulePullback B S hS pr).obj F)))) ≫

@@ -36,15 +36,13 @@ Stacks 08W8.
   tangent space and the infinitesimal automorphisms are both finite-dimensional.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.CoherentSituation.isIso_autOf_he
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation Deformation.Artin
 
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] Abelian.hasFiniteBiproducts
 
 universe u
@@ -91,19 +89,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {hi₂ : i₂ ≫ r₂ = 𝟙 X₀}
   {k : Type u} [Field k] {M₁ M₂ : FGModuleCat.{u} k}
   {ψ₀ : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₀.obj X₀.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₀.1 X₀.2).O)}
   {ψ'₁ : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₁.obj X₁.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₁.1 X₁.2).O)}
   {ψ'₂ : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₂.obj X₂.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₂.1 X₂.2).O)}
   {ι₁ : ↥M₁ →+ Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₁.obj X₁.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₁.1 X₁.2).O)}
   {ι₂ : ↥M₂ →+ Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₂.obj X₂.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₂.1 X₂.2).O)}
   (hs₁ : IsSplitThickeningBy B S hS r₁ hrep₁ i₁ hi₁ M₁ ψ₀ ψ'₁ ι₁)
   (hs₂ : IsSplitThickeningBy B S hS r₂ hrep₂ i₂ hi₂ M₂ ψ₀ ψ'₂ ι₂)
-  {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property} {F₂ : Modules.{u, u} B S hS X₂.obj X₂.property}
-  {G : Modules.{u, u} B S hS X₀.obj X₀.property}
+  {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2} {F₂ : Modules.{u, u} B S hS X₂.1 X₂.2}
+  {G : Modules.{u, u} B S hS X₀.1 X₀.2}
   (ψ₁ : (modulePullback B S hS i₁).obj F₁ ≅ G) (ψ₂ : (modulePullback B S hS i₂).obj F₂ ≅ G)
   (hF₁ : F₁.IsQuasicoherentOnSite) (hF₂ : F₂.IsQuasicoherentOnSite)
 
@@ -113,10 +111,10 @@ theorem retractionMultiplicationFactor_comp_transferMap (f : M₁ ⟶ M₂) (h :
     (hr : h ≫ r₁ = r₂) (hih : i₂ ≫ h = i₁) (θ : (modulePullback B S hS h).obj F₁ ⟶ F₂)
     (hψ : ψ₁.hom = (modulePullbackTriangle B S hS hih).hom.app F₁ ≫
       (modulePullback B S hS i₂).map θ ≫ ψ₂.hom)
-    (hι : ∀ (U : SmallEtale B S hS X₀.obj) (v : ↥M₁),
+    (hι : ∀ (U : SmallEtale B S hS X₀.1) (v : ↥M₁),
       chartDiagramRestrict B S hS h (transferChartDiagram B S hS r₁ hrep₁ r₂ hrep₂ h hr U)
-        ((ι₁ v).val (op ((smallBaseChange B S hS r₁ hrep₁).obj U))) =
-          (ι₂ (f.hom.hom v)).val (op ((smallBaseChange B S hS r₂ hrep₂).obj U))) (v : ↥M₁) :
+        ((ι₁ v).1 (op ((smallBaseChange B S hS r₁ hrep₁).obj U))) =
+          (ι₂ (f.hom.hom v)).1 (op ((smallBaseChange B S hS r₂ hrep₂).obj U))) (v : ↥M₁) :
     retractionMultiplicationFactor B S hS F₁ G ψ₁ hF₁ hs₁ v ≫
         transferMap B S hS r₁ hrep₁ r₂ hrep₂ h hr θ =
       retractionMultiplicationFactor B S hS F₂ G ψ₂ hF₂ hs₂ (f.hom.hom v) := by
@@ -131,7 +129,7 @@ theorem retractionMultiplicationFactor_comp_transferMap (f : M₁ ⟶ M₂) (h :
       Φ ≫ retractionMultiplication B S hS r₂ hrep₂ M₂ ι₂ F₂ (f.hom.hom v) :=
     transferMap_comp_globalSmul B S hS r₁ hrep₁ r₂ hrep₂ h hr θ _ _ (fun U => hι U v)
   have e3 : Φ ≫ p₂ = p₁ :=
-    transferMap_comp_retractionProjection B S hS ψ₁ ψ₂ h hr hih θ hψ
+    transferMap_comp_retractionProjection B S hS hs₁ hs₂ ψ₁ ψ₂ h hr hih θ hψ
   have e4 : p₂ ≫ retractionMultiplicationFactor B S hS F₂ G ψ₂ hF₂ hs₂ (f.hom.hom v) =
       retractionMultiplication B S hS r₂ hrep₂ M₂ ι₂ F₂ (f.hom.hom v) :=
     retractionProjection_comp_factor B S hS F₂ G ψ₂ hF₂ hs₂ (f.hom.hom v)
@@ -149,13 +147,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {hrep : yoneda.relativelyRepresentable r.hom} {i : X₀ ⟶ X'} {hi : i ≫ r = 𝟙 X₀}
   {k : Type u} [Field k] {M : FGModuleCat.{u} k}
   {ψ₀ : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₀.obj X₀.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₀.1 X₀.2).O)}
   {ψ' : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)}
   {ι : ↥M →+ Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O)}
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)}
   (hs : IsSplitThickeningBy B S hS r hrep i hi M ψ₀ ψ' ι)
-  {F : Modules.{u, u} B S hS X'.obj X'.property} {G : Modules.{u, u} B S hS X₀.obj X₀.property}
+  {F : Modules.{u, u} B S hS X'.1 X'.2} {G : Modules.{u, u} B S hS X₀.1 X₀.2}
   (ψ : (modulePullback B S hS i).obj F ≅ G) (hF : F.IsQuasicoherentOnSite)
 
 /-- **The direct image of an endomorphism inducing the identity of `𝒢` fixes `𝒢 ⊗ M`.** -/
@@ -216,13 +214,13 @@ theorem morphismBase_transfer_functions_of_eq {M N : FGModuleCat.{u} k} {f : M �
       eqToHom hb.symm)
     (πa : a.point.T ⟶ x₀.T) (πb : b.point.T ⟶ x₀.T) (hab : (D.homOf m.arrow).base ≫ πa = πb)
     (hr : D.relativeMap (D.homOf m.arrow).base ≫ D.relativeMap πa = D.relativeMap πb)
-    (U : SmallEtale B S hS (D.space x₀.T).obj) (v : ↥M) :
+    (U : SmallEtale B S hS (D.space x₀.T).1) (v : ↥M) :
     chartDiagramRestrict B S hS (D.relativeMap ((D.homOf m.arrow).base))
         (transferChartDiagram B S hS (D.relativeMap πa) (D.splitRep πa)
           (D.relativeMap πb) (D.splitRep πb) (D.relativeMap ((D.homOf m.arrow).base)) hr U)
-        (((D.splitFunctions M (D.fiberFunctions iΛ x₀ hx₀ M a ha)) v).val
+        (((D.splitFunctions M (D.fiberFunctions iΛ x₀ hx₀ M a ha)) v).1
           (op ((smallBaseChange B S hS (D.relativeMap πa) (D.splitRep πa)).obj U))) =
-      ((D.splitFunctions N (D.fiberFunctions iΛ x₀ hx₀ N b hb)) (f.hom.hom v)).val
+      ((D.splitFunctions N (D.fiberFunctions iΛ x₀ hx₀ N b hb)) (f.hom.hom v)).1
         (op ((smallBaseChange B S hS (D.relativeMap πb) (D.splitRep πb)).obj U)) := by
   subst hab
   exact D.morphismBase_transfer_functions ha hb m hm πa U v
@@ -269,7 +267,8 @@ theorem kernelTransfer_comp_p :
     letI := D.residueLinear iΛ x₀ hx₀
     D.kernelTransfer hd π hπ m hm ≫ (D.kernelExtension iΛ x₀ hx₀ M d hd π hπ).p =
       (D.kernelExtension iΛ x₀ hx₀ M d hd π hπ).p :=
-  transferMap_comp_retractionProjection B S hS (D.fiberIso iΛ x₀ hx₀ d)
+  transferMap_comp_retractionProjection B S hS (D.kernel_isSplitThickeningBy iΛ x₀ hx₀ M d hd π hπ)
+    (D.kernel_isSplitThickeningBy iΛ x₀ hx₀ M d hd π hπ) (D.fiberIso iΛ x₀ hx₀ d)
     (D.fiberIso iΛ x₀ hx₀ d) (D.relativeMap (D.homOf m.arrow).base)
     (D.relativeMap_comp_trivialBase_self hd π hπ m hm) (D.relativeMap_comp_arrowBase m)
     (D.homOf m.arrow).fibre (D.homOf_arrow_fibre_eq m (D.relativeMap_comp_arrowBase m))
@@ -322,11 +321,9 @@ def kernelAut :
     (D.autOf (D.homOf n.arrow).base (D.arrowBase_eq_id n hn) d.point.F (D.homOf n.arrow).fibre)
 
 /-- The morphism `r_*α` is an isomorphism. -/
-theorem isIso_kernelAut : IsIso (D.kernelAut π n hn) := by
+instance isIso_kernelAut : IsIso (D.kernelAut π n hn) := by
   unfold kernelAut
   infer_instance
-
-attribute [local instance] AlgebraicGeometry.Space.CoherentSituation.isIso_kernelAut
 
 /-- The module automorphism restricts to the identity of `𝒢₀`. -/
 theorem map_autOf_comp_fiberIso :
@@ -357,8 +354,6 @@ theorem f_comp_kernelAut :
     d.point.quasicoherent _ (D.map_autOf_comp_fiberIso n hn)
 
 end Automorphism
-
-attribute [local instance] AlgebraicGeometry.Space.CoherentSituation.isIso_kernelAut
 
 /-- The base and fibre of the comparison of a composite of arrows in `Coh_{X/Y}`. -/
 private theorem relativeMap_comp_fibre_of_eq_comp {A A' A'' : CoherentObject D}
@@ -398,7 +393,7 @@ theorem eq_of_kernelAut_eq (n n' : DeformationMorphism iΛ D.cohQ x₀ hx₀ d d
   have hh := CoherentHom.eq_of_autOf_eq D (D.homOf n.arrow) (D.homOf n'.arrow)
     (D.arrowBase_eq_id n hn) (D.arrowBase_eq_id n' hn') h'
   exact DeformationMorphism.ext_of_components _ _ _ _ (hn.trans hn'.symm)
-    (D.categoryData.homEquiv.injective hh)
+    ((Equiv.cast (D.categoryData.hom_type _ _)).injective hh)
 
 /-! ### The infinitesimal automorphisms -/
 
@@ -411,14 +406,14 @@ variable {x : (D.cohDef iΛ x₀ hx₀).carrier}
 
 /-- The pushforward of `x` to the dual numbers. -/
 abbrev dualPoint : (D.cohDef iΛ x₀ hx₀).carrier :=
-  (PF.obj (dualNumbersUnder (p := (D.cohDef iΛ x₀ hx₀).projection) (x := x))).val
+  (PF.obj (dualNumbersUnder (p := (D.cohDef iΛ x₀ hx₀).projection) (x := x))).1
 
 /-- The pushforward of `x` to the dual numbers lies over `k[ε]`. -/
 theorem algebra_dualPoint :
     ((D.cohDef iΛ x₀ hx₀).objects (D.dualPoint iΛ x₀ hx₀ PF)).algebra =
       (squareZeroExtensionArtinian.{u, u, u} Λ k).obj (FGModuleCat.of k (ULift.{u} k)) :=
   ((D.cohDef iΛ x₀ hx₀).object_projection _).symm.trans
-    ((PF.obj (dualNumbersUnder (p := (D.cohDef iΛ x₀ hx₀).projection) (x := x))).property.trans
+    ((PF.obj (dualNumbersUnder (p := (D.cohDef iΛ x₀ hx₀).projection) (x := x))).2.trans
       (algebrasUnder_artinianDualNumbers_right_eq ((D.cohDef iΛ x₀ hx₀).projection.obj x)))
 
 /-- **The pushforward of an object over `k` to the dual numbers has a trivial base.** -/
@@ -456,7 +451,7 @@ theorem ringHom_eq_id_of_isHomLift {y : (D.cohDef iΛ x₀ hx₀).carrier}
 theorem finiteDimensional_hom_copowerObj_basePoint (M : FGModuleCat.{u} k) :
     letI := D.residueLinear iΛ x₀ hx₀
     FiniteDimensional k (x₀.F ⟶ ModuleDeformation.copowerObj x₀.F M) := by
-  let : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property) :=
+  let : HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2) :=
     HasExt.standard _
   let := D.residueLinear iΛ x₀ hx₀
   obtain ⟨-, h₀⟩ := D.finiteDimensional_ext_one_and_hom_basePoint iΛ x₀ hx₀
@@ -474,7 +469,7 @@ automorphism. -/
 abbrev infEndo (a : infinitesimalAutomorphismKernel PF
     (tangentReduction (p := (D.cohDef iΛ x₀ hx₀).projection) (x := x))) :
     D.dualPoint iΛ x₀ hx₀ PF ⟶ D.dualPoint iΛ x₀ hx₀ PF :=
-  a.val.asIso.hom.val
+  a.val.hom.1
 
 /-- The endomorphism underlying a product `a * b` is the composite of those of `b` and `a`. -/
 theorem infEndo_mul (a b : infinitesimalAutomorphismKernel PF
@@ -489,7 +484,7 @@ theorem ringHom_infEndo (a : infinitesimalAutomorphismKernel PF
     ((D.cohDef iΛ x₀ hx₀).morphisms _ _ (D.infEndo iΛ x₀ hx₀ PF a)).ringHom = 𝟙 _ :=
   haveI : (D.cohDef iΛ x₀ hx₀).projection.IsHomLift
       (𝟙 (dualNumbersUnder (p := (D.cohDef iΛ x₀ hx₀).projection) (x := x)).right)
-      (D.infEndo iΛ x₀ hx₀ PF a) := a.val.asIso.hom.property
+      (D.infEndo iΛ x₀ hx₀ PF a) := a.val.hom.2
   D.ringHom_eq_id_of_isHomLift iΛ x₀ hx₀
     (A := (dualNumbersUnder (p := (D.cohDef iΛ x₀ hx₀).projection) (x := x)).right) _
 
@@ -517,7 +512,7 @@ def infAut (a : infinitesimalAutomorphismKernel PF
     (tangentReduction (p := (D.cohDef iΛ x₀ hx₀).projection) (x := x))) :
     Aut ((retractionPushforward B S hS (D.relativeMap hT.choose) (D.splitRep hT.choose)).obj
       ((D.cohDef iΛ x₀ hx₀).objects (D.dualPoint iΛ x₀ hx₀ PF)).point.F) :=
-  Aut.of <| @asIso _ _ _ _
+  @asIso _ _ _ _
     (D.kernelAut hT.choose ((D.cohDef iΛ x₀ hx₀).morphisms _ _ (D.infEndo iΛ x₀ hx₀ PF a))
       (D.ringHom_infEndo iΛ x₀ hx₀ PF a))
     (D.isIso_kernelAut hT.choose ((D.cohDef iΛ x₀ hx₀).morphisms _ _ (D.infEndo iΛ x₀ hx₀ PF a))
@@ -526,7 +521,7 @@ def infAut (a : infinitesimalAutomorphismKernel PF
 /-- The underlying morphism of `infAut c` is `r_*α` for the module automorphism `α` of `c`. -/
 theorem infAut_hom (c : infinitesimalAutomorphismKernel PF
     (tangentReduction (p := (D.cohDef iΛ x₀ hx₀).projection) (x := x))) :
-    (D.infAut iΛ x₀ hx₀ PF hT c).asIso.hom =
+    (D.infAut iΛ x₀ hx₀ PF hT c).hom =
       D.kernelAut hT.choose ((D.cohDef iΛ x₀ hx₀).morphisms _ _ (D.infEndo iΛ x₀ hx₀ PF c))
         (D.ringHom_infEndo iΛ x₀ hx₀ PF c) :=
   rfl
@@ -535,9 +530,8 @@ theorem infAut_hom (c : infinitesimalAutomorphismKernel PF
 theorem infAut_mul (a b : infinitesimalAutomorphismKernel PF
     (tangentReduction (p := (D.cohDef iΛ x₀ hx₀).projection) (x := x))) :
     D.infAut iΛ x₀ hx₀ PF hT (a * b) = D.infAut iΛ x₀ hx₀ PF hT a * D.infAut iΛ x₀ hx₀ PF hT b := by
-  refine Aut.ext (Iso.ext ?_)
-  rw [Aut.mul_asIso]
-  exact ((D.infAut_hom iΛ x₀ hx₀ PF hT (a * b)).trans
+  rw [Aut.Aut_mul_def]
+  exact Iso.ext ((D.infAut_hom iΛ x₀ hx₀ PF hT (a * b)).trans
     ((D.kernelAut_infEndo_mul iΛ x₀ hx₀ PF hT a b).trans
       (congrArg₂ (· ≫ ·) (D.infAut_hom iΛ x₀ hx₀ PF hT b).symm
         (D.infAut_hom iΛ x₀ hx₀ PF hT a).symm)))
@@ -554,7 +548,7 @@ def infAction :
 -/
 theorem infAction_hom (a : infinitesimalAutomorphismKernel PF
     (tangentReduction (p := (D.cohDef iΛ x₀ hx₀).projection) (x := x))) :
-    (D.infAction iΛ x₀ hx₀ PF hT a).asIso.hom =
+    (D.infAction iΛ x₀ hx₀ PF hT a).hom =
       D.kernelAut hT.choose ((D.cohDef iΛ x₀ hx₀).morphisms _ _ (D.infEndo iΛ x₀ hx₀ PF a))
       (D.ringHom_infEndo iΛ x₀ hx₀ PF a) :=
   rfl
@@ -563,11 +557,10 @@ theorem infAction_hom (a : infinitesimalAutomorphismKernel PF
 theorem infAction_injective : Function.Injective (D.infAction iΛ x₀ hx₀ PF hT) := by
   intro a b h
   have hn := D.eq_of_kernelAut_eq (D.algebra_dualPoint iΛ x₀ hx₀ PF) hT.choose _ _
-    (D.ringHom_infEndo iΛ x₀ hx₀ PF a) (D.ringHom_infEndo iΛ x₀ hx₀ PF b)
-    (congrArg (fun t => t.asIso.hom) h)
+    (D.ringHom_infEndo iΛ x₀ hx₀ PF a) (D.ringHom_infEndo iΛ x₀ hx₀ PF b) (congrArg Iso.hom h)
   have hφ : D.infEndo iΛ x₀ hx₀ PF a = D.infEndo iΛ x₀ hx₀ PF b :=
     ((D.cohDef iΛ x₀ hx₀).morphisms _ _).injective hn
-  exact Subtype.ext (Aut.ext (Iso.ext (Functor.Fiber.hom_ext hφ)))
+  exact Subtype.ext (Iso.ext (Functor.Fiber.hom_ext hφ))
 
 /-- The reversed arrow of the transport along the scaling `ε ↦ c ε`. -/
 abbrev scalingMorphism (c : k) :=
@@ -607,7 +600,7 @@ theorem kernelAut_comp_kernelTransfer_scaling (c : k)
   let nb := (D.cohDef iΛ x₀ hx₀).morphisms _ _ (D.infEndo iΛ x₀ hx₀ PF b)
   let mc := D.scalingMorphism iΛ x₀ hx₀ PF c
   have hb' : D.infEndo iΛ x₀ hx₀ PF b = PF.transportHom f a.val :=
-    congrArg (fun t => t.asIso.hom.val) hab
+    congrArg (fun t => t.hom.1) hab
   have he : PF.map f ≫ D.infEndo iΛ x₀ hx₀ PF b = D.infEndo iΛ x₀ hx₀ PF a ≫ PF.map f := by
     rw [hb']
     exact PF.map_transportHom f a.val
@@ -651,12 +644,12 @@ theorem finiteDimensional_infinitesimalAutomorphism_cohDef
     hT.choose_spec
   have : FiniteDimensional k (E.shortComplex.X₃ ⟶ E.shortComplex.X₁) :=
     D.finiteDimensional_hom_copowerObj_basePoint iΛ x₀ hx₀ _
-  have hi : ∀ a, E.shortComplex.f ≫ (D.infAction iΛ x₀ hx₀ PF hT a).asIso.hom =
+  have hi : ∀ a, E.shortComplex.f ≫ (D.infAction iΛ x₀ hx₀ PF hT a).hom =
       E.shortComplex.f := fun a =>
     D.f_comp_kernelAut (D.algebra_dualPoint iΛ x₀ hx₀ PF) hT.choose hT.choose_spec
       ((D.cohDef iΛ x₀ hx₀).morphisms _ _ (D.infEndo iΛ x₀ hx₀ PF a))
       (D.ringHom_infEndo iΛ x₀ hx₀ PF a)
-  have hq : ∀ a, (D.infAction iΛ x₀ hx₀ PF hT a).asIso.hom ≫ E.shortComplex.g =
+  have hq : ∀ a, (D.infAction iΛ x₀ hx₀ PF hT a).hom ≫ E.shortComplex.g =
       E.shortComplex.g := fun a =>
     D.kernelAut_comp_p (D.algebra_dualPoint iΛ x₀ hx₀ PF) hT.choose hT.choose_spec
       ((D.cohDef iΛ x₀ hx₀).morphisms _ _ (D.infEndo iΛ x₀ hx₀ PF a))
@@ -691,7 +684,7 @@ morphisms of `Coh_{X/Y}`, which carry morphisms of sheaves of modules, live one 
 @[stacks 08W8]
 theorem finiteDimensional_tangentSpace_and_infinitesimalAutomorphisms_cohDef
     [IsLocallyNoetherian S]
-    (hlfp : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj)) [Module.Finite Λ k]
+    (hlfp : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1)) [Module.Finite Λ k]
     (hiΛ : AlgebraicGeometry.IsOpenImmersion iΛ)
     (hfinite : AlgebraicGeometry.LocallyOfFiniteType
         (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) ∧
@@ -699,7 +692,7 @@ theorem finiteDimensional_tangentSpace_and_infinitesimalAutomorphisms_cohDef
     ∃ hp : IsDeformationCategory.{u, u, u} (D.cohDef iΛ x₀ hx₀).projection,
       (letI : Fact (IsPredeformationCategory.{u, u, u}
           (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p) := ⟨hp.predeformation⟩;
-        letI : Fact (SchlessingerConditionS2 (Functor.Elements.π
+        letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π
           (isomorphismClasses (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection)
             hp.predeformation.cofibered))) := ⟨tangentConditionS2.{u, u, u} hp⟩;
         FiniteDimensional k (tangentSpaceArtinian.{u, u, u} Λ k

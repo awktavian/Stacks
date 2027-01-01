@@ -82,7 +82,7 @@ theorem exists_iso_of_heq_fibreComp {La Lab : C₁ ⥤ C₀} {Lb : C₁ ⥤ C₁
     rw [← cancel_epi (τ.hom.app F₂), h1, Iso.hom_inv_id_app]
   refine ⟨(asIso fib).symm ≪≫ γ.app F₂, ?_⟩
   rw [← eq_of_heq hk]
-  change La.map (CategoryTheory.inv fib ≫ γ.hom.app F₂) ≫ τ.hom.app F₂ ≫ La.map fib ≫ f₁ = f₁
+  show La.map (CategoryTheory.inv fib ≫ γ.hom.app F₂) ≫ τ.hom.app F₂ ≫ La.map fib ≫ f₁ = f₁
   rw [Functor.map_comp, Category.assoc, h2, Iso.inv_hom_id_app_assoc, ← Functor.map_comp_assoc,
     IsIso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
@@ -217,13 +217,13 @@ are isomorphic in the fibre. -/
 theorem _root_.CategoryTheory.Functor.Fiber.isIsomorphic_of_hom {𝒳 𝒮 : Type*} {_ : Category* 𝒳}
     {_ : Category* 𝒮} {p : 𝒳 ⥤ 𝒮} (hp : p.IsFiberedInGroupoids) {S₀ : 𝒮} {a b : p.Fiber S₀}
     (φ : a ⟶ b) : IsIsomorphic a b := by
-  have : p.IsHomLift (𝟙 S₀) φ.val := φ.property
-  have := hp.isStronglyCartesian_homLift (𝟙 S₀) φ.val
-  have : IsIso φ.val := Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 S₀) φ.val
-  have : p.IsHomLift (Iso.refl S₀).hom (asIso φ.val).hom := φ.property
-  have hinv : p.IsHomLift (𝟙 S₀) (asIso φ.val).inv := IsHomLift.inv_lift_inv p (Iso.refl S₀) _
-  exact ⟨⟨φ, ⟨(asIso φ.val).inv, hinv⟩, Subtype.ext (asIso φ.val).hom_inv_id,
-    Subtype.ext (asIso φ.val).inv_hom_id⟩⟩
+  have : p.IsHomLift (𝟙 S₀) φ.1 := φ.2
+  have := hp.isStronglyCartesian_homLift (𝟙 S₀) φ.1
+  have : IsIso φ.1 := Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 S₀) φ.1
+  have : p.IsHomLift (Iso.refl S₀).hom (asIso φ.1).hom := φ.2
+  have hinv : p.IsHomLift (𝟙 S₀) (asIso φ.1).inv := IsHomLift.inv_lift_inv p (Iso.refl S₀) _
+  exact ⟨⟨φ, ⟨(asIso φ.1).inv, hinv⟩, Subtype.ext (asIso φ.1).hom_inv_id,
+    Subtype.ext (asIso φ.1).inv_hom_id⟩⟩
 
 /-- A morphism of objects under `x` whose right component lies over a transport lies, under
 `Under.post p`, over the identity of the common image. -/
@@ -301,26 +301,25 @@ variable (hY : IsTerminal D.Y) {x : CoherentObject D} {U : BigFppfOver B S hS}
 include hY in
 /-- The test scheme of a lift of `x` along `b` is the test scheme of `U`. -/
 theorem fiber_T_eq (y : (Under.post (coherentCFG D).val.p).Fiber (Under.mk b)) :
-    y.val.right.T = D.terminalTestScheme hY U :=
-  D.schemesOver_ext_of_isTerminal hY (congrArg (fun t => t.right) y.property)
+    y.1.right.T = D.terminalTestScheme hY U :=
+  D.schemesOver_ext_of_isTerminal hY (congrArg (fun t => t.right) y.2)
 
 /-- The arrow `x ⟶ y` of a lift of `x` along `b`, as a morphism of `Coh_{X/Y}`. -/
 def fiberArrow (y : (Under.post (coherentCFG D).val.p).Fiber (Under.mk b)) :
-    CoherentHom x y.val.right :=
-  y.val.hom
+    CoherentHom x y.1.right :=
+  y.1.hom
 
 /-- The arrow of a lift of `x` along `b` lies over `b`. -/
 theorem terminalTestMap_comp_eqToHom
     (y : (Under.post (coherentCFG D).val.p).Fiber (Under.mk b)) :
     D.terminalTestMap hY x b ≫ eqToHom (fiber_T_eq hY y).symm = (fiberArrow y).base := by
-  have hw := Under.w (eqToHom y.property)
+  have hw := Under.w (eqToHom y.2)
   rw [Under.eqToHom_right] at hw
-  have hw' : (coherentCFG D).val.p.map y.val.hom ≫ eqToHom (congrArg (fun t => t.right)
-      y.property) =
+  have hw' : (coherentCFG D).val.p.map y.1.hom ≫ eqToHom (congrArg (fun t => t.right) y.2) =
       b := hw
   apply CostructuredArrow.hom_ext
   rw [CostructuredArrow.comp_left, CostructuredArrow.eqToHom_left]
-  change b ≫ _ = (coherentCFG D).val.p.map y.val.hom
+  show b ≫ _ = (coherentCFG D).val.p.map y.1.hom
   exact (comp_eqToHom_iff _ _ _).2 hw'.symm
 
 /-- The base of the arrow of a lift of `x` along `b` is the morphism of test schemes of `b`, read
@@ -332,14 +331,14 @@ theorem fiber_base_heq (y : (Under.post (coherentCFG D).val.p).Fiber (Under.mk b
 /-- A morphism of lifts of `x` along `b` lies over the identification of their test schemes. -/
 theorem fiberHom_base {y y' : (Under.post (coherentCFG D).val.p).Fiber (Under.mk b)}
     (φ : y ⟶ y') :
-    (φ.val.right : CoherentHom y.val.right y'.val.right).base =
+    (φ.1.right : CoherentHom y.1.right y'.1.right).base =
       eqToHom ((fiber_T_eq hY y).trans (fiber_T_eq hY y').symm) := by
-  have h1 : (coherentCFG D).val.p.IsHomLift (Under.Hom.right (𝟙 (Under.mk b))) φ.val.right :=
-    Deformation.Artin.underPost_isHomLift_right _ (𝟙 (Under.mk b)) φ.val φ.property
-  have hfac := IsHomLift.fac' (coherentCFG D).val.p (Under.Hom.right (𝟙 (Under.mk b))) φ.val.right
+  have h1 : (coherentCFG D).val.p.IsHomLift (Under.Hom.right (𝟙 (Under.mk b))) φ.1.right :=
+    Deformation.Artin.underPost_isHomLift_right _ (𝟙 (Under.mk b)) φ.1 φ.2
+  have hfac := IsHomLift.fac' (coherentCFG D).val.p (Under.Hom.right (𝟙 (Under.mk b))) φ.1.right
   apply CostructuredArrow.hom_ext
   rw [CostructuredArrow.eqToHom_left]
-  change (coherentCFG D).val.p.map φ.val.right = _
+  show (coherentCFG D).val.p.map φ.1.right = _
   rw [hfac]
   simp only [Under.id_right, Category.id_comp, eqToHom_trans]
   rfl
@@ -355,13 +354,13 @@ private theorem comp_comp_eq_of_comp_eq {A₁ A₂ A₃ A₄ : CoherentObject D}
 morphisms of `Coh_{X/Y}` over the identity in both directions between `y` and `L`. -/
 private theorem exists_lift_of_fiber (y : (Under.post (coherentCFG D).val.p).Fiber (Under.mk b)) :
     ∃ L : D.ThickeningLift x (D.terminalTestMap hY x b),
-      Quotient.mk _ L = liftClassOf y.val.right (fiberArrow y) (fiber_T_eq hY y)
+      Quotient.mk _ L = liftClassOf y.1.right (fiberArrow y) (fiber_T_eq hY y)
         (fiber_base_heq hY y) ∧
-      (∃ ψ : CoherentHom y.val.right L.toObject, ψ.base = eqToHom (fiber_T_eq hY y) ∧
+      (∃ ψ : CoherentHom y.1.right L.toObject, ψ.base = eqToHom (fiber_T_eq hY y) ∧
         (fiberArrow y).comp ψ = L.toHom) ∧
-      ∃ χ : CoherentHom L.toObject y.val.right, χ.base = eqToHom (fiber_T_eq hY y).symm ∧
+      ∃ χ : CoherentHom L.toObject y.1.right, χ.base = eqToHom (fiber_T_eq hY y).symm ∧
         L.toHom.comp χ = fiberArrow y := by
-  obtain ⟨L, hL⟩ := Quotient.exists_rep (liftClassOf y.val.right (fiberArrow y)
+  obtain ⟨L, hL⟩ := Quotient.exists_rep (liftClassOf y.1.right (fiberArrow y)
     (fiber_T_eq hY y) (fiber_base_heq hY y))
   exact ⟨L, hL, exists_comp_eq_of_liftClassOf_eq_mk _ _ _ _ L hL.symm⟩
 
@@ -370,18 +369,18 @@ private theorem exists_lift_of_fiber (y : (Under.post (coherentCFG D).val.p).Fib
 def fiberLiftClass :
     Quotient (isIsomorphicSetoid ((Under.post (coherentCFG D).val.p).Fiber (Under.mk b))) →
       D.ThickeningLiftClass x (D.terminalTestMap hY x b) :=
-  Quotient.lift (fun y => liftClassOf y.val.right (fiberArrow y) (fiber_T_eq hY y)
+  Quotient.lift (fun y => liftClassOf y.1.right (fiberArrow y) (fiber_T_eq hY y)
     (fiber_base_heq hY y)) (by
       rintro y y' ⟨e⟩
-      obtain ⟨L, hL⟩ := Quotient.exists_rep (liftClassOf y'.val.right (fiberArrow y')
+      obtain ⟨L, hL⟩ := Quotient.exists_rep (liftClassOf y'.1.right (fiberArrow y')
         (fiber_T_eq hY y') (fiber_base_heq hY y'))
       obtain ⟨⟨ψ', hψ', hc'⟩, -⟩ :=
         exists_comp_eq_of_liftClassOf_eq_mk _ _ _ _ L hL.symm
-      have hw : (fiberArrow y).comp (e.hom.val.right : CoherentHom y.val.right y'.val.right) =
-          fiberArrow y' := Under.w e.hom.val
+      have hw : (fiberArrow y).comp (e.hom.1.right : CoherentHom y.1.right y'.1.right) =
+          fiberArrow y' := Under.w e.hom.1
       refine (liftClassOf_eq_mk_of_comp_eq _ _ _ _ L
-        ((e.hom.val.right : CoherentHom y.val.right y'.val.right).comp ψ') ?_ ?_).trans hL
-      · change (e.hom.val.right : CoherentHom y.val.right y'.val.right).base ≫ ψ'.base = _
+        ((e.hom.1.right : CoherentHom y.1.right y'.1.right).comp ψ') ?_ ?_).trans hL
+      · change (e.hom.1.right : CoherentHom y.1.right y'.1.right).base ≫ ψ'.base = _
         rw [fiberHom_base hY e.hom, hψ', eqToHom_trans]
       · exact (CoherentHom.assoc (modulePushforwardCoherence B S hS) _ _ _).symm.trans
           ((congrArg (fun t => CoherentHom.comp t ψ') hw).trans hc'))
@@ -390,7 +389,7 @@ def fiberLiftClass :
 the module of `x` determined by `y`. -/
 theorem fiberLiftClass_mk (y : (Under.post (coherentCFG D).val.p).Fiber (Under.mk b)) :
     D.fiberLiftClass hY (Quotient.mk _ y) =
-      liftClassOf y.val.right (fiberArrow y) (fiber_T_eq hY y) (fiber_base_heq hY y) :=
+      liftClassOf y.1.right (fiberArrow y) (fiber_T_eq hY y) (fiber_base_heq hY y) :=
   rfl
 
 /-- **Two lifts of `x` along `b` related by a morphism of `Coh_{X/Y}` under `x` over the
@@ -398,14 +397,13 @@ identification of their test schemes are isomorphic**: the morphism is a morphis
 and the fibres of a category fibred in groupoids are groupoids. -/
 theorem isIsomorphic_of_coherentHom
     {y y' : (Under.post (coherentCFG D).val.p).Fiber (Under.mk b)}
-    (Θ : CoherentHom y.val.right y'.val.right)
+    (Θ : CoherentHom y.1.right y'.1.right)
     (hΘ : Θ.base = eqToHom ((fiber_T_eq hY y).trans (fiber_T_eq hY y').symm))
     (hc : (fiberArrow y).comp Θ = fiberArrow y') : IsIsomorphic y y' := by
   refine Functor.Fiber.isIsomorphic_of_hom
     (Deformation.Artin.underPost_isFiberedInGroupoids _ (coherentCFG D).property x)
     (a := y) (b := y') ⟨Under.homMk (T := (coherentCFG D).val.obj)
-      (Θ : y.val.right ⟶ y'.val.right) hc,
-          Under.post_isHomLift_id_of_map_right _ y.property y'.property _ ?_⟩
+      (Θ : y.1.right ⟶ y'.1.right) hc, Under.post_isHomLift_id_of_map_right _ y.2 y'.2 _ ?_⟩
   exact (congrArg CommaMorphism.left hΘ).trans
     ((CostructuredArrow.eqToHom_left _).trans (eqToHom_trans _ _).symm)
 
@@ -418,7 +416,7 @@ theorem fiberLiftClass_injective : Function.Injective (D.fiberLiftClass hY (b :=
   obtain ⟨L, hL, ⟨ψ, hψ, hc⟩, -⟩ := exists_lift_of_fiber hY y
   obtain ⟨-, ⟨χ, hχ, hc'⟩⟩ := exists_comp_eq_of_liftClassOf_eq_mk _ _ _ _ L (hcc.symm.trans hL.symm)
   refine Quotient.sound (isIsomorphic_of_coherentHom hY (ψ.comp χ) ?_ ?_)
-  · change ψ.base ≫ χ.base = _
+  · show ψ.base ≫ χ.base = _
     rw [hψ, hχ, eqToHom_trans]
   · exact comp_comp_eq_of_comp_eq hc hc'
 
@@ -466,7 +464,7 @@ theorem comp_comp_base_eq {A₁ A₂ A₃ A₄ : CoherentObject D} {T₁ T₄ : 
     (e₆ : T₄ = A₄.T) (hχ : χ.base = eqToHom e₁) (hΦ : Φ.base = eqToHom e₂ ≫ G ≫ eqToHom e₃)
     (hψ : ψ.base = eqToHom e₄) :
     ((χ.comp Φ).comp ψ).base = eqToHom e₅ ≫ G ≫ eqToHom e₆ := by
-  change (χ.base ≫ Φ.base) ≫ ψ.base = _
+  show (χ.base ≫ Φ.base) ≫ ψ.base = _
   rw [hχ, hΦ, hψ]
   simp
 
@@ -489,8 +487,8 @@ theorem fiberLiftClass_naturality {V : BigFppfOver B S hS}
     {b' : (coherentCFG D).val.p.obj x ⟶ V} (g : V ⟶ U) (hg : b' ≫ g = b)
     (yU : (Under.post (coherentCFG D).val.p).Fiber (Under.mk b))
     (yV : (Under.post (coherentCFG D).val.p).Fiber (Under.mk b'))
-    (φ : yV.val.right ⟶ yU.val.right) (hφ : (coherentCFG D).val.p.IsHomLift g φ)
-    (hw : yV.val.hom ≫ φ = yU.val.hom) :
+    (φ : yV.1.right ⟶ yU.1.right) (hφ : (coherentCFG D).val.p.IsHomLift g φ)
+    (hw : yV.1.hom ≫ φ = yU.1.hom) :
     D.fiberLiftClass hY (Quotient.mk _ yV) =
       ThickeningLiftClass.pullback (D.terminalTestSchemeMap hY g)
         (terminalTestMap_comp_terminalTestSchemeMap hY g hg)
@@ -499,18 +497,18 @@ theorem fiberLiftClass_naturality {V : BigFppfOver B S hS}
   obtain ⟨LU, hLU, ⟨ψU, hψU, hcU⟩, -⟩ := exists_lift_of_fiber hY yU
   obtain ⟨LV, hLV, -, χV, hχV, hcV⟩ := exists_lift_of_fiber hY yV
   rw [← hLU, ← hLV, ThickeningLiftClass.pullback_mk, ThickeningLift.pullback_eq_pullbackLift]
-  have hw' : (fiberArrow yV).comp (φ : CoherentHom yV.val.right yU.val.right) = fiberArrow yU := hw
+  have hw' : (fiberArrow yV).comp (φ : CoherentHom yV.1.right yU.1.right) = fiberArrow yU := hw
   have hfac := IsHomLift.fac' (coherentCFG D).val.p g φ
   have hb := eq_eqToHom_comp_terminalTestSchemeMap hY (fiber_T_eq hY yV) (fiber_T_eq hY yU).symm
-    (φ : CoherentHom yV.val.right yU.val.right) g hfac
-  have hΦ : ((χV.comp (φ : CoherentHom yV.val.right yU.val.right)).comp ψU).base =
+    (φ : CoherentHom yV.1.right yU.1.right) g hfac
+  have hΦ : ((χV.comp (φ : CoherentHom yV.1.right yU.1.right)).comp ψU).base =
       D.terminalTestSchemeMap hY g :=
     (comp_comp_base_eq _ χV _ ψU _ _ _ _ rfl rfl hχV hb hψU).trans (by simp)
-  have hc : LV.toHom.comp ((χV.comp (φ : CoherentHom yV.val.right yU.val.right)).comp ψU) =
+  have hc : LV.toHom.comp ((χV.comp (φ : CoherentHom yV.1.right yU.1.right)).comp ψU) =
       LU.toHom :=
     comp_comp_eq_of_comp_eq (comp_comp_eq_of_comp_eq hcV hw') hcU
   revert hΦ hc
-  generalize (χV.comp (φ : CoherentHom yV.val.right yU.val.right)).comp ψU = Θ
+  generalize (χV.comp (φ : CoherentHom yV.1.right yU.1.right)).comp ψU = Θ
   obtain ⟨g', fib, hfib⟩ := Θ
   intro hΦ hc
   change g' = _ at hΦ

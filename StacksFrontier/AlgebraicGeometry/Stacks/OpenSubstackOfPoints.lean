@@ -125,7 +125,7 @@ theorem schemeSlicePoint_spacePointMap (p : Space.FieldValuedPoint B S hS (yoned
     schemeSlicePoint U (spacePointMap B S hS (yoneda.obj U) (schemeSlice B S hS U)
       (schemeSliceChart U) (p.class B S hS (yoneda.obj U))) = Space.schemePoint B S hS U p := by
   rw [spacePointMap_class]
-  change schemeSlicePointOfField U _ = _
+  show schemeSlicePointOfField U _ = _
   simp only [schemeSlicePointOfField, Iso.trans_inv, Functor.mapIso_inv, eqToIso.inv,
     BigFppfOver.toScheme, Functor.comp_map, BigFppfOver.forget, Over.forget_map,
     Over.eqToHom_left]
@@ -196,7 +196,7 @@ lands in `V`. -/
 theorem forall_mem_of_hom_iff_range_subset {U : BigFppfOver B S hS}
     {Ω : Set (points B S hS (schemeSlice B S hS U).val (schemeSlice B S hS U).property)}
     {V : Set ((BigFppfOver.toScheme B S hS).obj U)}
-    (hΩV : ∀ z, z ∈ Ω ↔ schemeSlicePoint U z ∈ V) (T : BigFppfOver B U.left.obj U.left.property) :
+    (hΩV : ∀ z, z ∈ Ω ↔ schemeSlicePoint U z ∈ V) (T : BigFppfOver B U.left.1 U.left.2) :
     (∀ (r : FieldValuedPoint B S hS (schemeSlice B S hS U).val) (_ : r.obj ⟶ T),
         pointClass B S hS _ (schemeSlice B S hS U).property r ∈ Ω) ↔
       Set.range (B.inclusion.map T.hom) ⊆ V := by
@@ -204,7 +204,7 @@ theorem forall_mem_of_hom_iff_range_subset {U : BigFppfOver B S hS}
   · rintro h _ ⟨t, rfl⟩
     obtain ⟨p, hp⟩ := Space.exists_fieldValuedPoint_schemePoint_eq B S hS
       ((Over.map U.hom).obj T) t
-    let o : BigFppfOver B U.left.obj U.left.property := Over.mk (p.value.left ≫ T.hom)
+    let o : BigFppfOver B U.left.1 U.left.2 := Over.mk (p.value.left ≫ T.hom)
     let r : FieldValuedPoint B S hS (schemeSlice B S hS U).val :=
       { carrier := p.carrier
         base := (Over.map U.hom).obj o
@@ -218,7 +218,7 @@ theorem forall_mem_of_hom_iff_range_subset {U : BigFppfOver B S hS}
     refine (hΩV _).2 (h ?_)
     refine ⟨B.inclusion.map ψ.left (((BigFppfOver.toScheme B S hS).mapIso
       (eqToIso r.over) ≪≫ r.isSpec).inv (IsLocalRing.closedPoint r.carrier)), ?_⟩
-    change _ = schemeSlicePointOfField U r
+    show _ = schemeSlicePointOfField U r
     unfold schemeSlicePointOfField
     rw [← Over.w ψ, B.inclusion.map_comp]
     rfl
@@ -231,10 +231,10 @@ morphism of `T` lands in `V`. -/
 theorem exists_isOpen_pointsWithin_iff (𝒳 : AlgebraicStacks.{u, w} B S hS)
     (Ω : Set (points B S hS 𝒳.val.val 𝒳.val.property))
     (hΩ : @IsOpen _ (pointTopology B S hS 𝒳.val) Ω) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom) :
     ∃ V : Set ((BigFppfOver.toScheme B S hS).obj U), IsOpen V ∧
-      ∀ T : BigFppfOver B U.left.obj U.left.property,
+      ∀ T : BigFppfOver B U.left.1 U.left.2,
         pointsWithin 𝒳 Ω (y.obj T) ↔ Set.range (B.inclusion.map T.hom) ⊆ V := by
   let F : (schemeSlice B S hS U).val ⥤ᵇ 𝒳.val.val := ⟨y, hy⟩
   let := pointTopology B S hS (schemeSlice B S hS U)
@@ -260,18 +260,14 @@ representability by algebraic spaces and the open-immersion condition; the full 
 then an algebraic stack by **Stacks 05UM**. -/
 theorem exists_openSubstack_property_eq (𝒳 : AlgebraicStacks.{u, w} B S hS)
     (P : ObjectProperty 𝒳.val.val.obj) (hP : ∀ {a b : 𝒳.val.val.obj}, (a ⟶ b) → P b → P a)
-    (hopen : ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj),
+    (hopen : ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj),
       y ⋙ 𝒳.val.val.p = Over.map U.hom →
-        ∃ V : BigFppfOver B U.left.obj U.left.property,
-            _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
-          ∀ T : BigFppfOver B U.left.obj U.left.property, Nonempty (T ⟶ V) ↔ P (y.obj T)) :
+        ∃ V : BigFppfOver B U.left.1 U.left.2, _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
+          ∀ T : BigFppfOver B U.left.1 U.left.2, Nonempty (T ⟶ V) ↔ P (y.obj T)) :
     ∃ W : OpenSubstack 𝒳, W.property = P := by
-  have hiso : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj),
+  have hiso : ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj),
       y ⋙ 𝒳.val.val.p = Over.map U.hom →
-        ∃ V : BigFppfOver B U.left.obj U.left.property,
-          _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
+        ∃ V : BigFppfOver B U.left.1 U.left.2, _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
           Nonempty ((fullSubcategoryBaseChangeSubfunctor 𝒳 hP y).toFunctor ≅ yoneda.obj V) := by
     intro U y hy
     obtain ⟨V, hV, hVP⟩ := hopen U y hy
@@ -279,11 +275,11 @@ theorem exists_openSubstack_property_eq (𝒳 : AlgebraicStacks.{u, w} B S hS)
       (subsingleton_fullSubcategoryBaseChangeSubfunctor 𝒳 hP y)
       (fun T => subsingleton_hom_of_isOpenImmersion B S hS U V hV T.unop) fun T => ?_⟩
     rw [hVP T.unop]
-    exact ⟨fun ⟨s⟩ => s.property, fun h => ⟨⟨Over.mkIdTerminal.from T.unop, h⟩⟩⟩
+    exact ⟨fun ⟨s⟩ => s.2, fun h => ⟨⟨Over.mkIdTerminal.from T.unop, h⟩⟩⟩
   have hrep : IsRepresentableByAlgebraicSpaces B S hS (fullSubcategoryBasedInclusion 𝒳 P) :=
     isRepresentableByAlgebraicSpaces_fullSubcategoryBasedInclusion 𝒳 hP fun U y hy => by
       obtain ⟨V, -, ⟨e⟩⟩ := hiso U y hy
-      exact (isAlgebraicSpace_yoneda B U.left.obj U.left.property V).of_iso e.symm
+      exact (isAlgebraicSpace_yoneda B U.left.1 U.left.2 V).of_iso e.symm
   let 𝒳P : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS) :=
     CatFiberedInGroupoids.mk (fullSubcategoryBased 𝒳 P)
       (isFiberedInGroupoids_fullSubcategoryBased 𝒳 hP)
@@ -303,15 +299,13 @@ when every point of `|𝒳|` seen by `y T` lies in `Ω`. -/
 theorem exists_isOpenImmersion_pointsWithin_iff (𝒳 : AlgebraicStacks.{u, w} B S hS)
     (Ω : Set (points B S hS 𝒳.val.val 𝒳.val.property))
     (hΩ : @IsOpen _ (pointTopology B S hS 𝒳.val) Ω) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
+    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom) :
-    ∃ V : BigFppfOver B U.left.obj U.left.property,
-      _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
-      ∀ T : BigFppfOver B U.left.obj U.left.property, Nonempty (T ⟶
-          V) ↔ pointsWithin 𝒳 Ω (y.obj T) := by
+    ∃ V : BigFppfOver B U.left.1 U.left.2, _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
+      ∀ T : BigFppfOver B U.left.1 U.left.2, Nonempty (T ⟶ V) ↔ pointsWithin 𝒳 Ω (y.obj T) := by
   obtain ⟨V₀, hV₀, hV₀T⟩ := exists_isOpen_pointsWithin_iff 𝒳 Ω hΩ U y hy
   obtain ⟨V, i, hi, hirange, hiuniv⟩ := exists_restrict_bigFppfOver
-    (Over.mk (𝟙 (B.obj U.left.property)) : BigFppfOver B U.left.obj U.left.property) ⟨V₀, hV₀⟩
+    (Over.mk (𝟙 (B.obj U.left.2)) : BigFppfOver B U.left.1 U.left.2) ⟨V₀, hV₀⟩
   have hVhom : V.hom = i.left := by simpa using (Over.w i).symm
   refine ⟨V, by rwa [hVhom], fun T => ?_⟩
   rw [hV₀T T]
@@ -321,11 +315,11 @@ theorem exists_isOpenImmersion_pointsWithin_iff (𝒳 : AlgebraicStacks.{u, w} B
     rw [hT, hVhom, B.inclusion.map_comp]
     rintro _ ⟨t, rfl⟩
     have : B.inclusion.map i.left (B.inclusion.map h.left t) ∈
-        Set.range ((BigFppfOver.toScheme B U.left.obj U.left.property).map i) := ⟨_, rfl⟩
+        Set.range ((BigFppfOver.toScheme B U.left.1 U.left.2).map i) := ⟨_, rfl⟩
     rwa [hirange] at this
   · intro hT
     obtain ⟨h, -⟩ := hiuniv (Over.homMk T.hom (by simp) :
-      T ⟶ (Over.mk (𝟙 (B.obj U.left.property)) : BigFppfOver B U.left.obj U.left.property)) hT
+      T ⟶ (Over.mk (𝟙 (B.obj U.left.2)) : BigFppfOver B U.left.1 U.left.2)) hT
     exact ⟨h⟩
 
 /-- **The open substack with a prescribed open set of points (Stacks 06FJ, surjectivity).** For

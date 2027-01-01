@@ -62,13 +62,13 @@ theorem eq_zero_of_mul_eq_zero_of_flat (f : X ⟶ Y) [Flat f] [IsIntegral Y] {U 
   let ρ := X.presheaf.map (homOfLE hVle).op
   have hres : ρ b = 0 := by
     apply hreg'
-    change (f.appLE U V hVle) a * ρ b = (f.appLE U V hVle) a * 0
+    show (f.appLE U V hVle) a * ρ b = (f.appLE U V hVle) a * 0
     rw [mul_zero]
-    change ρ (f.app U a) * ρ b = 0
+    show ρ (f.app U a) * ρ b = 0
     rw [← map_mul, hab, map_zero]
-  change X.presheaf.germ _ x hx b = X.presheaf.germ _ x hx 0
+  show X.presheaf.germ _ x hx b = X.presheaf.germ _ x hx 0
   rw [← X.presheaf.germ_res_apply (homOfLE hVle) x hxV b, map_zero]
-  change X.presheaf.germ V x hxV (ρ b) = 0
+  show X.presheaf.germ V x hxV (ρ b) = 0
   rw [hres, map_zero]
 
 /-- **`Γ(Y, U) ⟶ Γ(X, f⁻¹U)` is an isomorphism on affine opens, for `f` flat, proper and
@@ -113,7 +113,7 @@ theorem isIso_app_of_flat_of_isIntegral (f : X ⟶ Y) [Flat f] [IsProper f] [Sur
   have hcomm : ∀ r : R, φD (algebraMap R Γ(Y, D) r) =
       algebraMap Γ(X, f ⁻¹ᵁ U) Γ(X, X.basicOpen a') (f.app U r) := by
     intro r
-    change (Y.presheaf.map (homOfLE (Y.basicOpen_le a)).op ≫ φD) r =
+    show (Y.presheaf.map (homOfLE (Y.basicOpen_le a)).op ≫ φD) r =
       (f.app U ≫ X.presheaf.map (homOfLE (X.basicOpen_le a')).op) r
     rw [Scheme.Hom.map_appLE]
     rfl
@@ -174,7 +174,7 @@ theorem isIso_c_of_flat_of_isNormal (f : X ⟶ Y) [Flat f] [IsProper f] [Surject
     exact Function.Bijective.of_comp_iff' hρ _
   refine Stacks.AlgebraicGeometry.isIso_c_of_isIso_app_basicOpen f
     (ι := Σ i, (Z i).toScheme.affineOpens)
-    (fun p ↦ (Z p.1).ι ''ᵁ p.2.val) (fun p ↦ p.2.property.image_of_isOpenImmersion _) ?_ ?_
+    (fun p ↦ (Z p.1).ι ''ᵁ p.2.1) (fun p ↦ p.2.2.image_of_isOpenImmersion _) ?_ ?_
   · rw [eq_top_iff]
     intro y _
     obtain ⟨i, hi⟩ := hcov y
@@ -189,7 +189,7 @@ theorem isIso_c_of_flat_of_isNormal (f : X ⟶ Y) [Flat f] [IsProper f] [Surject
         ‹_›
     have hVi : Nonempty ((Z i).ι ⁻¹ᵁ V) := by
       obtain ⟨z⟩ : Nonempty (Z i).toScheme := inferInstance
-      obtain ⟨y, hyZ, hyV⟩ := hVd.inter_open_nonempty (Z i) (Z i).isOpen ⟨z.val, z.property⟩
+      obtain ⟨y, hyZ, hyV⟩ := hVd.inter_open_nonempty (Z i) (Z i).isOpen ⟨z.1, z.2⟩
       exact ⟨⟨⟨y, hyZ⟩, hyV⟩⟩
     let B := Y.basicOpen r
     have hBle : B ≤ Z i := (Y.basicOpen_le r).trans (Scheme.Opens.ι_image_le _ _)
@@ -199,7 +199,7 @@ theorem isIso_c_of_flat_of_isNormal (f : X ⟶ Y) [Flat f] [IsProper f] [Surject
         inf_eq_right.mpr hBle]
     have hBaff : IsAffineOpen B' := by
       rw [← Scheme.Hom.isAffineOpen_iff_of_isOpenImmersion (Z i).ι, hB']
-      exact (U.property.image_of_isOpenImmersion _).basicOpen r
+      exact (U.2.image_of_isOpenImmersion _).basicOpen r
     have key := isIso_app_of_flat_of_isIntegral (f ∣_ Z i) ((Z i).ι ⁻¹ᵁ V)
       (fun W' hW' ↦ (hrestr i W').mpr (hV _ (by
         rintro y ⟨w, hw, rfl⟩

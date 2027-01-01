@@ -334,8 +334,7 @@ theorem coherentDimensionKZeroMk_layerMkTensor_sub_eq_of_descends (C : ChowSitua
           ((finitePushforwardDimLE C (i ≫ f) f i rfl (k + 1)).obj
             (denominatorQuotientLayer C (i ≫ f) ((Scheme.Modules.pullback i).obj L) G s hdimZ
               hZemb hGemb hGsupp hN hs)) := by
-  have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-      X.ringCatSheaf.property L := hL
+  have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
   have hGNcoh : (tensorModules G ((Scheme.Modules.pullback i).obj L)).IsCoherent :=
     isCoherent_tensorModules_of_isInvertible G _ hN
   have heq := coherentDimensionKZeroMk_finitePushforward_tensor_sub_eq_of_regularSection C f i
@@ -390,11 +389,10 @@ theorem coherentDimensionLayerImageChowHom_eq_firstChernClassCap_of_descends
     coherentDimensionLayerImageChowHom C f k x =
       firstChernClassCapOfInvertible C f k L
         (cycleAssociatedToCoherentSheaf C f F (k + 1) hdim) := by
-  have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-      X.ringCatSheaf.property L := hL
+  have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
   have hXN : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have hZN : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian (i ≫ f)
-  have hNpre : AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
+  have hNpre : AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
       ((Scheme.Modules.pullback i).obj L) :=
     AlgebraicGeometry.SheafOfModules.isInvertible_pullback i L
   have hN : AlgebraicGeometry.SheafOfModules.IsInvertible Z.sheaf.obj Z.ringCatSheaf.property
@@ -480,7 +478,7 @@ theorem cycleAssociatedToCoherentSheaf_eq_zero_of_lt (C : ChowSituation.{u}) {X 
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro x
-  change (cycleAssociatedToCoherentSheaf C f M k hk).val x = 0
+  show (cycleAssociatedToCoherentSheaf C f M k hk).1 x = 0
   by_cases hx : relativeDimension C.dimensionFunction f x = k
   · rw [cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_eq C f M k hk hx]
     refine sheafMultiplicity_eq_zero_of_notMem_supp M fun hmem => ?_

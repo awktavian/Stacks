@@ -117,8 +117,8 @@ covering that property (B) asks for.
 ## Implementation notes
 
 The scalar towers between residue fields are threaded through the algebra instances
-`Localization.AtPrime.algebraOfLiesOver` and the `IsScalarTower` instances between the
-localizations, taken as instance arguments rather than installed with
+`Localization.AtPrime.algebraOfLiesOver` and the predicate
+`Localization.AtPrime.IsLiesOverAlgebra`, taken as instance arguments rather than installed with
 `letI` in the statements. This is Mathlib's own convention for such statements (see
 `Algebra.isUnramifiedAt_iff_map_eq`) and it is what lets the three residue fields `κ(p)`, `κ(t)`
 and `κ(s)` be recognised as a tower by instance search.
@@ -160,11 +160,11 @@ variable [Algebra A R] [Algebra A S] [Algebra R S] [IsScalarTower A R S]
   (p : Ideal A) [p.IsPrime] (t : Ideal R) [t.IsPrime] [t.LiesOver p]
   (s : Ideal S) [s.IsPrime] [s.LiesOver t] [s.LiesOver p]
   [Algebra (Localization.AtPrime p) (Localization.AtPrime t)]
-  [IsScalarTower A (Localization.AtPrime p) (Localization.AtPrime t)]
+  [Localization.AtPrime.IsLiesOverAlgebra p t]
   [Algebra (Localization.AtPrime t) (Localization.AtPrime s)]
-  [IsScalarTower R (Localization.AtPrime t) (Localization.AtPrime s)]
+  [Localization.AtPrime.IsLiesOverAlgebra t s]
   [Algebra (Localization.AtPrime p) (Localization.AtPrime s)]
-  [IsScalarTower A (Localization.AtPrime p) (Localization.AtPrime s)]
+  [Localization.AtPrime.IsLiesOverAlgebra p s]
 
 /-- If `S` is unramified over `R` at a prime `s`, and the residue field extension `κ(s)/κ(p)` is
 purely inseparable for some prime `p` of a base ring `A` below `s`, then the residue field
@@ -196,7 +196,7 @@ theorem exists_notMem_algebraMap_eq_zero_of_forall_not_liesOver
   · obtain ⟨Q, -, hQ, hQ'⟩ := Ideal.exists_ideal_over_prime_of_isIntegral p (⊥ : Ideal T)
       (by simpa [← RingHom.ker_eq_comap_bot] using hker)
     exact absurd ((Ideal.liesOver_iff Q p).mpr hQ'.symm) (h Q hQ)
-  · obtain ⟨a, ha, hap⟩ := IsConcreteLE.not_le_iff_exists.mp hker
+  · obtain ⟨a, ha, hap⟩ := SetLike.not_le_iff_exists.mp hker
     exact ⟨a, hap, ha⟩
 
 /-- **Swapping the two factors of a product of algebras.** The ring isomorphism
@@ -268,17 +268,16 @@ theorem quasiFiniteAt_prod_top (q : Ideal R) [q.IsPrime] [Algebra.QuasiFiniteAt 
     · intro s
       rw [hmap]
       exact IsLocalization.map_units (M := q.primeCompl) _
-        ⟨(s : R × S).1, (hcompl (s : R × S)).mp s.property⟩
+        ⟨(s : R × S).1, (hcompl (s : R × S)).mp s.2⟩
     · intro z
       obtain ⟨⟨x, s⟩, hs⟩ := IsLocalization.surj (M := q.primeCompl) z
-      refine ⟨⟨(x, 0), ⟨((s : R), (1 : S)), (hcompl ((s : R), (1 : S))).mpr s.property⟩⟩, ?_⟩
+      refine ⟨⟨(x, 0), ⟨((s : R), (1 : S)), (hcompl ((s : R), (1 : S))).mpr s.2⟩⟩, ?_⟩
       rw [hmap, hmap]
       exact hs
     · intro x y h
       rw [hmap, hmap] at h
       obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists q.primeCompl _).mp h
-      exact ⟨⟨((c : R), (0 : S)), (hcompl ((c : R), (0 : S))).mpr c.property⟩,
-          Prod.ext hc (by simp)⟩
+      exact ⟨⟨((c : R), (0 : S)), (hcompl ((c : R), (0 : S))).mpr c.2⟩, Prod.ext hc (by simp)⟩
   let : IsScalarTower A (R × S) (Localization.AtPrime q) :=
     IsScalarTower.of_algebraMap_eq fun a => by
       rw [hmap]
@@ -392,7 +391,7 @@ the form the hypothesis takes in practice, because it is what
 theorem exists_notMem_bijective_awayMap
     {t : Ideal R} [t.IsPrime] {s : Ideal S} [s.IsPrime] [s.LiesOver t]
     [Algebra (Localization.AtPrime t) (Localization.AtPrime s)]
-    [IsScalarTower R (Localization.AtPrime t) (Localization.AtPrime s)]
+    [Localization.AtPrime.IsLiesOverAlgebra t s]
     [Module.Finite R S] [Module.Flat R S] [Algebra.IsUnramifiedAt R s]
     (hs : t.primesOver S = {s})
     (hsurj : Function.Surjective (PrimeSpectrum.comap (algebraMap R S)))
@@ -415,11 +414,11 @@ theorem exists_notMem_bijective_awayMap_of_isPurelyInseparable
     (p : Ideal A) [p.IsPrime] (t : Ideal R) [t.IsPrime] [t.LiesOver p]
     (s : Ideal S) [s.IsPrime] [s.LiesOver t] [s.LiesOver p]
     [Algebra (Localization.AtPrime p) (Localization.AtPrime t)]
-    [IsScalarTower A (Localization.AtPrime p) (Localization.AtPrime t)]
+    [Localization.AtPrime.IsLiesOverAlgebra p t]
     [Algebra (Localization.AtPrime t) (Localization.AtPrime s)]
-    [IsScalarTower R (Localization.AtPrime t) (Localization.AtPrime s)]
+    [Localization.AtPrime.IsLiesOverAlgebra t s]
     [Algebra (Localization.AtPrime p) (Localization.AtPrime s)]
-    [IsScalarTower A (Localization.AtPrime p) (Localization.AtPrime s)]
+    [Localization.AtPrime.IsLiesOverAlgebra p s]
     [Module.Finite R S] [Module.Flat R S] [Algebra.IsUnramifiedAt R s]
     (hs : t.primesOver S = {s})
     (hsurj : Function.Surjective (PrimeSpectrum.comap (algebraMap R S)))
@@ -452,7 +451,7 @@ theorem liesOver_comap {A R S : Type*} [CommRing A] [CommRing R] [CommRing S]
     (q.comap f.toRingHom).LiesOver p := by
   refine ⟨?_⟩
   rw [Ideal.under_def, Ideal.comap_comap]
-  change p = Ideal.comap ((f : R →+* S).comp (algebraMap A R)) q
+  show p = Ideal.comap ((f : R →+* S).comp (algebraMap A R)) q
   rw [AlgHom.comp_algebraMap]
   exact q.over_def p
 
@@ -774,7 +773,7 @@ theorem completeOrthogonalIdempotents_comp_of_eq_zero
     (h : ∀ i, i ∉ Set.range f → e i = 0) :
     CompleteOrthogonalIdempotents (e ∘ f) := by
   classical
-  refine ⟨he.toOrthogonalIdempotents.embedding f, ?_⟩
+  refine ⟨he.1.embedding f, ?_⟩
   have h₁ : ∑ i ∈ Finset.univ.image f, e i = ∑ i : I, e i :=
     Finset.sum_subset (Finset.subset_univ _)
       fun i _ hi => h i (by simpa [Finset.mem_image, Set.mem_range] using hi)
@@ -804,8 +803,8 @@ theorem exists_notMem_forall_dvd_completeOrthogonalIdempotents_comp
       (fun j : J => algebraMap R (Localization.Away (algebraMap A R a')) (e (f j))) := by
   classical
   obtain ⟨a, hap, ha⟩ := exists_notMem_forall_dvd_forall_mul_algebraMap_eq_zero p
-    (ι := {i : Fin n // i ∉ Set.range f}) (fun i => e i.val) (fun i => he.idem i.val)
-    (fun i => hout i.val i.property)
+    (ι := {i : Fin n // i ∉ Set.range f}) (fun i => e i.1) (fun i => he.idem i.1)
+    (fun i => hout i.1 i.2)
   refine ⟨a, hap, fun a' hdvd => ?_⟩
   exact completeOrthogonalIdempotents_comp_of_eq_zero
     (he.map (algebraMap R (Localization.Away (algebraMap A R a')))) f
@@ -874,7 +873,7 @@ theorem exists_notMem_forall_dvd_completeOrthogonalIdempotents_liesOver
       ¬ Algebra.QuasiFiniteAt A' q) :
     ∃ a ∉ p', ∀ a' : A', a ∣ a' → CompleteOrthogonalIdempotents
       (fun l : {i : Fin n // ∃ q : Ideal P, ∃ _ : q.IsPrime, q.LiesOver p' ∧ b i.castSucc ∉ q} =>
-        algebraMap P (Localization.Away (algebraMap A' P a')) (b l.val.castSucc)) := by
+        algebraMap P (Localization.Away (algebraMap A' P a')) (b l.1.castSucc)) := by
   refine exists_notMem_forall_dvd_completeOrthogonalIdempotents_comp p' hb
     ((Function.Embedding.subtype _).trans Fin.castSuccEmb) ?_
   intro i
@@ -900,7 +899,7 @@ theorem exists_notMem_completeOrthogonalIdempotents_liesOver
       ¬ Algebra.QuasiFiniteAt A' q) :
     ∃ a ∉ p', CompleteOrthogonalIdempotents
       (fun l : {i : Fin n // ∃ q : Ideal P, ∃ _ : q.IsPrime, q.LiesOver p' ∧ b i.castSucc ∉ q} =>
-        algebraMap P (Localization.Away (algebraMap A' P a)) (b l.val.castSucc)) :=
+        algebraMap P (Localization.Away (algebraMap A' P a)) (b l.1.castSucc)) :=
   let ⟨a, hap, ha⟩ :=
     exists_notMem_forall_dvd_completeOrthogonalIdempotents_liesOver p' hb hlast
   ⟨a, hap, ha a dvd_rfl⟩
@@ -927,7 +926,7 @@ theorem exists_liesOver_notMem_castSucc
     (t : Ideal P) [t.IsPrime] [t.LiesOver p'] :
     ∃ (s : Ideal E) (_ : s.IsPrime), s.LiesOver t ∧ ∃ i : Fin n, c i.castSucc ∉ s := by
   obtain ⟨s, hs⟩ := hsurj ⟨t, ‹t.IsPrime›⟩
-  have hsp : s.asIdeal.IsPrime := s.isPrime
+  have hsp : s.asIdeal.IsPrime := s.2
   have hover : s.asIdeal.LiesOver t :=
     ⟨show t = Ideal.comap (algebraMap P E) s.asIdeal from (congrArg PrimeSpectrum.asIdeal hs).symm⟩
   have : Algebra.QuasiFinite A' E := Algebra.QuasiFinite.trans A' P E
@@ -966,10 +965,8 @@ theorem exists_notMem_forall_dvd_algebraMap_eq_one
       algebraMap D (Localization.Away (algebraMap A' D a')) (b l₀) = 1 := by
   classical
   obtain ⟨a, hap, ha⟩ := exists_notMem_forall_dvd_forall_mul_algebraMap_eq_zero p'
-    (ι := {l : L // l ≠ l₀}) (fun l => b l.val) (fun l => hb.idem l.val)
-    (fun l q hq hqo =>
-        forall_ne_mem_of_forall_eq p' hb.toOrthogonalIdempotents huniq s hl₀ l.val l.property
-        q hq hqo)
+    (ι := {l : L // l ≠ l₀}) (fun l => b l.1) (fun l => hb.idem l.1)
+    (fun l q hq hqo => forall_ne_mem_of_forall_eq p' hb.1 huniq s hl₀ l.1 l.2 q hq hqo)
   refine ⟨a, hap, fun a' hdvd => ?_⟩
   have hzero : ∀ l : L, l ≠ l₀ →
       algebraMap D (Localization.Away (algebraMap A' D a')) (b l) = 0 := fun l hl =>
@@ -1196,7 +1193,7 @@ noncomputable def awayAlgEquiv :
       (k := algebraMap (Localization.Away a) (Localization.Away (algebraMap R S a)))
       (RingHom.ext fun y => ?_)) x
     simp only [RingHom.coe_comp, Function.comp_apply, RingEquiv.toRingHom_eq_coe,
-      AlgEquiv.coe_toRingEquiv, RingHom.coe_coe]
+      AlgEquiv.coe_ringEquiv, RingHom.coe_coe]
     rw [← IsScalarTower.algebraMap_apply R (Localization.Away a)
         (Localization (Algebra.algebraMapSubmonoid S (Submonoid.powers a))),
       ← IsScalarTower.algebraMap_apply R (Localization.Away a)

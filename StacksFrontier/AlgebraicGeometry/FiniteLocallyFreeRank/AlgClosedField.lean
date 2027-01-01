@@ -7,7 +7,6 @@ public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFree.Finrank
 public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFreeRank.FieldSections
 public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFreeRank.FieldSeparableSections
 import StacksCore.Tactic.EgaSgaAttribute
-public import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
 # Finite locally free morphisms and rational points over an algebraically closed field
@@ -82,7 +81,7 @@ theorem exists_comp_eq_of_surjective_of_isAlgClosed {K : Type u} [Field K] [IsAl
     (y : Spec (.of K) ⟶ Y) (hy : y ≫ q = 𝟙 _) :
     ∃ x : Spec (.of K) ⟶ X, x ≫ p = 𝟙 _ ∧ x ≫ g = y := by
   have hpt : IsClosed ({y (IsLocalRing.closedPoint K)} : Set Y) :=
-    ((pointEquivClosedPoint q) ⟨y, hy⟩).property
+    ((pointEquivClosedPoint q) ⟨y, hy⟩).2
   obtain ⟨x₀, hx₀⟩ := g.surjective (y (IsLocalRing.closedPoint K))
   have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace p
   obtain ⟨z, hz, hzc'⟩ := nonempty_inter_closedPoints (Z := g ⁻¹' {y (IsLocalRing.closedPoint K)})
@@ -91,7 +90,7 @@ theorem exists_comp_eq_of_surjective_of_isAlgClosed {K : Type u} [Field K] [IsAl
   refine ⟨pointOfClosedPoint p z hzc, pointOfClosedPoint_comp p z hzc, ?_⟩
   refine ext_of_apply_closedPoint_eq q ?_ hy ?_
   · rw [Category.assoc, hg, pointOfClosedPoint_comp]
-  · change g (pointOfClosedPoint p z hzc (IsLocalRing.closedPoint K)) = _
+  · show g (pointOfClosedPoint p z hzc (IsLocalRing.closedPoint K)) = _
     rw [pointOfClosedPoint_apply p z hzc (IsLocalRing.closedPoint K : Spec (.of K))]
     exact hz
 

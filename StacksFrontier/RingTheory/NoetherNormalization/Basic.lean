@@ -468,7 +468,7 @@ theorem exists_substitution_with_constant_leadingCoeff_of_nonconstant
     rw [not_nontrivial_iff_subsingleton] at h
     exact hg ⟨0, Subsingleton.elim _ _⟩
   have hsupp : g.support.Nonempty := by
-    rw [← Finset.ne_empty_iff_nonempty]
+    rw [Finset.nonempty_iff_ne_empty]
     intro h
     exact hg0 (MvPolynomial.support_eq_empty.mp h)
   obtain ⟨e, he0, he1, hinj⟩ := supporting_lemma_normalized n g.support

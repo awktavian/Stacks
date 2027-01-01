@@ -91,12 +91,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [hℓp : Fact ℓ.Prime]
   [hRA : ∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [hWSo : ∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [hWSo : ∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [hWS : ∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [hWS : ∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The ℓ-adic tower form of relative cohomological purity**, from the stalkwise purity of the
@@ -109,45 +109,44 @@ theorem relativeCurvePurityLAdicInput_of_isIsoStalksOver
     RelativeCurvePurityLAdicInput B ℓ (LAdicSheaf.twistNegOneOp B ℓ) := by
   intro k _ hℓk U W Z hUn hZn U₀ pW _ g _ i _ _ _ f hZ j _ hj G hG
   let := HasDerivedCategory.standard (Sheaf (smallEtaleTopology U₀) Ab.{u + 1})
-  let := HasDerivedCategory.standard (Sheaf (smallEtaleTopology U.obj) Ab.{u + 1})
+  let := HasDerivedCategory.standard (Sheaf (smallEtaleTopology U.1) Ab.{u + 1})
   have : NeZero (ℓ : k) := ⟨hℓk.ne_zero⟩
-  let fU : U.obj ⟶ Spec (.of k) := B.inclusion.map g ≫ pW
-  have hℓ : IsUnit ((ℓ : ℕ) : Γ(U.obj, ⊤)) := isUnit_natCast_globalSections_of_over fU hℓk
+  let fU : U.1 ⟶ Spec (.of k) := B.inclusion.map g ≫ pW
+  have hℓ : IsUnit ((ℓ : ℕ) : Γ(U.1, ⊤)) := isUnit_natCast_globalSections_of_over fU hℓk
   have hℓ₀ : IsUnit ((ℓ : ℕ) : Γ(U₀, ⊤)) := isUnit_natCast_globalSections_of_over (j ≫ fU) hℓk
   have : Etale (B.inclusion.map i ≫ B.inclusion.map g) := by
     rw [← CategoryTheory.Functor.map_comp]; infer_instance
-  have hcov : ∀ x : U.obj, ∃ (V : U.obj.Opens) (t : Γ(U.obj, V)), x ∈ V ∧
+  have hcov : ∀ x : U.1, ∃ (V : U.1.Opens) (t : Γ(U.1, V)), x ∈ V ∧
       IsLocalEquation (B.inclusion.map i) V t :=
     exists_isLocalEquation k pW (B.inclusion.map g) (B.inclusion.map i)
-  have : IsLocallyNoetherian U.obj := hUn.toIsLocallyNoetherian
+  have : IsLocallyNoetherian U.1 := hUn.toIsLocallyNoetherian
   have : QuasiCompact j := inferInstance
   let c := purityTowerMap j G hℓ₀ hℓ (B.inclusion.map i) hj.subset hcov fU
   -- `(D)`: the purity maps are invertible after `i⁻¹`
   have hc : ∀ n : ℕᵒᵖ, IsIso ((etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map i)).map
       (c.app n)) := by
     rintro ⟨n⟩
-    have hH : lccModules U.obj (ℓ ^ (n + 1)) (LAdicSheaf.etaleLevel B U ℓ G n) :=
+    have hH : lccModules U.1 (ℓ ^ (n + 1)) (LAdicSheaf.etaleLevel B U ℓ G n) :=
       (SmallEtale.isFiniteTypeLocallyConstant_sheafEquiv_functor_iff B U
         (ZMod (ℓ ^ (n + 1))) (G.level n)).2
         (@LAdicSheaf.isFiniteTypeLocallyConstant_level_of_isLisse B U ℓ hℓp hRA hWSo hWS hUn G hG n)
     have hk : IsUnit (((ℓ ^ (n + 1) : ℕ)) : k) := by rw [Nat.cast_pow]; exact hℓk.pow _
-    have d1 := hD k (ℓ ^ (n + 1)) hk U.obj W.obj Z.obj U₀ pW (B.inclusion.map g)
-      (B.inclusion.map i) j hj
+    have d1 := hD k (ℓ ^ (n + 1)) hk U.1 W.1 Z.1 U₀ pW (B.inclusion.map g) (B.inclusion.map i) j hj
     have d2 := d1 (by rw [Nat.cast_pow]; exact hℓ₀.pow _) (by rw [Nat.cast_pow]; exact hℓ.pow _)
       hcov
     have h0 : IsIsoStalksOver (Set.range (B.inclusion.map i).base) _ :=
       d2 (LAdicSheaf.etaleLevel B U ℓ G n) hH
     refine isIso_etaleModuleInverseImage_map_of_isIsoStalksOver ℤ_[ℓ] (B.inclusion.map i) _ ?_
-    have e1 : (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map (c.app (op n)) =
+    have e1 : (etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map (c.app (op n)) =
         purityTowerLevelMapAb j G hℓ₀ hℓ (B.inclusion.map i) hj.subset hcov fU n :=
       (congrArg _ (purityTowerMap_app j G hℓ₀ hℓ (B.inclusion.map i) hj.subset hcov fU n)).trans
         (etaleModuleForgetAb_map_purityTowerLevelMap j G hℓ₀ hℓ (B.inclusion.map i) hj.subset hcov
           fU n)
-    change IsIsoStalksOver _ ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).map (c.app (op n)))
+    show IsIsoStalksOver _ ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).map (c.app (op n)))
     rw [e1]
     exact @IsIsoStalksOver.comp_of_isIso _ _ _ _ _ _ h0 _ (Iso.isIso_hom
       (((smallEtalePushforwardAb j).rightDerived 1).mapIso ((smallEtalePullbackAb j).mapIso
-        ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.obj).mapIso ((sheafEquivRestrictScalarsIso B U.obj
+        ((etaleModuleForgetAb.{u, 0} ℤ_[ℓ] U.1).mapIso ((sheafEquivRestrictScalarsIso B U.1
           U.property (PadicInt.toZModPow (p := ℓ) (n + 1))).app (G.level n)))) ≪≫
         (etaleModuleForgetHigherDirectImageRestrictionIso ℤ_[ℓ] j
           ((LAdicSheaf.padicTower B U ℓ G).obj (op n)) 1).symm))

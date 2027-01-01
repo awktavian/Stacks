@@ -43,9 +43,6 @@ space `X` is a scheme (Stacks 0ADD at every point), Noetherian and of dimension 
 * [Stacks Project, Tag 04NM](https://stacks.math.columbia.edu/tag/04NM)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -156,15 +153,15 @@ proper and of finite presentation over the base, hence Noetherian, and each of i
 local dimension at most one, the fibre over the single point of the base being the whole
 scheme. -/
 theorem exists_isTerminal_chart_of_subsingleton :
-    ∃ A : Space.SmallEtale B integerBase hZ Y.total.obj, Nonempty (IsTerminal A) ∧
+    ∃ A : Space.SmallEtale B integerBase hZ Y.total.1, Nonempty (IsTerminal A) ∧
       NoetherianSpace (Space.chartScheme A) ∧
       topologicalKrullDim (Space.chartScheme A) ≤ ((1 : ℕ) : WithBot ℕ∞) := by
   have := Y.isRepresentable_total_of_subsingleton
   let e : yoneda.obj Y.total.obj.reprX ≅ Y.total.obj := Y.total.obj.reprW
-  let A : Space.SmallEtale B integerBase hZ Y.total.obj :=
+  let A : Space.SmallEtale B integerBase hZ Y.total.1 :=
     ⟨CostructuredArrow.mk e.hom, Space.presheaf_of_isIso B integerBase hZ inferInstance
       (fun U => by
-        change Etale ((BigFppfOver.toScheme B integerBase hZ).map (𝟙 U))
+        show Etale ((BigFppfOver.toScheme B integerBase hZ).map (𝟙 U))
         rw [CategoryTheory.Functor.map_id]
         infer_instance) e.hom⟩
   have hA : IsTerminal A := IsTerminal.ofUniqueHom
@@ -173,7 +170,7 @@ theorem exists_isTerminal_chart_of_subsingleton :
     (fun A' m => ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _
       (yoneda.map_injective (by
         have hw := CostructuredArrow.w m.hom
-        change _ = yoneda.map (yoneda.preimage (A'.obj.hom ≫ e.inv))
+        show _ = yoneda.map (yoneda.preimage (A'.obj.hom ≫ e.inv))
         rw [Functor.map_preimage, ← hw]
         simp [A]))))
   let q : Y.total.obj.reprX ⟶ Y.base := yoneda.preimage (e.hom ≫ Y.toBase.hom)
@@ -200,7 +197,7 @@ theorem exists_isTerminal_chart_of_subsingleton :
     LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B integerBase hZ).map q)
   have : IsNoetherian T := ⟨⟩
   refine ⟨A, ⟨hA⟩, inferInstanceAs (NoetherianSpace T), ?_⟩
-  change topologicalKrullDim T ≤ _
+  show topologicalKrullDim T ≤ _
   rw [topologicalKrullDim_eq_iSup_localKrullDim]
   refine iSup_le fun t => ?_
   rw [← topologicalKrullDimAt_eq_localKrullDim,
@@ -209,6 +206,7 @@ theorem exists_isTerminal_chart_of_subsingleton :
   exact Y.topologicalKrullDimAt_fiber_toScheme_map_le_of_isPullback sq
     (by rw [CategoryTheory.Functor.map_id]; infer_instance) t
 
+attribute [local instance 5000] SheafOfModules.instAbelian in
 attribute [local instance] Space.hasInjectiveResolutions_modules Space.enoughInjectives_modules in
 include hY hAff hNoeth in
 /-- **The cohomology of a family of curves over an affine locally Noetherian one-point base stops
@@ -217,11 +215,11 @@ in degree one.** For a quasi-coherent module `𝓜` on the total space `X`, `H^q
 (`exists_isTerminal_chart_of_subsingleton`), so this is vanishing above the dimension (Stacks
 02UZ, read on the small étale site through Stacks 03DW). -/
 theorem isZero_rightDerived_globalSectionsFunctor_of_subsingleton
-    (M : Space.Modules.{u, u} B integerBase hZ Y.total.obj Y.total.property)
+    (M : Space.Modules.{u, u} B integerBase hZ Y.total.1 Y.total.2)
     (hM : M.IsQuasicoherentOnSite) {q : ℕ} (hq : 2 ≤ q) :
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ Y.total.obj Y.total.property).O)).rightDerived
+        (Space.smallEtaleRingedSite B integerBase hZ Y.total.1 Y.total.2).O)).rightDerived
           q).obj M) := by
   obtain ⟨A, ⟨hA⟩, hN, hdim⟩ := Y.exists_isTerminal_chart_of_subsingleton
   exact Space.isZero_rightDerived_globalSectionsFunctor_of_isTerminal_of_dim_le B integerBase hZ

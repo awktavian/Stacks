@@ -55,16 +55,16 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
-variable (E E' : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
+variable (E E' : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
   [hE' : E'.IsQuasicoherentOnSite] (u : E ⟶ E') (σ : E' ⟶ E) (hσ : σ ≫ u = 𝟙 E')
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfree' : SheafOfModules.IsFiniteLocallyFreeOnSite E')
 
 /-- **The image of the closed immersion `𝐏(ℰ') ⟶ 𝐏(ℰ)` of a split quotient**, a closed subspace
 of `𝐏(ℰ)`. -/
-def projectiveBundleSplitEpiImage : ClosedSubspaces B S hS (projectiveBundle E hfree).obj :=
+def projectiveBundleSplitEpiImage : ClosedSubspaces B S hS (projectiveBundle E hfree).1 :=
   ⟨Subfunctor.range (projectiveBundleMapOfSplitEpi E E' u σ hσ hfree hfree').hom,
-    isClosedSubspace_range_of_isClosedImmersion B S hS _ (projectiveBundle E' hfree').property
+    isClosedSubspace_range_of_isClosedImmersion B S hS _ (projectiveBundle E' hfree').2
       (isClosedImmersion_projectiveBundleMapOfSplitEpi E E' u σ hσ hfree hfree')⟩
 
 /-- **The open complement `U = 𝐏(ℰ) ∖ i(𝐏(ℰ'))`** of the projective bundle of a split
@@ -81,7 +81,7 @@ abbrev projectiveBundleSplitEpiComplementHom :
 
 /-- The points of the image subfunctor of `i` are the points in the image of `i`. -/
 theorem range_pointsMap_projectiveBundleSplitEpiImage :
-    Set.range (pointsMap B S hS _ (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').val.ι) =
+    Set.range (pointsMap B S hS _ (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').1.ι) =
       Set.range (pointsMap B S hS _
         (projectiveBundleMapOfSplitEpi E E' u σ hσ hfree hfree').hom) := by
   have : Mono (projectiveBundleMapOfSplitEpi E E' u σ hσ hfree hfree').hom :=
@@ -117,7 +117,7 @@ theorem range_pointsMap_projectiveBundleSplitEpiComplementHom :
 
 /-- The morphisms `P_V ⟶ P` over a chart intertwine the closed immersions of the chart bundles
 with the closed immersion `i`. -/
-theorem projectiveBundleChartOfHom_comp_mapOfSplitEpi {V : SmallEtale B S hS X.obj}
+theorem projectiveBundleChartOfHom_comp_mapOfSplitEpi {V : SmallEtale B S hS X.1}
     (m : V ⟶ bundleBaseChart X) :
     (projectiveBundleChartOfHom E' hfree' m).hom ≫
         (projectiveBundleMapOfSplitEpi E E' u σ hσ hfree hfree').hom =
@@ -126,7 +126,7 @@ theorem projectiveBundleChartOfHom_comp_mapOfSplitEpi {V : SmallEtale B S hS X.o
   have h₂ := congrArg yoneda.map
     ((projectiveBundleChartFamilyHomOfSplitEpi E E' u σ hσ hfree hfree').siteMap_siteApp m)
   rw [Functor.map_comp, Functor.map_comp] at h₂
-  change yoneda.map ((projectiveBundleChartFamily E' hfree').siteMap m) ≫
+  show yoneda.map ((projectiveBundleChartFamily E' hfree').siteMap m) ≫
       projectiveBundleChart E' hfree' ≫
         (projectiveBundleMapOfSplitEpi E E' u σ hσ hfree hfree').hom =
     yoneda.map ((projectiveBundleChartFamilyHomOfSplitEpi E E' u σ hσ hfree hfree').siteApp V) ≫
@@ -136,7 +136,7 @@ theorem projectiveBundleChartOfHom_comp_mapOfSplitEpi {V : SmallEtale B S hS X.o
 
 /-- **The square of `i : 𝐏(ℰ') ⟶ 𝐏(ℰ)` over a chart `V` with a morphism to the presenting chart
 is cartesian**: `𝐏(ℰ'|_V) = 𝐏(ℰ') ×_{𝐏(ℰ)} 𝐏(ℰ|_V)`. -/
-theorem isPullback_projectiveBundleChartOfHom_mapOfSplitEpi {V : SmallEtale B S hS X.obj}
+theorem isPullback_projectiveBundleChartOfHom_mapOfSplitEpi {V : SmallEtale B S hS X.1}
     (m : V ⟶ bundleBaseChart X) :
     IsPullback (projectiveBundleChartOfHom E' hfree' m).hom
       (yoneda.map ((projectiveBundleChartFamilyHomOfSplitEpi E E' u σ hσ hfree hfree').siteApp V))
@@ -157,8 +157,8 @@ theorem isPullback_projectiveBundleChartOfHom_mapOfSplitEpi {V : SmallEtale B S 
 theorem relativelyRepresentable_projectiveBundleSplitEpiComplementHom :
     yoneda.relativelyRepresentable
       (projectiveBundleSplitEpiComplementHom E E' u σ hσ hfree hfree').hom :=
-  (isOpenSubspace_openComplement B S hS (projectiveBundle E hfree).property _
-    (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').property).2.rep
+  (isOpenSubspace_openComplement B S hS (projectiveBundle E hfree).2 _
+    (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').2).2.rep
 
 /-- A point of a represented presheaf lies in the image of a morphism of the site exactly when the
 point of the scheme it is lies in the image of the underlying morphism of schemes. -/
@@ -189,7 +189,7 @@ abbrev splitEpiComplementAtlasChartHom :
 /-- The morphism `U ×_P P_U ⟶ U`. -/
 abbrev splitEpiComplementAtlasChartToComplement :
     yoneda.obj (splitEpiComplementAtlasChart E E' u σ hσ hfree hfree') ⟶
-      (projectiveBundleSplitEpiComplement E E' u σ hσ hfree hfree').obj :=
+      (projectiveBundleSplitEpiComplement E E' u σ hσ hfree hfree').1 :=
   (relativelyRepresentable_projectiveBundleSplitEpiComplementHom E E' u σ hσ hfree hfree').fst
     (projectiveBundleChart E hfree)
 
@@ -207,27 +207,27 @@ theorem isOpenImmersion_splitEpiComplementAtlasChartHom :
     _root_.AlgebraicGeometry.IsOpenImmersion
       ((BigFppfOver.toScheme B S hS).map
         (splitEpiComplementAtlasChartHom E E' u σ hσ hfree hfree')) :=
-  (isOpenSubspace_openComplement B S hS (projectiveBundle E hfree).property _
-    (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').property).2.property_snd _
+  (isOpenSubspace_openComplement B S hS (projectiveBundle E hfree).2 _
+    (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').2).2.property_snd _
 
 /-- Over a chart `A` of `P` whose base change of `i` is `A' ⟶ A`, the image of `U ×_P A` in `A` is
 the complement of the image of `A'`. -/
 private theorem range_rep_snd_projectiveBundleSplitEpiComplementHom
-    {A A' : BigFppfOver B S hS} {g : yoneda.obj A ⟶ (projectiveBundle E hfree).obj}
-    {a : yoneda.obj A' ⟶ (projectiveBundle E' hfree').obj} {f : A' ⟶ A}
+    {A A' : BigFppfOver B S hS} {g : yoneda.obj A ⟶ (projectiveBundle E hfree).1}
+    {a : yoneda.obj A' ⟶ (projectiveBundle E' hfree').1} {f : A' ⟶ A}
     (sq : IsPullback a (yoneda.map f)
       (projectiveBundleMapOfSplitEpi E E' u σ hσ hfree hfree').hom g) :
     Set.range ((BigFppfOver.toScheme B S hS).map
         ((relativelyRepresentable_projectiveBundleSplitEpiComplementHom E E' u σ hσ hfree
           hfree').snd g)).base =
       (Set.range ((BigFppfOver.toScheme B S hS).map f).base)ᶜ := by
-  refine (range_rep_snd_openComplement_eq_compl B S hS (projectiveBundle E hfree).property _
-    (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').property _).trans ?_
+  refine (range_rep_snd_openComplement_eq_compl B S hS (projectiveBundle E hfree).2 _
+    (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').2 _).trans ?_
   congr 1
   ext y
   obtain ⟨p, rfl⟩ := surjective_pointsToScheme B S hS _ y
   rw [mem_range_rep_snd_iff_pointsMap_mem_range B S hS
-      (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').property.2.rep,
+      (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').2.2.rep,
     range_pointsMap_projectiveBundleSplitEpiImage, pointsToScheme_mem_range_iff,
     ← preimage_range_pointsMap_of_isPullback B S hS sq]
   rfl
@@ -253,7 +253,7 @@ theorem range_splitEpiComplementAtlasChartHom_subset :
         (epi_chartModuleMap u σ hσ _)).base)ᶜ :=
   (range_splitEpiComplementAtlasChartHom E E' u σ hσ hfree hfree').le
 
-variable {V : SmallEtale B S hS X.obj} (m : V ⟶ bundleBaseChart X)
+variable {V : SmallEtale B S hS X.1} (m : V ⟶ bundleBaseChart X)
 
 /-- **The object `U ×_P P_V` of the site**, over a chart `V` with a morphism to the presenting
 chart: the representing object of the base change of `U ⟶ P` along `P_V ⟶ P`. -/
@@ -271,7 +271,7 @@ abbrev splitEpiComplementChartHom :
 /-- The morphism `U ×_P P_V ⟶ U`. -/
 abbrev splitEpiComplementChartToComplement :
     yoneda.obj (splitEpiComplementChart E E' u σ hσ hfree hfree' m) ⟶
-      (projectiveBundleSplitEpiComplement E E' u σ hσ hfree hfree').obj :=
+      (projectiveBundleSplitEpiComplement E E' u σ hσ hfree hfree').1 :=
   (relativelyRepresentable_projectiveBundleSplitEpiComplementHom E E' u σ hσ hfree hfree').fst
     (projectiveBundleChartOfHom E hfree m).hom
 
@@ -300,8 +300,8 @@ theorem isPullback_splitEpiComplementChart_toChart :
 theorem isOpenImmersion_splitEpiComplementChartHom :
     _root_.AlgebraicGeometry.IsOpenImmersion
       ((BigFppfOver.toScheme B S hS).map (splitEpiComplementChartHom E E' u σ hσ hfree hfree' m)) :=
-  (isOpenSubspace_openComplement B S hS (projectiveBundle E hfree).property _
-    (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').property).2.property_snd _
+  (isOpenSubspace_openComplement B S hS (projectiveBundle E hfree).2 _
+    (projectiveBundleSplitEpiImage E E' u σ hσ hfree hfree').2).2.property_snd _
 
 /-- **The image of `U ×_P P_V` in `P_V` is the complement of the image of the closed immersion of
 the chart bundles `𝐏(ℰ'|_V) ⟶ 𝐏(ℰ|_V)`.** -/

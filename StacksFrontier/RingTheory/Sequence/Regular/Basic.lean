@@ -130,7 +130,7 @@ lemma X1_notMem_span_X1_mul_one_sub_X0 (k : Type) [Field k] :
     Finsupp.single_ne_zero.mpr one_ne_zero
   have hn := hnil (Finsupp.single 0 1) hsne
   have hc1 : (1 - X 0 : mvPolyRingFin3 k).coeff (Finsupp.single 0 1) = (-1 : k) := by
-    rw [AddMonoidAlgebra.coeff_sub_apply, MvPolynomial.coeff_one, MvPolynomial.coeff_X,
+    rw [MvPolynomial.coeff_sub, MvPolynomial.coeff_one, MvPolynomial.coeff_X,
       ite_eq_right fun h => hsne h.symm]
     simp
   rw [hc1] at hn
@@ -233,7 +233,7 @@ lemma isSMulRegular_quotSMulTop_X0_X1_mul_one_sub_X0 (k : Type) [Field k] :
   rw [Submodule.mem_smul_pointwise_iff_exists] at hx ⊢
   obtain ⟨b, -, hb⟩ := hx
   simp only [smul_eq_mul] at hb
-  have hprime : Prime (X 0 : mvPolyRingFin3 k) := MvPolynomial.prime_X
+  have hprime : Prime (X 0 : mvPolyRingFin3 k) := MvPolynomial.X_prime
   obtain ⟨c, rfl⟩ : (X 0 : mvPolyRingFin3 k) ∣ x := by
     rcases hprime.dvd_mul.mp ⟨b, hb.symm⟩ with h | h
     · rcases hprime.dvd_mul.mp h with ⟨c, hc⟩ | h'
@@ -408,7 +408,7 @@ lemma L_kernel_localizes_to_zero
   have hmval : xs[i] • (m : M ⧸ (I • ⊤ : Submodule R M)) = 0 := m.property
   have hφ0 : φ (m : M ⧸ (I • ⊤ : Submodule R M)) = 0 := by
     apply hsmul'
-    change xs[i] • φ (m : M ⧸ (I • ⊤ : Submodule R M)) = xs[i] • (0 : _)
+    show xs[i] • φ (m : M ⧸ (I • ⊤ : Submodule R M)) = xs[i] • (0 : _)
     rw [smul_zero, ← map_smul, hmval, map_zero]
   rw [IsLocalizedModule.eq_zero_iff p.primeCompl φ] at hφ0
   obtain ⟨s', hs'⟩ := hφ0
@@ -648,7 +648,7 @@ theorem isSMulRegular_of_shortExact {R : Type*} [CommRing R]
   have hxy' : r • x = r • y := hxy
   have hβeq : β x = β y := by
     apply h3
-    change r • β x = r • β y
+    show r • β x = r • β y
     rw [← map_smul, ← map_smul, hxy']
   have hker : x - y ∈ LinearMap.ker β := by
     rw [LinearMap.mem_ker, map_sub, hβeq, sub_self]

@@ -109,10 +109,10 @@ alias exists_affineChart_mem := Stacks.Conormal.exists_chart_near
 open, over which the immersion restricts to a closed immersion. -/
 private theorem exists_closedImmersion_chart (i : Z ⟶ X) [IsImmersion i] (V : Z.Opens) (x : Z)
     (hx : x ∈ V) :
-    ∃ U : X.affineOpens, x ∈ i ⁻¹ᵁ U.val ∧ i ⁻¹ᵁ U.val ≤ V ∧
-      IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl) := by
+    ∃ U : X.affineOpens, x ∈ i ⁻¹ᵁ U.1 ∧ i ⁻¹ᵁ U.1 ≤ V ∧
+      IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl) := by
   obtain ⟨U, hxU, hUV, hUcob⟩ := exists_affineChart_mem i V x hx
-  exact ⟨U, hxU, hUV, isClosedImmersion_resLE_of_le_coborderRange i U.val hUcob⟩
+  exact ⟨U, hxU, hUV, isClosedImmersion_resLE_of_le_coborderRange i U.1 hUcob⟩
 
 /-! ### Graded commutativity of the conormal algebra -/
 
@@ -130,17 +130,17 @@ private theorem castApply {ι : Sort _} (A B : ι → Type u) {j k : ι} (e : j 
 which the immersion restricts to a closed immersion. -/
 private theorem ConormalAlgebraData.mul_comm_chart {i : Z ⟶ X} [IsImmersion i]
     (D : ConormalAlgebraData i)
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n m : ℕ)
-    (a : (D.algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.val)))
-    (b : (D.algebra.piece (m : ℤ)).val.obj (op (i ⁻¹ᵁ U.val))) :
-    HEq ((D.algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ U.val)) a b)
-      ((D.algebra.mul (m : ℤ) (n : ℤ)).app (op (i ⁻¹ᵁ U.val)) b a) := by
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n m : ℕ)
+    (a : (D.algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.1)))
+    (b : (D.algebra.piece (m : ℤ)).val.obj (op (i ⁻¹ᵁ U.1))) :
+    HEq ((D.algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ U.1)) a b)
+      ((D.algebra.mul (m : ℤ) (n : ℤ)).app (op (i ⁻¹ᵁ U.1)) b a) := by
   obtain ⟨x, hx⟩ := D.localMap_surjective U hU n a
   obtain ⟨y, hy⟩ := D.localMap_surjective U hU m b
   let c : ↥(chartIdeal i U ^ (n + m)) :=
     ⟨(x : Γ(X, U)) * (y : Γ(X, U)), by
       rw [Ideal.IsTwoSided.pow_add]
-      exact Ideal.mul_mem_mul x.property y.property⟩
+      exact Ideal.mul_mem_mul x.2 y.2⟩
   have hnm : n + m = m + n := Nat.add_comm n m
   let hpow := congrArg (fun k : ℕ => ↥(chartIdeal i U ^ k)) hnm
   let d : ↥(chartIdeal i U ^ (m + n)) := cast hpow c
@@ -154,7 +154,7 @@ private theorem ConormalAlgebraData.mul_comm_chart {i : Z ⟶ X} [IsImmersion i]
   have hf := congrArg
     (fun p : Σ k : ℕ, ↥(chartIdeal i U ^ k) =>
       (⟨p.1, D.localMap U hU p.1 p.2⟩ :
-        Σ k : ℕ, (D.algebra.piece (k : ℤ)).val.obj (op (i ⁻¹ᵁ U.val)))) hp
+        Σ k : ℕ, (D.algebra.piece (k : ℤ)).val.obj (op (i ⁻¹ᵁ U.1)))) hp
   rw [← hx, ← hy, ← D.localMap_mul U hU n m x y c rfl, ← D.localMap_mul U hU m n y x d hd]
   exact (Sigma.mk.inj hf).2
 
@@ -175,12 +175,12 @@ theorem ConormalAlgebraData.mul_comm {i : Z ⟶ X} [IsImmersion i] (D : Conormal
     (D.algebra.piece ((m : ℤ) + (n : ℤ))).isSheaf (U := op V) ?_
   intro x hx
   obtain ⟨U, hxU, hUV, hU⟩ := exists_closedImmersion_chart i V x hx
-  refine ⟨i ⁻¹ᵁ U.val, hUV, hxU, ?_⟩
+  refine ⟨i ⁻¹ᵁ U.1, hUV, hxU, ?_⟩
   have hmul : ∀ (n m : ℕ) (a : (D.algebra.piece (n : ℤ)).val.obj (op V))
       (b : (D.algebra.piece (m : ℤ)).val.obj (op V)),
       (D.algebra.piece ((n : ℤ) + (m : ℤ))).val.map (homOfLE hUV).op
           ((D.algebra.mul (n : ℤ) (m : ℤ)).app (op V) a b) =
-        (D.algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ U.val))
+        (D.algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ U.1))
           ((D.algebra.piece (n : ℤ)).val.map (homOfLE hUV).op a)
           ((D.algebra.piece (m : ℤ)).val.map (homOfLE hUV).op b) := fun n m a b => by
     simpa only [ModuleCat.restrictScalars, ModuleCat.RestrictScalars.obj'] using
@@ -188,21 +188,21 @@ theorem ConormalAlgebraData.mul_comm {i : Z ⟶ X} [IsImmersion i] (D : Conormal
   have h3 : (D.algebra.piece ((m : ℤ) + (n : ℤ))).val.map (homOfLE hUV).op
         (cast (congrArg (fun k : ℤ => ↥((D.algebra.piece k).val.obj (op V))) hnm)
           ((D.algebra.mul (n : ℤ) (m : ℤ)).app (op V) a b)) =
-      cast (congrArg (fun k : ℤ => ↥((D.algebra.piece k).val.obj (op (i ⁻¹ᵁ U.val)))) hnm)
+      cast (congrArg (fun k : ℤ => ↥((D.algebra.piece k).val.obj (op (i ⁻¹ᵁ U.1)))) hnm)
         ((D.algebra.piece ((n : ℤ) + (m : ℤ))).val.map (homOfLE hUV).op
           ((D.algebra.mul (n : ℤ) (m : ℤ)).app (op V) a b)) :=
     castApply (fun k : ℤ => ↥((D.algebra.piece k).val.obj (op V)))
-      (fun k : ℤ => ↥((D.algebra.piece k).val.obj (op (i ⁻¹ᵁ U.val)))) hnm
+      (fun k : ℤ => ↥((D.algebra.piece k).val.obj (op (i ⁻¹ᵁ U.1)))) hnm
       (fun k s => (D.algebra.piece k).val.map (homOfLE hUV).op s)
       ((D.algebra.mul (n : ℤ) (m : ℤ)).app (op V) a b)
-  have h4 : cast (congrArg (fun k : ℤ => ↥((D.algebra.piece k).val.obj (op (i ⁻¹ᵁ U.val)))) hnm)
-        ((D.algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ U.val))
+  have h4 : cast (congrArg (fun k : ℤ => ↥((D.algebra.piece k).val.obj (op (i ⁻¹ᵁ U.1)))) hnm)
+        ((D.algebra.mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ U.1))
           ((D.algebra.piece (n : ℤ)).val.map (homOfLE hUV).op a)
           ((D.algebra.piece (m : ℤ)).val.map (homOfLE hUV).op b)) =
-      (D.algebra.mul (m : ℤ) (n : ℤ)).app (op (i ⁻¹ᵁ U.val))
+      (D.algebra.mul (m : ℤ) (n : ℤ)).app (op (i ⁻¹ᵁ U.1))
         ((D.algebra.piece (m : ℤ)).val.map (homOfLE hUV).op b)
         ((D.algebra.piece (n : ℤ)).val.map (homOfLE hUV).op a) :=
-    castEqOfHEq (fun k : ℤ => ↥((D.algebra.piece k).val.obj (op (i ⁻¹ᵁ U.val)))) hnm
+    castEqOfHEq (fun k : ℤ => ↥((D.algebra.piece k).val.obj (op (i ⁻¹ᵁ U.1)))) hnm
       (D.mul_comm_chart U hU n m
         ((D.algebra.piece (n : ℤ)).val.map (homOfLE hUV).op a)
         ((D.algebra.piece (m : ℤ)).val.map (homOfLE hUV).op b))
@@ -285,10 +285,10 @@ theorem isIso_conormalSymmetricHom_app_one (i : Z ⟶ X) [IsImmersion i] :
 the class of `1`. -/
 private theorem ConormalAlgebraData.localMap_zero_eq_smul_one {i : Z ⟶ X} [IsImmersion i]
     (D : ConormalAlgebraData i) (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (a : ↥(chartIdeal i U ^ 0)) :
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (a : ↥(chartIdeal i U ^ 0)) :
     D.localMap U hU 0 a =
-      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)) from (i.app U).hom (a : Γ(X, U))) •
-        D.algebra.one.eval (op (i ⁻¹ᵁ U.val)) := by
+      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)) from (i.app U).hom (a : Γ(X, U))) •
+        D.algebra.one.eval (op (i ⁻¹ᵁ U.1)) := by
   rw [← D.localMap_one U hU ⟨1, by simp⟩ rfl]
   exact D.localMap_smul U hU 0 (a : Γ(X, U)) ⟨1, by simp⟩ a (by simp)
 
@@ -297,10 +297,10 @@ degree-zero local section of the conormal algebra is a multiple of the graded un
 a function on the chart is that function's restriction times the class of `1`. -/
 private theorem ConormalAlgebraData.exists_smul_one_chart {i : Z ⟶ X} [IsImmersion i]
     (D : ConormalAlgebraData i) (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
-    (x : (D.algebra.piece 0).val.obj (op (i ⁻¹ᵁ U.val))) :
-    ∃ s : Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)),
-      s • D.algebra.one.eval (op (i ⁻¹ᵁ U.val)) = x := by
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+    (x : (D.algebra.piece 0).val.obj (op (i ⁻¹ᵁ U.1))) :
+    ∃ s : Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)),
+      s • D.algebra.one.eval (op (i ⁻¹ᵁ U.1)) = x := by
   obtain ⟨a, ha⟩ := D.localMap_surjective U hU 0 x
   exact ⟨_, ((D.localMap_zero_eq_smul_one U hU a).symm.trans ha)⟩
 
@@ -309,13 +309,13 @@ annihilating the graded unit of the conormal algebra vanishes: it lifts to the c
 degree-zero class of its lift dies exactly when the lift is in the chart ideal. -/
 private theorem ConormalAlgebraData.eq_zero_of_smul_one_chart {i : Z ⟶ X} [IsImmersion i]
     (D : ConormalAlgebraData i) (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
-    (s : Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)))
-    (hs : s • D.algebra.one.eval (op (i ⁻¹ᵁ U.val)) = 0) : s = 0 := by
+    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+    (s : Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)))
+    (hs : s • D.algebra.one.eval (op (i ⁻¹ᵁ U.1)) = 0) : s = 0 := by
   obtain ⟨r, hr⟩ := app_surjective_of_closedRestriction i U hU s
   have h0 : D.localMap U hU 0 ⟨r, by simp⟩ = 0 := by
     rw [D.localMap_zero_eq_smul_one U hU ⟨r, by simp⟩]
-    rw [show (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)) from (i.app U).hom r) = s from hr]
+    rw [show (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)) from (i.app U).hom r) = s from hr]
     exact hs
   rw [D.localMap_eq_zero_iff, pow_one] at h0
   rw [← hr]
@@ -332,9 +332,9 @@ theorem ConormalAlgebraData.eq_zero_of_smul_one {i : Z ⟶ X} [IsImmersion i]
     (s := s) (t := 0) ?_
   intro x hx
   obtain ⟨U, hxU, hUV, hU⟩ := exists_closedImmersion_chart i V x hx
-  refine ⟨i ⁻¹ᵁ U.val, hUV, hxU, ?_⟩
+  refine ⟨i ⁻¹ᵁ U.1, hUV, hxU, ?_⟩
   have hone : (D.algebra.piece 0).val.map (homOfLE hUV).op (D.algebra.one.eval (op V)) =
-      D.algebra.one.eval (op (i ⁻¹ᵁ U.val)) :=
+      D.algebra.one.eval (op (i ⁻¹ᵁ U.1)) :=
     PresheafOfModules.sections_property D.algebra.one (homOfLE hUV).op
   have hsm : (D.algebra.piece 0).val.map (homOfLE hUV).op (s • D.algebra.one.eval (op V)) =
       Z.ringCatSheaf.obj.map (homOfLE hUV).op s •
@@ -342,8 +342,8 @@ theorem ConormalAlgebraData.eq_zero_of_smul_one {i : Z ⟶ X} [IsImmersion i]
     PresheafOfModules.map_smul (D.algebra.piece 0).val (homOfLE hUV).op s
       (D.algebra.one.eval (op V))
   have key : Z.ringCatSheaf.obj.map (homOfLE hUV).op s •
-      D.algebra.one.eval (op (i ⁻¹ᵁ U.val)) = 0 :=
-    (congrArg (fun y : (D.algebra.piece 0).val.obj (op (i ⁻¹ᵁ U.val)) =>
+      D.algebra.one.eval (op (i ⁻¹ᵁ U.1)) = 0 :=
+    (congrArg (fun y : (D.algebra.piece 0).val.obj (op (i ⁻¹ᵁ U.1)) =>
         Z.ringCatSheaf.obj.map (homOfLE hUV).op s • y) hone.symm).trans
       (hsm.symm.trans ((congrArg
         ((D.algebra.piece 0).val.map (homOfLE hUV).op) hs).trans (map_zero _)))
@@ -395,9 +395,9 @@ private theorem isLocallySurjective_conormalSymmetricHom_app_zero (i : Z ⟶ X) 
   obtain ⟨U, hpU, hUV, hU⟩ := exists_closedImmersion_chart i V p hp
   obtain ⟨s, hs⟩ := (conormalAlgebra i).exists_smul_one_chart U hU
     (((conormalAlgebra i).algebra.piece 0).val.map (homOfLE hUV).op x)
-  refine ⟨i ⁻¹ᵁ U.val, homOfLE hUV,
-    ⟨s • (conormalSymmetricAlgebra i).one.eval (op (i ⁻¹ᵁ U.val)), ?_⟩, hpU⟩
-  exact (conormalSymmetricHom_app_zero_smul_one i (i ⁻¹ᵁ U.val) s).trans hs
+  refine ⟨i ⁻¹ᵁ U.1, homOfLE hUV,
+    ⟨s • (conormalSymmetricAlgebra i).one.eval (op (i ⁻¹ᵁ U.1)), ?_⟩, hpU⟩
+  exact (conormalSymmetricHom_app_zero_smul_one i (i ⁻¹ᵁ U.1) s).trans hs
 
 /-- **Stacks Project, Tag 0632.** The canonical map `Sym*(𝒞_{Z/X}) ⟶ 𝒞_{Z/X,*}` is an
 isomorphism in degree zero. It is a monomorphism because both degree-zero pieces are generated
@@ -450,29 +450,29 @@ its elements, and the canonical map carries the matching product of degree-one g
 `Sym*(𝒞_{Z/X})` to the product of their degree-`1` classes; degree `0` is the chart multiple of
 the graded unit. -/
 theorem exists_conormalSymmetricHom_app_eq_localMap (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) (n : ℕ)
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) (n : ℕ)
     (a : ↥(chartIdeal i U ^ n)) :
-    ∃ s : ((conormalSymmetricAlgebra i).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.val)),
-      PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.val)) s =
+    ∃ s : ((conormalSymmetricAlgebra i).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.1)),
+      PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.1)) s =
         (conormalAlgebra i).localMap U hU n a := by
   revert a
   induction n with
   | zero =>
     intro a
-    change ∃ s : ((conormalSymmetricAlgebra i).piece 0).val.obj (op (i ⁻¹ᵁ U.val)),
-      PresheafOfModules.Hom.app ((conormalSymmetricHom i).app 0).val (op (i ⁻¹ᵁ U.val)) s =
+    show ∃ s : ((conormalSymmetricAlgebra i).piece 0).val.obj (op (i ⁻¹ᵁ U.1)),
+      PresheafOfModules.Hom.app ((conormalSymmetricHom i).app 0).val (op (i ⁻¹ᵁ U.1)) s =
         (conormalAlgebra i).localMap U hU 0 a
     obtain ⟨t, ht⟩ := (conormalAlgebra i).exists_smul_one_chart U hU
       ((conormalAlgebra i).localMap U hU 0 a)
-    exact ⟨t • (conormalSymmetricAlgebra i).one.eval (op (i ⁻¹ᵁ U.val)),
-      (conormalSymmetricHom_app_zero_smul_one i (i ⁻¹ᵁ U.val) t).trans ht⟩
+    exact ⟨t • (conormalSymmetricAlgebra i).one.eval (op (i ⁻¹ᵁ U.1)),
+      (conormalSymmetricHom_app_zero_smul_one i (i ⁻¹ᵁ U.1) t).trans ht⟩
   | succ n ih =>
     intro a
     have key : ∀ y ∈ chartIdeal i U ^ n * chartIdeal i U,
         ∃ hy : y ∈ chartIdeal i U ^ (n + 1),
-          ∃ s : ((conormalSymmetricAlgebra i).piece ((n : ℤ) + 1)).val.obj (op (i ⁻¹ᵁ U.val)),
+          ∃ s : ((conormalSymmetricAlgebra i).piece ((n : ℤ) + 1)).val.obj (op (i ⁻¹ᵁ U.1)),
             PresheafOfModules.Hom.app
-                ((conormalSymmetricHom i).app ((n : ℤ) + 1)).val (op (i ⁻¹ᵁ U.val)) s =
+                ((conormalSymmetricHom i).app ((n : ℤ) + 1)).val (op (i ⁻¹ᵁ U.1)) s =
               (conormalAlgebra i).localMap U hU (n + 1) ⟨y, hy⟩ := by
       intro y hy
       refine Submodule.mul_induction_on hy ?_ ?_
@@ -480,11 +480,11 @@ theorem exists_conormalSymmetricHom_app_eq_localMap (i : Z ⟶ X) [IsImmersion i
         have hc1 : c ∈ chartIdeal i U ^ 1 := by rwa [pow_one]
         refine ⟨by rw [pow_succ]; exact Ideal.mul_mem_mul hb hc, ?_⟩
         obtain ⟨s, hs⟩ := ih ⟨b, hb⟩
-        refine ⟨((conormalSymmetricAlgebra i).mul (n : ℤ) 1).app (op (i ⁻¹ᵁ U.val)) s
+        refine ⟨((conormalSymmetricAlgebra i).mul (n : ℤ) 1).app (op (i ⁻¹ᵁ U.1)) s
           (PresheafOfModules.Hom.app
             (Scheme.Modules.symmetricAlgebraGen Z ((conormalAlgebra i).algebra.piece 1)).val
-            (op (i ⁻¹ᵁ U.val)) ((conormalAlgebra i).localMap U hU 1 ⟨c, hc1⟩)), ?_⟩
-        rw [(conormalSymmetricHom i).map_mul (n : ℤ) 1 (op (i ⁻¹ᵁ U.val)), hs,
+            (op (i ⁻¹ᵁ U.1)) ((conormalAlgebra i).localMap U hU 1 ⟨c, hc1⟩)), ?_⟩
+        rw [(conormalSymmetricHom i).map_mul (n : ℤ) 1 (op (i ⁻¹ᵁ U.1)), hs,
           conormalSymmetricHom_app_one_gen]
         exact ((conormalAlgebra i).localMap_mul U hU n 1 ⟨b, hb⟩ ⟨c, hc1⟩ _ rfl).symm
       · intro p q hp hq
@@ -494,7 +494,7 @@ theorem exists_conormalSymmetricHom_app_eq_localMap (i : Z ⟶ X) [IsImmersion i
         have hsub : (⟨p + q, add_mem hpm hqm⟩ : ↥(chartIdeal i U ^ (n + 1))) =
             ⟨p, hpm⟩ + ⟨q, hqm⟩ := rfl
         rw [map_add, hs, hs', hsub, map_add]
-    obtain ⟨hy, s, hs⟩ := key (a : Γ(X, U)) (by rw [← pow_succ]; exact a.property)
+    obtain ⟨hy, s, hs⟩ := key (a : Γ(X, U)) (by rw [← pow_succ]; exact a.2)
     exact ⟨s, hs⟩
 
 /-- **The canonical map `Sym*(𝒞_{Z/X}) ⟶ 𝒞_{Z/X,*}` is locally surjective in every nonnegative
@@ -511,7 +511,7 @@ theorem isLocallySurjective_conormalSymmetricHom_app (i : Z ⟶ X) [IsImmersion 
   obtain ⟨a, ha⟩ := (conormalAlgebra i).localMap_surjective U hU n
     (((conormalAlgebra i).algebra.piece (n : ℤ)).val.map (homOfLE hUV).op x)
   obtain ⟨s, hs⟩ := exists_conormalSymmetricHom_app_eq_localMap i U hU n a
-  exact ⟨i ⁻¹ᵁ U.val, homOfLE hUV, ⟨s, hs.trans ha⟩, hpU⟩
+  exact ⟨i ⁻¹ᵁ U.1, homOfLE hUV, ⟨s, hs.trans ha⟩, hpU⟩
 
 /-- **Stacks Project, Tag 0632.** The canonical map `Sym*(𝒞_{Z/X}) ⟶ 𝒞_{Z/X,*}` is surjective:
 an epimorphism of sheaves of modules in every degree. In a negative degree the target vanishes,

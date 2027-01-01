@@ -376,7 +376,7 @@ has one element, `CategoryTheory.AlternatingCech.eq_topIdx`, so this is an isomo
 inverse `AlgebraicGeometry.RingedSite.koszulTopTermInj`. -/
 def koszulTopTermProj : (koszulPowerComplexOn X f M n).X (koszulTopDeg r) ⟶ M :=
   Pi.π (fun S : AlternatingCech.Idx r (koszulTopDeg r) =>
-    (koszulPowerFunctorOn X f M n).obj S.val) (AlternatingCech.topIdx r)
+    (koszulPowerFunctorOn X f M n).obj S.1) (AlternatingCech.topIdx r)
 
 /-- The inverse of `AlgebraicGeometry.RingedSite.koszulTopTermProj`: the lift all of whose
 components are the identity. -/
@@ -387,7 +387,7 @@ def koszulTopTermInj : M ⟶ (koszulPowerComplexOn X f M n).X (koszulTopDeg r) :
 @[reassoc (attr := simp)]
 theorem koszulTopTermInj_comp_koszulTopTermProj :
     koszulTopTermInj X f M n ≫ koszulTopTermProj X f M n = 𝟙 M :=
-  Pi.lift_comp_π _ _
+  Pi.lift_π _ _
 
 /-- `koszulTopTermProj` at level `n` followed by `koszulTopTermInj` at any level `k` is the
 identity of the top-degree term of the Koszul complex at level `n`. -/
@@ -396,7 +396,7 @@ theorem koszulTopTermProj_comp_koszulTopTermInj (k : ℕ) :
       𝟙 ((koszulPowerComplexOn X f M n).X (koszulTopDeg r)) := by
   refine Pi.hom_ext _ _ fun S => ?_
   obtain rfl : S = AlternatingCech.topIdx r := AlternatingCech.eq_topIdx S
-  change koszulTopTermProj X f M n ≫ koszulTopTermInj X f M k ≫ koszulTopTermProj X f M k =
+  show koszulTopTermProj X f M n ≫ koszulTopTermInj X f M k ≫ koszulTopTermProj X f M k =
     𝟙 ((koszulPowerComplexOn X f M n).X (koszulTopDeg r)) ≫ koszulTopTermProj X f M k
   rw [koszulTopTermInj_comp_koszulTopTermProj, Category.comp_id]
   exact (Category.id_comp _).symm
@@ -451,12 +451,12 @@ theorem koszulGeneratorsMap_comp_koszulToTopHomologyOn :
         (koszulPowerComplexOn X f M n).d ((r : ℤ) - 1) (koszulTopDeg r) := by
     refine Pi.hom_ext _ _ fun S => ?_
     obtain rfl : S = AlternatingCech.topIdx r := AlternatingCech.eq_topIdx S
-    change koszulGeneratorsMap X f n M ≫ koszulTopTermInj X f M n ≫ koszulTopTermProj X f M n =
+    show koszulGeneratorsMap X f n M ≫ koszulTopTermInj X f M n ≫ koszulTopTermProj X f M n =
       toCoIdxProduct X r M ≫ (koszulPowerComplexOn X f M n).d ((r : ℤ) - 1) (koszulTopDeg r) ≫
         koszulTopTermProj X f M n
     rw [koszulTopTermInj_comp_koszulTopTermProj, Category.comp_id]
     exact (toCoIdxProduct_comp_d_comp_koszulTopTermProj X f M n).symm
-  change koszulGeneratorsMap X f n M ≫ koszulTopTermInj X f M n ≫
+  show koszulGeneratorsMap X f n M ≫ koszulTopTermInj X f M n ≫
       HomologicalComplex.topToHomology (koszulPowerComplexOn X f M n)
         (next_koszulTopDeg (r := r)) (koszulPowerComplexOn_d_top_eq_zero' X f n M) = 0
   rw [← Category.assoc, h1]
@@ -474,12 +474,12 @@ theorem map_f_koszulTopDeg_comp_koszulTopTermProj {m k : ℕ} (hkm : k ≤ m) :
         koszulTopTermProj X f M k =
       koszulTopTermProj X f M m := by
   rw [koszulDualSystemOn_map_down]
-  change AlternatingCech.mapX (koszulPowerTransDownOn X f M hkm) (koszulTopDeg r) ≫
+  show AlternatingCech.mapX (koszulPowerTransDownOn X f M hkm) (koszulTopDeg r) ≫
     koszulTopTermProj X f M k = koszulTopTermProj X f M m
   refine (AlternatingCech.mapX_comp_pi (koszulPowerTransDownOn X f M hkm)
     (AlternatingCech.topIdx r)).trans ?_
   rw [koszulPowerTransDownOn_app,
-    show koszulScalarOn X f (AlternatingCech.downExp m k (AlternatingCech.topIdx r).val) M =
+    show koszulScalarOn X f (AlternatingCech.downExp m k (AlternatingCech.topIdx r).1) M =
         koszulScalarOn X f 0 M from
       koszulScalarOn_congr X f (fun i => by simp [AlternatingCech.downExp]) M,
     koszulScalarOn_zero]

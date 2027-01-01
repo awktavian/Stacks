@@ -98,7 +98,7 @@ theorem chowClassCanonical_properCyclePushforward_firstChernCapPowCycleMap (s : 
     rw [chowClassCanonical_properPushforward_canonicalFirstChernCap_of_component D hX hY q hqB hq
       L hL m (fun β hβ => isRationallyEquivalentToZeroCanonical_properCyclePushforward D sX hX sY
         hY hqB hq m β hβ)]
-    change canonicalFirstChernCapCanonical.{u + 1} D sY hY L hL m _ =
+    show canonicalFirstChernCapCanonical.{u + 1} D sY hY L hL m _ =
       canonicalFirstChernCapCanonical.{u + 1} D sY hY L hL m _
     rw [← canonicalFirstChernCapCanonicalChowMap_chowClassCanonical,
       ← canonicalFirstChernCapCanonicalChowMap_chowClassCanonical, ih (m + 1)]
@@ -117,11 +117,11 @@ variable (D : BaseSpaceDimensionSituation.{u})
 
 /-- The Gysin map of cycles only depends on the underlying cycle and the degree. -/
 theorem coe_gysinCycleMap_sectionGysinRule_congr {m m' : ℤ} (hm : m = m')
-    (α : CycleGroup D sX (m + 1)) (α' : CycleGroup D sX (m' + 1)) (hα : α.val = α'.val) :
+    (α : CycleGroup D sX (m + 1)) (α' : CycleGroup D sX (m' + 1)) (hα : α.1 = α'.1) :
     (gysinCycleMap D sX (vanishingLocus D sX hX L s) (isGood_vanishingLocus D sX hX L s) m
-        (sectionGysinRule D sX hX L s m hL) α).val =
+        (sectionGysinRule D sX hX L s m hL) α).1 =
       (gysinCycleMap D sX (vanishingLocus D sX hX L s) (isGood_vanishingLocus D sX hX L s) m'
-        (sectionGysinRule D sX hX L s m' hL) α').val := by
+        (sectionGysinRule D sX hX L s m' hL) α').1 := by
   subst hm
   rw [Subtype.ext hα]
 
@@ -129,14 +129,14 @@ theorem coe_gysinCycleMap_sectionGysinRule_congr {m m' : ℤ} (hm : m = m')
 `CH_m(E)`, `E = Z(s)`, for `α ∈ Z_{m+1+t}(X)`. -/
 theorem chowClassCanonical_gysinCycleMap_firstChernCapPowCycleMap (t : ℕ) :
     ∀ (m : ℤ) (α : CycleGroup D sX (m + 1 + t)),
-      chowClassCanonical.{u + 1} D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
+      chowClassCanonical.{u + 1} D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s) m
           (gysinCycleMap D sX (vanishingLocus D sX hX L s) (isGood_vanishingLocus D sX hX L s) m
             (sectionGysinRule D sX hX L s m hL)
             (firstChernCapPowCycleMap D sX hX N hN t (m + 1) α)) =
-        chowClassCanonical.{u + 1} D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
+        chowClassCanonical.{u + 1} D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s) m
-          (firstChernCapPowCycleMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
+          (firstChernCapPowCycleMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
             (isGood_vanishingLocus D sX hX L s)
             ((modulePullback D.site D.base D.base_mem (vanishingLocusInclusion D sX hX L s)).obj N)
             (modulePullbackInvertible (vanishingLocusInclusion D sX hX L s) N hN) t m
@@ -153,7 +153,7 @@ theorem chowClassCanonical_gysinCycleMap_firstChernCapPowCycleMap (t : ℕ) :
     intro m α
     simp only [firstChernCapPowCycleMap, AddMonoidHom.coe_comp, Function.comp_apply]
     rw [chowClassCanonical_gysinCycleMap_firstChernCapCycleMap.{u, u + 1} D sX hX L hL s N hN m]
-    change canonicalFirstChernCapCanonical.{u + 1} D _ _ _ _ m _ =
+    show canonicalFirstChernCapCanonical.{u + 1} D _ _ _ _ m _ =
       canonicalFirstChernCapCanonical.{u + 1} D _ _ _ _ m _
     rw [← canonicalFirstChernCapCanonicalChowMap_chowClassCanonical,
       ← canonicalFirstChernCapCanonicalChowMap_chowClassCanonical, ih (m + 1)]
@@ -331,10 +331,10 @@ theorem flatPullbackMap_flatPullbackMap_of_comm (a a' M M' : ℤ) (ha : a + (m :
       flatPullbackMap D sP₂ hP₂ sY₂ hY₂ π₂ hπ₂ n hflat₂ hrel₂ a' M' haM'
         (flatPullbackMap D sY₂ hY₂ sY₁ hY₁ h hhB m hhf hhr a a' ha ξ) := by
   subst ha hM haM
-  have h1 := congrArg (fun ψ => (ψ ξ).val)
+  have h1 := congrArg (fun ψ => (ψ ξ).1)
     (flatPullbackMap_comp D sP₂ hP₂ sP₁ hP₁ sY₁ hY₁ hP π₁ hPB hπ₁ m n hPf hPr hflat₁ hrel₁ a
       (a + n + m) (by push_cast; omega))
-  have h2 := congrArg (fun ψ => (ψ ξ).val)
+  have h2 := congrArg (fun ψ => (ψ ξ).1)
     (flatPullbackMap_comp D sP₂ hP₂ sY₂ hY₂ sY₁ hY₁ π₂ h hπ₂ hhB n m hflat₂ hrel₂ hhf hhr a
       (a + n + m) (by push_cast; omega))
   exact Subtype.ext (h1.symm.trans ((flatPullbackMap_coe_congr D sP₂ hP₂ sY₁ hY₁ w _ _
@@ -418,12 +418,12 @@ variable (D : BaseSpaceDimensionSituation.{u})
     (M : Modules.{u, u} D.site D.base D.base_mem Y hY.1) (t : M.sections)
     (hM : IsInvertibleSheaf D sY hY M)
     {g₀ : (vanishingLocus D sP hP (pullbackSheaf D sY hY sP hP (ObjectProperty.homMk π) M)
-        (pullbackGlobalSection D sY hY sP hP (ObjectProperty.homMk π) M t)).val.toFunctor ⟶
-      (vanishingLocus D sY hY M t).val.toFunctor}
+        (pullbackGlobalSection D sY hY sP hP (ObjectProperty.homMk π) M t)).1.toFunctor ⟶
+      (vanishingLocus D sY hY M t).1.toFunctor}
     (hsq : IsPullback g₀ (vanishingLocus D sP hP (pullbackSheaf D sY hY sP hP
         (ObjectProperty.homMk π) M)
-        (pullbackGlobalSection D sY hY sP hP (ObjectProperty.homMk π) M t)).val.ι
-      (vanishingLocus D sY hY M t).val.ι π)
+        (pullbackGlobalSection D sY hY sP hP (ObjectProperty.homMk π) M t)).1.ι
+      (vanishingLocus D sY hY M t).1.ι π)
 
 local notation "ℤ'" => vanishingLocus D sP hP (pullbackSheaf D sY hY sP hP
   (ObjectProperty.homMk π) M) (pullbackGlobalSection D sY hY sP hP (ObjectProperty.homMk π) M t)
@@ -452,9 +452,9 @@ theorem gysin_bundleFormulaCap_bundleRelationPull (e : ℤ) (he : (n : ℤ) = e)
         (ProjectiveBundleRelation.degreeCast (fun m => chowGroupCanonical.{u + 1} D sP hP m) hN₁
           (bundleFormulaCap D sP hP L hL s M₁ N₁ hMN
             (bundleRelationPull D sY hY sP hP π hπB n hflat hrel e he a M₁ haM x))) =
-      bundleFormulaCap D ((ℤ').val.ι ≫ sP) hℤ' Lℤ hLℤ s M₀ N hM₀
-        (bundleRelationPull D ((vanishingLocus D sY hY M t).val.ι ≫ sY)
-          (isGood_vanishingLocus D sY hY M t) ((ℤ').val.ι ≫ sP) hℤ' g₀ hgbase n (hgfr).1 (hgfr).2
+      bundleFormulaCap D ((ℤ').1.ι ≫ sP) hℤ' Lℤ hLℤ s M₀ N hM₀
+        (bundleRelationPull D ((vanishingLocus D sY hY M t).1.ι ≫ sY)
+          (isGood_vanishingLocus D sY hY M t) ((ℤ').1.ι ≫ sP) hℤ' g₀ hgbase n (hgfr).1 (hgfr).2
           e he a₀ M₀ haM₀
           (sectionGysinChowGroupMap D sY hY M t hM a₀
             (ProjectiveBundleRelation.degreeCast (fun m => chowGroupCanonical.{u + 1} D sY hY m)
@@ -492,8 +492,8 @@ theorem gysin_bundleRelationSumAt (e : ℤ) (he : (n : ℤ) = e) (r : ℕ) (k : 
     sectionGysinChowGroupMap D sP hP _ _ hM' (k - r + e)
         (ProjectiveBundleRelation.degreeCast (fun m => chowGroupCanonical.{u + 1} D sP hP m)
           (by ring) (bundleRelationSumAt D sY hY sP hP π hπB n hflat hrel L hL e he r (k + 1) b)) =
-      bundleRelationSumAt D ((vanishingLocus D sY hY M t).val.ι ≫ sY)
-        (isGood_vanishingLocus D sY hY M t) ((ℤ').val.ι ≫ sP) hℤ' g₀ hgbase n (hgfr).1 (hgfr).2
+      bundleRelationSumAt D ((vanishingLocus D sY hY M t).1.ι ≫ sY)
+        (isGood_vanishingLocus D sY hY M t) ((ℤ').1.ι ≫ sP) hℤ' g₀ hgbase n (hgfr).1 (hgfr).2
         Lℤ hLℤ e he r k
         (fun j => sectionGysinChowGroupMap D sY hY M t hM (k - ((j : ℕ) : ℤ))
           (ProjectiveBundleRelation.degreeCast (fun m => chowGroupCanonical.{u + 1} D sY hY m)
@@ -538,8 +538,8 @@ theorem bundleRelationSumAt_of_isIso (e : ℤ) (he : (n : ℤ) = e) (r : ℕ) (k
     (b : ∀ j : Fin (r + 1), chowGroupCanonical.{u + 1} D sX hX (k - ((j : ℕ) : ℤ))) :
     bundleRelationSumAt D sX hX sP' hP' π' hπB' n hflat' hrel' L' hL' e he r k b =
       flatPullbackChowMapCanonical.{u + 1} D sP' hP' sP hP φ hφB 0
-        (isFlat_and_hasRelativeDimension_zero_of_isIso D sP hP φ).1
-        (isFlat_and_hasRelativeDimension_zero_of_isIso D sP hP φ).2 _ _ (by simp)
+        (isFlat_and_hasRelativeDimension_zero_of_isIso D sP hP sP' hP' φ).1
+        (isFlat_and_hasRelativeDimension_zero_of_isIso D sP hP sP' hP' φ).2 _ _ (by simp)
         (bundleRelationSumAt D sX hX sP hP π hπB n hflat hrel L hL e he r k b) := by
   subst he
   simp only [bundleRelationSumAt, ProjectiveBundleRelation.relationSumAt,

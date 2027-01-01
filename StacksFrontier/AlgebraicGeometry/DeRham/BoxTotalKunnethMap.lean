@@ -47,11 +47,7 @@ image `p^{-1}`; steps (4) and (5) are `Stacks.Cohomology.BoxKunneth.boxTotalDeri
 operators, which has no infinite coproducts, an infinite direct sum of operators of unbounded
 order being of no finite order. Both complexes are therefore strictly bounded below, which is the
 hypothesis of [Stacks, Tag 0FLT]. For arbitrary complexes the total complex is formed over
-`f^{-1}𝒪_S` in `StacksFrontier.AlgebraicGeometry.DeRham.BoxTotalKunnethMapUnbounded`, and the
-relative
-map of [Stacks, Tag 0G4B] for arbitrary complexes is
-`Stacks.Cohomology.BoxKunneth.relativeBoxKunnethMapUnbounded` in
-`StacksFrontier.AlgebraicGeometry.DeRham.RelativeKunnethUnbounded`.
+`f^{-1}𝒪_S` in `StacksFrontier.AlgebraicGeometry.DeRham.BoxTotalKunnethMapUnbounded`.
 
 *The step-(5) comparison.* `Stacks.Cohomology.BoxKunneth.BoxTotalComparison` is constructed in
 `StacksFrontier.AlgebraicGeometry.DeRham.BoxTotalComparisonExists` as
@@ -89,10 +85,6 @@ nothing of the kind is proved here.
 * [Stacks Project, Tag 0B68](https://stacks.math.columbia.edu/tag/0B68)
 * [Stacks Project, Section 0FKU](https://stacks.math.columbia.edu/tag/0FKU)
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 

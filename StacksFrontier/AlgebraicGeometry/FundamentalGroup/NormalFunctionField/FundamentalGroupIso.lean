@@ -54,7 +54,8 @@ namespace AlgebraicGeometry
 
 variable (X : Scheme.{u}) (sbar : GeometricPoint X)
 
-attribute [local instance] GeometricPoint.residueFieldAlgebra
+attribute [local instance]
+  instAlgebraCarrierResidueFieldCoeContinuousMapCarrierCarrierCommRingCatSpecOfResidueFieldHomTopCatBaseHomDefault
 
 /-- The homomorphism `H →* J` through which `g` factors when `f` is surjective and its kernel is
 contained in that of `g`. -/
@@ -136,7 +137,7 @@ private theorem restrictNormalHom_separableClosure_injective
   have hcomp : σ.toRingHom.comp (algebraMap L Ω) =
       τ.toRingHom.comp (algebraMap L Ω) := by
     ext x
-    change σ (x : Ω) = τ (x : Ω)
+    show σ (x : Ω) = τ (x : Ω)
     simpa only [AlgEquiv.restrictNormalHom_apply] using
       congrArg (fun z : L => (z : Ω)) (AlgEquiv.ext_iff.mp h x)
   have hst : σ.toRingHom = τ.toRingHom :=
@@ -230,7 +231,7 @@ private theorem restrictNormalHom_separableClosure_symm_continuous
   let S := separableClosure K Ω
   let r : Gal(Ω/K) →* Gal(S/K) := AlgEquiv.restrictNormalHom S
   let e : Gal(Ω/K) ≃* Gal(S/K) := restrictNormalHom_separableClosure_equiv K Ω
-  change Continuous e.symm
+  show Continuous e.symm
   apply continuous_of_continuousAt_one e.symm
   apply continuousAt_def.mpr
   intro U hU
@@ -248,7 +249,7 @@ private theorem restrictNormalHom_separableClosure_symm_continuous
   intro x hx
   apply fixes_of_restrict_fixes_inf' K Ω E (e.symm τ) ?_ x hx
   have heτ : r (e.symm τ) = τ := e.apply_symm_apply τ
-  change r (e.symm τ) ∈ R'.fixingSubgroup
+  show r (e.symm τ) ∈ R'.fixingSubgroup
   rw [heτ]
   exact hτ
 
@@ -293,7 +294,7 @@ private theorem finite_point_factorization
   refine ⟨E, inferInstance, Spec.map (CommRingCat.ofHom g.rangeRestrict.toRingHom) ≫
     Z.isoSpec.inv, ?_⟩
   rw [← Category.assoc, ← Spec.map_comp]
-  change Spec.map a ≫ Z.isoSpec.inv = p
+  show Spec.map a ≫ Z.isoSpec.inv = p
   dsimp [a]
   rw [Spec.map_comp, ← Scheme.isoSpec_Spec_hom]
   rw [Scheme.isoSpec_hom_naturality, Category.assoc, Iso.hom_inv_id, Category.comp_id]
@@ -335,28 +336,28 @@ private noncomputable def galoisActionOnFiber [ConnectedSpace X]
     (Y : FiniteEtaleOver X) :
     finiteEtaleFiber sbar Y ≃ finiteEtaleFiber sbar Y where
   toFun p := ⟨
-    Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.val,
-    by rw [Category.assoc, p.property, galois_comp_geometricPoint X sbar σ]⟩
+    Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.1,
+    by rw [Category.assoc, p.2, galois_comp_geometricPoint X sbar σ]⟩
   invFun p := ⟨
-    Spec.map (CommRingCat.ofHom σ.symm.toAlgHom.toRingHom) ≫ p.val,
-    by rw [Category.assoc, p.property, galois_comp_geometricPoint X sbar σ.symm]⟩
+    Spec.map (CommRingCat.ofHom σ.symm.toAlgHom.toRingHom) ≫ p.1,
+    by rw [Category.assoc, p.2, galois_comp_geometricPoint X sbar σ.symm]⟩
   left_inv p := by
     apply Subtype.ext
     change (Spec.map (CommRingCat.ofHom σ.symm.toAlgHom.toRingHom) ≫
-      Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom)) ≫ p.val = p.val
+      Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom)) ≫ p.1 = p.1
     rw [← spec_map_galois_mul, ← AlgEquiv.aut_inv, inv_mul_cancel, spec_map_galois_one,
       Category.id_comp]
   right_inv p := by
     apply Subtype.ext
     change (Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫
-      Spec.map (CommRingCat.ofHom σ.symm.toAlgHom.toRingHom)) ≫ p.val = p.val
+      Spec.map (CommRingCat.ofHom σ.symm.toAlgHom.toRingHom)) ≫ p.1 = p.1
     rw [← spec_map_galois_mul, ← AlgEquiv.aut_inv, mul_inv_cancel, spec_map_galois_one,
       Category.id_comp]
 
 private noncomputable def galoisActionAut [ConnectedSpace X]
     (σ : Gal(sbar.residueField/X.residueField (sbar.hom default))) :
     AlgebraicGeometry.EtaleFundamentalGroup X sbar :=
-  Aut.of <| NatIso.ofComponents
+  NatIso.ofComponents
     (fun Y => Equiv.toIso (galoisActionOnFiber X sbar σ Y))
     (by
       intro Y Z f
@@ -367,9 +368,8 @@ private noncomputable def galoisActionAut [ConnectedSpace X]
 /-- Two elements of the étale fundamental group agree if they agree on all fibre points. -/
 private theorem etaleFundamentalGroup_ext [ConnectedSpace X] {a b : EtaleFundamentalGroup X sbar}
     (h : ∀ (Y : FiniteEtaleOver X) (p : finiteEtaleFiber sbar Y),
-      ((a.asIso.app Y).hom p).val = ((b.asIso.app Y).hom p).val) : a = b := by
+      ((a.app Y).hom p).1 = ((b.app Y).hom p).1) : a = b := by
   apply Aut.ext
-  apply Iso.ext
   apply NatTrans.ext
   funext Y
   apply ConcreteCategory.hom_ext
@@ -385,15 +385,15 @@ private noncomputable def galoisActionHom [ConnectedSpace X] :
     intro Y p
     change Spec.map (CommRingCat.ofHom
       (1 : Gal(sbar.residueField / X.residueField (sbar.hom default))).toAlgHom.toRingHom) ≫
-        p.val = p.val
+        p.1 = p.1
     rw [spec_map_galois_one, Category.id_comp]
   map_mul' σ τ := by
     apply etaleFundamentalGroup_ext
     intro Y p
     simp only [galoisActionAut, galoisActionOnFiber, Equiv.toIso]
-    change Spec.map (CommRingCat.ofHom (σ * τ).toAlgHom.toRingHom) ≫ p.val =
+    change Spec.map (CommRingCat.ofHom (σ * τ).toAlgHom.toRingHom) ≫ p.1 =
       Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫
-        (Spec.map (CommRingCat.ofHom τ.toAlgHom.toRingHom) ≫ p.val)
+        (Spec.map (CommRingCat.ofHom τ.toAlgHom.toRingHom) ≫ p.1)
     rw [← Category.assoc, ← spec_map_galois_mul]
 
 /-- An automorphism fixes the points of an intermediate field `E` exactly when the induced
@@ -411,20 +411,20 @@ private theorem finiteEtaleFiber_factorization
     ∃ (E : IntermediateField (X.residueField (sbar.hom default)) sbar.residueField),
       FiniteDimensional (X.residueField (sbar.hom default)) E ∧
       ∃ q : Spec (.of E) ⟶ Y.left,
-        Spec.map (CommRingCat.ofHom E.val.toRingHom) ≫ q = p.val := by
+        Spec.map (CommRingCat.ofHom E.val.toRingHom) ≫ q = p.1 := by
   let : IsFinite Y.hom := Y.prop.1
   let j := X.fromSpecResidueField (sbar.hom default)
   let t := Spec.map (CommRingCat.ofHom
     (algebraMap (X.residueField (sbar.hom default)) sbar.residueField))
   have ht : t ≫ j = sbar.hom := geometricPoint_factorization X sbar
-  let z := Limits.pullback.lift p.val t (p.property.trans ht.symm)
+  let z := Limits.pullback.lift p.1 t (p.2.trans ht.symm)
   obtain ⟨E, hE, q, hq⟩ := finite_point_factorization
     (K := X.residueField (sbar.hom default)) (Ω := sbar.residueField)
     (Limits.pullback.snd Y.hom j) z
-      (Limits.pullback.lift_snd p.val t (p.property.trans ht.symm))
+      (Limits.pullback.lift_snd p.1 t (p.2.trans ht.symm))
   refine ⟨E, hE, q ≫ Limits.pullback.fst Y.hom j, ?_⟩
   rw [← Category.assoc, hq]
-  exact Limits.pullback.lift_fst p.val t (p.property.trans ht.symm)
+  exact Limits.pullback.lift_fst p.1 t (p.2.trans ht.symm)
 
 private theorem galoisActionOnFiber_eq_of_mem_fixingSubgroup [ConnectedSpace X]
     (Y : FiniteEtaleOver X) (p : finiteEtaleFiber sbar Y) :
@@ -434,11 +434,11 @@ private theorem galoisActionOnFiber_eq_of_mem_fixingSubgroup [ConnectedSpace X]
   obtain ⟨E, hE, q, hq⟩ := finiteEtaleFiber_factorization X sbar Y p
   refine ⟨E, hE, fun σ hσ => ?_⟩
   apply Subtype.ext
-  change Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.val = p.val
+  show Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.1 = p.1
   rw [← hq, ← Category.assoc, ← Spec.map_comp]
   congr 2
   ext x
-  exact (IntermediateField.mem_fixingSubgroup_iff E σ).mp hσ x x.property
+  exact (IntermediateField.mem_fixingSubgroup_iff E σ).mp hσ x x.2
 
 private theorem galoisActionHom_continuous [ConnectedSpace X] :
     Continuous (galoisActionHom X sbar) := by
@@ -447,14 +447,14 @@ private theorem galoisActionHom_continuous [ConnectedSpace X] :
   let : TopologicalSpace (Aut F) := Stacks.FundamentalGroup.functorAutomorphismTopology F
   let (Y : FiniteEtaleOver X) : TopologicalSpace (F.obj Y) := ⊥
   let (Y : FiniteEtaleOver X) : DiscreteTopology (F.obj Y) := ⟨rfl⟩
-  change @ContinuousAt _ _ _
+  show @ContinuousAt _ _ _
     (TopologicalSpace.induced (Stacks.FundamentalGroup.componentEmbedding F)
       (Stacks.FundamentalGroup.automorphismProductTopology F)) _ 1
   apply (Topology.IsInducing.continuousAt_iff
     (show Topology.IsInducing _ from ⟨rfl⟩)).mpr
   apply continuousAt_pi.mpr
   intro Y
-  change @ContinuousAt _ _ _ (autTopology (E := F.obj Y))
+  show @ContinuousAt _ _ _ (autTopology (E := F.obj Y))
     (fun σ => galoisActionOnFiber X sbar σ Y) 1
   apply (Topology.IsInducing.continuousAt_iff
     (show Topology.IsInducing _ from ⟨rfl⟩)).mpr
@@ -465,7 +465,7 @@ private theorem galoisActionHom_continuous [ConnectedSpace X] :
   obtain ⟨E, hE, hfix⟩ := galoisActionOnFiber_eq_of_mem_fixingSubgroup X sbar Y p
   apply (krullTopology_mem_nhds_one_iff _ _ _).mpr
   refine ⟨E, hE, fun σ hσ => ?_⟩
-  change galoisActionOnFiber X sbar σ Y p = galoisActionOnFiber X sbar 1 Y p
+  show galoisActionOnFiber X sbar σ Y p = galoisActionOnFiber X sbar 1 Y p
   rw [hfix σ hσ, hfix 1 E.fixingSubgroup.one_mem]
 
 /-- The residue-field Galois action on the geometric fibre functor at `sbar`.
@@ -480,8 +480,8 @@ public noncomputable def absoluteGaloisToFundamentalGroup
 private theorem absoluteGaloisToFundamentalGroup_spec [ConnectedSpace X]
     (σ : Gal(sbar.residueField/X.residueField (sbar.hom default)))
     (Y : FiniteEtaleOver X) (p : finiteEtaleFiber sbar Y) :
-    (((absoluteGaloisToFundamentalGroup X sbar σ).asIso.app Y).hom p).val =
-      Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.val :=
+    (((absoluteGaloisToFundamentalGroup X sbar σ).app Y).hom p).1 =
+      Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.1 :=
   rfl
 
 private theorem normalization_point_fixed_of_mem_ker
@@ -503,7 +503,7 @@ private theorem normalization_point_fixed_of_mem_ker
     MorphismProperty.Over.mk ⊤ f.fromNormalization hE.2
   let p : finiteEtaleFiber sbar Y :=
     ⟨Spec.map (CommRingCat.ofHom E.val.toRingHom) ≫ f.toNormalization, by
-      change (Spec.map (CommRingCat.ofHom E.val.toRingHom) ≫ f.toNormalization) ≫
+      show (Spec.map (CommRingCat.ofHom E.val.toRingHom) ≫ f.toNormalization) ≫
         f.fromNormalization = sbar.hom
       rw [Category.assoc, f.toNormalization_fromNormalization]
       dsimp only [f]
@@ -544,7 +544,7 @@ private theorem fixes_sSup_iff
     have hle : sSup S ≤ IntermediateField.fixedField H := by
       apply sSup_le
       intro E hE
-      apply (IntermediateField.le_fixedField_iff_le_fixingSubgroup H E).mpr
+      apply (IntermediateField.le_iff_le H E).mpr
       apply (Subgroup.closure_le E.fixingSubgroup).2
       rintro _ rfl
       exact (IntermediateField.mem_fixingSubgroup_iff E _).2 fun y hy => h E hE ⟨y, hy⟩
@@ -575,8 +575,8 @@ private theorem exists_galois_action_lift
           (p : finiteEtaleFiber
             ((algebraicClosureGeometricPoint (X.residueField x) Ω).map
               (X.fromSpecResidueField x)) Y),
-          ((a.asIso.app Y).hom p).val =
-            Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.val := by
+          ((a.app Y).hom p).1 =
+            Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.1 := by
   subst x
   let K := X.residueField (genericPoint X)
   let L := separableClosure K Ω
@@ -606,8 +606,8 @@ private theorem absoluteGaloisToFundamentalGroup_surjective
       ∃ σ : Gal(sbar.residueField / X.residueField (sbar.hom default)),
         ∀ (Y : FiniteEtaleOver X)
           (p : finiteEtaleFiber ⟨sbar.residueField, j⟩ Y),
-          ((a.asIso.app Y).hom p).val =
-            Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.val
+          ((a.app Y).hom p).1 =
+            Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.1
   have h' : P (Spec.map (CommRingCat.ofHom
       (algebraMap (X.residueField (sbar.hom default)) sbar.residueField)) ≫
       X.fromSpecResidueField (sbar.hom default)) := h
@@ -628,17 +628,17 @@ private theorem absoluteGaloisToFundamentalGroup_eq_one_of_fixes_maximal
   intro Y p
   let : IsFinite Y.hom := Y.prop.1
   let : Etale Y.hom := Y.prop.2
-  obtain ⟨W, hW, i, q, himono, hq⟩ := exists_integral_finiteEtale_factor X Y p.val
+  obtain ⟨W, hW, i, q, himono, hq⟩ := exists_integral_finiteEtale_factor X Y p.1
   let : IsIntegral W.left := hW
   let : IsFinite W.hom := W.prop.1
   let : Etale W.hom := W.prop.2
   let w : W.left ⟶ X := W.hom
-  have hi : i.left ≫ Y.hom = W.hom := by simp
+  have hi : i.left ≫ Y.hom = W.hom := by simpa using i.w
   have hp : q ≫ W.hom =
       Spec.map (CommRingCat.ofHom
         (algebraMap (X.residueField (sbar.hom default)) sbar.residueField)) ≫
         X.fromSpecResidueField (sbar.hom default) := by
-    rw [← hi, ← Category.assoc, hq, p.property]
+    rw [← hi, ← Category.assoc, hq, p.2]
     exact (geometricPoint_factorization X sbar).symm
   obtain ⟨E, hfin, hfe, j, hjmono, hj⟩ :=
     exists_finiteEtale_intermediate_factor_at X (sbar.hom default)
@@ -648,9 +648,9 @@ private theorem absoluteGaloisToFundamentalGroup_eq_one_of_fixes_maximal
     le_sSup (Set.mem_ofPred.mpr hE)
   have hfield := (spec_map_galois_comp_eq_iff E σ).mpr fun x => hσ x (hEM x.property)
   have hact := absoluteGaloisToFundamentalGroup_spec X sbar σ Y p
-  change ((((absoluteGaloisToFundamentalGroup X sbar) σ).asIso.app Y).hom p).val = p.val
+  show ((((absoluteGaloisToFundamentalGroup X sbar) σ).app Y).hom p).1 = p.1
   rw [hact]
-  change Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.val = p.val
+  show Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.1 = p.1
   rw [← hq, ← hj]
   simpa only [Category.assoc] using congrArg (fun f => f ≫ j ≫ i.left) hfield
 
@@ -677,7 +677,7 @@ public noncomputable def fundamentalGroupIsoGalMaximalEtaleExtension
   letI : CompactSpace Gal(sbar.residueField / X.residueField (sbar.hom default)) :=
     compactSpace_Gal_isAlgClosure (X.residueField (sbar.hom default)) sbar.residueField
   letI : Normal (X.residueField (sbar.hom default)) (maximalEtaleExtension X sbar) :=
-    normal_maximalEtaleExtension X sbar hs
+    normal_maximalEtaleExtension X sbar hs hgeneric
   continuousMulEquivOfSurjectiveOfKerEq
     (absoluteGaloisToFundamentalGroup X sbar)
     (ContinuousMonoidHom.mk (AlgEquiv.restrictNormalHom (maximalEtaleExtension X sbar))
@@ -700,7 +700,7 @@ public theorem fundamentalGroupIsoGalMaximalEtaleExtension_apply
     (hgeneric : sbar.hom default = genericPoint X) :
     letI : Normal (X.residueField (sbar.hom default))
         (maximalEtaleExtension X sbar) :=
-      normal_maximalEtaleExtension X sbar hs
+      normal_maximalEtaleExtension X sbar hs hgeneric
     ∀ σ : Gal(sbar.residueField / X.residueField (sbar.hom default)),
       fundamentalGroupIsoGalMaximalEtaleExtension X sbar hs hgeneric
           (absoluteGaloisToFundamentalGroup X sbar σ) =
@@ -709,7 +709,7 @@ public theorem fundamentalGroupIsoGalMaximalEtaleExtension_apply
   let : CompactSpace Gal(sbar.residueField / X.residueField (sbar.hom default)) :=
     compactSpace_Gal_isAlgClosure (X.residueField (sbar.hom default)) sbar.residueField
   let : Normal (X.residueField (sbar.hom default)) (maximalEtaleExtension X sbar) :=
-    normal_maximalEtaleExtension X sbar hs
+    normal_maximalEtaleExtension X sbar hs hgeneric
   intro σ
   exact continuousMulEquivOfSurjectiveOfKerEq_apply _ _ _ _ _ σ
 
@@ -718,9 +718,9 @@ public theorem fiber_stabilizer_of_mono_factor
     (Y : FiniteEtaleOver X) (p : finiteEtaleFiber sbar Y)
     (E : IntermediateField (X.residueField (sbar.hom default)) sbar.residueField)
     (j : Spec (.of E) ⟶ Y.left) [Mono j]
-    (hj : Spec.map (CommRingCat.ofHom E.val.toRingHom) ≫ j = p.val)
+    (hj : Spec.map (CommRingCat.ofHom E.val.toRingHom) ≫ j = p.1)
     (σ : Gal(sbar.residueField/X.residueField (sbar.hom default))) :
-    (((absoluteGaloisToFundamentalGroup X sbar σ).asIso.app Y).hom p = p) ↔
+    (((absoluteGaloisToFundamentalGroup X sbar σ).app Y).hom p = p) ↔
       σ ∈ E.fixingSubgroup := by
   have hact := absoluteGaloisToFundamentalGroup_spec X sbar σ Y p
   rw [Subtype.ext_iff, hact, ← hj, ← Category.assoc, cancel_mono]
@@ -734,8 +734,8 @@ public theorem absoluteGaloisToFundamentalGroup_apply
     (σ : Gal(sbar.residueField/X.residueField (sbar.hom default)))
     (Y : FiniteEtaleOver X)
     (p : finiteEtaleFiber sbar Y) :
-    ((((absoluteGaloisToFundamentalGroup X sbar) σ).asIso.app Y).hom p).val =
-      Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.val :=
+    ((((absoluteGaloisToFundamentalGroup X sbar) σ).app Y).hom p).1 =
+      Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ p.1 :=
   absoluteGaloisToFundamentalGroup_spec X sbar σ Y p
 
 end AlgebraicGeometry

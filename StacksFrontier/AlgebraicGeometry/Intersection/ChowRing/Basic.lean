@@ -26,7 +26,7 @@ commutative ring.
 
 * `Stacks.Intersection.ChowRing.chowMulFun`, `Stacks.Intersection.ChowRing.chowMul`: the
   intersection product `CH_r(X) × CH_s(X) ⟶ CH_m(X)`, `r + s = dim X + m`.
-* `Stacks.Intersection.ChowRing.ChowGrade`, `Stacks.Intersection.ChowRing`: the graded
+* `Stacks.Intersection.ChowRing.ChowGrade`, `Stacks.Intersection.ChowRing.ChowRing`: the graded
   pieces `CH^c(X)` and the Chow ring `CH^*(X)`, with its `DirectSum.GCommRing` structure.
 
 ## Main results
@@ -124,10 +124,10 @@ theorem cycleIntersectionProduct_eq_sum_single_left [DecidableEq X] [CompactSpac
 omit [IsAlgClosed K] in
 /-- The dimension of the closure of a component of a `d`-cycle is `d`. -/
 theorem topologicalKrullDim_closure_of_mem_support {d : ℕ}
-    (α : CycleGroup (fieldChowSituation K) sX (d : ℤ)) {x : X} (hx : α.val x ≠ 0) :
+    (α : CycleGroup (fieldChowSituation K) sX (d : ℤ)) {x : X} (hx : α.1 x ≠ 0) :
     topologicalKrullDim (closure ({x} : Set X)) = (d : WithBot ℕ∞) :=
   ExteriorProductProjections.topologicalKrullDim_closure_of_relativeDimension_eq K sX x d
-    ((mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sX _ α.val).1 α.property x hx)
+    ((mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sX _ α.1).1 α.2 x hx)
 
 /-- Two components of properly intersecting cycles, of dimensions `r` and `s` on a space of
 dimension `n`, meet in dimension at most `r + s - n`. -/
@@ -150,35 +150,35 @@ theorem torFormulaCycleIntersectionProduct_assoc_of_intersectProperly (n r s t :
     (α : CycleGroup (fieldChowSituation K) sX (r : ℤ))
     (β : CycleGroup (fieldChowSituation K) sX (s : ℤ))
     (γ : CycleGroup (fieldChowSituation K) sX (t : ℤ))
-    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val)
-    (hβγ : AlgebraicCycle.IntersectProperly β.val γ.val)
-    (hαγ : AlgebraicCycle.IntersectProperly α.val γ.val)
-    (htriple : ∀ u v w : X, α.val u ≠ 0 → β.val v ≠ 0 → γ.val w ≠ 0 →
+    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1)
+    (hβγ : AlgebraicCycle.IntersectProperly β.1 γ.1)
+    (hαγ : AlgebraicCycle.IntersectProperly α.1 γ.1)
+    (htriple : ∀ u v w : X, α.1 u ≠ 0 → β.1 v ≠ 0 → γ.1 w ≠ 0 →
       topologicalKrullDim
           (↥(closure ({u} : Set X) ∩ closure ({v} : Set X) ∩ closure ({w} : Set X))) +
         ((2 * n : ℕ) : WithBot ℕ∞) ≤ ((r + s + t : ℕ) : WithBot ℕ∞)) :
     letI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
-    AlgebraicCycle.IntersectProperly α.val
+    AlgebraicCycle.IntersectProperly α.1
         (torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((s : ℤ) + t - n)
-          β.val γ.val) ∧
+          β.1 γ.1) ∧
       AlgebraicCycle.IntersectProperly
         (torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s - n)
-          α.val β.val) γ.val ∧
+          α.1 β.1) γ.1 ∧
       torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s + t - 2 * n)
           (torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s - n)
-            α.val β.val) γ.val =
+            α.1 β.1) γ.1 =
         torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s + t - 2 * n)
-          α.val (torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX
-            ((s : ℤ) + t - n) β.val γ.val) := by
+          α.1 (torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX
+            ((s : ℤ) + t - n) β.1 γ.1) := by
   classical
   let : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace sX
-  set Sα := (finite_support_of_compactSpace α.val).toFinset
-  set Sβ := (finite_support_of_compactSpace β.val).toFinset
-  set Sγ := (finite_support_of_compactSpace γ.val).toFinset
-  have mα : ∀ {u}, u ∈ Sα → α.val u ≠ 0 := fun h => (Set.Finite.mem_toFinset _).1 h
-  have mβ : ∀ {u}, u ∈ Sβ → β.val u ≠ 0 := fun h => (Set.Finite.mem_toFinset _).1 h
-  have mγ : ∀ {u}, u ∈ Sγ → γ.val u ≠ 0 := fun h => (Set.Finite.mem_toFinset _).1 h
+  set Sα := (finite_support_of_compactSpace α.1).toFinset
+  set Sβ := (finite_support_of_compactSpace β.1).toFinset
+  set Sγ := (finite_support_of_compactSpace γ.1).toFinset
+  have mα : ∀ {u}, u ∈ Sα → α.1 u ≠ 0 := fun h => (Set.Finite.mem_toFinset _).1 h
+  have mβ : ∀ {u}, u ∈ Sβ → β.1 u ≠ 0 := fun h => (Set.Finite.mem_toFinset _).1 h
+  have mγ : ∀ {u}, u ∈ Sγ → γ.1 u ≠ 0 := fun h => (Set.Finite.mem_toFinset _).1 h
   have key : ∀ u ∈ Sα, ∀ v ∈ Sβ, ∀ w ∈ Sγ,
       AlgebraicCycle.IntersectProperly (Function.locallyFinsuppWithin.single u (1 : ℤ))
           (torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((s : ℤ) + t - n)
@@ -226,16 +226,16 @@ theorem torFormulaCycleIntersectionProduct_assoc_of_intersectProperly (n r s t :
     rw [ePvw, eQuv]
     exact ⟨h1, h2, h3.symm⟩
   have hβγ_exp := torFormulaCycleIntersectionProduct_eq_sum_single K sX hX ((s : ℤ) + t - n)
-    β.val γ.val
+    β.1 γ.1
   have hαβ_exp := torFormulaCycleIntersectionProduct_eq_sum_single K sX hX ((r : ℤ) + s - n)
-    α.val β.val
+    α.1 β.1
   refine ⟨?_, ?_, ?_⟩
   · rw [hβγ_exp]
     refine AlgebraicCycle.intersectProperly_sum_right _ _ fun v hv =>
       AlgebraicCycle.intersectProperly_sum_right _ _ fun w hw =>
       AlgebraicCycle.intersectProperly_zsmul_right _ ?_
     intro W V hW hV
-    have hW' : α.val W.isIrreducible.genericPoint ≠ 0 := hW
+    have hW' : α.1 W.isIrreducible.genericPoint ≠ 0 := hW
     have hmem : W.isIrreducible.genericPoint ∈ Sα := (Set.Finite.mem_toFinset _).2 hW'
     refine (key _ hmem v hv w hw).1 W V ?_ hV
     simp
@@ -244,7 +244,7 @@ theorem torFormulaCycleIntersectionProduct_assoc_of_intersectProperly (n r s t :
       AlgebraicCycle.intersectProperly_sum_left _ _ fun v hv =>
       AlgebraicCycle.intersectProperly_zsmul_left _ ?_
     intro W V hW hV
-    have hV' : γ.val V.isIrreducible.genericPoint ≠ 0 := hV
+    have hV' : γ.1 V.isIrreducible.genericPoint ≠ 0 := hV
     have hmem : V.isIrreducible.genericPoint ∈ Sγ := (Set.Finite.mem_toFinset _).2 hV'
     refine (key u hu v hv _ hmem).2.1 W V hW ?_
     simp
@@ -252,10 +252,10 @@ theorem torFormulaCycleIntersectionProduct_assoc_of_intersectProperly (n r s t :
       torFormulaCycleIntersectionProduct, cycleIntersectionProduct_sum_right]
     have hL : ∀ u ∈ Sα, cycleIntersectionProduct
         (torFormulaSubvarietyProductTotal (fieldChowSituation K) sX hX ((r : ℤ) + s + t - 2 * n))
-        (∑ v ∈ Sβ, (α.val u * β.val v) •
+        (∑ v ∈ Sβ, (α.1 u * β.1 v) •
           torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s - n)
             (Function.locallyFinsuppWithin.single u 1) (Function.locallyFinsuppWithin.single v 1))
-        γ.val = ∑ v ∈ Sβ, ∑ w ∈ Sγ, (α.val u * β.val v * γ.val w) •
+        γ.1 = ∑ v ∈ Sβ, ∑ w ∈ Sγ, (α.1 u * β.1 v * γ.1 w) •
           torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s + t - 2 * n)
             (torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s - n)
               (Function.locallyFinsuppWithin.single u 1) (Function.locallyFinsuppWithin.single v 1))
@@ -271,10 +271,10 @@ theorem torFormulaCycleIntersectionProduct_assoc_of_intersectProperly (n r s t :
       rfl
     have hR : ∀ v ∈ Sβ, cycleIntersectionProduct
         (torFormulaSubvarietyProductTotal (fieldChowSituation K) sX hX ((r : ℤ) + s + t - 2 * n))
-        α.val (∑ w ∈ Sγ, (β.val v * γ.val w) •
+        α.1 (∑ w ∈ Sγ, (β.1 v * γ.1 w) •
           torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((s : ℤ) + t - n)
             (Function.locallyFinsuppWithin.single v 1) (Function.locallyFinsuppWithin.single w 1))
-        = ∑ w ∈ Sγ, ∑ u ∈ Sα, (α.val u * β.val v * γ.val w) •
+        = ∑ w ∈ Sγ, ∑ u ∈ Sα, (α.1 u * β.1 v * γ.1 w) •
           torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((r : ℤ) + s + t - 2 * n)
             (Function.locallyFinsuppWithin.single u 1)
             (torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX ((s : ℤ) + t - n)
@@ -314,8 +314,8 @@ theorem exists_finset_closure_cover {S : Set T} (hS : IsClosed S) :
   refine ⟨A.attach.image fun k => (hA k).genericPoint, ?_, ?_⟩
   · intro x hx
     obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hx
-    rw [(hA k).isGenericPoint_genericPoint k.val.isClosed]
-    have hle : k.val ≤ A.sup id := Finset.le_sup (f := id) k.property
+    rw [(hA k).isGenericPoint_genericPoint k.1.isClosed]
+    have hle : k.1 ≤ A.sup id := Finset.le_sup (f := id) k.2
     rw [← hSA] at hle
     exact hle
   · intro y hy
@@ -381,24 +381,24 @@ theorem torFormulaCycleIntersectionProduct_fundamentalCycle_right (n : ℕ)
     (hn : topologicalKrullDim X = (n : WithBot ℕ∞)) (r : ℤ)
     (α : CycleGroup (fieldChowSituation K) sX r) :
     letI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
-    torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX r α.val
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX (𝟙 X) (n : ℤ)).val = α.val := by
+    torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX r α.1
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX (𝟙 X) (n : ℤ)).1 = α.1 := by
   classical
   let : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace sX
-  have hα : (Function.support α.val).Finite := finite_support_of_compactSpace α.val
+  have hα : (Function.support α.1).Finite := finite_support_of_compactSpace α.1
   have hdim0 : topologicalKrullDim X = topologicalKrullDim X + ((0 : ℕ) : WithBot ℕ∞) := by
     simp
   have hprime : ∀ v ∈ hα.toFinset,
       torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX r
           (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX
-            (integralComponentAt v).subschemeι r).val
-          (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX (𝟙 X) (n : ℤ)).val =
+            (integralComponentAt v).subschemeι r).1
+          (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX (𝟙 X) (n : ℤ)).1 =
         (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX
-          (integralComponentAt v).subschemeι r).val := by
+          (integralComponentAt v).subschemeι r).1 := by
     intro v hv
     have hvd : relativeDimension (fieldChowSituation K).dimensionFunction sX v = r :=
-      (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sX r α.val).1 α.property v
+      (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation K) sX r α.1).1 α.2 v
         (hα.mem_toFinset.1 hv)
     obtain ⟨d, rfl⟩ : ∃ d : ℕ, r = (d : ℤ) :=
       ⟨r.toNat, by
@@ -428,8 +428,8 @@ theorem torFormulaCycleIntersectionProduct_fundamentalCycle_left (n : ℕ)
     (α : CycleGroup (fieldChowSituation K) sX r) :
     letI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
     torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX r
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX (𝟙 X) (n : ℤ)).val α.val =
-      α.val := by
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX (𝟙 X) (n : ℤ)).1 α.1 =
+      α.1 := by
   let : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace sX
   rw [torFormulaCycleIntersectionProduct_comm]
@@ -457,7 +457,7 @@ omit [IsAlgClosed K] in
 @[simp]
 theorem coe_mulCycle (m : ℤ) (α β : AlgebraicCycle X ℤ) :
     letI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
-    (mulCycle K sX hX m α β).val =
+    (mulCycle K sX hX m α β).1 =
       torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX m α β := rfl
 
 omit [IsAlgClosed K] in
@@ -494,12 +494,12 @@ theorem mk_mulCycle_eq_of_rationallyEquivalent {n : ℕ}
     (hn : topologicalKrullDim X = (n : WithBot ℕ∞)) {r s m : ℤ} (hm : r + s = n + m)
     {α α' : CycleGroup (fieldChowSituation K) sX r} (β : CycleGroup (fieldChowSituation K) sX s)
     (hαα' : RationallyEquivalent (fieldChowSituation K) sX r α α')
-    (hα : AlgebraicCycle.IntersectProperly α.val β.val)
-    (hα' : AlgebraicCycle.IntersectProperly α'.val β.val) :
+    (hα : AlgebraicCycle.IntersectProperly α.1 β.1)
+    (hα' : AlgebraicCycle.IntersectProperly α'.1 β.1) :
     QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation K) sX m)
-        (mulCycle K sX hX m α.val β.val) =
+        (mulCycle K sX hX m α.1 β.1) =
       QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation K) sX m)
-        (mulCycle K sX hX m α'.val β.val) := by
+        (mulCycle K sX hX m α'.1 β.1) := by
   obtain rfl : m = r + s - n := by omega
   rw [QuotientAddGroup.mk'_apply, QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_iff_sub_mem,
     ← mulCycle_sub_left]
@@ -512,13 +512,13 @@ theorem mk_mulCycle_eq_of_rationallyEquivalent_right {n : ℕ}
     (hn : topologicalKrullDim X = (n : WithBot ℕ∞)) {r s m : ℤ} (hm : r + s = n + m)
     (α : CycleGroup (fieldChowSituation K) sX r) {β β' : CycleGroup (fieldChowSituation K) sX s}
     (hββ' : RationallyEquivalent (fieldChowSituation K) sX s β β')
-    (hβ : AlgebraicCycle.IntersectProperly α.val β.val)
-    (hβ' : AlgebraicCycle.IntersectProperly α.val β'.val) :
+    (hβ : AlgebraicCycle.IntersectProperly α.1 β.1)
+    (hβ' : AlgebraicCycle.IntersectProperly α.1 β'.1) :
     QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation K) sX m)
-        (mulCycle K sX hX m α.val β.val) =
+        (mulCycle K sX hX m α.1 β.1) =
       QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation K) sX m)
-        (mulCycle K sX hX m α.val β'.val) := by
-  rw [mulCycle_comm, mulCycle_comm K sX hX m α.val β'.val]
+        (mulCycle K sX hX m α.1 β'.1) := by
+  rw [mulCycle_comm, mulCycle_comm K sX hX m α.1 β'.1]
   exact mk_mulCycle_eq_of_rationallyEquivalent hn (by omega) α hββ'
     (Stacks.Intersection.ReductionToDiagonal.cycle_intersectProperly_symm hβ)
     (Stacks.Intersection.ReductionToDiagonal.cycle_intersectProperly_symm hβ')
@@ -536,8 +536,8 @@ def chowMulFun (m : ℤ) {r s : ℤ} (a : chowGroup (fieldChowSituation K) sX r)
     (mulCycle K sX hX m
       (exists_rationallyEquivalent_forall_intersectProperly K sX hX
         (QuotientAddGroup.mk_surjective a).choose _
-        (fun _ : Unit => (QuotientAddGroup.mk_surjective b).choose)).choose.val
-      (QuotientAddGroup.mk_surjective b).choose.val)
+        (fun _ : Unit => (QuotientAddGroup.mk_surjective b).choose)).choose.1
+      (QuotientAddGroup.mk_surjective b).choose.1)
 
 variable {K sX hX}
 
@@ -546,10 +546,10 @@ For cycles `α` and `β` which intersect properly, `[α] · [β] = [α · β]`. 
 theorem chowMulFun_mk {n : ℕ} (hn : topologicalKrullDim X = (n : WithBot ℕ∞)) {r s m : ℤ}
     (hm : r + s = n + m) (α : CycleGroup (fieldChowSituation K) sX r)
     (β : CycleGroup (fieldChowSituation K) sX s)
-    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val) :
+    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1) :
     chowMulFun K sX hX m (QuotientAddGroup.mk' _ α) (QuotientAddGroup.mk' _ β) =
       QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation K) sX m)
-        (mulCycle K sX hX m α.val β.val) := by
+        (mulCycle K sX hX m α.1 β.1) := by
   set a := QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation K) sX r) α
   set b := QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation K) sX s) β
   set α₀ := (QuotientAddGroup.mk_surjective a).choose with hα₀
@@ -560,17 +560,17 @@ theorem chowMulFun_mk {n : ℕ} (hn : topologicalKrullDim X = (n : WithBot ℕ�
     (fun _ : Unit => β₀)).choose_spec
   set α₁ := (exists_rationallyEquivalent_forall_intersectProperly K sX hX α₀ _
     (fun _ : Unit => β₀)).choose with hα₁def
-  change QuotientAddGroup.mk' _ (mulCycle K sX hX m α₁.val β₀.val) = _
+  show QuotientAddGroup.mk' _ (mulCycle K sX hX m α₁.1 β₀.1) = _
   obtain ⟨γ, hγ, hγβ⟩ :=
     exists_rationallyEquivalent_forall_intersectProperly K sX hX α _ (![β, β₀])
-  have hγβ' : AlgebraicCycle.IntersectProperly γ.val β.val := hγβ 0
-  have hγβ₀ : AlgebraicCycle.IntersectProperly γ.val β₀.val := hγβ 1
+  have hγβ' : AlgebraicCycle.IntersectProperly γ.1 β.1 := hγβ 0
+  have hγβ₀ : AlgebraicCycle.IntersectProperly γ.1 β₀.1 := hγβ 1
   have hα₀α : RationallyEquivalent (fieldChowSituation K) sX r α₀ α :=
     (QuotientAddGroup.eq_iff_sub_mem).1 hα₀a
   have hβ₀β : RationallyEquivalent (fieldChowSituation K) sX s β₀ β :=
     (QuotientAddGroup.eq_iff_sub_mem).1 hβ₀b
   have hα₁γ : RationallyEquivalent (fieldChowSituation K) sX r α₁ γ := by
-    change α₁ - γ ∈ _
+    show α₁ - γ ∈ _
     have : α₁ - γ = (α₁ - α₀) + (α₀ - α) - (γ - α) := by abel
     rw [this]
     exact sub_mem (add_mem hα₁ hα₀α) hγ
@@ -585,7 +585,7 @@ theorem exists_mk_eq_intersectProperly {r : ℤ} (a : chowGroup (fieldChowSituat
     {ι : Type*} [Finite ι] {s : ι → ℤ} (β : ∀ i, CycleGroup (fieldChowSituation K) sX (s i)) :
     ∃ α : CycleGroup (fieldChowSituation K) sX r,
       QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation K) sX r) α = a ∧
-        ∀ i, AlgebraicCycle.IntersectProperly α.val (β i).val := by
+        ∀ i, AlgebraicCycle.IntersectProperly α.1 (β i).1 := by
   obtain ⟨α₀, rfl⟩ := QuotientAddGroup.mk'_surjective _ a
   obtain ⟨α, hα, hαβ⟩ := exists_rationallyEquivalent_forall_intersectProperly K sX hX α₀ _ β
   exact ⟨α, (QuotientAddGroup.eq_iff_sub_mem).2 hα, hαβ⟩
@@ -601,7 +601,7 @@ theorem chowMulFun_add_left {n : ℕ} (hn : topologicalKrullDim X = (n : WithBot
   rw [← map_add,
     chowMulFun_mk hn hm _ _ (AlgebraicCycle.intersectProperly_add_left (h₁ ()) (h₂ ())),
     chowMulFun_mk hn hm _ _ (h₁ ()), chowMulFun_mk hn hm _ _ (h₂ ()), ← map_add]
-  exact congrArg _ (mulCycle_add_left K sX hX m α₁.val α₂.val β.val)
+  exact congrArg _ (mulCycle_add_left K sX hX m α₁.1 α₂.1 β.1)
 
 /-- The intersection product on Chow groups is commutative. -/
 theorem chowMulFun_comm {n : ℕ} (hn : topologicalKrullDim X = (n : WithBot ℕ∞))
@@ -665,14 +665,14 @@ omit [IsAlgClosed K] in
 theorem inter_eq_empty_of_intersectProperly {n : ℕ} (hn : topologicalKrullDim X = (n : WithBot ℕ∞))
     {r s : ℕ} (hrs : r + s < n) (α : CycleGroup (fieldChowSituation K) sX (r : ℤ))
     (β : CycleGroup (fieldChowSituation K) sX (s : ℤ))
-    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val) {x y : X} (hx : α.val x ≠ 0)
-    (hy : β.val y ≠ 0) : closure ({x} : Set X) ∩ closure ({y} : Set X) = ∅ := by
+    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1) {x y : X} (hx : α.1 x ≠ 0)
+    (hy : β.1 y ≠ 0) : closure ({x} : Set X) ∩ closure ({y} : Set X) = ∅ := by
   have hxy := topologicalKrullDim_inter_add_le_of_intersectProperly hn hαβ hx hy
     (topologicalKrullDim_closure_of_mem_support K sX α hx)
     (topologicalKrullDim_closure_of_mem_support K sX β hy)
   by_contra hne
   have hne' : Nonempty ↥(closure ({x} : Set X) ∩ closure ({y} : Set X)) :=
-    Set.nonempty_coe_sort.2 (Set.ne_empty_iff_nonempty.1 hne)
+    Set.nonempty_coe_sort.2 (Set.nonempty_iff_ne_empty.2 hne)
   have hbot : topologicalKrullDim ↥(closure ({x} : Set X) ∩ closure ({y} : Set X)) ≠ ⊥ := by
     intro h0
     exact (not_isEmpty_iff.2 hne') ((topologicalKrullDim_eq_bot_iff_isEmpty _).1 h0)
@@ -711,7 +711,7 @@ omit [IsAlgClosed K] in
 theorem intersectProperly_fundamentalCycle_left {n : ℕ}
     (_hn : topologicalKrullDim X = (n : WithBot ℕ∞)) (β : AlgebraicCycle X ℤ) :
     AlgebraicCycle.IntersectProperly
-      (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX (𝟙 X) (n : ℤ)).val β := by
+      (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX (𝟙 X) (n : ℤ)).1 β := by
   have : IsIntegral X := IsVariety.toIsIntegral (k := K) (f := sX)
   intro W V hW _
   have hWgen : W.isIrreducible.genericPoint = (𝟙 X : X ⟶ X).base (genericPoint X) := by
@@ -731,7 +731,7 @@ theorem chowMulFun_fundamentalClass {n : ℕ} (hn : topologicalKrullDim X = (n :
     chowMulFun K sX hX r (QuotientAddGroup.mk' _
       (cycleAssociatedToClosedSubscheme (fieldChowSituation K) sX (𝟙 X) (n : ℤ))) a = a := by
   obtain ⟨α, rfl⟩ := QuotientAddGroup.mk'_surjective _ a
-  rw [chowMulFun_mk hn (by omega) _ _ (intersectProperly_fundamentalCycle_left (K := K) hn α.val)]
+  rw [chowMulFun_mk hn (by omega) _ _ (intersectProperly_fundamentalCycle_left (K := K) hn α.1)]
   congr 1
   exact Subtype.ext (torFormulaCycleIntersectionProduct_fundamentalCycle_left K sX hX n hn r α)
 
@@ -796,26 +796,26 @@ theorem chowMulFun_assoc {n : ℕ} (hn : topologicalKrullDim X = (n : WithBot �
   obtain rfl : m = (r' : ℤ) + s' + t' - 2 * n := by omega
   obtain ⟨γ, rfl⟩ := QuotientAddGroup.mk'_surjective _ c
   obtain ⟨β, rfl, hβ⟩ := exists_mk_eq_intersectProperly (hX := hX) b (fun _ : Unit => γ)
-  have hβγ : AlgebraicCycle.IntersectProperly β.val γ.val := hβ ()
-  set Sβ := (finite_support_of_compactSpace β.val).toFinset
-  set Sγ := (finite_support_of_compactSpace γ.val).toFinset
+  have hβγ : AlgebraicCycle.IntersectProperly β.1 γ.1 := hβ ()
+  set Sβ := (finite_support_of_compactSpace β.1).toFinset
+  set Sγ := (finite_support_of_compactSpace γ.1).toFinset
   choose F hFsub hFcover using fun v w : X =>
     exists_finset_closure_cover (isClosed_closure.inter isClosed_closure :
       IsClosed (closure ({v} : Set X) ∩ closure ({w} : Set X)))
   set G : Finset X := Sβ ∪ Sγ ∪ (Sβ ×ˢ Sγ).biUnion fun p => F p.1 p.2
   obtain ⟨α, rfl, hα⟩ := exists_mk_eq_intersectProperly (hX := hX) a
-    (fun x : G => primeCycle K sX x.val)
-  have hαx : ∀ x ∈ G, AlgebraicCycle.IntersectProperly α.val
+    (fun x : G => primeCycle K sX x.1)
+  have hαx : ∀ x ∈ G, AlgebraicCycle.IntersectProperly α.1
       (Function.locallyFinsuppWithin.single x (1 : ℤ)) := fun x hx => hα ⟨x, hx⟩
-  have hαβ : AlgebraicCycle.IntersectProperly α.val β.val :=
+  have hαβ : AlgebraicCycle.IntersectProperly α.1 β.1 :=
     AlgebraicCycle.intersectProperly_of_forall_single fun v hv => hαx v (by
       simp only [G, Finset.mem_union]
       exact Or.inl (Or.inl ((Set.Finite.mem_toFinset _).2 hv)))
-  have hαγ : AlgebraicCycle.IntersectProperly α.val γ.val :=
+  have hαγ : AlgebraicCycle.IntersectProperly α.1 γ.1 :=
     AlgebraicCycle.intersectProperly_of_forall_single fun w hw => hαx w (by
       simp only [G, Finset.mem_union]
       exact Or.inl (Or.inr ((Set.Finite.mem_toFinset _).2 hw)))
-  have htriple : ∀ u v w : X, α.val u ≠ 0 → β.val v ≠ 0 → γ.val w ≠ 0 →
+  have htriple : ∀ u v w : X, α.1 u ≠ 0 → β.1 v ≠ 0 → γ.1 w ≠ 0 →
       topologicalKrullDim
           (↥(closure ({u} : Set X) ∩ closure ({v} : Set X) ∩ closure ({w} : Set X))) +
         ((2 * n : ℕ) : WithBot ℕ∞) ≤ ((r' + s' + t' : ℕ) : WithBot ℕ∞) := by
@@ -839,8 +839,8 @@ theorem chowMulFun_assoc {n : ℕ} (hn : topologicalKrullDim X = (n : WithBot �
   obtain ⟨hA1, hA2, hA3⟩ := torFormulaCycleIntersectionProduct_assoc_of_intersectProperly K sX hX
     n r' s' t' hn α β γ hαβ hβγ hαγ htriple
   rw [chowMulFun_mk hn h₁ α β hαβ, chowMulFun_mk hn h₂ β γ hβγ,
-    chowMulFun_mk hn (by omega) (mulCycle K sX hX _ α.val β.val) γ hA2,
-    chowMulFun_mk hn (by omega) α (mulCycle K sX hX _ β.val γ.val) hA1]
+    chowMulFun_mk hn (by omega) (mulCycle K sX hX _ α.1 β.1) γ hA2,
+    chowMulFun_mk hn (by omega) α (mulCycle K sX hX _ β.1 γ.1) hA1]
   exact congrArg _ (Subtype.ext hA3)
 
 /-- **The unit of the Chow ring**, in any degree equal to `dim X`: `[X] · a = a`. -/
@@ -960,7 +960,7 @@ instance : DirectSum.GCommRing (ChowGrade K sX n hX hn) where
 /-- **Stacks 0B0G: the Chow ring** `CH^*(X) = ⨁_c CH^c(X)` of a nonsingular projective variety
 `X` of dimension `n`, with the intersection product. It is a commutative ring with unit
 `[X] ∈ CH^0(X)`. -/
-abbrev _root_.Stacks.Intersection.ChowRing : Type u := DirectSum ℕ (ChowGrade K sX n hX hn)
+abbrev ChowRing : Type u := DirectSum ℕ (ChowGrade K sX n hX hn)
 
 end ChowRing
 

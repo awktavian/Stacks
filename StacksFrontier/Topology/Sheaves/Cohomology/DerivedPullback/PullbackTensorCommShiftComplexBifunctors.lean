@@ -21,8 +21,7 @@ bifunctors involved, in curried form, and those are what this file supplies:
 The first two are the restrictions along `DerivedCategory.Q` in both variables of the two data
 `Stacks.Cohomology.DerivedPullbackTensor.curriedPullbackOfTensor_commShift₂Int` and
 `curriedTensorOfPullbacks_commShift₂Int` of
-`StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorCommShiftTwo.lean`,
-exactly
+`StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorCommShiftTwo.lean`, exactly
 as the two over the K-flat models there are their restrictions along `kFlatQY`.  The third is new:
 it is `CategoryTheory.Functor.map₂CochainComplex` for the sheaf tensor product of `Y` —
 which carries Mathlib's own `CategoryTheory.Functor.CommShift₂Int` — postcomposed with
@@ -82,7 +81,8 @@ attribute [local instance] HasDerivedCategory.standard
 open AlgebraicGeometry.RingedSpace.KFlatDerivedPullback (Modules)
 
 attribute [local implicit_reducible] structureSheafRing
-  StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePullback TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]

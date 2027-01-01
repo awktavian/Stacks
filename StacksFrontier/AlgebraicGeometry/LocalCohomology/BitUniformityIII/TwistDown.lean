@@ -79,7 +79,7 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf)
 open Stacks.RegularSequence (globalSmulCenter)
 open Stacks.SheafOfModules.OnSpace (tensorObjTmul whiskerLeft_tmul whiskerRight_tmul
   tensorObjTmul_smul_right tensorObjTmul_zero_left tensorObjTmul_eq_zero_of_locally)
-open Stacks.SheafOfModules.TensorStalkRingedSpace (JX)
+open Stacks.SheafOfModules.TensorStalkRingedSpace (sheafifyUnit)
 open scoped TensorProduct
 
 universe u
@@ -168,7 +168,7 @@ theorem globalSmulCenter_mul_app_val_app (r r' : Γ(X, ⊤)) (M : X.Modules) (V 
 /-- A zero morphism of sheaves of modules is zero on sections. -/
 theorem zero_val_app_apply {M N : X.Modules} (V : X.Opensᵒᵖ) (m : M.val.obj V) :
     (((0 : M ⟶ N).val.app V).hom m) = 0 := by
-  change ((0 : M.val ⟶ N.val).app V).hom m = 0
+  show ((0 : M.val ⟶ N.val).app V).hom m = 0
   simp
 
 /-- Equal morphisms of sheaves of modules agree on sections. -/
@@ -182,9 +182,7 @@ theorem smul_tensorObjTmul (Y : RingedSpace.{u, u})
     (M N : SheafOfModules.{u} (structureSheafRing Y))
     (U : (Opens Y.carrier)ᵒᵖ) (r : Y.presheaf.obj U) (a : M.val.obj U) (b : N.val.obj U) :
     r • tensorObjTmul Y M N U a b = tensorObjTmul Y M N U (r • a) b :=
-  ((((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
-      (⟨Y.presheaf, Y.IsSheaf⟩ : Sheaf (JX Y) CommRingCat.{u})).unit.app
-        (PresheafOfModules.tensorObj (O := Y.presheaf) M.val N.val)).app U).hom.map_smul
+  (((sheafifyUnit Y (PresheafOfModules.tensorObj (O := Y.presheaf) M.val N.val)).app U).hom.map_smul
     r (a ⊗ₜ[Y.presheaf.obj U] b)).symm.trans
     (congrArg (Stacks.SheafOfModules.OnSpace.tensorObjSection Y M N U)
       (TensorProduct.smul_tmul' r a b))
@@ -286,7 +284,7 @@ theorem blowupTwistLE_eq_eqToHom_comp {t t' s : ℤ} (hts : t = s + 1) (h : t' �
 theorem blowupΓMap_blowupTwistLE_ambientSections {q q' : ℕ} (h : (q' : ℤ) ≤ q)
     (x : (I ^ q : Ideal A)) :
     blowupΓMap I (blowupTwistLE I h) (ambientSections I q x) =
-      ambientSections I q' ⟨x, Ideal.pow_le_pow_right (by exact_mod_cast h) x.property⟩ := by
+      ambientSections I q' ⟨x, Ideal.pow_le_pow_right (by exact_mod_cast h) x.2⟩ := by
   have hq : q' ≤ q := by exact_mod_cast h
   induction q, hq using Nat.le_induction with
   | base =>
@@ -304,7 +302,7 @@ theorem blowupΓMap_blowupTwistLE_ambientSections {q q' : ℕ} (h : (q' : ℤ) �
 theorem blowupΓMap_whiskerLeft_blowupTwistLE_thickeningSections (n : ℕ) {q q' : ℕ}
     (h : (q' : ℤ) ≤ q) (x : (I ^ q : Ideal A)) :
     blowupΓMap I (thickeningSheaf I n ◁ blowupTwistLE I h) (thickeningSections I n q x) =
-      thickeningSections I n q' ⟨x, Ideal.pow_le_pow_right (by exact_mod_cast h) x.property⟩ := by
+      thickeningSections I n q' ⟨x, Ideal.pow_le_pow_right (by exact_mod_cast h) x.2⟩ := by
   have hc := comp_leftUnitor_inv_whiskerRight (thickeningProj I n) (blowupTwistLE I h)
   refine (congrArg (fun φ => blowupΓMap I φ (ambientSections I q x)) hc.symm).trans ?_
   exact congrArg (blowupΓMap I (thickeningTwistProj I n q'))
@@ -324,7 +322,8 @@ theorem pullbackCoeff_one : pullbackCoeff I 1 = 1 := by
 section Local
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
 
 /-- **One step down is locally divisible by an element of `I`.** Near every point the image of
 a local section of `𝒪_X(t+1)` in `𝒪_X(t)` is `b` times a section, for some `b ∈ I`: this is
@@ -344,7 +343,7 @@ theorem exists_restrict_twistShiftMap_eq_globalSmulCenter (t : ℤ) (U : (blowup
   refine (Stacks.Blowup.exists_restrict_appTwistShift_eq_smul I t U s x hx hb hbx
       (((SheafOfModules.unit (blowupScheme I).ringCatSheaf).val.map
           (homOfLE (le_top : U ≤ ⊤)).op) (pullbackCoeff I b))
-      (fun y => val_appTop_toSpec I b y.val)).elim fun V h => h.elim fun hVU h =>
+      (fun y => val_appTop_toSpec I b y.1)).elim fun V h => h.elim fun hVU h =>
     h.2.elim fun c hc => ⟨V, hVU, h.1, b, hb, c, ?_⟩
   refine Eq.trans (congrArg (fun w => ((blowupTwistInt I t).val.map (homOfLE hVU).op).hom w)
     (Stacks.Blowup.appTwistShift_eq I t (op U) s).symm) ?_

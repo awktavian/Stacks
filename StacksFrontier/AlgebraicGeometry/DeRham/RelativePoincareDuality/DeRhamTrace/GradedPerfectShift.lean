@@ -1,7 +1,9 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.DeRhamTrace.GradedComplexIdentities
-public import StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.DeRhamTrace.GradedToTensorShift
+public import
+  StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.DeRhamTrace.GradedComplexIdentities
+public import
+  StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.DeRhamTrace.GradedToTensorShift
 
 /-!
 # The right shift of a pairing of complexes of `𝒪_X`-modules, in the derived category
@@ -12,10 +14,6 @@ For a pairing `h : Tot(A ⊗ B) ⟶ Ω^n[-n]` of complexes of `𝒪_X`-modules, 
 shift followed by the shift of the pairing induced by `h`. This file is kept light: the
 complex-level shift isomorphisms are expensive to elaborate next to the duality files.
 -/
-
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -29,7 +27,9 @@ universe u
 
 namespace AlgebraicGeometry.RelativeDualitySituation
 
-attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
+attribute [local implicit_reducible] structureSheafRing
+  StacksDraft.KFlat.modulePullback TopCat.Sheaf CategoryTheory.sheafCompose
+  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable (D : RelativeDualitySituation.{u})
 

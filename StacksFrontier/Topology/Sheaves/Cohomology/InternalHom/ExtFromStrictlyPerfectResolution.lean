@@ -77,6 +77,7 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite Topological
 
 universe u
 
+attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 namespace Stacks.SheafOfModules
 

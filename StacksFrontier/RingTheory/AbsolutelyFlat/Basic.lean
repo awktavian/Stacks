@@ -3,7 +3,6 @@ module
 public import Mathlib.RingTheory.Etale.Weakly
 public import Mathlib.RingTheory.Flat.Localization
 public import Mathlib.RingTheory.Ideal.Pure
-public import Mathlib.RingTheory.Ideal.IdempotentFG
 public import Mathlib.RingTheory.KrullDimension.Basic
 public import Mathlib.RingTheory.KrullDimension.Zero
 public import Mathlib.RingTheory.LocalProperties.Reduced
@@ -110,7 +109,7 @@ theorem flat {A : Type u} [CommRing A] (hA : IsAbsolutelyFlat A)
       map_smul' _ _ := Subtype.ext (mul_assoc _ _ _) }
   have hr : r ∘ₗ I.subtype = LinearMap.id := by
     refine LinearMap.ext fun x ↦ ?_
-    have hx : x.val ∈ A ∙ e := by
+    have hx : x.1 ∈ A ∙ e := by
       rw [← hIe]
       exact x.property
     obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp hx
@@ -270,10 +269,11 @@ theorem absolutelyFlat_and_isReduced_of_flat_lmul'
       let : Module A' M := Module.compHom M
         (Algebra.TensorProduct.includeLeft (R := A) (S := A') (A := A') (B := B)).toRingHom
       let : IsScalarTower A' B' M := ⟨fun a b m ↦ by
-        change (a • b) • m = (a ⊗ₜ[A] (1 : B)) • (b • m)
+        show (a • b) • m = (a ⊗ₜ[A] (1 : B)) • (b • m)
         rw [← mul_smul]
         congr 1
-        induction b using TensorProduct.inductionOn with
+        induction b using TensorProduct.induction_on with
+        | zero => simp
         | add x y hx hy => rw [smul_add, hx, hy, mul_add]
         | tmul x y =>
             simp only [Algebra.TensorProduct.tmul_mul_tmul, one_mul]

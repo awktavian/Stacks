@@ -133,7 +133,7 @@ theorem topologicalKrullDim_le_zero_of_isClosed_of_ne_univ {X : Type*} [Topologi
   have hne' (W : IrreducibleCloseds Z) : g W ≠ ⊤ := by
     intro he
     have hsub : (g W : Set X) ⊆ Z := by
-      change closure (Subtype.val '' (W : Set Z)) ⊆ Z
+      show closure (Subtype.val '' (W : Set Z)) ⊆ Z
       exact closure_minimal (by rintro _ ⟨y, hy, rfl⟩; exact y.property) hZ
     rw [he] at hsub
     exact hne (Set.eq_univ_of_univ_subset hsub)
@@ -169,7 +169,7 @@ theorem eulerCharacteristic_tensorSheaf_add_of_shortExact_of_finiteDimensional [
     SheafOfModules.isCoherent_of_isFiniteLocallyFreeOfRank_of_isCurve k f E n
   have hfl :=
     @Stacks.InvertibleLocallyFree.finiteLocallyFree_isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank
-      _ _ _ X.presheaf X.ringCatSheaf.property _ _ E n (by assumption)
+      _ _ _ X.presheaf X.ringCatSheaf.2 _ _ E n (by assumption)
   have hflat : Stacks.SheafOfModules.IsFlat
       (C := TopologicalSpace.Opens X.toTopCat)
       (J := Opens.grothendieckTopology X.toTopCat) (O := X.sheaf) E :=

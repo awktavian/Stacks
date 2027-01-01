@@ -89,7 +89,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The slice reading of a morphism of chart restrictions is the inverse of the reading of
 Stacks 04M0 (`AlgebraicGeometry.Space.chartHomEquiv`), on underlying presheaf morphisms. -/
 theorem chartSliceHom_eq_chartHomEquiv_symm (X : AlgebraicSpaces B S hS)
-    (W : SmallEtale B S hS X.obj) (M N : Modules.{u, u} B S hS X.obj X.property)
+    (W : SmallEtale B S hS X.1) (M N : Modules.{u, u} B S hS X.1 X.2)
     (a : (chartModuleRestriction B S hS X W).obj M ⟶ (chartModuleRestriction B S hS X W).obj N) :
     chartSliceHom B S hS X W M N a = ((chartHomEquiv B S hS M N W).symm a).val := by
   refine congrArg SheafOfModules.Hom.val ?_
@@ -110,10 +110,10 @@ theorem chartSliceHom_eq_chartHomEquiv_symm (X : AlgebraicSpaces B S hS)
 morphism `f : Z ⟶ W` of charts, the relocalization along `f` of the slice reading of a morphism
 `a` of the restrictions to `W` is the slice reading of the restricted reading of `a` along the
 morphism of chart spaces. -/
-theorem homRestr_chartSliceHom (X : AlgebraicSpaces B S hS) {Z W : SmallEtale B S hS X.obj}
-    (f : Z ⟶ W) (M N : Modules.{u, u} B S hS X.obj X.property)
+theorem homRestr_chartSliceHom (X : AlgebraicSpaces B S hS) {Z W : SmallEtale B S hS X.1}
+    (f : Z ⟶ W) (M N : Modules.{u, u} B S hS X.1 X.2)
     (a : (chartModuleRestriction B S hS X W).obj M ⟶ (chartModuleRestriction B S hS X W).obj N) :
-    homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) M.val N.val f
+    homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) M.val N.val f
         (chartSliceHom B S hS X W M N a) =
       chartSliceHom B S hS X Z M N
         (QuasiCoherentDescent.restrictForm B S hS (chartMap B S hS X f) (chartToSpace B S hS X W)
@@ -140,8 +140,7 @@ abbrev quasicoherentPullbackIso {V U : BigFppfOver B S hS} (g : V ⟶ U)
 
 /-- The restricted reading of Stacks 04W3, written out as a composite. -/
 theorem restrictForm_eq_comp {A P Q : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS A.obj A.property} (p : P ⟶ Q) (k : Q ⟶ A) (r : P ⟶
-        A) (hr : p ≫ k = r)
+    {M N : Modules.{u, u} B S hS A.1 A.2} (p : P ⟶ Q) (k : Q ⟶ A) (r : P ⟶ A) (hr : p ≫ k = r)
     (w : (modulePullback B S hS k).obj M ⟶ (modulePullback B S hS k).obj N) :
     QuasiCoherentDescent.restrictForm B S hS p k r hr w =
       (QuasiCoherentDescent.pullbackComparison B S hS p k r hr M).hom ≫
@@ -169,11 +168,11 @@ theorem hom_eq (q : ChartSquare a) :
 square `q` and a second morphism `g₂` from the chart `q.W` to a chart `V₂` of `X` over `a`, the
 pair `(q.g, g₂)` is a morphism to the fibre product `q.V ×_X V₂`, which is an étale chart of
 `X` (`AlgebraicGeometry.Space.SmallEtale.prodObj`). -/
-def pair (q : ChartSquare a) (V₂ : SmallEtale B S hS X.obj)
-    (g₂ : (SmallEtale.toOver B S hS X'.obj).obj q.W ⟶ (SmallEtale.toOver B S hS X.obj).obj V₂)
+def pair (q : ChartSquare a) (V₂ : SmallEtale B S hS X.1)
+    (g₂ : (SmallEtale.toOver B S hS X'.1).obj q.W ⟶ (SmallEtale.toOver B S hS X.1).obj V₂)
     (w₂ : yoneda.map g₂ ≫ V₂.obj.hom = q.W.obj.hom ≫ a.hom) : ChartSquare a where
   W := q.W
-  V := SmallEtale.prodObj B S hS X.obj q.V V₂
+  V := SmallEtale.prodObj B S hS X.1 q.V V₂
   g := q.V.property.rep.lift' q.g g₂ (q.w.trans w₂.symm)
   w := by
     change yoneda.map _ ≫ (yoneda.map (q.V.property.rep.snd V₂.obj.hom) ≫ V₂.obj.hom) = _
@@ -186,10 +185,10 @@ end ChartSquare
 `X'`: they include the charts carrying an affine chart diagram over `a`, which cover it by
 `AlgebraicGeometry.Space.coversTop_affineChartDiagramCharts`. -/
 theorem coversTop_chartSquare {X' : AlgebraicSpaces B S hS} (a : X' ⟶ X) :
-    (SmallEtale.topology B S hS X'.obj).CoversTop (fun q : ChartSquare a ↦ q.W) :=
+    (SmallEtale.topology B S hS X'.1).CoversTop (fun q : ChartSquare a ↦ q.W) :=
   (coversTop_affineChartDiagramCharts B S hS a).of_exists_hom fun W ↦ by
-    obtain ⟨-, V, g, hg, -⟩ := W.property
-    exact ⟨⟨W.val, V, g, hg⟩, ⟨𝟙 W.val⟩⟩
+    obtain ⟨-, V, g, hg, -⟩ := W.2
+    exact ⟨⟨W.1, V, g, hg⟩, ⟨𝟙 W.1⟩⟩
 
 /-! ### The restriction of the pulled-back glued module to a chart square -/
 
@@ -268,11 +267,11 @@ private theorem representedModulePullbackCompIso_app_eq {Tw Tv Tv₀ : BigFppfOv
 /-- The transition of the restrictions of a module to charts along `k` is the inverse of the
 comparison of Stacks 03LU along the represented morphism of charts. -/
 private theorem chartModuleRestrictionTransitions_eq_symm_pullbackComparison
-    (Y : AlgebraicSpaces B S hS) {V V₀ : SmallEtale B S hS Y.obj} (k : V ⟶ V₀)
-    (F : Modules.{u, u} B S hS Y.obj Y.property) :
+    (Y : AlgebraicSpaces B S hS) {V V₀ : SmallEtale B S hS Y.1} (k : V ⟶ V₀)
+    (F : Modules.{u, u} B S hS Y.1 Y.2) :
     chartModuleRestrictionTransitions B S hS Y F k =
       (QuasiCoherentDescent.pullbackComparison B S hS
-        (representedSpaceMap B S hS ((SmallEtale.toOver B S hS Y.obj).map k))
+        (representedSpaceMap B S hS ((SmallEtale.toOver B S hS Y.1).map k))
         (chartToSpace B S hS Y V₀) (chartToSpace B S hS Y V)
         (chartMap_comp_chartToSpace B S hS Y k) F).symm :=
   (Iso.symm_symm_eq _).symm.trans
@@ -290,7 +289,7 @@ private theorem postcomp_core {X X' : AlgebraicSpaces B S hS} (a : X' ⟶ X)
     (hq : representedSpaceMap B S hS g ≫ tV = tW ≫ a)
     (hk : representedSpaceMap B S hS κ ≫ tV₀ = tV)
     (hq' : representedSpaceMap B S hS (g ≫ κ) ≫ tV₀ = tW ≫ a)
-    (F : Modules.{u, u} B S hS X.obj X.property)
+    (F : Modules.{u, u} B S hS X.1 X.2)
     (M₀ : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj Tv₀).ringCatSheaf).FullSubcategory)
     (MV : (SheafOfModules.isQuasicoherent
@@ -338,7 +337,7 @@ private theorem postcomp_core {X X' : AlgebraicSpaces B S hS} (a : X' ⟶ X)
 
 /-- The compatibility of the glued module with the transitions along a morphism `k` of charts,
 as an equation of isomorphisms. -/
-theorem glueChartModuleIso_transition_iso {V V₀ : SmallEtale B S hS X.obj} (k : V ⟶ V₀) :
+theorem glueChartModuleIso_transition_iso {V V₀ : SmallEtale B S hS X.1} (k : V ⟶ V₀) :
     (chartModuleInverseImage B S hS X k).mapIso (𝓜.glueChartModuleIso V₀) ≪≫
         𝓜.chartTransition k =
       chartModuleRestrictionTransitions B S hS X 𝓜.glue k ≪≫ 𝓜.glueChartModuleIso V :=
@@ -349,23 +348,23 @@ target.**  For a chart square `q` and a morphism `k : q.V ⟶ V₀` of charts of
 identification at the composite square `q.postcomp k`, followed by the module attached to the
 inverse of the contraction `g^*(k^*M V₀) ≅ (g ≫ k)^*M V₀` and to `g^*τ_k`, is the
 identification at `q`. -/
-theorem chartSquareRestrictionIso_postcomp (q : ChartSquare a) {V₀ : SmallEtale B S hS X.obj}
+theorem chartSquareRestrictionIso_postcomp (q : ChartSquare a) {V₀ : SmallEtale B S hS X.1}
     (k : q.V ⟶ V₀) :
     𝓜.chartSquareRestrictionIso a (q.postcomp k) ≪≫
         ((ObjectProperty.ι _).mapIso ((representedQuasicoherentSchemeEquivalence B S hS
           (chartFppfObject B S hS X' q.W)).functor.mapIso
-          (quasicoherentPullbackCompIso B S hS q.g ((SmallEtale.toOver B S hS X.obj).map k)
+          (quasicoherentPullbackCompIso B S hS q.g ((SmallEtale.toOver B S hS X.1).map k)
             (𝓜.qcohObj V₀)))).symm ≪≫
         (ObjectProperty.ι _).mapIso ((representedQuasicoherentSchemeEquivalence B S hS
           (chartFppfObject B S hS X' q.W)).functor.mapIso
           (quasicoherentPullbackIso B S hS q.g (𝓜.qcohTransition k))) =
       𝓜.chartSquareRestrictionIso a q := by
-  have hk : representedSpaceMap B S hS ((SmallEtale.toOver B S hS X.obj).map k) ≫
+  have hk : representedSpaceMap B S hS ((SmallEtale.toOver B S hS X.1).map k) ≫
       chartToSpace B S hS X V₀ = chartToSpace B S hS X q.V :=
     chartMap_comp_chartToSpace B S hS X k
   have h6 := 𝓜.glueChartModuleIso_transition_iso k
   rw [chartModuleRestrictionTransitions_eq_symm_pullbackComparison] at h6
-  exact postcomp_core a q.g ((SmallEtale.toOver B S hS X.obj).map k)
+  exact postcomp_core a q.g ((SmallEtale.toOver B S hS X.1).map k)
     (chartToSpace B S hS X' q.W) (chartToSpace B S hS X q.V) (chartToSpace B S hS X V₀)
     q.hom_eq hk (q.postcomp k).hom_eq 𝓜.glue (𝓜.qcohObj V₀) (𝓜.qcohObj q.V)
     (𝓜.qcohTransition k) (𝓜.glueChartModuleIso V₀) (𝓜.glueChartModuleIso q.V) h6
@@ -393,7 +392,7 @@ private theorem precomp_aux {C D E : Type*} [Category C] [Category D] [Category 
     simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom] at h
     rw [← h, Iso.hom_inv_id_assoc]
   have hG1 : i₁.inv ≫ κ₁.hom = j.hom ≫ Rm.map i.inv := by
-    rw [Iso.inv_comp_eq, ← reassoc_of% G1, Iso.hom_inv_id_map, Category.comp_id]
+    rw [Iso.inv_comp_eq, ← reassoc_of% G1, Iso.map_hom_inv_id, Category.comp_id]
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Functor.map_comp, Category.assoc,
     hm]
   rw [reassoc_of% G3, ← reassoc_of% G2, reassoc_of% hG1]
@@ -409,7 +408,7 @@ private theorem precomp_core {X X' : AlgebraicSpaces B S hS} (a : X' ⟶ X)
     (hl : representedSpaceMap B S hS l ≫ tW = tW₁)
     (hq : representedSpaceMap B S hS g ≫ tV = tW ≫ a)
     (hq₁ : representedSpaceMap B S hS (l ≫ g) ≫ tV = tW₁ ≫ a)
-    (F : Modules.{u, u} B S hS X.obj X.property)
+    (F : Modules.{u, u} B S hS X.1 X.2)
     (MV : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj Tv).ringCatSheaf).FullSubcategory)
     (xV : (modulePullback B S hS tV).obj F ≅
@@ -462,7 +461,7 @@ private theorem precompE_aux {C D : Type*} [Category C] [Category D] (Rm : D ⥤
     simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom] at h
     have h' : jG.inv = Rm.map γ.hom ≫ mlN.hom ≫ τ'.hom ≫ γ₁.inv := by
       rw [reassoc_of% h, Iso.hom_inv_id, Category.comp_id]
-    rw [h', Iso.inv_hom_id_map_assoc]
+    rw [h', Iso.map_inv_hom_id_assoc]
   have h4 : w.hom ≫ c₁.hom = lcq.hom ≫ τ'.hom := by
     simpa only [Iso.trans_hom] using congrArg Iso.hom H4
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.map_comp, Functor.mapIso_hom, Category.assoc,
@@ -480,7 +479,7 @@ private theorem precompE_core {X X' : AlgebraicSpaces B S hS} (a : X' ⟶ X)
     (hl : representedSpaceMap B S hS l ≫ tW = tW₁)
     (hq : representedSpaceMap B S hS g ≫ tV = tW ≫ a)
     (hq₁ : representedSpaceMap B S hS (l ≫ g) ≫ tV = tW₁ ≫ a)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS X'.obj X'.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS X'.1 X'.2)
     (MV : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj Tv).ringCatSheaf).FullSubcategory)
     (MW : (SheafOfModules.isQuasicoherent
@@ -548,7 +547,7 @@ private theorem precompE_core' {X X' : AlgebraicSpaces B S hS} (a : X' ⟶ X)
     (hm : m = representedSpaceMap B S hS l) (hl : m ≫ tW = tW₁)
     (hq : representedSpaceMap B S hS g ≫ tV = tW ≫ a)
     (hq₁ : representedSpaceMap B S hS (l ≫ g) ≫ tV = tW₁ ≫ a)
-    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS X'.obj X'.property)
+    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS X'.1 X'.2)
     (MV : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj Tv).ringCatSheaf).FullSubcategory)
     (MW : (SheafOfModules.isQuasicoherent
@@ -629,17 +628,17 @@ private theorem postcompE_aux {C : Type*} [Category C] {B₀ K' K₁ K L G₀ : 
 /-- **The chartwise identification is unchanged by a morphism of charts of the target**: for a
 chart square `q` and `k : q.V ⟶ V₀`, the identification at `q.postcomp k` is the one at `q`. -/
 theorem chartSquareIso_postcomp (hc₁ : 𝓜.ComparisonCompatTarget 𝓜' c) (q : ChartSquare a)
-    {V₀ : SmallEtale B S hS X.obj} (k : q.V ⟶ V₀) :
+    {V₀ : SmallEtale B S hS X.1} (k : q.V ⟶ V₀) :
     𝓜.chartSquareIso a 𝓜' c (q.postcomp k) = 𝓜.chartSquareIso a 𝓜' c q := by
   have hcq : (ObjectProperty.isoMk _ (c (q.postcomp k)) :
-        quasicoherentPullbackObj B S hS (q.g ≫ (SmallEtale.toOver B S hS X.obj).map k)
+        quasicoherentPullbackObj B S hS (q.g ≫ (SmallEtale.toOver B S hS X.1).map k)
           (𝓜.qcohObj V₀) ≅ 𝓜'.qcohObj q.W) =
-      (quasicoherentPullbackCompIso B S hS q.g ((SmallEtale.toOver B S hS X.obj).map k)
+      (quasicoherentPullbackCompIso B S hS q.g ((SmallEtale.toOver B S hS X.1).map k)
         (𝓜.qcohObj V₀)).symm ≪≫ quasicoherentPullbackIso B S hS q.g (𝓜.qcohTransition k) ≪≫
         (ObjectProperty.isoMk _ (c q) :
           quasicoherentPullbackObj B S hS q.g (𝓜.qcohObj q.V) ≅ 𝓜'.qcohObj q.W) := by
     refine Iso.ext (ObjectProperty.hom_ext _ ?_)
-    change (c (q.postcomp k)).hom =
+    show (c (q.postcomp k)).hom =
       (Scheme.Modules.pullbackComp ((BigFppfOver.toScheme B S hS).map q.g)
           (chartSchemeMap k)).inv.app (𝓜.M V₀) ≫
         (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map q.g)).map (𝓜.τ k).hom ≫
@@ -657,29 +656,29 @@ theorem chartSquareIso_postcomp (hc₁ : 𝓜.ComparisonCompatTarget 𝓜' c) (q
 chart square `q` and `l : W₁ ⟶ q.W`, the restricted reading along the morphism of chart spaces
 of the identification at `q` is the identification at `q.precomp l`. -/
 theorem chartSquareIso_precomp (hc₂ : 𝓜.ComparisonCompatSource 𝓜' c) (q : ChartSquare a)
-    {W₁ : SmallEtale B S hS X'.obj} (l : W₁ ⟶ q.W) :
+    {W₁ : SmallEtale B S hS X'.1} (l : W₁ ⟶ q.W) :
     QuasiCoherentDescent.restrictForm B S hS (chartMap B S hS X' l)
         (chartToSpace B S hS X' q.W) (chartToSpace B S hS X' W₁)
         (chartMap_comp_chartToSpace B S hS X' l) (𝓜.chartSquareIso a 𝓜' c q).hom =
       (𝓜.chartSquareIso a 𝓜' c (q.precomp l)).hom := by
   have H1 := 𝓜'.glueChartModuleIso_transition_iso l
   rw [chartModuleRestrictionTransitions_eq_symm_pullbackComparison] at H1
-  have H4 : quasicoherentPullbackCompIso B S hS ((SmallEtale.toOver B S hS X'.obj).map l) q.g
+  have H4 : quasicoherentPullbackCompIso B S hS ((SmallEtale.toOver B S hS X'.1).map l) q.g
         (𝓜.qcohObj q.V) ≪≫
       (ObjectProperty.isoMk _ (c (q.precomp l)) :
-        quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X'.obj).map l ≫ q.g)
+        quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X'.1).map l ≫ q.g)
           (𝓜.qcohObj q.V) ≅ 𝓜'.qcohObj W₁) =
-      quasicoherentPullbackIso B S hS ((SmallEtale.toOver B S hS X'.obj).map l)
+      quasicoherentPullbackIso B S hS ((SmallEtale.toOver B S hS X'.1).map l)
         (ObjectProperty.isoMk _ (c q) :
           quasicoherentPullbackObj B S hS q.g (𝓜.qcohObj q.V) ≅ 𝓜'.qcohObj q.W) ≪≫
         𝓜'.qcohTransition l := by
     refine Iso.ext (ObjectProperty.hom_ext _ ?_)
-    change (Scheme.Modules.pullbackComp (chartSchemeMap l)
+    show (Scheme.Modules.pullbackComp (chartSchemeMap l)
           ((BigFppfOver.toScheme B S hS).map q.g)).hom.app (𝓜.M q.V) ≫ (c (q.precomp l)).hom =
       (Scheme.Modules.pullback (chartSchemeMap l)).map (c q).hom ≫ (𝓜'.τ l).hom
     rw [hc₂ q l]
     exact Iso.hom_inv_id_app_assoc _ _ _
-  exact precompE_core' a ((SmallEtale.toOver B S hS X'.obj).map l) q.g
+  exact precompE_core' a ((SmallEtale.toOver B S hS X'.1).map l) q.g
     (chartToSpace B S hS X' W₁) (chartToSpace B S hS X' q.W) (chartToSpace B S hS X q.V)
     (chartMap B S hS X' l) rfl
     (chartMap_comp_chartToSpace B S hS X' l) q.hom_eq (q.precomp l).hom_eq 𝓜.glue 𝓜'.glue
@@ -690,9 +689,9 @@ theorem chartSquareIso_precomp (hc₂ : 𝓜.ComparisonCompatSource 𝓜' c) (q 
 /-- A chart square with prescribed fields is unchanged under a morphism of charts of the target
 compatible with them. -/
 theorem chartSquareIso_eq_of_postcomp (hc₁ : 𝓜.ComparisonCompatTarget 𝓜' c) (q : ChartSquare a)
-    {V₀ : SmallEtale B S hS X.obj} (k : q.V ⟶ V₀)
-    (g' : (SmallEtale.toOver B S hS X'.obj).obj q.W ⟶ (SmallEtale.toOver B S hS X.obj).obj V₀)
-    (hg' : q.g ≫ (SmallEtale.toOver B S hS X.obj).map k = g')
+    {V₀ : SmallEtale B S hS X.1} (k : q.V ⟶ V₀)
+    (g' : (SmallEtale.toOver B S hS X'.1).obj q.W ⟶ (SmallEtale.toOver B S hS X.1).obj V₀)
+    (hg' : q.g ≫ (SmallEtale.toOver B S hS X.1).map k = g')
     (w' : yoneda.map g' ≫ V₀.obj.hom = q.W.obj.hom ≫ a.hom) :
     𝓜.chartSquareIso a 𝓜' c ⟨q.W, V₀, g', w'⟩ = 𝓜.chartSquareIso a 𝓜' c q := by
   subst hg'
@@ -702,18 +701,18 @@ theorem chartSquareIso_eq_of_postcomp (hc₁ : 𝓜.ComparisonCompatTarget 𝓜'
 are composites of the chart square through the fibre product of their two charts of the target
 (`ChartSquare.pair`) with its two projections. -/
 theorem chartSquareIso_eq_of_W (hc₁ : 𝓜.ComparisonCompatTarget 𝓜' c) (q : ChartSquare a)
-    (V₂ : SmallEtale B S hS X.obj)
-    (g₂ : (SmallEtale.toOver B S hS X'.obj).obj q.W ⟶ (SmallEtale.toOver B S hS X.obj).obj V₂)
+    (V₂ : SmallEtale B S hS X.1)
+    (g₂ : (SmallEtale.toOver B S hS X'.1).obj q.W ⟶ (SmallEtale.toOver B S hS X.1).obj V₂)
     (w₂ : yoneda.map g₂ ≫ V₂.obj.hom = q.W.obj.hom ≫ a.hom) :
     𝓜.chartSquareIso a 𝓜' c q = 𝓜.chartSquareIso a 𝓜' c ⟨q.W, V₂, g₂, w₂⟩ := by
   have e₁ : 𝓜.chartSquareIso a 𝓜' c q = 𝓜.chartSquareIso a 𝓜' c (q.pair V₂ g₂ w₂) :=
     𝓜.chartSquareIso_eq_of_postcomp a 𝓜' c hc₁ (q.pair V₂ g₂ w₂)
-      (SmallEtale.prodFst B S hS X.obj q.V V₂) q.g
+      (SmallEtale.prodFst B S hS X.1 q.V V₂) q.g
       (Functor.relativelyRepresentable.lift'_fst _ _ _ _) q.w
   have e₂ : 𝓜.chartSquareIso a 𝓜' c ⟨q.W, V₂, g₂, w₂⟩ =
       𝓜.chartSquareIso a 𝓜' c (q.pair V₂ g₂ w₂) :=
     𝓜.chartSquareIso_eq_of_postcomp a 𝓜' c hc₁ (q.pair V₂ g₂ w₂)
-      (SmallEtale.prodSnd B S hS X.obj q.V V₂) g₂
+      (SmallEtale.prodSnd B S hS X.1 q.V V₂) g₂
       (Functor.relativelyRepresentable.lift'_snd _ _ _ _) w₂
   exact e₁.trans e₂.symm
 
@@ -722,9 +721,9 @@ theorem chartSquareIso_eq_of_W (hc₁ : 𝓜.ComparisonCompatTarget 𝓜' c) (q 
 /-- The chartwise identification at a chart square, read on the slice of the small étale site of
 `X'` at its chart: the preimage under the comparison of Stacks 04M0 of `chartSquareIso`. -/
 def chartSquareSliceIso (q : ChartSquare a) :
-    (restrFun (smallEtaleStructurePresheaf B S hS X'.obj X'.property) q.W).obj
+    (restrFun (smallEtaleStructurePresheaf B S hS X'.1 X'.2) q.W).obj
         ((modulePullback B S hS a).obj 𝓜.glue).val ≅
-      (restrFun (smallEtaleStructurePresheaf B S hS X'.obj X'.property) q.W).obj 𝓜'.glue.val :=
+      (restrFun (smallEtaleStructurePresheaf B S hS X'.1 X'.2) q.W).obj 𝓜'.glue.val :=
   (SheafOfModules.forget _).mapIso ((chartModuleSliceReindex B S hS X' q.W).preimageIso
     (((chartModuleRestrictionSliceIso B S hS X' q.W).app
         ((modulePullback B S hS a).obj 𝓜.glue)).symm ≪≫ 𝓜.chartSquareIso a 𝓜' c q ≪≫
@@ -742,12 +741,12 @@ with morphisms to the charts of two chart squares, the two relocalizations are t
 of the identifications at the two restricted chart squares (`chartSquareIso_precomp`), which have
 the same chart `Z` and therefore agree (`chartSquareIso_eq_of_W`). -/
 theorem chartSquareSliceIso_compatible (hc₁ : 𝓜.ComparisonCompatTarget 𝓜' c)
-    (hc₂ : 𝓜.ComparisonCompatSource 𝓜' c) {Z : SmallEtale B S hS X'.obj} (q₁ q₂ : ChartSquare a)
+    (hc₂ : 𝓜.ComparisonCompatSource 𝓜' c) {Z : SmallEtale B S hS X'.1} (q₁ q₂ : ChartSquare a)
     (f : Z ⟶ q₁.W) (g : Z ⟶ q₂.W) :
-    homRestr (smallEtaleStructurePresheaf B S hS X'.obj X'.property)
+    homRestr (smallEtaleStructurePresheaf B S hS X'.1 X'.2)
         ((modulePullback B S hS a).obj 𝓜.glue).val 𝓜'.glue.val f
         (𝓜.chartSquareSliceIso a 𝓜' c q₁).hom =
-      homRestr (smallEtaleStructurePresheaf B S hS X'.obj X'.property)
+      homRestr (smallEtaleStructurePresheaf B S hS X'.1 X'.2)
         ((modulePullback B S hS a).obj 𝓜.glue).val 𝓜'.glue.val g
         (𝓜.chartSquareSliceIso a 𝓜' c q₂).hom := by
   rw [chartSquareSliceIso_hom, chartSquareSliceIso_hom, homRestr_chartSliceHom,
@@ -767,7 +766,7 @@ theorem exists_modulePullbackGlueIso (hc₁ : 𝓜.ComparisonCompatTarget 𝓜' 
     ∃ φ : (modulePullback B S hS a).obj 𝓜.glue ≅ 𝓜'.glue, ∀ q : ChartSquare a,
       (chartModuleRestriction B S hS X' q.W).map φ.hom = (𝓜.chartSquareIso a 𝓜' c q).hom := by
   have he : Presheaf.FamilyOfElementsOnObjects.IsCompatible
-      (F := (internalHom (smallEtaleStructurePresheaf B S hS X'.obj X'.property)
+      (F := (internalHom (smallEtaleStructurePresheaf B S hS X'.1 X'.2)
         ((modulePullback B S hS a).obj 𝓜.glue).val 𝓜'.glue.val).presheaf ⋙
           CategoryTheory.forget _)
       (fun q : ChartSquare a ↦ (𝓜.chartSquareSliceIso a 𝓜' c q).hom) := by
@@ -776,8 +775,7 @@ theorem exists_modulePullbackGlueIso (hc₁ : 𝓜.ComparisonCompatTarget 𝓜' 
       ((𝓜.chartSquareSliceIso_compatible a 𝓜' c hc₁ hc₂ q₁ q₂ f g).trans
         (internalHomForget_map_apply _ _ _ g _).symm)
   obtain ⟨φ, hφ⟩ := _root_.exists_iso_of_isCompatible
-    (smallEtaleStructurePresheaf B S hS X'.obj X'.property) ((modulePullback B S hS a).obj
-        𝓜.glue).val
+    (smallEtaleStructurePresheaf B S hS X'.1 X'.2) ((modulePullback B S hS a).obj 𝓜.glue).val
     𝓜'.glue.val (coversTop_chartSquare a) ((modulePullback B S hS a).obj 𝓜.glue).isSheaf
     𝓜'.glue.isSheaf (fun q ↦ 𝓜.chartSquareSliceIso a 𝓜' c q) he
   refine ⟨Iso.mk (SheafOfModules.Hom.mk φ.hom) (SheafOfModules.Hom.mk φ.inv)
@@ -820,7 +818,7 @@ squares of `p` compatible with the transitions of both systems, the base change
 `AlgebraicGeometry.Space.baseChangeModule` of the glued module along `p` is
 `𝓜'.M (idEtaleChart T)`: the restriction to the identity chart of
 `modulePullbackGlueIso`, followed by `restrictToChartSchemeGlueIso`. -/
-def baseChangeModuleGlueIsoOfComparisons (T : BigFppfOver B S hS) (p : yoneda.obj T ⟶ X.obj)
+def baseChangeModuleGlueIsoOfComparisons (T : BigFppfOver B S hS) (p : yoneda.obj T ⟶ X.1)
     (𝓜' : ChartSchemeModuleSystem B S hS ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩)
     (c : ∀ q : ChartSquare (X' := ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩)
         (ObjectProperty.homMk p : (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ :

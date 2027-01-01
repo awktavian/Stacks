@@ -45,9 +45,9 @@ namespace Hom
 
 variable {F G : CartesianChartFamily X} (α : F.Hom G)
 
-variable {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
-  (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
-    (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
+variable {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
+  (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
+    (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
 
 variable (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
   (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)) V₂.obj.hom)
@@ -61,7 +61,6 @@ theorem isClosedImmersion_glued
   have hrep : IsClosedImmersion B S hS (yoneda.map (α.siteApp V₂)) :=
     presheaf_yoneda_map_of_inverseImage B S hS inferInstance _ hα
   have hpb := α.isPullback_glued pr₁ pr₂ hsq hsurj
-  have := hpb.hasPullback
   have : (closedImmersionPresheafProperty B S hS).IsStableUnderBaseChange :=
     MorphismProperty.relative_isStableUnderBaseChange _
   have : MorphismProperty.RespectsIso (closedImmersionPresheafProperty B S hS) :=

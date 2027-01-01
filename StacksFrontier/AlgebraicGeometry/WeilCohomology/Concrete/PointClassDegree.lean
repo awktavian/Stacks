@@ -79,7 +79,7 @@ theorem cycleAssociatedToClosedSubscheme_specField_val_of_eq_zero {T : Scheme.{u
     (i : Spec (.of L) ⟶ T) [IsClosedImmersion i]
     (h : relativeDimension (fieldChowSituation k).dimensionFunction sT
       (i (genericPoint (Spec (.of L)))) = 0) {n : ℤ} (hn : n = 0) (t : T) :
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sT i n).val t =
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sT i n).1 t =
       if t = i (genericPoint (Spec (.of L))) then 1 else 0 := by
   subst hn
   rw [cycleAssociatedToClosedSubscheme_specField_val sT i h,
@@ -121,7 +121,7 @@ theorem equidimensionalPushforward_closedSubschemeClass_specField
     obtain ⟨u0, hu0⟩ := hmem
     have hc : (cycleGroupRestrict (fieldChowSituation k) S.obj.hom (partBase S.obj.hom e)
         (dimPart S.obj.hom e).ι rfl ((e : ℤ) - e)
-        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) S.obj.hom i ((e : ℤ) - e))).val =
+        (cycleAssociatedToClosedSubscheme (fieldChowSituation k) S.obj.hom i ((e : ℤ) - e))).1 =
         @Function.locallyFinsuppWithin.single _ _ ℤ (Classical.decEq _) _ u0 1 := by
       refine Function.locallyFinsuppWithin.ext fun u ↦ ?_
       rw [cycleGroupRestrict_apply,
@@ -135,7 +135,7 @@ theorem equidimensionalPushforward_closedSubschemeClass_specField
     have hpush := properPushforward_single (fieldChowSituation k) (partBase S.obj.hom e) T.obj.hom
       ((dimPart S.obj.hom e).ι ≫ f.hom.left) (by rw [Category.assoc, Over.w f.hom]) ((e : ℤ) - e)
       u0 _ hc
-    rw [hg, ite_eq_left (by rw [hj, hn]), Chow.residueDegree_comp,
+    rw [hg, if_pos (by rw [hj, hn]), Chow.residueDegree_comp,
       residueDegree_eq_one_of_isOpenImmersion (dimPart S.obj.hom e).ι,
       mul_one, hu0] at hpush
     have hcyc : properPushforward (fieldChowSituation k) (partBase S.obj.hom e) T.obj.hom

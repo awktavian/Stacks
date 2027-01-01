@@ -62,7 +62,7 @@ theorem residueDegree_id_spec (κ : Type u) [Field κ] (x : Spec (.of κ)) :
   have hx := isClosed_singleton_spec κ x
   have hsurj : Function.Surjective (algebraMap κ ((Spec (.of κ)).residueField x)) := by
     have h := fieldToResidue_eq_appLE_comp_evaluation (𝟙 (Spec (.of κ))) (U := ⊤) le_top x trivial
-    change Function.Surjective (fieldToResidue (𝟙 (Spec (.of κ))) x).hom
+    show Function.Surjective (fieldToResidue (𝟙 (Spec (.of κ))) x).hom
     have hid : Function.Bijective (Scheme.Hom.appLE (𝟙 (Spec (.of κ))) ⊤ ⊤ le_top).hom := by
       have : Scheme.Hom.appLE (𝟙 (Spec (.of κ))) ⊤ ⊤ le_top = 𝟙 _ := by
         simp [Scheme.Hom.appLE]
@@ -82,20 +82,19 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+      (SmallEtale.topology B S.1 S.property)
+      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [Fact ℓ.Prime] {W : B.Scheme} [IsNoetherian W.obj]
+  [Fact ℓ.Prime] {W : B.Scheme} [IsNoetherian W.1]
 
 /-- **`Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` is finite dimensional for `X` finite étale over `k`.** -/
 @[sga "4½ Rapport 2.10" "special case"]
 theorem LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomology_of_etale
-    (X : B.Scheme) [IsNoetherian X.obj] {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶
-        Spec (.of k))
+    (X : B.Scheme) [IsNoetherian X.1] {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [Etale f] [IsFinite f]
     (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [IsAlgClosed kbar]
     [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
@@ -108,52 +107,52 @@ theorem LAdicSheaf.finiteDimensional_rationalGeometricCompactlySupportedCohomolo
 
 /-- The canonical morphism `Spec κ(w) ⟶ W` of the big étale site, for a point `w` of `W` with
 finite residue field. -/
-abbrev residueFieldPointHom (w : W.obj) [Finite (W.obj.residueField w)] :
-    BigEtaleSite.specField B W (W.obj.residueField w) ⟶ W :=
-  ObjectProperty.homMk (W.obj.fromSpecResidueField w)
+abbrev residueFieldPointHom (w : W.1) [Finite (W.1.residueField w)] :
+    BigEtaleSite.specField B W (W.1.residueField w) ⟶ W :=
+  ObjectProperty.homMk (W.1.fromSpecResidueField w)
 
 /-- **The geometric Frobenius at a point `w` with finite residue field `κ` is the geometric
 Frobenius of `κ` on `H⁰_c(Spec κ̄, i⁻¹ M)`**, `i : Spec κ ⟶ W` the canonical morphism: the two
 endomorphisms of `M_w̄ ⊗ ℚ_ℓ` and of `H⁰_c(Spec κ̄, i⁻¹ M ⊗ ℚ_ℓ)` have the same characteristic
 polynomial. -/
 theorem LAdicSheaf.charpoly_rationalStalkFrobenius_eq_residueField (M : LAdicSheaf.{u, u + 1} B W ℓ)
-    (w : W.obj) [Fintype (W.obj.residueField w)] (hw : Finite (W.obj.residueField w))
-    (kbar : Type u) [Field kbar] [Algebra (W.obj.residueField w) kbar] [IsAlgClosed kbar]
-    (p n : ℕ) [Fact p.Prime] [CharP (W.obj.residueField w) p]
-    (hcard : Fintype.card (W.obj.residueField w) = p ^ n)
+    (w : W.1) [Fintype (W.1.residueField w)] (hw : Finite (W.1.residueField w))
+    (kbar : Type u) [Field kbar] [Algebra (W.1.residueField w) kbar] [IsAlgClosed kbar]
+    (p n : ℕ) [Fact p.Prime] [CharP (W.1.residueField w) p]
+    (hcard : Fintype.card (W.1.residueField w) = p ^ n)
     [FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology
-      (k := W.obj.residueField w) B (BigEtaleSite.specField B W (W.obj.residueField w)) ℓ (𝟙 _)
+      (k := W.1.residueField w) B (BigEtaleSite.specField B W (W.1.residueField w)) ℓ (𝟙 _)
       (CompactificationOf.ofProper (𝟙 _)) kbar
       (LAdicSheaf.inverseImage (residueFieldPointHom B w) M) 0)] :
     (LAdicSheaf.rationalStalkFrobenius B W ℓ M w hw).charpoly =
-      (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius (k := W.obj.residueField w) B
-        (BigEtaleSite.specField B W (W.obj.residueField w)) ℓ (𝟙 _)
+      (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius (k := W.1.residueField w) B
+        (BigEtaleSite.specField B W (W.1.residueField w)) ℓ (𝟙 _)
         (CompactificationOf.ofProper (𝟙 _)) kbar p n hcard
         (LAdicSheaf.inverseImage (residueFieldPointHom B w) M) 0).hom.charpoly := by
-  let P := BigEtaleSite.specField B W (W.obj.residueField w)
+  let P := BigEtaleSite.specField B W (W.1.residueField w)
   let i := residueFieldPointHom B w
-  let : Fintype (closedPoints P.obj) := Fintype.ofFinite _
-  let x₀ : closedPoints P.obj := ⟨default, isClosed_singleton_spec _ _⟩
+  let : Fintype (closedPoints P.1) := Fintype.ofFinite _
+  let x₀ : closedPoints P.1 := ⟨default, isClosed_singleton_spec _ _⟩
   have h := LAdicSheaf.charPowerSeries_rationalGeometricCompactlySupportedFrobenius_eq_prod B P ℓ
     (𝟙 _) (CompactificationOf.ofProper (𝟙 _)) kbar p n hcard (LAdicSheaf.inverseImage i M)
   rw [Fintype.prod_subsingleton _ x₀, residueDegree_id_spec] at h
-  have : Finite (P.obj.residueField x₀.val) := finite_residueField (𝟙 _) x₀.val x₀.property
-  let π := LAdicSheaf.rationalGeometricCompactlySupportedFrobenius (k := W.obj.residueField w) B P ℓ
+  have : Finite (P.1.residueField x₀.1) := finite_residueField (𝟙 _) x₀.1 x₀.2
+  let π := LAdicSheaf.rationalGeometricCompactlySupportedFrobenius (k := W.1.residueField w) B P ℓ
     (𝟙 _) (CompactificationOf.ofProper (𝟙 _)) kbar p n hcard (LAdicSheaf.inverseImage i M) 0
   have hπ : LinearMap.det π.hom ≠ 0 :=
     det_ne_zero_of_isUnit ((Module.End.isUnit_iff _).2 (ConcreteCategory.bijective_of_isIso π))
   have hσ : LinearMap.det (LAdicSheaf.rationalStalkFrobenius B P ℓ (LAdicSheaf.inverseImage i M)
-      x₀.val (finite_residueField (𝟙 _) x₀.val x₀.property)) ≠ 0 :=
+      x₀.1 (finite_residueField (𝟙 _) x₀.1 x₀.2)) ≠ 0 :=
     det_ne_zero_of_isUnit (LAdicSheaf.isUnit_rationalStalkEnd B P ℓ _ _)
   rw [charpoly_eq_of_charPowerSeries_eq _ _ hπ hσ h]
-  have hbase : (B.inclusion.map i).base x₀.val = w := Scheme.fromSpecResidueField_apply _ _
-  have hcardx : Nat.card (P.obj.residueField x₀.val) = Nat.card (W.obj.residueField w) := by
-    rw [natCard_residueField_of_residueDegree_eq_one (𝟙 _) x₀.val
-      (residueDegree_id_spec (W.obj.residueField w) x₀.val),
+  have hbase : (B.inclusion.map i).base x₀.1 = w := Scheme.fromSpecResidueField_apply _ _
+  have hcardx : Nat.card (P.1.residueField x₀.1) = Nat.card (W.1.residueField w) := by
+    rw [natCard_residueField_of_residueDegree_eq_one (𝟙 _) x₀.1
+      (residueDegree_id_spec (W.1.residueField w) x₀.1),
       Nat.card_eq_fintype_card]
-  have := LAdicSheaf.charpoly_rationalStalkFrobenius_inverseImage B ℓ i M x₀.val
-    (finite_residueField (𝟙 _) x₀.val x₀.property) (by rw [hbase]; exact hw) (by rw [hcardx, hbase])
-  have key : ∀ (y : W.obj) (hy : y = w) (hy' : Finite (W.obj.residueField y)),
+  have := LAdicSheaf.charpoly_rationalStalkFrobenius_inverseImage B ℓ i M x₀.1
+    (finite_residueField (𝟙 _) x₀.1 x₀.2) (by rw [hbase]; exact hw) (by rw [hcardx, hbase])
+  have key : ∀ (y : W.1) (hy : y = w) (hy' : Finite (W.1.residueField y)),
       (LAdicSheaf.rationalStalkFrobenius B W ℓ M y hy').charpoly =
         (LAdicSheaf.rationalStalkFrobenius B W ℓ M w hw).charpoly := by
     rintro _ rfl _

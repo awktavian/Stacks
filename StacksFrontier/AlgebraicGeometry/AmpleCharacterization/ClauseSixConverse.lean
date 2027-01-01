@@ -211,7 +211,8 @@ theorem germ_tensorSection_mem_maximalSmul (A G : X.Modules) {x : X}
   revert W
   refine Submodule.smul_induction_on hu' ?_ ?_
   · -- a generator `r • n` with `r ∈ 𝔪_x`
-    intro r hr n _ W hxW t b hb
+    intro r hr n _
+    intro W hxW t b hb
     obtain ⟨W₁, hx₁, c, hc⟩ := TopCat.Presheaf.exists_germ_eq X.presheaf r
     obtain ⟨W₂, hx₂, d, hd⟩ := TopCat.Presheaf.exists_germ_eq G.presheaf n
     have hx₃ : x ∈ W ⊓ (W₁ ⊓ W₂) := ⟨hxW, hx₁, hx₂⟩
@@ -232,7 +233,8 @@ theorem germ_tensorSection_mem_maximalSmul (A G : X.Modules) {x : X}
       Stacks.SectionTensorFormula.tensorSection_smul_right, Stacks.ModuleStalk.germ_smul, hgc]
     exact Stacks.ModuleStalk.smul_mem_maximalSmul_of_mem_maximalIdeal hr _
   · -- additivity
-    intro v w hv hw W hxW t b hb
+    intro v w hv hw
+    intro W hxW t b hb
     obtain ⟨W₁, hx₁, b₁, hb₁⟩ := TopCat.Presheaf.exists_germ_eq G.presheaf v
     obtain ⟨W₂, hx₂, b₂, hb₂⟩ := TopCat.Presheaf.exists_germ_eq G.presheaf w
     have hx₃ : x ∈ W ⊓ (W₁ ⊓ W₂) := ⟨hxW, hx₁, hx₂⟩
@@ -416,7 +418,7 @@ private theorem mem_and_isAffineOpen_nonvanishingOpen (n : ℕ)
   · by_contra hc
     exact hvalue (mapFun_twistUnitHom_mem_maximalSmul L (n : ℤ) σ hc v)
   · refine Stacks.NonvanishingAffineIntersection.isAffineOpen_of_le_affineOpen
-      (tensorPowModule X L (n : ℤ)) σ U.property fun y hy => ?_
+      (tensorPowModule X L (n : ℤ)) σ U.2 fun y hy => ?_
     by_contra hyU
     obtain ⟨z, hz⟩ := Stacks.SectionProduct.exists_notMem_maximalSmul (unitModule X) y
     obtain ⟨c, hc⟩ := (bijective_mapFun_twistUnitHom L (n : ℤ) σ
@@ -447,7 +449,7 @@ theorem isAmple_of_iSup_range_twistHom_ideal [CompactSpace X]
     IsAmple X L := by
   refine ⟨‹CompactSpace X›, fun x => ?_⟩
   obtain ⟨U, hxU⟩ := Stacks.Divisors.exists_affineOpens_mem x
-  set Z : Closeds X := ⟨((U : X.Opens) : Set X)ᶜ, (U : X.Opens).is_open'.isClosed_compl⟩ with hZdef
+  set Z : Closeds X := ⟨((U : X.Opens) : Set X)ᶜ, (U : X.Opens).2.isClosed_compl⟩ with hZdef
   have hxZ : x ∉ Z := fun hc => hc hxU
   obtain ⟨g, hg⟩ := Stacks.ComplementIdeal.exists_mapFun_ι_notMem_maximalSmul X Z hxZ
   set J : X.Modules := Stacks.ComplementIdeal.sheaf X Z with hJdef
@@ -467,7 +469,7 @@ theorem isAmple_of_iSup_range_twistHom_ideal [CompactSpace X]
     rw [hsup] at hle
     exact hg (hle Submodule.mem_top)
   obtain ⟨n, hn, m, hnot⟩ := hex
-  obtain ⟨w, hwmem, hwP⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨w, hwmem, hwP⟩ := SetLike.not_le_iff_exists.mp hnot
   obtain ⟨v, rfl⟩ := hwmem
   obtain ⟨σ, hσ⟩ := exists_twistUnitHom_eq L (n : ℤ) (twistHom L J (n : ℤ) m ≫ jj)
   have hvalue : Stacks.ModuleStalk.mapFun (twistUnitHom L (n : ℤ) σ) x v ∉
@@ -636,13 +638,13 @@ theorem isAmple_of_quasiSeparatedSpace_and_exists_epi_biproduct_ideal [CompactSp
   have := hqs
   refine ⟨‹CompactSpace X›, fun x => ?_⟩
   obtain ⟨U, hxU⟩ := Stacks.Divisors.exists_affineOpens_mem x
-  set Z : Closeds X := ⟨((U : X.Opens) : Set X)ᶜ, (U : X.Opens).is_open'.isClosed_compl⟩ with hZdef
+  set Z : Closeds X := ⟨((U : X.Opens) : Set X)ᶜ, (U : X.Opens).2.isClosed_compl⟩ with hZdef
   have hxZ : x ∉ Z := fun hc => hc hxU
   -- [Stacks, Tag 01PG]: a finite-type subideal of `ℐ_Z` still containing the unit near `x`
   obtain ⟨V, hxV, hV⟩ := Stacks.Divisors.exists_affineOpens_ideal_eq_top
     (Stacks.ComplementIdeal.data X Z) (Stacks.ComplementIdeal.notMem_support_data X Z hxZ)
   obtain ⟨J, hJZ, hJfg, hJ1⟩ := Stacks.IdealSheaf.exists_fg_le_of_mem
-    (Stacks.ComplementIdeal.data X Z) V.property (a := 1) (hV ▸ Submodule.mem_top)
+    (Stacks.ComplementIdeal.data X Z) V.2 (a := 1) (hV ▸ Submodule.mem_top)
   obtain ⟨n, ι, hιfin, hn, b, hb, p, hp⟩ := h9 (Stacks.IdealSheafModules.sheaf J)
     (Stacks.IdealSheafModules.ι J) inferInstance inferInstance
     (Stacks.IdealSheafModules.isFiniteType_sheaf J hJfg)

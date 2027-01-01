@@ -52,8 +52,7 @@ sense of Stacks Tag 01VM.
 algebra is the surjectivity on the sections over each affine open of the base, which is what
 `Stacks.Tag01VMRelativeVeryAmple.eventuallySurjectiveOnAffineSections_canonicalSymHom` provides
 for the canonical map; the third assertion of Tag 07ZK is restated here over that hypothesis, as
-its first two are in
-`StacksFrontier.AlgebraicGeometry.RelativeVeryAmpleTwist.CanonicalSymSurjective`.
+its first two are in `StacksFrontier.AlgebraicGeometry.RelativeVeryAmpleTwist.CanonicalSymSurjective`.
 
 **Invertibility is not an instance.** Generation in degree one is an explicit hypothesis of
 `Stacks.Tag07ZRVeryAmple.isInvertibleModule_twistOne`, so the invertibility needed to state
@@ -99,9 +98,8 @@ theorem isIso_relativeTwistMap_of_affineSections (hψ : EventuallySurjectiveOnAf
     (hgen : ProjRepresentsF1.IsGeneratedInDegreeOne A) (n : ℤ) :
     IsIso (relativeTwistMap ψ n) :=
   isIso_relativeTwistMap_of_forall_chart ψ n fun U => by
-    have h := ProjTwistMono.isIso_projMapData_twistMap _ _ (ψ.sectionHom U.val)
-      (eventually_surjective_gradedAddHom_of_affineSections ψ hψ U.property) (hgen U.val
-          U.property) n
+    have h := ProjTwistMono.isIso_projMapData_twistMap _ _ (ψ.sectionHom U.1)
+      (eventually_surjective_gradedAddHom_of_affineSections ψ hψ U.2) (hgen U.1 U.2) n
     rwa [ProjTwistCompare.projMapData_twistMap] at h
 
 end Stacks.AlgebraicGeometry.Tag07ZGTwist

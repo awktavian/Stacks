@@ -88,7 +88,7 @@ theorem baseChangeMapOfComparison_f_negOne_unit_conormalClassX_of_ringedSpaceHom
       (inverseImageSheaf (ringedSpaceHom f')) X'.sheaf
       (ringedSpaceStructureMap (ringedSpaceHom f'))).hom
         ((Opens.map g'.toLRSHom.toShHom.hom.base).op.obj U))
-    (ht' : t'.val = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
+    (ht' : t'.1 = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
         (inverseImageBaseRing g'.toLRSHom.toShHom f.toLRSHom.toShHom)
         (inverseImageSheaf f'.toLRSHom.toShHom)
         X'.sheaf X'.sheaf bc (𝟙 _)).hom.app _
@@ -132,7 +132,7 @@ theorem baseChangeMapOfComparison_f_negOne_unit_conormalClassX_naiveCotangentCom
       (inverseImageSheaf (ringedSpaceHom f')) X'.sheaf
       (ringedSpaceStructureMap (ringedSpaceHom f'))).hom
         ((Opens.map g'.toLRSHom.toShHom.hom.base).op.obj U))
-    (ht' : t'.val = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
+    (ht' : t'.1 = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
         (inverseImageBaseRing g'.toLRSHom.toShHom f.toLRSHom.toShHom)
         (inverseImageSheaf f'.toLRSHom.toShHom)
         X'.sheaf X'.sheaf bc (𝟙 _)).hom.app _
@@ -178,7 +178,7 @@ theorem baseChangeMapOfComparison_f_negOne_unit_conormalClassX_ringedSpaceHom
       (inverseImageSheaf (ringedSpaceHom f')) X'.sheaf
       (ringedSpaceStructureMap (ringedSpaceHom f'))).hom
         ((Opens.map g'.toLRSHom.toShHom.hom.base).op.obj U))
-    (ht' : t'.val = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
+    (ht' : t'.1 = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
         (inverseImageBaseRing g'.toLRSHom.toShHom f.toLRSHom.toShHom)
         (inverseImageSheaf f'.toLRSHom.toShHom)
         X'.sheaf X'.sheaf bc (𝟙 _)).hom.app _
@@ -227,7 +227,7 @@ theorem baseChangeMapOfComparison_f_negOne_unit_scheme
       (inverseImageSheaf (ringedSpaceHom f')) X'.sheaf
       (ringedSpaceStructureMap (ringedSpaceHom f'))).hom
         ((Opens.map g'.toLRSHom.toShHom.hom.base).op.obj U))
-    (ht' : t'.val = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
+    (ht' : t'.1 = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
         (inverseImageBaseRing g'.toLRSHom.toShHom f.toLRSHom.toShHom)
         (inverseImageSheaf f'.toLRSHom.toShHom)
         X'.sheaf X'.sheaf bc (𝟙 _)).hom.app _
@@ -258,6 +258,7 @@ theorem baseChangeMapOfComparison_f_negOne_unit_scheme
           (inverseImageSheaf (ringedSpaceHom f')) X'.sheaf
           (ringedSpaceStructureMap (ringedSpaceHom f')))
         (naiveCotangentComplex_X_negOne.{u, u, u, u} _ _ _ _) _ t' :=
+
   baseChangeMapOfComparison_f_negOne_unit_conormalClassX_naiveCotangentComplex f f' g' bc hbc U t
       t' ht'
 
@@ -280,7 +281,7 @@ theorem baseChangeMapOfComparison_f_negOne_unit_of_eq
               (inverseImageSheaf (ringedSpaceHom f)) X.sheaf
               (ringedSpaceStructureMap (ringedSpaceHom f)))
             (naiveCotangentComplex_X_negOne.{u, u, u, u} _ _ _ _) U t)
-    (ht' : t'.val = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
+    (ht' : t'.1 = (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
         (inverseImageBaseRing g'.toLRSHom.toShHom f.toLRSHom.toShHom)
         (inverseImageSheaf f'.toLRSHom.toShHom)
         X'.sheaf X'.sheaf bc (𝟙 _)).hom.app _
@@ -306,6 +307,7 @@ theorem baseChangeMapOfComparison_f_negOne_unit_of_eq
           (inverseImageSheaf (ringedSpaceHom f')) X'.sheaf
           (ringedSpaceStructureMap (ringedSpaceHom f')))
         (naiveCotangentComplex_X_negOne.{u, u, u, u} _ _ _ _) _ t' :=
+
   hy ▸ baseChangeMapOfComparison_f_negOne_unit_scheme f f' g' bc hbc U t t' ht'
 
 end BaseChangeMapSpelling
@@ -500,7 +502,7 @@ theorem pulledPresentationNegOne_comp_presentationToNaiveCotangent (hip : i' ≫
           (inverseImageCompIso (ringedSpaceHom i') (ringedSpaceHom h')).inv (𝟙 _)).hom.app
               ((Opens.map g'.toLRSHom.toShHom.hom.base).op.obj U)
             ((evaluationRingMap i' h').hom.app ((Opens.map g'.toLRSHom.toShHom.hom.base).op.obj U)
-              (pulledRelation i h i' h' g' p g hip w U s).val) =
+              (pulledRelation i h i' h' g' p g hip w U s).1) =
       (canonicalFreeAlgebraMapOfSquare (Opens.grothendieckTopology X'.carrier)
         (inverseImageBaseRing g'.toLRSHom.toShHom (i ≫ h).toLRSHom.toShHom)
         (Stacks.Sheaves.RingedSpaceDifferentials.inverseImageSheaf (i' ≫ h').toLRSHom.toShHom)
@@ -519,7 +521,7 @@ theorem pulledPresentationNegOne_comp_presentationToNaiveCotangent (hip : i' ≫
             (inverseImageSheaf (ringedSpaceHom (i ≫ h))) X.sheaf X.sheaf
             (inverseImageCompIso (ringedSpaceHom i) (ringedSpaceHom h)).inv (𝟙 _)).hom.app U
               ((evaluationRingMap i h).hom.app U s)))) :=
-    congrArg (fun φ => φ.hom.app U s.val) ((congrArg (· ≫ _)
+    congrArg (fun φ => φ.hom.app U s.1) ((congrArg (· ≫ _)
       ((((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} g'.base).homEquiv _
           _).apply_symm_apply
         (presentationRingMap i h i' h' g' p g hip w)).symm.trans

@@ -116,7 +116,7 @@ theorem formsDirectImageComparison_zero {X Y S : Scheme.{u}} (f : Y ⟶ X) (π :
   have hcomm : f ≫ π = (f ≫ π) ≫ 𝟙 S := by simp
   refine Scheme.Modules.hom_ext _ _ fun U => ?_
   ext x
-  change (relativeDifferentialFormsZeroIso (f ≫ π)).hom.val.app (op (f ⁻¹ᵁ U))
+  show (relativeDifferentialFormsZeroIso (f ≫ π)).hom.val.app (op (f ⁻¹ᵁ U))
         (relativeDifferentialFormsPullback f π (f ≫ π) (𝟙 S) hcomm 0 U x) =
       (f.app U).hom ((relativeDifferentialFormsZeroIso π).hom.val.app (op U) x)
   obtain ⟨r, hr⟩ : ∃ r : Γ(X, U),
@@ -139,7 +139,7 @@ identifications, the canonical map `𝒪_X ⟶ f_*𝒪_Y`; a morphism of sheaves
 on the sections over every affine open is an isomorphism, the affine opens being a basis; and
 the two conjugating maps are isomorphisms. -/
 theorem isIso_formsDirectImageComparison_zero_of_bijective_app {X Y S : Scheme.{u}} (f : Y ⟶ X)
-    (π : X ⟶ S) (hf : ∀ V : X.affineOpens, Function.Bijective (f.app V.val)) :
+    (π : X ⟶ S) (hf : ∀ V : X.affineOpens, Function.Bijective (f.app V.1)) :
     IsIso (formsDirectImageComparison f π 0) := by
   -- `isIso_of_affine_sections_bijective` concludes in the category `X.Modules`, while the
   -- right-hand side of `formsDirectImageComparison_zero` composes in
@@ -182,7 +182,7 @@ theorem isIso_unitToPushforwardObjUnit_structureMorphism_projectiveSpaceOver
     IsIso (_root_.SheafOfModules.unitToPushforwardObjUnit
       (projectiveSpaceOver n S ↘ S).toRingCatSheafHom) :=
   Stacks.Algebraization.isIso_of_affine_sections_bijective _ fun V =>
-    bijective_app_structureMorphism_projectiveSpaceOver n S V.property
+    bijective_app_structureMorphism_projectiveSpaceOver n S V.2
 
 end Stacks.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage
 
@@ -211,7 +211,7 @@ theorem isIso_coordinateBundleFormsDirectImage_zero :
     IsIso (coordinateBundleFormsDirectImage R m n 0) :=
   Scheme.Hom.isIso_formsDirectImageComparison_zero_of_bijective_app _ _ fun V =>
     bijective_app_structureMorphism_projectiveSpaceOver (n - 1)
-      (coordinateBlowupCentre R m) V.property
+      (coordinateBlowupCentre R m) V.2
 
 end Stacks.DeRham
 

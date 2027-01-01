@@ -564,13 +564,13 @@ theorem exists_evaluation_eq {Y : Scheme.{u}} [IsIntegral Y] (y : Y)
 algebraic space. -/
 noncomputable abbrev genericRep (hX : IsAlgebraicSpace B S hS X)
     (hInt : IsIntegralSpace B S hS X) : FieldValuedPoint B S hS X :=
-  (residueFieldRepresentative B S hS X hInt.2.1 (genericPoint B S hS hX hInt)).val
+  (residueFieldRepresentative B S hS X hInt.2.1 (genericPoint B S hS hX hInt)).1
 
 /-- The chosen representative represents the generic point. -/
 theorem genericRep_class (hX : IsAlgebraicSpace B S hS X)
     (hInt : IsIntegralSpace B S hS X) :
     (genericRep B S hS hX hInt).class B S hS X = genericPoint B S hS hX hInt :=
-  (residueFieldRepresentative B S hS X hInt.2.1 (genericPoint B S hS hX hInt)).property.1
+  (residueFieldRepresentative B S hS X hInt.2.1 (genericPoint B S hS hX hInt)).2.1
 
 /-! ### The rational functions at the generic point -/
 
@@ -780,7 +780,7 @@ private theorem exists_chart_data (hX : IsAlgebraicSpace B S hS X)
           genericPoint B S hS hX hInt ∧
         IsIntegral ((BigFppfOver.toScheme B S hS).obj C) ∧
         closure ({(BigFppfOver.toScheme B S hS).map g
-                    (IsLocalRing.closedPoint p.carrier)} :
+            (IsLocalRing.closedPoint p.carrier)} :
           Set ((BigFppfOver.toScheme B S hS).obj C)) = Set.univ := by
   obtain ⟨H, hH, hHU, hHrep⟩ := exists_isDenseOpenSubspace_isRepresentable_le B S hS hX hInt hU
   have hrep : H.toFunctor.IsRepresentable := hHrep
@@ -1109,7 +1109,7 @@ noncomputable def rationalFunctionsRingEquiv (hX : IsAlgebraicSpace B S hS X)
     (evalRingHom B S hS hX hInt (genericRep B S hS hX hInt)
       (genericRep_class B S hS hX hInt))
     (evalRingHom_bijective B S hS hX hInt _ _
-      (residueFieldRepresentative B S hS X hInt.2.1 (genericPoint B S hS hX hInt)).property.2)
+      (residueFieldRepresentative B S hS X hInt.2.1 (genericPoint B S hS hX hInt)).2.2)
 
 @[simp]
 theorem rationalFunctionsRingEquiv_apply (hX : IsAlgebraicSpace B S hS X)
@@ -1219,7 +1219,7 @@ algebraic space at a point is measured on any étale chart above it by Stacks 0B
 theorem isField_neighborhoodStalk_genericPoint (hX : IsAlgebraicSpace B S hS X)
     (hInt : IsIntegralSpace B S hS X)
     (E : ElementaryEtaleNeighborhood B S hS X hX (genericPoint B S hS hX hInt)) :
-    IsField (E.scheme.left.obj.presheaf.stalk E.point) := by
+    IsField (E.scheme.left.1.presheaf.stalk E.point) := by
   let : IrreducibleSpace (points B S hS X) := hInt.2.2
   have hetale := ElementaryEtaleNeighborhood.presheaf_toSpace B S hS X hX _ E
   have hgen : genericPoint B S hS hX hInt ∈ genericPoints (points B S hS X) := by
@@ -1236,15 +1236,15 @@ theorem isField_neighborhoodStalk_genericPoint (hX : IsAlgebraicSpace B S hS X)
     have h := chartPoint_pointsToScheme B S hS E.scheme E.toSpace
       (presheafPoint B S hS E.scheme E.point E.residueField_contained)
     rwa [hpt, E.map_point] at h
-  have hkrull : ringKrullDim (E.scheme.left.obj.presheaf.stalk E.point) = 0 := by
+  have hkrull : ringKrullDim (E.scheme.left.1.presheaf.stalk E.point) = 0 := by
     have h := localRingDimension_eq_of_chartPoint B S hS hX E.scheme E.toSpace hetale E.point
       (genericPoint B S hS hX hInt) hchart
     rw [hdim] at h
     exact h.symm
-  have hred : IsReduced E.scheme.left.obj :=
+  have hred : IsReduced E.scheme.left.1 :=
     (exists_atlas_iff_forall_etale B S hS X (fun Y : Scheme.{u} => IsReduced Y) hX).1 hInt.1
       E.scheme E.toSpace hetale
-  have : _root_.IsReduced (E.scheme.left.obj.presheaf.stalk E.point) := inferInstance
+  have : _root_.IsReduced (E.scheme.left.1.presheaf.stalk E.point) := inferInstance
   exact isField_of_ringKrullDim_eq_zero hkrull
 
 /-! ### The henselian local ring at the generic point -/
@@ -1275,7 +1275,7 @@ so evaluation at the generic point is bijective onto it. -/
 noncomputable def evalNeighborhoodRingEquiv (hX : IsAlgebraicSpace B S hS X)
     (hInt : IsIntegralSpace B S hS X)
     (E : ElementaryEtaleNeighborhood B S hS X hX (genericPoint B S hS hX hInt)) :
-    rationalFunctions B S hS hX ≃+* E.scheme.left.obj.residueField E.point :=
+    rationalFunctions B S hS hX ≃+* E.scheme.left.1.residueField E.point :=
   RingEquiv.ofBijective
     (evalRingHom B S hS hX hInt (genericNeighborhoodFieldPoint B S hS hX hInt E)
       (neighborhoodFieldPoint_class B S hS X hX (genericPoint B S hS hX hInt) E))
@@ -1325,7 +1325,7 @@ Stacks 0EMY. -/
 noncomputable def neighborhoodStalkHenselianRingEquiv (hX : IsAlgebraicSpace B S hS X)
     (hInt : IsIntegralSpace B S hS X)
     (E : ElementaryEtaleNeighborhood B S hS X hX (genericPoint B S hS hX hInt)) :
-    E.scheme.left.obj.presheaf.stalk E.point ≃+*
+    E.scheme.left.1.presheaf.stalk E.point ≃+*
       (henselianLocalRing B S hS X hX (genericPoint B S hS hX hInt) hInt.2.1 : Type (u + 1)) :=
   RingEquiv.ofBijective
     (stalkToHenselianLocalRing B S hS X hX (genericPoint B S hS hX hInt) hInt.2.1 E)
@@ -1417,8 +1417,8 @@ neighbourhood whose residue is the value of that function at the generic point. 
 theorem rationalFunctionsHenselianRingEquivOfNeighborhood_eq (hX : IsAlgebraicSpace B S hS X)
     (hInt : IsIntegralSpace B S hS X)
     (E : ElementaryEtaleNeighborhood B S hS X hX (genericPoint B S hS hX hInt))
-    (x : rationalFunctions B S hS hX) (r : E.scheme.left.obj.presheaf.stalk E.point)
-    (hr : IsLocalRing.residue (E.scheme.left.obj.presheaf.stalk E.point) r =
+    (x : rationalFunctions B S hS hX) (r : E.scheme.left.1.presheaf.stalk E.point)
+    (hr : IsLocalRing.residue (E.scheme.left.1.presheaf.stalk E.point) r =
       evalRingHom B S hS hX hInt (genericNeighborhoodFieldPoint B S hS hX hInt E)
         (neighborhoodFieldPoint_class B S hS X hX (genericPoint B S hS hX hInt) E) x) :
     rationalFunctionsHenselianRingEquivOfNeighborhood B S hS hX hInt E x =
@@ -1440,8 +1440,8 @@ theorem rationalFunctionsHenselianRingEquivOfNeighborhood_toRationalMap
       f.domain.toFunctor)
     (hj : j ≫ f.domain.ι =
       fieldMorphism B S hS X (genericNeighborhoodFieldPoint B S hS hX hInt E))
-    (r : E.scheme.left.obj.presheaf.stalk E.point)
-    (hr : IsLocalRing.residue (E.scheme.left.obj.presheaf.stalk E.point) r =
+    (r : E.scheme.left.1.presheaf.stalk E.point)
+    (hr : IsLocalRing.residue (E.scheme.left.1.presheaf.stalk E.point) r =
       (Scheme.ΓSpecIso (CommRingCat.of
           (genericNeighborhoodFieldPoint B S hS hX hInt E).carrier)).hom.hom
         (affineLineCoordinate B S hS
@@ -1477,7 +1477,7 @@ theorem rationalFunctionsHenselianRingEquiv_eq_trans (hX : IsAlgebraicSpace B S 
       (rationalFunctionsRingEquiv B S hS hX hInt).trans
         (residueFieldHenselianRingEquiv B S hS hX hInt) := by
   refine RingEquiv.ext fun x ↦ ?_
-  change _ = rationalFunctionsHenselianRingEquiv B S hS hX hInt
+  show _ = rationalFunctionsHenselianRingEquiv B S hS hX hInt
     ((rationalFunctionsRingEquiv B S hS hX hInt).symm
       (rationalFunctionsRingEquiv B S hS hX hInt x))
   rw [RingEquiv.symm_apply_apply]

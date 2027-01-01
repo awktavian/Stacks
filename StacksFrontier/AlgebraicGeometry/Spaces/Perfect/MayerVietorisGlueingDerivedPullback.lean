@@ -6,7 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.SquareQc
 public import
     StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackTriangulated
 public import
-  StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.ExtensionByZeroDerivedBaseChange
+    StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.ExtensionByZeroDerivedBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.EtaleShriekRestrictionStalks
 public import StacksFrontier.CategoryTheory.Triangulated.ExcisionGluingShriek
 
@@ -58,9 +58,6 @@ inputs are:
 * [Stacks Project, Tag 08GG](https://stacks.math.columbia.edu/tag/08GG)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -70,6 +67,7 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -106,8 +104,8 @@ theorem isIso_unit_etaleDerivedLowerShriekAdjunction_of_mono {X Y : AlgebraicSpa
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
 /-- **Vanishing in `D(𝒪_W)` is local for the square**, read through derived pullbacks. -/
 theorem isZero_of_isZero_derivedPullback_eds

@@ -148,7 +148,7 @@ theorem upperShriekStructureSheafZerothIso_eq_trans (F : OpenFiniteFactorization
       upperShriekStructureSheafZerothCompactificationIso j c ≪≫
         upperShriekStructureSheafZerothIso F c := by
   ext1
-  change (homologyFunctor X.left.Modules 0).map ((ObjectProperty.ι _).map
+  show (homologyFunctor X.left.Modules 0).map ((ObjectProperty.ι _).map
       ((ObjectProperty.ι _).map ((DominatingCompactification.upperShriekPlusIso f j
         F.compactification).hom.app (structurePlus Y)) ≫
         ((restrictedDerivedRestrictAdjointIso F.immersion).app _).inv)) ≫ _ =
@@ -189,15 +189,15 @@ theorem OpenFiniteFactorization.localEquiv_relativeDualizingModuleData_ofMap_of_
         chartRestrict (finiteZeroTwisted (F₁.ofMap i h (sq.w.trans (Category.id_comp _))))
           (upperShriekStructureSheafZerothIso (F₁.ofMap i h (sq.w.trans (Category.id_comp _))) j)
           (le_preimage_of_map h (sq.w.trans (Category.id_comp _)) hV) s)
-    (U : Y.left.affineOpens) (V : X.left.affineOpens) (hVU : V.val ≤ f.left ⁻¹ᵁ U.val) :
-    letI : Algebra Γ(Y.left, U.val) Γ(X.left, V.val) := (f.left.appLE U V hVU).hom.toAlgebra
-    ∀ G : FiniteOpenFactorization.{u, u, u} Γ(Y.left, U.val) Γ(X.left, V.val),
+    (U : Y.left.affineOpens) (V : X.left.affineOpens) (hVU : V.1 ≤ f.left ⁻¹ᵁ U.1) :
+    letI : Algebra Γ(Y.left, U.1) Γ(X.left, V.1) := (f.left.appLE U V hVU).hom.toAlgebra
+    ∀ G : FiniteOpenFactorization.{u, u, u} Γ(Y.left, U.1) Γ(X.left, V.1),
       ((F₁.ofMap i h (sq.w.trans (Category.id_comp _))).relativeDualizingModuleData j).localEquiv
           U V hVU G = (F₁.relativeDualizingModuleData j).localEquiv U V hVU G := by
   intro G
   generalize sq.w.trans (Category.id_comp _) = hih at hres ⊢
   have : (finiteZeroTwisted (F₁.ofMap i h hih)).IsQuasicoherent :=
-    ((FiniteTrace.twisted (h ≫ F₁.toBase)).obj (derivedStructureSheaf Y.left)).property 0
+    ((FiniteTrace.twisted (h ≫ F₁.toBase)).obj (derivedStructureSheaf Y.left)).2 0
   exact ofFiniteTraceLocalEquiv_eq_of_isPullback h F₁.fac (finiteZeroTwisted F₁)
     (finiteZeroTwisted (F₁.ofMap i h hih)) (finiteTrace F₁) (finiteTrace (F₁.ofMap i h hih))
     (bijective_traceDual_finiteTrace F₁) (bijective_traceDual_finiteTrace (F₁.ofMap i h hih))

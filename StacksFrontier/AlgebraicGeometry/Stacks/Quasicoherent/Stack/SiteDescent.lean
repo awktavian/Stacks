@@ -154,13 +154,13 @@ private lemma moduleUnit_comp_coherence {X Y Z : Scheme.{u}} (g : X ⟶ Y) (f : 
   exact h.symm
 
 /-- Two composites of morphisms of `QCohObject` agree once their `f`-map descriptions do. -/
-private lemma comp_eq_of_homEquivFMap_comp {A C C' D : AlgebraicGeometry.QCohObject B S hS}
+private lemma comp_eq_of_rawHom_comp {A C C' D : AlgebraicGeometry.QCohObject B S hS}
     (m : A ⟶ C) (n : C ⟶ D) (m' : A ⟶ C') (n' : C' ⟶ D)
-    (h : FMap.comp (homEquivFMap m) (homEquivFMap n) =
-      FMap.comp (homEquivFMap m') (homEquivFMap n')) :
+    (h : FMap.comp (rawHom _ _ m) (rawHom _ _ n) = FMap.comp (rawHom _ _ m') (rawHom _ _ n')) :
     m ≫ n = m' ≫ n' := by
-  apply homEquivFMap.injective
-  rw [homEquivFMap_comp, homEquivFMap_comp]
+  apply (rawHom _ _).injective
+  change Equiv.cast (catData.hom_type _ _) (_ ≫ _) = Equiv.cast (catData.hom_type _ _) (_ ≫ _)
+  rw [catData.composition, catData.composition]
   exact h
 
 /-- Naturality of the chosen cartesian lift. -/
@@ -168,10 +168,10 @@ private lemma moduleCartesianMap_naturality
     {U V : AlgebraicGeometry.BigFppfOver B S hS} (f : V ⟶ U) {M N : modulesOn U} (φ : N ⟶ M) :
     (ofModuleMap ((modulePullback f).map φ)).val ≫ moduleCartesianMap f N =
       moduleCartesianMap f M ≫ (ofModuleMap φ).val := by
-  refine comp_eq_of_homEquivFMap_comp _ _ _ _ ?_
+  refine comp_eq_of_rawHom_comp _ _ _ _ ?_
   dsimp only [ofModuleMap, moduleCartesianMap]
   simp only [Equiv.apply_symm_apply]
-  refine FMap.ext (by simp [FMap.comp]) (congrArg Arrow.mk ?_)
+  refine Sigma.ext (by simp [FMap.comp]) (heq_of_eq ?_)
   dsimp [FMap.comp, FMap.id, modulePullback]
   exact moduleUnit_naturality_coherence (schemeFunctor.map f) φ.hom rfl (Category.id_comp _).symm
     rfl (Category.comp_id _).symm
@@ -184,7 +184,7 @@ private noncomputable def modulePullbackComparison
     {U V : AlgebraicGeometry.BigFppfOver B S hS} (f : V ⟶ U) (M : modulesOn U) :
     ofModule ((modulePullback f).obj M) ≅ Functor.pullbackFiber rawProjection (ofModule M) f :=
   Functor.fiberIsoOfCartesian f (moduleCartesianMap f M)
-    (Functor.IsPreFibered.pullbackMap (ofModule M).property f)
+    (Functor.IsPreFibered.pullbackMap (ofModule M).2 f)
     (by have := moduleCartesianMap_isStronglyCartesian f M; infer_instance) inferInstance
 
 /-- The chosen pullback comparison factors the chosen cartesian lift.  Every argument of
@@ -195,7 +195,7 @@ arguments. -/
 private lemma modulePullbackComparison_hom_fac
     {U V : AlgebraicGeometry.BigFppfOver B S hS} (f : V ⟶ U) (M : modulesOn U) :
     Functor.Fiber.fiberInclusion.map (modulePullbackComparison f M).hom ≫
-      Functor.IsPreFibered.pullbackMap (ofModule M).property f = moduleCartesianMap f M := by
+      Functor.IsPreFibered.pullbackMap (ofModule M).2 f = moduleCartesianMap f M := by
   dsimp only [modulePullbackComparison]
   exact Functor.fiberIsoOfCartesian_hom_fac _ _ _ _ _
 
@@ -203,8 +203,7 @@ private lemma modulePullbackComparison_naturality
     {U V : AlgebraicGeometry.BigFppfOver B S hS} (f : V ⟶ U) {M N : modulesOn U} (φ : N ⟶ M) :
     ofModuleMap ((modulePullback f).map φ) ≫ (modulePullbackComparison f N).hom =
       (modulePullbackComparison f M).hom ≫ Functor.pullbackFiberHom (ofModuleMap φ) f := by
-  apply Functor.fiber_hom_ext_of_cartesian f (Functor.IsPreFibered.pullbackMap
-      (ofModule N).property f)
+  apply Functor.fiber_hom_ext_of_cartesian f (Functor.IsPreFibered.pullbackMap (ofModule N).2 f)
     (Functor.IsPreFibered.pullbackMap.IsCartesian _ _)
   -- The chosen pullback and the inclusion of a fibre are semireducible, so the goal is not
   -- type-correct at the transparency `simp` indexes at and `simp only` makes no progress on it.
@@ -213,8 +212,8 @@ private lemma modulePullbackComparison_naturality
   have hN := modulePullbackComparison_hom_fac f N
   have hM := modulePullbackComparison_hom_fac f M
   have hpf : Functor.Fiber.fiberInclusion.map (Functor.pullbackFiberHom (ofModuleMap φ) f) ≫
-      Functor.IsPreFibered.pullbackMap (ofModule N).property f =
-      Functor.IsPreFibered.pullbackMap (ofModule M).property f ≫
+      Functor.IsPreFibered.pullbackMap (ofModule N).2 f =
+      Functor.IsPreFibered.pullbackMap (ofModule M).2 f ≫
         Functor.Fiber.fiberInclusion.map (ofModuleMap φ) :=
     Functor.pullbackFiberHom_fac (ofModuleMap φ) f
   have hnat : Functor.Fiber.fiberInclusion.map (ofModuleMap ((modulePullback f).map φ)) ≫
@@ -240,10 +239,10 @@ private lemma moduleCartesianMap_comp
     (ofModuleMap ((modulePullbackCompIso f g).app M).inv).val ≫
         moduleCartesianMap (g ≫ f) M =
       moduleCartesianMap g ((modulePullback f).obj M) ≫ moduleCartesianMap f M := by
-  refine comp_eq_of_homEquivFMap_comp _ _ _ _ ?_
+  refine comp_eq_of_rawHom_comp _ _ _ _ ?_
   dsimp only [ofModuleMap, moduleCartesianMap]
   simp only [Equiv.apply_symm_apply]
-  refine FMap.ext (by simp [FMap.comp]) (congrArg Arrow.mk ?_)
+  refine Sigma.ext (by simp [FMap.comp]) (heq_of_eq ?_)
   dsimp [FMap.comp, FMap.id, modulePullbackCompIso, modulePullback]
   -- As in `moduleCartesianMap_naturality`.
   exact moduleUnit_comp_coherence (schemeFunctor.map g) (schemeFunctor.map f) M.obj rfl rfl
@@ -258,7 +257,7 @@ private lemma modulePullbackComparison_comp
         Functor.pullbackFiberHom (modulePullbackComparison f M).hom g ≫
           (Functor.pullbackFiberCompIso (ofModule M) f g).hom := by
   apply Functor.fiber_hom_ext_of_cartesian (g ≫ f)
-    (Functor.IsPreFibered.pullbackMap (ofModule M).property (g ≫ f))
+    (Functor.IsPreFibered.pullbackMap (ofModule M).2 (g ≫ f))
     (Functor.IsPreFibered.pullbackMap.IsCartesian _ _)
   -- As in `modulePullbackComparison_naturality`.
   have hq := modulePullbackComparison_hom_fac (g ≫ f) M
@@ -266,19 +265,17 @@ private lemma modulePullbackComparison_comp
   have hM := modulePullbackComparison_hom_fac f M
   have hpc : Functor.Fiber.fiberInclusion.map
         (Functor.pullbackFiberCompIso (ofModule M) f g).hom ≫
-      Functor.IsPreFibered.pullbackMap (ofModule M).property (g ≫ f) =
-      Functor.IsPreFibered.pullbackMap (Functor.pullbackFiber rawProjection (ofModule M)
-          f).property g ≫
-        Functor.IsPreFibered.pullbackMap (ofModule M).property f :=
+      Functor.IsPreFibered.pullbackMap (ofModule M).2 (g ≫ f) =
+      Functor.IsPreFibered.pullbackMap (Functor.pullbackFiber rawProjection (ofModule M) f).2 g ≫
+        Functor.IsPreFibered.pullbackMap (ofModule M).2 f :=
     Functor.pullbackFiberCompIso_hom_fac (ofModule M) f g
   have hpfh : Functor.Fiber.fiberInclusion.map
         (Functor.pullbackFiberHom (modulePullbackComparison f M).hom g) ≫
-      Functor.IsPreFibered.pullbackMap (Functor.pullbackFiber rawProjection (ofModule M)
-          f).property g ≫
-        Functor.IsPreFibered.pullbackMap (ofModule M).property f =
-      Functor.IsPreFibered.pullbackMap (ofModule ((modulePullback f).obj M)).property g ≫
+      Functor.IsPreFibered.pullbackMap (Functor.pullbackFiber rawProjection (ofModule M) f).2 g ≫
+        Functor.IsPreFibered.pullbackMap (ofModule M).2 f =
+      Functor.IsPreFibered.pullbackMap (ofModule ((modulePullback f).obj M)).2 g ≫
         Functor.Fiber.fiberInclusion.map (modulePullbackComparison f M).hom ≫
-          Functor.IsPreFibered.pullbackMap (ofModule M).property f :=
+          Functor.IsPreFibered.pullbackMap (ofModule M).2 f :=
     Functor.pullbackFiberHom_fac_assoc (modulePullbackComparison f M).hom g _
   have hcomp : Functor.Fiber.fiberInclusion.map
       (ofModuleMap ((modulePullbackCompIso f g).app M).inv) ≫
@@ -547,7 +544,7 @@ private lemma moduleDescentFunctor_essSurj
       rw [ht]
       exact (D.hom_self q a ha).trans (moduleTransition_id (M i) a).symm
     hom_comp Y q i j l a b c ha hb hc := by
-      change (t q a b ha hb ≫ t q b c hb hc).hom = (t q a c ha hc).hom
+      show (t q a b ha hb ≫ t q b c hb hc).hom = (t q a c ha hc).hom
       refine inj a c _ _ ?_
       rw [moduleTransition_comp, ht, ht, ht]
       exact D.hom_comp q c b a hc hb ha
@@ -560,7 +557,7 @@ private lemma moduleDescentFunctor_essSurj
     }, fun i => (M i).property⟩
   refine ⟨Opposite.op E, ⟨Pseudofunctor.DescentData.isoMk (fun i => Iso.refl _) ?_⟩⟩
   intro Y q i j a b ha hb
-  change Functor.pullbackFiberHom (𝟙 (ofModule (M i))) a ≫ D.hom q a b ha hb =
+  show Functor.pullbackFiberHom (𝟙 (ofModule (M i))) a ≫ D.hom q a b ha hb =
     moduleTransition (M i) (M j) a b (t q b a hb ha) ≫
       Functor.pullbackFiberHom (𝟙 (ofModule (M j))) b
   simp only [Functor.pullbackFiberHom_id, Category.comp_id]

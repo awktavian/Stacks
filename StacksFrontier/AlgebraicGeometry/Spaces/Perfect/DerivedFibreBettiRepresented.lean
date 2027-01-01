@@ -72,25 +72,6 @@ Stacks 071Q it is `ε^*ω` on the field spectrum.
 * [Stacks Project, Tag 0D1Y](https://stacks.math.columbia.edu/tag/0D1Y)
 -/
 
-attribute [local instance high]
-  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
-  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
-
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance]
-  AlgebraicGeometry.Space.modulePullback_representedSpaceMap_preservesZeroMorphisms
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
-attribute [local instance]
-  AlgebraicGeometry.Space.pullbackModules_representedSpaceMap_preservesZeroMorphisms
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -108,7 +89,7 @@ variable {R : CommRingCat.{u}}
 `Γ(Spec R, 𝒪)` through `Γ(Spec R, 𝒪) ≅ R`. -/
 theorem moduleSpecΓFunctor_obj_smul (M : (Spec R).Modules) (c : R)
     (y : (moduleSpecΓFunctor (R := R)).obj M) :
-    c • y = (show (Spec R).ringCatSheaf.obj.obj (Opposite.op ⊤) from (Scheme.ΓSpecIso R).inv c) •
+    c • y = (show (Spec R).ringCatSheaf.val.obj (Opposite.op ⊤) from (Scheme.ΓSpecIso R).inv c) •
       (show (SheafOfModules.evaluation (Spec R).ringCatSheaf (Opposite.op ⊤)).obj M from y) :=
   rfl
 
@@ -168,6 +149,7 @@ namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 /- The standard model of the derived category is forced by
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`. -/
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -208,9 +190,9 @@ theorem representedAssociatedModuleIdChartAddEquiv_smul
       (Opposite.op (idChart B S hS T))).obj
       ((representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T)).obj G)) :
     representedAssociatedModuleIdChartAddEquiv B S hS T G
-        ((show (ringedToposStructureRingSheaf B S hS (schemeSpace T)).obj.obj
+        ((show (ringedToposStructureRingSheaf B S hS (schemeSpace T)).val.obj
           (Opposite.op (idChart B S hS T)) from r) • a) =
-      (show ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.obj.obj (Opposite.op ⊤) from r) •
+      (show ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.val.obj (Opposite.op ⊤) from r) •
         representedAssociatedModuleIdChartAddEquiv B S hS T G a := by
   let X := (BigFppfOver.toScheme B S hS).obj T
   let W := (representedSmallEtaleEquivalence B S hS T).functor.obj (idChart B S hS T)
@@ -306,7 +288,7 @@ field-valued point `p : Spec(k) ⟶ h_T` with underlying morphism of schemes `r 
 `dim_k H^n(Lp^*(ε^*ω)) = dim_k Γ(Spec k, H^n(Lr^*ω))`. -/
 theorem derivedFibreBettiAt_representedDerivedAssociatedModule_eq_finrank (T : BigFppfOver B S hS)
     (ω : DerivedCategory ((BigFppfOver.toScheme B S hS).obj T).Modules) (n : ℤ)
-    (p : FieldValuedPoint B S hS (schemeSpace T).obj) :
+    (p : FieldValuedPoint B S hS (schemeSpace T).1) :
     derivedFibreBettiAt (schemeSpace T) ((representedDerivedAssociatedModule B S hS T).obj ω) n p =
       Module.finrank p.carrier ((moduleSpecΓFunctor (R := .of p.carrier)).obj
         ((DerivedCategory.homologyFunctor (Spec (.of p.carrier)).Modules n).obj
@@ -347,7 +329,7 @@ of the scheme `T` (`AlgebraicGeometry.Space.schemePoint`),
 `dim_k H^n(Lp^*(ε^*ω)) = dim_{κ(t)} H^n(ω ⊗^𝐋 κ(t))`.  No hypothesis on `ω` is needed. -/
 theorem derivedFibreBettiAt_representedDerivedAssociatedModule (T : BigFppfOver B S hS)
     (ω : DerivedCategory ((BigFppfOver.toScheme B S hS).obj T).Modules) (n : ℤ)
-    (p : FieldValuedPoint B S hS (schemeSpace T).obj) :
+    (p : FieldValuedPoint B S hS (schemeSpace T).1) :
     derivedFibreBettiAt (schemeSpace T) ((representedDerivedAssociatedModule B S hS T).obj ω) n p =
       Module.finrank (((BigFppfOver.toScheme B S hS).obj T).residueField (schemePoint B S hS T p))
         ((moduleSpecΓFunctor
@@ -368,7 +350,7 @@ of `AlgebraicGeometry.DerivedFibreBetti.derivedFiberBetti`. -/
 theorem derivedFibreBettiAt_representedDerivedAssociatedModule_eq_derivedFiberBetti
     (T : BigFppfOver B S hS) (ω : DerivedCategory ((BigFppfOver.toScheme B S hS).obj T).Modules)
     (hω : RingedSpace.IsPseudoCoherent (X := ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace) ω)
-    (n : ℤ) (p : FieldValuedPoint B S hS (schemeSpace T).obj) :
+    (n : ℤ) (p : FieldValuedPoint B S hS (schemeSpace T).1) :
     derivedFibreBettiAt (schemeSpace T) ((representedDerivedAssociatedModule B S hS T).obj ω) n p =
       DerivedFibreBetti.derivedFiberBetti _ ω hω n (schemePoint B S hS T p) :=
   derivedFibreBettiAt_representedDerivedAssociatedModule B S hS T ω n p
@@ -381,22 +363,19 @@ the cohomology of an `m`-pseudo-coherent object above degree `m` is quasi-cohere
 (Stacks 08JL). -/
 theorem derivedCategoryB_of_isPerfect (Y : AlgebraicSpaces B S hS)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect.{u + 1, u, u, u} (smallEtaleRingedSite B S hS Y.obj Y.property) K) :
+    (hK : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) K :=
-  fun i =>
-    isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom_unconditional B S hS Y.obj Y.property K
-      (i - 1) i (RingedSite.isPseudoCoherentFrom_of_isPerfect_general.{u + 1, u, u} _ hK (i - 1))
-      (by omega)
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) K :=
+  fun i => isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom_unconditional B S hS Y.1 Y.2 K
+    (i - 1) i (RingedSite.isPseudoCoherentFrom_of_isPerfect_general _ hK (i - 1)) (by omega)
 
 variable (Y : AlgebraicSpaces B S hS)
 
 /-- The field-valued point of `h_V` given by a morphism `W ⟶ V` from the field spectrum `W` of a
 field-valued point. -/
-def FieldValuedPoint.toSchemeSpace (q : FieldValuedPoint B S hS Y.obj) {V : BigFppfOver B S hS}
-    (f : q.siteObject ⟶ V) : FieldValuedPoint B S hS (schemeSpace V).obj where
+def FieldValuedPoint.toSchemeSpace (q : FieldValuedPoint B S hS Y.1) {V : BigFppfOver B S hS}
+    (f : q.siteObject ⟶ V) : FieldValuedPoint B S hS (schemeSpace V).1 where
   carrier := q.carrier
   contained := q.contained
   toBase := q.toBase
@@ -404,13 +383,13 @@ def FieldValuedPoint.toSchemeSpace (q : FieldValuedPoint B S hS Y.obj) {V : BigF
 
 /-- Applying a field-valued point `p` of `Y` to a morphism `f` of field spectra into its own
 field spectrum gives the restriction of `p` along `f`. -/
-theorem FieldValuedPoint.map_toSchemeSpace (p q : FieldValuedPoint B S hS Y.obj)
-    (f : q.siteObject ⟶ p.siteObject) (hf : Y.obj.map f.op p.value = q.value) :
-    (q.toSchemeSpace B S hS Y f).map B S hS (schemeSpace p.siteObject).obj p.toSpace.hom = q := by
+theorem FieldValuedPoint.map_toSchemeSpace (p q : FieldValuedPoint B S hS Y.1)
+    (f : q.siteObject ⟶ p.siteObject) (hf : Y.1.map f.op p.value = q.value) :
+    (q.toSchemeSpace B S hS Y f).map B S hS (schemeSpace p.siteObject).1 p.toSpace.hom = q := by
   cases q with
   | mk c ct tb v =>
     exact congrArg (fun w => ({ carrier := c, contained := ct, toBase := tb, value := w } :
-      FieldValuedPoint B S hS Y.obj)) hf
+      FieldValuedPoint B S hS Y.1)) hf
 
 /-- **Restricting a field-valued point to an extension field does not change the derived-fibre
 Betti numbers**, for an object `K` of `D(𝒪_Y)` with quasi-coherent cohomology.
@@ -425,10 +404,9 @@ theorem derivedFibreBettiAt_eq_of_dominates
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hK : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) K)
-    (n : ℤ) {p q : FieldValuedPoint B S hS Y.obj}
-    (h : FieldValuedPoint.Dominates B S hS Y.obj q p) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) K)
+    (n : ℤ) {p q : FieldValuedPoint B S hS Y.1}
+    (h : FieldValuedPoint.Dominates B S hS Y.1 q p) :
     derivedFibreBettiAt Y K n q = derivedFibreBettiAt Y K n p := by
   obtain ⟨f, hf⟩ := h
   let V := p.siteObject
@@ -436,14 +414,14 @@ theorem derivedFibreBettiAt_eq_of_dominates
   obtain ⟨ω, -, ⟨e⟩⟩ := exists_representedDerivedAssociatedModule_iso B S hS V _ hL
   have hV : Subsingleton ((BigFppfOver.toScheme B S hS).obj V) :=
     inferInstanceAs (Subsingleton (Spec (CommRingCat.of p.carrier)))
-  have key : ∀ (q' : FieldValuedPoint B S hS Y.obj) (f : q'.siteObject ⟶ V)
-      (hf : Y.obj.map f.op p.value = q'.value), derivedFibreBettiAt Y K n q' =
+  have key : ∀ (q' : FieldValuedPoint B S hS Y.1) (f : q'.siteObject ⟶ V)
+      (hf : Y.1.map f.op p.value = q'.value), derivedFibreBettiAt Y K n q' =
         derivedFibreBettiAt (schemeSpace V)
           ((representedDerivedAssociatedModule B S hS V).obj ω) n (q'.toSchemeSpace B S hS Y f) :=
     fun q' f hf => by
       rw [derivedFibreBettiAt_congr (schemeSpace V) e, derivedFibreBettiAt_derivedPullback]
       exact congrArg _ (FieldValuedPoint.map_toSchemeSpace B S hS Y p q' f hf).symm
-  rw [key q f hf, key p (𝟙 V) (by rw [op_id, Y.obj.map_id]; rfl),
+  rw [key q f hf, key p (𝟙 V) (FunctorToTypes.map_id_apply _ _),
     derivedFibreBettiAt_representedDerivedAssociatedModule,
     derivedFibreBettiAt_representedDerivedAssociatedModule]
   generalize schemePoint B S hS V (q.toSchemeSpace B S hS Y f) = x
@@ -458,12 +436,11 @@ theorem derivedFibreBettiAt_eq_of_class_eq
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hK : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) K)
-    (n : ℤ) {p q : FieldValuedPoint B S hS Y.obj}
-    (h : p.class B S hS Y.obj = q.class B S hS Y.obj) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) K)
+    (n : ℤ) {p q : FieldValuedPoint B S hS Y.1}
+    (h : p.class B S hS Y.1 = q.class B S hS Y.1) :
     derivedFibreBettiAt Y K n p = derivedFibreBettiAt Y K n q := by
-  obtain ⟨r, hp, hq⟩ := (FieldValuedPoint.class_eq_class_iff B S hS Y.obj p q).1 h
+  obtain ⟨r, hp, hq⟩ := (FieldValuedPoint.class_eq_class_iff B S hS Y.1 p q).1 h
   rw [← derivedFibreBettiAt_eq_of_dominates B S hS Y K hK n hp,
     derivedFibreBettiAt_eq_of_dominates B S hS Y K hK n hq]
 
@@ -473,11 +450,10 @@ theorem derivedFibreBetti_class
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hK : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) K)
-    (n : ℤ) (p : FieldValuedPoint B S hS Y.obj) :
-    derivedFibreBetti Y K n (p.class B S hS Y.obj) = derivedFibreBettiAt Y K n p :=
-  derivedFibreBettiAt_eq_of_class_eq B S hS Y K hK n (Quot.out_eq (p.class B S hS Y.obj))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) K)
+    (n : ℤ) (p : FieldValuedPoint B S hS Y.1) :
+    derivedFibreBetti Y K n (p.class B S hS Y.1) = derivedFibreBettiAt Y K n p :=
+  derivedFibreBettiAt_eq_of_class_eq B S hS Y K hK n (Quot.out_eq (p.class B S hS Y.1))
 
 /-- For an object `K` of `D(𝒪_Y)` with quasi-coherent cohomology, the derived-fibre Euler
 characteristic at the class of a field-valued point is computed at that point. -/
@@ -485,10 +461,9 @@ theorem derivedFibreEuler_class
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hK : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) K)
-    (p : FieldValuedPoint B S hS Y.obj) :
-    derivedFibreEuler Y K (p.class B S hS Y.obj) =
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) K)
+    (p : FieldValuedPoint B S hS Y.1) :
+    derivedFibreEuler Y K (p.class B S hS Y.1) =
       ∑ᶠ n : ℤ, (n.negOnePow : ℤ) * (derivedFibreBettiAt Y K n p : ℤ) := by
   simp only [derivedFibreEuler_apply, derivedFibreBetti_class B S hS Y K hK]
 
@@ -498,9 +473,9 @@ Betti numbers; a perfect object has quasi-coherent cohomology
 (`AlgebraicGeometry.Space.derivedCategoryB_of_isPerfect`). -/
 theorem derivedFibreBettiAt_eq_of_class_eq_of_isPerfect
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect.{u + 1, u, u, u} (smallEtaleRingedSite B S hS Y.obj Y.property) K)
-    (n : ℤ) {p q : FieldValuedPoint B S hS Y.obj}
-    (h : p.class B S hS Y.obj = q.class B S hS Y.obj) :
+    (hK : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K)
+    (n : ℤ) {p q : FieldValuedPoint B S hS Y.1}
+    (h : p.class B S hS Y.1 = q.class B S hS Y.1) :
     derivedFibreBettiAt Y K n p = derivedFibreBettiAt Y K n q :=
   derivedFibreBettiAt_eq_of_class_eq B S hS Y K (derivedCategoryB_of_isPerfect B S hS Y K hK) n h
 

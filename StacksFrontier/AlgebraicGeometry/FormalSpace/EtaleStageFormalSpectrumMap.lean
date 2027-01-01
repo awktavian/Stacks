@@ -59,8 +59,8 @@ private theorem exists_isPullback_etale_of_factorsThroughStage_of_etale_stageMap
     (g : ContinuousHom D Q) (htaut : RingHom.IsTaut g.toRingHom)
     (hstage : ∀ (I : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
       (K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K })
-      (h : I.val ≤ Ideal.comap g.toRingHom K.val), K.val = (I.val.map g.toRingHom).closure →
-        (Ideal.quotientMap K.val g.toRingHom h).Etale)
+      (h : I.1 ≤ Ideal.comap g.toRingHom K.1), K.1 = (I.1.map g.toRingHom).closure →
+        (Ideal.quotientMap K.1 g.toRingHom h).Etale)
     (I : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
     (U : BigFppfOver B S hS) (t : U ⟶ (BigAffineFppf.inclusion B S hS).obj (D.stage I))
     (a : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj U ⟶ formalSpectrum D)
@@ -84,7 +84,7 @@ private theorem exists_isPullback_etale_of_factorsThroughStage_of_etale_stageMap
     ((IsPullback.of_hasPullback (T.map (g.stageMap I K hIK)) t).map F).paste_horiz hsq, ?_⟩
   have hs : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)) (T.map (g.stageMap I K hIK)) := by
-    change Etale (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val g.toRingHom hIK)))
+    show Etale (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 g.toRingHom hIK)))
     rw [HasRingHomProperty.Spec_iff (P := @Etale)]
     exact hstage I K hIK hK
   exact MorphismProperty.pullback_snd _ _ hs
@@ -100,8 +100,8 @@ private theorem exists_isPullback_etale_of_compactSpace_of_etale_stageMap
     (g : ContinuousHom D Q) (htaut : RingHom.IsTaut g.toRingHom)
     (hstage : ∀ (I : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
       (K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K })
-      (h : I.val ≤ Ideal.comap g.toRingHom K.val), K.val = (I.val.map g.toRingHom).closure →
-        (Ideal.quotientMap K.val g.toRingHom h).Etale)
+      (h : I.1 ≤ Ideal.comap g.toRingHom K.1), K.1 = (I.1.map g.toRingHom).closure →
+        (Ideal.quotientMap K.1 g.toRingHom h).Etale)
     (U : BigFppfOver B S hS) (hU : CompactSpace ((BigFppfOver.toScheme B S hS).obj U))
     (ξ : (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.obj U ⟶ formalSpectrum D) :
     ∃ (V : BigFppfOver B S hS) (p : V ⟶ U)
@@ -130,8 +130,8 @@ private theorem etale_pullback_snd_affineCover_of_etale_stageMap
     (g : ContinuousHom D Q) (htaut : RingHom.IsTaut g.toRingHom)
     (hstage : ∀ (I : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
       (K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K })
-      (h : I.val ≤ Ideal.comap g.toRingHom K.val), K.val = (I.val.map g.toRingHom).closure →
-        (Ideal.quotientMap K.val g.toRingHom h).Etale)
+      (h : I.1 ≤ Ideal.comap g.toRingHom K.1), K.1 = (I.1.map g.toRingHom).closure →
+        (Ideal.quotientMap K.1 g.toRingHom h).Etale)
     (T : BigFppfOver B S hS) (ξ : (uliftYoneda.{u + 1}).obj T ⟶ (formalSpectrum D).obj)
     (U' : BigFppfOver B S hS)
     (φ : (uliftYoneda.{u + 1}).obj U' ⟶ pullback ξ (formalSpectrumMap hA g).hom)
@@ -161,7 +161,7 @@ private theorem etale_pullback_snd_affineCover_of_etale_stageMap
   let ai : Ti ⟶ T := Over.homMk e (by simp [Ti])
   have hai : Sch.map ai = (Sch.obj T).affineCover.f i := B.inclusion.map_preimage _
   have hcpt : CompactSpace (Sch.obj Ti) := by
-    change CompactSpace ((Sch.obj T).affineCover.X i)
+    show CompactSpace ((Sch.obj T).affineCover.X i)
     infer_instance
   obtain ⟨V, p, c, hpb, hp⟩ :=
     exists_isPullback_etale_of_compactSpace_of_etale_stageMap B S hS hA D hC Q g htaut hstage
@@ -202,7 +202,7 @@ private theorem etale_pullback_snd_affineCover_of_etale_stageMap
     rw [← hqp', Sch.map_comp]
     infer_instance
   let hsq := (IsPullback.of_hasPullback h ai).map Sch
-  change Etale (pullback.snd (Sch.map h) ((Sch.obj T).affineCover.f i))
+  show Etale (pullback.snd (Sch.map h) ((Sch.obj T).affineCover.f i))
   rw [← hai]
   rw [← hsq.isoPullback_hom_snd] at hsnd
   exact (MorphismProperty.cancel_left_of_respectsIso (P := @Etale.{u})
@@ -223,8 +223,8 @@ theorem isEtaleULift_pullback_fst_formalSpectrumMap_of_etale_stageMap
     (g : ContinuousHom D Q) (htaut : RingHom.IsTaut g.toRingHom)
     (hstage : ∀ (I : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
       (K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K })
-      (h : I.val ≤ Ideal.comap g.toRingHom K.val), K.val = (I.val.map g.toRingHom).closure →
-        (Ideal.quotientMap K.val g.toRingHom h).Etale)
+      (h : I.1 ≤ Ideal.comap g.toRingHom K.1), K.1 = (I.1.map g.toRingHom).closure →
+        (Ideal.quotientMap K.1 g.toRingHom h).Etale)
     (T : BigFppfOver B S hS) (ξ : (uliftYoneda.{u + 1}).obj T ⟶ (formalSpectrum D).obj) :
     Space.IsEtaleULift.{u + 1} B S hS (pullback.fst ξ (formalSpectrumMap hA g).hom) := by
   classical
@@ -234,7 +234,7 @@ theorem isEtaleULift_pullback_fst_formalSpectrumMap_of_etale_stageMap
   intro U' φ hφ
   obtain ⟨h, hh⟩ : ∃ h : U' ⟶ T, Y.map h = φ ≫ pullback.fst ξ a :=
     ⟨Y.preimage _, Y.map_preimage _⟩
-  change (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) Sch).relative
+  show (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) Sch).relative
     Y (φ ≫ pullback.fst ξ a)
   rw [← hh, Space.relative_etale_uliftYoneda_map_iff]
   have : IsZariskiLocalAtTarget (@Etale.{u}) :=
@@ -256,8 +256,8 @@ theorem isRepresentableEtale_formalSpectrumMap_of_etale_stageMap
     (hQ : Q.HasLargeSite) (g : ContinuousHom D Q) (htaut : RingHom.IsTaut g.toRingHom)
     (hstage : ∀ (I : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
       (K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K })
-      (h : I.val ≤ Ideal.comap g.toRingHom K.val), K.val = (I.val.map g.toRingHom).closure →
-        (Ideal.quotientMap K.val g.toRingHom h).Etale) :
+      (h : I.1 ≤ Ideal.comap g.toRingHom K.1), K.1 = (I.1.map g.toRingHom).closure →
+        (Ideal.quotientMap K.1 g.toRingHom h).Etale) :
     IsRepresentableEtale B S hS (formalSpectrumMap hA g) :=
   ⟨isRepresentableByAlgebraicSpacesULift_formalSpectrumMap_of_isTaut B S hS hA hC D Q hQ g htaut,
     fun T ξ ↦ isEtaleULift_pullback_fst_formalSpectrumMap_of_etale_stageMap B S hS hA D hC Q g

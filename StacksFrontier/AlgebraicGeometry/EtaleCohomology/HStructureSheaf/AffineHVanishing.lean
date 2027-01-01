@@ -72,6 +72,14 @@ universe u
 
 namespace AlgebraicGeometry.BigHOver
 
+-- The global instances `Stacks.Cohomology.SiteModules.moduleSheavesAbelian`, `…Grothendieck` and
+-- `…EnoughInjectives` are stated at a module universe that is a `max` of four universes, against
+-- which `SheafOfModules.{u + 1} _` leaves a stuck universe constraint; the instances used here are
+-- Mathlib's and the ones below.
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+
 variable (B : BigHSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The h sheaf of rings `𝒪^h`**, `X ↦ Γ(Xᵃʷⁿ, 𝒪)`, as a sheaf of rings for the h topology. -/
@@ -136,8 +144,8 @@ theorem isZero_rightDerived_modulePushforward_awnModule (n : ℕ) (hn : 0 < n) :
     IsZero (((modulePushforward.{u + 1, u + 1, u, u} (fppfTopology_le_topology B S hS)
       (awnRing B S hS)).rightDerived n).obj (awnModule B S hS)) := by
   -- Stacks 0EWT, `AlgebraicGeometry.BigHOver.essImage_singleFunctor_perfectionModule`
-  -- (`StacksFrontier/AlgebraicGeometry/EtaleCohomology/HStructureSheaf/EssentialImage.lean:119`),
-  -- is stated over the standard model of the derived category.
+  -- (`StacksFrontier/AlgebraicGeometry/EtaleCohomology/HStructureSheaf/EssentialImage.lean:119`), is
+  -- stated over the standard model of the derived category.
   let := HasDerivedCategory.standard (SheafOfModules.{u + 1} (awnRing B S hS))
   let := HasDerivedCategory.standard (SheafOfModules.{u + 1}
     (ringSheafOfLe (fppfTopology_le_topology B S hS) (awnRing B S hS)))

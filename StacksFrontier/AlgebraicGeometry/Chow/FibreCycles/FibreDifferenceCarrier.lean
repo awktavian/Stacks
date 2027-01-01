@@ -67,9 +67,9 @@ whose relative dimension is not `k`: both fibre cycles are `k`-cycles. -/
 theorem fibreDifference_apply_eq_zero_of_relativeDimension_ne
     (W : (projectiveLineProduct f).IdealSheafData) {x : X}
     (hx : relativeDimension C.dimensionFunction f x ≠ k) :
-    (fibreDifference C f k W).val x = 0 := by
-  change (cycleAssociatedToClosedSubscheme C f (zeroFiber f W).subschemeι k).val x -
-    (cycleAssociatedToClosedSubscheme C f (infinityFiber f W).subschemeι k).val x = 0
+    (fibreDifference C f k W).1 x = 0 := by
+  show (cycleAssociatedToClosedSubscheme C f (zeroFiber f W).subschemeι k).1 x -
+    (cycleAssociatedToClosedSubscheme C f (infinityFiber f W).subschemeι k).1 x = 0
   rw [cycleAssociatedToClosedSubscheme_apply_eq_zero_of_relativeDimension_ne C f
       (zeroFiber f W).subschemeι k hx,
     cycleAssociatedToClosedSubscheme_apply_eq_zero_of_relativeDimension_ne C f
@@ -83,11 +83,11 @@ of `Z`. -/
 theorem coe_support_componentFamily_subset (j : componentIndex C f k Z) :
     ((componentFamily C f k Z j).support : Set (projectiveLineProduct f)) ⊆
       (Z.support : Set (projectiveLineProduct f)) := by
-  have hmem : Z.subschemeι j.1.val.val ∈ (Z.support : Set (projectiveLineProduct f)) := by
+  have hmem : Z.subschemeι j.1.1.1 ∈ (Z.support : Set (projectiveLineProduct f)) := by
     rw [← Scheme.IdealSheafData.range_subschemeι]
-    exact ⟨j.1.val.val, rfl⟩
+    exact ⟨j.1.1.1, rfl⟩
   rw [coe_support_componentFamily]
-  exact Z.support.isClosed'.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hmem)
+  exact Z.support.2.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hmem)
 
 omit [LocallyOfFiniteType f] in
 /-- The carrier of a member of the family of components of `Z` is contained in the carrier
@@ -108,11 +108,11 @@ theorem fibreDifference_apply_eq_finsum_componentFamily
           Z.subschemeι ζ ∉ Set.range (infinitySection f)) ∨
         relativeDimension C.dimensionFunction (familyBase f Z) ζ < k))
     (x : X) :
-    (fibreDifference C f k Z).val x =
-      ∑ᶠ j : componentIndex C f k Z, (fibreDifference C f k (componentFamily C f k Z j)).val x := by
+    (fibreDifference C f k Z).1 x =
+      ∑ᶠ j : componentIndex C f k Z, (fibreDifference C f k (componentFamily C f k Z j)).1 x := by
   by_cases hx : relativeDimension C.dimensionFunction f x = k
-  · change (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).val x -
-      (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).val x = _
+  · show (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).1 x -
+      (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).1 x = _
     rw [cycleAssociatedToZeroFiber_apply_eq_finsum_componentFamily C f k Z hZ h₀ hAssociated hx,
       cycleAssociatedToInfinityFiber_apply_eq_finsum_componentFamily C f k Z hZ hInf
         hAssociated hx]
@@ -121,7 +121,7 @@ theorem fibreDifference_apply_eq_finsum_componentFamily
       (hasFiniteSupport_cycleAssociatedToInfinityFiber_componentFamily C f k Z x)).symm
   · rw [fibreDifference_apply_eq_zero_of_relativeDimension_ne C f k Z hx,
       show (fun j : componentIndex C f k Z ↦
-            (fibreDifference C f k (componentFamily C f k Z j)).val x) = fun _ ↦ (0 : ℤ) from
+            (fibreDifference C f k (componentFamily C f k Z j)).1 x) = fun _ ↦ (0 : ℤ) from
         funext fun j ↦ fibreDifference_apply_eq_zero_of_relativeDimension_ne C f k _ hx]
     exact (finsum_zero (M := ℤ) (α := componentIndex C f k Z)).symm
 

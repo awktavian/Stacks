@@ -44,27 +44,24 @@ This is the first step of the genus one case of the proof of [Stacks, Tag 0E6Y].
 * [Stacks Project, Tag 0E6Y](https://stacks.math.columbia.edu/tag/0E6Y)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
 attribute [-instance] AlgebraicGeometry.RingedSpace.hasDerivedCategoryOXMod
   Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory
+  AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
   Stacks.DerivedQCoh.hasDerivedCategoryQuasicoherent
 
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -88,8 +85,8 @@ theorem ne_zero_of_iso_biprod_single_free {Y Z : AlgebraicSpaces B S hS}
     (hRq : ((DerivedCategory.homologyFunctor
         (SheafOfModules.{u} (Space.ringedToposStructureRingSheaf B S hS Y)) 1).obj
           E).IsQuasicoherentOnSite)
-    {r : ℕ} (hr : r ≠ 0) (g : Z ⟶ Y) (z : Space.points B S hS Z.obj)
-    (hz : Space.pointsMap B S hS Z.obj g.hom z ∈
+    {r : ℕ} (hr : r ≠ 0) (g : Z ⟶ Y) (z : Space.points B S hS Z.1)
+    (hz : Space.pointsMap B S hS Z.1 g.hom z ∈
       Space.rankLocus ((DerivedCategory.homologyFunctor
         (SheafOfModules.{u} (Space.ringedToposStructureRingSheaf B S hS Y)) 1).obj E) r)
     {m : ℕ}
@@ -136,70 +133,68 @@ theorem ne_zero_of_iso_biprod_single_free {Y Z : AlgebraicSpaces B S hS}
 algebraic space and a point `w` of `U`, there are an affine open `O` of the scheme of `U` and a
 point of the chart cut out by `O` mapping to `w`. -/
 theorem exists_isAffineOpen_openChart_point {F : AlgebraicSpaces B S hS}
-    (U : Space.SmallEtale B S hS F.obj)
-    (w : Space.points B S hS (yoneda.obj ((Space.SmallEtale.toOver B S hS F.obj).obj U))) :
-    ∃ (O : ((BigFppfOver.toScheme B S hS).obj ((Space.SmallEtale.toOver B S hS F.obj).obj U)).Opens)
-      (w' : Space.points B S hS (yoneda.obj ((Space.SmallEtale.toOver B S hS F.obj).obj
-        (Space.openChart B S hS F.obj U O)))),
+    (U : Space.SmallEtale B S hS F.1)
+    (w : Space.points B S hS (yoneda.obj ((Space.SmallEtale.toOver B S hS F.1).obj U))) :
+    ∃ (O : ((BigFppfOver.toScheme B S hS).obj ((Space.SmallEtale.toOver B S hS F.1).obj U)).Opens)
+      (w' : Space.points B S hS (yoneda.obj ((Space.SmallEtale.toOver B S hS F.1).obj
+        (Space.openChart B S hS F.1 U O)))),
       IsAffineOpen O ∧
         Space.pointsMap B S hS _
-          (Space.chartMap B S hS F (Space.openChartInclusion B S hS F.obj U O)).hom w' = w := by
+          (Space.chartMap B S hS F (Space.openChartInclusion B S hS F.1 U O)).hom w' = w := by
   obtain ⟨O, hO, hwO, -⟩ := exists_isAffineOpen_mem_and_subset
     (U := (⊤ : ((BigFppfOver.toScheme B S hS).obj
-      ((Space.SmallEtale.toOver B S hS F.obj).obj U)).Opens))
+      ((Space.SmallEtale.toOver B S hS F.1).obj U)).Opens))
     (Set.mem_univ (Space.pointsToScheme B S hS _ w))
   obtain ⟨w', hw'⟩ := Space.surjective_pointsToScheme B S hS
-    ((Space.SmallEtale.toOver B S hS F.obj).obj (Space.openChart B S hS F.obj U O)) ⟨_, hwO⟩
+    ((Space.SmallEtale.toOver B S hS F.1).obj (Space.openChart B S hS F.1 U O)) ⟨_, hwO⟩
   refine ⟨O, w', hO, Space.injective_pointsToScheme B S hS _ ?_⟩
   have h := Space.pointsToScheme_pointsMap_yoneda B S hS
-    ((Space.SmallEtale.toOver B S hS F.obj).map (Space.openChartInclusion B S hS F.obj U O)) w'
+    ((Space.SmallEtale.toOver B S hS F.1).map (Space.openChartInclusion B S hS F.1 U O)) w'
   rwa [Space.toScheme_map_toOver_map_openChartInclusion, hw'] at h
 
 /-- **Freeness in degree one restricts to a Zariski open chart.** If the derived pullback of `P`
 to an étale chart `U` is free of rank `n` placed in degree one, so is its pullback to the chart
 cut out by an open of `U`. -/
 theorem exists_iso_single_free_openChart {F : AlgebraicSpaces B S hS}
-    (U : Space.SmallEtale B S hS F.obj)
-    (O : ((BigFppfOver.toScheme B S hS).obj ((Space.SmallEtale.toOver B S hS F.obj).obj U)).Opens)
+    (U : Space.SmallEtale B S hS F.1)
+    (O : ((BigFppfOver.toScheme B S hS).obj ((Space.SmallEtale.toOver B S hS F.1).obj U)).Opens)
     {P : DerivedCategory (SheafOfModules.{u} (Space.ringedToposStructureRingSheaf B S hS F))}
     {n : ℤ}
     (hP : Space.IsFreeOfRankInDegree
       ((Space.smallEtaleDerivedModulePullback B S hS (Space.chartToSpace B S hS F U)).obj P) 1 n) :
     ∃ m : ℕ, (m : ℤ) = n ∧ Nonempty ((Space.smallEtaleDerivedModulePullback B S hS
-        (Space.chartToSpace B S hS F (Space.openChart B S hS F.obj U O))).obj P ≅
+        (Space.chartToSpace B S hS F (Space.openChart B S hS F.1 U O))).obj P ≅
       (DerivedCategory.singleFunctor _ 1).obj (SheafOfModules.free
         (R := Space.ringedToposStructureRingSheaf B S hS
-          (Space.chartSpace B S hS F (Space.openChart B S hS F.obj U O)))
-              (ULift.{u} (Fin m)))) := by
+          (Space.chartSpace B S hS F (Space.openChart B S hS F.1 U O))) (ULift.{u} (Fin m)))) := by
   obtain ⟨m, hm, ⟨e⟩⟩ :=
-    hP.derivedPullback (Space.chartMap B S hS F (Space.openChartInclusion B S hS F.obj U O))
+    hP.derivedPullback (Space.chartMap B S hS F (Space.openChartInclusion B S hS F.1 U O))
   exact ⟨m, hm, ⟨((Space.smallEtaleDerivedModulePullbackCongr B S hS
       (Space.chartMap_comp_chartToSpace B S hS F
-        (Space.openChartInclusion B S hS F.obj U O)).symm).app P ≪≫
+        (Space.openChartInclusion B S hS F.1 U O)).symm).app P ≪≫
     ((Space.smallEtaleDerivedModulePullbackCompIso B S hS _ _).app P).symm) ≪≫ e⟩⟩
 
 /-- **Points through a Zariski open of an étale chart of an étale chart.** The composite chart map
 on points factors through the open inclusion and the two chart maps. -/
 private theorem pointsMap_chartToSpace_comp_openChart {F : AlgebraicSpaces B S hS}
-    (V : Space.SmallEtale B S hS F.obj) (U : Space.SmallEtale B S hS
-        (Space.chartSpace B S hS F V).obj)
+    (V : Space.SmallEtale B S hS F.1) (U : Space.SmallEtale B S hS (Space.chartSpace B S hS F V).1)
     (O : ((BigFppfOver.toScheme B S hS).obj
-      ((Space.SmallEtale.toOver B S hS (Space.chartSpace B S hS F V).obj).obj U)).Opens)
+      ((Space.SmallEtale.toOver B S hS (Space.chartSpace B S hS F V).1).obj U)).Opens)
     (w' : Space.points B S hS (yoneda.obj ((Space.SmallEtale.toOver B S hS
-      (Space.chartSpace B S hS F V).obj).obj
-        (Space.openChart B S hS (Space.chartSpace B S hS F V).obj U O)))) :
+      (Space.chartSpace B S hS F V).1).obj
+        (Space.openChart B S hS (Space.chartSpace B S hS F V).1 U O)))) :
     Space.pointsMap B S hS _ (Space.chartToSpace B S hS (Space.chartSpace B S hS F V)
-        (Space.openChart B S hS (Space.chartSpace B S hS F V).obj U O) ≫
+        (Space.openChart B S hS (Space.chartSpace B S hS F V).1 U O) ≫
           Space.chartToSpace B S hS F V).hom w' =
       Space.pointsMap B S hS _ (Space.chartToSpace B S hS F V).hom
         (Space.pointsMap B S hS _ (Space.chartToSpace B S hS _ U).hom
           (Space.pointsMap B S hS _ (Space.chartMap B S hS _
-            (Space.openChartInclusion B S hS (Space.chartSpace B S hS F V).obj U O)).hom w')) := by
+            (Space.openChartInclusion B S hS (Space.chartSpace B S hS F V).1 U O)).hom w')) := by
   have h₁ := Space.chartMap_comp_chartToSpace B S hS (Space.chartSpace B S hS F V)
-    (Space.openChartInclusion B S hS (Space.chartSpace B S hS F V).obj U O)
+    (Space.openChartInclusion B S hS (Space.chartSpace B S hS F V).1 U O)
   have h₂ := congrFun (Space.pointsMap_comp B S hS _
     (Space.chartToSpace B S hS (Space.chartSpace B S hS F V)
-      (Space.openChart B S hS (Space.chartSpace B S hS F V).obj U O)).hom
+      (Space.openChart B S hS (Space.chartSpace B S hS F V).1 U O)).hom
     (Space.chartToSpace B S hS F V).hom) w'
   rw [← h₁] at h₂
   exact h₂.trans (congrArg _ (congrFun (Space.pointsMap_comp B S hS _ _ _) w'))
@@ -220,7 +215,7 @@ theorem exists_isSplitEpi_biprod_single_free {Z : AlgebraicSpaces B S hS} (m : �
   let r : SheafOfModules.free (R := Space.ringedToposStructureRingSheaf B S hS Z)
       (ULift.{u} (Fin m)) ⟶ SheafOfModules.unit _ :=
     Sigma.desc fun j => if j = i then 𝟙 _ else 0
-  have hr : SheafOfModules.ιFree i ≫ r = 𝟙 _ := (Sigma.ι_comp_desc _ _).trans (ite_eq_left rfl)
+  have hr : SheafOfModules.ιFree i ≫ r = 𝟙 _ := (Sigma.ι_desc _ _).trans (if_pos rfl)
   have : IsSplitEpi r := IsSplitEpi.mk' ⟨_, hr⟩
   exact ⟨biprod.snd ≫ (DerivedCategory.singleFunctor _ 1).map r, inferInstance⟩
 
@@ -241,19 +236,17 @@ theorem exists_isSplitEpi_derivedModulePushforward_structureSheafShifted
         (SheafOfModules.unit (Space.ringedToposStructureRingSheaf B S hS Y)))
     (hπ : IsSplitEpi π) :
     ∃ π' : (Space.derivedModulePushforward B S hS f).obj (structureSheafShifted X).obj ⟶
-        (Space.derivedStructureSheaf B S hS Y.obj Y.property).obj, IsSplitEpi π' := by
+        (Space.derivedStructureSheaf B S hS Y.1 Y.2).obj, IsSplitEpi π' := by
   let e₁ : (structureSheafShifted X).obj ≅
-      ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.obj X.property) 0).obj
+      ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).obj
         (SheafOfModules.unit _))⟦(1 : ℤ)⟧ :=
-    (((DerivedCategory.singleFunctors
-        (Space.Modules.{u, u} B S hS X.obj X.property)).shiftIso 1 (-1) 0
+    (((DerivedCategory.singleFunctors (Space.Modules.{u, u} B S hS X.1 X.2)).shiftIso 1 (-1) 0
       (by norm_num)).app _).symm
   let e₂ := (Space.derivedModulePushforward B S hS f).mapIso e₁ ≪≫
     ((Space.derivedModulePushforward B S hS f).commShiftIso (1 : ℤ)).app _
-  let e₃ : ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS Y.obj Y.property) 1).obj
-        (SheafOfModules.unit _))⟦(1 : ℤ)⟧ ≅ (Space.derivedStructureSheaf B S hS Y.obj
-            Y.property).obj :=
-    ((DerivedCategory.singleFunctors (Space.Modules.{u, u} B S hS Y.obj Y.property)).shiftIso 1 0 1
+  let e₃ : ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) 1).obj
+        (SheafOfModules.unit _))⟦(1 : ℤ)⟧ ≅ (Space.derivedStructureSheaf B S hS Y.1 Y.2).obj :=
+    ((DerivedCategory.singleFunctors (Space.Modules.{u, u} B S hS Y.1 Y.2)).shiftIso 1 0 1
       (by norm_num)).app _
   exact ⟨e₂.hom ≫ (shiftFunctor _ (1 : ℤ)).map π ≫ e₃.hom,
     isSplitEpi_iso_comp_comp_iso _ _ _ (Iso.isIso_hom e₂)
@@ -304,19 +297,19 @@ theorem exists_affine_etale_iso_biprod {X : CurveFamily B hZ}
       X.isZero_rightDerived_globalSectionsFunctor_structureSheafModule_fiberProduct p j hj)
   obtain ⟨x₀, hx₀⟩ := Space.surjective_pointsToScheme B integerBase hZ X.base s
   obtain ⟨i, v, hv⟩ := Space.SmallEtale.exists_mem_range_of_coversTop B integerBase hZ
-    (schemeSpace X.base).property hV x₀
+    (schemeSpace X.base).2 hV x₀
   obtain ⟨P, ⟨e⟩, κ, W, hW, hfree⟩ := hP i
   obtain ⟨k, w, hw⟩ := Space.SmallEtale.exists_mem_range_of_coversTop B integerBase hZ
-    (Space.chartSpace B integerBase hZ (schemeSpace X.base) (V i)).property hW v
+    (Space.chartSpace B integerBase hZ (schemeSpace X.base) (V i)).2 hW v
   obtain ⟨n, hn⟩ := hfree k
   obtain ⟨O, w', hO, hw'⟩ := exists_isAffineOpen_openChart_point (W k) w
   obtain ⟨m, -, ⟨e'⟩⟩ := exists_iso_single_free_openChart (W k) O hn
   let C := Space.chartSpace B integerBase hZ (schemeSpace X.base) (V i)
-  let W'' := Space.openChart B integerBase hZ C.obj (W k) O
+  let W'' := Space.openChart B integerBase hZ C.1 (W k) O
   let ctot : Space.chartSpace B integerBase hZ C W'' ⟶ schemeSpace X.base :=
     Space.chartToSpace B integerBase hZ C W'' ≫
       Space.chartToSpace B integerBase hZ (schemeSpace X.base) (V i)
-  let T := (Space.SmallEtale.toOver B integerBase hZ C.obj).obj W''
+  let T := (Space.SmallEtale.toOver B integerBase hZ C.1).obj W''
   let c : T ⟶ X.base := Yoneda.fullyFaithful.preimage ctot.hom
   have hc' : yoneda.map c = ctot.hom := Yoneda.fullyFaithful.map_preimage ctot.hom
   have hc : schemeSpaceMap c = ctot := ObjectProperty.hom_ext _ hc'
@@ -363,8 +356,7 @@ theorem exists_etale_isSplitEpi_of_genus_ne_zero {X : CurveFamily B hZ}
       (BigFppfOver.toScheme B integerBase hZ).map c t = s ∧
       ∃ π : (Space.derivedModulePushforward B integerBase hZ (X.baseChange c).toBase).obj
           (structureSheafShifted (X.baseChange c).total).obj ⟶
-        (Space.derivedStructureSheaf B integerBase hZ (schemeSpace T).obj
-            (schemeSpace T).property).obj,
+        (Space.derivedStructureSheaf B integerBase hZ (schemeSpace T).1 (schemeSpace T).2).obj,
         IsSplitEpi π := by
   have h := X.bijective_algebraMap_fibre_of_hasUniversallyBijectiveGlobalFunctions hX.2
   have hvan := fun p j hj =>

@@ -63,7 +63,7 @@ attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
   CochainComplex.symmetricCategory
 
-variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
+variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -201,8 +201,8 @@ end Complexes
 
 section Models
 
-variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y)
+variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
 
 /-- An equation `x = l ≫ r⁻¹` read as `x ≫ r = l`, with `r = a ≫ d ≫ q⁻¹`. -/
 private lemma comp_eq_of_eq_trans_symm {𝒞 : Type*} [Category 𝒞] {A B E G H : 𝒞}

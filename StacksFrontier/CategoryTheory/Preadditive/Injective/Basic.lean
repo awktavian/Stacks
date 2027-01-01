@@ -136,7 +136,7 @@ def HasFunctorialInjectiveEmbeddings : Prop :=
   ∃ J : 𝒜 ⥤ Arrow 𝒜, IsFunctorialInjectiveEmbeddings₁ 𝒜 J ∧ IsFunctorialInjectiveEmbeddings₂ 𝒜 J ∧
     IsFunctorialInjectiveEmbeddings₃ 𝒜 J
 
-omit [Abelian 𝒜] in
+set_option linter.unusedSectionVars false in
 /-- If `𝒜` has functorial injective embeddings in the sense of Stacks Tag 0139,
 then `𝒜` has enough injectives in the standard (non-functorial) Mathlib sense. -/
 theorem enoughInjectives_of_hasFunctorialInjectiveEmbeddings

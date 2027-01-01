@@ -2,7 +2,6 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.AtlasMorphismDescent
 public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeMorphismSheaf
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Gluing morphisms of algebraic spaces over a scheme along a covering of the scheme

@@ -66,28 +66,28 @@ the rational points of `W`: a function on `W'(k)` sums to the sum over `y ∈ W(
 the rational points of the fibre `W'_y`, read in `W'` through the first projection. -/
 theorem sum_rationalPoints_rationalFibre {M : Type*} [AddCommMonoid M]
     [Fintype (rationalPoints W.hom)] [Fintype (rationalPoints W'.hom)]
-    [∀ y : rationalPoints W.hom, Fintype (rationalPoints (rationalFibre π y.val).hom)]
+    [∀ y : rationalPoints W.hom, Fintype (rationalPoints (rationalFibre π y.1).hom)]
     (φ : (Spec (.of k) ⟶ W'.left) → M) :
-    ∑ y : rationalPoints W.hom, ∑ x : rationalPoints (rationalFibre π y.val).hom,
-        φ (x.val ≫ pullback.fst π.left y.val) =
-      ∑ x : rationalPoints W'.hom, φ x.val := by
+    ∑ y : rationalPoints W.hom, ∑ x : rationalPoints (rationalFibre π y.1).hom,
+        φ (x.1 ≫ pullback.fst π.left y.1) =
+      ∑ x : rationalPoints W'.hom, φ x.1 := by
   let r : rationalPoints W'.hom → rationalPoints W.hom := fun x =>
-    ⟨x.val ≫ π.left, by rw [Category.assoc, Over.w π]; exact x.property⟩
-  rw [← Finset.sum_fiberwise Finset.univ r (fun x => φ x.val)]
+    ⟨x.1 ≫ π.left, by rw [Category.assoc, Over.w π]; exact x.2⟩
+  rw [← Finset.sum_fiberwise Finset.univ r (fun x => φ x.1)]
   refine Fintype.sum_congr _ _ fun y => ?_
-  have hs (a : rationalPoints (rationalFibre π y.val).hom) :
-      a.val ≫ pullback.snd π.left y.val = 𝟙 _ := a.property
-  have key (a : rationalPoints (rationalFibre π y.val).hom) :
-      a.val ≫ pullback.fst π.left y.val ≫ π.left = y.val := by
+  have hs (a : rationalPoints (rationalFibre π y.1).hom) :
+      a.1 ≫ pullback.snd π.left y.1 = 𝟙 _ := a.2
+  have key (a : rationalPoints (rationalFibre π y.1).hom) :
+      a.1 ≫ pullback.fst π.left y.1 ≫ π.left = y.1 := by
     rw [pullback.condition, ← Category.assoc, hs a, Category.id_comp]
   refine Finset.sum_bij'
-    (fun a _ => ⟨a.val ≫ pullback.fst π.left y.val, by
-      rw [Category.assoc, ← Over.w π, reassoc_of% key a]; exact y.property⟩)
-    (fun b hb => ⟨pullback.lift b.val (𝟙 _) (by
+    (fun a _ => ⟨a.1 ≫ pullback.fst π.left y.1, by
+      rw [Category.assoc, ← Over.w π, reassoc_of% key a]; exact y.2⟩)
+    (fun b hb => ⟨pullback.lift b.1 (𝟙 _) (by
       rw [Category.id_comp]
       exact congrArg Subtype.val (Finset.mem_filter.1 hb).2), pullback.lift_snd _ _ _⟩)
     (fun a _ => Finset.mem_filter.2 ⟨Finset.mem_univ _, Subtype.ext (by
-      change (a.val ≫ pullback.fst π.left y.val) ≫ π.left = y.val
+      show (a.1 ≫ pullback.fst π.left y.1) ≫ π.left = y.1
       rw [Category.assoc]
       exact key a)⟩)
     (fun b _ => Finset.mem_univ _)
@@ -119,9 +119,9 @@ theorem cohomologicalTraceFormula_of_isProper_of_rationalFibre [QuasiCompact W.h
     (hbase : CohomologicalTraceFormula Λ kbar p q hcard W
       ((etaleModuleDirectImage.{u, 0} Λ π.left).mapCochainComplexPlus.obj T) hD)
     (hfib : ∀ y : rationalPoints W.hom, CohomologicalTraceFormula Λ kbar p q hcard
-      (rationalFibre π y.val)
-      ((etaleModuleInverseImage.{u, 0} Λ (pullback.fst π.left y.val)).mapCochainComplexPlus.obj C)
-      (isPerfect_stalk_inverseImage Λ (pullback.fst π.left y.val) C hC)) :
+      (rationalFibre π y.1)
+      ((etaleModuleInverseImage.{u, 0} Λ (pullback.fst π.left y.1)).mapCochainComplexPlus.obj C)
+      (isPerfect_stalk_inverseImage Λ (pullback.fst π.left y.1) C hC)) :
     CohomologicalTraceFormula Λ kbar p q hcard W' C hC := by
   have : ∀ n, Injective (T.obj.X n) := hT
   obtain ⟨hpB, htB⟩ := hbase
@@ -134,36 +134,34 @@ theorem cohomologicalTraceFormula_of_isProper_of_rationalFibre [QuasiCompact W.h
     p q hcard π T hpB
   have := finite_rationalPoints W.hom
   have : Fintype (rationalPoints W.hom) := Fintype.ofFinite _
-  have : ∀ y : rationalPoints W.hom, Fintype (rationalPoints (rationalFibre π y.val).hom) :=
+  have : ∀ y : rationalPoints W.hom, Fintype (rationalPoints (rationalFibre π y.1).hom) :=
     fun y =>
-      have : LocallyOfFiniteType (rationalFibre π y.val).hom :=
-        set_option backward.isDefEq.respectTransparency.types false in
-        MorphismProperty.pullback_snd (P := @LocallyOfFiniteType) π.left y.val
-          (IsProper.toLocallyOfFiniteType (f := π.left))
-      have : QuasiCompact (rationalFibre π y.val).hom :=
-        inferInstanceAs (QuasiCompact (pullback.snd π.left y.val))
-      have := finite_rationalPoints (rationalFibre π y.val).hom
+      have : LocallyOfFiniteType (rationalFibre π y.1).hom :=
+        inferInstanceAs (LocallyOfFiniteType (pullback.snd π.left y.1))
+      have : QuasiCompact (rationalFibre π y.1).hom :=
+        inferInstanceAs (QuasiCompact (pullback.snd π.left y.1))
+      have := finite_rationalPoints (rationalFibre π y.1).hom
       Fintype.ofFinite _
   have hy (y : rationalPoints W.hom) :
-      perfectDerivedTrace.{0, u + 1} Λ ⟨_, hD (rationalGeometricPoint kbar y.val)⟩
-          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard y.val
+      perfectDerivedTrace.{0, u + 1} Λ ⟨_, hD (rationalGeometricPoint kbar y.1)⟩
+          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard y.1
             ((etaleModuleDirectImage.{u, 0} Λ π.left).mapCochainComplexPlus.obj T))) =
-        ∑ x : rationalPoints (rationalFibre π y.val).hom,
+        ∑ x : rationalPoints (rationalFibre π y.1).hom,
           perfectDerivedTrace.{0, u + 1} Λ
-            ⟨_, hC (rationalGeometricPoint kbar (x.val ≫ pullback.fst π.left y.val))⟩
+            ⟨_, hC (rationalGeometricPoint kbar (x.1 ≫ pullback.fst π.left y.1))⟩
             (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard
-              (x.val ≫ pullback.fst π.left y.val) C)) := by
+              (x.1 ≫ pullback.fst π.left y.1) C)) := by
     have := etaleModules_enoughInjectives.{u, 0} Λ W'.left
     obtain ⟨hF, hSF⟩ := perfectDerivedTrace_rationalPointStalkFrobenius_directImage_eq_fibre π
-      y.val Λ kbar p q hcard T hD
+      y.1 Λ kbar p q hcard T hD
     obtain ⟨hpy, hty⟩ := hfib y
     obtain ⟨_, htr⟩ := perfectDerivedTrace_frobeniusRestrictionCohomologyEndo_map_eq_of_rightAcyclic
-      Λ kbar p q hcard (Y := rationalFibre π y.val)
-      (F := etaleModuleInverseImage.{u, 0} Λ (pullback.fst π.left y.val)) ψ hψ
+      Λ kbar p q hcard (Y := rationalFibre π y.1)
+      (F := etaleModuleInverseImage.{u, 0} Λ (pullback.fst π.left y.1)) ψ hψ
       (fun n => Functor.rightAcyclic_of_exact _ _) (fun n => Functor.rightAcyclic_of_exact _ _) hF
     refine hSF.trans (htr.symm.trans (hty.trans (Fintype.sum_congr _ _ fun x => ?_)))
-    exact perfectDerivedTrace_rationalPointStalkFrobenius_inverseImage Λ (pullback.fst π.left y.val)
-      kbar x.val _ rfl p q hcard C _ _
+    exact perfectDerivedTrace_rationalPointStalkFrobenius_inverseImage Λ (pullback.fst π.left y.1)
+      kbar x.1 _ rfl p q hcard C _ _
   exact htC.trans (hL.symm.trans (htB.trans ((Fintype.sum_congr _ _ hy).trans
     (sum_rationalPoints_rationalFibre π (fun x => perfectDerivedTrace.{0, u + 1} Λ
       ⟨_, hC (rationalGeometricPoint kbar x)⟩

@@ -69,14 +69,14 @@ namespace Stacks.AlgebraicGeometry.ProjSerreCorrespondence
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type u} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮] [IsNoetherianRing S] {d : ℕ}
 
 /-! ### Clause (4) of Tag 0B5Q at the quasi-inverse's spelling of the truncation -/
 
-omit [IsNoetherianRing S] in
 /-- **The two spellings of `⨁_{n ≥ k} Γ(X, ℱ(n))` are the same submodule** of the twisted global
 sections: the one clause (4) of Tag 0B5Q is stated at, cut out by the vanishing of the summands
 below `k`, and the one the quasi-inverse functor is built from, cut out by the vanishing of the

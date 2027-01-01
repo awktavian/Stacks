@@ -138,7 +138,7 @@ variable {X Y : Scheme.{u}}
 of the ambient global sections. -/
 public theorem ι_appTop_comp_topIso_hom (V : X.Opens) :
     V.ι.appTop ≫ V.topIso.hom = X.presheaf.map (homOfLE (le_top (a := V))).op := by
-  change X.presheaf.map (homOfLE (x := V.ι ''ᵁ ⊤) le_top).op ≫
+  show X.presheaf.map (homOfLE (x := V.ι ''ᵁ ⊤) le_top).op ≫
       X.presheaf.map (eqToHom V.ι_image_top.symm).op = _
   rw [← Functor.map_comp]
   congr 1
@@ -152,12 +152,12 @@ public theorem appTop_subschemeι_ofIdealTop_eq_zero (I : Ideal Γ(X, ⊤)) {a :
       (((Scheme.IdealSheafData.ofIdealTop I).subschemeCover.f V ≫
         (Scheme.IdealSheafData.ofIdealTop I).subschemeι).appTop).hom a = 0 := by
     intro V
-    have h3 : (V.val.topIso.hom).hom ((V.val.ι.appTop).hom a) =
-        (X.presheaf.map (homOfLE (le_top (a := V.val))).op).hom a := by
+    have h3 : (V.1.topIso.hom).hom ((V.1.ι.appTop).hom a) =
+        (X.presheaf.map (homOfLE (le_top (a := V.1))).op).hom a := by
       rw [← CommRingCat.comp_apply, ι_appTop_comp_topIso_hom]
     rw [Scheme.IdealSheafData.subschemeCover_map_subschemeι, Scheme.Hom.comp_appTop]
-    change (((Scheme.IdealSheafData.ofIdealTop I).glueDataObjι V).appTop).hom
-      ((V.val.ι.appTop).hom a) = 0
+    show (((Scheme.IdealSheafData.ofIdealTop I).glueDataObjι V).appTop).hom
+      ((V.1.ι.appTop).hom a) = 0
     rw [← RingHom.mem_ker, Scheme.IdealSheafData.ker_glueDataObjι_appTop,
       Ideal.mem_comap, h3, Scheme.IdealSheafData.ofIdealTop_ideal]
     exact Ideal.mem_map_of_mem _ ha
@@ -177,7 +177,7 @@ public theorem ofIdealTop_le_ker {W : Scheme.{u}} (φ : W ⟶ X) (I : Ideal Γ(X
   rw [Scheme.IdealSheafData.ofIdealTop_ideal, Ideal.map_le_iff_le_comap]
   intro a ha
   rw [Ideal.mem_comap, RingHom.mem_ker]
-  have hnat := φ.naturality (U := U.val) (U' := ⊤) (homOfLE (le_top (a := U.val))).op
+  have hnat := φ.naturality (U := U.1) (U' := ⊤) (homOfLE (le_top (a := U.1))).op
   have h1 := congrArg (fun ψ : Γ(X, ⊤) ⟶ _ => (CommRingCat.Hom.hom ψ) a) hnat
   simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply] at h1
   refine h1.trans ?_
@@ -278,9 +278,9 @@ public theorem isPullback_equationsClosedSubscheme :
       (equationsClosedSubschemeBaseChange g f) g (equationsClosedSubschemeι f) := by
   refine isPullback_of_isClosedImmersion _ _ _ _
     (equationsClosedSubschemeBaseChange_comp g f).symm ?_
-  change (Scheme.IdealSheafData.ofIdealTop (equationsIdeal f)).subschemeι.ker.comap g = _
+  show (Scheme.IdealSheafData.ofIdealTop (equationsIdeal f)).subschemeι.ker.comap g = _
   rw [Scheme.IdealSheafData.ker_subschemeι]
-  change _ = (Scheme.IdealSheafData.ofIdealTop
+  show _ = (Scheme.IdealSheafData.ofIdealTop
     (equationsIdeal (fun j => g.appTop (f j)))).subschemeι.ker
   rw [Scheme.IdealSheafData.ker_subschemeι]
   exact comap_equationsIdealSheaf g f
@@ -298,11 +298,11 @@ public def equationsClosedSubschemePullbackIso :
 public theorem range_equationsClosedSubschemeι_pullback :
     Set.range (equationsClosedSubschemeι (fun j => g.appTop (f j))) =
       g ⁻¹' Set.range (equationsClosedSubschemeι f) := by
-  change Set.range (Scheme.IdealSheafData.ofIdealTop
+  show Set.range (Scheme.IdealSheafData.ofIdealTop
     (equationsIdeal (fun j => g.appTop (f j)))).subschemeι = _
   rw [← comap_equationsIdealSheaf g f, Scheme.IdealSheafData.range_subschemeι,
     Scheme.IdealSheafData.support_comap]
-  change _ = g ⁻¹' Set.range (Scheme.IdealSheafData.ofIdealTop (equationsIdeal f)).subschemeι
+  show _ = g ⁻¹' Set.range (Scheme.IdealSheafData.ofIdealTop (equationsIdeal f)).subschemeι
   rw [Scheme.IdealSheafData.range_subschemeι]
   rfl
 

@@ -27,15 +27,14 @@ exact functors of `E` commuting with direct sums, `𝒪_Y[0]` is a compact gener
 * `AlgebraicGeometry.Space.isIso_derivedPushforwardStructureTensorMap_of_isAffineSpace`
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.DerivedPushforward (derivedPushforward)
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -58,19 +57,18 @@ def structureDerivedShiftIso (Y : AlgebraicSpaces B S hS) (n : ℤ) :
 /-- An affine morphism of algebraic spaces is quasi-compact. -/
 theorem isQuasiCompact_of_isAffineHom_hom (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom) :
     IsQuasiCompact B S hS f.hom :=
-  isQuasiCompact_of_isAffineHom' B S hS f.hom X.property Y.property hf
+  isQuasiCompact_of_isAffineHom' B S hS f.hom X.2 Y.2 hf
 
 /-- An affine morphism of algebraic spaces is quasi-separated. -/
 theorem isQuasiSeparated_of_isAffineHom_hom (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom) :
     IsQuasiSeparated B S hS f.hom :=
-  isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isAffineHom B S hS f.hom X.property
-      Y.property hf)
+  isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isAffineHom B S hS f.hom X.2 Y.2 hf)
 
 /-- **Stacks 08IJ over an affine target.** For an affine morphism `f : X ⟶ Y` of algebraic
 spaces with `Y` affine and `E` in `D_QCoh(𝒪_Y)`, the canonical map
 `E ⊗^L Rf_*𝒪_X ⟶ Rf_*Lf^*E` is an isomorphism. -/
 theorem isIso_derivedPushforwardStructureTensorMap_of_isAffineSpace (f : X ⟶ Y)
-    (hf : IsAffineHom B S hS f.hom) (hY : IsAffineSpace B S hS Y.obj)
+    (hf : IsAffineHom B S hS f.hom) (hY : IsAffineSpace B S hS Y.1)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hE : QcohDerived B S hS Y E) :
     IsIso (derivedPushforwardStructureTensorMap f E) := by
@@ -88,9 +86,9 @@ theorem isIso_derivedPushforwardStructureTensorMap_of_isAffineSpace (f : X ⟶ Y
   have hfqs := isQuasiSeparated_of_isAffineHom_hom f hf
   have hcl : ∀ I : Type u, P.IsClosedUnderColimitsOfShape (Discrete I) :=
     isClosedUnderColimitsOfShape_qcohDerived B S hS Y
-  have : HasCoproducts.{u} P.FullSubcategory := ⟨fun I => by
+  have : HasCoproducts.{u} P.FullSubcategory := fun I => by
     have := hcl I
-    infer_instance⟩
+    infer_instance
   have : LocallySmall.{u} P.FullSubcategory := inferInstance
   let TY := smallEtaleDerivedTensorProduct B S hS Y
   let M : DY := R.obj (structureDerived X)
@@ -128,21 +126,19 @@ theorem isIso_derivedPushforwardStructureTensorMap_of_isAffineSpace (f : X ⟶ Y
         quasicoherentDerivedPushforward B S hS f hfqc hfqs ⋙ P.ι) := inferInstance
     exact @preservesColimitsOfShape_of_natIso _ _ _ _ (Discrete I) _ _ _ e h4
   obtain ⟨hc, hg⟩ :=
-    isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent (X := Y.obj) (hX :=
-        Y.property) hY
+    isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent (X := Y.1) (hX := Y.2) hY
   exact
     StacksDraft.CompactDevissage.isIso_app_of_isCompactlyGenerated_of_forall_shift_of_locallySmall
-      τ (fun _ : PUnit.{u + 1} => unitQuasicoherent Y.property) (fun _ => hc)
+      τ (fun _ : PUnit.{u + 1} => unitQuasicoherent Y.2) (fun _ => hc)
       (fun Z hZ => hg Z (by
-        have : ObjectProperty.ofObj (fun _ : PUnit.{u + 1} => unitQuasicoherent Y.property) =
-            ObjectProperty.singleton (unitQuasicoherent Y.property) := by
+        have : ObjectProperty.ofObj (fun _ : PUnit.{u + 1} => unitQuasicoherent Y.2) =
+            ObjectProperty.singleton (unitQuasicoherent Y.2) := by
           ext Z
           rw [ObjectProperty.ofObj_iff, ObjectProperty.singleton_iff]
           exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨PUnit.unit, h⟩⟩
         rwa [← this]))
       (fun _ n => by
-        change IsIso (derivedPushforwardStructureTensorMap f
-            (P.ι.obj ((unitQuasicoherent Y.property)⟦n⟧)))
+        change IsIso (derivedPushforwardStructureTensorMap f (P.ι.obj ((unitQuasicoherent Y.2)⟦n⟧)))
         exact isIso_derivedPushforwardStructureTensorMap_of_iso f (-n)
           ((P.ι.commShiftIso n).app _ ≪≫ structureDerivedShiftIso Y n))
       ⟨E, hE⟩

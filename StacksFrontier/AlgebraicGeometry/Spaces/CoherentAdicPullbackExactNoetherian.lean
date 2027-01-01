@@ -57,13 +57,12 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' : AlgebraicSpaces B S hS} (f : X' ⟶ X)
     (𝓘 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
     (𝓘' : (SheafOfModules.unit
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.obj X'.property).O))).Submodule)
+        (smallEtaleRingedSite B S hS X'.1 X'.2).O))).Submodule)
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZ X.obj) (hN' : IsNoetherian B S hS hZ X'.obj)
+    (hN : IsNoetherian B S hS hZ X.1) (hN' : IsNoetherian B S hS hZ X'.1)
     (hIcart : IsCartesianOnAffineCharts 𝓘.toSheafOfModules)
     (hIcart' : IsCartesianOnAffineCharts 𝓘'.toSheafOfModules)
     (hw : IdealPowerMultipleCompatible B S hS (modulePullback B S hS f) 𝓘 𝓘')
@@ -79,8 +78,8 @@ coherence witness supplied by `AlgebraicGeometry.Space.isCoherent_modulePullback
 Stacks 089P is the instance `𝓘' = f⁻¹𝓘 · 𝒪_{X'}`,
 `AlgebraicGeometry.Space.coherentAdicInverseImage_exact`. -/
 theorem coherentAdicPullback_exact (hf : IsFlat B S hS f.hom) :
-    exactFunctor (CoherentAdicSystems B S hS X.obj X.property 𝓘)
-        (CoherentAdicSystems B S hS X'.obj X'.property 𝓘')
+    exactFunctor (CoherentAdicSystems B S hS X.1 X.2 𝓘)
+        (CoherentAdicSystems B S hS X'.1 X'.2 𝓘')
       (coherentAdicPullback B S hS f 𝓘 𝓘' hw
         (isCoherent_modulePullback_of_hasEtaleLocalProperty B S hS f hN'.2.2)) :=
   coherentAdicPullback_exact_of_preservesCoherence B S hS f 𝓘 𝓘' hZ hN hN' hIcart hIcart' hw

@@ -166,7 +166,7 @@ intersection, and there is at most one morphism to an open. -/
 public noncomputable def isLimitMapOpensBelowInfPullbackCone {U V W : S.Opens} (f : U ⟶ W)
     (g : V ⟶ W) : IsLimit ((opensBelowToOver hS).mapCone (opensInfPullbackCone f g)) := by
   refine (PullbackCone.isLimitMapConeEquiv (opensInfPullbackCone f g)
-    (opensBelowToOver hS)).invFun ?_
+    (opensBelowToOver hS)).2 ?_
   refine PullbackCone.IsLimit.mk _ (fun s => opensBelowHomOfRangeLe hS (U ⊓ V) ?_)
     (fun _ => Subsingleton.elim _ _) (fun _ => Subsingleton.elim _ _)
     (fun _ _ _ _ => Subsingleton.elim _ _)
@@ -218,12 +218,12 @@ public noncomputable def opensBelowHypercover {U : S.Opens} (R : Sieve U) :
     PreZeroHypercover.{u + 1} ((opensBelowObj (κ := cutoff τ B) hS U).left) where
   I₀ := ULift.{u + 1} (Σ V : S.Opens, { h : V ⟶ U // R.arrows h })
   X i := (opensBelowObj (κ := cutoff τ B) hS i.down.1).left
-  f i := ((opensBelowToOver (κ := cutoff τ B) hS).map i.down.2.val).left
+  f i := ((opensBelowToOver (κ := cutoff τ B) hS).map i.down.2.1).left
 
 @[simp]
 public theorem opensBelowHypercover_f_hom {U : S.Opens} (R : Sieve U)
     (i : (opensBelowHypercover τ B S hS R).I₀) :
-    ((opensBelowHypercover τ B S hS R).f i).hom = S.homOfLE (leOfHom i.down.2.val) := rfl
+    ((opensBelowHypercover τ B S hS R).f i).hom = S.homOfLE (leOfHom i.down.2.1) := rfl
 
 /-- **A covering sieve of the small Zariski site of `S` cuts out a `τ`-covering family of
 schemes**: its members are open immersions, hence covering morphisms of each of the five
@@ -237,15 +237,15 @@ public theorem opensBelowHypercover_mem_precoverage {U : S.Opens} (R : Sieve U)
   rw [PreZeroHypercover.presieve₀_map, PreZeroHypercover.presieve₀, Presieve.map_ofArrows,
     Scheme.ofArrows_mem_precoverage_iff]
   refine ⟨fun x => ?_, fun i => ?_⟩
-  · obtain ⟨V, g, hg, hV⟩ := hR x.val x.property
-    refine ⟨⟨⟨V, g, hg⟩⟩, ⟨⟨x.val, hV⟩, ?_⟩⟩
-    change (schemeBelowInclusion (cutoff τ B)).map
+  · obtain ⟨V, g, hg, hV⟩ := hR x.1 x.2
+    refine ⟨⟨⟨V, g, hg⟩⟩, ⟨⟨x.1, hV⟩, ?_⟩⟩
+    show (schemeBelowInclusion (cutoff τ B)).map
       (((opensBelowToOver (κ := cutoff τ B) hS).map g).left) _ = x
     rw [ObjectProperty.ι_map]
-    change S.homOfLE (leOfHom g) _ = x
-    exact (Scheme.homOfLE_apply' (leOfHom g) x.val hV).trans (Subtype.ext rfl)
+    show S.homOfLE (leOfHom g) _ = x
+    exact (Scheme.homOfLE_apply' (leOfHom g) x.1 hV).trans (Subtype.ext rfl)
   · exact isOpenImmersion_le_coveringMorphismProperty τ _
-      (inferInstanceAs (IsOpenImmersion (S.homOfLE (leOfHom i.down.2.val))))
+      (inferInstanceAs (IsOpenImmersion (S.homOfLE (leOfHom i.down.2.1))))
 
 /-- **The small Zariski site of `S` is cover preserving into a localized big `τ`-site**, for
 each of the five `τ`.  An open covering of an open of `S` is a `τ`-covering family of schemes,
@@ -264,9 +264,9 @@ public theorem coverPreserving_opensBelowToOver :
   refine (Sieve.generate_le_iff _ _).2 ?_
   rintro Y g ⟨i⟩
   refine (Sieve.overEquiv_iff _ _).2 ?_
-  refine ⟨i.down.1, i.down.2.val, Over.homMk (𝟙 _) ?_, i.down.2.property, ?_⟩
+  refine ⟨i.down.1, i.down.2.1, Over.homMk (𝟙 _) ?_, i.down.2.2, ?_⟩
   · exact (Category.id_comp _).trans
-      (ObjectProperty.hom_ext _ (S.homOfLE_ι (leOfHom i.down.2.val)).symm)
+      (ObjectProperty.hom_ext _ (S.homOfLE_ι (leOfHom i.down.2.1)).symm)
   · exact Over.OverMorphism.ext (Category.id_comp _).symm
 
 /-- **The small Zariski site of `S` is continuous in a localized big `τ`-site**, for each of the

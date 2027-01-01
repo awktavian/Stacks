@@ -85,8 +85,7 @@ theorem finite_setOf_isMaximal_integralClosure (R K L : Type u) [CommRing R] [Is
   have : Module.Finite R (integralClosure R L) := IsIntegralClosure.finite R K L _
   refine (Algebra.QuasiFinite.finite_primesOver (IsLocalRing.maximalIdeal R)).subset
     fun m (hm : m.IsMaximal) => ⟨hm.isPrime, ⟨?_⟩⟩
-  exact (IsLocalRing.eq_maximalIdeal
-    (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) m)).symm
+  exact (IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal m)).symm
 
 /-- The localization of the integral closure `A` of a discrete valuation ring `R` in a finite
 separable extension `L` of its fraction field at a maximal ideal `𝔪` is a discrete valuation ring
@@ -116,7 +115,7 @@ theorem exists_isDiscreteValuationRing_isLocalization_atPrime (R K L : Type u) [
       A
   have hunit : ∀ y : m.primeCompl, IsUnit (algebraMap (integralClosure R L) L y) := fun y =>
     isUnit_iff_ne_zero.mpr fun h0 =>
-      y.property (by
+      y.2 (by
         rw [(IsFractionRing.injective (integralClosure R L) L).eq_iff.mp
           (h0.trans (map_zero _).symm)]
         exact m.zero_mem)

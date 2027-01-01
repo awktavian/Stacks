@@ -185,7 +185,7 @@ public theorem isCardinalGenerated_coprod {κ : Cardinal.{u}} (hκ : Cardinal.al
   obtain ⟨τ, hτ⟩ := hN
   refine isCardinalGenerated_of_coversTop _ κ
     (Subtype.val : { V : C // ∃ g : ((M ⨿ N).over V).GeneratingSections,
-      Cardinal.mk g.I ≤ κ } → C) ?_ (fun i ↦ i.property)
+      Cardinal.mk g.I ≤ κ } → C) ?_ (fun i ↦ i.2)
   intro Y
   refine J.superset_covering ?_ (J.intersection_covering (σ.coversTop Y) (τ.coversTop Y))
   rintro V g ⟨hg₁, hg₂⟩
@@ -281,32 +281,31 @@ public theorem isFiltered_cardinalGeneratedQuasicoherentSubobject (F : X.Modules
   have hone : (1 : Cardinal.{u}) ≤ κ := Cardinal.one_le_aleph0.trans hκ
   refine { cocone_objs := ?_, cocone_maps := ?_, nonempty := ?_ }
   · intro A B
-    let : (A.obj : X.Modules).IsQuasicoherent := A.property.1
-    let : (B.obj : X.Modules).IsQuasicoherent := B.property.1
+    let : (A.1 : X.Modules).IsQuasicoherent := A.2.1
+    let : (B.1 : X.Modules).IsQuasicoherent := B.2.1
     let : Preadditive X.Modules := inferInstance
     let : HasBinaryProducts X.Modules := inferInstance
     let : HasBinaryBiproducts X.Modules := HasBinaryBiproducts.of_hasBinaryProducts
-    let : HasBinaryProduct (A.obj : X.Modules) (B.obj : X.Modules) := inferInstance
-    let : HasBinaryBiproduct (A.obj : X.Modules) (B.obj : X.Modules) :=
+    let : HasBinaryProduct (A.1 : X.Modules) (B.1 : X.Modules) := inferInstance
+    let : HasBinaryBiproduct (A.1 : X.Modules) (B.1 : X.Modules) :=
       HasBinaryBiproduct.of_hasBinaryProduct _ _
-    have hsumqc : ((A.obj : X.Modules) ⊞ (B.obj : X.Modules)).IsQuasicoherent :=
-      directSum_isQuasicoherent X.ringCatSheaf (A.obj : X.Modules) (B.obj : X.Modules)
-    let : ((A.obj : X.Modules) ⊞ (B.obj : X.Modules)).IsQuasicoherent := hsumqc
-    let S : X.Modules := (A.obj : X.Modules) ⊞ (B.obj : X.Modules)
+    have hsumqc : ((A.1 : X.Modules) ⊞ (B.1 : X.Modules)).IsQuasicoherent :=
+      directSum_isQuasicoherent X.ringCatSheaf (A.1 : X.Modules) (B.1 : X.Modules)
+    let : ((A.1 : X.Modules) ⊞ (B.1 : X.Modules)).IsQuasicoherent := hsumqc
+    let S : X.Modules := (A.1 : X.Modules) ⊞ (B.1 : X.Modules)
     have hsumgen : IsCardinalGenerated.{u, u, u} S κ :=
-      isCardinalGenerated_biprod X (A.obj : X.Modules) (B.obj : X.Modules) hκ A.property.2
-          B.property.2
-    let f : S ⟶ F := biprod.desc A.obj.arrow B.obj.arrow
+      isCardinalGenerated_biprod X (A.1 : X.Modules) (B.1 : X.Modules) hκ A.2.2 B.2.2
+    let f : S ⟶ F := biprod.desc A.1.arrow B.1.arrow
     let I : Subobject F := imageSubobject f
     have hI : P I := property_imageSubobject f hsumgen
-    have hA : A.obj ≤ I := by
+    have hA : A.1 ≤ I := by
       apply Subobject.le_of_comm (biprod.inl ≫ factorThruImageSubobject f)
-      change (biprod.inl ≫ factorThruImageSubobject f) ≫ I.arrow = A.obj.arrow
+      show (biprod.inl ≫ factorThruImageSubobject f) ≫ I.arrow = A.1.arrow
       rw [Category.assoc, imageSubobject_arrow_comp]
       simp [f]
-    have hB : B.obj ≤ I := by
+    have hB : B.1 ≤ I := by
       apply Subobject.le_of_comm (biprod.inr ≫ factorThruImageSubobject f)
-      change (biprod.inr ≫ factorThruImageSubobject f) ≫ I.arrow = B.obj.arrow
+      show (biprod.inr ≫ factorThruImageSubobject f) ≫ I.arrow = B.1.arrow
       rw [Category.assoc, imageSubobject_arrow_comp]
       simp [f]
     exact ⟨⟨I, hI⟩, P.homMk (homOfLE hA), P.homMk (homOfLE hB), trivial⟩

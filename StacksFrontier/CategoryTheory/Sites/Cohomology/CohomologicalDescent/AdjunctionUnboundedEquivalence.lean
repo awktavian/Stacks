@@ -100,20 +100,20 @@ theorem isLE_rightAdjoint_singleFunctor_obj_of_iso_adjunctionUnboundedEquivalenc
 
 variable (B : Set C)
   (basisCover : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
-  (degreeBound : ∀ V : C, V ∈ B → ℤ)
-  (coverings : ∀ V : C, V ∈ B → Stacks.Cohomology.CofinalCoveringSystem J V)
-  (vanishing : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{w} V),
-    𝒰 ∈ (coverings V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
+  (degreeBound : ∀ V : C, B V → ℤ)
+  (coverings : ∀ V : C, B V → Stacks.Cohomology.CofinalCoveringSystem J V)
+  (vanishing : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{w} V),
+    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} O, A F →
         IsZero (Stacks.Cohomology.moduleCohomology O (𝒰.X i) p F))
   (B' : Set C')
   (basisCover' : ∀ U : C', ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B')
-  (degreeBound' : ∀ V : C', V ∈ B' → ℤ)
-  (coverings' : ∀ V : C', V ∈ B' → Stacks.Cohomology.CofinalCoveringSystem J' V)
-  (vanishing' : ∀ (V : C') (hV : V ∈ B') (𝒰 : PreZeroHypercover.{w} V),
-    𝒰 ∈ (coverings' V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ J' U ∧ ∀ i, B' (𝒰.X i))
+  (degreeBound' : ∀ V : C', B' V → ℤ)
+  (coverings' : ∀ V : C', B' V → Stacks.Cohomology.CofinalCoveringSystem J' V)
+  (vanishing' : ∀ (V : C') (hV : B' V) (𝒰 : PreZeroHypercover.{w} V),
+    (coverings' V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} O', A' F →
         IsZero (Stacks.Cohomology.moduleCohomology O' (𝒰.X i) p F))
 
@@ -200,9 +200,7 @@ theorem isIso_counit_app_of_derivedCategoryB_of_iso_adjunctionUnboundedEquivalen
       ((DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K))
 
 include hA hEquiv in
-omit [HasSheafify J AddCommGrpCat] [J.WEqualsLocallyBijective AddCommGrpCat]
-  [HasSheafify J' AddCommGrpCat] [J'.WEqualsLocallyBijective AddCommGrpCat]
-  [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F] [L.CommShift ℤ]
+omit [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F] [L.CommShift ℤ]
   [L.IsTriangulated] [EnoughInjectives (SheafOfModules.{w} O)]
   [EnoughInjectives (SheafOfModules.{w} O')] [A.IsWeakSerreClass] [A'.IsWeakSerreClass] in
 /-- **`F` reflects isomorphisms between objects of `𝒜'`**, because it induces an equivalence
@@ -316,7 +314,7 @@ noncomputable def equivalenceUnboundedAdjunctionUnboundedEquivalence :
 
 end Core
 
-variable {X Y : RingedSite.{w, w, w}}
+variable {X Y : RingedTopos.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasSheafify X.J AddCommGrpCat.{w}]
@@ -336,6 +334,7 @@ variable [PreservesFiniteLimits f.pullbackTopos] [PreservesFiniteColimits f.pull
   [(pullbackOnHomotopy f).HasLeftDerivedFunctor
     (HomotopyCategory.quasiIso (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
       (ComplexShape.up ℤ))]
+  (hmos : f.u.IsMorphismOfSites Y.J X.J)
 
 /-! ### Derived pullback is degreewise pullback, naturally -/
 
@@ -350,26 +349,26 @@ variable (hEquiv : (A.lift (A'.ι ⋙ f.pullbackTopos) (fun N ↦ hA N.obj N.pro
 
 variable (B : Set X.C)
   (basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, 𝒰.X i ∈ B)
-  (degreeBound : ∀ V : X.C, V ∈ B → ℤ)
-  (coverings : ∀ V : X.C, V ∈ B → Stacks.Cohomology.CofinalCoveringSystem X.J V)
-  (vanishing : ∀ (V : X.C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{w} V),
-    𝒰 ∈ (coverings V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, B (𝒰.X i))
+  (degreeBound : ∀ V : X.C, B V → ℤ)
+  (coverings : ∀ V : X.C, B V → Stacks.Cohomology.CofinalCoveringSystem X.J V)
+  (vanishing : ∀ (V : X.C) (hV : B V) (𝒰 : PreZeroHypercover.{w} V),
+    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O), A F →
         IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
           (𝒰.X i) p F))
   (B' : Set Y.C)
   (basisCover' : ∀ U : Y.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, 𝒰.X i ∈ B')
-  (degreeBound' : ∀ V : Y.C, V ∈ B' → ℤ)
-  (coverings' : ∀ V : Y.C, V ∈ B' → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
-  (vanishing' : ∀ (V : Y.C) (hV : V ∈ B') (𝒰 : PreZeroHypercover.{w} V),
-    𝒰 ∈ (coverings' V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, B' (𝒰.X i))
+  (degreeBound' : ∀ V : Y.C, B' V → ℤ)
+  (coverings' : ∀ V : Y.C, B' V → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
+  (vanishing' : ∀ (V : Y.C) (hV : B' V) (𝒰 : PreZeroHypercover.{w} V),
+    (coverings' V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O), A' F →
         IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
           (𝒰.X i) p F))
 
-include hA basisCover vanishing basisCover' vanishing' in
+include hmos hA basisCover vanishing basisCover' vanishing' in
 /-- `Rf_*` carries `D_𝒜(𝒪)` into `D_{𝒜'}(𝒪')`. This is Tag 0D6U, part (a), with `N = 0`: the
 higher direct images of an object of `𝒜` lie in `𝒜'` because its pushforward is bounded below
 with cohomology in `𝒜'`, and they vanish above degree `0` because that pushforward lives in

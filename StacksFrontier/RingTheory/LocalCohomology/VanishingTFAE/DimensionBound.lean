@@ -233,7 +233,7 @@ theorem localCohomologyModule_isZero_of_supportDim_lt_of_quotient_bound
   have hi0 : 0 < i := by
     by_contra hi0
     refine hzero ((Module.supportDim_eq_bot_iff_subsingleton A M).mp ?_)
-    apply WithBot.lt_zero_iff_eq_bot.mp
+    apply (WithBot.lt_zero_iff_eq_bot _).mp
     simpa [Int.toNat_of_nonpos (by omega : i ≤ 0)] using hi
   let J := Module.annihilator A M
   let B := A ⧸ J
@@ -248,7 +248,7 @@ theorem localCohomologyModule_isZero_of_supportDim_lt_of_quotient_bound
       (hbound.trans_lt hj)) MB i (by omega)
   have hRestr : IsZero ((ModuleCat.restrictScalars f).obj
       (localCohomologyModule B (I.map f) (hI.map f) MB i)) := by
-    rw [ModuleCat.isZero_iff_subsingleton] at hMB ⊢; assumption
+    rwa [ModuleCat.isZero_iff_subsingleton] at hMB ⊢
   let eLin : ((ModuleCat.restrictScalars f).obj MB) ≃ₗ[A] M :=
     { toFun := id
       invFun := id

@@ -41,21 +41,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **`I_x̄ 𝒪_{Y,ȳ} ⊆ I_ȳ`.** The image under `𝒪_{X,x̄} ⟶ 𝒪_{Y,ȳ}` of the stalk of the ideal of a
 closed subspace `Z ⊆ X` lies in the stalk of the ideal of `f^{-1}Z`. -/
 theorem map_closedSubspaceStalkIdeal_le {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.obj) (y : GeometricPoint B S hS Y.obj) :
+    (Z : ClosedSubspaces B S hS X.1) (y : GeometricPoint B S hS Y.1) :
     (closedSubspaceStalkIdeal B S hS X Z (geometricPointMap f.hom y)).map
-        (etaleLocalRingMap Y.property f.hom y) ≤
+        (etaleLocalRingMap Y.2 f.hom y) ≤
       closedSubspaceStalkIdeal B S hS Y (preimageSubspace B S hS f Z) y := by
   rw [closedSubspaceStalkIdeal, Ideal.map_span, Ideal.span_le]
   rintro _ ⟨_, ⟨N, a, ha, rfl⟩, rfl⟩
-  obtain ⟨N₀⟩ := nonempty_smallEtaleNeighborhood Y.property y
+  obtain ⟨N₀⟩ := nonempty_smallEtaleNeighborhood Y.2 y
   obtain ⟨U, -, g, hcomm, hpt⟩ := exists_smallEtaleNeighborhood_lift f.hom N₀ N
-  change etaleLocalRingMap Y.property f.hom y (etaleLocalRingGerm B S hS X.obj _ (op N) a) ∈ _
-  rw [etaleLocalRingMap_germ Y.property f.hom U N g hcomm hpt a]
+  show etaleLocalRingMap Y.2 f.hom y (etaleLocalRingGerm B S hS X.1 _ (op N) a) ∈ _
+  rw [etaleLocalRingMap_germ Y.2 f.hom U N g hcomm hpt a]
   refine Ideal.subset_span ⟨U, _, ?_, rfl⟩
   have hsq : subspaceInclusion B S hS Y (preimageSubspace B S hS f Z) ≫ f =
       preimageProjection B S hS f Z ≫ subspaceInclusion B S hS X Z := by
     ext1
-    exact (Subfunctor.fromPreimage_ι Z.val f.hom).symm
+    exact (Subfunctor.fromPreimage_ι Z.1 f.hom).symm
   exact mem_definingIdealAt_chartDiagramPullback B S hS (preimageSubspace B S hS f Z) Z f
     (preimageProjection B S hS f Z) hsq ⟨U.chart, N.chart, g, hcomm⟩ a ha
 

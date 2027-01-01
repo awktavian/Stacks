@@ -43,7 +43,7 @@ pullback of `0 ⟶ 𝒦' ⟶ ℱ' ⟶ ℱ'/𝒦' ⟶ 0` stays exact, `ℱ'/𝒦'
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedSite RingedToposHom)
+open AlgebraicGeometry (RingedTopos RingedToposHom)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 
@@ -59,8 +59,8 @@ theorem mk_factors_iff_exists {𝒞 : Type*} [Category 𝒞] {A B Z : 𝒞} (h :
 
 section QuotientLift
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -260,7 +260,7 @@ theorem isExtensionKernel_of_isQuotientLift {K' : Subobject F'}
         ← Category.assoc (quotientLiftIdealAction i hi F' K),
         quotientLiftIdealAction_comp_idealProductToQuotientLiftPreimage, hact, comp_zero]
     exact ⟨_, (KernelFork.IsLimit.lift' (Abelian.monoIsKernelOfCokernel _
-      (cokernelIsCokernel h)) _ h0).property⟩
+      (cokernelIsCokernel h)) _ h0).2⟩
 
 variable [HasExt.{e} (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))]
 
@@ -306,8 +306,8 @@ theorem quotientLiftObstruction_eq_zero_iff
         ((SheafOfModules.restrictScalars
           ((sheafCompose X'.J (forget₂ CommRingCat.{w} RingCat.{w})).map
             f'.fSharpInverseImage)).mapIso ?_) hfl
-      refine (cokernelEpiComp _ (Subobject.underlyingIso
-        ((kernelSubobject d).arrow ≫ quotientLiftPreimageι i F' K)).hom).symm ≪≫
+      refine (cokernelEpiComp (Subobject.underlyingIso
+        ((kernelSubobject d).arrow ≫ quotientLiftPreimageι i F' K)).hom _).symm ≪≫
         eqToIso (congrArg (fun x => cokernel x)
           (Subobject.underlyingIso_hom_comp_eq_mk
             ((kernelSubobject d).arrow ≫ quotientLiftPreimageι i F' K)))
@@ -347,8 +347,8 @@ end QuotientLift
 
 section FinitePresentation
 
-variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
-  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
+variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
+  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

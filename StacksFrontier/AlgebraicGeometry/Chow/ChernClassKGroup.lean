@@ -117,8 +117,8 @@ composite with the two cap operations — the step that turns a convolution of c
 Cauchy product of classes. The first two are available: the Chern classes as
 `Stacks.Chow.chernClass`, relative to the cap products of Stacks 0B7G, and the composite of two
 classes as `Stacks.Chow.bivariantComposite`. The degreewise product assembled from the composite,
-the laws it obeys and the cap-compatibility step are not, so the product form is not deduced here
-and the relation is assumed in the form the construction consumes.
+the laws it obeys and the cap-compatibility step are not, so the product form is not deduced here and
+the relation is assumed in the form the construction consumes.
 
 ### The degrees carry their own proofs
 
@@ -425,30 +425,28 @@ abbrev UnitalSeries (R : ChowCohomologySeriesRing C G sX) : Type (u + 1) :=
 /-- The unital series form a commutative group under the Cauchy product, with the formal inverse
 as inverse. -/
 instance unitalSeriesCommGroup : CommGroup (UnitalSeries R) where
-  mul a b := ⟨chowSeriesMul R.gradedMul a.val b.val, by
+  mul a b := ⟨chowSeriesMul R.gradedMul a.1 b.1, by
     rw [chowSeriesMul, Finset.Nat.antidiagonal_zero, Finset.sum_singleton,
-      chowSeriesTerm_of_add R.gradedMul a.val b.val (show 0 + 0 = 0 from rfl), a.property,
-          b.property]
+      chowSeriesTerm_of_add R.gradedMul a.1 b.1 (show 0 + 0 = 0 from rfl), a.2, b.2]
     exact R.gradedMul_one_apply_zero 0 (R.one 0)⟩
   one := ⟨R.one, rfl⟩
-  inv a := ⟨R.formalInverse a.val, R.formalInverse_zero a.val⟩
-  mul_assoc a b c := Subtype.ext (R.mul_assoc a.val b.val c.val)
-  one_mul a := Subtype.ext (R.one_mul a.val)
-  mul_one a := Subtype.ext ((R.mul_comm _ _).trans (R.one_mul a.val))
-  inv_mul_cancel a :=
-      Subtype.ext ((R.mul_comm _ _).trans (R.chowSeriesMul_formalInverse a.val a.property))
-  mul_comm a b := Subtype.ext (R.mul_comm a.val b.val)
+  inv a := ⟨R.formalInverse a.1, R.formalInverse_zero a.1⟩
+  mul_assoc a b c := Subtype.ext (R.mul_assoc a.1 b.1 c.1)
+  one_mul a := Subtype.ext (R.one_mul a.1)
+  mul_one a := Subtype.ext ((R.mul_comm _ _).trans (R.one_mul a.1))
+  inv_mul_cancel a := Subtype.ext ((R.mul_comm _ _).trans (R.chowSeriesMul_formalInverse a.1 a.2))
+  mul_comm a b := Subtype.ext (R.mul_comm a.1 b.1)
 
 /-- The underlying series of a product of unital series is their Cauchy product. -/
 @[simp] theorem UnitalSeries.val_mul (a b : UnitalSeries R) :
-    (a * b).val = chowSeriesMul R.gradedMul a.val b.val := rfl
+    (a * b).1 = chowSeriesMul R.gradedMul a.1 b.1 := rfl
 
 /-- The underlying series of the unit is the unit series `R.one`. -/
-@[simp] theorem UnitalSeries.val_one : (1 : UnitalSeries R).val = R.one := rfl
+@[simp] theorem UnitalSeries.val_one : (1 : UnitalSeries R).1 = R.one := rfl
 
 /-- The underlying series of an inverse is the formal inverse of the underlying series. -/
 @[simp] theorem UnitalSeries.val_inv (a : UnitalSeries R) :
-    (a⁻¹).val = R.formalInverse a.val := rfl
+    (a⁻¹).1 = R.formalInverse a.1 := rfl
 
 end ChowCohomologySeriesRing
 
@@ -666,7 +664,7 @@ It is well defined by the Whitney sum formula of Stacks 02UI. -/
   inverts, the group of such series, and the map c with the three properties below"]
 def chernClassKGroup (D : TotalChernClassSeries C G sX R) :
     AlgebraicGeometry.VectorBundleKZero X → chowCohomologySeries C G sX :=
-  fun α => (Additive.toMul (chernClassKGroupHom D α) : UnitalSeries R).val
+  fun α => (Additive.toMul (chernClassKGroupHom D α) : UnitalSeries R).1
 
 /-- The Chern class map sends the generator `[ℰ]` to the total Chern class `c(ℰ)`. -/
 theorem chernClassKGroup_classOf (D : TotalChernClassSeries C G sX R) (E : X.Modules) :

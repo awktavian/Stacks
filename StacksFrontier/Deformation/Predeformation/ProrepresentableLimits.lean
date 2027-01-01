@@ -59,7 +59,7 @@ private noncomputable def finiteDiagramExponent {J : Type*} [Category J] [Fintyp
 private lemma finiteDiagramExponent_le {J : Type*} [Category J] [Fintype J]
     (K : J ⥤ ArtinianLocalAlgCat.{u, v, w} Λ k) (j : J) :
     Nat.find (exists_pow_maximalIdeal_eq_bot (K.obj j)) ≤ finiteDiagramExponent K := by
-  change Nat.find (exists_pow_maximalIdeal_eq_bot (K.obj j)) ≤
+  show Nat.find (exists_pow_maximalIdeal_eq_bot (K.obj j)) ≤
     ∑ i : J, Nat.find (exists_pow_maximalIdeal_eq_bot (K.obj i))
   simpa using (Finset.single_le_sum
     (fun i _ ↦ Nat.zero_le (Nat.find (exists_pow_maximalIdeal_eq_bot (K.obj i))))
@@ -89,7 +89,7 @@ public lemma exists_factorThroughAdicTruncation
   let : IsLocalRing (R ⧸ AdicTruncation.ideal R n) :=
     inferInstanceAs (IsLocalRing (AdicTruncation.obj R n))
   have hker : AdicTruncation.ideal R n ≤ RingHom.ker α.hom.toRingHom := by
-    change AdicTruncation.ideal R n ≤
+    show AdicTruncation.ideal R n ≤
       (⊥ : Ideal (artinianToComplete.obj A)).comap α.hom.toRingHom
     rw [← Ideal.map_le_iff_le_comap, Ideal.map_pow]
     exact (Ideal.pow_right_mono (map_maximalIdeal_le α.hom.toRingHom) _).trans_eq hn
@@ -102,7 +102,7 @@ public lemma exists_factorThroughAdicTruncation
   refine ⟨{ hom := f, isLocal := hf, residue_comm := ?_ }, ?_⟩
   · intro x
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-    change A.residueEquiv (residue A (α.hom r)) =
+    show A.residueEquiv (residue A (α.hom r)) =
       AdicTruncation.residueEquiv R n (residue _ (Ideal.Quotient.mk _ r))
     rw [AdicTruncation.residueEquiv_residue_mk]
     exact α.residue_comm r
@@ -151,7 +151,7 @@ theorem restrictedCoyoneda_preservesFiniteLimits
       apply hc.hom_ext
       intro j
       apply adicTruncation_hom_ext
-      have hj := congrArg (fun s : (K ⋙ F).sections => s.val j) hxy
+      have hj := congrArg (fun s : (K ⋙ F).sections => s.1 j) hxy
       have hj' : (F.map (c.π.app j) x).hom = (F.map (c.π.app j) y).hom :=
         congrArg (fun z => z.hom) hj
       change ((artinianToComplete.map (c.π.app j)).hom.comp x.hom) =
@@ -163,7 +163,7 @@ theorem restrictedCoyoneda_preservesFiniteLimits
     rwa [ha, hb] at hfinal
   have hb : Function.Bijective (Types.sectionOfCone cF) := by
     refine ⟨secTo_injective, fun s => ?_⟩
-    let α (j : J) : F.obj (K.obj j) := s.val j
+    let α (j : J) : F.obj (K.obj j) := s.1 j
     let a (j : J) : Q ⟶ K.obj j :=
       Classical.choose
         (exists_factorThroughAdicTruncation (α j) (finiteDiagramExponent_kills K j))
@@ -177,7 +177,7 @@ theorem restrictedCoyoneda_preservesFiniteLimits
         naturality := by
           intro i j f
           apply adicTruncation_hom_ext
-          have hs := s.property f
+          have hs := s.2 f
           change F.map (K.map f) (α i) = α j at hs
           have hs' := congrArg (fun z => z.hom) hs
           change (K.map f).hom.comp (α i).hom = (α j).hom at hs'
@@ -187,7 +187,7 @@ theorem restrictedCoyoneda_preservesFiniteLimits
     }
     let x : cF.pt := F.map (hc.lift d) q
     refine ⟨x, Subtype.ext (funext fun j => ?_)⟩
-    change q ≫ artinianToComplete.map (hc.lift d ≫ c.π.app j) = s.val j
+    show q ≫ artinianToComplete.map (hc.lift d ≫ c.π.app j) = s.1 j
     rw [hc.fac d j]
     exact factorMap (K.obj j) (α j) (a j) (ha j)
   exact (Types.isLimit_iff_bijective_sectionOfCone cF).2 hb

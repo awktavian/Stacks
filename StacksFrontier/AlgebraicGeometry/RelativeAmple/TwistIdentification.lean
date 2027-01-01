@@ -88,54 +88,22 @@ def mulIso (i j : ℤ) :
     Stacks.SheafOfModules.TensorPower.coherentMulIso X.presheaf
       (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) L i j
 
-open Stacks.SheafOfModules.Tensor in
-/-- The unit of the sealed `sheafificationForgetAdjunction` followed by the inverse of
-`sheafificationIso` is Mathlib's sheafification unit, read in the plain forgetful functor through
-`forgetCompRestrictScalarsIdIso`. -/
-private theorem sheafificationForgetAdjunction_unit_comp_sheafificationIso_inv {C : Type*}
-    [Category C] {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{u})
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
-    (P : PresheafOfModules.{u} (ringSheaf R).obj) :
-    (sheafificationForgetAdjunction R).unit.app P ≫
-        (SheafOfModules.forget _).map ((sheafificationIso R).inv.app P) =
-      (PresheafOfModules.sheafificationAdjunction (𝟙 (ringSheaf R).obj)).unit.app P ≫
-        (forgetCompRestrictScalarsIdIso R).hom.app _ := by
-  rw [sheafificationForgetAdjunction_unit_app, ← unit_comp_sheafificationIso_hom_app,
-    Category.assoc, Category.assoc, ← NatTrans.naturality, ← Functor.map_comp_assoc,
-    Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, Category.id_comp]
-
-/-- `Stacks.SectionTensorFormula.tensorSheafIsoTensorObj` sends the section
-`Stacks.SheafOfModules.tensorSectionsAt` of a pure tensor, the unit of the sealed sheafification,
-to its product `Stacks.SectionTensorFormula.tensorSection`. -/
-private theorem tensorSheafIsoTensorObj_hom_tensorSectionsAt (F G : X.Modules) {W : X.Opens}
-    (s : Γ(F, W)) (t : Γ(G, W)) :
-    (Stacks.SectionTensorFormula.tensorSheafIsoTensorObj X.presheaf
-        (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) F G).hom.val.app (op W)
-        (Stacks.SheafOfModules.tensorSectionsAt X.presheaf
-          (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) (op W) F G s t) =
-      Stacks.SectionTensorFormula.tensorSection F G s t := by
-  rw [Stacks.SectionTensorFormula.tensorSection_eq]
-  exact congrArg (fun z => (Stacks.SectionTensorFormula.sheafifyIsoTensorObj X.presheaf
-    (Stacks.SectionTensorFormula.schemeSheafCondition X) F G).hom.val.app (op W) z)
-    (PresheafOfModules.hom_congr_apply'
-      (sheafificationForgetAdjunction_unit_comp_sheafificationIso_inv
-        ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
-          (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X)⟩
-        (PresheafOfModules.tensorObj F.val G.val)) (op W) (s ⊗ₜ t))
-
 /-- The product of two local sections of the tensor powers is their tensor product, read through
 `mulIso`. -/
 theorem localMul_eq_mulIso {i j : ℤ} {W : X.Opens} (s : Γ(tensorPowerModule X L i, W))
     (t : Γ(tensorPowerModule X L j, W)) :
     Stacks.TensorPowerDivision.localMul L s t =
       (mulIso L i j).hom.app W (Stacks.SectionTensorFormula.tensorSection _ _ s t) := by
-  rw [← tensorSheafIsoTensorObj_hom_tensorSectionsAt]
+  have e := Stacks.AlgebraicGeometry.ProjChartRatioPullbackLocalMul.hom_app_inv_app
+    (Stacks.SectionTensorFormula.tensorSheafIsoTensorObj X.presheaf
+      (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) (tensorPowerModule X L i)
+      (tensorPowerModule X L j)).symm W
+    (Stacks.SheafOfModules.tensorSectionsAt X.presheaf
+      (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) (op W)
+      (tensorPowerModule X L i) (tensorPowerModule X L j) s t)
   exact (congrArg (fun z => (Stacks.SheafOfModules.TensorPower.coherentMulIso X.presheaf
       (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) L i j).hom.val.app (op W) z)
-    (Stacks.AlgebraicGeometry.ProjChartRatioPullbackLocalMul.hom_app_inv_app
-      (Stacks.SectionTensorFormula.tensorSheafIsoTensorObj X.presheaf
-        (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) (tensorPowerModule X L i)
-        (tensorPowerModule X L j)).symm W _)).symm
+    e).symm
 
 /-- **A product of sections of tensor powers that does not vanish at a point has factors that do
 not vanish there**, [Stacks, Tag 01CY]: the product is the tensor product of the two sections read
@@ -195,15 +163,17 @@ open Stacks.NonvanishingOpen (nonvanishingOpen)
 open Stacks.TensorPowers (natTensorPow)
 open Stacks.AlgebraicGeometry.TwistRigidity (degreeSectionOn)
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {σ : Type u} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   {𝒜 : ℕ → σ} [GradedRing 𝒜]
 
 /-- A point of `D₊(p q)` does not contain `q`. -/
 theorem right_notMem_of_mem_basicOpen {p q : A} (w : AlgebraicGeometry.Proj.basicOpen 𝒜 (p * q)) :
-    q ∉ w.val.asHomogeneousIdeal := fun hq =>
-  w.property (w.val.asHomogeneousIdeal.toIdeal.mul_mem_left p hq)
+    q ∉ w.1.asHomogeneousIdeal := fun hq =>
+  w.2 (w.1.asHomogeneousIdeal.toIdeal.mul_mem_left p hq)
 
 /-- **The section `p / q` of `𝒪(1)` over `D₊(p q)`**, for `p` homogeneous of degree `k + 1` and
 `q` of degree `k`. -/
@@ -274,7 +244,7 @@ theorem localMul_pushTheta_quotientSection {k : ℕ} {p q : A} (hp : p ∈ 𝒜 
   refine Eq.trans ?_ (h3.symm.trans (pushTheta_degreeSectionOn ψ (k + 1) hp _))
   exact congrArg (fun z => Stacks.TensorPowerDivision.localMul L z
     ((pushTheta 𝒜 ψ 1).app (AlgebraicGeometry.Proj.basicOpen 𝒜 (p * q)) (quotientSection hp hq)))
-    (pushTheta_degreeSectionOn ψ k hq (AlgebraicGeometry.Proj.basicOpen 𝒜 (p * q))).symm
+    (pushTheta_degreeSectionOn ψ k hq _).symm
 
 /-- The restriction of a tensor power of `L` to `U(ψ)` is invertible. -/
 instance isInvertibleModule_laurentPiece (n : ℤ) :
@@ -303,7 +273,7 @@ theorem isIso_theta_one
     obtain ⟨k, p, q, hp, hq, hpt, hqt⟩ :=
       (Stacks.AlgebraicGeometry.ProjShared.mem_ratioLocus_iff 𝒜 1 _).mp (hR t)
     have htD : t ∈ ψ.glued ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p * q) := by
-      change p * q ∉ (ψ.glued.base t).asHomogeneousIdeal
+      show p * q ∉ (ψ.glued.base t).asHomogeneousIdeal
       exact fun hpq => ((ψ.glued.base t).isPrime.mem_or_mem hpq).elim hpt hqt
     refine ⟨ψ.glued ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p * q),
       Stacks.RingedSpace.pullbackUnit ψ.glued.toLRSHom.toShHom (twistM 𝒜 1)
@@ -415,15 +385,15 @@ theorem comap_glued_mem_ratioLocus {Y : Scheme.{u}} (M : Y.Modules)
         AlgebraicGeometry.Proj.basicOpen ℬ x := by
     intro n c hn hc
     refine ⟨φ'.gradedAddHom n ⟨_, Stacks.ExternalGrading.of_mem_summand n c⟩, (φ'.gradedAddHom n
-      ⟨_, Stacks.ExternalGrading.of_mem_summand n c⟩).property, ?_⟩
+      ⟨_, Stacks.ExternalGrading.of_mem_summand n c⟩).2, ?_⟩
     rw [(comap φ (canonicalSections M)).preimage_basicOpen_glued
-      (φ'.gradedAddHom n ⟨_, Stacks.ExternalGrading.of_mem_summand n c⟩).property hn]
+      (φ'.gradedAddHom n ⟨_, Stacks.ExternalGrading.of_mem_summand n c⟩).2 hn]
     have h1 : (comap φ (canonicalSections M)).toFun n
         (φ'.gradedAddHom n ⟨_, Stacks.ExternalGrading.of_mem_summand n c⟩) =
         (canonicalSections M).toFun n ⟨_, Stacks.ExternalGrading.of_mem_summand n c⟩ :=
       (Stacks.AlgebraicGeometry.ProjChartGradedRingFunctoriality.comap_toFun _ _ n _).trans
         (congrArg _ (Subtype.ext congr($h (DirectSum.of _ n c))))
-    change (comap φ (canonicalSections M)).coveringOpen.ι.base t ∈
+    show (comap φ (canonicalSections M)).coveringOpen.ι.base t ∈
       Stacks.NonvanishingOpen.nonvanishingOpen Y (Stacks.TensorPowers.natTensorPow M n) _
     rw [h1, Stacks.SectionRingGluedComparison.nonvanishingOpen_canonicalSections_of]
     exact hc
@@ -478,7 +448,7 @@ theorem isIso_theta_one_directImagePowerMap (hL : IsRelativelyAmple f L) :
       (Set.mem_univ (f.base ((directImagePowerMap f L).coveringOpen.ι.base z))) isOpen_univ
     have hz : z ∈ (directImagePowerMap f L).toBase ⁻¹ᵁ V := hzV
     refine ⟨⟨V, hV⟩, ((directImagePowerMap f L).pieceIso V hV).hom.base ⟨z, hz⟩, ?_⟩
-    change (((directImagePowerMap f L).pieceIso V hV).hom ≫
+    show (((directImagePowerMap f L).pieceIso V hV).hom ≫
       ((directImagePowerMap f L).pieceIso V hV).inv ≫
       ((directImagePowerMap f L).toBase ⁻¹ᵁ V).ι).base ⟨z, hz⟩ = z
     rw [Iso.hom_inv_id_assoc]
@@ -487,9 +457,9 @@ theorem isIso_theta_one_directImagePowerMap (hL : IsRelativelyAmple f L) :
       ((directImagePowerMap f L).affineDatumInclusion V)
       ((directImagePowerMap f L).affineDatumInclusion_ι V) 1
     have h0 : IsIso ((Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.theta
-        ((directImageAlgebra f L).grading V.val)
-          ((directImagePowerMap f L).affineDatum V.val)).app 1) :=
-      isIso_theta_one _ (affineDatum_glued_mem_ratioLocus f L hL V.property)
+        ((directImageAlgebra f L).grading V.1)
+          ((directImagePowerMap f L).affineDatum V.1)).app 1) :=
+      isIso_theta_one _ (affineDatum_glued_mem_ratioLocus f L hL V.2)
     have h3 : IsIso ((Scheme.Modules.pullback
         ((directImagePowerMap f L).affineDatumInclusion V)).map
         ((directImagePowerMap f L).theta.app 1)) :=

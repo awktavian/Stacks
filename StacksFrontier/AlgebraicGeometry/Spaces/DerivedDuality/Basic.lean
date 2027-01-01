@@ -51,14 +51,13 @@ model is declared.
 * [Stacks Project, Tag 07UA](https://stacks.math.columbia.edu/tag/07UA)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -70,7 +69,7 @@ to the small étale site, which has them. -/
 instance smallEtaleModelRingedSite_hasBinaryProducts :
     HasBinaryProducts (smallEtaleModelRingedSite B S hS F hF).C := by
   change HasBinaryProducts (SmallEtaleModel B S hS F)
-  have := (smallEtaleModelEquivalence B S hS F).isEquivalence_functor
+  haveI := (smallEtaleModelEquivalence B S hS F).isEquivalence_functor
   exact Adjunction.hasLimitsOfShape_of_equivalence (smallEtaleModelEquivalence B S hS F).functor
 
 /-- Sheaves of modules on the equi-universe model of the small étale ringed site of `F`. -/

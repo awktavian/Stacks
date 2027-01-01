@@ -82,12 +82,12 @@ variable (R : Type u) [CommRing R] (m n : ℕ) (i : Fin n)
 /-- The pivot and the ratios of the `i`-th chart, reindexed by the last `n` coordinates: the
 pivot becomes the `i`-th coordinate and the ratio `t_j` becomes the `j`-th. -/
 public def coordinateChartPivotEquiv : Unit ⊕ {j : Fin n // j ≠ i} ≃ Fin n where
-  toFun := Sum.elim (fun _ ↦ i) fun j ↦ j.val
+  toFun := Sum.elim (fun _ ↦ i) fun j ↦ j.1
   invFun j := if h : j = i then Sum.inl () else Sum.inr ⟨j, h⟩
   left_inv v := by
     obtain _ | j := v
     · simp
-    · simp [j.property]
+    · simp [j.2]
   right_inv j := by by_cases h : j = i <;> simp [h]
 
 /-- The reindexing of the variables of the `i`-th chart by the variables of the ambient affine
@@ -129,7 +129,7 @@ public theorem coordinateChartRename_X_pivot :
 
 /-- The reindexing carries the ratio `t_j` to the `j`-th of the last `n` coordinates. -/
 public theorem coordinateChartRename_X_ratio (j : {j : Fin n // j ≠ i}) :
-    coordinateChartRename R m n i (X (Sum.inr (Sum.inr j))) = X (Sum.inr j.val) :=
+    coordinateChartRename R m n i (X (Sum.inr (Sum.inr j))) = X (Sum.inr j.1) :=
   coordinateChartRename_X ..
 
 /-! ### The chart morphism on the ideal of the last coordinates -/
@@ -195,11 +195,11 @@ public theorem exists_coordinateChartEquiv_blowupChartHom :
     rw [algebraMap_coordinateChartAlgebra_C, hC r, coordinateChartRename_C,
       MvPolynomial.algHom_C, MvPolynomial.algebraMap_eq]
   | add p q hp hq =>
-    rw [(algebraMap _ _).map_add, e.map_add, (coordinateChartRename R m n i).map_add, hp, hq]
-    exact (map_add (blowupChartHom R (Fin m) (Fin n) i) p q).symm
+    simp only [map_add]
+    rw [hp, hq]
   | mul_X p v hp =>
-    rw [(algebraMap _ _).map_mul, e.map_mul, (coordinateChartRename R m n i).map_mul, hp, hX v]
-    exact (map_mul (blowupChartHom R (Fin m) (Fin n) i) p (X v)).symm
+    simp only [map_mul]
+    rw [hp, hX v]
 
 /-! ### The chart over the ring of global sections -/
 
@@ -235,7 +235,7 @@ public theorem blowupChartι_comp_blowUpToBase_coordinateIdeal :
           (coordinateIdealSection R m n i) ≫ blowUpToBase (coordinateIdeal R m n) =
       Spec.map (CommRingCat.ofHom
           (algebraMap Γ(Spec (.of (MvPolynomial (Fin m ⊕ Fin n) R)), ⊤)
-            (coordinateBlowupChartRing R m n i))) ≫ (topAffineOpen R m n).property.fromSpec :=
+            (coordinateBlowupChartRing R m n i))) ≫ (topAffineOpen R m n).2.fromSpec :=
   blowupChartι_comp_blowUpToBase _ _ _
 
 /-- The exceptional ideal of the `i`-th chart, transported along any isomorphism of the chart

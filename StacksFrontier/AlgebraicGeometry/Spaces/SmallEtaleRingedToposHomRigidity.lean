@@ -118,7 +118,7 @@ private theorem denseYonedaEquiv_symm_naturality {C : Type v} [Category.{u} C] {
     have hh := ConcreteCategory.congr_hom (e.inv_hom_id_app U)
       (show (P ⋙ uliftFunctor.{u + 1, u}).obj U from ULift.up x)
     exact congrArg (fun z : ULift.{u + 1, u} (P.obj U) ↦ z.down) hh
-  change q.hom.app (I.op.obj U) (((denseYonedaEquiv K I Z P e H).symm s).app U x) =
+  show q.hom.app (I.op.obj U) (((denseYonedaEquiv K I Z P e H).symm s).app U x) =
     ((denseYonedaEquiv K I Z P e H').symm (q.hom.app (op Z) s)).app U x
   rw [← hx]
   calc _ = q.hom.app (I.op.obj U) (H.obj.map k.op s) :=
@@ -136,8 +136,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A morphism from an étale scheme chart of `X` into the cartesian base change `X ×_Y V`, read
 as a section of `AlgebraicGeometry.Space.chartFiber`: it is the chartwise morphism of
 Stacks 03G4. -/
-noncomputable def chartFiberOfBaseChangeArrow (V : SmallEtale B S hS Y.obj)
-    (U : SmallEtale B S hS X.obj)
+noncomputable def chartFiberOfBaseChangeArrow (V : SmallEtale B S hS Y.1)
+    (U : SmallEtale B S hS X.1)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
     (chartFiber B S hS f V).toFunctor.obj (op U) :=
   ⟨chartBaseChangeMap B S hS f V (StructuredArrow.mk (Y := op U) h.op),
@@ -145,21 +145,21 @@ noncomputable def chartFiberOfBaseChangeArrow (V : SmallEtale B S hS Y.obj)
 
 /-- A section of `AlgebraicGeometry.Space.chartFiber`, read as a morphism into the cartesian
 base change `X ×_Y V`. -/
-noncomputable def baseChangeArrowOfChartFiber (V : SmallEtale B S hS Y.obj)
-    (U : SmallEtale B S hS X.obj) (g : (chartFiber B S hS f V).toFunctor.obj (op U)) :
+noncomputable def baseChangeArrowOfChartFiber (V : SmallEtale B S hS Y.1)
+    (U : SmallEtale B S hS X.1) (g : (chartFiber B S hS f V).toFunctor.obj (op U)) :
     (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V :=
-  baseChangeArrowOfChartDiagram B S hS f ⟨U, V, g.val, g.property⟩
+  baseChangeArrowOfChartDiagram B S hS f ⟨U, V, g.1, g.2⟩
 
 /-- The two constructions are mutually inverse. -/
-theorem chartFiberOfBaseChangeArrow_baseChangeArrow (V : SmallEtale B S hS Y.obj)
-    (U : SmallEtale B S hS X.obj) (g : (chartFiber B S hS f V).toFunctor.obj (op U)) :
+theorem chartFiberOfBaseChangeArrow_baseChangeArrow (V : SmallEtale B S hS Y.1)
+    (U : SmallEtale B S hS X.1) (g : (chartFiber B S hS f V).toFunctor.obj (op U)) :
     chartFiberOfBaseChangeArrow B S hS f V U
         (baseChangeArrowOfChartFiber B S hS f V U g) = g :=
-  Subtype.ext (chartDiagramOfBaseChangeArrow_baseChangeArrow_g B S hS f ⟨U, V, g.val, g.property⟩)
+  Subtype.ext (chartDiagramOfBaseChangeArrow_baseChangeArrow_g B S hS f ⟨U, V, g.1, g.2⟩)
 
 /-- The two constructions are mutually inverse. -/
-theorem baseChangeArrowOfChartFiber_chartFiberOfBaseChangeArrow (V : SmallEtale B S hS Y.obj)
-    (U : SmallEtale B S hS X.obj)
+theorem baseChangeArrowOfChartFiber_chartFiberOfBaseChangeArrow (V : SmallEtale B S hS Y.1)
+    (U : SmallEtale B S hS X.1)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
     baseChangeArrowOfChartFiber B S hS f V U
         (chartFiberOfBaseChangeArrow B S hS f V U h) = h :=
@@ -167,8 +167,8 @@ theorem baseChangeArrowOfChartFiber_chartFiberOfBaseChangeArrow (V : SmallEtale 
 
 /-- Reading a morphism into the cartesian base change as a section of
 `AlgebraicGeometry.Space.chartFiber` is natural in the chart of `X`. -/
-theorem chartFiberOfBaseChangeArrow_naturality (V : SmallEtale B S hS Y.obj)
-    {U U' : SmallEtale B S hS X.obj} (i : U' ⟶ U)
+theorem chartFiberOfBaseChangeArrow_naturality (V : SmallEtale B S hS Y.1)
+    {U U' : SmallEtale B S hS X.1} (i : U' ⟶ U)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
     chartFiberOfBaseChangeArrow B S hS f V U'
         ((comparisonFunctor B S hS X).map i ≫ h) =
@@ -182,13 +182,13 @@ theorem chartFiberOfBaseChangeArrow_naturality (V : SmallEtale B S hS Y.obj)
 `AlgebraicGeometry.Space.chartFiber` composes with the cartesian projection to the Yoneda
 morphism of that section.  This is the hypothesis of
 `AlgebraicGeometry.Space.IsChartCorrespondence`. -/
-theorem baseChangeArrowOfChartFiber_projection_heq (V : SmallEtale B S hS Y.obj)
-    (U : SmallEtale B S hS X.obj) (g : (chartFiber B S hS f V).toFunctor.obj (op U)) :
+theorem baseChangeArrowOfChartFiber_projection_heq (V : SmallEtale B S hS Y.1)
+    (U : SmallEtale B S hS X.1) (g : (chartFiber B S hS f V).toFunctor.obj (op U)) :
     HEq (((SpacesEtale.toSpaces B S hS X).map
         (baseChangeArrowOfChartFiber B S hS f V U g) ≫
       (spacesBaseChange B S hS f).projection.app
-        ((comparisonFunctor B S hS Y).obj V)).hom) (yoneda.map g.val) :=
-  heq_of_eq (yoneda_map_baseChangeArrowOfChartDiagram B S hS f ⟨U, V, g.val, g.property⟩)
+        ((comparisonFunctor B S hS Y).obj V)).hom) (yoneda.map g.1) :=
+  heq_of_eq (yoneda_map_baseChangeArrowOfChartDiagram B S hS f ⟨U, V, g.1, g.2⟩)
 
 /-! ### The sections of the direct image over a chart of the target -/
 
@@ -210,31 +210,31 @@ noncomputable def pushforwardComparison :
 maps of `AlgebraicGeometry.Space.chartFiber` into `F`: by Stacks 03G4 a section of the direct
 image is a compatible family of sections of `F` over the étale scheme charts of `X` above
 `X ×_Y V`, and those charts are the sections of `chartFiber`. -/
-noncomputable def sectionEquivChartFiberHom (V : SmallEtale B S hS Y.obj)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+noncomputable def sectionEquivChartFiberHom (V : SmallEtale B S hS Y.1)
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F).obj.obj (op V)) ≃
       ((chartFiber B S hS f V).toFunctor ⟶ F.obj) :=
-  have := Functor.IsDenseSubsite.isCoverDense (SmallEtale.topology B S hS X.obj)
+  have := Functor.IsDenseSubsite.isCoverDense (SmallEtale.topology B S hS X.1)
     (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)
-  have := Functor.IsDenseSubsite.isLocallyFull (SmallEtale.topology B S hS X.obj)
+  have := Functor.IsDenseSubsite.isLocallyFull (SmallEtale.topology B S hS X.1)
     (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)
-  ((((sheafToPresheaf (SmallEtale.topology B S hS Y.obj) (Type u)).mapIso
+  ((((sheafToPresheaf (SmallEtale.topology B S hS Y.1) (Type u)).mapIso
     ((pushforwardComparison B S hS f).app F)).app (op V)).toEquiv).trans
     ((denseYonedaEquiv (SpacesEtale.topology B S hS X)
       (comparisonFunctor B S hS X) _ (chartFiber B S hS f V).toFunctor
       (chartFiberLiftIso B S hS f V)
       ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj F)).symm.trans
       ((Iso.refl _).homCongr
-        ((sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type u)).mapIso
+        ((sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type u)).mapIso
           ((smallEtaleComparisonRestriction B S hS X).asEquivalence.counitIso.app F))))
 
 /-- The map attached to a section of the direct image, evaluated at the section of
 `AlgebraicGeometry.Space.chartFiber` coming from a morphism into the cartesian base change: it is
 restriction of the section along that morphism. -/
-private theorem sectionEquivChartFiberHom_apply (V : SmallEtale B S hS Y.obj)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+private theorem sectionEquivChartFiberHom_apply (V : SmallEtale B S hS Y.1)
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (s : (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F).obj.obj (op V)))
-    (U : SmallEtale B S hS X.obj)
+    (U : SmallEtale B S hS X.1)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
     ((sectionEquivChartFiberHom B S hS f V F) s).app (op U)
         (chartFiberOfBaseChangeArrow B S hS f V U h) =
@@ -242,9 +242,9 @@ private theorem sectionEquivChartFiberHom_apply (V : SmallEtale B S hS Y.obj)
         (op U)
         (((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj F).obj.map h.op
           (((pushforwardComparison B S hS f).hom.app F).hom.app (op V) s)) :=
-  have := Functor.IsDenseSubsite.isCoverDense (SmallEtale.topology B S hS X.obj)
+  have := Functor.IsDenseSubsite.isCoverDense (SmallEtale.topology B S hS X.1)
     (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)
-  have := Functor.IsDenseSubsite.isLocallyFull (SmallEtale.topology B S hS X.obj)
+  have := Functor.IsDenseSubsite.isLocallyFull (SmallEtale.topology B S hS X.1)
     (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)
   congrArg
     (fun z ↦ ((smallEtaleComparisonRestriction B S hS X).asEquivalence.counitIso.app F).hom.hom.app
@@ -253,10 +253,10 @@ private theorem sectionEquivChartFiberHom_apply (V : SmallEtale B S hS Y.obj)
 
 /-- Two maps out of `AlgebraicGeometry.Space.chartFiber` agree if they agree on the sections
 coming from morphisms into the cartesian base change. -/
-private theorem chartFiber_hom_ext (V : SmallEtale B S hS Y.obj)
-    {F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)}
+private theorem chartFiber_hom_ext (V : SmallEtale B S hS Y.1)
+    {F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)}
     {φ ψ : (chartFiber B S hS f V).toFunctor ⟶ F.obj}
-    (H : ∀ (U : SmallEtale B S hS X.obj) (g : (chartFiber B S hS f V).toFunctor.obj (op U)),
+    (H : ∀ (U : SmallEtale B S hS X.1) (g : (chartFiber B S hS f V).toFunctor.obj (op U)),
       φ.app (op U) (chartFiberOfBaseChangeArrow B S hS f V U
           (baseChangeArrowOfChartFiber B S hS f V U g)) =
         ψ.app (op U) (chartFiberOfBaseChangeArrow B S hS f V U
@@ -271,15 +271,15 @@ private theorem chartFiber_hom_ext (V : SmallEtale B S hS Y.obj)
   rwa [chartFiberOfBaseChangeArrow_baseChangeArrow] at this
 
 /-- The description of the sections of the direct image is natural in the sheaf. -/
-theorem sectionEquivChartFiberHom_naturality (V : SmallEtale B S hS Y.obj)
-    {F G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (q : F ⟶ G)
+theorem sectionEquivChartFiberHom_naturality (V : SmallEtale B S hS Y.1)
+    {F G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (q : F ⟶ G)
     (s : (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F).obj.obj (op V))) :
     sectionEquivChartFiberHom B S hS f V G
         (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map q).hom.app (op V) s) =
       sectionEquivChartFiberHom B S hS f V F s ≫ q.hom := by
   refine chartFiber_hom_ext B S hS f V fun U g ↦ ?_
   generalize baseChangeArrowOfChartFiber B S hS f V U g = h
-  change ((sectionEquivChartFiberHom B S hS f V G)
+  show ((sectionEquivChartFiberHom B S hS f V G)
       (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map q).hom.app
         (op V) s)).app (op U) (chartFiberOfBaseChangeArrow B S hS f V U h) =
     q.hom.app (op U) ((sectionEquivChartFiberHom B S hS f V F s).app (op U)
@@ -305,8 +305,8 @@ theorem sectionEquivChartFiberHom_naturality (V : SmallEtale B S hS Y.obj)
 /-- The section of the direct image of the structure sheaf given by the structure map goes, under
 the description of the sections, to the coordinate map of the corresponding regular function on
 `V`.  This is the chartwise formula for the structure map, Stacks 03G8. -/
-theorem sectionEquivChartFiberHom_fSharp (V : SmallEtale B S hS Y.obj)
-    (b : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)) :
+theorem sectionEquivChartFiberHom_fSharp (V : SmallEtale B S hS Y.1)
+    (b : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)) :
     sectionEquivChartFiberHom B S hS f V (structureSetSheaf B S hS X)
         ((AlgebraicGeometry.RingedToposHom.forgetFSharp
           (smallEtaleRingedToposHom B S hS f)).hom.app (op V) b) =
@@ -326,7 +326,7 @@ theorem sectionEquivChartFiberHom_fSharp (V : SmallEtale B S hS Y.obj)
     ((fMapEquivPushforwardHom_ringUniverse B S hS f (structureSetSheaf B S hS X)
       (structureSetSheaf B S hS Y)).symm
         (AlgebraicGeometry.RingedToposHom.forgetFSharp (smallEtaleRingedToposHom B S hS f)))
-    ⟨U, V, g.val, g.property⟩ (baseChangeArrowOfChartFiber B S hS f V U g)
+    ⟨U, V, g.1, g.2⟩ (baseChangeArrowOfChartFiber B S hS f V U g)
     (baseChangeArrowOfChartFiber_projection_heq B S hS f V U g) b
   have hξ : fMapEquivPushforwardHom_ringUniverse B S hS f (structureSetSheaf B S hS X)
       (structureSetSheaf B S hS Y)
@@ -347,10 +347,10 @@ theorem sectionEquivChartFiberHom_fSharp (V : SmallEtale B S hS Y.obj)
     (((fMapEquivPushforwardHom_ringUniverse B S hS f (structureSetSheaf B S hS X)
       (structureSetSheaf B S hS Y)).symm
         (AlgebraicGeometry.RingedToposHom.forgetFSharp
-          (smallEtaleRingedToposHom B S hS f))).app ⟨U, V, g.val, g.property⟩ b)
+          (smallEtaleRingedToposHom B S hS f))).app ⟨U, V, g.1, g.2⟩ b)
   refine (hh.trans hi).trans ?_
   rw [hg]
-  exact smallEtaleRingedToposHom_chart B S hS f ⟨U, V, g.val, g.property⟩ b
+  exact smallEtaleRingedToposHom_chart B S hS f ⟨U, V, g.1, g.2⟩ b
 
 /-! ### Rigidity -/
 
@@ -365,22 +365,22 @@ private theorem twoMorphism_app_eq_id_of_corepresentation
     (t : AlgebraicGeometry.RingedToposHom.TwoMorphism.{u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS f)
       (smallEtaleRingedToposHom B S hS f))
-    (V : SmallEtale B S hS Y.obj) (Q : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
-    (E : (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) →
+    (V : SmallEtale B S hS Y.1) (Q : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (E : (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) →
       (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj G).obj.obj (op V)) ≃
         (Q ⟶ G))
-    (hEnat : ∀ {G H : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (q : G ⟶ H)
+    (hEnat : ∀ {G H : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (q : G ⟶ H)
       (a : ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj G).obj.obj (op V)),
       E H (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map q).hom.app (op V) a) =
         E G a ≫ q)
-    (c : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤) →
+    (c : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤) →
       (Q ⟶ structureSetSheaf B S hS X))
-    (hcE : ∀ b : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤),
+    (hcE : ∀ b : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤),
       E (structureSetSheaf B S hS X)
       ((AlgebraicGeometry.RingedToposHom.forgetFSharp
         (smallEtaleRingedToposHom B S hS f)).hom.app (op V) b) = c b)
     (hjoint : ∀ g h : Q ⟶ Q, (∀ b, g ≫ c b = h ≫ c b) → g = h)
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (s : (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F).obj.obj (op V))) :
     (t.t.app F).hom.app (op V) s = s :=
   eq_self_of_corepresented
@@ -399,32 +399,17 @@ private theorem twoMorphism_app_eq_id_of_corepresentation
       (congr_app (congrArg (fun z ↦ z.hom) t.commutes) (op V)) b)
     hjoint F s
 
-/-- Products of sheaves of sets on the small étale site, supplied directly: instance search
-for them times out under Lean v4.35.0. -/
-private instance (priority := high) hasLimitsOfShape_discrete_smallEtaleSheaf' (J : Type u) :
-    HasLimitsOfShape (Discrete J) (Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :=
-  haveI : HasLimitsOfShape (Discrete J) (Type u) := Types.hasLimitsOfShape
-  haveI : HasLimitsOfShape (Discrete J) ((SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type u) :=
-    functorCategoryHasLimitsOfShape
-  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape
-    (sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type u))
-
-private instance (priority := high) hasLimit_discreteFunctor_smallEtaleSheaf' {J : Type u}
-    (F : J → Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
-    HasLimit (Discrete.functor F) :=
-  (hasLimitsOfShape_discrete_smallEtaleSheaf' B S hS J).has_limit _
-
 section Affine
 
-variable (V : SmallEtale B S hS Y.obj)
-  [IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)]
+variable (V : SmallEtale B S hS Y.1)
+  [IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)]
 
 /-- Over an affine étale scheme chart `V` of `Y`, the sections of the direct image of a sheaf on
 the small étale site of `X` are the maps into it out of the subsheaf generated by the image of
 the coordinate map: the maps out of `AlgebraicGeometry.Space.chartFiber` factor uniquely through
 that subsheaf because the coordinate map is a monomorphism. -/
 private noncomputable def sectionEquivSheafOfMono
-    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
+    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj G).obj.obj (op V)) ≃
       (sheafOfMono (chartCoordinateMap B S hS f V) ⟶ G) :=
   (sectionEquivChartFiberHom B S hS f V G).trans
@@ -434,7 +419,7 @@ private noncomputable def sectionEquivSheafOfMono
 `AlgebraicGeometry.Space.chartFiber` to the map of
 `AlgebraicGeometry.Space.sectionEquivChartFiberHom`. -/
 private theorem sheafOfMonoUnit_sectionEquivSheafOfMono
-    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (a : ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj G).obj.obj (op V)) :
     sheafOfMonoUnit (chartCoordinateMap B S hS f V) ≫
         (sectionEquivSheafOfMono B S hS f V G a).hom =
@@ -443,13 +428,13 @@ private theorem sheafOfMonoUnit_sectionEquivSheafOfMono
 
 /-- The corepresentation of the sections of the direct image is natural in the sheaf. -/
 private theorem sectionEquivSheafOfMono_naturality
-    {G H : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (q : G ⟶ H)
+    {G H : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (q : G ⟶ H)
     (a : ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj G).obj.obj (op V)) :
     sectionEquivSheafOfMono B S hS f V H
         (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map q).hom.app (op V) a) =
       sectionEquivSheafOfMono B S hS f V G a ≫ q := by
   refine sheafOfMono_hom_ext (chartCoordinateMap B S hS f V) _ _ ?_
-  change sheafOfMonoUnit (chartCoordinateMap B S hS f V) ≫
+  show sheafOfMonoUnit (chartCoordinateMap B S hS f V) ≫
       (sectionEquivSheafOfMono B S hS f V H _).hom =
     sheafOfMonoUnit (chartCoordinateMap B S hS f V) ≫
       (sectionEquivSheafOfMono B S hS f V G a).hom ≫ q.hom
@@ -461,13 +446,13 @@ private theorem sectionEquivSheafOfMono_naturality
 the structure map goes to the extension of the coordinate of the corresponding regular
 function. -/
 private theorem sectionEquivSheafOfMono_fSharp
-    (b : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)) :
+    (b : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)) :
     sectionEquivSheafOfMono B S hS f V (structureSetSheaf B S hS X)
         ((AlgebraicGeometry.RingedToposHom.forgetFSharp
           (smallEtaleRingedToposHom B S hS f)).hom.app (op V) b) =
       sheafOfMonoLift (chartCoordinateMap B S hS f V)
         (chartFiberCoordinate B S hS f V b) := by
-  change (sheafOfMonoHomEquiv (chartCoordinateMap B S hS f V) _).symm
+  show (sheafOfMonoHomEquiv (chartCoordinateMap B S hS f V) _).symm
     (sectionEquivChartFiberHom B S hS f V (structureSetSheaf B S hS X) _) = _
   rw [sectionEquivChartFiberHom_fSharp]
   rfl
@@ -478,7 +463,7 @@ private theorem twoMorphism_app_eq_id_on_affine
     (t : AlgebraicGeometry.RingedToposHom.TwoMorphism.{u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS f)
       (smallEtaleRingedToposHom B S hS f))
-    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (s : (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj F).obj.obj (op V))) :
     (t.t.app F).hom.app (op V) s = s := by
   refine twoMorphism_app_eq_id_of_corepresentation B S hS f t V
@@ -507,20 +492,20 @@ private theorem twoMorphism_natTrans_eq_id
       (smallEtaleRingedToposHom B S hS f)
       (smallEtaleRingedToposHom B S hS f)) :
     t.t = 𝟙 (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward := by
-  have hsub : (AffineEtale.inclusion B S hS Y.obj).IsDenseSubsite
-      (AffineEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS Y.obj) :=
-    (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.obj Y.property).2
-  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.obj)
-    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
-  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.obj)
-    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
+  have hsub : (AffineEtale.inclusion B S hS Y.1).IsDenseSubsite
+      (AffineEtale.topology B S hS Y.1) (SmallEtale.topology B S hS Y.1) :=
+    (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.1 Y.2).2
+  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
+  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
   apply NatTrans.ext
   funext F
-  apply ((AffineEtale.inclusion B S hS Y.obj).sheafPushforwardContinuous (Type u)
-    (AffineEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS Y.obj)).map_injective
+  apply ((AffineEtale.inclusion B S hS Y.1).sheafPushforwardContinuous (Type u)
+    (AffineEtale.topology B S hS Y.1) (SmallEtale.topology B S hS Y.1)).map_injective
   apply Sheaf.hom_ext
   ext U s
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.unop.obj.obj.left) := U.unop.property
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.unop.obj.1.left) := U.unop.property
   exact twoMorphism_app_eq_id_on_affine B S hS f U.unop.obj t F s
 
 /-- **Stacks 04KK.** A 2-endomorphism of the morphism of small étale ringed topoi induced by a

@@ -36,9 +36,6 @@ an equivalence too, quasi-inverse to `i_*`, so it induces bijections on `Ext¹`.
 * [Stacks Project, Tag 08MM](https://stacks.math.columbia.edu/tag/08MM)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.additive_smallEtaleRingedToposHom_pushforwardModules
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -47,6 +44,7 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
+attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe e u
@@ -105,13 +103,11 @@ theorem thickenedRetraction_eq :
   rfl
 
 /-- Reading modules over `i_*𝒪_{X_T}` on `X_T` is additive. -/
-theorem additive_thickenedRetraction : (thickenedRetraction (D := D) h r).Additive :=
+instance additive_thickenedRetraction : (thickenedRetraction (D := D) h r).Additive :=
   inferInstanceAs (structureRestrict (smallEtaleRingedToposHom B S hS
     (D.relativeSquareSituation.relativeMap h)) ⋙
       (smallEtaleRingedToposHom B S hS
         (D.relativeSquareSituation.relativeMap r)).pushforwardModules).Additive
-
-attribute [local instance] AlgebraicGeometry.Space.CoherentSituation.additive_thickenedRetraction
 
 /-- `i_*` followed by `thickenedRetraction` is the identity: it is `i_* ⋙ ρ_*` on modules, read
 through the identification of the two direct images of modules along `i`. -/

@@ -30,12 +30,6 @@ strictly perfect complex of `𝒪_T`-modules.
 * [Stacks Project, Tag 08FL](https://stacks.math.columbia.edu/tag/08FL)
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
-attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
-attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -107,6 +101,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] SmallEtale.preservesFiniteLimits_associatedModule
@@ -161,7 +157,7 @@ theorem exists_isPerfect_representedDerivedAssociatedModule_iso
   let adj' := adj.comp eqv.toAdjunction
   let φ := (NatTrans.mapHomologicalComplex adj'.counit (ComplexShape.up ℤ)).app K
   have (i : ℤ) : IsIso (φ.f i) := by
-    change IsIso (adj'.counit.app (K.X i))
+    show IsIso (adj'.counit.app (K.X i))
     have : IsIso (adj.counit.app (eqv.inverse.obj (K.X i))) := hcounit i
     have : IsIso (eqv.toAdjunction.counit.app (K.X i)) := (eqv.counitIso.app (K.X i)).isIso_hom
     rw [show adj'.counit.app (K.X i) = _ from

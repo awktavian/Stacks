@@ -102,7 +102,7 @@ lemma subsetPresheafedSpaceMap_comp_ofSubset {X Y : Scheme.{u}} (g : X ⟶ Y) (E
     subsetPresheafedSpaceMap g E E' h ≫ ofSubset Y.toLocallyRingedSpace E =
       ofSubset X.toLocallyRingedSpace E' ≫ g.toLRSHom.toHom := by
   refine PresheafedSpace.ext _ _ rfl ?_
-  change (subsetPresheafedSpaceMap g E E' h ≫ ofSubset Y.toLocallyRingedSpace E).c ≫
+  show (subsetPresheafedSpaceMap g E E' h ≫ ofSubset Y.toLocallyRingedSpace E).c ≫
       Functor.whiskerRight (𝟙 _) _ = _
   rw [Functor.whiskerRight_id']
   exact (Category.comp_id _).trans (congrArg (fun z : Y.toSheafedSpace.sheaf ⟶ _ => z.hom)
@@ -116,7 +116,7 @@ lemma stalkMap_subsetPresheafedSpaceMap {X Y : Scheme.{u}} (g : X ⟶ Y) (E : Se
     (E' : Set X) (h : E' ⊆ g.base ⁻¹' E) (x : E') :
     (ofSubset Y.toLocallyRingedSpace E).stalkMap ((subsetPresheafedSpaceMap g E E' h).base x) ≫
         (subsetPresheafedSpaceMap g E E' h).stalkMap x =
-      g.toLRSHom.toHom.stalkMap x.val ≫ (ofSubset X.toLocallyRingedSpace E').stalkMap x := by
+      g.toLRSHom.toHom.stalkMap x.1 ≫ (ofSubset X.toLocallyRingedSpace E').stalkMap x := by
   have H1 := PresheafedSpace.stalkMap.comp (subsetPresheafedSpaceMap g E E' h)
     (ofSubset Y.toLocallyRingedSpace E) x
   have H2 := PresheafedSpace.stalkMap.comp (ofSubset X.toLocallyRingedSpace E')
@@ -124,7 +124,7 @@ lemma stalkMap_subsetPresheafedSpaceMap {X Y : Scheme.{u}} (g : X ⟶ Y) (E : Se
   have H := PresheafedSpace.stalkMap.congr_hom _ _
     (subsetPresheafedSpaceMap_comp_ofSubset g E E' h) x
   refine H1.symm.trans (H.trans ?_)
-  change (𝟙 _ : _ ⟶ _) ≫ _ = _
+  show (𝟙 _ : _ ⟶ _) ≫ _ = _
   exact (Category.id_comp _).trans H2
 
 /-- **The induced morphism of restrictions is local on stalks.** Its stalk map is, through the
@@ -146,13 +146,13 @@ lemma isLocalHom_stalkMap_subsetPresheafedSpaceMap {X Y : Scheme.{u}} (g : X ⟶
         ((((ofSubset Y.toLocallyRingedSpace E).stalkMap
           ((subsetPresheafedSpaceMap g E E' h).base x)).hom) b) =
       (((ofSubset X.toLocallyRingedSpace E').stalkMap x).hom)
-        (((g.toLRSHom.toHom.stalkMap x.val).hom) b) :=
+        (((g.toLRSHom.toHom.stalkMap x.1).hom) b) :=
     DFunLike.congr_fun (congrArg CommRingCat.Hom.hom
       (stalkMap_subsetPresheafedSpaceMap g E E' h x)) b
   rw [key] at ha
-  have h1 : IsUnit (((g.toLRSHom.toHom.stalkMap x.val).hom) b) := hlocX.map_nonunit _ ha
+  have h1 : IsUnit (((g.toLRSHom.toHom.stalkMap x.1).hom) b) := hlocX.1 _ ha
   have h2 : IsUnit b :=
-    (LocallyRingedSpace.isLocalHomStalkMap g.toLRSHom x.val).map_nonunit _ h1
+    (LocallyRingedSpace.isLocalHomStalkMap g.toLRSHom x.1).1 _ h1
   exact h2.map ((ofSubset Y.toLocallyRingedSpace E).stalkMap
     ((subsetPresheafedSpaceMap g E E' h).base x)).hom
 
@@ -187,8 +187,7 @@ theorem toΓSpec_base_sectionsRingOnSubsetMap {X Y : Scheme.{u}} (g : X ⟶ Y) (
     (E' : Set X) (h : E' ⊆ g.base ⁻¹' E) (x : E') :
     (Spec.map (Scheme.sectionsRingOnSubsetMap g E E' h)).base
         ((subsetLocallyRingedSpace X.toLocallyRingedSpace E').toΓSpec.base x) =
-      (subsetLocallyRingedSpace Y.toLocallyRingedSpace E).toΓSpec.base ⟨g.base x.val,
-          h x.property⟩ :=
+      (subsetLocallyRingedSpace Y.toLocallyRingedSpace E).toΓSpec.base ⟨g.base x.1, h x.2⟩ :=
   (congrArg
     (fun m : subsetLocallyRingedSpace X.toLocallyRingedSpace E' ⟶
         Spec.toLocallyRingedSpace.obj

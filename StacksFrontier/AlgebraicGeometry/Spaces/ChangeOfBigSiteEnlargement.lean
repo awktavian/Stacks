@@ -11,7 +11,6 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.Special
 public import StacksFrontier.AlgebraicGeometry.Topologies.ChangeOfSites.BigFppfSiteCofinality
 public import StacksFrontier.AlgebraicGeometry.Topologies.ChangeOfSites.CommonBigSites
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.EnlargementAboveCardinal
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Enlarging the big fppf site, and what survives it

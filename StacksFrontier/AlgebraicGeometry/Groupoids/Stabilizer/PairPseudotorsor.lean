@@ -194,7 +194,7 @@ private lemma stabilizerPoint_one {S : Scheme.{u}} (G : GroupoidScheme S)
       Over.homMk ((Over.map (firstProjection G)).obj T).hom ≫ η[stabilizer G] := by
   let : GrpObj (Over.mk (stabilizer G).hom) := inferInstanceAs (GrpObj (stabilizer G))
   apply Over.OverMorphism.ext
-  change (k ≫ η[stabilizerOverPairs G]).left ≫
+  show (k ≫ η[stabilizerOverPairs G]).left ≫
       pullback.fst (stabilizer G).hom (firstProjection G) =
     ((Over.map (firstProjection G)).obj T).hom ≫ η[stabilizer G].left
   rw [Over.grpObjMkPullbackSnd_one]
@@ -244,7 +244,7 @@ private lemma stabilizerPoint_one {S : Scheme.{u}} (G : GroupoidScheme S)
       simpa only [Category.assoc] using congrArg
         (fun q => k.left ≫ q ≫ η[stabilizer G].left) hfst
     _ = ((Over.map (firstProjection G)).obj T).hom ≫ η[stabilizer G].left := by
-      change k.left ≫ firstProjection G ≫ η[stabilizer G].left =
+      show k.left ≫ firstProjection G ≫ η[stabilizer G].left =
         (T.hom ≫ firstProjection G) ≫ η[stabilizer G].left
       have hk : k.left = T.hom := by simpa using k.w
       rw [hk, Category.assoc]
@@ -257,7 +257,7 @@ private lemma stabilizerPoint_mul {S : Scheme.{u}} (G : GroupoidScheme S)
       lift (stabilizerPoint G g) (stabilizerPoint G h) ≫ μ[stabilizer G] := by
   let : GrpObj (Over.mk (stabilizer G).hom) := inferInstanceAs (GrpObj (stabilizer G))
   apply Over.OverMorphism.ext
-  change (lift g h ≫ μ[stabilizerOverPairs G]).left ≫
+  show (lift g h ≫ μ[stabilizerOverPairs G]).left ≫
       pullback.fst (stabilizer G).hom (firstProjection G) =
     (lift (stabilizerPoint G g) (stabilizerPoint G h) ≫ μ[stabilizer G]).left
   rw [Over.grpObjMkPullbackSnd_mul]
@@ -325,7 +325,7 @@ private lemma stabilizerPoint_mul {S : Scheme.{u}} (G : GroupoidScheme S)
                   (Over.mk (stabilizer G).hom) (Over.mk (stabilizer G).hom)).left ≫ q)
                 hmap
     _ = _ := by
-      change ((lift g h).left ≫
+      show ((lift g h).left ≫
           (Functor.LaxMonoidal.μ (Over.pullback (firstProjection G))
             (Over.mk (stabilizer G).hom) (Over.mk (stabilizer G).hom)).left ≫
           pullback.fst (Over.mk (stabilizer G).hom ⊗ Over.mk (stabilizer G).hom).hom
@@ -392,13 +392,13 @@ private lemma pairActionMap_spec {S : Scheme.{u}} (G : GroupoidScheme S)
   have ha : k ≫ a = stabilizerArrowHom G (stabilizerPoint G g) := by
     apply Over.OverMorphism.ext
     have hf := congrArg Over.Hom.left (lift_fst g r)
-    change (lift g r ≫ gs).left ≫
+    show (lift g r ≫ gs).left ≫
       pullback.fst (stabilizer G).hom (firstProjection G) ≫ stabilizerArrow G =
       g.left ≫ pullback.fst (stabilizer G).hom (firstProjection G) ≫ stabilizerArrow G
     rw [hf]
   have hb : k ≫ b = arrowOverTargetHom G (arrowPoint G r) := by
     apply Over.OverMorphism.ext
-    change (lift g r ≫ ar).left = r.left
+    show (lift g r ≫ ar).left = r.left
     exact congrArg Over.Hom.left (lift_snd g r)
   have hbase : arrowOverTargetHom G (arrowPoint G (pairActionMap G)) =
       G.compose a b w := by
@@ -430,8 +430,8 @@ private lemma arrowPoint_source {S : Scheme.{u}} (G : GroupoidScheme S)
     (arrowOverTargetHom G (arrowPoint G r) ≫ G.source).left =
       T.hom ≫ (snd G.objects G.objects).left := by
   have hs : (sourceTarget G).left ≫ (snd G.objects G.objects).left = G.source.left := by
-    simp [sourceTarget, Over.lift_left, Over.snd_left]
-  change r.left ≫ G.source.left = T.hom ≫ (snd G.objects G.objects).left
+    simp [sourceTarget, Over.lift_left, Over.snd_left, pullback.lift_snd]
+  show r.left ≫ G.source.left = T.hom ≫ (snd G.objects G.objects).left
   calc
     r.left ≫ G.source.left = r.left ≫ (sourceTarget G).left ≫
         (snd G.objects G.objects).left := by rw [hs]
@@ -453,17 +453,17 @@ private lemma loop_comp_sourceTarget {S : Scheme.{u}} (G : GroupoidScheme S)
   apply pullback.hom_ext
   · have h₁ : (sourceTarget G).left ≫ pullback.fst G.objects.hom G.objects.hom =
         G.target.left := by
-      simp [sourceTarget, Over.lift_left]
+      simp [sourceTarget, Over.lift_left, pullback.lift_fst]
     have h₂ : (diagonal G).left ≫ pullback.fst G.objects.hom G.objects.hom = 𝟙 _ := by
-      simp [diagonal, Over.lift_left]
+      simp [diagonal, Over.lift_left, pullback.lift_fst]
     rw [Over.comp_left, Over.comp_left, Category.assoc, Category.assoc, h₁, h₂,
       Category.comp_id]
     exact htarget
   · have h₁ : (sourceTarget G).left ≫ pullback.snd G.objects.hom G.objects.hom =
         G.source.left := by
-      simp [sourceTarget, Over.lift_left]
+      simp [sourceTarget, Over.lift_left, pullback.lift_snd]
     have h₂ : (diagonal G).left ≫ pullback.snd G.objects.hom G.objects.hom = 𝟙 _ := by
-      simp [diagonal, Over.lift_left]
+      simp [diagonal, Over.lift_left, pullback.lift_snd]
     rw [Over.comp_left, Over.comp_left, Category.assoc, Category.assoc, h₁, h₂,
       Category.comp_id]
     exact hsource
@@ -499,7 +499,7 @@ private lemma stabilizerArrowHom_pointOfLoop {S : Scheme.{u}} (G : GroupoidSchem
   let B := (Over.map G.objects.hom).obj T₀
   let b : B ⟶ G.objects := Over.homMk T₀.hom
   have hcompat := loop_comp_sourceTarget G f hsource htarget
-  change (pullback.lift f b hcompat).left ≫
+  show (pullback.lift f b hcompat).left ≫
       (pullback.fst (sourceTarget G) (diagonal G)).left = f.left
   exact congrArg Over.Hom.left (pullback.lift_fst f b hcompat)
 
@@ -534,7 +534,7 @@ private lemma stabilizerPoint_injective {S : Scheme.{u}} (G : GroupoidScheme S)
   · exact congrArg (fun q => q.left) e
   · have eg := g.w
     have eh := h.w
-    change g.left ≫ pullback.snd (stabilizer G).hom (firstProjection G) =
+    show g.left ≫ pullback.snd (stabilizer G).hom (firstProjection G) =
       h.left ≫ pullback.snd (stabilizer G).hom (firstProjection G)
     calc
       _ = T.hom := by simpa [stabilizerOverPairs] using eg
@@ -546,7 +546,7 @@ private theorem stabilizerActionOverPairs_nonempty {S : Scheme.{u}} (G : Groupoi
   let : ModObj (stabilizerOverPairs G) (arrowsOverPairs G) := {
     smul := pairActionMap G
     one_smul := by
-      change η ▷ arrowsOverPairs G ≫ pairActionMap G =
+      show η ▷ arrowsOverPairs G ≫ pairActionMap G =
         (λ_ (arrowsOverPairs G)).hom
       rw [← lift_comp_fst_snd (η[stabilizerOverPairs G] ▷ arrowsOverPairs G)]
       simp only [whiskerRight_fst, whiskerRight_snd]
@@ -577,7 +577,7 @@ private theorem stabilizerActionOverPairs_nonempty {S : Scheme.{u}} (G : Groupoi
       exact congrArg (fun q => q.left)
         (arrowPoint_injective G (hpoint'.trans hright.symm))
     mul_smul := by
-      change μ[stabilizerOverPairs G] ▷ arrowsOverPairs G ≫ pairActionMap G =
+      show μ[stabilizerOverPairs G] ▷ arrowsOverPairs G ≫ pairActionMap G =
         (α_ (stabilizerOverPairs G) (stabilizerOverPairs G)
           (arrowsOverPairs G)).hom ≫
           stabilizerOverPairs G ◁ pairActionMap G ≫ pairActionMap G
@@ -655,7 +655,7 @@ private theorem stabilizerActionOverPairs_nonempty {S : Scheme.{u}} (G : Groupoi
       have hinner' :
           arrowPoint G inner =
             stabilizerPoint G p2 • arrowPoint G p3 := by
-        change arrowPoint G (lift p2 p3 ≫ pairActionMap G) = _
+        show arrowPoint G (lift p2 p3 ≫ pairActionMap G) = _
         exact hinner
       have hpoint :
           arrowPoint G (leftPair ≫ pairActionMap G) =
@@ -695,7 +695,7 @@ def stabilizerActionOverPairs {S : Scheme.{u}} (G : GroupoidScheme S) :
 /-- The canonical action of the base-changed stabilizer on the arrows over the pair scheme. -/
 instance {S : Scheme.{u}} (G : GroupoidScheme S) :
     ModObj (stabilizerOverPairs G) (arrowsOverPairs G) :=
-  (stabilizerActionOverPairs G).val
+  (stabilizerActionOverPairs G).1
 
 /-- In a groupoid, two parallel arrows differ by a unique endomorphism of their target. -/
 private lemma evaluation_existsUnique_comp {S : Scheme.{u}} (G : GroupoidScheme S)
@@ -755,7 +755,7 @@ theorem stabilizerActionOverPairs_pseudoTorsor {S : Scheme.{u}}
     simpa only [hloopPoint] using h
   have hact : pairPoint • x = y := by
     apply arrowPoint_injective G
-    rw [Hom.smul_def, (stabilizerActionOverPairs G).property T pairPoint x, hpairPoint]
+    rw [Hom.smul_def, (stabilizerActionOverPairs G).2 T pairPoint x, hpairPoint]
     apply arrowOverTargetHom_injective G
     rw [stabilizer_smul_arrow]
     exact hcompose
@@ -764,7 +764,7 @@ theorem stabilizerActionOverPairs_pseudoTorsor {S : Scheme.{u}}
   have hcomposeG : G.compose (stabilizerArrowHom G (stabilizerPoint G g)) fx
       (stabilizerArrowHom_arrowOverTarget_composable G (stabilizerPoint G g)
         (arrowPoint G x)) = fy := by
-    have hp := (stabilizerActionOverPairs G).property T g x
+    have hp := (stabilizerActionOverPairs G).2 T g x
     change arrowPoint G (g • x) = _ at hp
     rw [hg] at hp
     have h := congrArg (arrowOverTargetHom G) hp.symm

@@ -71,7 +71,7 @@ public theorem epi_inverseLimitDifference_of_surjective (G : ℕᵒᵖ ⥤ AddCo
   have hd : ∀ n : ℕ, inverseLimitDifference G ≫ Pi.π (fun n : ℕ => G.obj ⟨n⟩) n =
       Pi.π (fun n : ℕ => G.obj ⟨n⟩) n -
         Pi.π (fun n : ℕ => G.obj ⟨n⟩) (n + 1) ≫ G.map (homOfLE (Nat.le_succ n)).op :=
-    fun n => Pi.lift_comp_π _ n
+    fun n => Pi.lift_π _ n
   refine ⟨(Concrete.productEquiv (fun n : ℕ => G.obj ⟨n⟩)).symm α, ?_⟩
   refine (Concrete.productEquiv (fun n : ℕ => G.obj ⟨n⟩)).injective (funext fun n => ?_)
   rw [Concrete.productEquiv_apply_apply, Concrete.productEquiv_apply_apply]
@@ -94,7 +94,7 @@ variable (S : AdicInverseSystem.{u})
 open: there they present the sections of `F_n` as a quotient of the sections of `F_{n+1}`. -/
 public theorem surjective_transition_app (U : S.X.affineOpens) (n : ℕ) :
     Function.Surjective
-      (((S.system.map (homOfLE (Nat.le_succ n)).op).app U.val).hom) := by
+      (((S.system.map (homOfLE (Nat.le_succ n)).op).app U.1).hom) := by
   obtain ⟨e, he⟩ := S.sectionsQuotientEquiv U n
   intro y
   obtain ⟨q, hq⟩ := e.surjective y
@@ -106,7 +106,7 @@ every affine open. -/
 @[stacks 0EI8 "affine_vanishing"]
 public theorem isZero_cohomology_limitModule_of_affineOpen (U : S.X.affineOpens) (p : ℕ)
     (hp : 0 < p) :
-    IsZero (Hgroup S.X.ringCatSheaf U.val p S.limitModule) :=
+    IsZero (Hgroup S.X.ringCatSheaf U.1 p S.limitModule) :=
   Stacks.Cohomology.SpaceInverseLimits.isZero_cohomology_limit_of_isBasis
     S.X.toRingedSpace S.system S.X.affineOpens S.X.isBasis_affineOpens
     (fun V hV n q hq => by
@@ -116,7 +116,7 @@ public theorem isZero_cohomology_limitModule_of_affineOpen (U : S.X.affineOpens)
     (fun V hV =>
       Stacks.Cohomology.SpaceInverseLimits.epi_inverseLimitDifference_of_surjective _
         (fun n => S.surjective_transition_app ⟨V, hV⟩ n))
-    U.val U.property p hp
+    U.1 U.2 p hp
 
 end AdicInverseSystem
 

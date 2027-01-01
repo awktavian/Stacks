@@ -119,9 +119,6 @@ because only `Dg` has to be pushed past `H^i`.
 * [Stacks Project, Tag 093Y](https://stacks.math.columbia.edu/tag/093Y)
 -/
 
-attribute [local instance]
-  AlgebraicGeometry.Space.preservesFiniteColimits_pushforwardModules_projectionRingedToposHom
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -137,7 +134,7 @@ attribute [local instance] hasSheafCompose_forget_ringCat
 
 section Homology
 
-variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -265,9 +262,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
       (FibredSite.ringedToposMorphism B S hS p q hp hq fChart hfChart .etale) ⟶
     DerivedCategory.Qh ⋙ Rf)
   (αfSpace : RingedToposHom.pushforwardToDerivedCategory
-      (smallEtaleRingedToposHom B S hS
-        (inducedAlgebraicSpacesHom B S hS F G p q hF hG eF eG fChart hfChart)) ⟶
-    DerivedCategory.Qh ⋙ RfSpace)
+      (smallEtaleRingedToposHom B S hS (inducedAlgebraicSpacesHom B S hS F G p q hF hG eF eG fChart hfChart)) ⟶ DerivedCategory.Qh ⋙ RfSpace)
   (αfStack : RingedToposHom.pushforwardToDerivedCategory
       (FibredSite.ringedToposMorphism B S hS p𝒳 p𝒴 h𝒳 h𝒴 fStack hfStack .etale) ⟶
     DerivedCategory.Qh ⋙ RfStack)

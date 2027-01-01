@@ -61,7 +61,7 @@ variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra.{u, v} R}
 /-- Re-indexing a homogeneous piece along an equality of degrees. -/
 def gradingCast {X : Type*} [AddCommGroup X] [Module R X] (G : ℤ → Submodule R X)
     {q q' : ℤ} (h : q = q') : G q →ₗ[R] G q' where
-  toFun x := ⟨(x : X), h ▸ x.property⟩
+  toFun x := ⟨(x : X), h ▸ x.2⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -79,12 +79,12 @@ structure BalancedBilinear (M' : DifferentialGradedModule.{u, v, u} A)
   balance : ∀ (p i q n : ℤ) (h₁ : p + i + q = n) (h₂ : p + (i + q) = n)
       (x : M'.grading p) (a : A.grading i) (y : M.grading q),
     map (p + i) q n h₁
-        ⟨MulOpposite.op (a : A.A) • (x : M'.M), M'.smul_mem p i x a x.property a.property⟩ y =
-      map p (i + q) n h₂ x ⟨(a : A.A) • (y : M.M), M.smul_mem i q a y a.property y.property⟩
+        ⟨MulOpposite.op (a : A.A) • (x : M'.M), M'.smul_mem p i x a x.2 a.2⟩ y =
+      map p (i + q) n h₂ x ⟨(a : A.A) • (y : M.M), M.smul_mem i q a y a.2 y.2⟩
   map_d : ∀ (p q n : ℤ) (h : p + q = n) (x : M'.grading p) (y : M.grading q),
     Q.d n (n + 1) (map p q n h x y) =
-      map (p + 1) q (n + 1) (by omega) ⟨M'.d x, M'.d_mem p x x.property⟩ y +
-        (p.negOnePow : ℤ) • map p (q + 1) (n + 1) (by omega) x ⟨M.d y, M.d_mem q y y.property⟩
+      map (p + 1) q (n + 1) (by omega) ⟨M'.d x, M'.d_mem p x x.2⟩ y +
+        (p.negOnePow : ℤ) • map p (q + 1) (n + 1) (by omega) x ⟨M.d y, M.d_mem q y y.2⟩
 
 /-- Two balanced bilinear maps with the same components agree. -/
 theorem BalancedBilinear.ext {M' : DifferentialGradedModule.{u, v, u} A}
@@ -229,11 +229,11 @@ theorem tensorRawD_comp_d (n : ℤ) :
 
 /-- Right multiplication by a homogeneous element of `A`, on a homogeneous piece of `M'`. -/
 def gradedRightSmul (p i : ℤ) (x : M'.grading p) (a : A.grading i) : M'.grading (p + i) :=
-  ⟨MulOpposite.op (a : A.A) • (x : M'.M), M'.smul_mem p i x a x.property a.property⟩
+  ⟨MulOpposite.op (a : A.A) • (x : M'.M), M'.smul_mem p i x a x.2 a.2⟩
 
 /-- Left multiplication by a homogeneous element of `A`, on a homogeneous piece of `M`. -/
 def gradedLeftSmul (i q : ℤ) (a : A.grading i) (y : M.grading q) : M.grading (i + q) :=
-  ⟨(a : A.A) • (y : M.M), M.smul_mem i q a y a.property y.property⟩
+  ⟨(a : A.A) • (y : M.M), M.smul_mem i q a y a.2 y.2⟩
 
 /-- The underlying element of `gradedRightSmul M' p i x a` is `x a`. -/
 @[simp] theorem gradedRightSmul_coe (p i : ℤ) (x : M'.grading p) (a : A.grading i) :
@@ -289,35 +289,35 @@ theorem tensorRawD_relator (p i q n : ℤ) (h : p + i + q = n)
     tensorRawD M' M n (tensorRelator M' M p i q n h x a y) =
       tensorRelator M' M (p + 1) i q (n + 1) (by omega) (M'.gradedDifferential p x) a y +
         (p.negOnePow : ℤ) • tensorRelator M' M p (i + 1) q (n + 1) (by omega) x
-          ⟨A.d (a : A.A), A.d_mem i a a.property⟩ y +
+          ⟨A.d (a : A.A), A.d_mem i a a.2⟩ y +
         ((p + i).negOnePow : ℤ) • tensorRelator M' M p i (q + 1) (n + 1) (by omega) x a
           (LeftModule.gradedDifferential A M q y) := by
   have hW1 : MulOpposite.op (a : A.A) • M'.d (x : M'.M) ∈ M'.grading (p + i + 1) :=
     (by omega : p + 1 + i = p + i + 1) ▸
-      M'.smul_mem (p + 1) i (M'.d (x : M'.M)) (a : A.A) (M'.d_mem p x x.property) a.property
+      M'.smul_mem (p + 1) i (M'.d (x : M'.M)) (a : A.A) (M'.d_mem p x x.2) a.2
   have hW2 : MulOpposite.op (A.d (a : A.A)) • (x : M'.M) ∈ M'.grading (p + i + 1) :=
     (by omega : p + (i + 1) = p + i + 1) ▸
-      M'.smul_mem p (i + 1) (x : M'.M) (A.d (a : A.A)) x.property (A.d_mem i a a.property)
+      M'.smul_mem p (i + 1) (x : M'.M) (A.d (a : A.A)) x.2 (A.d_mem i a a.2)
   have hV1 : A.d (a : A.A) • (y : M.M) ∈ M.grading (i + q + 1) :=
     (by omega : i + 1 + q = i + q + 1) ▸
-      M.smul_mem (i + 1) q (A.d (a : A.A)) (y : M.M) (A.d_mem i a a.property) y.property
+      M.smul_mem (i + 1) q (A.d (a : A.A)) (y : M.M) (A.d_mem i a a.2) y.2
   have hV2 : (a : A.A) • M.d (y : M.M) ∈ M.grading (i + q + 1) :=
     (by omega : i + (q + 1) = i + q + 1) ▸
-      M.smul_mem i (q + 1) (a : A.A) (M.d (y : M.M)) a.property (M.d_mem q y y.property)
+      M.smul_mem i (q + 1) (a : A.A) (M.d (y : M.M)) a.2 (M.d_mem q y y.2)
   simp only [tensorRelator]
   rw [map_sub, tensorRawD_mk, tensorRawD_mk,
     tensorMk_split_left M' M (n + 1) (p + i + 1) q (by omega) (p.negOnePow : ℤ)
       (M'.gradedDifferential (p + i) (gradedRightSmul M' p i x a)) ⟨_, hW1⟩ ⟨_, hW2⟩ y
-      (M'.leibniz p i (x : M'.M) (a : A.A) x.property a.property),
+      (M'.leibniz p i (x : M'.M) (a : A.A) x.2 a.2),
     tensorMk_split_right M' M (n + 1) p (i + q + 1) (by omega) (i.negOnePow : ℤ) x
       (LeftModule.gradedDifferential A M (i + q) (gradedLeftSmul M i q a y))
-      ⟨_, hV1⟩ ⟨_, hV2⟩ (M.leibniz i q (a : A.A) (y : M.M) a.property y.property),
+      ⟨_, hV1⟩ ⟨_, hV2⟩ (M.leibniz i q (a : A.A) (y : M.M) a.2 y.2),
     tensorMk_ext2 M' M (n + 1) (p + 1 + i) q (p + i + 1) q (by omega) (by omega) (by omega)
       (gradedRightSmul M' (p + 1) i (M'.gradedDifferential p x) a) y ⟨_, hW1⟩ y rfl rfl,
     tensorMk_ext2 M' M (n + 1) (p + (i + 1)) q (p + i + 1) q (by omega) (by omega) (by omega)
-      (gradedRightSmul M' p (i + 1) x ⟨A.d (a : A.A), A.d_mem i a a.property⟩) y ⟨_, hW2⟩ y rfl rfl,
+      (gradedRightSmul M' p (i + 1) x ⟨A.d (a : A.A), A.d_mem i a a.2⟩) y ⟨_, hW2⟩ y rfl rfl,
     tensorMk_ext2 M' M (n + 1) p (i + 1 + q) p (i + q + 1) (by omega) (by omega) rfl
-      x (gradedLeftSmul M (i + 1) q ⟨A.d (a : A.A), A.d_mem i a a.property⟩ y) x ⟨_, hV1⟩ rfl rfl,
+      x (gradedLeftSmul M (i + 1) q ⟨A.d (a : A.A), A.d_mem i a a.2⟩ y) x ⟨_, hV1⟩ rfl rfl,
     tensorMk_ext2 M' M (n + 1) p (i + (q + 1)) p (i + q + 1) (by omega) (by omega) rfl
       x (gradedLeftSmul M i (q + 1) a (LeftModule.gradedDifferential A M q y)) x ⟨_, hV2⟩
       rfl rfl,

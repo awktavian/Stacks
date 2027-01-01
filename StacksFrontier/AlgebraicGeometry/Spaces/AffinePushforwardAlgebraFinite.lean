@@ -109,13 +109,6 @@ theorem presheaf_etale_openObjHom_comp {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
 
 /-! ### The passage from the affine opens of one étale chart to every affine base change -/
 
-/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasPullback_presheaf_affinePushforwardAlgebraFinite
-    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
 /-- Let `Q` be Zariski-local at the target.  If the represented base changes of `f` along the
@@ -127,7 +120,7 @@ theorem property_snd_of_property_snd_affineOpens
     (g : yoneda.obj a ⟶ Y)
     (hQ : ∀ V : ((BigFppfOver.toScheme B S hS).obj a).affineOpens,
       Q ((BigFppfOver.toScheme B S hS).map
-        (hrep.snd (yoneda.map (openObjHom B S hS a V.val) ≫ g)))) :
+        (hrep.snd (yoneda.map (openObjHom B S hS a V.1) ≫ g)))) :
     Q ((BigFppfOver.toScheme B S hS).map (hrep.snd g)) :=
   property_snd_of_affineOpens Q hrep g fun V =>
     ⟨_, hrep.snd _, hrep.fst _, hQ V, hrep.isPullback _⟩
@@ -153,7 +146,7 @@ theorem holdsOnAffineBaseChange_of_etaleChart_affineOpens
       (BigFppfOver.toScheme B S hS)).presheaf q)
     (hQ : ∀ V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens,
       Q ((BigFppfOver.toScheme B S hS).map
-        (hrep.snd (yoneda.map (openObjHom B S hS U V.val) ≫ q)))) :
+        (hrep.snd (yoneda.map (openObjHom B S hS U V.1) ≫ q)))) :
     HoldsOnAffineBaseChange B S hS Q f := by
   have hchart : Q ((BigFppfOver.toScheme B S hS).map (hrep.snd q)) :=
     property_snd_of_property_snd_affineOpens B S hS Q hrep q hQ
@@ -184,7 +177,7 @@ theorem isFinite_of_etaleChart_affineOpens
       (BigFppfOver.toScheme B S hS)).presheaf q)
     (hfin : ∀ V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens,
       _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map
-        (hrep.snd (yoneda.map (openObjHom B S hS U V.val) ≫ q)))) :
+        (hrep.snd (yoneda.map (openObjHom B S hS U V.1) ≫ q)))) :
     IsFinite B S hS f := by
   have _ := Stacks.Morphisms.isFinite_respectsIso.{u}
   have _ := isZariskiLocalAtTarget_isFinite.{u}
@@ -209,7 +202,7 @@ theorem isIntegralHom_of_etaleChart_affineOpens
       (BigFppfOver.toScheme B S hS)).presheaf q)
     (hint : ∀ V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens,
       _root_.AlgebraicGeometry.IsIntegralHom ((BigFppfOver.toScheme B S hS).map
-        (hrep.snd (yoneda.map (openObjHom B S hS U V.val) ≫ q)))) :
+        (hrep.snd (yoneda.map (openObjHom B S hS U V.1) ≫ q)))) :
     IsIntegralHom B S hS f := by
   have _ := Stacks.Descent.isIntegralHom_respectsIso.{u}
   have _ := isZariskiLocalAtTarget_isIntegralHom.{u}
@@ -257,9 +250,9 @@ variable {Z : AlgebraicSpaces B S hS}
 an affine étale chart of the base, has the global-sections map of the represented base change of
 `g`'s structure morphism as its structure-algebra map. -/
 theorem algebraMap_smallBaseChangeSharpCommRingCat (g : Over Z)
-    (hrep : yoneda.relativelyRepresentable g.hom.hom) (C : SmallEtale B S hS Z.obj) :
+    (hrep : yoneda.relativelyRepresentable g.hom.hom) (C : SmallEtale B S hS Z.1) :
     (AlgebraSheaf.ofHom (smallBaseChangeSharpCommRingCat B S hS g.hom hrep)).algebraMap (op C) =
-      ((BigFppfOver.toScheme B S hS).map (hrep.snd C.obj.hom)).appTop.hom := by
+      ((BigFppfOver.toScheme B S hS).map (hrep.snd C.1.hom)).appTop.hom := by
   rw [← Scheme.Γ_map_op]
   rfl
 
@@ -272,12 +265,12 @@ private theorem isAffine_pullback_openObjHom_comp {f : X ⟶ Y}
       (BigFppfOver.toScheme B S hS)).presheaf f)
     (V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj
-      (hrep.pullback (yoneda.map (openObjHom B S hS U V.val) ≫ q))) :=
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (openObj B S hS U V.val)) := V.property
+      (hrep.pullback (yoneda.map (openObjHom B S hS U V.1) ≫ q))) :=
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (openObj B S hS U V.1)) := V.2
   have : _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map
-      (hrep.snd (yoneda.map (openObjHom B S hS U V.val) ≫ q))) := haff.property_snd _
+      (hrep.snd (yoneda.map (openObjHom B S hS U V.1) ≫ q))) := haff.property_snd _
   isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map
-    (hrep.snd (yoneda.map (openObjHom B S hS U V.val) ≫ q)))
+    (hrep.snd (yoneda.map (openObjHom B S hS U V.1) ≫ q)))
 
 /-- **An algebraic space affine over the base whose direct-image algebra is finite is finite over
 the base.** -/
@@ -290,22 +283,21 @@ theorem isFinite_affineOver_of_isFinite_pushforwardAlgebra (W : AffineOver B S h
       W.obj.hom hrep)).IsFinite :=
     AlgebraSheaf.IsFinite.of_iso (chartSharpAlgebraIso B S hS W.obj hrep) hW
   have haff := (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS
-    W.obj.left.property Z.property W.property).2
-  obtain ⟨U, q, hqs, hqe⟩ := Z.property.exists_atlas
-  refine isFinite_of_etaleChart_affineOpens B S hS W.obj.left.property Z.property hrep hqs hqe
-    fun V => ?_
-  have hfin := hexp ⟨CostructuredArrow.mk (yoneda.map (openObjHom B S hS U V.val) ≫ q),
-    presheaf_etale_openObjHom_comp B S hS hqe V.val⟩ V.property
+    W.obj.left.2 Z.2 W.property).2
+  obtain ⟨U, q, hqs, hqe⟩ := Z.2.exists_atlas
+  refine isFinite_of_etaleChart_affineOpens B S hS W.obj.left.2 Z.2 hrep hqs hqe fun V => ?_
+  have hfin := hexp ⟨CostructuredArrow.mk (yoneda.map (openObjHom B S hS U V.1) ≫ q),
+    presheaf_etale_openObjHom_comp B S hS hqe V.1⟩ V.2
   rw [algebraMap_smallBaseChangeSharpCommRingCat B S hS W.obj hrep] at hfin
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (openObj B S hS U V.val)) := V.property
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (openObj B S hS U V.1)) := V.2
   have := isAffine_pullback_openObjHom_comp B S hS hrep q haff V
   exact isFinite_of_isAffine_of_finite_appTop ((BigFppfOver.toScheme B S hS).map
-    (hrep.snd (yoneda.map (openObjHom B S hS U V.val) ≫ q))) hfin
+    (hrep.snd (yoneda.map (openObjHom B S hS U V.1) ≫ q))) hfin
 
 /-- **An algebraic space affine over the base is integral over the base as soon as its
 direct-image algebra is integral over the affine opens of one surjective étale chart.** -/
 theorem isIntegralHom_of_isIntegral_pushforwardAlgebra_affineOpens (W : AffineOver B S hS Z)
-    {U : BigFppfOver B S hS} {q : yoneda.obj U ⟶ Z.obj}
+    {U : BigFppfOver B S hS} {q : yoneda.obj U ⟶ Z.1}
     (hqs : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf q)
@@ -314,18 +306,17 @@ theorem isIntegralHom_of_isIntegral_pushforwardAlgebra_affineOpens (W : AffineOv
       (BigFppfOver.toScheme B S hS)).presheaf q)
     (hW : ∀ V : ((BigFppfOver.toScheme B S hS).obj U).affineOpens,
       RingHom.IsIntegral ((pushforwardAlgebra B S hS W.obj).algebraMap
-        (op ⟨CostructuredArrow.mk (yoneda.map (openObjHom B S hS U V.val) ≫ q),
-          presheaf_etale_openObjHom_comp B S hS hqe V.val⟩))) :
+        (op ⟨CostructuredArrow.mk (yoneda.map (openObjHom B S hS U V.1) ≫ q),
+          presheaf_etale_openObjHom_comp B S hS hqe V.1⟩))) :
     IsIntegralHom B S hS W.obj.hom.hom := by
   have hrep : yoneda.relativelyRepresentable W.obj.hom.hom :=
     relativelyRepresentable_hom_of_isAffineHom B S hS W.obj.hom W.property
   have haff := (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS
-    W.obj.left.property Z.property W.property).2
-  refine isIntegralHom_of_etaleChart_affineOpens B S hS W.obj.left.property Z.property hrep hqs hqe
-    fun V => ?_
-  let C : SmallEtale B S hS Z.obj :=
-    ⟨CostructuredArrow.mk (yoneda.map (openObjHom B S hS U V.val) ≫ q),
-      presheaf_etale_openObjHom_comp B S hS hqe V.val⟩
+    W.obj.left.2 Z.2 W.property).2
+  refine isIntegralHom_of_etaleChart_affineOpens B S hS W.obj.left.2 Z.2 hrep hqs hqe fun V => ?_
+  let C : SmallEtale B S hS Z.1 :=
+    ⟨CostructuredArrow.mk (yoneda.map (openObjHom B S hS U V.1) ≫ q),
+      presheaf_etale_openObjHom_comp B S hS hqe V.1⟩
   have hint : RingHom.IsIntegral
       ((AlgebraSheaf.ofHom (smallBaseChangeSharpCommRingCat B S hS
         W.obj.hom hrep)).algebraMap (op C)) := by
@@ -340,7 +331,7 @@ theorem isIntegralHom_of_isIntegral_pushforwardAlgebra_affineOpens (W : AffineOv
       (RingHom.IsIntegral.of_finite (RingHom.Finite.of_surjective _
         (AlgebraSheaf.bijective_iso_right_app e (op C)).2))
   rw [algebraMap_smallBaseChangeSharpCommRingCat B S hS W.obj hrep] at hint
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (openObj B S hS U V.val)) := V.property
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (openObj B S hS U V.1)) := V.2
   have := isAffine_pullback_openObjHom_comp B S hS hrep q haff V
   exact (@HasAffineProperty.iff_of_isAffine @_root_.AlgebraicGeometry.IsIntegralHom _
     _root_.AlgebraicGeometry.IsIntegralHom.hasAffineProperty _ _ _ _).mpr ⟨inferInstance, hint⟩
@@ -350,9 +341,9 @@ over the base.** -/
 theorem isIntegralHom_of_isIntegral_pushforwardAlgebra (W : AffineOver B S hS Z)
     (hW : (pushforwardAlgebra B S hS W.obj).IsIntegral) :
     IsIntegralHom B S hS W.obj.hom.hom := by
-  obtain ⟨U, q, hqs, hqe⟩ := Z.property.exists_atlas
+  obtain ⟨U, q, hqs, hqe⟩ := Z.2.exists_atlas
   exact isIntegralHom_of_isIntegral_pushforwardAlgebra_affineOpens B S hS W hqs hqe
-    fun V => hW _ V.property
+    fun V => hW _ V.2
 
 /-- **An algebraic space affine over the base whose direct-image algebra is of finite presentation
 is of finite presentation over the base.** -/
@@ -366,22 +357,22 @@ theorem isFinitePresentation_affineOver_of_isFinitePresentation_pushforwardAlgeb
       W.obj.hom hrep)).IsFinitePresentation :=
     AlgebraSheaf.IsFinitePresentation.of_iso (chartSharpAlgebraIso B S hS W.obj hrep) hW
   have haff := (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS
-    W.obj.left.property Z.property W.property).2
-  obtain ⟨U, q, hqs, hqe⟩ := Z.property.exists_atlas
+    W.obj.left.2 Z.2 W.property).2
+  obtain ⟨U, q, hqs, hqe⟩ := Z.2.exists_atlas
   have _ := isZariskiLocalAtTarget_locallyOfFinitePresentation.{u}
   have hlfp : _root_.AlgebraicGeometry.LocallyOfFinitePresentation
       ((BigFppfOver.toScheme B S hS).map (hrep.snd q)) := by
     refine property_snd_of_property_snd_affineOpens B S hS
       (@_root_.AlgebraicGeometry.LocallyOfFinitePresentation.{u} :
         MorphismProperty Scheme.{u}) hrep q fun V => ?_
-    have hfp := hexp ⟨CostructuredArrow.mk (yoneda.map (openObjHom B S hS U V.val) ≫ q),
-      presheaf_etale_openObjHom_comp B S hS hqe V.val⟩ V.property
+    have hfp := hexp ⟨CostructuredArrow.mk (yoneda.map (openObjHom B S hS U V.1) ≫ q),
+      presheaf_etale_openObjHom_comp B S hS hqe V.1⟩ V.2
     rw [algebraMap_smallBaseChangeSharpCommRingCat B S hS W.obj hrep] at hfp
-    have : IsAffine ((BigFppfOver.toScheme B S hS).obj (openObj B S hS U V.val)) := V.property
+    have : IsAffine ((BigFppfOver.toScheme B S hS).obj (openObj B S hS U V.1)) := V.2
     have := isAffine_pullback_openObjHom_comp B S hS hrep q haff V
     exact locallyOfFinitePresentation_of_isAffine_of_finitePresentation_appTop
       ((BigFppfOver.toScheme B S hS).map
-        (hrep.snd (yoneda.map (openObjHom B S hS U V.val) ≫ q))) hfp
+        (hrep.snd (yoneda.map (openObjHom B S hS U V.1) ≫ q))) hfp
   have _ := MorphismProperty.relative_isStableUnderBaseChange (F := yoneda)
     (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
@@ -398,14 +389,13 @@ theorem isFinitePresentation_affineOver_of_isFinitePresentation_pushforwardAlgeb
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (hrep.fst q) :=
     MorphismProperty.of_isPullback (hrep.isPullback q).flip hqs
-  refine ⟨?_, isQuasiCompact_of_isAffineHom' B S hS _ W.obj.left.property Z.property W.property,
-    isQuasiSeparated_of_isAffineHom B S hS _ W.obj.left.property Z.property W.property⟩
-  have hiff := (isLocallyOfFinitePresentation_tfae B S hS W.obj.left.property Z.property
-      W.obj.hom.hom).out 8 1
+  refine ⟨?_, isQuasiCompact_of_isAffineHom' B S hS _ W.obj.left.2 Z.2 W.property,
+    isQuasiSeparated_of_isAffineHom B S hS _ W.obj.left.2 Z.2 W.property⟩
+  have hiff := (isLocallyOfFinitePresentation_tfae B S hS W.obj.left.2 Z.2 W.obj.hom.hom).out 8 1
   exact hiff.mp
     ⟨hrep.pullback q, U, hrep.fst q, q, hrep.snd q,
       isEtale_of_presheaf_etale B S hS hpe, isEtale_of_presheaf_etale B S hS hqe,
-      (presheafSurjective_iff_isSurjective_yoneda B S hS _ W.obj.left.property _ _).mp hps,
+      (presheafSurjective_iff_isSurjective_yoneda B S hS _ W.obj.left.2 _ _).mp hps,
       hrep.w q, isLocallyOfFinitePresentation_yoneda_map B S hS _ hlfp⟩
 
 end AlgebraicGeometry.Space

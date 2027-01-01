@@ -1,7 +1,6 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Descent.SpacesOverSpaces.Effective
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Descent data from transition maps

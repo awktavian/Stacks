@@ -148,27 +148,6 @@ attribute [local instance] bigFppfOverHasPullbacks
 
 attribute [local instance] bigFppfOverHasBinaryProducts
 
-local instance hasPullbacks_presheaf_finalBootstrapTheorem
-    (site : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : site.Contains S) :
-    HasPullbacks ((AlgebraicGeometry.BigFppfOver site S hS)ᵒᵖ ⥤ Type u) := inferInstance
-
-local instance (priority := high) hasPullback_presheaf_finalBootstrapTheorem
-    {site : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : site.Contains S}
-    {X Y Z : (AlgebraicGeometry.BigFppfOver site S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
-    HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
-local instance hasPullbacks_over_presheaf_finalBootstrapTheorem
-    {site : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : site.Contains S}
-    (X : (AlgebraicGeometry.BigFppfOver site S hS)ᵒᵖ ⥤ Type u) : HasPullbacks (Over X) :=
-  inferInstance
-
-local instance (priority := high) hasPullback_over_presheaf_finalBootstrapTheorem
-    {site : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : site.Contains S}
-    {X : (AlgebraicGeometry.BigFppfOver site S hS)ᵒᵖ ⥤ Type u} {Y Z W : Over X}
-    (f : Y ⟶ W) (g : Z ⟶ W) : HasLimit (cospan f g) :=
-  HasLimitsOfShape.has_limit _
-
 private theorem isRepresentableByAlgebraicSpaces_of_relativelyRepresentable
     (site : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : site.Contains S)
     {X Y : (AlgebraicGeometry.BigFppfOver site S hS)ᵒᵖ ⥤ Type u}
@@ -362,16 +341,16 @@ private theorem kernelPairPreRelation_of_comp_eq
     (b : yoneda.obj T ⟶ yoneda.obj (terminalSiteObject site S hS))
     (x y : { g : yoneda.obj T ⟶ U //
       g ≫ (kernelPairUOver site S hS f hU).hom = b })
-    (hxy : x.val ≫ f = y.val ≫ f) :
+    (hxy : x.1 ≫ f = y.1 ≫ f) :
     (kernelPairPreRelation site S hS f hU hrep).Rel b x y := by
-  let r := pullback.lift x.val y.val hxy
+  let r := pullback.lift x.1 y.1 hxy
   let j := kernelPairPreRelation site S hS f hU hrep
   refine ⟨⟨r, ?_⟩, ?_, ?_⟩
   · exact hom_ext_toTerminalYoneda site S hS _ _
-  · change r ≫ j.target.left = x.val
+  · change r ≫ j.target.left = x.1
     rw [kernelPairPreRelation_target]
     exact pullback.lift_fst _ _ _
-  · change r ≫ j.source.left = y.val
+  · change r ≫ j.source.left = y.1
     rw [kernelPairPreRelation_source]
     exact pullback.lift_snd _ _ _
 
@@ -385,7 +364,7 @@ private theorem comp_eq_of_kernelPairPreRelation_rel
     {x y : { g : yoneda.obj T ⟶ U //
       g ≫ (kernelPairUOver site S hS f hU).hom = b }}
     (hxy : (kernelPairPreRelation site S hS f hU hrep).Rel b x y) :
-    x.val ≫ f = y.val ≫ f := by
+    x.1 ≫ f = y.1 ≫ f := by
   obtain ⟨r, hrx, hry⟩ := hxy
   have hkernel :
       (kernelPairPreRelation site S hS f hU hrep).target.left ≫ f =
@@ -393,11 +372,11 @@ private theorem comp_eq_of_kernelPairPreRelation_rel
     rw [kernelPairPreRelation_target, kernelPairPreRelation_source]
     exact pullback.condition
   calc
-    _ = (r.val ≫ (kernelPairPreRelation site S hS f hU hrep).target.left) ≫ f :=
+    _ = (r.1 ≫ (kernelPairPreRelation site S hS f hU hrep).target.left) ≫ f :=
       congrArg (fun k => k ≫ f) hrx.symm
-    _ = (r.val ≫ (kernelPairPreRelation site S hS f hU hrep).source.left) ≫ f :=
+    _ = (r.1 ≫ (kernelPairPreRelation site S hS f hU hrep).source.left) ≫ f :=
       (Category.assoc _ _ _).trans ((congrArg
-        (fun k => r.val ≫ k) hkernel).trans (Category.assoc _ _ _).symm)
+        (fun k => r.1 ≫ k) hkernel).trans (Category.assoc _ _ _).symm)
     _ = _ := congrArg (fun k => k ≫ f) hry
 
 private theorem kernelPairPreRelation_isPreEquivalenceRelation
@@ -687,7 +666,7 @@ private theorem yoneda_map_comp_eq_of_comp_eq
   have h := congrArg yoneda.map h
   simp only [Functor.map_comp, hx, hy] at h
   simp only [← Category.assoc] at h
-  simpa only [Category.assoc] using (Iso.cancel_iso_hom_right _ _ eU).mp h
+  simpa only [Category.assoc] using (cancel_mono eU.hom).mp h
 
 private theorem jointlyMono_site_of_jointlyMono
     (site : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : site.Contains S)
@@ -725,7 +704,7 @@ private theorem jointlyMono_site_of_jointlyMono
       simpa only [Category.assoc] using hB
   have heq : yoneda.map f ≫ eR.inv = yoneda.map g ≫ eR.inv :=
     congrArg (fun k : Over.mk (xf ≫ R.hom) ⟶ R => k.left) hfg
-  exact yoneda.map_injective ((Iso.cancel_iso_inv_right _ _ eR).mp heq)
+  exact yoneda.map_injective ((cancel_mono eR.inv).mp heq)
 
 private theorem exists_refl_site
     (site : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : site.Contains S)
@@ -739,7 +718,7 @@ private theorem exists_refl_site
     (hss : yoneda.map ss = eR.inv ≫ j.source.left ≫ eU.hom) :
     ∃ r : Us ⟶ Rs, r ≫ ts = 𝟙 Us ∧ r ≫ ss = 𝟙 Us := by
   obtain ⟨r, hr₁, hr₂⟩ := (hjpre Us (eU.inv ≫ U.hom)).refl ⟨eU.inv, rfl⟩
-  refine ⟨yoneda.preimage (r.val ≫ eR.hom), ?_, ?_⟩
+  refine ⟨yoneda.preimage (r.1 ≫ eR.hom), ?_, ?_⟩
   · apply yoneda.map_injective
     simp only [Functor.map_comp, Functor.map_preimage, hts,
       Category.assoc, Iso.hom_inv_id_assoc]
@@ -766,7 +745,7 @@ private theorem exists_symm_site
     (x := ⟨eR.inv ≫ j.target.left, by simp only [Category.assoc, hwt]⟩)
     (y := ⟨eR.inv ≫ j.source.left, by simp only [Category.assoc, hws]⟩)
     ⟨⟨eR.inv, rfl⟩, rfl, rfl⟩
-  refine ⟨yoneda.preimage (r.val ≫ eR.hom), ?_, ?_⟩
+  refine ⟨yoneda.preimage (r.1 ≫ eR.hom), ?_, ?_⟩
   · apply yoneda.map_injective
     simp only [Functor.map_comp, Functor.map_preimage, hts, hss, Category.assoc,
       Iso.hom_inv_id_assoc]
@@ -819,7 +798,7 @@ private theorem exists_trans_site
         simpa only [Category.assoc] using hbb⟩,
       by simpa only [Category.assoc] using hstar.symm,
       by simp only [Category.assoc]⟩
-  refine ⟨yoneda.preimage (r.val ≫ eR.hom), ?_, ?_⟩
+  refine ⟨yoneda.preimage (r.1 ≫ eR.hom), ?_, ?_⟩
   · apply yoneda.map_injective
     simp only [Functor.map_comp, Functor.map_preimage, hts, Category.assoc,
       Iso.hom_inv_id_assoc]

@@ -116,7 +116,7 @@ theorem isOpen_range_base_of_conormalRank_zero (i : Z ⟶ X) [IsClosedImmersion 
   rw [isOpen_iff_forall_mem_open]
   rintro x ⟨z, rfl⟩
   obtain ⟨W, -, hzW, hsub, -⟩ := exists_affineOpen_subset_range_ker_eq_bot i hE z
-  exact ⟨(W : Set X), hsub, W.is_open', hzW⟩
+  exact ⟨(W : Set X), hsub, W.2, hzW⟩
 
 /-- **The image of a closed immersion of conormal rank `0` is clopen.**  It is closed because `i`
 is a closed immersion and open by `isOpen_range_base_of_conormalRank_zero`. -/
@@ -138,7 +138,7 @@ theorem ker_ideal_eq_bot_of_conormalRank_zero (i : Z ⟶ X) [IsClosedImmersion i
     fun z : Z => exists_affineOpen_subset_range_ker_eq_bot i hE z
   refine Scheme.IdealSheafData.ideal_eq_bot_of_cover_eq_bot _
     (fun z : Z => (⟨W z, hWaff z⟩ : X.affineOpens)) A (fun x => ?_) fun z => ?_
-  · obtain ⟨z, hz⟩ := hA x.property
+  · obtain ⟨z, hz⟩ := hA x.2
     exact ⟨z, hz ▸ hzW z⟩
   · rw [Scheme.Hom.ker_apply]
     exact hker z
@@ -174,9 +174,9 @@ theorem isIso_morphismRestrict_rangeOpens (i : Z ⟶ X) [IsClosedImmersion i]
     IsIso (i ∣_ rangeOpens i hE) := by
   have := isOpenImmersion_of_conormalRank_zero i hE
   refine (isIso_iff_isOpenImmersion_and_surjective _).2 ⟨inferInstance, ⟨fun y => ?_⟩⟩
-  change y ∈ Set.range (i ∣_ rangeOpens i hE).base
+  show y ∈ Set.range (i ∣_ rangeOpens i hE).base
   rw [range_morphismRestrict_base i (rangeOpens i hE)]
-  exact y.property
+  exact y.2
 
 /-- **Over the image, the source of the Gysin map is the relative forms of the image.**  That is,
 `(i_*Ω^p_{Z/S})|_U ≅ Ω^p_{U/S}` for `U` the image of `i`.

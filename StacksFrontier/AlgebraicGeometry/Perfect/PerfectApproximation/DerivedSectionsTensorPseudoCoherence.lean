@@ -140,6 +140,7 @@ namespace AlgebraicGeometry
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
+attribute [local instance_reducible] CategoryTheory.sheafCompose
 
 /-! ### The derived tensor product of `D(𝒪_X)`, at the standard model -/
 
@@ -197,7 +198,7 @@ theorem exists_kFlatComplex_iso_of_isQuasicoherent
     asIso ((DerivedCategory.Q (C := StructureSheafModules X.sheaf)).map p) ≪≫
       (DerivedCategory.Q (C := StructureSheafModules X.sheaf)).objObjPreimageIso K
   exact ⟨P, hP, fun j => (Stacks.Duality.prop_homology_iff_of_iso
-    (SheafOfModules.isQuasicoherent.{u, u, u} _) P eP j).1 (hK j), ⟨eP⟩⟩
+    (SheafOfModules.isQuasicoherent _) P eP j).1 (hK j), ⟨eP⟩⟩
 
 /-- **On K-flat representatives the derived tensor product of the ringed site of opens is the
 total tensor complex**, at the standard model: if `P` and `R` are K-flat complexes whose classes
@@ -229,7 +230,7 @@ theorem isQuasicoherent_homology_derivedTensor_obj_obj
       (((derivedTensor X.sheaf).obj K).obj L)).IsQuasicoherent := by
   obtain ⟨P, hP, hPqc, ⟨eP⟩⟩ := exists_kFlatComplex_iso_of_isQuasicoherent X K hK
   obtain ⟨R, hR, hRqc, ⟨eR⟩⟩ := exists_kFlatComplex_iso_of_isQuasicoherent X L hL
-  exact (Stacks.Duality.prop_homology_iff_of_iso (SheafOfModules.isQuasicoherent.{u, u, u} _) _
+  exact (Stacks.Duality.prop_homology_iff_of_iso (SheafOfModules.isQuasicoherent _) _
     (derivedTensorObjObjIsoQTotal X K L P R hP hR eP eR).symm i).2
     (Stacks.Duality.isQuasicoherent_homology_totalTensorComplex X P R hP hR hPqc hRqc i)
 
@@ -299,7 +300,10 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat
     HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor.{u, u, u, u, u} X.sheaf)
       (ComplexShape.up ℤ)]
 
-omit [(Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).Additive]
+omit [HasSheafify (Opens.grothendieckTopology X.toPresheafedSpace.carrier) AddCommGrpCat.{u}]
+    [(Opens.grothendieckTopology X.toPresheafedSpace.carrier).WEqualsLocallyBijective
+      AddCommGrpCat.{u}]
+    [(Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).Additive]
     [∀ M, ((Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).obj M).Additive]
     [∀ (K₁ K₂ : HomologicalComplex
         (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} X.sheaf)) (ComplexShape.up ℤ)),

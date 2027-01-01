@@ -117,11 +117,11 @@ theorem exists_forall_le_of_surjective_pi (R M : Type*) [CommRing R] [IsLocalRin
 
 section Biproduct
 
-variable {C : Type*} [Category C] [Preadditive C] {ι : Type}
+variable {C : Type*} [Category C] [Preadditive C] {ι : Type} [Fintype ι] [DecidableEq ι]
   {B : ι → C} [HasBiproduct B] (F : C ⥤ AddCommGrpCat.{v}) [F.Additive]
 
 /-- Every element of `F(⨁ Bᵢ)` is the sum of its components, read back through the inclusions. -/
-theorem eq_sum_map_ι_map_π [Fintype ι] (w : F.obj (⨁ B)) :
+theorem eq_sum_map_ι_map_π (w : F.obj (⨁ B)) :
     w = ∑ i, (F.map (biproduct.ι B i)).hom ((F.map (biproduct.π B i)).hom w) := by
   have h : (F.map (∑ j, biproduct.π B j ≫ biproduct.ι B j)).hom w =
       (F.map (𝟙 (⨁ B))).hom w := by
@@ -130,17 +130,15 @@ theorem eq_sum_map_ι_map_π [Fintype ι] (w : F.obj (⨁ B)) :
       ∑ j, (F.map (biproduct.π B j) ≫ F.map (biproduct.ι B j)).hom :=
     map_sum AddCommGrpCat.homAddEquiv _ _
   simp only [CategoryTheory.Functor.map_sum, CategoryTheory.Functor.map_id,
-    CategoryTheory.Functor.map_comp, e, AddMonoidHom.finsetSum_apply, AddCommGrpCat.hom_comp,
+    CategoryTheory.Functor.map_comp, e, AddMonoidHom.finset_sum_apply, AddCommGrpCat.hom_comp,
     AddMonoidHom.comp_apply, AddCommGrpCat.hom_id, AddMonoidHom.id_apply] at h
   exact h.symm
 
 /-- If `F(g)` is surjective for `g : A ⟶ ⨁ Bᵢ`, then the components of `F(g)` are jointly
 surjective onto `∏ F(Bᵢ)`. -/
-theorem exists_forall_map_comp_π_eq [Finite ι] {A : C} (g : A ⟶ ⨁ B)
+theorem exists_forall_map_comp_π_eq {A : C} (g : A ⟶ ⨁ B)
     (hg : Function.Surjective (F.map g).hom) (c : ∀ i, F.obj (B i)) :
     ∃ a, ∀ i, (F.map (g ≫ biproduct.π B i)).hom a = c i := by
-  classical
-  have := Fintype.ofFinite ι
   obtain ⟨a, ha⟩ := hg (∑ i, (F.map (biproduct.ι B i)).hom (c i))
   refine ⟨a, fun j => ?_⟩
   rw [CategoryTheory.Functor.map_comp, AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply, ha,
@@ -152,11 +150,10 @@ theorem exists_forall_map_comp_π_eq [Finite ι] {A : C} (g : A ⟶ ⨁ B)
 
 /-- A map into a finite biproduct is sent by `F` to a surjection when at most one summand has a
 nonzero image under `F` and each component of the map is sent to a surjection. -/
-theorem surjective_map_of_surjective_map_comp_π [Finite ι] {A : C} (f : A ⟶ ⨁ B)
+theorem surjective_map_of_surjective_map_comp_π {A : C} (f : A ⟶ ⨁ B)
     (hsub : ∀ i j, i ≠ j → Subsingleton (F.obj (B i)) ∨ Subsingleton (F.obj (B j)))
     (hsurj : ∀ i, Function.Surjective (F.map (f ≫ biproduct.π B i)).hom) :
     Function.Surjective (F.map f).hom := by
-  have := Fintype.ofFinite ι
   intro w
   have hzero (i : ι) (_ : Subsingleton (F.obj (B i))) (v : F.obj (⨁ B)) :
       (F.map (biproduct.ι B i)).hom ((F.map (biproduct.π B i)).hom v) = 0 := by
@@ -194,7 +191,7 @@ theorem locallyQuasiFinite_of_finite_preimage_closedPoints {Z Y : Scheme.{u}} (g
   by_contra hz
   obtain ⟨z, hz, hzc⟩ := nonempty_inter_closedPoints (Z := {z | ¬ g.QuasiFiniteAt z}) ⟨z, hz⟩
     (g.isOpen_quasiFiniteAt.isClosed_compl).isLocallyClosed
-  have hy := g.closedPoints_subset_preimage_closedPoints hzc
+  have hy := g.closePoints_subset_preimage_closedPoints hzc
   refine hz (Scheme.Hom.quasiFiniteAt_iff_isOpen_singleton_asFiber.mpr ?_)
   have : Finite (g ⁻¹' {g z}) := (h _ hy).to_subtype
   have : Finite (g.fiber (g z)) := Finite.of_equiv _ (g.fiberHomeo (g z)).toEquiv.symm
@@ -469,10 +466,10 @@ theorem finite_setOf_mem_supp_pointTestQcoh {X Y : Scheme.{u}} [IsLocallyNoether
   let e : Fin (N + 1) ↪ _ := Fin.valEmbedding.trans (Set.Infinite.natEmbedding _ hinf)
   let x : Fin (N + 1) → X := fun i => (e i : X)
   have hxinj : Function.Injective x := Subtype.val_injective.comp e.injective
-  have hx (i : Fin (N + 1)) : IsClosed {x i} := (e i).property.1
+  have hx (i : Fin (N + 1)) : IsClosed {x i} := (e i).2.1
   let A : Fin (N + 1) → Y.Modules := fun i => (T.obj (pointTestQcoh (x i))).obj
   have hle := hN (N + 1) (fun i => (A i).presheaf.stalk y)
-    (fun i => (SheafOfModules.mem_supp_iff_nontrivial_stalk _ y).mp (e i).property.2)
+    (fun i => (SheafOfModules.mem_supp_iff_nontrivial_stalk _ y).mp (e i).2.2)
     (fun i => stalkLinearMap (T.obj O).obj (T.obj (pointTestQcoh (x i))).obj
       (T.map (toPointTestQcoh (x i))).hom y)
     (exists_stalkLinearMap_eq_of_epi T (fun i => toPointTestQcoh (x i))
@@ -508,7 +505,7 @@ theorem mem_supp_quasicoherentIntegralTransform_pointTestQcoh [CompactSpace X.le
   have : N.IsQuasicoherent := Stacks.Chow.tensorPullback_isQuasicoherent pr₁ K.obj _
   refine (SheafOfModules.supp_eq_of_iso (X := Y.left)
     ((quasicoherentIntegralTransformData k X Y K).comparison.app (pointTestQcoh x))).symm ▸ ?_
-  change pr₂ p ∈ SheafOfModules.supp ((Scheme.Modules.pushforward pr₂).obj N)
+  show pr₂ p ∈ SheafOfModules.supp ((Scheme.Modules.pushforward pr₂).obj N)
   have hNC : SheafOfModules.supp N ⊆ pr₁ ⁻¹' {x} := by
     refine (supp_tensorPullback_subset pr₁ K.obj (pointTestModule x 1)).trans fun z hz => ?_
     have := hz.2
@@ -529,7 +526,7 @@ theorem mem_supp_quasicoherentIntegralTransform_pointTestQcoh [CompactSpace X.le
     ((isClosed_singleton_iff_isClosedImmersion.mpr ?_).preimage pr₁.continuous) hNC
     (inf_le_right : W ≤ pr₂ ⁻¹ᵁ V) (fun z hz => ⟨?_, hz.2⟩) hpW s hs
   · exact isClosed_singleton_iff_isClosedImmersion.mp hx
-  · change pr₁ z ∈ U
+  · show pr₁ z ∈ U
     rw [show pr₁ z = x from hz.1]
     exact hxU
 
@@ -595,10 +592,10 @@ theorem locallyQuasiFinite_schemeTheoreticSupport_of_exact
       (((hsuppK ▸ ι.isClosedEmbedding.isClosed_range).inter
         ((mem_closedPoints_iff.mp hy).preimage pr₂.continuous)).isLocallyClosed.inter
         hCc.isOpen_compl.isLocallyClosed)
-    refine hqC ⟨pr₁.closedPoints_subset_preimage_closedPoints hqc, ?_⟩
+    refine hqC ⟨pr₁.closePoints_subset_preimage_closedPoints hqc, ?_⟩
     rw [← show pr₂ q = y from hqy]
     exact mem_supp_quasicoherentIntegralTransform_pointTestQcoh k X Y K
-      (pr₁.closedPoints_subset_preimage_closedPoints hqc) hqK rfl
+      (pr₁.closePoints_subset_preimage_closedPoints hqc) hqK rfl
   have hSfin : (SheafOfModules.supp K.obj ∩ pr₂ ⁻¹' {y}).Finite :=
     (hC.biUnion fun x hx => finite_preimage_fst_inter_preimage_snd X.hom Y.hom hx.1 y).subset hS
   refine (hSfin.preimage ι.isClosedEmbedding.injective.injOn).subset fun z hz => ?_

@@ -702,7 +702,7 @@ theorem exists_index_mem_range_of_atlas
   have hsq := (hgSm i).rep.isPullback ((hNm i).lift _ _ hw)
   have hsurj : Surjective ((BigFppfOver.toScheme B S hS).map
       ((hgSm i).rep.snd ((hNm i).lift _ _ hw))) := (hgSm i).property_snd _
-  obtain ⟨y', hy'⟩ := hsurj.surj y
+  obtain ⟨y', hy'⟩ := hsurj.1 y
   have hcompat : (hgSm i).rep.fst' ((hNm i).lift _ _ hw) ≫ wm i =
       (hgSm i).rep.snd ((hNm i).lift _ _ hw) ≫
         (Over.homMk (E.f j) : Over.mk (E.f j ≫ U.hom) ⟶ U) ≫ τ := by
@@ -738,7 +738,7 @@ theorem exists_isPullback_locallyOfFiniteType_of_isFormalAlgebraicSpace
       LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map (prod.lift pa pb)) := by
   classical
   have hoiAff : ∀ {Xp : Scheme.{u}} (U : Xp.affineOpens),
-      AlgebraicGeometry.IsOpenImmersion U.val.ι := fun U => inferInstance
+      AlgebraicGeometry.IsOpenImmersion U.1.ι := fun U => inferInstance
   let : HasColimitsOfSize.{u + 1, u + 1} (FppfSheaf B S hS) := Sheaf.instHasColimitsOfSize
   obtain ⟨I, Xi, f, hXiaff, hfet, hcover⟩ := hX.2
   obtain ⟨n, hnmono, hna, hnb⟩ := exists_mono_toProd_pullback_uliftYoneda B S hS a b ξa ξb
@@ -776,10 +776,10 @@ theorem exists_isPullback_locallyOfFiniteType_of_isFormalAlgebraicSpace
       n hNm hgSm hfacm U σ hτ t
   have hchoice : ∀ x : {x : (BigFppfOver.toScheme B S hS).obj (a ⨯ b) //
       ∃ i : I, x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (wm i))},
-      ∃ (i : I) (A : ((BigFppfOver.toScheme B S hS).obj (Wm i)).affineOpens) (y : A.val),
-        (BigFppfOver.toScheme B S hS).map (wm i) (A.val.ι y) = x.val := by
+      ∃ (i : I) (A : ((BigFppfOver.toScheme B S hS).obj (Wm i)).affineOpens) (y : A.1),
+        (BigFppfOver.toScheme B S hS).map (wm i) (A.1.ι y) = x.1 := by
     intro x
-    obtain ⟨i, y, hy⟩ := x.property
+    obtain ⟨i, y, hy⟩ := x.2
     obtain ⟨A, hA, hyA, -⟩ :=
       exists_isAffineOpen_mem_and_subset (X := (BigFppfOver.toScheme B S hS).obj (Wm i))
         (x := y) (U := ⊤) trivial
@@ -793,22 +793,22 @@ theorem exists_isPullback_locallyOfFiniteType_of_isFormalAlgebraicSpace
         ((BigFppfOver.toScheme B S hS).obj Vx).size ≤
           2 ^ ((BigFppfOver.toScheme B S hS).obj (a ⨯ b)).size ∧
         ∃ p : (BigFppfOver.toScheme B S hS).obj Vx,
-          (BigFppfOver.toScheme B S hS).map (kx ≫ wm (idx x)) p = x.val := by
+          (BigFppfOver.toScheme B S hS).map (kx ≫ wm (idx x)) p = x.1 := by
     intro x
-    have : IsAffine ((Aff x).val.toScheme) := (Aff x).property
+    have : IsAffine ((Aff x).1.toScheme) := (Aff x).2
     have := hlftm (idx x)
     have hoi := hoiAff (Aff x)
-    refine ⟨Space.openSubobject B S hS (Wm (idx x)) (Aff x).val.ι hoi,
-      Space.openSubobjectHom B S hS (Wm (idx x)) (Aff x).val.ι hoi, ?_, ?_, ?_⟩
-    · rw [Space.toScheme_map_openSubobjectHom B S hS (Wm (idx x)) (Aff x).val.ι hoi]
+    refine ⟨Space.openSubobject B S hS (Wm (idx x)) (Aff x).1.ι hoi,
+      Space.openSubobjectHom B S hS (Wm (idx x)) (Aff x).1.ι hoi, ?_, ?_, ?_⟩
+    · rw [Space.toScheme_map_openSubobjectHom B S hS (Wm (idx x)) (Aff x).1.ι hoi]
       exact hoi
-    · change ((Aff x).val.toScheme).size ≤ _
+    · show ((Aff x).1.toScheme).size ≤ _
       exact (Scheme.size_le_of_locallyOfFiniteType
-        ((Aff x).val.ι ≫ (BigFppfOver.toScheme B S hS).map (wm (idx x)))).trans
+        ((Aff x).1.ι ≫ (BigFppfOver.toScheme B S hS).map (wm (idx x)))).trans
         (Cardinal.cantor _).le
     · refine ⟨pt x, ?_⟩
       rw [Functor.map_comp,
-        Space.toScheme_map_openSubobjectHom B S hS (Wm (idx x)) (Aff x).val.ι hoi]
+        Space.toScheme_map_openSubobjectHom B S hS (Wm (idx x)) (Aff x).1.ι hoi]
       exact hpt x
   choose V kc hkcopen hsizeV hptV using hfam
   -- the properties of the refined family
@@ -851,7 +851,7 @@ theorem exists_isPullback_locallyOfFiniteType_of_isFormalAlgebraicSpace
     intro x
     have := hkcopen x
     have := hlftm (idx x)
-    change LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map (kk x) ≫
+    show LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map (kk x) ≫
       (BigFppfOver.toScheme B S hS).map wc)
     rw [← Functor.map_comp, hkkwc x, Functor.map_comp]
     infer_instance
@@ -1212,7 +1212,7 @@ theorem relative_isSeparated_diag_of_isFormalAlgebraicSpace
     fun _ _ g fst snd sq => ?_⟩
   have _ : Mono ((BigFppfOver.toScheme B S hS).map snd) :=
     mono_toScheme_map_of_isPullback_diag_sheaf B S hS g fst snd sq
-  change AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map snd)
+  show AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map snd)
   infer_instance
 
 /-- **Stacks 0AN2, local finite type, for a morphism whose source is an *arbitrary* formal

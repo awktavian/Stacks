@@ -412,7 +412,7 @@ theorem Hom.exists_comp_eq_of_mem_fpqcPrecoverage {ι : Type*} {a b : PolarizedF
             CategoryTheory.Functor.map_id] }
   refine ⟨⟨β₀, M, hcart, e⟩, rfl, rfl, fun i => ?_⟩
   refine Hom.comp_eq_of_lineBundleIso_hom (c i) _ (φ i) (hbase i) (hM i) ?_
-  change (Scheme.Modules.pullback (c i).totalMap).map α ≫ (c i).lineBundleIso.hom = _
+  show (Scheme.Modules.pullback (c i).totalMap).map α ≫ (c i).lineBundleIso.hom = _
   rw [hα i, lineBundleComparison]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
@@ -439,8 +439,8 @@ instance instIsFiberedPolarizedStackUnconditional :
 /-- The base of an object of the fibre of `𝒫olarized` over `W` is the underlying scheme of
 `W`. -/
 theorem polarizedSliceProjection_fiber_base {W : BigFppfOver B S hS}
-    (a : (polarizedSliceProjection B hS hT).Fiber W) : a.val.base = W.left :=
-  congrArg Comma.left a.property
+    (a : (polarizedSliceProjection B hS hT).Fiber W) : a.1.base = W.left :=
+  congrArg Comma.left a.2
 
 /-- The base of the source of a morphism of polarized families lying over `h : W ⟶ W'` is the
 underlying scheme of `W`. -/
@@ -496,7 +496,7 @@ abbrev polarizedRestriction (x : (polarizedSliceProjection B hS hT).Fiber U)
 fppf site of `U`. -/
 abbrev polarizedRestrictionMap (x : (polarizedSliceProjection B hS hT).Fiber U)
     {V V' : BigFppfOver B U.left.obj U.left.property} (f : V' ⟶ V) :
-    (polarizedRestriction B hS hT U x V').val ⟶ (polarizedRestriction B hS hT U x V).val :=
+    (polarizedRestriction B hS hT U x V').1 ⟶ (polarizedRestriction B hS hT U x V).1 :=
   Functor.pullbackFiberMap (polarizedSliceProjection B hS hT) x
     ((Over.iteratedSliceBackward U).map f)
 
@@ -516,8 +516,8 @@ theorem polarizedMorPresheaf_map_eq_iff {x y : (polarizedSliceProjection B hS hT
     (m : polarizedRestriction B hS hT U x V ⟶ polarizedRestriction B hS hT U y V)
     (n : polarizedRestriction B hS hT U x V' ⟶ polarizedRestriction B hS hT U y V') :
     (polarizedMorPresheaf B hS hT U x y).map f.op m = n ↔
-      n.val ≫ polarizedRestrictionMap B hS hT U y f =
-        polarizedRestrictionMap B hS hT U x f ≫ m.val := by
+      n.1 ≫ polarizedRestrictionMap B hS hT U y f =
+        polarizedRestrictionMap B hS hT U x f ≫ m.1 := by
   constructor
   · rintro rfl
     exact Functor.fiberInclusion_map_morRestrict_comp_pullbackFiberMap _ x y
@@ -525,7 +525,7 @@ theorem polarizedMorPresheaf_map_eq_iff {x y : (polarizedSliceProjection B hS hT
   · intro hn
     symm
     refine Functor.morRestrict_uniq _ x y ((Over.iteratedSliceBackward U).map f) m n ?_
-    change n.val ≫ _ = _ ≫ m.val ≫ _
+    show n.1 ≫ _ = _ ≫ m.1 ≫ _
     rw [← Functor.pullbackFiberMap_fac _ y ((Over.iteratedSliceBackward U).map f),
       ← Category.assoc, hn, Category.assoc]
 
@@ -549,8 +549,8 @@ theorem polarizedRestrictionMap_comp_of_compatible
     (m₂ : polarizedRestriction B hS hT U x V₂ ⟶ polarizedRestriction B hS hT U y V₂)
     (hm : (polarizedMorPresheaf B hS hT U x y).map a.op m₁ =
       (polarizedMorPresheaf B hS hT U x y).map b.op m₂) :
-    polarizedRestrictionMap B hS hT U x a ≫ m₁.val ≫ polarizedRestrictionMap B hS hT U y f₁ =
-      polarizedRestrictionMap B hS hT U x b ≫ m₂.val ≫ polarizedRestrictionMap B hS hT U y f₂ := by
+    polarizedRestrictionMap B hS hT U x a ≫ m₁.1 ≫ polarizedRestrictionMap B hS hT U y f₁ =
+      polarizedRestrictionMap B hS hT U x b ≫ m₂.1 ≫ polarizedRestrictionMap B hS hT U y f₂ := by
   have h₁ := (polarizedMorPresheaf_map_eq_iff a m₁ _).1 rfl
   have h₂ := (polarizedMorPresheaf_map_eq_iff b m₂ _).1 hm.symm
   rw [← Category.assoc, ← h₁, Category.assoc, polarizedRestrictionMap_comp_eq y h,
@@ -581,10 +581,10 @@ theorem ofArrows_polarizedRestrictionMap_baseMap_mem_fppfPrecoverage
     (hf : Presieve.ofArrows (fun i => B.inclusion.obj (V i).left)
       (fun i => B.inclusion.map (f i).left) ∈
         Scheme.fppfPrecoverage.{u} (B.inclusion.obj V₀.left)) :
-    Presieve.ofArrows (fun i => B.inclusion.obj (polarizedRestriction B hS hT U x (V i)).val.base)
+    Presieve.ofArrows (fun i => B.inclusion.obj (polarizedRestriction B hS hT U x (V i)).1.base)
       (fun i => B.inclusion.map (polarizedRestrictionMap B hS hT U x (f i)).baseMap) ∈
         Scheme.fppfPrecoverage.{u}
-          (B.inclusion.obj (polarizedRestriction B hS hT U x V₀).val.base) := by
+          (B.inclusion.obj (polarizedRestriction B hS hT U x V₀).1.base) := by
   rw [funext fun i => polarizedRestrictionMap_inclusion_map_baseMap_eq x (f i)]
   exact Presieve.ofArrows_eqToHom_mem _
     (congrArg B.inclusion.obj (polarizedSliceProjection_fiber_base B hS hT
@@ -601,9 +601,9 @@ theorem ofArrows_polarizedRestrictionMap_totalMap_mem_fpqcPrecoverage
     (hf : Presieve.ofArrows (fun i => B.inclusion.obj (V i).left)
       (fun i => B.inclusion.map (f i).left) ∈
         Scheme.fppfPrecoverage.{u} (B.inclusion.obj V₀.left)) :
-    Presieve.ofArrows (fun i => (polarizedRestriction B hS hT U x (V i)).val.total)
+    Presieve.ofArrows (fun i => (polarizedRestriction B hS hT U x (V i)).1.total)
       (fun i => (polarizedRestrictionMap B hS hT U x (f i)).totalMap) ∈
-        Scheme.fpqcPrecoverage.{u} (polarizedRestriction B hS hT U x V₀).val.total :=
+        Scheme.fpqcPrecoverage.{u} (polarizedRestriction B hS hT U x V₀).1.total :=
   Scheme.fppfPrecoverage_le_fpqcPrecoverage _
     (PolarizedFamily.ofArrows_totalMap_mem_fppfPrecoverage _
       (ofArrows_polarizedRestrictionMap_baseMap_mem_fppfPrecoverage x f hf))
@@ -616,11 +616,11 @@ of schemes, and the squares of total spaces over it are cartesian. -/
 theorem exists_lift_polarizedRestriction (x : (polarizedSliceProjection B hS hT).Fiber U)
     {V₁ V₂ V : BigFppfOver B U.left.obj U.left.property} (f₁ : V₁ ⟶ V) (f₂ : V₂ ⟶ V)
     [HasPullback f₁ f₂] {Z : Scheme.{u}}
-    (g₁ : Z ⟶ (polarizedRestriction B hS hT U x V₁).val.total)
-    (g₂ : Z ⟶ (polarizedRestriction B hS hT U x V₂).val.total)
+    (g₁ : Z ⟶ (polarizedRestriction B hS hT U x V₁).1.total)
+    (g₂ : Z ⟶ (polarizedRestriction B hS hT U x V₂).1.total)
     (h : g₁ ≫ (polarizedRestrictionMap B hS hT U x f₁).totalMap =
       g₂ ≫ (polarizedRestrictionMap B hS hT U x f₂).totalMap) :
-    ∃ z : Z ⟶ (polarizedRestriction B hS hT U x (pullback f₁ f₂)).val.total,
+    ∃ z : Z ⟶ (polarizedRestriction B hS hT U x (pullback f₁ f₂)).1.total,
       z ≫ (polarizedRestrictionMap B hS hT U x (pullback.fst f₁ f₂)).totalMap = g₁ ∧
         z ≫ (polarizedRestrictionMap B hS hT U x (pullback.snd f₁ f₂)).totalMap = g₂ := by
   have := preservesPullbacks_bigFppfOverToScheme B U.left.obj U.left.property
@@ -640,15 +640,15 @@ theorem exists_lift_polarizedRestriction (x : (polarizedSliceProjection B hS hT)
   set c₂ := polarizedRestrictionMap B hS hT U x f₂
   set ca := polarizedRestrictionMap B hS hT U x (pullback.fst f₁ f₂)
   set cb := polarizedRestrictionMap B hS hT U x (pullback.snd f₁ f₂)
-  have hw : (g₁ ≫ (polarizedRestriction B hS hT U x V₁).val.toBase) ≫
+  have hw : (g₁ ≫ (polarizedRestriction B hS hT U x V₁).1.toBase) ≫
       B.inclusion.map c₁.baseMap =
-      (g₂ ≫ (polarizedRestriction B hS hT U x V₂).val.toBase) ≫ B.inclusion.map c₂.baseMap := by
+      (g₂ ≫ (polarizedRestriction B hS hT U x V₂).1.toBase) ≫ B.inclusion.map c₂.baseMap := by
     rw [Category.assoc, Category.assoc, ← c₁.cartesian.w, ← c₂.cartesian.w,
       ← Category.assoc, h, Category.assoc]
   let ζ := hbase.lift _ _ hw
   let z := ca.cartesian.lift g₁ ζ (hbase.lift_fst _ _ hw).symm
   have hz₁ : z ≫ ca.totalMap = g₁ := ca.cartesian.lift_fst _ _ _
-  have hz₀ : z ≫ (polarizedRestriction B hS hT U x (pullback f₁ f₂)).val.toBase = ζ :=
+  have hz₀ : z ≫ (polarizedRestriction B hS hT U x (pullback f₁ f₂)).1.toBase = ζ :=
     ca.cartesian.lift_snd _ _ _
   have hcomm : ca ≫ c₁ = cb ≫ c₂ := polarizedRestrictionMap_comp_eq x pullback.condition
   refine ⟨z, hz₁, c₂.cartesian.hom_ext ?_ ?_⟩
@@ -665,12 +665,12 @@ theorem polarizedRestriction_totalMap_comp_eq_of_compatible
     {V : ι → BigFppfOver B U.left.obj U.left.property} (f : ∀ i, V i ⟶ V₀)
     (m : ∀ i, polarizedRestriction B hS hT U x (V i) ⟶ polarizedRestriction B hS hT U y (V i))
     (hm : Presieve.Arrows.Compatible (polarizedMorPresheaf B hS hT U x y) f m) (i j : ι)
-    {Z : Scheme.{u}} (g₁ : Z ⟶ (polarizedRestriction B hS hT U x (V i)).val.total)
-    (g₂ : Z ⟶ (polarizedRestriction B hS hT U x (V j)).val.total)
+    {Z : Scheme.{u}} (g₁ : Z ⟶ (polarizedRestriction B hS hT U x (V i)).1.total)
+    (g₂ : Z ⟶ (polarizedRestriction B hS hT U x (V j)).1.total)
     (h : g₁ ≫ (polarizedRestrictionMap B hS hT U x (f i)).totalMap =
       g₂ ≫ (polarizedRestrictionMap B hS hT U x (f j)).totalMap) :
-    g₁ ≫ ((m i).val ≫ polarizedRestrictionMap B hS hT U y (f i)).totalMap =
-      g₂ ≫ ((m j).val ≫ polarizedRestrictionMap B hS hT U y (f j)).totalMap := by
+    g₁ ≫ ((m i).1 ≫ polarizedRestrictionMap B hS hT U y (f i)).totalMap =
+      g₂ ≫ ((m j).1 ≫ polarizedRestrictionMap B hS hT U y (f j)).totalMap := by
   have := hasPullbacks_bigFppfOver B U.left.obj U.left.property
   obtain ⟨z, rfl, rfl⟩ := exists_lift_polarizedRestriction x (f i) (f j) g₁ g₂ h
   have hc := polarizedRestrictionMap_comp_of_compatible pullback.condition (m i) (m j)
@@ -687,21 +687,21 @@ theorem polarizedRestriction_canStep_lineBundleComparison_eq_of_compatible
     {V : ι → BigFppfOver B U.left.obj U.left.property} (f : ∀ i, V i ⟶ V₀)
     (m : ∀ i, polarizedRestriction B hS hT U x (V i) ⟶ polarizedRestriction B hS hT U y (V i))
     (hm : Presieve.Arrows.Compatible (polarizedMorPresheaf B hS hT U x y) f m)
-    (M : (polarizedRestriction B hS hT U x V₀).val.total ⟶
-      (polarizedRestriction B hS hT U y V₀).val.total)
+    (M : (polarizedRestriction B hS hT U x V₀).1.total ⟶
+      (polarizedRestriction B hS hT U y V₀).1.total)
     (hM : ∀ i, (polarizedRestrictionMap B hS hT U x (f i)).totalMap ≫ M =
-      ((m i).val ≫ polarizedRestrictionMap B hS hT U y (f i)).totalMap)
-    {Z : Scheme.{u}} (k : Z ⟶ (polarizedRestriction B hS hT U x V₀).val.total) (i j : ι)
-    (g₁ : Z ⟶ (polarizedRestriction B hS hT U x (V i)).val.total)
-    (g₂ : Z ⟶ (polarizedRestriction B hS hT U x (V j)).val.total)
+      ((m i).1 ≫ polarizedRestrictionMap B hS hT U y (f i)).totalMap)
+    {Z : Scheme.{u}} (k : Z ⟶ (polarizedRestriction B hS hT U x V₀).1.total) (i j : ι)
+    (g₁ : Z ⟶ (polarizedRestriction B hS hT U x (V i)).1.total)
+    (g₂ : Z ⟶ (polarizedRestriction B hS hT U x (V j)).1.total)
     (h₁ : g₁ ≫ (polarizedRestrictionMap B hS hT U x (f i)).totalMap = k)
     (h₂ : g₂ ≫ (polarizedRestrictionMap B hS hT U x (f j)).totalMap = k) :
     canStep g₁ (polarizedRestrictionMap B hS hT U x (f i)).totalMap k h₁
         (PolarizedFamily.lineBundleComparison (polarizedRestrictionMap B hS hT U x (f i))
-          ((m i).val ≫ polarizedRestrictionMap B hS hT U y (f i)) M (hM i)) =
+          ((m i).1 ≫ polarizedRestrictionMap B hS hT U y (f i)) M (hM i)) =
       canStep g₂ (polarizedRestrictionMap B hS hT U x (f j)).totalMap k h₂
         (PolarizedFamily.lineBundleComparison (polarizedRestrictionMap B hS hT U x (f j))
-          ((m j).val ≫ polarizedRestrictionMap B hS hT U y (f j)) M (hM j)) := by
+          ((m j).1 ≫ polarizedRestrictionMap B hS hT U y (f j)) M (hM j)) := by
   have := hasPullbacks_bigFppfOver B U.left.obj U.left.property
   obtain ⟨z, rfl, rfl⟩ :=
     exists_lift_polarizedRestriction x (f i) (f j) g₁ g₂ (h₁.trans h₂.symm)
@@ -723,10 +723,10 @@ theorem polarizedRestriction_canStep_lineBundleComparison_eq_of_compatible
       (PolarizedFamily.comp_totalMap _ _).symm
       (by rw [PolarizedFamily.comp_totalMap, ← Category.assoc]; exact h₂) h₂,
     PolarizedFamily.canStep_lineBundleComparison, PolarizedFamily.canStep_lineBundleComparison]
-  have key : ∀ (c c' : (polarizedRestriction B hS hT U x (pullback (f i) (f j))).val ⟶
-      (polarizedRestriction B hS hT U x V₀).val)
-      (ψ ψ' : (polarizedRestriction B hS hT U x (pullback (f i) (f j))).val ⟶
-        (polarizedRestriction B hS hT U y V₀).val), c = c' → ψ = ψ' →
+  have key : ∀ (c c' : (polarizedRestriction B hS hT U x (pullback (f i) (f j))).1 ⟶
+      (polarizedRestriction B hS hT U x V₀).1)
+      (ψ ψ' : (polarizedRestriction B hS hT U x (pullback (f i) (f j))).1 ⟶
+        (polarizedRestriction B hS hT U y V₀).1), c = c' → ψ = ψ' →
       ∀ h₁ h₂ h₃ h₄, canStep z c.totalMap k h₁ (PolarizedFamily.lineBundleComparison c ψ M h₂) =
         canStep z c'.totalMap k h₃ (PolarizedFamily.lineBundleComparison c' ψ' M h₄) := by
     rintro c _ ψ _ rfl rfl _ _ _ _
@@ -744,27 +744,27 @@ theorem polarizedRestrictionMap_baseMap_comp_eqToHom
           (polarizedRestriction B hS hT U x V₀)).trans
           (polarizedSliceProjection_fiber_base B hS hT
             (polarizedRestriction B hS hT U y V₀)).symm) =
-      (m.val ≫ polarizedRestrictionMap B hS hT U y f).baseMap := by
-  have := m.property
+      (m.1 ≫ polarizedRestrictionMap B hS hT U y f).baseMap := by
+  have := m.2
   rw [PolarizedFamily.comp_baseMap,
     polarizedSliceProjection_baseMap_eq B hS hT ((Over.iteratedSliceBackward U).map f).left
       (polarizedRestrictionMap B hS hT U x f),
     polarizedSliceProjection_baseMap_eq B hS hT ((Over.iteratedSliceBackward U).map f).left
       (polarizedRestrictionMap B hS hT U y f),
     polarizedSliceProjection_baseMap_eq B hS hT
-      (𝟙 ((Over.iteratedSliceBackward U).obj V).left) m.val]
+      (𝟙 ((Over.iteratedSliceBackward U).obj V).left) m.1]
   exact eqToHom_comp_comp_eqToHom_eq _ _ _ _ _ _ _ _
 
 /-- A morphism of polarized families between two objects of the fibre over `W` lies over the
 identity of `W` as soon as its base map is the identification of the two bases. -/
 theorem polarizedSliceProjection_isHomLift_id_of_baseMap_eq {W : BigFppfOver B S hS}
-    (a b : (polarizedSliceProjection B hS hT).Fiber W) (χ : a.val ⟶ b.val)
+    (a b : (polarizedSliceProjection B hS hT).Fiber W) (χ : a.1 ⟶ b.1)
     (hχ : χ.baseMap = eqToHom ((polarizedSliceProjection_fiber_base B hS hT a).trans
       (polarizedSliceProjection_fiber_base B hS hT b).symm)) :
     (polarizedSliceProjection B hS hT).IsHomLift (𝟙 W) χ := by
-  refine IsHomLift.of_fac' _ _ _ a.property b.property ?_
+  refine IsHomLift.of_fac' _ _ _ a.2 b.2 ?_
   apply Over.OverMorphism.ext
-  change χ.baseMap = _
+  show χ.baseMap = _
   rw [hχ]
   simp only [Over.eqToHom_left, Category.id_comp, eqToHom_trans]
   rfl
@@ -789,7 +789,7 @@ theorem isSheafFor_polarizedMorPresheaf (x y : (polarizedSliceProjection B hS hT
   have hcx := ofArrows_polarizedRestrictionMap_totalMap_mem_fpqcPrecoverage x f hf
   have hcy := ofArrows_polarizedRestrictionMap_totalMap_mem_fpqcPrecoverage y f hf
   obtain ⟨M, hM, -⟩ := Scheme.existsUnique_comp_eq_of_mem_fpqcPrecoverage _ hcx
-    (fun i => ((m i).val ≫ polarizedRestrictionMap B hS hT U y (f i)).totalMap)
+    (fun i => ((m i).1 ≫ polarizedRestrictionMap B hS hT U y (f i)).totalMap)
     (fun i j Z g₁ g₂ h => polarizedRestriction_totalMap_comp_eq_of_compatible f m hm i j g₁ g₂ h)
   let m' : ∀ i, polarizedRestriction B hS hT U y (V i) ⟶ polarizedRestriction B hS hT U x (V i) :=
     fun i => inv (m i)
@@ -799,21 +799,21 @@ theorem isSheafFor_polarizedMorPresheaf (x y : (polarizedSliceProjection B hS hT
         inv ((polarizedMorPresheaf B hS hT U x y).map g.op n) := by
     intro W V' g n
     refine IsIso.eq_inv_of_inv_hom_id ?_
-    change Functor.morRestrict _ y x _ (inv n) ≫ Functor.morRestrict _ x y _ n = 𝟙 _
+    show Functor.morRestrict _ y x _ (inv n) ≫ Functor.morRestrict _ x y _ n = 𝟙 _
     rw [← Functor.morRestrict_comp_hom, IsIso.inv_hom_id, Functor.morRestrict_id_hom]
   have hm' : Presieve.Arrows.Compatible (polarizedMorPresheaf B hS hT U y x) f m' := by
     intro i j Z g₁ g₂ h
-    change (polarizedMorPresheaf B hS hT U y x).map g₁.op (inv (m i)) =
+    show (polarizedMorPresheaf B hS hT U y x).map g₁.op (inv (m i)) =
       (polarizedMorPresheaf B hS hT U y x).map g₂.op (inv (m j))
     rw [hinv, hinv]
     exact IsIso.inv_eq_inv.mpr (hm i j Z g₁ g₂ h)
   obtain ⟨N, hN, -⟩ := Scheme.existsUnique_comp_eq_of_mem_fpqcPrecoverage _ hcy
-    (fun i => ((m' i).val ≫ polarizedRestrictionMap B hS hT U x (f i)).totalMap)
+    (fun i => ((m' i).1 ≫ polarizedRestrictionMap B hS hT U x (f i)).totalMap)
     (fun i j Z g₁ g₂ h =>
       polarizedRestriction_totalMap_comp_eq_of_compatible f m' hm' i j g₁ g₂ h)
-  have hmi : ∀ i, (m i).val ≫ (m' i).val = 𝟙 _ := fun i =>
+  have hmi : ∀ i, (m i).1 ≫ (m' i).1 = 𝟙 _ := fun i =>
     congrArg Subtype.val (IsIso.hom_inv_id (m i))
-  have hmi' : ∀ i, (m' i).val ≫ (m i).val = 𝟙 _ := fun i =>
+  have hmi' : ∀ i, (m' i).1 ≫ (m i).1 = 𝟙 _ := fun i =>
     congrArg Subtype.val (IsIso.inv_hom_id (m i))
   have hMN : M ≫ N = 𝟙 _ := hom_ext_of_mem_fpqcPrecoverage _ hcx fun i => by
     rw [← Category.assoc, hM i, PolarizedFamily.comp_totalMap, Category.assoc, hN i,
@@ -824,27 +824,27 @@ theorem isSheafFor_polarizedMorPresheaf (x y : (polarizedSliceProjection B hS hT
       PolarizedFamily.comp_totalMap, ← Category.assoc, ← PolarizedFamily.comp_totalMap, hmi' i,
       PolarizedFamily.id_totalMap, Category.id_comp, Category.comp_id]
   have : IsIso M := ⟨⟨N, hMN, hNM⟩⟩
-  let β₀ : (polarizedRestriction B hS hT U x V₀).val.base ⟶
-      (polarizedRestriction B hS hT U y V₀).val.base :=
+  let β₀ : (polarizedRestriction B hS hT U x V₀).1.base ⟶
+      (polarizedRestriction B hS hT U y V₀).1.base :=
     eqToHom ((polarizedSliceProjection_fiber_base B hS hT
       (polarizedRestriction B hS hT U x V₀)).trans
       (polarizedSliceProjection_fiber_base B hS hT (polarizedRestriction B hS hT U y V₀)).symm)
   have hbase : ∀ i, (polarizedRestrictionMap B hS hT U x (f i)).baseMap ≫ β₀ =
-      ((m i).val ≫ polarizedRestrictionMap B hS hT U y (f i)).baseMap := fun i =>
+      ((m i).1 ≫ polarizedRestrictionMap B hS hT U y (f i)).baseMap := fun i =>
     polarizedRestrictionMap_baseMap_comp_eqToHom (f i) (m i)
-  have hcomm : M ≫ (polarizedRestriction B hS hT U y V₀).val.toBase =
-      (polarizedRestriction B hS hT U x V₀).val.toBase ≫ B.inclusion.map β₀ :=
+  have hcomm : M ≫ (polarizedRestriction B hS hT U y V₀).1.toBase =
+      (polarizedRestriction B hS hT U x V₀).1.toBase ≫ B.inclusion.map β₀ :=
     hom_ext_of_mem_fpqcPrecoverage _ hcx fun i => by
       rw [← Category.assoc, hM i,
-        ((m i).val ≫ polarizedRestrictionMap B hS hT U y (f i)).cartesian.w, ← hbase i,
+        ((m i).1 ≫ polarizedRestrictionMap B hS hT U y (f i)).cartesian.w, ← hbase i,
         Functor.map_comp, ← Category.assoc,
         ← (polarizedRestrictionMap B hS hT U x (f i)).cartesian.w, Category.assoc]
-  have hcart : IsPullback M (polarizedRestriction B hS hT U x V₀).val.toBase
-      (polarizedRestriction B hS hT U y V₀).val.toBase (B.inclusion.map β₀) :=
+  have hcart : IsPullback M (polarizedRestriction B hS hT U x V₀).1.toBase
+      (polarizedRestriction B hS hT U y V₀).1.toBase (B.inclusion.map β₀) :=
     IsPullback.of_horiz_isIso ⟨hcomm⟩
   obtain ⟨χ, hχb, -, hχ⟩ := PolarizedFamily.Hom.exists_comp_eq_of_mem_fpqcPrecoverage
     (fun i => polarizedRestrictionMap B hS hT U x (f i)) hcx
-    (fun i => (m i).val ≫ polarizedRestrictionMap B hS hT U y (f i)) β₀ hbase M hM hcart
+    (fun i => (m i).1 ≫ polarizedRestrictionMap B hS hT U y (f i)) β₀ hbase M hM hcart
     (fun Z k i j g₁ g₂ h₁ h₂ =>
       polarizedRestriction_canStep_lineBundleComparison_eq_of_compatible f m hm M hM k i j
         g₁ g₂ h₁ h₂)
@@ -855,13 +855,13 @@ theorem isSheafFor_polarizedMorPresheaf (x y : (polarizedSliceProjection B hS hT
   apply Functor.Fiber.hom_ext
   refine PolarizedFamily.Hom.ext_of_comp_eq_of_mem_fpqcPrecoverage _ hcx ?_ fun i => ?_
   · have : (polarizedSliceProjection B hS hT).IsHomLift
-        (𝟙 ((Over.iteratedSliceBackward U).obj V₀).left) t'.val := t'.property
-    change t'.val.baseMap = χ.baseMap
+        (𝟙 ((Over.iteratedSliceBackward U).obj V₀).left) t'.1 := t'.2
+    show t'.1.baseMap = χ.baseMap
     rw [polarizedSliceProjection_baseMap_eq B hS hT
-      (𝟙 ((Over.iteratedSliceBackward U).obj V₀).left) t'.val, hχb]
+      (𝟙 ((Over.iteratedSliceBackward U).obj V₀).left) t'.1, hχb]
     simp only [Over.id_left, Category.id_comp, eqToHom_trans]
     rfl
-  · change _ ≫ t'.val = _ ≫ χ
+  · show _ ≫ t'.1 = _ ≫ χ
     rw [← (polarizedMorPresheaf_map_eq_iff (f i) t' (m i)).1 (ht' i), hχ i]
 
 /-- **`Mor(x, y)` is an fppf sheaf on the big fppf site of `U`.** -/
@@ -918,7 +918,7 @@ theorem polarizedIsomPresheafObjEquiv_apply (U : BigFppfOver B S hS)
     (x y : (polarizedStackUnconditional B hS hT).val.p.Fiber U)
     (V : BigFppfOver B U.left.obj U.left.property)
     (s : (polarizedIsomPresheaf B hS hT U x y).obj (op V)) :
-    polarizedIsomPresheafObjEquiv B hS hT U x y V s = s.val :=
+    polarizedIsomPresheafObjEquiv B hS hT U x y V s = s.1 :=
   rfl
 
 /-- `AlgebraicGeometry.polarizedIsomPresheafObjEquiv` carries the restriction maps of `Isom(x, y)`
@@ -942,10 +942,10 @@ theorem polarizedIsomPresheaf_map_eq_iff (U : BigFppfOver B S hS)
     (s : (polarizedIsomPresheaf B hS hT U x y).obj (op V))
     (s' : (polarizedIsomPresheaf B hS hT U x y).obj (op V')) :
     (polarizedIsomPresheaf B hS hT U x y).map f.op s = s' ↔
-      (polarizedIsomPresheafObjEquiv B hS hT U x y V' s').val ≫
+      (polarizedIsomPresheafObjEquiv B hS hT U x y V' s').1 ≫
           polarizedRestrictionMap B hS hT U y f =
         polarizedRestrictionMap B hS hT U x f ≫
-          (polarizedIsomPresheafObjEquiv B hS hT U x y V s).val := by
+          (polarizedIsomPresheafObjEquiv B hS hT U x y V s).1 := by
   rw [← (polarizedIsomPresheafObjEquiv B hS hT U x y V').injective.eq_iff,
     polarizedIsomPresheafObjEquiv_map]
   exact polarizedMorPresheaf_map_eq_iff f _ _
@@ -956,14 +956,14 @@ underlying scheme of `W`: a cartesian square over the identity together with a c
 polarizations. -/
 def polarizedFiberHomEquiv {W : BigFppfOver B S hS}
     (a b : (polarizedSliceProjection B hS hT).Fiber W) :
-    (a ⟶ b) ≃ {χ : a.val ⟶ b.val // χ.baseMap =
+    (a ⟶ b) ≃ {χ : a.1 ⟶ b.1 // χ.baseMap =
       eqToHom ((polarizedSliceProjection_fiber_base B hS hT a).trans
         (polarizedSliceProjection_fiber_base B hS hT b).symm)} where
-  toFun χ := ⟨χ.val, by
-    have : (polarizedSliceProjection B hS hT).IsHomLift (𝟙 W) χ.val := χ.property
-    rw [polarizedSliceProjection_baseMap_eq B hS hT (𝟙 W) χ.val]
+  toFun χ := ⟨χ.1, by
+    have : (polarizedSliceProjection B hS hT).IsHomLift (𝟙 W) χ.1 := χ.2
+    rw [polarizedSliceProjection_baseMap_eq B hS hT (𝟙 W) χ.1]
     simp only [Over.id_left, Category.id_comp, eqToHom_trans]⟩
-  invFun χ := ⟨χ.val, polarizedSliceProjection_isHomLift_id_of_baseMap_eq a b χ.val χ.property⟩
+  invFun χ := ⟨χ.1, polarizedSliceProjection_isHomLift_id_of_baseMap_eq a b χ.1 χ.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

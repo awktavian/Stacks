@@ -117,7 +117,7 @@ theorem exists_section_basicOpen_le {A : Type u} [CommRing A] [IsDomain A]
     ∃ f : Γ(P.toScheme, ⊤), f ≠ 0 ∧ P.toScheme.basicOpen f ≤ P.ι ⁻¹ᵁ V' := by
   obtain ⟨I, hI⟩ := exists_eq_zeroLocusCompl (CommRingCat.of A) V'
   obtain ⟨x₀⟩ := hne
-  obtain ⟨x, hx⟩ : ∃ x : Spec (CommRingCat.of A), x ∈ V' := ⟨x₀.val, x₀.property⟩
+  obtain ⟨x, hx⟩ : ∃ x : Spec (CommRingCat.of A), x ∈ V' := ⟨x₀.1, x₀.2⟩
   -- `I` has a nonzero element, because `V'` is nonempty.
   obtain ⟨a, haI, ha0⟩ : ∃ a ∈ I, a ≠ (0 : ToType (CommRingCat.of A)) := by
     by_contra hcon
@@ -249,7 +249,7 @@ theorem isCoherent_pushforward_structureSheaf_of_forall_affineOpen_prime {W Z : 
       fun _ => ⟨0, Subsingleton.elim _ _⟩
   have hVne : Nonempty V := by
     rw [← TopologicalSpace.Opens.coe_eq_empty] at hVbot
-    exact Set.nonempty_coe_sort.mpr (Set.ne_empty_iff_nonempty.mp hVbot)
+    exact Set.nonempty_coe_sort.mpr (Set.nonempty_iff_ne_empty.mpr hVbot)
   exact module_finite_sections_of_isCoherent Γ(Z, V) _
     (isCoherent_pushforward_structureSheaf_of_forall_localization Γ(Z, V) _
       (hstep V hV hVne))
@@ -355,7 +355,7 @@ theorem isCoherent_pushforward_structureSheaf_localRing (d : ℕ)
   have hdrop : ∀ y : (Stacks.Divisors.puncturedSpectrum A).toScheme,
       ringKrullDim ((Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf.stalk y) <
         ringKrullDim A := fun y =>
-    ringKrullDim_stalk_puncturedSpectrum_lt y.val (Set.mem_compl_singleton_iff.mp y.property)
+    ringKrullDim_stalk_puncturedSpectrum_lt y.1 (Set.mem_compl_singleton_iff.mp y.2)
   have hd1 : 0 < d := by
     rcases Nat.eq_zero_or_pos d with hd | hd
     · obtain ⟨y₁⟩ := hPne
@@ -365,13 +365,13 @@ theorem isCoherent_pushforward_structureSheaf_localRing (d : ℕ)
     · exact hd
   have hout : ∀ y : (Stacks.Divisors.puncturedSpectrum A).toScheme,
       y ∉ Set.range ((Stacks.Divisors.puncturedSpectrum A).ι ⁻¹ᵁ V').ι.base →
-      (y.val : PrimeSpectrum A) ∉ V' := fun y hy hc => hy ⟨⟨y, hc⟩, rfl⟩
+      (y.1 : PrimeSpectrum A) ∉ V' := fun y hy hc => hy ⟨⟨y, hc⟩, rfl⟩
   have hGcoh := ih (d - 1) (by omega)
     ((Stacks.Divisors.puncturedSpectrum A).ι ⁻¹ᵁ V').toScheme
     (Stacks.Divisors.puncturedSpectrum A).toScheme
     ((Stacks.Divisors.puncturedSpectrum A).ι ⁻¹ᵁ V').ι
-    (fun y hy => isCoherent_pushforward_structureSheaf_puncturedSpectrum_stalk y.val
-      (Set.mem_compl_singleton_iff.mp y.property) (hcohA y.val (hout y hy)))
+    (fun y hy => isCoherent_pushforward_structureSheaf_puncturedSpectrum_stalk y.1
+      (Set.mem_compl_singleton_iff.mp y.2) (hcohA y.1 (hout y hy)))
     (fun y _ => le_of_lt_natCast_of_le_succ (by omega) (lt_of_lt_of_le (hdrop y) hAd'))
   obtain ⟨f, hf0, hf⟩ := exists_section_basicOpen_le (A := A) hWle hWne
   exact isCoherent_pushforward_structureSheaf_of_opensRange_eq _ V'.ι
@@ -403,7 +403,7 @@ theorem reductionBoundedBy_of_forall_lt (d : ℕ)
       Spec.map (CommRingCat.ofHom (algebraMap (ToType Γ(Z, V))
         (Localization.AtPrime p.asIdeal))) ⁻¹ᵁ (hV.fromSpec ⁻¹ᵁ j'.opensRange),
       p ∉ hV.fromSpec ⁻¹ᵁ j'.opensRange := fun hcp hc => hcp (by
-    change Spec.map (CommRingCat.ofHom (algebraMap (ToType Γ(Z, V))
+    show Spec.map (CommRingCat.ofHom (algebraMap (ToType Γ(Z, V))
       (Localization.AtPrime p.asIdeal))) (IsLocalRing.closedPoint
         (Localization.AtPrime p.asIdeal)) ∈ hV.fromSpec ⁻¹ᵁ j'.opensRange
     rw [hclp]
@@ -461,7 +461,7 @@ theorem puncturedSpectrumReduction {W Z : Scheme.{u}} (j' : W ⟶ Z) [IsOpenImme
       Spec.map (CommRingCat.ofHom (algebraMap (ToType Γ(Z, V))
         (Localization.AtPrime p.asIdeal))) ⁻¹ᵁ (hV.fromSpec ⁻¹ᵁ j'.opensRange),
       p ∉ hV.fromSpec ⁻¹ᵁ j'.opensRange := fun hcp hc => hcp (by
-    change Spec.map (CommRingCat.ofHom (algebraMap (ToType Γ(Z, V))
+    show Spec.map (CommRingCat.ofHom (algebraMap (ToType Γ(Z, V))
       (Localization.AtPrime p.asIdeal))) (IsLocalRing.closedPoint
         (Localization.AtPrime p.asIdeal)) ∈ hV.fromSpec ⁻¹ᵁ j'.opensRange
     rw [hclp]

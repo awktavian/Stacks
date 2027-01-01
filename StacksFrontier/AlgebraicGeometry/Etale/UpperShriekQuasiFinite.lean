@@ -70,16 +70,13 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
 colimits of abelian étale sheaves: it is exact and commutes with arbitrary direct sums, which is
 Stacks 0F5F, and every colimit is a coequalizer of a map between coproducts. -/
 public theorem fShriekFunctor_preservesColimitsOfSize :
-    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
-    PreservesColimitsOfSize.{max (u + 1) v, max (u + 1) v} (fShriekFunctor.{u, v} B f) :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
-  by
+    PreservesColimitsOfSize.{max (u + 1) v, max (u + 1) v} (fShriekFunctor.{u, v} B f) := by
   have hcoeqX : HasCoequalizers
       (Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :=
     Sheaf.instHasColimitsOfShape
   have hcopX : HasCoproducts.{max (u + 1) v}
       (Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :=
-    ⟨fun _ => Sheaf.instHasColimitsOfShape⟩
+    fun _ => Sheaf.instHasColimitsOfShape
   have hExact := (exactFunctor_iff _).mp (fShriekFunctor_exact.{u, v} B f)
   have hfin : PreservesFiniteColimits (fShriekFunctor.{u, v} B f) := hExact.2
   have hcoeq : PreservesColimitsOfShape WalkingParallelPair (fShriekFunctor.{u, v} B f) :=
@@ -94,10 +91,7 @@ public theorem fShriekFunctor_preservesColimitsOfSize :
 adjoint `f^! : Ab(Y_étale) ⟶ Ab(X_étale)`. -/
 @[stacks 0F59 "part (1), f_! on abelian étale sheaves has a right adjoint f^!"]
 public instance fShriekFunctor_isLeftAdjoint :
-    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
-    (fShriekFunctor.{u, v} B f).IsLeftAdjoint :=
-  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
-  by
+    (fShriekFunctor.{u, v} B f).IsLeftAdjoint := by
   have hcolX : HasColimitsOfSize.{max (u + 1) v, max (u + 1) v}
       (Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :=
     Sheaf.instHasColimitsOfSize

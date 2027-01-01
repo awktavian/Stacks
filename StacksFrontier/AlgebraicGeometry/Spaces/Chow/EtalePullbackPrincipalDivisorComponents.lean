@@ -139,28 +139,27 @@ structure EtaleComponentDivisorDataOfGood (D : BaseSpaceDimensionSituation.{u})
   /-- The restriction of `f` to an irreducible component is dominant: it carries the generic
   point of the component to the generic point of `Y`. -/
   dom : ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-    pointsMap D.site D.base D.base_mem W.val.subspace.toFunctor (W.val.subspace.ι ≫ f)
+    pointsMap D.site D.base D.base_mem W.1.subspace.toFunctor (W.1.subspace.ι ≫ f)
         (genericPoint D.site D.base D.base_mem
-          (isGood_integralClosedSubspace D sX hX W.val).1 W.val.isIntegralSpace) =
+          (isGood_integralClosedSubspace D sX hX W.1).1 W.1.isIntegralSpace) =
       genericPoint D.site D.base D.base_mem hY.1 hintY
   /-- **Stacks 0ENN** on an irreducible component: the prime divisors of `X'` along which
   `g ∘ f|_{X'}` has nonzero order of vanishing are locally finite in `|X'|`. -/
   locallyFinite : ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-    letI E := integralClosedSubspaceFractionEmbedding D sX hX W.val
+    letI E := integralClosedSubspaceFractionEmbedding D sX hX W.1
     letI := E.nontrivial
     letI := E.isNoetherianRing
     letI := E.krullDimLE
-    LocallyFinite fun P : PrimeDivisor D.site D.base D.base_mem W.val.subspace.toFunctor =>
+    LocallyFinite fun P : PrimeDivisor D.site D.base D.base_mem W.1.subspace.toFunctor =>
       if principalDivisorCoefficients D.site D.base D.base_mem
-            (isGood_integralClosedSubspace D sX hX W.val).1 W.val.isIntegralSpace.2.1 E.emb
+            (isGood_integralClosedSubspace D sX hX W.1).1 W.1.isIntegralSpace.2.1 E.emb
             (rationalFunctionMap D.site D.base D.base_mem
-              (isGood_integralClosedSubspace D sX hX W.val).1 hY.1
-              W.val.isIntegralSpace hintY (W.val.subspace.ι ≫ f) (dom W) g)
+              (isGood_integralClosedSubspace D sX hX W.1).1 hY.1
+              W.1.isIntegralSpace hintY (W.1.subspace.ι ≫ f) (dom W) g)
             (fun Q => (hg.map (rationalFunctionMap D.site D.base D.base_mem
-              (isGood_integralClosedSubspace D sX hX W.val).1 hY.1
-              W.val.isIntegralSpace hintY (W.val.subspace.ι ≫ f) (dom W))).map
-                  (E.emb Q)) P = 0 then ∅
-        else P.support D.site D.base D.base_mem W.val.subspace.toFunctor
+              (isGood_integralClosedSubspace D sX hX W.1).1 hY.1
+              W.1.isIntegralSpace hintY (W.1.subspace.ι ≫ f) (dom W))).map (E.emb Q)) P = 0 then ∅
+        else P.support D.site D.base D.base_mem W.1.subspace.toFunctor
 
 namespace EtaleComponentDivisorDataOfGood
 
@@ -201,23 +200,23 @@ this map: `g ∘ f|_{X'} ∈ R(X')` is
 `…componentPushforwardCoeff_eq_zero`. None of those is restated here. -/
 def toEtaleComponentDivisorData :
     EtaleComponentDivisorData D sX hX sY hY f hbase hetale hintY n hnY g where
-  good V := isGood_integralClosedSubspace D sX hX V.val
-  nontrivial V := (integralClosedSubspaceFractionEmbedding D sX hX V.val).nontrivial
-  noetherian V := (integralClosedSubspaceFractionEmbedding D sX hX V.val).isNoetherianRing
-  krullDimLE V := (integralClosedSubspaceFractionEmbedding D sX hX V.val).krullDimLE
-  emb V := (integralClosedSubspaceFractionEmbedding D sX hX V.val).emb
+  good V := isGood_integralClosedSubspace D sX hX V.1
+  nontrivial V := (integralClosedSubspaceFractionEmbedding D sX hX V.1).nontrivial
+  noetherian V := (integralClosedSubspaceFractionEmbedding D sX hX V.1).isNoetherianRing
+  krullDimLE V := (integralClosedSubspaceFractionEmbedding D sX hX V.1).krullDimLE
+  emb V := (integralClosedSubspaceFractionEmbedding D sX hX V.1).emb
   dom V := data.dom V
   unit V P :=
     (hg.map (rationalFunctionMap D.site D.base D.base_mem
-        (isGood_integralClosedSubspace D sX hX V.val).1 hY.1 V.val.isIntegralSpace hintY
-        (V.val.subspace.ι ≫ f) (data.dom V))).map
-      ((integralClosedSubspaceFractionEmbedding D sX hX V.val).emb P)
+        (isGood_integralClosedSubspace D sX hX V.1).1 hY.1 V.1.isIntegralSpace hintY
+        (V.1.subspace.ι ≫ f) (data.dom V))).map
+      ((integralClosedSubspaceFractionEmbedding D sX hX V.1).emb P)
   locallyFinite V := data.locallyFinite V
   dimFun V :=
-    deltaDimensionFunction D (V.val.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX V.val)
+    deltaDimensionFunction D (V.1.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX V.1)
   dimFun_eq V :=
-    deltaDimensionFunction_apply D (V.val.subspace.ι ≫ sX)
-      (isGood_integralClosedSubspace D sX hX V.val)
+    deltaDimensionFunction_apply D (V.1.subspace.ι ≫ sX)
+      (isGood_integralClosedSubspace D sX hX V.1)
 
 end EtaleComponentDivisorDataOfGood
 
@@ -245,24 +244,24 @@ abbrev ComponentDivisorLocallyFinite (D : BaseSpaceDimensionSituation.{u})
     (hintY : IsIntegralSpace D.site D.base D.base_mem Y)
     (g : rationalFunctions D.site D.base D.base_mem hY.1) (hg : IsUnit g) : Prop :=
   ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-    letI E := integralClosedSubspaceFractionEmbedding D sX hX W.val
+    letI E := integralClosedSubspaceFractionEmbedding D sX hX W.1
     letI := E.nontrivial
     letI := E.isNoetherianRing
     letI := E.krullDimLE
-    LocallyFinite fun P : PrimeDivisor D.site D.base D.base_mem W.val.subspace.toFunctor =>
+    LocallyFinite fun P : PrimeDivisor D.site D.base D.base_mem W.1.subspace.toFunctor =>
       if principalDivisorCoefficients D.site D.base D.base_mem
-            (isGood_integralClosedSubspace D sX hX W.val).1 W.val.isIntegralSpace.2.1 E.emb
+            (isGood_integralClosedSubspace D sX hX W.1).1 W.1.isIntegralSpace.2.1 E.emb
             (rationalFunctionMap D.site D.base D.base_mem
-              (isGood_integralClosedSubspace D sX hX W.val).1 hY.1
-              W.val.isIntegralSpace hintY (W.val.subspace.ι ≫ f)
+              (isGood_integralClosedSubspace D sX hX W.1).1 hY.1
+              W.1.isIntegralSpace hintY (W.1.subspace.ι ≫ f)
               (pointsMap_genericPoint_eq_genericPoint_irreducibleComponentSubspace
                 D sX hX sY hY hetale hintY W) g)
             (fun Q => (hg.map (rationalFunctionMap D.site D.base D.base_mem
-              (isGood_integralClosedSubspace D sX hX W.val).1 hY.1
-              W.val.isIntegralSpace hintY (W.val.subspace.ι ≫ f)
+              (isGood_integralClosedSubspace D sX hX W.1).1 hY.1
+              W.1.isIntegralSpace hintY (W.1.subspace.ι ≫ f)
               (pointsMap_genericPoint_eq_genericPoint_irreducibleComponentSubspace
                 D sX hX sY hY hetale hintY W))).map (E.emb Q)) P = 0 then ∅
-        else P.support D.site D.base D.base_mem W.val.subspace.toFunctor
+        else P.support D.site D.base D.base_mem W.1.subspace.toFunctor
 
 /-- **The data on the irreducible components of `X` is not an input of Stacks 0EQ2.** The
 right-hand side `∑_{X'} (X' → X)_* div_{X'}(g ∘ f|_{X'})` is formed from the source's own
@@ -463,7 +462,7 @@ theorem IntegralClosedSubspace.exists_eq_preimageComponent
   refine eq_integralClosedSubspaceOfPoints D.site D.base D.base_mem hX.1
     (D.isDecentSpace_of_isGood sX hX) T (Z.preimageComponentPoints D.site D.base D.base_mem f
       hY.1 ⟨C, hC⟩) ?_ |>.symm
-  change subspacePointSet D.site D.base D.base_mem X T.subspace = Subtype.val '' C
+  show subspacePointSet D.site D.base D.base_mem X T.subspace = Subtype.val '' C
   rw [← hξ.def, ← hwξ', hw.def]
 
 /-- The local finiteness of Stacks 0ENN on the integral target `Y`: the prime divisors of `Y`
@@ -552,20 +551,20 @@ component through Stacks 0ENF. -/
 theorem etalePullbackPrincipalDivisorCycle_apply_preimageComponent
     (Z : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (C : irreducibleComponents (Z.preimagePointSet D.site D.base D.base_mem f)) :
-    (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg hfinY hnY).val
+    (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg hfinY hnY).1
         (Z.preimageComponent D.site D.base D.base_mem f hX.1
           (D.isDecentSpace_of_isGood sX hX) hY.1 C) =
-      (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).val Z := by
+      (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).1 Z := by
   classical
   set hflat := isFlat_of_isEtale D.site D.base D.base_mem hetale with hflatdef
   set hr := hasRelativeDimension_zero_of_isEtale D.site D.base D.base_mem f hY.1 hetale with hrdef
   set α := targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY with hαdef
   have hsum : (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg
-        hfinY hnY).val
+        hfinY hnY).1
         (Z.preimageComponent D.site D.base D.base_mem f hX.1
           (D.isDecentSpace_of_isGood sX hX) hY.1 C) =
       ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-        α.val W * flatPullbackMult D sX hX sY hY f hbase 0 hflat hr W
+        α.1 W * flatPullbackMult D sX hX sY hY f hbase 0 hflat hr W
           (Z.preimageComponent D.site D.base D.base_mem f hX.1
             (D.isDecentSpace_of_isGood sX hX) hY.1 C) := rfl
   have hmem : Z.preimageComponent D.site D.base D.base_mem f hX.1
@@ -609,9 +608,8 @@ coefficient there; the integral closed subspace of `Y` it produces is the image 
 having the image of the generic point of `Z` as generic point (Stacks 0ENF). -/
 theorem etalePullbackPrincipalDivisorCycle_apply_eq_apply_closureImage
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg hfinY
-        hnY).val Z =
-      (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).val
+    (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg hfinY hnY).1 Z =
+      (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).1
         (Z.closureImage D.site D.base D.base_mem hY.1
           (D.isDecentSpace_of_isGood sY hY) f) := by
   obtain ⟨Z', C, hZC⟩ := IntegralClosedSubspace.exists_eq_preimageComponent D sX hX sY hY hbase
@@ -724,14 +722,14 @@ theorem etalePullback_principalDivisorCycle_eq_sum_components_iff_eq_ord_closure
     (hfin : ComponentDivisorLocallyFinite D sX hX sY hY hetale hintY g hg) :
     (∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
         (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg
-            hfinY hnY).val Z =
+            hfinY hnY).1 Z =
           (etaleComponentDivisorData D sX hX sY hY f hbase hetale hintY n hnY g hg
             hfin).toEtaleComponentDivisorData.componentPushforwardCoeff Z) ↔
       ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
         deltaDimension D sX Z = n - 1 →
           (etaleComponentDivisorData D sX hX sY hY f hbase hetale hintY n hnY g hg
               hfin).toEtaleComponentDivisorData.componentPushforwardCoeff Z =
-            (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).val
+            (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).1
               (Z.closureImage D.site D.base D.base_mem hY.1
                 (D.isDecentSpace_of_isGood sY hY) f) := by
   refine ⟨fun h Z _ => ?_, fun h Z => ?_⟩
@@ -744,7 +742,7 @@ theorem etalePullback_principalDivisorCycle_eq_sum_components_iff_eq_ord_closure
         hfin).toEtaleComponentDivisorData.componentPushforwardCoeff_eq_zero hZ]
       by_contra hne
       exact hZ ((etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg
-        hfinY hnY).property.2 Z hne)
+        hfinY hnY).2.2 Z hne)
 
 /-! ### Stacks 0EQ2 for an integral source -/
 
@@ -814,8 +812,7 @@ theorem etalePullbackPrincipalDivisorCycle_apply_of_isIntegralSpace
     letI := E.nontrivial
     letI := E.isNoetherianRing
     letI := E.krullDimLE
-    (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg hfinY
-        hnY).val T =
+    (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg hfinY hnY).1 T =
       principalDivisorCycleCoefficients D sX hX hintX.2.1 E.emb
         (rationalFunctionMap D.site D.base D.base_mem hX.1 hY.1 hintX hintY f
           (pointsMap_genericPoint_eq_genericPoint_of_isEtale D sX hX sY hY hetale hintY hintX) g)
@@ -844,8 +841,8 @@ theorem etalePullbackPrincipalDivisorCycle_apply_of_isIntegralSpace
         (integralClosedSubspaceSupport D.site D.base D.base_mem hY.1 Z) = 1 :=
       ((isPrimeDivisor_tfae_of_isIntegralSpace' D sY hY hintY hnY Z).out 3 2).mp hdimZ
     have hLHS : (etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg
-          hfinY hnY).val T =
-        (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).val Z := by
+          hfinY hnY).1 T =
+        (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).1 Z := by
       rw [← hZC]
       exact etalePullbackPrincipalDivisorCycle_apply_preimageComponent D sX hX sY hY hbase hetale
         hintY g hg hfinY hnY Z C
@@ -876,12 +873,12 @@ theorem etalePullbackPrincipalDivisorCycle_apply_of_isIntegralSpace
       (T.toPrimeDivisor D.site D.base D.base_mem hX.1 hcodT)
       (Z.toPrimeDivisor D.site D.base D.base_mem hY.1 hcodZ)
       (by rw [hPT, hQZ, hgenT]) hg.unit
-    rw [hLHS, show (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).val Z =
+    rw [hLHS, show (targetPrincipalDivisorCycle D sY hY hintY g hg hfinY hnY).1 Z =
         principalDivisorCycleCoefficients D sY hY hintY.2.1
           (integralSpaceFractionEmbedding D sY hY hintY).emb g
           (fun Q => hg.map ((integralSpaceFractionEmbedding D sY hY hintY).emb Q)) Z from rfl,
-      principalDivisorCycleCoefficients, principalDivisorCycleCoefficients, dite_eq_left hcodZ,
-      dite_eq_left hcodT]
+      principalDivisorCycleCoefficients, principalDivisorCycleCoefficients, dif_pos hcodZ,
+      dif_pos hcodT]
     exact hord.symm
   · have hcodT : codimension
         (integralClosedSubspaceSupport D.site D.base D.base_mem hX.1 T) ≠ 1 := fun hcod =>
@@ -889,7 +886,7 @@ theorem etalePullbackPrincipalDivisorCycle_apply_of_isIntegralSpace
     rw [principalDivisorCycleCoefficients_of_codimension_ne_one D sX hX hintX.2.1 _ _ _ hcodT]
     by_contra hne
     exact hdim ((etalePullbackPrincipalDivisorCycleOfGood D sX hX sY hY hbase hetale hintY g hg
-      hfinY hnY).property.2 T hne)
+      hfinY hnY).2.2 T hne)
 
 /-- **Stacks 0EQ2 for an integral source.** In Situation 0EDT let `f : X ⟶ Y` be an étale
 morphism of good algebraic spaces over `B`, let `X` and `Y` be integral with `dim_δ(Y) = n` and

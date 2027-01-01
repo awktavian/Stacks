@@ -291,18 +291,18 @@ public theorem stableKernelImage_idealPowerMultiple_eq_bot (α : F ⟶ G) (m : �
     Stacks.Algebraization.idealPowerMultiple I (m + 1) (stableKernelImage I α m) = ⊥ := by
   refine Stacks.Algebraization.idealPowerMultiple_eq_bot_of_affine_sections_annihilated
     fun V a ha x => ?_
-  let E : X.Modules ⥤ ModuleCat.{u} Γ(X, V.val) :=
-    SheafOfModules.evaluation X.ringCatSheaf (op V.val)
+  let E : X.Modules ⥤ ModuleCat.{u} Γ(X, V.1) :=
+    SheafOfModules.evaluation X.ringCatSheaf (op V.1)
   have hfl : PreservesFiniteLimits E :=
     SheafOfModules.Finite.evaluationPreservesFiniteLimits _ _
   have hinj : Function.Injective (E.map (stableKernelImageIncl I α m)).hom :=
     (ModuleCat.mono_iff_injective _).mp inferInstance
-  have hzero : a • (stableKernelImageIncl I α m).app V.val x = 0 :=
+  have hzero : a • (stableKernelImageIncl I α m).app V.1 x = 0 :=
     Stacks.Algebraization.affine_sections_annihilated_of_idealPowerMultiple_eq_bot
       (F.property.idealPowerMultiple_eq_bot m) V ha _
   refine hinj ?_
-  change (stableKernelImageIncl I α m).app V.val (a • x) =
-    (stableKernelImageIncl I α m).app V.val 0
+  show (stableKernelImageIncl I α m).app V.1 (a • x) =
+    (stableKernelImageIncl I α m).app V.1 0
   rw [Scheme.Modules.Hom.app_smul, hzero, map_zero]
 
 /-- For `n ≤ m` the inclusion of the stable kernel image at level `m` into `F_n` annihilates the
@@ -598,7 +598,7 @@ public theorem linearMap_bijective_of_comp_ker {R A B C : Type*} [CommRing R]
   · refine LinearMap.ker_eq_bot.mp (le_antisymm (fun y hy => ?_) bot_le)
     obtain ⟨x, rfl⟩ := hs y
     have hx : x ∈ LinearMap.ker t := by
-      change t x = 0
+      show t x = 0
       rw [← hf]
       exact hy
     exact (show x ∈ LinearMap.ker s from hker.symm ▸ hx)
@@ -772,7 +772,7 @@ public theorem exists_restrictImageIso {Y Z : Scheme.{u}} (r : Y ⟶ Z) [IsOpenI
   have h1 : (Abelian.imageIsoImage a).inv ≫ kernel.ι (cokernel.π a) = image.ι a := by
     rw [← Abelian.imageIsoImage_hom_comp_image_ι a, ← Category.assoc, Iso.inv_hom_id,
       Category.id_comp]
-  change (T.map (Abelian.imageIsoImage a).inv ≫
+  show (T.map (Abelian.imageIsoImage a).inv ≫
       ((Abelian.PreservesImage.iso T a).hom ≫ (Abelian.imageIsoImage (T.map a)).hom)) ≫
     image.ι (T.map a) = T.map (image.ι a)
   rw [Category.assoc, Category.assoc, Abelian.imageIsoImage_hom_comp_image_ι,
@@ -802,7 +802,7 @@ public theorem kernelImageAt_restrictIso {Y Z : Scheme.{u}} [IsLocallyNoetherian
     ⟨eK.inv, by rw [← heK, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]⟩
   obtain ⟨g, hg⟩ := exists_restrictImageIso r a
   refine ⟨g ≪≫ e, ?_⟩
-  change (g.hom ≫ e.hom) ≫ image.ι b = T.map (image.ι a)
+  show (g.hom ≫ e.hom) ≫ image.ι b = T.map (image.ι a)
   rw [Category.assoc, he, hg]
 
 /-- **The stabilized kernel images commute with restriction**, canonically over the restricted
@@ -830,7 +830,7 @@ public theorem stableKernelImage_restrictIso {Y Z : Scheme.{u}} [IsNoetherian Y]
   have he₁ : e₁.inv ≫ kernelImageAtIncl J α m l ((le_kernelStableLevel J α m).trans hJ) =
       stableKernelImageIncl J α m :=
     stableKernelImageIso_inv_comp J α m l hJ
-  change ((Scheme.Modules.restrictFunctor r).map e₁.inv ≫ e₀.hom ≫ e₂.hom) ≫
+  show ((Scheme.Modules.restrictFunctor r).map e₁.inv ≫ e₀.hom ≫ e₂.hom) ≫
     stableKernelImageIncl (J.comap r) α' m =
       (Scheme.Modules.restrictFunctor r).map (stableKernelImageIncl J α m)
   rw [Category.assoc, Category.assoc, he₂, he₀]
@@ -1038,7 +1038,7 @@ public theorem specStableKernelImageQuotientMap_isIso (R : CommRingCat.{u}) [IsN
   obtain ⟨J, rfl⟩ := (Scheme.IdealSheafData.equivOfIsAffine (X := Spec R)).symm.surjective J
   obtain ⟨c, hc⟩ := affineStableKernelImageQuotientMap_bijective (Spec R) J α n
   refine ⟨c, fun m hm l hml => ?_⟩
-  change IsIso ((stableKernelImageCompletion_project (Scheme.IdealSheafData.ofIdealTop J)
+  show IsIso ((stableKernelImageCompletion_project (Scheme.IdealSheafData.ofIdealTop J)
     α m l hml).hom.app (op n))
   have hcoh : ∀ k : ℕ, ((stableKernelImageCompletion (Scheme.IdealSheafData.ofIdealTop J)
       α k).obj.obj (op n)).IsCoherent := fun k =>

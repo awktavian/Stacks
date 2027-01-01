@@ -150,7 +150,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids)
   (e : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (X.obj ⋙ typeToCat)).p)
+    (presheafOfCategories (X.1 ⋙ typeToCat)).p)
 
 /-- **The functorial spelling of equation 075K on modules is the one with a 1-morphism folded
 in, at the identity 1-morphism.** The value of `AlgebraicGeometry.Space.moduleRestriction` at an
@@ -221,10 +221,10 @@ coarser-topology half of Stacks 0EM8. -/
 theorem isEquivalence_quasicoherentRestriction_of_forallIsLocallyQuasicoherent
     (hlqc : Stack.ForallQuasicoherentIsLocallyQuasicoherent.{u, v, w, max (u + 1) w m}
       B S hS p hp)
-    {P : Modules.{u, max (u + 1) w m} B S hS X.obj X.property ⥤
+    {P : Modules.{u, max (u + 1) w m} B S hS X.1 X.2 ⥤
       SheafOfModules.{max (u + 1) w m} (FibredSite.ringStructureSheafCore B S hS p hp .etale)}
     (adj : P ⊣ moduleRestriction.{u, v, w, max (u + 1) w m} B S hS X p hp e)
-    (Pq : QuasicoherentSheaves.{u, max (u + 1) w m} B S hS X.obj X.property ⥤
+    (Pq : QuasicoherentSheaves.{u, max (u + 1) w m} B S hS X.1 X.2 ⥤
       FibredSite.quasicoherentModules.{u, v, w, max (u + 1) w m} B S hS p hp)
     (hPq : Pq ⋙ FibredSite.toSiteModules B S hS p hp .etale ≅
       (quasicoherentModulesProperty.{u, max (u + 1) w m} B S hS X).ι ⋙ P)

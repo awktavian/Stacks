@@ -82,7 +82,7 @@ theorem dehomCoeff_ne_zero {R : Type u} [CommRing R] [IsDomain R] {n d : ℕ} (j
     Localization.mk_eq_mk_iff, Localization.r_iff_exists] at hval
   obtain ⟨c, hc⟩ := hval
   have hcne : (c : MvPolynomial (Fin (n + 1)) R) ≠ 0 := by
-    obtain ⟨t, ht⟩ := c.property
+    obtain ⟨t, ht⟩ := c.2
     rw [← ht]
     exact pow_ne_zero t (MvPolynomial.X_ne_zero j)
   have hcF : (c : MvPolynomial (Fin (n + 1)) R) * F = 0 := by simpa using hc.symm
@@ -236,10 +236,10 @@ theorem exists_isClosed_smoothAt_isSeparable_finrank_le_totalDegree [Infinite k]
   have hΦ : ∀ r : k, Φ (algebraMap k (MvPolynomial (Fin 2) k ⧸ m) r) =
       algebraMap k (Z.residueField z) r := by
     intro r
-    change (hU.residueFieldEquiv z hz) (Φ₃ (Φ₂ (ΦQm.symm
+    show (hU.residueFieldEquiv z hz) (Φ₃ (Φ₂ (ΦQm.symm
       (Ideal.Quotient.mk m (MvPolynomial.C r))))) = _
     rw [DoubleQuot.quotQuotEquivQuotOfLE_symm_mk]
-    change (hU.residueFieldEquiv z hz) (Φ₃ (Φ₂ (Ideal.Quotient.mk Qm
+    show (hU.residueFieldEquiv z hz) (Φ₃ (Φ₂ (Ideal.Quotient.mk Qm
       (Ideal.Quotient.mk (Ideal.span {g}) (MvPolynomial.C r))))) = _
     rw [show Φ₂ (Ideal.Quotient.mk Qm (Ideal.Quotient.mk (Ideal.span {g})
         (MvPolynomial.C r))) =
@@ -248,7 +248,7 @@ theorem exists_isClosed_smoothAt_isSeparable_finrank_le_totalDegree [Infinite k]
       Ideal.quotientEquiv_mk _ _ _ _ _,
       show εₐ (Ideal.Quotient.mk (Ideal.span {g}) (MvPolynomial.C r)) =
         algebraMap k Γ(Z, U) r from hεalg r]
-    change (hU.residueFieldEquiv z hz) (algebraMap Γ(Z, U) _ (algebraMap k Γ(Z, U) r)) = _
+    show (hU.residueFieldEquiv z hz) (algebraMap Γ(Z, U) _ (algebraMap k Γ(Z, U) r)) = _
     rw [hU.residueFieldEquiv_algebraMap z hz]
     exact heval r
   let Φₐ : (MvPolynomial (Fin 2) k ⧸ m) ≃ₐ[k] Z.residueField z :=

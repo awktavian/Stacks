@@ -123,17 +123,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 colimit cocone component at a small étale neighbourhood `N` of the source point to the cocone
 component at the image of `N` under postcomposition. -/
 public theorem colimit_ι_comp_etaleLocalRingIsoOfIsEtale {Y X : AlgebraicSpaces B S hS}
-    (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.obj)
+    (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1)
     (N : SmallEtaleNeighborhood y) :
     colimit.ι (SmallEtaleNeighborhood.sections (x := y)
-        (liftedStructurePresheaf B S hS Y.obj)) (Opposite.op N) ≫
+        (liftedStructurePresheaf B S hS Y.1)) (Opposite.op N) ≫
         (etaleLocalRingIsoOfIsEtale B S hS φ hφ y).hom =
       colimit.ι (SmallEtaleNeighborhood.sections
-        (x := geometricPointMap φ.hom y) (liftedStructurePresheaf B S hS X.obj))
+        (x := geometricPointMap φ.hom y) (liftedStructurePresheaf B S hS X.1))
         (Opposite.op ((SmallEtaleNeighborhood.postcomp B S hS φ hφ y).obj N)) := by
   have := SmallEtaleNeighborhood.initial_postcomp B S hS φ hφ y
   rw [etaleLocalRingIsoOfIsEtale]
-  simp only [Iso.trans_hom, HasColimit.ι_isoOfNatIso_hom_assoc,
+  simp only [Iso.trans_hom, HasColimit.isoOfNatIso_ι_hom_assoc,
     Functor.Final.ι_colimitIso_hom, eqToIso.hom, eqToHom_app]
   rfl
 
@@ -142,10 +142,10 @@ section over a small étale neighbourhood of the source point to the germ of the
 over the image of that neighbourhood under postcomposition. -/
 public theorem etaleLocalRingGerm_comp_etaleLocalRingIsoOfIsEtale
     {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (y : GeometricPoint B S hS Y.obj) (N : SmallEtaleNeighborhood y) :
+    (y : GeometricPoint B S hS Y.1) (N : SmallEtaleNeighborhood y) :
     ((etaleLocalRingIsoOfIsEtale B S hS φ hφ y).hom.hom).comp
-        (etaleLocalRingGerm B S hS Y.obj y (Opposite.op N)) =
-      etaleLocalRingGerm B S hS X.obj (geometricPointMap φ.hom y)
+        (etaleLocalRingGerm B S hS Y.1 y (Opposite.op N)) =
+      etaleLocalRingGerm B S hS X.1 (geometricPointMap φ.hom y)
         (Opposite.op ((SmallEtaleNeighborhood.postcomp B S hS φ hφ y).obj N)) :=
   RingHom.ext fun a =>
     DFunLike.congr_fun
@@ -158,11 +158,11 @@ the germ of a section over the postcomposition of a small étale neighbourhood b
 of the same section over that neighbourhood. -/
 public theorem etaleLocalRingIsoOfIsEtale_inv_comp_etaleLocalRingGerm
     {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (y : GeometricPoint B S hS Y.obj) (N : SmallEtaleNeighborhood y) :
+    (y : GeometricPoint B S hS Y.1) (N : SmallEtaleNeighborhood y) :
     ((etaleLocalRingIsoOfIsEtale B S hS φ hφ y).inv.hom).comp
-        (etaleLocalRingGerm B S hS X.obj (geometricPointMap φ.hom y)
+        (etaleLocalRingGerm B S hS X.1 (geometricPointMap φ.hom y)
           (Opposite.op ((SmallEtaleNeighborhood.postcomp B S hS φ hφ y).obj N))) =
-      etaleLocalRingGerm B S hS Y.obj y (Opposite.op N) :=
+      etaleLocalRingGerm B S hS Y.1 y (Opposite.op N) :=
   RingHom.ext fun a =>
     DFunLike.congr_fun
       (congrArg CommRingCat.Hom.hom
@@ -194,11 +194,11 @@ So in the étale case the homomorphism that the definition of Tor independence o
 spaces asks for merely existing is available canonically. -/
 public theorem isEtaleLocalRingMap_etaleLocalRingIsoOfIsEtale_inv
     {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (y : GeometricPoint B S hS Y.obj) :
+    (y : GeometricPoint B S hS Y.1) :
     IsEtaleLocalRingMap φ.hom y (etaleLocalRingIsoOfIsEtale B S hS φ hφ y).inv.hom := by
   intro N M g hover hpoint
   rw [← etaleLocalRingIsoOfIsEtale_inv_comp_etaleLocalRingGerm B S hS φ hφ y N,
-    ← etaleLocalRingGerm_comp_map B S hS (F := X.obj) (z := geometricPointMap φ.hom y)
+    ← etaleLocalRingGerm_comp_map B S hS (F := X.1) (z := geometricPointMap φ.hom y)
       (N := (SmallEtaleNeighborhood.postcomp B S hS φ hφ y).obj N) (M := M)
       { hom := ObjectProperty.homMk (CostructuredArrow.homMk g hover.symm)
         point_comp := hpoint }]
@@ -207,11 +207,11 @@ public theorem isEtaleLocalRingMap_etaleLocalRingIsoOfIsEtale_inv
 /-- The canonical comparison of étale local rings along an étale morphism is compatible with an
 equality of geometric points of the source. -/
 public theorem etaleLocalRingIsoOfIsEtale_congr {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) {y y' : GeometricPoint B S hS Y.obj} (hy : y = y') :
-    eqToHom (congrArg (etaleLocalRing B S hS Y.obj) hy) ≫
+    (hφ : IsEtale B S hS φ.hom) {y y' : GeometricPoint B S hS Y.1} (hy : y = y') :
+    eqToHom (congrArg (etaleLocalRing B S hS Y.1) hy) ≫
         (etaleLocalRingIsoOfIsEtale B S hS φ hφ y').hom =
       (etaleLocalRingIsoOfIsEtale B S hS φ hφ y).hom ≫
-        eqToHom (congrArg (etaleLocalRing B S hS X.obj)
+        eqToHom (congrArg (etaleLocalRing B S hS X.1)
           (congrArg (geometricPointMap φ.hom) hy)) := by
   cases hy
   simp
@@ -250,7 +250,7 @@ private theorem torIndependent_of_ringEquiv
         right_inv := e.right_inv
         map_add' := e.map_add
         map_smul' := fun r a ↦ by
-          change e (r • a) = (eR r) • e a
+          show e (r • a) = (eR r) • e a
           rw [Algebra.smul_def, Algebra.smul_def, e.map_mul]
           exact congrArg (· * e a) (he r) })
   intro i hi
@@ -269,9 +269,9 @@ private theorem torIndependent_of_ringEquiv
 isomorphism. -/
 private theorem isEtaleLocalRingMap_comp_iso_inv {Y X : AlgebraicSpaces B S hS}
     {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (y : GeometricPoint B S hS Y.obj) (f : X.obj ⟶ Z)
+    (y : GeometricPoint B S hS Y.1) (f : X.1 ⟶ Z)
     (ψ : etaleLocalRing B S hS Z (geometricPointMap f (geometricPointMap φ.hom y)) →+*
-      etaleLocalRing B S hS X.obj (geometricPointMap φ.hom y))
+      etaleLocalRing B S hS X.1 (geometricPointMap φ.hom y))
     (h : IsEtaleLocalRingMap f (geometricPointMap φ.hom y) ψ) :
     IsEtaleLocalRingMap (φ.hom ≫ f) y
       (((etaleLocalRingIsoOfIsEtale B S hS φ hφ y).inv.hom).comp ψ) := by
@@ -285,9 +285,9 @@ private theorem isEtaleLocalRingMap_comp_iso_inv {Y X : AlgebraicSpaces B S hS}
 /-- A germ-compatible homomorphism of étale local rings over `u ≫ c` gives one over `u` after
 precomposing with the canonical isomorphism along the étale morphism `c`. -/
 private theorem isEtaleLocalRingMap_comp_iso_hom {U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {W Bs : AlgebraicSpaces B S hS} (c : W ⟶ Bs) (hc : IsEtale B S hS c.hom) (u : U ⟶ W.obj)
+    {W Bs : AlgebraicSpaces B S hS} (c : W ⟶ Bs) (hc : IsEtale B S hS c.hom) (u : U ⟶ W.1)
     (ubar : GeometricPoint B S hS U)
-    (φ : etaleLocalRing B S hS Bs.obj (geometricPointMap c.hom (geometricPointMap u ubar)) →+*
+    (φ : etaleLocalRing B S hS Bs.1 (geometricPointMap c.hom (geometricPointMap u ubar)) →+*
       etaleLocalRing B S hS U ubar)
     (h : IsEtaleLocalRingMap (u ≫ c.hom) ubar φ) :
     IsEtaleLocalRingMap u ubar
@@ -303,10 +303,10 @@ private theorem isEtaleLocalRingMap_comp_iso_hom {U : (BigFppfOver B S hS)ᵒᵖ
 spaces: if `X` and `Y` are Tor independent over `B` and `U ⟶ X`, `V ⟶ Y` are étale, then `U`
 and `V` are Tor independent over `B`. -/
 public theorem torIndependent_comp_of_isEtale_source {Bs X Y U V : AlgebraicSpaces B S hS}
-    (fX : X.obj ⟶ Bs.obj) (gY : Y.obj ⟶ Bs.obj)
+    (fX : X.1 ⟶ Bs.1) (gY : Y.1 ⟶ Bs.1)
     {a : U ⟶ X} (ha : IsEtale B S hS a.hom) {b : V ⟶ Y} (hb : IsEtale B S hS b.hom)
-    (h : TorIndependent X.property Y.property Bs.property fX gY) :
-    TorIndependent U.property V.property Bs.property (a.hom ≫ fX) (b.hom ≫ gY) := by
+    (h : TorIndependent X.2 Y.2 Bs.2 fX gY) :
+    TorIndependent U.2 V.2 Bs.2 (a.hom ≫ fX) (b.hom ≫ gY) := by
   intro ubar vbar hpt
   obtain ⟨φ, ψ, hφ, hψ, htor⟩ := h (geometricPointMap a.hom ubar)
     (geometricPointMap b.hom vbar) hpt
@@ -324,8 +324,8 @@ base: if `U` and `V` are Tor independent over `B` through morphisms factoring ov
 `W ⟶ B`, then they are Tor independent over `W`. -/
 public theorem torIndependent_of_comp_isEtale_base {Bs W U V : AlgebraicSpaces B S hS}
     {c : W ⟶ Bs} (hc : IsEtale B S hS c.hom) (uw : U ⟶ W) (vw : V ⟶ W)
-    (h : TorIndependent U.property V.property Bs.property (uw.hom ≫ c.hom) (vw.hom ≫ c.hom)) :
-    TorIndependent U.property V.property W.property uw.hom vw.hom := by
+    (h : TorIndependent U.2 V.2 Bs.2 (uw.hom ≫ c.hom) (vw.hom ≫ c.hom)) :
+    TorIndependent U.2 V.2 W.2 uw.hom vw.hom := by
   intro ubar vbar hpt
   obtain ⟨φ, ψ, hφ, hψ, htor⟩ := h ubar vbar (congrArg (geometricPointMap c.hom) hpt)
   refine ⟨φ.comp
@@ -336,10 +336,10 @@ public theorem torIndependent_of_comp_isEtale_base {Bs W U V : AlgebraicSpaces B
     isEtaleLocalRingMap_comp_iso_hom B S hS c hc vw.hom vbar ψ hψ, ?_⟩
   have hmor : (etaleLocalRingIsoOfIsEtale B S hS c hc
         (geometricPointMap uw.hom ubar)).inv ≫
-      eqToHom (congrArg (etaleLocalRing B S hS W.obj) hpt) ≫
+      eqToHom (congrArg (etaleLocalRing B S hS W.1) hpt) ≫
         (etaleLocalRingIsoOfIsEtale B S hS c hc
           (geometricPointMap vw.hom vbar)).hom =
-    eqToHom (congrArg (etaleLocalRing B S hS Bs.obj)
+    eqToHom (congrArg (etaleLocalRing B S hS Bs.1)
       (congrArg (geometricPointMap c.hom) hpt)) := by
     rw [etaleLocalRingIsoOfIsEtale_congr B S hS c hc hpt, Iso.inv_hom_id_assoc]
   refine torIndependent_of_ringEquiv _ _ _ _
@@ -381,12 +381,11 @@ of Stacks 08IQ are equivalent. -/
 @[stacks 08IQ "(1) <=> (2)"]
 public theorem torIndependent_iff_forall_etale_diagram {Bs X Y : AlgebraicSpaces B S hS}
     (fX : X ⟶ Bs) (gY : Y ⟶ Bs) :
-    TorIndependent X.property Y.property Bs.property fX.hom gY.hom ↔
+    TorIndependent X.2 Y.2 Bs.2 fX.hom gY.hom ↔
       ∀ (U V W : AlgebraicSpaces B S hS) (a : U ⟶ X) (b : V ⟶ Y) (c : W ⟶ Bs)
         (uw : U ⟶ W) (vw : V ⟶ W), IsEtale B S hS a.hom → IsEtale B S hS b.hom →
         IsEtale B S hS c.hom → uw.hom ≫ c.hom = a.hom ≫ fX.hom →
-        vw.hom ≫ c.hom = b.hom ≫ gY.hom →
-        TorIndependent U.property V.property W.property uw.hom vw.hom := by
+        vw.hom ≫ c.hom = b.hom ≫ gY.hom → TorIndependent U.2 V.2 W.2 uw.hom vw.hom := by
   constructor
   · intro h U V W a b c uw vw ha hb hc hsq1 hsq2
     refine torIndependent_of_comp_isEtale_base B S hS hc uw vw ?_
@@ -394,8 +393,8 @@ public theorem torIndependent_iff_forall_etale_diagram {Bs X Y : AlgebraicSpaces
     exact torIndependent_comp_of_isEtale_source B S hS fX.hom gY.hom ha hb h
   · intro h
     exact h X Y Bs (𝟙 X) (𝟙 Y) (𝟙 Bs) fX gY
-      (isEtale_of_isIso B S hS (𝟙 X.obj)) (isEtale_of_isIso B S hS (𝟙 Y.obj))
-      (isEtale_of_isIso B S hS (𝟙 Bs.obj)) (by simp) (by simp)
+      (isEtale_of_isIso B S hS (𝟙 X.1)) (isEtale_of_isIso B S hS (𝟙 Y.1))
+      (isEtale_of_isIso B S hS (𝟙 Bs.1)) (by simp) (by simp)
 
 /-- Transport of an element of a commutative ring along an equality of objects of
 `CommRingCat` and back is the identity. -/
@@ -491,22 +490,22 @@ private theorem isEtaleLocalRingMap_of_morphism_eq
 homomorphism of étale local rings at a geometric point of the upper left corner. -/
 private theorem etaleLocalRingMap_comp_eq {U W X Bs : AlgebraicSpaces B S hS}
     (uw : U ⟶ W) (c : W ⟶ Bs) (a : U ⟶ X) (fX : X ⟶ Bs) (hsq : uw.hom ≫ c.hom = a.hom ≫ fX.hom)
-    (ubar : GeometricPoint B S hS U.obj)
+    (ubar : GeometricPoint B S hS U.1)
     (h : geometricPointMap fX.hom (geometricPointMap a.hom ubar) =
       geometricPointMap c.hom (geometricPointMap uw.hom ubar)) :
-    ((etaleLocalRingMap U.property uw.hom ubar).comp
-        (etaleLocalRingMap W.property c.hom (geometricPointMap uw.hom ubar))).comp
-        (eqToHom (congrArg (etaleLocalRing B S hS Bs.obj) h)).hom =
-      (etaleLocalRingMap U.property a.hom ubar).comp
-        (etaleLocalRingMap X.property fX.hom (geometricPointMap a.hom ubar)) :=
-  (existsUnique_etaleLocalRingMap U.property (a.hom ≫ fX.hom) ubar).unique
+    ((etaleLocalRingMap U.2 uw.hom ubar).comp
+        (etaleLocalRingMap W.2 c.hom (geometricPointMap uw.hom ubar))).comp
+        (eqToHom (congrArg (etaleLocalRing B S hS Bs.1) h)).hom =
+      (etaleLocalRingMap U.2 a.hom ubar).comp
+        (etaleLocalRingMap X.2 fX.hom (geometricPointMap a.hom ubar)) :=
+  (existsUnique_etaleLocalRingMap U.2 (a.hom ≫ fX.hom) ubar).unique
     (isEtaleLocalRingMap_of_morphism_eq B S hS hsq ubar _
-      (isEtaleLocalRingMap_comp U.property W.property uw.hom c.hom ubar
-        (etaleLocalRingMap_isEtaleLocalRingMap U.property uw.hom ubar)
-        (etaleLocalRingMap_isEtaleLocalRingMap W.property c.hom _)))
-    (isEtaleLocalRingMap_comp U.property X.property a.hom fX.hom ubar
-      (etaleLocalRingMap_isEtaleLocalRingMap U.property a.hom ubar)
-      (etaleLocalRingMap_isEtaleLocalRingMap X.property fX.hom _))
+      (isEtaleLocalRingMap_comp U.2 W.2 uw.hom c.hom ubar
+        (etaleLocalRingMap_isEtaleLocalRingMap U.2 uw.hom ubar)
+        (etaleLocalRingMap_isEtaleLocalRingMap W.2 c.hom _)))
+    (isEtaleLocalRingMap_comp U.2 X.2 a.hom fX.hom ubar
+      (etaleLocalRingMap_isEtaleLocalRingMap U.2 a.hom ubar)
+      (etaleLocalRingMap_isEtaleLocalRingMap X.2 fX.hom _))
 
 /-- **Stacks 08IQ, (3) ⟹ (1).**  Let `X` and `Y` be algebraic spaces over an algebraic space
 `Bs`.  Suppose given one commutative diagram
@@ -536,30 +535,27 @@ public theorem torIndependent_of_isEtale_surjective_diagram
     (haEtale : IsEtale B S hS a.hom) (hbEtale : IsEtale B S hS b.hom)
     (huEtale : IsEtale B S hS u'.hom) (huSurj : IsSurjective B S hS u'.hom)
     (hvEtale : IsEtale B S hS v'.hom) (hvSurj : IsSurjective B S hS v'.hom)
-    (h : TorIndependent U.property V.property W.property uw.hom vw.hom) :
-    TorIndependent X.property Y.property Bs.property fX.hom gY.hom := by
+    (h : TorIndependent U.2 V.2 W.2 uw.hom vw.hom) :
+    TorIndependent X.2 Y.2 Bs.2 fX.hom gY.hom := by
   intro x y hxy
   obtain ⟨w₀, hw₀⟩ := hcSurj (geometricPointMap fX.hom x).image
-  obtain ⟨wbar, -, hwbar⟩ :=
-    exists_geometricPoint_lift_of_isEtale B S hS W.property Bs.property c.hom
-      hcEtale (geometricPointMap fX.hom x) w₀ hw₀
+  obtain ⟨wbar, -, hwbar⟩ := exists_geometricPoint_lift_of_isEtale B S hS W.2 Bs.2 c.hom
+    hcEtale (geometricPointMap fX.hom x) w₀ hw₀
   have hcw : geometricPointMap c.hom wbar = geometricPointMap fX.hom x := Subtype.ext hwbar
   obtain ⟨px, hpx1, hpx2⟩ := exists_geometricPoint_of_isPullback B S hS sqX x wbar hcw.symm
   obtain ⟨u₀, hu₀⟩ := huSurj px.image
-  obtain ⟨ubar, -, hubar⟩ :=
-    exists_geometricPoint_lift_of_isEtale B S hS U.property PX.property u'.hom
-      huEtale px u₀ hu₀
+  obtain ⟨ubar, -, hubar⟩ := exists_geometricPoint_lift_of_isEtale B S hS U.2 PX.2 u'.hom
+    huEtale px u₀ hu₀
   have hu : geometricPointMap u'.hom ubar = px := Subtype.ext hubar
   obtain ⟨py, hpy1, hpy2⟩ :=
     exists_geometricPoint_of_isPullback B S hS sqY y wbar (hcw.trans hxy).symm
   obtain ⟨v₀, hv₀⟩ := hvSurj py.image
-  obtain ⟨vbar, -, hvbar⟩ :=
-    exists_geometricPoint_lift_of_isEtale B S hS V.property PY.property v'.hom
-      hvEtale py v₀ hv₀
+  obtain ⟨vbar, -, hvbar⟩ := exists_geometricPoint_lift_of_isEtale B S hS V.2 PY.2 v'.hom
+    hvEtale py v₀ hv₀
   have hv : geometricPointMap v'.hom vbar = py := Subtype.ext hvbar
   have hpt : ∀ {P Q R : AlgebraicSpaces B S hS} (m : P ⟶ Q) (n : Q ⟶ R) (k : P ⟶ R)
-      (p : GeometricPoint B S hS P.obj) (q : GeometricPoint B S hS Q.obj)
-      (r : GeometricPoint B S hS R.obj), m ≫ n = k → geometricPointMap m.hom p = q →
+      (p : GeometricPoint B S hS P.1) (q : GeometricPoint B S hS Q.1)
+      (r : GeometricPoint B S hS R.1), m ≫ n = k → geometricPointMap m.hom p = q →
       geometricPointMap n.hom q = r → geometricPointMap k.hom p = r := by
     rintro _ _ _ m n _ p _ _ rfl rfl rfl
     rfl
@@ -567,7 +563,7 @@ public theorem torIndependent_of_isEtale_surjective_diagram
       (f : R ⟶ Z) (g : T ⟶ Z) (k₁ : P ⟶ R) (k₂ : P ⟶ T), m ≫ n₁ = k₁ → m ≫ n₂ = k₂ →
       n₁.hom ≫ f.hom = n₂.hom ≫ g.hom → k₂.hom ≫ g.hom = k₁.hom ≫ f.hom := by
     rintro _ _ _ _ _ m n₁ n₂ f g _ _ rfl rfl sq
-    change (m.hom ≫ n₂.hom) ≫ g.hom = (m.hom ≫ n₁.hom) ≫ f.hom
+    show (m.hom ≫ n₂.hom) ≫ g.hom = (m.hom ≫ n₁.hom) ≫ f.hom
     rw [Category.assoc, Category.assoc, sq]
   have hax := hpt u' pX a ubar px x hu'X hu hpx1
   have huw := hpt u' pW uw ubar px wbar hu'W hu hpx2
@@ -579,34 +575,34 @@ public theorem torIndependent_of_isEtale_surjective_diagram
   subst hby
   subst huw
   obtain ⟨phiU, psiV, hphiU, hpsiV, hTor⟩ := h ubar vbar hvw.symm
-  have hmUW := eq_etaleLocalRingMap U.property uw.hom ubar hphiU
-  have hmVW := eq_etaleLocalRingMap V.property vw.hom vbar hpsiV
-  have hmA := eq_etaleLocalRingMap U.property a.hom ubar
+  have hmUW := eq_etaleLocalRingMap U.2 uw.hom ubar hphiU
+  have hmVW := eq_etaleLocalRingMap V.2 vw.hom vbar hpsiV
+  have hmA := eq_etaleLocalRingMap U.2 a.hom ubar
     (isEtaleLocalRingMap_etaleLocalRingIsoOfIsEtale_inv B S hS a haEtale ubar)
-  have hmB := eq_etaleLocalRingMap V.property b.hom vbar
+  have hmB := eq_etaleLocalRingMap V.2 b.hom vbar
     (isEtaleLocalRingMap_etaleLocalRingIsoOfIsEtale_inv B S hS b hbEtale vbar)
-  have hmCU := eq_etaleLocalRingMap W.property c.hom (geometricPointMap uw.hom ubar)
+  have hmCU := eq_etaleLocalRingMap W.2 c.hom (geometricPointMap uw.hom ubar)
     (isEtaleLocalRingMap_etaleLocalRingIsoOfIsEtale_inv B S hS c hcEtale _)
-  have hmCV := eq_etaleLocalRingMap W.property c.hom (geometricPointMap vw.hom vbar)
+  have hmCV := eq_etaleLocalRingMap W.2 c.hom (geometricPointMap vw.hom vbar)
     (isEtaleLocalRingMap_etaleLocalRingIsoOfIsEtale_inv B S hS c hcEtale _)
   have keyU := etaleLocalRingMap_comp_eq B S hS uw c a fX hsqU ubar hcw.symm
   have keyV := etaleLocalRingMap_comp_eq B S hS vw c b gY hsqV vbar
     ((congrArg (geometricPointMap c.hom) hvw).trans (hcw.trans hxy)).symm
-  refine ⟨etaleLocalRingMap X.property fX.hom (geometricPointMap a.hom ubar),
-    etaleLocalRingMap Y.property gY.hom (geometricPointMap b.hom vbar),
-    etaleLocalRingMap_isEtaleLocalRingMap X.property fX.hom _,
-    etaleLocalRingMap_isEtaleLocalRingMap Y.property gY.hom _, ?_⟩
+  refine ⟨etaleLocalRingMap X.2 fX.hom (geometricPointMap a.hom ubar),
+    etaleLocalRingMap Y.2 gY.hom (geometricPointMap b.hom vbar),
+    etaleLocalRingMap_isEtaleLocalRingMap X.2 fX.hom _,
+    etaleLocalRingMap_isEtaleLocalRingMap Y.2 gY.hom _, ?_⟩
   refine torIndependent_of_ringEquiv _ _ _ _
     (etaleLocalRingIsoOfIsEtale B S hS c hcEtale (geometricPointMap uw.hom ubar) ≪≫
-      eqToIso (congrArg (etaleLocalRing B S hS Bs.obj) hcw)).commRingCatIsoToRingEquiv
+      eqToIso (congrArg (etaleLocalRing B S hS Bs.1) hcw)).commRingCatIsoToRingEquiv
     (etaleLocalRingIsoOfIsEtale B S hS a haEtale ubar).commRingCatIsoToRingEquiv
     (etaleLocalRingIsoOfIsEtale B S hS b hbEtale vbar).commRingCatIsoToRingEquiv
     ?_ ?_ hTor
   · intro r
-    have hcancel : ((etaleLocalRingMap W.property c.hom (geometricPointMap uw.hom ubar)).comp
-          (eqToHom (congrArg (etaleLocalRing B S hS Bs.obj) hcw.symm)).hom).comp
+    have hcancel : ((etaleLocalRingMap W.2 c.hom (geometricPointMap uw.hom ubar)).comp
+          (eqToHom (congrArg (etaleLocalRing B S hS Bs.1) hcw.symm)).hom).comp
           ((etaleLocalRingIsoOfIsEtale B S hS c hcEtale (geometricPointMap uw.hom ubar) ≪≫
-            eqToIso (congrArg (etaleLocalRing B S hS Bs.obj) hcw)).hom.hom) =
+            eqToIso (congrArg (etaleLocalRing B S hS Bs.1) hcw)).hom.hom) =
         RingHom.id _ := by
       rw [← hmCU]
       ext t
@@ -617,7 +613,7 @@ public theorem torIndependent_of_isEtale_surjective_diagram
         (etaleLocalRingIsoOfIsEtale B S hS c hcEtale (geometricPointMap uw.hom ubar)) t
     have ht := DFunLike.congr_fun keyU
       ((etaleLocalRingIsoOfIsEtale B S hS c hcEtale (geometricPointMap uw.hom ubar) ≪≫
-        eqToIso (congrArg (etaleLocalRing B S hS Bs.obj) hcw)).hom.hom r)
+        eqToIso (congrArg (etaleLocalRing B S hS Bs.1) hcw)).hom.hom r)
     have hc0 := DFunLike.congr_fun hcancel r
     simp only [RingHom.comp_apply, RingHom.id_apply] at ht hc0
     rw [hc0, ← hmUW, ← hmA] at ht
@@ -627,12 +623,12 @@ public theorem torIndependent_of_isEtale_surjective_diagram
     have hcongr := DFunLike.congr_fun (congrArg CommRingCat.Hom.hom
       (etaleLocalRingIsoOfIsEtale_congr B S hS c hcEtale hvw.symm)) r
     have ht := DFunLike.congr_fun keyV
-      ((eqToHom (congrArg (etaleLocalRing B S hS Bs.obj) hxy)).hom
+      ((eqToHom (congrArg (etaleLocalRing B S hS Bs.1) hxy)).hom
         ((etaleLocalRingIsoOfIsEtale B S hS c hcEtale (geometricPointMap uw.hom ubar) ≪≫
-          eqToIso (congrArg (etaleLocalRing B S hS Bs.obj) hcw)).hom.hom r))
+          eqToIso (congrArg (etaleLocalRing B S hS Bs.1) hcw)).hom.hom r))
     simp only [RingHom.comp_apply, Iso.trans_hom, CommRingCat.hom_comp, eqToIso.hom,
       CommRingCat.hom_ofHom] at ht hcongr ⊢
-    rw [eqToHom_hom_trans₃ _ _ _ (congrArg (etaleLocalRing B S hS Bs.obj)
+    rw [eqToHom_hom_trans₃ _ _ _ (congrArg (etaleLocalRing B S hS Bs.1)
       (congrArg (geometricPointMap c.hom) hvw.symm)), ← hmCV, ← hcongr,
       iso_inv_hom_hom_hom, ← hmVW, ← hmB] at ht
     rw [ht]
@@ -658,7 +654,7 @@ is `AlgebraicGeometry.Space.torIndependent_of_isEtale_surjective_diagram`. -/
 @[stacks 08IQ "(1) => (3)"]
 public theorem exists_isEtale_surjective_diagram_of_torIndependent
     {Bs X Y : AlgebraicSpaces B S hS} (fX : X ⟶ Bs) (gY : Y ⟶ Bs)
-    (h : TorIndependent X.property Y.property Bs.property fX.hom gY.hom) :
+    (h : TorIndependent X.2 Y.2 Bs.2 fX.hom gY.hom) :
     ∃ (U V W PX PY : AlgebraicSpaces B S hS) (c : W ⟶ Bs) (a : U ⟶ X) (uw : U ⟶ W)
       (b : V ⟶ Y) (vw : V ⟶ W) (pX : PX ⟶ X) (pW : PX ⟶ W) (qY : PY ⟶ Y) (qW : PY ⟶ W)
       (u' : U ⟶ PX) (v' : V ⟶ PY),
@@ -668,14 +664,14 @@ public theorem exists_isEtale_surjective_diagram_of_torIndependent
         IsEtale B S hS a.hom ∧ IsEtale B S hS b.hom ∧
         IsEtale B S hS u'.hom ∧ IsSurjective B S hS u'.hom ∧
         IsEtale B S hS v'.hom ∧ IsSurjective B S hS v'.hom ∧
-        TorIndependent U.property V.property W.property uw.hom vw.hom := by
-  have hsurj : ∀ (F : AlgebraicSpaces B S hS), IsSurjective B S hS (𝟙 F.obj) :=
-    fun F z => ⟨z, congrFun (pointsMap_id B S hS F.obj) z⟩
+        TorIndependent U.2 V.2 W.2 uw.hom vw.hom := by
+  have hsurj : ∀ (F : AlgebraicSpaces B S hS), IsSurjective B S hS (𝟙 F.1) :=
+    fun F z => ⟨z, congrFun (pointsMap_id B S hS F.1) z⟩
   exact ⟨X, Y, Bs, X, Y, 𝟙 Bs, 𝟙 X, fX, 𝟙 Y, gY, 𝟙 X, fX, 𝟙 Y, gY, 𝟙 X, 𝟙 Y,
     IsPullback.of_id_fst, IsPullback.of_id_fst, Category.id_comp _, Category.id_comp _,
-    Category.id_comp _, Category.id_comp _, isEtale_of_isIso B S hS (𝟙 Bs.obj), hsurj Bs,
-    isEtale_of_isIso B S hS (𝟙 X.obj), isEtale_of_isIso B S hS (𝟙 Y.obj),
-    isEtale_of_isIso B S hS (𝟙 X.obj), hsurj X, isEtale_of_isIso B S hS (𝟙 Y.obj), hsurj Y, h⟩
+    Category.id_comp _, Category.id_comp _, isEtale_of_isIso B S hS (𝟙 Bs.1), hsurj Bs,
+    isEtale_of_isIso B S hS (𝟙 X.1), isEtale_of_isIso B S hS (𝟙 Y.1),
+    isEtale_of_isIso B S hS (𝟙 X.1), hsurj X, isEtale_of_isIso B S hS (𝟙 Y.1), hsurj Y, h⟩
 
 end AlgebraicGeometry.Space
 

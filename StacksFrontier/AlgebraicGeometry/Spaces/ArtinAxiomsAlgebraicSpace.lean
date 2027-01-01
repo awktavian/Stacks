@@ -94,19 +94,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 theorem exists_isHomLift_of_exists_isHomLift_out {𝒮 𝒳 : Type*} [Category 𝒮] [Category 𝒳]
     (p : 𝒳 ⥤ 𝒮) {T W : 𝒮} {x : 𝒳}
     (h : ∀ q : Quotient (isIsomorphicSetoid (p.Fiber T)),
-      ∃ (a : T ⟶ W) (r : q.out.val ⟶ x), p.IsHomLift a r)
-    (y : p.Fiber T) : ∃ (a : T ⟶ W) (r : y.val ⟶ x), p.IsHomLift a r := by
+      ∃ (a : T ⟶ W) (r : q.out.1 ⟶ x), p.IsHomLift a r)
+    (y : p.Fiber T) : ∃ (a : T ⟶ W) (r : y.1 ⟶ x), p.IsHomLift a r := by
   have hiso : IsIsomorphic (Quotient.out (Quotient.mk (isIsomorphicSetoid _) y)) y :=
     Quotient.mk_out (s := isIsomorphicSetoid _) y
   obtain ⟨a, r, hr⟩ := h (Quotient.mk _ y)
-  have hψ : p.IsHomLift (𝟙 T) hiso.some.inv.val := hiso.some.inv.property
-  exact ⟨a, hiso.some.inv.val ≫ r, IsHomLift.comp_lift_id_left' p T _ a r⟩
+  have hψ : p.IsHomLift (𝟙 T) hiso.some.inv.1 := hiso.some.inv.2
+  exact ⟨a, hiso.some.inv.1 ≫ r, IsHomLift.comp_lift_id_left' p T _ a r⟩
 
 private theorem locallyOfFiniteType_finiteTypeCoproduct {ι : Type u}
     (U : ι → BigFppfOver B S hS) (hι : Cardinal.mk ι < B.cutoff)
     (hU : ∀ i, Deformation.Artin.IsFiniteTypeOver B S hS (U i)) :
     LocallyOfFiniteType (B.inclusion.map (finiteTypeCoproduct B S hS U hι hU).hom) := by
-  change LocallyOfFiniteType (Sigma.desc fun i => B.inclusion.map (U i).hom)
+  show LocallyOfFiniteType (Sigma.desc fun i => B.inclusion.map (U i).hom)
   let : IsZariskiLocalAtSource @LocallyOfFiniteType.{u} :=
     HasRingHomProperty.instIsZariskiLocalAtSource (P := @LocallyOfFiniteType)
   exact IsZariskiLocalAtSource.sigmaDesc (P := @LocallyOfFiniteType) fun i => (hU i).1
@@ -117,22 +117,21 @@ private theorem hasRelativeProperty_smooth_of_open_cover
     (hrep : IsRepresentableByAlgebraicSpaces B S hS g)
     {I : Type u} (U : I → BigFppfOver B S hS) (j : ∀ i, U i ⟶ W)
     (hj : ∀ i, AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (j i)))
-    (hcover : ∀ w : W.left.obj, ∃ i u, ((BigFppfOver.toScheme B S hS).map (j i)) u = w)
+    (hcover : ∀ w : W.left.1, ∃ i u, ((BigFppfOver.toScheme B S hS).map (j i)) u = w)
     (f : ∀ i, (schemeFibredCategory B S hS (U i)).val ⥤ᵇ 𝒳.val)
     (hrestr : ∀ i, Nonempty (precomposeSchemePoint 𝒳.val.p (j i) g ≅ f i))
     (hf : ∀ i, ∃ _hrep : IsRepresentableByAlgebraicSpaces B S hS (f i),
-      ∀ (V : BigFppfOver B S hS) (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
+      ∀ (V : BigFppfOver B S hS) (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
         (_hy : y ⋙ 𝒳.val.p = Over.map V.hom)
-        (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
+        (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map V.hom)
             (schemeFibredCategory B S hS (U i)).val.p 𝒳.val.p y (f i).toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsSmooth B S hS
           (algebraicSpaceMap B S hS V
-            ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj
-                ⟨F, hF⟩)).hom) :
+            ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom) :
     HasRelativeProperty.{u, u, u + 1, u + 1} B S hS (Space.smoothMorphismProperty B S hS)
       (Bicategory.InducedBicategory.mkHom g : schemeFibredCategory B S hS W ⟶ 𝒳) hrep := by
   intro V y hy F hF eF
@@ -160,8 +159,8 @@ private theorem hasRelativeProperty_surjective_of_field_models [IsLocallyNoether
     (hrep : IsRepresentableByAlgebraicSpaces B S hS g)
     (heval : Nonempty ((Functor.twoYonedaEvaluation 𝒳.val.p W).obj g ≅ z))
     (hmodels : ∀ (d : finiteTypeFieldBaseData S)
-      (q : Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.val)))),
-      ∃ (a : fieldBaseOver B S hS d.val ⟶ W) (r : q.out.val ⟶ z.val), 𝒳.val.p.IsHomLift a r)
+      (q : Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.1)))),
+      ∃ (a : fieldBaseOver B S hS d.1 ⟶ W) (r : q.out.1 ⟶ z.1), 𝒳.val.p.IsHomLift a r)
     (hsmooth : HasRelativeProperty.{u, u, u + 1, u + 1} B S hS
       (Space.smoothMorphismProperty B S hS)
       (Bicategory.InducedBicategory.mkHom g : schemeFibredCategory B S hS W ⟶ 𝒳) hrep) :
@@ -202,13 +201,13 @@ theorem exists_locallyOfFiniteType_smooth_surjective_atlas_of_isStackInGroupoids
   let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
   obtain ⟨I, hI, ⟨eI⟩⟩ := exists_bounded_fieldFiber_index B S hS 𝒳 hsize
   let d (i : I) := (eI i).1
-  let k (i : I) := FreeCommRing S.size.out ⧸ (d i).val.2.1.val
-  let (i : I) : Field (k i) := fieldBaseField S (d i).val
+  let k (i : I) := FreeCommRing S.size.out ⧸ (d i).1.2.1.1
+  let (i : I) : Field (k i) := fieldBaseField S (d i).1
   choose U x hx u₀ e r f hU using fun i : I =>
-    hnbhd (k i) (fieldBaseMap S (d i).val) (eI i).2.out.val
-      (congrArg (Over.post B.inclusion).obj (eI i).2.out.property)
-      (d i).property.1 (d i).property.2
-      ((fieldBaseMap S (d i).val) (IsLocalRing.closedPoint (k i))) rfl
+    hnbhd (k i) (fieldBaseMap S (d i).1) (eI i).2.out.1
+      (congrArg (Over.post B.inclusion).obj (eI i).2.out.2)
+      (d i).2.1 (d i).2.2
+      ((fieldBaseMap S (d i).1) (IsLocalRing.closedPoint (k i))) rfl
   have hfiniteU (i : I) : Deformation.Artin.IsFiniteTypeOver B S hS (U i) :=
     ⟨(hU i).1, (hU i).2.1⟩
   let W := finiteTypeCoproduct B S hS U hI hfiniteU
@@ -225,14 +224,14 @@ theorem exists_locallyOfFiniteType_smooth_surjective_atlas_of_isStackInGroupoids
       Functor.pullbackFiberIso (ev.objObjPreimageIso xW) (j i) ≪≫
       (hxW i).some ≪≫ (hU i).2.2.2.2.2.1.some.symm⟩
   have hmodels₀ (q : Σ d : finiteTypeFieldBaseData S,
-      Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.val)))) :
-      ∃ (a : fieldBaseOver B S hS q.1.val ⟶ W) (r : q.2.out.val ⟶ xW.val),
+      Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.1)))) :
+      ∃ (a : fieldBaseOver B S hS q.1.1 ⟶ W) (r : q.2.out.1 ⟶ xW.1),
         𝒳.val.p.IsHomLift a r := by
     obtain ⟨i, rfl⟩ := eI.surjective q
-    let a := eqToHom (eI i).2.out.property.symm ≫ 𝒳.val.p.map (r i) ≫ eqToHom (hx i)
+    let a := eqToHom (eI i).2.out.2.symm ≫ 𝒳.val.p.map (r i) ≫ eqToHom (hx i)
     obtain ⟨s, hs⟩ := exists_hom_to_glued_object 𝒳.val.p (j i) xW
       ⟨x i, hx i⟩ (hxW i).some (eI i).2.out a (r i)
-      (IsHomLift.of_fac 𝒳.val.p a (r i) (eI i).2.out.property (hx i) rfl)
+      (IsHomLift.of_fac 𝒳.val.p a (r i) (eI i).2.out.2 (hx i) rfl)
     exact ⟨a ≫ j i, s, hs⟩
   have hrep : IsRepresentableByAlgebraicSpaces B S hS g :=
     (isAlgebraicSpaceIsomPresheaf_iff_isRepresentableFromSchemes B S hS 𝒳).mp
@@ -291,8 +290,8 @@ of `F`. -/
 theorem isSizeBounded_fibredCategory (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hsize : ∃ T : BigFppfOver B S hS,
       ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-        U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
-          Cardinal.mk (F.obj (op U)) ≤ T.left.obj.size) :
+        U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+          Cardinal.mk (F.obj (op U)) ≤ T.left.1.size) :
     IsSizeBounded B S hS (fibredCategory B S hS F) := by
   obtain ⟨T, hT⟩ := hsize
   refine ⟨T, fun U k _ hk hU => ?_⟩
@@ -325,8 +324,8 @@ theorem exists_locallyOfFiniteType_smooth_surjective_atlas_of_artinAxioms [IsLoc
       ∀ (y : 𝒵.val.obj) (hy : (𝒵.val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
         AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (𝒵.val.p ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.carrier ∧
-          ∀ u' : U.left, u' ∈ V.carrier →
+        ∃ V : U.left.Opens, u ∈ V.1 ∧
+          ∀ u' : U.left, u' ∈ V.1 →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U (𝒵.val.p ⋙ Over.post B.inclusion) u' y hy)
     (hG : ∀ s : S, AlgebraicGeometry.IsFiniteTypePoint s → IsGRing (S.presheaf.stalk s)) :
@@ -372,8 +371,8 @@ theorem isAlgebraicSpace_isoClassPresheafModel_of_artinAxioms [IsLocallyNoetheri
       ∀ (y : 𝒵.val.obj) (hy : (𝒵.val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
         AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (𝒵.val.p ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.carrier ∧
-          ∀ u' : U.left, u' ∈ V.carrier →
+        ∃ V : U.left.Opens, u ∈ V.1 ∧
+          ∀ u' : U.left, u' ∈ V.1 →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U (𝒵.val.p ⋙ Over.post B.inclusion) u' y hy)
     (hG : ∀ s : S, AlgebraicGeometry.IsFiniteTypePoint s → IsGRing (S.presheaf.stalk s)) :
@@ -445,8 +444,8 @@ theorem isAlgebraicSpace_of_artinAxioms [IsLocallyNoetherian S]
     (hdiag : IsRepresentableByAlgebraicSpaces B S hS (diag F))
     (hsize : ∃ T : BigFppfOver B S hS,
       ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-        U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
-          Cardinal.mk (F.obj (op U)) ≤ T.left.obj.size)
+        U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+          Cardinal.mk (F.obj (op U)) ≤ T.left.1.size)
     (hF : Presheaf.IsSheaf ((AlgebraicGeometry.etaleTopology B).over (B.obj hS)) F)
     (hlimit : AlgebraicGeometry.LimitPreserving.{u, u, u, u} (BigFppfOver.toScheme B S hS) F)
     (hRS : Deformation.Artin.SatisfiesRS B S hS (fibredCategory B S hS F).val.p
@@ -462,8 +461,8 @@ theorem isAlgebraicSpace_of_artinAxioms [IsLocallyNoetherian S]
         AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U ((fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion)
           u y hy →
-        ∃ V : U.left.Opens, u ∈ V.carrier ∧
-          ∀ u' : U.left, u' ∈ V.carrier →
+        ∃ V : U.left.Opens, u ∈ V.1 ∧
+          ∀ u' : U.left, u' ∈ V.1 →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U
               ((fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) u' y hy)

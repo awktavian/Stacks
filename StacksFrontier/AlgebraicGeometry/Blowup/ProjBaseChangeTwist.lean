@@ -26,8 +26,7 @@ clause (3) of Tag 01N2, for an arbitrary graded algebra, an arbitrary base chang
   graded ring homomorphism whose domain of definition is everything.
 * `TwistChartLocality.isIso_pullback_awayι_map_twistMap_of_isIso_extension` and
   `isIso_transpose_chartAdjointTwistMap_of_isIso_extension`: the chart criterion of
-  `StacksFrontier/AlgebraicGeometry/TwistChartLocality/ChartGamma.lean` with the degree-one
-  hypothesis
+  `StacksFrontier/AlgebraicGeometry/TwistChartLocality/ChartGamma.lean` with the degree-one hypothesis
   traded for invertibility of the coefficient extension of the algebraic chart comparison.
 * `Stacks.ProjBaseChange.isPushout_chart`: the chart `(S ⊗ 𝒜)₍1 ⊗ a₎` of the base change is the
   base change `S ⊗_R 𝒜₍a₎` of the chart, as an `Algebra.IsPushout`.
@@ -119,8 +118,9 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.TwistChartLocality
 
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
+attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### The positive-degree chart cover -/
 
@@ -150,9 +150,8 @@ public theorem isIso_of_isIso_pullback_awayι_of_mapDomain_eq_top (ψ : 𝒜 →
         (ψ.map_mem hf) hd)).map φ)) :
     IsIso φ := by
   refine Scheme.Modules.isIso_of_isIso_pullback_ι
-    (fun i : Σ d : {d : ℕ // 0 < d}, {f : A // f ∈ 𝒜 d.val} =>
-      (AlgebraicGeometry.Proj.awayι ℬ (ψ i.2.val) (ψ.map_mem i.2.property)
-          i.1.property).opensRange) ?_ φ ?_
+    (fun i : Σ d : {d : ℕ // 0 < d}, {f : A // f ∈ 𝒜 d.1} =>
+      (AlgebraicGeometry.Proj.awayι ℬ (ψ i.2.1) (ψ.map_mem i.2.2) i.1.2).opensRange) ?_ φ ?_
   · refine eq_top_iff.mpr fun y _ => ?_
     have hy : y ∈ mapDomain 𝒜 ℬ ψ := hdom ▸ trivial
     obtain ⟨d, f, hd, hf, hfy⟩ := (mem_mapDomain_iff 𝒜 ℬ ψ y).mp hy
@@ -160,9 +159,9 @@ public theorem isIso_of_isIso_pullback_awayι_of_mapDomain_eq_top (ψ : 𝒜 →
     rw [AlgebraicGeometry.Proj.opensRange_awayι]
     exact (AlgebraicGeometry.Proj.mem_basicOpen ℬ _ _).mpr hfy
   · intro i
-    have h1 := h i.1.val i.1.property i.2.val i.2.property
-    rw [← Scheme.Hom.isoOpensRange_hom_ι (AlgebraicGeometry.Proj.awayι ℬ (ψ i.2.val)
-      (ψ.map_mem i.2.property) i.1.property)] at h1
+    have h1 := h i.1.1 i.1.2 i.2.1 i.2.2
+    rw [← Scheme.Hom.isoOpensRange_hom_ι (AlgebraicGeometry.Proj.awayι ℬ (ψ i.2.1)
+      (ψ.map_mem i.2.2) i.1.2)] at h1
     exact (Scheme.Modules.isIso_pullback_map_iff_of_isIso _ _).mp
       ((Scheme.Modules.isIso_pullback_comp_map_iff _ _ _).mp h1)
 
@@ -309,7 +308,7 @@ cancellation `Algebra.IsPushout.cancelBaseChange` consumes. -/
 theorem isPushout_chart (ha : a ∈ 𝒜 d) :
     Algebra.IsPushout R S (Away 𝒜 a) (Away (grading 𝒜 S) ((1 : S) ⊗ₜ[R] a)) := by
   refine ⟨IsBaseChange.of_equiv (awayBaseChangeAlgEquivBase 𝒜 S ha).toLinearEquiv fun z => ?_⟩
-  change awayBaseChange 𝒜 S ((1 : S) ⊗ₜ[R] z) = _
+  show awayBaseChange 𝒜 S ((1 : S) ⊗ₜ[R] z) = _
   rw [awayBaseChange_one_tmul]
   rfl
 
@@ -512,7 +511,7 @@ theorem chartTwistCompareEquiv_one_tmul (ha : a ∈ 𝒜 d) (hd : 0 < d) (n : �
       ((1 : Away (grading 𝒜 S) ((1 : S) ⊗ₜ[R] a)) ⊗ₜ t) =
       chartTwistBaseChange 𝒜 S ha hd n
         ((1 : S) ⊗ₜ[R] twistAwayEquiv 𝒜 ha n t) := by
-    change chartTwistBaseChange 𝒜 S ha hd n
+    show chartTwistBaseChange 𝒜 S ha hd n
         (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl S S)
           ((twistAwayEquiv 𝒜 ha n).restrictScalars R)
           (Algebra.IsPushout.cancelBaseChange R S (Away 𝒜 a)
@@ -534,6 +533,7 @@ theorem chartTwistCompareEquiv_tmul (ha : a ∈ 𝒜 d) (hd : 0 < d) (n : ℤ)
         ((1 : Away (grading 𝒜 S) ((1 : S) ⊗ₜ[R] a)) ⊗ₜ t) := by
   let := isPushout_chart 𝒜 S ha
   induction q using (isPushout_chart 𝒜 S ha).out.inductionOn with
+  | zero => rw [TensorProduct.zero_tmul, map_zero, zero_smul]
   | tmul p =>
       have h1 : algebraMap (Away 𝒜 a) (Away (grading 𝒜 S) ((1 : S) ⊗ₜ[R] a)) p ⊗ₜ[Away 𝒜 a] t =
           (1 : Away (grading 𝒜 S) ((1 : S) ⊗ₜ[R] a)) ⊗ₜ (p • t) := by
@@ -555,7 +555,12 @@ theorem twistAwayEquiv_twistDegreeZeroExtension (ha : a ∈ 𝒜 d) (hd : 0 < d)
     twistAwayEquiv (grading 𝒜 S) (tmul_one_mem 𝒜 S ha) n
         (twistDegreeZeroExtension 𝒜 (grading 𝒜 S) (includeRight 𝒜 S) (f := a) n x) =
       chartTwistCompareEquiv 𝒜 S ha hd n x := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero =>
+      refine Eq.trans (congrArg (twistAwayEquiv (grading 𝒜 S) (tmul_one_mem 𝒜 S ha) n)
+        (map_zero (ModuleCat.Hom.hom (twistDegreeZeroExtension 𝒜 (grading 𝒜 S)
+          (includeRight 𝒜 S) (f := a) n)))) ?_
+      exact Eq.trans (map_zero _) (map_zero (chartTwistCompareEquiv 𝒜 S ha hd n)).symm
   | tmul q t =>
       have hq : q • ((1 : Away (grading 𝒜 S) ((1 : S) ⊗ₜ[R] a)) ⊗ₜ[Away 𝒜 a] t) =
           q ⊗ₜ[Away 𝒜 a] t := by

@@ -41,8 +41,8 @@ theorem pullbackIsoOfRestrictIso_comp (f : Y ⟶ S) [IsOpenImmersion f] {N : S.M
       (pullback k).map ((pullbackComp g f).inv.app N) ≫
         (pullbackComp k g).hom.app ((pullback f).obj N) =
       eqToHom (by rw [Category.assoc]) ≫ (pullbackComp (k ≫ g) f).inv.app N := by
-    rw [← Iso.cancel_iso_hom_right _ _ ((pullbackComp (k ≫ g) f).app N)]
-    simp only [Iso.app_hom, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+    rw [← cancel_mono ((pullbackComp (k ≫ g) f).hom.app N)]
+    simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
     exact hassoc
   set φ := (((restrictFunctorIsoPullback f).app N).symm ≪≫ e).hom with hφ
   have hnat := (pullbackComp k g).hom.naturality φ
@@ -67,7 +67,7 @@ variable {s : Situation.{u}} {T T' : Scheme.{u}}
 
 /-- **`h^*ℳ̃ ≅ g^*ℳ̃(W)` along a further pullback.** -/
 theorem moduleSheafPullbackChartIso_comp (W : s.base.affineOpens)
-    (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.val)) {h : T ⟶ relativeProj s}
+    (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.1)) {h : T ⟶ relativeProj s}
     (hfac : h = g ≫ relativeProjChart s W) (k : T' ⟶ T) {h' : T' ⟶ relativeProj s}
     (hk : k ≫ h = h') (hfac' : h' = (k ≫ g) ≫ relativeProjChart s W) :
     moduleSheafPullbackChartIso ℳ W (k ≫ g) hfac' =

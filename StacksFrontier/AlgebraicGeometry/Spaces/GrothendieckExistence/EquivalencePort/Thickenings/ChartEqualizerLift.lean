@@ -94,16 +94,16 @@ regular function `z` on `T` has a lift `y` on `U'` with `q₁^* y = q₂^* y` an
 theorem C1573.exists_appTop_eq_of_isThickeningHom_chart
     {X G : AlgebraicSpaces B S hS} (i : G ⟶ X) (hi : IsThickeningHom B S hS i)
     {T : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
-    (e : G.obj ≅ yoneda.obj T)
+    (e : G.1 ≅ yoneda.obj T)
     {W' : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj W')]
-    (w' : yoneda.obj W' ⟶ X.obj)
+    (w' : yoneda.obj W' ⟶ X.1)
     (hw'e : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf w')
     (hw's : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf w')
     {R' : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj R')]
     (q₁ q₂ : R' ⟶ W') (hR' : IsPullback (yoneda.map q₁) (yoneda.map q₂) w' w')
-    {W : BigFppfOver B S hS} (j : W ⟶ W') (η : yoneda.obj W ⟶ G.obj)
+    {W : BigFppfOver B S hS} (j : W ⟶ W') (η : yoneda.obj W ⟶ G.1)
     (hW : IsPullback η (yoneda.map j) i.hom w')
     (hJ : IsNilpotent (RingHom.ker ((BigFppfOver.toScheme B S hS).map j).appTop.hom))
     (k : W ⟶ T) (hk : yoneda.map k = η ≫ e.hom)
@@ -124,7 +124,7 @@ theorem C1573.exists_appTop_eq_of_isThickeningHom_chart
   have hke : Etale (F.map k) := map_of_isPullback_of_presheaf hW e hk hw'e
   have hks : Surjective (F.map k) := map_of_isPullback_of_presheaf hW e hk hw's
   -- The base change of the double overlap.
-  set r' : yoneda.obj R' ⟶ X.obj := yoneda.map q₁ ≫ w'
+  set r' : yoneda.obj R' ⟶ X.1 := yoneda.map q₁ ≫ w'
   have hR₀ := hci.rep.isPullback r'
   set ρ₀ := hci.rep.snd r'
   have hρ₀ci : _root_.AlgebraicGeometry.IsClosedImmersion (F.map ρ₀) := hci.property r' _ ρ₀ hR₀
@@ -156,8 +156,7 @@ theorem C1573.exists_appTop_eq_of_isThickeningHom_chart
     yoneda.map_injective (by rw [Functor.map_comp, Functor.map_preimage, hR'.lift_snd])
   -- Site-level forms of the squares over the base change of the double overlap.
   have hP₁site : IsPullback r₁ ρ₀ j q₁ := IsPullback.of_map_of_faithful yoneda hP₁
-  have hw₂ : r₂ ≫ j = ρ₀ ≫ q₂ :=
-    yoneda.map_injective (by simpa only [Functor.map_comp] using hP₂.w)
+  have hw₂ : r₂ ≫ j = ρ₀ ≫ q₂ := yoneda.map_injective (by simpa using hP₂.w)
   -- The base change of the triple overlap.
   set e₁₂ := pullback.fst r₁ r₂
   set e₀₁ := pullback.snd r₁ r₂
@@ -181,7 +180,7 @@ theorem C1573.exists_appTop_eq_of_isThickeningHom_chart
   have hR₂T : IsPullback (e₁₂ ≫ r₂) e₀₁ k (r₁ ≫ k) := by
     have h := hL.paste_horiz (IsPullback.of_map_of_faithful yoneda hRT).flip
     rwa [show r₂ ≫ k = r₁ ≫ k from
-      yoneda.map_injective (by simpa only [Functor.map_comp] using hRT.w.symm)] at h
+      yoneda.map_injective (by simpa using hRT.w.symm)] at h
   -- The scheme-level statement.
   exact exists_appTop_eq_of_isNilpotent_ker (F.map j) (F.map q₁) (F.map q₂) (F.map ρ₀)
     (F.map r₁) (F.map r₂) (hP₁site.flip.map F) (by rw [← F.map_comp, ← F.map_comp, hw₂])

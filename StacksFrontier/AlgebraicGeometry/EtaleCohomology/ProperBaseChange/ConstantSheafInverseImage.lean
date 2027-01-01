@@ -134,15 +134,11 @@ public theorem constantSheaf_comp_homEquiv_apply {D : Type*} [Category D]
     {L : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⥤ D}
     {R : D ⥤ Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (adj : L ⊣ R)
     (A : AddCommGrpCat.{max (u + 1) v}) (W : D)
-    (θ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-      L.obj ((constantSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj A) ⟶ W) :
-    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    (θ : L.obj ((constantSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj A) ⟶ W) :
     ((constantSheafAdj _ _ (etaleSiteTerminalIsTerminal X)).comp adj).homEquiv A W θ =
       Stacks.ConstantSheaf.constantSheafSection X.smallEtaleTopology _ A
           (etaleSiteTerminal X) ≫
-        (adj.homEquiv _ W θ).hom.app (op (etaleSiteTerminal X)) :=
-  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
-  by
+        (adj.homEquiv _ W θ).hom.app (op (etaleSiteTerminal X)) := by
   rw [Adjunction.comp_homEquiv]
   exact Stacks.ConstantSheaf.constantSheafAdj_homEquiv_apply_eq X.smallEtaleTopology _ _ A _ _
 

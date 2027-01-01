@@ -38,14 +38,11 @@ degree.
 * `AlgebraicGeometry.Space.exists_isLE_rightDerivedFunctor_obj_modulePushforward`: the bound.
 -/
 
-attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
-attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+
+attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -59,26 +56,26 @@ attribute [local instance 5000] modulePushforward_additive
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Sections over an étale chart, as an abelian group. -/
-abbrev chartSectionsAb (Y : AlgebraicSpaces B S hS) (V : SmallEtale B S hS Y.obj) :
-    Modules.{u, u} B S hS Y.obj Y.property ⥤ AddCommGrpCat.{u} :=
+abbrev chartSectionsAb (Y : AlgebraicSpaces B S hS) (V : SmallEtale B S hS Y.1) :
+    Modules.{u, u} B S hS Y.1 Y.2 ⥤ AddCommGrpCat.{u} :=
   SheafOfModules.evaluation (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.obj Y.property).O) (op V) ⋙
+      (smallEtaleRingedSite B S hS Y.1 Y.2).O) (op V) ⋙
     forget₂ (ModuleCat.{u} _) AddCommGrpCat.{u}
 
 /-- The affine étale charts form a covering family of the small étale site: every chart is
 covered by the affine charts mapping to it, the inclusion of the affine étale site being cover
 dense (Stacks 04JS). -/
 theorem isCoveringFamily_isAffineChart (Y : AlgebraicSpaces B S hS) :
-    (SmallEtale.topology B S hS Y.obj).IsCoveringFamily (IsAffineChart B S hS Y.obj) := by
-  have := (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.obj Y.property).2
-  have hc : (AffineEtale.inclusion B S hS Y.obj).IsCoverDense (SmallEtale.topology B S hS Y.obj) :=
-    Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.obj) _ _
+    (SmallEtale.topology B S hS Y.1).IsCoveringFamily (IsAffineChart B S hS Y.1) := by
+  have := (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.1 Y.2).2
+  have hc : (AffineEtale.inclusion B S hS Y.1).IsCoverDense (SmallEtale.topology B S hS Y.1) :=
+    Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.1) _ _
   intro U
-  refine ⟨fun Z _ => IsAffineChart B S hS Y.obj Z, ?_, fun Z _ hZ => hZ⟩
-  refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
-    ((AffineEtale.inclusion B S hS Y.obj).is_cover_of_isCoverDense _ U)
+  refine ⟨fun Z _ => IsAffineChart B S hS Y.1 Z, ?_, fun Z _ hZ => hZ⟩
+  refine (SmallEtale.topology B S hS Y.1).superset_covering ?_
+    ((AffineEtale.inclusion B S hS Y.1).is_cover_of_isCoverDense _ U)
   rintro Z g ⟨⟨W, k, h, rfl⟩⟩
-  exact ⟨_, k, h, W.property, rfl⟩
+  exact ⟨_, k, h, W.2, rfl⟩
 
 /-- **A complex of `𝒪_Y`-modules whose complexes of sections over the affine étale charts are
 acyclic in degree `q` is acyclic in degree `q`.**  Sections over a chart are left exact, so they
@@ -86,18 +83,17 @@ carry the projection `Z^q ⟶ H^q` to a map factoring through the `q`-th homolog
 of sections, which vanishes; a morphism of sheaves vanishing on the affine charts vanishes,
 those charts covering the site, and the projection is an epimorphism. -/
 theorem isZero_homology_of_forall_isAffineChart (Y : AlgebraicSpaces B S hS)
-    (C : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) (q : ℤ)
-    (h : ∀ V : SmallEtale B S hS Y.obj, IsAffineChart B S hS Y.obj V →
+    (C : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) (q : ℤ)
+    (h : ∀ V : SmallEtale B S hS Y.1, IsAffineChart B S hS Y.1 V →
       IsZero ((((chartSectionsAb B S hS Y V).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj C).homology q)) :
     IsZero (C.homology q) := by
-  let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O
+  let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O
   have hφ : (SheafOfModules.toSheaf R).map (C.homologyπ q) = 0 :=
     Sheaf.hom_eq_zero_of_isCoveringFamily _ (isCoveringFamily_isAffineChart B S hS Y) fun V hV =>
       Stacks.Cohomology.DerivedSectionsVanishing.map_homologyπ_eq_zero
         (chartSectionsAb B S hS Y V) C q (h V hV)
-  have h0 : C.homologyπ q = 0 :=
-    (SheafOfModules.toSheaf R).map_injective (hφ.trans (Functor.map_zero _ _ _).symm)
+  have h0 : C.homologyπ q = 0 := (SheafOfModules.toSheaf R).map_injective (by simpa using hφ)
   rw [IsZero.iff_id_eq_zero]
   exact (cancel_epi (C.homologyπ q)).1 (by rw [h0, zero_comp, comp_zero])
 
@@ -113,14 +109,14 @@ objects, the higher direct images, are quasi-coherent (Stacks 0720), hence acycl
 affine `V`, so that sections over `V` commute with its cohomology. -/
 theorem isZero_rightDerived_modulePushforward_comp_evaluation
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (V : SmallEtale B S hS Y.obj) (hV : IsAffineChart B S hS Y.obj V)
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) (n : ℕ)
+    (V : SmallEtale B S hS Y.1) (hV : IsAffineChart B S hS Y.1 V)
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) (n : ℕ)
     (hn : IsZero (((modulePushforward B S hS f).rightDerived n).obj M)) :
     IsZero (((modulePushforward B S hS f ⋙ SheafOfModules.evaluation
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
         (op V)).rightDerived n).obj M) := by
   let T := SheafOfModules.evaluation
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) (op V)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) (op V)
   refine IsZero.of_iso (T.map_isZero hn) ((injectiveResolution M).isoRightDerivedObj
       (modulePushforward B S hS f ⋙ T) n ≪≫
     Stacks.Cohomology.RightDerivedCoEdge.homologyIsoMapHomologyOfAcyclic T
@@ -130,16 +126,14 @@ theorem isZero_rightDerived_modulePushforward_comp_evaluation
         ((injectiveResolution M).injective q) V k hk)
       (fun q => Stacks.Cohomology.RightDerivedCoEdge.acyclic_of_iso T
         ((injectiveResolution M).isoRightDerivedObj (modulePushforward B S hS f) q)
-        (fun k hk =>
-            isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS Y.obj Y.property V hV
+        (fun k hk => isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS Y.1 Y.2 V hV
           _ (isQuasicoherentOnSite_rightDerived_modulePushforward' B S hS f hfqc hfqs M q) k hk))
       n ≪≫
     T.mapIso ((injectiveResolution M).isoRightDerivedObj (modulePushforward B S hS f) n).symm)
 
 /-- `Γ(V, f_* -)` as an abelian-group-valued functor commutes with countable products: `f_*` is
 a right adjoint, and sections over a chart and the forgetful functor preserve limits. -/
-theorem preservesLimitsOfShape_modulePushforward_comp_chartSectionsAb (V : SmallEtale B S
-    hS Y.obj) :
+theorem preservesLimitsOfShape_modulePushforward_comp_chartSectionsAb (V : SmallEtale B S hS Y.1) :
     PreservesLimitsOfShape (Discrete ℕ)
       (modulePushforward B S hS f ⋙ chartSectionsAb B S hS Y V) := by
   have : PreservesLimitsOfSize.{0, 0} (modulePushforward B S hS f) :=
@@ -150,16 +144,15 @@ theorem preservesLimitsOfShape_modulePushforward_comp_chartSectionsAb (V : Small
 direct images, in the `ℤ`-indexed form of Stacks 08F7. -/
 theorem isZero_rightDerivedPlus_modulePushforward_comp_chartSectionsAb
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (V : SmallEtale B S hS Y.obj) (hV : IsAffineChart B S hS Y.obj V)
-    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) (k : ℕ)
+    (V : SmallEtale B S hS Y.1) (hV : IsAffineChart B S hS Y.1 V)
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) (k : ℕ)
     (hk : IsZero (((modulePushforward B S hS f).rightDerived k).obj M)) :
     IsZero (((modulePushforward B S hS f ⋙ chartSectionsAb B S hS Y V).rightDerivedPlus
       (k : ℤ)).obj M) := by
   refine (Stacks.DerivedIndexing.isZero_rightDerivedPlus_obj_iff _ rfl M).2 ?_
   refine IsZero.of_iso ?_ ((Stacks.Cohomology.ColimitsOfCohomology.rightDerivedCompExactIso
     (modulePushforward B S hS f ⋙ SheafOfModules.evaluation
-      (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.obj Y.property).O) (op V))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) (op V))
     (forget₂ (ModuleCat.{u} _) AddCommGrpCat.{u}) k).app M)
   exact (forget₂ (ModuleCat.{u} _) AddCommGrpCat.{u}).map_isZero
     (isZero_rightDerived_modulePushforward_comp_evaluation B S hS f hfqc hfqs V hV M hM k hk)
@@ -199,24 +192,24 @@ and quasi-separated algebraic spaces.  There is an integer `N` such that every r
 functor `Rf_*` of the direct image carries an object of `D(𝒪_X)` with quasi-coherent cohomology
 sheaves living in degrees `≤ d` to an object living in degrees `≤ d + N - 1`. -/
 theorem exists_isLE_rightDerivedFunctor_obj_modulePushforward (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
-    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) :
-    ∃ N : ℕ, ∀ (Rf : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
-        DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) :
+    ∃ N : ℕ, ∀ (Rf : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+        DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
       (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf),
       Rf.IsRightDerivedFunctor α
-        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) →
-      ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
-        (∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
+        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) →
+      ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
+        (∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
           E).IsQuasicoherentOnSite) →
         ∀ d : ℤ, E.IsLE d → (Rf.obj E).IsLE (d + N - 1) := by
-  have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom
-  have hfqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom
+  have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom
+  have hfqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom
   obtain ⟨N, hN⟩ := exists_isZero_rightDerived_modulePushforward_of_qcqs B S hS hZ f hXqc hXqs
     hYqc hYqs
   refine ⟨N, fun Rf α hRf E hqc d hE => ?_⟩
-  obtain ⟨I, q, hI, hq⟩ := exists_quasiIso_isKInjective_modules B S hS X.obj X.property
+  obtain ⟨I, q, hI, hq⟩ := exists_quasiIso_isKInjective_modules B S hS X.1 X.2
     (DerivedCategory.Q.objPreimage E)
   have eE : DerivedCategory.Q.obj I ≅ E :=
     (asIso (DerivedCategory.Q.map q)).symm ≪≫ DerivedCategory.Q.objObjPreimageIso E
@@ -227,17 +220,17 @@ theorem exists_isLE_rightDerivedFunctor_obj_modulePushforward (hZ : B.Contains (
   refine (isZero_homologyFunctor_obj_iff_of_isIso (modulePushforward B S hS f) Rf α I eE i).2 ?_
   refine isZero_homology_of_forall_isAffineChart B S hS Y _ i fun V hV => ?_
   let FV := modulePushforward B S hS f ⋙ chartSectionsAb B S hS Y V
-  let W := HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)
+  let W := HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)
   let G := FV.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
   obtain ⟨_, hiso⟩ :=
     Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective G
-      (exists_quasiIso_isKInjective_modules B S hS X.obj X.property)
+      (exists_quasiIso_isKInjective_modules B S hS X.1 X.2)
   have : G.HasRightDerivedFunctor W :=
     Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor _ _
   let RFV := G.totalRightDerived DerivedCategory.Qh W
   let αV := G.totalRightDerivedUnit DerivedCategory.Qh W
   have := preservesLimitsOfShape_modulePushforward_comp_chartSectionsAb B S hS f V
-  have := isLE_rightDerived_obj_of_isLE B S hS X.obj X.property FV RFV αV N
+  have := isLE_rightDerived_obj_of_isLE B S hS X.1 X.2 FV RFV αV N
     (fun M hM p hp => by
       obtain ⟨k, rfl⟩ : ∃ k : ℕ, p = k := ⟨p.toNat, by omega⟩
       exact isZero_rightDerivedPlus_modulePushforward_comp_chartSectionsAb B S hS f hfqc hfqs V

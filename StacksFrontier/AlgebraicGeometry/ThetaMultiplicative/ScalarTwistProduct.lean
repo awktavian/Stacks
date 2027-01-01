@@ -69,7 +69,8 @@ namespace Stacks.AlgebraicGeometry.ProjTwistedSections
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] AlgebraicGeometry.Proj
+attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -86,7 +87,7 @@ public theorem localizedModule_map_mul_eq_mkOne_mul (P : Submonoid S) (c : S)
   induction v using LocalizedModule.induction_on with
   | _ m t =>
     rw [LocalizedModule.map_mk]
-    change _ = Localization.mk c (1 : P) * Localization.mk m t
+    show _ = Localization.mk c (1 : P) * Localization.mk m t
     rw [Localization.mk_mul]
     exact congrArg (Localization.mk ((LinearMap.mul S S c) m)) (one_mul t).symm
 
@@ -103,14 +104,14 @@ associated-sheaf morphism of `LinearMap.mul S S a`; the right side is
 public theorem twistScalarSheafMap_app_eq_absoluteTwistProduct (i : ℕ) (n : ℤ) (a : 𝒮 i)
     (V : Opens (ProjectiveSpectrum.top 𝒮)) (s : (twistingSheaf 𝒮 n).val.obj (op V)) :
     ((twistScalarSheafMap 𝒮 i n ((i : ℤ) + n) rfl a).val.app (op V)).hom s =
-      absoluteTwistProduct 𝒮 (i : ℤ) n V (degreeSectionOn 𝒮 i a.property V) s := by
+      absoluteTwistProduct 𝒮 (i : ℤ) n V (degreeSectionOn 𝒮 i a.2 V) s := by
   refine Subtype.ext (funext fun x => ?_)
-  change LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl
-      (LinearMap.mul S S (a : S)) (s.val x) = _
-  refine Eq.trans (localizedModule_map_mul_eq_mkOne_mul _ (a : S) (s.val x)) ?_
+  show LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl
+      (LinearMap.mul S S (a : S)) (s.1 x) = _
+  refine Eq.trans (localizedModule_map_mul_eq_mkOne_mul _ (a : S) (s.1 x)) ?_
   refine Eq.trans ?_ (absoluteTwistProduct_apply 𝒮 (i : ℤ) n V
-    (degreeSectionOn 𝒮 i a.property V) s x).symm
-  exact congrArg (· * s.val x) (degreeSectionOn_apply 𝒮 i a.property V x).symm
+    (degreeSectionOn 𝒮 i a.2 V) s x).symm
+  exact congrArg (· * s.1 x) (degreeSectionOn_apply 𝒮 i a.2 V x).symm
 
 /-- The identity above with the target degree given by a hypothesis `hk : i + n = k`, which is
 the shape `twistScalarSheafMap` is used at. -/
@@ -118,7 +119,7 @@ public theorem twistScalarSheafMap_app_eq_absoluteTwistProduct' (i : ℕ) (n k :
     (hk : (i : ℤ) + n = k) (a : 𝒮 i) (V : Opens (ProjectiveSpectrum.top 𝒮))
     (s : (twistingSheaf 𝒮 n).val.obj (op V)) :
     ((twistScalarSheafMap 𝒮 i n k hk a).val.app (op V)).hom s =
-      hk ▸ absoluteTwistProduct 𝒮 (i : ℤ) n V (degreeSectionOn 𝒮 i a.property V) s := by
+      hk ▸ absoluteTwistProduct 𝒮 (i : ℤ) n V (degreeSectionOn 𝒮 i a.2 V) s := by
   subst hk
   exact twistScalarSheafMap_app_eq_absoluteTwistProduct 𝒮 i n a V s
 
@@ -126,7 +127,7 @@ public theorem twistScalarSheafMap_app_eq_absoluteTwistProduct' (i : ℕ) (n k :
 right-to-left form of `twistScalarSheafMap_app_eq_absoluteTwistProduct`. -/
 public theorem absoluteTwistProduct_degreeSectionOn_eq (i : ℕ) (n : ℤ) (a : 𝒮 i)
     (V : Opens (ProjectiveSpectrum.top 𝒮)) (s : (twistingSheaf 𝒮 n).val.obj (op V)) :
-    absoluteTwistProduct 𝒮 (i : ℤ) n V (degreeSectionOn 𝒮 i a.property V) s =
+    absoluteTwistProduct 𝒮 (i : ℤ) n V (degreeSectionOn 𝒮 i a.2 V) s =
       ((twistScalarSheafMap 𝒮 i n ((i : ℤ) + n) rfl a).val.app (op V)).hom s :=
   (twistScalarSheafMap_app_eq_absoluteTwistProduct 𝒮 i n a V s).symm
 

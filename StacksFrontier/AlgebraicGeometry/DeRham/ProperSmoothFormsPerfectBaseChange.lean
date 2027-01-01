@@ -178,7 +178,7 @@ public theorem isFiniteLocallyFree_exteriorPower
         ↥(Set.powersetCard ((q.generators i).I) n)).ofEpi (E i).inv⟩, ?_, ?_⟩⟩
   · constructor
     intro i
-    change IsIso ((_root_.SheafOfModules.free.generatingSections
+    show IsIso ((_root_.SheafOfModules.free.generatingSections
       ↥(Set.powersetCard ((q.generators i).I) n)).ofEpi (E i).inv).π
     have h0 : IsIso (_root_.SheafOfModules.free.generatingSections
         (R := (Sheaf.toRingCat J Osharp).over (q.X i))
@@ -280,9 +280,8 @@ public theorem subsingleton_val_obj_of_locally {Y : Scheme.{u}} (M : Y.Modules) 
     Subsingleton (M.val.obj (Opposite.op W)) := by
   choose! V hle hy hV using h
   exact ⟨fun a b => TopCat.Sheaf.eq_of_locally_eq' (⟨M.val.presheaf, M.isSheaf⟩ : TopCat.Sheaf _ _)
-    (fun y : {y : Y // y ∈ W} => V y.val) W (fun y => homOfLE (hle y.val y.property))
-    (fun y hy' => Opens.mem_iSup.2 ⟨⟨y, hy'⟩, hy y hy'⟩) a b fun y =>
-        (hV y.val y.property).elim _ _⟩
+    (fun y : {y : Y // y ∈ W} => V y.1) W (fun y => homOfLE (hle y.1 y.2))
+    (fun y hy' => Opens.mem_iSup.2 ⟨⟨y, hy'⟩, hy y hy'⟩) a b fun y => (hV y.1 y.2).elim _ _⟩
 
 /-- **The relative differential forms of a smooth morphism vanish in high degree over a
 quasi-compact open.** For `f` smooth and `U ⊆ X` quasi-compact there is `N` such that the
@@ -309,8 +308,7 @@ public theorem exists_forall_subsingleton_relativeDifferentialForms [Smooth f] (
     intro i p hp W hW
     have : Finite (q.generators i).I := hfin i
     have hempty : IsEmpty ↥(Set.powersetCard ((q.generators i).I) p) :=
-      Set.isEmpty_coe_sort.mpr (Set.powersetCard.eq_empty_iff.mpr
-        ((ENat.card_eq_coe_natCard _).trans_lt (by exact_mod_cast hp)))
+      Set.isEmpty_coe_sort.mpr (Set.powersetCard.eq_empty_iff.mpr hp)
     have hZ : IsZero (((_root_.SheafOfModules.algebras _
         (Scheme.Hom.relativeDifferentials f)).exteriorPower p).over (q.X i)) :=
       IsZero.of_iso (Stacks.SheafOfModules.isZero_free_of_isEmpty

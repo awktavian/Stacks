@@ -56,14 +56,14 @@ variable {X : Scheme.{u}}
 
 /-- A function on an affine open dies in `𝒪_X / J` exactly when it lies in `J`. -/
 public theorem idealQuotientπ_app_eq_zero_iff (J : X.IdealSheafData) (U : X.affineOpens)
-    (s : Γ(X, U.val)) :
+    (s : Γ(X, U.1)) :
     (cokernel.π (C := X.Modules)
-        (idealPowerMultiple J 1 (SheafOfModules.unit X.ringCatSheaf)).ι).app U.val s = 0 ↔
+        (idealPowerMultiple J 1 (SheafOfModules.unit X.ringCatSheaf)).ι).app U.1 s = 0 ↔
       s ∈ J.ideal U := by
   have h := idealPowerMultiple_unit_obj_affineOpens J 1 U
   rw [pow_one] at h
   exact (cokernel_π_app_eq_zero_iff (SheafOfModules.unit X.ringCatSheaf)
-    (idealPowerMultiple J 1 (SheafOfModules.unit X.ringCatSheaf)) U.val s).trans
+    (idealPowerMultiple J 1 (SheafOfModules.unit X.ringCatSheaf)) U.1 s).trans
     (Iff.of_eq (congrArg (s ∈ ·) h))
 
 /-! ### Cyclic modules -/
@@ -151,14 +151,14 @@ public theorem eq_schemeTheoreticSupport_sup_of_epi (𝓘 J : X.IdealSheafData) 
       φ ≫ cokernel.π (C := X.Modules) (idealPowerMultiple 𝓘 m G).ι ≫ e.hom) :
     J = Scheme.Modules.schemeTheoreticSupport G ⊔ 𝓘 ^ m := by
   refine Scheme.IdealSheafData.ext (funext fun U => ?_)
-  change J.ideal U = Module.annihilator Γ(X, U.val) Γ(G, U.val) ⊔ 𝓘.ideal U ^ m
+  show J.ideal U = Module.annihilator Γ(X, U.1) Γ(G, U.1) ⊔ 𝓘.ideal U ^ m
   ext s
-  let g := unitHomSectionsLinearMap φ U.val
+  let g := unitHomSectionsLinearMap φ U.1
   have hg : Function.Surjective g :=
-    @Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X _ _ φ _ _ hφ U.val U.property
+    @Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X _ _ φ _ _ hφ U.1 U.2
   rw [← idealQuotientπ_app_eq_zero_iff, ← apply_mem_smul_top_iff_of_surjective g hg,
     ← cokernel_π_idealPowerMultiple_app_eq_zero_iff, h]
-  exact iso_hom_app_eq_zero_iff e U.val _
+  exact iso_hom_app_eq_zero_iff e U.1 _
 
 /-- A coherent module is quasi-coherent and of finite type. -/
 private theorem isQuasicoherent_isFiniteType_of_isCoherent_object [IsLocallyNoetherian X]

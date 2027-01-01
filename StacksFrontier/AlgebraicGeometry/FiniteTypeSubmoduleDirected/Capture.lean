@@ -145,13 +145,13 @@ theorem iSup_subobjectMk_eq_top (P : I → M.Submodule)
       Subobject.ofMkLE _ S (le_iSup (fun i => Subobject.mk (inclusion (P i))) i)
     have hinj : inj ≫ q = inclusion (P i) := Subobject.ofMkLE_arrow _
     refine ⟨V, hVU, ⟨inj.app V ⟨_, hi⟩, ?_⟩, hxV⟩
-    change ((inj ≫ q).app V) ⟨_, hi⟩ = M.presheaf.map (homOfLE hVU).op t
+    show ((inj ≫ q).app V) ⟨_, hi⟩ = M.presheaf.map (homOfLE hVU).op t
     rw [hinj]
     rfl
   have hq : Epi q := by
     refine ⟨fun {Z} g h hgh => ?_⟩
     have hmap : qSheaf ≫ T.map g = qSheaf ≫ T.map h := by
-      change T.map q ≫ T.map g = T.map q ≫ T.map h
+      show T.map q ≫ T.map g = T.map q ≫ T.map h
       exact (T.map_comp q g).symm.trans ((congrArg T.map hgh).trans (T.map_comp q h))
     exact T.map_injective ((cancel_epi qSheaf).1 hmap)
   have : IsIso q := isIso_of_mono_of_epi q
@@ -201,7 +201,7 @@ theorem exists_forall_mem_of_isFiniteType [CompactSpace X] [IsDirectedOrder I] [
   refine ⟨i, fun U s => ?_⟩
   obtain ⟨t, rfl⟩ := ((ConcreteCategory.isIso_iff_bijective ((inclusion (P i)).app U)).1
     (Scheme.Modules.Hom.isIso_iff_isIso_app.1 hiso U)).2 s
-  exact t.property
+  exact t.2
 
 end Directed
 
@@ -225,10 +225,10 @@ theorem exists_local_lift_of_isColimit {Φ : I ⥤ T.Modules} {c : Cocone Φ} (h
   have ht' : (colimit.ι Φ i).app W t =
       (colimit Φ).presheaf.map (homOfLE hWV).op (e.inv.app V s) := ht
   rw [← hfac]
-  change e.hom.app W ((colimit.ι Φ i).app W t) = _
+  show e.hom.app W ((colimit.ι Φ i).app W t) = _
   rw [ht']
   refine (PresheafOfModules.naturality_apply e.hom.val (homOfLE hWV).op _).trans ?_
-  change c.pt.presheaf.map (homOfLE hWV).op ((e.inv ≫ e.hom).app V s) = _
+  show c.pt.presheaf.map (homOfLE hWV).op ((e.inv ≫ e.hom).app V s) = _
   rw [Iso.inv_hom_id]
   rfl
 
@@ -334,7 +334,7 @@ theorem exists_isFiniteType_le_of_le_ofHom_pullback [CompactSpace T] [CompactSpa
   let I := {N : Km.Submodule // (N.toSheafOfModules : Y.Modules).IsQuasicoherent ∧
     (N.toSheafOfModules : Y.Modules).IsFiniteType}
   have hdir : IsDirectedOrder I := ⟨fun a b => by
-    obtain ⟨N, hN, haN, hbN⟩ := exists_isFiniteType_submodule_sup a.val b.val a.property b.property
+    obtain ⟨N, hN, haN, hbN⟩ := exists_isFiniteType_submodule_sup a.1 b.1 a.2 b.2
     exact ⟨⟨N, hN⟩, haN, hbN⟩⟩
   have : Nonempty I := by
     obtain ⟨G, hGqc, hGft, -⟩ := exists_finiteTypeQuasicoherentSubobject_section Km ⊤
@@ -343,7 +343,7 @@ theorem exists_isFiniteType_le_of_le_ofHom_pullback [CompactSpace T] [CompactSpa
       ⟨hGqc, hGft⟩⟩⟩
   -- every section of `K` lies locally in a member of the family (Tag 01PG)
   have hsupK : ∀ (U : Y.Opens) (s : Γ(Km, U)), ∀ x ∈ U, ∃ (V : Y.Opens) (hVU : V ≤ U),
-      x ∈ V ∧ ∃ i : I, Km.presheaf.map (homOfLE hVU).op s ∈ i.val.obj (op V) := by
+      x ∈ V ∧ ∃ i : I, Km.presheaf.map (homOfLE hVU).op s ∈ i.1.obj (op V) := by
     intro U s x hx
     obtain ⟨W, hW, hxW, hWU⟩ := exists_isAffineOpen_mem_and_subset hx
     have hWle : W ≤ U := fun y hy => hWU hy
@@ -352,15 +352,15 @@ theorem exists_isFiniteType_le_of_le_ofHom_pullback [CompactSpace T] [CompactSpa
     exact ⟨W, hWle, hxW, ⟨ofSubobject G, isQuasicoherent_and_isFiniteType_of_iso
       (ofSubobjectIso G) ⟨hGqc, hGft⟩⟩,
       le_obj_ofHom G.arrow W ⟨tG, htG⟩⟩
-  have hmono : Monotone (fun i : I => i.val) := fun _ _ h => h
-  have hc := isColimitOfLocallyMem (fun i : I => i.val) hmono hsupK
+  have hmono : Monotone (fun i : I => i.1) := fun _ _ h => h
+  have hc := isColimitOfLocallyMem (fun i : I => i.1) hmono hsupK
   have hcq := isColimitOfPreserves (Scheme.Modules.pullback q) hc
   -- the images of the pulled back members
   let P' : I → ((Scheme.Modules.pullback q).obj F).Submodule := fun i =>
-    ofHom ((Scheme.Modules.pullback q).map (inclusion i.val ≫ inclusion K))
+    ofHom ((Scheme.Modules.pullback q).map (inclusion i.1 ≫ inclusion K))
   have hP' : Monotone P' := by
     intro i j hij
-    exact ofHom_pullback_map_le_of_eq_comp q _ _ (inclusionOfLE (show i.val ≤ j.val from hij))
+    exact ofHom_pullback_map_le_of_eq_comp q _ _ (inclusionOfLE (show i.1 ≤ j.1 from hij))
       (Scheme.Modules.hom_ext _ _ fun U => by ext x; rfl)
   let Ds : T.Modules := D.toSheafOfModules
   let P'' : I → Ds.Submodule := fun i => asSubmoduleOf D (D ⊓ P' i) inf_le_left
@@ -374,45 +374,45 @@ theorem exists_isFiniteType_le_of_le_ofHom_pullback [CompactSpace T] [CompactSpa
   have hsupD : ∀ (U : T.Opens) (s : Γ(Ds, U)), ∀ x ∈ U, ∃ (V : T.Opens) (hVU : V ≤ U),
       x ∈ V ∧ ∃ i : I, Ds.presheaf.map (homOfLE hVU).op s ∈ (P'' i).obj (op V) := by
     intro U s x hx
-    have hs : s.val ∈ (ofHom ((Scheme.Modules.pullback q).map
+    have hs : s.1 ∈ (ofHom ((Scheme.Modules.pullback q).map
         ((inclusion K)))).obj (op U) :=
-      PresheafOfModules.Submodule.le_iff.1 (SheafOfModules.Submodule.le_iff.1 hDK) (op U) s.property
+      PresheafOfModules.Submodule.le_iff.1 (SheafOfModules.Submodule.le_iff.1 hDK) (op U) s.2
     obtain ⟨V₀, hV₀U, hxV₀, t, ht⟩ := (mem_ofHom_iff _ _).1 hs x hx
     obtain ⟨W, hWV₀, hxW, i, t', ht'⟩ := exists_local_lift_of_isColimit hcq hxV₀ t
     refine ⟨W, hWV₀.trans hV₀U, hxW, i, ?_⟩
-    refine ⟨D.map_mem _ s.property, le_obj_ofHom _ W ⟨t', ?_⟩⟩
+    refine ⟨D.map_mem _ s.2, le_obj_ofHom _ W ⟨t', ?_⟩⟩
     have ht'' : ((Scheme.Modules.pullback q).map
-        (inclusion i.val)).app W t' =
+        (inclusion i.1)).app W t' =
         ((Scheme.Modules.pullback q).obj Km).presheaf.map (homOfLE hWV₀).op t := ht'
-    have key : ((Scheme.Modules.pullback q).map (inclusion i.val) ≫
+    have key : ((Scheme.Modules.pullback q).map (inclusion i.1) ≫
         (Scheme.Modules.pullback q).map (inclusion K)).app W t' =
-        ((Scheme.Modules.pullback q).obj F).presheaf.map (homOfLE (hWV₀.trans hV₀U)).op s.val := by
-      change ((Scheme.Modules.pullback q).map (inclusion K)).app W
-        (((Scheme.Modules.pullback q).map (inclusion i.val)).app W t') = _
+        ((Scheme.Modules.pullback q).obj F).presheaf.map (homOfLE (hWV₀.trans hV₀U)).op s.1 := by
+      show ((Scheme.Modules.pullback q).map (inclusion K)).app W
+        (((Scheme.Modules.pullback q).map (inclusion i.1)).app W t') = _
       rw [ht'']
       refine (PresheafOfModules.naturality_apply
         ((Scheme.Modules.pullback q).map (inclusion K)).val (homOfLE hWV₀).op t).trans ?_
       change ((Scheme.Modules.pullback q).obj F).presheaf.map (homOfLE hWV₀).op
         (((Scheme.Modules.pullback q).map (inclusion K)).app V₀ t) = _
       rw [ht]
-      change _ = (((Scheme.Modules.pullback q).obj F).presheaf.map
-        ((homOfLE hV₀U).op ≫ (homOfLE hWV₀).op)) s.val
+      show _ = (((Scheme.Modules.pullback q).obj F).presheaf.map
+        ((homOfLE hV₀U).op ≫ (homOfLE hWV₀).op)) s.1
       rw [Functor.map_comp]
       rfl
     exact (congrArg (fun φ => Scheme.Modules.Hom.app φ W t')
-      ((Scheme.Modules.pullback q).map_comp (inclusion i.val) (inclusion K))).trans key
+      ((Scheme.Modules.pullback q).map_comp (inclusion i.1) (inclusion K))).trans key
   obtain ⟨i, hi⟩ := exists_forall_mem_of_isFiniteType hD P'' hP'' hsupD
   have hDP' : D ≤ P' i := by
     refine SheafOfModules.Submodule.le_iff.2 (PresheafOfModules.Submodule.le_iff.2 ?_)
     rintro ⟨U⟩ s hs
     exact (hi U ⟨s, hs⟩).2
-  have hN := isQuasicoherent_and_isFiniteType_of_iso (composeIso K i.val).symm i.property
-  refine ⟨compose K i.val, hN.1, hN.2,
-    compose_le K i.val, hDP'.trans ?_⟩
-  let α : @Quiver.Hom Y.Modules _ i.val.toSheafOfModules (compose K i.val).toSheafOfModules :=
-    (composeIso K i.val).inv
-  have he : inclusion i.val ≫ inclusion K = α ≫ inclusion (compose K i.val) :=
-    ((Iso.inv_comp_eq _).2 (composeIso_hom_ι K i.val).symm).symm
+  have hN := isQuasicoherent_and_isFiniteType_of_iso (composeIso K i.1).symm i.2
+  refine ⟨compose K i.1, hN.1, hN.2,
+    compose_le K i.1, hDP'.trans ?_⟩
+  let α : @Quiver.Hom Y.Modules _ i.1.toSheafOfModules (compose K i.1).toSheafOfModules :=
+    (composeIso K i.1).inv
+  have he : inclusion i.1 ≫ inclusion K = α ≫ inclusion (compose K i.1) :=
+    ((Iso.inv_comp_eq _).2 (composeIso_hom_ι K i.1).symm).symm
   exact ofHom_pullback_map_le_of_eq_comp q _ _ α he
 
 end Capture
@@ -439,7 +439,7 @@ theorem ofSubobject_le_of_le_mk (P : Subobject F) (N : F.Submodule)
     exact Subobject.ofLE_arrow h
   have key : (g ≫ inclusion N).app U t = P.arrow.app U t :=
     congrArg (fun φ : @Quiver.Hom X.Modules _ (P : X.Modules) F => φ.app U t) hg
-  have h2 : (g ≫ inclusion N).app U t ∈ N.obj (op U) := (g.app U t).property
+  have h2 : (g ≫ inclusion N).app U t ∈ N.obj (op U) := (g.app U t).2
   rwa [key] at h2
 
 /-- A submodule `P ≤ K` whose reading inside `K` lies below `G` lies below `compose K G`. -/

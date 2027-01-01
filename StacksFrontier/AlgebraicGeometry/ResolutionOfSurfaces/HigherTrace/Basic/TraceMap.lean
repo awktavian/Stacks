@@ -53,7 +53,7 @@ private noncomputable def rootDifferentialTrace [Nontrivial R]
     IsScalarTower.of_algebraMap_eq fun r => by
       exact (e.symm.commutes r).symm
   exact (KaehlerDifferential.map ℤ Λ R R).comp
-    ((pthRootDifferentialTrace p a).val.comp
+    ((pthRootDifferentialTrace p a).1.comp
       ((KaehlerDifferential.map R R S
         (AdjoinRoot (Polynomial.X ^ p - Polynomial.C a))).restrictScalars R))
 
@@ -76,7 +76,7 @@ private theorem rootDifferentialTrace_apply_root [Nontrivial R]
     (e.symm.commutes r).symm
   let x := e (AdjoinRoot.root (Polynomial.X ^ p - Polynomial.C a))
   change (KaehlerDifferential.map ℤ Λ R R)
-      ((pthRootDifferentialTrace p a).val
+      ((pthRootDifferentialTrace p a).1
         (((KaehlerDifferential.map R R S A).restrictScalars R)
           (x ^ i • KaehlerDifferential.D R S x))) = _
   have hD := KaehlerDifferential.map_D R R S A x
@@ -91,7 +91,7 @@ private theorem rootDifferentialTrace_apply_root [Nontrivial R]
     rw [map_smul, hD, hroot,
       ← IsScalarTower.algebraMap_smul (R := S) (A := A) (r := x ^ i),
       map_pow, hroot]
-  rw [hinput, (pthRootDifferentialTrace p a).property i hi]
+  rw [hinput, (pthRootDifferentialTrace p a).2 i hi]
   split_ifs <;> simp
 
 /-- The algebra map from the exterior algebra of a module to the exterior algebra of its base
@@ -102,9 +102,11 @@ private noncomputable def exteriorScalarExtension {K A M : Type*} [CommRing K]
   let f := TensorProduct.AlgebraTensorModule.map
     (LinearMap.id : A →ₗ[A] A) (ExteriorAlgebra.ι K (M := M))
   have hanti (x y : A ⊗[K] M) : f x * f y + f y * f x = 0 := by
-    induction x using TensorProduct.inductionOn with
+    induction x using TensorProduct.induction_on with
+    | zero => simp
     | tmul a m =>
-      induction y using TensorProduct.inductionOn with
+      induction y using TensorProduct.induction_on with
+      | zero => simp
       | tmul b n =>
         simp only [f, TensorProduct.AlgebraTensorModule.map_tmul, LinearMap.id_apply,
           Algebra.TensorProduct.tmul_mul_tmul]
@@ -122,7 +124,8 @@ private noncomputable def exteriorScalarExtension {K A M : Type*} [CommRing K]
         _ = (f x * f y + f y * f x) + (f z * f y + f y * f z) := by abel
         _ = 0 := by rw [hx, hz, add_zero]
   refine ExteriorAlgebra.lift A ⟨f, fun x => ?_⟩
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | tmul a m => simp [f, Algebra.TensorProduct.tmul_mul_tmul]
   | add x y hx hy =>
     simp only [map_add, add_mul, mul_add]
@@ -440,8 +443,8 @@ private theorem traceFromPresentation_apply_snoc [CharP R p]
     LinearEquiv.coe_coe, exteriorPower.oneEquiv_ιMulti,
     TensorProduct.rid_tmul, map_smul, exteriorPower.map_apply_ιMulti]
   have ht : (tensorQuotientSpanEquiv (R := R) (S := S) (KaehlerDifferential.D Λ R a)) ∘
-      (fun j : Fin t => (Submodule.span S {((1 : S) ⊗ₜ[R]
-        KaehlerDifferential.D Λ R a)}).mkQ ((1 : S) ⊗ₜ[R] η j)) =
+      (fun j : Fin t => (Submodule.span S {(1 : S) ⊗ₜ[R]
+        KaehlerDifferential.D Λ R a}).mkQ ((1 : S) ⊗ₜ[R] η j)) =
       (fun j => (1 : S) ⊗ₜ[R] (Submodule.span R
         {KaehlerDifferential.D Λ R a}).mkQ (η j)) := by
     funext j
@@ -466,12 +469,7 @@ private theorem traceFromPresentation_smul_baseForm [CharP R p]
     traceFromPresentation (t := t) (Λ := Λ) hp a e
       (s • exteriorPower.ιMulti S (t+1)
         (fun j => KaehlerDifferential.map Λ Λ R S (η j))) = 0 := by
-  have h0 : rootExteriorComponent (t := t) (Λ := Λ) a e
-      (s • exteriorPower.ιMulti S (t+1)
-        (fun j => KaehlerDifferential.map Λ Λ R S (η j))) = 0 := by
-    rw [LinearMap.map_smul, rootExteriorComponent_apply_baseForm, smul_zero]
-  simp only [traceFromPresentation, LinearMap.coe_comp, Function.comp_apply,
-    LinearMap.coe_restrictScalars, h0, LinearMap.map_zero]
+  simp [traceFromPresentation, rootExteriorComponent_apply_baseForm]
 
 
 /-- The absolute differentials of the `p`-th root extension are generated over `S` by the pullbacks
@@ -495,7 +493,8 @@ private theorem pthRootAbsoluteDifferentials_span [CharP R p]
     rw [E.apply_symm_apply, pthRootAbsoluteDifferentialEquiv_apply_base]
     rfl
   have hmem (z : S ⊗[R] Ω[R⁄Λ]) : L z ∈ P := by
-    induction z using TensorProduct.inductionOn with
+    induction z using TensorProduct.induction_on with
+    | zero => simp
     | tmul s η =>
       have h : s ⊗ₜ[R] η = s • ((1 : S) ⊗ₜ[R] η) := by
         rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]

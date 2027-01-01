@@ -70,12 +70,12 @@ theorem RingHom.Finite.exists_subfield_range_eq {R L : Type*} [CommRing R] [Fiel
             hfield.mul_inv_cancel (a := ⟨x, hx⟩) (fun h => h0 (congrArg Subtype.val h))
           have hy' : x * (y : L) = 1 := congrArg Subtype.val hy
           rw [inv_eq_of_mul_eq_one_right hy']
-          exact y.property }
+          exact y.2 }
   exact ⟨K, rfl, hfin⟩
 
 namespace AlgebraicGeometry.Stack
 
-attribute [local implicit_reducible]
+attribute [local implicit_reducible] CategoryTheory.Over.post
   CategoryTheory.Functor.Fiber CategoryTheory.Functor.Fiber.mk
   CategoryTheory.Functor.Fiber.fiberInclusion
 
@@ -114,20 +114,20 @@ theorem exists_affineChart_subfield_of_comp_eq {S X Y : Scheme.{u}} {sX : X ⟶ 
   classical
   set y := g.base (closedPt (.of L)) with hy
   have hqy : q.base y = e.base (closedPt (.of l)) := by
-    change (g ≫ q).base (closedPt (.of L)) = _
+    show (g ≫ q).base (closedPt (.of L)) = _
     rw [h, Scheme.Hom.comp_base, TopCat.comp_app]
     exact congrArg e.base (Subsingleton.elim _ _)
   let O : Y.Opens := q ⁻¹ᵁ cX.U
   have hyO : y ∈ O := by change q.base y ∈ cX.U; rw [hqy]; exact cX.mem
   obtain ⟨U, hU, hfinU⟩ := ((finiteType_specField_tfae g).out 2 3).mp ‹LocallyOfFiniteType g›
-  have hyU : y ∈ U.val := hU (Set.mem_univ (closedPt (.of L)) : _ ∈ (⊤ : (Spec (.of L)).Opens))
-  obtain ⟨r, hrle, hyr⟩ := U.property.exists_basicOpen_le (V := U.val ⊓ O) ⟨y, hyU, hyO⟩ hyU
+  have hyU : y ∈ U.1 := hU (Set.mem_univ (closedPt (.of L)) : _ ∈ (⊤ : (Spec (.of L)).Opens))
+  obtain ⟨r, hrle, hyr⟩ := U.2.exists_basicOpen_le (V := U.1 ⊓ O) ⟨y, hyU, hyO⟩ hyU
   let c : AffineChart iΛ sY y :=
     { U := Y.basicOpen r
-      isAffineOpen := U.property.basicOpen r
+      isAffineOpen := U.2.basicOpen r
       mem := hyr
       le := fun z hz => by
-        change sY.base z ∈ Set.range iΛ.base
+        show sY.base z ∈ Set.range iΛ.base
         rw [← hq]
         exact cX.le (hrle hz).2 }
   have hle : ⊤ ≤ g ⁻¹ᵁ c.U := (Scheme.preimage_eq_top_of_closedPoint_mem g hyr).ge
@@ -136,7 +136,7 @@ theorem exists_affineChart_subfield_of_comp_eq {S X Y : Scheme.{u}} {sX : X ⟶ 
     affineChart_ringMap_eq_appLE c g _ hle
   have hψfin : ψ.hom.Finite := by
     have hcomp : (Y.presheaf.map (homOfLE (Y.basicOpen_le r)).op ≫ ψ) =
-        g.appLE U.val ⊤ hU ≫ (Scheme.ΓSpecIso (.of L)).hom := by
+        g.appLE U.1 ⊤ hU ≫ (Scheme.ΓSpecIso (.of L)).hom := by
       rw [hψeq, g.map_appLE_assoc]
     have h' : (ψ.hom.comp (Y.presheaf.map (homOfLE (Y.basicOpen_le r)).op).hom).Finite := by
       rw [← CommRingCat.hom_comp, hcomp]; exact hfinU

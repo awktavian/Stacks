@@ -178,7 +178,7 @@ public def gradePieceLinearEquiv (W : s.base.Opens) (n : ℕ) :
     change (DirectSum.of (s.sectionPieces W) n a) n = a
     exact DirectSum.of_eq_same (β := s.sectionPieces W) n a
   right_inv x := by
-    obtain ⟨a, ha⟩ : ∃ a, DirectSum.of (s.sectionPieces W) n a = (x : s.sectionRing W) := x.property
+    obtain ⟨a, ha⟩ : ∃ a, DirectSum.of (s.sectionPieces W) n a = (x : s.sectionRing W) := x.2
     refine Subtype.ext ?_
     change DirectSum.of (s.sectionPieces W) n ((x : s.sectionRing W) n)
       = (x : s.sectionRing W)

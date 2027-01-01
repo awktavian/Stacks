@@ -225,17 +225,15 @@ theorem exists_overlap {T : Scheme.{u}} (a a' : (alg E).grading U 1)
     (h : φ ≫ chartι E hU a = φ' ≫ chartι E hU a') :
     ∃ ρ : T ⟶ Spec (CommRingCat.of (Away ((alg E).grading U)
         ((a : (alg E).sectionRing U) * a'))),
-      ρ ≫ Spec.map (CommRingCat.ofHom (awayMap ((alg E).grading U) a'.property rfl)) = φ ∧
-      ρ ≫ Spec.map (CommRingCat.ofHom
-          (awayMap ((alg E).grading U) a.property (mul_comm _ _))) = φ' := by
+      ρ ≫ Spec.map (CommRingCat.ofHom (awayMap ((alg E).grading U) a'.2 rfl)) = φ ∧
+      ρ ≫ Spec.map (CommRingCat.ofHom (awayMap ((alg E).grading U) a.2 (mul_comm _ _))) = φ' := by
   have := isOpenImmersion_chart E hU
-  have h' : φ ≫ Proj.awayι ((alg E).grading U) _ a.property Nat.one_pos =
-      φ' ≫ Proj.awayι ((alg E).grading U) _ a'.property Nat.one_pos := by
+  have h' : φ ≫ Proj.awayι ((alg E).grading U) _ a.2 Nat.one_pos =
+      φ' ≫ Proj.awayι ((alg E).grading U) _ a'.2 Nat.one_pos := by
     rw [← cancel_mono ((bun E).chart U hU)]
     simpa only [chartι, Category.assoc] using h
   refine ⟨pullback.lift φ φ' h' ≫
-    (Proj.pullbackAwayιIso ((alg E).grading U) a.property Nat.one_pos a'.property Nat.one_pos
-        rfl).hom, ?_, ?_⟩
+    (Proj.pullbackAwayιIso ((alg E).grading U) a.2 Nat.one_pos a'.2 Nat.one_pos rfl).hom, ?_, ?_⟩
   · rw [Category.assoc, Proj.pullbackAwayιIso_hom_SpecMap_awayMap_left, pullback.lift_fst]
   · rw [Category.assoc, Proj.pullbackAwayιIso_hom_SpecMap_awayMap_right, pullback.lift_snd]
 
@@ -251,12 +249,10 @@ private theorem fn_awayMap_rat_mul_eq_one (F : X.Modules) [F.IsQuasicoherent] {U
     (c c' : (alg F).grading U 1) {T : Scheme.{u}}
     (ρ : T ⟶ Spec (CommRingCat.of (Away ((alg F).grading U)
       ((c : (alg F).sectionRing U) * c')))) :
-    fn ρ (awayMap ((alg F).grading U) c.property (mul_comm _ _)
-        (rat ((alg F).grading U) c'.property c c.property)) *
-      fn ρ (awayMap ((alg F).grading U) c'.property rfl
-          (rat ((alg F).grading U) c.property c' c'.property)) = 1 := by
-  rw [← map_mul,
-      awayMap_rat_mul_awayMap_rat ((alg F).grading U) c.property c'.property rfl, map_one]
+    fn ρ (awayMap ((alg F).grading U) c.2 (mul_comm _ _)
+        (rat ((alg F).grading U) c'.2 c c.2)) *
+      fn ρ (awayMap ((alg F).grading U) c'.2 rfl (rat ((alg F).grading U) c.2 c' c'.2)) = 1 := by
+  rw [← map_mul, awayMap_rat_mul_awayMap_rat ((alg F).grading U) c.2 c'.2 rfl, map_one]
 
 /-- Changing the denominator of a ratio, pulled back along `ρ`, multiplies by the ratio of the
 denominators. -/
@@ -265,12 +261,11 @@ private theorem fn_awayMap_rat_eq_mul (F : X.Modules) [F.IsQuasicoherent] {U : X
     (ρ : T ⟶ Spec (CommRingCat.of (Away ((alg F).grading U)
       ((c : (alg F).sectionRing U) * c'))))
     (h : (alg F).sectionRing U) (hh : h ∈ (alg F).grading U 1) :
-    fn ρ (awayMap ((alg F).grading U) c.property (mul_comm _ _)
-        (rat ((alg F).grading U) c'.property h hh)) =
-      fn ρ (awayMap ((alg F).grading U) c'.property rfl (rat ((alg F).grading U) c.property h hh)) *
-      fn ρ (awayMap ((alg F).grading U) c.property (mul_comm _ _)
-        (rat ((alg F).grading U) c'.property c c.property)) := by
-  rw [← map_mul, ← awayMap_rat_eq_mul ((alg F).grading U) c.property c'.property rfl h hh]
+    fn ρ (awayMap ((alg F).grading U) c.2 (mul_comm _ _) (rat ((alg F).grading U) c'.2 h hh)) =
+      fn ρ (awayMap ((alg F).grading U) c'.2 rfl (rat ((alg F).grading U) c.2 h hh)) *
+      fn ρ (awayMap ((alg F).grading U) c.2 (mul_comm _ _)
+        (rat ((alg F).grading U) c'.2 c c.2)) := by
+  rw [← map_mul, ← awayMap_rat_eq_mul ((alg F).grading U) c.2 c'.2 rfl h hh]
 
 /-- **The Segre morphisms of two pieces over the same affine open agree on their overlap.** -/
 theorem pieceSegre_compat_sameBase (a a' : (alg H).grading U 1) (b b' : (alg G).grading U 1)
@@ -287,15 +282,11 @@ theorem pieceSegre_compat_sameBase (a a' : (alg H).grading U 1) (b b' : (alg G).
   obtain ⟨ρA, hρA, hρA'⟩ := exists_overlap H hU a a' _ _ hL
   obtain ⟨ρB, hρB, hρB'⟩ := exists_overlap G hU b b' _ _ hR
   let uA := fn ρA
-    (awayMap ((alg H).grading U) a.property (mul_comm _ _)
-        (rat ((alg H).grading U) a'.property a a.property))
-  let vA := fn ρA (awayMap ((alg H).grading U) a'.property rfl
-      (rat ((alg H).grading U) a.property a' a'.property))
+    (awayMap ((alg H).grading U) a.2 (mul_comm _ _) (rat ((alg H).grading U) a'.2 a a.2))
+  let vA := fn ρA (awayMap ((alg H).grading U) a'.2 rfl (rat ((alg H).grading U) a.2 a' a'.2))
   let uB := fn ρB
-    (awayMap ((alg G).grading U) b.property (mul_comm _ _)
-        (rat ((alg G).grading U) b'.property b b.property))
-  let vB := fn ρB (awayMap ((alg G).grading U) b'.property rfl
-      (rat ((alg G).grading U) b.property b' b'.property))
+    (awayMap ((alg G).grading U) b.2 (mul_comm _ _) (rat ((alg G).grading U) b'.2 b b.2))
+  let vB := fn ρB (awayMap ((alg G).grading U) b'.2 rfl (rat ((alg G).grading U) b.2 b' b'.2))
   have hA : uA * vA = 1 := fn_awayMap_rat_mul_eq_one H a a' ρA
   have hB : uB * vB = 1 := fn_awayMap_rat_mul_eq_one G b b' ρB
   let u : Γ(T, ⊤)ˣ := ⟨uA * uB, vA * vB, by rw [mul_mul_mul_comm, hA, hB, one_mul],
@@ -309,7 +300,8 @@ theorem pieceSegre_compat_sameBase (a a' : (alg H).grading U 1) (b b' : (alg G).
     rw [fn_algebraMap, fn_algebraMap, ← hρA, ← hρA', fn_comp_SpecMap, fn_comp_SpecMap]
     simp only [CommRingCat.hom_ofHom, awayMap_fromZeroRingHom]
   · obtain ⟨t, rfl⟩ := (Stacks.SectionTensorFormula.tensorSectionEquiv H G hU).surjective m
-    induction t using TensorProduct.inductionOn with
+    induction t using TensorProduct.induction_on with
+    | zero => simp only [map_zero, deg1, mul_zero]
     | tmul h g =>
       rw [Stacks.SectionTensorFormula.tensorSectionEquiv_tmul]
       simp only [RingHom.comp_apply, segreRingHom_deg1, segreLin_tensorSection]
